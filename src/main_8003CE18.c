@@ -134,7 +134,31 @@ extern void func_800EBD5C(void *, s32, s32);
 
 INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003CE18);
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003D0E4);
+/* Script op: set object[var0] unk74/unk76 from var1/var2 and call its type-specific update. */
+void func_8003D0E4(void) {
+    ScriptCtx *ctx = D_8009E458;
+    ScriptObj *obj = D_8009E640[ctx->unk1190];
+    s32 y;
+    s32 x;
+    x = ctx->unk1194;
+    y = ctx->unk1198;
+    if (obj != NULL) {
+        obj->unk74 = x;
+        obj->unk76 = y;
+        switch (obj->unk2 & 0x7F) {
+        case 0x18:
+            func_80112AA4(obj);
+            break;
+        case 0x19:
+            func_800EBDD8(obj);
+            break;
+        case 0x2E:
+            func_800E76A8(obj);
+            break;
+        }
+    }
+    ctx->pc++;
+}
 
 /* Script op: kill object var0 (and its child unk94), clear its slot. */
 void func_8003D1B0(void) {
@@ -387,7 +411,68 @@ void func_8003DC38(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003DCF0);
+/* Script op: set player mode (like func_8003DC38) when D_8009CA04 bit 1 is set, otherwise handle
+   mode 9 (toggles game state unk6) / modes 1,5. Does nothing (not even pc++) if game state unk2 == 0. */
+void func_8003DCF0(void) {
+    ScriptCtx *ctx = D_8009E458;
+    s32 a;
+    s32 b;
+    if (D_8009BCA0.unk2 == 0) {
+        return;
+    }
+    {
+        if (D_8009CA04 & 2) {
+            s32 m = ctx->unk1190;
+            s32 n;
+            D_800A5398.unk4 = m;
+            n = ctx->unk1194;
+            D_800A5398.unk6 = 0;
+            D_800A5398.unk5 = n;
+            switch ((u8)m) {
+            case 1:
+                D_8009BCA0.unk7 = 0;
+                D_800A5398.unk0 = 1;
+                D_800A5398.unk9E = 0;
+                break;
+            case 4:
+                switch ((u8)n) {
+                case 2:
+                    D_800A5398.unkB2 = ctx->unk11A0;
+                case 1:
+                    D_800A5398.unk2E = ctx->unk1198;
+                    D_800A5398.unk20 = ctx->unk119C;
+                }
+                D_8009BCA0.unk7 = 1;
+                break;
+            }
+        } else {
+            a = ctx->unk1190;
+            b = ctx->unk1194;
+            if (a == 9) {
+                if (b == 8) {
+                    D_8009BCA0.unk6 = 0;
+                }
+                if (b == a) {
+                    D_8009BCA0.unk6 = 1;
+                }
+            } else {
+                D_800A5398.unk4 = a;
+                if ((u8)a == 5) {
+                    D_8009BCA0.unk7 = 1;
+                }
+                if ((u8)a == 1) {
+                    D_8009BCA0.unk7 = 0;
+                    if (D_8009BCA0.unk28 != 0 || D_800A5398.unkE0 == 0) {
+                        D_800A5398.unk0 = 1;
+                    }
+                }
+                D_800A5398.unk5 = b;
+                D_800A5398.unk6 = 0;
+            }
+        }
+    }
+    ctx->pc++;
+}
 
 /* Script op: player unk2E = var0. */
 void func_8003DE90(void) {
