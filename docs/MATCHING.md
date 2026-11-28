@@ -50,3 +50,18 @@ More small tricks:
 - Inlined helpers must be written out in full inside the caller.
 - Functions needing their own switch jump tables or rodata initialisers are
   blocked until rodata is migrated per file (in progress).
+
+## Rodata ownership (2026-11-28)
+
+`migrate_rodata_to_functions` is on. These files own their rodata as
+`.rodata` subsegments, so switches and function-local constants can be
+decompiled there: main_8003B860, main_8003CE18, main_8003FC18,
+main_8004117C (0x800137A8-0x80014C8C). Their jump tables live at the top of
+each function's asm. GCC 2.7.2 emits tables in `.rdata` with `.align 3`;
+maspsx renames that to `.rodata`.
+
+Other files still share `asm/data/800.rodata.s` / `548C.rodata.s`. Giving
+main_80057C74 its range (0x80014DD4-0x8001573C) fails to link: rodata used by
+several functions in a file isn't migrated, and splat only emits
+INCLUDE_RODATA stubs when it generates a new C file. Converting such a file
+needs those INCLUDE_RODATA lines added by hand, in address order.
