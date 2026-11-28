@@ -13,7 +13,7 @@ extern void ChangeTh(int);
 
 typedef struct {
     unsigned short active;
-    short pad2;
+    short unk2;
     int thread;
     int unk8;
     int unkC;
@@ -41,6 +41,12 @@ extern void **D_1F800204, **D_1F800208, **D_1F80020C, **D_1F800210, **D_1F800214
 extern void **D_1F800220, **D_1F80022C, **D_1F800230;
 extern short D_1F800236, D_1F800238, D_1F80023A, D_1F80023C, D_1F80023E, D_1F800240, D_1F800242, D_1F800244, D_1F80024A;
 extern unsigned short D_1F8001E8;
+extern void **D_1F800264;
+extern short D_1F800252;
+extern void *D_800B0680[];
+typedef struct { short unk0; char pad[0x8A]; } Unk3348;
+extern Unk3348 D_800A3348[];
+extern void func_80018D7C(void);
 typedef struct { s32 unk0, unk4, unk8, unkC; u8 pad10[0xC]; u8 unk1C; u8 pad1D[0x7F]; u8 unk9C, unk9D, unk9E, unk9F; } PoolObj;
 extern short D_1F800254, D_1F80024C, D_1F800256, D_1F800248;
 extern void *memset(void *, int, int);
@@ -151,7 +157,14 @@ void func_80017348(int idx) { THREAD_SLOTS[idx].active &= ~0x10; }
 
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80017374);
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_800173B0);
+void func_800173B0(void)
+{
+    ThreadSlot *s;
+    for (s = THREAD_SLOTS; s < THREAD_SLOTS + 3; s++) {
+        if (s->active == 1 && --s->unk2 == 0)
+            s->active = 2;
+    }
+}
 
 void func_80017418(int *p, int v)
 {
@@ -198,7 +211,17 @@ void func_80017EEC(void)
     D_1F800246 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80017F1C);
+void func_80017F1C(void)
+{
+    int i;
+    D_1F800220 = D_800B0680;
+    D_1F800264 = D_800B0680;
+    D_1F800252 = 0;
+    D_1F80024A = 0;
+    for (i = 7; i >= 0; i--)
+        D_800A3348[i].unk0 = -1;
+    func_80018D7C();
+}
 
 void func_80017F88(void)
 {

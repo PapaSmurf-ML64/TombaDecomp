@@ -32,15 +32,29 @@ extern u8 D_80077FA8;
 extern u8 D_1F8001CE;
 extern s16 D_1F80016A;
 extern void func_80020778(s32);
-extern void func_80020EEC(s32, s32);
+extern s32 func_80020EEC(s32, s32);
 extern void func_80021D70(s32);
 extern void func_80021340(void);
 extern void func_80017154(s32, void *);
-extern void func_8001FFE8(s32);
+extern s32 func_8001FFE8(s32);
 extern void func_8006E048(void);
 extern void SsEnd(void);
 extern void SpuSetKey(s32, s32);
 extern void SsSeqSetVol(s16, s16, s16);
+extern s32 CdControl(s32, void *, void *);
+extern s32 CdControlF(s32, void *);
+extern u8 D_8007775C[];
+extern s16 D_80078F80[];
+extern u8 D_800791A0[][8];
+extern void SpuReserveReverbWorkArea(s32);
+extern void SpuSetReverbModeParam(void *);
+extern void SpuSetReverb(s32);
+extern void SpuSetReverbDepth(void *);
+extern void SpuSetReverbVoice(s32, s32);
+extern s32 func_8002299C(s16, s16), func_8002293C(s16, s16), func_8002296C(s16, s16), func_800229CC(s16, s16);
+extern s32 func_8001FF28(s32);
+extern s16 D_800A3030[];
+extern u8 *func_800183E4(void);
 extern s16 SsUtKeyOffV(s16);
 extern s16 D_800A2790, D_8009B074, D_8009B078;
 typedef struct { u8 pad0[0x4A]; s16 unk4A; u16 unk4C; u16 unk4E; } Ctx1D4;
@@ -158,13 +172,36 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001ECD8);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001EFE8);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001F158);
+void func_8001F158(s16 i)
+{
+    if (CdControl(2, D_800791A0[D_80078F80[D_8007775C[i]]], 0))
+        CdControlF(0x15, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001F1C0);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001F4D4);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001F5D0);
+typedef struct {
+    u8 *unk0; u8 *unk4; s32 unk8; u8 *unkC; u8 *unk10; s32 unk14;
+    s16 unk18, unk1A; u8 pad1C[4]; s16 unk20, unk22; u8 pad24[0xC]; s16 unk30, unk32; s32 unk34;
+} SndBuf;
+void func_8001F5D0(SndBuf *b, s16 x, s16 y, s16 z, s32 w)
+{
+    b->unk0 = D_800B3188;
+    b->unk4 = D_800C3188;
+    b->unkC = D_800D3188;
+    b->unk10 = D_800D5188;
+    b->unk8 = 0;
+    b->unk14 = 0;
+    b->unk18 = x;
+    b->unk1A = y;
+    b->unk20 = z;
+    b->unk34 = 0;
+    b->unk30 = 0x10;
+    b->unk32 = 0xE0;
+    b->unk22 = w;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001F634);
 
@@ -236,7 +273,21 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020EEC);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020FAC);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800210A8);
+typedef struct { s32 mask; s32 mode; s16 l, r; s32 pad[3]; } RevAttr;
+void func_800210A8(s32 mode, s16 depth)
+{
+    RevAttr r;
+    r.mask = 7;
+    r.mode = mode | 0x100;
+    r.l = depth;
+    r.r = depth;
+    SpuReserveReverbWorkArea(1);
+    SpuSetReverbModeParam(&r);
+    SpuSetReverb(1);
+    SpuSetReverbDepth(&r);
+    SpuSetReverbVoice(1, 0xFFFF);
+    SpuSetReverbVoice(0, 0xFF0000);
+}
 
 void func_80021110(void) { D_8009B074 = 1; SsSeqSetVol(D_800A2790, 0, 0); }
 
@@ -276,7 +327,18 @@ s32 func_800224B0(Actor *a) { return ((s16 *)a->unk40)[1] > D_1F80016A; }
 
 void func_800224CC(u8 *p, s32 x) { if (p[1]) func_8001FFE8(x); }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800224FC);
+void func_800224FC(u8 a, s16 b, s16 c, s16 d)
+{
+    u8 *p = func_800183E4();
+    if (p) {
+        p[0] = 1;
+        p[2] = 0xF;
+        p[3] = a;
+        *(s16 *)(p + 0x12) = b;
+        *(s16 *)(p + 0x16) = c;
+        *(s16 *)(p + 0x1A) = d;
+    }
+}
 
 u32 func_80022570(void) { D_1F800200 = D_1F800200 * 0x41C64E6D + 0x3039; return (D_1F800200 / 65536) & 0xFFFF; }
 
@@ -296,11 +358,29 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800226D8);
 
 void func_80022714(Actor *a, Pair16 *p) { p += a->unk2E; a->unk40->unk0 += p->unk0 << 8; }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8002273C);
+void func_8002273C(Actor *a, s16 x, s16 y)
+{
+    s16 u = func_800229CC(x, y);
+    s16 v = func_8002299C(x, y);
+    a->unk80 = u;
+    a->unk82 = v;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800227A4);
+void func_800227A4(Actor *a, s16 x, s16 y)
+{
+    s16 u = func_8002296C(x, y);
+    s16 v = func_8002293C(x, y);
+    a->unk80 = u;
+    a->unk82 = v;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8002280C);
+void func_8002280C(Actor *a, s16 x, s16 y)
+{
+    s16 u = func_8002296C(x, y);
+    s16 v = func_8002293C(x, y);
+    a->unk7C = u;
+    a->unk7E = v;
+}
 
 void func_80022874(Actor *a) { a->unk40->unk0 += a->unk80 << 8; a->unk14 += a->unk82 << 8; }
 
