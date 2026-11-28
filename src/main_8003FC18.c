@@ -14,6 +14,17 @@ extern u8 D_8009BCE8;
 extern u8 D_8009C1BD;
 extern u8 D_8009C216;
 extern s32 D_8007E868[];
+extern u16 D_8009BCC8; /* stage number */
+extern u32 D_8009BCEC; /* progress bit flags */
+extern u8 D_8009C375;
+extern u8 D_8009C3FE;
+extern u8 D_8009C424;
+extern u8 D_8009C428;
+extern u8 D_8009C429;
+extern s16 D_800A5430; /* player health? */
+extern s16 D_800A5432;
+extern u8 D_8009BCD8;
+extern u8 D_8009BCD9; /* max of D_800A5430 */
 
 /* Common tail of the collect handlers: release the linked object and advance state. */
 #define ITEM_FINISH(o) \
@@ -31,6 +42,7 @@ void func_8004008C(ItemObj *o) {
 
 INCLUDE_ASM("asm/nonmatchings/main_8003FC18", func_800400E0);
 
+/* NONMATCHING notes: heal pickup (+1/+2 hp capped at D_8009BCD9); only $a0/$v1 swap for hp pointer vs cap remains. */
 INCLUDE_ASM("asm/nonmatchings/main_8003FC18", func_80040268);
 
 /* Item handler: spawn effect at the object position using model table D_8007E868. */
@@ -139,7 +151,13 @@ void func_80040B98(ItemObj *o) {
 
 INCLUDE_ASM("asm/nonmatchings/main_8003FC18", func_80040C0C);
 
-INCLUDE_ASM("asm/nonmatchings/main_8003FC18", func_80040DA0);
+/* Item handler: own event id only on stage 10 or when unkC == 1. */
+void func_80040DA0(ItemObj *o) {
+    if (D_8009BCC8 == 10 || o->unkC == 1) {
+        func_80029788(o->unk3, 1, 1);
+    }
+    ITEM_FINISH(o);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8003FC18", func_80040E24);
 
@@ -150,6 +168,35 @@ void func_80040FD8(ItemObj *o) {
     ITEM_FINISH(o);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8003FC18", func_80041048);
+/* Item handler: reward 0xC, set progress bit 0x40, set two flags. */
+void func_80041048(ItemObj *o) {
+    u32 *flags;
+    func_80031124(0xC, 3);
+    flags = &D_8009BCEC;
+    *flags |= 0x40;
+    func_8001FFE8(0xA);
+    if (!(o->unkC & 0x80)) {
+        func_8002367C(o->unk6B);
+    }
+    D_8009C375 = 1;
+    D_8009C3FE = 1;
+    o->unk4++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003FC18", func_800410D8);
+/* Item handler: picks event 0x1D/0x18/0x1C depending on three flags. */
+void func_800410D8(ItemObj *o) {
+    s32 id;
+    if (D_8009C429 == 0) {
+        id = 0x1D;
+    } else if (D_8009C424 == 0) {
+        id = 0x18;
+    } else if (D_8009C428 == 0) {
+        id = 0x1C;
+    } else {
+        goto skip;
+    }
+    func_80029788(id, 1, 1);
+skip:
+    func_8001FFE8(0xA);
+    ITEM_FINISH(o);
+}
