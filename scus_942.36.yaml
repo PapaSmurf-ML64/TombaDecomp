@@ -37,6 +37,7 @@ options:
   extensions_path: tools/splat_ext
 
   subalign: 2
+  migrate_rodata_to_functions: True
   ld_align_section_vram_end: False
   ld_align_segment_vram_end: False
 
@@ -60,6 +61,11 @@ segments:
     # bss_size: Please fill out this value when you figure out the bss size
     subsegments:
       - [0x800, rodata]
+      - [0x3FA8, .rodata, main_8003B860]
+      - [0x4164, .rodata, main_8003CE18]
+      - [0x42A0, .rodata, main_8003FC18]
+      - [0x4304, .rodata, main_8004117C]
+      - [0x548C, rodata]
       # GEN-TEXT-BEGIN
       - [0x6BB0, c, main_800163B0]
       - [0x7200, asm, psyq/libgs/gs_013]
