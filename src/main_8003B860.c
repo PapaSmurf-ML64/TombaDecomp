@@ -119,6 +119,101 @@ INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003C604);
 
 INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003C6C0);
 
-INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003C78C);
+extern u16 D_8009BCC8; /* stage */
+extern u16 D_8009BCCA; /* area within stage */
+extern u16 D_8009EBA0; /* stage offset added before dispatch */
+extern s32 D_8009CA04; /* set to 1/2 when a stage-entry event was started */
+extern u8 D_8009C119;
+extern u8 D_8009C120;
+extern u8 D_8009C121;
+extern u8 D_8009C245;
+extern void func_80021BC4(s32, s32);
+
+/* Pick the stage/area entry event (func_80021BC4(0xF, n)) and record in
+   D_8009CA04 whether one was started (1) or a variant (2). */
+void func_8003C78C(void) {
+    D_8009CA04 = 0;
+    switch (D_8009BCC8 + D_8009EBA0) {
+    case 0:
+        switch (D_8009BCCA) {
+        case 0:
+        case 1:
+        case 2:
+            func_80021BC4(0xF, 6);
+            D_8009CA04 = 1;
+            break;
+        }
+        break;
+    case 1:
+    case 7:
+        switch (D_8009BCCA) {
+        case 0:
+        case 1:
+            if (D_8009C119 != 0xFF) {
+                func_80021BC4(0xF, 0);
+                D_8009CA04 = 1;
+            }
+            if (D_8009C120 == 0xFF) {
+                if (D_8009C121 == 0) {
+                    func_80021BC4(0xF, 0);
+                    D_8009CA04 = 1;
+                } else if (D_8009C245 == 2) {
+                    func_80021BC4(0xF, 0);
+                    D_8009CA04 = 1;
+                }
+            }
+            break;
+        case 2:
+            func_80021BC4(0xF, 5);
+            D_8009CA04 = 1;
+            break;
+        case 3:
+            func_80021BC4(0xF, 4);
+            D_8009CA04 = 1;
+            break;
+        case 4:
+            func_80021BC4(0xF, 3);
+            D_8009CA04 = 1;
+            break;
+        }
+        break;
+    case 2:
+        switch (D_8009BCCA) {
+        case 0:
+            if (D_8009C120 == 1) {
+                func_80021BC4(0xF, 8);
+            } else {
+                func_80021BC4(0xF, 1);
+            }
+            D_8009CA04 = 2;
+            break;
+        case 1:
+            func_80021BC4(0xF, 2);
+            D_8009CA04 = 1;
+            break;
+        case 2:
+            func_80021BC4(0xF, 7);
+            D_8009CA04 = 1;
+            break;
+        }
+        break;
+    case 19:
+        switch (D_8009BCCA) {
+        case 0:
+            if (D_8009C120 == 1) {
+                func_80021BC4(0xF, 8);
+            } else {
+                func_80021BC4(0xF, 1);
+            }
+            D_8009CA04 = 2;
+            break;
+        case 1:
+            func_80021BC4(0xF, 2);
+            D_8009CA04 = 1;
+            break;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003C9D4);
