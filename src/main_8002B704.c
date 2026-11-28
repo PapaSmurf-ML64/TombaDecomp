@@ -1,5 +1,17 @@
 #include "common.h"
 
+extern u16 D_8009BCCA;
+extern u8 D_80014C94[], D_80014C8C[];
+extern void func_800229FC(u8 *);
+extern void func_800E80E0(void);
+extern void func_80115310(void);
+extern void func_800E821C(void);
+extern void func_801152D8(void);
+extern void func_800E8388(void);
+extern void func_8011546C(void);
+extern void func_80115584(void);
+extern void func_80115628(void);
+
 INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002B704);
 
 INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002BAB8);
@@ -26,13 +38,41 @@ INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002D534);
 
 INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002D5AC);
 
-INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002D624);
+/* Dispatch on D_8009BCCA (probably current area/mode): 0 -> func_800E80E0, else func_80115310 (overlay code). */
+void func_8002D624(void) {
+    if (D_8009BCCA == 0) {
+        func_800E80E0();
+    } else {
+        func_80115310();
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002D660);
+/* Dispatch on D_8009BCCA (probably current area/mode): 0 -> func_800E821C, else func_801152D8 (overlay code). */
+void func_8002D660(void) {
+    if (D_8009BCCA == 0) {
+        func_800E821C();
+    } else {
+        func_801152D8();
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002D69C);
+/* Dispatch on D_8009BCCA (probably current area/mode): 0 -> func_800E8388, else func_8011546C (overlay code). */
+void func_8002D69C(void) {
+    if (D_8009BCCA == 0) {
+        func_800E8388();
+    } else {
+        func_8011546C();
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002D6D8);
+/* Dispatch on D_8009BCCA (probably current area/mode): 0 -> func_80115584, else func_80115628 (overlay code). */
+void func_8002D6D8(void) {
+    if (D_8009BCCA == 0) {
+        func_80115584();
+    } else {
+        func_80115628();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002D714);
 
@@ -70,6 +110,20 @@ INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002E494);
 
 INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002E964);
 
-INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002EB3C);
+/* Object init: set data pointer +0x24 to D_80014C94, call func_800229FC, set bytes 4/5/6 = 1/0/0. */
+void func_8002EB3C(u8 *obj) {
+    *(u8 **)(obj + 0x24) = D_80014C94;
+    func_800229FC(obj);
+    obj[4] = 1;
+    obj[5] = 0;
+    obj[6] = 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002EB80);
+/* Object init: set data pointer +0x24 to D_80014C8C, call func_800229FC, set bytes 4/5/6 = 1/1/0. */
+void func_8002EB80(u8 *obj) {
+    *(u8 **)(obj + 0x24) = D_80014C8C;
+    func_800229FC(obj);
+    obj[4] = 1;
+    obj[5] = 1;
+    obj[6] = 0;
+}

@@ -1,6 +1,8 @@
 #include "common.h"
 #include "agentC_script.h"
 
+extern u8 *D_8009C974; /* current script bytecode */
+
 INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003B860);
 
 INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003B968);
@@ -25,7 +27,15 @@ INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003BC34);
 
 INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003BD28);
 
-INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003BF18);
+/* Script op WAIT n: start a wait of n (operand byte) ticks; unk88 = 2 (waiting). */
+void func_8003BF18(void) {
+    ScriptCtx *ctx = D_8009E458;
+    u8 n = D_8009C974[ctx->pc + 1];
+    ctx->unk11D0 = 0;
+    ctx->unk88 = 2;
+    ctx->pc += 2;
+    ctx->unk11D4 = n;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003BF58);
 

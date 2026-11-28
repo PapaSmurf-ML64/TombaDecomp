@@ -2,13 +2,24 @@
 #include "agentC_script.h"
 
 extern s32 D_8007D6A0;
+extern u8 D_8009C61A;
+extern void func_8011AA0C(u8 *);
+extern void func_8011EE60(u8 *);
+extern void func_800384F0(u8 *, s32);
 extern void *D_8009E640[]; /* object slot table, 64 entries */
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80033964);
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80033F50);
 
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80033FB0);
+/* Dispatch on obj[3]: 0 -> func_8011AA0C, else func_8011EE60 (overlay code). */
+void func_80033FB0(u8 *obj) {
+    if (obj[3] == 0) {
+        func_8011AA0C(obj);
+    } else {
+        func_8011EE60(obj);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80033FF0);
 
@@ -40,7 +51,13 @@ INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80036440);
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80036494);
 
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_800365DC);
+/* If obj[6] == 0: clear halfword 0x22 and call func_800384F0(obj, D_8009C61A - 5). */
+void func_800365DC(u8 *obj) {
+    if (obj[6] == 0) {
+        *(s16 *)(obj + 0x22) = 0;
+        func_800384F0(obj, D_8009C61A - 5);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80036618);
 
