@@ -1,0 +1,54 @@
+name: X14
+sha1: b65ccce92f2d2ad0a033cf49da53ea7f89989e4c
+options:
+  basename: x14
+  target_path: expected/overlays/X14.BIN
+  elf_path: build/overlays/x14.elf
+  base_path: ..
+  platform: psx
+  compiler: PSYQ
+  asm_path: asm/overlays/x14
+  src_path: src/overlays/x14
+  build_path: build
+  ld_script_path: overlays/x14.ld
+  ld_dependencies: False
+  find_file_boundaries: False
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  migrate_rodata_to_functions: True
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  symbol_addrs_path:
+    - symbol_addrs.txt
+    - overlays/x14_syms.txt
+  undefined_funcs_auto_path: overlays/x14_undefined_funcs_auto.txt
+  undefined_syms_auto_path: overlays/x14_undefined_syms_auto.txt
+  subalign: 2
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+segments:
+  - name: x14_common
+    type: code
+    align: 4
+    start: 0x0
+    vram: 0x800E7388
+    subsegments:
+      - [0x0, rodata, header]
+      - [0x3DC, c, x14_common]
+  - name: x14_data
+    type: code
+    align: 4
+    start: 0x2CA10
+    vram: 0x80113D98
+    subsegments:
+      - [0x2CA10, data, x14_data]
+  - name: x14
+    type: code
+    align: 4
+    start: 0x2E1A4
+    vram: 0x8011552C
+    subsegments:
+      - [0x2E1A4, c, x14]
+      - [0x3D5A0, data, tail]
+  - [0x427C8]

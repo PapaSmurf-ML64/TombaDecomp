@@ -30,6 +30,7 @@ options:
 segments:
   - name: x09_common
     type: code
+    align: 4
     start: 0x0
     vram: 0x800E7388
     subsegments:
@@ -37,12 +38,14 @@ segments:
       - [0x3DC, c, x09_common]
   - name: x09_data
     type: code
+    align: 4
     start: 0x2CA10
     vram: 0x80113D98
     subsegments:
       - [0x2CA10, data, x09_data]
   - name: x09
     type: code
+    align: 4
     start: 0x2E240
     vram: 0x801155C8
     subsegments:

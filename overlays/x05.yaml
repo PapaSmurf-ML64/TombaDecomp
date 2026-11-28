@@ -1,0 +1,54 @@
+name: X05
+sha1: 8cc9a13885752f3da1264643abc791d6f8acce02
+options:
+  basename: x05
+  target_path: expected/overlays/X05.BIN
+  elf_path: build/overlays/x05.elf
+  base_path: ..
+  platform: psx
+  compiler: PSYQ
+  asm_path: asm/overlays/x05
+  src_path: src/overlays/x05
+  build_path: build
+  ld_script_path: overlays/x05.ld
+  ld_dependencies: False
+  find_file_boundaries: False
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  migrate_rodata_to_functions: True
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  symbol_addrs_path:
+    - symbol_addrs.txt
+    - overlays/x05_syms.txt
+  undefined_funcs_auto_path: overlays/x05_undefined_funcs_auto.txt
+  undefined_syms_auto_path: overlays/x05_undefined_syms_auto.txt
+  subalign: 2
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+segments:
+  - name: x05_common
+    type: code
+    align: 4
+    start: 0x0
+    vram: 0x800E7388
+    subsegments:
+      - [0x0, rodata, header]
+      - [0x3DC, c, x05_common]
+  - name: x05_data
+    type: code
+    align: 4
+    start: 0x2CA10
+    vram: 0x80113D98
+    subsegments:
+      - [0x2CA10, data, x05_data]
+  - name: x05
+    type: code
+    align: 4
+    start: 0x2DEAC
+    vram: 0x80115234
+    subsegments:
+      - [0x2DEAC, c, x05]
+      - [0x2F68C, data, tail]
+  - [0x3276C]

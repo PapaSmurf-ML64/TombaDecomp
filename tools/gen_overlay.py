@@ -64,7 +64,7 @@ def main():
     head, _, _ = t.partition('segments:\n')
     head = head + 'segments:\n'
     def seg(name, start, subs_):
-        return (f'  - name: {name}\n    type: code\n    start: 0x{start:X}\n'
+        return (f'  - name: {name}\n    type: code\n    align: 4\n    start: 0x{start:X}\n'
                 f'    vram: 0x{VRAM + start:X}\n    subsegments:\n' +
                 ''.join(f'      - {x}\n' for x in subs_))
     hdr = ['[0x0, rodata, header]'] if cs else []

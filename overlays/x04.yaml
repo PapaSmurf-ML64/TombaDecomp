@@ -1,0 +1,54 @@
+name: X04
+sha1: 84cf422f1e5b1fae0d4e2696547eb7fd2eb0633a
+options:
+  basename: x04
+  target_path: expected/overlays/X04.BIN
+  elf_path: build/overlays/x04.elf
+  base_path: ..
+  platform: psx
+  compiler: PSYQ
+  asm_path: asm/overlays/x04
+  src_path: src/overlays/x04
+  build_path: build
+  ld_script_path: overlays/x04.ld
+  ld_dependencies: False
+  find_file_boundaries: False
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  migrate_rodata_to_functions: True
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  symbol_addrs_path:
+    - symbol_addrs.txt
+    - overlays/x04_syms.txt
+  undefined_funcs_auto_path: overlays/x04_undefined_funcs_auto.txt
+  undefined_syms_auto_path: overlays/x04_undefined_syms_auto.txt
+  subalign: 2
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+segments:
+  - name: x04_common
+    type: code
+    align: 4
+    start: 0x0
+    vram: 0x800E7388
+    subsegments:
+      - [0x0, rodata, header]
+      - [0x3DC, c, x04_common]
+  - name: x04_data
+    type: code
+    align: 4
+    start: 0x2CA10
+    vram: 0x80113D98
+    subsegments:
+      - [0x2CA10, data, x04_data]
+  - name: x04
+    type: code
+    align: 4
+    start: 0x2E904
+    vram: 0x80115C8C
+    subsegments:
+      - [0x2E904, c, x04]
+      - [0x4834C, data, tail]
+  - [0x4DA90]
