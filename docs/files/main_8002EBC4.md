@@ -4,7 +4,7 @@ Module purpose not yet investigated.
 
 ## Functions
 
-Only decompiled or attempted functions are listed; the rest are still INCLUDE_ASM.
+Selected functions are listed below.
 
 | Addr | Purpose | Status |
 |---|---|---|
@@ -12,6 +12,7 @@ Only decompiled or attempted functions are listed; the rest are still INCLUDE_AS
 | 8002F05C | Spawns a type-0x12 sprite child of `src` at integer (x, y, z), taking its frame/clut from D_8009B6A0. | matched |
 | 8002F138 | If D_8009C260 is set, spawns a type-0x12 sprite at the player's position facing the same way (probably a shadow/effect). | matched |
 | 8002F404 | Object state machine on +4: 0 = place in front of the player (8 px toward its facing, 16 below) with anim D_80012354[type], 1 = animate (func_80022E44/func_80022A50) while +1 is set, 2 advance, 3 free. | matched |
+| 80030800 |  | asm |
 | 8002F7C8 | Call the handler in D_8007C848 selected by state byte [3]. | matched |
 | 8002F804 | Spawns a type-0x13 child sprite of `src` at its position; mode a1 == 0 uses clut (0x80,0x1F0) and texture D_1F8002CC, otherwise frame 0x14 with texture D_1F8002D8 one layer in front of the player. | matched |
 | 8002F948 | Clears D_8009C377 and runs the player's per-type routine (overlay code) selected by player type +2. | matched |
