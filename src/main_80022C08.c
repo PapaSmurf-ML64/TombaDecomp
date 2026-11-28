@@ -202,12 +202,15 @@ void func_80024B3C(u8 *o)
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80024BD4);
 
+/* Return immediately. */
 void func_80024CE4(void) {
 }
 
+/* Return immediately. */
 void func_80024CEC(void) {
 }
 
+/* Return immediately. */
 void func_80024CF4(void) {
 }
 

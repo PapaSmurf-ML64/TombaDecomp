@@ -55,9 +55,12 @@ More small tricks:
 
 `migrate_rodata_to_functions` is on. These files own their rodata as
 `.rodata` subsegments, so switches and function-local constants can be
-decompiled there: main_8003B860, main_8003CE18, main_8003FC18,
-main_8004117C (0x800137A8-0x80014C8C). Their jump tables live at the top of
-each function's asm. GCC 2.7.2 emits tables in `.rdata` with `.align 3`;
+decompiled there. The linked section ranges, with exclusive ends, are
+`main_8003B860` (0x800137A8–0x80013964),
+`main_8003CE18` (0x80013964–0x80013AA0),
+`main_8003FC18` (0x80013AA0–0x80013B04), and
+`main_8004117C` (0x80013B04–0x80014C8C). Their jump tables live at the top
+of each function’s assembly stub. GCC 2.7.2 emits tables in `.rdata` with `.align 3`;
 maspsx renames that to `.rodata`.
 
 Other files still share `asm/data/800.rodata.s` / `548C.rodata.s`. Giving

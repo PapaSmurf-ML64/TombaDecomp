@@ -58,6 +58,7 @@ typedef struct { s32 unk0, unk4, unk8, unkC; u8 pad10[0xC]; u8 unk1C; u8 pad1D[0
 extern short D_1F800254, D_1F80024C, D_1F800256, D_1F800248;
 extern void *memset(void *, int, int);
 
+/* Set startup defaults in scratchpad and game-state globals. */
 void func_80016A18(void)
 {
     D_8009EB5A = 0xFFFF;
@@ -143,6 +144,7 @@ void func_80017154(int idx, void *func)
     ExitCriticalSection();
 }
 
+/* Store the current thread slot’s argument, set state 1 and switch to the main thread. */
 void func_800171D4(short arg0)
 {
     Unk1D4 *p = D_1F8001D4;
@@ -161,6 +163,7 @@ void func_80017208(void)
     ChangeTh(0xFF000000);
 }
 
+/* Close the selected thread and clear its slot if active. */
 void func_80017258(int idx)
 {
     ThreadSlot *slot = &THREAD_SLOTS[idx];
