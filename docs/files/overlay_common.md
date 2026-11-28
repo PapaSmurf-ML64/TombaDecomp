@@ -1,7 +1,8 @@
 # Area-overlay common module (x00_common)
 
 All 17 area overlays start with the same engine module (code 0x800E7764-0x80113D98).
-Work happens in `src/overlays/x00/x00_common.c`; matches are copied to the others.
+The other 16 area overlays include `src/overlays/x00/x00_common.c` directly.
+The progress table counts this common code once.
 
 ## Structures / globals
 - `OvlObj` (include/agentO_obj.h): actor view. 0x06 sub-state, 0x0A state,

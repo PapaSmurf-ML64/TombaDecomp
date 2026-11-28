@@ -23,3 +23,8 @@ The corrected source lists have zero missing overlay assembly includes. The main
 - `tools/gen_overlay.py:11–12` calls the emitted header symbols functions even though the generator now declares them as labels. Describe the default label classification and retain explicitly identified callable targets when appropriate.
 - `tools/sync_overlay_src.py:23–36` removes the existing assembly before checking whether Splat succeeded. The subprocess return code is ignored and source restoration lacks a `finally` block. Generate into temporary paths, check the subprocess result and restore the source tree on failure before any reconciliation.
 - `tools/sync_overlay_src.py:70–80` moves a misplaced assembly stub without its preceding matching note. A three-stub fixture reproduced the note staying behind and appearing on the following function. Move a stub and its attached note as a single block.
+
+## Follow-up through b477104
+
+- `docs/files/overlay_common.md` still said matches are copied into every area overlay. Updated it to reflect that all area overlays compile the same source. A forced rebuild verified the main executable and every overlay.
+- `Makefile`, overlay C object rule, lacks a dependency from the 16 wrapper objects to the included `src/overlays/x00/x00_common.c`. A dry run with `make -n -W src/overlays/x00/x00_common.c overlays` rebuilt only the X00 common object. Track the included source so edits trigger all affected builds.
