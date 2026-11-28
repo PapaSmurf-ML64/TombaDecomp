@@ -32,6 +32,11 @@ extern s16 D_1F8001C6, D_1F800256, D_1F800248;
 extern void **D_1F800228, **D_1F80026C, **D_1F800224, **D_1F800268, **D_1F800230, **D_1F800274;
 extern s16 D_1F800254, D_1F80024C, D_1F800258, D_1F800242;
 void func_80045EFC(void *);
+s32 func_8002296C(s16, s16);
+s32 func_8002293C(s16, s16);
+u8 *func_80018504(void);
+extern u8 D_8007E61C[];
+extern u8 *D_8007E6E4[];
 u32 func_800505E8(void *, void *);
 void func_8001FFE8(s32);
 void func_800224FC(u8, s16, s16, s16);
@@ -136,7 +141,25 @@ void func_80041D6C(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80041DB4);
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80042104);
+/* Spawns an object (func_80018504) of class 4, kind 9 from spawn record src (+1 type, +2 param),
+ * placing it at pos (x/z/y halves at +2/+6/+0xA as 16.16) and copying +0x6B from parent. */
+void func_80042104(u8 *src, s16 *pos, s16 a2, s16 a3, u8 *parent) {
+    u8 *o = func_80018504();
+    if (o != NULL) {
+        o[0] = 4;
+        o[2] = 9;
+        o[3] = src[1];
+        o[0xC] = src[2];
+        o[0xF] = D_8007E6E4[D_8007E61C[src[1]]][3];
+        S16(o, 0x2E) = 0;
+        *(s32 *)PTR(o, 0x40) = pos[1] << 16;
+        *(s32 *)(o + 0x14) = pos[3] << 16;
+        *(s32 *)PTR(o, 0x44) = pos[5] << 16;
+        S16(o, 0x80) = a2;
+        S16(o, 0x82) = a3;
+        o[0x6B] = parent[0x6B];
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80042204);
 
@@ -567,7 +590,28 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004F5A4);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004FB54);
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004FD28);
+/* Builds four 2D points from polar coordinates (func_8002296C/func_8002293C are probably
+ * cos/sin-scaled lookups): p[0..1] at angle+0x140, p[2..3] at angle+0xC0 (radius r/2), and
+ * p[4..7] = those points offset by the vector (angle, len). Probably a rotated quad. */
+void func_8004FD28(s16 *p, s32 angle, s16 r, s16 len) {
+    u32 ang = angle & 0xFF;
+    s32 a;
+    s32 h;
+    s16 dx, dy;
+    a = (ang + 0x140) & 0xFF;
+    h = r >> 1;
+    p[0] = func_8002296C(a, h);
+    p[1] = func_8002293C(a, h);
+    a = (ang + 0xC0) & 0xFF;
+    p[2] = func_8002296C(a, h);
+    p[3] = func_8002293C(a, h);
+    dx = func_8002296C(ang, len);
+    dy = func_8002293C(ang, len);
+    p[4] = p[0] + dx;
+    p[5] = p[1] + dy;
+    p[6] = p[2] + dx;
+    p[7] = p[3] + dy;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004FE24);
 
@@ -589,7 +633,6 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800509F4);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80050AD0);
 
-/* NONMATCHING notes: C matches .text exactly (switch on func_800505E8, cases 0 / 3,6,9,11-13 / 1,4,5,7,10 / 2,8) but its jump table jtbl_800141F0 lives in splat rodata; needs rodata migration first. */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80050BBC);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80050C94);
@@ -708,7 +751,26 @@ s32 func_80052624(u8 *a, u8 *b) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800526E4);
+/* Box overlap test like func_80052624, but if b's flag bit (+0x2E & 1) is set b's x offset is
+ * mirrored (0x6E-0x6C). Returns 1 on overlap, -1 otherwise. */
+s32 func_800526E4(u8 *a, u8 *b) {
+    u16 ox;
+    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
+        return -1;
+    }
+    if (A16(b, 0x2E) & 1) {
+        ox = A16(b, 0x6E) - A16(b, 0x6C);
+    } else {
+        ox = A16(b, 0x6C);
+    }
+    if ((u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) + (ox + A16(a, 0x6C))) > S16(b, 0x6E) + S16(a, 0x6E)) {
+        return -1;
+    }
+    if ((u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(b, 0x70) + A16(a, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
+        return -1;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800527C8);
 
