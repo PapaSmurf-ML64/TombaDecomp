@@ -1,6 +1,10 @@
 #include "common.h"
 
 extern u16 D_8009BCCA;
+extern s32 D_8009BCBC;
+extern u8 *func_800183E4(void);
+extern s32 D_800A38DC;
+extern s16 D_8007D988[];
 extern u8 D_80014C94[], D_80014C8C[];
 extern void func_800229FC(u8 *);
 extern void func_800E80E0(void);
@@ -80,7 +84,10 @@ INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002D784);
 
 INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002D964);
 
-INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002D9D4);
+/* Table lookup D_8007D988[(D_800A38DC >> 8) / 360] scaled by 1027/4096 (probably a sine/angle table). */
+s32 func_8002D9D4(void) {
+    return (D_8007D988[(D_800A38DC >> 8) / 360] * 1027) >> 12;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002DA2C);
 
@@ -102,7 +109,18 @@ INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002DEC4);
 void func_8002E3A8(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002E3B0);
+/* If D_8009BCBC == 0, allocate an entry via func_800183E4 and init it as type 0xD with param a0 at +0xC. */
+void func_8002E3B0(u8 a0) {
+    u8 *e;
+    if (D_8009BCBC == 0) {
+        e = func_800183E4();
+        if (e != NULL) {
+            e[0] = 1;
+            e[2] = 0xD;
+            e[0xC] = a0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002E404);
 

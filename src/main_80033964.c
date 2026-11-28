@@ -2,7 +2,17 @@
 #include "agentC_script.h"
 
 extern s32 D_8007D6A0;
+extern u8 *D_8009C974; /* current script bytecode */
+extern u16 func_80022570(void);
+typedef struct { s16 vx, vy, vz, pad; } AgentC_SVECTOR;
+extern s32 RotTransPers(AgentC_SVECTOR *, s32 *, s32 *, s32 *);
+extern u8 *D_1F800354;
+extern void func_8003EF50(void *, void *);
+extern void func_80017498(void *, s32, s32, s32, s32);
+#define DECOMP_BUF ((void *)0x801FBE00) /* scratch buffer for unpacked data */
 extern u8 D_8009C61A;
+extern void func_80034C14(u8 *);
+extern void func_80036F98(u8 *);
 extern void func_8011AA0C(u8 *);
 extern void func_8011EE60(u8 *);
 extern void func_800384F0(u8 *, s32);
@@ -47,7 +57,20 @@ INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80034AB8);
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80034C14);
 
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80036440);
+/* Run func_80034C14 while obj[5] (mode) is 0, 1 or 2. */
+void func_80036440(u8 *obj) {
+    switch (obj[5]) {
+    case 0:
+        func_80034C14(obj);
+        break;
+    case 1:
+        func_80034C14(obj);
+        break;
+    case 2:
+        func_80034C14(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80036494);
 
@@ -77,7 +100,20 @@ INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80036DF8);
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80036F98);
 
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80038358);
+/* Run func_80036F98 while obj[5] (mode) is 0, 1 or 2. */
+void func_80038358(u8 *obj) {
+    switch (obj[5]) {
+    case 0:
+        func_80036F98(obj);
+        break;
+    case 1:
+        func_80036F98(obj);
+        break;
+    case 2:
+        func_80036F98(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_800383AC);
 
@@ -112,13 +148,32 @@ INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003A8A8);
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B0D4);
 
+/* NONMATCHING notes: RotTransPers origin -> out[0..1]; original keeps sxy in v1, GCC uses v0 */
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B214);
 
+/* NONMATCHING notes: unpack archive entry i to 0x801FBE00 + func_80017498; addu operand order differs */
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B26C);
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B2C8);
 
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B410);
+/* Start script ctx at label: returns 1 if already running, 2 if the label is empty, else
+   resets stack/vars, sets pc and returns 0. */
+s32 func_8003B410(ScriptCtx *ctx, s32 label) {
+    s32 i;
+    if (ctx->unk88 != 0) {
+        return 1;
+    }
+    if (ctx->labels[label] == 0) {
+        return 2;
+    }
+    ctx->unk88 = 1;
+    ctx->pc = ctx->labels[label] - 1;
+    ctx->sp = 0;
+    for (i = 0x4F; i >= 0; i--) {
+        ctx->vars[i] = 0; /* clears vars and the operand registers after them */
+    }
+    return 0;
+}
 
 /* Reset a script context: clear the 64-entry object table D_8009E640, clear unk88 and pc. */
 void func_8003B478(ScriptCtx *ctx) {
@@ -150,7 +205,19 @@ s32 func_8003B4D8(u8 *src) {
     return v;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B510);
+/* Fetch a script operand: a local var (indexed by *p) or, if imm, a 32-bit immediate at p. */
+s32 func_8003B510(u8 *p, u8 imm) {
+    ScriptCtx *ctx = D_8009E458;
+    s32 v;
+    s32 i;
+    if (imm == 0) {
+        return ctx->vars[*p];
+    }
+    for (i = 0; i < 4; i++) {
+        ((u8 *)&v)[i] = *p++;
+    }
+    return v;
+}
 
 /* Set current script context unk89 from the sign of a0 (0 -> 0, <0 -> 1, >0 -> 2). */
 void func_8003B574(s32 a0) {
@@ -174,8 +241,15 @@ void func_8003B5A4(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B5D8);
 
+/* NONMATCHING notes: SWAP vars[op1], vars[op2]; register assignment of the two indices differs */
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B68C);
 
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B6E4);
+/* Script op: vars[operand] = func_80022570() (u16, probably a random number). */
+void func_8003B6E4(void) {
+    ScriptCtx *ctx = D_8009E458;
+    s32 idx = D_8009C974[ctx->pc + 1];
+    ctx->vars[idx] = func_80022570();
+    ctx->pc += 2;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B750);

@@ -1,6 +1,7 @@
 #include "common.h"
 
 extern u16 D_8009BCC8;
+extern void func_8005B1F8(void *);
 extern void func_80125C84(void);
 extern void func_8011F188(void);
 extern u8 *func_80018694(void);
@@ -75,6 +76,7 @@ INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_8005AA98);
 
 INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_8005AF70);
 
+/* NONMATCHING notes: init-once (stage/area copy); GCC hoists the state reload above the stage store */
 INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_8005B1A4);
 
 INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_8005B1F8);
