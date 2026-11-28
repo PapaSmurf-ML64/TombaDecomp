@@ -79,3 +79,22 @@ rodata (see "Rodata ownership").
 - Read-modify-write on a global wants a pointer temp: `u32 *p = &G; *p |= x;`.
 - Structs passed by value matched with locals declared in reverse order.
 - A 2-byte-aligned struct of halfword pairs makes struct copies use lwl/lwr.
+
+## Jump-table alignment reveals file boundaries (2026-11-28)
+
+GCC emits `.align 3` before each jump table, and both PsyQ's assembler and
+GNU as pad relative to the start of the object's `.rodata`; the linker then
+places each object's rodata only 4-byte aligned (`SUBALIGN(2)` here). So a
+decompiled switch whose table lands 4 bytes off within our provisional file
+means the original source file started somewhere else: an object boundary
+lies between the file's first table and that one. Rewriting `.align 3` to
+`.align 2` was tried and breaks other matched switches, so don't.
+Example: func_80050BBC, func_800509F4, func_80050AD0 in main_8004117C match
+in code but pad by 4 bytes; main_8004117C needs splitting into its real
+files (its rodata chunk starts at 0x80013B04).
+
+Other tricks (support-overlay agent):
+- A switch on {0,1} compiling to `beq 1; slti 2; beqz; bnez` needs an extra
+  empty `case 2: break;`.
+- `lui/addiu &field` followed by base = field - 0x22 comes from taking a
+  pointer to the field first and using `&struct` later.
