@@ -29,8 +29,12 @@ extern u16 D_1F80019E;
 void SetDrawMode(void *, s32, s32, s32, void *);
 void AddPrim(void *, void *);
 extern s16 D_1F8001C6, D_1F800256, D_1F800248;
-extern void **D_1F800228, **D_1F80026C;
+extern void **D_1F800228, **D_1F80026C, **D_1F800224, **D_1F800268, **D_1F800230, **D_1F800274;
+extern s16 D_1F800254, D_1F80024C, D_1F800258, D_1F800242;
 void func_80045EFC(void *);
+u32 func_800505E8(void *, void *);
+void func_8001FFE8(s32);
+void func_800224FC(u8, s16, s16, s16);
 #define A16(p, o) (*(u16 *)((u8 *)(p) + (o)))
 #define S16(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define PTR(p, o) (*(u8 **)((u8 *)(p) + (o)))
@@ -442,7 +446,25 @@ void func_8004CFE0(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004D0C0);
+/* Same as func_8004CFE0 for another queue (D_1F800224/D_1F80024C, recorded in D_1F800268/D_1F800254). */
+void func_8004D0C0(void) {
+    if (D_1F8001C6 != 0) {
+        s32 n = D_1F800254;
+        void **q = D_1F800268;
+        while (n != 0) {
+            func_80045EFC(*q++);
+            n--;
+        }
+    } else {
+        D_1F800254 = D_1F80024C;
+        D_1F800268 = D_1F800224;
+        while (D_1F80024C != 0) {
+            void *e = *D_1F800224++;
+            D_1F80024C--;
+            func_80045EFC(e);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004D1A0);
 
@@ -460,7 +482,25 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004DA28);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004DB3C);
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004DC34);
+/* Same as func_8004CFE0 for a third queue (D_1F800230/D_1F800242, recorded in D_1F800274/D_1F800258). */
+void func_8004DC34(void) {
+    if (D_1F8001C6 != 0) {
+        s32 n = D_1F800258;
+        void **q = D_1F800274;
+        while (n != 0) {
+            func_80045EFC(*q++);
+            n--;
+        }
+    } else {
+        D_1F800258 = D_1F800242;
+        D_1F800274 = D_1F800230;
+        while (D_1F800242 != 0) {
+            void *e = *D_1F800230++;
+            D_1F800242--;
+            func_80045EFC(e);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004DD14);
 
@@ -549,6 +589,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800509F4);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80050AD0);
 
+/* NONMATCHING notes: C matches .text exactly (switch on func_800505E8, cases 0 / 3,6,9,11-13 / 1,4,5,7,10 / 2,8) but its jump table jtbl_800141F0 lives in splat rodata; needs rodata migration first. */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80050BBC);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80050C94);
