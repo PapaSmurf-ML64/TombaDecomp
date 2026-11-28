@@ -250,7 +250,17 @@ extern u8 D_80011440[];
 extern u8 D_80010C48[];
 void func_800229FC(OvlObj *);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EDF24);
+/* Probably: pick idle animation; a windy variant in stage 3 when D_8009BCAC != 0. */
+void func_800EDF24(OvlObj *o) {
+    if (D_8009BCA0.unk28 == 3 && D_8009BCA0.unkC != 0) {
+        o->unk24 = D_80011440;
+        func_800229FC(o);
+    } else {
+        o->unk24 = D_80010C48;
+        func_80022A24(o, 3);
+    }
+    o->unk8C = 0;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EDFA0);
 
@@ -457,7 +467,22 @@ void func_800F324C(OvlObj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F329C);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F36AC);
+/* Probably: play sound 0x1C, reset, then state 0x1F/1 if flag 0xBE&0x20 else 1/0. */
+void func_800F36AC(OvlObj *o) {
+    func_800200EC(0x1C, 0x7F);
+    o->unk9C = 0;
+    o->unkA7 = 0;
+    o->unkAC = 0;
+    o->unk9D = 0;
+    o->unk8C = D_80114638[o->unkB0];
+    if (o->unkBE & 0x20) {
+        o->unk5 = 0x1F;
+        o->unk6 = 1;
+    } else {
+        o->unk5 = 1;
+        o->unk6 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F3730);
 
@@ -770,7 +795,21 @@ void func_80102AC4(OvlObj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80102B28);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010300C);
+/* Probably: attach to the current object D_8009C650: copy its x, sit 0x70 above it, copy 0x8C. */
+void func_8010300C(OvlObj *o) {
+    OvlObj *p;
+    o->unk20 = 0;
+    func_800EDEBC(o, 0xD);
+    o->unkAC = 3;
+    o->unk9C = 0;
+    p = D_8009C650;
+    o->unk7C = 0;
+    o->unk7E = 0;
+    o->unk40->h.i = p->unk40->h.i;
+    o->y.h.i = p->y.h.i - p->unk70;
+    o->unk8C = (u8)p->unk8C;
+    o->unk6 = 2;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80103090);
 
