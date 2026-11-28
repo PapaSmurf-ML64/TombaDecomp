@@ -1,6 +1,8 @@
 #include "common.h"
+#include "agentC_script.h"
 
 extern s32 D_8007D6A0;
+extern void *D_8009E640[]; /* object slot table, 64 entries */
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80033964);
 
@@ -101,17 +103,57 @@ INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B2C8);
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B410);
 
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B478);
+/* Reset a script context: clear the 64-entry object table D_8009E640, clear unk88 and pc. */
+void func_8003B478(ScriptCtx *ctx) {
+    s32 i;
+    for (i = 0x3F; i >= 0; i--) {
+        D_8009E640[i] = NULL;
+    }
+    ctx->unk88 = 0;
+    ctx->pc = 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B4A0);
+/* Read an unaligned little-endian u16 from a byte stream. */
+u16 func_8003B4A0(u8 *src) {
+    u16 v;
+    s32 i;
+    for (i = 0; i < 2; i++) {
+        ((u8 *)&v)[i] = *src++;
+    }
+    return v;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B4D8);
+/* Read an unaligned 32-bit value from a byte stream. */
+s32 func_8003B4D8(u8 *src) {
+    s32 v;
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        ((u8 *)&v)[i] = *src++;
+    }
+    return v;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B510);
 
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B574);
+/* Set current script context unk89 from the sign of a0 (0 -> 0, <0 -> 1, >0 -> 2). */
+void func_8003B574(s32 a0) {
+    ScriptCtx *ctx = D_8009E458;
+    if (a0 == 0) {
+        ctx->unk89 = 0;
+    } else if (a0 < 0) {
+        ctx->unk89 = 1;
+    } else {
+        ctx->unk89 = 2;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B5A4);
+/* Script wait tick: increment counter, set unk88 (done) once it reaches the target. */
+void func_8003B5A4(void) {
+    ScriptCtx *ctx = D_8009E458;
+    if (++ctx->unk11D0 >= ctx->unk11D4) {
+        ctx->unk88 = 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B5D8);
 

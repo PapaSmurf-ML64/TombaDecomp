@@ -1,4 +1,5 @@
 #include "common.h"
+#include "agentC_script.h"
 
 INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003B860);
 
@@ -6,7 +7,13 @@ INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003B968);
 
 INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003BA00);
 
-INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003BA60);
+/* Script op: return from subroutine (pop pc from the context call stack). */
+void func_8003BA60(void) {
+    ScriptCtx *ctx;
+    ctx = D_8009E458;
+    ctx->sp = ctx->sp - 1;
+    ctx->pc = (&ctx->stack[0] + ctx->sp)->pc;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003BA94);
 

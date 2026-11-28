@@ -1,5 +1,7 @@
 #include "common.h"
 
+extern void func_80030800(s32, s32, void *, s32, s32);
+
 INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_8002EBC4);
 
 INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_8002ED1C);
@@ -24,13 +26,26 @@ INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_8002F948);
 
 INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_8002FA24);
 
-INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_80030734);
+/* Wrapper: build a 3-entry s16 pair list (second halves a2, a3, 0) and call func_80030800(a0, a1, list, 0, -1). */
+void func_80030734(s32 a0, s32 a1, s16 a2, s16 a3) {
+    s16 buf[6];
+    buf[1] = a2;
+    buf[3] = a3;
+    buf[5] = 0;
+    func_80030800(a0, a1, buf, 0, -1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_8003076C);
 
-INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_800307AC);
+/* Wrapper: func_80030800(a0, a1, a2, 1, -1). */
+void func_800307AC(s32 a0, s32 a1, void *a2) {
+    func_80030800(a0, a1, a2, 1, -1);
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_800307D4);
+/* Wrapper: func_80030800(a0, a1, a2, 1, a3). */
+void func_800307D4(s32 a0, s32 a1, void *a2, s16 a3) {
+    func_80030800(a0, a1, a2, 1, a3);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_80030800);
 
