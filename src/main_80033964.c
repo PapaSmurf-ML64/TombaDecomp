@@ -20,7 +20,22 @@ extern void *D_8009E640[]; /* object slot table, 64 entries */
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80033964);
 
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80033F50);
+extern u16 D_8009BCC8; /* stage */
+extern void func_80120054(void);
+extern void func_80119BCC(void);
+extern void func_80115724(void);
+
+/* Per-stage hook: call the overlay routine for stage 0, 6 or 11. */
+void func_80033F50(void) {
+    u16 stage = D_8009BCC8;
+    if (stage == 0) {
+        func_80120054();
+    } else if (stage == 6) {
+        func_80119BCC();
+    } else if (stage == 11) {
+        func_80115724();
+    }
+}
 
 /* Dispatch on obj[3]: 0 -> func_8011AA0C, else func_8011EE60 (overlay code). */
 void func_80033FB0(u8 *obj) {
@@ -84,6 +99,9 @@ void func_800365DC(u8 *obj) {
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80036618);
 
+extern ScriptObj D_800A5398; /* player */
+
+/* NONMATCHING notes: player-in-box test ((u16)(r + dpos) <= 2r on unk40->unk2 and pos.y); best 10/27 with r=0/if form, result register and player load order differ. */
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_800369BC);
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80036A28);
@@ -241,7 +259,7 @@ void func_8003B5A4(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B5D8);
 
-/* NONMATCHING notes: SWAP vars[op1], vars[op2]; register assignment of the two indices differs */
+/* NONMATCHING notes: SWAP vars[op1], vars[op2]; register assignment of the two indices differs (index version gets 9/22 words: operand load order) */
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B68C);
 
 /* Script op: vars[operand] = func_80022570() (u16, probably a random number). */

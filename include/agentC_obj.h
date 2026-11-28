@@ -23,4 +23,41 @@ typedef struct ItemObj {
     u8 unk6B;   /* 0x6B: linked object slot freed by func_8002367C */
 } ItemObj;
 
+/* Freshly allocated game object as initialised by the script spawn op
+   (same memory as ScriptObj, but with the 16.16 positions as words). */
+typedef struct SpawnObj {
+    u8 unk0;    /* 0x00: active/class */
+    u8 pad1;
+    u8 unk2;    /* 0x02: type */
+    u8 unk3;    /* 0x03: id */
+    u8 unk4;
+    u8 unk5;
+    u8 unk6;
+    u8 pad7[0xA - 7];
+    u8 unkA;
+    u8 padB;
+    u8 unkC;    /* 0x0C: slot index */
+    u8 unkD;
+    u8 unkE;
+    u8 unkF;
+    s32 unk10;  /* 0x10: x (16.16) */
+    s32 unk14;  /* 0x14: y (16.16) */
+    s32 unk18;  /* 0x18: z (16.16) */
+    u8 pad1C[0x2E - 0x1C];
+    u16 unk2E;
+    u8 pad30[0x68 - 0x30];
+    u8 unk68;
+    u8 pad69[2];
+    u8 unk6B;
+    u8 pad6C[0x74 - 0x6C];
+    s16 unk74;
+    s16 unk76;
+    u8 pad78[0x94 - 0x78];
+    void *unk94;
+    u8 pad98[4];
+    u8 unk9C;
+    u8 pad9D[3];
+    s32 unkA0;
+} SpawnObj;
+
 #endif

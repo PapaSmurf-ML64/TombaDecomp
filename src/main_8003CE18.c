@@ -1,5 +1,6 @@
 #include "common.h"
 #include "agentC_script.h"
+#include "agentC_obj.h"
 
 extern u8 D_800A5401, D_8009C619, D_800A547A;
 extern u8 D_8009C10C[], D_8009C20C[];
@@ -59,7 +60,9 @@ typedef struct {
     s16 unk9A;       /* 800A5432 */
     u8 pad9C[2];
     u8 unk9E;        /* 800A5436 */
-    u8 pad9F[0xB2 - 0x9F];
+    u8 pad9F[0xAC - 0x9F];
+    u8 unkAC;        /* 800A5444 */
+    u8 padAD[0xB2 - 0xAD];
     s16 unkB2;       /* 800A544A */
     u8 padB4[0xE0 - 0xB4];
     s16 unkE0;       /* 800A5478 */
@@ -86,6 +89,11 @@ extern u8 D_800B07D8[];
 extern void (*D_8007D6A4[])(void *);
 extern void func_800EBD5C(void *, s32, s32);
 
+extern SpawnObj *func_80018354(void);
+extern SpawnObj *func_800183E4(void);
+extern SpawnObj *func_80018474(void);
+
+/* NONMATCHING notes: script op SPAWN (kinds 2/9/10, 3, 4 via func_80018354/183E4/18474, fills SpawnObj, stores in D_8009E640[var0]). Close; GCC cross-jumps the identical tails of cases 3 and 4 (target keeps case 4 object in $a0) and saved-register assignment differs. */
 INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003CE18);
 
 /* Script op: set object[var0] unk74/unk76 from var1/var2 and call its type-specific update. */
@@ -147,6 +155,9 @@ void func_8003D25C(void) {
     ctx->pc++;
 }
 
+extern s32 func_800307AC(s32, s32, FixPos *);
+
+/* NONMATCHING notes: script op SET MODE: object[var0] mode var1 (0..9) with params var2..7; mode 4/8 call func_800307AC with obj->pos or (var5..7); types 0x18/0x19 also update the player. GCC cross-jumps identical case 0/9 and case 6 bodies (target keeps both) and case 4 schedule differs. */
 INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003D2A8);
 
 /* Script op: var0 = object[var0]->unk6A. */
@@ -165,7 +176,7 @@ void func_8003D648(void) {
     ScriptObj *obj = D_8009E640[ctx->unk1190];
     if (obj != NULL) {
         ctx->unk1190 = obj->unk40->unk2;
-        ctx->unk1194 = obj->unk16;
+        ctx->unk1194 = obj->pos.y;
         ctx->unk1198 = obj->unk44->unk2;
     }
     ctx->pc++;
@@ -177,7 +188,7 @@ void func_8003D6C0(void) {
     ScriptObj *obj = D_8009E640[ctx->unk1190];
     if (obj != NULL) {
         obj->unk40->unk2 = ctx->unk1194;
-        obj->unk16 = ctx->unk1198;
+        obj->pos.y = ctx->unk1198;
         obj->unk44->unk2 = ctx->unk119C;
     }
     ctx->pc++;
