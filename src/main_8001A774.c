@@ -57,7 +57,7 @@ extern s16 D_800A3030[];
 extern u8 *func_800183E4(void);
 extern s16 SsUtKeyOffV(s16);
 extern s16 D_800A2790, D_8009B074, D_8009B078;
-typedef struct { u8 pad0[0x4A]; s16 unk4A; u16 unk4C; u16 unk4E; } Ctx1D4;
+typedef struct { u8 pad0[0x4A]; u16 unk4A; u16 unk4C; u16 unk4E; } Ctx1D4;
 extern Ctx1D4 *D_1F8001D4;
 extern u8 D_1F8001CF;
 extern void func_8001758C(void);
@@ -81,7 +81,16 @@ extern u8 D_800B3188[], D_800C3188[], D_800D3188[], D_800D5188[];
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001A774);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001A954);
+extern void func_8001A9F0(void), func_8001AC00(void), func_8001D2F0(void), func_8001D480(void);
+void func_8001A954(void)
+{
+    switch (D_1F8001D4->unk4A) {
+    case 0: func_8001A9F0(); break;
+    case 1: func_8001AC00(); break;
+    case 2: func_8001D2F0(); break;
+    case 3: func_8001D480(); break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001A9F0);
 
@@ -229,7 +238,25 @@ s32 func_8001FD80(s32 x)
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001FDC4);
+extern s16 D_8009B084, D_8009B080, D_8009B088, D_8009B090;
+s32 func_8001FDC4(s32 x)
+{
+    switch (x & 0xF00) {
+    case 0:
+        D_8009B084 = x & 0xFF;
+        D_8009B080 = 1;
+        break;
+    case 0x100:
+        x &= 0xFF;
+        D_8009B088 = x;
+        if (x >= 0x80) D_8009B088 = x | 0xFF00;
+        break;
+    case 0x200:
+        D_8009B090 = x & 0xFF;
+        break;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001FE60);
 

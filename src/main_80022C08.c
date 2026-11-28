@@ -169,7 +169,21 @@ void func_80024AA8(Blk32 *s, Blk32 *d) { *d = *s; }
 
 void func_80024AEC(Blk32 *d) { *d = D_1F8000F8; }
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80024B3C);
+extern void func_80024BD4(u8 *);
+void func_80024B3C(u8 *o)
+{
+    *(s16 *)(o + 0x44) = 0x638;
+    *(s16 *)(o + 0x46) = 0x800;
+    *(s16 *)(o + 0x48) = 0;
+    *(Blk32 *)(o + 0x20) = D_1F8000F8;
+    *(s16 *)(o + 0x20) = 0xD00;
+    *(s16 *)(o + 0x26) = 0xD00;
+    *(s16 *)(o + 0x2C) = 0xD00;
+    o[0x40] = 0xC0;
+    o[0x41] = 0xC0;
+    o[0x42] = 0xC0;
+    func_80024BD4(o);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80024BD4);
 
@@ -334,7 +348,17 @@ s32 func_80029C80(u16 target)
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80029CDC);
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002A008);
+extern void func_80115AA8(u8 *), func_80115910(u8 *), func_801162C4(u8 *);
+void func_8002A008(u8 *o)
+{
+    func_8002467C((u16 *)o);
+    switch (D_8009BCC8) {
+    case 0: func_80115AA8(o); break;
+    case 1:
+    case 7: func_80115910(o); break;
+    case 3: func_801162C4(o); break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002A0A0);
 
