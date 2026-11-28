@@ -30,9 +30,9 @@ for attempt in 1 2 3 4 5; do
           --exclude src --exclude README.md --exclude docs ./ "$SNAP/"
     git archive "$head" | tar -x -C "$SNAP"           # tracked files at HEAD
     cp -r "$FILES/." "$SNAP/"                          # + the snapshot files
-    if ! make -C "$SNAP" -j8 >"$SNAP.log" 2>&1; then
+    if ! { make -C "$SNAP" -j8 && { ! ls "$SNAP"/overlays/*.yaml >/dev/null 2>&1 || make -C "$SNAP" -j8 overlays; }; } >"$SNAP.log" 2>&1; then
         tail -5 "$SNAP.log"; rm -f "$SNAP.log"
-        echo "VERIFY FAILED: build does not match; nothing committed" >&2
+        echo "VERIFY FAILED: main executable or an overlay does not match; nothing committed" >&2
         exit 1
     fi
     rm -f "$SNAP.log"

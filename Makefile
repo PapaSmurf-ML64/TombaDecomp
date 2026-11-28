@@ -14,7 +14,7 @@ CPPFLAGS := -P -undef -nostdinc -Iinclude -D_LANGUAGE_C -Dmips -D__GNUC__=2
 MASPSX   := python3 tools/maspsx/maspsx.py --aspsx-version=2.56 --expand-div
 
 # asm/nonmatchings/ is pulled in by INCLUDE_ASM, so it is not assembled directly.
-S_FILES  := $(shell find asm -name '*.s' -not -path 'asm/nonmatchings/*')
+S_FILES  := $(shell find asm -name '*.s' -not -path 'asm/nonmatchings/*' -not -path 'asm/overlays/*')
 C_FILES  := $(wildcard src/*.c)
 O_FILES  := $(patsubst %.s,$(BUILD)/%.o,$(S_FILES)) $(patsubst %.c,$(BUILD)/%.o,$(C_FILES))
 
@@ -47,3 +47,41 @@ clean:
 	rm -rf $(BUILD)
 
 .PHONY: all split clean
+
+# ---- Overlays (overlays/<name>.yaml, one byte-matching target each) ----
+OVERLAYS := $(patsubst overlays/%.yaml,%,$(wildcard overlays/*.yaml))
+OVL_LDFLAGS = -EL -m elf32ltsmip --no-check-sections -nostdlib -T $(BUILD)/main_syms.ld
+
+# Main-executable symbols for overlays, minus the shared overlay load area
+# (0x800E7388-0x801FFFFF), which each overlay defines for itself.
+$(BUILD)/main_syms.ld: $(BUILD)/$(TARGET).elf
+	$(CROSS)nm $< | awk '$$2 ~ /^[TtDdBbRrAa]$$/ { a = strtonum("0x" $$1); \
+	  if (a < 0x800E7388 || a > 0x801FFFFF) printf "%s = 0x%s;\n", $$3, $$1 }' | sort -u > $@
+
+define OVERLAY_RULES
+$(1)_S := $$(shell find asm/overlays/$(1) -name '*.s' -not -path '*/nonmatchings/*' 2>/dev/null)
+$(1)_C := $$(wildcard src/overlays/$(1)/*.c)
+$(1)_O := $$(patsubst %.s,$(BUILD)/%.o,$$($(1)_S)) $$(patsubst %.c,$(BUILD)/%.o,$$($(1)_C))
+
+$(BUILD)/overlays/$(1).elf: $$($(1)_O) overlays/$(1).ld $(BUILD)/main_syms.ld
+	@mkdir -p $(BUILD)/overlays
+	$(LD) $(OVL_LDFLAGS) -T overlays/$(1).ld -T overlays/$(1)_undefined_funcs_auto.txt \
+	      -T overlays/$(1)_undefined_syms_auto.txt -Map $(BUILD)/overlays/$(1).map -o $$@
+
+$(BUILD)/overlays/$(1).bin: $(BUILD)/overlays/$(1).elf
+	$(OBJCOPY) -O binary $$< $$@
+endef
+$(foreach o,$(OVERLAYS),$(eval $(call OVERLAY_RULES,$(o))))
+
+$(BUILD)/src/overlays/%.o: src/overlays/%.c $(wildcard include/*.h)
+	@mkdir -p $(dir $@)
+	cpp $(CPPFLAGS) $< | $(CC1) $(CFLAGS) | $(MASPSX) | $(AS) $(ASFLAGS) -o $@
+
+overlays: $(foreach o,$(OVERLAYS),$(BUILD)/overlays/$(o).bin)
+	@for o in $(OVERLAYS); do \
+	  exp=$$(sed -n 's/^sha1: //p' overlays/$$o.yaml); \
+	  got=$$(sha1sum $(BUILD)/overlays/$$o.bin | cut -d' ' -f1); \
+	  if [ "$$exp" = "$$got" ]; then echo "overlay $$o: OK"; else echo "overlay $$o: FAILED"; fail=1; fi; \
+	done; exit $${fail:-0}
+
+.PHONY: overlays

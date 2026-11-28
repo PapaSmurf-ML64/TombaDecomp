@@ -1,0 +1,39 @@
+name: GOVER
+sha1: 0dc13a1ef2dfca024f623b7ff3fc33a2d60912b9
+options:
+  basename: gover
+  target_path: expected/overlays/GOVER.BIN
+  elf_path: build/overlays/gover.elf
+  base_path: ..
+  platform: psx
+  compiler: PSYQ
+  asm_path: asm/overlays/gover
+  src_path: src/overlays/gover
+  build_path: build
+  ld_script_path: overlays/gover.ld
+  ld_dependencies: False
+  find_file_boundaries: False
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  migrate_rodata_to_functions: True
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  symbol_addrs_path:
+    - symbol_addrs.txt
+    - overlays/gover_syms.txt
+  undefined_funcs_auto_path: overlays/gover_undefined_funcs_auto.txt
+  undefined_syms_auto_path: overlays/gover_undefined_syms_auto.txt
+  subalign: 2
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+segments:
+  - name: gover
+    type: code
+    start: 0x0
+    vram: 0x800E7388
+    subsegments:
+      - [0x0, rodata, header]
+      - [0x1C, c, gover]
+      - [0xC6C, data, tail]
+  - [0xCAC]

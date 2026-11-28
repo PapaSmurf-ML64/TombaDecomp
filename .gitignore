@@ -22,3 +22,5 @@ tools/ext/
 tools/gcc/
 tools/gcc-dl/
 .verify*
+overlays/*.ld
+overlays/*_auto.txt
