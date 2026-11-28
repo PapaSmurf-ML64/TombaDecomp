@@ -44,11 +44,13 @@ INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002D9D4);
 
 INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002DA2C);
 
+/* Empty stub. */
 void func_8002DB34(void) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002DB3C);
 
+/* Empty stub. */
 void func_8002DBD0(void) {
 }
 
@@ -56,6 +58,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002DBD8);
 
 INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002DEC4);
 
+/* Empty stub. */
 void func_8002E3A8(void) {
 }
 

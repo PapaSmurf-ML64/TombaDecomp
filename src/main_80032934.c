@@ -16,6 +16,7 @@ INCLUDE_ASM("asm/nonmatchings/main_80032934", func_80033404);
 
 INCLUDE_ASM("asm/nonmatchings/main_80032934", func_80033488);
 
+/* Empty stub. */
 void func_80033858(void) {
 }
 

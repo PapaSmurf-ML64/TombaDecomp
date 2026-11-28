@@ -1,5 +1,7 @@
 #include "common.h"
 
+extern s32 D_8007D6A0;
+
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80033964);
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80033F50);
@@ -80,7 +82,7 @@ INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003A384);
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003A4F8);
 
-extern s32 D_8007D6A0;
+/* Setter for D_8007D6A0. */
 void func_8003A604(s32 a0) {
     D_8007D6A0 = a0;
 }

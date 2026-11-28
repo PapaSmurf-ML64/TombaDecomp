@@ -1,5 +1,7 @@
 #include "common.h"
 
+/* Script interpreter context (D_8009E458). Opcode handlers read their
+   operands from vars at 0x1190.. and advance pc at 0x8A. */
 typedef struct {
     u8 pad0[0x88];
     u8 unk88;
@@ -18,6 +20,7 @@ typedef struct {
     s16 unk2;
 } S16Pair;
 
+/* Game object (entries of D_8009E640[]; the player D_800A5398 shares the layout). */
 typedef struct ScriptObj {
     u8 unk0;
     u8 unk1;
@@ -133,6 +136,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003CE18);
 
 INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003D0E4);
 
+/* Script op: kill object var0 (and its child unk94), clear its slot. */
 void func_8003D1B0(void) {
     ScriptCtx *ctx = D_8009E458;
     ScriptObj **slot = &D_8009E640[ctx->unk1190];
@@ -147,6 +151,7 @@ void func_8003D1B0(void) {
     ctx->pc++;
 }
 
+/* Script op: set player position-ish fields (unk40->unk2, unk16, unk44->unk2) from var0..2. */
 void func_8003D20C(void) {
     ScriptCtx *ctx = D_8009E458;
     D_800A5398.unk40->unk2 = ctx->unk1190;
@@ -155,6 +160,7 @@ void func_8003D20C(void) {
     ctx->pc++;
 }
 
+/* Script op: read player fields (unk40->unk2, unk16, unk44->unk2) into var0..2. */
 void func_8003D25C(void) {
     ScriptCtx *ctx = D_8009E458;
     ctx->unk1190 = D_800A5398.unk40->unk2;
@@ -165,6 +171,7 @@ void func_8003D25C(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003D2A8);
 
+/* Script op: var0 = object[var0]->unk6A. */
 void func_8003D5F8(void) {
     ScriptCtx *ctx = D_8009E458;
     ScriptObj *obj = D_8009E640[ctx->unk1190];
@@ -174,6 +181,7 @@ void func_8003D5F8(void) {
     ctx->pc++;
 }
 
+/* Script op: read object[var0] position-ish fields into var0..2. */
 void func_8003D648(void) {
     ScriptCtx *ctx = D_8009E458;
     ScriptObj *obj = D_8009E640[ctx->unk1190];
@@ -185,6 +193,7 @@ void func_8003D648(void) {
     ctx->pc++;
 }
 
+/* Script op: write object[var0] position-ish fields from var1..3. */
 void func_8003D6C0(void) {
     ScriptCtx *ctx = D_8009E458;
     ScriptObj *obj = D_8009E640[ctx->unk1190];
@@ -196,6 +205,7 @@ void func_8003D6C0(void) {
     ctx->pc++;
 }
 
+/* Script op: object[var0]->unk2E = var1. */
 void func_8003D72C(void) {
     ScriptCtx *ctx = D_8009E458;
     ScriptObj *obj = D_8009E640[ctx->unk1190];
@@ -205,6 +215,7 @@ void func_8003D72C(void) {
     ctx->pc++;
 }
 
+/* Script op: var0 = object[var0]->unk2E. */
 void func_8003D77C(void) {
     ScriptCtx *ctx = D_8009E458;
     ScriptObj *obj = D_8009E640[ctx->unk1190];
@@ -214,6 +225,7 @@ void func_8003D77C(void) {
     ctx->pc++;
 }
 
+/* Script op: var0 = (object[var0]->state == 2). */
 void func_8003D7CC(void) {
     ScriptCtx *ctx = D_8009E458;
     ScriptObj *obj = D_8009E640[ctx->unk1190];
@@ -223,6 +235,7 @@ void func_8003D7CC(void) {
     ctx->pc++;
 }
 
+/* Script op: object[var0]->unk0 = var1. */
 void func_8003D824(void) {
     ScriptCtx *ctx = D_8009E458;
     ScriptObj *obj = D_8009E640[ctx->unk1190];
@@ -232,6 +245,7 @@ void func_8003D824(void) {
     ctx->pc++;
 }
 
+/* Script op: call func_80022E44(object[var0]); var0 = object->unk1. */
 void func_8003D874(void) {
     ScriptCtx *ctx = D_8009E458;
     ScriptObj *obj = D_8009E640[ctx->unk1190];
@@ -242,18 +256,21 @@ void func_8003D874(void) {
     ctx->pc++;
 }
 
+/* Script op: flag table D_8009C10C[var0] = var1. */
 void func_8003D8EC(void) {
     ScriptCtx *ctx = D_8009E458;
     D_8009C10C[ctx->unk1190] = ctx->unk1194;
     ctx->pc++;
 }
 
+/* Script op: var0 = flag table D_8009C10C[var0]. */
 void func_8003D920(void) {
     ScriptCtx *ctx = D_8009E458;
     ctx->unk1190 = D_8009C10C[ctx->unk1190];
     ctx->pc++;
 }
 
+/* Script op: var0 = object[var0]->unk68 for object types 0x18/0x19; 0 if no object. */
 void func_8003D950(void) {
     ScriptCtx *ctx = D_8009E458;
     ScriptObj *obj = D_8009E640[ctx->unk1190];
@@ -270,18 +287,21 @@ void func_8003D950(void) {
     ctx->pc++;
 }
 
+/* Script op: var0 = flag table D_8009C20C[var0]. */
 void func_8003D9C4(void) {
     ScriptCtx *ctx = D_8009E458;
     ctx->unk1190 = D_8009C20C[ctx->unk1190];
     ctx->pc++;
 }
 
+/* Script op: flag table D_8009C20C[var0] = var1. */
 void func_8003D9F4(void) {
     ScriptCtx *ctx = D_8009E458;
     D_8009C20C[ctx->unk1190] = ctx->unk1194;
     ctx->pc++;
 }
 
+/* Script op: unless D_8009C618 == 3, call func_800EBD5C on the player; var0 = player unk68. */
 void func_8003DA28(void) {
     ScriptCtx *ctx = D_8009E458;
     if (D_8009C618 != 3) {
@@ -291,6 +311,7 @@ void func_8003DA28(void) {
     ctx->pc++;
 }
 
+/* Script op: unless D_8009C618 == 3, set player unk6B to 0/1/2 from var0. */
 void func_8003DA9C(void) {
     ScriptCtx *ctx = D_8009E458;
     if (D_8009C618 != 3) {
@@ -312,6 +333,7 @@ void func_8003DA9C(void) {
 /* NONMATCHING notes: logic right, ctx/obj regs swapped (a2/a1) */
 INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003DB04);
 
+/* Script op: set object[var0] unkE/unkF (type-dependent) from var1. */
 void func_8003DB70(void) {
     ScriptCtx *ctx = D_8009E458;
     ScriptObj *obj = D_8009E640[ctx->unk1190];
@@ -337,6 +359,7 @@ void func_8003DB70(void) {
     ctx->pc++;
 }
 
+/* Script op: set player mode bytes (unk4/unk5) from var0/var1 with mode-specific extras. */
 void func_8003DC38(void) {
     ScriptCtx *ctx = D_8009E458;
     s32 a = ctx->unk1190;
@@ -366,6 +389,7 @@ void func_8003DC38(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003DCF0);
 
+/* Script op: player unk2E = var0. */
 void func_8003DE90(void) {
     ScriptCtx *ctx = D_8009E458;
     D_800A5398.unk2E = ctx->unk1190;
@@ -375,36 +399,42 @@ void func_8003DE90(void) {
 /* NONMATCHING notes: arg1 = (unk1194 != 0) emitted as branch in original, GCC gives sltu */
 INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003DEBC);
 
+/* Script op: game state unkA = var0. */
 void func_8003DF10(void) {
     ScriptCtx *ctx = D_8009E458;
     D_8009BCA0.unkA = ctx->unk1190;
     ctx->pc++;
 }
 
+/* Script op: call func_80020180(var0, var1, var2). */
 void func_8003DF3C(void) {
     ScriptCtx *ctx = D_8009E458;
     func_80020180(ctx->unk1190, ctx->unk1194, ctx->unk1198);
     ctx->pc++;
 }
 
+/* Script op: call func_80031124(var0, 2) (probably plays a sound). */
 void func_8003DF88(void) {
     ScriptCtx *ctx = D_8009E458;
     func_80031124(ctx->unk1190, 2);
     ctx->pc++;
 }
 
+/* Script op: var0 = D_800A5401. */
 void func_8003DFCC(void) {
     ScriptCtx *ctx = D_8009E458;
     ctx->unk1190 = D_800A5401;
     ctx->pc++;
 }
 
+/* Script op: var0 = player unk9E. */
 void func_8003DFF0(void) {
     ScriptCtx *ctx = D_8009E458;
     ctx->unk1190 = D_800A5398.unk9E;
     ctx->pc++;
 }
 
+/* Script op: detach (var1 == 0) or call func_800ED1D4 on object[var0] of type 0x19. */
 void func_8003E014(void) {
     ScriptCtx *ctx = D_8009E458;
     ScriptObj *obj = D_8009E640[ctx->unk1190];
@@ -420,12 +450,14 @@ void func_8003E014(void) {
     ctx->pc++;
 }
 
+/* Script op: call func_80031124(var0, 2) (duplicate of func_8003DF88). */
 void func_8003E0A4(void) {
     ScriptCtx *ctx = D_8009E458;
     func_80031124(ctx->unk1190, 2);
     ctx->pc++;
 }
 
+/* Script op: game state unk3D = 0x10, unk4 = var0, unk3E = var1. */
 void func_8003E0E8(void) {
     ScriptCtx *ctx = D_8009E458;
     s32 a = ctx->unk1190;
@@ -436,6 +468,7 @@ void func_8003E0E8(void) {
     ctx->pc++;
 }
 
+/* Script op: var0 < 0 -> optional sound + func_80029A84(); else func_80029788(var0, var1, var2). */
 void func_8003E12C(void) {
     ScriptCtx *ctx = D_8009E458;
     s32 a0 = ctx->unk1190;
@@ -453,6 +486,7 @@ void func_8003E12C(void) {
     ctx->pc++;
 }
 
+/* Script op: var0 = object[var0]->unk69. */
 void func_8003E1A8(void) {
     ScriptCtx *ctx = D_8009E458;
     ScriptObj *obj = D_8009E640[ctx->unk1190];
@@ -462,6 +496,7 @@ void func_8003E1A8(void) {
     ctx->pc++;
 }
 
+/* Script op: object[var0]->unk69 = var1. */
 void func_8003E1F8(void) {
     ScriptCtx *ctx = D_8009E458;
     ScriptObj *obj = D_8009E640[ctx->unk1190];
@@ -471,6 +506,7 @@ void func_8003E1F8(void) {
     ctx->pc++;
 }
 
+/* Script op: object[var0]->unk9C = var1. */
 void func_8003E248(void) {
     ScriptCtx *ctx = D_8009E458;
     ScriptObj *obj = D_8009E640[ctx->unk1190];
@@ -480,24 +516,28 @@ void func_8003E248(void) {
     ctx->pc++;
 }
 
+/* Script op: call func_800EDE44(&player, (s16)var0, (s16)var1). */
 void func_8003E298(void) {
     ScriptCtx *ctx = D_8009E458;
     func_800EDE44(&D_800A5398, (s16)ctx->unk1190, (s16)ctx->unk1194);
     ctx->pc++;
 }
 
+/* Script op: var0 = D_8009C619. */
 void func_8003E2E8(void) {
     ScriptCtx *ctx = D_8009E458;
     ctx->unk1190 = D_8009C619;
     ctx->pc++;
 }
 
+/* Script op: var0 = D_800A547A. */
 void func_8003E30C(void) {
     ScriptCtx *ctx = D_8009E458;
     ctx->unk1190 = D_800A547A;
     ctx->pc++;
 }
 
+/* Script op: add var0 to player unk98 clamped to game state unk39 (probably health/max); var0 = 1 if already full. */
 void func_8003E330(void) {
     s16 *p = &D_800A5398.unk98;
     u8 max = D_8009BCA0.unk39;
@@ -518,12 +558,14 @@ void func_8003E330(void) {
     ctx->pc++;
 }
 
+/* Script op: var0 = game state unk34. */
 void func_8003E3C4(void) {
     ScriptCtx *ctx = D_8009E458;
     ctx->unk1190 = D_8009BCA0.unk34;
     ctx->pc++;
 }
 
+/* Script op: no-op (just advance pc). */
 void func_8003E3E8(void) {
     D_8009E458->pc++;
 }
@@ -532,6 +574,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003E408);
 
 INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003EF50);
 
+/* Clear buffer a1 (size a2), then func_8003EF50(a0, a1). */
 void func_8003F0DC(void *a0, void *a1, s32 a2) {
     bzero(a1, a2);
     func_8003EF50(a0, a1);
@@ -539,6 +582,7 @@ void func_8003F0DC(void *a0, void *a1, s32 a2) {
 
 INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003F124);
 
+/* Run the 4 entries of D_800B07D8 (0xEC bytes each) through handler table D_8007D6A4 by type byte [2]. */
 void func_8003F1D4(void) {
     u8 *p = D_800B07D8;
     void (**tbl)(void *) = D_8007D6A4;
