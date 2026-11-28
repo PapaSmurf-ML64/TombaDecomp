@@ -5,13 +5,13 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 ## Status
 
 <!-- STATUS-BEGIN -->
-Game code: **253/750 functions**, **21592/282564 bytes (7.64%)** decompiled.
+Game code: **254/748 functions**, **21756/282564 bytes (7.70%)** decompiled.
 
 | File | Functions | Bytes |
 |------|-----------|-------|
 | `src/main_800163B0.c` | 1/2 | 11.88% |
 | `src/main_80016A18.c` | 47/78 | 27.65% |
-| `src/main_8001A774.c` | 52/120 | 9.82% |
+| `src/main_8001A774.c` | 53/120 | 10.30% |
 | `src/main_80022C08.c` | 32/97 | 7.59% |
 | `src/main_8002B704.c` | 9/34 | 2.96% |
 | `src/main_8002EBC4.c` | 5/35 | 1.68% |
@@ -21,7 +21,7 @@ Game code: **253/750 functions**, **21592/282564 bytes (7.64%)** decompiled.
 | `src/main_8003B860.c` | 2/17 | 2.09% |
 | `src/main_8003CE18.c` | 43/54 | 34.65% |
 | `src/main_8003FC18.c` | 0/36 | 0.00% |
-| `src/main_8004117C.c` | 48/182 | 5.86% |
+| `src/main_8004117C.c` | 48/180 | 5.86% |
 | `src/main_80057C74.c` | 4/26 | 1.73% |
 
 PsyQ 3.7 library code (~112 KB, 0x8005B38C onward) is identified by signature and excluded from the percentage.

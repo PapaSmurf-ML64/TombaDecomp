@@ -82,6 +82,7 @@ extern u8 D_800B3188[], D_800C3188[], D_800D3188[], D_800D5188[];
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001A774);
 
 extern void func_8001A9F0(void), func_8001AC00(void), func_8001D2F0(void), func_8001D480(void);
+/* Dispatch on the current thread context mode (unk4A). */
 void func_8001A954(void)
 {
     switch (D_1F8001D4->unk4A) {
@@ -96,6 +97,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001A9F0);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001AC00);
 
+/* Advance context sub-state, reset all pools, clear D_1F8001CF. */
 void func_8001AD1C(void) { D_1F8001D4->unk4E++; func_8001758C(); D_1F8001CF = 0; }
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001AD58);
@@ -136,6 +138,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001CF7C);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001CFCC);
 
+/* Reset some flags and switch context mode to 3. */
 void func_8001D29C(void)
 {
     D_1F8001CF = 1;
@@ -151,6 +154,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001D480);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001D610);
 
+/* Set D_800A3952..56, switch context to state 3, and call func_80020058(10,10) (probably play a sound). */
 void func_8001D668(u16 a, u16 b, u16 c)
 {
     D_800A3952 = a; D_800A3954 = b; D_800A3956 = c;
@@ -171,6 +175,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001E220);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001E31C);
 
+/* Lookup byte table D_8009C10C[i]. */
 u8 func_8001E3D8(s32 i) { return D_8009C10C[i]; }
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001E3EC);
@@ -181,6 +186,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001ECD8);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001EFE8);
 
+/* Seek CD to the track position for entry i (CdlSetloc) then issue CdlPlay-ish command 0x15. */
 void func_8001F158(s16 i)
 {
     if (CdControl(2, D_800791A0[D_80078F80[D_8007775C[i]]], 0))
@@ -195,6 +201,7 @@ typedef struct {
     u8 *unk0; u8 *unk4; s32 unk8; u8 *unkC; u8 *unk10; s32 unk14;
     s16 unk18, unk1A; u8 pad1C[4]; s16 unk20, unk22; u8 pad24[0xC]; s16 unk30, unk32; s32 unk34;
 } SndBuf;
+/* Initialise a movie/stream buffer descriptor (probably MDEC). */
 void func_8001F5D0(SndBuf *b, s16 x, s16 y, s16 z, s32 w)
 {
     b->unk0 = D_800B3188;
@@ -218,8 +225,10 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001F6D4);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001FAE4);
 
+/* Return the sound entry for sound id (two-level table). */
 Frame8 *func_8001FCE4(u16 i) { return D_80077AEC[D_800778E4[i * 2]] + D_800778E5[i * 2]; }
 
+/* Key off voice v if it is active; returns -1 if inactive. */
 s32 func_8001FD20(u16 v)
 {
     if (D_8009E438[v] != 0) {
@@ -229,6 +238,7 @@ s32 func_8001FD20(u16 v)
     return -1;
 }
 
+/* Set one of two sound params by command class (x & 0xF00). */
 s32 func_8001FD80(s32 x)
 {
     switch (x & 0xF00) {
@@ -239,6 +249,7 @@ s32 func_8001FD80(s32 x)
 }
 
 extern s16 D_8009B084, D_8009B080, D_8009B088, D_8009B090;
+/* Set sequence params by command class (x & 0xF00); class 0x100 is sign-extended. */
 s32 func_8001FDC4(s32 x)
 {
     switch (x & 0xF00) {
@@ -264,6 +275,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001FF28);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001FFE8);
 
+/* Play sound id with param a (command 0x8000|a, then 0x400|id); returns channel or -1. */
 s32 func_80020058(s32 id, s32 arg)
 {
     s32 ch = func_8001FF28(id);
@@ -274,6 +286,7 @@ s32 func_80020058(s32 id, s32 arg)
     return ch;
 }
 
+/* Like func_80020058 with commands 0x8100 / 0x800. */
 s32 func_800200EC(s32 id, s32 arg)
 {
     s32 ch = func_8001FF28(id);
@@ -292,9 +305,11 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020434);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800204E0);
 
+/* Send sound command 0x1000|x. */
 void func_8002059C(s32 x) { func_80020EEC((x & 0xFF) | 0x1000, x); }
 
 extern s16 D_800A3050[], D_8009BC48[];
+/* Key off all active voices 0x10..0x17. */
 void func_800205C4(void)
 {
     s32 i;
@@ -307,8 +322,10 @@ void func_800205C4(void)
     }
 }
 
+/* func_80020778(-1). */
 void func_8002065C(void) { func_80020778(-1); }
 
+/* func_80020778(x). */
 void func_8002067C(s16 x) { func_80020778(x); }
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800206A0);
@@ -328,6 +345,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020EEC);
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020FAC);
 
 typedef struct { s32 mask; s32 mode; s16 l, r; s32 pad[3]; } RevAttr;
+/* Configure and enable SPU reverb (mode, depth). */
 void func_800210A8(s32 mode, s16 depth)
 {
     RevAttr r;
@@ -343,27 +361,52 @@ void func_800210A8(s32 mode, s16 depth)
     SpuSetReverbVoice(0, 0xFF0000);
 }
 
+/* Mute the current sequence (volume 0). */
 void func_80021110(void) { D_8009B074 = 1; SsSeqSetVol(D_800A2790, 0, 0); }
 
+/* Restore the current sequence volume. */
 void func_80021148(void) { D_8009B074 = 0; SsSeqSetVol(D_800A2790, D_8009B078, D_8009B078); }
 
-void func_80021180(void) { SpuSetKey(0, 0xFF0000); }
+/* Key off all 24 SPU voices. */
+void func_80021180(s32 unused) { SpuSetKey(0, 0xFF0000); }
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800211A4);
 
+/* Shut down the sound system. */
 void func_80021310(void) { D_80077FA8 = 0; SsEnd(); func_8006E048(); }
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80021340);
 
+/* Stub returning 0. */
 s32 func_80021B7C(void) { return 0; }
 
+/* Append (y,x) to the 128-entry ring buffer D_8009E748. */
 void func_80021B84(s32 x, s32 y) { s32 i = D_1F80029C; D_8009E748[i].a = y; D_8009E748[i].b = x; D_1F80029C = (i + 1) & 0x7F; }
 
+/* Load sound bank entry i. */
 void func_80021BC4(s32 a, s32 i) { func_80021D70(D_8007912C[i]); }
 
+/* Start the sound loader thread (slot 2, func_80021340). */
 void func_80021BF4(void) { D_1F8001CE = 0; func_80017154(2, func_80021340); }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80021C24);
+extern u8 D_1F8003D2;
+extern s32 D_800782F8[];
+extern u16 D_801FD8E0;
+extern void func_800171D4(s16);
+/* Load sound bank i (if not already loaded) and wait for the loader thread. */
+void func_80021C24(s32 i)
+{
+    if (D_1F8003D2 != i + 1) {
+        D_1F8003D2 = i + 1;
+        func_80021D70(D_800782F8[i]);
+        D_1F8001CE = 0;
+        func_80017154(2, func_80021340);
+        while (D_1F8001CE == 0) {
+            if (D_801FD8E0 == 0) break;
+            func_800171D4(1);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80021CC8);
 
@@ -371,16 +414,20 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80021D70);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800222B8);
 
+/* Load sound data entry i and remember its address in D_1F8002AC. */
 void func_800223A0(s32 i) { func_80021D70(D_80078EB0[i]); D_1F8002AC = D_1F800298; }
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800223E0);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80022474);
 
+/* Returns whether actor Y is below D_1F80016A. */
 s32 func_800224B0(Actor *a) { return ((s16 *)a->unk40)[1] > D_1F80016A; }
 
+/* Play sound x if p[1] is set. */
 void func_800224CC(u8 *p, s32 x) { if (p[1]) func_8001FFE8(x); }
 
+/* Spawn a type-3 effect actor with kind a and position (b,c,d). */
 void func_800224FC(u8 a, s16 b, s16 c, s16 d)
 {
     u8 *p = func_800183E4();
@@ -394,24 +441,31 @@ void func_800224FC(u8 a, s16 b, s16 c, s16 d)
     }
 }
 
+/* Linear congruential RNG (seed*0x41C64E6D+12345), returns 16-bit value. */
 u32 func_80022570(void) { D_1F800200 = D_1F800200 * 0x41C64E6D + 0x3039; return (D_1F800200 / 65536) & 0xFFFF; }
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800225B0);
 
+/* Move actor Y by velocity table entry i. */
 void func_800225F0(Actor *a, u16 i) { Pair16 *p = a->unk28 + i; a->unk14 += p->unk2 << 8; }
 
+/* Move actor X by velocity table entry i. */
 void func_80022618(Actor *a, u16 i) { Pair16 *p = a->unk28 + i; a->unk40->unk0 += p->unk0 << 8; }
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80022644);
 
+/* Move actor X by velocity table entry unk2E. */
 void func_80022684(Actor *a) { Pair16 *p = a->unk28 + a->unk2E; a->unk40->unk0 += p->unk0 << 8; }
 
+/* Move actor Y by velocity table entry unk2E. */
 void func_800226B0(Actor *a) { Pair16 *p = a->unk28 + a->unk2E; a->unk14 += p->unk2 << 8; }
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800226D8);
 
+/* Move actor X by entry unk2E of table p. */
 void func_80022714(Actor *a, Pair16 *p) { p += a->unk2E; a->unk40->unk0 += p->unk0 << 8; }
 
+/* Set actor velocity (0x80/0x82) from angle/speed (sin/cos tables). */
 void func_8002273C(Actor *a, s16 x, s16 y)
 {
     s16 u = func_800229CC(x, y);
@@ -420,6 +474,7 @@ void func_8002273C(Actor *a, s16 x, s16 y)
     a->unk82 = v;
 }
 
+/* Set actor velocity (0x80/0x82) from angle/speed. */
 void func_800227A4(Actor *a, s16 x, s16 y)
 {
     s16 u = func_8002296C(x, y);
@@ -428,6 +483,7 @@ void func_800227A4(Actor *a, s16 x, s16 y)
     a->unk82 = v;
 }
 
+/* Set actor velocity (0x7C/0x7E) from angle/speed. */
 void func_8002280C(Actor *a, s16 x, s16 y)
 {
     s16 u = func_8002296C(x, y);
@@ -436,30 +492,43 @@ void func_8002280C(Actor *a, s16 x, s16 y)
     a->unk7E = v;
 }
 
+/* Apply velocity (0x80, 0x82) to actor position. */
 void func_80022874(Actor *a) { a->unk40->unk0 += a->unk80 << 8; a->unk14 += a->unk82 << 8; }
 
+/* Apply X velocity 0x80. */
 void func_800228A4(Actor *a) { a->unk40->unk0 += a->unk80 << 8; }
 
+/* Apply Y velocity 0x82. */
 void func_800228C0(Actor *a) { a->unk14 += a->unk82 << 8; }
 
+/* Apply velocity (0x7C, 0x7E) to actor position. */
 void func_800228D8(Actor *a) { a->unk40->unk0 += a->unk7C << 8; a->unk14 += a->unk7E << 8; }
 
+/* Apply X velocity 0x7C. */
 void func_80022908(Actor *a) { a->unk40->unk0 += a->unk7C << 8; }
 
+/* Apply Y velocity 0x7E. */
 void func_80022924(Actor *a) { a->unk14 += a->unk7E << 8; }
 
+/* (sin-ish table[a] * b) >> 12. */
 s32 func_8002293C(s16 a, s16 b) { return (D_8007D788[a] * b * 16) >> 16; }
 
+/* (table D_8007DB88[a] * b) >> 12. */
 s32 func_8002296C(s16 a, s16 b) { return (D_8007DB88[a] * b * 16) >> 16; }
 
+/* (table D_8007D988[a] * b) >> 12. */
 s32 func_8002299C(s16 a, s16 b) { return (D_8007D988[a] * b * 16) >> 16; }
 
+/* (table D_8007DB88[a] * b) >> 12. */
 s32 func_800229CC(s16 a, s16 b) { return (D_8007DB88[a] * b * 16) >> 16; }
 
+/* Set animation frame id (unk2C) from the current frame entry. */
 void func_800229FC(Actor *a) { a->unk2C = a->unk24->unk6 & 0x3FFF; }
 
+/* Reset animation frame id to unk20. */
 void func_80022A18(Actor *a) { a->unk2C = a->unk20; }
 
+/* Step the animation frame pointer by n entries and update unk2C. */
 void func_80022A24(Actor *a, s16 n) { a->unk2C = a->unk24[n].unk6 & 0x3FFF; a->unk24 += n; }
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80022A50);

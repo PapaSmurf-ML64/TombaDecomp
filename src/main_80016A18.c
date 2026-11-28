@@ -94,6 +94,7 @@ INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80016DDC);
 
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80016F5C);
 
+/* Initialise the 3 thread slots: clear state, assign 2KB stacks from 0x801FE400, and set the BIOS TCB SR (0x40000404) for each. */
 void func_80016FD8(void)
 {
     char *tcb = *(char **)0x110;
@@ -110,12 +111,14 @@ void func_80016FD8(void)
 
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80017024);
 
+/* Prepare thread slot idx (save sp/gp into slot+0xC) and start it at its saved entry. */
 void func_800170F8(int idx)
 {
     func_80017418(&THREAD_SLOTS[idx].unkC);
     func_80017154(idx, THREAD_SLOTS[idx].unkC);
 }
 
+/* Open a BIOS thread for slot idx running func, with the slot stack (unk8) and gp (unk10); marks slot as state 2. */
 void func_80017154(int idx, void *func)
 {
     THREAD_SLOTS[idx].active = 2;
@@ -132,6 +135,7 @@ void func_800171D4(short arg0)
     ChangeTh(0xFF000000);
 }
 
+/* Kill the current thread: mark slot free, CloseTh it and switch back to the main thread (0xFF000000). */
 void func_80017208(void)
 {
     D_1F8001D4->unk0 = 0;
@@ -153,6 +157,7 @@ void func_80017258(int idx)
     }
 }
 
+/* Like func_80017208 but stores a result value in slot+0xC and marks state 3 before closing. */
 void func_800172C4(int arg)
 {
     D_1F8001D4->unk0 = 3;
@@ -163,12 +168,15 @@ void func_800172C4(int arg)
     ChangeTh(0xFF000000);
 }
 
+/* Set flag 0x10 (probably "paused") on thread slot idx. */
 void func_8001731C(int idx) { THREAD_SLOTS[idx].active |= 0x10; }
 
+/* Clear flag 0x10 on thread slot idx. */
 void func_80017348(int idx) { THREAD_SLOTS[idx].active &= ~0x10; }
 
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80017374);
 
+/* Tick sleeping threads: state 1 slots count down unk2 and become state 2 (runnable) at 0. */
 void func_800173B0(void)
 {
     ThreadSlot *s;
@@ -178,6 +186,7 @@ void func_800173B0(void)
     }
 }
 
+/* Save stack value and current GP into p[0]/p[1] after DrawSync. */
 void func_80017418(int *p, int v)
 {
     DrawSync(0);
@@ -185,6 +194,7 @@ void func_80017418(int *p, int v)
     p[1] = GetGp();
 }
 
+/* LoadImage wrapper taking the RECT as four shorts. */
 void func_8001745C(void *p, short x, short y, short w, short h)
 {
     RECT16 r;
@@ -197,6 +207,7 @@ void func_8001745C(void *p, short x, short y, short w, short h)
 
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80017498);
 
+/* Reset all object pools / work areas. */
 void func_8001758C(void)
 {
     func_80017CA0();
@@ -223,6 +234,7 @@ extern short D_1F8000EA, D_1F8000EE, D_1F8000F2, D_1F8000E2, D_1F8000E6, D_1F800
 extern int D_1F800200;
 extern unsigned char D_1F8003CE, D_1F8003D1;
 extern unsigned short D_8009EBA0;
+/* Reset camera/scratchpad state (camera offsets, RNG seed 0x45, misc flags). */
 void func_80017734(void)
 {
     func_80024AEC(D_1F8000C0);
@@ -245,8 +257,10 @@ INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_800177D8);
 
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80017AE0);
 
+/* Clear work area D_800A5398 (0x178 bytes). */
 void func_80017CA0(void) { memset(D_800A5398, 0, 0x178); }
 
+/* Init pool 0x1F800210: 10 objects of 0x3C bytes at D_800A55C8. */
 void func_80017CCC(void)
 {
     int i;
@@ -264,6 +278,7 @@ void func_80017CCC(void)
 
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80017D70);
 
+/* Init pool 0x1F800208: 200 objects of 0xD4 bytes at D_800A5970 (main actor pool). */
 void func_80017E44(void)
 {
     int i;
@@ -288,6 +303,7 @@ void func_80017EEC(void)
     D_1F800246 = 0;
 }
 
+/* Init pool 0x1F800220 and mark the 8 D_800A3348 entries (0x8C bytes each) unused. */
 void func_80017F1C(void)
 {
     int i;
@@ -300,6 +316,7 @@ void func_80017F1C(void)
     func_80018D7C();
 }
 
+/* Init free-list stack 0x1F800224 (D_800B0470). */
 void func_80017F88(void)
 {
     D_1F800224 = D_800B0470;
@@ -310,6 +327,7 @@ void func_80017F88(void)
 
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80017FB8);
 
+/* Init free-list stack 0x1F800228 (D_800B04F0). */
 void func_80018094(void)
 {
     D_1F800228 = D_800B04F0;
@@ -318,16 +336,21 @@ void func_80018094(void)
     D_1F800248 = 0;
 }
 
+/* Clear D_800A38B8 (0x84 bytes). */
 void func_800180C4(void) { memset(D_800A38B8, 0, 0x84); }
 
+/* Clear D_800B00F8 (0x16C bytes). */
 void func_800180F0(void) { memset(D_800B00F8, 0, 0x16C); }
 
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_8001811C);
 
+/* Clear D_800B0770 (0x68 bytes). */
 void func_800181F0(void) { memset(D_800B0770, 0, 0x68); }
 
+/* Clear D_800A3940 (0x70 bytes). */
 void func_8001821C(void) { memset(D_800A3940, 0, 0x70); }
 
+/* Allocate from pool 0x1F800204; sets up the double-buffered pointer pair at +0x40/+0x44. */
 u8 *func_80018248(void)
 {
     short n = D_1F800236;
@@ -374,32 +397,38 @@ u8 *func_80018248(void)
         }                                                   \
         return 0;                                           \
     }
+/* Allocate an actor from pool 0x1F800208 with type byte (+0x1C) = type. */
 u8 *func_800182C8(u8 type) POOL208_ALLOC(type)
 
+/* Allocate actor of type 2. */
 u8 *func_80018354(void)
 {
     u8 type = 2;
     POOL208_ALLOC(type)
 }
 
+/* Allocate actor of type 3. */
 u8 *func_800183E4(void)
 {
     u8 type = 3;
     POOL208_ALLOC(type)
 }
 
+/* Allocate actor of type 4. */
 u8 *func_80018474(void)
 {
     u8 type = 4;
     POOL208_ALLOC(type)
 }
 
+/* Allocate actor of type 5. */
 u8 *func_80018504(void)
 {
     u8 type = 5;
     POOL208_ALLOC(type)
 }
 
+/* Allocate from pool 0x1F80020C (double-buffered pointers like func_80018248). */
 u8 *func_80018594(void)
 {
     short n = D_1F80023A;
@@ -423,6 +452,7 @@ u8 *func_80018594(void)
     return 0;
 }
 
+/* Allocate from pool 0x1F800214 (double-buffered pointers like func_80018248). */
 u8 *func_80018614(void)
 {
     short n = D_1F80023C;
@@ -446,6 +476,7 @@ u8 *func_80018614(void)
     return 0;
 }
 
+/* Allocate from pool 0x1F800210 (returns NULL when empty). */
 void *func_80018694(void)
 {
     short n = D_1F80023E;
@@ -459,6 +490,7 @@ void *func_80018694(void)
     return 0;
 }
 
+/* Free object back to pool 0x1F800204. */
 void func_800186E0(PoolObj *p)
 {
     p->unk0 = 0;
@@ -476,6 +508,7 @@ INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80018780);
 
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_800187D4);
 
+/* Free object back to pool 0x1F80020C. */
 void func_80018828(PoolObj *p)
 {
     p->unk0 = 0;
@@ -491,6 +524,7 @@ void func_80018828(PoolObj *p)
 
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_8001887C);
 
+/* Free object back to pool 0x1F800214. */
 void func_800188D0(PoolObj *p)
 {
     p->unk0 = 0;
@@ -502,6 +536,7 @@ void func_800188D0(PoolObj *p)
     *--D_1F800214 = p;
 }
 
+/* Free object back to pool 0x1F800210. */
 void func_8001891C(s32 *p)
 {
     p[0] = 0;
@@ -512,18 +547,21 @@ void func_8001891C(s32 *p)
 
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80018954);
 
+/* Push p onto free stack 0x1F800218. */
 void func_80018BC8(void *p)
 {
     *--D_1F800218 = p;
     D_1F800244++;
 }
 
+/* Push p onto free stack 0x1F80021C. */
 void func_80018C04(void *p)
 {
     *--D_1F80021C = p;
     D_1F800246++;
 }
 
+/* Push p onto free stack 0x1F800220 (capacity 0x56). */
 void func_80018C40(void *p)
 {
     if (D_1F80024A < 0x56) {
@@ -532,24 +570,28 @@ void func_80018C40(void *p)
     }
 }
 
+/* Push p onto free stack 0x1F800224. */
 void func_80018C8C(void *p)
 {
     *--D_1F800224 = p;
     D_1F80024C++;
 }
 
+/* Push p onto free stack 0x1F800230. */
 void func_80018CC8(void *p)
 {
     *--D_1F800230 = p;
     D_1F800242++;
 }
 
+/* Push p onto free stack 0x1F800228. */
 void func_80018D04(void *p)
 {
     *--D_1F800228 = p;
     D_1F800248++;
 }
 
+/* Push p onto free stack 0x1F80022C. */
 void func_80018D40(void *p)
 {
     *--D_1F80022C = p;
@@ -560,6 +602,7 @@ INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80018D7C);
 
 typedef struct { short unk0; short unk2; u8 u; u8 v; u8 w; u8 h; u8 unk8; u8 unk9; } SprCell;
 extern SprCell D_800AFF18[];
+/* Build a 48-cell sprite UV table (15 cells of 4x24 per row starting at v=0x9E). */
 void func_80018E58(void)
 {
     int u = 0;

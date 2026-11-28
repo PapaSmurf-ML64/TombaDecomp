@@ -45,6 +45,7 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80022E44);
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80022F6C);
 
+/* Returns whether (x,y) is within the camera window (0x1C1 x 0x171). */
 s32 func_80022FD8(u16 x, u16 y)
 {
     if ((u16)(x - D_1F800176 + 0x40) < 0x1C1)
@@ -59,12 +60,14 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_800230BC);
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80023168);
 
 typedef struct { s16 x, y; } SVec2;
+/* Returns func_80023168(dx,dy) for two packed points, or 0 if they are equal (probably an angle). */
 s32 func_8002331C(SVec2 a, SVec2 b)
 {
     if (a.x == b.x && a.y == b.y) return 0;
     return func_80023168(b.x - a.x, b.y - a.y);
 }
 
+/* Set up the double-buffer pointer pair of an object for the current frame parity. */
 void func_8002337C(u8 *a)
 {
     if (!(D_1F8001C8 & 1)) {
@@ -86,6 +89,7 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_800236F4);
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80023794);
 
+/* Insertion sort of n u32 values (ascending). */
 void func_80023840(s32 n, u32 *a)
 {
     s32 i, j;
@@ -98,6 +102,7 @@ void func_80023840(s32 n, u32 *a)
     }
 }
 
+/* Spawn a type-3 actor at (x,y,z) (16.16 fixed). */
 void func_800238B0(u8 a, s16 x, s16 y, s16 z)
 {
     u8 *p = func_800183E4();
@@ -112,6 +117,7 @@ void func_800238B0(u8 a, s16 x, s16 y, s16 z)
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80023928);
 
+/* Copy the 4 u16 params of entry D_8009E744 to the scratchpad. */
 void func_80023A3C(void)
 {
     s16 i = D_8009E744;
@@ -127,6 +133,7 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80023CE0);
 
 extern s32 GetGraphType(void);
 extern void func_80024008(s32, s32, s32, s32, s32);
+/* Draw two items with a height depending on video mode (GetGraphType). */
 void func_80023E44(s16 v)
 {
     s32 h;
@@ -140,6 +147,7 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80023ED0);
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80024008);
 
+/* Set the stage/area flag bit given by the current stage/area table. */
 void func_80024254(void)
 {
     u8 *base = (u8 *)&D_8009BCC8;
@@ -152,6 +160,7 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_800242AC);
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_800243E8);
 
+/* Copy the 4 u16 params for the current stage/area into obj+0x2C..0x32. */
 void func_80024624(u16 *a)
 {
     u16 *p = (u16 *)(D_8007B680[D_8009BCC8] + D_8009BCCA);
@@ -161,15 +170,19 @@ void func_80024624(u16 *a)
     a[0x19] = p[1];
 }
 
+/* Copy the 4th u16 param for the current stage/area into obj+0x32. */
 void func_8002467C(u16 *a) { Frame8 *p = D_8007B680[D_8009BCC8] + D_8009BCCA; a[0x19] = p->unk6; }
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_800246B0);
 
+/* Copy a 32-byte block. */
 void func_80024AA8(Blk32 *s, Blk32 *d) { *d = *s; }
 
+/* Copy the 32-byte scratchpad block D_1F8000F8 (probably a matrix) to d. */
 void func_80024AEC(Blk32 *d) { *d = D_1F8000F8; }
 
 extern void func_80024BD4(u8 *);
+/* Init the object matrix/light parameters. */
 void func_80024B3C(u8 *o)
 {
     *(s16 *)(o + 0x44) = 0x638;
@@ -226,6 +239,7 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80026E48);
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80027600);
 
+/* Helper: call func_80024EEC on the object fields then func_80025C14 on the result. */
 void func_800279E8(u8 *a, s32 b, s32 c)
 {
     u8 *r;
@@ -238,6 +252,7 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80027A30);
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80028638);
 
+/* Reset some event flags and re-init. */
 void func_80028728(void)
 {
     D_8009C97A = 1;
@@ -251,6 +266,7 @@ void func_80028728(void)
     func_80068A1C();
 }
 
+/* Return a threshold for byte *p depending on mode (0: 0x80/0x20, 1: 0x10/0x40). */
 s16 func_80028794(u8 *p, s16 mode)
 {
     s16 v = 0;
@@ -279,6 +295,7 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80028D70);
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80028EF4);
 
+/* Per-frame update for D_800B0770 (countdown in stage 6, otherwise func_8002907C). */
 void func_80029008(void)
 {
     u8 *p = D_800B0770;
@@ -295,6 +312,7 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002907C);
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80029548);
 
+/* Set byte table entry i and spawn a type-3 marker actor for it. */
 void func_80029734(s32 i, u8 v)
 {
     u8 *p;
@@ -315,6 +333,7 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80029A84);
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80029B20);
 
+/* Try to start an event with param b/c; returns 1 if started. */
 s32 func_80029BD8(u8 *o, u8 b, s32 c)
 {
     u8 *flag = &D_8009C10A;
@@ -330,8 +349,10 @@ s32 func_80029BD8(u8 *o, u8 b, s32 c)
     return 0;
 }
 
+/* Update D_800A38B8 if active. */
 void func_80029C48(void) { u8 *p = D_800A38B8; if (*p) func_8002D784(p); }
 
+/* Move D_800A53D8->unk2 toward target by 3; returns 1 when reached. */
 s32 func_80029C80(u16 target)
 {
     Unk53DC *o = D_800A53D8;
@@ -349,6 +370,7 @@ s32 func_80029C80(u16 target)
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80029CDC);
 
 extern void func_80115AA8(u8 *), func_80115910(u8 *), func_801162C4(u8 *);
+/* Stage-specific object update dispatch (stages 0, 1/7, 3). */
 void func_8002A008(u8 *o)
 {
     func_8002467C((u16 *)o);
@@ -364,6 +386,7 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002A0A0);
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002A240);
 
+/* Copy D_800A53DC->unk2 into the object at +0x38. */
 void func_8002A31C(u8 *a) { (*(Unk53DC **)(a + 0x38))->unk2 = D_800A53DC->unk2; }
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002A334);
@@ -378,6 +401,7 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002ABC0);
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002AD74);
 
+/* Decay value at +0x24 toward 0 by 0x80; returns 1 (and clears flags) when zero. */
 s32 func_8002AF44(u8 *a)
 {
     s32 v = *(s32 *)(a + 0x24);
@@ -392,6 +416,7 @@ s32 func_8002AF44(u8 *a)
     return 1;
 }
 
+/* Move value at +0x24 toward target (+0x73 << 8) by 0x80 depending on direction (+0x71); returns 1 when reached. */
 s32 func_8002AF8C(u8 *o)
 {
     s32 *v = (s32 *)(o + 0x24);
@@ -407,6 +432,7 @@ s32 func_8002AF8C(u8 *o)
     return 0;
 }
 
+/* Move value at +0x20 toward target (+0x6F << 8) by 0x100 depending on direction (+0x6D); returns 1 when reached. */
 s32 func_8002AFFC(u8 *o)
 {
     s32 *v = (s32 *)(o + 0x20);
@@ -422,6 +448,7 @@ s32 func_8002AFFC(u8 *o)
     return 0;
 }
 
+/* Decay D_1F8000E6 toward 0 by 2; returns 1 if it was non-zero. */
 s32 func_8002B06C(void)
 {
     s16 *p = &D_1F8000E6;
@@ -439,6 +466,7 @@ s32 func_8002B06C(void)
     return 0;
 }
 
+/* Decay value at +0x20 toward 0 by 0x100; returns 1 if it was non-zero. */
 s32 func_8002B0D4(u8 *a)
 {
     s32 v = *(s32 *)(a + 0x20);
@@ -458,6 +486,7 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002B3E8);
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002B5A4);
 
+/* Decay value at +0x20 toward 0 by 0x100; returns 1 (and clears flags) when zero. */
 s32 func_8002B664(u8 *a)
 {
     s32 v = *(s32 *)(a + 0x20);
