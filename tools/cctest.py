@@ -17,10 +17,11 @@ def original(func):
     """Return (words, reloc_masks) for FUNC from the split asm."""
     words, masks = [], []
     inside = False
-    for path in sorted(os.listdir(os.path.join(ROOT, 'asm'))):
-        if not path.endswith('.s'):
-            continue
-        for line in open(os.path.join(ROOT, 'asm', path)):
+    import glob
+    cands = glob.glob(os.path.join(ROOT, 'asm', '**', f'{func}.s'), recursive=True) or \
+        sorted(glob.glob(os.path.join(ROOT, 'asm', '**', '*.s'), recursive=True))
+    for path in cands:
+        for line in open(path):
             if line.startswith(f'glabel {func}'):
                 inside = True
                 continue
@@ -54,7 +55,7 @@ def compile_c(cfile, gcc, aspsx, cflags, verbose):
                             f'--aspsx-version={aspsx}', '--expand-div'], stdin=fi, stdout=fo, check=True)
         if verbose:
             print(open(ms).read())
-        subprocess.run([CROSS + 'as', '-EL', '-mabi=32', '-march=r3000', '-mtune=r3000',
+        subprocess.run([CROSS + 'as', '-I', ROOT, '-EL', '-mabi=32', '-march=r3000', '-mtune=r3000',
                         '-no-pad-sections', '-G0', '-I', os.path.join(ROOT, 'include'), ms, '-o', o], check=True)
         dump = subprocess.run([CROSS + 'objdump', '-d', '-r', '-z', '--section=.text', o],
                               capture_output=True, text=True, check=True).stdout
