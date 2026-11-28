@@ -509,6 +509,7 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002B278);
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002B3E8);
 
+/* Decay +0x20 and D_1F8000E6 toward zero (inlined func_8002B0D4 + func_8002B06C); returns 1 and clears flags when both were already zero. */
 s32 func_8002B5A4(u8 *a)
 {
     s32 r1, r2;
