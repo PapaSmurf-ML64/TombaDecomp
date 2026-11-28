@@ -41,8 +41,9 @@ for attempt in 1 2 3 4 5; do
     idx=$SNAP/index
     GIT_INDEX_FILE=$idx git read-tree "$head"
     for f in "$@" README.md; do
+        mode=100644; [ -x "$SNAP/$f" ] && mode=100755
         GIT_INDEX_FILE=$idx git update-index --add --cacheinfo \
-            "100644,$(git hash-object -w "$SNAP/$f"),$f"
+            "$mode,$(git hash-object -w "$SNAP/$f"),$f"
     done
     tree=$(GIT_INDEX_FILE=$idx git write-tree)
     if [ "$tree" = "$(git rev-parse "$head^{tree}")" ]; then
@@ -56,7 +57,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>")
         for f in "$@" README.md; do
             for _ in 1 2 3 4 5; do
                 git update-index --add --cacheinfo \
-                    "100644,$(git rev-parse "$commit:$f"),$f" 2>/dev/null && break
+                    "$(git ls-tree "$commit" -- "$f" | cut -d' ' -f1),$(git rev-parse "$commit:$f"),$f" 2>/dev/null && break
                 sleep 1
             done
         done
