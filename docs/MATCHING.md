@@ -2,8 +2,9 @@
 
 Toolchain: GCC 2.7.2 `cc1 -O2 -G0`, maspsx `--aspsx-version=2.56`.
 Use `python3 tools/cctest.py src/<file>.c <func>` to compare instructions.
-The comparison masks relocated operands and reads only `.text`, so verify
-linked addresses, jump tables and other data with `make` and `make overlays`.
+The comparison checks relocation targets it can resolve and reads only
+`.text`. Use `make` and `make overlays` to verify linked addresses, jump
+tables and other data.
 The shared decompilation checkout uses `tools/commit_verified.sh "message" <files>`.
 For audit commits, follow `AGENTS.md`.
 
