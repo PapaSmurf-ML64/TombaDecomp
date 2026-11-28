@@ -31,7 +31,49 @@ extern u8 D_8009BCD9; /* max of D_800A5430 */
     if (!((o)->unkC & 0x80)) { func_8002367C((o)->unk6B); } \
     (o)->unk4++;
 
-INCLUDE_ASM("asm/nonmatchings/main_8003FC18", func_8003FC18);
+/* Spawn descriptor read by func_8003FC18. */
+typedef struct SpawnDesc {
+    u8 kind;    /* 0x0: selects spawner (0..8) */
+    u8 unk1;
+    u8 unk2;
+    u8 id;      /* 0x3: unique id (already-spawned check) */
+    u8 pad4;
+    u8 quiet;   /* 0x5: nonzero = no spawn sound */
+} SpawnDesc;
+
+extern s32 func_800236F4(u8);
+extern void func_80023794(u8);
+extern void func_80041754(u8, u8, s32);
+extern void func_80041790(u8, u8, s32);
+extern void func_800417CC(u8, u8, s32, s16, s16);
+extern void func_80041820(u8, u8, s32, s16, s16);
+extern void func_80041874(u8, u8, s32, s16, s16);
+extern void func_800418C8(u8, u8, s32);
+extern void func_80041904(u8, u8, s32);
+extern void func_80123188(s32, u8, s16, s16);
+
+/* Spawn an object described by d unless id d->id already exists; optionally
+   register the id (mark) and play spawn sound 0x15. */
+void func_8003FC18(SpawnDesc *d, s32 a1, s32 a2, s32 a3, s32 mark) {
+    if (func_800236F4(d->id) == 0) {
+        switch (d->kind) {
+        case 0: func_80041754(d->unk1, d->unk2, a1); break;
+        case 1: func_80041790(d->unk1, d->unk2, a1); break;
+        case 2: func_800417CC(d->unk1, d->unk2, a1, a2, a3); break;
+        case 3: func_80041820(d->unk1, d->unk2, a1, a2, a3); break;
+        case 4: func_80041874(d->unk1, d->unk2, a1, a2, a3); break;
+        case 5: func_800418C8(d->unk1, d->unk2, a1); break;
+        case 6: func_80123188(a1, d->id, a2, a3); break;
+        case 8: func_80041904(d->unk1, d->unk2, a1); break;
+        }
+        if (mark) {
+            func_80023794(d->id);
+        }
+        if (d->quiet == 0) {
+            func_8001FFE8(0x15);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8003FC18", func_8003FDD4);
 
@@ -149,7 +191,48 @@ void func_80040B98(ItemObj *o) {
     o->unk4++;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8003FC18", func_80040C0C);
+/* Item handler for ids 0x25..0x2B: collect (event + jingle), then after a
+   360-frame timer play a per-item follow-up sound and finish. */
+void func_80040C0C(ItemObj *o) {
+    s32 snd;
+    switch (o->unk5) {
+    case 0:
+        func_80029788(o->unk3, 1, 1);
+        if (!(o->unkC & 0x80)) {
+            func_8002367C(o->unk6B);
+        }
+        switch (o->unk3) {
+        case 0x25: snd = 0x1D; goto play1;
+        case 0x26: snd = 0x35; goto play1;
+        case 0x27: snd = 0x7B; goto play1;
+        case 0x28: snd = 0xAC; goto play1;
+        case 0x29: snd = 0xA8; goto play1;
+        case 0x2A: snd = 0xB7; goto play1;
+        case 0x2B: snd = 0xAE;
+        play1:
+            func_8001E31C(snd, 2);
+        }
+        o->unk22 = 360;
+        o->unk5++;
+        break;
+    case 1:
+        if (--o->unk22 == 0) {
+            switch (o->unk3) {
+            case 0x25: snd = 0x1E; goto play2;
+            case 0x26: snd = 0x6F; goto play2;
+            case 0x27: snd = 0x7C; goto play2;
+            case 0x28: snd = 0x22; goto play2;
+            case 0x29: snd = 0x50; goto play2;
+            case 0x2A: snd = 0x55; goto play2;
+            case 0x2B: snd = 0x36;
+            play2:
+                func_8001E220(snd, 0, 3);
+            }
+            o->unk4++;
+        }
+        break;
+    }
+}
 
 /* Item handler: own event id only on stage 10 or when unkC == 1. */
 void func_80040DA0(ItemObj *o) {

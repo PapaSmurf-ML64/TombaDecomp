@@ -5,7 +5,36 @@ extern u8 *D_8009C974; /* current script bytecode */
 extern void func_8003C124(u8);
 extern void func_8003E408(u8);
 
-INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003B860);
+/* Script conditional jump (ops 8..0x10): test the last compare result (unk89)
+   and jump to the 16-bit target operand, else skip the 3-byte instruction. */
+void func_8003B860(u8 op) {
+    u8 *code = D_8009C974;
+    ScriptCtx *ctx = D_8009E458;
+    u8 take;
+    u8 buf[2];
+    u8 *src;
+    u8 *dst;
+
+    switch (op) {
+    case 8: take = 1; break;
+    case 9: case 11: take = ctx->unk89 == 0; break;
+    case 10: case 12: take = ctx->unk89 != 0; break;
+    case 14: take = ctx->unk89 == 2; break;
+    case 16: take = ctx->unk89 != 1; break;
+    case 13: take = ctx->unk89 == 1; break;
+    case 15: take = ctx->unk89 != 2; break;
+    }
+    if (take) {
+        dst = buf;
+        src = (u8 *)((u32)ctx->pc + (u32)code) + 1;
+        do {
+            *dst++ = *src++;
+        } while ((s32)dst < (s32)(buf + 2));
+        ctx->pc = *(u16 *)buf;
+    } else {
+        ctx->pc += 3;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003B968);
 
@@ -57,6 +86,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003BB48);
 
 INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003BC34);
 
+/* NONMATCHING notes: script arithmetic ops 0x1C..0x2B (add/sub/mul/div/mod/and/or/xor, var or imm32); logic and size match, register allocation differs (code ptr t1 vs t0, switch index t0 vs a1). */
 INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003BD28);
 
 /* Script op WAIT n: start a wait of n (operand byte) ticks; unk88 = 2 (waiting). */
