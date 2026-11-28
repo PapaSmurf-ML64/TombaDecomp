@@ -82,7 +82,21 @@ INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002D714);
 
 INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002D784);
 
-INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002D964);
+extern s32 D_800A38DC;
+extern s16 D_8007D988[]; /* probably a sine table indexed in 360ths */
+
+/* Scaled table lookup of D_800A38DC (8.8 fixed, wrapped by 360); result
+   *567/4096, biased by -20 when positive, +20 otherwise. */
+s16 func_8002D964(void) {
+    s32 t = D_800A38DC;
+    s32 v = D_8007D988[(t >> 8) / 360] * 567 >> 12;
+    if (t > 0) {
+        v -= 20;
+    } else {
+        v += 20;
+    }
+    return v;
+}
 
 /* Table lookup D_8007D988[(D_800A38DC >> 8) / 360] scaled by 1027/4096 (probably a sine/angle table). */
 s32 func_8002D9D4(void) {

@@ -104,7 +104,19 @@ extern ScriptObj D_800A5398; /* player */
 /* NONMATCHING notes: player-in-box test ((u16)(r + dpos) <= 2r on unk40->unk2 and pos.y); best 10/27 with r=0/if form, result register and player load order differ. */
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_800369BC);
 
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80036A28);
+extern s16 func_8002331C(S16Pair, S16Pair);
+
+/* Probably the angle/direction from obj to the player in the x/pos.y plane
+   (both points passed by value as packed s16 pairs). */
+s16 func_80036A28(ScriptObj *obj) {
+    S16Pair b;
+    S16Pair a;
+    a.unk0 = obj->unk40->unk2;
+    a.unk2 = obj->pos.y;
+    b.unk0 = D_800A5398.unk40->unk2;
+    b.unk2 = D_800A5398.pos.y;
+    return func_8002331C(a, b);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80036A8C);
 
