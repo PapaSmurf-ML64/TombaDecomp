@@ -7,9 +7,9 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 <!-- STATUS-BEGIN -->
 Game code: **326/737 functions**, **34660/282564 bytes (12.27%)** decompiled.
 
-Overlays: **63/3885 functions**, **3204/1303688 bytes (0.25%)** decompiled (all 25 overlay images rebuild byte-identically).
+Overlays: **62/2883 functions**, **3196/1303036 bytes (0.25%)** decompiled (all 25 overlay images rebuild byte-identically).
 
-Overall: **2.39%** of 1586252 bytes of game and overlay code.
+Overall: **2.39%** of 1585600 bytes of game and overlay code.
 
 | File | Functions | Bytes |
 |------|-----------|-------|
@@ -30,16 +30,16 @@ Overall: **2.39%** of 1586252 bytes of game and overlay code.
 
 | Overlay | Functions | Bytes |
 |---------|-----------|-------|
-| dspsub | 0/161 | 0.00% |
+| dspsub | 0/42 | 0.00% |
 | dspsub2 | 0/28 | 0.00% |
-| dspsub3 | 0/117 | 0.00% |
-| gover | 4/13 | 45.56% |
-| info | 0/157 | 0.00% |
-| info2 | 11/638 | 0.10% |
-| info3 | 0/173 | 0.00% |
-| optsub00 | 1/37 | 0.10% |
+| dspsub3 | 0/32 | 0.00% |
+| gover | 4/8 | 45.56% |
+| info | 0/57 | 0.00% |
+| info2 | 10/197 | 0.09% |
+| info3 | 0/58 | 0.00% |
+| optsub00 | 1/27 | 0.10% |
 | x00 | 1/294 | 0.01% |
-| area common (x00..x19) | 18/431 | 0.82% |
+| area common (x00..x19) | 18/304 | 0.83% |
 | x01 | 1/297 | 0.01% |
 | x02 | 1/56 | 0.03% |
 | x03 | 6/274 | 0.04% |

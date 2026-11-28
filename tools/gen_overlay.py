@@ -9,7 +9,7 @@ All Tomba overlays load at 0x800E7388. Layout heuristics (override with flags):
 - code end: the first `jr $ra` + delay slot after the last function prologue
   (`addiu $sp, $sp, -N`).
 - every header pointer into the code range is declared as a function, since
-  the header is the overlay's entry table (needed for GOVER to match).
+  the header is the overlay's entry table (needed to link; they are labels, not function starts).
 """
 import argparse, hashlib, os, struct, sys
 
@@ -83,7 +83,10 @@ def main():
     open(yml, 'w').write(t)
     with open(os.path.join(ROOT, 'overlays', base + '_syms.txt'), 'w') as f:
         for e in entries:
-            f.write(f'func_{e:08X} = 0x{e:08X}; // type:func\n')
+            # Header pointers are jump-table targets inside functions, not
+            # function starts: declare them as global labels so splat keeps
+            # the containing functions whole.
+            f.write(f'func_{e:08X} = 0x{e:08X}; // type:label\n')
     print(f'{a.name}: size 0x{len(d):X} header 0x{cs:X} code 0x{cs:X}-0x{ce:X} '
           f'tail 0x{len(d) - ce:X} entries {len(entries)}')
 

@@ -158,18 +158,6 @@ void func_800E7658(GoverObj *o)
 /* NONMATCHING notes: letter state machine; uses a jump table (jtbl_800E738C) and splat split its cases into fake functions func_800E783C..func_800E7A10. */
 INCLUDE_ASM("asm/overlays/gover/nonmatchings/gover", func_800E7764);
 
-INCLUDE_ASM("asm/overlays/gover/nonmatchings/gover", func_800E783C);
-
-INCLUDE_ASM("asm/overlays/gover/nonmatchings/gover", func_800E7884);
-
-INCLUDE_ASM("asm/overlays/gover/nonmatchings/gover", func_800E78B0);
-
-INCLUDE_ASM("asm/overlays/gover/nonmatchings/gover", func_800E78F0);
-
-INCLUDE_ASM("asm/overlays/gover/nonmatchings/gover", func_800E7960);
-
-INCLUDE_ASM("asm/overlays/gover/nonmatchings/gover", func_800E7A10);
-
 extern GoverObj D_800A5970[];
 extern GoverMatrix D_1F800000, D_1F800020;
 extern u8 *D_1F8001E0;
@@ -182,6 +170,8 @@ extern u8 *func_8002564C(void *, void *, void *);
 extern u8 *func_80025810(void *, void *, void *);
 extern u8 *func_80025A38(void *, void *, void *);
 extern void func_80025C14(void *, void *, void *);
+
+INCLUDE_ASM("asm/overlays/gover/nonmatchings/gover", func_800E7960);
 
 /* Draws the 8 game-over letter actors: builds each one's rotation/translation
    relative to the camera and renders its model through the four primitive
