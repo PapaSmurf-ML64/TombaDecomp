@@ -1,4 +1,25 @@
 #include "common.h"
+typedef struct { s32 *tbl; u8 pad[8]; } AnimSetA;
+extern AnimSetA D_8007D2F0[];
+extern u8 D_8009BCF8;
+extern s32 func_80022A50(u8 *);
+#include "agentA_obj.h"
+extern u8 *D_8009B6A0;
+extern s32 D_1F8002CC;
+extern ObjA D_800A5398;
+extern u8 D_8009C377, D_8009C260;
+extern u16 D_8009BCC8;
+extern void func_800EDDDC(ObjA *, s32, s32);
+extern void func_800E7DF8(ObjA *, s32, s32);
+extern void func_800E8A30(ObjA *, s32, s32);
+extern void func_800E8758(ObjA *, s32, s32);
+extern u16 GetClut(s32, s32);
+typedef struct { s16 count; u8 pad[6]; } ListHdrA;
+typedef struct { s16 id; u8 pad[6]; } ListEntA;
+typedef struct { s16 id; u16 mask; u8 pad[6]; } SlotA;
+extern ListHdrA D_800A39B0[];
+extern ListEntA D_800A4140[][0x80];
+extern SlotA D_800A5140[];
 extern s32 D_1F800398;
 extern void func_800316EC(u8 *, s32);
 extern s32 D_1F8002D8;
@@ -15,9 +36,36 @@ INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_8002ED1C);
 
 INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_8002EF20);
 
+/* NONMATCHING notes: type-0x12 sprite spawn (child of a0, frame/clut from D_8009B6A0); scheduling of the +8 clut store vs D_1F8002CC load never matched (best 5 words off). */
 INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_8002F05C);
 
-INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_8002F138);
+/* If D_8009C260 is set, spawns a type-0x12 sprite at the player's position facing the same way (probably a shadow/effect). */
+void func_8002F138(void) {
+    ObjA *o;
+    if (D_8009C260 != 0) {
+        o = (ObjA *)func_800183E4();
+        if (o != NULL) {
+            o->unk0 = 1;
+            o->unk2 = 0x12;
+            o->unk2E = D_800A5398.unk2E & 1;
+            o->x = D_800A5398.x;
+            o->y = D_800A5398.y;
+            o->z = D_800A5398.z;
+            o->unk1E = 0;
+            o->unk8 = GetClut(0x80, 0x1F3);
+            o->unkD = 1;
+            o->unkA = 8;
+            o->unk3 = 1;
+            o->unkF = ((u8 *)&D_800A5398)[0xF] + 1;
+            {
+                s32 t = D_1F8002CC;
+                o->unk1C |= 0x80;
+                o->unk1D = 0x4D;
+                o->unk3C = t;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_8002F220);
 
@@ -32,7 +80,27 @@ void func_8002F7C8(u8 *obj) {
 
 INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_8002F804);
 
-INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_8002F948);
+/* Clears D_8009C377 and runs the player's per-type routine (overlay code) selected by player type +2. */
+void func_8002F948(void) {
+    u8 *t = &D_800A5398.unk2;
+    D_8009C377 = 0;
+    switch (*t) {
+    case 0:
+        if (D_8009BCC8 == 9) {
+            func_800EDDDC(&D_800A5398, 0, 0);
+        }
+        break;
+    case 1:
+        func_800E7DF8(&D_800A5398, 0, D_800A5398.unk2E);
+        break;
+    case 2:
+        func_800E8A30(&D_800A5398, 0, D_800A5398.unk2E);
+        break;
+    case 3:
+        func_800E8758(&D_800A5398, 0, D_800A5398.unk2E);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_8002FA24);
 
@@ -68,7 +136,21 @@ INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_80030800);
 
 INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_80030A54);
 
-INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_80030E30);
+/* Releases list a0: clears bit a0 in the owner mask of every slot it references (freeing slots whose mask drops to 0) and marks the list empty (-1). */
+void func_80030E30(s32 n) {
+    s32 i;
+    s32 unused[2];
+    if (D_800A39B0[n].count != -1) {
+        for (i = 0; i < D_800A39B0[n].count; i++) {
+            s32 k = D_800A4140[n][i].id;
+            D_800A5140[k].mask &= ~(1 << n);
+            if (D_800A5140[k].mask == 0) {
+                D_800A5140[k].id = -1;
+            }
+        }
+        D_800A39B0[n].count = -1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_80030EF8);
 
@@ -133,11 +215,61 @@ void func_80032230(u8 *o) {
     func_800229FC(o);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_800322A4);
+/* Spawns a type-0x32 object with variant a0 at (a1, a2, a3); +0x20 is set per variant (0x10/0x18/0x20). */
+void func_800322A4(u8 var, s32 x, s32 y, s32 z) {
+    u8 *o = func_800183E4();
+    if (o != NULL) {
+        o[0] = 1;
+        o[2] = 0x32;
+        o[3] = 0;
+        o[0xC] = var;
+        **(s32 **)(o + 0x40) = x << 16;
+        *(s32 *)(o + 0x14) = y << 16;
+        **(s32 **)(o + 0x44) = z << 16;
+        switch (o[0xC]) {
+        case 0:
+            *(s16 *)(o + 0x20) = 0x10;
+            break;
+        case 1:
+            *(s16 *)(o + 0x20) = 0x18;
+            break;
+        case 2:
+            *(s16 *)(o + 0x20) = 0x20;
+            break;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_80032374);
 
-INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_800324B4);
+/* Object step on sub-state +6: 0 = init (anim data from D_8007D2F0[type][variant], copy player layer, priority 0x7F or 0x40 when D_8009BCF8 == 3), 1 = run func_80022A50 and switch to state 2 when it finishes or +1 clears. */
+void func_800324B4(ObjA *o) {
+    switch (o->unk6) {
+    case 0:
+        o->unk24 = D_8007D2F0[o->unk3].tbl[o->unkC];
+        func_800229FC((u8 *)o);
+        o->unk1 = D_800A5398.unk1;
+        o->unkF = D_800A5398.unkF - 1;
+        o->unk6B = 0x7F;
+        if (D_8009BCF8 == 3) {
+            o->unk6B = 0x40;
+        }
+        o->unk6++;
+        break;
+    case 1:
+        if (func_80022A50((u8 *)o)) {
+            o->unk4 = 2;
+            o->unk5 = 0;
+            o->unk6 = 0;
+        }
+        if (o->unk1 == 0) {
+            o->unk4 = 2;
+            o->unk5 = 0;
+            o->unk6 = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_800325C0);
 

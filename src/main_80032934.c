@@ -1,4 +1,10 @@
 #include "common.h"
+extern u16 D_1F8001F8;
+extern s32 func_80020058(s32, s32);
+extern void func_800325C0(u8 *);
+void func_80032934(u8 *);
+void func_80032DB4(u8 *);
+void func_800327D8(u8 *);
 extern void func_80032374(u8 *);
 extern void func_800330EC(u8 *);
 extern void func_80018780(u8 *);
@@ -14,7 +20,26 @@ INCLUDE_ASM("asm/nonmatchings/main_80032934", func_80032934);
 
 INCLUDE_ASM("asm/nonmatchings/main_80032934", func_80032DB4);
 
-INCLUDE_ASM("asm/nonmatchings/main_80032934", func_8003301C);
+/* Object state dispatch on +3 (0,1,2,9); outside state 9 plays sound 3 every 4th frame (D_1F8001F8 frame counter). */
+void func_8003301C(u8 *o) {
+    switch (o[3]) {
+    case 0:
+        func_800325C0(o);
+        break;
+    case 1:
+        func_80032934(o);
+        break;
+    case 2:
+        func_80032DB4(o);
+        break;
+    case 9:
+        func_800327D8(o);
+        break;
+    }
+    if (o[3] != 9 && !(D_1F8001F8 & 3)) {
+        func_80020058(3, 0xC);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80032934", func_800330EC);
 

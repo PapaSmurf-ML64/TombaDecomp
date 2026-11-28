@@ -1,4 +1,6 @@
 #include "common.h"
+extern u16 D_8009BCCA;
+extern u8 **D_8007F6A4[];
 extern s32 D_1F800198;
 extern u8 D_800A55C8[];
 extern void (*D_8007F6F4[])(u8 *);
@@ -42,7 +44,23 @@ void func_80059B1C(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_80059B58);
 
-INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_80059F7C);
+/* Spawns the objects listed for the current stage/area: D_8007F6A4[stage][area] is a list of 4-byte {type, id, ?, init-now} entries ended by 0xFF; if init-now is set the type's handler is run once immediately. */
+void func_80059F7C(void) {
+    u8 *p = D_8007F6A4[D_8009BCC8][D_8009BCCA];
+    u8 *o;
+    while (p[0] != 0xFF) {
+        o = func_80018694();
+        if (o != NULL) {
+            o[0] = 1;
+            o[2] = p[0];
+            o[3] = p[1];
+            if (p[3]) {
+                D_8007F6F4[o[2]](o);
+            }
+        }
+        p += 4;
+    }
+}
 
 /* Runs the update handler D_8007F6F4[type] for each active entry of D_800A55C8 (10 entries of 0x3C bytes), index kept in scratchpad D_1F800198. */
 void func_8005A074(void) {

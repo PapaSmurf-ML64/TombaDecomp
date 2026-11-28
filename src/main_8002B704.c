@@ -1,4 +1,14 @@
 #include "common.h"
+extern void func_8002ABC0(u8 *);
+#include "agentA_obj.h"
+extern ObjA D_800A5398;
+extern s16 *D_800A53D8; /* player +0x40 */
+extern s32 D_8009BCC8;
+extern void func_8002A798(u8 *);
+extern void func_8002A480(u8 *);
+extern u16 D_1F8001FC;
+typedef struct { u8 pad[0x6C]; s8 unk6C, unk6D, unk6E, unk6F; } TurnA;
+extern u8 D_800A5438;
 extern s16 D_1F8000E6;
 extern void func_8002A9FC(u8 *);
 extern void func_8002AD74(u8 *);
@@ -29,13 +39,92 @@ extern void func_800E7FE0(void);
 
 INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002B704);
 
-INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002BAB8);
+/* Probably starts a left/right turn from the pad state (D_1F8001FC bits 0x10/0x40) via +0x6C..0x6F; returns 1 when nothing new was started. */
+s32 func_8002BAB8(TurnA *o) {
+    if ((D_1F8001FC & 0x10) && D_800A5438 != 4) {
+        if (o->unk6E == 1) return 1;
+        if (o->unk6E == 0) {
+            o->unk6C = 7;
+            o->unk6E = 1;
+            o->unk6D = 0;
+            o->unk6F = -10;
+        } else {
+            o->unk6C = 7;
+            o->unk6D = 0;
+            o->unk6E = 0;
+            o->unk6F = 0;
+        }
+        return 0;
+    } else if (D_1F8001FC & 0x40) {
+        if (o->unk6E == 2) return 1;
+        if (o->unk6E == 0) {
+            o->unk6C = 7;
+            o->unk6D = 1;
+            o->unk6E = 2;
+            o->unk6F = 10;
+        } else {
+            o->unk6C = 7;
+            o->unk6D = 1;
+            o->unk6E = 0;
+            o->unk6F = 0;
+        }
+        return 0;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002BB9C);
 
 INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002C7D8);
 
-INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002CA40);
+/* Probably the player's slide/stop step: decays speed +0x24 (clearing +0x71..0x73 at rest), +0x20 and D_1F8000E6 toward zero (inlined func_8002B0D4/func_8002B06C); when both were already zero clears +0x6E/0x6F; then func_8002A9FC and func_8002ABC0. */
+void func_8002CA40(u8 *o) {
+    s32 v;
+    s32 a;
+    s32 b;
+    v = *(s32 *)(o + 0x24);
+    if (v != 0) {
+        if (v > 0) {
+            *(s32 *)(o + 0x24) = v - 0x80;
+        } else {
+            *(s32 *)(o + 0x24) = v + 0x80;
+        }
+    } else {
+        o[0x71] = 0;
+        o[0x72] = 0;
+        o[0x73] = 0;
+    }
+    v = *(s32 *)(o + 0x20);
+    if (v != 0) {
+        if (v > 0) {
+            v -= 0x100;
+        } else {
+            v += 0x100;
+        }
+        *(s32 *)(o + 0x20) = v;
+        a = 1;
+    } else {
+        a = 0;
+    }
+    if (D_1F8000E6 != 0) {
+        if (D_1F8000E6 > 0) {
+            D_1F8000E6 -= 2;
+            if (D_1F8000E6 < 0) D_1F8000E6 = 0;
+        } else {
+            D_1F8000E6 += 2;
+            if (D_1F8000E6 > 0) D_1F8000E6 = 0;
+        }
+        b = 1;
+    } else {
+        b = 0;
+    }
+    if (!(a | b)) {
+        o[0x6E] = 0;
+        o[0x6F] = 0;
+    }
+    func_8002A9FC(o);
+    func_8002ABC0(o);
+}
 
 /* Probably the player's idle/recover step: decays D_1F8000E6 by 2 and speed +0x24 by 0x80 toward zero (clearing +0x71..0x73 once stopped), then func_8002A9FC and func_8002AD74. */
 void func_8002CB58(u8 *o) {
@@ -69,7 +158,38 @@ INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002CC20);
 
 INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002CD7C);
 
-INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002CEF8);
+/* Probably the camera/player clamp step: runs func_8002A798/func_8002A480, then (player class < 4 or 7) keeps the player's x within +-0x90 of the camera target and its y above a stage-dependent limit. */
+void func_8002CEF8(u8 *o) {
+    u8 c;
+    ObjA *pl;
+    func_8002A798(o);
+    func_8002A480(o);
+    c = D_800A5398.unk0;
+    pl = (ObjA *)((u8 *)&D_800A53D8 - 0x40); /* same as &D_800A5398; a different symbol stops GCC sharing the lui with the class load */
+    if (c < 4 || c == 7) {
+        s16 v;
+        s16 cx;
+        s16 *q;
+        cx = *(s16 *)(*(u8 **)(o + 0x34) + 2);
+        q = D_800A53D8;
+        v = cx - 0x90;
+        if (q[1] < v) {
+            q[1] = v;
+        } else {
+            v = cx + 0x90;
+            if (v < q[1]) q[1] = v;
+        }
+        if (D_8009BCC8 == 0x2000E) {
+            if (((s16 *)&pl->y)[1] < *(s16 *)(o + 0x30) - 0x54) {
+                ((s16 *)&pl->y)[1] = *(s16 *)(o + 0x30) - 0x54;
+            }
+        } else {
+            if (((s16 *)&pl->y)[1] < *(s16 *)(o + 0x30) - 0x88) {
+                ((s16 *)&pl->y)[1] = *(s16 *)(o + 0x30) - 0x88;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002CFF4);
 
