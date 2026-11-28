@@ -578,7 +578,19 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F7490);
 
 extern u8 D_80010E00[];
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F79C0);
+/* Probably: play sound 0x1C, start animation D_80010E00, set 0x8C from index table, next sub-state. */
+void func_800F79C0(OvlObj *o) {
+    if (o->unk5 != 0x49) {
+        o->unkA2 = 1;
+    }
+    o->unkAC = 0;
+    func_800200EC(0x1C, 0x7F);
+    o->unkF = -8;
+    o->unk24 = D_80010E00;
+    func_80022A24(o, 4);
+    o->unk8C = D_80114638[o->unkB0];
+    o->unk6++;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F7A48);
 
