@@ -301,7 +301,16 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020180);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020264);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020434);
+extern s16 D_1F8003A8[];
+extern s16 SsUtKeyOnV(s16, s16, s16, s16, s32, s32, s32, s32);
+s32 func_80020434(s32 id)
+{
+    s32 ch = func_8001FF28(id);
+    u8 *e;
+    id = (id & 0x3FF) * 2;
+    e = (u8 *)(D_80077AEC[D_800778E4[id]] + D_800778E5[id]);
+    return SsUtKeyOnV(ch, D_1F8003A8[e[0]], e[1], e[2], e[3], 0, e[4], e[4]);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800204E0);
 

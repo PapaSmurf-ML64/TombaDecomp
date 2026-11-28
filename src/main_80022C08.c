@@ -331,7 +331,31 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80029944);
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80029A84);
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80029B20);
+extern u8 D_8009C3E7, D_8009C3E8, D_8009BCD9, D_8009BCD8;
+extern u16 D_800A5430, D_800A5432;
+extern void *D_800B078C;
+extern u8 D_800121C8[];
+extern void func_80031124(s32, s32);
+extern s32 func_8001FFE8(s32);
+u8 func_80029B20(void)
+{
+    u8 *lv = &D_8009BCD9;
+    if (*lv < 16) {
+        *lv += D_8009C3E8;
+        if (*lv > 16) *lv = 16;
+        func_80031124(0x87, 0);
+        func_8001FFE8(10);
+        {
+            u32 v = *lv;
+            D_800A5430 = v;
+            D_800A5432 = v;
+            D_8009BCD8 = v;
+        }
+    }
+    D_8009C3E7 = 1;
+    D_800B078C = D_800121C8;
+    return D_8009BCD8;
+}
 
 /* Try to start an event with param b/c; returns 1 if started. */
 s32 func_80029BD8(u8 *o, u8 b, s32 c)
