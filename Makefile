@@ -6,10 +6,17 @@ LD       := $(CROSS)ld
 OBJCOPY  := $(CROSS)objcopy
 ASFLAGS  := -EL -mabi=32 -march=r3000 -mtune=r3000 -no-pad-sections -G0 -Iinclude
 LDFLAGS  := -EL -m elf32ltsmip --no-check-sections -nostdlib -T $(TARGET).ld \
-            -T undefined_funcs_auto.txt -T undefined_syms_auto.txt -Map $(BUILD)/$(TARGET).map
+            -T undefined_funcs_auto.txt -T undefined_syms_auto.txt -T scratchpad_syms.txt -Map $(BUILD)/$(TARGET).map
 
-S_FILES  := $(shell find asm -name '*.s')
-O_FILES  := $(patsubst %.s,$(BUILD)/%.o,$(S_FILES))
+CC1      := tools/gcc/2.7.2/cc1
+CFLAGS   := -O2 -G0 -quiet
+CPPFLAGS := -P -undef -nostdinc -Iinclude -D_LANGUAGE_C -Dmips -D__GNUC__=2
+MASPSX   := python3 tools/maspsx/maspsx.py --aspsx-version=2.56 --expand-div
+
+# asm/nonmatchings/ is pulled in by INCLUDE_ASM, so it is not assembled directly.
+S_FILES  := $(shell find asm -name '*.s' -not -path 'asm/nonmatchings/*')
+C_FILES  := $(wildcard src/*.c)
+O_FILES  := $(patsubst %.s,$(BUILD)/%.o,$(S_FILES)) $(patsubst %.c,$(BUILD)/%.o,$(C_FILES))
 
 all: $(BUILD)/SCUS_942.36
 	@sha1sum -c checksum.sha1
@@ -17,6 +24,10 @@ all: $(BUILD)/SCUS_942.36
 $(BUILD)/%.o: %.s
 	@mkdir -p $(dir $@)
 	$(AS) $(ASFLAGS) -o $@ $<
+
+$(BUILD)/src/%.o: src/%.c $(wildcard include/*.h)
+	@mkdir -p $(dir $@)
+	cpp $(CPPFLAGS) $< | $(CC1) $(CFLAGS) | $(MASPSX) | $(AS) $(ASFLAGS) -o $@
 
 $(BUILD)/$(TARGET).elf: $(O_FILES) $(TARGET).ld
 	$(LD) $(LDFLAGS) -o $@

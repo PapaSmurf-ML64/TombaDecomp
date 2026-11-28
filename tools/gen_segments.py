@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Generate the text-section subsegments of scus_942.36.yaml.
+
+- PsyQ 3.7 library objects with a unique signature match become their own
+  `asm` segment (psyq/<LIB>/<OBJ>), using exact object boundaries.
+- Game code is split into `c` segments at GAME_BOUNDARIES (derived from
+  which functions reference each rodata chunk; refine as files are learned).
+- Anything else becomes an `asm` segment named by address.
+
+Usage: gen_segments.py  (rewrites the block between the GEN markers)
+"""
+import os, re, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+VRAM, ROM = 0x80010000, 0x800
+TEXT_START, TEXT_END = 0x800163B0, 0x80076E38
+
+GAME_BOUNDARIES = [
+    0x800163B0, 0x8001A774, 0x80022C08, 0x8002B704, 0x8002EBC4,
+    0x80032934, 0x800338A8, 0x80033964, 0x8003B860, 0x8003CE18,
+    0x8003FC18, 0x8004117C, 0x80057C74,
+]
+
+
+def lib_objects():
+    src = open(os.path.join(ROOT, 'tools', 'psyq_match.py')).read().replace('\nmain()\n', '\n')
+    ns = {}
+    exec(compile(src, 'psyq_match.py', 'exec'), ns)
+    body = ns['load'](os.path.join(ROOT, 'expected', 'SCUS_942.36'))
+    objs = []
+    for (lib, obj), (ms, o) in ns['scan'](body, os.path.join(ROOT, 'tools', 'ext', 'sigs', '370')).items():
+        if len(ms) != 1:
+            continue
+        start = VRAM + ms[0]
+        end = start + len(o['sig'].split())
+        if TEXT_START <= start and end <= TEXT_END:
+            objs.append((start, end, f"psyq/{lib.split('.')[0].lower()}/{obj.split('.')[0].lower()}"))
+    objs.sort()
+    # drop overlaps (keep the earlier/larger match)
+    out = []
+    for s, e, n in objs:
+        if out and s < out[-1][1]:
+            continue
+        out.append((s, e, n))
+    return out
+
+
+def main():
+    libs = lib_objects()
+    lib_start = min(s for s, _, _ in libs if s >= GAME_BOUNDARIES[-1])
+    cuts = {}  # vram -> (type, name)
+    for b in GAME_BOUNDARIES:
+        if b < lib_start:
+            cuts[b] = ('c', f'main_{b:08X}')
+    for s, e, n in libs:
+        cuts[s] = ('asm', n)
+        if e not in cuts:
+            cuts[e] = ('asm', None)
+    lines = []
+    for a in sorted(cuts):
+        if a >= TEXT_END:
+            continue
+        kind, name = cuts[a]
+        if name is None:
+            if a < lib_start:
+                # a lib object embedded in game code: resume game code as C
+                kind, name = 'c', f'main_{a:08X}'
+            else:
+                name = f'asm_{a:08X}'
+        lines.append(f'      - [0x{a - VRAM + ROM:X}, {kind}, {name}]')
+    y = open(os.path.join(ROOT, 'scus_942.36.yaml')).read()
+    new = '      # GEN-TEXT-BEGIN\n' + '\n'.join(lines) + '\n      # GEN-TEXT-END\n'
+    if '# GEN-TEXT-BEGIN' in y:
+        y = re.sub(r'      # GEN-TEXT-BEGIN\n.*?      # GEN-TEXT-END\n', new, y, flags=re.S)
+    else:
+        y = y.replace('      - [0x6BB0, asm]\n', new)
+    open(os.path.join(ROOT, 'scus_942.36.yaml'), 'w').write(y)
+    print(f'{len(lines)} text segments ({sum(1 for l in lines if ", c," in l)} C, '
+          f'{len(libs)} library objects); library code starts at 0x{lib_start:08X}')
+
+
+main()
