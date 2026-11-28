@@ -1,4 +1,10 @@
 #include "common.h"
+#include "agentO_obj.h"
+
+extern u8 *D_8009B698;
+extern u8 D_80114570[];
+extern u8 D_80114578[];
+void func_80113610(OvlObj *);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E7764);
 
@@ -207,7 +213,17 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ED604);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ED734);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ED788);
+/* Probably: init a 10-frame state; heading 0x10 or 0xF0 depending on facing bit. */
+void func_800ED788(OvlObj *o) {
+    s32 a = 0x10;
+    o->unk20 = 10;
+    o->unk84 = 0;
+    if (o->unk2E & 1) {
+        a = 0xF0;
+    }
+    o->unk88 = a;
+    o->unk8C = 0;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ED7B4);
 
@@ -227,7 +243,12 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EDB40);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EDBEC);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EDC80);
+/* Probably: unless flag 0xAD is set, push the actor down by 0x7C000 (gravity step). */
+void func_800EDC80(OvlObj *o) {
+    if (o->unkAD == 0) {
+        o->unk14 += 0x7C000;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EDCA8);
 
@@ -259,7 +280,11 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EE50C);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EE6E8);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EE7C0);
+/* Apply velocity (0x80, 0x82, 8.8) to the actor position. */
+void func_800EE7C0(OvlObj *o) {
+    *o->unk44 += o->unk80 << 8;
+    o->unk14 += o->unk82 << 8;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EE7F0);
 
@@ -453,9 +478,19 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F3730);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F3810);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F41C8);
+/* Probably: set two fields of the D_8009B698 block from byte-pair table D_80114570[unkB2]. */
+void func_800F41C8(OvlObj *o) {
+    u8 *t = &D_80114570[o->unkB2 * 2];
+    *(u16 *)(D_8009B698 + 0xE) = t[0];
+    *(u16 *)(D_8009B698 + 0x2) = t[1];
+}
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F41FC);
+/* Same as func_800F41C8 with table D_80114578. */
+void func_800F41FC(OvlObj *o) {
+    u8 *t = &D_80114578[o->unkB2 * 2];
+    *(u16 *)(D_8009B698 + 0xE) = t[0];
+    *(u16 *)(D_8009B698 + 0x2) = t[1];
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F4230);
 
@@ -509,7 +544,14 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F9C7C);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FA14C);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FA3F4);
+/* Set 0x84 from 0x7A, mirrored (0x100 - x) when facing bit is set. */
+void func_800FA3F4(OvlObj *o) {
+    if (o->unk2E & 1) {
+        o->unk84 = 0x100 - o->unk7A;
+    } else {
+        o->unk84 = o->unk7A;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FA420);
 
@@ -517,7 +559,10 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FA5E0);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FA6D0);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FA774);
+/* Copy byte 0x88 into word 0x8C. */
+void func_800FA774(u8 *o) {
+    *(s32 *)(o + 0x8C) = o[0x88];
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FA780);
 
@@ -813,7 +858,10 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80111BCC);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80111BE8);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80111C40);
+/* Clear the actor state byte. */
+void func_80111C40(OvlObj *o) {
+    o->unkA = 0;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80111C48);
 
@@ -854,7 +902,12 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80113288);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80113610);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801139AC);
+/* Call func_80113610 unless byte 5 is set. */
+void func_801139AC(OvlObj *o) {
+    if (o->unk5 == 0) {
+        func_80113610(o);
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801139DC);
 
