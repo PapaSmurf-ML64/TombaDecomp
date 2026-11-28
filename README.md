@@ -7,6 +7,10 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 <!-- STATUS-BEGIN -->
 Game code: **325/737 functions**, **34336/282564 bytes (12.15%)** decompiled.
 
+Overlays: **59/3885 functions**, **1768/1303688 bytes (0.14%)** decompiled (all 25 overlay images rebuild byte-identically).
+
+Overall: **2.28%** of 1586252 bytes of game and overlay code.
+
 | File | Functions | Bytes |
 |------|-----------|-------|
 | `src/main_800163B0.c` | 1/2 | 11.88% |
@@ -23,6 +27,35 @@ Game code: **325/737 functions**, **34336/282564 bytes (12.15%)** decompiled.
 | `src/main_8003FC18.c` | 19/26 | 52.59% |
 | `src/main_8004117C.c` | 68/179 | 11.33% |
 | `src/main_80057C74.c` | 4/26 | 1.73% |
+
+| Overlay | Functions | Bytes |
+|---------|-----------|-------|
+| dspsub | 0/161 | 0.00% |
+| dspsub2 | 0/28 | 0.00% |
+| dspsub3 | 0/117 | 0.00% |
+| gover | 0/13 | 0.00% |
+| info | 0/157 | 0.00% |
+| info2 | 11/638 | 0.10% |
+| info3 | 0/173 | 0.00% |
+| optsub00 | 1/37 | 0.10% |
+| x00 | 1/294 | 0.01% |
+| area common (x00..x19) | 18/431 | 0.82% |
+| x01 | 1/297 | 0.01% |
+| x02 | 1/56 | 0.03% |
+| x03 | 6/274 | 0.04% |
+| x04 | 5/254 | 0.04% |
+| x05 | 1/24 | 0.13% |
+| x06 | 0/90 | 0.00% |
+| x08 | 0/3 | 0.00% |
+| x09 | 0/199 | 0.00% |
+| x10 | 6/229 | 0.05% |
+| x11 | 2/48 | 0.10% |
+| x13 | 0/23 | 0.00% |
+| x14 | 1/188 | 0.01% |
+| x16 | 3/55 | 0.21% |
+| x17 | 1/45 | 0.06% |
+| x18 | 1/48 | 0.05% |
+| x19 | 0/3 | 0.00% |
 
 PsyQ 3.7 library code (~112 KB, 0x8005B38C onward) is identified by signature and excluded from the percentage.
 
