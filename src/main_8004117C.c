@@ -25,13 +25,16 @@ extern s16 D_800B0778;
 extern u8 D_800B0770;
 void func_8004E468(u8 *);
 extern u8 *D_1F800164;
-extern u16 D_1F80019E;
+extern s16 D_1F80019E; /* scratch counter, also cleared as a hit flag */
 void SetDrawMode(void *, s32, s32, s32, void *);
 void AddPrim(void *, void *);
 extern s16 D_1F8001C6, D_1F800256, D_1F800248;
 extern void **D_1F800228, **D_1F80026C, **D_1F800224, **D_1F800268, **D_1F800230, **D_1F800274;
 extern s16 D_1F800254, D_1F80024C, D_1F800258, D_1F800242;
 void func_80045EFC(void *);
+extern s16 D_1F800246;
+extern void **D_1F80021C;
+void func_801262AC(void *, void *);
 typedef struct {
     s16 m[3][3];
     s16 pad;
@@ -386,10 +389,10 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80045310);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80045570);
 
-/* NONMATCHING notes: collision-record walk at (x,z) testing flagged spans vs height y (returns 0/1/2); 2 words off: target loads the record count into v0 and copies to t0, GCC loads straight into the counter reg. */
+/* NONMATCHING notes: collision-record walk at (x,z) testing flagged spans vs height y (returns 0/1/2); 2 words off: target loads the s16 record count with lh into v0 and copies it to the counter in the j delay slot, GCC loads straight into the counter. */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80045780);
 
-/* NONMATCHING notes: identical copy of func_80045780 (same 2-word regalloc diff). */
+/* NONMATCHING notes: identical copy of func_80045780 (same 2-word diff). */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800458B0);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800459E0);
@@ -835,11 +838,16 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800505E8);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800508E4);
 
+/* NONMATCHING notes: contact kind -> result 1..7 switch; .text matches, but GCC 8-aligns the jump table and this file's rodata
+ * base 0x80013B04 is 4 mod 8, so the table gains 4 pad bytes (rodata split start needs fixing). */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800509F4);
 
+/* NONMATCHING notes: contact kind -> 1/2 switch with kind-13 type-4 special case; .text matches, but GCC 8-aligns the jump table and this file's rodata
+ * base 0x80013B04 is 4 mod 8, so the table gains 4 pad bytes (rodata split start needs fixing). */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80050AD0);
 
-/* NONMATCHING notes: C body (switch on func_800505E8, cases 0 / 3,6,9,11-13 / 1,4,5,7,10 / 2,8) matches .text, but GCC 8-aligns the jump table and the file rodata starts at 0x80013B04 (not 8-aligned), adding 4 pad bytes; needs the rodata split start fixed. */
+/* NONMATCHING notes: contact reaction switch (cases 0 / 3,6,9,11-13 / 1,4,5,7,10 / 2,8); .text matches, but GCC 8-aligns the jump table and this file's rodata
+ * base 0x80013B04 is 4 mod 8, so the table gains 4 pad bytes (rodata split start needs fixing). */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80050BBC);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80050C94);
@@ -1347,7 +1355,37 @@ s32 func_80056F94(u8 *a, u8 *b) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80057044);
+/* Stage 0x10000 only: for every active kind-7 object (type nonzero, +0xC == 1, +0x69 clear) in the
+ * D_1F80021C list, finds the first active kind-11 object in the D_1F800228 queue and runs the stage
+ * overlay handler func_801262AC on the pair. D_1F80019E is used as the inner loop counter. */
+void func_80057044(void) {
+    s16 n;
+    u8 **p;
+    u8 **q;
+    u8 *o;
+    u8 *e;
+    if (*(s32 *)&D_8009BCC8 == 0x10000) {
+    n = D_1F800246;
+    p = (u8 **)D_1F80021C;
+    while (n != 0) {
+        o = *p++;
+        n--;
+        if ((o[0] & 3) && o[2] == 7 && o[3] != 0 && o[0xC] == 1 && o[0x69] == 0) {
+            q = (u8 **)D_1F800228;
+            D_1F80019E = D_1F800248;
+            while (D_1F80019E != 0) {
+                e = *q;
+                D_1F80019E--;
+                q++;
+                if ((e[0] & 3) && e[2] == 11) {
+                    func_801262AC(o, e);
+                    break;
+                }
+            }
+        }
+    }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80057188);
 
