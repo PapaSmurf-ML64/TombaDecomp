@@ -703,8 +703,25 @@ void func_8004E3EC(void) {
     }
 }
 
-/* NONMATCHING notes: HUD draw (GetDrawEnv tpage -> func_8004F24C, HUD parts, 3 item slots via func_8004EB10). Matches exactly when slot positions are `extern Pos16 D_8007EC5C[]`, but that symbol is not defined for the linker (needs a symbol_addrs entry D_8007EC5C). */
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004E468);
+extern Pos16 D_8007EC5C[];
+/* Draws the HUD: sets the tpage from the current draw env, draws the HUD parts, then the 3 item slots (highlighting the selected one, or ones flagged in D_800B07C8). */
+void func_8004E468(u8 *p) {
+    DrawEnvBuf env;
+    s32 i;
+    GetDrawEnv(&env);
+    func_8004F24C(env.tpage, 1);
+    func_8004E590(p, 0x18, 0xD0);
+    func_8004E714(p, 0x12C, 0x10);
+    func_8004E900(p, 0x24, 0x1C, *(s16 *)(p + 0x52));
+    func_8004ED80(p, 0x48, 0x10);
+    for (i = 0; i < 3; i++) {
+        if (D_8009BCF8 == D_8007EC68[i]) {
+            func_8004EB10(p, i, D_8007EC5C[i].x, D_8007EC5C[i].y, 0);
+        } else if (D_800B07C8[i]) {
+            func_8004EB10(p, i, D_8007EC5C[i].x, D_8007EC5C[i].y, 1);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004E590);
 

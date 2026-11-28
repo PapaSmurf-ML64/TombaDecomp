@@ -1,4 +1,7 @@
 #include "common.h"
+extern s32 D_1F800198;
+extern u8 D_800A55C8[];
+extern void (*D_8007F6F4[])(u8 *);
 
 extern u16 D_8009BCC8;
 extern void func_8005B1F8(void *);
@@ -41,7 +44,16 @@ INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_80059B58);
 
 INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_80059F7C);
 
-INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_8005A074);
+/* Runs the update handler D_8007F6F4[type] for each active entry of D_800A55C8 (10 entries of 0x3C bytes), index kept in scratchpad D_1F800198. */
+void func_8005A074(void) {
+    u8 *p = D_800A55C8;
+    void (**tbl)(u8 *) = D_8007F6F4;
+    for (D_1F800198 = 0; D_1F800198 < 0xA; D_1F800198++, p += 0x3C) {
+        if (p[0]) {
+            tbl[p[2]](p);
+        }
+    }
+}
 
 /* Allocate an entry via func_80018694, init it (active = 1, type = a0) and run func_8005A184 on it. */
 void func_8005A108(u8 a0) {
