@@ -1,104 +1,555 @@
 #include "common.h"
 
+typedef struct {
+    u8 pad0[0x88];
+    u8 unk88;
+    u8 pad89;
+    u16 pc; /* 0x8A */
+    u8 pad8C[0x1190 - 0x8C];
+    s32 unk1190;
+    s32 unk1194;
+    s32 unk1198;
+    s32 unk119C;
+    s32 unk11A0;
+} ScriptCtx;
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+} S16Pair;
+
+typedef struct ScriptObj {
+    u8 unk0;
+    u8 unk1;
+    u8 unk2;
+    u8 pad3;
+    u8 unk4;
+    u8 pad5[0xE - 5];
+    u8 unkE;
+    s8 unkF;
+    u8 pad10[0x16 - 0x10];
+    s16 unk16;
+    u8 pad18[0x2E - 0x18];
+    u16 unk2E;
+    u8 pad30[0x40 - 0x30];
+    S16Pair *unk40;
+    S16Pair *unk44;
+    u8 pad48[0x68 - 0x48];
+    u8 unk68;
+    u8 unk69;
+    u8 unk6A;
+    u8 unk6B;
+    u8 pad6C[0x74 - 0x6C];
+    s16 unk74;
+    s16 unk76;
+    u8 pad78[0x94 - 0x78];
+    struct ScriptObj *unk94;
+    u8 pad98[4];
+    u8 unk9C;
+} ScriptObj;
+
+
+
+extern ScriptCtx *D_8009E458;
+extern u8 D_800A5401, D_8009C619, D_800A547A;
+extern u8 D_8009C10C[], D_8009C20C[];
+extern void func_80031124(s32, s32);
+/* game state block at 0x8009BCA0 (stores must go through the struct so
+   GCC's alias analysis orders them like the original) */
+typedef struct {
+    u8 pad0[2];
+    u8 unk2;     /* 8009BCA2 */
+    u8 pad3;
+    u8 unk4;     /* 8009BCA4 */
+    u8 pad5;
+    u8 unk6;     /* 8009BCA6 */
+    u8 unk7;     /* 8009BCA7 */
+    u8 pad8[2];
+    u8 unkA;     /* 8009BCAA */
+    u8 padB[0x28 - 0xB];
+    u16 unk28;   /* 8009BCC8 */
+    u8 pad2A[0x34 - 0x2A];
+    s32 unk34;   /* 8009BCD4 */
+    u8 unk38;    /* 8009BCD8 */
+    u8 unk39;    /* 8009BCD9 */
+    u8 pad3A[3];
+    u8 unk3D;    /* 8009BCDD */
+    u8 unk3E;    /* 8009BCDE */
+} GameState;
+extern GameState D_8009BCA0;
+
+typedef struct {
+    u8 unk0;         /* 800A5398 */
+    u8 pad1[3];
+    u8 unk4;         /* 800A539C */
+    u8 unk5;         /* 800A539D */
+    u8 unk6;         /* 800A539E */
+    u8 pad7[0x16 - 7];
+    s16 unk16;       /* 800A53AE */
+    u8 pad18[0x20 - 0x18];
+    s16 unk20;       /* 800A53B8 */
+    u8 pad22[0x2E - 0x22];
+    s16 unk2E;       /* 800A53C6 */
+    u8 pad30[0x40 - 0x30];
+    S16Pair *unk40;  /* 800A53D8 */
+    S16Pair *unk44;  /* 800A53DC */
+    u8 pad48[0x68 - 0x48];
+    u8 unk68;        /* 800A5400 */
+    u8 pad69[2];
+    u8 unk6B;        /* 800A5403 */
+    u8 pad6C[0x98 - 0x6C];
+    s16 unk98;       /* 800A5430 */
+    s16 unk9A;       /* 800A5432 */
+    u8 pad9C[2];
+    u8 unk9E;        /* 800A5436 */
+    u8 pad9F[0xB2 - 0x9F];
+    s16 unkB2;       /* 800A544A */
+    u8 padB4[0xE0 - 0xB4];
+    s16 unkE0;       /* 800A5478 */
+} Unk800A5398;
+extern Unk800A5398 D_800A5398;
+extern void bzero(void *, s32);
+extern void func_8003EF50(void *, void *);
+extern void func_80020180(s32, s32, s32);
+extern ScriptObj *D_8009E640[];
+extern void func_800EDE44(void *, s32, s32);
+extern void func_8001E118(s32, s32, s32);
+extern s8 D_8009C618;
+extern s32 D_8009CA04;
+extern void func_80112AA4(ScriptObj *);
+extern void func_800EBDD8(ScriptObj *);
+extern void func_800E76A8(ScriptObj *);
+extern void func_80022E44(ScriptObj *);
+extern void func_8001FFE8(s32);
+extern void func_80029A84(void);
+extern void func_80029788(s32, s32, s32);
+extern void func_800ED1D4(ScriptObj *, s32);
+extern s32 D_1F800198;
+extern u8 D_800B07D8[];
+extern void (*D_8007D6A4[])(void *);
+extern void func_800EBD5C(void *, s32, s32);
+
 INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003CE18);
 
 INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003D0E4);
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003D1B0);
+void func_8003D1B0(void) {
+    ScriptCtx *ctx = D_8009E458;
+    ScriptObj **slot = &D_8009E640[ctx->unk1190];
+    ScriptObj *obj = *slot;
+    if (obj != NULL) {
+        obj->unk4 = 3;
+        if (obj->unk94 != NULL) {
+            obj->unk94->unk4 = 3;
+        }
+        *slot = NULL;
+    }
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003D20C);
+void func_8003D20C(void) {
+    ScriptCtx *ctx = D_8009E458;
+    D_800A5398.unk40->unk2 = ctx->unk1190;
+    D_800A5398.unk16 = ctx->unk1194;
+    D_800A5398.unk44->unk2 = ctx->unk1198;
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003D25C);
+void func_8003D25C(void) {
+    ScriptCtx *ctx = D_8009E458;
+    ctx->unk1190 = D_800A5398.unk40->unk2;
+    ctx->unk1194 = D_800A5398.unk16;
+    ctx->unk1198 = D_800A5398.unk44->unk2;
+    ctx->pc++;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003D2A8);
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003D5F8);
+void func_8003D5F8(void) {
+    ScriptCtx *ctx = D_8009E458;
+    ScriptObj *obj = D_8009E640[ctx->unk1190];
+    if (obj != NULL) {
+        ctx->unk1190 = obj->unk6A;
+    }
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003D648);
+void func_8003D648(void) {
+    ScriptCtx *ctx = D_8009E458;
+    ScriptObj *obj = D_8009E640[ctx->unk1190];
+    if (obj != NULL) {
+        ctx->unk1190 = obj->unk40->unk2;
+        ctx->unk1194 = obj->unk16;
+        ctx->unk1198 = obj->unk44->unk2;
+    }
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003D6C0);
+void func_8003D6C0(void) {
+    ScriptCtx *ctx = D_8009E458;
+    ScriptObj *obj = D_8009E640[ctx->unk1190];
+    if (obj != NULL) {
+        obj->unk40->unk2 = ctx->unk1194;
+        obj->unk16 = ctx->unk1198;
+        obj->unk44->unk2 = ctx->unk119C;
+    }
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003D72C);
+void func_8003D72C(void) {
+    ScriptCtx *ctx = D_8009E458;
+    ScriptObj *obj = D_8009E640[ctx->unk1190];
+    if (obj != NULL) {
+        obj->unk2E = ctx->unk1194;
+    }
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003D77C);
+void func_8003D77C(void) {
+    ScriptCtx *ctx = D_8009E458;
+    ScriptObj *obj = D_8009E640[ctx->unk1190];
+    if (obj != NULL) {
+        ctx->unk1190 = obj->unk2E;
+    }
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003D7CC);
+void func_8003D7CC(void) {
+    ScriptCtx *ctx = D_8009E458;
+    ScriptObj *obj = D_8009E640[ctx->unk1190];
+    if (obj != NULL) {
+        ctx->unk1190 = obj->unk4 == 2;
+    }
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003D824);
+void func_8003D824(void) {
+    ScriptCtx *ctx = D_8009E458;
+    ScriptObj *obj = D_8009E640[ctx->unk1190];
+    if (obj != NULL) {
+        obj->unk0 = ctx->unk1194;
+    }
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003D874);
+void func_8003D874(void) {
+    ScriptCtx *ctx = D_8009E458;
+    ScriptObj *obj = D_8009E640[ctx->unk1190];
+    if (obj != NULL) {
+        func_80022E44(obj);
+        ctx->unk1190 = obj->unk1;
+    }
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003D8EC);
+void func_8003D8EC(void) {
+    ScriptCtx *ctx = D_8009E458;
+    D_8009C10C[ctx->unk1190] = ctx->unk1194;
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003D920);
+void func_8003D920(void) {
+    ScriptCtx *ctx = D_8009E458;
+    ctx->unk1190 = D_8009C10C[ctx->unk1190];
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003D950);
+void func_8003D950(void) {
+    ScriptCtx *ctx = D_8009E458;
+    ScriptObj *obj = D_8009E640[ctx->unk1190];
+    if (obj != NULL) {
+        s32 t = obj->unk2 & 0x7F;
+        if (t == 0x18) {
+            ctx->unk1190 = obj->unk68;
+        } else if (t == 0x19) {
+            ctx->unk1190 = obj->unk68;
+        }
+    } else {
+        ctx->unk1190 = 0;
+    }
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003D9C4);
+void func_8003D9C4(void) {
+    ScriptCtx *ctx = D_8009E458;
+    ctx->unk1190 = D_8009C20C[ctx->unk1190];
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003D9F4);
+void func_8003D9F4(void) {
+    ScriptCtx *ctx = D_8009E458;
+    D_8009C20C[ctx->unk1190] = ctx->unk1194;
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003DA28);
+void func_8003DA28(void) {
+    ScriptCtx *ctx = D_8009E458;
+    if (D_8009C618 != 3) {
+        func_800EBD5C(&D_800A5398, D_800A5398.unk40->unk2, D_800A5398.unk16);
+    }
+    ctx->unk1190 = D_800A5398.unk68;
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003DA9C);
+void func_8003DA9C(void) {
+    ScriptCtx *ctx = D_8009E458;
+    if (D_8009C618 != 3) {
+        switch (ctx->unk1190) {
+        case 0:
+            D_800A5398.unk6B = 0;
+            break;
+        case 1:
+            D_800A5398.unk6B = 1;
+            break;
+        default:
+            D_800A5398.unk6B = 2;
+            break;
+        }
+    }
+    ctx->pc++;
+}
 
+/* NONMATCHING notes: logic right, ctx/obj regs swapped (a2/a1) */
 INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003DB04);
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003DB70);
+void func_8003DB70(void) {
+    ScriptCtx *ctx = D_8009E458;
+    ScriptObj *obj = D_8009E640[ctx->unk1190];
+    if (obj != NULL) {
+        switch (obj->unk2 & 0x7F) {
+        case 0x18:
+            obj->unkF = ctx->unk1194;
+            break;
+        case 0x19:
+        case 0x2E:
+            obj->unkE = ctx->unk1194;
+            switch (obj->unkE) {
+            case 1:
+                obj->unkF = -0xB;
+                break;
+            case 2:
+                obj->unkF = 0x10;
+                break;
+            }
+            break;
+        }
+    }
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003DC38);
+void func_8003DC38(void) {
+    ScriptCtx *ctx = D_8009E458;
+    s32 a = ctx->unk1190;
+    s32 b;
+    D_800A5398.unk4 = a;
+    b = ctx->unk1194;
+    D_800A5398.unk6 = 0;
+    D_800A5398.unk5 = b;
+    switch ((u8)a) {
+    case 1:
+        D_8009BCA0.unk7 = 0;
+        D_800A5398.unk0 = 1;
+        D_800A5398.unk9E = 0;
+        break;
+    case 4:
+        switch ((u8)b) {
+        case 2:
+            D_800A5398.unkB2 = ctx->unk11A0;
+        case 1:
+            D_800A5398.unk2E = ctx->unk1198;
+            D_800A5398.unk20 = ctx->unk119C;
+        }
+        D_8009BCA0.unk7 = 1;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003DCF0);
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003DE90);
+void func_8003DE90(void) {
+    ScriptCtx *ctx = D_8009E458;
+    D_800A5398.unk2E = ctx->unk1190;
+    ctx->pc++;
+}
 
+/* NONMATCHING notes: arg1 = (unk1194 != 0) emitted as branch in original, GCC gives sltu */
 INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003DEBC);
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003DF10);
+void func_8003DF10(void) {
+    ScriptCtx *ctx = D_8009E458;
+    D_8009BCA0.unkA = ctx->unk1190;
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003DF3C);
+void func_8003DF3C(void) {
+    ScriptCtx *ctx = D_8009E458;
+    func_80020180(ctx->unk1190, ctx->unk1194, ctx->unk1198);
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003DF88);
+void func_8003DF88(void) {
+    ScriptCtx *ctx = D_8009E458;
+    func_80031124(ctx->unk1190, 2);
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003DFCC);
+void func_8003DFCC(void) {
+    ScriptCtx *ctx = D_8009E458;
+    ctx->unk1190 = D_800A5401;
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003DFF0);
+void func_8003DFF0(void) {
+    ScriptCtx *ctx = D_8009E458;
+    ctx->unk1190 = D_800A5398.unk9E;
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003E014);
+void func_8003E014(void) {
+    ScriptCtx *ctx = D_8009E458;
+    ScriptObj *obj = D_8009E640[ctx->unk1190];
+    s32 arg = ctx->unk1194;
+    if (obj != NULL && obj->unk2 == 0x19) {
+        if (arg == 0) {
+            obj->unk94->unk4 = 3;
+            obj->unk94 = NULL;
+        } else {
+            func_800ED1D4(obj, 1);
+        }
+    }
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003E0A4);
+void func_8003E0A4(void) {
+    ScriptCtx *ctx = D_8009E458;
+    func_80031124(ctx->unk1190, 2);
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003E0E8);
+void func_8003E0E8(void) {
+    ScriptCtx *ctx = D_8009E458;
+    s32 a = ctx->unk1190;
+    s32 b = ctx->unk1194;
+    D_8009BCA0.unk3D = 0x10;
+    D_8009BCA0.unk4 = a;
+    D_8009BCA0.unk3E = b;
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003E12C);
+void func_8003E12C(void) {
+    ScriptCtx *ctx = D_8009E458;
+    s32 a0 = ctx->unk1190;
+    s32 a1 = ctx->unk1194;
+    s32 a2 = ctx->unk1198;
+    if (a0 < 0) {
+        if (a2 != 0) {
+            func_80031124(0x15, 3);
+            func_8001FFE8(10);
+        }
+        func_80029A84();
+    } else {
+        func_80029788(a0, a1, a2);
+    }
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003E1A8);
+void func_8003E1A8(void) {
+    ScriptCtx *ctx = D_8009E458;
+    ScriptObj *obj = D_8009E640[ctx->unk1190];
+    if (obj != NULL) {
+        ctx->unk1190 = obj->unk69;
+    }
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003E1F8);
+void func_8003E1F8(void) {
+    ScriptCtx *ctx = D_8009E458;
+    ScriptObj *obj = D_8009E640[ctx->unk1190];
+    if (obj != NULL) {
+        obj->unk69 = ctx->unk1194;
+    }
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003E248);
+void func_8003E248(void) {
+    ScriptCtx *ctx = D_8009E458;
+    ScriptObj *obj = D_8009E640[ctx->unk1190];
+    if (obj != NULL) {
+        obj->unk9C = ctx->unk1194;
+    }
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003E298);
+void func_8003E298(void) {
+    ScriptCtx *ctx = D_8009E458;
+    func_800EDE44(&D_800A5398, (s16)ctx->unk1190, (s16)ctx->unk1194);
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003E2E8);
+void func_8003E2E8(void) {
+    ScriptCtx *ctx = D_8009E458;
+    ctx->unk1190 = D_8009C619;
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003E30C);
+void func_8003E30C(void) {
+    ScriptCtx *ctx = D_8009E458;
+    ctx->unk1190 = D_800A547A;
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003E330);
+void func_8003E330(void) {
+    s16 *p = &D_800A5398.unk98;
+    u8 max = D_8009BCA0.unk39;
+    ScriptCtx *ctx = D_8009E458;
+    s16 v = *p;
+    s32 add = ctx->unk1190;
+    if (v < max) {
+        *p = v + add;
+        if (*p > max) {
+            *p = max;
+        }
+        D_800A5398.unk9A = *p;
+        D_8009BCA0.unk38 = *p;
+        ctx->unk1190 = 0;
+    } else {
+        ctx->unk1190 = 1;
+    }
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003E3C4);
+void func_8003E3C4(void) {
+    ScriptCtx *ctx = D_8009E458;
+    ctx->unk1190 = D_8009BCA0.unk34;
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003E3E8);
+void func_8003E3E8(void) {
+    D_8009E458->pc++;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003E408);
 
 INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003EF50);
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003F0DC);
+void func_8003F0DC(void *a0, void *a1, s32 a2) {
+    bzero(a1, a2);
+    func_8003EF50(a0, a1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003F124);
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003F1D4);
+void func_8003F1D4(void) {
+    u8 *p = D_800B07D8;
+    void (**tbl)(void *) = D_8007D6A4;
+    D_1F800198 = 0;
+    do {
+        if (p[0] != 0) {
+            tbl[p[2]](p);
+        }
+        p += 0xEC;
+    } while (++D_1F800198 < 4);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003F268);
 

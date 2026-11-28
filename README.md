@@ -5,7 +5,7 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 ## Status
 
 <!-- STATUS-BEGIN -->
-Game code: **144/750 functions**, **9960/282564 bytes (3.52%)** decompiled.
+Game code: **185/750 functions**, **13420/282564 bytes (4.75%)** decompiled.
 
 | File | Functions | Bytes |
 |------|-----------|-------|
@@ -19,7 +19,7 @@ Game code: **144/750 functions**, **9960/282564 bytes (3.52%)** decompiled.
 | `src/main_800338A8.c` | 0/1 | 0.00% |
 | `src/main_80033964.c` | 1/58 | 0.05% |
 | `src/main_8003B860.c` | 0/17 | 0.00% |
-| `src/main_8003CE18.c` | 0/54 | 0.00% |
+| `src/main_8003CE18.c` | 41/54 | 29.38% |
 | `src/main_8003FC18.c` | 0/36 | 0.00% |
 | `src/main_8004117C.c` | 39/182 | 4.06% |
 | `src/main_80057C74.c` | 0/26 | 0.00% |
