@@ -116,8 +116,6 @@ void func_80041D6C(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80041DB4);
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80041FFC);
-
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80042104);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80042204);
