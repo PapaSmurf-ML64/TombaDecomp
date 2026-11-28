@@ -131,3 +131,6 @@ func_800EEDA8 = 0x800EEDA8; // type:label
 func_800EEDB0 = 0x800EEDB0; // type:label
 func_800EEDB8 = 0x800EEDB8; // type:label
 func_800EEDD0 = 0x800EEDD0; // type:label
+func_8012D3D8 = 0x8012D3D8; // type:func
+func_80134000 = 0x80134000; // type:func
+func_8013A4EC = 0x8013A4EC; // type:func
