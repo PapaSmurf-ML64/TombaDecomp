@@ -1,0 +1,38 @@
+# Overlay `info`
+
+Loads at 0x800E7388. Support overlay with info/event objects (sign posts,
+event triggers); shares `SObj` (include/agentS_obj.h) with info2.
+
+## Header
+`0x800E7388`: id word followed by `jtbl_800E738C` (switch table of the first
+state machine). More jump tables (jtbl_800E73C4, jtbl_800E74C4,
+jtbl_800E752C, ...) follow.
+
+## Structures
+See overlay_info2.md and include/agentS_obj.h. Info-specific: animation sets
+D_800EDAC0 / D_800EDB30 indexed by unk3, animation index unk74 (also flags,
+bit 0x80) and start frame unk76; map collision bytes at *D_800EDAE4 with
+row width D_800A39D8.
+
+## Functions
+| func | status | notes |
+|---|---|---|
+| func_800E76A8 | matched | start stored animation |
+| func_800E76F8 | asm | 2 words off (switch case tree) |
+| func_800EBD5C | matched | map cell flag check |
+| func_800EBDD8 | matched | start stored animation |
+| func_800EBE28 | matched | animate wrapper |
+| func_800EBE48 | matched | animate + func_800EBAA8 |
+| func_800EBE8C | matched | timer sub-state |
+| func_800EC050 | matched | spawn effect via func_800307D4 |
+| func_800EC134 | matched | wait for parent state 2, clear flags |
+| func_800EC314 | matched | clear byte 1 |
+| func_800ECC64 | matched | follow parent |
+| func_800ED1D4 | matched | spawn type 0x19 child |
+| func_800ED298 | matched | spawn type 0x19 sub-type 3 |
+| others | asm | jump tables / not attempted |
+
+## Matching notes
+- func_800EC134 needs an unused 16-byte local (frame 0x28).
+- `if (p->unk1C == 0) a = 1; else a = p->unk1;` matched where the ternary
+  and reversed if did not.

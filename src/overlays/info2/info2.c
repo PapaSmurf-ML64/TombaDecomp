@@ -30,12 +30,30 @@ void func_800E8648(SObj *obj, s16 set, s16 anim, s16 frame) {
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E86A0);
 
-/* NONMATCHING notes: child follows parent unk90 pos; GCC hoists the D_8009C618 load above the x copy. */
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E8758);
+/* Child-object update: animate and follow the parent (unk90) position,
+   keeping its own y while D_8009C618 == 3; inherit byte 1 from the parent
+   or the player. */
+void func_800E8758(SObj *obj) {
+    SObj *p;
+
+    func_80022E44(obj);
+    p = obj->unk90;
+    obj->x = p->x;
+    if (D_8009BCA0.unk978 != 3) {
+        obj->y = p->y;
+    }
+    obj->z = p->z;
+    if (p->unk1C == 0) {
+        obj->unk1 = D_800A5398.unk1;
+    } else {
+        obj->unk1 = p->unk1;
+    }
+    obj->unkF = 0x10;
+}
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E87F4);
 
-/* NONMATCHING notes: spawns type-0x3A child at obj pos; store scheduling/regalloc differ (constant 1 lands in v1 not a0, sw z sinks). */
+/* NONMATCHING notes: spawns type-0x3A child (cf. info func_800ED1D4); best 9/39, sw z sinks below the D_800FDBD4 load. */
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E8994);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E8A30);
