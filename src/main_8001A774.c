@@ -135,7 +135,14 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001CB54);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001CE80);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001CF7C);
+extern u8 *D_80077084[];
+/* Probably: look up a byte from the stage table and set it as the context sub-mode. */
+void func_8001CF7C(void) {
+    u8 *t = D_80077084[D_8009BCC8 + D_8009EBA0];
+    t += D_8009BCCA;
+    (*(Ctx1D4 **)0x1F8001D4)->unk4C = *t;
+    (*(Ctx1D4 **)0x1F8001D4)->unk4E = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001CFCC);
 
@@ -153,6 +160,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001D2F0);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001D480);
 
+/* NONMATCHING notes: saves ctx unk4C/4E to D_1F8003B8/BA, sets sub-state 3; GCC always stores D_800A3952=a first and reuses a0 (2026-11-28 retry). */
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001D610);
 
 /* Set D_800A3952..56, switch context to state 3, and call func_80020058(10,10) (probably play a sound). */
@@ -174,7 +182,9 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001E118);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001E220);
 
+/* NONMATCHING notes: logic known (mark D_8009C10C[i]=0xFF, func_80029548(D_80077520[D_80077608[i]]), if i!=10 start stream + mute); GCC schedules the sb after the table lw. */
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001E31C);
+
 
 /* Lookup byte table D_8009C10C[i]. */
 u8 func_8001E3D8(s32 i) { return D_8009C10C[i]; }
@@ -399,7 +409,9 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020778);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020AF0);
 
+/* NONMATCHING notes: on ? (B084=B080=B07C=1, B088=-1, B08C=D_80077B5C[stage]-1) : stop/close seq D_800A2790, B07C=0; best 6/44 (constant 1 wants a0, table value in-place). */
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020C00);
+
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020CB0);
 
@@ -473,7 +485,24 @@ void func_80021C24(s32 i)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80021CC8);
+/* Sound bank table: per bank, [0] header entry, [1..] sub-bank entries. */
+extern s32 *D_80079150[];
+extern s32 D_1F8002A4, D_1F8002B0;
+/* Load sound bank a header (or key off all voices when c == 0) and its sub-bank b; remember load addresses. */
+void func_80021CC8(s32 a, s32 b, s32 c)
+{
+    s32 *t;
+    if (c == 0) {
+        func_80021180(1);
+    } else {
+        t = D_80079150[a];
+        func_80021D70(*t);
+        D_1F8002A4 = D_1F800298;
+    }
+    t = D_80079150[a];
+    func_80021D70(t[b + 1]);
+    D_1F8002B0 = D_1F800298;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80021D70);
 
@@ -482,9 +511,22 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800222B8);
 /* Load sound data entry i and remember its address in D_1F8002AC. */
 void func_800223A0(s32 i) { func_80021D70(D_80078EB0[i]); D_1F8002AC = D_1F800298; }
 
+/* NONMATCHING notes: pad read (prev=cur; cur=func_80028D70(0); 1FC=pressed, 1FE=released); volatile C9D8..DE gets to 3/37 (sh 1FC vs reload of cur order). */
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800223E0);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80022474);
+
+/* Set actor unk2E to 1 if its position (integer part) is past D_1F80016A, else 0. */
+void func_80022474(Actor *a)
+{
+    Actor *b = a;
+    if (((s16 *)a->unk40)[1] > D_1F80016A) {
+        a->unk2E = 1;
+    } else {
+        b->unk2E = 0;
+    }
+}
+
+
 
 /* Returns whether actor Y is below D_1F80016A. */
 s32 func_800224B0(Actor *a) { return ((s16 *)a->unk40)[1] > D_1F80016A; }
@@ -509,7 +551,15 @@ void func_800224FC(u8 a, s16 b, s16 c, s16 d)
 /* Linear congruential RNG (seed*0x41C64E6D+12345), returns 16-bit value. */
 u32 func_80022570(void) { D_1F800200 = D_1F800200 * 0x41C64E6D + 0x3039; return (D_1F800200 / 65536) & 0xFFFF; }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800225B0);
+/* Move actor X and Y by velocity table entry i. */
+void func_800225B0(Actor *a, u16 i)
+{
+    Pair16 *p = a->unk28 + i;
+    PosX *x = a->unk40;
+    s32 v;
+    v = p->unk0 << 8; x->unk0 += v;
+    v = p->unk2 << 8; a->unk14 += v;
+}
 
 /* Move actor Y by velocity table entry i. */
 void func_800225F0(Actor *a, u16 i) { Pair16 *p = a->unk28 + i; a->unk14 += p->unk2 << 8; }
@@ -517,7 +567,15 @@ void func_800225F0(Actor *a, u16 i) { Pair16 *p = a->unk28 + i; a->unk14 += p->u
 /* Move actor X by velocity table entry i. */
 void func_80022618(Actor *a, u16 i) { Pair16 *p = a->unk28 + i; a->unk40->unk0 += p->unk0 << 8; }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80022644);
+/* Move actor X and Y by velocity table entry unk2E. */
+void func_80022644(Actor *a)
+{
+    Pair16 *p = a->unk28 + a->unk2E;
+    PosX *x = a->unk40;
+    s32 v;
+    v = p->unk0 << 8; x->unk0 += v;
+    v = p->unk2 << 8; a->unk14 += v;
+}
 
 /* Move actor X by velocity table entry unk2E. */
 void func_80022684(Actor *a) { Pair16 *p = a->unk28 + a->unk2E; a->unk40->unk0 += p->unk0 << 8; }
@@ -525,7 +583,15 @@ void func_80022684(Actor *a) { Pair16 *p = a->unk28 + a->unk2E; a->unk40->unk0 +
 /* Move actor Y by velocity table entry unk2E. */
 void func_800226B0(Actor *a) { Pair16 *p = a->unk28 + a->unk2E; a->unk14 += p->unk2 << 8; }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800226D8);
+/* Move actor X and Y by entry unk2E of velocity table p. */
+void func_800226D8(Actor *a, Pair16 *p)
+{
+    PosX *x = a->unk40;
+    s32 v;
+    p += a->unk2E;
+    v = p->unk0 << 8; x->unk0 += v;
+    v = p->unk2 << 8; a->unk14 += v;
+}
 
 /* Move actor X by entry unk2E of table p. */
 void func_80022714(Actor *a, Pair16 *p) { p += a->unk2E; a->unk40->unk0 += p->unk0 << 8; }

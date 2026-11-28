@@ -7,7 +7,8 @@ extern short D_8009C940, D_8009EB52, D_8009C864, D_8009C866;
 extern unsigned char D_1F8001C4, D_1F8001C5, D_1F8001CC, D_1F8001CE, D_1F8001CF, D_1F8001D0, D_1F8001D1, D_1F8001D3, D_1F8003CC, D_1F8003D2, D_1F8003D3;
 extern short D_1F8001C6, D_1F8001EE, D_1F8001F0, D_1F8001F2, D_1F8001F6, D_1F8001F8;
 
-typedef struct { short unk0; short unk2; int unk4; int unk8; int unkC; } Unk1D4;
+/* Current thread slot (same layout as ThreadSlot, 0x70 bytes): +0 state, +4 thread id, +8 sp, +C entry, +10 gp (probably). */
+typedef struct { short unk0; short unk2; int unk4; int unk8; int unkC; int unk10; char pad14[0x5C]; } Unk1D4;
 extern Unk1D4 *D_1F8001D4;
 extern void ChangeTh(int);
 
@@ -109,7 +110,22 @@ void func_80016FD8(void)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80017024);
+/* Run the thread slots: start (OpenTh) slots in state 3, then switch to every slot in state 2/3 (state becomes 4 = running). */
+void func_80017024(void)
+{
+    for (D_1F8001D4 = (Unk1D4 *)THREAD_SLOTS; (u32)D_1F8001D4 < 0x801FD950; D_1F8001D4++) {
+        switch ((u16)D_1F8001D4->unk0) {
+        case 3:
+            EnterCriticalSection();
+            D_1F8001D4->unk4 = OpenTh((void *)D_1F8001D4->unkC, D_1F8001D4->unk8, D_1F8001D4->unk10);
+            ExitCriticalSection();
+        case 2:
+            D_1F8001D4->unk0 = 4;
+            ChangeTh(D_1F8001D4->unk4);
+            break;
+        }
+    }
+}
 
 /* Prepare thread slot idx (save sp/gp into slot+0xC) and start it at its saved entry. */
 void func_800170F8(int idx)
@@ -276,7 +292,30 @@ void func_80017CCC(void)
     D_1F80023E = 10;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80017D70);
+extern u8 D_800B07D8[4][0xEC];
+extern u8 D_800B0528[];
+extern void **D_1F80025C;
+extern short D_1F80024E;
+/* Init pool 0x1F800204: 4 objects of 0xEC bytes at D_800B07D8 (type byte 1); reset the 0x1F800218 list. */
+void func_80017D70(void)
+{
+    int i;
+    u8 *p;
+    for (i = 0; i < 4; i++)
+        memset(D_800B07D8[i], 0, 0xEC);
+    p = D_800B07D8[3];
+    D_1F800204 = (void **)D_800A38B8;
+    for (i = 0; i < 4; i++) {
+        p[0x1C] = 1;
+        *--D_1F800204 = p;
+        p -= 0xEC;
+    }
+    D_1F800236 = 4;
+    D_1F800218 = (void **)D_800B0528;
+    D_1F80025C = (void **)D_800B0528;
+    D_1F80024E = 0;
+    D_1F800244 = 0;
+}
 
 /* Init pool 0x1F800208: 200 objects of 0xD4 bytes at D_800A5970 (main actor pool). */
 void func_80017E44(void)
@@ -325,7 +364,32 @@ void func_80017F88(void)
     D_1F80024C = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80017FB8);
+extern u8 D_800B0B88[45][0xD4];
+extern u8 D_800A55C4[], D_800B3184[];
+extern void **D_1F800274;
+extern short D_1F800258;
+extern void func_80018E58(void);
+/* Init pool 0x1F80020C: 45 objects of 0xD4 bytes at D_800B0B88 (type byte 8); reset the 0x1F800230 list. */
+void func_80017FB8(void)
+{
+    int i;
+    u8 *p;
+    for (i = 0; i < 45; i++)
+        memset(D_800B0B88[i], 0, 0xD4);
+    p = D_800B0B88[44];
+    D_1F80020C = (void **)D_800A55C4;
+    for (i = 0; i < 45; i++) {
+        p[0x1C] = 8;
+        *--D_1F80020C = p;
+        p -= 0xD4;
+    }
+    D_1F80023A = 45;
+    D_1F800230 = (void **)D_800B3184;
+    D_1F800274 = (void **)D_800B3184;
+    D_1F800258 = 0;
+    D_1F800242 = 0;
+    func_80018E58();
+}
 
 /* Init free-list stack 0x1F800228 (D_800B04F0). */
 void func_80018094(void)

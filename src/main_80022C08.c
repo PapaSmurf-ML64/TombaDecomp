@@ -43,6 +43,7 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80022D3C);
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80022E44);
 
+/* NONMATCHING notes: returns a[0] && (u16)(posY-D_1F800176+0x40)<0x1C1 && (u16)(D_1F800186-a->unk16+0x40)<0x171; GCC folds the target's j/return-0 block layout (13/27). */
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80022F6C);
 
 /* Returns whether (x,y) is within the camera window (0x1C1 x 0x171). */
@@ -81,6 +82,7 @@ void func_8002337C(u8 *a)
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_800233B8);
 
+/* NONMATCHING notes: flag test D_8009BCFC[stage remap 0x10->7,0x11->0xC][n/32] & 1<<(n%32); 4/29: target loads stage into v1 then copies to a0. */
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80023608);
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002367C);
