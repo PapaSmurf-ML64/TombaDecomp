@@ -11,3 +11,4 @@ Reviewed the committed source through `2ff43ae` and checked the rodata ranges ag
 - `src/main_80016A18.c` and `src/main_80022C08.c` lacked purpose comments for `80016A18`, `800171D4`, `80017258`, `80024CE4`, `80024CEC`, and `80024CF4`. Added source comments and the corresponding table descriptions.
 
 - `src/main_8004117C.c`, `func_80057044`, compares a 32-bit word covering the two 16-bit stage and area fields. The value 0x10000 means stage 0 and area 1 on this target. Clarified the source and table wording. Keep the current access until a shared packed-field declaration is verified against code generation.
+- `docs/MATCHING.md`, jump-table alignment, described GNU ld’s `SUBALIGN(2)` as four-byte alignment. A minimal link with that directive put the second input section at 0x2002 after a one-byte section, even though the second input declared eight-byte alignment. Clarified the linker directive and the observed word-aligned rodata addresses.

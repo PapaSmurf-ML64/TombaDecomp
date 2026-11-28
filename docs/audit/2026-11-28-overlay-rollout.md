@@ -14,3 +14,12 @@ Reviewed committed changes in `2ff43ae..e73e9ee`. The main executable and all 25
 - `docs/files/main_8004117C.md` omitted the new matched platform-overlap routine `func_80051DA4`. Added its purpose and status. The function and all four new GOVER C definitions passed the relocation-aware instruction check.
 - `tools/update_readme.py` counts the area overlays’ common code once. Confirmed all 17 images have identical bytes and function boundaries in the configured common-code range. The generated status block agrees with the README.
 - `tools/update_readme.py` hard-codes the count of 25 verified overlays in the generated status prose. Derive it from the configured overlays when writing a post-verification status, so future configuration changes update the count.
+
+## Follow-up through d7532e2
+
+The corrected source lists have zero missing overlay assembly includes. The main executable and all 25 overlays pass after the resplit.
+
+- `docs/files/overlay_gover.md` and `docs/files/overlay_common.md` still described the old header-target fragments as current split blockers. Updated the descriptions and the note on `func_800E7764`.
+- `tools/gen_overlay.py:11–12` calls the emitted header symbols functions even though the generator now declares them as labels. Describe the default label classification and retain explicitly identified callable targets when appropriate.
+- `tools/sync_overlay_src.py:23–36` removes the existing assembly before checking whether Splat succeeded. The subprocess return code is ignored and source restoration lacks a `finally` block. Generate into temporary paths, check the subprocess result and restore the source tree on failure before any reconciliation.
+- `tools/sync_overlay_src.py:70–80` moves a misplaced assembly stub without its preceding matching note. A three-stub fixture reproduced the note staying behind and appearing on the following function. Move a stub and its attached note as a single block.

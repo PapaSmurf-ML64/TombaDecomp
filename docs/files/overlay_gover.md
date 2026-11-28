@@ -25,7 +25,7 @@ func_800E7CDC (mode 0) and func_800E7E68 (mode 1).
 | func_800E73A4 | matched | camera setup |
 | func_800E74F4 | matched | lighting setup |
 | func_800E7658 | matched | letter hop toward slot |
-| func_800E7764 | asm | jump-table state machine; splat split cases into func_800E783C..func_800E7A10 (not real functions) |
+| func_800E7764 | asm | Letter state machine using `jtbl_800E738C`. Header targets are labels unless independently called. |
 | func_800E7B00 | matched | draw 8 letters |
 | func_800E7CDC | asm | entry 0, 8 words off (register alloc) |
 | func_800E7E68 | asm | entry 1, same as 7CDC |

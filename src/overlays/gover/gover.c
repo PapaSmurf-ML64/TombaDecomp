@@ -155,7 +155,7 @@ void func_800E7658(GoverObj *o)
 }
 
 
-/* NONMATCHING notes: letter state machine; uses a jump table (jtbl_800E738C) and splat split its cases into fake functions func_800E783C..func_800E7A10. */
+/* NONMATCHING notes: letter state machine using jtbl_800E738C. Follow the table labels across the remaining assembly boundaries. */
 INCLUDE_ASM("asm/overlays/gover/nonmatchings/gover", func_800E7764);
 
 extern GoverObj D_800A5970[];

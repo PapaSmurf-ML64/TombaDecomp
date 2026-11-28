@@ -24,6 +24,10 @@ NONMATCHING (notes in source): func_800ED87C, func_800ED7B4, func_800EDD9C,
 func_800EDE44, func_800EDCA8, func_800FE3D4, func_8010DC68, func_8011068C,
 func_8011070C, func_800FB4EC. Blocked by local rodata: func_800EEF64.
 
+The overlay resplit converted header jump-table targets to labels where
+there is no independent call, so many former case fragments now appear
+inside the containing functions.
+
 ## Matching notes
 - Player position reads must go through the D_800A5398 struct, not D_800A53A8
   scalars, or GCC hoists the loads.

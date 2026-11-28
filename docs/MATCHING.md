@@ -91,7 +91,8 @@ rodata (see "Rodata ownership").
 
 GCC emits `.align 3` before each jump table, and both PsyQ's assembler and
 GNU as pad relative to the start of the object's `.rodata`; the linker then
-places each object's rodata only 4-byte aligned (`SUBALIGN(2)` here). So a
+sets the input-section alignment to two bytes with `SUBALIGN(2)`; the
+current rodata objects still begin at word-aligned addresses. So a
 decompiled switch whose table lands 4 bytes off within our provisional file
 means the original source file started somewhere else: an object boundary
 lies between the file's first table and that one. Rewriting `.align 3` to
