@@ -62,11 +62,14 @@ typedef struct OvlObj {
     s32 unk88;
     s32 unk8C;
     struct OvlObj *unk90; /* 0x90: parent object */
-    u8 pad94[0x9C - 0x94];
+    u8 pad94[0x98 - 0x94];
+    s16 unk98;
+    s16 unk9A;
     u8 unk9C;
     u8 unk9D;
     u8 unk9E;
-    u8 pad9F[0xA3 - 0x9F];
+    u8 pad9F[0xA2 - 0x9F];
+    u8 unkA2;
     u8 unkA3;
     u8 unkA4;
     u8 unkA5;
@@ -82,7 +85,11 @@ typedef struct OvlObj {
     s16 unkB2;
     s16 unkB4;
     s16 unkB6;
-    u8 padB8[0xC1 - 0xB8];
+    u8 padB8[0xBA - 0xB8];
+    u16 unkBA;
+    u8 padBC[0xBE - 0xBC];
+    u8 unkBE;
+    u8 padBF[0xC1 - 0xBF];
     u8 unkC1;
     u8 padC2[0xC6 - 0xC2];
     u8 unkC6;
@@ -94,18 +101,21 @@ typedef struct OvlObj {
     u8 padD2[0xE0 - 0xD2];
     s16 unkE0;
     u8 padE2;
-    u8 unkE3;
+    s8 unkE3;
     u8 padE4[0xF6 - 0xE4];
     s16 unkF6;
 } OvlObj;
 
 /* Game state block at 0x8009BCA0 (partial view, see main_8003CE18.c). */
 typedef struct OvlGameState {
-    u8 pad0[2];
+    u8 unk0;     /* 8009BCA0 */
+    u8 pad1;
     u8 unk2;     /* 8009BCA2 */
     u8 pad3[3];
     u8 unk6;     /* 8009BCA6 */
-    u8 pad7[0xC - 7];
+    u8 pad7[0xA - 7];
+    u8 unkA;     /* 8009BCAA */
+    u8 padB;
     s16 unkC;    /* 8009BCAC: probably wind/scroll x */
     s16 unkE;    /* 8009BCAE: probably wind/scroll y */
     u8 pad10[0x21 - 0x10];
@@ -114,7 +124,9 @@ typedef struct OvlGameState {
     u16 unk28;   /* 8009BCC8: stage */
     u16 unk2A;   /* 8009BCCA: area */
     u8 unk2C;    /* 8009BCCC */
-    u8 pad2D[0x58 - 0x2D];
+    u8 pad2D[0x38 - 0x2D];
+    u8 unk38;    /* 8009BCD8 */
+    u8 pad39[0x58 - 0x39];
     u8 unk58;    /* 8009BCF8 */
 } OvlGameState;
 
