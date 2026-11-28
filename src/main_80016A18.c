@@ -17,18 +17,21 @@ typedef struct {
     int thread;
     int unk8;
     int unkC;
-    char pad10[0x60];
+    int unk10;
+    char pad14[0x5C];
 } ThreadSlot; /* size 0x70 */
 
 #define THREAD_SLOTS ((ThreadSlot *)0x801FD800)
 extern void EnterCriticalSection(void);
 extern void ExitCriticalSection(void);
 extern int CloseTh(int);
+extern int OpenTh(void *, int, int);
+extern unsigned short D_1F8001C8;
 extern void DrawSync(int);
 extern int GetGp(void);
 extern void LoadImage(void *, void *);
 extern void func_80017418();
-extern void func_80017154(int, int);
+extern void func_80017154();
 typedef struct { short x, y, w, h; } RECT16;
 
 extern void *D_800A5970[];
@@ -47,6 +50,9 @@ extern void *D_800B0680[];
 typedef struct { short unk0; char pad[0x8A]; } Unk3348;
 extern Unk3348 D_800A3348[];
 extern void func_80018D7C(void);
+extern void func_80017CA0(void), func_80017D70(void), func_80017E44(void), func_80017EEC(void), func_80017F1C(void), func_80017F88(void), func_80017FB8(void), func_80018094(void), func_800180F0(void), func_8001811C(void), func_800180C4(void), func_80017CCC(void), func_800181F0(void), func_8001821C(void);
+extern u8 D_800A55C8[][0x3C];
+extern void *D_800B0518[], *D_800A3D08[];
 typedef struct { s32 unk0, unk4, unk8, unkC; u8 pad10[0xC]; u8 unk1C; u8 pad1D[0x7F]; u8 unk9C, unk9D, unk9E, unk9F; } PoolObj;
 extern short D_1F800254, D_1F80024C, D_1F800256, D_1F800248;
 extern void *memset(void *, int, int);
@@ -110,7 +116,13 @@ void func_800170F8(int idx)
     func_80017154(idx, THREAD_SLOTS[idx].unkC);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80017154);
+void func_80017154(int idx, void *func)
+{
+    THREAD_SLOTS[idx].active = 2;
+    EnterCriticalSection();
+    THREAD_SLOTS[idx].thread = OpenTh(func, THREAD_SLOTS[idx].unk8, THREAD_SLOTS[idx].unk10);
+    ExitCriticalSection();
+}
 
 void func_800171D4(short arg0)
 {
@@ -185,11 +197,49 @@ void func_8001745C(void *p, short x, short y, short w, short h)
 
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80017498);
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_8001758C);
+void func_8001758C(void)
+{
+    func_80017CA0();
+    func_80017D70();
+    func_80017E44();
+    func_80017EEC();
+    func_80017F1C();
+    func_80017F88();
+    func_80017FB8();
+    func_80018094();
+    func_800180F0();
+    func_8001811C();
+    func_800180C4();
+    func_80017CCC();
+    func_800181F0();
+    func_8001821C();
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80017614);
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80017734);
+extern u8 D_1F8000C0[];
+extern void func_80024AEC(void *);
+extern short D_1F8000EA, D_1F8000EE, D_1F8000F2, D_1F8000E2, D_1F8000E6, D_1F8000F6;
+extern int D_1F800200;
+extern unsigned char D_1F8003CE, D_1F8003D1;
+extern unsigned short D_8009EBA0;
+void func_80017734(void)
+{
+    func_80024AEC(D_1F8000C0);
+    D_1F8000EA = -0x220;
+    D_1F8000EE = 0xA0;
+    D_1F8000F2 = -0x78;
+    D_1F800200 = 0x45;
+    D_1F8000E2 = 0;
+    D_1F8000E6 = 0;
+    D_1F8000F6 = 0;
+    D_1F8003CE = 0;
+    D_1F8001C8 = 0;
+    D_1F8003D1 = 0;
+    D_1F8003D2 = 0xFF;
+    D_1F8003D3 = 0xFF;
+    D_8009EBA0 = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_800177D8);
 
@@ -197,11 +247,38 @@ INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80017AE0);
 
 void func_80017CA0(void) { memset(D_800A5398, 0, 0x178); }
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80017CCC);
+void func_80017CCC(void)
+{
+    int i;
+    u8 *p;
+    for (i = 0; i < 10; i++)
+        memset(D_800A55C8[i], 0, 0x3C);
+    p = D_800A55C8[9];
+    D_1F800210 = D_800B0518;
+    for (i = 0; i < 10; i++) {
+        *--D_1F800210 = p;
+        p -= 0x3C;
+    }
+    D_1F80023E = 10;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80017D70);
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80017E44);
+void func_80017E44(void)
+{
+    int i;
+    u8 *p;
+    for (i = 0; i < 200; i++)
+        memset(((u8 (*)[0xD4])D_800A5970)[i], 0, 0xD4);
+    p = ((u8 (*)[0xD4])D_800A5970)[199];
+    D_1F800208 = D_800A3D08;
+    for (i = 0; i < 200; i++) {
+        p[0x1C] = 0;
+        *--D_1F800208 = p;
+        p -= 0xD4;
+    }
+    D_1F800238 = 200;
+}
 
 void func_80017EEC(void)
 {
@@ -251,21 +328,123 @@ void func_800181F0(void) { memset(D_800B0770, 0, 0x68); }
 
 void func_8001821C(void) { memset(D_800A3940, 0, 0x70); }
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80018248);
+u8 *func_80018248(void)
+{
+    short n = D_1F800236;
+    void **sp;
+    u8 *o;
+    if (n > 0) {
+        sp = D_1F800204;
+        D_1F800236 = n - 1;
+        D_1F800204 = sp + 1;
+        o = *sp;
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_800182C8);
+        if (!(D_1F8001C8 & 1)) {
+            *(u8 **)(o + 0x40) = o + 0x10;
+            *(u8 **)(o + 0x44) = o + 0x18;
+        } else {
+            *(u8 **)(o + 0x44) = o + 0x10;
+            *(u8 **)(o + 0x40) = o + 0x18;
+        }
+        return o;
+    }
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80018354);
+/* Pops an object from the 0x1F800208 pool and tags its type byte (+0x1C). */
+#define POOL208_ALLOC(type)                                 \
+    {                                                       \
+        short n = D_1F800238;                               \
+        void **sp;                                          \
+        u8 *o;                                              \
+        if (n > 0) {                                        \
+            sp = D_1F800208;                                \
+            D_1F800238 = n - 1;                             \
+            D_1F800208 = sp + 1;                            \
+            o = *sp;                                        \
+            o[0x1C] = type;                                 \
+            if (!(D_1F8001C8 & 1)) {                        \
+                *(u8 **)(o + 0x40) = o + 0x10;              \
+                *(u8 **)(o + 0x44) = o + 0x18;              \
+            } else {                                        \
+                *(u8 **)(o + 0x44) = o + 0x10;              \
+                *(u8 **)(o + 0x40) = o + 0x18;              \
+            }                                               \
+            return o;                                       \
+        }                                                   \
+        return 0;                                           \
+    }
+u8 *func_800182C8(u8 type) POOL208_ALLOC(type)
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_800183E4);
+u8 *func_80018354(void)
+{
+    u8 type = 2;
+    POOL208_ALLOC(type)
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80018474);
+u8 *func_800183E4(void)
+{
+    u8 type = 3;
+    POOL208_ALLOC(type)
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80018504);
+u8 *func_80018474(void)
+{
+    u8 type = 4;
+    POOL208_ALLOC(type)
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80018594);
+u8 *func_80018504(void)
+{
+    u8 type = 5;
+    POOL208_ALLOC(type)
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80018614);
+u8 *func_80018594(void)
+{
+    short n = D_1F80023A;
+    void **sp;
+    u8 *o;
+    if (n > 0) {
+        sp = D_1F80020C;
+        D_1F80023A = n - 1;
+        D_1F80020C = sp + 1;
+        o = *sp;
+
+        if (!(D_1F8001C8 & 1)) {
+            *(u8 **)(o + 0x40) = o + 0x10;
+            *(u8 **)(o + 0x44) = o + 0x18;
+        } else {
+            *(u8 **)(o + 0x44) = o + 0x10;
+            *(u8 **)(o + 0x40) = o + 0x18;
+        }
+        return o;
+    }
+    return 0;
+}
+
+u8 *func_80018614(void)
+{
+    short n = D_1F80023C;
+    void **sp;
+    u8 *o;
+    if (n > 0) {
+        sp = D_1F800214;
+        D_1F80023C = n - 1;
+        D_1F800214 = sp + 1;
+        o = *sp;
+
+        if (!(D_1F8001C8 & 1)) {
+            *(u8 **)(o + 0x40) = o + 0x10;
+            *(u8 **)(o + 0x44) = o + 0x18;
+        } else {
+            *(u8 **)(o + 0x44) = o + 0x10;
+            *(u8 **)(o + 0x40) = o + 0x18;
+        }
+        return o;
+    }
+    return 0;
+}
 
 void *func_80018694(void)
 {
@@ -379,7 +558,29 @@ void func_80018D40(void *p)
 
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80018D7C);
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80018E58);
+typedef struct { short unk0; short unk2; u8 u; u8 v; u8 w; u8 h; u8 unk8; u8 unk9; } SprCell;
+extern SprCell D_800AFF18[];
+void func_80018E58(void)
+{
+    int u = 0;
+    int v = 0x9E;
+    int i;
+    for (i = 0; i < 48; i++) {
+        D_800AFF18[i].u = u;
+        u += 4;
+        D_800AFF18[i].unk0 = -1;
+        D_800AFF18[i].unk2 = 0;
+        D_800AFF18[i].v = v;
+        D_800AFF18[i].w = 4;
+        D_800AFF18[i].h = 0x18;
+        D_800AFF18[i].unk8 = 0;
+        D_800AFF18[i].unk9 = 0;
+        if (u >= 0x3C) {
+            u = 0;
+            v += 0x18;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80018F04);
 
