@@ -25,7 +25,7 @@ with func_800E7F74, text via func_800E8B6C, title bounce animation.
 | func_800E8570 | matched | draw page 1 |
 | func_800E8814 | asm | prologue scheduling only (6 words) |
 | func_800E889C/8908/8964/89CC | matched | text helpers |
-| func_800E82F4 | asm | scratchpad primitive build, not attempted |
+| func_800E82F4 | matched | highlight tile (see dspsub2 notes) |
 | others | asm | larger / not attempted |
 
 ## Matching notes

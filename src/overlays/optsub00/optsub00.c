@@ -14,6 +14,7 @@ typedef struct OptText {
 
 extern void func_800E8814(void);
 extern void func_800E7EFC(void);
+extern void func_800E82F4(void);
 extern void func_800E8570(s32 page);
 extern void func_800E8964(s16 x, s16 y, s32 idx);
 extern void func_800E8B6C(OptText *t, s32 a, s32 b, s32 c);
@@ -141,7 +142,30 @@ INCLUDE_ASM("asm/overlays/optsub00/nonmatchings/optsub00", func_800E7F74);
 
 INCLUDE_ASM("asm/overlays/optsub00/nonmatchings/optsub00", func_800E8160);
 
-INCLUDE_ASM("asm/overlays/optsub00/nonmatchings/optsub00", func_800E82F4);
+/* Draws a semi-transparent green 0x38 x 0x18 tile at (0x60, 0x3C)
+   (probably the page-1 selection highlight). */
+void func_800E82F4(void) {
+    u32 *prim;
+
+    prim = D_1F800164;
+    SCR->len = 3;
+    SCR->code = 0x60;
+    SCR->r0 = 0;
+    SCR->g0 = 0xFF;
+    SCR->b0 = 0;
+    SCR->code = 0x62;
+    SCR->x0 = 0x60;
+    SCR->y0 = 0x3C;
+    SCR->w = 0x38;
+    SCR->h = 0x18;
+    *(STile *)prim = *SCR;
+    {
+        u32 *ot = D_1F8001E0;
+        *prim = (*prim & 0xFF000000) | (ot[6] & 0xFFFFFF);
+        D_1F800164 = (u32 *)((u8 *)D_1F800164 + 0x10);
+        ot[6] = (ot[6] & 0xFF000000) | ((u32)prim & 0xFFFFFF);
+    }
+}
 
 INCLUDE_ASM("asm/overlays/optsub00/nonmatchings/optsub00", func_800E83EC);
 

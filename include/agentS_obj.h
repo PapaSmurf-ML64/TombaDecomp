@@ -107,6 +107,19 @@ typedef struct STask {
 extern STask *D_1F8001D4;
 extern u16 D_1F8001FC; /* pad buttons pressed */
 
+/* TILE primitive staged in scratchpad 0x1F800000 and copied to the
+   primitive buffer. The original addresses it by literal pointer. */
+typedef struct STile {
+    u32 addr : 24;
+    u32 len : 8;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    s16 w, h;
+} STile;
+#define SCR ((STile *)0x1F800000)
+extern u32 *D_1F800164; /* next free primitive */
+extern u32 *D_1F8001E0; /* current ordering table */
+
 extern void func_80022A24(SObj *obj, s16 n);
 extern void func_80018C40(void *p);
 
