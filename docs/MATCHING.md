@@ -48,8 +48,8 @@ More small tricks:
 - Early-return functions: `if (ok) { ...; return 1; } return 0;`.
 - Read through `u32 v = *p` instead of `u8 v` to avoid a redundant `andi`.
 - Inlined helpers must be written out in full inside the caller.
-- Functions needing their own switch jump tables or rodata initialisers are
-  blocked until rodata is migrated per file (in progress).
+- For functions with switch jump tables or rodata initializers, check the
+  file’s rodata ownership before moving the function to C.
 
 ## Rodata ownership (2026-11-28)
 
