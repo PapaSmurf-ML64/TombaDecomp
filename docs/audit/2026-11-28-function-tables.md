@@ -15,3 +15,5 @@ Audited the committed source through `2ff43ae`. All 308 decompiled main-executab
 - `docs/files/main_80057C74.md` listed `8005B1F8`, `8005A184` as matched. Changed their status to assembly to agree with `INCLUDE_ASM`.
 - `docs/files/main_8004117C.md`: add missing matched functions `800442FC` and `80052350` and expand the abbreviated wrapper addresses. Corrected the table.
 - `docs/files/main_80033964.md`, `8003B6E4`: describe the result as a 16-bit pseudorandom value. The C declaration mismatch remains tracked in the code and documentation audit.
+- `src/main_80033964.c` and its module page described `func_8003B26C` with an ambiguous addition to the destination address. The assembly unpacks to 0x801FBE00, then passes that buffer to `func_80017498`. Clarified the sequence in both places.
+- `docs/files/main_8004117C.md` lacked rows for the attempted `80050BBC` and `800521E0`. Added their assembly status and the current matching blockers.

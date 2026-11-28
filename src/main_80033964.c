@@ -761,7 +761,7 @@ void func_8003B0D4(u8 *o) {
 /* NONMATCHING notes: RotTransPers origin -> out[0..1]; original keeps sxy in v1, GCC uses v0 */
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B214);
 
-/* NONMATCHING notes: unpack archive entry i to 0x801FBE00 + func_80017498; addu operand order differs */
+/* NONMATCHING notes: unpack archive entry i to 0x801FBE00 with func_8003EF50, then call func_80017498 on the buffer. The entry-address addu operand order differs. */
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B26C);
 
 extern char D_80013798[]; /* "Not Script File" */
