@@ -32,6 +32,45 @@ extern s16 D_1F8001C6, D_1F800256, D_1F800248;
 extern void **D_1F800228, **D_1F80026C, **D_1F800224, **D_1F800268, **D_1F800230, **D_1F800274;
 extern s16 D_1F800254, D_1F80024C, D_1F800258, D_1F800242;
 void func_80045EFC(void *);
+typedef struct {
+    s16 m[3][3];
+    s16 pad;
+    s32 t[3];
+} GteMatrix; /* PsyQ MATRIX */
+typedef struct {
+    s16 x, y, z, pad;
+} GteSVec; /* PsyQ SVECTOR */
+typedef struct {
+    u8 unk0[3];
+    u8 count;
+    u8 *models[1];
+} ModelList;
+extern GteMatrix D_1F800000, D_1F8000C0;
+extern GteSVec D_1F800060;
+extern ModelList D_800B00F8;
+void func_80024AEC(void *);
+void SetRotMatrix(void *);
+void SetTransMatrix(void *);
+void ApplyRotMatrix(void *, void *);
+void func_80026694(void *, void *, void *, s32);
+void func_8011F5C4(void *, void *);
+void MulMatrix0(void *, void *, void *);
+void func_80026E48(void *, void *, void *, void *, s32);
+void SetSprt(void *);
+typedef struct {
+    u8 tag[3];
+    u8 len;
+    u8 r, g, b, code;
+    s16 x, y;
+    u8 u, v;
+    u16 clut;
+    s16 w, h;
+} SprtPrim; /* PsyQ SPRT */
+typedef struct {
+    s16 unk0;
+    s16 off;
+} SprFrameRef;
+void func_80027600(void *, void *);
 s32 func_8002296C(s16, s16);
 s32 func_8002293C(s16, s16);
 u8 *func_80018504(void);
@@ -489,7 +528,25 @@ void func_8004D0C0(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004D1A0);
+/* Draws object o's model: copies the base camera matrix (func_80024AEC) into scratch D_1F800000,
+ * rotates o's position (+0x12/+0x16/+0x1A) by the view matrix D_1F8000C0 and adds the view
+ * translation, sets it as the GTE translation, then renders model o+0xA0 into OT slot o+0xF. */
+void func_8004D1A0(u8 *o) {
+    GteMatrix *m = &D_1F800000;
+    GteSVec *v;
+    func_80024AEC(m);
+    v = &D_1F800060;
+    v->x = A16(o, 0x12);
+    D_1F800060.y = A16(o, 0x16);
+    D_1F800060.z = A16(o, 0x1A);
+    SetRotMatrix(&D_1F8000C0);
+    ApplyRotMatrix(v, m->t);
+    m->t[0] += D_1F8000C0.t[0];
+    D_1F800000.t[1] += D_1F8000C0.t[1];
+    D_1F800000.t[2] += D_1F8000C0.t[2];
+    SetTransMatrix(m);
+    func_80026694(PTR(o, 0xA0), D_1F8001E0 + 0x10 + (s8)o[0xF] * 4, o, o[0xA4]);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004D2A8);
 
@@ -499,11 +556,61 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004D5F0);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004D7E0);
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004D91C);
+/* Like func_8004D1A0 but the model has its own rotation: local matrix = view (D_1F8000C0) x
+ * o+0x48, then translates by the rotated position and renders o+0xA0 via func_80026694. */
+void func_8004D91C(u8 *o) {
+    GteSVec *v = &D_1F800060;
+    GteMatrix *m;
+    v->x = A16(o, 0x12);
+    D_1F800060.y = A16(o, 0x16);
+    D_1F800060.z = A16(o, 0x1A);
+    m = &D_1F800000;
+    MulMatrix0(&D_1F8000C0, o + 0x48, m);
+    ApplyRotMatrix(v, m->t);
+    m->t[0] += D_1F8000C0.t[0];
+    D_1F800000.t[1] += D_1F8000C0.t[1];
+    D_1F800000.t[2] += D_1F8000C0.t[2];
+    SetRotMatrix(m);
+    SetTransMatrix(m);
+    func_80026694(PTR(o, 0xA0), D_1F8001E0 + 0x10 + (s8)o[0xF] * 4, o, o[0xA4]);
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004DA28);
+/* Same as func_8004D91C but renders with the animated-model routine func_80026E48 (anim data o+0xA8). */
+void func_8004DA28(u8 *o) {
+    GteSVec *v = &D_1F800060;
+    GteMatrix *m;
+    v->x = A16(o, 0x12);
+    D_1F800060.y = A16(o, 0x16);
+    D_1F800060.z = A16(o, 0x1A);
+    m = &D_1F800000;
+    MulMatrix0(&D_1F8000C0, o + 0x48, m);
+    ApplyRotMatrix(v, m->t);
+    m->t[0] += D_1F8000C0.t[0];
+    D_1F800000.t[1] += D_1F8000C0.t[1];
+    D_1F800000.t[2] += D_1F8000C0.t[2];
+    SetRotMatrix(m);
+    SetTransMatrix(m);
+    func_80026E48(PTR(o, 0xA0), D_1F8001E0 + 0x10 + (s8)o[0xF] * 4, o, PTR(o, 0xA8), o[0xA4]);
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004DB3C);
+/* Renders the D_800B00F8 model list (count at +3, pointers from +4) with the view matrix; stage
+ * 0x60009 uses its overlay renderer func_8011F5C4, otherwise func_80027600. */
+void func_8004DB3C(void) {
+    s32 i;
+    ModelList *l;
+    SetRotMatrix(&D_1F8000C0);
+    SetTransMatrix(&D_1F8000C0);
+    l = &D_800B00F8;
+    if (*(s32 *)&D_8009BCC8 == 0x60009) {
+        for (i = 0; i < l->count; i++) {
+            func_8011F5C4(l->models[i], D_1F8001E0 + 0x10);
+        }
+    } else {
+        for (i = 0; i < l->count; i++) {
+            func_80027600(l->models[i], D_1F8001E0 + 0x10);
+        }
+    }
+}
 
 /* Same as func_8004CFE0 for a third queue (D_1F800230/D_1F800242, recorded in D_1F800274/D_1F800258). */
 void func_8004DC34(void) {
@@ -566,7 +673,29 @@ void func_8004F24C(s16 tpage, s32 z) {
     D_1F800164 += 0xC;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004F2CC);
+/* Emits a semi-transparent SPRT for frame idx of sprite bank o+0x18 (table of 4-byte entries whose
+ * +2 is the offset of a frame record: u,v at +0, clut at +2, w,h at +0xA/+0xB, s8 x/y offsets at
+ * +0xE/+0xF) at (x, y) into OT slot 1. */
+void func_8004F2CC(u8 *o, s16 x, s16 y, u16 idx) {
+    SprtPrim *p;
+    u8 *f;
+    SprFrameRef *t = *(SprFrameRef **)(o + 0x18);
+    t += idx;
+    p = (SprtPrim *)D_1F800164;
+    f = PTR(o, 0x18) + t->off;
+    SetSprt(p);
+    p->code |= 1;
+    SetSemiTrans(p, 0);
+    p->x = x + (s8)f[0xE];
+    p->y = y + (s8)f[0xF];
+    p->u = f[0];
+    p->v = f[1];
+    p->w = f[0xA];
+    p->h = f[0xB];
+    p->clut = A16(f, 2);
+    AddPrim(D_1F8001E0 + 4, p);
+    D_1F800164 += 0x14;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004F3DC);
 
@@ -633,6 +762,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800509F4);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80050AD0);
 
+/* NONMATCHING notes: C body (switch on func_800505E8, cases 0 / 3,6,9,11-13 / 1,4,5,7,10 / 2,8) matches .text, but GCC 8-aligns the jump table and the file rodata starts at 0x80013B04 (not 8-aligned), adding 4 pad bytes; needs the rodata split start fixed. */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80050BBC);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80050C94);
