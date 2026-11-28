@@ -10,6 +10,15 @@ s16 func_80043740(void *, s32, s32, s32);
 extern u8 D_8009C62B;
 void func_80053BB4(void *, void *);
 void func_80051C98(void *, void *);
+extern u8 D_800A5398;
+extern u8 D_800A5399;
+extern u8 D_800A539A;
+void func_80046428(void *);
+void SetSemiTrans(void *, s32);
+extern s16 D_800A38E8;
+void func_800E9484(void *);
+void func_800EAA5C(void *);
+void func_800EA094(void *);
 extern s8 D_8009C618;
 extern u8 D_8009BCA7;
 extern s16 D_800B0778;
@@ -19,6 +28,9 @@ extern u8 *D_1F800164;
 extern u16 D_1F80019E;
 void SetDrawMode(void *, s32, s32, s32, void *);
 void AddPrim(void *, void *);
+#define A16(p, o) (*(u16 *)((u8 *)(p) + (o)))
+#define S16(p, o) (*(s16 *)((u8 *)(p) + (o)))
+#define PTR(p, o) (*(u8 **)((u8 *)(p) + (o)))
 typedef struct {
     s16 x, y, w, h;
 } TileRect;
@@ -47,36 +59,44 @@ void func_8004C258(LocalC258 *, s32, s32);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004117C);
 
+/* Thin wrapper: func_80041940 with mode 0 and zeroed extra args. */
 void func_80041754(s16 a0, s16 a1, s32 a2) {
     func_80041940(0, a0, a1, a2, 0, 0);
 }
 
+/* Thin wrapper: func_80041940 with mode 1 and zeroed extra args. */
 void func_80041790(s16 a0, s16 a1, s32 a2) {
     func_80041940(1, a0, a1, a2, 0, 0);
 }
 
+/* Thin wrapper: func_80041940 with mode 2. */
 void func_800417CC(s16 a0, s16 a1, s32 a2, s16 a3, s16 a4) {
     func_80041940(2, a0, a1, a2, a3, a4);
 }
 
+/* Thin wrapper: func_80041940 with mode 3. */
 void func_80041820(s16 a0, s16 a1, s32 a2, s16 a3, s16 a4) {
     func_80041940(3, a0, a1, a2, a3, a4);
 }
 
+/* Thin wrapper: func_80041940 with mode 4. */
 void func_80041874(s16 a0, s16 a1, s32 a2, s16 a3, s16 a4) {
     func_80041940(4, a0, a1, a2, a3, a4);
 }
 
+/* Thin wrapper: func_80041940 with mode 5 and zeroed extra args. */
 void func_800418C8(s16 a0, s16 a1, s32 a2) {
     func_80041940(5, a0, a1, a2, 0, 0);
 }
 
+/* Thin wrapper: func_80041940 with mode 8 and zeroed extra args. */
 void func_80041904(s16 a0, s16 a1, s32 a2) {
     func_80041940(8, a0, a1, a2, 0, 0);
 }
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80041940);
 
+/* Dispatch to a stage-overlay routine depending on D_8009BCC8 (probably current stage/area id). */
 void func_80041D24(void) {
     if (D_8009BCC8 == 0) {
         func_80122688();
@@ -85,6 +105,7 @@ void func_80041D24(void) {
     }
 }
 
+/* Dispatch to a stage-overlay routine depending on D_8009BCC8 (probably current stage/area id). */
 void func_80041D6C(void) {
     if (D_8009BCC8 == 0) {
         func_8012298C();
@@ -103,6 +124,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80042204);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80042478);
 
+/* Dispatch to a stage-overlay routine depending on D_8009BCC8 (probably current stage/area id). */
 void func_80042598(void) {
     if (D_8009BCC8 == 0) {
         func_80122F64();
@@ -120,6 +142,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80042610);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80042654);
 
+/* Probably reads floor/terrain attribute bits from D_1F800282 and caches a type code (1..3) in obj+0xA1; returns 0 if flags 0x3000 set. */
 u8 func_80042978(u8 *a0) {
     u16 v = D_1F800282;
     s32 idx = (v >> 5) & 0xF;
@@ -146,6 +169,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80042A40);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80042C20);
 
+/* NONMATCHING notes: close; target keeps obj in $a0 for the early-out store and moves it to $s0 later */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80042F20);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80042FE4);
@@ -156,6 +180,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800431CC);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004339C);
 
+/* Look up collision height at (x, a2) for obj (stores lookup in D_1F800278) and run a probe routine; returns its s16 result. */
 s16 func_800436CC(u8 *a0, s16 a1, s16 a2) {
     D_1F800278 = func_80042654(a1, *(s16 *)(*(u8 **)(a0 + 0x44) + 2));
     return func_8004339C(a0, a1, a2);
@@ -163,6 +188,7 @@ s16 func_800436CC(u8 *a0, s16 a1, s16 a2) {
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80043740);
 
+/* Look up collision height at (x, a2) for obj (stores lookup in D_1F800278) and run a probe routine; returns its s16 result. */
 s16 func_80043AB0(u8 *a0, s16 a1, s16 a2, s32 a3) {
     D_1F800278 = func_80042654(a1, *(s16 *)(*(u8 **)(a0 + 0x44) + 2));
     return func_80043740(a0, a1, a2, (s16)((a3 & 1) | 0xFF00));
@@ -170,7 +196,12 @@ s16 func_80043AB0(u8 *a0, s16 a1, s16 a2, s32 a3) {
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80043B3C);
 
-s16 func_80043D2C(u8 *a0, s16 a1, s16 a2) {
+/* Look up collision height at (x, a2) for obj (stores lookup in D_1F800278) and run a probe routine; returns its s16 result. */
+s16 func_80043D2C(a0, a1, a2)
+    u8 *a0;
+    s16 a1;
+    s16 a2;
+{
     D_1F800278 = func_80042654(a1, *(s16 *)(*(u8 **)(a0 + 0x44) + 2));
     return func_80043B3C(a0, a1, a2);
 }
@@ -187,6 +218,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800442FC);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800443CC);
 
+/* Look up collision height at (x, a2) for obj (stores lookup in D_1F800278) and run a probe routine; returns its s16 result. */
 s16 func_80044620(u8 *a0, s16 a1, s16 a2) {
     D_1F800278 = func_80042654(a1, *(s16 *)(*(u8 **)(a0 + 0x44) + 2));
     return func_800443CC(a0, a1, a2);
@@ -198,6 +230,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800448D4);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80044B0C);
 
+/* Look up collision height at (x, a2) for obj (stores lookup in D_1F800278) and run a probe routine; returns its s16 result. */
 s16 func_800450FC(u8 *a0, s16 a1, s16 a2) {
     D_1F800278 = func_80042654(a1, *(s16 *)(*(u8 **)(a0 + 0x44) + 2));
     return func_80044B0C(a0, a1, a2, -1);
@@ -215,8 +248,20 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800458B0);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800459E0);
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80045AF8);
+/* Returns 1 if a 4-vertex primitive is (probably) on screen: some y < 224 and some x < 320. */
+s32 func_80045AF8(u8 *p) {
+    if (*(u16 *)(p + 0xA) < 0xE0 || *(u16 *)(p + 0x12) < 0xE0 ||
+        *(u16 *)(p + 0x1A) < 0xE0 || *(u16 *)(p + 0x22) < 0xE0) {
+        if (*(u16 *)(p + 0x8) < 0x140 || *(u16 *)(p + 0x10) < 0x140 ||
+            *(u16 *)(p + 0x18) < 0x140 || *(u16 *)(p + 0x20) < 0x140) {
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
 
+/* Insert prim into ordering table at depth a2+z (clamped >=0) if within OT bounds (0xCA0 bytes from D_1F8001E0). Returns 0 on success, 1 if out of range. */
 s32 func_80045BA4(u32 *prim, u8 *ot, s32 a2, s32 z, u32 flag) {
     a2 *= 4;
     a2 += (s16)z * 4;
@@ -235,6 +280,7 @@ s32 func_80045BA4(u32 *prim, u8 *ot, s32 a2, s32 z, u32 flag) {
     return 0;
 }
 
+/* Insert prim into ordering table at depth z (clamped >=0) if within OT bounds. Returns 0 on success, 1 if out of range. */
 s32 func_80045C00(u32 *prim, u8 *ot, s32 unused, s32 z, u32 flag) {
     z = (s16)z * 4;
     if (z < 0) {
@@ -252,7 +298,19 @@ s32 func_80045C00(u32 *prim, u8 *ot, s32 unused, s32 z, u32 flag) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80045C54);
+/* Set up a POLY_FT4 (code 0x2D) from obj: semi-trans from obj[0xD] bit7, copy UVs/clut/tpage from src, offset tpage by obj+0x1E, optional clut override. */
+void func_80045C54(u8 *obj, u8 *prim, u8 *src) {
+    prim[7] = 0x2D;
+    SetSemiTrans(prim, obj[0xD] >> 7);
+    *(u32 *)(prim + 0xC) = *(u32 *)(src + 0);
+    *(u32 *)(prim + 0x14) = *(u32 *)(src + 4);
+    *(u16 *)(prim + 0x1C) = *(u16 *)(src + 8);
+    *(u16 *)(prim + 0x24) = *(u16 *)(src + 0xC);
+    *(u16 *)(prim + 0x16) += *(u16 *)(obj + 0x1E);
+    if (obj[0xD] & 1) {
+        *(u16 *)(prim + 0xE) = *(u16 *)(obj + 8);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80045D0C);
 
@@ -260,7 +318,26 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80045EFC);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80046264);
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004637C);
+/* Per-frame update of the D_800A5398 controller object, dispatching on its state byte (+2) when active (+1). */
+void func_8004637C(void) {
+    u8 *p = &D_800A5398;
+    if (D_800A5399 != 0) {
+        switch (D_800A539A) {
+        case 0:
+            func_80046428(p);
+            break;
+        case 1:
+            func_800E9484(p);
+            break;
+        case 2:
+            func_800EAA5C(p);
+            break;
+        case 3:
+            func_800EA094(p);
+            break;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80046428);
 
@@ -294,6 +371,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004BAF0);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004BDE4);
 
+/* Build a small parameter block from obj fields 0xBE..0xC4 and call func_8004C258 (probably draws a rectangle/window). */
 void func_8004C1E4(u8 *a0) {
     u8 unused[0x60];
     LocalC258 s;
@@ -338,6 +416,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004DFA0);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004E244);
 
+/* Probably a timer/trigger check: unless D_8009C618==3, arm D_800B0778 to 120 and call func_8004E468 when it reaches 0 and bit0 of D_800B0770 is set. */
 void func_8004E3EC(void) {
     u8 *p = &D_800B0770;
     if (D_8009C618 != 3) {
@@ -364,6 +443,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004ED80);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004EFA8);
 
+/* Allocate a DR_MODE primitive from the prim pool (D_1F800164), set tpage, link into OT slot z. */
 void func_8004F24C(s16 tpage, s32 z) {
     u8 *prim = D_1F800164;
     SetDrawMode(prim, 0, 0, tpage, 0);
@@ -375,6 +455,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004F2CC);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004F3DC);
 
+/* Allocate a TILE primitive (code 0x60) with colour r,g,b and the given rect, add to OT slot 1. */
 void func_8004F510(TileRect *rect, u8 r, u8 g, u8 b) {
     TilePrim *prim = (TilePrim *)D_1F800164;
     prim->len = 3;
@@ -398,6 +479,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004FD28);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004FE24);
 
+/* Decrement the s16 timer at +0x98 by a1, clamping at 0. */
 void func_800505B0(u8 *p, u8 a1) {
     if (*(s16 *)(p + 0x98) != 0) {
         *(s16 *)(p + 0x98) -= a1;
@@ -423,7 +505,19 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80050D80);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80050EA0);
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80050FE0);
+/* Bounding-box overlap test between two objects (Y within +-45 via 0x44->+2, X via 0x40->+2 and half-widths 0x6C/0x6E, Z via 0x16 and 0x70/0x72). Returns 1 on overlap. */
+s32 func_80050FE0(u8 *a, u8 *b) {
+    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
+        return 0;
+    }
+    if ((u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) + (A16(a, 0x6C) + A16(b, 0x6C))) > S16(a, 0x6E) + S16(b, 0x6E)) {
+        return 0;
+    }
+    if ((u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
+        return 0;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80051090);
 
@@ -447,10 +541,12 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80052100);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800521E0);
 
+/* Wrapper for func_80051090. */
 void func_800522B4(void *a0, void *a1) {
     func_80051090(a0, a1);
 }
 
+/* Collision handler: if func_80051488 reports 3 and a is in state 1, grab b (b->state=2) and set a state 2 with link a+0xE4=b. */
 void func_800522D4(u8 *a0, u8 *a1) {
     s16 r = func_80051488(a0, a1);
     if (r != -1 && r == 3 && a0[0xAC] == 1) {
@@ -468,9 +564,36 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80052350);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8005242C);
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80052558);
+/* Bounding-box overlap test between two objects (Y within +-45 via 0x44->+2, X via 0x40->+2 and half-widths 0x6C/0x6E, Z via 0x16 and 0x70/0x72). On overlap clears D_1F80019E and returns 1 if a is right of b (else 0); -1 if no overlap. */
+s32 func_80052558(u8 *a, u8 *b) {
+    s32 dx;
+    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
+        return -1;
+    }
+    dx = A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2);
+    if ((u16)(dx + (A16(b, 0x6C) + A16(a, 0x6C))) > S16(b, 0x6E) + S16(a, 0x6E)) {
+        return -1;
+    }
+    if ((u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) <= S16(a, 0x72) + S16(b, 0x72)) {
+        D_1F80019E = 0;
+        return (s16)dx >= 0;
+    }
+    return -1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80052624);
+/* Bounding-box overlap test between two objects (Y within +-45 via 0x44->+2, X via 0x40->+2 and half-widths 0x6C/0x6E, Z via 0x16 and 0x70/0x72). Returns 1 on overlap, -1 otherwise. */
+s32 func_80052624(u8 *a, u8 *b) {
+    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
+        return -1;
+    }
+    if ((u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) + (A16(b, 0x6C) + A16(a, 0x6C))) > S16(b, 0x6E) + S16(a, 0x6E)) {
+        return -1;
+    }
+    if ((u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
+        return -1;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800526E4);
 
@@ -486,6 +609,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80052F20);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800530F0);
 
+/* Dispatch to a stage-overlay routine depending on D_8009BCC8 (probably current stage/area id). */
 void func_800532B4(void) {
     switch (D_8009BCC8) {
     case 0:
@@ -505,6 +629,7 @@ void func_800532B4(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8005334C);
 
+/* Dispatch to a stage-overlay routine depending on D_8009BCC8 (probably current stage/area id). */
 void func_80053588(void) {
     switch (D_8009BCC8) {
     case 0:
@@ -519,6 +644,7 @@ void func_80053588(void) {
     }
 }
 
+/* Collision handler: like func_800522D4 using func_80051090; also clears D_1F80019E on any hit. */
 void func_80053608(u8 *a0, u8 *a1) {
     s16 r = func_80051090(a0, a1);
     if (r != 0) {
@@ -539,6 +665,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8005368C);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80053808);
 
+/* Dispatch to a stage-overlay routine depending on D_8009BCC8 (probably current stage/area id). */
 void func_800539E0(void) {
     if (D_8009BCC8 == 0) {
         func_801242E8();
@@ -547,6 +674,7 @@ void func_800539E0(void) {
     }
 }
 
+/* Dispatch to a stage-overlay routine depending on D_8009BCC8 (probably current stage/area id). */
 void func_80053A1C(void) {
     if (D_8009BCC8 == 0) {
         func_80124CC8();
@@ -555,6 +683,7 @@ void func_80053A1C(void) {
     }
 }
 
+/* Dispatch to a stage-overlay routine depending on D_8009BCC8 (probably current stage/area id). */
 void func_80053A58(void) {
     switch (D_8009BCC8) {
     case 0:
@@ -572,6 +701,7 @@ void func_80053A58(void) {
     }
 }
 
+/* Dispatch to a stage-overlay routine depending on D_8009BCC8 (probably current stage/area id). */
 void func_80053AF0(void) {
     if (D_8009BCC8 == 1) {
         func_80123748();
@@ -580,6 +710,7 @@ void func_80053AF0(void) {
     }
 }
 
+/* Call func_80051284; on result 1 push a->0x40 position by b->0x80 << 8. */
 void func_80053B30(u8 *a0, u8 *a1) {
     a1[0x69] = 0;
     if (func_80051284(a0, a1) == 1) {
@@ -587,12 +718,14 @@ void func_80053B30(u8 *a0, u8 *a1) {
     }
 }
 
+/* Wrapper for func_80051284. */
 void func_80053B94(void *a0, void *a1) {
     func_80051284(a0, a1);
 }
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80053BB4);
 
+/* Dispatch interaction by b[0xC] type: 3 -> func_80053BB4 (conditional), 4 -> func_80051C98, else func_80051284. */
 void func_80053D14(u8 *a0, u8 *a1) {
     switch (a1[0xC]) {
     case 3:
@@ -623,7 +756,19 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80055A44);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80055BA0);
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80055E0C);
+/* Bounding-box overlap test between two objects (Y within +-45 via 0x44->+2, X via 0x40->+2 and half-widths 0x6C/0x6E, Z via 0x16 and 0x70/0x72). Returns 1 on overlap. */
+s32 func_80055E0C(u8 *a, u8 *b) {
+    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
+        return 0;
+    }
+    if ((u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) + (A16(b, 0x6C) + (A16(a, 0x6E) - A16(a, 0x6C)))) > S16(b, 0x6E) + S16(a, 0x6E)) {
+        return 0;
+    }
+    if ((u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(b, 0x70) + (A16(a, 0x72) - A16(a, 0x70)))) > S16(a, 0x72) + S16(b, 0x72)) {
+        return 0;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80055ED4);
 
@@ -639,8 +784,22 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80056804);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80056970);
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80056BBC);
+/* If a is type 0x22/0x2C and overlaps b (using b sizes only), reset a state to 2 and increment b counter at +6. */
+void func_80056BBC(u8 *a, u8 *b) {
+    if (a[2] == 0x22 || a[2] == 0x2C) {
+        if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) < 0x5B &&
+            (u16)(A16(b, 0x6C) + (A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2))) <= S16(b, 0x6E) &&
+            (u16)(A16(b, 0x70) + (A16(a, 0x16) - A16(b, 0x16))) <= S16(b, 0x72)) {
+            a[0] = 2;
+            a[4] = 2;
+            a[5] = 0;
+            a[6] = 0;
+            b[6]++;
+        }
+    }
+}
 
+/* Dispatch to a stage-overlay routine depending on D_8009BCC8 (probably current stage/area id). */
 void func_80056C84(void) {
     switch (D_8009BCC8) {
     case 0:
@@ -652,6 +811,7 @@ void func_80056C84(void) {
     }
 }
 
+/* Dispatch to a stage-overlay routine depending on D_8009BCC8 (probably current stage/area id). */
 void func_80056CD4(void) {
     switch (D_8009BCC8) {
     case 0:
@@ -667,7 +827,19 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80056D24);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80056E00);
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80056F94);
+/* Bounding-box overlap test between two objects (Y within +-45 via 0x44->+2, X via 0x40->+2 and half-widths 0x6C/0x6E, Z via 0x16 and 0x70/0x72). Returns 1 on overlap. */
+s32 func_80056F94(u8 *a, u8 *b) {
+    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
+        return 0;
+    }
+    if ((u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) + (A16(a, 0x6C) + A16(b, 0x6C))) > S16(a, 0x6E) + S16(b, 0x6E)) {
+        return 0;
+    }
+    if ((u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
+        return 0;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80057044);
 
@@ -675,6 +847,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80057188);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800574BC);
 
+/* Dispatch to a stage-overlay routine depending on D_8009BCC8 (probably current stage/area id). */
 void func_800577F4(void) {
     switch (D_8009BCC8) {
     case 0:
@@ -694,6 +867,7 @@ void func_800577F4(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8005788C);
 
+/* Set animation index a1 (+0xAC), fetch frame pointer from table at +0xA8 into +0x24, then refresh via func_800229FC. */
 void func_80057C3C(u8 *p, s16 a1) {
     *(s16 *)(p + 0xAC) = a1;
     *(s32 *)(p + 0x24) = (*(s32 **)(p + 0xA8))[a1];
