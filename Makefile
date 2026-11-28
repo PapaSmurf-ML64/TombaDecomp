@@ -14,7 +14,7 @@ CPPFLAGS := -P -undef -nostdinc -Iinclude -D_LANGUAGE_C -Dmips -D__GNUC__=2
 MASPSX   := python3 tools/maspsx/maspsx.py --aspsx-version=2.56 --expand-div
 
 # asm/nonmatchings/ is pulled in by INCLUDE_ASM, so it is not assembled directly.
-S_FILES  := $(shell find asm -name '*.s' -not -path 'asm/nonmatchings/*' -not -path 'asm/overlays/*')
+S_FILES  := $(shell find -L asm -name '*.s' -not -path 'asm/nonmatchings/*' -not -path 'asm/overlays/*')
 C_FILES  := $(wildcard src/*.c)
 O_FILES  := $(patsubst %.s,$(BUILD)/%.o,$(S_FILES)) $(patsubst %.c,$(BUILD)/%.o,$(C_FILES))
 
@@ -59,7 +59,7 @@ $(BUILD)/main_syms.ld: $(BUILD)/$(TARGET).elf
 	  if (a < 0x800E7388 || a > 0x801FFFFF) printf "%s = 0x%s;\n", $$3, $$1 }' | sort -u > $@
 
 define OVERLAY_RULES
-$(1)_S := $$(shell find asm/overlays/$(1) -name '*.s' -not -path '*/nonmatchings/*' 2>/dev/null)
+$(1)_S := $$(shell find -L asm/overlays/$(1) -name '*.s' -not -path '*/nonmatchings/*' 2>/dev/null)
 $(1)_C := $$(wildcard src/overlays/$(1)/*.c)
 $(1)_O := $$(patsubst %.s,$(BUILD)/%.o,$$($(1)_S)) $$(patsubst %.c,$(BUILD)/%.o,$$($(1)_C))
 
