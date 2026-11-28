@@ -1,0 +1,9 @@
+# Verification tooling audit
+
+Reviewed the tools at `2ff43ae`. The main executable and GOVER overlay passed their checksum checks.
+
+- `tools/cctest.py:36–42,80–82,103–107` masks address fields without checking their relocation targets. A temporary copy of `func_8003B6E4` still returned `MATCH` after its RNG call was redirected to a different symbol. Compare relocation kinds and resolved target names where possible. The matching guide now calls out the need for the linked checksums.
+- `tools/cctest.py:60` compares only `.text`. A function can pass even if a jump table or other constant it references differs. Keep the whole-binary checks as the release gate and add a near-match diagnostic for data when practical.
+- `tools/commit_verified.sh:55–64` moves the branch before publishing README and shared index changes. Two successful commits can publish in reverse order if the earlier process pauses after its ref update. Serialize publication, including the ref update, index changes and README write, or keep verification and publication in a separate checkout. Report an exhausted index-update retry as a failure requiring reconciliation.
+- `tools/commit_verified.sh:29–33` copies ignored build inputs from the live checkout, including generated linker scripts and assembly, then archives the selected tracked commit. A tracked split configuration change can therefore be tested with stale or concurrently regenerated inputs. Snapshot or fingerprint the generated inputs together with their source configuration and check that they belong to the commit being verified.
+- `tools/progress.py:9–17` and `tools/update_readme.py:15–24` count every known assembly symbol absent from the `INCLUDE_ASM` list as decompiled. A deleted stub or an assembly replacement via another mechanism can inflate the reported progress. Share the counting logic and verify that each credited symbol has a C definition.
