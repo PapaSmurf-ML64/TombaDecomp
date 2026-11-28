@@ -80,7 +80,10 @@ INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003A384);
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003A4F8);
 
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003A604);
+extern s32 D_8007D6A0;
+void func_8003A604(s32 a0) {
+    D_8007D6A0 = a0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003A614);
 

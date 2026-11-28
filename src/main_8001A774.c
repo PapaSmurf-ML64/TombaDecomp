@@ -1,5 +1,70 @@
 #include "common.h"
 
+typedef struct { s16 unk0; s16 unk2; } Pair16;
+typedef struct { u16 unk0; u16 unk2; u16 unk4; u16 unk6; } Frame8;
+typedef struct { s32 unk0; } PosX;
+
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u8 pad2[0x12];
+    s32 unk14;
+    u8 pad18[0x8];
+    u16 unk20;
+    u16 pad22;
+    Frame8 *unk24;
+    Pair16 *unk28;
+    u16 unk2C;
+    u16 unk2E;
+    u8 pad30[0x10];
+    PosX *unk40;
+    u8 pad44[0x38];
+    s16 unk7C;
+    s16 unk7E;
+    s16 unk80;
+    s16 unk82;
+} Actor;
+
+extern u8 D_8009C10C[];
+extern s16 D_8007D788[], D_8007DB88[], D_8007D988[];
+extern s32 D_8007912C[];
+extern u8 D_80077FA8;
+extern u8 D_1F8001CE;
+extern s16 D_1F80016A;
+extern void func_80020778(s32);
+extern void func_80020EEC(s32, s32);
+extern void func_80021D70(s32);
+extern void func_80021340(void);
+extern void func_80017154(s32, void *);
+extern void func_8001FFE8(s32);
+extern void func_8006E048(void);
+extern void SsEnd(void);
+extern void SpuSetKey(s32, s32);
+extern void SsSeqSetVol(s16, s16, s16);
+extern s16 SsUtKeyOffV(s16);
+extern s16 D_800A2790, D_8009B074, D_8009B078;
+typedef struct { u8 pad0[0x4A]; s16 unk4A; u16 unk4C; u16 unk4E; } Ctx1D4;
+extern Ctx1D4 *D_1F8001D4;
+extern u8 D_1F8001CF;
+extern void func_8001758C(void);
+extern void func_80020058(s32, s32);
+extern u8 D_800778E4[], D_800778E5[];
+extern Frame8 *D_80077AEC[];
+typedef struct { s32 a, b; } IntPair;
+extern IntPair D_8009E748[];
+extern s32 D_1F80029C, D_1F800298, D_1F8002AC, D_1F800200;
+extern s32 D_80078EB0[];
+extern u16 D_800A2818, D_8009C9F8;
+extern u16 D_8009BCC8, D_8009BCCA, D_8009EBA0;
+extern u8 *D_80077084[];
+extern u8 D_8009D6DD, D_8009D6DE, D_8009D6DF, D_8009E3ED, D_8009E3EE, D_8009E3EF;
+extern u8 D_800A3940, D_800A3941;
+extern u16 D_800A3952, D_800A3954, D_800A3956;
+extern u16 D_1F8003B8, D_1F8003BA;
+extern u8 D_8009E438[];
+extern s16 D_8009BC28[];
+extern u8 D_800B3188[], D_800C3188[], D_800D3188[], D_800D5188[];
+
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001A774);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001A954);
@@ -8,7 +73,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001A9F0);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001AC00);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001AD1C);
+void func_8001AD1C(void) { D_1F8001D4->unk4E++; func_8001758C(); D_1F8001CF = 0; }
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001AD58);
 
@@ -48,7 +113,14 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001CF7C);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001CFCC);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001D29C);
+void func_8001D29C(void)
+{
+    D_1F8001CF = 1;
+    D_8009D6DD = 0; D_8009D6DE = 0; D_8009D6DF = 0;
+    D_8009E3ED = 0; D_8009E3EE = 0; D_8009E3EF = 0;
+    D_1F8001D4->unk4A = 3;
+    D_1F8001D4->unk4C = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001D2F0);
 
@@ -56,7 +128,13 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001D480);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001D610);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001D668);
+void func_8001D668(u16 a, u16 b, u16 c)
+{
+    D_800A3952 = a; D_800A3954 = b; D_800A3956 = c;
+    D_800A3940 = 0;
+    D_1F8001D4->unk4C = 3; D_1F8001D4->unk4E = 0;
+    func_80020058(10, 10);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001D6C0);
 
@@ -70,7 +148,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001E220);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001E31C);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001E3D8);
+u8 func_8001E3D8(s32 i) { return D_8009C10C[i]; }
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001E3EC);
 
@@ -94,11 +172,25 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001F6D4);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001FAE4);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001FCE4);
+Frame8 *func_8001FCE4(u16 i) { return D_80077AEC[D_800778E4[i * 2]] + D_800778E5[i * 2]; }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001FD20);
+s32 func_8001FD20(u16 v)
+{
+    if (D_8009E438[v] != 0) {
+        D_8009BC28[v] = 15;
+        return SsUtKeyOffV(v);
+    }
+    return -1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001FD80);
+s32 func_8001FD80(s32 x)
+{
+    switch (x & 0xF00) {
+    case 0: D_800A2818 = x & 0xFF; break;
+    case 0x100: D_8009C9F8 = x & 0xFF; break;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001FDC4);
 
@@ -120,13 +212,13 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020434);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800204E0);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8002059C);
+void func_8002059C(s32 x) { func_80020EEC((x & 0xFF) | 0x1000, x); }
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800205C4);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8002065C);
+void func_8002065C(void) { func_80020778(-1); }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8002067C);
+void func_8002067C(s16 x) { func_80020778(x); }
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800206A0);
 
@@ -146,25 +238,25 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020FAC);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800210A8);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80021110);
+void func_80021110(void) { D_8009B074 = 1; SsSeqSetVol(D_800A2790, 0, 0); }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80021148);
+void func_80021148(void) { D_8009B074 = 0; SsSeqSetVol(D_800A2790, D_8009B078, D_8009B078); }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80021180);
+void func_80021180(void) { SpuSetKey(0, 0xFF0000); }
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800211A4);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80021310);
+void func_80021310(void) { D_80077FA8 = 0; SsEnd(); func_8006E048(); }
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80021340);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80021B7C);
+s32 func_80021B7C(void) { return 0; }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80021B84);
+void func_80021B84(s32 x, s32 y) { s32 i = D_1F80029C; D_8009E748[i].a = y; D_8009E748[i].b = x; D_1F80029C = (i + 1) & 0x7F; }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80021BC4);
+void func_80021BC4(s32 a, s32 i) { func_80021D70(D_8007912C[i]); }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80021BF4);
+void func_80021BF4(void) { D_1F8001CE = 0; func_80017154(2, func_80021340); }
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80021C24);
 
@@ -174,35 +266,35 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80021D70);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800222B8);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800223A0);
+void func_800223A0(s32 i) { func_80021D70(D_80078EB0[i]); D_1F8002AC = D_1F800298; }
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800223E0);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80022474);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800224B0);
+s32 func_800224B0(Actor *a) { return ((s16 *)a->unk40)[1] > D_1F80016A; }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800224CC);
+void func_800224CC(u8 *p, s32 x) { if (p[1]) func_8001FFE8(x); }
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800224FC);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80022570);
+u32 func_80022570(void) { D_1F800200 = D_1F800200 * 0x41C64E6D + 0x3039; return (D_1F800200 / 65536) & 0xFFFF; }
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800225B0);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800225F0);
+void func_800225F0(Actor *a, u16 i) { Pair16 *p = a->unk28 + i; a->unk14 += p->unk2 << 8; }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80022618);
+void func_80022618(Actor *a, u16 i) { Pair16 *p = a->unk28 + i; a->unk40->unk0 += p->unk0 << 8; }
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80022644);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80022684);
+void func_80022684(Actor *a) { Pair16 *p = a->unk28 + a->unk2E; a->unk40->unk0 += p->unk0 << 8; }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800226B0);
+void func_800226B0(Actor *a) { Pair16 *p = a->unk28 + a->unk2E; a->unk14 += p->unk2 << 8; }
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800226D8);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80022714);
+void func_80022714(Actor *a, Pair16 *p) { p += a->unk2E; a->unk40->unk0 += p->unk0 << 8; }
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8002273C);
 
@@ -210,31 +302,31 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800227A4);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8002280C);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80022874);
+void func_80022874(Actor *a) { a->unk40->unk0 += a->unk80 << 8; a->unk14 += a->unk82 << 8; }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800228A4);
+void func_800228A4(Actor *a) { a->unk40->unk0 += a->unk80 << 8; }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800228C0);
+void func_800228C0(Actor *a) { a->unk14 += a->unk82 << 8; }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800228D8);
+void func_800228D8(Actor *a) { a->unk40->unk0 += a->unk7C << 8; a->unk14 += a->unk7E << 8; }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80022908);
+void func_80022908(Actor *a) { a->unk40->unk0 += a->unk7C << 8; }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80022924);
+void func_80022924(Actor *a) { a->unk14 += a->unk7E << 8; }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8002293C);
+s32 func_8002293C(s16 a, s16 b) { return (D_8007D788[a] * b * 16) >> 16; }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8002296C);
+s32 func_8002296C(s16 a, s16 b) { return (D_8007DB88[a] * b * 16) >> 16; }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8002299C);
+s32 func_8002299C(s16 a, s16 b) { return (D_8007D988[a] * b * 16) >> 16; }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800229CC);
+s32 func_800229CC(s16 a, s16 b) { return (D_8007DB88[a] * b * 16) >> 16; }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800229FC);
+void func_800229FC(Actor *a) { a->unk2C = a->unk24->unk6 & 0x3FFF; }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80022A18);
+void func_80022A18(Actor *a) { a->unk2C = a->unk20; }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80022A24);
+void func_80022A24(Actor *a, s16 n) { a->unk2C = a->unk24[n].unk6 & 0x3FFF; a->unk24 += n; }
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80022A50);
 

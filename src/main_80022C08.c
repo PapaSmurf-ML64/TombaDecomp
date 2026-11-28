@@ -1,5 +1,8 @@
 #include "common.h"
 
+typedef struct { u16 unk0; u16 unk2; } Unk53DC;
+extern Unk53DC *D_800A53DC;
+
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80022C08);
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80022D3C);
@@ -161,7 +164,7 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002A0A0);
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002A240);
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002A31C);
+void func_8002A31C(u8 *a) { (*(Unk53DC **)(a + 0x38))->unk2 = D_800A53DC->unk2; }
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002A334);
 

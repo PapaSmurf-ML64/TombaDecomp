@@ -21,3 +21,5 @@ s.tmp
 tools/ext/
 tools/gcc/
 tools/gcc-dl/
+.verify/
+.verify.files/
