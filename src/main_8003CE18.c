@@ -17,7 +17,7 @@ typedef struct {
     u8 pad8[2];
     u8 unkA;     /* 8009BCAA */
     u8 padB[0x28 - 0xB];
-    u16 unk28;   /* 8009BCC8 */
+    u16 unk28;   /* 8009BCC8: stage number */
     u8 pad2A[0x34 - 0x2A];
     s32 unk34;   /* 8009BCD4 */
     u8 unk38;    /* 8009BCD8 */
@@ -27,6 +27,13 @@ typedef struct {
     u8 unk3E;    /* 8009BCDE */
 } GameState;
 extern GameState D_8009BCA0;
+extern void func_800EF5B0(void);
+extern void func_800F08C0(void);
+extern void func_800F1CA8(void);
+extern void func_800F2D84(void);
+extern void func_800F428C(void);
+extern void func_800F448C(void);
+extern void func_800F5B4C(void);
 
 typedef struct {
     u8 unk0;         /* 800A5398 */
@@ -612,7 +619,18 @@ void func_8003F0DC(void *a0, void *a1, s32 a2) {
     func_8003EF50(a0, a1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003F124);
+/* Per-stage update: dispatch to the overlay routine for the current stage (D_8009BCC8). */
+void func_8003F124(void) {
+    switch (D_8009BCA0.unk28) {
+    case 5: func_800EF5B0(); break;
+    case 8: func_800F08C0(); break;
+    case 11: func_800F1CA8(); break;
+    case 16: func_800F2D84(); break;
+    case 17: func_800F428C(); break;
+    case 18: func_800F448C(); break;
+    case 19: func_800F5B4C(); break;
+    }
+}
 
 /* Run the 4 entries of D_800B07D8 (0xEC bytes each) through handler table D_8007D6A4 by type byte [2]. */
 void func_8003F1D4(void) {
