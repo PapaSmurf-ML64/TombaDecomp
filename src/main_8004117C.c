@@ -44,7 +44,7 @@ s16 func_80051284(void *, void *);
 void func_800229FC(void *);
 extern u8 *D_1F8001E0;
 extern u16 D_1F800282;
-extern s32 D_1F800278;
+extern u16 *D_1F800278; /* collision record stream pointer */
 s32 func_80042654(s32, s32);
 s16 func_8004339C(void *, s32, s32);
 s16 func_80043B3C(void *, s32, s32);
@@ -178,7 +178,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004339C);
 
 /* Look up collision height at (x, a2) for obj (stores lookup in D_1F800278) and run a probe routine; returns its s16 result. */
 s16 func_800436CC(u8 *a0, s16 a1, s16 a2) {
-    D_1F800278 = func_80042654(a1, *(s16 *)(*(u8 **)(a0 + 0x44) + 2));
+    D_1F800278 = (u16 *)func_80042654(a1, *(s16 *)(*(u8 **)(a0 + 0x44) + 2));
     return func_8004339C(a0, a1, a2);
 }
 
@@ -186,7 +186,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80043740);
 
 /* Look up collision height at (x, a2) for obj (stores lookup in D_1F800278) and run a probe routine; returns its s16 result. */
 s16 func_80043AB0(u8 *a0, s16 a1, s16 a2, s32 a3) {
-    D_1F800278 = func_80042654(a1, *(s16 *)(*(u8 **)(a0 + 0x44) + 2));
+    D_1F800278 = (u16 *)func_80042654(a1, *(s16 *)(*(u8 **)(a0 + 0x44) + 2));
     return func_80043740(a0, a1, a2, (s16)((a3 & 1) | 0xFF00));
 }
 
@@ -198,7 +198,7 @@ s16 func_80043D2C(a0, a1, a2)
     s16 a1;
     s16 a2;
 {
-    D_1F800278 = func_80042654(a1, *(s16 *)(*(u8 **)(a0 + 0x44) + 2));
+    D_1F800278 = (u16 *)func_80042654(a1, *(s16 *)(*(u8 **)(a0 + 0x44) + 2));
     return func_80043B3C(a0, a1, a2);
 }
 
@@ -210,13 +210,35 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80044050);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80044184);
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800442FC);
+/* Reads a 3-halfword record {top, height(neg), x-range nibbles} from the collision stream D_1F800278 (advancing it) and tests whether point (x, y) lies inside it; returns 1 if so. */
+static inline s32 in_range_800442FC(s16 x, s16 lo, s16 hi) {
+    x = x % 8;
+    if (x < lo || lo + hi < x) {
+        return 0;
+    }
+    return 1;
+}
+
+s32 func_800442FC(x, y) s16 x; s16 y; {
+    u16 h, w, top;
+    s16 lo, hi, bot;
+    top = *D_1F800278++;
+    h = *D_1F800278++;
+    w = *D_1F800278++;
+    lo = w & 0xF;
+    hi = (w >> 4) & 0xF;
+    bot = top + h;
+    if ((s16)top >= y && y >= bot) {
+        return in_range_800442FC(x, lo, hi);
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800443CC);
 
 /* Look up collision height at (x, a2) for obj (stores lookup in D_1F800278) and run a probe routine; returns its s16 result. */
 s16 func_80044620(u8 *a0, s16 a1, s16 a2) {
-    D_1F800278 = func_80042654(a1, *(s16 *)(*(u8 **)(a0 + 0x44) + 2));
+    D_1F800278 = (u16 *)func_80042654(a1, *(s16 *)(*(u8 **)(a0 + 0x44) + 2));
     return func_800443CC(a0, a1, a2);
 }
 
@@ -228,7 +250,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80044B0C);
 
 /* Look up collision height at (x, a2) for obj (stores lookup in D_1F800278) and run a probe routine; returns its s16 result. */
 s16 func_800450FC(u8 *a0, s16 a1, s16 a2) {
-    D_1F800278 = func_80042654(a1, *(s16 *)(*(u8 **)(a0 + 0x44) + 2));
+    D_1F800278 = (u16 *)func_80042654(a1, *(s16 *)(*(u8 **)(a0 + 0x44) + 2));
     return func_80044B0C(a0, a1, a2, -1);
 }
 
@@ -557,7 +579,29 @@ void func_800522D4(u8 *a0, u8 *a1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80052350);
+/* Overlap test between a and b (same box test as func_80052624); on hit sets a+0x6A=1 and puts b into state 4/2 (probably "hit/collected"). */
+static inline s16 overlap_80052350(u8 *a, u8 *b) {
+    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
+        return 0;
+    }
+    if ((u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) + (A16(a, 0x6C) + A16(b, 0x6C))) > S16(a, 0x6E) + S16(b, 0x6E)) {
+        return 0;
+    }
+    if ((u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
+        return 0;
+    }
+    return 1;
+}
+
+void func_80052350(u8 *a, u8 *b) {
+    if (overlap_80052350(a, b)) {
+        a[0x6A] = 1;
+        b[0] = 4;
+        b[4] = 2;
+        b[5] = 0;
+        b[6] = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8005242C);
 
