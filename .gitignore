@@ -1,0 +1,16 @@
+# Game-derived / local-only
+disc/
+asm/
+assets/
+build/
+expected/
+*.chd
+*.bin
+*.cue
+*.iso
+*.exe
+SCUS_*
+tools/psyq/
+.venv/
+__pycache__/
+tools/maspsx/
