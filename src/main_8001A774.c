@@ -61,7 +61,7 @@ typedef struct { u8 pad0[0x4A]; s16 unk4A; u16 unk4C; u16 unk4E; } Ctx1D4;
 extern Ctx1D4 *D_1F8001D4;
 extern u8 D_1F8001CF;
 extern void func_8001758C(void);
-extern void func_80020058(s32, s32);
+extern s32 func_80020058(s32, s32);
 extern u8 D_800778E4[], D_800778E5[];
 extern Frame8 *D_80077AEC[];
 typedef struct { s32 a, b; } IntPair;
@@ -237,9 +237,25 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001FF28);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001FFE8);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020058);
+s32 func_80020058(s32 id, s32 arg)
+{
+    s32 ch = func_8001FF28(id);
+    if (ch == -1 || func_80020EEC((arg & 0xFF) | 0x8000, ch) == -1)
+        return -1;
+    if (func_80020EEC((id & 0x3FF) | 0x400, ch) != -1)
+        D_800A3030[ch] = id;
+    return ch;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800200EC);
+s32 func_800200EC(s32 id, s32 arg)
+{
+    s32 ch = func_8001FF28(id);
+    if (ch == -1 || func_80020EEC((arg & 0xFF) | 0x8100, ch) == -1)
+        return -1;
+    if (func_80020EEC((id & 0x3FF) | 0x800, ch) != -1)
+        D_800A3030[ch] = id;
+    return ch;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020180);
 
@@ -251,7 +267,18 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800204E0);
 
 void func_8002059C(s32 x) { func_80020EEC((x & 0xFF) | 0x1000, x); }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800205C4);
+extern s16 D_800A3050[], D_8009BC48[];
+void func_800205C4(void)
+{
+    s32 i;
+    for (i = 0x10; i < 0x18; i++) {
+        if (D_8009E438[i]) {
+            D_8009BC48[i - 0x10] = 15;
+            D_800A3050[i - 0x10] = -1;
+            SsUtKeyOffV(i);
+        }
+    }
+}
 
 void func_8002065C(void) { func_80020778(-1); }
 

@@ -98,7 +98,17 @@ void func_80023840(s32 n, u32 *a)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_800238B0);
+void func_800238B0(u8 a, s16 x, s16 y, s16 z)
+{
+    u8 *p = func_800183E4();
+    if (p) {
+        p[0] = 1;
+        p[2] = a;
+        *(s32 *)(p + 0x10) = x << 16;
+        *(s32 *)(p + 0x14) = y << 16;
+        *(s32 *)(p + 0x18) = z << 16;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80023928);
 
@@ -115,7 +125,16 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80023AA4);
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80023CE0);
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80023E44);
+extern s32 GetGraphType(void);
+extern void func_80024008(s32, s32, s32, s32, s32);
+void func_80023E44(s16 v)
+{
+    s32 h;
+    if (GetGraphType() == 1 || GetGraphType() == 2) h = 0x24;
+    else h = 0x14;
+    func_80024008(0x68, 0x60, 1, h, v);
+    func_80024008(0xA0, 0x60, 2, h, v);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80023ED0);
 
