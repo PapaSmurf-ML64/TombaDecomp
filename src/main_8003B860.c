@@ -2,12 +2,21 @@
 #include "agentC_script.h"
 
 extern u8 *D_8009C974; /* current script bytecode */
+extern void func_8003C124(u8);
+extern void func_8003E408(u8);
 
 INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003B860);
 
 INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003B968);
 
-INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003BA00);
+/* Script op CALL label: push return pc (pc + 2) and jump to labels[operand] (- 1, the dispatcher adds it back). */
+void func_8003BA00(void) {
+    ScriptCtx *ctx = D_8009E458;
+    u32 ret = ctx->pc + 2;
+    (&ctx->stack[0] + ctx->sp)->w = ret;
+    ctx->sp++;
+    ctx->pc = ctx->labels[D_8009C974[ctx->pc + 1]] - 1;
+}
 
 /* Script op: return from subroutine (pop pc from the context call stack). */
 void func_8003BA60(void) {
@@ -17,9 +26,32 @@ void func_8003BA60(void) {
     ctx->pc = (&ctx->stack[0] + ctx->sp)->pc;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003BA94);
+/* Script op: push all 64 local vars onto the stack. */
+void func_8003BA94(void) {
+    ScriptCtx *ctx = D_8009E458;
+    ScriptCtx *s = ctx;
+    ScriptCtx *v = ctx;
+    s32 i;
+    for (i = 0; i < 0x40; i++) {
+        s32 t = v->vars[0];
+        (&s->stack[0] + s->sp)->w = t;
+        s->sp++;
+        v = (ScriptCtx *)((s32 *)v + 1);
+    }
+    ctx->pc++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003BAF0);
+/* Script op: pop all 64 local vars from the stack. */
+void func_8003BAF0(void) {
+    ScriptCtx *ctx = D_8009E458;
+    ScriptCtx *s = ctx;
+    s32 i;
+    for (i = 0x3F; i >= 0; i--) {
+        s->sp--;
+        ctx->vars[i] = (&s->stack[0] + s->sp)->w;
+    }
+    ctx->pc++;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003BB48);
 
@@ -41,7 +73,17 @@ INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003BF58);
 
 INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003C124);
 
-INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003C5A4);
+/* Execute one script opcode: < 0x80 -> func_8003C124, else func_8003E408 (extended ops). */
+void func_8003C5A4(void) {
+    ScriptCtx *ctx = D_8009E458;
+    u8 *code = D_8009C974;
+    u8 op = code[ctx->pc];
+    if (op < 0x80) {
+        func_8003C124(op);
+    } else {
+        func_8003E408(op);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003C604);
 

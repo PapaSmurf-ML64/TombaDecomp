@@ -6,13 +6,14 @@
 /* Script interpreter context (D_8009E458). Opcode handlers read their
    operands from vars at 0x1190.. and advance pc at 0x8A. */
 typedef struct {
-    u8 pad0[0x88];
+    u16 labels[0x44]; /* 0x00: jump/call targets indexed by operand byte */
     u8 unk88;   /* set to 1 to yield/stop? */
     u8 unk89;
     u16 pc;     /* 0x8A */
     u16 sp;     /* 0x8C: call stack depth */
     u8 pad8E[2];
-    struct { u16 pc; u16 pad; } stack[(0x1190 - 0x90) / 4]; /* 0x90, size guessed */
+    union { u32 w; u16 pc; } stack[(0x1090 - 0x90) / 4]; /* 0x90: call/push stack */
+    s32 vars[64];  /* 0x1090: local variables (saved/restored with PUSH/POP ALL) */
     s32 unk1190;
     s32 unk1194;
     s32 unk1198;
