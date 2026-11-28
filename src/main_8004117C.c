@@ -539,6 +539,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80051EE0);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80052100);
 
+/* NONMATCHING notes: inlined overlap test; target keeps explicit 0/1 branches where GCC emits slt/xori */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800521E0);
 
 /* Wrapper for func_80051090. */
