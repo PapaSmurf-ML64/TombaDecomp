@@ -8,3 +8,9 @@ Reviewed committed changes in `2ff43ae..e73e9ee`. The main executable and all 25
 - `src/overlays/info2/info2.c` and other overlay modules contain C definitions without purpose comments. For example, `func_800EE67C` returns immediately and has no note. Add a short comment to each C definition as required by the repository’s documentation guidelines.
 - `docs/files/main_8001A774.md` still called six functions near misses after they moved to matched C. Removed the stale list and kept the later note that names the remaining near misses.
 - `tools/commit_verified.sh` now checks original binaries and regenerates assembly in its snapshot. This addresses the earlier finding about stale generated assembly. The shared index and README publication after the ref update remains a separate concurrency issue.
+
+## Follow-up through f8ea505
+
+- `docs/files/main_8004117C.md` omitted the new matched platform-overlap routine `func_80051DA4`. Added its purpose and status. The function and all four new GOVER C definitions passed the relocation-aware instruction check.
+- `tools/update_readme.py` counts the area overlays’ common code once. Confirmed all 17 images have identical bytes and function boundaries in the configured common-code range. The generated status block agrees with the README.
+- `tools/update_readme.py` hard-codes the count of 25 verified overlays in the generated status prose. Derive it from the configured overlays when writing a post-verification status, so future configuration changes update the count.
