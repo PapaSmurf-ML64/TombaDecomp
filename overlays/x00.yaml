@@ -1,0 +1,51 @@
+name: X00
+sha1: 2ba0d06824c940ab40c4c4031f3e3b8e9ead1b89
+options:
+  basename: x00
+  target_path: expected/overlays/X00.BIN
+  elf_path: build/overlays/x00.elf
+  base_path: ..
+  platform: psx
+  compiler: PSYQ
+  asm_path: asm/overlays/x00
+  src_path: src/overlays/x00
+  build_path: build
+  ld_script_path: overlays/x00.ld
+  ld_dependencies: False
+  find_file_boundaries: False
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  migrate_rodata_to_functions: True
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  symbol_addrs_path:
+    - symbol_addrs.txt
+    - overlays/x00_syms.txt
+  undefined_funcs_auto_path: overlays/x00_undefined_funcs_auto.txt
+  undefined_syms_auto_path: overlays/x00_undefined_syms_auto.txt
+  subalign: 2
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+segments:
+  - name: x00_common
+    type: code
+    start: 0x0
+    vram: 0x800E7388
+    subsegments:
+      - [0x0, rodata, header]
+      - [0x3DC, c, x00_common]
+  - name: x00_data
+    type: code
+    start: 0x2CA10
+    vram: 0x80113D98
+    subsegments:
+      - [0x2CA10, data, x00_data]
+  - name: x00
+    type: code
+    start: 0x2E7E0
+    vram: 0x80115B68
+    subsegments:
+      - [0x2E7E0, c, x00]
+      - [0x503D8, data, tail]
+  - [0x53F38]

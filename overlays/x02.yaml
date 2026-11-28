@@ -1,0 +1,51 @@
+name: X02
+sha1: 47013fa07760f5ee1d9348e090ea47bd7a9632ce
+options:
+  basename: x02
+  target_path: expected/overlays/X02.BIN
+  elf_path: build/overlays/x02.elf
+  base_path: ..
+  platform: psx
+  compiler: PSYQ
+  asm_path: asm/overlays/x02
+  src_path: src/overlays/x02
+  build_path: build
+  ld_script_path: overlays/x02.ld
+  ld_dependencies: False
+  find_file_boundaries: False
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  migrate_rodata_to_functions: True
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  symbol_addrs_path:
+    - symbol_addrs.txt
+    - overlays/x02_syms.txt
+  undefined_funcs_auto_path: overlays/x02_undefined_funcs_auto.txt
+  undefined_syms_auto_path: overlays/x02_undefined_syms_auto.txt
+  subalign: 2
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+segments:
+  - name: x02_common
+    type: code
+    start: 0x0
+    vram: 0x800E7388
+    subsegments:
+      - [0x0, rodata, header]
+      - [0x3DC, c, x02_common]
+  - name: x02_data
+    type: code
+    start: 0x2CA10
+    vram: 0x80113D98
+    subsegments:
+      - [0x2CA10, data, x02_data]
+  - name: x02
+    type: code
+    start: 0x2E320
+    vram: 0x801156A8
+    subsegments:
+      - [0x2E320, c, x02]
+      - [0x34670, data, tail]
+  - [0x37D0C]

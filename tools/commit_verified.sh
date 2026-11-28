@@ -16,6 +16,28 @@ cd "$ROOT"
 msg=$1; shift
 (($#)) || { echo "usage: $0 MESSAGE FILE..." >&2; exit 2; }
 
+# --- Anti-cheat checks -------------------------------------------------
+# Agents may only commit decomp sources, their own headers, and docs.
+# Anything else (tools, Makefile, configs, checksums...) needs COORDINATOR=1.
+if [ "${COORDINATOR:-0}" != 1 ]; then
+    for f in "$@"; do
+        case "$f" in
+            src/*.c|src/overlays/*/*.c|include/agent[A-Z]*_*.h|docs/*) ;;
+            *) echo "REJECTED: $f is outside the agent allowlist (src/, include/agentX_*.h, docs/)" >&2; exit 1 ;;
+        esac
+    done
+fi
+# Decompiled C must be real C: no inline asm, no smuggled .include, no
+# redefining INCLUDE_ASM, no including assembly files.
+for f in "$@"; do
+    case "$f" in *.c|*.h) ;; *) continue ;; esac
+    if grep -nE '__asm__|\basm[[:space:]]*\(|\basm[[:space:]]+(volatile|goto)|GLOBAL_ASM|\.include|#[[:space:]]*include[[:space:]]*"[^"]*\.(s|inc|S)"|#[[:space:]]*(define|undef)[[:space:]]+INCLUDE_(ASM|RODATA)|\.(word|byte|half|incbin)[[:space:]]' "$f"; then
+        echo "REJECTED: $f contains inline assembly or an asm-inclusion trick" >&2
+        exit 1
+    fi
+done
+# -----------------------------------------------------------------------
+
 SNAP=$ROOT/.verify-$$
 FILES=$SNAP.files
 trap 'rm -rf "$SNAP" "$FILES"' EXIT
@@ -26,12 +48,35 @@ branch=$(git symbolic-ref HEAD)
 for attempt in 1 2 3 4 5; do
     head=$(git rev-parse HEAD)
     rm -rf "$SNAP"; mkdir -p "$SNAP"
+    # Only untracked tool inputs come from the live tree; never asm/ or
+    # generated files, which an agent could have edited.
     rsync -a --exclude build --exclude '.verify*' --exclude .git --exclude disc \
-          --exclude src --exclude README.md --exclude docs ./ "$SNAP/"
+          --exclude src --exclude README.md --exclude docs --exclude asm \
+          --exclude '*.ld' --exclude '*_auto.txt' --exclude 'overlays/*.yaml' \
+          --exclude 'overlays/*_syms.txt' ./ "$SNAP/"
     git archive "$head" | tar -x -C "$SNAP"           # tracked files at HEAD
     cp -r "$FILES/." "$SNAP/"                          # + the snapshot files
+    # The original binaries must be the real ones (hashes come from HEAD).
+    (cd "$SNAP" && sha1sum -c --quiet <(sed 's#build/SCUS_942.36#expected/SCUS_942.36#' checksum.sha1)) || {
+        echo "REJECTED: expected/SCUS_942.36 does not match the committed checksum" >&2; exit 1; }
+    for y in "$SNAP"/overlays/*.yaml; do
+        [ -e "$y" ] || continue
+        want=$(sed -n 's/^sha1: //p' "$y"); tgt=$(sed -n 's/^  target_path: //p' "$y")
+        [ "$(sha1sum "$SNAP/$tgt" | cut -d' ' -f1)" = "$want" ] || {
+            echo "REJECTED: $tgt does not match its committed sha1" >&2; exit 1; }
+    done
+    # Regenerate all assembly from the original binaries with splat.
+    # splat's asm output depends on whether src/*.c already exists, so split
+    # with the sources moved aside, then restore them.
+    mv "$SNAP/src" "$SNAP/src.keep"
+    if ! (cd "$SNAP" && .venv/bin/python -m splat split scus_942.36.yaml >/dev/null 2>&1 &&
+          for y in overlays/*.yaml; do [ -e "$y" ] || continue
+              .venv/bin/python -m splat split "$y" >/dev/null 2>&1 || exit 1; done); then
+        echo "VERIFY FAILED: splat could not regenerate assembly" >&2; exit 1
+    fi
+    rm -rf "$SNAP/src"; mv "$SNAP/src.keep" "$SNAP/src"
     if ! { make -C "$SNAP" -j8 && { ! ls "$SNAP"/overlays/*.yaml >/dev/null 2>&1 || make -C "$SNAP" -j8 overlays; }; } >"$SNAP.log" 2>&1; then
-        tail -5 "$SNAP.log"; rm -f "$SNAP.log"
+        grep -m8 -E "Error|error:|undefined|multiple|FAILED" "$SNAP.log" || tail -5 "$SNAP.log"; rm -f "$SNAP.log"
         echo "VERIFY FAILED: main executable or an overlay does not match; nothing committed" >&2
         exit 1
     fi

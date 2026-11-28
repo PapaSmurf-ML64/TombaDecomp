@@ -1,0 +1,51 @@
+name: X08
+sha1: dece9a61218eb0704f2d1cf5fe427cd4b4bbb8a7
+options:
+  basename: x08
+  target_path: expected/overlays/X08.BIN
+  elf_path: build/overlays/x08.elf
+  base_path: ..
+  platform: psx
+  compiler: PSYQ
+  asm_path: asm/overlays/x08
+  src_path: src/overlays/x08
+  build_path: build
+  ld_script_path: overlays/x08.ld
+  ld_dependencies: False
+  find_file_boundaries: False
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  migrate_rodata_to_functions: True
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  symbol_addrs_path:
+    - symbol_addrs.txt
+    - overlays/x08_syms.txt
+  undefined_funcs_auto_path: overlays/x08_undefined_funcs_auto.txt
+  undefined_syms_auto_path: overlays/x08_undefined_syms_auto.txt
+  subalign: 2
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+segments:
+  - name: x08_common
+    type: code
+    start: 0x0
+    vram: 0x800E7388
+    subsegments:
+      - [0x0, rodata, header]
+      - [0x3DC, c, x08_common]
+  - name: x08_data
+    type: code
+    start: 0x2CA10
+    vram: 0x80113D98
+    subsegments:
+      - [0x2CA10, data, x08_data]
+  - name: x08
+    type: code
+    start: 0x2DE70
+    vram: 0x801151F8
+    subsegments:
+      - [0x2DE70, c, x08]
+      - [0x2DF54, data, tail]
+  - [0x305E0]

@@ -1,0 +1,39 @@
+name: OPTSUB00
+sha1: 50c4fc9ccc467e0d67c14eb8706d67c4f10fcd4c
+options:
+  basename: optsub00
+  target_path: expected/overlays/OPTSUB00.BIN
+  elf_path: build/overlays/optsub00.elf
+  base_path: ..
+  platform: psx
+  compiler: PSYQ
+  asm_path: asm/overlays/optsub00
+  src_path: src/overlays/optsub00
+  build_path: build
+  ld_script_path: overlays/optsub00.ld
+  ld_dependencies: False
+  find_file_boundaries: False
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  migrate_rodata_to_functions: True
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  symbol_addrs_path:
+    - symbol_addrs.txt
+    - overlays/optsub00_syms.txt
+  undefined_funcs_auto_path: overlays/optsub00_undefined_funcs_auto.txt
+  undefined_syms_auto_path: overlays/optsub00_undefined_syms_auto.txt
+  subalign: 2
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+segments:
+  - name: optsub00
+    type: code
+    start: 0x0
+    vram: 0x800E7388
+    subsegments:
+      - [0x0, rodata, header]
+      - [0x38, c, optsub00]
+      - [0x1FC0, data, tail]
+  - [0x300C]

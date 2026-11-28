@@ -1,0 +1,39 @@
+name: DSPSUB
+sha1: bac75e42796b308f34ee7279ae5ffc8884c04bee
+options:
+  basename: dspsub
+  target_path: expected/overlays/DSPSUB.BIN
+  elf_path: build/overlays/dspsub.elf
+  base_path: ..
+  platform: psx
+  compiler: PSYQ
+  asm_path: asm/overlays/dspsub
+  src_path: src/overlays/dspsub
+  build_path: build
+  ld_script_path: overlays/dspsub.ld
+  ld_dependencies: False
+  find_file_boundaries: False
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  migrate_rodata_to_functions: True
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  symbol_addrs_path:
+    - symbol_addrs.txt
+    - overlays/dspsub_syms.txt
+  undefined_funcs_auto_path: overlays/dspsub_undefined_funcs_auto.txt
+  undefined_syms_auto_path: overlays/dspsub_undefined_syms_auto.txt
+  subalign: 2
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+segments:
+  - name: dspsub
+    type: code
+    start: 0x0
+    vram: 0x800E7388
+    subsegments:
+      - [0x0, rodata, header]
+      - [0x794, c, dspsub]
+      - [0x8D58, data, tail]
+  - [0x28F9C]

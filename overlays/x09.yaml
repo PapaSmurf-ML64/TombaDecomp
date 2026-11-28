@@ -1,0 +1,51 @@
+name: X09
+sha1: 0081fbea9136c4864e7f0e4f4121e5ec73b9236f
+options:
+  basename: x09
+  target_path: expected/overlays/X09.BIN
+  elf_path: build/overlays/x09.elf
+  base_path: ..
+  platform: psx
+  compiler: PSYQ
+  asm_path: asm/overlays/x09
+  src_path: src/overlays/x09
+  build_path: build
+  ld_script_path: overlays/x09.ld
+  ld_dependencies: False
+  find_file_boundaries: False
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  migrate_rodata_to_functions: True
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  symbol_addrs_path:
+    - symbol_addrs.txt
+    - overlays/x09_syms.txt
+  undefined_funcs_auto_path: overlays/x09_undefined_funcs_auto.txt
+  undefined_syms_auto_path: overlays/x09_undefined_syms_auto.txt
+  subalign: 2
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+segments:
+  - name: x09_common
+    type: code
+    start: 0x0
+    vram: 0x800E7388
+    subsegments:
+      - [0x0, rodata, header]
+      - [0x3DC, c, x09_common]
+  - name: x09_data
+    type: code
+    start: 0x2CA10
+    vram: 0x80113D98
+    subsegments:
+      - [0x2CA10, data, x09_data]
+  - name: x09
+    type: code
+    start: 0x2E240
+    vram: 0x801155C8
+    subsegments:
+      - [0x2E240, c, x09]
+      - [0x42774, data, tail]
+  - [0x49238]
