@@ -93,11 +93,34 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ED2F4);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ED4EC);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ED5BC);
+void func_80121468(void);
+void func_8011B91C(void);
+
+/* Probably: stage-dependent hook (stage 0 / stage 9). */
+void func_800ED5BC(void) {
+    if (D_8009BCA0.unk28 == 0) {
+        func_80121468();
+    } else if (D_8009BCA0.unk28 == 9) {
+        func_8011B91C();
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ED604);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ED734);
+/* Probably: reset HUD block counters/markers and the object's motion state. */
+void func_800ED734(OvlObj *o) {
+    D_8009B698[8] = 0;
+    D_8009B698[9] = 0;
+    *(s16 *)(D_8009B698 + 0xC) = 0;
+    *(u16 *)(D_8009B698 + 0x28) = 0xFFFF;
+    *(u16 *)(D_8009B698 + 0x2A) = 0xFFFF;
+    o->unk80 = 0;
+    o->unk82 = 0;
+    o->unkB0 = 0;
+    o->unk84 = 0;
+    o->unk88 = 0;
+    o->unk8C = 0;
+}
 
 /* Probably: init a 10-frame state; heading 0x10 or 0xF0 depending on facing bit. */
 void func_800ED788(OvlObj *o) {
@@ -113,15 +136,34 @@ void func_800ED788(OvlObj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ED7B4);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ED840);
+extern u8 D_8011465C[];
 
+/* Probably: set 0x8C from one of two per-index byte tables, chosen by flag. */
+void func_800ED840(OvlObj *o, s16 flag) {
+    if (flag) {
+        o->unk8C = D_8011465C[o->unkB0];
+    } else {
+        o->unk8C = D_80114638[o->unkB0];
+    }
+}
+
+/* NONMATCHING notes: needs extra move of the byte diff into a1 (beqz v0 / sltiu a1); tried u8/u32 locals, param reuse. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ED87C);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ED8C0);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ED928);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ED9E0);
+void func_8010DE48(OvlObj *);
+void func_8010E444(OvlObj *);
+
+/* Probably: move x by velocity 0x7C between two helper calls, then finish. */
+void func_800ED9E0(OvlObj *o) {
+    func_8010DE48(o);
+    o->unk40->w += o->unk7C << 8;
+    func_8010E444(o);
+    func_80022924(o);
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EDA30);
 
@@ -152,6 +194,7 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EDCA8);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EDD2C);
 
+/* NONMATCHING notes: original has an empty 8-byte stack frame (unused local?) and v0/v1 copy; not reproduced. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EDD9C);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EDDDC);
@@ -164,7 +207,18 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EDF24);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EDFA0);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EE1A0);
+extern OvlObj *D_800A547C;
+
+/* Probably: if 0xAC >= 2, make D_800A547C the current object (D_8009C650) and set its state 2/0. */
+void func_800EE1A0(OvlObj *o) {
+    if (o->unkAC >= 2) {
+        D_8009C650 = D_800A547C;
+        D_8009C650->unk4 = 2;
+        D_8009C650->unk5 = 2;
+        D_8009C650->unk6 = 0;
+    }
+    o->unkAC = 0;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EE1F0);
 
@@ -172,7 +226,18 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EE26C);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EE3BC);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EE4B0);
+/* Probably: play sound 0x1C, clear HUD byte 8 and the object's state bytes. */
+void func_800EE4B0(OvlObj *o) {
+    func_800200EC(0x1C, 0x7F);
+    D_8009B698[8] = 0;
+    o->unkA7 = 0;
+    o->unkAC = 0;
+    o->unk9C = 0;
+    o->unk9E = 0;
+    o->unkAA = 0;
+    o->unk5 = 0;
+    o->unk6 = 0;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EE50C);
 
@@ -184,7 +249,29 @@ void func_800EE7C0(OvlObj *o) {
     o->y.w += o->unk82 << 8;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EE7F0);
+extern u16 D_8009C9D8;
+
+extern u16 D_8009C9D8;
+
+extern u16 D_8009C9D8;
+
+extern u16 D_8009C9D8;
+
+extern u16 D_8009C9D8;
+
+extern u16 D_8009C9D8;
+
+/* Probably: keep facing bit of 0x2E, then set it from pad input D_8009C9D8 (0x20 / 0x80). */
+void func_800EE7F0(OvlObj *o) {
+    u16 f = o->unk2E & 1; volatile u16 *pad = &D_8009C9D8; o->unk2E = f;
+    if (*pad & 0x20) {
+        o->unk2E = 0;
+    } else if (*pad & 0x80) {
+        o->unk2E = 1;
+    } else {
+        o->unk2E = f | 2;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EE844);
 
@@ -208,7 +295,15 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EF40C);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EF6D4);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EF7B0);
+void func_800431CC(OvlObj *, s32, s32);
+
+/* Probably: if flag 0x69 set nudge y down 2 px, then call func_800431CC(o, 0, 0). */
+void func_800EF7B0(OvlObj *o) {
+    if (o->unk69) {
+        o->y.h.i += 2;
+    }
+    func_800431CC(o, 0, 0);
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EF7F0);
 
@@ -230,7 +325,22 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F1A84);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F1C00);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F1D3C);
+/* Probably: flag HUD byte 8, stop vertical motion, 10-frame heading state, sub-state 3. */
+void func_800F1D3C(OvlObj *o) {
+    s32 a = 0x10;
+    D_8009B698[8] = 1;
+    o->unk7E = 0;
+    o->unk82 = 0;
+    o->unk84 = 0;
+    if (o->unk2E & 1) {
+        a = 0xF0;
+    }
+    o->unk20 = 10;
+    o->unk9C = 2;
+    o->unk88 = a;
+    o->unkAC = 1;
+    o->unk6 = 3;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F1D90);
 
@@ -238,11 +348,34 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F1EF8);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F2940);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F29FC);
+/* Probably: init a 10-frame state (heading by facing) and enter sub-state 3. */
+void func_800F29FC(OvlObj *o) {
+    s32 a = 0x10;
+    o->unk20 = 10;
+    o->unk84 = 0;
+    if (o->unk2E & 1) {
+        a = 0xF0;
+    }
+    o->unkAC = 1;
+    o->unk9C = 2;
+    o->unk88 = a;
+    o->unk8C = 0;
+    o->unk6 = 3;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F2A40);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F324C);
+/* Probably: flag HUD block (byte 8 = 1, byte 7 = facing flags) and enter sub-state 4/3. */
+void func_800F324C(OvlObj *o) {
+    D_8009B698[8] = 1;
+    D_8009B698[7] = o->unk2E;
+    o->unk9C = 2;
+    o->unk20 = 10;
+    o->unk5 = 4;
+    o->unk7E = 0;
+    o->unkAC = 1;
+    o->unk6 = 3;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F329C);
 
@@ -407,7 +540,20 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80101470);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80101574);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80101D58);
+void func_8012228C(void);
+void func_8011BFF8(void);
+
+/* Probably: stage-dependent hook (stage 1 / stage 10). */
+void func_80101D58(void) {
+    switch (D_8009BCA0.unk28) {
+    case 1:
+        func_8012228C();
+        break;
+    case 10:
+        func_8011BFF8();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80101DAC);
 
@@ -455,7 +601,18 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801037A4);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801039E8);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80103D10);
+/* Probably: reset actor state fields; 0x8C from the D_80114638 index table. */
+void func_80103D10(OvlObj *o) {
+    D_8009B698[8] = 0;
+    o->unk9C = 0;
+    o->unkA7 = 0;
+    o->unkB2 = 0;
+    o->unk7E = 0;
+    o->unkAC = 0;
+    o->unk8C = D_80114638[o->unkB0];
+    o->unk5 = 0;
+    o->unk6 = 0;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80103D54);
 
@@ -495,7 +652,21 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010664C);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80106710);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801068E0);
+/* Probably: enter state 0x10/2; when flags 0xA6 bits 1-2 set, also stop all motion. */
+void func_801068E0(OvlObj *o) {
+    o->unk9C = 1;
+    o->unk88 = -0x100;
+    o->unkA4 = 0;
+    if (o->unkA6 & 6) {
+        o->unkB2 = 0;
+        o->unk80 = 0;
+        o->unk82 = 0;
+        o->unk7C = 0;
+        o->unk7E = 0;
+    }
+    o->unk5 = 0x10;
+    o->unk6 = 2;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80106928);
 
@@ -515,7 +686,22 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010810C);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801082B0);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80108330);
+/* Probably: reset object for a new state (0xF = -8, 0x8C from index table, state 1/0/0). */
+void func_80108330(OvlObj *o) {
+    o->unkF = -8;
+    o->unkA5 = 0;
+    o->unkA3 = 0;
+    o->unk9C = 0;
+    o->unkAC = 0;
+    o->unkB2 = 0;
+    o->unk7C = 0;
+    o->unk7E = 0;
+    o->unk8C = D_80114638[o->unkB0];
+    *(s16 *)(D_8009B698 + 0x20) = 0;
+    o->unk4 = 1;
+    o->unk5 = 0;
+    o->unk6 = 0;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80108388);
 
@@ -599,7 +785,17 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010CBD8);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010CE5C);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010D094);
+void func_800EDDDC(OvlObj *, s32, s32);
+
+/* Probably: call func_800EDDDC(o, 0x44, 0) and switch to state 0x3E. */
+void func_8010D094(OvlObj *o) {
+    func_800EDDDC(o, 0x44, 0);
+    o->unk69 = 0;
+    o->unk9C = 0;
+    o->unkAC = 0;
+    o->unk5 = 0x3E;
+    o->unk6 = 0;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010D0DC);
 
@@ -609,9 +805,31 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010D464);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010D678);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010D934);
+/* Probably: accelerate 0x7E downward (clamped at -0x800); sub-state 2 when 0xCC == 3. */
+void func_8010D934(OvlObj *o) {
+    o->unk7E -= 0x10;
+    if (o->unk7E < -0x800) {
+        o->unk7E = -0x800;
+    }
+    if (o->unkCC == 3) {
+        o->unk6 = 2;
+    }
+}
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010D978);
+/* Probably: init 10-frame state (heading by facing), state 2 / sub-state 3. */
+void func_8010D978(OvlObj *o) {
+    s32 a = 0x10;
+    o->unk84 = 0;
+    if (o->unk2E & 1) {
+        a = 0xF0;
+    }
+    o->unk88 = a;
+    o->unkAC = 1;
+    o->unk9C = 2;
+    o->unk20 = 10;
+    o->unk5 = 2;
+    o->unk6 = 3;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010D9BC);
 
@@ -686,24 +904,65 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80111870);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80111938);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80111BB4);
+/* Clear state, y velocity and 0x84-0x8C. */
+void func_80111BB4(OvlObj *o) {
+    o->unkA = 0;
+    o->unk82 = 0;
+    o->unk84 = 0;
+    o->unk88 = 0;
+    o->unk8C = 0;
+}
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80111BCC);
+/* Set state 2, clear y velocity and 0x84-0x8C. */
+void func_80111BCC(OvlObj *o) {
+    o->unkA = 2;
+    o->unk82 = 0;
+    o->unk84 = 0;
+    o->unk88 = 0;
+    o->unk8C = 0;
+}
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80111BE8);
+extern u8 D_800771FC[];
+
+/* Probably: init a child object from its parent (0x90): state 2, copy parent x/y into 0xB4/0xB6. */
+void func_80111BE8(OvlObj *o) {
+    OvlObj *p = o->unk90;
+    o->unkA = 2;
+    o->unk28 = D_800771FC;
+    o->unk38 = 0xD20;
+    o->unk84 = 0;
+    o->unk88 = 0;
+    o->unk8C = 0;
+    o->unk7C = 0;
+    o->unk7E = 0x200;
+    o->unkB4 = p->unk40->h.i;
+    o->unkB6 = p->y.h.i;
+}
 
 /* Clear the actor state byte. */
 void func_80111C40(OvlObj *o) {
     o->unkA = 0;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80111C48);
+void func_80022E44(OvlObj *);
+
+/* Thin wrapper around func_80022E44. */
+void func_80111C48(OvlObj *o) {
+    func_80022E44(o);
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80111C68);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80111D20);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80111F30);
+void func_80116814(void);
+
+/* Probably: call func_80116814 unless in area 0x21 with BCA2 == 1. */
+void func_80111F30(void) {
+    if (D_8009BCA0.unk2C != 0x21 || D_8009BCA0.unk2 != 1) {
+        func_80116814();
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80111F74);
 
@@ -713,9 +972,18 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80112708);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801127D4);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80112AA4);
+extern void **D_80115140[];
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80112AEC);
+/* Probably: select animation 0x74 from the per-type table and start it with 0x76. */
+void func_80112AA4(OvlObj *o) {
+    o->unk24 = D_80115140[o->unk3 * 4][o->unk74];
+    func_80022A24(o, o->unk76);
+}
+
+/* Thin wrapper around func_80022A50 (animation step). */
+void func_80112AEC(OvlObj *o) {
+    func_80022A50(o);
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80112B0C);
 
@@ -745,7 +1013,17 @@ void func_801139AC(OvlObj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801139DC);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80113BE0);
+void func_801376D4(void);
+void func_80123038(void);
+
+/* Probably: area-dependent dispatch (D_8009BCA0.unk28 == 1). */
+void func_80113BE0(void) {
+    if (D_8009BCA0.unk28 == 1) {
+        func_801376D4();
+    } else {
+        func_80123038();
+    }
+}
 
 /* Spawn a type-0x1F object at (x, y, z) with parent a0. */
 void func_80113C20(a0, id, x, y, z) s32 a0; u8 id; s32 x; s32 y; s16 z; {
@@ -757,7 +1035,7 @@ void func_80113C20(a0, id, x, y, z) s32 a0; u8 id; s32 x; s32 y; s16 z; {
         p->unk40->w = x << 16;
         p->y.w = y << 16;
         p->unk44->w = z << 16;
-        p->unk90 = a0;
+        p->unk90 = (OvlObj *)a0;
     }
 }
 
@@ -775,4 +1053,14 @@ void func_80113CB8(a0, id, x, y, z) s32 a0; u8 id; s32 x; s32 y; s16 z; {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80113D58);
+void func_8012F400(void);
+void func_8012C75C(void);
+
+/* Probably: area-dependent dispatch (D_8009BCA0.unk28 == 3). */
+void func_80113D58(void) {
+    if (D_8009BCA0.unk28 == 3) {
+        func_8012F400();
+    } else {
+        func_8012C75C();
+    }
+}

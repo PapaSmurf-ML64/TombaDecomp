@@ -27,7 +27,8 @@ typedef struct OvlObj {
     u8 unkA;        /* 0x0A: state */
     u8 padB;
     u8 unkC;
-    u8 padD[3];
+    u8 padD[2];
+    s8 unkF;
     Fix32 x;        /* 0x10 */
     Fix32 y;        /* 0x14 */
     Fix32 z;        /* 0x18 */
@@ -35,9 +36,12 @@ typedef struct OvlObj {
     s16 unk20;      /* 0x20: timer */
     u8 pad22[0x24 - 0x22];
     void *unk24;    /* 0x24: animation / script pointer */
-    u8 pad28[0x2E - 0x28];
+    void *unk28;
+    u8 pad2C[0x2E - 0x2C];
     u16 unk2E;      /* 0x2E: flags; bit0 = facing */
-    u8 pad30[0x40 - 0x30];
+    u8 pad30[0x38 - 0x30];
+    s32 unk38;
+    u8 pad3C[0x40 - 0x3C];
     Fix32 *unk40;   /* 0x40: points at an x coordinate */
     Fix32 *unk44;   /* 0x44: points at an x coordinate */
     u8 pad48[0x69 - 0x48];
@@ -45,7 +49,9 @@ typedef struct OvlObj {
     u8 pad6A[0x70 - 0x6A];
     u16 unk70;
     u16 unk72;
-    u8 pad74[0x7A - 0x74];
+    s16 unk74;
+    s16 unk76;
+    u8 pad78[0x7A - 0x78];
     s16 unk7A;
     s16 unk7C;
     s16 unk7E;
@@ -54,10 +60,18 @@ typedef struct OvlObj {
     s32 unk84;
     s32 unk88;
     s32 unk8C;
-    s32 unk90;
+    struct OvlObj *unk90; /* 0x90: parent object */
     u8 pad94[0x9C - 0x94];
     u8 unk9C;
-    u8 pad9D[0xAA - 0x9D];
+    u8 pad9D;
+    u8 unk9E;
+    u8 pad9F[0xA3 - 0x9F];
+    u8 unkA3;
+    u8 unkA4;
+    u8 unkA5;
+    u8 unkA6;
+    u8 unkA7;
+    u8 padA8[0xAA - 0xA8];
     u8 unkAA;
     u8 padAB;
     u8 unkAC;
@@ -66,15 +80,26 @@ typedef struct OvlObj {
     s16 unkB0;
     s16 unkB2;
     s16 unkB4;
+    s16 unkB6;
+    u8 padB8[0xCC - 0xB8];
+    u8 unkCC;
 } OvlObj;
 
 /* Game state block at 0x8009BCA0 (partial view, see main_8003CE18.c). */
 typedef struct OvlGameState {
-    u8 pad0[0xC];
+    u8 pad0[2];
+    u8 unk2;     /* 8009BCA2 */
+    u8 pad3[3];
+    u8 unk6;     /* 8009BCA6 */
+    u8 pad7[0xC - 7];
     s16 unkC;    /* 8009BCAC: probably wind/scroll x */
     s16 unkE;    /* 8009BCAE: probably wind/scroll y */
     u8 pad10[0x21 - 0x10];
     u8 unk21;    /* 8009BCC1: spawned-object counter */
+    u8 pad22[0x28 - 0x22];
+    u16 unk28;   /* 8009BCC8: stage */
+    u8 pad2A[2];
+    u8 unk2C;    /* 8009BCCC */
 } OvlGameState;
 
 #endif
