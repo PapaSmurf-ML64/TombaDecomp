@@ -1,4 +1,8 @@
 #include "common.h"
+extern u8 ***D_8007F0C8[];
+extern s16 D_8007B294[];
+extern s32 func_80023608(s32);
+void func_8005AA98(u8 *, s32);
 extern u16 D_8009BCCA;
 extern u8 **D_8007F6A4[];
 extern s32 D_1F800198;
@@ -6,7 +10,7 @@ extern u8 D_800A55C8[];
 extern void (*D_8007F6F4[])(u8 *);
 
 extern u16 D_8009BCC8;
-extern void func_8005B1F8(void *);
+void func_8005B1F8(void);
 extern void func_80125C84(void);
 extern void func_8011F188(void);
 extern u8 *func_80018694(void);
@@ -25,8 +29,10 @@ INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_80058E14);
 
 INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_800593EC);
 
+/* NONMATCHING notes: box overlap test (a's point +E8/EA vs b's box +6C..72, push-out to D_1F8003BC); control flow matches with a goto-miss layout but abs()/temp register allocation (v1 copy into a2 before negu) never matched. */
 INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_80059514);
 
+/* NONMATCHING notes: identical copy of func_80059514; same problem. */
 INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_80059638);
 
 INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_8005975C);
@@ -94,9 +100,31 @@ void func_8005A148(u8 a0) {
 
 INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_8005A184);
 
+/* NONMATCHING notes: kills visible objects in pools D_800A5970/D_800B0B88/D_800A3D08 (depth check); plain pointer loops match loop 1 but GCC then also strength-reduces p+4 in loops 2/3 (original does not). */
 INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_8005A3B0);
 
-INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_8005A508);
+/* Probably (re)spawns the stage's placed objects: first the area list D_8007F0C8[stage][area & 7] unconditionally, then the shared list (index D_8007B294[stage], max 15) for entries whose area byte matches (or is ~area) and whose flag (+0xF >> 2) is not yet set. */
+void func_8005A508(void) {
+    u8 ***t = D_8007F0C8[D_8009BCC8];
+    u8 *p;
+    s16 k;
+    s32 f;
+    for (p = *t[D_8009BCCA & 7]; p[2] < 0xFF; p += 0x10) {
+        func_8005AA98(p, -1);
+    }
+    k = D_8007B294[D_8009BCC8];
+    if (D_8007B294[D_8009BCC8] >= 0x10) {
+        k = 0xF;
+    }
+    for (p = *t[k]; p[2] < 0xFF; p += 0x10) {
+        f = p[0xF] >> 2;
+        if (!func_80023608(f)) {
+            if ((s8)p[0] == D_8009BCCA || (s8)p[0] == ~D_8009BCCA) {
+                func_8005AA98(p, f);
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_8005A660);
 
@@ -109,7 +137,28 @@ INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_8005AF70);
 /* NONMATCHING notes: init-once (stage/area copy); GCC hoists the state reload above the stage store */
 INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_8005B1A4);
 
-INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_8005B1F8);
+/* Identical copy of func_8005A508. */
+void func_8005B1F8(void) {
+    u8 ***t = D_8007F0C8[D_8009BCC8];
+    u8 *p;
+    s16 k;
+    s32 f;
+    for (p = *t[D_8009BCCA & 7]; p[2] < 0xFF; p += 0x10) {
+        func_8005AA98(p, -1);
+    }
+    k = D_8007B294[D_8009BCC8];
+    if (D_8007B294[D_8009BCC8] >= 0x10) {
+        k = 0xF;
+    }
+    for (p = *t[k]; p[2] < 0xFF; p += 0x10) {
+        f = p[0xF] >> 2;
+        if (!func_80023608(f)) {
+            if ((s8)p[0] == D_8009BCCA || (s8)p[0] == ~D_8009BCCA) {
+                func_8005AA98(p, f);
+            }
+        }
+    }
+}
 
 /* Call the handler in D_8007F988 selected by state byte [3]. */
 void func_8005B350(u8 *obj) {

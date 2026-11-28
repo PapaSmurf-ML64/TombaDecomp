@@ -38,7 +38,8 @@ typedef struct ObjA {
     s32 *unk44;
     u8 pad48[0x6B - 0x48];
     u8 unk6B;   /* 0x6B: draw priority */
-    u8 pad6C[0x90 - 0x6C];
+    u8 pad6C[0x8C - 0x6C];
+    s32 unk8C;
     struct ObjA *unk90; /* 0x90: parent */
     u8 pad94[0xAC - 0x94];
     s16 unkAC;

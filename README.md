@@ -5,11 +5,11 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 ## Status
 
 <!-- STATUS-BEGIN -->
-Game code: **350/737 functions**, **39184/282564 bytes (13.87%)** decompiled.
+Game code: **354/737 functions**, **40508/282564 bytes (14.34%)** decompiled.
 
 Overlays: **156/2883 functions**, **12104/1303036 bytes (0.93%)** decompiled (all 25 overlay images rebuild byte-identically).
 
-Overall: **3.23%** of 1585600 bytes of game and overlay code.
+Overall: **3.32%** of 1585600 bytes of game and overlay code.
 
 | File | Functions | Bytes |
 |------|-----------|-------|
@@ -18,7 +18,7 @@ Overall: **3.23%** of 1585600 bytes of game and overlay code.
 | `src/main_8001A774.c` | 63/120 | 13.98% |
 | `src/main_80022C08.c` | 34/97 | 8.65% |
 | `src/main_8002B704.c` | 21/34 | 16.94% |
-| `src/main_8002EBC4.c` | 13/35 | 11.70% |
+| `src/main_8002EBC4.c` | 15/35 | 15.74% |
 | `src/main_80032934.c` | 6/10 | 18.50% |
 | `src/main_800338A8.c` | 0/1 | 0.00% |
 | `src/main_80033964.c` | 15/58 | 3.29% |
@@ -26,7 +26,7 @@ Overall: **3.23%** of 1585600 bytes of game and overlay code.
 | `src/main_8003CE18.c` | 44/54 | 36.14% |
 | `src/main_8003FC18.c` | 19/26 | 52.59% |
 | `src/main_8004117C.c` | 70/179 | 11.99% |
-| `src/main_80057C74.c` | 6/26 | 4.54% |
+| `src/main_80057C74.c` | 8/26 | 9.42% |
 
 | Overlay | Functions | Bytes |
 |---------|-----------|-------|

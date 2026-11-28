@@ -1,6 +1,19 @@
 #include "common.h"
-typedef struct { s32 *tbl; u8 pad[8]; } AnimSetA;
-extern AnimSetA D_8007D2F0[];
+extern u8 D_80014C94[], D_80014C8C[];
+extern void func_80022E44(u8 *);
+extern void func_80018780(u8 *);
+void func_8002EBC4(u8 *);
+void func_8002ED1C(u8 *);
+/* Per-type sprite setup table (12-byte entries). */
+typedef struct {
+    u16 unk0;   /* -> obj +0x1E */
+    u8 pad2[2];
+    s16 unk4;   /* index into scratchpad D_1F8002C8[] (texture/model data) */
+    u8 pad6[2];
+    s32 *tbl;   /* per-variant anim data */
+} AnimSetA;
+extern AnimSetA D_8007D2E8[];
+extern s32 D_1F8002C8[];
 extern u8 D_8009BCF8;
 extern s32 func_80022A50(u8 *);
 #include "agentA_obj.h"
@@ -34,7 +47,46 @@ INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_8002EBC4);
 
 INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_8002ED1C);
 
-INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_8002EF20);
+/* Object state machine on +4 for a two-variant object (+3 = 0/1): 0 init anim (D_80014C94 / D_80014C8C), 1 run func_80022E44 then func_8002EBC4 / func_8002ED1C, 2 advance, 3 free. */
+void func_8002EF20(u8 *o) {
+    switch (o[4]) {
+    case 0:
+        switch (o[3]) {
+        case 0:
+            *(u8 **)(o + 0x24) = D_80014C94;
+            func_800229FC(o);
+            o[4] = 1;
+            o[5] = 0;
+            o[6] = 0;
+            break;
+        case 1:
+            *(u8 **)(o + 0x24) = D_80014C8C;
+            func_800229FC(o);
+            o[4] = 1;
+            o[5] = 1;
+            o[6] = 0;
+            break;
+        }
+        break;
+    case 1:
+        func_80022E44(o);
+        switch (o[3]) {
+        case 0:
+            func_8002EBC4(o);
+            break;
+        case 1:
+            func_8002ED1C(o);
+            break;
+        }
+        break;
+    case 2:
+        o[4]++;
+        break;
+    case 3:
+        func_80018780(o);
+        break;
+    }
+}
 
 /* NONMATCHING notes: type-0x12 sprite spawn (child of a0, frame/clut from D_8009B6A0); scheduling of the +8 clut store vs D_1F8002CC load never matched (best 5 words off). */
 INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_8002F05C);
@@ -240,13 +292,32 @@ void func_800322A4(u8 var, s32 x, s32 y, s32 z) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_80032374);
+/* Object init from D_8007D2E8[type] (type 9 uses entry 0): sets +0x1E, the texture data and anim pointer, then common sprite flags; advances state +4. */
+void func_80032374(ObjA *o) {
+    if (o->unk3 != 9) {
+        o->unk1E = D_8007D2E8[o->unk3].unk0;
+        o->unk3C = D_1F8002C8[D_8007D2E8[o->unk3].unk4];
+        o->unk24 = D_8007D2E8[o->unk3].tbl[o->unkC];
+    } else {
+        o->unk1E = D_8007D2E8[0].unk0;
+        o->unk3C = D_1F8002C8[D_8007D2E8[0].unk4];
+        o->unk24 = D_8007D2E8[0].tbl[0];
+    }
+    func_800229FC((u8 *)o);
+    o->unkA = 0xD;
+    o->unkD = 0x80;
+    o->unkF = -7;
+    o->unk8C = 0;
+    o->unk6B = 0;
+    o->unk1C |= 0x80;
+    o->unk4++;
+}
 
 /* Object step on sub-state +6: 0 = init (anim data from D_8007D2F0[type][variant], copy player layer, priority 0x7F or 0x40 when D_8009BCF8 == 3), 1 = run func_80022A50 and switch to state 2 when it finishes or +1 clears. */
 void func_800324B4(ObjA *o) {
     switch (o->unk6) {
     case 0:
-        o->unk24 = D_8007D2F0[o->unk3].tbl[o->unkC];
+        o->unk24 = D_8007D2E8[o->unk3].tbl[o->unkC];
         func_800229FC((u8 *)o);
         o->unk1 = D_800A5398.unk1;
         o->unkF = D_800A5398.unkF - 1;
