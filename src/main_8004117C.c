@@ -386,8 +386,10 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80045310);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80045570);
 
+/* NONMATCHING notes: collision-record walk at (x,z) testing flagged spans vs height y (returns 0/1/2); 2 words off: target loads the record count into v0 and copies to t0, GCC loads straight into the counter reg. */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80045780);
 
+/* NONMATCHING notes: identical copy of func_80045780 (same 2-word regalloc diff). */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800458B0);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800459E0);
@@ -905,7 +907,48 @@ s32 func_80051C98(u8 *a, u8 *b) {
     return 2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80051DA4);
+/* Overlap of a against platform b along z: if a is at/below b's front (dz <= 0) and a's flag
+ * 0x9C bit0 is clear, snaps a to b's near z edge, clears a's z-velocity fields (+0x14, +0x7E, +0xB0),
+ * marks both +0x69 and returns 1; if a is beyond, pushes a to b's far edge, clamps +0x7E >= 0 and
+ * returns 3. Returns 0 if no overlap. */
+s32 func_80051DA4(u8 *a, u8 *b) {
+    s32 pad[1];
+    u16 dz, bd, ad, bz;
+    s16 be, ae;
+    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
+        return 0;
+    }
+    if ((u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) + (A16(b, 0x6C) + A16(a, 0x6C))) > S16(b, 0x6E) + S16(a, 0x6E)) {
+        return 0;
+    }
+    dz = A16(a, 0x16) - A16(b, 0x16);
+    bz = A16(b, 0x16);
+    bd = A16(b, 0x70);
+    ad = A16(a, 0x70);
+    be = S16(b, 0x72);
+    ae = S16(a, 0x72);
+    if ((u16)(dz + (bd + ad)) > ae + be) {
+        return 0;
+    }
+    if ((s16)dz <= 0) {
+        if (a[0x9C] & 1) {
+            return 0;
+        }
+        S16(a, 0xB0) = 0;
+        dz = A16(b, 0x16) - (A16(b, 0x70) + A16(a, 0x70));
+        S16(a, 0x14) = 0;
+        a[0x69] = 1;
+        S16(a, 0x7E) = 0;
+        A16(a, 0x16) = dz;
+        b[0x69] = 1;
+        return 1;
+    }
+    A16(a, 0x16) = bz + ((be - bd) + (ae - ad));
+    if (S16(a, 0x7E) < 0) {
+        S16(a, 0x7E) = 0;
+    }
+    return 3;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80051EE0);
 
