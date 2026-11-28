@@ -76,6 +76,7 @@ extern u8 D_800A3940, D_800A3941;
 extern u16 D_800A3952, D_800A3954, D_800A3956;
 extern u16 D_1F8003B8, D_1F8003BA;
 extern u8 D_8009E438[];
+extern s16 D_800A3050[], D_8009BC48[];
 extern s16 D_8009BC28[];
 extern u8 D_800B3188[], D_800C3188[], D_800D3188[], D_800D5188[];
 
@@ -269,9 +270,55 @@ s32 func_8001FDC4(s32 x)
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001FE60);
+extern s16 D_8009B09C, D_8009B098, D_8009B0A0, D_8009B0A4, D_8009B094, D_8009B0A8;
+extern s32 D_8009B070;
+/* Set sequence params (second set) by command class (x & 0xF00). */
+s32 func_8001FE60(s32 x)
+{
+    switch (x & 0xF00) {
+    case 0:
+        D_8009B09C = x & 0xFF;
+        D_8009B098 = 1;
+        break;
+    case 0x100:
+        x &= 0xFF;
+        D_8009B0A0 = x;
+        if (x >= 0x80) D_8009B0A0 = x | 0xFF00;
+        break;
+    case 0x200:
+        D_8009B0A4 = x & 0xFF;
+        break;
+    case 0x300:
+        D_8009B094 = 1;
+        D_8009B0A8 = D_8009B070;
+        break;
+    }
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001FF28);
+/* Allocate an SPU voice 0x10..0x17: first free one, else one whose priority is >= the sound priority; -1 if none. */
+s32 func_8001FF28(s32 id)
+{
+    s32 i;
+    u8 prio;
+    s32 k;
+    for (i = 0x17; i >= 0x10; i--) {
+        if (D_8009E438[i] == 0 && D_800A3050[i - 0x10] == -1)
+            return i;
+    }
+    i = 0x17;
+    k = (u16)id * 2;
+    {
+        Frame8 *f = D_80077AEC[D_800778E4[k]];
+        f += D_800778E5[k];
+        prio = ((u8 *)f)[5];
+    }
+    for (; i >= 0x10; i--) {
+        if (D_8009BC48[i - 0x10] >= prio)
+            return i;
+    }
+    return -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001FFE8);
 
@@ -303,6 +350,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020264);
 
 extern s16 D_1F8003A8[];
 extern s16 SsUtKeyOnV(s16, s16, s16, s16, s32, s32, s32, s32);
+/* Key on the voice allocated for sound id using its table entry (pitch from D_1F8003A8). */
 s32 func_80020434(s32 id)
 {
     s32 ch = func_8001FF28(id);
@@ -312,7 +360,15 @@ s32 func_80020434(s32 id)
     return SsUtKeyOnV(ch, D_1F8003A8[e[0]], e[1], e[2], e[3], 0, e[4], e[4]);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800204E0);
+/* Like func_80020434 but with an explicit note. */
+s32 func_800204E0(s32 id, s16 note)
+{
+    s32 ch = func_8001FF28(id);
+    u8 *e;
+    id = (id & 0x3FF) * 2;
+    e = (u8 *)(D_80077AEC[D_800778E4[id]] + D_800778E5[id]);
+    return SsUtKeyOnV(ch, D_1F8003A8[e[0]], e[1], e[2], note, 0, e[4], e[4]);
+}
 
 /* Send sound command 0x1000|x. */
 void func_8002059C(s32 x) { func_80020EEC((x & 0xFF) | 0x1000, x); }

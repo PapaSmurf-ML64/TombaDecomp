@@ -337,6 +337,7 @@ extern void *D_800B078C;
 extern u8 D_800121C8[];
 extern void func_80031124(s32, s32);
 extern s32 func_8001FFE8(s32);
+/* Add D_8009C3E8 to a counter (capped at 16), play sound 10 and mirror the value; returns D_8009BCD8. */
 u8 func_80029B20(void)
 {
     u8 *lv = &D_8009BCD9;
@@ -508,7 +509,37 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002B278);
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002B3E8);
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002B5A4);
+s32 func_8002B5A4(u8 *a)
+{
+    s32 r1, r2;
+    s32 v = *(s32 *)(a + 0x20);
+    if (v != 0) {
+        if (v > 0) v -= 0x100; else v += 0x100;
+        *(s32 *)(a + 0x20) = v;
+        r1 = 1;
+    } else {
+        r1 = 0;
+    }
+    {
+        s16 w = D_1F8000E6;
+        if (w != 0) {
+            if (w > 0) {
+                D_1F8000E6 = w - 2;
+                if (D_1F8000E6 < 0) D_1F8000E6 = 0;
+            } else {
+                D_1F8000E6 = w + 2;
+                if (D_1F8000E6 > 0) D_1F8000E6 = 0;
+            }
+            r2 = 1;
+        } else {
+            r2 = 0;
+        }
+    }
+    if (r1 | r2) return 0;
+    a[0x6E] = 0;
+    a[0x6F] = 0;
+    return 1;
+}
 
 /* Decay value at +0x20 toward 0 by 0x100; returns 1 (and clears flags) when zero. */
 s32 func_8002B664(u8 *a)
