@@ -5,11 +5,11 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 ## Status
 
 <!-- STATUS-BEGIN -->
-Game code: **356/737 functions**, **41204/282564 bytes (14.58%)** decompiled.
+Game code: **361/737 functions**, **42864/282564 bytes (15.17%)** decompiled.
 
 Overlays: **199/2883 functions**, **18028/1303036 bytes (1.38%)** decompiled (all 25 overlay images rebuild byte-identically).
 
-Overall: **3.74%** of 1585600 bytes of game and overlay code.
+Overall: **3.84%** of 1585600 bytes of game and overlay code.
 
 | File | Functions | Bytes |
 |------|-----------|-------|
@@ -17,8 +17,8 @@ Overall: **3.74%** of 1585600 bytes of game and overlay code.
 | `src/main_80016A18.c` | 50/78 | 31.75% |
 | `src/main_8001A774.c` | 63/120 | 13.98% |
 | `src/main_80022C08.c` | 34/97 | 8.65% |
-| `src/main_8002B704.c` | 22/34 | 19.52% |
-| `src/main_8002EBC4.c` | 16/35 | 17.96% |
+| `src/main_8002B704.c` | 23/34 | 22.33% |
+| `src/main_8002EBC4.c` | 20/35 | 26.09% |
 | `src/main_80032934.c` | 6/10 | 18.50% |
 | `src/main_800338A8.c` | 0/1 | 0.00% |
 | `src/main_80033964.c` | 15/58 | 3.29% |

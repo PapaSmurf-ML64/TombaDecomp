@@ -1,4 +1,7 @@
 #include "common.h"
+extern s32 D_800122B0[];
+extern void func_80018C40(u8 *);
+extern s32 D_80012354[];
 extern u8 D_80014C94[], D_80014C8C[];
 extern void func_80022E44(u8 *);
 extern void func_80018780(u8 *);
@@ -17,6 +20,7 @@ extern s32 D_1F8002C8[];
 extern u8 D_8009BCF8;
 extern s32 func_80022A50(u8 *);
 #include "agentA_obj.h"
+typedef struct { s32 x, y, z; } Vec3A;
 extern u8 *D_8009B6A0;
 extern s32 D_1F8002CC;
 extern ObjA D_800A5398;
@@ -88,8 +92,37 @@ void func_8002EF20(u8 *o) {
     }
 }
 
-/* NONMATCHING notes: type-0x12 sprite spawn (child of a0, frame/clut from D_8009B6A0); scheduling of the +8 clut store vs D_1F8002CC load never matched (best 5 words off). */
-INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_8002F05C);
+/* Spawns a type-0x12 sprite child of `src` at integer (x, y, z), taking its frame/clut from D_8009B6A0. */
+void func_8002F05C(ObjA *src, s32 x, s32 y, s32 z) {
+    ObjA *o = (ObjA *)func_800183E4();
+    if (o != NULL) {
+        s16 t;
+        u16 u;
+        u8 *p;
+        o->unk0 = 1;
+        o->unk2 = 0x12;
+        t = src->unk2E;
+        p = D_8009B6A0;
+        o->x = x << 16;
+        o->y = y << 16;
+        o->z = z << 16;
+        o->unk2E = t;
+        o->unk1E = *(s16 *)(p + 8);
+        u = *(u16 *)(p + 0xA);
+        o->unkA = 8;
+        o->unkF = -0x1C;
+        o->unkD = 1;
+        o->unk3 = 0;
+        *(u16 *)((u8 *)o + 8) = u;
+        {
+            s32 m = D_1F8002CC;
+            o->unk1C |= 0x80;
+            o->unk1D = 0x4D;
+            *(ObjA **)((u8 *)o + 0x90) = src;
+            o->unk3C = m;
+        }
+    }
+}
 
 /* If D_8009C260 is set, spawns a type-0x12 sprite at the player's position facing the same way (probably a shadow/effect). */
 void func_8002F138(void) {
@@ -121,7 +154,51 @@ void func_8002F138(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_8002F220);
 
-INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_8002F404);
+#define HI16(p) (((s16 *)&(p))[1])
+/* Object state machine on +4: 0 = place in front of the player (8 px toward its facing, 16 below) with anim D_80012354[type], 1 = animate (func_80022E44/func_80022A50) while +1 is set, 2 advance, 3 free. */
+void func_8002F404(ObjA *o) {
+    switch (o->unk4) {
+    case 0:
+        if (o->unk5 == 0) {
+            s32 b;
+            s16 z;
+            o->unk24 = D_80012354[o->unk3];
+            func_800229FC((u8 *)o);
+            b = HI16(D_800A5398.x);
+            if (D_800A5398.unk2E & 1) {
+                HI16(o->x) = b + 8;
+            } else {
+                HI16(o->x) = b - 8;
+            }
+            HI16(o->y) = HI16(D_800A5398.y) + 0x10;
+            z = HI16(D_800A5398.z);
+            o->unk4 = 1;
+            o->unk5 = 0;
+            HI16(o->z) = z;
+        }
+        break;
+    case 1:
+        func_80022E44((u8 *)o);
+        if (o->unk1 != 0) {
+            switch (o->unk5) {
+            case 0:
+                o->unk5++;
+            case 1:
+                if (func_80022A50((u8 *)o)) {
+                    o->unk4 = 2;
+                }
+                break;
+            }
+        }
+        break;
+    case 2:
+        o->unk4++;
+        break;
+    case 3:
+        func_80018780((u8 *)o);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_8002F56C);
 
@@ -130,8 +207,47 @@ void func_8002F7C8(u8 *obj) {
     D_8007C848[obj[3]](obj);
 }
 
-/* NONMATCHING notes: type-0x13 child sprite spawn (mode a1 s16, param a2); first branch matches, second is 4 words off: GCC schedules the +0x1E store after the D_1F8002D8 load. */
-INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_8002F804);
+/* Spawns a type-0x13 child sprite of `src` at its position; mode a1 == 0 uses clut (0x80,0x1F0) and texture D_1F8002CC, otherwise frame 0x14 with texture D_1F8002D8 one layer in front of the player. */
+void func_8002F804(ObjA *src, s16 mode, s32 param) {
+    ObjA *o = (ObjA *)func_800183E4();
+    if (o != NULL) {
+        o->unk0 = 1;
+        o->unk2 = 0x13;
+        o->unk2E = src->unk2E;
+        *(Vec3A *)&o->x = *(Vec3A *)&src->x;
+        if (mode == 0) {
+            o->unk1E = 0;
+            o->unk8 = GetClut(0x80, 0x1F0);
+            o->unkD = 0x81;
+            {
+                s32 m = D_1F8002CC;
+                o->unkA = 8;
+                o->unkF = -7;
+                o->unk3 = mode;
+                o->unkC = param;
+                o->unk1D = 0x4D;
+                o->unk90 = src;
+                o->unk3C = m;
+                o->unk1C |= 0x80;
+            }
+        } else {
+            s8 t;
+            s32 m;
+            *(s16 *)((u8 *)o + 0x1E) = 0x14;
+            o->unkD = 0;
+            m = D_1F8002D8;
+            o->unkA = 2;
+            o->unk3 = mode;
+            o->unkC = param;
+            o->unk3C = m;
+            t = D_800A5398.unkF;
+            o->unk1C |= 0x80;
+            o->unk1D = 0x4D;
+            o->unk90 = src;
+            o->unkF = t - 1;
+        }
+    }
+}
 
 /* Clears D_8009C377 and runs the player's per-type routine (overlay code) selected by player type +2. */
 void func_8002F948(void) {
@@ -233,7 +349,46 @@ INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_80031868);
 
 INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_80031908);
 
-INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_80031B18);
+/* Timed object: 0 init (anim D_800122B0[variant], timer = +0xB4), 1 wait the timer, then reload it from +0xB6 and run func_80018C40 each frame until it expires again; 2 advance, 3 free. */
+void func_80031B18(ObjA *o) {
+    switch (o->unk4) {
+    case 0:
+        o->unkA = 7;
+        o->unkF = -0x14;
+        *(s16 *)((u8 *)o + 0x1E) = 0x14;
+        o->unkD = 0;
+        o->unk3C = D_1F8002D8;
+        o->unk24 = D_800122B0[o->unkC];
+        func_800229FC((u8 *)o);
+        o->unk5 = 0;
+        o->unk20 = *(s16 *)((u8 *)o + 0xB4);
+        o->unk4++;
+        break;
+    case 1:
+        switch (o->unk5) {
+        case 0:
+            if (--o->unk20 == 0) {
+                o->unk20 = *(s16 *)((u8 *)o + 0xB6);
+                o->unk5++;
+            }
+            break;
+        case 1:
+            if (--o->unk20 == 0) {
+                o->unk4++;
+            }
+            o->unk1 = 1;
+            func_80018C40((u8 *)o);
+            break;
+        }
+        break;
+    case 2:
+        o->unk4++;
+        break;
+    case 3:
+        func_80018780((u8 *)o);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_80031C90);
 
