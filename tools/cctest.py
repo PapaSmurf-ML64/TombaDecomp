@@ -3,8 +3,11 @@
 
 Usage: cctest.py C_FILE FUNC [--gcc 2.7.2] [--aspsx 2.56] [--cflags "-O2 -G0"] [-v]
 
-Relocated fields (HI16/LO16 immediates, J26 targets) are masked on both sides,
-so symbol addresses don't need to be known yet.
+Relocated fields (HI16/LO16 immediates, J26 targets) are masked for the word
+comparison, but what each relocation points to is checked separately: both
+sides are resolved to an address (from D_/func_/jtbl_XXXXXXXX names plus any
+offset) or, for named library symbols, compared by name. Referring to the
+wrong global or the wrong struct offset is therefore a mismatch.
 """
 import argparse, os, re, struct, subprocess, sys, tempfile
 
@@ -13,20 +16,47 @@ EXE = os.path.join(ROOT, 'expected', 'SCUS_942.36')
 CROSS = 'mips64-linux-gnu-'
 
 
-def original(func):
-    """Return (words, reloc_masks) for FUNC from the split asm."""
-    words, masks = [], []
+ADDR_RE = re.compile(r'([0-9A-Fa-f]{8})$')
+
+
+def sym_value(name, off=0):
+    """Address for a splat-style symbol name, else the name itself."""
+    m = ADDR_RE.search(name)
+    return (int(m.group(1), 16) + off) & 0xFFFFFFFF if m else name
+
+
+def orig_target(mnem, ops):
+    m = re.search(r'%(hi|lo)\(([\w.$]+)(?:\s*\+\s*(0x[0-9A-Fa-f]+|\d+))?\)', ops)
+    if m:
+        return m.group(1), sym_value(m.group(2), int(m.group(3), 0) if m.group(3) else 0)
+    m = re.search(r'\((0x[0-9A-Fa-f]+) >> 16\)', ops)
+    if m:
+        return 'hi', int(m.group(1), 16)
+    m = re.search(r'\((0x[0-9A-Fa-f]+) & 0xFFFF\)', ops)
+    if m:
+        return 'lo', int(m.group(1), 16)
+    if mnem in ('jal', 'j') and not ops.startswith('.L'):
+        return 'j', sym_value(ops.strip())
+    return None
+
+
+def original(func, cfile=None):
+    """Return (words, reloc_masks, targets) for FUNC from the split asm."""
+    words, masks, targets = [], [], []
     inside = False
     import glob
-    cands = glob.glob(os.path.join(ROOT, 'asm', '**', f'{func}.s'), recursive=True) or \
-        sorted(glob.glob(os.path.join(ROOT, 'asm', '**', '*.s'), recursive=True))
+    cands = glob.glob(os.path.join(ROOT, 'asm', '**', f'{func}.s'), recursive=True)
+    if cfile and len(cands) > 1:
+        stem = os.path.splitext(os.path.basename(cfile))[0]
+        cands.sort(key=lambda p: f'/{stem}/' not in p)
+    cands = cands[:1] or sorted(glob.glob(os.path.join(ROOT, 'asm', '**', '*.s'), recursive=True))
     for path in cands:
         for line in open(path):
             if line.startswith(f'glabel {func}'):
                 inside = True
                 continue
             if inside and line.startswith(f'endlabel {func}'):
-                return words, masks
+                return words, masks, targets
             if inside:
                 m = re.match(r'\s*/\* [0-9A-F]+ [0-9A-F]+ ([0-9A-F]{8}) \*/\s+(\S+)\s*(.*)', line)
                 if not m:
@@ -40,6 +70,7 @@ def original(func):
                     mask = 0xFC000000
                 words.append(w)
                 masks.append(mask)
+                targets.append(orig_target(m.group(2), ops))
     sys.exit(f'{func} not found in asm/')
 
 
@@ -63,7 +94,7 @@ def compile_c(cfile, gcc, aspsx, cflags, verbose):
 
 
 def parse_dump(dump, func):
-    words, masks, inside = [], [], False
+    words, masks, relocs, inside = [], [], [], False
     for line in dump.splitlines():
         if re.match(rf'^[0-9a-f]+ <{re.escape(func)}>:', line):
             inside = True
@@ -76,14 +107,56 @@ def parse_dump(dump, func):
         if m:
             words.append(int(m.group(2), 16))
             masks.append(0xFFFFFFFF)
+            relocs.append(None)
             continue
-        r = re.match(r'\s+[0-9a-f]+: (R_MIPS_\w+)', line)
+        r = re.match(r'\s+[0-9a-f]+: (R_MIPS_\w+)\s+(\S+)', line)
         if r and masks:
             masks[-1] = 0xFC000000 if r.group(1) == 'R_MIPS_26' else 0xFFFF0000
+            relocs[-1] = (r.group(1), r.group(2))
     # strip trailing alignment nops
     while words and words[-1] == 0 and len(words) > 2 and words[-2] != 0x03E00008:
-        words.pop(); masks.pop()
-    return words, masks
+        words.pop(); masks.pop(); relocs.pop()
+    return words, masks, compiled_targets(words, relocs)
+
+
+def compiled_targets(words, relocs):
+    """Resolve each relocation to ('hi'|'lo'|'j', address-or-name) using REL addends."""
+    out = [None] * len(words)
+    for k, r in enumerate(relocs):
+        if not r:
+            continue
+        kind, sym = r
+        if sym.startswith('.'):          # section-relative (local labels, jump tables)
+            continue
+        imm = words[k] & 0xFFFF
+        lo_add = imm - 0x10000 if imm & 0x8000 else imm
+        if kind == 'R_MIPS_26':
+            out[k] = ('j', sym_value(sym))
+        elif kind == 'R_MIPS_LO16':
+            out[k] = ('lo', sym_value(sym, lo_add))
+        elif kind == 'R_MIPS_HI16':
+            # full REL addend = (hi_imm << 16) + low addend of the paired LO16
+            pair = next((j for j in range(k + 1, len(relocs))
+                         if relocs[j] and relocs[j] == ('R_MIPS_LO16', sym)), None)
+            low = 0
+            if pair is not None:
+                li = words[pair] & 0xFFFF
+                low = li - 0x10000 if li & 0x8000 else li
+            out[k] = ('hi', sym_value(sym, (imm << 16) + low))
+    return out
+
+
+def same_target(o, c):
+    if o is None or c is None:
+        return True                       # nothing to compare on one side
+    if o[0] != c[0]:
+        return False
+    ov, cv = o[1], c[1]
+    if isinstance(ov, int) and isinstance(cv, int):
+        if o[0] == 'hi':
+            return ((ov + 0x8000) >> 16) & 0xFFFF == ((cv + 0x8000) >> 16) & 0xFFFF
+        return ov == cv if o[0] == 'j' else (ov & 0xFFFFFFFF) == (cv & 0xFFFFFFFF)
+    return ov == cv
 
 
 def main():
@@ -94,10 +167,10 @@ def main():
     ap.add_argument('--cflags', default='-O2 -G0')
     ap.add_argument('-v', action='store_true')
     a = ap.parse_args()
-    ow, om = original(a.func)
+    ow, om, ot = original(a.func, a.cfile)
     while ow and ow[-1] == 0 and len(ow) > 2 and ow[-2] != 0x03E00008:
-        ow.pop(); om.pop()
-    cw, cm = parse_dump(compile_c(a.cfile, a.gcc, a.aspsx, a.cflags, a.v), a.func)
+        ow.pop(); om.pop(); ot.pop()
+    cw, cm, ct = parse_dump(compile_c(a.cfile, a.gcc, a.aspsx, a.cflags, a.v), a.func)
     n = max(len(ow), len(cw))
     bad = 0
     for k in range(n):
@@ -105,11 +178,13 @@ def main():
         c = cw[k] if k < len(cw) else None
         mask = (om[k] if k < len(om) else 0xFFFFFFFF) & (cm[k] if k < len(cm) else 0xFFFFFFFF)
         ok = o is not None and c is not None and (o & mask) == (c & mask)
-        bad += not ok
-        if a.v or not ok:
+        tok = ok and same_target(ot[k] if k < len(ot) else None, ct[k] if k < len(ct) else None)
+        bad += not tok
+        if a.v or not tok:
             fo = f'{o:08X}' if o is not None else '--------'
             fc = f'{c:08X}' if c is not None else '--------'
-            print(f'{k*4:4X}: {fo} {fc} {"" if ok else "<<"}')
+            why = '' if tok else ('<<' if not ok else f'<< target {ot[k]} vs {ct[k]}')
+            print(f'{k*4:4X}: {fo} {fc} {why}')
     print(f'{a.func} gcc={a.gcc} aspsx={a.aspsx} flags="{a.cflags}": '
           f'{"MATCH" if not bad else f"{bad}/{n} words differ"}')
     sys.exit(1 if bad else 0)
