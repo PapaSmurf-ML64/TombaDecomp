@@ -28,3 +28,25 @@ Verify with `tools/cctest.py src/<file>.c <func>`; commit with
   0x60 bytes).
 - Some splat function boundaries are wrong (asm stops mid-function, e.g.
   func_80042FE4, func_800429EC); fix the split before attempting those.
+
+## Globals that live together must be one struct (agent C, 2026-11-28)
+
+Neighbouring globals that the original accesses as one block must be declared
+as fields of a single struct, not as separate scalar externs. With separate
+externs GCC 2.7.2 assumes stores to them can't alias reads through a struct
+pointer and reorders them; the original never does. Known blocks:
+`D_8009BCA0` (game state: BCA4, BCAA, BCC8 stage, BCCA area, BCD4, BCD8, ...)
+and `D_800A5398` (player object). This alone fixed ~10 functions.
+
+More small tricks:
+- `(&ctx->stack[0] + ctx->sp)` instead of `ctx->stack[ctx->sp]` flips the
+  `addu` operand order.
+- Compare chains need `if (t == A) X; else if (t == B) X;` because `||` becomes
+  a range check.
+- Byte-copy loops: an index counter gives signed `slt`; comparing pointers
+  gives `sltu`.
+- Early-return functions: `if (ok) { ...; return 1; } return 0;`.
+- Read through `u32 v = *p` instead of `u8 v` to avoid a redundant `andi`.
+- Inlined helpers must be written out in full inside the caller.
+- Functions needing their own switch jump tables or rodata initialisers are
+  blocked until rodata is migrated per file (in progress).
