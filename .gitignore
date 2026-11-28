@@ -17,3 +17,4 @@ tools/maspsx/
 *.ld
 undefined_*_auto.txt
 s.tmp
+*.d
