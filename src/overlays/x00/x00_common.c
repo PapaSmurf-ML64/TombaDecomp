@@ -1,6 +1,10 @@
 #include "common.h"
 #include "agentO_obj.h"
 
+extern u16 D_1F8001FC;
+extern u16 D_1F8003C8;
+extern u16 D_1F8003C6;
+
 extern u8 *D_8009B698;
 extern u8 D_80114570[];
 extern u8 D_80114578[];
@@ -65,6 +69,7 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EC608);
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ECAB0);
 
 void func_80113610(OvlObj *);
+void func_8001FFE8(s32);
 void func_800EDEBC(OvlObj *, s32);
 void func_800224FC(s32, s32, s32, s32);
 void func_800200EC(s32, s32);
@@ -134,6 +139,7 @@ void func_800ED788(OvlObj *o) {
     o->unk8C = 0;
 }
 
+/* NONMATCHING notes: same issue as func_800ED87C (byte diff copied into v1 and a2 for signed/unsigned compares); logic otherwise matches. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ED7B4);
 
 extern u8 D_8011465C[];
@@ -193,7 +199,24 @@ void func_800EDB40(OvlObj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EDBEC);
+/* Probably: lift y by an amount depending on sub-type (0x3) and whether |index 0xB0| <= 5. */
+void func_800EDBEC(OvlObj *o) {
+    if (o->unkAD == 0) {
+        if (o->unk3 != 0) {
+            if ((u16)(o->unkB0 + 5) >= 11) {
+                o->y.w += 0x50000;
+            } else {
+                o->y.w += 0x30000;
+            }
+        } else {
+            if ((u16)(o->unkB0 + 5) >= 11) {
+                o->y.w += 0xC0000;
+            } else {
+                o->y.w += 0x80000;
+            }
+        }
+    }
+}
 
 /* Probably: unless flag 0xAD is set, push the actor down by 0x7C000 (gravity step). */
 void func_800EDC80(OvlObj *o) {
@@ -339,11 +362,83 @@ void func_800EE7F0(OvlObj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EE844);
+/* Probably: func_800EE7F0 plus flags 8 (pad 0x10) and 4 (pad 0x40). */
+void func_800EE844(OvlObj *o) {
+    u16 f = o->unk2E & 1;
+    volatile u16 *pad = &D_8009C9D8;
+    volatile u16 *pad2;
+    o->unk2E = f;
+    if (*pad & 0x20) {
+        o->unk2E = 0;
+    } else if (*pad & 0x80) {
+        o->unk2E = 1;
+    } else {
+        o->unk2E = f | 2;
+    }
+    pad2 = &D_8009C9D8;
+    if (*pad2 & 0x10) {
+        o->unk2E |= 8;
+    }
+    if (*pad2 & 0x40) {
+        o->unk2E |= 4;
+    }
+}
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EE8E8);
+/* Probably: like func_800EEA38 but derives 0x2E from up/left/right input and the old facing bit. */
+void func_800EE8E8(OvlObj *o) {
+    volatile u16 *pad = &D_8009C9D8;
+    u16 f = o->unk2E & 1;
+    o->unk2E = f;
+    if (*pad & 0x10) {
+        if (*pad & 0x80) {
+            o->unk2E = 5;
+        } else if (*pad & 0x20) {
+            o->unk2E = 4;
+        } else if (f) {
+            o->unk2E = 7;
+        } else {
+            o->unk2E = 6;
+        }
+    } else {
+        if (*pad & 0x80) {
+            o->unk2E = 3;
+        } else if (*pad & 0x20) {
+            o->unk2E = 2;
+        } else if (f) {
+            o->unk2E = 3;
+        } else {
+            o->unk2E = 2;
+        }
+    }
+}
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EE98C);
+/* Probably: variant of func_800EE8E8 (directional flags from pad input and facing). */
+void func_800EE98C(OvlObj *o) {
+    volatile u16 *pad = &D_8009C9D8;
+    u16 f = o->unk2E & 1;
+    o->unk2E = f;
+    if (*pad & 0x10) {
+        if (*pad & 0x80) {
+            o->unk2E = 5;
+        } else if (*pad & 0x20) {
+            o->unk2E = 4;
+        } else if (f) {
+            o->unk2E = 7;
+        } else {
+            o->unk2E = 6;
+        }
+    } else {
+        if (*pad & 0x80) {
+            o->unk2E = 1;
+        } else if (*pad & 0x20) {
+            o->unk2E = 0;
+        } else if (f) {
+            o->unk2E = 3;
+        } else {
+            o->unk2E = 2;
+        }
+    }
+}
 
 /* Probably: compute 0x2E direction flags from pad input D_8009C9D8 and current facing. */
 void func_800EEA38(OvlObj *o) {
@@ -434,7 +529,24 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F1D90);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F1EF8);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F2940);
+void func_800EA16C(s32, s32, s32, s32);
+
+/* Probably: play sound 0x1C, reset; if flag 0xBE&0x20, play sound 0x3E and spawn two effects at the object. */
+void func_800F2940(OvlObj *o) {
+    func_800200EC(0x1C, 0x7F);
+    D_8009B698[8] = 0;
+    o->unk5 = 3;
+    o->unk6 = 1;
+    o->unkA7 = 0;
+    o->unkAC = 0;
+    o->unk9C = 0;
+    o->unk8C = D_80114638[o->unkB0];
+    if (o->unkBE & 0x20) {
+        func_8001FFE8(0x3E);
+        func_800EA16C(o->unk40->h.i, o->y.h.i, o->unk44->h.i, 0);
+        func_800EA16C(o->unk40->h.i, o->y.h.i, o->unk44->h.i, 0);
+    }
+}
 
 /* Probably: init a 10-frame state (heading by facing) and enter sub-state 3. */
 void func_800F29FC(OvlObj *o) {
@@ -523,7 +635,33 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F5B1C);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F5F94);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F60E0);
+/* Probably: enter a 10-frame heading state, stop all motion, and step x 14 px in the facing direction. */
+void func_800F60E0(OvlObj *o) {
+    s32 a = 0x10;
+    D_8009B698[9] = 0;
+    o->unkAC = 1;
+    o->unk9E = 0;
+    o->unkB2 = 0;
+    o->unk80 = 0;
+    o->unk82 = 0;
+    o->unk30 = 0;
+    o->unk34 = 0;
+    o->unk7C = 0;
+    o->unk7E = 0;
+    o->unk20 = 10;
+    o->unk84 = 0;
+    if (o->unk2E & 1) {
+        a = 0xF0;
+    }
+    o->unk88 = a;
+    o->unk8C = D_80114638[o->unkB0];
+    {
+        Fix32 *p = o->unk40;
+        s32 x = p->h.i;
+        p->h.i = (o->unk2E & 1) ? x + 14 : x - 14;
+    }
+    D_8009E454[0x69] = 0;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F6188);
 
@@ -625,7 +763,20 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FA420);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FA5E0);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FA6D0);
+/* Probably: set HUD animation 0x31; animation frame from 0x84 when 0xB4 > 0x28, else 15. */
+void func_800FA6D0(OvlObj *o) {
+    if (o->unkB4 > 0x28) {
+        s32 fr = (o->unk84 >> 3) & 0xF;
+        *(s16 *)(D_8009B698 + 0x2C) = 0x31;
+        func_800EEF64(o);
+        func_80022A24(o, fr);
+    } else {
+        *(s16 *)(D_8009B698 + 0x2C) = 0x31;
+        func_800EEF64(o);
+        func_80022A24(o, 0xF);
+    }
+    *(s16 *)(D_8009B698 + 0x2E) = *(s16 *)(D_8009B698 + 0x2C);
+}
 
 /* Copy byte 0x88 into word 0x8C. */
 void func_800FA774(u8 *o) {
@@ -857,8 +1008,6 @@ void func_80103390(OvlObj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80103420);
 
-void func_8001FFE8(s32);
-
 /* Probably: play sound 9, set animation 0xD, spawn effect 2 at the object, advance sub-state. */
 void func_80103744(OvlObj *o) {
     o->unk20 = 0;
@@ -891,11 +1040,19 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80104028);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80104118);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801041F0);
-
-extern u16 D_1F8001FC;
-extern u16 D_1F8003C8;
-extern u16 D_1F8003C6;
+/* Probably: on button press, choose HUD animation 0xF (pad 0x40 held) or 0xE and enter sub-state 7 = 2. */
+void func_801041F0(OvlObj *o) {
+    if ((D_1F8001FC & D_1F8003C8) || (D_1F8001FC & D_1F8003C6)) {
+        if (*(volatile u16 *)&D_8009C9D8 & 0x40) {
+            *(s16 *)(D_8009B698 + 0x2C) = 0xF;
+        } else {
+            *(s16 *)(D_8009B698 + 0x2C) = 0xE;
+        }
+        o->unk9C = 0;
+        o->unk7E = 0;
+        o->unk7 = 2;
+    }
+}
 
 /* Probably: if a button (mask D_1F8001FC) is pressed/held, set HUD 0x2C = 15 and sub-state 7 = 2. */
 void func_8010427C(OvlObj *o) {
@@ -1098,7 +1255,27 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010ABD0);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010B058);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010B208);
+extern u8 D_8009C618;
+extern s32 D_8009BCEC;
+extern u16 D_1F8003C4;
+void func_8010B058(void);
+
+/* Probably: on button press start an action (state 2/0); returns 1 if started. */
+s16 func_8010B208(OvlObj *o) {
+    s32 r = 0;
+    if (D_1F8001FC & D_1F8003C6) {
+        D_8009C618 = 0;
+        func_8010B058();
+        if ((D_8009BCEC & 0x40) && (*(volatile u16 *)&D_8009C9D8 & D_1F8003C4)) {
+            o->unkA7 = 1;
+        }
+        r++;
+        o->unk9C = 1;
+        o->unk5 = 2;
+        o->unk6 = 0;
+    }
+    return r;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010B2C0);
 
@@ -1211,6 +1388,9 @@ extern u8 D_8009C980;
 /* NONMATCHING notes: original copies o into a1 and a2 and keeps speed in a0 (looks like an inlined helper); not reproduced. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8011068C);
 
+extern u8 D_8009C981;
+
+/* NONMATCHING notes: like func_8011068C, original moves o to a1 and keeps the acceleration in a0; not reproduced. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8011070C);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801107AC);
@@ -1219,7 +1399,29 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801108E0);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80110A64);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80110BD0);
+void func_801108E0(OvlObj *);
+void func_80110A64(OvlObj *);
+
+/* Probably: per-subtype update, then count down lifetime 0x22 (deactivate-ish flag at 0) and refresh it on hit (0x6A). */
+void func_80110BD0(OvlObj *o) {
+    switch (o->unk3) {
+    case 0:
+        func_801108E0(o);
+        break;
+    case 1:
+        func_80110A64(o);
+        break;
+    }
+    if (o->unk22 != 0) {
+        if (--o->unk22 <= 0) {
+            o->unk0 = 1;
+        }
+    }
+    if (o->unk6A) {
+        o->unk6A = 0;
+        o->unk22 = 3;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80110C6C);
 
