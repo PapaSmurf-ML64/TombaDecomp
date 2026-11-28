@@ -165,16 +165,12 @@ u8 func_80042978(u8 *a0) {
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800429EC);
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80042A40);
-
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80042C20);
 
 /* NONMATCHING notes: close; target keeps obj in $a0 for the early-out store and moves it to $s0 later */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80042F20);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80042FE4);
-
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80042FF0);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800431CC);
 
