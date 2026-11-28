@@ -98,6 +98,15 @@ typedef struct SPlayer {
 } SPlayer;
 extern SPlayer D_800A5398;
 
+/* Current task context (*0x1F8001D4, partial view). */
+typedef struct STask {
+    u8 pad0[0x4C];
+    u16 unk4C;   /* 0x4C: probably "exit requested" */
+    u16 unk4E;   /* 0x4E: step */
+} STask;
+extern STask *D_1F8001D4;
+extern u16 D_1F8001FC; /* pad buttons pressed */
+
 extern void func_80022A24(SObj *obj, s16 n);
 extern void func_80018C40(void *p);
 

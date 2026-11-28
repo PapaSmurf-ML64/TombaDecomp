@@ -1,0 +1,37 @@
+# Overlay `optsub00` (options screen)
+
+Loads at 0x800E7388 (id word 0x34). Options menu pages: sprite lists drawn
+with func_800E7F74, text via func_800E8B6C, title bounce animation.
+
+## Structures
+- Sprite lists: arrays of 16-byte entries (`s16` x first), terminated by
+  x == -1 (D_800EA2EC, D_800E9EE4, per-page table D_800EA2A4[]).
+- `OptText` (local in optsub00.c): draw request {x, y, kind, pad, data,
+  font, extra} passed to func_800E8B6C(t, 0, 1, mode).
+- Title bounce state: D_800EA36C..D_800EA37C (s16 every 4 bytes; 0x370 =
+  current offset, 0x378 = amplitude, 0x37C = phase).
+- Task context `STask` (*0x1F8001D4) step at +0x4E, exit flag +0x4C; pad
+  buttons D_1F8001FC (0x2000 back, 0x4000 select).
+
+## Functions
+| func | status | notes |
+|---|---|---|
+| func_800E7960 | matched | page 1 task |
+| func_800E7D5C | matched | install handler table |
+| func_800E7D74 | matched | |
+| func_800E7DA4 | matched | reset title bounce |
+| func_800E7DDC | matched | title bounce + draw |
+| func_800E7EB0/7EFC/7F40 | matched | redraw pages 0/1/2 |
+| func_800E8570 | matched | draw page 1 |
+| func_800E8814 | asm | prologue scheduling only (6 words) |
+| func_800E889C/8908/8964/89CC | matched | text helpers |
+| func_800E82F4 | asm | scratchpad primitive build, not attempted |
+| others | asm | larger / not attempted |
+
+## Matching notes
+- GetTPage results passed to a s16 parameter: keep the result in an `s32`
+  and cast at each call (`(s16)tpage`) -- gives the per-loop `sll 16`.
+- Sprite loops: `s16 *q = p; p += 8; f(q, ...)` reproduces the
+  increment-before-call order.
+- An implicit-int callee with a s16 parameter still needs `(s16)` on a
+  negated argument.
