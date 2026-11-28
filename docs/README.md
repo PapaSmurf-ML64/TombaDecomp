@@ -9,3 +9,16 @@
 Code itself is documented inline: every decompiled function gets a short
 comment saying what it does, and struct fields get names/comments as they
 become understood (`unkXX` until then).
+
+
+## Overlay verification
+
+Run `make overlays` to check each overlay with a configuration in `overlays/`.
+The target uses the generated linker scripts and compares each built binary
+against the SHA-1 recorded in its YAML file. The command needs GNU awk for
+symbol extraction. Run `make` separately to verify the main executable.
+
+Overlay functions can share addresses across different images. Compare
+individual instructions against the assembly under the corresponding
+`asm/overlays/<name>/` directory and use the linked overlay checksum to
+verify the complete image.
