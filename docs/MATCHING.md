@@ -65,3 +65,17 @@ main_80057C74 its range (0x80014DD4-0x8001573C) fails to link: rodata used by
 several functions in a file isn't migrated, and splat only emits
 INCLUDE_RODATA stubs when it generates a new C file. Converting such a file
 needs those INCLUDE_RODATA lines added by hand, in address order.
+
+## Switches and jump tables (agent C2, 2026-11-28)
+
+Jump tables emitted from C now link byte-for-byte in files that own their
+rodata (see "Rodata ownership").
+- Case bodies are emitted in source order: order them by the asm label order,
+  not the jump-table order.
+- `slti x,3; bltz x` on an unsigned field is a `switch` whose cases 0-2 share
+  one body, not an `if`.
+- GCC merges identical case bodies/tails; when the original keeps them
+  separate, that function is usually a NONMATCHING candidate.
+- Read-modify-write on a global wants a pointer temp: `u32 *p = &G; *p |= x;`.
+- Structs passed by value matched with locals declared in reverse order.
+- A 2-byte-aligned struct of halfword pairs makes struct copies use lwl/lwr.
