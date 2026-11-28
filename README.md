@@ -5,7 +5,7 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 ## Status
 
 <!-- STATUS-BEGIN -->
-Game code: **318/737 functions**, **32656/282564 bytes (11.56%)** decompiled.
+Game code: **322/737 functions**, **33808/282564 bytes (11.96%)** decompiled.
 
 | File | Functions | Bytes |
 |------|-----------|-------|
@@ -21,7 +21,7 @@ Game code: **318/737 functions**, **32656/282564 bytes (11.56%)** decompiled.
 | `src/main_8003B860.c` | 8/17 | 24.03% |
 | `src/main_8003CE18.c` | 44/54 | 36.14% |
 | `src/main_8003FC18.c` | 19/26 | 52.59% |
-| `src/main_8004117C.c` | 63/179 | 9.75% |
+| `src/main_8004117C.c` | 67/179 | 10.99% |
 | `src/main_80057C74.c` | 4/26 | 1.73% |
 
 PsyQ 3.7 library code (~112 KB, 0x8005B38C onward) is identified by signature and excluded from the percentage.

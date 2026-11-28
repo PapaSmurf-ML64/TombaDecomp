@@ -9,7 +9,7 @@ s16 func_80044B0C(void *, s32, s32, s32);
 s16 func_80043740(void *, s32, s32, s32);
 extern u8 D_8009C62B;
 void func_80053BB4(void *, void *);
-void func_80051C98(void *, void *);
+s32 func_80051C98(u8 *, u8 *);
 extern u8 D_800A5398;
 extern u8 D_800A5399;
 extern u8 D_800A539A;
@@ -23,7 +23,7 @@ extern s8 D_8009C618;
 extern u8 D_8009BCA7;
 extern s16 D_800B0778;
 extern u8 D_800B0770;
-void func_8004E468(void *);
+void func_8004E468(u8 *);
 extern u8 *D_1F800164;
 extern u16 D_1F80019E;
 void SetDrawMode(void *, s32, s32, s32, void *);
@@ -46,7 +46,10 @@ typedef struct {
     u8 *models[1];
 } ModelList;
 extern GteMatrix D_1F800000, D_1F8000C0;
-extern GteSVec D_1F800060;
+extern GteSVec D_1F800060, D_1F800068;
+extern GteMatrix D_1F800020, D_1F800090;
+void RotMatrix(void *, void *);
+void func_800279E8(void *, void *);
 extern ModelList D_800B00F8;
 void func_80024AEC(void *);
 void SetRotMatrix(void *);
@@ -57,6 +60,25 @@ void func_8011F5C4(void *, void *);
 void MulMatrix0(void *, void *, void *);
 void func_80026E48(void *, void *, void *, void *, s32);
 void SetSprt(void *);
+typedef struct {
+    u8 unk0[0x14];
+    s16 tpage;
+    u8 unk16[0x4A];
+} DrawEnvBuf; /* PsyQ DRAWENV (0x5C) plus slack */
+typedef struct {
+    s16 x, y;
+} Pos16;
+void GetDrawEnv(void *);
+void func_8004F24C(s16, s32);
+void func_8004E590(void *, s32, s32);
+void func_8004E714(void *, s32, s32);
+void func_8004E900(void *, s32, s32, s32);
+void func_8004ED80(void *, s32, s32);
+void func_8004EB10(void *, s32, s32, s32, s32);
+extern u8 D_8009BCF8;
+extern s16 D_8007EC68[];
+extern s16 D_8007EC5E[]; /* y of slot positions; x is the halfword before */
+extern u8 D_800B07C8[];
 typedef struct {
     u8 tag[3];
     u8 len;
@@ -70,6 +92,9 @@ typedef struct {
     s16 unk0;
     s16 off;
 } SprFrameRef;
+typedef struct {
+    s32 x, y, z;
+} Vec3W;
 void func_80027600(void *, void *);
 s32 func_8002296C(s16, s16);
 s32 func_8002293C(s16, s16);
@@ -202,7 +227,28 @@ void func_80042104(u8 *src, s16 *pos, s16 a2, s16 a3, u8 *parent) {
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80042204);
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80042478);
+/* Spawns a child object (class 4, kind 3) of the given type at pos (16.16 from s16 x/z/y at
+ * +2/+6/+0xA), saves its initial position words (+0x10..+0x18) into +0x30..+0x38 and links it
+ * from parent+0x94. */
+void func_80042478(parent, type, param, pos, a4, a5) u8 *parent; s16 type; s16 param; s16 *pos; u16 a4; u16 a5; {
+
+    u8 *o = func_80018504();
+    if (o != NULL) {
+        o[0] = 4;
+        o[2] = 3;
+        o[3] = type;
+        o[0xC] = param | 0x80;
+        o[0xF] = D_8007E6E4[D_8007E61C[type]][3];
+        S16(o, 0x2E) = 0;
+        *(s32 *)PTR(o, 0x40) = pos[1] << 16;
+        *(s32 *)(o + 0x14) = pos[3] << 16;
+        *(s32 *)PTR(o, 0x44) = pos[5] << 16;
+        *(Vec3W *)(o + 0x30) = *(Vec3W *)(o + 0x10);
+        S16(o, 0x80) = a4;
+        S16(o, 0x82) = a5;
+        PTR(parent, 0x94) = o;
+    }
+}
 
 /* Dispatch to a stage-overlay routine depending on D_8009BCC8 (probably current stage/area id). */
 void func_80042598(void) {
@@ -554,6 +600,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004D448);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004D5F0);
 
+/* NONMATCHING notes: matrix render helper (RotMatrix(o+0x84..) x D_1F800090, offset -0xA0/+0x78/+0x220, func_800279E8); target issues MulMatrix0 arg moves before the position-vector stores (regalloc shares s0/s2), not reproduced. */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004D7E0);
 
 /* Like func_8004D1A0 but the model has its own rotation: local matrix = view (D_1F8000C0) x
@@ -651,6 +698,7 @@ void func_8004E3EC(void) {
     }
 }
 
+/* NONMATCHING notes: HUD draw (GetDrawEnv tpage -> func_8004F24C, HUD parts, 3 item slots via func_8004EB10). Matches exactly when slot positions are `extern Pos16 D_8007EC5C[]`, but that symbol is not defined for the linker (needs a symbol_addrs entry D_8007EC5C). */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004E468);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004E590);
@@ -697,7 +745,34 @@ void func_8004F2CC(u8 *o, s16 x, s16 y, u16 idx) {
     D_1F800164 += 0x14;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004F3DC);
+/* Multi-part version of func_8004F2CC: frame idx of bank o+0x18 is {count, offset} and points at
+ * count consecutive 16-byte part records, each emitted as a semi-transparent SPRT. */
+void func_8004F3DC(u8 *o, s16 x, s16 y, u16 idx) {
+    SprtPrim *p;
+    u8 *f;
+    s32 n;
+    SprFrameRef *t = *(SprFrameRef **)(o + 0x18);
+    t += idx;
+    f = PTR(o, 0x18) + t->off;
+    n = t->unk0;
+    do {
+        p = (SprtPrim *)D_1F800164;
+        SetSprt(p);
+        p->code |= 1;
+        SetSemiTrans(p, 0);
+        p->x = x + (s8)f[0xE];
+        p->y = y + (s8)f[0xF];
+        p->u = f[0];
+        p->v = f[1];
+        p->w = f[0xA];
+        p->h = f[0xB];
+        p->clut = A16(f, 2);
+        n--;
+        f += 0x10;
+        AddPrim(D_1F8001E0 + 4, p);
+        D_1F800164 += 0x14;
+    } while (n != 0);
+}
 
 /* Allocate a TILE primitive (code 0x60) with colour r,g,b and the given rect, add to OT slot 1. */
 void func_8004F510(TileRect *rect, u8 r, u8 g, u8 b) {
@@ -797,7 +872,38 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80051804);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80051A18);
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80051C98);
+/* Overlap test of a against solid b; on contact pushes a out along x to b's left or right edge,
+ * sets a+0xA6 to the side (2 = left, 3 = right) and returns 2; returns 0 if no contact. */
+s32 func_80051C98(u8 *a, u8 *b) {
+    s32 pad[1];
+    u16 bw, aw, sw;
+    u16 dx;
+    s16 be, ae;
+    s16 d;
+    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
+        return 0;
+    }
+    dx = A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2);
+    bw = A16(b, 0x6C);
+    aw = A16(a, 0x6C);
+    sw = bw + aw;
+    be = S16(b, 0x6E);
+    ae = S16(a, 0x6E);
+    if ((u16)(dx + sw) > be + ae) {
+        return 0;
+    }
+    if ((u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(b, 0x70) + A16(a, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
+        return 0;
+    }
+    if ((s16)dx < 0) {
+        d = -sw;
+    } else {
+        d = (be - bw) + (ae - aw);
+    }
+    A16(PTR(a, 0x40), 2) = A16(PTR(b, 0x40), 2) + d;
+    a[0xA6] = d < 0 ? 2 : 3;
+    return 2;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80051DA4);
 
@@ -848,6 +954,7 @@ void func_80052350(u8 *a, u8 *b) {
     }
 }
 
+/* NONMATCHING notes: side-classifying overlap test (returns -1 / 0,1 by x side / 2,3 by z side, clears D_1F80019E); logic and branch layout match, temp register copies (t1..t4) differ. */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8005242C);
 
 /* Bounding-box overlap test between two objects (Y within +-45 via 0x44->+2, X via 0x40->+2 and half-widths 0x6C/0x6E, Z via 0x16 and 0x70/0x72). On overlap clears D_1F80019E and returns 1 if a is right of b (else 0); -1 if no overlap. */
@@ -1083,7 +1190,39 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80056284);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80056498);
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800566E4);
+/* Push-out variant of func_80051C98 where a's x extent is (0x6E - 0x6C) (like func_80056D24);
+ * side stored in a+0x9D. Returns 2 on contact, 0 otherwise. */
+s32 func_800566E4(u8 *a, u8 *b) {
+    s8 pad[1];
+    u16 aw, bw, sw;
+    u16 dx;
+    u16 ae;
+    s16 be;
+    s16 d;
+    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
+        return 0;
+    }
+    dx = A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2);
+    aw = A16(a, 0x6C);
+    bw = A16(b, 0x6C);
+    sw = bw + (A16(a, 0x6E) - aw);
+    be = S16(b, 0x6E);
+    if ((u16)(dx + sw) > be + S16(a, 0x6E)) {
+        return 0;
+    }
+    ae = A16(a, 0x72);
+    if ((u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(b, 0x70) + (u16)(ae - A16(a, 0x70)))) > (s16)ae + S16(b, 0x72)) {
+        return 0;
+    }
+    if ((s16)dx < 0) {
+        d = -sw;
+    } else {
+        d = aw + (be - bw);
+    }
+    A16(PTR(a, 0x40), 2) = A16(PTR(b, 0x40), 2) + d;
+    a[0x9D] = d < 0 ? 2 : 3;
+    return 2;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80056804);
 
