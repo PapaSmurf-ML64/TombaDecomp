@@ -28,6 +28,9 @@ extern u8 *D_1F800164;
 extern u16 D_1F80019E;
 void SetDrawMode(void *, s32, s32, s32, void *);
 void AddPrim(void *, void *);
+extern s16 D_1F8001C6, D_1F800256, D_1F800248;
+extern void **D_1F800228, **D_1F80026C;
+void func_80045EFC(void *);
 #define A16(p, o) (*(u16 *)((u8 *)(p) + (o)))
 #define S16(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define PTR(p, o) (*(u8 **)((u8 *)(p) + (o)))
@@ -40,6 +43,19 @@ typedef struct {
     u8 r, g, b, code;
     s16 x, y, w, h;
 } TilePrim;
+/* Inlined object box overlap test (same as func_80052624 but returns 0/1). */
+static inline s16 obj_overlap(u8 *a, u8 *b) {
+    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
+        return 0;
+    }
+    if ((u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) + (A16(a, 0x6C) + A16(b, 0x6C))) > S16(a, 0x6E) + S16(b, 0x6E)) {
+        return 0;
+    }
+    if ((u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
+        return 0;
+    }
+    return 1;
+}
 s16 func_80051284(void *, void *);
 void func_800229FC(void *);
 extern u8 *D_1F8001E0;
@@ -404,7 +420,27 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004C258);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004CC84);
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004CFE0);
+/* Runs func_80045EFC over a queue of pointers. First pass (D_1F8001C6 == 0) drains the queue at
+ * D_1F800228/D_1F800248 while recording its start/count in D_1F80026C/D_1F800256; later passes replay
+ * the recorded list. */
+void func_8004CFE0(void) {
+    if (D_1F8001C6 != 0) {
+        s32 n = D_1F800256;
+        void **q = D_1F80026C;
+        while (n != 0) {
+            func_80045EFC(*q++);
+            n--;
+        }
+    } else {
+        D_1F800256 = D_1F800248;
+        D_1F80026C = D_1F800228;
+        while (D_1F800248 != 0) {
+            void *e = *D_1F800228++;
+            D_1F800248--;
+            func_80045EFC(e);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004D0C0);
 
@@ -553,7 +589,16 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80051DA4);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80051EE0);
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80052100);
+/* Clears b+0x69, then on overlap: unless b's type (+2) is 0x26 set a+0xA0 = 4; set b+0x69 = 1. */
+void func_80052100(u8 *a, u8 *b) {
+    b[0x69] = 0;
+    if (obj_overlap(a, b)) {
+        if (b[2] != 0x26) {
+            a[0xA0] = 4;
+        }
+        b[0x69] = 1;
+    }
+}
 
 /* NONMATCHING notes: inlined overlap test; target keeps explicit 0/1 branches where GCC emits slt/xori */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800521E0);
@@ -578,21 +623,9 @@ void func_800522D4(u8 *a0, u8 *a1) {
 }
 
 /* Overlap test between a and b (same box test as func_80052624); on hit sets a+0x6A=1 and puts b into state 4/2 (probably "hit/collected"). */
-static inline s16 overlap_80052350(u8 *a, u8 *b) {
-    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
-        return 0;
-    }
-    if ((u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) + (A16(a, 0x6C) + A16(b, 0x6C))) > S16(a, 0x6E) + S16(b, 0x6E)) {
-        return 0;
-    }
-    if ((u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
-        return 0;
-    }
-    return 1;
-}
 
 void func_80052350(u8 *a, u8 *b) {
-    if (overlap_80052350(a, b)) {
+    if (obj_overlap(a, b)) {
         a[0x6A] = 1;
         b[0] = 4;
         b[4] = 2;
@@ -862,7 +895,26 @@ void func_80056CD4(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80056D24);
+/* Box overlap variant where a's extents are (0x6E-0x6C) / (0x72-0x70); probably a one-sided hitbox. */
+static inline s16 obj_overlap_56D24(u8 *a, u8 *b) {
+    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
+        return 0;
+    }
+    if ((u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) + (A16(b, 0x6C) + (A16(a, 0x6E) - A16(a, 0x6C)))) > S16(b, 0x6E) + S16(a, 0x6E)) {
+        return 0;
+    }
+    if ((u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(b, 0x70) + (A16(a, 0x72) - A16(a, 0x70)))) > S16(a, 0x72) + S16(b, 0x72)) {
+        return 0;
+    }
+    return 1;
+}
+
+/* On overlap (see obj_overlap_56D24) sets b+0x68 = 1. */
+void func_80056D24(u8 *a, u8 *b) {
+    if (obj_overlap_56D24(a, b)) {
+        b[0x68] = 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80056E00);
 
