@@ -1,4 +1,6 @@
 #include "common.h"
+extern u16 D_1F80016A, D_1F80016E, D_1F8000F2;
+extern u8 D_8009BCCE, D_8009C10E, D_8009BCA7, D_8009BCA6, D_8009BCAA;
 extern void func_8002ABC0(u8 *);
 #include "agentA_obj.h"
 extern ObjA D_800A5398;
@@ -154,7 +156,32 @@ void func_8002CB58(u8 *o) {
     func_8002AD74(o);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002CC20);
+/* Probably the "near the camera target" check: clears +0x44, decays D_1F8000E6, runs func_8002A798/func_8002A480, then if the object is within range of the camera (D_1F80016A/D_1F80016E) or flagged in +0x44 sets +3 (unless D_8009BCCE == 3 or D_8009C10E == 0xFF) and clears D_8009BCA6/A7/AA. */
+void func_8002CC20(u8 *o) {
+    *(u16 *)(o + 0x44) = 0;
+    if (D_1F8000E6 != 0) {
+        if (D_1F8000E6 > 0) {
+            D_1F8000E6 -= 2;
+            if (D_1F8000E6 < 0) D_1F8000E6 = 0;
+        } else {
+            D_1F8000E6 += 2;
+            if (D_1F8000E6 > 0) D_1F8000E6 = 0;
+        }
+    }
+    func_8002A798(o);
+    func_8002A480(o);
+    if ((u16)(*(u16 *)(*(u8 **)(o + 0x34) + 2) - D_1F80016A + 0x8C) < 0x118 || (*(u16 *)(o + 0x44) & 3)) {
+        if ((u16)(D_1F8000F2 - D_1F80016E + 0xB4) < 0x168 || (*(u16 *)(o + 0x44) & 0xC)) {
+            o[3] = 1;
+            if (D_8009BCCE == 3 || D_8009C10E == 0xFF) {
+                o[3] = 0;
+            }
+            D_8009BCA7 = 0;
+            D_8009BCA6 = 0;
+            D_8009BCAA = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002CD7C);
 

@@ -9,8 +9,8 @@ extern void func_80032374(u8 *);
 extern void func_800330EC(u8 *);
 extern void func_80018780(u8 *);
 extern u8 *func_800183E4(void);
-typedef struct { u8 pad0[0x10]; s32 x, y, z; } PlayerPosA;
-extern PlayerPosA D_800A5398; /* player object */
+#include "agentA_obj.h"
+extern ObjA D_800A5398; /* player object */
 
 extern u16 D_8009BCC8;
 extern void func_8011BB54(void);

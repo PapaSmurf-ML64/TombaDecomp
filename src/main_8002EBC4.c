@@ -130,6 +130,7 @@ void func_8002F7C8(u8 *obj) {
     D_8007C848[obj[3]](obj);
 }
 
+/* NONMATCHING notes: type-0x13 child sprite spawn (mode a1 s16, param a2); first branch matches, second is 4 words off: GCC schedules the +0x1E store after the D_1F8002D8 load. */
 INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_8002F804);
 
 /* Clears D_8009C377 and runs the player's per-type routine (overlay code) selected by player type +2. */
@@ -344,4 +345,57 @@ void func_800324B4(ObjA *o) {
 
 INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_800325C0);
 
-INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_800327D8);
+/* Object that follows the player (state +6: 0 init with a 60-frame timer, 1 run): fades priority +0x6B in/out with the timer, then sticks to the player's position offset by facing. */
+void func_800327D8(ObjA *o) {
+    s16 t;
+    u8 u;
+    u8 v;
+    s16 v2;
+    switch (o->unk6) {
+    case 0:
+        o->unk24 = D_8007D2E8[0].tbl[0];
+        func_800229FC((u8 *)o);
+        o->unk20 = 0x3C;
+        o->unk6++;
+    case 1:
+        func_80022A50((u8 *)o);
+        o->unk20--;
+        o->unk1 = D_800A5398.unk1;
+        t = o->unk20;
+        if (t > 0x20) {
+            u = o->unk6B;
+            if (u < 0x7F) {
+                v = u + 8;
+            } else {
+                v = u;
+            }
+        } else if (t < 0) {
+            o->unk6B = 0;
+            o->unk4 = 2;
+            goto pos;
+        } else {
+            v = o->unk6B;
+            if (v != 0) {
+                v -= 8;
+            } else {
+                v = 0;
+            }
+        }
+        o->unk6B = v;
+    pos:
+        {
+            s32 b = ((s16 *)D_800A5398.unk40)[1];
+            s16 *q = (s16 *)o->unk40;
+            if (D_800A5398.unk2E & 1) {
+                v2 = b + 4;
+            } else {
+                v2 = b - 4;
+            }
+            q[1] = v2;
+        }
+        ((s16 *)&o->y)[1] = ((s16 *)&D_800A5398.y)[1] - 8;
+        ((s16 *)o->unk44)[1] = ((s16 *)D_800A5398.unk44)[1];
+        o->unkF = D_800A5398.unkF - 1;
+        break;
+    }
+}
