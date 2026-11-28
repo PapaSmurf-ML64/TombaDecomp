@@ -640,11 +640,25 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FB114);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FB38C);
 
-extern u8 D_1F8001A4;
+/* D_1F8001A4 has no linker symbol in the overlays, so index the scratchpad base. */
+extern u8 D_1F800000[];
 void func_80020C00(s32);
 void func_80020DDC(s32);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FB464);
+/* Probably: when the counter 0x98 changes, mirror it to the HUD/game state; at <= 0 trigger game over. */
+void func_800FB464(OvlObj *o) {
+    if (D_1F800000[0x1A4] == 0 && o->unk9A != o->unk98) {
+        o->unk9A = o->unk98;
+        D_8009B698[8] = 1;
+        D_8009BCA0.unk38 = o->unk98;
+        if (o->unk98 <= 0) {
+            D_8009BCA0.unkA = 1;
+            D_8009BCA0.unk0 = 1;
+            func_80020C00(0);
+            func_80020DDC(3);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FB4EC);
 
