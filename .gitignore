@@ -18,3 +18,4 @@ tools/maspsx/
 undefined_*_auto.txt
 s.tmp
 *.d
+tools/ext/
