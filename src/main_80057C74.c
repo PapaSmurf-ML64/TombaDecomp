@@ -124,7 +124,33 @@ void func_8005A508(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_8005A660);
+extern u8 D_8009BCE9;
+
+/* Spawn flagged objects from the previous area and the stage's shared list. */
+void func_8005A660(Obj *obj) {
+    if (D_8009BCE9 == 1 && (s8)obj->unkE > 0) {
+        u8 ***entries = D_8007F0C8[D_8009BCC8];
+        u8 *entry;
+        s16 shared;
+        s32 flag;
+
+        for (entry = *entries[(D_8009BCCA - 1) & 7]; entry[2] < 0xFF; entry += 0x10) {
+            if ((s8)entry[0] < 0) {
+                func_8005AA98(entry, -1);
+            }
+        }
+        shared = D_8007B294[D_8009BCC8];
+        if (D_8007B294[D_8009BCC8] >= 0x10) {
+            shared = 0xF;
+        }
+        for (entry = *entries[shared]; entry[2] < 0xFF; entry += 0x10) {
+            flag = entry[0xF] >> 2;
+            if (!func_80023608(flag) && (s8)entry[0] == -D_8009BCCA) {
+                func_8005AA98(entry, flag);
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_8005A7E0);
 
@@ -132,8 +158,20 @@ INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_8005AA98);
 
 INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_8005AF70);
 
-/* NONMATCHING notes: init-once (stage/area copy); GCC hoists the state reload above the stage store */
-INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_8005B1A4);
+/* Cache the current stage and area, then initialize the objects once. */
+void func_8005B1A4(u8 *obj) {
+    if (obj[4] == 0) {
+        u8 state;
+        u16 area;
+
+        *(u16 *)(obj + 0xC) = D_8009BCC8;
+        state = *(u8 *)(obj + 4);
+        area = D_8009BCCA;
+        obj[4] = state + 1;
+        obj[0xE] = area;
+        func_8005B1F8();
+    }
+}
 
 /* Identical copy of func_8005A508. */
 void func_8005B1F8(void) {
