@@ -14,7 +14,6 @@ extern void func_80025C14();
 typedef struct { s32 w[8]; } Blk32;
 extern Blk32 D_1F8000F8;
 extern u8 D_800B07CC[];
-extern u8 *func_800183E4(void);
 extern u8 *D_8007C110[];
 extern u16 D_8009C62C[];
 extern Unk53DC *D_800A53D8;
@@ -60,7 +59,6 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_800230BC);
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80023168);
 
-typedef struct { s16 x, y; } SVec2;
 /* Returns func_80023168(dx,dy) for two packed points, or 0 if they are equal (probably an angle). */
 s32 func_8002331C(SVec2 a, SVec2 b)
 {
@@ -341,7 +339,6 @@ extern u16 D_800A5430, D_800A5432;
 extern void *D_800B078C;
 extern u8 D_800121C8[];
 extern void func_80031124(s32, s32);
-extern s32 func_8001FFE8(s32);
 /* Add D_8009C3E8 to a counter (capped at 16), play sound 10 and mirror the value; returns D_8009BCD8. */
 u8 func_80029B20(void)
 {

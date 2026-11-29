@@ -37,7 +37,6 @@ typedef struct STypeAttr {
     s16 pad6;
     void **anims;
 } STypeAttr;
-extern SObj *func_800307AC(s32 a, s32 b, SPos *pos);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E7E70);
 

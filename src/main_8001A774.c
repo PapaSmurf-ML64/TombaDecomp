@@ -36,7 +36,6 @@ extern s32 func_80020EEC(s32, s32);
 extern void func_80021D70(s32);
 extern void func_80021340(void);
 extern void func_80017154(s32, void *);
-extern s32 func_8001FFE8(s32);
 extern void func_8006E048(void);
 extern void SsEnd(void);
 extern void SpuSetKey(s32, s32);
@@ -51,17 +50,14 @@ extern void SpuSetReverbModeParam(void *);
 extern void SpuSetReverb(s32);
 extern void SpuSetReverbDepth(void *);
 extern void SpuSetReverbVoice(s32, s32);
-extern s32 func_8002299C(s16, s16), func_8002293C(s16, s16), func_8002296C(s16, s16), func_800229CC(s16, s16);
 extern s32 func_8001FF28(s32);
 extern s16 D_800A3030[];
-extern u8 *func_800183E4(void);
 extern s16 SsUtKeyOffV(s16);
 extern s16 D_800A2790, D_8009B074, D_8009B078;
 typedef struct { u8 pad0[0x4A]; u16 unk4A; u16 unk4C; u16 unk4E; } Ctx1D4;
 extern Ctx1D4 *D_1F8001D4;
 extern u8 D_1F8001CF;
 extern void func_8001758C(void);
-extern s32 func_80020058(s32, s32);
 extern u8 D_800778E4[], D_800778E5[];
 extern Frame8 *D_80077AEC[];
 typedef struct { s32 a, b; } IntPair;
@@ -549,7 +545,7 @@ void func_800224FC(u8 a, s16 b, s16 c, s16 d)
 }
 
 /* Linear congruential RNG (seed*0x41C64E6D+12345), returns 16-bit value. */
-u32 func_80022570(void) { D_1F800200 = D_1F800200 * 0x41C64E6D + 0x3039; return (D_1F800200 / 65536) & 0xFFFF; }
+u16 func_80022570(void) { D_1F800200 = D_1F800200 * 0x41C64E6D + 0x3039; return (D_1F800200 / 65536) & 0xFFFF; }
 
 /* Move actor X and Y by velocity table entry i. */
 void func_800225B0(Actor *a, u16 i)
@@ -642,16 +638,16 @@ void func_80022908(Actor *a) { a->unk40->unk0 += a->unk7C << 8; }
 void func_80022924(Actor *a) { a->unk14 += a->unk7E << 8; }
 
 /* (sin-ish table[a] * b) >> 12. */
-s32 func_8002293C(s16 a, s16 b) { return (D_8007D788[a] * b * 16) >> 16; }
+s16 func_8002293C(s16 a, s16 b) { return (D_8007D788[a] * b * 16) >> 16; }
 
 /* (table D_8007DB88[a] * b) >> 12. */
-s32 func_8002296C(s16 a, s16 b) { return (D_8007DB88[a] * b * 16) >> 16; }
+s16 func_8002296C(s16 a, s16 b) { return (D_8007DB88[a] * b * 16) >> 16; }
 
 /* (table D_8007D988[a] * b) >> 12. */
-s32 func_8002299C(s16 a, s16 b) { return (D_8007D988[a] * b * 16) >> 16; }
+s16 func_8002299C(s16 a, s16 b) { return (D_8007D988[a] * b * 16) >> 16; }
 
 /* (table D_8007DB88[a] * b) >> 12. */
-s32 func_800229CC(s16 a, s16 b) { return (D_8007DB88[a] * b * 16) >> 16; }
+s16 func_800229CC(s16 a, s16 b) { return (D_8007DB88[a] * b * 16) >> 16; }
 
 /* Set animation frame id (unk2C) from the current frame entry. */
 void func_800229FC(Actor *a) { a->unk2C = a->unk24->unk6 & 0x3FFF; }

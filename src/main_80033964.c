@@ -4,7 +4,6 @@
 
 extern s32 D_8007D6A0;
 extern u8 *D_8009C974; /* current script bytecode */
-extern u16 func_80022570(void);
 typedef struct { s16 vx, vy, vz, pad; } AgentC_SVECTOR;
 extern s32 RotTransPers(AgentC_SVECTOR *, s32 *, s32 *, s32 *);
 extern u8 *D_1F800354;
@@ -21,7 +20,6 @@ extern void func_800346A8(u8 *);
 extern u8 D_800A5435;
 extern void func_80034C14(u8 *);
 extern void func_800186E0(u8 *);
-extern void func_80022E44(u8 *);
 extern s8 D_800A547B;
 extern u8 D_800A545F;
 extern ScriptObj D_800A5398; /* player */
@@ -56,7 +54,6 @@ void func_80033FB0(u8 *obj) {
     }
 }
 
-extern SpawnObj *func_80018474(void);
 extern void func_80031124(s32, s32);
 extern u16 D_800A53C6; /* player unk2E (flags) */
 extern u8 D_8009C25F;
@@ -207,13 +204,12 @@ INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003481C);
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_800348FC);
 
-extern s32 func_8002299C(s16, s16), func_8002293C(s16, s16), func_8002296C(s16, s16), func_800229CC(s16, s16);
 
 /* Probably projects a point: (func_8002296C/293C of (r, c[0])) plus
    (func_800229CC/299C of (2*c[2] - r, c[1])) into *ox / *oy. */
 void func_800349DC(s16 *c, s32 r, s16 *ox, s16 *oy) {
-    s32 a;
-    s32 b;
+    s16 a;
+    s16 b;
     s16 t;
     a = func_8002296C(r, c[0]);
     b = func_8002293C(r, c[0]);
@@ -338,17 +334,15 @@ INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80036618);
 /* NONMATCHING notes: player-in-box test ((u16)(r + dpos) <= 2r on unk40->unk2 and pos.y); best 10/27 with r=0/if form, result register and player load order differ. */
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_800369BC);
 
-extern s16 func_8002331C(S16Pair, S16Pair);
-
 /* Probably the angle/direction from obj to the player in the x/pos.y plane
    (both points passed by value as packed s16 pairs). */
 s16 func_80036A28(ScriptObj *obj) {
-    S16Pair b;
-    S16Pair a;
-    a.unk0 = obj->unk40->unk2;
-    a.unk2 = obj->pos.y;
-    b.unk0 = D_800A5398.unk40->unk2;
-    b.unk2 = D_800A5398.pos.y;
+    SVec2 b;
+    SVec2 a;
+    a.x = obj->unk40->unk2;
+    a.y = obj->pos.y;
+    b.x = D_800A5398.unk40->unk2;
+    b.y = D_800A5398.pos.y;
     return func_8002331C(a, b);
 }
 
@@ -357,7 +351,6 @@ extern s16 func_80044620(u8 *, s32, s32);
 extern void func_800224FC(s32, s32, s32, s32);
 extern void func_800EA35C(s32, s32, s32, s32);
 extern void func_800EEDE0(u8 *);
-extern void func_8001FFE8(s32);
 extern u16 D_1F800282; /* ground attribute under the last tested point */
 extern s32 D_800A5424;
 extern u16 D_8007D60C[];

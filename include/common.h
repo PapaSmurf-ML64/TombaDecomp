@@ -13,4 +13,9 @@ typedef unsigned int u32;
 
 #define NULL ((void *)0)
 
+/* A pair of 16-bit coordinates, passed by value in one register. */
+typedef struct { s16 x, y; } SVec2;
+
+#include "functions.h"
+
 #endif

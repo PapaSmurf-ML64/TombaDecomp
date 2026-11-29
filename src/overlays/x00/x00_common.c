@@ -13,21 +13,16 @@ extern u16 D_8009C9D8; /* pad buttons held. The original reloads it for every bu
 
 void func_80113610(OvlObj *);
 s16 func_800431CC(OvlObj *, s32, s32);
-void func_80022E44(OvlObj *);
 s16 func_800436CC(OvlObj *, s32, s32);
 extern u8 D_8009C62B;
-void func_8001FFE8(s32);
 void func_800EDEBC(OvlObj *, s32);
 void func_800224FC(s32, s32, s32, s32);
-void func_800200EC(s32, s32);
 void func_80022A24(OvlObj *, s32);
 s32 func_80022A50(OvlObj *);
 void func_80022924(OvlObj *);
 void func_8011068C(OvlObj *);
 void func_8011070C(OvlObj *);
 void func_800EEF64(OvlObj *);
-OvlObj *func_80018248(void);
-OvlObj *func_80018354(void);
 extern OvlObj *D_8009C650;
 extern u8 D_80010DB0[];
 extern u8 D_80114638[];
@@ -49,7 +44,6 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E9C48);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EA16C);
 
-OvlObj *func_800183E4(void);
 
 /* Probably: in stage 1 areas 0-1 (unless flag D_8009C62B&1), spawn a type-0xC/2 object at (x, y, z) for 8 frames. */
 void func_800EA35C(s32 x, s32 y, s32 z) {
@@ -70,7 +64,6 @@ void func_800EA35C(s32 x, s32 y, s32 z) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EA428);
 
-void func_80020058(s32, s32);
 
 /* Probably: simple sub-type driven actor (0x3): type 1/2 fire event 0xE (arg 4/0)
    once, then wait for the animation (func_80022A50) before setting 0x4 = 2. */
@@ -916,7 +909,6 @@ void func_800F41FC(OvlObj *o) {
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F4230);
 
 void func_80028A74(s32, s32, s32, s32);
-void func_80020058(s32, s32);
 extern u8 *D_8009E454;
 
 /* Probably: start a fade, play sound 3 with arg, copy a byte of D_8009E454 into the HUD block. */
@@ -1024,8 +1016,6 @@ s16 func_800F6188(OvlObj *o) {
     return r;
 }
 
-s16 func_800229CC(s16 angle, s16 speed);
-s16 func_8002299C(s16 angle, s16 speed);
 
 /* Probably: place the actor on a circle around its origin (0x30/0x34 + 0xB8/0xBA)
    at angle `a` (mirrored when facing left), radius from the HUD block byte 1. */
@@ -1541,8 +1531,6 @@ void func_80103D10(OvlObj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80103D54);
 
-s16 func_8002296C(u8 angle, s16 r);
-s16 func_8002293C(u8 angle, s16 r);
 
 /* Probably: hold the current object (D_8009C650) on a circle around this one: angle from the animation (mirrored when facing), radius 0x70+16. */
 void func_80104028(OvlObj *o) {
@@ -1558,8 +1546,8 @@ void func_80104028(OvlObj *o) {
         }
     }
     D_8009C650->unk2E = o->unk2E & 1;
-    D_8009C650->unk40->h.i = o->unk40->h.i + func_8002296C(o->unk88, D_8009C650->unk70 + 0x10);
-    D_8009C650->y.h.i = o->y.h.i + func_8002293C(o->unk88, D_8009C650->unk70 + 0x10);
+    D_8009C650->unk40->h.i = o->unk40->h.i + func_8002296C((u8)o->unk88, D_8009C650->unk70 + 0x10);
+    D_8009C650->y.h.i = o->y.h.i + func_8002293C((u8)o->unk88, D_8009C650->unk70 + 0x10);
     D_8009C650->unk8C = (o->unk88 - 0xC0) & 0xFF;
 }
 
@@ -1943,9 +1931,6 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010C300);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010C398);
 
-s16 func_800229CC(s16 angle, s16 speed);
-s16 func_8002299C(s16 angle, s16 speed);
-void func_80043AB0(OvlObj *, s16, s16, s16);
 
 /* Probably: fly along angle 0xB6 at speed 0xB2 (clamped 0..0x400) with wind, then collide with the map. */
 void func_8010C5D0(OvlObj *o) {
@@ -1963,7 +1948,7 @@ void func_8010C5D0(OvlObj *o) {
     o->y.w += o->unk82 << 8;
     func_80042F20(o);
     func_800436CC(o, o->unk40->h.i, (s16)(o->y.h.i + 0x10));
-    func_80043AB0(o, o->unk40->h.i, o->y.h.i, o->unk2E);
+    func_80043AB0((u8 *)o, o->unk40->h.i, o->y.h.i, (s16)o->unk2E);
 }
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010C6E0);
@@ -2359,7 +2344,6 @@ typedef struct OvlPos16 {
     u16 zf;
     s16 z;
 } OvlPos16;
-OvlObj *func_800307D4(s32, s32, OvlPos16 *, s32);
 
 /* Probably: sub-state 0 spawns effect 0xD 64px above the object (child in 0x90); sub-state 1 counts timer 0x20 down then deactivates. */
 void func_80112D04(OvlObj *o) {

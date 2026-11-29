@@ -419,7 +419,7 @@ void func_800181F0(void) { memset(D_800B0770, 0, 0x68); }
 void func_8001821C(void) { memset(D_800A3940, 0, 0x70); }
 
 /* Allocate from pool 0x1F800204; sets up the double-buffered pointer pair at +0x40/+0x44. */
-u8 *func_80018248(void)
+void *func_80018248(void)
 {
     short n = D_1F800236;
     void **sp;
@@ -469,21 +469,21 @@ u8 *func_80018248(void)
 u8 *func_800182C8(u8 type) POOL208_ALLOC(type)
 
 /* Allocate actor of type 2. */
-u8 *func_80018354(void)
+void *func_80018354(void)
 {
     u8 type = 2;
     POOL208_ALLOC(type)
 }
 
 /* Allocate actor of type 3. */
-u8 *func_800183E4(void)
+void *func_800183E4(void)
 {
     u8 type = 3;
     POOL208_ALLOC(type)
 }
 
 /* Allocate actor of type 4. */
-u8 *func_80018474(void)
+void *func_80018474(void)
 {
     u8 type = 4;
     POOL208_ALLOC(type)

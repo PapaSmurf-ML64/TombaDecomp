@@ -80,8 +80,6 @@ extern s32 D_8009CA04;
 extern void func_80112AA4(ScriptObj *);
 extern void func_800EBDD8(ScriptObj *);
 extern void func_800E76A8(ScriptObj *);
-extern s32 func_80022E44(void *); /* probably animation step; nonzero when finished */
-extern void func_8001FFE8(s32);
 extern void func_80029A84(void);
 extern void func_80029788(s32, s32, s32);
 extern void func_800ED1D4(ScriptObj *, s32);
@@ -90,9 +88,6 @@ extern u8 D_800B07D8[];
 extern void (*D_8007D6A4[])(void *);
 extern void func_800EBD5C(void *, s32, s32);
 
-extern SpawnObj *func_80018354(void);
-extern SpawnObj *func_800183E4(void);
-extern SpawnObj *func_80018474(void);
 
 /* NONMATCHING notes: script op SPAWN (kinds 2/9/10, 3, 4 via func_80018354/183E4/18474, fills SpawnObj, stores in D_8009E640[var0]). Close; GCC cross-jumps the identical tails of cases 3 and 4 (target keeps case 4 object in $a0) and saved-register assignment differs. */
 INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003CE18);
@@ -156,7 +151,6 @@ void func_8003D25C(void) {
     ctx->pc++;
 }
 
-extern s32 func_800307AC(s32, s32, FixPos *);
 
 /* NONMATCHING notes: script op SET MODE: object[var0] mode var1 (0..9) with params var2..7; mode 4/8 call func_800307AC with obj->pos or (var5..7); types 0x18/0x19 also update the player. GCC cross-jumps identical case 0/9 and case 6 bodies (target keeps both) and case 4 schedule differs. */
 INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003D2A8);
@@ -661,7 +655,6 @@ void func_8003F1D4(void) {
 extern u8 D_8007D6D0[];
 extern u8 D_8007722C[];
 extern u8 D_800771FC[];
-extern void func_8001FFE8(s32);
 extern void func_800E92D4(s32, s32, s32, s32);
 extern void func_80022618(u8 *, u16);
 

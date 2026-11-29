@@ -99,13 +99,10 @@ typedef struct {
     s32 x, y, z;
 } Vec3W;
 void func_80027600(void *, void *);
-s32 func_8002296C(s16, s16);
-s32 func_8002293C(s16, s16);
 u8 *func_80018504(void);
 extern u8 D_8007E61C[];
 extern u8 *D_8007E6E4[];
 u32 func_800505E8(void *, void *);
-void func_8001FFE8(s32);
 void func_800224FC(u8, s16, s16, s16);
 #define A16(p, o) (*(u16 *)((u8 *)(p) + (o)))
 #define S16(p, o) (*(s16 *)((u8 *)(p) + (o)))

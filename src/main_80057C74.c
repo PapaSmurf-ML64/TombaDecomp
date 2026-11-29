@@ -13,7 +13,6 @@ extern u16 D_8009BCC8;
 void func_8005B1F8(void);
 extern void func_80125C84(void);
 extern void func_8011F188(void);
-extern u8 *func_80018694(void);
 extern void func_8005A184(u8 *);
 extern void (*D_8007F988[])(u8 *);
 

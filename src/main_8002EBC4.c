@@ -3,7 +3,6 @@ extern s32 D_800122B0[];
 extern void func_80018C40(u8 *);
 extern s32 D_80012354[];
 extern u8 D_80014C94[], D_80014C8C[];
-extern void func_80022E44(u8 *);
 extern void func_80018780(u8 *);
 void func_8002EBC4(u8 *);
 void func_8002ED1C(u8 *);
@@ -43,9 +42,7 @@ s32 func_80030A54(u16, s32, s32);
 extern s32 D_1F8002D8;
 extern s32 D_80012368[];
 extern void func_800229FC(u8 *);
-extern u8 *func_800183E4(void);
 
-extern void func_80030800(s32, s32, void *, s32, s32);
 extern void (*D_8007C848[])(u8 *);
 
 INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_8002EBC4);
@@ -292,14 +289,14 @@ void func_8003076C(s32 a0, s32 a1, s16 a2, s16 a3, s16 a4) {
     func_80030800(a0, a1, buf, 0, a4);
 }
 
-/* Wrapper: func_80030800(a0, a1, a2, 1, -1). */
-void func_800307AC(s32 a0, s32 a1, void *a2) {
-    func_80030800(a0, a1, a2, 1, -1);
+/* Wrapper: return func_80030800(a0, a1, a2, 1, -1). */
+void *func_800307AC(s32 a0, s32 a1, void *a2) {
+    return func_80030800(a0, a1, a2, 1, -1);
 }
 
-/* Wrapper: func_80030800(a0, a1, a2, 1, a3). */
-void func_800307D4(s32 a0, s32 a1, void *a2, s16 a3) {
-    func_80030800(a0, a1, a2, 1, a3);
+/* Wrapper: return func_80030800(a0, a1, a2, 1, a3). */
+void *func_800307D4(s32 a0, s32 a1, void *a2, s16 a3) {
+    return func_80030800(a0, a1, a2, 1, a3);
 }
 
 INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_80030800);

@@ -1,6 +1,5 @@
 #include "common.h"
 extern u16 D_1F8001F8;
-extern s32 func_80020058(s32, s32);
 extern void func_800325C0(u8 *);
 void func_80032934(u8 *);
 void func_80032DB4(u8 *);
@@ -8,7 +7,6 @@ void func_800327D8(u8 *);
 extern void func_80032374(u8 *);
 extern void func_800330EC(u8 *);
 extern void func_80018780(u8 *);
-extern u8 *func_800183E4(void);
 #include "agentA_obj.h"
 extern ObjA D_800A5398; /* player object */
 

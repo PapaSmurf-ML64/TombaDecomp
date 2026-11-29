@@ -4,7 +4,6 @@
 extern SAnimSet D_800EDAC0[];
 extern SAnimSet D_800EDB30[];
 extern u8 *D_800EDAE4;
-extern SObj *func_80018354(void);
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E7574);
 
@@ -190,8 +189,6 @@ void func_800EBE8C(SObj *obj) {
     }
 }
 
-extern s16 func_800229CC(s16 a, s16 r);
-extern s16 func_8002299C(s16 a, s16 r);
 
 /* Sub-state: move along direction unk2E (in 1/1024 turns, speed unk7C)
    unless the target direction byte unk69 says to stop, track the map cell,
@@ -224,7 +221,6 @@ void func_800EBF30(SObj *obj) {
     }
 }
 
-extern SObj *func_800307D4(s16, s16, SPos *, s16);
 
 /* Sub-state 0: spawn an effect (func_800307D4) 0x40 above the object; then
    animate until the timer runs out and reset. */
