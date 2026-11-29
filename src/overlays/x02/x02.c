@@ -1,4 +1,12 @@
 #include "common.h"
+#include "agentS_obj.h"
+
+extern SAnimSet D_8011BAA0[];
+extern void *D_8011EEEC[];
+extern u8 D_8009C352;
+extern void func_8001891C(s32 *obj);
+void func_80118D6C(Obj *obj);
+void func_8011B814(Obj *obj);
 
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_801156A8);
 
@@ -34,7 +42,14 @@ INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80116FFC);
 
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_8011700C);
 
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_8011703C);
+/* Change the starting frame when the requested animation changes. */
+void func_8011703C(Obj *obj, s16 animation, s16 frame) {
+    if (animation != obj->unkD2) {
+        obj->unk24 = D_8011BAA0[obj->unk3].anims[animation];
+        func_80022A24(obj, frame);
+        obj->unkD2 = animation;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_801170C0);
 
@@ -64,7 +79,22 @@ INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80117C4C);
 
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80117C60);
 
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80118340);
+/* Start the subtype animation, then wait for the event to advance the state. */
+void func_80118340(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unk24 = D_8011EEEC[obj->unk3];
+        func_800229FC(obj);
+        obj->unk6++;
+        break;
+    case 1:
+        if (D_8009C352 == 2) {
+            obj->unk5 = 2;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_801183D8);
 
@@ -74,11 +104,28 @@ INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80118680);
 
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_801187FC);
 
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80118A60);
+extern u32 D_8009BCF4;
+extern u8 D_8009C133, D_8009C34C;
+extern void func_80041754(s16, s16, s32);
+
+/* Spawn object 0x5F when the progress and event flags allow it. */
+void func_80118A60(void) {
+    SPos pos;
+
+    if ((u32)D_8009BCA0.unk34 >= D_8009BCF4 && D_8009C133 && !D_8009C34C) {
+        pos.x = 0xB0;
+        pos.y = -0x38;
+        pos.z = 0;
+        func_80041754(0x5F, 0, (s32)&pos);
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80118AD8);
 
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80118C58);
+/* Set the object's state to 3. */
+void func_80118C58(Obj *obj) {
+    obj->unk4 = 3;
+}
 
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80118C64);
 
@@ -110,6 +157,26 @@ INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_8011B814);
 
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_8011B91C);
 
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_8011B944);
+/* Set the object's state to 3. */
+void func_8011B944(Obj *obj) {
+    obj->unk4 = 3;
+}
 
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_8011B950);
+/* Initialize, update, advance or release the object according to its state. */
+void func_8011B950(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_80118D6C(obj);
+        obj->unk4++;
+        break;
+    case 1:
+        func_8011B814(obj);
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
