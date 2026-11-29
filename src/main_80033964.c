@@ -17,6 +17,7 @@ extern void func_8011AA0C(u8 *);
 extern void func_8011EE60(u8 *);
 extern void func_800384F0(u8 *, s32);
 extern void *D_8009E640[]; /* object slot table, 64 entries */
+extern void func_800346A8(u8 *);
 extern u8 D_800A5435;
 extern void func_80034C14(u8 *);
 extern void func_800186E0(u8 *);
@@ -490,6 +491,12 @@ void func_800385EC(u8 *o) {
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80038748);
 
+extern u8 D_800A5436;
+extern u16 D_800A5408; /* player 0x70 */
+extern s16 func_80045310(ScriptObj *, s32, s32);
+extern void func_80038748(u8 *);
+
+/* NONMATCHING notes: thrown pickup landing/catch check (func_80044620 ground hit, 0x69 catch mark from ground bits 0x800/0x2, func_80045310 reach test by window byte 7, else func_80038748). GCC folds !(t&0x800)&&(t&2) into (t&0x802)==2 (original: two branches), and the nested-if form jump-threads past the second D_1F800282 read. */
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003887C);
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80038AC0);
@@ -608,13 +615,115 @@ void func_8003A604(s32 a0) {
     D_8007D6A0 = a0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003A614);
+extern u8 *func_8003A8A8(u8, u8 *, u8);
+
+/* Unpack entry idx of archive arc (offset table at arc+4) into dst: an LZ
+   stream of flag bytes, each bit selecting a back-reference (expanded by
+   func_8003A8A8) or a literal byte. If tag != -1 a 16-byte header
+   {0x10, 0, 1, tag} is written first (probably a TIM header). */
+void func_8003A614(u8 *arc, s32 idx, u8 *dst, s32 tag) {
+    s32 *t;
+    s32 n;
+    u8 *p;
+    u8 flags;
+    u8 a;
+    u8 c;
+
+    t = (s32 *)(arc + 4);
+    t += idx;
+    n = t[1] - t[0];
+    if (tag != -1) {
+        ((s32 *)dst)[0] = 0x10;
+        ((s32 *)dst)[1] = 0;
+        ((s32 *)dst)[2] = 1;
+        ((s32 *)dst)[3] = tag;
+        dst += 0x10;
+    }
+    p = arc + t[0];
+    while (1) {
+        flags = *p++;
+        if (--n <= 0) {
+            break;
+        }
+        if (flags & 0x1) {
+            a = *p++;
+            c = *p++;
+            n -= 2;
+            dst = func_8003A8A8(a, dst, c);
+        } else {
+            *dst++ = *p++;
+            n--;
+        }
+        if (flags & 0x2) {
+            a = *p++;
+            c = *p++;
+            n -= 2;
+            dst = func_8003A8A8(a, dst, c);
+        } else {
+            *dst++ = *p++;
+            n--;
+        }
+        if (flags & 0x4) {
+            a = *p++;
+            c = *p++;
+            n -= 2;
+            dst = func_8003A8A8(a, dst, c);
+        } else {
+            *dst++ = *p++;
+            n--;
+        }
+        if (flags & 0x8) {
+            a = *p++;
+            c = *p++;
+            n -= 2;
+            dst = func_8003A8A8(a, dst, c);
+        } else {
+            *dst++ = *p++;
+            n--;
+        }
+        if (flags & 0x10) {
+            a = *p++;
+            c = *p++;
+            n -= 2;
+            dst = func_8003A8A8(a, dst, c);
+        } else {
+            *dst++ = *p++;
+            n--;
+        }
+        if (flags & 0x20) {
+            a = *p++;
+            c = *p++;
+            n -= 2;
+            dst = func_8003A8A8(a, dst, c);
+        } else {
+            *dst++ = *p++;
+            n--;
+        }
+        if (flags & 0x40) {
+            a = *p++;
+            c = *p++;
+            n -= 2;
+            dst = func_8003A8A8(a, dst, c);
+        } else {
+            *dst++ = *p++;
+            n--;
+        }
+        if (flags & 0x80) {
+            a = *p++;
+            c = *p++;
+            n -= 2;
+            dst = func_8003A8A8(a, dst, c);
+        } else {
+            *dst++ = *p++;
+            n--;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003A8A8);
 
 typedef struct { s16 x, y, w, h; } AgentC_RECT;
 extern s32 ClearImage(AgentC_RECT *, s32, s32, s32);
-extern void func_8003A614(u8 *, u16, void *, s32);
 extern u8 *D_1F800348;
 extern u8 *D_1F800350;
 extern s16 D_1F8001F4; /* current portrait/texture slot (x in 16-px units) */
