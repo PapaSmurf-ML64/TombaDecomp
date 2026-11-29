@@ -1,0 +1,13 @@
+# Overlay `x06`
+
+Area overlay. Its own code is in `src/overlays/x06/x06.c`. The area overlays also compile [shared area code](overlay_common.md).
+
+| Function | What it does | Status |
+|---|---|---|
+| `func_80115AB4` | Dispatch the object update by area. | matched |
+| `func_8011A2D4` | Resolve a model offset. The best candidate differed in 5 of 12 words. | asm |
+| `func_8011AF40` | Reset event counters and arm the update. | matched |
+| `func_8011D6A8` | Classify the current value against three thresholds. The best candidate differed in 6 of 21 words. | asm |
+| `func_8011D858` | Run both player update routines. | matched |
+
+All other functions remain in assembly.

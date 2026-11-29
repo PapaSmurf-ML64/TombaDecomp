@@ -12,7 +12,18 @@ INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_801158DC);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011590C);
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80115AB4);
+extern u16 D_8009BCCA;
+void func_8011590C(Obj *obj);
+void func_80115708(Obj *obj);
+
+/* Dispatch the object update by area. */
+void func_80115AB4(Obj *obj) {
+    if (D_8009BCCA != 0) {
+        func_8011590C(obj);
+    } else {
+        func_80115708(obj);
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80115AF0);
 
@@ -104,7 +115,14 @@ INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011AD80);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011AE68);
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011AF40);
+/* Reset the event counters and arm the update. */
+void func_8011AF40(void) {
+    D_800B0770[0] = 1;
+    D_800B0770[2] = 0;
+    D_800B0770[3] = 0;
+    *(s16 *)(D_800B0770 + 0x4C) = 1;
+    *(s16 *)(D_800B0770 + 0x4A) = 0;
+}
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011AF78);
 
@@ -166,7 +184,16 @@ INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011D6A8);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011D6F8);
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011D858);
+extern void func_80055A44(Obj *obj);
+extern void func_8005548C(Obj *obj);
+
+/* Run both player update routines. */
+void func_8011D858(void) {
+    Obj *player = &D_800A5398;
+
+    func_80055A44(player);
+    func_8005548C(player);
+}
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011D890);
 
