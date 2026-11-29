@@ -6,7 +6,7 @@ LD       := $(CROSS)ld
 OBJCOPY  := $(CROSS)objcopy
 ASFLAGS  := -EL -mabi=32 -march=r3000 -mtune=r3000 -no-pad-sections -G0 -Iinclude
 LDFLAGS  := -EL -m elf32ltsmip --no-check-sections -nostdlib -T $(TARGET).ld \
-            -T undefined_funcs_auto.txt -T undefined_syms_auto.txt -T $(BUILD)/scratchpad_syms.txt -Map $(BUILD)/$(TARGET).map
+            -T undefined_funcs_auto.txt -T undefined_syms_auto.txt -T undefined_syms_manual.txt -T $(BUILD)/scratchpad_syms.txt -Map $(BUILD)/$(TARGET).map
 
 CC1      := tools/gcc/2.7.2/cc1
 CFLAGS   := -O2 -G0 -quiet
@@ -36,7 +36,7 @@ $(BUILD)/scratchpad_syms.txt: $(ALL_C)
 	@mkdir -p $(BUILD)
 	@grep -oh 'D_1F80[0-9A-F]\{4\}' $(ALL_C) | sort -u | sed 's/D_\(.*\)/D_\1 = 0x\1;/' > $@
 
-$(BUILD)/$(TARGET).elf: $(O_FILES) $(TARGET).ld $(BUILD)/scratchpad_syms.txt
+$(BUILD)/$(TARGET).elf: $(O_FILES) $(TARGET).ld undefined_syms_manual.txt $(BUILD)/scratchpad_syms.txt
 	$(LD) $(LDFLAGS) -o $@
 
 $(BUILD)/SCUS_942.36: $(BUILD)/$(TARGET).elf
@@ -52,7 +52,7 @@ clean:
 
 # ---- Overlays (overlays/<name>.yaml, one byte-matching target each) ----
 OVERLAYS := $(patsubst overlays/%.yaml,%,$(wildcard overlays/*.yaml))
-OVL_LDFLAGS = -EL -m elf32ltsmip --no-check-sections -nostdlib -T $(BUILD)/main_syms.ld -T $(BUILD)/scratchpad_syms.txt
+OVL_LDFLAGS = -EL -m elf32ltsmip --no-check-sections -nostdlib -T $(BUILD)/main_syms.ld -T $(BUILD)/scratchpad_syms.txt -T undefined_syms_manual.txt
 
 # Main-executable symbols for overlays, minus the shared overlay load area
 # (0x800E7388-0x801FFFFF), which each overlay defines for itself.
@@ -65,7 +65,7 @@ $(1)_S := $$(shell find -L asm/overlays/$(1) -name '*.s' -not -path '*/nonmatchi
 $(1)_C := $$(wildcard src/overlays/$(1)/*.c)
 $(1)_O := $$(patsubst %.s,$(BUILD)/%.o,$$($(1)_S)) $$(patsubst %.c,$(BUILD)/%.o,$$($(1)_C))
 
-$(BUILD)/overlays/$(1).elf: $$($(1)_O) overlays/$(1).ld $(BUILD)/main_syms.ld $(BUILD)/scratchpad_syms.txt
+$(BUILD)/overlays/$(1).elf: $$($(1)_O) overlays/$(1).ld $(BUILD)/main_syms.ld $(BUILD)/scratchpad_syms.txt undefined_syms_manual.txt
 	@mkdir -p $(BUILD)/overlays
 	$(LD) $(OVL_LDFLAGS) -T overlays/$(1).ld -T overlays/$(1)_undefined_funcs_auto.txt \
 	      -T overlays/$(1)_undefined_syms_auto.txt -Map $(BUILD)/overlays/$(1).map -o $$@

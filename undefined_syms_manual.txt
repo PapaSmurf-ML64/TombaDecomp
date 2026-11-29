@@ -1,0 +1,4 @@
+/* Symbols referenced only by decompiled C (not by splat's asm), so splat's
+   undefined_syms_auto.txt may not list them. Linked into the main executable and every overlay. */
+D_8007EC5C = 0x8007EC5C;
+D_800A39D0 = 0x800A39D0;
