@@ -46,3 +46,21 @@ func_8011070C, func_800FB4EC. Blocked by local rodata: func_800EEF64.
   overlay link even though cctest matches; index `D_1F800000[]` instead.
 - Byte-distance stepping functions (ED87C/ED7B4) and speed-from-input
   functions (1068C/1070C) keep extra register copies that GCC won't reproduce.
+
+## Session 3 (2026-11-28)
+Matched: func_800FB04C, func_800FB38C, func_80112708, func_800EAFC4, func_80104118,
+func_800F5A44, func_80112D04, func_800ED4EC, func_800EFEBC, func_80104E34,
+func_80112DDC, func_800EE3BC, func_80104028, func_800EAC50, func_800F198C,
+func_8010C5D0, func_800FA5E0, func_800EB954, func_800F6188.
+NONMATCHING: func_800EF6D4 (return value reg), func_8010E5A4 (inlined helper with
+empty 0x10 frame), func_8010E678 (unkC1*4 recomputed in original).
+- Pad reads can be written `*(volatile u16 *)&D_8009C9D8` inline (re-materialises the
+  address after stores instead of hoisting it).
+- `lhu` + `bltz` on a u16 field = `switch` (GCC keeps the sign test); 0-12/13 tables.
+- A `switch` whose cases share bodies still needs separate identical bodies to get the
+  original compare tree (func_800FA5E0).
+- 12-byte x/y/z copies via lwl/lwr: copy a halfword-pair struct (`OvlPos16`).
+- Empty extra 0x10 frame: unused `s32 unused[4]` local (func_80112DDC).
+- D_8009BCC8 (stage+area) compared as one word: separate `extern s32 D_8009BCC8`.
+- Statement-order permutation search (/tmp script) solved EAC50 and EB954.
+- OvlObj gained unk1C, unk1E, unk2C, unk3C, unk5C, unk68, unkB8; OvlGameState unk7.
