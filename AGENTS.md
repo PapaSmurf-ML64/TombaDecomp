@@ -27,8 +27,19 @@ Read AGENTS.md and follow its "Start procedure".
    * the module page for your file under [docs/files/](docs/files/).
 2. Check where you are: `git status`, `git log --oneline -3`. Note the base commit in your report. If the tree has changes you did not make, they belong to someone else: leave them alone and work around them, or ask.
 3. Confirm the build passes before you change anything: `make` prints `build/SCUS_942.36: OK` and `make overlays` prints `OK` for every overlay. If it fails before your change, record the exact error and report it instead of starting.
-4. Work your assignment by role (table below). Matching: one function at a time, deepest callees first, check each with `tools/cctest.py`.
-5. Before you finish, run the final check (docs/MATCHING.md, section 1) and end with the report (section 7). Never paste bytes or disassembly into it.
+4. Lock your work with a GitHub issue (see "Locking work with issues" below) before you change anything.
+5. Work your assignment by role (table below). Matching: one function at a time, deepest callees first, check each with `tools/cctest.py`.
+6. Before you finish, run the final check (docs/MATCHING.md, section 1) and end with the report (section 7). Never paste bytes or disassembly into it.
+7. Close your lock issue with a status comment.
+
+### Locking work with issues
+
+Open issues are the lock table. Every agent holds exactly one open issue for the work it is doing, and nobody starts work that overlaps another open issue.
+
+* **Check before every task.** Before starting an assignment, and again before taking each next task, list the open locks: `gh issue list --label lock --state open`. If any open issue covers the same file, function, overlay or shared header (`include/`, `x00_common.c`), the work overlaps: don't start it; tell the coordinator which issue it collides with.
+* **Lock.** If nothing overlaps, open one issue: `gh issue create --label lock --title "[<TAG>] <role>: <files or functions>" --body "<assignment, base commit, files you expect to touch>"`. If the label is missing, create it once with `gh label create lock`. Add any further file you find you need to touch as a comment on the issue, after checking it isn't locked by someone else.
+* **Close when done.** When you finish, stop, or hand the work back, close the issue with a comment: `gh issue close <N> --comment "<status>"`. The status lists each function or file with its state (matched, partial, untouched, blocked and why), the branch or commit holding the changes, and whether `make` and `make overlays` passed. The same rule as the report applies: no bytes or disassembly.
+* Never close, edit or take over another agent's issue; ask the coordinator to resolve stale locks.
 
 ### Roles
 
