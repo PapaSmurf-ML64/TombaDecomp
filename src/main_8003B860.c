@@ -160,13 +160,6 @@ extern s32 D_8009CA04;
 extern char D_80013798[]; /* "Not Script File" */
 extern s32 printf(const char *, ...);
 
-/* Script file header (0x88 bytes): magic 0x00530057, then the 64 labels. */
-typedef struct {
-    u16 magic[2];
-    u16 pad4[2];
-    u16 labels[64];
-} ScriptHeader;
-
 /* Script op LOAD name: copy the (unused) length-prefixed name operand, reset
    the context (func_8003B478 inlined) and re-enter the script file at
    ctx+0x80: check its magic, copy its 64 labels and set the code pointer

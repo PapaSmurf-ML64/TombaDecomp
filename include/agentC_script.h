@@ -86,6 +86,13 @@ typedef struct ScriptObj {
 
 
 
+/* Script file header (0x88 bytes): magic 0x00530057, then the 64 labels. */
+typedef struct {
+    u16 magic[2];
+    u16 pad4[2];
+    u16 labels[64];
+} ScriptHeader;
+
 extern ScriptCtx *D_8009E458;
 
 #endif

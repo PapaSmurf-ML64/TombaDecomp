@@ -17,6 +17,7 @@ extern void func_8011AA0C(u8 *);
 extern void func_8011EE60(u8 *);
 extern void func_800384F0(u8 *, s32);
 extern void *D_8009E640[]; /* object slot table, 64 entries */
+extern u8 D_800A5435;
 extern void func_80034C14(u8 *);
 extern void func_800186E0(u8 *);
 extern void func_80022E44(u8 *);
@@ -118,7 +119,63 @@ void func_80034420(u8 *o) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80034524);
+extern u16 D_8009BCCA; /* area */
+extern u8 D_8009BCA6;
+extern u8 D_800A539A; /* player unk2 (type/variant) */
+extern void func_8003F1D4(void);
+
+/* Per-frame player/object update: pick the player variant (unk2) for the
+   current stage/area, then (except in stage 6 area 0 and stage 9 areas
+   >= 6) run the player handler and, unless area 7 with D_8009BCA6 set, the
+   D_800B07D8 entries (func_8003F1D4). */
+void func_80034524(void) {
+    ScriptObj *pl = &D_800A5398;
+    D_800A539A = 0;
+    switch (D_8009BCC8) {
+    case 2:
+        switch (D_8009BCCA) {
+        case 0:
+            D_800A539A = 1;
+            break;
+        case 3:
+            D_800A539A = 3;
+            break;
+        }
+        break;
+    case 5:
+    case 8:
+        switch (D_8009BCCA) {
+        case 0:
+        case 2:
+            pl->unk2 = 2;
+            break;
+        }
+        break;
+    case 0x13:
+        switch (D_8009BCCA) {
+        case 0:
+            D_800A539A = 1;
+            break;
+        case 2:
+            D_800A539A = 2;
+            break;
+        }
+        break;
+    }
+    if (D_8009BCC8 == 6 && D_8009BCCA == 0) {
+        return;
+    }
+    if (D_8009BCC8 == 9 && D_8009BCCA >= 6) {
+        return;
+    }
+    if (pl->unk0 != 0) {
+        func_800346A8((u8 *)pl);
+    }
+    if (D_8009BCCA == 7 && D_8009BCA6 != 0) {
+        return;
+    }
+    func_8003F1D4();
+}
 
 extern void func_80101574(u8 *);
 extern void func_800E92C0(u8 *);
@@ -302,7 +359,6 @@ extern void func_800EEDE0(u8 *);
 extern void func_8001FFE8(s32);
 extern u16 D_1F800282; /* ground attribute under the last tested point */
 extern s32 D_800A5424;
-extern u8 D_800A5435;
 extern u16 D_8007D60C[];
 
 /* NONMATCHING notes: thrown object flight step (speed 0xA8 -0x200, angle 0xAA, landing effects, returns 1 below 0x500). 7/98: in the final block the original stores 0xAA through $a0 (the func_800EEDE0 arg copy) and loads D_8009B698 before it; tried temps and an inlined-helper block. */
@@ -438,7 +494,77 @@ INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003887C);
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80038AC0);
 
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003A10C);
+extern s32 D_800A53C8; /* player 0x30 (x, 16.16?) */
+extern s32 D_800A53CC; /* player 0x34 */
+extern s32 D_800A5420; /* player 0x88 */
+extern u8 D_800A539D;  /* player unk5 (mode) */
+extern u8 D_800A545E;
+extern s32 D_8009BC9C;
+
+/* Probably "ride a moving platform": follow the linked object at 0x90
+   (its unk40->unk2 / pos.y, +8 for type 2), moving self and the player by
+   its per-frame delta. Ends (state 2, window and flags cleared) when the
+   player leaves mode 0x32. */
+void func_8003A10C(u8 *o) {
+    u8 *l = *(u8 **)(o + 0x90);
+    u16 dx;
+    u16 dy;
+    switch (o[6]) {
+    case 0:
+        D_8009B6A0[0xC] = 1;
+        *(s16 *)(D_8009B6A0 + 0x30) = 0;
+        *(s16 *)(D_8009B6A0 + 0x32) = 0;
+        o[6]++;
+        if (l != NULL) {
+            *(u16 *)(o + 0x7C) = (*(S16Pair **)(l + 0x40))->unk2;
+            if ((l[0x1C] & 0x7F) == 2) {
+                *(u16 *)(o + 0x7E) = *(u16 *)(l + 0x16) + 8;
+            } else {
+                *(u16 *)(o + 0x7E) = *(u16 *)(l + 0x16);
+            }
+        }
+        break;
+    case 1:
+        if (l != NULL) {
+            s32 *p;
+            dx = (*(S16Pair **)(l + 0x40))->unk2 - *(u16 *)(o + 0x7C);
+            if ((l[0x1C] & 0x7F) == 2) {
+                dy = *(u16 *)(o + 0x7E) - 8;
+                dy = *(u16 *)(l + 0x16) - dy;
+            } else {
+                dy = *(u16 *)(l + 0x16) - *(u16 *)(o + 0x7E);
+            }
+            (*(S16Pair **)(o + 0x40))->unk2 += dx;
+            *(u16 *)(o + 0x16) += dy;
+            p = &D_800A53C8;
+            *p += (s16)dx;
+            D_800A53CC += (s16)dy;
+            *(u16 *)(o + 0x7C) = (*(S16Pair **)(l + 0x40))->unk2;
+            if ((l[0x1C] & 0x7F) == 2) {
+                *(u16 *)(o + 0x7E) = *(u16 *)(l + 0x16) + 8;
+            } else {
+                *(u16 *)(o + 0x7E) = *(u16 *)(l + 0x16);
+            }
+        }
+        *(s32 *)(o + 0x8C) = D_800A5420;
+        break;
+    }
+    if (D_800A539D != 0x32) {
+        u8 *w = D_8009B6A0;
+        u8 *q;
+        w[0xC] = 0;
+        q = D_8009B698;
+        *(s16 *)(w + 0x32) = 0;
+        *(s16 *)(w + 0xE) = 0;
+        D_800A5435 = 0;
+        *q = 0;
+        D_800A545E = 0;
+        o[4] = 2;
+        o[5] = 0;
+        o[6] = 0;
+        D_8009BC9C = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003A310);
 
@@ -529,7 +655,31 @@ INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B214);
 /* NONMATCHING notes: unpack archive entry i to 0x801FBE00 + func_80017498; addu operand order differs */
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B26C);
 
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B2C8);
+extern char D_80013798[]; /* "Not Script File" */
+extern s32 D_8009CA04;
+extern s32 printf(const char *, ...);
+
+/* Attach script file `file` to context ctx: check the magic, copy the 64
+   labels, set the file (0x80) and code (0x84) pointers and clear unk88.
+   Returns 0, or -2 (after printing "Not Script File") on a bad magic. */
+s32 func_8003B2C8(ScriptHeader *file, ScriptCtx *ctx) {
+    ScriptHeader hdr;
+    s32 n;
+
+    hdr = *file;
+    if (*(u32 *)hdr.magic != 0x530057) {
+        printf(D_80013798);
+        D_8009CA04 = 0;
+        return -2;
+    }
+    for (n = 0; n < 0x40; n++) {
+        ctx->labels[n] = hdr.labels[n];
+    }
+    *(ScriptHeader **)((u8 *)ctx + 0x80) = file;
+    *(u8 **)((u8 *)ctx + 0x84) = (u8 *)file + 0x88;
+    ctx->unk88 = 0;
+    return 0;
+}
 
 /* Start script ctx at label: returns 1 if already running, 2 if the label is empty, else
    resets stack/vars, sets pc and returns 0. */
