@@ -78,7 +78,41 @@ INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800ED494);
 
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800ED698);
 
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800ED7CC);
+extern u16 D_8009EB5A, D_1F8001FC;
+extern s16 D_801102C8, D_801102D0;
+
+/* Move the menu position with a modifier or return the pressed direction. */
+s32 func_800ED7CC(void) {
+    u16 held = ~D_8009EB5A;
+
+    if (held & 0xC00) {
+        if (held & 0x10) {
+            D_801102C8 += 2;
+        } else if (held & 0x40) {
+            D_801102C8 -= 2;
+        } else if (held & 0x80) {
+            D_801102D0 += 2;
+        } else if (held & 0x20) {
+            D_801102D0 -= 2;
+        }
+    } else {
+        u16 pressed = D_1F8001FC;
+
+        if (pressed & 0x80) {
+            return 4;
+        }
+        if (pressed & 0x20) {
+            return 0;
+        }
+        if (pressed & 0x10) {
+            return 2;
+        }
+        if (pressed & 0x40) {
+            return 6;
+        }
+    }
+    return -1;
+}
 
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800ED8D0);
 
