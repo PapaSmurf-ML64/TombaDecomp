@@ -316,9 +316,30 @@ INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EC31C);
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EC4EC);
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EC9CC);
-
 extern SBoxAttr D_800EDB28[];
+
+/* Load the subtype attributes, start its animation and update the object. */
+void func_800EC9CC(Obj *obj) {
+    s32 frame = obj->unk76;
+    u8 state, flags;
+
+    obj->unk6C = D_800EDB28[obj->unk3].box[0];
+    obj->unk6E = D_800EDB28[obj->unk3].box[1];
+    obj->unk70 = D_800EDB28[obj->unk3].box[2];
+    obj->unk72 = D_800EDB28[obj->unk3].box[3];
+    obj->unk1E = D_800EDB28[obj->unk3].unk1E;
+    obj->unk3C = D_1F8002C8[D_800EDB28[obj->unk3].idx];
+    obj->unk24 = D_800EDB28[obj->unk3].anims[obj->unk74];
+    func_80022A24(obj, frame);
+    state = obj->unk4 + 1;
+    obj->unk8 = 0x7809;
+    flags = obj->unk1C | 0x80;
+    obj->unk8C = 0;
+    obj->unkD = 0;
+    obj->unk1C = flags;
+    obj->unk4 = state;
+    func_80022E44(obj);
+}
 
 /* Object init from box/type table D_800EDB28 with its first animation. */
 void func_800ECB2C(Obj *obj) {

@@ -27,6 +27,7 @@ row width D_800A39D8.
 | func_800EC050 | matched | spawn effect via func_800307D4 |
 | func_800EC134 | matched | wait for parent state 2, clear flags |
 | func_800EC314 | matched | clear byte 1 |
+| func_800EC9CC | matched | Load subtype attributes, start its animation and update the object. |
 | func_800ECC64 | matched | follow parent |
 | func_800ED1D4 | matched | spawn type 0x19 child |
 | func_800ED298 | matched | spawn type 0x19 sub-type 3 |
