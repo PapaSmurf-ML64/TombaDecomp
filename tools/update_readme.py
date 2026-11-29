@@ -52,30 +52,64 @@ def totals(rows):
     return tuple(sum(r[i] for r in rows) for i in range(1, 5))
 
 
+def progress_bar(done, total):
+    width = 20
+    ratio = done / max(total, 1)
+    filled = round(ratio * width)
+    if done < total:
+        filled = min(filled, width - 1)
+    return f'`{"█" * filled}{"░" * (width - filled)}` {pct(done, total):.2f}%'
+
+
+def progress_table(rows, heading, label):
+    lines = [
+        f'### {heading}',
+        '',
+        f'| {label} | Matched code | Functions | Bytes left |',
+        '|---|---|---:|---:|',
+    ]
+    for name, matched, functions, done, total in sorted(rows, key=lambda row: -row[4]):
+        lines.append(
+            f'| {name} | {progress_bar(done, total)} | '
+            f'{matched:,} / {functions:,} | {total - done:,} |'
+        )
+    return lines
+
+
 def block(rows, orows):
-    dn, tn, db, tb = totals(rows)
-    on, ot, ob, obt = totals(orows)
-    out = [BEGIN,
-           f'Game code: **{dn}/{tn} functions**, **{db}/{tb} bytes ({pct(db, tb):.2f}%)** decompiled.',
-           '',
-           f'Overlays: **{on}/{ot} functions**, **{ob}/{obt} bytes ({pct(ob, obt):.2f}%)** decompiled '
-           '(all 25 overlay images rebuild byte-identically).',
-           '',
-           f'Overall: **{pct(db + ob, tb + obt):.2f}%** of {tb + obt} bytes of game and overlay code.',
-           '',
-           '| File | Functions | Bytes |',
-           '|------|-----------|-------|']
-    for seg, a, b, c, d in rows:
-        out.append(f'| `src/{seg}.c` | {a}/{b} | {pct(c, d):.2f}% |')
-    out += ['', '| Overlay | Functions | Bytes |', '|---------|-----------|-------|']
-    for seg, a, b, c, d in orows:
-        out.append(f'| {seg} | {a}/{b} | {pct(c, d):.2f}% |')
-    out += ['',
-            'PsyQ 3.7 library code (~112 KB, 0x8005B38C onward) is identified by signature '
-            'and excluded from the percentage.',
-            '',
-            f'_Last updated: {datetime.date.today().isoformat()}_',
-            END]
+    main = totals(rows)
+    overlays = totals(orows)
+    overall = tuple(a + b for a, b in zip(main, overlays))
+    matched, functions, done, total = overall
+    out = [
+        BEGIN,
+        f'![Code matched](https://img.shields.io/badge/code-{pct(done, total):.2f}%25-blue) '
+        f'![Functions matched](https://img.shields.io/badge/functions-{matched}%2F{functions}-blue)',
+        '',
+        '| Scope | Matched code | Bytes matched | Functions matched |',
+        '|---|---|---:|---:|',
+    ]
+    for label, (fn, total_fn, size, total_size) in (
+        ('Overall', overall), ('Main executable', main), ('Overlays', overlays),
+    ):
+        out.append(
+            f'| **{label}** | {progress_bar(size, total_size)} | '
+            f'{size:,} / {total_size:,} | {fn:,} / {total_fn:,} |'
+        )
+    out += [
+        '',
+        'Progress measures matched game-code bytes. PsyQ 3.7 library code '
+        '(~112 KB from 0x8005B38C) is excluded, and shared area-overlay code counts once.',
+        '',
+        'All 25 configured overlay images rebuild byte-identically.',
+        '',
+    ]
+    files = [(f'`src/{name}.c`', *counts) for name, *counts in rows]
+    overlay_files = [(f'`{name}`', *counts) for name, *counts in orows]
+    out += progress_table(files, 'Main executable by file', 'File')
+    out += ['']
+    out += progress_table(overlay_files, 'Progress by overlay', 'Overlay')
+    out += ['', f'_Last updated: {datetime.date.today().isoformat()}_', END]
     return '\n'.join(out)
 
 

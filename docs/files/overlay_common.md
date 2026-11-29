@@ -1,7 +1,8 @@
 # Area-overlay common module (x00_common)
 
 All 17 area overlays start with the same engine module (code 0x800E7764-0x80113D98).
-Work happens in `src/overlays/x00/x00_common.c`; matches are copied to the others.
+The other 16 area overlays include `src/overlays/x00/x00_common.c` directly.
+The progress table counts this common code once.
 
 ## Structures / globals
 - `OvlObj` (include/agentO_obj.h): actor view. 0x06 sub-state, 0x0A state,
@@ -23,6 +24,10 @@ Split leftovers still truncated: func_800E9C34, func_800EB6D8, func_800EB728, fu
 NONMATCHING (notes in source): func_800ED87C, func_800ED7B4, func_800EDD9C,
 func_800EDE44, func_800EDCA8, func_800FE3D4, func_8010DC68, func_8011068C,
 func_8011070C, func_800FB4EC. Blocked by local rodata: func_800EEF64.
+
+The overlay resplit converted header jump-table targets to labels where
+there is no independent call, so many former case fragments now appear
+inside the containing functions.
 
 ## Matching notes
 - Player position reads must go through the D_800A5398 struct, not D_800A53A8

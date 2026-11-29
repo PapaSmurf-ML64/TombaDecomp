@@ -1,8 +1,12 @@
 # Matching notes
 
 Toolchain: GCC 2.7.2 `cc1 -O2 -G0`, maspsx `--aspsx-version=2.56`.
-Verify with `tools/cctest.py src/<file>.c <func>`; commit with
-`tools/commit_verified.sh "message" <files>`.
+Use `python3 tools/cctest.py src/<file>.c <func>` to compare instructions.
+The comparison checks relocation targets it can resolve and reads only
+`.text`. Use `make` and `make overlays` to verify linked addresses, jump
+tables and other data.
+The shared decompilation checkout uses `tools/commit_verified.sh "message" <files>`.
+For audit commits, follow `AGENTS.md`.
 
 ## Techniques
 
@@ -48,16 +52,19 @@ More small tricks:
 - Early-return functions: `if (ok) { ...; return 1; } return 0;`.
 - Read through `u32 v = *p` instead of `u8 v` to avoid a redundant `andi`.
 - Inlined helpers must be written out in full inside the caller.
-- Functions needing their own switch jump tables or rodata initialisers are
-  blocked until rodata is migrated per file (in progress).
+- For functions with switch jump tables or rodata initializers, check the
+  file’s rodata ownership before moving the function to C.
 
 ## Rodata ownership (2026-11-28)
 
 `migrate_rodata_to_functions` is on. These files own their rodata as
 `.rodata` subsegments, so switches and function-local constants can be
-decompiled there: main_8003B860, main_8003CE18, main_8003FC18,
-main_8004117C (0x800137A8-0x80014C8C). Their jump tables live at the top of
-each function's asm. GCC 2.7.2 emits tables in `.rdata` with `.align 3`;
+decompiled there. The linked section ranges, with exclusive ends, are
+`main_8003B860` (0x800137A8–0x80013964),
+`main_8003CE18` (0x80013964–0x80013AA0),
+`main_8003FC18` (0x80013AA0–0x80013B04), and
+`main_8004117C` (0x80013B04–0x80014C8C). Their jump tables live at the top
+of each function’s assembly stub. GCC 2.7.2 emits tables in `.rdata` with `.align 3`;
 maspsx renames that to `.rodata`.
 
 Other files still share `asm/data/800.rodata.s` / `548C.rodata.s`. Giving
@@ -84,7 +91,8 @@ rodata (see "Rodata ownership").
 
 GCC emits `.align 3` before each jump table, and both PsyQ's assembler and
 GNU as pad relative to the start of the object's `.rodata`; the linker then
-places each object's rodata only 4-byte aligned (`SUBALIGN(2)` here). So a
+sets the input-section alignment to two bytes with `SUBALIGN(2)`; the
+current rodata objects still begin at word-aligned addresses. So a
 decompiled switch whose table lands 4 bytes off within our provisional file
 means the original source file started somewhere else: an object boundary
 lies between the file's first table and that one. Rewriting `.align 3` to

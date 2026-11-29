@@ -1372,7 +1372,7 @@ s32 func_80056F94(u8 *a, u8 *b) {
     return 1;
 }
 
-/* Stage 0x10000 only: for every active kind-7 object (type nonzero, +0xC == 1, +0x69 clear) in the
+/* Stage 0, area 1 only: for every active kind-7 object (type nonzero, +0xC == 1, +0x69 clear) in the
  * D_1F80021C list, finds the first active kind-11 object in the D_1F800228 queue and runs the stage
  * overlay handler func_801262AC on the pair. D_1F80019E is used as the inner loop counter. */
 void func_80057044(void) {
