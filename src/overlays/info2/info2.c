@@ -7,6 +7,7 @@ extern SAnimSet D_800FDEC0[];
 extern SAnimSet D_800FDEFC[];
 extern SAnimSet D_800FDF6C[];
 extern u8 D_800A5403;
+extern u8 D_8009C310;
 extern SAnimSet D_800FDFFC[];
 typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
 typedef struct { s16 unk0; s16 pad[5]; } SS16x12;
@@ -244,7 +245,50 @@ extern s32 DrawSync(s32 mode);
 /* NONMATCHING notes: map scroll update + rebuild both map layers; original keeps &D_1F800176 in a register (la + lh/lhu 0(v1)), GCC folds it to absolute and spills a dead var slot (frame 0x30 vs 0x28). */
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800ECA4C);
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800ECB64);
+extern s32 GetGraphType(void);
+void func_800ECA4C(SObj *obj);
+extern void func_80018D40(SObj *obj);
+extern void func_800188D0(SObj *obj);
+
+/* Map screen task: 0 = load the map (func_800EBD48) and init the view,
+   1 = scroll/update and draw, 2 = advance, 3 = free. */
+void func_800ECB64(SObj *obj) {
+    u8 state = obj->unk4;
+    s16 v;
+
+    switch (state) {
+    case 0:
+        func_800EBD48();
+        obj->unkA = 3;
+        if (GetGraphType() == 1 || GetGraphType() == 2) {
+            v = 0x20C;
+        } else {
+            v = 0x8C;
+        }
+        obj->unk1E = v;
+        obj->unk8 = 0x7F88;
+        obj->unk30 = 0x20;
+        obj->unk34 = 0x20;
+        obj->unkF = 0;
+        obj->unk40[1] = 0;
+        ((s16 *)&obj->y)[1] = 0;
+        func_800EC8A4(obj);
+        obj->unk6B = 0x80;
+        obj->unk4++;
+        break;
+    case 1:
+        func_800ECA4C(obj);
+        obj->unk1 = 1;
+        func_80018D40(obj);
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_800188D0(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800ECC88);
 
@@ -309,7 +353,49 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800ED748);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800ED8B0);
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EDAC8);
+extern u32 D_1F8002D8;
+extern s16 D_800FDD58[][4];
+extern void *D_800122FC[];
+void func_800ED8B0(SObj *obj);
+
+/* Object task: 0 = init (collision box 4/8/8/32, animation from the global
+   table via D_800FDD58), 1 = animate + update (func_800ED8B0), 2 = advance,
+   3 = free. */
+void func_800EDAC8(SObj *obj) {
+    u8 state = obj->unk4;
+    u32 t;
+
+    switch (state) {
+    case 0:
+        *(u16 *)((u8 *)obj + 0x1E) = 0x15;
+        t = D_1F8002D8;
+        obj->unk6C = 4;
+        obj->unk6E = 8;
+        obj->unk70 = 8;
+        obj->unk72 = 0x20;
+        obj->unkD = 0;
+        obj->unkF = -0xB;
+        obj->unk3C = t;
+        obj->unk24 = D_800122FC[D_800FDD58[obj->unk3][0]];
+        func_800229FC(obj);
+        obj->unk68 = 0;
+        obj->pad69 = 0;
+        obj->unk4 = 1;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    case 1:
+        func_80022E44(obj);
+        func_800ED8B0(obj);
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 /* Sets the animation from the object's own set (by unk3), entry `anim`. */
 void func_800EDBE8(SObj *obj, u16 anim, s16 frame) {
@@ -1215,7 +1301,44 @@ void func_800FABCC(SObj *obj) {
     obj->unk6 = 0;
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FAC34);
+/* Progress step: three timed stages each bumping D_8009C310, then put the
+   player back to state 1 and reset. */
+void func_800FAC34(SObj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        D_800A5398.unk4 = 4;
+        D_800A5398.unk5 = 0;
+        D_800A5398.unk6 = 0;
+        obj->unk8 = 0x1E;
+        obj->unk6++;
+        break;
+    case 1:
+        if (--obj->unk8 <= 0) {
+            u8 *p = &D_8009C310;
+            (*p)++;
+            obj->unk8 = 0x1E;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        if (--obj->unk8 <= 0) {
+            u8 *p = &D_8009C310;
+            (*p)++;
+            obj->unk6++;
+        }
+        break;
+    case 3: {
+        u8 *p = &D_8009C310;
+        D_800A5398.unk4 = 1;
+        D_800A5398.unk5 = 0;
+        D_800A5398.unk6 = 0;
+        (*p)++;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FAD6C);
 
@@ -1278,7 +1401,46 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FBFA8);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FC0E8);
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FC294);
+/* Scripted player walk: 0 = lock the game, place the player at (0x74,
+   0x15A) and start an 84-frame timer; 1 = move the player down one pixel per
+   frame, then unlock and reset. */
+void func_800FC294(SObj *obj) {
+    s16 *py;
+
+    switch (obj->unk6) {
+    case 0:
+        D_8009BCA0.unk7 = 1;
+        D_8009BCA0.unkA = 1;
+        D_800A5398.x = 0x74;
+        D_800A5398.y = 0x15A;
+        D_800A5398.unk2E = 6;
+        D_800A5398.unk1 = 0;
+        D_800A5398.unk4 = 4;
+        D_800A5398.unk5 = 0;
+        D_800A5398.unk6 = 0;
+        obj->unk8 = 0x54;
+        obj->unk6++;
+        break;
+    case 1:
+        if (--obj->unk8 >= 0) {
+            py = &D_800A5398.y;
+            (*py)++;
+            if (obj->unk8 >= 0xB) {
+                D_800A5398.unk1 = 0;
+            }
+        } else {
+            D_8009BCA0.unk7 = 0;
+            D_8009BCA0.unkA = 0;
+            D_800A5398.unk1 = 1;
+            D_800A5398.unk4 = 1;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FC3C0);
 

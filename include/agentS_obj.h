@@ -20,7 +20,7 @@ typedef struct SObj {
     u8 unkC;
     u8 unkD;
     u8 unkE;
-    u8 unkF;        /* 0x0F: draw priority / layer */
+    s8 unkF;        /* 0x0F: draw priority / layer */
     s32 x;          /* 0x10: 16.16 */
     s32 y;          /* 0x14 */
     s32 z;          /* 0x18 */
@@ -34,7 +34,8 @@ typedef struct SObj {
     u16 unk2E;      /* 0x2E: animation base / facing */
     s32 unk30;
     s32 unk34;
-    u8 pad38[0x40 - 0x38];
+    u8 pad38[0x3C - 0x38];
+    u32 unk3C;      /* 0x3C: probably collision / hit handler data */
     s16 *unk40;     /* 0x40: points at a 16.16 x (unk40[1] = integer part) */
     u8 pad44[0x68 - 0x44];
     u8 unk68;       /* 0x68: set when standing on a flagged map cell */
@@ -100,7 +101,13 @@ typedef struct SPlayer {
     u8 unk4;     /* 800A539C */
     u8 unk5;     /* 800A539D */
     u8 unk6;     /* 800A539E */
-    u8 pad7[0xAC - 7];
+    u8 pad7[0x12 - 7];
+    s16 x;       /* 800A53AA: integer x */
+    s16 pad14;
+    s16 y;       /* 800A53AE: integer y */
+    u8 pad18[0x2E - 0x18];
+    s16 unk2E;   /* 800A53C6: facing / animation base */
+    u8 pad30[0xAC - 0x30];
     u8 unkAC;    /* 800A5444 */
 } SPlayer;
 extern SPlayer D_800A5398;
