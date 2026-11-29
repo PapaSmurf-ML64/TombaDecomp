@@ -8,5 +8,6 @@ Area overlay. Its own code is in `src/overlays/x11/x11.c`; the code shared by al
 |---|---|
 | `func_80118CB4` | Return immediately. |
 | `func_80118E60` | Return immediately. |
+| `func_80118E68` | Set the object's state to 3. |
 
 All other functions in this file are still `INCLUDE_ASM`.

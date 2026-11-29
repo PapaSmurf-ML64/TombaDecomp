@@ -96,6 +96,9 @@ INCLUDE_ASM("asm/overlays/x11/nonmatchings/x11", func_80118CBC);
 void func_80118E60(void) {
 }
 
-INCLUDE_ASM("asm/overlays/x11/nonmatchings/x11", func_80118E68);
+/* Set the object's state to 3. */
+void func_80118E68(Obj *obj) {
+    obj->unk4 = 3;
+}
 
 INCLUDE_ASM("asm/overlays/x11/nonmatchings/x11", func_80118E74);
