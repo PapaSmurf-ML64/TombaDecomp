@@ -86,11 +86,13 @@ INCLUDE_ASM("asm/overlays/x11/nonmatchings/x11", func_80118A48);
 
 INCLUDE_ASM("asm/overlays/x11/nonmatchings/x11", func_80118C0C);
 
+/* Return immediately. */
 void func_80118CB4(void) {
 }
 
 INCLUDE_ASM("asm/overlays/x11/nonmatchings/x11", func_80118CBC);
 
+/* Return immediately. */
 void func_80118E60(void) {
 }
 

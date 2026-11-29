@@ -28,6 +28,7 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_801172E8);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80117390);
 
+/* Return immediately. */
 void func_801173FC(void) {
 }
 
@@ -79,6 +80,7 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_801192A8);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80119404);
 
+/* Return immediately. */
 void func_80119528(void) {
 }
 
@@ -212,6 +214,7 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_801205D8);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_801205F4);
 
+/* Return immediately. */
 void func_80120708(void) {
 }
 
@@ -395,6 +398,7 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012C6D8);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012C75C);
 
+/* Return immediately. */
 void func_8012C8E4(void) {
 }
 
@@ -402,6 +406,7 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012C8EC);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012C8F8);
 
+/* Return immediately. */
 void func_8012C990(void) {
 }
 
@@ -457,6 +462,7 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012E0A4);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012E138);
 
+/* Return immediately. */
 void func_8012E1EC(void) {
 }
 

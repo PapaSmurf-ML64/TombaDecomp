@@ -192,7 +192,7 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E91CC);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E9490);
 
-extern u16 D_8009C9D8; /* pad buttons held */
+extern u16 D_8009C9D8; /* pad buttons held. The original reloads it for every button test; reading it through a volatile pointer reproduces those loads. */
 
 /* Probably sets the 8-way direction code in unk2E from pad input (keeps
    bits 0-2 as the previous facing) while unkAC < 2. */
@@ -496,9 +496,11 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EE1C0);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EE420);
 
+/* Return immediately. */
 void func_800EE67C(void) {
 }
 
+/* Return immediately. */
 void func_800EE684(void) {
 }
 
@@ -891,9 +893,11 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F1538);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F1760);
 
+/* Return immediately. */
 void func_800F1984(void) {
 }
 
+/* Return immediately. */
 void func_800F198C(void) {
 }
 
@@ -1090,9 +1094,11 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F38C8);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F3AFC);
 
+/* Return immediately. */
 void func_800F3D2C(void) {
 }
 
+/* Return immediately. */
 void func_800F3D34(void) {
 }
 
@@ -1229,9 +1235,11 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F4B14);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F4D74);
 
+/* Return immediately. */
 void func_800F4FD0(void) {
 }
 
+/* Return immediately. */
 void func_800F4FD8(void) {
 }
 
@@ -1424,9 +1432,11 @@ void func_800F9FAC(SObj *obj) {
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FA054);
 
+/* Return immediately. */
 void func_800FA310(void) {
 }
 
+/* Return immediately. */
 void func_800FA318(void) {
 }
 

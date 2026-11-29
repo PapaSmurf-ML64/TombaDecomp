@@ -348,6 +348,7 @@ static inline s32 in_range_800442FC(s16 x, s16 lo, s16 hi) {
     return 1;
 }
 
+/* Read one span record (top, height, packed lo/hi nibbles) from the D_1F800278 stream; if y lies between top and top + height, return in_range_800442FC(x, lo, hi), else 0. */
 s32 func_800442FC(x, y) s16 x; s16 y; {
     u16 h, w, top;
     s16 lo, hi, bot;
@@ -855,16 +856,13 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800505E8);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800508E4);
 
-/* NONMATCHING notes: contact kind -> result 1..7 switch; .text matches, but GCC 8-aligns the jump table and this file's rodata
- * base 0x80013B04 is 4 mod 8, so the table gains 4 pad bytes (rodata split start needs fixing). */
+/* NONMATCHING notes: contact kind -> result 1..7 switch; .text matches, but GCC 8-aligns the jump table and this file's rodata base 0x80013B04 is 4 mod 8, so the table gains 4 pad bytes (rodata split start needs fixing). */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800509F4);
 
-/* NONMATCHING notes: contact kind -> 1/2 switch with kind-13 type-4 special case; .text matches, but GCC 8-aligns the jump table and this file's rodata
- * base 0x80013B04 is 4 mod 8, so the table gains 4 pad bytes (rodata split start needs fixing). */
+/* NONMATCHING notes: contact kind -> 1/2 switch with kind-13 type-4 special case; .text matches, but GCC 8-aligns the jump table and this file's rodata base 0x80013B04 is 4 mod 8, so the table gains 4 pad bytes (rodata split start needs fixing). */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80050AD0);
 
-/* NONMATCHING notes: contact reaction switch (cases 0 / 3,6,9,11-13 / 1,4,5,7,10 / 2,8); .text matches, but GCC 8-aligns the jump table and this file's rodata
- * base 0x80013B04 is 4 mod 8, so the table gains 4 pad bytes (rodata split start needs fixing). */
+/* NONMATCHING notes: contact reaction switch (cases 0 / 3,6,9,11-13 / 1,4,5,7,10 / 2,8); .text matches, but GCC 8-aligns the jump table and this file's rodata base 0x80013B04 is 4 mod 8, so the table gains 4 pad bytes (rodata split start needs fixing). */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80050BBC);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80050C94);
@@ -1010,8 +1008,7 @@ void func_800522D4(u8 *a0, u8 *a1) {
     }
 }
 
-/* Overlap test between a and b (same box test as func_80052624); on hit sets a+0x6A=1 and puts b into state 4/2 (probably "hit/collected"). */
-
+/* Overlap test between a and b (same box test as func_80052624); on hit sets a+0x6A=1 and puts b into state 4/2. Probably: b was hit or collected. */
 void func_80052350(u8 *a, u8 *b) {
     if (obj_overlap(a, b)) {
         a[0x6A] = 1;

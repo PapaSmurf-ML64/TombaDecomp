@@ -40,6 +40,7 @@ extern u8 D_800E9DBC[];
 
 INCLUDE_ASM("asm/overlays/optsub00/nonmatchings/optsub00", func_800E73C0);
 
+/* Return immediately. */
 void func_800E75C4(void) {
 }
 

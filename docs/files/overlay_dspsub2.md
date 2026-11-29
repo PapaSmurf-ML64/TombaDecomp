@@ -31,3 +31,12 @@ events) and the save/load menu drawing.
   ((STile *)0x1F800000) for the staging tile but extern symbols for
   D_1F800164 / D_1F8001E0; addPrim written as
   `*prim = ...ot[n]...; D_1F800164 += 0x10 bytes; ot[n] = ...prim...`.
+
+## Other matched functions
+
+From the source comments; not yet described in the sections above.
+
+| Function | What it does |
+|---|---|
+| `func_800E7CF0` | Waits for one of the four card events; returns 0 = done, 1 = error, 2 = timeout, 3 = new card (probably). |
+| `func_800EA448` | Probably a yes/no prompt: draws the two option labels (if enabled), the cursor on option `sel` (1 or 2) and the window frame. |

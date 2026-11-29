@@ -36,3 +36,15 @@ row width D_800A39D8.
 - func_800EC134 needs an unused 16-byte local (frame 0x28).
 - `if (p->unk1C == 0) a = 1; else a = p->unk1;` matched where the ternary
   and reversed if did not.
+
+## Other matched functions
+
+From the source comments; not yet described in the sections above.
+
+| Function | What it does |
+|---|---|
+| `func_800EA694` | Map screen setup (same as info2 func_800EBD48): map header, 16 KB of cell flags, texture pages and CLUT. |
+| `func_800EB450` | Map screen task (same as info2 func_800ECB64). |
+| `func_800EBF30` | Sub-state: move along direction unk2E (in 1/1024 turns, speed unk7C) unless the target direction byte unk69 says to stop, track the map cell, and count down the timer. |
+| `func_800EC1F4` | Sub-state: move along direction unk2E (in 1/1024 turns, speed unk7C) unless the target direction byte unk69 says to stop, track the map cell, and count down the timer. (Identical to func_800EBF30.) |
+| `func_800ECB2C` | Object init from box/type table D_800EDB28 with its first animation. |

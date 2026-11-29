@@ -25,3 +25,14 @@ event lock), func_800EDD58, func_800EDF64.
 - Store-to-u8 after a table load: read into a local first, then store,
   then test (func_800EBAF8).
 - Signed byte store into the u8 layer field: `*(s8 *)&obj->unkF = -4`.
+
+## Other matched functions
+
+From the source comments; not yet described in the sections above.
+
+| Function | What it does |
+|---|---|
+| `func_800E7D60` | Like func_800E7EA4, but first waits for progress flag D_8009C18C to become 0xFF. |
+| `func_800E7FAC` | Like func_800E7EA4, but first waits for progress flag D_8009C189 to become 0xFF. |
+| `func_800EB218` | Map task: 0 = read the map header and 40 KB of cell flags into 0x80124000, 1 = idle, 2 = advance, 3 = free. |
+| `func_800ED48C` | Object task (same as info2 func_800EDAC8, update func_800ED274). |

@@ -170,6 +170,7 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011D0E4);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011D1A8);
 
+/* Return immediately. */
 void func_8011D41C(void) {
 }
 

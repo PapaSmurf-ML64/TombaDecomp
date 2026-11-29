@@ -10,7 +10,7 @@ extern s32 RotTransPers(AgentC_SVECTOR *, s32 *, s32 *, s32 *);
 extern u8 *D_1F800354;
 extern void func_8003EF50(void *, void *);
 extern void func_80017498(void *, s32, s32, s32, s32);
-#define DECOMP_BUF ((void *)0x801FBE00) /* scratch buffer for unpacked data */
+#define DECOMP_BUF ((void *)0x801FBE00) /* fixed scratch buffer for unpacked data, no symbol in the original; 0x801FB000 below is another fixed buffer */
 extern u8 D_8009C61A;
 extern void func_80036F98(u8 *);
 extern void func_8011AA0C(u8 *);

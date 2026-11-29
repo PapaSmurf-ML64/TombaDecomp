@@ -35,3 +35,16 @@ with func_800E7F74, text via func_800E8B6C, title bounce animation.
   increment-before-call order.
 - An implicit-int callee with a s16 parameter still needs `(s16)` on a
   negated argument.
+
+## Other matched functions
+
+From the source comments; not yet described in the sections above.
+
+| Function | What it does |
+|---|---|
+| `func_800E75C4` | Return immediately. |
+| `func_800E7EFC` | Probably redraws option page 1. |
+| `func_800E7F40` | Probably redraws option page 2. |
+| `func_800E8908` | Draws text entry `idx` (kind 9). |
+| `func_800E8964` | Draws text entry `idx` (kind 2) with extra data D_800E9DBC. |
+| `func_800E89CC` | Draws text entry `idx` (kind 9) with caller-chosen mode. |

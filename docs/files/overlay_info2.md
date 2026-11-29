@@ -56,3 +56,55 @@ func_800FCE30, func_800FCE60, func_800FDB1C, func_800FDB28.
   gives the `andi v1, a0, 0xFF` pattern.
 - If a callee is passed the object, declare the call with the argument even
   if the asm shows no `move a0` -- it changes register allocation.
+
+## Other matched functions
+
+From the source comments; not yet described in the sections above.
+
+| Function | What it does |
+|---|---|
+| `func_800E7FE0` | Object sub-state machine: 0 = wait for the game-state flag, 1 = track the player's height (func_80029BD8) and run the per-type handler, 2 = done. |
+| `func_800E80E0` | Like func_800E8388 with different player x/y trigger windows. |
+| `func_800E8388` | Like func_800E7FE0, but the player-height triggers also need the player x inside a window. |
+| `func_800E86A0` | Probably an object init step: copies per-type attributes (unk1E, a scratchpad table entry, animation 0x20 of its set) and advances state. |
+| `func_800E9794` | Probably sets the 8-way direction code in unk2E from pad input (keeps bits 0-2 as the previous facing) while unkAC < 2. |
+| `func_800EBD48` | Map screen setup: reads the map header (width, height) and 16 KB of cell flags from the loaded file, then sets up texture pages and the CLUT. |
+| `func_800ECB64` | Map screen task: 0 = load the map (func_800EBD48) and init the view, 1 = scroll/update and draw, 2 = advance, 3 = free. |
+| `func_800ED654` | Object update: animate, run sub-state 0 (func_800ED4BC) or 2 (switch to the type's animation once), then show it (unk6B = 0x80) only when it matches the player's current selector D_800A5403. |
+| `func_800EDAC8` | Object task: 0 = init (collision box 4/8/8/32, animation from the global table via D_800FDD58), 1 = animate + update (func_800ED8B0), 2 = advance, 3 = free. |
+| `func_800EDCC4` | Animation sub-state: on entry switch to animation unk2E of set unk3 if it changed, then keep animating. |
+| `func_800EE67C` | Return immediately. |
+| `func_800EE684` | Return immediately. |
+| `func_800EF448` | Object init from box/type table D_800FDD7C; hidden while unkB6 is set. |
+| `func_800EF658` | Object init from type table D_800FDDC4: animation by unkB4; hidden (unk6B = 0) when unkB6 is set. |
+| `func_800EF984` | Object init from type table D_800FDDD0: animation by unkB4; hidden (unk6B = 0) when unkB6 is set. |
+| `func_800EFD80` | Object init from type table D_800FDE04 (see func_800EF658). |
+| `func_800F03E0` | Object init from type table D_800FDE34 (see func_800EF658); a non-zero unkC sets unkD to 0x80. |
+| `func_800F0590` | Object task: 0 = init (func_800F03E0), 1 = visibility by selector, animate and draw twice, 2 = advance, 3 = free (func_80018780). |
+| `func_800F0968` | Object init: type attributes from the D_800FDE70 entry, animation by the low 7 bits of unkC; bit 7 of unkC skips straight to state 3. |
+| `func_800F0A60` | Object task: 0 = init (inlined func_800F0968), 1 = draw, 2 = advance, 3 = free (func_80018780). |
+| `func_800F0BAC` | Spawns the helper object (kind 2/4 the first time, counted in C311; kind 2/5 afterwards, or always once C15B is set). |
+| `func_800F1984` | Return immediately. |
+| `func_800F198C` | Return immediately. |
+| `func_800F1B50` | Object init from box/type table D_800FDEB8: collision box, attributes and animation (by unkB4); brightness 0x7F. |
+| `func_800F1DC4` | Probably spawns a helper object at this object's position (kind 2/2 if C14A is set, kind 2/0 unless C149 is set, in which case it only bumps C312 and returns 0). Stores the spawned object as the parent link. |
+| `func_800F2C28` | Object init from box/type table D_800FDEF4; animation by unk2E, started at frame 0. |
+| `func_800F2EA0` | Spawns the helper object; its kind depends on progress flags C16D-C16F. |
+| `func_800F3D2C` | Return immediately. |
+| `func_800F3D34` | Return immediately. |
+| `func_800F4134` | Object init from box/type table D_800FDF64: collision box, attributes and animation (by unkB4); brightness 0x7F. |
+| `func_800F4334` | Object init from box/type table D_800FDFA0: collision box, attributes and animation (by unkB4); brightness 0x7F. |
+| `func_800F448C` | Object task: 0 = init, 1 = animate (the pad button 0x1000 cycles through 8 animation variants), 2 = advance, 3 = free. |
+| `func_800F4618` | Animation sub-state like func_800EDCC4, using animation sets D_800FDFFC. |
+| `func_800F4FD0` | Return immediately. |
+| `func_800F4FD8` | Return immediately. |
+| `func_800F5BF4` | Object init from type table D_800FE054 (see func_800EF658). |
+| `func_800FA310` | Return immediately. |
+| `func_800FA318` | Return immediately. |
+| `func_800FAC34` | Progress step: three timed stages each bumping D_8009C310, then put the player back to state 1 and reset. |
+| `func_800FAF5C` | Sub-state dispatcher: 0 = pick the next step from progress flags (same as func_800FABCC), 1-3 = run that step. |
+| `func_800FBFA8` | Checks the player position against 7 small trigger points (sub-state 3, remembering the index in unk24) and four fixed areas (sub-states 8-11). |
+| `func_800FC294` | Scripted player walk: 0 = lock the game, place the player at (0x74, 0x15A) and start an 84-frame timer; 1 = move the player down one pixel per frame, then unlock and reset. |
+| `func_800FC3C0` | Scripted player walk (cf. func_800FC294): start at (0x12E, 0x197) and walk up (and left every other frame down to x 0x120) for 145 frames. |
+| `func_800FC8B0` | Picks the next sub-state (unk5) from the selector, progress flags and the current stage/area. |
+| `func_800FCE6C` | Object task: 0 = init (func_800FCCA4), 1 = animate while sub-state is 0, 2 = close, 3 = free (func_8001891C). |

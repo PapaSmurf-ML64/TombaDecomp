@@ -22,7 +22,7 @@ typedef struct {
     char pad14[0x5C];
 } ThreadSlot; /* size 0x70 */
 
-#define THREAD_SLOTS ((ThreadSlot *)0x801FD800)
+#define THREAD_SLOTS ((ThreadSlot *)0x801FD800) /* fixed thread-slot table, no symbol in the original */
 extern void EnterCriticalSection(void);
 extern void ExitCriticalSection(void);
 extern int CloseTh(int);
@@ -337,6 +337,7 @@ void func_80017E44(void)
     D_1F800238 = 200;
 }
 
+/* Reset the object list heads D_1F80021C and D_1F800260 to D_800A5970 and clear the counters D_1F800250 and D_1F800246. */
 void func_80017EEC(void)
 {
     D_1F80021C = D_800A5970;

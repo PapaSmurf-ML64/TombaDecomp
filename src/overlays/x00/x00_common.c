@@ -9,7 +9,7 @@ extern u16 D_1F8003C6;
 extern u16 D_1F8003C4;
 extern u8 D_1F8001F8;
 extern s32 D_8009BCEC;
-extern u16 D_8009C9D8;
+extern u16 D_8009C9D8; /* pad buttons held. The original reloads it for every button test; reading it through a volatile pointer reproduces those loads. */
 
 void func_80113610(OvlObj *);
 s16 func_800431CC(OvlObj *, s32, s32);
@@ -227,6 +227,7 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EC5B8);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ECAB0);
 
+/* Return immediately. */
 void func_800ECF6C(void) {
 }
 
@@ -2417,6 +2418,7 @@ void func_80112DDC(OvlObj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80112EBC);
 
+/* Return immediately. */
 void func_80113010(void) {
 }
 

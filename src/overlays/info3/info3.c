@@ -268,7 +268,7 @@ void func_800EB218(SObj *obj) {
         D_800A39D0.w = hdr[0];
         D_800A39D0.h = hdr[1];
         D_800A39D0.w4 = hdr[0] >> 2;
-        D_800EE044 = (u8 *)0x80124000;
+        D_800EE044 = (u8 *)0x80124000; /* fixed map-flag buffer, no symbol in the original */
         D_800A39D0.h4 = hdr[1] >> 2;
         src = (u8 *)(hdr + 2);
         for (i = 0; i < 0x9FF0; i++) {

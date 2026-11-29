@@ -24,6 +24,7 @@ INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80115DB0);
 
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_801160A0);
 
+/* Return immediately. */
 void func_801161A8(void) {
 }
 
@@ -35,6 +36,7 @@ INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_8011624C);
 
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_801162D8);
 
+/* Return immediately. */
 void func_801164CC(void) {
 }
 
@@ -44,6 +46,7 @@ INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_801164E0);
 
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80116578);
 
+/* Return immediately. */
 void func_80116744(void) {
 }
 
