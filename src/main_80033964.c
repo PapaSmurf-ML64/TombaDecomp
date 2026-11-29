@@ -12,12 +12,19 @@ extern void func_8003EF50(void *, void *);
 extern void func_80017498(void *, s32, s32, s32, s32);
 #define DECOMP_BUF ((void *)0x801FBE00) /* scratch buffer for unpacked data */
 extern u8 D_8009C61A;
-extern void func_80034C14(u8 *);
 extern void func_80036F98(u8 *);
 extern void func_8011AA0C(u8 *);
 extern void func_8011EE60(u8 *);
 extern void func_800384F0(u8 *, s32);
 extern void *D_8009E640[]; /* object slot table, 64 entries */
+extern void func_80034C14(u8 *);
+extern void func_800186E0(u8 *);
+extern void func_80022E44(u8 *);
+extern s8 D_800A547B;
+extern u8 D_800A545F;
+extern ScriptObj D_800A5398; /* player */
+extern u8 *D_8009B6A0;
+extern u8 *D_8009B698;
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80033964);
 
@@ -161,7 +168,47 @@ void func_800349DC(s16 *c, s32 r, s16 *ox, s16 *oy) {
     *oy = b + func_8002299C(t, c[1]);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80034AB8);
+extern s32 GetGraphType(void);
+extern u16 GetClut(s32, s32);
+extern s16 D_8009C968;
+extern s16 D_8009C96A;
+extern s16 D_8009C96C;
+
+/* Probably sets up a dialogue/portrait window object (o+0xAC becomes the
+   current window D_8009B6A0): texture mode by graph type, two CLUTs,
+   window geometry (D_8009C968..C96C) and position above the player. */
+void func_80034AB8(u8 *o) {
+    u8 *p;
+    s32 v;
+    D_8009B6A0 = o + 0xAC;
+    if (o[6] == 0) {
+        if (GetGraphType() == 1 || GetGraphType() == 2) {
+        }
+        p = D_8009B6A0;
+        *(s16 *)(o + 0xB0) = 0;
+        if (GetGraphType() == 1 || GetGraphType() == 2) {
+            v = 0x80;
+        } else {
+            v = 0x20;
+        }
+        *(s16 *)(p + 8) = v;
+        *(s16 *)(D_8009B6A0 + 6) = GetClut(0x80, 0x1EF);
+        *(s16 *)(D_8009B6A0 + 0xA) = GetClut(0x80, 0x1F0);
+        D_8009C968 = 0xF;
+        D_8009C96A = 8;
+        D_8009C96C = 0x5A;
+        *(s8 *)(o + 0xF) = -9;
+        o[0xA] = 0;
+        (*(S16Pair **)(o + 0x40))->unk2 = D_800A5398.unk40->unk2;
+        *(s16 *)(o + 0x16) = D_800A5398.pos.y - 0x10;
+        (*(S16Pair **)(o + 0x44))->unk2 = D_800A5398.unk44->unk2;
+        *(s16 *)(o + 0x80) = 0;
+        *(s16 *)(o + 0x82) = 0;
+        *(s16 *)(o + 0x2E) = 0;
+        o[1] = 1;
+        o[6] = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80034C14);
 
@@ -180,7 +227,44 @@ void func_80036440(u8 *obj) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80036494);
+/* Object update (like func_8003A4F8): init window (func_80034AB8), run
+   (anim + func_80036440 inlined), on D_800A545F tear down. */
+void func_80036494(u8 *o) {
+    if (D_800A545F != 0) {
+        o[4] = 2;
+    }
+    switch (o[4]) {
+    case 0:
+        func_80034AB8(o);
+        o[4]++;
+        break;
+    case 1:
+        func_80022E44(o);
+        switch (o[5]) {
+        case 0:
+            func_80034C14(o);
+            break;
+        case 1:
+            func_80034C14(o);
+            break;
+        case 2:
+            func_80034C14(o);
+            break;
+        }
+        break;
+    case 2:
+        D_8009B6A0[0xC] = 0;
+        *D_8009B698 = 0;
+        if (--D_800A547B < 0) {
+            D_800A547B = 0;
+        }
+        o[4] = 3;
+        break;
+    case 3:
+        func_800186E0(o);
+        break;
+    }
+}
 
 /* If obj[6] == 0: clear halfword 0x22 and call func_800384F0(obj, D_8009C61A - 5). */
 void func_800365DC(u8 *obj) {
@@ -192,7 +276,6 @@ void func_800365DC(u8 *obj) {
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80036618);
 
-extern ScriptObj D_800A5398; /* player */
 
 /* NONMATCHING notes: player-in-box test ((u16)(r + dpos) <= 2r on unk40->unk2 and pos.y); best 10/27 with r=0/if form, result register and player load order differ. */
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_800369BC);
@@ -211,6 +294,18 @@ s16 func_80036A28(ScriptObj *obj) {
     return func_8002331C(a, b);
 }
 
+extern void func_80022874(u8 *);
+extern s16 func_80044620(u8 *, s32, s32);
+extern void func_800224FC(s32, s32, s32, s32);
+extern void func_800EA35C(s32, s32, s32, s32);
+extern void func_800EEDE0(u8 *);
+extern void func_8001FFE8(s32);
+extern u16 D_1F800282; /* ground attribute under the last tested point */
+extern s32 D_800A5424;
+extern u8 D_800A5435;
+extern u16 D_8007D60C[];
+
+/* NONMATCHING notes: thrown object flight step (speed 0xA8 -0x200, angle 0xAA, landing effects, returns 1 below 0x500). 7/98: in the final block the original stores 0xAA through $a0 (the func_800EEDE0 arg copy) and loads D_8009B698 before it; tried temps and an inlined-helper block. */
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80036A8C);
 
 extern s16 func_80036618(u8 *);
@@ -255,7 +350,46 @@ void func_80038358(u8 *obj) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_800383AC);
+/* Object update for another script-driven character: init (func_800365DC
+   inlined), run (anim + func_80038358 inlined), on D_800A545F decrement
+   D_800A547B and free. */
+void func_800383AC(u8 *o) {
+    if (D_800A545F != 0) {
+        o[4] = 2;
+    }
+    switch (o[4]) {
+    case 0:
+        if (o[6] == 0) {
+            *(s16 *)(o + 0x22) = 0;
+            func_800384F0(o, D_8009C61A - 5);
+        }
+        o[4]++;
+        break;
+    case 1:
+        func_80022E44(o);
+        switch (o[5]) {
+        case 0:
+            func_80036F98(o);
+            break;
+        case 1:
+            func_80036F98(o);
+            break;
+        case 2:
+            func_80036F98(o);
+            break;
+        }
+        break;
+    case 2:
+        if (--D_800A547B < 0) {
+            D_800A547B = 0;
+        }
+        o[4] = 3;
+        break;
+    case 3:
+        func_800186E0(o);
+        break;
+    }
+}
 
 /* NONMATCHING notes: anim start (A4=1, A0=tbl+tbl[i+1], copy player F-2/x/y/z); original loads *&D_1F800340 twice via one lui/addiu before sb A4; best 11/32 (array global, A0 before A4, player F as scalar). */
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_800384F0);
@@ -264,7 +398,39 @@ INCLUDE_ASM("asm/nonmatchings/main_80033964", func_800384F0);
 /* NONMATCHING notes: csqrt((|dx|^2+|dy|^2)<<12)<<4>>16 distance to player (unk40->unk2, pos.y); GCC keeps obj in a1 and dx in a0, original obj a0/dx v0; best 26/33 via local copy of obj. */
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80038570);
 
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_800385EC);
+/* Identical copy of func_80034AB8 (window setup for another object type). */
+void func_800385EC(u8 *o) {
+    u8 *p;
+    s32 v;
+    D_8009B6A0 = o + 0xAC;
+    if (o[6] == 0) {
+        if (GetGraphType() == 1 || GetGraphType() == 2) {
+        }
+        p = D_8009B6A0;
+        *(s16 *)(o + 0xB0) = 0;
+        if (GetGraphType() == 1 || GetGraphType() == 2) {
+            v = 0x80;
+        } else {
+            v = 0x20;
+        }
+        *(s16 *)(p + 8) = v;
+        *(s16 *)(D_8009B6A0 + 6) = GetClut(0x80, 0x1EF);
+        *(s16 *)(D_8009B6A0 + 0xA) = GetClut(0x80, 0x1F0);
+        D_8009C968 = 0xF;
+        D_8009C96A = 8;
+        D_8009C96C = 0x5A;
+        *(s8 *)(o + 0xF) = -9;
+        o[0xA] = 0;
+        (*(S16Pair **)(o + 0x40))->unk2 = D_800A5398.unk40->unk2;
+        *(s16 *)(o + 0x16) = D_800A5398.pos.y - 0x10;
+        (*(S16Pair **)(o + 0x44))->unk2 = D_800A5398.unk44->unk2;
+        *(s16 *)(o + 0x80) = 0;
+        *(s16 *)(o + 0x82) = 0;
+        *(s16 *)(o + 0x2E) = 0;
+        o[1] = 1;
+        o[6] = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80038748);
 
@@ -278,12 +444,6 @@ INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003A310);
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003A384);
 
-extern u8 D_800A545F;
-extern u8 *D_8009B6A0;
-extern u8 *D_8009B698;
-extern s8 D_800A547B;
-extern void func_80022E44(u8 *);
-extern void func_800186E0(u8 *);
 extern void func_800385EC(u8 *);
 extern void func_8003A384(u8 *);
 
@@ -332,7 +492,6 @@ extern void func_8003A614(u8 *, u16, void *, s32);
 extern u8 *D_1F800348;
 extern u8 *D_1F800350;
 extern s16 D_1F8001F4; /* current portrait/texture slot (x in 16-px units) */
-extern u8 *D_8009B698;
 
 /* Probably loads a character portrait: for obj->unk2 == 0 (big, archive
    D_1F800348) or 1..3 (small, D_1F800350) unpack entry *obj->unk24 to
