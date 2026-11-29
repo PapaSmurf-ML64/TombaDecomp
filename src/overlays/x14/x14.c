@@ -10,7 +10,12 @@ INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011570C);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_801158DC);
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80115BF0);
+void func_8011570C(Obj *obj);
+
+/* Run the object update. */
+void func_80115BF0(Obj *obj) {
+    func_8011570C(obj);
+}
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80115C10);
 
@@ -252,9 +257,20 @@ INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011E55C);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011E824);
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011EB94);
+extern u16 D_8009BCCA;
+extern s32 D_80125174[];
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011EBCC);
+/* Play the sound selected by the current area. */
+void func_8011EB94(void) {
+    func_8001FFE8(D_80125174[D_8009BCCA]);
+}
+
+extern s32 D_80125194[];
+
+/* Play the sound selected by the current area. */
+void func_8011EBCC(void) {
+    func_8001FFE8(D_80125194[D_8009BCCA]);
+}
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011EC04);
 
