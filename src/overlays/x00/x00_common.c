@@ -6,6 +6,9 @@ extern u8 D_1F800000[];
 extern u16 D_1F8001FC;
 extern u16 D_1F8003C8;
 extern u16 D_1F8003C6;
+extern u16 D_1F8003C4;
+extern u8 D_1F8001F8;
+extern s32 D_8009BCEC;
 
 void func_80113610(OvlObj *);
 void func_800431CC(OvlObj *, s32, s32);
@@ -140,7 +143,33 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ED15C);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ED2F4);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ED4EC);
+void func_80018C8C(OvlObj *);
+void func_800187D4(OvlObj *);
+
+/* Probably: generic object lifecycle: 0 activate (state 0x10), 1 run (stages 4/12 use func_80018C8C), 2 advance, 3 free. */
+void func_800ED4EC(OvlObj *o) {
+    switch (o->unk4) {
+    case 0:
+        o->unk0 = 2;
+        o->unkA = 0x10;
+        o->unk4++;
+        break;
+    case 1:
+        if (D_8009BCA0.unk28 == 4 || D_8009BCA0.unk28 == 12) {
+            o->unk1 = 1;
+            func_80018C8C(o);
+        } else {
+            func_80022E44(o);
+        }
+        break;
+    case 2:
+        o->unk4++;
+        break;
+    case 3:
+        func_800187D4(o);
+        break;
+    }
+}
 
 void func_80121468(void);
 void func_8011B91C(void);
@@ -380,7 +409,29 @@ void func_800EE1F0(OvlObj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EE26C);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EE3BC);
+extern s16 D_1F800238;
+extern s16 D_80114530[2][8][2];
+s16 func_800EE26C(void);
+
+/* Probably: spawn a type-0x31 effect at (x, y, z) with a random offset from D_80114530 (bank chosen by flag bit 0). */
+void func_800EE3BC(s32 flag, s16 x, s16 y, s16 z) {
+    OvlObj *p;
+    s16 *d;
+    if (func_800EE26C() == 0 && D_1F800238 >= 6) {
+        p = func_800183E4();
+        if (p != NULL) {
+            p->unk0 = 1;
+            p->unk2 = 0x31;
+            p->unk3 = 1;
+            p->x.h.i = x;
+            p->y.h.i = y;
+            p->z.h.i = z;
+            d = D_80114530[flag & 1][*(u16 *)&D_1F8001F8 & 7];
+            p->unk40->h.i += d[0];
+            p->y.h.i += d[1];
+        }
+    }
+}
 
 /* Probably: play sound 0x1C, clear HUD byte 8 and the object's state bytes. */
 void func_800EE4B0(OvlObj *o) {
@@ -549,7 +600,41 @@ void func_800EF7B0(OvlObj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EF7F0);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EFEBC);
+extern u8 D_8009C11D;
+extern u8 D_8009C436;
+
+/* Probably: returns 1 unless the current stage/area forbids something (stage 1/9 area 1 checks story flags and player x). */
+s16 func_800EFEBC(void) {
+    s16 r = 0;
+    switch (D_8009BCA0.unk28) {
+    case 1:
+        if (D_8009BCA0.unk2A == 1) {
+            if (D_8009C11D) {
+                r = 1;
+            }
+        } else {
+            r = 1;
+        }
+        break;
+    case 9:
+        if (D_8009BCA0.unk2A == 1) {
+            if (D_8009C436 == 0) {
+                if (D_800A5398.unk40->h.i >= 0x73) {
+                    r = 1;
+                }
+            } else if (D_800A5398.unk40->h.i < 0x72) {
+                r = 1;
+            }
+        } else {
+            r = 1;
+        }
+        break;
+    default:
+        r++;
+        break;
+    }
+    return r;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EFF88);
 
@@ -993,8 +1078,6 @@ void func_800FDBEC(OvlObj *o) {
     o->unk7 = 0;
 }
 
-extern u8 D_1F8001F8;
-
 /* Probably: apply wind drift, update 0x1 from frame parity unless HUD busy, then apply velocity. */
 void func_800FDC58(OvlObj *o) {
     o->unk40->w += D_8009BCA0.unkC << 8;
@@ -1301,7 +1384,31 @@ void func_80104D84(OvlObj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80104E34);
+/* Probably: begin an attack/grab: clear flags, HUD timer 14, mark 0xAB bit 7 for object 0x1C (D_8009C619 1-2), latch button 0xA7, sub-state 2/3. */
+void func_80104E34(OvlObj *o) {
+    OvlObj *c;
+    u8 *h;
+    D_8009B698[8] = 0;
+    o->unkAD = 0;
+    h = D_8009B698;
+    c = D_8009C650;
+    o->unkB2 = 0;
+    *(s16 *)(h + 0x20) = 0xE;
+    if (c->unk2 == 0x1C) {
+        switch (D_8009C619) {
+        case 1:
+        case 2:
+            o->unkAB |= 0x80;
+            break;
+        }
+    }
+    if ((D_8009BCEC & 0x40) && (*(volatile u16 *)&D_8009C9D8 & D_1F8003C4)) {
+        o->unkA7 = 1;
+    }
+    func_800ED788(o);
+    o->unk5 = 2;
+    o->unk6 = 3;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80104F1C);
 
@@ -1515,8 +1622,6 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010ABD0);
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010B058);
 
 extern u8 D_8009C618;
-extern s32 D_8009BCEC;
-extern u16 D_1F8003C4;
 void func_8010B058(void);
 
 /* Probably: on button press start an action (state 2/0); returns 1 if started. */
@@ -1637,8 +1742,21 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010DE48);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010E444);
 
+/* NONMATCHING notes: gravity + clamp on 0x7E; original looks like an inlined helper (empty 0x10 frame, constant-0 index kept in a2/a3); static inline attempts got the frame but not the scheduling. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010E5A4);
 
+typedef struct OvlJumpParm {
+    s16 unk0;
+    s16 unk2;   /* initial y velocity when HUD timer is 13 */
+    s16 unk4;   /* initial y velocity when HUD timer is 0..12 */
+    s16 pad6[7];
+} OvlJumpParm;
+extern OvlJumpParm D_801147B8[];
+extern u8 D_8009C61B;
+extern u8 D_8009C26E;
+extern u8 D_8009C36E;
+
+/* NONMATCHING notes: picks jump velocity 0x7E from D_801147B8[] (stride 20, switch on HUD 0x20: 0-12 -> +4, 13 -> +2); original copies o to a2 and recomputes unkC1*4 in the flag branch, we CSE it (1 word short). */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010E678);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010E750);
@@ -1933,7 +2051,39 @@ void func_80112D04(OvlObj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80112DDC);
+extern s16 D_1F8001C6;
+
+/* Probably: wait for child object 0x90 to reach state 2, then advance it and restart the player (clearing area/lock flags). */
+void func_80112DDC(OvlObj *o) {
+    OvlObj *c;
+    s32 unused[4];
+    switch (o->unk6) {
+    case 0:
+        o->unk68 = 0;
+        o->unk6++;
+    case 1:
+        func_80022A50(o);
+        c = o->unk90;
+        if (c->unk4 == 2) {
+            c->unk4 = 3;
+            D_800A5398.unk4 = 1;
+            D_1F8001C6 = 0;
+            D_8009BCA0.unkA = 0;
+            D_800A5398.unkB2 = 0;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            if (D_800A5398.unk5C == 1) {
+                D_8009BCA0.unk7 = 0;
+                D_800A5398.unk5C = 0;
+            }
+            o->unk68 = 0;
+            o->unk6A = 0;
+            o->unk5 = 0;
+            o->unk6 = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80112EBC);
 

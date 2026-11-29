@@ -47,7 +47,10 @@ typedef struct OvlObj {
     Fix32 *unk44;   /* 0x44: points at an x coordinate */
     u8 pad48[0x56 - 0x48];
     s16 unk56;
-    u8 pad58[0x69 - 0x58];
+    u8 pad58[0x5C - 0x58];
+    s32 unk5C;
+    u8 pad60[0x68 - 0x60];
+    u8 unk68;
     u8 unk69;
     u8 unk6A;
     u8 unk6B;
@@ -117,7 +120,8 @@ typedef struct OvlGameState {
     u8 unk2;     /* 8009BCA2 */
     u8 pad3[3];
     u8 unk6;     /* 8009BCA6 */
-    u8 pad7[0xA - 7];
+    u8 unk7;     /* 8009BCA7 */
+    u8 pad8[0xA - 8];
     u8 unkA;     /* 8009BCAA */
     u8 padB;
     s16 unkC;    /* 8009BCAC: probably wind/scroll x */
