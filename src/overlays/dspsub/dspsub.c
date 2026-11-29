@@ -49,6 +49,21 @@ INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EAF70);
 
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EB1EC);
 
+typedef struct { s16 x, y, w, h; } DRect;
+extern void LoadImage(DRect *r, void *p);
+extern u8 D_800F09B4[];
+extern u8 D_800F15B4[];
+extern u8 D_800F6C48[];
+extern u8 D_800FD950[];
+extern u8 D_800FD990[];
+extern u8 D_800FD984[];
+extern u8 D_800FD9F4[];
+extern u8 D_800FDD20[];
+extern u8 D_800FDA20[];
+extern void *D_1F8003A0;
+extern void *D_1F8003A4;
+
+/* NONMATCHING notes: menu init (LoadImage + table install, cf. dspsub3 func_800EB5A0); original re-materialises D_800FD984/D_800FD990 per store, GCC CSEs them. */
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EB648);
 
 /* NONMATCHING notes: cursor move by column unk12; regalloc (row copied into a1/a2) differs. */
@@ -109,4 +124,24 @@ INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EFB3C);
 
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EFEEC);
 
+extern u16 D_8009BCC8; /* stage */
+extern u16 D_8009BCCA; /* area */
+/* Text window state at 0x801102F4. */
+typedef struct DText {
+    s32 mode;   /* 0x801102F4 */
+    u8 pad4[0x18 - 4];
+    s16 x, y;
+    u16 unk4;
+    s16 unk6;   /* colour? */
+    u8 pad8[0x10 - 8];
+    void *msg;  /* 0x10 */
+    void *font; /* 0x14 */
+} DText;
+extern DText D_801102F4;
+extern void *D_80108124[];
+extern void **D_801082D8[];
+extern u8 D_800FEE44[];
+extern void func_800EAF70(s32 a, s32 b);
+
+/* NONMATCHING notes: text window open (msg [a1][a2] / per-area on stage 14 / D_801082E0[2] in mode 12); 3 words off: original loads D_801082E0 into v1, GCC reuses v0. */
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EFFF8);

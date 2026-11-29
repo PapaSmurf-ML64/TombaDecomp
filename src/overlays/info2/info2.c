@@ -8,6 +8,13 @@ extern SAnimSet D_800FDEFC[];
 extern SAnimSet D_800FDF6C[];
 extern u8 D_800A5403;
 extern SAnimSet D_800FDFFC[];
+typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
+typedef struct { s16 unk0; s16 pad[5]; } SS16x12;
+extern SU16x12 D_800FDBD4[];
+extern SS16x12 D_800FDBD6[];
+extern u32 D_1F8002C8[];
+extern void func_800229FC(SObj *obj);
+extern SObj *func_800307AC(s32 a, s32 b, SPos *pos);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E7E70);
 
@@ -28,7 +35,15 @@ void func_800E8648(SObj *obj, s16 set, s16 anim, s16 frame) {
     func_80022A24(obj, frame);
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E86A0);
+/* Probably an object init step: copies per-type attributes (unk1E, a
+   scratchpad table entry, animation 0x20 of its set) and advances state. */
+void func_800E86A0(SObj *obj) {
+    obj->unk1E = D_800FDBD4[obj->unk3].unk0;
+    *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDBD6[obj->unk3].unk0];
+    obj->unk24 = D_800FDBD8[obj->unk3].anims[0x20];
+    func_800229FC(obj);
+    obj->unk4++;
+}
 
 /* Child-object update: animate and follow the parent (unk90) position,
    keeping its own y while D_8009C618 == 3; inherit byte 1 from the parent
@@ -66,7 +81,43 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E91CC);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E9490);
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E9794);
+extern u16 D_8009C9D8; /* pad buttons held */
+
+/* Probably sets the 8-way direction code in unk2E from pad input (keeps
+   bits 0-2 as the previous facing) while unkAC < 2. */
+void func_800E9794(SObj *obj) {
+    volatile u16 *pad;
+    u16 f;
+
+    if (*((u8 *)obj + 0xAC) < 2) {
+        pad = &D_8009C9D8;
+        f = obj->unk2E & 7;
+        obj->unk2E = f;
+        if (*pad & 0x10) {
+            if (*pad & 0x20) {
+                obj->unk2E = 1;
+            } else if (*pad & 0x80) {
+                obj->unk2E = 3;
+            } else {
+                obj->unk2E = 2;
+            }
+        } else if (*pad & 0x40) {
+            if (*pad & 0x20) {
+                obj->unk2E = 7;
+            } else if (*pad & 0x80) {
+                obj->unk2E = 5;
+            } else {
+                obj->unk2E = 6;
+            }
+        } else if (*pad & 0x80) {
+            obj->unk2E = 4;
+        } else if (*pad & 0x20) {
+            obj->unk2E = 0;
+        } else {
+            obj->unk2E = f | 8;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E9880);
 
@@ -150,7 +201,25 @@ void func_800EDC3C(SObj *obj, s16 anim, s16 frame) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EDCC4);
+/* Animation sub-state: on entry switch to animation unk2E of set unk3 if it
+   changed, then keep animating. */
+void func_800EDCC4(SObj *obj) {
+    s16 anim;
+
+    switch (obj->unk6) {
+    case 0:
+        anim = obj->unk2E;
+        if (anim != obj->unkD2) {
+            obj->unk24 = D_800FDD84[obj->unk3].anims[anim];
+            func_80022A24(obj, 0);
+            obj->unkD2 = anim;
+        }
+        obj->unk6++;
+    case 1:
+        func_80022A50(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EDD78);
 
@@ -285,7 +354,30 @@ void func_800F08C0(SObj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F0968);
+extern u16 D_800FDE70;
+extern s16 D_800FDE74;
+extern void **D_800FDE78;
+
+/* Object init: type attributes from the D_800FDE70 entry, animation by the
+   low 7 bits of unkC; bit 7 of unkC skips straight to state 3. */
+void func_800F0968(SObj *obj) {
+    *(u16 *)((u8 *)obj + 0x1E) = D_800FDE70;
+    *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDE74];
+    obj->unkD = 1;
+    obj->unk2E = 0;
+    obj->unk8 = 0x7FC8;
+    obj->unk24 = D_800FDE78[obj->unkC & 0x7F];
+    func_800229FC(obj);
+    obj->unk6B = 0x80;
+    obj->unkA = 0xD;
+    *(s8 *)&obj->unkF = -0xC;
+    obj->unk8C = 0;
+    obj->unk1C |= 0x80;
+    obj->unk4++;
+    if (obj->unkC & 0x80) {
+        obj->unk4 = 3;
+    }
+}
 
 /* Marks the task (byte 1 = 1) and calls func_80018C40. */
 void func_800F0A3C(u8 *task) {
@@ -295,7 +387,29 @@ void func_800F0A3C(u8 *task) {
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F0A60);
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F0BAC);
+extern u8 D_8009C15B;
+extern u8 D_8009C311;
+
+/* Spawns the helper object (kind 2/4 the first time, counted in C311;
+   kind 2/5 afterwards, or always once C15B is set). */
+s32 func_800F0BAC(SObj *obj) {
+    SPos pos;
+
+    pos = *(SPos *)&obj->x;
+    if (D_8009C15B == 0) {
+        if (D_8009C311 == 0) {
+            *(SObj **)((u8 *)obj + 0x90) = func_800307AC(2, 4, &pos);
+            D_8009C311++;
+        } else {
+            obj->unk90 = func_800307AC(2, 5, &pos);
+            obj->unk6 = 2;
+            *(s16 *)((u8 *)obj + 0xAC) = 0x4F;
+        }
+    } else {
+        obj->unk90 = func_800307AC(2, 5, &pos);
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F0C88);
 
@@ -371,7 +485,27 @@ void func_800F1D50(SObj *obj, s16 anim, s16 frame) {
     obj->unkD2 = i;
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F1DC4);
+extern u8 D_8009C149;
+extern u8 D_8009C14A;
+extern u8 D_8009C312;
+
+/* Probably spawns a helper object at this object's position (kind 2/2 if
+   C14A is set, kind 2/0 unless C149 is set, in which case it only bumps
+   C312 and returns 0). Stores the spawned object as the parent link. */
+s32 func_800F1DC4(SObj *obj) {
+    SPos pos;
+
+    pos = *(SPos *)&obj->x;
+    if (D_8009C14A != 0) {
+        obj->unk90 = func_800307AC(2, 2, &pos);
+    } else if (D_8009C149 != 0) {
+        D_8009C312++;
+        return 0;
+    } else {
+        obj->unk90 = func_800307AC(2, 0, &pos);
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F1E84);
 
@@ -419,7 +553,32 @@ void func_800F2E2C(SObj *obj, s16 anim, s16 frame) {
     obj->unkD2 = i;
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F2EA0);
+extern u8 D_8009C16D;
+extern u8 D_8009C16E;
+extern u8 D_8009C16F;
+
+/* Spawns the helper object; its kind depends on progress flags C16D-C16F. */
+s32 func_800F2EA0(SObj *obj) {
+    SPos pos;
+
+    pos = *(SPos *)&obj->x;
+    if (D_8009C16D != 0) {
+        if (D_8009C16D == 0xFF) {
+            obj->unk90 = func_800307AC(2, 0xA, &pos);
+        } else if (D_8009C16E == 0) {
+            obj->unk90 = func_800307AC(2, 5, &pos);
+        } else if (D_8009C16F != 0) {
+            obj->unk90 = func_800307AC(2, 9, &pos);
+        } else {
+            obj->unk90 = func_800307AC(2, 6, &pos);
+            obj->unk6 = 2;
+            *(s16 *)((u8 *)obj + 0xAC) = 0x63;
+        }
+    } else {
+        obj->unk90 = func_800307AC(2, 5, &pos);
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F2F80);
 
@@ -498,7 +657,24 @@ void func_800F4590(SObj *obj, s16 anim, s16 frame) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F4618);
+/* Animation sub-state like func_800EDCC4, using animation sets D_800FDFFC. */
+void func_800F4618(SObj *obj) {
+    s16 anim;
+
+    switch (obj->unk6) {
+    case 0:
+        anim = obj->unk2E;
+        if (anim != obj->unkD2) {
+            obj->unk24 = D_800FDFFC[obj->unk3].anims[anim];
+            func_80022A24(obj, 0);
+            obj->unkD2 = anim;
+        }
+        obj->unk6++;
+    case 1:
+        func_80022A50(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F46CC);
 
@@ -818,7 +994,27 @@ void func_800FCE60(u8 *task) {
     task[4] = 3;
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FCE6C);
+/* Object task: 0 = init (func_800FCCA4), 1 = animate while sub-state is 0,
+   2 = close, 3 = free (func_8001891C). */
+void func_800FCE6C(SObj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_800FCCA4(obj);
+        obj->unk4++;
+        break;
+    case 1:
+        if (obj->unk5 == 0) {
+            func_80022A50(obj);
+        }
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FCF24);
 
