@@ -1,7 +1,7 @@
 # Overlay `info3`
 
 Loads at 0x800E7388. Support overlay (decorations and event objects);
-shares `SObj` (include/agentS_obj.h) with info/info2.
+shares `Obj` (include/obj.h) with info/info2.
 
 ## Structures
 Animation set table D_800EE0B0 (by unk3); map collision bytes *D_800EE044.

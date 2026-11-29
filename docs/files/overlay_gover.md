@@ -14,7 +14,7 @@ func_800E7CDC (mode 0) and func_800E7E68 (mode 1).
   (position at E2/E6/EA, offset at EE/F2/F6).
 - `GoverLight` at 0x1F800118: light matrix, colour matrix (0x138), back colour
   bytes (0x158), light angles (0x15C).
-- `GoverObj` (actor pool entry): idx 0x02, state/step/sub bytes 0x04-0x06,
+- `Obj` (actor pool entry): idx 0x02, state/step/sub bytes 0x04-0x06,
   16.16 x/y at 0x10/0x14, z 0x1A, timer 0x20, velocity 0x30/0x34, gravity
   0x7E/0x82, rotation 0x84-0x8C, model pointer 0xA0.
 - `D_1F8001D4->state` (u16 at +0x4E): current task step.

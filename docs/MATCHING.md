@@ -44,7 +44,7 @@ Deepest callees first: a caller is easier once its callees are C and their proto
 ## 4. Declarations, names and types
 
 * Reuse existing declarations. Prototypes for functions used by more than one file live in `include/functions.h`, shared globals and their structs in `include/globals.h`; both come in through `common.h`. Two files declaring the same thing differently is a bug ([RULES.md](RULES.md), rule 5).
-* If a file needs a different view of a shared global, cast at the use (`(Foo *)D_x`, `*(s32 *)&D_8009BCC8`) rather than redeclaring it; casts don't change the generated code. The player object is read through `PLAYER_AS(type)`.
+* If a file needs a different view of a shared global, cast at the use (`(Foo *)D_x`, `*(s32 *)&D_8009BCC8`) rather than redeclaring it; casts don't change the generated code. Game objects, including the player `D_800A5398`, are one struct, `Obj` in `include/obj.h`; a file that needs a field with the other signedness reads it through an explicit view (`*(s16 *)&o->unk2E`).
 * Explicit casts at a call site reproduce argument conversions that a different local prototype used to give (for example `(u8)` before a trig helper's `s16` angle).
 * Keep splat names (`func_`, `D_`, `jtbl_`); put meanings in comments. Unknown fields stay `unkXX` with their offset.
 * A symbol your C needs is added to `symbol_addrs.txt` with its size (`// size:0x18`) if it is missing.

@@ -1,7 +1,7 @@
 # Overlay `info`
 
 Loads at 0x800E7388. Support overlay with info/event objects (sign posts,
-event triggers); shares `SObj` (include/agentS_obj.h) with info2.
+event triggers); shares `Obj` (include/obj.h) with info2.
 
 ## Header
 `0x800E7388`: id word followed by `jtbl_800E738C` (switch table of the first

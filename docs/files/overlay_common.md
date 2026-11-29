@@ -5,12 +5,12 @@ The other 16 area overlays include `src/overlays/x00/x00_common.c` directly.
 The progress table counts this common code once.
 
 ## Structures / globals
-- `OvlObj` (include/agentO_obj.h): actor view. 0x06 sub-state, 0x0A state,
+- `Obj` (include/obj.h): actor view. 0x06 sub-state, 0x0A state,
   0x10/0x14/0x18 x/y/z as `Fix32` (16.16, `.h.i` = integer half), 0x20 timer,
   0x24 anim pointer, 0x2E flags (bit0 = facing), 0x40/0x44 point at an x coordinate,
   0x80/0x82 velocity (8.8), 0xB0/0xB2 table indices.
 - `OvlGameState` = D_8009BCA0 (0xC/0xE probably wind/scroll, 0x21 spawn counter).
-- Player D_800A5398 accessed as an `OvlObj` (needed for matching scheduling).
+- Player D_800A5398 accessed as an `Obj` (needed for matching scheduling).
 - D_8009B698: pointer to a u8 block (HUD/status?), fields 0x2, 0x8, 0xE, 0x2C.
 
 ## Function status
@@ -68,7 +68,7 @@ empty 0x10 frame), func_8010E678 (unkC1*4 recomputed in original).
 - Empty extra 0x10 frame: unused `s32 unused[4]` local (func_80112DDC).
 - D_8009BCC8 (stage+area) compared as one word: separate `extern s32 D_8009BCC8`.
 - Statement-order permutation search (/tmp script) solved EAC50 and EB954.
-- OvlObj gained unk1C, unk1E, unk2C, unk3C, unk5C, unk68, unkB8; OvlGameState unk7.
+- Obj gained unk1C, unk1E, unk2C, unk3C, unk5C, unk68, unkB8; OvlGameState unk7.
 
 ## Other matched functions
 

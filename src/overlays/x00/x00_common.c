@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentO_obj.h"
 
 /* Scratchpad words without a linker symbol are indexed from the base. */
 extern u16 D_1F8001FC;

@@ -84,35 +84,6 @@ void func_800E74F4(void)
 }
 
 
-typedef struct {
-    u8 unk0[2];
-    u8 idx;    /* 0x02: letter index 0-7 */
-    u8 unk3;   /* 0x03 */
-    union {
-        s32 w;
-        struct { u8 state, step, sub, unk7; } b;
-    } st;      /* 0x04 */
-    u8 unk8[8];
-    union { s32 w; struct { u16 lo; s16 hi; } h; } x; /* 0x10 */
-    union { s32 w; struct { u16 lo; s16 hi; } h; } y; /* 0x14 */
-    u8 unk18[2];
-    s16 z;     /* 0x1A */
-    u8 unk1C[4];
-    s16 timer; /* 0x20 */
-    u8 unk22[0xE];
-    s32 vx;    /* 0x30 */
-    s32 vy;    /* 0x34 */
-    u8 unk38[0x46];
-    s16 accel; /* 0x7E */
-    u8 unk80[2];
-    s16 vy2;   /* 0x82 */
-    s32 rx;    /* 0x84 */
-    s32 ry;    /* 0x88 */
-    s32 rz;    /* 0x8C */
-    u8 unk90[0x10];
-    u8 *model; /* 0xA0 */
-    u8 unkA4[0x30];
-} GoverObj;
 
 extern s16 D_800E7FF4[];
 extern s16 D_800E8004[];
@@ -120,21 +91,21 @@ extern s16 D_800E8004[];
 /* Probably moves a letter object toward its target slot: state 0 computes a
    velocity covering the distance in 24 frames and starts a hop, state 1
    integrates position with gravity. */
-void func_800E7658(GoverObj *o)
+void func_800E7658(Obj *o)
 {
-    switch (o->st.b.sub) {
+    switch (o->unk6) {
     case 0:
-        o->vx = ((D_800E7FF4[o->idx] - o->x.h.hi) << 16) / 24;
-        o->vy = ((D_800E8004[o->idx] - o->y.h.hi) << 16) / 24;
-        o->accel = 0x200;
-        o->vy2 = -0x1600;
-        o->st.b.sub++;
+        o->unk30 = ((D_800E7FF4[o->unk2] - o->x.h.i) << 16) / 24;
+        o->unk34 = ((D_800E8004[o->unk2] - o->y.h.i) << 16) / 24;
+        o->unk7E = 0x200;
+        o->unk82 = -0x1600;
+        o->unk6++;
         break;
     case 1:
-        o->x.w += o->vx;
-        o->y.w += o->vy;
-        o->y.w += o->vy2 << 8;
-        o->vy2 += o->accel;
+        o->x.w += o->unk30;
+        o->y.w += o->unk34;
+        o->y.w += o->unk82 << 8;
+        o->unk82 += o->unk7E;
         break;
     case 2:
         break;
@@ -161,20 +132,20 @@ extern void func_80025C14(void *, void *, void *);
 void func_800E7B00(void)
 {
     s16 i;
-    GoverObj *a;
+    Obj *a;
     u8 *ot;
     u8 *p;
 
     for (i = 0; i < 8; i++) {
-        a = (GoverObj *)D_800A5970[i];
+        a = (Obj *)D_800A5970[i];
         func_80024AEC(&D_1F800020);
-        D_1F800060.x = a->rx;
-        D_1F800060.y = a->ry;
-        D_1F800060.z = a->rz;
+        D_1F800060.x = a->unk84;
+        D_1F800060.y = a->unk88;
+        D_1F800060.z = a->unk8C;
         RotMatrix(&D_1F800060, &D_1F800020);
-        D_1F800068.x = a->x.h.hi;
-        D_1F800068.y = a->y.h.hi;
-        D_1F800068.z = a->z;
+        D_1F800068.x = a->x.h.i;
+        D_1F800068.y = a->y.h.i;
+        D_1F800068.z = a->z.h.i;
         MulMatrix0(&D_1F8000C0.mat, &D_1F800020, &D_1F800000);
         ApplyRotMatrix(&D_1F800068, D_1F800000.t);
         D_1F800000.t[0] += D_1F8000C0.mat.t[0];
@@ -183,7 +154,7 @@ void func_800E7B00(void)
         SetRotMatrix(&D_1F800000);
         SetTransMatrix(&D_1F800000);
         ot = D_1F8001E0 + 0x10;
-        p = func_8002564C(a->model + 0x10, a->model + 0x14, ot);
+        p = func_8002564C(*(u8 **)((u8 *)a + 0xA0) + 0x10, *(u8 **)((u8 *)a + 0xA0) + 0x14, ot); /* 0xA0: model data (word over Obj's unkA2/unkA3 bytes) */
         p = func_80025810(p, p + 4, ot);
         p = func_80025A38(p, p + 4, ot);
         func_80025C14(p, p + 4, ot);
@@ -193,7 +164,7 @@ void func_800E7B00(void)
 
 extern s32 *D_1F800334; /* loaded model file: count, then offsets */
 extern u8 D_800B3188[][0xC000];
-extern void func_800E7764(GoverObj *, s32);
+extern void func_800E7764(Obj *, s32);
 
 /* NONMATCHING notes: game-over entry 0 (setup camera/light/8 letter actors from model file D_1F800334, then update+draw); 8 words off: hoisted D_1F800334+4 lands in v0->a3 instead of a3 directly, and the in-loop reload is scheduled before the sw 0x4. */
 INCLUDE_ASM("asm/overlays/gover/nonmatchings/gover", func_800E7CDC);

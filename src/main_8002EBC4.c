@@ -17,7 +17,6 @@ typedef struct {
 extern AnimSetA D_8007D2E8[];
 extern u8 D_8009BCF8;
 extern s32 func_80022A50(u8 *);
-#include "agentA_obj.h"
 typedef struct { s32 x, y, z; } Vec3A;
 extern u8 *D_8009B6A0;
 extern s32 D_1F8002CC;

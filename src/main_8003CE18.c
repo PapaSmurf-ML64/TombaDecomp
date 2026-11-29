@@ -33,7 +33,7 @@ extern void (*D_8007D6A4[])(void *);
 extern void func_800EBD5C(void *, s32, s32);
 
 
-/* NONMATCHING notes: script op SPAWN (kinds 2/9/10, 3, 4 via func_80018354/183E4/18474, fills SpawnObj, stores in D_8009E640[var0]). Close; GCC cross-jumps the identical tails of cases 3 and 4 (target keeps case 4 object in $a0) and saved-register assignment differs. */
+/* NONMATCHING notes: script op SPAWN (kinds 2/9/10, 3, 4 via func_80018354/183E4/18474, fills Obj, stores in D_8009E640[var0]). Close; GCC cross-jumps the identical tails of cases 3 and 4 (target keeps case 4 object in $a0) and saved-register assignment differs. */
 INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003CE18);
 
 /* Script op: set object[var0] unk74/unk76 from var1/var2 and call its type-specific update. */

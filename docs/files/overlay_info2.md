@@ -11,7 +11,7 @@ jtbl_800E7988, ...) follow in the header rodata.
 
 ## Structures
 Shared with other support overlays, see `include/agentS_obj.h`:
-- `SObj`: actor. 0x00 active flags, 0x01 "done" flag set before
+- `Obj`: actor. 0x00 active flags, 0x01 "done" flag set before
   func_80018C40, 0x03 sub-type (indexes animation-set tables), 0x04 state,
   0x05 sub-state, 0x06 sub-sub-state, 0x0F layer, 0x10/0x14/0x18 16.16
   position, 0x24 animation pointer, 0x2E animation base, 0x68 "on flagged
@@ -22,7 +22,7 @@ Shared with other support overlays, see `include/agentS_obj.h`:
   D_800FDFFC.
 - `SGameState` (D_8009BCA0): 0x02, 0x07, 0x0A (pause/event lock),
   0x978 (= D_8009C618, mode byte; 3 = keep own y).
-- `SPlayer` (D_800A5398): 0x01, 0x05, 0x06, 0xAC.
+- `Obj` (D_800A5398): 0x01, 0x05, 0x06, 0xAC.
 
 ## Common templates
 - Object task (`switch unk4`): 0 init, 1 func_80022E44 + update, 2 advance,
@@ -48,7 +48,7 @@ func_800FCE30, func_800FCE60, func_800FDB1C, func_800FDB28.
 
 ## Matching notes
 - Neighbouring game-state/player globals must be struct fields
-  (SGameState/SPlayer); D_8009C618 is SGameState.unk978. With a separate
+  (SGameState/Obj); D_8009C618 is SGameState.unk978. With a separate
   extern GCC hoists its load above the position copy.
 - Spawn functions: write fields in the order x, y, z, then the rest; the
   F (layer) store tends to come before E/unk90.

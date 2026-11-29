@@ -50,7 +50,8 @@ typedef struct Obj {
     s16 unk56;
     u8 pad58[0x5C - 0x58];
     s32 unk5C;
-    u8 pad60[0x68 - 0x60];
+    u8 pad60[0x64 - 0x60];
+    s32 unk64;      /* 0x64: scale (items) */
     u8 unk68;       /* 0x68: set when standing on a flagged map cell */
     u8 unk69;
     u8 unk6A;       /* 0x6A: script control active */
