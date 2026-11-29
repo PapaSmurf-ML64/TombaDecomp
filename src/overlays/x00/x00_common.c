@@ -142,7 +142,32 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EB6D8);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EB780);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EB954);
+/* Probably: spawn a type-0x5C (id 9) copy of this object offset by (dx, dy, dz), sharing its resources and animation. */
+void func_800EB954(OvlObj *o, s16 dx, s16 dy, s16 dz) {
+    OvlObj *p = func_800183E4();
+    if (p != NULL) {
+        p->unk0 = 1;
+        p->unk2 = 0x5C;
+        p->unk3 = 9;
+        p->x = o->x;
+        p->y = o->y;
+        p->z = o->z;
+        p->unk40->h.i += dx;
+        p->y.h.i += dy;
+        p->unk44->h.i += dz;
+        p->unk1E = o->unk1E;
+        p->unk3C = o->unk3C;
+        p->unk24 = o->unk24;
+        p->unk2C = o->unk2C;
+        p->unk2E = o->unk2E;
+        p->unkA = 2;
+        *((u8 *)p + 0xD) = 0x80;
+        p->unk8C = 0;
+        p->unk6B = 0;
+        p->unkF = -7;
+        p->unk1C |= 0x80;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EBA70);
 
@@ -893,7 +918,36 @@ void func_800F60E0(OvlObj *o) {
     D_8009E454[0x69] = 0;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F6188);
+s16 func_80121FF4(void);
+s16 func_8011BD20(void);
+
+/* Probably: record the grabbed/target object (D_8009E454) position and test per-type whether it can be held; returns 1 if so. */
+s16 func_800F6188(OvlObj *o) {
+    OvlObj *e = (OvlObj *)D_8009E454;
+    s16 r;
+    o->unk30 = e->unk40->h.i;
+    o->unk34 = e->y.h.i;
+    r = 0;
+    switch (e->unk2) {
+    case 0xE:
+        o->unkB8 = e->unk30 - e->unk40->h.i;
+        o->unkBA = e->unk34 - e->y.h.i;
+        break;
+    case 0x14:
+        r = func_80121FF4();
+        break;
+    case 0x34:
+        r = func_8011BD20();
+        break;
+    case 0x1F:
+        if (e->unk6A && (e->unk2E & 1) == (o->unk2E & 1)) {
+            o->unk69 = 1;
+            r = 1;
+        }
+        break;
+    }
+    return r;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F6298);
 

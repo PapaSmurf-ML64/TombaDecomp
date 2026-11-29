@@ -39,7 +39,7 @@ typedef struct OvlObj {
     s16 unk22;
     void *unk24;    /* 0x24: animation / script pointer */
     void *unk28;
-    u8 pad2C[0x2E - 0x2C];
+    u16 unk2C;
     u16 unk2E;      /* 0x2E: flags; bit0 = facing */
     s32 unk30;
     s32 unk34;
@@ -94,7 +94,7 @@ typedef struct OvlObj {
     s16 unkB2;
     s16 unkB4;
     s16 unkB6;
-    u8 padB8[0xBA - 0xB8];
+    s16 unkB8;
     u16 unkBA;
     u8 padBC[0xBE - 0xBC];
     u8 unkBE;
