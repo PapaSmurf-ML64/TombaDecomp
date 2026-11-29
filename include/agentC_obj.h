@@ -60,4 +60,49 @@ typedef struct SpawnObj {
     s32 unkA0;
 } SpawnObj;
 
+/* Item graphics descriptor (D_8007E6E4[D_8007E61C[id]]), read by func_8003FDD4. */
+typedef struct ItemDesc {
+    u8 unk0;    /* -> obj 0x0A */
+    u8 pad1;
+    u8 unk2;    /* -> obj 0x1E */
+    u8 pad3;
+    u8 unk4;    /* index into scratchpad D_1F8002C8[] */
+    u8 unk5;    /* -> obj 0x0D */
+    u8 clutMode; /* 0 fixed, 1 + variant row, 2 table D_8007E86C, 3 by progress flags */
+    u8 texMode; /* 0 fixed, 1 indexed by variant */
+    s16 clutX;
+    s16 clutY;
+    u8 unkC[4]; /* -> obj 0x6C..0x72 (doubled for big items) */
+    u32 **tex;
+} ItemDesc;
+
+/* Item object as initialised by func_8003FDD4. */
+typedef struct ItemInitObj {
+    u8 pad0[3];
+    u8 unk3;    /* item id */
+    u8 unk4;    /* state */
+    u8 pad5[3];
+    u16 clut;   /* 0x08 */
+    u8 unkA;
+    u8 padB;
+    u8 unkC;    /* bit7 = no linked object; low 7 bits = variant */
+    u8 unkD;
+    u8 padE;
+    s8 unkF;
+    u8 pad10[0x1E - 0x10];
+    s16 unk1E;
+    u8 pad20[0x24 - 0x20];
+    u32 *unk24;
+    u8 pad28[0x2E - 0x28];
+    s16 unk2E;
+    u8 pad30[0x3C - 0x30];
+    s32 unk3C;
+    u8 pad40[0x64 - 0x40];
+    s32 unk64;  /* scale */
+    u8 unk68;
+    u8 unk69;
+    u8 pad6A[2];
+    s16 unk6C[4];
+} ItemInitObj;
+
 #endif
