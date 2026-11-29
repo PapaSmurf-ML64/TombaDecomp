@@ -32,7 +32,9 @@ typedef struct OvlObj {
     Fix32 x;        /* 0x10 */
     Fix32 y;        /* 0x14 */
     Fix32 z;        /* 0x18 */
-    u8 pad1C[0x20 - 0x1C];
+    u8 unk1C;
+    u8 pad1D;
+    s16 unk1E;
     s16 unk20;      /* 0x20: timer */
     s16 unk22;
     void *unk24;    /* 0x24: animation / script pointer */
@@ -42,7 +44,7 @@ typedef struct OvlObj {
     s32 unk30;
     s32 unk34;
     s32 unk38;
-    u8 pad3C[0x40 - 0x3C];
+    s32 unk3C;
     Fix32 *unk40;   /* 0x40: points at an x coordinate */
     Fix32 *unk44;   /* 0x44: points at an x coordinate */
     u8 pad48[0x56 - 0x48];

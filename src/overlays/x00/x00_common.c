@@ -77,7 +77,31 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EA86C);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EAA0C);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EAC50);
+extern s16 D_80113F58[];
+
+/* Probably: burst into 5 type-0x1E debris objects around (x, y, z) using offsets D_80113F58, inheriting 0xC/0x1E/0x3C/0xF. */
+void func_800EAC50(OvlObj *o, s16 x, s16 y, s16 z) {
+    s16 *d = D_80113F58;
+    s32 i;
+    OvlObj *p;
+    for (i = 0; i < 5; i++) {
+        p = func_800183E4();
+        if (p != NULL) {
+            p->unk0 = 1;
+            p->unk2 = 0x1E;
+            p->unkC = o->unkC & 0x7F;
+            p->x.w = (x + *d++) << 16;
+            p->y.w = (y + *d) << 16;
+            p->z.w = z << 16;
+            p->unk1E = o->unk1E;
+            p->unkA = 2;
+            p->unk3 = i;
+            p->unk3C = o->unk3C;
+            p->unkF = o->unkF;
+            d++;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EAD50);
 
@@ -646,7 +670,38 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F07D8);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F10A4);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F198C);
+void func_8010E678(OvlObj *);
+
+/* Probably: variable-height jump: while the jump button is held extend HUD timer 0x20 (up to 14, or 5 once released), re-pick velocity via func_8010E678. */
+void func_800F198C(OvlObj *o) {
+    u8 *h;
+    u16 t;
+    if (o->unk7E >= 0) {
+        D_8009B698[8] = 1;
+        o->unk6 = 2;
+    }
+    if (*(volatile u16 *)&D_8009C9D8 & D_1F8003C6) {
+        h = D_8009B698;
+        if (h[8] != 0) {
+            return;
+        }
+        if (++*(u16 *)(h + 0x20) >= 14) {
+            h[8] = 1;
+            o->unk6 = 2;
+        }
+    } else {
+        u8 *h2;
+        D_8009B698[8] = 1;
+        h2 = D_8009B698;
+        t = *(u16 *)(h2 + 0x20);
+        if (t >= 5) {
+            o->unk6 = 2;
+            return;
+        }
+        *(u16 *)(h2 + 0x20) = t + 1;
+    }
+    func_8010E678(o);
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F1A84);
 
@@ -936,7 +991,52 @@ void func_800FA3F4(OvlObj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FA420);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FA5E0);
+/* Probably: classify the player's current hold/charge level (0xB2 mode, 0xB4 amount) into 0/2/3, or 4 when HUD byte 0xA is set. */
+s32 func_800FA5E0(void) {
+    s32 r = 0;
+    switch (D_800A5398.unkB2) {
+    case 1:
+        if (D_800A5398.unkB4 > 0x50) {
+            r = 2;
+        } else if (D_800A5398.unkB4 > 0x28) {
+            r = 2;
+        } else if (D_800A5398.unkB4 > 0) {
+            r = 3;
+        }
+        break;
+    case 2:
+        if (D_800A5398.unkB4 > 0x50) {
+            r = 2;
+        } else if (D_800A5398.unkB4 > 0x28) {
+            r = 3;
+        } else if (D_800A5398.unkB4 > 0) {
+            r = 3;
+        }
+        break;
+    case 3:
+        if (D_800A5398.unkB4 > 0x50) {
+            r = 2;
+        } else if (D_800A5398.unkB4 > 0x28) {
+            r = 3;
+        } else if (D_800A5398.unkB4 > 0) {
+            r = 3;
+        }
+        break;
+    case 4:
+        if (D_800A5398.unkB4 > 0x50) {
+            r = 2;
+        } else if (D_800A5398.unkB4 > 0x28) {
+            r = 3;
+        } else if (D_800A5398.unkB4 > 0) {
+            r = 3;
+        }
+        break;
+    }
+    if (D_8009B698[0xA]) {
+        r = 4;
+    }
+    return r;
+}
 
 /* Probably: set HUD animation 0x31; animation frame from 0x84 when 0xB4 > 0x28, else 15. */
 void func_800FA6D0(OvlObj *o) {
@@ -1291,7 +1391,27 @@ void func_80103D10(OvlObj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80103D54);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80104028);
+s16 func_8002296C(u8 angle, s16 r);
+s16 func_8002293C(u8 angle, s16 r);
+
+/* Probably: hold the current object (D_8009C650) on a circle around this one: angle from the animation (mirrored when facing), radius 0x70+16. */
+void func_80104028(OvlObj *o) {
+    s32 a = *(u16 *)((u8 *)o->unk24 + 4);
+    o->unk88 = a;
+    if (o->unk2E & 1) {
+        if (a < 0x41) {
+            o->unk88 = 0x80 - a;
+        } else if (a < 0xC0) {
+            o->unk88 = 0x80 - a;
+        } else {
+            o->unk88 = 0x180 - a;
+        }
+    }
+    D_8009C650->unk2E = o->unk2E & 1;
+    D_8009C650->unk40->h.i = o->unk40->h.i + func_8002296C(o->unk88, D_8009C650->unk70 + 0x10);
+    D_8009C650->y.h.i = o->y.h.i + func_8002293C(o->unk88, D_8009C650->unk70 + 0x10);
+    D_8009C650->unk8C = (o->unk88 - 0xC0) & 0xFF;
+}
 
 s32 func_80042F20(OvlObj *);
 
@@ -1673,7 +1793,28 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010C300);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010C398);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010C5D0);
+s16 func_800229CC(s16 angle, s16 speed);
+s16 func_8002299C(s16 angle, s16 speed);
+void func_80043AB0(OvlObj *, s16, s16, s16);
+
+/* Probably: fly along angle 0xB6 at speed 0xB2 (clamped 0..0x400) with wind, then collide with the map. */
+void func_8010C5D0(OvlObj *o) {
+    if (o->unkB2 > 0x400) {
+        o->unkB2 = 0x400;
+    }
+    if (o->unkB2 < 0) {
+        o->unkB2 = 0;
+    }
+    o->unk40->w += D_8009BCA0.unkC << 8;
+    o->y.w += D_8009BCA0.unkE << 8;
+    o->unk80 = func_800229CC(o->unkB6, o->unkB2);
+    o->unk82 = func_8002299C(o->unkB6, o->unkB2);
+    o->unk40->w += o->unk80 << 8;
+    o->y.w += o->unk82 << 8;
+    func_80042F20(o);
+    func_800436CC(o, o->unk40->h.i, (s16)(o->y.h.i + 0x10));
+    func_80043AB0(o, o->unk40->h.i, o->y.h.i, o->unk2E);
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010C6E0);
 
