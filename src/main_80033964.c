@@ -1,5 +1,6 @@
 #include "common.h"
 #include "agentC_script.h"
+#include "agentC_obj.h"
 
 extern s32 D_8007D6A0;
 extern u8 *D_8009C974; /* current script bytecode */
@@ -46,6 +47,13 @@ void func_80033FB0(u8 *obj) {
     }
 }
 
+extern SpawnObj *func_80018474(void);
+extern void func_80031124(s32, s32);
+extern u16 D_800A53C6; /* player unk2E (flags) */
+extern u8 D_8009C25F;
+extern u32 D_8009BCEC; /* progress bit flags */
+
+/* NONMATCHING notes: spawn type-0x20 object (id, x, y, z <<16, facing from player 2E, progress bit 0x100 -> state 3). K&R `s16 id` + player flags read into a temp right after n->unk2 gets 7/67: only the s1=id copy (original in the beqz delay slot) and ra/s1 save order differ. */
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80033FF0);
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_800340FC);
@@ -67,7 +75,41 @@ void func_8003438C(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80034420);
+extern u8 D_8009C3F0;
+extern u16 D_1F800176; /* camera x? */
+extern u16 D_1F800186; /* camera y? */
+extern void func_80018D40(u8 *);
+extern void func_800188D0(u8 *);
+
+/* Probably a screen-fixed object: state 0 saves its position (0x30/0x34),
+   state 1 places it relative to the camera scroll (D_1F800176/186) and
+   draws it (func_80018D40); id 0x1B is hidden while D_8009C3F0 == 0xFF. */
+void func_80034420(u8 *o) {
+    switch (o[4]) {
+    case 0:
+        o[0xD] = 1;
+        o[0xF] = 0;
+        *(s32 *)(o + 0x30) = *(s16 *)(o + 0x12);
+        *(s32 *)(o + 0x34) = *(s16 *)(o + 0x16);
+        o[4]++;
+        break;
+    case 1:
+        if (o[3] == 0x1B && D_8009C3F0 == 0xFF) {
+            break;
+        }
+        o[1] = 1;
+        *(s16 *)(o + 0x12) = *(s32 *)(o + 0x30) - D_1F800176;
+        *(s16 *)(o + 0x16) = *(s32 *)(o + 0x34) - D_1F800186;
+        func_80018D40(o);
+        break;
+    case 2:
+        o[4]++;
+        break;
+    case 3:
+        func_800188D0(o);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80034524);
 
@@ -100,7 +142,24 @@ INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003481C);
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_800348FC);
 
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_800349DC);
+extern s32 func_8002299C(s16, s16), func_8002293C(s16, s16), func_8002296C(s16, s16), func_800229CC(s16, s16);
+
+/* Probably projects a point: (func_8002296C/293C of (r, c[0])) plus
+   (func_800229CC/299C of (2*c[2] - r, c[1])) into *ox / *oy. */
+void func_800349DC(s16 *c, s32 r, s16 *ox, s16 *oy) {
+    s32 a;
+    s32 b;
+    s16 t;
+    a = func_8002296C(r, c[0]);
+    b = func_8002293C(r, c[0]);
+    if ((s16)r < c[2]) {
+        t = c[2] + (c[2] - r);
+    } else {
+        t = c[2] - (r - c[2]);
+    }
+    *ox = a + func_800229CC(t, c[1]);
+    *oy = b + func_8002299C(t, c[1]);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80034AB8);
 
@@ -219,7 +278,44 @@ INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003A310);
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003A384);
 
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003A4F8);
+extern u8 D_800A545F;
+extern u8 *D_8009B6A0;
+extern u8 *D_8009B698;
+extern s8 D_800A547B;
+extern void func_80022E44(u8 *);
+extern void func_800186E0(u8 *);
+extern void func_800385EC(u8 *);
+extern void func_8003A384(u8 *);
+
+/* Object update: init (func_800385EC), run (anim + func_8003A384); when
+   D_800A545F is set go to state 2, which clears two linked entries and
+   decrements counter D_800A547B (floored at 0) before freeing in state 3. */
+void func_8003A4F8(u8 *o) {
+    if (D_800A545F != 0) {
+        o[4] = 2;
+    }
+    switch (o[4]) {
+    case 0:
+        func_800385EC(o);
+        o[4]++;
+        break;
+    case 1:
+        func_80022E44(o);
+        func_8003A384(o);
+        break;
+    case 2:
+        D_8009B6A0[0xC] = 0;
+        *D_8009B698 = 0;
+        if (--D_800A547B < 0) {
+            D_800A547B = 0;
+        }
+        o[4] = 3;
+        break;
+    case 3:
+        func_800186E0(o);
+        break;
+    }
+}
 
 /* Setter for D_8007D6A0. */
 void func_8003A604(s32 a0) {
@@ -230,7 +326,43 @@ INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003A614);
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003A8A8);
 
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B0D4);
+typedef struct { s16 x, y, w, h; } AgentC_RECT;
+extern s32 ClearImage(AgentC_RECT *, s32, s32, s32);
+extern void func_8003A614(u8 *, u16, void *, s32);
+extern u8 *D_1F800348;
+extern u8 *D_1F800350;
+extern s16 D_1F8001F4; /* current portrait/texture slot (x in 16-px units) */
+extern u8 *D_8009B698;
+
+/* Probably loads a character portrait: for obj->unk2 == 0 (big, archive
+   D_1F800348) or 1..3 (small, D_1F800350) unpack entry *obj->unk24 to
+   0x801FB000 and clear its VRAM area, then upload the CLUT and remember
+   the entry in D_8009B698 slot D_1F8001F4. */
+void func_8003B0D4(u8 *o) {
+    AgentC_RECT r;
+    switch (o[2]) {
+    case 0:
+        func_8003A614(D_1F800348, **(u16 **)(o + 0x24), (void *)0x801FB000, 0);
+        r.y = 2;
+        r.w = 0x10;
+        r.h = 0x50;
+        r.x = D_1F8001F4 << 4;
+        ClearImage(&r, 0, 0, 0);
+        break;
+    case 1:
+    case 2:
+    case 3:
+        func_8003A614(D_1F800350, **(u16 **)(o + 0x24), (void *)0x801FB000, 0);
+        r.y = 2;
+        r.w = 0xE;
+        r.h = 0x3A;
+        r.x = D_1F8001F4 << 4;
+        ClearImage(&r, 0, 0, 0);
+        break;
+    }
+    func_80017498((void *)0x801FB000, (s16)((D_1F8001F4 << 4) + 1), 4, 0x80, 0x1E0);
+    ((u16 *)D_8009B698)[D_1F8001F4 + 0x14] = **(u16 **)(o + 0x24);
+}
 
 /* NONMATCHING notes: RotTransPers origin -> out[0..1]; original keeps sxy in v1, GCC uses v0 */
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B214);
@@ -336,4 +468,45 @@ void func_8003B6E4(void) {
     ctx->pc += 2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B750);
+/* Script op ARGS n, {flag, var|imm32}...: fetch n operands (func_8003B510
+   inlined) and store them in the argument registers unk1190.. (var0..). */
+void func_8003B750(void) {
+    s32 off = 2;
+    ScriptCtx *ctx = D_8009E458;
+    u8 *code = D_8009C974;
+    s32 vals[16];
+    s32 n;
+    s32 i;
+
+    s32 *pv = vals;
+
+    n = code[ctx->pc + 1];
+    for (i = 0; i < n; i++) {
+        u8 *q = code + (ctx->pc + off);
+        u8 imm = *q;
+        u8 *p;
+        ScriptCtx *c = D_8009E458;
+        s32 r;
+        p = ++q;
+        if (imm == 0) {
+            r = c->vars[*p];
+        } else {
+            s32 v;
+            s32 j;
+            for (j = 0; j < 4; j++) {
+                ((u8 *)&v)[j] = *p++;
+            }
+            r = v;
+        }
+        vals[i] = r;
+        if (imm == 0) {
+            off += 2;
+        } else {
+            off += 5;
+        }
+    }
+    for (i = 0; i < n; i++) {
+        (&ctx->unk1190)[i] = pv[i];
+    }
+    ctx->pc += off;
+}
