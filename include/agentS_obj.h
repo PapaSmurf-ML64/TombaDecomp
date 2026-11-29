@@ -13,7 +13,8 @@ typedef struct SObj {
     u8 unk4;        /* 0x04: state */
     u8 unk5;        /* 0x05: sub-state */
     u8 unk6;        /* 0x06: sub-sub-state */
-    u8 pad7[0xA - 0x7];
+    u8 unk7;
+    s16 unk8;       /* 0x08: timer */
     u8 unkA;
     u8 padB;
     u8 unkC;
@@ -49,7 +50,9 @@ typedef struct SObj {
     s16 unk7E;
     s16 unk80;
     s16 unk82;
-    u8 pad84[0x90 - 0x84];
+    s32 unk84;
+    s32 unk88;
+    s32 unk8C;      /* 0x8C: probably rotation */
     struct SObj *unk90; /* 0x90: parent object */
     struct SObj *unk94; /* 0x94: child object */
     s16 unk98;
@@ -90,7 +93,8 @@ extern SGameState D_8009BCA0;
 typedef struct SPlayer {
     u8 unk0;
     u8 unk1;     /* 800A5399 */
-    u8 pad2[5 - 2];
+    u8 pad2[4 - 2];
+    u8 unk4;     /* 800A539C */
     u8 unk5;     /* 800A539D */
     u8 unk6;     /* 800A539E */
     u8 pad7[0xAC - 7];
