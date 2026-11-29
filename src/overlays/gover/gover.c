@@ -1,7 +1,5 @@
 #include "common.h"
 
-typedef struct { s16 x, y, z, pad; } GoverSVec;
-extern GoverSVec D_1F800060, D_1F800068;
 extern void func_80024AEC(void *);
 extern void ApplyMatrixSV(void *, void *, void *);
 
@@ -50,7 +48,7 @@ extern void ApplyMatrix(void *, void *, void *);
    grey back colour, and a single light direction from angles (0x638, 0x800). */
 void func_800E74F4(void)
 {
-    GoverSVec v;
+    GteSVec v;
     GoverVec out;
     GteMatrix *m = &D_1F800118.light;
 

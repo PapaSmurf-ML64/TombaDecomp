@@ -15,7 +15,7 @@ extern Blk32 D_1F8000F8;
 extern u8 D_800B07CC[];
 extern u8 *D_8007C110[];
 extern u16 D_8009C62C[];
-extern s16 D_1F8000F2, D_1F8000E6;
+extern s16 D_1F8000E6;
 extern s32 func_80023168(s32, s32);
 extern s16 D_8009E744;
 typedef struct { u16 a, b, c, d; } Quad16;
@@ -331,7 +331,6 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80029944);
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80029A84);
 
 extern u8 D_8009C3E7, D_8009C3E8, D_8009BCD9, D_8009BCD8;
-extern u16 D_800A5430, D_800A5432;
 extern u8 D_800121C8[];
 extern void func_80031124(s32, s32);
 /* Add D_8009C3E8 to a counter (capped at 16), play sound 10 and mirror the value; returns D_8009BCD8. */

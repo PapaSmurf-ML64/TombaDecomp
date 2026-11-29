@@ -32,17 +32,12 @@ extern s16 D_1F800246;
 extern void **D_1F80021C;
 void func_801262AC(void *, void *);
 typedef struct {
-    s16 x, y, z, pad;
-} GteSVec; /* PsyQ SVECTOR */
-typedef struct {
     u8 unk0[3];
     u8 count;
     u8 *models[1];
 } ModelList;
-extern GteSVec D_1F800060, D_1F800068;
 void RotMatrix(void *, void *);
 void func_800279E8(void *, void *);
-extern ModelList D_800B00F8;
 void func_80024AEC(void *);
 void SetRotMatrix(void *);
 void SetTransMatrix(void *);
@@ -637,7 +632,7 @@ void func_8004DB3C(void) {
     ModelList *l;
     SetRotMatrix(&D_1F8000C0.mat);
     SetTransMatrix(&D_1F8000C0.mat);
-    l = &D_800B00F8;
+    l = (ModelList *)D_800B00F8;
     if (*(s32 *)&D_8009BCC8 == 0x60009) {
         for (i = 0; i < l->count; i++) {
             func_8011F5C4(l->models[i], D_1F8001E0 + 0x10);

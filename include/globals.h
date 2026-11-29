@@ -95,4 +95,17 @@ typedef struct SGameState {
 extern SGameState D_8009BCA0;
 extern u16 D_8009BCC8; /* stage number (D_8009BCA0.unk28); *(s32 *)&D_8009BCC8 compares stage and area (D_8009BCCA) together */
 
+/* GTE short vector (PsyQ SVECTOR); D_1F800060/68 are scratch vectors. */
+typedef struct {
+    s16 x, y, z, pad;
+} GteSVec;
+extern GteSVec D_1F800060;
+extern GteSVec D_1F800068;
+extern s16 D_1F8000F2;
+extern u8 D_800A3940[]; /* 0x70-byte block, cleared by func_8001821C */
+extern u8 D_800A3D08[]; /* pool of 10 entries of 0x6C bytes */
+extern u8 D_800B00F8[]; /* model list (ModelList in main_8004117C), 0x16C bytes */
+extern s16 D_800A5430; /* player health (D_800A5398 + 0x98) */
+extern s16 D_800A5432; /* D_800A5398 + 0x9A */
+
 #endif

@@ -1,6 +1,6 @@
 #include "common.h"
 extern s32 D_1F800168, D_1F80016C, D_1F80018C, D_1F800190;
-extern u16 D_1F80016E, D_1F8000F2;
+extern u16 D_1F80016E;
 extern u8 D_8009BCCE, D_8009C10E, D_8009BCA7, D_8009BCA6, D_8009BCAA;
 extern void func_8002ABC0(u8 *);
 #include "agentA_obj.h"

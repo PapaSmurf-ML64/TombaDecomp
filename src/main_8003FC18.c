@@ -17,8 +17,6 @@ extern u8 D_8009C3FE;
 extern u8 D_8009C424;
 extern u8 D_8009C428;
 extern u8 D_8009C429;
-extern s16 D_800A5430; /* player health? */
-extern s16 D_800A5432;
 extern u8 D_8009BCD8;
 extern u8 D_8009BCD9; /* max of D_800A5430 */
 

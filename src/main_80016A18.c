@@ -25,7 +25,7 @@ typedef struct { short x, y, w, h; } RECT16;
 
 extern void **D_1F80021C, **D_1F800260;
 extern short D_1F800250, D_1F800246;
-extern char D_800A5398[], D_800A38B8[], D_800B00F8[], D_800A3940[];
+extern char D_800A5398[], D_800A38B8[];
 extern void *D_800B0470[], *D_800B04F0[];
 extern void **D_1F800224, **D_1F800268, **D_1F800228, **D_1F80026C;
 extern void **D_1F800204, **D_1F800208, **D_1F80020C, **D_1F800210, **D_1F800214, **D_1F800218;
@@ -40,7 +40,7 @@ extern Unk3348 D_800A3348[];
 extern void func_80018D7C(void);
 extern void func_80017CA0(void), func_80017D70(void), func_80017E44(void), func_80017EEC(void), func_80017F1C(void), func_80017F88(void), func_80017FB8(void), func_80018094(void), func_800180F0(void), func_8001811C(void), func_800180C4(void), func_80017CCC(void), func_800181F0(void), func_8001821C(void);
 extern u8 D_800A55C8[][0x3C];
-extern void *D_800B0518[], *D_800A3D08[];
+extern void *D_800B0518[];
 typedef struct { s32 unk0, unk4, unk8, unkC; u8 pad10[0xC]; u8 unk1C; u8 pad1D[0x7F]; u8 unk9C, unk9D, unk9E, unk9F; } PoolObj;
 extern short D_1F800254, D_1F80024C, D_1F800256, D_1F800248;
 extern void *memset(void *, int, int);
@@ -235,7 +235,7 @@ void func_8001758C(void)
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80017614);
 
 extern void func_80024AEC(void *);
-extern short D_1F8000EA, D_1F8000EE, D_1F8000F2, D_1F8000E2, D_1F8000E6, D_1F8000F6;
+extern short D_1F8000EA, D_1F8000EE, D_1F8000E2, D_1F8000E6, D_1F8000F6;
 extern int D_1F800200;
 extern unsigned char D_1F8003CE, D_1F8003D1;
 /* Reset camera/scratchpad state (camera offsets, RNG seed 0x45, misc flags). */
@@ -313,7 +313,7 @@ void func_80017E44(void)
     for (i = 0; i < 200; i++)
         memset(D_800A5970[i], 0, 0xD4);
     p = D_800A5970[199];
-    D_1F800208 = D_800A3D08;
+    D_1F800208 = (void **)D_800A3D08;
     for (i = 0; i < 200; i++) {
         p[0x1C] = 0;
         *--D_1F800208 = p;

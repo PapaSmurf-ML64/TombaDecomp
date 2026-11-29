@@ -65,7 +65,7 @@ extern u16 D_800A2818, D_8009C9F8;
 extern u16 D_8009BCCA;
 extern u8 *D_80077084[];
 extern u8 D_8009D6DD, D_8009D6DE, D_8009D6DF, D_8009E3ED, D_8009E3EE, D_8009E3EF;
-extern u8 D_800A3940, D_800A3941;
+extern u8 D_800A3941;
 extern u16 D_800A3952, D_800A3954, D_800A3956;
 extern u16 D_1F8003B8, D_1F8003BA;
 extern u8 D_8009E438[];
@@ -160,7 +160,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001D610);
 void func_8001D668(u16 a, u16 b, u16 c)
 {
     D_800A3952 = a; D_800A3954 = b; D_800A3956 = c;
-    D_800A3940 = 0;
+    D_800A3940[0] = 0;
     D_1F8001D4->unk4C = 3; D_1F8001D4->unk4E = 0;
     func_80020058(10, 10);
 }

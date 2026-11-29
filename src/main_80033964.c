@@ -64,7 +64,6 @@ INCLUDE_ASM("asm/nonmatchings/main_80033964", func_800340FC);
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_800341AC);
 
 extern s32 D_1F800198;
-extern u8 D_800A3D08[];
 extern void (*D_8007D57C[])(u8 *);
 
 /* Runs the update handler D_8007D57C[type] for each active entry of
