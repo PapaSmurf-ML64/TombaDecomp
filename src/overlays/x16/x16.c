@@ -1,5 +1,10 @@
 #include "common.h"
 
+extern void func_8001891C(s32 *obj);
+void func_801161B0(Obj *obj);
+void func_801162D8(Obj *obj);
+void func_80116578(Obj *obj);
+
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_801152D8);
 
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_801155A8);
@@ -30,9 +35,30 @@ void func_801161A8(void) {
 
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_801161B0);
 
-INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80116240);
+/* Set the object's state to 3. */
+void func_80116240(Obj *obj) {
+    obj->unk4 = 3;
+}
 
-INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_8011624C);
+/* Advance, update or release the object according to its state. */
+void func_8011624C(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        obj->unk4 = state + 1;
+        break;
+    case 1:
+        func_801161B0(obj);
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_801162D8);
 
@@ -40,9 +66,28 @@ INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_801162D8);
 void func_801164CC(void) {
 }
 
-INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_801164D4);
+/* Set the object's state to 3. */
+void func_801164D4(Obj *obj) {
+    obj->unk4 = 3;
+}
 
-INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_801164E0);
+/* Initialize the object, advance its state or release it. */
+void func_801164E0(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_801162D8(obj);
+        obj->unk4++;
+        break;
+    case 1:
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80116578);
 
@@ -50,11 +95,37 @@ INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80116578);
 void func_80116744(void) {
 }
 
-INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_8011674C);
+/* Set the object's state to 3. */
+void func_8011674C(Obj *obj) {
+    obj->unk4 = 3;
+}
 
-INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80116758);
+/* Initialize the object, advance its state or release it. */
+void func_80116758(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_80116578(obj);
+        obj->unk4++;
+        break;
+    case 1:
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_801167F0);
+/* Advance the object's state and clear both substates. */
+void func_801167F0(Obj *obj) {
+    u8 state = obj->unk4;
+
+    obj->unk5 = 0;
+    obj->unk6 = 0;
+    obj->unk4 = state + 1;
+}
 
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80116808);
 
@@ -68,7 +139,10 @@ INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80116BC0);
 
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80116C78);
 
-INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80116CE8);
+/* Set the object's state to 3. */
+void func_80116CE8(Obj *obj) {
+    obj->unk4 = 3;
+}
 
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80116CF4);
 
@@ -78,7 +152,21 @@ INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80116FFC);
 
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_8011700C);
 
-INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80117084);
+/* Limit the player value and activate the object's substate when triggered. */
+void func_80117084(Obj *obj) {
+    /* Preserve the retail leaf function's stack frame. */
+    u8 frame[1];
+    s16 bound = obj->unk40->h.i;
+    s16 *value = D_800A53D8;
+
+    if (bound < value[1]) {
+        value[1] = bound;
+    }
+    if (obj->unk68) {
+        obj->unk5 = 1;
+        obj->unk6 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_801170D0);
 
