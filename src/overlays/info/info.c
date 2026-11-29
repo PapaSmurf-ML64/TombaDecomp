@@ -15,7 +15,7 @@ void func_800E76A8(SObj *obj) {
     func_80022A24(obj, obj->unk76);
 }
 
-/* NONMATCHING notes: switch(unk5) cases 0-5, case 0 checks unkC==0x23; 2 words off (bltz vs bnez in case tree). */
+/* NONMATCHING notes: switch(unk5) cases 0-5, case 0 checks unkC==0x23; best 2 words off (bltz vs bnez in case tree). */
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E76F8);
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E7780);

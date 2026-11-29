@@ -18,7 +18,7 @@ row width D_800A39D8.
 | func | status | notes |
 |---|---|---|
 | func_800E76A8 | matched | start stored animation |
-| func_800E76F8 | asm | 2 words off (switch case tree) |
+| func_800E76F8 | asm | 2 words off (switch case tree; tried nested switch, empty extra cases) |
 | func_800EBD5C | matched | map cell flag check |
 | func_800EBDD8 | matched | start stored animation |
 | func_800EBE28 | matched | animate wrapper |

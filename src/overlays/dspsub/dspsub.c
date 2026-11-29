@@ -1,5 +1,18 @@
 #include "common.h"
 
+/* Menu context (partial). */
+typedef struct D3Ctx {
+    u8 pad0[0x10];
+    s16 unk10;
+    s16 unk12;      /* 0x12: cursor column / mode */
+    s16 pad14;
+    s16 unk16;      /* 0x16: cursor row */
+    u8 pad18[0x1E - 0x18];
+    s16 unk1E;
+    u8 pad20[0x48 - 0x20];
+    void *unk48[8]; /* 0x48: handler / data pointers */
+} D3Ctx;
+
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800E7B1C);
 
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800E7C34);
@@ -40,6 +53,7 @@ INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EB1EC);
 
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EB648);
 
+/* NONMATCHING notes: cursor move by column unk12; regalloc (row copied into a1/a2) differs. */
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EB72C);
 
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EB7BC);
@@ -72,7 +86,22 @@ INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EE650);
 
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EEBBC);
 
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EEE28);
+extern u8 D_801074A8[];
+extern u8 D_8009C10B[];
+
+/* Returns 1 + the index of the last entry of D_801074A8 whose flag in
+   D_8009C10B is set (0xFF entries are empty). */
+s32 func_800EEE28(void) {
+    s32 last = 0;
+    s32 i;
+
+    for (i = 0; i < 0x100; i++) {
+        if (D_801074A8[i] != 0xFF && D_8009C10B[D_801074A8[i]] != 0) {
+            last = i;
+        }
+    }
+    return last + 1;
+}
 
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EEE84);
 
