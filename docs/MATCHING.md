@@ -107,3 +107,11 @@ the global load (often a scratchpad D_1F80xxxx) above the store. If the
 original keeps the load after a store, write that store as a cast
 (`*(s16 *)((u8 *)o + 0x1E) = x;`) instead of `o->unk1E = x;`. Conversely,
 loading a global into a temp before a run of struct stores lets it hoist.
+
+## Statement-order search (2026-11-28)
+
+`python3 tools/permute_order.py src/<file>.c <func>` hill-climbs over swaps of
+adjacent simple statements, scoring each with cctest, and reports the best
+order (add `--write` to apply an exact MATCH). It cracks many store-order and
+scheduling mismatches. Swapped statements must be independent; review the
+result, and the full verifier still decides.
