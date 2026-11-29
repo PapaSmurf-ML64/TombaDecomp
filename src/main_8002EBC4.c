@@ -32,13 +32,14 @@ extern void func_800E8A30(ObjA *, s32, s32);
 extern void func_800E8758(ObjA *, s32, s32);
 extern u16 GetClut(s32, s32);
 typedef struct { s16 count; u8 pad[6]; } ListHdrA;
-typedef struct { s16 id; u8 pad[6]; } ListEntA;
-typedef struct { s16 id; u16 mask; u8 pad[6]; } SlotA;
+typedef struct { s16 id; u8 pad2[2]; s16 x; s16 y; } ListEntA;
+typedef struct { s16 id; u16 mask; u8 pad4[2]; u8 unk6; u8 pad7[3]; } SlotA;
 extern ListHdrA D_800A39B0[];
 extern ListEntA D_800A4140[][0x80];
 extern SlotA D_800A5140[];
 extern s32 D_1F800398;
-extern void func_800316EC(u8 *, s32);
+void func_800316EC(u8 *, s16);
+s32 func_80030A54(u16, s32, s32);
 extern s32 D_1F8002D8;
 extern s32 D_80012368[];
 extern void func_800229FC(u8 *);
@@ -343,7 +344,32 @@ void func_80031628(u8 *o, s32 idx) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_800316EC);
+/* Appends command v to list o+0xCA: allocates a slot via func_80030A54(list, v & 0xFFF) and records it with a position (type 0x4000: o+0xC2/0xC4 - 16, else the cursor o+0xCE/0xD0); except for type 0x6000 the cursor x advances by the slot's width. */
+void func_800316EC(u8 *o, s16 v) {
+    s32 n;
+    s32 id;
+    s32 k;
+    n = D_800A39B0[*(u16 *)(o + 0xCA)].count++;
+    id = func_80030A54(*(u16 *)(o + 0xCA), v & 0xFFF, 0);
+    if ((v & 0x7000) == 0x4000) {
+        D_800A4140[*(u16 *)(o + 0xCA)][n].id = id | 0x4000;
+        D_800A4140[*(u16 *)(o + 0xCA)][n].x = *(u16 *)(o + 0xC2) - 0x10;
+        D_800A4140[*(u16 *)(o + 0xCA)][n].y = *(u16 *)(o + 0xC4) - 0x10;
+    } else {
+        D_800A4140[*(u16 *)(o + 0xCA)][n].id = id;
+        D_800A4140[*(u16 *)(o + 0xCA)][n].x = *(u16 *)(o + 0xCE);
+        D_800A4140[*(u16 *)(o + 0xCA)][n].y = *(u16 *)(o + 0xD0);
+    }
+    k = v & 0x7000;
+    switch (k) {
+    case 0x5000:
+    default:
+        *(u16 *)(o + 0xCE) += D_800A5140[id].unk6;
+        break;
+    case 0x6000:
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_80031868);
 

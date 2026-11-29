@@ -98,3 +98,12 @@ Other tricks (support-overlay agent):
   empty `case 2: break;`.
 - `lui/addiu &field` followed by base = field - 0x22 comes from taking a
   pointer to the field first and using `&struct` later.
+
+## Struct-vs-scalar aliasing (agent A, 2026-11-28)
+
+GCC 2.7.2's MEM_IN_STRUCT heuristic treats a store through a struct field
+and a load of a plain scalar global as non-aliasing, so the scheduler hoists
+the global load (often a scratchpad D_1F80xxxx) above the store. If the
+original keeps the load after a store, write that store as a cast
+(`*(s16 *)((u8 *)o + 0x1E) = x;`) instead of `o->unk1E = x;`. Conversely,
+loading a global into a temp before a run of struct stores lets it hoist.

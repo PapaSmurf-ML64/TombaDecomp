@@ -8,13 +8,28 @@ Only decompiled or attempted functions are listed; the rest are still INCLUDE_AS
 
 | Addr | Purpose | Status |
 |---|---|---|
-| 80030800 |  | matched |
+| 8002EF20 | Object state machine on +4 for a two-variant object (+3 = 0/1): 0 init anim (D_80014C94 / D_80014C8C), 1 run func_80022E44 then func_8002EBC4 / func_8002ED1C, 2 advance, 3 free. | matched |
+| 8002F05C | Spawns a type-0x12 sprite child of `src` at integer (x, y, z), taking its frame/clut from D_8009B6A0. | matched |
+| 8002F138 | If D_8009C260 is set, spawns a type-0x12 sprite at the player's position facing the same way (probably a shadow/effect). | matched |
+| 8002F404 | Object state machine on +4: 0 = place in front of the player (8 px toward its facing, 16 below) with anim D_80012354[type], 1 = animate (func_80022E44/func_80022A50) while +1 is set, 2 advance, 3 free. | matched |
 | 8002F7C8 | Call the handler in D_8007C848 selected by state byte [3]. | matched |
+| 8002F804 | Spawns a type-0x13 child sprite of `src` at its position; mode a1 == 0 uses clut (0x80,0x1F0) and texture D_1F8002CC, otherwise frame 0x14 with texture D_1F8002D8 one layer in front of the player. | matched |
+| 8002F948 | Clears D_8009C377 and runs the player's per-type routine (overlay code) selected by player type +2. | matched |
 | 80030734 | Wrapper: build a 3-entry s16 pair list (second halves a2, a3, 0) and call func_80030800(a0, a1, list, 0, -1). | matched |
 | 8003076C | Like func_80030734 but with a caller-supplied last argument. | matched |
 | 800307AC | Wrapper: func_80030800(a0, a1, a2, 1, -1). | matched |
 | 800307D4 | Wrapper: func_80030800(a0, a1, a2, 1, a3). | matched |
+| 80030E30 | Releases list a0: clears bit a0 in the owner mask of every slot it references (freeing slots whose mask drops to 0) and marks the list empty (-1). | matched |
+| 80031628 | Walks the halfword command list a1 of the table at scratchpad D_1F800398 and calls func_800316EC for each entry; -1/-2 end, -3/-7 are skipped, -6 skips two more words. | matched |
+| 800316EC | Appends command v to list o+0xCA: allocates a slot via func_80030A54(list, v & 0xFFF) and records it with a position (type 0x4000: o+0xC2/0xC4 - 16, else the cursor o+0xCE/0xD0); except for type 0x6000 the cursor x advances by the slot's width. | matched |
+| 80031B18 | Timed object: 0 init (anim D_800122B0[variant], timer = +0xB4), 1 wait the timer, then reload it from +0xB6 and run func_80018C40 each frame until it expires again; 2 advance, 3 free. | matched |
+| 80031F00 | Spawns an object of type 0x31 at (a0, a1, a2) (integer coords, stored as 16.16). | matched |
+| 80032230 | Probably an object init: sets class/type 0x32, timers and flags, takes the model pointer from D_1F8002D8 and the per-variant data from D_80012368[+0xAC], then calls func_800229FC. | matched |
+| 800322A4 | Spawns a type-0x32 object with variant a0 at (a1, a2, a3); +0x20 is set per variant (0x10/0x18/0x20). | matched |
+| 80032374 | Object init from D_8007D2E8[type] (type 9 uses entry 0): sets +0x1E, the texture data and anim pointer, then common sprite flags; advances state +4. | matched |
+| 800324B4 | Object step on sub-state +6: 0 = init (anim data from D_8007D2F0[type][variant], copy player layer, priority 0x7F or 0x40 when D_8009BCF8 == 3), 1 = run func_80022A50 and switch to state 2 when it finishes or +1 clears. | matched |
+| 800327D8 | Object that follows the player (state +6: 0 init with a 60-frame timer, 1 run): fades priority +0x6B in/out with the timer, then sticks to the player's position offset by facing. | matched |
 
 ## Matching notes
 
-None yet.
+See docs/MATCHING.md "Struct-vs-scalar aliasing". Object layout: include/agentA_obj.h (ObjA). Identical-copy pairs: 8005A508/8005B1F8, 80059514/80059638. func_8002CEF8 uses `(u8 *)&D_800A53D8 - 0x40` for the player base so GCC does not share the lui with the class load.
