@@ -32,7 +32,9 @@ typedef struct SObj {
     void **unk24;   /* 0x24: current animation pointer */
     u8 pad28[0x2E - 0x28];
     u16 unk2E;      /* 0x2E: animation base / facing */
-    u8 pad30[0x40 - 0x30];
+    s32 unk30;
+    s32 unk34;
+    u8 pad38[0x40 - 0x38];
     s16 *unk40;     /* 0x40: points at a 16.16 x (unk40[1] = integer part) */
     u8 pad44[0x68 - 0x44];
     u8 unk68;       /* 0x68: set when standing on a flagged map cell */
@@ -57,7 +59,8 @@ typedef struct SObj {
     struct SObj *unk94; /* 0x94: child object */
     s16 unk98;
     s16 unk9A;
-    u8 pad9C[0xB6 - 0x9C];
+    u8 pad9C[0xB4 - 0x9C];
+    u16 unkB4;      /* 0xB4: probably variant / animation selector */
     u16 unkB6;
     u8 padB8[0xD2 - 0xB8];
     u16 unkD2;      /* 0xD2: last animation index */

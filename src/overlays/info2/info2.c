@@ -14,11 +14,53 @@ extern SU16x12 D_800FDBD4[];
 extern SS16x12 D_800FDBD6[];
 extern u32 D_1F8002C8[];
 extern void func_800229FC(SObj *obj);
+/* 12-byte per-type attribute entry: unk1E value, scratchpad table index,
+   animation table. */
+typedef struct SAnimSet32 {
+    void *anims;
+    u8 pad4[0x1C];
+} SAnimSet32;
+typedef struct STypeAttr {
+    u16 unk1E;
+    s16 pad2;
+    s16 idx;
+    s16 pad6;
+    void **anims;
+} STypeAttr;
 extern SObj *func_800307AC(s32 a, s32 b, SPos *pos);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E7E70);
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E7FE0);
+extern s16 D_800A53AE; /* player y */
+extern void (*D_8007C5D4[])(SObj *obj);
+
+/* Object sub-state machine: 0 = wait for the game-state flag, 1 = track the
+   player's height (func_80029BD8) and run the per-type handler, 2 = done. */
+void func_800E7FE0(SObj *obj) {
+    u8 state = obj->unk5;
+    s16 y;
+
+    switch (state) {
+    case 0:
+        if (D_8009BCA0.unk2 != 0) {
+            obj->unk5 = state + 1;
+        }
+        func_8002A334(obj);
+        break;
+    case 1:
+        y = D_800A53AE;
+        if (y >= 0x1E9) {
+            func_80029BD8(obj, 1, 0);
+        } else if (y < 0x50) {
+            func_80029BD8(obj, 1, 1);
+        }
+        D_8007C5D4[obj->unk3](obj);
+        break;
+    case 2:
+        func_8002CFF4(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E80E0);
 
@@ -139,7 +181,51 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EB490);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EBA58);
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EBD48);
+/* Map screen state at 0x800A39D0. */
+typedef struct SMapView {
+    u16 tpage0;  /* 0x00 */
+    u16 clut0;
+    u16 tpage1;
+    u16 clut1;
+    u16 w;       /* 0x08: map width in cells */
+    u16 h;       /* 0x0A: map height in cells */
+    u16 w4;
+    u16 h4;
+    u8 *clutData; /* 0x10 */
+    u8 *img;      /* 0x14 */
+} SMapView;
+extern SMapView D_800A39D0;
+extern u8 *D_800FDCB0; /* map cell flags */
+extern u16 *D_1F800390;
+extern u8 *D_1F800394;
+extern u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
+extern u16 LoadClut(void *clut, s32 x, s32 y);
+extern u16 GetClut(s32 x, s32 y);
+
+/* Map screen setup: reads the map header (width, height) and 16 KB of cell
+   flags from the loaded file, then sets up texture pages and the CLUT. */
+void func_800EBD48(void) {
+    u16 *hdr = D_1F800390;
+    u8 **clut;
+    u8 *src;
+    s32 i;
+
+    D_800A39D0.w = hdr[0];
+    D_800A39D0.h = hdr[1];
+    D_800A39D0.w4 = hdr[0] >> 2;
+    D_800A39D0.h4 = hdr[1] >> 2;
+    src = (u8 *)(hdr + 2);
+    for (i = 0; i < 0x4000; i++) {
+        D_800FDCB0[i] = *src++;
+    }
+    clut = &D_800A39D0.clutData;
+    *clut = D_1F800394;
+    D_800A39D0.img = D_1F800394 + 0x220;
+    D_800A39D0.tpage0 = GetTPage(1, 0, 0x300, 0);
+    D_800A39D0.clut0 = LoadClut(*clut + 0x14, 0x80, 0x1FE);
+    D_800A39D0.tpage1 = GetTPage(1, 0, 0x380, 0);
+    D_800A39D0.clut1 = GetClut(0x80, 0x1FE);
+}
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EBE5C);
 
@@ -147,6 +233,15 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EC588);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EC8A4);
 
+extern s16 D_1F800176; /* camera x */
+extern s16 D_1F80017A; /* camera y */
+extern u8 *D_800FDCB4;
+extern void func_800EC8A4(SObj *obj);
+extern void func_800EBE5C(s32 layer, u8 *buf);
+extern void func_8001745C(u8 *buf, s32 x, s32 y, s32 w, s32 h);
+extern s32 DrawSync(s32 mode);
+
+/* NONMATCHING notes: map scroll update + rebuild both map layers; original keeps &D_1F800176 in a register (la + lh/lhu 0(v1)), GCC folds it to absolute and spills a dead var slot (frame 0x30 vs 0x28). */
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800ECA4C);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800ECB64);
@@ -159,14 +254,12 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800ED05C);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800ED18C);
 
-extern u16 D_800A39D8;
-extern u8 *D_800FDCB0;
 
 /* Sets unk68 if the map cell at (x, y) has flag 0x80 (8-pixel cells,
-   D_800A39D8 cells per row). */
+   D_800A39D0.w cells per row). */
 void func_800ED440(SObj *obj, s16 x, s16 y) {
     if (!(obj->unk0 & 4)) {
-        s32 row = ((y - 0x30) >> 3) * D_800A39D8;
+        s32 row = ((y - 0x30) >> 3) * D_800A39D0.w;
         obj->unk68 = 0;
         if (D_800FDCB0[(s16)(((x + 0x80) >> 3) + row)] & 0x80) {
             obj->unk68 = 1;
@@ -176,7 +269,41 @@ void func_800ED440(SObj *obj, s16 x, s16 y) {
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800ED4BC);
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800ED654);
+extern s16 D_800FDD44[];
+extern SAnimSet32 D_80106458[];
+
+/* Object update: animate, run sub-state 0 (func_800ED4BC) or 2 (switch to
+   the type's animation once), then show it (unk6B = 0x80) only when it
+   matches the player's current selector D_800A5403. */
+void func_800ED654(SObj *obj) {
+    s32 c;
+
+    func_80022E44(obj);
+    c = obj->unkC * 2;
+    switch (obj->unk5) {
+    case 0:
+        func_800ED4BC(obj);
+        break;
+    case 2:
+        if (obj->unk6 == 0) {
+            obj->unk24 = D_80106458[*(s16 *)((u8 *)D_800FDD44 + c)].anims;
+            func_800229FC(obj);
+            obj->unk6++;
+        }
+        break;
+    }
+    if (D_800A5403 != 0) {
+        if (D_800A5403 == (u8)obj->unkB6) {
+            goto show;
+        }
+    } else if (obj->unkB6 == 0) {
+        goto show;
+    }
+    obj->unk6B = 0;
+    return;
+show:
+    obj->unk6B = 0x80;
+}
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800ED748);
 
@@ -265,7 +392,28 @@ void func_800EF5B0(SObj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EF658);
+extern STypeAttr D_800FDDC4[];
+
+/* Object init from type table D_800FDDC4: animation by unkB4; hidden (unk6B = 0)
+   when unkB6 is set. */
+void func_800EF658(SObj *obj) {
+    obj->unk1E = D_800FDDC4[obj->unk3].unk1E;
+    *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDDC4[obj->unk3].idx];
+    obj->unkD = 1;
+    obj->unk24 = D_800FDDC4[obj->unk3].anims[obj->unkB4];
+    func_800229FC(obj);
+    obj->unk8C = 0;
+    if (obj->unkB6 != 0) {
+        obj->unk6B = 0;
+        obj->unk8 = 0x7F48;
+    } else {
+        obj->unk6B = 0x80;
+        obj->unk8 = 0x7FC8;
+    }
+    *(s8 *)&obj->unkF = -0xC;
+    obj->unk1C |= 0x80;
+    obj->unk4++;
+}
 
 /* Probably sets full brightness if the object matches the selected
    character (D_800A5403), otherwise darkens it; then finishes the task. */
@@ -287,7 +435,28 @@ void func_800EF75C(SObj *obj) {
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EF7C0);
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EF984);
+extern STypeAttr D_800FDDD0[];
+
+/* Object init from type table D_800FDDD0: animation by unkB4; hidden (unk6B = 0)
+   when unkB6 is set. */
+void func_800EF984(SObj *obj) {
+    obj->unk1E = D_800FDDD0[obj->unk3].unk1E;
+    *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDDD0[obj->unk3].idx];
+    obj->unkD = 1;
+    obj->unk24 = D_800FDDD0[obj->unk3].anims[obj->unkB4];
+    func_800229FC(obj);
+    obj->unk8C = 0;
+    if (obj->unkB6 != 0) {
+        obj->unk6B = 0;
+        obj->unk8 = 0x7FC8;
+    } else {
+        obj->unk6B = 0x80;
+        obj->unk8 = 0x7FC8;
+    }
+    *(s8 *)&obj->unkF = -0xC;
+    obj->unk1C |= 0x80;
+    obj->unk4++;
+}
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EFA88);
 
@@ -295,13 +464,59 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EFB10);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EFC0C);
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EFD80);
+extern STypeAttr D_800FDE04[];
+
+/* Object init from type table D_800FDE04 (see func_800EF658). */
+void func_800EFD80(SObj *obj) {
+    obj->unk1E = D_800FDE04[obj->unk3].unk1E;
+    *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDE04[obj->unk3].idx];
+    obj->unkD = 1;
+    obj->unk24 = D_800FDE04[obj->unk3].anims[obj->unkB4];
+    func_800229FC(obj);
+    obj->unk8C = 0;
+    if (obj->unkB6 != 0) {
+        obj->unk6B = 0;
+        obj->unk8 = 0x7FC8;
+    } else {
+        obj->unk6B = 0x80;
+        obj->unk8 = 0x7FC8;
+    }
+    *(s8 *)&obj->unkF = -0xC;
+    obj->unk1C |= 0x80;
+    obj->unk4++;
+}
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EFE84);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F026C);
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F03E0);
+extern STypeAttr D_800FDE34[];
+
+/* Object init from type table D_800FDE34 (see func_800EF658); a non-zero
+   unkC sets unkD to 0x80. */
+void func_800F03E0(SObj *obj) {
+    obj->unk1E = D_800FDE34[obj->unk3].unk1E;
+    *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDE34[obj->unk3].idx];
+    obj->unkD = 1;
+    obj->unk24 = D_800FDE34[obj->unk3].anims[obj->unkB4];
+    func_800229FC(obj);
+    obj->unk8C = 0;
+    obj->unk6B = 0x80;
+    obj->unk8 = 0x7FC8;
+    if (obj->unkB6 != 0) {
+        obj->unk6B = 0;
+        obj->unk8 = 0x7F48;
+    } else {
+        obj->unk6B = 0x80;
+        obj->unk8 = 0x7FC8;
+    }
+    *(s8 *)&obj->unkF = -0xC;
+    obj->unk1C |= 0x80;
+    if (obj->unkC != 0) {
+        obj->unkD = 0x80;
+    }
+    obj->unk4++;
+}
 
 /* Like func_800EF75C, but also animates once and finishes twice. */
 void func_800F0500(SObj *obj) {
@@ -323,7 +538,42 @@ void func_800F0500(SObj *obj) {
     func_80018C40(obj);
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F0590);
+/* Object task: 0 = init (func_800F03E0), 1 = visibility by selector,
+   animate and draw twice, 2 = advance, 3 = free (func_80018780). */
+void func_800F0590(SObj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        func_800F03E0(obj);
+        break;
+    case 1:
+        if (D_800A5403 != 0) {
+            if (D_800A5403 == (u8)obj->unkB6) {
+                goto show;
+            }
+        } else if (obj->unkB6 == 0) {
+            goto show;
+        }
+        obj->unk6B = 0;
+        goto anim;
+    show:
+        obj->unk6B = 0x80;
+    anim:
+        func_80022A50(obj);
+        obj->unk1 = 1;
+        func_80018C40(obj);
+        obj->unk1 = 1;
+        func_80018C40(obj);
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 /* Thin wrapper around func_80022A50. */
 void func_800F069C(void) {
@@ -644,7 +894,35 @@ void func_800F428C(SObj *obj) {
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F4334);
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F448C);
+extern STypeAttr D_800FDFA0[];
+void func_800F4334(SObj *obj);
+
+/* Object task: 0 = init, 1 = animate (the pad button 0x1000 cycles
+   through 8 animation variants), 2 = advance, 3 = free. */
+void func_800F448C(SObj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        func_800F4334(obj);
+        break;
+    case 1:
+        func_80022E44(obj);
+        if (D_1F8001FC & 0x1000) {
+            obj->unkB4 = (obj->unkB4 + 1) & 7;
+            obj->unk24 = D_800FDFA0[obj->unk3].anims[obj->unkB4];
+            func_800229FC(obj);
+        }
+        func_80022A50(obj);
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 /* Changes animation to unk2E + anim unless it is already playing. */
 void func_800F4590(SObj *obj, s16 anim, s16 frame) {
@@ -720,7 +998,27 @@ void func_800F5B4C(SObj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F5BF4);
+extern STypeAttr D_800FE054[];
+
+/* Object init from type table D_800FE054 (see func_800EF658). */
+void func_800F5BF4(SObj *obj) {
+    obj->unk1E = D_800FE054[obj->unk3].unk1E;
+    *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FE054[obj->unk3].idx];
+    obj->unkD = 1;
+    obj->unk24 = D_800FE054[obj->unk3].anims[obj->unkB4];
+    func_800229FC(obj);
+    obj->unk8C = 0;
+    if (obj->unkB6 != 0) {
+        obj->unk6B = 0;
+        obj->unk8 = 0x7F48;
+    } else {
+        obj->unk6B = 0x80;
+        obj->unk8 = 0x7FC8;
+    }
+    *(s8 *)&obj->unkF = -0xC;
+    obj->unk1C |= 0x80;
+    obj->unk4++;
+}
 
 /* Probably sets full brightness if the object matches the selected
    character (D_800A5403), otherwise darkens it; then finishes the task. */
@@ -921,7 +1219,45 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FAC34);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FAD6C);
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FAF5C);
+extern u8 D_8009C30F;
+extern u8 D_8009C310;
+extern u8 D_8009C312;
+void func_800FA758(SObj *obj);
+void func_800FAC34(SObj *obj);
+void func_800FAD6C(SObj *obj);
+
+/* Sub-state dispatcher: 0 = pick the next step from progress flags (same as
+   func_800FABCC), 1-3 = run that step. */
+void func_800FAF5C(SObj *obj) {
+    u8 next;
+
+    switch (obj->unk5) {
+    case 0:
+        if (D_8009C310 == 1) {
+            next = 2;
+        } else if (D_8009C30F == 1) {
+            D_8009C30F++;
+            next = 1;
+        } else if (D_8009C312 == 1) {
+            D_8009C312++;
+            next = 3;
+        } else {
+            break;
+        }
+        obj->unk5 = next;
+        obj->unk6 = 0;
+        break;
+    case 1:
+        func_800FA758(obj);
+        break;
+    case 2:
+        func_800FAC34(obj);
+        break;
+    case 3:
+        func_800FAD6C(obj);
+        break;
+    }
+}
 
 /* Probably a menu-task step: set the task state byte to 3. */
 void func_800FB044(u8 *task) {
