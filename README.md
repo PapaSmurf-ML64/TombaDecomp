@@ -5,13 +5,13 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 ## Decompilation progress
 
 <!-- STATUS-BEGIN -->
-![Code matched](https://img.shields.io/badge/code-5.66%25-blue) ![Functions matched](https://img.shields.io/badge/functions-671%2F3597-blue)
+![Code matched](https://img.shields.io/badge/code-5.80%25-blue) ![Functions matched](https://img.shields.io/badge/functions-679%2F3597-blue)
 
 | Scope | Matched code | Bytes matched | Functions matched |
 |---|---|---:|---:|
-| **Overall** | `█░░░░░░░░░░░░░░░░░░░` 5.66% | 89,728 / 1,585,400 | 671 / 3,597 |
+| **Overall** | `█░░░░░░░░░░░░░░░░░░░` 5.80% | 91,928 / 1,585,400 | 679 / 3,597 |
 | **Main executable** | `████░░░░░░░░░░░░░░░░` 18.47% | 52,200 / 282,564 | 390 / 737 |
-| **Overlays** | `█░░░░░░░░░░░░░░░░░░░` 2.88% | 37,528 / 1,302,836 | 281 / 2,860 |
+| **Overlays** | `█░░░░░░░░░░░░░░░░░░░` 3.05% | 39,728 / 1,302,836 | 289 / 2,860 |
 
 Progress measures matched game-code bytes. PsyQ 3.7 library code (~112 KB from 0x8005B38C) is excluded, and shared area-overlay code counts once.
 
@@ -40,7 +40,7 @@ All 25 configured overlay images rebuild byte-identically.
 
 | Overlay | Matched code | Functions | Bytes left |
 |---|---|---:|---:|
-| `area common (x00..x19)` | `██░░░░░░░░░░░░░░░░░░` 8.20% | 110 / 301 | 159,828 |
+| `area common (x00..x19)` | `██░░░░░░░░░░░░░░░░░░` 8.77% | 114 / 301 | 158,832 |
 | `x01` | `░░░░░░░░░░░░░░░░░░░░` 0.01% | 1 / 297 | 153,584 |
 | `x00` | `░░░░░░░░░░░░░░░░░░░░` 0.01% | 1 / 294 | 138,212 |
 | `x03` | `░░░░░░░░░░░░░░░░░░░░` 0.04% | 6 / 274 | 121,476 |
@@ -51,7 +51,7 @@ All 25 configured overlay images rebuild byte-identically.
 | `x14` | `░░░░░░░░░░░░░░░░░░░░` 0.01% | 1 / 188 | 62,440 |
 | `x06` | `░░░░░░░░░░░░░░░░░░░░` 0.00% | 0 / 90 | 36,152 |
 | `dspsub` | `░░░░░░░░░░░░░░░░░░░░` 0.27% | 1 / 41 | 34,152 |
-| `info3` | `█░░░░░░░░░░░░░░░░░░░` 7.36% | 11 / 53 | 24,708 |
+| `info3` | `██░░░░░░░░░░░░░░░░░░` 11.88% | 15 / 53 | 23,504 |
 | `info` | `██░░░░░░░░░░░░░░░░░░` 11.12% | 17 / 52 | 23,040 |
 | `x02` | `░░░░░░░░░░░░░░░░░░░░` 0.03% | 1 / 56 | 25,412 |
 | `dspsub3` | `░░░░░░░░░░░░░░░░░░░░` 0.23% | 1 / 28 | 22,572 |
