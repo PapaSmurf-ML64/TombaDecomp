@@ -86,7 +86,8 @@ typedef struct SGameState {
     u8 unk2;     /* 8009BCA2 */
     u8 pad3[7 - 3];
     u8 unk7;     /* 8009BCA7 */
-    u8 pad8[0xA - 8];
+    u8 unk8;     /* 8009BCA8 */
+    u8 unk9;     /* 8009BCA9 */
     u8 unkA;     /* 8009BCAA: probably pause / event lock */
     u8 padB[0x978 - 0xB];
     s8 unk978;   /* 8009C618: 3 = probably vertical-lock mode */
