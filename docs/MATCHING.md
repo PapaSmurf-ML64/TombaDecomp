@@ -1,14 +1,53 @@
-# Matching notes
+# Matching brief
 
-Toolchain: GCC 2.7.2 `cc1 -O2 -G0`, maspsx `--aspsx-version=2.56`.
-Use `python3 tools/cctest.py src/<file>.c <func>` to compare instructions.
-The comparison checks relocation targets it can resolve and reads only
-`.text`. Use `make` and `make overlays` to verify linked addresses, jump
-tables and other data.
-The shared decompilation checkout uses `tools/commit_verified.sh "message" <files>`.
-For audit commits, follow `AGENTS.md`.
+How to turn an `INCLUDE_ASM` function into matching C, from picking it to the report. Toolchain: GCC 2.7.2 `cc1 -O2 -G0`, maspsx `--aspsx-version=2.56`, PsyQ 3.7 libraries. Rules for what may be committed: [RULES.md](RULES.md).
 
-## Techniques
+## 1. What a match is, and the gate
+
+A function is matched when all of these hold, run by you on the current tree:
+
+| Check | Must print |
+|---|---|
+| `python3 tools/cctest.py src/<file>.c <func>` | `MATCH` |
+| `make` | `build/SCUS_942.36: OK` |
+| `make overlays` | `OK` for every overlay (25 today) |
+
+`cctest.py` compiles one function and compares its instructions and resolvable relocation targets with splat's assembly. It reads only `.text`, so it can't see a wrong jump table, rodata constant or linked address: the two `make` checks are the verdict. "It looks the same" counts for nothing.
+
+**Final check** before you report or hand over: `cctest.py` on every function you changed, then `make` and `make overlays`. If the build was already failing before your change, report the exact error and the base commit instead of claiming anything.
+
+## 2. Tools
+
+All run from the repository root.
+
+| Step | Command | Gives |
+|---|---|---|
+| compare | `python3 tools/cctest.py src/<file>.c <func>` | `MATCH`, or how many words differ. For overlays it prefers the assembly of the same overlay, since overlays reuse addresses. |
+| permute | `python3 tools/permute_order.py src/<file>.c <func> [--write]` | Searches orders of simple adjacent statements for scheduling near-misses. Review any result: reordering is safe only for independent statements. |
+| read | `asm/nonmatchings/<file>/<func>.s`, `asm/overlays/<ovl>/nonmatchings/<file>/<func>.s` | Retail assembly. Local only: never copy it anywhere. |
+| find | `grep -rn func_XXXXXXXX src asm` | Callers, callees, and whether they are C yet. |
+| build | `make`, `make overlays` | Whole-image checksums (the gate). |
+| progress | `python3 tools/progress.py` | Matched functions and bytes, main executable. |
+| commit (coordinator) | `tools/commit_verified.sh "message" FILE...` | Builds HEAD plus the files in a private copy, regenerates the README block, commits. See [INTEGRATION.md](INTEGRATION.md). |
+
+## 3. One function, start to finish
+
+Deepest callees first: a caller is easier once its callees are C and their prototypes are known.
+
+1. **Pick** within your assignment: look-alikes of functions already matched (overlays often repeat a main-executable or another overlay's function with different globals, for example info3 `func_800ED48C` and info2 `func_800EDAC8`); then small leaf functions; then near-misses with a NONMATCHING note.
+2. **Read** the assembly and the neighbouring C in the same file. Note argument registers, what survives across calls, the stack frame size, and which globals are reached through one base register (a sign they are one struct, section 5).
+3. **Write C** in place of the `INCLUDE_ASM` line, with a one-line purpose comment above it. Use the file's existing types, shared headers, and `func_`/`D_` names from `symbol_addrs.txt`.
+4. **Compare** with `cctest.py`. Iterate: types and signedness first, then struct layout, then statement order and temporaries (section 5).
+5. **Build** with `make` and `make overlays` once it prints `MATCH`. A new symbol that splat's assembly never referenced may need splat re-run by the coordinator before the link finds it.
+6. **Record** the function's row in `docs/files/<file>.md`.
+
+## 4. Declarations, names and types
+
+* Reuse existing declarations; a struct used by more than one file belongs in a shared header. Two files declaring the same thing differently is a bug ([RULES.md](RULES.md), rule 5).
+* Keep splat names (`func_`, `D_`, `jtbl_`); put meanings in comments. Unknown fields stay `unkXX` with their offset.
+* A symbol your C needs is added to `symbol_addrs.txt` with its size (`// size:0x18`) if it is missing.
+
+## 5. Techniques
 
 - Scratchpad globals (0x1F800xxx) are `extern` variables named `D_1F800XXX`,
   not pointer casts.
@@ -17,7 +56,7 @@ For audit commits, follow `AGENTS.md`.
 - Some tables are literal-address casts (e.g. thread slots at 0x801FD800);
   GCC refolds them into `%hi/%lo`-looking accesses after calls.
 
-## Techniques found by agents (2026-11-28)
+### Techniques found by agents (2026-11-28)
 
 - Writing primitives through a struct pointer (e.g. a TILE struct) instead of
   `*(s16 *)(p + N)` lets GCC 2.7 move a later global load above the stores.
@@ -33,7 +72,7 @@ For audit commits, follow `AGENTS.md`.
 - Some splat function boundaries are wrong (asm stops mid-function, e.g.
   func_80042FE4, func_800429EC); fix the split before attempting those.
 
-## Globals that live together must be one struct (agent C, 2026-11-28)
+### Globals that live together must be one struct (agent C, 2026-11-28)
 
 Neighbouring globals that the original accesses as one block must be declared
 as fields of a single struct, not as separate scalar externs. With separate
@@ -55,7 +94,7 @@ More small tricks:
 - For functions with switch jump tables or rodata initializers, check the
   file’s rodata ownership before moving the function to C.
 
-## Rodata ownership (2026-11-28)
+### Rodata ownership (2026-11-28)
 
 `migrate_rodata_to_functions` is on. These files own their rodata as
 `.rodata` subsegments, so switches and function-local constants can be
@@ -73,7 +112,7 @@ several functions in a file isn't migrated, and splat only emits
 INCLUDE_RODATA stubs when it generates a new C file. Converting such a file
 needs those INCLUDE_RODATA lines added by hand, in address order.
 
-## Switches and jump tables (agent C2, 2026-11-28)
+### Switches and jump tables (agent C2, 2026-11-28)
 
 Jump tables emitted from C now link byte-for-byte in files that own their
 rodata (see "Rodata ownership").
@@ -87,7 +126,7 @@ rodata (see "Rodata ownership").
 - Structs passed by value matched with locals declared in reverse order.
 - A 2-byte-aligned struct of halfword pairs makes struct copies use lwl/lwr.
 
-## Jump-table alignment reveals file boundaries (2026-11-28)
+### Jump-table alignment reveals file boundaries (2026-11-28)
 
 GCC emits `.align 3` before each jump table, and both PsyQ's assembler and
 GNU as pad relative to the start of the object's `.rodata`; the linker then
@@ -107,7 +146,7 @@ Other tricks (support-overlay agent):
 - `lui/addiu &field` followed by base = field - 0x22 comes from taking a
   pointer to the field first and using `&struct` later.
 
-## Struct-vs-scalar aliasing (agent A, 2026-11-28)
+### Struct-vs-scalar aliasing (agent A, 2026-11-28)
 
 GCC 2.7.2's MEM_IN_STRUCT heuristic treats a store through a struct field
 and a load of a plain scalar global as non-aliasing, so the scheduler hoists
@@ -116,10 +155,33 @@ original keeps the load after a store, write that store as a cast
 (`*(s16 *)((u8 *)o + 0x1E) = x;`) instead of `o->unk1E = x;`. Conversely,
 loading a global into a temp before a run of struct stores lets it hoist.
 
-## Statement-order search (2026-11-28)
+### Statement-order search (2026-11-28)
 
 `python3 tools/permute_order.py src/<file>.c <func>` hill-climbs over swaps of
 adjacent simple statements, scoring each with cctest, and reports the best
 order (add `--write` to apply an exact MATCH). It cracks many store-order and
 scheduling mismatches. Swapped statements must be independent; review the
 result, and the full verifier still decides.
+
+## 6. When to stop
+
+| Situation | Do |
+|---|---|
+| About 20 honest variants without progress | Stop. Put the `INCLUDE_ASM` back and add a one-line NONMATCHING note above it saying, in words, what still differs and how many words. Move on. |
+| The C changes the function's size, or `make` fails after a `MATCH` | Your change shifted something: fix it or revert it before anything else. |
+| It needs a jump table or rodata in a file that doesn't own its rodata | Check "Rodata ownership" above; report it if the file isn't migrated. |
+| Splat's function boundary is wrong (asm stops mid-function, or a jump table split into fake functions) | Report it; the split must be fixed by the coordinator first. |
+| It needs a shared header change or another owner's file | Report it to the coordinator; don't add a local copy. |
+| It only matches with an assembly shortcut or a hard-coded address the original doesn't have | It doesn't match: keep the stub. |
+| A function that matched before stops matching after your change | Your change caused it: undo or fix it. |
+
+## 7. How to report
+
+Words only, never bytes or disassembly:
+
+* the base commit, your assignment, and the final check commands with their results;
+* per function: name, `MATCH` or the remaining difference (`N/M words differ`, what differs);
+* symbols you added to `symbol_addrs.txt`, shared declarations you needed;
+* new compiler habits, one verified line each (for section 5);
+* findings outside your scope: wrong splits, conflicting declarations, tool problems.
+

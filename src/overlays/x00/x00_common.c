@@ -365,10 +365,7 @@ void func_800ED9E0(OvlObj *o) {
     func_80022924(o);
 }
 
-/* NONMATCHING notes: steer a swinging/hanging actor from the pad: target angle 0x76
-   (left/right bits 0x80/0x20 = 0xF0/0x10, else 0), down (0x40) lowers the wobble
-   amplitude from 0xA to 8; ease 0x88 towards the target, then add a sine wobble
-   (phase 0x84) into the final angle 0x8C. C attempt was 35/68 words off. */
+/* NONMATCHING notes: steer a swinging/hanging actor from the pad: target angle 0x76 (left/right bits 0x80/0x20 = 0xF0/0x10, else 0), down (0x40) lowers the wobble amplitude from 0xA to 8; ease 0x88 towards the target, then add a sine wobble (phase 0x84) into the final angle 0x8C. C attempt was 35/68 words off. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EDA30);
 
 /* Probably: animate, drift by D_8009BCAC/AE and x velocity 0x7C; on timer expiry finish. */

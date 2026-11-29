@@ -1,14 +1,25 @@
 # Documentation
 
-- `files/<source>.md`: one page per `src/*.c` file. What the module does, its
-  data structures, and what each decompiled function does. Kept by whoever owns
-  that source file.
-- `MATCHING.md`: matching techniques and compiler quirks found while
-  decompiling (GCC 2.7.2 + aspsx 2.56). Add a dated bullet per discovery.
+| Guide | Read it when |
+|---|---|
+| [../AGENTS.md](../AGENTS.md) | starting any agent session: start procedure, roles, hard rules |
+| [RULES.md](RULES.md) | before your first commit: what may go in the repository, matching integrity, audit checklist |
+| [MATCHING.md](MATCHING.md) | matching functions: the gate, tools, the loop, techniques, when to stop, the report |
+| [STYLE.md](STYLE.md) | writing C in `src/` |
+| [INTEGRATION.md](INTEGRATION.md) | coordinating: verifying and committing, merging branches, re-running splat, pushing |
+| `files/<source>.md` | working on a module: what it does, its structs, each function's status |
+| `audit/` | dated audit findings |
 
 Code itself is documented inline: every decompiled function gets a short
 comment saying what it does, and struct fields get names/comments as they
-become understood (`unkXX` until then).
+become understood (`unkXX` until then). Add a dated bullet to `MATCHING.md`
+for each new compiler habit.
+
+The agent guide structure (start procedure, hard rules, a single matching
+brief with a gate, stop rules and a report format) was adapted from the
+Conker: Live & Reloaded decompilation's contributor docs
+(github.com/Carlsche/Conker-s-Live-and-Reloaded-Decomp), rewritten for this
+project.
 
 
 ## Overlay verification
