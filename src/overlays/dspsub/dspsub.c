@@ -33,8 +33,6 @@ INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800E9900);
 
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800E9C0C);
 
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800E9ED0);
-
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800E9FA8);
 
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EA228);

@@ -20,10 +20,6 @@ INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E7B8C);
 
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E7CB0);
 
-INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E889C);
-
-INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E8B6C);
-
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E8D68);
 
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E8F5C);
@@ -79,13 +75,9 @@ INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800EB964);
 
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800EBAD4);
 
-INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800EC148);
-
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800EC7AC);
 
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800EC96C);
-
-INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800ECAF4);
 
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800ECED8);
 

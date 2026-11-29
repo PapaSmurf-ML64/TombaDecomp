@@ -171,8 +171,6 @@ extern u8 *func_80025810(void *, void *, void *);
 extern u8 *func_80025A38(void *, void *, void *);
 extern void func_80025C14(void *, void *, void *);
 
-INCLUDE_ASM("asm/overlays/gover/nonmatchings/gover", func_800E7960);
-
 /* Draws the 8 game-over letter actors: builds each one's rotation/translation
    relative to the camera and renders its model through the four primitive
    passes. */

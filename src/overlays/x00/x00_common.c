@@ -36,8 +36,6 @@ extern u8 D_80114570[];
 extern u8 D_80114578[];
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E7764);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E94B8);
-
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E9580);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E9C34);
@@ -89,8 +87,6 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EB2C8);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EB6D8);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EB728);
-
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EB780);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EB954);
@@ -106,8 +102,6 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EC0E8);
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EC384);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EC5B8);
-
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EC608);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ECAB0);
 

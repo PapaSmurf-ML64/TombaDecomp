@@ -143,19 +143,11 @@ INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E8560);
 
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E8758);
 
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E8964);
-
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E8A20);
-
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E8B6C);
-
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E8C84);
 
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E8CE4);
 
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E8EF8);
-
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E9004);
 
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E91B4);
 
@@ -238,8 +230,6 @@ INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EC838);
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800ECAF4);
 
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800ECE6C);
-
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800ECF74);
 
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800ED030);
 

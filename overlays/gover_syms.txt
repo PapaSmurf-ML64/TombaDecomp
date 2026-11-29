@@ -2,5 +2,5 @@ func_800E783C = 0x800E783C; // type:label
 func_800E7884 = 0x800E7884; // type:label
 func_800E78B0 = 0x800E78B0; // type:label
 func_800E78F0 = 0x800E78F0; // type:label
-func_800E7960 = 0x800E7960; // type:func
+func_800E7960 = 0x800E7960; // type:label
 func_800E7A10 = 0x800E7A10; // type:label

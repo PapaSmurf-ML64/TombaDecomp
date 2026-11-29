@@ -80,11 +80,7 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EA1F0);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EA610);
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EA86C);
-
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EA898);
-
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EA9B8);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EAA5C);
 
@@ -378,8 +374,6 @@ void func_800F1D50(SObj *obj, s16 anim, s16 frame) {
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F1DC4);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F1E84);
-
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F1EF8);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F2058);
 
@@ -763,8 +757,6 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FB050);
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FB1C0);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FB468);
-
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FB5A0);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FB844);
 

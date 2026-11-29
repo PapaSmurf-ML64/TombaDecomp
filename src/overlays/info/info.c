@@ -26,13 +26,7 @@ INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E7C00);
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E7DF8);
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E7E68);
-
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E7F40);
-
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E80C0);
-
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E82F4);
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E8384);
 
@@ -45,8 +39,6 @@ INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E898C);
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E8BD0);
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E9038);
-
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E90CC);
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E92C0);
 
@@ -197,8 +189,6 @@ void func_800EC314(SObj *obj) {
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EC31C);
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EC4EC);
-
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EC588);
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EC9CC);
 
