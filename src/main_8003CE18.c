@@ -19,7 +19,8 @@ typedef struct {
     u8 unkA;     /* 8009BCAA */
     u8 padB[0x28 - 0xB];
     u16 unk28;   /* 8009BCC8: stage number */
-    u8 pad2A[0x34 - 0x2A];
+    u16 unk2A;   /* 8009BCCA: area within the stage */
+    u8 pad2C[0x34 - 0x2C];
     s32 unk34;   /* 8009BCD4 */
     u8 unk38;    /* 8009BCD8 */
     u8 unk39;    /* 8009BCD9 */
@@ -79,7 +80,7 @@ extern s32 D_8009CA04;
 extern void func_80112AA4(ScriptObj *);
 extern void func_800EBDD8(ScriptObj *);
 extern void func_800E76A8(ScriptObj *);
-extern void func_80022E44(ScriptObj *);
+extern s32 func_80022E44(void *); /* probably animation step; nonzero when finished */
 extern void func_8001FFE8(s32);
 extern void func_80029A84(void);
 extern void func_80029788(s32, s32, s32);
@@ -622,6 +623,7 @@ void func_8003E3E8(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003E408);
 
+/* NONMATCHING notes: LZ decompressor (size at src+4, 16-bit flag words, flag=1 -> (offset,len) bcopy from output, 0 -> literal; size read uses p[3]<<8). GCC folds the stream pointer offsets (p = src+10) while the original keeps p = src+4 and increments it; stores also scheduled differently. */
 INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003EF50);
 
 /* Clear buffer a1 (size a2), then func_8003EF50(a0, a1). */
@@ -656,10 +658,79 @@ void func_8003F1D4(void) {
     } while (++D_1F800198 < 4);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003F268);
+extern u8 D_8007D6D0[];
+extern u8 D_8007722C[];
+extern u8 D_800771FC[];
+extern void func_8001FFE8(s32);
+extern void func_800E92D4(s32, s32, s32, s32);
+extern void func_80022618(u8 *, u16);
+
+#define F_U8(o, x) (*(u8 *)((o) + (x)))
+#define F_S8(o, x) (*(s8 *)((o) + (x)))
+#define F_U16(o, x) (*(u16 *)((o) + (x)))
+#define F_S16(o, x) (*(s16 *)((o) + (x)))
+#define F_S32(o, x) (*(s32 *)((o) + (x)))
+#define F_PTR(o, x) (*(u8 **)((o) + (x)))
+
+/* Probably a popping/launched object (e.g. a released item): on start play
+   sound D_8007D6D0[id] and effect 0x1F4, pick an animation by flag bit 1,
+   then each frame turn it (func_80022618) and accelerate it vertically
+   (0x82 up to 0x400). Always spins unk8C by +-0x18 by flag bit 0. */
+void func_8003F268(u8 *o) {
+    switch (F_U8(o, 6)) {
+    case 0:
+        func_8001FFE8(D_8007D6D0[F_U8(o, 3)]);
+        func_800E92D4(0x1F4, F_S16(o, 0x12), F_S16(o, 0x16), F_S16(o, 0x1A));
+        F_U8(o, 0xA5) = 0;
+        if (F_U8(o, 3) != 0xD) {
+            F_U8(o, 0xB) = 1;
+            F_U8(o, 0xF) = 4;
+        }
+        F_S16(o, 0x82) = -0x400;
+        F_PTR(o, 0x28) = D_8007722C;
+        if (F_U16(o, 0x2E) & 2) {
+            F_PTR(o, 0x28) = D_800771FC;
+        }
+        F_U8(o, 6)++;
+        break;
+    case 1:
+        if (F_U16(o, 0x2E) & 2) {
+            func_80022618(o, F_U16(o, 0x2E) & 1);
+        } else {
+            func_80022618(o, 1 - F_U16(o, 0x2E));
+        }
+        F_S16(o, 0x82) += 0x40;
+        if (F_S16(o, 0x82) > 0x400) {
+            F_S16(o, 0x82) = 0x400;
+        }
+        F_S32(o, 0x14) += F_S16(o, 0x82) << 8;
+        break;
+    }
+    if (F_U16(o, 0x2E) & 1) {
+        F_S32(o, 0x8C) = (u8)(F_S32(o, 0x8C) + 0x18);
+    } else {
+        F_S32(o, 0x8C) = (u8)(F_S32(o, 0x8C) - 0x18);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003F3D4);
 
+extern u8 D_80077274[];
+extern u32 *D_8013A44C;
+extern u32 *D_80134018;
+extern void func_800229FC(u8 *);
+extern void func_80022684(u8 *);
+extern s16 func_80044620(u8 *, s32, s32);
+
+/* NONMATCHING notes: bounce/fall of a dropped object (vy 0x7E, spin 0x8C, ground test func_80044620); original reloads 0x7E with lh after the pos.y (0x14) update in state 1, GCC CSEs it; best 63/134. */
 INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003F78C);
 
+extern u8 D_8009C263;
+extern u8 D_8009C616;
+extern void func_80126760(u8);
+extern void func_800E98A4(u8 *, s32, s32, s32);
+extern void func_800186E0(u8 *);
+extern void func_8003F78C(u8 *);
+
+/* NONMATCHING notes: container object (init sizes, anim, burst + type-3 spawn copying pos as a 12-byte struct; spawn stores need order 6B,1D,7A,4,5,6). Only the constant 10 (shared by 0x6C and 0x1E) is scheduled later than the original: 3/157 words. */
 INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003F9A4);

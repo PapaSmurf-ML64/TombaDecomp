@@ -43,7 +43,9 @@ typedef struct SpawnObj {
     s32 unk10;  /* 0x10: x (16.16) */
     s32 unk14;  /* 0x14: y (16.16) */
     s32 unk18;  /* 0x18: z (16.16) */
-    u8 pad1C[0x2E - 0x1C];
+    u8 pad1C;
+    u8 unk1D;
+    u8 pad1E[0x2E - 0x1E];
     u16 unk2E;
     u8 pad30[0x68 - 0x30];
     u8 unk68;
@@ -52,7 +54,9 @@ typedef struct SpawnObj {
     u8 pad6C[0x74 - 0x6C];
     s16 unk74;
     s16 unk76;
-    u8 pad78[0x94 - 0x78];
+    u8 pad78[2];
+    s16 unk7A;
+    u8 pad7C[0x94 - 0x7C];
     void *unk94;
     u8 pad98[4];
     u8 unk9C;
