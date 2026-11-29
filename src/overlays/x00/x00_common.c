@@ -8,6 +8,7 @@ extern u16 D_1F8003C8;
 extern u16 D_1F8003C6;
 
 void func_80113610(OvlObj *);
+void func_800431CC(OvlObj *, s32, s32);
 void func_80022E44(OvlObj *);
 s16 func_800436CC(OvlObj *, s32, s32);
 extern u8 D_8009C62B;
@@ -79,7 +80,32 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EAD50);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EAEA8);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EAFC4);
+typedef struct OvlSpawnDef {
+    s16 slot;    /* index into the scratchpad pointer table D_1F8002C8 */
+    s16 pad2;
+    void **anims; /* animation table, indexed by obj 0xC */
+    s32 pad8;
+} OvlSpawnDef;
+extern OvlSpawnDef D_80113F70[];
+extern s32 D_1F8002C8[];
+
+/* Probably: init an object from its spawn definition (id 0x3): resource pointer, animation, face like the player, state 2. */
+void func_800EAFC4(OvlObj *o) {
+    u16 f;
+    *(s16 *)((u8 *)o + 0x1E) = 0x13;
+    *(s32 *)((u8 *)o + 0x3C) = D_1F8002C8[D_80113F70[o->unk3].slot];
+    o->unk24 = D_80113F70[o->unk3].anims[o->unkC];
+    func_800229FC(o);
+    f = D_800A5398.unk2E;
+    o->unkA = 2;
+    *((u8 *)o + 0xD) = 0x80;
+    o->unkF = -7;
+    o->unk8C = 0;
+    o->unk6B = 0;
+    o->unk2E = f & 1;
+    *((u8 *)o + 0x1C) |= 0x80;
+    o->unk4++;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EB0A0);
 
@@ -509,9 +535,9 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EF27C);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EF40C);
 
+/* NONMATCHING notes: rise step (0x7E += 0x223 until 0x447, returns 1); return value lands in v1 not v0 (13 words off) with r-variable if/else form. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EF6D4);
 
-void func_800431CC(OvlObj *, s32, s32);
 
 /* Probably: if flag 0x69 set nudge y down 2 px, then call func_800431CC(o, 0, 0). */
 void func_800EF7B0(OvlObj *o) {
@@ -662,7 +688,38 @@ void func_800F4374(s16 a) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F43D8);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F5A44);
+/* Probably: start a hurt/knockback: HUD anim 4, timer 10, push away from facing (0x88/0x8C), sub-state 2/3. */
+void func_800F5A44(OvlObj *o) {
+    s32 vx;
+    s32 vy;
+    u8 *h = D_8009B698;
+    *(u16 *)(h + 0x2C) = 4;
+    if (*(u16 *)(h + 0x2E) != 4) {
+        *(u16 *)(h + 0x2C) = 4;
+        func_800EEF64(o);
+        func_80022A24(o, 1);
+        *(s16 *)(D_8009B698 + 0x2E) = *(s16 *)(D_8009B698 + 0x2C);
+    }
+    o->unkAC = 1;
+    o->unk9C = 2;
+    o->unk20 = 10;
+    D_8009B698[8] = 1;
+    o->unk7E = 0;
+    o->unk82 = 0;
+    o->unk84 = 0;
+    vx = 0x10;
+    if (o->unk2E & 1) {
+        vx = 0xF0;
+    }
+    o->unk88 = vx;
+    vy = 0xE8;
+    if (o->unk2E & 1) {
+        vy = 0x18;
+    }
+    o->unk8C = vy;
+    o->unk5 = 2;
+    o->unk6 = 3;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F5B1C);
 
@@ -818,11 +875,66 @@ void func_800FA774(u8 *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FA780);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FB04C);
+/* Probably: set jump velocity (0x7C x, 0x7E y) from facing and pad input (0x80 = stronger, 0x20 = weaker). */
+void func_800FB04C(OvlObj *o) {
+    if (o->unk2E & 1) {
+        o->unk7C = -0x300;
+        o->unk7E = -0x600;
+        if (*(volatile u16 *)&D_8009C9D8 & 0x80) {
+            o->unk7C = -0x480;
+            o->unk7E = -0x800;
+        }
+        if (*(volatile u16 *)&D_8009C9D8 & 0x20) {
+            o->unk7C = -0x200;
+            o->unk7E = -0x400;
+        }
+    } else {
+        o->unk7C = 0x300;
+        o->unk7E = -0x600;
+        if (*(volatile u16 *)&D_8009C9D8 & 0x80) {
+            o->unk7C = 0x200;
+            o->unk7E = -0x400;
+        }
+        if (*(volatile u16 *)&D_8009C9D8 & 0x20) {
+            o->unk7C = 0x480;
+            o->unk7E = -0x800;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FB114);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FB38C);
+/* Probably: hand control back (as func_800EE1F0) and reset the player's action state. */
+void func_800FB38C(OvlObj *o) {
+    o->unk9C = 1;
+    if (o->unkAC >= 2) {
+        D_8009C650 = D_800A547C;
+        D_8009C650->unk4 = 2;
+        D_8009C650->unk5 = 2;
+        D_8009C650->unk6 = 0;
+    }
+    o->unkAC = 0;
+    D_8009BC9C = 0;
+    o->unkC7 = 1;
+    o->unk9D = 0;
+    o->unkC6 = 0;
+    o->unkE3 = 0;
+    D_8009B698[0] = 0;
+    o->unk8C = 0;
+    if (o->unk9E) {
+        D_8009E454[0x6A] = 0;
+    }
+    o->unk9E = 0;
+    o->unkAA = 0;
+    o->unkA7 = 0;
+    o->unkB0 = 0;
+    D_8009B698[8] = 0;
+    o->unkF = -8;
+    o->unkA4 = 0;
+    o->unk69 = 0;
+    o->unk82 = 0;
+    o->unk6++;
+}
 
 void func_80020C00(s32);
 void func_80020DDC(s32);
@@ -1098,7 +1210,31 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80103D54);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80104028);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80104118);
+s32 func_80042F20(OvlObj *);
+
+/* Probably: carry the current object (D_8009C650) along with this one, move, and stop vertical motion when it lands or hits ground. */
+void func_80104118(OvlObj *o) {
+    OvlObj *c = D_8009C650;
+    c->unk40->h.i = o->unk40->h.i;
+    c->y.h.i = o->y.h.i + c->unk70;
+    func_800EE7F0(o);
+    func_8010E444(o);
+    func_80022924(o);
+    func_80022A50(o);
+    if (o->unk7E > 0) {
+        o->unk9C = 2;
+        o->unk84 = 0;
+        o->unk7E = 0;
+        o->unk7 = 1;
+    }
+    func_800436CC(o, o->unk40->h.i, (s16)(o->y.h.i + 0x10));
+    if (func_80042F20(o)) {
+        o->unk9C = 2;
+        o->unk84 = 0;
+        o->unk7E = 0;
+        o->unk7 = 1;
+    }
+}
 
 /* Probably: on button press, choose HUD animation 0xF (pad 0x40 held) or 0xE and enter sub-state 7 = 2. */
 void func_801041F0(OvlObj *o) {
@@ -1706,7 +1842,25 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80111F74);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80112384);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80112708);
+extern void **D_80114D58[];
+extern void **D_80114C98[];
+extern s32 D_8009BCC8;
+
+/* Probably: one-time init: pick the animation set from a per-stage table (special case for stage 9 area 3), then play sound 0x18. */
+void func_80112708(OvlObj *o) {
+    func_80022E44(o);
+    if (o->unk5 == 0) {
+        o->unk5++;
+        *(s16 *)&o->unkAC = 1;
+        if (D_8009BCC8 == 0x30009) {
+            o->unk24 = D_80114D58[o->unkC & 0x7F][1];
+        } else {
+            o->unk24 = D_80114C98[*(u16 *)&D_8009BCC8 * 4 + (o->unkC & 0x7F)][1];
+        }
+        func_800229FC(o);
+        func_80020058(0x18, 8);
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801127D4);
 
@@ -1747,7 +1901,37 @@ void func_80112B0C(OvlObj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80112BD8);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80112D04);
+/* Position triple viewed as halfword pairs (2-byte aligned -> lwl/lwr copies). */
+typedef struct OvlPos16 {
+    u16 xf;
+    s16 x;
+    u16 yf;
+    s16 y;
+    u16 zf;
+    s16 z;
+} OvlPos16;
+OvlObj *func_800307D4(s32, s32, OvlPos16 *, s32);
+
+/* Probably: sub-state 0 spawns effect 0xD 64px above the object (child in 0x90); sub-state 1 counts timer 0x20 down then deactivates. */
+void func_80112D04(OvlObj *o) {
+    OvlPos16 pos;
+    switch (o->unk6) {
+    case 0:
+        pos = *(OvlPos16 *)&o->x;
+        pos.y -= 0x40;
+        o->unk90 = func_800307D4(0xD, 2, &pos, o->unk20);
+        o->unk6++;
+        break;
+    case 1:
+        func_80022A50(o);
+        if (--o->unk20 == 0) {
+            o->unk6A = 0;
+            o->unk5 = 0;
+            o->unk6 = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80112DDC);
 
