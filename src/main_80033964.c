@@ -52,13 +52,47 @@ INCLUDE_ASM("asm/nonmatchings/main_80033964", func_800340FC);
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_800341AC);
 
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003438C);
+extern s32 D_1F800198;
+extern u8 D_800A3D08[];
+extern void (*D_8007D57C[])(u8 *);
+
+/* Runs the update handler D_8007D57C[type] for each active entry of
+   D_800A3D08 (10 entries of 0x6C bytes), index kept in scratchpad D_1F800198. */
+void func_8003438C(void) {
+    u8 *p = D_800A3D08;
+    for (D_1F800198 = 0; D_1F800198 < 10; D_1F800198++, p += 0x6C) {
+        if (p[0] != 0) {
+            D_8007D57C[p[2]](p);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80034420);
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80034524);
 
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_800346A8);
+extern void func_80101574(u8 *);
+extern void func_800E92C0(u8 *);
+extern void func_800EA898(u8 *);
+extern void func_800E9ED0(u8 *);
+
+/* Dispatch on obj[2] (type 0..3) to overlay handlers. */
+void func_800346A8(u8 *obj) {
+    switch (obj[2]) {
+    case 0:
+        func_80101574(obj);
+        break;
+    case 1:
+        func_800E92C0(obj);
+        break;
+    case 2:
+        func_800EA898(obj);
+        break;
+    case 3:
+        func_800E9ED0(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003473C);
 
@@ -120,7 +154,24 @@ s16 func_80036A28(ScriptObj *obj) {
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80036A8C);
 
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80036C14);
+extern s16 func_80036618(u8 *);
+
+/* Run func_80036618 (probably a movement/step routine); on result 0/1 or 2
+   set halfword 0x20 to 5. Returns 1 only for result 2. */
+s32 func_80036C14(u8 *obj) {
+    s32 r = 0;
+    switch (func_80036618(obj)) {
+    case 0:
+    case 1:
+        *(s16 *)(obj + 0x20) = 5;
+        break;
+    case 2:
+        *(s16 *)(obj + 0x20) = 5;
+        r = 1;
+        break;
+    }
+    return r;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80036C88);
 
@@ -147,8 +198,11 @@ void func_80038358(u8 *obj) {
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_800383AC);
 
+/* NONMATCHING notes: anim start (A4=1, A0=tbl+tbl[i+1], copy player F-2/x/y/z); original loads *&D_1F800340 twice via one lui/addiu before sb A4; best 11/32 (array global, A0 before A4, player F as scalar). */
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_800384F0);
 
+
+/* NONMATCHING notes: csqrt((|dx|^2+|dy|^2)<<12)<<4>>16 distance to player (unk40->unk2, pos.y); GCC keeps obj in a1 and dx in a0, original obj a0/dx v0; best 26/33 via local copy of obj. */
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80038570);
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_800385EC);

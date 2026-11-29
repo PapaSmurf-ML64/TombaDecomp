@@ -2,8 +2,8 @@
 #include "agentC_script.h"
 
 extern u8 *D_8009C974; /* current script bytecode */
-extern void func_8003C124(u8);
-extern void func_8003E408(u8);
+extern s32 func_8003C124(u8);
+extern s32 func_8003E408(u8);
 
 /* Script conditional jump (ops 8..0x10): test the last compare result (unk89)
    and jump to the 16-bit target operand, else skip the 3-byte instruction. */
@@ -36,7 +36,29 @@ void func_8003B860(u8 op) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003B968);
+/* Script op DJNZ var, target: decrement vars[operand]; while it stays
+   positive jump to the 16-bit target, else skip the 4-byte instruction. */
+void func_8003B968(void) {
+    ScriptCtx *ctx = D_8009E458;
+    u8 *code = D_8009C974;
+    u8 buf[2];
+    u8 *src;
+    u8 *dst;
+    s32 v;
+
+    v = ctx->vars[code[ctx->pc + 1]] - 1;
+    ctx->vars[code[ctx->pc + 1]] = v;
+    if (v > 0) {
+        dst = buf;
+        src = (u8 *)((u32)ctx->pc + (u32)code) + 2;
+        do {
+            *dst++ = *src++;
+        } while ((s32)dst < (s32)(buf + 2));
+        ctx->pc = *(u16 *)buf;
+    } else {
+        ctx->pc += 4;
+    }
+}
 
 /* Script op CALL label: push return pc (pc + 2) and jump to labels[operand] (- 1, the dispatcher adds it back). */
 void func_8003BA00(void) {
@@ -82,9 +104,43 @@ void func_8003BAF0(void) {
     ctx->pc++;
 }
 
+/* NONMATCHING notes: CMP var, var/imm32 (func_8003B510 + func_8003B574 inlined); original re-reads D_8009E458 inside the inlined fetch, GCC CSEs it. */
 INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003BB48);
 
-INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003BC34);
+/* Script unary ops on vars[operand]: 0x18 INC, 0x19 DEC, 0x1A NOT, 0x1B NEG;
+   then set unk89 from the sign of the result (func_8003B574 inlined). */
+void func_8003BC34(u8 op) {
+    ScriptCtx *ctx = D_8009E458;
+    u8 *code = D_8009C974;
+    u8 i = *(u8 *)((u32)ctx->pc + (u32)code + 1);
+    s32 v;
+    switch (op) {
+    case 0x18:
+        ctx->vars[i]++;
+        break;
+    case 0x19:
+        ctx->vars[i]--;
+        break;
+    case 0x1A:
+        ctx->vars[i] = ~ctx->vars[i];
+        break;
+    case 0x1B:
+        ctx->vars[i] = -ctx->vars[i];
+        break;
+    }
+    v = ctx->vars[i];
+    {
+        ScriptCtx *c = D_8009E458;
+        if (v == 0) {
+            c->unk89 = 0;
+        } else if (v < 0) {
+            c->unk89 = 1;
+        } else {
+            c->unk89 = 2;
+        }
+    }
+    ctx->pc += 2;
+}
 
 /* NONMATCHING notes: script arithmetic ops 0x1C..0x2B (add/sub/mul/div/mod/and/or/xor, var or imm32); logic and size match, register allocation differs (code ptr t1 vs t0, switch index t0 vs a1). */
 INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003BD28);
@@ -99,7 +155,57 @@ void func_8003BF18(void) {
     ctx->unk11D4 = n;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003BF58);
+extern void *D_8009E640[]; /* object slot table, 64 entries */
+extern s32 D_8009CA04;
+extern char D_80013798[]; /* "Not Script File" */
+extern s32 printf(const char *, ...);
+
+/* Script file header (0x88 bytes): magic 0x00530057, then the 64 labels. */
+typedef struct {
+    u16 magic[2];
+    u16 pad4[2];
+    u16 labels[64];
+} ScriptHeader;
+
+/* Script op LOAD name: copy the (unused) length-prefixed name operand, reset
+   the context (func_8003B478 inlined) and re-enter the script file at
+   ctx+0x80: check its magic, copy its 64 labels and set the code pointer
+   (ctx+0x84) past the header. On a bad magic prints "Not Script File". */
+void func_8003BF58(void) {
+    ScriptCtx *ctx = D_8009E458;
+    u8 *code = D_8009C974;
+    u8 name[0x50];
+    ScriptHeader hdr;
+    ScriptHeader *h;
+    ScriptHeader *file;
+    s32 n;
+    s32 i;
+
+    n = code[ctx->pc + 1];
+    for (i = 0; i < n; i++) {
+        name[i] = code[i + ctx->pc + 2];
+    }
+    name[i] = 0;
+    for (i = 0x3F; i >= 0; i--) {
+        D_8009E640[i] = NULL;
+    }
+    file = *(ScriptHeader **)((u8 *)ctx + 0x80);
+    ctx->unk88 = 0;
+    ctx->pc = 0;
+    h = &hdr;
+    *h = *file;
+    if (*(u32 *)hdr.magic != 0x530057) {
+        printf(D_80013798);
+        D_8009CA04 = 0;
+        return;
+    }
+    for (n = 0; n < 0x40; n++) {
+        ctx->labels[n] = h->labels[n];
+    }
+    *(ScriptHeader **)((u8 *)ctx + 0x80) = file;
+    *(u8 **)((u8 *)ctx + 0x84) = (u8 *)file + 0x88;
+    ctx->unk88 = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003C124);
 
@@ -115,9 +221,61 @@ void func_8003C5A4(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003C604);
+/* Run the current script context for one frame: tick an active wait
+   (unk88 == 2 -> 1 when done), then execute ops while running (unk88 == 1)
+   until an op returns 0. Returns unk88. */
+u8 func_8003C604(void) {
+    ScriptCtx *ctx = D_8009E458;
+    if (ctx->unk88 == 2) {
+        if (++ctx->unk11D0 >= ctx->unk11D4) {
+            ctx->unk88 = 1;
+        }
+    }
+    if (ctx->unk88 == 1) {
+        s32 r;
+        do {
+            ScriptCtx *c = D_8009E458;
+            u8 *code = D_8009C974;
+            u8 op = code[c->pc];
+            if (op < 0x80) {
+                r = func_8003C124(op);
+            } else {
+                r = func_8003E408(op);
+            }
+        } while (r != 0);
+        return ctx->unk88;
+    }
+    return ctx->unk88;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003C6C0);
+/* Like func_8003C604, but first makes ctx current (code pointer at 0x84). */
+u8 func_8003C6C0(ScriptCtx *arg) {
+    ScriptCtx *ctx;
+    u8 *code = *(u8 **)((u8 *)arg + 0x84); /* probably the code pointer (overlaps labels[0x42]) */
+    D_8009E458 = arg;
+    D_8009C974 = code;
+    ctx = arg;
+    if (ctx->unk88 == 2) {
+        if (++ctx->unk11D0 >= ctx->unk11D4) {
+            ctx->unk88 = 1;
+        }
+    }
+    if (ctx->unk88 == 1) {
+        s32 r;
+        do {
+            ScriptCtx *c = D_8009E458;
+            u8 *code = D_8009C974;
+            u8 op = code[c->pc];
+            if (op < 0x80) {
+                r = func_8003C124(op);
+            } else {
+                r = func_8003E408(op);
+            }
+        } while (r != 0);
+        return ctx->unk88;
+    }
+    return ctx->unk88;
+}
 
 extern u16 D_8009BCC8; /* stage */
 extern u16 D_8009BCCA; /* area within stage */
