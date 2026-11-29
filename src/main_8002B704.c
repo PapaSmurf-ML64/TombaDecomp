@@ -5,7 +5,6 @@ extern u8 D_8009BCCE, D_8009C10E, D_8009BCA7, D_8009BCA6, D_8009BCAA;
 extern void func_8002ABC0(u8 *);
 #include "agentA_obj.h"
 extern ObjA D_800A5398;
-extern s16 *D_800A53D8; /* player +0x40 */
 extern s32 D_8009BCC8;
 extern void func_8002A798(u8 *);
 extern void func_8002A480(u8 *);

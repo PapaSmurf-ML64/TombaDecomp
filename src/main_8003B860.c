@@ -155,7 +155,6 @@ void func_8003BF18(void) {
     ctx->unk11D4 = n;
 }
 
-extern void *D_8009E640[]; /* object slot table, 64 entries */
 extern s32 D_8009CA04;
 extern char D_80013798[]; /* "Not Script File" */
 extern s32 printf(const char *, ...);

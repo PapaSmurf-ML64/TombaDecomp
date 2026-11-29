@@ -75,7 +75,6 @@ void func_8003FC18(SpawnDesc *d, s32 a1, s32 a2, s32 a3, s32 mark) {
 
 extern u8 D_8009C1C3;
 extern u8 D_8007E61C[];
-extern ItemDesc *D_8007E6E4[];
 extern s16 D_8007E86C[];
 extern s16 D_8007E86E[];
 extern u16 GetClut(s32, s32);
@@ -94,7 +93,7 @@ void func_8003FDD4(ItemInitObj *o) {
     }
     o->unk68 = 0;
     o->unk69 = 0;
-    d = D_8007E6E4[D_8007E61C[o->unk3]];
+    d = (ItemDesc *)D_8007E6E4[D_8007E61C[o->unk3]];
     o->unkA = d->unk0;
     o->unk1E = d->unk2;
     o->unkF = -9;

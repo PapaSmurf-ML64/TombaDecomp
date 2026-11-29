@@ -34,7 +34,6 @@ extern void func_80017418();
 extern void func_80017154();
 typedef struct { short x, y, w, h; } RECT16;
 
-extern void *D_800A5970[];
 extern void **D_1F80021C, **D_1F800260;
 extern short D_1F800250, D_1F800246;
 extern char D_800A5398[], D_800A38B8[], D_800B00F8[], D_800A3940[];
@@ -324,8 +323,8 @@ void func_80017E44(void)
     int i;
     u8 *p;
     for (i = 0; i < 200; i++)
-        memset(((u8 (*)[0xD4])D_800A5970)[i], 0, 0xD4);
-    p = ((u8 (*)[0xD4])D_800A5970)[199];
+        memset(D_800A5970[i], 0, 0xD4);
+    p = D_800A5970[199];
     D_1F800208 = D_800A3D08;
     for (i = 0; i < 200; i++) {
         p[0x1C] = 0;
@@ -338,8 +337,8 @@ void func_80017E44(void)
 /* Reset the object list heads D_1F80021C and D_1F800260 to D_800A5970 and clear the counters D_1F800250 and D_1F800246. */
 void func_80017EEC(void)
 {
-    D_1F80021C = D_800A5970;
-    D_1F800260 = D_800A5970;
+    D_1F80021C = (void **)D_800A5970;
+    D_1F800260 = (void **)D_800A5970;
     D_1F800250 = 0;
     D_1F800246 = 0;
 }

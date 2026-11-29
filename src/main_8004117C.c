@@ -22,7 +22,6 @@ void func_800EA094(void *);
 extern u8 D_8009BCA7;
 extern s16 D_800B0778;
 void func_8004E468(u8 *);
-extern u8 *D_1F800164;
 extern s16 D_1F80019E; /* scratch counter, also cleared as a hit flag */
 void SetDrawMode(void *, s32, s32, s32, void *);
 void AddPrim(void *, void *);
@@ -99,7 +98,6 @@ typedef struct {
 void func_80027600(void *, void *);
 u8 *func_80018504(void);
 extern u8 D_8007E61C[];
-extern u8 *D_8007E6E4[];
 u32 func_800505E8(void *, void *);
 void func_800224FC(u8, s16, s16, s16);
 #define A16(p, o) (*(u16 *)((u8 *)(p) + (o)))
@@ -129,7 +127,6 @@ static inline s16 obj_overlap(u8 *a, u8 *b) {
 }
 s16 func_80051284(void *, void *);
 void func_800229FC(void *);
-extern u8 *D_1F8001E0;
 extern u16 D_1F800282;
 extern u16 *D_1F800278; /* collision record stream pointer */
 s32 func_80042654(s32, s32);

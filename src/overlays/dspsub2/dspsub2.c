@@ -186,7 +186,7 @@ void func_800EA6B8(s16 x, s16 y) {
     u32 *prim;
 
     SCR->x0 = x;
-    prim = D_1F800164;
+    prim = (u32 *)D_1F800164;
     SCR->len = 3;
     SCR->code = 0x60;
     SCR->r0 = 0;
@@ -198,9 +198,9 @@ void func_800EA6B8(s16 x, s16 y) {
     SCR->h = 0x10;
     *(STile *)prim = *SCR;
     {
-        u32 *ot = D_1F8001E0;
+        u32 *ot = (u32 *)D_1F8001E0;
         *prim = (*prim & 0xFF000000) | (ot[1] & 0xFFFFFF);
-        D_1F800164 = (u32 *)((u8 *)D_1F800164 + 0x10);
+        D_1F800164 += 0x10;
         ot[1] = (ot[1] & 0xFF000000) | ((u32)prim & 0xFFFFFF);
     }
 }

@@ -7,7 +7,6 @@ typedef struct {
     u8 draw[0x5C];   /* 0xCB4: DRAWENV */
 } FrameBuffer;
 
-extern FrameBuffer *D_1F8001E0;   /* buffer being built this frame */
 extern FrameBuffer *D_1F8001E4;   /* buffer being drawn this frame */
 extern FrameBuffer D_8009CA10[2];
 
@@ -27,12 +26,12 @@ void func_80016940(void) {
     s16 idx;
 
     D_1F8001F4 = idx = 1 - D_1F8001F4;
-    prev = D_1F8001E0;
-    D_1F8001E0 = &D_8009CA10[idx];
+    prev = (FrameBuffer *)D_1F8001E0;
+    D_1F8001E0 = (u8 *)&D_8009CA10[idx];
     D_1F8001E4 = prev;
-    PutDispEnv(D_1F8001E0->disp);
-    PutDrawEnv(D_1F8001E0->draw);
+    PutDispEnv(((FrameBuffer *)D_1F8001E0)->disp);
+    PutDrawEnv(((FrameBuffer *)D_1F8001E0)->draw);
     func_80016F5C(&D_1F8001E4->ot[0x327]);
     DrawOTag(&D_1F8001E4->ot[0x327]);
-    ClearOTagR(D_1F8001E0->ot, 0x328);
+    ClearOTagR(((FrameBuffer *)D_1F8001E0)->ot, 0x328);
 }

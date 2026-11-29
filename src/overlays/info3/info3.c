@@ -460,7 +460,6 @@ typedef struct SArea {
     s16 a, b;
 } SArea;
 extern SArea D_800EE0FC[];
-extern s16 *D_800A53D8; /* player 0x40: 16.16 x */
 extern s16 D_800A5414;
 extern s16 D_800A5416;
 extern s16 D_800A5486;

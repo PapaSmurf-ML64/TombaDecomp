@@ -158,9 +158,7 @@ void func_800E7658(GoverObj *o)
 /* NONMATCHING notes: letter state machine using jtbl_800E738C. Follow the table labels across the remaining assembly boundaries. */
 INCLUDE_ASM("asm/overlays/gover/nonmatchings/gover", func_800E7764);
 
-extern GoverObj D_800A5970[];
 extern GoverMatrix D_1F800000, D_1F800020;
-extern u8 *D_1F8001E0;
 extern void RotMatrix(void *, void *);
 extern void MulMatrix0(void *, void *, void *);
 extern void ApplyRotMatrix(void *, void *);
@@ -182,7 +180,7 @@ void func_800E7B00(void)
     u8 *p;
 
     for (i = 0; i < 8; i++) {
-        a = &D_800A5970[i];
+        a = (GoverObj *)D_800A5970[i];
         func_80024AEC(&D_1F800020);
         D_1F800060.x = a->rx;
         D_1F800060.y = a->ry;
@@ -213,7 +211,6 @@ typedef struct {
 } GoverTask;
 extern GoverTask *D_1F8001D4;
 extern s32 *D_1F800334; /* loaded model file: count, then offsets */
-extern u8 *D_1F800164;
 extern u8 D_800B3188[][0xC000];
 extern void func_800E7764(GoverObj *, s32);
 

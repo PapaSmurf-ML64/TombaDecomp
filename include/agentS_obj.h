@@ -132,8 +132,6 @@ typedef struct STile {
     s16 w, h;
 } STile;
 #define SCR ((STile *)0x1F800000)
-extern u32 *D_1F800164; /* next free primitive */
-extern u32 *D_1F8001E0; /* current ordering table */
 
 /* Map screen state at 0x800A39D0. */
 typedef struct SMapView {

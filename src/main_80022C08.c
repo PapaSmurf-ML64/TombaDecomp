@@ -15,7 +15,6 @@ extern Blk32 D_1F8000F8;
 extern u8 D_800B07CC[];
 extern u8 *D_8007C110[];
 extern u16 D_8009C62C[];
-extern Unk53DC *D_800A53D8;
 extern s16 D_1F8000F2, D_1F8000E6;
 extern s32 func_80023168(s32, s32);
 extern s16 D_8009E744;
@@ -378,7 +377,7 @@ void func_80029C48(void) { u8 *p = D_800A38B8; if (*p) func_8002D784(p); }
 /* Move D_800A53D8->unk2 toward target by 3; returns 1 when reached. */
 s32 func_80029C80(u16 target)
 {
-    Unk53DC *o = D_800A53D8;
+    Unk53DC *o = (Unk53DC *)D_800A53D8;
     u16 cur = o->unk2;
     s16 d = cur - target + 3;
     if ((u16)d >= 7) {

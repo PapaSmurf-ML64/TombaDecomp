@@ -148,7 +148,7 @@ INCLUDE_ASM("asm/overlays/optsub00/nonmatchings/optsub00", func_800E8160);
 void func_800E82F4(void) {
     u32 *prim;
 
-    prim = D_1F800164;
+    prim = (u32 *)D_1F800164;
     SCR->len = 3;
     SCR->code = 0x60;
     SCR->r0 = 0;
@@ -161,9 +161,9 @@ void func_800E82F4(void) {
     SCR->h = 0x18;
     *(STile *)prim = *SCR;
     {
-        u32 *ot = D_1F8001E0;
+        u32 *ot = (u32 *)D_1F8001E0;
         *prim = (*prim & 0xFF000000) | (ot[6] & 0xFFFFFF);
-        D_1F800164 = (u32 *)((u8 *)D_1F800164 + 0x10);
+        D_1F800164 += 0x10;
         ot[6] = (ot[6] & 0xFF000000) | ((u32)prim & 0xFFFFFF);
     }
 }

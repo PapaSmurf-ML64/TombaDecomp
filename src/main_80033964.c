@@ -15,7 +15,6 @@ extern void func_80036F98(u8 *);
 extern void func_8011AA0C(u8 *);
 extern void func_8011EE60(u8 *);
 extern void func_800384F0(u8 *, s32);
-extern void *D_8009E640[]; /* object slot table, 64 entries */
 extern void func_800346A8(u8 *);
 extern u8 D_800A5435;
 extern void func_80034C14(u8 *);

@@ -72,7 +72,6 @@ extern Unk800A5398 D_800A5398;
 extern void bzero(void *, s32);
 extern void func_8003EF50(void *, void *);
 extern void func_80020180(s32, s32, s32);
-extern ScriptObj *D_8009E640[];
 extern void func_800EDE44(void *, s32, s32);
 extern void func_8001E118(s32, s32, s32);
 extern s32 D_8009CA04;
@@ -120,7 +119,7 @@ void func_8003D0E4(void) {
 /* Script op: kill object var0 (and its child unk94), clear its slot. */
 void func_8003D1B0(void) {
     ScriptCtx *ctx = D_8009E458;
-    ScriptObj **slot = &D_8009E640[ctx->unk1190];
+    ScriptObj **slot = (ScriptObj **)&D_8009E640[ctx->unk1190];
     ScriptObj *obj = *slot;
     if (obj != NULL) {
         obj->unk4 = 3;
