@@ -6,6 +6,20 @@ Area overlay. Its own code is in `src/overlays/x17/x17.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_80116520` | Select the object's animation and starting frame. |
+| `func_8011740C` | Select an animation from the second table and set its starting frame. |
+| `func_80117688` | Advance the animation or run the secondary state handler. |
 | `func_8011792C` | Return immediately. |
+| `func_80117BC4` | Set the object's state to 3. |
+| `func_80117E80` | Clear a byte in D_8009B698 when the player value is in range and the flag is clear. |
+| `func_80117ED0` | Set the object's state to 3. |
+| `func_80117EDC` | Initialize the object, apply its range check, advance or release it. |
+| `func_80118A90` | Set the object's state to 3. |
+| `func_80118A9C` | Manage the object list through initialization, update and release. |
 
 All other functions in this file are still `INCLUDE_ASM`.
+
+## Matching notes
+
+- `func_80117FBC` remains in assembly. The best spawn-loop candidate differed in 100 of 141 words.
+- `func_8011767C` begins at the preceding routine's return delay slot. The entries at `func_801173FC` and `func_80117C4C` begin at epilogues belonging to earlier stubs.
