@@ -7,5 +7,11 @@ Area overlay. Its own code is in `src/overlays/x18/x18.c`; the code shared by al
 | Function | What it does |
 |---|---|
 | `func_80116728` | Return immediately. |
+| `func_80115EA8` | Change the animation and starting frame when the animation index changes. |
+| `func_8011629C` | Run the secondary handler while the substate is zero. |
+| `func_80116444` | Dispatch initialization, animation, state advance and removal. |
+| `func_80116730` | Set the object's state to 3. |
+| `func_8011673C` | Initialize the object, advance its state or release it. |
+| `func_80116A9C` | Change the animation using the second table. |
 
 All other functions in this file are still `INCLUDE_ASM`.

@@ -1,4 +1,12 @@
 #include "common.h"
+#include "agentS_obj.h"
+
+extern SAnimSet D_80119808[], D_801198B4[];
+extern void func_8001872C(Obj *obj);
+extern void func_8001891C(s32 *obj);
+void func_80115F2C(Obj *obj);
+void func_801162CC(Obj *obj);
+void func_801164FC(Obj *obj);
 
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80115628);
 
@@ -16,17 +24,50 @@ INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80115C70);
 
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80115D0C);
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80115EA8);
+/* Update the starting frame when the requested animation changes. */
+void func_80115EA8(Obj *obj, s16 animation, s16 frame) {
+    if (animation != obj->unkD2) {
+        obj->unk24 = D_80119808[obj->unk3].anims[animation];
+        func_80022A24(obj, frame);
+        obj->unkD2 = animation;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80115F2C);
 
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801160A0);
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_8011629C);
+/* Run the secondary handler while the substate is zero. */
+void func_8011629C(Obj *obj) {
+    if (obj->unk5 == 0) {
+        func_80115F2C(obj);
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801162CC);
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80116444);
+/* Dispatch object initialization, animation, state advance and removal. */
+void func_80116444(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        func_801162CC(obj);
+        break;
+    case 1:
+        func_80022E44(obj);
+        if (obj->unk5 == 0) {
+            func_80115F2C(obj);
+        }
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801164FC);
 
@@ -34,9 +75,28 @@ INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801164FC);
 void func_80116728(void) {
 }
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80116730);
+/* Set the object's state to 3. */
+void func_80116730(Obj *obj) {
+    obj->unk4 = 3;
+}
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_8011673C);
+/* Initialize the object, advance its state, or release it. */
+void func_8011673C(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_801164FC(obj);
+        obj->unk4++;
+        break;
+    case 1:
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801167D4);
 
@@ -44,7 +104,14 @@ INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80116814);
 
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801169AC);
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80116A9C);
+/* Update the starting frame when the requested animation changes. */
+void func_80116A9C(Obj *obj, s16 animation, s16 frame) {
+    if (animation != obj->unkD2) {
+        obj->unk24 = D_801198B4[obj->unk3].anims[animation];
+        func_80022A24(obj, frame);
+        obj->unkD2 = animation;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80116B20);
 
