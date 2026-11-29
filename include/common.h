@@ -17,6 +17,7 @@ typedef unsigned int u32;
 typedef struct { s16 x, y; } SVec2;
 
 #include "functions.h"
+#include "obj.h"
 #include "globals.h"
 
 #endif

@@ -108,10 +108,7 @@ extern u8 D_800B00F8[]; /* model list (ModelList in main_8004117C), 0x16C bytes 
 extern s16 D_800A5430; /* player health (D_800A5398 + 0x98) */
 extern s16 D_800A5432; /* D_800A5398 + 0x9A */
 
-/* Player object (0x178 bytes). Until the object structs (ObjA, ScriptObj,
-   OvlObj, SPlayer) are merged, each file reads it through its own struct:
-   #define PLAYER PLAYER_AS(ObjA). */
-extern u8 D_800A5398[0x178];
-#define PLAYER_AS(type) (*(type *)D_800A5398)
+/* Player object (0x178 bytes; the shared Obj layout covers its first 0xF8). */
+extern Obj D_800A5398;
 
 #endif

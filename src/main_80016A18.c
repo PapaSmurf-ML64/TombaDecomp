@@ -262,7 +262,7 @@ INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_800177D8);
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80017AE0);
 
 /* Clear work area D_800A5398 (0x178 bytes). */
-void func_80017CA0(void) { memset(D_800A5398, 0, 0x178); }
+void func_80017CA0(void) { memset(&D_800A5398, 0, 0x178); }
 
 /* Init pool 0x1F800210: 10 objects of 0x3C bytes at D_800A55C8. */
 void func_80017CCC(void)

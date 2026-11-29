@@ -7,7 +7,6 @@ extern void func_80032374(u8 *);
 extern void func_800330EC(u8 *);
 extern void func_80018780(u8 *);
 #include "agentA_obj.h"
-#define PLAYER PLAYER_AS(ObjA) /* player object D_800A5398 */
 
 extern void func_8011BB54(void);
 extern void func_80119894(void);
@@ -46,7 +45,7 @@ void func_800332CC(u8 *o) {
         func_80032374(o);
         break;
     case 1:
-        if (*(u8 *)&PLAYER != 5) {
+        if (*(u8 *)&D_800A5398 != 5) {
             func_800330EC(o);
         }
         break;
@@ -67,9 +66,9 @@ void func_80033374(s32 id, s32 param, s32 mode) {
         o[2] = 0x4E;
         o[3] = id;
         o[0xC] = param;
-        *(s32 *)(o + 0x10) = PLAYER.x;
-        *(s32 *)(o + 0x14) = PLAYER.y;
-        *(s32 *)(o + 0x18) = PLAYER.z;
+        *(s32 *)(o + 0x10) = D_800A5398.x.w;
+        *(s32 *)(o + 0x14) = D_800A5398.y.w;
+        *(s32 *)(o + 0x18) = D_800A5398.z.w;
         o[5] = mode;
     }
 }
@@ -82,9 +81,9 @@ void func_80033404(s32 id, s32 param) {
         o[2] = 0x4E;
         o[3] = id;
         o[0xC] = param;
-        *(s32 *)(o + 0x10) = PLAYER.x;
-        *(s32 *)(o + 0x14) = PLAYER.y;
-        *(s32 *)(o + 0x18) = PLAYER.z;
+        *(s32 *)(o + 0x10) = D_800A5398.x.w;
+        *(s32 *)(o + 0x14) = D_800A5398.y.w;
+        *(s32 *)(o + 0x18) = D_800A5398.z.w;
         o[5] = 1;
     }
 }

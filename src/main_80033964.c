@@ -21,7 +21,6 @@ extern void func_80034C14(u8 *);
 extern void func_800186E0(u8 *);
 extern s8 D_800A547B;
 extern u8 D_800A545F;
-#define PLAYER PLAYER_AS(ScriptObj) /* player object D_800A5398 */
 extern u8 *D_8009B6A0;
 extern u8 *D_8009B698;
 
@@ -122,7 +121,7 @@ extern void func_8003F1D4(void);
    >= 6) run the player handler and, unless area 7 with D_8009BCA6 set, the
    D_800B07D8 entries (func_8003F1D4). */
 void func_80034524(void) {
-    ScriptObj *pl = &PLAYER;
+    Obj *pl = &D_800A5398;
     D_800A539A = 0;
     switch (D_8009BCC8) {
     case 2:
@@ -248,9 +247,9 @@ void func_80034AB8(u8 *o) {
         D_8009C96C = 0x5A;
         *(s8 *)(o + 0xF) = -9;
         o[0xA] = 0;
-        (*(S16Pair **)(o + 0x40))->unk2 = PLAYER.unk40->unk2;
-        *(s16 *)(o + 0x16) = PLAYER.pos.y - 0x10;
-        (*(S16Pair **)(o + 0x44))->unk2 = PLAYER.unk44->unk2;
+        (*(S16Pair **)(o + 0x40))->unk2 = D_800A5398.unk40->h.i;
+        *(s16 *)(o + 0x16) = D_800A5398.y.h.i - 0x10;
+        (*(S16Pair **)(o + 0x44))->unk2 = D_800A5398.unk44->h.i;
         *(s16 *)(o + 0x80) = 0;
         *(s16 *)(o + 0x82) = 0;
         *(s16 *)(o + 0x2E) = 0;
@@ -331,13 +330,13 @@ INCLUDE_ASM("asm/nonmatchings/main_80033964", func_800369BC);
 
 /* Probably the angle/direction from obj to the player in the x/pos.y plane
    (both points passed by value as packed s16 pairs). */
-s16 func_80036A28(ScriptObj *obj) {
+s16 func_80036A28(Obj *obj) {
     SVec2 b;
     SVec2 a;
-    a.x = obj->unk40->unk2;
-    a.y = obj->pos.y;
-    b.x = PLAYER.unk40->unk2;
-    b.y = PLAYER.pos.y;
+    a.x = obj->unk40->h.i;
+    a.y = obj->y.h.i;
+    b.x = D_800A5398.unk40->h.i;
+    b.y = D_800A5398.y.h.i;
     return func_8002331C(a, b);
 }
 
@@ -466,9 +465,9 @@ void func_800385EC(u8 *o) {
         D_8009C96C = 0x5A;
         *(s8 *)(o + 0xF) = -9;
         o[0xA] = 0;
-        (*(S16Pair **)(o + 0x40))->unk2 = PLAYER.unk40->unk2;
-        *(s16 *)(o + 0x16) = PLAYER.pos.y - 0x10;
-        (*(S16Pair **)(o + 0x44))->unk2 = PLAYER.unk44->unk2;
+        (*(S16Pair **)(o + 0x40))->unk2 = D_800A5398.unk40->h.i;
+        *(s16 *)(o + 0x16) = D_800A5398.y.h.i - 0x10;
+        (*(S16Pair **)(o + 0x44))->unk2 = D_800A5398.unk44->h.i;
         *(s16 *)(o + 0x80) = 0;
         *(s16 *)(o + 0x82) = 0;
         *(s16 *)(o + 0x2E) = 0;
@@ -481,7 +480,7 @@ INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80038748);
 
 extern u8 D_800A5436;
 extern u16 D_800A5408; /* player 0x70 */
-extern s16 func_80045310(ScriptObj *, s32, s32);
+extern s16 func_80045310(Obj *, s32, s32);
 extern void func_80038748(u8 *);
 
 /* NONMATCHING notes: thrown pickup landing/catch check (func_80044620 ground hit, 0x69 catch mark from ground bits 0x800/0x2, func_80045310 reach test by window byte 7, else func_80038748). GCC folds !(t&0x800)&&(t&2) into (t&0x802)==2 (original: two branches), and the nested-if form jump-threads past the second D_1F800282 read. */

@@ -42,47 +42,6 @@ typedef struct {
     s16 z;
 } FixPos;
 
-/* Game object (entries of D_8009E640[]; the player D_800A5398 shares the layout). */
-typedef struct ScriptObj {
-    u8 unk0;
-    u8 unk1;
-    u8 unk2;    /* 0x02: type (bit7 = flag; 0x18, 0x19 special) */
-    u8 unk3;
-    u8 unk4;
-    u8 unk5;    /* 0x05: script-set mode */
-    u8 unk6;    /* 0x06: mode sub-state */
-    u8 pad7[0xE - 7];
-    u8 unkE;
-    s8 unkF;
-    FixPos pos;    /* 0x10 */
-    u8 pad1C[0x20 - 0x1C];
-    s16 unk20;
-    u8 pad22[0x2E - 0x22];
-    u16 unk2E;
-    s32 unk30;
-    s32 unk34;
-    u8 pad38[0x40 - 0x38];
-    S16Pair *unk40;
-    S16Pair *unk44;
-    u8 pad48[0x68 - 0x48];
-    u8 unk68;
-    u8 unk69;
-    u8 unk6A;   /* 0x6A: script control active */
-    u8 unk6B;
-    u8 pad6C[0x74 - 0x6C];
-    s16 unk74;
-    s16 unk76;
-    s16 unk78;
-    u8 pad7A[2];
-    s16 unk7C;
-    s16 unk7E;
-    u8 pad80[0x90 - 0x80];
-    s32 unk90;
-    struct ScriptObj *unk94;
-    s16 unk98;
-    s16 unk9A;
-    u8 unk9C;
-} ScriptObj;
 
 
 

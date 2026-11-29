@@ -24,7 +24,7 @@ typedef struct ItemObj {
 } ItemObj;
 
 /* Freshly allocated game object as initialised by the script spawn op
-   (same memory as ScriptObj, but with the 16.16 positions as words). */
+   (same memory as Obj, but with the 16.16 positions as words). */
 typedef struct SpawnObj {
     u8 unk0;    /* 0x00: active/class */
     u8 pad1;
