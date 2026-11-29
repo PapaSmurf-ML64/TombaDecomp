@@ -25,7 +25,7 @@ typedef struct { short x, y, w, h; } RECT16;
 
 extern void **D_1F80021C, **D_1F800260;
 extern short D_1F800250, D_1F800246;
-extern char D_800A5398[], D_800A38B8[];
+extern char D_800A38B8[];
 extern void *D_800B0470[], *D_800B04F0[];
 extern void **D_1F800224, **D_1F800268, **D_1F800228, **D_1F80026C;
 extern void **D_1F800204, **D_1F800208, **D_1F80020C, **D_1F800210, **D_1F800214, **D_1F800218;

@@ -97,7 +97,7 @@ typedef struct SPlayer {
     u8 pad30[0xAC - 0x30];
     u8 unkAC;    /* 800A5444 */
 } SPlayer;
-extern SPlayer D_800A5398;
+#define PLAYER PLAYER_AS(SPlayer) /* player object D_800A5398 */
 
 /* Current task context (*0x1F8001D4, partial view). */
 extern u16 D_1F8001FC; /* pad buttons pressed */

@@ -428,10 +428,10 @@ void func_800ED8F0(SObj *obj) {
     switch (obj->unk6) {
     case 0:
         if (D_8009BCA0.unk2 != 0) {
-            D_800A5398.unk5 = 2;
+            PLAYER.unk5 = 2;
             D_8009BCA0.unk7 = 1;
             D_8009BCA0.unkA = 1;
-            D_800A5398.unk6 = 0;
+            PLAYER.unk6 = 0;
             obj->unk8 = 200;
             func_8001E31C(0x4F, 0);
             obj->unk6++;
@@ -441,10 +441,10 @@ void func_800ED8F0(SObj *obj) {
         if (--obj->unk8 <= 0) {
             D_8009BCA0.unkA = 0;
             D_8009BCA0.unk7 = 0;
-            D_800A5398.unkAC = 0;
-            D_800A5398.unk4 = 1;
-            D_800A5398.unk5 = 0;
-            D_800A5398.unk6 = 0;
+            PLAYER.unkAC = 0;
+            PLAYER.unk4 = 1;
+            PLAYER.unk5 = 0;
+            PLAYER.unk6 = 0;
             obj->unk5 = 0;
             obj->unk6 = 0;
         }

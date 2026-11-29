@@ -21,7 +21,7 @@ extern void func_80034C14(u8 *);
 extern void func_800186E0(u8 *);
 extern s8 D_800A547B;
 extern u8 D_800A545F;
-extern ScriptObj D_800A5398; /* player */
+#define PLAYER PLAYER_AS(ScriptObj) /* player object D_800A5398 */
 extern u8 *D_8009B6A0;
 extern u8 *D_8009B698;
 
@@ -122,7 +122,7 @@ extern void func_8003F1D4(void);
    >= 6) run the player handler and, unless area 7 with D_8009BCA6 set, the
    D_800B07D8 entries (func_8003F1D4). */
 void func_80034524(void) {
-    ScriptObj *pl = &D_800A5398;
+    ScriptObj *pl = &PLAYER;
     D_800A539A = 0;
     switch (D_8009BCC8) {
     case 2:
@@ -248,9 +248,9 @@ void func_80034AB8(u8 *o) {
         D_8009C96C = 0x5A;
         *(s8 *)(o + 0xF) = -9;
         o[0xA] = 0;
-        (*(S16Pair **)(o + 0x40))->unk2 = D_800A5398.unk40->unk2;
-        *(s16 *)(o + 0x16) = D_800A5398.pos.y - 0x10;
-        (*(S16Pair **)(o + 0x44))->unk2 = D_800A5398.unk44->unk2;
+        (*(S16Pair **)(o + 0x40))->unk2 = PLAYER.unk40->unk2;
+        *(s16 *)(o + 0x16) = PLAYER.pos.y - 0x10;
+        (*(S16Pair **)(o + 0x44))->unk2 = PLAYER.unk44->unk2;
         *(s16 *)(o + 0x80) = 0;
         *(s16 *)(o + 0x82) = 0;
         *(s16 *)(o + 0x2E) = 0;
@@ -336,8 +336,8 @@ s16 func_80036A28(ScriptObj *obj) {
     SVec2 a;
     a.x = obj->unk40->unk2;
     a.y = obj->pos.y;
-    b.x = D_800A5398.unk40->unk2;
-    b.y = D_800A5398.pos.y;
+    b.x = PLAYER.unk40->unk2;
+    b.y = PLAYER.pos.y;
     return func_8002331C(a, b);
 }
 
@@ -466,9 +466,9 @@ void func_800385EC(u8 *o) {
         D_8009C96C = 0x5A;
         *(s8 *)(o + 0xF) = -9;
         o[0xA] = 0;
-        (*(S16Pair **)(o + 0x40))->unk2 = D_800A5398.unk40->unk2;
-        *(s16 *)(o + 0x16) = D_800A5398.pos.y - 0x10;
-        (*(S16Pair **)(o + 0x44))->unk2 = D_800A5398.unk44->unk2;
+        (*(S16Pair **)(o + 0x40))->unk2 = PLAYER.unk40->unk2;
+        *(s16 *)(o + 0x16) = PLAYER.pos.y - 0x10;
+        (*(S16Pair **)(o + 0x44))->unk2 = PLAYER.unk44->unk2;
         *(s16 *)(o + 0x80) = 0;
         *(s16 *)(o + 0x82) = 0;
         *(s16 *)(o + 0x2E) = 0;

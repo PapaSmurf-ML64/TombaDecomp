@@ -4,7 +4,7 @@ extern u16 D_1F80016E;
 extern u8 D_8009BCCE, D_8009C10E, D_8009BCA7, D_8009BCA6, D_8009BCAA;
 extern void func_8002ABC0(u8 *);
 #include "agentA_obj.h"
-extern ObjA D_800A5398;
+#define PLAYER PLAYER_AS(ObjA) /* player object D_800A5398 */
 extern void func_8002A798(u8 *);
 extern void func_8002A480(u8 *);
 extern u16 D_1F8001FC;
@@ -216,7 +216,7 @@ void func_8002CEF8(u8 *o) {
     ObjA *pl;
     func_8002A798(o);
     func_8002A480(o);
-    c = D_800A5398.unk0;
+    c = PLAYER.unk0;
     pl = (ObjA *)((u8 *)&D_800A53D8 - 0x40); /* same as &D_800A5398; a different symbol stops GCC sharing the lui with the class load */
     if (c < 4 || c == 7) {
         s16 v;

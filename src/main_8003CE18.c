@@ -46,7 +46,7 @@ typedef struct {
     u8 padB4[0xE0 - 0xB4];
     s16 unkE0;       /* 800A5478 */
 } Unk800A5398;
-extern Unk800A5398 D_800A5398;
+#define PLAYER PLAYER_AS(Unk800A5398) /* player object D_800A5398 */
 extern void bzero(void *, s32);
 extern void func_8003EF50(void *, void *);
 extern void func_80020180(s32, s32, s32);
@@ -112,18 +112,18 @@ void func_8003D1B0(void) {
 /* Script op: set player position-ish fields (unk40->unk2, unk16, unk44->unk2) from var0..2. */
 void func_8003D20C(void) {
     ScriptCtx *ctx = D_8009E458;
-    D_800A5398.unk40->unk2 = ctx->unk1190;
-    D_800A5398.unk16 = ctx->unk1194;
-    D_800A5398.unk44->unk2 = ctx->unk1198;
+    PLAYER.unk40->unk2 = ctx->unk1190;
+    PLAYER.unk16 = ctx->unk1194;
+    PLAYER.unk44->unk2 = ctx->unk1198;
     ctx->pc++;
 }
 
 /* Script op: read player fields (unk40->unk2, unk16, unk44->unk2) into var0..2. */
 void func_8003D25C(void) {
     ScriptCtx *ctx = D_8009E458;
-    ctx->unk1190 = D_800A5398.unk40->unk2;
-    ctx->unk1194 = D_800A5398.unk16;
-    ctx->unk1198 = D_800A5398.unk44->unk2;
+    ctx->unk1190 = PLAYER.unk40->unk2;
+    ctx->unk1194 = PLAYER.unk16;
+    ctx->unk1198 = PLAYER.unk44->unk2;
     ctx->pc++;
 }
 
@@ -265,9 +265,9 @@ void func_8003D9F4(void) {
 void func_8003DA28(void) {
     ScriptCtx *ctx = D_8009E458;
     if (D_8009C618 != 3) {
-        func_800EBD5C(&D_800A5398, D_800A5398.unk40->unk2, D_800A5398.unk16);
+        func_800EBD5C(&PLAYER, PLAYER.unk40->unk2, PLAYER.unk16);
     }
-    ctx->unk1190 = D_800A5398.unk68;
+    ctx->unk1190 = PLAYER.unk68;
     ctx->pc++;
 }
 
@@ -277,13 +277,13 @@ void func_8003DA9C(void) {
     if (D_8009C618 != 3) {
         switch (ctx->unk1190) {
         case 0:
-            D_800A5398.unk6B = 0;
+            PLAYER.unk6B = 0;
             break;
         case 1:
-            D_800A5398.unk6B = 1;
+            PLAYER.unk6B = 1;
             break;
         default:
-            D_800A5398.unk6B = 2;
+            PLAYER.unk6B = 2;
             break;
         }
     }
@@ -324,23 +324,23 @@ void func_8003DC38(void) {
     ScriptCtx *ctx = D_8009E458;
     s32 a = ctx->unk1190;
     s32 b;
-    D_800A5398.unk4 = a;
+    PLAYER.unk4 = a;
     b = ctx->unk1194;
-    D_800A5398.unk6 = 0;
-    D_800A5398.unk5 = b;
+    PLAYER.unk6 = 0;
+    PLAYER.unk5 = b;
     switch ((u8)a) {
     case 1:
         D_8009BCA0.unk7 = 0;
-        D_800A5398.unk0 = 1;
-        D_800A5398.unk9E = 0;
+        PLAYER.unk0 = 1;
+        PLAYER.unk9E = 0;
         break;
     case 4:
         switch ((u8)b) {
         case 2:
-            D_800A5398.unkB2 = ctx->unk11A0;
+            PLAYER.unkB2 = ctx->unk11A0;
         case 1:
-            D_800A5398.unk2E = ctx->unk1198;
-            D_800A5398.unk20 = ctx->unk119C;
+            PLAYER.unk2E = ctx->unk1198;
+            PLAYER.unk20 = ctx->unk119C;
         }
         D_8009BCA0.unk7 = 1;
         break;
@@ -360,23 +360,23 @@ void func_8003DCF0(void) {
         if (D_8009CA04 & 2) {
             s32 m = ctx->unk1190;
             s32 n;
-            D_800A5398.unk4 = m;
+            PLAYER.unk4 = m;
             n = ctx->unk1194;
-            D_800A5398.unk6 = 0;
-            D_800A5398.unk5 = n;
+            PLAYER.unk6 = 0;
+            PLAYER.unk5 = n;
             switch ((u8)m) {
             case 1:
                 D_8009BCA0.unk7 = 0;
-                D_800A5398.unk0 = 1;
-                D_800A5398.unk9E = 0;
+                PLAYER.unk0 = 1;
+                PLAYER.unk9E = 0;
                 break;
             case 4:
                 switch ((u8)n) {
                 case 2:
-                    D_800A5398.unkB2 = ctx->unk11A0;
+                    PLAYER.unkB2 = ctx->unk11A0;
                 case 1:
-                    D_800A5398.unk2E = ctx->unk1198;
-                    D_800A5398.unk20 = ctx->unk119C;
+                    PLAYER.unk2E = ctx->unk1198;
+                    PLAYER.unk20 = ctx->unk119C;
                 }
                 D_8009BCA0.unk7 = 1;
                 break;
@@ -392,18 +392,18 @@ void func_8003DCF0(void) {
                     D_8009BCA0.unk6 = 1;
                 }
             } else {
-                D_800A5398.unk4 = a;
+                PLAYER.unk4 = a;
                 if ((u8)a == 5) {
                     D_8009BCA0.unk7 = 1;
                 }
                 if ((u8)a == 1) {
                     D_8009BCA0.unk7 = 0;
-                    if (D_8009BCA0.unk28 != 0 || D_800A5398.unkE0 == 0) {
-                        D_800A5398.unk0 = 1;
+                    if (D_8009BCA0.unk28 != 0 || PLAYER.unkE0 == 0) {
+                        PLAYER.unk0 = 1;
                     }
                 }
-                D_800A5398.unk5 = b;
-                D_800A5398.unk6 = 0;
+                PLAYER.unk5 = b;
+                PLAYER.unk6 = 0;
             }
         }
     }
@@ -413,7 +413,7 @@ void func_8003DCF0(void) {
 /* Script op: player unk2E = var0. */
 void func_8003DE90(void) {
     ScriptCtx *ctx = D_8009E458;
-    D_800A5398.unk2E = ctx->unk1190;
+    PLAYER.unk2E = ctx->unk1190;
     ctx->pc++;
 }
 
@@ -451,7 +451,7 @@ void func_8003DFCC(void) {
 /* Script op: var0 = player unk9E. */
 void func_8003DFF0(void) {
     ScriptCtx *ctx = D_8009E458;
-    ctx->unk1190 = D_800A5398.unk9E;
+    ctx->unk1190 = PLAYER.unk9E;
     ctx->pc++;
 }
 
@@ -540,7 +540,7 @@ void func_8003E248(void) {
 /* Script op: call func_800EDE44(&player, (s16)var0, (s16)var1). */
 void func_8003E298(void) {
     ScriptCtx *ctx = D_8009E458;
-    func_800EDE44(&D_800A5398, (s16)ctx->unk1190, (s16)ctx->unk1194);
+    func_800EDE44(&PLAYER, (s16)ctx->unk1190, (s16)ctx->unk1194);
     ctx->pc++;
 }
 
@@ -560,7 +560,7 @@ void func_8003E30C(void) {
 
 /* Script op: add var0 to player unk98 clamped to game state unk39 (probably health/max); var0 = 1 if already full. */
 void func_8003E330(void) {
-    s16 *p = &D_800A5398.unk98;
+    s16 *p = &PLAYER.unk98;
     u8 max = D_8009BCA0.unk39;
     ScriptCtx *ctx = D_8009E458;
     s16 v = *p;
@@ -570,7 +570,7 @@ void func_8003E330(void) {
         if (*p > max) {
             *p = max;
         }
-        D_800A5398.unk9A = *p;
+        PLAYER.unk9A = *p;
         D_8009BCA0.unk38 = *p;
         ctx->unk1190 = 0;
     } else {

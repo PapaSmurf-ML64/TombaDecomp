@@ -23,7 +23,7 @@ void func_800EEF64(OvlObj *);
 extern OvlObj *D_8009C650;
 extern u8 D_80010DB0[];
 extern u8 D_80114638[];
-extern OvlObj D_800A5398;
+#define PLAYER PLAYER_AS(OvlObj) /* player object D_800A5398 */
 
 extern u8 D_800108A8[];
 void func_800229FC(OvlObj *);
@@ -155,7 +155,7 @@ void func_800EAFC4(OvlObj *o) {
     *(s32 *)((u8 *)o + 0x3C) = D_1F8002C8[D_80113F70[o->unk3].slot];
     o->unk24 = D_80113F70[o->unk3].anims[o->unkC];
     func_800229FC(o);
-    f = D_800A5398.unk2E;
+    f = PLAYER.unk2E;
     o->unkA = 2;
     *((u8 *)o + 0xD) = 0x80;
     o->unkF = -7;
@@ -731,10 +731,10 @@ s16 func_800EFEBC(void) {
     case 9:
         if (D_8009BCA0.unk2A == 1) {
             if (D_8009C436 == 0) {
-                if (D_800A5398.unk40->h.i >= 0x73) {
+                if (PLAYER.unk40->h.i >= 0x73) {
                     r = 1;
                 }
-            } else if (D_800A5398.unk40->h.i < 0x72) {
+            } else if (PLAYER.unk40->h.i < 0x72) {
                 r = 1;
             }
         } else {
@@ -1129,40 +1129,40 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FA420);
 /* Probably: classify the player's current hold/charge level (0xB2 mode, 0xB4 amount) into 0/2/3, or 4 when HUD byte 0xA is set. */
 s32 func_800FA5E0(void) {
     s32 r = 0;
-    switch (D_800A5398.unkB2) {
+    switch (PLAYER.unkB2) {
     case 1:
-        if (D_800A5398.unkB4 > 0x50) {
+        if (PLAYER.unkB4 > 0x50) {
             r = 2;
-        } else if (D_800A5398.unkB4 > 0x28) {
+        } else if (PLAYER.unkB4 > 0x28) {
             r = 2;
-        } else if (D_800A5398.unkB4 > 0) {
+        } else if (PLAYER.unkB4 > 0) {
             r = 3;
         }
         break;
     case 2:
-        if (D_800A5398.unkB4 > 0x50) {
+        if (PLAYER.unkB4 > 0x50) {
             r = 2;
-        } else if (D_800A5398.unkB4 > 0x28) {
+        } else if (PLAYER.unkB4 > 0x28) {
             r = 3;
-        } else if (D_800A5398.unkB4 > 0) {
+        } else if (PLAYER.unkB4 > 0) {
             r = 3;
         }
         break;
     case 3:
-        if (D_800A5398.unkB4 > 0x50) {
+        if (PLAYER.unkB4 > 0x50) {
             r = 2;
-        } else if (D_800A5398.unkB4 > 0x28) {
+        } else if (PLAYER.unkB4 > 0x28) {
             r = 3;
-        } else if (D_800A5398.unkB4 > 0) {
+        } else if (PLAYER.unkB4 > 0) {
             r = 3;
         }
         break;
     case 4:
-        if (D_800A5398.unkB4 > 0x50) {
+        if (PLAYER.unkB4 > 0x50) {
             r = 2;
-        } else if (D_800A5398.unkB4 > 0x28) {
+        } else if (PLAYER.unkB4 > 0x28) {
             r = 3;
-        } else if (D_800A5398.unkB4 > 0) {
+        } else if (PLAYER.unkB4 > 0) {
             r = 3;
         }
         break;
@@ -2136,9 +2136,9 @@ void func_80110DA0(s32 a0, s32 a1, s32 a2) {
         p->unk2 = 0xA;
         p->unk3 = a0;
         p->unkC = a1;
-        p->x.w = D_800A5398.x.w;
-        p->y.w = D_800A5398.y.w;
-        p->z.w = D_800A5398.z.w;
+        p->x.w = PLAYER.x.w;
+        p->y.w = PLAYER.y.w;
+        p->z.w = PLAYER.z.w;
         p->unk5 = a2;
     }
 }
@@ -2374,15 +2374,15 @@ void func_80112DDC(OvlObj *o) {
         c = o->unk90;
         if (c->unk4 == 2) {
             c->unk4 = 3;
-            D_800A5398.unk4 = 1;
+            PLAYER.unk4 = 1;
             D_1F8001C6 = 0;
             D_8009BCA0.unkA = 0;
-            D_800A5398.unkB2 = 0;
-            D_800A5398.unk5 = 0;
-            D_800A5398.unk6 = 0;
-            if (D_800A5398.unk5C == 1) {
+            PLAYER.unkB2 = 0;
+            PLAYER.unk5 = 0;
+            PLAYER.unk6 = 0;
+            if (PLAYER.unk5C == 1) {
                 D_8009BCA0.unk7 = 0;
-                D_800A5398.unk5C = 0;
+                PLAYER.unk5C = 0;
             }
             o->unk68 = 0;
             o->unk6A = 0;

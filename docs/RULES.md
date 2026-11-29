@@ -29,7 +29,7 @@ Code must match because it *is* the code, not because it copies it.
 2. **Globals by symbol.** Use `extern` symbols (`D_800A39D0`, `D_1F80016A`) for globals and scratchpad. A literal address is fine only for a fixed buffer or table that has no symbol in the original (for example the 0x80124000 map buffer in `func_800EB218` or the thread slots at 0x801FD800); say so in a comment.
 3. **Tricks need a reason.** Code shaped only to steer GCC (an unused local array for frame size, `volatile` to keep repeated loads, a temporary reused for register choice) gets a short comment saying why. Prefer the struct and type fixes in [MATCHING.md](MATCHING.md) first.
 4. **No per-file compiler settings.** The flags are project-wide (`-O2 -G0`); don't add `#pragma` or per-file Makefile overrides. A file that looks compiled differently is a finding to report.
-5. **One declaration per thing.** The same struct or global declared differently in two files is a bug; move it to a shared header instead of adding another local copy.
+5. **One declaration per thing.** The same struct or global declared differently in two files is a bug. Functions called from more than one file are declared in `include/functions.h`, shared globals and their types in `include/globals.h` (both included by `common.h`); use those instead of adding a local copy.
 6. **No made-up meaning.** Names and comments describe what the code does. Mark inferences with `Probably:`; leave unknown fields as `unkXX`.
 7. **NONMATCHING notes sit directly above the `INCLUDE_ASM` they describe** (`/* NONMATCHING notes: ... */`). In overlay files they must be a single line: `tools/sync_overlay_src.py` moves and deletes a note together with its stub only then. Prefer one line in main-executable files too.
 

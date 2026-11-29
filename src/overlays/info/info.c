@@ -264,10 +264,10 @@ void func_800EC134(SObj *obj) {
             p->unk4 = 3;
             D_8009BCA0.unkA = 0;
             D_8009BCA0.unk7 = 0;
-            D_800A5398.unkAC = 0;
+            PLAYER.unkAC = 0;
             if (!(obj->unk74 & 0x80)) {
-                D_800A5398.unk5 = 0;
-                D_800A5398.unk6 = 0;
+                PLAYER.unk5 = 0;
+                PLAYER.unk6 = 0;
             }
             obj->unk68 = 0;
             obj->unk6A = 0;

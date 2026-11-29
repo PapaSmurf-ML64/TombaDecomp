@@ -9,7 +9,6 @@ s16 func_80043740(void *, s32, s32, s32);
 extern u8 D_8009C62B;
 void func_80053BB4(void *, void *);
 s32 func_80051C98(u8 *, u8 *);
-extern u8 D_800A5398;
 extern u8 D_800A5399;
 extern u8 D_800A539A;
 void func_80046428(void *);
@@ -449,7 +448,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80046264);
 
 /* Per-frame update of the D_800A5398 controller object, dispatching on its state byte (+2) when active (+1). */
 void func_8004637C(void) {
-    u8 *p = &D_800A5398;
+    u8 *p = D_800A5398;
     if (D_800A5399 != 0) {
         switch (D_800A539A) {
         case 0:

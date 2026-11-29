@@ -167,7 +167,7 @@ void func_800E8758(SObj *obj) {
     }
     obj->z = p->z;
     if (p->unk1C == 0) {
-        obj->unk1 = D_800A5398.unk1;
+        obj->unk1 = PLAYER.unk1;
     } else {
         obj->unk1 = p->unk1;
     }
@@ -1492,9 +1492,9 @@ void func_800FABCC(SObj *obj) {
 void func_800FAC34(SObj *obj) {
     switch (obj->unk6) {
     case 0:
-        D_800A5398.unk4 = 4;
-        D_800A5398.unk5 = 0;
-        D_800A5398.unk6 = 0;
+        PLAYER.unk4 = 4;
+        PLAYER.unk5 = 0;
+        PLAYER.unk6 = 0;
         obj->unk8 = 0x1E;
         obj->unk6++;
         break;
@@ -1515,9 +1515,9 @@ void func_800FAC34(SObj *obj) {
         break;
     case 3: {
         u8 *p = &D_8009C310;
-        D_800A5398.unk4 = 1;
-        D_800A5398.unk5 = 0;
-        D_800A5398.unk6 = 0;
+        PLAYER.unk4 = 1;
+        PLAYER.unk5 = 0;
+        PLAYER.unk6 = 0;
         (*p)++;
         obj->unk5 = 0;
         obj->unk6 = 0;
@@ -1639,30 +1639,30 @@ void func_800FC294(SObj *obj) {
     case 0:
         D_8009BCA0.unk7 = 1;
         D_8009BCA0.unkA = 1;
-        D_800A5398.x = 0x74;
-        D_800A5398.y = 0x15A;
-        D_800A5398.unk2E = 6;
-        D_800A5398.unk1 = 0;
-        D_800A5398.unk4 = 4;
-        D_800A5398.unk5 = 0;
-        D_800A5398.unk6 = 0;
+        PLAYER.x = 0x74;
+        PLAYER.y = 0x15A;
+        PLAYER.unk2E = 6;
+        PLAYER.unk1 = 0;
+        PLAYER.unk4 = 4;
+        PLAYER.unk5 = 0;
+        PLAYER.unk6 = 0;
         obj->unk8 = 0x54;
         obj->unk6++;
         break;
     case 1:
         if (--obj->unk8 >= 0) {
-            py = &D_800A5398.y;
+            py = &PLAYER.y;
             (*py)++;
             if (obj->unk8 >= 0xB) {
-                D_800A5398.unk1 = 0;
+                PLAYER.unk1 = 0;
             }
         } else {
             D_8009BCA0.unk7 = 0;
             D_8009BCA0.unkA = 0;
-            D_800A5398.unk1 = 1;
-            D_800A5398.unk4 = 1;
-            D_800A5398.unk5 = 0;
-            D_800A5398.unk6 = 0;
+            PLAYER.unk1 = 1;
+            PLAYER.unk4 = 1;
+            PLAYER.unk5 = 0;
+            PLAYER.unk6 = 0;
             obj->unk5 = 0;
             obj->unk6 = 0;
         }
@@ -1679,13 +1679,13 @@ void func_800FC3C0(SObj *obj) {
     case 0:
         D_8009BCA0.unk7 = 1;
         D_8009BCA0.unkA = 1;
-        D_800A5398.x = 0x12E;
-        D_800A5398.y = 0x197;
-        D_800A5398.unk2E = 2;
-        D_800A5398.unk1 = 0;
-        D_800A5398.unk4 = 4;
-        D_800A5398.unk5 = 0;
-        D_800A5398.unk6 = 0;
+        PLAYER.x = 0x12E;
+        PLAYER.y = 0x197;
+        PLAYER.unk2E = 2;
+        PLAYER.unk1 = 0;
+        PLAYER.unk4 = 4;
+        PLAYER.unk5 = 0;
+        PLAYER.unk6 = 0;
         obj->unk8 = 0x91;
         obj->unk6++;
         break;
@@ -1694,25 +1694,25 @@ void func_800FC3C0(SObj *obj) {
         obj->unk8 = t;
         if (t >= 0) {
             if (t & 1) {
-                s16 *px = &D_800A5398.x;
+                s16 *px = &PLAYER.x;
                 if (*px >= 0x121) {
                     *px = *px - 1;
                 }
             }
             {
-                s16 *py = &D_800A5398.y;
+                s16 *py = &PLAYER.y;
                 (*py)--;
             }
             if (obj->unk8 >= 0xB) {
-                D_800A5398.unk1 = 0;
+                PLAYER.unk1 = 0;
             }
         } else {
             D_8009BCA0.unk7 = 0;
             D_8009BCA0.unkA = 0;
-            D_800A5398.unk1 = 1;
-            D_800A5398.unk4 = 1;
-            D_800A5398.unk5 = 0;
-            D_800A5398.unk6 = 0;
+            PLAYER.unk1 = 1;
+            PLAYER.unk4 = 1;
+            PLAYER.unk5 = 0;
+            PLAYER.unk6 = 0;
             obj->unk5 = 0;
             obj->unk6 = 0;
         }

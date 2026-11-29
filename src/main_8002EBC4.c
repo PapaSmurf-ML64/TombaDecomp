@@ -21,7 +21,7 @@ extern s32 func_80022A50(u8 *);
 typedef struct { s32 x, y, z; } Vec3A;
 extern u8 *D_8009B6A0;
 extern s32 D_1F8002CC;
-extern ObjA D_800A5398;
+#define PLAYER PLAYER_AS(ObjA) /* player object D_800A5398 */
 extern u8 D_8009C377, D_8009C260;
 extern void func_800EDDDC(ObjA *, s32, s32);
 extern void func_800E7DF8(ObjA *, s32, s32);
@@ -127,16 +127,16 @@ void func_8002F138(void) {
         if (o != NULL) {
             o->unk0 = 1;
             o->unk2 = 0x12;
-            o->unk2E = D_800A5398.unk2E & 1;
-            o->x = D_800A5398.x;
-            o->y = D_800A5398.y;
-            o->z = D_800A5398.z;
+            o->unk2E = PLAYER.unk2E & 1;
+            o->x = PLAYER.x;
+            o->y = PLAYER.y;
+            o->z = PLAYER.z;
             o->unk1E = 0;
             o->unk8 = GetClut(0x80, 0x1F3);
             o->unkD = 1;
             o->unkA = 8;
             o->unk3 = 1;
-            o->unkF = ((u8 *)&D_800A5398)[0xF] + 1;
+            o->unkF = ((u8 *)&PLAYER)[0xF] + 1;
             {
                 s32 t = D_1F8002CC;
                 o->unk1C |= 0x80;
@@ -159,14 +159,14 @@ void func_8002F404(ObjA *o) {
             s16 z;
             o->unk24 = D_80012354[o->unk3];
             func_800229FC((u8 *)o);
-            b = HI16(D_800A5398.x);
-            if (D_800A5398.unk2E & 1) {
+            b = HI16(PLAYER.x);
+            if (PLAYER.unk2E & 1) {
                 HI16(o->x) = b + 8;
             } else {
                 HI16(o->x) = b - 8;
             }
-            HI16(o->y) = HI16(D_800A5398.y) + 0x10;
-            z = HI16(D_800A5398.z);
+            HI16(o->y) = HI16(PLAYER.y) + 0x10;
+            z = HI16(PLAYER.z);
             o->unk4 = 1;
             o->unk5 = 0;
             HI16(o->z) = z;
@@ -235,7 +235,7 @@ void func_8002F804(ObjA *src, s16 mode, s32 param) {
             o->unk3 = mode;
             o->unkC = param;
             o->unk3C = m;
-            t = D_800A5398.unkF;
+            t = PLAYER.unkF;
             o->unk1C |= 0x80;
             o->unk1D = 0x4D;
             o->unk90 = src;
@@ -246,22 +246,22 @@ void func_8002F804(ObjA *src, s16 mode, s32 param) {
 
 /* Clears D_8009C377 and runs the player's per-type routine (overlay code) selected by player type +2. */
 void func_8002F948(void) {
-    u8 *t = &D_800A5398.unk2;
+    u8 *t = &PLAYER.unk2;
     D_8009C377 = 0;
     switch (*t) {
     case 0:
         if (D_8009BCC8 == 9) {
-            func_800EDDDC(&D_800A5398, 0, 0);
+            func_800EDDDC(&PLAYER, 0, 0);
         }
         break;
     case 1:
-        func_800E7DF8(&D_800A5398, 0, D_800A5398.unk2E);
+        func_800E7DF8(&PLAYER, 0, PLAYER.unk2E);
         break;
     case 2:
-        func_800E8A30(&D_800A5398, 0, D_800A5398.unk2E);
+        func_800E8A30(&PLAYER, 0, PLAYER.unk2E);
         break;
     case 3:
-        func_800E8758(&D_800A5398, 0, D_800A5398.unk2E);
+        func_800E8758(&PLAYER, 0, PLAYER.unk2E);
         break;
     }
 }
@@ -495,8 +495,8 @@ void func_800324B4(ObjA *o) {
     case 0:
         o->unk24 = D_8007D2E8[o->unk3].tbl[o->unkC];
         func_800229FC((u8 *)o);
-        o->unk1 = D_800A5398.unk1;
-        o->unkF = D_800A5398.unkF - 1;
+        o->unk1 = PLAYER.unk1;
+        o->unkF = PLAYER.unkF - 1;
         o->unk6B = 0x7F;
         if (D_8009BCF8 == 3) {
             o->unk6B = 0x40;
@@ -535,7 +535,7 @@ void func_800327D8(ObjA *o) {
     case 1:
         func_80022A50((u8 *)o);
         o->unk20--;
-        o->unk1 = D_800A5398.unk1;
+        o->unk1 = PLAYER.unk1;
         t = o->unk20;
         if (t > 0x20) {
             u = o->unk6B;
@@ -559,18 +559,18 @@ void func_800327D8(ObjA *o) {
         o->unk6B = v;
     pos:
         {
-            s32 b = ((s16 *)D_800A5398.unk40)[1];
+            s32 b = ((s16 *)PLAYER.unk40)[1];
             s16 *q = (s16 *)o->unk40;
-            if (D_800A5398.unk2E & 1) {
+            if (PLAYER.unk2E & 1) {
                 v2 = b + 4;
             } else {
                 v2 = b - 4;
             }
             q[1] = v2;
         }
-        ((s16 *)&o->y)[1] = ((s16 *)&D_800A5398.y)[1] - 8;
-        ((s16 *)o->unk44)[1] = ((s16 *)D_800A5398.unk44)[1];
-        o->unkF = D_800A5398.unkF - 1;
+        ((s16 *)&o->y)[1] = ((s16 *)&PLAYER.y)[1] - 8;
+        ((s16 *)o->unk44)[1] = ((s16 *)PLAYER.unk44)[1];
+        o->unkF = PLAYER.unkF - 1;
         break;
     }
 }
