@@ -655,7 +655,6 @@ INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003F3D4);
 extern u8 D_80077274[];
 extern u32 *D_8013A44C;
 extern u32 *D_80134018;
-extern void func_800229FC(u8 *);
 extern void func_80022684(u8 *);
 extern s16 func_80044620(u8 *, s32, s32);
 

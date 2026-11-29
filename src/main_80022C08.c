@@ -2,14 +2,12 @@
 
 typedef struct { u16 unk0; u16 unk2; } Unk53DC;
 extern Unk53DC *D_800A53DC;
-typedef struct { u16 unk0; u16 unk2; u16 unk4; u16 unk6; } Frame8;
 extern u16 D_8009BCCA;
 extern Frame8 *D_8007B680[];
 extern u8 D_800A38B8[];
 extern void func_8002D784(u8 *);
 extern u16 D_1F800186;
 extern s32 func_80024EEC();
-extern void func_80025C14();
 typedef struct { s32 w[8]; } Blk32;
 extern Blk32 D_1F8000F8;
 extern u8 D_800B07CC[];
@@ -175,7 +173,7 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_800246B0);
 void func_80024AA8(Blk32 *s, Blk32 *d) { *d = *s; }
 
 /* Copy the 32-byte scratchpad block D_1F8000F8 (probably a matrix) to d. */
-void func_80024AEC(Blk32 *d) { *d = D_1F8000F8; }
+void func_80024AEC(void *d) { *(Blk32 *)d = D_1F8000F8; }
 
 extern void func_80024BD4(u8 *);
 /* Init the object matrix/light parameters. */
@@ -244,7 +242,7 @@ void func_800279E8(u8 *a, s32 b, s32 c)
     u8 *r;
     a += 4;
     r = (u8 *)func_80024EEC(c, a, a + 4, b);
-    func_80025C14(r + 0x14, r + 0x18, b);
+    func_80025C14(r + 0x14, r + 0x18, (void *)b);
 }
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80027A30);

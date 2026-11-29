@@ -35,4 +35,22 @@ void *func_80030800(s32 a0, s32 a1, void *pos, s32 a3, s32 a4);
 void *func_800307AC(s32 a0, s32 a1, void *pos);
 void *func_800307D4(s32 a0, s32 a1, void *pos, s16 a3);
 
+/* Object and render helpers called from several files. Object arguments
+   are void * where some callers still pass raw u8 * objects. */
+void func_800229FC(Obj *obj);
+void func_80022A24(Obj *obj, s16 n);
+/* Animation step; nonzero when finished. Declared without a prototype:
+   info2 calls it with no arguments (the object is still in a0). */
+s32 func_80022A50();
+void func_80022874(Obj *obj);
+void func_80018780(void *obj);
+void func_800188D0(void *obj);
+void func_80018D40(void *obj);
+void func_80018C40(void *obj);
+void func_800224FC(u8 kind, s16 x, s16 y, s16 z);
+void func_8004C258(void *w, s32 a, s32 b);
+void func_8004F24C(s16 tpage, s32 z);
+void func_80025C14(void *a0, void *a1, void *a2);
+void func_80024AEC(void *dst);
+
 #endif

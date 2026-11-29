@@ -9,7 +9,8 @@ extern s32 RotTransPers(AgentC_SVECTOR *, s32 *, s32 *, s32 *);
 extern u8 *D_1F800354;
 extern void func_8003EF50(void *, void *);
 extern void func_80017498(void *, s32, s32, s32, s32);
-#define DECOMP_BUF ((void *)0x801FBE00) /* fixed scratch buffer for unpacked data, no symbol in the original; 0x801FB000 below is another fixed buffer */
+#define DECOMP_BUF ((void *)0x801FBE00) /* fixed scratch buffer for unpacked data, no symbol in the original */
+#define TEXLOAD_BUF ((void *)0x801FB000) /* fixed staging buffer for texture/CLUT loads, no symbol in the original */
 extern u8 D_8009C61A;
 extern void func_80036F98(u8 *);
 extern void func_8011AA0C(u8 *);
@@ -78,8 +79,6 @@ void func_8003438C(void) {
 
 extern u8 D_8009C3F0;
 extern u16 D_1F800186; /* camera y? */
-extern void func_80018D40(u8 *);
-extern void func_800188D0(u8 *);
 
 /* Probably a screen-fixed object: state 0 saves its position (0x30/0x34),
    state 1 places it relative to the camera scroll (D_1F800176/186) and
@@ -340,9 +339,7 @@ s16 func_80036A28(Obj *obj) {
     return func_8002331C(a, b);
 }
 
-extern void func_80022874(u8 *);
 extern s16 func_80044620(u8 *, s32, s32);
-extern void func_800224FC(s32, s32, s32, s32);
 extern void func_800EA35C(s32, s32, s32, s32);
 extern void func_800EEDE0(u8 *);
 extern u16 D_1F800282; /* ground attribute under the last tested point */
@@ -722,7 +719,7 @@ void func_8003B0D4(u8 *o) {
     AgentC_RECT r;
     switch (o[2]) {
     case 0:
-        func_8003A614(D_1F800348, **(u16 **)(o + 0x24), (void *)0x801FB000, 0);
+        func_8003A614(D_1F800348, **(u16 **)(o + 0x24), TEXLOAD_BUF, 0);
         r.y = 2;
         r.w = 0x10;
         r.h = 0x50;
@@ -732,7 +729,7 @@ void func_8003B0D4(u8 *o) {
     case 1:
     case 2:
     case 3:
-        func_8003A614(D_1F800350, **(u16 **)(o + 0x24), (void *)0x801FB000, 0);
+        func_8003A614(D_1F800350, **(u16 **)(o + 0x24), TEXLOAD_BUF, 0);
         r.y = 2;
         r.w = 0xE;
         r.h = 0x3A;
@@ -740,7 +737,7 @@ void func_8003B0D4(u8 *o) {
         ClearImage(&r, 0, 0, 0);
         break;
     }
-    func_80017498((void *)0x801FB000, (s16)((D_1F8001F4 << 4) + 1), 4, 0x80, 0x1E0);
+    func_80017498(TEXLOAD_BUF, (s16)((D_1F8001F4 << 4) + 1), 4, 0x80, 0x1E0);
     ((u16 *)D_8009B698)[D_1F8001F4 + 0x14] = **(u16 **)(o + 0x24);
 }
 

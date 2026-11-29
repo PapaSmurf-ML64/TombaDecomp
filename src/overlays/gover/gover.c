@@ -1,6 +1,5 @@
 #include "common.h"
 
-extern void func_80024AEC(void *);
 extern void ApplyMatrixSV(void *, void *, void *);
 
 /* Probably sets up the game-over camera: reset base matrix, set offsets and
@@ -124,7 +123,6 @@ extern void SetTransMatrix(void *);
 extern u8 *func_8002564C(void *, void *, void *);
 extern u8 *func_80025810(void *, void *, void *);
 extern u8 *func_80025A38(void *, void *, void *);
-extern void func_80025C14(void *, void *, void *);
 
 /* Draws the 8 game-over letter actors: builds each one's rotation/translation
    relative to the camera and renders its model through the four primitive

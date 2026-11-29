@@ -5,7 +5,6 @@ extern SAnimSet D_800EE0B0[];
 extern u8 D_800A5403;
 extern u16 D_1F80016E; /* camera y */
 extern void func_8001872C(Obj *obj);
-extern void func_800229FC(Obj *obj);
 extern u8 *D_800EE044;
 
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E77DC);
@@ -250,7 +249,6 @@ INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EAAC8);
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EAFA8);
 
 extern u16 *D_1F800390;
-extern void func_800188D0(Obj *obj);
 
 /* Map task: 0 = read the map header and 40 KB of cell flags into
    0x80124000, 1 = idle, 2 = advance, 3 = free. */
@@ -376,7 +374,6 @@ INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800ED274);
 
 extern s16 D_800EE0D0[][4];
 extern void *D_800122FC[];
-extern void func_800229FC(Obj *obj);
 extern void func_8001872C(Obj *obj);
 void func_800ED274(Obj *obj);
 

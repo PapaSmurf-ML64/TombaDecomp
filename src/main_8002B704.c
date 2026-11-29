@@ -20,7 +20,6 @@ extern s32 D_8009BCBC;
 extern s32 D_800A38DC;
 extern s16 D_8007D988[];
 extern u8 D_80014C94[], D_80014C8C[];
-extern void func_800229FC(u8 *);
 extern void func_800E80E0(void);
 extern void func_80115310(void);
 extern void func_800E821C(void);
@@ -411,7 +410,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002E964);
 /* Object init: set data pointer +0x24 to D_80014C94, call func_800229FC, set bytes 4/5/6 = 1/0/0. */
 void func_8002EB3C(u8 *obj) {
     *(u8 **)(obj + 0x24) = D_80014C94;
-    func_800229FC(obj);
+    func_800229FC((Obj *)obj);
     obj[4] = 1;
     obj[5] = 0;
     obj[6] = 0;
@@ -420,7 +419,7 @@ void func_8002EB3C(u8 *obj) {
 /* Object init: set data pointer +0x24 to D_80014C8C, call func_800229FC, set bytes 4/5/6 = 1/1/0. */
 void func_8002EB80(u8 *obj) {
     *(u8 **)(obj + 0x24) = D_80014C8C;
-    func_800229FC(obj);
+    func_800229FC((Obj *)obj);
     obj[4] = 1;
     obj[5] = 1;
     obj[6] = 0;

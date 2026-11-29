@@ -1,9 +1,7 @@
 #include "common.h"
 extern s32 D_800122B0[];
-extern void func_80018C40(u8 *);
 extern s32 D_80012354[];
 extern u8 D_80014C94[], D_80014C8C[];
-extern void func_80018780(u8 *);
 void func_8002EBC4(u8 *);
 void func_8002ED1C(u8 *);
 /* Per-type sprite setup table (12-byte entries). */
@@ -16,7 +14,6 @@ typedef struct {
 } AnimSetA;
 extern AnimSetA D_8007D2E8[];
 extern u8 D_8009BCF8;
-extern s32 func_80022A50(u8 *);
 typedef struct { s32 x, y, z; } Vec3A;
 extern u8 *D_8009B6A0;
 extern s32 D_1F8002CC;
@@ -36,7 +33,6 @@ extern s32 D_1F800398;
 void func_800316EC(u8 *, s16);
 s32 func_80030A54(u16, s32, s32);
 extern s32 D_80012368[];
-extern void func_800229FC(u8 *);
 
 extern void (*D_8007C848[])(u8 *);
 
@@ -51,14 +47,14 @@ void func_8002EF20(u8 *o) {
         switch (o[3]) {
         case 0:
             *(u8 **)(o + 0x24) = D_80014C94;
-            func_800229FC(o);
+            func_800229FC((Obj *)o);
             o[4] = 1;
             o[5] = 0;
             o[6] = 0;
             break;
         case 1:
             *(u8 **)(o + 0x24) = D_80014C8C;
-            func_800229FC(o);
+            func_800229FC((Obj *)o);
             o[4] = 1;
             o[5] = 1;
             o[6] = 0;
@@ -156,7 +152,7 @@ void func_8002F404(Obj *o) {
             s32 b;
             s16 z;
             o->unk24 = (void *)D_80012354[o->unk3];
-            func_800229FC((u8 *)o);
+            func_800229FC(o);
             b = HI16(D_800A5398.x);
             if (D_800A5398.unk2E & 1) {
                 HI16(o->x) = b + 8;
@@ -377,7 +373,7 @@ void func_80031B18(Obj *o) {
         o->unkD = 0;
         o->unk3C = D_1F8002D8;
         o->unk24 = (void *)D_800122B0[o->unkC];
-        func_800229FC((u8 *)o);
+        func_800229FC(o);
         o->unk5 = 0;
         o->unk20 = *(s16 *)((u8 *)o + 0xB4);
         o->unk4++;
@@ -438,7 +434,7 @@ void func_80032230(u8 *o) {
     o[0xB] = 0;
     *(s32 *)(o + 0x3C) = D_1F8002D8;
     *(s32 *)(o + 0x24) = D_80012368[*(s16 *)(o + 0xAC)];
-    func_800229FC(o);
+    func_800229FC((Obj *)o);
 }
 
 /* Spawns a type-0x32 object with variant a0 at (a1, a2, a3); +0x20 is set per variant (0x10/0x18/0x20). */
@@ -477,7 +473,7 @@ void func_80032374(Obj *o) {
         o->unk3C = D_1F8002C8[D_8007D2E8[0].unk4];
         o->unk24 = (void *)D_8007D2E8[0].tbl[0];
     }
-    func_800229FC((u8 *)o);
+    func_800229FC(o);
     o->unkA = 0xD;
     o->unkD = 0x80;
     o->unkF = -7;
@@ -492,7 +488,7 @@ void func_800324B4(Obj *o) {
     switch (o->unk6) {
     case 0:
         o->unk24 = (void *)D_8007D2E8[o->unk3].tbl[o->unkC];
-        func_800229FC((u8 *)o);
+        func_800229FC(o);
         o->unk1 = D_800A5398.unk1;
         o->unkF = D_800A5398.unkF - 1;
         o->unk6B = 0x7F;
@@ -527,7 +523,7 @@ void func_800327D8(Obj *o) {
     switch (o->unk6) {
     case 0:
         o->unk24 = (void *)D_8007D2E8[0].tbl[0];
-        func_800229FC((u8 *)o);
+        func_800229FC(o);
         o->unk20 = 0x3C;
         o->unk6++;
     case 1:

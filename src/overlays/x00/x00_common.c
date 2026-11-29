@@ -12,9 +12,6 @@ s16 func_800431CC(Obj *, s32, s32);
 s16 func_800436CC(Obj *, s32, s32);
 extern u8 D_8009C62B;
 void func_800EDEBC(Obj *, s32);
-void func_800224FC(s32, s32, s32, s32);
-void func_80022A24(Obj *, s32);
-s32 func_80022A50(Obj *);
 void func_80022924(Obj *);
 void func_8011068C(Obj *);
 void func_8011070C(Obj *);
@@ -24,7 +21,6 @@ extern u8 D_80010DB0[];
 extern u8 D_80114638[];
 
 extern u8 D_800108A8[];
-void func_800229FC(Obj *);
 extern u8 *D_8009B698;
 extern u8 D_80114570[];
 extern u8 D_80114578[];
@@ -402,7 +398,6 @@ extern s16 D_8007D5D0[];
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EDCA8);
 
 void func_800227A4(Obj *, s32, s32);
-void func_80022874(Obj *);
 
 /* Probably: move by (0xB6, 0xB2), drift with the wind/scroll vector, then commit position. */
 void func_800EDD2C(Obj *o) {

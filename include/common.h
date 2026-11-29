@@ -13,11 +13,14 @@ typedef unsigned int u32;
 
 #define NULL ((void *)0)
 
+/* Four halfwords: animation frame entry (Obj.unk24) and similar tables. */
+typedef struct { u16 unk0; u16 unk2; u16 unk4; u16 unk6; } Frame8;
+
 /* A pair of 16-bit coordinates, passed by value in one register. */
 typedef struct { s16 x, y; } SVec2;
 
-#include "functions.h"
 #include "obj.h"
+#include "functions.h"
 #include "globals.h"
 
 #endif

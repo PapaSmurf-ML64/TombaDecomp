@@ -47,7 +47,13 @@ typedef struct SMapView {
 } SMapView;
 extern SMapView D_800A39D0;
 
-extern void func_80022A24(Obj *obj, s16 n);
-extern void func_80018C40(void *p);
+
+/* 12-byte per-type entry with a collision box. */
+typedef struct SBoxAttr {
+    u8 box[4];   /* -> unk6C..unk72 */
+    u16 unk1E;
+    s16 idx;     /* scratchpad table index */
+    void **anims;
+} SBoxAttr;
 
 #endif

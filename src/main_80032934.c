@@ -5,7 +5,6 @@ void func_80032DB4(u8 *);
 void func_800327D8(u8 *);
 extern void func_80032374(u8 *);
 extern void func_800330EC(u8 *);
-extern void func_80018780(u8 *);
 
 extern void func_8011BB54(void);
 extern void func_80119894(void);

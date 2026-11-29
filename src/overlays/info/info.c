@@ -88,8 +88,6 @@ INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EB328);
 extern s32 GetGraphType(void);
 void func_800EB180(Obj *obj);
 void func_800EB328(Obj *obj);
-extern void func_80018D40(Obj *obj);
-extern void func_800188D0(Obj *obj);
 
 /* Map screen task (same as info2 func_800ECB64). */
 void func_800EB450(Obj *obj) {
@@ -320,15 +318,7 @@ INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EC4EC);
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EC9CC);
 
-/* 12-byte per-type entry with a collision box (see info2 SBoxAttr). */
-typedef struct SBoxAttr {
-    u8 box[4];
-    u16 unk1E;
-    s16 idx;
-    void **anims;
-} SBoxAttr;
 extern SBoxAttr D_800EDB28[];
-extern void func_800229FC(Obj *obj);
 
 /* Object init from box/type table D_800EDB28 with its first animation. */
 void func_800ECB2C(Obj *obj) {

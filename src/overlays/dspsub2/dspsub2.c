@@ -141,7 +141,6 @@ extern u8 D_800F5700[];
 extern u8 D_800F5760[];
 extern void func_800EA524(u8 *text, s32 x, s32 y);
 extern void func_800EA6B8(s16 x, s16 y);
-extern void func_8004F24C(s32 a, s32 b);
 
 /* Window rectangle passed to func_8004C258. */
 typedef struct DspWin {
@@ -149,7 +148,6 @@ typedef struct DspWin {
     s16 x, y, w, h;
     s16 unk10;
 } DspWin;
-extern void func_8004C258(DspWin *w, s32 a, s32 b);
 
 /* Probably a yes/no prompt: draws the two option labels (if enabled), the
    cursor on option `sel` (1 or 2) and the window frame. */

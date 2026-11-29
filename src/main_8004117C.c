@@ -37,7 +37,6 @@ typedef struct {
 } ModelList;
 void RotMatrix(void *, void *);
 void func_800279E8(void *, void *);
-void func_80024AEC(void *);
 void SetRotMatrix(void *);
 void SetTransMatrix(void *);
 void ApplyRotMatrix(void *, void *);
@@ -55,7 +54,6 @@ typedef struct {
     s16 x, y;
 } Pos16;
 void GetDrawEnv(void *);
-void func_8004F24C(s16, s32);
 void func_8004E590(void *, s32, s32);
 void func_8004E714(void *, s32, s32);
 void func_8004E900(void *, s32, s32, s32);
@@ -85,7 +83,6 @@ void func_80027600(void *, void *);
 u8 *func_80018504(void);
 extern u8 D_8007E61C[];
 u32 func_800505E8(void *, void *);
-void func_800224FC(u8, s16, s16, s16);
 #define A16(p, o) (*(u16 *)((u8 *)(p) + (o)))
 #define S16(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define PTR(p, o) (*(u8 **)((u8 *)(p) + (o)))
@@ -112,7 +109,6 @@ static inline s16 obj_overlap(u8 *a, u8 *b) {
     return 1;
 }
 s16 func_80051284(void *, void *);
-void func_800229FC(void *);
 extern u16 D_1F800282;
 extern u16 *D_1F800278; /* collision record stream pointer */
 s32 func_80042654(s32, s32);
@@ -125,7 +121,6 @@ typedef struct {
     s16 m;
 } LocalC258;
 void func_8004EFA8(s32);
-void func_8004C258(LocalC258 *, s32, s32);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004117C);
 
@@ -1407,5 +1402,5 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8005788C);
 void func_80057C3C(u8 *p, s16 a1) {
     *(s16 *)(p + 0xAC) = a1;
     *(s32 *)(p + 0x24) = (*(s32 **)(p + 0xA8))[a1];
-    func_800229FC(p);
+    func_800229FC((Obj *)p);
 }

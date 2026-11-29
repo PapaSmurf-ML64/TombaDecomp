@@ -14,20 +14,12 @@ typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
 typedef struct { s16 unk0; s16 pad[5]; } SS16x12;
 extern SU16x12 D_800FDBD4[];
 extern SS16x12 D_800FDBD6[];
-extern void func_800229FC(Obj *obj);
 /* 12-byte per-type attribute entry: unk1E value, scratchpad table index,
    animation table. */
 typedef struct SAnimSet32 {
     void *anims;
     u8 pad4[0x1C];
 } SAnimSet32;
-/* 12-byte per-type entry with a collision box. */
-typedef struct SBoxAttr {
-    u8 box[4];   /* -> unk6C..unk72 */
-    u16 unk1E;
-    s16 idx;     /* scratchpad table index */
-    void **anims;
-} SBoxAttr;
 typedef struct STypeAttr {
     u16 unk1E;
     s16 pad2;
@@ -297,8 +289,6 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800ECA4C);
 
 extern s32 GetGraphType(void);
 void func_800ECA4C(Obj *obj);
-extern void func_80018D40(Obj *obj);
-extern void func_800188D0(Obj *obj);
 
 /* Map screen task: 0 = load the map (func_800EBD48) and init the view,
    1 = scroll/update and draw, 2 = advance, 3 = free. */

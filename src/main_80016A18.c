@@ -101,7 +101,7 @@ void func_80016FD8(void)
 /* Run the thread slots: start (OpenTh) slots in state 3, then switch to every slot in state 2/3 (state becomes 4 = running). */
 void func_80017024(void)
 {
-    for (D_1F8001D4 = (STask *)THREAD_SLOTS; (u32)D_1F8001D4 < 0x801FD950; D_1F8001D4++) {
+    for (D_1F8001D4 = (STask *)THREAD_SLOTS; (u32)D_1F8001D4 < (u32)&THREAD_SLOTS[3]; D_1F8001D4++) {
         switch ((u16)D_1F8001D4->unk0) {
         case 3:
             EnterCriticalSection();
@@ -234,7 +234,6 @@ void func_8001758C(void)
 
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80017614);
 
-extern void func_80024AEC(void *);
 extern short D_1F8000EA, D_1F8000EE, D_1F8000E2, D_1F8000E6, D_1F8000F6;
 extern int D_1F800200;
 extern unsigned char D_1F8003CE, D_1F8003D1;
@@ -578,8 +577,9 @@ void func_80018828(PoolObj *p)
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_8001887C);
 
 /* Free object back to pool 0x1F800214. */
-void func_800188D0(PoolObj *p)
+void func_800188D0(void *obj)
 {
+    PoolObj *p = obj;
     p->unk0 = 0;
     p->unk4 = 0;
     p->unk8 = 0;

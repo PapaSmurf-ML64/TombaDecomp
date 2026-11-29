@@ -74,7 +74,6 @@ extern u8 D_8007E61C[];
 extern s16 D_8007E86C[];
 extern s16 D_8007E86E[];
 extern u16 GetClut(s32, s32);
-extern void func_800229FC(Obj *);
 
 /* Item object init: set up graphics from the item descriptor (CLUT, texture,
    size; item 2 with variant >= 4 is drawn double size). Item 0x64 skips
