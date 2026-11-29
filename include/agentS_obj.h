@@ -79,20 +79,6 @@ typedef struct SAnimSet {
     s32 unk8;
 } SAnimSet;
 
-/* Game state block at 0x8009BCA0 (partial view). */
-typedef struct SGameState {
-    u8 unk0;
-    u8 unk1;
-    u8 unk2;     /* 8009BCA2 */
-    u8 pad3[7 - 3];
-    u8 unk7;     /* 8009BCA7 */
-    u8 unk8;     /* 8009BCA8 */
-    u8 unk9;     /* 8009BCA9 */
-    u8 unkA;     /* 8009BCAA: probably pause / event lock */
-    u8 padB[0x978 - 0xB];
-    s8 unk978;   /* 8009C618: 3 = probably vertical-lock mode */
-} SGameState;
-extern SGameState D_8009BCA0;
 
 /* Player object at 0x800A5398 (partial view). */
 typedef struct SPlayer {

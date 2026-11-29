@@ -3,7 +3,7 @@
 typedef struct { u16 unk0; u16 unk2; } Unk53DC;
 extern Unk53DC *D_800A53DC;
 typedef struct { u16 unk0; u16 unk2; u16 unk4; u16 unk6; } Frame8;
-extern u16 D_8009BCC8, D_8009BCCA;
+extern u16 D_8009BCCA;
 extern Frame8 *D_8007B680[];
 extern u8 D_800A38B8[];
 extern void func_8002D784(u8 *);

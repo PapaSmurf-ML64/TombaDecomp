@@ -23,7 +23,6 @@ extern u8 *D_8009B6A0;
 extern s32 D_1F8002CC;
 extern ObjA D_800A5398;
 extern u8 D_8009C377, D_8009C260;
-extern u16 D_8009BCC8;
 extern void func_800EDDDC(ObjA *, s32, s32);
 extern void func_800E7DF8(ObjA *, s32, s32);
 extern void func_800E8A30(ObjA *, s32, s32);

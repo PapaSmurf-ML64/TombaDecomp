@@ -9,7 +9,6 @@ extern void func_80018780(u8 *);
 #include "agentA_obj.h"
 extern ObjA D_800A5398; /* player object */
 
-extern u16 D_8009BCC8;
 extern void func_8011BB54(void);
 extern void func_80119894(void);
 

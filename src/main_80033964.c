@@ -27,7 +27,6 @@ extern u8 *D_8009B698;
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80033964);
 
-extern u16 D_8009BCC8; /* stage */
 extern void func_80120054(void);
 extern void func_80119BCC(void);
 extern void func_80115724(void);

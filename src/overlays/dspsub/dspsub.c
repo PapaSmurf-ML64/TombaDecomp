@@ -124,7 +124,6 @@ INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EFB3C);
 
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EFEEC);
 
-extern u16 D_8009BCC8; /* stage */
 extern u16 D_8009BCCA; /* area */
 /* Text window state at 0x801102F4. */
 typedef struct DText {

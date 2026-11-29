@@ -7,28 +7,6 @@ extern u8 D_8009C10C[], D_8009C20C[];
 extern void func_80031124(s32, s32);
 /* game state block at 0x8009BCA0 (stores must go through the struct so
    GCC's alias analysis orders them like the original) */
-typedef struct {
-    u8 pad0[2];
-    u8 unk2;     /* 8009BCA2 */
-    u8 pad3;
-    u8 unk4;     /* 8009BCA4 */
-    u8 pad5;
-    u8 unk6;     /* 8009BCA6 */
-    u8 unk7;     /* 8009BCA7 */
-    u8 pad8[2];
-    u8 unkA;     /* 8009BCAA */
-    u8 padB[0x28 - 0xB];
-    u16 unk28;   /* 8009BCC8: stage number */
-    u16 unk2A;   /* 8009BCCA: area within the stage */
-    u8 pad2C[0x34 - 0x2C];
-    s32 unk34;   /* 8009BCD4 */
-    u8 unk38;    /* 8009BCD8 */
-    u8 unk39;    /* 8009BCD9 */
-    u8 pad3A[3];
-    u8 unk3D;    /* 8009BCDD */
-    u8 unk3E;    /* 8009BCDE */
-} GameState;
-extern GameState D_8009BCA0;
 extern void func_800EF5B0(void);
 extern void func_800F08C0(void);
 extern void func_800F1CA8(void);

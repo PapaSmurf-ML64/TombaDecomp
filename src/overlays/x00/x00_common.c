@@ -24,7 +24,6 @@ extern OvlObj *D_8009C650;
 extern u8 D_80010DB0[];
 extern u8 D_80114638[];
 extern OvlObj D_800A5398;
-extern OvlGameState D_8009BCA0;
 
 extern u8 D_800108A8[];
 void func_800229FC(OvlObj *);
@@ -2273,7 +2272,6 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80112384);
 
 extern void **D_80114D58[];
 extern void **D_80114C98[];
-extern s32 D_8009BCC8;
 
 /* Probably: one-time init: pick the animation set from a per-stage table (special case for stage 9 area 3), then play sound 0x18. */
 void func_80112708(OvlObj *o) {
@@ -2281,10 +2279,10 @@ void func_80112708(OvlObj *o) {
     if (o->unk5 == 0) {
         o->unk5++;
         *(s16 *)&o->unkAC = 1;
-        if (D_8009BCC8 == 0x30009) {
+        if (*(s32 *)&D_8009BCC8 == 0x30009) {
             o->unk24 = D_80114D58[o->unkC & 0x7F][1];
         } else {
-            o->unk24 = D_80114C98[*(u16 *)&D_8009BCC8 * 4 + (o->unkC & 0x7F)][1];
+            o->unk24 = D_80114C98[D_8009BCC8 * 4 + (o->unkC & 0x7F)][1];
         }
         func_800229FC(o);
         func_80020058(0x18, 8);

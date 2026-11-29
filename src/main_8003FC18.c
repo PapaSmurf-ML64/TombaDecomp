@@ -8,12 +8,10 @@ extern void func_8001E31C(s32, s32);
 extern void func_80031124(s32, s32);
 extern void func_80029A84(void);
 extern void func_800E92D4(s32, s32, s32, s32);
-extern u8 D_8009BCA0;
 extern u8 D_8009BCE8;
 extern u8 D_8009C1BD;
 extern u8 D_8009C216;
 extern s32 D_8007E868[];
-extern u16 D_8009BCC8; /* stage number */
 extern u8 D_8009C375;
 extern u8 D_8009C3FE;
 extern u8 D_8009C424;
@@ -228,7 +226,7 @@ void func_80040468(ItemObj *o) {
 
 /* Item handler: only when D_8009BCA0 == 0, probably awards something (0x15). */
 void func_800404E8(ItemObj *o) {
-    if (D_8009BCA0 == 0) {
+    if (D_8009BCA0.unk0 == 0) {
         func_80029A84();
         func_80031124(0x15, 3);
         func_8001FFE8(0xA);
@@ -273,7 +271,7 @@ extern u8 D_800121C8[];
    D_8009C3E8 (capped at 16) and refill hp, then set D_8009C3E7 = 1 and
    point D_800B078C at D_800121C8 (probably a message/HUD script). */
 void func_80040718(ItemObj *o) {
-    if (D_8009BCA0 == 0) {
+    if (D_8009BCA0.unk0 == 0) {
         u8 *p = &D_8009BCD9;
         u32 hp;
         if (*p < 16) {

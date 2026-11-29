@@ -58,4 +58,41 @@ extern GteMatrix D_1F800020;
 extern GteMatrix D_1F800090;
 extern SViewCam D_1F8000C0;
 
+/* Game state block at 0x8009BCA0 (union of every field the code uses). */
+typedef struct SGameState {
+    u8 unk0;        /* 8009BCA0 */
+    u8 unk1;        /* 8009BCA1 */
+    u8 unk2;        /* 8009BCA2 */
+    u8 pad3;
+    u8 unk4;        /* 8009BCA4 */
+    u8 pad5;
+    u8 unk6;        /* 8009BCA6 */
+    u8 unk7;        /* 8009BCA7 */
+    u8 unk8;        /* 8009BCA8 */
+    u8 unk9;        /* 8009BCA9 */
+    u8 unkA;        /* 8009BCAA: probably pause / event lock */
+    u8 padB;
+    s16 unkC;       /* 8009BCAC: probably wind/scroll x */
+    s16 unkE;       /* 8009BCAE: probably wind/scroll y */
+    u8 pad10[0x21 - 0x10];
+    u8 unk21;       /* 8009BCC1: spawned-object counter */
+    u8 pad22[0x28 - 0x22];
+    u16 unk28;      /* 8009BCC8: stage number */
+    u16 unk2A;      /* 8009BCCA: area within the stage */
+    u8 unk2C;       /* 8009BCCC */
+    u8 pad2D[0x34 - 0x2D];
+    s32 unk34;      /* 8009BCD4 */
+    u8 unk38;       /* 8009BCD8 */
+    u8 unk39;       /* 8009BCD9 */
+    u8 pad3A[3];
+    u8 unk3D;       /* 8009BCDD */
+    u8 unk3E;       /* 8009BCDE */
+    u8 pad3F[0x58 - 0x3F];
+    u8 unk58;       /* 8009BCF8 */
+    u8 pad59[0x978 - 0x59];
+    s8 unk978;      /* 8009C618: 3 = probably vertical-lock mode */
+} SGameState;
+extern SGameState D_8009BCA0;
+extern u16 D_8009BCC8; /* stage number (D_8009BCA0.unk28); *(s32 *)&D_8009BCC8 compares stage and area (D_8009BCCA) together */
+
 #endif

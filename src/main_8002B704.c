@@ -5,7 +5,6 @@ extern u8 D_8009BCCE, D_8009C10E, D_8009BCA7, D_8009BCA6, D_8009BCAA;
 extern void func_8002ABC0(u8 *);
 #include "agentA_obj.h"
 extern ObjA D_800A5398;
-extern s32 D_8009BCC8;
 extern void func_8002A798(u8 *);
 extern void func_8002A480(u8 *);
 extern u16 D_1F8001FC;
@@ -232,7 +231,7 @@ void func_8002CEF8(u8 *o) {
             v = cx + 0x90;
             if (v < q[1]) q[1] = v;
         }
-        if (D_8009BCC8 == 0x2000E) {
+        if (*(s32 *)&D_8009BCC8 == 0x2000E) {
             if (((s16 *)&pl->y)[1] < *(s16 *)(o + 0x30) - 0x54) {
                 ((s16 *)&pl->y)[1] = *(s16 *)(o + 0x30) - 0x54;
             }

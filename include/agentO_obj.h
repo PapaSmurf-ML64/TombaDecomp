@@ -116,28 +116,5 @@ typedef struct OvlObj {
 } OvlObj;
 
 /* Game state block at 0x8009BCA0 (partial view, see main_8003CE18.c). */
-typedef struct OvlGameState {
-    u8 unk0;     /* 8009BCA0 */
-    u8 pad1;
-    u8 unk2;     /* 8009BCA2 */
-    u8 pad3[3];
-    u8 unk6;     /* 8009BCA6 */
-    u8 unk7;     /* 8009BCA7 */
-    u8 pad8[0xA - 8];
-    u8 unkA;     /* 8009BCAA */
-    u8 padB;
-    s16 unkC;    /* 8009BCAC: probably wind/scroll x */
-    s16 unkE;    /* 8009BCAE: probably wind/scroll y */
-    u8 pad10[0x21 - 0x10];
-    u8 unk21;    /* 8009BCC1: spawned-object counter */
-    u8 pad22[0x28 - 0x22];
-    u16 unk28;   /* 8009BCC8: stage */
-    u16 unk2A;   /* 8009BCCA: area */
-    u8 unk2C;    /* 8009BCCC */
-    u8 pad2D[0x38 - 0x2D];
-    u8 unk38;    /* 8009BCD8 */
-    u8 pad39[0x58 - 0x39];
-    u8 unk58;    /* 8009BCF8 */
-} OvlGameState;
 
 #endif

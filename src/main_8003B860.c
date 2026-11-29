@@ -269,7 +269,6 @@ u8 func_8003C6C0(ScriptCtx *arg) {
     return ctx->unk88;
 }
 
-extern u16 D_8009BCC8; /* stage */
 extern u16 D_8009BCCA; /* area within stage */
 extern s32 D_8009CA04; /* set to 1/2 when a stage-entry event was started */
 extern u8 D_8009C119;
