@@ -7,22 +7,11 @@ extern short D_8009C940, D_8009EB52, D_8009C864, D_8009C866;
 extern unsigned char D_1F8001C4, D_1F8001C5, D_1F8001CC, D_1F8001CE, D_1F8001CF, D_1F8001D0, D_1F8001D1, D_1F8001D3, D_1F8003CC, D_1F8003D2, D_1F8003D3;
 extern short D_1F8001C6, D_1F8001EE, D_1F8001F0, D_1F8001F2, D_1F8001F6;
 
-/* Current thread slot (same layout as ThreadSlot, 0x70 bytes): +0 state, +4 thread id, +8 sp, +C entry, +10 gp (probably). */
-typedef struct { short unk0; short unk2; int unk4; int unk8; int unkC; int unk10; char pad14[0x5C]; } Unk1D4;
-extern Unk1D4 *D_1F8001D4;
+/* Thread slots are STask (include/globals.h): +0 state, +4 thread id, +8 sp, +C entry, +10 gp (probably). */
 extern void ChangeTh(int);
 
-typedef struct {
-    unsigned short active;
-    short unk2;
-    int thread;
-    int unk8;
-    int unkC;
-    int unk10;
-    char pad14[0x5C];
-} ThreadSlot; /* size 0x70 */
 
-#define THREAD_SLOTS ((ThreadSlot *)0x801FD800) /* fixed thread-slot table, no symbol in the original */
+#define THREAD_SLOTS ((STask *)0x801FD800) /* fixed thread-slot table, no symbol in the original */
 extern void EnterCriticalSection(void);
 extern void ExitCriticalSection(void);
 extern int CloseTh(int);
@@ -98,11 +87,11 @@ INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80016F5C);
 void func_80016FD8(void)
 {
     char *tcb = *(char **)0x110;
-    ThreadSlot *slot = THREAD_SLOTS;
+    STask *slot = THREAD_SLOTS;
     int i;
     for (i = 0; i < 3; i++) {
         tcb += 0xC0;
-        slot->active = 0;
+        slot->unk0 = 0;
         slot->unk8 = 0x801FE400 + i * 0x800;
         *(int *)(tcb + 0x94) = 0x40000404;
         slot++;
@@ -112,7 +101,7 @@ void func_80016FD8(void)
 /* Run the thread slots: start (OpenTh) slots in state 3, then switch to every slot in state 2/3 (state becomes 4 = running). */
 void func_80017024(void)
 {
-    for (D_1F8001D4 = (Unk1D4 *)THREAD_SLOTS; (u32)D_1F8001D4 < 0x801FD950; D_1F8001D4++) {
+    for (D_1F8001D4 = (STask *)THREAD_SLOTS; (u32)D_1F8001D4 < 0x801FD950; D_1F8001D4++) {
         switch ((u16)D_1F8001D4->unk0) {
         case 3:
             EnterCriticalSection();
@@ -136,16 +125,16 @@ void func_800170F8(int idx)
 /* Open a BIOS thread for slot idx running func, with the slot stack (unk8) and gp (unk10); marks slot as state 2. */
 void func_80017154(int idx, void *func)
 {
-    THREAD_SLOTS[idx].active = 2;
+    THREAD_SLOTS[idx].unk0 = 2;
     EnterCriticalSection();
-    THREAD_SLOTS[idx].thread = OpenTh(func, THREAD_SLOTS[idx].unk8, THREAD_SLOTS[idx].unk10);
+    THREAD_SLOTS[idx].unk4 = OpenTh(func, THREAD_SLOTS[idx].unk8, THREAD_SLOTS[idx].unk10);
     ExitCriticalSection();
 }
 
 /* Store the current thread slot’s argument, set state 1 and switch to the main thread. */
 void func_800171D4(short arg0)
 {
-    Unk1D4 *p = D_1F8001D4;
+    STask *p = D_1F8001D4;
     p->unk2 = arg0;
     p->unk0 = 1;
     ChangeTh(0xFF000000);
@@ -164,12 +153,12 @@ void func_80017208(void)
 /* Close the selected thread and clear its slot if active. */
 void func_80017258(int idx)
 {
-    ThreadSlot *slot = &THREAD_SLOTS[idx];
+    STask *slot = &THREAD_SLOTS[idx];
 
-    if (slot->active != 0) {
-        slot->active = 0;
+    if (slot->unk0 != 0) {
+        slot->unk0 = 0;
         EnterCriticalSection();
-        CloseTh(THREAD_SLOTS[idx].thread);
+        CloseTh(THREAD_SLOTS[idx].unk4);
         ExitCriticalSection();
     }
 }
@@ -186,20 +175,20 @@ void func_800172C4(int arg)
 }
 
 /* Set flag 0x10 (probably "paused") on thread slot idx. */
-void func_8001731C(int idx) { THREAD_SLOTS[idx].active |= 0x10; }
+void func_8001731C(int idx) { THREAD_SLOTS[idx].unk0 |= 0x10; }
 
 /* Clear flag 0x10 on thread slot idx. */
-void func_80017348(int idx) { THREAD_SLOTS[idx].active &= ~0x10; }
+void func_80017348(int idx) { THREAD_SLOTS[idx].unk0 &= ~0x10; }
 
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80017374);
 
 /* Tick sleeping threads: state 1 slots count down unk2 and become state 2 (runnable) at 0. */
 void func_800173B0(void)
 {
-    ThreadSlot *s;
+    STask *s;
     for (s = THREAD_SLOTS; s < THREAD_SLOTS + 3; s++) {
-        if (s->active == 1 && --s->unk2 == 0)
-            s->active = 2;
+        if (s->unk0 == 1 && --s->unk2 == 0)
+            s->unk0 = 2;
     }
 }
 
@@ -245,7 +234,6 @@ void func_8001758C(void)
 
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80017614);
 
-extern u8 D_1F8000C0[];
 extern void func_80024AEC(void *);
 extern short D_1F8000EA, D_1F8000EE, D_1F8000F2, D_1F8000E2, D_1F8000E6, D_1F8000F6;
 extern int D_1F800200;
@@ -253,7 +241,7 @@ extern unsigned char D_1F8003CE, D_1F8003D1;
 /* Reset camera/scratchpad state (camera offsets, RNG seed 0x45, misc flags). */
 void func_80017734(void)
 {
-    func_80024AEC(D_1F8000C0);
+    func_80024AEC(&D_1F8000C0.mat);
     D_1F8000EA = -0x220;
     D_1F8000EE = 0xA0;
     D_1F8000F2 = -0x78;

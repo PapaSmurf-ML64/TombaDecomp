@@ -1,12 +1,5 @@
 #include "common.h"
 
-typedef struct {
-    s16 m[3][3];
-    s16 pad;
-    s32 t[3];
-    s16 h[12]; /* 0x20: 16.16 position/angle halves */
-} GoverCam;
-extern GoverCam D_1F8000C0;
 typedef struct { s16 x, y, z, pad; } GoverSVec;
 extern GoverSVec D_1F800060, D_1F800068;
 extern void func_80024AEC(void *);
@@ -23,28 +16,24 @@ void func_800E73A4(void)
     D_1F8000C0.h[3] = 0;
     D_1F8000C0.h[9] = -0x78;
     D_1F8000C0.h[11] = 0;
-    func_80024AEC(&D_1F8000C0);
-    D_1F8000C0.t[0] = -*p;
-    D_1F8000C0.t[1] = -D_1F8000C0.h[3];
-    D_1F8000C0.t[2] = -D_1F8000C0.h[5];
+    func_80024AEC(&D_1F8000C0.mat);
+    D_1F8000C0.mat.t[0] = -*p;
+    D_1F8000C0.mat.t[1] = -D_1F8000C0.h[3];
+    D_1F8000C0.mat.t[2] = -D_1F8000C0.h[5];
     D_1F800060.x = -D_1F8000C0.h[7];
     D_1F800060.y = -D_1F8000C0.h[9];
     D_1F800060.z = -D_1F8000C0.h[11];
-    ApplyMatrixSV(&D_1F8000C0, &D_1F800060, &D_1F800068);
-    D_1F8000C0.t[0] += D_1F800068.x;
-    D_1F8000C0.t[1] += D_1F800068.y;
-    D_1F8000C0.t[2] += D_1F800068.z;
+    ApplyMatrixSV(&D_1F8000C0.mat, &D_1F800060, &D_1F800068);
+    D_1F8000C0.mat.t[0] += D_1F800068.x;
+    D_1F8000C0.mat.t[1] += D_1F800068.y;
+    D_1F8000C0.mat.t[2] += D_1F800068.z;
 }
 
 
+
 typedef struct {
-    s16 m[3][3];
-    s16 pad;
-    s32 t[3];
-} GoverMatrix;
-typedef struct {
-    GoverMatrix light;  /* 0x1F800118 */
-    GoverMatrix color;  /* 0x1F800138 */
+    GteMatrix light;  /* 0x1F800118 */
+    GteMatrix color;  /* 0x1F800138 */
     u8 back[4];         /* 0x1F800158 */
     s16 ang[3];         /* 0x1F80015C */
 } GoverLight;
@@ -63,7 +52,7 @@ void func_800E74F4(void)
 {
     GoverSVec v;
     GoverVec out;
-    GoverMatrix *m = &D_1F800118.light;
+    GteMatrix *m = &D_1F800118.light;
 
     func_80024AEC(&D_1F800118.color);
     D_1F800118.color.m[0][0] = 0x1000;
@@ -158,7 +147,6 @@ void func_800E7658(GoverObj *o)
 /* NONMATCHING notes: letter state machine using jtbl_800E738C. Follow the table labels across the remaining assembly boundaries. */
 INCLUDE_ASM("asm/overlays/gover/nonmatchings/gover", func_800E7764);
 
-extern GoverMatrix D_1F800000, D_1F800020;
 extern void RotMatrix(void *, void *);
 extern void MulMatrix0(void *, void *, void *);
 extern void ApplyRotMatrix(void *, void *);
@@ -189,11 +177,11 @@ void func_800E7B00(void)
         D_1F800068.x = a->x.h.hi;
         D_1F800068.y = a->y.h.hi;
         D_1F800068.z = a->z;
-        MulMatrix0(&D_1F8000C0, &D_1F800020, &D_1F800000);
+        MulMatrix0(&D_1F8000C0.mat, &D_1F800020, &D_1F800000);
         ApplyRotMatrix(&D_1F800068, D_1F800000.t);
-        D_1F800000.t[0] += D_1F8000C0.t[0];
-        D_1F800000.t[1] += D_1F8000C0.t[1];
-        D_1F800000.t[2] += D_1F8000C0.t[2];
+        D_1F800000.t[0] += D_1F8000C0.mat.t[0];
+        D_1F800000.t[1] += D_1F8000C0.mat.t[1];
+        D_1F800000.t[2] += D_1F8000C0.mat.t[2];
         SetRotMatrix(&D_1F800000);
         SetTransMatrix(&D_1F800000);
         ot = D_1F8001E0 + 0x10;
@@ -205,11 +193,6 @@ void func_800E7B00(void)
 }
 
 
-typedef struct {
-    u8 unk0[0x4E];
-    u16 state; /* 0x4E */
-} GoverTask;
-extern GoverTask *D_1F8001D4;
 extern s32 *D_1F800334; /* loaded model file: count, then offsets */
 extern u8 D_800B3188[][0xC000];
 extern void func_800E7764(GoverObj *, s32);

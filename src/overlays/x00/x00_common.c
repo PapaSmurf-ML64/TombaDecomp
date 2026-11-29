@@ -2,7 +2,6 @@
 #include "agentO_obj.h"
 
 /* Scratchpad words without a linker symbol are indexed from the base. */
-extern u8 D_1F800000[];
 extern u16 D_1F8001FC;
 extern u16 D_1F8003C8;
 extern u16 D_1F8003C6;
@@ -1263,7 +1262,7 @@ void func_80020DDC(s32);
 
 /* Probably: when the counter 0x98 changes, mirror it to the HUD/game state; at <= 0 trigger game over. */
 void func_800FB464(OvlObj *o) {
-    if (D_1F800000[0x1A4] == 0 && o->unk9A != o->unk98) {
+    if (((u8 *)&D_1F800000)[0x1A4] == 0 && o->unk9A != o->unk98) {
         o->unk9A = o->unk98;
         D_8009B698[8] = 1;
         D_8009BCA0.unk38 = o->unk98;
@@ -2245,7 +2244,7 @@ void func_80111C68(OvlObj *o) {
         u16 y = o->y.h.i;
         o->y.h.i = y + 4;
         if (func_800436CC(o, o->unk40->h.i, (s16)(y + 0x14))) {
-            o->unk8C = (u8)(-*(s16 *)(D_1F800000 + 0x27E) * 4);
+            o->unk8C = (u8)(-*(s16 *)((u8 *)&D_1F800000 + 0x27E) * 4);
             o->unk5++;
         }
         o->unk30 = o->unk40->h.i;

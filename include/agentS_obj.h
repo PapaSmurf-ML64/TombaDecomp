@@ -114,12 +114,6 @@ typedef struct SPlayer {
 extern SPlayer D_800A5398;
 
 /* Current task context (*0x1F8001D4, partial view). */
-typedef struct STask {
-    u8 pad0[0x4C];
-    u16 unk4C;   /* 0x4C: probably "exit requested" */
-    u16 unk4E;   /* 0x4E: step */
-} STask;
-extern STask *D_1F8001D4;
 extern u16 D_1F8001FC; /* pad buttons pressed */
 
 /* TILE primitive staged in scratchpad 0x1F800000 and copied to the

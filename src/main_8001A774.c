@@ -53,8 +53,6 @@ extern s32 func_8001FF28(s32);
 extern s16 D_800A3030[];
 extern s16 SsUtKeyOffV(s16);
 extern s16 D_800A2790, D_8009B074, D_8009B078;
-typedef struct { u8 pad0[0x4A]; u16 unk4A; u16 unk4C; u16 unk4E; } Ctx1D4;
-extern Ctx1D4 *D_1F8001D4;
 extern u8 D_1F8001CF;
 extern void func_8001758C(void);
 extern u8 D_800778E4[], D_800778E5[];
@@ -135,8 +133,8 @@ extern u8 *D_80077084[];
 void func_8001CF7C(void) {
     u8 *t = D_80077084[D_8009BCC8 + D_8009EBA0];
     t += D_8009BCCA;
-    (*(Ctx1D4 **)0x1F8001D4)->unk4C = *t;
-    (*(Ctx1D4 **)0x1F8001D4)->unk4E = 0;
+    D_1F8001D4->unk4C = *t;
+    D_1F8001D4->unk4E = 0;
 }
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001CFCC);

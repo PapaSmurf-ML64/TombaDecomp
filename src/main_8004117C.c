@@ -33,11 +33,6 @@ extern s16 D_1F800246;
 extern void **D_1F80021C;
 void func_801262AC(void *, void *);
 typedef struct {
-    s16 m[3][3];
-    s16 pad;
-    s32 t[3];
-} GteMatrix; /* PsyQ MATRIX */
-typedef struct {
     s16 x, y, z, pad;
 } GteSVec; /* PsyQ SVECTOR */
 typedef struct {
@@ -45,9 +40,7 @@ typedef struct {
     u8 count;
     u8 *models[1];
 } ModelList;
-extern GteMatrix D_1F800000, D_1F8000C0;
 extern GteSVec D_1F800060, D_1F800068;
-extern GteMatrix D_1F800020, D_1F800090;
 void RotMatrix(void *, void *);
 void func_800279E8(void *, void *);
 extern ModelList D_800B00F8;
@@ -583,11 +576,11 @@ void func_8004D1A0(u8 *o) {
     v->x = A16(o, 0x12);
     D_1F800060.y = A16(o, 0x16);
     D_1F800060.z = A16(o, 0x1A);
-    SetRotMatrix(&D_1F8000C0);
+    SetRotMatrix(&D_1F8000C0.mat);
     ApplyRotMatrix(v, m->t);
-    m->t[0] += D_1F8000C0.t[0];
-    D_1F800000.t[1] += D_1F8000C0.t[1];
-    D_1F800000.t[2] += D_1F8000C0.t[2];
+    m->t[0] += D_1F8000C0.mat.t[0];
+    D_1F800000.t[1] += D_1F8000C0.mat.t[1];
+    D_1F800000.t[2] += D_1F8000C0.mat.t[2];
     SetTransMatrix(m);
     func_80026694(PTR(o, 0xA0), D_1F8001E0 + 0x10 + (s8)o[0xF] * 4, o, o[0xA4]);
 }
@@ -610,11 +603,11 @@ void func_8004D91C(u8 *o) {
     D_1F800060.y = A16(o, 0x16);
     D_1F800060.z = A16(o, 0x1A);
     m = &D_1F800000;
-    MulMatrix0(&D_1F8000C0, o + 0x48, m);
+    MulMatrix0(&D_1F8000C0.mat, o + 0x48, m);
     ApplyRotMatrix(v, m->t);
-    m->t[0] += D_1F8000C0.t[0];
-    D_1F800000.t[1] += D_1F8000C0.t[1];
-    D_1F800000.t[2] += D_1F8000C0.t[2];
+    m->t[0] += D_1F8000C0.mat.t[0];
+    D_1F800000.t[1] += D_1F8000C0.mat.t[1];
+    D_1F800000.t[2] += D_1F8000C0.mat.t[2];
     SetRotMatrix(m);
     SetTransMatrix(m);
     func_80026694(PTR(o, 0xA0), D_1F8001E0 + 0x10 + (s8)o[0xF] * 4, o, o[0xA4]);
@@ -628,11 +621,11 @@ void func_8004DA28(u8 *o) {
     D_1F800060.y = A16(o, 0x16);
     D_1F800060.z = A16(o, 0x1A);
     m = &D_1F800000;
-    MulMatrix0(&D_1F8000C0, o + 0x48, m);
+    MulMatrix0(&D_1F8000C0.mat, o + 0x48, m);
     ApplyRotMatrix(v, m->t);
-    m->t[0] += D_1F8000C0.t[0];
-    D_1F800000.t[1] += D_1F8000C0.t[1];
-    D_1F800000.t[2] += D_1F8000C0.t[2];
+    m->t[0] += D_1F8000C0.mat.t[0];
+    D_1F800000.t[1] += D_1F8000C0.mat.t[1];
+    D_1F800000.t[2] += D_1F8000C0.mat.t[2];
     SetRotMatrix(m);
     SetTransMatrix(m);
     func_80026E48(PTR(o, 0xA0), D_1F8001E0 + 0x10 + (s8)o[0xF] * 4, o, PTR(o, 0xA8), o[0xA4]);
@@ -643,8 +636,8 @@ void func_8004DA28(u8 *o) {
 void func_8004DB3C(void) {
     s32 i;
     ModelList *l;
-    SetRotMatrix(&D_1F8000C0);
-    SetTransMatrix(&D_1F8000C0);
+    SetRotMatrix(&D_1F8000C0.mat);
+    SetTransMatrix(&D_1F8000C0.mat);
     l = &D_800B00F8;
     if (*(s32 *)&D_8009BCC8 == 0x60009) {
         for (i = 0; i < l->count; i++) {
