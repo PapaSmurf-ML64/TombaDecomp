@@ -1,10 +1,36 @@
 #include "common.h"
 #include "agentO_obj.h"
 
+/* Scratchpad words without a linker symbol are indexed from the base. */
+extern u8 D_1F800000[];
 extern u16 D_1F8001FC;
 extern u16 D_1F8003C8;
 extern u16 D_1F8003C6;
 
+void func_80113610(OvlObj *);
+void func_80022E44(OvlObj *);
+s16 func_800436CC(OvlObj *, s32, s32);
+extern u8 D_8009C62B;
+void func_8001FFE8(s32);
+void func_800EDEBC(OvlObj *, s32);
+void func_800224FC(s32, s32, s32, s32);
+void func_800200EC(s32, s32);
+void func_80022A24(OvlObj *, s32);
+s32 func_80022A50(OvlObj *);
+void func_80022924(OvlObj *);
+void func_8011068C(OvlObj *);
+void func_8011070C(OvlObj *);
+void func_800EEF64(OvlObj *);
+OvlObj *func_80018248(void);
+OvlObj *func_80018354(void);
+extern OvlObj *D_8009C650;
+extern u8 D_80010DB0[];
+extern u8 D_80114638[];
+extern OvlObj D_800A5398;
+extern OvlGameState D_8009BCA0;
+
+extern u8 D_800108A8[];
+void func_800229FC(OvlObj *);
 extern u8 *D_8009B698;
 extern u8 D_80114570[];
 extern u8 D_80114578[];
@@ -20,7 +46,24 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E9C48);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EA16C);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EA35C);
+OvlObj *func_800183E4(void);
+
+/* Probably: in stage 1 areas 0-1 (unless flag D_8009C62B&1), spawn a type-0xC/2 object at (x, y, z) for 8 frames. */
+void func_800EA35C(s32 x, s32 y, s32 z) {
+    OvlObj *p;
+    if (D_8009BCA0.unk28 == 1 && D_8009BCA0.unk2A < 2 && !(D_8009C62B & 1)) {
+        p = func_800183E4();
+        if (p != NULL) {
+            p->unk0 = 1;
+            p->unk2 = 0xC;
+            p->unk3 = 2;
+            p->unk40->w = x << 16;
+            p->y.w = y << 16;
+            p->unk44->w = z << 16;
+            p->unk20 = 8;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EA428);
 
@@ -67,25 +110,6 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EC5B8);
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EC608);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ECAB0);
-
-void func_80113610(OvlObj *);
-void func_8001FFE8(s32);
-void func_800EDEBC(OvlObj *, s32);
-void func_800224FC(s32, s32, s32, s32);
-void func_800200EC(s32, s32);
-void func_80022A24(OvlObj *, s32);
-s32 func_80022A50(OvlObj *);
-void func_80022924(OvlObj *);
-void func_8011068C(OvlObj *);
-void func_8011070C(OvlObj *);
-void func_800EEF64(OvlObj *);
-OvlObj *func_80018248(void);
-OvlObj *func_80018354(void);
-extern OvlObj *D_8009C650;
-extern u8 D_80010DB0[];
-extern u8 D_80114638[];
-extern OvlObj D_800A5398;
-extern OvlGameState D_8009BCA0;
 
 void func_800ECF6C(void) {
 }
@@ -170,7 +194,23 @@ void func_800ED8C0(OvlObj *o) {
     o->unk6 = 5;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ED928);
+/* Probably: advance angle 0xB6 by HUD 0xE and toggle HUD byte 8 when crossing quadrant ranges. */
+void func_800ED928(OvlObj *o) {
+    u8 *h = D_8009B698;
+    o->unkB6 += *(u16 *)(h + 0xE);
+    if ((u16)o->unkB6 < 0x800) {
+        h[8] = 1;
+    }
+    if ((u16)(o->unkB6 - 0x800) < 0x800) {
+        D_8009B698[8] = 0;
+    }
+    if ((u16)(o->unkB6 + 0x7FF) < 0x800) {
+        D_8009B698[8] = 0;
+    }
+    if ((u16)(o->unkB6 + 0xFFF) < 0x800) {
+        D_8009B698[8] = 1;
+    }
+}
 
 void func_8010DE48(OvlObj *);
 void func_8010E444(OvlObj *);
@@ -271,7 +311,6 @@ void func_800EDEBC(OvlObj *o, s32 id) {
 
 extern u8 D_80011440[];
 extern u8 D_80010C48[];
-void func_800229FC(OvlObj *);
 
 /* Probably: pick idle animation; a windy variant in stage 3 when D_8009BCAC != 0. */
 void func_800EDF24(OvlObj *o) {
@@ -791,8 +830,6 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FB114);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FB38C);
 
-/* D_1F8001A4 has no linker symbol in the overlays, so index the scratchpad base. */
-extern u8 D_1F800000[];
 void func_80020C00(s32);
 void func_80020DDC(s32);
 
@@ -811,6 +848,9 @@ void func_800FB464(OvlObj *o) {
     }
 }
 
+extern u8 D_8009C1A5;
+
+/* NONMATCHING notes: ceiling clamp; structure right but r/lim registers swapped and one fewer nop. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FB4EC);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FB5A0);
@@ -880,7 +920,33 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FFAE8);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80100AE0);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80100BCC);
+extern u8 D_8009C617;
+
+/* Probably: reset state, start animation D_800108A8, invalidate HUD ids, set first-time flag D_8009C617, next sub-state. */
+void func_80100BCC(OvlObj *o) {
+    u8 *f;
+    D_8009B698[8] = 0;
+    o->unkA4 = 0;
+    o->unkA5 = 0;
+    o->unk9C = 0;
+    o->unkAC = 0;
+    o->unkB2 = 0;
+    o->unk7C = 0;
+    o->unk7E = 0;
+    o->unk8C = D_80114638[o->unkB0];
+    *(s16 *)(D_8009B698 + 0x20) = 0;
+    o->unk24 = D_800108A8;
+    func_80022A24(o, 0);
+    *(u16 *)(D_8009B698 + 0x2E) = 0xFFFF;
+    *(u16 *)(D_8009B698 + 0x28) = 0xFFFF;
+    *(u16 *)(D_8009B698 + 0x2A) = 0xFFFF;
+    f = &D_8009C617;
+    if (*f == 0) {
+        *f = 1;
+        D_8009BCA0.unk2 = 1;
+    }
+    o->unk6++;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80100C98);
 
@@ -1067,7 +1133,43 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801042D8);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801049E4);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80104D84);
+extern u8 D_8009C619;
+
+/* Probably: reset; if the current object is type 0x1C pick state 0x2A/0x2B by D_8009C619 and set 0xAB bit 7. */
+void func_80104D84(OvlObj *o) {
+    o->unk8C = D_80114638[o->unkB0];
+    D_8009B698[8] = 0;
+    o->unk9C = 0;
+    o->unkA7 = 0;
+    o->unkAC = 0;
+    o->unk84 = 0;
+    o->unkB2 = 0;
+    o->unk7E = 0;
+    if (D_8009C650->unk2 == 0x1C) {
+        switch (D_8009C619) {
+        case 1:
+            o->unkAC = 0;
+            o->unk5 = 0x2A;
+            o->unk6 = 0;
+            o->unkAB |= 0x80;
+            break;
+        case 2:
+            o->unkAC = 0;
+            o->unk5 = 0x2B;
+            o->unk6 = 0;
+            o->unkAB |= 0x80;
+            break;
+        default:
+            o->unkAC = 0;
+            o->unk5 = 0;
+            o->unk6 = 0;
+            break;
+        }
+    } else {
+        o->unk5 = 0;
+        o->unk6 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80104E34);
 
@@ -1100,7 +1202,35 @@ void func_801062E8(void) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010633C);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010664C);
+extern u8 D_8007722C[];
+
+/* Probably: (re)initialise the player-like object: clear flags, clamp 0xB2 to +-0x144 by facing, sub-state 1. */
+void func_8010664C(OvlObj *o) {
+    o->unkC7 = 1;
+    o->unk9D = 0;
+    o->unkC6 = 0;
+    o->unkE3 = 0;
+    D_8009B698[0] = 0;
+    o->unk28 = D_8007722C;
+    o->unkAC = 0;
+    o->unk6B = 0;
+    o->unkA4 = 0;
+    o->unk84 = 0;
+    o->unk88 = 0;
+    o->unk8C = 0;
+    D_8009B698[8] = o->unkBE & 1;
+    if (D_8009B698[8] == 0) {
+        if (o->unkB2 < -0x144) {
+            o->unkB2 = -0x144;
+        }
+    } else {
+        if (o->unkB2 > 0x144) {
+            o->unkB2 = 0x144;
+        }
+    }
+    o->unk6 = 1;
+    o->unk2E = o->unkBE & 1;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80106710);
 
@@ -1207,7 +1337,6 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80109FE0);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010A1E4);
 
-extern u8 D_800108A8[];
 
 /* Probably: reset HUD/object state, start animation D_800108A8, next sub-state. */
 void func_8010A314(OvlObj *o) {
@@ -1277,7 +1406,23 @@ s16 func_8010B208(OvlObj *o) {
     return r;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010B2C0);
+extern u8 D_80010F0C[];
+
+/* Probably: start animation D_80010F0C, flag HUD, play sound 0x1E, set HUD x speed from D_8009E454 0x6E by facing. */
+void func_8010B2C0(OvlObj *o) {
+    s32 v;
+    u8 *h;
+    o->unk24 = D_80010F0C;
+    func_80022A24(o, 0);
+    D_8009B698[4] = 1;
+    D_8009E454[0x69] = 4;
+    func_80020058(0x1E, 8);
+    v = (*(s16 *)(D_8009E454 + 0x6E) << 8) / 24;
+    h = D_8009B698;
+    *(s16 *)(h + 0x10) = (o->unk2E & 1) ? -v : v;
+    o->unk88 = 0;
+    o->unk6++;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010B384);
 
@@ -1463,7 +1608,26 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801112A8);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80111554);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80111870);
+/* Probably: falling debris: accelerate down (max 0x400) until func_800436CC hits ground, then flag and advance. */
+void func_80111870(OvlObj *o) {
+    func_80022E44(o);
+    switch (o->unk5) {
+    case 0:
+        o->unk82 += 0x20;
+        if (o->unk82 > 0x400) {
+            o->unk82 = 0x400;
+        }
+        o->y.w += o->unk82 << 8;
+        if (func_800436CC(o, o->unk40->h.i, (s16)(o->y.h.i + 0x10))) {
+            o->unk0 = 1;
+            o->unk5++;
+        }
+        break;
+    case 1:
+        o->unk82 = 0x100;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80111938);
 
@@ -1507,14 +1671,31 @@ void func_80111C40(OvlObj *o) {
     o->unkA = 0;
 }
 
-void func_80022E44(OvlObj *);
 
 /* Thin wrapper around func_80022E44. */
 void func_80111C48(OvlObj *o) {
     func_80022E44(o);
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80111C68);
+
+/* Probably: rise 4 px per frame until func_800436CC reports ground; then take angle from D_1F80027E. */
+void func_80111C68(OvlObj *o) {
+    switch (o->unk5) {
+    case 0: {
+        u16 y = o->y.h.i;
+        o->y.h.i = y + 4;
+        if (func_800436CC(o, o->unk40->h.i, (s16)(y + 0x14))) {
+            o->unk8C = (u8)(-*(s16 *)(D_1F800000 + 0x27E) * 4);
+            o->unk5++;
+        }
+        o->unk30 = o->unk40->h.i;
+        o->unk34 = o->y.h.i;
+    }
+    case 1:
+        func_80022E44(o);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80111D20);
 
@@ -1548,7 +1729,27 @@ void func_80112AEC(OvlObj *o) {
     func_80022A50(o);
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80112B0C);
+/* Probably: stop, then sink 4 px/frame snapping to ground for 0x20 frames, then reset state. */
+void func_80112B0C(OvlObj *o) {
+    switch (o->unk6) {
+    case 0:
+        o->unk7C = 0;
+        o->unk7E = 0;
+        o->unk80 = 0;
+        o->unk82 = 0;
+        o->unk6++;
+    case 1:
+        func_80022A50(o);
+        o->y.w += 0x40000;
+        func_800436CC(o, o->unk40->h.i, (s16)(o->y.h.i + o->unk72 - o->unk70));
+        if (--o->unk20 == 0) {
+            o->unk6A = 0;
+            o->unk5 = 0;
+            o->unk6 = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80112BD8);
 

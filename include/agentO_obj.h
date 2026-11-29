@@ -45,10 +45,13 @@ typedef struct OvlObj {
     u8 pad3C[0x40 - 0x3C];
     Fix32 *unk40;   /* 0x40: points at an x coordinate */
     Fix32 *unk44;   /* 0x44: points at an x coordinate */
-    u8 pad48[0x69 - 0x48];
+    u8 pad48[0x56 - 0x48];
+    s16 unk56;
+    u8 pad58[0x69 - 0x58];
     u8 unk69;
     u8 unk6A;
-    u8 pad6B[0x70 - 0x6B];
+    u8 unk6B;
+    u8 pad6C[0x70 - 0x6C];
     u16 unk70;
     u16 unk72;
     s16 unk74;
@@ -78,7 +81,7 @@ typedef struct OvlObj {
     u8 unkA7;
     u8 padA8[0xAA - 0xA8];
     u8 unkAA;
-    u8 padAB;
+    u8 unkAB;
     u8 unkAC;
     u8 unkAD;
     u8 padAE[0xB0 - 0xAE];
