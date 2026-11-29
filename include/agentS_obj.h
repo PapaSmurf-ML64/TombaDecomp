@@ -135,6 +135,21 @@ typedef struct STile {
 extern u32 *D_1F800164; /* next free primitive */
 extern u32 *D_1F8001E0; /* current ordering table */
 
+/* Map screen state at 0x800A39D0. */
+typedef struct SMapView {
+    u16 tpage0;  /* 0x00 */
+    u16 clut0;
+    u16 tpage1;
+    u16 clut1;
+    u16 w;       /* 0x08: map width in cells */
+    u16 h;       /* 0x0A: map height in cells */
+    u16 w4;
+    u16 h4;
+    u8 *clutData; /* 0x10 */
+    u8 *img;      /* 0x14 */
+} SMapView;
+extern SMapView D_800A39D0;
+
 extern void func_80022A24(SObj *obj, s16 n);
 extern void func_80018C40(void *p);
 

@@ -3,7 +3,6 @@
 
 extern SAnimSet D_800EDAC0[];
 extern SAnimSet D_800EDB30[];
-extern u16 D_800A39D8;
 extern u8 *D_800EDAE4;
 extern SObj *func_80018354(void);
 
@@ -48,7 +47,36 @@ INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E9EB8);
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EA3A4);
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EA694);
+extern u16 *D_1F800390;
+extern u8 *D_1F800394;
+extern u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
+extern u16 LoadClut(void *clut, s32 x, s32 y);
+extern u16 GetClut(s32 x, s32 y);
+
+/* Map screen setup (same as info2 func_800EBD48): map header, 16 KB of cell
+   flags, texture pages and CLUT. */
+void func_800EA694(void) {
+    u16 *hdr = D_1F800390;
+    u8 **clut;
+    u8 *src;
+    s32 i;
+
+    D_800A39D0.w = hdr[0];
+    D_800A39D0.h = hdr[1];
+    D_800A39D0.w4 = hdr[0] >> 2;
+    D_800A39D0.h4 = hdr[1] >> 2;
+    src = (u8 *)(hdr + 2);
+    for (i = 0; i < 0x4000; i++) {
+        D_800EDAE4[i] = *src++;
+    }
+    clut = &D_800A39D0.clutData;
+    *clut = D_1F800394;
+    D_800A39D0.img = D_1F800394 + 0x220;
+    D_800A39D0.tpage0 = GetTPage(1, 0, 0x300, 0);
+    D_800A39D0.clut0 = LoadClut(*clut + 0x14, 0x80, 0x1FE);
+    D_800A39D0.tpage1 = GetTPage(1, 0, 0x380, 0);
+    D_800A39D0.clut1 = GetClut(0x80, 0x1FE);
+}
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EA7A8);
 
@@ -58,7 +86,50 @@ INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EB180);
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EB328);
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EB450);
+extern s32 GetGraphType(void);
+void func_800EB180(SObj *obj);
+void func_800EB328(SObj *obj);
+extern void func_80018D40(SObj *obj);
+extern void func_800188D0(SObj *obj);
+
+/* Map screen task (same as info2 func_800ECB64). */
+void func_800EB450(SObj *obj) {
+    u8 state = obj->unk4;
+    s16 v;
+
+    switch (state) {
+    case 0:
+        func_800EA694();
+        obj->unkA = 3;
+        if (GetGraphType() == 1 || GetGraphType() == 2) {
+            v = 0x20C;
+        } else {
+            v = 0x8C;
+        }
+        obj->unk1E = v;
+        obj->unk8 = 0x7F88;
+        obj->unk30 = 0x20;
+        obj->unk34 = 0x20;
+        obj->unkF = 0;
+        obj->unk40[1] = 0;
+        ((s16 *)&obj->y)[1] = 0;
+        func_800EB180(obj);
+        obj->unk6B = 0x80;
+        obj->unk4++;
+        break;
+    case 1:
+        func_800EB328(obj);
+        obj->unk1 = 1;
+        func_80018D40(obj);
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_800188D0(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EB574);
 
@@ -71,7 +142,7 @@ INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EBAA8);
 /* Sets unk68 if the map cell at (x, y) has flag 0x80. */
 void func_800EBD5C(SObj *obj, s16 x, s16 y) {
     if (!(obj->unk0 & 4)) {
-        s32 row = ((y - 0x30) >> 3) * D_800A39D8;
+        s32 row = ((y - 0x30) >> 3) * D_800A39D0.w;
         obj->unk68 = 0;
         if (D_800EDAE4[(s16)(((x + 0x80) >> 3) + row)] & 0x80) {
             obj->unk68 = 1;
@@ -119,7 +190,39 @@ void func_800EBE8C(SObj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EBF30);
+extern s16 func_800229CC(s16 a, s16 r);
+extern s16 func_8002299C(s16 a, s16 r);
+
+/* Sub-state: move along direction unk2E (in 1/1024 turns, speed unk7C)
+   unless the target direction byte unk69 says to stop, track the map cell,
+   and count down the timer.  */
+void func_800EBF30(SObj *obj) {
+    u8 s = obj->unk6;
+    u16 a;
+
+    switch (s) {
+    case 0:
+        obj->unk6 = s + 1;
+    case 1:
+        if (D_8009BCA0.unkA == 0) {
+            func_80022A50(obj);
+            a = obj->unk2E;
+            if (obj->pad69 != a + 1) {
+                *(s32 *)obj->unk40 += func_800229CC((s16)(a << 6), obj->unk7C) << 8;
+                obj->y += func_8002299C((s16)(a << 6), obj->unk7C) << 8;
+                func_800EBAA8(obj, obj->unk40[1], ((s16 *)&obj->y)[1], obj->unk2E * 2);
+            } else {
+                obj->pad69 = 0;
+            }
+            if (--obj->unk20 == 0) {
+                obj->unk6A = 0;
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+            }
+        }
+        break;
+    }
+}
 
 extern SObj *func_800307D4(s16, s16, SPos *, s16);
 
@@ -179,7 +282,36 @@ void func_800EC134(SObj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EC1F4);
+/* Sub-state: move along direction unk2E (in 1/1024 turns, speed unk7C)
+   unless the target direction byte unk69 says to stop, track the map cell,
+   and count down the timer. (Identical to func_800EBF30.) */
+void func_800EC1F4(SObj *obj) {
+    u8 s = obj->unk6;
+    u16 a;
+
+    switch (s) {
+    case 0:
+        obj->unk6 = s + 1;
+    case 1:
+        if (D_8009BCA0.unkA == 0) {
+            func_80022A50(obj);
+            a = obj->unk2E;
+            if (obj->pad69 != a + 1) {
+                *(s32 *)obj->unk40 += func_800229CC((s16)(a << 6), obj->unk7C) << 8;
+                obj->y += func_8002299C((s16)(a << 6), obj->unk7C) << 8;
+                func_800EBAA8(obj, obj->unk40[1], ((s16 *)&obj->y)[1], obj->unk2E * 2);
+            } else {
+                obj->pad69 = 0;
+            }
+            if (--obj->unk20 == 0) {
+                obj->unk6A = 0;
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+            }
+        }
+        break;
+    }
+}
 
 /* Clears byte 1. */
 void func_800EC314(SObj *obj) {
@@ -192,7 +324,29 @@ INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EC4EC);
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EC9CC);
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800ECB2C);
+/* 12-byte per-type entry with a collision box (see info2 SBoxAttr). */
+typedef struct SBoxAttr {
+    u8 box[4];
+    u16 unk1E;
+    s16 idx;
+    void **anims;
+} SBoxAttr;
+extern SBoxAttr D_800EDB28[];
+extern u32 D_1F8002C8[];
+extern void func_800229FC(SObj *obj);
+
+/* Object init from box/type table D_800EDB28 with its first animation. */
+void func_800ECB2C(SObj *obj) {
+    obj->unk6C = D_800EDB28[obj->unk3].box[0];
+    obj->unk6E = D_800EDB28[obj->unk3].box[1];
+    obj->unk70 = D_800EDB28[obj->unk3].box[2];
+    obj->unk72 = D_800EDB28[obj->unk3].box[3];
+    obj->unk1E = D_800EDB28[obj->unk3].unk1E;
+    obj->unk3C = D_1F8002C8[D_800EDB28[obj->unk3].idx];
+    obj->unk24 = D_800EDB28[obj->unk3].anims[0];
+    func_800229FC(obj);
+    obj->unk4++;
+}
 
 
 /* Child-object update: animate and follow the parent's position. */
@@ -268,8 +422,21 @@ INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800ED30C);
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800ED488);
 
+extern u32 D_1F8002F8;
+extern void *D_800F4640;
+extern void *D_800F4650;
+extern u8 D_8009C3CC[];
+void func_800ED488(SObj *obj);
+
+/* NONMATCHING notes: object task (init box 16/32/13/29, sub-state D_8009C3CC[unkC]); same scheduling issue as func_800ED9B8 (addu a0,s0 emitted first in case 0 in the original). */
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800ED6DC);
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800ED800);
 
+extern u32 D_1F8002D8;
+extern void *D_800122FC[];
+void func_800ED800(SObj *obj);
+extern void func_8001872C(SObj *obj);
+
+/* NONMATCHING notes: object task (cf. info2 func_800EDAC8); 2 words off: original schedules li 0x15 into the switch delay slot and addu a0,s0 first, GCC the reverse. */
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800ED9B8);

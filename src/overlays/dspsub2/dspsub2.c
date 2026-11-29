@@ -137,7 +137,47 @@ s32 func_800E9C94(u8 *p, s32 n) {
 
 INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800E9CDC);
 
-INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800EA448);
+extern u8 D_800F5700[];
+extern u8 D_800F5760[];
+extern void func_800EA524(u8 *text, s32 x, s32 y);
+extern void func_800EA6B8(s16 x, s16 y);
+extern void func_8004F24C(s32 a, s32 b);
+
+/* Window rectangle passed to func_8004C258. */
+typedef struct DspWin {
+    u8 pad0[8];
+    s16 x, y, w, h;
+    s16 unk10;
+} DspWin;
+extern void func_8004C258(DspWin *w, s32 a, s32 b);
+
+/* Probably a yes/no prompt: draws the two option labels (if enabled), the
+   cursor on option `sel` (1 or 2) and the window frame. */
+void func_800EA448(s32 opt1, s32 opt2, s32 sel) {
+    DspWin w;
+
+    if (sel != 0) {
+        if (opt1 != 0) {
+            func_800EA524(D_800F5700, 0x68, 0x78);
+        }
+        if (opt2 != 0) {
+            func_800EA524(D_800F5760, 0xA8, 0x78);
+        }
+        if (sel == 1) {
+            func_800EA6B8(0x68, 0x70);
+        } else if (sel == 2) {
+            func_800EA6B8(0xA8, 0x70);
+        }
+        D_800F5D48.kind = 1;
+        func_8004F24C(1, 1);
+        w.unk10 = -1;
+        w.x = 0x60;
+        w.y = 0x68;
+        w.w = 0x80;
+        w.h = 0x20;
+        func_8004C258(&w, 0, 0x14);
+    }
+}
 
 INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800EA524);
 
