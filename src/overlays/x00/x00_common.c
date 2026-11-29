@@ -7,8 +7,6 @@ extern u16 D_1F8001FC;
 extern u16 D_1F8003C8;
 extern u16 D_1F8003C6;
 extern u16 D_1F8003C4;
-extern u8 D_1F8001F8;
-extern s32 D_8009BCEC;
 extern u16 D_8009C9D8; /* pad buttons held. The original reloads it for every button test; reading it through a volatile pointer reproduces those loads. */
 
 void func_80113610(OvlObj *);
@@ -151,7 +149,6 @@ typedef struct OvlSpawnDef {
     s32 pad8;
 } OvlSpawnDef;
 extern OvlSpawnDef D_80113F70[];
-extern s32 D_1F8002C8[];
 
 /* Probably: init an object from its spawn definition (id 0x3): resource pointer, animation, face like the player, state 2. */
 void func_800EAFC4(OvlObj *o) {
@@ -1879,7 +1876,6 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010ABD0);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010B058);
 
-extern u8 D_8009C618;
 void func_8010B058(void);
 
 /* Probably: on button press start an action (state 2/0); returns 1 if started. */

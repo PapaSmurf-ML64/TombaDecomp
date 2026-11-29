@@ -3,7 +3,6 @@
 
 extern SAnimSet D_800EE0B0[];
 extern u8 D_800A5403;
-extern u16 D_1F80016A; /* camera x */
 extern u16 D_1F80016E; /* camera y */
 extern void func_8001872C(SObj *obj);
 extern void func_800229FC(SObj *obj);
@@ -25,7 +24,6 @@ typedef struct SPartFile {
     s32 ofs[24];
 } SPartFile;
 extern u16 D_8009BCCA; /* area */
-extern s16 D_1F800176; /* camera x */
 
 /* NONMATCHING notes: area-3 background part list (fixed part for selector 1-3, else 80px columns around camera); 6 words off: v0/v1 swapped for the offset and the constant 1. */
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E7C30);
@@ -376,7 +374,6 @@ void func_800ED1C4(SObj *obj) {
 
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800ED274);
 
-extern u32 D_1F8002D8;
 extern s16 D_800EE0D0[][4];
 extern void *D_800122FC[];
 extern void func_800229FC(SObj *obj);
@@ -463,7 +460,6 @@ typedef struct SArea {
     s16 a, b;
 } SArea;
 extern SArea D_800EE0FC[];
-extern u16 D_800A53AE;  /* player y */
 extern s16 *D_800A53D8; /* player 0x40: 16.16 x */
 extern s16 D_800A5414;
 extern s16 D_800A5416;

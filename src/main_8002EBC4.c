@@ -15,7 +15,6 @@ typedef struct {
     s32 *tbl;   /* per-variant anim data */
 } AnimSetA;
 extern AnimSetA D_8007D2E8[];
-extern s32 D_1F8002C8[];
 extern u8 D_8009BCF8;
 extern s32 func_80022A50(u8 *);
 #include "agentA_obj.h"
@@ -39,7 +38,6 @@ extern SlotA D_800A5140[];
 extern s32 D_1F800398;
 void func_800316EC(u8 *, s16);
 s32 func_80030A54(u16, s32, s32);
-extern s32 D_1F8002D8;
 extern s32 D_80012368[];
 extern void func_800229FC(u8 *);
 

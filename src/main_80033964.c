@@ -57,7 +57,6 @@ void func_80033FB0(u8 *obj) {
 extern void func_80031124(s32, s32);
 extern u16 D_800A53C6; /* player unk2E (flags) */
 extern u8 D_8009C25F;
-extern u32 D_8009BCEC; /* progress bit flags */
 
 /* NONMATCHING notes: spawn type-0x20 object (id, x, y, z <<16, facing from player 2E, progress bit 0x100 -> state 3). K&R `s16 id` + player flags read into a temp right after n->unk2 gets 7/67: only the s1=id copy (original in the beqz delay slot) and ra/s1 save order differ. */
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80033FF0);
@@ -82,7 +81,6 @@ void func_8003438C(void) {
 }
 
 extern u8 D_8009C3F0;
-extern u16 D_1F800176; /* camera x? */
 extern u16 D_1F800186; /* camera y? */
 extern void func_80018D40(u8 *);
 extern void func_800188D0(u8 *);
@@ -719,7 +717,6 @@ typedef struct { s16 x, y, w, h; } AgentC_RECT;
 extern s32 ClearImage(AgentC_RECT *, s32, s32, s32);
 extern u8 *D_1F800348;
 extern u8 *D_1F800350;
-extern s16 D_1F8001F4; /* current portrait/texture slot (x in 16-px units) */
 
 /* Probably loads a character portrait: for obj->unk2 == 0 (big, archive
    D_1F800348) or 1..3 (small, D_1F800350) unpack entry *obj->unk24 to

@@ -213,7 +213,6 @@ typedef struct {
 } GoverTask;
 extern GoverTask *D_1F8001D4;
 extern s32 *D_1F800334; /* loaded model file: count, then offsets */
-extern s16 D_1F8001F4;
 extern u8 *D_1F800164;
 extern u8 D_800B3188[][0xC000];
 extern void func_800E7764(GoverObj *, s32);

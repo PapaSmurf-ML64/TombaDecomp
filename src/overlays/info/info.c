@@ -328,7 +328,6 @@ typedef struct SBoxAttr {
     void **anims;
 } SBoxAttr;
 extern SBoxAttr D_800EDB28[];
-extern u32 D_1F8002C8[];
 extern void func_800229FC(SObj *obj);
 
 /* Object init from box/type table D_800EDB28 with its first animation. */
@@ -429,7 +428,6 @@ INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800ED6DC);
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800ED800);
 
-extern u32 D_1F8002D8;
 extern void *D_800122FC[];
 void func_800ED800(SObj *obj);
 extern void func_8001872C(SObj *obj);

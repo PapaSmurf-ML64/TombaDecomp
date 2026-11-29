@@ -1,5 +1,4 @@
 #include "common.h"
-extern u16 D_1F8001F8;
 extern void func_800325C0(u8 *);
 void func_80032934(u8 *);
 void func_80032DB4(u8 *);

@@ -7,7 +7,6 @@ typedef struct {
     u8 draw[0x5C];   /* 0xCB4: DRAWENV */
 } FrameBuffer;
 
-extern u16 D_1F8001F4;            /* current buffer index (0/1) */
 extern FrameBuffer *D_1F8001E0;   /* buffer being built this frame */
 extern FrameBuffer *D_1F8001E4;   /* buffer being drawn this frame */
 extern FrameBuffer D_8009CA10[2];

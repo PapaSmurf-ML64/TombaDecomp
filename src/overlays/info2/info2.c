@@ -9,13 +9,11 @@ extern SAnimSet D_800FDF6C[];
 extern u8 D_800A5403;
 extern u8 D_8009C310;
 extern s16 D_800A53AA; /* player x */
-extern s16 D_800A53AE; /* player y */
 extern SAnimSet D_800FDFFC[];
 typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
 typedef struct { s16 unk0; s16 pad[5]; } SS16x12;
 extern SU16x12 D_800FDBD4[];
 extern SS16x12 D_800FDBD6[];
-extern u32 D_1F8002C8[];
 extern void func_800229FC(SObj *obj);
 /* 12-byte per-type attribute entry: unk1E value, scratchpad table index,
    animation table. */
@@ -287,7 +285,6 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EC588);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EC8A4);
 
-extern s16 D_1F800176; /* camera x */
 extern s16 D_1F80017A; /* camera y */
 extern u8 *D_800FDCB4;
 extern void func_800EC8A4(SObj *obj);
@@ -406,7 +403,6 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800ED748);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800ED8B0);
 
-extern u32 D_1F8002D8;
 extern s16 D_800FDD58[][4];
 extern void *D_800122FC[];
 void func_800ED8B0(SObj *obj);

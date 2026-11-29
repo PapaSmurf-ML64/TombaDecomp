@@ -5,7 +5,7 @@ extern short D_8009C9DA, D_8009C9DE;
 extern short D_8009C940, D_8009EB52, D_8009C864, D_8009C866;
 
 extern unsigned char D_1F8001C4, D_1F8001C5, D_1F8001CC, D_1F8001CE, D_1F8001CF, D_1F8001D0, D_1F8001D1, D_1F8001D3, D_1F8003CC, D_1F8003D2, D_1F8003D3;
-extern short D_1F8001C6, D_1F8001EE, D_1F8001F0, D_1F8001F2, D_1F8001F6, D_1F8001F8;
+extern short D_1F8001C6, D_1F8001EE, D_1F8001F0, D_1F8001F2, D_1F8001F6;
 
 /* Current thread slot (same layout as ThreadSlot, 0x70 bytes): +0 state, +4 thread id, +8 sp, +C entry, +10 gp (probably). */
 typedef struct { short unk0; short unk2; int unk4; int unk8; int unkC; int unk10; char pad14[0x5C]; } Unk1D4;
@@ -27,7 +27,6 @@ extern void EnterCriticalSection(void);
 extern void ExitCriticalSection(void);
 extern int CloseTh(int);
 extern int OpenTh(void *, int, int);
-extern unsigned short D_1F8001C8;
 extern void DrawSync(int);
 extern int GetGp(void);
 extern void LoadImage(void *, void *);
@@ -38,7 +37,7 @@ typedef struct { short x, y, w, h; } RECT16;
 extern void *D_800A5970[];
 extern void **D_1F80021C, **D_1F800260;
 extern short D_1F800250, D_1F800246;
-extern char D_800A5398[], D_800A38B8[], D_800B00F8[], D_800B0770[], D_800A3940[];
+extern char D_800A5398[], D_800A38B8[], D_800B00F8[], D_800A3940[];
 extern void *D_800B0470[], *D_800B04F0[];
 extern void **D_1F800224, **D_1F800268, **D_1F800228, **D_1F80026C;
 extern void **D_1F800204, **D_1F800208, **D_1F80020C, **D_1F800210, **D_1F800214, **D_1F800218;
@@ -252,7 +251,6 @@ extern void func_80024AEC(void *);
 extern short D_1F8000EA, D_1F8000EE, D_1F8000F2, D_1F8000E2, D_1F8000E6, D_1F8000F6;
 extern int D_1F800200;
 extern unsigned char D_1F8003CE, D_1F8003D1;
-extern unsigned short D_8009EBA0;
 /* Reset camera/scratchpad state (camera offsets, RNG seed 0x45, misc flags). */
 void func_80017734(void)
 {

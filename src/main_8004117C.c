@@ -19,10 +19,8 @@ extern s16 D_800A38E8;
 void func_800E9484(void *);
 void func_800EAA5C(void *);
 void func_800EA094(void *);
-extern s8 D_8009C618;
 extern u8 D_8009BCA7;
 extern s16 D_800B0778;
-extern u8 D_800B0770;
 void func_8004E468(u8 *);
 extern u8 *D_1F800164;
 extern s16 D_1F80019E; /* scratch counter, also cleared as a hit flag */
@@ -690,7 +688,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004E244);
 
 /* Probably a timer/trigger check: unless D_8009C618==3, arm D_800B0778 to 120 and call func_8004E468 when it reaches 0 and bit0 of D_800B0770 is set. */
 void func_8004E3EC(void) {
-    u8 *p = &D_800B0770;
+    u8 *p = D_800B0770;
     if (D_8009C618 != 3) {
         if (D_8009BCA7 != 0) {
             D_800B0778 = 0x78;

@@ -14,7 +14,6 @@ extern u8 D_8009C1BD;
 extern u8 D_8009C216;
 extern s32 D_8007E868[];
 extern u16 D_8009BCC8; /* stage number */
-extern u32 D_8009BCEC; /* progress bit flags */
 extern u8 D_8009C375;
 extern u8 D_8009C3FE;
 extern u8 D_8009C424;
@@ -75,7 +74,6 @@ void func_8003FC18(SpawnDesc *d, s32 a1, s32 a2, s32 a3, s32 mark) {
 }
 
 extern u8 D_8009C1C3;
-extern s32 D_1F8002C8[]; /* scratchpad table of model/texture pointers */
 extern u8 D_8007E61C[];
 extern ItemDesc *D_8007E6E4[];
 extern s16 D_8007E86C[];
@@ -271,7 +269,6 @@ void func_80040690(ItemObj *o) {
 extern u8 D_8009C3E8; /* max-hp increment */
 extern u8 D_8009C3E7;
 extern u8 D_800121C8[];
-extern u8 *D_800B078C;
 
 /* Item handler (only when D_8009BCA0 == 0): raise max hp D_8009BCD9 by
    D_8009C3E8 (capped at 16) and refill hp, then set D_8009C3E7 = 1 and

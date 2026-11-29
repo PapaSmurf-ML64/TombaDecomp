@@ -7,8 +7,7 @@ extern u16 D_8009BCC8, D_8009BCCA;
 extern Frame8 *D_8007B680[];
 extern u8 D_800A38B8[];
 extern void func_8002D784(u8 *);
-extern u16 D_1F8001C8;
-extern u16 D_1F800176, D_1F800186;
+extern u16 D_1F800186;
 extern s32 func_80024EEC();
 extern void func_80025C14();
 typedef struct { s32 w[8]; } Blk32;
@@ -29,10 +28,8 @@ extern u8 D_8009EB58[];
 extern void func_8006A9EC(void *, void *);
 extern void func_80068A1C(void);
 extern u8 D_8009C10A, D_8009BCDD;
-extern s8 D_8009C618;
 extern u16 D_8009BCEA;
 extern s32 D_8009BCFC[][8];
-extern u8 D_800B0770[];
 extern s16 D_800B0778;
 extern void func_8002907C(u8 *);
 
@@ -336,7 +333,6 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80029A84);
 
 extern u8 D_8009C3E7, D_8009C3E8, D_8009BCD9, D_8009BCD8;
 extern u16 D_800A5430, D_800A5432;
-extern void *D_800B078C;
 extern u8 D_800121C8[];
 extern void func_80031124(s32, s32);
 /* Add D_8009C3E8 to a counter (capped at 16), play sound 10 and mirror the value; returns D_8009BCD8. */
