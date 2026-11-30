@@ -41,6 +41,7 @@ func_800FABCC, func_800FB044, func_800FC9EC, func_800FCA0C, func_800FCA2C,
 func_800FCE30, func_800FCE60, func_800FDB1C, func_800FDB28.
 
 - func_800E8994 spawns a type-0x3A child at the parent position and one layer above it.
+- func_800FC524 moves the player during the event and restores control when its timer expires.
 
 ## Not matched
 - func_800EA86C, func_800EA9B8 and similar: still split fragments of a

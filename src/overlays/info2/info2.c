@@ -1755,7 +1755,65 @@ void func_800FC3C0(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FC524);
+extern u8 D_8009BCA7, D_8009BCAA;
+extern u8 D_800A5399, D_800A539C, D_800A539D, D_800A539E;
+extern u16 D_800A53C6;
+
+/* Move the player during the event and restore control when its timer expires. */
+void func_800FC524(Obj *obj) {
+    u8 unused[1]; /* Preserve the original eight-byte stack frame. */
+
+    switch (obj->unk6) {
+    case 0: {
+        u8 state;
+
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        D_800A53AA = 0x120;
+        D_800A53AE = 0x110;
+        D_800A53C6 = 6;
+        D_800A5399 = 0;
+        D_800A539C = 4;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        state = obj->unk6;
+        obj->unk8 = 0x91;
+        obj->unk6 = state + 1;
+        break;
+    }
+    case 1: {
+        s16 timer = --obj->unk8;
+
+        if (timer >= 0) {
+            if (timer & 1) {
+                s16 *x = &D_800A53AA;
+                s16 pos = *x;
+
+                if (pos < 0x12E) {
+                    *x = pos + 1;
+                }
+            }
+            {
+                s16 *y = &D_800A53AE;
+                ++*y;
+            }
+            if ((s16)obj->unk8 >= 11) {
+                D_800A5399 = 0;
+            }
+        } else {
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_800A5399 = 1;
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FC688);
 
