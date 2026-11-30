@@ -285,7 +285,52 @@ void func_800EB218(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EB324);
 
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EB5B8);
+extern u8 D_1F8001A5, D_8009BCAA, D_8009BCA2, D_800A5401;
+extern s16 *D_800A53BC;
+extern s16 D_800EE00C[][4];
+extern s16 D_800A5404, D_800A5406, D_800A5408, D_800A540A;
+extern s16 D_1F80019E, D_1F800246;
+extern Obj **D_1F80021C;
+void func_800EB324(Obj *, Obj *);
+
+/* Load the player bounds and process active contacts from the collision queue. */
+void func_800EB5B8(void) {
+    if (!D_1F8001A5) {
+        s16 *bounds = D_800EE00C[D_800A53BC[1]];
+        Obj *player = &D_800A5398;
+
+        D_800A5404 = *bounds++;
+        D_800A5406 = *bounds++;
+        D_800A5408 = *bounds++;
+        D_800A540A = *bounds;
+
+        if (!D_8009BCAA) {
+            s32 active = player->unk0;
+            if (active < 4 && active && D_8009BCA2) {
+                Obj **entry = D_1F80021C;
+
+                D_800A5401 = 0;
+                D_1F80019E = D_1F800246;
+                while (D_1F80019E != 0) {
+                    Obj *other = *entry++;
+                    u8 type;
+
+                    --D_1F80019E;
+                    if (other->unk0 & 1) {
+                        type = other->unk2;
+                        switch (type) {
+                        case 0x44:
+                        case 0x45:
+                        case 0x4C:
+                            func_800EB324(player, other);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EB728);
 

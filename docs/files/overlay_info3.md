@@ -37,5 +37,6 @@ From the source comments; not yet described in the sections above.
 | `func_800EB218` | Map task: 0 = read the map header and 40 KB of cell flags into 0x80124000, 1 = idle, 2 = advance, 3 = free. |
 | `func_800ED48C` | Object task (same as info2 func_800EDAC8, update func_800ED274). |
 | `func_800ED030` | Load subtype attributes and start the selected animation. |
+| `func_800EB5B8` | Load the player bounds and process active contacts from the collision queue. |
 
 The scalar store through offset 0x8C in `func_800ED030` keeps GCC from moving it past the subsequent event-flag read.
