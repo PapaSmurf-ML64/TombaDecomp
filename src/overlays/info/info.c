@@ -5,7 +5,40 @@ extern SAnimSet D_800EDAC0[];
 extern SAnimSet D_800EDB30[];
 extern u8 *D_800EDAE4;
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E7574);
+extern s16 D_800A53AA;
+extern void (*D_8007C5D4[])(Obj *);
+void func_8002A334(Obj *);
+s32 func_80029BD8(u8 *, u8, s32);
+void func_8002CFF4(Obj *);
+
+/* Wait for the event, run position triggers and the subtype update, or finish. */
+void func_800E7574(Obj *obj) {
+    u8 state = obj->unk5;
+    s16 x;
+
+    switch (state) {
+    case 0:
+        if (D_8009BCA0.unk2) {
+            obj->unk5 = state + 1;
+        }
+        func_8002A334(obj);
+        break;
+    case 1:
+        x = D_800A53AA;
+        if (x < -0x70) {
+            if ((u32)((u16)D_800A53AE - 0x138) < 0x21) {
+                func_80029BD8((u8 *)obj, 1, 0);
+            }
+        } else if (x >= 0x119 && (u32)((u16)D_800A53AE - 0x100) < 0x77) {
+            func_80029BD8((u8 *)obj, 1, 1);
+        }
+        D_8007C5D4[obj->unk3](obj);
+        break;
+    case 2:
+        func_8002CFF4(obj);
+        break;
+    }
+}
 
 /* Starts the object's stored animation (unk74, frame unk76) from its set. */
 void func_800E76A8(Obj *obj) {
