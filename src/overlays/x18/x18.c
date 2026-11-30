@@ -44,7 +44,34 @@ void func_8011629C(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801162CC);
+extern SBoxAttr D_80119800[];
+extern u8 D_8009C155;
+
+/* Load the subtype configuration and close the object if its progress flag is unset. */
+void func_801162CC(Obj *obj) {
+    u8 state, flags;
+
+    obj->unk6C = D_80119800[obj->unk3].box[0];
+    obj->unk6E = D_80119800[obj->unk3].box[1];
+    obj->unk70 = D_80119800[obj->unk3].box[2];
+    obj->unk72 = D_80119800[obj->unk3].box[3];
+    obj->unk1E = D_80119800[obj->unk3].unk1E;
+    obj->unk3C = D_1F8002C8[D_80119800[obj->unk3].idx];
+    obj->unk24 = D_80119800[obj->unk3].anims[obj->unkB4];
+    func_800229FC(obj);
+    state = obj->unk4 + 1;
+    obj->unkF = -4;
+    flags = obj->unk1C | 0x80;
+    obj->unk8C = 0;
+    obj->unkD = 0;
+    obj->unkA = 0;
+    obj->unk5 = 0;
+    obj->unk1C = flags;
+    obj->unk4 = state;
+    if (D_8009C155 != 0xFF) {
+        obj->unk4 = 3;
+    }
+}
 
 /* Dispatch object initialization, animation, state advance and removal. */
 void func_80116444(Obj *obj) {
