@@ -1212,7 +1212,26 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80054D60);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8005548C);
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80055A44);
+/* Update queued objects that overlap the supplied object. */
+void func_80055A44(u8 *obj) {
+    if (*(u8 *)&D_8009BCA0 == 0 && D_8009C618 != 3) {
+        void **entry = D_1F800228;
+
+        D_1F80019E = D_1F800248;
+        while (D_1F80019E != 0) {
+            u8 *other = *entry++;
+
+            --D_1F80019E;
+            if ((other[0] & 3) && obj_overlap(obj, other)) {
+                obj[0x6A] = 1;
+                other[0] = 4;
+                other[4] = 2;
+                other[5] = 0;
+                other[6] = 0;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80055BA0);
 
