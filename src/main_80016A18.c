@@ -714,7 +714,45 @@ void func_80018D40(void *p)
     D_1F800240++;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80018D7C);
+typedef struct {
+    s16 unk0, unk2;
+    u8 x, y, w, h, unk8, unk9;
+} GlyphSlot;
+
+typedef struct {
+    s16 unk0, unk2;
+    s16 pad4[2];
+} GlyphGroup;
+
+extern GlyphSlot D_800A5140[];
+extern GlyphGroup D_800A39B0[];
+
+/* Initialize 60 slots and clear the four group entries. */
+void func_80018D7C(void) {
+    s32 x = 0;
+    s32 y = 0x6A;
+    s32 i;
+
+    for (i = 0; i < 60; i++) {
+        D_800A5140[i].x = x;
+        x += 4;
+        D_800A5140[i].unk0 = -1;
+        D_800A5140[i].unk2 = 0;
+        D_800A5140[i].y = y;
+        D_800A5140[i].w = 4;
+        D_800A5140[i].h = 16;
+        D_800A5140[i].unk8 = 0;
+        D_800A5140[i].unk9 = 0;
+        if (x > 60) {
+            x = 0;
+            y += 16;
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        D_800A39B0[i].unk0 = -1;
+        D_800A39B0[i].unk2 = -1;
+    }
+}
 
 typedef struct { short unk0; short unk2; u8 u; u8 v; u8 w; u8 h; u8 unk8; u8 unk9; } SprCell;
 extern SprCell D_800AFF18[];
@@ -753,7 +791,36 @@ INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80019844);
 
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_800199B8);
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80019CA4);
+void SetDispMask(s32);
+void func_800223A0(s32);
+void func_800222B8(s32, s32);
+void func_8001F158(s16);
+
+/* Advance the display startup sequence and reset the task state. */
+void func_80019CA4(void) {
+    STask *task = D_1F8001D4;
+    u16 state = task->unk4A;
+
+    switch (state) {
+    case 0:
+        SetDispMask(0);
+        D_1F8001CE = 0;
+        func_800223A0(2);
+        func_800222B8(2, 1);
+        D_1F8001D4->unk4A++;
+        break;
+    case 1:
+        if (D_1F8001CE != 0) {
+            task->unk4A = state + 1;
+            func_8001F158(0);
+        }
+        break;
+    case 2:
+        *(u16 *)((u8 *)task + 0x48) = 4;
+        task->unk4A = 0;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80019D78);
 
