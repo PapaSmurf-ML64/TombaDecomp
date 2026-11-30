@@ -35,5 +35,12 @@ Area overlay. Its own code is in `src/overlays/x04/x04.c`; the code shared by al
 | `func_80128E14` | Select the animation and starting frame from the second table. |
 | `func_8012951C` | Select the animation and starting frame from the third table. |
 | `func_80129570` | Advance the substate or clear the trigger when the scratch count is too high. |
+| `func_8011EC28` | Run the hit reaction on overlap when the second object has variant zero. |
+| `func_8011ED24` | Move the first object by the second object’s velocity on a successful collision check. |
+| `func_80123320` | Update the subtype-zero object and propagate its substate to both child parts. |
+| `func_80123D88` | Update the subtype-zero object and propagate its substate to both child parts. |
+| `func_8012CC78` | Initialize, advance, or release the object according to its state. |
+| `func_8012CF0C` | Initialize, advance, or release the object according to its state. |
+| `func_8012D1C4` | Initialize, advance, or release the object according to its state. |
 
 All other functions in this file are still `INCLUDE_ASM`.

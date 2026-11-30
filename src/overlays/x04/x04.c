@@ -180,7 +180,7 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011E6CC);
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011E78C);
 
 s32 func_80052558(u8 *, u8 *);
-void func_800508E4(u8 *, u8 *);
+s32 func_800508E4(u8 *, u8 *);
 
 /* Run the hit reaction and clear the scratch counter when the object-pair check succeeds. */
 void func_8011E818(u8 *a, u8 *b) {
@@ -204,11 +204,28 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011E978);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011EAF4);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011EC28);
+/* Run the hit reaction on overlap when the second object has variant zero. */
+void func_8011EC28(u8 *a, u8 *b) {
+    if (b[0xC] == 0 && (s16)func_80052558(a, b) != -1) {
+        func_800508E4(a, b);
+        D_1F80019E = 0;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011EC90);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011ED24);
+s32 func_80056284(Obj *, Obj *);
+
+/* Move the first object by the second object's velocity on a successful collision check. */
+void func_8011ED24(Obj *obj, Obj *other) {
+    if ((s16)func_80056284(obj, other)) {
+        Fix32 *x = obj->unk40;
+        s32 delta = other->unk80 * 256;
+        D_1F80019E = 0;
+        x->w += delta;
+        obj->y.w += other->unk82 * 256;
+    }
+}
 
 extern s32 func_800566E4(u8 *obj, u8 *other);
 
@@ -295,7 +312,22 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80122E44);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80123038);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80123320);
+void func_80123394(Obj *);
+void func_801234D8(Obj *);
+
+/* Update the subtype-zero object and propagate its substate to both child parts. */
+void func_80123320(Obj *obj) {
+    if (obj->unk3 == 0) {
+        s32 i;
+        Obj *part;
+        func_80123394(obj);
+        part = obj->unk94;
+        for (i = 1; i < 3; i++, part = part->unk94) {
+            func_801234D8(part);
+            part->unk6 = obj->unk6;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80123394);
 
@@ -312,7 +344,22 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80123A88);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80123C04);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80123D88);
+void func_80123DFC(Obj *);
+void func_801240B0(Obj *);
+
+/* Update the subtype-zero object and propagate its substate to both child parts. */
+void func_80123D88(Obj *obj) {
+    if (obj->unk3 == 0) {
+        s32 i;
+        Obj *part;
+        func_80123DFC(obj);
+        part = obj->unk94;
+        for (i = 1; i < 3; i++, part = part->unk94) {
+            func_801240B0(part);
+            part->unk6 = obj->unk6;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80123DFC);
 
@@ -504,7 +551,26 @@ void func_8012CC6C(Obj *obj) {
     obj->unk4 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012CC78);
+void func_8012CA38(Obj *);
+void func_8001891C(s32 *);
+
+/* Initialize, advance, or release the object according to its state. */
+void func_8012CC78(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_8012CA38(obj);
+        obj->unk4++;
+        break;
+    case 1:
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012CD10);
 
@@ -517,7 +583,25 @@ void func_8012CF00(Obj *obj) {
     obj->unk4 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012CF0C);
+void func_8012CD10(Obj *);
+
+/* Initialize, advance, or release the object according to its state. */
+void func_8012CF0C(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_8012CD10(obj);
+        obj->unk4++;
+        break;
+    case 1:
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012CFA4);
 
@@ -530,7 +614,25 @@ void func_8012D1B8(Obj *obj) {
     obj->unk4 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012D1C4);
+void func_8012CFA4(Obj *);
+
+/* Initialize, advance, or release the object according to its state. */
+void func_8012D1C4(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_8012CFA4(obj);
+        obj->unk4++;
+        break;
+    case 1:
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
 
 extern u8 D_8009C291;
 
