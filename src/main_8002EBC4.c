@@ -512,7 +512,79 @@ void func_800324B4(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_800325C0);
+extern s16 D_800A5478;
+extern u8 D_800A5464;
+void func_80028A74(u8, u8, u8, u8);
+
+/* Follow the player and fade until the object timer expires. */
+void func_800325C0(Obj *obj) {
+    s16 timer;
+    u8 brightness;
+    u8 next_brightness;
+    s16 x;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk24 = (void *)D_8007D2E8[obj->unk3].tbl[obj->unkC];
+        func_800229FC(obj);
+        obj->unk20 = 180;
+        obj->unk6++;
+        /* Fall through to the first update. */
+    case 1:
+        if (obj->unkC == 0 && (D_1F8001F8 & 3) == 0) {
+            func_80028A74(0, 0, 0xFF, 2);
+        }
+        func_80022A50((u8 *)obj);
+        obj->unk20--;
+        obj->unk1 = D_800A5398.unk1;
+        timer = obj->unk20;
+        if (timer > 60) {
+            brightness = obj->unk6B;
+            if (brightness < 0x7F) {
+                next_brightness = brightness + 8;
+            } else {
+                next_brightness = brightness;
+            }
+        } else if (timer < 0) {
+            if (D_800A5478 > 0) {
+                D_800A5398.unk0 = 3;
+            } else {
+                D_800A5398.unk0 = 1;
+            }
+            D_800A5464 = 3;
+            obj->unk6B = 0;
+            obj->unk4 = 2;
+            goto position;
+        } else if (obj->unk6B != 0) {
+            next_brightness = obj->unk6B - 2;
+        } else {
+            next_brightness = 0;
+        }
+        obj->unk6B = next_brightness;
+    position:
+        {
+            s32 player_x = ((s16 *)D_800A5398.unk40)[1];
+            s16 *out = (s16 *)obj->unk40;
+            if (D_800A5398.unk2E & 1) {
+                x = player_x + 4;
+            } else {
+                x = player_x - 4;
+            }
+            out[1] = x;
+        }
+        ((s16 *)&obj->y)[1] = ((s16 *)&D_800A5398.y)[1] - 8;
+        ((s16 *)obj->unk44)[1] = ((s16 *)D_800A5398.unk44)[1];
+        switch (obj->unkC) {
+        case 0:
+            obj->unkF = D_800A5398.unkF + 1;
+            break;
+        case 1:
+            obj->unkF = D_800A5398.unkF - 1;
+            break;
+        }
+        break;
+    }
+}
 
 /* Object that follows the player (state +6: 0 init with a 60-frame timer, 1 run): fades priority +0x6B in/out with the timer, then sticks to the player's position offset by facing. */
 void func_800327D8(Obj *o) {
