@@ -42,5 +42,9 @@ Area overlay. Its own code is in `src/overlays/x04/x04.c`; the code shared by al
 | `func_8012CC78` | Initialize, advance, or release the object according to its state. |
 | `func_8012CF0C` | Initialize, advance, or release the object according to its state. |
 | `func_8012D1C4` | Initialize, advance, or release the object according to its state. |
+| `func_801234EC` | Update the object and propagate its substate to the two distinct child parts. |
+| `func_801240C4` | Run the same update on the object and both child parts. |
+| `func_8012E344` | Enter substate 2 when all five progress flags are set. |
+| `func_8012D980` | Update the task, enter its terminal state, or release it. |
 
 All other functions in this file are still `INCLUDE_ASM`.

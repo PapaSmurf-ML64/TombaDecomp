@@ -336,7 +336,24 @@ void func_801234D8(Obj *obj) {
     obj->unk8C = *(u8 *)&obj->unk90->unk8C;
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_801234EC);
+void func_80123560(Obj *);
+void func_80123A88(Obj *);
+void func_80123C04(Obj *);
+
+/* Update the object and propagate its substate to the two distinct child parts. */
+void func_801234EC(Obj *obj) {
+    if (obj->unk3 == 0) {
+        Obj *part;
+
+        func_80123560(obj);
+        part = obj->unk94;
+        func_80123A88(part);
+        part->unk6 = obj->unk6;
+        part = part->unk94;
+        func_80123C04(part);
+        part->unk6 = obj->unk6;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80123560);
 
@@ -368,7 +385,22 @@ void func_801240B0(Obj *obj) {
     obj->unk8C = *(u8 *)&obj->unk90->unk8C;
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_801240C4);
+void func_80124138(Obj *);
+
+/* Run the same update on the object and both child parts. */
+void func_801240C4(Obj *obj) {
+    if (obj->unk3 == 0) {
+        s32 i;
+        Obj *part;
+
+        func_80124138(obj);
+        part = obj->unk94;
+        for (i = 1; i < 3; i++, part = part->unk94) {
+            func_80124138(part);
+            part->unk6 = obj->unk6;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80124138);
 
@@ -656,7 +688,23 @@ void func_8012D974(Obj *obj) {
     obj->unk4 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012D980);
+void func_8012D804(Obj *);
+
+/* Update the task, enter its terminal state, or release it. */
+void func_8012D980(Obj *obj) {
+    switch (obj->unk4) {
+    case 1:
+        func_8012D804(obj);
+        break;
+    case 2:
+    case 0:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012DA00);
 
@@ -692,7 +740,27 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012E0A4);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012E0C4);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012E344);
+extern u8 D_8009C144, D_8009C28C[];
+
+/* Enter substate 2 when all five progress flags are set. */
+void func_8012E344(Obj *obj) {
+    s16 i;
+
+    if (obj->unk6 != 0) {
+        return;
+    }
+    obj->unk5 = 0;
+    obj->unk6 = 0;
+    if (D_8009C144 == 0xFF) {
+        return;
+    }
+    for (i = 0; i < 5; i++) {
+        if (!D_8009C28C[i]) {
+            return;
+        }
+    }
+    obj->unk5 = 2;
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012E3BC);
 
