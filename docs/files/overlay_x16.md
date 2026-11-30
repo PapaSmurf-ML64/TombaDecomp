@@ -7,6 +7,7 @@ Area overlay. Its own code is in `src/overlays/x16/x16.c`; the code shared by al
 | Function | What it does |
 |---|---|
 | `func_801161A8` | Return immediately. |
+| `func_801161B0` | Set the player mode or adjust the player coordinate by one. |
 | `func_80116240` | Set the object's state to 3. |
 | `func_8011624C` | Advance, update or release the object. |
 | `func_801164CC` | Return immediately. |
@@ -18,5 +19,6 @@ Area overlay. Its own code is in `src/overlays/x16/x16.c`; the code shared by al
 | `func_801167F0` | Advance state and clear both substates. |
 | `func_80116CE8` | Set the object's state to 3. |
 | `func_80117084` | Limit the player value and activate the object's substate when triggered. |
+| `func_801170D0` | Check the trigger or run the active substate. |
 
 All other functions in this file are still `INCLUDE_ASM`.

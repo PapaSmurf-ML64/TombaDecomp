@@ -33,7 +33,26 @@ INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_801160A0);
 void func_801161A8(void) {
 }
 
-INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_801161B0);
+extern u8 D_800A5440;
+extern s16 *D_800A53DC;
+
+/* Set the player mode or adjust the player coordinate by one. */
+void func_801161B0(Obj *obj) {
+    /* Preserve the retail leaf function's stack frame. */
+    u8 frame[16];
+
+    switch (obj->unk6) {
+    case 0:
+        D_800A5440 = 8;
+        break;
+    case 1:
+        D_800A53DC[1]--;
+        break;
+    case 2:
+        D_800A53DC[1]++;
+        break;
+    }
+}
 
 /* Set the object's state to 3. */
 void func_80116240(Obj *obj) {
@@ -152,10 +171,7 @@ INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80116FFC);
 
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_8011700C);
 
-/* Limit the player value and activate the object's substate when triggered. */
-void func_80117084(Obj *obj) {
-    /* Preserve the retail leaf function's stack frame. */
-    u8 frame[1];
+static inline void clamp_player_and_check_trigger(Obj *obj) {
     s16 bound = obj->unk40->h.i;
     s16 *value = D_800A53D8;
 
@@ -168,7 +184,27 @@ void func_80117084(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_801170D0);
+/* Limit the player value and activate the object's substate when triggered. */
+void func_80117084(Obj *obj) {
+    /* Preserve the retail leaf function's stack frame. */
+    u8 frame[1];
+
+    clamp_player_and_check_trigger(obj);
+}
+
+void func_80116E90(Obj *obj);
+
+/* Check the trigger or run the active substate. */
+void func_801170D0(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        clamp_player_and_check_trigger(obj);
+        break;
+    case 1:
+        func_80116E90(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80117154);
 
