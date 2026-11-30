@@ -319,7 +319,20 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80120BC0);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80120DAC);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80120E30);
+typedef struct {
+    u8 pad[0xB4];
+    Obj *parts[6];
+} X00PartController;
+
+/* Enter state 2 on the six objects referenced by the controller. */
+void func_80120E30(X00PartController *controller) {
+    controller->parts[0]->unk4 = 2;
+    controller->parts[1]->unk4 = 2;
+    controller->parts[2]->unk4 = 2;
+    controller->parts[3]->unk4 = 2;
+    controller->parts[4]->unk4 = 2;
+    controller->parts[5]->unk4 = 2;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80120E78);
 
@@ -347,7 +360,15 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80121A74);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80121C00);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80121CD4);
+extern u16 D_8009BCCA, D_8009BCEA;
+extern u8 D_8009C10D;
+
+/* Set the timer when the area and progress conditions hold. */
+void func_80121CD4(Obj *obj) {
+    if (D_8009BCCA == 3 && D_8009C10D == 0xFF && D_8009BCEA == 0) {
+        obj->unk20 = 0x8C;
+    }
+}
 
 void func_800EDEBC(Obj *, s32);
 
@@ -535,7 +556,31 @@ void func_8012608C(Obj *obj, Obj *other) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_801260C0);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_801262AC);
+s32 func_80056F94(u8 *, u8 *);
+
+/* On overlap, update the linked objects and trigger the second object's state. */
+void func_801262AC(void *a, void *b) {
+    Obj *obj = a;
+    Obj *other = b;
+
+    if ((s16)func_80056F94(a, b)) {
+        Obj *parent = obj->unk90;
+        Obj *child = obj->unk94;
+
+        obj->unk6A = 1;
+        obj->unk69 = 2;
+        parent->unk69 = 2;
+        child->unk69 = 2;
+        obj->unk0 = 2;
+        parent->unk0 = 2;
+        child->unk0 = 2;
+        other->unk0 = 4;
+        other->unk4 = 2;
+        other->unk5 = 1;
+        other->unk6 = 0;
+        D_1F80019E = 0;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80126330);
 
