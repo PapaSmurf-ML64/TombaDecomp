@@ -1291,7 +1291,43 @@ s32 func_800566E4(u8 *a, u8 *b) {
     return 2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80056804);
+/* Resolve depth overlap on either side and report the applied contact. */
+s32 func_80056804(u8 *a, u8 *b) {
+    s32 x_offset, z_offset;
+    s32 dz;
+    u16 bz;
+
+    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
+        return 0;
+    }
+    if (A16(a, 0x2E) & 1) {
+        x_offset = A16(a, 0x6C);
+    } else {
+        x_offset = A16(a, 0x6E) - A16(a, 0x6C);
+    }
+    if ((u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) + (A16(b, 0x6C) + x_offset)) > S16(b, 0x6E) + S16(a, 0x6E)) {
+        return 0;
+    }
+    dz = A16(a, 0x16) - (bz = A16(b, 0x16));
+    z_offset = A16(b, 0x70) + (A16(a, 0x72) - A16(a, 0x70));
+    if ((u16)(dz + z_offset) > S16(a, 0x72) + S16(b, 0x72)) {
+        return 0;
+    }
+    if ((s16)dz <= 0) {
+        if (a[0x9C] & 1) {
+            return 0;
+        }
+        A16(a, 0x16) = bz - z_offset;
+        A16(a, 0x14) = 0;
+        a[0x69] = 1;
+        return 1;
+    }
+    if (a[0x1C] == 2 && A16(a, 4) == 0x102) {
+        return 0;
+    }
+    A16(a, 0x16) = A16(b, 0x16) + (A16(a, 0x70) + (A16(b, 0x72) - A16(b, 0x70)));
+    return 3;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80056970);
 
