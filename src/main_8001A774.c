@@ -301,7 +301,18 @@ s32 func_8001FF28(s32 id)
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001FFE8);
+/* Play the sound and return its allocated channel. */
+s32 func_8001FFE8(s32 id) {
+    s32 channel = func_8001FF28(id);
+
+    if (channel == -1) {
+        return -1;
+    }
+    if (func_80020EEC((u16)id & 0x3FF, channel) != -1) {
+        D_800A3030[channel] = id;
+    }
+    return channel;
+}
 
 /* Play sound id with param a (command 0x8000|a, then 0x400|id); returns channel or -1. */
 s32 func_80020058(s32 id, s32 arg)
