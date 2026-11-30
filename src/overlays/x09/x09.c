@@ -285,7 +285,15 @@ s16 func_80120814(void *obj, s32 x, s32 y, s32 mode) {
     return func_80043B3C(obj, column, (s16)y);
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80120884);
+s16 func_80044B0C(void *, s32, s32, s32);
+
+/* Select the collision stream and pass its mode to the probe. */
+s16 func_80120884(void *obj, s32 x, s32 y, s32 mode) {
+    s16 column = (s16)x;
+    D_1F800278 = func_80042610(column, (u8)mode);
+    /* The explicit mask keeps GCC from sharing the first call's byte conversion. */
+    return func_80044B0C(obj, column, (s16)y, mode & 0xFF);
+}
 
 s16 func_8004339C(void *, s32, s32);
 
