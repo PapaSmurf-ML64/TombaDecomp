@@ -6,10 +6,28 @@ Area overlay. Its own code is in `src/overlays/x04/x04.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_8011E868` | Run the object-pair handler after clearing the second object flag. |
+| `func_8011ED98` | Clear the scratch counter on a successful object-pair check. |
+| `func_801234D8` | Copy the parent’s low rotation byte into the object. |
+| `func_801240B0` | Copy the parent’s low rotation byte into the object. |
+| `func_80128B8C` | Run the object update in substates 0 and 1. |
+| `func_80128E68` | Advance substate 5 when triggered. |
 | `func_8012CC64` | Return immediately. |
+| `func_8012CC6C` | Set the object state to 3. |
 | `func_8012CEF8` | Return immediately. |
+| `func_8012CF00` | Set the object state to 3. |
 | `func_8012D1B0` | Return immediately. |
+| `func_8012D1B8` | Set the object state to 3. |
+| `func_8012D25C` | Clear the progress flag. |
+| `func_8012D974` | Set the object state to 3. |
 | `func_8012DAC4` | Return immediately. |
+| `func_8012DACC` | Set the object state to 3. |
 | `func_8012DCCC` | Return immediately. |
+| `func_8012DCD4` | Set the object state to 3. |
+| `func_8012E600` | Set the object state to 3. |
+| `func_8012E7A0` | Advance the state and clear both substates. |
+| `func_8012E910` | Run the object update while substate 5 is zero. |
+| `func_8012E940` | Set the object state to 3. |
+| `func_8012EC84` | Run the object update. |
 
 All other functions in this file are still `INCLUDE_ASM`.
