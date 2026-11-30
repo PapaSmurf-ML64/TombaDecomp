@@ -187,7 +187,7 @@ void func_8011D23C(Obj *obj, Obj *other) {
 }
 
 s32 func_80052624(u8 *, u8 *);
-void func_800508E4(u8 *, u8 *);
+s32 func_800508E4(u8 *, u8 *);
 extern s16 D_1F80019E;
 
 /* Run the hit reaction and clear the scratch counter when the object-pair check succeeds. */
@@ -198,7 +198,25 @@ void func_8011D25C(u8 *a, u8 *b) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011D2AC);
+s32 func_80059514(u8 *, u8 *);
+extern s16 D_1F8003BC;
+extern Obj *D_1F8003C0;
+
+/* Record the collision offset and mark the second object on contact. */
+void func_8011D2AC(Obj *obj, Obj *other) {
+    other->unk6A = 0;
+    if ((s16)func_80059514((u8 *)obj, (u8 *)other)) {
+        u16 offset;
+        obj->unk9E = 4;
+        offset = D_1F8003BC;
+        obj->unkBA = 0;
+        obj->unk7E = 0;
+        obj->unkB8 = offset;
+        other->unk6A = 1;
+        D_1F80019E = 0;
+        D_1F8003C0 = other;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011D320);
 
@@ -298,7 +316,22 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80120ECC);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_801210A4);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_801211D8);
+void func_8012124C(Obj *);
+void func_80121390(Obj *);
+
+/* Update the subtype-zero object and propagate its substate to both child parts. */
+void func_801211D8(Obj *obj) {
+    if (obj->unk3 == 0) {
+        s32 i;
+        Obj *part;
+        func_8012124C(obj);
+        part = obj->unk94;
+        for (i = 1; i < 3; i++, part = part->unk94) {
+            func_80121390(part);
+            part->unk6 = obj->unk6;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012124C);
 
@@ -321,7 +354,22 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012184C);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_801219C8);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80121B24);
+void func_80121B98(Obj *);
+void func_80121E4C(Obj *);
+
+/* Update the subtype-zero object and propagate its substate to both child parts. */
+void func_80121B24(Obj *obj) {
+    if (obj->unk3 == 0) {
+        s32 i;
+        Obj *part;
+        func_80121B98(obj);
+        part = obj->unk94;
+        for (i = 1; i < 3; i++, part = part->unk94) {
+            func_80121E4C(part);
+            part->unk6 = obj->unk6;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80121B98);
 
@@ -508,7 +556,23 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012CB78);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012CC04);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012D14C);
+extern u8 D_8009C113, D_8009C334;
+void func_8012CC04(Obj *);
+
+/* Wait for both progress conditions before activating the substate. */
+void func_8012D14C(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        if (D_8009C113 == 1 && D_8009C334 == 0) {
+            obj->unk5 = 1;
+            obj->unk6 = 0;
+        }
+        break;
+    case 1:
+        func_8012CC04(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012D1C0);
 

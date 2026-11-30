@@ -33,5 +33,9 @@ Area overlay. Its own code is in `src/overlays/x10/x10.c`; the code shared by al
 | `func_8011E91C` | Choose the next substate and reset the secondary substate for state 10. |
 | `func_801250CC` | Select the animation and its starting frame for the object subtype. |
 | `func_8012DFF8` | Wait for the progress flag or run the active substate. |
+| `func_8011D2AC` | Record the collision offset and mark the second object on contact. |
+| `func_8012D14C` | Wait for both progress conditions before activating the substate. |
+| `func_801211D8` | Update the subtype-zero object and propagate its substate to both child parts. |
+| `func_80121B24` | Update the subtype-zero object and propagate its substate to both child parts. |
 
 All other functions in this file are still `INCLUDE_ASM`.
