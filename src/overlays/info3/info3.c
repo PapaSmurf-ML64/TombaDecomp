@@ -498,7 +498,7 @@ INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800ED760);
 /* Event sub-state: once game-state byte 2 is set, lock the game for 200
    frames (probably a cutscene) with func_8001E31C(0x4F, 0); then unlock and
    restore the player. */
-void func_800ED8F0(Obj *obj) {
+static inline void run_timed_menu_event(Obj *obj) {
     switch (obj->unk6) {
     case 0:
         if (D_8009BCA0.unk2 != 0) {
@@ -526,6 +526,10 @@ void func_800ED8F0(Obj *obj) {
     }
 }
 
+void func_800ED8F0(Obj *obj) {
+    run_timed_menu_event(obj);
+}
+
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800ED9E8);
 
 /* Trigger area: {x0, y0, x1, y1, a, b}. */
@@ -541,6 +545,7 @@ extern s16 D_800A548A;
 
 /* NONMATCHING notes: player-in-area check (4 areas D_800EE0FC by x band, y in [-0x4B0,-0x384]); range-fail branch is bnez+j in the original and registers are shifted (py a3, px a2). */
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EDC18);
+s32 func_800EDC18(void);
 
 extern u8 D_8009C15B;
 extern u8 D_8009C189;
@@ -549,7 +554,7 @@ extern u8 D_8009C189;
 void func_800EDD58(Obj *obj) {
     u8 next;
 
-    if ((s16)func_800EDC18(obj) != 0) {
+    if ((s16)func_800EDC18() != 0) {
         next = 3;
     } else if (D_8009C15B != 0xFF) {
         next = 2;
@@ -562,7 +567,41 @@ void func_800EDD58(Obj *obj) {
     obj->unk6 = 0;
 }
 
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EDDBC);
+void func_800ED760(Obj *);
+void func_800ED9E8(Obj *);
+
+/* Select the menu update, including the timed event that locks player control. */
+void func_800EDDBC(Obj *obj) {
+    s32 enabled = 1;
+
+    switch (obj->unk5) {
+    case 0: {
+        u8 next;
+
+        if ((s16)func_800EDC18() != 0) {
+            next = 3;
+        } else if (D_8009C15B != 0xFF) {
+            next = 2;
+        } else if (D_8009C189 == enabled) {
+            next = enabled;
+        } else {
+            break;
+        }
+        obj->unk5 = next;
+        obj->unk6 = 0;
+        break;
+    }
+    case 1:
+        func_800ED760(obj);
+        break;
+    case 2:
+        run_timed_menu_event(obj);
+        break;
+    case 3:
+        func_800ED9E8(obj);
+        break;
+    }
+}
 
 /* Menu task: 0 = init (func_800ED5AC), 1 = update (func_800EDDBC),
    2 = close, 3 = free. */
