@@ -39,5 +39,7 @@ Area overlay. Its own code is in `src/overlays/x10/x10.c`; the code shared by al
 | `func_80121B24` | Update the subtype-zero object and propagate its substate to both child parts. |
 | `func_801213A4` | Update the object and propagate its substate to the two distinct child parts. |
 | `func_80121E60` | Run the same update on the object and both child parts. |
+| `func_8012CB78` | Advance, run, close, or release the event object. |
+| `func_8012C8F8` | Initialize and advance the object, or close and release it. |
 
 All other functions in this file are still `INCLUDE_ASM`.

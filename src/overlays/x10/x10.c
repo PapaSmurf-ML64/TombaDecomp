@@ -571,7 +571,25 @@ void func_8012C8EC(Obj *obj) {
     obj->unk4 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012C8F8);
+void func_8012C6D8(Obj *);
+
+/* Initialize and advance the object, or close and release it. */
+void func_8012C8F8(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_8012C6D8(obj);
+        obj->unk4++;
+        break;
+    case 1:
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
 
 /* Return immediately. */
 void func_8012C990(void) {
@@ -584,7 +602,27 @@ void func_8012CB6C(Obj *obj) {
     obj->unk4 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012CB78);
+void func_8012C998(Obj *);
+
+/* Advance, run, close, or release the event object. */
+void func_8012CB78(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        obj->unk4 = state + 1;
+        break;
+    case 1:
+        func_8012C998(obj);
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012CC04);
 
