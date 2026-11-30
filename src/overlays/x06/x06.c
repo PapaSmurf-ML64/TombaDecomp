@@ -111,7 +111,36 @@ INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011AAF4);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011ABF4);
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011AD80);
+void func_8003FDD4(Obj *);
+s32 func_8011DF14(Obj *);
+void func_8001887C(void *);
+extern u8 D_8007DD88[];
+extern void (*D_8007DE28[])(Obj *);
+
+/* Initialize, animate, dispatch, or release the item according to its state. */
+void func_8011AD80(Obj *obj) {
+    switch (obj->unk4) {
+    case 0: {
+        u8 state;
+        func_8003FDD4(obj);
+        state = obj->unk4;
+        obj->unk0 = 2;
+        obj->unk4 = state + 1;
+        break;
+    }
+    case 1:
+        if (func_8011DF14(obj)) {
+            func_80022A50(obj);
+        }
+        break;
+    case 2:
+        D_8007DE28[D_8007DD88[obj->unk3]](obj);
+        break;
+    case 3:
+        func_8001887C(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011AE68);
 
