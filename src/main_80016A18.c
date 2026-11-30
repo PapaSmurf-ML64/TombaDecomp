@@ -394,7 +394,35 @@ void func_800180C4(void) { memset(D_800A38B8, 0, 0x84); }
 /* Clear D_800B00F8 (0x16C bytes). */
 void func_800180F0(void) { memset(D_800B00F8, 0, 0x16C); }
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_8001811C);
+extern void *D_800A37D0[], *D_800A5858[];
+extern u8 D_800A40D4[];
+extern void **D_1F800270;
+extern short D_1F80025A;
+
+/* Clear the 10-entry object pool and initialize both free lists. */
+void func_8001811C(void) {
+    s32 i = 0;
+    u8 *obj = D_800A3D08;
+    for (; i < 10; i++, obj += 0x6C) {
+        memset(obj, 0, 0x6C);
+    }
+
+    {
+        u8 *tail = D_800A40D4;
+        D_1F800214 = D_800A37D0;
+        for (i = 0; i < 10; i++) {
+            tail[0x1C] = 7;
+            *--D_1F800214 = tail;
+            tail -= 0x6C;
+        }
+    }
+
+    D_1F80023C = 10;
+    D_1F80022C = D_800A5858;
+    D_1F800270 = D_800A5858;
+    D_1F80025A = 0;
+    D_1F800240 = 0;
+}
 
 /* Clear D_800B0770 (0x68 bytes). */
 void func_800181F0(void) { memset(D_800B0770, 0, 0x68); }
