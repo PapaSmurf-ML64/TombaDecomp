@@ -201,7 +201,30 @@ void func_8001F5D0(SndBuf *b, s16 x, s16 y, s16 z, s32 w)
     b->unk22 = w;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001F634);
+void DecDCTReset(s32 mode);
+void DecDCToutCallback(void (*callback)(void));
+s32 CdMix(void *mix);
+void StSetRing(void *buffer, s32 size);
+void StSetStream(s32 mode, s32 start, s32 end, void (*before)(void), void (*after)(void));
+s32 CdRead2(s32 mode);
+extern u8 D_80077754[], D_800D7188[];
+void func_8001F4D4(void);
+
+/* Configure the movie decoder and start reading from the supplied disc location. */
+void func_8001F634(void *location) {
+    register s32 read_mode; /* Keep the mode in a saved register across retries. */
+
+    DecDCTReset(0);
+    DecDCToutCallback(func_8001F4D4);
+    CdMix(D_80077754);
+    StSetRing(D_800D7188, 0x20);
+    StSetStream(0, 1, -1, 0, 0);
+    while (!CdControl(2, location, 0)) {
+    }
+    read_mode = 0x1C0;
+    while (!CdRead2(read_mode)) {
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001F6D4);
 
