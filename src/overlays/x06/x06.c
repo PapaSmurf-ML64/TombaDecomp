@@ -91,7 +91,35 @@ INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80119A8C);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80119BCC);
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011A238);
+void func_80022C08(Obj *, s32);
+void func_800187D4(Obj *);
+
+/* Initialize the task, advance its animation, or release it. */
+void func_8011A238(Obj *obj) {
+    switch (obj->unk4) {
+    case 0: {
+        u8 next;
+        u16 direction;
+
+        obj->unk0 = 2;
+        next = obj->unk4 + 1;
+        direction = obj->unk2E;
+        obj->unk84 = 0;
+        obj->unk8C = 0;
+        obj->unk88 = direction * 256;
+        obj->unk4 = next;
+        break;
+    }
+    case 1:
+        func_80022C08(obj, 0x80);
+        break;
+    case 2:
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011A2D4);
 
