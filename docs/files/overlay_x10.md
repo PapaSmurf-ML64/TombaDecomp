@@ -28,5 +28,10 @@ Area overlay. Its own code is in `src/overlays/x10/x10.c`; the code shared by al
 | `func_8012E058` | Set the object state to 3. |
 | `func_8012E1EC` | Return immediately. |
 | `func_8012E1F4` | Set the object state to 3. |
+| `func_8011D25C` | Run the hit reaction and clear the scratch counter when the object-pair check succeeds. |
+| `func_8011E8D4` | Run the hit reaction when the object-pair check succeeds. |
+| `func_8011E91C` | Choose the next substate and reset the secondary substate for state 10. |
+| `func_801250CC` | Select the animation and its starting frame for the object subtype. |
+| `func_8012DFF8` | Wait for the progress flag or run the active substate. |
 
 All other functions in this file are still `INCLUDE_ASM`.

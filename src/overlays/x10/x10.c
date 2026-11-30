@@ -1,4 +1,5 @@
 #include "common.h"
+#include "agentS_obj.h"
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80115930);
 
@@ -185,7 +186,17 @@ void func_8011D23C(Obj *obj, Obj *other) {
     func_80051A18(obj, other);
 }
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011D25C);
+s32 func_80052624(u8 *, u8 *);
+void func_800508E4(u8 *, u8 *);
+extern s16 D_1F80019E;
+
+/* Run the hit reaction and clear the scratch counter when the object-pair check succeeds. */
+void func_8011D25C(u8 *a, u8 *b) {
+    if ((s16)func_80052624(a, b) >= 0) {
+        func_800508E4(a, b);
+        D_1F80019E = 0;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011D2AC);
 
@@ -213,9 +224,31 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011E37C);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011E838);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011E8D4);
+s32 func_80052558(u8 *, u8 *);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011E91C);
+/* Run the hit reaction when the object-pair check succeeds. */
+void func_8011E8D4(u8 *a, u8 *b) {
+    if ((s16)func_80052558(a, b) >= 0) {
+        func_800508E4(a, b);
+    }
+}
+
+/* Choose the next substate and reset the secondary substate for state 10. */
+void func_8011E91C(Obj *obj) {
+    u8 state = obj->unk5;
+    u8 next;
+
+    if (state == 4 || state == 0x41) {
+        next = 0x41;
+    } else if (state == 10) {
+        obj->unk5 = 4;
+        obj->unk6 = 3;
+        return;
+    } else {
+        next = 0x3F;
+    }
+    obj->unk5 = next;
+}
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011E964);
 
@@ -353,7 +386,13 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80124E00);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80124F70);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_801250CC);
+extern SAnimSet D_8012E6E4[];
+
+/* Select the animation and its starting frame for the object subtype. */
+void func_801250CC(Obj *obj, s16 anim, s16 frame) {
+    obj->unk24 = D_8012E6E4[obj->unk3].anims[anim];
+    func_80022A24(obj, frame);
+}
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80125120);
 
@@ -524,7 +563,21 @@ void func_8012DE9C(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012DEC0);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012DFF8);
+void func_8012DEC0(Obj *obj);
+/* Wait for the progress flag or run the active substate. */
+void func_8012DFF8(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        if (D_8009C187 == 0) {
+            obj->unk5 = 1;
+            obj->unk6 = 0;
+        }
+        break;
+    case 1:
+        func_8012DEC0(obj);
+        break;
+    }
+}
 
 /* Set the object state to 3. */
 void func_8012E058(Obj *obj) {
