@@ -342,7 +342,24 @@ void func_80121390(Obj *obj) {
     obj->unk8C = *(u8 *)&obj->unk90->unk8C;
 }
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_801213A4);
+void func_80121418(Obj *);
+void func_8012184C(Obj *);
+void func_801219C8(Obj *);
+
+/* Update the object and propagate its substate to the two distinct child parts. */
+void func_801213A4(Obj *obj) {
+    if (obj->unk3 == 0) {
+        Obj *part;
+
+        func_80121418(obj);
+        part = obj->unk94;
+        func_8012184C(part);
+        part->unk6 = obj->unk6;
+        part = part->unk94;
+        func_801219C8(part);
+        part->unk6 = obj->unk6;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80121418);
 
@@ -384,7 +401,22 @@ void func_80121E4C(Obj *obj) {
     obj->unk8C = *(u8 *)&obj->unk90->unk8C;
 }
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80121E60);
+void func_80121ED4(Obj *);
+
+/* Run the same update on the object and both child parts. */
+void func_80121E60(Obj *obj) {
+    if (obj->unk3 == 0) {
+        s32 i;
+        Obj *part;
+
+        func_80121ED4(obj);
+        part = obj->unk94;
+        for (i = 1; i < 3; i++, part = part->unk94) {
+            func_80121ED4(part);
+            part->unk6 = obj->unk6;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80121ED4);
 

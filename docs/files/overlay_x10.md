@@ -37,5 +37,7 @@ Area overlay. Its own code is in `src/overlays/x10/x10.c`; the code shared by al
 | `func_8012D14C` | Wait for both progress conditions before activating the substate. |
 | `func_801211D8` | Update the subtype-zero object and propagate its substate to both child parts. |
 | `func_80121B24` | Update the subtype-zero object and propagate its substate to both child parts. |
+| `func_801213A4` | Update the object and propagate its substate to the two distinct child parts. |
+| `func_80121E60` | Run the same update on the object and both child parts. |
 
 All other functions in this file are still `INCLUDE_ASM`.
