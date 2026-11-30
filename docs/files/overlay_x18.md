@@ -13,5 +13,6 @@ Area overlay. Its own code is in `src/overlays/x18/x18.c`; the code shared by al
 | `func_80116730` | Set the object's state to 3. |
 | `func_8011673C` | Initialize the object, advance its state or release it. |
 | `func_80116A9C` | Change the animation using the second table. |
+| `func_801169AC` | Initialize the task and set two progress flags, advance its closing state, or free it. |
 
 All other functions in this file are still `INCLUDE_ASM`.

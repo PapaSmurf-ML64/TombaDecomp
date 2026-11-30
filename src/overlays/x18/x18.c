@@ -102,7 +102,37 @@ INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801167D4);
 
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80116814);
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801169AC);
+void func_801167D4(Obj *obj);
+extern u8 D_8009C17E, D_8009C180;
+extern u8 D_8009C341, D_8009C342;
+
+/* Initialize the task and set two progress flags, or advance its closing state. */
+void func_801169AC(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_801167D4(obj);
+        if (D_8009C17E == 0xFF) {
+            D_8009C341 = 1;
+        } else {
+            D_8009C341 = 0;
+        }
+        if (D_8009C180 == 0xFF) {
+            D_8009C342 = 1;
+        } else {
+            D_8009C342 = 0;
+        }
+        obj->unk4++;
+        break;
+    case 1:
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
 
 /* Update the starting frame when the requested animation changes. */
 void func_80116A9C(Obj *obj, s16 animation, s16 frame) {
