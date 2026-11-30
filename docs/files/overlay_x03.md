@@ -38,5 +38,9 @@ Area overlay. Its own code is in `src/overlays/x03/x03.c`; the code shared by al
 | `func_801333D0` | Initialize, advance, or release the object according to its state. |
 | `func_8013368C` | Initialize, advance, or release the object according to its state. |
 | `func_80133980` | Initialize, advance, or release the object according to its state. |
+| `func_8012A92C` | Advance on contact or initialize the active substate when progress is complete. |
+| `func_80128498` | Select the update for the current substate. |
+| `func_80128514` | Select the update for the current substate. |
+| `func_80128900` | Select the update for the current substate. |
 
 All other functions in this file are still `INCLUDE_ASM`.

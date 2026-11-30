@@ -462,15 +462,63 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80128148);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_801282F0);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80128498);
+void func_80127D6C(Obj *);
+void func_80128148(Obj *);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80128514);
+/* Select the update for the current substate. */
+void func_80128498(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        func_80127D6C(obj);
+        break;
+    case 1:
+        func_80022A50(obj);
+        break;
+    case 2:
+        func_80128148(obj);
+        break;
+    }
+}
+
+void func_80127F58(Obj *);
+void func_801282F0(Obj *);
+
+/* Select the update for the current substate. */
+void func_80128514(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        func_80127F58(obj);
+        break;
+    case 1:
+        func_80022A50(obj);
+        break;
+    case 2:
+        func_801282F0(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80128590);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80128780);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80128900);
+void func_80128590(Obj *);
+void func_80128780(Obj *);
+
+/* Select the update for the current substate. */
+void func_80128900(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        func_80022A50(obj);
+        break;
+    case 1:
+        func_80128590(obj);
+        break;
+    case 2:
+        func_80128780(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012897C);
 
@@ -506,7 +554,19 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012A634);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012A7A4);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012A92C);
+extern u8 D_8009C1C5;
+
+/* Advance on contact or initialize the active substate when progress is complete. */
+void func_8012A92C(Obj *obj) {
+    if (obj->unk68) {
+        obj->unk5++;
+    }
+    if (D_8009C1C5 == 0xFF && obj->unk5 == 0) {
+        obj->unk88 = 1;
+        obj->unk5 = 1;
+        obj->unk6 = 0x46;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012A98C);
 
