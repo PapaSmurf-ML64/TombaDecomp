@@ -232,7 +232,45 @@ void func_8001758C(void)
     func_8001821C();
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80017614);
+extern u8 D_800B0528[], D_800B3184[];
+extern void *D_800A5858[];
+extern void **D_1F80025C, **D_1F800274, **D_1F800270;
+extern s16 D_1F80024E, D_1F800258, D_1F80025A;
+
+/* Initialize the pools and clear the counters for both display buffers. */
+void func_80017614(void)
+{
+    void **pool = D_800A5858;
+
+    D_1F800218 = (void **)D_800B0528;
+    D_1F80025C = (void **)D_800B0528;
+    D_1F80021C = (void **)D_800A5970;
+    D_1F800260 = (void **)D_800A5970;
+    D_1F800220 = D_800B0680;
+    D_1F800264 = D_800B0680;
+    D_1F800224 = D_800B0470;
+    D_1F800268 = D_800B0470;
+    D_1F800230 = (void **)D_800B3184;
+    D_1F800274 = (void **)D_800B3184;
+    D_1F800228 = D_800B04F0;
+    D_1F80026C = D_800B04F0;
+    D_1F80024E = 0;
+    D_1F800244 = 0;
+    D_1F800250 = 0;
+    D_1F800246 = 0;
+    D_1F800252 = 0;
+    D_1F80024A = 0;
+    D_1F800254 = 0;
+    D_1F80024C = 0;
+    D_1F800258 = 0;
+    D_1F800242 = 0;
+    D_1F800256 = 0;
+    D_1F800248 = 0;
+    D_1F80022C = pool;
+    D_1F800270 = pool;
+    D_1F80025A = 0;
+    D_1F800240 = 0;
+}
 
 extern short D_1F8000EA, D_1F8000EE, D_1F8000E2, D_1F8000E6, D_1F8000F6;
 extern int D_1F800200;
@@ -280,9 +318,6 @@ void func_80017CCC(void)
 }
 
 extern u8 D_800B07D8[4][0xEC];
-extern u8 D_800B0528[];
-extern void **D_1F80025C;
-extern short D_1F80024E;
 /* Init pool 0x1F800204: 4 objects of 0xEC bytes at D_800B07D8 (type byte 1); reset the 0x1F800218 list. */
 void func_80017D70(void)
 {
@@ -353,9 +388,7 @@ void func_80017F88(void)
 }
 
 extern u8 D_800B0B88[45][0xD4];
-extern u8 D_800A55C4[], D_800B3184[];
-extern void **D_1F800274;
-extern short D_1F800258;
+extern u8 D_800A55C4[];
 extern void func_80018E58(void);
 /* Init pool 0x1F80020C: 45 objects of 0xD4 bytes at D_800B0B88 (type byte 8); reset the 0x1F800230 list. */
 void func_80017FB8(void)
@@ -394,10 +427,8 @@ void func_800180C4(void) { memset(D_800A38B8, 0, 0x84); }
 /* Clear D_800B00F8 (0x16C bytes). */
 void func_800180F0(void) { memset(D_800B00F8, 0, 0x16C); }
 
-extern void *D_800A37D0[], *D_800A5858[];
+extern void *D_800A37D0[];
 extern u8 D_800A40D4[];
-extern void **D_1F800270;
-extern short D_1F80025A;
 
 /* Clear the 10-entry object pool and initialize both free lists. */
 void func_8001811C(void) {
