@@ -283,7 +283,31 @@ void func_8011F5C4(void *model, void *ot) {
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011F650);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011F710);
+s16 func_80051284(void *, void *);
+extern u8 D_8009C132;
+
+/* Link the objects and trigger the contact effect when the progress flag permits. */
+void func_8011F710(Obj *obj, Obj *other) {
+    s16 hit = func_80051284(obj, other);
+    u8 progress;
+
+    if (hit == 0) {
+        return;
+    }
+    progress = D_8009C132;
+    if (progress != 1 || hit >= 3 || obj->unkAC != progress) {
+        return;
+    }
+    other->unk0 = 2;
+    other->unk4 = 2;
+    other->unk5 = 0;
+    other->unk6 = 0;
+    other->unk69 = 0;
+    other->unkF = obj->unkF + 1;
+    *(Obj **)((u8 *)obj + 0xE4) = other;
+    obj->unkAC = 2;
+    func_800224FC(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011F7C0);
 
@@ -307,10 +331,16 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80120608);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80120708);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80120778);
-
 extern u16 *D_1F800278;
 u16 *func_80042610(s16, u8);
+s16 func_80043740(void *, s32, s32, s32);
+
+/* Select the collision stream and probe using the supplied mode and flag. */
+s16 func_80120778(Obj *obj, s16 x, s16 y, s32 flag, u8 mode) {
+    D_1F800278 = func_80042610(x, mode);
+    return (s16)func_80043740(obj, x, y, (s16)((mode << 8) | (flag & 1)));
+}
+
 s16 func_80043B3C(void *, s32, s32);
 
 /* Select the collision stream and run the probe. */
@@ -488,7 +518,30 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8012843C);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8012868C);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_801287FC);
+void func_8012868C(Obj *);
+void func_8012843C(Obj *);
+void func_8001872C(Obj *);
+
+/* Initialize, update, advance, or release the object. */
+void func_801287FC(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        func_8012868C(obj);
+        break;
+    case 1:
+        func_80022E44(obj);
+        func_8012843C(obj);
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_801288A4);
 

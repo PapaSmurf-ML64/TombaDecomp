@@ -18,5 +18,8 @@ Area overlay. Its own code is in `src/overlays/x09/x09.c`. The area overlays als
 | `func_80128EAC` | Set object state to 3. | matched |
 | `func_80129A28` | Run the object update. | matched |
 | `func_80129A48` | Set object state to 3. | matched |
+| `func_801287FC` | Initialize, update, advance, or release the object. | matched |
+| `func_8011F710` | Link the objects and trigger the contact effect when the progress flag permits. | matched |
+| `func_80120778` | Select the collision stream and probe using the supplied mode and flag. | matched |
 
 All other functions remain in assembly.
