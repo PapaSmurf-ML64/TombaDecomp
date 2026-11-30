@@ -5,7 +5,7 @@ extern s32 func_80056284(Obj *obj, Obj *other);
 extern s16 D_1F80019E;
 s32 func_80052558(u8 *, u8 *);
 s32 func_80052624(u8 *, u8 *);
-void func_800508E4(u8 *, u8 *);
+s32 func_800508E4(u8 *, u8 *);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_801167E4);
 
@@ -204,7 +204,24 @@ void func_8011E680(Obj *obj, Obj *other) {
     run_hit_and_copy_facing(obj, other);
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011E6DC);
+s32 func_80059514(u8 *, u8 *);
+extern s16 D_1F8003BC;
+extern Obj *D_1F8003C0;
+
+/* Record the collision offset and the second object on contact. */
+void func_8011E6DC(Obj *obj, Obj *other) {
+    other->unk6A = 0;
+    if ((s16)func_80059514((u8 *)obj, (u8 *)other)) {
+        u16 offset;
+        obj->unk9E = 4;
+        offset = D_1F8003BC;
+        obj->unkBA = 0;
+        obj->unk7E = 0;
+        D_1F80019E = 0;
+        D_1F8003C0 = other;
+        obj->unkB8 = offset;
+    }
+}
 
 extern s16 func_80051284(void *, void *);
 
@@ -228,7 +245,19 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011EB3C);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011EC1C);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011EDBC);
+extern u8 D_8009C12B;
+
+/* Activate the second object on overlap and choose its next state from the progress flag. */
+void func_8011EDBC(u8 *a, u8 *b) {
+    if ((s16)func_80052624(a, b) != -1) {
+        if (D_8009C12B != 0) {
+            b[4] = 3;
+        } else {
+            b[6] = 2;
+        }
+        b[0] = 2;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011EE24);
 
@@ -262,7 +291,19 @@ void func_8011F634(u8 *a, u8 *b) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011F67C);
+void func_80056804(Obj *, Obj *);
+
+/* Select the object-pair handler by type when the second object has no child. */
+void func_8011F67C(Obj *obj, Obj *other) {
+    if (other->unk94 == 0) {
+        u8 type = obj->unk1C;
+        if (type == 2 && obj->unk2 == type) {
+            func_80056804(obj, other);
+        } else {
+            func_80056284(obj, other);
+        }
+    }
+}
 
 /* Clear the scratch counter on a successful check when the second object has no child. */
 void func_8011F6DC(Obj *obj, Obj *other) {
@@ -585,7 +626,30 @@ void func_801329AC(Obj *obj) {
     obj->unk4 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_801329B8);
+void func_80132798(Obj *);
+void func_8001891C(s32 *);
+
+static inline void run_idle_task(Obj *obj, void (*initialize)(Obj *)) {
+    switch (obj->unk4) {
+    case 0:
+        initialize(obj);
+        obj->unk4++;
+        break;
+    case 1:
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
+
+/* Initialize, advance, or release the object according to its state. */
+void func_801329B8(Obj *obj) {
+    run_idle_task(obj, func_80132798);
+}
 
 /* Return immediately. */
 void func_80132A50(void) {
@@ -640,11 +704,21 @@ void func_801333C4(Obj *obj) {
     obj->unk4 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_801333D0);
+void func_801331E4(Obj *);
+
+/* Initialize, advance, or release the object according to its state. */
+void func_801333D0(Obj *obj) {
+    run_idle_task(obj, func_801331E4);
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80133468);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8013368C);
+void func_80133468(Obj *);
+
+/* Initialize, advance, or release the object according to its state. */
+void func_8013368C(Obj *obj) {
+    run_idle_task(obj, func_80133468);
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80133724);
 
@@ -657,7 +731,12 @@ void func_80133974(Obj *obj) {
     obj->unk4 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80133980);
+void func_80133724(Obj *);
+
+/* Initialize, advance, or release the object according to its state. */
+void func_80133980(Obj *obj) {
+    run_idle_task(obj, func_80133724);
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80133A18);
 
