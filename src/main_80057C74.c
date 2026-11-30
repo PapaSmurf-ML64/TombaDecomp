@@ -98,8 +98,38 @@ void func_8005A148(u8 a0) {
 
 INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_8005A184);
 
-/* NONMATCHING notes: kills visible objects in pools D_800A5970/D_800B0B88/D_800A3D08 (depth check); plain pointer loops match loop 1 but GCC then also strength-reduces p+4 in loops 2/3 (original does not). */
-INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_8005A3B0);
+extern u8 D_800B0B88[45][0xD4];
+
+/* Mark active objects in the three pools for removal when the depth check passes. */
+void func_8005A3B0(u8 *source) {
+    s32 i;
+    u8 *p;
+
+    /* Indexed traversal below preserves GCC's addressing for the last two pools. */
+    p = (u8 *)D_800A5970;
+    for (i = 0; i < 200; i++, p += 0xD4) {
+        if (p[0] && !(p[0x1C] & 0x80) && ((s8)source[0xE] + (s8)source[0xF] + (s8)p[0x1D]) != 0) {
+            p[0] = 2;
+            p[4] = 3;
+        }
+    }
+
+    for (i = 0; i < 45; i++) {
+        p = (u8 *)D_800B0B88 + i * 0xD4;
+        if (p[0] && !(p[0x1C] & 0x80) && ((s8)source[0xE] + (s8)source[0xF] + (s8)p[0x1D]) != 0) {
+            p[0] = 2;
+            p[4] = 3;
+        }
+    }
+
+    for (i = 0; i < 10; i++) {
+        p = (u8 *)D_800A3D08 + i * 0x6C;
+        if (p[0] && !(p[0x1C] & 0x80) && ((s8)source[0xE] + (s8)source[0xF] + (s8)p[0x1D]) != 0) {
+            p[0] = 2;
+            p[4] = 3;
+        }
+    }
+}
 
 /* Probably (re)spawns the stage's placed objects: first the area list D_8007F0C8[stage][area & 7] unconditionally, then the shared list (index D_8007B294[stage], max 15) for entries whose area byte matches (or is ~area) and whose flag (+0xF >> 2) is not yet set. */
 void func_8005A508(void) {

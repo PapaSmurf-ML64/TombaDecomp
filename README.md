@@ -5,12 +5,12 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 ## Decompilation progress
 
 <!-- STATUS-BEGIN -->
-![Code matched](https://img.shields.io/badge/code-6.52%25-blue) ![Functions matched](https://img.shields.io/badge/functions-830%2F3597-blue)
+![Code matched](https://img.shields.io/badge/code-6.54%25-blue) ![Functions matched](https://img.shields.io/badge/functions-831%2F3597-blue)
 
 | Scope | Matched code | Bytes matched | Functions matched |
 |---|---|---:|---:|
-| **Overall** | `█░░░░░░░░░░░░░░░░░░░` 6.52% | 103,392 / 1,585,400 | 830 / 3,597 |
-| **Main executable** | `████░░░░░░░░░░░░░░░░` 19.02% | 53,748 / 282,564 | 401 / 737 |
+| **Overall** | `█░░░░░░░░░░░░░░░░░░░` 6.54% | 103,736 / 1,585,400 | 831 / 3,597 |
+| **Main executable** | `████░░░░░░░░░░░░░░░░` 19.14% | 54,092 / 282,564 | 402 / 737 |
 | **Overlays** | `█░░░░░░░░░░░░░░░░░░░` 3.81% | 49,644 / 1,302,836 | 429 / 2,860 |
 
 Progress measures matched game-code bytes. PsyQ 3.7 library code (~112 KB from 0x8005B38C) is excluded, and shared area-overlay code counts once.
@@ -27,7 +27,7 @@ All 25 configured overlay images rebuild byte-identically.
 | `src/main_80033964.c` | `████░░░░░░░░░░░░░░░░` 18.92% | 32 / 58 | 26,356 |
 | `src/main_8002EBC4.c` | `██████░░░░░░░░░░░░░░` 28.51% | 21 / 35 | 11,244 |
 | `src/main_80016A18.c` | `███████░░░░░░░░░░░░░` 33.89% | 54 / 78 | 10,384 |
-| `src/main_80057C74.c` | `███░░░░░░░░░░░░░░░░░` 12.73% | 10 / 26 | 12,308 |
+| `src/main_80057C74.c` | `███░░░░░░░░░░░░░░░░░` 15.17% | 11 / 26 | 11,964 |
 | `src/main_8002B704.c` | `████░░░░░░░░░░░░░░░░` 22.33% | 23 / 34 | 10,488 |
 | `src/main_8003CE18.c` | `████████░░░░░░░░░░░░` 39.23% | 45 / 54 | 7,156 |
 | `src/main_8003B860.c` | `█████████░░░░░░░░░░░` 46.47% | 13 / 17 | 2,976 |
@@ -67,7 +67,7 @@ All 25 configured overlay images rebuild byte-identically.
 | `x19` | `░░░░░░░░░░░░░░░░░░░░` 0.00% | 0 / 3 | 348 |
 | `x08` | `░░░░░░░░░░░░░░░░░░░░` 0.00% | 0 / 3 | 228 |
 
-_Last updated: 2026-11-29_
+_Last updated: 2026-11-30_
 <!-- STATUS-END -->
 
 No game data is included. Place your own disc image in `disc/` (gitignored).
