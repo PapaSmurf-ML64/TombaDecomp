@@ -276,12 +276,12 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80120AC8);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80120B3C);
 
-extern void func_80056284(Obj *obj);
+extern s32 func_80056284(Obj *obj, Obj *other);
 
-/* Run the update except for objects of type 0x1C. */
-void func_80120C78(Obj *obj) {
+/* Run the object-pair check except for objects of type 0x1C. */
+void func_80120C78(Obj *obj, Obj *other) {
     if (obj->unk2 != 0x1C) {
-        func_80056284(obj);
+        func_80056284(obj, other);
     }
 }
 
