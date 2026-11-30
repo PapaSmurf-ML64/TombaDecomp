@@ -1,5 +1,7 @@
 #include "common.h"
 
+extern s16 func_80051090(void *, void *);
+
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80115CE0);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80115D0C);
@@ -356,8 +358,6 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012589C);
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80125BB4);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80125DA8);
-
-extern s16 func_80051090(void *, void *);
 
 /* Run the object-pair handler. */
 void func_80125ED4(Obj *obj, Obj *other) {
