@@ -324,8 +324,13 @@ void func_800365DC(u8 *obj) {
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80036618);
 
 
-/* NONMATCHING notes: player-in-box test ((u16)(r + dpos) <= 2r on unk40->unk2 and pos.y); best 10/27 with r=0/if form, result register and player load order differ. */
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_800369BC);
+/* Check whether the player is within both coordinate bounds of the object. */
+s32 func_800369BC(Obj *obj, s16 rx, s16 ry) {
+    if ((u16)(rx + (D_800A53D8[1] - obj->unk40->h.i)) <= rx * 2) {
+        return (u16)(ry + (D_800A53AE - obj->y.h.i)) <= ry * 2;
+    }
+    return 0;
+}
 
 /* Probably the angle/direction from obj to the player in the x/pos.y plane
    (both points passed by value as packed s16 pairs). */
