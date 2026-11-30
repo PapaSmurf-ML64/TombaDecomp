@@ -65,7 +65,18 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_801186AC);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_801187B8);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_801188D4);
+/* Spawn a type 8 object at the supplied integer coordinates. */
+void func_801188D4(s32 unused, s32 x, s32 y, s32 z) {
+    Obj *obj = func_800183E4();
+
+    if (obj != 0) {
+        obj->unk0 = 1;
+        obj->unk2 = 8;
+        obj->x.w = (u32)x << 16;
+        obj->y.w = (u32)y << 16;
+        obj->z.w = (u32)z << 16;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80118944);
 
@@ -615,7 +626,27 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012DC08);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012E0A4);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012E4F8);
+static inline void update_child_parts(Obj *obj, void (*update)(Obj *), void (*update_part)(Obj *)) {
+    if (obj->unk3 == 0) {
+        s32 i;
+        Obj *part;
+
+        update(obj);
+        part = obj->unk94;
+        for (i = 1; i < 3; i++, part = part->unk94) {
+            update_part(part);
+            part->unk6 = obj->unk6;
+        }
+    }
+}
+
+void func_8012E56C(Obj *);
+void func_8012E6B0(Obj *);
+
+/* Update the subtype-zero object and propagate its substate to both child parts. */
+void func_8012E4F8(Obj *obj) {
+    update_child_parts(obj, func_8012E56C, func_8012E6B0);
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012E56C);
 
@@ -624,7 +655,24 @@ void func_8012E6B0(Obj *obj) {
     obj->unk8C = *(u8 *)&obj->unk90->unk8C;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012E6C4);
+void func_8012E738(Obj *);
+void func_8012EBA8(Obj *);
+void func_8012ED24(Obj *);
+
+/* Update the subtype-zero object and its two distinct child parts. */
+void func_8012E6C4(Obj *obj) {
+    if (obj->unk3 == 0) {
+        Obj *part;
+
+        func_8012E738(obj);
+        part = obj->unk94;
+        func_8012EBA8(part);
+        part->unk6 = obj->unk6;
+        part = part->unk94;
+        func_8012ED24(part);
+        part->unk6 = obj->unk6;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012E738);
 
@@ -632,7 +680,13 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012EBA8);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012ED24);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012EE80);
+void func_8012EEF4(Obj *);
+void func_8012F1C8(Obj *);
+
+/* Update the subtype-zero object and propagate its substate to both child parts. */
+void func_8012EE80(Obj *obj) {
+    update_child_parts(obj, func_8012EEF4, func_8012F1C8);
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012EEF4);
 
@@ -641,13 +695,23 @@ void func_8012F1C8(Obj *obj) {
     obj->unk8C = *(u8 *)&obj->unk90->unk8C;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012F1DC);
+void func_8012F250(Obj *);
+
+/* Update the subtype-zero object and propagate its substate to both child parts. */
+void func_8012F1DC(Obj *obj) {
+    update_child_parts(obj, func_8012F250, func_8012F250);
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012F250);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012F400);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012F5E4);
+void func_8012F658(Obj *);
+
+/* Update the subtype-zero object and propagate its substate to both child parts. */
+void func_8012F5E4(Obj *obj) {
+    update_child_parts(obj, func_8012F658, func_8012F658);
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012F658);
 

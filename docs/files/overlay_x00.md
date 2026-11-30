@@ -31,5 +31,11 @@ Area overlay. Its own code is in `src/overlays/x00/x00.c`; the code shared by al
 | `func_80124F60` | Activate the second object on overlap unless the first has type 8. |
 | `func_80125FA4` | Clear the scratch counter on a successful check when the second object has no child. |
 | `func_80126048` | Clear the scratch counter on a successful check when the second object has no child. |
+| `func_801188D4` | Spawn a type 8 object at the supplied integer coordinates. |
+| `func_8012E6C4` | Update the object and its two distinct child parts when its subtype is zero. |
+| `func_8012E4F8` | Update the subtype-zero object and propagate its substate to both child parts. |
+| `func_8012EE80` | Update the subtype-zero object and propagate its substate to both child parts. |
+| `func_8012F1DC` | Update the subtype-zero object and propagate its substate to both child parts. |
+| `func_8012F5E4` | Update the subtype-zero object and propagate its substate to both child parts. |
 
 All other functions in this file are still `INCLUDE_ASM`.
