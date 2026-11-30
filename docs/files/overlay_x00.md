@@ -6,6 +6,23 @@ Area overlay. Its own code is in `src/overlays/x00/x00.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_8011C554` | Move the flags value one step toward 0x80. |
+| `func_8011C580` | Increase the flags value unless it is already 0x8F. |
+| `func_8011C5A0` | Move the flags value one step toward 0x87. |
+| `func_8011C5CC` | Move the flags value one step toward 0x83. |
+| `func_8011C5F8` | Increase the flags value by two, capped at 0x8F. |
+| `func_8011C624` | Increase the flags value by two, capped at 0x87. |
+| `func_80124240` | Run the object-pair handler. |
+| `func_80124260` | Run the object-pair handler. |
+| `func_801242E8` | Run the object-pair handler when the second object has no child. |
+| `func_80124318` | Run the object-pair handler. |
+| `func_8012608C` | Clear the scratch counter on a successful object-pair check. |
+| `func_8012E6B0` | Copy the parent’s low rotation byte into the object. |
+| `func_8012F1C8` | Copy the parent’s low rotation byte into the object. |
 | `func_80131EF4` | Return immediately. |
+| `func_80135708` | Test whether the player reached the position threshold. |
+| `func_80135DD0` | Set the object state to 3. |
+| `func_801366B0` | Set the object state to 3. |
+| `func_8013728C` | Set the object state to 3. |
 
 All other functions in this file are still `INCLUDE_ASM`.
