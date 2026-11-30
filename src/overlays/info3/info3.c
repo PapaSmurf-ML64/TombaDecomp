@@ -345,7 +345,39 @@ INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800ECAF4);
 
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800ECE6C);
 
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800ED030);
+extern SBoxAttr D_800EE0A8[];
+extern u8 D_8009C19C;
+
+/* Load subtype attributes and start the selected animation. */
+void func_800ED030(Obj *obj) {
+    u8 state, flags;
+
+    obj->unk6C = D_800EE0A8[obj->unk3].box[0];
+    obj->unk6E = D_800EE0A8[obj->unk3].box[1];
+    obj->unk70 = D_800EE0A8[obj->unk3].box[2];
+    obj->unk72 = D_800EE0A8[obj->unk3].box[3];
+    obj->unk1E = D_800EE0A8[obj->unk3].unk1E;
+    obj->unk3C = D_1F8002C8[D_800EE0A8[obj->unk3].idx];
+    obj->unk24 = D_800EE0A8[obj->unk3].anims[obj->unkB4];
+    func_800229FC(obj);
+    state = obj->unk4 + 1;
+    obj->unk6B = 0x7F;
+    obj->unkF = -4;
+    flags = obj->unk1C | 0x80;
+    *(s32 *)((u8 *)obj + 0x8C) = 0;
+    obj->unkD = 0;
+    obj->unk1C = flags;
+    obj->unk4 = state;
+    if (D_8009C19C) {
+        s32 id = obj->unkBA;
+
+        if (id < 6) {
+            if (id >= 4) {
+                obj->unk4 = 3;
+            }
+        }
+    }
+}
 
 /* Object task: 0 = init (func_800ED030), 1 = layer -4, animate, update
    (func_800ECE6C), 2 = advance, 3 = free. */

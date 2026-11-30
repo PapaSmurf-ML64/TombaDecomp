@@ -36,3 +36,6 @@ From the source comments; not yet described in the sections above.
 | `func_800E7FAC` | Like func_800E7EA4, but first waits for progress flag D_8009C189 to become 0xFF. |
 | `func_800EB218` | Map task: 0 = read the map header and 40 KB of cell flags into 0x80124000, 1 = idle, 2 = advance, 3 = free. |
 | `func_800ED48C` | Object task (same as info2 func_800EDAC8, update func_800ED274). |
+| `func_800ED030` | Load subtype attributes and start the selected animation. |
+
+The scalar store through offset 0x8C in `func_800ED030` keeps GCC from moving it past the subsequent event-flag read.
