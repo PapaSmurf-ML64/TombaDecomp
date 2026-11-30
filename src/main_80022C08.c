@@ -47,9 +47,56 @@ s32 func_80022FD8(u16 x, u16 y)
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80023020);
+/* Mark active objects outside the camera bounds for removal. */
+extern s16 D_800A38EA;
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_800230BC);
+void func_80023020(Obj *obj) {
+    u8 frame[1]; /* Preserve the retail leaf function's stack frame. */
+
+    if (obj->unk0) {
+        s32 limit = D_800A38EA + 0x98;
+        s16 y = obj->y.h.i;
+
+        if (y >= limit) {
+            goto remove;
+        }
+        if ((u16)(obj->unk40->h.i - D_1F800176 + 0xA0) >= 0x280) {
+            goto remove;
+        }
+        if ((u16)(D_1F800186 - y + 0xA0) >= 0x230) {
+        remove:
+            obj->unk4 = 3;
+            obj->unk0 = 2;
+            obj->unk1 = 0;
+        }
+    }
+}
+
+/* Mark active objects outside the expanded camera bounds for removal. */
+void func_800230BC(Obj *obj, s16 margin) {
+    u8 frame[1]; /* Preserve the retail leaf function's stack frame. */
+
+    if (obj->unk0) {
+        s32 limit = D_800A38EA + 0x98;
+        s16 y = obj->y.h.i;
+        s16 distance;
+
+        if (y >= limit) {
+            goto remove;
+        }
+        distance = obj->unk40->h.i - D_1F800176;
+        if ((u16)(distance + margin) >= margin * 2 + 0x140) {
+            goto remove;
+        }
+        distance = D_1F800186 - y;
+        if ((u16)(distance + margin) >= margin * 2 + 0xF0) {
+        remove:
+            obj->unk4 = 3;
+            obj->unk0 = 2;
+            obj->unk1 = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80023168);
 
