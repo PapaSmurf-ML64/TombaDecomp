@@ -216,7 +216,32 @@ INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80119388);
 
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80119404);
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80119504);
+extern SBoxAttr D_801198AC[];
+extern u8 D_800A53A7;
+
+/* Initialize subtype collision bounds, animation and layer. */
+void func_80119504(Obj *obj) {
+    u8 flags, state;
+
+    obj->unk6C = D_801198AC[obj->unk3].box[0];
+    obj->unk6E = D_801198AC[obj->unk3].box[1];
+    obj->unk70 = D_801198AC[obj->unk3].box[2];
+    obj->unk72 = D_801198AC[obj->unk3].box[3];
+    obj->unk1E = D_801198AC[obj->unk3].unk1E;
+    obj->unk3C = D_1F8002C8[D_801198AC[obj->unk3].idx];
+    obj->unk24 = D_801198AC[obj->unk3].anims[obj->unkB4];
+    func_800229FC(obj);
+    flags = obj->unk1C | 0x80;
+    obj->unkD = 1;
+    obj->unk8 = 0x780C;
+    state = obj->unk4;
+    obj->unkA = 2;
+    obj->unk8C = 0;
+    obj->unk68 = 0;
+    obj->unk1C = flags;
+    obj->unkF = D_800A53A7 + 1;
+    obj->unk4 = state + 1;
+}
 
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_8011967C);
 
