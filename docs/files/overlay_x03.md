@@ -6,11 +6,24 @@ Area overlay. Its own code is in `src/overlays/x03/x03.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_80117114` | Run the object update. |
 | `func_8011CF94` | Return immediately. |
+| `func_8011E660` | Run the object-pair handler. |
+| `func_8011E748` | Run the object-pair handler. |
+| `func_8011F158` | Run the object-pair handler when the second object has no child. |
+| `func_8011F720` | Clear the scratch counter on a successful object-pair check. |
+| `func_8011F754` | Clear the scratch counter on a successful object-pair check. |
+| `func_80132610` | Set the object state to 3. |
 | `func_801329A4` | Return immediately. |
+| `func_801329AC` | Set the object state to 3. |
 | `func_80132A50` | Return immediately. |
+| `func_80132D70` | Set the object state to 3. |
 | `func_80132EE4` | Return immediately. |
+| `func_80132EEC` | Advance the substates when both progress conditions hold. |
+| `func_80133138` | Set the object state to 3. |
 | `func_801333BC` | Return immediately. |
+| `func_801333C4` | Set the object state to 3. |
 | `func_8013396C` | Return immediately. |
+| `func_80133974` | Set the object state to 3. |
 
 All other functions in this file are still `INCLUDE_ASM`.
