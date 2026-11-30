@@ -6,6 +6,20 @@ Area overlay. Its own code is in `src/overlays/x01/x01.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_801167E0` | Run the object update. |
 | `func_8011D41C` | Return immediately. |
+| `func_8012437C` | Run the object-pair handler when the second object has subtype zero. |
+| `func_801243AC` | Run the object-pair handler when the second object has subtype zero. |
+| `func_801246C4` | Run the object-pair handler after clearing the second object flag. |
+| `func_80125ED4` | Run the object-pair handler. |
+| `func_80126BC4` | Clear the scratch counter on a successful object-pair check. |
+| `func_80127414` | Clear the scratch counter on a successful object-pair check. |
+| `func_8012ECA0` | Run the object update. |
+| `func_80135E64` | Advance the object animation. |
+| `func_80139404` | Set the object state to 3. |
+| `func_801397DC` | Set the object state to 3. |
+| `func_8013A670` | Set the object state to 3. |
+| `func_8013A83C` | Test whether the progress flag is below 0xFF. |
+| `func_8013ACB0` | Set the object state to 3. |
 
 All other functions in this file are still `INCLUDE_ASM`.

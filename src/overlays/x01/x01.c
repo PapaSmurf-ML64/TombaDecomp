@@ -6,7 +6,12 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80115D0C);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801160A0);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801167E0);
+void func_80115CE0(Obj *obj);
+
+/* Run the object update. */
+void func_801167E0(Obj *obj) {
+    func_80115CE0(obj);
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80116800);
 
@@ -294,15 +299,33 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80123F58);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012416C);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012437C);
+extern void func_80051A18(Obj *obj, Obj *other);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801243AC);
+/* Run the object-pair handler when the second object has subtype zero. */
+void func_8012437C(Obj *obj, Obj *other) {
+    if (other->unk3 == 0) {
+        func_80051A18(obj, other);
+    }
+}
+
+/* Run the object-pair handler when the second object has subtype zero. */
+void func_801243AC(Obj *obj, Obj *other) {
+    if (other->unk3 == 0) {
+        func_80051090(obj, other);
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801243DC);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801244E8);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801246C4);
+void func_8012416C(Obj *obj, Obj *other);
+
+/* Run the object-pair handler after clearing the second object flag. */
+void func_801246C4(Obj *obj, Obj *other) {
+    other->unk69 = 0;
+    func_8012416C(obj, other);
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801246E4);
 
@@ -334,7 +357,12 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80125BB4);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80125DA8);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80125ED4);
+extern s16 func_80051090(void *, void *);
+
+/* Run the object-pair handler. */
+void func_80125ED4(Obj *obj, Obj *other) {
+    func_80051090(obj, other);
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80125EF4);
 
@@ -354,7 +382,15 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801269B4);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80126A38);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80126BC4);
+extern s32 func_80055ED4(Obj *obj, Obj *other);
+extern s16 D_1F80019E;
+
+/* Clear the scratch counter on a successful object-pair check. */
+void func_80126BC4(Obj *obj, Obj *other) {
+    if ((s16)func_80055ED4(obj, other)) {
+        D_1F80019E = 0;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80126BF8);
 
@@ -362,7 +398,14 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80127314);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012738C);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80127414);
+s32 func_80126A38(Obj *obj, Obj *other);
+
+/* Clear the scratch counter on a successful object-pair check. */
+void func_80127414(Obj *obj, Obj *other) {
+    if ((s16)func_80126A38(obj, other)) {
+        D_1F80019E = 0;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80127448);
 
@@ -420,7 +463,12 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012E2FC);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012E780);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012ECA0);
+void func_8012ECC0(Obj *obj);
+
+/* Run the object update. */
+void func_8012ECA0(Obj *obj) {
+    func_8012ECC0(obj);
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012ECC0);
 
@@ -506,7 +554,10 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80135D30);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80135DE4);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80135E64);
+/* Advance the object animation. */
+void func_80135E64(Obj *obj) {
+    func_80022A50(obj);
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80135E84);
 
@@ -548,7 +599,10 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80138E64);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80138F88);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80139404);
+/* Set the object state to 3. */
+void func_80139404(Obj *obj) {
+    obj->unk4 = 3;
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80139410);
 
@@ -556,7 +610,10 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8013952C);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80139610);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801397DC);
+/* Set the object state to 3. */
+void func_801397DC(Obj *obj) {
+    obj->unk4 = 3;
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801397E8);
 
@@ -574,15 +631,26 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8013A4EC);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8013A58C);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8013A670);
+/* Set the object state to 3. */
+void func_8013A670(Obj *obj) {
+    obj->unk4 = 3;
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8013A67C);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8013A83C);
+extern u8 D_8009C1BE;
+
+/* Test whether the progress flag is below 0xFF. */
+s32 func_8013A83C(void) {
+    return D_8009C1BE != 0xFF;
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8013A854);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8013ACB0);
+/* Set the object state to 3. */
+void func_8013ACB0(Obj *obj) {
+    obj->unk4 = 3;
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8013ACBC);
 
