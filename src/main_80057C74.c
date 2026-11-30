@@ -96,7 +96,91 @@ void func_8005A148(u8 a0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_8005A184);
+extern u8 D_8009C62B, D_8009C11D;
+extern u32 D_1F800358[], D_1F80035C, D_1F800370, D_1F800374, D_1F800378;
+void func_8005A508(u8 *unused);
+void func_8005A660(Obj *obj);
+void func_8005A3B0(u8 *obj);
+void func_8005A7E0(u8 *obj);
+void func_8001891C(s32 *obj);
+
+/* Initialize area objects and refresh the object pools when the area changes. */
+void func_8005A184(u8 *obj) {
+    u8 state = obj[4];
+    u8 active = 1;
+
+    switch (state) {
+    case 0: {
+        volatile u16 *stage = &D_8009BCC8; /* Preserve both stage reads. */
+        u8 next;
+        u16 area;
+
+        *(u16 *)(obj + 0xC) = *stage;
+        next = obj[4] + 1;
+        area = D_8009BCCA;
+        obj[5] = 0;
+        obj[4] = next;
+        obj[0xE] = area;
+        if (*stage == 1 && !(D_8009C62B & 1) && D_8009C11D == 0 && D_8009BCCA < 2) {
+            u32 *table = D_1F800358;
+            u32 first = D_1F800370;
+            u32 second = D_1F800374;
+            u16 key = D_8007B294[1];
+            u32 last;
+
+            table[0] = first;
+            last = D_1F800378;
+            D_1F80035C = second;
+            table[key] = last;
+        }
+        func_8005A508(obj);
+        func_8005A660((Obj *)obj);
+        break;
+    }
+    case 1:
+        switch (obj[5]) {
+        case 0: {
+            u16 *area = &D_8009BCCA;
+            s8 change = obj[0xE] - *(u8 *)area;
+
+            obj[0xF] = change;
+            if (change != 0) {
+                u16 current;
+                u8 next;
+                if (change < 0) {
+                    obj[0xF] = 0;
+                }
+                current = *area;
+                next = obj[5];
+                *(u16 *)(obj + 8) = 2;
+                obj[0xE] = current;
+                obj[5] = next + 1;
+                func_8005A3B0(obj);
+            }
+            break;
+        }
+        case 1:
+            if (--*(s16 *)(obj + 8) == 0) {
+                s32 direction = (s8)obj[0xF];
+
+                obj[5]--;
+                if (direction == 0) {
+                    func_8005A508(obj);
+                } else {
+                    func_8005A7E0(obj);
+                }
+            }
+            break;
+        }
+        break;
+    case 2:
+        obj[4] = state - active;
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
 
 extern u8 D_800B0B88[45][0xD4];
 
@@ -132,7 +216,7 @@ void func_8005A3B0(u8 *source) {
 }
 
 /* Probably (re)spawns the stage's placed objects: first the area list D_8007F0C8[stage][area & 7] unconditionally, then the shared list (index D_8007B294[stage], max 15) for entries whose area byte matches (or is ~area) and whose flag (+0xF >> 2) is not yet set. */
-void func_8005A508(void) {
+void func_8005A508(u8 *unused) {
     u8 ***t = D_8007F0C8[D_8009BCC8];
     u8 *p;
     s16 k;
