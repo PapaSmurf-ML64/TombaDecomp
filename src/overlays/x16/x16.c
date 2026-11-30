@@ -1,4 +1,5 @@
 #include "common.h"
+#include "agentS_obj.h"
 
 extern void func_8001891C(s32 *obj);
 void func_801161B0(Obj *obj);
@@ -150,7 +151,46 @@ INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80116808);
 
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80116814);
 
-INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_801169CC);
+extern u8 D_8009C44A;
+void func_8001E31C(s32, s32);
+void func_80029944(s32, s32);
+
+/* Lock the player for the timed event, then restore the player state. */
+void func_801169CC(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        D_800A5398.unk4 = 5;
+        D_800A5398.unk5 = 0;
+        D_800A5398.unk6 = 0;
+        D_8009BCA0.unk7 = 1;
+        D_8009BCA0.unkA = 1;
+        obj->unk6++;
+        break;
+    case 1: {
+        u8 next;
+        D_8009BCA0.unk6 = 1;
+        func_8001E31C(0x61, 0);
+        func_80029944(0x3E, D_8009C44A);
+        next = obj->unk6 + 1;
+        obj->unk8 = 200;
+        obj->unk6 = next;
+        break;
+    }
+    case 2:
+        if (--obj->unk8 <= 0) {
+            D_8009BCA0.unk7 = 0;
+            D_8009BCA0.unkA = 0;
+            D_8009BCA0.unk6 = 0;
+            D_800A5398.unkB2 = 0;
+            D_800A5398.unk4 = 1;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80116B00);
 
@@ -206,7 +246,30 @@ void func_801170D0(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80117154);
+extern SBoxAttr D_80118064[];
+
+/* Load the subtype collision box, model, and animation, then advance the state. */
+void func_80117154(Obj *obj) {
+    u8 state, flags;
+
+    obj->unk6C = D_80118064[obj->unk3].box[0];
+    obj->unk6E = D_80118064[obj->unk3].box[1];
+    obj->unk70 = D_80118064[obj->unk3].box[2];
+    obj->unk72 = D_80118064[obj->unk3].box[3];
+    obj->unk1E = D_80118064[obj->unk3].unk1E;
+    obj->unk3C = D_1F8002C8[D_80118064[obj->unk3].idx];
+    obj->unk24 = D_80118064[obj->unk3].anims[obj->unkB4];
+    func_800229FC(obj);
+    state = obj->unk4 + 1;
+    flags = obj->unk1C | 0x80;
+    obj->unk8C = 0;
+    obj->unkD = 0;
+    obj->unkA = 0;
+    obj->unkF = 0;
+    obj->unk5 = 0;
+    obj->unk1C = flags;
+    obj->unk4 = state;
+}
 
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_801172B0);
 

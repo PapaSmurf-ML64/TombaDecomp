@@ -20,5 +20,7 @@ Area overlay. Its own code is in `src/overlays/x16/x16.c`; the code shared by al
 | `func_80116CE8` | Set the object's state to 3. |
 | `func_80117084` | Limit the player value and activate the object's substate when triggered. |
 | `func_801170D0` | Check the trigger or run the active substate. |
+| `func_80117154` | Load the subtype collision box, model, and animation, then advance the state. |
+| `func_801169CC` | Lock the player for the timed event, then restore the player state. |
 
 All other functions in this file are still `INCLUDE_ASM`.
