@@ -8,6 +8,7 @@ Area overlay. Its own code is in `src/overlays/x06/x06.c`. The area overlays als
 | `func_8011A238` | Initialize the task, advance its animation, or release it. | matched |
 | `func_8011A2D4` | Resolve a model offset. The best candidate differed in 5 of 12 words. | asm |
 | `func_8011AD80` | Initialize, animate, dispatch, or release the item according to its state. | matched |
+| `func_8011AE68` | Allocate and submit an eight-pixel sprite using the selected palette. | matched |
 | `func_8011AF40` | Reset event counters and arm the update. | matched |
 | `func_8011AF78` | Reset the countdown while paused and draw when the event is ready. | matched |
 | `func_8011D6A8` | Classify the current value against three thresholds. The best candidate differed in 6 of 21 words. | asm |

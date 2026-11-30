@@ -170,7 +170,34 @@ void func_8011AD80(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011AE68);
+typedef struct {
+    u32 tag;
+    u8 red, green, blue, code;
+    s16 x, y;
+    u8 u, v;
+    u16 clut;
+} X06Sprite8;
+
+void SetSprt8(void *);
+void SetSemiTrans(void *, s32);
+void AddPrim(void *, void *);
+extern u16 GetClut(s32, s32);
+
+/* Allocate and submit an eight-pixel sprite using the selected palette. */
+void func_8011AE68(s16 x, s16 y, u8 u, u8 v, s32 palette) {
+    X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+
+    SetSprt8(sprite);
+    sprite->code |= 1;
+    SetSemiTrans(sprite, 0);
+    sprite->x = x;
+    sprite->y = y;
+    sprite->u = u;
+    sprite->v = v;
+    sprite->clut = GetClut(0x170, 0x1F0 + (s16)palette);
+    AddPrim(D_1F8001E0 + 4, sprite);
+    D_1F800164 += sizeof(*sprite);
+}
 
 /* Reset the event counters and arm the update. */
 void func_8011AF40(void) {
