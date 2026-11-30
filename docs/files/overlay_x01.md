@@ -27,5 +27,7 @@ Area overlay. Its own code is in `src/overlays/x01/x01.c`; the code shared by al
 | `func_80123390` | Set the first object’s state and the second object’s flag when the pair check succeeds. |
 | `func_80124C1C` | Run the hit reaction on a successful check when the second subtype is zero. |
 | `func_80124C74` | Run the hit reaction on a successful check when the second subtype is zero. |
+| `func_80125FFC` | Copy the contact byte on collision result 2 when the first object’s flag is set. |
+| `func_8012629C` | Record the collision offset and mark the nonzero-subtype object on contact. |
 
 All other functions in this file are still `INCLUDE_ASM`.

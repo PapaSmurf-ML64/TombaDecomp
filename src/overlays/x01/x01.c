@@ -2,7 +2,8 @@
 
 s32 func_80050FE0(u8 *, u8 *);
 s32 func_80052558(u8 *, u8 *);
-void func_800508E4(u8 *, u8 *);
+s32 func_800508E4(u8 *, u8 *);
+extern s16 D_1F80019E;
 
 extern s16 func_80051090(void *, void *);
 
@@ -405,13 +406,38 @@ void func_80125ED4(Obj *obj, Obj *other) {
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80125EF4);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80125FFC);
+s16 func_80051284(void *, void *);
+
+/* Copy the contact byte on collision result 2 when the first object's flag is set. */
+void func_80125FFC(u8 *a, u8 *b) {
+    b[0x6A] = 0;
+    if ((s16)func_80051284(a, b) == 2 && a[0xC3] != 0) {
+        b[0x6A] = a[0xA6];
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80126064);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801261C4);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012629C);
+s32 func_80059514(u8 *, u8 *);
+extern s16 D_1F8003BC;
+extern Obj *D_1F8003C0;
+
+/* Record the collision offset and mark the nonzero-subtype object on contact. */
+void func_8012629C(Obj *obj, Obj *other) {
+    if (other->unk3 != 0 && (s16)func_80059514((u8 *)obj, (u8 *)other)) {
+        u16 offset;
+        obj->unk9E = 4;
+        offset = D_1F8003BC;
+        obj->unkBA = 0;
+        obj->unk7E = 0;
+        D_1F80019E = 0;
+        obj->unkB8 = offset;
+        other->unk68 = 1;
+        D_1F8003C0 = other;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012631C);
 
@@ -422,7 +448,6 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801269B4);
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80126A38);
 
 extern s32 func_80055ED4(Obj *obj, Obj *other);
-extern s16 D_1F80019E;
 
 /* Clear the scratch counter on a successful object-pair check. */
 void func_80126BC4(Obj *obj, Obj *other) {
