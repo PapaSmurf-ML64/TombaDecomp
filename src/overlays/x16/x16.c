@@ -192,7 +192,29 @@ void func_801169CC(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80116B00);
+extern u8 D_8009C16D, D_8009BCA6, D_8009BCA8, D_8009BCA9, D_8009C497;
+extern volatile u16 D_8009C9D8[];
+extern u16 D_1F8001FC;
+
+/* Advance the event when the player is in range and a trigger is active. */
+void func_80116B00(Obj *obj) {
+    u8 state;
+
+    if (D_8009C16D == 0xFF || (u32)((u16)D_800A53D8[1] - 0x82) >= 0x28 || D_800A53AE != -0x3D) {
+        return;
+    }
+    if (D_8009BCA8 && D_8009BCA9 == 0x3E) {
+        state = 2;
+    } else {
+        if (!(D_8009C9D8[0] & 0x10) || !(D_1F8001FC & 0x2000)) {
+            return;
+        }
+        D_8009BCA6 = 1;
+        state = 1;
+    }
+    obj->unk5 = state;
+    obj->unk6 = 0;
+}
 
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80116BC0);
 
@@ -291,7 +313,19 @@ INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_801177A8);
 
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_801178B8);
 
-INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80117B74);
+/* Consume the event flag or respond to the object contact flag. */
+void func_80117B74(Obj *obj) {
+    if (D_8009BCA8) {
+        if (D_8009BCA9 == 3 && D_8009C497 == 0) {
+            obj->unk5 = 2;
+            obj->unk6 = 0;
+        }
+        D_8009BCA8 = 0;
+    } else if (obj->unk68) {
+        obj->unk5 = 1;
+        obj->unk6 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80117BE8);
 

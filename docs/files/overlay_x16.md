@@ -22,5 +22,7 @@ Area overlay. Its own code is in `src/overlays/x16/x16.c`; the code shared by al
 | `func_801170D0` | Check the trigger or run the active substate. |
 | `func_80117154` | Load the subtype collision box, model, and animation, then advance the state. |
 | `func_801169CC` | Lock the player for the timed event, then restore the player state. |
+| `func_80116B00` | Advance the event when the player is in range and a trigger is active. |
+| `func_80117B74` | Consume the event flag or respond to the object contact flag. |
 
 All other functions in this file are still `INCLUDE_ASM`.
