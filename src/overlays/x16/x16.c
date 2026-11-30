@@ -333,6 +333,33 @@ INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80117C4C);
 
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80117C60);
 
-INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80117CC4);
+extern SBoxAttr D_8011807C[];
+extern u8 D_8009C155;
+
+/* Initialize the subtype and close the object when its progress flag is set. */
+void func_80117CC4(Obj *obj) {
+    u8 state, flags;
+
+    obj->unk6C = D_8011807C[obj->unk3].box[0];
+    obj->unk6E = D_8011807C[obj->unk3].box[1];
+    obj->unk70 = D_8011807C[obj->unk3].box[2];
+    obj->unk72 = D_8011807C[obj->unk3].box[3];
+    obj->unk1E = D_8011807C[obj->unk3].unk1E;
+    obj->unk3C = D_1F8002C8[D_8011807C[obj->unk3].idx];
+    obj->unk24 = D_8011807C[obj->unk3].anims[obj->unkB4];
+    func_800229FC(obj);
+    state = obj->unk4 + 1;
+    flags = obj->unk1C | 0x80;
+    obj->unk8C = 0;
+    obj->unkD = 0;
+    obj->unkA = 0;
+    obj->unkF = 0;
+    obj->unk5 = 0;
+    obj->unk1C = flags;
+    obj->unk4 = state;
+    if (D_8009C155 == 0xFF) {
+        obj->unk4 = 3;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80117E38);
