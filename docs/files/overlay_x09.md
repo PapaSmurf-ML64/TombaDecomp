@@ -1,0 +1,17 @@
+# Overlay `x09`
+
+Area overlay. Its own code is in `src/overlays/x09/x09.c`. The area overlays also compile [shared area code](overlay_common.md).
+
+| Function | What it does | Status |
+|---|---|---|
+| `func_80116C00` | Dispatch the update by substate. The candidate has one additional trailing word in the comparison. | asm |
+| `func_80117C60` | Spawn a type 0x26 object at its fixed starting position. | matched |
+| `func_80120C78` | Run the update for types other than 0x1C. | matched |
+| `func_80123870` | Advance the animation while substate 6 is zero. | matched |
+| `func_80127E40` | Select the animation and starting frame. | matched |
+| `func_80128C48` | Enter state 1 and clear both substates. | matched |
+| `func_80128EAC` | Set object state to 3. | matched |
+| `func_80129A28` | Run the object update. | matched |
+| `func_80129A48` | Set object state to 3. | matched |
+
+All other functions remain in assembly.

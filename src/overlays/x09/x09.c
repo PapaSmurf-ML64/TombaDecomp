@@ -1,4 +1,5 @@
 #include "common.h"
+#include "agentS_obj.h"
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_801155C8);
 
@@ -64,7 +65,24 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80117B88);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80117C4C);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80117C60);
+/* Spawn a type 0x26 object at its fixed starting position. */
+void func_80117C60(void) {
+    Obj *obj = func_800183E4();
+
+    if (obj != NULL) {
+        Fix32 *x = obj->unk40;
+        Fix32 *z;
+
+        obj->unk0 = 1;
+        obj->unk2 = 0x26;
+        x->w = 0x7430000;
+        z = obj->unk44;
+        obj->y.w = (s32)0xFCC00000;
+        z->w = 0xB540000;
+        obj->unk3 = 0;
+        obj->unkC = 0;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80117CC0);
 
@@ -258,7 +276,14 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80120AC8);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80120B3C);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80120C78);
+extern void func_80056284(Obj *obj);
+
+/* Run the update except for objects of type 0x1C. */
+void func_80120C78(Obj *obj) {
+    if (obj->unk2 != 0x1C) {
+        func_80056284(obj);
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80120CA8);
 
@@ -322,7 +347,12 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80123038);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80123168);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80123870);
+/* Advance the animation while substate 6 is zero. */
+void func_80123870(Obj *obj) {
+    if (obj->unk6 == 0) {
+        func_80022A50(obj);
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_801238A0);
 
@@ -362,7 +392,13 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_801276EC);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80127C00);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80127E40);
+extern SAnimSet D_8012A62C[];
+
+/* Select the animation and its starting frame. */
+void func_80127E40(Obj *obj, s16 animation, s16 frame) {
+    obj->unk24 = D_8012A62C[obj->unk3].anims[animation];
+    func_80022A24(obj, frame);
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80127E94);
 
@@ -378,13 +414,21 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_801287FC);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_801288A4);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80128C48);
+/* Enter state 1 and clear both substates. */
+void func_80128C48(Obj *obj) {
+    obj->unk4 = 1;
+    obj->unk5 = 0;
+    obj->unk6 = 0;
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80128C5C);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80128E14);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80128EAC);
+/* Set the object state to 3. */
+void func_80128EAC(Obj *obj) {
+    obj->unk4 = 3;
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80128EB8);
 
@@ -392,8 +436,16 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80128FE0);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80129240);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80129A28);
+void func_80129240(Obj *obj);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80129A48);
+/* Run the object update. */
+void func_80129A28(Obj *obj) {
+    func_80129240(obj);
+}
+
+/* Set the object state to 3. */
+void func_80129A48(Obj *obj) {
+    obj->unk4 = 3;
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80129A54);
