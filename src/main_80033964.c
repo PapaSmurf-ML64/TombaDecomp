@@ -744,8 +744,14 @@ void func_8003B0D4(u8 *o) {
 /* NONMATCHING notes: RotTransPers origin -> out[0..1]; original keeps sxy in v1, GCC uses v0 */
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B214);
 
-/* NONMATCHING notes: unpack archive entry i to 0x801FBE00 with func_8003EF50, then call func_80017498 on the buffer. The entry-address addu operand order differs. */
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B26C);
+/* Unpack an archive entry, then load its contents from the staging buffer. */
+void func_8003B26C(s32 index) {
+    u8 *base = D_1F800354;
+    s32 offset = *(s32 *)(base + ((u32)index << 2));
+
+    func_8003EF50(base + offset, DECOMP_BUF);
+    func_80017498(DECOMP_BUF, 0x20, 0, 0x80, 0x1EF);
+}
 
 extern char D_80013798[]; /* "Not Script File" */
 extern s32 D_8009CA04;
