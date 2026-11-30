@@ -10,5 +10,7 @@ Area overlay. Its own code is in `src/overlays/x14/x14.c`; the code shared by al
 | `func_80117390` | Return immediately. |
 | `func_8011EB94` | Play the sound selected by the current area. |
 | `func_8011EBCC` | Play the sound selected by the current area using the second table. |
+| `func_8011C334` | Run the hit reaction and clear the scratch counter on overlap. |
+| `func_80115FEC` | Spawn a child at the parent position with its substate and a lower draw priority. |
 
 All other functions in this file are still `INCLUDE_ASM`.

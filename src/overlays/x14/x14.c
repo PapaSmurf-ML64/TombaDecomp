@@ -1,5 +1,9 @@
 #include "common.h"
 
+s32 func_80052624(u8 *, u8 *);
+s32 func_800508E4(u8 *, u8 *);
+extern s16 D_1F80019E;
+
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011552C);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_801155A8);
@@ -29,7 +33,24 @@ INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80115D60);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80115F60);
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80115FEC);
+/* Spawn a child at the parent position with its substate and a lower draw priority. */
+void func_80115FEC(Obj *parent) {
+    Obj *child = func_800183E4();
+
+    if (child != 0) {
+        s8 layer;
+
+        child->unk0 = 1;
+        child->unk2 = 0x60;
+        child->unkC = parent->unk5;
+        layer = parent->unkF;
+        child->unk90 = parent;
+        child->unkF = layer - 2;
+        child->x.h.i = parent->x.h.i;
+        child->y.h.i = parent->y.h.i;
+        child->z.h.i = parent->z.h.i;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011606C);
 
@@ -177,7 +198,13 @@ INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011C1A8);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011C270);
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011C334);
+/* Run the hit reaction and clear the scratch counter on overlap. */
+void func_8011C334(u8 *a, u8 *b) {
+    if ((s16)func_80052624(a, b) >= 0) {
+        func_800508E4(a, b);
+        D_1F80019E = 0;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011C384);
 
