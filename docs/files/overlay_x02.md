@@ -12,6 +12,7 @@ Area overlay. Its own code is in `src/overlays/x02/x02.c`; the code shared by al
 | `func_80118340` | Start the subtype animation and advance once the event flag changes. |
 | `func_801183D8` | Wait for the timer, then move vertically and signal the linked object. |
 | `func_80118A60` | Spawn object 0x5F when the progress and event flags allow it. |
+| `func_80118AD8` | Lock player control for the progress event, then restore it after the timer. |
 | `func_80118C58` | Set the object's state to 3. |
 | `func_80118C64` | Manage the progress object through spawning, updating, and removal. |
 | `func_8011B944` | Set the object's state to 3. |

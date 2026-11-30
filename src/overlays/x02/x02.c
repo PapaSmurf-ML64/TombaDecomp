@@ -174,8 +174,58 @@ void func_80118A60(void) {
     spawn_progress_object();
 }
 
-void func_80118AD8(Obj *obj);
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80118AD8);
+extern s16 D_1F8001C6;
+extern u16 D_800A544A;
+void func_8001E31C(s32, s32);
+
+/* Lock player control for the progress event, then restore it after the timer. */
+void func_80118AD8(Obj *obj) {
+    u8 unused[12]; /* Preserve the original stack frame. */
+
+    switch (obj->unk6) {
+    case 0: {
+        u8 progress;
+
+        if (!D_8009BCA2) {
+            break;
+        }
+        progress = D_8009C133;
+        if (!progress || progress == 0xFF || (u32)D_8009BCA0.unk34 < D_8009BCF4) {
+            break;
+        }
+        D_8009BCA7 = 1;
+        D_8009BCA0.unkA = 1;
+        D_8009C618 = 2;
+        D_800A5398.unk4 = 5;
+        D_800A5398.unk5 = 0;
+        D_800A5398.unk6 = 0;
+        obj->unk6++;
+        break;
+    }
+    case 1:
+        obj->unk8 = 200;
+        func_8001E31C(0x27, 0);
+        obj->unk6++;
+        break;
+    case 2:
+        if (--obj->unk8 <= 0) {
+            u16 layer;
+
+            D_8009BCA7 = 0;
+            D_8009BCA0.unkA = 0;
+            D_800A544A = 0;
+            layer = *(u16 *)((u8 *)obj + 0x24);
+            D_1F8001C6 = 0;
+            obj->unkF = layer;
+            D_800A5398.unk4 = 1;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
 
 /* Set the object's state to 3. */
 void func_80118C58(Obj *obj) {
