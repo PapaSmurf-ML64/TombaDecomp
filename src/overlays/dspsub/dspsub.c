@@ -145,8 +145,6 @@ INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EFA10);
 
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EFB3C);
 
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EFEEC);
-
 extern u16 D_8009BCCA; /* area */
 /* Text window state at 0x801102F4. */
 typedef struct DText {
@@ -164,6 +162,41 @@ extern void *D_80108124[];
 extern void **D_801082D8[];
 extern u8 D_800FEE44[];
 extern void func_800EAF70(s32 a, s32 b);
+
+extern void *D_80107F08[], *D_80107F28[];
+extern void *D_80107D8C, *D_80107DA0;
+
+/* Select the message for the stage and mode, then open the text window. */
+void func_800EFEEC(D3Ctx *ctx, s32 index) {
+    s32 stage = D_8009BCC8;
+    void *message;
+    s16 y;
+
+    D_801102F4.x = 0x10;
+    D_801102F4.y = 0xB8;
+    if (stage == 0xE) {
+        D_801102F4.msg = D_80107F08[D_8009BCCA];
+    } else {
+        D_801102F4.msg = D_80107F28[index];
+    }
+    switch (D_801102F4.mode) {
+    case 0x26:
+    case 0x27:
+    case 0x2E:
+        message = D_80107D8C;
+        goto set_message;
+    case 0xC:
+        message = D_80107DA0;
+    set_message:
+        D_801102F4.msg = message;
+        break;
+    }
+    y = ctx->unk10;
+    D_801102F4.unk6 = 0x7B92;
+    D_801102F4.font = D_800FEE44;
+    D_801102F4.unk4 = y;
+    func_800EAF70(5, 0);
+}
 
 /* NONMATCHING notes: text window open (msg [a1][a2] / per-area on stage 14 / D_801082E0[2] in mode 12); 3 words off: original loads D_801082E0 into v1, GCC reuses v0. */
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EFFF8);
