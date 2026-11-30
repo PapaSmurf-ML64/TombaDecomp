@@ -554,11 +554,43 @@ void func_800186E0(PoolObj *p)
     *--D_1F800204 = p;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_8001872C);
+/* Clear the actor before exposing it on the free stack. Volatile stores
+ * preserve the retail ordering of the clears and scratchpad reads. */
+static __inline__ void release_actor(void *obj) {
+    volatile PoolObj *p = obj;
+    s16 count;
+    void **stack;
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80018780);
+    p->unk0 = 0;
+    p->unk4 = 0;
+    p->unk8 = 0;
+    p->unkC = 0;
+    p->unk1C = 0;
+    p->unk9C = 0;
+    p->unk9D = 0;
+    p->unk9E = 0;
+    p->unk9F = 0;
+    count = D_1F800238;
+    stack = D_1F800208;
+    D_1F800238 = count + 1;
+    D_1F800208 = stack - 1;
+    stack[-1] = obj;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_800187D4);
+/* Clear the actor and return it to the free stack. */
+void func_8001872C(Obj *obj) {
+    release_actor(obj);
+}
+
+/* Clear the actor and return it to the free stack. */
+void func_80018780(void *obj) {
+    release_actor(obj);
+}
+
+/* Clear the actor and return it to the free stack. */
+void func_800187D4(Obj *obj) {
+    release_actor(obj);
+}
 
 /* Free object back to pool 0x1F80020C. */
 void func_80018828(PoolObj *p)
@@ -574,7 +606,10 @@ void func_80018828(PoolObj *p)
     *--D_1F80020C = p;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_8001887C);
+/* Clear the actor and return it to the free stack. */
+void func_8001887C(void *obj) {
+    release_actor(obj);
+}
 
 /* Free object back to pool 0x1F800214. */
 void func_800188D0(void *obj)
