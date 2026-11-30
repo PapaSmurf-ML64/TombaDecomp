@@ -103,6 +103,7 @@ From the source comments; not yet described in the sections above.
 | `func_800FA318` | Return immediately. |
 | `func_800FAC34` | Progress step: three timed stages each bumping D_8009C310, then put the player back to state 1 and reset. |
 | `func_800FAF5C` | Sub-state dispatcher: 0 = pick the next step from progress flags (same as func_800FABCC), 1-3 = run that step. |
+| `func_800FB050` | Initialize the progress task, run the same sub-state dispatcher as func_800FAF5C, advance to closing state, or free the task. |
 | `func_800FBFA8` | Checks the player position against 7 small trigger points (sub-state 3, remembering the index in unk24) and four fixed areas (sub-states 8-11). |
 | `func_800FC294` | Scripted player walk: 0 = lock the game, place the player at (0x74, 0x15A) and start an 84-frame timer; 1 = move the player down one pixel per frame, then unlock and reset. |
 | `func_800FC3C0` | Scripted player walk (cf. func_800FC294): start at (0x12E, 0x197) and walk up (and left every other frame down to x 0x120) for 145 frames. |

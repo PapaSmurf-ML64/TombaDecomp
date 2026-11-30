@@ -1525,9 +1525,7 @@ void func_800FA758(Obj *obj);
 void func_800FAC34(Obj *obj);
 void func_800FAD6C(Obj *obj);
 
-/* Sub-state dispatcher: 0 = pick the next step from progress flags (same as
-   func_800FABCC), 1-3 = run that step. */
-void func_800FAF5C(Obj *obj) {
+static inline void dispatch_progress_step(Obj *obj) {
     u8 next;
 
     switch (obj->unk5) {
@@ -1558,12 +1556,37 @@ void func_800FAF5C(Obj *obj) {
     }
 }
 
+/* Sub-state dispatcher: 0 = pick the next step from progress flags (same as
+   func_800FABCC), 1-3 = run that step. */
+void func_800FAF5C(Obj *obj) {
+    dispatch_progress_step(obj);
+}
+
 /* Probably a menu-task step: set the task state byte to 3. */
 void func_800FB044(u8 *task) {
     task[4] = 3;
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FB050);
+void func_800FA3C4(Obj *obj);
+
+/* Initialize the progress task, dispatch its current step, or close it. */
+void func_800FB050(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_800FA3C4(obj);
+        obj->unk4++;
+        break;
+    case 1:
+        dispatch_progress_step(obj);
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FB1C0);
 
