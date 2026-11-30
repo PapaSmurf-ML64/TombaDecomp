@@ -959,8 +959,18 @@ void func_80052100(u8 *a, u8 *b) {
     }
 }
 
-/* NONMATCHING notes: inlined overlap test; target keeps explicit 0/1 branches where GCC emits slt/xori */
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800521E0);
+/* Clear b's contact flag, then set both objects' contact state if they overlap. */
+void func_800521E0(u8 *a, u8 *b) {
+    s16 hit;
+
+    b[0x69] = 0;
+    hit = obj_overlap(a, b);
+    if (hit) {
+        a[0xA8] = 3;
+        a[0xA0] = 1;
+        b[0x69] = 1;
+    }
+}
 
 /* Wrapper for func_80051090. */
 void func_800522B4(void *a0, void *a1) {
