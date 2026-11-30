@@ -101,4 +101,22 @@ void func_80118E68(Obj *obj) {
     obj->unk4 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x11/nonmatchings/x11", func_80118E74);
+void func_80118CBC(Obj *obj);
+
+/* Initialize the task, advance its closing state, or free it. */
+void func_80118E74(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_80118CBC(obj);
+        obj->unk4++;
+        break;
+    case 1:
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C(obj);
+        break;
+    }
+}
