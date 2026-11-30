@@ -34,7 +34,14 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011700C);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011702C);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801170C0);
+/* Position the object relative to its parent. */
+void func_801170C0(Obj *obj) {
+    Obj *parent = obj->unk90;
+
+    obj->unk40->h.i = parent->unk40->h.i - 30;
+    obj->y.h.i = parent->y.h.i - 10;
+    obj->unk44->h.i = parent->unk44->h.i - 50;
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011710C);
 
@@ -215,7 +222,24 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011E600);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011EA14);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011EDF8);
+void func_8011E600(Obj *);
+void func_8011EA14(Obj *);
+
+/* Dispatch substates 1 and 2 while the object flag is set. */
+void func_8011EDF8(Obj *obj) {
+    if (obj->unk1) {
+        switch (obj->unk5) {
+        case 0:
+            break;
+        case 1:
+            func_8011E600(obj);
+            break;
+        case 2:
+            func_8011EA14(obj);
+            break;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011EE60);
 
