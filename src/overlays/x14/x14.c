@@ -186,7 +186,23 @@ INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011BD20);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011BDA4);
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011BEE4);
+s32 func_80050BBC(u8 *, u8 *);
+void func_800322A4(u8, s32, s32, s32);
+
+/* On overlap, run the contact reaction and reset the second object's state if hit. */
+void func_8011BEE4(u8 *a, u8 *b) {
+    if ((s16)func_80052624(a, b) >= 0) {
+        if (func_80050BBC(a, b)) {
+            Obj *obj = (Obj *)b;
+            obj->unk0 = 2;
+            obj->unk4 = 2;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            func_800322A4(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+        }
+        D_1F80019E = 0;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011BF60);
 
