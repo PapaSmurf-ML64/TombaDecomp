@@ -138,8 +138,7 @@ extern u32 D_8009BCF4;
 extern u8 D_8009C133, D_8009C34C;
 extern void func_80041754(s16, s16, s32);
 
-/* Spawn object 0x5F when the progress and event flags allow it. */
-void func_80118A60(void) {
+static inline void spawn_progress_object(void) {
     SPos pos;
 
     if ((u32)D_8009BCA0.unk34 >= D_8009BCF4 && D_8009C133 && !D_8009C34C) {
@@ -150,6 +149,12 @@ void func_80118A60(void) {
     }
 }
 
+/* Spawn object 0x5F when the progress and event flags allow it. */
+void func_80118A60(void) {
+    spawn_progress_object();
+}
+
+void func_80118AD8(Obj *obj);
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80118AD8);
 
 /* Set the object's state to 3. */
@@ -157,7 +162,24 @@ void func_80118C58(Obj *obj) {
     obj->unk4 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80118C64);
+/* Manage the progress object through spawning, updating, and removal. */
+void func_80118C64(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        spawn_progress_object();
+        obj->unk4++;
+        break;
+    case 1:
+        func_80118AD8(obj);
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80118D6C);
 
