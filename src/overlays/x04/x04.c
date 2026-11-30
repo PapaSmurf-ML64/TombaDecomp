@@ -1,4 +1,7 @@
 #include "common.h"
+#include "agentS_obj.h"
+
+extern s16 D_1F80019E;
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80115C8C);
 
@@ -176,7 +179,16 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011E6CC);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011E78C);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011E818);
+s32 func_80052558(u8 *, u8 *);
+void func_800508E4(u8 *, u8 *);
+
+/* Run the hit reaction and clear the scratch counter when the object-pair check succeeds. */
+void func_8011E818(u8 *a, u8 *b) {
+    if ((s16)func_80052558(a, b) >= 0) {
+        func_800508E4(a, b);
+        D_1F80019E = 0;
+    }
+}
 
 extern s16 func_80051284(void *, void *);
 
@@ -199,7 +211,6 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011EC90);
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011ED24);
 
 extern s32 func_800566E4(u8 *obj, u8 *other);
-extern s16 D_1F80019E;
 
 /* Clear the scratch counter on a successful object-pair check. */
 void func_8011ED98(u8 *obj, u8 *other) {
@@ -334,7 +345,14 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80125FB4);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80126104);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012672C);
+extern u8 D_8009C264[];
+
+/* Read the selected progress flag bit (flag IDs are nonnegative). */
+s32 func_8012672C(s32 flag) {
+    s32 index = flag / 8;
+    s32 shift = flag % 8;
+    return D_8009C264[index] & (1U << shift);
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80126760);
 
@@ -346,7 +364,13 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80127004);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80127174);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80127370);
+extern SAnimSet D_80130424[];
+
+/* Select the animation and starting frame for the object subtype. */
+void func_80127370(Obj *obj, s16 anim, s16 frame) {
+    obj->unk24 = D_80130424[obj->unk3].anims[anim];
+    func_80022A24(obj, frame);
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_801273C4);
 
@@ -385,7 +409,13 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80128BC4);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80128D4C);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80128E14);
+extern SAnimSet D_80130460[];
+
+/* Select the animation and starting frame from the second table. */
+void func_80128E14(Obj *obj, s16 anim, s16 frame) {
+    obj->unk24 = D_80130460[obj->unk3].anims[anim];
+    func_80022A24(obj, frame);
+}
 
 /* Advance substate 5 when triggered. */
 void func_80128E68(Obj *obj) {
@@ -404,9 +434,28 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80129278);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_801293D4);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012951C);
+extern SAnimSet D_80130478[];
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80129570);
+/* Select the animation and starting frame from the third table. */
+void func_8012951C(Obj *obj, s16 anim, s16 frame) {
+    obj->unk24 = D_80130478[obj->unk3].anims[anim];
+    func_80022A24(obj, frame);
+}
+
+extern u8 D_8009C295;
+extern s16 D_1F800246;
+
+/* Advance the substate or clear the trigger when the scratch count is too high. */
+void func_80129570(Obj *obj) {
+    if (D_8009C295 == 0 && obj->unk68 != 0) {
+        if (D_1F800246 < 2) {
+            obj->unk5++;
+            obj->unk6 = 0;
+        } else {
+            obj->unk68 = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_801295CC);
 

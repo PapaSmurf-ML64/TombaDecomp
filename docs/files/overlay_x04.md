@@ -29,5 +29,11 @@ Area overlay. Its own code is in `src/overlays/x04/x04.c`; the code shared by al
 | `func_8012E910` | Run the object update while substate 5 is zero. |
 | `func_8012E940` | Set the object state to 3. |
 | `func_8012EC84` | Run the object update. |
+| `func_8012672C` | Read the selected progress flag bit. |
+| `func_8011E818` | Run the hit reaction and clear the scratch counter when the object-pair check succeeds. |
+| `func_80127370` | Select the animation and starting frame for the object subtype. |
+| `func_80128E14` | Select the animation and starting frame from the second table. |
+| `func_8012951C` | Select the animation and starting frame from the third table. |
+| `func_80129570` | Advance the substate or clear the trigger when the scratch count is too high. |
 
 All other functions in this file are still `INCLUDE_ASM`.
