@@ -96,7 +96,37 @@ void func_80118340(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_801183D8);
+extern Obj *D_8009E694[];
+void func_80115C78(Obj *, s32, s32);
+
+/* Wait for the timer, then move vertically and signal the linked object. */
+void func_801183D8(Obj *obj) {
+    Obj *linked = D_8009E694[obj->unk3];
+
+    switch (obj->unk6) {
+    case 0:
+        if (--obj->unk20 <= 0) {
+            obj->unk7E = 0;
+            obj->unk6++;
+        }
+        break;
+    case 1: {
+        s16 velocity = obj->unk7E;
+
+        obj->y.w += velocity * 256;
+        if ((obj->unk7E -= 0x10) == -0x80) {
+            func_80115C78(linked, 1, 0);
+        }
+        if (obj->unk7E < -0x600) {
+            obj->unk7E = -0x600;
+        }
+        if (obj->unk1 == 0) {
+            obj->unk4 = 3;
+        }
+        break;
+    }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_801184C8);
 

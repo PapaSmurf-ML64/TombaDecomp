@@ -9,6 +9,7 @@ Area overlay. Its own code is in `src/overlays/x02/x02.c`; the code shared by al
 | `func_80115C70` | Return immediately. |
 | `func_8011703C` | Change the animation and starting frame when needed. |
 | `func_80118340` | Start the subtype animation and advance once the event flag changes. |
+| `func_801183D8` | Wait for the timer, then move vertically and signal the linked object. |
 | `func_80118A60` | Spawn object 0x5F when the progress and event flags allow it. |
 | `func_80118C58` | Set the object's state to 3. |
 | `func_8011B944` | Set the object's state to 3. |
