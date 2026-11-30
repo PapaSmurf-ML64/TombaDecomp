@@ -10,6 +10,8 @@ Area overlay. Its own code is in `src/overlays/x09/x09.c`. The area overlays als
 | `func_80120814`, `func_80120904`, `func_80120974` | Select the collision stream and run the corresponding probe. | matched |
 | `func_80120884` | Select the collision stream and pass its mode to the probe. | matched |
 | `func_80120C78` | Run the object-pair check for types other than 0x1C. | matched |
+| `func_8011C6BC` | Clear motion, update the linked object rotation, and enter substate 3. | matched |
+| `func_8011F5C4` | Submit the model primitive groups to the ordering table. | matched |
 | `func_80123870` | Advance the animation while substate 6 is zero. | matched |
 | `func_80127E40` | Select the animation and starting frame. | matched |
 | `func_80128C48` | Enter state 1 and clear both substates. | matched |

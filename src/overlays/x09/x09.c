@@ -190,7 +190,23 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011C4CC);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011C678);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011C6BC);
+void func_800EDD9C(Obj *);
+extern Obj *D_8009C650;
+
+/* Clear motion, update the linked object's rotation, and enter substate 3. */
+void func_8011C6BC(Obj *obj) {
+    obj->unk69 = 0;
+    obj->unkAC = 3;
+    obj->unk9C = 0;
+    obj->unk7C = 0;
+    obj->unk7E = 0;
+    obj->unk80 = 0;
+    obj->unk82 = 0;
+    obj->unkB2 = 0;
+    func_800EDD9C(obj);
+    D_8009C650->unk8C = (0x100 - (u32)obj->unk8C) & 0xFF;
+    obj->unk6 = 3;
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011C730);
 
@@ -244,7 +260,26 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011F108);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011F324);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011F5C4);
+u8 *func_8011ECB0(void *, void *);
+u8 *func_8011EE90(void *, void *);
+u8 *func_8011F108(void *, void *);
+u8 *func_8011F324(void *, void *);
+u8 *func_8002564C(void *, void *, void *);
+u8 *func_80025810(void *, void *, void *);
+u8 *func_80025A38(void *, void *, void *);
+
+/* Submit each primitive group from the model to the ordering table. */
+void func_8011F5C4(void *model, void *ot) {
+    u8 *group = func_8011ECB0(model, ot);
+
+    group = func_8011EE90(group, ot);
+    group = func_8011F108(group, ot);
+    group = func_8011F324(group, ot);
+    group = func_8002564C(group, group + 4, ot);
+    group = func_80025810(group, group + 4, ot);
+    group = func_80025A38(group, group + 4, ot);
+    func_80025C14(group, group + 4, ot);
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011F650);
 
