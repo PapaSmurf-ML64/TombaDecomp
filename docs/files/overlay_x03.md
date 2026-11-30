@@ -25,5 +25,11 @@ Area overlay. Its own code is in `src/overlays/x03/x03.c`; the code shared by al
 | `func_801333C4` | Set the object state to 3. |
 | `func_8013396C` | Return immediately. |
 | `func_80133974` | Set the object state to 3. |
+| `func_8011F6DC` | Clear the scratch counter on a successful check when the second object has no child. |
+| `func_8011F634` | Run the hit reaction when the object-pair check succeeds. |
+| `func_80128B68` | Animate or run the active substate. |
+| `func_80127D18` | Select the animation and starting frame for the object subtype. |
+| `func_8011E680` | Run the hit reaction, clear the scratch counter, and copy the facing flag. |
+| `func_8011E768` | Run the hit reaction, clear the scratch counter, and copy the facing flag. |
 
 All other functions in this file are still `INCLUDE_ASM`.

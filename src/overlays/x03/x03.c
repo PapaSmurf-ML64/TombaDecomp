@@ -1,4 +1,11 @@
 #include "common.h"
+#include "agentS_obj.h"
+
+extern s32 func_80056284(Obj *obj, Obj *other);
+extern s16 D_1F80019E;
+s32 func_80052558(u8 *, u8 *);
+s32 func_80052624(u8 *, u8 *);
+void func_800508E4(u8 *, u8 *);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_801167E4);
 
@@ -182,7 +189,20 @@ void func_8011E660(Obj *obj, Obj *other) {
     func_80051A18(obj, other);
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011E680);
+static inline void run_hit_and_copy_facing(Obj *obj, Obj *other) {
+    if ((s16)func_80052624((u8 *)obj, (u8 *)other) >= 0) {
+        u16 facing;
+        func_800508E4((u8 *)obj, (u8 *)other);
+        facing = obj->unk2E;
+        D_1F80019E = 0;
+        other->unk2E = facing & 1;
+    }
+}
+
+/* Run the hit reaction, clear the scratch counter, and copy the facing flag. */
+void func_8011E680(Obj *obj, Obj *other) {
+    run_hit_and_copy_facing(obj, other);
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011E6DC);
 
@@ -193,7 +213,10 @@ void func_8011E748(Obj *obj, Obj *other) {
     func_80051284(obj, other);
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011E768);
+/* Run the hit reaction, clear the scratch counter, and copy the facing flag. */
+void func_8011E768(Obj *obj, Obj *other) {
+    run_hit_and_copy_facing(obj, other);
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011E7C4);
 
@@ -232,14 +255,21 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011F2B4);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011F490);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011F634);
+/* Run the hit reaction when the object-pair check succeeds. */
+void func_8011F634(u8 *a, u8 *b) {
+    if ((s16)func_80052558(a, b) >= 0) {
+        func_800508E4(a, b);
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011F67C);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011F6DC);
-
-extern s32 func_80056284(Obj *obj, Obj *other);
-extern s16 D_1F80019E;
+/* Clear the scratch counter on a successful check when the second object has no child. */
+void func_8011F6DC(Obj *obj, Obj *other) {
+    if (other->unk94 == 0 && (s16)func_80056284(obj, other)) {
+        D_1F80019E = 0;
+    }
+}
 
 /* Clear the scratch counter on a successful object-pair check. */
 void func_8011F720(Obj *obj, Obj *other) {
@@ -375,7 +405,13 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012754C);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80127B48);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80127D18);
+extern SAnimSet D_801350D4[];
+
+/* Select the animation and starting frame for the object subtype. */
+void func_80127D18(Obj *obj, s16 anim, s16 frame) {
+    obj->unk24 = D_801350D4[obj->unk3].anims[anim];
+    func_80022A24(obj, frame);
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80127D6C);
 
@@ -397,7 +433,19 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80128900);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012897C);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80128B68);
+void func_8012897C(Obj *obj);
+
+/* Animate or run the active substate. */
+void func_80128B68(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        func_80022A50(obj);
+        break;
+    case 1:
+        func_8012897C(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80128BB8);
 
