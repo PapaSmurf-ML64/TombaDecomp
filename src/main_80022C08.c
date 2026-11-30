@@ -294,7 +294,38 @@ void func_800279E8(u8 *a, s32 b, s32 c)
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80027A30);
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80028638);
+void *memcpy(void *, const void *, u32);
+
+/* Copy eight counted blocks using their respective record sizes. */
+void func_80028638(u8 *source, u8 *dest) {
+    u16 lengths[8];
+    s16 i = 0;
+
+    lengths[0] = 0x20;
+    lengths[1] = 0x28;
+    lengths[2] = 0x28;
+    lengths[3] = 0x34;
+    lengths[4] = 0x28;
+    lengths[5] = 0x30;
+    lengths[6] = 0x40;
+    lengths[7] = 0x54;
+    do {
+        u32 count = *(u32 *)source;
+
+        source += 4;
+        if (count != 0) {
+            u16 *length = (u16 *)((s16)i * 2 + (u32)lengths);
+            u16 size = *length * count;
+
+            *length = size;
+            memcpy(dest, source, size);
+            size = *length & 0xFFFC;
+            dest += size;
+            source += size;
+        }
+        i++;
+    } while (i < 8);
+}
 
 /* Reset some event flags and re-init. */
 void func_80028728(void)
