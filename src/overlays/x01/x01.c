@@ -1,5 +1,9 @@
 #include "common.h"
 
+s32 func_80050FE0(u8 *, u8 *);
+s32 func_80052558(u8 *, u8 *);
+void func_800508E4(u8 *, u8 *);
+
 extern s16 func_80051090(void *, void *);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80115CE0);
@@ -141,7 +145,12 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011BFF8);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011C218);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011C5B4);
+extern s16 D_800A37F2[][17];
+
+/* Negate the selected table angle and wrap it to 12 bits. */
+s32 func_8011C5B4(s32 index) {
+    return -D_800A37F2[index][0] & 0xFFF;
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011C5DC);
 
@@ -281,7 +290,14 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80123188);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012325C);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80123390);
+/* Set the first object's state and the second object's flag when the pair check succeeds. */
+void func_80123390(u8 *a, u8 *b) {
+    b[0x69] = 0;
+    if ((s16)func_80050FE0(a, b)) {
+        a[0xA0] = 0x35;
+        b[0x69] = 1;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801233E0);
 
@@ -289,7 +305,13 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801235F8);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80123680);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012370C);
+/* Store whether the object-pair check succeeded in byte 0x6A. */
+void func_8012370C(u8 *a, u8 *b) {
+    b[0x6A] = 0;
+    if ((s16)func_80050FE0(a, b)) {
+        b[0x6A] = 1;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80123748);
 
@@ -333,9 +355,21 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801246E4);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80124BA0);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80124C1C);
+static inline void react_to_subtype_zero(u8 *a, u8 *b) {
+    if (b[3] == 0 && (s16)func_80052558(a, b) >= 0) {
+        func_800508E4(a, b);
+    }
+}
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80124C74);
+/* Run the hit reaction on a successful check when the second subtype is zero. */
+void func_80124C1C(u8 *a, u8 *b) {
+    react_to_subtype_zero(a, b);
+}
+
+/* Run the hit reaction on a successful check when the second subtype is zero. */
+void func_80124C74(u8 *a, u8 *b) {
+    react_to_subtype_zero(a, b);
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80124CCC);
 
@@ -345,7 +379,12 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80124EC0);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012523C);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801252F4);
+/* Run the hit reaction when the object-pair check succeeds. */
+void func_801252F4(u8 *a, u8 *b) {
+    if ((s16)func_80052558(a, b) >= 0) {
+        func_800508E4(a, b);
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012533C);
 

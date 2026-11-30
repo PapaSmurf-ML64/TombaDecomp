@@ -21,5 +21,11 @@ Area overlay. Its own code is in `src/overlays/x01/x01.c`; the code shared by al
 | `func_8013A670` | Set the object state to 3. |
 | `func_8013A83C` | Test whether the progress flag is below 0xFF. |
 | `func_8013ACB0` | Set the object state to 3. |
+| `func_8011C5B4` | Negate the selected table angle and wrap it to 12 bits. |
+| `func_8012370C` | Store whether the object-pair check succeeded in byte 0x6A. |
+| `func_801252F4` | Run the hit reaction when the object-pair check succeeds. |
+| `func_80123390` | Set the first object’s state and the second object’s flag when the pair check succeeds. |
+| `func_80124C1C` | Run the hit reaction on a successful check when the second subtype is zero. |
+| `func_80124C74` | Run the hit reaction on a successful check when the second subtype is zero. |
 
 All other functions in this file are still `INCLUDE_ASM`.
