@@ -40,8 +40,9 @@ func_800F9F68, func_800F9FA0, func_800F9FAC, func_800FA320, func_800FA32C,
 func_800FABCC, func_800FB044, func_800FC9EC, func_800FCA0C, func_800FCA2C,
 func_800FCE30, func_800FCE60, func_800FDB1C, func_800FDB28.
 
+- func_800E8994 spawns a type-0x3A child at the parent position and one layer above it.
+
 ## Not matched
-- func_800E8994: child spawn, store scheduling (best 9/39).
 - func_800EA86C, func_800EA9B8 and similar: still split fragments of a
   jump-table function (start mid-function, use caller's $s0) -- split bug.
 - Everything with jump tables / large bodies: not attempted yet.

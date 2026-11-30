@@ -168,8 +168,30 @@ void func_800E8758(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E87F4);
 
-/* NONMATCHING notes: spawns type-0x3A child (cf. info func_800ED1D4); best 9/39, sw z sinks below the D_800FDBD4 load. */
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E8994);
+/* Spawn a type-0x3A child at the parent position and one layer above it. */
+void func_800E8994(Obj *obj) {
+    Obj *child = func_800183E4();
+    u8 layer;
+
+    if (child != NULL) {
+        child->unk0 = 1;
+        child->unk2 = 0x3A;
+        child->x = obj->x;
+        child->y = obj->y;
+        child->z = obj->z;
+        child->unk3 = 0;
+        child->unk1E = D_800FDBD4[0].unk0;
+        child->unkD = 0x80;
+        child->unkA = 0;
+        layer = obj->unkF;
+        child->unkE = 1;
+        child->unkF = layer + 1;
+        child->unk90 = obj;
+        child->unk4 = 0;
+        child->unk5 = 0;
+        child->unk6 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E8A30);
 
