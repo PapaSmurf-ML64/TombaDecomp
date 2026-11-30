@@ -21,7 +21,19 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80116120);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011619C);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_801167B4);
+void RotMatrix(void *, void *);
+
+/* Initialize the object matrix and set its rotation. */
+void func_801167B4(Obj *obj) {
+    GteSVec rotation;
+    void *matrix = (u8 *)obj + 0x48;
+
+    func_80024AEC(matrix);
+    rotation.x = obj->unk84;
+    rotation.y = obj->unk88;
+    rotation.z = obj->unk8C;
+    RotMatrix(&rotation, matrix);
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80116814);
 
@@ -262,13 +274,36 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80120708);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80120778);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80120814);
+extern u16 *D_1F800278;
+u16 *func_80042610(s16, u8);
+s16 func_80043B3C(void *, s32, s32);
+
+/* Select the collision stream and run the probe. */
+s16 func_80120814(void *obj, s32 x, s32 y, s32 mode) {
+    s16 column = (s16)x;
+    D_1F800278 = func_80042610(column, (u8)mode);
+    return func_80043B3C(obj, column, (s16)y);
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80120884);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80120904);
+s16 func_8004339C(void *, s32, s32);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80120974);
+/* Select the collision stream and run the probe. */
+s16 func_80120904(void *obj, s32 x, s32 y, s32 mode) {
+    s16 column = (s16)x;
+    D_1F800278 = func_80042610(column, (u8)mode);
+    return func_8004339C(obj, column, (s16)y);
+}
+
+s16 func_800443CC(void *, s32, s32);
+
+/* Select the collision stream and run the probe. */
+s16 func_80120974(void *obj, s32 x, s32 y, s32 mode) {
+    s16 column = (s16)x;
+    D_1F800278 = func_80042610(column, (u8)mode);
+    return func_800443CC(obj, column, (s16)y);
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_801209E4);
 

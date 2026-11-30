@@ -5,7 +5,9 @@ Area overlay. Its own code is in `src/overlays/x09/x09.c`. The area overlays als
 | Function | What it does | Status |
 |---|---|---|
 | `func_80116C00` | Dispatch the update by substate. The candidate has one additional trailing word in the comparison. | asm |
+| `func_801167B4` | Initialize the object matrix and set its rotation. | matched |
 | `func_80117C60` | Spawn a type 0x26 object at its fixed starting position. | matched |
+| `func_80120814`, `func_80120904`, `func_80120974` | Select the collision stream and run the corresponding probe. | matched |
 | `func_80120C78` | Run the object-pair check for types other than 0x1C. | matched |
 | `func_80123870` | Advance the animation while substate 6 is zero. | matched |
 | `func_80127E40` | Select the animation and starting frame. | matched |
