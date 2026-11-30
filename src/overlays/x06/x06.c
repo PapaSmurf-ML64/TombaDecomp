@@ -124,7 +124,22 @@ void func_8011AF40(void) {
     *(s16 *)(D_800B0770 + 0x4A) = 0;
 }
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011AF78);
+extern s16 D_800B0778;
+void func_8011AFF0(u8 *context);
+
+/* Reset the countdown while paused and draw when the event is ready. */
+void func_8011AF78(void) {
+    u8 *context = D_800B0770;
+
+    if (D_8009BCA0.unk2 != 0) {
+        if (D_8009BCA0.unk7 != 0) {
+            D_800B0778 = 120;
+        }
+        if (D_800B0778 == 0 && (context[0] & 1)) {
+            func_8011AFF0(context);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011AFF0);
 
