@@ -24,5 +24,12 @@ Area overlay. Its own code is in `src/overlays/x00/x00.c`; the code shared by al
 | `func_80135DD0` | Set the object state to 3. |
 | `func_801366B0` | Set the object state to 3. |
 | `func_8013728C` | Set the object state to 3. |
+| `func_80121D1C` | Play the object effect and trigger the effect at its position. |
+| `func_80124200` | Select the object-pair handler based on whether the second object has a child. |
+| `func_8012D1D0` | Dispatch the update for substates 0 and 1. |
+| `func_80125FE8` | Select the object-pair handler by type when the second object has no child. |
+| `func_80124F60` | Activate the second object on overlap unless the first has type 8. |
+| `func_80125FA4` | Clear the scratch counter on a successful check when the second object has no child. |
+| `func_80126048` | Clear the scratch counter on a successful check when the second object has no child. |
 
 All other functions in this file are still `INCLUDE_ASM`.

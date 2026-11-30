@@ -1,5 +1,8 @@
 #include "common.h"
 
+extern s32 func_80056284(Obj *obj, Obj *other);
+extern s16 D_1F80019E;
+
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80115B68);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80115C70);
@@ -335,7 +338,13 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80121C00);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80121CD4);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80121D1C);
+void func_800EDEBC(Obj *, s32);
+
+/* Play the object effect and trigger the effect at its position. */
+void func_80121D1C(Obj *obj) {
+    func_800EDEBC(obj, 0xD);
+    func_800224FC(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80121D5C);
 
@@ -381,7 +390,17 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80123F00);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80124054);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80124200);
+s16 func_80051090(void *, void *);
+s32 func_80051C98(u8 *, u8 *);
+
+/* Select the object-pair handler based on whether the second object has a child. */
+void func_80124200(Obj *obj, Obj *other) {
+    if (other->unk94 == 0) {
+        func_80051090(obj, other);
+    } else {
+        func_80051C98((u8 *)obj, (u8 *)other);
+    }
+}
 
 extern s16 func_80051284(void *, void *);
 
@@ -427,7 +446,16 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80124D6C);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80124DF0);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80124F60);
+s32 func_80052624(u8 *, u8 *);
+
+/* Activate the second object on overlap unless the first has type 8. */
+void func_80124F60(Obj *obj, Obj *other) {
+    if (other->unk4 == 0 && (s16)func_80052624((u8 *)obj, (u8 *)other) >= 0 &&
+        obj->unk2 != 8) {
+        other->unk4 = 1;
+        other->unk5 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80124FC8);
 
@@ -457,14 +485,35 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80125DA8);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80125E94);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80125FA4);
+static inline void clear_counter_on_unlinked_hit(Obj *obj, Obj *other) {
+    if (other->unk94 == 0 && (s16)func_80056284(obj, other)) {
+        D_1F80019E = 0;
+    }
+}
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80125FE8);
+/* Clear the scratch counter on a successful check when the second object has no child. */
+void func_80125FA4(Obj *obj, Obj *other) {
+    clear_counter_on_unlinked_hit(obj, other);
+}
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80126048);
+void func_80056804(Obj *, Obj *);
 
-extern s32 func_80056284(Obj *obj, Obj *other);
-extern s16 D_1F80019E;
+/* Select the object-pair handler by type when the second object has no child. */
+void func_80125FE8(Obj *obj, Obj *other) {
+    if (other->unk94 == 0) {
+        u8 type = obj->unk1C;
+        if (type == 2 && obj->unk2 == type) {
+            func_80056804(obj, other);
+        } else {
+            func_80056284(obj, other);
+        }
+    }
+}
+
+/* Clear the scratch counter on a successful check when the second object has no child. */
+void func_80126048(Obj *obj, Obj *other) {
+    clear_counter_on_unlinked_hit(obj, other);
+}
 
 /* Clear the scratch counter on a successful object-pair check. */
 void func_8012608C(Obj *obj, Obj *other) {
@@ -537,7 +586,20 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012CD40);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012D040);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012D1D0);
+void func_8012D040(Obj *);
+void func_8012CD40(Obj *);
+
+/* Dispatch the update for substates 0 and 1. */
+void func_8012D1D0(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        func_8012D040(obj);
+        break;
+    case 1:
+        func_8012CD40(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012D220);
 
