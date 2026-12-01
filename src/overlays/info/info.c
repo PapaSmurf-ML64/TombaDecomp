@@ -59,7 +59,63 @@ INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E7DF8);
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E80C0);
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E8384);
+extern u8 D_8009BCA2;
+extern volatile u16 D_8009C9D8[];
+extern u16 D_1F8003C4, D_1F8001FC;
+void func_800E80C0(Obj *obj);
+void func_8002273C(Obj *obj, s32 angle, s32 speed);
+void func_800EBAA8(Obj *obj, s32 x, s32 y, s32 angle);
+
+/* Update controller-driven movement and consume the contact state. */
+void func_800E8384(Obj *obj) {
+    if (D_8009BCA2 != 0) {
+        u8 phase = obj->unk6;
+
+        obj->unkAC = 0;
+        switch (phase) {
+        case 0:
+            obj->unk6 = phase + 1;
+            /* fall through */
+        case 1: {
+            u16 direction;
+            s32 speed;
+
+            func_800E80C0(obj);
+            func_80022A50(obj);
+            direction = obj->unk2E;
+            if (direction & 8) {
+                obj->unkB2 = 0;
+                obj->unkB6 = 0;
+            } else {
+                obj->unkB6 = (direction & 7) << 5;
+                speed = D_8009C9D8[0] & D_1F8003C4;
+                if (speed == 0) {
+                    speed = 0x180;
+                } else {
+                    speed = 0x280;
+                }
+                obj->unkB2 = speed;
+            }
+            func_8002273C(obj, (s16)obj->unkB6, obj->unkB2);
+            func_80022874(obj);
+            func_800EBAA8(obj, obj->unk40->h.i, obj->y.h.i, (s16)obj->unk2E);
+            if (obj->unk2E & 8) {
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+            }
+            break;
+        }
+        }
+        if (obj->unkAC >= 2) {
+            obj->unkAC = 0;
+            obj->unk5 = 2;
+            obj->unk6 = 0;
+        } else if (D_1F8001FC & D_1F8003C4) {
+            obj->unkAC = 1;
+            obj->unk2E |= 8;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E84E8);
 
