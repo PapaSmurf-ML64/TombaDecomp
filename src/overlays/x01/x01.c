@@ -365,9 +365,40 @@ void func_80123390(u8 *a, u8 *b) {
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801233E0);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801235F8);
+/* Set the second object's hit state and facing after the collision check. */
+void func_801235F8(Obj *obj, Obj *other) {
+    if (other->unk3 != 0) {
+        s32 hit = (s16)func_80051604(obj, other);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80123680);
+        if (hit != -1 && hit < 3) {
+            other->unk0 = 2;
+            other->unk4 = 2;
+            other->unk6A = 0;
+            other->unk5 = 3;
+            other->unk6 = 0;
+            other->unk2E = obj->unk2E & 1;
+        }
+    }
+}
+
+/* Set the hit state and start the subtype-zero message when applicable. */
+void func_80123680(Obj *obj, Obj *other) {
+    s32 hit = (s16)func_80051604(obj, other);
+
+    if (hit != -1 && hit < 3) {
+        u8 subtype = other->unk3;
+
+        other->unk0 = 2;
+        other->unk4 = 2;
+        other->unk6A = 0;
+        other->unk5 = 3;
+        other->unk6 = 0;
+        if (subtype == 0) {
+            func_80031124(0x12, 2);
+        }
+        other->unk2E = obj->unk2E & 1;
+    }
+}
 
 /* Store whether the object-pair check succeeded in byte 0x6A. */
 void func_8012370C(u8 *a, u8 *b) {
@@ -377,7 +408,21 @@ void func_8012370C(u8 *a, u8 *b) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80123748);
+/* Start the marked hit reaction when the first object is ready. */
+void func_80123748(Obj *obj, Obj *other) {
+    s32 hit = (s16)func_80051604(obj, other);
+
+    if (hit != -1 && hit < 3 && obj->unkAC == 1) {
+        other->unk0 = 2;
+        other->unk4 = 2;
+        other->unk5 = 0;
+        other->unk6 = 0;
+        other->unk69 = 0;
+        *(Obj **)((u8 *)obj + 0xE4) = other;
+        obj->unkAC = 2;
+        func_800224FC(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801237D8);
 
