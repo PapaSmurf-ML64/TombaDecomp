@@ -100,7 +100,7 @@ INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80117C4C);
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80117C60);
 
 /* Start the subtype animation, then wait for the event to advance the state. */
-void func_80118340(Obj *obj) {
+static inline void update_progress_animation(Obj *obj) {
     switch (obj->unk6) {
     case 0:
         obj->unk24 = D_8011EEEC[obj->unk3];
@@ -116,11 +116,15 @@ void func_80118340(Obj *obj) {
     }
 }
 
+void func_80118340(Obj *obj) {
+    update_progress_animation(obj);
+}
+
 extern Obj *D_8009E694[];
 void func_80115C78(Obj *, s32, s32);
 
 /* Wait for the timer, then move vertically and signal the linked object. */
-void func_801183D8(Obj *obj) {
+static inline void update_progress_motion(Obj *obj) {
     Obj *linked = D_8009E694[obj->unk3];
 
     switch (obj->unk6) {
@@ -148,7 +152,27 @@ void func_801183D8(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_801184C8);
+void func_801183D8(Obj *obj) {
+    update_progress_motion(obj);
+}
+
+/* Advance the object through the event flags, animation, and vertical motion. */
+void func_801184C8(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        if (D_8009C352 == 1) {
+            obj->unk5 = 1;
+            obj->unk6 = 0;
+        }
+        break;
+    case 1:
+        update_progress_animation(obj);
+        break;
+    case 2:
+        update_progress_motion(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80118680);
 
