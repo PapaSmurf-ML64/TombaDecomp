@@ -25,5 +25,6 @@ Area overlay. Its own code is in `src/overlays/x16/x16.c`; the code shared by al
 | `func_80116B00` | Advance the event when the player is in range and a trigger is active. |
 | `func_80117B74` | Consume the event flag or respond to the object contact flag. |
 | `func_80117CC4` | Initialize the subtype and close the object when its progress flag is set. |
+| `func_80117E38` | Initialize, dispatch the event substates, advance, or release the object. |
 
 All other functions in this file are still `INCLUDE_ASM`.

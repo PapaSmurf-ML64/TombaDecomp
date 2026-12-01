@@ -314,7 +314,7 @@ INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_801177A8);
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_801178B8);
 
 /* Consume the event flag or respond to the object contact flag. */
-void func_80117B74(Obj *obj) {
+static inline void update_event_trigger(Obj *obj) {
     if (D_8009BCA8) {
         if (D_8009BCA9 == 3 && D_8009C497 == 0) {
             obj->unk5 = 2;
@@ -325,6 +325,10 @@ void func_80117B74(Obj *obj) {
         obj->unk5 = 1;
         obj->unk6 = 0;
     }
+}
+
+void func_80117B74(Obj *obj) {
+    update_event_trigger(obj);
 }
 
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80117BE8);
@@ -362,4 +366,36 @@ void func_80117CC4(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80117E38);
+void func_8011744C(Obj *obj);
+void func_801177A8(Obj *obj);
+
+/* Initialize, run the event substates, advance, or release the object. */
+void func_80117E38(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        func_80117CC4(obj);
+        break;
+    case 1:
+        func_80022E44(obj);
+        switch (obj->unk5) {
+        case 0:
+            update_event_trigger(obj);
+            break;
+        case 1:
+            func_8011744C(obj);
+            break;
+        case 2:
+            func_801177A8(obj);
+            break;
+        }
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
