@@ -740,7 +740,27 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012E064);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012E0A4);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012E138);
+/* Keep the default halfword loads interleaved with the child stores. */
+extern volatile u16 D_8012E8B8, D_8012E8BA, D_8012E8BC, D_8012E8BE, D_8012E8C0, D_8012E8C2;
+
+/* Spawn a type-0x32 object from the overlay defaults and advance the spawner. */
+void func_8012E138(Obj *o) {
+    u8 *child = func_80018354();
+
+    if (child != NULL) {
+        child[0] = 3;
+        child[2] = 0x32;
+        *(u16 *)(child + 0x2E) = D_8012E8B8;
+        child[3] = D_8012E8BA;
+        child[0xC] = D_8012E8BC;
+        *(u16 *)(child + 0x12) = D_8012E8BE;
+        *(u16 *)(child + 0x16) = D_8012E8C0;
+        *(u16 *)(child + 0x1A) = D_8012E8C2;
+    }
+    o->unk4++;
+    o->unk5 = 0;
+    o->unk6 = 0;
+}
 
 /* Return immediately. */
 void func_8012E1EC(void) {

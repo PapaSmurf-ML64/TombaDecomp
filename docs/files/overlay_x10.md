@@ -26,6 +26,7 @@ Area overlay. Its own code is in `src/overlays/x10/x10.c`; the code shared by al
 | `func_8012DE84` | Advance the state and clear both substates. |
 | `func_8012DE9C` | Enter substate 1 when the progress flag is clear. |
 | `func_8012E058` | Set the object state to 3. |
+| `func_8012E138` | Spawn a type-0x32 object from the overlay defaults and advance the spawner. |
 | `func_8012E1EC` | Return immediately. |
 | `func_8012E1F4` | Set the object state to 3. |
 | `func_8011D25C` | Run the hit reaction and clear the scratch counter when the object-pair check succeeds. |
