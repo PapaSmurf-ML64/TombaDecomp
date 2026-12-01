@@ -31,7 +31,25 @@ INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80115D0C);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80115D60);
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80115F60);
+/* Spawn a child carrying the parent state and position. */
+void func_80115F60(Obj *parent) {
+    Obj *child = func_800183E4();
+
+    if (child != 0) {
+        s8 layer;
+
+        child->unk0 = 1;
+        child->unk2 = 0x15;
+        child->unkC = parent->unk5;
+        layer = parent->unkF;
+        child->unk90 = parent;
+        child->unkF = layer - 1;
+        child->x.h.i = parent->x.h.i;
+        child->y.h.i = parent->y.h.i;
+        child->z.h.i = parent->z.h.i;
+        *(u16 *)&child->unkAC = *(u16 *)&parent->unkAC;
+    }
+}
 
 /* Spawn a child at the parent position with its substate and a lower draw priority. */
 void func_80115FEC(Obj *parent) {
