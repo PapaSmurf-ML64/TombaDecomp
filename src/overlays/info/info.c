@@ -47,7 +47,30 @@ void func_800E76A8(Obj *obj) {
 }
 
 /* NONMATCHING notes: switch(unk5) cases 0-5, case 0 checks unkC==0x23; best 2 words off (bltz vs bnez in case tree). */
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E76F8);
+/* Start the special animation in substate zero and advance active animations. */
+void func_800E76F8(Obj *obj) {
+    s16 state = obj->unk5;
+
+    if (state >= 6) {
+        return;
+    }
+    if ((u8)state > 0) {
+        goto update;
+    }
+    /* Preserve the original second state check. */
+    if ((s8)state != 0) {
+        return;
+    }
+    if (obj->unkC == 0x23) {
+        func_80022C08(obj, 0x6C);
+    } else {
+    update:
+        func_80022E44(obj);
+    }
+    if (obj->unk1) {
+        func_80022A50(obj);
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E7780);
 
