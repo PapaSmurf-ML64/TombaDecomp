@@ -52,5 +52,6 @@ Area overlay. Its own code is in `src/overlays/x04/x04.c`; the code shared by al
 | `func_8012887C` | Change animation and set its starting frame when the index changes. |
 | `func_8011E67C` | Clamp the first object’s leading edge to the second object’s near edge. |
 | `func_8011E78C` | Apply the second object’s velocity on successful contact. |
+| `func_8012ECA4` | Initialize collision bounds, model and animation from the subtype table. |
 
 All other functions in this file are still `INCLUDE_ASM`.

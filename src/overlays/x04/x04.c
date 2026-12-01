@@ -901,7 +901,24 @@ void func_8012EC84(Obj *obj) {
     func_8012EA0C(obj);
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012ECA4);
+extern SBoxAttr D_8013075C[];
+
+/* Initialize collision bounds, model and animation from the subtype table. */
+void func_8012ECA4(Obj *obj) {
+    obj->unk6C = D_8013075C[obj->unk3].box[0];
+    obj->unk6E = D_8013075C[obj->unk3].box[1];
+    obj->unk70 = D_8013075C[obj->unk3].box[2];
+    obj->unk72 = D_8013075C[obj->unk3].box[3];
+    obj->unk1E = D_8013075C[obj->unk3].unk1E;
+    obj->unk3C = D_1F8002C8[D_8013075C[obj->unk3].idx];
+    obj->unk24 = D_8013075C[obj->unk3].anims[obj->unkB4];
+    func_800229FC(obj);
+    obj->unkF = -6;
+    obj->unk8C = 0;
+    obj->unkD = 0;
+    obj->unk1C |= 0x80;
+    obj->unk4++;
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012EDFC);
 
