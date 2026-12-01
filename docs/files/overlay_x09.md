@@ -23,5 +23,7 @@ Area overlay. Its own code is in `src/overlays/x09/x09.c`. The area overlays als
 | `func_80120778` | Select the collision stream and probe using the supplied mode and flag. | matched |
 | `func_8011C678` | Clear the event flag and trigger the positional effect when enabled. | matched |
 | `func_8011D3A8` | Play the cue, set the animation and rotation, and advance the substate. | matched |
+| `func_80129A54` | Initialize, update, close, or release the object according to its state. | matched |
+| `func_8011FEE4` | Apply the contact reaction and restore the player on a marked hit. | matched |
 
 All other functions remain in assembly.

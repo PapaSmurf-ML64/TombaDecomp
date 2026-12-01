@@ -345,7 +345,36 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011FC08);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011FD70);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011FEE4);
+s32 func_80052624(u8 *, u8 *);
+s32 func_80050AD0(Obj *obj, Obj *other);
+extern u8 D_800A539C, D_800A539D, D_800A539E;
+extern s16 D_1F80019E;
+
+/* Apply the contact reaction and restore the player on a marked hit. */
+void func_8011FEE4(Obj *obj, Obj *other) {
+    if ((s16)func_80052624((u8 *)obj, (u8 *)other) != -1) {
+        if (func_80050AD0(obj, other)) {
+            if (!(other->unk0 & 2)) {
+                u16 facing;
+
+                other->unk0 = 6;
+                facing = obj->unk2E;
+                other->unk4 = 2;
+                other->unk5 = 0;
+                other->unk6 = 0;
+                other->unk2E = facing & 1;
+            }
+            if (other->unk6A == 2) {
+                D_800A5398.unk0 = 1;
+                D_800A539C = 1;
+                D_800A539D = 0;
+                D_800A539E = 0;
+            }
+            other->unk6A = 0;
+        }
+        D_1F80019E = 0;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011FFAC);
 
@@ -609,4 +638,24 @@ void func_80129A48(Obj *obj) {
     obj->unk4 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80129A54);
+void func_80128FE0(Obj *obj);
+void func_8001891C(s32 *obj);
+
+/* Initialize, update, close, or release the object according to its state. */
+void func_80129A54(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_80128FE0(obj);
+        obj->unk4++;
+        break;
+    case 1:
+        func_80129240(obj);
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
