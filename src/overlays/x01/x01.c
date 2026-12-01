@@ -43,7 +43,13 @@ void func_801170C0(Obj *obj) {
     obj->unk44->h.i = parent->unk44->h.i - 50;
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011710C);
+/* Set the object's two pairs of bounds. */
+void func_8011710C(Obj *obj) {
+    obj->unk6C = 0x33;
+    obj->unk6E = 0x66;
+    obj->unk70 = 0x1A;
+    obj->unk72 = 0x34;
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80117130);
 
