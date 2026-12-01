@@ -50,3 +50,4 @@ From the source comments; not yet described in the sections above.
 | `func_800EBF30` | Sub-state: move along direction unk2E (in 1/1024 turns, speed unk7C) unless the target direction byte unk69 says to stop, track the map cell, and count down the timer. |
 | `func_800EC1F4` | Sub-state: move along direction unk2E (in 1/1024 turns, speed unk7C) unless the target direction byte unk69 says to stop, track the map cell, and count down the timer. (Identical to func_800EBF30.) |
 | `func_800ECB2C` | Object init from box/type table D_800EDB28 with its first animation. |
+| `func_800EB804` | Refresh area bounds and check the player against qualifying active objects. |
