@@ -295,7 +295,25 @@ void func_8011F158(Obj *obj, Obj *other) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011F188);
+/* Record a contact and set up the linked object's facing and trigger. */
+void func_8011F188(Obj *obj, Obj *other) {
+    if (other->unk94 == NULL && (s16)func_80059514((u8 *)obj, (u8 *)other)) {
+        u16 offset;
+        u16 facing;
+
+        obj->unk9E = 4;
+        offset = D_1F8003BC;
+        /* This contact state uses the field as a signed sentinel. */
+        *(s16 *)&obj->unkBA = -3;
+        obj->unk7E = 0;
+        D_1F80019E = 0;
+        obj->unkB8 = offset;
+        other->unk68 = 2;
+        facing = obj->unk2E;
+        D_1F8003C0 = other;
+        other->unk2E = facing & 1;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011F218);
 
