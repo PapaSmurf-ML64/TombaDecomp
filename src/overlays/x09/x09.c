@@ -188,7 +188,18 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011C0D4);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011C4CC);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011C678);
+extern u8 D_8009C360, D_8009C25F;
+void func_80033FF0(s32 kind, s16 x, s16 y, s16 z);
+
+/* Clear the event flag and trigger the positional effect when enabled. */
+void func_8011C678(Obj *obj) {
+    u8 enabled = D_8009C360;
+
+    D_8009C25F = 0;
+    if (enabled != 0) {
+        func_80033FF0(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+    }
+}
 
 void func_800EDD9C(Obj *);
 extern Obj *D_8009C650;
@@ -230,7 +241,26 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011D098);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011D1A8);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011D3A8);
+extern u8 D_80010DB0[], D_80114638[];
+
+/* Play the cue, select the animation, and advance the substate. */
+void func_8011D3A8(Obj *obj) {
+    s32 index;
+    u8 state;
+    u8 rotation;
+
+    func_800200EC(0x1C, 0x7F);
+    obj->unk9C = 0;
+    obj->unk24 = D_80010DB0;
+    func_80022A24(obj, 4);
+    index = obj->unkB0;
+    state = obj->unk6;
+    obj->unkAA = 0;
+    obj->unk88 = 0;
+    rotation = D_80114638[index];
+    obj->unk6 = state + 1;
+    obj->unk8C = rotation;
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011D41C);
 

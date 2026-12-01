@@ -21,5 +21,7 @@ Area overlay. Its own code is in `src/overlays/x09/x09.c`. The area overlays als
 | `func_801287FC` | Initialize, update, advance, or release the object. | matched |
 | `func_8011F710` | Link the objects and trigger the contact effect when the progress flag permits. | matched |
 | `func_80120778` | Select the collision stream and probe using the supplied mode and flag. | matched |
+| `func_8011C678` | Clear the event flag and trigger the positional effect when enabled. | matched |
+| `func_8011D3A8` | Play the cue, set the animation and rotation, and advance the substate. | matched |
 
 All other functions remain in assembly.
