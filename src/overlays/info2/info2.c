@@ -245,7 +245,64 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E9880);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E99E4);
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E9DE8);
+extern u8 *D_8009B698;
+extern u8 D_8009BCDD;
+extern u32 D_8009C0FC;
+void func_800E91CC(Obj *obj);
+void func_80020C00(s32 mode);
+
+/* Advance the timed scene and request the task transition. */
+void func_800E9DE8(Obj *obj) {
+    switch (obj->unk6) {
+    case 0: {
+        u8 *playerState;
+
+        obj->unk0 = 4;
+        playerState = D_8009B698;
+        *(s16 *)(playerState + 0x20) = 0;
+        *(s16 *)(playerState + 0x2E) = 0xFF;
+        func_800E91CC(obj);
+        /* Scalar accesses preserve the initialization store order. */
+        *(s16 *)((u8 *)obj + 0x20) = 0x14;
+        /* Retain all three rotation clears from the original. */
+        *(volatile s32 *)&obj->unk8C = 0;
+        *(s16 *)((u8 *)obj + 0xE0) = 0;
+        *(s16 *)((u8 *)obj + 0x22) = 0;
+        *(volatile s32 *)&obj->unk8C = 0;
+        *(s16 *)((u8 *)obj + 0x7C) = 0;
+        *(s16 *)((u8 *)obj + 0x7E) = 0;
+        D_8009C618 = 3;
+        *(volatile s32 *)&obj->unk8C = 0;
+        if (*(u32 *)&D_8009BCC8 != D_8009C0FC) {
+            func_80020C00(1);
+        }
+        goto advance;
+    }
+    case 1:
+        if (obj->unk7 && (D_1F8001F8 & 3) == 0) {
+            func_8001FFE8(0x16);
+        }
+        func_80022A50(obj);
+        obj->y.w += obj->unk7E * 0x100;
+        obj->unk7E -= 8;
+        if (--obj->unk20 <= 0) {
+            D_8009BCDD = 3;
+        advance:
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        /* Keep the velocity reload and both stores before the flag check. */
+        *(s32 *)((u8 *)obj + 0x14) += obj->unk7E * 0x100;
+        *(s16 *)((u8 *)obj + 0x7E) -= 8;
+        if (D_8009BCDD == 1) {
+            D_1F8001D4->unk4C = 7;
+            D_1F8001D4->unk4E = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E9FA8);
 
