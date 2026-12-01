@@ -6,6 +6,8 @@ Area overlay. Its own code is in `src/overlays/x04/x04.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_8011D79C` | Spawn a type-7 effect at the supplied position and inherit its parent’s timer. |
+| `func_8011EC90` | Start the marked reaction on a successful object-pair check. |
 | `func_8011E868` | Run the object-pair handler after clearing the second object flag. |
 | `func_8011ED98` | Clear the scratch counter on a successful object-pair check. |
 | `func_801234D8` | Copy the parent’s low rotation byte into the object. |

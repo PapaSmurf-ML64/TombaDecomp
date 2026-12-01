@@ -151,7 +151,24 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011D4F4);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011D6A8);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011D79C);
+/* Spawn a type-7 effect at the supplied position and inherit its parent's timer. */
+void func_8011D79C(Obj *parent, s16 *position, s32 variant) {
+    Obj *child = (Obj *)func_80018504();
+
+    if (child != NULL) {
+        child->unk0 = 4;
+        child->unk2 = 7;
+        child->unk3 = variant;
+        child->unkC = 0;
+        child->unkF = -10;
+        child->unk2E = 0;
+        child->x.w = (u32)position[1] << 16;
+        child->y.w = (u32)position[3] << 16;
+        child->z.w = (u32)position[5] << 16;
+        child->unk94 = parent;
+        child->unkB4 = parent->unkB6;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011D844);
 
@@ -236,7 +253,27 @@ void func_8011EC28(u8 *a, u8 *b) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011EC90);
+/* Start the marked reaction on a successful object-pair check. */
+void func_8011EC90(Obj *obj, Obj *other) {
+    if (other->unkC == 0) {
+        s32 hit = (s16)func_80051090(obj, other);
+
+        if (hit != 0) {
+            s32 state = obj->unkAC;
+
+            if (state == 1 && hit == state) {
+                other->unk0 = 2;
+                other->unk4 = 2;
+                other->unk5 = 1;
+                other->unk6 = 0;
+                other->unk69 = 0;
+                *(Obj **)((u8 *)obj + 0xE4) = other;
+                obj->unkAC = 2;
+            }
+            D_1F80019E = 0;
+        }
+    }
+}
 
 s32 func_80056284(Obj *, Obj *);
 
