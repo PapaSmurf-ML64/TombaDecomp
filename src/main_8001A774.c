@@ -43,8 +43,10 @@ extern u16 D_800A2818, D_8009C9F8;
 extern u16 D_8009BCCA;
 extern u8 *D_80077084[];
 extern u8 D_8009D6DD, D_8009D6DE, D_8009D6DF, D_8009E3ED, D_8009E3EE, D_8009E3EF;
-extern u8 D_800A3941;
-extern u16 D_800A3952, D_800A3954, D_800A3956;
+/* Keep the transition flag and mode stores ordered. */
+extern volatile u8 D_800A3941;
+extern volatile u16 D_800A3952, D_800A3956;
+extern u16 D_800A3954;
 extern u16 D_1F8003B8, D_1F8003BA;
 extern u8 D_8009E438[];
 extern s16 D_800A3050[], D_8009BC48[];
@@ -167,8 +169,21 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001D2F0);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001D480);
 
-/* NONMATCHING notes: saves ctx unk4C/4E to D_1F8003B8/BA, sets sub-state 3; GCC always stores D_800A3952=a first and reuses a0 (2026-11-28 retry). */
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001D610);
+/* Save the current task substates and start the mode transition. */
+void func_8001D610(s32 mode) {
+    volatile STask *ctx = D_1F8001D4;
+    u16 previous_state = ctx->unk4C;
+    u16 previous_step = ctx->unk4E;
+
+    D_800A3940[0] = 0;
+    D_800A3941 = 0;
+    D_800A3952 = mode;
+    D_800A3956 = 0;
+    ctx->unk4C = 3;
+    ctx->unk4E = 0;
+    D_1F8003B8 = previous_state;
+    D_1F8003BA = previous_step;
+}
 
 /* Set D_800A3952..56, switch context to state 3, and call func_80020058(10,10) (probably play a sound). */
 void func_8001D668(u16 a, u16 b, u16 c)
