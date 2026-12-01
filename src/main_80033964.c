@@ -869,8 +869,20 @@ void func_8003B5A4(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B5D8);
 
-/* NONMATCHING notes: SWAP vars[op1], vars[op2]; register assignment of the two indices differs (index version gets 9/22 words: operand load order) */
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B68C);
+/* Swap the two indexed script variables and advance past both operands. */
+void func_8003B68C(void) {
+    ScriptCtx *ctx = D_8009E458;
+    u8 *code = D_8009C974;
+    u8 *op = (u8 *)(ctx->pc + (u32)code);
+    s32 first = op[1];
+    s32 second = op[2];
+    s32 left = ctx->vars[first];
+    s32 right = ctx->vars[second];
+
+    ctx->vars[first] = right;
+    ctx->vars[second] = left;
+    ctx->pc += 3;
+}
 
 /* Script op: vars[operand] = func_80022570() (u16, probably a random number). */
 void func_8003B6E4(void) {
