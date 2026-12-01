@@ -405,7 +405,24 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80122538);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80122688);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012298C);
+/* Spawn a type-7 effect at the supplied position and inherit its parent's timer. */
+void func_8012298C(Obj *parent, s16 *position, s32 variant) {
+    Obj *child = (Obj *)func_80018504();
+
+    if (child != NULL) {
+        child->unk0 = 4;
+        child->unk2 = 7;
+        child->unk3 = variant;
+        child->unkC = 0;
+        child->unkF = -10;
+        child->unk2E = 0;
+        child->x.w = (u32)position[1] << 16;
+        child->y.w = (u32)position[3] << 16;
+        child->z.w = (u32)position[5] << 16;
+        child->unk94 = parent;
+        child->unkB4 = parent->unkB6;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80122A34);
 
