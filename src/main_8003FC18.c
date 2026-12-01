@@ -189,8 +189,39 @@ void func_800400E0(Obj *o) {
     o->unk4++;
 }
 
-/* NONMATCHING notes: heal pickup (+1/+2 hp capped at D_8009BCD9); only $a0/$v1 swap for hp pointer vs cap remains (tried store-then-compare temp, u8/u32 cap, decl order). */
-INCLUDE_ASM("asm/nonmatchings/main_8003FC18", func_80040268);
+/* Apply the health pickup and mirror the capped health to the HUD. */
+void func_80040268(Obj *obj) {
+    if (D_8009BCA0.unk0 == 0) {
+        s16 *hp;
+        u16 current;
+        u8 limit;
+        u32 mirrored;
+
+        func_800E92D4(100, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+        func_8001FFE8(9);
+        if (!(obj->unkC & 0x80)) {
+            func_8002367C(obj->unk6B);
+        }
+        /* Reuse the byte temporary for the pickup subtype and health cap. */
+        limit = obj->unkC & 0x7F;
+        if (limit == 0) {
+            hp = &D_800A5430;
+            current = *hp + 1;
+        } else {
+            hp = &D_800A5430;
+            current = *hp + 2;
+        }
+        *hp = current;
+        limit = D_8009BCD9;
+        if ((s16)current > limit) {
+            *hp = limit;
+        }
+        mirrored = (u16)D_800A5430;
+        D_800A5432 = mirrored;
+        D_8009BCD8 = mirrored;
+        obj->unk4++;
+    }
+}
 
 /* Item handler: spawn effect at the object position using model table D_8007E868. */
 void func_8004035C(Obj *o) {
