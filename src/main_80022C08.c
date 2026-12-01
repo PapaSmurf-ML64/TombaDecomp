@@ -239,7 +239,42 @@ void func_80024B3C(u8 *o)
     func_80024BD4(o);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80024BD4);
+void SetFarColor(s32, s32, s32);
+void SetBackColor(s32, s32, s32);
+void SetColorMatrix(void *);
+void RotMatrixX(s32, void *);
+void RotMatrixY(s32, void *);
+void ApplyMatrix(void *, void *, void *);
+void SetFogNear(s32, s32);
+
+/* Set the lighting colors, rotate the light direction, and configure fog. */
+void func_80024BD4(u8 *obj) {
+    s16 vertical[4];
+    s32 direction[3];
+    s32 z;
+
+    SetFarColor(0xFF, 0xFF, 0xFF);
+    SetBackColor(obj[0x40], obj[0x41], obj[0x42]);
+    SetColorMatrix(obj + 0x20);
+    *(Blk32 *)obj = D_1F8000F8;
+    RotMatrixX(*(s16 *)(obj + 0x44), obj);
+    RotMatrixY(*(s16 *)(obj + 0x46), obj);
+    vertical[0] = 0;
+    vertical[1] = 0x1000;
+    vertical[2] = 0;
+    ApplyMatrix(obj, vertical, direction);
+    *(s16 *)(obj + 0) = direction[0];
+    *(s16 *)(obj + 2) = direction[1];
+    z = direction[2];
+    *(s16 *)(obj + 6) = 0;
+    *(s16 *)(obj + 8) = 0;
+    *(s16 *)(obj + 0xA) = 0;
+    *(s16 *)(obj + 0xC) = 0;
+    *(s16 *)(obj + 0xE) = 0;
+    *(s16 *)(obj + 0x10) = 0;
+    *(s16 *)(obj + 4) = z;
+    SetFogNear(0x118, 0x220);
+}
 
 /* Return immediately. */
 void func_80024CE4(void) {
