@@ -281,7 +281,49 @@ INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011D4F4);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011D6A8);
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011D6F8);
+extern u8 D_8009BCA2, D_1F8001A4;
+extern Obj *D_8009BCB4;
+extern s16 D_1F80019E;
+
+static inline s32 x06_overlap(Obj *obj, Obj *other) {
+    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 0x14) >= 0x29) {
+        return 0;
+    }
+    if ((u16)((obj->unk40->h.i - other->unk40->h.i) + (obj->unk6C + other->unk6C)) > obj->unk6E + other->unk6E) {
+        return 0;
+    }
+    return (u16)((obj->y.h.i - other->y.h.i) + (obj->unk70 + other->unk70)) <= obj->unk72 + other->unk72;
+}
+
+/* Trigger the contact reaction and decrement the linked task counter. */
+void func_8011D6F8(Obj *obj, Obj *other) {
+    if (D_8009BCA2 && x06_overlap(obj, other) && D_1F8001A4 == 0) {
+        Obj *task;
+        Fix32 *otherX = other->unk40;
+        Fix32 *x;
+        s32 px, py;
+        s32 firstX, secondX;
+
+        other->unk0 = 2;
+        x = obj->unk40;
+        px = other->x.h.i;
+        py = other->y.h.i;
+        secondX = otherX->h.i;
+        firstX = x->h.i;
+        other->unk4 = 2;
+        other->unk5 = 0;
+        other->unk6 = 0;
+        other->unk2E = secondX < firstX;
+        func_800224FC(0, px, py, other->z.h.i);
+        task = D_8009BCB4;
+        task->unk5 = 4;
+        task->unk6 = 0;
+        if ((*(s16 *)((u8 *)task + 0xD0) -= 0x10) < 0) {
+            *(s16 *)((u8 *)task + 0xD0) = 0;
+        }
+        D_1F80019E = 0;
+    }
+}
 
 extern void func_80055A44(Obj *obj);
 extern void func_8005548C(Obj *obj);

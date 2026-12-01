@@ -13,5 +13,6 @@ Area overlay. Its own code is in `src/overlays/x06/x06.c`. The area overlays als
 | `func_8011AF78` | Reset the countdown while paused and draw when the event is ready. | matched |
 | `func_8011D6A8` | Classify the current value against three thresholds. The best candidate differed in 6 of 21 words. | asm |
 | `func_8011D858` | Run both player update routines. | matched |
+| `func_8011D6F8` | Trigger the contact reaction and decrement the linked task counter. | matched |
 
 All other functions remain in assembly.
