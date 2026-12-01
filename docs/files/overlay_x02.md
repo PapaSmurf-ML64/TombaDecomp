@@ -17,5 +17,6 @@ Area overlay. Its own code is in `src/overlays/x02/x02.c`; the code shared by al
 | `func_80118C64` | Manage the progress object through spawning, updating, and removal. |
 | `func_8011B944` | Set the object's state to 3. |
 | `func_8011B950` | Dispatch initialization, update, state advance and release. |
+| `func_80119268` | Spawn a type 0x31 object and offset its position using the frame counter. |
 
 All other functions in this file are still `INCLUDE_ASM`.

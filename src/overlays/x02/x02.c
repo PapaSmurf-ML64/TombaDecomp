@@ -253,7 +253,33 @@ void func_80118C64(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80118D6C);
 
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80119268);
+typedef struct {
+    s16 offset[2][8][2];
+} X02SpawnOffsets;
+
+extern X02SpawnOffsets D_80115344;
+
+/* Spawn a subtype-one object and offset its position using the frame counter. */
+void func_80119268(s32 group, s32 x, s32 y, s32 z) {
+    X02SpawnOffsets table = D_80115344;
+    Obj *obj = func_800183E4();
+
+    if (obj != NULL) {
+        s16 *offset;
+        Fix32 *xPos;
+
+        obj->unk0 = 1;
+        obj->unk2 = 0x31;
+        obj->unk3 = 1;
+        xPos = obj->unk40;
+        obj->x.h.i = x;
+        obj->y.h.i = y;
+        obj->z.h.i = z;
+        offset = table.offset[group & 1][D_1F8001F8 & 7];
+        xPos->h.i += offset[0];
+        obj->y.h.i += offset[1];
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_801193D0);
 
