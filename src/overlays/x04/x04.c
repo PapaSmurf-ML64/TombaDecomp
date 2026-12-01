@@ -173,11 +173,37 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011E254);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011E3E4);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011E67C);
+/* Keep the first object's leading edge from passing the second object's near edge. */
+void func_8011E67C(Obj *obj, Obj *other) {
+    s16 extent = obj->unk6C;
+    Fix32 *x = obj->unk40;
+    Fix32 *otherX = other->unk40;
+    s16 otherExtent = other->unk6C;
+    s16 position = otherX->h.i;
+
+    if (x->h.i + extent > position - otherExtent) {
+        x->h.i = position - otherExtent - extent;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011E6CC);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011E78C);
+extern s16 func_80051284(void *, void *);
+
+/* Apply the second object's velocity when the contact check succeeds. */
+void func_8011E78C(Obj *obj, Obj *other) {
+    if (obj->unk9E == 0) {
+        other->unk69 = 0;
+        if (func_80051284(obj, other) == 1) {
+            Fix32 *x = obj->unk40;
+            s32 dx = other->unk80 * 0x100;
+
+            D_1F80019E = 0;
+            x->w += dx;
+            obj->y.w += other->unk82 * 0x100;
+        }
+    }
+}
 
 s32 func_80052558(u8 *, u8 *);
 s32 func_800508E4(u8 *, u8 *);
@@ -189,8 +215,6 @@ void func_8011E818(u8 *a, u8 *b) {
         D_1F80019E = 0;
     }
 }
-
-extern s16 func_80051284(void *, void *);
 
 /* Run the object-pair handler after clearing the second object flag. */
 void func_8011E868(Obj *obj, Obj *other) {

@@ -47,5 +47,7 @@ Area overlay. Its own code is in `src/overlays/x04/x04.c`; the code shared by al
 | `func_8012E344` | Enter substate 2 when all five progress flags are set. |
 | `func_8012D980` | Update the task, enter its terminal state, or release it. |
 | `func_8012887C` | Change animation and set its starting frame when the index changes. |
+| `func_8011E67C` | Clamp the first object’s leading edge to the second object’s near edge. |
+| `func_8011E78C` | Apply the second object’s velocity on successful contact. |
 
 All other functions in this file are still `INCLUDE_ASM`.
