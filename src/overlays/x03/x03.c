@@ -355,7 +355,27 @@ void func_8011F188(Obj *obj, Obj *other) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011F218);
+/* Run the hit reaction and set the second object's facing on contact. */
+void func_8011F218(Obj *obj, Obj *other) {
+    if (other->unk94 == NULL && (s16)func_80052624((u8 *)obj, (u8 *)other) >= 0) {
+        u16 facing;
+
+        func_800508E4((u8 *)obj, (u8 *)other);
+        if (obj->unk2 != 1) {
+            u16 flags = obj->unk2E;
+
+            if (flags < 4) {
+                facing = flags & 1;
+            } else {
+                facing = 3;
+            }
+        } else {
+            facing = obj->unk2E & 1;
+        }
+        other->unk2E = facing;
+        D_1F80019E = 0;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011F2B4);
 
@@ -485,7 +505,35 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80123EC8);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012434C);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80124514);
+extern volatile u32 D_1F8002D4;
+
+/* Set the sprite's bounds and texture before updating its animation. */
+void func_80124514(Obj *obj) {
+    switch (obj->unk4) {
+    case 0: {
+        /* Keep the setup stores before the texture load. */
+        volatile Obj *sprite = obj;
+
+        sprite->unkD = 0;
+        sprite->unk1E = 8;
+        sprite->unk6C = 8;
+        sprite->unk6E = 16;
+        sprite->unk70 = 8;
+        sprite->unk72 = 16;
+        *(u32 *)((u8 *)obj + 0x3C) = D_1F8002D4;
+        func_800229FC(obj);
+        break;
+    }
+    case 1:
+        func_80022E44(obj);
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_801245BC);
 
@@ -792,7 +840,29 @@ void func_801329B8(Obj *obj) {
 void func_80132A50(void) {
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80132A58);
+extern u8 D_800A543A, D_8009C1B6, D_8009C62B;
+
+/* Advance the event when the player reaches the trigger position. */
+void func_80132A58(Obj *obj) {
+    s32 enabled = D_800A543A;
+
+    if (enabled == 1 && (u32)((u16)D_800A53D8[1] - 0xC8E) < 40 && D_800A53AE == -1979) {
+        u8 state = D_8009C1B6;
+
+        switch (state) {
+        case 0:
+            obj->unk5 = 1;
+            obj->unk6 = 0;
+            break;
+        case 1:
+            if (D_8009C62B & 2) {
+                obj->unk5 = 1;
+                obj->unk6 = 2;
+            }
+            break;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80132B04);
 

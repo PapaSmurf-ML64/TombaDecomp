@@ -6,6 +6,9 @@ Area overlay. Its own code is in `src/overlays/x03/x03.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_8011F218` | Run the hit reaction and set the second object’s facing on contact. |
+| `func_80132A58` | Advance the event when the player reaches the trigger position. |
+| `func_80124514` | Set the sprite’s bounds and texture before updating its animation. |
 | `func_80117114` | Run the object update. |
 | `func_8011CF94` | Return immediately. |
 | `func_8011E660` | Run the object-pair handler. |
