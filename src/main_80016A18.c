@@ -20,7 +20,7 @@ extern int OpenTh(void *, int, int);
 extern void DrawSync(int);
 extern int GetGp(void);
 extern void LoadImage(void *, void *);
-extern void func_80017418();
+extern void func_80017418(int *, int);
 extern void func_80017154();
 typedef struct { short x, y, w, h; } RECT16;
 
@@ -116,10 +116,10 @@ void func_80017024(void)
     }
 }
 
-/* Prepare thread slot idx (save sp/gp into slot+0xC) and start it at its saved entry. */
-void func_800170F8(int idx)
+/* Save the entry point and GP for the thread slot, then open the thread. */
+void func_800170F8(int idx, void (*entry)(void))
 {
-    func_80017418(&THREAD_SLOTS[idx].unkC);
+    func_80017418(&THREAD_SLOTS[idx].unkC, (s32)entry);
     func_80017154(idx, THREAD_SLOTS[idx].unkC);
 }
 
@@ -202,12 +202,12 @@ void func_800173B0(void)
     }
 }
 
-/* Save stack value and current GP into p[0]/p[1] after DrawSync. */
-void func_80017418(int *p, int v)
+/* Save the thread entry point and current GP after DrawSync. */
+void func_80017418(int *slot, int entry)
 {
     DrawSync(0);
-    p[0] = v;
-    p[1] = GetGp();
+    slot[0] = entry;
+    slot[1] = GetGp();
 }
 
 /* LoadImage wrapper taking the RECT as four shorts. */
