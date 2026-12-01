@@ -746,8 +746,22 @@ void func_8003B0D4(u8 *o) {
     ((u16 *)D_8009B698)[D_1F8001F4 + 0x14] = **(u16 **)(o + 0x24);
 }
 
-/* NONMATCHING notes: RotTransPers origin -> out[0..1]; original keeps sxy in v1, GCC uses v0 */
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B214);
+/* Project the origin, unpack its screen coordinates, and return the projection result. */
+s32 func_8003B214(void *unused, s16 *result) {
+    AgentC_SVECTOR origin;
+    s32 projected, depth, flags;
+    s32 point;
+    s32 projection;
+
+    origin.vx = 0;
+    origin.vy = 0;
+    origin.vz = 0;
+    projection = RotTransPers(&origin, &projected, &depth, &flags);
+    point = projected;
+    result[0] = point;
+    result[1] = point >> 16;
+    return projection;
+}
 
 /* Unpack an archive entry, then load its contents from the staging buffer. */
 void func_8003B26C(s32 index) {
