@@ -100,7 +100,43 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001C75C);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001C940);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001CA84);
+extern s32 D_8009EB4C;
+void func_80023CE0(s32, s32);
+
+/* Initialize and tick the alternating display sequence. */
+void func_8001CA84(void) {
+    switch (D_8009EB4C) {
+    case 0: {
+        s16 *sequence = (s16 *)((u8 *)D_1F8001D4 + 0x60);
+        s32 pattern;
+
+        /* Keep the pattern reload after the initialization store. */
+        *(volatile s16 *)&sequence[1] = 0;
+        pattern = sequence[1];
+        sequence[0] = 0xF;
+        sequence[2] = 0;
+        func_80023CE0(pattern, 0);
+        D_8009EB4C++;
+        /* fall through */
+    }
+    case 1: {
+        s16 *sequence = (s16 *)((u8 *)D_1F8001D4 + 0x60);
+        s16 phase;
+        s32 pattern;
+
+        if (--sequence[0] == 0) {
+            sequence[0] = 0xF;
+            sequence[1] ^= 1;
+        }
+        sequence = (s16 *)((u8 *)D_1F8001D4 + 0x60);
+        phase = (sequence[2] + 0xC) & 0xFF;
+        pattern = sequence[1];
+        sequence[2] = phase;
+        func_80023CE0(pattern, phase);
+        break;
+    }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001CB54);
 
