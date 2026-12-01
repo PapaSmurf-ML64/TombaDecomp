@@ -41,5 +41,6 @@ Area overlay. Its own code is in `src/overlays/x00/x00.c`; the code shared by al
 | `func_80121CD4` | Set the timer when the area and progress conditions hold. |
 | `func_801262AC` | On overlap, update the linked objects and trigger the second object’s state. |
 | `func_80120DAC` | Spawn a type 0x44 object with the specified variant and coordinates. |
+| `func_80124280` | Select the second object’s facing from the contact result. |
 
 All other functions in this file are still `INCLUDE_ASM`.

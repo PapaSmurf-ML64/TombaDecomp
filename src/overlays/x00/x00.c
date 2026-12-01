@@ -459,7 +459,26 @@ void func_80124260(Obj *obj, Obj *other) {
     func_80051284(obj, other);
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80124280);
+extern s32 func_80051A18(Obj *obj, Obj *other);
+
+/* Select the second object's facing from the contact result. */
+void func_80124280(Obj *obj, Obj *other) {
+    if (other->unk94 == NULL) {
+        s32 contact = (s16)func_80051A18(obj, other);
+        u16 facing;
+
+        if (contact > 0) {
+            if (contact == 1) {
+                facing = 2;
+            } else if (contact == 3) {
+                facing = 3;
+            } else {
+                return;
+            }
+            other->unk2E = facing;
+        }
+    }
+}
 
 extern void func_80051804(Obj *obj, Obj *other);
 
@@ -469,8 +488,6 @@ void func_801242E8(Obj *obj, Obj *other) {
         func_80051804(obj, other);
     }
 }
-
-extern void func_80051A18(Obj *obj, Obj *other);
 
 /* Run the object-pair handler. */
 void func_80124318(Obj *obj, Obj *other) {
