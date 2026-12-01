@@ -581,7 +581,28 @@ void func_80125C84(Obj *obj, Obj *other) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80125D14);
+extern s32 func_80059638(u8 *, u8 *);
+
+/* Record contact and set the linked object's reaction and facing. */
+void func_80125D14(Obj *obj, Obj *other) {
+    if (other->unk94 == NULL && (s16)func_80059638((u8 *)obj, (u8 *)other)) {
+        Obj *linked;
+        u16 offset;
+        u16 facing;
+
+        obj->unk9E = 1;
+        offset = D_1F8003BC;
+        obj->unkBA = 12;
+        obj->unk7E = 0;
+        obj->unkB8 = offset;
+        linked = *(Obj **)((u8 *)other + 0x28);
+        linked->unk69 = 1;
+        facing = obj->unk2E;
+        D_1F80019E = 0;
+        D_1F8003C0 = other;
+        linked->unk2E = facing & 1;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80125DA8);
 
