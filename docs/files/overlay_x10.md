@@ -22,6 +22,7 @@ Area overlay. Its own code is in `src/overlays/x10/x10.c`; the code shared by al
 | `func_8012C990` | Return immediately. |
 | `func_8012CB6C` | Set the object state to 3. |
 | `func_8012D7A8` | Set the object state to 3. |
+| `func_8012DC38` | Clamp the player height against the object and update the player substate. |
 | `func_8012DCF4` | Set the object state to 3. |
 | `func_8012DE84` | Advance the state and clear both substates. |
 | `func_8012DE9C` | Enter substate 1 when the progress flag is clear. |

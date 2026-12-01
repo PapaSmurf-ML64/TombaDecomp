@@ -685,7 +685,40 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012DA48);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012DBE8);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012DC38);
+extern u8 D_800A539D, D_800A539E;
+extern s16 D_800A5410;
+
+/* Clamp the player height against the object and update the player substate. */
+void func_8012DC38(Obj *obj) {
+    Obj *player = &D_800A5398;
+
+    switch (D_800A539D) {
+    case 0x3E:
+        if (D_800A53AE < obj->y.w) {
+            D_800A53AE = obj->y.w;
+            D_800A539D = 0x3D;
+            D_800A539E = 0;
+            D_800A5410 = obj->y.w;
+        }
+        break;
+    case 2:
+    case 13:
+        {
+            s32 height;
+            s32 player_y = player->y.h.i;
+            s32 y = obj->y.w;
+
+            if (y < player_y) {
+                player->y.h.i = y;
+                height = obj->y.w;
+                player->unk5 = 0x3D;
+                player->unk6 = 0;
+                player->unk78 = height;
+            }
+        }
+        break;
+    }
+}
 
 /* Set the object state to 3. */
 void func_8012DCF4(Obj *obj) {
