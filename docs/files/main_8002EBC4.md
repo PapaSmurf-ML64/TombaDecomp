@@ -32,6 +32,7 @@ Selected functions are listed below.
 | 800324B4 | Object step on sub-state +6: 0 = init (anim data from D_8007D2F0[type][variant], copy player layer, priority 0x7F or 0x40 when D_8009BCF8 == 3), 1 = run func_80022A50 and switch to state 2 when it finishes or +1 clears. | matched |
 | 800325C0 | Follow the player and fade until the object timer expires. | matched |
 | 800327D8 | Object that follows the player (state +6: 0 init with a 60-frame timer, 1 run): fades priority +0x6B in/out with the timer, then sticks to the player's position offset by facing. | matched |
+| 80031908 | Initialize, animate, or release the rising sprite. | matched |
 
 ## Matching notes
 
