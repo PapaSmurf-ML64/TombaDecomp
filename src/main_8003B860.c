@@ -364,4 +364,84 @@ void func_8003C78C(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003C9D4);
+extern ScriptCtx D_8009EBA8;
+extern u8 D_800A539C;
+extern u32 D_8009C858;
+
+static inline u8 tick_entry_script(void) {
+    ScriptCtx *ctx;
+    u8 *code = *(u8 **)((u8 *)&D_8009EBA8 + 0x84);
+
+    D_8009E458 = &D_8009EBA8;
+    D_8009C974 = code;
+    ctx = &D_8009EBA8;
+    if (ctx->unk88 == 2 && ++ctx->unk11D0 >= ctx->unk11D4) {
+        ctx->unk88 = 1;
+    }
+    if (ctx->unk88 != 1) {
+        return ctx->unk88;
+    }
+    {
+        s32 result;
+
+        do {
+            ScriptCtx *current = D_8009E458;
+            u8 *script = D_8009C974;
+            u8 op = script[current->pc];
+
+            if (op < 0x80) {
+                result = func_8003C124(op);
+            } else {
+                result = func_8003E408(op);
+            }
+        } while (result != 0);
+    }
+    return ctx->unk88;
+}
+
+/* Tick the stage-entry script in the areas that support it. */
+void func_8003C9D4(void) {
+    if (D_8009CA04 == 0 || *(u16 *)&D_800A539C == 0x505) {
+        return;
+    }
+
+    switch (D_8009BCC8) {
+    case 0:
+        switch (D_8009BCCA) {
+        case 0:
+        case 1:
+        case 2:
+            D_8009C858 = tick_entry_script();
+            break;
+        }
+        break;
+    case 1:
+        switch (D_8009BCCA) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+            D_8009C858 = tick_entry_script();
+            break;
+        }
+        break;
+    case 2:
+        switch (D_8009BCCA) {
+        case 0:
+        case 1:
+        case 2:
+            D_8009C858 = tick_entry_script();
+            break;
+        }
+        break;
+    case 0x13:
+        switch (D_8009BCCA) {
+        case 0:
+        case 1:
+            D_8009C858 = tick_entry_script();
+            break;
+        }
+        break;
+    }
+}
