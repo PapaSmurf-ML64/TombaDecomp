@@ -98,7 +98,27 @@ void func_80119530(Obj *obj) {
     obj->y.w = obj->unk90->y.w + obj->unk34;
 }
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80119574);
+extern u8 D_8009BCA2, D_8009BCA7, D_8009BCA8;
+extern s16 *D_800A53DC;
+extern u16 D_800A5404, D_800A5408;
+extern s16 D_800A5406, D_800A540A;
+
+/* Check player overlap while the event is active and the player can interact. */
+s32 func_80119574(Obj *obj) {
+    if (!D_8009BCA2) {
+        return 0;
+    }
+    if ((D_8009BCA7 | D_8009BCA8) != 0 || D_800A5398.unk0 == 2) {
+        return 0;
+    }
+    if ((u16)(D_800A53DC[1] - obj->unk44->h.i + 45) >= 91) {
+        return 0;
+    }
+    if ((u16)((D_800A53D8[1] - obj->unk40->h.i) + (obj->unk6C + D_800A5404)) <= obj->unk6E + D_800A5406) {
+        return (u16)((D_800A53AE - obj->y.h.i) + (D_800A5408 + obj->unk70)) <= D_800A540A + obj->unk72;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80119688);
 
