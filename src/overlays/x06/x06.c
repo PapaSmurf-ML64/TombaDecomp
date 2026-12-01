@@ -279,7 +279,22 @@ INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011D41C);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011D4F4);
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011D6A8);
+extern s16 D_8009C34A, D_8009C33C, D_8009C33A, D_8009C338;
+
+/* Classify the current value against the three thresholds. */
+s16 func_8011D6A8(void) {
+    s32 value = D_8009C34A;
+    s32 result;
+
+    if (D_8009C33C < value) {
+        result = -1;
+    } else if (D_8009C33A < value) {
+        result = 2;
+    } else {
+        result = D_8009C338 < value;
+    }
+    return result;
+}
 
 extern u8 D_8009BCA2, D_1F8001A4;
 extern Obj *D_8009BCB4;

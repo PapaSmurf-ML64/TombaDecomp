@@ -11,7 +11,7 @@ Area overlay. Its own code is in `src/overlays/x06/x06.c`. The area overlays als
 | `func_8011AE68` | Allocate and submit an eight-pixel sprite using the selected palette. | matched |
 | `func_8011AF40` | Reset event counters and arm the update. | matched |
 | `func_8011AF78` | Reset the countdown while paused and draw when the event is ready. | matched |
-| `func_8011D6A8` | Classify the current value against three thresholds. The best candidate differed in 6 of 21 words. | asm |
+| `func_8011D6A8` | Classify the current value against three thresholds. | matched |
 | `func_8011D858` | Run both player update routines. | matched |
 | `func_8011D6F8` | Trigger the contact reaction and decrement the linked task counter. | matched |
 
