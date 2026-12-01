@@ -399,7 +399,22 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80028A74);
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80028B34);
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80028CE4);
+typedef struct {
+    s8 bytes[6];
+} PadSetup;
+extern PadSetup D_80010368;
+
+/* Probably: register the controller port buffer and configure port 0 in state 6. */
+void func_80028CE4(void) {
+    PadSetup setup = D_80010368;
+
+    D_8009C97C = 0;
+    D_8009C97D = 0;
+    func_80068E5C(0, &D_8009C97C, 2);
+    if (func_80068AA8(0) == 6) {
+        func_80068DDC(0, &setup);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80028D70);
 
