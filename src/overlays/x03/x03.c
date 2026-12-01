@@ -170,7 +170,26 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011D41C);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011D4F4);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011D620);
+s32 func_80042F20(Obj *obj);
+void func_800ED788(Obj *obj);
+
+/* Run the reaction for a successful check and for a positive timer. */
+void func_8011D620(Obj *obj) {
+    if (func_80042F20(obj) != 0) {
+        obj->unk9C = 2;
+        obj->unkAC = 1;
+        func_800ED788(obj);
+        obj->unk5 = 2;
+        obj->unk6 = 3;
+    }
+    if (obj->unk7E > 0) {
+        obj->unk9C = 2;
+        obj->unkAC = 1;
+        func_800ED788(obj);
+        obj->unk5 = 2;
+        obj->unk6 = 3;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011D6A8);
 
