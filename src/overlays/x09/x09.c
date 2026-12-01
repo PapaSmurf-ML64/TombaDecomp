@@ -311,7 +311,25 @@ void func_8011F5C4(void *model, void *ot) {
     func_80025C14(group, group + 4, ot);
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011F650);
+extern u8 D_8009C356;
+
+/* Set the first object's reaction fields on overlap with a subtype-zero object. */
+void func_8011F650(Obj *obj, Obj *other) {
+    if (other->unk3 != 0) {
+        return;
+    }
+    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 60) >= 121) {
+        return;
+    }
+    if ((u16)(obj->unk40->h.i - other->unk40->h.i) >= 33) {
+        return;
+    }
+    if ((u16)(obj->unk70 + (obj->y.h.i - other->y.h.i + 32)) <= obj->unk72 + 64 &&
+        D_8009C356 == 1) {
+        ((u8 *)obj)[0xA8] = 8;
+        ((u8 *)obj)[0xA0] = 1;
+    }
+}
 
 s16 func_80051284(void *, void *);
 extern u8 D_8009C132;
@@ -613,7 +631,26 @@ void func_80128C48(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80128C5C);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80128E14);
+extern u8 D_8009BCA2, D_800A5401, D_800A5460;
+
+/* Check player mode and position before starting the area event. */
+s32 func_80128E14(void) {
+    if (D_8009BCA2 == 0 || D_8009BCA0.unk0 != 0) {
+        goto fail;
+    }
+    if (D_800A5401 == 0 && D_800A5460 == 0) {
+        goto fail;
+    }
+    if ((u32)((u16)D_800A53D8[1] - 0x1034) >= 200) {
+        goto fail;
+    }
+    if (D_800A53AE < -464) {
+        goto fail;
+    }
+    return 1;
+fail:
+    return 0;
+}
 
 /* Set the object state to 3. */
 void func_80128EAC(Obj *obj) {
