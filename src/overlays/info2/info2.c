@@ -354,7 +354,52 @@ void func_800ECB64(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800ECC88);
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800ECEEC);
+extern u8 D_1F8001A5, D_8009BCAA, D_8009BCA2, D_800A5401;
+extern s16 *D_800A53BC;
+extern s16 D_800FDBDC[][4], D_800A5404, D_800A5406, D_800A5408, D_800A540A;
+extern Obj **D_1F80021C;
+extern s16 D_1F800246, D_1F80019E;
+void func_800ECC88(Obj *player, Obj *obj);
+
+/* Refresh area bounds and test the player against qualifying active objects. */
+void func_800ECEEC(void) {
+    if (D_1F8001A5 == 0) {
+        s16 *bounds = D_800FDBDC[D_800A53BC[1]];
+        Obj *player = &D_800A5398;
+
+        D_800A5404 = *bounds++;
+        D_800A5406 = *bounds++;
+        D_800A5408 = *bounds++;
+        D_800A540A = *bounds;
+        if (D_8009BCAA == 0) {
+            s32 state = player->unk0;
+            Obj **slot;
+
+            if (state >= 4 || state == 0 || D_8009BCA2 == 0) {
+                return;
+            }
+            slot = D_1F80021C;
+
+            D_800A5401 = 0;
+            D_1F80019E = D_1F800246;
+            while (D_1F80019E != 0) {
+                Obj *obj = *slot;
+
+                D_1F80019E--;
+                slot++;
+                if (obj->unk0 & 1) {
+                    switch (obj->unk2) {
+                    case 0x2D:
+                    case 0x2E:
+                    case 0x30:
+                        func_800ECC88(player, obj);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800ED05C);
 
