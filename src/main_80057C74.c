@@ -266,7 +266,51 @@ void func_8005A660(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_8005A7E0);
+/* Spawn current-area objects and, when requested, flagged objects from the previous area. */
+void func_8005A7E0(u8 *obj) {
+    u16 stage = D_8009BCC8;
+    u16 area = D_8009BCCA;
+    u8 ***entries = D_8007F0C8[stage];
+    u8 *entry;
+    s16 shared;
+    s16 flag;
+
+    for (entry = *entries[area % 8]; entry[2] < 0xFF; entry += 0x10) {
+        if ((s8)entry[0] >= 0) {
+            func_8005AA98(entry, -1);
+        }
+    }
+    shared = D_8007B294[D_8009BCC8];
+    if (D_8007B294[D_8009BCC8] >= 0x10) {
+        shared = 0xF;
+    }
+    for (entry = *entries[shared]; entry[2] < 0xFF; entry += 0x10) {
+        flag = entry[0xF] >> 2;
+        if (!func_80023608(flag) && (s8)entry[0] == D_8009BCCA) {
+            func_8005AA98(entry, flag);
+        }
+    }
+    if ((s8)obj[0xE] > 0) {
+        stage = D_8009BCC8;
+        area = D_8009BCCA;
+        entries = D_8007F0C8[stage];
+        for (entry = *entries[(area - 1) & 7]; entry[2] < 0xFF; entry += 0x10) {
+            if ((s8)entry[0] < 0) {
+                func_8005AA98(entry, -1);
+            }
+        }
+        shared = D_8007B294[D_8009BCC8];
+        if (D_8007B294[D_8009BCC8] >= 0x10) {
+            shared = 0xF;
+        }
+        for (entry = *entries[shared]; entry[2] < 0xFF; entry += 0x10) {
+            flag = entry[0xF] >> 2;
+            if (!func_80023608(flag) && (s8)entry[0] == -D_8009BCCA) {
+                func_8005AA98(entry, flag);
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_8005AA98);
 
