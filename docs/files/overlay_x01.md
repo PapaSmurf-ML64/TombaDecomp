@@ -40,5 +40,6 @@ Area overlay. Its own code is in `src/overlays/x01/x01.c`; the code shared by al
 | `func_8012738C` | Advance both objects and play a sound on the eligible overlap. |
 | `func_8012631C` | Record contact with a subtype-zero object and copy the facing as bit 1. |
 | `func_80135DE4` | Occasionally play the area sound, with volume based on player height. |
+| `func_8011F82C` | Check player overlap while the event is active and the player can interact. |
 
 All other functions in this file are still `INCLUDE_ASM`.
