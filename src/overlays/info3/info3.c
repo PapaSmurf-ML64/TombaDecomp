@@ -234,7 +234,54 @@ INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E91B4);
 
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E935C);
 
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E95A4);
+extern u8 *D_8009B698;
+extern u8 D_8009BCDD;
+
+/* Advance the timed object sequence and request the task transition. */
+void func_800E95A4(Obj *obj) {
+    /* Preserve the original local stack space. */
+    u8 unused;
+
+    switch (obj->unk6) {
+    case 0: {
+        u8 state;
+
+        obj->unk0 = 4;
+        *(s16 *)(D_8009B698 + 0x20) = 0;
+        state = obj->unk6;
+        /* Keep both rotation clears emitted by the original. */
+        *(volatile s32 *)&obj->unk8C = 0;
+        obj->unkE0 = 0;
+        obj->unk20 = 0x1E;
+        obj->unk22 = 0;
+        *(volatile s32 *)&obj->unk8C = 0;
+        obj->unk7C = 0;
+        obj->unk7E = 0;
+        obj->unk6 = state + 1;
+        break;
+    }
+    case 1:
+        func_80022A50(obj);
+        obj->y.w += obj->unk7E * 0x100;
+        obj->unk7E -= 0x30;
+        if (--obj->unk20 <= 0) {
+            /* The scalar store keeps the timer reset ahead of the flag write. */
+            *(s16 *)((u8 *)obj + 0x20) = 0x3C;
+            D_8009BCDD = 3;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        obj->y.w += obj->unk7E * 0x100;
+        obj->unk7E -= 0x30;
+        if (obj->unk20 != 0 && --obj->unk20 <= 0) {
+            D_1F8001D4->unk4C = 7;
+            D_1F8001D4->unk4E = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E9708);
 

@@ -39,5 +39,6 @@ From the source comments; not yet described in the sections above.
 | `func_800ED030` | Load subtype attributes and start the selected animation. |
 | `func_800EB5B8` | Load the player bounds and process active contacts from the collision queue. |
 | `func_800EDDBC` | Select the menu update, including the timed event that locks player control. |
+| `func_800E95A4` | Update the timed object sequence and request the task transition. |
 
 The scalar store through offset 0x8C in `func_800ED030` keeps GCC from moving it past the subsequent event-flag read.
