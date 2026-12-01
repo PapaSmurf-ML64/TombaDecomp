@@ -4,6 +4,9 @@ s32 func_80050FE0(u8 *, u8 *);
 s32 func_80052558(u8 *, u8 *);
 s32 func_800508E4(u8 *, u8 *);
 extern s16 D_1F80019E;
+extern s32 func_80059514(u8 *, u8 *);
+extern s16 D_1F8003BC;
+extern Obj *D_1F8003C0;
 
 extern s16 func_80051090(void *, void *);
 
@@ -528,9 +531,6 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80126064);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801261C4);
 
-s32 func_80059514(u8 *, u8 *);
-extern s16 D_1F8003BC;
-extern Obj *D_1F8003C0;
 
 /* Record the collision offset and mark the nonzero-subtype object on contact. */
 void func_8012629C(Obj *obj, Obj *other) {
@@ -547,7 +547,24 @@ void func_8012629C(Obj *obj, Obj *other) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012631C);
+/* Record contact with a subtype-zero object and copy the facing as bit 1. */
+void func_8012631C(Obj *obj, Obj *other) {
+    if (other->unk3 == 0 && (s16)func_80059514((u8 *)obj, (u8 *)other)) {
+        u16 offset;
+        u16 facing;
+
+        obj->unk9E = 4;
+        offset = D_1F8003BC;
+        obj->unkBA = 0;
+        obj->unk7E = 0;
+        D_1F80019E = 0;
+        obj->unkB8 = offset;
+        other->unk6A = 1;
+        facing = obj->unk2E;
+        D_1F8003C0 = other;
+        other->unk2E = (facing & 1) * 2;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801263AC);
 
@@ -568,7 +585,20 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80126BF8);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80127314);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012738C);
+/* Advance both objects and play a sound on the eligible overlap. */
+void func_8012738C(Obj *obj, Obj *other) {
+    if (obj->unk2 == 0 && obj->unkC == 1 && (s16)func_80056284(obj, other)) {
+        obj->unk0 = 2;
+        obj->unk4 = 2;
+        obj->unk5 = 2;
+        obj->unk6 = 0;
+        other->unk0 = 2;
+        other->unk4 = 2;
+        other->unk5 = 0;
+        other->unk6 = 0;
+        func_8001FFE8(7);
+    }
+}
 
 s32 func_80126A38(Obj *obj, Obj *other);
 
@@ -724,7 +754,23 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80135C0C);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80135D30);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80135DE4);
+/* Occasionally play the area sound, with volume based on player height. */
+void func_80135DE4(void) {
+    if ((u32)((u16)D_800A53D8[1] - 0x8AE) < 0x200 && !(func_80022570() & 0x3F)) {
+        s32 y = D_800A53AE;
+        s32 volume;
+
+        if (y < -400) {
+            volume = 0x7F;
+        } else {
+            volume = 0x60;
+            if (y < -200) {
+                volume = 0x70;
+            }
+        }
+        func_800200EC(0x41, volume);
+    }
+}
 
 /* Advance the object animation. */
 void func_80135E64(Obj *obj) {
