@@ -6,6 +6,8 @@ Area overlay. Its own code is in `src/overlays/x00/x00.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_80124D6C` | On a hit, copy facing and frame information to the affected object. |
+| `func_80125C84` | Record a contact and set up the linked object’s facing and trigger. |
 | `func_8011C554` | Move the flags value one step toward 0x80. |
 | `func_8011C580` | Increase the flags value unless it is already 0x8F. |
 | `func_8011C5A0` | Move the flags value one step toward 0x87. |

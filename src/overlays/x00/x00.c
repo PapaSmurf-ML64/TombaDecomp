@@ -504,7 +504,25 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80124B38);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80124CC8);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80124D6C);
+extern s32 func_8005242C(u8 *, u8 *);
+extern s32 func_800508E4(u8 *, u8 *);
+
+/* On a hit, copy facing and frame information to the affected object. */
+void func_80124D6C(Obj *obj, Obj *other) {
+    if ((s16)func_8005242C((u8 *)obj, (u8 *)other) >= 0 &&
+        func_800508E4((u8 *)obj, (u8 *)other)) {
+        Obj *target = other;
+        u16 frame;
+
+        if (target->unk2C != 0) {
+            target = *(Obj **)((u8 *)target + 0x28);
+        }
+        target->unk2E = obj->unk2E & 1;
+        frame = other->unk2C;
+        target->unk68 = 1;
+        target->unk6B = frame;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80124DF0);
 
@@ -539,7 +557,29 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_801259DC);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80125AB4);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80125C84);
+extern s32 func_80059514(u8 *, u8 *);
+extern s16 D_1F8003BC;
+extern Obj *D_1F8003C0;
+
+/* Record a contact and set up the linked object’s facing and trigger. */
+void func_80125C84(Obj *obj, Obj *other) {
+    if (other->unk94 == NULL && (s16)func_80059514((u8 *)obj, (u8 *)other)) {
+        u16 offset;
+        u16 facing;
+
+        obj->unk9E = 4;
+        offset = D_1F8003BC;
+        /* This contact state uses the field as a signed sentinel. */
+        *(s16 *)&obj->unkBA = -3;
+        obj->unk7E = 0;
+        D_1F80019E = 0;
+        obj->unkB8 = offset;
+        other->unk68 = 2;
+        facing = obj->unk2E;
+        D_1F8003C0 = other;
+        other->unk2E = facing & 1;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80125D14);
 
