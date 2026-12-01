@@ -1121,7 +1121,28 @@ void func_80053608(u8 *a0, u8 *a1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8005368C);
+/* Advance the second object on overlap or on an eligible contact. */
+void func_8005368C(u8 *a, u8 *b) {
+    if (b[0] & 2) {
+        if (obj_overlap(a, b)) {
+            b[0] = 2;
+            b[4] = 2;
+            b[5] = 7;
+        }
+    } else {
+        s16 contact = func_80051284(a, b);
+
+        if (contact != 0 && contact == 1 && a[0xAC] == 1 && b[0] != 3) {
+            b[0] = 6;
+            b[4] = 2;
+            b[5] = 0;
+            PTR(a, 0xE4) = b;
+            a[0xAC] = 2;
+            func_800224FC(2, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+            D_1F80019E = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80053808);
 
