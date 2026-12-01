@@ -32,5 +32,7 @@ Area overlay. Its own code is in `src/overlays/x01/x01.c`; the code shared by al
 | `func_801170C0` | Position the object relative to its parent. |
 | `func_8011EDF8` | Dispatch substates 1 and 2 while the object flag is set. |
 | `func_8011710C` | Set the object’s two pairs of bounds. |
+| `func_80118534` | Spawn a type 0x1F object and start its lifetime timer. |
+| `func_801186AC` | Spawn a type 0x2D object with the supplied subtype and position. |
 
 All other functions in this file are still `INCLUDE_ASM`.

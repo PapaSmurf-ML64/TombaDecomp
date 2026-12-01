@@ -81,11 +81,44 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80117F6C);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801180F8);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80118534);
+/* Spawn a type 0x1F object and start its lifetime timer. */
+void func_80118534(s32 x, s32 y, s32 z) {
+    Obj *obj = func_800183E4();
+
+    if (obj != NULL) {
+        Fix32 *xPos = obj->unk40;
+        Fix32 *zPos;
+
+        obj->unk0 = 1;
+        obj->unk2 = 0x1F;
+        obj->unk3 = 0;
+        xPos->w = (u32)x << 16;
+        zPos = obj->unk44;
+        obj->y.w = (u32)y << 16;
+        zPos->w = (u32)z << 16;
+        obj->unk20 = 0xC;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801185B8);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801186AC);
+/* Spawn a type 0x2D object with the supplied subtype and position. */
+void func_801186AC(u8 subtype, s32 x, s32 y, s32 z) {
+    Obj *obj = func_800183E4();
+
+    if (obj != NULL) {
+        Fix32 *xPos = obj->unk40;
+        Fix32 *zPos;
+
+        obj->unk3 = subtype;
+        obj->unk0 = 1;
+        obj->unk2 = 0x2D;
+        xPos->w = (u32)x << 16;
+        zPos = obj->unk44;
+        obj->y.w = (u32)y << 16;
+        zPos->w = (u32)z << 16;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80118734);
 
