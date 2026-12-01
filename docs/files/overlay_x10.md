@@ -41,5 +41,6 @@ Area overlay. Its own code is in `src/overlays/x10/x10.c`; the code shared by al
 | `func_80121E60` | Run the same update on the object and both child parts. |
 | `func_8012CB78` | Advance, run, close, or release the event object. |
 | `func_8012C8F8` | Initialize and advance the object, or close and release it. |
+| `func_8011D0E0` | Start the hit reaction and set the second object’s facing opposite the first. |
 
 All other functions in this file are still `INCLUDE_ASM`.

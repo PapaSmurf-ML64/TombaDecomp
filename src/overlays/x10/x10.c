@@ -164,7 +164,28 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011CF9C);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011D098);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011D0E0);
+s32 func_80052624(u8 *, u8 *);
+s32 func_80050BBC(u8 *, u8 *);
+void func_800E92D4(s32, s32, s32, s32);
+extern s16 D_1F80019E;
+
+/* On a hit, start the reaction and face the second object away from the first. */
+void func_8011D0E0(Obj *obj, Obj *other) {
+    if ((s16)func_80052624((u8 *)obj, (u8 *)other) != -1) {
+        if (func_80050BBC((u8 *)obj, (u8 *)other)) {
+            u16 facing;
+
+            func_800E92D4(0x1F4, other->x.h.i, other->y.h.i, other->z.h.i);
+            other->unk0 = 2;
+            facing = obj->unk2E;
+            other->unk4 = 2;
+            other->unk5 = 2;
+            other->unk6 = 0;
+            other->unk2E = ~facing & 1;
+        }
+        D_1F80019E = 0;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011D178);
 
@@ -186,9 +207,7 @@ void func_8011D23C(Obj *obj, Obj *other) {
     func_80051A18(obj, other);
 }
 
-s32 func_80052624(u8 *, u8 *);
 s32 func_800508E4(u8 *, u8 *);
-extern s16 D_1F80019E;
 
 /* Run the hit reaction and clear the scratch counter when the object-pair check succeeds. */
 void func_8011D25C(u8 *a, u8 *b) {
@@ -281,7 +300,6 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011FFA8);
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_801202E0);
 
 extern s32 func_80056284(Obj *obj, Obj *other);
-extern s16 D_1F80019E;
 
 /* Clear the scratch counter when the object-pair check succeeds. */
 void func_801203D4(Obj *obj, Obj *other) {
