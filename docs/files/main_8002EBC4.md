@@ -21,6 +21,7 @@ Selected functions are listed below.
 | 800307AC | Wrapper: func_80030800(a0, a1, a2, 1, -1). | matched |
 | 800307D4 | Wrapper: func_80030800(a0, a1, a2, 1, a3). | matched |
 | 80030800 | Shared worker behind the 80030734/8003076C/800307AC/800307D4 wrappers. | not decompiled (INCLUDE_ASM) |
+| 80030EF8 | Position the text list, expire it, and release its slot ownership. | matched |
 | 80030E30 | Releases list a0: clears bit a0 in the owner mask of every slot it references (freeing slots whose mask drops to 0) and marks the list empty (-1). | matched |
 | 80031628 | Walks the halfword command list a1 of the table at scratchpad D_1F800398 and calls func_800316EC for each entry; -1/-2 end, -3/-7 are skipped, -6 skips two more words. | matched |
 | 800316EC | Appends command v to list o+0xCA: allocates a slot via func_80030A54(list, v & 0xFFF) and records it with a position (type 0x4000: o+0xC2/0xC4 - 16, else the cursor o+0xCE/0xD0); except for type 0x6000 the cursor x advances by the slot's width. | matched |

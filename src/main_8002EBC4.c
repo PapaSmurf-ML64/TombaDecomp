@@ -23,7 +23,7 @@ extern void func_800E7DF8(Obj *, s32, s32);
 extern void func_800E8A30(Obj *, s32, s32);
 extern void func_800E8758(Obj *, s32, s32);
 extern u16 GetClut(s32, s32);
-typedef struct { s16 count; u8 pad[6]; } ListHdrA;
+typedef struct { s16 count, state, x, y; } ListHdrA;
 typedef struct { s16 id; u8 pad2[2]; s16 x; s16 y; } ListEntA;
 typedef struct { s16 id; u16 mask; u8 pad4[2]; u8 unk6; u8 pad7[3]; } SlotA;
 extern ListHdrA D_800A39B0[];
@@ -310,7 +310,53 @@ void func_80030E30(s32 n) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_80030EF8);
+/* Position the text list, expire it, and release its slot ownership. */
+void func_80030EF8(u8 *o) {
+    u8 state = o[4];
+
+    switch (state) {
+    case 0:
+        o[4] = state + 1;
+        if (*(u16 *)(o + 0xB6) == 2 && *(u16 *)(o + 0xB4) == 0) {
+            *(u16 *)(o + 0x20) = 40;
+        } else {
+            *(u16 *)(o + 0x20) = 120;
+        }
+        break;
+    case 1:
+        D_800A39B0[*(u16 *)(o + 0xCA)].x = *(u16 *)(o + 0xBE);
+        D_800A39B0[*(u16 *)(o + 0xCA)].y = *(u16 *)(o + 0xC0);
+        o[1] = 1;
+        func_80018C40(o);
+        if (--*(s16 *)(o + 0x20) == 0 || D_800A39B0[*(u16 *)(o + 0xCA)].state == -1) {
+            D_800A39B0[*(u16 *)(o + 0xCA)].state = -1;
+            goto advance;
+        }
+        break;
+    case 2: {
+        s32 i;
+        s32 list = *(u16 *)(o + 0xCA);
+
+        for (i = 0; i < D_800A39B0[list].count; i++) {
+            s32 k = D_800A4140[(u16)list][i].id;
+            u16 mask = D_800A5140[k].mask & ~(1u << (u16)list);
+
+            D_800A5140[k].mask = mask;
+            if (mask == 0) {
+                D_800A5140[k].id = -1;
+            }
+            list = *(u16 *)(o + 0xCA);
+        }
+        D_800A39B0[*(u16 *)(o + 0xCA)].count = -1;
+    advance:
+        o[4]++;
+        break;
+    }
+    case 3:
+        func_80018780(o);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_80031124);
 
