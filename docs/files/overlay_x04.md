@@ -46,5 +46,6 @@ Area overlay. Its own code is in `src/overlays/x04/x04.c`; the code shared by al
 | `func_801240C4` | Run the same update on the object and both child parts. |
 | `func_8012E344` | Enter substate 2 when all five progress flags are set. |
 | `func_8012D980` | Update the task, enter its terminal state, or release it. |
+| `func_8012887C` | Change animation and set its starting frame when the index changes. |
 
 All other functions in this file are still `INCLUDE_ASM`.

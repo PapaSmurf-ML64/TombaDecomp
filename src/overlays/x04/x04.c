@@ -465,7 +465,16 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80128650);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_801287D4);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012887C);
+extern SAnimSet D_80130430[];
+
+/* Change animation and reset its frame when the index changes. */
+void func_8012887C(Obj *obj, s16 anim, s16 frame) {
+    if (anim != obj->unkD2) {
+        obj->unk24 = D_80130430[obj->unk3].anims[anim];
+        func_80022A24(obj, frame);
+        obj->unkD2 = anim;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80128900);
 
