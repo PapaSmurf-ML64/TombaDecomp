@@ -9,6 +9,8 @@ Area overlay. Its own code is in `src/overlays/x03/x03.c`; the code shared by al
 | `func_80117114` | Run the object update. |
 | `func_8011CF94` | Return immediately. |
 | `func_8011E660` | Run the object-pair handler. |
+| `func_8011E7C4` | Record the contact offset and mark the linked object. |
+| `func_8011EFD4` | Start the hit reaction when neither the object nor scratch state blocks it. |
 | `func_8011E748` | Run the object-pair handler. |
 | `func_8011F158` | Run the object-pair handler when the second object has no child. |
 | `func_8011F720` | Clear the scratch counter on a successful object-pair check. |

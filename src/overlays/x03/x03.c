@@ -254,7 +254,28 @@ void func_8011E768(Obj *obj, Obj *other) {
     run_hit_and_copy_facing(obj, other);
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011E7C4);
+extern s32 func_80059638(u8 *, u8 *);
+
+/* Record the contact offset and mark the linked object. */
+void func_8011E7C4(Obj *obj, Obj *other) {
+    if ((s16)func_80059638((u8 *)obj, (u8 *)other)) {
+        Obj *linked;
+        s16 height;
+        u16 facing;
+
+        obj->unk9E = 1;
+        obj->unkB8 = D_1F8003BC;
+        height = other->unk70;
+        obj->unk7E = 0;
+        obj->unkBA = -(height >> 1);
+        linked = *(Obj **)((u8 *)other + 0x28);
+        linked->unk69 = 1;
+        facing = obj->unk2E;
+        D_1F80019E = 0;
+        D_1F8003C0 = other;
+        linked->unk2E = facing & 1;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011E858);
 
@@ -282,7 +303,26 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011EE24);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011EF08);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011EFD4);
+extern s32 func_80050FE0(u8 *, u8 *);
+extern void func_800505B0(u8 *, u8);
+extern u8 D_1F8001A4;
+
+/* Start the hit reaction when neither the object nor scratch state blocks it. */
+void func_8011EFD4(Obj *obj, Obj *other) {
+    if (!(obj->unk0 & 2) && !D_1F8001A4 && (s16)func_80050FE0((u8 *)obj, (u8 *)other)) {
+        s32 other_x;
+        s32 x;
+
+        obj->unk0 = 2;
+        other_x = other->unk40->h.i;
+        x = obj->unk40->h.i;
+        obj->unk4 = 2;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        obj->unk2E = x < other_x;
+        func_800505B0((u8 *)obj, 1);
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011F070);
 
