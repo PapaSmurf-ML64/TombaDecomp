@@ -437,8 +437,32 @@ void func_800383AC(u8 *o) {
     }
 }
 
-/* NONMATCHING notes: anim start (A4=1, A0=tbl+tbl[i+1], copy player F-2/x/y/z); original loads *&D_1F800340 twice via one lui/addiu before sb A4; best 11/32 (array global, A0 before A4, player F as scalar). */
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_800384F0);
+extern u8 *D_1F800340;
+extern u8 D_800A53A7;
+extern s16 D_800A53AA, D_800A53B2;
+
+/* Start the animation at the player’s position and reset the motion fields. */
+void func_800384F0(u8 *obj, s32 animation) {
+    /* Keep both reads of the scratchpad table pointer. */
+    u8 *volatile *table = &D_1F800340;
+    u8 *offsets = *table;
+    u8 *base = *table;
+    /* The unsigned shift preserves the original address calculation. */
+    s32 offset = *(s32 *)((u32)offsets + ((u32)animation << 2) + 4);
+    u8 layer;
+
+    obj[0xA4] = 1;
+    *(u8 **)(obj + 0xA0) = base + offset;
+    layer = D_800A53A7;
+    obj[0xA] = 0x11;
+    obj[0xF] = layer - 2;
+    *(s16 *)(obj + 0x12) = D_800A53AA;
+    *(s16 *)(obj + 0x16) = D_800A53AE;
+    *(s16 *)(obj + 0x1A) = D_800A53B2;
+    *(s32 *)(obj + 0x84) = 0;
+    *(s32 *)(obj + 0x88) = 0;
+    *(s32 *)(obj + 0x8C) = 0;
+}
 
 
 /* NONMATCHING notes: csqrt((|dx|^2+|dy|^2)<<12)<<4>>16 distance to player (unk40->unk2, pos.y); GCC keeps obj in a1 and dx in a0, original obj a0/dx v0; best 26/33 via local copy of obj. */
