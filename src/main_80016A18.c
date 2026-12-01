@@ -211,7 +211,42 @@ void func_8001745C(void *p, short x, short y, short w, short h)
     LoadImage(&r, p);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80017498);
+/* Keep each rectangle pointer reload present in the original TIM setup. */
+typedef struct {
+    u32 mode;
+    RECT16 *volatile clutRect;
+    void *clutData;
+    RECT16 *volatile pixelRect;
+    void *pixelData;
+} TimImage;
+
+s32 OpenTIM(void *data);
+s32 ReadTIM(TimImage *image);
+
+/* Load a TIM's palette and pixels at the requested VRAM coordinates. */
+void func_80017498(data, pixelX, pixelY, clutX, clutY)
+    void *data;
+    s16 pixelX, pixelY;
+    s32 clutX, clutY;
+{
+    TimImage image;
+    s16 paletteX = clutX;
+    u16 paletteY = clutY;
+    TimImage *tim = &image;
+
+    if (OpenTIM(data) == 0 && ReadTIM(tim) != 0) {
+        image.pixelRect->x = pixelX;
+        image.pixelRect->y = pixelY;
+        image.clutRect->x = paletteX;
+        image.clutRect->y = paletteY;
+        if ((image.mode & 8) != 0 && (s16)clutX >= 0) {
+            LoadImage(image.clutRect, image.clutData);
+        }
+        if (pixelX >= 0) {
+            LoadImage(tim->pixelRect, tim->pixelData);
+        }
+    }
+}
 
 /* Reset all object pools / work areas. */
 void func_8001758C(void)
