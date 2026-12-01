@@ -198,5 +198,30 @@ void func_800EFEEC(D3Ctx *ctx, s32 index) {
     func_800EAF70(5, 0);
 }
 
-/* NONMATCHING notes: text window open (msg [a1][a2] / per-area on stage 14 / D_801082E0[2] in mode 12); 3 words off: original loads D_801082E0 into v1, GCC reuses v0. */
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EFFF8);
+extern void **D_801082E0;
+
+/* Select the indexed message and open its text window. */
+void func_800EFFF8(D3Ctx *ctx, s32 category, s32 index) {
+    s32 stage = D_8009BCC8;
+    s16 y;
+    u32 mode;
+
+    D_801102F4.x = 0x10;
+    D_801102F4.y = 0xC8;
+    if (stage == 0xE) {
+        D_801102F4.msg = D_80108124[D_8009BCCA];
+    } else {
+        D_801102F4.msg = D_801082D8[category][index];
+    }
+    mode = D_801102F4.mode;
+    if (mode == 0xC) {
+        /* Reuse the mode temporary for the alternate table address. */
+        mode = (u32)D_801082E0;
+        D_801102F4.msg = ((void **)mode)[2];
+    }
+    y = ctx->unk10;
+    D_801102F4.unk6 = 0x7B92;
+    D_801102F4.font = D_800FEE44;
+    D_801102F4.unk4 = y;
+    func_800EAF70(5, 0);
+}
