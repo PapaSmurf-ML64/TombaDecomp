@@ -19,6 +19,7 @@ row width D_800A39D8.
 |---|---|---|
 | func_800E7574 | matched | Wait for the event, run position triggers and the subtype update, or finish. |
 | func_800E76A8 | matched | start stored animation |
+| func_800ED30C | matched | Start the animation and process the object’s progress trigger. |
 | func_800E76F8 | asm | 2 words off (switch case tree; tried nested switch, empty extra cases) |
 | func_800EBD5C | matched | map cell flag check |
 | func_800EBDD8 | matched | start stored animation |

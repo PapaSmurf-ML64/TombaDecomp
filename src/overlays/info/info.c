@@ -558,14 +558,61 @@ void func_800ED298(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800ED30C);
+extern void *D_800F4640;
+extern s16 D_800EDBB0[];
+extern u8 D_8009C412, D_8009C430, D_8009C438, D_8009C439;
+extern u8 D_8009C3CC[], D_800A5444, D_800A539D, D_800A539E;
+
+/* Start the animation and process the object's progress trigger. */
+void func_800ED30C(Obj *obj) {
+    s32 ready;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk24 = D_800F4640;
+        func_800229FC(obj);
+        obj->unk68 = 0;
+        obj->unk6++;
+        break;
+    case 1:
+        if (obj->unk68) {
+            switch (D_800EDBB0[obj->unkC]) {
+            case 0:
+                ready = D_8009C412 != 0;
+                break;
+            case 1:
+                ready = D_8009C430 != 0;
+                break;
+            case 2:
+                ready = D_8009C438 != 0;
+                break;
+            case 3:
+                ready = D_8009C439 != 0;
+                break;
+            default:
+                func_80031124(0, 2);
+                ready = 0;
+                break;
+            }
+            if (ready) {
+                D_8009C3CC[obj->unkC] = 2;
+                func_80029788(7, 1, 1);
+                obj->unk5 = 2;
+                obj->unk6 = 0;
+            }
+            D_800A5444 = 0;
+            D_800A539D = 0;
+            D_800A539E = 0;
+        }
+        obj->unk68 = 0;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800ED488);
 
 extern u32 D_1F8002F8;
-extern void *D_800F4640;
 extern void *D_800F4650;
-extern u8 D_8009C3CC[];
 void func_800ED488(Obj *obj);
 
 /* NONMATCHING notes: object task (init box 16/32/13/29, sub-state D_8009C3CC[unkC]); same scheduling issue as func_800ED9B8 (addu a0,s0 emitted first in case 0 in the original). */
