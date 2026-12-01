@@ -26,5 +26,6 @@ Area overlay. Its own code is in `src/overlays/x16/x16.c`; the code shared by al
 | `func_80117B74` | Consume the event flag or respond to the object contact flag. |
 | `func_80117CC4` | Initialize the subtype and close the object when its progress flag is set. |
 | `func_80117E38` | Initialize, dispatch the event substates, advance, or release the object. |
+| `func_80116CF4` | Initialize and dispatch the range-gated event, then release its object. |
 
 All other functions in this file are still `INCLUDE_ASM`.

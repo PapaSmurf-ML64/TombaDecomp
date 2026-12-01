@@ -197,7 +197,7 @@ extern volatile u16 D_8009C9D8[];
 extern u16 D_1F8001FC;
 
 /* Advance the event when the player is in range and a trigger is active. */
-void func_80116B00(Obj *obj) {
+static inline void check_event_trigger(Obj *obj) {
     u8 state;
 
     if (D_8009C16D == 0xFF || (u32)((u16)D_800A53D8[1] - 0x82) >= 0x28 || D_800A53AE != -0x3D) {
@@ -216,6 +216,10 @@ void func_80116B00(Obj *obj) {
     obj->unk6 = 0;
 }
 
+void func_80116B00(Obj *obj) {
+    check_event_trigger(obj);
+}
+
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80116BC0);
 
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80116C78);
@@ -225,7 +229,39 @@ void func_80116CE8(Obj *obj) {
     obj->unk4 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80116CF4);
+void func_80116808(Obj *obj);
+
+/* Advance the range-gated event through its active substates. */
+void func_80116CF4(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        obj->unk4 = state + 1;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    case 1:
+        switch (obj->unk5) {
+        case 0:
+            check_event_trigger(obj);
+            break;
+        case 1:
+            func_80116808(obj);
+            break;
+        case 2:
+            func_801169CC(obj);
+            break;
+        }
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80116E90);
 
