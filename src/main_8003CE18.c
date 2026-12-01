@@ -668,5 +668,83 @@ extern void func_800E98A4(u8 *, s32, s32, s32);
 extern void func_800186E0(u8 *);
 extern void func_8003F78C(u8 *);
 
-/* NONMATCHING notes: container object (init sizes, anim, burst + type-3 spawn copying pos as a 12-byte struct; spawn stores need order 6B,1D,7A,4,5,6). Only the constant 10 (shared by 0x6C and 0x1E) is scheduled later than the original: 3/157 words. */
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003F9A4);
+extern u32 D_1F8002D4;
+extern u16 D_8009BCCA;
+
+typedef struct {
+    s32 x, y, z;
+} ContainerPosition;
+
+/* Update the container and release its contents when it opens. */
+void func_8003F9A4(u8 *obj) {
+    switch (F_U8(obj, 4)) {
+    case 0: {
+        s16 width = 10;
+
+        F_U8(obj, 0) = 2;
+        F_U8(obj, 0xA) = 2;
+        F_U8(obj, 0xA5) = 1;
+        F_U8(obj, 0xD) = 0;
+        F_S32(obj, 0x8C) = 0;
+        F_S16(obj, 0x6C) = width;
+        F_S16(obj, 0x6E) = 0x14;
+        F_S16(obj, 0x70) = 0x10;
+        F_S16(obj, 0x72) = 0x20;
+        F_U8(obj, 4)++;
+        F_S32(obj, 0x3C) = D_1F8002D4;
+        if (D_8009BCC8 == 0) {
+            F_S16(obj, 0x1E) = width;
+            F_PTR(obj, 0x24) = (u8 *)D_8013A44C;
+        } else {
+            F_S16(obj, 0x1E) = 8;
+            F_PTR(obj, 0x24) = (u8 *)D_80134018;
+        }
+        func_800229FC((Obj *)obj);
+        func_80022E44(obj);
+        break;
+    }
+    case 1:
+        if (func_80022E44(obj)) {
+            func_8003F78C(obj);
+        }
+        break;
+    case 2:
+        if (func_80022E44(obj)) {
+            s32 sound;
+
+            if (D_8009BCC8 == 4) {
+                D_8009C263++;
+                func_80126760(F_U8(obj, 3));
+                sound = D_8009BCCA < 4 ? 0xF7 : 0xF9;
+            } else {
+                sound = 0x34;
+            }
+            func_8001FFE8(sound);
+            func_800E98A4(obj, F_S16(obj, 0x12), F_S16(obj, 0x16), F_S16(obj, 0x1A));
+            if (D_8009BCC8 == 0) {
+                u8 *child;
+
+                D_8009C616 |= 1U << F_U8(obj, 3);
+                child = func_80018354();
+                if (child != NULL) {
+                    F_U8(child, 0) = 1;
+                    F_U8(child, 2) = 3;
+                    F_U8(child, 3) = F_U8(obj, 3);
+                    F_U8(child, 0xC) = F_U8(obj, 0xC);
+                    *(ContainerPosition *)(child + 0x10) = *(ContainerPosition *)(obj + 0x10);
+                    F_U8(child, 0x6B) = F_U8(obj, 0x6B);
+                    F_U8(child, 0x1D) = F_U8(obj, 0x1D);
+                    F_S16(child, 0x7A) = 0;
+                    F_U8(child, 4) = 0;
+                    F_U8(child, 5) = 0;
+                    F_U8(child, 6) = 0;
+                }
+            }
+            F_U8(obj, 4) = 3;
+        }
+        break;
+    case 3:
+        func_800186E0(obj);
+        break;
+    }
+}
