@@ -148,7 +148,30 @@ INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011855C);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80118694);
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80118960);
+void func_800187D4(Obj *obj);
+
+/* Initialize, update, or release the object according to its state. */
+void func_80118960(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        obj->unk4 = state + 1;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        obj->unk0 = 2;
+        break;
+    case 1:
+        func_80022E44(obj);
+        break;
+    case 2:
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_801189F4);
 
@@ -194,7 +217,27 @@ INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011B91C);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011BA78);
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011BB50);
+s32 func_80050FE0(u8 *, u8 *);
+void func_800505B0(u8 *, u8);
+extern u8 D_1F8001A4;
+
+/* Start the hit reaction and orient the first object toward the second. */
+void func_8011BB50(Obj *obj, Obj *other) {
+    if (obj->unkAC != 2 && !(obj->unk0 & 2) &&
+        (s16)func_80050FE0((u8 *)obj, (u8 *)other) && D_1F8001A4 == 0) {
+        s32 otherX, x;
+
+        obj->unk0 = 2;
+        otherX = other->unk40->h.i;
+        x = obj->unk40->h.i;
+        obj->unk4 = 2;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        obj->unk2E = x < otherX;
+        func_800505B0((u8 *)obj, 2);
+        D_1F80019E = 0;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011BC04);
 
@@ -228,9 +271,6 @@ INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011BFF8);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011C0B0);
 
-s32 func_80050FE0(u8 *, u8 *);
-void func_800505B0(u8 *, u8);
-extern u8 D_1F8001A4;
 
 /* Trigger the nonzero-subtype object on contact and update the first object when allowed. */
 void func_8011C1A8(u8 *a, u8 *b) {

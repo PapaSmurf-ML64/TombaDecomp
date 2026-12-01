@@ -15,5 +15,7 @@ Area overlay. Its own code is in `src/overlays/x14/x14.c`; the code shared by al
 | `func_8011C1A8` | Trigger the nonzero-subtype object on contact and update the first object when allowed. |
 | `func_80115FEC` | Spawn a child at the parent position with its substate and a lower draw priority. |
 | `func_80115F60` | Spawn a type 0x15 child carrying the parent state and position. |
+| `func_80118960` | Initialize, update, or release the object according to its state. |
+| `func_8011BB50` | Start the hit reaction and orient the first object toward the second. |
 
 All other functions in this file are still `INCLUDE_ASM`.
