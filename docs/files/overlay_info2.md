@@ -67,6 +67,7 @@ From the source comments; not yet described in the sections above.
 |---|---|
 | `func_800E7FE0` | Object sub-state machine: 0 = wait for the game-state flag, 1 = track the player's height (func_80029BD8) and run the per-type handler, 2 = done. |
 | `func_800E80E0` | Like func_800E8388 with different player x/y trigger windows. |
+| `func_800E821C` | Run the event when the player enters one of the three trigger windows. |
 | `func_800E8388` | Like func_800E7FE0, but the player-height triggers also need the player x inside a window. |
 | `func_800E86A0` | Probably an object init step: copies per-type attributes (unk1E, a scratchpad table entry, animation 0x20 of its set) and advances state. |
 | `func_800E9794` | Probably sets the 8-way direction code in unk2E from pad input (keeps bits 0-2 as the previous facing) while unkAC < 2. |

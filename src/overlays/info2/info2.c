@@ -91,7 +91,40 @@ void func_800E80E0(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E821C);
+/* Run the event when the player enters one of the three trigger windows. */
+void func_800E821C(Obj *obj) {
+    u8 state = obj->unk5;
+    s16 x;
+
+    switch (state) {
+    case 0:
+        if (D_8009BCA0.unk2 != 0) {
+            obj->unk5 = state + 1;
+        }
+        func_8002A334(obj);
+        break;
+    case 1:
+        x = D_800A53AA;
+        if (x < -116) {
+            if ((u32)((u16)D_800A53AE - 520) < 10) {
+                func_80029BD8(obj, 1, 0);
+            }
+        } else if (x >= 148) {
+            if (D_800A53AE < 74) {
+                func_80029BD8(obj, 1, 2);
+            }
+        } else if ((u16)(x - 107) < 8) {
+            if ((u32)((u16)D_800A53AE - 319) < 2) {
+                func_80029BD8(obj, 1, 1);
+            }
+        }
+        D_8007C5D4[obj->unk3](obj);
+        break;
+    case 2:
+        func_8002CFF4(obj);
+        break;
+    }
+}
 
 
 /* Like func_800E7FE0, but the player-height triggers also need the player
