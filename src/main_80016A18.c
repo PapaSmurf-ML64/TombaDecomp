@@ -5,7 +5,8 @@ extern short D_8009C9DA, D_8009C9DE;
 extern short D_8009C940, D_8009EB52, D_8009C864, D_8009C866;
 
 extern unsigned char D_1F8001C4, D_1F8001C5, D_1F8001CC, D_1F8001CE, D_1F8001CF, D_1F8001D0, D_1F8001D1, D_1F8001D3, D_1F8003CC, D_1F8003D2, D_1F8003D3;
-extern short D_1F8001C6, D_1F8001EE, D_1F8001F0, D_1F8001F2, D_1F8001F6;
+extern short D_1F8001C6, D_1F8001EE, D_1F8001F0, D_1F8001F2;
+extern volatile s16 D_1F8001F6;
 
 /* Thread slots are STask (include/globals.h): +0 state, +4 thread id, +8 sp, +C entry, +10 gp (probably). */
 extern void ChangeTh(int);
@@ -31,7 +32,7 @@ extern void **D_1F800224, **D_1F800268, **D_1F800228, **D_1F80026C;
 extern void **D_1F800204, **D_1F800208, **D_1F80020C, **D_1F800210, **D_1F800214, **D_1F800218;
 extern void **D_1F800220, **D_1F80022C, **D_1F800230;
 extern short D_1F800236, D_1F800238, D_1F80023A, D_1F80023C, D_1F80023E, D_1F800240, D_1F800242, D_1F800244, D_1F80024A;
-extern unsigned short D_1F8001E8;
+extern volatile u16 D_1F8001E8;
 extern void **D_1F800264;
 extern short D_1F800252;
 extern void *D_800B0680[];
@@ -180,7 +181,16 @@ void func_8001731C(int idx) { THREAD_SLOTS[idx].unk0 |= 0x10; }
 /* Clear flag 0x10 on thread slot idx. */
 void func_80017348(int idx) { THREAD_SLOTS[idx].unk0 &= ~0x10; }
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80017374);
+/* Advance both scratchpad tick counters. */
+void func_80017374(void) {
+    u16 tick;
+
+    D_1F8001E8 = D_1F8001E8 + 1;
+    tick = D_1F8001F6;
+    /* Keep the original discarded scratchpad read. */
+    (void)D_1F8001E8;
+    D_1F8001F6 = tick + 1;
+}
 
 /* Tick sleeping threads: state 1 slots count down unk2 and become state 2 (runnable) at 0. */
 void func_800173B0(void)
