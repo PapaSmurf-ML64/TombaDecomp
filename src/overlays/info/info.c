@@ -641,10 +641,70 @@ void func_800ED488(Obj *obj);
 /* NONMATCHING notes: object task (init box 16/32/13/29, sub-state D_8009C3CC[unkC]); same scheduling issue as func_800ED9B8 (addu a0,s0 emitted first in case 0 in the original). */
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800ED6DC);
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800ED800);
+extern u8 D_800A5403, D_8009BCA7, D_800A539C, D_800A5458;
+extern u16 D_800A53C6;
+extern s16 D_1F8001C6;
+void *func_80030734(s32 type, s32 index, s16 x, s16 y);
+
+/* Open the dialogue on contact, wait for it to finish, and restore player control. */
+void func_800ED800(Obj *obj) {
+    s32 state = obj->unk6;
+
+    obj->unk1 = D_800A5403 != 0;
+    switch (state) {
+    case 0: {
+        s16 started = 0;
+
+        if (obj->unk68) {
+            s32 mode = D_800A5401;
+
+            if (mode == 2 && (D_800A53C6 & 7) == mode) {
+                *(Obj *volatile *)&obj->unk90 = func_80030734(1, 1, 160, 140);
+                D_8009C618 = 2;
+                D_8009BCAA = 1;
+                D_8009BCA7 = 1;
+                D_800A539C = 4;
+                D_1F8001C6 = 0;
+                D_800A5458 = 0;
+                D_800A539D = 6;
+                D_800A539E = 0;
+                obj->unk6++;
+                started = 1;
+            }
+            if (started == 0) {
+                obj->unk6 = 2;
+            }
+        }
+        obj->unk69 = 0;
+        obj->unk68 = 0;
+        break;
+    }
+    case 1: {
+        Obj *text = obj->unk90;
+        u8 textState = text->unk4;
+
+        if (textState >= 2) {
+            text->unk4 = textState + 1;
+            obj->unk6++;
+        }
+        break;
+    }
+    case 2:
+        D_8009BCAA = 0;
+        D_8009BCA7 = 0;
+        obj->unk68 = 0;
+        obj->unk69 = 0;
+        D_800A539C = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        D_1F8001C6 = 0;
+        D_800A5458 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+}
 
 extern void *D_800122FC[];
-void func_800ED800(Obj *obj);
 extern void func_8001872C(Obj *obj);
 
 /* NONMATCHING notes: object task (cf. info2 func_800EDAC8); 2 words off: original schedules li 0x15 into the switch delay slot and addu a0,s0 first, GCC the reverse. */

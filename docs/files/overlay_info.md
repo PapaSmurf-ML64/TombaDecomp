@@ -19,6 +19,7 @@ row width D_800A39D8.
 |---|---|---|
 | func_800E7574 | matched | Wait for the event, run position triggers and the subtype update, or finish. |
 | func_800E76A8 | matched | start stored animation |
+| func_800ED800 | matched | Open the dialogue on contact, wait for it to finish, and restore player control. |
 | func_800ED30C | matched | Start the animation and process the object’s progress trigger. |
 | func_800E76F8 | matched | Start the special animation in substate zero and advance active animations. |
 | func_800EBD5C | matched | map cell flag check |
