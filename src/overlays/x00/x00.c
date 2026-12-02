@@ -1239,7 +1239,42 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012F658);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012FA34);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012FAE4);
+extern void *D_8013A078;
+extern u16 D_80138584[];
+extern Fix32 *D_800A53DC;
+
+/* Choose the next action when the animation timer expires. */
+void func_8012FAE4(Obj *obj) {
+    s32 dx;
+    s32 dy;
+
+    switch (obj->unk7) {
+    case 0:
+        *(volatile s16 *)&obj->unk20 = 112;
+        *(volatile u16 *)&obj->unkB4 = 0;
+        *(u16 *)&obj->unkAC = 0;
+        obj->unk24 = D_8013A078;
+        func_800229FC(obj);
+        obj->unk7++;
+        /* Fall through. */
+    case 1:
+        if (--obj->unk20 == 0) {
+            u16 action = D_80138584[func_80022570() & 15];
+            obj->unk7 = 0;
+            obj->unk6 = action;
+            if (obj->unk44->h.i == D_800A53DC->h.i) {
+                dy = (u16)D_800A53AE - (u16)obj->y.h.i + 48;
+                dx = (u16)D_800A53D8[1] - (u16)obj->unk40->h.i;
+                if ((u16)(dx + 128) < 256 && (u16)dy < 248) {
+                    obj->unk6 = 4;
+                    obj->unk7 = 0;
+                }
+            }
+        }
+        break;
+    }
+    func_80022A50(obj);
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012FC1C);
 

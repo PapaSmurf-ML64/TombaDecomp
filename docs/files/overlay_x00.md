@@ -59,5 +59,6 @@ Area overlay. Its own code is in `src/overlays/x00/x00.c`; the code shared by al
 | `func_801259DC` | Record the side of contact when the two collision boxes overlap. |
 | `func_8011AB40` | Initialize the sprite when its event flag permits, update it, or release it. |
 | `func_80126A64` | Pick a random entry from a table based on distance from the camera. |
+| `func_8012FAE4` | Choose the next action when the animation timer expires, with an override when the player is in range. |
 
 All other functions in this file are still `INCLUDE_ASM`.
