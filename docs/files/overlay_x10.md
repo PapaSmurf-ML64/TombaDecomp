@@ -6,6 +6,7 @@ Area overlay. Its own code is in `src/overlays/x10/x10.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_80117404` | Initialize the sprite and its layer, then update or release it. |
 | `func_80115E38` | Run the object update. |
 | `func_801173FC` | Return immediately. |
 | `func_80119528` | Return immediately. |
