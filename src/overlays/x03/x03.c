@@ -62,7 +62,29 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80118B88);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80118C7C);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80118F9C);
+/* Reset motion and record the object’s position relative to its parent. */
+void func_80118F9C(Obj *obj) {
+    u8 unused[0x48]; /* Preserve the original stack frame. */
+    Obj *parent = obj->unk90;
+
+    obj->unk0 = 2;
+    obj->unk84 = 0;
+    obj->unk88 = 0;
+    obj->unk8C = 0;
+    obj->unk7C = 0;
+    if (parent != NULL) {
+        obj->unk30 = (s32)((u32)obj->x.w - (u32)parent->x.w);
+        obj->unk34 = (s32)((u32)obj->y.w - (u32)parent->y.w);
+        obj->unk38 = (s32)((u32)obj->z.w - (u32)parent->z.w);
+        if (obj->unk94 == NULL) {
+            obj->unk6C = 20;
+            obj->unk6E = 40;
+            obj->unk70 = 15;
+            obj->unk72 = 30;
+            obj->unk0 = 1;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80119038);
 

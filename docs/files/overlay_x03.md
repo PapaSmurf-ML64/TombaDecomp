@@ -49,5 +49,6 @@ Area overlay. Its own code is in `src/overlays/x03/x03.c`; the code shared by al
 | `func_80128900` | Select the update for the current substate. |
 | `func_8011D620` | Run the reaction once for each of a successful check and a positive timer. |
 | `func_8011F188` | Record a contact and set the linked object’s facing and trigger. |
+| `func_80118F9C` | Reset motion and record the object’s position relative to its parent. |
 
 All other functions in this file are still `INCLUDE_ASM`.
