@@ -1872,7 +1872,56 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FB1C0);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FB468);
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FB844);
+extern Obj *D_8009E648;
+extern u8 D_8009BCA7, D_800A539C, D_800A539D, D_800A539E, D_8009C113;
+extern u8 D_8009BCA6, D_800A5444, D_8009C306;
+
+/* Run the dialogue, advance the progress counters, and restore player control. */
+void func_800FB844(Obj *obj) {
+    s32 phase = obj->unk6;
+    Obj *speaker = D_8009E648;
+
+    switch (phase) {
+    case 0: {
+        SPos pos;
+
+        pos = *(SPos *)&speaker->x;
+        speaker->unk90 = func_800307AC(2, 6, &pos);
+        func_800F2E2C(speaker, 8, 0);
+        obj->unk6 = 1;
+        D_800A539D = 2;
+        D_800A539E = 0;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        break;
+    }
+    case 1: {
+        Obj *text = speaker->unk90;
+
+        if (text->unk4 == 2) {
+            u8 *progress = &D_8009C113;
+
+            text->unk4 = 3;
+            (*progress)++;
+            obj->unk6 = 2;
+            func_8001E220(0x63, 0, 0);
+            D_8009C306++;
+        }
+        break;
+    }
+    case 2:
+        D_8009BCA7 = 0;
+        D_8009BCA6 = 0;
+        D_8009BCAA = 0;
+        D_800A5444 = 0;
+        D_800A539C = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FB9E4);
 
@@ -2013,8 +2062,7 @@ void func_800FC3C0(Obj *obj) {
     }
 }
 
-extern u8 D_8009BCA7, D_8009BCAA;
-extern u8 D_800A5399, D_800A539C, D_800A539D, D_800A539E;
+extern u8 D_800A5399;
 extern u16 D_800A53C6;
 
 /* Move the player during the event and restore control when its timer expires. */
@@ -2075,8 +2123,6 @@ void func_800FC524(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FC688);
 
-extern u8 D_8009C113;
-extern u8 D_8009C306;
 extern u8 D_8009C175;
 extern u8 D_8009C30E;
 extern u8 D_8009C313;
