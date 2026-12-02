@@ -395,7 +395,73 @@ void func_800EBAF8(Obj *obj, s16 x, s16 y) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EBB6C);
+extern void *D_800F0780[][8];
+extern u8 D_800EE048[][2];
+extern u8 D_8009C412, D_8009C430, D_8009C438, D_8009C439;
+extern u8 D_800A539D, D_800A539E, D_800A5444;
+void func_80031124(s32 id, s32 mode);
+void func_80029548(s32 value);
+void func_80029788(s32 id, s32 variant, s32 mode);
+void func_8002367C(s32 id);
+
+/* Set the animation and activate the event when its required flag is set. */
+void func_800EBB6C(Obj *obj) {
+    u8 phase = obj->unk6;
+
+    switch (phase) {
+    case 0: {
+        s32 variant = obj->unkC;
+
+        obj->unk6 = phase + 1;
+        obj->unk68 = 0;
+        obj->unk24 = D_800F0780[variant][0];
+        func_800229FC(obj);
+        break;
+    }
+    case 1:
+        if (obj->unk68) {
+            s32 ready;
+
+            switch (obj->unkC) {
+            case 0:
+                ready = D_8009C412;
+                break;
+            case 1:
+                ready = D_8009C430;
+                break;
+            case 2:
+                ready = D_8009C438;
+                break;
+            case 3:
+                ready = D_8009C439;
+                break;
+            default:
+                func_80031124(0, 2);
+                ready = 0;
+                break;
+            }
+            if (ready) {
+                s32 subtype = obj->unk3;
+
+                if (subtype == 7) {
+                    func_80031124(0x4E, 0);
+                    func_80029548(300000);
+                    func_8001E31C(0xA1, 1);
+                } else {
+                    func_80029788(D_800EE048[subtype][0], D_800EE048[subtype][1], 1);
+                }
+                func_8002367C(obj->unk6B);
+                obj->unk5 = 2;
+                obj->unk6 = 0;
+            }
+            D_800A5444 = 0;
+            D_800A539D = 0;
+            D_800A539E = 0;
+        }
+        obj->unk68 = 0;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EBD20);
 

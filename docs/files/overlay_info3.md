@@ -32,6 +32,7 @@ From the source comments; not yet described in the sections above.
 
 | Function | What it does |
 |---|---|
+| `func_800EBB6C` | Set the animation and activate the event when its required flag is set. |
 | `func_800E7D60` | Like func_800E7EA4, but first waits for progress flag D_8009C18C to become 0xFF. |
 | `func_800E7FAC` | Like func_800E7EA4, but first waits for progress flag D_8009C189 to become 0xFF. |
 | `func_800EB218` | Map task: 0 = read the map header and 40 KB of cell flags into 0x80124000, 1 = idle, 2 = advance, 3 = free. |
