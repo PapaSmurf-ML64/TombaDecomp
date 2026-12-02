@@ -35,5 +35,6 @@ Area overlay. Its own code is in `src/overlays/x09/x09.c`. The area overlays als
 | `func_801204C4` | Select the contact reaction and clear the scratchpad contact flag. | matched |
 | `func_80127E94` | Start the animation and move left until the object becomes inactive. | matched |
 | `func_8011A268` | Spawn a child at the signed offset selected by the table index. | matched |
+| `func_801217F0` | Pick the next timed action based on camera range and the progress flag. | matched |
 
 All other functions remain in assembly.

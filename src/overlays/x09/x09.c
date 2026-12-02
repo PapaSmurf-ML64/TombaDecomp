@@ -721,7 +721,49 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80121468);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80121748);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_801217F0);
+extern u8 D_8009C619;
+extern u8 D_8012A61C[];
+
+/* Pick the next timed action based on camera range and the progress flag. */
+void func_801217F0(Obj *obj) {
+    s16 kind = obj->unkB4;
+    s32 mismatch;
+    s32 inRange;
+    Fix32 *x;
+
+    if (kind == 3) {
+        mismatch = 0;
+    } else {
+        mismatch = kind != D_8009C619;
+    }
+    if (mismatch) {
+        obj->unk5 = 3;
+        goto reset;
+    }
+    if (obj->unk20 != 0) {
+        return;
+    }
+    x = obj->unk40;
+    obj->unk20 = 180;
+    if (!((u16)(*(u16 *)0x1F80016A - (u16)x->h.i + 100) < 241)) {
+        inRange = 0;
+    } else {
+        inRange = (u16)(*(u16 *)0x1F80016E - (u16)obj->y.h.i + 80) < 201;
+    }
+    if (inRange) {
+        if (D_8012A61C[func_80022570() & 7] != 0) {
+            return;
+        }
+        obj->unk5 = 7;
+    } else {
+        if (D_8012A61C[func_80022570() & 7] != 0) {
+            return;
+        }
+        obj->unk5 = 2;
+    }
+reset:
+    obj->unk6 = 0;
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80121900);
 
