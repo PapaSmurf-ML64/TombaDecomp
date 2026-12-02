@@ -6,6 +6,8 @@ Area overlay. Its own code is in `src/overlays/x00/x00.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_801185BC` | Initialize the sprite and play its sound, then update or release it. |
+| `func_801186AC` | Set the sprite palette and animation, then update or release it. |
 | `func_80124D6C` | On a hit, copy facing and frame information to the affected object. |
 | `func_80125D14` | Record contact and set the linked object’s reaction and facing. |
 | `func_80125C84` | Record a contact and set up the linked object’s facing and trigger. |
