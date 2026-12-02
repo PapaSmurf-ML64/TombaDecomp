@@ -734,7 +734,63 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_801245FC);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_801248A0);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80124B38);
+extern void func_800505B0(u8 *, u8);
+
+/* Set the contact reaction according to the object mode and hit result. */
+void func_80124B38(Obj *obj, Obj *other) {
+    s32 hit = (s16)func_80051604(obj, other);
+
+    if (hit == -1) {
+        return;
+    }
+    switch (obj->unkAC) {
+    case 1:
+        if (hit < 3) {
+            other->unk0 = 4;
+            other->unk4 = 2;
+            other->unk5 = 1;
+            other->unk6 = 0;
+            other->unk69 = 0;
+            other->unk2E = obj->unk2E & 1;
+            *(Obj **)obj->padE4 = other;
+            obj->unkAC = 2;
+            break;
+        }
+        /* Fall through. */
+    case 0:
+    case 3:
+        if (!(other->unk0 & 2)) {
+            other->unk69 = 8;
+            if (*(u8 *)0x1F8001A4 == 0 && !(obj->unk0 & 2)) {
+                s32 x, otherX;
+
+                obj->unk0 = 2;
+                otherX = other->unk40->h.i;
+                x = obj->unk40->h.i;
+                obj->unk4 = 2;
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+                obj->unk2E = x < otherX;
+                func_800505B0((u8 *)obj, 1);
+            }
+        }
+        break;
+    case 2:
+        if (other->unk0 != 3) {
+            s32 x, otherX;
+
+            x = obj->unk40->h.i;
+            otherX = other->unk40->h.i;
+            other->unk0 = 3;
+            other->unk4 = 2;
+            other->unk5 = 0;
+            other->unk6 = 0;
+            other->unk69 = 0;
+            other->unk7A = otherX < x;
+        }
+        break;
+    }
+}
 
 /* Run the contact reaction and update facing for eligible object types. */
 void func_80124CC8(Obj *obj, Obj *other) {
