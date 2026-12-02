@@ -6,6 +6,7 @@ Area overlay. Its own code is in `src/overlays/x01/x01.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_80124E1C` | Record the reaction strength and choose the affected object’s facing. |
 | `func_801167E0` | Run the object update. |
 | `func_8011D41C` | Return immediately. |
 | `func_8012437C` | Run the object-pair handler when the second object has subtype zero. |

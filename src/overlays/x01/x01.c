@@ -594,7 +594,28 @@ void func_80124C74(u8 *a, u8 *b) {
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80124CCC);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80124E1C);
+s32 func_8005242C(u8 *, u8 *);
+
+/* Record the reaction strength and choose the affected object's facing. */
+void func_80124E1C(Obj *obj, Obj *other) {
+    if (other->unk3 == 0) {
+        s32 contact = func_8005242C((u8 *)obj, (u8 *)other);
+        s16 direction = contact;
+
+        if (direction >= 0) {
+            u16 facing;
+
+            other->unk9A = (s16)func_800508E4((u8 *)obj, (u8 *)other) >> 1;
+            if (direction == 2) {
+                facing = (u32)contact << 1;
+            } else {
+                facing = (obj->unk2E & 1) << 1;
+            }
+            other->unk2E = facing;
+            D_1F80019E = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80124EC0);
 
