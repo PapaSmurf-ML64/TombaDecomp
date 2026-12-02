@@ -28,9 +28,46 @@ typedef struct STypeAttr {
     void **anims;
 } STypeAttr;
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E7E70);
-
 extern void (*D_8007C5D4[])(Obj *obj);
+
+/* Dispatch the next update and test the three player trigger windows. */
+void func_800E7E70(Obj *obj) {
+    u8 state = obj->unk5;
+    s16 x, y;
+
+    switch (state) {
+    case 0:
+        if (D_8009BCA0.unk2 != 0) {
+            obj->unk5 = state + 1;
+        }
+        func_8002A334(obj);
+        break;
+    case 1:
+        y = D_800A53AE;
+        if (y >= 0x273) {
+            if ((u32)((u16)D_800A53AA - 0x106) < 0x4B) {
+                func_80029BD8(obj, 1, 0);
+            }
+        } else {
+            x = D_800A53AA;
+            if (x < -0x73) {
+                if ((u16)(y - 0x1B9) < 0x1D) {
+                    func_80029BD8(obj, 1, 1);
+                }
+            } else if ((u16)(x - 0x117) < 0x39) {
+                if ((u16)(y - 0x1A7) < 9) {
+                    func_80029BD8(obj, 1, 2);
+                }
+            }
+        }
+        D_8007C5D4[obj->unk3](obj);
+        break;
+    case 2:
+        func_8002CFF4(obj);
+        break;
+    }
+}
+
 
 /* Object sub-state machine: 0 = wait for the game-state flag, 1 = track the
    player's height (func_80029BD8) and run the per-type handler, 2 = done. */
@@ -508,9 +545,55 @@ void func_800ED440(Obj *obj, s16 x, s16 y) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800ED4BC);
+extern s16 D_800FDCF4[][4], D_800FDD44[];
+extern void *D_80106448[];
+extern u8 D_8009C412, D_8009C430, D_8009C438, D_8009C439, D_8009C3CC[];
+void func_80031124(s32, s32);
+void func_80029788(s32, s32, s32);
 
-extern s16 D_800FDD44[];
+/* Start the animation and process the object’s progress trigger. */
+void func_800ED4BC(Obj *obj) {
+    s32 ready;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk24 = D_80106448[D_800FDCF4[obj->unk3][0]];
+        func_800229FC(obj);
+        obj->unk68 = 0;
+        obj->unk6++;
+        break;
+    case 1:
+        if (obj->unk68) {
+            switch (D_800FDD44[obj->unkC]) {
+            case 0:
+                ready = D_8009C412 != 0;
+                break;
+            case 1:
+                ready = D_8009C430 != 0;
+                break;
+            case 2:
+                ready = D_8009C438 != 0;
+                break;
+            case 3:
+                ready = D_8009C439 != 0;
+                break;
+            default:
+                func_80031124(0, 2);
+                ready = 0;
+                break;
+            }
+            if (ready) {
+                D_8009C3CC[obj->unkC] = 2;
+                func_80029788(D_800FDCF4[obj->unk3][1], 1, 1);
+                obj->unk5 = 2;
+                obj->unk6 = 0;
+            }
+        }
+        obj->unk68 = 0;
+        break;
+    }
+}
+
 extern SAnimSet32 D_80106458[];
 
 /* Object update: animate, run sub-state 0 (func_800ED4BC) or 2 (switch to

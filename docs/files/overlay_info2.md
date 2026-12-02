@@ -73,6 +73,8 @@ From the source comments; not yet described in the sections above.
 | `func_800E9794` | Probably sets the 8-way direction code in unk2E from pad input (keeps bits 0-2 as the previous facing) while unkAC < 2. |
 | `func_800EBD48` | Map screen setup: reads the map header (width, height) and 16 KB of cell flags from the loaded file, then sets up texture pages and the CLUT. |
 | `func_800ECB64` | Map screen task: 0 = load the map (func_800EBD48) and init the view, 1 = scroll/update and draw, 2 = advance, 3 = free. |
+| `func_800E7E70` | Dispatch the next update and test the three player trigger windows. |
+| `func_800ED4BC` | Start the animation and process the object’s progress trigger. |
 | `func_800ED654` | Object update: animate, run sub-state 0 (func_800ED4BC) or 2 (switch to the type's animation once), then show it (unk6B = 0x80) only when it matches the player's current selector D_800A5403. |
 | `func_800EDAC8` | Object task: 0 = init (collision box 4/8/8/32, animation from the global table via D_800FDD58), 1 = animate + update (func_800ED8B0), 2 = advance, 3 = free. |
 | `func_800EDCC4` | Animation sub-state: on entry switch to animation unk2E of set unk3 if it changed, then keep animating. |
