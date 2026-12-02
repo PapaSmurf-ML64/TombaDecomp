@@ -6,6 +6,7 @@ Area overlay. Its own code is in `src/overlays/x03/x03.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_8011CF9C` | Select the object’s starting state from the current area and progress. |
 | `func_8011F070` | Set the timed reaction and its motion after a qualifying contact. |
 | `func_80118044` | Select the sprite animation by subtype and progress, then update or release it. |
 | `func_8011F218` | Run the hit reaction and set the second object’s facing on contact. |

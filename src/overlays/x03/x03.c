@@ -253,7 +253,40 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011CF50);
 void func_8011CF94(void) {
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011CF9C);
+extern Obj *D_8009E454;
+extern u16 D_8009BCEA;
+extern u8 D_8009BCA2, D_8009C12B, D_8009C62A;
+
+/* Select the object's starting state from the current area and progress. */
+void func_8011CF9C(Obj *obj) {
+    s32 area = D_8009BCA0.unk2A;
+    u8 *trigger;
+
+    D_8009E454 = NULL;
+    if ((area == 1 || area == 5) && D_8009BCEA == 1) {
+        obj->unk4 = 5;
+        obj->unk5 = 9;
+    }
+    area = D_8009BCA0.unk2A;
+    if ((area == 0 || area == 4) && D_8009C12B != 0xFF && D_8009BCEA == 4) {
+        D_8009BCA2 = 1;
+        D_8009C618 = 0;
+        obj->unk0 = 1;
+        obj->unk4 = 1;
+        obj->unk5 = 2;
+        obj->unk6 = 3;
+        obj->unk7 = 0;
+    }
+    trigger = &D_8009C62A;
+    if (*trigger == 1) {
+        obj->unk0 = 5;
+        obj->unk4 = 5;
+        obj->unk5 = 0x40;
+        obj->unk1 = 0;
+        D_8009BCA2 = 1;
+        *trigger = 2;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011D098);
 
