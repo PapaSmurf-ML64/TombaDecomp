@@ -20,5 +20,6 @@ Area overlay. Its own code is in `src/overlays/x14/x14.c`; the code shared by al
 | `func_8011BB50` | Start the hit reaction and orient the first object toward the second. |
 | `func_8011781C` | Spawn a type-0x61 object near the camera position. |
 | `func_8011C270` | Start the hit reaction and reset both objects’ substates. |
+| `func_8011BC04` | Apply the hit reaction to the object selected by the second object’s subtype. |
 
 All other functions in this file are still `INCLUDE_ASM`.

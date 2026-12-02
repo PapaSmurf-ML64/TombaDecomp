@@ -259,7 +259,30 @@ void func_8011BB50(Obj *obj, Obj *other) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011BC04);
+/* Apply the hit reaction to the object selected by the second object’s subtype. */
+void func_8011BC04(Obj *obj, Obj *other) {
+    if (obj->unkAC != 2 && !(obj->unk0 & 2) &&
+        (s16)func_80050FE0((u8 *)obj, (u8 *)other) && D_1F8001A4 == 0) {
+        if (other->unk3 == 1) {
+            other->unk0 = 2;
+            other->unk4 = 2;
+            other->unk5 = 0;
+            other->unk6 = 0;
+        } else {
+            s32 otherX, x;
+
+            obj->unk0 = 2;
+            otherX = other->unk40->h.i;
+            x = obj->unk40->h.i;
+            obj->unk4 = 2;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            obj->unk2E = x < otherX;
+            func_800505B0((u8 *)obj, 1);
+        }
+        D_1F80019E = 0;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011BCE0);
 
