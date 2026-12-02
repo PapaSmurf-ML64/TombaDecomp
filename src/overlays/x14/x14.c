@@ -561,7 +561,26 @@ INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_801222E4);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80122538);
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_801229DC);
+/* Spawn a type-0x4B object eight units to the side of its parent. */
+void func_801229DC(Obj *parent) {
+    Obj *child = func_80018354();
+
+    if (child != NULL) {
+        s32 offset;
+
+        child->unk0 = 2;
+        child->unk2 = 0x4B;
+        child->unkF = -12;
+        child->unkA = 2;
+        child->unk8C = 0;
+        child->unk3 = 1;
+        child->unkC = 2;
+        offset = parent->unk2E ? -8 : 8;
+        child->x.h.i = parent->x.h.i + offset;
+        child->y.h.i = parent->y.h.i;
+        child->z.h.i = parent->z.h.i;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80122A74);
 
