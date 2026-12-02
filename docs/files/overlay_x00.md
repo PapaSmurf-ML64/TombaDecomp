@@ -47,5 +47,6 @@ Area overlay. Its own code is in `src/overlays/x00/x00.c`; the code shared by al
 | `func_80124280` | Select the second object’s facing from the contact result. |
 | `func_8012298C` | Spawn a type-7 effect at the supplied position and inherit its parent’s timer. |
 | `func_80123D24` | Mark contact with an overlapping subtype-one object. |
+| `func_80124CC8` | Run the contact reaction and update facing for eligible object types. |
 
 All other functions in this file are still `INCLUDE_ASM`.

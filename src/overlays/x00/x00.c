@@ -533,7 +533,32 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_801248A0);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80124B38);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80124CC8);
+/* Run the contact reaction and update facing for eligible object types. */
+void func_80124CC8(Obj *obj, Obj *other) {
+    if (other->unk94 == NULL && (s16)func_80052624((u8 *)obj, (u8 *)other) >= 0) {
+        u16 facing;
+        u8 type;
+
+        func_800508E4((u8 *)obj, (u8 *)other);
+        type = obj->unk2;
+        if (type == 10) {
+            return;
+        }
+        if (type != 1) {
+            u16 flags = obj->unk2E;
+
+            if (flags < 4) {
+                facing = flags & 1;
+            } else {
+                facing = 3;
+            }
+        } else {
+            facing = obj->unk2E & 1;
+        }
+        other->unk2E = facing;
+        D_1F80019E = 0;
+    }
+}
 
 extern s32 func_8005242C(u8 *, u8 *);
 extern s32 func_800508E4(u8 *, u8 *);
