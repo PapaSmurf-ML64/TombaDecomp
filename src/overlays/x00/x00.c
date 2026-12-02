@@ -1173,8 +1173,63 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012CC5C);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012CD40);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012D040);
+extern u8 D_800771FC[];
+extern void *D_8013A5B4;
+extern s16 func_800436CC(u8 *, s16, s16);
 
+/* Initialize the vertical motion, then advance it until the collision check succeeds. */
+void func_8012D040(Obj *obj) {
+    s16 x;
+    u16 random;
+    u8 kind;
+    void *animation;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk0 = 2;
+        obj->unk28 = D_800771FC;
+        random = func_80022570();
+        animation = D_8013A5B4;
+        kind = obj->unkC;
+        obj->unk2E = random & 1;
+        *(u16 *)&obj->unkAC = 0;
+        obj->unk24 = animation;
+        if (kind == 0) {
+            obj->unk7E = -1024;
+        } else {
+            obj->unk7E = 128;
+        }
+        x = obj->unk40->h.i;
+        obj->unk82 = obj->y.h.i;
+        obj->unk80 = x;
+        func_800229FC(obj);
+        obj->unk6 = 1;
+        break;
+    case 1:
+        func_80022A50(obj);
+        obj->y.w += obj->unk7E * 256;
+        obj->unk7E += 32;
+        if (obj->unk7E > 0) {
+            obj->unk6 = 2;
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        obj->y.w += obj->unk7E * 256;
+        obj->unk7E += 32;
+        if (func_800436CC((u8 *)obj, obj->unk40->h.i, (s16)((u16)obj->y.h.i + 16 - (u16)(obj->unkC * 16)))) {
+            if (obj->unk7A == 0) {
+                obj->unk0 = 1;
+            }
+            obj->unk5 = 1;
+            obj->unk6 = 0;
+            obj->unk69 = 0;
+        }
+        break;
+    }
+}
+
+/* Initialize the vertical motion, then advance it until the collision check succeeds. */
 void func_8012D040(Obj *);
 void func_8012CD40(Obj *);
 
