@@ -58,7 +58,44 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80118720);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80118A48);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80118B88);
+extern u8 D_8009C62B;
+extern volatile u32 D_1F8002D4;
+extern void *D_8013828C[];
+
+/* Set up and update the sprite while its event flag allows it. */
+void func_80118B88(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        if (D_8009C62B & 4) {
+            obj->unk4 = 3;
+        } else {
+            u32 model;
+            void *animation;
+
+            obj->unk4 = state + 1;
+            obj->unk1E = 14;
+            obj->unkD = 0x81;
+            obj->unk8 = 0x7C0E;
+            model = D_1F8002D4;
+            animation = D_8013828C[0];
+            obj->unk3C = model;
+            obj->unk24 = animation;
+            func_800229FC(obj);
+        }
+        break;
+    case 1:
+        func_80022E44(obj);
+        func_80022A50(obj);
+        break;
+    case 2:
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80118C7C);
 
@@ -541,7 +578,6 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80123EC8);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012434C);
 
-extern volatile u32 D_1F8002D4;
 
 /* Set the sprite's bounds and texture before updating its animation. */
 void func_80124514(Obj *obj) {
@@ -817,7 +853,40 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012E874);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012ECF0);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012EF14);
+extern u32 D_1F8002DC[];
+extern void *D_80139AB8[];
+
+/* Initialize the sprite, advance its animation, or release it. */
+void func_8012EF14(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0: {
+        u32 model;
+
+        obj->unk4 = state + 1;
+        obj->unk1E = 1;
+        model = D_1F8002DC[0];
+        obj->unkF = -11;
+        obj->unkD = 0x80;
+        *(u16 *)&obj->unkAC = 27;
+        obj->unk3C = model;
+        obj->unk24 = D_80139AB8[0];
+        func_800229FC(obj);
+        break;
+    }
+    case 1:
+        if (func_80022A50(obj)) {
+            obj->unk4++;
+        }
+        func_80022E44(obj);
+        break;
+    case 2:
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012EFFC);
 

@@ -53,5 +53,7 @@ Area overlay. Its own code is in `src/overlays/x03/x03.c`; the code shared by al
 | `func_8012A634` | Initialize bounds and select the starting animation frame. |
 | `func_80134048` | Initialize collision bounds, model and animation from the subtype table. |
 | `func_8011EE24` | Mark the second object and spawn an effect when their collision boxes overlap. |
+| `func_80118B88` | Set up and update the sprite while its event flag allows it. |
+| `func_8012EF14` | Initialize the sprite, advance its animation, or release it. |
 
 All other functions in this file are still `INCLUDE_ASM`.
