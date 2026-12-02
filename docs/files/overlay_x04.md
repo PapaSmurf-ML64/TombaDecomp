@@ -53,5 +53,6 @@ Area overlay. Its own code is in `src/overlays/x04/x04.c`; the code shared by al
 | `func_8011E67C` | Clamp the first object’s leading edge to the second object’s near edge. |
 | `func_8011E78C` | Apply the second object’s velocity on successful contact. |
 | `func_8012ECA4` | Initialize collision bounds, model and animation from the subtype table. |
+| `func_80128650` | Initialize the object when the progress flag is set, then advance its state. |
 
 All other functions in this file are still `INCLUDE_ASM`.

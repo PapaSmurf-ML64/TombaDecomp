@@ -522,7 +522,30 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80128444);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80128500);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80128650);
+extern u8 D_8009C18A, D_800A53A7[];
+extern SBoxAttr D_8013041C[];
+
+/* Initialize the object when the progress flag is set, then advance its state. */
+void func_80128650(Obj *obj) {
+    if (D_8009C18A) {
+        obj->unk6C = D_8013041C[obj->unk3].box[0];
+        obj->unk6E = D_8013041C[obj->unk3].box[1];
+        obj->unk70 = D_8013041C[obj->unk3].box[2];
+        obj->unk72 = D_8013041C[obj->unk3].box[3];
+        obj->unk1E = D_8013041C[obj->unk3].unk1E;
+        obj->unk3C = D_1F8002C8[D_8013041C[obj->unk3].idx];
+        obj->unk24 = D_8013041C[obj->unk3].anims[0];
+        func_800229FC(obj);
+        obj->unkD = 1;
+        obj->unk8 = 0x7809;
+        obj->unk8C = 0;
+        obj->unkA = 2;
+        obj->unk68 = 0;
+        obj->unk1C |= 0x80;
+        obj->unkF = D_800A53A7[0] + 5;
+    }
+    obj->unk4++;
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_801287D4);
 
