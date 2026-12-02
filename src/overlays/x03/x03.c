@@ -44,7 +44,42 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80117C4C);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80117C60);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80118044);
+extern u8 D_8009C62B;
+extern u32 D_1F8002D4;
+extern void *D_80138254[];
+
+/* Select the sprite animation by subtype and progress, then update or release it. */
+void func_80118044(Obj *obj) {
+    switch (obj->unk4) {
+    case 0: {
+        u8 state;
+        s32 subtype;
+
+        if (D_8009C62B & 2) {
+            obj->unk3 += 2;
+        }
+        state = ((volatile Obj *)obj)->unk4;
+        ((volatile Obj *)obj)->unk1E = 8;
+        subtype = obj->unk3;
+        obj->unkD = 0;
+        ((volatile Obj *)obj)->unk4 = state + 1;
+        obj->unk3C = D_1F8002D4;
+        obj->unk24 = D_80138254[subtype];
+        func_800229FC(obj);
+        break;
+    }
+    case 1:
+        if (func_80022E44(obj) != 0) {
+            func_80022A50(obj);
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80118148);
 
@@ -58,7 +93,6 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80118720);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80118A48);
 
-extern u8 D_8009C62B;
 extern volatile u32 D_1F8002D4;
 extern void *D_8013828C[];
 
