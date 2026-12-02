@@ -483,7 +483,34 @@ INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011BF60);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011BFF8);
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011C0B0);
+void func_800EDDDC(Obj *, s16, s16);
+
+/* Choose the scripted or normal reaction after contact. */
+void func_8011C0B0(Obj *obj, Obj *other) {
+    if (D_1F8001A4 == 0 && obj->unkAC != 2 && !(obj->unk0 & 2) &&
+        (s16)func_80050FE0((u8 *)obj, (u8 *)other)) {
+        if (obj->unkAC >= 2) {
+            u8 active = 2;
+
+            obj->unk0 = active;
+            obj->unk2E = 1;
+            obj->unk4 = active;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            func_800505B0((u8 *)obj, 1);
+        } else {
+            obj->unkAC = 0;
+            other->unk0 = 2;
+            other->unk6A = 1;
+            func_800EDDDC(obj, 16, 0);
+            obj->unk0 = 6;
+            obj->unk4 = 5;
+            obj->unk5 = 101;
+            obj->unk6 = 0;
+        }
+        D_1F80019E = 0;
+    }
+}
 
 
 /* Trigger the nonzero-subtype object on contact and update the first object when allowed. */
