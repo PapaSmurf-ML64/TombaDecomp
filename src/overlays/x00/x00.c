@@ -444,7 +444,21 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80123314);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80123AC4);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80123D24);
+/* Mark contact with an overlapping subtype-one object. */
+void func_80123D24(Obj *obj, Obj *other) {
+    if (other->unk3 != 1) {
+        return;
+    }
+    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 60) >= 121) {
+        return;
+    }
+    if ((u16)(obj->unk40->h.i - other->unk40->h.i) >= 91) {
+        return;
+    }
+    if ((u16)(obj->unk70 + (obj->y.h.i - other->y.h.i + 32)) <= obj->unk72 + 64) {
+        obj->padA8[0] = 4;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80123DC8);
 
