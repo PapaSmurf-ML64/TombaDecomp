@@ -321,7 +321,21 @@ void func_8011EDBC(u8 *a, u8 *b) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011EE24);
+/* Mark the second object and spawn an effect when their collision boxes overlap. */
+void func_8011EE24(Obj *obj, Obj *other) {
+    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 45) >= 91) {
+        return;
+    }
+    if ((u16)((obj->unk40->h.i - other->unk40->h.i) + (other->unk6C + obj->unk6C)) > other->unk6E + obj->unk6E) {
+        return;
+    }
+    if ((u16)((obj->y.h.i - other->y.h.i) + (obj->unk70 + other->unk70)) > obj->unk72 + other->unk72) {
+        return;
+    }
+    other->unk0 = 2;
+    other->unk6A = 1;
+    func_800224FC(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011EF08);
 

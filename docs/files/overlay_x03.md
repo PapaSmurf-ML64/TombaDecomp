@@ -52,5 +52,6 @@ Area overlay. Its own code is in `src/overlays/x03/x03.c`; the code shared by al
 | `func_80118F9C` | Reset motion and record the object’s position relative to its parent. |
 | `func_8012A634` | Initialize bounds and select the starting animation frame. |
 | `func_80134048` | Initialize collision bounds, model and animation from the subtype table. |
+| `func_8011EE24` | Mark the second object and spawn an effect when their collision boxes overlap. |
 
 All other functions in this file are still `INCLUDE_ASM`.
