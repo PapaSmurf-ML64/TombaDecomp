@@ -97,7 +97,47 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011BA58);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011BA78);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011BBE0);
+extern void *D_8013408C;
+void func_80022C08(Obj *, s32);
+void func_800187D4(Obj *);
+
+/* Initialize the object, run its update, advance its state, or release it. */
+void func_8011BBE0(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0: {
+        volatile Obj *init = obj;
+        s16 inset = 8;
+        void *animation;
+        s32 model;
+
+        init->unk4 = state + 1;
+        init->unkD = 0;
+        animation = D_8013408C;
+        init->unk1E = inset;
+        init->unk2E = 1;
+        init->unk24 = animation;
+        model = D_1F8002C8[3];
+        init->unk6C = 4;
+        init->unk70 = 0xA0;
+        init->unk6E = inset;
+        init->unk72 = 0xC4;
+        obj->unk3C = model;
+        func_800229FC(obj);
+        break;
+    }
+    case 1:
+        func_80022C08(obj, 0x60);
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011BCBC);
 
