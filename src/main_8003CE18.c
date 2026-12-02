@@ -385,8 +385,19 @@ void func_8003DE90(void) {
     ctx->pc++;
 }
 
-/* NONMATCHING notes: arg1 = (unk1194 != 0) emitted as branch in original, GCC gives sltu */
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003DEBC);
+/* Run the scripted transition with a Boolean flag from var1. */
+void func_8003DEBC(void) {
+    ScriptCtx *ctx = D_8009E458;
+    s32 value = ctx->unk1194;
+    s32 index = ctx->unk1190;
+
+    if (value != 0) {
+        func_8001E118(index, 1, 0);
+    } else {
+        func_8001E118(index, 0, 0);
+    }
+    ctx->pc++;
+}
 
 /* Script op: game state unkA = var0. */
 void func_8003DF10(void) {
