@@ -282,7 +282,46 @@ INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011994C);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80119D30);
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80119FEC);
+extern u16 D_80124FE4[];
+extern void *D_80129338;
+
+/* Set the sprite bounds and animation, then update or release it. */
+void func_80119FEC(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0: {
+        u8 variant;
+        u16 extent;
+        void *animation;
+        u32 model;
+
+        obj->unk4 = state + 1;
+        obj->unk6C = 2;
+        obj->unk6E = 6;
+        variant = obj->unkC;
+        obj->unk70 = 56;
+        extent = D_80124FE4[variant];
+        obj->unk1E = 16;
+        obj->unkD = 0;
+        animation = D_80129338;
+        obj->unk72 = extent;
+        model = D_1F8002D4[0];
+        obj->unk24 = animation;
+        obj->unk3C = model;
+        func_800229FC(obj);
+        break;
+    }
+    case 1:
+        func_80022E44(obj);
+        break;
+    case 2:
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011A0C8);
 
