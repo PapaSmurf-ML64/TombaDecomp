@@ -54,5 +54,10 @@ Area overlay. Its own code is in `src/overlays/x04/x04.c`; the code shared by al
 | `func_8011E78C` | Apply the second object’s velocity on successful contact. |
 | `func_8012ECA4` | Initialize collision bounds, model and animation from the subtype table. |
 | `func_80128650` | Initialize the object when the progress flag is set, then advance its state. |
+| `func_80128BC4` | Set up the object’s model, animation and palette. |
+| `func_80129278` | Initialize the object from its subtype and brightness-selected animation. |
+| `func_801299F0` | Initialize the object when the progress flag is clear. |
+| `func_8012DA00` | Spawn a type-0x32 object when the progress flag is set and advance the spawner. |
+| `func_8012F460` | Initialize collision bounds, model and animation from the subtype table. |
 
 All other functions in this file are still `INCLUDE_ASM`.

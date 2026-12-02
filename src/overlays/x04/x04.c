@@ -577,7 +577,32 @@ void func_80128B8C(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80128BC4);
+extern SBoxAttr D_80130428[];
+extern u8 D_8009C1A9;
+u16 GetClut(s32 x, s32 y);
+
+/* Set up the object’s model, animation and palette. */
+void func_80128BC4(Obj *obj) {
+    obj->unk6C = D_80130428[obj->unk3].box[0];
+    obj->unk6E = D_80130428[obj->unk3].box[1];
+    obj->unk70 = D_80130428[obj->unk3].box[2];
+    obj->unk72 = D_80130428[obj->unk3].box[3];
+    obj->unk1E = D_80130428[obj->unk3].unk1E;
+    obj->unk3C = D_1F8002C8[D_80130428[obj->unk3].idx];
+    obj->unk24 = D_80130428[obj->unk3].anims[obj->unkB4];
+    func_800229FC(obj);
+    obj->unk8C = 0;
+    obj->unkD = 1;
+    obj->unk8 = GetClut(0x120, 0x1E0);
+    obj->unkA = 0;
+    obj->unkF = 0;
+    obj->unk5 = 0;
+    obj->unk1C |= 0x80;
+    obj->unk4++;
+    if (D_8009C1A9 != 1) {
+        obj->unk4 = 3;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80128D4C);
 
@@ -602,7 +627,25 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_801290C4);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_801291C0);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80129278);
+extern SBoxAttr D_80130458[];
+
+/* Initialize the object from its subtype and brightness-selected animation. */
+void func_80129278(Obj *obj) {
+    obj->unk6C = D_80130458[obj->unk3].box[0];
+    obj->unk6E = D_80130458[obj->unk3].box[1];
+    obj->unk70 = D_80130458[obj->unk3].box[2];
+    obj->unk72 = D_80130458[obj->unk3].box[3];
+    obj->unk1E = D_80130458[obj->unk3].unk1E;
+    obj->unk3C = D_1F8002C8[D_80130458[obj->unk3].idx];
+    obj->unk24 = D_80130458[obj->unk3].anims[obj->unk6B];
+    func_800229FC(obj);
+    obj->unkA = 2;
+    obj->unk8C = 0;
+    obj->unkD = 0;
+    obj->unk68 = 0;
+    obj->unk1C |= 0x80;
+    obj->unk4++;
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_801293D4);
 
@@ -633,7 +676,34 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_801295CC);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80129920);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_801299F0);
+extern SBoxAttr D_80130470[];
+
+/* Initialize the object when the progress flag is clear. */
+void func_801299F0(Obj *obj) {
+    u8 flags, state, layer;
+
+    if (D_8009C295 != 0) {
+        return;
+    }
+    obj->unk6C = D_80130470[obj->unk3].box[0];
+    obj->unk6E = D_80130470[obj->unk3].box[1];
+    obj->unk70 = D_80130470[obj->unk3].box[2];
+    obj->unk72 = D_80130470[obj->unk3].box[3];
+    obj->unk1E = D_80130470[obj->unk3].unk1E;
+    obj->unk3C = D_1F8002C8[D_80130470[obj->unk3].idx];
+    obj->unk24 = D_80130470[obj->unk3].anims[obj->unk6B];
+    func_800229FC(obj);
+    flags = obj->unk1C;
+    obj->unkA = 2;
+    state = obj->unk4;
+    obj->unk8C = 0;
+    obj->unkD = 0;
+    obj->unk68 = 0;
+    obj->unk1C = flags | 0x80;
+    layer = D_800A53A7[0];
+    obj->unk4 = state + 1;
+    obj->unkF = layer + 10;
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80129B68);
 
@@ -821,7 +891,29 @@ void func_8012D980(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012DA00);
+/* Keep the default halfword loads interleaved with the child stores. */
+extern volatile u16 D_801306E4, D_801306E6, D_801306E8, D_801306EA, D_801306EC, D_801306EE;
+
+/* Spawn a type-0x32 object when the progress flag is set and advance the spawner. */
+void func_8012DA00(Obj *o) {
+    if (D_8009C18A) {
+        u8 *child = func_80018354();
+
+        if (child != NULL) {
+            child[0] = 3;
+            child[2] = 0x32;
+            *(u16 *)(child + 0x2E) = D_801306E4;
+            child[3] = D_801306E6;
+            child[0xC] = D_801306E8;
+            *(u16 *)(child + 0x12) = D_801306EA;
+            *(u16 *)(child + 0x16) = D_801306EC;
+            *(u16 *)(child + 0x1A) = D_801306EE;
+        }
+    }
+    o->unk4++;
+    o->unk5 = 0;
+    o->unk6 = 0;
+}
 
 /* Return immediately. */
 void func_8012DAC4(void) {
@@ -951,6 +1043,27 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012F3EC);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012F400);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012F460);
+extern SBoxAttr D_80130768[];
+
+/* Initialize collision bounds, model and animation from the subtype table. */
+void func_8012F460(Obj *obj) {
+    obj->unk6C = D_80130768[obj->unk3].box[0];
+    obj->unk6E = D_80130768[obj->unk3].box[1];
+    obj->unk70 = D_80130768[obj->unk3].box[2];
+    obj->unk72 = D_80130768[obj->unk3].box[3];
+    obj->unk1E = D_80130768[obj->unk3].unk1E;
+    obj->unk3C = D_1F8002C8[D_80130768[obj->unk3].idx];
+    obj->unk24 = D_80130768[obj->unk3].anims[obj->unkB4];
+    func_800229FC(obj);
+    obj->unkD = 1;
+    obj->unk8 = 0x780A;
+    obj->unk0 = 3;
+    obj->unk8C = 0;
+    obj->unkF = 0;
+    obj->unkA = 0;
+    obj->unk5 = 0;
+    obj->unk1C |= 0x80;
+    obj->unk4++;
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012F5D0);
