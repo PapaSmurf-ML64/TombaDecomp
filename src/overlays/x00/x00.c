@@ -802,9 +802,32 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_801250E8);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80125274);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80125354);
-
 s32 func_80051488(Obj *, Obj *);
+
+/* Link the target or start the contact reaction according to the hit result. */
+void func_80125354(Obj *obj, Obj *other) {
+    s32 hit = func_80051488(obj, other);
+
+    if ((s16)hit == -1) {
+        return;
+    }
+    if ((s16)hit == 3 && obj->unkAC == 1) {
+        other->unk0 = 2;
+        other->unk4 = 2;
+        other->unk5 = 0;
+        other->unk6 = 0;
+        other->unk69 = 0;
+        *(Obj **)((u8 *)obj + 0xE4) = other;
+        obj->unkAC = 2;
+    } else if (!(other->unk0 & 2) && !(obj->unk0 & 2) && obj->unk9C == 0 && (s16)hit < 2) {
+        obj->unk0 = 2;
+        obj->unk4 = 1;
+        obj->unk2E = hit;
+        obj->unk5 = 0x35;
+        obj->unk6 = 0;
+    }
+}
+
 
 /* Link the affected object and advance both objects' reaction states. */
 void func_8012543C(Obj *obj, Obj *other) {
