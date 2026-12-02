@@ -125,7 +125,25 @@ void func_801186AC(u8 subtype, s32 x, s32 y, s32 z) {
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80118734);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80118A30);
+extern u32 D_1F8002D4[];
+extern void *D_8013DACC[];
+
+/* Initialize the type 0x3D object and start its selected animation. */
+void func_80118A30(Obj *obj) {
+    s32 index;
+
+    obj->unk0 = 1;
+    obj->unk2 = 0x3D;
+    obj->unkA = 2;
+    obj->unkF = -0x1E;
+    obj->unk1E = 0xB;
+    index = *(s16 *)&obj->unkAC;
+    obj->unkB = 0;
+    obj->unkD = 0;
+    obj->unk3C = D_1F8002D4[0];
+    obj->unk24 = D_8013DACC[index];
+    func_800229FC(obj);
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80118AA0);
 
