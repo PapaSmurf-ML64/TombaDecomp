@@ -65,7 +65,47 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80119EF0);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011A074);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011A1EC);
+extern void *D_8013406C[];
+
+/* Set the animation and refresh the timer for nonzero subtypes. */
+void func_8011A1EC(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0: {
+        s32 model;
+        s32 subtype;
+
+        obj->unk4 = state + 1;
+        obj->unk1E = 9;
+        obj->unkD = 0;
+        model = D_1F8002C8[3];
+        subtype = obj->unk3;
+        obj->unk3C = model;
+        if (subtype == 0) {
+            obj->unk24 = D_8013406C[0];
+        } else {
+            obj->unk24 = D_8013406C[subtype];
+        }
+        break;
+    }
+    case 1:
+        func_80022E44(obj);
+        if (obj->unk3 != 0) {
+            s32 substate = obj->unk5;
+
+            if (substate != state && substate < 2 && substate == 0) {
+                obj->unk20 = 26;
+            }
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011A2F8);
 

@@ -6,6 +6,7 @@ Area overlay. Its own code is in `src/overlays/x04/x04.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_8011A1EC` | Set the animation and refresh the timer for nonzero subtypes. |
 | `func_8012B208` | Initialize the sprite, update its animation, or release it. |
 | `func_8011BBE0` | Initialize the object, run its update, advance its state, or release it. |
 | `func_8011D79C` | Spawn a type-7 effect at the supplied position and inherit its parent’s timer. |
