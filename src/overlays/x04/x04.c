@@ -1096,7 +1096,54 @@ void func_8012DCD4(Obj *obj) {
     obj->unk4 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012DCE0);
+extern u8 D_8009C62B;
+
+/* Spawn the configured child unless progress suppresses it. */
+void func_8012DCE0(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        if (D_8009C62B & 8) {
+            goto release;
+        }
+        if (D_8009C295 == 0) {
+            u8 *child = func_80018354();
+
+            if (child != NULL) {
+                child[0] = 3;
+                child[2] = 0x32;
+                *(u16 *)(child + 0x2E) = D_801306F4;
+                child[3] = D_801306F6;
+                child[0xC] = D_801306F8;
+                *(u16 *)(child + 0x12) = D_801306FA;
+                *(u16 *)(child + 0x16) = D_801306FC;
+                {
+                    u16 z = D_801306FE;
+
+                    child[0x6B] = 0;
+                    *(u16 *)(child + 0x1A) = z;
+                }
+                D_8009C291 = 0;
+            }
+        }
+        {
+            u8 state = obj->unk4;
+
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            obj->unk4 = state + 1;
+        }
+        break;
+    case 1:
+        break;
+    case 2:
+    release:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012DE28);
 
