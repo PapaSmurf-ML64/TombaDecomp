@@ -531,7 +531,39 @@ void func_8002A008(u8 *o)
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002A0A0);
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002A240);
+/* Clamp the player’s x and y relative to the supplied reference object. */
+void func_8002A240(u8 *o) {
+    u8 c;
+    Obj *pl;
+
+    pl = &D_800A5398;
+    c = pl->unk0;
+    if (c < 4 || c == 7) {
+        s16 v;
+        s16 cx;
+        s16 *q;
+        cx = *(s16 *)(*(u8 **)(o + 0x34) + 2);
+        q = D_800A53D8;
+        v = cx - 0x90;
+        if (q[1] < v) {
+            q[1] = v;
+        } else {
+            v = cx + 0x90;
+            if (v < q[1]) {
+                q[1] = v;
+            }
+        }
+        if (*(s32 *)&D_8009BCC8 == 0x2000E) {
+            if (pl->y.h.i < *(s16 *)(o + 0x30) - 0x54) {
+                pl->y.h.i = *(s16 *)(o + 0x30) - 0x54;
+            }
+        } else {
+            if (pl->y.h.i < *(s16 *)(o + 0x30) - 0x88) {
+                pl->y.h.i = *(s16 *)(o + 0x30) - 0x88;
+            }
+        }
+    }
+}
 
 /* Copy D_800A53DC->unk2 into the object at +0x38. */
 void func_8002A31C(u8 *a) { (*(Unk53DC **)(a + 0x38))->unk2 = D_800A53DC->unk2; }
