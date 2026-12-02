@@ -6,6 +6,7 @@ Area overlay. Its own code is in `src/overlays/x00/x00.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_80119E60` | Restart the sprite animation when the player state matches its variant. |
 | `func_8011A530` | Initialize the sprite in two steps, then update or release it. |
 | `func_8012543C` | Link the affected object and advance both objects’ reaction states. |
 | `func_801185BC` | Initialize the sprite and play its sound, then update or release it. |
