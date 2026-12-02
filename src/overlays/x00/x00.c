@@ -177,7 +177,54 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011A424);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011A4B4);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011A530);
+extern u32 D_1F8002E8;
+extern void *D_8013A478;
+
+/* Initialize the sprite in two steps, then update or release it. */
+void func_8011A530(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0: {
+        s32 substate = obj->unk5;
+
+        switch (substate) {
+        case 0: {
+            u32 model = D_1F8002E8;
+            void *animation = D_8013A478;
+            u8 next = ((volatile Obj *)obj)->unk5;
+
+            obj->unk1E = 1;
+            obj->unkA = 2;
+            obj->unkD = 0;
+            obj->unk68 = 0;
+            obj->unkF = 5;
+            obj->unk2E = 0;
+            obj->unk3C = model;
+            obj->unk24 = animation;
+            obj->unk5 = next + 1;
+            break;
+        }
+        case 1:
+            obj->unk4 = state + 1;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            obj->unk7 = 0;
+            break;
+        }
+        break;
+    }
+    case 1:
+        func_80022E44(obj);
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011A638);
 
@@ -701,7 +748,24 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80125274);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80125354);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012543C);
+s32 func_80051488(Obj *, Obj *);
+
+/* Link the affected object and advance both objects' reaction states. */
+void func_8012543C(Obj *obj, Obj *other) {
+    if (other->unk2 != 0x12 || other->unk4 != 0) {
+        s16 hit = func_80051488(obj, other);
+
+        if (hit != -1 && hit == 3 && obj->unkAC == 1) {
+            other->unk0 = 2;
+            other->unk4 = 2;
+            other->unk5 = 0;
+            other->unk6 = 0;
+            other->unk69 = 0;
+            *(Obj **)((u8 *)obj + 0xE4) = other;
+            obj->unkAC = 2;
+        }
+    }
+}
 
 /* Update the collision flags and start an effect on an eligible hit. */
 void func_801254DC(Obj *obj, Obj *other) {
