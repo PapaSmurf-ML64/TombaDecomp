@@ -791,7 +791,36 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80129CC0);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012A4C0);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012A638);
+extern void *D_80133FEC;
+
+/* Spawn the sprite at the player's position with the player's facing. */
+void func_8012A638(void) {
+    Obj *obj = func_80018354();
+
+    if (obj != NULL) {
+        u16 direction;
+        void *animation;
+        s32 model;
+
+        obj->unk0 = 1;
+        obj->unk2 = 0x33;
+        obj->x.w = D_800A5398.x.w;
+        obj->y.w = D_800A5398.y.w;
+        obj->z.w = D_800A5398.z.w;
+        direction = D_800A5398.unk2E;
+        obj->unk1E = 6;
+        obj->unk3 = 0;
+        obj->unkC = 0;
+        obj->unkA = 2;
+        animation = D_80133FEC;
+        obj->unk8C = 0;
+        obj->unk2E = direction & 1;
+        model = D_1F8002C8[3];
+        obj->unk24 = animation;
+        obj->unk3C = model;
+        func_800229FC(obj);
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012A6E8);
 

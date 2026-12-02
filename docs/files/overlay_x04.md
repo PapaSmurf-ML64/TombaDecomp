@@ -6,6 +6,7 @@ Area overlay. Its own code is in `src/overlays/x04/x04.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_8012A638` | Spawn the sprite at the player’s position with the player’s facing. |
 | `func_8011A1EC` | Set the animation and refresh the timer for nonzero subtypes. |
 | `func_8012B208` | Initialize the sprite, update its animation, or release it. |
 | `func_8011BBE0` | Initialize the object, run its update, advance its state, or release it. |
