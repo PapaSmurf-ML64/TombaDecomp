@@ -315,7 +315,27 @@ void func_8011C1A8(u8 *a, u8 *b) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011C270);
+/* Start the hit reaction and reset both objects’ substates. */
+void func_8011C270(Obj *obj, Obj *other) {
+    if (obj->unkAC != 2 && !(obj->unk0 & 2) &&
+        (s16)func_80050FE0((u8 *)obj, (u8 *)other) && D_1F8001A4 == 0) {
+        s32 otherX, x;
+
+        obj->unk0 = 2;
+        otherX = other->unk40->h.i;
+        x = obj->unk40->h.i;
+        obj->unk4 = 2;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        obj->unk2E = x < otherX;
+        func_800505B0((u8 *)obj, 2);
+        other->unk0 = 2;
+        other->unk4 = 2;
+        other->unk5 = 0;
+        other->unk6 = 0;
+        D_1F80019E = 0;
+    }
+}
 
 /* Run the hit reaction and clear the scratch counter on overlap. */
 void func_8011C334(u8 *a, u8 *b) {
