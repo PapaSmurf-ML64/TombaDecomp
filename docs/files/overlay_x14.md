@@ -6,6 +6,7 @@ Area overlay. Its own code is in `src/overlays/x14/x14.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_801168F0` | Initialize the sprite and update its animation and triggered substate. |
 | `func_80119FEC` | Set the sprite bounds and animation, then update or release it. |
 | `func_8011CC3C` | Check whether the point is inside the camera bounds. |
 | `func_80115BF0` | Run the object update. |

@@ -88,9 +88,70 @@ INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_801167E0);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80116814);
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_801168F0);
-
+extern void *D_80129340;
 extern u32 D_1F8002D4[];
+extern u8 D_8009BCDD;
+void func_8004FB54(s32);
+
+/* Initialize the sprite and update its animation and triggered substate. */
+void func_801168F0(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0: {
+        u32 model;
+        void *animation;
+
+        obj->unk4 = state + 1;
+        obj->unk1E = 16;
+        obj->unkD = 0;
+        model = D_1F8002D4[0];
+        animation = D_80129340;
+        obj->unk3C = model;
+        obj->unk24 = animation;
+        func_800229FC(obj);
+        break;
+    }
+    case 1:
+        if (func_80022E44(obj) != 0) {
+            func_80022A50(obj);
+        }
+        {
+            s32 subtype = obj->unk3;
+            s32 substate;
+
+            if (subtype != state) {
+                break;
+            }
+            substate = obj->unk5;
+            if (substate == subtype) {
+                goto active;
+            }
+            if (substate >= 2 || substate != 0) {
+                break;
+            }
+            if (D_8009BCDD == 0) {
+                D_8009BCA0.unk4 = 2;
+                obj->unk2E = 0x60;
+                func_8004FB54(0x60);
+                obj->unk5++;
+            }
+            break;
+        active:
+            func_8004FB54((s16)obj->unk2E);
+            if (D_8009BCDD == 3) {
+                obj->unk5--;
+            }
+            break;
+        }
+    case 2:
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
+
 extern void *D_801293C0;
 
 /* Set up the scaled sprite, activate it, or release it. */
