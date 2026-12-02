@@ -132,7 +132,34 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80119EC0);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011A0A4);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011A270);
+extern u8 D_8009C62B;
+
+/* Initialize the object’s position and rotation, update it, or release it. */
+void func_8011A270(Obj *obj) {
+    switch (obj->unk4) {
+    case 0: {
+        u8 next;
+
+        if (D_8009C62B & 0x40) {
+            obj->y.h.i += 160;
+        }
+        next = obj->unk4;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        obj->unk4 = next + 1;
+        break;
+    }
+    case 1:
+        func_80022C08(obj, 0x80);
+        break;
+    case 2:
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011A328);
 

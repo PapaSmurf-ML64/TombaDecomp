@@ -48,5 +48,6 @@ Area overlay. Its own code is in `src/overlays/x10/x10.c`; the code shared by al
 | `func_80124E00` | Initialize bounds and select the first animation frame. |
 | `func_80126268` | Initialize bounds and animation and offset the layer from the player. |
 | `func_8012D1C0` | Initialize collision bounds, model and animation from the subtype table. |
+| `func_8011A270` | Initialize the object’s position and rotation, update it, or release it. |
 
 All other functions in this file are still `INCLUDE_ASM`.
