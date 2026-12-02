@@ -473,7 +473,41 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020CB0);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020DDC);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020EEC);
+typedef struct {
+    u16 command;
+    u16 argument;
+} SoundQueueEntry;
+
+extern SoundQueueEntry D_800A3068[];
+extern s16 D_8009C9F0, D_800A32F8, D_8009E638;
+
+/* Queue a sound command unless the pending ring already contains it. */
+s32 func_80020EEC(command, argument)
+    s16 command;
+    s32 argument;
+{
+    u8 unused[4]; /* Preserve the original stack frame. */
+    s32 i;
+    s16 count = D_8009C9F0;
+    s16 cursor = D_800A32F8;
+    s32 tail;
+    u16 next_count;
+
+    for (i = 0; i < count; i++) {
+        if (D_800A3068[cursor].command == (u16)command) {
+            return -1;
+        }
+        cursor = (cursor + 1) & 0x7F;
+    }
+
+    next_count = D_8009C9F0 + 1;
+    tail = D_8009E638;
+    D_800A3068[tail].command = command;
+    D_800A3068[tail].argument = argument;
+    D_8009E638 = (tail + 1) & 0x7F;
+    D_8009C9F0 = next_count;
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020FAC);
 
