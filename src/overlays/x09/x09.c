@@ -116,7 +116,51 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80118C2C);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80118EFC);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011907C);
+typedef struct {
+    s16 x, y, z;
+    s16 pad;
+} X09PathPoint;
+
+typedef struct {
+    s16 segment;
+    s16 pad;
+    s16 azimuth;
+    s16 pitch;
+    s32 remaining;
+    s32 length;
+} X09PathState;
+
+extern X09PathPoint D_80129FD0[];
+extern s32 SquareRoot0(s32);
+extern s32 ratan2(s32, s32);
+
+/* Advance past completed path segments and calculate the active segment angles. */
+void func_8011907C(Obj *obj) {
+    X09PathState *path = (X09PathState *)&obj->unkB4;
+    s32 dx;
+    s32 dz;
+    s32 dy;
+    s32 length;
+
+    for (;;) {
+        s32 index = path->segment;
+
+        dx = D_80129FD0[index + 1].x - D_80129FD0[index].x;
+        dz = D_80129FD0[index + 1].z - D_80129FD0[index].z;
+        dy = D_80129FD0[index + 1].y - D_80129FD0[index].y;
+        length = SquareRoot0(dx * dx + dz * dz);
+        if (length != 0) {
+            path->length = length * 256;
+            if (path->remaining < path->length) {
+                break;
+            }
+            path->remaining -= path->length;
+        }
+        path->segment++;
+    }
+    path->pitch = ratan2(dy, length);
+    path->azimuth = ratan2(dz, dx);
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011919C);
 

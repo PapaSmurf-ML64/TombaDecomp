@@ -36,5 +36,6 @@ Area overlay. Its own code is in `src/overlays/x09/x09.c`. The area overlays als
 | `func_80127E94` | Start the animation and move left until the object becomes inactive. | matched |
 | `func_8011A268` | Spawn a child at the signed offset selected by the table index. | matched |
 | `func_801217F0` | Pick the next timed action based on camera range and the progress flag. | matched |
+| `func_8011907C` | Advance past completed path segments and calculate the active segment angles. | matched |
 
 All other functions remain in assembly.
