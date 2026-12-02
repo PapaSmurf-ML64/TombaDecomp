@@ -45,5 +45,8 @@ Area overlay. Its own code is in `src/overlays/x10/x10.c`; the code shared by al
 | `func_8012C8F8` | Initialize and advance the object, or close and release it. |
 | `func_8011D0E0` | Start the hit reaction and set the second object’s facing opposite the first. |
 | `func_80119574` | Check player overlap while the event is active and the player can interact. |
+| `func_80124E00` | Initialize bounds and select the first animation frame. |
+| `func_80126268` | Initialize bounds and animation and offset the layer from the player. |
+| `func_8012D1C0` | Initialize collision bounds, model and animation from the subtype table. |
 
 All other functions in this file are still `INCLUDE_ASM`.

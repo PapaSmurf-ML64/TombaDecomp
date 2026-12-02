@@ -500,7 +500,33 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80124360);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_801246CC);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80124E00);
+extern SBoxAttr D_8012E6D0[];
+extern u8 D_800A53A7;
+
+/* Initialize bounds and select the first animation frame. */
+void func_80124E00(Obj *obj) {
+    u8 flags, state, layer;
+
+    obj->unk6C = D_8012E6D0[obj->unk3].box[0];
+    obj->unk6E = D_8012E6D0[obj->unk3].box[1];
+    obj->unk70 = D_8012E6D0[obj->unk3].box[2];
+    obj->unk72 = D_8012E6D0[obj->unk3].box[3];
+    obj->unk1E = D_8012E6D0[obj->unk3].unk1E;
+    obj->unk3C = D_1F8002C8[D_8012E6D0[obj->unk3].idx];
+    func_800229FC(obj);
+    obj->unk24 = D_8012E6D0[obj->unk3].anims[0];
+    func_80022A24(obj, 0);
+    flags = obj->unk1C;
+    obj->unkA = 2;
+    state = obj->unk4;
+    obj->unk8C = 0;
+    obj->unkD = 0;
+    obj->unk68 = 0;
+    obj->unk1C = flags | 0x80;
+    layer = D_800A53A7;
+    obj->unk4 = state + 1;
+    obj->unkF = layer + 1;
+}
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80124F70);
 
@@ -522,7 +548,31 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80125BF4);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_801261C0);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80126268);
+extern SBoxAttr D_8012E6DC[];
+
+/* Initialize bounds and animation and offset the layer from the player. */
+void func_80126268(Obj *obj) {
+    u8 flags, state, layer;
+
+    obj->unk6C = D_8012E6DC[obj->unk3].box[0];
+    obj->unk6E = D_8012E6DC[obj->unk3].box[1];
+    obj->unk70 = D_8012E6DC[obj->unk3].box[2];
+    obj->unk72 = D_8012E6DC[obj->unk3].box[3];
+    obj->unk1E = D_8012E6DC[obj->unk3].unk1E;
+    obj->unk3C = D_1F8002C8[D_8012E6DC[obj->unk3].idx];
+    obj->unk24 = D_8012E6DC[obj->unk3].anims[0];
+    func_800229FC(obj);
+    flags = obj->unk1C;
+    obj->unkA = 2;
+    state = obj->unk4;
+    obj->unk8C = 0;
+    obj->unkD = 0;
+    obj->unk68 = 0;
+    obj->unk1C = flags | 0x80;
+    layer = D_800A53A7;
+    obj->unk4 = state + 1;
+    obj->unkF = layer + 10;
+}
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_801263CC);
 
@@ -682,7 +732,28 @@ void func_8012D14C(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012D1C0);
+extern SBoxAttr D_8012E850[];
+
+/* Initialize collision bounds, model and animation from the subtype table. */
+void func_8012D1C0(Obj *obj) {
+    obj->unk6C = D_8012E850[obj->unk3].box[0];
+    obj->unk6E = D_8012E850[obj->unk3].box[1];
+    obj->unk70 = D_8012E850[obj->unk3].box[2];
+    obj->unk72 = D_8012E850[obj->unk3].box[3];
+    obj->unk1E = D_8012E850[obj->unk3].unk1E;
+    obj->unk3C = D_1F8002C8[D_8012E850[obj->unk3].idx];
+    obj->unk24 = D_8012E850[obj->unk3].anims[obj->unkB4];
+    func_800229FC(obj);
+    obj->unkD = 1;
+    obj->unk8 = 0x780A;
+    obj->unk0 = 3;
+    obj->unk8C = 0;
+    obj->unkF = 0;
+    obj->unkA = 0;
+    obj->unk5 = 0;
+    obj->unk1C |= 0x80;
+    obj->unk4++;
+}
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012D330);
 
