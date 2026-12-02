@@ -341,7 +341,42 @@ void func_8011E868(Obj *obj, Obj *other) {
     func_80051284(obj, other);
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011E888);
+extern Obj *D_1F8003C0;
+
+/* Record a contact with the target's facing-side boundary. */
+void func_8011E888(Obj *obj, Obj *other) {
+    u16 extent = other->unk70;
+    u16 distance;
+    s32 delta;
+
+    if ((u16)(extent + (*(u16 *)((u8 *)obj + 0xEA) - (u16)other->y.h.i)) > (s16)extent) {
+        return;
+    }
+    delta = *(u16 *)((u8 *)obj + 0xE8) - (u16)other->unk40->h.i;
+    distance = delta;
+    if ((s16)delta > 0) {
+        if (!(obj->unk2E & 1)) {
+            return;
+        }
+    } else {
+        if (obj->unk2E & 1) {
+            return;
+        }
+        distance = -delta;
+    }
+    if ((u16)(other->unk6C - distance) < 17) {
+        obj->unk9E = 9;
+        if (obj->unk2E & 1) {
+            obj->unkB8 = other->unk6C;
+        } else {
+            obj->unkB8 = -other->unk6C;
+        }
+        obj->unkBA = 10;
+        obj->unk7E = 0;
+        D_1F80019E = 0;
+        D_1F8003C0 = other;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011E978);
 
