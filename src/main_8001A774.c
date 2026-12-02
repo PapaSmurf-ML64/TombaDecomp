@@ -410,7 +410,25 @@ s32 func_800200EC(s32 id, s32 arg)
     return ch;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020180);
+/* Set both sound parameters and start playback on the selected channel. */
+s32 func_80020180(s32 id, s32 first, s32 second) {
+    u16 stage = D_8009BCC8;
+    s32 channel;
+
+    if ((stage == 2 || stage == 19) && id == 50) {
+        id = 97;
+    }
+    channel = func_8001FF28(id);
+    if (channel == -1 ||
+        func_80020EEC((first & 0xFF) | 0x8000, channel) == -1 ||
+        func_80020EEC((second & 0xFF) | 0x8100, channel) == -1) {
+        return -1;
+    }
+    if (func_80020EEC((id & 0x3FF) | 0xC00, channel) != -1) {
+        D_800A3030[channel] = id;
+    }
+    return channel;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020264);
 
