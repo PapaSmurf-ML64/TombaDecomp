@@ -90,9 +90,80 @@ INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80116814);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_801168F0);
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80116A60);
+extern u32 D_1F8002D4[];
+extern void *D_801293C0;
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80116B14);
+/* Set up the scaled sprite, activate it, or release it. */
+void func_80116A60(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0: {
+        u32 model;
+        void *animation;
+
+        obj->unk4 = state + 1;
+        obj->unk64 = 0x6000;
+        obj->unk1E = 13;
+        obj->unkD = 0x80;
+        model = D_1F8002D4[0];
+        animation = D_801293C0;
+        obj->unk3C = model;
+        obj->unk24 = animation;
+        break;
+    }
+    case 1:
+        obj->unk1 = 1;
+        func_80018C40(obj);
+        break;
+    case 2:
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
+
+extern void *D_801293D0[];
+
+/* Set up the subtype animation, update it, or release the sprite. */
+void func_80116B14(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0: {
+        s32 subtype = obj->unk3;
+
+        obj->unk4 = state + 1;
+        obj->unk1E = 12;
+        obj->unk7C = 0x80;
+        if (subtype == 0) {
+            obj->unkA5 = 0;
+            obj->unkA6 = 0x40;
+        } else {
+            *(s8 *)&obj->unkA5 = -80;
+            obj->unkA6 = 0;
+        }
+        subtype = ((volatile Obj *)obj)->unk3;
+        obj->unk8C = 0;
+        obj->unkD = 0;
+        obj->unk3C = D_1F8002D4[0];
+        obj->unk24 = D_801293D0[subtype];
+        func_800229FC(obj);
+        break;
+    }
+    case 1:
+        func_80022A50(obj);
+        obj->unk1 = 1;
+        func_80018C40(obj);
+        break;
+    case 2:
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80116C1C);
 

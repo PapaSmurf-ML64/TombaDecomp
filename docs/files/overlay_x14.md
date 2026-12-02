@@ -22,5 +22,7 @@ Area overlay. Its own code is in `src/overlays/x14/x14.c`; the code shared by al
 | `func_8011C270` | Start the hit reaction and reset both objects’ substates. |
 | `func_8011BC04` | Apply the hit reaction to the object selected by the second object’s subtype. |
 | `func_801229DC` | Spawn a type-0x4B object eight units to the side of its parent. |
+| `func_80116A60` | Set up the scaled sprite, activate it, or release it. |
+| `func_80116B14` | Set up the subtype animation, update it, or release the sprite. |
 
 All other functions in this file are still `INCLUDE_ASM`.
