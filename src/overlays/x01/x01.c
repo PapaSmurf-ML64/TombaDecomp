@@ -103,7 +103,44 @@ void func_80118534(s32 x, s32 y, s32 z) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801185B8);
+extern u32 D_1F8002D4[];
+extern void *D_8013D9FC[];
+
+/* Initialize the scaled sprite and advance when its animation finishes. */
+void func_801185B8(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0: {
+        s32 subtype;
+        u32 model;
+
+        obj->unk4 = state + 1;
+        obj->unk1E = 8;
+        obj->unkA = 1;
+        obj->unk64 = 0x1400;
+        obj->unkF = -20;
+        obj->unkD = 0x80;
+        subtype = obj->unk3;
+        model = D_1F8002D4[0];
+        obj->unk3C = model;
+        obj->unk24 = D_8013D9FC[subtype];
+        func_800229FC(obj);
+        break;
+    }
+    case 1:
+        func_80022E44(obj);
+        if (func_80022A50(obj)) {
+            obj->unk4 = 3;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 /* Spawn a type 0x2D object with the supplied subtype and position. */
 void func_801186AC(u8 subtype, s32 x, s32 y, s32 z) {
@@ -125,7 +162,6 @@ void func_801186AC(u8 subtype, s32 x, s32 y, s32 z) {
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80118734);
 
-extern u32 D_1F8002D4[];
 extern void *D_8013DACC[];
 
 /* Initialize the type 0x3D object and start its selected animation. */
@@ -197,7 +233,42 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011B1CC);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011B4A8);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011B5C4);
+/* Set subtype bounds, update the object, or release it. */
+void func_8011B5C4(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0: {
+        u8 subtype = obj->unk3;
+
+        obj->unk4 = state + 1;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        if (subtype == 0) {
+            obj->unk6C = 8;
+            obj->unk6E = 16;
+            obj->unk70 = 68;
+            obj->unk72 = 96;
+        } else {
+            obj->unk6C = 24;
+            obj->unk6E = 48;
+            obj->unk70 = 0;
+            obj->unk72 = 80;
+        }
+        break;
+    }
+    case 1:
+        func_80022E44(obj);
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011B6A4);
 

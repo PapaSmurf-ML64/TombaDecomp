@@ -43,5 +43,7 @@ Area overlay. Its own code is in `src/overlays/x01/x01.c`; the code shared by al
 | `func_8011F82C` | Check player overlap while the event is active and the player can interact. |
 | `func_80118A30` | Initialize a type-0x3D object and start its selected animation. |
 | `func_801261C4` | Record the contact and relative offsets for a subtype-six object. |
+| `func_801185B8` | Initialize the scaled sprite and advance when its animation finishes. |
+| `func_8011B5C4` | Set subtype bounds, update the object, or release it. |
 
 All other functions in this file are still `INCLUDE_ASM`.
