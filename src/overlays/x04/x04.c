@@ -283,7 +283,29 @@ void func_8011E67C(Obj *obj, Obj *other) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011E6CC);
+s32 func_800509F4(Obj *, Obj *);
+
+/* Select the sound and effect for a successful contact. */
+void func_8011E6CC(Obj *obj, Obj *other) {
+    if ((s16)func_80052558((u8 *)obj, (u8 *)other) >= 0) {
+        s32 hit = func_800509F4(obj, other);
+
+        if (hit != 0) {
+            if (hit == 7 && obj->unk3 == 0) {
+                other->unk0 = 2;
+                other->unk4 = 2;
+                other->unk5 = 0;
+                other->unk6 = 0;
+                func_8001FFE8(7);
+                func_800224FC(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+            } else {
+                func_8001FFE8(5);
+                func_800224FC(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+            }
+        }
+        D_1F80019E = 0;
+    }
+}
 
 extern s16 func_80051284(void *, void *);
 
