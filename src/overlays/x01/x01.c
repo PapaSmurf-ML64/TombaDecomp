@@ -567,7 +567,33 @@ void func_80125FFC(u8 *a, u8 *b) {
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80126064);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801261C4);
+/* Record the contact and relative offsets for a subtype-six object. */
+void func_801261C4(Obj *obj, Obj *other) {
+    s32 otherY;
+    u16 positionY;
+
+    if (other->unk3 != 6) {
+        return;
+    }
+    if ((u16)((u32)obj->unk44->h.i - (u32)other->unk38 + 45) >= 91) {
+        return;
+    }
+    if ((u16)((u32)*(u16 *)((u8 *)obj + 0xE8) - (u32)other->unk30 + other->unk6C) > other->unk6E) {
+        return;
+    }
+    if ((u16)((u32)*(u16 *)((u8 *)obj + 0xEA) - (u32)other->unk34 + other->unk70) > other->unk72) {
+        return;
+    }
+    obj->unk9E = 3;
+    obj->unkB8 = (s16)((u32)other->unk30 - (u32)other->unk40->h.i);
+    otherY = other->unk34;
+    positionY = other->y.h.i;
+    obj->unk7E = 0;
+    obj->unkBA = (u16)((u32)otherY - positionY);
+    other->unk69 = 1;
+    D_1F80019E = 0;
+    D_1F8003C0 = other;
+}
 
 
 /* Record the collision offset and mark the nonzero-subtype object on contact. */
