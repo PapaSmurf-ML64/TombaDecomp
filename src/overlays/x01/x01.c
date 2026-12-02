@@ -695,9 +695,38 @@ void func_80125ED4(Obj *obj, Obj *other) {
     func_80051090(obj, other);
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80125EF4);
-
+extern u8 D_8009C218, D_1F8001A4;
 s16 func_80051284(void *, void *);
+void func_800505B0(u8 *, u8);
+
+/* Set the contact reaction or copy the script mode to the affected object. */
+void func_80125EF4(Obj *obj, Obj *other) {
+    other->unk6A = 0;
+    if (func_80051284(obj, other) && D_8009C218 == 0) {
+        if (other->unk98 != 0) {
+            if (D_1F8001A4 == 0 && !(obj->unk0 & 2)) {
+                s32 otherX, x;
+
+                obj->unk0 = 2;
+                otherX = other->unk40->h.i;
+                x = obj->unk40->h.i;
+                if (x < otherX) {
+                    obj->unk2E = 1;
+                } else {
+                    obj->unk2E = 0;
+                }
+                obj->unk4 = 2;
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+                func_800505B0((u8 *)obj, 1);
+                D_1F80019E = 0;
+            }
+        } else if (((u8 *)obj)[0xC3] != 0) {
+            other->unk6A = obj->unkA6;
+        }
+    }
+}
+
 
 /* Copy the contact byte on collision result 2 when the first object's flag is set. */
 void func_80125FFC(u8 *a, u8 *b) {

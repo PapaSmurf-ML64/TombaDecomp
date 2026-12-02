@@ -6,6 +6,7 @@ Area overlay. Its own code is in `src/overlays/x01/x01.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_80125EF4` | Set the contact reaction or copy the script mode to the affected object. |
 | `func_8012154C` | Position the object at its rotated offset from the reference object. |
 | `func_80119878` | Update the primary object and its linked part, then draw the part if needed. |
 | `func_8012523C` | Reset script control on contact and advance the affected object on a hit. |
