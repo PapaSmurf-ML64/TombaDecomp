@@ -4,6 +4,7 @@ Area overlay. Its own code is in `src/overlays/x06/x06.c`. The area overlays als
 
 | Function | What it does | Status |
 |---|---|---|
+| `func_8011590C` | Update the NPC and select dialogue by area and player position. | matched |
 | `func_80115AB4` | Dispatch the object update by area. | matched |
 | `func_8011A238` | Initialize the task, advance its animation, or release it. | matched |
 | `func_8011A2D4` | Resolve a model offset. The best candidate differed in 5 of 12 words. | asm |

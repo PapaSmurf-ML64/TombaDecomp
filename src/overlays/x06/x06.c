@@ -10,7 +10,58 @@ INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80115708);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_801158DC);
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011590C);
+extern u8 D_8009BCA2;
+extern s16 D_800A53AA, D_800A53B2, D_1F80016E;
+extern void (*D_8007C5D4[])(Obj *);
+void func_8002A334(Obj *);
+void func_80029BD8(Obj *, s32, s32);
+void func_8002CFF4(Obj *);
+
+/* Update the NPC and select dialogue by area and player position. */
+void func_8011590C(Obj *obj) {
+    u8 state = obj->unk5;
+
+    switch (state) {
+    case 0:
+        if (D_8009BCA2 != 0) {
+            obj->unk5 = state + 1;
+            obj->unk3 = 0;
+        }
+        func_8002A334(obj);
+        ((Fix32 *)obj->unk38)->h.i = 0;
+        break;
+    case 1: {
+        s32 area;
+
+        D_8007C5D4[obj->unk3](obj);
+        area = D_8009BCA0.unk2A;
+        if (area == state) {
+            goto area1;
+        }
+        if (area == 2) {
+            goto area2;
+        }
+        break;
+    area1:
+        if ((u32)((u16)D_800A53AA - 0x2E7) < 0x80 && D_800A53B2 >= 91) {
+            goto first_dialogue;
+        }
+        if (D_1F80016A >= 941 && D_1F80016E >= -59) {
+            func_80029BD8(obj, 1, 1);
+        }
+        break;
+    area2:
+        if (D_1F80016A < 30 && D_1F80016E >= -59) {
+        first_dialogue:
+            func_80029BD8(obj, 1, 0);
+        }
+        break;
+    }
+    case 2:
+        func_8002CFF4(obj);
+        break;
+    }
+}
 
 extern u16 D_8009BCCA;
 void func_8011590C(Obj *obj);
