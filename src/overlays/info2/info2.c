@@ -276,7 +276,49 @@ void func_800E8758(Obj *obj) {
     obj->unkF = 0x10;
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E87F4);
+extern u8 D_800A5399;
+
+/* Initialize the subtype-zero child and follow its parent while active. */
+void func_800E87F4(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        if (obj->unk3 == 0) {
+            obj->unk1E = D_800FDBD4[0].unk0;
+            obj->unk3C = D_1F8002C8[D_800FDBD6[obj->unk3].unk0];
+            obj->unk24 = D_800FDBD8[obj->unk3].anims[0x20];
+            func_800229FC(obj);
+            obj->unk4++;
+        }
+        break;
+    case 1:
+        if (obj->unk3 == 0) {
+            Obj *parent;
+
+            func_80022E44(obj);
+            parent = obj->unk90;
+            obj->x.w = parent->x.w;
+            if (D_8009BCA0.unk978 != 3) {
+                obj->y.w = parent->y.w;
+            }
+            obj->z.w = parent->z.w;
+            if (parent->unk1C == 0) {
+                obj->unk1 = D_800A5399;
+            } else {
+                obj->unk1 = parent->unk1;
+            }
+            obj->unkF = 16;
+        }
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 /* Spawn a type-0x3A child at the parent position and one layer above it. */
 void func_800E8994(Obj *obj) {
@@ -2062,7 +2104,6 @@ void func_800FC3C0(Obj *obj) {
     }
 }
 
-extern u8 D_800A5399;
 extern u16 D_800A53C6;
 
 /* Move the player during the event and restore control when its timer expires. */
