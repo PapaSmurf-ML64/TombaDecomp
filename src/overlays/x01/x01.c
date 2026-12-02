@@ -197,7 +197,22 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80119510);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80119798);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80119878);
+extern void (*D_8013B784[])(Obj *);
+extern void (*D_8013B798[])(Obj *);
+void func_80018C8C(Obj *);
+
+/* Update the primary object and its linked part, then draw the part if needed. */
+void func_80119878(Obj *obj) {
+    if (obj->unk3 == 0) {
+        D_8013B784[obj->unk5](obj);
+        D_8013B798[obj->unk5](obj->unk94);
+        obj->unk94->unk6 = obj->unk6;
+        if (obj->unk94->unk1 == 0) {
+            obj->unk94->unk1 = 1;
+            func_80018C8C(obj->unk94);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011992C);
 

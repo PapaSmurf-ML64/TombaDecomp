@@ -6,6 +6,7 @@ Area overlay. Its own code is in `src/overlays/x01/x01.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_80119878` | Update the primary object and its linked part, then draw the part if needed. |
 | `func_8012523C` | Reset script control on contact and advance the affected object on a hit. |
 | `func_80124E1C` | Record the reaction strength and choose the affected object’s facing. |
 | `func_801167E0` | Run the object update. |
