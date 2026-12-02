@@ -205,7 +205,33 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011CB24);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011CB48);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011CC08);
+extern Obj *D_8009E454;
+extern u16 D_8009BCEA;
+extern u8 D_8009C13D, D_8009C13E, D_8009C268, D_8009C26C;
+void func_8012A638(Obj *parent);
+
+/* Set the starting state and spawn an effect when progress permits. */
+void func_8011CC08(Obj *obj) {
+    s32 area = D_8009BCA0.unk2A;
+    u8 *progress;
+    s32 ready;
+    u8 current;
+
+    D_8009E454 = NULL;
+    if (area == 2 && D_8009BCEA == area) {
+        obj->unk4 = 5;
+        obj->unk5 = 9;
+    }
+    progress = &D_8009C13E;
+    current = *progress;
+    ready = 1;
+    if (current == ready) {
+        func_8012A638(obj);
+    }
+    if (*progress == 0xFF && D_8009C13D == ready && D_8009C268 != 0 && D_8009C26C != 0) {
+        func_8012A638(obj);
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011CCE8);
 
@@ -851,7 +877,7 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012A4C0);
 extern void *D_80133FEC;
 
 /* Spawn the sprite at the player's position with the player's facing. */
-void func_8012A638(void) {
+void func_8012A638(Obj *parent) {
     Obj *obj = func_80018354();
 
     if (obj != NULL) {

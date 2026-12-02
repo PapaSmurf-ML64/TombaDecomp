@@ -6,6 +6,7 @@ Area overlay. Its own code is in `src/overlays/x04/x04.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_8011CC08` | Set the starting state and spawn an effect when progress permits. |
 | `func_8011E888` | Record a contact with the target’s facing-side boundary. |
 | `func_8012DCE0` | Spawn the configured child unless progress suppresses it. |
 | `func_8011E6CC` | Select the sound and effect for a successful contact. |
