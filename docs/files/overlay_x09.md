@@ -4,6 +4,8 @@ Area overlay. Its own code is in `src/overlays/x09/x09.c`. The area overlays als
 
 | Function | What it does | Status |
 |---|---|---|
+| `func_80119D54` | Start and advance the rotation sequence when the player is in range. | matched |
+| `func_80119E94` | Update the paired rotating objects and synchronize their phases. | matched |
 | `func_8011E46C` | Initialize or release the item and dispatch its subtype-specific action. | matched |
 | `func_80116C00` | Dispatch the update by substate. The candidate has one additional trailing word in the comparison. | asm |
 | `func_8011BB80` | Check player overlap while the event is active and the player can interact. | matched |
