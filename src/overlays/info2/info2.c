@@ -196,7 +196,47 @@ void func_800E8388(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E84BC);
+/* Select dialogue by area and player position, then run the NPC update. */
+void func_800E84BC(Obj *obj) {
+    u8 state = obj->unk5;
+
+    switch (state) {
+    case 0:
+        if (D_8009BCA0.unk2 != 0) {
+            obj->unk5 = state + 1;
+        }
+        func_8002A334(obj);
+        break;
+    case 1: {
+        s16 x;
+
+        switch (D_8009BCA0.unk2A) {
+        case 0:
+            x = D_800A53AA;
+            if (x < -0x70) {
+                if ((u32)((u16)D_800A53AE - 0x138) < 0x21) {
+                    func_80029BD8(obj, 1, 0);
+                }
+            } else if (x >= 0x119) {
+                if ((u32)((u16)D_800A53AE - 0x100) < 0x77) {
+                    func_80029BD8(obj, 1, 1);
+                }
+            }
+            break;
+        case 2:
+            if (D_800A53AE >= 0x1C8 && (u32)((u16)D_800A53AA - 0x2A) < 0x10) {
+                func_80029BD8(obj, 1, 0);
+            }
+            break;
+        }
+        D_8007C5D4[obj->unk3](obj);
+        break;
+    }
+    case 2:
+        func_8002CFF4(obj);
+        break;
+    }
+}
 
 /* Sets an object's animation from animation set `set`, entry `anim`, then
    starts it at frame `frame`. */
