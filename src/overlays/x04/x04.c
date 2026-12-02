@@ -926,7 +926,35 @@ void func_8012DACC(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012DAD8);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012DC00);
+/* Keep the default halfword loads interleaved with the child stores. */
+extern volatile u16 D_801306F4, D_801306F6, D_801306F8, D_801306FA, D_801306FC, D_801306FE;
+
+/* Spawn a type-0x32 object when the progress flag is clear and advance the spawner. */
+void func_8012DC00(Obj *o) {
+    if (D_8009C295 == 0) {
+        u8 *child = func_80018354();
+
+        if (child != NULL) {
+            child[0] = 3;
+            child[2] = 0x32;
+            *(u16 *)(child + 0x2E) = D_801306F4;
+            child[3] = D_801306F6;
+            child[0xC] = D_801306F8;
+            *(u16 *)(child + 0x12) = D_801306FA;
+            *(u16 *)(child + 0x16) = D_801306FC;
+            {
+                u16 z = D_801306FE;
+
+                child[0x6B] = 0;
+                *(u16 *)(child + 0x1A) = z;
+            }
+            D_8009C291 = 0;
+        }
+    }
+    o->unk4++;
+    o->unk5 = 0;
+    o->unk6 = 0;
+}
 
 /* Return immediately. */
 void func_8012DCCC(void) {
