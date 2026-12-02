@@ -673,7 +673,7 @@ s32 func_8002AFFC(u8 *o)
 }
 
 /* Decay D_1F8000E6 toward 0 by 2; returns 1 if it was non-zero. */
-s32 func_8002B06C(void)
+s32 func_8002B06C(u8 *obj)
 {
     s16 *p = &D_1F8000E6;
     s16 v = *p;

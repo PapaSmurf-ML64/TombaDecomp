@@ -28,5 +28,6 @@ Area overlay. Its own code is in `src/overlays/x14/x14.c`; the code shared by al
 | `func_801229DC` | Spawn a type-0x4B object eight units to the side of its parent. |
 | `func_80116A60` | Set up the scaled sprite, activate it, or release it. |
 | `func_80116B14` | Set up the subtype animation, update it, or release the sprite. |
+| `func_80115C10` | Run the four movement update routines for the object. |
 
 All other functions in this file are still `INCLUDE_ASM`.

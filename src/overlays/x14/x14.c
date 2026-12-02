@@ -21,7 +21,18 @@ void func_80115BF0(Obj *obj) {
     func_8011570C(obj);
 }
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80115C10);
+extern s32 func_8002AF44(u8 *);
+extern s32 func_8002B06C(u8 *);
+extern void func_8002A9FC(u8 *);
+extern void func_8002ABC0(u8 *);
+
+/* Run the four movement update routines for the object. */
+void func_80115C10(u8 *obj) {
+    func_8002AF44(obj);
+    func_8002B06C(obj);
+    func_8002A9FC(obj);
+    func_8002ABC0(obj);
+}
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80115C50);
 
