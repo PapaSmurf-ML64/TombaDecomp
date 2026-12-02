@@ -100,7 +100,47 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80118024);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011817C);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80118334);
+void func_80022D3C(Obj *, s32);
+
+/* Initialize the object bounds by variant, then update or release it. */
+void func_80118334(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0: {
+        u8 variant = obj->unkC;
+
+        obj->unk4 = state + 1;
+        if (variant == 0) {
+            s16 *height = &obj->y.h.i;
+            s32 y = *height;
+            volatile Obj *bounds = obj;
+
+            bounds->unk6C = 16;
+            bounds->unk6E = 32;
+            bounds->unk70 = 432;
+            bounds->unk72 = 432;
+            bounds->unk38 = 400;
+            bounds->unk68 = 0;
+            obj->unk34 = y - 24;
+        } else {
+            obj->unk0 = 2;
+        }
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        break;
+    }
+    case 1:
+        func_80022D3C(obj, 64);
+        break;
+    case 2:
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011840C);
 
