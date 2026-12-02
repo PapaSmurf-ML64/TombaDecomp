@@ -697,7 +697,33 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80129BE0);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80129EAC);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012A634);
+extern SBoxAttr D_80135114[];
+extern u8 D_800A53A7;
+
+/* Initialize bounds and select the starting animation frame. */
+void func_8012A634(Obj *obj) {
+    u8 flags, state, layer;
+
+    obj->unk6C = D_80135114[obj->unk3].box[0];
+    obj->unk6E = D_80135114[obj->unk3].box[1];
+    obj->unk70 = D_80135114[obj->unk3].box[2];
+    obj->unk72 = D_80135114[obj->unk3].box[3];
+    obj->unk1E = D_80135114[obj->unk3].unk1E;
+    obj->unk3C = D_1F8002C8[D_80135114[obj->unk3].idx];
+    func_800229FC(obj);
+    obj->unk24 = D_80135114[obj->unk3].anims[4];
+    func_80022A24(obj, 0);
+    flags = obj->unk1C;
+    obj->unkA = 2;
+    state = obj->unk4;
+    obj->unk8C = 0;
+    obj->unkD = 0;
+    obj->unk68 = 0;
+    obj->unk1C = flags | 0x80;
+    layer = D_800A53A7;
+    obj->unk4 = state + 1;
+    obj->unkF = layer + 1;
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012A7A4);
 
@@ -973,6 +999,26 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80133FD4);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80134000);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80134048);
+extern SBoxAttr D_80135490[];
+
+/* Initialize collision bounds, model and animation from the subtype table. */
+void func_80134048(Obj *obj) {
+    obj->unk6C = D_80135490[obj->unk3].box[0];
+    obj->unk6E = D_80135490[obj->unk3].box[1];
+    obj->unk70 = D_80135490[obj->unk3].box[2];
+    obj->unk72 = D_80135490[obj->unk3].box[3];
+    obj->unk1E = D_80135490[obj->unk3].unk1E;
+    obj->unk3C = D_1F8002C8[D_80135490[obj->unk3].idx];
+    obj->unk24 = D_80135490[obj->unk3].anims[obj->unkB4];
+    func_800229FC(obj);
+    obj->unkD = 1;
+    obj->unk8 = 0x780A;
+    obj->unk8C = 0;
+    obj->unkF = 0;
+    obj->unkA = 0;
+    obj->unk5 = 0;
+    obj->unk1C |= 0x80;
+    obj->unk4++;
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_801341B0);
