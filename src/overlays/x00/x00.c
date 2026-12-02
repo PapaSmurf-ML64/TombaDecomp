@@ -919,7 +919,24 @@ void func_80125D14(Obj *obj, Obj *other) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80125DA8);
+/* Record the contact when the target lies within the facing-side bounds. */
+void func_80125DA8(Obj *obj, Obj *other) {
+    if (other->unkC == 0 && other->unk3 != 2 &&
+        (u16)(obj->unk44->h.i - other->unk44->h.i + 45) < 91 &&
+        (u16)(other->unk6C + (*(u16 *)((u8 *)obj + 0xE8) - other->unk40->h.i)) < 19 &&
+        (u16)(other->unk70 + (*(u16 *)((u8 *)obj + 0xEA) - other->y.h.i + 2)) <= other->unk72 &&
+        !(obj->unk2E & 1)) {
+        u16 extent;
+
+        obj->unk9E = 2;
+        extent = other->unk6C;
+        obj->unkBA = 20;
+        obj->unk7E = 0;
+        D_1F80019E = 0;
+        D_1F8003C0 = other;
+        obj->unkB8 = -extent;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80125E94);
 
