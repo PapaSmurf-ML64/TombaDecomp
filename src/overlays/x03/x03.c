@@ -431,7 +431,34 @@ void func_8011EFD4(Obj *obj, Obj *other) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011F070);
+s32 func_80051488(Obj *, Obj *);
+void func_80028A74(s32, s32, s32, s32);
+extern u8 D_1F8001A4;
+
+/* Set the timed reaction and its motion after a qualifying contact. */
+void func_8011F070(Obj *obj, Obj *other) {
+    other->unk69 = 0;
+    if (obj->unk0 != 2 && obj->unk9E == 0 &&
+        (s16)func_80051488(obj, other) == 3 && D_1F8001A4 == 0) {
+        s16 velocity;
+
+        func_80028A74(0, 0, 255, 4);
+        other->unk69 = 1;
+        obj->unk5 = 0x33;
+        obj->unk4 = 1;
+        obj->unk6 = 1;
+        obj->unk20 = 20;
+        if (other->unk3 == 0) {
+            obj->unk7C = 0x200;
+            velocity = -0x600;
+        } else {
+            obj->unk7C = 0x180;
+            velocity = -0x980;
+        }
+        obj->unk7E = velocity;
+        D_1F80019E = 0;
+    }
+}
 
 extern void func_80051804(Obj *obj, Obj *other);
 
