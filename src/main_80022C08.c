@@ -395,14 +395,59 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_800287F8);
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_800288C4);
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80028A74);
-
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80028B34);
-
 typedef struct {
     s8 bytes[6];
 } PadSetup;
 extern PadSetup D_80010368;
+
+INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80028A74);
+
+extern u16 D_8009C978;
+
+/* Advance the controller output handshake and count down its duration. */
+void func_80028B34(void) {
+    PadSetup setup = D_80010368;
+    u32 buffer = (u32)&D_8009C978;
+
+    if (*(u16 *)&D_8009C97A == 0) {
+        return;
+    }
+    switch (D_8009C97E) {
+    case 0:
+        if (*(u16 *)&D_8009C97C != 0) {
+            D_8009C97C = 0;
+            D_8009C97D = 0;
+            func_80068E5C(0, (u8 *)(buffer + 4), 2);
+        }
+        if (func_80068AA8(0) == 6) {
+            func_80068DDC(0, &setup);
+        }
+        break;
+    case 1:
+        if (func_80068AA8(0) == 6) {
+            func_80068DDC(0, &setup);
+            D_8009C97E = 2;
+        }
+        break;
+    case 2:
+        if (D_8009C97F != 0) {
+            D_8009C97F--;
+        } else {
+            D_8009C97C = 0;
+            D_8009C97D = 0;
+            func_80068E5C(0, (u8 *)(buffer + 4), 2);
+            D_8009C97F = 0;
+            D_8009C97E = 3;
+        }
+        break;
+    case 3:
+        if (func_80068AA8(0) == 6) {
+            func_80068DDC(0, &setup);
+            D_8009C97E = 0;
+        }
+        break;
+    }
+}
 
 /* Probably: register the controller port buffer and configure port 0 in state 6. */
 void func_80028CE4(void) {
