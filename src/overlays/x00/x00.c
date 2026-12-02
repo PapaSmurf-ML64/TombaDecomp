@@ -603,13 +603,52 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80125354);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012543C);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_801254DC);
+/* Update the collision flags and start an effect on an eligible hit. */
+void func_801254DC(Obj *obj, Obj *other) {
+    s16 hit = func_80051284(obj, other);
+
+    if (hit != 0) {
+        u8 flags = obj->unkA6;
+
+        if (flags & 2) {
+            obj->unkA6 = flags + 2;
+        }
+        if (hit == 1 && obj->unkAC == hit) {
+            other->unk0 = 2;
+            other->unk4 = 2;
+            other->unk5 = 0;
+            other->unk6 = 0;
+            other->unk69 = 0;
+            *(Obj **)((u8 *)obj + 0xE4) = other;
+            obj->unkAC = 2;
+            func_800224FC(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80125584);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_801257A8);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_801259DC);
+/* Record the side of contact when the two collision boxes overlap. */
+void func_801259DC(Obj *obj, Obj *other) {
+    s32 x;
+
+    other->unk69 = 0;
+    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 45) >= 91) {
+        return;
+    }
+    x = (u16)obj->unk40->h.i - (u16)other->unk40->h.i;
+    if ((u16)(x + (obj->unk6C + other->unk6C)) > obj->unk6E + other->unk6E) {
+        return;
+    }
+    if ((u16)((obj->y.h.i - other->y.h.i) + (obj->unk70 + other->unk70)) > obj->unk72 + other->unk72) {
+        return;
+    }
+    other->unk69 = (s16)x > 0 ? 3 : 2;
+    obj->unk69 = 2;
+    D_1F80019E = 0;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80125AB4);
 
