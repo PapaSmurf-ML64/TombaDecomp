@@ -418,7 +418,28 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011FC7C);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011FFA8);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_801202E0);
+s32 func_800508E4(u8 *, u8 *);
+
+/* Run the hit reaction when the object is within the target bounds and radius. */
+void func_801202E0(Obj *obj, Obj *other) {
+    if ((u16)((u16)obj->unk44->h.i - (u16)other->unk44->h.i + 45) < 91) {
+        s32 dx = (u16)obj->unk40->h.i - (u16)other->unk40->h.i;
+
+        if ((u16)(other->unk6C + dx) <= other->unk6E) {
+            s32 dy = (u16)obj->y.h.i - (u16)other->y.h.i;
+
+            if ((u16)(other->unk70 + dy) <= other->unk72) {
+                s32 x = (s16)dx;
+                s32 y = (s16)dy;
+                s32 distance = SquareRoot0((u32)(x * x) + (u32)(y * y));
+
+                if (distance <= other->unk6C) {
+                    func_800508E4((u8 *)obj, (u8 *)other);
+                }
+            }
+        }
+    }
+}
 
 extern s32 func_80056284(Obj *obj, Obj *other);
 
