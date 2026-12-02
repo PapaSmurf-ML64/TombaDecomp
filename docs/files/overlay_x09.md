@@ -33,5 +33,6 @@ Area overlay. Its own code is in `src/overlays/x09/x09.c`. The area overlays als
 | `func_80129A54` | Initialize, update, close, or release the object according to its state. | matched |
 | `func_8011FEE4` | Apply the contact reaction and restore the player on a marked hit. | matched |
 | `func_801204C4` | Select the contact reaction and clear the scratchpad contact flag. | matched |
+| `func_80127E94` | Start the animation and move left until the object becomes inactive. | matched |
 
 All other functions remain in assembly.

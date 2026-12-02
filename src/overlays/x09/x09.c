@@ -779,7 +779,41 @@ void func_80127E40(Obj *obj, s16 animation, s16 frame) {
     func_80022A24(obj, frame);
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80127E94);
+/* Start the animation and move left until the object becomes inactive. */
+void func_80127E94(Obj *obj) {
+    Fix32 *x;
+    u8 subtype;
+    u8 phase;
+    s32 dx;
+    s32 dy;
+
+    switch (obj->unk6) {
+    case 0:
+        subtype = obj->unk3;
+        obj->unk2E = 1;
+        obj->unk24 = D_8012A62C[subtype].anims[24];
+        func_800229FC(obj);
+        phase = obj->unk6;
+        obj->unk7C = -256;
+        obj->unk7E = 0;
+        obj->unk6 = phase + 1;
+        /* Fall through. */
+    case 1:
+        func_80022A50(obj);
+        x = obj->unk40;
+        dx = obj->unk7C * 256;
+        x->w += dx;
+        dy = obj->unk7E * 256;
+        obj->y.w += dy;
+        if (obj->unk1 == 0) {
+            obj->unk6 = 2;
+        }
+        break;
+    case 2:
+        obj->unk4 = 2;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80127F8C);
 
