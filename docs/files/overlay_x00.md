@@ -50,5 +50,6 @@ Area overlay. Its own code is in `src/overlays/x00/x00.c`; the code shared by al
 | `func_80124CC8` | Run the contact reaction and update facing for eligible object types. |
 | `func_801254DC` | Update the collision flags and start an effect on an eligible hit. |
 | `func_801259DC` | Record the side of contact when the two collision boxes overlap. |
+| `func_8011AB40` | Initialize the sprite when its event flag permits, update it, or release it. |
 
 All other functions in this file are still `INCLUDE_ASM`.

@@ -126,7 +126,41 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011AA30);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011AAF4);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011AB40);
+extern u8 D_8009C114;
+extern u32 D_1F8002D4[];
+extern void *D_8013A4B0[];
+
+/* Initialize the sprite when its event flag permits, update it, or release it. */
+void func_8011AB40(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        if (D_8009C114 != 0xFF) {
+            obj->unk4 = 3;
+        } else {
+            u32 model;
+            u8 variant;
+
+            obj->unk4 = state + 1;
+            obj->unk1E = 8;
+            model = D_1F8002D4[0];
+            variant = obj->unkC;
+            obj->unkD = 0;
+            obj->unk3C = model;
+            obj->unk24 = D_8013A4B0[variant];
+        }
+        break;
+    case 1:
+        func_80022E44(obj);
+        break;
+    case 2:
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011AC10);
 
