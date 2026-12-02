@@ -463,7 +463,71 @@ void func_800EBB6C(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EBD20);
+extern u32 D_1F8002F8[];
+extern u8 D_800A5403;
+void func_8001872C(Obj *);
+
+/* Set up the event sprite and update its animation and visibility. */
+void func_800EBD20(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0: {
+        u32 model;
+        s32 variant;
+
+        obj->unk4 = state + 1;
+        ((volatile Obj *)obj)->unk1E = 15;
+        model = D_1F8002F8[0];
+        variant = ((volatile Obj *)obj)->unkC;
+        obj->unk6C = 16;
+        obj->unk6E = 32;
+        obj->unk70 = 13;
+        obj->unk72 = 29;
+        obj->unkD = 0;
+        obj->unkF = -10;
+        obj->unk3C = model;
+        obj->unk24 = D_800F0780[variant][0];
+        func_800229FC(obj);
+        break;
+    }
+    case 1:
+        func_80022E44(obj);
+        switch (obj->unk5) {
+        case 0:
+            func_800EBB6C(obj);
+            break;
+        case 2: {
+            u8 phase = obj->unk6;
+
+            if (phase == 0) {
+                s32 variant = obj->unkC;
+
+                obj->unk6 = phase + 1;
+                obj->unk24 = D_800F0780[variant][4];
+                func_800229FC(obj);
+            }
+            break;
+        }
+        }
+        if (D_800A5403 != 0) {
+            obj->unk1 = 0;
+        } else {
+            obj->unk1 = 1;
+        }
+        break;
+    case 2:
+        if (obj->unk6 == 0) {
+            obj->unk24 = D_800F0780[obj->unkC][0];
+            func_800229FC(obj);
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 /* Sets animation unk2E + anim from the object's set and remembers it. */
 void func_800EBED4(Obj *obj, s16 anim, s16 frame) {
