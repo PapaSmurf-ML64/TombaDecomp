@@ -6,6 +6,7 @@ Area overlay. Its own code is in `src/overlays/x10/x10.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_8012E200` | Spawn the configured child and advance the spawner. |
 | `func_801202E0` | Run the hit reaction when the object is within the target bounds and radius. |
 | `func_80118334` | Initialize the object bounds by variant, then update or release it. |
 | `func_80117404` | Initialize the sprite and its layer, then update or release it. |

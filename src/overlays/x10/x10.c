@@ -1017,4 +1017,40 @@ void func_8012E1F4(Obj *obj) {
     obj->unk4 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012E200);
+/* Preserve the halfword loads for the child defaults, including the byte fields. */
+extern volatile u16 D_8012E8B8, D_8012E8BA, D_8012E8BC;
+extern volatile u16 D_8012E8BE, D_8012E8C0, D_8012E8C2;
+
+/* Spawn the configured child and advance the spawner. */
+void func_8012E200(Obj *obj) {
+    switch (obj->unk4) {
+    case 0: {
+        volatile Obj *child = func_80018354();
+        u8 state;
+
+        if (child != NULL) {
+            child->unk0 = 3;
+            child->unk2 = 0x32;
+            child->unk2E = D_8012E8B8;
+            child->unk3 = D_8012E8BA;
+            child->unkC = D_8012E8BC;
+            child->x.h.i = D_8012E8BE;
+            child->y.h.i = D_8012E8C0;
+            child->z.h.i = D_8012E8C2;
+        }
+        state = obj->unk4;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        obj->unk4 = state + 1;
+        break;
+    }
+    case 1:
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C(obj);
+        break;
+    }
+}
