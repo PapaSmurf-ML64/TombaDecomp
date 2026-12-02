@@ -619,7 +619,30 @@ void func_80124E1C(Obj *obj, Obj *other) {
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80124EC0);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012523C);
+s32 func_80052624(u8 *, u8 *);
+s32 func_80050D80(Obj *, Obj *);
+extern u8 D_800A539C, D_800A539D, D_800A539E;
+
+/* Reset script control on contact and advance the affected object on a hit. */
+void func_8012523C(Obj *obj, Obj *other) {
+    if ((s16)func_80052624((u8 *)obj, (u8 *)other) != -1) {
+        if (other->unk6A == 2) {
+            D_800A5398.unk0 = 1;
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
+        }
+        other->unk6A = 0;
+        other->unk7A = obj->unk2E & 1;
+        if (func_80050D80(obj, other)) {
+            other->unk0 = 3;
+            other->unk4 = 2;
+            other->unk5 = 0;
+            other->unk6 = 0;
+        }
+        D_1F80019E = 0;
+    }
+}
 
 /* Run the hit reaction when the object-pair check succeeds. */
 void func_801252F4(u8 *a, u8 *b) {
