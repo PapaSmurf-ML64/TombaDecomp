@@ -561,7 +561,38 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011FFAC);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80120278);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_801204C4);
+/* Select the contact reaction and clear the scratchpad contact flag. */
+void func_801204C4(Obj *obj, Obj *other) {
+    s32 hit = (s16)func_80051090(obj, other);
+
+    if (hit != 0) {
+        u8 mode = obj->unkAC;
+
+        if (mode == 1 && hit == mode) {
+            if (other->unk0 == 5) {
+                s32 x = obj->unk40->h.i;
+                s32 otherX = other->unk40->h.i;
+
+                if (otherX < x) {
+                    obj->unkBE = 8;
+                    obj->unkB0 = 1;
+                } else {
+                    obj->unkBE = 9;
+                    obj->unkB0 = -1;
+                }
+            } else {
+                other->unk0 = 2;
+                other->unk4 = 2;
+                other->unk5 = 0;
+                other->unk6 = 0;
+                other->unk69 = 0;
+                *(Obj **)obj->padE4 = other;
+                obj->unkAC = 2;
+            }
+        }
+        D_1F80019E = 0;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80120598);
 
