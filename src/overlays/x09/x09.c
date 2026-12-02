@@ -298,7 +298,36 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011E00C);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011E194);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011E46C);
+extern u8 D_8009C481, D_8009C26E, D_8007DD88[];
+extern void (*D_8007DE28[])(Obj *);
+void func_8003FDD4(Obj *);
+void func_8001887C(Obj *);
+
+/* Initialize or release the item and dispatch its subtype-specific action. */
+void func_8011E46C(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        if (D_8009C481 != 0 || D_8009C26E != 0) {
+            obj->unk4 = 3;
+        } else {
+            func_8003FDD4(obj);
+            obj->unk0 = 2;
+            obj->unk4++;
+        }
+        break;
+    case 1:
+        if (func_80022E44(obj) != 0) {
+            func_80022A50(obj);
+        }
+        break;
+    case 2:
+        D_8007DE28[D_8007DD88[obj->unk3]](obj);
+        break;
+    case 3:
+        func_8001887C(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011E584);
 
