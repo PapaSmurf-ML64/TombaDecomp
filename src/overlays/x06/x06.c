@@ -118,7 +118,59 @@ INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80117840);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_801178B8);
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_801179BC);
+/* Select the motion offset, then apply falling or oscillating motion. */
+void func_801179BC(Obj *obj) {
+    s32 mode = obj->unk7A & 3;
+    u16 oldY = obj->y.h.i;
+    s16 *motion = (s16 *)((u8 *)obj + 0xB4);
+    s32 limit;
+
+    switch (mode) {
+    case 0:
+        obj->unk74 = 0;
+        break;
+    case 1:
+        obj->unk74 = func_80022570() & 3;
+        if (motion[1] == 0) {
+            obj->unk74 = 2;
+        }
+        break;
+    case 2:
+        obj->unk74 = (func_80022570() & 3) + 2;
+        if (motion[1] != 0) {
+            break;
+        }
+        /* Fall through. */
+    case 3:
+        obj->unk74 = 4;
+        break;
+    }
+
+    {
+        s32 base = obj->unk34;
+        u16 step = obj->unk74;
+        limit = step + base;
+    }
+    if ((s16)limit <= (s16)oldY) {
+        obj->unk69 = 1;
+        obj->y.h.i += limit - oldY;
+    } else {
+        obj->unk69 = 0;
+    }
+    if (obj->unk69 == 0) {
+        obj->unk82 += 0x28;
+        if (obj->unk82 > 0x600) {
+            obj->unk82 = 0x600;
+        }
+        obj->y.w += obj->unk82 * 256;
+    } else {
+        s32 wave = rsin(motion[3]);
+
+        obj->y.w += (wave * motion[1]) >> 4;
+        obj->y.h.i++;
+        obj->unk82 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80117B60);
 
