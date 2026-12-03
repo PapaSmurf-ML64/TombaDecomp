@@ -279,7 +279,44 @@ void func_8001F634(void *location) {
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001F6D4);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001FAE4);
+extern s16 D_800A32F8, D_800A306A[], D_1F8003A8[];
+extern s32 D_8009B070;
+extern s16 SsUtKeyOnV(s16, s16, s16, s16, s32, s32, s32, s32);
+Frame8 *func_8001FCE4(u16 i);
+
+/* Start the queued sound if its priority permits, applying the requested overrides. */
+s32 func_8001FAE4(s32 command) {
+    u8 *sound = (u8 *)func_8001FCE4(command & 0x3FF);
+    s16 voice = D_800A306A[D_800A32F8 * 2];
+    s16 *priority;
+    u8 requested;
+    s32 current;
+
+    D_8009E438[voice] = 1;
+    D_800A3030[voice] = -1;
+    priority = &D_8009BC28[voice];
+    current = *priority;
+    requested = sound[5];
+    if (current < requested) {
+        return -1;
+    }
+    *priority = requested;
+    switch (command & 0xC00) {
+    case 0:
+        D_8009B070 = SsUtKeyOnV(voice, D_1F8003A8[sound[0]], sound[1], sound[2], sound[3], 0, sound[4], sound[4]);
+        break;
+    case 0x400:
+        D_8009B070 = SsUtKeyOnV(voice, D_1F8003A8[sound[0]], sound[1], sound[2], (s16)D_800A2818, 0, sound[4], sound[4]);
+        break;
+    case 0x800:
+        D_8009B070 = SsUtKeyOnV(voice, D_1F8003A8[sound[0]], sound[1], sound[2], sound[3], 0, (s16)D_8009C9F8, (s16)D_8009C9F8);
+        break;
+    case 0xC00:
+        D_8009B070 = SsUtKeyOnV(voice, D_1F8003A8[sound[0]], sound[1], sound[2], (s16)D_800A2818, 0, (s16)D_8009C9F8, (s16)D_8009C9F8);
+        break;
+    }
+    return D_8009B070;
+}
 
 /* Return the sound entry for sound id (two-level table). */
 Frame8 *func_8001FCE4(u16 i) { return D_80077AEC[D_800778E4[i * 2]] + D_800778E5[i * 2]; }
