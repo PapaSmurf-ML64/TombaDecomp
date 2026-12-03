@@ -760,9 +760,123 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012BA0C);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012BBC0);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012BE70);
+extern u8 D_8009BCA7, D_8009BCAA;
+extern u8 D_800A539C, D_800A539D, D_800A539E;
+extern void *D_80131710;
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012C008);
+/* Start the contact sequence, wait for its child, and reset for the next contact. */
+void func_8012BE70(Obj *obj) {
+    u8 substate = obj->unk6;
+
+    switch (substate) {
+    case 0: {
+        obj->unk68 = 0;
+        obj->unk6 = *(volatile u8 *)&obj->unk6 + 1;
+        break;
+    }
+    case 1:
+        if (obj->unk68 == 0) {
+            break;
+        }
+        obj->unk6++;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        D_800A539C = 5;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        *(Obj *volatile *)&obj->unk90 = func_800307AC(2, 2, &obj->x);
+        {
+            u8 contact = *(volatile u8 *)&obj->unk68;
+
+            *(u16 *)((u8 *)obj + 0xAC) = 31;
+            *(volatile u16 *)&obj->unk2E = contact & 1;
+        }
+        obj->unk24 = D_80131710;
+        func_800229FC(obj);
+        break;
+    case 2:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == substate) {
+            u8 next;
+            void *animation;
+
+            obj->unk90->unk4 = 3;
+            D_800A539C = 1;
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            *(u16 *)((u8 *)obj + 0xAC) = 31;
+            next = obj->unk6;
+            animation = D_80131710;
+            obj->unk24 = animation;
+            obj->unk6 = next + 1;
+        }
+        break;
+    case 3:
+        obj->unk6B = func_80022570() & 1;
+        obj->unk6 = 0;
+        break;
+    }
+}
+
+extern void *D_8013170C;
+
+/* Start the contact sequence, wait for its child, and reset for the next contact. */
+void func_8012C008(Obj *obj) {
+    u8 substate = obj->unk6;
+
+    switch (substate) {
+    case 0: {
+        obj->unk68 = 0;
+        obj->unk6 = *(volatile u8 *)&obj->unk6 + 1;
+        break;
+    }
+    case 1:
+        if (obj->unk68 == 0) {
+            break;
+        }
+        obj->unk6++;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        D_800A539C = 5;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        *(Obj *volatile *)&obj->unk90 = func_800307AC(2, 3, &obj->x);
+        {
+            u8 contact = *(volatile u8 *)&obj->unk68;
+
+            *(u16 *)((u8 *)obj + 0xAC) = 31;
+            *(volatile u16 *)&obj->unk2E = contact & 1;
+        }
+        obj->unk24 = D_80131710;
+        func_800229FC(obj);
+        break;
+    case 2:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == substate) {
+            u8 next;
+            void *animation;
+
+            obj->unk90->unk4 = 3;
+            D_800A539C = 1;
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            *(u16 *)((u8 *)obj + 0xAC) = 30;
+            next = obj->unk6;
+            animation = D_8013170C;
+            obj->unk24 = animation;
+            obj->unk6 = next + 1;
+        }
+        break;
+    case 3:
+        obj->unk6B = func_80022570() & 1;
+        obj->unk6 = 0;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012C1A0);
 
