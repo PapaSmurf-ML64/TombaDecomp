@@ -91,6 +91,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EFD80` | Object init from type table D_800FDE04 (see func_800EF658). |
 | `func_800F03E0` | Object init from type table D_800FDE34 (see func_800EF658); a non-zero unkC sets unkD to 0x80. |
 | `func_800F0590` | Object task: 0 = init (func_800F03E0), 1 = visibility by selector, animate and draw twice, 2 = advance, 3 = free (func_80018780). |
+| `func_800F06BC` | Initialize the object from D_800FDE58 and select its animation and brightness by mode. In mode 1, a progress flag can move the object to state 3. |
 | `func_800F0968` | Object init: type attributes from the D_800FDE70 entry, animation by the low 7 bits of unkC; bit 7 of unkC skips straight to state 3. |
 | `func_800F0A60` | Object task: 0 = init (inlined func_800F0968), 1 = draw, 2 = advance, 3 = free (func_80018780). |
 | `func_800F0BAC` | Spawns the helper object (kind 2/4 the first time, counted in C311; kind 2/5 afterwards, or always once C15B is set). |

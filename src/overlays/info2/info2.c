@@ -1095,7 +1095,52 @@ void func_800F069C(void) {
     func_80022A50();
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F06BC);
+extern SBoxAttr D_800FDE58[];
+extern volatile u8 D_8009C269;
+
+/* Set the character's bounds and choose its animation and brightness by mode. */
+void func_800F06BC(Obj *obj) {
+    u8 state, flags;
+    s32 mode;
+
+    obj->unk6C = D_800FDE58[obj->unk3].box[0];
+    obj->unk6E = D_800FDE58[obj->unk3].box[1];
+    obj->unk70 = D_800FDE58[obj->unk3].box[2];
+    obj->unk72 = D_800FDE58[obj->unk3].box[3];
+    obj->unk1E = D_800FDE58[obj->unk3].unk1E;
+    obj->unk3C = D_1F8002C8[D_800FDE58[obj->unk3].idx];
+    obj->unk24 = D_800FDE58[obj->unk3].anims[0];
+    func_800229FC(obj);
+    state = obj->unk4;
+    flags = obj->unk1C;
+    mode = obj->unkBA;
+    obj->unk8C = 0;
+    obj->unkD = 0;
+    state++;
+    obj->unk1C = flags | 0x80;
+    obj->unk4 = state;
+    switch (mode) {
+    case 1:
+        obj->unk24 = D_800FDE58[obj->unk3].anims[7];
+        func_800229FC(obj);
+        obj->unkD = 1;
+        /* Keep the mode-specific stores in order before checking the progress flag. */
+        *(volatile s16 *)&obj->unk8 = 0x7FC8;
+        *(volatile u8 *)&obj->unk6B = 127;
+        if (D_8009C269) {
+            obj->unk4 = 3;
+        }
+        break;
+    case 0:
+        obj->unk24 = D_800FDE58[obj->unk3].anims[1];
+        func_800229FC(obj);
+        obj->unk6B = 127;
+        break;
+    default:
+        obj->unk6B = 0;
+        break;
+    }
+}
 
 /* Object task: 0 = init (func_800F06BC), 1 = animate + update (func_80022A50),
    2 = advance, 3 = free (func_8001872C). */
