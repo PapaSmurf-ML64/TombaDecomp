@@ -315,7 +315,39 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011DE38);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011DF28);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011E170);
+/* Select a contact reaction for an overlapping subtype. */
+void func_8011E170(Obj *obj, Obj *other) {
+    s32 delta;
+    s32 reaction;
+
+    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 60) >= 121) {
+        return;
+    }
+    if ((u16)(obj->unk40->h.i - other->unk40->h.i) >= 65) {
+        return;
+    }
+    delta = (u16)obj->y.h.i - (u16)other->y.h.i;
+    if ((u16)((u16)obj->unk70 + (delta + 32)) > obj->unk72 + 64) {
+        return;
+    }
+    switch (other->unk3) {
+    case 0:
+        reaction = 1;
+        break;
+    case 4:
+        reaction = 5;
+        break;
+    case 8:
+        reaction = 6;
+        break;
+    case 10:
+        reaction = 2;
+        break;
+    default:
+        return;
+    }
+    obj->padA8[0] = reaction;
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011E254);
 
