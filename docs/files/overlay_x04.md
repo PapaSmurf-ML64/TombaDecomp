@@ -73,5 +73,6 @@ Area overlay. Its own code is in `src/overlays/x04/x04.c`; the code shared by al
 | `func_8011F28C` | Pick a random entry from a table based on distance from the camera. |
 | `func_8012D6FC` | Select an event substate from the player position and progress flags. |
 | `func_8012DAD8` | Spawn a child when the progress flag is set, then advance the spawner. |
+| `func_801244F8` | Animate the object, spawn a child at its position, and release it. |
 
 All other functions in this file are still `INCLUDE_ASM`.

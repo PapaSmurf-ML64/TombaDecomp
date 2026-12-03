@@ -716,7 +716,75 @@ void func_801240C4(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80124138);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_801244F8);
+extern void *D_8013A44C;
+
+typedef struct X04Position {
+    Fix32 x, y, z;
+} X04Position;
+
+/* Animate the object, spawn a child at its position, and release it. */
+void func_801244F8(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0: {
+        u32 model;
+        u8 next;
+
+        obj->unk6C = 20;
+        obj->unk6E = 40;
+        obj->unk70 = 24;
+        /* Keep the bounds initialization ahead of the model and state loads. */
+        *(volatile s16 *)&obj->unk72 = 48;
+        model = *(u32 *)0x1F8002D4;
+        next = obj->unk4;
+        obj->unk1E = 10;
+        obj->unkD = 0;
+        obj->unkA = 0;
+        obj->unkF = 0;
+        obj->unk3C = model;
+        obj->unk4 = next + 1;
+        break;
+    }
+    case 1:
+        func_80022E44(obj);
+        break;
+    case 2:
+        func_80022E44(obj);
+        if (!obj->unk1) {
+            break;
+        }
+        switch (obj->unk5) {
+        case 0:
+            obj->unk24 = D_8013A44C;
+            func_800229FC(obj);
+            obj->unk5++;
+            break;
+        case 1:
+            break;
+        case 2: {
+            Obj *child = func_80018248();
+
+            if (child != NULL) {
+                child->unk0 = 1;
+                child->unk2 = 2;
+                child->unk2E = (obj->unk2E & 1) | 2;
+                *(X04Position *)&child->x = *(X04Position *)&obj->x;
+                child->unk3 = obj->unk3;
+                child->unkC = obj->unkC;
+                child->unk6B = obj->unk6B;
+                child->unk1D = obj->unk1D;
+            }
+            obj->unk4 = 3;
+            break;
+        }
+        }
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_801246D0);
 
