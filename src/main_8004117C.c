@@ -641,7 +641,53 @@ void func_8004D448(u8 *obj) {
     func_80026E48(PTR(obj, 0xA0), D_1F8001E0 + 0x10 + (s8)obj[0xF] * 4, obj, PTR(obj, 0xA8), obj[0xA4]);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004D5F0);
+extern Vec3W D_1F800040;
+extern void RotMatrixX(s32, void *);
+extern void RotMatrixY(s32, void *);
+extern void RotMatrixZ(s32, void *);
+extern void ScaleMatrix(void *, void *);
+
+/* Render the model with separate axis rotations and the object's scale. */
+void func_8004D5F0(u8 *obj) {
+    GteSVec *position;
+    GteMatrix *matrix;
+    Vec3W *scale;
+
+    func_80024AEC(&D_1F800020);
+    switch (D_1F8001C8 & 1) {
+    case 0:
+        D_1F800060.x = *(s32 *)(obj + 0x84);
+        D_1F800060.y = *(s32 *)(obj + 0x88);
+        D_1F800060.z = *(s32 *)(obj + 0x8C);
+        break;
+    case 1:
+        D_1F800060.x = *(s32 *)(obj + 0x8C);
+        D_1F800060.y = *(s32 *)(obj + 0x88);
+        D_1F800060.z = *(s32 *)(obj + 0x84);
+        break;
+    }
+    scale = &D_1F800040;
+    scale->x = S16(obj, 0x74);
+    D_1F800040.y = S16(obj, 0x76);
+    D_1F800040.z = S16(obj, 0x78);
+    RotMatrixZ(*(s32 *)(obj + 0x8C), &D_1F800020);
+    RotMatrixX(*(s32 *)(obj + 0x84), &D_1F800020);
+    RotMatrixY(*(s32 *)(obj + 0x88), &D_1F800020);
+    position = &D_1F800068;
+    position->x = A16(obj, 0x12);
+    matrix = &D_1F800000;
+    D_1F800068.y = A16(obj, 0x16);
+    D_1F800068.z = A16(obj, 0x1A);
+    MulMatrix0(&D_1F8000C0.mat, &D_1F800020, matrix);
+    ApplyRotMatrix(position, matrix->t);
+    matrix->t[0] += D_1F8000C0.mat.t[0];
+    D_1F800000.t[1] += D_1F8000C0.mat.t[1];
+    D_1F800000.t[2] += D_1F8000C0.mat.t[2];
+    ScaleMatrix(matrix, scale);
+    SetRotMatrix(matrix);
+    SetTransMatrix(matrix);
+    func_80026694(PTR(obj, 0xA0), D_1F8001E0 + 0x10 + (s8)obj[0xF] * 4, obj, obj[0xA4]);
+}
 
 /* NONMATCHING notes: matrix render helper (RotMatrix(o+0x84..) x D_1F800090, offset -0xA0/+0x78/+0x220, func_800279E8); target issues MulMatrix0 arg moves before the position-vector stores (regalloc shares s0/s2), not reproduced. */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004D7E0);
