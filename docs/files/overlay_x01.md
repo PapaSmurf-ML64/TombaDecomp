@@ -54,5 +54,6 @@ Area overlay. Its own code is in `src/overlays/x01/x01.c`; the code shared by al
 | `func_8013952C` | Enable the area event when the player is in range and presses the required input. |
 | `func_801319D0` | Spawn the seven indexed objects, advancing the offset table on each successful allocation. |
 | `func_80137F84` | Initialize the sprite and advance its state when the animation ends. |
+| `func_8011E4F8` | Set the subtype animation and collision bounds, then update or release the sprite. |
 
 All other functions in this file are still `INCLUDE_ASM`.
