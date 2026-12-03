@@ -1203,7 +1203,39 @@ void func_80132EEC(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80132F2C);
+extern u8 D_8009BCA7, D_8009BCAA, D_8009BCA6;
+extern void func_8001E31C(s32, s32);
+
+/* Run the event countdown and clear its flags when the task ends. */
+void func_80132F2C(Obj *obj) {
+    u8 active;
+
+    switch (obj->unk6) {
+    case 1:
+        if (--obj->unk8 <= 0) {
+            obj->unk6 = 15;
+        }
+        break;
+    case 2:
+        active = 1;
+        D_8009BCA7 = active;
+        D_8009BCAA = active;
+        D_8009BCA6 = active;
+        obj->unk8 = 300;
+        func_8001E31C(0xAB, 0);
+        obj->unk6 = active;
+        break;
+    case 15:
+        D_8009BCA7 = 0;
+        D_8009BCAA = 0;
+        D_8009BCA6 = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    case 0:
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80133004);
 

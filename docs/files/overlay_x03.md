@@ -61,5 +61,6 @@ Area overlay. Its own code is in `src/overlays/x03/x03.c`; the code shared by al
 | `func_8011845C` | Initialize the subtype animation, update the sprite, or release it. |
 | `func_8012C9BC` | Test facing and probe ahead at the current height and four units above. |
 | `func_8011DE38` | Start the action, advance after a countdown, and rotate according to facing. |
+| `func_80132F2C` | Run the event countdown and clear its flags when the task ends. |
 
 All other functions in this file are still `INCLUDE_ASM`.
