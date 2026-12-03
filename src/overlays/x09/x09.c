@@ -938,7 +938,70 @@ void func_80127E94(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80127F8C);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80128214);
+extern s16 func_800436CC(Obj *, s16, s16);
+extern u8 D_8009C134;
+
+/* Move the sprite between its patrol bounds and advance on contact. */
+void func_80128214(Obj *obj) {
+    switch (obj->unk6) {
+    case 0: {
+        u8 subtype = obj->unk3;
+        u8 state;
+
+        obj->unk2E = 1;
+        obj->unk24 = D_8012A62C[subtype].anims[24];
+        func_800229FC(obj);
+        state = obj->unk6;
+        obj->unk7C = -256;
+        obj->unk7E = 0;
+        obj->unk6 = state + 1;
+        /* Fall through. */
+    }
+    case 1: {
+        Fix32 *position;
+
+        func_80022A50(obj);
+        obj->unk40->w += obj->unk7C * 256;
+        obj->y.w += 0x60000;
+        func_800436CC(obj, obj->unk40->h.i, obj->y.h.i + 16);
+        position = obj->unk40;
+        obj->unk69 = 0;
+        if (position->h.i < 1800) {
+            obj->unk6 = 2;
+        }
+        break;
+    }
+    case 2: {
+        u8 subtype = obj->unk3;
+        u8 state;
+
+        obj->unk2E = 0;
+        obj->unk24 = D_8012A62C[subtype].anims[24];
+        func_800229FC(obj);
+        state = obj->unk6;
+        obj->unk7C = 256;
+        obj->unk7E = 0;
+        obj->unk6 = state + 1;
+        break;
+    }
+    case 3:
+        func_80022A50(obj);
+        obj->unk40->w += obj->unk7C * 256;
+        obj->y.w += 0x60000;
+        func_800436CC(obj, obj->unk40->h.i, obj->y.h.i + 16);
+        if (obj->unk40->h.i > 1920) {
+            obj->unk6 = 0;
+        }
+        break;
+    }
+    if (obj->unk68 != 0) {
+        obj->unk5 = 1;
+        obj->unk6 = 0;
+    }
+    if (D_8009C134 == 0xFF && obj->unk1 == 0) {
+        obj->unk4 = 3;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8012843C);
 
