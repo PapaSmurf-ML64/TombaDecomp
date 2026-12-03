@@ -660,7 +660,38 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011FA40);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011FB5C);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011FC48);
+extern u8 *D_80134FA0[];
+
+/* Pick a random entry based on distance from the camera. */
+s32 func_8011FC48(Obj *obj) {
+    s32 dx;
+    s16 distance;
+    s32 innerBucket;
+    s32 row;
+    u8 *choices;
+
+    if ((u16)(obj->unk44->h.i - *(s16 *)0x1F800172 + 45) > 90) {
+        return 0xFF;
+    }
+    if ((u16)(obj->y.h.i - *(s16 *)0x1F80016E + 70) > 110) {
+        return 0xFF;
+    }
+    dx = (u16)obj->unk40->h.i - *(u16 *)0x1F80016A;
+    if ((u16)(dx + 128) > 256) {
+        return 0xFF;
+    }
+    distance = dx;
+    if (distance < 0) {
+        distance = -dx;
+    }
+    innerBucket = distance >= 66;
+    row = (s8)innerBucket;
+    if (distance >= 82) {
+        row = innerBucket + 1;
+    }
+    choices = D_80134FA0[row];
+    return choices[func_80022570() & 15];
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011FD48);
 
