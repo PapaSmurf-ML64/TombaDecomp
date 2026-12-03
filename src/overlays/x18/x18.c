@@ -16,7 +16,75 @@ INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801158DC);
 
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801158F8);
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80115A40);
+extern void *D_8011BDFC[];
+extern volatile u32 D_1F8002D0;
+extern volatile u16 D_801197F0, D_801197F2, D_801197F4, D_801197F6;
+extern volatile u16 D_801197F8, D_801197FA, D_801197FC, D_801197FE;
+
+/* Initialize the sprite, then move it across the screen and wrap its position. */
+void func_80115A40(Obj *obj) {
+    u8 state = obj->unk4;
+    s32 substate;
+    u8 nextSubstate;
+    u16 value;
+    u8 *data = (u8 *)obj;
+
+    switch (state) {
+    case 0:
+        obj->unk4 = state + 1;
+        obj->unkF = 0x40;
+        obj->unkD = 0x81;
+        /* Keep these two stores ahead of the sprite table loads. */
+        *(volatile s16 *)&obj->unk1E = 11;
+        *(volatile s16 *)&obj->unk8 = 0x7C0C;
+        {
+            u8 index = obj->unkC;
+
+            obj->unk3C = D_1F8002D0;
+            obj->unk24 = D_8011BDFC[index];
+        }
+        break;
+    case 1:
+        obj->unk1 = 1;
+        func_80018C40(obj);
+        nextSubstate = obj->unk5;
+        substate = nextSubstate;
+        if (substate == state) {
+            goto move;
+        }
+        if (substate < 2 && substate == 0) {
+            obj->unk5 = nextSubstate + 1;
+            *(u16 *)(data + 0xB4) = D_801197F0;
+            value = D_801197F2;
+            *(u16 *)(data + 0xB8) = 0;
+            *(u16 *)(data + 0xB6) = value;
+            *(u16 *)(data + 0xBC) = D_801197F4;
+            value = D_801197F6;
+            *(u16 *)(data + 0xC0) = 0;
+            *(u16 *)(data + 0xBE) = value;
+            *(u16 *)(data + 0xC4) = D_801197F8;
+            value = D_801197FA;
+            *(u16 *)(data + 0xC8) = 0;
+            *(u16 *)(data + 0xC6) = value;
+            *(u16 *)(data + 0xCC) = D_801197FC;
+            value = D_801197FE;
+            *(u16 *)(data + 0xD0) = 0;
+            *(u16 *)(data + 0xCE) = value;
+        }
+        break;
+    move:
+        obj->x.w += 0xC000;
+        if (obj->x.h.i > 480) {
+            obj->x.h.i = -120;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80115BF0);
 
