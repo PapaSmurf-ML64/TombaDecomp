@@ -622,7 +622,64 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_801231EC);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_801233D8);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_801234AC);
+/* Adjust horizontal speed according to the subtype and motion flags. */
+void func_801234AC(Obj *obj) {
+    switch (obj->unk3) {
+    case 0:
+        switch (obj->unk7C & 3) {
+        case 0:
+            obj->unk80 += 8;
+            if (obj->unk80 > 0x180) {
+                obj->unk80 = 0x180;
+            }
+            break;
+        case 1:
+            goto slow;
+        case 2:
+            obj->unk80 += 8;
+            if (obj->unk80 > 0x80) {
+                obj->unk80 = 0x80;
+            }
+            break;
+        case 3:
+            obj->unk80 -= 8;
+            if (obj->unk80 < 0x40) {
+                obj->unk80 = 0x40;
+            }
+            break;
+        }
+        break;
+    case 1:
+        switch (obj->unk7C & 3) {
+        case 0:
+            obj->unk80 += 8;
+            if (obj->unk80 > 0x280) {
+                obj->unk80 = 0x280;
+            }
+            break;
+        case 1:
+        slow:
+            obj->unk80 -= 8;
+            if (obj->unk80 < 0) {
+                obj->unk80 = 0;
+            }
+            break;
+        case 2:
+            obj->unk80 += 8;
+            if (obj->unk80 > 0x1C0) {
+                obj->unk80 = 0x1C0;
+            }
+            break;
+        case 3:
+            obj->unk80 -= 8;
+            if (obj->unk80 < 0x100) {
+                obj->unk80 = 0x100;
+            }
+            break;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80123690);
 

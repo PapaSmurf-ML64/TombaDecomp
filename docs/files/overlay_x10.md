@@ -10,6 +10,7 @@ Area overlay. Its own code is in `src/overlays/x10/x10.c`; the code shared by al
 | `func_8012E200` | Spawn the configured child and advance the spawner. |
 | `func_8012BE70` | Start the first contact sequence and reset after its child finishes. |
 | `func_8012C008` | Start the second contact sequence and reset after its child finishes. |
+| `func_801234AC` | Adjust horizontal speed by subtype and motion flags. |
 | `func_801202E0` | Run the hit reaction when the object is within the target bounds and radius. |
 | `func_80118334` | Initialize the object bounds by variant, then update or release it. |
 | `func_80117404` | Initialize the sprite and its layer, then update or release it. |
