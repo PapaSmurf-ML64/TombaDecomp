@@ -347,7 +347,83 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011BD20);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011BFF8);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011C360);
+extern u16 (*D_80137EB4[])[8];
+extern void (*D_80137EC0[])(Obj *), (*D_80137ECC[])(Obj *), (*D_80137EDC[])(Obj *);
+
+/* Initialize the configured object and dispatch its update by subtype and variant. */
+void func_8011C360(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0: {
+        volatile u16 *config = D_80137EB4[obj->unk3][obj->unkC];
+        u8 next;
+        u16 velocity;
+
+        obj->unk6C = *config++;
+        obj->unk6E = *config++;
+        obj->unk70 = *config++;
+        obj->unk7C = *config;
+        obj->unk72 = *config++;
+        obj->unkA5 = *config++;
+        obj->unkA6 = *config++;
+        obj->unk2C = *config;
+        /* Keep the state read ahead of the last configuration halfword. */
+        next = *(volatile u8 *)&obj->unk4;
+        velocity = config[1];
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        obj->unk2E = 128;
+        obj->unk20 = 0;
+        obj->unk69 = 0;
+        obj->unk4 = next + 1;
+        obj->unk7E = velocity;
+        break;
+    }
+    case 1: {
+        s32 subtype;
+        void (*update)(Obj *);
+
+        if (!func_80022E44(obj)) {
+            break;
+        }
+        subtype = obj->unk3;
+        if (subtype == state) {
+            goto subtypeOne;
+        }
+        if (subtype >= 2) {
+            goto upperSubtype;
+        }
+        if (subtype == 0) {
+            goto subtypeZero;
+        }
+        break;
+    upperSubtype:
+        if (subtype == 2) {
+            goto subtypeTwo;
+        }
+        break;
+    subtypeZero:
+        update = D_80137EC0[obj->unkC];
+        goto dispatch;
+    subtypeOne:
+        update = D_80137ECC[obj->unkC];
+        goto dispatch;
+    subtypeTwo:
+        update = D_80137EDC[obj->unkC];
+    dispatch:
+        update(obj);
+        break;
+    }
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 /* Move the flags value one step toward 0x80. */
 void func_8011C554(Obj *obj) {

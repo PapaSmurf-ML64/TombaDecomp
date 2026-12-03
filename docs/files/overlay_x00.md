@@ -8,6 +8,7 @@ Area overlay. Its own code is in `src/overlays/x00/x00.c`; the code shared by al
 |---|---|
 | `func_80125354` | Link the target or start the contact reaction according to the hit result. |
 | `func_80125AB4` | Resolve contact with the sloped floor or lower wall. |
+| `func_8011C360` | Initialize the configured object and dispatch by subtype and variant. |
 | `func_80125DA8` | Record the contact when the target lies within the facing-side bounds. |
 | `func_80119E60` | Restart the sprite animation when the player state matches its variant. |
 | `func_8011A530` | Initialize the sprite in two steps, then update or release it. |
