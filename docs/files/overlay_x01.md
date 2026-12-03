@@ -51,5 +51,6 @@ Area overlay. Its own code is in `src/overlays/x01/x01.c`; the code shared by al
 | `func_801185B8` | Initialize the scaled sprite and advance when its animation finishes. |
 | `func_8011B5C4` | Set subtype bounds, update the object, or release it. |
 | `func_8011702C` | Reset vertical speed or apply upward acceleration up to the speed limit. |
+| `func_8013952C` | Enable the area event when the player is in range and presses the required input. |
 
 All other functions in this file are still `INCLUDE_ASM`.

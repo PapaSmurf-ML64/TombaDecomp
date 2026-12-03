@@ -1076,7 +1076,39 @@ void func_80139404(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80139410);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8013952C);
+extern u8 D_8009C213, D_800A5401, D_8009BCAA, D_800A5458;
+
+/* Enable the area event when the player is in range and presses the required input. */
+s32 func_8013952C(Obj *obj) {
+    u32 mode = D_8009C213;
+    s32 success = 0;
+    u16 pressed;
+
+    if (mode == 0) {
+        goto done;
+    }
+    if (mode >= 4) {
+        goto done;
+    }
+    if (D_800A5401 == 0 || (u32)((u16)D_800A53D8[1] - 2733) >= 64 || D_800A53AE < -271) {
+        goto done;
+    }
+    if (obj->unk2C != 0) {
+        success = 1;
+        goto done;
+    }
+    if (D_8009C618 == 1) {
+        pressed = *(u16 *)0x1F8001FC;
+        if (pressed & *(u16 *)0x1F8003C4) {
+            success = 1;
+            D_8009BCAA = 1;
+            D_800A5458 = 1;
+            obj->unk2C = 1;
+        }
+    }
+done:
+    return success;
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80139610);
 
