@@ -492,7 +492,58 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011EE60);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011F0CC);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011F30C);
+extern u8 D_8009C62B;
+extern void func_80022D3C(Obj *, s32);
+
+/* Initialize the interaction and update it when progress permits. */
+void func_8011F30C(u8 *obj) {
+    u8 state = obj[4];
+    u8 substate;
+    u8 *progress;
+
+    switch (state) {
+    case 0:
+        if (!(D_8009C62B & 1)) {
+            obj[4] = 3;
+            break;
+        }
+        obj[4] = state + 1;
+        obj[0] = 2;
+        if (D_8009C1B0 != 0) {
+            obj[5] = 1;
+        } else {
+            obj[5] = 0;
+        }
+        break;
+    case 1:
+        substate = obj[5];
+        if (substate == 0) {
+            substate = obj[6];
+            if (substate == 0) {
+                goto wait;
+            }
+        }
+        if (substate == 1) {
+            goto update;
+        }
+        break;
+    wait:
+        progress = &D_8009C3E9;
+        if (*progress >= 4) {
+            *progress = 5;
+            obj[6]++;
+        }
+        break;
+    update:
+        func_80022D3C((Obj *)obj, 0x90);
+        break;
+    case 2:
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011F43C);
 
