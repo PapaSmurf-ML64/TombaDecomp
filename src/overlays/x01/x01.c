@@ -1075,7 +1075,46 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012F908);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801300FC);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80130284);
+extern s16 func_800436CC(u8 *, s16, s16);
+
+/* Advance the fall and enter the landing state on contact. */
+void func_80130284(Obj *obj) {
+    s32 hit;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unkB6 = 0;
+        obj->unk82 = 0;
+        obj->unk6++;
+        break;
+    case 1:
+        obj->unk8C += 8;
+        if (obj->unk8C > 256) {
+            obj->unk8C = 0;
+            obj->unk6++;
+        }
+        /* Fall through. */
+    case 2:
+        func_80022A50(obj);
+        obj->unk82 += 48;
+        if (obj->unk82 > 1024) {
+            obj->unk82 = 1024;
+        }
+        obj->y.w += obj->unk82 * 256;
+        if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16)) {
+            hit = 1;
+            obj->unk84 = (-*(s16 *)0x1F80027E * 4) & 255;
+        } else {
+            hit = 0;
+        }
+        if (hit) {
+            obj->unk5 = 1;
+            obj->unk6 = 0;
+            obj->unk2E = 1;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801303D4);
 
