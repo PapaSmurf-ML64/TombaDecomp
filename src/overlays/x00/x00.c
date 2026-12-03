@@ -949,7 +949,65 @@ void func_801259DC(Obj *obj, Obj *other) {
     D_1F80019E = 0;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80125AB4);
+extern u8 D_1F8001A4;
+
+/* Resolve contact with the sloped floor or the lower wall. */
+void func_80125AB4(Obj *obj) {
+    s16 z = obj->unk44->h.i;
+
+    if (z > 180) {
+        return;
+    }
+    if (z == 180) {
+        s16 y = obj->y.h.i;
+
+        if (y >= -934) {
+            s16 delta = obj->unk40->h.i - 3126;
+
+            if (delta >= 0) {
+                s32 slope = -132 * delta / 138;
+
+                if ((s16)slope - 803 < y) {
+                    u8 flags = obj->unk0;
+
+                    obj->y.h.i = slope - 803;
+                    obj->y.h.frac = 0;
+                    obj->unk7E = 0;
+                    if (flags & 2) {
+                        obj->unkBE = 9;
+                        obj->unkB0 = -2;
+                        obj->unk69 = 1;
+                        return;
+                    }
+                    if (D_1F8001A4) {
+                        return;
+                    }
+                    obj->unk0 = 2;
+                    obj->unk2E = 1;
+                    obj->unk4 = 2;
+                    obj->unk5 = 0;
+                    obj->unk6 = 0;
+                    func_800505B0((u8 *)obj, 1);
+                }
+            }
+        }
+    }
+    if (obj->unk44->h.i < 91) {
+        Fix32 *x = obj->unk40;
+
+        if (x->h.i >= 3125 && (u16)(-575 - obj->y.h.i) < 251) {
+            x->h.i = 3125;
+            if (!(obj->unk0 & 2) && !D_1F8001A4) {
+                obj->unk0 = 2;
+                obj->unk2E = 1;
+                obj->unk4 = 2;
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+                func_800505B0((u8 *)obj, 1);
+            }
+        }
+    }
+}
 
 extern s32 func_80059514(u8 *, u8 *);
 extern s16 D_1F8003BC;
