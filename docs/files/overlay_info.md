@@ -22,6 +22,7 @@ row width D_800A39D8.
 | func_800ED800 | matched | Open the dialogue on contact, wait for it to finish, and restore player control. |
 | func_800ED30C | matched | Start the animation and process the object’s progress trigger. |
 | func_800E76F8 | matched | Start the special animation in substate zero and advance active animations. |
+| func_800E7780 | matched | Set up the sprite and update its animation by substate. |
 | func_800EBD5C | matched | map cell flag check |
 | func_800EBDD8 | matched | start stored animation |
 | func_800EBE28 | matched | animate wrapper |

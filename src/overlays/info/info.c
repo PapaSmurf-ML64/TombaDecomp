@@ -72,7 +72,89 @@ void func_800E76F8(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E7780);
+typedef struct InfoSpriteType {
+    u16 layer, palette;
+    s16 model, pad;
+    void **animations;
+} InfoSpriteType;
+
+extern InfoSpriteType D_800EDAB8[];
+extern u8 D_8009C15C, D_8009C120;
+
+/* Set up the sprite and update its animation according to its substate. */
+void func_800E7780(Obj *obj) {
+    u8 state = obj->unk4;
+    s32 selection = 1;
+
+    switch (state) {
+    case 0: {
+        s32 frame = obj->unk76;
+
+        obj->unk1E = D_800EDAB8[obj->unk3].layer;
+        obj->unk8 = D_800EDAB8[obj->unk3].palette;
+        obj->unk3C = D_1F8002C8[D_800EDAB8[obj->unk3].model];
+        obj->unk24 = D_800EDAB8[obj->unk3].animations[obj->unk74];
+        func_80022A24(obj, frame);
+        *(volatile s32 *)&obj->unk8C = 0;
+        obj->unkA = 13;
+        obj->unkD = 0;
+        if (D_8009C15C == 0xFF) {
+            s32 variant;
+            s32 expected;
+
+            if (D_8009C120 == selection) {
+                variant = obj->unkC;
+                if (variant == 0x1C) {
+                    goto palette;
+                }
+                expected = 0x22;
+                goto checkVariant;
+            }
+            variant = obj->unkC;
+            if (variant == 0x23) {
+                goto palette;
+            }
+            expected = 0x29;
+        checkVariant:
+            if (variant == expected) {
+            palette:
+                obj->unk8 = 0x7F88;
+            }
+        }
+        obj->unk4++;
+        break;
+    }
+    case 1: {
+        s32 substate = obj->unk5;
+
+        if (substate >= 6) {
+            return;
+        }
+        if ((u8)substate > 0) {
+            goto update;
+        }
+        if (substate != 0) {
+            return;
+        }
+        if (obj->unkC == 0x23) {
+            func_80022C08(obj, 0x6C);
+        } else {
+        update:
+            func_80022E44(obj);
+        }
+        if (obj->unk1) {
+            func_80022A50(obj);
+        }
+        break;
+    }
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E79A4);
 
