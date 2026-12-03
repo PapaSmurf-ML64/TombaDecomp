@@ -42,6 +42,8 @@ func_800FCE30, func_800FCE60, func_800FDB1C, func_800FDB28.
 
 - func_800E8994 spawns a type-0x3A child at the parent position and one layer above it.
 - func_800FC524 moves the player during the event and restores control when its timer expires.
+- func_800EF7C0 and func_800F5D5C initialize, update the selection highlight, and release character objects.
+- func_800F598C initializes character bounds, animation, and the mode-specific palette.
 
 ## Not matched
 - func_800EA86C, func_800EA9B8 and similar: still split fragments of a

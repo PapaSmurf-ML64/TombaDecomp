@@ -903,7 +903,52 @@ void func_800EF75C(Obj *obj) {
     func_80018C40(obj);
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EF7C0);
+/* Initialize the character, update its selection highlight, or release it. */
+void func_800EF7C0(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        obj->unk1E = D_800FDDC4[obj->unk3].unk1E;
+        *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDDC4[obj->unk3].idx];
+        obj->unkD = 1;
+        obj->unk24 = D_800FDDC4[obj->unk3].anims[obj->unkB4];
+        func_800229FC(obj);
+        obj->unk8C = 0;
+        if (obj->unkB6 != 0) {
+            obj->unk6B = 0;
+            obj->unk8 = 0x7F48;
+        } else {
+            obj->unk6B = 0x80;
+            obj->unk8 = 0x7FC8;
+        }
+        *(s8 *)&obj->unkF = -0xC;
+        obj->unk1C |= 0x80;
+        obj->unk4++;
+        break;
+    case 1:
+        if (D_800A5403 != 0) {
+            if (D_800A5403 == (u8)obj->unkB6) {
+                obj->unk6B = 0x80;
+            } else {
+                obj->unk6B = 0;
+            }
+        } else if (obj->unkB6 != 0) {
+            obj->unk6B = 0;
+        } else {
+            obj->unk6B = 0x80;
+        }
+        obj->unk1 = 1;
+        func_80018C40(obj);
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 extern STypeAttr D_800FDDD0[];
 
@@ -1556,7 +1601,48 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F51D4);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F57B4);
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F598C);
+extern SBoxAttr D_800FDFF4[];
+extern u8 D_8009C1BE;
+
+/* Initialize the character object and choose its palette from its mode and progress. */
+void func_800F598C(Obj *obj) {
+    u8 state, flags;
+
+    obj->unk6C = D_800FDFF4[obj->unk3].box[0];
+    obj->unk6E = D_800FDFF4[obj->unk3].box[1];
+    obj->unk70 = D_800FDFF4[obj->unk3].box[2];
+    obj->unk72 = D_800FDFF4[obj->unk3].box[3];
+    obj->unk1E = D_800FDFF4[obj->unk3].unk1E;
+    obj->unk3C = D_1F8002C8[D_800FDFF4[obj->unk3].idx];
+    obj->unk24 = D_800FDFF4[obj->unk3].anims[obj->unkB4];
+    func_800229FC(obj);
+    obj->unk8C = 0;
+    obj->unkD = 0;
+    if (obj->unkB6 != 0) {
+        obj->unk6B = 0;
+    } else {
+        obj->unk6B = 0x80;
+    }
+    switch (obj->unkBA) {
+    case 8:
+        obj->unkD = 1;
+        /* Keep the palette store ahead of the progress flag load. */
+        *(volatile s16 *)&obj->unk8 = 0x7F48;
+        if (D_8009C1BE == 0xFF) {
+            obj->unk4 = 2;
+        }
+        break;
+    case 9:
+        obj->unkD = 1;
+        obj->unk8 = 0x7B93;
+        break;
+    }
+    state = *(volatile u8 *)&obj->unk4;
+    flags = obj->unk1C;
+    state++;
+    obj->unk1C = flags | 0x80;
+    obj->unk4 = state;
+}
 
 /* Object task: 0 = init (func_800F598C), 1 = animate + update (func_800F57B4),
    2 = advance, 3 = free (func_8001872C). */
@@ -1620,7 +1706,52 @@ void func_800F5CF8(Obj *obj) {
     func_80018C40(obj);
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F5D5C);
+/* Initialize the character, update its selection highlight, or release it. */
+void func_800F5D5C(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        obj->unk1E = D_800FE054[obj->unk3].unk1E;
+        *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FE054[obj->unk3].idx];
+        obj->unkD = 1;
+        obj->unk24 = D_800FE054[obj->unk3].anims[obj->unkB4];
+        func_800229FC(obj);
+        obj->unk8C = 0;
+        if (obj->unkB6 != 0) {
+            obj->unk6B = 0;
+            obj->unk8 = 0x7F48;
+        } else {
+            obj->unk6B = 0x80;
+            obj->unk8 = 0x7FC8;
+        }
+        *(s8 *)&obj->unkF = -0xC;
+        obj->unk1C |= 0x80;
+        obj->unk4++;
+        break;
+    case 1:
+        if (D_800A5403 != 0) {
+            if (D_800A5403 == (u8)obj->unkB6) {
+                obj->unk6B = 0x80;
+            } else {
+                obj->unk6B = 0;
+            }
+        } else if (obj->unkB6 != 0) {
+            obj->unk6B = 0;
+        } else {
+            obj->unk6B = 0x80;
+        }
+        obj->unk1 = 1;
+        func_80018C40(obj);
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F5F20);
 
