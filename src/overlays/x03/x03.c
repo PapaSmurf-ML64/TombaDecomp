@@ -85,7 +85,35 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80118148);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011828C);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011845C);
+extern void *D_8013827C[];
+
+/* Initialize the subtype animation, update the sprite, or release it. */
+void func_8011845C(u8 *obj) {
+    u8 state = obj[4];
+    u8 index;
+    u32 model;
+
+    switch (state) {
+    case 0:
+        obj[4] = state + 1;
+        *(s16 *)(obj + 0x1E) = 9;
+        index = obj[0xC];
+        obj[0xD] = 0;
+        model = *(u32 *)0x1F8002D4;
+        *(u32 *)(obj + 0x3C) = model;
+        *(void **)(obj + 0x24) = D_8013827C[index];
+        func_800229FC((Obj *)obj);
+        break;
+    case 1:
+        func_80022E44(obj);
+        break;
+    case 2:
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80118514);
 
