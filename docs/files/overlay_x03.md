@@ -64,5 +64,6 @@ Area overlay. Its own code is in `src/overlays/x03/x03.c`; the code shared by al
 | `func_80132F2C` | Run the event countdown and clear its flags when the task ends. |
 | `func_8011FC48` | Pick a random entry from a table based on distance from the camera. |
 | `func_8011E858` | Start the contact reaction when the objects overlap and contact is enabled. |
+| `func_8012CC64` | Run the timed animation and select the next delay. |
 
 All other functions in this file are still `INCLUDE_ASM`.

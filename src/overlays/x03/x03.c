@@ -1078,7 +1078,51 @@ s32 func_8012C9BC(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012CA90);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012CC64);
+extern void *D_80139ABC;
+extern u16 D_8007D988[], D_80135190[];
+extern void func_80022474(Obj *);
+
+/* Run the timed animation and select the next delay. */
+void func_8012CC64(Obj *obj) {
+    u8 phase;
+    s16 timer;
+
+    switch (obj->unk6) {
+    case 0:
+        if (--obj->unk20 != -1) {
+            break;
+        }
+        obj->unk0 = 3;
+        obj->unk20 = 120;
+        *(s16 *)&obj->unkAC = 28;
+        obj->unk6++;
+        goto animate;
+    case 1:
+        obj->unkA7 += 2;
+        obj->y.w += (s16)(D_8007D988[obj->unkA7] * 4);
+        func_80022A50(obj);
+        if (--obj->unk20 != -1) {
+            break;
+        }
+        phase = obj->unk5;
+        obj->unk0 = 1;
+        obj->unk6 = 0;
+        obj->unk5 = phase + 1;
+        func_80022474(obj);
+        timer = D_80135190[func_80022570() & 15];
+        obj->unk20 = timer;
+        if (timer == 0) {
+            obj->unkB4 = 0;
+        } else {
+            obj->unkB4 = 1;
+        }
+        *(s16 *)&obj->unkAC = 28;
+    animate:
+        obj->unk24 = D_80139ABC;
+        func_800229FC(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012CDB8);
 
