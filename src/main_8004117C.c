@@ -573,9 +573,73 @@ void func_8004D1A0(u8 *o) {
     func_80026694(PTR(o, 0xA0), D_1F8001E0 + 0x10 + (s8)o[0xF] * 4, o, o[0xA4]);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004D2A8);
+/* Render the model with its rotation axes selected by the frame parity. */
+void func_8004D2A8(u8 *obj) {
+    GteSVec *position;
+    GteMatrix *matrix;
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004D448);
+    func_80024AEC(&D_1F800020);
+    switch (D_1F8001C8 & 1) {
+    case 0:
+        D_1F800060.x = *(s32 *)(obj + 0x84);
+        D_1F800060.y = *(s32 *)(obj + 0x88);
+        D_1F800060.z = *(s32 *)(obj + 0x8C);
+        break;
+    case 1:
+        D_1F800060.x = *(s32 *)(obj + 0x8C);
+        D_1F800060.y = *(s32 *)(obj + 0x88);
+        D_1F800060.z = *(s32 *)(obj + 0x84);
+        break;
+    }
+    RotMatrix(&D_1F800060, &D_1F800020);
+    position = &D_1F800068;
+    position->x = A16(obj, 0x12);
+    matrix = &D_1F800000;
+    D_1F800068.y = A16(obj, 0x16);
+    D_1F800068.z = A16(obj, 0x1A);
+    MulMatrix0(&D_1F8000C0.mat, &D_1F800020, matrix);
+    ApplyRotMatrix(position, matrix->t);
+    matrix->t[0] += D_1F8000C0.mat.t[0];
+    D_1F800000.t[1] += D_1F8000C0.mat.t[1];
+    D_1F800000.t[2] += D_1F8000C0.mat.t[2];
+    SetRotMatrix(matrix);
+    SetTransMatrix(matrix);
+    func_80026694(PTR(obj, 0xA0), D_1F8001E0 + 0x10 + (s8)obj[0xF] * 4, obj, obj[0xA4]);
+}
+
+/* Render the animated model with its rotation axes selected by the frame parity. */
+void func_8004D448(u8 *obj) {
+    GteSVec *position;
+    GteMatrix *matrix;
+
+    func_80024AEC(&D_1F800020);
+    switch (D_1F8001C8 & 1) {
+    case 0:
+        D_1F800060.x = *(s32 *)(obj + 0x84);
+        D_1F800060.y = *(s32 *)(obj + 0x88);
+        D_1F800060.z = *(s32 *)(obj + 0x8C);
+        break;
+    case 1:
+        D_1F800060.x = *(s32 *)(obj + 0x8C);
+        D_1F800060.y = *(s32 *)(obj + 0x88);
+        D_1F800060.z = *(s32 *)(obj + 0x84);
+        break;
+    }
+    RotMatrix(&D_1F800060, &D_1F800020);
+    position = &D_1F800068;
+    position->x = A16(obj, 0x12);
+    matrix = &D_1F800000;
+    D_1F800068.y = A16(obj, 0x16);
+    D_1F800068.z = A16(obj, 0x1A);
+    MulMatrix0(&D_1F8000C0.mat, &D_1F800020, matrix);
+    ApplyRotMatrix(position, matrix->t);
+    matrix->t[0] += D_1F8000C0.mat.t[0];
+    D_1F800000.t[1] += D_1F8000C0.mat.t[1];
+    D_1F800000.t[2] += D_1F8000C0.mat.t[2];
+    SetRotMatrix(matrix);
+    SetTransMatrix(matrix);
+    func_80026E48(PTR(obj, 0xA0), D_1F8001E0 + 0x10 + (s8)obj[0xF] * 4, obj, PTR(obj, 0xA8), obj[0xA4]);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004D5F0);
 
