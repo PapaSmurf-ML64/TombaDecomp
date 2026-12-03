@@ -56,5 +56,6 @@ Area overlay. Its own code is in `src/overlays/x01/x01.c`; the code shared by al
 | `func_80137F84` | Initialize the sprite and advance its state when the animation ends. |
 | `func_8011E4F8` | Set the subtype animation and collision bounds, then update or release the sprite. |
 | `func_8011B4A8` | Initialize collision bounds and update the sprite while its progress flags permit. |
+| `func_80138E64` | Arm the area event when the player is near its target and presses the required input. |
 
 All other functions in this file are still `INCLUDE_ASM`.

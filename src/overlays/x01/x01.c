@@ -1209,7 +1209,56 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80138C4C);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80138DB8);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80138E64);
+typedef struct {
+    u8 pad[0x1C];
+    Obj *target;
+    u32 pad20;
+    u16 armed;
+} X01Trigger;
+
+extern u8 D_8009C11A, D_800A5401, D_8009BCAA, D_800A5458;
+
+/* Arm the area event when the player is near its target and presses the required input. */
+s32 func_80138E64(X01Trigger *trigger) {
+    u32 mode = D_8009C11A;
+    Obj *target = trigger->target;
+    s32 success = 0;
+    u8 phase;
+    u16 pressed;
+
+    if (mode >= 2) {
+        return 0;
+    }
+    if (D_8009BCEC & 0x100) {
+        goto done;
+    }
+    phase = D_800A539C;
+    if (phase != 1 || D_800A5401 == 0) {
+        goto done;
+    }
+    if ((u16)(D_800A53AE + 1290) >= 16) {
+        goto done;
+    }
+    if ((u16)(D_800A53D8[1] - target->unk40->h.i + 48) >= 96) {
+        goto done;
+    }
+    if (trigger->armed) {
+        success = 1;
+    } else {
+        if (D_8009C618 != phase) {
+            goto done;
+        }
+        pressed = *(u16 *)0x1F8001FC;
+        if (pressed & *(u16 *)0x1F8003C4) {
+            success = 1;
+            trigger->armed = 1;
+            D_8009BCAA = 1;
+            D_800A5458 = 1;
+        }
+    }
+done:
+    return success;
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80138F88);
 
@@ -1220,7 +1269,7 @@ void func_80139404(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80139410);
 
-extern u8 D_8009C213, D_800A5401, D_8009BCAA, D_800A5458;
+extern u8 D_8009C213;
 
 /* Enable the area event when the player is in range and presses the required input. */
 s32 func_8013952C(Obj *obj) {
