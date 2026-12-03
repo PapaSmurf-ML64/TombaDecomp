@@ -465,7 +465,46 @@ void func_8011E7C4(Obj *obj, Obj *other) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011E858);
+extern void func_800505B0(u8 *, u8);
+
+/* Start the contact reaction when the objects overlap and contact is enabled. */
+void func_8011E858(Obj *obj, Obj *other) {
+    s32 dx;
+    s32 dy;
+    s32 left;
+    s32 top;
+    s32 x;
+    s32 otherX;
+
+    if (obj->unk0 & 2) {
+        return;
+    }
+    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 45) > 90) {
+        return;
+    }
+    dx = (u16)obj->unk40->h.i - (u16)other->unk40->h.i;
+    left = (u16)other->unk6C + (u16)obj->unk6C;
+    if ((u16)(dx + left) > other->unk6E + obj->unk6E) {
+        return;
+    }
+    dy = (u16)obj->y.h.i - (u16)other->y.h.i;
+    top = (u16)other->unk70 + (u16)obj->unk70;
+    if ((u16)(dy + top) > obj->unk72 + other->unk72) {
+        return;
+    }
+    if (*(u8 *)0x1F8001A4 == 0) {
+        obj->unk0 = 2;
+        otherX = other->unk40->h.i;
+        x = obj->unk40->h.i;
+        obj->unk4 = 2;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        obj->unkD1 = 1;
+        obj->unk2E = x < otherX;
+        func_800505B0((u8 *)obj, 2);
+        *(s16 *)0x1F80019E = 0;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011E984);
 
