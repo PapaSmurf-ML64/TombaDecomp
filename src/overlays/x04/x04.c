@@ -203,7 +203,32 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011C914);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011CB24);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011CB48);
+typedef struct {
+    s16 x, y, width, height;
+} X04ImageRect;
+
+extern u8 D_801301AC[], D_801301B4[], D_8012FFCC[];
+extern void LoadImage(X04ImageRect *, void *);
+
+/* Advance the timed image sequence and upload its next frame. */
+void func_8011CB48(Obj *obj) {
+    X04ImageRect rect;
+    u8 frame;
+
+    if (--obj->unk22 != -1) {
+        return;
+    }
+    if (++obj->unk6B >= 7) {
+        obj->unk6B = 0;
+    }
+    frame = obj->unk6B;
+    obj->unk22 = D_801301AC[frame];
+    rect.x = 208;
+    rect.y = 480;
+    rect.width = 16;
+    rect.height = 5;
+    LoadImage(&rect, D_8012FFCC + D_801301B4[frame] * 160);
+}
 
 extern Obj *D_8009E454;
 extern u16 D_8009BCEA;
@@ -681,11 +706,38 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_801275B4);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012791C);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80128444);
+extern u8 D_8009C18A, D_8009BCA8, D_8009BCA9, D_8009BCF8, D_8009C1A5;
+
+/* Select an event substate from progress and contact. */
+void func_80128444(Obj *obj) {
+    u8 progress;
+    u8 contact;
+
+    if (D_8009C18A == 0) {
+        return;
+    }
+    if (D_8009BCA8 != 0 && D_8009BCA9 == 0x94) {
+        obj->unk5 = 2;
+        obj->unk6 = 0;
+    }
+    if (D_800A53AE >= -168 && D_8009BCF8 != 1) {
+        progress = D_8009C1A5;
+        if (progress != 0 && progress != 0xFF) {
+            obj->unk5 = 3;
+            obj->unk6 = 0;
+        }
+    }
+    contact = obj->unk68;
+    if (contact != 0) {
+        obj->unk2E = contact & 1;
+        obj->unk5 = 1;
+        obj->unk6 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80128500);
 
-extern u8 D_8009C18A, D_800A53A7[];
+extern u8 D_800A53A7[];
 extern SBoxAttr D_8013041C[];
 
 /* Initialize the object when the progress flag is set, then advance its state. */

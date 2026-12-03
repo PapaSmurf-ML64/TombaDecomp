@@ -67,5 +67,7 @@ Area overlay. Its own code is in `src/overlays/x04/x04.c`; the code shared by al
 | `func_8012DA00` | Spawn a type-0x32 object when the progress flag is set and advance the spawner. |
 | `func_8012F460` | Initialize collision bounds, model and animation from the subtype table. |
 | `func_8012DC00` | Spawn a type-0x32 object when the progress flag is clear and advance the spawner. |
+| `func_80128444` | Select an event substate from progress and contact. |
+| `func_8011CB48` | Advance the timed image sequence and upload its next frame. |
 
 All other functions in this file are still `INCLUDE_ASM`.
