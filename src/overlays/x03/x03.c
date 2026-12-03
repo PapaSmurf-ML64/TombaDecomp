@@ -351,7 +351,41 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011D9CC);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011DA00);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011DE38);
+extern void func_800EDEBC(Obj *, s32);
+extern void func_800FB38C(Obj *);
+
+/* Start the action, advance after a countdown, and rotate according to facing. */
+void func_8011DE38(Obj *obj) {
+    s32 angle;
+
+    switch (obj->unk6) {
+    case 0:
+        func_800EDEBC(obj, 0x37);
+        obj->unk20 = 8;
+        func_800FB38C(obj);
+        break;
+    case 2:
+        if (--obj->unk20 <= 0) {
+            func_800EDEBC(obj, 0x10);
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        angle = obj->unk8C;
+        {
+            s32 next;
+
+            if (!(obj->unk2E & 1)) {
+                next = angle - 16;
+            } else {
+                next = angle + 16;
+            }
+            angle = next;
+        }
+        obj->unk8C = angle & 255;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011DF10);
 
