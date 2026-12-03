@@ -35,7 +35,24 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80116FFC);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011700C);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011702C);
+/* Reset vertical speed or apply upward acceleration up to the speed limit. */
+void func_8011702C(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        obj->unk7E = 0;
+        obj->unk5++;
+        break;
+    case 1:
+        break;
+    case 2:
+        obj->y.w += obj->unk7E * 256;
+        obj->unk7E -= 48;
+        if (obj->unk7E < -1920) {
+            obj->unk7E = -1920;
+        }
+        break;
+    }
+}
 
 /* Position the object relative to its parent. */
 void func_801170C0(Obj *obj) {
