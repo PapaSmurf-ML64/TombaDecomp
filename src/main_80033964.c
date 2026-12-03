@@ -465,8 +465,22 @@ void func_800384F0(u8 *obj, s32 animation) {
 }
 
 
-/* NONMATCHING notes: csqrt((|dx|^2+|dy|^2)<<12)<<4>>16 distance to player (unk40->unk2, pos.y); GCC keeps obj in a1 and dx in a0, original obj a0/dx v0; best 26/33 via local copy of obj. */
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80038570);
+extern s32 csqrt(s32);
+
+extern s32 abs(s32);
+
+/* Calculate the distance to the player in the horizontal and vertical plane. */
+s16 func_80038570(Obj *obj) {
+    s32 dx = obj->unk40->h.i - D_800A53D8[1];
+    s32 dy;
+    s32 horizontal;
+
+    dx = abs(dx);
+    horizontal = dx * dx;
+    dy = obj->y.h.i - D_800A53AE;
+    dy = abs(dy);
+    return (s16)(csqrt((horizontal + dy * dy) * 4096) >> 12);
+}
 
 /* Identical copy of func_80034AB8 (window setup for another object type). */
 void func_800385EC(u8 *o) {
