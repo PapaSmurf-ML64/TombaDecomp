@@ -263,7 +263,51 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011B0D4);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011B1CC);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011B4A8);
+extern u16 D_8013B7BC, D_8013B7BE, D_8013B7C0, D_8013B7C2;
+extern u8 D_8009C1B0, D_8009C3E9;
+
+extern void func_80022C08(Obj *, s32);
+
+/* Initialize collision bounds and update the sprite while its progress flags permit. */
+void func_8011B4A8(u8 *obj) {
+    u8 state = obj[4];
+    s16 left;
+    s16 top;
+    u16 height;
+
+    switch (state) {
+    case 0:
+        left = -D_8013B7BC;
+        *(s16 *)(obj + 0x6C) = left;
+        *(s16 *)(obj + 0x6E) = left + D_8013B7BE;
+        top = -D_8013B7C0;
+        *(s16 *)(obj + 0x70) = top;
+        height = D_8013B7C2;
+        *(s32 *)(obj + 0x84) = 0;
+        *(s32 *)(obj + 0x88) = 0;
+        *(s32 *)(obj + 0x8C) = 0;
+        *(s16 *)(obj + 0x72) = top + height;
+        if (D_8009C1B0 != 0) {
+            goto close;
+        }
+        obj[4] = 1;
+        break;
+    case 1:
+        if (D_8009C3E9 >= 4) {
+        close:
+            obj[4] = 3;
+        } else {
+            func_80022C08((Obj *)obj, 0x92);
+        }
+        break;
+    case 2:
+        obj[4] = state + 1;
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 /* Set subtype bounds, update the object, or release it. */
 void func_8011B5C4(Obj *obj) {
@@ -380,7 +424,6 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011DE38);
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011E210);
 
 extern void *D_8013D960[];
-extern void func_80022C08(Obj *, s32);
 
 /* Set the subtype animation and collision bounds, then update or release the sprite. */
 void func_8011E4F8(u8 *obj) {
