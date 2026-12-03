@@ -85,7 +85,72 @@ INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011606C);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_801160A0);
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80116210);
+extern u16 D_8009BCCA;
+extern u16 D_80124EB4[];
+extern s8 *D_80124F44[];
+extern u8 D_80129558[];
+
+/* Initialize the sprite, then animate it at its parent's table-selected offset. */
+void func_80116210(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0: {
+        volatile u16 *area = &D_8009BCCA;
+        u16 palette;
+        u8 currentState;
+        u32 model;
+
+        *(volatile s16 *)&obj->unk1E = 1;
+        *(volatile u8 *)&obj->unkD = 0x81;
+        palette = D_80124EB4[*area];
+        *(volatile u16 *)&obj->unk2E = 0;
+        obj->unk24 = D_80129558;
+        *(volatile s16 *)&obj->unk8 = (palette << 6) | 11;
+        /* Keep the offset table lookup ahead of the state and model loads. */
+        *(Obj *volatile *)&obj->unk94 = (Obj *)D_80124F44[*area];
+        currentState = obj->unk4;
+        model = *(u32 *)0x1F8002DC;
+        obj->unk4 = currentState + 1;
+        obj->unk3C = model;
+        func_800229FC(obj);
+        obj->unk20 = 9;
+        break;
+    }
+    case 1:
+        switch (obj->unk5) {
+        case 0:
+            if (--obj->unk20 == -1) {
+                obj->unk5++;
+            }
+            break;
+        case 1: {
+            Obj *parent = obj->unk90;
+            s8 *offset = (s8 *)obj->unk94 + (parent->unkB8 & 0xE);
+
+            obj->x.h.i = parent->x.h.i + offset[0];
+            {
+                s32 dy = *(volatile s8 *)(offset + 1);
+                u16 parentY = parent->y.h.i;
+
+                obj->y.h.i = dy + parentY;
+            }
+            if (func_80022A50(obj)) {
+                obj->unk4++;
+            }
+            func_80022E44(obj);
+            break;
+        }
+        }
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_801163EC);
 
