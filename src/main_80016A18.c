@@ -857,7 +857,46 @@ void func_80018E58(void)
 
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80018F04);
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80019020);
+extern s32 OpenEvent(u32 event, s32 spec, s32 mode, void (*callback)(void));
+extern void InitCARD(s32 mode);
+extern void StartCARD(void);
+extern void _bu_init(void);
+extern s32 EnableEvent(s32 event);
+
+extern s32 D_8009E474;
+extern s32 D_8009E478;
+extern s32 D_8009E47C;
+extern s32 D_8009E480;
+extern s32 D_8009E45C;
+extern s32 D_8009E460;
+extern s32 D_8009E464;
+extern s32 D_8009E468;
+
+/* Initialize the memory card driver and enable its BIOS events. */
+void func_80019020(void) {
+    EnterCriticalSection();
+    D_8009E474 = OpenEvent(0xF4000001, 0x4, 0x2000, NULL);
+    D_8009E478 = OpenEvent(0xF4000001, 0x8000, 0x2000, NULL);
+    D_8009E47C = OpenEvent(0xF4000001, 0x100, 0x2000, NULL);
+    D_8009E480 = OpenEvent(0xF4000001, 0x2000, 0x2000, NULL);
+    D_8009E45C = OpenEvent(0xF0000011, 0x4, 0x2000, NULL);
+    D_8009E460 = OpenEvent(0xF0000011, 0x8000, 0x2000, NULL);
+    D_8009E464 = OpenEvent(0xF0000011, 0x100, 0x2000, NULL);
+    D_8009E468 = OpenEvent(0xF0000011, 0x2000, 0x2000, NULL);
+    InitCARD(0);
+    ExitCriticalSection();
+    StartCARD();
+    _bu_init();
+
+    EnableEvent(D_8009E474);
+    EnableEvent(D_8009E478);
+    EnableEvent(D_8009E47C);
+    EnableEvent(D_8009E480);
+    EnableEvent(D_8009E45C);
+    EnableEvent(D_8009E460);
+    EnableEvent(D_8009E464);
+    EnableEvent(D_8009E468);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_800191E0);
 
