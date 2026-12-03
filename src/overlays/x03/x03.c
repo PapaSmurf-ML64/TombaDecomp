@@ -943,7 +943,34 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012C75C);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012C868);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012C9BC);
+/* Test facing and probe ahead at the current height and four units above. */
+s32 func_8012C9BC(Obj *obj) {
+    u8 flags = obj->unk9D;
+    s16 facing;
+    s32 step;
+    u8 *record;
+    s16 x;
+    s16 y;
+
+    if ((flags & 2) && obj->unk2E == (flags & 1)) {
+        return 1;
+    }
+    facing = obj->unk2E;
+    step = 14;
+    if (facing & 1) {
+        step = -14;
+    }
+    x = obj->unk40->h.i + step;
+    y = obj->y.h.i;
+    if (!func_80043AB0((u8 *)obj, x, y, facing)) {
+        record = (u8 *)obj;
+        y = obj->y.h.i - 4;
+        facing = obj->unk2E;
+        x = obj->unk40->h.i + step;
+            return func_80043AB0(record, x, y, facing) != 0;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012CA90);
 
