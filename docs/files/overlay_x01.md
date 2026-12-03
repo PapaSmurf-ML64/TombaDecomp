@@ -52,5 +52,6 @@ Area overlay. Its own code is in `src/overlays/x01/x01.c`; the code shared by al
 | `func_8011B5C4` | Set subtype bounds, update the object, or release it. |
 | `func_8011702C` | Reset vertical speed or apply upward acceleration up to the speed limit. |
 | `func_8013952C` | Enable the area event when the player is in range and presses the required input. |
+| `func_801319D0` | Spawn the seven indexed objects, advancing the offset table on each successful allocation. |
 
 All other functions in this file are still `INCLUDE_ASM`.

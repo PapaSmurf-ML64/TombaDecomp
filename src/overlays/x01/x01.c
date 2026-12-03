@@ -954,7 +954,33 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80130D00);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80130FDC);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801319D0);
+extern s16 D_8013BCDC[];
+
+/* Spawn the seven indexed objects, advancing the offset table on each successful allocation. */
+void func_801319D0(x, y, z)
+    s16 x;
+    s16 y;
+    s16 z;
+{
+    s16 *offsets = D_8013BCDC;
+    s32 i = 0;
+
+    for (; i < 7; i++) {
+        Obj *obj = func_800183E4();
+        if (obj != NULL) {
+            s32 offset;
+
+            obj->unk0 = 2;
+            obj->unk2 = 0x21;
+            obj->unk3 = i;
+            offset = *offsets++;
+            obj->unk40->w = (x + offset) * 65536;
+            offset = *offsets++;
+            obj->y.w = (y + offset) * 65536;
+            obj->unk44->w = z * 65536;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80131A98);
 
