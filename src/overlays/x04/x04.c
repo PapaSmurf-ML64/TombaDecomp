@@ -1171,7 +1171,32 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012D3D8);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012D4B4);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012D6FC);
+extern u8 D_800A543A, D_8009C143, D_8009C441, D_8009C13F, D_8009C442;
+
+/* Select an event substate from the player position and progress flags. */
+void func_8012D6FC(Obj *obj) {
+    if (D_800A543A != 1) {
+        return;
+    }
+    if ((u32)((u16)D_800A53D8[1] - 880) < 40 && D_800A53AE == -470) {
+        if (D_8009C143 == 0) {
+            obj->unk5 = 1;
+            obj->unk6 = 0;
+        } else if (D_8009C441 != 0) {
+            obj->unk5 = 1;
+            obj->unk6 = 2;
+        }
+    }
+    if ((u32)((u16)D_800A53D8[1] - 968) < 40 && D_800A53AE == -740) {
+        if (D_8009C13F == 0) {
+            obj->unk5 = 2;
+            obj->unk6 = 0;
+        } else if (D_8009C442 != 0) {
+            obj->unk5 = 2;
+            obj->unk6 = 2;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012D804);
 
