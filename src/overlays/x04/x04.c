@@ -1256,7 +1256,42 @@ void func_8012DACC(Obj *obj) {
     obj->unk4 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012DAD8);
+/* Spawn a child in the starting state when the progress flag is set. */
+void func_8012DAD8(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        if (D_8009C18A) {
+            u8 *child = func_80018354();
+
+            if (child != NULL) {
+                child[0] = 3;
+                child[2] = 0x32;
+                *(u16 *)(child + 0x2E) = D_801306E4;
+                child[3] = D_801306E6;
+                child[0xC] = D_801306E8;
+                *(u16 *)(child + 0x12) = D_801306EA;
+                *(u16 *)(child + 0x16) = D_801306EC;
+                *(u16 *)(child + 0x1A) = D_801306EE;
+            }
+        }
+        {
+            u8 state = obj->unk4;
+
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            obj->unk4 = state + 1;
+        }
+        break;
+    case 1:
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
 
 /* Keep the default halfword loads interleaved with the child stores. */
 extern volatile u16 D_801306F4, D_801306F6, D_801306F8, D_801306FA, D_801306FC, D_801306FE;
