@@ -527,7 +527,47 @@ s32 func_80020EEC(command, argument)
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020FAC);
+extern s16 D_8009E430, D_8009B07C;
+extern void SsSeqStop(s16);
+extern void SsSeqClose(s16);
+
+/* Stop active sequences, reset voice bookkeeping, and key off all SPU voices. */
+void func_80020FAC(void) {
+    s32 voice;
+    s16 *ids;
+    s16 *levels;
+    s16 initialLevel;
+    s16 unusedId;
+
+    if (D_800A2790 != -1) {
+        SsSeqStop(D_800A2790);
+        SsSeqClose(D_800A2790);
+        D_800A2790 = -1;
+    }
+    if (D_8009E430 != -1) {
+        SsSeqStop(D_8009E430);
+        SsSeqClose(D_8009E430);
+        D_8009E430 = -1;
+    }
+    voice = 0;
+    initialLevel = 15;
+    unusedId = -1;
+    ids = D_800A3030;
+    levels = D_8009BC28;
+    D_8009B07C = 0;
+    D_8009B094 = 0;
+    do {
+        *levels = initialLevel;
+        *ids = unusedId;
+        ids++;
+        voice++;
+        levels++;
+    } while (voice < 24);
+    D_8009E638 = 0;
+    D_800A32F8 = 0;
+    D_8009C9F0 = 0;
+    SpuSetKey(0, 0xFFFFFF);
+}
 
 typedef struct { s32 mask; s32 mode; s16 l, r; s32 pad[3]; } RevAttr;
 /* Configure and enable SPU reverb (mode, depth). */
