@@ -70,5 +70,6 @@ Area overlay. Its own code is in `src/overlays/x04/x04.c`; the code shared by al
 | `func_80128444` | Select an event substate from progress and contact. |
 | `func_8011CB48` | Advance the timed image sequence and upload its next frame. |
 | `func_8011E170` | Select a contact reaction for an overlapping subtype. |
+| `func_8011F28C` | Pick a random entry from a table based on distance from the camera. |
 
 All other functions in this file are still `INCLUDE_ASM`.
