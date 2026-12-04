@@ -16,6 +16,20 @@ Area overlay. Its own code is in `src/overlays/x05/x05.c`; the code shared by al
 
 All other functions in this file are still `INCLUDE_ASM`.
 
+## Contact helpers
+
+`func_801159E0` and `func_80115E94` start a helper at the object's
+position when contact is set. Both save `unk2E` at offset `0xBC`
+and use the low contact bit as the temporary facing. The first
+starts helper `0x33`. The second starts `0x65` while `D_8009C370`
+is clear and `0x66` once it is set.
+
+Both wait for the helper to reach state 2 before moving it to state 3
+and restoring the saved facing. On the first completion of the second
+handler, it calls `func_80029788(0x41, 1, 1)` before setting
+`D_8009C370`. Both handlers clear the contact and interaction state.
+They restore the player to state 1 only when `D_8009BCA0.unk7` is clear.
+
 ## Matching notes
 
 - `func_80115330` remains in assembly. The best candidate differed in 73 of 114 words.
