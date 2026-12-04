@@ -51,3 +51,12 @@ in state 0, leaves state 1 idle, and releases through
 - `func_801161C8` needs its jump table migrated from the overlay data segment.
 - Several stubs split live routines, including the boundaries at `func_80115274`, `func_801155A8`, `func_80115608`, `func_80115C70`, `func_80115D0C`, `func_801160A0` and `func_80116814`.
 - In `func_80115E94`, a local pointer preserves the event flag address across the call. An explicit idle case in `func_8011697C` preserves the retail switch dispatch.
+
+## Confirmed assembly fragment groups
+
+| Routine start | Internal split | Evidence |
+|---|---|---|
+| `func_80115B40` | `func_80115C70` | The continuation updates the object state and returns through the frame set up by the first fragment. |
+| `func_80115CDC` | `func_80115D0C` | Branches within the first fragment reach the continuation, which uses the saved object pointer and restores the frame. |
+| `func_80116048` | `func_801160A0` | The split interrupts construction of a local position record. The latter fragment contains the shared return. |
+| `func_8011659C` | `func_80116814` | The continuation finishes object initialization and restores the first fragment's frame. |
