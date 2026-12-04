@@ -47,3 +47,18 @@ player in state 5 and sets the interaction flags. Its next update
 starts the cue and loads the 200-update timer. When the timer reaches
 zero or below, it clears the flags, returns the player to state 1,
 and resets the event to the trigger check.
+
+## Progress-filtered contact task
+
+`func_80117E38` initializes through `func_80117CC4`, which
+loads the subtype's bounds, model, and animation before checking
+`D_8009C155`. If that byte is `0xFF`, the initializer selects
+state 3 and the next update releases the object.
+
+In state 1, the task calls `func_80022E44` before dispatching
+on `unk5`. The substate-zero check also runs through
+`func_80117B74`. A nonzero `D_8009BCA8` takes precedence over
+local contact and is cleared whether or not it triggers a transition.
+It selects substate 2 only when `D_8009BCA9 == 3` and
+`D_8009C497 == 0`. With `D_8009BCA8` clear, a nonzero
+`unk68` selects substate 1. Either transition clears `unk6`.
