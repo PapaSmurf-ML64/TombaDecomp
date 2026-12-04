@@ -41,3 +41,4 @@ following groups share one routine entry and return.
 | `func_801154CC` | `func_801155A8`, `func_80115608` | Object setup continues across the first split. The second uses the animation pointer loaded just before it and contains the shared return. |
 | `func_80115C74` | `func_80115D0C` | The first fragment jumps into the second, which continues using the saved object pointer and restores the original frame. |
 | `func_801163DC` | `func_80116814` | The second fragment uses the subtype loaded immediately before the split and returns using the preceding frame. |
+| `func_801175F4` | `func_8011767C`, `func_80117790` | The first split interrupts the facing update. The second follows a helper pointer load and contains the shared return for the frame opened at `func_801175F4`. |
