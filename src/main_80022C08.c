@@ -36,8 +36,25 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80022D3C);
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80022E44);
 
-/* NONMATCHING notes: returns a[0] && (u16)(posY-D_1F800176+0x40)<0x1C1 && (u16)(D_1F800186-a->unk16+0x40)<0x171; GCC folds the target's j/return-0 block layout (13/27). */
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80022F6C);
+/* Test whether the active object lies within the camera window. */
+s32 func_80022F6C(Obj *obj) {
+    /* GCC 2.7.2 keeps the object pointer in a1 for the y check. */
+    register Obj *position __asm__("$5") = obj;
+    s32 result;
+
+    if (obj->unk0) {
+        if ((u16)(obj->unk40->h.i - D_1F800176 + 64) < 449) {
+            goto checkY;
+        }
+    }
+    result = 0;
+    goto done;
+
+checkY:
+    result = (u16)(D_1F800186 - position->y.h.i + 64) < 369;
+done:
+    return result;
+}
 
 /* Returns whether (x,y) is within the camera window (0x1C1 x 0x171). */
 s32 func_80022FD8(u16 x, u16 y)
