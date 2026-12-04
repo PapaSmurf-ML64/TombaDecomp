@@ -22,3 +22,24 @@ Area overlay. Its own code is in `src/overlays/x02/x02.c`; the code shared by al
 | `func_801184C8` | Advance the object through event flags, animation, and vertical motion. |
 
 All other functions in this file are still `INCLUDE_ASM`.
+
+## Area transition timing
+
+`func_80116994` dispatches on `unk6`. Contact in substate 0 starts
+the transition only when `unk1` is set and `func_801166F0` succeeds.
+It saves the object's X and Y in `D_1F80018C` and `D_1F800190` and
+sets the timer to 10.
+
+- Substate 1 decrements the timer and switches phase when it reaches
+  −1. It sets `D_8009C0FC` to 14 and `D_8009C0FE` to 4 and
+  reloads the timer to 20.
+- Substate 2 checks the timer before decrementing. When it is zero,
+  it sets `D_8009BCDD` to 3 and advances the substate. Separately,
+  a scale step past `0x4000` clamps the scale and advances the
+  substate again. Both increments can occur in the same update.
+- Substate 3 continues the scale step and clamp. When
+  `D_8009BCDD == 1`, it writes 7 and 0 to the current task's
+  `unk4C` and `unk4E` and resets six bytes to `0xFF`.
+
+Both scaling phases add 128 to `unk74` and copy the resulting scale
+to `unk76` and `unk78`.
