@@ -520,8 +520,34 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020778);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020AF0);
 
-/* NONMATCHING notes: on ? (B084=B080=B07C=1, B088=-1, B08C=D_80077B5C[stage]-1) : stop/close seq D_800A2790, B07C=0; best 6/44 (constant 1 wants a0, table value in-place). */
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020C00);
+extern s16 D_8009B07C, D_8009B08C;
+extern u16 D_80077B5C[];
+extern void SsSeqStop(s16);
+extern void SsSeqClose(s16);
+
+/* Prepare the stage's sequence playback or stop and close the active sequence. */
+void func_80020C00(s32 start) {
+    if (start) {
+        s32 stage = D_8009BCC8;
+        /* Keep the playback flags and table value in the retail registers. */
+        register s32 active __asm__("$4") = 1;
+        register s32 last __asm__("$3");
+
+        D_8009B084 = active;
+        D_8009B080 = active;
+        D_8009B07C = active;
+        last = D_80077B5C[stage];
+        D_8009B088 = -1;
+        D_8009B08C = last - 1;
+    } else {
+        if (D_800A2790 != -1) {
+            SsSeqStop(D_800A2790);
+            SsSeqClose(D_800A2790);
+            D_800A2790 = -1;
+        }
+        D_8009B07C = 0;
+    }
+}
 
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020CB0);
@@ -564,9 +590,7 @@ s32 func_80020EEC(command, argument)
     return 0;
 }
 
-extern s16 D_8009E430, D_8009B07C;
-extern void SsSeqStop(s16);
-extern void SsSeqClose(s16);
+extern s16 D_8009E430;
 
 /* Stop active sequences, reset voice bookkeeping, and key off all SPU voices. */
 void func_80020FAC(void) {
