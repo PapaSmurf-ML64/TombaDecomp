@@ -108,3 +108,17 @@ It calls `func_8012A638` when `D_8009C13E` equals 1. A separate
 check rereads that flag after the call and can trigger the effect
 when it is `0xFF`, `D_8009C13D` equals 1, and both `D_8009C268`
 and `D_8009C26C` are nonzero.
+
+## Linked-part update order
+
+Like the [linked-part updates in x10](overlay_x10.md#linked-part-update-order),
+these handlers require subtype zero on the parent, update it first,
+and follow two `unk94` links. Each part receives the parent's
+`unk6` after its own handler runs.
+
+| Entry point | Parent handler | First part | Second part |
+|---|---|---|---|
+| `func_80123320` | `func_80123394` | `func_801234D8` | `func_801234D8` |
+| `func_801234EC` | `func_80123560` | `func_80123A88` | `func_80123C04` |
+| `func_80123D88` | `func_80123DFC` | `func_801240B0` | `func_801240B0` |
+| `func_801240C4` | `func_80124138` | `func_80124138` | `func_80124138` |
