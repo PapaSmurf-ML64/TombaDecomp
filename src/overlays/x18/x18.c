@@ -270,12 +270,6 @@ INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80117C4C);
 
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80117C60);
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80117FD4);
-
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80118264);
-
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_8011852C);
-
 extern u8 D_8009BCAA, D_8009BCA7, D_800A539C, D_800A539D, D_800A539E;
 extern u16 D_800A544A;
 extern s16 D_1F8001C6;
@@ -287,6 +281,134 @@ static inline void x18InteractionAnimation(Obj *obj, s16 animation) {
         obj->unkD2 = animation;
     }
 }
+
+/* Run the interaction and finish it when the helper or timer completes. */
+void func_80117FD4(Obj *obj) {
+    SPos pos;
+    s32 state = obj->unk6;
+
+    switch (state) {
+    case 0:
+        if (obj->unk68) {
+            pos = *(SPos *)&obj->x;
+            D_8009BCAA = 1;
+            D_8009BCA7 = 1;
+            D_8009C618 = 2;
+            D_800A539C = 5;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            {
+                u8 facing = obj->unk68;
+                *(s16 *)obj->padBC = obj->unk2E;
+                obj->unk2E = facing & 1;
+            }
+            x18InteractionAnimation(obj, 4);
+            pos = *(SPos *)&obj->x;
+            obj->unk90 = func_800307AC(3, 10, &pos);
+            obj->unk6++;
+        }
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            x18InteractionAnimation(obj, 1);
+            goto finish;
+        }
+        break;
+    case 8:
+        if (--obj->unk20 > 0) {
+            break;
+        }
+    finish:
+        obj->unk6 = 9;
+        break;
+    case 9: {
+        s16 facing;
+        D_8009BCA7 = 0;
+        D_8009BCAA = 0;
+        D_800A544A = 0;
+        facing = *(volatile s16 *)obj->padBC;
+        D_1F8001C6 = 0;
+        *(volatile s16 *)&obj->unk2E = facing;
+        D_800A539C = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        obj->unk68 = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+    }
+}
+
+extern volatile u8 D_8009C190;
+
+/* Run the interaction and finish it when the helper or timer completes. */
+void func_80118264(Obj *obj) {
+    SPos pos;
+    s32 state = obj->unk6;
+
+    switch (state) {
+    case 0:
+        if (obj->unk68) {
+            pos = *(SPos *)&obj->x;
+            D_8009BCAA = 1;
+            D_8009BCA7 = 1;
+            D_8009C618 = 2;
+            D_800A539C = 5;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            {
+                u8 facing = obj->unk68;
+                *(s16 *)obj->padBC = obj->unk2E;
+                obj->unk2E = facing & 1;
+            }
+            x18InteractionAnimation(obj, 4);
+            pos = *(SPos *)&obj->x;
+            obj->unk90 = func_800307AC(3, 11, &pos);
+            obj->unk6++;
+        }
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            *(volatile s16 *)&obj->unk20 = 4;
+            if (!D_8009C190) {
+                func_8001E220(0x84, 0, 0);
+                obj->unk20 = 200;
+            }
+            obj->unk6 = 8;
+            x18InteractionAnimation(obj, 1);
+        }
+        break;
+    case 8:
+        if (--obj->unk20 > 0) {
+            break;
+        }
+        obj->unk6 = 9;
+        break;
+    case 9: {
+        s16 facing;
+        D_8009BCA7 = 0;
+        D_8009BCAA = 0;
+        D_800A544A = 0;
+        facing = *(volatile s16 *)obj->padBC;
+        D_1F8001C6 = 0;
+        *(volatile s16 *)&obj->unk2E = facing;
+        D_800A539C = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        obj->unk68 = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+    }
+}
+
+INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_8011852C);
 
 /* Run the object interaction and restore its saved orientation when it ends. */
 void func_80118824(Obj *obj) {

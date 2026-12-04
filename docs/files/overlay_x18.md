@@ -18,5 +18,7 @@ Area overlay. Its own code is in `src/overlays/x18/x18.c`; the code shared by al
 | `func_80119504` | Initialize subtype collision bounds, animation and layer. |
 | `func_80115A40` | Initialize the sprite, then move it horizontally and wrap its position. |
 | `func_80118824` | Start the interaction and its helper, wait for the helper to finish, then restore the original facing. |
+| `func_80117FD4` | Run the interaction and finish it once the helper or timer completes. |
+| `func_80118264` | Run the interaction and choose the ending delay from the progress flag. |
 
 All other functions in this file are still `INCLUDE_ASM`.
