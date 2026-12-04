@@ -26,9 +26,5 @@ are inside routines.
 | `func_8011602C` | `func_801160A0` | The second fragment begins in the preceding jump's delay slot. The first fragment's dispatch branches reach code in the second, which restores the shared frame. |
 | `func_80115A48` | `func_80115C70`, `func_80115D0C` | Both boundaries continue live object state. The last fragment returns using the frame opened at `func_80115A48`. |
 | `func_80116330` | `func_80116814` | The latter begins in an arithmetic sequence using both operands set immediately before the split. |
-
-The boundaries at `func_80116FFC` and `func_8011700C` also
-interrupt an arithmetic sequence. `func_801172E8` continues
-arithmetic from `func_80117164` before reaching a return. These
-observations identify continuations without assigning a routine
-start to either sequence.
+| `func_80116F60` | `func_80116FFC`, `func_8011700C` | Both splits interrupt arithmetic in the routine called by `func_80116D04`. The last fragment restores the `0x48`-byte frame. |
+| `func_80117164` | `func_801172E8` | The split continues arithmetic from the routine called by `func_80116D04`. The final fragment restores the `0x30`-byte frame. |
