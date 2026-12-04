@@ -37,3 +37,17 @@ on a state-3 update.
 
 - `func_80117FBC` remains in assembly. The best spawn-loop candidate differed in 100 of 141 words.
 - `func_8011767C` begins at the preceding routine's return delay slot. The entries at `func_801173FC` and `func_80117C4C` begin at epilogues belonging to earlier stubs.
+
+## Animation selection
+
+`func_80116520` reads animations from `D_80118CE0` and
+`func_8011740C` reads them from `D_80118CEC`. Both index the row
+by object subtype and then index its animation array by the request.
+They replace `unk24` with the selected base pointer on every call
+before applying the signed frame offset via `func_80022A24`.
+A repeated request therefore selects the requested frame from
+the animation base again.
+
+`func_80117688` advances animation through `func_80022A50` in
+substate 0 and calls `func_80117460` in substate 1. Other
+values of `unk5` leave the animation alone.
