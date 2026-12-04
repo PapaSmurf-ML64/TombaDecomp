@@ -52,7 +52,7 @@ Area overlay. Its own code is in `src/overlays/x01/x01.c`; the code shared by al
 | `func_8011B5C4` | Set subtype bounds, update the object, or release it. |
 | `func_8011702C` | Reset vertical speed or apply upward acceleration up to the speed limit. |
 | `func_8013952C` | Enable the area event when the player is in range and presses the required input. |
-| `func_801319D0` | Spawn the seven indexed objects, advancing the offset table on each successful allocation. |
+| `func_801319D0` | Attempt seven indexed spawns, consuming an offset pair on each successful allocation. |
 | `func_80137F84` | Initialize the sprite and advance its state when the animation ends. |
 | `func_8011E4F8` | Set the subtype animation and collision bounds, then update or release the sprite. |
 | `func_8011B4A8` | Initialize collision bounds and update the sprite while its progress flags permit. |
@@ -79,3 +79,15 @@ word at `0x1F8001FC` and the mask at `0x1F8003C4`. Arming sets
   1–3, horizontal position in 2733–2796, and `D_800A53AE >= -271`.
 
 Both require a nonzero `D_800A5401` before consulting the armed state.
+
+## Indexed sprite spawns
+
+`func_801319D0` makes seven allocation attempts. Each successful
+allocation sets kind `0x21` and uses the attempt index as the subtype.
+It consumes the next signed X/Y offset pair from `D_8013BCDC`,
+adds it to the supplied X and Y, and writes the resulting coordinates
+and the supplied Z as 16.16 values.
+
+A failed allocation still advances the attempt index. It leaves
+the offset pointer at the next unused pair, so the subsequent
+successful spawn can have a subtype higher than its offset pair index.
