@@ -56,7 +56,42 @@ extern void *D_1F8003A4;
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EB648);
 
 /* NONMATCHING notes: cursor move by column unk12; regalloc (row copied into a1/a2) differs. */
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EB72C);
+/* Move the cursor to the opposite row for the current column. */
+s32 func_800EB72C(D3Ctx *ctx) {
+    /* Preserve the retail row registers and leaf stack frame. */
+    register s32 row __asm__("$5") = ctx->unk16;
+    register s32 moveRow __asm__("$6") = row;
+    volatile u8 frame[1];
+    register s32 next __asm__("$2");
+
+    if (row >= 4) {
+        return 0;
+    }
+    switch ((s32)ctx->unk12) {
+    case 0:
+        next = moveRow + 4;
+        goto move;
+    case 1:
+        next = row < 3;
+        if (next) {
+            return 0;
+        }
+        next = 2;
+    move:
+        ctx->unk16 = next;
+        return 1;
+    case 2:
+        goto clear;
+    case 3:
+    clear:
+        if (row > 0) {
+            ctx->unk16 = 0;
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EB7BC);
 
