@@ -79,3 +79,19 @@ All paths reset `D_8009BCAC` to 0 and `D_8009BCAE` to −64.
 it clamps the player's integer Y down to `obj->y.w` if it is higher.
 When either clamp applies, it sets the player substate to `0x3D`,
 clears the secondary substate, and records the clamped height.
+
+## Linked-part update order
+
+These four entry points run only for a parent with subtype zero.
+They call the parent's handler first, follow `unk94` twice to find
+the two parts, and copy the parent's `unk6` into each part after
+calling that part's handler.
+
+| Entry point | Parent handler | First part | Second part |
+|---|---|---|---|
+| `func_801211D8` | `func_8012124C` | `func_80121390` | `func_80121390` |
+| `func_801213A4` | `func_80121418` | `func_8012184C` | `func_801219C8` |
+| `func_80121B24` | `func_80121B98` | `func_80121E4C` | `func_80121E4C` |
+| `func_80121E60` | `func_80121ED4` | `func_80121ED4` | `func_80121ED4` |
+
+The handlers assume that both child links are valid.
