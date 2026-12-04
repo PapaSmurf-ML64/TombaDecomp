@@ -52,7 +52,106 @@ INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80116804);
 
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80116814);
 
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80116994);
+extern u8 D_8009BCA6, D_8009BCAA, D_800A38BB, D_800A539C, D_800A5399, D_800A539D;
+/* Keep the scene flag and reset writes in the original order. */
+extern volatile u8 D_8009BCDD;
+extern u8 D_8009BCA4, D_1F8003D1;
+extern volatile u8 D_8009D6DD, D_8009D6DE, D_8009D6DF, D_8009E3ED, D_8009E3EE, D_8009E3EF;
+extern u16 D_8009C0FC, D_8009C0FE, D_8009C108;
+extern s32 D_800A38D0, D_1F800190, D_1F80018C;
+
+/* Start the area transition on player contact and advance its timed phases. */
+void func_80116994(Obj *obj) {
+
+    switch (obj->unk6) {
+    case 0:
+        if (obj->unk1 && func_801166F0(obj)) {
+            s32 x;
+            s32 y;
+
+            obj->unk6++;
+            D_800A5398.unk0 = 2;
+            D_8009BCA7 = 1;
+            D_8009BCA6 = 1;
+            D_8009BCAA = 1;
+            D_800A38BB = 3;
+            D_800A38D0 = 0;
+            x = (*(Fix32 *volatile *)&obj->unk40)->w;
+            y = *(volatile s32 *)&obj->y.w;
+            D_1F800190 = y;
+            obj->unk20 = 10;
+            D_1F80018C = x;
+        }
+        break;
+    case 1:
+        if (--obj->unk20 == -1) {
+            u8 next;
+
+            D_800A5398.unk0 = 5;
+            D_800A539C = 5;
+            D_8009BCA6 = 0;
+            D_800A5399 = 0;
+            D_800A539D = 64;
+            next = obj->unk6;
+            obj->unk20 = 20;
+            obj->unk6 = next + 1;
+            D_8009C0FC = 14;
+            D_8009C0FE = 4;
+            D_8009C108 = 0;
+        }
+        break;
+    case 2: {
+        s16 timer = obj->unk20;
+        s16 scale;
+        s16 secondScale;
+
+        if (timer == 0) {
+            D_8009BCDD = 3;
+            D_8009BCA4 = 1;
+            D_1F8003D1 = 1;
+            obj->unk6++;
+        } else {
+            obj->unk20 = timer - 1;
+        }
+        if ((obj->unk74 += 128) > 0x4000) {
+            u8 next = obj->unk6;
+
+            obj->unk74 = 0x4000;
+            obj->unk6 = next + 1;
+        }
+        scale = obj->unk74;
+        secondScale = *(volatile s16 *)&obj->unk74;
+        *(volatile s16 *)&obj->unk76 = scale;
+        obj->unk78 = secondScale;
+        break;
+    }
+    case 3: {
+        s16 scale;
+        s16 secondScale;
+
+        if ((obj->unk74 += 128) > 0x4000) {
+            obj->unk74 = 0x4000;
+        }
+        scale = obj->unk74;
+        secondScale = *(volatile s16 *)&obj->unk74;
+        *(volatile s16 *)&obj->unk76 = scale;
+        *(volatile s16 *)&obj->unk78 = secondScale;
+        if (D_8009BCDD == 1) {
+            volatile STask *task = D_1F8001D4;
+
+            task->unk4C = 7;
+            task->unk4E = 0;
+            D_8009D6DD = 0xFF;
+            D_8009D6DE = 0xFF;
+            D_8009D6DF = 0xFF;
+            D_8009E3ED = 0xFF;
+            D_8009E3EE = 0xFF;
+            D_8009E3EF = 0xFF;
+        }
+        break;
+    }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80116C44);
 
