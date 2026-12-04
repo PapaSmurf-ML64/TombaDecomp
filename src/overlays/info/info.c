@@ -789,5 +789,47 @@ void func_800ED800(Obj *obj) {
 extern void *D_800122FC[];
 extern void func_8001872C(Obj *obj);
 
-/* NONMATCHING notes: object task (cf. info2 func_800EDAC8); 2 words off: original schedules li 0x15 into the switch delay slot and addu a0,s0 first, GCC the reverse. */
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800ED9B8);
+/* Initialize the object animation and dispatch the timed interaction. */
+void func_800ED9B8(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0: {
+        u32 model;
+        void *animation;
+
+        /* Keep the attribute and animation argument in the retail registers. */
+        register s32 attribute __asm__("$2") = 0x15;
+        register Obj *receiver __asm__("$4") = obj;
+
+        *(volatile s16 *)&obj->unk1E = attribute;
+        model = D_1F8002D8;
+        obj->unk6C = 4;
+        obj->unk6E = 8;
+        obj->unk70 = 8;
+        obj->unkD = 0;
+        obj->unkF = -11;
+        animation = D_800122FC[0];
+        obj->unk72 = 32;
+        obj->unk3C = model;
+        obj->unk24 = animation;
+        func_800229FC(receiver);
+        obj->unk68 = 0;
+        obj->unk69 = 0;
+        obj->unk4 = 1;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+    case 1:
+        func_80022E44(obj);
+        func_800ED800(obj);
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
