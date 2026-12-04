@@ -1,6 +1,7 @@
 # main_8002EBC4.c
 
-Module purpose not yet investigated.
+The matched routines include sprite setup, object lifecycles, and
+text object creation and list management.
 
 ## Functions
 
@@ -12,7 +13,6 @@ Selected functions are listed below.
 | 8002F05C | Spawns a type-0x12 sprite child of `src` at integer (x, y, z), taking its frame/clut from D_8009B6A0. | matched |
 | 8002F138 | If D_8009C260 is set, spawns a type-0x12 sprite at the player's position facing the same way (probably a shadow/effect). | matched |
 | 8002F404 | Object state machine on +4: 0 = place in front of the player (8 px toward its facing, 16 below) with anim D_80012354[type], 1 = animate (func_80022E44/func_80022A50) while +1 is set, 2 advance, 3 free. | matched |
-| 80030800 |  | asm |
 | 8002F7C8 | Call the handler in D_8007C848 selected by state byte [3]. | matched |
 | 8002F804 | Spawns a type-0x13 child sprite of `src` at its position; mode a1 == 0 uses clut (0x80,0x1F0) and texture D_1F8002CC, otherwise frame 0x14 with texture D_1F8002D8 one layer in front of the player. | matched |
 | 8002F948 | Clears D_8009C377 and runs the player's per-type routine (overlay code) selected by player type +2. | matched |
@@ -35,6 +35,19 @@ Selected functions are listed below.
 | 800327D8 | Object that follows the player (state +6: 0 init with a 60-frame timer, 1 run): fades priority +0x6B in/out with the timer, then sticks to the player's position offset by facing. | matched |
 | 80031908 | Initialize, animate, or release the rising sprite. | matched |
 
-## Matching notes
+## Text list lifetime
 
-See docs/MATCHING.md "Struct-vs-scalar aliasing". Object layout: include/obj.h (Obj). Identical-copy pairs: 8005A508/8005B1F8, 80059514/80059638. func_8002CEF8 uses `(u8 *)&D_800A53D8 - 0x40` for the player base so GCC does not share the lui with the class load.
+`func_80030EF8` takes the list index from the object's halfword at
+`0xCA`. It sets a timer of 40 when the halfwords at `0xB6` and
+`0xB4` equal 2 and 0 respectively, or 120 otherwise. State 1
+copies the object's coordinates at `0xBE` and `0xC0` into the list
+and submits the object through `func_80018C40`. It marks the list
+state as −1 and advances when the decremented timer reaches zero
+or the list is already marked −1.
+
+State 2 releases ownership of the list's referenced slots. The
+standalone release routine, `func_80030E30`, uses the same ownership
+rule. Each clears the list's bit in a slot's mask and marks the slot
+ID as −1 only when the mask reaches zero. Both mark the list count
+as −1 after releasing its slots. On the next state-3 update,
+`func_80030EF8` returns the text object to the actor pool.
