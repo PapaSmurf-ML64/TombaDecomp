@@ -61,3 +61,21 @@ Area overlay. Its own code is in `src/overlays/x01/x01.c`; the code shared by al
 | `func_80130284` | Advance the fall and enter the landing state on contact. |
 
 All other functions in this file are still `INCLUDE_ASM`.
+
+## Input-triggered events
+
+`func_80138E64` and `func_8013952C` check player position and mode on
+every call. Once those checks pass, an armed trigger returns 1 without
+reading pad input. To arm a trigger for the first time, both require
+`D_8009C618 == 1` and at least one bit shared by the pressed-button
+word at `0x1F8001FC` and the mask at `0x1F8003C4`. Arming sets
+`D_8009BCAA` and `D_800A5458` to 1.
+
+- `func_80138E64` uses `X01Trigger.armed`. It requires
+  `D_8009C11A < 2`, bit `0x100` clear in `D_8009BCEC`, and player
+  phase 1. It checks a height window and a horizontal window relative
+  to the target object's integer X.
+- `func_8013952C` uses `Obj.unk2C`. It requires `D_8009C213` in
+  1–3, horizontal position in 2733–2796, and `D_800A53AE >= -271`.
+
+Both require a nonzero `D_800A5401` before consulting the armed state.
