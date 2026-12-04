@@ -44,3 +44,22 @@ From the source comments; not yet described in the sections above.
 | `func_800E95A4` | Update the timed object sequence and request the task transition. |
 
 The scalar store through offset 0x8C in `func_800ED030` keeps GCC from moving it past the subsequent event-flag read.
+
+## Menu event selection
+
+`func_800EDF64` calls `func_800EDDBC` while the task is active.
+When `unk5` is zero, the dispatcher uses the first applicable
+condition below and clears `unk6`. `func_800EDD58` uses the same
+selection order.
+
+| Condition | Next `unk5` |
+|---|---|
+| The signed 16-bit result of `func_800EDC18` is nonzero | 3 |
+| `D_8009C15B != 0xFF` | 2 |
+| `D_8009C189 == 1` | 1 |
+
+Step 2 uses the same helper as `func_800ED8F0`. It waits for
+`D_8009BCA0.unk2` to become nonzero, sets the interaction flags,
+plays cue `0x4F`, and starts a 200-update countdown. When the
+decremented count reaches zero or below, it clears the flags,
+returns the player to state 1, and resets both task substates.
