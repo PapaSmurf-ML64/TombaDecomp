@@ -155,3 +155,18 @@ From the source comments; not yet described in the sections above.
 | `func_800FCE6C` | Object task: 0 = init (func_800FCCA4), 1 = animate while sub-state is 0, 2 = close, 3 = free (func_8001891C). |
 | `func_800ECEEC` | Refresh area bounds and check the player against qualifying active objects. |
 | `func_800E9DE8` | Advance the timed scene and request the task transition. |
+
+## Area bounds and contact pass
+
+`func_800ECEEC` runs when `D_1F8001A5` is zero. It uses
+`D_800A53BC[1]` to select four halfwords from `D_800FDBDC`,
+then copies them to `D_800A5404`, `D_800A5406`, `D_800A5408`,
+and `D_800A540A` before checking whether to scan for contacts.
+
+The contact pass requires `D_8009BCAA == 0`, a player state
+(`unk0`) from 1 through 3, and nonzero `D_8009BCA2`. It clears
+`D_800A5401` and visits the object pointers starting at
+`D_1F80021C`, with the count from `D_1F800246` copied into
+`D_1F80019E` and decremented as it scans. Only objects with bit 0
+of `unk0` set and kind `0x2D`, `0x2E`, or `0x30` are passed
+to `func_800ECC88` with the player object.
