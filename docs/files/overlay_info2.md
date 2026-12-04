@@ -45,6 +45,22 @@ func_800FCE30, func_800FCE60, func_800FDB1C, func_800FDB28.
 - func_800EF7C0 and func_800F5D5C initialize, update the selection highlight, and release character objects.
 - func_800F598C initializes character bounds, animation, and the mode-specific palette.
 
+## Progress task
+
+`func_800FB050` uses `unk4` for the task lifecycle. Its active state shares the
+step dispatcher used by `func_800FAF5C`. The dispatcher uses `unk5` for the
+selected step and clears `unk6` when it selects a new one.
+
+| Priority | Condition | Step | Counter change on selection |
+|---|---|---|---|
+| 1 | `D_8009C310 == 1` | 2, `func_800FAC34` | None |
+| 2 | `D_8009C30F == 1` | 1, `func_800FA758` | Increment `D_8009C30F` |
+| 3 | `D_8009C312 == 1` | 3, `func_800FAD6C` | Increment `D_8009C312` |
+
+Step 2 puts the player in state 4 and uses two 30-update waits. It increments
+`D_8009C310` after each wait and once more on the following update, when it
+returns the player to state 1 and clears the task's step and sub-state.
+
 ## Not matched
 - func_800EA86C, func_800EA9B8 and similar: still split fragments of a
   jump-table function (start mid-function, use caller's $s0) -- split bug.
@@ -112,7 +128,7 @@ From the source comments; not yet described in the sections above.
 | `func_800F5BF4` | Object init from type table D_800FE054 (see func_800EF658). |
 | `func_800FA310` | Return immediately. |
 | `func_800FA318` | Return immediately. |
-| `func_800FAC34` | Progress step: three timed stages each bumping D_8009C310, then put the player back to state 1 and reset. |
+| `func_800FAC34` | Timed progress step. See Progress task above. |
 | `func_800FAF5C` | Sub-state dispatcher: 0 = pick the next step from progress flags (same as func_800FABCC), 1-3 = run that step. |
 | `func_800FB050` | Initialize the progress task, run the same sub-state dispatcher as func_800FAF5C, advance to closing state, or free the task. |
 | `func_800FBFA8` | Checks the player position against 7 small trigger points (sub-state 3, remembering the index in unk24) and four fixed areas (sub-states 8-11). |
