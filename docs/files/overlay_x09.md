@@ -71,3 +71,24 @@ signed 16-bit X and Y.
 | `func_80120884` | `func_80044B0C` | Unsigned low byte of the mode |
 | `func_80120904` | `func_8004339C` | |
 | `func_80120974` | `func_800443CC` | |
+
+## Paired rotation
+
+The active state of `func_80119E94` updates the object, then
+dispatches by subtype. Subtype zero runs `func_80119D54`, which
+starts from phase 0 only within the inclusive X margin of 32 and
+Y margin of 48 around `D_1F80016A` and `D_1F80016E`. In range,
+mode 2 selects phase 1. Modes other than 1 and 2 can select
+phase 3 when `D_8009BCA2` is zero, starting at angle `0xA00`.
+
+Subtype one copies the linked object's phase from `unk90` while
+its own phase is zero. Joining phase 3 starts its angle at `0x600`.
+The two subtypes then rotate in opposite directions.
+
+| Phase | Subtype zero | Subtype one |
+|---|---|---|
+| 1 | Subtract 32 per update, advance when the angle is at most `0xA00` | Add 32 per update, advance when the angle is at least `0x600` |
+| 2 | Hold | Hold |
+| 3 | Add 32 per update, return to phase 0 at angle zero | Subtract 32 per update, return to phase 0 at angle zero |
+
+Each angle update wraps to 12 bits before testing the threshold.
