@@ -19,6 +19,20 @@ Area overlay. Its own code is in `src/overlays/x17/x17.c`; the code shared by al
 
 All other functions in this file are still `INCLUDE_ASM`.
 
+## Range check and task release
+
+`func_80117E80` and the state-1 path of `func_80117EDC` clear byte
+`0x1E` of `D_8009B698` when the player's unsigned horizontal
+coordinate is in `[0x100, 0x190)` and `D_8009C33E` is zero.
+`func_80117EDC` calls its initializer in state 0 before incrementing
+the state byte.
+
+The list task at `func_80118A9C` calls `func_80117FBC` first, then
+sets state 3 if `D_8009C124 == 0xFF`. The check occurs after
+initialization. State 1 calls the list update at `func_801181F0`.
+Both tasks use state 2 to request release and call `func_8001891C`
+on a state-3 update.
+
 ## Matching notes
 
 - `func_80117FBC` remains in assembly. The best spawn-loop candidate differed in 100 of 141 words.
