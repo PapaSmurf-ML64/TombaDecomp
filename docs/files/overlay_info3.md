@@ -63,3 +63,11 @@ Step 2 uses the same helper as `func_800ED8F0`. It waits for
 plays cue `0x4F`, and starts a 200-update countdown. When the
 decremented count reaches zero or below, it clears the flags,
 returns the player to state 1, and resets both task substates.
+
+## Area bounds and contact pass
+
+`func_800EB5B8` uses the same update gates and object queue as
+[`func_800ECEEC` in info2](overlay_info2.md#area-bounds-and-contact-pass).
+It reads the bounds from `D_800EE00C[D_800A53BC[1]]` before testing
+whether to scan. During the scan it passes the player and each active
+object of kind `0x44`, `0x45`, or `0x4C` to `func_800EB324`.
