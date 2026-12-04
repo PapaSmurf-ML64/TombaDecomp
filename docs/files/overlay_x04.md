@@ -122,3 +122,20 @@ and follow two `unk94` links. Each part receives the parent's
 | `func_801234EC` | `func_80123560` | `func_80123A88` | `func_80123C04` |
 | `func_80123D88` | `func_80123DFC` | `func_801240B0` | `func_801240B0` |
 | `func_801240C4` | `func_80124138` | `func_80124138` | `func_80124138` |
+
+## Animation selection
+
+Each selector reads an animation pointer from the table row
+indexed by `unk3`. It assigns that pointer to `unk24` before
+applying the requested frame through `func_80022A24`.
+
+| Selector | Table | When it selects the requested frame |
+|---|---|---|
+| `func_80127370` | `D_80130424` | Every call |
+| `func_8012887C` | `D_80130430` | The animation index differs from `unkD2` |
+| `func_80128E14` | `D_80130460` | Every call |
+| `func_8012951C` | `D_80130478` | Every call |
+
+`func_8012887C` updates `unkD2` after selecting the frame. Requests
+with the same animation index leave the current frame in place,
+even when the requested frame argument changes.
