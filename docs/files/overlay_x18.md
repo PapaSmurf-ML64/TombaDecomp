@@ -22,3 +22,22 @@ Area overlay. Its own code is in `src/overlays/x18/x18.c`; the code shared by al
 | `func_80118264` | Run the interaction and choose the ending delay from the progress flag. |
 
 All other functions in this file are still `INCLUDE_ASM`.
+
+## Dialogue completion
+
+`func_80117FD4` and `func_80118264` start on contact in substate 0.
+Both save the current facing, use the low bit of the contact byte as
+the temporary facing, and select animation 4. They store the dialogue
+helper in `unk90` and animate while waiting for its state to reach 2.
+
+- `func_80117FD4` opens message 10. On helper completion it sets the
+  helper's state to 3, selects animation 1, and enters cleanup
+  substate 9.
+- `func_80118264` opens message 11. On helper completion it sets the
+  helper's state to 3 and selects animation 1. It enters substate 8
+  with a timer of 4 updates, or 200 updates and a cue when
+  `D_8009C190` is zero. Substate 8 enters cleanup when the
+  decremented timer reaches zero or below.
+
+Cleanup clears the interaction flags, restores the saved facing and
+player state, and resets the object's contact and substates.
