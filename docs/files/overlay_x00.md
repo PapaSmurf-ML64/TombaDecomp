@@ -87,3 +87,11 @@ Substate 1 enters substate 2 and sets `unk20` to 40 when the halfword
 starting at player offset `0x04` equals 5 and both `D_800A5401` and
 `D_800A5403` are nonzero. Substate 2 checks `unk69` before switching
 the child's animation and advancing the parent's event state.
+
+Substate 3 advances the parent animation, increases the phase by
+four up to 512, and takes the absolute value of the resulting
+vertical offset. It adds that offset to the old baseline in
+`unk7C` to set the current Y, then checks the incremented baseline
+against `unk7E`. If the incremented baseline is below that limit,
+it sets the baseline to the limit, stores current Y plus 16 as the
+new limit, and returns to substate 2.
