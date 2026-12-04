@@ -1079,7 +1079,35 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012D870);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012DA48);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012DBE8);
+extern u16 D_8009BCCA;
+extern u8 D_8009C62B;
+extern s16 D_8009BCAC, D_8009BCAE;
+
+/* Reset the vertical position and camera offsets for the area entrance. */
+void func_8012DBE8(Obj *input) {
+    /* Keep the branch tests and shared position store in the retail registers. */
+    register Obj *obj __asm__("$4") = input;
+    register s32 area __asm__("$3") = D_8009BCCA;
+    register s32 y __asm__("$2");
+
+    {
+        register s32 entrance __asm__("$2") = 1;
+        if (area == entrance) {
+            y = -234;
+            goto reset;
+        }
+    }
+    y = D_8009C62B;
+    if (!(y &= 0x40)) {
+        y = -952;
+    } else {
+        y = -80;
+    }
+reset:
+    obj->y.w = y;
+    D_8009BCAC = 0;
+    D_8009BCAE = -64;
+}
 
 extern u8 D_800A539D, D_800A539E;
 extern s16 D_800A5410;

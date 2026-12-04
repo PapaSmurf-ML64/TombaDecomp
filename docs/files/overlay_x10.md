@@ -8,6 +8,7 @@ Area overlay. Its own code is in `src/overlays/x10/x10.c`; the code shared by al
 |---|---|
 | `func_8011AFCC` | Position the object at its rotated offset from the reference object. |
 | `func_8012E200` | Spawn the configured child and advance the spawner. |
+| `func_8012DBE8` | Reset the vertical position and camera offsets for the area entrance. |
 | `func_8012BE70` | Start the first contact sequence and reset after its child finishes. |
 | `func_8012C008` | Start the second contact sequence and reset after its child finishes. |
 | `func_801234AC` | Adjust horizontal speed by subtype and motion flags. |
