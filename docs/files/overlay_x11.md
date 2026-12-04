@@ -23,3 +23,14 @@ State 1 is idle. State 2 sets the state to 3, which is also the state
 assigned directly by `func_80118E68`. On a state-3 update,
 `func_8001891C` clears the object's first two words and returns the
 slot to the free stack at `D_1F800210`.
+
+## Confirmed assembly splits
+
+Several local assembly entries begin inside a routine. The
+following groups share one routine entry and return.
+
+| Routine start | Internal splits | Evidence |
+|---|---|---|
+| `func_801159D8` | `func_80115C70` | The one-instruction fragment is the delay slot of the preceding return. |
+| `func_80116F84` | `func_80116FFC`, `func_8011700C` | The first split separates the two halves of an unaligned store. The last fragment restores the same stack frame. |
+| `func_80117AA0` | `func_80117C4C`, `func_80117C60` | The first split comes between argument setup and a call. The later split continues the same state update and reaches the shared return. |
