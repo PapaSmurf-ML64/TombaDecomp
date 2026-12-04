@@ -88,3 +88,18 @@ and integer Y plus 16. A nonzero probe result advances the shared
 progress byte and enters substate 3 only when the sprite has reached
 its X limit. The first sprite also clears its facing field. Both wait for the shared byte to equal 4 before setting
 `unk5 = 1` and clearing `unk6`.
+
+## Timed sprite animation
+
+`func_8012CC64` waits in substate 0 until decrementing
+`unk20` produces −1. It then sets `unk0` to 3, reloads
+`unk20` to 120, and starts the animation at `D_80139ABC`.
+
+In substate 1 the routine advances the phase byte `unkA7` by
+two and adds the signed table-derived delta to the fixed-point
+Y coordinate. It advances the animation before decrementing the
+timer. When the timer reaches −1, it sets `unk0` to 1, clears
+`unk6`, advances `unk5`, and picks the next delay from
+`D_80135190` using the low four bits of the random value. It sets
+`unkB4` to 1 for a nonzero delay or 0 otherwise, then restarts
+the animation at `D_80139ABC`.
