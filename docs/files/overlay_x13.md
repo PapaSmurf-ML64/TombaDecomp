@@ -17,10 +17,18 @@ When this overlay is loaded, `func_8002D6D8` in
 
 ## Confirmed internal splits
 
-The 23 assembly entries are a count of split units. Two confirmed
-pairs span single routines.
+The 23 assembly entries count split units. The boundaries below
+are inside routines.
 
 | Routine start | Internal split | Evidence |
 |---|---|---|
 | `func_801156E8` | `func_801158DC` | The second fragment begins in the preceding branch's delay slot and contains the return for the frame opened by the first. |
 | `func_8011602C` | `func_801160A0` | The second fragment begins in the preceding jump's delay slot. The first fragment's dispatch branches reach code in the second, which restores the shared frame. |
+| `func_80115A48` | `func_80115C70`, `func_80115D0C` | Both boundaries continue live object state. The last fragment returns using the frame opened at `func_80115A48`. |
+| `func_80116330` | `func_80116814` | The latter begins in an arithmetic sequence using both operands set immediately before the split. |
+
+The boundaries at `func_80116FFC` and `func_8011700C` also
+interrupt an arithmetic sequence. `func_801172E8` continues
+arithmetic from `func_80117164` before reaching a return. These
+observations identify continuations without assigning a routine
+start to either sequence.
