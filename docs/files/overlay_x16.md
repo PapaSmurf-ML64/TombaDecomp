@@ -29,3 +29,21 @@ Area overlay. Its own code is in `src/overlays/x16/x16.c`; the code shared by al
 | `func_80116CF4` | Initialize and dispatch the range-gated event, then release its object. |
 
 All other functions in this file are still `INCLUDE_ASM`.
+
+## Range-gated event
+
+`func_80116B00` and the idle path of `func_80116CF4` use the same
+trigger check. It requires `D_8009C16D != 0xFF`, a player X from
+130 through 169, and a player height of −61.
+
+When `D_8009BCA8` is set and `D_8009BCA9 == 0x3E`, the check
+selects step 2. Otherwise, it requires bit `0x10` of
+`D_8009C9D8[0]` and pressed input `0x2000`. That path sets
+`D_8009BCA6` and selects step 1. Both successful paths clear
+`unk6`.
+
+The task runs `func_801169CC` in step 2. Its first update puts the
+player in state 5 and sets the interaction flags. Its next update
+starts the cue and loads the 200-update timer. When the timer reaches
+zero or below, it clears the flags, returns the player to state 1,
+and resets the event to the trigger check.
