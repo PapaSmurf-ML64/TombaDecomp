@@ -22,9 +22,10 @@ are inside routines.
 
 | Routine start | Internal split | Evidence |
 |---|---|---|
+| `func_80115584` | `func_801155A8`, `func_80115608` | The fragments continue live coordinate comparisons and branch to a common return in the last fragment. |
 | `func_801156E8` | `func_801158DC` | The second fragment begins in the preceding branch's delay slot and contains the return for the frame opened by the first. |
 | `func_8011602C` | `func_801160A0` | The second fragment begins in the preceding jump's delay slot. The first fragment's dispatch branches reach code in the second, which restores the shared frame. |
 | `func_80115A48` | `func_80115C70`, `func_80115D0C` | Both boundaries continue live object state. The last fragment returns using the frame opened at `func_80115A48`. |
-| `func_80116330` | `func_80116814` | The latter begins in an arithmetic sequence using both operands set immediately before the split. |
+| `func_80116330` | `func_80116814`, `func_80116C78` | The first split interrupts arithmetic. The next continues an object state update and contains the shared return for the frame opened at `func_80116330`. |
 | `func_80116F60` | `func_80116FFC`, `func_8011700C` | Both splits interrupt arithmetic in the routine called by `func_80116D04`. The last fragment restores the `0x48`-byte frame. |
 | `func_80117164` | `func_801172E8` | The split continues arithmetic from the routine called by `func_80116D04`. The final fragment restores the `0x30`-byte frame. |
