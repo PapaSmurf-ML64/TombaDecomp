@@ -73,3 +73,18 @@ Area overlay. Its own code is in `src/overlays/x03/x03.c`; the code shared by al
 | `func_8012CC64` | Run the timed animation and select the next delay. |
 
 All other functions in this file are still `INCLUDE_ASM`.
+
+## Paired movement
+
+`func_80128498` and `func_80128514` call `func_80127D6C` and
+`func_80127F58`, respectively, while `unk5` is zero. The movement
+routines start animation 1 and wait for `D_8009C257` to become nonzero.
+The second sprite continues to animate during this wait.
+
+Once moving, both sprites use the same initial velocities but clamp
+their integer X to different minimums. The first stops at 500 and
+the second at 536. At its limit, each checks for contact at its
+current X and integer Y plus 16. On contact, it increments the shared
+progress byte and enters substate 3. The first sprite also clears its
+facing field. Both wait for the shared byte to equal 4 before setting
+`unk5 = 1` and clearing `unk6`.
