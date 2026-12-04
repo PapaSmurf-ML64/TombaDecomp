@@ -75,3 +75,11 @@ From the source comments; not yet described in the sections above.
 | `func_800ECB2C` | Object init from box/type table D_800EDB28 with its first animation. |
 | `func_800EB804` | Refresh area bounds and check the player against qualifying active objects. |
 | `func_800E8384` | Update controller-driven movement and consume the contact state. |
+
+## Area bounds and contact pass
+
+`func_800EB804` uses the same update gates and object queue as
+[`func_800ECEEC` in info2](overlay_info2.md#area-bounds-and-contact-pass).
+It reads the four bounds from `D_800EDADC[D_800A53BC[1]]`. When the
+scan runs, it tests the active bit in each object's `unk0` and calls
+`func_800EB574` for kinds `0x19`, `0x25`, and `0x26`.
