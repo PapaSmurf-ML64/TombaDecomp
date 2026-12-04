@@ -11,6 +11,7 @@ Area overlay. Its own code is in `src/overlays/x03/x03.c`; the code shared by al
 | `func_80128148` | Animate the object as it descends and rebounds on contact. |
 | `func_801282F0` | Animate the rebound variant with a faster horizontal drift. |
 | `func_80127D6C` | Move the sprite into position and advance the paired-object event on contact. |
+| `func_80127F58` | Animate and move the second sprite into position for the paired-object event. |
 | `func_80129A28` | Initialize bounds and select the animation from the progress flag. |
 | `func_8012B9DC` | Initialize bounds, select an animation, and set the x coordinate when progress is complete. |
 | `func_80118044` | Select the sprite animation by subtype and progress, then update or release it. |

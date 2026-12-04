@@ -936,7 +936,61 @@ void func_80127D6C(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80127F58);
+/* Animate and move the second sprite into position for the paired-object event. */
+void func_80127F58(Obj *obj) {
+    switch (obj->unk6) {
+    case 0: {
+        u8 subtype = obj->unk3;
+        u8 state;
+
+        obj->unk2E = 1;
+        obj->unk24 = D_801350D4[subtype].anims[1];
+        func_800229FC(obj);
+        obj->unk7C = -512;
+        state = obj->unk6;
+        obj->unk7E = 2048;
+        obj->unk6 = state + 1;
+        /* Fall through. */
+    }
+    case 1:
+        func_80022A50(obj);
+        if (D_8009C257 == 0) {
+            break;
+        }
+        obj->unk24 = D_801350D4[obj->unk3].anims[1];
+        func_800229FC(obj);
+        goto advance;
+    case 2: {
+        Fix32 *position;
+        /* GCC 2.7.2 keeps the progress address in v0 on this path. */
+        register u8 *progress __asm__("$2");
+
+        func_80022A50(obj);
+        obj->unk40->w += obj->unk7C * 256;
+        position = obj->unk40;
+        if (position->h.i < 536) {
+            position->h.i = 536;
+        }
+        obj->y.w += obj->unk7E * 256;
+        if (func_800436CC(obj, obj->unk40->h.i, obj->y.h.i + 16) == 0) {
+            break;
+        }
+        if (obj->unk40->h.i <= 536) {
+            progress = &D_8009C257;
+            (*progress)++;
+        advance:
+            obj->unk6++;
+        }
+        break;
+    }
+    case 3:
+        if (D_8009C257 == 4) {
+            obj->unk5 = 1;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
 
 extern s16 func_800436CC(Obj *, s16, s16);
 
