@@ -35,3 +35,20 @@ func_800E7CDC (mode 0) and func_800E7E68 (mode 1).
   empty `case 2: break;`.
 - `lui/addiu &field; addiu base = field-0x22` comes from taking a pointer to
   the struct field first (`s16 *p = &cam.h[1]`) and using `&cam` later.
+
+## Letter motion and drawing
+
+`func_800E7658` uses the actor's index to read the target X from
+`D_800E7FF4` and Y from `D_800E8004`. Substate 0 divides each
+16.16 displacement by 24 to get the base velocity. Substate 1 adds
+the base velocities to the position, adds the signed hop velocity
+`unk82` scaled by 256 to Y, and increases `unk82` by `0x200`.
+The initial hop velocity is `-0x1600`. The function leaves substate 2
+idle.
+
+`func_800E7B00` visits the first eight actor slots in order. It
+combines each letter's rotation with the scene camera and adds the
+camera translation to the rotated position. Each model goes through
+four primitive passes using the same ordering-table address at
+`D_1F8001E0 + 0x10`. The first three passes return the pointer
+used by the next one.
