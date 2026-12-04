@@ -76,3 +76,17 @@ Area overlay. Its own code is in `src/overlays/x04/x04.c`; the code shared by al
 | `func_801244F8` | Animate the object, spawn a child at its position, and release it. |
 
 All other functions in this file are still `INCLUDE_ASM`.
+
+## Child allocation and parent state
+
+- `func_801244F8` updates the parent in state 2 and requires `unk1`
+  before dispatching its child-spawn substate. In substate 2 it tries
+  `func_80018248`. A child receives the parent's position, subtype,
+  and appearance fields, and its direction field is set to
+  `(parent->unk2E & 1) | 2`. The parent enters state 3 even if the
+  allocation fails. State 3 releases it through `func_8001872C`.
+- `func_8012DAD8` tries `func_80018354` in state 0 only when
+  `D_8009C18A` is set. A child receives kind `0x32` and the defaults
+  from `D_801306E4` through `D_801306EE`. The parent always clears both
+  substates and advances to state 1. State 1 is idle, state 2 advances
+  to 3, and state 3 releases the parent through `func_8001891C`.
