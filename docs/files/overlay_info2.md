@@ -45,6 +45,23 @@ func_800FCE30, func_800FCE60, func_800FDB1C, func_800FDB28.
 - func_800EF7C0 and func_800F5D5C initialize, update the selection highlight, and release character objects.
 - func_800F598C initializes character bounds, animation, and the mode-specific palette.
 
+## Map screen task
+
+`func_800EBD48` reads two unsigned 16-bit dimensions from the resource
+at `D_1F800390`, stores both dimensions and their quarter-size values
+in `D_800A39D0`, and copies the next 16 KiB into `D_800FDCB0`.
+The graphics resource at `D_1F800394` supplies the palette bytes at
+offset `0x14` and the image pointer at offset `0x220`. The routine
+sets up two texture page IDs and loads the palette at VRAM
+`(0x80, 0x1FE)`.
+
+`func_800ECB64` loads those resources in state 0, clears the integer
+view coordinates, and calls `func_800EC8A4` before entering state 1.
+The object field `unk1E` is initialized to `0x20C` for graph types 1
+and 2 and to `0x8C` otherwise. State 1 calls the scroll update, sets
+`unk1` to 1, and submits the object through `func_80018D40`.
+State 2 advances to 3, which releases the object via `func_800188D0`.
+
 ## Progress task
 
 `func_800FB050` uses `unk4` for the task lifecycle. Its active state shares the
