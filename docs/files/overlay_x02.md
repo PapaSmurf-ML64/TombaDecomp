@@ -43,3 +43,17 @@ sets the timer to 10.
 
 Both scaling phases add 128 to `unk74` and copy the resulting scale
 to `unk76` and `unk78`.
+
+## Timed progress event
+
+The active state of `func_80118C64` calls `func_80118AD8`.
+The event starts when `D_8009BCA2` is nonzero, `D_8009C133`
+is between 1 and 254, and the unsigned value of
+`D_8009BCA0.unk34` is at least `D_8009BCF4`. It sets the
+interaction flags and puts the player in state 5.
+
+The next update loads a 200-update timer and plays cue `0x27`.
+When the decremented timer reaches zero or below, the handler
+clears the interaction flags, restores the object's layer from the
+halfword at offset `0x24`, returns the player to state 1, and
+clears both event substates.
