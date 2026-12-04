@@ -60,3 +60,6 @@ in state 0, leaves state 1 idle, and releases through
 | `func_80115CDC` | `func_80115D0C` | Branches within the first fragment reach the continuation, which uses the saved object pointer and restores the frame. |
 | `func_80116048` | `func_801160A0` | The split interrupts construction of a local position record. The latter fragment contains the shared return. |
 | `func_8011659C` | `func_80116814` | The continuation finishes object initialization and restores the first fragment's frame. |
+| `func_80115234` | `func_80115274` | The continuation consumes the preceding fragment's state comparison value and restores its frame. |
+| `func_801154F8` | `func_801155A8` | The split interrupts object field setup. The second fragment continues with the saved object pointer and returns through the same frame. |
+| `func_80115604` | `func_80115608`, `func_801158DC` | The first entry only allocates the frame. The next saves registers into it, and the last completes a pending global store before reaching the return. |
