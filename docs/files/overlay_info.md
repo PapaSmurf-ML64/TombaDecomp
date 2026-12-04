@@ -38,6 +38,25 @@ row width D_800A39D8.
 | func_800ED298 | matched | spawn type 0x19 sub-type 3 |
 | others | asm | jump tables / not attempted |
 
+## Contact dialogue task
+
+`func_800ED9B8` initializes the object and its animation in state 0.
+In active state 1 it calls `func_80022E44` before running the dialogue
+handler. State 2 advances to state 3, which calls `func_8001872C`.
+
+`func_800ED800` uses `unk6` for the dialogue sub-state and updates
+`unk1` from `D_800A5403` on each call.
+
+- Sub-state 0 consumes contact from `unk68`. It opens the text object
+  when `D_800A5401` is 2 and the low three bits of `D_800A53C6` also
+  equal 2. It stores the text object in `unk90`, sets the interaction
+  flags, and advances to sub-state 1. Contact that fails the mode check
+  goes straight to sub-state 2.
+- Sub-state 1 waits for the text object's `unk4` to reach at least 2,
+  then increments that field and advances to cleanup.
+- Sub-state 2 clears the interaction flags, restores the player state
+  to 1, and resets the dialogue sub-state.
+
 ## Matching notes
 - func_800EC134 needs an unused 16-byte local (frame 0x28).
 - `if (p->unk1C == 0) a = 1; else a = p->unk1;` matched where the ternary
