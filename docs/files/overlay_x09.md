@@ -56,3 +56,18 @@ clear it also plays a cue and sets `unk20` to 200. In substate 2,
 the transition to cleanup is taken when the decremented counter is
 **nonzero**. Cleanup in substate 9 restores the saved facing and player
 state, clears contact, and resets the interaction.
+
+## Collision probe wrappers
+
+Each wrapper selects a collision strip with `func_80042610` using
+signed 16-bit X and the unsigned low byte of the mode. It writes
+the strip pointer to `D_1F800278` before calling the probe with
+signed 16-bit X and Y.
+
+| Wrapper | Probe | Additional probe argument |
+|---|---|---|
+| `func_80120778` | `func_80043740` | Mode in the high byte and the low bit of the flag in bit 0 |
+| `func_80120814` | `func_80043B3C` | |
+| `func_80120884` | `func_80044B0C` | Unsigned low byte of the mode |
+| `func_80120904` | `func_8004339C` | |
+| `func_80120974` | `func_800443CC` | |
