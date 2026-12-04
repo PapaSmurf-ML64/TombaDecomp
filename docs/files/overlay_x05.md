@@ -30,6 +30,21 @@ handler, it calls `func_80029788(0x41, 1, 1)` before setting
 `D_8009C370`. Both handlers clear the contact and interaction state.
 They restore the player to state 1 only when `D_8009BCA0.unk7` is clear.
 
+## Subtype setup and task release
+
+`func_801163A0` takes bounds and model selection from the
+`D_80116A14` row indexed by `unk3`. It takes the animation from
+the same row using `unkB4` and initializes its first frame through
+`func_800229FC`. It sets bit 7 of `unk1C`, clears `unk8C`,
+`unkD`, and `unkF`, and advances the object state.
+
+`func_801164F4` uses that setup in state 0. Its active state calls
+`func_80022E44` before `func_801161C8`, and state 3 releases the
+object through `func_8001872C`. The dependent-object task,
+`func_8011697C`, calls the assembly initializer `func_8011659C`
+in state 0, leaves state 1 idle, and releases through
+`func_8001891C` in state 3. Both use state 2 to advance to state 3.
+
 ## Matching notes
 
 - `func_80115330` remains in assembly. The best candidate differed in 73 of 114 words.
