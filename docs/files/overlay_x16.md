@@ -62,3 +62,14 @@ local contact and is cleared whether or not it triggers a transition.
 It selects substate 2 only when `D_8009BCA9 == 3` and
 `D_8009C497 == 0`. With `D_8009BCA8` clear, a nonzero
 `unk68` selects substate 1. Either transition clears `unk6`.
+
+## Confirmed assembly splits
+
+| Routine start | Internal splits | Evidence |
+|---|---|---|
+| `func_801152D8` | `func_801155A8`, `func_80115608` | The first split continues the state handler. The final fragment restores the frame opened at `func_801152D8`. |
+| `func_80115DB0` | `func_801160A0` | The continuation opens with the store in the preceding jump's delay slot and contains the shared return. |
+| `func_80116808` | `func_80116814` | The first fragment allocates the frame and saves the object pointer. The next saves the return address into that frame. |
+| `func_80116E90` | `func_80116FFC`, `func_8011700C` | The splits interrupt the animation pointer load and then place the pointer store in the delay slot of the preceding call. |
+| `func_8011744C` | `func_8011767C`, `func_80117790` | The first split separates a timer decrement from its store. The final split interrupts restoration of the original frame. |
+| `func_801177A8` | `func_801178B8` | The continuation begins with the animation pointer store in the preceding call's delay slot and restores the original frame at return. |
