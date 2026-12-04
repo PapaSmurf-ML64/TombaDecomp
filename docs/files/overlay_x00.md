@@ -68,3 +68,22 @@ Area overlay. Its own code is in `src/overlays/x00/x00.c`; the code shared by al
 | `func_8012D040` | Initialize the vertical motion and advance it until the collision check succeeds. |
 
 All other functions in this file are still `INCLUDE_ASM`.
+
+## Sprite alignment and paired animation
+
+`func_8011E850` initializes only subtype zero. It sets the bounds and
+clears all three rotation fields, assigns the layer from
+`D_800A53A7 + 1`, copies the player's integer coordinate from
+`D_800A53DC` into the position referenced by `unk44`, and advances
+the object state.
+
+`func_8011EAEC` uses `unk90` for the child and `unk6` for the
+paired animation substate. It saves the initial Y and starts the
+child six units to the left. Substates 1 and 2 update both animations
+and use the low byte of the phase in `unk88` to offset the parent's
+Y from its saved value.
+
+Substate 1 enters substate 2 and sets `unk20` to 40 when the halfword
+starting at player offset `0x04` equals 5 and both `D_800A5401` and
+`D_800A5403` are nonzero. Substate 2 checks `unk69` before switching
+the child's animation and advancing the parent's event state.
