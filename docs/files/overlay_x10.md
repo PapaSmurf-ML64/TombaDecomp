@@ -95,3 +95,18 @@ calling that part's handler.
 | `func_80121E60` | `func_80121ED4` | `func_80121ED4` | `func_80121ED4` |
 
 The handlers assume that both child links are valid.
+
+## Horizontal speed adjustment
+
+`func_801234AC` adjusts `unk80` for subtypes 0 and 1. The low two
+bits of `unk7C` select the step and whether the limit acts as a
+maximum or a minimum. The routine applies the step before checking
+the limit, so a value already beyond the limit can snap to it
+during the update.
+
+| Mode | Step | Limit for subtype 0 | Limit for subtype 1 |
+|---|---|---|---|
+| 0 | +8 | Maximum `0x180` | Maximum `0x280` |
+| 1 | −8 | Minimum 0 | Minimum 0 |
+| 2 | +8 | Maximum `0x80` | Maximum `0x1C0` |
+| 3 | −8 | Minimum `0x40` | Minimum `0x100` |
