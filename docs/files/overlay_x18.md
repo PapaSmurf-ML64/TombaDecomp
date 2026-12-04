@@ -41,3 +41,16 @@ helper in `unk90` and animate while waiting for its state to reach 2.
 
 Cleanup clears the interaction flags, restores the saved facing and
 player state, and resets the object's contact and substates.
+
+## Horizontal sprite wrap
+
+`func_80115A40` selects sprite data from `D_8011BDFC[unkC]` in
+state 0. In state 1 it submits the sprite through `func_80018C40`
+before checking `unk5`. Substate 0 copies four pairs of table
+values into object offsets `0xB4` through `0xD0`, clearing the
+third halfword of each group, then leaves movement to substate 1.
+
+Each moving update adds `0xC000` to the 16.16 X coordinate. When
+the integer half exceeds 480, it resets that half to −120 and
+keeps the fractional half. State 2 is idle and state 3 releases
+the object through `func_80018780`.
