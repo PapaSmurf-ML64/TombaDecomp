@@ -83,3 +83,20 @@ From the source comments; not yet described in the sections above.
 It reads the four bounds from `D_800EDADC[D_800A53BC[1]]`. When the
 scan runs, it tests the active bit in each object's `unk0` and calls
 `func_800EB574` for kinds `0x19`, `0x25`, and `0x26`.
+
+## Map cell contact
+
+The three map-cell helpers preserve the existing contact byte when
+bit 2 of `unk0` is set. Otherwise, they set `unk68` to 1 if the
+selected cell has bit `0x80` and to 0 if it does not.
+
+Each helper adds its coordinate biases before shifting X and Y
+right by three. It multiplies the resulting row by
+`D_800A39D0.w`, adds the column, and uses the signed low halfword
+as the index.
+
+| Helper | X bias | Y bias | Cell bytes |
+|---|---|---|---|
+| `func_800EBD5C` (info) | `+0x80` | `-0x30` | `D_800EDAE4` |
+| `func_800ED440` (info2) | `+0x80` | `-0x30` | `D_800FDCB0` |
+| `func_800EBAF8` (info3) | 0 | `+0x540` | `D_800EE044` |
