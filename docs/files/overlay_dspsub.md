@@ -25,3 +25,22 @@ Both openers populate the text window state at `D_801102F4`. They set X to
 
 The stage comes from `D_8009BCC8` and the area from `D_8009BCCA`.
 The mode override runs after the stage-based selection.
+
+## Direction input
+
+`func_800ED7CC` complements the controller word at `D_8009EB5A`
+to obtain held buttons. If either modifier bit in `0xC00` is held,
+it uses the first held direction in the order below and returns −1,
+even when it moves the menu.
+
+| Held bit | Coordinate adjustment |
+|---|---|
+| `0x10` | Add 2 to `D_801102C8` |
+| `0x40` | Subtract 2 from `D_801102C8` |
+| `0x80` | Add 2 to `D_801102D0` |
+| `0x20` | Subtract 2 from `D_801102D0` |
+
+Without a modifier, it reads pressed buttons from `D_1F8001FC`.
+Bits `0x80`, `0x20`, `0x10`, and `0x40` take precedence in
+that order and return 4, 0, 2, and 6 respectively. If none are
+pressed, it returns −1.
