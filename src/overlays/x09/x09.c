@@ -936,7 +936,78 @@ void func_80127E94(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80127F8C);
+extern u8 D_8009BCAA, D_8009C134;
+extern u16 D_800A544A;
+extern s16 D_1F8001C6;
+
+/* Run the dialogue interaction and restore the object's saved facing. */
+void func_80127F8C(Obj *obj) {
+    SPos pos;
+
+    switch (obj->unk6) {
+    case 0:
+        if (obj->unk68) {
+            u8 facing;
+
+            pos = *(SPos *)&obj->x;
+            D_8009BCAA = 1;
+            D_8009C618 = 2;
+            D_800A539C = 5;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            obj->unk24 = D_8012A62C[obj->unk3].anims[32];
+            func_80022A24(obj, 0);
+            facing = obj->unk68;
+            *(s16 *)obj->padBC = obj->unk2E;
+            obj->unk2E = facing & 1;
+            if (!D_8009C134) {
+                obj->unk90 = func_800307AC(2, 6, &pos);
+            } else {
+                obj->unk90 = func_800307AC(2, 7, &pos);
+            }
+            obj->unk6++;
+        }
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk24 = D_8012A62C[obj->unk3].anims[24];
+            func_800229FC(obj);
+            /* Set the default delay before the progress flag is read. */
+            *(volatile s16 *)&obj->unk20 = 4;
+            if (!D_8009C134) {
+                func_8001E220(0x28, 0, 0);
+                obj->unk20 = 200;
+            }
+            D_800A544A = 0;
+            obj->unk6 = 2;
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        if (--obj->unk20 != 0) {
+            obj->unk6 = 9;
+        }
+        break;
+    case 9: {
+        s16 facing;
+
+        D_8009BCAA = 0;
+        D_800A544A = 0;
+        facing = *(volatile s16 *)obj->padBC;
+        D_1F8001C6 = 0;
+        *(volatile s16 *)&obj->unk2E = facing;
+        D_800A539C = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        obj->unk68 = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+    }
+}
 
 extern s16 func_800436CC(Obj *, s16, s16);
 extern u8 D_8009C134;

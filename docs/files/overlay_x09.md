@@ -11,6 +11,7 @@ Area overlay. Its own code is in `src/overlays/x09/x09.c`. The area overlays als
 | `func_8011BB80` | Check player overlap while the event is active and the player can interact. | matched |
 | `func_80128E14` | Check player mode and position before starting the area event. | matched |
 | `func_80128214` | Move the sprite between its patrol bounds and advance on contact. | matched |
+| `func_80127F8C` | Run the dialogue interaction and restore the object’s saved facing. | matched |
 | `func_8011F650` | Set the first object’s reaction fields on overlap with a subtype-zero object. | matched |
 | `func_801167B4` | Initialize the object matrix and set its rotation. | matched |
 | `func_80117C60` | Spawn a type 0x26 object at its fixed starting position. | matched |
