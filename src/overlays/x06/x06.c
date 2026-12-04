@@ -224,7 +224,21 @@ void func_8011A238(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011A2D4);
+extern u8 *D_1F800334;
+
+/* Resolve the object's model pointer through its table offset. */
+void func_8011A2D4(Obj *obj) {
+    /* Keep the original table register and two separate base reads. */
+    register u8 *volatile *table __asm__("$5") = &D_1F800334;
+    register s32 index __asm__("$3") = *(s16 *)&obj->unkAC;
+    register s32 *entry __asm__("$2") = (s32 *)*table;
+    register u8 *base __asm__("$3");
+
+    entry += index;
+    base = *table;
+
+    *(u8 **)((u8 *)obj + 0xA0) = base + entry[1];
+}
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011A304);
 
