@@ -34,3 +34,7 @@ following groups share one routine entry and return.
 | `func_801159D8` | `func_80115C70` | The one-instruction fragment is the delay slot of the preceding return. |
 | `func_80116F84` | `func_80116FFC`, `func_8011700C` | The first split separates the two halves of an unaligned store. The last fragment restores the same stack frame. |
 | `func_80117AA0` | `func_80117C4C`, `func_80117C60` | The first split comes between argument setup and a call. The later split continues the same state update and reaches the shared return. |
+| `func_80115724` | `func_801158DC` | A branch from the first fragment reaches the return path in the second, which restores the original frame. |
+| `func_80116064` | `func_801160A0` | The second fragment begins with a state comparison that uses a value set by the preceding fragment. It restores the same frame. |
+| `func_80116B2C` | `func_80116C78` | The second fragment begins after the first writes a local record and ends by restoring the first fragment's frame. |
+| `func_801171EC` | `func_801172E8`, `func_80117390`, `func_801173FC` | The first two splits interrupt animation pointer setup. The final split occurs during stack restoration. |
