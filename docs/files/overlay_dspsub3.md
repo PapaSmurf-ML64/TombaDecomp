@@ -8,12 +8,31 @@ context `D3Ctx`: unk12 column, unk16 row, unk48[] table pointers).
 |---|---|---|
 | func_800EB5A0 | asm | LoadImage + install tables; 28/53 words differ because GCC shares repeated addresses |
 | func_800EB674 | matched | cursor row 3 -> 2 |
-| func_800EB6A8 | matched | Move between cursor rows in response to directional input. |
+| func_800EB6A8 | matched | Handle directional input for the current cursor row. |
 | func_800E7A74 | asm | Player presets, 45/70 words differ. |
 | func_800E7B8C | asm | Saved menu settings, 31/73 words differ. |
 | func_800EB7DC | asm | Page movement, 3/98 words differ in the final quotient register. |
 | func_800EB964 | asm | Count-parameterized page movement, 3/92 words differ in the final quotient register. |
 | others | asm | not attempted |
+
+## Cursor input
+
+`func_800EB674` moves row 3 to row 2 and reports whether it moved.
+`func_800EB6A8` reads the directional bits in `D_1F8001FC` and uses
+`D3Ctx.unk16` as the signed row index. For rows 0–3, up takes precedence
+over down when both are pressed.
+
+| Starting row | Up | Down |
+|---|---|---|
+| 0 | Wrap to 8 | Move to 1 |
+| 1 | Move to 0 | Move to 2 |
+| 2 | Move to 1 | Stay at 2 and return 1 |
+| 3 | Move to 2 | Stay at 3 and return 1 |
+| 4 or greater | Ignored | Wrap to 0 |
+
+Both down paths that hold the current row return 1 without playing sound.
+The movement paths call `func_8001FFE8(8)` and also return 1. An update
+with no applicable directional input returns 0.
 
 ## Matching notes
 - `if (row < 4) { if (row < 3) return 0; ... }` keeps both range compares;
