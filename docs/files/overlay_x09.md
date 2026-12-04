@@ -41,3 +41,18 @@ Area overlay. Its own code is in `src/overlays/x09/x09.c`. The area overlays als
 | `func_8011907C` | Advance past completed path segments and calculate the active segment angles. | matched |
 
 All other functions remain in assembly.
+
+## Dialogue interaction
+
+`func_80127F8C` waits in substate 0 for nonzero contact in `unk68`.
+It saves the current facing in the halfword at object offset `0xBC`,
+uses the low bit of the contact byte as the temporary facing, and
+starts animation 32. It opens message 6 when `D_8009C134` is zero
+and message 7 otherwise.
+
+When the text object reaches state 2, the handler moves it to state 3,
+returns to animation 24, and sets `unk20` to 4. With the progress flag
+clear it also plays a cue and sets `unk20` to 200. In substate 2,
+the transition to cleanup is taken when the decremented counter is
+**nonzero**. Cleanup in substate 9 restores the saved facing and player
+state, clears contact, and resets the interaction.
