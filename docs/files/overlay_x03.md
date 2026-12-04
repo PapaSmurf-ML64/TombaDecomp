@@ -83,8 +83,8 @@ The second sprite continues to animate during this wait.
 
 Once moving, both sprites use the same initial velocities but clamp
 their integer X to different minimums. The first stops at 500 and
-the second at 536. At its limit, each checks for contact at its
-current X and integer Y plus 16. On contact, it increments the shared
-progress byte and enters substate 3. The first sprite also clears its
-facing field. Both wait for the shared byte to equal 4 before setting
+the second at 536. Each movement update probes at the clamped X
+and integer Y plus 16. A nonzero probe result advances the shared
+progress byte and enters substate 3 only when the sprite has reached
+its X limit. The first sprite also clears its facing field. Both wait for the shared byte to equal 4 before setting
 `unk5 = 1` and clearing `unk6`.
