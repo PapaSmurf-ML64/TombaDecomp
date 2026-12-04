@@ -36,3 +36,24 @@ halfword at `0x4A`, then leaves the halfword at `0x4C` set to 1.
 nonzero. In that case, a nonzero `unk7` reloads `D_800B0778` to 120.
 The function calls `func_8011AFF0` with the event context when the
 countdown is zero and the event is armed.
+
+## Vertical motion modes
+
+`func_801179BC` selects an offset using the low two bits of `unk7A`.
+It adds that offset to `unk34` and compares the limit and current
+integer Y as signed halfwords.
+
+| Mode | Offset in `unk74` |
+|---|---|
+| 0 | 0 |
+| 1 | Random value 0–3, overwritten with 2 when the amplitude is zero |
+| 2 | Random value 2–5, overwritten with 4 when the amplitude is zero |
+| 3 | 4 |
+
+While Y is below the limit numerically, the routine clears `unk69`,
+adds `0x28` to the vertical speed up to `0x600`, and applies
+the speed to the fixed-point position. At or above the limit it
+sets `unk69` and adjusts integer Y to the limit before adding the
+sine offset. The sine uses the phase at `0xBA` and the amplitude
+at `0xB6`. This path also increments integer Y and clears the
+vertical speed.
