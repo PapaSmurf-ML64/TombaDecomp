@@ -90,3 +90,21 @@ All other functions in this file are still `INCLUDE_ASM`.
   from `D_801306E4` through `D_801306EE`. The parent always clears both
   substates and advances to state 1. State 1 is idle, state 2 advances
   to 3, and state 3 releases the parent through `func_8001891C`.
+
+## Timed image sequence
+
+`func_8011CB48` advances only when decrementing `unk22` produces −1.
+It increments the frame byte in `unk6B`, wraps it at seven, and
+reloads the timer from `D_801301AC[frame]`. The separate table
+`D_801301B4[frame]` selects the 160-byte image block starting at
+`D_8012FFCC`. The routine uploads that block to a 16-by-5 VRAM
+rectangle at (208, 480).
+
+## Progress-based effect setup
+
+`func_8011CC08` clears `D_8009E454` on entry. When the area and
+`D_8009BCEA` both equal 2, it sets object state 5 and substate 9.
+It calls `func_8012A638` when `D_8009C13E` equals 1. A separate
+check rereads that flag after the call and can trigger the effect
+when it is `0xFF`, `D_8009C13D` equals 1, and both `D_8009C268`
+and `D_8009C26C` are nonzero.
