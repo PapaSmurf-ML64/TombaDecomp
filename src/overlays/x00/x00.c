@@ -556,7 +556,35 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011E520);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011E5D8);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011E850);
+extern volatile u8 D_800A53A7;
+extern Fix32 *D_800A53DC;
+
+/* Set subtype-zero bounds and align the sprite with the player. */
+void func_8011E850(Obj *obj) {
+    /* Reuse v0 for initialization constants and the player layer. */
+    register s32 value __asm__("$2");
+
+    if (obj->unk3 != 0) {
+        return;
+    }
+    value = 0x58;
+    obj->unk6C = value;
+    value = 0x60;
+    obj->unk6E = value;
+    value = 4;
+    obj->unk70 = value;
+    value = 8;
+    obj->unk72 = value;
+    value = 0x11;
+    obj->unkA = value;
+    value = D_800A53A7;
+    *(volatile s32 *)&obj->unk84 = 0;
+    *(volatile s32 *)&obj->unk88 = 0;
+    *(volatile s32 *)&obj->unk8C = 0;
+    obj->unkF = value + 1;
+    obj->unk44->h.i = D_800A53DC->h.i;
+    obj->unk4++;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011E8D0);
 
