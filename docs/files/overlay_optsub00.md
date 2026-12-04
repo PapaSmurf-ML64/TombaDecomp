@@ -28,6 +28,22 @@ with func_800E7F74, text via func_800E8B6C, title bounce animation.
 | func_800E82F4 | matched | highlight tile (see dspsub2 notes) |
 | others | asm | larger / not attempted |
 
+## Page 1 input and title update
+
+`func_800E7960` advances task step 0 to 1. In step 1, back takes
+precedence over select when both are pressed. Back resets the step
+and sets the task exit flag. Select advances `D_8009E744` through
+0–5, wraps to 0, and calls `func_80023A3C` to copy the selected
+parameters into scratchpad. Every call redraws page 1 and returns 0,
+including the call that sets the exit flag.
+
+`func_800E7DA4` resets the title amplitude to `0x1000` and phase to
+`0x40`. On an unpaused update, `func_800E7DDC` calculates the
+absolute vertical offset, advances the phase by 2, and subtracts
+`0x20` from a positive amplitude. On paused updates it reuses the
+last offset. Both paths draw the offset title layer and the fixed
+layer.
+
 ## Matching notes
 - GetTPage results passed to a s16 parameter: keep the result in an `s32`
   and cast at each call (`(s16)tpage`) -- gives the per-loop `sll 16`.
