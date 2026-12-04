@@ -239,8 +239,28 @@ void func_80042598(void) {
     }
 }
 
-/* NONMATCHING notes: regalloc - target keeps table ptr in $a1 and s16 index in $v0 */
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80042610);
+/* Find the collision strip for the horizontal coordinate in the selected table. */
+u8 *func_80042610(x, table)
+    s16 x;
+    u8 table;
+{
+    /* Keep the table base and sign-extension temporaries in their retail registers. */
+    register u8 *base __asm__("$5") = D_8007EB44[table];
+    register u32 shifted __asm__("$4") = (u32)x << 16;
+    register s32 column __asm__("$2") = (s32)shifted >> 16;
+    register u16 offset __asm__("$3");
+    register u16 *entry __asm__("$2");
+
+    offset = *(u16 *)(base + 8);
+    base += offset;
+    if (column < 0) {
+        column += 7;
+    }
+    column >>= 3;
+    entry = (u16 *)base + column;
+    offset = *(volatile u16 *)entry;
+    return offset + base;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80042654);
 
