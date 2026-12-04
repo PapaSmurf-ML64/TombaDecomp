@@ -95,3 +95,17 @@ vertical offset. It adds that offset to the old baseline in
 against `unk7E`. If the incremented baseline is below that limit,
 it sets the baseline to the limit, stores current Y plus 16 as the
 new limit, and returns to substate 2.
+
+## Vertical motion and contact
+
+`func_8012D1D0` calls `func_8012D040` while `unk5` is zero.
+The motion handler initializes the animation, saves integer X and
+Y in `unk80` and `unk82`, and selects vertical speed −1024 for
+kind zero or 128 otherwise.
+
+Substates 1 and 2 advance the animation, apply the speed to the
+fixed-point Y coordinate, and add 32 to the speed. Substate 1
+advances once the updated speed is positive. Substate 2 probes
+at the current X and integer Y plus `16 - 16 * unkC`. On a
+nonzero probe result it sets `unk5` to 1 and clears `unk6` and
+`unk69`. It also sets `unk0` to 1 when `unk7A` is zero.
