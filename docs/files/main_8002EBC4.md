@@ -51,3 +51,18 @@ rule. Each clears the list's bit in a slot's mask and marks the slot
 ID as −1 only when the mask reaches zero. Both mark the list count
 as −1 after releasing its slots. On the next state-3 update,
 `func_80030EF8` returns the text object to the actor pool.
+
+## Text command stream
+
+`func_80031628` adds the signed halfword at resource offset 8 to
+`D_1F800398` to find the offset table. The signed entry at the
+requested index is relative to the table itself. The selected stream
+contains signed halfwords. Commands −1 and −2 end the stream, −3 and
+−7 skip just the command, and −6 skips the next two halfwords as well.
+
+Other commands go to `func_800316EC`. The low 12 bits select the
+slot key. Bits in mask `0x7000` control the record position and
+cursor advance. Type `0x4000` tags the stored slot ID and places the
+record 16 units above and to the left of the coordinates at
+`0xC2` and `0xC4`. Other types use the cursor. Only type
+`0x6000` leaves the cursor X in place after appending a record.
