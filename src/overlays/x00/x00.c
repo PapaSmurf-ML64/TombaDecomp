@@ -562,7 +562,89 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011E8D0);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011E958);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011EAEC);
+extern void *D_8013A494, *D_8013A498;
+extern u8 D_800A5401, D_800A5403;
+
+/* Animate the paired objects and advance the event once the player is ready. */
+void func_8011EAEC(Obj *obj) {
+    s16 offset;
+
+    switch (obj->unk6) {
+    case 0: {
+        Obj *child;
+        s16 start;
+        s16 end;
+        Fix32 *position;
+
+        obj->unk69 = 0;
+        obj->unk24 = D_8013A494;
+        func_800229FC(obj);
+        child = *(Obj *volatile *)&obj->unk90;
+        start = *(volatile s16 *)&obj->y.h.i;
+        end = *(volatile s16 *)&obj->y.h.i;
+        position = *(Fix32 *volatile *)&obj->unk40;
+        obj->unk88 = 256;
+        obj->unk7C = start;
+        obj->unk7E = end;
+        child->unk40->h.i = position->h.i - 6;
+        obj->unk6++;
+        /* Fall through. */
+    }
+    case 1:
+        offset = func_8002293C((u8)(obj->unk88 += 4), 4);
+        obj->y.h.i = obj->unk7C + offset;
+        func_80022A50(obj->unk90);
+        func_80022A50(obj);
+        if (*(u16 *)&D_800A5398.unk4 == 5 && D_800A5401 && D_800A5403) {
+            obj->unk6 = 2;
+            obj->unk20 = 40;
+        }
+        break;
+    case 2:
+        offset = func_8002293C((u8)(obj->unk88 += 4), 4);
+        obj->y.h.i = obj->unk7C + offset;
+        func_80022A50(obj);
+        func_80022A50(obj->unk90);
+        if (obj->unk69) {
+            /* Retain the child pointer until the animation call. */
+            register Obj *child __asm__("$6") = obj->unk90;
+
+            child->unk24 = D_8013A498;
+            func_800229FC(child);
+            D_800A5403 = 0;
+            obj->unk5 = 1;
+            obj->unk6 = 0;
+        }
+        break;
+    case 3: {
+        /* Keep the position sum in v0 for the store before the bounds check. */
+        register s16 y __asm__("$2");
+        s16 next;
+        s16 limit;
+
+        func_80022A50(obj);
+        if ((obj->unk88 += 4) > 512) {
+            obj->unk88 = 512;
+        }
+        offset = func_8002293C((u8)obj->unk88, 4);
+        if (offset < 0) {
+            offset = -offset;
+        }
+        y = *(volatile s16 *)&obj->unk7C + offset;
+        next = *(volatile s16 *)&obj->unk7C + 1;
+        obj->unk7C = next;
+        *(volatile s16 *)&obj->y.h.i = y;
+        limit = obj->unk7E;
+        if (next < limit) {
+            y = *(volatile s16 *)&obj->y.h.i;
+            obj->unk7C = limit;
+            obj->unk6 = 2;
+            obj->unk7E = y + 16;
+        }
+        break;
+    }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011ED30);
 
