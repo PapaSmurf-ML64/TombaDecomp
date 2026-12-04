@@ -64,3 +64,17 @@ From the source comments; not yet described in the sections above.
 | `func_800E8908` | Draws text entry `idx` (kind 9). |
 | `func_800E8964` | Draws text entry `idx` (kind 2) with extra data D_800E9DBC. |
 | `func_800E89CC` | Draws text entry `idx` (kind 9) with caller-chosen mode. |
+
+## Page 1 drawing primitives
+
+`func_800E82F4` copies a semi-transparent green tile to the current
+primitive allocation pointer at `D_1F800164`. The tile is 56 by 24
+at (96, 60). It links the tile to ordering-table entry 6 using
+the low 24 bits of each link word, preserves the high byte, and
+advances the primitive pointer by 16 bytes.
+
+`func_800E8570` draws the selected page's sprite list first,
+then the shared list at `D_800E9EE4`. Both lists use the same
+texture page and terminate when the first halfword of an entry
+is −1. The routine draws text entries `0x14`, `0x16`, and
+`0x17` after both lists.
