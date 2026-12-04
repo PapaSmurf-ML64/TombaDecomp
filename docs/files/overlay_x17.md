@@ -36,7 +36,7 @@ on a state-3 update.
 ## Matching notes
 
 - `func_80117FBC` remains in assembly. The best spawn-loop candidate differed in 100 of 141 words.
-- `func_8011767C` begins at the preceding routine's return delay slot. The entries at `func_801173FC` and `func_80117C4C` begin at epilogues belonging to earlier stubs.
+
 
 ## Animation selection
 
@@ -51,3 +51,11 @@ the animation base again.
 `func_80117688` advances animation through `func_80022A50` in
 substate 0 and calls `func_80117460` in substate 1. Other
 values of `unk5` leave the animation alone.
+
+## Confirmed assembly splits
+
+| Routine start | Internal splits | Evidence |
+|---|---|---|
+| `func_80117364` | `func_80117390`, `func_801173FC` | The opening dispatch branches into the middle fragment. The final fragment finishes restoring the original frame. |
+| `func_80117460` | `func_8011767C` | The fragment begins in the preceding return's delay slot and includes a second return path. |
+| `func_80117BD0` | `func_80117C4C` | The state handler jumps to this fragment to restore the frame and return. |
