@@ -109,3 +109,19 @@ advances once the updated speed is positive. Substate 2 probes
 at the current X and integer Y plus `16 - 16 * unkC`. On a
 nonzero probe result it sets `unk5` to 1 and clears `unk6` and
 `unk69`. It also sets `unk0` to 1 when `unk7A` is zero.
+
+## Delay-slot splits
+
+The following boundaries are in the overlay's local code. The
+second fragment begins in the delay slot of the preceding fragment's
+final control transfer.
+
+| Preceding fragment | Internal split |
+|---|---|
+| `func_80116064` | `func_801160A0` |
+| `func_8011CC08` | `func_8011CCE8` |
+| `func_8011D098` | `func_8011D1A8` |
+| `func_8011D378` | `func_8011D41C` |
+| `func_8011D65C` | `func_8011D6A8` |
+| `func_80120E90` | `func_80120ECC` |
+| `func_80121F54` | `func_80121FF4` |
