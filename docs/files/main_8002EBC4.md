@@ -231,3 +231,23 @@ and subtracts the new height from the Y origin at `0xC0`.
 The stored offsets at `0xBA` and `0xBC` are negative half
 the new width and negative new height minus 48, respectively.
 Origin and offset writes retain the low 16 bits.
+
+### Text exit and retry commands
+
+Commands −1, −2, and −13 clear `D_8009C377` and run the same
+player callback selection. Player byte `D_800A539A` selects
+`func_800E7DF8`, `func_800E8A30`, or `func_800E8758`
+for values 1, 2, or 3. Each receives the player pointer,
+zero, and signed halfword `D_800A53C6`. Value 0 calls
+`func_800EDDDC(player, 0, 0)` only in stage 9. Higher
+values skip the callback.
+
+| Command | Changes to the text object |
+|---|---|
+| −1 | Release the list indexed by `0xCA`, set delay reload `0xB4` to 0, and select lifecycle state 2. |
+| −2 | Release the list indexed by `0xCA`, set delay reload `0xB4` to 1, and select lifecycle state 3. |
+| −13 | Rewind the command pointer by two bytes so the next fetch reads −13 again. |
+
+All three set the active delay to 2 and return through the
+common decrement on the current update. The lifecycle
+changes for −1 and −2 take effect on the next call.
