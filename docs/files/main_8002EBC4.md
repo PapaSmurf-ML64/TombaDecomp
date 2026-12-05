@@ -199,3 +199,22 @@ from `0xB4`, reads a halfword from the command pointer at
 commands −14 through −1 select `jtbl_80010660` using the
 command plus 14 as the index. Other values use the separate
 command path.
+
+### Text control operands
+
+`func_8002FA24` advances the command pointer at `0x94`
+past each consumed operand halfword. These commands return to
+the delay decrement and can process the next command in the
+same update when they set the delay to 1.
+
+| Command | Operands | Effect |
+|---|---|---|
+| −14 | One halfword | Copy its low byte to `D_8009C377`. |
+| −11 | None | Set halfword `0xB8` to 1. |
+| −10 | Two signed halfwords | Add them to the coordinates at `0xBE` and `0xC0` respectively. |
+| −9 | One halfword | Use it as the next delay instead of forcing a one-tick delay. |
+| −8 | Two halfwords | Store them at `0xC6` and `0xB6`, replacing 8 with `0xFFFF` for the latter. Set `D_8009C377` to 1. |
+| −5 | None | Release the text list indexed by `0xCA` through `func_80030E30`, reset its count to 0, and reset cursor halfwords `0xCE` and `0xD0` to 8 and 6. |
+| −3 | None | Set cursor X to 8 and add 13 to cursor Y. |
+
+All listed commands except −9 set the delay to 1.
