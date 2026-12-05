@@ -54,3 +54,10 @@ Each moving update adds `0xC000` to the 16.16 X coordinate. When
 the integer half exceeds 480, it resets that half to −120 and
 keeps the fractional half. State 2 is idle and state 3 releases
 the object through `func_80018780`.
+
+## Confirmed assembly split
+
+`func_801158DC` starts in the delay slot of the area comparison
+in `func_801158CC`. The second fragment contains both the area-1
+path and the common return. Both fragments belong to the routine
+at `func_801158CC`.
