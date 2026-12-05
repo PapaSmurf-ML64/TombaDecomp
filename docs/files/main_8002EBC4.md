@@ -178,3 +178,24 @@ unit from the 16.16 Y word on every update. The timer
 decrements after each update and reaching zero selects
 state 2. State 2 advances to 3, which calls
 `func_80018780(obj)`.
+
+## Text command timing in `func_8002FA24`
+
+Lifecycle state 0 clears halfword `0xC8` and substate byte 5
+and advances to state 1. State 2 returns. State 3 releases
+the object through `func_80018780`. Higher states return.
+
+State 1 increments the halfword at `0x22` and resets it to
+zero when the signed result reaches 60. When the signed
+halfword at `0xC6` differs from −1, it sets `D_800B0778`
+to 4 in stage 6 or 120 in other stages.
+
+In substate 0, intersecting the input halfwords at
+`0x1F8001FC` and `0x1F8003C6` forces the delay at
+`0x20` to 1 if the intersection is nonzero. The routine
+then decrements the delay. At zero, it reloads the delay
+from `0xB4`, reads a halfword from the command pointer at
+`0x94`, and advances that pointer by two bytes. The signed
+commands −14 through −1 select `jtbl_80010660` using the
+command plus 14 as the index. Other values use the separate
+command path.
