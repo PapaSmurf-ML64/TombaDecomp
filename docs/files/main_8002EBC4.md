@@ -116,3 +116,26 @@ halfword through `D_800A53BC` indexes the signed-byte table
 at `D_80012014`. That result selects the offset byte in
 `D_80011F0D` with a stride of four. If `D_800A5461` is
 zero, the update sets lifecycle byte 4 to 3.
+
+## Player-aligned sprite in `func_8002F220`
+
+State 0 runs only when substate byte 5 is zero. It puts the
+address of `D_80014CB4` at object offset `0x24`, calls
+`func_800229FC`, copies the player's inline integer X and Z,
+and sets state 1 with substate 0.
+
+State 1 calls `func_80022E44(obj)` before reading substate 5.
+Substate 0 advances to 1 and updates the position immediately.
+Substate 1 continues updating the position. Higher substates
+skip placement. The update copies X and Z through the player
+and object coordinate buffer pointers, and copies the low
+facing bit of `D_800A53C6` to object halfword `0x2E`.
+
+Both states choose an absolute integer Y of −240 when the
+signed player Y is below −241 and the signed player X read
+through `D_800A53D8` is at least 243. Otherwise Y is −40.
+State 0 has one earlier override: Y is −36 when the halfword
+at `D_800A539C` equals `0x0405`.
+
+State 2 advances to 3, which calls `func_80018780(obj)`.
+Higher lifecycle states return.
