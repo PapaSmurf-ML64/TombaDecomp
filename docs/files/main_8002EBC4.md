@@ -251,3 +251,26 @@ values skip the callback.
 All three set the active delay to 2 and return through the
 common decrement on the current update. The lifecycle
 changes for −1 and −2 take effect on the next call.
+
+### Text pause substate
+
+Substate 1 in `func_8002FA24` waits for an input or delay
+condition before clearing byte 5 to resume command fetching.
+When halfword `0xB8` is zero, the delay reload at `0xB4`
+selects the condition:
+
+| Delay reload | Condition and action |
+|---|---|
+| 2 | Decrement the active delay at `0x20`. If it reaches zero or the input halfwords at `0x1F8001FC` and `0x1F8003C6` intersect, set the active delay to 1 and clear byte 5. |
+| 3 or 6 | Clear byte 5 when the input halfwords intersect. |
+| Other | Keep waiting. |
+
+When `0xB8` is nonzero, the routine checks two input bits
+in order. If scratchpad byte `0x1F8001BA` is zero and input
+bit `0x4000` is set, it calls `func_80020058(10, 10)` and
+`func_8001D610(4)`, releases the list at index `0xCA`,
+selects lifecycle state 2, and clears byte 5. This path
+sets the delay reload to zero and the active delay to 2.
+It then checks input bit `0x2000` regardless of that path.
+If this bit is set, it calls `func_80020058(27, 28)`,
+sets the active delay to 1, and clears byte 5.
