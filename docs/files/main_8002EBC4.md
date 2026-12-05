@@ -214,7 +214,20 @@ same update when they set the delay to 1.
 | −10 | Two signed halfwords | Add them to the coordinates at `0xBE` and `0xC0` respectively. |
 | −9 | One halfword | Use it as the next delay instead of forcing a one-tick delay. |
 | −8 | Two halfwords | Store them at `0xC6` and `0xB6`, replacing 8 with `0xFFFF` for the latter. Set `D_8009C377` to 1. |
+| −6 | Two unsigned halfwords | Replace the dimensions at `0xC2` and `0xC4`, reset cursor halfwords to 8 and 6, and adjust the origin as described below. |
 | −5 | None | Release the text list indexed by `0xCA` through `func_80030E30`, reset its count to 0, and reset cursor halfwords `0xCE` and `0xD0` to 8 and 6. |
+| −4 | None | Select substate 1. If the delay reload at `0xB4` is 2, assign 180 to the active delay. |
 | −3 | None | Set cursor X to 8 and add 13 to cursor Y. |
 
-All listed commands except −9 set the delay to 1.
+All listed commands except −9 and −4 set the delay to 1.
+Command −4 uses the existing active delay when `0xB4` differs
+from 2. It returns to the common decrement on the command's
+current update.
+
+Command −6 adds half the old width and subtracts half the new
+width from the X origin at `0xBE`. Both unsigned widths are
+halved separately and rounded down. It adds the old height
+and subtracts the new height from the Y origin at `0xC0`.
+The stored offsets at `0xBA` and `0xBC` are negative half
+the new width and negative new height minus 48, respectively.
+Origin and offset writes retain the low 16 bits.
