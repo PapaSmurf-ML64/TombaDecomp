@@ -25,7 +25,7 @@ func_800E7CDC (mode 0) and func_800E7E68 (mode 1).
 | func_800E73A4 | matched | camera setup |
 | func_800E74F4 | matched | lighting setup |
 | func_800E7658 | matched | letter hop toward slot |
-| func_800E7764 | asm | Letter state machine using `jtbl_800E738C`. Header targets are labels unless independently called. |
+| func_800E7764 | asm | Letter state machine using `jtbl_800E738C`. All six header targets are internal to this routine. |
 | func_800E7B00 | matched | draw 8 letters |
 | func_800E7CDC | asm | entry 0, 8 words off (register alloc) |
 | func_800E7E68 | asm | entry 1, same as 7CDC |
@@ -52,3 +52,12 @@ camera translation to the rotated position. Each model goes through
 four primitive passes using the same ordering-table address at
 `D_1F8001E0 + 0x10`. The first three passes return the pointer
 used by the next one.
+
+## Letter state dispatch
+
+`func_800E7764` uses byte 4 to select initialization or update.
+Initialization advances the state to 1, selects the initial X and Y
+from tables indexed by the letter, and clears Z and rotation. State 1
+dispatches through `jtbl_800E738C` using byte 5. Values 6 and above
+return without running a substate. All six targets lie within the
+assembly range of `func_800E7764`.
