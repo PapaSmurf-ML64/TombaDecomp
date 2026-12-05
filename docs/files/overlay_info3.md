@@ -15,8 +15,10 @@ func_800EBED4, func_800EBF48, func_800ED1C4, func_800ED8F0 (200-frame
 event lock), func_800EDD58, func_800EDF64.
 
 ## Not matched
-- func_800E8964, func_800E8C84, func_800E8B6C, func_800ECF74: split
-  fragments of jump-table functions (start mid-switch) -- split bug.
+- The current split config marks four addresses as internal labels.
+  `func_800E8964` is inside `func_800E8758`, `func_800E8B6C` and
+  `func_800E8C84` are inside `func_800E8A20`, and `func_800ECF74`
+  is inside `func_800ECE6C`. Match the enclosing routine for each.
 - Rest: jump tables / not attempted.
 
 ## Matching notes
