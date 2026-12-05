@@ -66,3 +66,32 @@ cursor advance. Type `0x4000` tags the stored slot ID and places the
 record 16 units above and to the left of the coordinates at
 `0xC2` and `0xC4`. Other types use the cursor. Only type
 `0x6000` leaves the cursor X in place after appending a record.
+
+## Variant-0 parent-relative update
+
+`func_8002EBC4` calls `func_80023020(obj)` when byte 1 is
+zero, then reads substate byte 5. Substate 0 advances to 1 and
+runs the update immediately. Substate 1 runs the same update.
+Higher values skip placement and animation.
+
+The update reads the parent pointer at `0x90`, copies the low
+three bits of the parent's halfword at `0x2E` to the child's
+halfword at the same offset, and indexes `jtbl_80010628` with
+that value.
+
+| Low three bits | Word at `0x88` | Word at `0x8C` |
+|---|---|---|
+| 0, 2 | `0x40` | `0xE0` |
+| 1, 3 | `0x40` | `0x20` |
+| 4 | `0x60` | 0 |
+| 5 | `0x20` | 0 |
+| 6 | `0x80` | `0x20` |
+| 7 | 0 | `0xE0` |
+
+Both coordinate offsets use the signed halfword at `0x88`
+and a scale of 8. The X offset comes from `func_8002296C`
+and the Y offset comes from `func_8002293C`. The child
+adds each to the corresponding parent integer coordinate and
+copies the parent's integer Z. If `func_80022A50(obj)`
+returns nonzero, the child sets lifecycle byte 4 to 2 and
+clears substate byte 5.
