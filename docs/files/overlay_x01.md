@@ -91,3 +91,21 @@ and the supplied Z as 16.16 values.
 A failed allocation still advances the attempt index. It leaves
 the offset pointer at the next unused pair, so the subsequent
 successful spawn can have a subtype higher than its offset pair index.
+
+## Delay-slot splits
+
+Each internal split begins in the delay slot of the preceding
+assembly fragment's final control transfer.
+
+| Preceding fragment | Internal split |
+|---|---|
+| `func_80116FFC` | `func_8011700C` |
+| `func_8011923C` | `func_80119404` |
+| `func_8011B8C4` | `func_8011B91C` |
+| `func_8011C678` | `func_8011C730` |
+| `func_8011CF50` | `func_8011CF9C` |
+| `func_80120E90` | `func_80120ECC` |
+| `func_80121D5C` | `func_80121F54` |
+| `func_8012228C` | `func_80122538` |
+| `func_80122B1C` | `func_80122E44` |
+| `func_8012D2D0` | `func_8012D3D8` |
