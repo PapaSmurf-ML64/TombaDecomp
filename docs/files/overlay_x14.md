@@ -63,3 +63,18 @@ In state 1 both set `unk1` and submit the sprite through
 `func_80018C40`. The second also advances the animation before
 submission. State 2 is idle, and state 3 releases the sprite with
 `func_80018780`.
+
+## Delay-slot splits
+
+These assembly boundaries separate a control transfer from its
+delay slot. The second label in each row is internal to the routine.
+
+| Preceding fragment | Internal split |
+|---|---|
+| `func_80115C50` | `func_80115C70` |
+| `func_801170E4` | `func_801172E8` |
+| `func_8011C620` | `func_8011C678` |
+| `func_8011CF50` | `func_8011CF9C` |
+| `func_8011D41C` | `func_8011D4F4` |
+| `func_801212D4` | `func_8012137C` |
+| `func_8012212C` | `func_80122258` |
