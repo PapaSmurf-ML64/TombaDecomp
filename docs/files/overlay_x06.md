@@ -69,3 +69,24 @@ to the preceding assembly fragment.
 | `func_8011712C` | `func_801172E8` |
 | `func_80117B60` | `func_80117C4C` |
 | `func_8011A650` | `func_8011A7C0` |
+
+## Threshold result and contact counter
+
+`func_8011D6A8` compares signed halfwords using strict greater-than
+tests. It returns the result for the first threshold exceeded, in
+this order.
+
+| Threshold exceeded by `D_8009C34A` | Result |
+|---|---|
+| `D_8009C33C` | −1 |
+| `D_8009C33A` | 2 |
+| `D_8009C338` | 1 |
+
+If no threshold is exceeded, it returns 0.
+
+`func_8011D6F8` requires nonzero `D_8009BCA2`, overlap, and zero
+`D_1F8001A4`. It puts the second object in state 2 and sets its
+direction from the integer X comparison. After requesting a
+positional effect, it sets the linked task's substates to 4 and 0,
+subtracts 16 from its signed halfword at `0xD0`, and clamps a
+negative result to zero.
