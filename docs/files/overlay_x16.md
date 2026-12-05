@@ -73,3 +73,8 @@ It selects substate 2 only when `D_8009BCA9 == 3` and
 | `func_80116E90` | `func_80116FFC`, `func_8011700C` | The splits interrupt the animation pointer load and then place the pointer store in the delay slot of the preceding call. |
 | `func_8011744C` | `func_8011767C`, `func_80117790` | The first split separates a timer decrement from its store. The final split interrupts restoration of the original frame. |
 | `func_801177A8` | `func_801178B8` | The continuation begins with the animation pointer store in the preceding call's delay slot and restores the original frame at return. |
+| `func_80115B00` | `func_80115C70`, `func_80115D0C` | The first split lands in a jump delay slot. Jumps from both earlier fragments reach the shared return in the last fragment. |
+| `func_80116BC0` | `func_80116C78` | The substate comparison branches into the continuation, which restores the original frame. |
+| `func_801172B0` | `func_801172E8`, `func_80117390` | Branches out of the first fragment reach the middle fragment. The final fragment returns using the opening frame. |
+| `func_801173C4` | `func_801173FC` | The continuation uses the subtype loaded immediately before the split and restores the frame. |
+| `func_80117BE8` | `func_80117C4C`, `func_80117C60` | Both splits interrupt progress flag checks. The last fragment finishes the routine and restores the return address. |
