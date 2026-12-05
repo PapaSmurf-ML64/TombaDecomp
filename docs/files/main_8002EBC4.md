@@ -274,3 +274,31 @@ sets the delay reload to zero and the active delay to 2.
 It then checks input bit `0x2000` regardless of that path.
 If this bit is set, it calls `func_80020058(27, 28)`,
 sets the active delay to 1, and clears byte 5.
+
+## Text object allocation
+
+`func_80030800` scans the four eight-byte records beginning
+at `D_800A39B0` in index order. A record is available when
+its first halfword is −1. The routine calls `func_800183E4`
+only for an available record and continues the scan if that
+call returns null. Exhausting the scan returns null.
+
+On success it sets the record's first halfword to zero and
+stores the record index at object halfword `0xCA`. The
+object is active with kind `0x1A`, and it stores the low
+byte of the first argument at `0x0C` and the low halfword
+of the fifth argument at `0xD2`. The active command delay
+at `0x20` starts at 1.
+
+The fourth argument's low halfword selects which coordinate
+fields receive the third argument's data:
+
+| Selector | Coordinate initialization |
+|---|---|
+| Zero | Read signed halfwords at input offsets 2 and 6 as integer X and Y, convert to 16.16, and store at object offsets `0x10` and `0x14`. Clear the Z word at `0x18`. |
+| Nonzero | Sign-extend the input halfwords at offsets 2, 6, and 10 into object words `0x30`, `0x34`, and `0x38`. |
+
+The routine also stores the selector itself at halfword
+`0x2E`. The wrappers that accept separate X and Y arguments
+supply the zero selector. The wrappers that take a position
+pointer supply 1.
