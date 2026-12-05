@@ -326,3 +326,25 @@ and initializes the cursor at `0xCE` and `0xD0` to
 Byte `D_8009C9E4` selects delay reload values 6, 3, and 2
 for modes 0, 1, and 2 respectively. Higher modes preserve
 the preexisting halfword at `0xB4`.
+
+### Text slot selection and ownership
+
+`func_80030A54(list, item, bank)` looks up the low 16 bits of
+`(bank << 12) | (item & 0xFFF)` in the first halfword of
+each of the 60 ten-byte records at `D_800A5140`. It returns
+the first matching slot and sets the list's ownership bit in
+the slot's halfword at offset 2. An existing match takes
+priority over free slots encountered earlier in the scan.
+
+On a miss, the function uses the last slot it saw whose key
+was −1. It returns −1 if no free slot was found. For a new
+slot it sets the same owner bit, then reads the source block
+pointer from the bank-indexed scratchpad table at
+`0x1F800398`. The unsigned halfword at block offset
+`0x90 + 2 * item` gives the source record's offset from
+the block base. The lookup uses the full item argument,
+while the cache key uses only its low twelve bits.
+
+The list release routine `func_80030E30` clears that owner
+bit and resets the slot key to −1 once the owner mask reaches
+zero.
