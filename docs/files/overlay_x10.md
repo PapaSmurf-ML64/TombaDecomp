@@ -110,3 +110,18 @@ during the update.
 | 1 | −8 | Minimum 0 | Minimum 0 |
 | 2 | +8 | Maximum `0x80` | Maximum `0x1C0` |
 | 3 | −8 | Minimum `0x40` | Minimum `0x100` |
+
+## Delay-slot splits
+
+The second assembly fragment in each pair starts in the delay slot
+of the preceding fragment's final control transfer.
+
+| Preceding fragment | Internal split |
+|---|---|
+| `func_80117768` | `func_80117790` |
+| `func_8011A328` | `func_8011A4B4` |
+| `func_8011C678` | `func_8011C730` |
+| `func_8011CB24` | `func_8011CC08` |
+| `func_8011CE24` | `func_8011CF50` |
+| `func_8011D41C` | `func_8011D4F4` |
+| `func_8011DCB0` | `func_8011DE38` |
