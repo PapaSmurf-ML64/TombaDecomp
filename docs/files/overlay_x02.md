@@ -57,3 +57,20 @@ When the decremented timer reaches zero or below, the handler
 clears the interaction flags, restores the object's layer from the
 halfword at offset `0x24`, returns the player to state 1, and
 clears both event substates.
+
+## Delay-slot splits
+
+These consecutive assembly fragments separate a control transfer from
+its delay slot. The second label marks an internal boundary.
+
+| Fragment ending in the control transfer | Fragment containing its delay slot |
+|---|---|
+| `func_801156A8` | `func_801158DC` |
+| `func_80115C78` | `func_80115D0C` |
+| `func_80116804` | `func_80116814` |
+| `func_80116C78` | `func_80116FFC` |
+| `func_80116FFC` | `func_8011700C` |
+| `func_801170C0` | `func_801172E8` |
+| `func_80117884` | `func_801178B8` |
+| `func_80117C4C` | `func_80117C60` |
+| `func_8011A7C0` | `func_8011AAF4` |
