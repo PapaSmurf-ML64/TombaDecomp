@@ -59,3 +59,9 @@ values of `unk5` leave the animation alone.
 | `func_80117364` | `func_80117390`, `func_801173FC` | The opening dispatch branches into the middle fragment. The final fragment finishes restoring the original frame. |
 | `func_80117460` | `func_8011767C` | The fragment begins in the preceding return's delay slot and includes a second return path. |
 | `func_80117BD0` | `func_80117C4C` | The state handler jumps to this fragment to restore the frame and return. |
+
+Two other boundaries fall in jump delay slots. The jump at the
+end of `func_8011546C` continues through the first instruction of
+`func_801155A8`. The indirect jump at the end of `func_80116FFC`
+likewise uses the first instruction at `func_8011700C` as its delay
+slot.
