@@ -58,6 +58,19 @@ clears the interaction flags, restores the object's layer from the
 halfword at offset `0x24`, returns the player to state 1, and
 clears both event substates.
 
+## Spawn offsets
+
+On successful allocation, `func_80119268` marks the object active, sets
+kind `0x31` and subtype 1, and initializes the integer halves of its inline
+X, Y, and Z coordinates from the supplied position. It selects a signed X/Y
+offset pair from `D_80115344` using the low bit of the group argument and
+the low three bits of the frame counter `D_1F8001F8`.
+
+The X offset updates the integer half of the first coordinate in the position
+buffer selected by `unk40`. The Y offset updates the integer half of the
+inline Y coordinate. See [object allocation](main_80016A18.md) for how
+frame parity selects the position buffer.
+
 ## Delay-slot splits
 
 These consecutive assembly fragments separate a control transfer from
