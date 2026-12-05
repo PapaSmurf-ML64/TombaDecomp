@@ -8,7 +8,7 @@ layout as dspsub3, see `D3Ctx`).
 |---|---|---|
 | func_800EB72C | matched | Move the cursor to the row selected by the current column. |
 | func_800ED7CC | matched | Move the menu position with a modifier or return the pressed direction. |
-| func_800EEE28 | matched | 1 + last index of D_801074A8 with flag in D_8009C10B |
+| func_800EEE28 | matched | Scan all 256 entries and return the last qualifying index plus one, with a minimum of 1. |
 | func_800EFEEC | matched | Select the message for the stage and mode, then open the text window. |
 | func_800EFFF8 | matched | Select the indexed message and open its text window. |
 | others | asm | not attempted |
@@ -44,3 +44,12 @@ Without a modifier, it reads pressed buttons from `D_1F8001FC`.
 Bits `0x80`, `0x20`, `0x10`, and `0x40` take precedence in
 that order and return 4, 0, 2, and 6 respectively. If none are
 pressed, it returns −1.
+
+## Progress scan
+
+`func_800EEE28` visits all 256 bytes of `D_801074A8`. A value
+of `0xFF` skips that entry and the scan continues. Other values
+index the flag table at `D_8009C10B`. Each nonzero flag replaces
+the saved index with the current position in `D_801074A8`.
+The saved index starts at zero, so the return value is 1 both
+when no entry qualifies and when only the first entry qualifies.
