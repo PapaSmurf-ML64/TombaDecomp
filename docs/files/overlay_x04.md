@@ -139,3 +139,20 @@ applying the requested frame through `func_80022A24`.
 `func_8012887C` updates `unkD2` after selecting the frame. Requests
 with the same animation index leave the current frame in place,
 even when the requested frame argument changes.
+
+## Delay-slot splits
+
+The second label in each pair begins in the delay slot of the
+preceding assembly fragment's final control transfer.
+
+| Preceding fragment | Internal split |
+|---|---|
+| `func_80115C8C` | `func_80115D0C` |
+| `func_801160A0` | `func_80116814` |
+| `func_80116C78` | `func_80116FFC` |
+| `func_801173FC` | `func_8011767C` |
+| `func_8011A788` | `func_8011A7C0` |
+| `func_8011B890` | `func_8011B91C` |
+| `func_8011BA58` | `func_8011BA78` |
+| `func_8011C914` | `func_8011CB24` |
+| `func_8012F3EC` | `func_8012F400` |
