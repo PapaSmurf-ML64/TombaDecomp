@@ -61,3 +61,21 @@ from tables indexed by the letter, and clears Z and rotation. State 1
 dispatches through `jtbl_800E738C` using byte 5. Values 6 and above
 return without running a substate. All six targets lie within the
 assembly range of `func_800E7764`.
+
+## Entry routines
+
+Both entries use the task step at offset `0x4E` of the task
+pointed to by `D_1F8001D4`.
+
+- Step 0 initializes the camera and lighting, assigns indices 0–7
+  to the first eight actors, and clears the word at actor offset
+  `0x04`. Each model pointer is the base read from `0x1F800334`
+  plus the actor's model offset. The offset table begins four
+  bytes into that block. The entry increments the task step and
+  returns.
+- Step 1 calls `func_800E7764` once per actor. `func_800E7CDC`
+  passes mode 0 and `func_800E7E68` passes mode 1. Both select
+  the primitive buffer at `D_800B3188` plus the frame-buffer
+  index times `0xC000`, store its low 24 address bits at
+  `0x1F800164`, and call `func_800E7B00` to draw.
+- Other steps return.
