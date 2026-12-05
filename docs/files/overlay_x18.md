@@ -69,3 +69,8 @@ at `func_801158CC`.
 | `func_80116F88` | `func_80116FFC`, `func_8011700C`, `func_801172E8` | The first two splits cross position-record setup. The last interrupts stack restoration. |
 | `func_801172FC` | `func_80117390`, `func_801173FC` | The fragments continue interaction flag and table index setup, then return together. |
 | `func_8011764C` | `func_8011767C`, `func_80117790`, `func_801178B8` | The boundaries interrupt state dispatch, an unaligned load, and interaction cleanup. |
+| `func_80115F2C` | `func_801160A0` | The opening fragment branches past the split. The continuation restores its stack frame. |
+| `func_801167D4` | `func_80116814` | The opening fragment branches to a target in the continuation, which uses the saved object pointer and restores the frame. |
+| `func_801178DC` | `func_80117C4C`, `func_80117C60` | The splits interrupt the animation table lookup and the branch that follows it. The last fragment contains the shared return. |
+| `func_80119388` | `func_80119404` | A progress check branches into the continuation, which contains the return. |
+| `func_8011967C` | `func_80119798` | The opening task dispatch jumps to the common return in the continuation. |
