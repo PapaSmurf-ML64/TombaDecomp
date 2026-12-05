@@ -57,3 +57,15 @@ sets `unk69` and adjusts integer Y to the limit before adding the
 sine offset. The sine uses the phase at `0xBA` and the amplitude
 at `0xB6`. This path also increments integer Y and clears the
 vertical speed.
+
+## Delay-slot splits
+
+The second label in each row starts in a delay slot belonging
+to the preceding assembly fragment.
+
+| Preceding fragment | Internal split |
+|---|---|
+| `func_80116FFC` | `func_8011700C` |
+| `func_8011712C` | `func_801172E8` |
+| `func_80117B60` | `func_80117C4C` |
+| `func_8011A650` | `func_8011A7C0` |
