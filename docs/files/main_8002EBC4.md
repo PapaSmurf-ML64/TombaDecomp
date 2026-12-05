@@ -139,3 +139,29 @@ at `D_800A539C` equals `0x0405`.
 
 State 2 advances to 3, which calls `func_80018780(obj)`.
 Higher lifecycle states return.
+
+## Timed rising sprite in `func_8002F56C`
+
+State 0 requires substate byte 5 to be zero. It selects an
+animation word from `D_80012354` using the sum of object
+bytes 3 and `0xC`, stores it at `0x24`, and calls
+`func_800229FC`. It takes the player's integer X and Z,
+sets integer Y to the player's Y minus 8, and sets byte
+`0xF` to `D_800A53A7` minus one. It enters state 1 with
+substate 0.
+
+State 1 calls `func_80022E44` and then updates the sprite
+only if object byte 1 is nonzero. Substate 0 loads a
+200-update timer at `0x20`, clears phase word `0x84`,
+and uses parameter byte `0xC` to select initial motion
+fields through `jtbl_80010648` for values 0–5. It advances
+to substate 1 and performs that update immediately.
+
+The update advances phase `0x84` by the word at `0x88`
+modulo 256. It passes the phase and signed halfword `0x7C`
+to `func_8002296C` and writes the result as integer X
+through the pointer at `0x40`. It subtracts one integer
+unit from the 16.16 Y word on every update. The timer
+decrements after each update and reaching zero selects
+state 2. State 2 advances to 3, which calls
+`func_80018780(obj)`.
