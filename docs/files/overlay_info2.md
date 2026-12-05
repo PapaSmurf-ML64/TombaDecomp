@@ -79,8 +79,9 @@ Step 2 puts the player in state 4 and uses two 30-update waits. It increments
 returns the player to state 1 and clears the task's step and sub-state.
 
 ## Not matched
-- func_800EA86C, func_800EA9B8 and similar: still split fragments of a
-  jump-table function (start mid-function, use caller's $s0) -- split bug.
+- The current split config marks `func_800EA86C` as an internal label
+  in `func_800EA610` and `func_800EA9B8` as an internal label in
+  `func_800EA898`. Both enclosing routines remain in assembly.
 - Everything with jump tables / large bodies: not attempted yet.
 
 ## Matching notes
