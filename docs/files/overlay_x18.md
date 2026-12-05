@@ -61,3 +61,11 @@ the object through `func_80018780`.
 in `func_801158CC`. The second fragment contains both the area-1
 path and the common return. Both fragments belong to the routine
 at `func_801158CC`.
+
+| Routine start | Internal splits | Evidence |
+|---|---|---|
+| `func_80115BF0` | `func_80115C70`, `func_80115D0C` | The first split interrupts coordinate arithmetic. The second separates a flag load from its test. |
+| `func_80116B20` | `func_80116C78` | The split separates argument setup from the helper call. |
+| `func_80116F88` | `func_80116FFC`, `func_8011700C`, `func_801172E8` | The first two splits cross position-record setup. The last interrupts stack restoration. |
+| `func_801172FC` | `func_80117390`, `func_801173FC` | The fragments continue interaction flag and table index setup, then return together. |
+| `func_8011764C` | `func_8011767C`, `func_80117790`, `func_801178B8` | The boundaries interrupt state dispatch, an unaligned load, and interaction cleanup. |
