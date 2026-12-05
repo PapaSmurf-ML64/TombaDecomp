@@ -103,3 +103,18 @@ timer. When the timer reaches −1, it sets `unk0` to 1, clears
 `D_80135190` using the low four bits of the random value. It sets
 `unkB4` to 1 for a nonzero delay or 0 otherwise, then restarts
 the animation at `D_80139ABC`.
+
+## Delay-slot splits
+
+Each internal split below begins in the delay slot of the control
+transfer at the end of the preceding assembly fragment.
+
+| Preceding fragment | Internal split |
+|---|---|
+| `func_8011A408` | `func_8011A4B4` |
+| `func_8011AA44` | `func_8011AAF4` |
+| `func_8011C648` | `func_8011C678` |
+| `func_8011CCE8` | `func_8011CE24` |
+| `func_801203F8` | `func_801205D8` |
+| `func_80121D5C` | `func_80121F54` |
+| `func_80122104` | `func_80122258` |
