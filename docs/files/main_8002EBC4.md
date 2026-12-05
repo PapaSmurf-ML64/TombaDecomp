@@ -95,3 +95,24 @@ adds each to the corresponding parent integer coordinate and
 copies the parent's integer Z. If `func_80022A50(obj)`
 returns nonzero, the child sets lifecycle byte 4 to 2 and
 clears substate byte 5.
+
+## Variant-1 player-relative update
+
+`func_8002ED1C` copies `D_800A5399` to object byte 1 and
+clears the angle word at `0x8C` before selecting animation.
+Each path loads the selected animation word into offset
+`0x24` and calls `func_800229FC(obj)`.
+
+| Player condition | Animation source | Angle at `0x8C` |
+|---|---|---|
+| `D_800A539D` is 2, signed `D_800A5416` is at least −199, and `D_800A5434` is nonzero | `D_80014C8C` | Copy `D_800A5424` if `D_800A5416` is positive and the first halfword through `D_800A53BC` is `0x47`. |
+| `D_800A539D` is 4 and signed `D_800A5416` is at least −199 | `D_80014C8C` | Copy `D_800A5424` if `D_800A5416` is positive. |
+| Other | `D_80014C90` | Add 32 to `D_800A5424` when bit 0 of `D_800A53C6` is clear or subtract 32 when it is set. Keep the low eight bits. |
+
+The update copies the player's integer X and Z and sets Y to
+the player's integer Y plus 4. The final value of object byte
+`0xF` is `D_800A53A7` plus a table offset. The first
+halfword through `D_800A53BC` indexes the signed-byte table
+at `D_80012014`. That result selects the offset byte in
+`D_80011F0D` with a stride of four. If `D_800A5461` is
+zero, the update sets lifecycle byte 4 to 3.
