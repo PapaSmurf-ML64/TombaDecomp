@@ -157,6 +157,19 @@ and uses parameter byte `0xC` to select initial motion
 fields through `jtbl_80010648` for values 0–5. It advances
 to substate 1 and performs that update immediately.
 
+| Parameter byte | Scale at `0x7C` | Halfword at `0x7E` | Phase increment at `0x88` |
+|---|---|---|---|
+| 0 | 16 | `-0x100` | 1 |
+| 1 | 14 | `-0x140` | 2 |
+| 2 | 18 | `-0x180` | 1 |
+| 3 | 17 | `-0x200` | 1 |
+| 4 | 15 | `-0x220` | 2 |
+| 5 | 16 | `-0x240` | 1 |
+
+Parameters 6 and above preserve these fields while still
+initializing the phase and timer. The position update in
+this routine uses a fixed Y step and never reads `0x7E`.
+
 The update advances phase `0x84` by the word at `0x88`
 modulo 256. It passes the phase and signed halfword `0x7C`
 to `func_8002296C` and writes the result as integer X
