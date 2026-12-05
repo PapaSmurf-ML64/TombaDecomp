@@ -302,3 +302,27 @@ The routine also stores the selector itself at halfword
 `0x2E`. The wrappers that accept separate X and Y arguments
 supply the zero selector. The wrappers that take a position
 pointer supply 1.
+
+### Text entry lookup and layout defaults
+
+`func_80030800` takes the text block base from the word at
+`D_1F800398`. It reads the unsigned halfword at block offset
+`0x10 + 2 * first_argument`, adds the second argument, and
+stores the low halfword of the sum as the text ID at object
+offset `0xC8`. To resolve the command pointer, it adds the
+unsigned halfword at block offset 8 to the block base. The
+result is the text offset table. The unsigned text ID
+indexes that halfword table, and the selected offset is
+relative to the table itself. The command pointer goes to
+object offset `0x94`.
+
+The initial width and height at `0xC2` and `0xC4` are
+256 and 48. The offsets at `0xBA` and `0xBC` are −128
+and −96. The routine adds them to the input X and Y
+halfwords to obtain the origin at `0xBE` and `0xC0`
+and initializes the cursor at `0xCE` and `0xD0` to
+8 and 6.
+
+Byte `D_8009C9E4` selects delay reload values 6, 3, and 2
+for modes 0, 1, and 2 respectively. Higher modes preserve
+the preexisting halfword at `0xB4`.
