@@ -38,3 +38,13 @@ All halfword comparisons in the state 1 checks are signed.
 |---|---|
 | `D_800A53AA` < 30 and `D_800A53AE` ≥ −59 | `func_80029BD8(obj, 1, 0)` |
 | First condition fails, and scratchpad halfwords at `0x1F800172`, `0x1F80016A`, and `0x1F80016E` are respectively equal to 90, below 17, and at least −77 | `func_80029BD8(obj, 1, 1)` |
+
+Both conditions request an event through `func_80029BD8`. When
+the request succeeds, it sets object byte 3 to 1, increments
+the dispatch state, and writes the final argument to
+`D_8009BCEA`. The [shared state 2 handler](main_8002B704.md#shared-overlay-state-2-handler)
+uses that byte to select the area's transition record. The
+request clears `D_8009C10A` first and sets it only on success.
+If `D_8009C618` equals 3 or `D_8009BCDD` equals 2, the
+helper leaves the object's dispatch state and record index as
+they were at the call.
