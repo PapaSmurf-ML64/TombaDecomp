@@ -122,3 +122,17 @@ at least 10, the routine draws the quotient by ten, advances
 X another eight pixels, and draws the remainder. Otherwise it
 draws only the units digit. Both digits use the table at
 `D_800E9D8C` and the original Y position.
+
+### Shared sprite primitive helper
+
+`func_800E7F74` consumes a 16-byte entry with X, Y, U, V,
+width, height, CLUT X, and CLUT Y in successive halfwords.
+It keeps the low bytes of U and V and passes the signed CLUT
+coordinates to `GetClut`. The sprite uses RGB values of 128.
+
+The helper allocates a 20-byte sprite followed by a 12-byte
+draw-mode packet, using the supplied texture page. Both are
+inserted at ordering-table entry `4 + (third_argument & 0xFF)`.
+The draw-mode packet is inserted last, so it precedes the
+sprite when the ordering table is traversed. The packet links
+use the low 24 address bits and preserve the upper tag byte.
