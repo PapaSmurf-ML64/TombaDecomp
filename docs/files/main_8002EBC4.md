@@ -378,3 +378,23 @@ the final source row outside both uploads.
 Each packet is linked at the head of the same ordering-table
 entry, so the second becomes the head and links back to the first.
 The primitive cursor advances by `0x44` for each packet.
+
+## Type-`0x1C` text allocation
+
+`func_80031124` sets `D_8009BCAB` to `0xFF` and scans
+text-list records 2, 1, and 0 in that order. It selects the
+first record whose count is −1 and stores its index in
+`D_8009BCAB` and the record's second halfword. If none is
+available, it returns null before attempting object allocation.
+
+Mode 1 calls `func_8001FFE8(12)` before allocation. Modes 2
+and 3 use the first argument to select a table from
+`D_8007CF6C`, then select a two-byte entry by current stage.
+If that entry's first byte is `0xFF`, they use the same
+stage index in `D_8007CF44`. Other modes use the first
+argument as a byte offset from the current stage's pointer
+in `D_8007D288`.
+
+The routine then calls `func_800183E4`. On success, it marks
+the object active with kind `0x1C` and saves the low halves
+of the first two arguments at `0xB4` and `0xB6`.
