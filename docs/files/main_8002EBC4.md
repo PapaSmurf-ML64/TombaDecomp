@@ -348,3 +348,20 @@ while the cache key uses only its low twelve bits.
 The list release routine `func_80030E30` clears that owner
 bit and resets the slot key to −1 once the owner mask reaches
 zero.
+
+#### Small-image upload
+
+On a cache miss, `func_80030A54` reads four unsigned halfwords
+from the source record. The first two supply width and height.
+The third and fourth contribute their low bytes to slot offsets
+6 and 9. The routine also stores the low byte of the height at
+slot offset 7 and clears slot byte 8.
+
+For a signed width-times-height product below 27, the routine
+builds a `SetDrawLoad` packet at the primitive cursor stored at
+`0x1F800164`. The rectangle takes X and Y from slot bytes 4 and
+5. Image data begins eight bytes into the source record. For a
+positive product, it copies that many halfwords into the packet
+starting at offset `0x10`. The packet is linked at offset 4 of
+the current build buffer's ordering table, and the primitive
+cursor advances by `0x44`.
