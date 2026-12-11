@@ -160,3 +160,12 @@ and signed CLUT coordinates at offsets 12 and 14.
 Each record consumes 32 bytes of primitive space. It inserts
 a 20-byte sprite and then a 12-byte draw-mode packet into
 ordering-table entry 1, so the draw mode is traversed first.
+
+### Separate sprite list at ordering-table entry 8
+
+`func_800E8814` obtains a texture page with
+`GetTPage(1, 0, 384, 0)` and walks the 16-byte sprite records
+at `D_800EA2EC` until a record begins with signed halfword −1.
+It passes each record and the same texture page to
+`func_800E7F74` with third argument 4. This places both packets
+for each sprite at ordering-table entry 8.
