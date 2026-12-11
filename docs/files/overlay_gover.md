@@ -77,7 +77,18 @@ Initialization advances the state to 1, selects the initial X and Y
 from tables indexed by the letter, and clears Z and rotation. State 1
 dispatches through `jtbl_800E738C` using byte 5. Values 6 and above
 return without running a substate. All six targets lie within the
-assembly range of `func_800E7764`.
+assembly range of `func_800E7764`. Initialization also sets
+the timer at `0x20` to 24 and stores the letter index modulo
+3 in byte 3.
+
+| Byte 5 | Update |
+|---|---|
+| 0 | Decrement the timer. At −1, advance to 1 and reload with 8. On other frames, call the hop helper and add 40 to integer Z. |
+| 1 | Decrement the timer. At −1, advance to 2 and reload with 12. |
+| 2 | Decrement the timer. At −1, advance to 3 and reload with 120. On other frames, subtract 80 from integer Z. |
+| 3 | In mode 0, decrement the timer and advance to 4 at −1. In mode 1, jump to 5 when the signed task halfword at `0x5C` falls below 61. |
+| 4 | Move the letter down and rotate it around X and Y. Classes 0, 1, and 2 from byte 3 add Y displacements of 5, 2, and 3.5 respectively. |
+| 5 | Only letter index 0 updates the shared lighting. If the red background channel is nonzero, subtract 2 from each channel and submit the new background color. Reduce the first column of the color matrix by 72 while its first entry is positive. Otherwise zero the column. Submit the matrix each update. |
 
 ## Entry routines
 
