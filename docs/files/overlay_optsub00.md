@@ -241,3 +241,18 @@ At the terminator the routine inserts a 12-byte draw-mode
 packet into the same entry using the texture page at descriptor
 offset 4. The final insertion puts the draw mode ahead of
 the glyph sprites, and it runs even for an empty stream.
+
+### Palette preview scan
+
+`func_800E8E78` walks signed halfwords at `D_800E95E4`
+until −3. It advances the first argument's running coordinate
+by four per entry. Every nonzero entry consumes one palette
+byte through the pointer stored at `D_800E9CFC` and calls
+`func_800E90CC`. Zero entries consume no palette byte.
+
+When the low byte of the running coordinate plus 32 is below
+64, the preview uses a separate index, started at zero the
+first time that condition is met. In that range it passes
+the index and −1 as the middle arguments to the drawing helper.
+Outside the range it passes the signed running coordinate and 4.
+Once started, the index advances on each entry, including zeros.
