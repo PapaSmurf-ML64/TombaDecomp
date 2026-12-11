@@ -398,3 +398,20 @@ in `D_8007D288`.
 The routine then calls `func_800183E4`. On success, it marks
 the object active with kind `0x1C` and saves the low halves
 of the first two arguments at `0xB4` and `0xB6`.
+
+The list index also sets the initial integer Y coordinate to
+`180 - (3 - index) * 20`. The initial integer X is 160.
+Height is 20. Width comes from `D_8007D05C` indexed by the
+first argument, plus 96 in mode 0 or 120 in mode 1. Modes 2
+and 3 use `D_8007D1AC` plus 16. Other modes retain the width
+already in the object. The origin takes the initial integer X
+minus half the unsigned width, rounded down, and the initial
+integer Y unchanged. The cursor starts at (8, 6).
+
+For modes 2 and 3, the selected two-byte entry supplies a
+group index and an entry offset. The routine adds the entry
+offset to the text block's group base halfword. Other modes
+take the entry offset from the stage-specific byte in
+`D_8007D288` and the group from `D_8007D274`. A stage-specific
+byte of `0xFF` instead uses the group and offset pair in
+`D_8007CF44`. The resulting text ID is stored at `0xC8`.
