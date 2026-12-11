@@ -431,3 +431,21 @@ halfword at object offset `0xC6`, −6 skips two operands and
 adjusts the origin, and −5 sets the cursor to the origin plus
 8 on each axis. Commands −7, −4, and −3 are ignored. Remaining
 values go to `func_800316EC` for placement.
+
+## Stage-specific overlay call
+
+`func_80031868` reads the unsigned stage halfword at
+`D_8009BCC8`. Stages 5–19 use `jtbl_800106C8`, indexed by
+stage minus 5. The selected routine receives the incoming
+arguments and runs in the currently loaded overlay.
+
+| Stage | Overlay routine |
+|---|---|
+| 5 | `func_800EF7C0` |
+| 8 | `func_800F0A60` |
+| 11 | `func_800F5D5C` |
+| 16 | `func_800EFC0C` |
+| 17 | `func_800F026C` |
+| 19 | `func_800F0590` |
+
+All other stage values return without calling an overlay routine.
