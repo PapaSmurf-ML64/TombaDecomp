@@ -604,3 +604,25 @@ Z. `func_800327D8` always writes the player's byte `0x0F`
 minus one to the object's corresponding byte. `func_800325C0`
 uses plus one for variant 0, minus one for variant 1, and
 keeps the existing byte for other variants.
+
+## Common sprite initialization and animation
+
+`func_80032374` selects a record from `D_8007D2E8` using
+object byte 3. The record supplies halfword `0x1E`, an index
+into `D_1F8002C8` for the word at `0x3C`, and a table of
+animation pointers. Object byte `0x0C` indexes this animation
+table. When byte 3 is 9, the routine uses record 0 and
+animation entry 0. It calls `func_800229FC`, sets bytes
+`0x0A`, `0x0D`, and `0x0F` to 13, `0x80`, and −7, clears
+the rotation at `0x8C` and byte `0x6B`, sets bit 7 of byte
+`0x1C`, and advances the lifecycle state in byte 4.
+
+In substate 0, `func_800324B4` uses the record and animation
+indices from bytes 3 and `0x0C` directly. It calls
+`func_800229FC`, copies player byte 1 and player byte
+`0x0F` minus one to the corresponding object fields, and
+sets byte `0x6B` to `0x40` when `D_8009BCF8` equals 3 or
+`0x7F` otherwise. It advances byte 6 and returns. In substate 1
+it calls `func_80022A50`. A nonzero result or zero object
+byte 1 after the call sets lifecycle state 2 and clears bytes
+5 and 6.
