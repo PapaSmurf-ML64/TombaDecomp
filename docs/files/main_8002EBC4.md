@@ -449,3 +449,20 @@ arguments and runs in the currently loaded overlay.
 | 19 | `func_800F0590` |
 
 All other stage values return without calling an overlay routine.
+
+## Type-`0x31` update in `func_80031C90`
+
+State 0 uses object byte 3 to select initialization. Subtype 0
+runs only when the frame counter at `0x1F8001F8` plus the object
+loop index at `0x1F800198` is odd. It decrements halfword
+`0x20` and selects state 3 if the signed result is −1. Otherwise
+it attempts to allocate a child through `func_800183E4`. A
+failed allocation leaves the decremented timer in place.
+Subtype 1 initializes the object itself as an active state-1
+sprite. Higher subtypes skip initialization.
+
+Both initialized sprites use the animation word from
+`D_80012364` and the model word from `0x1F8002D8`, followed by
+`func_800229FC`. State 1 calls `func_80022E44` and
+`func_80022A50`, entering state 3 when the second call returns
+nonzero. State 3 calls `func_80018780`. State 2 returns.
