@@ -183,3 +183,18 @@ When `D_800EA380` is nonzero, the function draws entry 3 at
 Y 92 with value `D_8009C97A + 11`, then entries 4 and 5
 at Y 116 and 140. When it is zero, the third row is omitted
 and entries 4 and 5 move up to Y 92 and 116.
+
+### Main options task entry and redraw
+
+`func_800E75CC` reads the task step at `0x4E` and dispatches
+steps 0–5 through `jtbl_800E738C`. Step 0 polls
+`func_80068AA8(0)`. On result 2 or 6, it calls
+`func_80068C60(0, -1, 0)`, stores the low byte at
+`D_8009C978 + 0xA`, and sets `D_800EA380` according to
+whether that byte is nonzero. It then advances the task step.
+
+The common tail calls `func_8001F6D4`, rereads the task step,
+and redraws through `func_800E7EB0(step)` when the step is
+nonzero. That tail returns zero and also handles steps 6 and
+above. The input branch shared by several menu steps calls
+`func_800204E0(10, 10)` and returns 1 before the redraw tail.
