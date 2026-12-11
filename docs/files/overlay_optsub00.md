@@ -78,3 +78,26 @@ then the shared list at `D_800E9EE4`. Both lists use the same
 texture page and terminate when the first halfword of an entry
 is −1. The routine draws text entries `0x14`, `0x16`, and
 `0x17` after both lists.
+
+## Page 2 display position
+
+`func_800E7A48` saves the current display offsets in
+`D_800EA38C` and `D_800EA390` at task step 0, clears the
+repeat state, and advances to step 1. In step 1 it derives the
+repeat mask from the inverted pad halfword at `D_8009EB5A`.
+A change to the directional bits reloads a 16-tick countdown.
+When an unchanged mask counts down to zero, the routine adds
+those bits to the pressed-button halfword and reloads six ticks.
+
+Pressed directions take precedence in the order up, down, left,
+right, even if the selected direction has reached its limit.
+Successful moves change the corresponding offset by one and
+call `func_8001FFE8(8)`. The permitted travel is −8 through 8
+for X and 0 through 16 for Y. With no pressed direction,
+select keeps the offsets and exits. Back restores both saved
+offsets and exits. Select takes precedence if both are pressed.
+Either exit clears task step `0x4E` and sets halfword `0x4C` to 1.
+
+Step 1 writes the resulting position and size (256 × 224) to
+both display rectangles before calling `func_8001F6D4`. Every
+step redraws page 2 with `func_800E7F40` and returns zero.
