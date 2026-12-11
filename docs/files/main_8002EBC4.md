@@ -60,8 +60,10 @@ requested index is relative to the table itself. The selected stream
 contains signed halfwords. Commands −1 and −2 end the stream, −3 and
 −7 skip just the command, and −6 skips the next two halfwords as well.
 
-Other commands go to `func_800316EC`. The low 12 bits select the
-slot key. Bits in mask `0x7000` control the record position and
+Other commands go to `func_800316EC`. It reserves the next
+entry by incrementing the list count, then uses the low 12 bits
+as the item number in bank 0. It stores the returned slot ID
+without testing for the allocator's −1 failure result. Bits in mask `0x7000` control the record position and
 cursor advance. Type `0x4000` tags the stored slot ID and places the
 record 16 units above and to the left of the coordinates at
 `0xC2` and `0xC4`. Other types use the cursor. Only type
@@ -379,7 +381,11 @@ while the cache key uses only its low twelve bits.
 
 The list release routine `func_80030E30` clears that owner
 bit and resets the slot key to −1 once the owner mask reaches
-zero.
+zero. Both that routine and state 2 of `func_80030EF8` use the
+stored signed entry ID directly as the slot index. Their release
+loops do not clear the `0x4000` tag applied by the append routine
+or test for an allocation failure ID. The append routine also
+indexes the slot by the returned ID when advancing cursor X.
 
 #### Small-image upload
 
