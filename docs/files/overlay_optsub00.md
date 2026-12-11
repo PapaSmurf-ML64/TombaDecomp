@@ -169,3 +169,17 @@ at `D_800EA2EC` until a record begins with signed halfword −1.
 It passes each record and the same texture page to
 `func_800E7F74` with third argument 4. This places both packets
 for each sprite at ordering-table entry 8.
+
+### Main options menu drawing
+
+`func_800E83EC` draws the sprite list at `D_800E9EB4` using
+`GetTPage(0, 0, 512, 0)`. The list uses 16-byte records
+terminated by an X halfword of −1. Text entries 1 and 2
+label the rows at Y 44 and 68. Their right-hand values use
+the first argument plus 6 and the second argument plus 9
+as text indices.
+
+When `D_800EA380` is nonzero, the function draws entry 3 at
+Y 92 with value `D_8009C97A + 11`, then entries 4 and 5
+at Y 116 and 140. When it is zero, the third row is omitted
+and entries 4 and 5 move up to Y 92 and 116.
