@@ -212,3 +212,18 @@ row, bit `0x2000` invokes the early return described above.
 | 3 | `0x10`, `0x40`, `0x2000`, `0x4000` | `0x10` goes to step 2 and `0x40` goes to step 4. `0x4000` toggles bit 0 of `D_8009C97A`. |
 | 4 | `0x10`, `0x40`, `0x2000`, `0x4000` | `0x10` returns to step 3 if the extra row is enabled or step 2 otherwise. `0x40` advances to step 5. `0x4000` clears the step and sets task halfword `0x4C` to 3. |
 | 5 | `0x10`, `0x2000`, `0x4000` | `0x10` goes to step 4. `0x4000` clears the step and sets task halfword `0x4C` to 2. |
+
+### Text glyph placement
+
+`func_800E8B6C` reads the initial X and Y from its descriptor,
+the command pointer at offset 8, and the glyph table pointer
+at offset 12. It reads halfword commands until −1. Command −6
+skips the next three halfwords. Command −3 resets X to its initial
+value and adds 8 to Y when the third argument is nonzero. Commands
+−7 and −5 advance the scan without drawing.
+
+The glyph table uses five-byte records. Glyph 0 advances X by
+the record's width without emitting a sprite. For other glyphs,
+a zero fifth byte draws at the current cursor and advances X by
+the width. A nonzero fifth byte draws at (X − 10, Y − 10) and
+preserves the cursor.
