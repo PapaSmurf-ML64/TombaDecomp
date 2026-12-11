@@ -479,3 +479,18 @@ The child starts with the parent's full 16.16 coordinates. X
 and Z are copied through the coordinate pointers at `0x40`
 and `0x44`, and Y is copied from inline word `0x14`.
 Only X and Y receive the offsets.
+
+## Type-`0x32` lifecycle in `func_80031F88`
+
+In state 0, subtype 0 uses the same odd frame-plus-slot check
+as `func_80031C90`. On eligible updates it decrements the timer
+at `0x20`. A result of −1 selects state 3. Otherwise it attempts
+to allocate a child. A successful child enters state 1 and runs
+`func_80032230` after positioning. Subtype 1 enters state 1 and
+runs `func_80032230` on the original object. Higher subtypes
+skip initialization.
+
+State 1 calls `func_80022E44(obj)`, then adds `0x200` to the
+word at `0x64` if the halfword at `0xAC` is 1. It calls
+`func_80022A50(obj)` and selects state 3 on a nonzero result.
+State 2 returns. State 3 calls `func_80018780(obj)`.
