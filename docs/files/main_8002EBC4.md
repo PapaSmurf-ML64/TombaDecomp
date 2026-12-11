@@ -330,6 +330,35 @@ It then checks input bit `0x2000` regardless of that path.
 If this bit is set, it calls `func_80020058(27, 28)`,
 sets the active delay to 1, and clears byte 5.
 
+### Text projection and expiry
+
+At the end of the active update, `func_8002FA24` projects a
+world-space anchor when object halfword `0x2E` is nonzero.
+It takes the low halfwords of position words `0x30`, `0x34`,
+and `0x38`, rotates them with the camera matrix, and adds
+the camera translation. The projected X and Y become the
+object's integer X and Y, with integer Z cleared. It adds
+offsets `0xBA` and `0xBC` to the projected X and Y to obtain
+the text origin. Objects with zero `0x2E` use their existing
+origin.
+
+The routine first raises each signed origin component to
+at least 8. It then checks the right and bottom edges against
+312 and 216 respectively. If the low halfword of the margin
+(bound minus origin minus dimension) is negative when read
+as signed, it sets that origin component to the bound minus
+the dimension. For an oversized box, this second adjustment
+can override the earlier minimum.
+
+The final origin goes to the list record's X and Y halfwords
+even when its count is −1. When the count differs from −1,
+the routine sets object byte 1 and calls `func_80018C40`.
+Only after that step does it check the optional lifetime at
+`0xD2`. The sentinel −1 disables it. Otherwise it decrements
+the lifetime and releases the list at exactly zero, clears
+`D_8009C377`, runs the player callback selection used by
+command −2, and assigns lifecycle state 3.
+
 ## Text object allocation
 
 `func_80030800` scans the four eight-byte records beginning
