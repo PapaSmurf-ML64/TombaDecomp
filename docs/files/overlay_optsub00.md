@@ -101,3 +101,15 @@ Either exit clears task step `0x4E` and sets halfword `0x4C` to 1.
 Step 1 writes the resulting position and size (256 × 224) to
 both display rectangles before calling `func_8001F6D4`. Every
 step redraws page 2 with `func_800E7F40` and returns zero.
+
+### Page 2 drawing
+
+`func_800E8680` draws the sprite list at `D_800EA2BC` with
+the texture page from `GetTPage(0, 0, 512, 0)`. It advances by
+16 bytes per entry and stops when the first halfword is −1.
+
+The routine then draws labels `0x1D`, `0x1E`, `0x1F`, and
+`0x20` using mode 3 when its selector equals 3, 4, 1, and 2
+respectively. The other labels use mode 0. It draws numeric
+values at (256, 80) and (256, 112), passing the signed X offset
+and the signed Y offset minus 8 to `func_800E8A24`.
