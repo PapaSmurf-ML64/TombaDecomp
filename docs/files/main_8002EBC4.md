@@ -67,6 +67,25 @@ record 16 units above and to the left of the coordinates at
 `0xC2` and `0xC4`. Other types use the cursor. Only type
 `0x6000` leaves the cursor X in place after appending a record.
 
+## Type-0x12 sprite creation
+
+Both constructors allocate through `func_800183E4`. On
+success they mark the slot active, set kind `0x12`, use
+the texture pointer at `D_1F8002CC`, set bit `0x80` in
+byte `0x1C`, and set byte `0x1D` to `0x4D`.
+
+| Constructor | Variant | Position and appearance |
+|---|---|---|
+| `func_8002F05C` | 0 | Convert the supplied integer coordinates to 16.16. Copy the source's halfword at `0x2E` and retain its pointer at `0x90`. Read the frame and CLUT halfwords from offsets 8 and 10 of the block at `D_8009B6A0`. |
+| `func_8002F138` | 1 | Allocate only when `D_8009C260` is nonzero. Copy the player's 16.16 coordinates and low facing bit. Use frame zero and `GetClut(128, 499)`. |
+
+`func_8002EF20` uses byte 3 as the variant selector in
+lifecycle states 0 and 1. State 0 calls the corresponding
+initializer, `func_8002EB3C` or `func_8002EB80`. State 1
+calls `func_80022E44` first, then dispatches to the
+parent-relative or player-relative update below for
+variants 0 and 1 respectively.
+
 ## Variant-0 parent-relative update
 
 `func_8002EBC4` calls `func_80023020(obj)` when byte 1 is
