@@ -66,3 +66,21 @@ state values return.
 | 3 | Load 45 into the object timer at `0x48`, clear `D_800A5416`, and advance. |
 | 4 | Decrement the timer. When it becomes −1, set destination halfwords `D_8009C0FC`, `D_8009C0FE`, and `D_8009C108` to 1, 4, and 4. Clear `D_8009BCA4`, set `D_8009BCDD` to 3, and advance. Run the state-5 update on every state-4 call. |
 | 5 | Add `0x20` to the signed halfword at `D_800A5416`, limiting the result to `0x500`. Add the result times 256 to `D_1F8000F0`. If `D_8009BCDD` equals 1, set task halfwords `0x4C` and `0x4E` to 7 and 0. |
+
+## Player and object motion sequence
+
+`func_801156E8` calls `func_80022E44` before dispatching on
+object byte 6. The eight entries of `jtbl_80115210` address
+code across both fragments. Higher substate values take the
+shared return path.
+
+| Substate | Progression |
+|---|---|
+| 0 | Wait until player bytes 4–6 equal 5, 4, and 3. Align the object and player in X, then place the player's integer Y 20 units above the object's. Call `func_800EDDDC(player, 0x2C, 0)` and `func_80057C3C(obj, 1)`, load `0x500` into object halfword `0x82`, and advance. |
+| 1 | Reduce signed halfword `0x82` by 8, with a minimum of `0x100`. Add its value times 256 to both 16.16 Y positions. Once object Y is at least the signed player halfword at `0xF2` minus 30, test `func_800436CC(obj, x, y + 16)`. A nonzero low halfword result loads a timer of 30, advances the substate, and calls `func_80057C3C(obj, 0)`. |
+| 2 | Decrement the timer at `0x20`. Advance on −1. |
+| 3 | Add half an integer unit to the player's 16.16 Y word. Test `func_800436CC(player, x, y + 20)`. A nonzero low halfword result advances the substate and calls `func_80057C3C(obj, 0)`. |
+| 4 | Reload the object timer to 30, set player halfword `0x2E` to 1, and call `func_800EDDDC(player, 1, 0)`. Advance, clear `D_8009C361`, and set object byte 0 to 2. |
+| 5 | Call `func_80022A50(player)`, decrement the player's integer X by one, and decrement the timer. On −1, reload 30, advance, set player halfword `0x2E` to 1, and call `func_800EDDDC(player, 0, 0)`. |
+| 6 | Decrement the timer. On −1, advance, clear `D_8009C618`, and set player bytes 4–6 to 5, `0x65`, and 0. |
+| 7 | Set object byte 4 to 3 when `D_8009BCDD` equals 1. |
