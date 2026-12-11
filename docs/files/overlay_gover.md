@@ -36,14 +36,31 @@ func_800E7CDC (mode 0) and func_800E7E68 (mode 1).
 - `lui/addiu &field; addiu base = field-0x22` comes from taking a pointer to
   the struct field first (`s16 *p = &cam.h[1]`) and using `&cam` later.
 
+## Camera and lighting
+
+`func_800E73A4` sets the camera position to (0, 0, −544) and
+the offset to (160, −120, 0). It resets the rotation matrix,
+then adds the rotated negative offset to the negative position
+to obtain the translation.
+
+`func_800E74F4` sets the GTE far color to black and the
+background color to RGB (128, 128, 128). The color matrix's
+first column gives the single light equal intensity in all
+three channels. The routine rotates the positive Y direction
+around X and Y using angles `0x638` and `0x800`, then
+stores the resulting direction in the light matrix's first
+row and zeros the other rows.
+
 ## Letter motion and drawing
 
 `func_800E7658` uses the actor's index to read the target X from
-`D_800E7FF4` and Y from `D_800E8004`. Substate 0 divides each
-16.16 displacement by 24 to get the base velocity. Substate 1 adds
+`D_800E7FF4` and Y from `D_800E8004`. Substate 0 subtracts each integer position
+component from its target, converts the displacement to 16.16,
+and divides by 24 to get the base velocity. Substate 1 adds
 the base velocities to the position, adds the signed hop velocity
-`unk82` scaled by 256 to Y, and increases `unk82` by `0x200`.
-The initial hop velocity is `-0x1600`. The function leaves substate 2
+`unk82` scaled by 256 to Y, and increases `unk82` by the gravity
+field `unk7E`. Substate 0 initializes gravity to `0x200` and
+hop velocity to `-0x1600`. The function leaves substate 2
 idle.
 
 `func_800E7B00` visits the first eight actor slots in order. It
