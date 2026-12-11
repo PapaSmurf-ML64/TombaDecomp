@@ -415,3 +415,19 @@ take the entry offset from the stage-specific byte in
 `D_8007D288` and the group from `D_8007D274`. A stage-specific
 byte of `0xFF` instead uses the group and offset pair in
 `D_8007CF44`. The resulting text ID is stored at `0xC8`.
+
+### Initial command stream
+
+`func_80031124` resolves the text ID using the signed table
+offset at text block offset 8 and the signed entry offset in
+that table. It reads halfwords until −1 or −2. At the terminator,
+modes 0 and 3 append the auxiliary list selected by
+`func_80031628(obj, 2)`.
+
+Command −12 toggles whether the scan skips commands, except
+in mode 1. While skipping, the scan still recognizes −12 and
+the terminators. During normal processing, −8 stores the next
+halfword at object offset `0xC6`, −6 skips two operands and
+adjusts the origin, and −5 sets the cursor to the origin plus
+8 on each axis. Commands −7, −4, and −3 are ignored. Remaining
+values go to `func_800316EC` for placement.
