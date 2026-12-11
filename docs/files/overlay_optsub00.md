@@ -269,3 +269,23 @@ per-glyph palette mode 1.
 | 1 | At X 100, use `D_800E9C9C` and `D_800E9D00`. Then at X 208, use `D_800E9CA0` and `D_800E9D04`. |
 | 2 | At X 112, use `D_800E9C9C` and `D_800E9D00`. |
 | Other | Skip the labels. |
+
+### Palette preview quads
+
+`func_800E90CC` skips drawing when the low byte of the second
+and third arguments' sum is in 65–191. It reads the glyph's
+width and height from its five-byte record in `D_800E9348`.
+
+When the third argument's low halfword is −1, the left edge
+is 160 plus glyph width times the signed index, minus
+`func_8002299C(224, 90)`. The right edge is one glyph width
+farther right. Otherwise, it gets each edge by subtracting
+`func_8002299C(coordinate, 90)` from 160, using the low byte
+of the second argument on the left and the low byte of the
+sum on the right. The top is Y 168 and the bottom is one
+glyph height below it.
+
+The quad uses CLUT X 336 and Y 480 plus the low byte of the
+fourth argument. Graph types 1 and 2 select a separate texture
+page setting. The routine links the quad into ordering-table
+entry 0 and advances the primitive cursor by 40 bytes.
