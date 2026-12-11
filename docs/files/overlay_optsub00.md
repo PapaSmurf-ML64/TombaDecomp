@@ -148,3 +148,15 @@ halfwords in `D_800E9E74[index]`. When the index is at least
 The routine inserts the tile at ordering-table entry 6,
 preserving the high byte of both link words, and advances
 the primitive cursor by 16 bytes.
+
+### Positioned sprite lists
+
+`func_800E73C0` walks 16-byte sprite records until the first
+halfword is −1. It adds the second and third arguments to each
+record's X and Y. The record supplies U and V as adjacent bytes,
+width and height at offsets 6 and 8, texture page at offset 10,
+and signed CLUT coordinates at offsets 12 and 14.
+
+Each record consumes 32 bytes of primitive space. It inserts
+a 20-byte sprite and then a 12-byte draw-mode packet into
+ordering-table entry 1, so the draw mode is traversed first.
