@@ -193,6 +193,19 @@ at `D_800A539C` equals `0x0405`.
 State 2 advances to 3, which calls `func_80018780(obj)`.
 Higher lifecycle states return.
 
+## Player-relative animation in `func_8002F404`
+
+State 0 initializes the sprite only if substate byte 5 is zero.
+It copies the integer halves of the player's position with an
+X offset of +8 when the facing bit is set or −8 when it is clear,
+and a Y offset of +16. The fractional halves are preserved.
+
+State 1 calls `func_80022E44` before checking byte 1. If byte 1
+is nonzero, substate 0 increments byte 5 and falls through to
+substate 1. Both process animation on that update. A nonzero
+return from `func_80022A50` advances to state 2. State 2 advances
+to state 3, which calls `func_80018780`.
+
 ## Timed rising sprite in `func_8002F56C`
 
 State 0 requires substate byte 5 to be zero. It selects an
@@ -572,6 +585,27 @@ arguments and runs in the currently loaded overlay.
 | 19 | `func_800F0590` |
 
 All other stage values return without calling an overlay routine.
+
+## Rising sprite in `func_80031908`
+
+State 0 selects graphics halfword `0x1E` as `0xA5` for
+graph types 1 and 2 or `0x35` otherwise. The palette comes
+from `GetClut(0x160, byte_0x0C + 0x1F1)`. It takes the
+initial coordinates from scratchpad halfwords `D_1F80016A`,
+`D_1F80016E`, and `D_1F800172`. X becomes a 16.16 anchor
+at `0x30`, Y is written to its integer halfword, and Z goes
+to the integer halfword through the pointer at `0x44`.
+It starts the tick timer at 1 and the lifetime at 128.
+
+On every state-1 update the object sets byte 1 to 1 and
+runs `func_80018C40` before applying motion. The tick timer
+reloads to 1 at zero and decrements the lifetime. The last
+update still applies motion after advancing to state 2.
+The angular phase at `0xB6` advances by 8 modulo 256.
+The X word through the pointer at `0x40` becomes the anchor
+plus the result of `func_8002299C(phase, 16)` scaled to 16.16.
+The Y word adds signed velocity halfword `0x82` times 16.
+State 2 advances to state 3, which calls `func_80018780`.
 
 ## Timed object submission in `func_80031B18`
 
