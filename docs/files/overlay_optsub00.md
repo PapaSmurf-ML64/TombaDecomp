@@ -198,3 +198,17 @@ and redraws through `func_800E7EB0(step)` when the step is
 nonzero. That tail returns zero and also handles steps 6 and
 above. The input branch shared by several menu steps calls
 `func_800204E0(10, 10)` and returns 1 before the redraw tail.
+
+### Main options input priority
+
+Steps 1–5 of `func_800E75CC` test pressed inputs in the order
+shown below. The input halfword is at `0x1F8001FC`. In every
+row, bit `0x2000` invokes the early return described above.
+
+| Step | Bit priority | Navigation or selection |
+|---|---|---|
+| 1 | `0x40`, `0x2000`, `0x4000` | `0x40` advances to step 2. `0x4000` cycles `D_8009C9E4` through 0–2. |
+| 2 | `0x10`, `0x40`, `0x2000`, `0x4000` | `0x10` goes to step 1. `0x40` goes to step 3 if `D_800EA380` is nonzero or step 4 otherwise. `0x4000` cycles `D_8009E450` between 0 and 1 and applies stereo for 0 or mono for 1. |
+| 3 | `0x10`, `0x40`, `0x2000`, `0x4000` | `0x10` goes to step 2 and `0x40` goes to step 4. `0x4000` toggles bit 0 of `D_8009C97A`. |
+| 4 | `0x10`, `0x40`, `0x2000`, `0x4000` | `0x10` returns to step 3 if the extra row is enabled or step 2 otherwise. `0x40` advances to step 5. `0x4000` clears the step and sets task halfword `0x4C` to 3. |
+| 5 | `0x10`, `0x2000`, `0x4000` | `0x10` goes to step 4. `0x4000` clears the step and sets task halfword `0x4C` to 2. |
