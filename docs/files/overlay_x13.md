@@ -84,3 +84,30 @@ shared return path.
 | 5 | Call `func_80022A50(player)`, decrement the player's integer X by one, and decrement the timer. On −1, reload 30, advance, set player halfword `0x2E` to 1, and call `func_800EDDDC(player, 0, 0)`. |
 | 6 | Decrement the timer. On −1, advance, clear `D_8009C618`, and set player bytes 4–6 to 5, `0x65`, and 0. |
 | 7 | Set object byte 4 to 3 when `D_8009BCDD` equals 1. |
+
+## Local record and sprite lifecycle
+
+`func_80115A30` sets byte 3 of its first argument to 1.
+It reads the word at offset 4 of its second argument as a
+relative offset from that argument and stores the resolved
+pointer at offset 4 of its first argument.
+
+`func_8011602C` dispatches on object byte 4 across its
+continuation in `func_801160A0`. State 0 selects setup by
+object byte 3. Subtype 0 waits when `D_8009BCA8` is
+nonzero and `D_8009BCA9` differs from `0x7E`. When both
+the flag and expected value are present, it clears
+`D_8009BCA8` and selects graphics parameters by stage.
+Subtype 1 uses its own graphics setup. In state 1 the
+routine calls `func_80022E44(obj)` and calls
+`func_80022A50(obj)` only when the first call returns nonzero.
+
+State 2 releases the object directly for nonzero subtypes.
+For subtype 0 it first calls `func_8001E31C(0x77, 0)`.
+The stage selects index 0 for stage 0, index 1 for stages
+4 and 12, or index 2 for stage 10. At that index the
+routine writes 9 to `D_8009C100`, 60 to `D_8009C104`
+and `D_800B07CC`, 1 to `D_800B07D4`, and 30 to
+`D_800B07D0`. It advances the object to state 3 and
+releases it on the same call. State 3 calls
+`func_8001887C(obj)`, the common release path.
