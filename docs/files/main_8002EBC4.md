@@ -231,6 +231,30 @@ commands −14 through −1 select `jtbl_80010660` using the
 command plus 14 as the index. Other values use the separate
 command path.
 
+### Inline text entry append
+
+The default command path and command −12 in `func_8002FA24`
+append an entry directly. The routine increments the list count
+before calling `func_80030A54` with the list index, the command's
+low twelve bits, and bank 0. The old count indexes the entry.
+The routine uses the slot allocator's return value even when it
+is −1.
+
+- Type `0x4000` (from mask `0x7000`) ORs the slot with
+  `0xC000` and uses width minus 16 and height minus 16 for
+  the entry coordinates.
+- Other types OR the slot with `0x8000` and use the cursor
+  halfwords at `0xCE` and `0xD0`.
+- The palette value comes from `GetClut(0x150, text ID + 0x1F0)`.
+  The cursor advances by slot byte 6 except for type `0x6000`.
+  Type `0x5000` sets the active delay to 1, as does a nonzero
+  intersection of the two input halfwords.
+
+Unless halfword `0xC6` is −1, each append decrements the sound
+countdown at `0xCC`. At zero it calls `func_80020058(11, value)`
+with the unsigned halfword from `0xC6` and reloads the
+countdown to 3. It then returns to the common delay decrement.
+
 ### Text control operands
 
 `func_8002FA24` advances the command pointer at `0x94`
