@@ -498,6 +498,23 @@ arguments and runs in the currently loaded overlay.
 
 All other stage values return without calling an overlay routine.
 
+## Timed object submission in `func_80031B18`
+
+State 0 uses object byte `0x0C` to select animation data from
+`D_800122B0` and copies the word at `D_1F8002D8` to object
+offset `0x3C`. After calling `func_800229FC`, it clears substate
+byte 5 and loads the first countdown at `0x20` from the signed
+halfword at `0xB4`.
+
+State 1, substate 0 waits for the decremented timer to equal zero.
+It then reloads the timer from halfword `0xB6` and advances
+the substate. Submission begins on the next update. Substate 1
+decrements the second countdown, sets byte 1 to 1, and calls
+`func_80018C40` on every update, including the expiry update
+when it advances to lifecycle state 2. State 2 advances to 3,
+which calls `func_80018780`. Both countdowns compare against
+exactly zero after decrementing.
+
 ## Type-`0x31` update in `func_80031C90`
 
 State 0 uses object byte 3 to select initialization. Subtype 0
