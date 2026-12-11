@@ -256,3 +256,16 @@ first time that condition is met. In that range it passes
 the index and −1 as the middle arguments to the drawing helper.
 Outside the range it passes the signed running coordinate and 4.
 Once started, the index advances on each entry, including zeros.
+
+After the scan, `func_800E8E78` draws text only when the current
+task's halfword at `0x4C` is zero. The second argument selects
+which command streams to draw. The labels share Y 166, texture
+page 6, and the glyph table at `D_800E9348`. The renderer uses
+per-glyph palette mode 1.
+
+| Mode | Labels in draw order |
+|---|---|
+| 0 | At X 204, use the stream pointer at `D_800E9CA0` and palette pointer at `D_800E9D04`. |
+| 1 | At X 100, use `D_800E9C9C` and `D_800E9D00`. Then at X 208, use `D_800E9CA0` and `D_800E9D04`. |
+| 2 | At X 112, use `D_800E9C9C` and `D_800E9D00`. |
+| Other | Skip the labels. |
