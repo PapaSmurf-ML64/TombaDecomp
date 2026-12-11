@@ -113,3 +113,12 @@ The routine then draws labels `0x1D`, `0x1E`, `0x1F`, and
 respectively. The other labels use mode 0. It draws numeric
 values at (256, 80) and (256, 112), passing the signed X offset
 and the signed Y offset minus 8 to `func_800E8A24`.
+
+`func_800E8A24` reserves the supplied X position for the sign.
+It draws the positive entry at `D_800E9DB4` or the negative
+entry at `D_800E9DB8`, leaving that position blank for zero.
+Digits start eight pixels to the right. If the magnitude is
+at least 10, the routine draws the quotient by ten, advances
+X another eight pixels, and draws the remainder. Otherwise it
+draws only the units digit. Both digits use the table at
+`D_800E9D8C` and the original Y position.
