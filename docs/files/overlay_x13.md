@@ -29,3 +29,20 @@ are inside routines.
 | `func_80116330` | `func_80116814`, `func_80116C78` | The first split interrupts arithmetic. The next continues an object state update and contains the shared return for the frame opened at `func_80116330`. |
 | `func_80116F60` | `func_80116FFC`, `func_8011700C` | Both splits interrupt arithmetic in the routine called by `func_80116D04`. The last fragment restores the `0x48`-byte frame. |
 | `func_80117164` | `func_801172E8` | The split continues arithmetic from the routine called by `func_80116D04`. The final fragment restores the `0x30`-byte frame. |
+
+## Coordinate clamps
+
+`func_80115584` copies the full player X word from the buffer
+pointed to by `D_800A53D8` into the buffer pointed to by object
+offset `0x34`. It then compares the signed integer half of the
+copy against the upper bound at object offset `0x2E` and the
+lower bound at `0x2C`, in that order. If a bound is exceeded,
+the routine writes that bound as a 16.16 value with a zero
+fraction. An in-range copy keeps the original fractional bits.
+
+The routine also copies the player's inline 16.16 Y word to
+`D_1F8000F0`. It compares the signed integer half against the
+upper bound at object offset `0x32` and the lower bound at
+`0x30`, again in that order. An out-of-range value is replaced
+with the corresponding bound and a zero fraction. The last
+fragment performs the lower-bound comparison and returns.
