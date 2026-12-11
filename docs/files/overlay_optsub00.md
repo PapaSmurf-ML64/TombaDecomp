@@ -136,3 +136,15 @@ inserted at ordering-table entry `4 + (third_argument & 0xFF)`.
 The draw-mode packet is inserted last, so it precedes the
 sprite when the ordering table is traversed. The packet links
 use the low 24 address bits and preserve the upper tag byte.
+
+### Highlight tile selection
+
+`func_800E8160` draws a translucent green tile. It takes the
+rectangle's X, Y, width, and height from four consecutive
+halfwords in `D_800E9E74[index]`. When the index is at least
+4 and `D_800EA380` is zero, it instead uses rectangle
+`index - 4` in the table at `D_800E9EA4`.
+
+The routine inserts the tile at ordering-table entry 6,
+preserving the high byte of both link words, and advances
+the primitive cursor by 16 bytes.
