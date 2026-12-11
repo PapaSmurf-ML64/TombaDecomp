@@ -466,3 +466,16 @@ Both initialized sprites use the animation word from
 `func_800229FC`. State 1 calls `func_80022E44` and
 `func_80022A50`, entering state 3 when the second call returns
 nonzero. State 3 calls `func_80018780`. State 2 returns.
+
+On successful child allocation, a single call to `func_80022570`
+supplies both the direction and distance. Bits 4–7 select the
+same index in two signed halfword tables, with indices spaced
+16 entries apart. Bit 0 selects a multiplier of 2048 when clear
+or 4096 when set. The routine multiplies the entries from
+`D_8007DB88` and `D_8007D988` by that multiplier and shifts
+each signed product right by four to get the X and Y offsets.
+
+The child starts with the parent's full 16.16 coordinates. X
+and Z are copied through the coordinate pointers at `0x40`
+and `0x44`, and Y is copied from inline word `0x14`.
+Only X and Y receive the offsets.
