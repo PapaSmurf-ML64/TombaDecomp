@@ -98,6 +98,28 @@ calls `func_80022E44` first, then dispatches to the
 parent-relative or player-relative update below for
 variants 0 and 1 respectively.
 
+## Type-`0x13` sprite creation and dispatch
+
+`func_8002F804` calls `func_800183E4` and returns when the
+pool has no free entry. On success it marks the object active,
+copies the source's full 16.16 position and halfword `0x2E`,
+and stores the source pointer at `0x90`. It stores the low
+bytes of the mode and parameter at offsets 3 and `0x0C`, sets
+bit 7 of byte `0x1C`, and writes `0x4D` to byte `0x1D`.
+
+| Spawn mode | Halfword `0x1E` | Graphics word at `0x3C` | Bytes `0x0A`, `0x0D`, and `0x0F` |
+|---|---|---|---|
+| 0 | 0 | `D_1F8002CC` | 8, `0x81`, and −7 |
+| Nonzero | 20 | `D_1F8002D8` | 2, 0, and the player's byte `0x0F` minus one |
+
+Mode 0 also stores `GetClut(0x80, 0x1F0)` at offset 8.
+`func_8002F7C8` uses object byte 3 to index the handler array
+at `D_8007C848` and passes the object to that handler.
+
+`func_8002F948` clears `D_8009C377` before using the same
+player callback selection described for text exit commands.
+It reads the player type from byte 2.
+
 ## Variant-0 parent-relative update
 
 `func_8002EBC4` calls `func_80023020(obj)` when byte 1 is
