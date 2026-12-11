@@ -318,9 +318,22 @@ fields receive the third argument's data:
 | Nonzero | Sign-extend the input halfwords at offsets 2, 6, and 10 into object words `0x30`, `0x34`, and `0x38`. |
 
 The routine also stores the selector itself at halfword
-`0x2E`. The wrappers that accept separate X and Y arguments
-supply the zero selector. The wrappers that take a position
-pointer supply 1.
+`0x2E`. Each wrapper forwards the text group and entry index
+as its first two arguments.
+
+| Wrapper | Position input | Selector | Value stored at `0xD2` | Return |
+|---|---|---|---|---|
+| `func_80030734` | Separate X and Y | 0 | −1 | Object pointer or null |
+| `func_8003076C` | Separate X and Y | 0 | Fifth argument | Void |
+| `func_800307AC` | Caller-provided position pointer | 1 | −1 | Object pointer or null |
+| `func_800307D4` | Caller-provided position pointer | 1 | Fourth argument | Object pointer or null |
+
+For separate X and Y, the wrappers build a temporary layout
+with X at byte offset 2, Y at 6, and zero at 10. The
+pointer forms use those same offsets in the supplied position
+record. For example, `x10` passes an actor's inline
+16.16 position to `func_800307AC`, which reads the integer
+halfword of each coordinate.
 
 ### Text entry lookup and layout defaults
 
