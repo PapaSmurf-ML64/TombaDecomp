@@ -160,6 +160,9 @@ and signed CLUT coordinates at offsets 12 and 14.
 Each record consumes 32 bytes of primitive space. It inserts
 a 20-byte sprite and then a 12-byte draw-mode packet into
 ordering-table entry 1, so the draw mode is traversed first.
+The fourth argument supplies the draw-to-display flag.
+`func_800E7D74` draws the list at `D_800E9DD4` with zero
+coordinate offsets and the flag set.
 
 ### Separate sprite list at ordering-table entry 8
 
@@ -289,18 +292,3 @@ The quad uses CLUT X 336 and Y 480 plus the low byte of the
 fourth argument. Graph types 1 and 2 select a separate texture
 page setting. The routine links the quad into ordering-table
 entry 0 and advances the primitive cursor by 40 bytes.
-
-### Sprite list with per-record draw mode
-
-`func_800E73C0` reads 16-byte records until it sees an X
-coordinate of −1. The second and third arguments are added
-to each sprite's X and Y. The record stores U and V at
-offsets 4 and 5, width and height at 6 and 8, texture page
-at 10, and the two coordinates for `GetClut` at 12 and 14.
-
-Each record emits a 20-byte sprite and a 12-byte draw-mode
-packet into ordering-table entry 1. The draw-mode packet is
-linked after the sprite so it executes first. It takes the
-draw-to-display flag from the fourth argument and the texture
-page from the record. `func_800E7D74` uses this helper on
-`D_800E9DD4` with zero coordinate offsets and the flag set.
