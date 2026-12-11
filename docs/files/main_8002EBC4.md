@@ -365,3 +365,16 @@ positive product, it copies that many halfwords into the packet
 starting at offset `0x10`. The packet is linked at offset 4 of
 the current build buffer's ordering table, and the primitive
 cursor advances by `0x44`.
+
+#### Split-image upload
+
+When the signed product is at least 27, the routine emits two
+`SetDrawLoad` packets of the original width and half the original
+height rounded down. Both use the slot's X coordinate. The
+second packet starts one packet height below the first and
+copies the next group of source halfwords. An odd height leaves
+the final source row outside both uploads.
+
+Each packet is linked at the head of the same ordering-table
+entry, so the second becomes the head and links back to the first.
+The primitive cursor advances by `0x44` for each packet.
