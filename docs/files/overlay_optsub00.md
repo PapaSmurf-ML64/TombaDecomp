@@ -227,3 +227,17 @@ the record's width without emitting a sprite. For other glyphs,
 a zero fifth byte draws at the current cursor and advances X by
 the width. A nonzero fifth byte draws at (X − 10, Y − 10) and
 preserves the cursor.
+
+The fourth argument selects each rendered glyph's CLUT.
+Modes 0, 2, and 3 write `0x7808`, `0x7C15`, and `0x7855`
+respectively. Mode 1 reads a palette byte through the pointer
+at descriptor offset 16 and advances that pointer by one.
+It encodes the byte as `((byte + 480) << 6) | 0x15`.
+Spacing and skipped commands do not consume palette bytes.
+
+Each glyph sprite uses 20 bytes of primitive space and links
+into the ordering-table entry given by the second argument.
+At the terminator the routine inserts a 12-byte draw-mode
+packet into the same entry using the texture page at descriptor
+offset 4. The final insertion puts the draw mode ahead of
+the glyph sprites, and it runs even for an empty stream.
