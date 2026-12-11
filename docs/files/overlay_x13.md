@@ -46,3 +46,23 @@ upper bound at object offset `0x32` and the lower bound at
 `0x30`, again in that order. An out-of-range value is replaced
 with the corresponding bound and a zero fraction. The last
 fragment performs the lower-bound comparison and returns.
+
+## Area-dependent coordinate update
+
+`func_80115620` reads the unsigned area halfword
+`D_8009BCCA`. A nonzero area uses the same X and Y clamps
+as `func_80115584`. Area 0 calls `func_80115304` with the
+original object pointer.
+
+`func_80115304` uses object byte 5 as the state. The six
+targets in `jtbl_801151F8` lie inside the routine. Higher
+state values return.
+
+| State | Update |
+|---|---|
+| 0 | With `D_8009C10A` set, run `func_8002AF44` and `func_8002B664` and clear the flag if their results share a set bit. With the flag clear, clear object byte 3 and advance the state. |
+| 1 | Advance if `D_8009BCA2` is nonzero. Call `func_8002A798`, `func_8002A480`, `func_8002A31C`, then `func_8002BB9C` on the object. Clear halfword `D_8009BCEA`. |
+| 2 | Call the handler selected by object byte 3 from `D_8007C59C`. If `D_800A543A` equals 2, call `func_80029C80(160)`. If the signed halfword at `0x1F800172` is then at least 80, set player bytes 1, 4, 5, and 6 to 0, 5, `0x41`, and 0, and advance the object state. |
+| 3 | Load 45 into the object timer at `0x48`, clear `D_800A5416`, and advance. |
+| 4 | Decrement the timer. When it becomes −1, set destination halfwords `D_8009C0FC`, `D_8009C0FE`, and `D_8009C108` to 1, 4, and 4. Clear `D_8009BCA4`, set `D_8009BCDD` to 3, and advance. Run the state-5 update on every state-4 call. |
+| 5 | Add `0x20` to the signed halfword at `D_800A5416`, limiting the result to `0x500`. Add the result times 256 to `D_1F8000F0`. If `D_8009BCDD` equals 1, set task halfwords `0x4C` and `0x4E` to 7 and 0. |
