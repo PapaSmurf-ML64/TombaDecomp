@@ -578,3 +578,29 @@ For parameters 0–2, variant 0 clears byte `0xA`. Variant 1
 sets that byte to 1 and writes `0x1800` to word `0x64`.
 The signed table products are shifted right by four before
 being added to X and Y. Z is copied without an offset.
+
+## Player-following sprite fades
+
+`func_800325C0` and `func_800327D8` select animation data, call
+`func_800229FC`, and initialize the countdown in substate 0. Both
+run substate 1 on that same call. Substate 1 advances animation,
+decrements the countdown, and copies the player's byte 1.
+
+| Routine | Initial countdown | Decremented timer above this threshold adds 8 to byte `0x6B` if below `0x7F` | Fade step from the threshold through zero |
+|---|---|---|---|
+| `func_800325C0` | 180 | 60 | Subtract 2 from nonzero byte `0x6B`. |
+| `func_800327D8` | 60 | 32 | Subtract 8 from nonzero byte `0x6B`. |
+
+The arithmetic writes back to a byte without saturation. The
+object advances to lifecycle state 2 and clears byte `0x6B`
+only when the decremented timer is negative. On that update,
+`func_800325C0` also sets player byte 0 to 3 if `D_800A5478`
+is positive or 1 otherwise, and sets `D_800A5464` to 3.
+
+Both update placement even on the expiry tick. They offset
+player X by +4 when bit 0 of the player's `0x2E` is set,
+or −4 when clear, subtract 8 from player Y, and copy player
+Z. `func_800327D8` always writes the player's byte `0x0F`
+minus one to the object's corresponding byte. `func_800325C0`
+uses plus one for variant 0, minus one for variant 1, and
+keeps the existing byte for other variants.
