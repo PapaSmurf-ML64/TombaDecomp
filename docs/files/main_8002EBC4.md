@@ -494,3 +494,22 @@ State 1 calls `func_80022E44(obj)`, then adds `0x200` to the
 word at `0x64` if the halfword at `0xAC` is 1. It calls
 `func_80022A50(obj)` and selects state 3 on a nonzero result.
 State 2 returns. State 3 calls `func_80018780(obj)`.
+
+### Type-`0x32` child placement
+
+As in `func_80031C90`, the child copies the parent's 16.16
+coordinates and uses bits 4–7 of the first random value to select
+the signed X and Y table entries. The parent parameter at byte
+`0xC` sets the scale and initial child variant.
+
+| Parent parameter | Scale if random bit 0 is clear / set | Child variant at `0xAC` |
+|---|---|---|
+| 0 | 2048 / 4096 | 0 |
+| 1 | 3072 / 6144 | Bit 0 from a second random call |
+| 2 | 4096 / 8192 | 1 |
+| 3 and above | 0 / 1 | Retains its previous value before initialization |
+
+For parameters 0–2, variant 0 clears byte `0xA`. Variant 1
+sets that byte to 1 and writes `0x1800` to word `0x64`.
+The signed table products are shifted right by four before
+being added to X and Y. Z is copied without an offset.
