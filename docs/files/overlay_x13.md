@@ -6,9 +6,19 @@ The overlay loads at `0x800E7388` and compiles the
 `0x80113D98`.
 
 The local code in `src/overlays/x13/x13.c` begins at `0x80115304`.
-All 23 local entries in the source remain in assembly. The configured
+Four of the 23 local entries have matching C. The configured
 tail segment starts at `0x80117378` and includes callable code, beginning
 with the glyph drawing helper.
+
+| Function | Status | Purpose |
+|---|---|---|
+| `func_80115620` | MATCH | Run the area-zero update or clamp player coordinates. |
+| `func_80115A30` | MATCH | Resolve a header-relative data pointer. |
+| `func_80116D04` | MATCH | Draw four sprite lists and four rows of numbers. |
+| `func_80116E9C` | MATCH | Submit an 8 × 16 sprite to ordering-table entry 5. |
+
+The separate data segment owns `jtbl_801151F8`, so
+`func_80115304` still needs jump-table migration.
 
 ## Main-executable dispatch
 
@@ -18,7 +28,7 @@ When this overlay is loaded, `func_8002D6D8` in
 
 ## Confirmed internal splits
 
-The 23 assembly entries count split units. The boundaries below
+The 23 entries count split units. The boundaries below
 are inside routines.
 
 | Routine start | Internal split | Evidence |
