@@ -8,7 +8,7 @@ begins at `0x80113D98`.
 The local code in `src/overlays/x19/x19.c` spans
 `0x801151F8` through `0x80115353`, followed by the overlay's tail
 data. Its single routine, `func_801151F8`, dispatches on object byte 5
-and shares a single return across all states. It remains in assembly.
+and shares a single return across all states. Its C implementation matches.
 
 ## Main-executable dispatch
 
