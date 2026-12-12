@@ -8,10 +8,8 @@ typedef struct {
     void **animations;
 } X05ObjectConfig;
 
-extern s16 D_1F8001C6;
 extern u8 D_8009C370;
 extern void func_80029788(s32, s32, s32);
-extern s32 D_1F8002C8[];
 extern X05ObjectConfig D_80116A14[];
 extern void func_8001891C(s32 *obj);
 
@@ -19,8 +17,60 @@ INCLUDE_ASM("asm/overlays/x05/nonmatchings/x05", func_80115234);
 
 INCLUDE_ASM("asm/overlays/x05/nonmatchings/x05", func_80115274);
 
-/* NONMATCHING notes: object initialization and camera-relative animation, 73/114 words differ; GCC merges subtype setup tails and schedules coordinate loads differently. */
-INCLUDE_ASM("asm/overlays/x05/nonmatchings/x05", func_80115330);
+extern void *D_801193B8[];
+
+/* Set up a subtype animation, then update it relative to the camera. */
+void func_80115330(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unk2E = 1;
+        obj->unk8 = GetClut(128, 511);
+        obj->unkA = 7;
+        obj->unk30 = obj->x.h.i;
+        obj->unk34 = obj->y.h.i;
+        switch (obj->unk3) {
+        case 0:
+            obj->unkD = 0x81;
+            obj->z.h.i = 130;
+            obj->unkF = 0;
+            obj->unk1E = 4;
+            obj->unk24 = D_801193B8[obj->unk3];
+            break;
+        case 1:
+            obj->unkD = 1;
+            obj->z.h.i = 130;
+            obj->unkF = 0;
+            obj->unk1E = 4;
+            obj->unk24 = D_801193B8[obj->unk3];
+            break;
+        case 2:
+            obj->unkD = 1;
+            obj->unkF = 1;
+            obj->z.h.i = 0;
+            obj->unk1E = 4;
+            obj->unk24 = D_801193B8[obj->unk3];
+            break;
+        }
+        obj->unk3C = D_1F8002C8[3];
+        func_800229FC(obj);
+        break;
+    case 1:
+        obj->unk1 = 1;
+        /* The scalar X store keeps the camera Y load after it. */
+        *(s16 *)((u8 *)obj + 0x12) = obj->unk30 - D_1F800176;
+        obj->y.h.i = obj->unk34 - D_1F800186;
+        func_80018C40(obj);
+        func_80022A50(obj);
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x05/nonmatchings/x05", func_801154F8);
 
