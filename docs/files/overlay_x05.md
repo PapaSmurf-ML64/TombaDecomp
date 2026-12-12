@@ -45,6 +45,28 @@ object through `func_8001872C`. The dependent-object task,
 in state 0, leaves state 1 idle, and releases through
 `func_8001891C` in state 3. Both use state 2 to advance to state 3.
 
+## Dependent object initialization
+
+`func_8011659C` uses `D_8009C255` to select a record list from
+`D_80116E18`. Each record is `0x1C` bytes. A first halfword of
+`0xFF` ends the list. The initializer skips a record whose halfword
+at `0x0E` equals 3 when `D_8009C442` is clear.
+
+A set bit `0x80` in the first halfword selects `func_80018474` and
+object type `0x1A`. The other records use `func_80018354` and type
+`0x32`, copy the update selector at record offset `0x0E` to object
+offset `0xBA`, and store the owner pointer at `0x90`. Both object
+types get their position and facing from the record. A failed
+allocation skips that record and continues with the next one.
+
+After the list, the initializer attempts two more type `0x32`
+allocations with fixed placements. The first uses update selector 5
+and starts in state 2 if `D_8009C146` is clear. The second uses
+selector 6 and starts in state 2 if `D_8009C174` is clear or
+`D_8009C370` is set. For both fixed objects and type `0x32` objects
+from the list, bit `0x10` of `D_8009C62B` adds 2 to object byte
+`0x03` and subtracts 12 from integer Y.
+
 ## Subtype update dispatch
 
 `func_801161C8` reads the unsigned halfword at object offset `0xBA`
