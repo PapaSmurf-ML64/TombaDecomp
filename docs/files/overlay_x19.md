@@ -43,8 +43,16 @@ Both conditions request an event through `func_80029BD8`. When
 the request succeeds, it sets object byte 3 to 1, increments
 the dispatch state, and writes the final argument to
 `D_8009BCEA`. The [shared state 2 handler](main_8002B704.md#shared-overlay-state-2-handler)
-uses that byte to select the area's transition record. The
+uses that halfword to select the area's transition record. The
 request clears `D_8009C10A` first and sets it only on success.
 If `D_8009C618` equals 3 or `D_8009BCDD` equals 2, the
 helper leaves the object's dispatch state and record index as
 they were at the call.
+
+
+### State-1 callback table
+
+The seven entries at `D_8007C5D4` match the
+[x08 callback table](overlay_x08.md#state-1-callback-table)
+except at index 0. In `x19`, index 0 calls
+`func_8002A334`, the same helper used in state 0.
