@@ -155,3 +155,18 @@ calls `func_80022A50(obj)`.
 
 State 2 advances to state 3, which calls
 `func_80018780(obj)`. Higher state values return.
+
+### Decimal drawing across split fragments
+
+The three fragments beginning at `func_80116F60` form
+the same decimal drawing routine. It takes a value followed
+by the initial X and Y coordinates. The first two fragments
+start the signed division calculations. The last computes the
+remaining decimal places and walks eight digit slots, from
+the ten-millions place to the units place.
+
+For nonnegative values in that range, the loop skips leading
+zeros without moving X. It always draws the units place, so
+a value of zero still produces one digit. Once it starts
+drawing, each digit uses the current X and the same Y in
+`func_80117378`. Each drawn digit advances X by eight.
