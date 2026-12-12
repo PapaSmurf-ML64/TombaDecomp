@@ -7,6 +7,7 @@ Area overlay. Its own code is in `src/overlays/x17/x17.c`; the code shared by al
 | Function | What it does |
 |---|---|
 | `func_80116520` | Select the object's animation and starting frame. |
+| `func_80116D3C` | Start a scripted interaction on contact and restore the actor and player afterward. |
 | `func_8011740C` | Select an animation from the second table and set its starting frame. |
 | `func_80117688` | Advance the animation or run the secondary state handler. |
 | `func_8011792C` | Return immediately. |
@@ -14,6 +15,7 @@ Area overlay. Its own code is in `src/overlays/x17/x17.c`; the code shared by al
 | `func_80117E80` | Clear a byte in D_8009B698 when the player value is in range and the flag is clear. |
 | `func_80117ED0` | Set the object's state to 3. |
 | `func_80117EDC` | Initialize the object, apply its range check, advance or release it. |
+| `func_80117FBC` | Spawn a list of actors and register type-0x32 actors in script slots. |
 | `func_80118A90` | Set the object's state to 3. |
 | `func_80118A9C` | Manage the object list through initialization, update and release. |
 
@@ -33,10 +35,23 @@ initialization. State 1 calls the list update at `func_801181F0`.
 Both tasks use state 2 to request release and call `func_8001891C`
 on a state-3 update.
 
-## Matching notes
+## Object list
 
-- `func_80117FBC` remains in assembly. The best spawn-loop candidate differed in 100 of 141 words.
+`func_80117FBC` walks 28-byte records at `D_80118DA8` until the first
+halfword equals 0xFF. Bit 7 selects type 0x1A. Otherwise it spawns
+type 0x32, writes its pointer into `D_8009E640` at the record index,
+and links it to the list task. A failed allocation skips only that entry.
+When `D_8009C1A2` is set, type 0x32 subtypes 0 and 1 start at X 100
+and 160 respectively with the flags at 0x2E cleared.
 
+## Scripted interaction
+
+`func_80116D3C` starts on a nonzero contact byte and saves the flags
+at 0x2E before selecting the new facing bit. It increments `D_8009C35F`
+only when setting `D_8009C349` for the first time. When the linked
+object reaches state 2, the actor resets its animation. The next
+substate advances to 9 when the decremented timer is nonzero.
+Substate 9 restores the flags and returns the player to state 1.
 
 ## Animation selection
 
@@ -56,6 +71,13 @@ values of `unk5` leave the animation alone.
 
 | Routine start | Internal splits | Evidence |
 |---|---|---|
+| `func_80115C70` | `func_80115D0C` | Both early exits target the second fragment. |
+| `func_80116068` | `func_801160A0` | State dispatch continues into the second fragment. |
+| `func_80116574` | `func_80116814` | The second fragment completes an animation change and restores the frame. |
+| `func_80116BB4` | `func_80116C78` | Substate dispatch targets the second fragment. |
+| `func_801171EC` | `func_801172E8` | The second fragment completes the animation lookup and restores the frame. |
+| `func_801176D8` | `func_80117790` | The second fragment continues the subtype lookup. |
+| `func_8011784C` | `func_801178B8` | State 1 and the common return share the first fragment’s stack frame. |
 | `func_80117364` | `func_80117390`, `func_801173FC` | The opening dispatch branches into the middle fragment. The final fragment finishes restoring the original frame. |
 | `func_80117460` | `func_8011767C` | The fragment begins in the preceding return's delay slot and includes a second return path. |
 | `func_80117BD0` | `func_80117C4C` | The state handler jumps to this fragment to restore the frame and return. |
