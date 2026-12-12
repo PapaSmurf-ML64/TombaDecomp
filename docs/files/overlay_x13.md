@@ -132,3 +132,26 @@ helpers with X fixed at 192. It draws `D_8009BCD4` at Y 60,
 passes its first and second arguments together at Y 92,
 and draws its third and fourth arguments at Y 124 and 156.
 It finishes by calling `func_8004F24C(14, 5)`.
+
+## Camera-relative sprite lifecycle
+
+`func_80115A48` and its two continuation fragments select
+the lifecycle state from object byte 4. State 0 advances
+the state, sets integer Z to 200, and saves the signed
+integer X and Y from offsets `0x12` and `0x16` in words
+`0x30` and `0x34`. It uses byte 3 to index the 12 entries
+of `jtbl_80115230` for subtype-specific graphics setup.
+All setup paths call `func_800229FC(obj)`.
+
+State 1 returns immediately when `D_8009C3F0` is
+`0xFF`. Otherwise it sets byte 1 to 1 and computes the
+display coordinates by subtracting scratchpad halfwords
+`0x1F800176` and `0x1F800186` from the saved X and Y
+words. It writes the low halves of those results to
+`0x12` and `0x16` before calling `func_80018C40(obj)`.
+It then reads the low nibble of `D_8009C3F0` and uses
+subtypes 1–11 to index `jtbl_80115260`. The common update
+calls `func_80022A50(obj)`.
+
+State 2 advances to state 3, which calls
+`func_80018780(obj)`. Higher state values return.
