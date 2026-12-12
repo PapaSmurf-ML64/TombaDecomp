@@ -154,6 +154,26 @@ stated condition is met.
 | 13 | Set scratchpad bytes at `0x1F8001CC` and `0x1F8001CD` to 1 and 20, and the halfword at `0x1F8001C6` to 2. Call `func_80020C00(0)` followed by `func_80017154(1, D_8001F1C0)`. |
 | 14 | Call `func_8002065C()`. |
 
+Operations 3, 15, and 16 use object byte 5 as a
+two-step substate. Each clears the substate when it
+advances the record.
+
+| Operation | First step | Second step |
+|---|---|---|
+| 3 | Wait for player bytes 4 and 5 to equal 5 and `0x65`. Set `D_8009BCA2` and `D_8009BCA7` to 1, load the timer at `0x20` with 1, and advance to step 2. | Decrement the timer. At zero, set player bytes 4–6 to 5, `0x64`, and 0, set `D_800A53C6` to 1, and call `func_800EDDDC(player, 0, 0)`. |
+| 15 | Clear `D_800A53C6`, call `func_800EDDDC(player, 1, 0)`, and advance to step 2. | Increment `D_800A53AA` until its signed value reaches 261. Set `D_800A53C6` to 1 and call `func_800EDDDC(player, 0, 0)`. |
+| 16 | Clear `D_800A53C6`, call `func_800EDDDC(player, 1, 0)`, and advance to step 2. | Increment `D_800A53AA` until its signed value reaches 331, then advance the record. |
+
+Operation 17 dispatches on byte 5 through the 12 entries
+of `jtbl_801152D4`. In substate 0, it derives two display
+values from `D_8009BCD0`. It also counts the nonzero
+entries and the entries equal to `0xFF` in the 256-byte
+table at `D_8009C10C`, skipping index `0x12` in both
+counts. It stores the resulting values in the four words
+from `D_80119C74` through `D_80119C80`. The same call
+advances the substate and draws the values with
+`func_80116D04`.
+
 ## Sprite list drawing
 
 `func_80116D04` visits the six-byte records in
