@@ -11,8 +11,8 @@ context `D3Ctx`: unk12 column, unk16 row, unk48[] table pointers).
 | func_800EB6A8 | matched | Handle directional input for the current cursor row. |
 | func_800E7A74 | asm | Player presets, 45/70 words differ. |
 | func_800E7B8C | asm | Saved menu settings, 31/73 words differ. |
-| func_800EB7DC | asm | Page movement, 3/98 words differ in the final quotient register. |
-| func_800EB964 | asm | Count-parameterized page movement, 3/92 words differ in the final quotient register. |
+| func_800EB7DC | matched | Move through eight-entry pages using the global count. |
+| func_800EB964 | matched | Move through eight-entry pages using the supplied count. |
 | others | asm | not attempted |
 
 ## Cursor input
@@ -38,3 +38,7 @@ with no applicable directional input returns 0.
 - `if (row < 4) { if (row < 3) return 0; ... }` keeps both range compares;
   `row == 3` or `<4 && >=3` get folded.
 - In `func_800EB6A8`, the adjusted-row path jumps to the common successful return after the sound call, preserving the retail branch direction.
+- For both page handlers, the final page number is the signed index divided
+  by eight, truncated toward zero. Keeping the original index and the
+  adjusted value in separate named C registers preserves the quotient
+  register through the page comparison.
