@@ -2,7 +2,6 @@
 #include "agentS_obj.h"
 
 extern SAnimSet D_80119808[], D_801198B4[];
-extern void func_8001872C(Obj *obj);
 extern void func_8001891C(s32 *obj);
 void func_80115F2C(Obj *obj);
 void func_801162CC(Obj *obj);

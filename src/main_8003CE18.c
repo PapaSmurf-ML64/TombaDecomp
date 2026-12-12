@@ -611,7 +611,6 @@ extern u8 D_8007D6D0[];
 extern u8 D_8007722C[];
 extern u8 D_800771FC[];
 extern void func_800E92D4(s32, s32, s32, s32);
-extern void func_80022618(u8 *, u16);
 
 #define F_U8(o, x) (*(u8 *)((o) + (x)))
 #define F_S8(o, x) (*(s8 *)((o) + (x)))
@@ -643,9 +642,9 @@ void func_8003F268(u8 *o) {
         break;
     case 1:
         if (F_U16(o, 0x2E) & 2) {
-            func_80022618(o, F_U16(o, 0x2E) & 1);
+            func_80022618((Obj *)o, F_U16(o, 0x2E) & 1);
         } else {
-            func_80022618(o, 1 - F_U16(o, 0x2E));
+            func_80022618((Obj *)o, 1 - F_U16(o, 0x2E));
         }
         F_S16(o, 0x82) += 0x40;
         if (F_S16(o, 0x82) > 0x400) {

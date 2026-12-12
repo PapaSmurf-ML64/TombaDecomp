@@ -627,7 +627,6 @@ void func_800324B4(Obj *o) {
 
 extern s16 D_800A5478;
 extern u8 D_800A5464;
-void func_80028A74(u8, u8, u8, u8);
 
 /* Follow the player and fade until the object timer expires. */
 void func_800325C0(Obj *obj) {

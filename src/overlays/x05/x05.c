@@ -13,7 +13,6 @@ extern u8 D_8009C370;
 extern void func_80029788(s32, s32, s32);
 extern s32 D_1F8002C8[];
 extern X05ObjectConfig D_80116A14[];
-extern void func_8001872C(Obj *obj);
 extern void func_8001891C(s32 *obj);
 
 INCLUDE_ASM("asm/overlays/x05/nonmatchings/x05", func_80115234);

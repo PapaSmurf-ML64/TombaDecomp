@@ -4,7 +4,6 @@
 extern SAnimSet D_800EE0B0[];
 extern u8 D_800A5403;
 extern u16 D_1F80016E; /* camera y */
-extern void func_8001872C(Obj *obj);
 extern u8 *D_800EE044;
 
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E77DC);
@@ -465,7 +464,6 @@ void func_800EBB6C(Obj *obj) {
 
 extern u32 D_1F8002F8[];
 extern u8 D_800A5403;
-void func_8001872C(Obj *);
 
 /* Set up the event sprite and update its animation and visibility. */
 void func_800EBD20(Obj *obj) {
@@ -628,7 +626,6 @@ INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800ED274);
 
 extern s16 D_800EE0D0[][4];
 extern void *D_800122FC[];
-extern void func_8001872C(Obj *obj);
 void func_800ED274(Obj *obj);
 
 /* Object task (same as info2 func_800EDAC8, update func_800ED274). */

@@ -787,7 +787,6 @@ void func_800ED800(Obj *obj) {
 }
 
 extern void *D_800122FC[];
-extern void func_8001872C(Obj *obj);
 
 /* Initialize the object animation and dispatch the timed interaction. */
 void func_800ED9B8(Obj *obj) {

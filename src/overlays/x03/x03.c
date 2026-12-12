@@ -566,7 +566,6 @@ void func_8011EFD4(Obj *obj, Obj *other) {
 }
 
 s32 func_80051488(Obj *, Obj *);
-void func_80028A74(s32, s32, s32, s32);
 extern u8 D_1F8001A4;
 
 /* Set the timed reaction and its motion after a qualifying contact. */

@@ -896,7 +896,6 @@ void func_800F41FC(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F4230);
 
-void func_80028A74(s32, s32, s32, s32);
 extern u8 *D_8009E454;
 
 /* Probably: start a fade, play sound 3 with arg, copy a byte of D_8009E454 into the HUD block. */

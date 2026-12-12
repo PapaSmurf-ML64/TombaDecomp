@@ -1099,7 +1099,6 @@ void func_8012868C(Obj *obj) {
     obj->unk4++;
 }
 void func_8012843C(Obj *);
-void func_8001872C(Obj *);
 
 /* Initialize, update, advance, or release the object. */
 void func_801287FC(Obj *obj) {

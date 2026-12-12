@@ -1250,7 +1250,6 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801376D4);
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80137888);
 
 extern void *D_8013DAA4;
-extern void func_8001872C(Obj *);
 
 /* Initialize the sprite and advance its state when the animation ends. */
 void func_80137F84(u8 *obj) {
