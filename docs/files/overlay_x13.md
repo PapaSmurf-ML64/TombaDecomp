@@ -170,3 +170,14 @@ zeros without moving X. It always draws the units place, so
 a value of zero still produces one digit. Once it starts
 drawing, each digit uses the current X and the same Y in
 `func_80117378`. Each drawn digit advances X by eight.
+
+### Paired values
+
+`func_80117164` draws two values on the same row using
+`func_80117378`. The first value uses its three lowest decimal
+places. Leading hundreds and tens zeroes are skipped, but the
+units place is always drawn. The next glyph uses index 10 as a
+separator. The continuation at `func_801172E8` then draws the
+second value's tens and units places, including a leading zero
+when the second value is below 10. The routine advances X
+by eight for each emitted glyph.
