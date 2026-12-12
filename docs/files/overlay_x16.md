@@ -6,13 +6,16 @@ Area overlay. Its own code is in `src/overlays/x16/x16.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_80115970` | Run a timed transition and activate two linked objects. |
 | `func_801161A8` | Return immediately. |
 | `func_801161B0` | Set the player mode or adjust the player coordinate by one. |
 | `func_80116240` | Set the object's state to 3. |
 | `func_8011624C` | Advance, update or release the object. |
+| `func_801162D8` | Spawn objects from the first list when `D_8009C155` equals 255. |
 | `func_801164CC` | Return immediately. |
 | `func_801164D4` | Set the object's state to 3. |
 | `func_801164E0` | Initialize, advance or release the object. |
+| `func_80116578` | Spawn objects from the second list. |
 | `func_80116744` | Return immediately. |
 | `func_8011674C` | Set the object's state to 3. |
 | `func_80116758` | Initialize, advance or release the object. |
@@ -63,11 +66,22 @@ It selects substate 2 only when `D_8009BCA9 == 3` and
 `D_8009C497 == 0`. With `D_8009BCA8` clear, a nonzero
 `unk68` selects substate 1. Either transition clears `unk6`.
 
+## Spawn lists
+
+Both lists use 28-byte records and end when the first halfword is 255.
+Bit 7 selects the allocation pool. With that bit clear, the child also
+receives the extended record fields and a pointer to its parent. Failed
+allocations skip the current record.
+
+The separate overlay data segment owns `jtbl_80115230`, which prevents
+matching `func_80115620` until its jump table is migrated.
+
 ## Confirmed assembly splits
 
 | Routine start | Internal splits | Evidence |
 |---|---|---|
 | `func_801152D8` | `func_801155A8`, `func_80115608` | The first split continues the state handler. The final fragment restores the frame opened at `func_801152D8`. |
+| `func_8011585C` | `func_801158DC` | The continuation reads the player coordinate through the pointer loaded by the first fragment. |
 | `func_80115DB0` | `func_801160A0` | The continuation opens with the store in the preceding jump's delay slot and contains the shared return. |
 | `func_80116808` | `func_80116814` | The first fragment allocates the frame and saves the object pointer. The next saves the return address into that frame. |
 | `func_80116E90` | `func_80116FFC`, `func_8011700C` | The splits interrupt the animation pointer load and then place the pointer store in the delay slot of the preceding call. |
