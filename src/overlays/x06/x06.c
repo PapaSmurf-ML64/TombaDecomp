@@ -223,7 +223,6 @@ void func_8011A238(Obj *obj) {
     }
 }
 
-extern u8 *D_1F800334;
 
 /* Resolve the object's model pointer through its table offset. */
 void func_8011A2D4(Obj *obj) {
