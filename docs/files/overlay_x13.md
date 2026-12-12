@@ -138,6 +138,22 @@ Otherwise it decrements the timer. When the decrement
 reaches zero, it clears object byte 5 and advances the
 record.
 
+The following operations advance the record once their
+stated condition is met.
+
+| Operation | Update |
+|---|---|
+| 4 | Call `func_80030734` with 2, the record's signed second halfword, and the signed X and Y halfwords selected by the low nibble of `D_8009C3F0` from the interleaved table at `D_80117550` and `D_80117552`. Store the returned pointer at object offset `0x90`. |
+| 5 | Wait for byte 4 of the object at offset `0x90` to reach at least 2, then increment that byte. |
+| 6 | Call `func_8001E220` with the signed record argument and two zeroes. |
+| 7 | Call `func_8001E31C` with the signed record argument and zero. |
+| 9 | Increment `D_800A53AA` and set `D_8009BCDD` to 3. |
+| 10 | Increment `D_800A53AA` on every call. When `D_8009BCDD` is 1, set player bytes 4–6 to 5, `0x40`, and 0, and clear player byte 1. |
+| 11 | Set `D_8009BCDD` to 4. |
+| 12 | Wait for `D_8009BCDD` to reach zero. |
+| 13 | Set scratchpad bytes at `0x1F8001CC` and `0x1F8001CD` to 1 and 20, and the halfword at `0x1F8001C6` to 2. Call `func_80020C00(0)` followed by `func_80017154(1, D_8001F1C0)`. |
+| 14 | Call `func_8002065C()`. |
+
 ## Sprite list drawing
 
 `func_80116D04` visits the six-byte records in
