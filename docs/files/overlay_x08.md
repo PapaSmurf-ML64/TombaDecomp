@@ -37,6 +37,10 @@ Each wrapper returns for area values outside its listed cases.
 
 ## Object state dispatch
 
+The entry reads byte 5 as an unsigned state. In state 1 it
+also reads byte 3 as an unsigned callback index. The table
+lookup uses that index directly, with no bounds check.
+
 | Object byte 5 | Behavior |
 |---|---|
 | 0 | Advance to state 1 if `D_8009BCA2` is nonzero. Call `func_8002CEF8(obj)` in either case. |
@@ -53,7 +57,10 @@ On acceptance it sets object byte 3 to 1, advances byte 5,
 and writes entry 0 to `D_8009BCEA`. It sets `D_8009C10A`
 to 1 on acceptance and clears it on rejection.
 
-The overlay returns after the request. If the selected
+The height check runs after the callback even if the callback
+changes object byte 5. When the check passes, the transition
+helper acts on the object's current state. The overlay returns
+after the request. If the selected
 state-1 handler leaves the object in state 1, a rejected
 request can be retried on the next update while the height
 test still passes.
