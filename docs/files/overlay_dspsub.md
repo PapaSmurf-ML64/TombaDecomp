@@ -6,9 +6,12 @@ layout as dspsub3, see `D3Ctx`).
 ## Functions
 | func | status | notes |
 |---|---|---|
+| func_800EB648 | matched | Load the menu image, install the data tables and reset the cursor context. |
 | func_800EB72C | matched | Move the cursor to the row selected by the current column. |
+| func_800ED698 | matched | Create menu objects from the eight placement lists whose corresponding flags are zero. |
 | func_800ED7CC | matched | Move the menu position with a modifier or return the pressed direction. |
 | func_800EEE28 | matched | Scan all 256 entries and return the last qualifying index plus one, with a minimum of 1. |
+| func_800EFA10 | matched | Draw an 8-by-8 textured square centered at the packed position. |
 | func_800EFEEC | matched | Select the message for the stage and mode, then open the text window. |
 | func_800EFFF8 | matched | Select the indexed message and open its text window. |
 | others | asm | not attempted |

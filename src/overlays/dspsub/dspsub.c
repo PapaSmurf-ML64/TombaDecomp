@@ -43,19 +43,42 @@ extern void LoadImage(DRect *r, void *p);
 extern u8 D_800F09B4[];
 extern u8 D_800F15B4[];
 extern u8 D_800F6C48[];
-extern u8 D_800FD950[];
-extern u8 D_800FD990[];
-extern u8 D_800FD984[];
+extern void *D_800FD948[];
+extern void *D_800FD950[];
+extern void *D_800FD97C[];
+extern void *D_800FD984[];
+extern void *D_800FD990[];
 extern u8 D_800FD9F4[];
 extern u8 D_800FDD20[];
 extern u8 D_800FDA20[];
 extern void *D_1F8003A0;
 extern void *D_1F8003A4;
 
-/* NONMATCHING notes: menu init (LoadImage + table install, cf. dspsub3 func_800EB5A0); original re-materialises D_800FD984/D_800FD990 per store, GCC CSEs them. */
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EB648);
+/* Load the menu image, install the data tables and reset the cursor context. */
+void func_800EB648(D3Ctx *ctx) {
+    DRect r;
 
-/* NONMATCHING notes: cursor move by column unk12; regalloc (row copied into a1/a2) differs. */
+    r.x = 0x120;
+    r.y = 0x1E0;
+    r.w = 48;
+    r.h = 31;
+    LoadImage(&r, D_800F09B4);
+    D_1F8003A0 = D_800F15B4;
+    D_1F8003A4 = D_800F6C48;
+    ctx->unk48[0] = D_800FD950;
+    ctx->unk48[1] = D_800FD990;
+    ctx->unk48[2] = D_800FD984;
+    /* These views of the contiguous pointer tables repeat D_800FD984 and
+       D_800FD990 without GCC reusing their earlier address loads. */
+    ctx->unk48[3] = &D_800FD97C[2];
+    ctx->unk48[4] = &D_800FD948[18];
+    ctx->unk48[5] = D_800FD9F4;
+    ctx->unk48[6] = D_800FDD20;
+    ctx->unk48[7] = D_800FDA20;
+    ctx->unk10 = 1;
+    ctx->unk1E = -1;
+}
+
 /* Move the cursor to the opposite row for the current column. */
 s32 func_800EB72C(D3Ctx *ctx) {
     /* Preserve the retail row registers and leaf stack frame. */
@@ -111,7 +134,47 @@ INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800ED160);
 
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800ED494);
 
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800ED698);
+typedef struct {
+    s16 x, y, z, anim;
+} DspPlacement;
+
+typedef struct { s32 x, y, z; } DspPosition;
+
+extern DspPlacement *D_801091FC[];
+extern u8 D_80109720[][0xD4];
+extern void *D_800FDD64[];
+extern s32 D_1F8002EC[];
+
+/* Populate menu objects from each enabled list of positions and animations. */
+void func_800ED698(void) {
+    s32 count = 0;
+    s32 i;
+    DspPlacement *entry;
+    Obj *obj;
+
+    for (i = 0; i < 8; i++) {
+        if (D_8009C62C[i] == 0) {
+            entry = D_801091FC[i];
+            while (entry->anim != -1) {
+                obj = (Obj *)D_80109720[count];
+                obj->unk1E = 5;
+                obj->unkD = 1;
+                obj->unk2E = 1;
+                obj->unk8 = 0x7FC8;
+                obj->unk24 = D_800FDD64[entry->anim];
+                obj->unk3C = D_1F8002EC[0];
+                obj->unkF = 0;
+                obj->unkA = 1;
+                obj->x.w = entry->x << 16;
+                obj->y.w = entry->y << 16;
+                obj->z.w = entry->z << 16;
+                *(DspPosition *)&obj->unk30 = *(DspPosition *)&obj->x;
+                entry++;
+                count++;
+            }
+        }
+    }
+}
 
 extern u16 D_8009EB5A, D_1F8001FC;
 extern s16 D_801102C8, D_801102D0;
@@ -176,7 +239,56 @@ s32 func_800EEE28(void) {
 
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EEE84);
 
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EFA10);
+typedef struct {
+    u32 tag;
+    u8 r, g, b, code;
+    s16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
+    s16 x1, y1;
+    u8 u1, v1;
+    u16 tpage;
+    s16 x2, y2;
+    u8 u2, v2;
+    u16 pad2;
+    s16 x3, y3;
+    u8 u3, v3;
+    u16 pad3;
+} DspQuad;
+
+/* Draw an 8-by-8 textured square centered on the given menu position. */
+void func_800EFA10(s32 pos, s32 depth) {
+    DspQuad *p = (DspQuad *)D_1F800164;
+    u32 *ot;
+
+    ((u8 *)p)[3] = 9;
+    p->code = 0x2C;
+    p->x0 = pos - 4;
+    p->y0 = (pos >> 16) - 4;
+    p->x1 = p->x0 + 8;
+    p->y1 = p->y0;
+    p->x2 = p->x0;
+    p->y2 = p->y0 + 8;
+    p->x3 = p->x1;
+    p->y3 = p->y2;
+    p->r = 255;
+    p->g = 255;
+    p->b = 255;
+    p->u0 = 0x70;
+    p->v0 = 0x90;
+    p->u1 = p->u0 + 8;
+    p->v1 = p->v0;
+    p->u2 = p->u0;
+    p->v2 = p->v0 + 8;
+    p->u3 = p->u1;
+    p->v3 = p->v2;
+    p->tpage = 0x85;
+    p->clut = 0x7FC8;
+    ot = (u32 *)((depth * 4) + (u32)D_1F8001E0);
+    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (ot[-5] & 0xFFFFFF);
+    D_1F800164 += sizeof(*p);
+    ot[-5] = (ot[-5] & 0xFF000000) | ((u32)p & 0xFFFFFF);
+}
 
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EFB3C);
 
