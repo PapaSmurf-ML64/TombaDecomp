@@ -9,7 +9,7 @@ the [shared area module](overlay_common.md).
 
 | Function | Status | Known callers |
 |---|---|---|
-| `func_801151F8` | Assembly | The main executable's `func_8002D5AC` dispatches to this address for area values 1 and 3. `func_8002D714` dispatches to it for area value 1. |
+| `func_801151F8` | MATCH | The main executable's `func_8002D5AC` dispatches to this address for area values 1 and 3. `func_8002D714` dispatches to it for area value 1. |
 
 The dispatcher addresses refer to the currently loaded overlay. The local
 routine uses one stack frame for all states and shares a single return.
