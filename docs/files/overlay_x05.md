@@ -30,6 +30,12 @@ handler, it calls `func_80029788(0x41, 1, 1)` before setting
 `D_8009C370`. Both handlers clear the contact and interaction state.
 They restore the player to state 1 only when `D_8009BCA0.unk7` is clear.
 
+`func_80116048` and its continuation at `func_801160A0` follow
+the same contact lifecycle with helper `0x62`. When the helper
+reaches state 2, the routine marks it for release by setting its
+state to 3. If `D_8009C17F` is clear, it calls
+`func_8001E220(0x73, 0, 0)` before clearing the interaction state.
+
 ## Subtype setup and task release
 
 `func_801163A0` takes bounds and model selection from the
