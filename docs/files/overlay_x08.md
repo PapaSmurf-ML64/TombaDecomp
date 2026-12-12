@@ -42,3 +42,22 @@ The overlay returns after the request. If the selected
 state-1 handler leaves the object in state 1, a rejected
 request can be retried on the next update while the height
 test still passes.
+
+### State-1 callback table
+
+The seven entries from `D_8007C5B8` up to the separate table
+at `D_8007C5D4` are indexed directly by object byte 3.
+
+| Byte 3 | Table entry |
+|---|---|
+| 0 | `func_8002CEF8` |
+| 1 | `func_8002CFF4` |
+| 2 | `0x80115C84` |
+| 3 | `func_8002CA40` |
+| 4 | `func_8002CC20` |
+| 5 | `func_8002CB58` |
+| 6 | `func_8002CD7C` |
+
+The fixed address in entry 2 falls in the split `x08` tail
+data. The table entry alone does not establish that this index
+is reached with `x08` loaded.
