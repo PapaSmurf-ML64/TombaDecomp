@@ -21,7 +21,6 @@ typedef struct SPartFile {
     s32 pad0;
     s32 ofs[24];
 } SPartFile;
-extern u16 D_8009BCCA; /* area */
 
 /* NONMATCHING notes: area-3 background part list (fixed part for selector 1-3, else 80px columns around camera); 6 words off: v0/v1 swapped for the offset and the constant 1. */
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E7C30);

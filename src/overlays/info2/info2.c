@@ -518,7 +518,6 @@ extern s32 DrawSync(s32 mode);
 /* NONMATCHING notes: map scroll update + rebuild both map layers; original keeps &D_1F800176 in a register (la + lh/lhu 0(v1)), GCC folds it to absolute and spills a dead var slot (frame 0x30 vs 0x28). */
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800ECA4C);
 
-extern s32 GetGraphType(void);
 void func_800ECA4C(Obj *obj);
 
 /* Map screen task: 0 = load the map (func_800EBD48) and init the view,

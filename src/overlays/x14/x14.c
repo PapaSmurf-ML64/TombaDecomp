@@ -85,7 +85,6 @@ INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011606C);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_801160A0);
 
-extern u16 D_8009BCCA;
 extern u16 D_80124EB4[];
 extern s8 *D_80124F44[];
 extern u8 D_80129558[];
@@ -755,7 +754,6 @@ INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011E55C);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011E824);
 
-extern u16 D_8009BCCA;
 extern s32 D_80125174[];
 
 /* Play the sound selected by the current area. */

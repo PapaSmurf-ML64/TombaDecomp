@@ -679,7 +679,6 @@ extern void func_800186E0(u8 *);
 extern void func_8003F78C(u8 *);
 
 extern u32 D_1F8002D4;
-extern u16 D_8009BCCA;
 
 typedef struct {
     s32 x, y, z;

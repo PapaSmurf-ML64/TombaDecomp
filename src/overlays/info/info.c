@@ -279,7 +279,6 @@ INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EB180);
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EB328);
 
-extern s32 GetGraphType(void);
 void func_800EB180(Obj *obj);
 void func_800EB328(Obj *obj);
 

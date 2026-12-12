@@ -110,7 +110,6 @@ void func_80034420(u8 *o) {
     }
 }
 
-extern u16 D_8009BCCA; /* area */
 extern u8 D_8009BCA6;
 extern u8 D_800A539A; /* player unk2 (type/variant) */
 extern void func_8003F1D4(void);
@@ -215,7 +214,6 @@ void func_800349DC(s16 *c, s32 r, s16 *ox, s16 *oy) {
     *oy = b + func_8002299C(t, c[1]);
 }
 
-extern s32 GetGraphType(void);
 extern u16 GetClut(s32, s32);
 extern s16 D_8009C968;
 extern s16 D_8009C96A;

@@ -2,7 +2,6 @@
 
 typedef struct { u16 unk0; u16 unk2; } Unk53DC;
 extern Unk53DC *D_800A53DC;
-extern u16 D_8009BCCA;
 extern Frame8 *D_8007B680[];
 extern u8 D_800A38B8[];
 extern void func_8002D784(u8 *);
@@ -189,7 +188,6 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80023AA4);
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80023CE0);
 
-extern s32 GetGraphType(void);
 extern void func_80024008(s32, s32, s32, s32, s32);
 /* Draw two items with a height depending on video mode (GetGraphType). */
 void func_80023E44(s16 v)

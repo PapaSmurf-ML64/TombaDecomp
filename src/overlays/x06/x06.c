@@ -63,7 +63,6 @@ void func_8011590C(Obj *obj) {
     }
 }
 
-extern u16 D_8009BCCA;
 void func_8011590C(Obj *obj);
 void func_80115708(Obj *obj);
 

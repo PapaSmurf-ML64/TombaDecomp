@@ -95,6 +95,7 @@ typedef struct SGameState {
 } SGameState;
 extern SGameState D_8009BCA0;
 extern u16 D_8009BCC8; /* stage number (D_8009BCA0.unk28); *(s32 *)&D_8009BCC8 compares stage and area (D_8009BCCA) together */
+extern u16 D_8009BCCA; /* area within stage */
 
 /* GTE short vector (PsyQ SVECTOR); D_1F800060/68 are scratch vectors. */
 typedef struct {

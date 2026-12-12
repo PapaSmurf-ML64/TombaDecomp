@@ -939,7 +939,6 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012C1A0);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012C2EC);
 
-extern u16 D_8009BCCA;
 void func_8012C2EC(Obj *obj);
 
 /* Run the update for subtype 0 in area 0. */
@@ -1079,7 +1078,6 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012D870);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012DA48);
 
-extern u16 D_8009BCCA;
 extern u8 D_8009C62B;
 extern s16 D_8009BCAC, D_8009BCAE;
 

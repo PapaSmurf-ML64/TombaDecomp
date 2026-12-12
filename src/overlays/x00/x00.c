@@ -762,7 +762,7 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80121A74);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80121C00);
 
-extern u16 D_8009BCCA, D_8009BCEA;
+extern u16 D_8009BCEA;
 extern u8 D_8009C10D;
 
 /* Set the timer when the area and progress conditions hold. */

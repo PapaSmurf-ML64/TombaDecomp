@@ -57,4 +57,6 @@ void func_8004F24C(s16 tpage, s32 z);
 void func_80025C14(void *a0, void *a1, void *a2);
 void func_80024AEC(void *dst);
 
+s32 GetGraphType(void);
+
 #endif

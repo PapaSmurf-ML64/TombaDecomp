@@ -15,7 +15,6 @@ extern s32 D_1F800198;
 extern u8 D_800B0B88[];
 extern void (*D_8007C68C[])(u8 *);
 
-extern u16 D_8009BCCA;
 extern s32 D_8009BCBC;
 extern s32 D_800A38DC;
 extern s16 D_8007D988[];
