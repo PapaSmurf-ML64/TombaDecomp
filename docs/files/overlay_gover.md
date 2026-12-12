@@ -107,3 +107,19 @@ pointed to by `D_1F8001D4`.
   index times `0xC000`, store its low 24 address bits at
   `0x1F800164`, and call `func_800E7B00` to draw.
 - Other steps return.
+
+## Main-executable callers
+
+The main task starts both countdowns at 240 and clears the
+separate overlay step at task offset `0x4E`. After the load
+completes, each caller invokes its overlay entry at main task
+step 2 (`0x4C`) before decrementing the signed countdown at `0x5C`.
+
+- [`func_8001D480`](main_8001A774.md#game-mode-dispatch-and-deferred-transition)
+  calls the mode 0 entry, `func_800E7CDC`. A qualifying input
+  after the countdown falls below 200 clears the countdown.
+  The letters use their own timers to leave state 3 in this mode.
+- [`func_8001D2F0`](main_8001A774.md#post-title-substate-2-countdown)
+  calls the mode 1 entry, `func_800E7E68`. A qualifying input
+  can shorten the countdown to 60. A letter in state 3 checks
+  that value on the next overlay update and advances to state 5.
