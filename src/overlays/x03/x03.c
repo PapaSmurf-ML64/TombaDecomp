@@ -283,7 +283,7 @@ void func_8011CF94(void) {
 
 extern Obj *D_8009E454;
 extern u16 D_8009BCEA;
-extern u8 D_8009BCA2, D_8009C12B, D_8009C62A;
+extern u8 D_8009C12B, D_8009C62A;
 
 /* Select the object's starting state from the current area and progress. */
 void func_8011CF9C(Obj *obj) {

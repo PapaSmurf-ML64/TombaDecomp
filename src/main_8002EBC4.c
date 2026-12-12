@@ -406,7 +406,6 @@ void func_800316EC(u8 *o, s16 v) {
 
 INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_80031868);
 
-extern s16 D_1F80016E, D_1F800172;
 extern u8 D_80012680[];
 s32 GetGraphType(void);
 

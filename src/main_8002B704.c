@@ -1,6 +1,5 @@
 #include "common.h"
 extern s32 D_1F800168, D_1F80016C;
-extern u16 D_1F80016E;
 extern u8 D_8009BCCE, D_8009C10E, D_8009BCA6;
 extern void func_8002ABC0(u8 *);
 extern void func_8002A798(u8 *);
@@ -165,7 +164,7 @@ void func_8002CC20(u8 *o) {
     func_8002A798(o);
     func_8002A480(o);
     if ((u16)(*(u16 *)(*(u8 **)(o + 0x34) + 2) - D_1F80016A + 0x8C) < 0x118 || (*(u16 *)(o + 0x44) & 3)) {
-        if ((u16)(D_1F8000F2 - D_1F80016E + 0xB4) < 0x168 || (*(u16 *)(o + 0x44) & 0xC)) {
+        if ((u16)(D_1F8000F2 - *(u16 *)&D_1F80016E + 0xB4) < 0x168 || (*(u16 *)(o + 0x44) & 0xC)) {
             o[3] = 1;
             if (D_8009BCCE == 3 || D_8009C10E == 0xFF) {
                 o[3] = 0;
@@ -194,7 +193,7 @@ void func_8002CD7C(u8 *o) {
     func_8002A9FC(o);
     func_8002ABC0(o);
     if ((u16)(*(u16 *)(*(u8 **)(o + 0x34) + 2) - D_1F80016A + 0x40) < 0x80 || (*(u16 *)(o + 0x44) & 3)) {
-        if ((u16)(D_1F8000F2 - D_1F80016E + 0x5A) < 0xB4 || (*(u16 *)(o + 0x44) & 0xC)) {
+        if ((u16)(D_1F8000F2 - *(u16 *)&D_1F80016E + 0x5A) < 0xB4 || (*(u16 *)(o + 0x44) & 0xC)) {
             o[3] = 1;
             if (D_8009BCCE == 3 || D_8009C10E == 0xFF) {
                 o[3] = 0;

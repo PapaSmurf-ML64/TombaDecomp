@@ -5,11 +5,6 @@ extern SAnimSet D_800EDAC0[];
 extern SAnimSet D_800EDB30[];
 extern u8 *D_800EDAE4;
 
-extern s16 D_800A53AA;
-extern void (*D_8007C5D4[])(Obj *);
-void func_8002A334(Obj *);
-s32 func_80029BD8(u8 *, u8, s32);
-void func_8002CFF4(Obj *);
 
 /* Wait for the event, run position triggers and the subtype update, or finish. */
 void func_800E7574(Obj *obj) {
@@ -164,7 +159,6 @@ INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E7DF8);
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E80C0);
 
-extern u8 D_8009BCA2;
 extern volatile u16 D_8009C9D8[];
 extern u16 D_1F8003C4, D_1F8001FC;
 void func_800E80C0(Obj *obj);
@@ -322,7 +316,7 @@ void func_800EB450(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EB574);
 
-extern u8 D_1F8001A5, D_8009BCA2, D_800A5401;
+extern u8 D_1F8001A5, D_800A5401;
 extern s16 *D_800A53BC;
 extern s16 D_800EDADC[][4], D_800A5404, D_800A5406, D_800A5408, D_800A540A;
 extern Obj **D_1F80021C;

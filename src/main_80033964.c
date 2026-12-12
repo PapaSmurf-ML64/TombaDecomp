@@ -434,7 +434,7 @@ void func_800383AC(u8 *o) {
 
 extern u8 *D_1F800340;
 extern u8 D_800A53A7;
-extern s16 D_800A53AA, D_800A53B2;
+extern s16 D_800A53B2;
 
 /* Start the animation at the player’s position and reset the motion fields. */
 void func_800384F0(u8 *obj, s32 animation) {

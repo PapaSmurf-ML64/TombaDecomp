@@ -26,7 +26,7 @@ INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80115D0C);
 
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_801160A0);
 
-extern u8 D_8009BCA2, D_8009BCA8;
+extern u8 D_8009BCA8;
 extern s16 *D_800A53DC;
 extern u16 D_800A5404, D_800A5408;
 extern s16 D_800A5406, D_800A540A;

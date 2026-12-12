@@ -8,7 +8,6 @@ extern SAnimSet D_800FDEFC[];
 extern SAnimSet D_800FDF6C[];
 extern u8 D_800A5403;
 extern u8 D_8009C310;
-extern s16 D_800A53AA; /* player x */
 extern SAnimSet D_800FDFFC[];
 typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
 typedef struct { s16 unk0; s16 pad[5]; } SS16x12;
@@ -561,7 +560,7 @@ void func_800ECB64(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800ECC88);
 
-extern u8 D_1F8001A5, D_8009BCA2, D_800A5401;
+extern u8 D_1F8001A5, D_800A5401;
 extern s16 *D_800A53BC;
 extern s16 D_800FDBDC[][4], D_800A5404, D_800A5406, D_800A5408, D_800A540A;
 extern Obj **D_1F80021C;

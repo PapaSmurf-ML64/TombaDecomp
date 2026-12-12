@@ -3,6 +3,10 @@
 
 /* Globals used by more than one source file, declared once
    (docs/RULES.md, rule 5). Scratchpad globals are 0x1F800xxx. */
+extern u8 D_8009BCA2;
+extern s16 D_800A53AA; /* player x */
+extern s16 D_1F80016E, D_1F800172;
+extern void (*D_8007C5D4[])(Obj *);
 extern u8 D_8009BCA7, D_8009BCAA, D_800A38BB;
 extern s32 D_800A38D0, D_1F800190, D_1F80018C;
 extern u8 *D_1F800334; /* loaded model file: count, then offsets */

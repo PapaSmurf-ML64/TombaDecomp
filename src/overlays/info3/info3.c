@@ -3,7 +3,6 @@
 
 extern SAnimSet D_800EE0B0[];
 extern u8 D_800A5403;
-extern u16 D_1F80016E; /* camera y */
 extern u8 *D_800EE044;
 
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E77DC);
@@ -39,7 +38,7 @@ void func_800E7D60(Obj *obj) {
     case 1:
         if (obj->unkC == 0) {
             if ((u16)(obj->unk40->h.i - D_1F80016A + 0x20) <= 0x40 &&
-                (u16)(((u16 *)&obj->y)[1] - D_1F80016E + 0x30) <= 0x60) {
+                (u16)(((u16 *)&obj->y)[1] - *(u16 *)&D_1F80016E + 0x30) <= 0x60) {
                 obj->unk20 = 0x10;
                 obj->unk5++;
             }
@@ -69,7 +68,7 @@ void func_800E7EA4(Obj *obj) {
     case 0:
         if (obj->unkC == 0) {
             if ((u16)(obj->unk40->h.i - D_1F80016A + 0x20) <= 0x40 &&
-                (u16)(((u16 *)&obj->y)[1] - D_1F80016E + 0x30) <= 0x60) {
+                (u16)(((u16 *)&obj->y)[1] - *(u16 *)&D_1F80016E + 0x30) <= 0x60) {
                 obj->unk20 = 0x10;
                 obj->unk5++;
             }
@@ -107,7 +106,7 @@ void func_800E7FAC(Obj *obj) {
     case 1:
         if (obj->unkC == 0) {
             if ((u16)(obj->unk40->h.i - D_1F80016A + 0x20) <= 0x40 &&
-                (u16)(((u16 *)&obj->y)[1] - D_1F80016E + 0x30) <= 0x60) {
+                (u16)(((u16 *)&obj->y)[1] - *(u16 *)&D_1F80016E + 0x30) <= 0x60) {
                 obj->unk20 = 0x10;
                 obj->unk5++;
             }
@@ -330,7 +329,7 @@ void func_800EB218(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EB324);
 
-extern u8 D_1F8001A5, D_8009BCA2, D_800A5401;
+extern u8 D_1F8001A5, D_800A5401;
 extern s16 *D_800A53BC;
 extern s16 D_800EE00C[][4];
 extern s16 D_800A5404, D_800A5406, D_800A5408, D_800A540A;
