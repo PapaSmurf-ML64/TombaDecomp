@@ -862,13 +862,13 @@ s16 func_8002299C(s16 a, s16 b) { return (D_8007D988[a] * b * 16) >> 16; }
 /* (table D_8007DB88[a] * b) >> 12. */
 s16 func_800229CC(s16 a, s16 b) { return (D_8007DB88[a] * b * 16) >> 16; }
 
-/* Set animation frame id (unk2C) from the current frame entry. */
+/* Reload the animation countdown from the current frame. */
 void func_800229FC(Obj *a) { a->unk2C = ((Frame8 *)a->unk24)->unk6 & 0x3FFF; }
 
-/* Reset animation frame id to unk20. */
+/* Reload the animation countdown from unk20. */
 void func_80022A18(Obj *a) { a->unk2C = a->unk20; }
 
-/* Step the animation frame pointer by n entries and update unk2C. */
+/* Step the animation pointer by n entries and reload the countdown. */
 void func_80022A24(Obj *a, s16 n) { a->unk2C = ((Frame8 *)a->unk24)[n].unk6 & 0x3FFF; a->unk24 = (Frame8 *)a->unk24 + n; }
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80022A50);
