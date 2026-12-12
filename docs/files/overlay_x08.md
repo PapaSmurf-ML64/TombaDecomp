@@ -20,6 +20,21 @@ second begins inside that frame, and the third closes it. Treat the
 latter two addresses as internal split boundaries when counting
 independent routines.
 
+## Main-executable dispatch
+
+The [stage-driven coordinate update](main_8002B704.md#stage-driven-coordinate-update)
+calls the stage entry in `D_8007C5F0` with the object pointer in
+object states 1 and 2 (byte 4). Stage 8 selects `func_8002D5AC`
+and stage 19 selects `func_8002D714`. Both can forward the object
+to `func_801151F8` in the loaded overlay.
+
+| Stage | Area values calling `func_801151F8` | Area 0 or 2 |
+|---|---|---|
+| 8 | 1 or 3 | Call `func_800E7FE0`. |
+| 19 | 1 | Call `func_800E84BC`. |
+
+Each wrapper returns for area values outside its listed cases.
+
 ## Object state dispatch
 
 | Object byte 5 | Behavior |
