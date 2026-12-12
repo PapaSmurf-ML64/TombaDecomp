@@ -1,20 +1,75 @@
 #include "common.h"
 extern void func_800325C0(u8 *);
 void func_80032934(u8 *);
-void func_80032DB4(u8 *);
 void func_800327D8(u8 *);
 extern void func_80032374(u8 *);
-extern void func_800330EC(u8 *);
+
+/* Animation table pointer at offset 8 of each 12-byte record. */
+extern s32 *D_8007D2F0[][3];
 
 extern void func_8011BB54(void);
 extern void func_80119894(void);
 
 INCLUDE_ASM("asm/nonmatchings/main_80032934", func_80032934);
 
-INCLUDE_ASM("asm/nonmatchings/main_80032934", func_80032DB4);
+/* Place the three variants around the player with an increasing radius. */
+void func_80032DB4(Obj *o) {
+    s16 y;
+
+    switch (o->unk6) {
+    case 0:
+        o->unk24 = (void *)D_8007D2F0[o->unk3][0][0];
+        func_800229FC(o);
+        o->unk6++;
+        switch (o->unkC) {
+        case 0:
+            o->unk84 = 0;
+            break;
+        case 1:
+            o->unk84 = 86;
+            break;
+        case 2:
+            o->unk84 = 171;
+            break;
+        }
+        o->unk20 = 49;
+        o->unk88 = 0;
+        break;
+    case 1:
+        if (o->unkC == 0 && !(D_1F8001F8 & 3)) {
+            func_80028A74(0, 0, 0xFF, 2);
+        }
+        func_80022A50(o);
+        o->unk1 = D_800A5398.unk1;
+        o->unk40->h.i = D_800A5398.unk40->h.i + func_8002296C(o->unk84, o->unk88);
+        if (o->unkC != 0) {
+            y = func_8002293C(o->unk84, 8) + 8;
+            o->y.h.i = D_800A5398.y.h.i + y;
+        } else {
+            y = func_8002293C(o->unk84, 8) + 24;
+            o->y.h.i = D_800A5398.y.h.i + y;
+        }
+        o->unk44->h.i = D_800A5398.unk44->h.i + func_8002293C(o->unk84, o->unk88);
+        o->unk84 = (o->unk84 + 16) & 0xFF;
+        o->unk88 += o->unk88 < 12;
+        o->unkF = D_800A5398.unkF;
+        if (D_800A5398.unk69) {
+            o->unk20 = 0;
+        }
+        if (--o->unk20 <= 0) {
+            o->unk20 = 0;
+            D_800A5398.unkCC = 3;
+            o->unk6B = 0;
+            o->unk4 = 2;
+        } else {
+            o->unk6B = o->unk6B < 127 ? o->unk6B + 8 : o->unk6B;
+        }
+        break;
+    }
+}
 
 /* Object state dispatch on +3 (0,1,2,9); outside state 9 plays sound 3 every 4th frame (D_1F8001F8 frame counter). */
-void func_8003301C(u8 *o) {
+inline void func_8003301C(u8 *o) {
     switch (o[3]) {
     case 0:
         func_800325C0(o);
@@ -23,7 +78,7 @@ void func_8003301C(u8 *o) {
         func_80032934(o);
         break;
     case 2:
-        func_80032DB4(o);
+        func_80032DB4((Obj *)o);
         break;
     case 9:
         func_800327D8(o);
@@ -34,7 +89,42 @@ void func_8003301C(u8 *o) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80032934", func_800330EC);
+/* Run the actor handler in mode 0 or update the selected animation in mode 1. */
+void func_800330EC(Obj *o) {
+    func_80022E44(o);
+    switch (o->unk5) {
+    case 0:
+        func_8003301C((u8 *)o);
+        break;
+    case 1:
+        switch (o->unk6) {
+        case 0:
+            o->unk24 = (void *)D_8007D2F0[o->unk3][0][o->unkC];
+            func_800229FC(o);
+            o->unk1 = D_800A5398.unk1;
+            o->unkF = D_800A5398.unkF - 1;
+            o->unk6B = 0x7F;
+            if (D_8009BCA0.unk58 == 3) {
+                o->unk6B = 0x40;
+            }
+            o->unk6++;
+            break;
+        case 1:
+            if (func_80022A50(o)) {
+                o->unk4 = 2;
+                o->unk5 = 0;
+                o->unk6 = 0;
+            }
+            if (o->unk1 == 0) {
+                o->unk4 = 2;
+                o->unk5 = 0;
+                o->unk6 = 0;
+            }
+            break;
+        }
+        break;
+    }
+}
 
 /* Object state machine on +4: 0 init (func_80032374), 1 run func_800330EC unless player class is 5, 2 advance, 3 free (func_80018780). */
 void func_800332CC(u8 *o) {
@@ -44,7 +134,7 @@ void func_800332CC(u8 *o) {
         break;
     case 1:
         if (*(u8 *)&D_800A5398 != 5) {
-            func_800330EC(o);
+            func_800330EC((Obj *)o);
         }
         break;
     case 2:
@@ -53,6 +143,21 @@ void func_800332CC(u8 *o) {
     case 3:
         func_80018780(o);
         break;
+    }
+}
+
+/* Initialize one type-0x4E actor at the player position. */
+static inline void spawn_actor(u8 id, s32 param) {
+    Obj *o = (Obj *)func_800183E4();
+    if (o != NULL) {
+        o->unk0 = 1;
+        o->unk2 = 0x4E;
+        o->unk3 = id;
+        o->unkC = param;
+        o->x.w = D_800A5398.x.w;
+        o->y.w = D_800A5398.y.w;
+        o->z.w = D_800A5398.z.w;
+        o->unk5 = 0;
     }
 }
 
@@ -86,7 +191,35 @@ void func_80033404(s32 id, s32 param) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80032934", func_80033488);
+/* Spawn the selected group of type-0x4E actors at the player. */
+void func_80033488(s16 selector) {
+    u8 id = selector;
+
+    if (selector != 2) {
+        D_800A5398.unk0 = 7;
+    }
+    D_800A5398.unkCC = 2;
+    switch (selector) {
+    case 0:
+        func_80110DA0(0, 0, 0);
+        spawn_actor(id, 1);
+        break;
+    case 1:
+        func_80110DA0(1, 0, 0);
+        spawn_actor(id, 5);
+        spawn_actor(id, 6);
+        spawn_actor(id, 7);
+        spawn_actor(id, 8);
+        spawn_actor(id, 9);
+        spawn_actor(id, 10);
+        break;
+    case 2:
+        spawn_actor(id, 0);
+        spawn_actor(id, 1);
+        spawn_actor(id, 2);
+        break;
+    }
+}
 
 /* Empty stub. */
 void func_80033858(void) {
