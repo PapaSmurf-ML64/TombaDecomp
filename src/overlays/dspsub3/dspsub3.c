@@ -109,11 +109,100 @@ s32 func_800EB6A8(D3Ctx *c) {
     return 0;
 }
 
-/* NONMATCHING notes: paged cursor movement, 3/98 words differ; GCC uses a different register for the final signed quotient. */
-INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800EB7DC);
+extern u16 D_8009C60C;
 
-/* NONMATCHING notes: count-parameterized page movement, 3/92 words differ; GCC uses a different register for the final signed quotient. */
-INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800EB964);
+/* Handle directional input in the global eight-entry paged list. */
+s32 func_800EB7DC(D3Ctx *c) {
+    /* Keep the signed index and the rounded quotient in separate registers. */
+    register s32 index __asm__("$3");
+    u16 buttons = D_1F8001FC;
+    register s32 page __asm__("$4");
+
+    if (buttons & 0x10) {
+        if ((s16)(c->unk1E % 8) > 0) {
+            c->unk1E--;
+            func_8001FFE8(8);
+        }
+    } else if (buttons & 0x40) {
+        if ((s16)(c->unk1E % 8) < 7 && c->unk1E < D_8009C60C - 1) {
+            c->unk1E++;
+            func_8001FFE8(8);
+        }
+    } else {
+        if (buttons & 0x80) {
+            if (c->unk1E >= 8) {
+                func_8001FFE8(8);
+                c->unk1E -= 8;
+            }
+        } else if (buttons & 0x20) {
+            /* The scalar store keeps the count load after this update. */
+            *(s16 *)((u8 *)c + 0x1E) += 8;
+            if (c->unk1E >= D_8009C60C) {
+                c->unk1E -= 8;
+            } else {
+                func_8001FFE8(8);
+            }
+        } else {
+            return 0;
+        }
+        index = c->unk1E;
+        page = index;
+        if (index < 0) {
+            page = index + 7;
+        }
+        page >>= 3;
+        if (page != c->pad14) {
+            c->pad14 = page;
+        }
+    }
+    return 1;
+}
+
+/* Handle directional input within a list of eight-entry pages. */
+s32 func_800EB964(D3Ctx *c, s32 count) {
+    /* Keep the signed index and the rounded quotient in separate registers. */
+    register s32 index __asm__("$3");
+    u16 buttons = D_1F8001FC;
+    register s32 page __asm__("$4");
+
+    if (buttons & 0x10) {
+        if ((s16)(c->unk1E % 8) > 0) {
+            c->unk1E--;
+            func_8001FFE8(8);
+        }
+    } else if (buttons & 0x40) {
+        if ((s16)(c->unk1E % 8) < 7 && c->unk1E < count - 1) {
+            c->unk1E++;
+            func_8001FFE8(8);
+        }
+    } else {
+        if (buttons & 0x80) {
+            if (c->unk1E >= 8) {
+                func_8001FFE8(8);
+                c->unk1E -= 8;
+            }
+        } else if (buttons & 0x20) {
+            c->unk1E += 8;
+            if (c->unk1E >= count) {
+                c->unk1E -= 8;
+            } else {
+                func_8001FFE8(8);
+            }
+        } else {
+            return 0;
+        }
+        index = c->unk1E;
+        page = index;
+        if (index < 0) {
+            page = index + 7;
+        }
+        page >>= 3;
+        if (page != c->pad14) {
+            c->pad14 = page;
+        }
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800EBAD4);
 
