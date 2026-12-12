@@ -6,8 +6,9 @@ The overlay loads at `0x800E7388` and compiles the
 `0x80113D98`.
 
 The local code in `src/overlays/x13/x13.c` begins at `0x80115304`.
-Tail data starts at `0x80117378`. All 23 local entries in the source
-remain in assembly.
+All 23 local entries in the source remain in assembly. The configured
+tail segment starts at `0x80117378` and includes callable code, beginning
+with the glyph drawing helper.
 
 ## Main-executable dispatch
 
@@ -181,3 +182,20 @@ separator. The continuation at `func_801172E8` then draws the
 second value's tens and units places, including a leading zero
 when the second value is below 10. The routine advances X
 by eight for each emitted glyph.
+
+### Glyph sprite helper
+
+`func_80117378` takes a glyph index followed by X and Y. It
+uses the index to select a four-byte entry from the table at
+`0x80117454` and takes the low byte of each halfword as a
+texture coordinate. It emits an 8 × 16 sprite with RGB
+components of 128, palette field `0x7812`, and
+semitransparency disabled. It inserts the packet at
+ordering-table entry 5 and advances the primitive cursor by
+20 bytes.
+
+The generated labels at `0x80117390` and `0x801173FC`
+continue the same leaf routine. The former begins writing
+the packet at the cursor loaded by the entry point, and
+the latter completes the ordering-table insertion and
+returns to the caller.
