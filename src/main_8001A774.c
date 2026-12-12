@@ -653,7 +653,7 @@ void func_80021110(void) { D_8009B074 = 1; SsSeqSetVol(D_800A2790, 0, 0); }
 /* Restore the current sequence volume. */
 void func_80021148(void) { D_8009B074 = 0; SsSeqSetVol(D_800A2790, D_8009B078, D_8009B078); }
 
-/* Key off all 24 SPU voices. */
+/* Key off SPU voices 16 through 23. */
 void func_80021180(s32 unused) { SpuSetKey(0, 0xFF0000); }
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800211A4);
