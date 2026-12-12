@@ -27,10 +27,11 @@ func_800E7CDC (mode 0) and func_800E7E68 (mode 1).
 | func_800E7658 | matched | letter hop toward slot |
 | func_800E7764 | asm | Letter state machine using `jtbl_800E738C`. All six header targets are internal to this routine. |
 | func_800E7B00 | matched | draw 8 letters |
-| func_800E7CDC | asm | entry 0, 8 words off (register alloc) |
-| func_800E7E68 | asm | entry 1, same as 7CDC |
+| func_800E7CDC | matched | initialize and update letters in mode 0 |
+| func_800E7E68 | matched | initialize and update letters in mode 1 |
 
 ## Matching notes
+- In both entries, loading the model table pointer and then incrementing it to skip the count keeps it in one register. Separate loop counters keep the setup counter out of a saved register.
 - Switch on {0,1} compiled as `beq 1; slti 2; beqz; bnez` needs an extra
   empty `case 2: break;`.
 - `lui/addiu &field; addiu base = field-0x22` comes from taking a pointer to

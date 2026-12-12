@@ -160,12 +160,72 @@ void func_800E7B00(void)
 }
 
 
-extern s32 *D_1F800334; /* loaded model file: count, then offsets */
+extern u8 *D_1F800334; /* loaded model file: count, then offsets */
 extern u8 D_800B3188[][0xC000];
 extern void func_800E7764(Obj *, s32);
 
-/* NONMATCHING notes: game-over entry 0 (setup camera/light/8 letter actors from model file D_1F800334, then update+draw); 8 words off: hoisted D_1F800334+4 lands in v0->a3 instead of a3 directly, and the in-loop reload is scheduled before the sw 0x4. */
-INCLUDE_ASM("asm/overlays/gover/nonmatchings/gover", func_800E7CDC);
+/* Set up the letter actors, then animate and draw them in mode 0. */
+void func_800E7CDC(void) {
+    s16 i;
+    s32 *offsets;
+    Obj *obj;
 
-/* NONMATCHING notes: identical to func_800E7CDC but passes mode 1 to func_800E7764; same register issue. */
-INCLUDE_ASM("asm/overlays/gover/nonmatchings/gover", func_800E7E68);
+    switch (D_1F8001D4->unk4E) {
+    case 0: {
+        s16 letter;
+
+        func_800E73A4();
+        func_800E74F4();
+        offsets = (s32 *)D_1F800334;
+        offsets++; /* Skip the count separately to keep the table in one register. */
+        for (letter = 0; letter < 8; letter++) {
+            obj = (Obj *)D_800A5970[letter];
+            obj->unk2 = letter;
+            *(s32 *)((u8 *)obj + 4) = 0;
+            *(u8 **)((u8 *)obj + 0xA0) = D_1F800334 + offsets[letter];
+        }
+        D_1F8001D4->unk4E++;
+        break;
+    }
+    case 1:
+        for (i = 0; i < 8; i++) {
+            func_800E7764((Obj *)D_800A5970[i], 0);
+        }
+        D_1F800164 = (u8 *)((u32)D_800B3188[D_1F8001F4] & 0xFFFFFF);
+        func_800E7B00();
+        break;
+    }
+}
+
+/* Set up the letter actors, then animate and draw them in mode 1. */
+void func_800E7E68(void) {
+    s16 i;
+    s32 *offsets;
+    Obj *obj;
+
+    switch (D_1F8001D4->unk4E) {
+    case 0: {
+        s16 letter;
+
+        func_800E73A4();
+        func_800E74F4();
+        offsets = (s32 *)D_1F800334;
+        offsets++; /* Skip the count separately to keep the table in one register. */
+        for (letter = 0; letter < 8; letter++) {
+            obj = (Obj *)D_800A5970[letter];
+            obj->unk2 = letter;
+            *(s32 *)((u8 *)obj + 4) = 0;
+            *(u8 **)((u8 *)obj + 0xA0) = D_1F800334 + offsets[letter];
+        }
+        D_1F8001D4->unk4E++;
+        break;
+    }
+    case 1:
+        for (i = 0; i < 8; i++) {
+            func_800E7764((Obj *)D_800A5970[i], 1);
+        }
+        D_1F800164 = (u8 *)((u32)D_800B3188[D_1F8001F4] & 0xFFFFFF);
+        func_800E7B00();
+        break;
+    }
+}
