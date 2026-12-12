@@ -111,3 +111,24 @@ and `D_800B07CC`, 1 to `D_800B07D4`, and 30 to
 `D_800B07D0`. It advances the object to state 3 and
 releases it on the same call. State 3 calls
 `func_8001887C(obj)`, the common release path.
+
+## Sprite list drawing
+
+`func_80116D04` visits the six-byte records in
+`D_80117560`, `D_80117574`, `D_801175AC`, and
+`D_801175F4`, in that order. Each list ends when its
+first signed halfword is −1. The routine submits every
+preceding record through `func_80116E9C`.
+
+Each record supplies the sprite's X and Y halfwords and
+its two texture-coordinate bytes. The helper emits an
+8 × 16 sprite at the primitive cursor, with RGB components
+of 128, palette field `0x7812`, and semitransparency disabled.
+It inserts the packet at ordering-table entry 5 and advances
+the cursor by 20 bytes.
+
+After the lists, `func_80116D04` calls the numeric drawing
+helpers with X fixed at 192. It draws `D_8009BCD4` at Y 60,
+passes its first and second arguments together at Y 92,
+and draws its third and fourth arguments at Y 124 and 156.
+It finishes by calling `func_8004F24C(14, 5)`.
