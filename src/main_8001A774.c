@@ -219,7 +219,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001ECD8);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001EFE8);
 
-/* Seek CD to the track position for entry i (CdlSetloc) then issue CdlPlay-ish command 0x15. */
+/* Set the indexed movie location and issue CD command 0x15 on success. */
 void func_8001F158(s16 i)
 {
     if (CdControl(2, D_800791A0[D_80078F80[D_8007775C[i]]], 0))
