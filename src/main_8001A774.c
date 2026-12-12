@@ -717,7 +717,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80021D70);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800222B8);
 
-/* Load sound data entry i and remember its address in D_1F8002AC. */
+/* Queue sound data entry i and save the resulting destination cursor. */
 void func_800223A0(s32 i) { func_80021D70(D_80078EB0[i]); D_1F8002AC = D_1F800298; }
 
 /* NONMATCHING notes: pad read (prev=cur; cur=func_80028D70(0); 1FC=pressed, 1FE=released); volatile C9D8..DE gets to 3/37 (sh 1FC vs reload of cur order). */
