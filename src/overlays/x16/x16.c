@@ -18,7 +18,58 @@ INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_8011585C);
 
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_801158DC);
 
-INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80115970);
+extern u8 D_8009BCA6, D_8009C275;
+
+/* Run the timed transition and activate two linked objects at full scale. */
+void func_80115970(Obj *obj) {
+    Obj *child;
+    s32 x, y;
+
+    switch (obj->unk6) {
+    case 0:
+        D_8009BCA7 = 1;
+        D_8009BCA6 = 1;
+        D_8009BCAA = 1;
+        D_800A38BB = 3;
+        D_800A38D0 = 0;
+        /* Keep both position reads after the transition flag writes. */
+        x = (*(Fix32 *volatile *)&obj->unk40)->w;
+        y = *(volatile s32 *)&obj->y.w;
+        D_1F800190 = y;
+        D_1F80018C = x;
+        obj->unk20 = 60;
+        obj->unk6++;
+        break;
+    case 1:
+        if (--obj->unk20 == -1) {
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        obj->unk74 += 128;
+        if (obj->unk74 > 4096) {
+            child = obj->unk94;
+            obj->unk74 = 4096;
+            obj->unk20 = 30;
+            obj->unk0 = 1;
+            obj->unk6++;
+            child->unk6A = 1;
+            child = child->unk94;
+            child->unk6A = 1;
+        }
+        obj->unk76 = obj->unk74;
+        obj->unk78 = obj->unk74;
+        break;
+    case 3:
+        if (--obj->unk20 == -1) {
+            obj->unk5++;
+            obj->unk6 = 0;
+            D_800A38BB = 6;
+            D_8009C275 = 1;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80115B00);
 
@@ -80,7 +131,89 @@ void func_8011624C(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_801162D8);
+typedef struct {
+    s16 flags;
+    u16 facing;
+    u16 variant;
+    s16 unk06, unk08, unk0A, unk0C;
+    u16 unk0E;
+    s16 unk10;
+    s16 x, y, z;
+    u16 subtype, unk1A;
+} X16Spawn;
+
+extern X16Spawn *D_80118024, *D_80118060;
+
+extern u8 D_8009C155;
+
+/* Copy the facing, subtype and integer coordinates from a spawn record. */
+static inline void set_spawn_position(Obj *child, X16Spawn *entry) {
+    child->unk2E = entry->facing;
+    child->unk3 = entry->subtype;
+    child->unkC = entry->unk1A;
+    child->x.h.i = entry->x;
+    child->y.h.i = entry->y;
+    child->z.h.i = entry->z;
+}
+
+/* Copy the extended record fields and link the child to its parent. */
+static inline void set_spawn_parameters(Obj *child, X16Spawn *entry, Obj *obj) {
+    child->unkB4 = entry->variant;
+    child->unkB8 = entry->unk10;
+    child->unkBA = entry->unk0E;
+    child->unk74 = entry->unk06;
+    child->unk76 = entry->unk08;
+    child->unk78 = entry->unk0A;
+    child->unk7A = entry->unk0C;
+    child->unk90 = obj;
+}
+
+/* Create one object from the pool selected by bit 7. */
+static inline void spawn_entry(Obj *obj, X16Spawn *entry) {
+    Obj *child;
+
+    if (entry->flags & 0x80) {
+        child = func_80018474();
+        if (!child) {
+            return;
+        }
+        child->unk0 = 1;
+        child->unk2 = 0x1A;
+        child->unkA = 0x10;
+        set_spawn_position(child, entry);
+    } else {
+        child = func_80018354();
+        if (!child) {
+            return;
+        }
+        child->unk0 = 3;
+        child->unk2 = 0x32;
+        child->unkA = 0;
+        set_spawn_position(child, entry);
+        set_spawn_parameters(child, entry, obj);
+    }
+}
+
+/* Spawn the first list only when the progress flag is set. */
+void func_801162D8(Obj *obj) {
+    X16Spawn *list;
+    s16 i;
+    X16Spawn *entry;
+
+    if (D_8009C155 != 0xFF) {
+        obj->unk4 = 2;
+        return;
+    }
+    list = D_80118024;
+    i = 0;
+    entry = &list[i];
+    for (;; entry = &list[++i]) {
+        if (entry->flags == 0xFF) {
+            break;
+        }
+        spawn_entry(obj, entry);
+    }
+}
 
 /* Return immediately. */
 void func_801164CC(void) {
@@ -109,7 +242,19 @@ void func_801164E0(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80116578);
+/* Spawn objects from the second list until its sentinel. */
+void func_80116578(Obj *obj) {
+    X16Spawn *list = D_80118060;
+    s16 i = 0;
+    X16Spawn *entry = list;
+
+    for (;; entry = &list[++i]) {
+        if (entry->flags == 0xFF) {
+            break;
+        }
+        spawn_entry(obj, entry);
+    }
+}
 
 /* Return immediately. */
 void func_80116744(void) {
@@ -192,7 +337,7 @@ void func_801169CC(Obj *obj) {
     }
 }
 
-extern u8 D_8009C16D, D_8009BCA6, D_8009BCA8, D_8009BCA9, D_8009C497;
+extern u8 D_8009C16D, D_8009BCA8, D_8009BCA9, D_8009C497;
 extern volatile u16 D_8009C9D8[];
 extern u16 D_1F8001FC;
 
@@ -374,7 +519,6 @@ INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80117C4C);
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80117C60);
 
 extern SBoxAttr D_8011807C[];
-extern u8 D_8009C155;
 
 /* Initialize the subtype and close the object when its progress flag is set. */
 void func_80117CC4(Obj *obj) {
