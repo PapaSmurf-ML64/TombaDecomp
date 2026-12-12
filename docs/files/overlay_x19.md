@@ -20,6 +20,14 @@ The dispatch reads object byte 5 and uses the frame opened at
 [`x08`](overlay_x08.md) has the same split addresses. Its last
 fragment begins at a different point in the state logic.
 
+## Main-executable dispatch
+
+The [stage-driven coordinate update](main_8002B704.md#stage-driven-coordinate-update)
+selects `func_8002D714` for stage 19 when object byte 4 is 1 or 2.
+The wrapper forwards the object to `func_801151F8` in the loaded
+area overlay for area 1, calls `func_800E84BC` for areas 0 and 2,
+and returns for other values.
+
 ## Object state dispatch
 
 - State 0 advances to state 1 when `D_8009BCA2` is nonzero.
@@ -49,10 +57,14 @@ If `D_8009C618` equals 3 or `D_8009BCDD` equals 2, the
 helper leaves the object's dispatch state and record index as
 they were at the call.
 
-
 ### State-1 callback table
 
 The seven entries at `D_8007C5D4` match the
 [x08 callback table](overlay_x08.md#state-1-callback-table)
 except at index 0. In `x19`, index 0 calls
 `func_8002A334`, the same helper used in state 0.
+
+Entry 2 contains the fixed address `0x80115C84`. The `x19` split
+ends at `0x80115A5C` exclusive, so the callback address lies beyond
+the overlay's split range. The table alone does not establish whether
+byte 3 can select this entry while `x19` is loaded.
