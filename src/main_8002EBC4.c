@@ -22,7 +22,6 @@ extern void func_800EDDDC(Obj *, s32, s32);
 extern void func_800E7DF8(Obj *, s32, s32);
 extern void func_800E8A30(Obj *, s32, s32);
 extern void func_800E8758(Obj *, s32, s32);
-extern u16 GetClut(s32, s32);
 typedef struct { s16 count, state, x, y; } ListHdrA;
 typedef struct { s16 id; u8 pad2[2]; s16 x; s16 y; } ListEntA;
 typedef struct { s16 id; u16 mask; u8 pad4[2]; u8 unk6; u8 pad7[3]; } SlotA;

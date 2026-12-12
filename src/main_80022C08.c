@@ -518,7 +518,6 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80029A84);
 
 extern u8 D_8009C3E7, D_8009C3E8, D_8009BCD9, D_8009BCD8;
 extern u8 D_800121C8[];
-extern void func_80031124(s32, s32);
 /* Add D_8009C3E8 to a counter (capped at 16), play sound 10 and mirror the value; returns D_8009BCD8. */
 u8 func_80029B20(void)
 {

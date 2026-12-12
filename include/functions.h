@@ -57,6 +57,8 @@ void func_8004F24C(s16 tpage, s32 z);
 void func_80025C14(void *a0, void *a1, void *a2);
 void func_80024AEC(void *dst);
 
+void func_80031124(s32 id, s32 mode);
+u16 GetClut(s32 x, s32 y);
 s32 GetGraphType(void);
 
 #endif

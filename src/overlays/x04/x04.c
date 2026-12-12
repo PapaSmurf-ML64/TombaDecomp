@@ -925,7 +925,6 @@ void func_80128B8C(Obj *obj) {
 
 extern SBoxAttr D_80130428[];
 extern u8 D_8009C1A9;
-u16 GetClut(s32 x, s32 y);
 
 /* Set up the object’s model, animation and palette. */
 void func_80128BC4(Obj *obj) {

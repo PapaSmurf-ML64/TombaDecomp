@@ -52,7 +52,6 @@ void func_80033FB0(u8 *obj) {
     }
 }
 
-extern void func_80031124(s32, s32);
 extern u16 D_800A53C6; /* player unk2E (flags) */
 extern u8 D_8009C25F;
 
@@ -214,7 +213,6 @@ void func_800349DC(s16 *c, s32 r, s16 *ox, s16 *oy) {
     *oy = b + func_8002299C(t, c[1]);
 }
 
-extern u16 GetClut(s32, s32);
 extern s16 D_8009C968;
 extern s16 D_8009C96A;
 extern s16 D_8009C96C;

@@ -296,7 +296,6 @@ typedef struct {
 void SetSprt8(void *);
 void SetSemiTrans(void *, s32);
 void AddPrim(void *, void *);
-extern u16 GetClut(s32, s32);
 
 /* Allocate and submit an eight-pixel sprite using the selected palette. */
 void func_8011AE68(s16 x, s16 y, u8 u, u8 v, s32 palette) {

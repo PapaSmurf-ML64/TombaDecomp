@@ -938,7 +938,6 @@ void func_80127E94(Obj *obj) {
 
 extern u8 D_8009BCAA, D_8009C134;
 extern u16 D_800A544A;
-extern s16 D_1F8001C6;
 
 /* Run the dialogue interaction and restore the object's saved facing. */
 void func_80127F8C(Obj *obj) {

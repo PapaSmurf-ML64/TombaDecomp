@@ -5,7 +5,7 @@ extern short D_8009C9DA, D_8009C9DE;
 extern short D_8009C940, D_8009EB52, D_8009C864, D_8009C866;
 
 extern unsigned char D_1F8001C4, D_1F8001C5, D_1F8001CC, D_1F8001CE, D_1F8001CF, D_1F8001D0, D_1F8001D1, D_1F8001D3, D_1F8003CC, D_1F8003D2, D_1F8003D3;
-extern short D_1F8001C6, D_1F8001EE, D_1F8001F0, D_1F8001F2;
+extern short D_1F8001EE, D_1F8001F0, D_1F8001F2;
 extern volatile s16 D_1F8001F6;
 
 /* Thread slots are STask (include/globals.h): +0 state, +4 thread id, +8 sp, +C entry, +10 gp (probably). */

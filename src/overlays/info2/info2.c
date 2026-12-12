@@ -475,7 +475,6 @@ extern u16 *D_1F800390;
 extern u8 *D_1F800394;
 extern u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
 extern u16 LoadClut(void *clut, s32 x, s32 y);
-extern u16 GetClut(s32 x, s32 y);
 
 /* Map screen setup: reads the map header (width, height) and 16 KB of cell
    flags from the loaded file, then sets up texture pages and the CLUT. */
@@ -629,7 +628,6 @@ void func_800ED440(Obj *obj, s16 x, s16 y) {
 extern s16 D_800FDCF4[][4], D_800FDD44[];
 extern void *D_80106448[];
 extern u8 D_8009C412, D_8009C430, D_8009C438, D_8009C439, D_8009C3CC[];
-void func_80031124(s32, s32);
 void func_80029788(s32, s32, s32);
 
 /* Start the animation and process the object’s progress trigger. */

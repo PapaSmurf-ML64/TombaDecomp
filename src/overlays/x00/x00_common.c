@@ -2351,7 +2351,6 @@ void func_80112D04(Obj *o) {
     }
 }
 
-extern s16 D_1F8001C6;
 
 /* Probably: wait for child object 0x90 to reach state 2, then advance it and restart the player (clearing area/lock flags). */
 void func_80112DDC(Obj *o) {

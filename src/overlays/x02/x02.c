@@ -297,7 +297,6 @@ void func_80118A60(void) {
     spawn_progress_object();
 }
 
-extern s16 D_1F8001C6;
 extern u16 D_800A544A;
 void func_8001E31C(s32, s32);
 
