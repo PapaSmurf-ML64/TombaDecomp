@@ -724,7 +724,7 @@ void func_800223A0(s32 i) { func_80021D70(D_80078EB0[i]); D_1F8002AC = D_1F80029
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800223E0);
 
 
-/* Set actor unk2E to 1 if its position (integer part) is past D_1F80016A, else 0. */
+/* Set actor unk2E according to the integer X threshold. */
 void func_80022474(Obj *a)
 {
     Obj *b = a;
@@ -737,7 +737,7 @@ void func_80022474(Obj *a)
 
 
 
-/* Returns whether actor Y is below D_1F80016A. */
+/* Return whether the actor’s integer X exceeds D_1F80016A. */
 s32 func_800224B0(Obj *a) { return ((s16 *)a->unk40)[1] > D_1F80016A; }
 
 /* Play sound x if p[1] is set. */
