@@ -6,6 +6,9 @@ Area overlay. Its own code is in `src/overlays/x11/x11.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_801161A4` | Apply two 256-step vertical motion cycles, add horizontal movement on the first, then reverse facing. |
+| `func_801162F8` | Initialize the object and animation, run `func_801161A4`, or release the object in states 2 and 3. |
+| `func_80118C0C` | Initialize via `func_80118A48`, update via `func_80118764`, advance state 2, or release in state 3. |
 | `func_80118CB4` | Return immediately. |
 | `func_80118E60` | Return immediately. |
 | `func_80118E68` | Set the object's state to 3. |
