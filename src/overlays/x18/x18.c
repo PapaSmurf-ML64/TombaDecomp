@@ -22,7 +22,14 @@ INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80115F2C);
 
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801160A0);
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_8011629C);
+void func_80115F2C(Obj *o);
+
+/* Run the object handler only in substate zero. */
+void func_8011629C(Obj *o) {
+    if (o->unk5 == 0) {
+        func_80115F2C(o);
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801162CC);
 
@@ -34,7 +41,10 @@ INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801164FC);
 void func_80116728(void) {
 }
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80116730);
+/* Set the object state to 3. */
+void func_80116730(Obj *o) {
+    o->unk4 = 3;
+}
 
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_8011673C);
 
