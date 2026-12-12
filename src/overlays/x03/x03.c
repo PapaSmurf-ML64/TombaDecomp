@@ -1588,7 +1588,7 @@ void func_80132EEC(Obj *obj) {
     }
 }
 
-extern u8 D_8009BCA7, D_8009BCAA, D_8009BCA6;
+extern u8 D_8009BCA6;
 extern void func_8001E31C(s32, s32);
 
 /* Run the event countdown and clear its flags when the task ends. */

@@ -17,7 +17,6 @@ extern s16 D_800A38E8;
 void func_800E9484(void *);
 void func_800EAA5C(void *);
 void func_800EA094(void *);
-extern u8 D_8009BCA7;
 extern s16 D_800B0778;
 void func_8004E468(u8 *);
 extern s16 D_1F80019E; /* scratch counter, also cleared as a hit flag */

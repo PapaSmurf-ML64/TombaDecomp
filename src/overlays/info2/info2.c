@@ -561,7 +561,7 @@ void func_800ECB64(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800ECC88);
 
-extern u8 D_1F8001A5, D_8009BCAA, D_8009BCA2, D_800A5401;
+extern u8 D_1F8001A5, D_8009BCA2, D_800A5401;
 extern s16 *D_800A53BC;
 extern s16 D_800FDBDC[][4], D_800A5404, D_800A5406, D_800A5408, D_800A540A;
 extern Obj **D_1F80021C;
@@ -2088,7 +2088,7 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FB1C0);
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FB468);
 
 extern Obj *D_8009E648;
-extern u8 D_8009BCA7, D_800A539C, D_800A539D, D_800A539E, D_8009C113;
+extern u8 D_800A539C, D_800A539D, D_800A539E, D_8009C113;
 extern u8 D_8009BCA6, D_800A5444, D_8009C306;
 
 /* Run the dialogue, advance the progress counters, and restore player control. */

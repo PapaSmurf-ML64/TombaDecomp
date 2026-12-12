@@ -367,7 +367,7 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011B91C);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011BA78);
 
-extern u8 D_8009BCA2, D_8009BCA7, D_8009BCA8;
+extern u8 D_8009BCA2, D_8009BCA8;
 extern s16 *D_800A53DC;
 extern u16 D_800A5404, D_800A5408;
 extern s16 D_800A5406, D_800A540A;
@@ -936,7 +936,7 @@ void func_80127E94(Obj *obj) {
     }
 }
 
-extern u8 D_8009BCAA, D_8009C134;
+extern u8 D_8009C134;
 extern u16 D_800A544A;
 
 /* Run the dialogue interaction and restore the object's saved facing. */

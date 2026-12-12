@@ -26,7 +26,7 @@ INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80115D0C);
 
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_801160A0);
 
-extern u8 D_8009BCA2, D_8009BCA7, D_8009BCA8;
+extern u8 D_8009BCA2, D_8009BCA8;
 extern s16 *D_800A53DC;
 extern u16 D_800A5404, D_800A5408;
 extern s16 D_800A5406, D_800A540A;
@@ -52,13 +52,12 @@ INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80116804);
 
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80116814);
 
-extern u8 D_8009BCA6, D_8009BCAA, D_800A38BB, D_800A539C, D_800A5399, D_800A539D;
+extern u8 D_8009BCA6, D_800A539C, D_800A5399, D_800A539D;
 /* Keep the scene flag and reset writes in the original order. */
 extern volatile u8 D_8009BCDD;
 extern u8 D_8009BCA4, D_1F8003D1;
 extern volatile u8 D_8009D6DD, D_8009D6DE, D_8009D6DF, D_8009E3ED, D_8009E3EE, D_8009E3EF;
 extern u16 D_8009C0FC, D_8009C0FE, D_8009C108;
-extern s32 D_800A38D0, D_1F800190, D_1F80018C;
 
 /* Start the area transition on player contact and advance its timed phases. */
 void func_80116994(Obj *obj) {

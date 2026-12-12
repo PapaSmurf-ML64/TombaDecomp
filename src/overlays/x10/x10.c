@@ -172,7 +172,7 @@ void func_80119530(Obj *obj) {
     obj->y.w = obj->unk90->y.w + obj->unk34;
 }
 
-extern u8 D_8009BCA2, D_8009BCA7, D_8009BCA8;
+extern u8 D_8009BCA2, D_8009BCA8;
 extern s16 *D_800A53DC;
 extern u16 D_800A5404, D_800A5408;
 extern s16 D_800A5406, D_800A540A;
@@ -817,7 +817,6 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012BA0C);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012BBC0);
 
-extern u8 D_8009BCA7, D_8009BCAA;
 extern u8 D_800A539C, D_800A539D, D_800A539E;
 extern void *D_80131710;
 
