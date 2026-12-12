@@ -174,6 +174,27 @@ from `D_80119C74` through `D_80119C80`. The same call
 advances the substate and draws the values with
 `func_80116D04`.
 
+The operation 17 sequence continues as follows. Each
+creation call uses `func_80030734(3, index, 160, 160)`,
+stores the returned pointer at object offset `0x90`, and
+loads the timer at `0x20` with 360. The wait substates
+decrement that timer and proceed when it reaches zero or
+when byte 7 of the created object equals 1.
+
+| Substate | Update |
+|---|---|
+| 1 | Redraw the values and wait for any bit in mask `0x6008` to be set in the scratchpad halfword at `0x1F8001FC`. If `D_8009C1B0`, `D_8009C133`, and `D_8009C173` are all `0xFF` and `D_8009C642` is nonzero, set `D_8009BCDD` to 3 and go to substate 11. Otherwise load the timer with 1 and go to substate 2. |
+| 2 | If `D_8009C1B0` is `0xFF`, skip to substate 4. Otherwise create index 0 and enter substate 3. |
+| 3 | Wait, then go to substate 9 with a timer of 1 if `D_8009C133` and `D_8009C173` equal `0xFF` and `D_8009C642` is nonzero. Otherwise set byte 4 of the created object to 3 and advance to substate 4. |
+| 4 | If `D_8009C133` is `0xFF`, skip to substate 6. Otherwise create index 1 and enter substate 5. |
+| 5 | Wait, then go to substate 9 with a timer of 1 if `D_8009C642` is nonzero and `D_8009C173` is `0xFF`. Otherwise set byte 4 of the created object to 3 and advance to substate 6. |
+| 6 | If `D_8009C642` is nonzero, skip to substate 8. Otherwise create index 2 and enter substate 7. |
+| 7 | Wait. If `D_8009C173` is `0xFF`, enter substate 9 with a timer of 1. Otherwise set byte 4 of the created object to 3 and advance to substate 8. |
+| 8 | Create index 3 if `D_8009C173` differs from `0xFF`, or load the timer with 1 if it equals `0xFF`. Enter substate 9. |
+| 9 | Wait, set byte 7 of the object at offset `0x90` to 1, set `D_8009BCDD` to 3, and advance. |
+| 10 | Advance the record when `D_8009BCDD` equals 1. |
+| 11 | Redraw the values and advance the record when `D_8009BCDD` equals 1. |
+
 ## Sprite list drawing
 
 `func_80116D04` visits the six-byte records in
