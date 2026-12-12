@@ -45,6 +45,27 @@ object through `func_8001872C`. The dependent-object task,
 in state 0, leaves state 1 idle, and releases through
 `func_8001891C` in state 3. Both use state 2 to advance to state 3.
 
+## Subtype update dispatch
+
+`func_801161C8` reads the unsigned halfword at object offset `0xBA`
+and uses values 0 through 6 to index `jtbl_80115218`.
+
+| Value | Update |
+|---|---|
+| 0 | Call `func_80115604`. |
+| 1 | Call `func_80115B40`. |
+| 2 | Call `func_80115CDC`. |
+| 3 | Run the contact sequence below. |
+| 4 | Return. |
+| 5 | Call `func_80116048`. |
+| 6 | Call `func_80115E94`. |
+| 7 or above | Return. |
+
+Value 3 runs the same contact sequence as `func_801159E0`.
+Nonzero contact starts helper `0x33`, sets `D_8009C618` to 2,
+and puts the player in state 5. The object waits for the helper
+in step 1, then restores the facing and clears its contact and step.
+
 ## Matching notes
 
 - `func_80115330` remains in assembly. The best candidate differed in 73 of 114 words.
