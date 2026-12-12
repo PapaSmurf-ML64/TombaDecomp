@@ -77,7 +77,6 @@ void func_8003438C(void) {
 }
 
 extern u8 D_8009C3F0;
-extern u16 D_1F800186; /* camera y? */
 
 /* Probably a screen-fixed object: state 0 saves its position (0x30/0x34),
    state 1 places it relative to the camera scroll (D_1F800176/186) and

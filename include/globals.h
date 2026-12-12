@@ -5,6 +5,7 @@
    (docs/RULES.md, rule 5). Scratchpad globals are 0x1F800xxx. */
 extern u8 *D_1F800334; /* loaded model file: count, then offsets */
 extern s16 D_8007DB88[];
+extern u16 D_1F800186;
 extern s16 D_1F8001C6;
 extern u16 D_1F8001C8;
 extern u16 D_8009EBA0; /* stage offset added before dispatch */
@@ -98,6 +99,7 @@ typedef struct SGameState {
 extern SGameState D_8009BCA0;
 extern u16 D_8009BCC8; /* stage number (D_8009BCA0.unk28); *(s32 *)&D_8009BCC8 compares stage and area (D_8009BCCA) together */
 extern u16 D_8009BCCA; /* area within stage */
+extern u16 D_8009C62C[];
 
 /* GTE short vector (PsyQ SVECTOR); D_1F800060/68 are scratch vectors. */
 typedef struct {
