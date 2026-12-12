@@ -134,3 +134,4 @@ func_800EEDD0 = 0x800EEDD0; // type:label
 func_8012D3D8 = 0x8012D3D8; // type:func
 func_80134000 = 0x80134000; // type:func
 func_8013A4EC = 0x8013A4EC; // type:func
+func_801151F8 = 0x801151F8; // type:func size:0xE4

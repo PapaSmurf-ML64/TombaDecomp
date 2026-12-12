@@ -7,18 +7,8 @@ begins at `0x80113D98`.
 
 The local code in `src/overlays/x19/x19.c` spans
 `0x801151F8` through `0x80115353`, followed by the overlay's tail
-data. The three assembly entries cover a single routine.
-
-| Local entry | Role |
-|---|---|
-| `func_801151F8` | Routine entry and stack frame setup |
-| `func_80115214` | Internal split at the object state dispatch |
-| `func_80115274` | Internal split at a jump delay slot, followed by more states and the shared return |
-
-The dispatch reads object byte 5 and uses the frame opened at
-`func_801151F8` through the shared return in the last fragment.
-[`x08`](overlay_x08.md) has the same split addresses. Its last
-fragment begins at a different point in the state logic.
+data. Its single routine, `func_801151F8`, dispatches on object byte 5
+and shares a single return across all states. It remains in assembly.
 
 ## Main-executable dispatch
 
