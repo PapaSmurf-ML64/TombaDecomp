@@ -113,6 +113,31 @@ and `D_800B07CC`, 1 to `D_800B07D4`, and 30 to
 releases it on the same call. State 3 calls
 `func_8001887C(obj)`, the common release path.
 
+## Record-driven object update
+
+`func_80116330` selects the lifecycle state from object byte
+4. State 0 clears halfwords `0xB4`, `0xB6`, and `0x20`,
+clears byte 5 and `D_8009C3F0`, sets byte 0 to 2, and
+advances to state 1. State 2 advances to state 3. State 3
+calls `func_8001872C(obj)`. Higher states return.
+
+State 1 uses the unsigned halfword at `0xB4` to select a
+record list from `D_8011754C` and the unsigned halfword at
+`0xB6` to select a four-byte record. The record's first
+signed halfword selects an operation from the 18 entries of
+`jtbl_8011528C`. Values outside 0–17 return. Operation 8
+also returns without advancing the record.
+
+Operation 0 writes 2, 0, and 0 to halfwords `0x4A`,
+`0x4C`, and `0x4E` of the task pointed to by scratchpad
+word `0x1F8001D4`. Operation 1 copies the low byte of the
+record's second halfword into `D_8009C3F0` and advances
+the record. Operation 2 loads the record's second halfword
+into the timer at `0x20` if the timer is zero on entry.
+Otherwise it decrements the timer. When the decrement
+reaches zero, it clears object byte 5 and advances the
+record.
+
 ## Sprite list drawing
 
 `func_80116D04` visits the six-byte records in
