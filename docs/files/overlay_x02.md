@@ -87,3 +87,22 @@ its delay slot. The second label marks an internal boundary.
 | `func_80117884` | `func_801178B8` |
 | `func_80117C4C` | `func_80117C60` |
 | `func_8011A7C0` | `func_8011AAF4` |
+
+## Additional internal boundaries
+
+The current split isolates the return of `func_80115B0C` as the
+matched empty function `func_80115C70`. The preceding fragment restores
+the saved registers and releases its stack frame, then falls directly
+into that return. The two fragments belong to the same routine.
+
+| Routine start | Internal splits | Evidence |
+|---|---|---|
+| `func_80116C44` | `func_80116C78` | The first fragment saves the registers that the second uses to test the object. |
+| `func_80117378` | `func_80117390`, `func_801173FC` | The first split follows the substate load. The second interrupts a copy of the object's coordinates to the stack. |
+| `func_801175FC` | `func_8011767C` | The second fragment continues the first fragment's case logic and restores its stack frame. |
+| `func_801176BC` | `func_80117790` | The model index and subtype loaded before the split are used to select model and animation data after it. |
+| `func_801193D0` | `func_80119404` | Two branches cross the boundary. Both paths set the object's substate and clear its next state byte. |
+| `func_8011B814` | `func_8011B91C` | A branch from the first fragment reaches the player flag reset in the second, which restores the original frame. |
+
+The jump tables for `func_8011592C`, `func_80118680`, `func_801187FC`
+and `func_80118D6C` reside in the separate x02 data segment.
