@@ -6,7 +6,6 @@ extern SAnimSet D_800FDD84[];
 extern SAnimSet D_800FDEC0[];
 extern SAnimSet D_800FDEFC[];
 extern SAnimSet D_800FDF6C[];
-extern u8 D_800A5403;
 extern u8 D_8009C310;
 extern SAnimSet D_800FDFFC[];
 typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
@@ -400,7 +399,6 @@ extern u8 *D_8009B698;
 extern u8 D_8009BCDD;
 extern u32 D_8009C0FC;
 void func_800E91CC(Obj *obj);
-void func_80020C00(s32 mode);
 
 /* Advance the timed scene and request the task transition. */
 void func_800E9DE8(Obj *obj) {

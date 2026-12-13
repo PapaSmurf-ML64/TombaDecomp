@@ -714,7 +714,7 @@ void func_800ED488(Obj *obj);
 /* NONMATCHING notes: object task (init box 16/32/13/29, sub-state D_8009C3CC[unkC]); same scheduling issue as func_800ED9B8 (addu a0,s0 emitted first in case 0 in the original). */
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800ED6DC);
 
-extern u8 D_800A5403, D_800A539C, D_800A5458;
+extern u8 D_800A539C, D_800A5458;
 void *func_80030734(s32 type, s32 index, s16 x, s16 y);
 
 /* Open the dialogue on contact, wait for it to finish, and restore player control. */

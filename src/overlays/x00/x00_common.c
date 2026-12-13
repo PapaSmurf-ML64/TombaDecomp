@@ -1248,7 +1248,6 @@ void func_800FB38C(Obj *o) {
     o->unk6++;
 }
 
-void func_80020C00(s32);
 void func_80020DDC(s32);
 
 /* Probably: when the counter 0x98 changes, mirror it to the HUD/game state; at <= 0 trigger game over. */

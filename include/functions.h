@@ -13,6 +13,7 @@ void *func_80018474(void);
 void *func_80018694(void);
 
 s32 func_8001FFE8(s32);
+void func_80020C00(s32 start);
 s32 func_80020058(s32 id, s32 arg);
 s32 func_800200EC(s32 id, s32 arg);
 /* Animation step; nonzero when the animation finished. */

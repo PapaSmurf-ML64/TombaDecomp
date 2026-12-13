@@ -591,7 +591,7 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011E8D0);
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011E958);
 
 extern void *D_8013A494, *D_8013A498;
-extern u8 D_800A5401, D_800A5403;
+extern u8 D_800A5401;
 
 /* Animate the paired objects and advance the event once the player is ready. */
 void func_8011EAEC(Obj *obj) {
