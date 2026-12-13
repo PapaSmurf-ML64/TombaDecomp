@@ -319,7 +319,69 @@ void func_8002D714(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002D784);
+void SetGeomScreen(s32);
+extern void (*D_8007C5F0[])(u8 *);
+extern s16 D_1F800286;
+extern s32 D_1F800174, D_1F800178, D_1F80017C, D_1F800180, D_1F800184, D_1F8000E4;
+
+/* Initialize the camera or run the stage callback and publish its coordinates. */
+void func_8002D784(u8 *obj) {
+    u16 flags;
+
+    switch (obj[4]) {
+    case 0:
+        obj[0x3C] = 0;
+        obj[0x3D] = 0;
+        obj[0x3E] = 0;
+        flags = D_800A53C6;
+        obj[3] = 0;
+        obj[0x70] = 0;
+        obj[0x71] = 0;
+        obj[0x72] = 0;
+        obj[0x73] = 0;
+        obj[0x6C] = 10;
+        obj[0x6D] = 0;
+        obj[0x6E] = 0;
+        obj[0x6F] = 0;
+        obj[0x74] = 0;
+        obj[0x75] = 0;
+        obj[0x76] = 0;
+        obj[0x77] = 0;
+        D_1F800286 = 0;
+        *(u16 *)(obj + 0x58) = flags;
+        obj[4]++;
+        if (*(s32 *)&D_8009BCC8 == 6) {
+            obj[4] = 2;
+            SetGeomScreen(0x220);
+            break;
+        }
+        if (*(s32 *)&D_8009BCC8 == 0x60009) {
+            obj[4] = 2;
+            D_8009D6DD = 0;
+            D_8009D6DE = 0;
+            D_8009D6DF = 0;
+            D_8009E3ED = 0;
+            D_8009E3EE = 0;
+            D_8009E3EF = 0;
+            break;
+        }
+        SetGeomScreen(0x220);
+        break;
+    case 1:
+        D_8007C5F0[D_8009BCC8](obj);
+        func_8002A0A0(obj);
+        goto publish;
+    case 2:
+        D_8007C5F0[D_8009BCC8](obj);
+    publish:
+        D_1F800174 = *(s32 *)(obj + 8);
+        D_1F800178 = *(s32 *)(obj + 12);
+        D_1F80017C = *(s32 *)(obj + 16);
+        D_1F800184 = D_1F8000E4 + D_1F800178;
+        D_1F800180 = *(s32 *)(obj + 8);
+        break;
+    }
+}
 
 extern s32 D_800A38DC;
 extern s16 D_8007D988[]; /* probably a sine table indexed in 360ths */
@@ -403,7 +465,63 @@ void func_8002E404(u8 *src) {
 
 INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002E494);
 
-INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002E964);
+extern void *D_80012194[], *D_800123C8;
+extern u8 D_8007C840[];
+
+/* Animate the subtype, positioning subtype 2 beside the player. */
+void func_8002E964(Obj *obj) {
+    s32 offset;
+
+    switch (obj->unk4) {
+    case 0:
+        obj->unk1E = 21;
+        if (obj->unk3 == 0 || obj->unk3 == 3) {
+            obj->unk1E = 20;
+        }
+        obj->unkD = 0;
+        obj->unkF = -30;
+        obj->unkA = 0;
+        obj->unk2E = 0;
+        /* The scalar store keeps the model read after the animation write. */
+        *(void **)((u8 *)obj + 0x24) = D_80012194[obj->unk3];
+        obj->unk3C = D_1F8002D8;
+        obj->unk4++;
+        func_800229FC(obj);
+        if (obj->unk3 == 2) {
+            obj->unkD = 0x80;
+            obj->unk1E = 19;
+            obj->unk24 = D_800123C8;
+            func_8001FFE8(D_8007C840[obj->unk3]);
+        }
+        break;
+    case 1:
+        if (obj->unk3 == 2) {
+            obj->unk1 = 1;
+            func_80018C40(obj);
+            offset = 14;
+            if (D_800A53C6 & 1) {
+                offset = -14;
+            }
+            /* Keep the player Y read after this X update. */
+            *(s16 *)((u8 *)obj->unk40 + 2) = D_800A53D8[1] + offset;
+            obj->y.h.i = D_800A53AE - 14;
+            if (func_80022A50(obj)) {
+                obj->unk4++;
+            }
+        } else if (func_80022E44(obj)) {
+            if (func_80022A50(obj)) {
+                obj->unk4++;
+            }
+        }
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 /* Object init: set data pointer +0x24 to D_80014C94, call func_800229FC, set bytes 4/5/6 = 1/0/0. */
 void func_8002EB3C(u8 *obj) {
