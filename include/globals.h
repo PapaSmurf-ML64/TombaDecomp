@@ -20,6 +20,11 @@ extern s32 D_800A38D0, D_1F800190, D_1F80018C;
 extern u8 *D_1F800334; /* loaded model file: count, then offsets */
 extern s16 D_8007DB88[];
 extern u16 D_1F800186;
+extern s16 D_1F80019E; /* scratch counter, also cleared as a hit flag */
+extern s16 D_1F800254;
+extern void **D_1F800268;
+extern s16 D_1F8003BC;
+extern Obj *D_1F8003C0;
 extern s16 D_1F8001C6;
 extern u16 D_1F8001C8;
 extern u16 D_8009EBA0; /* stage offset added before dispatch */

@@ -299,7 +299,6 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011D098);
 s32 func_80052624(u8 *, u8 *);
 s32 func_80050BBC(u8 *, u8 *);
 void func_800E92D4(s32, s32, s32, s32);
-extern s16 D_1F80019E;
 
 /* On a hit, start the reaction and face the second object away from the first. */
 void func_8011D0E0(Obj *obj, Obj *other) {
@@ -350,8 +349,6 @@ void func_8011D25C(u8 *a, u8 *b) {
 }
 
 s32 func_80059514(u8 *, u8 *);
-extern s16 D_1F8003BC;
-extern Obj *D_1F8003C0;
 
 /* Record the collision offset and mark the second object on contact. */
 void func_8011D2AC(Obj *obj, Obj *other) {

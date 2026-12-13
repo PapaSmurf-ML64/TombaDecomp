@@ -3,10 +3,7 @@
 s32 func_80050FE0(u8 *, u8 *);
 s32 func_80052558(u8 *, u8 *);
 s32 func_800508E4(u8 *, u8 *);
-extern s16 D_1F80019E;
 extern s32 func_80059514(u8 *, u8 *);
-extern s16 D_1F8003BC;
-extern Obj *D_1F8003C0;
 
 extern s16 func_80051090(void *, void *);
 

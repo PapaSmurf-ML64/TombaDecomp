@@ -1,7 +1,6 @@
 #include "common.h"
 
 extern s32 func_80056284(Obj *obj, Obj *other);
-extern s16 D_1F80019E;
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80115B68);
 
@@ -1196,8 +1195,6 @@ void func_80125AB4(Obj *obj) {
 }
 
 extern s32 func_80059514(u8 *, u8 *);
-extern s16 D_1F8003BC;
-extern Obj *D_1F8003C0;
 
 /* Record a contact and set up the linked object’s facing and trigger. */
 void func_80125C84(Obj *obj, Obj *other) {

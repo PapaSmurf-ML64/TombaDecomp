@@ -407,7 +407,6 @@ s16 func_8011D6A8(void) {
 
 extern u8 D_1F8001A4;
 extern Obj *D_8009BCB4;
-extern s16 D_1F80019E;
 
 static inline s32 x06_overlap(Obj *obj, Obj *other) {
     if ((u16)(obj->unk44->h.i - other->unk44->h.i + 0x14) >= 0x29) {

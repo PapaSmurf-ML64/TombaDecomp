@@ -2,7 +2,6 @@
 #include "agentS_obj.h"
 
 extern s32 func_80056284(Obj *obj, Obj *other);
-extern s16 D_1F80019E;
 s32 func_80052558(u8 *, u8 *);
 s32 func_80052624(u8 *, u8 *);
 s32 func_800508E4(u8 *, u8 *);
@@ -411,8 +410,6 @@ void func_8011E680(Obj *obj, Obj *other) {
 }
 
 s32 func_80059514(u8 *, u8 *);
-extern s16 D_1F8003BC;
-extern Obj *D_1F8003C0;
 
 /* Record the collision offset and the second object on contact. */
 void func_8011E6DC(Obj *obj, Obj *other) {

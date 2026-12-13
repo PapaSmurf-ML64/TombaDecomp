@@ -1,7 +1,6 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-extern s16 D_1F80019E;
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80115C8C);
 
@@ -424,7 +423,6 @@ void func_8011E868(Obj *obj, Obj *other) {
     func_80051284(obj, other);
 }
 
-extern Obj *D_1F8003C0;
 
 /* Record a contact with the target's facing-side boundary. */
 void func_8011E888(Obj *obj, Obj *other) {

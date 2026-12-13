@@ -28,7 +28,7 @@ extern void **D_1F80021C, **D_1F800260;
 extern short D_1F800250, D_1F800246;
 extern char D_800A38B8[];
 extern void *D_800B0470[], *D_800B04F0[];
-extern void **D_1F800224, **D_1F800268, **D_1F800228, **D_1F80026C;
+extern void **D_1F800224, **D_1F800228, **D_1F80026C;
 extern void **D_1F800204, **D_1F800208, **D_1F80020C, **D_1F800210, **D_1F800214, **D_1F800218;
 extern void **D_1F800220, **D_1F80022C, **D_1F800230;
 extern short D_1F800236, D_1F800238, D_1F80023A, D_1F80023C, D_1F80023E, D_1F800240, D_1F800242, D_1F800244, D_1F80024A;
@@ -43,7 +43,7 @@ extern void func_80017CA0(void), func_80017D70(void), func_80017E44(void), func_
 extern u8 D_800A55C8[][0x3C];
 extern void *D_800B0518[];
 typedef struct { s32 unk0, unk4, unk8, unkC; u8 pad10[0xC]; u8 unk1C; u8 pad1D[0x7F]; u8 unk9C, unk9D, unk9E, unk9F; } PoolObj;
-extern short D_1F800254, D_1F80024C, D_1F800256, D_1F800248;
+extern short D_1F80024C, D_1F800256, D_1F800248;
 extern void *memset(void *, int, int);
 
 /* Set startup defaults in scratchpad and game-state globals. */

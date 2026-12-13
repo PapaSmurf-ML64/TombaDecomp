@@ -2,7 +2,6 @@
 
 s32 func_80052624(u8 *, u8 *);
 s32 func_800508E4(u8 *, u8 *);
-extern s16 D_1F80019E;
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011552C);
 
