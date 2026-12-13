@@ -14,6 +14,12 @@ typedef struct OptText {
 
 extern void func_800E8814(void);
 extern void func_800E7EFC(void);
+void func_800E8160(s32 index);
+void func_800E8680(s32 direction);
+void func_800E89CC(s16 x, s16 y, s32 idx, s32 mode);
+void func_800E8A24(s16 x, s16 y, s32 value);
+void func_800E83EC(s32 first, s32 second);
+void func_800E8908(s16 x, s16 y, s32 idx);
 extern void func_800E82F4(void);
 extern void func_800E8570(s32 page);
 extern void func_800E8964(s16 x, s16 y, s32 idx);
@@ -38,6 +44,21 @@ extern u8 D_800E9348[];
 extern u8 D_800E9648[];
 extern u8 D_800E9DBC[];
 
+typedef struct {
+    u32 addr : 24;
+    u32 len : 8;
+} OptTag;
+
+typedef struct {
+    OptTag tag;
+    u8 r, g, b, code;
+    s16 x, y;
+    u8 u, v;
+    u16 clut;
+    s16 w, h;
+} OptSprite;
+
+/* NONMATCHING notes: positioned sprite loop, 119/129 words differ. GCC hoists brightness and spills a coordinate offset. */
 INCLUDE_ASM("asm/overlays/optsub00/nonmatchings/optsub00", func_800E73C0);
 
 /* Return immediately. */
@@ -117,9 +138,9 @@ void func_800E7DDC(s32 *paused) {
 }
 
 /* Probably redraws option page 0. */
-void func_800E7EB0(void) {
+void func_800E7EB0(s32 index) {
     D_1F8001CF = 1;
-    func_800E8160();
+    func_800E8160(index);
     func_800E83EC(D_8009C9E4, D_8009E450);
     func_800E8814();
 }
@@ -133,15 +154,80 @@ void func_800E7EFC(void) {
 }
 
 /* Probably redraws option page 2. */
-void func_800E7F40(void) {
+void func_800E7F40(s32 direction) {
     D_1F8001CF = 1;
-    func_800E8680();
+    func_800E8680(direction);
     func_800E8814();
 }
 
-INCLUDE_ASM("asm/overlays/optsub00/nonmatchings/optsub00", func_800E7F74);
+/* Submit a translucent sprite and its texture page to the same ordering-table entry. */
+void func_800E7F74(s16 *entry, s16 tpage, u8 layer) {
+    OptSprite *sprite = (OptSprite *)SCR;
+    OptSprite *prim;
+    OptTag *mode;
 
-INCLUDE_ASM("asm/overlays/optsub00/nonmatchings/optsub00", func_800E8160);
+    sprite->tag.len = 4;
+    sprite->code = 0x64;
+    sprite->r = 128;
+    sprite->g = 128;
+    sprite->b = 128;
+    sprite->code = 0x66;
+    sprite->x = entry[0];
+    sprite->y = entry[1];
+    sprite->u = entry[2];
+    sprite->v = entry[3];
+    sprite->w = entry[4];
+    sprite->h = entry[5];
+    sprite->clut = GetClut(entry[6], entry[7]);
+
+    prim = (OptSprite *)D_1F800164;
+    *prim = *sprite;
+    D_1F800164 += sizeof(*prim);
+    prim->tag.addr = ((OptTag *)D_1F8001E0)[4 + layer].addr;
+    ((OptTag *)D_1F8001E0)[4 + layer].addr = (u32)prim;
+
+    mode = (OptTag *)D_1F800164;
+    SetDrawMode(mode, 0, 0, tpage, NULL);
+    mode->addr = ((OptTag *)D_1F8001E0)[4 + layer].addr;
+    ((OptTag *)D_1F8001E0)[4 + layer].addr = (u32)mode;
+    D_1F800164 += 12;
+}
+
+extern s16 D_800EA380;
+extern s16 D_800E9EA4[][4];
+extern s16 D_800E9E74[][4];
+
+/* Highlight the selected row, accounting for the optional menu entry. */
+void func_800E8160(s32 index) {
+    STile *tile = SCR;
+    STile *prim;
+
+    tile->len = 3;
+    tile->code = 0x60;
+    tile->r0 = 0;
+    tile->g0 = 0xFF;
+    tile->b0 = 0;
+    tile->code = 0x62;
+    if (index >= 4 && D_800EA380 == 0) {
+        tile->x0 = D_800E9EA4[index - 4][0];
+        tile->y0 = D_800E9EA4[index - 4][1];
+        tile->w = D_800E9EA4[index - 4][2];
+        tile->h = D_800E9EA4[index - 4][3];
+    } else {
+        tile->x0 = D_800E9E74[index][0];
+        tile->y0 = D_800E9E74[index][1];
+        tile->w = D_800E9E74[index][2];
+        tile->h = D_800E9E74[index][3];
+    }
+    prim = (STile *)D_1F800164;
+    *prim = *tile;
+    {
+        u32 *ot = (u32 *)D_1F8001E0;
+        prim->addr = ((STile *)&ot[6])->addr;
+        ((STile *)&ot[6])->addr = (u32)prim;
+        D_1F800164 += 0x10;
+    }
+}
 
 /* Draws a semi-transparent green 0x38 x 0x18 tile at (0x60, 0x3C)
    (probably the page-1 selection highlight). */
@@ -168,7 +254,35 @@ void func_800E82F4(void) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/optsub00/nonmatchings/optsub00", func_800E83EC);
+extern s16 D_800E9EB4[];
+
+/* Draw the options menu, shifting its last rows up when the third option is hidden. */
+void func_800E83EC(s32 first, s32 second) {
+    s32 tpage = GetTPage(0, 0, 512, 0);
+    s16 *p = D_800E9EB4;
+
+    while (*p != -1) {
+        s16 *q = p;
+        p += 8;
+        func_800E7F74(q, (s16)tpage, 0);
+    }
+    func_800E8908(136, 14, 0);
+    func_800E8908(80, 44, 1);
+    func_800E8908(176, 44, first + 6);
+    func_800E8908(80, 68, 2);
+    func_800E8908(176, 68, second + 9);
+    func_800E8964(96, 176, 0x14);
+    func_800E8964(96, 192, 0x16);
+    if (D_800EA380) {
+        func_800E8908(80, 92, 3);
+        func_800E8908(176, 92, (u16)D_8009C97A + 11);
+        func_800E8908(80, 116, 4);
+        func_800E8908(80, 140, 5);
+    } else {
+        func_800E8908(80, 92, 4);
+        func_800E8908(80, 116, 5);
+    }
+}
 
 extern s16 *D_800EA2A4[];
 extern s16 D_800E9EE4[];
@@ -195,13 +309,45 @@ void func_800E8570(s32 page) {
     func_800E8964(0x20, 0x48, 0x17);
 }
 
-INCLUDE_ASM("asm/overlays/optsub00/nonmatchings/optsub00", func_800E8680);
+extern s16 D_800EA2BC[];
 
-/* NONMATCHING notes: draws 16-byte sprite list D_800EA2EC until -1; best 6 words, prologue scheduling (sw s0 / lui s0 order). */
-INCLUDE_ASM("asm/overlays/optsub00/nonmatchings/optsub00", func_800E8814);
+/* Draw the screen-position controls, selected direction and signed offsets. */
+void func_800E8680(s32 direction) {
+    s32 tpage = GetTPage(0, 0, 512, 0);
+    s16 *p = D_800EA2BC;
+
+    while (*p != -1) {
+        s16 *q = p;
+        p += 8;
+        func_800E7F74(q, (s16)tpage, 0);
+    }
+    func_800E8908(104, 16, 4);
+    func_800E8908(160, 80, 0xD);
+    func_800E8908(160, 112, 0xE);
+    func_800E89CC(32, 96, 0x1D, direction == 3 ? 3 : 0);
+    func_800E89CC(96, 96, 0x1E, direction == 4 ? 3 : 0);
+    func_800E89CC(64, 64, 0x1F, direction == 1 ? 3 : 0);
+    func_800E89CC(64, 128, 0x20, direction == 2 ? 3 : 0);
+    func_800E8A24(256, 80, D_8009C864);
+    func_800E8A24(256, 112, D_8009C866 - 8);
+    func_800E8964(96, 176, 0x16);
+    func_800E8964(96, 192, 0x15);
+}
+
+/* Draw the shared sprite list at ordering-table entry 8. */
+void func_800E8814(void) {
+    s32 tpage = GetTPage(1, 0, 384, 0);
+    s16 *p = D_800EA2EC;
+
+    while (*p != -1) {
+        s16 *q = p;
+        p += 8;
+        func_800E7F74(q, (s16)tpage, 4);
+    }
+}
 
 /* Draws text entry `idx` (kind 6) at (x, y). */
-void func_800E889C(s16 x, s16 y, s32 idx) {
+inline void func_800E889C(s16 x, s16 y, s32 idx) {
     OptText t;
 
     t.x = x;
@@ -250,10 +396,83 @@ void func_800E89CC(s16 x, s16 y, s32 idx, s32 mode) {
     func_800E8B6C(&t, 0, 1, mode);
 }
 
-INCLUDE_ASM("asm/overlays/optsub00/nonmatchings/optsub00", func_800E8A24);
+extern void *D_800E9D8C[];
+extern void *D_800E9DB4;
+extern void *D_800E9DB8;
+
+/* Draw the offset sign followed by one or two digits. */
+void func_800E8A24(s16 x, s16 y, s32 value) {
+    OptText t;
+
+    t.x = x;
+    t.y = y;
+    t.kind = 9;
+    t.font = D_800E9648;
+    if (value > 0) {
+        t.data = D_800E9DB4;
+        func_800E8B6C(&t, 0, 1, 0);
+    } else if (value < 0) {
+        value = -value;
+        t.data = D_800E9DB8;
+        func_800E8B6C(&t, 0, 1, 0);
+    }
+    t.x += 8;
+    if (value >= 10) {
+        t.data = D_800E9D8C[value / 10];
+        t.font = D_800E9648;
+        func_800E8B6C(&t, 0, 1, 0);
+        value %= 10;
+        t.x += 8;
+    }
+    t.data = D_800E9D8C[value];
+    t.font = D_800E9648;
+    func_800E8B6C(&t, 0, 1, 0);
+}
 
 INCLUDE_ASM("asm/overlays/optsub00/nonmatchings/optsub00", func_800E8B6C);
 
-INCLUDE_ASM("asm/overlays/optsub00/nonmatchings/optsub00", func_800E8E78);
+extern s16 D_800E95E4[];
+void func_800E90CC(s16 index, s16 coord, s16 step, u8 palette);
 
+/* Draw the palette preview and the labels for the selected mode. */
+void func_800E8E78(s32 start, s32 mode) {
+    s16 *glyph = D_800E95E4;
+    u8 *palette = D_800E9CF4[2];
+    s16 index = -1;
+    s16 coord = start;
+
+    while (*glyph != -3) {
+        if (((coord + 32) & 0xFF) < 64 && index == -1) {
+            index = 0;
+        }
+        if (*glyph != 0) {
+            if (((coord + 32) & 0xFF) < 64) {
+                func_800E90CC(*glyph, index, -1, *palette++);
+            } else {
+                func_800E90CC(*glyph, coord, 4, *palette++);
+            }
+        }
+        if (index >= 0) {
+            index++;
+        }
+        glyph++;
+        coord += 4;
+    }
+    if (D_1F8001D4->unk4C == 0) {
+        switch (mode) {
+        case 0:
+            func_800E889C(204, 166, 4);
+            break;
+        case 1:
+            func_800E889C(100, 166, 3);
+            func_800E889C(208, 166, 4);
+            break;
+        case 2:
+            func_800E889C(112, 166, 3);
+            break;
+        }
+    }
+}
+
+/* NONMATCHING notes: palette preview quad, 10/159 words differ in saved registers for the glyph and coordinate. */
 INCLUDE_ASM("asm/overlays/optsub00/nonmatchings/optsub00", func_800E90CC);

@@ -16,17 +16,27 @@ with func_800E7F74, text via func_800E8B6C, title bounce animation.
 ## Functions
 | func | status | notes |
 |---|---|---|
+| func_800E73C0 | asm | Positioned sprites, 119/129 words differ in the loop and stack frame. |
+| func_800E75CC | asm | Main task uses a jump table outside the source file. |
 | func_800E7960 | matched | page 1 task |
+| func_800E7A48 | asm | Screen-position task. |
 | func_800E7D5C | matched | install handler table |
 | func_800E7D74 | matched | |
 | func_800E7DA4 | matched | reset title bounce |
 | func_800E7DDC | matched | title bounce + draw |
 | func_800E7EB0/7EFC/7F40 | matched | redraw pages 0/1/2 |
+| func_800E7F74 | matched | Submit a sprite and draw mode. |
+| func_800E8160 | matched | Draw the current row highlight. |
+| func_800E82F4 | matched | Draw the page 1 highlight. |
+| func_800E83EC | matched | Draw the option rows and values. |
 | func_800E8570 | matched | draw page 1 |
-| func_800E8814 | asm | prologue scheduling only (6 words) |
+| func_800E8680 | matched | Draw the position controls and offsets. |
+| func_800E8814 | matched | Draw the shared sprite list. |
 | func_800E889C/8908/8964/89CC | matched | text helpers |
-| func_800E82F4 | matched | highlight tile (see dspsub2 notes) |
-| others | asm | larger / not attempted |
+| func_800E8A24 | matched | Draw a signed offset. |
+| func_800E8B6C | asm | Glyph renderer uses a jump table outside the source file. |
+| func_800E8E78 | matched | Scan the palette preview and draw labels. |
+| func_800E90CC | asm | Preview quad, 10/159 words differ in register allocation. |
 
 ## Page 1 input and title update
 
@@ -45,6 +55,9 @@ last offset. Both paths draw the offset title layer and the fixed
 layer.
 
 ## Matching notes
+- In `func_800E8E78`, initialize the signed halfword coordinate from
+  the word argument after initializing the index. This reproduces
+  the order of the prologue while keeping the coordinate signed.
 - GetTPage results passed to a s16 parameter: keep the result in an `s32`
   and cast at each call (`(s16)tpage`) -- gives the per-loop `sll 16`.
 - Sprite loops: `s16 *q = p; p += 8; f(q, ...)` reproduces the
