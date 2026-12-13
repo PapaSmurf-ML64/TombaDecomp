@@ -6,16 +6,24 @@ The overlay loads at `0x800E7388` and compiles the
 `0x80113D98`.
 
 The local code in `src/overlays/x13/x13.c` begins at `0x80115304`.
-Four of the 23 local entries have matching C. The configured
+Five of the 12 local routines have matching C. The configured
 tail segment starts at `0x80117378` and includes callable code, beginning
 with the glyph drawing helper.
 
 | Function | Status | Purpose |
 |---|---|---|
+| `func_80115304` | Assembly | Dispatch the area-zero state update. |
+| `func_80115584` | MATCH | Copy and clamp the player coordinates. |
 | `func_80115620` | MATCH | Run the area-zero update or clamp player coordinates. |
+| `func_801156E8` | Assembly | Update player and object motion. |
 | `func_80115A30` | MATCH | Resolve a header-relative data pointer. |
+| `func_80115A48` | Assembly | Update a camera-relative sprite. |
+| `func_8011602C` | Assembly | Select setup by subtype and update the object. |
+| `func_80116330` | Assembly | Dispatch the object lifecycle. |
 | `func_80116D04` | MATCH | Draw four sprite lists and four rows of numbers. |
 | `func_80116E9C` | MATCH | Submit an 8 × 16 sprite to ordering-table entry 5. |
+| `func_80116F60` | Assembly | Draw a decimal number. |
+| `func_80117164` | Assembly | Draw two values with a separator. |
 
 The separate data segment owns `jtbl_801151F8`, so
 `func_80115304` still needs jump-table migration.
@@ -26,20 +34,11 @@ When this overlay is loaded, `func_8002D6D8` in
 `src/main_8002B704.c` can enter its local code through
 `func_80115584`. It selects that address when `D_8009BCCA` is zero.
 
-## Confirmed internal splits
+## Function boundaries
 
-The 23 entries count split units. The boundaries below
-are inside routines.
-
-| Routine start | Internal split | Evidence |
-|---|---|---|
-| `func_80115584` | `func_801155A8`, `func_80115608` | The fragments continue live coordinate comparisons and branch to a common return in the last fragment. |
-| `func_801156E8` | `func_801158DC` | The second fragment begins in the preceding branch's delay slot and contains the return for the frame opened by the first. |
-| `func_8011602C` | `func_801160A0` | The second fragment begins in the preceding jump's delay slot. The first fragment's dispatch branches reach code in the second, which restores the shared frame. |
-| `func_80115A48` | `func_80115C70`, `func_80115D0C` | Both boundaries continue live object state. The last fragment returns using the frame opened at `func_80115A48`. |
-| `func_80116330` | `func_80116814`, `func_80116C78` | The first split interrupts arithmetic. The next continues an object state update and contains the shared return for the frame opened at `func_80116330`. |
-| `func_80116F60` | `func_80116FFC`, `func_8011700C` | Both splits interrupt arithmetic in the routine called by `func_80116D04`. The last fragment restores the `0x48`-byte frame. |
-| `func_80117164` | `func_801172E8` | The split continues arithmetic from the routine called by `func_80116D04`. The final fragment restores the `0x30`-byte frame. |
+The sizes in `overlays/x13_syms.txt` keep seven routines intact. The
+previous split counted eleven internal boundaries as function entries.
+Refresh an older checkout with `python3 tools/sync_overlay_src.py x13`.
 
 ## Coordinate clamps
 
@@ -55,8 +54,7 @@ The routine also copies the player's inline 16.16 Y word to
 `D_1F8000F0`. It compares the signed integer half against the
 upper bound at object offset `0x32` and the lower bound at
 `0x30`, again in that order. An out-of-range value is replaced
-with the corresponding bound and a zero fraction. The last
-fragment performs the lower-bound comparison and returns.
+with the corresponding bound and a zero fraction.
 
 ## Area-dependent coordinate update
 
@@ -82,7 +80,7 @@ state values return.
 
 `func_801156E8` calls `func_80022E44` before dispatching on
 object byte 6. The eight entries of `jtbl_80115210` address
-code across both fragments. Higher substate values take the
+code in this routine. Higher substate values take the
 shared return path.
 
 | Substate | Progression |
@@ -103,8 +101,8 @@ It reads the word at offset 4 of its second argument as a
 relative offset from that argument and stores the resolved
 pointer at offset 4 of its first argument.
 
-`func_8011602C` dispatches on object byte 4 across its
-continuation in `func_801160A0`. State 0 selects setup by
+`func_8011602C` dispatches on object byte 4 using a switch.
+State 0 selects setup by
 object byte 3. Subtype 0 waits when `D_8009BCA8` is
 nonzero and `D_8009BCA9` differs from `0x7E`. When both
 the flag and expected value are present, it clears
@@ -228,7 +226,7 @@ It finishes by calling `func_8004F24C(14, 5)`.
 
 ## Camera-relative sprite lifecycle
 
-`func_80115A48` and its two continuation fragments select
+`func_80115A48` selects
 the lifecycle state from object byte 4. State 0 advances
 the state, sets integer Z to 200, and saves the signed
 integer X and Y from offsets `0x12` and `0x16` in words
@@ -249,14 +247,11 @@ calls `func_80022A50(obj)`.
 State 2 advances to state 3, which calls
 `func_80018780(obj)`. Higher state values return.
 
-### Decimal drawing across split fragments
+### Decimal drawing
 
-The three fragments beginning at `func_80116F60` form
-the same decimal drawing routine. It takes a value followed
-by the initial X and Y coordinates. The first two fragments
-start the signed division calculations. The last computes the
-remaining decimal places and walks eight digit slots, from
-the ten-millions place to the units place.
+`func_80116F60` takes a value followed by the initial X and Y coordinates.
+It uses signed division to compute the decimal places and walks eight
+digit slots, from the ten-millions place to the units place.
 
 For nonnegative values in that range, the loop skips leading
 zeros without moving X. It always draws the units place, so
@@ -270,7 +265,7 @@ drawing, each digit uses the current X and the same Y in
 `func_80117378`. The first value uses its three lowest decimal
 places. Leading hundreds and tens zeroes are skipped, but the
 units place is always drawn. The next glyph uses index 10 as a
-separator. The continuation at `func_801172E8` then draws the
+separator. The routine then draws the
 second value's tens and units places, including a leading zero
 when the second value is below 10. The routine advances X
 by eight for each emitted glyph.

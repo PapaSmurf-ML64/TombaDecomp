@@ -13,31 +13,45 @@ typedef struct {
 
 INCLUDE_ASM("asm/overlays/x13/nonmatchings/x13", func_80115304);
 
-INCLUDE_ASM("asm/overlays/x13/nonmatchings/x13", func_80115584);
-
-INCLUDE_ASM("asm/overlays/x13/nonmatchings/x13", func_801155A8);
-
-INCLUDE_ASM("asm/overlays/x13/nonmatchings/x13", func_80115608);
-
 extern s32 D_1F8000F0;
 void func_80115304(Obj *obj);
 
-/* Run the area-zero update or clamp player coordinates to the object's bounds. */
-void func_80115620(Obj *obj) {
+/* Copy and clamp player X, then return the player for the Y update. */
+static inline Obj *clamp_player_x(Obj *obj) {
     Fix32 *x;
     Obj *player;
 
+    ((Fix32 *)obj->unk34)->w = *(s32 *)D_800A53D8;
+    player = &D_800A5398;
+    x = (Fix32 *)obj->unk34;
+    if (x->h.i > *(s16 *)&obj->unk2E) {
+        x->w = *(s16 *)&obj->unk2E << 16;
+    } else if (x->h.i < *(s16 *)&obj->unk2C) {
+        x->w = *(s16 *)&obj->unk2C << 16;
+    }
+    return player;
+}
+
+/* Clamp both copied coordinates to the object's bounds. */
+void func_80115584(Obj *obj) {
+    Obj *player = clamp_player_x(obj);
+
+    /* Volatile stores keep the scratchpad address in one register here. */
+    *(volatile s32 *)&D_1F8000F0 = player->y.w;
+    if (((Fix32 *)&D_1F8000F0)->h.i > *(s16 *)((u8 *)obj + 0x32)) {
+        *(volatile s32 *)&D_1F8000F0 = *(s16 *)((u8 *)obj + 0x32) << 16;
+    } else if (((Fix32 *)&D_1F8000F0)->h.i < (s16)obj->unk30) {
+        *(volatile s32 *)&D_1F8000F0 = (s16)obj->unk30 << 16;
+    }
+}
+
+/* Run the area-zero update or clamp player coordinates to the object's bounds. */
+void func_80115620(Obj *obj) {
     if (D_8009BCCA == 0) {
         func_80115304(obj);
     } else {
-        ((Fix32 *)obj->unk34)->w = *(s32 *)D_800A53D8;
-        player = &D_800A5398;
-        x = (Fix32 *)obj->unk34;
-        if (x->h.i > *(s16 *)&obj->unk2E) {
-            x->w = *(s16 *)&obj->unk2E << 16;
-        } else if (x->h.i < *(s16 *)&obj->unk2C) {
-            x->w = *(s16 *)&obj->unk2C << 16;
-        }
+        Obj *player = clamp_player_x(obj);
+
         /* A scalar bound load keeps it after the scratchpad copy. */
         D_1F8000F0 = player->y.w;
         if (((Fix32 *)&D_1F8000F0)->h.i > *(s16 *)((u8 *)obj + 0x32)) {
@@ -50,8 +64,6 @@ void func_80115620(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x13/nonmatchings/x13", func_801156E8);
 
-INCLUDE_ASM("asm/overlays/x13/nonmatchings/x13", func_801158DC);
-
 /* Set the state to 1 and resolve the data pointer from the header. */
 void func_80115A30(X13DataState *state, const X13DataHeader *header) {
     s32 offset = header->dataOffset;
@@ -62,19 +74,9 @@ void func_80115A30(X13DataState *state, const X13DataHeader *header) {
 
 INCLUDE_ASM("asm/overlays/x13/nonmatchings/x13", func_80115A48);
 
-INCLUDE_ASM("asm/overlays/x13/nonmatchings/x13", func_80115C70);
-
-INCLUDE_ASM("asm/overlays/x13/nonmatchings/x13", func_80115D0C);
-
 INCLUDE_ASM("asm/overlays/x13/nonmatchings/x13", func_8011602C);
 
-INCLUDE_ASM("asm/overlays/x13/nonmatchings/x13", func_801160A0);
-
 INCLUDE_ASM("asm/overlays/x13/nonmatchings/x13", func_80116330);
-
-INCLUDE_ASM("asm/overlays/x13/nonmatchings/x13", func_80116814);
-
-INCLUDE_ASM("asm/overlays/x13/nonmatchings/x13", func_80116C78);
 
 typedef struct {
     s16 x, y;
@@ -151,10 +153,4 @@ void func_80116E9C(X13SpriteRecord *record) {
 
 INCLUDE_ASM("asm/overlays/x13/nonmatchings/x13", func_80116F60);
 
-INCLUDE_ASM("asm/overlays/x13/nonmatchings/x13", func_80116FFC);
-
-INCLUDE_ASM("asm/overlays/x13/nonmatchings/x13", func_8011700C);
-
 INCLUDE_ASM("asm/overlays/x13/nonmatchings/x13", func_80117164);
-
-INCLUDE_ASM("asm/overlays/x13/nonmatchings/x13", func_801172E8);
