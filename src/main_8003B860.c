@@ -104,7 +104,7 @@ void func_8003BAF0(void) {
     ctx->pc++;
 }
 
-/* NONMATCHING notes: CMP var, var/imm32 (func_8003B510 + func_8003B574 inlined); original re-reads D_8009E458 inside the inlined fetch, GCC CSEs it. */
+/* NONMATCHING notes: CMP var, var/imm32 (func_8003B510 + func_8003B574 inlined); forcing the context and PC reloads with volatile leaves 24/59 words different in register allocation and scheduling. */
 INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003BB48);
 
 /* Script unary ops on vars[operand]: 0x18 INC, 0x19 DEC, 0x1A NOT, 0x1B NEG;
@@ -142,8 +142,79 @@ void func_8003BC34(u8 op) {
     ctx->pc += 2;
 }
 
-/* NONMATCHING notes: script arithmetic ops 0x1C..0x2B (add/sub/mul/div/mod/and/or/xor, var or imm32); logic and size match, register allocation differs (code ptr t1 vs t0, switch index t0 vs a1). */
-INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003BD28);
+/* Apply a binary arithmetic or bitwise opcode to a local variable and update its sign flag. */
+void func_8003BD28(u8 op) {
+    ScriptCtx *ctx = D_8009E458;
+    u8 *code = D_8009C974;
+    u8 index = code[ctx->pc + 1];
+    /* Reuse the address register for both switch indices and the PC increment.
+       Sharing the RHS register with the later PC read keeps its load first. */
+    register u32 offset __asm__("$2") = index * sizeof(s32);
+    s32 lhs;
+    register s32 rhs __asm__("$3");
+    s32 result;
+    s32 immediate;
+    u8 buf[4];
+    u8 *src;
+    u8 *dst;
+    ScriptCtx *current;
+    register u32 pc __asm__("$3");
+
+    offset += (u32)ctx;
+    lhs = ((ScriptCtx *)offset)->vars[0];
+    offset = op;
+    switch (offset) {
+    case 0x1C: case 0x1E: case 0x20: case 0x22:
+    case 0x24: case 0x26: case 0x28: case 0x2A:
+        rhs = D_8009E458->vars[code[ctx->pc + 2]];
+        immediate = 0;
+        break;
+    case 0x1D: case 0x1F: case 0x21: case 0x23:
+    case 0x25: case 0x27: case 0x29: case 0x2B:
+        dst = buf;
+        src = (u8 *)((u32)ctx->pc + (u32)code) + 2;
+        do {
+            *dst++ = *src++;
+        } while ((s32)dst < (s32)(buf + 4));
+        rhs = *(s32 *)buf;
+        immediate = 1;
+        break;
+    }
+    offset = op;
+    switch (offset) {
+    case 0x1C: case 0x1D: result = lhs + rhs; break;
+    case 0x1E: case 0x1F: result = lhs - rhs; break;
+    case 0x20: case 0x21: result = lhs * rhs; break;
+    case 0x22: case 0x23:
+        result = 0;
+        if (rhs) {
+            result = lhs / rhs;
+        }
+        break;
+    case 0x24: case 0x25:
+        result = 0;
+        if (rhs) {
+            result = lhs % rhs;
+        }
+        break;
+    case 0x26: case 0x27: result = lhs & rhs; break;
+    case 0x28: case 0x29: result = lhs | rhs; break;
+    case 0x2A: case 0x2B: result = lhs ^ rhs; break;
+    }
+    ctx->vars[index] = result;
+    current = D_8009E458;
+    if (result == 0) {
+        current->unk89 = 0;
+    } else if (result < 0) {
+        current->unk89 = 1;
+    } else {
+        current->unk89 = 2;
+    }
+    pc = ctx->pc;
+    offset = (u8)immediate;
+    offset = pc + (offset ? 6 : 3);
+    ctx->pc = offset;
+}
 
 /* Script op WAIT n: start a wait of n (operand byte) ticks; unk88 = 2 (waiting). */
 void func_8003BF18(void) {
