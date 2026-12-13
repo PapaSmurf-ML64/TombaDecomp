@@ -45,17 +45,17 @@ void func_800E7E70(Obj *obj) {
         y = D_800A53AE;
         if (y >= 0x273) {
             if ((u32)((u16)D_800A53AA - 0x106) < 0x4B) {
-                func_80029BD8(obj, 1, 0);
+                func_80029BD8((u8 *)obj, 1, 0);
             }
         } else {
             x = D_800A53AA;
             if (x < -0x73) {
                 if ((u16)(y - 0x1B9) < 0x1D) {
-                    func_80029BD8(obj, 1, 1);
+                    func_80029BD8((u8 *)obj, 1, 1);
                 }
             } else if ((u16)(x - 0x117) < 0x39) {
                 if ((u16)(y - 0x1A7) < 9) {
-                    func_80029BD8(obj, 1, 2);
+                    func_80029BD8((u8 *)obj, 1, 2);
                 }
             }
         }
@@ -84,9 +84,9 @@ void func_800E7FE0(Obj *obj) {
     case 1:
         y = D_800A53AE;
         if (y >= 0x1E9) {
-            func_80029BD8(obj, 1, 0);
+            func_80029BD8((u8 *)obj, 1, 0);
         } else if (y < 0x50) {
-            func_80029BD8(obj, 1, 1);
+            func_80029BD8((u8 *)obj, 1, 1);
         }
         D_8007C5D4[obj->unk3](obj);
         break;
@@ -112,11 +112,11 @@ void func_800E80E0(Obj *obj) {
         x = D_800A53AA;
         if (x >= 0x22C) {
             if (D_800A53AE >= 0x169 && D_800A53AE < 0x1CD) {
-                func_80029BD8(obj, 1, 0);
+                func_80029BD8((u8 *)obj, 1, 0);
             }
         } else if (D_800A53AE < 0x4F) {
             if (x >= 0xC7 && x < 0x108) {
-                func_80029BD8(obj, 1, 1);
+                func_80029BD8((u8 *)obj, 1, 1);
             }
         }
         D_8007C5D4[obj->unk3](obj);
@@ -143,15 +143,15 @@ void func_800E821C(Obj *obj) {
         x = D_800A53AA;
         if (x < -116) {
             if ((u32)((u16)D_800A53AE - 520) < 10) {
-                func_80029BD8(obj, 1, 0);
+                func_80029BD8((u8 *)obj, 1, 0);
             }
         } else if (x >= 148) {
             if (D_800A53AE < 74) {
-                func_80029BD8(obj, 1, 2);
+                func_80029BD8((u8 *)obj, 1, 2);
             }
         } else if ((u16)(x - 107) < 8) {
             if ((u32)((u16)D_800A53AE - 319) < 2) {
-                func_80029BD8(obj, 1, 1);
+                func_80029BD8((u8 *)obj, 1, 1);
             }
         }
         D_8007C5D4[obj->unk3](obj);
@@ -180,11 +180,11 @@ void func_800E8388(Obj *obj) {
         y = D_800A53AE;
         if (y >= 0x23B) {
             if (D_800A53AA >= 0xA7 && D_800A53AA < 0x118) {
-                func_80029BD8(obj, 1, 0);
+                func_80029BD8((u8 *)obj, 1, 0);
             }
         } else if (y < 0x50) {
             if (D_800A53AA >= 0xB0 && D_800A53AA < 0x110) {
-                func_80029BD8(obj, 1, 1);
+                func_80029BD8((u8 *)obj, 1, 1);
             }
         }
         D_8007C5D4[obj->unk3](obj);
@@ -214,17 +214,17 @@ void func_800E84BC(Obj *obj) {
             x = D_800A53AA;
             if (x < -0x70) {
                 if ((u32)((u16)D_800A53AE - 0x138) < 0x21) {
-                    func_80029BD8(obj, 1, 0);
+                    func_80029BD8((u8 *)obj, 1, 0);
                 }
             } else if (x >= 0x119) {
                 if ((u32)((u16)D_800A53AE - 0x100) < 0x77) {
-                    func_80029BD8(obj, 1, 1);
+                    func_80029BD8((u8 *)obj, 1, 1);
                 }
             }
             break;
         case 2:
             if (D_800A53AE >= 0x1C8 && (u32)((u16)D_800A53AA - 0x2A) < 0x10) {
-                func_80029BD8(obj, 1, 0);
+                func_80029BD8((u8 *)obj, 1, 0);
             }
             break;
         }
@@ -472,7 +472,6 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EBA58);
 extern u8 *D_800FDCB0; /* map cell flags */
 extern u16 *D_1F800390;
 extern u8 *D_1F800394;
-extern u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
 extern u16 LoadClut(void *clut, s32 x, s32 y);
 
 /* Map screen setup: reads the map header (width, height) and 16 KB of cell
@@ -2276,7 +2275,6 @@ void func_800FC3C0(Obj *obj) {
     }
 }
 
-extern u16 D_800A53C6;
 
 /* Move the player during the event and restore control when its timer expires. */
 void func_800FC524(Obj *obj) {

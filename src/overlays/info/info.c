@@ -236,7 +236,6 @@ INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EA3A4);
 
 extern u16 *D_1F800390;
 extern u8 *D_1F800394;
-extern u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
 extern u16 LoadClut(void *clut, s32 x, s32 y);
 
 /* Map screen setup (same as info2 func_800EBD48): map header, 16 KB of cell
@@ -716,7 +715,6 @@ void func_800ED488(Obj *obj);
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800ED6DC);
 
 extern u8 D_800A5403, D_800A539C, D_800A5458;
-extern u16 D_800A53C6;
 void *func_80030734(s32 type, s32 index, s16 x, s16 y);
 
 /* Open the dialogue on contact, wait for it to finish, and restore player control. */

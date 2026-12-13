@@ -52,7 +52,6 @@ void func_80033FB0(u8 *obj) {
     }
 }
 
-extern u16 D_800A53C6; /* player unk2E (flags) */
 extern u8 D_8009C25F;
 
 /* NONMATCHING notes: spawn type-0x20 object (id, x, y, z <<16, facing from player 2E, progress bit 0x100 -> state 3). K&R `s16 id` + player flags read into a temp right after n->unk2 gets 7/67: only the s1=id copy (original in the beqz delay slot) and ra/s1 save order differ. */

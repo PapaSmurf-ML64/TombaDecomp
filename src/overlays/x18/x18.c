@@ -112,7 +112,6 @@ void func_8011629C(Obj *obj) {
 }
 
 extern SBoxAttr D_80119800[];
-extern u8 D_8009C155;
 
 /* Load the subtype configuration and close the object if its progress flag is unset. */
 void func_801162CC(Obj *obj) {

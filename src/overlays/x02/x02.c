@@ -56,7 +56,6 @@ extern u8 D_8009BCA6, D_800A539C, D_800A5399, D_800A539D;
 /* Keep the scene flag and reset writes in the original order. */
 extern volatile u8 D_8009BCDD;
 extern u8 D_8009BCA4, D_1F8003D1;
-extern volatile u8 D_8009D6DD, D_8009D6DE, D_8009D6DF, D_8009E3ED, D_8009E3EE, D_8009E3EF;
 extern u16 D_8009C0FC, D_8009C0FE, D_8009C108;
 
 /* Start the area transition on player contact and advance its timed phases. */

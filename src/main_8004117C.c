@@ -20,7 +20,6 @@ void func_800EA094(void *);
 extern s16 D_800B0778;
 void func_8004E468(u8 *);
 extern s16 D_1F80019E; /* scratch counter, also cleared as a hit flag */
-void SetDrawMode(void *, s32, s32, s32, void *);
 void AddPrim(void *, void *);
 extern s16 D_1F800256, D_1F800248;
 extern void **D_1F800228, **D_1F80026C, **D_1F800224, **D_1F800268, **D_1F800230, **D_1F800274;

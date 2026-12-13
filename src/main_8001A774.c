@@ -41,7 +41,6 @@ extern s32 D_1F80029C, D_1F800298, D_1F8002AC, D_1F800200;
 extern s32 D_80078EB0[];
 extern u16 D_800A2818, D_8009C9F8;
 extern u8 *D_80077084[];
-extern u8 D_8009D6DD, D_8009D6DE, D_8009D6DF, D_8009E3ED, D_8009E3EE, D_8009E3EF;
 /* Keep the transition flag and mode stores ordered. */
 extern volatile u8 D_800A3941;
 extern volatile u16 D_800A3952, D_800A3956;

@@ -144,7 +144,6 @@ typedef struct {
 
 extern X16Spawn *D_80118024, *D_80118060;
 
-extern u8 D_8009C155;
 
 /* Copy the facing, subtype and integer coordinates from a spawn record. */
 static inline void set_spawn_position(Obj *child, X16Spawn *entry) {
