@@ -4,6 +4,8 @@
 /* Globals used by more than one source file, declared once
    (docs/RULES.md, rule 5). Scratchpad globals are 0x1F800xxx. */
 extern u8 D_8009C155;
+extern u8 D_8009C1A9, D_800A5440;
+extern u8 D_8009C35F, D_8009C62B;
 extern s16 D_8009C864, D_8009C866, D_8009C97A;
 /* Preserve reset-store ordering in the x02 transition handler. */
 extern volatile u8 D_8009D6DD, D_8009D6DE, D_8009D6DF, D_8009E3ED, D_8009E3EE, D_8009E3EF;

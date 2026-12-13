@@ -6,7 +6,6 @@ s16 func_80051090(void *, void *);
 s16 func_80051488(void *, void *);
 s16 func_80044B0C(void *, s32, s32, s32);
 s16 func_80043740(void *, s32, s32, s32);
-extern u8 D_8009C62B;
 void func_80053BB4(void *, void *);
 s32 func_80051C98(u8 *, u8 *);
 extern u8 D_800A5399;

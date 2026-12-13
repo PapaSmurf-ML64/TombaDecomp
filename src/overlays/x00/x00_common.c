@@ -10,7 +10,6 @@ extern u16 D_8009C9D8; /* pad buttons held. The original reloads it for every bu
 void func_80113610(Obj *);
 s16 func_800431CC(Obj *, s32, s32);
 s16 func_800436CC(Obj *, s32, s32);
-extern u8 D_8009C62B;
 void func_800EDEBC(Obj *, s32);
 void func_80022924(Obj *);
 void func_8011068C(Obj *);

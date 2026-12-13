@@ -206,7 +206,6 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80119EC0);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011A0A4);
 
-extern u8 D_8009C62B;
 
 /* Initialize the object’s position and rotation, update it, or release it. */
 void func_8011A270(Obj *obj) {
@@ -1077,7 +1076,6 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012D870);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012DA48);
 
-extern u8 D_8009C62B;
 extern s16 D_8009BCAC, D_8009BCAE;
 
 /* Reset the vertical position and camera offsets for the area entrance. */

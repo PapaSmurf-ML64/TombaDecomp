@@ -924,7 +924,6 @@ void func_80128B8C(Obj *obj) {
 }
 
 extern SBoxAttr D_80130428[];
-extern u8 D_8009C1A9;
 
 /* Set up the object’s model, animation and palette. */
 void func_80128BC4(Obj *obj) {
@@ -1399,7 +1398,6 @@ void func_8012DCD4(Obj *obj) {
     obj->unk4 = 3;
 }
 
-extern u8 D_8009C62B;
 
 /* Spawn the configured child unless progress suppresses it. */
 void func_8012DCE0(Obj *obj) {

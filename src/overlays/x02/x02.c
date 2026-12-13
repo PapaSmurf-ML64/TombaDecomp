@@ -10,26 +10,18 @@ void func_8011B814(Obj *obj);
 
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_801156A8);
 
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_801158DC);
-
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_8011592C);
 
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80115B0C);
 
-/* Return immediately. */
-void func_80115C70(void) {
-}
-
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80115C78);
-
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80115D0C);
-
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_801160A0);
 
 extern u8 D_8009BCA8;
 extern s16 *D_800A53DC;
 extern u16 D_800A5404, D_800A5408;
 extern s16 D_800A5406, D_800A540A;
+
+INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80115D10);
 
 /* Check player overlap while the event is active and the player can interact. */
 s32 func_801166F0(Obj *obj) {
@@ -49,8 +41,6 @@ s32 func_801166F0(Obj *obj) {
 }
 
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80116804);
-
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80116814);
 
 extern u8 D_8009BCA6, D_800A539C, D_800A5399, D_800A539D;
 /* Keep the scene flag and reset writes in the original order. */
@@ -153,12 +143,6 @@ void func_80116994(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80116C44);
 
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80116C78);
-
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80116FFC);
-
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_8011700C);
-
 /* Change the starting frame when the requested animation changes. */
 void func_8011703C(Obj *obj, s16 animation, s16 frame) {
     if (animation != obj->unkD2) {
@@ -170,31 +154,15 @@ void func_8011703C(Obj *obj, s16 animation, s16 frame) {
 
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_801170C0);
 
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_801172E8);
-
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80117378);
-
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80117390);
-
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_801173FC);
 
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_801175FC);
 
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_8011767C);
-
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_801176BC);
-
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80117790);
 
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80117884);
 
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_801178B8);
-
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_801179D4);
-
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80117C4C);
-
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80117C60);
 
 /* Start the subtype animation, then wait for the event to advance the state. */
 static inline void update_progress_animation(Obj *obj) {
@@ -403,27 +371,11 @@ void func_80119268(s32 group, s32 x, s32 y, s32 z) {
 
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_801193D0);
 
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80119404);
-
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_8011943C);
-
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80119798);
-
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_8011A4B4);
-
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_8011A650);
-
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_8011A7C0);
-
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_8011AAF4);
 
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_8011B0D0);
 
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_8011B1CC);
-
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_8011B814);
-
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_8011B91C);
 
 /* Set the object's state to 3. */
 void func_8011B944(Obj *obj) {

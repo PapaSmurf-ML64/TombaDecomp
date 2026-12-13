@@ -6,7 +6,6 @@ Area overlay. Its own code is in `src/overlays/x02/x02.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
-| `func_80115C70` | Return immediately. |
 | `func_801166F0` | Check player overlap while the event is active and the player can interact. |
 | `func_80116994` | Start the area transition on contact and advance its timed phases. |
 | `func_8011703C` | Change the animation and starting frame when needed. |
@@ -71,38 +70,16 @@ buffer selected by `unk40`. The Y offset updates the integer half of the
 inline Y coordinate. See [object allocation](main_80016A18.md) for how
 frame parity selects the position buffer.
 
-## Delay-slot splits
+## Local function boundaries
 
-These consecutive assembly fragments separate a control transfer from
-its delay slot. The second label marks an internal boundary.
+The sizes in `overlays/x02_syms.txt` keep each routine together through
+its return. Refresh an older checkout with
+`python3 tools/sync_overlay_src.py x02`. The local module has 33 routines.
 
-| Fragment ending in the control transfer | Fragment containing its delay slot |
-|---|---|
-| `func_801156A8` | `func_801158DC` |
-| `func_80115C78` | `func_80115D0C` |
-| `func_80116804` | `func_80116814` |
-| `func_80116C78` | `func_80116FFC` |
-| `func_80116FFC` | `func_8011700C` |
-| `func_801170C0` | `func_801172E8` |
-| `func_80117884` | `func_801178B8` |
-| `func_80117C4C` | `func_80117C60` |
-| `func_8011A7C0` | `func_8011AAF4` |
-
-## Additional internal boundaries
-
-The current split isolates the return of `func_80115B0C` as the
-matched empty function `func_80115C70`. The preceding fragment restores
-the saved registers and releases its stack frame, then falls directly
-into that return. The two fragments belong to the same routine.
-
-| Routine start | Internal splits | Evidence |
-|---|---|---|
-| `func_80116C44` | `func_80116C78` | The first fragment saves the registers that the second uses to test the object. |
-| `func_80117378` | `func_80117390`, `func_801173FC` | The first split follows the substate load. The second interrupts a copy of the object's coordinates to the stack. |
-| `func_801175FC` | `func_8011767C` | The second fragment continues the first fragment's case logic and restores its stack frame. |
-| `func_801176BC` | `func_80117790` | The model index and subtype loaded before the split are used to select model and animation data after it. |
-| `func_801193D0` | `func_80119404` | Two branches cross the boundary. Both paths set the object's substate and clear its next state byte. |
-| `func_8011B814` | `func_8011B91C` | A branch from the first fragment reaches the player flag reset in the second, which restores the original frame. |
+The return at `0x80115C70` belongs to `func_80115B0C`. Its former
+empty C body counted that return as a separate match. The next routine,
+`func_80115C78`, ends with its delay slot at `0x80115D0C`. The following
+routine starts at `0x80115D10`.
 
 The jump tables for `func_8011592C`, `func_80118680`, `func_801187FC`
 and `func_80118D6C` reside in the separate x02 data segment.

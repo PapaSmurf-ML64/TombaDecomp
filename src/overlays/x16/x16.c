@@ -85,7 +85,6 @@ INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_801160A0);
 void func_801161A8(void) {
 }
 
-extern u8 D_800A5440;
 extern s16 *D_800A53DC;
 
 /* Set the player mode or adjust the player coordinate by one. */

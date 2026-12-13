@@ -44,7 +44,6 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80117C4C);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80117C60);
 
-extern u8 D_8009C62B;
 extern u32 D_1F8002D4;
 extern void *D_80138254[];
 
@@ -1539,7 +1538,7 @@ void func_801329B8(Obj *obj) {
 void func_80132A50(void) {
 }
 
-extern u8 D_800A543A, D_8009C1B6, D_8009C62B;
+extern u8 D_800A543A, D_8009C1B6;
 
 /* Advance the event when the player reaches the trigger position. */
 void func_80132A58(Obj *obj) {

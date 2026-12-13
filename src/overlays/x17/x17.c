@@ -7,7 +7,6 @@ extern u8 *D_8009B698;
 extern u8 D_8009C124;
 extern u8 D_8009C33E;
 extern u8 D_8009C349;
-extern u8 D_8009C35F;
 extern void func_8001891C(s32 *obj);
 
 INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_8011546C);

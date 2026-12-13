@@ -95,7 +95,7 @@ void func_8005A148(u8 a0) {
     }
 }
 
-extern u8 D_8009C62B, D_8009C11D;
+extern u8 D_8009C11D;
 extern u32 D_1F800358[], D_1F80035C, D_1F800370, D_1F800374, D_1F800378;
 void func_8005A508(u8 *unused);
 void func_8005A660(Obj *obj);

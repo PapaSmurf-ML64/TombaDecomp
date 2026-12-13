@@ -492,7 +492,6 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011EE60);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011F0CC);
 
-extern u8 D_8009C62B;
 extern void func_80022D3C(Obj *, s32);
 
 /* Initialize the interaction and update it when progress permits. */
