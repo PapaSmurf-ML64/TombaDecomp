@@ -19,6 +19,8 @@ event lock), func_800EDD58, func_800EDF64.
   `func_800E8964` is inside `func_800E8758`, `func_800E8B6C` and
   `func_800E8C84` are inside `func_800E8A20`, and `func_800ECF74`
   is inside `func_800ECE6C`. Match the enclosing routine for each.
+- `func_800EDC18` still differs in 41 of 81 words. The coordinate
+  registers and the timing of the target writes differ.
 - Rest: jump tables / not attempted.
 
 ## Matching notes
@@ -34,6 +36,13 @@ From the source comments; not yet described in the sections above.
 
 | Function | What it does |
 |---|---|
+| `func_800E7C30` | Build the area 3 part list from a fixed selector or visible columns. |
+| `func_800E91B4` | Start the timed animation, play the cue and request the task transition. |
+| `func_800EB728` | Move the object outside an eight-pixel cell along the selected axis. |
+| `func_800EBFE8` | Move vertically and reverse when Y leaves its range. |
+| `func_800EC1E0` | Move horizontally and reverse when X leaves its range. |
+| `func_800EC3D4` | Move diagonally and reverse both velocities when Y leaves its range. |
+| `func_800EC608` | Move diagonally and reverse both velocities when X leaves its range. |
 | `func_800EBB6C` | Set the animation and activate the event when its required flag is set. |
 | `func_800EBD20` | Set up the event sprite and update its animation and visibility. |
 | `func_800E7D60` | Like func_800E7EA4, but first waits for progress flag D_8009C18C to become 0xFF. |
