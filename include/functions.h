@@ -65,6 +65,8 @@ void func_8002A334(Obj *obj);
 void func_8002CEF8(u8 *obj);
 void func_8002CFF4(Obj *obj);
 void func_80031124(s32 id, s32 mode);
+s32 func_80059514(u8 *, u8 *);
+s32 func_80059638(u8 *, u8 *);
 void SetDrawMode(void *, s32, s32, s32, void *);
 s32 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
 u16 GetClut(s32 x, s32 y);

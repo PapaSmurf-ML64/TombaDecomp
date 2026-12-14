@@ -1194,7 +1194,6 @@ void func_80125AB4(Obj *obj) {
     }
 }
 
-extern s32 func_80059514(u8 *, u8 *);
 
 /* Record a contact and set up the linked object’s facing and trigger. */
 void func_80125C84(Obj *obj, Obj *other) {
@@ -1216,7 +1215,6 @@ void func_80125C84(Obj *obj, Obj *other) {
     }
 }
 
-extern s32 func_80059638(u8 *, u8 *);
 
 /* Record contact and set the linked object's reaction and facing. */
 void func_80125D14(Obj *obj, Obj *other) {

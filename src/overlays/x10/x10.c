@@ -348,7 +348,6 @@ void func_8011D25C(u8 *a, u8 *b) {
     }
 }
 
-s32 func_80059514(u8 *, u8 *);
 
 /* Record the collision offset and mark the second object on contact. */
 void func_8011D2AC(Obj *obj, Obj *other) {

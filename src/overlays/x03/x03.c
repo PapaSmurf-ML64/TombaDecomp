@@ -409,7 +409,6 @@ void func_8011E680(Obj *obj, Obj *other) {
     run_hit_and_copy_facing(obj, other);
 }
 
-s32 func_80059514(u8 *, u8 *);
 
 /* Record the collision offset and the second object on contact. */
 void func_8011E6DC(Obj *obj, Obj *other) {
@@ -438,7 +437,6 @@ void func_8011E768(Obj *obj, Obj *other) {
     run_hit_and_copy_facing(obj, other);
 }
 
-extern s32 func_80059638(u8 *, u8 *);
 
 /* Record the contact offset and mark the linked object. */
 void func_8011E7C4(Obj *obj, Obj *other) {
