@@ -30,6 +30,10 @@ Area overlay. Its own code is in `src/overlays/x14/x14.c`; the code shared by al
 | `func_80116A60` | Set up the scaled sprite, activate it, or release it. |
 | `func_80116B14` | Set up the subtype animation, update it, or release the sprite. |
 | `func_80115C10` | Run the four movement update routines for the object. |
+| `func_8011C948` | Clamp the active coordinate or probe 16 units ahead using the direction at offset 0x7A. |
+| `func_8011CA00` | Clamp the active coordinate or check ahead and then below the object. |
+| `func_80123C60` | Clamp the active coordinate or probe eight units ahead using the sign of the X velocity. |
+| `func_80123D14` | Choose a random table entry inside the 64- or 128-unit camera bounds and return zero outside both. |
 
 All other functions in this file are still `INCLUDE_ASM`.
 
