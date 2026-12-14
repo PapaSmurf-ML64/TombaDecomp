@@ -25,7 +25,7 @@ func_800E7CDC (mode 0) and func_800E7E68 (mode 1).
 | func_800E73A4 | matched | camera setup |
 | func_800E74F4 | matched | lighting setup |
 | func_800E7658 | matched | letter hop toward slot |
-| func_800E7764 | asm | Letter state machine using `jtbl_800E738C`. All six header targets are internal to this routine. |
+| func_800E7764 | asm | Letter state machine using `jtbl_800E738C`. The table migrates with the routine so its switch can emit the six targets. |
 | func_800E7B00 | matched | draw 8 letters |
 | func_800E7CDC | matched | initialize and update letters in mode 0 |
 | func_800E7E68 | matched | initialize and update letters in mode 1 |

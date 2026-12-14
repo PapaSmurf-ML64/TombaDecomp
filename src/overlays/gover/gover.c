@@ -104,7 +104,7 @@ void func_800E7658(Obj *o)
 }
 
 
-/* NONMATCHING notes: letter state machine using jtbl_800E738C. Follow the table labels across the remaining assembly boundaries. */
+/* NONMATCHING notes: letter state machine using jtbl_800E738C. The table now belongs to this function. */
 INCLUDE_ASM("asm/overlays/gover/nonmatchings/gover", func_800E7764);
 
 extern void RotMatrix(void *, void *);
