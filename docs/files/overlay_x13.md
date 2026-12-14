@@ -6,7 +6,7 @@ The overlay loads at `0x800E7388` and compiles the
 `0x80113D98`.
 
 The local code in `src/overlays/x13/x13.c` begins at `0x80115304`.
-Five of the 12 local routines have matching C. The configured
+Seven of the 12 local routines have matching C. The configured
 tail segment starts at `0x80117378` and includes callable code, beginning
 with the glyph drawing helper.
 
@@ -22,11 +22,12 @@ with the glyph drawing helper.
 | `func_80116330` | Assembly | Dispatch the object lifecycle. |
 | `func_80116D04` | MATCH | Draw four sprite lists and four rows of numbers. |
 | `func_80116E9C` | MATCH | Submit an 8 × 16 sprite to ordering-table entry 5. |
-| `func_80116F60` | Assembly | Draw a decimal number. |
-| `func_80117164` | Assembly | Draw two values with a separator. |
+| `func_80116F60` | MATCH | Draw a decimal number. |
+| `func_80117164` | MATCH | Draw two values with a separator. |
 
-The separate data segment owns `jtbl_801151F8`, so
-`func_80115304` still needs jump-table migration.
+The separate data segment owns the jump tables used by
+`func_80115304`, `func_801156E8`, `func_80115A48` and `func_80116330`.
+These routines still need jump-table migration.
 
 ## Main-executable dispatch
 
