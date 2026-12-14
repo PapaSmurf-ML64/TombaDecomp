@@ -84,6 +84,11 @@ Area overlay. Its own code is in `src/overlays/x04/x04.c`; the code shared by al
 | `func_8012CA38` | Spawn objects and check progress flags for linked children with `unkBA == 1`. |
 | `func_8012CD10` | Spawn the second list when `D_8009C18C` equals 1. |
 | `func_8012CFA4` | Spawn the third list when `D_8009C113` is set and `D_8009C333` is clear. |
+| `func_80126760` | Set the selected progress flag bit. |
+| `func_80128D4C` | Initialize the actor, run its active substates, advance or release it. |
+| `func_801291C0` | Dispatch by subtype and advance subtype zero when triggered. |
+| `func_80129920` | Advance animation and handle the trigger or active substate. |
+| `func_8012E94C` | Skip to release if bit 3 of `D_8009C62B` is set at startup, otherwise start and update the task. |
 
 All other functions in this file are still `INCLUDE_ASM`.
 

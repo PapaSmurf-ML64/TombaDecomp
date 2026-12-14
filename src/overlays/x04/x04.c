@@ -993,7 +993,12 @@ s32 func_8012672C(s32 flag) {
     return D_8009C264[index] & (1U << shift);
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80126760);
+/* Set the selected progress bit in the flag table. */
+void func_80126760(s32 flag) {
+    s32 index = flag / 8 + 0x58;
+    s32 shift = flag % 8;
+    D_8009C20C[index] = D_8009C20C[index] | (1U << shift);
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_801267AC);
 
@@ -1110,7 +1115,7 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80128900);
 void func_80128900(Obj *obj);
 
 /* Run the object update in substates 0 and 1. */
-void func_80128B8C(Obj *obj) {
+inline void func_80128B8C(Obj *obj) {
     u8 state = obj->unk5;
 
     if (state == 0) {
@@ -1147,7 +1152,24 @@ void func_80128BC4(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80128D4C);
+/* Initialize the actor, update active substates, advance or release it. */
+void func_80128D4C(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_80128BC4(obj);
+        break;
+    case 1:
+        func_80022E44(obj);
+        func_80128B8C(obj);
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 extern SAnimSet D_80130460[];
 
@@ -1168,7 +1190,32 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80128E90);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_801290C4);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_801291C0);
+void func_80128E90(Obj *obj);
+void func_801290C4(Obj *obj);
+
+/* Dispatch the subtype update, waiting for the trigger in subtype zero. */
+void func_801291C0(Obj *obj) {
+    switch (obj->unk3) {
+    case 0:
+        switch (obj->unk5) {
+        case 0:
+            if (obj->unk68) {
+                obj->unk5++;
+            }
+            break;
+        case 1:
+            func_80128E90(obj);
+            break;
+        case 3:
+            func_80022A50(obj);
+            break;
+        }
+        break;
+    case 1:
+        func_801290C4(obj);
+        break;
+    }
+}
 
 extern SBoxAttr D_80130458[];
 
@@ -1204,7 +1251,7 @@ extern u8 D_8009C295;
 extern s16 D_1F800246;
 
 /* Advance the substate or clear the trigger when the scratch count is too high. */
-void func_80129570(Obj *obj) {
+inline void func_80129570(Obj *obj) {
     if (D_8009C295 == 0 && obj->unk68 != 0) {
         if (D_1F800246 < 2) {
             obj->unk5++;
@@ -1217,7 +1264,23 @@ void func_80129570(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_801295CC);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80129920);
+void func_801295CC(Obj *obj);
+
+/* Advance animation and handle the trigger or active substate. */
+void func_80129920(Obj *obj) {
+    func_80022A50(obj);
+    switch (obj->unk5) {
+    case 0:
+        func_80129570(obj);
+        break;
+    case 1:
+        func_801295CC(obj);
+        break;
+    case 3:
+        func_80022A50(obj);
+        break;
+    }
+}
 
 extern SBoxAttr D_80130470[];
 
@@ -1911,7 +1974,7 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012E7B8);
 void func_8012E7B8(Obj *obj);
 
 /* Run the object update while substate 5 is zero. */
-void func_8012E910(Obj *obj) {
+inline void func_8012E910(Obj *obj) {
     if (obj->unk5 == 0) {
         func_8012E7B8(obj);
     }
@@ -1922,7 +1985,29 @@ void func_8012E940(Obj *obj) {
     obj->unk4 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012E94C);
+/* Skip to release when flag 8 is set, otherwise start and update the task. */
+void func_8012E94C(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        if (D_8009C62B & 8) {
+            obj->unk4 = 3;
+        } else {
+            obj->unk4++;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    case 1:
+        func_8012E910(obj);
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012EA0C);
 
