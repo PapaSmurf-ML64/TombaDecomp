@@ -11,7 +11,7 @@ extern s32 func_80023168(s32, s32);
 extern s16 D_8009E744;
 typedef struct { u16 a, b, c, d; } Quad16;
 extern Quad16 D_8007B2C4[];
-extern u16 D_1F8003C4, D_1F8003C6, D_1F8003C8, D_1F8003CA;
+extern u16 D_1F8003C6, D_1F8003C8, D_1F8003CA;
 extern u8 D_8009C97C, D_8009C97D, D_8009C97E, D_8009C97F, D_8009C982, D_8009C983;
 extern u8 D_8009EB58[];
 extern void func_8006A9EC(void *, void *);

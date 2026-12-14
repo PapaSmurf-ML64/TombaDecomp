@@ -159,9 +159,7 @@ INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E7DF8);
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E80C0);
 
-extern u16 D_1F8003C4;
 void func_800E80C0(Obj *obj);
-void func_8002273C(Obj *obj, s32 angle, s32 speed);
 void func_800EBAA8(Obj *obj, s32 x, s32 y, s32 angle);
 
 /* Update controller-driven movement and consume the contact state. */
@@ -361,7 +359,59 @@ void func_800EB804(void) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EB978);
+/* Push the object outside its eight-pixel cell along the selected axis. */
+void func_800EB978(Obj *obj, s16 x, s16 y, s16 flags) {
+    s16 nextX = x;
+    s16 nextY = y;
+    s16 dx = x & 7;
+    s16 dy = y & 7;
+    s16 quadrant = dx >= 4;
+
+    if (dy >= 4) {
+        quadrant |= 2;
+    }
+    /* Narrow the adjusted coordinates before subtracting the cell offsets. */
+    switch (quadrant) {
+    case 0:
+        if (!(flags & 2)) {
+            nextY = (s16)(y - 1) - dy;
+            obj->y.h.i = (s16)(obj->y.h.i - 1) - dy;
+        } else {
+            nextX = (s16)(x - 1) - dx;
+            obj->x.h.i = (s16)(obj->x.h.i - 1) - dx;
+        }
+        break;
+    case 1:
+        if (!(flags & 2)) {
+            nextY = (s16)(y - 1) - dy;
+            obj->y.h.i = (s16)(obj->y.h.i - 1) - dy;
+        } else {
+            nextX = (s16)(x + 8) - dx;
+            obj->x.h.i = (s16)(obj->x.h.i + 8) - dx;
+        }
+        break;
+    case 2:
+        if (!(flags & 2)) {
+            nextY = (s16)(y + 8) - dy;
+            obj->y.h.i = (s16)(obj->y.h.i + 8) - dy;
+        } else {
+            nextX = (s16)(x - 1) - dx;
+            obj->x.h.i = (s16)(obj->x.h.i - 1) - dx;
+        }
+        break;
+    case 3:
+        if (!(flags & 2)) {
+            nextY = (s16)(y + 8) - dy;
+            obj->y.h.i = (s16)(obj->y.h.i + 8) - dy;
+        } else {
+            nextX = (s16)(x + 8) - dx;
+            obj->x.h.i = (s16)(obj->x.h.i + 8) - dx;
+        }
+        break;
+    }
+    D_1F800070 = nextX;
+    D_1F800074 = nextY;
+}
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EBAA8);
 
@@ -541,7 +591,63 @@ void func_800EC314(Obj *obj) {
     obj->unk1 = 0;
 }
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EC31C);
+/* End the movement substate after reaching a position limit. */
+static inline void finishMove(Obj *obj) {
+    obj->unk6A = 0;
+    obj->unk5 = 0;
+    obj->unk6 = 0;
+}
+
+/* Move along the current direction and stop at the selected axis limit. */
+void func_800EC31C(Obj *obj) {
+    u16 direction;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk7C = 256;
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        if (D_8009BCA0.unkA == 0) {
+            func_80022A50(obj);
+            direction = obj->unk2E;
+            if (obj->unk69 != direction + 1) {
+                obj->unk40->w += func_800229CC((s16)(direction << 6), obj->unk7C) << 8;
+                obj->y.w += func_8002299C((s16)(direction << 6), obj->unk7C) << 8;
+                func_800EBAA8(obj, obj->unk40->h.i, obj->y.h.i, obj->unk2E * 2);
+            } else {
+                obj->unk69 = 0;
+            }
+            switch (obj->unk2E & 3) {
+            case 0:
+                if (obj->unk40->h.i > obj->unk84) {
+                    obj->unk40->h.i = obj->unk84;
+                    finishMove(obj);
+                }
+                break;
+            case 1:
+                if (obj->y.h.i < obj->unk88) {
+                    obj->y.h.i = obj->unk88;
+                    finishMove(obj);
+                }
+                break;
+            case 2:
+                if (obj->unk40->h.i < obj->unk84) {
+                    obj->unk40->h.i = obj->unk84;
+                    finishMove(obj);
+                }
+                break;
+            case 3:
+                if (obj->y.h.i > obj->unk88) {
+                    obj->y.h.i = obj->unk88;
+                    finishMove(obj);
+                }
+                break;
+            }
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EC4EC);
 
@@ -585,7 +691,7 @@ void func_800ECB2C(Obj *obj) {
 
 
 /* Child-object update: animate and follow the parent's position. */
-void func_800ECC64(Obj *obj) {
+static inline void followParent(Obj *obj) {
     Obj *p;
 
     func_80022E44(obj);
@@ -603,9 +709,48 @@ void func_800ECC64(Obj *obj) {
     obj->unkF = 0x10;
 }
 
+/* Follow the parent for a single update. */
+void func_800ECC64(Obj *obj) {
+    followParent(obj);
+}
+
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800ECCF0);
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800ED068);
+void func_800EC4EC(Obj *obj);
+void func_800ECCF0(Obj *obj);
+
+/* Dispatch initialization and updates by subtype and release in state 3. */
+void func_800ED068(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        if (obj->unk3 == 1 || obj->unk3 == 3) {
+            func_800ECB2C(obj);
+        } else {
+            func_800EC9CC(obj);
+        }
+        break;
+    case 1:
+        switch (obj->unk3) {
+        case 1:
+            followParent(obj);
+            break;
+        case 3:
+            func_800ECCF0(obj);
+            break;
+        default:
+            func_800EC4EC(obj);
+            break;
+        }
+        break;
+    case 2:
+        func_80022E44(obj);
+        break;
+    case 3:
+        obj->unk1 = 1;
+        func_8001872C(obj);
+        break;
+    }
+}
 
 /* Spawns a type-0x19 child of sub-type `type` linked both ways
    (child->unk90 = obj, obj->unk94 = child). */
@@ -653,7 +798,7 @@ void func_800ED298(Obj *obj) {
     }
 }
 
-extern void *D_800F4640;
+extern void *D_800F4640[];
 extern s16 D_800EDBB0[];
 extern u8 D_8009C412, D_8009C430, D_8009C438, D_8009C439;
 extern u8 D_8009C3CC[], D_800A5444, D_800A539D, D_800A539E;
@@ -664,7 +809,7 @@ void func_800ED30C(Obj *obj) {
 
     switch (obj->unk6) {
     case 0:
-        obj->unk24 = D_800F4640;
+        obj->unk24 = D_800F4640[0];
         func_800229FC(obj);
         obj->unk68 = 0;
         obj->unk6++;
@@ -704,14 +849,125 @@ void func_800ED30C(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800ED488);
+typedef struct {
+    s16 enabled, x, y, w, h, unkA;
+} InfoRegion;
 
-extern u32 D_1F8002F8;
+extern InfoRegion D_800EDB58[];
 extern void *D_800F4650;
-void func_800ED488(Obj *obj);
 
-/* NONMATCHING notes: object task (init box 16/32/13/29, sub-state D_8009C3CC[unkC]); same scheduling issue as func_800ED9B8 (addu a0,s0 emitted first in case 0 in the original). */
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800ED6DC);
+/* Update the interaction flags from the player position and record contact. */
+void func_800ED488(Obj *obj) {
+    InfoRegion *region;
+
+    func_80022E44(obj);
+    region = &D_800EDB58[obj->unkC];
+    obj->unk1 = 0;
+    obj->unk6B = 0;
+    if (region->enabled) {
+        /* Keep the coordinate and its unsigned region offset in separate registers. */
+        s16 coord = D_800A53D8[1];
+        u16 delta = coord - region->x;
+
+        if (delta < region->w) {
+            coord = D_800A53AE;
+            delta = coord - region->y;
+            if (delta < region->h) {
+                obj->unk6B = 1;
+                obj->unk1 = 1;
+            }
+        }
+    } else {
+        obj->unk6B = obj->unk1 = D_800A5403 != 0;
+    }
+
+    switch (obj->unk5) {
+    case 0:
+        func_800ED30C(obj);
+        break;
+    case 1: {
+        u8 step = obj->unk6;
+
+        switch (step) {
+        case 0:
+            obj->unk6 = step + 1;
+            /* fall through */
+        case 1:
+            obj->unk24 = D_800F4650;
+            func_800229FC(obj);
+            obj->unk6++;
+            obj->unk68 = 0;
+            /* fall through */
+        case 2:
+            obj->unk94->unk1 = obj->unk1;
+            if (obj->unk68) {
+                D_8009C3CC[obj->unkC] = 2;
+            }
+            obj->unk68 = 0;
+            break;
+        }
+        break;
+    }
+    case 2:
+        if (obj->unk6 == 0) {
+            obj->unk24 = D_800F4650;
+            func_800229FC(obj);
+            obj->unk6++;
+        }
+        break;
+    }
+
+    if (D_8009C618 == 3) {
+        if (D_800A5403 != 1 && D_800A53D8[1] > 40) {
+            obj->unk6B = 0x80;
+            obj->unk1 = 1;
+        } else {
+            obj->unk6B = 0;
+            obj->unk1 = 0;
+        }
+    }
+}
+
+
+/* Initialize the interaction from saved progress and update its animation. */
+void func_800ED6DC(Obj *obj) {
+    switch (obj->unk4) {
+    case 0: {
+        u32 model;
+        void *animation;
+
+        obj->unk1E = 15;
+        model = D_1F8002F8[0];
+        obj->unk6C = 16;
+        obj->unk6E = 32;
+        obj->unk70 = 13;
+        obj->unkD = 0;
+        obj->unk72 = 29;
+        obj->unkF = 0;
+        obj->unk3C = model;
+        animation = D_800F4640[0];
+        obj->unk24 = animation;
+        func_800229FC(obj);
+        obj->unk4 = 1;
+        obj->unk5 = D_8009C3CC[obj->unkC];
+        obj->unk6 = 0;
+        break;
+    }
+    case 1:
+        func_800ED488(obj);
+        break;
+    case 2:
+        if (obj->unk6 == 0) {
+            obj->unk24 = D_800F4650;
+            func_800229FC(obj);
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 extern u8 D_800A539C, D_800A5458;
 

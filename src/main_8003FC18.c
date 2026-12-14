@@ -63,7 +63,6 @@ void func_8003FC18(SpawnDesc *d, s32 a1, s32 a2, s32 a3, s32 mark) {
 }
 
 extern u8 D_8009C1C3;
-extern u8 D_8007E61C[];
 extern s16 D_8007E86C[];
 extern s16 D_8007E86E[];
 

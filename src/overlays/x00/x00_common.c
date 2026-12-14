@@ -3,7 +3,6 @@
 /* Scratchpad words without a linker symbol are indexed from the base. */
 extern u16 D_1F8003C8;
 extern u16 D_1F8003C6;
-extern u16 D_1F8003C4;
 
 void func_80113610(Obj *);
 s16 func_800431CC(Obj *, s32, s32);

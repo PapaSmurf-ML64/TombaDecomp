@@ -8,6 +8,7 @@ Area overlay. Its own code is in `src/overlays/x06/x06.c`. The area overlays als
 | `func_80115AB4` | Dispatch the object update by area. | matched |
 | `func_80117654` | Spawn type 0x56 objects from a list of position offsets. | matched |
 | `func_801179BC` | Select the motion offset and apply falling or oscillating motion. | matched |
+| `func_80118A4C` | Adjust speed from the angle difference and set the vertical velocity. | matched |
 | `func_8011A238` | Initialize the task, advance its animation, or release it. | matched |
 | `func_8011A2D4` | Resolve the model pointer from the table entry offset. | matched |
 | `func_8011AD80` | Initialize, animate, dispatch, or release the item according to its state. | matched |
@@ -21,7 +22,23 @@ Area overlay. Its own code is in `src/overlays/x06/x06.c`. The area overlays als
 | `func_8011D858` | Run both player update routines. | matched |
 | `func_8011D6F8` | Trigger the contact reaction and decrement the linked task counter. | matched |
 
-All other functions remain in assembly.
+All other functions remain in assembly. Three attempts still differ.
+
+| Function | Words different | Remaining issue |
+|---|---|---|
+| `func_80115AF0` | 10/135 | Register allocation for the model part count, offset table and range limit |
+| `func_80117740` | 11/64 | The compiler uses one base for both path points |
+| `func_8011ABF4` | 52/99 | Camera and script load scheduling |
+
+## Angle-dependent velocity
+
+`func_80118A4C` starts state 5 and takes the difference between
+`unk8C` and `unkBA` modulo 4096. At zero difference it preserves
+the signed speed at offset 0xB6 and sets vertical velocity to the
+negative of 512 plus one quarter of that speed. For nonzero
+differences it reduces the speed first. It adds half the reduced
+speed below 2048 or one third otherwise, then negates the result.
+The stored speed is clamped to zero after this calculation if negative.
 
 ## Model lookup
 

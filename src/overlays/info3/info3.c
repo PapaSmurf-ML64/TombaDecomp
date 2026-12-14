@@ -589,7 +589,6 @@ void func_800EBB6C(Obj *obj) {
     }
 }
 
-extern u32 D_1F8002F8[];
 
 /* Set up the event sprite and update its animation and visibility. */
 void func_800EBD20(Obj *obj) {

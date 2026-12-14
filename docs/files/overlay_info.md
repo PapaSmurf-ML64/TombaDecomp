@@ -24,6 +24,7 @@ row width D_800A39D8.
 | func_800ED30C | matched | Start the animation and process the object’s progress trigger. |
 | func_800E76F8 | matched | Start the special animation in substate zero and advance active animations. |
 | func_800E7780 | matched | Set up the sprite and update its animation by substate. |
+| func_800EB978 | matched | Push the object outside its eight-pixel cell and report the adjusted coordinates. |
 | func_800EBD5C | matched | map cell flag check |
 | func_800EBDD8 | matched | start stored animation |
 | func_800EBE28 | matched | animate wrapper |
@@ -32,11 +33,29 @@ row width D_800A39D8.
 | func_800EC050 | matched | spawn effect via func_800307D4 |
 | func_800EC134 | matched | wait for parent state 2, clear flags |
 | func_800EC314 | matched | clear byte 1 |
+| func_800EC31C | matched | Move until crossing the X or Y limit selected by the direction. |
 | func_800EC9CC | matched | Load subtype attributes, start its animation and update the object. |
 | func_800ECC64 | matched | follow parent |
+| func_800ED068 | matched | Dispatch subtype setup, update and release. |
 | func_800ED1D4 | matched | spawn type 0x19 child |
 | func_800ED298 | matched | spawn type 0x19 sub-type 3 |
+| func_800ED488 | matched | Set flags from player coordinates, update the child and record contact. |
+| func_800ED6DC | matched | Initialize the interaction and resume the saved progress step. |
 | others | asm | jump tables / not attempted |
+
+## Progress interaction
+
+`func_800ED6DC` starts the animation at `D_800F4640[0]`, reads the
+initial step from `D_8009C3CC[unkC]` and dispatches active updates to
+`func_800ED488`. Each update checks the player against the rectangle
+indexed by `unkC` in `D_800EDB58`. Disabled rectangles use the value
+of `D_800A5403` instead.
+
+At step 1, the object starts the animation at `D_800F4650` and copies
+byte 1 to its child. Contact sets the saved progress step to 2.
+When `D_8009C618` is 3, the final flag update overrides the earlier
+rectangle test. It checks whether `D_800A5403` differs from 1 and
+the player's X coordinate exceeds 40.
 
 ## Contact dialogue task
 
@@ -58,6 +77,10 @@ handler. State 2 advances to state 3, which calls `func_8001872C`.
   to 1, and resets the dialogue sub-state.
 
 ## Matching notes
+- The subtype 1 path in `func_800ED068` inlines the parent-following
+  behavior also compiled as `func_800ECC64`.
+- For `func_800ED6DC`, indexing the model and animation tables at zero
+  keeps the animation argument setup after the model store.
 - func_800EC134 needs an unused 16-byte local (frame 0x28).
 - `if (p->unk1C == 0) a = 1; else a = p->unk1;` matched where the ternary
   and reversed if did not.
