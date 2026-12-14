@@ -68,6 +68,15 @@ Area overlay. Its own code is in `src/overlays/x01/x01.c`; the code shared by al
 | `func_801367F8` | Spawn a type 0x17 object in state 2 and copy the player facing bit. |
 | `func_80138DB8` | Spawn a type 0x16 target for the first input trigger. |
 | `func_80139410` | Attempt two spawns and link the second object to the first. |
+| `func_80123188` | Spawn item 19 with the supplied position, variant and X velocity. |
+| `func_8012AFBC` | Check the facing flag and probe at the rotated 16-unit offset. |
+| `func_80130C3C` | Initialize the bounds, model and animation, then update or release the object. |
+| `func_80131C9C` | Adjust the angle when byte 0x69 is set, otherwise run the collision probes. |
+| `func_8013A58C` | Select the event handler from the two progress bytes. |
+| `func_8013ACBC` | Initialize the first input trigger, run its event when armed, or release it. |
+| `func_8013ADE8` | Initialize the second input trigger, run its event when armed, or release it. |
+| `func_8013AF5C` | Initialize the task, dispatch the selected event when ready, or finish and release it. |
+| `func_8013B0D8` | Initialize the task, update while progress is below 255, or finish and release it. |
 
 All other functions in this file are still `INCLUDE_ASM`.
 

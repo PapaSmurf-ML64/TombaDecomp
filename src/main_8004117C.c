@@ -30,7 +30,6 @@ typedef struct {
     u8 *models[1];
 } ModelList;
 void RotMatrix(void *, void *);
-void func_800279E8(void *, void *);
 void SetRotMatrix(void *);
 void SetTransMatrix(void *);
 void ApplyRotMatrix(void *, void *);
@@ -67,8 +66,6 @@ typedef struct {
     s32 x, y, z;
 } Vec3W;
 void func_80027600(void *, void *);
-u8 *func_80018504(void);
-extern u8 D_8007E61C[];
 u32 func_800505E8(void *, void *);
 #define A16(p, o) (*(u16 *)((u8 *)(p) + (o)))
 #define S16(p, o) (*(s16 *)((u8 *)(p) + (o)))
@@ -273,8 +270,30 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800429EC);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80042C20);
 
-/* NONMATCHING notes: close; target keeps obj in $a0 for the early-out store and moves it to $s0 later */
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80042F20);
+s16 func_80043D2C();
+
+/* Clamp the vertical position or probe for collisions on both sides above the object. */
+s32 func_80042F20(Obj *obj) {
+    /* Keep the original pointer available for the clamp and first probe. */
+    Obj *saved = obj;
+    s16 y = obj->y.h.i;
+    s16 limit = D_800A38E8;
+    s16 hit;
+
+    if (y < limit - 136) {
+        obj->y.h.i = limit - 136;
+        return 1;
+    }
+    hit = func_80043D2C((u8 *)obj, (s16)(obj->unk40->h.i + 4), (s16)(y - 21));
+    if (hit) {
+        return hit;
+    }
+    hit = func_80043D2C((u8 *)saved, (s16)(saved->unk40->h.i - 4), (s16)(saved->y.h.i - 21));
+    if (hit) {
+        return hit;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80042FE4);
 
@@ -693,8 +712,36 @@ void func_8004D5F0(u8 *obj) {
     func_80026694(PTR(obj, 0xA0), D_1F8001E0 + 0x10 + (s8)obj[0xF] * 4, obj, obj[0xA4]);
 }
 
-/* NONMATCHING notes: matrix render helper (RotMatrix(o+0x84..) x D_1F800090, offset -0xA0/+0x78/+0x220, func_800279E8); target issues MulMatrix0 arg moves before the position-vector stores (regalloc shares s0/s2), not reproduced. */
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004D7E0);
+/* Rotate the model and translate it by the fixed display offsets. */
+void func_8004D7E0(u8 *obj) {
+    GteMatrix *rotation = &D_1F800020;
+    GteMatrix *base;
+    GteMatrix *matrix;
+    GteSVec *angles;
+    GteSVec *position;
+
+    func_80024AEC(rotation);
+    base = &D_1F800090;
+    func_80024AEC(base);
+    angles = &D_1F800060;
+    angles->x = *(s32 *)(obj + 0x84);
+    D_1F800060.y = *(s32 *)(obj + 0x88);
+    D_1F800060.z = *(s32 *)(obj + 0x8C);
+    RotMatrix(angles, rotation);
+    position = &D_1F800068;
+    position->x = A16(obj, 0x12);
+    matrix = &D_1F800000;
+    D_1F800068.y = A16(obj, 0x16);
+    D_1F800068.z = A16(obj, 0x1A);
+    MulMatrix0(base, rotation, matrix);
+    ApplyRotMatrix(position, matrix->t);
+    matrix->t[0] -= 160;
+    D_1F800000.t[1] += 120;
+    D_1F800000.t[2] += 544;
+    SetRotMatrix(matrix);
+    SetTransMatrix(matrix);
+    func_800279E8(PTR(obj, 0xA0), (s32)(D_1F8001E0 + 0x10 + (s8)obj[0xF] * 4), (s32)obj);
+}
 
 /* Like func_8004D1A0 but the model has its own rotation: local matrix = view (D_1F8000C0) x
  * o+0x48, then translates by the rotated position and renders o+0xA0 via func_80026694. */
