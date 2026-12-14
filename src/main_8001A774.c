@@ -582,7 +582,7 @@ void func_8002065C(void) { func_80020778(-1); }
 void func_8002067C(s16 x) { func_80020778(x); }
 
 /* Apply the adjustment for the current stage and area. */
-s32 func_800206A0(s32 value) {
+static inline s32 adjustStageVolume(s32 value) {
     switch (D_8009BCC8) {
     case 0:
     case 2:
@@ -619,6 +619,11 @@ s32 func_800206A0(s32 value) {
         break;
     }
     return value;
+}
+
+/* Apply the stage and area volume adjustments to a supplied value. */
+s32 func_800206A0(s32 value) {
+    return adjustStageVolume(value);
 }
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020778);
@@ -682,7 +687,18 @@ void func_80020C00(s32 start) {
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020CB0);
+/* Restore the active sequence volume with the stage and area adjustments. */
+void func_80020CB0(void) {
+    s32 value;
+
+    if (D_800A2790 == -1) {
+        return;
+    }
+    /* The table lookup and adjustment read the stage independently. */
+    value = adjustStageVolume((s16)D_80077B5C[D_8009BCA0.unk28]);
+    SsSeqSetVol(D_800A2790, value, value);
+    D_8009B074 = 0;
+}
 
 extern s16 D_8009E430, D_800A3020;
 
@@ -806,7 +822,59 @@ void func_80021148(void) { D_8009B074 = 0; SsSeqSetVol(D_800A2790, D_8009B078, D
 /* Key off SPU voices 16 through 23. */
 void func_80021180(s32 unused) { SpuSetKey(0, 0xFF0000); }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800211A4);
+extern u8 D_800A15D8[];
+extern s32 D_8009B048[], D_8009B060;
+extern s16 D_8009B04C, D_8009B04E, D_8009B058, D_8009B05A;
+extern void func_8006BA8C(void);
+extern void func_80073AF0(s32);
+extern void SsSetTableSize(void *, s16, s16);
+extern void SsSetTickMode(s32);
+extern void SsSetReservedVoice(s8);
+extern void SpuSetCommonAttr(void *);
+extern void SsStart(void);
+void func_80021310(void);
+
+/* Start the sound system and reset voice, bank and sequence state. */
+void func_800211A4(void) {
+    s32 i;
+    s32 empty;
+
+    if (D_80077FA8) {
+        func_80021310();
+    }
+    func_8006BA8C();
+    SsSetTableSize(D_800A15D8, 4, 1);
+    SsSetTickMode(1);
+    func_80073AF0(0);
+    SpuSetKey(0, 0xFFFFFF);
+    SsSetReservedVoice(16);
+    D_8009B048[0] = 0x2C3;
+    D_8009B04C = 0x3FFF;
+    D_8009B04E = 0x3FFF;
+    D_8009B058 = 0x7FFF;
+    D_8009B05A = 0x7FFF;
+    D_8009B060 = 1;
+    SpuSetCommonAttr(D_8009B048);
+    SsStart();
+    D_8009E638 = 0;
+    D_800A32F8 = 0;
+    D_8009C9F0 = 0;
+    D_8009B078 = 0;
+    D_8009B07C = 0;
+    D_8009B094 = 0;
+    for (i = 0; i < 24; i++) {
+        D_8009BC28[i] = 15;
+        D_800A3030[i] = -1;
+    }
+    /* The bank reset loads its sentinel before the loop index. */
+    empty = -1;
+    for (i = 7; i >= 0; i--) {
+        D_1F8003A8[i] = empty;
+    }
+    D_800A2790 = -1;
+    D_8009E430 = -1;
+    D_80077FA8 = 1;
+}
 
 /* Shut down the sound system. */
 void func_80021310(void) { D_80077FA8 = 0; SsEnd(); func_8006E048(); }
@@ -892,8 +960,25 @@ void func_800222B8(s32 i, s32 start) {
 /* Queue sound data entry i and save the resulting destination cursor. */
 void func_800223A0(s32 i) { func_80021D70(D_80078EB0[i]); D_1F8002AC = D_1F800298; }
 
-/* NONMATCHING notes: pad read (prev=cur; cur=func_80028D70(0); 1FC=pressed, 1FE=released); volatile C9D8..DE gets to 3/37 (sh 1FC vs reload of cur order). */
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800223E0);
+extern volatile u16 D_8009C9DC;
+extern u16 D_1F8001FE;
+
+/* Save the button masks and record new presses and releases. */
+void func_800223E0(void) {
+    volatile u16 *held = D_8009C9D8;
+    s32 pressed;
+    s32 current;
+
+    D_8009C9DC = *held;
+    D_8009C9DE = D_8009C9DA;
+    *held = func_80028D70(0);
+    pressed = ~D_8009C9DC & *held;
+    /* Refer to the array directly to reload the mask before storing the presses. */
+    current = D_8009C9D8[0];
+    D_1F8001FC = pressed;
+    D_1F8001FE = ~current & D_8009C9DC;
+    func_80028B34();
+}
 
 
 /* Set actor unk2E according to the integer X threshold. */
