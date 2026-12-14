@@ -571,7 +571,7 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80028D70);
 
 extern u8 D_8009C3E7, D_8009C3E8, D_8009BCD9, D_8009BCD8;
 extern u8 D_800121A8[], D_800121C8[];
-extern u8 D_8001224C[], D_800123F8[], D_800127D0[];
+extern u8 D_8001224C[], D_800127D0[];
 extern u8 D_800B0772, D_800B0773;
 extern s32 D_800B07B4;
 extern u32 D_800B0788;

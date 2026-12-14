@@ -70,6 +70,7 @@ void func_80018CC8(void *obj);
 s16 func_8001EA40(s32);
 void func_800279E8(u8 *a, s32 b, s32 c);
 void func_80028638(u8 *source, u8 *dest);
+void func_80022474(Obj *obj);
 void func_8002273C(Obj *obj, s16 angle, s16 speed);
 s16 func_80044694(Obj *obj, s16 x, s16 y);
 void func_8001891C(s32 *obj);
