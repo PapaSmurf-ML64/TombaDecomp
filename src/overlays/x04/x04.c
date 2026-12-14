@@ -229,7 +229,7 @@ void func_8011CB48(Obj *obj) {
 
 extern Obj *D_8009E454;
 extern u16 D_8009BCEA;
-extern u8 D_8009C13E, D_8009C268, D_8009C26C;
+extern u8 D_8009C13E;
 void func_8012A638(Obj *parent);
 
 /* Set the starting state and spawn an effect when progress permits. */

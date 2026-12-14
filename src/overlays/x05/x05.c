@@ -122,8 +122,6 @@ void func_801154F8(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x05/nonmatchings/x05", func_80115604);
-
 /* Lock the player and save the object's facing for the contact. */
 static inline void start_contact(Obj *obj) {
     u16 facing;
@@ -160,6 +158,130 @@ static inline void finish_contact(Obj *obj) {
     obj->unk5 = 0;
     obj->unk6 = 0;
     obj->unk2E = flags;
+}
+
+extern u8 D_8009C13A, D_8009C255;
+
+/* Choose a contact helper, then handle its animation and release the player. */
+void func_80115604(Obj *obj) {
+    SPos pos;
+    u16 facing;
+    u16 flags;
+
+    switch (obj->unk6) {
+    case 0:
+        if (obj->unk68) {
+            pos = *(SPos *)&obj->x;
+            if (D_8009C13D == 2) {
+                if (D_8009C268 && D_8009C26C) {
+                    obj->unk90 = func_800307AC(2, 0x32, &pos);
+                    obj->unk6 = 5;
+                }
+            } else if (D_8009C13D == 1) {
+                obj->unk90 = func_800307AC(2, 0x29, &pos);
+                obj->unk6++;
+            } else {
+                switch (D_8009C13A) {
+                case 0:
+                case 1:
+                    obj->unk90 = func_800307AC(2, 0x27, &pos);
+                    obj->unk6++;
+                    break;
+                case 2:
+                    obj->unk90 = func_800307AC(2, 0x28, &pos);
+                    obj->unk6 = 2;
+                    break;
+                default:
+                    obj->unk90 = func_800307AC(2, 0x29, &pos);
+                    obj->unk6++;
+                    break;
+                }
+            }
+            D_8009BCA0.unkA = 1;
+            D_8009C618 = 2;
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            facing = obj->unk68 & 1;
+            flags = obj->unk2E;
+            *(u16 *)obj->padBC = flags;
+            goto set_facing;
+        }
+        break;
+    case 1:
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            D_1F8001C6 = 0;
+            D_8009BCA0.unkA = 0;
+            D_800A5398.unkB2 = 0;
+            if (!D_8009BCA0.unk7) {
+                D_800A5398.unk4 = 1;
+                D_800A5398.unk5 = 0;
+                D_800A5398.unk6 = 0;
+            }
+            facing = *(u16 *)obj->padBC;
+            obj->unk68 = 0;
+            goto clear_step;
+        }
+        break;
+    case 2:
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk2E = 1;
+            obj->unk0 = 4;
+            obj->unk24 = D_80116A14[obj->unk3].animations[1];
+            func_800229FC(obj);
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        func_80022A50(obj);
+        obj->unk40->w -= 0x20000;
+        if (!obj->unk1) {
+            obj->unk6++;
+        }
+        break;
+    case 4:
+        func_8001E31C(0x2E, 0);
+        D_1F8001C6 = 0;
+        D_8009C255 = 2;
+        D_8009BCA0.unkA = 0;
+        D_800A5398.unkB2 = 0;
+        if (!D_8009BCA0.unk7) {
+            D_800A5398.unk4 = 1;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+        }
+        facing = *(u16 *)obj->padBC;
+        obj->unk68 = 0;
+        goto clear_step;
+        break;
+    case 5:
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk24 = D_80116A14[obj->unk3].animations[0];
+            func_800229FC(obj);
+            func_8001E31C(0x31, 0);
+            obj->unk6++;
+        }
+        break;
+    case 6:
+        D_8009BCA0.unkA = 0;
+        D_800A5398.unkB2 = 0;
+        D_8009BCA0.unk7 = 0;
+        D_800A5398.unk4 = 1;
+        D_800A5398.unk5 = 0;
+        D_800A5398.unk6 = 0;
+        facing = *(u16 *)obj->padBC;
+        D_1F8001C6 = 0;
+        obj->unk68 = 0;
+clear_step:
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+set_facing:
+        obj->unk2E = facing;
+        break;
+    }
 }
 
 /* Spawn the helper when triggered and restore the saved flags when it finishes. */
@@ -210,7 +332,7 @@ void func_80115B40(Obj *obj) {
     }
 }
 
-extern u8 D_8009C145, D_8009C255;
+extern u8 D_8009C145;
 
 /* Select the contact helper from the mode bit and two progress values. */
 void func_80115CDC(Obj *obj) {
@@ -297,8 +419,6 @@ void func_80116048(Obj *obj) {
         break;
     }
 }
-
-void func_80115604(Obj *obj);
 
 /* Select the interaction handler from the spawn record's mode. */
 void func_801161C8(Obj *obj) {

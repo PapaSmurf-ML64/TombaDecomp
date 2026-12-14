@@ -432,7 +432,6 @@ void func_80118A60(void) {
 }
 
 extern u16 D_800A544A;
-void func_8001E31C(s32, s32);
 
 /* Lock player control for the progress event, then restore it after the timer. */
 void func_80118AD8(Obj *obj) {

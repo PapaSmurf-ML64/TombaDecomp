@@ -9,6 +9,7 @@ Area overlay. Its own code is in `src/overlays/x05/x05.c`; the code shared by al
 | `func_80115234` | Dispatch the area update and advance at the camera threshold. |
 | `func_80115330` | Initialize the subtype animation and update its position relative to the camera. |
 | `func_801154F8` | Initialize the object at a progress count of six or more, then animate it. |
+| `func_80115604` | Choose a contact helper and run the follow-up animation or release the player. |
 | `func_801159E0` | Spawn a helper on trigger and restore saved flags when it finishes. |
 | `func_80115B40` | Choose one of three contact helpers by mode and progress. |
 | `func_80115CDC` | Choose one of four contact helpers by mode and progress. |
@@ -22,7 +23,7 @@ Area overlay. Its own code is in `src/overlays/x05/x05.c`; the code shared by al
 | `func_80116970` | Set the object's state to 3. |
 | `func_8011697C` | Spawn dependent objects, advance state or release the object. |
 
-Only `func_80115604` remains in assembly. Both jump tables now belong to x05 rodata. Refresh generated inputs with `python3 tools/sync_overlay_src.py x05`.
+All 16 functions match. Both jump tables now belong to x05 rodata. Refresh generated inputs with `python3 tools/sync_overlay_src.py x05`.
 
 ## Contact helpers
 
@@ -103,6 +104,8 @@ and puts the player in state 5. The object waits for the helper
 in step 1, then restores the facing and clears its contact and step.
 
 ## Matching notes
+
+- In `func_80115604`, the shared exit labels preserve the common facing store. Step 6 reads the saved flags before clearing `D_1F8001C6`. In mode 2, missing either progress flag leaves step 0 active even though contact still locks the player.
 
 - In `func_80115330`, writing the integer X half through a scalar pointer keeps the camera Y read after the X update.
 - In `func_80115E94`, a local pointer preserves the event flag address across the call. An explicit idle case in `func_8011697C` preserves the retail switch dispatch.

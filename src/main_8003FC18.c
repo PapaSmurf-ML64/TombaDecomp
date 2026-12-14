@@ -3,7 +3,6 @@
 
 extern void func_8002367C(s32);
 extern void func_80029788(s32, s32, s32);
-extern void func_8001E31C(s32, s32);
 extern void func_80029A84(void);
 extern void func_800E92D4(s32, s32, s32, s32);
 extern u8 D_8009C1BD;
@@ -32,8 +31,6 @@ typedef struct SpawnDesc {
     u8 quiet;   /* 0x5: nonzero = no spawn sound */
 } SpawnDesc;
 
-extern s32 func_800236F4(u8);
-extern void func_80023794(u8);
 extern void func_80041754(u8, u8, s32);
 extern void func_80041790(u8, u8, s32);
 extern void func_800417CC(u8, u8, s32, s16, s16);
