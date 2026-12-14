@@ -1,9 +1,7 @@
 #include "common.h"
-extern s32 D_800122B0[];
 extern s32 D_80012354[];
 extern u8 D_80014C94[], D_80014C8C[];
 void func_8002EBC4(u8 *);
-void func_8002ED1C(u8 *);
 /* Per-type sprite setup table (12-byte entries). */
 typedef struct {
     u16 unk0;   /* -> obj +0x1E */
@@ -17,17 +15,17 @@ extern u8 D_8009BCF8;
 typedef struct { s32 x, y, z; } Vec3A;
 extern u8 *D_8009B6A0;
 extern s32 D_1F8002CC;
-extern u8 D_8009C377, D_8009C260;
+extern u8 D_8009C260;
 extern void func_800E7DF8(Obj *, s32, s32);
 extern void func_800E8A30(Obj *, s32, s32);
 extern void func_800E8758(Obj *, s32, s32);
 typedef struct { s16 count, state, x, y; } ListHdrA;
 typedef struct { s16 id; u8 pad2[2]; s16 x; s16 y; } ListEntA;
-typedef struct { s16 id; u16 mask; u8 pad4[2]; u8 unk6; u8 pad7[3]; } SlotA;
+typedef struct { s16 id; u16 mask; u8 x, y, unk6, height, unk8, unk9; } SlotA;
 extern ListHdrA D_800A39B0[];
 extern ListEntA D_800A4140[][0x80];
 extern SlotA D_800A5140[];
-extern s32 D_1F800398;
+extern s32 D_1F800398[];
 void func_800316EC(u8 *, s16);
 s32 func_80030A54(u16, s32, s32);
 extern s32 D_80012368[];
@@ -36,7 +34,43 @@ extern void (*D_8007C848[])(u8 *);
 
 INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_8002EBC4);
 
-INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_8002ED1C);
+extern s8 D_80012014[];
+extern u8 D_80011F0D[][4];
+
+/* Follow the player and select the variant-1 sprite's frame and rotation. */
+void func_8002ED1C(u8 *o) {
+    Obj *obj = (Obj *)o;
+
+    obj->unk1 = D_800A5398.unk1;
+    obj->unk8C = 0;
+    if (D_800A5398.unk5 == 2 && D_800A5398.unk7E >= -199 && D_800A5398.unk9C) {
+        obj->unk24 = ((void **)D_80014C8C)[0];
+        func_800229FC(obj);
+        if (D_800A5398.unk7E > 0 && *(u16 *)D_800A5398.unk24 == 0x47) {
+            obj->unk8C = D_800A5398.unk8C;
+        }
+    } else if (D_800A5398.unk5 == 4 && D_800A5398.unk7E >= -199) {
+        obj->unk24 = ((void **)D_80014C8C)[0];
+        func_800229FC(obj);
+        if (D_800A5398.unk7E > 0) {
+            obj->unk8C = D_800A5398.unk8C;
+        }
+    } else {
+        s32 angle;
+        obj->unk24 = ((void **)D_80014C8C)[1];
+        func_800229FC(obj);
+        angle = D_800A5398.unk8C;
+        obj->unk8C = (D_800A5398.unk2E & 1 ? angle - 32 : angle + 32) & 0xFF;
+    }
+    obj->unk40->h.i = D_800A5398.unk40->h.i;
+    obj->y.h.i = D_800A5398.y.h.i + 4;
+    obj->unk44->h.i = D_800A5398.unk44->h.i;
+    obj->unkF = D_800A5398.unkF + 1;
+    obj->unkF = D_800A5398.unkF + D_80011F0D[D_80012014[*(u16 *)D_800A5398.unk24]][0];
+    if (!D_800A5398.padC8[1]) {
+        obj->unk4 = 3;
+    }
+}
 
 /* Object state machine on +4 for a two-variant object (+3 = 0/1): 0 init anim (D_80014C94 / D_80014C8C), 1 run func_80022E44 then func_8002EBC4 / func_8002ED1C, 2 advance, 3 free. */
 void func_8002EF20(u8 *o) {
@@ -139,7 +173,57 @@ void func_8002F138(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_8002F220);
+extern u8 D_80014CB4[];
+
+/* Select the lower height beyond the player's coordinate thresholds. */
+static inline s16 playerSpriteHeight(void) {
+    if (D_800A5398.y.h.i < -241 && D_800A5398.unk40->h.i >= 243) {
+        return -240;
+    }
+    return -40;
+}
+
+/* Track the player's position and choose the sprite height. */
+void func_8002F220(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        if (obj->unk5 == 0) {
+            obj->unk24 = D_80014CB4;
+            func_800229FC(obj);
+            /* Store X before reading the player state. */
+            *(volatile s16 *)&obj->x.h.i = D_800A5398.x.h.i;
+            if (*(u16 *)&D_800A5398.unk4 == 0x405) {
+                obj->y.h.i = -36;
+            } else {
+                obj->y.h.i = playerSpriteHeight();
+            }
+            obj->z.h.i = D_800A5398.z.h.i;
+            obj->unk4 = 1;
+            obj->unk5 = 0;
+        }
+        break;
+    case 1:
+        func_80022E44(obj);
+        switch (obj->unk5) {
+        case 0:
+            obj->unk5++;
+            /* fall through */
+        case 1:
+            obj->unk40->h.i = D_800A5398.unk40->h.i;
+            obj->y.h.i = playerSpriteHeight();
+            obj->unk44->h.i = D_800A5398.unk44->h.i;
+            obj->unk2E = D_800A5398.unk2E & 1;
+            break;
+        }
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 #define HI16(p) (((s16 *)&(p))[1])
 /* Object state machine on +4: 0 = place in front of the player (8 px toward its facing, 16 below) with anim D_80012354[type], 1 = animate (func_80022E44/func_80022A50) while +1 is set, 2 advance, 3 free. */
@@ -288,9 +372,158 @@ void *func_800307D4(s32 a0, s32 a1, void *a2, s16 a3) {
     return func_80030800(a0, a1, a2, 1, a3);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_80030800);
+typedef union {
+    Obj obj;
+    struct {
+        u8 pad0[0x94];
+        u8 *commands;
+        u8 pad98[0xB4 - 0x98];
+        u16 delay, unkB6, unkB8, dx, dy, x, y;
+        u16 width, height;
+        u16 unkC6, index, list, unkCC, cursorX, cursorY, unkD2;
+    } text;
+} TextObject;
 
-INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_80030A54);
+/* Reserve a list, initialize its text object and locate the first command. */
+void *func_80030800(s32 group, s32 message, void *pos, s32 mode, s32 arg) {
+    s16 *coords = pos;
+    s32 flag = mode;
+    u16 param = arg;
+    s32 i, available;
+    TextObject *t;
+    u32 offset;
+    u8 *base;
+
+    for (i = 0; (available = i < 4); i++) {
+        if (D_800A39B0[i].count == -1) {
+            t = func_800183E4();
+            if (t) {
+                t->obj.unk0 = 1;
+                t->obj.unk2 = 0x1A;
+                t->obj.unkA = 10;
+                t->obj.unkC = group;
+                t->obj.unk1E = 20;
+                t->obj.unkF = 50;
+                t->obj.unk2C = 0;
+                t->obj.unk2E = flag;
+                if ((s16)flag) {
+                    t->obj.unk30 = coords[1];
+                    t->obj.unk34 = coords[3];
+                    t->obj.unk38 = coords[5];
+                } else {
+                    t->obj.x.w = coords[1] << 16;
+                    t->obj.y.w = coords[3] << 16;
+                    t->obj.z.w = 0;
+                }
+                switch (D_8009C9E4) {
+                case 0:
+                    t->text.delay = 6;
+                    break;
+                case 1:
+                    t->text.delay = 3;
+                    break;
+                case 2:
+                    t->text.delay = 2;
+                    break;
+                }
+                t->text.width = 256;
+                t->text.height = 48;
+                t->text.unkB6 = 0xFFFF;
+                t->text.unkB8 = 0;
+                t->text.dx = -(*(volatile u16 *)&t->text.width >> 1);
+                t->text.dy = -*(volatile u16 *)&t->text.height - 48;
+                t->text.x = coords[1] + t->text.dx;
+                t->text.y = coords[3] + t->text.dy;
+                t->text.unkC6 = 0xFFFF;
+                t->text.list = i;
+                t->text.unkCC = 1;
+                t->text.cursorX = 8;
+                t->text.cursorY = 6;
+                t->text.unkD2 = param;
+                t->obj.unk20 = 1;
+                t->obj.unk22 = 0;
+                D_800A39B0[i].count = 0;
+                base = (u8 *)*(volatile s32 *)D_1F800398;
+                t->text.index = *(u16 *)(base + group * 2 + 16) + message;
+                offset = t->text.index * 2;
+                base = (u8 *)*(volatile s32 *)D_1F800398;
+                base += *(u16 *)(base + 8);
+                base += *(u16 *)(base + offset);
+                t->text.commands = base;
+                return t;
+            }
+        }
+    }
+    /* Exhausting the four lists leaves the loop test false and returns NULL. */
+    return (void *)available;
+}
+
+typedef struct { u32 addr : 24; u32 len : 8; } TextTag;
+void SetDrawLoad(void *packet, TileRect *rect);
+
+/* The three uploads share the source cursor and rectangle. */
+#define UPLOAD_TEXT_ROWS(rows, offsetY) { \
+    packet = (TextTag *)D_1F800164; \
+    rect.x = D_800A5140[slot].x; \
+    rect.y = D_800A5140[slot].y + (offsetY); \
+    rect.w = width; \
+    rect.h = (rows); \
+    SetDrawLoad(packet, &rect); \
+    dest = (u16 *)(packet + 4); \
+    for (i = 0; i < width * (rows); i++) { \
+        *dest++ = *src++; \
+    } \
+    packet->addr = ((TextTag *)D_1F8001E0)[1].addr; \
+    ((TextTag *)D_1F8001E0)[1].addr = (u32)packet; \
+    D_1F800164 += 0x44; \
+}
+
+/* Share a cached image or upload it to the last available slot. */
+s32 func_80030A54(u16 list, s32 item, s32 bank) {
+    s16 slot = -1;
+    s16 key = (bank << 12) | (item & 0xFFF);
+    s32 i;
+    u16 *src, *dest;
+    u16 width, height, advance, attr;
+    TextTag *packet;
+    TileRect rect;
+
+    for (i = 0; i < 60; i++) {
+        if (D_800A5140[i].id == key) {
+            D_800A5140[i].mask |= 1 << list;
+            return (s16)i;
+        }
+        if (D_800A5140[i].id == -1) {
+            slot = i;
+        }
+    }
+    if (slot == -1) {
+        return -1;
+    }
+    D_800A5140[slot].mask |= 1 << list;
+    src = (u16 *)D_1F800398[bank];
+    dest = (u16 *)((item * 2) + (u32)src);
+    src = (u16 *)((u8 *)src + dest[0x48]);
+    width = *src++;
+    height = *src++;
+    advance = *src++;
+    attr = *src++;
+    D_800A5140[slot].id = key;
+    D_800A5140[slot].unk8 = 0;
+    D_800A5140[slot].unk6 = advance;
+    D_800A5140[slot].height = height;
+    D_800A5140[slot].unk9 = attr;
+
+    if (width * height < 27) {
+        UPLOAD_TEXT_ROWS(height, 0);
+    } else {
+        UPLOAD_TEXT_ROWS(height >> 1, 0);
+        UPLOAD_TEXT_ROWS(height >> 1, height >> 1);
+    }
+    return slot;
+}
+
+#undef UPLOAD_TEXT_ROWS
 
 /* Releases list a0: clears bit a0 in the owner mask of every slot it references (freeing slots whose mask drops to 0) and marks the list empty (-1). */
 void func_80030E30(s32 n) {
@@ -360,7 +593,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_80031124);
 
 /* Walks the halfword command list a1 of the table at scratchpad D_1F800398 and calls func_800316EC for each entry; -1/-2 end, -3/-7 are skipped, -6 skips two more words. */
 void func_80031628(u8 *o, s32 idx) {
-    u8 *base = (u8 *)D_1F800398;
+    u8 *base = (u8 *)D_1F800398[0];
     u8 *tbl = base + *(s16 *)(base + 8);
     s16 *p;
     s16 v;
@@ -514,6 +747,7 @@ void func_80031B18(Obj *o) {
     }
 }
 
+/* NONMATCHING: parent and child registers reversed, animation setup scheduled differently (81/156 words differ). */
 INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_80031C90);
 
 /* Spawns an object of type 0x31 at (a0, a1, a2) (integer coords, stored as 16.16). */
@@ -531,7 +765,87 @@ void func_80031F00(s32 x, s32 y, s32 z) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_80031F88);
+void func_80032230(u8 *o);
+
+/* Emit type-0x32 sprites on alternate updates or animate a single sprite. */
+void func_80031F88(Obj *obj) {
+    Obj *child;
+    u16 random, seed;
+    s16 radius;
+    s32 bit;
+    s32 angle;
+
+    switch (obj->unk4) {
+    case 0:
+        switch (obj->unk3) {
+        case 0:
+            if ((D_1F8001F8 + D_1F800198) & 1) {
+                if (--obj->unk20 == -1) {
+                    obj->unk4 = 3;
+                } else {
+                    child = func_800183E4();
+                    if (child) {
+                        seed = func_80022570();
+                        bit = seed & 1;
+                        radius = bit;
+                        random = seed;
+                        switch (obj->unkC) {
+                        case 0:
+                            radius = (radius << 11) + 0x800;
+                            *(s16 *)&child->unkAC = 0;
+                            child->unkA = 0;
+                            break;
+                        case 1:
+                            radius = radius * 0xC00 + 0xC00;
+                            *(s16 *)&child->unkAC = func_80022570() & 1;
+                            if (*(s16 *)&child->unkAC) {
+                                child->unkA = 1;
+                                child->unk64 = 0x1800;
+                            } else {
+                                child->unkA = 0;
+                            }
+                            break;
+                        case 2:
+                            radius = (radius << 12) + 0x1000;
+                            *(s16 *)&child->unkAC = 1;
+                            child->unkA = 1;
+                            child->unk64 = 0x1800;
+                            break;
+                        }
+                        angle = random & 0xF0;
+                        child->unk40->w = obj->unk40->w;
+                        child->y.w = obj->y.w;
+                        child->unk44->w = obj->unk44->w;
+                        child->unk40->w += (D_8007DB88[angle] * (s32)radius) >> 4;
+                        child->y.w += (D_8007D988[angle] * (s32)radius) >> 4;
+                        child->unk4 = 1;
+                        func_80032230((u8 *)child);
+                    }
+                }
+            }
+            break;
+        case 1:
+            obj->unk4 = 1;
+            func_80032230((u8 *)obj);
+            break;
+        }
+        break;
+    case 1:
+        func_80022E44(obj);
+        if (*(s16 *)&obj->unkAC == 1) {
+            obj->unk64 += 0x200;
+        }
+        if (func_80022A50(obj)) {
+            obj->unk4 = 3;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 /* Probably an object init: sets class/type 0x32, timers and flags, takes the model pointer from D_1F8002D8 and the per-variant data from D_80012368[+0xAC], then calls func_800229FC. */
 void func_80032230(u8 *o) {
