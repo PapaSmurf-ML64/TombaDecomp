@@ -6,6 +6,12 @@ Area overlay. Its own code is in `src/overlays/x02/x02.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_801156A8` | Run the area callback and check player or camera coordinates for exits in areas 1, 2, 4 and 5. |
+| `func_80115B0C` | Set the sprite palette and layer by subtype and update its position relative to the camera. |
+| `func_80116804` | Start the timed transition, increase scale, activate two linked objects and set the completion flag. |
+| `func_801176BC` | Initialize collision bounds, animation and palette according to subtype. |
+| `func_801193D0` | Select the event substate from three progress flags and reset its step. |
+| `func_8011B814` | Dispatch the event or update the player flags while X is between 146 and 177 inclusive. |
 | `func_801166F0` | Check player overlap while the event is active and the player can interact. |
 | `func_80116994` | Start the area transition on contact and advance its timed phases. |
 | `func_8011703C` | Change the animation and starting frame when needed. |
@@ -20,7 +26,10 @@ Area overlay. Its own code is in `src/overlays/x02/x02.c`; the code shared by al
 | `func_80119268` | Spawn a type 0x31 object and offset its position using the frame counter. |
 | `func_801184C8` | Advance the object through event flags, animation, and vertical motion. |
 
-All other functions in this file are still `INCLUDE_ASM`.
+All other functions in this file are still `INCLUDE_ASM`. In
+`func_80115C78`, selecting an animation table by subtype and applying the
+signed animation index leaves 12 of 38 words different in register
+allocation and load scheduling.
 
 ## Area transition timing
 
