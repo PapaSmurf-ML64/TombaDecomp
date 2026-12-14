@@ -12,6 +12,7 @@ extern s16 D_8009C864, D_8009C866, D_8009C97A;
 extern volatile u8 D_8009D6DD, D_8009D6DE, D_8009D6DF, D_8009E3ED, D_8009E3EE, D_8009E3EF;
 extern u16 D_800A53C6;
 extern u8 D_800A5403;
+extern u8 D_800A5438;
 extern u8 D_8009BCA2;
 extern s16 D_800A53AA; /* player x */
 extern s16 D_1F80016E, D_1F800172;
