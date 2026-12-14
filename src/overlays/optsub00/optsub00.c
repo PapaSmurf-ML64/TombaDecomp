@@ -32,7 +32,6 @@ extern s16 D_800EA374;
 extern s16 D_800EA378;
 extern u16 D_800EA37C;
 extern u8 D_1F8001CF;
-extern u8 D_8009C9E4;
 extern u8 D_8009E450;
 extern s16 D_8009E744;
 extern s16 D_800EA2EC[];
@@ -94,7 +93,90 @@ s32 func_800E7960(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/overlays/optsub00/nonmatchings/optsub00", func_800E7A48);
+extern s32 D_800EA384, D_800EA388;
+extern s16 D_800EA38C, D_800EA390;
+void func_800E7F40(s32 direction);
+
+/* Adjust both display rectangles, restoring the saved position on cancel. */
+s32 func_800E7A48(void) {
+    s32 direction; /* The original sets the highlight only during step 1. */
+    s32 held;
+
+    switch (D_1F8001D4->unk4E) {
+    case 0:
+        D_800EA384 = 0;
+        D_800EA388 = 0;
+        D_800EA38C = D_8009C864;
+        D_800EA390 = D_8009C866;
+        D_1F8001D4->unk4E++;
+        break;
+    case 1:
+        direction = 0;
+        if (D_8009C9D8[0] & 0x10) {
+            direction = 1;
+        } else if (D_8009C9D8[0] & 0x40) {
+            direction = 2;
+        } else if (D_8009C9D8[0] & 0x80) {
+            direction = 3;
+        } else if (D_8009C9D8[0] & 0x20) {
+            direction = 4;
+        }
+
+        held = ~D_8009EB5A & 0xF0;
+        if (held != D_800EA384) {
+            D_800EA384 = held;
+            D_800EA388 = 16;
+        } else if (--D_800EA388 == 0) {
+            D_800EA388 = 6;
+            D_1F8001FC |= held;
+        }
+
+        if (D_1F8001FC & 0x10) {
+            if (D_8009C866 > 0) {
+                D_8009C866--;
+                func_8001FFE8(8);
+            }
+        } else if (D_1F8001FC & 0x40) {
+            if (D_8009C866 < 16) {
+                D_8009C866++;
+                func_8001FFE8(8);
+            }
+        } else if (D_1F8001FC & 0x80) {
+            if (D_8009C864 > -8) {
+                D_8009C864--;
+                func_8001FFE8(8);
+            }
+        } else if (D_1F8001FC & 0x20) {
+            if (D_8009C864 < 8) {
+                D_8009C864++;
+                func_8001FFE8(8);
+            }
+        } else if (D_1F8001FC & 0x4000) {
+            func_800204E0(10, 10);
+            D_1F8001D4->unk4E = 0;
+            D_1F8001D4->unk4C = 1;
+        } else if (D_1F8001FC & 0x2000) {
+            D_8009C864 = D_800EA38C;
+            D_8009C866 = D_800EA390;
+            func_800204E0(27, 28);
+            D_1F8001D4->unk4E = 0;
+            D_1F8001D4->unk4C = 1;
+        }
+
+        D_8009D6BC = 256;
+        D_8009D6BE = 224;
+        D_8009E3CC = 256;
+        D_8009E3CE = 224;
+        D_8009D6B8 = D_8009C864;
+        D_8009D6BA = D_8009C866;
+        D_8009E3C8 = D_8009C864;
+        D_8009E3CA = D_8009C866;
+        func_8001F6D4();
+        break;
+    }
+    func_800E7F40(direction);
+    return 0;
+}
 
 /* Installs D_800E9C64 as the current handler table (D_8009C998). */
 void func_800E7D5C(void) {
@@ -473,5 +555,69 @@ void func_800E8E78(s32 start, s32 mode) {
     }
 }
 
-/* NONMATCHING notes: palette preview quad, 10/159 words differ in saved registers for the glyph and coordinate. */
-INCLUDE_ASM("asm/overlays/optsub00/nonmatchings/optsub00", func_800E90CC);
+typedef struct {
+    OptTag tag;
+    u8 r, g, b, code;
+    s16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
+    s16 x1, y1;
+    u8 u1, v1;
+    u16 tpage;
+    s16 x2, y2;
+    u8 u2, v2;
+    u16 pad2;
+    s16 x3, y3;
+    u8 u3, v3;
+    u16 pad3;
+} OptQuad;
+
+/* Draw one palette preview glyph with straight or curved horizontal spacing. */
+void func_800E90CC(s16 index, s16 coord, s16 step, u8 palette) {
+    s16 next = (coord + step) & 255;
+    s16 left, right;
+    u8 *font;
+    OptQuad *q;
+
+    if (next > 64 && next < 192) {
+        return;
+    }
+    font = D_800E9348;
+    if (step == -1) {
+        left = coord * font[index * 5 + 2] - func_8002299C(224, 90);
+        right = font[index * 5 + 2] + left;
+    } else {
+        left = -func_8002299C(coord & 255, 90);
+        right = -func_8002299C(next, 90);
+    }
+    func_800229CC(coord & 255, 255);
+
+    q = (OptQuad *)D_1F800164;
+    q->tag.len = 9;
+    q->code = 0x2C;
+    q->r = 128;
+    q->g = 128;
+    q->b = 128;
+    q->code &= 0xFD;
+    q->x0 = left + 160;
+    q->y0 = 168;
+    q->x1 = right + 160;
+    q->y1 = 168;
+    q->x2 = q->x0;
+    q->y2 = 168 + font[index * 5 + 3];
+    q->x3 = q->x1;
+    q->y3 = q->y2;
+    q->u0 = font[index * 5];
+    q->v0 = font[index * 5 + 1];
+    q->u1 = q->u0 + font[index * 5 + 2];
+    q->v1 = q->v0;
+    q->u2 = q->u0;
+    q->v2 = q->v0 + font[index * 5 + 3];
+    q->u3 = q->u1;
+    q->v3 = q->v2;
+    q->clut = ((palette + 480) << 6) | 0x15;
+    q->tpage = (GetGraphType() == 1 || GetGraphType() == 2) ? 0x86 : 0x26;
+    q->tag.addr = ((OptTag *)D_1F8001E0)->addr;
+    ((OptTag *)D_1F8001E0)->addr = (u32)q;
+    D_1F800164 += sizeof(*q);
+}

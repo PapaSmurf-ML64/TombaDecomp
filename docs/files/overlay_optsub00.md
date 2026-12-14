@@ -19,7 +19,7 @@ with func_800E7F74, text via func_800E8B6C, title bounce animation.
 | func_800E73C0 | asm | Positioned sprites, 119/129 words differ in the loop and stack frame. |
 | func_800E75CC | asm | Main task uses a jump table outside the source file. |
 | func_800E7960 | matched | page 1 task |
-| func_800E7A48 | asm | Screen-position task. |
+| func_800E7A48 | matched | Screen-position task. |
 | func_800E7D5C | matched | install handler table |
 | func_800E7D74 | matched | |
 | func_800E7DA4 | matched | reset title bounce |
@@ -36,7 +36,7 @@ with func_800E7F74, text via func_800E8B6C, title bounce animation.
 | func_800E8A24 | matched | Draw a signed offset. |
 | func_800E8B6C | asm | Glyph renderer uses a jump table outside the source file. |
 | func_800E8E78 | matched | Scan the palette preview and draw labels. |
-| func_800E90CC | asm | Preview quad, 10/159 words differ in register allocation. |
+| func_800E90CC | matched | Draw a palette preview quad. |
 
 ## Page 1 input and title update
 
@@ -55,6 +55,9 @@ last offset. Both paths draw the offset title layer and the fixed
 layer.
 
 ## Matching notes
+- In `func_800E90CC`, multiplying the coordinate by the glyph width
+  in that order and writing each top vertex's X and Y together
+  reproduces the register allocation and store order.
 - In `func_800E8E78`, initialize the signed halfword coordinate from
   the word argument after initializing the index. This reproduces
   the order of the prologue while keeping the coordinate signed.
@@ -114,6 +117,10 @@ Either exit clears task step `0x4E` and sets halfword `0x4C` to 1.
 Step 1 writes the resulting position and size (256 × 224) to
 both display rectangles before calling `func_8001F6D4`. Every
 step redraws page 2 with `func_800E7F40` and returns zero.
+Only step 1 sets the direction passed to the redraw. It uses
+the held buttons in `D_8009C9D8[0]` before processing repeats.
+On other steps the original passes through an incoming saved
+register, so the highlight is unspecified.
 
 ### Page 2 drawing
 
