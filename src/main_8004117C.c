@@ -42,14 +42,8 @@ void MulMatrix0(void *, void *, void *);
 void func_80026E48(void *, void *, void *, void *, s32);
 void SetSprt(void *);
 typedef struct {
-    u8 unk0[0x14];
-    s16 tpage;
-    u8 unk16[0x4A];
-} DrawEnvBuf; /* PsyQ DRAWENV (0x5C) plus slack */
-typedef struct {
     s16 x, y;
 } Pos16;
-void GetDrawEnv(void *);
 void func_8004E590(void *, s32, s32);
 void func_8004E714(void *, s32, s32);
 void func_8004E900(void *, s32, s32, s32);
@@ -82,9 +76,6 @@ u32 func_800505E8(void *, void *);
 #define A16(p, o) (*(u16 *)((u8 *)(p) + (o)))
 #define S16(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define PTR(p, o) (*(u8 **)((u8 *)(p) + (o)))
-typedef struct {
-    s16 x, y, w, h;
-} TileRect;
 typedef struct {
     u8 tag[3];
     u8 len;
@@ -836,9 +827,9 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004ED80);
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004EFA8);
 
 /* Allocate a DR_MODE primitive from the prim pool (D_1F800164), set tpage, link into OT slot z. */
-void func_8004F24C(s16 tpage, s32 z) {
+void func_8004F24C(s32 tpage, s32 z) {
     u8 *prim = D_1F800164;
-    SetDrawMode(prim, 0, 0, tpage, 0);
+    SetDrawMode(prim, 0, 0, (s16)tpage, 0);
     AddPrim(D_1F8001E0 + z * 4, prim);
     D_1F800164 += 0xC;
 }
@@ -846,8 +837,9 @@ void func_8004F24C(s16 tpage, s32 z) {
 /* Emits a semi-transparent SPRT for frame idx of sprite bank o+0x18 (table of 4-byte entries whose
  * +2 is the offset of a frame record: u,v at +0, clut at +2, w,h at +0xA/+0xB, s8 x/y offsets at
  * +0xE/+0xF) at (x, y) into OT slot 1. */
-void func_8004F2CC(u8 *o, s16 x, s16 y, u16 idx) {
+void func_8004F2CC(u8 *o, s32 px, s32 py, u16 idx) {
     SprtPrim *p;
+    s16 x = px, y = py;
     u8 *f;
     SprFrameRef *t = *(SprFrameRef **)(o + 0x18);
     t += idx;

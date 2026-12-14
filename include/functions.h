@@ -58,7 +58,11 @@ void func_80022618(Obj *obj, u16 i);
 void func_80028A74(u8, u8, u8, u8);
 void func_80110DA0(s32, s32, s32);
 void func_8004C258(void *w, s32 a, s32 b);
-void func_8004F24C(s16 tpage, s32 z);
+void GetDrawEnv(void *);
+void func_8004F2CC(u8 *o, s32 x, s32 y, u16 idx);
+void func_8004F3DC(u8 *o, s16 x, s16 y, u16 idx);
+void func_8004F510(TileRect *rect, u8 r, u8 g, u8 b);
+void func_8004F24C(s32 tpage, s32 z);
 void func_80025C14(void *a0, void *a1, void *a2);
 void func_80024AEC(void *dst);
 

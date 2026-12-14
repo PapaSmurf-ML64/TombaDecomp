@@ -6,7 +6,6 @@ extern void func_80029788(s32, s32, s32);
 extern void func_8001E31C(s32, s32);
 extern void func_80029A84(void);
 extern void func_800E92D4(s32, s32, s32, s32);
-extern u8 D_8009BCE8;
 extern u8 D_8009C1BD;
 extern u8 D_8009C216;
 extern s32 D_8007E868[];
