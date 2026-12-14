@@ -98,6 +98,19 @@ typedef struct {
     s32 t[3];
 } GteMatrix;
 
+typedef struct {
+    GteMatrix light;  /* 0x1F800118 */
+    GteMatrix color;  /* 0x1F800138 */
+    u8 back[4];         /* 0x1F800158 */
+    s16 ang[3];         /* 0x1F80015C */
+} GoverLight;
+
+extern GoverLight D_1F800118;
+extern FrameBuffer D_8009CA10[2];
+extern Blk32 D_1F8000F8;
+extern u8 D_8009C377;
+
+
 /* Scratchpad matrices: D_1F800000 scratch/local, D_1F800020 and
    D_1F800090 helpers, D_1F8000C0 the view (camera) matrix followed by
    the camera's 16.16 position/angle halves. */

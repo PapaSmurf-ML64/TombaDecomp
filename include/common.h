@@ -42,6 +42,15 @@ typedef struct {
     u8 unk8, unk9;
 } SprCell;
 
+/* Double-buffered frame: reverse ordering table + display/draw environments (0xD10 bytes). */
+typedef struct {
+    u32 ot[0x328];   /* 0x000: ordering table, 808 entries, cleared with ClearOTagR */
+    u8 disp[0x14];   /* 0xCA0: DISPENV */
+    u8 draw[0x5C];   /* 0xCB4: DRAWENV */
+} FrameBuffer;
+
+typedef struct { s32 w[8]; } Blk32;
+
 #include "obj.h"
 #include "functions.h"
 #include "globals.h"

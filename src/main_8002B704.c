@@ -315,7 +315,6 @@ void func_8002D714(void) {
     }
 }
 
-void SetGeomScreen(s32);
 extern void (*D_8007C5F0[])(u8 *);
 extern s16 D_1F800286;
 extern s32 D_1F800174, D_1F800178, D_1F80017C, D_1F800180, D_1F800184, D_1F8000E4;

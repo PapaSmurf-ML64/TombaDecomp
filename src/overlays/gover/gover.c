@@ -27,15 +27,7 @@ void func_800E73A4(void)
 }
 
 
-
-typedef struct {
-    GteMatrix light;  /* 0x1F800118 */
-    GteMatrix color;  /* 0x1F800138 */
-    u8 back[4];         /* 0x1F800158 */
-    s16 ang[3];         /* 0x1F80015C */
-} GoverLight;
 typedef struct { s32 x, y, z, pad; } GoverVec;
-extern GoverLight D_1F800118;
 extern void SetFarColor(s32, s32, s32);
 extern void SetBackColor(s32, s32, s32);
 extern void SetColorMatrix(void *);

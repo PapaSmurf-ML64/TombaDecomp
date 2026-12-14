@@ -5,8 +5,6 @@ extern Frame8 *D_8007B680[];
 extern u8 D_800A38B8[];
 extern void func_8002D784(u8 *);
 extern s32 func_80024EEC();
-typedef struct { s32 w[8]; } Blk32;
-extern Blk32 D_1F8000F8;
 extern u8 D_800B07CC[];
 extern u8 *D_8007C110[];
 extern s16 D_1F8000E6;
