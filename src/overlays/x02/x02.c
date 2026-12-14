@@ -99,9 +99,32 @@ void func_80115B0C(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: subtype animation and layer selection, 12/38 words differ in index registers and table-load scheduling. */
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80115C78);
+typedef struct {
+    void **anims;
+    s32 unk4;
+} X02AnimSet;
 
+extern X02AnimSet D_8011BA04[];
+extern void **D_8011BA4C;
+
+/* Select the subtype animation and set the layer for subtype 1. */
+void func_80115C78(Obj *obj, s16 animation, s16 frame) {
+    /* Separate calls let GCC merge the frame setup with each table lookup. */
+    if (obj->unk3 == 1) {
+        if ((u16)animation == 4) {
+            obj->unk1E = 5;
+            obj->unk24 = D_8011BA4C[0];
+            func_80022A24(obj, frame);
+        } else {
+            obj->unk1E = 2;
+            obj->unk24 = D_8011BA04[1].anims[animation];
+            func_80022A24(obj, frame);
+        }
+    } else {
+        obj->unk24 = D_8011BA04[obj->unk3].anims[animation];
+        func_80022A24(obj, frame);
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80115D10);
 
@@ -606,7 +629,6 @@ void func_80118340(Obj *obj) {
 }
 
 extern Obj *D_8009E694[];
-void func_80115C78(Obj *, s32, s32);
 
 /* Wait for the timer, then move vertically and signal the linked object. */
 static inline void update_progress_motion(Obj *obj) {
