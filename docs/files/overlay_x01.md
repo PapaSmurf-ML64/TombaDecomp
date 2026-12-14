@@ -59,10 +59,24 @@ Area overlay. Its own code is in `src/overlays/x01/x01.c`; the code shared by al
 | `func_80138E64` | Arm the area event when the player is near its target and presses the required input. |
 | `func_8011F30C` | Initialize the interaction and update it when progress permits. |
 | `func_80130284` | Advance the fall and enter the landing state on contact. |
+| `func_801205D8` | Spawn objects at the supplied position according to area and progress flags. |
+| `func_80123EE0`, `func_80127314` | Run the object-pair check and add a perpendicular check for nonzero subtypes. |
+| `func_80124BA0`, `func_801269B4` | Retry a failed pair check at a right angle for nonzero subtypes. The latter returns the result. |
+| `func_80135A94` | Spawn a type 0x16 object if its number is nonzero and its progress bit is clear. |
+| `func_80135C0C` | Spawn a type 0x16 object and select its model and animation by area. |
+| `func_80135D30` | Initialize the sprite when progress is 1 or 2. |
+| `func_801367F8` | Spawn a type 0x17 object in state 2 and copy the player facing bit. |
+| `func_80138DB8` | Spawn a type 0x16 target for the first input trigger. |
+| `func_80139410` | Attempt two spawns and link the second object to the first. |
 
 All other functions in this file are still `INCLUDE_ASM`.
 
 ## Input-triggered events
+
+`func_80138DB8` and `func_80139410` advance the trigger to state 1
+when progress permits, even if allocation fails. Otherwise they select
+state 3. The second initializer attempts both allocations independently.
+If only the second succeeds, its parent pointer is null.
 
 `func_80138E64` and `func_8013952C` check player position and mode on
 every call. Once those checks pass, an armed trigger returns 1 without
