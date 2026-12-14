@@ -13,7 +13,24 @@ context `D3Ctx`: unk12 column, unk16 row, unk48[] table pointers).
 | func_800E7B8C | asm | Saved menu settings, 31/73 words differ. |
 | func_800EB7DC | matched | Move through eight-entry pages using the global count. |
 | func_800EB964 | matched | Move through eight-entry pages using the supplied count. |
+| func_800E8D68 | matched | Draw enabled menu entries in two columns. |
+| func_800E8F5C | matched | Draw eight digit slots with leading zeros suppressed and submit translucent sprite parts. |
+| func_800E9858 | asm | Count and draw two totals. Loop register allocation differs in 161/195 words. |
+| func_800EA180 | matched | Draw current and total page numbers and fixed icons. |
+| func_800EA3A0 | matched | Draw the slot icon and the hundreds and tens places of a percentage. |
+| func_800EA54C | asm | Draw frame parts. The layer calculation moves outside the loop, with 73/125 words differing. |
 | others | asm | not attempted |
+
+## Menu display
+
+`func_800EA180` walks the records at `D_800FFA6C` until X is −1.
+Indices −1 and −2 select the tens and units of the page index plus one.
+Indices −3 and −4 do the same for the supplied total. Both numbers omit a
+zero tens digit. Other indices select icons from the context's fifth table.
+
+`func_800EA3A0` calculates the percentage from 60 minus the selected
+byte of `D_8009C104`. At 100 it draws a leading 1 and shifts the tens
+digit eight pixels to the right. The function ends after the tens digit.
 
 ## Cursor input
 
