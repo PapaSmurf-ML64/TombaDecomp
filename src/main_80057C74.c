@@ -24,13 +24,90 @@ INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_80058960);
 
 INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_80058E14);
 
-INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_800593EC);
+extern s16 D_8007EDA4[][2];
 
-/* NONMATCHING notes: box overlap test (a's point +E8/EA vs b's box +6C..72, push-out to D_1F8003BC); control flow matches with a goto-miss layout but abs()/temp register allocation (v1 copy into a2 before negu) never matched. */
-INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_80059514);
+/* Register a hit against the box shifted by the variant's X and Y offsets. */
+void func_800593EC(Obj *a, Obj *b) {
+    s16 dx, x, y, distance;
+    s16 offsetX, offsetY;
+    s16 unused[4]; /* Retain the original eight-byte frame. */
 
-/* NONMATCHING notes: identical copy of func_80059514; same problem. */
-INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_80059638);
+    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) > 90) {
+        return;
+    }
+    dx = *(s16 *)&a->padE4[4] - a->unk40->h.i;
+    offsetX = D_8007EDA4[b->unkC][0];
+    offsetY = D_8007EDA4[b->unkC][1];
+    distance = dx;
+    if (dx < 0) {
+        distance = -dx;
+    }
+    x = *(s16 *)&a->padE4[4] - (b->unk40->h.i + offsetX);
+    if (a->unk2E & 1) {
+        x += b->unk6C + distance;
+    } else {
+        x += b->unk6C;
+    }
+    if ((u16)x > b->unk6E + distance) {
+        return;
+    }
+    y = *(s16 *)&a->padE4[6] - (b->y.h.i + offsetY);
+    /* Reuse the displacement temporary for the vertical test to preserve register allocation. */
+    distance = b->unk70 + y;
+    if ((u16)distance > b->unk72) {
+        return;
+    }
+    a->unk9E = 3;
+    a->unk7E = 0;
+    a->unkB8 = offsetX;
+    a->unkBA = 0;
+    b->unk69 = 2;
+    D_1F80019E = 0;
+    D_1F8003C0 = b;
+}
+
+/* Check the contact point against the box and save the horizontal push-out on a hit. */
+inline s32 func_80059514(u8 *point, u8 *box) {
+    Obj *a = (Obj *)point;
+    Obj *b = (Obj *)box;
+    s16 dx, x, y, distance;
+
+    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) > 90) {
+        goto miss;
+    }
+    dx = *(s16 *)&a->padE4[4] - a->unk40->h.i;
+    distance = dx;
+    if (dx < 0) {
+        distance = -dx;
+    }
+    x = *(s16 *)&a->padE4[4] - b->unk40->h.i;
+    if (a->unk2E & 1) {
+        x += b->unk6C + distance;
+    } else {
+        x += b->unk6C;
+    }
+    if ((u16)x > b->unk6E + distance) {
+        goto miss;
+    }
+    y = *(s16 *)&a->padE4[6] - b->y.h.i;
+    /* Reuse the displacement temporary for the vertical test to preserve register allocation. */
+    distance = b->unk70 + y;
+    if ((u16)distance > b->unk72) {
+    miss:
+        return 0;
+    }
+    if (!(a->unk2E & 1)) {
+        D_1F8003BC = -b->unk6C;
+    } else {
+        D_1F8003BC = b->unk6E - b->unk6C;
+    }
+    return 1;
+}
+
+/* Second entry point for the same point-versus-box test. */
+s32 func_80059638(u8 *point, u8 *box) {
+    return func_80059514(point, box);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_8005975C);
 
