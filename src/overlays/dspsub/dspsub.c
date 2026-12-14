@@ -175,7 +175,6 @@ void func_800ED698(void) {
     }
 }
 
-extern u16 D_8009EB5A;
 extern s16 D_801102C8, D_801102D0;
 
 /* Move the menu position with a modifier or return the pressed direction. */

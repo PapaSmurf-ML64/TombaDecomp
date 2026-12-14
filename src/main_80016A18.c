@@ -3,8 +3,8 @@
 extern unsigned short D_8009EB5A, D_8009EB7C;
 extern short D_8009C940, D_8009EB52;
 
-extern unsigned char D_1F8001C4, D_1F8001C5, D_1F8001CC, D_1F8001CE, D_1F8001CF, D_1F8001D0, D_1F8001D1, D_1F8001D3, D_1F8003CC, D_1F8003D2, D_1F8003D3;
-extern short D_1F8001EE, D_1F8001F0, D_1F8001F2;
+extern unsigned char D_1F8001C4, D_1F8001C5, D_1F8001CF, D_1F8001D3, D_1F8003CC, D_1F8003D2, D_1F8003D3;
+extern short D_1F8001F2;
 extern volatile s16 D_1F8001F6;
 
 /* Thread slots are STask (include/globals.h): +0 state, +4 thread id, +8 sp, +C entry, +10 gp (probably). */
@@ -12,11 +12,8 @@ extern void ChangeTh(int);
 
 
 #define THREAD_SLOTS ((STask *)0x801FD800) /* fixed thread-slot table, no symbol in the original */
-extern void EnterCriticalSection(void);
-extern void ExitCriticalSection(void);
 extern int CloseTh(int);
 extern int OpenTh(void *, int, int);
-extern void DrawSync(int);
 extern int GetGp(void);
 extern void func_80017418(int *, int);
 extern void func_80017154();
@@ -30,7 +27,6 @@ extern void **D_1F800224, **D_1F800228, **D_1F80026C;
 extern void **D_1F800204, **D_1F800208, **D_1F80020C, **D_1F800210, **D_1F800214, **D_1F800218;
 extern void **D_1F800220, **D_1F80022C, **D_1F800230;
 extern short D_1F800236, D_1F800238, D_1F80023A, D_1F80023C, D_1F80023E, D_1F800240, D_1F800242, D_1F800244, D_1F80024A;
-extern volatile u16 D_1F8001E8;
 extern void **D_1F800264;
 extern short D_1F800252;
 extern void *D_800B0680[];
@@ -852,11 +848,9 @@ void func_80018E58(void)
 
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80018F04);
 
-extern s32 OpenEvent(u32 event, s32 spec, s32 mode, void (*callback)(void));
 extern void InitCARD(s32 mode);
 extern void StartCARD(void);
 extern void _bu_init(void);
-extern s32 EnableEvent(s32 event);
 
 extern s32 D_8009E474;
 extern s32 D_8009E478;
@@ -901,7 +895,6 @@ INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80019844);
 
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_800199B8);
 
-void SetDispMask(s32);
 void func_800223A0(s32);
 void func_800222B8(s32, s32);
 void func_8001F158(s16);

@@ -506,7 +506,6 @@ extern u8 *D_800FDCB4;
 extern void func_800EC8A4(Obj *obj);
 extern void func_800EBE5C(s32 layer, u8 *buf);
 extern void func_8001745C(u8 *buf, s32 x, s32 y, s32 w, s32 h);
-extern s32 DrawSync(s32 mode);
 
 /* NONMATCHING notes: map scroll update + rebuild both map layers; original keeps &D_1F800176 in a register (la + lh/lhu 0(v1)), GCC folds it to absolute and spills a dead var slot (frame 0x30 vs 0x28). */
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800ECA4C);

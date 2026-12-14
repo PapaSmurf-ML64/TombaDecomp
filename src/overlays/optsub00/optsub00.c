@@ -24,7 +24,6 @@ extern void func_800E82F4(void);
 extern void func_800E8570(s32 page);
 extern void func_800E8964(s16 x, s16 y, s32 idx);
 extern void func_800E8B6C(OptText *t, s32 a, s32 b, s32 c);
-extern void *D_8009C998;
 extern u8 D_800E9C64[];
 extern u8 D_800E9DD4[];
 extern s16 D_800EA36C;
@@ -99,7 +98,7 @@ INCLUDE_ASM("asm/overlays/optsub00/nonmatchings/optsub00", func_800E7A48);
 
 /* Installs D_800E9C64 as the current handler table (D_8009C998). */
 void func_800E7D5C(void) {
-    D_8009C998 = D_800E9C64;
+    D_8009C998[0] = D_800E9C64;
 }
 
 /* Calls func_800E73C0(D_800E9DD4, 0, 0, 1). */

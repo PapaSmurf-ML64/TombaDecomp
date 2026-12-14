@@ -41,6 +41,12 @@ extern void **D_1F800268;
 extern s16 D_1F8003BC;
 extern Obj *D_1F8003C0;
 extern s16 D_1F8001C6;
+extern u8 D_1F8001CC, D_1F8001CE, D_1F8001D0, D_1F8001D1;
+extern volatile u16 D_1F8001E8;
+extern u16 D_1F8001EE, D_1F8001F0;
+extern s32 D_1F80029C;
+extern u16 D_8009EB5A;
+extern void *D_8009C998[];
 extern u16 D_1F8001FC; /* buttons pressed */
 extern volatile u16 D_8009C9D8[]; /* held buttons, reloaded for each test */
 extern s16 D_8009C9DA, D_8009C9DE;

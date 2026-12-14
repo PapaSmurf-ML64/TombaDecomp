@@ -18,7 +18,6 @@ extern void bzero(void *, s32);
 extern void func_8003EF50(void *, void *);
 extern void func_80020180(s32, s32, s32);
 extern void func_800EDE44(void *, s32, s32);
-extern void func_8001E118(s32, s32, s32);
 extern s32 D_8009CA04;
 extern void func_80112AA4(Obj *);
 extern void func_800EBDD8(Obj *);
