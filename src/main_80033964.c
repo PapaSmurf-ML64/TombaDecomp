@@ -7,7 +7,6 @@ extern u8 *D_8009C974; /* current script bytecode */
 typedef struct { s16 vx, vy, vz, pad; } AgentC_SVECTOR;
 extern s32 RotTransPers(AgentC_SVECTOR *, s32 *, s32 *, s32 *);
 extern u8 *D_1F800354;
-extern void func_8003EF50(void *, void *);
 extern void func_80017498(void *, s32, s32, s32, s32);
 #define DECOMP_BUF ((void *)0x801FBE00) /* fixed scratch buffer for unpacked data, no symbol in the original */
 #define TEXLOAD_BUF ((void *)0x801FB000) /* fixed staging buffer for texture/CLUT loads, no symbol in the original */
@@ -338,7 +337,7 @@ s16 func_80036A28(Obj *obj) {
 extern s16 func_80044620(u8 *, s32, s32);
 extern void func_800EA35C(s32, s32, s32, s32);
 extern void func_800EEDE0(u8 *);
-extern u16 D_1F800282; /* ground attribute under the last tested point */
+extern volatile u16 D_1F800282; /* ground attribute under the last tested point */
 extern s32 D_800A5424;
 extern u16 D_8007D60C[];
 
@@ -461,7 +460,7 @@ extern s32 csqrt(s32);
 extern s32 abs(s32);
 
 /* Calculate the distance to the player in the horizontal and vertical plane. */
-s16 func_80038570(Obj *obj) {
+inline s16 func_80038570(Obj *obj) {
     s32 dx = obj->unk40->h.i - D_800A53D8[1];
     s32 dy;
     s32 horizontal;
@@ -507,23 +506,96 @@ void func_800385EC(u8 *o) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80038748);
+extern s32 D_800A53C8; /* player 0x30 */
+extern s32 D_800A53CC; /* player 0x34 */
+extern s32 D_8009BC9C;
+extern u8 D_800A5434;
+extern s16 D_800A544C, D_800A5412;
+
+/* Set the target position, distance and direction for the next motion phase. */
+void func_80038748(Obj *obj) {
+    D_8009B6A0[0xD] = 0;
+    func_8001FFE8(0x26);
+    D_800A5398.padC8[0] = 1; /* D_800A5460 */
+    D_800A5398.unk30 = obj->unk40->h.i;
+    D_800A5398.unk34 = obj->y.h.i + 4;
+    D_800A544C = func_80038570(obj);
+    if (!D_800A5434) {
+        D_800A544C -= 16;
+    }
+    if (D_800A544C < 40) {
+        D_800A544C = 40;
+    }
+    D_800A5412 = func_80036A28(obj);
+    obj->unk90 = (Obj *)D_8009BC9C;
+    obj->unk5 = 3;
+    obj->unk6 = 0;
+}
 
 extern u8 D_800A5436;
 extern s16 func_80045310(Obj *, s32, s32);
-extern void func_80038748(u8 *);
 
-/* NONMATCHING notes: thrown pickup landing/catch check (func_80044620 ground hit, 0x69 catch mark from ground bits 0x800/0x2, func_80045310 reach test by window byte 7, else func_80038748). GCC folds !(t&0x800)&&(t&2) into (t&0x802)==2 (original: two branches), and the nested-if form jump-threads past the second D_1F800282 read. */
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003887C);
+/* Handle landing and start the next phase if the reach check fails. */
+s32 func_8003887C(Obj *obj) {
+    s16 reached;
+    u16 ground;
+    u16 terrain;
+    s32 type;
+
+    if (obj->unk0 == 1 && func_80044620((u8 *)obj, obj->unk40->h.i, obj->y.h.i)) {
+        obj->unk0 = 2;
+        obj->unkA5 = 0;
+        obj->unk69 = 0;
+        if (!D_800A5436) {
+            ground = D_1F800282;
+            if (!(ground & 0x800)) {
+                if (ground & 2) {
+                    obj->unk69 = 1;
+                }
+            }
+        }
+        terrain = D_1F800282;
+        type = (terrain >> 5) & 15;
+        if (!(terrain & 0x3000) && type < 4 && type != 0) {
+            func_800EA35C(obj->unk40->h.i, obj->y.h.i, obj->unk44->h.i, (u8)obj->unk2E);
+        }
+        func_800224FC(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+        func_8001FFE8(5);
+        *(s16 *)obj->padA8 = 0x4FF;
+    }
+    if (obj->unk69 && D_800A5436 != 4 && D_800A5436 != 7) {
+        reached = 0;
+        switch ((s8)D_8009B698[7]) {
+        case 0:
+        case 2:
+            if (func_80045310(&D_800A5398, (s16)(D_800A53D8[1] + 16), (s16)(D_800A53AE + D_800A5408))) {
+                obj->unk69 = 0;
+                reached++;
+            }
+            break;
+        case 1:
+        case 3:
+            if (func_80045310(&D_800A5398, (s16)(D_800A53D8[1] - 16), (s16)(D_800A53AE + D_800A5408))) {
+                obj->unk69 = 0;
+                reached++;
+            }
+            break;
+        }
+        if (!reached) {
+            func_80038748(obj);
+            return 1;
+        }
+    } else {
+        obj->unk69 = 0;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80038AC0);
 
-extern s32 D_800A53C8; /* player 0x30 (x, 16.16?) */
-extern s32 D_800A53CC; /* player 0x34 */
 extern s32 D_800A5420; /* player 0x88 */
 extern u8 D_800A539D;  /* player unk5 (mode) */
 extern u8 D_800A545E;
-extern s32 D_8009BC9C;
 
 /* Probably "ride a moving platform": follow the linked object at 0x90
    (its unk40->unk2 / pos.y, +8 for type 2), moving self and the player by
@@ -906,6 +978,7 @@ void func_8003B5A4(void) {
     }
 }
 
+/* NONMATCHING notes: variable assignment, GCC folds the source index into the opcode address, 1/45 words differ. */
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003B5D8);
 
 /* Swap the two indexed script variables and advance past both operands. */

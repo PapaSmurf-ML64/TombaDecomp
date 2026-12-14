@@ -87,6 +87,7 @@ s32 ClearImage(TileRect *, s32, s32, s32);
 void PutDispEnv(void *);
 void PutDrawEnv(void *);
 void SetDefDispEnv(void *, s32, s32, s32, s32);
+void func_8003EF50(void *, void *);
 void func_8003FDD4(Obj *obj);
 void SetSprt(void *);
 void SetSemiTrans(void *, s32);
