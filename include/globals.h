@@ -160,6 +160,7 @@ extern s16 D_800A5432; /* D_800A5398 + 0x9A */
 /* Player object (0x178 bytes; the shared Obj layout covers its first 0xF8). */
 extern Obj D_800A5398;
 extern u8 D_8009BCE8;
+extern u16 D_8009BCEA;
 extern Obj *D_8009BCB4;
 
 #endif

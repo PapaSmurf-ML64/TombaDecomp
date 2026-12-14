@@ -331,7 +331,6 @@ void func_8011CF94(void) {
 }
 
 extern Obj *D_8009E454;
-extern u16 D_8009BCEA;
 extern u8 D_8009C12B, D_8009C62A;
 
 /* Select the object's starting state from the current area and progress. */
@@ -510,7 +509,6 @@ void func_8011E7C4(Obj *obj, Obj *other) {
     }
 }
 
-extern void func_800505B0(u8 *, u8);
 
 /* Start the contact reaction when the objects overlap and contact is enabled. */
 void func_8011E858(Obj *obj, Obj *other) {
@@ -590,7 +588,6 @@ void func_8011EE24(Obj *obj, Obj *other) {
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011EF08);
 
 extern s32 func_80050FE0(u8 *, u8 *);
-extern void func_800505B0(u8 *, u8);
 extern u8 D_1F8001A4;
 
 /* Start the hit reaction when neither the object nor scratch state blocks it. */

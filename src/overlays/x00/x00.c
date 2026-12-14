@@ -760,7 +760,6 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80121A74);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80121C00);
 
-extern u16 D_8009BCEA;
 extern u8 D_8009C10D;
 
 /* Set the timer when the area and progress conditions hold. */
@@ -918,7 +917,6 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_801245FC);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_801248A0);
 
-extern void func_800505B0(u8 *, u8);
 
 /* Set the contact reaction according to the object mode and hit result. */
 void func_80124B38(Obj *obj, Obj *other) {

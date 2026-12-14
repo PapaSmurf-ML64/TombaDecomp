@@ -482,7 +482,6 @@ INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011B91C);
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011BA78);
 
 s32 func_80050FE0(u8 *, u8 *);
-void func_800505B0(u8 *, u8);
 extern u8 D_1F8001A4;
 
 /* Start the hit reaction and orient the first object toward the second. */
