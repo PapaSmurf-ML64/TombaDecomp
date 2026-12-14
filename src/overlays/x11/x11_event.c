@@ -216,7 +216,46 @@ void func_80117EAC(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x11/nonmatchings/x11_event", func_80118094);
+/* Play messages 4 and 5, then wait 360 updates before releasing the player. */
+void func_80118094(Obj *obj) {
+    SPos pos;
+
+    switch (obj->unk6) {
+    case 0:
+        if (obj->unk68) {
+            x11StartDialogue(obj, &pos);
+            obj->unk90 = func_800307AC(2, 4, &pos);
+            obj->unk6++;
+        }
+        break;
+    case 1:
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            pos = *(SPos *)&obj->x;
+            obj->unk90 = func_800307AC(2, 5, &pos);
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk24 = D_80118F0C[obj->unk3].anims[0];
+            func_800229FC(obj);
+            func_8001E220(0x4F, 0, 0);
+            obj->unk20 = 360;
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        if (--obj->unk20 == 0) {
+            obj->unk6++;
+        }
+        break;
+    case 4:
+        x11EndDialogue(obj);
+        break;
+    }
+}
 
 /* Run the interaction for message 5. */
 void func_80118300(Obj *obj) {

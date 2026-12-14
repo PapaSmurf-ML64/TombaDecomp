@@ -91,6 +91,8 @@ void func_8003FDD4(Obj *obj);
 void SetSprt(void *);
 void SetSemiTrans(void *, s32);
 void AddPrim(void *, void *);
+s32 SquareRoot0(s32);
+s32 ratan2(s32, s32);
 void ClearOTagR(void *, s32);
 void SetGeomScreen(s32);
 void func_80024B3C(u8 *);

@@ -109,6 +109,7 @@ INCLUDE_ASM("asm/overlays/x11/nonmatchings/x11", func_80115724);
 
 INCLUDE_ASM("asm/overlays/x11/nonmatchings/x11", func_801159D8);
 
+/* NONMATCHING: model file base reloads and workspace stores differ, 109/141 words. */
 INCLUDE_ASM("asm/overlays/x11/nonmatchings/x11", func_80115C74);
 
 /* Launch the item and update its arc for 60 active frames. */

@@ -14,6 +14,7 @@ Area overlay. Its own code is in `src/overlays/x11/x11.c` and `src/overlays/x11/
 | `func_80117AA0` | Consume pending event 60 and select state 5, or run message 16 when no event is pending. |
 | `func_80117CC4` | Run message 17. |
 | `func_80117EAC` | Run message 18. |
+| `func_80118094` | Run messages 4 and 5, start a cue, then release the player after 360 updates. |
 | `func_80118300` | Run message 5. |
 | `func_80118A48` | Set bounds, animation and palette by subtype, then advance the state. |
 | `func_80118C0C` | Initialize via `func_80118A48`, update via `func_80118764`, advance state 2, or release in state 3. |
@@ -27,7 +28,7 @@ Area overlay. Its own code is in `src/overlays/x11/x11.c` and `src/overlays/x11/
 | `func_80115EA8` | Launch the item and advance its arc for 60 active frames. |
 | `func_801184E8` | Start the contact interaction, count the first contact and restore facing. |
 
-Eleven routines remain as `INCLUDE_ASM`. Nine now own their jump tables.
+Ten routines remain as `INCLUDE_ASM`. Nine jump tables now belong to their dispatch routines.
 Refresh generated files with `python3 tools/sync_overlay_src.py x11`.
 
 Probably: the event code starts at `func_801163DC`. Its first jump table
