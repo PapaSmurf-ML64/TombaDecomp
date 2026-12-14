@@ -136,11 +136,34 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_800233B8);
 /* NONMATCHING notes: flag test D_8009BCFC[stage remap 0x10->7,0x11->0xC][n/32] & 1<<(n%32); 4/29: target loads stage into v1 then copies to a0. */
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80023608);
 
+/* NONMATCHING: same flag mapping as func_80023608. Keeping the original
+   stage in $3 schedules its load before the bit computation (3/30). */
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002367C);
 
+/* NONMATCHING: same index as func_80023794. Testing the flag directly
+   with base + index * 4 + 0x232 reverses one addition's operands (1/40). */
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_800236F4);
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80023794);
+/* Set a flag after summing the area counts of earlier stages. */
+void func_80023794(s32 n) {
+    s32 i;
+    s32 index = 0;
+    u8 *base;
+    s32 bit;
+    u32 *flags;
+
+    for (i = 0; i < D_8009BCC8; i++) {
+        index += (u16)D_8007B294[i];
+    }
+    base = (u8 *)&D_8009BCCA;
+    index += *(u16 *)base;
+    if (n >= 32) {
+        index++;
+    }
+    bit = n % 32;
+    flags = (u32 *)(base + 0x232);
+    flags[index] |= (1U << bit);
+}
 
 /* Insertion sort of n u32 values (ascending). */
 void func_80023840(s32 n, u32 *a)
@@ -402,7 +425,38 @@ s16 func_80028794(u8 *p, s16 mode)
     return v;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_800287F8);
+/* Convert a controller axis to a magnitude and return its direction mask.
+   The caller supplies axis 0 or 1. The signed casts share the widened sample. */
+s16 func_800287F8(u8 *axis, s16 vertical) {
+    u8 raw = *axis;
+    s16 low, high, result;
+
+    switch (vertical) {
+    case 0:
+        low = 0x80;
+        high = 0x20;
+        break;
+    case 1:
+        low = 0x10;
+        high = 0x40;
+        break;
+    }
+    *axis = 0;
+    if ((u32)((s16)raw - 80) < 96) {
+        return 0;
+    }
+    if ((u16)((s16)raw - 48) < 160) {
+        *axis = 1;
+        result = (u16)((s16)raw - 48) < 80 ? low : high;
+    } else if ((u16)((s16)raw - 16) < 224) {
+        *axis = 2;
+        result = (u16)((s16)raw - 16) < 112 ? low : high;
+    } else {
+        *axis = 3;
+        result = raw < 128 ? low : high;
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_800288C4);
 
@@ -411,9 +465,21 @@ typedef struct {
 } PadSetup;
 extern PadSetup D_80010368;
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80028A74);
-
 extern u16 D_8009C978;
+
+/* Start a timed controller output when enabled and idle. */
+void func_80028A74(u8 port, u8 first, u8 second, u8 duration) {
+    PadSetup setup = D_80010368; /* Preserve the unused setup copy. */
+    u32 buffer = (u32)&D_8009C978;
+
+    if (*(u16 *)&D_8009C97A && !D_8009C97E && !*(u16 *)&D_8009C97C) {
+        D_8009C97D = second;
+        D_8009C97C = first;
+        func_80068E5C(port, (u8 *)(buffer + 4), 2);
+        D_8009C97F = duration;
+        D_8009C97E = 1;
+    }
+}
 
 /* Advance the controller output handshake and count down its duration. */
 void func_80028B34(void) {
@@ -510,6 +576,8 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80029788);
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80029944);
 
+/* NONMATCHING: holding the final counter byte in $2 leaves only the
+   register used for the last mirror store different (1/39). */
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80029A84);
 
 extern u8 D_8009C3E7, D_8009C3E8, D_8009BCD9, D_8009BCD8;
@@ -765,4 +833,6 @@ s32 func_8002B664(u8 *a)
     return 1;
 }
 
+/* NONMATCHING: clamp D_1F8000F2 + D_1F8000E6 to signed bounds at 0x30 and
+   0x32 by adjusting the offset. Local s16 limits produced redundant loads. */
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002B6A8);
