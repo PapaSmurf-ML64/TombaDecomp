@@ -6,7 +6,7 @@ The overlay loads at `0x800E7388` and compiles the
 `0x80113D98`.
 
 The local code in `src/overlays/x13/x13.c` begins at `0x80115304`.
-Eight of the 13 local routines match. The tail data begins at
+Twelve of the 13 local routines match. The tail data begins at
 `0x80117448`, after the glyph helper.
 
 Probably: `x13_display.c` begins at `func_80116330`. Its first table,
@@ -15,14 +15,14 @@ source boundary is inferred from the grouping of display routines.
 
 | Function | Status | Purpose |
 |---|---|---|
-| `func_80115304` | Assembly | Dispatch the area-zero state update. |
+| `func_80115304` | MATCH | Dispatch the area-zero state update. |
 | `func_80115584` | MATCH | Copy and clamp the player coordinates. |
 | `func_80115620` | MATCH | Run the area-zero update or clamp player coordinates. |
-| `func_801156E8` | Assembly | Update player and object motion. |
+| `func_801156E8` | MATCH | Update player and object motion. |
 | `func_80115A30` | MATCH | Resolve a header-relative data pointer. |
-| `func_80115A48` | Assembly | Update a camera-relative sprite. |
+| `func_80115A48` | MATCH | Update a camera-relative sprite. |
 | `func_8011602C` | Assembly | Select setup by subtype and update the object. |
-| `func_80116330` | Assembly | Dispatch the object lifecycle. |
+| `func_80116330` | MATCH | Dispatch the object lifecycle. |
 | `func_80116D04` | MATCH | Draw four sprite lists and four rows of numbers. |
 | `func_80116E9C` | MATCH | Submit an 8 × 16 sprite to ordering-table entry 5. |
 | `func_80116F60` | MATCH | Draw a decimal number. |
@@ -104,6 +104,9 @@ shared return path.
 It reads the word at offset 4 of its second argument as a
 relative offset from that argument and stores the resolved
 pointer at offset 4 of its first argument.
+
+The remaining mismatch is in subtype 1 of `func_8011602C`. Register
+allocation for the size and activation constants differs in four words.
 
 `func_8011602C` dispatches on object byte 4 using a switch.
 State 0 selects setup by

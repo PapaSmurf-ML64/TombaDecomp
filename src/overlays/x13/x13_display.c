@@ -1,6 +1,304 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/overlays/x13/nonmatchings/x13_display", func_80116330);
+typedef struct {
+    s16 op, arg;
+} X13Command;
+
+extern X13Command *D_8011754C[];
+extern s16 D_80117550[], D_80117552[];
+extern u32 D_8009BCD0;
+extern u16 D_8009C642;
+extern s32 D_80119C74, D_80119C78, D_80119C7C, D_80119C80;
+extern u8 D_8001F1C0[];
+void func_80116D04(s32, s32, s32, s32);
+
+/* Dispatch script records, including the progress display and its messages. */
+void func_80116330(Obj *obj) {
+    u8 state = obj->unk4;
+    X13Command *cmd;
+    /* Share a base register for the player and its X coordinate in command 9. */
+    void *player;
+    s32 i;
+    s16 *x;
+    u16 pos;
+    /* Retain the original frame size. */
+    u8 pad[16];
+
+    switch (state) {
+    case 0:
+        /* Scalar stores keep the script indices ahead of the state change. */
+        *(s16 *)&obj->unkB4 = 0;
+        *(s16 *)&obj->unkB6 = 0;
+        obj->unk0 = 2;
+        *(u16 *)&obj->unk20 = 0;
+        D_8009C3F0 = 0;
+        obj->unk5 = 0;
+        obj->unk4++;
+        break;
+    case 1:
+        cmd = D_8011754C[obj->unkB4];
+        cmd += obj->unkB6;
+        player = &D_800A5398;
+        switch (cmd->op) {
+        case 0:
+            D_1F8001D4->unk4A = 2;
+            D_1F8001D4->unk4C = 0;
+            D_1F8001D4->unk4E = 0;
+            break;
+        case 1:
+            D_8009C3F0 = cmd->arg;
+            /* Share the script increment with the final display state. */
+            goto advance;
+        case 2:
+            if (!obj->unk20) {
+                obj->unk20 = cmd->arg;
+            } else if (!--obj->unk20) {
+                obj->unk5 = 0;
+                obj->unkB6++;
+            }
+            break;
+        case 3:
+            switch (obj->unk5) {
+            case 0:
+                if (*(u16 *)&((Obj *)player)->unk4 == 0x6505) {
+                    D_8009BCA2 = 1;
+                    D_8009BCA7 = 1;
+                    obj->unk20 = 1;
+                    obj->unk5++;
+                }
+                break;
+            case 1:
+                if (!--obj->unk20) {
+                    D_800A5398.unk4 = 5;
+                    D_800A5398.unk5 = 0x64;
+                    D_800A5398.unk6 = 0;
+                    D_800A53C6 = 1;
+                    func_800EDDDC(player, 0, 0);
+                    obj->unk5 = 0;
+                    obj->unkB6++;
+                }
+                break;
+            }
+            break;
+        case 4:
+            i = (D_8009C3F0 & 15) * 2;
+            obj->unk90 = func_80030734(2, cmd->arg, D_80117550[i], D_80117552[i]);
+            obj->unkB6++;
+            break;
+        case 5:
+            if (obj->unk90->unk4 >= 2) {
+                obj->unk90->unk4++;
+                obj->unkB6++;
+            }
+            break;
+        case 6:
+            func_8001E220(cmd->arg, 0, 0);
+            obj->unkB6++;
+            break;
+        case 7:
+            func_8001E31C(cmd->arg, 0);
+            obj->unkB6++;
+            break;
+        case 9:
+            player = &D_800A53AA;
+            pos = *(s16 *)player;
+            D_8009BCA0.unk3D = 3;
+            *(s16 *)player = pos + 1;
+            goto advance;
+        case 10:
+            x = &D_800A53AA;
+            (*x)++;
+            if (D_8009BCA0.unk3D == 1) {
+                D_800A5398.unk4 = 5;
+                D_800A5398.unk5 = 0x40;
+                D_800A5398.unk6 = 0;
+                D_800A5398.unk1 = 0;
+                obj->unkB6++;
+            }
+            break;
+        case 11:
+            D_8009BCA0.unk3D = 4;
+            obj->unkB6++;
+            break;
+        case 12:
+            if (!D_8009BCA0.unk3D) {
+                obj->unkB6++;
+            }
+            break;
+        case 13:
+            D_1F8001CC = 1;
+            D_1F8001CD = 20;
+            D_1F8001C6 = 2;
+            func_80020C00(0);
+            func_80017154(1, D_8001F1C0);
+            obj->unkB6++;
+            break;
+        case 14:
+            func_8002065C();
+            obj->unkB6++;
+            break;
+        case 15:
+            switch (obj->unk5) {
+            case 0:
+                D_800A53C6 = 0;
+                func_800EDDDC(player, 1, 0);
+                obj->unk5++;
+                break;
+            case 1:
+                x = &D_800A53AA;
+                if (++*x >= 261) {
+                    D_800A53C6 = 1;
+                    func_800EDDDC(player, 0, 0);
+                    obj->unk5 = 0;
+                    obj->unkB6++;
+                }
+                break;
+            }
+            break;
+        case 16:
+            switch (obj->unk5) {
+            case 0:
+                D_800A53C6 = 0;
+                func_800EDDDC(player, 1, 0);
+                obj->unk5++;
+                break;
+            case 1:
+                x = &D_800A53AA;
+                if (++*x >= 331) {
+                    obj->unk5 = 0;
+                    obj->unkB6++;
+                }
+                break;
+            }
+            break;
+        case 17:
+            switch (obj->unk5) {
+            case 0:
+                D_80119C74 = D_8009BCD0 / 216000 % 1000;
+                D_80119C78 = D_8009BCD0 / 3600 % 60;
+                D_80119C7C = 0;
+                for (i = 0; i < 256; i++) {
+                    if (i != 18 && D_8009C10C[i]) {
+                        D_80119C7C++;
+                    }
+                }
+                D_80119C80 = 0;
+                for (i = 0; i < 256; i++) {
+                    if (i != 18 && D_8009C10C[i] == 0xFF) {
+                        D_80119C80++;
+                    }
+                }
+                obj->unk5++;
+                /* Fall through. */
+            case 1:
+                func_80116D04(D_80119C74, D_80119C78, D_80119C7C, D_80119C80);
+                if (D_1F8001FC & 0x6008) {
+                    if (D_8009C1B0 == 0xFF && D_8009C133 == 0xFF && D_8009C642 && D_8009C173 == 0xFF) {
+                        D_8009BCA0.unk3D = 3;
+                        obj->unk5 = 11;
+                    } else {
+                        obj->unk20 = 1;
+                        obj->unk5++;
+                    }
+                }
+                break;
+            case 2:
+                if (D_8009C1B0 != 0xFF) {
+                    obj->unk90 = func_80030734(3, 0, 160, 160);
+                    obj->unk20 = 360;
+                    obj->unk5++;
+                } else {
+                    obj->unk5 = 4;
+                }
+                break;
+            case 3:
+                if (!--obj->unk20 || obj->unk90->unk7 == 1) {
+                    if (D_8009C133 == 0xFF && D_8009C642 && D_8009C173 == 0xFF) {
+                        obj->unk20 = 1;
+                        obj->unk5 = 9;
+                    } else {
+                        obj->unk90->unk4 = 3;
+                        obj->unk5++;
+                    }
+                }
+                break;
+            case 4:
+                if (D_8009C133 != 0xFF) {
+                    obj->unk90 = func_80030734(3, 1, 160, 160);
+                    obj->unk20 = 360;
+                    obj->unk5++;
+                } else {
+                    obj->unk5 = 6;
+                }
+                break;
+            case 5:
+                if (!--obj->unk20 || obj->unk90->unk7 == 1) {
+                    if (D_8009C642 && D_8009C173 == 0xFF) {
+                        obj->unk20 = 1;
+                        obj->unk5 = 9;
+                    } else {
+                        obj->unk90->unk4 = 3;
+                        obj->unk5++;
+                    }
+                }
+                break;
+            case 6:
+                if (!D_8009C642) {
+                    obj->unk90 = func_80030734(3, 2, 160, 160);
+                    obj->unk20 = 360;
+                    obj->unk5++;
+                } else {
+                    obj->unk5 = 8;
+                }
+                break;
+            case 7:
+                if (!--obj->unk20 || obj->unk90->unk7 == 1) {
+                    if (D_8009C173 != 0xFF) {
+                        obj->unk90->unk4 = 3;
+                        obj->unk5++;
+                    } else {
+                        obj->unk20 = 1;
+                        obj->unk5 = 9;
+                    }
+                }
+                break;
+            case 8:
+                if (D_8009C173 != 0xFF) {
+                    obj->unk90 = func_80030734(3, 3, 160, 160);
+                    obj->unk20 = 360;
+                } else {
+                    obj->unk20 = 1;
+                }
+                obj->unk5++;
+                break;
+            case 9:
+                if (!--obj->unk20 || obj->unk90->unk7 == 1) {
+                    obj->unk90->unk7 = 1;
+                    D_8009BCA0.unk3D = 3;
+                    obj->unk5++;
+                }
+                break;
+            case 11:
+                func_80116D04(D_80119C74, D_80119C78, D_80119C7C, D_80119C80);
+                /* Fall through. */
+            case 10:
+                if (D_8009BCA0.unk3D == 1) {
+                advance:
+                    obj->unkB6++;
+                }
+                break;
+            }
+            break;
+        }
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 typedef struct {
     s16 x, y;
