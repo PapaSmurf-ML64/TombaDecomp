@@ -6,6 +6,8 @@ layout as dspsub3, see `D3Ctx`).
 ## Functions
 | func | status | notes |
 |---|---|---|
+| func_800E7B1C | nonmatching | Restore indexed or fallback player settings. |
+| func_800E7C34 | nonmatching | Restore the counter pairs and player settings. |
 | func_800E8E10 | matched | Draw enabled entries in two columns. |
 | func_800E9004 | matched | Draw up to eight digits and the translucent sprite parts. |
 | func_800EA228 | matched | Draw the current and total page numbers along with fixed icons. |
@@ -15,6 +17,8 @@ layout as dspsub3, see `D3Ctx`).
 | func_800EBCE0 | matched | Navigate a list using the global count. |
 | func_800EBE68 | matched | Navigate a list using the supplied count. |
 | func_800EBFC8 | matched | Navigate the progress list in full pages. |
+| func_800ECF9C | matched | Reserve a menu text list and resolve its first command. |
+| func_800ED494 | nonmatching | Place the menu object at the midpoint of two area points. |
 | func_800ED698 | matched | Create menu objects from the eight placement lists whose corresponding flags are zero. |
 | func_800ED7CC | matched | Move the menu position with a modifier or return the pressed direction. |
 | func_800EEE28 | matched | Scan all 256 entries and return the last qualifying index plus one, with a minimum of 1. |
@@ -77,3 +81,12 @@ index the flag table at `D_8009C10B`. Each nonzero flag replaces
 the saved index with the current position in `D_801074A8`.
 The saved index starts at zero, so the return value is 1 both
 when no entry qualifies and when only the first entry qualifies.
+
+## Menu text list
+
+`func_800ECF9C` reserves the first of four lists whose count is −1.
+It returns null when all four lists are occupied. On success the routine
+sets up the object at `D_801093D0` with a 256 by 48 text window. It
+uses the group offset and message number to select an index, then
+reloads the bank pointer to resolve the command stream. This follows
+the same table layout as `func_80030800` in the main executable.
