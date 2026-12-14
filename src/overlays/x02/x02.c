@@ -176,7 +176,8 @@ void func_80116804(Obj *obj) {
     }
 }
 
-extern u8 D_800A539C, D_800A5399, D_800A539D;
+extern u8 D_800A539C, D_800A5399, D_800A539D, D_800A539E;
+extern u16 D_800A544A;
 /* Keep the scene flag and reset writes in the original order. */
 extern volatile u8 D_8009BCDD;
 extern u8 D_8009BCA4;
@@ -274,20 +275,272 @@ void func_80116994(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80116C44);
+extern u8 D_8009C435;
+extern u16 D_8011BA50[];
+extern s16 D_8011BA90[];
+
+/* Check the transition bounds while the area is active. */
+static inline s32 x02InRange(Obj *obj) {
+    if (!D_8009BCA2) {
+        return 0;
+    }
+    if ((u16)(obj->unk40->h.i - D_1F800176) > 300) {
+        return 0;
+    }
+    return (u16)(D_1F800186 - (obj->y.h.i + 16)) <= 200;
+}
+
+/* Initialize the transition objects and update either the parent or a scaled child. */
+void func_80116C44(Obj *obj) {
+    s16 rect[4];
+    Obj *parent;
+    s32 initial, scale, x, y;
+
+    switch (obj->unk4) {
+    case 0:
+        if (!D_8009C435 || (D_8009C62B & 1)) {
+            obj->unk4 = 3;
+            break;
+        }
+        obj->unk4++;
+        obj->unkA = 19;
+        obj->unk6A = 0;
+        obj->unk0 = 2;
+        if (!obj->unkC) {
+            rect[0] = 128;
+            rect[1] = 508;
+            rect[2] = 16;
+            rect[3] = 2;
+            LoadImage(rect, D_8011BA50);
+            obj->unk6C = 24;
+            obj->unk6E = 48;
+            obj->unk70 = 24;
+            obj->unk72 = 50;
+        } else {
+            obj->unk6C = 10;
+            obj->unk6E = 20;
+            obj->unk70 = 14;
+            obj->unk72 = 54;
+        }
+        obj->unk84 = 0;
+        initial = D_8011BA90[obj->unkC];
+        /* Keep both writes before the progress flag read. */
+        *(volatile s32 *)&obj->unk8C = 0;
+        *(volatile s32 *)&obj->unk88 = initial;
+        if (!D_8009C277) {
+            obj->unk5 = 0;
+            scale = 2048;
+        } else {
+            if (!obj->unkC) {
+                obj->unk5 = 2;
+                obj->unk0 = 1;
+            } else {
+                obj->unk5 = 1;
+                obj->unk0 = 2;
+            }
+            scale = 4096;
+        }
+        obj->unk74 = scale;
+        obj->unk76 = scale;
+        obj->unk78 = scale;
+        break;
+    case 1:
+        if (obj->unkC) {
+            parent = obj->unk90;
+            if (!parent->unk1) {
+                break;
+            }
+            /* Reload the stored scale for both position offsets. */
+            *(volatile s16 *)&obj->unk74 = parent->unk74;
+            obj->unk76 = parent->unk76;
+            obj->unk78 = parent->unk78;
+            x = ((Fix32 *)&obj->unk30)->h.i * obj->unk74;
+            y = ((Fix32 *)&obj->unk34)->h.i * obj->unk74;
+            obj->unk40->w = parent->unk40->w + (x << 4);
+            obj->y.w = parent->y.w + (y << 4);
+            obj->unk1 = 1;
+            func_80018C8C(obj);
+            switch (obj->unk5) {
+            case 0:
+                if (obj->unk6A) {
+                    obj->unk5++;
+                }
+                break;
+            case 1:
+                if (obj->unkC == 2) {
+                    if ((obj->unk88 -= 32) < -1592) {
+                        obj->unk88 = -1592;
+                        obj->unk5++;
+                    }
+                } else if ((obj->unk88 += 32) > 1592) {
+                    obj->unk88 = 1592;
+                    obj->unk5++;
+                }
+                break;
+            case 2:
+                obj->unk0 = 1;
+                break;
+            }
+        } else {
+            func_80022E44(obj);
+            switch (obj->unk5) {
+            case 0:
+                if (x02InRange(obj)) {
+                    obj->unk5++;
+                }
+                break;
+            case 1:
+                func_80116804(obj);
+                break;
+            case 2:
+                func_80116994(obj);
+                break;
+            }
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 /* Change the starting frame when the requested animation changes. */
-void func_8011703C(Obj *obj, s16 animation, s16 frame) {
-    if (animation != obj->unkD2) {
+inline void func_8011703C(Obj *obj, s16 animation, s16 frame) {
+    /* Keep the inlined animation check after the player state stores. */
+    if (animation != *(volatile u16 *)&obj->unkD2) {
         obj->unk24 = D_8011BAA0[obj->unk3].anims[animation];
         func_80022A24(obj, frame);
         obj->unkD2 = animation;
     }
 }
 
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_801170C0);
+extern u8 D_8009C1AC;
 
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80117378);
+/* Save the position and lock player control for the interaction. */
+static inline void x02BeginInteraction(Obj *obj, SPos *pos) {
+    *pos = *(SPos *)&obj->x;
+    D_8009BCAA = 1;
+    D_8009BCA7 = 1;
+    D_8009C618 = 2;
+    D_800A539C = 5;
+    D_800A539D = 0;
+    D_800A539E = 0;
+    func_8011703C(obj, 0, 0);
+}
+
+/* Restore facing before resetting player and object states. */
+static inline void x02EndInteraction(Obj *obj) {
+    D_8009BCAA = 0;
+    D_8009BCA7 = 0;
+    D_800A544A = 0;
+    {
+        s16 facing = *(s16 *)obj->padBC;
+        D_1F8001C6 = 0;
+        *(volatile u16 *)&obj->unk2E = facing;
+    }
+    D_800A539C = 1;
+    D_800A539D = 0;
+    D_800A539E = 0;
+    obj->unk68 = 0;
+    obj->unk5 = 0;
+    obj->unk6 = 0;
+}
+
+/* Choose the interaction by progress and trigger event 0xA0 when enabled. */
+void func_801170C0(Obj *obj) {
+    SPos pos;
+
+    switch (obj->unk6) {
+    case 0:
+        if (obj->unk68) {
+            x02BeginInteraction(obj, &pos);
+            {
+                u8 facing = obj->unk68;
+                *(s16 *)obj->padBC = obj->unk2E;
+                /* Keep the facing write before the progress check. */
+                *(volatile u16 *)&obj->unk2E = facing & 1;
+            }
+            if (D_8009C1A9 == 0xFF) {
+                obj->unk90 = func_800307AC(7, 11, &pos);
+            } else {
+                obj->unk90 = func_800307AC(7, 6, &pos);
+            }
+            obj->unk6++;
+        }
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            func_8011703C(obj, 0, 0);
+            D_800A544A = 0;
+            /* Keep the timer write after clearing D_800A544A. */
+            *(volatile s16 *)&obj->unk20 = 4;
+            if (!D_8009C1AC) {
+                func_8001E220(0xA0, 0, 0);
+                obj->unk20 = 200;
+            }
+            obj->unk6 = 2;
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        if (--obj->unk20) {
+            obj->unk6 = 9;
+        }
+        break;
+    case 9:
+        x02EndInteraction(obj);
+        break;
+    }
+}
+
+/* Spawn a random interaction and restore player control when it finishes. */
+void func_80117378(Obj *obj) {
+    SPos pos;
+
+    switch (obj->unk6) {
+    case 0:
+        if (obj->unk68) {
+            x02BeginInteraction(obj, &pos);
+            {
+                u8 facing = obj->unk68;
+                *(s16 *)obj->padBC = obj->unk2E;
+                obj->unk2E = facing & 1;
+            }
+            switch (func_80022570() & 3) {
+            case 0:
+            case 1:
+                obj->unk90 = func_800307AC(3, 0, &pos);
+                break;
+            case 2:
+                obj->unk90 = func_800307AC(3, 1, &pos);
+                break;
+            case 3:
+                obj->unk90 = func_800307AC(3, 2, &pos);
+                break;
+            }
+            obj->unk6++;
+        }
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            func_8011703C(obj, 0, 0);
+            D_800A544A = 0;
+            /* Keep the timer write after clearing D_800A544A. */
+            *(volatile s16 *)&obj->unk20 = 4;
+            obj->unk6 = 9;
+        }
+        break;
+    case 9:
+        x02EndInteraction(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_801175FC);
 
@@ -431,7 +684,6 @@ void func_80118A60(void) {
     spawn_progress_object();
 }
 
-extern u16 D_800A544A;
 
 /* Lock player control for the progress event, then restore it after the timer. */
 void func_80118AD8(Obj *obj) {

@@ -14,6 +14,9 @@ Area overlay. Its own code is in `src/overlays/x02/x02.c`; the code shared by al
 | `func_8011B814` | Dispatch the event or update the player flags while X is between 146 and 177 inclusive. |
 | `func_801166F0` | Check player overlap while the event is active and the player can interact. |
 | `func_80116994` | Start the area transition on contact and advance its timed phases. |
+| `func_80116C44` | Initialize the transition objects, run the parent transition and move the children using the parent’s scale. |
+| `func_801170C0` | Select interaction 6 or 11 by progress, then conditionally trigger event 0xA0. |
+| `func_80117378` | Choose interaction 0, 1 or 2 at random and restore player control when the interaction finishes. |
 | `func_8011703C` | Change the animation and starting frame when needed. |
 | `func_80118340` | Start the subtype animation and advance once the event flag changes. |
 | `func_801183D8` | Wait for the timer, then move vertically and signal the linked object. |
@@ -92,3 +95,13 @@ routine starts at `0x80115D10`.
 
 The jump tables for `func_8011592C`, `func_80118680`, `func_801187FC`
 and `func_80118D6C` reside in the separate x02 data segment.
+
+## Interaction cleanup
+
+Both interaction routines save the facing value in the halfword at
+offset 0xBC, lock control and reset the animation. When the spawned
+object reaches state 2, they advance it to state 3. In
+`func_801170C0`, step 2 advances to cleanup when the decremented
+timer is **nonzero**. With either starting value (4 or 200), this
+happens on the first decrement. In `func_80117378`, step 1 goes
+directly to cleanup. Step 9 restores facing and clears both substates.
