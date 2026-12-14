@@ -6,7 +6,10 @@ Area overlay. Its own code is in `src/overlays/x16/x16.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_8011585C` | Check whether the player overlaps the object. |
 | `func_80115970` | Run a timed transition and activate two linked objects. |
+| `func_80115B00` | Handle contact and start the transition to stage 14, area 2. |
+| `func_80115DB0` | Initialize the linked parts, update their positions and dispatch transitions. |
 | `func_801161A8` | Return immediately. |
 | `func_801161B0` | Set the player mode or adjust the player coordinate by one. |
 | `func_80116240` | Set the object's state to 3. |
@@ -20,18 +23,32 @@ Area overlay. Its own code is in `src/overlays/x16/x16.c`; the code shared by al
 | `func_8011674C` | Set the object's state to 3. |
 | `func_80116758` | Initialize, advance or release the object. |
 | `func_801167F0` | Advance state and clear both substates. |
+| `func_801169CC` | Lock the player for the timed event, then restore the player state. |
+| `func_80116B00` | Advance the event when the player is in range and a trigger is active. |
+| `func_80116BC0` | Dispatch the range-gated event substates. |
 | `func_80116CE8` | Set the object's state to 3. |
+| `func_80116CF4` | Initialize and dispatch the range-gated event, then release its object. |
+| `func_80116E90` | Start the contact animation and restore the player state. |
 | `func_80117084` | Limit the player value and activate the object's substate when triggered. |
 | `func_801170D0` | Check the trigger or run the active substate. |
 | `func_80117154` | Load the subtype collision box, model, and animation, then advance the state. |
-| `func_801169CC` | Lock the player for the timed event, then restore the player state. |
-| `func_80116B00` | Advance the event when the player is in range and a trigger is active. |
+| `func_801172B0` | Initialize, activate or release the contact object. |
+| `func_801173C4` | Start the directional animation when its index changes. |
 | `func_80117B74` | Consume the event flag or respond to the object contact flag. |
+| `func_80117BE8` | Dispatch the progress-filtered contact substates. |
 | `func_80117CC4` | Initialize the subtype and close the object when its progress flag is set. |
 | `func_80117E38` | Initialize, dispatch the event substates, advance, or release the object. |
-| `func_80116CF4` | Initialize and dispatch the range-gated event, then release its object. |
 
-All other functions in this file are still `INCLUDE_ASM`.
+Five routines remain as `INCLUDE_ASM`. Their jump tables belong to the
+separate overlay data segment.
+
+| Routine | Jump tables |
+|---|---|
+| `func_801152D8` | `jtbl_801151F8`, `jtbl_80115218` |
+| `func_80115620` | `jtbl_80115230` |
+| `func_80116808` | `jtbl_80115244` |
+| `func_8011744C` | `jtbl_80115284` |
+| `func_801177A8` | `jtbl_801152AC` |
 
 ## Range-gated event
 
