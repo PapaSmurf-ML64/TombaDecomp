@@ -251,31 +251,38 @@ void func_80116444(Obj *obj) {
     }
 }
 
-typedef struct {
-    s16 flags;
-    u16 facing;
-    u16 variant;
-    s16 anim, frame, unkA, unkC;
-    u16 unkE;
-    s16 unk10;
-    s16 x, y, z;
-    s16 subtype, slot;
-} X18Spawn;
+static inline void set_spawn_position(Obj *child, SpawnRecord *entry) {
+    child->unk2E = entry->facing;
+    child->unk3 = entry->subtype;
+    child->unkC = entry->unk1A;
+    child->x.h.i = entry->x;
+    child->y.h.i = entry->y;
+    child->z.h.i = entry->z;
+}
 
-extern X18Spawn *D_8011986C;
+/* Copy the extended record fields. */
+static inline void set_spawn_parameters(Obj *child, SpawnRecord *entry) {
+    child->unkB4 = entry->variant;
+    child->unkB8 = entry->unk10;
+    child->unkBA = entry->unk0E;
+    child->unk74 = entry->unk06;
+    child->unk76 = entry->unk08;
+    child->unk78 = entry->unk0A;
+    child->unk7A = entry->unk0C;
+}
 
-/* Spawn each object in the list and link type 0x32 objects to the parent. */
+extern SpawnRecord *D_8011986C;
+
+/* Spawn the list and close selected children based on progress flags. */
 void func_801164FC(Obj *parent) {
-    X18Spawn *list = D_8011986C;
-    X18Spawn *entry;
+    SpawnRecord *list = D_8011986C;
+    SpawnRecord *entry;
     Obj *obj;
     s16 i = 0;
-    /* Preserve the index computation across the failed allocation branch,
-       and keep the constant and flag base in saved registers. */
-    register s16 next __asm__("$2");
-    register u32 one __asm__("$21");
-    register u8 *flags __asm__("$20");
+    u32 one;
+    u8 *flags;
 
+    /* Check the sentinel before GCC reserves the flag base and constant. */
     entry = list;
     if (entry->flags == 0xFF) {
         return;
@@ -283,42 +290,24 @@ void func_801164FC(Obj *parent) {
     one = 1;
     flags = &D_8009C1A9;
 
-    do {
+    for (; entry->flags != 0xFF; entry = &list[++i]) {
         /* Test the type bit with a fresh load after the sentinel check. */
         if (*(volatile u16 *)&entry->flags & 0x80) {
             obj = func_80018474();
-            next = i + 1;
-            if (!obj) {
-                goto advance;
+            if (obj) {
+                obj->unk2 = 0x1A;
+                obj->unk0 = one;
+                obj->unkA = 0x10;
+                set_spawn_position(obj, entry);
             }
-            obj->unk2 = 0x1A;
-            obj->unk0 = one;
-            obj->unkA = 0x10;
-            obj->unk2E = entry->facing;
-            obj->unk3 = entry->subtype;
-            obj->unkC = entry->slot;
-            obj->x.h.i = entry->x;
-            obj->y.h.i = entry->y;
-            obj->z.h.i = entry->z;
         } else {
             obj = func_80018354();
             if (obj) {
                 obj->unk0 = 3;
                 obj->unk2 = 0x32;
                 obj->unkA = 0;
-                obj->unk2E = entry->facing;
-                obj->unk3 = entry->subtype;
-                obj->unkC = entry->slot;
-                obj->x.h.i = entry->x;
-                obj->y.h.i = entry->y;
-                obj->z.h.i = entry->z;
-                obj->unkB4 = entry->variant;
-                obj->unkB8 = entry->unk10;
-                obj->unkBA = entry->unkE;
-                obj->unk74 = entry->anim;
-                obj->unk76 = entry->frame;
-                obj->unk78 = entry->unkA;
-                obj->unk7A = entry->unkC;
+                set_spawn_position(obj, entry);
+                set_spawn_parameters(obj, entry);
                 obj->unk90 = parent;
             }
             /* The original checks the new slot even if allocation failed. */
@@ -331,11 +320,7 @@ void func_801164FC(Obj *parent) {
                 }
             }
         }
-        next = i + 1;
-    advance:
-        i = next;
-        entry = &list[next];
-    } while (entry->flags != 0xFF);
+    }
 }
 
 /* Return immediately. */
@@ -365,12 +350,12 @@ void func_8011673C(Obj *obj) {
     }
 }
 
-extern X18Spawn *D_801198A8;
+extern SpawnRecord *D_801198A8;
 
 /* Spawn type-0x32 actors and attach the unflagged entries to the parent task. */
 void func_801167D4(Obj *parent) {
-    X18Spawn *list = D_801198A8;
-    X18Spawn *entry;
+    SpawnRecord *list = D_801198A8;
+    SpawnRecord *entry;
     Obj *obj;
     s16 i;
 
@@ -382,12 +367,7 @@ void func_801167D4(Obj *parent) {
                 obj->unk0 = 1;
                 obj->unk2 = 0x32;
                 obj->unkA = 0x10;
-                obj->unk2E = entry->facing;
-                obj->unk3 = entry->subtype;
-                obj->unkC = entry->slot;
-                obj->x.h.i = entry->x;
-                obj->y.h.i = entry->y;
-                obj->z.h.i = entry->z;
+                set_spawn_position(obj, entry);
             }
         } else {
             obj = func_80018354();
@@ -395,19 +375,8 @@ void func_801167D4(Obj *parent) {
                 obj->unk0 = 3;
                 obj->unk2 = 0x32;
                 obj->unkA = 0;
-                obj->unk2E = entry->facing;
-                obj->unk3 = entry->subtype;
-                obj->unkC = entry->slot;
-                obj->x.h.i = entry->x;
-                obj->y.h.i = entry->y;
-                obj->z.h.i = entry->z;
-                obj->unkB4 = entry->variant;
-                obj->unkB8 = entry->unk10;
-                obj->unkBA = entry->unkE;
-                obj->unk74 = entry->anim;
-                obj->unk76 = entry->frame;
-                obj->unk78 = entry->unkA;
-                obj->unk7A = entry->unkC;
+                set_spawn_position(obj, entry);
+                set_spawn_parameters(obj, entry);
                 obj->unk90 = parent;
             }
         }
