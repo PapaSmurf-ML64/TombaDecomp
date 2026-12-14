@@ -27,8 +27,15 @@ Area overlay. Its own code is in `src/overlays/x11/x11.c` and `src/overlays/x11/
 | `func_801154CC` | Configure four sprite subtypes and apply camera offsets except for subtype 1. |
 | `func_80115EA8` | Launch the item and advance its arc for 60 active frames. |
 | `func_801184E8` | Start the contact interaction, count the first contact and restore facing. |
+| `func_80115724` | Coordinate model changes and leftward motion with the event state. |
+| `func_801163DC` | Run messages 6 through 10, waiting for the other object between messages. |
+| `func_801168B0` | Consume event 65 or start message 10 near the player. |
+| `func_80116B2C` | Run messages 7, 8 and 20, then jump and move left. |
+| `func_80116F84` | Run messages 0 through 2. Later updates pass the local position without initializing it. |
+| `func_801175F4` | Run messages 13 through 15, waiting 360 updates after the first. |
+| `func_80118764` | Select an interaction by subtype and progress, then update the animation. |
 
-Ten routines remain as `INCLUDE_ASM`. Nine jump tables now belong to their dispatch routines.
+Three routines remain as `INCLUDE_ASM`. Nine jump tables now belong to their dispatch routines.
 Refresh generated files with `python3 tools/sync_overlay_src.py x11`.
 
 Probably: the event code starts at `func_801163DC`. Its first jump table
@@ -36,8 +43,9 @@ needs a separate rodata alignment base at `jtbl_80115254`. The precise
 source boundary is inferred.
 
 In `func_80116064` the compiler reverses the model base and
-state reads. In `func_801168B0` the event and player flag accesses change
-the order of later stores.
+state reads. In `func_801159D8` the target model pointer loads and workspace
+registers differ. `func_80115C74` also differs in model loading and workspace
+stores. All event routines match.
 
 ## Task lifecycle
 
