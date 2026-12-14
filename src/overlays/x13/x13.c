@@ -429,5 +429,105 @@ void func_80115A48(Obj *obj) {
     }
 }
 
-/* NONMATCHING: subtype 1 size and activation constants use different registers, 4/193 words differ. */
-INCLUDE_ASM("asm/overlays/x13/nonmatchings/x13", func_8011602C);
+extern u8 D_800B07D0[], D_800B07D4[];
+extern void *D_8013A420, *D_80134090, *D_80131064;
+
+static inline void setup_item(Obj *obj, s16 resource, u16 clut, void **animation) {
+    obj->unkD = 1;
+    obj->unk1E = resource;
+    obj->unk8 = clut;
+    obj->unk24 = *animation;
+    obj->unk3C = D_1F8002C8[3];
+}
+
+/* Set up the item by subtype and update the stage counters on collection. */
+void func_8011602C(Obj *obj) {
+    s32 slot;
+
+    switch (obj->unk4) {
+    case 0:
+        switch (obj->unk3) {
+        case 0: {
+            u8 *pending = &D_8009BCA8;
+
+            if (*pending) {
+                if (D_8009BCA9 == 0x7E) {
+                    *pending = 0;
+                    /* Scalar stores keep the bounds ahead of the activation flag. */
+                    *(s16 *)((u8 *)obj + 0x6C) = 8;
+                    *(s16 *)((u8 *)obj + 0x6E) = 16;
+                    *(s16 *)((u8 *)obj + 0x70) = 8;
+                    *(s16 *)((u8 *)obj + 0x72) = 16;
+                    obj->unk0 = 1;
+                    obj->unk69 = 0;
+                    obj->unkA = 0;
+                    switch (D_8009BCC8) {
+                    case 0:
+                        setup_item(obj, 6, 0x7C0F, &D_8013A420);
+                        break;
+                    case 4:
+                        setup_item(obj, 9, 0x7A0E, &D_80134090);
+                        break;
+                    case 10:
+                        setup_item(obj, 12, 0x7ACC, &D_80131064);
+                        break;
+                    }
+                    func_800229FC(obj);
+                    obj->unk4++;
+                }
+            } else {
+                obj->unk0 = 2;
+            }
+            break;
+        }
+        case 1: {
+            /* Reuse the width register for the activation flag after both stores. */
+            register s32 width asm("v1") = 8;
+
+            *(s16 *)((u8 *)obj + 0x6C) = width;
+            *(s16 *)((u8 *)obj + 0x70) = width;
+            obj->unk0 = 1;
+            obj->unk69 = 0;
+            obj->unkA = 0;
+            obj->unk6E = 16;
+            obj->unk72 = 16;
+            setup_item(obj, 6, 0x7C0F, &D_8013A420);
+            func_800229FC(obj);
+            break;
+        }
+        }
+        break;
+    case 1:
+        if (func_80022E44(obj)) {
+            func_80022A50(obj);
+        }
+        break;
+    case 2:
+        if (!obj->unk3) {
+            func_8001E31C(0x77, 0);
+            /* The original leaves slot unset outside these four stages. */
+            switch (D_8009BCC8) {
+            case 0:
+                slot = 0;
+                break;
+            case 10:
+                slot = 2;
+                break;
+            case 4:
+            case 12:
+                slot = 1;
+                break;
+            }
+            D_8009C100[slot] = 9;
+            D_8009C104[slot] = 60;
+            D_800B07CC[slot] = 60;
+            D_800B07D4[slot] = 1;
+            D_800B07D0[slot] = 30;
+            obj->unk4++;
+        }
+        /* Fall through. */
+    case 3:
+        func_8001887C(obj);
+        break;
+    }
+}
