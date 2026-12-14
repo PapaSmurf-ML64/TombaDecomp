@@ -22,14 +22,24 @@ Area overlay. Its own code is in `src/overlays/x11/x11.c`; the code shared by al
 | `func_80118E60` | Return immediately. |
 | `func_80118E68` | Set the object's state to 3. |
 | `func_80118E74` | Initialize the task, advance its closing state, or free it. |
+| `func_80115310` | Run the current callback and choose the area exit from player coordinates. |
+| `func_801154CC` | Configure four sprite subtypes and apply camera offsets except for subtype 1. |
+| `func_80115EA8` | Launch the item and advance its arc for 60 active frames. |
+| `func_801184E8` | Start the contact interaction, count the first contact and restore facing. |
 
-All other functions in this file are still `INCLUDE_ASM`.
+Eleven routines remain as `INCLUDE_ASM`. Nine use jump tables in a separate
+data segment. In `func_80116064` the compiler reverses the model base and
+state reads. In `func_801168B0` the event and player flag accesses change
+the order of later stores.
 
 ## Task lifecycle
 
 `func_80118E74` uses `unk4` as the task state. In state 0 it calls
 the initializer at `func_80118CBC` and increments the state byte
 after the call. The initializer skips entries when allocation fails.
+Checking for an empty list before setting up the flag pointer and
+advancing the index in a `for` loop lets the compiler allocate the
+registers using ordinary local variables.
 
 State 1 is idle. State 2 sets the state to 3, which is also the state
 assigned directly by `func_80118E68`. On a state-3 update,

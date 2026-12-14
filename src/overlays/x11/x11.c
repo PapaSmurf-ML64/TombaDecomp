@@ -3,9 +3,109 @@
 
 extern SBoxAttr D_80118F0C[];
 
-INCLUDE_ASM("asm/overlays/x11/nonmatchings/x11", func_80115310);
+/* Run the area callback and select exits from the player coordinates. */
+void func_80115310(Obj *obj) {
+    u8 state = obj->unk5;
 
-INCLUDE_ASM("asm/overlays/x11/nonmatchings/x11", func_801154CC);
+    switch (state) {
+    case 0:
+        if (D_8009BCA2 != 0) {
+            obj->unk5 = state + 1;
+        }
+        ((Fix32 *)obj->unk38)->h.i = 0;
+        func_8002A334(obj);
+        break;
+    case 1: {
+        s32 area;
+
+        D_8007C5D4[obj->unk3](obj);
+        area = D_8009BCA0.unk2A;
+        if (area == state) {
+            goto area1;
+        }
+        if (area == 2) {
+            goto area2;
+        }
+        break;
+    area1:
+        /* Read scratchpad X again for the second exit check. */
+        if (*(s16 *)0x1F80016A < 20 && D_1F80016E >= -59) {
+            goto first_exit;
+        }
+        if (D_1F80016A >= 291 && D_1F80016E >= -59 && D_1F800172 >= 91) {
+            func_80029BD8((u8 *)obj, 1, 1);
+        }
+        break;
+    area2:
+        if (D_1F80016A < 103 && D_1F80016E >= -59) {
+        first_exit:
+            func_80029BD8((u8 *)obj, 1, 0);
+        }
+        break;
+    }
+    case 2:
+        func_8002CFF4(obj);
+        break;
+    }
+}
+
+extern void *D_8011B5DC[], *D_8011B5E8[];
+
+static inline void set_sprite(Obj *obj, u8 flags, s16 depth, s8 priority, void **anims) {
+    obj->unkD = flags;
+    obj->unk1E = 4;
+    obj->z.h.i = depth;
+    obj->unkF = priority;
+    obj->unk24 = anims[obj->unkC];
+}
+
+/* Configure the sprite by subtype and apply camera offsets except for subtype 1. */
+void func_801154CC(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        obj->unk4++;
+        obj->unk2E = 1;
+        obj->unk8 = GetClut(128, 511);
+        obj->unkA = 7;
+        obj->unk30 = obj->x.h.i;
+        obj->unk34 = obj->y.h.i;
+        switch (obj->unk3) {
+        case 0:
+            set_sprite(obj, 1, 200, 2, D_8011B5DC);
+            break;
+        case 1:
+            set_sprite(obj, 0x81, 100, 10, D_8011B5DC);
+            break;
+        case 2:
+            set_sprite(obj, 1, 100, 50, D_8011B5DC);
+            break;
+        case 3:
+            set_sprite(obj, 1, 100, -10, D_8011B5E8);
+            break;
+        }
+        obj->unk3C = *(s32 *)0x1F8002D4;
+        func_800229FC(obj);
+        break;
+    case 1:
+        if (obj->unk3 != state) {
+            obj->unk1 = 1;
+            /* Store X before reading the Y offset. */
+            *(s16 *)((u8 *)obj + 0x12) = obj->unk30 - D_1F800176;
+            obj->y.h.i = obj->unk34 - D_1F800186;
+            func_80018C40(obj);
+            func_80022A50(obj);
+        }
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x11/nonmatchings/x11", func_80115724);
 
@@ -13,8 +113,57 @@ INCLUDE_ASM("asm/overlays/x11/nonmatchings/x11", func_801159D8);
 
 INCLUDE_ASM("asm/overlays/x11/nonmatchings/x11", func_80115C74);
 
-INCLUDE_ASM("asm/overlays/x11/nonmatchings/x11", func_80115EA8);
+/* Launch the item and update its arc for 60 active frames. */
+void func_80115EA8(Obj *obj) {
+    u8 state = obj->unk4;
 
+    switch (state) {
+    case 0:
+        func_8003FDD4(obj);
+        obj->unk80 = -128;
+        obj->unk82 = 213;
+        obj->unk30 = 60 * 65536;
+        obj->unk34 = -80 * 65536;
+        obj->unk38 = 0;
+        obj->unk40->w = obj->unk30;
+        obj->y.w = obj->unk34;
+        obj->unk44->w = obj->unk38;
+        obj->unk7E = -1280;
+        obj->unk20 = 60;
+        obj->unkA = 0;
+        obj->unkF = 0;
+        obj->unk0 = 4;
+        obj->unk4++;
+        break;
+    case 1:
+        if (func_80022E44(obj)) {
+            obj->unk30 += obj->unk80 * 256;
+            obj->unk34 += obj->unk82 * 256;
+            obj->unk34 += obj->unk7E * 256;
+            obj->unk40->w = obj->unk30;
+            obj->y.w = obj->unk34;
+            obj->unk44->w = obj->unk38;
+            if (obj->unk7E < 2048) {
+                obj->unk7E += 40;
+            }
+            if (obj->unk7E > 0) {
+                obj->unk0 = 1;
+            }
+            if (--obj->unk20 == 0) {
+                obj->unk4++;
+            }
+        }
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_8001887C(obj);
+        break;
+    }
+}
+
+/* NONMATCHING: model base and state reads trade places, 2 of 80 words differ. */
 INCLUDE_ASM("asm/overlays/x11/nonmatchings/x11", func_80116064);
 
 extern void *D_8011B750[];
@@ -90,6 +239,7 @@ void func_801162F8(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x11/nonmatchings/x11", func_801163DC);
 
+/* NONMATCHING: event and player flag addressing shifts the later stores, 92 of 161 words differ. */
 INCLUDE_ASM("asm/overlays/x11/nonmatchings/x11", func_801168B0);
 
 INCLUDE_ASM("asm/overlays/x11/nonmatchings/x11", func_80116B2C);
@@ -324,7 +474,66 @@ void func_80118300(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x11/nonmatchings/x11", func_801184E8);
+extern u8 D_8009C347;
+
+/* Start the interaction, count the first contact and restore facing on cleanup. */
+void func_801184E8(Obj *obj) {
+    SPos pos;
+
+    switch (obj->unk6) {
+    case 0:
+        if (obj->unk68) {
+            pos = *(SPos *)&obj->x;
+            D_8009C618 = 2;
+            D_8009BCA0.unkA = 1;
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            obj->unk24 = D_80118F0C[obj->unk3].anims[0];
+            func_800229FC(obj);
+            *(u16 *)obj->padBC = obj->unk2E;
+            obj->unk2E = obj->unk68 & 1;
+            /* Keep the pointer store before the flag check. */
+            *(Obj *volatile *)&obj->unk90 = func_800307AC(3, 21, &pos);
+            if (!D_8009C347) {
+                D_8009C347 = 1;
+                D_8009C35F++;
+            }
+            func_80031124(D_8009C35F + 0x32, 2);
+            obj->unk6++;
+        }
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk24 = D_80118F0C[obj->unk3].anims[0];
+            func_800229FC(obj);
+            D_800A5398.unkB2 = 0;
+            obj->unk20 = 4;
+            obj->unk6 = 2;
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        if (--obj->unk20 != 0) {
+            obj->unk6 = 9;
+        }
+        break;
+    case 9:
+        D_8009BCA0.unkA = 0;
+        D_800A5398.unkB2 = 0;
+        obj->unk2E = *(u16 *)obj->padBC;
+        D_1F8001C6 = 0;
+        D_800A5398.unk4 = 1;
+        D_800A5398.unk5 = 0;
+        D_800A5398.unk6 = 0;
+        obj->unk68 = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x11/nonmatchings/x11", func_80118764);
 
@@ -395,10 +604,8 @@ void func_80118CBC(Obj *parent) {
     SpawnRecord *entry;
     Obj *obj;
     s16 i = 0;
-    /* Keep the index step across the allocation check and hoist the common type. */
-    register s16 next __asm__("$2");
-    register u32 type __asm__("$21");
-    register u8 *flags __asm__("$20");
+    u32 type;
+    u8 *flags;
 
     entry = list;
     if (entry->flags == 0xFF) {
@@ -406,9 +613,8 @@ void func_80118CBC(Obj *parent) {
     }
     type = 3;
     flags = &D_8009C1A9;
-    do {
+    for (; entry->flags != 0xFF; entry = &list[++i]) {
         obj = func_80018354();
-        next = i + 1;
         if (obj) {
             obj->unk0 = type;
             obj->unk2 = 0x32;
@@ -435,11 +641,8 @@ void func_80118CBC(Obj *parent) {
                     obj->unk4 = 2;
                 }
             }
-            next = i + 1;
         }
-        i = next;
-        entry = &list[next];
-    } while (entry->flags != 0xFF);
+    }
 }
 
 /* Return immediately. */
