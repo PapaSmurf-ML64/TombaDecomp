@@ -155,6 +155,7 @@ INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80116464);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011662C);
 
+/* NONMATCHING notes: GCC fills the allocation branch delay slot and shifts the remaining stores (20/26 words differ). */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80116778);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_801167E0);
@@ -679,9 +680,50 @@ INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011C840);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011C914);
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011C948);
+extern s16 D_800A38E4, D_800A38E6;
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011CA00);
+/* Clamp the active coordinate at the outer bounds or probe 16 units ahead. */
+s32 func_8011C948(Obj *obj) {
+    s32 offset;
+
+    if (obj->unk7A & 1) {
+        offset = -16;
+        if (obj->unk40->h.i < D_800A38E4 - 144) {
+            obj->unk40->h.i = D_800A38E4 - 144;
+            return 1;
+        }
+    } else {
+        offset = 16;
+        if (obj->unk40->h.i > D_800A38E6 + 144) {
+            obj->unk40->h.i = D_800A38E6 + 144;
+            return 1;
+        }
+    }
+    return func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i, obj->unk7A) != 0;
+}
+
+/* Clamp at the outer bounds, probe ahead, then check 18 units below the object. */
+s32 func_8011CA00(Obj *obj) {
+    s32 offset;
+
+    if (obj->unk2E & 1) {
+        offset = -16;
+        if (obj->unk40->h.i < D_800A38E4 - 144) {
+            obj->unk40->h.i = D_800A38E4 - 144;
+            return 1;
+        }
+    } else {
+        offset = 16;
+        if (obj->unk40->h.i > D_800A38E6 + 144) {
+            obj->unk40->h.i = D_800A38E6 + 144;
+            return 1;
+        }
+    }
+    if (!func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i, obj->unk2E & 1)) {
+        return func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 18) != 0;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011CAF4);
 
@@ -894,9 +936,51 @@ INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80123814);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80123B8C);
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80123C60);
+/* Clamp at the outer bounds or probe eight units in the direction of travel. */
+s32 func_80123C60(Obj *obj) {
+    s32 offset;
+    s32 facing;
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80123D14);
+    if (obj->unk80 < 0) {
+        offset = -8;
+        facing = 1;
+        if (obj->unk40->h.i < D_800A38E4 - 152) {
+            obj->unk40->h.i = D_800A38E4 - 152;
+            return 1;
+        }
+    } else {
+        offset = 8;
+        facing = 0;
+        if (obj->unk40->h.i > D_800A38E6 + 152) {
+            obj->unk40->h.i = D_800A38E6 + 152;
+            return 1;
+        }
+    }
+    return func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i, facing) != 0;
+}
+
+extern u8 D_80125A3C[], D_80125A4C[];
+
+/* Test a square centered on the camera. */
+static inline s32 inCameraRange(Obj *obj, s32 radius) {
+    s32 width = 2 * radius;
+
+    if ((u16)(obj->unk40->h.i - D_1F80016A + radius) > width) {
+        return 0;
+    }
+    return (u16)(obj->y.h.i - D_1F80016E + radius) <= width;
+}
+
+/* Choose a random entry from the near or far table, or zero outside both. */
+s32 func_80123D14(Obj *obj) {
+    if (inCameraRange(obj, 64)) {
+        return D_80125A3C[func_80022570() & 15];
+    }
+    if (inCameraRange(obj, 128)) {
+        return D_80125A4C[func_80022570() & 15];
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80123E14);
 
