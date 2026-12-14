@@ -1,6 +1,6 @@
 # Overlay `x11`
 
-Area overlay. Its own code is in `src/overlays/x11/x11.c`; the code shared by all area overlays is compiled from `src/overlays/x00/x00_common.c` ([overlay_common.md](overlay_common.md)).
+Area overlay. Its own code is in `src/overlays/x11/x11.c` and `src/overlays/x11/x11_event.c`. The code shared by all area overlays is compiled from `src/overlays/x00/x00_common.c` ([overlay_common.md](overlay_common.md)).
 
 ## Matched functions
 
@@ -27,8 +27,14 @@ Area overlay. Its own code is in `src/overlays/x11/x11.c`; the code shared by al
 | `func_80115EA8` | Launch the item and advance its arc for 60 active frames. |
 | `func_801184E8` | Start the contact interaction, count the first contact and restore facing. |
 
-Eleven routines remain as `INCLUDE_ASM`. Nine use jump tables in a separate
-data segment. In `func_80116064` the compiler reverses the model base and
+Eleven routines remain as `INCLUDE_ASM`. Nine now own their jump tables.
+Refresh generated files with `python3 tools/sync_overlay_src.py x11`.
+
+Probably: the event code starts at `func_801163DC`. Its first jump table
+needs a separate rodata alignment base at `jtbl_80115254`. The precise
+source boundary is inferred.
+
+In `func_80116064` the compiler reverses the model base and
 state reads. In `func_801168B0` the event and player flag accesses change
 the order of later stores.
 

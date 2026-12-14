@@ -46,9 +46,12 @@ segments:
   - name: x11
     type: code
     align: 4
-    start: 0x2DF88
-    vram: 0x80115310
+    start: 0x2DE70
+    vram: 0x801151F8
     subsegments:
+      - [0x2DE70, .rodata, x11]
+      - [0x2DECC, .rodata, x11_event]
       - [0x2DF88, c, x11]
+      - [0x2F054, c, x11_event]
       - [0x31B84, data, tail]
   - [0x346D4]
