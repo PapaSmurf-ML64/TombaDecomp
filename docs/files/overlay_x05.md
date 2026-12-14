@@ -6,16 +6,22 @@ Area overlay. Its own code is in `src/overlays/x05/x05.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_80115234` | Dispatch the area update and advance at the camera threshold. |
 | `func_80115330` | Initialize the subtype animation and update its position relative to the camera. |
+| `func_801154F8` | Initialize the object at a progress count of six or more, then animate it. |
 | `func_801159E0` | Spawn a helper on trigger and restore saved flags when it finishes. |
+| `func_80115B40` | Choose one of three contact helpers by mode and progress. |
+| `func_80115CDC` | Choose one of four contact helpers by mode and progress. |
 | `func_80115E94` | Select a helper by the event flag and set the flag when it finishes. |
+| `func_80116048` | Run helper `0x62` and conditionally play a cue on completion. |
 | `func_801163A0` | Load subtype configuration and start the selected animation. |
 | `func_801164F4` | Dispatch object initialization, animation, state advance and removal. |
+| `func_8011659C` | Spawn a record list and two additional contact objects. |
 | `func_80116968` | Return immediately. |
 | `func_80116970` | Set the object's state to 3. |
 | `func_8011697C` | Spawn dependent objects, advance state or release the object. |
 
-All other functions in this file are still `INCLUDE_ASM`.
+The remaining stubs are `func_80115604` and `func_801161C8`. Their jump tables are in the separate overlay data segment.
 
 ## Contact helpers
 
@@ -31,7 +37,7 @@ handler, it calls `func_80029788(0x41, 1, 1)` before setting
 `D_8009C370`. Both handlers clear the contact and interaction state.
 They restore the player to state 1 only when `D_8009BCA0.unk7` is clear.
 
-`func_80116048` and its continuation at `func_801160A0` follow
+`func_80116048` follows
 the same contact lifecycle with helper `0x62`. When the helper
 reaches state 2, the routine marks it for release by setting its
 state to 3. If `D_8009C17F` is clear, it calls
@@ -48,7 +54,7 @@ the same row using `unkB4` and initializes its first frame through
 `func_801164F4` uses that setup in state 0. Its active state calls
 `func_80022E44` before `func_801161C8`, and state 3 releases the
 object through `func_8001872C`. The dependent-object task,
-`func_8011697C`, calls the assembly initializer `func_8011659C`
+`func_8011697C`, calls the initializer `func_8011659C`
 in state 0, leaves state 1 idle, and releases through
 `func_8001891C` in state 3. Both use state 2 to advance to state 3.
 
