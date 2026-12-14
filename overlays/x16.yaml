@@ -46,9 +46,12 @@ segments:
   - name: x16
     type: code
     align: 4
-    start: 0x2DF50
-    vram: 0x801152D8
+    start: 0x2DE70
+    vram: 0x801151F8
     subsegments:
+      - [0x2DE70, .rodata, x16]
+      - [0x2DEBC, .rodata, x16_event]
       - [0x2DF50, c, x16]
+      - [0x2F468, c, x16_event]
       - [0x30C1C, data, tail]
   - [0x33758]

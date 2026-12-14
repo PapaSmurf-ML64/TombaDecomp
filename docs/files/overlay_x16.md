@@ -1,6 +1,6 @@
 # Overlay `x16`
 
-Area overlay. Its own code is in `src/overlays/x16/x16.c`; the code shared by all area overlays is compiled from `src/overlays/x00/x00_common.c` ([overlay_common.md](overlay_common.md)).
+Area overlay. Its own code is in `src/overlays/x16/x16.c` and `src/overlays/x16/x16_event.c`. The code shared by all area overlays is compiled from `src/overlays/x00/x00_common.c` ([overlay_common.md](overlay_common.md)).
 
 ## Matched functions
 
@@ -23,6 +23,7 @@ Area overlay. Its own code is in `src/overlays/x16/x16.c`; the code shared by al
 | `func_8011674C` | Set the object's state to 3. |
 | `func_80116758` | Initialize, advance or release the object. |
 | `func_801167F0` | Advance state and clear both substates. |
+| `func_80116808` | Lock the player, spawn a helper and optionally wait 200 ticks before release. |
 | `func_801169CC` | Lock the player for the timed event, then restore the player state. |
 | `func_80116B00` | Advance the event when the player is in range and a trigger is active. |
 | `func_80116BC0` | Dispatch the range-gated event substates. |
@@ -39,8 +40,13 @@ Area overlay. Its own code is in `src/overlays/x16/x16.c`; the code shared by al
 | `func_80117CC4` | Initialize the subtype and close the object when its progress flag is set. |
 | `func_80117E38` | Initialize, dispatch the event substates, advance, or release the object. |
 
-Five routines remain as `INCLUDE_ASM`. Their jump tables belong to the
-separate overlay data segment.
+Four routines remain as `INCLUDE_ASM`. Both files own their jump tables.
+Refresh generated inputs with `python3 tools/sync_overlay_src.py x16`.
+
+Probably: the event module begins at `func_801167F0`, after the preceding
+object's state dispatcher. The exact boundary is uncertain. Giving the event
+module its own rodata lets GCC align `jtbl_80115244` relative to that section
+without inserting four bytes before it.
 
 | Routine | Jump tables |
 |---|---|
@@ -89,9 +95,6 @@ Both lists use 28-byte records and end when the first halfword is 255.
 Bit 7 selects the allocation pool. With that bit clear, the child also
 receives the extended record fields and a pointer to its parent. Failed
 allocations skip the current record.
-
-The separate overlay data segment owns `jtbl_80115230`, which prevents
-matching `func_80115620` until its jump table is migrated.
 
 ## Function boundaries
 

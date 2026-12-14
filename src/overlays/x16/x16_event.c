@@ -1,0 +1,434 @@
+#include "common.h"
+#include "agentS_obj.h"
+
+extern void func_8001891C(s32 *obj);
+
+/* Advance the object's state and clear both substates. */
+void func_801167F0(Obj *obj) {
+    u8 state = obj->unk4;
+
+    obj->unk5 = 0;
+    obj->unk6 = 0;
+    obj->unk4 = state + 1;
+}
+
+/* Start the player helper and optionally wait for the timed cue before release. */
+void func_80116808(Obj *obj) {
+    SPos pos;
+    u8 next;
+
+    switch (obj->unk6) {
+    case 0:
+        D_800A5398.unk4 = 5;
+        D_800A5398.unk5 = 0;
+        D_800A5398.unk6 = 0;
+        D_8009BCA0.unk7 = 1;
+        D_8009BCA0.unkA = 1;
+        obj->unk6++;
+        break;
+    case 1:
+        D_8009BCA0.unk6 = 1;
+        obj->unk6++;
+        break;
+    case 2:
+        pos = *(SPos *)&D_800A5398.x;
+        D_800A5398.unk90 = func_800307AC(4, 0, &pos);
+        obj->unk6++;
+        break;
+    case 3:
+        if (D_800A5398.unk90->unk4 == 2) {
+            D_800A5398.unk90->unk4 = 3;
+            if (!D_8009C16E) {
+                func_8001E220(0x62, 0, 0);
+                next = obj->unk6 + 1;
+                obj->unk8 = 200;
+                obj->unk6 = next;
+            } else {
+                obj->unk6 = 15;
+            }
+        }
+        break;
+    case 4:
+        if (--obj->unk8 <= 0) {
+            obj->unk6 = 15;
+        }
+        break;
+    case 15:
+        D_8009BCA0.unk7 = 0;
+        D_8009BCA0.unkA = 0;
+        D_8009BCA0.unk6 = 0;
+        D_800A5398.unkB2 = 0;
+        D_800A5398.unk4 = 1;
+        D_800A5398.unk5 = 0;
+        D_800A5398.unk6 = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+}
+
+extern u8 D_8009C44A;
+
+/* Lock the player for the timed event, then restore the player state. */
+void func_801169CC(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        D_800A5398.unk4 = 5;
+        D_800A5398.unk5 = 0;
+        D_800A5398.unk6 = 0;
+        D_8009BCA0.unk7 = 1;
+        D_8009BCA0.unkA = 1;
+        obj->unk6++;
+        break;
+    case 1: {
+        u8 next;
+        D_8009BCA0.unk6 = 1;
+        func_8001E31C(0x61, 0);
+        func_80029944(0x3E, D_8009C44A);
+        next = obj->unk6 + 1;
+        obj->unk8 = 200;
+        obj->unk6 = next;
+        break;
+    }
+    case 2:
+        if (--obj->unk8 <= 0) {
+            D_8009BCA0.unk7 = 0;
+            D_8009BCA0.unkA = 0;
+            D_8009BCA0.unk6 = 0;
+            D_800A5398.unkB2 = 0;
+            D_800A5398.unk4 = 1;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
+
+extern u8 D_8009C16D, D_8009C497;
+extern volatile u16 D_8009C9D8[];
+extern u16 D_1F8001FC;
+
+/* Advance the event when the player is in range and a trigger is active. */
+static inline void check_event_trigger(Obj *obj) {
+    u8 state;
+
+    if (D_8009C16D == 0xFF || (u32)((u16)D_800A53D8[1] - 0x82) >= 0x28 || D_800A53AE != -0x3D) {
+        return;
+    }
+    if (D_8009BCA8 && D_8009BCA9 == 0x3E) {
+        state = 2;
+    } else {
+        if (!(D_8009C9D8[0] & 0x10) || !(D_1F8001FC & 0x2000)) {
+            return;
+        }
+        D_8009BCA0.unk6 = 1;
+        state = 1;
+    }
+    obj->unk5 = state;
+    obj->unk6 = 0;
+}
+
+void func_80116B00(Obj *obj) {
+    check_event_trigger(obj);
+}
+
+
+/* Check the player range or run the active event step. */
+void func_80116BC0(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        check_event_trigger(obj);
+        break;
+    case 1:
+        func_80116808(obj);
+        break;
+    case 2:
+        func_801169CC(obj);
+        break;
+    }
+}
+
+/* Set the object's state to 3. */
+void func_80116CE8(Obj *obj) {
+    obj->unk4 = 3;
+}
+
+/* Advance the range-gated event through its active substates. */
+void func_80116CF4(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        obj->unk4 = state + 1;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    case 1:
+        switch (obj->unk5) {
+        case 0:
+            check_event_trigger(obj);
+            break;
+        case 1:
+            func_80116808(obj);
+            break;
+        case 2:
+            func_801169CC(obj);
+            break;
+        }
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
+
+extern SBoxAttr D_80118064[];
+
+/* Start the contact animation, wait for the helper and restore the player. */
+void func_80116E90(Obj *obj) {
+    SPos pos;
+    u16 flags;
+
+    switch (obj->unk6) {
+    case 0:
+        if (obj->unk68) {
+            pos = *(SPos *)&obj->x;
+            D_800A5398.unk4 = 5;
+            D_8009BCA0.unkA = 1;
+            D_8009BCA0.unk7 = 1;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            D_8009C618 = 2;
+            *(u16 *)obj->padBC = obj->unk2E;
+            obj->unk24 = D_80118064[obj->unk3].anims[2];
+            func_800229FC(obj);
+            obj->unk2E = obj->unk68 & 1;
+            obj->unk90 = func_800307AC(2, 12, &pos);
+            obj->unk6 = 1;
+        }
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk24 = D_80118064[obj->unk3].anims[0];
+            func_800229FC(obj);
+            obj->unk6 = 9;
+        }
+        break;
+    case 9:
+        D_8009BCA0.unkA = 0;
+        D_8009BCA0.unk7 = 0;
+        D_800A5398.unkB2 = 0;
+        flags = *(u16 *)obj->padBC;
+        D_1F8001C6 = 0;
+        obj->unk2E = flags;
+        D_800A5398.unk4 = 1;
+        D_800A5398.unk5 = 0;
+        D_800A5398.unk6 = 0;
+        obj->unk68 = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+}
+
+static inline void clamp_player_and_check_trigger(Obj *obj) {
+    s16 bound = obj->unk40->h.i;
+    s16 *value = D_800A53D8;
+
+    if (bound < value[1]) {
+        value[1] = bound;
+    }
+    if (obj->unk68) {
+        obj->unk5 = 1;
+        obj->unk6 = 0;
+    }
+}
+
+/* Limit the player value and activate the object's substate when triggered. */
+void func_80117084(Obj *obj) {
+    /* Preserve the retail leaf function's stack frame. */
+    u8 frame[1];
+
+    clamp_player_and_check_trigger(obj);
+}
+
+/* Check the trigger or run the active substate. */
+void func_801170D0(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        clamp_player_and_check_trigger(obj);
+        break;
+    case 1:
+        func_80116E90(obj);
+        break;
+    }
+}
+
+/* Load the subtype collision box, model, and animation, then advance the state. */
+void func_80117154(Obj *obj) {
+    u8 state, flags;
+
+    obj->unk6C = D_80118064[obj->unk3].box[0];
+    obj->unk6E = D_80118064[obj->unk3].box[1];
+    obj->unk70 = D_80118064[obj->unk3].box[2];
+    obj->unk72 = D_80118064[obj->unk3].box[3];
+    obj->unk1E = D_80118064[obj->unk3].unk1E;
+    obj->unk3C = D_1F8002C8[D_80118064[obj->unk3].idx];
+    obj->unk24 = D_80118064[obj->unk3].anims[obj->unkB4];
+    func_800229FC(obj);
+    state = obj->unk4 + 1;
+    flags = obj->unk1C | 0x80;
+    obj->unk8C = 0;
+    obj->unkD = 0;
+    obj->unkA = 0;
+    obj->unkF = 0;
+    obj->unk5 = 0;
+    obj->unk1C = flags;
+    obj->unk4 = state;
+}
+
+/* Initialize the contact object, dispatch its active step or release it. */
+void func_801172B0(Obj *obj) {
+    u8 state = obj->unk4;
+    u8 frame[1]; /* Preserve the original stack frame. */
+
+    switch (state) {
+    case 0:
+        func_80117154(obj);
+        break;
+    case 1:
+        func_80022E44(obj);
+        switch (obj->unk5) {
+        case 0:
+            clamp_player_and_check_trigger(obj);
+            break;
+        case 1:
+            func_80116E90(obj);
+            break;
+        }
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
+
+extern SBoxAttr D_8011807C[];
+
+/* Start the selected directional animation only when its index changes. */
+void func_801173C4(Obj *obj, s16 anim, s16 frame) {
+    u16 index = obj->unk2E + anim;
+
+    if ((s16)index != obj->unkD2) {
+        obj->unk24 = D_8011807C[obj->unk3].anims[(s16)index];
+        func_80022A24(obj, frame);
+        obj->unkD2 = index;
+    }
+}
+
+INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16_event", func_8011744C);
+
+INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16_event", func_801177A8);
+
+/* Consume the event flag or respond to the object contact flag. */
+static inline void update_event_trigger(Obj *obj) {
+    if (D_8009BCA8) {
+        if (D_8009BCA9 == 3 && D_8009C497 == 0) {
+            obj->unk5 = 2;
+            obj->unk6 = 0;
+        }
+        D_8009BCA8 = 0;
+    } else if (obj->unk68) {
+        obj->unk5 = 1;
+        obj->unk6 = 0;
+    }
+}
+
+void func_80117B74(Obj *obj) {
+    update_event_trigger(obj);
+}
+
+void func_8011744C(Obj *obj);
+void func_801177A8(Obj *obj);
+
+/* Check event and contact flags or run the selected event step. */
+void func_80117BE8(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        update_event_trigger(obj);
+        break;
+    case 1:
+        func_8011744C(obj);
+        break;
+    case 2:
+        func_801177A8(obj);
+        break;
+    }
+}
+
+/* Initialize the subtype and close the object when its progress flag is set. */
+void func_80117CC4(Obj *obj) {
+    u8 state, flags;
+
+    obj->unk6C = D_8011807C[obj->unk3].box[0];
+    obj->unk6E = D_8011807C[obj->unk3].box[1];
+    obj->unk70 = D_8011807C[obj->unk3].box[2];
+    obj->unk72 = D_8011807C[obj->unk3].box[3];
+    obj->unk1E = D_8011807C[obj->unk3].unk1E;
+    obj->unk3C = D_1F8002C8[D_8011807C[obj->unk3].idx];
+    obj->unk24 = D_8011807C[obj->unk3].anims[obj->unkB4];
+    func_800229FC(obj);
+    state = obj->unk4 + 1;
+    flags = obj->unk1C | 0x80;
+    obj->unk8C = 0;
+    obj->unkD = 0;
+    obj->unkA = 0;
+    obj->unkF = 0;
+    obj->unk5 = 0;
+    obj->unk1C = flags;
+    obj->unk4 = state;
+    if (D_8009C155 == 0xFF) {
+        obj->unk4 = 3;
+    }
+}
+
+/* Initialize, run the event substates, advance, or release the object. */
+void func_80117E38(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        func_80117CC4(obj);
+        break;
+    case 1:
+        func_80022E44(obj);
+        switch (obj->unk5) {
+        case 0:
+            update_event_trigger(obj);
+            break;
+        case 1:
+            func_8011744C(obj);
+            break;
+        case 2:
+            func_801177A8(obj);
+            break;
+        }
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
