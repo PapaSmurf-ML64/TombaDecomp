@@ -7,13 +7,103 @@ void func_80115F2C(Obj *obj);
 void func_801162CC(Obj *obj);
 void func_801164FC(Obj *obj);
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80115628);
+/* Run the subtype callback and select area exits from player position and progress. */
+void func_80115628(Obj *obj) {
+    Obj *player = &D_800A5398;
+    u8 state = obj->unk5;
+
+    switch (state) {
+    case 0:
+        if (D_8009BCA2) {
+            obj->unk5 = state + 1;
+        }
+        ((Fix32 *)obj->unk38)->h.i = 0;
+        func_8002A334(obj);
+        break;
+    case 1:
+        D_8007C5D4[obj->unk3](obj);
+        switch (D_8009BCCA) {
+        case 1:
+            if (D_800A53AA < 20 && D_800A53AE >= -59) {
+                if (D_8009C155) {
+                    func_80029BD8((u8 *)obj, 1, 0);
+                } else {
+                    goto blocked;
+                }
+            } else if (player->x.h.i > 300 && player->y.h.i >= -59) {
+                func_80029BD8((u8 *)obj, 1, 2);
+                break;
+            }
+            if (D_8009C155) {
+                if ((u32)((u16)player->x.h.i - 112) < 96 && player->z.h.i > 0) {
+                    func_80029C80(160);
+                    if (player->z.h.i > 90) {
+                        func_80029BD8((u8 *)obj, 1, 1);
+                    }
+                }
+            } else {
+            blocked:
+                D_800A5440 = 3;
+            }
+            /* The second boundary test reads the player's X position again. */
+            if ((u32)(*(volatile u16 *)&player->x.h.i - 112) < 96 && player->z.h.i < 0) {
+                func_80029C80(160);
+                if (player->z.h.i < -90) {
+                    func_80029BD8((u8 *)obj, 1, 3);
+                }
+            }
+            break;
+        case 2:
+            if (D_800A53AA < 20 && D_800A53AE >= -59) {
+                func_80029BD8((u8 *)obj, 1, 0);
+            }
+            break;
+        }
+        break;
+    case 2:
+        func_8002CFF4(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801158CC);
 
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801158DC);
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801158F8);
+extern void *D_8011BE40[];
+
+/* Save the sprite's starting position and subtract the camera offsets each frame. */
+void func_801158F8(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unk30 = obj->x.h.i;
+        obj->unk34 = obj->y.h.i;
+        obj->unk2E = 1;
+        obj->unkA = 7;
+        obj->unkD = 1;
+        obj->unk8 = GetClut(128, 511);
+        obj->unk1E = 4;
+        obj->unk24 = D_8011BE40[obj->unkC];
+        obj->unk3C = D_1F8002C8[3];
+        func_800229FC(obj);
+        break;
+    case 1:
+        /* A scalar store keeps the camera Y load after the X update. */
+        *(s16 *)((u8 *)obj + 0x12) = obj->unk30 - D_1F800176;
+        obj->y.h.i = obj->unk34 - D_1F800186;
+        obj->unk1 = 1;
+        func_80018C40(obj);
+        func_80022A50(obj);
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 extern void *D_8011BDFC[];
 extern volatile u32 D_1F8002D0;
@@ -162,7 +252,92 @@ void func_80116444(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801164FC);
+typedef struct {
+    s16 flags;
+    u16 facing;
+    u16 variant;
+    s16 anim, frame, unkA, unkC;
+    u16 unkE;
+    s16 unk10;
+    s16 x, y, z;
+    s16 subtype, slot;
+} X18Spawn;
+
+extern X18Spawn *D_8011986C;
+
+/* Spawn each object in the list and link type 0x32 objects to the parent. */
+void func_801164FC(Obj *parent) {
+    X18Spawn *list = D_8011986C;
+    X18Spawn *entry;
+    Obj *obj;
+    s16 i = 0;
+    /* Preserve the index computation across the failed allocation branch,
+       and keep the constant and flag base in saved registers. */
+    register s16 next __asm__("$2");
+    register u32 one __asm__("$21");
+    register u8 *flags __asm__("$20");
+
+    entry = list;
+    if (entry->flags == 0xFF) {
+        return;
+    }
+    one = 1;
+    flags = &D_8009C1A9;
+
+    do {
+        /* Test the type bit with a fresh load after the sentinel check. */
+        if (*(volatile u16 *)&entry->flags & 0x80) {
+            obj = func_80018474();
+            next = i + 1;
+            if (!obj) {
+                goto advance;
+            }
+            obj->unk2 = 0x1A;
+            obj->unk0 = one;
+            obj->unkA = 0x10;
+            obj->unk2E = entry->facing;
+            obj->unk3 = entry->subtype;
+            obj->unkC = entry->slot;
+            obj->x.h.i = entry->x;
+            obj->y.h.i = entry->y;
+            obj->z.h.i = entry->z;
+        } else {
+            obj = func_80018354();
+            if (obj) {
+                obj->unk0 = 3;
+                obj->unk2 = 0x32;
+                obj->unkA = 0;
+                obj->unk2E = entry->facing;
+                obj->unk3 = entry->subtype;
+                obj->unkC = entry->slot;
+                obj->x.h.i = entry->x;
+                obj->y.h.i = entry->y;
+                obj->z.h.i = entry->z;
+                obj->unkB4 = entry->variant;
+                obj->unkB8 = entry->unk10;
+                obj->unkBA = entry->unkE;
+                obj->unk74 = entry->anim;
+                obj->unk76 = entry->frame;
+                obj->unk78 = entry->unkA;
+                obj->unk7A = entry->unkC;
+                obj->unk90 = parent;
+            }
+            /* The original checks the new slot even if allocation failed. */
+            if (obj->unkBA == one) {
+                if (flags[0] != obj->unkBA) {
+                    obj->unk4 = 2;
+                }
+                if (*(u8 *)((u32)flags + 0x19F)) {
+                    obj->unk4 = 2;
+                }
+            }
+        }
+        next = i + 1;
+    advance:
+        i = next;
+        entry = &list[next];
+    } while (entry->flags != 0xFF);
+}
 
 /* Return immediately. */
 void func_80116728(void) {

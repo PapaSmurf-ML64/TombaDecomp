@@ -6,6 +6,9 @@ Area overlay. Its own code is in `src/overlays/x18/x18.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_80115628` | Run the current callback and select exits in areas 1 and 2 from player coordinates and progress. |
+| `func_801158F8` | Initialize a sprite and subtract camera offsets from its saved position each frame. |
+| `func_801164FC` | Spawn objects from a list of 28-byte records and assign the parent to type 0x32 objects. |
 | `func_80116728` | Return immediately. |
 | `func_80115EA8` | Change the animation and starting frame when the animation index changes. |
 | `func_8011629C` | Run the secondary handler while the substate is zero. |
@@ -22,6 +25,16 @@ Area overlay. Its own code is in `src/overlays/x18/x18.c`; the code shared by al
 | `func_80118264` | Run the interaction and choose the ending delay from the progress flag. |
 
 All other functions in this file are still `INCLUDE_ASM`.
+
+## Object list
+
+`func_801164FC` reads the list at `D_8011986C` until the flags halfword
+equals `0xFF`. Bit 7 selects type `0x1A` from `func_80018474`. The other
+entries use type `0x32` from `func_80018354` and copy the animation fields
+and parent pointer. The type `0x32` path checks `unkBA` outside the
+allocation success test, so it can read through a null pointer if the
+pool is exhausted. When `unkBA` is 1, the object goes to state 2 if
+`D_8009C1A9` differs from 1 or the byte at offset `0x19F` from it is set.
 
 ## Dialogue completion
 
