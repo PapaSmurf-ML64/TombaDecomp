@@ -28,6 +28,20 @@ typedef struct {
     s16 x, y, w, h;
 } TileRect;
 
+typedef struct {
+    s32 unk0, unk4, unk8, unkC;
+    u8 pad10[0xC];
+    u8 unk1C;
+    u8 pad1D[0x7F];
+    u8 unk9C, unk9D, unk9E, unk9F;
+} PoolObj;
+
+typedef struct {
+    s16 unk0, unk2;
+    u8 u, v, w, h;
+    u8 unk8, unk9;
+} SprCell;
+
 #include "obj.h"
 #include "functions.h"
 #include "globals.h"

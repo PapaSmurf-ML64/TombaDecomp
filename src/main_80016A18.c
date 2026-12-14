@@ -1,7 +1,7 @@
 #include "common.h"
 #include "agentC_script.h"
 
-extern unsigned short D_8009EB5A, D_8009EB7C;
+extern unsigned short D_8009EB7C;
 extern short D_8009C940, D_8009EB52;
 
 extern unsigned char D_1F8001C4, D_1F8001C5, D_1F8001CF, D_1F8001D3, D_1F8003CC, D_1F8003D2, D_1F8003D3;
@@ -35,7 +35,6 @@ extern void func_80018D7C(void);
 extern void func_80017CA0(void), func_80017D70(void), func_80017E44(void), func_80017EEC(void), func_80017F1C(void), func_80017F88(void), func_80017FB8(void), func_80018094(void), func_800180F0(void), func_8001811C(void), func_800180C4(void), func_80017CCC(void), func_800181F0(void), func_8001821C(void);
 extern u8 D_800A55C8[][0x3C];
 extern void *D_800B0518[];
-typedef struct { s32 unk0, unk4, unk8, unkC; u8 pad10[0xC]; u8 unk1C; u8 pad1D[0x7F]; u8 unk9C, unk9D, unk9E, unk9F; } PoolObj;
 extern short D_1F80024C, D_1F800256, D_1F800248;
 extern void *memset(void *, int, int);
 
@@ -890,8 +889,6 @@ void func_80018D7C(void) {
     }
 }
 
-typedef struct { short unk0; short unk2; u8 u; u8 v; u8 w; u8 h; u8 unk8; u8 unk9; } SprCell;
-extern SprCell D_800AFF18[];
 /* Build a 48-cell sprite UV table (15 cells of 4x24 per row starting at v=0x9E). */
 void func_80018E58(void)
 {

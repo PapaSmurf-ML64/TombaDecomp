@@ -5,6 +5,8 @@
    (docs/RULES.md, rule 5). Scratchpad globals are 0x1F800xxx. */
 extern s16 D_8007B294[];
 extern u8 D_8009C268, D_8009C26C;
+extern SprCell D_800AFF18[];
+extern u8 D_8009C10A;
 extern u8 D_8009C10D, D_8009C18C;
 extern u8 D_8009C113, D_8009C114, D_8009C120, D_8009C25F;
 extern u8 D_8009C13D, D_8009C3E9, D_8009C442;

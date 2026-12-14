@@ -19,7 +19,7 @@ extern u8 D_8009C97C, D_8009C97D, D_8009C97E, D_8009C97F, D_8009C982, D_8009C983
 extern u8 D_8009EB58[];
 extern void func_8006A9EC(void *, void *);
 extern void func_80068A1C(void);
-extern u8 D_8009C10A, D_8009BCDD;
+extern u8 D_8009BCDD;
 extern s32 D_8009BCFC[][8];
 extern s16 D_800B0778;
 extern void func_8002907C(u8 *);
