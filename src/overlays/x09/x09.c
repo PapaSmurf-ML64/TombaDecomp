@@ -176,7 +176,6 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_801199F0);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80119B30);
 
-extern u8 D_800A543A;
 
 /* Start and advance the rotation sequence when the player is in range. */
 void func_80119D54(Obj *obj) {
@@ -999,7 +998,6 @@ void func_80127F8C(Obj *obj) {
     }
 }
 
-extern s16 func_800436CC(Obj *, s16, s16);
 extern u8 D_8009C134;
 
 /* Move the sprite between its patrol bounds and advance on contact. */
@@ -1024,7 +1022,7 @@ void func_80128214(Obj *obj) {
         func_80022A50(obj);
         obj->unk40->w += obj->unk7C * 256;
         obj->y.w += 0x60000;
-        func_800436CC(obj, obj->unk40->h.i, obj->y.h.i + 16);
+        func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16);
         position = obj->unk40;
         obj->unk69 = 0;
         if (position->h.i < 1800) {
@@ -1049,7 +1047,7 @@ void func_80128214(Obj *obj) {
         func_80022A50(obj);
         obj->unk40->w += obj->unk7C * 256;
         obj->y.w += 0x60000;
-        func_800436CC(obj, obj->unk40->h.i, obj->y.h.i + 16);
+        func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16);
         if (obj->unk40->h.i > 1920) {
             obj->unk6 = 0;
         }

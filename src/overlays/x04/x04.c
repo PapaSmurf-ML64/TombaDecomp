@@ -1647,7 +1647,7 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012D3D8);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012D4B4);
 
-extern u8 D_800A543A, D_8009C143, D_8009C441, D_8009C13F;
+extern u8 D_8009C143, D_8009C441, D_8009C13F;
 
 /* Select an event substate from the player position and progress flags. */
 void func_8012D6FC(Obj *obj) {

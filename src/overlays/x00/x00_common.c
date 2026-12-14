@@ -7,7 +7,6 @@ extern u16 D_1F8003C4;
 
 void func_80113610(Obj *);
 s16 func_800431CC(Obj *, s32, s32);
-s16 func_800436CC(Obj *, s32, s32);
 void func_800EDEBC(Obj *, s32);
 void func_80022924(Obj *);
 void func_8011068C(Obj *);
@@ -1546,7 +1545,7 @@ void func_80104118(Obj *o) {
         o->unk7E = 0;
         o->unk7 = 1;
     }
-    func_800436CC(o, o->unk40->h.i, (s16)(o->y.h.i + 0x10));
+    func_800436CC((u8 *)o, o->unk40->h.i, (s16)(o->y.h.i + 0x10));
     if (func_80042F20(o)) {
         o->unk9C = 2;
         o->unk84 = 0;
@@ -1924,7 +1923,7 @@ void func_8010C5D0(Obj *o) {
     o->unk40->w += o->unk80 << 8;
     o->y.w += o->unk82 << 8;
     func_80042F20(o);
-    func_800436CC(o, o->unk40->h.i, (s16)(o->y.h.i + 0x10));
+    func_800436CC((u8 *)o, o->unk40->h.i, (s16)(o->y.h.i + 0x10));
     func_80043AB0((u8 *)o, o->unk40->h.i, o->y.h.i, (s16)o->unk2E);
 }
 
@@ -2159,7 +2158,7 @@ void func_80111870(Obj *o) {
             o->unk82 = 0x400;
         }
         o->y.w += o->unk82 << 8;
-        if (func_800436CC(o, o->unk40->h.i, (s16)(o->y.h.i + 0x10))) {
+        if (func_800436CC((u8 *)o, o->unk40->h.i, (s16)(o->y.h.i + 0x10))) {
             o->unk0 = 1;
             o->unk5++;
         }
@@ -2225,7 +2224,7 @@ void func_80111C68(Obj *o) {
     case 0: {
         u16 y = o->y.h.i;
         o->y.h.i = y + 4;
-        if (func_800436CC(o, o->unk40->h.i, (s16)(y + 0x14))) {
+        if (func_800436CC((u8 *)o, o->unk40->h.i, (s16)(y + 0x14))) {
             o->unk8C = (u8)(-*(s16 *)((u8 *)&D_1F800000 + 0x27E) * 4);
             o->unk5++;
         }
@@ -2299,7 +2298,7 @@ void func_80112B0C(Obj *o) {
     case 1:
         func_80022A50(o);
         o->y.w += 0x40000;
-        func_800436CC(o, o->unk40->h.i, (s16)(o->y.h.i + o->unk72 - o->unk70));
+        func_800436CC((u8 *)o, o->unk40->h.i, (s16)(o->y.h.i + o->unk72 - o->unk70));
         if (--o->unk20 == 0) {
             o->unk6A = 0;
             o->unk5 = 0;

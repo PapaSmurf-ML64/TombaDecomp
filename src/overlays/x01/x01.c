@@ -1137,7 +1137,6 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012F908);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801300FC);
 
-extern s16 func_800436CC(u8 *, s16, s16);
 
 /* Advance the fall and enter the landing state on contact. */
 void func_80130284(Obj *obj) {

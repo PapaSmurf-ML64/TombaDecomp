@@ -20,7 +20,6 @@ void func_80115BF0(Obj *obj) {
     func_8011570C(obj);
 }
 
-extern s32 func_8002AF44(u8 *);
 extern s32 func_8002B06C(u8 *);
 extern void func_8002A9FC(u8 *);
 extern void func_8002ABC0(u8 *);

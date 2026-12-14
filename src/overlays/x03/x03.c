@@ -919,7 +919,6 @@ void func_80127D18(Obj *obj, s16 anim, s16 frame) {
 }
 
 extern u8 D_8009C257;
-extern s16 func_800436CC(Obj *, s16, s16);
 
 /* Move the sprite into position and advance the paired-object event on contact. */
 void func_80127D6C(Obj *obj) {
@@ -956,7 +955,7 @@ void func_80127D6C(Obj *obj) {
             position->h.i = 500;
         }
         obj->y.w += obj->unk7E * 256;
-        if (func_800436CC(obj, obj->unk40->h.i, obj->y.h.i + 16) == 0) {
+        if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16) == 0) {
             break;
         }
         if (obj->unk40->h.i <= 500) {
@@ -1013,7 +1012,7 @@ void func_80127F58(Obj *obj) {
             position->h.i = 536;
         }
         obj->y.w += obj->unk7E * 256;
-        if (func_800436CC(obj, obj->unk40->h.i, obj->y.h.i + 16) == 0) {
+        if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16) == 0) {
             break;
         }
         if (obj->unk40->h.i <= 536) {
@@ -1033,7 +1032,6 @@ void func_80127F58(Obj *obj) {
     }
 }
 
-extern s16 func_800436CC(Obj *, s16, s16);
 
 /* Animate the object as it descends and rebounds on contact. */
 void func_80128148(Obj *obj) {
@@ -1055,7 +1053,7 @@ void func_80128148(Obj *obj) {
         func_80022A50(obj);
         obj->unk40->w += obj->unk7C * 256;
         obj->y.w += obj->unk7E * 256;
-        if (func_800436CC(obj, obj->unk40->h.i, obj->y.h.i + 16) == 0) {
+        if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16) == 0) {
             u8 state = obj->unk6;
 
             obj->unk7C = -0x80;
@@ -1075,7 +1073,7 @@ void func_80128148(Obj *obj) {
         position = obj->unk40;
         bottom = obj->y.h.i;
         obj->unk7E = speed + 0x40;
-        if (func_800436CC(obj, position->h.i, bottom + 16) != 0) {
+        if (func_800436CC((u8 *)obj, position->h.i, bottom + 16) != 0) {
             obj->unk7C = -0x300;
             obj->unk7E = 0x400;
             obj->unk6 = 1;
@@ -1105,7 +1103,7 @@ void func_801282F0(Obj *obj) {
         func_80022A50(obj);
         obj->unk40->w += obj->unk7C * 256;
         obj->y.w += obj->unk7E * 256;
-        if (func_800436CC(obj, obj->unk40->h.i, obj->y.h.i + 16) == 0) {
+        if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16) == 0) {
             u8 state = obj->unk6;
 
             obj->unk7C = -0x100;
@@ -1125,7 +1123,7 @@ void func_801282F0(Obj *obj) {
         position = obj->unk40;
         bottom = obj->y.h.i;
         obj->unk7E = speed + 0x40;
-        if (func_800436CC(obj, position->h.i, bottom + 16) != 0) {
+        if (func_800436CC((u8 *)obj, position->h.i, bottom + 16) != 0) {
             obj->unk7C = -0x300;
             obj->unk7E = 0x400;
             obj->unk6 = 1;
@@ -1715,7 +1713,7 @@ void func_801329B8(Obj *obj) {
 void func_80132A50(void) {
 }
 
-extern u8 D_800A543A, D_8009C1B6;
+extern u8 D_8009C1B6;
 
 /* Advance the event when the player reaches the trigger position. */
 void func_80132A58(Obj *obj) {

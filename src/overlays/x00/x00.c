@@ -1409,7 +1409,6 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012CD40);
 
 extern u8 D_800771FC[];
 extern void *D_8013A5B4;
-extern s16 func_800436CC(u8 *, s16, s16);
 
 /* Initialize the vertical motion, then advance it until the collision check succeeds. */
 void func_8012D040(Obj *obj) {

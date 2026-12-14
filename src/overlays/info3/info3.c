@@ -964,7 +964,6 @@ typedef struct SArea {
 } SArea;
 extern SArea D_800EE0FC[];
 extern s16 D_800A5414;
-extern s16 D_800A5416;
 extern s16 D_800A5486;
 extern s16 D_800A548A;
 
