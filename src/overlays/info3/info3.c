@@ -2,7 +2,6 @@
 #include "agentS_obj.h"
 
 extern SAnimSet D_800EE0B0[];
-extern u8 D_800A5403;
 extern u8 *D_800EE044;
 
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E77DC);
@@ -21,8 +20,41 @@ typedef struct SPartFile {
     s32 ofs[24];
 } SPartFile;
 
-/* NONMATCHING notes: area-3 background part list (fixed part for selector 1-3, else 80px columns around camera); 6 words off: v0/v1 swapped for the offset and the constant 1. */
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E7C30);
+/* Collect the fixed model part or the visible columns for area 3. */
+void func_800E7C30(SPartList *list, SPartFile *file) {
+    s16 start, end, i;
+    s32 *offsets;
+
+    if (D_8009BCCA != 3) {
+        return;
+    }
+    offsets = file->ofs;
+    switch (D_800A5403) {
+    case 1:
+    case 2:
+        list->part[0] = (u8 *)file + offsets[22];
+        list->count = 1;
+        break;
+    case 3:
+        list->part[0] = (u8 *)file + offsets[23];
+        list->count = 1;
+        break;
+    default:
+        start = (D_1F800176 - 120) / 80;
+        end = start + 8;
+        if (start < 0) {
+            start = 0;
+        }
+        if (end > 21) {
+            end = 21;
+        }
+        for (i = start; i < end; i++) {
+            list->part[list->count] = (u8 *)file + offsets[i];
+            list->count++;
+        }
+        break;
+    }
+}
 
 extern u8 D_8009C18C;
 
@@ -227,12 +259,62 @@ INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E8CE4);
 
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E8EF8);
 
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E91B4);
-
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E935C);
-
 extern u8 *D_8009B698;
 extern u8 D_8009BCDD;
+void func_800E8A20(Obj *obj);
+
+/* Start the timed animation, play its cue and request a task transition. */
+void func_800E91B4(Obj *obj) {
+    u8 unused; /* Preserve the original stack frame. */
+
+    switch (obj->unk6) {
+    case 0: {
+        u8 *playerState = D_8009B698;
+
+        *(s16 *)(playerState + 0x20) = 0;
+        *(s16 *)(playerState + 0x2E) = 0xFF;
+        func_800E8A20(obj);
+        /* Scalar stores preserve initialization order and all three rotation clears. */
+        *(s16 *)((u8 *)obj + 0x20) = 30;
+        *(volatile s32 *)&obj->unk8C = 0;
+        *(s16 *)((u8 *)obj + 0xE0) = 0;
+        *(s16 *)((u8 *)obj + 0x22) = 0;
+        *(volatile s32 *)&obj->unk8C = 0;
+        *(s16 *)((u8 *)obj + 0x7C) = 0;
+        *(s16 *)((u8 *)obj + 0x7E) = 0;
+        D_8009C618 = 3;
+        obj->unk8C = 0;
+        func_80020C00(1);
+        goto advance;
+    }
+    case 1:
+        if (obj->unk7 && (D_1F8001F8 & 3) == 0) {
+            func_8001FFE8(0x16);
+        }
+        func_80022A50(obj);
+        obj->y.w += obj->unk7E * 0x100;
+        obj->unk7E -= 0x30;
+        if (--obj->unk20 <= 0) {
+            /* The scalar store keeps the timer reset ahead of the flag write. */
+            *(s16 *)((u8 *)obj + 0x20) = 0x3C;
+            D_8009BCDD = 3;
+        advance:
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        obj->y.w += obj->unk7E * 0x100;
+        obj->unk7E -= 0x30;
+        if (obj->unk20 != 0 && --obj->unk20 <= 0) {
+            D_1F8001D4->unk4C = 7;
+            D_1F8001D4->unk4E = 0;
+        }
+        break;
+    }
+}
+
+INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E935C);
 
 /* Advance the timed object sequence and request the task transition. */
 void func_800E95A4(Obj *obj) {
@@ -333,7 +415,7 @@ extern u8 D_1F8001A5, D_800A5401;
 extern s16 *D_800A53BC;
 extern s16 D_800EE00C[][4];
 extern s16 D_800A5404, D_800A5406, D_800A5408, D_800A540A;
-extern s16 D_1F80019E, D_1F800246;
+extern s16 D_1F800246;
 extern Obj **D_1F80021C;
 void func_800EB324(Obj *, Obj *);
 
@@ -376,7 +458,61 @@ void func_800EB5B8(void) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EB728);
+extern s32 D_1F800070, D_1F800074;
+
+/* Push the object outside its eight-pixel cell along the selected axis. */
+void func_800EB728(Obj *obj, s16 x, s16 y, s16 flags) {
+    s16 nextX = x;
+    s16 nextY = y;
+    s16 dx = x & 7;
+    s16 dy = y & 7;
+    s16 quadrant = dx >= 4;
+
+    if (dy >= 4) {
+        quadrant |= 2;
+    }
+    /* Narrow the adjusted coordinates before subtracting the cell offsets. */
+    switch (quadrant) {
+    case 0:
+        if (!(flags & 2)) {
+            nextY = (s16)(y - 1) - dy;
+            obj->y.h.i = (s16)(obj->y.h.i - 1) - dy;
+        } else {
+            nextX = (s16)(x - 1) - dx;
+            obj->x.h.i = (s16)(obj->x.h.i - 1) - dx;
+        }
+        break;
+    case 1:
+        if (!(flags & 2)) {
+            nextY = (s16)(y - 1) - dy;
+            obj->y.h.i = (s16)(obj->y.h.i - 1) - dy;
+        } else {
+            nextX = (s16)(x + 8) - dx;
+            obj->x.h.i = (s16)(obj->x.h.i + 8) - dx;
+        }
+        break;
+    case 2:
+        if (!(flags & 2)) {
+            nextY = (s16)(y + 8) - dy;
+            obj->y.h.i = (s16)(obj->y.h.i + 8) - dy;
+        } else {
+            nextX = (s16)(x - 1) - dx;
+            obj->x.h.i = (s16)(obj->x.h.i - 1) - dx;
+        }
+        break;
+    case 3:
+        if (!(flags & 2)) {
+            nextY = (s16)(y + 8) - dy;
+            obj->y.h.i = (s16)(obj->y.h.i + 8) - dy;
+        } else {
+            nextX = (s16)(x + 8) - dx;
+            obj->x.h.i = (s16)(obj->x.h.i + 8) - dx;
+        }
+        break;
+    }
+    D_1F800070 = nextX;
+    D_1F800074 = nextY;
+}
 
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EB858);
 
@@ -460,7 +596,6 @@ void func_800EBB6C(Obj *obj) {
 }
 
 extern u32 D_1F8002F8[];
-extern u8 D_800A5403;
 
 /* Set up the event sprite and update its animation and visibility. */
 void func_800EBD20(Obj *obj) {
@@ -548,13 +683,136 @@ void func_800EBF48(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EBFE8);
+/* Start the directional animation and remember its index. */
+static inline void start_directional_animation(Obj *obj) {
+    s16 i = obj->unk2E + 8;
 
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EC1E0);
+    obj->unk24 = D_800EE0B0[obj->unk3].anims[i];
+    func_80022A24(obj, 0);
+    obj->unkD2 = i;
+}
 
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EC3D4);
+/* Clamp the integer position to the object's movement bounds. */
+static inline void clamp_position(Obj *obj) {
+    if (obj->unk40->h.i < obj->unk74) {
+        obj->unk40->h.i = obj->unk74;
+    }
+    if (obj->unk40->h.i > obj->unk78) {
+        obj->unk40->h.i = obj->unk78;
+    }
+    if (obj->y.h.i < obj->unk76) {
+        obj->y.h.i = obj->unk76;
+    }
+    if (obj->y.h.i > obj->unk7A) {
+        obj->y.h.i = obj->unk7A;
+    }
+}
 
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EC608);
+/* Move vertically and reverse direction on leaving the Y range. */
+void func_800EBFE8(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unk2E |= 1;
+        obj->unk7E = (obj->unk2E & 2) ? 128 : -128;
+        start_directional_animation(obj);
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk69 - 1 != obj->unk2E) {
+            obj->y.w += obj->unk7E * 256;
+        }
+        obj->unk69 = 0;
+        if ((u16)(obj->y.h.i - obj->unk76) > obj->unk7A - obj->unk76) {
+            clamp_position(obj);
+            obj->unk2E ^= 2;
+            obj->unk7E = -obj->unk7E;
+            start_directional_animation(obj);
+        }
+        break;
+    }
+}
+
+/* Move horizontally and reverse direction on leaving the X range. */
+void func_800EC1E0(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unk2E &= 0xE;
+        obj->unk7C = (obj->unk2E & 2) ? -128 : 128;
+        start_directional_animation(obj);
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk69 - 1 != obj->unk2E) {
+            obj->unk40->w += obj->unk7C * 256;
+        }
+        obj->unk69 = 0;
+        if ((u16)(obj->unk40->h.i - obj->unk74) > obj->unk78 - obj->unk74) {
+            clamp_position(obj);
+            obj->unk2E ^= 2;
+            obj->unk7C = -obj->unk7C;
+            start_directional_animation(obj);
+        }
+        break;
+    }
+}
+
+/* Move diagonally and reverse direction on leaving the Y range. */
+void func_800EC3D4(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unk2E |= 1;
+        obj->unk7C = (obj->unk2E & 2) ? 128 : -128;
+        obj->unk7E = (obj->unk2E & 2) ? 128 : -128;
+        start_directional_animation(obj);
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk69 - 1 != obj->unk2E) {
+            obj->unk40->w += obj->unk7C * 256;
+            obj->y.w += obj->unk7E * 256;
+        }
+        obj->unk69 = 0;
+        if ((u16)(obj->y.h.i - obj->unk76) > obj->unk7A - obj->unk76) {
+            clamp_position(obj);
+            obj->unk2E ^= 2;
+            obj->unk7C = -obj->unk7C;
+            obj->unk7E = -obj->unk7E;
+            start_directional_animation(obj);
+        }
+        break;
+    }
+}
+
+/* Move diagonally and reverse direction on leaving the X range. */
+void func_800EC608(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unk2E |= 1;
+        obj->unk7C = (obj->unk2E & 2) ? -128 : 128;
+        obj->unk7E = (obj->unk2E & 2) ? 128 : -128;
+        start_directional_animation(obj);
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk69 - 1 != obj->unk2E) {
+            obj->unk40->w += obj->unk7C * 256;
+            obj->y.w += obj->unk7E * 256;
+        }
+        obj->unk69 = 0;
+        if ((u16)(obj->unk40->h.i - obj->unk74) > obj->unk78 - obj->unk74) {
+            clamp_position(obj);
+            obj->unk2E ^= 2;
+            obj->unk7C = -obj->unk7C;
+            obj->unk7E = -obj->unk7E;
+            start_directional_animation(obj);
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EC838);
 
@@ -714,7 +972,7 @@ extern s16 D_800A5416;
 extern s16 D_800A5486;
 extern s16 D_800A548A;
 
-/* NONMATCHING notes: player-in-area check (4 areas D_800EE0FC by x band, y in [-0x4B0,-0x384]); range-fail branch is bnez+j in the original and registers are shifted (py a3, px a2). */
+/* NONMATCHING notes: player-in-area check, 41/81 words differ with a result local. GCC uses different registers for the coordinates and schedules the target writes differently. */
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EDC18);
 s32 func_800EDC18(void);
 
