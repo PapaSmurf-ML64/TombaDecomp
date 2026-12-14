@@ -257,7 +257,58 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011C678);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011C730);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011C75C);
+extern u8 D_8009BCA6, D_8009C276;
+
+/* Run the timed transition and activate two linked objects at full scale. */
+void func_8011C75C(Obj *obj) {
+    Obj *child;
+    s32 x, y;
+
+    switch (obj->unk6) {
+    case 0:
+        D_8009BCA7 = 1;
+        D_8009BCA6 = 1;
+        D_8009BCAA = 1;
+        D_800A38BB = 3;
+        D_800A38D0 = 0;
+        /* Keep both position reads after the transition flag writes. */
+        x = (*(Fix32 *volatile *)&obj->unk40)->w;
+        y = *(volatile s32 *)&obj->y.w;
+        D_1F800190 = y;
+        D_1F80018C = x;
+        obj->unk20 = 60;
+        obj->unk6++;
+        break;
+    case 1:
+        if (--obj->unk20 == -1) {
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        obj->unk74 += 128;
+        if (obj->unk74 > 4096) {
+            child = obj->unk94;
+            obj->unk74 = 4096;
+            obj->unk20 = 30;
+            obj->unk0 = 1;
+            obj->unk6++;
+            child->unk6A = 1;
+            child = child->unk94;
+            child->unk6A = 1;
+        }
+        obj->unk76 = obj->unk74;
+        obj->unk78 = obj->unk74;
+        break;
+    case 3:
+        if (--obj->unk20 == -1) {
+            obj->unk5++;
+            obj->unk6 = 0;
+            D_800A38BB = 6;
+            D_8009C276 = 1;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011C8EC);
 
@@ -1454,13 +1505,89 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012EFFC);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012F400);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012F510);
+extern u8 D_8009C372;
+extern void *D_8013971C, *D_8013972C, *D_8013975C, *D_80139768;
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012F69C);
+static inline void release_player(void) {
+    D_8009BCA7 = 0;
+    D_8009BCAA = 0;
+    D_800A5398.unk4 = 1;
+    D_800A5398.unk5 = 0;
+    D_800A5398.unk6 = 0;
+}
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012F808);
+/* Keep the substate reload and the helper, contact and facing accesses in order. */
+static inline void update_contact(Obj *obj, s32 event, s32 second, void **active, void **idle) {
+    u8 substate = obj->unk6;
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012F994);
+    switch (substate) {
+    case 0: {
+        obj->unk68 = 0;
+        obj->unk6 = *(volatile u8 *)&obj->unk6 + 1;
+        break;
+    }
+    case 1:
+        if (obj->unk68 == 0) {
+            break;
+        }
+        obj->unk6++;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        D_800A5398.unk4 = 5;
+        D_800A5398.unk5 = 0;
+        D_800A5398.unk6 = 0;
+        *(Obj *volatile *)&obj->unk90 = func_800307AC(2, event, &obj->x);
+        {
+            u8 contact = *(volatile u8 *)&obj->unk68;
+
+            *(u16 *)((u8 *)obj + 0xAC) = second ? 3 : 4;
+            *(volatile u16 *)&obj->unk2E = contact & 1;
+        }
+        obj->unk24 = *active;
+        func_800229FC(obj);
+        break;
+    case 2:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == substate) {
+            obj->unk90->unk4 = 3;
+            if (event == 14) {
+                release_player();
+            }
+            *(u16 *)((u8 *)obj + 0xAC) = 0;
+            obj->unk24 = *idle;
+            obj->unk6 = 0;
+            if (event == 13) {
+                /* Check the shared flag after restoring the idle animation. */
+                if (*(volatile u8 *)&D_8009C372) {
+                    release_player();
+                } else {
+                    *(volatile u8 *)&D_8009C372 = 1;
+                }
+            }
+        }
+        break;
+    }
+}
+
+/* Mark the first completion and restore the player on subsequent completions. */
+void func_8012F510(Obj *obj) {
+    update_contact(obj, 13, 0, &D_8013972C, &D_8013971C);
+}
+
+/* Run the contact animation and restore the player on completion. */
+void func_8012F69C(Obj *obj) {
+    update_contact(obj, 14, 0, &D_8013972C, &D_8013971C);
+}
+
+/* Mark the first completion and restore the player on subsequent completions. */
+void func_8012F808(Obj *obj) {
+    update_contact(obj, 13, 1, &D_80139768, &D_8013971C);
+}
+
+/* Run the contact animation and restore the player on completion. */
+void func_8012F994(Obj *obj) {
+    update_contact(obj, 14, 1, &D_80139768, &D_8013975C);
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012FB00);
 
@@ -1493,7 +1620,66 @@ void func_80132610(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8013261C);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80132798);
+extern u8 D_8009C335;
+extern SpawnRecord *D_801353BC;
+
+/* Spawn type 0x1A and 0x32 objects when the progress flags permit. */
+void func_80132798(Obj *parent) {
+    SpawnRecord *list;
+    SpawnRecord *entry;
+    Obj *obj;
+    s16 i;
+
+    /* Separate exits keep the parent and list in their original registers. */
+    if (!D_8009C113) {
+        parent->unk4 = 3;
+        return;
+    }
+    if (D_8009C335) {
+        parent->unk4 = 3;
+        return;
+    }
+    list = D_801353BC;
+    for (i = 0, entry = list; entry->flags != 0xFF; entry = &list[++i]) {
+        /* Test the type bit with a fresh load after the sentinel check. */
+        if (*(volatile u16 *)&entry->flags & 0x80) {
+            obj = func_80018474();
+            if (obj) {
+                obj->unk0 = 1;
+                obj->unk2 = 0x1A;
+                obj->unkA = 0x10;
+                obj->unk2E = entry->facing;
+                obj->unk3 = entry->subtype;
+                obj->unkC = entry->unk1A;
+                obj->x.h.i = entry->x;
+                obj->y.h.i = entry->y;
+                obj->z.h.i = entry->z;
+            }
+        } else {
+            obj = func_80018354();
+            if (obj) {
+                obj->unk0 = 1;
+                obj->unk2 = 0x32;
+                obj->unkA = 0;
+                obj->unk2E = entry->facing;
+                obj->unk3 = entry->subtype;
+                obj->unkC = entry->unk1A;
+                obj->x.h.i = entry->x;
+                obj->y.h.i = entry->y;
+                obj->z.h.i = entry->z;
+                obj->unkB4 = entry->variant;
+                obj->unkB8 = entry->unk10;
+                obj->unkBA = entry->unk0E;
+                obj->unk74 = entry->unk06;
+                obj->unk76 = entry->unk08;
+                obj->unk78 = entry->unk0A;
+                obj->unk7A = entry->unk0C;
+                obj->unk68 = 0;
+                obj->unk90 = parent;
+            }
+        }
+    }
+}
 
 /* Return immediately. */
 void func_801329A4(void) {
@@ -1504,7 +1690,6 @@ void func_801329AC(Obj *obj) {
     obj->unk4 = 3;
 }
 
-void func_80132798(Obj *);
 void func_8001891C(s32 *);
 
 static inline void run_idle_task(Obj *obj, void (*initialize)(Obj *)) {
@@ -1582,9 +1767,6 @@ void func_80132EEC(Obj *obj) {
     }
 }
 
-extern u8 D_8009BCA6;
-extern void func_8001E31C(s32, s32);
-
 /* Run the event countdown and clear its flags when the task ends. */
 void func_80132F2C(Obj *obj) {
     u8 active;
@@ -1625,7 +1807,54 @@ void func_80133138(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80133144);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_801331E4);
+extern SpawnRecord *D_801353F8;
+
+/* Spawn type-0x32 actors and attach the unflagged entries to the parent task. */
+void func_801331E4(Obj *parent) {
+    SpawnRecord *list = D_801353F8;
+    SpawnRecord *entry;
+    Obj *obj;
+    s16 i;
+
+    for (i = 0, entry = list; entry->flags != 0xFF; entry = &list[++i]) {
+        /* Test the type bit with a fresh load after the sentinel check. */
+        if (*(volatile u16 *)&entry->flags & 0x80) {
+            obj = func_80018474();
+            if (obj) {
+                obj->unk0 = 1;
+                obj->unk2 = 0x32;
+                obj->unkA = 0x10;
+                obj->unk2E = entry->facing;
+                obj->unk3 = entry->subtype;
+                obj->unkC = entry->unk1A;
+                obj->x.h.i = entry->x;
+                obj->y.h.i = entry->y;
+                obj->z.h.i = entry->z;
+            }
+        } else {
+            obj = func_80018354();
+            if (obj) {
+                obj->unk0 = 3;
+                obj->unk2 = 0x32;
+                obj->unkA = 0;
+                obj->unk2E = entry->facing;
+                obj->unk3 = entry->subtype;
+                obj->unkC = entry->unk1A;
+                obj->x.h.i = entry->x;
+                obj->y.h.i = entry->y;
+                obj->z.h.i = entry->z;
+                obj->unkB4 = entry->variant;
+                obj->unkB8 = entry->unk10;
+                obj->unkBA = entry->unk0E;
+                obj->unk74 = entry->unk06;
+                obj->unk76 = entry->unk08;
+                obj->unk78 = entry->unk0A;
+                obj->unk7A = entry->unk0C;
+                obj->unk90 = parent;
+            }
+        }
+    }
+}
 
 /* Return immediately. */
 void func_801333BC(void) {
@@ -1636,16 +1865,70 @@ void func_801333C4(Obj *obj) {
     obj->unk4 = 3;
 }
 
-void func_801331E4(Obj *);
-
 /* Initialize, advance, or release the object according to its state. */
 void func_801333D0(Obj *obj) {
     run_idle_task(obj, func_801331E4);
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80133468);
+extern u8 D_8009C130;
+extern SpawnRecord *D_80135434;
 
-void func_80133468(Obj *);
+/* Spawn type-0x32 actors and attach the unflagged entries to the parent task. */
+void func_80133468(Obj *parent) {
+    SpawnRecord *list = D_80135434;
+    SpawnRecord *entry;
+    Obj *obj;
+    s16 i;
+
+    if (D_8009C130 == 0xFF) {
+        parent->unk4 = 3;
+        return;
+    }
+    for (i = 0, entry = list; entry->flags != 0xFF; entry = &list[++i]) {
+        /* The original compares the boolean slot test against 40. */
+        s32 selector = (s16)entry->unk1A == 40;
+
+        if (selector == 40 && D_8009C130 == 0xFF) {
+            continue;
+        }
+        /* Test the type bit with a fresh load after the sentinel check. */
+        if (*(volatile u16 *)&entry->flags & 0x80) {
+            obj = func_80018474();
+            if (obj) {
+                obj->unk0 = 1;
+                obj->unk2 = 0x32;
+                obj->unkA = 0x10;
+                obj->unk2E = entry->facing;
+                obj->unk3 = entry->subtype;
+                obj->unkC = entry->unk1A;
+                obj->x.h.i = entry->x;
+                obj->y.h.i = entry->y;
+                obj->z.h.i = entry->z;
+            }
+        } else {
+            obj = func_80018354();
+            if (obj) {
+                obj->unk0 = 3;
+                obj->unk2 = 0x32;
+                obj->unkA = 0;
+                obj->unk2E = entry->facing;
+                obj->unk3 = entry->subtype;
+                obj->unkC = entry->unk1A;
+                obj->x.h.i = entry->x;
+                obj->y.h.i = entry->y;
+                obj->z.h.i = entry->z;
+                obj->unkB4 = entry->variant;
+                obj->unkB8 = entry->unk10;
+                obj->unkBA = entry->unk0E;
+                obj->unk74 = entry->unk06;
+                obj->unk76 = entry->unk08;
+                obj->unk78 = entry->unk0A;
+                obj->unk7A = entry->unk0C;
+                obj->unk90 = parent;
+            }
+        }
+    }
+}
 
 /* Initialize, advance, or release the object according to its state. */
 void func_8013368C(Obj *obj) {

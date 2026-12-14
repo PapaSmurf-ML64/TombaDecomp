@@ -59,7 +59,7 @@ void func_80022618(Obj *obj, u16 i);
 void func_80028A74(u8, u8, u8, u8);
 void func_80110DA0(s32, s32, s32);
 void func_8004C258(void *w, s32 a, s32 b);
-void func_8001E31C(s32, s32);
+u8 func_8001E31C(s32, s32);
 s32 func_80020DDC(s32);
 void func_80028B34(void);
 s16 func_80028D70(s16);

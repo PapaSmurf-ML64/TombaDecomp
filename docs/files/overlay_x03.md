@@ -71,8 +71,25 @@ Area overlay. Its own code is in `src/overlays/x03/x03.c`; the code shared by al
 | `func_8011FC48` | Pick a random entry from a table based on distance from the camera. |
 | `func_8011E858` | Start the contact reaction when the objects overlap and contact is enabled. |
 | `func_8012CC64` | Run the timed animation and select the next delay. |
+| `func_8011C75C` | Run a timed transition and activate two linked objects. |
+| `func_8012F510`, `func_8012F808` | Run event 13 on contact and restore the player if the completion flag was already set. |
+| `func_8012F69C`, `func_8012F994` | Run event 14 on contact and restore the player when it ends. |
+| `func_80132798` | Spawn type 0x1A and 0x32 objects when the progress flags permit. |
+| `func_801331E4` | Spawn type 0x32 objects and attach unflagged entries to the parent. |
+| `func_80133468` | Spawn a second type 0x32 list unless the progress byte equals 255. |
 
 All other functions in this file are still `INCLUDE_ASM`.
+
+## Object lists
+
+The three list readers stop at a flags value of 255. Bit 7 selects the
+allocation pool. With bit 7 clear the object also receives the extended
+record fields and a pointer to the parent.
+
+In `func_80133468` the per-entry selector is the result of comparing
+the slot with 40. The next check compares that result with 40, so it
+cannot skip a record. The initial check of `D_8009C130` still gates the
+whole list.
 
 ## Paired movement
 
