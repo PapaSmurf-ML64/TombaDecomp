@@ -2,13 +2,7 @@
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_801155A4);
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_801155A8);
-
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80115608);
-
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80115708);
-
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_801158DC);
 
 extern s16 D_800A53B2;
 
@@ -72,8 +66,6 @@ void func_80115AB4(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80115AF0);
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80115C70);
-
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80115D0C);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_801160A0);
@@ -82,35 +74,15 @@ INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80116498);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_801167B8);
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80116814);
-
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80116A00);
-
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80116C78);
-
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80116FFC);
-
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011700C);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011712C);
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_801172E8);
-
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80117390);
-
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_801173FC);
-
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80117654);
-
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011767C);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80117740);
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80117790);
-
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80117840);
-
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_801178B8);
 
 /* Select the motion offset, then apply falling or oscillating motion. */
 void func_801179BC(Obj *obj) {
@@ -168,10 +140,6 @@ void func_801179BC(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80117B60);
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80117C4C);
-
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80117C60);
-
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80117FBC);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80118470);
@@ -179,10 +147,6 @@ INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80118470);
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80118A4C);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80118C40);
-
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80119404);
-
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80119798);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80119A8C);
 
@@ -235,17 +199,9 @@ void func_8011A2D4(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011A304);
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011A4B4);
-
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011A588);
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011A650);
-
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011A7C0);
-
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011A8B0);
-
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011AAF4);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011ABF4);
 
@@ -338,19 +294,9 @@ INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011AFF0);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011B084);
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011B1CC);
-
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011B7F0);
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011B91C);
-
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011BA78);
-
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011BD20);
-
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011BF5C);
-
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011BFF8);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011C0BC);
 
@@ -358,35 +304,9 @@ INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011C234);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011C500);
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011C678);
-
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011C730);
-
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011C824);
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011C914);
-
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011CB24);
-
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011CC08);
-
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011CCE8);
-
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011CE24);
-
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011CF38);
-
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011CF50);
-
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011CF9C);
-
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011D098);
-
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011D1A8);
-
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011D41C);
-
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011D4F4);
 
 extern s16 D_8009C34A, D_8009C33C, D_8009C33A, D_8009C338;
 
@@ -460,12 +380,6 @@ void func_8011D858(void) {
 }
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011D890);
-
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011D9CC);
-
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011DA00);
-
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011DE38);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011DF14);
 

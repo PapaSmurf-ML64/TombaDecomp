@@ -58,17 +58,20 @@ sine offset. The sine uses the phase at `0xBA` and the amplitude
 at `0xB6`. This path also increments integer Y and clears the
 vertical speed.
 
-## Delay-slot splits
+## Function boundaries
 
-The second label in each row starts in a delay slot belonging
-to the preceding assembly fragment.
+The local module has 47 routines. The sizes in `overlays/x06_syms.txt`
+keep 21 of them together across 43 former internal boundaries. Refresh
+an older checkout with `python3 tools/sync_overlay_src.py x06`.
 
-| Preceding fragment | Internal split |
+Four of the former boundaries fell in delay slots.
+
+| Routine | Former delay-slot boundary |
 |---|---|
-| `func_80116FFC` | `func_8011700C` |
-| `func_8011712C` | `func_801172E8` |
-| `func_80117B60` | `func_80117C4C` |
-| `func_8011A650` | `func_8011A7C0` |
+| `func_80116A00` | `0x8011700C` |
+| `func_8011712C` | `0x801172E8` |
+| `func_80117B60` | `0x80117C4C` |
+| `func_8011A588` | `0x8011A7C0` |
 
 ## Threshold result and contact counter
 
