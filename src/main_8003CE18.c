@@ -659,22 +659,121 @@ void func_8003F268(u8 *o) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003F3D4);
-
 extern u8 D_80077274[];
 extern u32 *D_8013A44C;
 extern u32 *D_80134018;
 extern void func_80022684(u8 *);
 extern s16 func_80044620(u8 *, s32, s32);
 
-/* NONMATCHING notes: bounce/fall of a dropped object (vy 0x7E, spin 0x8C, ground test func_80044620); original reloads 0x7E with lh after the pos.y (0x14) update in state 1, GCC CSEs it; best 63/134. */
+typedef struct {
+    u8 bounds[4];
+    u8 page;
+    u8 variant;
+    s16 bank;
+    u8 **animations;
+} DropDescriptor;
+
+extern DropDescriptor D_8007D6E0[];
+extern u8 *D_80131D84[];
+extern u8 D_8007728C[];
+extern s16 D_1F80027E;
+void func_8012FA34(s32, s32);
+void func_800186E0(u8 *);
+
+/* Set up a dropped item, update its motion and release it after animation. */
+void func_8003F3D4(u8 *o) {
+    u8 state = F_U8(o, 4);
+
+    switch (state) {
+    case 0: {
+        u8 kind = F_U8(o, 3);
+
+        F_U8(o, 4) = state + 1;
+        F_S16(o, 0x6C) = D_8007D6E0[F_U8(o, 3)].bounds[0];
+        F_S16(o, 0x6E) = D_8007D6E0[F_U8(o, 3)].bounds[1];
+        F_S16(o, 0x70) = D_8007D6E0[F_U8(o, 3)].bounds[2];
+        F_S16(o, 0x72) = D_8007D6E0[F_U8(o, 3)].bounds[3];
+        F_S16(o, 0x1E) = D_8007D6E0[F_U8(o, 3)].page;
+        F_S32(o, 0x3C) = D_1F8002C8[D_8007D6E0[F_U8(o, 3)].bank];
+        F_S16(o, 0xA6) = D_8007D6E0[F_U8(o, 3)].variant;
+        F_PTR(o, 0x24) = D_8007D6E0[kind].animations[F_S16(o, 0xA6)];
+        switch (F_U8(o, 3)) {
+        case 1:
+            func_8012FA34(14, 0);
+            F_U8(o, 0xD) = 1;
+            F_S16(o, 8) = GetClut(224, 496);
+            F_S16(o, 0x1E) = GetTPage(0, 0, 448, 0);
+            break;
+        case 4:
+            if (F_U8(o, 0xD)) {
+                F_S16(o, 8) = GetClut(288, 493);
+            }
+            break;
+        case 9:
+            F_U8(o, 0xD) = 1;
+            F_S16(o, 8) = GetClut(224, 496);
+            break;
+        case 13:
+            F_PTR(o, 0x24) = D_80131D84[F_U8(o, 0xC)];
+            func_800229FC((Obj *)o);
+            break;
+        }
+        F_S16(o, 0x98) = 3;
+        F_PTR(o, 0x28) = D_8007728C;
+        F_U8(o, 0xA5) = 1;
+        F_U8(o, 0xA) = 2;
+        F_S32(o, 0x8C) = 0;
+        func_800229FC((Obj *)o);
+        break;
+    }
+    case 1:
+        if (F_U8(o, 3) == 3) {
+            if (F_U16(o, 0x2E) & 1) {
+                F_S32(o, 0x8C) = (u8)(F_S32(o, 0x8C) - 32);
+            } else {
+                F_S32(o, 0x8C) = (u8)(F_S32(o, 0x8C) + 32);
+            }
+        } else if (F_U16(o, 0x2E) & 1) {
+            F_S32(o, 0x8C) = (u8)(F_S32(o, 0x8C) + 20);
+        } else {
+            F_S32(o, 0x8C) = (u8)(F_S32(o, 0x8C) - 20);
+        }
+        if (F_U16(o, 0x2E) & 2) {
+            F_S32(o, 0x14) += 0x50000;
+        } else {
+            func_80022684(o);
+        }
+        if (func_80044620(o, F_S16(F_PTR(o, 0x40), 2), F_S16(o, 0x16))) {
+            F_U8(o, 0) = 2;
+            F_U8(o, 0xA5) = 0;
+            F_S32(o, 0x8C) = (u8)(-D_1F80027E * 4);
+            F_U8(o, 4) = 2;
+            F_U8(o, 5) = 0;
+            F_U8(o, 6) = 0;
+        }
+        if (!func_80022E44(o)) {
+            F_U8(o, 4) = 3;
+        }
+        break;
+    case 2:
+        func_8003F268(o);
+        if (!func_80022E44(o)) {
+            F_U8(o, 4) = 3;
+        }
+        break;
+    case 3:
+        func_800186E0(o);
+        break;
+    }
+}
+
+/* NONMATCHING notes: bounce/fall of a dropped object (vy 0x7E, spin 0x8C, ground test func_80044620); original reloads 0x7E with lh after the pos.y (0x14) update in state 1, GCC CSEs it; best 15/134 with volatile first velocity load and a signed halfword temporary. */
 INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003F78C);
 
 extern u8 D_8009C263;
 extern u8 D_8009C616;
 extern void func_80126760(u8);
 extern void func_800E98A4(u8 *, s32, s32, s32);
-extern void func_800186E0(u8 *);
 extern void func_8003F78C(u8 *);
 
 extern u32 D_1F8002D4;
