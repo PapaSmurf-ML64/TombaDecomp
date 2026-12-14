@@ -254,8 +254,21 @@ void func_8003DA9C(void) {
     ctx->pc++;
 }
 
-/* NONMATCHING notes: logic right, ctx/obj regs swapped (a2/a1) */
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003DB04);
+/* Script op: write var1 to the selected object's byte 0x6B when player mode allows it. */
+void func_8003DB04(void) {
+    ScriptCtx *ctx = D_8009E458;
+    Obj *obj = D_8009E640[ctx->unk1190];
+
+    /* Separate writes let GCC share the store with the expected register order. */
+    if (D_8009C618 == 3) {
+        if (D_800A5398.unk6B == 1 && obj != NULL) {
+            obj->unk6B = ctx->unk1194;
+        }
+    } else if (obj != NULL) {
+        obj->unk6B = ctx->unk1194;
+    }
+    ctx->pc++;
+}
 
 /* Script op: set object[var0] unkE/unkF (type-dependent) from var1. */
 void func_8003DB70(void) {
@@ -764,14 +777,65 @@ void func_8003F3D4(u8 *o) {
     }
 }
 
-/* NONMATCHING notes: bounce/fall of a dropped object (vy 0x7E, spin 0x8C, ground test func_80044620); original reloads 0x7E with lh after the pos.y (0x14) update in state 1, GCC CSEs it; best 15/134 with volatile first velocity load and a signed halfword temporary. */
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003F78C);
+/* Spin and accelerate a dropped object until it hits the ground. */
+void func_8003F78C(u8 *o) {
+    s32 velocity;
+
+    switch (F_U8(o, 5)) {
+    case 0:
+        if (F_U16(o, 0x2E) & 2) {
+            F_S16(o, 0x7E) = 0x200;
+        } else {
+            F_S16(o, 0x7E) = -0x200;
+        }
+        F_PTR(o, 0x28) = D_80077274;
+        F_U8(o, 5)++;
+        if (D_8009BCA0.unk28 == 0) {
+            F_PTR(o, 0x24) = (u8 *)D_8013A44C;
+        } else {
+            F_PTR(o, 0x24) = (u8 *)D_80134018;
+        }
+        func_800229FC((Obj *)o);
+        /* fall through */
+    case 1:
+        if (F_U16(o, 0x2E) & 1) {
+            F_S32(o, 0x8C) = (u8)(F_S32(o, 0x8C) - 20);
+        } else {
+            F_S32(o, 0x8C) = (u8)(F_S32(o, 0x8C) + 20);
+        }
+        if (!(F_U16(o, 0x2E) & 2)) {
+            func_80022684(o);
+        }
+        F_S32(o, 0x14) += F_S16(o, 0x7E) * 256;
+        velocity = F_S16(o, 0x7E) + ((F_U16(o, 0x2E) & 2) ? 0x50 : 0x20);
+        F_S16(o, 0x7E) = velocity;
+        if ((s16)velocity > 0) {
+            F_U8(o, 5)++;
+        }
+        break;
+    case 2:
+        if (F_U16(o, 0x2E) & 1) {
+            F_S32(o, 0x8C) = (u8)(F_S32(o, 0x8C) - 20);
+        } else {
+            F_S32(o, 0x8C) = (u8)(F_S32(o, 0x8C) + 20);
+        }
+        if (!(F_U16(o, 0x2E) & 2)) {
+            func_80022684(o);
+        }
+        F_S32(o, 0x14) += F_S16(o, 0x7E) * 256;
+        F_S16(o, 0x7E) += 0x20;
+        if (func_80044620(o, F_S16(F_PTR(o, 0x40), 2), (s16)(F_S16(o, 0x16) + 20))) {
+            F_U8(o, 4) = 2;
+            F_U8(o, 5) = 0;
+        }
+        break;
+    }
+}
 
 extern u8 D_8009C263;
 extern u8 D_8009C616;
 extern void func_80126760(u8);
 extern void func_800E98A4(u8 *, s32, s32, s32);
-extern void func_8003F78C(u8 *);
 
 extern u32 D_1F8002D4;
 
