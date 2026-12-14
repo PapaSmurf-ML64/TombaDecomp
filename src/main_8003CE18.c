@@ -3,7 +3,7 @@
 #include "agentC_obj.h"
 
 extern u8 D_800A5401, D_8009C619, D_800A547A;
-extern u8 D_8009C10C[], D_8009C20C[];
+extern u8 D_8009C10C[];
 /* game state block at 0x8009BCA0 (stores must go through the struct so
    GCC's alias analysis orders them like the original) */
 extern void func_800EF5B0(void);
@@ -23,7 +23,6 @@ extern void func_800EBDD8(Obj *);
 extern void func_800E76A8(Obj *);
 extern void func_80029A84(void);
 extern void func_800ED1D4(Obj *, s32);
-extern s32 D_1F800198;
 extern u8 D_800B07D8[];
 extern void (*D_8007D6A4[])(void *);
 extern void func_800EBD5C(void *, s32, s32);

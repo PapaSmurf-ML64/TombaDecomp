@@ -6,13 +6,11 @@ typedef struct { u8 pad[0x6C]; s8 unk6C, unk6D, unk6E, unk6F; } TurnA;
 extern s16 D_1F8000E6;
 extern void func_8002A9FC(u8 *);
 extern void func_8002AD74(u8 *);
-extern s32 D_1F800198;
 extern u8 D_800B0B88[];
 extern void (*D_8007C68C[])(u8 *);
 
 extern s32 D_8009BCBC;
 extern s32 D_800A38DC;
-extern s16 D_8007D988[];
 extern u8 D_80014C94[], D_80014C8C[];
 extern void func_800E80E0(void);
 extern void func_80115310(void);
@@ -379,7 +377,6 @@ void func_8002D784(u8 *obj) {
 }
 
 extern s32 D_800A38DC;
-extern s16 D_8007D988[]; /* probably a sine table indexed in 360ths */
 
 /* Scaled table lookup of D_800A38DC (8.8 fixed, wrapped by 360); result
    *567/4096, biased by -20 when positive, +20 otherwise. */

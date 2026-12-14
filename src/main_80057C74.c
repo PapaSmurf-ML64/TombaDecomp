@@ -3,7 +3,6 @@ extern u8 ***D_8007F0C8[];
 extern s32 func_80023608(s32);
 void func_8005AA98(u8 *, s32);
 extern u8 **D_8007F6A4[];
-extern s32 D_1F800198;
 extern u8 D_800A55C8[];
 extern void (*D_8007F6F4[])(u8 *);
 
