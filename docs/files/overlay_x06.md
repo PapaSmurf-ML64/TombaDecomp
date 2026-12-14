@@ -6,6 +6,7 @@ Area overlay. Its own code is in `src/overlays/x06/x06.c`. The area overlays als
 |---|---|---|
 | `func_8011590C` | Update the NPC and select dialogue by area and player position. | matched |
 | `func_80115AB4` | Dispatch the object update by area. | matched |
+| `func_80117654` | Spawn type 0x56 objects from a list of position offsets. | matched |
 | `func_801179BC` | Select the motion offset and apply falling or oscillating motion. | matched |
 | `func_8011A238` | Initialize the task, advance its animation, or release it. | matched |
 | `func_8011A2D4` | Resolve the model pointer from the table entry offset. | matched |
@@ -13,6 +14,9 @@ Area overlay. Its own code is in `src/overlays/x06/x06.c`. The area overlays als
 | `func_8011AE68` | Allocate and submit an eight-pixel sprite using the selected palette. | matched |
 | `func_8011AF40` | Reset event counters and arm the update. | matched |
 | `func_8011AF78` | Reset the countdown while paused and draw when the event is ready. | matched |
+| `func_8011AFF0` | Draw the event HUD with separate gauge and counter sprite banks. | matched |
+| `func_8011BF5C` | Animate the icon at zero and draw a gauge from the linked task counter. | matched |
+| `func_8011C0BC` | Draw one or two counter digits with an icon. | matched |
 | `func_8011D6A8` | Classify the current value against three thresholds. | matched |
 | `func_8011D858` | Run both player update routines. | matched |
 | `func_8011D6F8` | Trigger the contact reaction and decrement the linked task counter. | matched |
