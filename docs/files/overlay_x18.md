@@ -30,7 +30,12 @@ Area overlay. Its own code is in `src/overlays/x18/x18.c`; the code shared by al
 
 The nine remaining assembly routines use jump tables outside the source file.
 
-## Object list
+## Object lists
+
+Both lists use `SpawnRecord`. In `func_801164FC`, checking the sentinel
+before assigning the flag pointer and the constant, then advancing the
+index in a `for` loop, reproduces the register allocation with ordinary
+C locals.
 
 `func_801164FC` reads the list at `D_8011986C` until the flags halfword
 equals `0xFF`. Bit 7 selects type `0x1A` from `func_80018474`. The other
