@@ -66,7 +66,14 @@ void func_80115628(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801158CC);
+/* In area 1 select entry 1 and resolve its offset from the table base. */
+void func_801158CC(u8 *out, u8 *table) {
+    if (D_8009BCCA == 1) {
+        s32 offset = ((s32 *)table)[1];
+        out[3] = 1;
+        *(u8 **)(out + 4) = table + offset;
+    }
+}
 
 extern void *D_8011BE40[];
 
@@ -358,9 +365,55 @@ void func_8011673C(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801167D4);
+extern X18Spawn *D_801198A8;
 
-void func_801167D4(Obj *obj);
+/* Spawn type-0x32 actors and attach the unflagged entries to the parent task. */
+void func_801167D4(Obj *parent) {
+    X18Spawn *list = D_801198A8;
+    X18Spawn *entry;
+    Obj *obj;
+    s16 i;
+
+    for (i = 0, entry = list; entry->flags != 0xFF; entry = &list[++i]) {
+        /* Test the type bit with a fresh load after the sentinel check. */
+        if (*(volatile u16 *)&entry->flags & 0x80) {
+            obj = func_80018474();
+            if (obj) {
+                obj->unk0 = 1;
+                obj->unk2 = 0x32;
+                obj->unkA = 0x10;
+                obj->unk2E = entry->facing;
+                obj->unk3 = entry->subtype;
+                obj->unkC = entry->slot;
+                obj->x.h.i = entry->x;
+                obj->y.h.i = entry->y;
+                obj->z.h.i = entry->z;
+            }
+        } else {
+            obj = func_80018354();
+            if (obj) {
+                obj->unk0 = 3;
+                obj->unk2 = 0x32;
+                obj->unkA = 0;
+                obj->unk2E = entry->facing;
+                obj->unk3 = entry->subtype;
+                obj->unkC = entry->slot;
+                obj->x.h.i = entry->x;
+                obj->y.h.i = entry->y;
+                obj->z.h.i = entry->z;
+                obj->unkB4 = entry->variant;
+                obj->unkB8 = entry->unk10;
+                obj->unkBA = entry->unkE;
+                obj->unk74 = entry->anim;
+                obj->unk76 = entry->frame;
+                obj->unk78 = entry->unkA;
+                obj->unk7A = entry->unkC;
+                obj->unk90 = parent;
+            }
+        }
+    }
+}
+
 extern u8 D_8009C17E, D_8009C180;
 extern u8 D_8009C341, D_8009C342;
 
@@ -407,10 +460,6 @@ INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80116F88);
 
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801172FC);
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_8011764C);
-
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801178DC);
-
 extern u8 D_800A539C, D_800A539D, D_800A539E;
 extern u16 D_800A544A;
 
@@ -421,6 +470,66 @@ static inline void x18InteractionAnimation(Obj *obj, s16 animation) {
         obj->unkD2 = animation;
     }
 }
+
+/* Run message 5 and restore the animation and facing during cleanup. */
+void func_8011764C(Obj *obj) {
+    SPos pos;
+    s32 state = obj->unk6;
+
+    switch (state) {
+    case 0:
+        if (obj->unk68) {
+            pos = *(SPos *)&obj->x;
+            D_8009BCAA = 1;
+            D_8009BCA7 = 1;
+            D_8009C618 = 2;
+            D_800A539C = 5;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            {
+                u8 facing = obj->unk68;
+                *(s16 *)obj->padBC = obj->unk2E;
+                obj->unk2E = facing & 1;
+            }
+            x18InteractionAnimation(obj, 4);
+            pos = *(SPos *)&obj->x;
+            obj->unk90 = func_800307AC(3, 5, &pos);
+            obj->unk6++;
+        }
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            goto finish;
+        }
+        break;
+    case 8:
+        if (--obj->unk20 > 0) {
+            break;
+        }
+    finish:
+        obj->unk6 = 9;
+        break;
+    case 9:
+        D_8009BCA0.unk7 = 0;
+        D_8009BCA0.unkA = 0;
+        /* Keep the player reset before the animation check and the facing restore before the state reset. */
+        D_800A5398.unkB2 = 0;
+        D_1F8001C6 = 0;
+        x18InteractionAnimation(obj, 1);
+        *(volatile u16 *)&obj->unk2E = *(u16 *)obj->padBC;
+        D_800A539C = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        obj->unk68 = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+}
+
+INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801178DC);
 
 /* Run the interaction and finish it when the helper or timer completes. */
 void func_80117FD4(Obj *obj) {
@@ -482,7 +591,7 @@ void func_80117FD4(Obj *obj) {
     }
 }
 
-extern volatile u8 D_8009C190;
+extern u8 D_8009C190;
 
 /* Run the interaction and finish it when the helper or timer completes. */
 void func_80118264(Obj *obj) {
@@ -605,7 +714,54 @@ void func_80118824(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80118A8C);
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80119388);
+extern u8 D_8009C173, D_8009C184;
+
+/* Choose an interaction from progress flags on contact or consume a pending event. */
+void func_80119388(Obj *obj) {
+    if (obj->unk68) {
+        if (D_8009C190 == 0xFF) {
+            obj->unk5 = 9;
+        } else if (D_8009C180 == 0xFF) {
+            if (D_8009C342) {
+                obj->unk5 = 7;
+            } else {
+                obj->unk5 = 6;
+            }
+        } else if (!D_8009C184) {
+            obj->unk5 = 1;
+        } else if (!D_8009C17E) {
+            obj->unk5 = 2;
+        } else if (D_8009C17E != 0xFF) {
+            obj->unk5 = 3;
+        } else if (D_8009C341) {
+            obj->unk5 = 5;
+        } else {
+            obj->unk5 = 4;
+        }
+        obj->unk6 = 0;
+    } else if (D_8009BCA0.unk8) {
+        D_8009BCA0.unk8 = 0;
+        switch (D_8009BCA0.unk9) {
+        case 0x99:
+            if (D_8009C180 == 0xFF && D_8009C342 && D_8009C190 != 0xFF) {
+                obj->unk5 = 8;
+                obj->unk6 = 0;
+            }
+            break;
+        case 8:
+        case 0x66:
+        case 0x67:
+        case 0x68:
+        case 0x69:
+        case 0x6A:
+            if (D_8009C173 && D_8009C184 != 0xFF) {
+                obj->unk5 = 10;
+                obj->unk6 = 0;
+            }
+            break;
+        }
+    }
+}
 
 extern SBoxAttr D_801198AC[];
 extern u8 D_800A53A7;
