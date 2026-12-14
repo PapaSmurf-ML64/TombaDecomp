@@ -8,8 +8,17 @@ Area overlay. Its own code is in `src/overlays/x11/x11.c`; the code shared by al
 |---|---|
 | `func_801161A4` | Apply two 256-step vertical motion cycles, add horizontal movement on the first, then reverse facing. |
 | `func_801162F8` | Initialize the object and animation, run `func_801161A4`, or release the object in states 2 and 3. |
+| `func_801171EC` | Run messages 1 and 2 in sequence. The second call passes a local position without initializing it on that update. |
+| `func_8011740C` | Run message 12, then restore facing and player control. |
+| `func_801178B8` | Run message 15. |
+| `func_80117AA0` | Consume pending event 60 and select state 5, or run message 16 when no event is pending. |
+| `func_80117CC4` | Run message 17. |
+| `func_80117EAC` | Run message 18. |
+| `func_80118300` | Run message 5. |
+| `func_80118A48` | Set bounds, animation and palette by subtype, then advance the state. |
 | `func_80118C0C` | Initialize via `func_80118A48`, update via `func_80118764`, advance state 2, or release in state 3. |
 | `func_80118CB4` | Return immediately. |
+| `func_80118CBC` | Spawn objects from the list at `D_80118FC8` and link them to the parent. Check progress flags for entry 3. |
 | `func_80118E60` | Return immediately. |
 | `func_80118E68` | Set the object's state to 3. |
 | `func_80118E74` | Initialize the task, advance its closing state, or free it. |
@@ -20,7 +29,7 @@ All other functions in this file are still `INCLUDE_ASM`.
 
 `func_80118E74` uses `unk4` as the task state. In state 0 it calls
 the initializer at `func_80118CBC` and increments the state byte
-after the call. The initializer is still in assembly.
+after the call. The initializer skips entries when allocation fails.
 
 State 1 is idle. State 2 sets the state to 3, which is also the state
 assigned directly by `func_80118E68`. On a state-3 update,
