@@ -21,6 +21,8 @@ event lock), func_800EDD58, func_800EDF64.
   is inside `func_800ECE6C`. Match the enclosing routine for each.
 - `func_800EDC18` still differs in 41 of 81 words. The coordinate
   registers and the timing of the target writes differ.
+- `func_800ED5AC` differs in 97 of 109 words with an unsigned initial sentinel check in the spawn loop.
+- `func_800ED760` differs in 82 of 100 words with a direct test for pending interaction 0x95.
 - Rest: jump tables / not attempted.
 
 ## Matching notes
@@ -48,6 +50,8 @@ From the source comments; not yet described in the sections above.
 | `func_800E7D60` | Like func_800E7EA4, but first waits for progress flag D_8009C18C to become 0xFF. |
 | `func_800E7FAC` | Like func_800E7EA4, but first waits for progress flag D_8009C189 to become 0xFF. |
 | `func_800EB218` | Map task: 0 = read the map header and 40 KB of cell flags into 0x80124000, 1 = idle, 2 = advance, 3 = free. |
+| `func_800ED274` | Run the subtype dialogue on contact and update visibility from the player selector. |
+| `func_800ED9E8` | Move the player one unit per axis and restore control once both coordinates clamp to their targets. |
 | `func_800ED48C` | Object task (same as info2 func_800EDAC8, update func_800ED274). |
 | `func_800ED030` | Load subtype attributes and start the selected animation. |
 | `func_800EB5B8` | Load the player bounds and process active contacts from the collision queue. |

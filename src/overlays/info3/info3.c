@@ -456,8 +456,6 @@ void func_800EB5B8(void) {
     }
 }
 
-extern s32 D_1F800070, D_1F800074;
-
 /* Push the object outside its eight-pixel cell along the selected axis. */
 void func_800EB728(Obj *obj, s16 x, s16 y, s16 flags) {
     s16 nextX = x;
@@ -873,11 +871,82 @@ void func_800ED1C4(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800ED274);
+extern s16 D_800EE0CC[][4], D_800EE0CE[][4];
+
+/* Open the dialogue on contact, wait for it to finish, and restore player control. */
+void func_800ED274(Obj *obj) {
+    s16 unused[4];  /* Retain the eight bytes of local stack space. */
+    s32 state = obj->unk6;
+
+    obj->unk1 = D_800A5403 == 0;
+    switch (state) {
+    case 0: {
+        s16 started = 0;
+
+        if (obj->unk68) {
+            s32 mode = D_800A5401;
+
+            if (mode == 2 && (D_800A53C6 & 7) == mode) {
+                /* Store the dialogue pointer before locking control. */
+                *(Obj *volatile *)&obj->unk90 = func_80030734(D_800EE0CC[obj->unk3][0],
+                                                             D_800EE0CE[obj->unk3][0], 160, 140);
+                D_8009C618 = 2;
+                D_8009BCAA = 1;
+                D_8009BCA7 = 1;
+                D_800A5398.unk4 = 4;
+                D_1F8001C6 = 0;
+                D_800A5398.padBF[1] = 0;
+                D_800A539D = 6;
+                D_800A539E = 0;
+                obj->unk6++;
+                started = 1;
+            }
+            if (started == 0) {
+                obj->unk6 = 2;
+            }
+        }
+        obj->unk69 = 0;
+        obj->unk68 = 0;
+        break;
+    }
+    case 1: {
+        Obj *text = obj->unk90;
+        u8 textState = text->unk4;
+
+        if (textState >= 2) {
+            text->unk4 = textState + 1;
+            obj->unk6++;
+        }
+        break;
+    }
+    case 2:
+        D_8009BCAA = 0;
+        D_8009BCA7 = 0;
+        obj->unk68 = 0;
+        obj->unk69 = 0;
+        D_800A5398.unk4 = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        D_1F8001C6 = 0;
+        D_800A5398.padBF[1] = 0;
+        obj->unk6 = 0;
+        break;
+    }
+    if (D_800A5403) {
+        if (D_800A5403 == (u8)obj->unkB6) {
+            obj->unk6B = 0x80;
+        } else {
+            obj->unk6B = 0;
+        }
+    } else if (obj->unkB6 != 0) {
+        obj->unk6B = 0;
+    } else {
+        obj->unk6B = 0x80;
+    }
+}
 
 extern s16 D_800EE0D0[][4];
 extern void *D_800122FC[];
-void func_800ED274(Obj *obj);
 
 /* Object task (same as info2 func_800EDAC8, update func_800ED274). */
 void func_800ED48C(Obj *obj) {
@@ -916,8 +985,10 @@ void func_800ED48C(Obj *obj) {
     }
 }
 
+/* NONMATCHING notes: 97/109 words differ with an unsigned initial sentinel check. GCC saves fewer registers for the spawn loop. */
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800ED5AC);
 
+/* NONMATCHING notes: 82/100 words differ with a direct pending-event test. The branch sequence and game-state base register differ. */
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800ED760);
 
 /* Event sub-state: once game-state byte 2 is set, lock the game for 200
@@ -955,7 +1026,72 @@ void func_800ED8F0(Obj *obj) {
     run_timed_menu_event(obj);
 }
 
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800ED9E8);
+extern s16 D_800A5414;
+extern s16 D_800A5486;
+extern s16 D_800A548A;
+
+/* Move the player to the target point and restore control after both axes clamp. */
+void func_800ED9E8(Obj *obj) {
+    s16 reached;
+
+    switch (obj->unk6) {
+    case 0:
+        D_800A539D = 2;
+        D_800A5398.unk0 = 4;
+        D_800A539E = 0;
+        D_800A5398.unk1 = 0;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        obj->unk6++;
+        break;
+    case 1:
+        reached = 0;
+        /* Commit each X step before reloading the player coordinate for clamping. */
+        if (D_800A5414) {
+            *(volatile s16 *)&D_800A5398.unk40->h.i = D_800A5398.unk40->h.i - 1;
+            if (D_800A53D8[1] < D_800A5486) {
+                D_800A53D8[1] = D_800A5486;
+                reached = 1;
+            }
+        } else {
+            *(volatile s16 *)&D_800A5398.unk40->h.i = D_800A5398.unk40->h.i + 1;
+            if (D_800A53D8[1] > D_800A5486) {
+                D_800A53D8[1] = D_800A5486;
+                reached = 1;
+            }
+        }
+        if (D_800A5416) {
+            if (--D_800A53AE < D_800A548A) {
+                D_800A53AE = D_800A548A;
+                if (reached) {
+                    obj->unk6 = 9;
+                }
+            }
+        } else if (++D_800A53AE > D_800A548A) {
+            D_800A53AE = D_800A548A;
+            if (reached) {
+                obj->unk6 = 9;
+            }
+        }
+        break;
+    case 9:
+        D_8009BCAA = 0;
+        D_8009BCA7 = 0;
+        D_800A5398.unk0 = 1;
+        D_800A5414 = 0;
+        D_800A5416 = 0;
+        D_800A5486 = 0;
+        D_800A548A = 0;
+        D_800A5398.unk1 = 1;
+        D_800A5444 = 0;
+        D_800A5398.unk4 = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+}
 
 /* Trigger area: {x0, y0, x1, y1, a, b}. */
 typedef struct SArea {
@@ -963,9 +1099,6 @@ typedef struct SArea {
     s16 a, b;
 } SArea;
 extern SArea D_800EE0FC[];
-extern s16 D_800A5414;
-extern s16 D_800A5486;
-extern s16 D_800A548A;
 
 /* NONMATCHING notes: player-in-area check, 41/81 words differ with a result local. GCC uses different registers for the coordinates and schedules the target writes differently. */
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EDC18);
@@ -992,7 +1125,6 @@ void func_800EDD58(Obj *obj) {
 }
 
 void func_800ED760(Obj *);
-void func_800ED9E8(Obj *);
 
 /* Select the menu update, including the timed event that locks player control. */
 void func_800EDDBC(Obj *obj) {
