@@ -459,7 +459,6 @@ void func_80040DA0(Obj *o) {
     ITEM_FINISH(o);
 }
 
-extern u8 D_8009C100;
 extern u8 D_8009C101;
 extern u8 D_8009C102;
 
@@ -470,7 +469,7 @@ extern u8 D_8009C102;
 void func_80040E24(Obj *o) {
     switch (o->unk3) {
     case 0x62:
-        if (D_8009C100 == 9) {
+        if (D_8009C100[0] == 9) {
             func_8001E31C(0x3A, 1);
             func_80029788(o->unk3, 1, 1);
             ITEM_FINISH(o);

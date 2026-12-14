@@ -142,7 +142,6 @@ typedef struct {
 } D3Position;
 
 extern D3Position D_800FFA6C[], D_800FFA9C[];
-extern u8 D_8009C104[];
 void func_800EA54C(s32 layer);
 
 /* Draw the current and total page numbers among the fixed menu icons. */
