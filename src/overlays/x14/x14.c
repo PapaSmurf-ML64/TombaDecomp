@@ -554,7 +554,6 @@ INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011BF60);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011BFF8);
 
-void func_800EDDDC(Obj *, s16, s16);
 
 /* Choose the scripted or normal reaction after contact. */
 void func_8011C0B0(Obj *obj, Obj *other) {

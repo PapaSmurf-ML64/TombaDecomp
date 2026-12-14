@@ -18,7 +18,6 @@ typedef struct { s32 x, y, z; } Vec3A;
 extern u8 *D_8009B6A0;
 extern s32 D_1F8002CC;
 extern u8 D_8009C377, D_8009C260;
-extern void func_800EDDDC(Obj *, s32, s32);
 extern void func_800E7DF8(Obj *, s32, s32);
 extern void func_800E8A30(Obj *, s32, s32);
 extern void func_800E8758(Obj *, s32, s32);
