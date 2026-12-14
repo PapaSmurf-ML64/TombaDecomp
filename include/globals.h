@@ -151,6 +151,7 @@ typedef struct {
 } GteSVec;
 extern GteSVec D_1F800060;
 extern GteSVec D_1F800068;
+extern s32 D_1F8000F0;
 extern s16 D_1F8000F2;
 extern u8 D_800A3940[]; /* 0x70-byte block, cleared by func_8001821C */
 extern u8 D_800A3D08[]; /* pool of 10 entries of 0x6C bytes */

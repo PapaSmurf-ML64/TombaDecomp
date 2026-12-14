@@ -6,7 +6,99 @@ void func_801161B0(Obj *obj);
 void func_801162D8(Obj *obj);
 void func_80116578(Obj *obj);
 
-INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_801152D8);
+extern u8 D_8009C368;
+
+/* Dispatch area exits and run the timed camera movement on the first transition. */
+void func_801152D8(Obj *obj) {
+    Obj *player = &D_800A5398;
+    s16 *cameraY;
+
+    switch (obj->unk5) {
+    case 0:
+        if (D_8009BCA2) {
+            obj->unk5++;
+        }
+        func_8002A334(obj);
+        ((s16 *)obj->unk38)[1] = 0;
+        break;
+    case 1:
+        D_8007C5D4[obj->unk3](obj);
+        switch (D_8009BCCA) {
+        case 1:
+        case 4:
+            if (D_1F800172 > 200) {
+                u8 *flag = &D_8009C368;
+                if (!*flag) {
+                    *flag = 1;
+                    player->unk4 = 5;
+                    player->unk5 = 0x41;
+                    player->unk1 = 0;
+                    player->unk6 = 0;
+                    obj->unk5 = 3;
+                } else {
+                    func_80029BD8((u8 *)obj, 1, 0);
+                }
+            } else if (D_1F800172 < -89) {
+                func_80029BD8((u8 *)obj, 1, 1);
+            }
+            break;
+        case 2:
+        case 5:
+            if (D_1F80016A < 70 && D_1F80016E >= -29) {
+                func_80029BD8((u8 *)obj, 1, 0);
+            } else if (D_1F80016A > 250 && D_1F80016E < -216) {
+                func_80029BD8((u8 *)obj, 1, 1);
+            }
+            break;
+        case 3:
+        case 6:
+            if (D_1F80016A > 260 && D_1F80016E >= -29) {
+                func_80029BD8((u8 *)obj, 1, 0);
+            }
+            break;
+        }
+        break;
+    case 2:
+        func_8002CFF4(obj);
+        break;
+    case 3:
+        cameraY = &D_1F8000F2;
+        *cameraY -= 2;
+        if (*cameraY < (s16)obj->unk30) {
+            D_1F8000F0 = (s16)obj->unk30 << 16;
+            *(s16 *)obj->pad48 = 30;
+            obj->unk5++;
+        }
+        break;
+    case 4:
+        if (--*(s16 *)obj->pad48 == -1) {
+            *(s16 *)obj->pad48 = 60;
+            obj->unk5++;
+        }
+        break;
+    case 5:
+        if (--*(s16 *)obj->pad48 == -1) {
+            D_8009C0FC = 16;
+            D_8009C0FE = 5;
+            D_8009C108 = 0;
+            D_8009BCA0.unk4 = 0;
+            D_8009BCA0.unk3D = 3;
+            obj->unk5++;
+        }
+        /* fall through */
+    case 6:
+        if (D_8009BCA0.unk3D == 1) {
+            D_1F8001D4->unk4C = 7;
+            D_1F8001D4->unk4E = 0;
+        }
+        cameraY = &D_1F8000F2;
+        *cameraY += 2;
+        if (*cameraY > *(s16 *)((u8 *)obj + 0x32)) {
+            D_1F8000F0 = *(s16 *)((u8 *)obj + 0x32) << 16;
+        }
+        break;
+    }
+}
 
 extern u32 D_1F8002D4[];
 extern void *D_8011A7A8[], *D_8011A7B8[], *D_8011A7C4[];

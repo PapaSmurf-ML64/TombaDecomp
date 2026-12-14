@@ -6,6 +6,7 @@ Area overlay. Its own code is in `src/overlays/x16/x16.c` and `src/overlays/x16/
 
 | Function | What it does |
 |---|---|
+| `func_801152D8` | Dispatch exits for six areas and run a timed camera movement on the first crossing in areas 1 and 4. |
 | `func_80115620` | Initialize the subtype animation and update camera-relative coordinates. Subtype 2 waits for D_8009C16D to reach 0xFF. |
 | `func_8011585C` | Check whether the player overlaps the object. |
 | `func_80115970` | Run a timed transition and activate two linked objects. |
@@ -41,7 +42,7 @@ Area overlay. Its own code is in `src/overlays/x16/x16.c` and `src/overlays/x16/
 | `func_80117CC4` | Initialize the subtype and close the object when its progress flag is set. |
 | `func_80117E38` | Initialize, dispatch the event substates, advance, or release the object. |
 
-Three routines remain as `INCLUDE_ASM`. Both files own their jump tables.
+Two routines in `x16_event.c` remain as `INCLUDE_ASM`. Both files own their jump tables.
 Refresh generated inputs with `python3 tools/sync_overlay_src.py x16`.
 
 Probably: the event module begins at `func_801167F0`, after the preceding
@@ -106,6 +107,7 @@ The table records where the former split interrupted each routine.
 | Routine start | Former internal splits | Evidence |
 |---|---|---|
 | `func_801152D8` | `func_801155A8`, `func_80115608` | The first split continues the state handler. The final fragment restores the frame opened at `func_801152D8`. |
+| `func_801152D8` | Dispatch exits for six areas and run a timed camera movement on the first crossing in areas 1 and 4. |
 | `func_80115620` | Initialize the subtype animation and update camera-relative coordinates. Subtype 2 waits for D_8009C16D to reach 0xFF. |
 | `func_8011585C` | `func_801158DC` | The continuation reads the player coordinate through the pointer loaded by the first fragment. |
 | `func_80115DB0` | `func_801160A0` | The continuation opens with the store in the preceding jump's delay slot and contains the shared return. |
