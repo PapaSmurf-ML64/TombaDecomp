@@ -76,9 +76,13 @@ allocations skip the current record.
 The separate overlay data segment owns `jtbl_80115230`, which prevents
 matching `func_80115620` until its jump table is migrated.
 
-## Confirmed assembly splits
+## Function boundaries
 
-| Routine start | Internal splits | Evidence |
+The 37 local routines use the sizes in `overlays/x16_syms.txt`.
+Refresh an older checkout with `python3 tools/sync_overlay_src.py x16`.
+The table records where the former split interrupted each routine.
+
+| Routine start | Former internal splits | Evidence |
 |---|---|---|
 | `func_801152D8` | `func_801155A8`, `func_80115608` | The first split continues the state handler. The final fragment restores the frame opened at `func_801152D8`. |
 | `func_8011585C` | `func_801158DC` | The continuation reads the player coordinate through the pointer loaded by the first fragment. |

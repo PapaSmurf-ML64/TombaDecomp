@@ -68,15 +68,15 @@ the integer half exceeds 480, it resets that half to −120 and
 keeps the fractional half. State 2 is idle and state 3 releases
 the object through `func_80018780`.
 
-## Confirmed assembly split
+## Function boundaries
 
-`func_801158DC` starts in the delay slot of the area comparison
-in `func_801158CC`. The second fragment contains both the area-1
-path and the common return. Both fragments belong to the routine
-at `func_801158CC`.
+The 30 local routines use the sizes in `overlays/x18_syms.txt`.
+Refresh an older checkout with `python3 tools/sync_overlay_src.py x18`.
+The table records where the former split interrupted each routine.
 
-| Routine start | Internal splits | Evidence |
+| Routine start | Former internal splits | Evidence |
 |---|---|---|
+| `func_801158CC` | `func_801158DC` | The area comparison and its delay slot belong to one routine with a shared return. |
 | `func_80115BF0` | `func_80115C70`, `func_80115D0C` | The first split interrupts coordinate arithmetic. The second separates a flag load from its test. |
 | `func_80116B20` | `func_80116C78` | The split separates argument setup from the helper call. |
 | `func_80116F88` | `func_80116FFC`, `func_8011700C`, `func_801172E8` | The first two splits cross position-record setup. The last interrupts stack restoration. |

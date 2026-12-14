@@ -68,8 +68,6 @@ void func_80115628(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801158CC);
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801158DC);
-
 extern void *D_8011BE40[];
 
 /* Save the sprite's starting position and subtract the camera offsets each frame. */
@@ -177,10 +175,6 @@ void func_80115A40(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80115BF0);
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80115C70);
-
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80115D0C);
-
 /* Update the starting frame when the requested animation changes. */
 void func_80115EA8(Obj *obj, s16 animation, s16 frame) {
     if (animation != obj->unkD2) {
@@ -191,8 +185,6 @@ void func_80115EA8(Obj *obj, s16 animation, s16 frame) {
 }
 
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80115F2C);
-
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801160A0);
 
 /* Run the secondary handler while the substate is zero. */
 void func_8011629C(Obj *obj) {
@@ -368,8 +360,6 @@ void func_8011673C(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801167D4);
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80116814);
-
 void func_801167D4(Obj *obj);
 extern u8 D_8009C17E, D_8009C180;
 extern u8 D_8009C341, D_8009C342;
@@ -413,35 +403,13 @@ void func_80116A9C(Obj *obj, s16 animation, s16 frame) {
 
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80116B20);
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80116C78);
-
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80116F88);
-
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80116FFC);
-
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_8011700C);
-
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801172E8);
 
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801172FC);
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80117390);
-
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801173FC);
-
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_8011764C);
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_8011767C);
-
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80117790);
-
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801178B8);
-
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801178DC);
-
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80117C4C);
-
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80117C60);
 
 extern u8 D_800A539C, D_800A539D, D_800A539E;
 extern u16 D_800A544A;
@@ -639,8 +607,6 @@ INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80118A8C);
 
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80119388);
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80119404);
-
 extern SBoxAttr D_801198AC[];
 extern u8 D_800A53A7;
 
@@ -669,5 +635,3 @@ void func_80119504(Obj *obj) {
 }
 
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_8011967C);
-
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80119798);
