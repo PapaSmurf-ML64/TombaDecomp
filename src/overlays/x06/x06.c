@@ -78,8 +78,32 @@ INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80116A00);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011712C);
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80117654);
+typedef struct {
+    s16 variant, x, y, pad;
+} X06Spawn;
 
+extern X06Spawn *D_8011E710[];
+
+/* Spawn type 0x56 objects at the offsets in the selected list. */
+void func_80117654(s16 index, s16 x, s16 y) {
+    X06Spawn *entry = D_8011E710[index];
+
+    for (; entry->variant != -1; entry++) {
+        Obj *obj = func_800183E4();
+
+        if (obj != NULL) {
+            obj->unk0 = 1;
+            obj->unk2 = 0x56;
+            obj->unk40->w = (x + entry->x) << 16;
+            obj->y.w = (y + entry->y) << 16;
+            obj->unk44->w = 0;
+            obj->unk3 = index;
+            obj->unkC = entry->variant;
+        }
+    }
+}
+
+/* NONMATCHING: next point and predecessor share a base, 11/64 words differ. */
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80117740);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80117840);
@@ -202,6 +226,7 @@ INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011A588);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011A8B0);
 
+/* NONMATCHING: camera and script load scheduling, 52/99 words differ. */
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011ABF4);
 
 void func_8003FDD4(Obj *);
@@ -289,15 +314,85 @@ void func_8011AF78(void) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011AFF0);
+extern u32 D_1F8002D4[];
+void func_8011B084(u8 *, s16, s16);
+void func_8011B7F0(u8 *, s16, s16);
+void func_8011BF5C(u8 *, s32, s16, s16);
+void func_8011C0BC(u8 *, s16, s16);
+
+/* Draw the event HUD using separate sprite banks for the gauge and counter. */
+void func_8011AFF0(u8 *context) {
+    DrawEnvBuf env;
+
+    GetDrawEnv(&env);
+    func_8004F24C((u16)env.tpage, 1);
+    *(u32 *)(context + 0x18) = D_1F8002D4[0];
+    func_8011B084(context, 16, 16);
+    func_8011B7F0(context, 16, 26);
+    func_8011BF5C(context, 0, 136, 208);
+    *(u32 *)(context + 0x18) = D_1F8002D8;
+    func_8011C0BC(context, 24, 208);
+}
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011B084);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011B7F0);
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011BF5C);
+extern u16 D_8011F5AC[];
+extern u16 D_8011F5AE[];
+extern u16 *D_801221C0;
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011C0BC);
+/* Animate the icon at zero and draw the gauge over its background. */
+void func_8011BF5C(u8 *context, s32 unused, s16 x, s16 y) {
+    Obj *task = D_8009BCB4;
+    TileRect rect;
+    u16 icon;
+
+    if (*(u16 *)((u8 *)task + 0xD0) == 0) {
+        if (--*(s16 *)(context + 0x4C) == 0) {
+            if (++*(s16 *)(context + 0x4A) >= 3) {
+                *(s16 *)(context + 0x4A) = 0;
+            }
+            *(s16 *)(context + 0x4C) = D_8011F5AC[*(s16 *)(context + 0x4A) * 2];
+        }
+        icon = D_8011F5AE[*(s16 *)(context + 0x4A) * 2];
+    } else {
+        icon = *D_801221C0;
+    }
+    func_8004F3DC(context, x, y, icon);
+    func_8004F24C(7, 1);
+    rect.x = x - 64;
+    rect.y = y - 4;
+    rect.w = *(u16 *)((u8 *)task + 0xD0);
+    rect.h = 8;
+    func_8004F510(&rect, 255, 255, 0);
+    rect.x = x - 64;
+    rect.y = y - 4;
+    rect.w = 128;
+    rect.h = 8;
+    func_8004F510(&rect, 32, 32, 32);
+}
+
+extern u16 *D_8001225C[];
+extern u16 *D_80012260[];
+extern u16 D_80012650;
+
+/* Draw one or two counter digits and the accompanying icon. */
+void func_8011C0BC(u8 *context, s16 x, s16 y) {
+    u8 *count = &D_8009BCE8;
+    s32 icon;
+
+    if (*count - 1 >= 10) {
+        icon = *D_80012260[(*count - 1) / 10];
+        func_8004F2CC(context, x - 5, y, icon);
+        func_8004F2CC(context, x + 5, y, *D_80012260[(*count - 1) % 10]);
+    } else {
+        icon = *D_8001225C[*count];
+        func_8004F2CC(context, x, y, icon);
+    }
+    func_8004F2CC(context, x, y - 4, D_80012650);
+    func_8004F24C(21, 1);
+}
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011C234);
 
@@ -325,7 +420,6 @@ s16 func_8011D6A8(void) {
 }
 
 extern u8 D_1F8001A4;
-extern Obj *D_8009BCB4;
 
 static inline s32 x06_overlap(Obj *obj, Obj *other) {
     if ((u16)(obj->unk44->h.i - other->unk44->h.i + 0x14) >= 0x29) {
