@@ -1,7 +1,6 @@
 #include "common.h"
 
 extern unsigned short D_8009EB5A, D_8009EB7C;
-extern short D_8009C9DA, D_8009C9DE;
 extern short D_8009C940, D_8009EB52;
 
 extern unsigned char D_1F8001C4, D_1F8001C5, D_1F8001CC, D_1F8001CE, D_1F8001CF, D_1F8001D0, D_1F8001D1, D_1F8001D3, D_1F8003CC, D_1F8003D2, D_1F8003D3;

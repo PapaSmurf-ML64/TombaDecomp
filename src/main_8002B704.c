@@ -4,7 +4,6 @@ extern u8 D_8009BCCE, D_8009C10E, D_8009BCA6;
 extern void func_8002ABC0(u8 *);
 extern void func_8002A798(u8 *);
 extern void func_8002A480(u8 *);
-extern u16 D_1F8001FC;
 typedef struct { u8 pad[0x6C]; s8 unk6C, unk6D, unk6E, unk6F; } TurnA;
 extern s16 D_1F8000E6;
 extern void func_8002A9FC(u8 *);

@@ -107,8 +107,6 @@ void func_801169CC(Obj *obj) {
 }
 
 extern u8 D_8009C16D, D_8009C497;
-extern volatile u16 D_8009C9D8[];
-extern u16 D_1F8001FC;
 
 /* Advance the event when the player is in range and a trigger is active. */
 static inline void check_event_trigger(Obj *obj) {

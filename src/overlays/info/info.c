@@ -159,8 +159,7 @@ INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E7DF8);
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E80C0);
 
-extern volatile u16 D_8009C9D8[];
-extern u16 D_1F8003C4, D_1F8001FC;
+extern u16 D_1F8003C4;
 void func_800E80C0(Obj *obj);
 void func_8002273C(Obj *obj, s32 angle, s32 speed);
 void func_800EBAA8(Obj *obj, s32 x, s32 y, s32 angle);

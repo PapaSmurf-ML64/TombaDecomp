@@ -353,7 +353,6 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E91CC);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E9490);
 
-extern u16 D_8009C9D8; /* pad buttons held. The original reloads it for every button test; reading it through a volatile pointer reproduces those loads. */
 
 /* Probably sets the 8-way direction code in unk2E from pad input (keeps
    bits 0-2 as the previous facing) while unkAC < 2. */
@@ -362,7 +361,7 @@ void func_800E9794(Obj *obj) {
     u16 f;
 
     if (*((u8 *)obj + 0xAC) < 2) {
-        pad = &D_8009C9D8;
+        pad = D_8009C9D8;
         f = obj->unk2E & 7;
         obj->unk2E = f;
         if (*pad & 0x10) {

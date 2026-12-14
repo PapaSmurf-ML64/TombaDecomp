@@ -19,7 +19,6 @@ typedef struct SAnimSet {
 
 
 /* Current task context (*0x1F8001D4, partial view). */
-extern u16 D_1F8001FC; /* pad buttons pressed */
 
 /* TILE primitive staged in scratchpad 0x1F800000 and copied to the
    primitive buffer. The original addresses it by literal pointer. */

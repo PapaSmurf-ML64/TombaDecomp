@@ -41,6 +41,9 @@ extern void **D_1F800268;
 extern s16 D_1F8003BC;
 extern Obj *D_1F8003C0;
 extern s16 D_1F8001C6;
+extern u16 D_1F8001FC; /* buttons pressed */
+extern volatile u16 D_8009C9D8[]; /* held buttons, reloaded for each test */
+extern s16 D_8009C9DA, D_8009C9DE;
 extern u16 D_1F8001C8;
 extern u16 D_8009EBA0; /* stage offset added before dispatch */
 extern u8 *D_800B078C;

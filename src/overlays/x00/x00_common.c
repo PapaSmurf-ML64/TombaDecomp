@@ -1,11 +1,9 @@
 #include "common.h"
 
 /* Scratchpad words without a linker symbol are indexed from the base. */
-extern u16 D_1F8001FC;
 extern u16 D_1F8003C8;
 extern u16 D_1F8003C6;
 extern u16 D_1F8003C4;
-extern u16 D_8009C9D8; /* pad buttons held. The original reloads it for every button test; reading it through a volatile pointer reproduces those loads. */
 
 void func_80113610(Obj *);
 s16 func_800431CC(Obj *, s32, s32);
@@ -563,7 +561,7 @@ void func_800EE7C0(Obj *o) {
 /* Probably: keep facing bit of 0x2E, then set it from pad input D_8009C9D8 (0x20 / 0x80). */
 void func_800EE7F0(Obj *o) {
     u16 f = o->unk2E & 1;
-    volatile u16 *pad = &D_8009C9D8;
+    volatile u16 *pad = D_8009C9D8;
     o->unk2E = f;
     if (*pad & 0x20) {
         o->unk2E = 0;
@@ -577,7 +575,7 @@ void func_800EE7F0(Obj *o) {
 /* Probably: func_800EE7F0 plus flags 8 (pad 0x10) and 4 (pad 0x40). */
 void func_800EE844(Obj *o) {
     u16 f = o->unk2E & 1;
-    volatile u16 *pad = &D_8009C9D8;
+    volatile u16 *pad = D_8009C9D8;
     volatile u16 *pad2;
     o->unk2E = f;
     if (*pad & 0x20) {
@@ -587,7 +585,7 @@ void func_800EE844(Obj *o) {
     } else {
         o->unk2E = f | 2;
     }
-    pad2 = &D_8009C9D8;
+    pad2 = D_8009C9D8;
     if (*pad2 & 0x10) {
         o->unk2E |= 8;
     }
@@ -598,7 +596,7 @@ void func_800EE844(Obj *o) {
 
 /* Probably: like func_800EEA38 but derives 0x2E from up/left/right input and the old facing bit. */
 void func_800EE8E8(Obj *o) {
-    volatile u16 *pad = &D_8009C9D8;
+    volatile u16 *pad = D_8009C9D8;
     u16 f = o->unk2E & 1;
     o->unk2E = f;
     if (*pad & 0x10) {
@@ -626,7 +624,7 @@ void func_800EE8E8(Obj *o) {
 
 /* Probably: variant of func_800EE8E8 (directional flags from pad input and facing). */
 void func_800EE98C(Obj *o) {
-    volatile u16 *pad = &D_8009C9D8;
+    volatile u16 *pad = D_8009C9D8;
     u16 f = o->unk2E & 1;
     o->unk2E = f;
     if (*pad & 0x10) {
@@ -656,7 +654,7 @@ void func_800EE98C(Obj *o) {
 void func_800EEA38(Obj *o) {
     volatile u16 *pad;
     if (o->unk2E & 1) {
-        pad = &D_8009C9D8;
+        pad = D_8009C9D8;
         if (!(*pad & 0x10)) {
             o->unk2E = 3;
         } else if (*pad & 0x80) {
@@ -665,7 +663,7 @@ void func_800EEA38(Obj *o) {
             o->unk2E = 7;
         }
     } else {
-        pad = &D_8009C9D8;
+        pad = D_8009C9D8;
         if (!(*pad & 0x10)) {
             o->unk2E = 2;
         } else if (*pad & 0x20) {
@@ -758,7 +756,7 @@ void func_800F198C(Obj *o) {
         D_8009B698[8] = 1;
         o->unk6 = 2;
     }
-    if (*(volatile u16 *)&D_8009C9D8 & D_1F8003C6) {
+    if (D_8009C9D8[0] & D_1F8003C6) {
         h = D_8009B698;
         if (h[8] != 0) {
             return;
@@ -1189,22 +1187,22 @@ void func_800FB04C(Obj *o) {
     if (o->unk2E & 1) {
         o->unk7C = -0x300;
         o->unk7E = -0x600;
-        if (*(volatile u16 *)&D_8009C9D8 & 0x80) {
+        if (D_8009C9D8[0] & 0x80) {
             o->unk7C = -0x480;
             o->unk7E = -0x800;
         }
-        if (*(volatile u16 *)&D_8009C9D8 & 0x20) {
+        if (D_8009C9D8[0] & 0x20) {
             o->unk7C = -0x200;
             o->unk7E = -0x400;
         }
     } else {
         o->unk7C = 0x300;
         o->unk7E = -0x600;
-        if (*(volatile u16 *)&D_8009C9D8 & 0x80) {
+        if (D_8009C9D8[0] & 0x80) {
             o->unk7C = 0x200;
             o->unk7E = -0x400;
         }
-        if (*(volatile u16 *)&D_8009C9D8 & 0x20) {
+        if (D_8009C9D8[0] & 0x20) {
             o->unk7C = 0x480;
             o->unk7E = -0x800;
         }
@@ -1245,7 +1243,6 @@ void func_800FB38C(Obj *o) {
     o->unk6++;
 }
 
-void func_80020DDC(s32);
 
 /* Probably: when the counter 0x98 changes, mirror it to the HUD/game state; at <= 0 trigger game over. */
 void func_800FB464(Obj *o) {
@@ -1563,7 +1560,7 @@ void func_80104118(Obj *o) {
 /* Probably: on button press, choose HUD animation 0xF (pad 0x40 held) or 0xE and enter sub-state 7 = 2. */
 void func_801041F0(Obj *o) {
     if ((D_1F8001FC & D_1F8003C8) || (D_1F8001FC & D_1F8003C6)) {
-        if (*(volatile u16 *)&D_8009C9D8 & 0x40) {
+        if (D_8009C9D8[0] & 0x40) {
             *(s16 *)(D_8009B698 + 0x2C) = 0xF;
         } else {
             *(s16 *)(D_8009B698 + 0x2C) = 0xE;
@@ -1643,7 +1640,7 @@ void func_80104E34(Obj *o) {
             break;
         }
     }
-    if ((D_8009BCEC & 0x40) && (*(volatile u16 *)&D_8009C9D8 & D_1F8003C4)) {
+    if ((D_8009BCEC & 0x40) && (D_8009C9D8[0] & D_1F8003C4)) {
         o->unkA7 = 1;
     }
     func_800ED788(o);
@@ -1870,7 +1867,7 @@ s16 func_8010B208(Obj *o) {
     if (D_1F8001FC & D_1F8003C6) {
         D_8009C618 = 0;
         func_8010B058();
-        if ((D_8009BCEC & 0x40) && (*(volatile u16 *)&D_8009C9D8 & D_1F8003C4)) {
+        if ((D_8009BCEC & 0x40) && (D_8009C9D8[0] & D_1F8003C4)) {
             o->unkA7 = 1;
         }
         r++;
