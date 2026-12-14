@@ -56,7 +56,6 @@ void func_800E7C30(SPartList *list, SPartFile *file) {
     }
 }
 
-extern u8 D_8009C18C;
 
 /* Like func_800E7EA4, but first waits for progress flag D_8009C18C to become 0xFF. */
 void func_800E7D60(Obj *obj) {

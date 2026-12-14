@@ -1426,7 +1426,6 @@ void func_800F2E2C(Obj *obj, s16 anim, s16 frame) {
     obj->unkD2 = i;
 }
 
-extern u8 D_8009C16D;
 extern u8 D_8009C16F;
 
 /* Spawns the helper object; its kind depends on progress flags C16D-C16F. */

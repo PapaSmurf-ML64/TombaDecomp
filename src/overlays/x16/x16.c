@@ -8,7 +8,70 @@ void func_80116578(Obj *obj);
 
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_801152D8);
 
-INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80115620);
+extern u32 D_1F8002D4[];
+extern void *D_8011A7A8[], *D_8011A7B8[], *D_8011A7C4[];
+
+/* Set up the subtype animation and draw it relative to the camera. */
+void func_80115620(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        obj->unk4++;
+        obj->unk2E = 1;
+        obj->unk8 = GetClut(128, 511);
+        obj->unkA = 7;
+        obj->unk30 = obj->x.h.i;
+        obj->unk34 = obj->y.h.i;
+        switch (obj->unk3) {
+        case 0:
+        case 1:
+            obj->unkD = 1;
+            obj->unk1E = 4;
+            obj->unkF = 2;
+            obj->unk24 = D_8011A7A8[obj->unkC];
+            break;
+        case 2:
+            obj->unkD = 1;
+            obj->unk1E = 4;
+            obj->unkF = 2;
+            obj->z.h.i = 200;
+            obj->unk24 = D_8011A7A8[obj->unkC];
+            break;
+        case 3:
+            obj->unkD = 1;
+            obj->unk1E = 4;
+            obj->unkF = 2;
+            obj->unk24 = D_8011A7B8[obj->unkC];
+            break;
+        case 4:
+            obj->unkD = 1;
+            obj->unk1E = 4;
+            obj->unkF = 2;
+            obj->unk24 = D_8011A7C4[obj->unkC];
+            break;
+        }
+        obj->unk3C = D_1F8002D4[0];
+        func_800229FC(obj);
+        break;
+    case 1:
+        if (obj->unk3 != 2 || D_8009C16D == 0xFF) {
+            obj->unk1 = 1;
+            /* A scalar X store keeps GCC from moving the camera Y read before it. */
+            *(s16 *)((u8 *)obj + 0x12) = obj->unk30 - D_1F800176;
+            obj->y.h.i = obj->unk34 - D_1F800186;
+            func_80018C40(obj);
+            func_80022A50(obj);
+        }
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 /* Check player overlap while the event is active and interaction is allowed. */
 s32 func_8011585C(Obj *obj) {
