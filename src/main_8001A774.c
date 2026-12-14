@@ -3,7 +3,6 @@
 typedef struct { s16 unk0; s16 unk2; } Pair16;
 
 
-extern u8 D_8009C10C[];
 extern s16 D_8007D788[];
 extern s32 D_8007912C[];
 extern u8 D_80077FA8;
@@ -11,7 +10,6 @@ extern void func_80020778(s32);
 extern s32 func_80020EEC(s32, s32);
 extern void func_80021D70(s32);
 extern void func_80021340(void);
-extern void func_80017154(s32, void *);
 extern void func_8006E048(void);
 extern void SsEnd(void);
 extern void SpuSetKey(s32, s32);

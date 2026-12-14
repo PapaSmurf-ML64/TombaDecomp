@@ -259,7 +259,6 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011B0D4);
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011B1CC);
 
 extern u16 D_8013B7BC, D_8013B7BE, D_8013B7C0, D_8013B7C2;
-extern u8 D_8009C1B0;
 
 extern void func_80022C08(Obj *, s32);
 

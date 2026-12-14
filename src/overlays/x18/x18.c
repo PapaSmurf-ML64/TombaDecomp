@@ -683,7 +683,7 @@ void func_80118824(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80118A8C);
 
-extern u8 D_8009C173, D_8009C184;
+extern u8 D_8009C184;
 
 /* Choose an interaction from progress flags on contact or consume a pending event. */
 void func_80119388(Obj *obj) {

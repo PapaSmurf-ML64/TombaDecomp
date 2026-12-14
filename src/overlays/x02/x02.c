@@ -665,7 +665,7 @@ INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80118680);
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_801187FC);
 
 extern u32 D_8009BCF4;
-extern u8 D_8009C133, D_8009C34C;
+extern u8 D_8009C34C;
 extern void func_80041754(s16, s16, s32);
 
 static inline void spawn_progress_object(void) {

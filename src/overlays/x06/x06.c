@@ -370,8 +370,6 @@ void func_8011BF5C(u8 *context, s32 unused, s16 x, s16 y) {
 }
 
 extern u16 *D_8001225C[];
-extern u16 *D_80012260[];
-extern u16 D_80012650;
 
 /* Draw one or two counter digits and the accompanying icon. */
 void func_8011C0BC(u8 *context, s16 x, s16 y) {

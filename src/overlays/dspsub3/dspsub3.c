@@ -295,7 +295,6 @@ s32 func_800EB6A8(D3Ctx *c) {
     return 0;
 }
 
-extern u16 D_8009C60C;
 
 /* Handle directional input in the global eight-entry paged list. */
 s32 func_800EB7DC(D3Ctx *c) {

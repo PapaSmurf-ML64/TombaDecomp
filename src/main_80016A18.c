@@ -17,7 +17,6 @@ extern int CloseTh(int);
 extern int OpenTh(void *, int, int);
 extern int GetGp(void);
 extern void func_80017418(int *, int);
-extern void func_80017154();
 typedef struct { short x, y, w, h; } RECT16;
 
 extern void **D_1F80021C, **D_1F800260;
@@ -218,7 +217,7 @@ void func_80017024(void)
 void func_800170F8(int idx, void (*entry)(void))
 {
     func_80017418(&THREAD_SLOTS[idx].unkC, (s32)entry);
-    func_80017154(idx, THREAD_SLOTS[idx].unkC);
+    func_80017154(idx, (void *)THREAD_SLOTS[idx].unkC);
 }
 
 /* Open a BIOS thread for slot idx running func, with the slot stack (unk8) and gp (unk10); marks slot as state 2. */
@@ -1101,7 +1100,6 @@ void func_80019CA4(void) {
     }
 }
 
-extern u8 D_1F8001CD;
 
 /* Start the movie thread, wait for completion and transition to mode 4. */
 void func_80019D78(void) {
