@@ -187,7 +187,41 @@ void func_800238B0(u8 a, s16 x, s16 y, s16 z)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80023928);
+extern u32 D_8009BEFC[];
+
+/* Spawn an object for an entry with byte 4 equal to 2 and its area flag clear. */
+Obj *func_80023928(u8 *entry) {
+    s32 n = entry[3];
+    s32 i;
+    s32 index = 0;
+    Obj *obj;
+    s32 bit;
+
+    for (i = 0; i < D_8009BCC8; i++) {
+        index += (u16)D_8007B294[i];
+    }
+    index += D_8009BCCA;
+    if (n >= 32) {
+        index++;
+    }
+    bit = n % 32;
+    if (D_8009BEFC[index] & (1 << bit)) {
+        return NULL;
+    }
+    if (entry[4] != 2) {
+        return NULL;
+    }
+    obj = func_80018354();
+    if (obj == NULL) {
+        return NULL;
+    }
+    obj->unk2 = entry[0];
+    obj->unk3 = entry[1];
+    obj->unk0 = 2;
+    obj->unkC = entry[2] | 0x80;
+    obj->unk6B = entry[3];
+    return obj;
+}
 
 /* Copy the 4 u16 params of entry D_8009E744 to the scratchpad. */
 void func_80023A3C(void)
@@ -536,7 +570,46 @@ void func_80028CE4(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80028D70);
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80028EF4);
+extern u8 D_8009C3E7, D_8009C3E8, D_8009BCD9, D_8009BCD8;
+extern u8 D_800121A8[], D_800121C8[];
+extern u8 D_8001224C[], D_800123F8[], D_800127D0[];
+extern u8 D_800B0772, D_800B0773;
+extern s32 D_800B07B4;
+extern u32 D_800B0788;
+extern s16 D_800B07BA, D_800B07BC, D_800B07C0, D_800B07C2, D_800B07C4;
+
+/* Activate the display block and initialize its health values and resource pointers. */
+void func_80028EF4(void) {
+    u8 *p = D_800B0770;
+    s32 i;
+
+    p[0] = 1;
+    D_800B07B4 = -1;
+    D_800B0772 = 0;
+    D_800B0773 = 0;
+    D_800B07BC = 600;
+    D_800B07BA = 0;
+    D_800B0788 = D_1F8002D8;
+    D_800B07C2 = D_8009BCD8;
+    D_800B07C0 = D_8009BCD8;
+    D_800B07C4 = D_8009BCD8;
+    if (D_8009C3E7 == 0) {
+        D_800B078C = D_800121A8;
+    } else {
+        D_800B078C = D_800121C8;
+    }
+    *(u8 **)(p + 0x20) = D_8001224C;
+    *(u16 ***)(p + 0x24) = D_80012260;
+    *(s32 **)(p + 0x28) = D_800122B0;
+    *(u8 **)(p + 0x2C) = D_800123F8;
+    *(u16 **)(p + 0x30) = &D_80012650;
+    *(u8 **)(p + 0x34) = D_800127D0;
+    for (i = 0; i < 3; i++) {
+        *(p + i + 0x5C) = 0;
+        *(p + i + 0x60) = 0;
+        *(p + i + 0x64) = 0;
+    }
+}
 
 /* Per-frame update for D_800B0770 (countdown in stage 6, otherwise func_8002907C). */
 void func_80029008(void)
@@ -576,8 +649,6 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80029944);
    register used for the last mirror store different (1/39). */
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80029A84);
 
-extern u8 D_8009C3E7, D_8009C3E8, D_8009BCD9, D_8009BCD8;
-extern u8 D_800121C8[];
 /* Add D_8009C3E8 to a counter (capped at 16), play sound 10 and mirror the value; returns D_8009BCD8. */
 u8 func_80029B20(void)
 {

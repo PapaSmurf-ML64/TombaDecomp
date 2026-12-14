@@ -5,12 +5,12 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 ## Decompilation progress
 
 <!-- STATUS-BEGIN -->
-![Code matched](https://img.shields.io/badge/code-16.37%25-blue) ![Functions matched](https://img.shields.io/badge/functions-1357%2F3441-blue)
+![Code matched](https://img.shields.io/badge/code-16.41%25-blue) ![Functions matched](https://img.shields.io/badge/functions-1359%2F3441-blue)
 
 | Scope | Matched code | Bytes matched | Functions matched |
 |---|---|---:|---:|
-| **Overall** | `███░░░░░░░░░░░░░░░░░` 16.37% | 259,648 / 1,585,652 | 1,357 / 3,441 |
-| **Main executable** | `██████░░░░░░░░░░░░░░` 28.81% | 81,404 / 282,564 | 478 / 737 |
+| **Overall** | `███░░░░░░░░░░░░░░░░░` 16.41% | 260,200 / 1,585,652 | 1,359 / 3,441 |
+| **Main executable** | `██████░░░░░░░░░░░░░░` 29.00% | 81,956 / 282,564 | 480 / 737 |
 | **Overlays** | `███░░░░░░░░░░░░░░░░░` 13.68% | 178,244 / 1,303,088 | 879 / 2,704 |
 
 Progress measures matched game-code bytes. PsyQ 3.7 library code (~112 KB from 0x8005B38C) is excluded, and shared area-overlay code counts once.
@@ -22,7 +22,7 @@ All 25 configured overlay images rebuild byte-identically.
 | File | Matched code | Functions | Bytes left |
 |---|---|---:|---:|
 | `src/main_8004117C.c` | `███░░░░░░░░░░░░░░░░░` 14.91% | 78 / 179 | 79,068 |
-| `src/main_80022C08.c` | `███░░░░░░░░░░░░░░░░░` 15.13% | 45 / 97 | 30,196 |
+| `src/main_80022C08.c` | `███░░░░░░░░░░░░░░░░░` 16.68% | 47 / 97 | 29,644 |
 | `src/main_8001A774.c` | `█████░░░░░░░░░░░░░░░` 26.14% | 81 / 120 | 25,068 |
 | `src/main_80033964.c` | `████░░░░░░░░░░░░░░░░` 20.57% | 37 / 58 | 25,820 |
 | `src/main_8002EBC4.c` | `████████░░░░░░░░░░░░` 38.81% | 24 / 35 | 9,624 |
