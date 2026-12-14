@@ -7,6 +7,7 @@ Area overlay. Its own code is in `src/overlays/x18/x18.c`; the code shared by al
 | Function | What it does |
 |---|---|
 | `func_80115628` | Run the current callback and select exits in areas 1 and 2 from player coordinates and progress. |
+| `func_801158CC` | Resolve the second table offset in area 1. |
 | `func_801158F8` | Initialize a sprite and subtract camera offsets from its saved position each frame. |
 | `func_801164FC` | Spawn objects from a list of 28-byte records and assign the parent to type 0x32 objects. |
 | `func_80116728` | Return immediately. |
@@ -16,15 +17,18 @@ Area overlay. Its own code is in `src/overlays/x18/x18.c`; the code shared by al
 | `func_80116444` | Dispatch initialization, animation, state advance and removal. |
 | `func_80116730` | Set the object's state to 3. |
 | `func_8011673C` | Initialize the object, advance its state or release it. |
+| `func_801167D4` | Spawn the second list of type-0x32 actors. |
 | `func_80116A9C` | Change the animation using the second table. |
 | `func_801169AC` | Initialize the task and set two progress flags, advance its closing state, or free it. |
+| `func_8011764C` | Run message 5 and restore facing and animation during cleanup. |
+| `func_80119388` | Select an interaction from contact or a pending event. |
 | `func_80119504` | Initialize subtype collision bounds, animation and layer. |
 | `func_80115A40` | Initialize the sprite, then move it horizontally and wrap its position. |
 | `func_80118824` | Start the interaction and its helper, wait for the helper to finish, then restore the original facing. |
 | `func_80117FD4` | Run the interaction and finish it once the helper or timer completes. |
 | `func_80118264` | Run the interaction and choose the ending delay from the progress flag. |
 
-All other functions in this file are still `INCLUDE_ASM`.
+The nine remaining assembly routines use jump tables outside the source file.
 
 ## Object list
 
@@ -36,7 +40,26 @@ allocation success test, so it can read through a null pointer if the
 pool is exhausted. When `unkBA` is 1, the object goes to state 2 if
 `D_8009C1A9` differs from 1 or the byte at offset `0x19F` from it is set.
 
+`func_801167D4` reads the list at `D_801198A8`. Both branches spawn
+type 0x32. Bit 7 chooses the allocator. Entries with that bit clear
+copy animation fields and link to the parent. Failed allocations skip
+the entry.
+
+## Interaction selection
+
+`func_80119388` prioritizes contact over pending events. On contact,
+the progress flags select mode 1 through 7 or 9. Without contact,
+the task consumes the pending event even when no mode changes.
+Event 0x99 can select mode 8, while 8 and 0x66 through 0x6A can
+select mode 10. Each mode change clears the substate.
+
 ## Dialogue completion
+
+`func_8011764C` starts message 5 on contact and selects animation 4.
+When the linked object reaches state 2 it requests release and moves
+to cleanup. Substate 8 also enters cleanup on timer expiry. Cleanup
+restores animation 1 and the original facing.
+
 
 `func_80117FD4` and `func_80118264` start on contact in substate 0.
 Both save the current facing, use the low bit of the contact byte as
