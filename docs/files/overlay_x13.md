@@ -6,9 +6,12 @@ The overlay loads at `0x800E7388` and compiles the
 `0x80113D98`.
 
 The local code in `src/overlays/x13/x13.c` begins at `0x80115304`.
-Seven of the 12 local routines have matching C. The configured
-tail segment starts at `0x80117378` and includes callable code, beginning
-with the glyph drawing helper.
+Eight of the 13 local routines match. The tail data begins at
+`0x80117448`, after the glyph helper.
+
+Probably: `x13_display.c` begins at `func_80116330`. Its first table,
+`jtbl_8011528C`, needs a separate rodata alignment base. The exact
+source boundary is inferred from the grouping of display routines.
 
 | Function | Status | Purpose |
 |---|---|---|
@@ -24,10 +27,10 @@ with the glyph drawing helper.
 | `func_80116E9C` | MATCH | Submit an 8 × 16 sprite to ordering-table entry 5. |
 | `func_80116F60` | MATCH | Draw a decimal number. |
 | `func_80117164` | MATCH | Draw two values with a separator. |
+| `func_80117378` | MATCH | Draw a glyph using the indexed texture coordinates. |
 
-The separate data segment owns the jump tables used by
-`func_80115304`, `func_801156E8`, `func_80115A48` and `func_80116330`.
-These routines still need jump-table migration.
+The six jump tables now belong to their four dispatch routines.
+Refresh generated inputs with `python3 tools/sync_overlay_src.py x13`.
 
 ## Main-executable dispatch
 

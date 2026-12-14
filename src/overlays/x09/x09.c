@@ -487,7 +487,6 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011E194);
 
 extern u8 D_8009C481, D_8009C26E, D_8007DD88[];
 extern void (*D_8007DE28[])(Obj *);
-void func_8003FDD4(Obj *);
 
 /* Initialize or release the item and dispatch its subtype-specific action. */
 void func_8011E46C(Obj *obj) {

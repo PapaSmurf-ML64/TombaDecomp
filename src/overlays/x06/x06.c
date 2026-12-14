@@ -229,7 +229,6 @@ INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011A8B0);
 /* NONMATCHING: camera and script load scheduling, 52/99 words differ. */
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011ABF4);
 
-void func_8003FDD4(Obj *);
 s32 func_8011DF14(Obj *);
 extern u8 D_8007DD88[];
 extern void (*D_8007DE28[])(Obj *);
@@ -268,8 +267,6 @@ typedef struct {
 } X06Sprite8;
 
 void SetSprt8(void *);
-void SetSemiTrans(void *, s32);
-void AddPrim(void *, void *);
 
 /* Allocate and submit an eight-pixel sprite using the selected palette. */
 void func_8011AE68(s16 x, s16 y, u8 u, u8 v, s32 palette) {
