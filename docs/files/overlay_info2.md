@@ -45,6 +45,29 @@ func_800FCE30, func_800FCE60, func_800FDB1C, func_800FDB28.
 - func_800EF7C0 and func_800F5D5C initialize, update the selection highlight, and release character objects.
 - func_800F598C initializes character bounds, animation, and the mode-specific palette.
 
+## Movement and dialogue
+
+| Matched function | Behavior |
+|---|---|
+| `func_800E9880` | Move in the controller direction and consume contact or button input. |
+| `func_800ED05C` | Push an object out of an eight-pixel cell along the selected axis. |
+| `func_800ED748` | Pick the interaction animation and resume the saved progress step. |
+| `func_800ED8B0` | Open the subtype's dialogue on contact, restore player control after it closes, and set brightness from the selector. |
+| `func_800EFC0C` | Initialize from `D_800FDDD0`, update through `func_800EFB10`, then release. |
+| `func_800F026C` | Initialize from `D_800FDE04`, update through `func_800EFE84`, then release. |
+
+Each pair below moves half a pixel per active update. When
+`unk69` equals the direction plus one, the object skips that
+movement and clears `unk69`. Crossing the selected axis's limit
+clamps both coordinates, reverses the velocity and selects the
+new direction's animation.
+
+| Vertical (matched) | Horizontal (matched) | Animation table |
+|---|---|---|
+| `func_800F1164` | `func_800F1350` | `D_800FDEC0`, signed halfword index |
+| `func_800F228C` | `func_800F2468` | `D_800FDEFC`, full index |
+| `func_800F34DC` | `func_800F36D4` | `D_800FDF6C`, signed halfword index also stored in `unkD2` |
+
 ## Map screen task
 
 `func_800EBD48` reads two unsigned 16-bit dimensions from the resource
