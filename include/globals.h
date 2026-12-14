@@ -3,6 +3,7 @@
 
 /* Globals used by more than one source file, declared once
    (docs/RULES.md, rule 5). Scratchpad globals are 0x1F800xxx. */
+extern u8 D_8009C120, D_8009C25F;
 extern u8 D_8009C13D, D_8009C3E9, D_8009C442;
 extern u8 D_8009C155;
 extern u8 D_8009C1A9, D_800A5440;

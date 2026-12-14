@@ -395,7 +395,7 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011C0D4);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011C4CC);
 
-extern u8 D_8009C360, D_8009C25F;
+extern u8 D_8009C360;
 void func_80033FF0(s32 kind, s16 x, s16 y, s16 z);
 
 /* Clear the event flag and trigger the positional effect when enabled. */

@@ -74,7 +74,7 @@ typedef struct InfoSpriteType {
 } InfoSpriteType;
 
 extern InfoSpriteType D_800EDAB8[];
-extern u8 D_8009C15C, D_8009C120;
+extern u8 D_8009C15C;
 
 /* Set up the sprite and update its animation according to its substate. */
 void func_800E7780(Obj *obj) {

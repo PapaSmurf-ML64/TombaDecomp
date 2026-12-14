@@ -342,7 +342,6 @@ u8 func_8003C6C0(ScriptCtx *arg) {
 
 extern s32 D_8009CA04; /* set to 1/2 when a stage-entry event was started */
 extern u8 D_8009C119;
-extern u8 D_8009C120;
 extern u8 D_8009C121;
 extern u8 D_8009C245;
 extern void func_80021BC4(s32, s32);
