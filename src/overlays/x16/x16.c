@@ -1,7 +1,6 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-extern void func_8001891C(s32 *obj);
 void func_801161B0(Obj *obj);
 void func_801162D8(Obj *obj);
 void func_80116578(Obj *obj);

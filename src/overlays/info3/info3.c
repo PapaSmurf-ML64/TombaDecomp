@@ -1104,7 +1104,6 @@ extern SArea D_800EE0FC[];
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EDC18);
 s32 func_800EDC18(void);
 
-extern u8 D_8009C15B;
 extern u8 D_8009C189;
 
 /* Picks the next sub-state from func_800EDC18 and two progress flags. */
@@ -1174,7 +1173,7 @@ void func_800EDF64(Obj *obj) {
         obj->unk4 = 3;
         break;
     case 3:
-        func_8001891C(obj);
+        func_8001891C((s32 *)obj);
         break;
     }
 }

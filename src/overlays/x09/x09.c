@@ -1189,7 +1189,6 @@ inline void func_80128EAC(Obj *obj) {
     obj->unk4 = 3;
 }
 
-void func_8001891C(s32 *obj);
 void func_80128C5C(Obj *obj);
 
 /* Start the area event when the player meets its conditions, or finish the task. */

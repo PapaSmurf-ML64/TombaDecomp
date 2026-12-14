@@ -1248,7 +1248,7 @@ void func_8012E200(Obj *obj) {
         obj->unk4 = 3;
         break;
     case 3:
-        func_8001891C(obj);
+        func_8001891C((s32 *)obj);
         break;
     }
 }

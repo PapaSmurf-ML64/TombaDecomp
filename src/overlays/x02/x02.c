@@ -4,7 +4,6 @@
 extern SAnimSet D_8011BAA0[];
 extern void *D_8011EEEC[];
 extern u8 D_8009C352;
-extern void func_8001891C(s32 *obj);
 void func_80118D6C(Obj *obj);
 void func_8011B814(Obj *obj);
 

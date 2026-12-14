@@ -7,7 +7,6 @@ extern u8 *D_8009B698;
 extern u8 D_8009C124;
 extern u8 D_8009C33E;
 extern u8 D_8009C349;
-extern void func_8001891C(s32 *obj);
 
 INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_8011546C);
 
@@ -23,7 +22,6 @@ inline void func_80116520(Obj *obj, u16 animation, s16 frame) {
     func_80022A24(obj, frame);
 }
 
-extern u8 D_8009C172;
 
 /* Run the contact interaction or switch to walking on the pending event. */
 void func_80116574(Obj *obj) {

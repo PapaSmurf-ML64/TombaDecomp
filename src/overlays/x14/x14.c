@@ -332,7 +332,7 @@ INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_801176E0);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80117790);
 
-extern s16 D_1F80017A[], D_1F80017E[];
+extern s16 D_1F80017E[];
 
 /* Spawn a type-0x61 object near the camera position. */
 void func_8011781C(void) {

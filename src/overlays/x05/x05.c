@@ -10,7 +10,6 @@ typedef struct {
 
 extern u8 D_8009C370;
 extern X05ObjectConfig D_80116A14[];
-extern void func_8001891C(s32 *obj);
 
 /* Dispatch the area update and advance the sequence at the camera threshold. */
 void func_80115234(Obj *obj) {
@@ -486,7 +485,7 @@ void func_801164F4(Obj *obj) {
 }
 
 extern SpawnRecord *D_80116E18[];
-extern u8 D_8009C146, D_8009C174;
+extern u8 D_8009C146;
 
 /* Apply the alternate subtype and height for this mode. */
 static inline void adjust_spawn(Obj *child) {

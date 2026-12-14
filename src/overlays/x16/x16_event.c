@@ -1,7 +1,6 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-extern void func_8001891C(s32 *obj);
 
 /* Advance the object's state and clear both substates. */
 void func_801167F0(Obj *obj) {

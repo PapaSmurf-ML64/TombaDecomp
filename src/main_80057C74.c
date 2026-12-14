@@ -176,7 +176,6 @@ void func_8005A508(u8 *unused);
 void func_8005A660(Obj *obj);
 void func_8005A3B0(u8 *obj);
 void func_8005A7E0(u8 *obj);
-void func_8001891C(s32 *obj);
 
 /* Initialize area objects and refresh the object pools when the area changes. */
 void func_8005A184(u8 *obj) {

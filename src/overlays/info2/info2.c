@@ -501,7 +501,6 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EC588);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EC8A4);
 
-extern s16 D_1F80017A; /* camera y */
 extern u8 *D_800FDCB4;
 extern void func_800EC8A4(Obj *obj);
 extern void func_800EBE5C(s32 layer, u8 *buf);
@@ -1221,7 +1220,6 @@ void func_800F0A60(Obj *obj) {
     }
 }
 
-extern u8 D_8009C15B;
 extern u8 D_8009C311;
 
 /* Spawns the helper object (kind 2/4 the first time, counted in C311;
@@ -1850,7 +1848,7 @@ void func_800F95C8(Obj *obj) {
         obj->unk4 = 3;
         break;
     case 3:
-        func_8001891C(obj);
+        func_8001891C((s32 *)obj);
         break;
     }
 }
@@ -1895,7 +1893,7 @@ void func_800F9FAC(Obj *obj) {
         obj->unk4 = 3;
         break;
     case 3:
-        func_8001891C(obj);
+        func_8001891C((s32 *)obj);
         break;
     }
 }
@@ -1929,7 +1927,7 @@ void func_800FA32C(Obj *obj) {
         obj->unk4 = 3;
         break;
     case 3:
-        func_8001891C(obj);
+        func_8001891C((s32 *)obj);
         break;
     }
 }
@@ -2068,7 +2066,7 @@ void func_800FB050(Obj *obj) {
         obj->unk4 = 3;
         break;
     case 3:
-        func_8001891C(obj);
+        func_8001891C((s32 *)obj);
         break;
     }
 }
@@ -2326,7 +2324,6 @@ void func_800FC524(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FC688);
 
-extern u8 D_8009C175;
 extern u8 D_8009C30E;
 extern u8 D_8009C313;
 void func_800FBFA8(Obj *obj);
@@ -2430,7 +2427,7 @@ void func_800FCE6C(Obj *obj) {
         obj->unk4 = 3;
         break;
     case 3:
-        func_8001891C(obj);
+        func_8001891C((s32 *)obj);
         break;
     }
 }
@@ -2461,7 +2458,7 @@ void func_800FDB28(Obj *obj) {
         obj->unk4 = 3;
         break;
     case 3:
-        func_8001891C(obj);
+        func_8001891C((s32 *)obj);
         break;
     }
 }

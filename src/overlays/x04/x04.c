@@ -1528,7 +1528,6 @@ void func_8012CC6C(Obj *obj) {
     obj->unk4 = 3;
 }
 
-void func_8001891C(s32 *);
 
 /* Initialize, advance, or release the object according to its state. */
 void func_8012CC78(Obj *obj) {

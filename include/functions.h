@@ -68,6 +68,8 @@ void func_80023794(s32);
 void func_80018828(PoolObj *obj);
 void func_80018CC8(void *obj);
 s16 func_8001EA40(s32);
+void func_8001891C(s32 *obj);
+u8 *func_80018504(void);
 void func_8001887C(void *obj);
 void func_8001F1C0(void);
 void func_80029788(s32 id, s32 variant, s32 mode);

@@ -1685,7 +1685,6 @@ void func_801329AC(Obj *obj) {
     obj->unk4 = 3;
 }
 
-void func_8001891C(s32 *);
 
 static inline void run_idle_task(Obj *obj, void (*initialize)(Obj *)) {
     switch (obj->unk4) {
