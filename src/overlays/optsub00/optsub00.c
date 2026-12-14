@@ -56,7 +56,7 @@ typedef struct {
     s16 w, h;
 } OptSprite;
 
-/* NONMATCHING notes: positioned sprite loop, 119/129 words differ. GCC hoists brightness and spills a coordinate offset. */
+/* NONMATCHING: with a typed record pointer, local offsets and pinned code and brightness, setup scheduling differs (3/129 words). */
 INCLUDE_ASM("asm/overlays/optsub00/nonmatchings/optsub00", func_800E73C0);
 
 /* Return immediately. */
