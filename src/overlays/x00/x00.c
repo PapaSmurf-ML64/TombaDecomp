@@ -295,7 +295,6 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011AA30);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011AAF4);
 
-extern u8 D_8009C114;
 extern void *D_8013A4B0[];
 
 /* Initialize the sprite when its event flag permits, update it, or release it. */

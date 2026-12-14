@@ -1312,7 +1312,6 @@ void func_800FDC58(Obj *o) {
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FDCEC);
 
 extern u8 D_8009C363;
-extern u8 D_8009C114;
 
 /* NONMATCHING notes: only register swap left (n/a in a1/a0 vs a0/a1); if/else form with s32 n, a is 2 words off. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FE3D4);

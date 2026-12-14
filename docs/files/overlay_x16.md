@@ -37,12 +37,13 @@ Area overlay. Its own code is in `src/overlays/x16/x16.c` and `src/overlays/x16/
 | `func_80117154` | Load the subtype collision box, model, and animation, then advance the state. |
 | `func_801172B0` | Initialize, activate or release the contact object. |
 | `func_801173C4` | Start the directional animation when its index changes. |
+| `func_8011744C` | Select the contact dialogue, play the optional cue, then restore the saved facing and idle animation. |
 | `func_80117B74` | Consume the event flag or respond to the object contact flag. |
 | `func_80117BE8` | Dispatch the progress-filtered contact substates. |
 | `func_80117CC4` | Initialize the subtype and close the object when its progress flag is set. |
 | `func_80117E38` | Initialize, dispatch the event substates, advance, or release the object. |
 
-Two routines in `x16_event.c` remain as `INCLUDE_ASM`. Both files own their jump tables.
+Only `func_801177A8` in `x16_event.c` remains as `INCLUDE_ASM`. Both files own their jump tables.
 Refresh generated inputs with `python3 tools/sync_overlay_src.py x16`.
 
 Probably: the event module begins at `func_801167F0`, after the preceding
@@ -77,6 +78,8 @@ zero or below, it clears the flags, returns the player to state 1,
 and resets the event to the trigger check.
 
 ## Progress-filtered contact task
+
+In `func_8011744C`, step 2 advances when the decremented timer is nonzero. Both initial values (4 and 200) therefore advance on the first check. Scalar stores to the facing and timer fields keep GCC from moving the flag reads earlier.
 
 `func_80117E38` initializes through `func_80117CC4`, which
 loads the subtype's bounds, model, and animation before checking

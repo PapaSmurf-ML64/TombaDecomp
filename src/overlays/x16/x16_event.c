@@ -334,7 +334,96 @@ void func_801173C4(Obj *obj, s16 anim, s16 frame) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16_event", func_8011744C);
+extern u8 D_8009C3DE, D_8009C3DF;
+
+/* Select the contact dialogue, then restore the idle animation and facing. */
+void func_8011744C(Obj *obj) {
+    SPos pos;
+    u16 facing, flags;
+
+    switch (obj->unk6) {
+    case 0:
+        if (obj->unk68) {
+            pos = *(SPos *)&obj->x;
+            D_8009C618 = 2;
+            D_8009BCA0.unkA = 1;
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            obj->unk24 = D_8011807C[obj->unk3].anims[2];
+            func_80022A24(obj, 0);
+            facing = obj->unk68 & 1;
+            flags = obj->unk2E;
+            *(u16 *)obj->padBC = flags;
+            *(u16 *)((u8 *)obj + 0x2E) = facing;
+            if (D_8009C114 != 0xFF) {
+                if (D_8009C497) {
+                    obj->unk90 = func_800307AC(2, 0x14, &pos);
+                } else if (!D_8009C3DE) {
+                    obj->unk90 = func_800307AC(2, 0xD, &pos);
+                    D_8009C3DE = 1;
+                } else {
+                    obj->unk90 = func_800307AC(2, 0xE, &pos);
+                }
+                obj->unk6 = 1;
+            } else if (!D_8009C3DF) {
+                obj->unk90 = func_800307AC(2, 0xA, &pos);
+                D_8009C3DF = 1;
+                obj->unk6 = 1;
+            } else {
+                obj->unk90 = func_800307AC(2, 0xB, &pos);
+                obj->unk6 = 3;
+            }
+        }
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            D_8009BCA0.unkA = 0;
+            D_800A5398.unkB2 = 0;
+            *(s16 *)((u8 *)obj + 0x20) = 4;
+            D_1F8001C6 = 0;
+            obj->unk6 = 2;
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        if (--obj->unk20) {
+            obj->unk6 = 9;
+        }
+        break;
+    case 3:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            D_8009BCA0.unkA = 0;
+            D_800A5398.unkB2 = 0;
+            *(s16 *)((u8 *)obj + 0x20) = 4;
+            D_1F8001C6 = 0;
+            if (!D_8009C155) {
+                func_8001E220(0x49, 1, 1);
+                obj->unk20 = 200;
+            }
+            obj->unk6 = 2;
+        }
+        break;
+    case 9:
+        D_1F8001C6 = 0;
+        D_8009BCA0.unkA = 0;
+        D_800A5398.unkB2 = 0;
+        obj->unk24 = D_8011807C[obj->unk3].anims[0];
+        func_80022A24(obj, 0);
+        obj->unk2E = *(u16 *)obj->padBC;
+        D_800A5398.unk4 = 1;
+        D_800A5398.unk5 = 0;
+        D_800A5398.unk6 = 0;
+        obj->unk68 = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16_event", func_801177A8);
 
@@ -356,7 +445,6 @@ void func_80117B74(Obj *obj) {
     update_event_trigger(obj);
 }
 
-void func_8011744C(Obj *obj);
 void func_801177A8(Obj *obj);
 
 /* Check event and contact flags or run the selected event step. */
