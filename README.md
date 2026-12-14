@@ -5,13 +5,13 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 ## Decompilation progress
 
 <!-- STATUS-BEGIN -->
-![Code matched](https://img.shields.io/badge/code-12.63%25-blue) ![Functions matched](https://img.shields.io/badge/functions-1214%2F3559-blue)
+![Code matched](https://img.shields.io/badge/code-12.63%25-blue) ![Functions matched](https://img.shields.io/badge/functions-1214%2F3519-blue)
 
 | Scope | Matched code | Bytes matched | Functions matched |
 |---|---|---:|---:|
-| **Overall** | `███░░░░░░░░░░░░░░░░░` 12.63% | 200,176 / 1,585,408 | 1,214 / 3,559 |
+| **Overall** | `███░░░░░░░░░░░░░░░░░` 12.63% | 200,176 / 1,585,420 | 1,214 / 3,519 |
 | **Main executable** | `█████░░░░░░░░░░░░░░░` 24.94% | 70,476 / 282,564 | 450 / 737 |
-| **Overlays** | `██░░░░░░░░░░░░░░░░░░` 9.96% | 129,700 / 1,302,844 | 764 / 2,822 |
+| **Overlays** | `██░░░░░░░░░░░░░░░░░░` 9.96% | 129,700 / 1,302,856 | 764 / 2,782 |
 
 Progress measures matched game-code bytes. PsyQ 3.7 library code (~112 KB from 0x8005B38C) is excluded, and shared area-overlay code counts once.
 
@@ -57,17 +57,17 @@ All 25 configured overlay images rebuild byte-identically.
 | `dspsub3` | `█░░░░░░░░░░░░░░░░░░░` 4.95% | 4 / 28 | 21,504 |
 | `dspsub2` | `█░░░░░░░░░░░░░░░░░░░` 6.72% | 9 / 28 | 18,148 |
 | `x18` | `█████░░░░░░░░░░░░░░░` 24.21% | 14 / 48 | 12,760 |
-| `x11` | `█░░░░░░░░░░░░░░░░░░░` 5.97% | 7 / 48 | 14,428 |
-| `x17` | `███░░░░░░░░░░░░░░░░░` 14.33% | 12 / 45 | 12,048 |
+| `x11` | `█░░░░░░░░░░░░░░░░░░░` 5.97% | 7 / 31 | 14,440 |
+| `x17` | `███░░░░░░░░░░░░░░░░░` 14.33% | 12 / 30 | 12,048 |
 | `x16` | `████████░░░░░░░░░░░░` 38.08% | 24 / 55 | 7,096 |
 | `x13` | `██░░░░░░░░░░░░░░░░░░` 11.84% | 5 / 12 | 7,324 |
 | `optsub00` | `███████████░░░░░░░░░` 54.96% | 22 / 27 | 3,636 |
-| `x05` | `██████░░░░░░░░░░░░░░` 31.48% | 8 / 24 | 4,188 |
+| `x05` | `██████░░░░░░░░░░░░░░` 31.48% | 8 / 16 | 4,188 |
 | `gover` | `██████████████░░░░░░` 70.69% | 6 / 7 | 924 |
 | `x19` | `████████████████████` 100.00% | 1 / 1 | 0 |
 | `x08` | `████████████████████` 100.00% | 1 / 1 | 0 |
 
-_Last updated: 2026-12-12_
+_Last updated: 2026-12-13_
 <!-- STATUS-END -->
 
 No game data is included. Place your own disc image in `disc/` (gitignored).

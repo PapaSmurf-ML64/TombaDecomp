@@ -67,9 +67,13 @@ the animation base again.
 substate 0 and calls `func_80117460` in substate 1. Other
 values of `unk5` leave the animation alone.
 
-## Confirmed assembly splits
+## Function boundaries
 
-| Routine start | Internal splits | Evidence |
+The 30 local routines use the sizes in `overlays/x17_syms.txt`.
+Refresh an older checkout with `python3 tools/sync_overlay_src.py x17`.
+The table records where the former split interrupted each routine.
+
+| Routine start | Former internal splits | Evidence |
 |---|---|---|
 | `func_80115C70` | `func_80115D0C` | Both early exits target the second fragment. |
 | `func_80116068` | `func_801160A0` | State dispatch continues into the second fragment. |
@@ -79,11 +83,8 @@ values of `unk5` leave the animation alone.
 | `func_801176D8` | `func_80117790` | The second fragment continues the subtype lookup. |
 | `func_8011784C` | `func_801178B8` | State 1 and the common return share the first fragment’s stack frame. |
 | `func_80117364` | `func_80117390`, `func_801173FC` | The opening dispatch branches into the middle fragment. The final fragment finishes restoring the original frame. |
-| `func_80117460` | `func_8011767C` | The fragment begins in the preceding return's delay slot and includes a second return path. |
+| `func_80117460` | `func_8011767C` | The return delay slot belongs to this routine. The next entry starts at `func_80117680`. |
 | `func_80117BD0` | `func_80117C4C` | The state handler jumps to this fragment to restore the frame and return. |
-
-Two other boundaries fall in jump delay slots. The jump at the
-end of `func_8011546C` continues through the first instruction of
-`func_801155A8`. The indirect jump at the end of `func_80116FFC`
-likewise uses the first instruction at `func_8011700C` as its delay
-slot.
+| `func_8011546C` | `func_801155A8`, `func_80115608` | The first boundary falls in a jump delay slot. The same stack frame spans both boundaries. |
+| `func_80116FD4` | `func_80116FFC`, `func_8011700C` | An indirect jump uses the first instruction at the second boundary as its delay slot. |
+| `func_80117C5C` | `func_80117C60` | The prologue continues after the first instruction. |

@@ -11,19 +11,11 @@ extern void func_8001891C(s32 *obj);
 
 INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_8011546C);
 
-INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_801155A8);
-
-INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_80115608);
-
 INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_801158DC);
 
 INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_80115C70);
 
-INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_80115D0C);
-
 INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_80116068);
-
-INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_801160A0);
 
 /* Select the object's animation and set its starting frame. */
 inline void func_80116520(Obj *obj, u16 animation, s16 frame) {
@@ -33,13 +25,9 @@ inline void func_80116520(Obj *obj, u16 animation, s16 frame) {
 
 INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_80116574);
 
-INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_80116814);
-
 INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_8011685C);
 
 INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_80116BB4);
-
-INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_80116C78);
 
 /* Start a scripted interaction on contact and restore the actor and player afterward. */
 void func_80116D3C(Obj *obj) {
@@ -99,19 +87,9 @@ void func_80116D3C(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_80116FD4);
 
-INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_80116FFC);
-
-INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_8011700C);
-
 INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_801171EC);
 
-INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_801172E8);
-
 INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_80117364);
-
-INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_80117390);
-
-INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_801173FC);
 
 /* Select the object's animation from the second table and set its starting frame. */
 void func_8011740C(Obj *obj, u16 animation, s16 frame) {
@@ -121,9 +99,9 @@ void func_8011740C(Obj *obj, u16 animation, s16 frame) {
 
 INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_80117460);
 
-INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_8011767C);
-
 void func_80117460(Obj *obj);
+
+INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_80117680);
 
 /* Advance the animation or run the secondary state handler. */
 void func_80117688(Obj *obj) {
@@ -139,11 +117,7 @@ void func_80117688(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_801176D8);
 
-INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_80117790);
-
 INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_8011784C);
-
-INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_801178B8);
 
 /* Return immediately. */
 void func_8011792C(void) {
@@ -158,11 +132,7 @@ void func_80117BC4(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_80117BD0);
 
-INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_80117C4C);
-
 INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_80117C5C);
-
-INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17", func_80117C60);
 
 /* Clear byte 0x1E of D_8009B698 when the player value is in range. */
 void func_80117E80(void) {

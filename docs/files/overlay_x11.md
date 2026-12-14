@@ -27,12 +27,13 @@ assigned directly by `func_80118E68`. On a state-3 update,
 `func_8001891C` clears the object's first two words and returns the
 slot to the free stack at `D_1F800210`.
 
-## Confirmed assembly splits
+## Function boundaries
 
-Several local assembly entries begin inside a routine. The
-following groups share one routine entry and return.
+The 31 local routines use the sizes in `overlays/x11_syms.txt`.
+Refresh an older checkout with `python3 tools/sync_overlay_src.py x11`.
+The table records where the former split interrupted each routine.
 
-| Routine start | Internal splits | Evidence |
+| Routine start | Former internal splits | Evidence |
 |---|---|---|
 | `func_801159D8` | `func_80115C70` | The one-instruction fragment is the delay slot of the preceding return. |
 | `func_80116F84` | `func_80116FFC`, `func_8011700C` | The first split separates the two halves of an unaligned store. The last fragment restores the same stack frame. |

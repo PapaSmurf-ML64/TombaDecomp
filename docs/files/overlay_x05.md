@@ -99,12 +99,15 @@ in step 1, then restores the facing and clears its contact and step.
 
 - In `func_80115330`, writing the integer X half through a scalar pointer keeps the camera Y read after the X update.
 - `func_801161C8` needs its jump table migrated from the overlay data segment.
-- Several stubs split live routines, including the boundaries at `func_80115274`, `func_801155A8`, `func_80115608`, `func_80115C70`, `func_80115D0C`, `func_801160A0` and `func_80116814`.
 - In `func_80115E94`, a local pointer preserves the event flag address across the call. An explicit idle case in `func_8011697C` preserves the retail switch dispatch.
 
-## Confirmed assembly fragment groups
+## Function boundaries
 
-| Routine start | Internal split | Evidence |
+The 16 local routines use the sizes in `overlays/x05_syms.txt`.
+Refresh an older checkout with `python3 tools/sync_overlay_src.py x05`.
+The table records where the former split interrupted each routine.
+
+| Routine start | Former internal split | Evidence |
 |---|---|---|
 | `func_80115B40` | `func_80115C70` | The continuation updates the object state and returns through the frame set up by the first fragment. |
 | `func_80115CDC` | `func_80115D0C` | Branches within the first fragment reach the continuation, which uses the saved object pointer and restores the frame. |

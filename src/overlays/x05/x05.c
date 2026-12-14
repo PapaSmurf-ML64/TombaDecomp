@@ -15,8 +15,6 @@ extern void func_8001891C(s32 *obj);
 
 INCLUDE_ASM("asm/overlays/x05/nonmatchings/x05", func_80115234);
 
-INCLUDE_ASM("asm/overlays/x05/nonmatchings/x05", func_80115274);
-
 extern void *D_801193B8[];
 
 /* Set up a subtype animation, then update it relative to the camera. */
@@ -74,13 +72,7 @@ void func_80115330(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x05/nonmatchings/x05", func_801154F8);
 
-INCLUDE_ASM("asm/overlays/x05/nonmatchings/x05", func_801155A8);
-
 INCLUDE_ASM("asm/overlays/x05/nonmatchings/x05", func_80115604);
-
-INCLUDE_ASM("asm/overlays/x05/nonmatchings/x05", func_80115608);
-
-INCLUDE_ASM("asm/overlays/x05/nonmatchings/x05", func_801158DC);
 
 /* Spawn the helper when triggered and restore the saved flags when it finishes. */
 void func_801159E0(Obj *obj) {
@@ -133,11 +125,7 @@ void func_801159E0(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x05/nonmatchings/x05", func_80115B40);
 
-INCLUDE_ASM("asm/overlays/x05/nonmatchings/x05", func_80115C70);
-
 INCLUDE_ASM("asm/overlays/x05/nonmatchings/x05", func_80115CDC);
-
-INCLUDE_ASM("asm/overlays/x05/nonmatchings/x05", func_80115D0C);
 
 /* Select a helper by the event flag and set the flag when the helper finishes. */
 void func_80115E94(Obj *obj) {
@@ -199,8 +187,6 @@ void func_80115E94(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x05/nonmatchings/x05", func_80116048);
 
-INCLUDE_ASM("asm/overlays/x05/nonmatchings/x05", func_801160A0);
-
 INCLUDE_ASM("asm/overlays/x05/nonmatchings/x05", func_801161C8);
 
 /* Load the object's subtype configuration and start its selected animation. */
@@ -248,8 +234,6 @@ void func_801164F4(Obj *obj) {
 }
 
 INCLUDE_ASM("asm/overlays/x05/nonmatchings/x05", func_8011659C);
-
-INCLUDE_ASM("asm/overlays/x05/nonmatchings/x05", func_80116814);
 
 /* Return immediately. */
 void func_80116968(void) {
