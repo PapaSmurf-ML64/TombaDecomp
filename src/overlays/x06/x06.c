@@ -64,6 +64,7 @@ void func_80115AB4(Obj *obj) {
     }
 }
 
+/* NONMATCHING notes: 10/135 words differ in model part count, offset table and range limit registers. */
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80115AF0);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80115D0C);
@@ -103,7 +104,7 @@ void func_80117654(s16 index, s16 x, s16 y) {
     }
 }
 
-/* NONMATCHING: next point and predecessor share a base, 11/64 words differ. */
+/* NONMATCHING notes: next point and predecessor share a base, 11/64 words differ. */
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80117740);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80117840);
@@ -168,7 +169,43 @@ INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80117FBC);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80118470);
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80118A4C);
+/* Reduce speed by the angle difference and set the upward velocity. */
+void func_80118A4C(Obj *obj) {
+    s16 *motion = (s16 *)&obj->unkB4;
+    s16 angle;
+
+    obj->unk5 = 5;
+    obj->unk6 = 0;
+    obj->unk82 = 512;
+    angle = (obj->unk8C - motion[3]) & 0xFFF;
+    if (angle == 0) {
+        obj->unk82 += motion[1] / 4;
+    } else {
+        if ((u16)angle < 2048) {
+            if (angle >= 512) {
+                motion[1] /= 2;
+            } else if (angle >= 256) {
+                motion[1] -= motion[1] / 4;
+            } else {
+                motion[1] -= motion[1] / 6;
+            }
+            obj->unk82 += motion[1] / 2;
+        } else {
+            if (angle <= 3584) {
+                motion[1] -= motion[1] / 4;
+            } else if (angle <= 3840) {
+                motion[1] -= motion[1] / 6;
+            } else {
+                motion[1] -= motion[1] / 8;
+            }
+            obj->unk82 += motion[1] / 3;
+        }
+        if (motion[1] < 0) {
+            motion[1] = 0;
+        }
+    }
+    obj->unk82 = -obj->unk82;
+}
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80118C40);
 
@@ -226,7 +263,7 @@ INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011A588);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011A8B0);
 
-/* NONMATCHING: camera and script load scheduling, 52/99 words differ. */
+/* NONMATCHING notes: camera and script load scheduling, 52/99 words differ. */
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011ABF4);
 
 s32 func_8011DF14(Obj *);
