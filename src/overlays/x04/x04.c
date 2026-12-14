@@ -231,7 +231,7 @@ void func_8011CB48(Obj *obj) {
 
 extern Obj *D_8009E454;
 extern u16 D_8009BCEA;
-extern u8 D_8009C13D, D_8009C13E, D_8009C268, D_8009C26C;
+extern u8 D_8009C13E, D_8009C268, D_8009C26C;
 void func_8012A638(Obj *parent);
 
 /* Set the starting state and spawn an effect when progress permits. */
@@ -1235,7 +1235,7 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012D3D8);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012D4B4);
 
-extern u8 D_800A543A, D_8009C143, D_8009C441, D_8009C13F, D_8009C442;
+extern u8 D_800A543A, D_8009C143, D_8009C441, D_8009C13F;
 
 /* Select an event substate from the player position and progress flags. */
 void func_8012D6FC(Obj *obj) {

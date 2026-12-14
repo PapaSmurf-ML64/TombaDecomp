@@ -146,7 +146,6 @@ void func_8004008C(Obj *o) {
 
 extern u8 D_8009C269;
 extern u8 D_8009C34C;
-extern void func_80029548(s32);
 
 /* Item handler for special items: own event id, release, then a per-item
    effect/sound (0x91 also calls func_80029548(100000), probably a score

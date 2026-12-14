@@ -296,7 +296,6 @@ INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16", func_80116814);
 
 extern u8 D_8009C44A;
 void func_8001E31C(s32, s32);
-void func_80029944(s32, s32);
 
 /* Lock the player for the timed event, then restore the player state. */
 void func_801169CC(Obj *obj) {
