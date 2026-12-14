@@ -12,6 +12,7 @@ void *func_800183E4(void);
 void *func_80018474(void);
 void *func_80018694(void);
 
+void func_8001E220(s32, s32, s32);
 s32 func_8001FFE8(s32);
 void func_80020C00(s32 start);
 s32 func_80020058(s32 id, s32 arg);
