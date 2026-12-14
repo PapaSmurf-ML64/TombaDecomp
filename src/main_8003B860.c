@@ -226,7 +226,6 @@ void func_8003BF18(void) {
     ctx->unk11D4 = n;
 }
 
-extern s32 D_8009CA04;
 extern char D_80013798[]; /* "Not Script File" */
 extern s32 printf(const char *, ...);
 
@@ -340,7 +339,6 @@ u8 func_8003C6C0(ScriptCtx *arg) {
     return ctx->unk88;
 }
 
-extern s32 D_8009CA04; /* set to 1/2 when a stage-entry event was started */
 extern u8 D_8009C119;
 extern u8 D_8009C121;
 extern u8 D_8009C245;
@@ -433,7 +431,6 @@ void func_8003C78C(void) {
     }
 }
 
-extern ScriptCtx D_8009EBA8;
 extern u8 D_800A539C;
 extern u32 D_8009C858;
 

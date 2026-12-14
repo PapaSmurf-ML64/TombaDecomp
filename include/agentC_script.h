@@ -53,5 +53,11 @@ typedef struct {
 } ScriptHeader;
 
 extern ScriptCtx *D_8009E458;
+extern ScriptCtx D_8009EBA8;
+extern s32 D_8009CA04; /* Set to 1 or 2 when a stage-entry event starts. */
+
+s32 func_8003B2C8(ScriptHeader *file, ScriptCtx *ctx);
+s32 func_8003B410(ScriptCtx *ctx, s32 label);
+void func_8003B478(ScriptCtx *ctx);
 
 #endif

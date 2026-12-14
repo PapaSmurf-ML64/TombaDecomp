@@ -10,8 +10,6 @@ typedef struct {
 extern FrameBuffer *D_1F8001E4;   /* buffer being drawn this frame */
 extern FrameBuffer D_8009CA10[2];
 
-void PutDispEnv(void *);
-void PutDrawEnv(void *);
 void func_80016F5C(void *);
 void DrawOTag(void *);
 void ClearOTagR(void *, s32);
@@ -34,7 +32,6 @@ void CdInit(void);
 void func_80016AF4(void);
 void GsSetOrign(s32, s32);
 void func_800211A4(void);
-void SetDefDispEnv(void *, s32, s32, s32, s32);
 void func_80019020(void);
 void func_80028728(void);
 void func_80016FD8(void);

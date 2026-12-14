@@ -741,8 +741,6 @@ void func_8003A614(u8 *arc, s32 idx, u8 *dst, s32 tag) {
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003A8A8);
 
-typedef struct { s16 x, y, w, h; } AgentC_RECT;
-extern s32 ClearImage(AgentC_RECT *, s32, s32, s32);
 extern u8 *D_1F800348;
 extern u8 *D_1F800350;
 
@@ -751,7 +749,7 @@ extern u8 *D_1F800350;
    0x801FB000 and clear its VRAM area, then upload the CLUT and remember
    the entry in D_8009B698 slot D_1F8001F4. */
 void func_8003B0D4(u8 *o) {
-    AgentC_RECT r;
+    TileRect r;
     switch (o[2]) {
     case 0:
         func_8003A614(D_1F800348, **(u16 **)(o + 0x24), TEXLOAD_BUF, 0);
@@ -803,7 +801,6 @@ void func_8003B26C(s32 index) {
 }
 
 extern char D_80013798[]; /* "Not Script File" */
-extern s32 D_8009CA04;
 extern s32 printf(const char *, ...);
 
 /* Attach script file `file` to context ctx: check the magic, copy the 64
