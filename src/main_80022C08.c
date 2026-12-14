@@ -56,7 +56,6 @@ s32 func_80022FD8(u16 x, u16 y)
 }
 
 /* Mark active objects outside the camera bounds for removal. */
-extern s16 D_800A38EA;
 
 void func_80023020(Obj *obj) {
     u8 frame[1]; /* Preserve the retail leaf function's stack frame. */

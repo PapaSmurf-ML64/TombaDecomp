@@ -912,19 +912,6 @@ void func_80018D40(void *p)
     D_1F800240++;
 }
 
-typedef struct {
-    s16 unk0, unk2;
-    u8 x, y, w, h, unk8, unk9;
-} GlyphSlot;
-
-typedef struct {
-    s16 unk0, unk2;
-    s16 pad4[2];
-} GlyphGroup;
-
-extern GlyphSlot D_800A5140[];
-extern GlyphGroup D_800A39B0[];
-
 /* Initialize 60 slots and clear the four group entries. */
 void func_80018D7C(void) {
     s32 x = 0;
@@ -934,11 +921,11 @@ void func_80018D7C(void) {
     for (i = 0; i < 60; i++) {
         D_800A5140[i].x = x;
         x += 4;
-        D_800A5140[i].unk0 = -1;
-        D_800A5140[i].unk2 = 0;
+        D_800A5140[i].id = -1;
+        D_800A5140[i].mask = 0;
         D_800A5140[i].y = y;
-        D_800A5140[i].w = 4;
-        D_800A5140[i].h = 16;
+        D_800A5140[i].advance = 4;
+        D_800A5140[i].height = 16;
         D_800A5140[i].unk8 = 0;
         D_800A5140[i].unk9 = 0;
         if (x > 60) {
@@ -947,8 +934,8 @@ void func_80018D7C(void) {
         }
     }
     for (i = 0; i < 4; i++) {
-        D_800A39B0[i].unk0 = -1;
-        D_800A39B0[i].unk2 = -1;
+        D_800A39B0[i].count = -1;
+        D_800A39B0[i].state = -1;
     }
 }
 

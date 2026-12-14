@@ -19,13 +19,8 @@ extern u8 D_8009C260;
 extern void func_800E7DF8(Obj *, s32, s32);
 extern void func_800E8A30(Obj *, s32, s32);
 extern void func_800E8758(Obj *, s32, s32);
-typedef struct { s16 count, state, x, y; } ListHdrA;
 typedef struct { s16 id; u8 pad2[2]; s16 x; s16 y; } ListEntA;
-typedef struct { s16 id; u16 mask; u8 x, y, unk6, height, unk8, unk9; } SlotA;
-extern ListHdrA D_800A39B0[];
 extern ListEntA D_800A4140[][0x80];
-extern SlotA D_800A5140[];
-extern s32 D_1F800398[];
 void func_800316EC(u8 *, s16);
 s32 func_80030A54(u16, s32, s32);
 extern s32 D_80012368[];
@@ -510,7 +505,7 @@ s32 func_80030A54(u16 list, s32 item, s32 bank) {
     attr = *src++;
     D_800A5140[slot].id = key;
     D_800A5140[slot].unk8 = 0;
-    D_800A5140[slot].unk6 = advance;
+    D_800A5140[slot].advance = advance;
     D_800A5140[slot].height = height;
     D_800A5140[slot].unk9 = attr;
 
@@ -629,7 +624,7 @@ void func_800316EC(u8 *o, s16 v) {
     switch (k) {
     case 0x5000:
     default:
-        *(u16 *)(o + 0xCE) += D_800A5140[id].unk6;
+        *(u16 *)(o + 0xCE) += D_800A5140[id].advance;
         break;
     case 0x6000:
         break;

@@ -26,6 +26,14 @@ extern u8 D_8007E61C[];
 extern s16 D_8007D788[];
 extern s16 D_1F80017A[];
 extern s32 D_800A38DC;
+extern s16 D_800A38EA;
+
+typedef struct { s16 count, state, x, y; } ListHdrA;
+typedef struct { s16 id; u16 mask; u8 x, y, advance, height, unk8, unk9; } SlotA;
+extern ListHdrA D_800A39B0[];
+extern SlotA D_800A5140[];
+extern s32 D_1F800398[];
+
 extern u8 D_8009C10A;
 extern u8 D_8009C10D, D_8009C18C;
 extern u8 D_8009C113, D_8009C114, D_8009C120, D_8009C25F;
