@@ -423,7 +423,93 @@ void func_8002DB3C(void) {
 void func_8002DBD0(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002DBD8);
+typedef struct {
+    u8 pad0[0xBC];
+    u16 imageId, imageSlot;
+    u16 secondId, secondSlot;
+    u8 padC4[0xCE - 0xC4];
+    u16 flags, unkD0, sound;
+} SpriteResources;
+
+typedef union {
+    Obj obj;
+    PoolObj pool;
+    SpriteResources res;
+} SpriteObject;
+
+extern u8 D_8009BC9B;
+void func_8002DEC4(Obj *obj);
+
+/* Acquire sprite resources, update the object, then release its cell and pool slot. */
+void func_8002DBD8(SpriteObject *sprite) {
+    s32 state = sprite->obj.unk4;
+
+    switch (state) {
+    case 0: {
+        s16 slot;
+        s32 u, v, right, bottom;
+
+        sprite->obj.unkA = 20;
+        sprite->obj.unkA4 = 1;
+        sprite->res.secondSlot = func_8001EA40(sprite->res.secondId);
+        slot = func_8001EA40(sprite->res.imageId);
+        sprite->res.imageSlot = slot;
+        u = D_800AFF18[slot].u << 2;
+        v = D_800AFF18[slot].v << 8;
+        right = u + D_800AFF18[slot].w;
+        bottom = v + (D_800AFF18[slot].h << 8);
+        sprite->obj.unk6E = u | v;
+        sprite->obj.unk72 = v | right;
+        sprite->obj.unk6C = u | bottom;
+        sprite->obj.unk70 = right | bottom;
+        sprite->obj.unk4++;
+        break;
+    }
+    case 1:
+        if (D_8009C10A != 1) {
+            func_8002DEC4(&sprite->obj);
+        }
+        sprite->obj.unk1 = 1;
+        func_80018CC8(sprite);
+        break;
+    case 2:
+        if (--D_800AFF18[sprite->res.imageSlot].unk2 == 0) {
+            D_800AFF18[sprite->res.imageSlot].unk0 = -1;
+        }
+        if (D_8009C618 != 3) {
+            if (sprite->res.flags & 0x7FFF) {
+                if (sprite->res.sound) {
+                    func_8001E220(sprite->res.sound, 0, 3);
+                }
+                if ((sprite->res.flags & 0x7FFF) == 2) {
+                    return;
+                }
+                if (!sprite->res.unkD0 || (sprite->res.flags & 0x7FFF) == 3) {
+                    D_8009BCA7 = 0;
+                    D_8009BCAA = 0;
+                    /* Reload the flags after clearing the two interaction bytes. */
+                    if ((*(volatile u16 *)&sprite->res.flags & 0x7FFF) != 4 &&
+                        (!D_800A5398.unk9E || D_800A5398.unkAC < 2)) {
+                        D_800A5398.unk4 = 1;
+                        D_800A5398.unk5 = 0;
+                        D_800A5398.unk6 = 0;
+                        D_800A5398.unk7 = 0;
+                    } else {
+                        D_8009BCA6 = 0;
+                    }
+                }
+            }
+            if ((sprite->res.flags & 0x8000) && (sprite->res.flags & 0x7FFF) != 2) {
+                D_8009BC9B = 0;
+            }
+        }
+        sprite->obj.unk4++;
+        break;
+    case 3:
+        func_80018828(&sprite->pool);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002DEC4);
 
