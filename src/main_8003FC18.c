@@ -2,7 +2,6 @@
 #include "agentC_obj.h"
 
 extern void func_8002367C(s32);
-extern void func_80029788(s32, s32, s32);
 extern void func_80029A84(void);
 extern void func_800E92D4(s32, s32, s32, s32);
 extern u8 D_8009C1BD;

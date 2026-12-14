@@ -621,7 +621,6 @@ void func_800ED440(Obj *obj, s16 x, s16 y) {
 extern s16 D_800FDCF4[][4], D_800FDD44[];
 extern void *D_80106448[];
 extern u8 D_8009C412, D_8009C430, D_8009C438, D_8009C439, D_8009C3CC[];
-void func_80029788(s32, s32, s32);
 
 /* Start the animation and process the object’s progress trigger. */
 void func_800ED4BC(Obj *obj) {

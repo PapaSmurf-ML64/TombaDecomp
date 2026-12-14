@@ -9,7 +9,6 @@ typedef struct {
 } X05ObjectConfig;
 
 extern u8 D_8009C370;
-extern void func_80029788(s32, s32, s32);
 extern X05ObjectConfig D_80116A14[];
 extern void func_8001891C(s32 *obj);
 

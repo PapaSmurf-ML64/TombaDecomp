@@ -324,7 +324,7 @@ void func_801172B0(Obj *obj) {
 extern SBoxAttr D_8011807C[];
 
 /* Start the selected directional animation only when its index changes. */
-void func_801173C4(Obj *obj, s16 anim, s16 frame) {
+inline void func_801173C4(Obj *obj, s16 anim, s16 frame) {
     u16 index = obj->unk2E + anim;
 
     if ((s16)index != obj->unkD2) {
@@ -425,7 +425,87 @@ void func_8011744C(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x16/nonmatchings/x16_event", func_801177A8);
+/* Run three dialogue helpers in sequence, changing direction between them. */
+void func_801177A8(Obj *obj) {
+    SPos pos;
+    u16 facing, flags;
+
+    switch (obj->unk6) {
+    case 0:
+        pos = *(SPos *)&obj->x;
+        D_8009BCA0.unkA = 1;
+        D_8009C618 = 2;
+        D_800A5398.unk4 = 5;
+        D_800A5398.unk5 = 0;
+        D_800A5398.unk6 = 0;
+        obj->unk90 = func_800307AC(2, 0x11, &pos);
+        func_801173C4(obj, 2, 0);
+        facing = obj->unk68 & 1;
+        flags = obj->unk2E;
+        obj->unk6 = 1;
+        *(u16 *)obj->padBC = flags;
+        obj->unk2E = facing;
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk2E ^= 1;
+            pos = *(SPos *)&obj->x;
+            obj->unk90 = func_800307AC(2, 0x12, &pos);
+            obj->unk24 = D_8011807C[obj->unk3].anims[5];
+            func_80022A24(obj, 0);
+            obj->unk20 = 120;
+            obj->unk6 = 2;
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        obj->unk6++;
+        break;
+    case 3:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk2E = obj->unk68 & 1;
+            pos = *(SPos *)&obj->x;
+            obj->unk24 = D_8011807C[obj->unk3].anims[2];
+            func_80022A24(obj, 0);
+            obj->unk90 = func_800307AC(2, 0x13, &pos);
+            obj->unk6++;
+        }
+        break;
+    case 4:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            func_80029788(0x8B, 1, 1);
+            obj->unk6 = 9;
+        }
+        break;
+    case 9:
+        D_1F8001C6 = 0;
+        D_8009BCA0.unkA = 0;
+        D_8009BCA0.unk8 = 0;
+        D_800A5398.unkB2 = 0;
+        obj->unk24 = D_8011807C[obj->unk3].anims[0];
+        func_80022A24(obj, 0);
+        func_80029944(3, 1);
+        obj->unk2E = *(u16 *)obj->padBC;
+        D_800A5398.unk4 = 1;
+        D_800A5398.unk5 = 0;
+        D_800A5398.unk6 = 0;
+        obj->unk68 = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    case 10:
+        if (--obj->unk20 <= 0) {
+            obj->unk6 = 9;
+        }
+        break;
+    }
+}
 
 /* Consume the event flag or respond to the object contact flag. */
 static inline void update_event_trigger(Obj *obj) {
@@ -445,7 +525,6 @@ void func_80117B74(Obj *obj) {
     update_event_trigger(obj);
 }
 
-void func_801177A8(Obj *obj);
 
 /* Check event and contact flags or run the selected event step. */
 void func_80117BE8(Obj *obj) {

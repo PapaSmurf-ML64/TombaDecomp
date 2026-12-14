@@ -38,12 +38,13 @@ Area overlay. Its own code is in `src/overlays/x16/x16.c` and `src/overlays/x16/
 | `func_801172B0` | Initialize, activate or release the contact object. |
 | `func_801173C4` | Start the directional animation when its index changes. |
 | `func_8011744C` | Select the contact dialogue, play the optional cue, then restore the saved facing and idle animation. |
+| `func_801177A8` | Run three dialogue helpers, change direction between them and restore the idle animation. |
 | `func_80117B74` | Consume the event flag or respond to the object contact flag. |
 | `func_80117BE8` | Dispatch the progress-filtered contact substates. |
 | `func_80117CC4` | Initialize the subtype and close the object when its progress flag is set. |
 | `func_80117E38` | Initialize, dispatch the event substates, advance, or release the object. |
 
-Only `func_801177A8` in `x16_event.c` remains as `INCLUDE_ASM`. Both files own their jump tables.
+All 37 functions match. Both files own their jump tables.
 Refresh generated inputs with `python3 tools/sync_overlay_src.py x16`.
 
 Probably: the event module begins at `func_801167F0`, after the preceding

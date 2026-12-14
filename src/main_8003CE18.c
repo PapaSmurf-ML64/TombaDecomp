@@ -23,7 +23,6 @@ extern void func_80112AA4(Obj *);
 extern void func_800EBDD8(Obj *);
 extern void func_800E76A8(Obj *);
 extern void func_80029A84(void);
-extern void func_80029788(s32, s32, s32);
 extern void func_800ED1D4(Obj *, s32);
 extern s32 D_1F800198;
 extern u8 D_800B07D8[];

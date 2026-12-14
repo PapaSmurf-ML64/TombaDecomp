@@ -434,7 +434,6 @@ typedef struct {
 } X17Spawn;
 
 extern X17Spawn *D_80118DA8;
-extern u8 D_8009C1A2;
 
 /* Spawn each list entry, registering type-0x32 actors in the script slots. */
 void func_80117FBC(Obj *parent) {
