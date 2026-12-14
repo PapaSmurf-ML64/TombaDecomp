@@ -11,9 +11,118 @@ INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E7B8C);
 
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E7CB0);
 
-INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E8D68);
+typedef struct {
+    s16 x, y, page, clut;
+    void *frame;
+    void *unkC;
+    void *entry;
+    void *font;
+} D3Draw;
 
-INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E8F5C);
+extern D3Draw D_800FFE68;
+extern void *D_800FF000[];
+extern u8 D_800F5AA0[];
+void func_800EAEC8(s32, s32);
+
+/* Draw the enabled menu entries in two columns. */
+void func_800E8D68(D3Ctx *ctx) {
+    s32 index;
+
+    if (D_8009BCEC & 0x40) {
+        D_800FFE68.x = 96;
+        D_800FFE68.y = 136;
+        D_800FFE68.page = ctx->unk10;
+        D_800FFE68.clut = 0x7C15;
+        D_800FFE68.entry = D_800FF000[1];
+        D_800FFE68.font = D_800F5AA0;
+        func_800EAEC8(5, 1);
+    }
+    index = D_8009C119;
+    if (index >= 2) {
+        D_800FFE68.x = 96;
+        D_800FFE68.y = 152;
+        D_800FFE68.page = ctx->unk10;
+        D_800FFE68.clut = 0x7C15;
+        if (index == 255) {
+            index = 5;
+        }
+        D_800FFE68.entry = D_800FF000[index];
+        D_800FFE68.font = D_800F5AA0;
+        func_800EAEC8(5, 1);
+    }
+    if (D_8009C114 == 255) {
+        D_800FFE68.x = 240;
+        D_800FFE68.y = 136;
+        D_800FFE68.page = ctx->unk10;
+        D_800FFE68.clut = 0x7C15;
+        D_800FFE68.entry = D_800FF000[6];
+        D_800FFE68.font = D_800F5AA0;
+        func_800EAEC8(5, 1);
+    }
+    if (D_8009C1A5 == 255) {
+        D_800FFE68.x = 240;
+        D_800FFE68.y = 152;
+        D_800FFE68.page = ctx->unk10;
+        D_800FFE68.clut = 0x7C15;
+        D_800FFE68.entry = D_800FF000[7];
+        D_800FFE68.font = D_800F5AA0;
+        func_800EAEC8(5, 1);
+    }
+}
+
+typedef struct {
+    u32 tag;
+    u8 r, g, b, code;
+    s16 x, y;
+    u8 u, v;
+    u16 clut;
+    s16 w, h;
+} D3Sprite;
+
+/* Draw up to eight digits and the translucent sprite parts at their origin. */
+void func_800E8F5C(u8 *ctx, s16 x, s16 y) {
+    s32 count = 0;
+    u8 *digit = ctx + 0x3C;
+    s32 offset = ctx[0x3C] == 0 ? 8 : 0;
+    s32 i;
+    u16 index;
+    s16 *header;
+    u8 *part;
+    s32 remaining;
+
+    for (i = 0; i < 8; i++, digit++) {
+        if (i == 7 || *digit || count) {
+            s32 dx = offset - 60;
+
+            func_8004F2CC(ctx, x + dx, y, *(*(u16 ***)(ctx + 0x24))[*digit]);
+            count++;
+            offset += 8;
+        }
+    }
+    index = *(*(u16 ***)(ctx + 0x20))[2];
+    header = *(s16 **)(ctx + 0x18) + index * 2;
+    /* Reload the bank pointer for the part offset, as the original does. */
+    part = *(u8 *volatile *)(ctx + 0x18) + header[1];
+    remaining = header[0];
+    do {
+        D3Sprite *sprite = (D3Sprite *)D_1F800164;
+
+        SetSprt(sprite);
+        sprite->code |= 1;
+        SetSemiTrans(sprite, 1);
+        sprite->x = x + (s8)part[14];
+        sprite->y = y + (s8)part[15];
+        sprite->u = part[0];
+        sprite->v = part[1];
+        sprite->w = part[10];
+        sprite->h = part[11];
+        sprite->clut = *(u16 *)(part + 2);
+        part += 16;
+        AddPrim(D_1F8001E0 + 4, sprite);
+        D_1F800164 += sizeof(*sprite);
+    } while (--remaining);
+    func_8004F24C(21, 1);
+}
 
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E9148);
 
@@ -21,16 +130,94 @@ INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E9410);
 
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E9600);
 
+/* NONMATCHING: counter loops allocate different registers, 161/195 words differ. */
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E9858);
 
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E9B64);
 
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E9F00);
 
-INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800EA180);
+typedef struct {
+    s16 x, y, page, index;
+} D3Position;
 
-INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800EA3A0);
+extern D3Position D_800FFA6C[], D_800FFA9C[];
+extern u8 D_8009C104[];
+void func_800EA54C(s32 layer);
 
+/* Draw the current and total page numbers among the fixed menu icons. */
+void func_800EA180(D3Ctx *ctx, s32 total) {
+    D3Position *pos;
+    s32 digit;
+
+    for (pos = D_800FFA6C; pos->x != -1; pos++) {
+        D_800FFE68.x = pos->x;
+        D_800FFE68.y = pos->y;
+        D_800FFE68.page = ctx->unk10 + pos->page;
+        D_800FFE68.clut = 0x7C15;
+        switch (pos->index) {
+        case -1:
+            digit = (ctx->pad14 + 1) / 10;
+            if (digit == 0) {
+                continue;
+            }
+            D_800FFE68.frame = ((void **)ctx->unk48[5])[digit];
+            func_800EA54C(1);
+            break;
+        case -2:
+            digit = (ctx->pad14 + 1) % 10;
+            D_800FFE68.frame = ((void **)ctx->unk48[5])[digit];
+            func_800EA54C(1);
+            break;
+        case -3:
+            digit = total / 10;
+            if (digit == 0) {
+                continue;
+            }
+            D_800FFE68.frame = ((void **)ctx->unk48[5])[digit];
+            func_800EA54C(1);
+            break;
+        case -4:
+            digit = total % 10;
+            D_800FFE68.frame = ((void **)ctx->unk48[5])[digit];
+            func_800EA54C(1);
+            break;
+        default:
+            D_800FFE68.frame = ((void **)ctx->unk48[4])[pos->index];
+            func_800EA54C(1);
+            break;
+        }
+    }
+}
+
+/* Draw the slot icon and its completion percentage through the tens place. */
+void func_800EA3A0(D3Ctx *ctx, s32 slot) {
+    D3Position *pos = &D_800FFA9C[slot];
+    s32 percent;
+    s16 offset;
+
+    D_800FFE68.x = pos->x;
+    D_800FFE68.y = pos->y;
+    D_800FFE68.page = ctx->unk10 + pos->page;
+    D_800FFE68.clut = 0x7C15;
+    D_800FFE68.frame = ((void **)ctx->unk48[4])[pos->index];
+    func_800EA54C(1);
+    percent = (60 - D_8009C104[slot]) * 100 / 60;
+    offset = 0;
+    if (percent == 100) {
+        D_800FFE68.x = pos->x + 38;
+        D_800FFE68.y = pos->y;
+        D_800FFE68.frame = ((void **)ctx->unk48[5])[1];
+        func_800EA54C(1);
+        offset = 8;
+    }
+    D_800FFE68.x = pos->x + (s16)(offset + 38);
+    D_800FFE68.y = pos->y;
+    D_800FFE68.frame = ((void **)ctx->unk48[5])[percent / 10 % 10];
+    func_800EA54C(1);
+}
+
+/* NONMATCHING: sprite-part loop hoists the layer offset, 73/125 words differ. */
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800EA54C);
 
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800EA740);
