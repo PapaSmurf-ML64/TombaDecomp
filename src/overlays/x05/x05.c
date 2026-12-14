@@ -163,7 +163,7 @@ static inline void finish_contact(Obj *obj) {
 }
 
 /* Spawn the helper when triggered and restore the saved flags when it finishes. */
-void func_801159E0(Obj *obj) {
+inline void func_801159E0(Obj *obj) {
     SPos pos;
 
     switch (obj->unk6) {
@@ -298,7 +298,31 @@ void func_80116048(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x05/nonmatchings/x05", func_801161C8);
+void func_80115604(Obj *obj);
+
+/* Select the interaction handler from the spawn record's mode. */
+void func_801161C8(Obj *obj) {
+    switch (obj->unkBA) {
+    case 0:
+        func_80115604(obj);
+        break;
+    case 1:
+        func_80115B40(obj);
+        break;
+    case 2:
+        func_80115CDC(obj);
+        break;
+    case 3:
+        func_801159E0(obj);
+        break;
+    case 5:
+        func_80116048(obj);
+        break;
+    case 6:
+        func_80115E94(obj);
+        break;
+    }
+}
 
 /* Load the object's subtype configuration and start its selected animation. */
 void func_801163A0(Obj *obj) {
@@ -320,8 +344,6 @@ void func_801163A0(Obj *obj) {
     obj->unk1C = flags;
     obj->unk4 = state;
 }
-
-void func_801161C8(Obj *obj);
 
 /* Initialize, animate, advance or remove the object according to its state. */
 void func_801164F4(Obj *obj) {

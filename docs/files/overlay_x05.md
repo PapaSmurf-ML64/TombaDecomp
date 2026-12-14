@@ -14,6 +14,7 @@ Area overlay. Its own code is in `src/overlays/x05/x05.c`; the code shared by al
 | `func_80115CDC` | Choose one of four contact helpers by mode and progress. |
 | `func_80115E94` | Select a helper by the event flag and set the flag when it finishes. |
 | `func_80116048` | Run helper `0x62` and conditionally play a cue on completion. |
+| `func_801161C8` | Dispatch the interaction handler by mode, inlining the helper for mode 3. |
 | `func_801163A0` | Load subtype configuration and start the selected animation. |
 | `func_801164F4` | Dispatch object initialization, animation, state advance and removal. |
 | `func_8011659C` | Spawn a record list and two additional contact objects. |
@@ -21,7 +22,7 @@ Area overlay. Its own code is in `src/overlays/x05/x05.c`; the code shared by al
 | `func_80116970` | Set the object's state to 3. |
 | `func_8011697C` | Spawn dependent objects, advance state or release the object. |
 
-The remaining stubs are `func_80115604` and `func_801161C8`. Their jump tables are in the separate overlay data segment.
+Only `func_80115604` remains in assembly. Both jump tables now belong to x05 rodata. Refresh generated inputs with `python3 tools/sync_overlay_src.py x05`.
 
 ## Contact helpers
 
@@ -104,7 +105,6 @@ in step 1, then restores the facing and clears its contact and step.
 ## Matching notes
 
 - In `func_80115330`, writing the integer X half through a scalar pointer keeps the camera Y read after the X update.
-- `func_801161C8` needs its jump table migrated from the overlay data segment.
 - In `func_80115E94`, a local pointer preserves the event flag address across the call. An explicit idle case in `func_8011697C` preserves the retail switch dispatch.
 
 ## Function boundaries

@@ -46,9 +46,10 @@ segments:
   - name: x05
     type: code
     align: 4
-    start: 0x2DEAC
-    vram: 0x80115234
+    start: 0x2DE70
+    vram: 0x801151F8
     subsegments:
+      - [0x2DE70, .rodata, x05]
       - [0x2DEAC, c, x05]
       - [0x2F68C, data, tail]
   - [0x3276C]
