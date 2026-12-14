@@ -6,8 +6,15 @@ layout as dspsub3, see `D3Ctx`).
 ## Functions
 | func | status | notes |
 |---|---|---|
+| func_800E8E10 | matched | Draw enabled entries in two columns. |
+| func_800E9004 | matched | Draw up to eight digits and the translucent sprite parts. |
+| func_800EA228 | matched | Draw the current and total page numbers along with fixed icons. |
+| func_800EA448 | matched | Draw a slot icon and the hundreds and tens of its completion percentage. |
 | func_800EB648 | matched | Load the menu image, install the data tables and reset the cursor context. |
 | func_800EB72C | matched | Move the cursor to the row selected by the current column. |
+| func_800EBCE0 | matched | Navigate a list using the global count. |
+| func_800EBE68 | matched | Navigate a list using the supplied count. |
+| func_800EBFC8 | matched | Navigate the progress list in full pages. |
 | func_800ED698 | matched | Create menu objects from the eight placement lists whose corresponding flags are zero. |
 | func_800ED7CC | matched | Move the menu position with a modifier or return the pressed direction. |
 | func_800EEE28 | matched | Scan all 256 entries and return the last qualifying index plus one, with a minimum of 1. |
@@ -15,6 +22,20 @@ layout as dspsub3, see `D3Ctx`).
 | func_800EFEEC | matched | Select the message for the stage and mode, then open the text window. |
 | func_800EFFF8 | matched | Select the indexed message and open its text window. |
 | others | asm | not attempted |
+
+## Paged lists
+
+The three list handlers use eight rows per page. Up and down stay
+on the same page. Left and right preserve the row when the destination
+exists. Each handler returns 1 on directional input, even if movement
+is blocked, and 0 otherwise. Only successful moves play sound 8.
+
+`func_800EBCE0` reads the length from `D_8009C60C`. On a move to the
+previous page it plays the sound before changing the index. The other
+two handlers play it after the change. `func_800EBE68` uses the count
+passed by its caller. `func_800EBFC8` rounds the result of
+`func_800EEE28` up to a multiple of eight.
+
 ## Text window selection
 
 Both openers populate the text window state at `D_801102F4`. They set X to
