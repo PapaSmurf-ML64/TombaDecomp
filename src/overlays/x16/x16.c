@@ -130,22 +130,11 @@ void func_8011624C(Obj *obj) {
     }
 }
 
-typedef struct {
-    s16 flags;
-    u16 facing;
-    u16 variant;
-    s16 unk06, unk08, unk0A, unk0C;
-    u16 unk0E;
-    s16 unk10;
-    s16 x, y, z;
-    u16 subtype, unk1A;
-} X16Spawn;
-
-extern X16Spawn *D_80118024, *D_80118060;
+extern SpawnRecord *D_80118024, *D_80118060;
 
 
 /* Copy the facing, subtype and integer coordinates from a spawn record. */
-static inline void set_spawn_position(Obj *child, X16Spawn *entry) {
+static inline void set_spawn_position(Obj *child, SpawnRecord *entry) {
     child->unk2E = entry->facing;
     child->unk3 = entry->subtype;
     child->unkC = entry->unk1A;
@@ -155,7 +144,7 @@ static inline void set_spawn_position(Obj *child, X16Spawn *entry) {
 }
 
 /* Copy the extended record fields and link the child to its parent. */
-static inline void set_spawn_parameters(Obj *child, X16Spawn *entry, Obj *obj) {
+static inline void set_spawn_parameters(Obj *child, SpawnRecord *entry, Obj *obj) {
     child->unkB4 = entry->variant;
     child->unkB8 = entry->unk10;
     child->unkBA = entry->unk0E;
@@ -167,7 +156,7 @@ static inline void set_spawn_parameters(Obj *child, X16Spawn *entry, Obj *obj) {
 }
 
 /* Create one object from the pool selected by bit 7. */
-static inline void spawn_entry(Obj *obj, X16Spawn *entry) {
+static inline void spawn_entry(Obj *obj, SpawnRecord *entry) {
     Obj *child;
 
     if (entry->flags & 0x80) {
@@ -194,9 +183,9 @@ static inline void spawn_entry(Obj *obj, X16Spawn *entry) {
 
 /* Spawn the first list only when the progress flag is set. */
 void func_801162D8(Obj *obj) {
-    X16Spawn *list;
+    SpawnRecord *list;
     s16 i;
-    X16Spawn *entry;
+    SpawnRecord *entry;
 
     if (D_8009C155 != 0xFF) {
         obj->unk4 = 2;
@@ -242,9 +231,9 @@ void func_801164E0(Obj *obj) {
 
 /* Spawn objects from the second list until its sentinel. */
 void func_80116578(Obj *obj) {
-    X16Spawn *list = D_80118060;
+    SpawnRecord *list = D_80118060;
     s16 i = 0;
-    X16Spawn *entry = list;
+    SpawnRecord *entry = list;
 
     for (;; entry = &list[++i]) {
         if (entry->flags == 0xFF) {

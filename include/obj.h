@@ -117,4 +117,16 @@ typedef struct Obj {
     s16 unkF6;
 } Obj;
 
+/* 28-byte object list entry shared by x05 and x16. */
+typedef struct {
+    s16 flags;
+    u16 facing;
+    u16 variant;
+    s16 unk06, unk08, unk0A, unk0C;
+    u16 unk0E;
+    s16 unk10;
+    s16 x, y, z;
+    u16 subtype, unk1A;
+} SpawnRecord;
+
 #endif
