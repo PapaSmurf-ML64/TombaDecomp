@@ -655,7 +655,24 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80122E68);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80123038);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80123188);
+/* Spawn item 19 at the supplied integer coordinates with the requested X velocity. */
+void func_80123188(Fix32 *position, u8 variant, s16 velocity) {
+    Obj *child = (Obj *)func_80018504();
+
+    if (child != NULL) {
+        child->unk0 = 1;
+        child->unk2 = 6;
+        child->unk3 = 19;
+        child->unkC = 0x80;
+        child->unkF = D_8007E6E4[D_8007E61C[child->unk3]][3];
+        child->unk2E = 0;
+        child->unk6B = variant;
+        child->unk40->w = position[0].h.i * 65536;
+        child->y.w = position[1].h.i * 65536;
+        child->unk44->w = position[2].h.i * 65536;
+        child->unk80 = velocity;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012325C);
 
@@ -1085,7 +1102,29 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012A60C);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012AE50);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012AFBC);
+/* Check the facing flag, then probe at the rotated 16-unit offset. */
+s32 func_8012AFBC(Obj *obj) {
+    s16 *work = (s16 *)&obj->unkB4;
+    s16 dx, dy;
+
+    if ((obj->unk9D & 2) && obj->unk2E == (obj->unk9D & 1)) {
+        return 1;
+    }
+    if (obj->unk2E) {
+        work[2] = -16;
+    } else {
+        work[2] = 16;
+    }
+    work[1] = (u8)work[1];
+    if (work[1]) {
+        dy = (work[2] * D_8007D788[work[1]]) >> 12;
+        dx = (work[2] * D_8007DB88[work[1]]) >> 12;
+    } else {
+        dy = 0;
+        dx = work[2];
+    }
+    return func_80044694(obj, obj->unk40->h.i + dx, obj->y.h.i + dy) != 0;
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012B0A4);
 
@@ -1182,7 +1221,33 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80130630);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80130914);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80130C3C);
+extern void *D_8013DA08;
+
+/* Set the bounds, model and animation, then update or release the object. */
+void func_80130C3C(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unkD = 0;
+        obj->unk6C = 8;
+        obj->unk6E = 16;
+        obj->unk70 = 0;
+        obj->unk72 = 12;
+        obj->unk1E = 8;
+        obj->unk24 = D_8013DA08;
+        obj->unk3C = D_1F8002D4[0];
+        obj->unk4++;
+        func_800229FC(obj);
+        break;
+    case 1:
+        func_80022E44(obj);
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80130D00);
 
@@ -1218,7 +1283,29 @@ void func_801319D0(x, y, z)
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80131A98);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80131C9C);
+/* Adjust the angle if byte 0x69 is set, otherwise run the collision probes. */
+s32 func_80131C9C(Obj *obj) {
+    u8 facing = (u32)obj->unk88 - 64 < 128;
+
+    if (obj->unk69) {
+        obj->unk88 = facing ? obj->unk88 - 16 : obj->unk88 + 16;
+        obj->unk88 = (u8)obj->unk88;
+        return 1;
+    }
+    if (obj->unk88 <= 128) {
+        if (func_80043AB0((u8 *)obj, obj->unk40->h.i, obj->y.h.i, facing)) {
+            return 2;
+        }
+    } else {
+        if (func_80043AB0((u8 *)obj, obj->unk40->h.i, obj->y.h.i, facing)) {
+            return 2;
+        }
+        if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i)) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80131D74);
 
@@ -1485,7 +1572,7 @@ typedef struct {
 extern u8 D_800A5401, D_800A5458;
 
 /* Spawn the target of the area trigger while progress permits. */
-void func_80138DB8(X01Trigger *trigger) {
+inline void func_80138DB8(X01Trigger *trigger) {
     Obj *obj;
 
     if (D_8009C11A < 2 && !(D_8009BCEC & 0x100)) {
@@ -1599,7 +1686,7 @@ void func_80139410(X01Trigger *trigger) {
 }
 
 /* Enable the area event when the player is in range and presses the required input. */
-s32 func_8013952C(Obj *obj) {
+inline s32 func_8013952C(Obj *obj) {
     u32 mode = D_8009C213;
     s32 success = 0;
     u16 pressed;
@@ -1633,7 +1720,7 @@ done:
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80139610);
 
 /* Set the object state to 3. */
-void func_801397DC(Obj *obj) {
+inline void func_801397DC(Obj *obj) {
     obj->unk4 = 3;
 }
 
@@ -1651,10 +1738,43 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8013A42C);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8013A4EC);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8013A58C);
+extern u8 D_8009C1C1, D_8009C246;
+void func_80139C04(Obj *obj);
+void func_80139DF0(Obj *obj);
+void func_8013A248(Obj *obj);
+void func_8013A42C(Obj *obj);
+
+/* Select the event handler from the two progress bytes. */
+inline void func_8013A58C(Obj *obj) {
+    switch (D_8009C1C1) {
+    case 1:
+        switch (D_8009C246) {
+        case 0:
+            func_80139C04(obj);
+            break;
+        case 1:
+            func_80139DF0(obj);
+            break;
+        }
+        break;
+    case 2:
+        if (D_8009C246 == 0) {
+            func_8013A248(obj);
+        }
+        break;
+    case 3:
+        if (D_8009C246 == 0) {
+            func_8013A42C(obj);
+        }
+        break;
+    case 0xFF:
+        func_80139DF0(obj);
+        break;
+    }
+}
 
 /* Set the object state to 3. */
-void func_8013A670(Obj *obj) {
+inline void func_8013A670(Obj *obj) {
     obj->unk4 = 3;
 }
 
@@ -1663,24 +1783,106 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8013A67C);
 extern u8 D_8009C1BE;
 
 /* Test whether the progress flag is below 0xFF. */
-s32 func_8013A83C(void) {
+inline s32 func_8013A83C(void) {
     return D_8009C1BE != 0xFF;
 }
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8013A854);
 
 /* Set the object state to 3. */
-void func_8013ACB0(Obj *obj) {
+inline void func_8013ACB0(Obj *obj) {
     obj->unk4 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8013ACBC);
+void func_80138F88(X01Trigger *trigger);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8013ADE8);
+/* Initialize the first input trigger, run its armed event or release the task. */
+void func_8013ACBC(X01Trigger *trigger) {
+    switch (trigger->state) {
+    case 0:
+        func_80138DB8(trigger);
+        break;
+    case 1:
+        if ((s16)func_80138E64(trigger)) {
+            func_80138F88(trigger);
+        }
+        break;
+    case 2:
+        trigger->state = 3;
+        break;
+    case 3:
+        func_8001891C((s32 *)trigger);
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8013AF5C);
+void func_80139610(Obj *obj);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8013B0D8);
+/* Initialize the second input trigger, run its armed event or release the task. */
+void func_8013ADE8(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_80139410((X01Trigger *)obj);
+        break;
+    case 1:
+        if ((s16)func_8013952C(obj)) {
+            func_80139610(obj);
+        }
+        break;
+    case 2:
+        func_801397DC(obj);
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
+
+void func_801397E8(Obj *obj);
+s16 func_8013999C(Obj *obj);
+
+/* Initialize, dispatch the selected event when ready, or release the task. */
+void func_8013AF5C(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_801397E8(obj);
+        break;
+    case 1:
+        if (func_8013999C(obj)) {
+            func_8013A58C(obj);
+        }
+        break;
+    case 2:
+        func_8013A670(obj);
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
+
+void func_8013A67C(Obj *obj);
+void func_8013A854(Obj *obj);
+
+/* Initialize the task, update while progress is incomplete, or finish and release it. */
+void func_8013B0D8(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_8013A67C(obj);
+        break;
+    case 1:
+        if (func_8013A83C()) {
+            func_8013A854(obj);
+        }
+        break;
+    case 2:
+        func_8013ACB0(obj);
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8013B180);
 
