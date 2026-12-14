@@ -2,7 +2,6 @@
 #include "agentC_script.h"
 
 extern u8 *D_8009C974; /* current script bytecode */
-extern s32 func_8003C124(u8);
 extern s32 func_8003E408(u8);
 
 /* Script conditional jump (ops 8..0x10): test the last compare result (unk89)
@@ -61,7 +60,7 @@ void func_8003B968(void) {
 }
 
 /* Script op CALL label: push return pc (pc + 2) and jump to labels[operand] (- 1, the dispatcher adds it back). */
-void func_8003BA00(void) {
+inline void func_8003BA00(void) {
     ScriptCtx *ctx = D_8009E458;
     u32 ret = ctx->pc + 2;
     (&ctx->stack[0] + ctx->sp)->w = ret;
@@ -70,7 +69,7 @@ void func_8003BA00(void) {
 }
 
 /* Script op: return from subroutine (pop pc from the context call stack). */
-void func_8003BA60(void) {
+inline void func_8003BA60(void) {
     ScriptCtx *ctx;
     ctx = D_8009E458;
     ctx->sp = ctx->sp - 1;
@@ -78,7 +77,7 @@ void func_8003BA60(void) {
 }
 
 /* Script op: push all 64 local vars onto the stack. */
-void func_8003BA94(void) {
+inline void func_8003BA94(void) {
     ScriptCtx *ctx = D_8009E458;
     ScriptCtx *s = ctx;
     ScriptCtx *v = ctx;
@@ -93,7 +92,7 @@ void func_8003BA94(void) {
 }
 
 /* Script op: pop all 64 local vars from the stack. */
-void func_8003BAF0(void) {
+inline void func_8003BAF0(void) {
     ScriptCtx *ctx = D_8009E458;
     ScriptCtx *s = ctx;
     s32 i;
@@ -104,7 +103,7 @@ void func_8003BAF0(void) {
     ctx->pc++;
 }
 
-/* NONMATCHING notes: CMP var, var/imm32 (func_8003B510 + func_8003B574 inlined); forcing the context and PC reloads with volatile leaves 24/59 words different in register allocation and scheduling. */
+/* NONMATCHING notes: CMP var, var/imm32 (func_8003B510 + func_8003B574 inlined); forcing the context and PC reloads with volatile leaves 20/59 words different in register allocation and scheduling. */
 INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003BB48);
 
 /* Script unary ops on vars[operand]: 0x18 INC, 0x19 DEC, 0x1A NOT, 0x1B NEG;
@@ -217,7 +216,7 @@ void func_8003BD28(u8 op) {
 }
 
 /* Script op WAIT n: start a wait of n (operand byte) ticks; unk88 = 2 (waiting). */
-void func_8003BF18(void) {
+inline void func_8003BF18(void) {
     ScriptCtx *ctx = D_8009E458;
     u8 n = D_8009C974[ctx->pc + 1];
     ctx->unk11D0 = 0;
@@ -269,7 +268,172 @@ void func_8003BF58(void) {
     ctx->unk88 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003C124);
+void func_8003BB48(u8);
+void func_8003B750(void);
+
+/* Execute a base script opcode and report whether the interpreter can continue. */
+s32 func_8003C124(u8 op) {
+    ScriptCtx *ctx = D_8009E458;
+    s32 result;
+    u8 buf[4]; /* Shared by the immediate and jump operands. */
+
+    switch (op) {
+    case 1: {
+        s32 i;
+
+        for (i = 63; i >= 0; i--) {
+            D_8009E640[i] = NULL;
+        }
+        ctx->unk88 = 0;
+        ctx->pc = 0;
+        result = 0;
+        break;
+    }
+    case 2: {
+        /* Keep the context and copied value live while reusing the same
+           register for both variable addresses. */
+        register ScriptCtx *c __asm__("$4") = D_8009E458;
+        u8 *code = D_8009C974;
+        u8 *p = (u8 *)(c->pc + (u32)code);
+        s32 lhs = p[1];
+        s32 rhs = p[2];
+        register s32 value __asm__("$3");
+        register u32 offset __asm__("$2");
+
+        offset = rhs * sizeof(s32);
+        offset += (u32)c;
+        value = ((ScriptCtx *)offset)->vars[0];
+        offset = lhs * sizeof(s32);
+        offset += (u32)c;
+        ((ScriptCtx *)offset)->vars[0] = value;
+        c->pc += 3;
+        result = 1;
+        break;
+    }
+    case 3: {
+        ScriptCtx *c = D_8009E458;
+        u8 *code = D_8009C974;
+        u8 *p = (u8 *)(c->pc + (u32)code);
+        u8 index = p[1];
+        u8 *dst = buf;
+        u8 *src = p + 2;
+
+        do {
+            *dst++ = *src++;
+        } while ((s32)dst < (s32)(buf + 4));
+        c->vars[index] = *(s32 *)buf;
+        c->pc += 6;
+        result = 1;
+        break;
+    }
+    case 4: {
+        ScriptCtx *c = D_8009E458;
+        u8 *code = D_8009C974;
+        u8 *p = (u8 *)(c->pc + (u32)code);
+        s32 first = p[1];
+        s32 second = p[2];
+        s32 left = c->vars[first];
+        s32 right = c->vars[second];
+
+        c->vars[first] = right;
+        c->vars[second] = left;
+        c->pc += 3;
+        result = 1;
+        break;
+    }
+    case 6: {
+        ScriptCtx *c = D_8009E458;
+        s32 index = D_8009C974[c->pc + 1];
+
+        c->vars[index] = func_80022570();
+        c->pc += 2;
+        result = 1;
+        break;
+    }
+    case 5:
+        func_8003B750();
+        result = 1;
+        break;
+    case 8: case 9: case 10: case 11: case 12:
+    case 13: case 14: case 15: case 16:
+        func_8003B860(op);
+        result = 1;
+        break;
+    case 0x11: {
+        ScriptCtx *c = D_8009E458;
+        u8 *code = D_8009C974;
+        u8 *src;
+        u8 *dst;
+        s32 v;
+
+        v = c->vars[code[c->pc + 1]] - 1;
+        c->vars[code[c->pc + 1]] = v;
+        if (v > 0) {
+            dst = buf;
+            src = (u8 *)((u32)c->pc + (u32)code) + 2;
+            do {
+                *dst++ = *src++;
+            } while ((s32)dst < (s32)(buf + 2));
+            c->pc = *(u16 *)buf;
+        } else {
+            c->pc += 4;
+        }
+        result = 1;
+        break;
+    }
+    case 0x12:
+        func_8003BA00();
+        result = 1;
+        break;
+    case 0x13:
+        func_8003BA60();
+        result = 1;
+        break;
+    case 0x14:
+        func_8003BA94();
+        result = 1;
+        break;
+    case 0x15:
+        func_8003BAF0();
+        result = 1;
+        break;
+    case 0x16:
+        func_8003BB48(0);
+        result = 1;
+        break;
+    case 0x17:
+        func_8003BB48(1);
+        result = 1;
+        break;
+    case 0x18: case 0x19: case 0x1A: case 0x1B:
+        func_8003BC34(op);
+        result = 1;
+        break;
+    case 0x1C: case 0x1D: case 0x1E: case 0x1F:
+    case 0x20: case 0x21: case 0x22: case 0x23:
+    case 0x24: case 0x25: case 0x26: case 0x27:
+    case 0x28: case 0x29: case 0x2A: case 0x2B:
+        func_8003BD28(op);
+        result = 1;
+        break;
+    case 0x2C:
+        func_8003BF18();
+        result = 0;
+        break;
+    default: {
+        s32 i;
+
+        for (i = 63; i >= 0; i--) {
+            D_8009E640[i] = NULL;
+        }
+        ctx->unk88 = 0;
+        ctx->pc = 0;
+        result = 0;
+        break;
+    }
+    }
+    return result;
+}
 
 /* Execute one script opcode: < 0x80 -> func_8003C124, else func_8003E408 (extended ops). */
 void func_8003C5A4(void) {
