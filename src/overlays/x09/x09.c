@@ -1120,7 +1120,7 @@ void func_80128C48(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80128C5C);
 
-extern u8 D_800A5401, D_800A5460;
+extern u8 D_800A5401;
 
 /* Check player mode and position before starting the area event. */
 s32 func_80128E14(void) {
