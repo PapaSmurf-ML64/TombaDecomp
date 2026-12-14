@@ -10,11 +10,11 @@ Functions are listed in address order.
 | Addr | Purpose | Status |
 |---|---|---|
 | 8002EBC4 | Update the variant-0 sprite relative to its parent. | asm |
-| 8002ED1C | Select the variant-1 sprite animation and place it relative to the player. | asm |
+| 8002ED1C | Select the variant-1 sprite animation and place it relative to the player. | matched |
 | 8002EF20 | Object state machine on +4 for a two-variant object (+3 = 0/1): 0 init anim (D_80014C94 / D_80014C8C), 1 run func_80022E44 then func_8002EBC4 / func_8002ED1C, 2 advance, 3 free. | matched |
 | 8002F05C | Spawns a type-0x12 sprite child of `src` at integer (x, y, z), taking its frame/clut from D_8009B6A0. | matched |
 | 8002F138 | If D_8009C260 is set, spawns a type-0x12 sprite at the player's position facing the same way (probably a shadow/effect). | matched |
-| 8002F220 | Maintain the player-aligned sprite and select its height. | asm |
+| 8002F220 | Maintain the player-aligned sprite and select its height. | matched |
 | 8002F404 | Object state machine on +4: 0 = place in front of the player (8 px toward its facing, 16 below) with anim D_80012354[type], 1 = animate (func_80022E44/func_80022A50) while +1 is set, 2 advance, 3 free. | matched |
 | 8002F56C | Initialize and update the timed rising sprite. | asm |
 | 8002F7C8 | Call the handler in D_8007C848 selected by state byte [3]. | matched |
@@ -25,8 +25,8 @@ Functions are listed in address order.
 | 8003076C | Like func_80030734 but with a caller-supplied last argument. | matched |
 | 800307AC | Wrapper: func_80030800(a0, a1, a2, 1, -1). | matched |
 | 800307D4 | Wrapper: func_80030800(a0, a1, a2, 1, a3). | matched |
-| 80030800 | Shared worker behind the 80030734/8003076C/800307AC/800307D4 wrappers. | asm |
-| 80030A54 | Find or allocate a shared image slot and queue uploads on a miss. | asm |
+| 80030800 | Shared worker behind the 80030734/8003076C/800307AC/800307D4 wrappers. | matched |
+| 80030A54 | Find or allocate a shared image slot and queue uploads on a miss. | matched |
 | 80030E30 | Releases list a0: clears bit a0 in the owner mask of every slot it references (freeing slots whose mask drops to 0) and marks the list empty (-1). | matched |
 | 80030EF8 | Position the text list, expire it, and release its slot ownership. | matched |
 | 80031124 | Allocate and initialize the type-0x1C text object and list. | asm |
@@ -37,7 +37,7 @@ Functions are listed in address order.
 | 80031B18 | Timed object: 0 init (anim D_800122B0[variant], timer = +0xB4), 1 wait the timer, then reload it from +0xB6 and run func_80018C40 each frame until it expires again; 2 advance, 3 free. | matched |
 | 80031C90 | Initialize and update the type-0x31 sprite. | asm |
 | 80031F00 | Spawns an object of type 0x31 at (a0, a1, a2) (integer coords, stored as 16.16). | matched |
-| 80031F88 | Update the type-0x32 sprite and place its child. | asm |
+| 80031F88 | Update the type-0x32 sprite and place its child. | matched |
 | 80032230 | Probably an object init: sets class/type 0x32, timers and flags, takes the model pointer from D_1F8002D8 and the per-variant data from D_80012368[+0xAC], then calls func_800229FC. | matched |
 | 800322A4 | Spawns a type-0x32 object with variant a0 at (a1, a2, a3); +0x20 is set per variant (0x10/0x18/0x20). | matched |
 | 80032374 | Object init from D_8007D2E8[type] (type 9 uses entry 0): sets +0x1E, the texture data and anim pointer, then common sprite flags; advances state +4. | matched |
