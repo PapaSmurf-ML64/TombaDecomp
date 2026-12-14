@@ -7,11 +7,20 @@ Area overlay. Its own code is in `src/overlays/x17/x17.c`; the code shared by al
 | Function | What it does |
 |---|---|
 | `func_80116520` | Select the object's animation and starting frame. |
+| `func_80116574` | Start an interaction on contact or process the pending event. |
+| `func_80116BB4` | Move left and switch player state after 60 updates. |
 | `func_80116D3C` | Start a scripted interaction on contact and restore the actor and player afterward. |
+| `func_801171EC` | Initialize the actor and check the release flag. |
+| `func_80117364` | Dispatch actor initialization, update and release. |
 | `func_8011740C` | Select an animation from the second table and set its starting frame. |
+| `func_80117460` | Select an interaction by subtype and restore the facing afterward. |
+| `func_80117680` | Return immediately. |
 | `func_80117688` | Advance the animation or run the secondary state handler. |
+| `func_801176D8` | Initialize the second actor type and choose its starting substate. |
+| `func_8011784C` | Dispatch the second actor type through its lifecycle. |
 | `func_8011792C` | Return immediately. |
 | `func_80117BC4` | Set the object's state to 3. |
+| `func_80117BD0` | Run the task update in state 1 and release in state 3. |
 | `func_80117E80` | Clear a byte in D_8009B698 when the player value is in range and the flag is clear. |
 | `func_80117ED0` | Set the object's state to 3. |
 | `func_80117EDC` | Initialize the object, apply its range check, advance or release it. |
@@ -66,6 +75,27 @@ the animation base again.
 `func_80117688` advances animation through `func_80022A50` in
 substate 0 and calls `func_80117460` in substate 1. Other
 values of `unk5` leave the animation alone.
+
+## Actor setup and interactions
+
+`func_801171EC` and `func_801176D8` use 12-byte records starting at
+`D_80118CD8` and `D_80118CE4`. The last word of each record points to
+the animation table. The first routine requests release when `unkBA`
+is zero and `D_8009C155` is 0xFF. The second starts in substate 1
+when `D_8009C182` is nonzero.
+
+`func_80116574` starts interaction 0x2C on contact. Otherwise it
+consumes a pending event and selects mode 3 for event 60 when
+`D_8009C172` is 1. `func_80116BB4` moves the actor left by two units
+per update, continuing after the player changes state.
+
+`func_80117460` starts interaction 0x23 for subtype 0 and 0x27 for
+subtype 1. It waits for the linked object's state to reach 2, then
+marks it for release and restores the actor on the following update.
+
+The candidate for `func_80117C5C` differed in 17 of 137 words.
+Its two flag checks share a base pointer, but the compiler loads
+that pointer earlier and allocates different registers.
 
 ## Function boundaries
 
