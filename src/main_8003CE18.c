@@ -14,7 +14,6 @@ extern void func_800F448C(void);
 extern void func_800F5B4C(void);
 
 extern void bzero(void *, s32);
-extern void func_8003EF50(void *, void *);
 extern void func_80020180(s32, s32, s32);
 extern void func_800EDE44(void *, s32, s32);
 extern void func_80112AA4(Obj *);
@@ -579,8 +578,50 @@ void func_8003E3E8(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003E408);
 
-/* NONMATCHING notes: LZ decompressor (size at src+4, 16-bit flag words, flag=1 -> (offset,len) bcopy from output, 0 -> literal; size read uses p[3]<<8). GCC folds the stream pointer offsets (p = src+10) while the original keeps p = src+4 and increments it; stores also scheduled differently. */
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003EF50);
+extern u8 D_8009B0C8;
+extern u16 D_8009B0CC;
+void bcopy(void *src, void *dst, s32 count);
+
+/* Advance the bit index and report when the decoder needs another flag word. */
+static inline s16 nextFlagWord(void) {
+    if (++D_8009B0C8 < 16U) {
+        return 0;
+    }
+    return 1;
+}
+
+/* Decode literal bytes and distance/count pairs, low flag bit first. */
+void func_8003EF50(void *src, void *dst) {
+    u8 *out = dst;
+    u8 *p = src;
+    u8 distance, count;
+
+    p += 4;
+    /* Both bytes 1 and 3 contribute to bits 8 through 15. */
+    D_1F800070 = ((p[1] << 8) | p[0]) | ((p[3] << 8) | (p[2] << 16));
+    p += 4;
+    D_8009B0CC = (p[1] << 8) | p[0];
+    p += 2;
+    D_8009B0C8 = 0;
+    D_1F800074 = 0;
+    do {
+        if ((D_8009B0CC >> D_8009B0C8) & 1) {
+            distance = *p++;
+            count = *p++;
+            bcopy(out - distance, out, count);
+            out += count;
+            D_1F800074 += count;
+        } else {
+            *out++ = *p++;
+            D_1F800074++;
+        }
+        if (nextFlagWord()) {
+            D_8009B0CC = (p[1] << 8) | p[0];
+            p += 2;
+            D_8009B0C8 = 0;
+        }
+    } while (D_1F800070 > D_1F800074);
+}
 
 /* Clear buffer a1 (size a2), then func_8003EF50(a0, a1). */
 void func_8003F0DC(void *a0, void *a1, s32 a2) {
