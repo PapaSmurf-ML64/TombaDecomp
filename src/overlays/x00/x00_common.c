@@ -218,8 +218,6 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ED15C);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ED2F4);
 
-void func_80018C8C(Obj *);
-void func_800187D4(Obj *);
 
 /* Probably: generic object lifecycle: 0 activate (state 0x10), 1 run (stages 4/12 use func_80018C8C), 2 advance, 3 free. */
 void func_800ED4EC(Obj *o) {

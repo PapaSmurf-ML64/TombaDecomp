@@ -223,7 +223,6 @@ void func_80119D54(Obj *obj) {
     }
 }
 
-void func_800187D4(Obj *);
 
 /* Update the paired rotating objects and synchronize their phases. */
 void func_80119E94(Obj *obj) {
@@ -366,10 +365,6 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011B91C);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011BA78);
 
-extern u8 D_8009BCA8;
-extern s16 *D_800A53DC;
-extern u16 D_800A5404, D_800A5408;
-extern s16 D_800A5406, D_800A540A;
 
 /* Check player overlap while the event is active and the player can interact. */
 s32 func_8011BB80(Obj *obj) {

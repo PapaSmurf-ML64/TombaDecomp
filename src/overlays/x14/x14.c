@@ -374,7 +374,6 @@ INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011855C);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80118694);
 
-void func_800187D4(Obj *obj);
 
 /* Initialize, update, or release the object according to its state. */
 void func_80118960(Obj *obj) {

@@ -317,7 +317,7 @@ INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EB574);
 
 extern u8 D_1F8001A5, D_800A5401;
 extern s16 *D_800A53BC;
-extern s16 D_800EDADC[][4], D_800A5404, D_800A5406, D_800A5408, D_800A540A;
+extern s16 D_800EDADC[][4];
 extern Obj **D_1F80021C;
 extern s16 D_1F800246;
 void func_800EB574(Obj *player, Obj *obj);

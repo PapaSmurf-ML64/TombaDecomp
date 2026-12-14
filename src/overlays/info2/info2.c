@@ -397,7 +397,6 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E99E4);
 
 extern u8 *D_8009B698;
 extern u8 D_8009BCDD;
-extern u32 D_8009C0FC;
 void func_800E91CC(Obj *obj);
 
 /* Advance the timed scene and request the task transition. */
@@ -422,7 +421,7 @@ void func_800E9DE8(Obj *obj) {
         *(s16 *)((u8 *)obj + 0x7E) = 0;
         D_8009C618 = 3;
         *(volatile s32 *)&obj->unk8C = 0;
-        if (*(u32 *)&D_8009BCC8 != D_8009C0FC) {
+        if (*(u32 *)&D_8009BCC8 != *(u32 *)&D_8009C0FC) {
             func_80020C00(1);
         }
         goto advance;
@@ -559,7 +558,7 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800ECC88);
 
 extern u8 D_1F8001A5, D_800A5401;
 extern s16 *D_800A53BC;
-extern s16 D_800FDBDC[][4], D_800A5404, D_800A5406, D_800A5408, D_800A540A;
+extern s16 D_800FDBDC[][4];
 extern Obj **D_1F80021C;
 extern s16 D_1F800246;
 void func_800ECC88(Obj *player, Obj *obj);

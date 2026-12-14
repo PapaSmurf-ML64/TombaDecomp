@@ -39,7 +39,6 @@ INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EAF70);
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EB1EC);
 
 typedef struct { s16 x, y, w, h; } DRect;
-extern void LoadImage(DRect *r, void *p);
 extern u8 D_800F09B4[];
 extern u8 D_800F15B4[];
 extern u8 D_800F6C48[];

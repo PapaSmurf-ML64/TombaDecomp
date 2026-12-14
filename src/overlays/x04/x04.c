@@ -138,7 +138,6 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011BA78);
 
 extern void *D_8013408C;
 void func_80022C08(Obj *, s32);
-void func_800187D4(Obj *);
 
 /* Initialize the object, run its update, advance its state, or release it. */
 void func_8011BBE0(Obj *obj) {
@@ -207,7 +206,6 @@ typedef struct {
 } X04ImageRect;
 
 extern u8 D_801301AC[], D_801301B4[], D_8012FFCC[];
-extern void LoadImage(X04ImageRect *, void *);
 
 /* Advance the timed image sequence and upload its next frame. */
 void func_8011CB48(Obj *obj) {
@@ -835,7 +833,7 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_801275B4);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012791C);
 
-extern u8 D_8009C18A, D_8009BCA8, D_8009BCA9, D_8009BCF8, D_8009C1A5;
+extern u8 D_8009C18A, D_8009BCA9, D_8009BCF8, D_8009C1A5;
 
 /* Select an event substate from progress and contact. */
 void func_80128444(Obj *obj) {

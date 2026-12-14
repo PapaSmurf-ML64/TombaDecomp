@@ -513,7 +513,6 @@ void func_800385EC(u8 *o) {
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80038748);
 
 extern u8 D_800A5436;
-extern u16 D_800A5408; /* player 0x70 */
 extern s16 func_80045310(Obj *, s32, s32);
 extern void func_80038748(u8 *);
 

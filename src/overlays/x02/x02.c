@@ -103,10 +103,6 @@ void func_80115B0C(Obj *obj) {
 /* NONMATCHING notes: subtype animation and layer selection, 12/38 words differ in index registers and table-load scheduling. */
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80115C78);
 
-extern u8 D_8009BCA8;
-extern s16 *D_800A53DC;
-extern u16 D_800A5404, D_800A5408;
-extern s16 D_800A5406, D_800A540A;
 
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_80115D10);
 
@@ -183,8 +179,7 @@ void func_80116804(Obj *obj) {
 extern u8 D_800A539C, D_800A5399, D_800A539D;
 /* Keep the scene flag and reset writes in the original order. */
 extern volatile u8 D_8009BCDD;
-extern u8 D_8009BCA4, D_1F8003D1;
-extern u16 D_8009C0FC, D_8009C0FE, D_8009C108;
+extern u8 D_8009BCA4;
 
 /* Start the area transition on player contact and advance its timed phases. */
 void func_80116994(Obj *obj) {

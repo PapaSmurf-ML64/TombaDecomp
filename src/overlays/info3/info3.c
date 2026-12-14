@@ -414,7 +414,6 @@ INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EB324);
 extern u8 D_1F8001A5, D_800A5401;
 extern s16 *D_800A53BC;
 extern s16 D_800EE00C[][4];
-extern s16 D_800A5404, D_800A5406, D_800A5408, D_800A540A;
 extern s16 D_1F800246;
 extern Obj **D_1F80021C;
 void func_800EB324(Obj *, Obj *);

@@ -19,7 +19,6 @@ extern int CloseTh(int);
 extern int OpenTh(void *, int, int);
 extern void DrawSync(int);
 extern int GetGp(void);
-extern void LoadImage(void *, void *);
 extern void func_80017418(int *, int);
 extern void func_80017154();
 typedef struct { short x, y, w, h; } RECT16;
@@ -36,8 +35,6 @@ extern volatile u16 D_1F8001E8;
 extern void **D_1F800264;
 extern short D_1F800252;
 extern void *D_800B0680[];
-typedef struct { short unk0; char pad[0x8A]; } Unk3348;
-extern Unk3348 D_800A3348[];
 extern void func_80018D7C(void);
 extern void func_80017CA0(void), func_80017D70(void), func_80017E44(void), func_80017EEC(void), func_80017F1C(void), func_80017F88(void), func_80017FB8(void), func_80018094(void), func_800180F0(void), func_8001811C(void), func_800180C4(void), func_80017CCC(void), func_800181F0(void), func_8001821C(void);
 extern u8 D_800A55C8[][0x3C];
@@ -319,7 +316,7 @@ void func_80017614(void)
 
 extern short D_1F8000EA, D_1F8000EE, D_1F8000E2, D_1F8000E6, D_1F8000F6;
 extern int D_1F800200;
-extern unsigned char D_1F8003CE, D_1F8003D1;
+extern unsigned char D_1F8003CE;
 /* Reset camera/scratchpad state (camera offsets, RNG seed 0x45, misc flags). */
 void func_80017734(void)
 {
@@ -472,7 +469,6 @@ void func_800180C4(void) { memset(D_800A38B8, 0, 0x84); }
 /* Clear D_800B00F8 (0x16C bytes). */
 void func_800180F0(void) { memset(D_800B00F8, 0, 0x16C); }
 
-extern void *D_800A37D0[];
 extern u8 D_800A40D4[];
 
 /* Clear the 10-entry object pool and initialize both free lists. */

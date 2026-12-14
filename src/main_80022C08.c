@@ -1,7 +1,6 @@
 #include "common.h"
 
 typedef struct { u16 unk0; u16 unk2; } Unk53DC;
-extern Unk53DC *D_800A53DC;
 extern Frame8 *D_8007B680[];
 extern u8 D_800A38B8[];
 extern void func_8002D784(u8 *);
@@ -621,8 +620,8 @@ void func_8002A240(u8 *o) {
     }
 }
 
-/* Copy D_800A53DC->unk2 into the object at +0x38. */
-void func_8002A31C(u8 *a) { (*(Unk53DC **)(a + 0x38))->unk2 = D_800A53DC->unk2; }
+/* Copy the high halfword of the player coordinate into the object position buffer. */
+void func_8002A31C(u8 *a) { (*(Unk53DC **)(a + 0x38))->unk2 = ((Unk53DC *)D_800A53DC)->unk2; }
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002A334);
 

@@ -556,7 +556,6 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011E520);
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011E5D8);
 
 extern volatile u8 D_800A53A7;
-extern Fix32 *D_800A53DC;
 
 /* Set subtype-zero bounds and align the sprite with the player. */
 void func_8011E850(Obj *obj) {
@@ -581,7 +580,7 @@ void func_8011E850(Obj *obj) {
     *(volatile s32 *)&obj->unk88 = 0;
     *(volatile s32 *)&obj->unk8C = 0;
     obj->unkF = value + 1;
-    obj->unk44->h.i = D_800A53DC->h.i;
+    obj->unk44->h.i = D_800A53DC[1];
     obj->unk4++;
 }
 
@@ -1591,7 +1590,6 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012FA34);
 
 extern void *D_8013A078;
 extern u16 D_80138584[];
-extern Fix32 *D_800A53DC;
 
 /* Choose the next action when the animation timer expires. */
 void func_8012FAE4(Obj *obj) {
@@ -1612,7 +1610,7 @@ void func_8012FAE4(Obj *obj) {
             u16 action = D_80138584[func_80022570() & 15];
             obj->unk7 = 0;
             obj->unk6 = action;
-            if (obj->unk44->h.i == D_800A53DC->h.i) {
+            if (obj->unk44->h.i == D_800A53DC[1]) {
                 dy = (u16)D_800A53AE - (u16)obj->y.h.i + 48;
                 dx = (u16)D_800A53D8[1] - (u16)obj->unk40->h.i;
                 if ((u16)(dx + 128) < 256 && (u16)dy < 248) {

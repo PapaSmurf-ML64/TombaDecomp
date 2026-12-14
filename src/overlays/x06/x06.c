@@ -153,7 +153,6 @@ INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80119A8C);
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80119BCC);
 
 void func_80022C08(Obj *, s32);
-void func_800187D4(Obj *);
 
 /* Initialize the task, advance its animation, or release it. */
 void func_8011A238(Obj *obj) {

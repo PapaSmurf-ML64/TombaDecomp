@@ -212,7 +212,6 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80119798);
 
 extern void (*D_8013B784[])(Obj *);
 extern void (*D_8013B798[])(Obj *);
-void func_80018C8C(Obj *);
 
 /* Update the primary object and its linked part, then draw the part if needed. */
 void func_80119878(Obj *obj) {
@@ -300,7 +299,7 @@ void func_8011B4A8(u8 *obj) {
         obj[4] = state + 1;
         break;
     case 3:
-        func_800187D4(obj);
+        func_800187D4((Obj *)obj);
         break;
     }
 }
@@ -456,7 +455,7 @@ void func_8011E4F8(u8 *obj) {
     case 2:
         break;
     case 3:
-        func_800187D4(obj);
+        func_800187D4((Obj *)obj);
         break;
     }
 }
@@ -535,17 +534,13 @@ void func_8011F30C(u8 *obj) {
     case 2:
         break;
     case 3:
-        func_800187D4(obj);
+        func_800187D4((Obj *)obj);
         break;
     }
 }
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011F43C);
 
-extern u8 D_8009BCA8;
-extern s16 *D_800A53DC;
-extern u16 D_800A5404, D_800A5408;
-extern s16 D_800A5406, D_800A540A;
 
 /* Check player overlap while the event is active and the player can interact. */
 s32 func_8011F82C(Obj *obj) {
