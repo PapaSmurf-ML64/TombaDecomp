@@ -13,7 +13,7 @@ extern volatile u8 D_8009D6DD, D_8009D6DE, D_8009D6DF, D_8009E3ED, D_8009E3EE, D
 typedef struct { s16 unk0; char pad[0x8A]; } Unk3348;
 extern Unk3348 D_800A3348[];
 extern void *D_800A37D0[];
-extern u8 D_8009BCA8;
+extern u8 D_8009BCA8, D_8009BCA9;
 extern u16 D_8009C0FC, D_8009C0FE, D_8009C108;
 extern u8 D_1F8003D1;
 extern s16 *D_800A53DC;
