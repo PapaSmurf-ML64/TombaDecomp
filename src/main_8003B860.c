@@ -339,7 +339,6 @@ u8 func_8003C6C0(ScriptCtx *arg) {
     return ctx->unk88;
 }
 
-extern u8 D_8009C119;
 extern u8 D_8009C121;
 extern u8 D_8009C245;
 extern void func_80021BC4(s32, s32);

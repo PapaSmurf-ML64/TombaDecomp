@@ -1017,7 +1017,7 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_801275B4);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012791C);
 
-extern u8 D_8009C18A, D_8009BCF8, D_8009C1A5;
+extern u8 D_8009C18A, D_8009BCF8;
 
 /* Select an event substate from progress and contact. */
 void func_80128444(Obj *obj) {

@@ -1259,7 +1259,6 @@ void func_800FB464(Obj *o) {
     }
 }
 
-extern u8 D_8009C1A5;
 
 /* NONMATCHING notes: ceiling clamp; structure right but r/lim registers swapped and one fewer nop. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FB4EC);
