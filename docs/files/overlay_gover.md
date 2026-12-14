@@ -25,7 +25,7 @@ func_800E7CDC (mode 0) and func_800E7E68 (mode 1).
 | func_800E73A4 | matched | camera setup |
 | func_800E74F4 | matched | lighting setup |
 | func_800E7658 | matched | letter hop toward slot |
-| func_800E7764 | asm | Letter state machine using `jtbl_800E738C`. The table migrates with the routine so its switch can emit the six targets. |
+| func_800E7764 | matched | Initialize a letter, then run the six movement and lighting phases. |
 | func_800E7B00 | matched | draw 8 letters |
 | func_800E7CDC | matched | initialize and update letters in mode 0 |
 | func_800E7E68 | matched | initialize and update letters in mode 1 |
@@ -77,8 +77,8 @@ used by the next one.
 Initialization advances the state to 1, selects the initial X and Y
 from tables indexed by the letter, and clears Z and rotation. State 1
 dispatches through `jtbl_800E738C` using byte 5. Values 6 and above
-return without running a substate. All six targets lie within the
-assembly range of `func_800E7764`. Initialization also sets
+return without running a substate. The inner switch in `func_800E7764`
+emits all six targets. Initialization also sets
 the timer at `0x20` to 24 and stores the letter index modulo
 3 in byte 3.
 
