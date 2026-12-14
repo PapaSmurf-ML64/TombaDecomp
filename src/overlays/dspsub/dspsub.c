@@ -2,8 +2,10 @@
 
 #include "dspsub_ctx.h"
 
+/* NONMATCHING: indexed player values, table reads and stores reordered, 53/72 words differ. */
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800E7B1C);
 
+/* NONMATCHING: restore counters and player values, final lookup scheduling, 16/73 words differ. */
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800E7C34);
 
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800E7D58);
@@ -375,10 +377,95 @@ INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EC148);
 
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EC284);
 
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800ECF9C);
+/* Separate symbols preserve independent stores into the menu text object. */
+extern u8 D_801093D0; /* obj.unk0 */
+extern u8 D_801093D2; /* obj.unk2 */
+extern u8 D_801093DA; /* obj.unkA */
+extern u8 D_801093DC; /* obj.unkC */
+extern u8 D_801093DF; /* obj.unkF */
+extern s32 D_801093E0; /* obj.x.w */
+extern s32 D_801093E4; /* obj.y.w */
+extern s32 D_801093E8; /* obj.z.w */
+extern u16 D_801093EE; /* obj.unk1E */
+extern u16 D_801093F0; /* obj.unk20 */
+extern u16 D_801093F2; /* obj.unk22 */
+extern u16 D_801093FC; /* obj.unk2C */
+extern u8 *D_80109464; /* text.commands */
+extern u16 D_80109484; /* text.delay */
+extern u16 D_80109486; /* text.unkB6 */
+extern u16 D_80109488; /* text.unkB8 */
+extern s16 D_8010948A; /* text.dx */
+extern s16 D_8010948C; /* text.dy */
+extern u16 D_8010948E; /* text.x */
+extern u16 D_80109490; /* text.y */
+extern u16 D_80109492; /* text.width */
+extern u16 D_80109494; /* text.height */
+extern u16 D_80109496; /* text.unkC6 */
+extern u16 D_80109498; /* text.index */
+extern u16 D_8010949A; /* text.list */
+extern u16 D_8010949C; /* text.unkCC */
+extern u16 D_8010949E; /* text.cursorX */
+extern u16 D_801094A0; /* text.cursorY */
+extern u16 D_801094A2; /* text.unkD2 */
+
+/* Reserve a menu text list and resolve the first command in the selected bank. */
+void *func_800ECF9C(s32 group, s32 message, s32 bank) {
+    s32 i;
+    u32 offset;
+    u8 *base;
+    u8 *object;
+    s32 groupOffset;
+
+    i = 0;
+    object = &D_801093D0;
+    for (; i < 4; i++) {
+        if (D_800A39B0[i].count == -1) {
+            *object = 1;
+            D_801093D2 = 0x1A;
+            D_801093DA = 10;
+            D_801093DC = group;
+            D_801093EE = 20;
+            D_801093DF = 50;
+            D_801093FC = 0;
+            D_801093E0 = 160 << 16;
+            D_801093E4 = 120 << 16;
+            D_801093E8 = 0;
+            D_80109484 = 4;
+            D_80109492 = 256;
+            D_80109494 = 48;
+            D_80109486 = 0xFFFF;
+            D_80109488 = 0;
+            D_8010948A = -128;
+            D_8010948C = -48;
+            D_8010948E = 32;
+            D_80109490 = 72;
+            D_80109496 = 0xFFFF;
+            D_8010949A = i;
+            D_8010949C = 1;
+            D_8010949E = 8;
+            D_801094A0 = 6;
+            D_801094A2 = 0xFFFF;
+            D_801093F0 = 1;
+            D_801093F2 = 0;
+            D_800A39B0[i].count = 0;
+            /* The command lookup reloads the bank after writing the index. */
+            base = (u8 *)*(volatile s32 *)&D_1F800398[bank];
+            groupOffset = group * 2 + 16;
+            D_80109498 = *(u16 *)(base + groupOffset) + message;
+            offset = D_80109498 * 2;
+            base = (u8 *)*(volatile s32 *)&D_1F800398[bank];
+            base += *(u16 *)(base + 8);
+            base += *(u16 *)(base + offset);
+            D_80109464 = base;
+            return (void *)object;
+        }
+    }
+    return NULL;
+}
 
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800ED160);
 
+/* NONMATCHING: area midpoint, position copy and point loads scheduled differently, 112/131 words differ. */
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800ED494);
 
 typedef struct {
