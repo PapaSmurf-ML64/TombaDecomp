@@ -17,7 +17,28 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80115F20);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_801160A0);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80116120);
+void func_801155C8(Obj *obj);
+void func_801158F0(Obj *obj);
+void func_80115F20(Obj *obj);
+
+/* Select the object update for the current area. */
+void func_80116120(Obj *obj) {
+    switch (D_8009BCCA) {
+    case 0:
+        func_801155C8(obj);
+        break;
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+        func_801158F0(obj);
+        break;
+    case 6:
+        func_80115F20(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011619C);
 
@@ -39,7 +60,31 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80116814);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_801168EC);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80116B48);
+/* Oscillate the rotation by reversing acceleration at the two velocity limits. */
+void func_80116B48(Obj *obj) {
+    switch (obj->unk7) {
+    case 0:
+        obj->unk80 = 128;
+        obj->unk74 = -2;
+        obj->unk7A = obj->unk80;
+        ((s32 *)&obj->unkB4)[2] = 0;
+        obj->unk7++;
+        break;
+    case 1: {
+        s32 *work = (s32 *)&obj->unkB4;
+
+        work[2] += obj->unk80;
+        obj->unk80 += obj->unk74;
+        if (obj->unk80 == obj->unk7A || obj->unk80 == -obj->unk7A) {
+            /* Widen before negation to keep the signed load. */
+            s32 acceleration = obj->unk74;
+            obj->unk74 = -acceleration;
+        }
+        obj->unk8C = work[2] >> 8;
+        break;
+    }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80116C00);
 
@@ -131,8 +176,6 @@ typedef struct {
 } X09PathState;
 
 extern X09PathPoint D_80129FD0[];
-extern s32 SquareRoot0(s32);
-extern s32 ratan2(s32, s32);
 
 /* Advance past completed path segments and calculate the active segment angles. */
 void func_8011907C(Obj *obj) {
@@ -1112,7 +1155,7 @@ void func_801287FC(Obj *obj) {
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_801288A4);
 
 /* Enter state 1 and clear both substates. */
-void func_80128C48(Obj *obj) {
+inline void func_80128C48(Obj *obj) {
     obj->unk4 = 1;
     obj->unk5 = 0;
     obj->unk6 = 0;
@@ -1123,7 +1166,7 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80128C5C);
 extern u8 D_800A5401;
 
 /* Check player mode and position before starting the area event. */
-s32 func_80128E14(void) {
+inline s32 func_80128E14(void) {
     if (D_8009BCA2 == 0 || D_8009BCA0.unk0 != 0) {
         goto fail;
     }
@@ -1142,11 +1185,32 @@ fail:
 }
 
 /* Set the object state to 3. */
-void func_80128EAC(Obj *obj) {
+inline void func_80128EAC(Obj *obj) {
     obj->unk4 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80128EB8);
+void func_8001891C(s32 *obj);
+void func_80128C5C(Obj *obj);
+
+/* Start the area event when the player meets its conditions, or finish the task. */
+void func_80128EB8(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_80128C48(obj);
+        break;
+    case 1:
+        if (func_80128E14()) {
+            func_80128C5C(obj);
+        }
+        break;
+    case 2:
+        func_80128EAC(obj);
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80128FE0);
 
@@ -1165,7 +1229,6 @@ void func_80129A48(Obj *obj) {
 }
 
 void func_80128FE0(Obj *obj);
-void func_8001891C(s32 *obj);
 
 /* Initialize, update, close, or release the object according to its state. */
 void func_80129A54(Obj *obj) {
