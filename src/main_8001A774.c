@@ -7,7 +7,6 @@ extern u8 D_8009C10C[];
 extern s16 D_8007D788[], D_8007D988[];
 extern s32 D_8007912C[];
 extern u8 D_80077FA8;
-extern u8 D_1F8001CE;
 extern void func_80020778(s32);
 extern s32 func_80020EEC(s32, s32);
 extern void func_80021D70(s32);
@@ -17,7 +16,6 @@ extern void func_8006E048(void);
 extern void SsEnd(void);
 extern void SpuSetKey(s32, s32);
 extern void SsSeqSetVol(s16, s16, s16);
-extern s32 CdControl(s32, void *, void *);
 extern s32 CdControlF(s32, void *);
 extern u8 D_8007775C[];
 extern s16 D_80078F80[];
@@ -37,10 +35,9 @@ extern u8 D_800778E4[], D_800778E5[];
 extern Frame8 *D_80077AEC[];
 typedef struct { s32 a, b; } IntPair;
 extern IntPair D_8009E748[];
-extern s32 D_1F80029C, D_1F800298, D_1F8002AC, D_1F800200;
+extern s32 D_1F800298, D_1F8002AC, D_1F800200;
 extern s32 D_80078EB0[];
 extern u16 D_800A2818, D_8009C9F8;
-extern u8 *D_80077084[];
 /* Keep the transition flag and mode stores ordered. */
 extern volatile u8 D_800A3941;
 extern volatile u16 D_800A3952, D_800A3956;
@@ -140,8 +137,11 @@ void func_8001CA84(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001CB54);
 
+/* NONMATCHING: stage and area share one base in the original. GCC
+   materializes the area address separately even with a local pointer. */
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001CE80);
 
+extern u8 *D_80077084[];
 extern u8 *D_80077084[];
 /* Probably: look up a byte from the stage table and set it as the context sub-mode. */
 void func_8001CF7C(void) {
@@ -198,9 +198,54 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001DE24);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001DFD4);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001E118);
+extern s32 D_80077520[];
+extern u8 D_80077540[], D_80077608[];
+void func_8001E3EC(s32 i, s32 mode, s32 duration, s32 arg);
+void func_8001ECD8(s32 i, s32 mode);
+void func_80021110(void);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001E220);
+/* Select one of two audio tables and return the entry's cache status. */
+u8 func_8001E118(s32 i, s32 alternate, s32 arg) {
+    if (!alternate) {
+        func_80029548(D_80077520[D_80077540[i]]);
+        if (i != 10) {
+            func_8001E3EC(i, 0, 60, arg);
+            func_8001ECD8(i, 0);
+            func_8001FFE8(42);
+            func_8002E3B0(0);
+        }
+    } else {
+        func_80029548(D_80077520[D_80077608[i]]);
+        if (i != 10) {
+            func_8001E3EC(i, 1, 1, arg);
+            func_8001ECD8(i, 1);
+            func_80020DDC(2);
+            func_80021110();
+        }
+    }
+    return D_8009C10C[i];
+}
+
+/* Start an uncached audio entry and record its activation. */
+u8 func_8001E220(s32 i, s32 unused, s32 arg) {
+    if (D_8009C10C[i] == 0) {
+        if (i == 1) {
+            if (*(s32 *)&D_8009BCC8 == 0) {
+                D_8009C10D++;
+            }
+        } else {
+            D_8009C10C[i]++;
+        }
+        func_80029548(D_80077520[D_80077540[i]]);
+        if (i != 10) {
+            func_8001E3EC(i, 0, 60, arg);
+            func_8001ECD8(i, 0);
+            func_8001FFE8(42);
+            func_8002E3B0(0);
+        }
+    }
+    return D_8009C10C[i];
+}
 
 /* NONMATCHING notes: logic known (mark D_8009C10C[i]=0xFF, func_80029548(D_80077520[D_80077608[i]]), if i!=10 start stream + mute); GCC schedules the sb after the table lw. */
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001E31C);
@@ -226,7 +271,35 @@ void func_8001F158(s16 i)
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001F1C0);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001F4D4);
+extern TileRect D_8009B028[], D_8009B03C;
+extern s32 D_8009B044;
+/* Publish the buffer swap before reading the display index. */
+extern volatile s32 D_8009B024, D_8009B038;
+extern s16 D_8009B040, D_8009B042;
+void DecDCTout(void *buffer, s32 words);
+
+/* Upload one movie strip, then request another or mark the frame complete. */
+void func_8001F4D4(void) {
+    TileRect *strip = &D_8009B03C;
+    void **buffers = (void **)((u32)strip - 0x20);
+    s32 next, display;
+    /* Keep the advanced coordinate in one register across the display lookup. */
+    register s16 x __asm__("$2");
+
+    LoadImage(strip, buffers[D_8009B024]);
+    next = 1 - D_8009B024;
+    D_8009B024 = next;
+    x = strip->x + 16;
+    /* Publish the strip position before fetching the display rectangle. */
+    *(volatile s16 *)&strip->x = x;
+    display = D_8009B038;
+    if (x < D_8009B028[display].x + D_8009B028[display].w) {
+        DecDCTout(buffers[next], D_8009B040 * D_8009B042 / 2);
+    } else {
+        D_8009B044 = 1;
+        strip->x = x - 16;
+    }
+}
 
 typedef struct {
     u8 *unk0; u8 *unk4; s32 unk8; u8 *unkC; u8 *unk10; s32 unk14;
@@ -250,14 +323,12 @@ void func_8001F5D0(SndBuf *b, s16 x, s16 y, s16 z, s32 w)
     b->unk22 = w;
 }
 
-void DecDCTReset(s32 mode);
 void DecDCToutCallback(void (*callback)(void));
 s32 CdMix(void *mix);
 void StSetRing(void *buffer, s32 size);
 void StSetStream(s32 mode, s32 start, s32 end, void (*before)(void), void (*after)(void));
 s32 CdRead2(s32 mode);
 extern u8 D_80077754[], D_800D7188[];
-void func_8001F4D4(void);
 
 /* Configure the movie decoder and start reading from the supplied disc location. */
 void func_8001F634(void *location) {
@@ -512,16 +583,81 @@ void func_8002065C(void) { func_80020778(-1); }
 /* func_80020778(x). */
 void func_8002067C(s16 x) { func_80020778(x); }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800206A0);
+/* Apply the adjustment for the current stage and area. */
+s32 func_800206A0(s32 value) {
+    switch (D_8009BCC8) {
+    case 0:
+    case 2:
+        value += 5;
+        break;
+    case 6:
+        switch (D_8009BCCA) {
+        case 0:
+            value -= 5;
+            break;
+        /* Separate equal cases preserve the original three-way dispatch. */
+        case 1:
+            value += 12;
+            break;
+        case 2:
+            value += 12;
+            break;
+        }
+        break;
+    case 9:
+        switch (D_8009BCCA) {
+        case 0:
+            value -= 11;
+            break;
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+            value += 10;
+            break;
+        }
+        break;
+    }
+    return value;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020778);
-
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020AF0);
 
 extern s16 D_8009B07C, D_8009B08C;
 extern u16 D_80077B5C[];
 extern void SsSeqStop(s16);
 extern void SsSeqClose(s16);
+s16 SsSeqOpen(void *data, s16 bank);
+void SsSetMVol(s16 left, s16 right);
+void SsSeqPlay(s16 id, u8 mode, s16 count);
+extern s16 D_8009BC58, D_80077B8C[];
+extern u8 D_80077D40[][4];
+
+/* Replace the primary sequence and save its playback volume. */
+s32 func_80020AF0(s32 i) {
+    s16 *volume;
+
+    if (D_800A2790 != -1) {
+        SsSeqStop(D_800A2790);
+        SsSeqClose(D_800A2790);
+        D_800A2790 = -1;
+    }
+    D_8009BC58 = D_1F8003A8[D_80077D40[i][1]];
+    D_800A2790 = SsSeqOpen(D_8009C998[D_80077D40[i][0]], D_8009BC58);
+    SsSetMVol(100, 100);
+    {
+        /* Set up the table base before scaling the saved index. */
+        register s16 *table __asm__("$2") = D_80077B8C;
+        volume = table + i;
+    }
+    SsSeqSetVol(D_800A2790, *volume, *volume);
+    D_8009B078 = *volume;
+    D_8009B07C = 0;
+    SsSeqPlay(D_800A2790, 1, 1);
+    return 0;
+}
 
 /* Prepare the stage's sequence playback or stop and close the active sequence. */
 void func_80020C00(s32 start) {
@@ -550,7 +686,27 @@ void func_80020C00(s32 start) {
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020CB0);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020DDC);
+extern s16 D_8009E430, D_800A3020;
+
+/* Play a secondary sequence, closing the primary sequence for entry 1. */
+s32 func_80020DDC(s32 i) {
+    if (D_8009E430 != -1) {
+        SsSeqStop(D_8009E430);
+        SsSeqClose(D_8009E430);
+        D_8009E430 = -1;
+    }
+    if (i == 1 && D_800A2790 != -1) {
+        SsSeqStop(D_800A2790);
+        SsSeqClose(D_800A2790);
+        D_800A2790 = -1;
+    }
+    D_800A3020 = D_1F8003A8[2];
+    D_8009E430 = SsSeqOpen(D_8009C998[i], D_800A3020);
+    SsSetMVol(100, 100);
+    SsSeqSetVol(D_8009E430, 80, 80);
+    SsSeqPlay(D_8009E430, 1, 1);
+    return 0;
+}
 
 typedef struct {
     u16 command;
@@ -587,8 +743,6 @@ s32 func_80020EEC(command, argument)
     D_8009C9F0 = next_count;
     return 0;
 }
-
-extern s16 D_8009E430;
 
 /* Stop active sequences, reset voice bookkeeping, and key off all SPU voices. */
 void func_80020FAC(void) {
@@ -713,7 +867,29 @@ void func_80021CC8(s32 a, s32 b, s32 c)
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80021D70);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_800222B8);
+extern s32 D_800782F4;
+extern s32 D_80099C44[];
+
+/* Clear any cached group, queue an entry and optionally start the loader. */
+void func_800222B8(s32 i, s32 start) {
+    if (D_1F8003D2) {
+        D_1F8003D2 = 0;
+        func_80021D70(D_800782F4);
+        D_1F8001CE = 0;
+        func_80017154(2, func_80021340);
+        while (!D_1F8001CE) {
+            if (!D_801FD8E0) {
+                break;
+            }
+            func_800171D4(1);
+        }
+    }
+    func_80021D70(D_80099C44[i]);
+    if (start) {
+        D_1F8001CE = 0;
+        func_80017154(2, func_80021340);
+    }
+}
 
 /* Queue sound data entry i and save the resulting destination cursor. */
 void func_800223A0(s32 i) { func_80021D70(D_80078EB0[i]); D_1F8002AC = D_1F800298; }
@@ -869,6 +1045,60 @@ void func_80022A18(Obj *a) { a->unk2C = a->unk20; }
 /* Step the animation pointer by n entries and reload the countdown. */
 void func_80022A24(Obj *a, s16 n) { a->unk2C = ((Frame8 *)a->unk24)[n].unk6 & 0x3FFF; a->unk24 = (Frame8 *)a->unk24 + n; }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80022A50);
+/* Step the animation using the duration stored in each frame. */
+s32 func_80022A50(Obj *obj) {
+    Frame8 *frame;
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80022B34);
+    if (--obj->unk2C == 0) {
+        frame = obj->unk24;
+        switch (frame->unk6 & 0xC000) {
+        case 0:
+            obj->unk24 = frame + 1;
+            obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+            break;
+        case 0x4000:
+            obj->unk24 = frame + 1;
+            obj->unk24 = *(Frame8 **)obj->unk24;
+            obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+            break;
+        case 0x8000:
+            obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+            return 1;
+        case 0xC000:
+            obj->unk24 = frame + 1;
+            obj->unk24 = *(Frame8 **)obj->unk24;
+            obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* Step the animation using the object's fixed frame duration. */
+s32 func_80022B34(Obj *obj) {
+    Frame8 *frame;
+
+    if (--obj->unk2C == 0) {
+        frame = obj->unk24;
+        switch (frame->unk6 & 0xC000) {
+        case 0:
+            obj->unk24 = frame + 1;
+            obj->unk2C = obj->unk20;
+            break;
+        case 0x4000:
+            obj->unk24 = frame + 1;
+            obj->unk24 = *(Frame8 **)obj->unk24;
+            obj->unk2C = obj->unk20;
+            break;
+        case 0x8000:
+            obj->unk2C = obj->unk20;
+            return 1;
+        case 0xC000:
+            obj->unk24 = frame + 1;
+            obj->unk24 = *(Frame8 **)obj->unk24;
+            obj->unk2C = obj->unk20;
+            return 1;
+        }
+    }
+    return 0;
+}
