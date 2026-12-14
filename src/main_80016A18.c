@@ -1,4 +1,5 @@
 #include "common.h"
+#include "agentC_script.h"
 
 extern unsigned short D_8009EB5A, D_8009EB7C;
 extern short D_8009C940, D_8009EB52;
@@ -70,10 +71,78 @@ void func_80016A18(void)
 
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80016AF4);
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80016C4C);
+extern u8 D_8009D6C4[];
+extern s16 D_8009D6B8, D_8009D6BA, D_8009D6BC, D_8009D6BE;
+extern s16 D_8009E3C8, D_8009E3CA, D_8009E3CC, D_8009E3CE;
+extern u8 D_8009D6DA, D_8009D6DB, D_8009D6DC;
+extern u8 D_8009E3EA, D_8009E3EB, D_8009E3EC;
+void SetDefDrawEnv(void *env, s32 x, s32 y, s32 w, s32 h);
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80016DDC);
+/* Apply the same draw flags and background color to both buffers. */
+static inline void setDrawFlags(u8 dfe, u8 r, u8 g, u8 b) {
+    D_8009D6DC = D_8009E3EC = 1;
+    D_8009D6DA = D_8009E3EA = 1;
+    D_8009D6DB = D_8009E3EB = dfe;
+    D_8009D6DD = r;
+    D_8009D6DE = g;
+    D_8009D6DF = b;
+    D_8009E3ED = r;
+    D_8009E3EE = g;
+    D_8009E3EF = b;
+}
 
+/* Configure alternating 320 by 224 draw and display regions. */
+void func_80016C4C(u8 r, u8 g, u8 b) {
+    u8 *draw = D_8009D6C4;
+    u8 *disp;
+
+    SetDefDrawEnv(draw, 384, 256, 320, 224);
+    disp = draw - 0x14;
+    SetDefDispEnv(disp, 704, 256, 320, 224);
+    SetDefDrawEnv(draw + 0xD10, 704, 256, 320, 224);
+    SetDefDispEnv(draw + 0xCFC, 384, 256, 320, 224);
+    {
+        /* Finish the width stores before fetching the display offsets. */
+        register s16 width __asm__("$3") = 256;
+        D_8009D6BC = width;
+        D_8009E3CC = width;
+    }
+    D_8009D6BE = 224;
+    D_8009E3CE = 224;
+    setDrawFlags(0, r, g, b);
+    D_8009D6B8 = D_8009C864;
+    D_8009D6BA = D_8009C866;
+    D_8009E3C8 = D_8009C864;
+    D_8009E3CA = D_8009C866;
+    PutDispEnv(disp);
+    PutDrawEnv(draw);
+}
+
+/* Configure both buffers to use the same 640 by 480 region. */
+void func_80016DDC(u8 r, u8 g, u8 b) {
+    u8 *draw = D_8009D6C4;
+    u8 *disp;
+
+    SetDefDrawEnv(draw, 384, 0, 640, 480);
+    disp = draw - 0x14;
+    SetDefDispEnv(disp, 384, 0, 640, 480);
+    SetDefDrawEnv(draw + 0xD10, 384, 0, 640, 480);
+    SetDefDispEnv(draw + 0xCFC, 384, 0, 640, 480);
+    D_8009D6B8 = 0;
+    D_8009D6BA = 0;
+    D_8009D6BC = 256;
+    D_8009D6BE = 240;
+    D_8009E3C8 = 0;
+    D_8009E3CA = 0;
+    D_8009E3CC = 256;
+    D_8009E3CE = 240;
+    setDrawFlags(1, r, g, b);
+    PutDispEnv(disp);
+    PutDrawEnv(draw);
+}
+
+/* NONMATCHING: explicit inner break with start saved before the count
+   check leaves five differences in the inner link and cursor registers. */
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80016F5C);
 
 /* Initialise the 3 thread slots: clear state, assign 2KB stacks from 0x801FE400, and set the BIOS TCB SR (0x40000404) for each. */
@@ -846,7 +915,53 @@ void func_80018E58(void)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80018F04);
+extern ScriptHeader *D_1F8002B8, *D_1F8002BC;
+
+/* Install an entry script and start at label zero. */
+static inline void startEntryScript(ScriptHeader *file) {
+    func_8003B2C8(file, &D_8009EBA8);
+    func_8003B410(&D_8009EBA8, 0);
+}
+
+/* Reset the active stage-entry context and reload supported area scripts. */
+void func_80018F04(void) {
+    if (D_8009CA04) {
+        func_8003B478(&D_8009EBA8);
+        switch (D_8009BCC8) {
+        case 0:
+            switch (D_8009BCCA) {
+            case 0:
+            case 1:
+            case 2:
+                startEntryScript(D_1F8002B8);
+                break;
+            }
+            break;
+        case 1:
+            switch (D_8009BCCA) {
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+                startEntryScript(D_1F8002B8);
+                break;
+            }
+            break;
+        case 2:
+            switch (D_8009BCCA) {
+            case 0:
+                startEntryScript(D_1F8002BC);
+                break;
+            case 1:
+            case 2:
+                startEntryScript(D_1F8002B8);
+                break;
+            }
+            break;
+        }
+    }
+}
 
 extern void InitCARD(s32 mode);
 extern void StartCARD(void);
@@ -925,7 +1040,31 @@ void func_80019CA4(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80019D78);
+extern u8 D_1F8001CD;
+
+/* Start the movie thread, wait for completion and transition to mode 4. */
+void func_80019D78(void) {
+    switch (D_1F8001D4->unk4A) {
+    case 0:
+        SetDispMask(0);
+        func_80016C4C(0, 0, 0);
+        D_1F8001CC = 1;
+        D_1F8001CD = 0;
+        D_1F8001D4->unk4A++;
+        func_80017154(1, func_8001F1C0);
+        break;
+    case 1:
+        if (D_1F8001CC == 0) {
+            D_1F8001D4->unk4A++;
+        }
+        break;
+    case 2:
+        func_80020C00(0);
+        *(u16 *)((u8 *)D_1F8001D4 + 0x48) = 4;
+        D_1F8001D4->unk4A = 0;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80019E68);
 
@@ -933,4 +1072,40 @@ INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_8001A328);
 
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_8001A51C);
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_8001A670);
+void func_800177D8(void);
+
+/* Clear a VRAM strip, wait one update, then select the next task mode. */
+void func_8001A670(void) {
+    TileRect rect;
+    STask *task = D_1F8001D4;
+    s16 *delay = (s16 *)((u8 *)task + 0x5A);
+
+    switch (task->unk4A) {
+    case 0:
+        *delay = 1;
+        task->unk4A++;
+        rect.x = 0;
+        rect.y = 0;
+        rect.w = 64;
+        rect.h = 256;
+        ClearImage(&rect, 0, 0, 0);
+        func_800177D8();
+        D_1F8001CF = 0;
+        break;
+    case 1:
+        if (--*delay <= 0) {
+            task->unk4A++;
+        }
+        break;
+    case 2:
+        task->unk4C = 0;
+        task->unk4E = 0;
+        if (*((u8 *)task + 0x68)) {
+            *(u16 *)((u8 *)task + 0x48) = 2;
+        } else {
+            *(u16 *)((u8 *)task + 0x48) = 1;
+        }
+        task->unk4A = 0;
+        break;
+    }
+}
