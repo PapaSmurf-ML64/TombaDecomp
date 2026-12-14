@@ -68,11 +68,49 @@ void func_80016A18(void)
     D_8009C866 = 8;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80016AF4);
+extern short D_1F8000EA, D_1F8000EE, D_1F8000E2, D_1F8000E6, D_1F8000F6;
+void SetGeomOffset(s32, s32);
+void func_80016C4C(u8, u8, u8);
+
+/* Initialize projection, camera and lighting, then clear VRAM and both ordering tables. */
+void func_80016AF4(void) {
+    GteMatrix *m = (GteMatrix *)&D_1F8000F8;
+    TileRect rect;
+
+    SetGeomOffset(160, 112);
+    SetGeomScreen(544);
+    m->m[0][0] = 0x1000;
+    m->m[0][1] = 0;
+    m->m[0][2] = 0;
+    m->m[1][0] = 0;
+    m->m[1][1] = 0x1000;
+    m->m[1][2] = 0;
+    m->m[2][0] = 0;
+    m->m[2][1] = 0;
+    m->m[2][2] = 0x1000;
+    m->t[0] = m->t[1] = m->t[2] = 0;
+    func_80024AEC(&D_1F8000C0.mat);
+    D_1F8000E2 = 0;
+    D_1F8000E6 = 0;
+    D_1F8000EA = -544;
+    D_1F8000EE = 0;
+    D_1F8000F2 = 0;
+    D_1F8000F6 = 0;
+    func_80024B3C((u8 *)&D_1F800118);
+    func_80016C4C(96, 151, 255);
+
+    rect.x = 0;
+    rect.y = 0;
+    rect.w = 1024;
+    rect.h = 512;
+    ClearImage(&rect, 0, 0, 0);
+    ClearOTagR(D_8009CA10[0].ot, 0x328);
+    ClearOTagR(D_8009CA10[1].ot, 0x328);
+    D_1F8001F4 = 0;
+    D_1F8001E0 = (u8 *)D_8009CA10;
+}
 
 extern u8 D_8009D6C4[];
-extern s16 D_8009D6B8, D_8009D6BA, D_8009D6BC, D_8009D6BE;
-extern s16 D_8009E3C8, D_8009E3CA, D_8009E3CC, D_8009E3CE;
 extern u8 D_8009D6DA, D_8009D6DB, D_8009D6DC;
 extern u8 D_8009E3EA, D_8009E3EB, D_8009E3EC;
 void SetDefDrawEnv(void *env, s32 x, s32 y, s32 w, s32 h);
@@ -377,7 +415,6 @@ void func_80017614(void)
     D_1F800240 = 0;
 }
 
-extern short D_1F8000EA, D_1F8000EE, D_1F8000E2, D_1F8000E6, D_1F8000F6;
 extern int D_1F800200;
 extern unsigned char D_1F8003CE;
 /* Reset camera/scratchpad state (camera offsets, RNG seed 0x45, misc flags). */
@@ -401,7 +438,34 @@ void func_80017734(void)
 
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_800177D8);
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80017AE0);
+extern u8 D_8009BC98[], D_1F8003D0, D_800B07AC[];
+void func_80018F04(void);
+
+/* Reset work state and unpack the low eight decimal digits, most significant first. */
+void func_80017AE0(void) {
+    u8 *digits;
+    u32 value;
+
+    memset(D_8009BC98, 0, 0x2C);
+    D_1F8001C6 = 0;
+    D_8009BCA0.unk3D = 1;
+    D_1F8003D0 = 0;
+    D_8009C377 = 0;
+    func_80018F04();
+    func_80020CB0();
+
+    value = D_8009BCA0.unk34;
+    digits = D_800B07AC;
+    *digits++ = value / 10000000 % 10;
+    *digits++ = value / 1000000 % 10;
+    *digits++ = value / 100000 % 10;
+    *digits++ = value / 10000 % 10;
+    *digits++ = value / 1000 % 10;
+    *digits++ = value / 100 % 10;
+    *digits++ = value / 10 % 10;
+    /* Keep the final increment for the same division scheduling as the earlier digits. */
+    *digits++ = value % 10;
+}
 
 /* Clear work area D_800A5398 (0x178 bytes). */
 void func_80017CA0(void) { memset(&D_800A5398, 0, 0x178); }
