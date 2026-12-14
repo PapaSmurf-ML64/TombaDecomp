@@ -39,6 +39,9 @@ Area overlay. Its own code is in `src/overlays/x09/x09.c`. The area overlays als
 | `func_8011A268` | Spawn a child at the signed offset selected by the table index. | matched |
 | `func_801217F0` | Pick the next timed action based on camera range and the progress flag. | matched |
 | `func_8011907C` | Advance past completed path segments and calculate the active segment angles. | matched |
+| `func_80116120` | Select the object update for area 0, areas 1 through 5 or area 6. | matched |
+| `func_80116B48` | Accumulate rotation and reverse the acceleration at both velocity limits. | matched |
+| `func_80128EB8` | Initialize the event task, check player conditions, or finish and release the task. | matched |
 
 All other functions remain in assembly.
 
