@@ -1008,7 +1008,7 @@ void func_8012CB78(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012CC04);
 
-extern u8 D_8009C113, D_8009C334;
+extern u8 D_8009C334;
 void func_8012CC04(Obj *);
 
 /* Wait for both progress conditions before activating the substate. */

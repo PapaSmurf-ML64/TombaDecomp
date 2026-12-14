@@ -571,7 +571,33 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012029C);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012042C);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801205D8);
+extern Obj *D_8009E454;
+extern u8 D_8009C11A, D_8009C213, D_8009C426;
+void func_801367F8(u8 subtype, s32 x, s32 y, s32 z);
+void func_80135C0C(s32 x, s32 y, s32 z);
+
+/* Spawn the area objects and update progress flags. */
+void func_801205D8(Obj *obj) {
+    D_8009E454 = NULL;
+    if (D_8009C213 == 3) {
+        func_801367F8(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+    }
+    if (D_8009C11A != 0xFF) {
+        if (D_8009BCEC & 0x100) {
+            if (D_8009BCCA == 3 || D_8009BCCA == 1) {
+                func_80135C0C(obj->x.h.i, obj->y.h.i, obj->z.h.i);
+            }
+        }
+    } else if (D_8009BCEC & 0x100) {
+        D_8009BCEC &= ~0x100;
+    }
+    if (!(D_8009BCEC & 0x100)) {
+        D_8009C25F = 0;
+    }
+    if (D_8009C120 == 0xFF && D_8009C426) {
+        func_80029944(0x1A, 1);
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80120708);
 
@@ -589,7 +615,6 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012137C);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80121468);
 
-extern Obj *D_8009E454;
 
 /* Position the object at its rotated offset from the reference object. */
 void func_8012154C(Obj *obj) {
@@ -707,7 +732,19 @@ void func_80123748(Obj *obj, Obj *other) {
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801237D8);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80123EE0);
+void func_801237D8(Obj *, Obj *, s32, s32);
+
+/* Use the original angle and add a perpendicular check for nonzero subtypes. */
+void func_80123EE0(Obj *first, Obj *second) {
+    u8 subtype = second->unk3;
+
+    if (!subtype) {
+        func_801237D8(first, second, 0, second->unk8C);
+    } else {
+        func_801237D8(first, second, subtype, second->unk8C);
+        func_801237D8(first, second, 2, ((u32)second->unk8C + 0x400) & 0xFFF);
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80123F58);
 
@@ -743,7 +780,18 @@ void func_801246C4(Obj *obj, Obj *other) {
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801246E4);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80124BA0);
+s32 func_801246E4(Obj *, Obj *, s32, s32);
+
+/* Retry a failed check at a perpendicular angle for nonzero subtypes. */
+void func_80124BA0(Obj *first, Obj *second) {
+    u8 subtype = second->unk3;
+
+    if (!subtype) {
+        func_801246E4(first, second, 0, second->unk8C);
+    } else if (!func_801246E4(first, second, subtype, second->unk8C)) {
+        func_801246E4(first, second, 2, ((u32)second->unk8C + 0x400) & 0xFFF);
+    }
+}
 
 static inline void react_to_subtype_zero(u8 *a, u8 *b) {
     if (b[3] == 0 && (s16)func_80052558(a, b) >= 0) {
@@ -945,7 +993,20 @@ void func_8012631C(Obj *obj, Obj *other) {
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801263AC);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801269B4);
+s32 func_801263AC(Obj *, Obj *, s32, s32);
+
+/* Return the pair check result, retrying at a right angle for nonzero subtypes. */
+s32 func_801269B4(Obj *first, Obj *second) {
+    u8 subtype = second->unk3;
+
+    if (!subtype) {
+        return func_801263AC(first, second, 0, second->unk8C);
+    }
+    if (func_801263AC(first, second, subtype, second->unk8C)) {
+        return 1;
+    }
+    return func_801263AC(first, second, 2, ((u32)second->unk8C + 0x400) & 0xFFF);
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80126A38);
 
@@ -960,7 +1021,19 @@ void func_80126BC4(Obj *obj, Obj *other) {
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80126BF8);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80127314);
+void func_80126BF8(Obj *, Obj *, s32, s32);
+
+/* Use the original angle and add a perpendicular check for nonzero subtypes. */
+void func_80127314(Obj *first, Obj *second) {
+    u8 subtype = second->unk3;
+
+    if (!subtype) {
+        func_80126BF8(first, second, 0, second->unk8C);
+    } else {
+        func_80126BF8(first, second, subtype, second->unk8C);
+        func_80126BF8(first, second, 2, ((u32)second->unk8C + 0x400) & 0xFFF);
+    }
+}
 
 /* Advance both objects and play a sound on the eligible overlap. */
 void func_8012738C(Obj *obj, Obj *other) {
@@ -1190,11 +1263,103 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8013549C);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801357D4);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80135A94);
+extern u16 D_8009C628;
+extern void *D_8013D180, *D_8013D0C8;
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80135C0C);
+/* Spawn a numbered type 0x16 object if its progress bit is clear. */
+Obj *func_80135A94(s16 flags, s16 value, s16 number, s16 x, s16 y, s16 z) {
+    Obj *obj;
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80135D30);
+    if (number && !((D_8009C628 >> (number - 1)) & 1)) {
+        obj = func_80018354();
+        if (obj) {
+            obj->unk0 = 1;
+            obj->unk2 = 0x16;
+            obj->x.w = (u32)x << 16;
+            obj->y.w = (u32)y << 16;
+            obj->z.w = (u32)z << 16;
+            obj->unk2E = flags & 1;
+            obj->unk3 = (flags >> 1) + 1;
+            obj->unk38 = value;
+            /* Keep these scalar stores ahead of the stage check. */
+            *(u16 *)((u8 *)obj + 0x1E) = 1;
+            obj->unkC = number;
+            *(s32 *)((u8 *)obj + 0x8C) = 0;
+            obj->unkD = 0;
+            obj->unkA = 2;
+            if (D_8009BCC8 == 1 && D_8009BCCA < 2) {
+                obj->unk3C = *(s32 *)0x1F8002D0;
+                obj->unk24 = D_8013D180;
+            } else {
+                obj->unk3C = *(s32 *)0x1F8002E4;
+                obj->unk24 = D_8013D0C8;
+            }
+            func_800229FC(obj);
+            return obj;
+        }
+    }
+    return NULL;
+}
+
+extern void *D_8013D1B4, *D_8013D15C;
+
+/* Spawn a type 0x16 object and select its model and animation by area. */
+void func_80135C0C(s32 x, s32 y, s32 z) {
+    Obj *obj = func_80018354();
+
+    if (obj) {
+        obj->unk0 = 1;
+        obj->unk2 = 0x16;
+        /* Scalar stores preserve the order of the stage and animation reads. */
+        *(s32 *)((u8 *)obj + 0x10) = (u32)x << 16;
+        *(s32 *)((u8 *)obj + 0x14) = (u32)y << 16;
+        *(s32 *)((u8 *)obj + 0x18) = (u32)z << 16;
+        obj->unk3 = 0;
+        *(s16 *)((u8 *)obj + 0x1E) = 1;
+        *(s32 *)((u8 *)obj + 0x8C) = 0;
+        if (D_8009BCC8 == 1 && D_8009BCCA < 2) {
+            *(s32 *)((u8 *)obj + 0x3C) = *(s32 *)0x1F8002D0;
+            obj->unk24 = D_8013D1B4;
+        } else {
+            *(s32 *)((u8 *)obj + 0x3C) = *(s32 *)0x1F8002E4;
+            obj->unk24 = D_8013D15C;
+        }
+        obj->unkD = 0;
+        obj->unkA = 2;
+        func_800229FC(obj);
+        obj->unk4 = 2;
+        obj->unk5 = 3;
+        obj->unk6 = 0;
+        obj->unk1C |= 0x80;
+    }
+}
+
+extern void *D_8013D8E8;
+
+/* Initialize the sprite only in progress modes 1 and 2. */
+void func_80135D30(Obj *obj) {
+    u32 mode = D_8009C213;
+
+    if (mode && mode < 3) {
+        obj->unk6C = 8;
+        obj->unk6E = 16;
+        obj->unk70 = 24;
+        obj->unk72 = 32;
+        obj->unk8C = 0;
+        obj->unk1E = 10;
+        obj->unkD = 0;
+        obj->unk1C |= 0x80;
+        /* Store the model before loading the animation. */
+        *(s32 *)((u8 *)obj + 0x3C) = D_1F8002D4[0];
+        obj->unk24 = D_8013D8E8;
+        obj->unkA = 2;
+        func_800229FC(obj);
+        obj->unkF = -10;
+        obj->unk4 = 1;
+    } else {
+        obj->unk4 = 3;
+    }
+}
 
 /* Occasionally play the area sound, with volume based on player height. */
 void func_80135DE4(void) {
@@ -1223,7 +1388,32 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80135E84);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80136554);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801367F8);
+extern void *D_8013D8E0;
+
+/* Spawn a type 0x17 object in state 2 with the player facing bit. */
+void func_801367F8(u8 subtype, s32 x, s32 y, s32 z) {
+    Obj *obj = func_80018354();
+
+    if (obj) {
+        obj->unk0 = 1;
+        obj->unk2 = 0x17;
+        obj->unk2E = D_800A53C6 & 1;
+        /* Scalar position stores keep the facing load ahead of all three writes. */
+        *(s32 *)((u8 *)obj + 0x10) = (u32)x << 16;
+        *(s32 *)((u8 *)obj + 0x14) = (u32)y << 16;
+        *(s32 *)((u8 *)obj + 0x18) = (u32)z << 16;
+        obj->unk3 = subtype;
+        obj->unk1E = 10;
+        obj->unkD = 0;
+        obj->unk3C = D_1F8002D4[0];
+        obj->unk24 = D_8013D8E0;
+        obj->unkA = 2;
+        func_800229FC(obj);
+        obj->unk4 = 2;
+        obj->unk5 = 3;
+        obj->unk6 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801368D4);
 
@@ -1286,16 +1476,40 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80138AA8);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80138C4C);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80138DB8);
-
 typedef struct {
-    u8 pad[0x1C];
+    u8 pad[4];
+    u8 state;
+    u8 pad5[0x17];
     Obj *target;
-    u32 pad20;
+    Obj *partner;
     u16 armed;
 } X01Trigger;
 
-extern u8 D_8009C11A, D_800A5401, D_800A5458;
+extern u8 D_800A5401, D_800A5458;
+
+/* Spawn the target of the area trigger while progress permits. */
+void func_80138DB8(X01Trigger *trigger) {
+    Obj *obj;
+
+    if (D_8009C11A < 2 && !(D_8009BCEC & 0x100)) {
+        obj = func_80018354();
+        if (obj) {
+            obj->unk0 = 1;
+            obj->unk2 = 0x16;
+            obj->unkA = 2;
+            obj->x.h.i = 4187;
+            obj->y.h.i = -1286;
+            obj->unk2E = 0;
+            obj->unk3 = 0;
+            obj->unkC = 0;
+            obj->z.h.i = 1146;
+            trigger->target = obj;
+        }
+        trigger->state = 1;
+    } else {
+        trigger->state = 3;
+    }
+}
 
 /* Arm the area event when the player is near its target and presses the required input. */
 s32 func_80138E64(X01Trigger *trigger) {
@@ -1346,9 +1560,46 @@ void func_80139404(Obj *obj) {
     obj->unk4 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80139410);
+extern u8 D_8009C362, D_8009C41A;
 
-extern u8 D_8009C213;
+/* Spawn the trigger target and link a second object to it in modes 1 and 2. */
+void func_80139410(X01Trigger *trigger) {
+    Obj *target;
+    Obj *partner;
+
+    if (!D_8009C362 && !D_8009C41A && D_8009C213 && D_8009C213 != 0xFF && D_8009C213 < 3) {
+        target = func_80018354();
+        if (target) {
+            target->unk0 = 1;
+            target->unk2 = 0x16;
+            target->unkA = 2;
+            target->x.h.i = 2765;
+            target->unk2E = 0;
+            target->unk3 = 0;
+            target->unkC = 0;
+            target->y.h.i = -266;
+            target->z.h.i = 0;
+            trigger->target = target;
+        }
+        partner = func_80018354();
+        if (partner) {
+            partner->unk0 = 1;
+            partner->unk2 = 0x17;
+            partner->unkA = 2;
+            partner->x.h.i = 2472;
+            partner->unk2E = 0;
+            partner->unk3 = 0;
+            partner->unkC = 0;
+            partner->y.h.i = -512;
+            partner->z.h.i = 0;
+            trigger->partner = partner;
+            partner->unk90 = target;
+        }
+        trigger->state = 1;
+    } else {
+        trigger->state = 3;
+    }
+}
 
 /* Enable the area event when the player is in range and presses the required input. */
 s32 func_8013952C(Obj *obj) {

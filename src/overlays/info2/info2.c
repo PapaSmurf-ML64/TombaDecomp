@@ -2083,7 +2083,7 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FB1C0);
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FB468);
 
 extern Obj *D_8009E648;
-extern u8 D_800A539C, D_800A539D, D_800A539E, D_8009C113;
+extern u8 D_800A539C, D_800A539D, D_800A539E;
 extern u8 D_8009BCA6, D_800A5444, D_8009C306;
 
 /* Run the dialogue, advance the progress counters, and restore player control. */
