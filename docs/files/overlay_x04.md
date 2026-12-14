@@ -74,10 +74,26 @@ Area overlay. Its own code is in `src/overlays/x04/x04.c`; the code shared by al
 | `func_8012D6FC` | Select an event substate from the player position and progress flags. |
 | `func_8012DAD8` | Spawn a child when the progress flag is set, then advance the spawner. |
 | `func_801244F8` | Animate the object, spawn a child at its position, and release it. |
+| `func_8011BDD0` | Run a timed transition and activate two linked objects. |
+| `func_8011E254` | Set the contact reaction according to the object mode and hit result. |
+| `func_801246D0` | Start animation 10 and choose the next action after 112 updates. |
+| `func_80124804` | Restart the animation every 46 updates until the 138-update timer expires. |
+| `func_80124958` | Restart animation 11 every 46 updates and play its cue when enabled. |
+| `func_801287D4`, `func_8012EDFC` | Initialize, update or release the actor. |
+| `func_8012B9C8`, `func_8012BB34` | Run event 6 or 13 on contact, then restore the player. |
+| `func_8012CA38` | Spawn objects and check progress flags for linked children with `unkBA == 1`. |
+| `func_8012CD10` | Spawn the second list when `D_8009C18C` equals 1. |
+| `func_8012CFA4` | Spawn the third list when `D_8009C113` is set and `D_8009C333` is clear. |
 
 All other functions in this file are still `INCLUDE_ASM`.
 
 ## Child allocation and parent state
+
+`func_8012CA38`, `func_8012CD10` and `func_8012CFA4` use 28-byte
+spawn records. The first halfword of 255 ends a list. Bit 7 selects
+the type 0x1A allocation pool. With that bit clear the child receives
+type 0x32, the extended fields and a parent pointer. In `func_8012CA38`
+the progress check reads the child even if that allocation failed.
 
 - `func_801244F8` updates the parent in state 2 and requires `unk1`
   before dispatching its child-spawn substate. In substate 2 it tries
