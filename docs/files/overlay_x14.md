@@ -66,6 +66,8 @@ table shares the start of the module's read-only section with the label
 | `func_80118960` | Initialize, update, or release the object according to its state. |
 | `func_801189F4` | Reflect the direction at the screen margins and play a sound. |
 | `func_80119D30` | Turn the model and calculate an offset from the player’s distance and angle. |
+| `func_8011D894` | Select an action by elapsed time, face the camera and dispatch the area handler. |
+| `func_8011E824` | Initialize the event and dispatch the active and hit reaction states. |
 | `func_8011E55C` | Run a timed area event and restore the animation after it finishes. |
 | `func_801197E8` | Move vertically between two limits selected by area. |
 | `func_8011BCE0` | Check the game state flag before applying the directional hit reaction. |
@@ -181,7 +183,9 @@ The second label in each pair falls inside the enclosing routine. Refresh existi
 | `func_80117894` | 5/135 | The model pointer store moves ahead of the rotation resets. |
 | `func_80118D9C` | 9/67 | Angle registers and the rotation load differ. |
 | `func_8011A38C` | 34/74 | Camera offset registers and initialization order differ. |
-| `func_8011D894` | 5/135 | The compiler loads the area and state before storing the angle. |
+| `func_8011A4B4` | 33/195 | The loads of the area offsets and the position updates are scheduled differently. |
+| `func_8011D534` | 3/216 | The random action assignment uses a different register, as in `func_8011CE54`. |
+| `func_8011DE4C` | 5/210 | Case 5 appears to read a pointer before assigning it. The closest draft also schedules the hit setup differently. Initializing the pointer to the player changes the function size. |
 | `func_8011CE54` | 3/83 | The random action assignment uses a different register. |
 | `func_8011C47C` | 2/105 | The case 2 check uses a different register for the second object’s flags. |
 | `func_8012225C` | 4/34 | Child pointer copy and allocation branch scheduling. |

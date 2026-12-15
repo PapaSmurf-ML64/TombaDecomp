@@ -6,6 +6,19 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80119FA8` | Run the event timer and restore the player's movement state. |
+| `func_8011A424` | Animate the enlarged sprite until its timer expires or it leaves view. |
+| `func_8011A638` | Read the palette by subtype and decode the scale and angle from one byte. |
+| `func_8011A800` | Open a message and clear the event flags once it finishes. |
+| `func_8011A92C` | Place the indexed message according to the player's screen position. |
+| `func_8011AA30` | Select message zero for the first stage and the indexed message otherwise. |
+| `func_8011D080` | Position a child and dispatch the subtype update. |
+| `func_8011D1D4` | Place a child along the rotation and update the bounds. |
+| `func_8011D2B0` | Offset the child horizontally and apply the vertical oscillation. |
+| `func_8011D378` | Project the signed distance two steps ahead of the current rotation. |
+| `func_8011D43C` | Project the signed distance at the current rotation and update the bounds. |
+| `func_8011D500` | Turn inside the trigger region and reset when the event flag is set. |
+| `func_8011E958` | Initialize the sprite, then rotate and lower it before release. |
 | `func_80133A04` | Move the sprite through a short jump, then repeat longer jumps after each landing. |
 | `func_80133CC4` | Jump when the player approaches, then move to the event position and set the progress flag. |
 | `func_80133F64` | Initialize the type-0x15 sprite and dispatch its approach, animations and jumps. |

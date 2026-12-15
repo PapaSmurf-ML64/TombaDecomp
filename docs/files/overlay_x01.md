@@ -6,6 +6,13 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80138C4C` | Initialize the variant and select an interaction handler from progress. |
+| `func_801397E8` | Spawn a trigger target at one of two positions, activating the trigger on success. |
+| `func_80139C04` | Move the player to the event position and wait for the message to close. |
+| `func_8013A248` | Turn the player and target toward each other and request an area reload after the message. |
+| `func_8013A42C` | Open a message and reset the target when the message closes. |
+| `func_8013B180` | Arm a spawn delay at 32-unit intervals and track up to two children. |
+| `func_8013B360` | Spawn up to two objects with randomized delays and positions. |
 | `func_8012BC24` | Wait for 90 animation ticks and return to state 8. |
 | `func_8012BD40` | Launch and spin under gravity. |
 | `func_8012F284` | Choose between waiting and walking using the eight entries at `func_801155A8`, a data label in the preceding routine’s rodata. |

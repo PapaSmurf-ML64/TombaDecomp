@@ -8,6 +8,15 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 
 | Function | What it does |
 |---|---|
+| `func_8012ABE0` | Save the palette and alternate it with the next four rows twelve times. |
+| `func_8012AD64` | Run dialogues 4 through 7 and move out and back between messages. |
+| `func_8012B244` | Run dialogues 8 through 10 and record the second stage of the event. |
+| `func_8012B540` | Move between dialogues 38 through 40, then mark the third event stage. |
+| `func_8012BA0C` | Apply the player's horizontal velocity and select the next dialogue sequence. |
+| `func_8012BBC0` | Animate the floating object, update its palette and dispatch dialogue sequences. |
+| `func_8012C520` | Periodically spawn an object near the camera until the event count reaches thirty. |
+| `func_8012C6D8` | Spawn both kinds of event objects from the list and link type 0x32 to the parent. |
+| `func_8012C998` | Move the player left, then drop and return control. |
 | `func_80115E58` | Append visible model parts and cycle the palette in areas one and five. |
 | `func_801166B4` | Select the active subtypes and finish the texture animation on its even frame. |
 | `func_80116C78` | Animate the six digits and the trailing display element, then release the slot. |
@@ -196,6 +205,9 @@ The former split at `func_8012E0A4` interrupted the state dispatch in
 with `python3 tools/sync_overlay_src.py x10`.
 
 ## Remaining register and branch differences
+
+`func_8012C2EC` differs in 22 of 124 words. GCC keeps camera X in a
+register while writing the child position instead of loading it again.
 
 `func_8011687C` differs in 138 of 255 words. GCC assigns different
 registers to the packed texture coordinates in four polygon loops.

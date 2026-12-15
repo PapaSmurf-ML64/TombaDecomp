@@ -1,10 +1,87 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_80119FA8);
+extern u8 D_8009C116;
+
+/* Count down the event and restore the player's movement state. */
+void func_80119FA8(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+    case 2:
+    case 3:
+    case 4:
+        break;
+    case 1:
+        switch (obj->unk6) {
+        case 0:
+            obj->unk20 = 240;
+            obj->unk6++;
+            /* fall through */
+        case 1:
+            obj->unk34++;
+            if (--obj->unk20 == 0) {
+                u8 *state;
+
+                obj->unk5 = 2;
+                obj->unk6 = 0;
+                state = &D_800A539C;
+                if (*state != 1) {
+                    D_800A53C6 = 0;
+                    *state = 1;
+                    D_800A539D = 0;
+                    D_800A539E = 0;
+                    D_8009BCA7 = 0;
+                }
+            }
+            break;
+        }
+        break;
+    case 5:
+        if (D_8009C116 == 255 && D_800A53AE >= -199 && D_800A5398.unk69 && D_800A539C != 1) {
+            obj->unk5 = 1;
+            obj->unk6 = 0;
+        }
+        break;
+    case 6:
+        obj->unk34 = 84;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_8011A0E8);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_8011A424);
+extern void *D_8013A464;
+
+/* Animate the enlarged sprite until its timer expires or it leaves view. */
+void func_8011A424(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unkA = 1;
+        obj->unk64 = 0x1400;
+        obj->unk2E = 1;
+        obj->unkD = 0;
+        obj->unk1E = 12;
+        obj->unk3C = D_1F8002D4[0];
+        obj->unkF = 0;
+        obj->unk24 = D_8013A464;
+        func_800229FC(obj);
+        obj->unk20 = 60;
+        break;
+    case 1:
+        if (func_80022E44(obj)) {
+            func_80022A50(obj);
+            if (--obj->unk20 == -1) obj->unk4 = 3;
+        } else {
+            obj->unk4 = 3;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 extern void *D_8013A478;
 
@@ -54,13 +131,116 @@ void func_8011A530(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_8011A638);
+extern s16 D_801379D4[], D_801379DC[], D_801379E4[];
+extern void **D_801379C4[];
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_8011A800);
+/* Decode the subtype palette, scale and angle, then update its display. */
+void func_8011A638(Obj *obj) {
+    u8 scale, angle;
+    s32 offset;
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_8011A92C);
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unk1E = 7;
+        obj->unkD = 0;
+        if (D_801379DC[obj->unk3]) {
+            obj->unkD = 1;
+            obj->unk8 = GetClut(D_801379D4[obj->unk3], D_801379DC[obj->unk3] + obj->unkC);
+        }
+        obj->unk3C = D_1F8002D4[4];
+        obj->unk24 = *D_801379C4[obj->unk3];
+        /* Volatile stores keep the scale adjustment in each branch. */
+        scale = *(u8 *)&obj->unk6C >> 4;
+        if (scale < 12) {
+            obj->unk64 = 4096 + (scale << 10);
+            *(volatile s16 *)&obj->unk74 = (u8)scale;
+        } else {
+            obj->unk64 = 4096 - ((scale - 11) << 9);
+            *(volatile s16 *)&obj->unk74 = -((scale - 11) >> 1);
+        }
+        angle = *(u8 *)&obj->unk6C & 15;
+        if (angle < 8) obj->unk8C = angle << 2;
+        else obj->unk8C = (-((angle - 7) << 5) / 8) & 255;
+        break;
+    case 1:
+        offset = obj->unk74 << 5;
+        func_80022C08(obj, (s16)(D_801379E4[obj->unk3] + offset));
+        break;
+    case 2:
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_8011AA30);
+/* Open the event message, wait for it to finish and release the task. */
+void func_8011A800(Obj *obj) {
+    Obj **message = (Obj **)&obj->unk1C;
+
+    switch (obj->unk5) {
+    case 0:
+        if (obj->unk1) obj->unk5++;
+        else obj->unk5 = 2;
+        break;
+    case 1:
+        if (!D_8009BC98[3]) {
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_8009C618 = 0;
+            obj->unk5++;
+        }
+        break;
+    case 2:
+        obj->unk5++;
+        *message = func_80030734(10, 0, 100, 236);
+        break;
+    case 3:
+        if ((*message)->unk4 == 2) {
+            (*message)->unk4 = 3;
+            D_8009BCA7 = 0;
+            D_8009BCA6 = 0;
+            D_8009BCAA = 0;
+            func_8001891C((s32 *)obj);
+        }
+        break;
+    }
+}
+
+extern s16 D_801379EC[];
+
+static inline void x00_ShowMessage(Obj *obj, s32 first) {
+    switch (obj->unk5) {
+    case 0:
+        obj->unk5++;
+        if (D_1F80016A > D_1F800176 + 160) obj->x.h.i = 80;
+        else obj->x.h.i = 240;
+        if (D_1F80016E > D_1F80017A[0] - 120) obj->y.h.i = 120;
+        else obj->y.h.i = 216;
+        obj->unk90 = func_80030734(9, first ? 0 : D_801379EC[D_8009E744], obj->x.h.i, obj->y.h.i);
+        break;
+    case 1:
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            D_8009BCA7 = 0;
+            D_8009BCA6 = 0;
+            func_80018780(obj);
+        }
+        break;
+    }
+}
+
+/* Display the indexed message on the side away from the player. */
+void func_8011A92C(Obj *obj) {
+    x00_ShowMessage(obj, 0);
+}
+
+/* Use message zero for the first event stage, otherwise use the indexed message. */
+void func_8011AA30(Obj *obj) {
+    if (D_8009C36D == 1) x00_ShowMessage(obj, 1);
+    else func_8011A92C(obj);
+}
 
 extern void *D_8013A4B0[];
 
@@ -257,18 +437,133 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_8011C9C0);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_8011CD28);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_8011D080);
+/* Separate signed shifts and the repeated store preserve the extent calculation. */
+static inline void x00_ProjectionBounds(Obj *obj, s32 x, s32 y) {
+    obj->unk6E = x < 0 ? -x >> 16 : x >> 16;
+    obj->unk6C = obj->unk6E = obj->unk6E;
+    obj->unk72 = obj->unk7C + (y < 0 ? -y >> 16 : y >> 16);
+}
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_8011D1D4);
+/* Place the child along the rotation and update the bounds. */
+static inline void x00_PositionChild(Obj *obj) {
+    Obj *child;
+    s32 x, y;
+    s8 distance;
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_8011D2B0);
+    obj->unk8C = (128 - obj->unk2E) << 4;
+    distance = obj->unkA5;
+    y = (distance * D_8007D788[obj->unk2E]) << 4;
+    x = (distance * D_8007DB88[obj->unk2E]) << 4;
+    child = obj->unk94;
+    child->y.w = obj->y.w + y + (obj->unk7E << 16);
+    obj->unk34 = child->y.h.i;
+    child->x.w = obj->x.w + x;
+    obj->unk30 = child->x.h.i;
+    x00_ProjectionBounds(obj, x, y);
+}
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_8011D378);
+void func_8011CD28(Obj *obj);
+void func_8011C9C0(Obj *obj);
+void func_8011C650(Obj *obj);
 
-/* NONMATCHING notes: GCC combines the shifts for the horizontal extent (18/49 words differ). */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_8011D43C);
+/* Position the child before dispatching the subtype update. */
+void func_8011D080(Obj *obj) {
+    x00_PositionChild(obj);
+    switch (obj->unk3) {
+    case 0:
+        func_8011CD28(obj);
+        break;
+    case 1:
+        func_8011C9C0(obj);
+        break;
+    case 2:
+        func_8011C650(obj);
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_8011D500);
+/* Position the child and update the bounds. */
+void func_8011D1D4(Obj *obj) {
+    x00_PositionChild(obj);
+}
+
+/* Apply the horizontal offset and vertical oscillation to the child. */
+void func_8011D2B0(Obj *obj) {
+    Obj *child;
+    s32 x, y;
+    s8 distance;
+
+    obj->unk8C = (128 - obj->unk2E) << 4;
+    distance = obj->unkA5;
+    y = (distance * D_8007D788[obj->unk2E + 12]) << 4;
+    x = distance << 16;
+    child = obj->unk94;
+    child->y.w = obj->y.w + y + (obj->unk7E << 16);
+    obj->unk34 = child->y.h.i;
+    child->x.w = obj->x.w + x;
+    obj->unk30 = child->x.h.i;
+    x00_ProjectionBounds(obj, x, y);
+}
+
+/* Project the signed distance two steps ahead of the rotation and update the bounds. */
+void func_8011D378(Obj *obj) {
+    s32 x, y;
+    s8 distance;
+
+    obj->unk8C = (128 - obj->unk2E) << 4;
+    distance = obj->unkA5;
+    y = (distance * D_8007D788[obj->unk2E + 2]) << 4;
+    x = (distance * D_8007DB88[obj->unk2E + 2]) << 4;
+    obj->unk34 = (obj->y.w + y) >> 16;
+    obj->unk30 = (obj->x.w + x) >> 16;
+    x00_ProjectionBounds(obj, x, y);
+}
+
+/* Project the signed distance along the rotation and update the bounds. */
+void func_8011D43C(Obj *obj) {
+    s32 x, y;
+    s8 distance;
+
+    obj->unk8C = (128 - obj->unk2E) << 4;
+    distance = obj->unkA5;
+    y = (distance * D_8007D788[obj->unk2E]) << 4;
+    x = (distance * D_8007DB88[obj->unk2E]) << 4;
+    obj->unk34 = (obj->y.w + y) >> 16;
+    obj->unk30 = (obj->x.w + x) >> 16;
+    x00_ProjectionBounds(obj, x, y);
+}
+
+/* Turn within the trigger region and reset once the event flag is set. */
+void func_8011D500(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        if ((u32)((u16)D_1F80016A - 1024) < 24 &&
+            (u16)(obj->y.h.i - D_1F80016E + 48) <= 96 &&
+            D_800A543A != 1) {
+            if (D_800A543A == 2) {
+                obj->unk88 = 0;
+                obj->unk6++;
+            } else if (!D_8009BCA2 && D_8009C618 < 3 && D_1F800172 > 0) {
+                obj->unk6 = 3;
+                obj->unk88 = 0xA00;
+            }
+        }
+        break;
+    case 1:
+        obj->unk88 = (obj->unk88 - 32) & 0xFFF;
+        if (obj->unk88 <= 0xA00) obj->unk6++;
+        break;
+    case 2:
+        break;
+    case 3:
+        obj->unk88 = (obj->unk88 + 32) & 0xFFF;
+        if (!obj->unk88) obj->unk6++;
+        break;
+    case 4:
+        if (D_8009BCA2) obj->unk6 = 0;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_8011D65C);
 
@@ -284,34 +579,27 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_8011E5D8);
 extern volatile u8 D_800A53A7;
 
 /* Set subtype-zero bounds and align the sprite with the player. */
-void func_8011E850(Obj *obj) {
-    /* Reuse v0 for initialization constants and the player layer. */
-    register s32 value __asm__("$2");
+inline void func_8011E850(Obj *obj) {
+    u8 layer;
 
-    if (obj->unk3 != 0) {
-        return;
-    }
-    value = 0x58;
-    obj->unk6C = value;
-    value = 0x60;
-    obj->unk6E = value;
-    value = 4;
-    obj->unk70 = value;
-    value = 8;
-    obj->unk72 = value;
-    value = 0x11;
-    obj->unkA = value;
-    value = D_800A53A7;
+    if (obj->unk3 != 0) return;
+    /* Scalar bounds and volatile clears preserve the player layer load order. */
+    *(s16 *)((u8 *)obj + 0x6C) = 88;
+    *(s16 *)((u8 *)obj + 0x6E) = 96;
+    *(s16 *)((u8 *)obj + 0x70) = 4;
+    *(s16 *)((u8 *)obj + 0x72) = 8;
+    *(u8 *)((u8 *)obj + 0xA) = 17;
+    layer = D_800A53A7;
     *(volatile s32 *)&obj->unk84 = 0;
     *(volatile s32 *)&obj->unk88 = 0;
     *(volatile s32 *)&obj->unk8C = 0;
-    obj->unkF = value + 1;
+    *(s8 *)((u8 *)obj + 0xF) = layer + 1;
     obj->unk44->h.i = D_800A53DC[1];
     obj->unk4++;
 }
 
 /* Start a 128-tick rotation and descent when the player enters substate 5. */
-void func_8011E8D0(Obj *obj) {
+inline void func_8011E8D0(Obj *obj) {
     switch (obj->unk5) {
     case 0:
         if (D_800A5398.unk5 == 5) {
@@ -330,7 +618,24 @@ void func_8011E8D0(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_8011E958);
+/* Initialize the sprite, then rotate and lower it before release. */
+void func_8011E958(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_8011E850(obj);
+        break;
+    case 1:
+        func_80022C08(obj, 90);
+        func_8011E8D0(obj);
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 extern void *D_8013A494, *D_8013A498;
 extern u8 D_800A5401;
