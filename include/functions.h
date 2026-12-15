@@ -98,6 +98,7 @@ void func_80023840(s32 n, u32 *a);
 s16 func_80043AB0(u8 *a0, s16 a1, s16 a2, s32 a3);
 void func_80042104(u8 *, s16 *, s16, s16, u8 *);
 s32 func_80042F20(Obj *);
+void func_80042FE4(Obj *);
 s16 func_80045310(Obj *, s32, s32);
 s32 func_80045780(s32, s32, s32);
 s16 func_80043D2C(u8 *, s32, s32);
