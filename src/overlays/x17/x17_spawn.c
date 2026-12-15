@@ -176,14 +176,247 @@ void func_80117FBC(Obj *parent) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17_spawn", func_801181F0);
+extern u8 D_80010974[];
+extern u8 D_8009C159;
+extern u8 D_8001F1C0[];
+void func_8001F158(s16);
+void func_8011740C(Obj *obj, u16 animation, s16 frame);
+
+/* Sequence the player movement, movie and two actors' interactions. */
+void func_801181F0(Obj *obj) {
+    Obj *first = D_8009E640[0];
+    Obj *second = D_8009E640[1];
+    SPos pos;
+
+    switch (obj->unk6) {
+    case 0:
+        if (!D_8009C1A2 && D_8009BCA2) {
+            D_8009BCA0.unk7 = 1;
+            D_8009BCA0.unkA = 1;
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 100;
+            D_800A5398.unk6 = 0;
+            D_800A5398.unk24 = D_80010974;
+            func_800229FC(&D_800A5398);
+            obj->unk6++;
+        }
+        break;
+    case 1:
+        D_800A5398.unk40->w -= 0x12800;
+        if (D_800A5398.unk40->h.i < 74) {
+            func_800EDDDC(&D_800A5398, 0, 0);
+            obj->unk8 = 20;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        if (--obj->unk8 <= 0) {
+            D_800A5398.unk2E = 1;
+            D_8009B698[9] = 5;
+            D_800A5398.unk9C = 1;
+            D_800A5398.unk4 = 6;
+            D_800A5398.unk69 = 0;
+            D_800A5398.unkB2 = 0;
+            D_800A5398.unk80 = 0;
+            D_800A5398.unk82 = 0;
+            D_800A5398.unk7C = 0;
+            D_800A5398.unk7E = 0;
+            D_800A5398.unk5 = 4;
+            D_800A5398.unk6 = 0;
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        if (D_800A5398.unk69) {
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 100;
+            D_800A5398.unk6 = 0;
+            func_800EDDDC(&D_800A5398, 0, 0);
+            obj->unk8 = 30;
+            obj->unk6++;
+        }
+        break;
+    case 4:
+        if (--obj->unk8 <= 0) {
+            D_800A5398.unk2E = 0;
+            D_800A5398.unk24 = D_80010974;
+            func_800229FC(&D_800A5398);
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 100;
+            D_800A5398.unk6 = 0;
+            obj->unk6++;
+        }
+        break;
+    case 5:
+        D_800A5398.unk40->w += 0x12800;
+        if (D_800A5398.unk40->h.i > 120) {
+            func_800EDDDC(&D_800A5398, 0, 0);
+            obj->unk8 = 30;
+            obj->unk6++;
+        }
+        break;
+    case 6:
+        if (--obj->unk8 <= 0) {
+            obj->unk6 = 10;
+        }
+        break;
+    case 10:
+        func_8001F158(11);
+        D_800A5398.unk4 = 5;
+        D_800A5398.unk5 = 98;
+        D_8009BCA0.unk7 = 1;
+        D_8009BCA0.unk3D = 3;
+        obj->unk6++;
+        break;
+    case 11:
+        if (D_8009BCA0.unk3D == 1) {
+            D_1F8001CC = 1;
+            D_1F8001CD = 12;
+            D_1F8001C6 = 2;
+            func_80020C00(0);
+            func_80017154(1, D_8001F1C0);
+            obj->unk6++;
+        }
+        break;
+    case 12:
+        D_8009BCA0.unk3D = 4;
+        func_8002065C();
+        D_8009C159 = 0xFF;
+        obj->unk6++;
+        /* fall through */
+    case 13:
+        if (!D_8009BCA0.unk3D) {
+            obj->unk8 = 300;
+            func_8001E31C(0x49, 0);
+            obj->unk6++;
+        }
+        break;
+    case 14:
+        if (--obj->unk8 <= 0) {
+            obj->unk8 = 1;
+            obj->unk6 = 15;
+        }
+        break;
+    case 15:
+        if (--obj->unk8 <= 0) {
+            func_8011740C(first, 1, 0);
+            func_8011740C(second, 1, 0);
+            first->unk5 = 0;
+            second->unk5 = 0;
+            obj->unk8 = first->unk40->h.i - 192;
+            obj->unk6++;
+        }
+        break;
+    case 16:
+        first->unk40->h.i--;
+        second->unk40->h.i--;
+        if (--obj->unk8 <= 0) {
+            func_8011740C(first, 0, 0);
+            func_8011740C(second, 0, 0);
+            obj->unk8 = 80;
+            obj->unk6++;
+        }
+        break;
+    case 17:
+        if (--obj->unk8 <= 0) {
+            func_8011740C(first, 1, 0);
+            obj->unk8 = 16;
+            obj->unk6++;
+        }
+        break;
+    case 18:
+        first->unk40->h.i--;
+        if (--obj->unk8 <= 0) {
+            func_8011740C(first, 0, 0);
+            obj->unk8 = 30;
+            obj->unk6++;
+        }
+        break;
+    case 19:
+        if (--obj->unk8 <= 0) {
+            obj->unk6++;
+        }
+        break;
+    case 20:
+        pos = *(SPos *)&first->x;
+        first->unk90 = func_800307AC(2, 0x20, &pos);
+        func_8011740C(first, 2, 0);
+        obj->unk6++;
+        break;
+    case 21:
+        if (first->unk90->unk4 == 2) {
+            first->unk90->unk4 = 3;
+            pos = *(SPos *)&first->x;
+            first->unk90 = func_800307AC(2, 0x23, &pos);
+            obj->unk6++;
+        }
+        break;
+    case 22:
+        if (first->unk90->unk4 == 2) {
+            first->unk90->unk4 = 3;
+            func_8001E220(0x76, 0, 0);
+            func_8011740C(first, 0, 0);
+            obj->unk8 = 300;
+            obj->unk6++;
+        }
+        break;
+    case 23:
+        if (--obj->unk8 <= 0) {
+            pos = *(SPos *)&second->x;
+            second->unk90 = func_800307AC(2, 0x26, &pos);
+            func_8011740C(second, 2, 0);
+            obj->unk6++;
+        }
+        break;
+    case 24:
+        if (second->unk90->unk4 == 2) {
+            second->unk90->unk4 = 3;
+            func_80029788(0x9B, 1, 1);
+            func_8011740C(second, 0, 0);
+            obj->unk8 = 120;
+            obj->unk6++;
+        }
+        break;
+    case 25:
+        if (--obj->unk8 <= 0) {
+            pos = *(SPos *)&second->x;
+            second->unk90 = func_800307AC(2, 0x27, &pos);
+            func_8011740C(second, 2, 0);
+            obj->unk6++;
+        }
+        break;
+    case 26:
+        if (second->unk90->unk4 == 2) {
+            second->unk90->unk4 = 3;
+            func_8001E220(0x96, 0, 0);
+            func_8011740C(second, 0, 0);
+            obj->unk8 = 300;
+            obj->unk6 = 99;
+        }
+        break;
+    case 99:
+        if (--obj->unk8 <= 0) {
+            D_1F8001C6 = 0;
+            D_8009BCA0.unk6 = 0;
+            D_8009BCA0.unk7 = 0;
+            D_8009BCA0.unkA = 0;
+            first->unk5 = 1;
+            second->unk5 = 1;
+            D_800A5398.unk4 = 1;
+            D_800A5398.unk2E = 0;
+            D_800A5398.unkB2 = 0;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            obj->unk4 = 3;
+        }
+        break;
+    }
+}
 
 /* Set the object's state to 3. */
 void func_80118A90(Obj *obj) {
     obj->unk4 = 3;
 }
-
-void func_801181F0(Obj *obj);
 
 /* Manage the object list through initialization, update and release. */
 void func_80118A9C(Obj *obj) {
