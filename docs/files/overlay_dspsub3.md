@@ -19,9 +19,38 @@ context `D3Ctx`: unk12 column, unk16 row, unk48[] table pointers).
 | func_800EA180 | matched | Draw current and total page numbers and fixed icons. |
 | func_800EA3A0 | matched | Draw the slot icon and the hundreds and tens places of a percentage. |
 | func_800EA54C | asm | Draw frame parts. The layer calculation moves outside the loop, with 73/125 words differing. |
+| func_800E9148 | matched | Select the menu frame list and highlight the cursor row. |
+| func_800E9600 | matched | Draw eight-entry pages and mark the selected row with a translucent tile. |
+| func_800E9F00 | matched | Draw names and optional two-digit counts. |
+| func_800EA740 | matched | Build textured quads for the current frame. |
+| func_800EC7AC | matched | Reserve a text list and find the initial command. |
+| func_800ECED8 | matched | Initialize the menu, apply directional repeat and update its state. |
+| func_800ED0B8 | matched | Draw page numbers, arrows and background frames. |
 | others | asm | not attempted |
 
 ## Menu display
+
+The main dispatcher `func_8001BF90` selects this overlay for mode 7.
+It calls `func_800ECED8` first and `func_800ED0B8` on a zero result.
+The update initializes the context in state 0 and falls through to
+state 1. Holding the same direction for 32 updates starts repeats
+at four-update intervals.
+
+`func_800ED0B8` passes the context to `func_800E9148`. Its frame list
+selection requires mode 0, 1, 2, 3 or 7. A record with X equal to −2
+selects a separate pair of textured frames drawn by `func_800EA740`.
+For each part, that routine copies a 40-byte quad from scratchpad
+and links it to the requested layer. The low seven palette bits select
+whether to use the override or the part's palette.
+
+`func_800E9F00` draws up to eight names. A high flag bit enables
+the associated count. It omits the tens digit for values below ten.
+`func_800E9600` draws a different eight-entry list with a translucent
+green tile behind the selection.
+
+`func_800EC7AC` uses the first available list in `D_800A39B0` and
+sets up the fixed text object at `D_800FFD88`. It returns a null
+pointer when all four lists are in use.
 
 `func_800EA180` walks the records at `D_800FFA6C` until X is −1.
 Indices −1 and −2 select the tens and units of the page index plus one.
