@@ -6,6 +6,7 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 |---|---|---|
 | `func_80118C2C` | Set up the sprite by subtype and animate it relative to the camera. | matched |
 | `func_8011A01C` | Load subtype bounds, save the initial position and update the object's range. | matched |
+| `func_8011B65C` | Wait for the trigger, start or stop the event music by play time, then lock player control for a while. | matched |
 | `func_8011B7E4` | Rotate, rise or wait according to one of six motion modes. | matched |
 | `func_8011BC94` | Run a timed transition and activate two linked objects at full scale. | matched |
 | `func_8011BE24` | Start the stage 14 area 5 transition on player contact. | matched |
@@ -94,6 +95,7 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_8011F710` | Link the objects and trigger the contact effect when the progress flag permits. | matched |
 | `func_80120778` | Select the collision stream and probe using the supplied mode and flag. | matched |
 | `func_8011C678` | Clear the event flag and trigger the positional effect when enabled. | matched |
+| `func_8011D1A8` | Ride with the carrier object: reset the ride state on entry, then leave on button presses. | matched |
 | `func_8011D3A8` | Play the cue, set the animation and rotation, and advance the substate. | matched |
 | `func_80129A54` | Initialize, update, close, or release the object according to its state. | matched |
 | `func_8011FEE4` | Apply the contact reaction and restore the player on a marked hit. | matched |

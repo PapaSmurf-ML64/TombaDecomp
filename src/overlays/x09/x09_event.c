@@ -5,7 +5,52 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011AE5C);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011B328);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011B65C);
+extern u8 D_8009C11C;
+
+/* Wait for the trigger, play or stop the event music by play time, then lock player control for a while. */
+void func_8011B65C(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        if (obj->unk69 == 1 && D_800A543A == 1) {
+            obj->unk5++;
+        }
+        break;
+    case 1:
+        if ((u32)D_8009BCD4 <= 0x249EF) {
+            if (D_8009C11C == 0) {
+                func_8001E220(0x10, 0, 0);
+                obj->unk5++;
+            } else {
+                obj->unk5--;
+            }
+        } else if (D_8009C11C != 0xFF) {
+            func_8001E31C(0x10, 0);
+            obj->unk5++;
+        } else {
+            obj->unk4 = 2;
+            obj->unk5 = 0;
+        }
+        break;
+    case 2:
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        D_8009BCA6 = 1;
+        obj->unk20 = 360;
+        obj->unk5++;
+        break;
+    case 3:
+        if (--obj->unk20 == -1) {
+            obj->unk5++;
+        }
+        break;
+    case 4:
+        D_8009BCA7 = 0;
+        D_8009BCAA = 0;
+        D_8009BCA6 = 0;
+        obj->unk5 = 1;
+        break;
+    }
+}
 
 /* Rotate, rise or wait until the selected motion reaches its endpoint. */
 void func_8011B7E4(Obj *obj) {
@@ -407,7 +452,68 @@ void func_8011C9C4(Obj *obj, s32 unused, s32 angle) {
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011CB24);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011D1A8);
+void func_800EE50C(Obj *obj);
+
+/* Ride along with the carrier object: on entry reset the ride state, then leave on button presses. */
+void func_8011D1A8(Obj *obj) {
+    u8 *state;
+    u8 *again;
+
+    obj->unk40->h.i += D_8009E454->unk7C;
+    obj->y.h.i += D_8009E454->unk7E;
+    switch (obj->unk6) {
+    case 0:
+        state = D_8009B698;
+        obj->unkB6 = 0;
+        state[8] = 0;
+        /* The original reloads the pointer after the byte store. */
+        again = D_8009B698;
+        *(s16 *)(state + 14) = 0;
+        *(s16 *)(state + 2) = 0;
+        again[9] = 0;
+        *(s16 *)(D_8009B698 + 12) = 0;
+        *(u16 *)(D_8009B698 + 40) = 0xFFFF;
+        *(u16 *)(D_8009B698 + 42) = 0xFFFF;
+        obj->unk80 = 0;
+        obj->unk82 = 0;
+        obj->unkB0 = 0;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        /* The original rewrites x unchanged here. */
+        obj->unk40->h.i = obj->unk40->h.i;
+        obj->y.h.i += 4;
+        func_800EE1F0(obj);
+        func_800200EC(4, 0x7F);
+        func_800EDEBC(obj, 7);
+        obj->unk6++;
+    case 1:
+        func_80022A50(obj);
+        if (D_1F8001FC & D_1F8003C6) {
+            D_8009B698[9] = 0;
+            obj->unk4 = 1;
+            obj->unk5 = 0x27;
+            obj->unk6 = 0;
+            obj->y.h.i += 16;
+        }
+        if (D_1F8001FC & 0x10) {
+            D_8009B698[9] = 0;
+            obj->unk4 = 1;
+            obj->unk5 = 0x27;
+            obj->unk6 = 0;
+            obj->y.h.i += 16;
+        }
+        if (D_1F8001FC & 0x40) {
+            D_8009B698[9] = 0;
+            obj->unk9E = 6;
+            obj->unk5 = 0x25;
+            obj->unk6 = 0;
+            obj->y.h.i += 9;
+        }
+        break;
+    }
+    func_800EE50C(obj);
+}
 
 extern u8 D_80010DB0[];
 
