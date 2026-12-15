@@ -18,7 +18,10 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 | `func_80116800` | Append visible model columns for area IDs 0–4. Area 2 can append two extra ranges before the main range. |
 | `func_80116F24` | Reset the bounds, scale the table angle toward zero, or release the object. |
 | `func_80117130` | Initialize bounds and either accelerate vertically or follow the parent by subtype. |
+| `func_801172E8` | Animate six digits and a trailing element, then release the display slot. |
+| `func_8011767C` | Allocate a display slot and set up the visible digits and palette. |
 | `func_80117A74` | Start a delayed sprite and set up four vertices for subtype 2. |
+| `func_80117BBC` | Move along the selected heading and blink during the final 30 ticks. |
 | `func_80117CE8` | Spawn up to 32 objects in pairs around the supplied point. |
 | `func_80117E10` | Set the sprite scale and rotation from the packed parameter byte. |
 | `func_80118AA0` | Try spawning a type 0x31 object on alternate ticks and report when the counter reaches 90. |
@@ -61,6 +64,8 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 | `func_801170C0` | Position the object relative to its parent. Proposed name: `x01_PlaceRelativeToParent`. |
 | `func_8011EDF8` | Dispatch substates 1 and 2 while the object flag is set. |
 | `func_8011710C` | Set the object’s two pairs of bounds. |
+| `func_80117F6C` | Select the palette and sprite and decode its packed scale and rotation. |
+| `func_801180F8` | Spawn falling sprites with varying speeds and lifetimes. |
 | `func_80118534` | Spawn a type 0x1F object and start its lifetime timer. Proposed name: `x01_SpawnType1F`. |
 | `func_801186AC` | Spawn a type 0x2D object with the supplied subtype and position. Proposed name: `x01_SpawnType2D`. |
 | `func_801235F8` | Set the second object's hit state and facing after the collision check. |
@@ -70,6 +75,7 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 | `func_8012631C` | Record contact with a subtype-zero object and copy the facing as bit 1. |
 | `func_80135DE4` | Occasionally play the area sound, with volume based on player height. Proposed name: `x01_AmbientSound`. |
 | `func_8011F82C` | Check player overlap while the event is active and the player can interact. |
+| `func_80118734` | Spawn alternating sprites and rotate each as it moves along an arc. |
 | `func_80118A30` | Initialize a type-0x3D object and start its selected animation. |
 | `func_801261C4` | Record the contact and relative offsets for a subtype-six object. |
 | `func_801185B8` | Initialize the scaled sprite and advance when its animation finishes. |
