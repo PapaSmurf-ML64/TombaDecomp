@@ -15,6 +15,7 @@ The local code begins at `func_8011545C`, which `func_80115708` calls twice. Its
 | `func_801167B8` | Set a subtype palette and draw the animation relative to the camera. | matched |
 | `func_80117654` | Spawn type 0x56 objects from a list of position offsets. | matched |
 | `func_801179BC` | Select the motion offset and apply falling or oscillating motion. | matched |
+| `func_80117B60` | Apply the path speed command or adjust speed and rotation from held buttons. | matched |
 | `func_80118A4C` | Adjust speed from the angle difference and set the vertical velocity. | matched |
 | `func_80119A8C` | Trigger model transitions from the parent state and oscillate while unpaused. | matched |
 | `func_80119BCC` | Initialize and update a linked model and its child transforms. | matched |

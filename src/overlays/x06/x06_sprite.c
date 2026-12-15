@@ -90,7 +90,147 @@ void func_801179BC(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_80117B60);
+typedef struct {
+    s16 x, y, z, mode;
+} X06Point;
+
+typedef struct {
+    s16 state, speed, heading, slope;
+    s32 progress, length, total;
+    s16 unk14, unk16, unk18, unk1A, active;
+} X06Path;
+
+/* Apply the path speed command or adjust speed and rotation from held buttons. */
+void func_80117B60(Obj *obj) {
+    X06Path *path = (X06Path *)&obj->unkB4;
+    s32 mode;
+    X06Point *point;
+
+    if (D_8009BCA6) {
+        switch (D_8009BCA0.unk20) {
+        case 0:
+            path->speed = 0;
+            break;
+        case 1:
+        case 2:
+            path->speed = 512;
+            break;
+        case 3:
+            path->speed = 768;
+            break;
+        case 4:
+            path->speed = 0;
+            path->unk16 = 1;
+            D_8009BCA6 = 0;
+            func_8001FFE8(252);
+            break;
+        case 5:
+            path->speed = 512;
+            D_8009BCA6 = 0;
+            func_8001FFE8(252);
+            break;
+        }
+        return;
+    }
+    if (!path->active) {
+        return;
+    }
+    point = &(*(X06Point **)obj->padA8)[obj->unk2C];
+    mode = point->mode;
+    obj->unk7A = mode;
+    if (obj->unk9C) {
+        mode = 0;
+    }
+    switch (mode) {
+    case 0:
+        if (D_8009C9D8[0] & 0x20) {
+            path->speed += 8;
+            if (path->speed > 1280) {
+                path->speed = 1280;
+            }
+        } else if (D_8009C9D8[0] & 0x80) {
+            path->speed -= 12;
+        } else {
+            path->speed -= 8;
+        }
+        break;
+    case 1:
+        if (path->speed != 0) {
+            func_80028A74(0, 0, 96, 5);
+        }
+        if (D_8009C9D8[0] & 0x20) {
+            if (path->speed < 512) {
+                path->speed += 6;
+            } else {
+                path->speed -= 16;
+            }
+        } else if (D_8009C9D8[0] & 0x80) {
+            if (path->speed < 512) {
+                path->speed -= 24;
+            } else {
+                path->speed -= 20;
+            }
+        } else {
+            path->speed -= 16;
+        }
+        break;
+    case 2:
+        if (path->speed != 0) {
+            func_80028A74(0, 0, 72, 5);
+        }
+        if (D_8009C9D8[0] & 0x20) {
+            if (path->speed < 512) {
+                path->speed += 4;
+            } else {
+                path->speed -= 20;
+            }
+        } else if (D_8009C9D8[0] & 0x80) {
+            if (path->speed < 512) {
+                path->speed -= 24;
+            } else {
+                path->speed -= 20;
+            }
+        } else {
+            path->speed -= 20;
+        }
+        break;
+    case 3:
+        if (path->speed != 0) {
+            func_80028A74(0, 0, 112, 5);
+        }
+        if (D_8009C9D8[0] & 0x20) {
+            if (path->speed < 256) {
+                path->speed += 4;
+            } else {
+                path->speed -= 24;
+            }
+        } else if (D_8009C9D8[0] & 0x80) {
+            if (path->speed < 256) {
+                path->speed -= 28;
+            } else {
+                path->speed -= 24;
+            }
+        } else {
+            path->speed -= 24;
+        }
+        break;
+    }
+    if (path->speed < 0) {
+        path->speed = 0;
+    }
+    if (obj->unk9C) {
+        if (D_8009C9D8[0] & 0x20) {
+            obj->unk8C += path->speed >> 8;
+        } else if (D_8009C9D8[0] & 0x80) {
+            obj->unk8C -= path->speed >> 6;
+        } else if (obj->unk9C == 1) {
+            obj->unk8C -= path->speed >> 6;
+        } else {
+            obj->unk8C += path->speed >> 7;
+        }
+        obj->unk8C &= 0xFFF;
+    }
+}
 
 /* NONMATCHING: height comparison register, 2/301 words differ. */
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_80117FBC);
