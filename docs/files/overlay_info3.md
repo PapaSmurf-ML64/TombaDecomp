@@ -15,10 +15,8 @@ func_800EBED4, func_800EBF48, func_800ED1C4, func_800ED8F0 (200-frame
 event lock), func_800EDD58, func_800EDF64.
 
 ## Not matched
-- The current split config marks four addresses as internal labels.
-  `func_800E8964` is inside `func_800E8758`, `func_800E8B6C` and
-  `func_800E8C84` are inside `func_800E8A20`, and `func_800ECF74`
-  is inside `func_800ECE6C`. Match the enclosing routine for each.
+- The split config marks `func_800ECF74` as an internal label inside
+  `func_800ECE6C`; match the enclosing routine.
 - `func_800EDC18` still differs in 21 of 80 words. The coordinate
   comparison and the target writes are scheduled differently.
 - Rest: jump tables / not attempted.
@@ -34,6 +32,13 @@ event lock), func_800EDD58, func_800EDF64.
   externs: the struct accesses keep their order against the table loads and
   the object stores. `D_1F8002F0` read as an array element, and storing
   `unk3C` before `unk24`, give the original load placement.
+- `func_800E8560`: writing the column switch with one assignment per case
+  (not shared case labels) gives the column the first callee-saved
+  register, as in the original.
+- `func_800E8758` takes the direction as `u16`; with `s32` GCC shares one
+  masked copy among all four inner switches.
+- `func_800E8A20`: a separate `id` local in each branch keeps the object
+  pointer out of `a0`.
 
 ## Other matched functions
 
@@ -67,6 +72,9 @@ From the source comments; not yet described in the sections above.
 | `func_800EDDBC` | Select the menu update, including the timed event that locks player control. |
 | `func_800E95A4` | Update the timed object sequence and request the task transition. |
 | `func_800E8358` | Probably player setup: reset the state block at `D_8009B698`, pick variant and facing from progress flags and set the default animation. |
+| `func_800E8560` | Pick a facing column from `unk2E & 7`, then start idle animation `0x5A` (randomly), `0x5B` or `0x5C` by `D_8009C377` and advance it. |
+| `func_800E8758` | Set the animation for a mode (0 to 2; others like 0) and direction, then start it. |
+| `func_800E8A20` | Set the state-block animation id from `unk2E` (plus 0x10 while the `D_1F8003C4` button is held) and start the matching animation when it changed. |
 | `func_800E8CE4` | Controller-driven movement like info `func_800E8384`, plus two position triggers for cue `0x91` once `D_8009C19C` is set. |
 
 The scalar store through offset 0x8C in `func_800ED030` keeps GCC from moving it past the subsequent event-flag read.
