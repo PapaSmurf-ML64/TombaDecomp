@@ -33,6 +33,7 @@ extern void *D_1F8003A0;
 
 extern u32 D_8009BCD0;
 extern u8 D_8009C33E;
+extern u8 D_8009C40C[];
 extern u8 D_8009C3EA;
 extern u16 D_1F8003C4;
 extern u8 D_8007E61C[];
