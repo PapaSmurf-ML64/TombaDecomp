@@ -6,6 +6,7 @@ Area overlay. Its own code is in `src/overlays/x17/x17.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_80115C70` | Reserve a display slot and prepare six decimal digits. |
 | `func_80116520` | Select the object's animation and starting frame. |
 | `func_80116574` | Start an interaction on contact or process the pending event. |
 | `func_80116BB4` | Move left and switch player state after 60 updates. |
@@ -21,6 +22,7 @@ Area overlay. Its own code is in `src/overlays/x17/x17.c`; the code shared by al
 | `func_8011792C` | Return immediately. |
 | `func_80117BC4` | Set the object's state to 3. |
 | `func_80117BD0` | Run the task update in state 1 and release in state 3. |
+| `func_80117C5C` | Spawn actors and check whether linked actors should be released. |
 | `func_80117E80` | Clear a byte in D_8009B698 when the player value is in range and the flag is clear. |
 | `func_80117ED0` | Set the object's state to 3. |
 | `func_80117EDC` | Initialize the object, apply its range check, advance or release it. |
@@ -93,9 +95,20 @@ per update, continuing after the player changes state.
 subtype 1. It waits for the linked object's state to reach 2, then
 marks it for release and restores the actor on the following update.
 
-The candidate for `func_80117C5C` differed in 17 of 137 words.
-Its two flag checks share a base pointer, but the compiler loads
-that pointer earlier and allocates different registers.
+`func_80117C5C` uses the same record format as `func_80117FBC`.
+It reads the list at `D_80118D50` and links type 0x32 actors to
+their parent. For actors with `unkBA` equal to one, it sets state 2
+if `D_8009C1A9` differs from one or `D_8009C349` is nonzero.
+
+## Digit display
+
+`func_80115C70` passes the value to `func_80029548` before checking
+the eight slots at `D_800A3348` in descending index order. Each slot
+has seven 20-byte records. The first six represent decimal digits.
+The function suppresses leading zeros and staggers the visible
+digits by four updates. The seventh record follows the last visible
+digit in the delay sequence. The value also selects a palette row
+using thresholds of 1,000, 10,000, 20,000 and 50,000.
 
 ## Function boundaries
 
