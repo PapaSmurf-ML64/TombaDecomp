@@ -1020,7 +1020,100 @@ void func_8011F710(Obj *obj, Obj *other) {
     func_800224FC(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011F7C0);
+s16 func_80120778(Obj *, s16, s16, s32, u8);
+s16 func_80120814(void *, s32, s32, s32);
+s16 func_80120904(void *, s32, s32, s32);
+
+static inline void stopAtCeiling(Obj *obj) {
+    if (obj->unk7E < 0) obj->unk7E = 0;
+    D_1F80019E = 0;
+}
+
+static inline void landOnPlatform(Obj *obj, Obj *other) {
+    func_80042FE4(obj);
+    obj->unk40->h.i += other->unk7C;
+    D_1F80019E = 0;
+    obj->unk7E = 0;
+}
+
+/* Probe both sides of an overlapping platform and follow its horizontal motion. */
+void func_8011F7C0(Obj *obj, Obj *other) {
+    s16 first, second, y;
+    s16 front, back;
+    s16 mask;
+    s16 check;
+
+    if (obj->unk9E) return;
+    first = obj->unk44->h.i - other->unk44->h.i + 45;
+    if ((u16)first > 90) return;
+    second = obj->unk40->h.i - other->unk40->h.i + (obj->unk6C + other->unk6C);
+    if ((u16)second >= other->unk6E + obj->unk6E) return;
+    y = obj->y.h.i - other->y.h.i + (other->unk70 + obj->unk70);
+    if ((u16)y >= other->unk72 + obj->unk72) return;
+
+    if (obj->unk9C) {
+        if (obj->unk7C >= 0) {
+            front = 8;
+            back = -8;
+        } else {
+            front = -8;
+            back = 8;
+        }
+    } else if (obj->unk80 >= 0) {
+        front = 8;
+        back = -8;
+    } else {
+        front = -8;
+        back = 8;
+    }
+    first = obj->unk40->h.i + front - (other->unk40->h.i - other->unk6C);
+    mask = (u16)first < other->unk6E;
+    second = obj->unk40->h.i + back - (other->unk40->h.i - other->unk6C);
+    if ((u16)second < other->unk6E) mask |= 2;
+    y = obj->y.h.i - (other->y.h.i + (other->unk72 - other->unk70));
+    check = !obj->unkAA;
+    switch (mask) {
+    case 0:
+        break;
+    case 1:
+        if (check && func_80120778(obj, first, y + 8, 0, other->unk3)) {
+            obj->unkA6 = 2;
+        }
+        if (func_80120814(obj, first, (s16)(y - 12), other->unk3)) {
+            stopAtCeiling(obj);
+        } else if (func_80120904(obj, first, (s16)(y + obj->unk70), other->unk3)) {
+            landOnPlatform(obj, other);
+        }
+        break;
+    case 2:
+        if (check && func_80120778(obj, second, y + 8, 1, other->unk3)) {
+            obj->unkA6 = 3;
+        }
+        if (func_80120814(obj, second, (s16)(y - 12), other->unk3)) {
+            stopAtCeiling(obj);
+        } else if (func_80120904(obj, second, (s16)(y + obj->unk70), other->unk3)) {
+            landOnPlatform(obj, other);
+        }
+        break;
+    case 3:
+        if (check) {
+            if (func_80120778(obj, first, y + 8, 0, other->unk3)) {
+                obj->unkA6 = 2;
+            } else if (func_80120778(obj, second, y + 8, 1, other->unk3)) {
+                obj->unkA6 = 3;
+            }
+        }
+        /* Both ceiling probes use the first column. */
+        if (func_80120814(obj, first, (s16)(y - 12), other->unk3) ||
+            func_80120814(obj, first, (s16)(y - 12), other->unk3)) {
+            stopAtCeiling(obj);
+        } else if (func_80120904(obj, first, (s16)(y + obj->unk70), other->unk3) ||
+                   func_80120904(obj, second, (s16)(y + obj->unk70), other->unk3)) {
+            landOnPlatform(obj, other);
+        }
+        break;
+    }
+}
 
 /* Probe the overlapping object and mark contact for ground attribute bit 1. */
 void func_8011FC08(Obj *obj, Obj *other) {
@@ -1805,6 +1898,7 @@ void func_801225D8(Obj *obj) {
     }
 }
 
+/* NONMATCHING notes: Launch state and facing loads are reversed, 2/270 words differ. */
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_80122734);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_80122B6C);
