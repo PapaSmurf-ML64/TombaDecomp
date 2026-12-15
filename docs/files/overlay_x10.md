@@ -6,6 +6,11 @@ Area overlay. Its own code is in `src/overlays/x10/x10.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_8011817C` | Update the moving object and play the delayed sound for subtype 1. |
+| `func_8011A0A4` | Set the subtype bounds and start the action on contact or a camera trigger. |
+| `func_80124F70` | Handle the variant 0x28 interaction and animate active objects. |
+| `func_8012D870` | Spawn type-0x32 actors and link unflagged entries to the parent. |
+| `func_8012DA48` | Spawn the actor group and manage the timed player event. |
 | `func_80118024` | Move down in the subtype's camera range, then play a sound. |
 | `func_801186C4` | Adjust angular speed by the signed offset or slow it toward zero. |
 | `func_80118830` | Initialize the bounds and select driven or constant rotation. |

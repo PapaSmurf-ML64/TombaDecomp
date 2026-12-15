@@ -21,19 +21,28 @@ Area overlay. Its own code is in `src/overlays/x06/x06.c`. The area overlays als
 | `func_8011AFF0` | Draw the event HUD with separate gauge and counter sprite banks. | matched |
 | `func_8011BF5C` | Animate the icon at zero and draw a gauge from the linked task counter. | matched |
 | `func_8011C0BC` | Draw one or two counter digits with an icon. | matched |
+| `func_8011C500` | Scale and optionally mirror the visible parts of a sprite frame. | matched |
 | `func_8011D6A8` | Classify the current value against three thresholds. | matched |
 | `func_8011D858` | Run both player update routines. | matched |
 | `func_8011D6F8` | Trigger the contact reaction and decrement the linked task counter. | matched |
 | `func_8011E068` | Animate the object, then spin through an arc and release it offscreen. | matched |
 
-All other functions remain in assembly. Four attempts still differ.
+All other functions remain in assembly. Three attempts still differ.
 
 | Function | Words different | Remaining issue |
 |---|---|---|
 | `func_80117740` | 8/64 | The compiler uses one base for both path points |
 | `func_80117840` | 8/95 | The backward path update also shares the point base |
-| `func_8011C234` | 67/179 | Sprite part loads and ordering-table insertion |
-| `func_8011C500` | 19/201 | Scale load, final vertex and ordering-table registers |
+| `func_8011C234` | 6/179 | Width and vertex load scheduling in both mirror paths |
+
+## Scaled sprite frames
+
+`func_8011C500` uses a frame header with a part count and byte offset.
+Each 16-byte part supplies texture coordinates, dimensions and signed
+screen offsets. Clearing bit 0 of `unk2E` mirrors the part horizontally.
+The ordering table starts 16 bytes into the frame buffer. Negative depth
+offsets clamp to zero. The primitive cursor advances only for visible
+quads whose table entry is less than 0xCA0 bytes from the buffer base.
 
 ## Angle-dependent velocity
 

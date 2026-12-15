@@ -268,9 +268,50 @@ void func_80023A3C(void)
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80023AA4);
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80023CE0);
+typedef struct {
+    u32 tag : 24;
+    u32 len : 8;
+} MenuTag;
+
+typedef struct {
+    MenuTag header;
+    u8 r, g, b, code;
+    s16 x, y;
+    u8 u, v;
+    u16 clut;
+    s16 w, h;
+} MenuSprite;
 
 extern void func_80024008(s32, s32, s32, s32, s32);
+void func_80023ED0(s16 x, s16 y, s16 index);
+
+/* Draw a seven-by-six checkerboard of alternating sprites. */
+void func_80023CE0(s32 first, s16 angle)
+{
+    s32 row, col;
+    MenuTag *mode, *ot;
+
+    if (GetGraphType() != 1) {
+        GetGraphType();
+    }
+    func_80024008(192, 128, 0, 0, angle);
+    for (row = 0; row < 6; row++) {
+        for (col = 0; col < 7; col++) {
+            if ((col + row) & 1) {
+                func_80023ED0(col * 48, row * 48, 1 - first);
+            } else {
+                func_80023ED0(col * 48, row * 48, first);
+            }
+        }
+    }
+    mode = (MenuTag *)D_8009C8A8;
+    SetDrawMode(mode, 0, 0, 0, 0);
+    ot = (MenuTag *)D_1F8001E0;
+    mode->tag = ot->tag;
+    ot->tag = (u32)mode;
+    D_8009C8A8 += 12;
+}
+
 /* Draw two items with a height depending on video mode (GetGraphType). */
 void func_80023E44(s16 v)
 {
@@ -281,8 +322,35 @@ void func_80023E44(s16 v)
     func_80024008(0xA0, 0x60, 2, h, v);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80023ED0);
+extern u16 D_8007B2F4[], D_8007B2F6[], D_8007B2F8[], D_8007B2FA[];
+extern s16 D_8007B2FC[], D_8007B2FE[];
 
+/* Draw the selected sprite at the start of the ordering table. */
+void func_80023ED0(s16 x, s16 y, s16 index)
+{
+    MenuSprite *sprite = (MenuSprite *)D_8009C8A8;
+    MenuTag *ot;
+
+    sprite->header.len = 4;
+    sprite->code = 0x65;
+    sprite->r = 128;
+    sprite->g = 128;
+    sprite->b = 128;
+    sprite->code &= ~2;
+    sprite->x = x;
+    sprite->y = y;
+    sprite->u = D_8007B2F4[index * 6];
+    sprite->v = D_8007B2F6[index * 6];
+    sprite->w = D_8007B2F8[index * 6];
+    sprite->h = D_8007B2FA[index * 6];
+    sprite->clut = GetClut(D_8007B2FC[index * 6], D_8007B2FE[index * 6]);
+    ot = (MenuTag *)D_1F8001E0;
+    sprite->header.tag = ot->tag;
+    ot->tag = (u32)sprite;
+    D_8009C8A8 += sizeof(MenuSprite);
+}
+
+/* NONMATCHING: sine lookup extension and vertex coordinate registers differ, 90/147 words. */
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80024008);
 
 /* Set the stage/area flag bit given by the current stage/area table. */
@@ -294,7 +362,37 @@ void func_80024254(void)
     f[p[0]] |= 1 << p[1];
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_800242AC);
+extern s16 **D_8007BF78[];
+
+/* Load three fixed-point coordinates and apply area-specific X overrides. */
+void func_800242AC(u8 *data)
+{
+    u16 *stage = &D_8009BCC8;
+    /* Read the adjacent stage and area pair, then reload stage after the stores. */
+    s16 *p = D_8007BF78[*(volatile u16 *)stage][stage[1]] + D_8009BCEA * 4;
+
+    *(s32 *)(data + 0xEC) = *p++ << 16;
+    *(s32 *)(data + 0xF0) = p[0] << 16;
+    *(s32 *)(data + 0xF4) = p[1] << 16;
+    switch (*stage) {
+    case 0:
+        if (!D_8009C617 && D_8009BCCA == 0) {
+            *(s16 *)(data + 0xEE) = 64;
+        } else if (D_8009BCCA == 3) {
+            *(s16 *)(data + 0xEE) = 210;
+        }
+        break;
+    case 2:
+        if (D_8009BCCA == 4) *(s16 *)(data + 0xEE) = 144;
+        break;
+    case 4:
+        if (D_8009BCCA == 15) *(s16 *)(data + 0xEE) = 144;
+        break;
+    case 10:
+        if (D_8009BCCA == 8) *(s16 *)(data + 0xEE) = 144;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_800243E8);
 
@@ -673,7 +771,48 @@ void func_80029734(s32 i, u8 v)
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80029788);
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80029944);
+extern u8 D_8009C50C[];
+
+/* Return the remaining quantity, or -1 if the item was absent. */
+s32 func_80029944(s32 id, s32 amount)
+{
+    s32 i;
+    /* Keep the shift loop's count pointer separate from the final decrement.
+       An inline removal helper also changes the loop index register. */
+    register u16 *count __asm__("v1") = &D_8009C60C;
+    u16 *itemCount;
+
+    i = 0;
+    if (i >= *count) return -1;
+    itemCount = count;
+    do {
+        if (D_8009C50C[i] == id) {
+            count = itemCount;
+            if (amount == -1) {
+                D_8009C40C[id] = 0;
+                while (i < *count - 1) {
+                    D_8009C50C[i] = D_8009C50C[i + 1];
+                    i++;
+                }
+                (*itemCount)--;
+                return 0;
+            }
+            D_8009C40C[id] -= amount;
+            if (D_8009C40C[id] == 0) {
+                D_8009C40C[id] = 0;
+                while (i < *count - 1) {
+                    D_8009C50C[i] = D_8009C50C[i + 1];
+                    i++;
+                }
+                (*itemCount)--;
+                return 0;
+            }
+            return D_8009C40C[id];
+        }
+        i++;
+    } while (i < D_8009C60C);
+    return -1;
+}
 
 /* Increase health up to the current cap, save early overflow, and mirror the result. */
 u8 func_80029A84(void) {
@@ -802,7 +941,41 @@ void func_8002A240(u8 *o) {
 /* Copy the high halfword of the player coordinate into the object position buffer. */
 void func_8002A31C(u8 *a) { (*(Unk53DC **)(a + 0x38))->unk2 = ((Unk53DC *)D_800A53DC)->unk2; }
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002A334);
+extern u8 D_8009BCA1;
+
+/* Clamp the tracked position and limit horizontal overshoot to 150 pixels. */
+void func_8002A334(Obj *obj)
+{
+    s32 *x;
+    Obj *player;
+
+    if (D_8009BCA1) return;
+
+    *(s32 *)obj->unk34 = *(s32 *)D_800A53D8;
+    player = &D_800A5398;
+    x = (s32 *)obj->unk34;
+    if (((Fix32 *)x)->h.i > (s16)obj->unk2E) {
+        *x = (s16)obj->unk2E << 16;
+        if (D_8009C618 != 3 && D_800A53D8[1] > (s16)obj->unk2E + 150) {
+            D_800A53D8[1] = (s16)obj->unk2E + 150;
+        }
+    } else if (((Fix32 *)x)->h.i < (s16)obj->unk2C) {
+        *x = (s16)obj->unk2C << 16;
+        if (D_8009C618 != 3 && D_800A53D8[1] < (s16)obj->unk2C - 150) {
+            D_800A53D8[1] = (s16)obj->unk2C - 150;
+        }
+    }
+
+    if (D_8009C618 < 3) {
+        s32 *y = &D_1F8000F0;
+        *y = player->y.w;
+        if (D_1F8000F2 > ((s16 *)&obj->unk30)[1]) {
+            *y = ((s16 *)&obj->unk30)[1] << 16;
+        } else if (D_1F8000F2 < ((s16 *)&obj->unk30)[0]) {
+            *y = ((s16 *)&obj->unk30)[0] << 16;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002A480);
 

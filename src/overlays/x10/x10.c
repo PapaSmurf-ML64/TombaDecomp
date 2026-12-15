@@ -163,7 +163,58 @@ void func_80118024(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011817C);
+extern u8 D_8009BCC0;
+
+/* Update the moving object and run the delayed sound for subtype 1. */
+void func_8011817C(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unk84 = 0;
+        obj->unk88 = 0x400;
+        obj->unk8C = 0;
+        obj->unk0 = 2;
+        break;
+    case 1:
+        func_80022C08(obj, 0x80);
+        if (!(D_8009C62B & 0x20) && obj->unkC) {
+            switch (obj->unk3) {
+            case 1:
+                switch (obj->unk5) {
+                case 0:
+                    if (D_8009BCC0 == 1) {
+                        obj->unk5++;
+                        obj->unk20 = 16;
+                    }
+                    break;
+                case 1:
+                    obj->y.h.i += 3;
+                    if (--obj->unk20 == -1) {
+                        obj->unk5++;
+                    }
+                    break;
+                case 2:
+                    obj->unk5++;
+                    func_8001FFE8(0xA3);
+                    break;
+                }
+                if (obj->unk5) {
+                    break;
+                }
+                /* fall through */
+            case 0:
+                func_80118024(obj);
+                break;
+            }
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 
 /* Initialize the object bounds by variant, then update or release it. */
@@ -348,7 +399,62 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80119AC8);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80119EC0);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011A0A4);
+extern u8 D_8009C3E0;
+void func_80119EC0(Obj *obj);
+
+/* Initialize subtype bounds and start the action on contact or a camera trigger. */
+void func_8011A0A4(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        if (D_8009C3E0) {
+            obj->unk4 = 3;
+            break;
+        }
+        obj->unk4++;
+        obj->unk69 = 0;
+        obj->unk6B = 0;
+        obj->unk98 = 0;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk34 = obj->y.h.i;
+        obj->unk8C = obj->unk2E << 5;
+        if (obj->unk3 == 0) {
+            obj->unk0 = 2;
+        } else if (obj->unk3 == 1) {
+            obj->unk6C = 14;
+            obj->unk6E = 22;
+            obj->unk70 = 4;
+            obj->unk72 = 8;
+        } else {
+            obj->unk6C = 8;
+            obj->unk6E = 16;
+            obj->unk70 = 4;
+            obj->unk72 = 8;
+        }
+        break;
+    case 1:
+        func_80022E44(obj);
+        if (obj->unk69 == 1) {
+            obj->unk98 = 1;
+            obj->unk6B = 1;
+        }
+        obj->unk69 = 0;
+        if (obj->unk98) {
+            func_80119EC0(obj);
+        }
+        if (obj->unk3 == 1 && !obj->unk98 && D_1F80016A > 3200 && D_1F80016E >= -39) {
+            obj->unk98 = 1;
+            obj->unk6B = 1;
+            func_80119EC0(obj);
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 
 /* Initialize the object’s position and rotation, update it, or release it. */
@@ -914,7 +1020,45 @@ void func_80124E00(Obj *obj) {
     obj->unkF = layer + 1;
 }
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80124F70);
+void func_801246CC(Obj *obj);
+
+/* Check for the alternate event trigger. */
+static inline s32 hasEventTrigger(void) {
+    return D_8009BCA8 == 1 && D_8009BCA9 == 0x9F;
+}
+
+/* Run the variant 0x28 interaction and animate active objects. */
+void func_80124F70(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_80124E00(obj);
+        break;
+    case 1:
+        func_80022E44(obj);
+        if (obj->unkC == 0x28) {
+            switch (obj->unk5) {
+            case 0:
+                if (obj->unk68 || hasEventTrigger()) {
+                    obj->unk5++;
+                }
+                break;
+            case 1:
+                func_801246CC(obj);
+                break;
+            }
+        }
+        if (obj->unk24 && obj->unk0) {
+            func_80022A50(obj);
+        }
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 extern SAnimSet D_8012E6E4[];
 
@@ -1417,9 +1561,107 @@ void func_8012D7B4(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012D870);
+extern SpawnRecord *D_8012E8B4;
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012DA48);
+/* Spawn type-0x32 actors and attach the unflagged entries to the parent task. */
+void func_8012D870(Obj *parent) {
+    SpawnRecord *list = D_8012E8B4;
+    SpawnRecord *entry;
+    Obj *obj;
+    s16 i;
+
+    for (i = 0, entry = list; entry->flags != 0xFF; entry = &list[++i]) {
+        /* Test the type bit with a fresh load after the sentinel check. */
+        if (*(volatile u16 *)&entry->flags & 0x80) {
+            obj = func_80018474();
+            if (obj) {
+                obj->unk0 = 1;
+                obj->unk2 = 0x32;
+                obj->unkA = 0x10;
+                obj->unk2E = entry->facing;
+                obj->unk3 = entry->subtype;
+                obj->unkC = entry->unk1A;
+                obj->x.h.i = entry->x;
+                obj->y.h.i = entry->y;
+                obj->z.h.i = entry->z;
+            }
+        } else {
+            obj = func_80018354();
+            if (obj) {
+                obj->unk0 = 3;
+                obj->unk2 = 0x32;
+                obj->unkA = 0;
+                obj->unk2E = entry->facing;
+                obj->unk3 = entry->subtype;
+                obj->unkC = entry->unk1A;
+                obj->x.h.i = entry->x;
+                obj->y.h.i = entry->y;
+                obj->z.h.i = entry->z;
+                obj->unkB4 = entry->variant;
+                obj->unkB8 = entry->unk10;
+                obj->unkBA = entry->unk0E;
+                obj->unk74 = entry->unk06;
+                obj->unk76 = entry->unk08;
+                obj->unk78 = entry->unk0A;
+                obj->unk7A = entry->unk0C;
+                obj->unk90 = parent;
+            }
+        }
+    }
+}
+
+/* Spawn the actor group and hold the player in the event state for a timed interval. */
+void func_8012DA48(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_8012D870(obj);
+        obj->unk4++;
+        break;
+    case 1:
+        switch (obj->unk5) {
+        case 0:
+            break;
+        case 1:
+            switch (obj->unk6) {
+            case 0:
+            case 1:
+                if (--obj->unk8 <= 0) {
+                    obj->unk6 = 15;
+                }
+                break;
+            case 2:
+                D_800A539C = 5;
+                D_800A539D = 100;
+                D_800A539E = 0;
+                D_8009BCA7 = 1;
+                D_8009BCAA = 1;
+                D_8009BCA0.unk6 = 1;
+                func_8001E31C(0xB7, 0);
+                obj->unk8 = 200;
+                obj->unk6 = 1;
+                break;
+            case 15:
+                D_800A539C = 1;
+                D_800A539D = 0;
+                D_800A539E = 0;
+                D_8009BCA7 = 0;
+                D_8009BCAA = 0;
+                D_8009BCA0.unk6 = 0;
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+                break;
+            }
+            break;
+        }
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
 
 extern s16 D_8009BCAC, D_8009BCAE;
 

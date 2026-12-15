@@ -260,7 +260,6 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011B1CC);
 
 extern u16 D_8013B7BC, D_8013B7BE, D_8013B7C0, D_8013B7C2;
 
-extern void func_80022C08(Obj *, s32);
 
 /* Initialize collision bounds and update the sprite while its progress flags permit. */
 void func_8011B4A8(u8 *obj) {

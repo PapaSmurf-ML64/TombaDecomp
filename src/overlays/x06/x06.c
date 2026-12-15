@@ -298,7 +298,6 @@ INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80119A8C);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80119BCC);
 
-void func_80022C08(Obj *, s32);
 
 /* Initialize the task, advance its animation, or release it. */
 void func_8011A238(Obj *obj) {
@@ -548,11 +547,124 @@ void func_8011C0BC(u8 *context, s16 x, s16 y) {
     func_8004F24C(21, 1);
 }
 
-/* NONMATCHING: sprite part loads and ordering-table insertion differ, 67/179 words. */
+/* NONMATCHING: width and vertex scheduling, 6/179 words differ. */
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011C234);
 
-/* NONMATCHING: scale load, final vertex and ordering-table registers differ, 19/201 words. */
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011C500);
+typedef struct {
+    u32 tag, color;
+    s16 x0, y0;
+    u32 uv0;
+    s16 x1, y1;
+    u32 uv1;
+    s16 x2, y2;
+    u16 uv2, pad;
+    s16 x3, y3;
+    u16 uv3, pad2;
+} X06Quad;
+
+typedef struct {
+    u32 uv0, uv1;
+    u16 uv2;
+    u8 width, height;
+    u16 uv3;
+    s8 x, y;
+} X06Part;
+
+/* Insert a textured quad into the frame ordering table when its depth fits. */
+static inline s32 x06Submit(X06Quad *quad, u8 *ot, s32 depth, u32 flag) {
+    s32 offset = depth * 4;
+    /* Keep the table base in v0 for the offset-first addition. */
+    register u32 start asm("v0") = (u32)ot;
+    u32 *entry;
+    u32 previous;
+
+    if (offset < 0) {
+        offset = 0;
+    }
+    entry = (u32 *)(offset + start);
+    if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+        return 1;
+    }
+    previous = *entry;
+    *entry = (u32)quad;
+    quad->tag = previous | flag;
+    return 0;
+}
+
+/* Set texture coordinates, palette and depth for a visible sprite part. */
+static inline void x06DrawPart(Obj *obj, X06Quad *quad, X06Part *part) {
+    s32 failed;
+    /* Load depth before the signed layer. */
+    register s32 z asm("v1");
+
+    if (func_80045AF8((u8 *)quad)) {
+        ((u8 *)quad)[7] = 0x2D;
+        SetSemiTrans(quad, obj->unkD >> 7);
+        quad->uv0 = part->uv0;
+        quad->uv1 = part->uv1;
+        quad->uv2 = part->uv2;
+        quad->uv3 = part->uv3;
+        ((u16 *)&quad->uv1)[1] += obj->unk1E;
+        if (obj->unkD & 1) {
+            ((u16 *)&quad->uv0)[1] = obj->unk8;
+        }
+        if (obj->unkB) {
+            failed = x06Submit(quad, D_1F8001E0 + 16, obj->unkF, 0x09000000);
+        } else {
+            z = D_1F800074;
+            failed = x06Submit(quad, D_1F8001E0 + 16, obj->unkF + z, 0x09000000);
+        }
+        if (!failed) {
+            D_1F800164 += sizeof(*quad);
+        }
+    }
+}
+
+/* Scale the animation frame and draw its visible parts with optional mirroring. */
+void func_8011C500(Obj *obj) {
+    X06Quad *quad;
+    X06Part *part;
+    s16 *frame;
+    /* Keep the frame base live across the scale load. */
+    register s16 *base asm("v1");
+    s32 count;
+    u32 width, scale;
+
+    if (!obj->unk24) {
+        return;
+    }
+    func_800459E0(obj, &D_1F800070, &D_1F800074);
+    base = (s16 *)obj->unk3C;
+    scale = obj->unk64 >> 4;
+    frame = base + *(s16 *)obj->unk24 * 2;
+    count = frame[0];
+    /* Reload the part base after reading the frame header. */
+    part = (X06Part *)(*(volatile s32 *)&obj->unk3C + frame[1]);
+    do {
+        quad = (X06Quad *)D_1F800164;
+        if (obj->unk2E & 1) {
+            quad->x0 = D_1F800070 + (part->x * scale >> 8);
+            quad->y0 = (D_1F800070 >> 16) + (part->y * scale >> 8);
+            width = part->width * scale >> 8;
+            quad->x2 = quad->x0;
+            quad->y1 = quad->y0;
+            quad->x1 = quad->x0 + width;
+        } else {
+            quad->x0 = D_1F800070 - (part->x * scale >> 8);
+            quad->y0 = (D_1F800070 >> 16) + (part->y * scale >> 8);
+            width = part->width * scale >> 8;
+            quad->x2 = quad->x0;
+            quad->y1 = quad->y0;
+            quad->x1 = quad->x0 - width;
+        }
+        quad->y2 = quad->y0 + (part->height * scale >> 8);
+        quad->x3 = quad->x1;
+        /* Finish the last vertex before passing the quad for clipping. */
+        *(volatile s16 *)&quad->y3 = quad->y2;
+        x06DrawPart(obj, quad, part);
+        part++;
+    } while (--count);
+}
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011C824);
 

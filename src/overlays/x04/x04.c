@@ -137,7 +137,6 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011BA58);
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011BA78);
 
 extern void *D_8013408C;
-void func_80022C08(Obj *, s32);
 
 /* Initialize the object, run its update, advance its state, or release it. */
 void func_8011BBE0(Obj *obj) {
