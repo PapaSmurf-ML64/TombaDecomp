@@ -8,6 +8,9 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 
 | Function | What it does |
 |---|---|
+| `func_8012CC04` | Handle contact, branch through the dialogue sequence, and bounce until inactive. |
+| `func_8012D434` | Spawn type-0x32 actors, skipping variant 0x28 when its progress flag is complete. |
+| `func_8012DEC0` | Wait for area activation and hold the player for 200 ticks during event 0x7B. |
 | `func_801246CC` | Run the event dialogue, timed movement and player release for variant 0x28. |
 | `func_80125120` | Select the interaction substates from the contact bit and progress flags. |
 | `func_8011840C` | Wait for event 0x5C, set the player state and accelerate toward the area transition. |
