@@ -6,6 +6,15 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80117788` | Load four sprite vertices and dispatch motion by subtype. |
+| `func_80117988` | Alternate the vertex offsets while accelerating the sprite horizontally between speed limits. |
+| `func_80115AA8` | Adjust the offset by position in area one or by a flag in area five. |
+| `func_801168F4` | Switch paths at two coordinate thresholds in area three and run the default update elsewhere. |
+| `func_80117B5C` | Offset four vertices vertically and move their horizontal coordinates in opposite pairs. |
+| `func_80117CEC` | Slide the sprite left during the event and return to the saved position. |
+| `func_80117F10` | Initialize the subtype motion and animation, then fall until ground contact. |
+| `func_801180DC` | Spawn six horizontally spaced type-2 sprites, alternating their height. |
+| `func_801182E0` | Initialize the type-3 sprite, adjust its counters and check for contact in variant one. |
 | `func_80135F04` | Check player position against the current type-0x14 target and latch the interaction. |
 | `func_8013679C` | Count available triggers and record the active type-0x15 target. |
 | `func_8013755C` | Trigger two delayed type-0x59 spawns and release the event task. |
