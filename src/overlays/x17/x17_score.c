@@ -1,12 +1,12 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17_score", func_801158DC);
-
 typedef union {
     Obj obj;
     struct {
-        u8 pad[0xB4];
+        u8 pad[0x90];
+        s16 *motion;
+        u8 pad94[0xB4 - 0x94];
         u16 digits[6], unkC0, clut, color, slot, mode;
     } display;
 } X17Score;
@@ -14,10 +14,105 @@ typedef union {
 typedef struct {
     s16 active, delay;
     s16 x, y, endX, endY;
-    s16 unkC, unkE, unk10, unk12;
+    s16 speedY, accelY, endSpeedY, endAccelY; /* 0x0C */
 } X17Digit;
 
 extern u8 *D_800AFF10;
+
+extern s16 D_80118B4A[][9];
+extern s16 *D_80118CC4[];
+
+/* Animate the six digits and the trailing display element, then release the slot. */
+void func_801158DC(X17Score *o) {
+    s32 i;
+    X17Digit *digit;
+    s16 *motion;
+
+    switch (o->obj.unk4) {
+    case 0:
+        if (--o->obj.unk20 == 0) {
+            o->obj.unk4++;
+        }
+        break;
+    case 1:
+        if (!func_80022E44(o)) {
+            o->obj.unk4++;
+        }
+        for (i = 0; i < 6; i++) {
+            s32 offset = o->display.slot * sizeof(Unk3348);
+            X17Digit *column = (X17Digit *)D_800A3348 + i;
+            digit = (X17Digit *)(offset + (u32)column);
+            switch (digit->active) {
+            case 0:
+            case 6:
+                break;
+            case 2:
+            case 3:
+                if (digit->speedY <= 0) {
+                    digit->accelY = 0;
+                }
+                if (digit->endSpeedY <= 0) {
+                    digit->endAccelY = 0;
+                }
+                /* fall through */
+            case 1:
+            case 4:
+            case 5:
+                digit->y -= digit->speedY;
+                digit->endY -= digit->endSpeedY;
+                digit->speedY += digit->accelY;
+                digit->endSpeedY += digit->endAccelY;
+                if (--digit->delay <= 0) {
+                    motion = D_80118B4A[digit->active];
+                    digit->delay = *motion++;
+                    digit->speedY = *motion++;
+                    digit->accelY = *motion++;
+                    digit->endSpeedY = *motion++;
+                    digit->endAccelY = *motion;
+                    digit->active++;
+                }
+                break;
+            }
+        }
+        digit = (X17Digit *)&D_800A3348[o->display.slot] + 6;
+        switch (digit->active) {
+        case 0:
+            break;
+        case 1:
+            if (--digit->delay <= 0) {
+                o->display.motion = D_80118CC4[o->obj.unk3];
+                digit->delay = 18;
+                digit->active++;
+            }
+            break;
+        case 2:
+            motion = o->display.motion;
+            digit->x += motion[0];
+            digit->y += motion[1];
+            digit->endX -= motion[0];
+            digit->endY -= motion[1];
+            o->display.motion = motion + 2;
+            if (--digit->delay <= 0) {
+                digit->delay = 30;
+                digit->active++;
+            }
+            break;
+        case 3:
+            if (--digit->delay <= 0) {
+                o->obj.unk4 = 2;
+            }
+            break;
+        }
+        break;
+    case 2:
+        D_800A3348[o->display.slot].unk0 = -1;
+        o->obj.unk4++;
+        break;
+    case 3:
+        func_80018780(o);
+        break;
+    }
+}
 
 /* Set up the visible digits in a free display slot. Probably: a score popup. */
 void func_80115C70(s32 value, s16 x, s16 y, s16 z, s16 mode) {
@@ -91,10 +186,10 @@ void func_80115C70(s32 value, s16 x, s16 y, s16 z, s16 mode) {
             digit->y = top * 100;
             digit->endX = (pos + 8) * 100;
             digit->endY = (top + 8) * 100;
-            digit->unkC = 0;
-            digit->unkE = 0;
-            digit->unk10 = 0;
-            digit->unk12 = 0;
+            digit->speedY = 0;
+            digit->accelY = 0;
+            digit->endSpeedY = 0;
+            digit->endAccelY = 0;
             pos += 8;
             count++;
         }

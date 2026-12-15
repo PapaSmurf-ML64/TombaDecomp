@@ -19,8 +19,8 @@ event lock), func_800EDD58, func_800EDF64.
   `func_800E8964` is inside `func_800E8758`, `func_800E8B6C` and
   `func_800E8C84` are inside `func_800E8A20`, and `func_800ECF74`
   is inside `func_800ECE6C`. Match the enclosing routine for each.
-- `func_800EDC18` still differs in 41 of 81 words. The coordinate
-  registers and the timing of the target writes differ.
+- `func_800EDC18` still differs in 21 of 80 words. The coordinate
+  comparison and the target writes are scheduled differently.
 - `func_800ED5AC` differs in 97 of 109 words with an unsigned initial sentinel check in the spawn loop.
 - Rest: jump tables / not attempted.
 
@@ -37,6 +37,8 @@ From the source comments; not yet described in the sections above.
 
 | Function | What it does |
 |---|---|
+| `func_800E77DC` | Clamp the player's position at barriers enabled by progress flags. |
+| `func_800E79F8` | Apply the barriers, update the object and test five event regions. |
 | `func_800E7C30` | Build the area 3 part list from a fixed selector or visible columns. |
 | `func_800E91B4` | Start the timed animation, play the cue and request the task transition. |
 | `func_800EB728` | Move the object outside an eight-pixel cell along the selected axis. |

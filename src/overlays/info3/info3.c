@@ -4,9 +4,131 @@
 extern SAnimSet D_800EE0B0[];
 extern u8 *D_800EE044;
 
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E77DC);
+extern u8 D_8009C189, D_8009C19C;
 
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E79F8);
+/* Clamp an object's coordinates against barriers enabled by progress flags. */
+void func_800E77DC(Obj *obj) {
+    s16 edge, limit;
+    /* Keep the Y range sum separate from its low halfword for GCC. */
+    u32 offset;
+    register u32 dy __asm__("a1");
+
+    if (D_8009C189 != 255 && obj->x.h.i >= 950 && obj->x.h.i <= 1000) {
+        dy = (u16)obj->y.h.i + 422;
+        offset = (u16)dy;
+        if (offset < 20) {
+            if (obj->y.h.i < -411) {
+                obj->y.h.i = -422;
+            } else {
+                obj->y.h.i = -402;
+            }
+        }
+    }
+    if (D_8009C18C != 255 && obj->x.h.i >= 780 && obj->x.h.i <= 810) {
+        dy = (u16)obj->y.h.i + 932;
+        offset = (u16)dy;
+        if (offset <= 90) {
+            edge = -(obj->x.h.i + 92);
+            if (obj->y.h.i > edge) {
+                limit = edge + 10;
+                if (obj->y.h.i < limit) {
+                    obj->y.h.i = limit;
+                }
+            } else {
+                limit = edge - 20;
+                if (obj->y.h.i > limit) {
+                    obj->y.h.i = limit;
+                }
+            }
+        }
+    }
+    if (!D_8009C19C) {
+        if (obj->x.h.i >= 764 && obj->x.h.i <= 878) {
+            offset = (u16)obj->y.h.i;
+            dy = offset + 484;
+            offset = (u16)dy;
+            if (offset <= 138) {
+                if (obj->x.h.i < 822) {
+                    obj->x.h.i = 764;
+                } else {
+                    obj->x.h.i = 878;
+                }
+            }
+        }
+        if (obj->x.h.i >= 1296 && obj->x.h.i <= 1358) {
+            dy = (u16)obj->y.h.i + 857;
+            offset = (u16)dy;
+            if (offset <= 100) {
+                limit = obj->x.h.i - 520;
+                limit = -limit;
+                if (obj->y.h.i > limit) {
+                    obj->y.h.i = limit;
+                }
+            }
+        }
+        if (obj->x.h.i >= 1390 && obj->x.h.i <= 1450) {
+            dy = (u16)obj->y.h.i + 772;
+            offset = (u16)dy;
+            if (offset <= 100) {
+                limit = 712 - obj->x.h.i;
+                if (obj->y.h.i < limit) {
+                    obj->y.h.i = limit;
+                }
+            }
+        }
+    }
+}
+
+extern u8 D_8009C355;
+
+/* Apply area barriers, update the object and check five event triggers. */
+void func_800E79F8(Obj *obj) {
+    Obj *player = &D_800A5398;
+
+    switch (obj->unk5) {
+    case 0:
+        /* Word stores keep both initializers before the flag test. */
+        *(s32 *)&obj->unk24 = 0;
+        *(s32 *)&obj->unk20 = -0x1E00;
+        if (D_8009BCA2) {
+            obj->unk5++;
+        }
+        func_8002A334(obj);
+        break;
+    case 1:
+        func_800E77DC(player);
+        D_8007C5D4[obj->unk3](obj);
+        if (D_800A53AA >= 1096 && D_800A53AA < 1144 &&
+            (u16)(D_800A53AE + 1140) < 20) {
+            func_80029BD8((u8 *)obj, 1, 0);
+            break;
+        }
+        if (player->x.h.i < 153) {
+            if ((u16)(player->y.h.i + 1278) < 128) {
+                func_80029BD8((u8 *)obj, 1, 1);
+                break;
+            }
+            if ((u16)(player->y.h.i + 744) < 128) {
+                D_8009C355 = 1;
+                func_80029BD8((u8 *)obj, 1, 2);
+                break;
+            }
+        }
+        if (player->x.h.i >= 1631 && player->x.h.i < 1703 &&
+            (u16)(player->y.h.i + 720) < 20) {
+            func_80029BD8((u8 *)obj, 1, 3);
+            break;
+        }
+        if (player->x.h.i >= 1639 && player->x.h.i < 1711 &&
+            (u16)(player->y.h.i + 1200) < 25) {
+            func_80029BD8((u8 *)obj, 1, 4);
+        }
+        break;
+    case 2:
+        func_8002CFF4(obj);
+        break;
+    }
+}
 
 /* Draw list of model parts (count at 3, pointers from 4). */
 typedef struct SPartList {
@@ -123,8 +245,6 @@ void func_800E7EA4(Obj *obj) {
     }
 }
 
-extern u8 D_8009C189;
-
 /* Like func_800E7EA4, but first waits for progress flag D_8009C189 to become 0xFF. */
 void func_800E7FAC(Obj *obj) {
     switch (obj->unk5) {
@@ -194,8 +314,6 @@ void func_800E80F0(Obj *obj) {
         break;
     }
 }
-
-extern u8 D_8009C19C;
 
 /* Object task: 0 = skip straight to 3 if D_8009C19C is set, 1 = animate
    unless a character is selected, 3 = free (func_800187D4). */
@@ -810,7 +928,6 @@ INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800ECAF4);
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800ECE6C);
 
 extern SBoxAttr D_800EE0A8[];
-extern u8 D_8009C19C;
 
 /* Load subtype attributes and start the selected animation. */
 void func_800ED030(Obj *obj) {
@@ -1153,11 +1270,9 @@ typedef struct SArea {
 } SArea;
 extern SArea D_800EE0FC[];
 
-/* NONMATCHING notes: player-in-area check, 41/81 words differ with a result local. GCC uses different registers for the coordinates and schedules the target writes differently. */
+/* NONMATCHING: 21/80 words differ with chained bounds results in v0 and Y direction first. */
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EDC18);
 s32 func_800EDC18(void);
-
-extern u8 D_8009C189;
 
 /* Picks the next sub-state from func_800EDC18 and two progress flags. */
 void func_800EDD58(Obj *obj) {

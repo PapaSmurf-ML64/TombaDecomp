@@ -17,6 +17,7 @@ Refresh existing generated files with `python3 tools/sync_overlay_src.py x17`.
 
 | Function | What it does |
 |---|---|
+| `func_801158DC` | Animate the score digits and release the display slot. |
 | `func_80115C70` | Reserve a display slot and prepare six decimal digits. |
 | `func_80116068` | Select sprite settings for 14 subtypes and position the sprite relative to the camera. |
 | `func_80116520` | Select the object's animation and starting frame. |
@@ -123,6 +124,10 @@ their parent. For actors with `unkBA` equal to one, it sets state 2
 if `D_8009C1A9` differs from one or `D_8009C349` is nonzero.
 
 ## Digit display
+
+`func_801158DC` updates each visible digit's upper and lower edges using
+a separate velocity and acceleration for each. The seventh record follows
+18 pairs of offsets, then waits 30 updates before the task releases the slot.
 
 `func_80115C70` passes the value to `func_80029548` before checking
 the eight slots at `D_800A3348` in descending index order. Each slot
