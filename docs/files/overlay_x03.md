@@ -6,6 +6,7 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80129BE0` | Start the progress event and prepare the transition to stage 10. |
 | `func_8011D4F4` | Run animation 0x42 for two timed phases, then restore rotation from the table. |
 | `func_8011F788` | Advance the frame or follow a frame pointer, reload collision bounds, and report flagged transitions. |
 | `func_80122E70` | Load the variant animation and apply vertical motion until ground contact. |
