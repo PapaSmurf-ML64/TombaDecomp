@@ -340,8 +340,45 @@ extern volatile u16 D_1F800282; /* ground attribute under the last tested point 
 extern s32 D_800A5424;
 extern u16 D_8007D60C[];
 
-/* NONMATCHING notes: thrown object flight step (speed 0xA8 -0x200, angle 0xAA, landing effects, returns 1 below 0x500). 7/98: in the final block the original stores 0xAA through $a0 (the func_800EEDE0 arg copy) and loads D_8009B698 before it; tried temps and an inlined-helper block. */
-INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80036A8C);
+/* Slow the airborne object, trigger landing effects and report the end of flight. */
+s32 func_80036A8C(Obj *obj) {
+    u16 terrain;
+    s32 type;
+    s32 done = 0;
+
+    obj->unk84 = 0x200;
+    obj->unk88 = (obj->unk88 + 0x100) & 0xFFF;
+    *(s16 *)obj->padA8 -= 0x200;
+    obj->unk80 = func_8002296C(obj->unkAA, *(s16 *)obj->padA8);
+    obj->unk82 = func_8002293C(obj->unkAA, *(s16 *)obj->padA8);
+    func_80022874(obj);
+    if (obj->unk0 == 1 && func_80044620((u8 *)obj, obj->unk40->h.i, obj->y.h.i)) {
+        func_800224FC(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+        terrain = D_1F800282;
+        type = (terrain >> 5) & 15;
+        if (!(terrain & 0x3000) && type < 4 && type != 0) {
+            func_800EA35C(obj->unk40->h.i, obj->y.h.i, obj->unk44->h.i, (u8)obj->unk2E);
+        }
+        func_8001FFE8(5);
+        *(s16 *)obj->padA8 = 0x4FF;
+    }
+    D_800A5424 = 0;
+    if (*(s16 *)obj->padA8 < 0x500) {
+        u16 flags = obj->unk2E;
+        s16 index;
+        u16 angle;
+        u8 *state;
+        index = (flags << 1) + flags;
+        angle = D_8007D60C[index];
+        state = D_8009B698;
+        *(u16 *)&obj->unkAA = angle;
+        D_800A5435 = 0;
+        state[0] = 0;
+        func_800EEDE0((u8 *)obj);
+        done = 1;
+    }
+    return done;
+}
 
 extern s16 func_80036618(u8 *);
 
