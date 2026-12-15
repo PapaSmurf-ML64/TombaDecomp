@@ -577,7 +577,6 @@ void func_8011E6CC(Obj *obj, Obj *other) {
     }
 }
 
-extern s16 func_80051284(void *, void *);
 
 /* Apply the second object's velocity when the contact check succeeds. */
 void func_8011E78C(Obj *obj, Obj *other) {

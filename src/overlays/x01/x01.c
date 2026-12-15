@@ -1080,7 +1080,6 @@ void func_80125ED4(Obj *obj, Obj *other) {
 }
 
 extern u8 D_8009C218;
-s16 func_80051284(void *, void *);
 
 /* Set the contact reaction or copy the script mode to the affected object. */
 void func_80125EF4(Obj *obj, Obj *other) {

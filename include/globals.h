@@ -109,6 +109,7 @@ extern s32 D_8009BCD4;
 extern u8 D_8009BCD8, D_8009BCD9;
 extern u8 D_8009C10B[], D_8009C50C[];
 extern u8 D_8009C424, D_8009C428, D_8009C429;
+extern u8 D_8009C44E;
 extern s16 D_8009C338, D_8009C33A, D_8009C33C;
 extern u8 D_800A5436;
 extern u8 D_8009E450;
@@ -255,7 +256,10 @@ typedef struct SGameState {
     u8 unk6CE;
     u8 pad6CF[0x758 - 0x6CF];
     u8 unk758;
-    u8 pad759[0x978 - 0x759];
+    u8 pad759[0x86C - 0x759];
+    u8 unk86C[0x100];
+    u16 unk96C, unk96E;
+    u8 pad970[0x978 - 0x970];
     s8 unk978;      /* 8009C618: 3 = probably vertical-lock mode */
     u8 unk979;
     u8 unk97A;

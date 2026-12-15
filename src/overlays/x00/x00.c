@@ -893,7 +893,6 @@ void func_80124200(Obj *obj, Obj *other) {
     }
 }
 
-extern s16 func_80051284(void *, void *);
 
 /* Run the object-pair handler. */
 void func_80124240(Obj *obj, Obj *other) {

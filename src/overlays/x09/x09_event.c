@@ -218,7 +218,6 @@ void func_8011F650(Obj *obj, Obj *other) {
     }
 }
 
-s16 func_80051284(void *, void *);
 extern u8 D_8009C132;
 
 /* Link the objects and trigger the contact effect when the progress flag permits. */
