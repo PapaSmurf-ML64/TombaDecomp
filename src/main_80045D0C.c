@@ -1,6 +1,5 @@
 #include "common.h"
 
-s16 func_80051090(void *, void *);
 void func_80053BB4(void *, void *);
 s32 func_80051C98(u8 *, u8 *);
 extern u8 D_800A539A;
@@ -1633,9 +1632,129 @@ s32 func_80050FE0(u8 *a, u8 *b) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80051090);
+/* Resolve a box hit horizontally or put the source on the upper edge. */
+s16 func_80051090(void *source, void *target) {
+    Obj *a = source;
+    Obj *b = target;
+    s16 dx, dy, x, y;
+    s16 bx, ax, bw, aw;
+    s16 width, height, top;
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80051284);
+    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) >= 91) {
+        return 0;
+    }
+    dx = a->unk40->h.i - b->unk40->h.i;
+    bx = b->unk6C;
+    ax = a->unk6C;
+    width = bx + ax;
+    bw = b->unk6E;
+    aw = a->unk6E;
+    if ((u16)(dx + width) > bw + aw) {
+        return 0;
+    }
+    dy = a->y.h.i - b->y.h.i;
+    height = b->unk70 + a->unk70;
+    if ((u16)(dy + height) > a->unk72 + b->unk72) {
+        return 0;
+    }
+    x = width;
+    if (dx < 0) {
+        dx = -dx;
+        width = -width;
+    } else {
+        width = (bw - bx) + (aw - ax);
+        x = width;
+    }
+    y = height;
+    if (dy < 0) {
+        dy = -dy;
+        height = -height;
+    } else {
+        height = (b->unk72 - b->unk70) + (a->unk72 - a->unk70);
+        y = height;
+    }
+    if (x - dx < y - dy || height > 0) {
+        a->unk40->h.i = b->unk40->h.i + width;
+        a->unkA6 = width < 0 ? 2 : 3;
+        return 2;
+    }
+    if (a->unk9C & 1) {
+        return 0;
+    }
+    a->unkB0 = 0;
+    top = b->y.h.i - (b->unk70 + a->unk70);
+    a->y.h.frac = 0;
+    a->unk69 = 1;
+    a->unk7E = 0;
+    a->y.h.i = top;
+    b->unk69 = 1;
+    return 1;
+}
+
+/* Separate an overlapping pair along the axis with less penetration. */
+s16 func_80051284(void *source, void *target) {
+    Obj *a = source;
+    Obj *b = target;
+    s16 dx, dy, x, y;
+    s16 bx, ax, bw, aw;
+    s16 width, height;
+
+    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) >= 91) {
+        return 0;
+    }
+    dx = a->unk40->h.i - b->unk40->h.i;
+    bx = b->unk6C;
+    ax = a->unk6C;
+    width = bx + ax;
+    bw = b->unk6E;
+    aw = a->unk6E;
+    if ((u16)(dx + width) > bw + aw) {
+        return 0;
+    }
+    dy = a->y.h.i - b->y.h.i;
+    height = b->unk70 + a->unk70;
+    if ((u16)(dy + height) > a->unk72 + b->unk72) {
+        return 0;
+    }
+    x = width;
+    if (dx < 0) {
+        dx = -dx;
+        width = -width;
+    } else {
+        width = (bw - bx) + (aw - ax);
+        x = width;
+    }
+    y = height;
+    if (dy < 0) {
+        dy = -dy;
+        height = -height;
+    } else {
+        height = (b->unk72 - b->unk70) + (a->unk72 - a->unk70);
+        y = height;
+    }
+    if (x - dx < y - dy) {
+        a->unk40->h.i = b->unk40->h.i + width;
+        a->unkA6 = width < 0 ? 2 : 3;
+        return 2;
+    }
+    if (height <= 0) {
+        if (a->unk9C & 1) {
+            return 0;
+        }
+        a->y.h.i = b->y.h.i + height;
+        a->unkB0 = 0;
+        a->y.h.frac = 0;
+        a->unk69 = 1;
+        a->unk7E = 0;
+        b->unk69 = 1;
+        return 1;
+    }
+    a->y.h.i = b->y.h.i + height;
+    if (a->unk7E < 0) {
+        a->unk7E = 0;
+    }
+    return 3;
+}
 
 /* Return the side of least overlap, or -1 when the boxes do not meet. */
 s32 func_80051488(Obj *a, Obj *b) {
@@ -1819,8 +1938,41 @@ void func_80052350(u8 *a, u8 *b) {
     }
 }
 
-/* NONMATCHING notes: side-classifying overlap test (returns -1 / 0,1 by x side / 2,3 by z side, clears D_1F80019E); logic and branch layout match, temp register copies (t1..t4) differ. */
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8005242C);
+/* Classify a hit by X side for a shallow overlap or by Y side otherwise. */
+s32 func_8005242C(u8 *first, u8 *second) {
+    Obj *a = (Obj *)first;
+    Obj *b = (Obj *)second;
+    s16 dx, dy, x, width;
+    u16 test;
+
+    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) >= 91) {
+        return -1;
+    }
+    dx = a->unk40->h.i - b->unk40->h.i;
+    width = b->unk6C + a->unk6C;
+    if ((u16)(dx + width) > b->unk6E + a->unk6E) {
+        return -1;
+    }
+    dy = a->y.h.i - b->y.h.i;
+    test = dy + (b->unk70 + a->unk70);
+    if (test > a->unk72 + b->unk72) {
+        return -1;
+    }
+    D_1F80019E = 0;
+    x = dx;
+    if (dx < 0) {
+        dx = -dx;
+    } else {
+        width = (b->unk6E - b->unk6C) + (a->unk6E - a->unk6C);
+    }
+    if ((u16)(width - dx) < 4) {
+        return x >= 0;
+    }
+    if (dy <= 0) {
+        return 3;
+    }
+    return 2;
+}
 
 /* Bounding-box overlap test between two objects (Y within +-45 via 0x44->+2, X via 0x40->+2 and half-widths 0x6C/0x6E, Z via 0x16 and 0x70/0x72). On overlap clears D_1F80019E and returns 1 if a is right of b (else 0); -1 if no overlap. */
 s32 func_80052558(u8 *a, u8 *b) {
