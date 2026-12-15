@@ -97,7 +97,24 @@ void func_80116B48(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80116C00);
+void func_80116C7C(Obj *obj);
+void func_80116DEC(Obj *obj);
+void func_80116F40(Obj *obj);
+
+/* Dispatch the movement update by substate. */
+void func_80116C00(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        func_80116C7C(obj);
+        break;
+    case 1:
+        func_80116DEC(obj);
+        break;
+    case 2:
+        func_80116F40(obj);
+        break;
+    }
+}
 
 
 /* Play the requested sound pair and move vertically until the timer expires. */
@@ -177,19 +194,179 @@ void func_80116DEC(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80116F40);
+/* Move up for a timed interval, selecting the next step from the initial flags. */
+void func_80116F40(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        if (D_8009C619 == 0) {
+            obj->unk6 = 1;
+            obj->unk6A = 3;
+            obj->unk20 = 32;
+            obj->unk82 = 256;
+        } else if (obj->unk6A == 2) {
+            break;
+        } else if (obj->unk6A == 1) {
+            obj->unk6 = 2;
+            obj->unk20 = 64;
+            obj->unk82 = 256;
+            func_80020264(0x93, 1, 8, 120);
+            func_8001FFE8(0x91);
+        }
+        break;
+    case 1:
+        obj->y.w -= obj->unk82 * 256;
+        if (--obj->unk20 == -1) {
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    case 2:
+        obj->y.w -= obj->unk82 * 256;
+        if (--obj->unk20 == -1) {
+            obj->unk5 = 1;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80117098);
+extern u32 D_8009BCB0;
+Obj *func_80117210(Obj *parent, s32 index);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80117210);
+/* Spawn the child group for this subtype, retaining two children of subtype 5. */
+void func_80117098(Obj *obj) {
+    switch (obj->unk3) {
+    case 0:
+        func_80117210(obj, 0);
+        break;
+    case 1:
+        func_80117210(obj, 1);
+        func_80117210(obj, 2);
+        func_80117210(obj, 3);
+        break;
+    case 2:
+        func_80117210(obj, 4);
+        func_80117210(obj, 5);
+        func_80117210(obj, 6);
+        func_80117210(obj, 7);
+        break;
+    case 4:
+        func_80117210(obj, 8);
+        func_80117210(obj, 9);
+        break;
+    case 5:
+        D_8009BCB0 = (u32)func_80117210(obj, 10);
+        D_8009BCB4 = func_80117210(obj, 11);
+        func_80117210(obj, 12);
+        break;
+    case 8:
+        func_80117210(obj, 13);
+        func_80117210(obj, 14);
+        func_80117210(obj, 15);
+        func_80117210(obj, 16);
+        func_80117210(obj, 17);
+        func_80117210(obj, 18);
+        break;
+    case 9:
+        func_80117210(obj, 19);
+        break;
+    case 10:
+        func_80117210(obj, 20);
+        break;
+    case 11:
+        func_80117210(obj, 21);
+        func_80117210(obj, 22);
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80117334);
+extern u8 D_80129BC0[];
+extern u8 D_80129BC1[];
+extern u8 D_80129BC2[];
+extern s16 D_80129BC4[];
+extern s16 D_80129BC6[];
+
+/* Spawn a type 0x1C object and record its parent-relative position for flag 1. */
+Obj *func_80117210(Obj *parent, s32 index) {
+    Obj *obj = func_80018354();
+
+    if (!obj) {
+        return 0;
+    }
+    obj->unk0 = 1;
+    obj->unk1D = 0;
+    obj->unk2 = 0x1C;
+    obj->unk3 = D_80129BC0[index * 8];
+    obj->unkC = D_80129BC1[index * 8];
+    obj->unkA = 0;
+    obj->unk2E = D_80129BC2[index * 8];
+    obj->unkF = 0;
+    obj->x.w = (u32)D_80129BC4[index * 4] << 16;
+    obj->y.w = (u32)D_80129BC6[index * 4] << 16;
+    obj->z.w = 2880 << 16;
+    if (obj->unk2E == 1) {
+        obj->unk30 = obj->x.w - parent->x.w;
+        obj->unk34 = obj->y.w - parent->y.w;
+        obj->unk38 = obj->z.w - parent->z.w;
+    }
+    obj->unk90 = parent;
+    obj->unk94 = 0;
+    return obj;
+}
+
+extern u8 D_80129C80[][6];
+extern s16 D_80129C78[];
+extern s16 D_80129C7A[];
+
+/* Spawn an object at its preset position and save the offset from its parent. */
+Obj *func_80117334(Obj *parent, s32 index) {
+    Obj *obj = func_80023928(D_80129C80[index]);
+
+    obj->unk2E = 0;
+    obj->x.w = (u32)D_80129C78[index * 2] << 16;
+    obj->y.w = (u32)D_80129C7A[index * 2] << 16;
+    obj->z.w = 2880 << 16;
+    obj->unk30 = obj->x.w - parent->x.w;
+    obj->unk34 = obj->y.w - parent->y.w;
+    obj->unk38 = obj->z.w - parent->z.w;
+    obj->unk90 = parent;
+    obj->unk94 = 0;
+    return obj;
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_801173FC);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80117790);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80117B88);
+extern void *D_8012D3CC;
+
+/* Initialize the sprite, then release it after its animation finishes. */
+void func_80117B88(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unk5 = 0;
+        obj->unkD = 0;
+        obj->unkA = 0;
+        obj->unk2E = 0;
+        obj->unk1E = 9;
+        obj->unk3C = D_1F8002C8[3];
+        obj->unk24 = D_8012D3CC;
+        func_800229FC(obj);
+        break;
+    case 1:
+        func_80022E44(obj);
+        if (func_80022A50(obj)) {
+            obj->unk4 = 3;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 /* Spawn a type 0x26 object at its fixed starting position. */
 void func_80117C60(void) {
