@@ -854,7 +854,6 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80124EC0);
 
 s32 func_80052624(u8 *, u8 *);
 s32 func_80050D80(Obj *, Obj *);
-extern u8 D_800A539C, D_800A539D, D_800A539E;
 
 /* Reset script control on contact and advance the affected object on a hit. */
 void func_8012523C(Obj *obj, Obj *other) {
@@ -1569,7 +1568,7 @@ typedef struct {
     u16 armed;
 } X01Trigger;
 
-extern u8 D_800A5401, D_800A5458;
+extern u8 D_800A5401;
 
 /* Spawn the target of the area trigger while progress permits. */
 inline void func_80138DB8(X01Trigger *trigger) {

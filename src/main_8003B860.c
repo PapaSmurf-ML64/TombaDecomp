@@ -594,7 +594,6 @@ void func_8003C78C(void) {
     }
 }
 
-extern u8 D_800A539C;
 extern u32 D_8009C858;
 
 static inline u8 tick_entry_script(void) {

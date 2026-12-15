@@ -428,7 +428,6 @@ INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80116F88);
 
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_801172FC);
 
-extern u8 D_800A539C, D_800A539D, D_800A539E;
 extern u16 D_800A544A;
 
 static inline void x18InteractionAnimation(Obj *obj, s16 animation) {

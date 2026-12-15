@@ -916,7 +916,6 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012ABE0);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012AD64);
 
-extern u8 D_800A539C, D_800A539D, D_800A539E;
 extern void *D_80131678;
 
 /* Lock control, play animation 5 and wait for the dialogue task. */
@@ -1329,7 +1328,6 @@ reset:
     D_8009BCAE = -64;
 }
 
-extern u8 D_800A539D, D_800A539E;
 extern s16 D_800A5410;
 
 /* Clamp the player height against the object and update the player substate. */

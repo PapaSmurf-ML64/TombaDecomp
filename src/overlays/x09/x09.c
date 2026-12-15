@@ -641,7 +641,6 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011FD70);
 
 s32 func_80052624(u8 *, u8 *);
 s32 func_80050AD0(Obj *obj, Obj *other);
-extern u8 D_800A539C, D_800A539D, D_800A539E;
 
 /* Apply the contact reaction and restore the player on a marked hit. */
 void func_8011FEE4(Obj *obj, Obj *other) {

@@ -198,7 +198,6 @@ void func_80116804(Obj *obj) {
     }
 }
 
-extern u8 D_800A539C, D_800A5399, D_800A539D, D_800A539E;
 extern u16 D_800A544A;
 /* Keep the scene flag and reset writes in the original order. */
 extern volatile u8 D_8009BCDD;

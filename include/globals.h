@@ -208,6 +208,10 @@ extern s16 D_800A5432; /* D_800A5398 + 0x9A */
 
 /* Player object (0x178 bytes; the shared Obj layout covers its first 0xF8). */
 extern Obj D_800A5398;
+extern u8 D_800A5399;
+extern u8 D_800A539C, D_800A539D, D_800A539E; /* player offsets 4 through 6 */
+extern u8 D_800A5444, D_800A5458;
+extern u8 D_8009C3CC[];
 extern u8 D_800A543A, D_800A5460;
 extern s16 D_800A5416;
 extern s16 D_8009D6B8, D_8009D6BA, D_8009D6BC, D_8009D6BE;

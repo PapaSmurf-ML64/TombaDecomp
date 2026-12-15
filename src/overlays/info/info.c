@@ -800,7 +800,6 @@ void func_800ED298(Obj *obj) {
 
 extern void *D_800F4640[];
 extern s16 D_800EDBB0[];
-extern u8 D_8009C3CC[], D_800A5444, D_800A539D, D_800A539E;
 
 /* Start the animation and process the object's progress trigger. */
 void func_800ED30C(Obj *obj) {
@@ -968,7 +967,6 @@ void func_800ED6DC(Obj *obj) {
     }
 }
 
-extern u8 D_800A539C, D_800A5458;
 
 /* Open the dialogue on contact, wait for it to finish, and restore player control. */
 void func_800ED800(Obj *obj) {

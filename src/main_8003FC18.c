@@ -311,9 +311,6 @@ void func_80040718(Obj *o) {
 }
 
 extern u8 D_8009C3E3;
-extern u8 D_800A539C; /* player bytes 4..7 (state) */
-extern u8 D_800A539D;
-extern u8 D_800A539E;
 extern u8 D_800A539F;
 
 /* Item handler with a timed cutscene: on collect set event 8, play 0xA9,

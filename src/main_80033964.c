@@ -594,7 +594,6 @@ s32 func_8003887C(Obj *obj) {
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80038AC0);
 
 extern s32 D_800A5420; /* player 0x88 */
-extern u8 D_800A539D;  /* player unk5 (mode) */
 extern u8 D_800A545E;
 
 /* Probably "ride a moving platform": follow the linked object at 0x90
