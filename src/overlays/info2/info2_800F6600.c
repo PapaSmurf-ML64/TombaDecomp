@@ -191,7 +191,65 @@ void func_800F9278(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F6600", func_800F9424);
+/* Step dispatcher by unk5; first moves flag D_8009C292 from 1 to 2 unless
+   the map selection D_800A5403 is 1. Step 9 is func_800F91E4 inlined. */
+void func_800F9424(Obj *obj) {
+    /* D_8009C292, read through the game state so its address is loaded once. */
+    if (D_800A5403 != 1 && ((u8 *)&D_8009BCA0)[0x5F2] == 1) {
+        ((u8 *)&D_8009BCA0)[0x5F2] = 2;
+    }
+    switch (obj->unk5) {
+    case 0:
+        func_800F8974(obj);
+        break;
+    case 1:
+        func_800F6600(obj);
+        break;
+    case 2:
+        func_800F70D8(obj);
+        break;
+    case 3:
+        func_800F78A0(obj);
+        break;
+    case 4:
+        func_800F7F30(obj);
+        break;
+    case 5:
+        func_800F81D8(obj);
+        break;
+    case 6:
+        func_800F7D5C(obj);
+        break;
+    case 7:
+        break;
+    case 8:
+        func_800F8BDC(obj);
+        break;
+    case 9:
+        switch (obj->unk6) {
+        case 0:
+            if (D_8009C141 == 0 && D_8009BCA0.unk2 != 0) {
+                func_8001E220(0x35, 0, 0);
+                obj->unk6++;
+            }
+            break;
+        case 1:
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            break;
+        }
+        break;
+    case 10:
+        func_800F9278(obj);
+        break;
+    case 11:
+        func_800F8480(obj);
+        break;
+    case 12:
+        func_800F869C(obj);
+        break;
+    }
+}
 
 /* Probably a menu-task step: set the task state byte to 3. */
 void func_800F95BC(u8 *task) {

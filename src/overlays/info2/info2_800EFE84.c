@@ -541,7 +541,66 @@ void func_800F1984(void) {
 void func_800F198C(void) {
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800EFE84", func_800F1994);
+/* Probably: character task by unk5. 0 = act by mode unkB8 (0 = play the
+   animation for unk2E, 1 to 4 = func_800F1164 to func_800F1760) and switch to 1 on contact
+   (unk68); 1 = func_800F0EA4; 2 = animate. Then show or hide it by D_800A5403
+   and unkB6. */
+void func_800F1994(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        switch ((u16)obj->unkB8) {
+        case 0:
+            switch (obj->unk6) {
+            case 0:
+                obj->unk24 = D_800FDEC0[obj->unk3].anims[(s16)obj->unk2E];
+                func_80022A24(obj, 0);
+                obj->unk6++;
+                /* fall through */
+            case 1:
+                func_80022A50(obj);
+                break;
+            }
+            break;
+        case 1:
+            func_800F1164(obj);
+            break;
+        case 2:
+            func_800F1350(obj);
+            break;
+        case 3:
+            func_800F1538(obj);
+            break;
+        case 4:
+            func_800F1760(obj);
+            break;
+        case 5:
+        case 6:
+            break;
+        }
+        if (obj->unk68 != 0) {
+            obj->unk5 = 1;
+            obj->unk6 = 0;
+        }
+        break;
+    case 1:
+        func_800F0EA4(obj);
+        break;
+    case 2:
+        func_80022A50(obj);
+        break;
+    }
+    if (D_800A5403 != 0) {
+        if (D_800A5403 == *(u8 *)&obj->unkB6) {
+            obj->unk6B = 0x80;
+        } else {
+            obj->unk6B = 0;
+        }
+    } else if (obj->unkB6 != 0) {
+        obj->unk6B = 0;
+    } else {
+        obj->unk6B = 0x80;
+    }
+}
 
 extern SBoxAttr D_800FDEB8[];
 
