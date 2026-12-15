@@ -943,12 +943,6 @@ void func_80036F98(u8 *raw) {
     }
 }
 
-#undef SET_THROW_ORIGIN
-#undef THROW_SPEED
-#undef THROW_ANGLE
-#undef THROW_GOAL
-#undef THROW_TIME
-
 /* Run func_80036F98 while obj[5] (mode) is 0, 1 or 2. */
 void func_80038358(u8 *obj) {
     switch (obj[5]) {
@@ -1166,7 +1160,494 @@ s32 func_8003887C(Obj *obj) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8003473C", func_80038AC0);
+extern u8 D_800A543D;
+
+typedef struct {
+    SVec2 target;
+    s32 pad4;
+    SVec2 origin;
+    s32 padC;
+    SVec2 offset;
+    s32 reserve[4];
+} SwingWork;
+
+#define TRAIL_SIZE(p) (*(s16 *)((p) + 0x30))
+#define TRAIL_GAP(p) (*(s16 *)((p) + 0x32))
+#define TRAIL_ANGLE(p) (*(s16 *)((p) + 0xE))
+
+/* Keep a separate direction table in both swing phases. For steep swings
+   the projected X stays in a0 while v0 takes the facing adjustment. */
+#define SET_SWING_ORIGIN(obj, work) { \
+    s16 index, result; \
+    s32 angle, distance; \
+    u16 facing; \
+    s16 length; \
+    index = obj->unk5 * 6; \
+    switch (obj->unk2E) { \
+    case 0: \
+    case 1: \
+    case 2: \
+    case 3: \
+        break; \
+    case 4: \
+    case 5: \
+        index += 2; \
+        break; \
+    case 6: \
+    case 7: \
+        index += 4; \
+        break; \
+    } \
+    if (obj->unk2E & 1) { \
+        work.offset.x = 160 - D_8007D5E4[index]; \
+    } else { \
+        work.offset.x = D_8007D5E4[index] - 32; \
+    } \
+    length = D_8007D5E6[index]; \
+    facing = obj->unk2E; \
+    work.offset.y = length; \
+    if (facing >= 6) { \
+        register s32 origin __asm__("$4") = D_800A53D8[1] + func_8002296C((u8)work.offset.x, work.offset.y); \
+        register s32 adjusted __asm__("$2") = (obj->unk2E & 1) ? origin - 4 : origin + 4; \
+        angle = (u8)work.offset.x; \
+        distance = work.offset.y; \
+        obj->unk7C = adjusted; \
+    } else { \
+        result = func_8002296C((u8)work.offset.x, work.offset.y) + D_800A53D8[1]; \
+        angle = (u8)work.offset.x; \
+        distance = work.offset.y; \
+        obj->unk7C = result; \
+    } \
+    obj->unk7E = func_8002293C(angle, distance) + D_800A53AE; \
+}
+
+/* Advance the object's outward swing, return and charge phases. */
+void func_80038AC0(u8 *raw) {
+    Obj *obj = (Obj *)raw;
+    SwingWork work;
+    s16 index, result;
+    u16 playerFlags;
+    u8 *state;
+    s32 *playerAngle;
+    u8 *trail;
+    u8 *turn;
+    s16 x;
+
+    *(u16 *)(D_8009B698 + 0x2E) = 0xFFFF;
+    switch (obj->unk6) {
+    case 0:
+        {
+            /* Reuse v0 for the flag, then reload the direction for the state byte. */
+            register u16 value __asm__("$2") = D_800A53C6;
+            u8 *start = D_8009B698;
+            obj->unk2E = value;
+            value = 1;
+            D_800A5435 = value;
+            start[7] = *(volatile u16 *)&obj->unk2E;
+        }
+        index = (obj->unk2E << 1) + obj->unk2E;
+        result = D_8007D60C[index];
+        obj->unk0 = 2;
+        obj->unkA = 0;
+        {
+            u8 *start = D_8009B6A0;
+            THROW_ANGLE(obj) = result;
+            start[12] = 0;
+        }
+        THROW_TIME = 0;
+        {
+            /* Reuse v0 for the trail base before resetting its fields. */
+            register u8 *setup __asm__("$2") = D_8009B6A0;
+            D_8009C96A = 0;
+            TRAIL_SIZE(setup) = 1;
+            TRAIL_GAP(setup) = 0;
+            *(s16 *)(setup + 0x34) = 0;
+            *(s16 *)(setup + 0x36) = 0;
+        }
+        THROW_SPEED(obj) = 0;
+        if (D_800A5436 == 4 || D_800A5436 == 7) {
+            obj->unk94 = D_8009E454;
+            obj->unk94->unk0 = 2;
+        }
+        SET_SWING_ORIGIN(obj, work);
+        do {
+            obj->unk40->h.i = obj->unk7C + func_8002296C((THROW_ANGLE(obj) + 128) & 0xFF, 16);
+        } while (0);
+        *(volatile s16 *)&obj->y.h.i = obj->unk7E + func_8002293C((THROW_ANGLE(obj) + 128) & 0xFF, 16);
+        obj->unk44->h.i = D_800A53DC[1];
+        obj->unkA5 = 1;
+        obj->unk6C = 6;
+        obj->unk70 = 6;
+        obj->unk6E = 12;
+        obj->unk72 = 12;
+        D_8009B6A0[13] = 0;
+        switch (D_8009B698[0]) {
+        case 2:
+            THROW_SPEED(obj) = 0x1C00;
+            func_80020058(3, 2);
+            obj->unk98 = 0;
+            if (obj->unk2 == 9) {
+                THROW_SPEED(obj) = 0x1E00;
+                obj->unk98 = 2;
+            }
+            break;
+        case 1:
+            THROW_SPEED(obj) = 0x2000;
+            func_80020058(3, 8);
+            obj->unk98 = 0;
+            if (obj->unk2 == 9) {
+                THROW_SPEED(obj) = 0x2200;
+                obj->unk98 = 2;
+            }
+            break;
+        }
+        obj->unk80 = func_8002296C(THROW_ANGLE(obj), THROW_SPEED(obj));
+        obj->unk82 = func_8002293C(THROW_ANGLE(obj), THROW_SPEED(obj));
+        {
+            u8 *flight = D_8009B698;
+            *(u16 *)(flight + 0x28) = 0xFFFF;
+            *(u16 *)(flight + 0x2A) = 0xFFFF;
+        }
+        func_800348FC(obj);
+        func_80022A24(&D_800A5398, 0);
+        THROW_ANGLE(obj) += 128;
+        if (obj->unk2E & 1) {
+            THROW_ANGLE(obj) -= 64;
+        } else {
+            THROW_ANGLE(obj) += 64;
+        }
+        obj->unk6++;
+        break;
+    case 1:
+        func_80022A50(&D_800A5398);
+        SET_SWING_ORIGIN(obj, work);
+        do {
+            obj->unk40->h.i = obj->unk7C + func_8002296C(obj->unkAA, 16);
+        } while (0);
+        obj->y.h.i = obj->unk7E + func_8002293C(obj->unkAA, 16);
+        index = (obj->unk2E << 1) + obj->unk2E;
+        THROW_ANGLE(obj) += D_8007D60A[index];
+        if (obj->unk2E & 1) {
+            if (THROW_ANGLE(obj) < D_8007D60A[index + 1] + 64) {
+                func_8003473C(obj);
+                func_80022A24(&D_800A5398, 0);
+                {
+                    u16 target = D_8007D60A[index + 1];
+                    u8 *status = D_8009B6A0;
+                    THROW_ANGLE(obj) = target;
+                    status[12] = 1;
+                }
+                D_800A5424 = 0;
+                obj->unk69 = 0;
+                obj->unk20 = 1;
+                obj->unk6++;
+            }
+        } else {
+            if (THROW_ANGLE(obj) > D_8007D60A[index + 1] + 192) {
+                func_8003473C(obj);
+                func_80022A24(&D_800A5398, 0);
+                {
+                    u16 target = D_8007D60A[index + 1];
+                    u8 *status = D_8009B6A0;
+                    THROW_ANGLE(obj) = target;
+                    status[12] = 1;
+                }
+                D_800A5424 = 0;
+                obj->unk69 = 0;
+                obj->unk20 = 1;
+                obj->unk6++;
+            }
+        }
+        break;
+    case 2:
+        if (obj->unk20 && --obj->unk20 <= 0) {
+            obj->unk20 = 0;
+            obj->unk0 = 1;
+            obj->unk6++;
+        }
+        /* fall through */
+    case 3: {
+        /* Keep speed in v0 and finish the sum before loading the size limit. */
+        register s16 speed __asm__("$2") = THROW_SPEED(obj);
+        trail = D_8009B6A0;
+        do {
+            result = TRAIL_SIZE(trail) + (speed >> 8);
+        } while (0);
+        state = D_8009B698;
+        TRAIL_SIZE(trail) = result;
+        if (TRAIL_SIZE(trail) > 96 - (state[0] << 4)) {
+            TRAIL_SIZE(trail) = 96 - (state[0] << 4);
+        }
+        trail = D_8009B6A0;
+        TRAIL_GAP(trail) -= (THROW_SPEED(obj) >> 8) * 2;
+        if (TRAIL_GAP(trail) < 0) {
+            TRAIL_GAP(trail) = 0;
+        }
+        THROW_SPEED(obj) -= 0x280;
+        obj->unk80 = func_8002296C(THROW_ANGLE(obj), THROW_SPEED(obj));
+        obj->unk82 = func_8002293C(THROW_ANGLE(obj), THROW_SPEED(obj));
+        func_80022874(obj);
+        if ((s16)func_8003887C(obj)) {
+            break;
+        }
+        D_800A5424 = 0;
+        if (THROW_SPEED(obj) >= 0x500) {
+            break;
+        }
+        index = (obj->unk2E << 1) + obj->unk2E;
+        THROW_ANGLE(obj) = D_8007D60C[index];
+        obj->unk7C = obj->unk40->h.i + func_8002296C((THROW_ANGLE(obj) + 128) & 0xFF, 24);
+        obj->unk7E = obj->y.h.i + func_8002293C((THROW_ANGLE(obj) + 128) & 0xFF, 24);
+        {
+            u8 *where = D_8009B6A0;
+            where[12] = 2;
+            state = D_8009B6A0;
+            TRAIL_GAP(where) = 0;
+        }
+        TRAIL_ANGLE(state) = 0;
+        if (obj->unk1) {
+            /* Sign-extend the adjusted halfword from v0 into the X argument. */
+            register s16 pos __asm__("$2");
+            register s32 xpos __asm__("$5");
+            x = obj->x.h.i;
+            pos = x + ((obj->unk2E & 1) ? -16 : 16);
+            xpos = pos;
+            func_8002F05C(obj, xpos, obj->y.h.i, obj->z.h.i);
+        }
+        obj->unk6 = 4;
+        break;
+    }
+    case 4:
+        trail = D_8009B6A0;
+        TRAIL_SIZE(trail) -= (THROW_SPEED(obj) >> 8) * 2;
+        if (TRAIL_SIZE(trail) < 0) {
+            TRAIL_SIZE(trail) = 0;
+        }
+        obj->unk40->h.i = obj->unk7C + func_8002296C((THROW_ANGLE(obj) + TRAIL_ANGLE(D_8009B6A0)) & 255, 24);
+        obj->y.h.i = obj->unk7E + func_8002293C((THROW_ANGLE(obj) + TRAIL_ANGLE(D_8009B6A0)) & 255, 24);
+        index = (obj->unk2E << 1) + obj->unk2E;
+        trail = D_8009B6A0;
+        TRAIL_ANGLE(trail) += D_8007D60A[index] >> 1;
+        playerAngle = &D_800A5424;
+        *playerAngle = 0;
+        if (obj->unk2E & 1) {
+            trail[13] = (TRAIL_ANGLE(trail) < -32) ? 2 : 1;
+            turn = D_8009B6A0;
+            if (TRAIL_ANGLE(turn) < -64) {
+                THROW_ANGLE(obj) = (THROW_ANGLE(obj) + TRAIL_ANGLE(turn)) & 255;
+                turn[12] = 3;
+                func_8003481C(obj);
+                func_80022A24((Obj *)((u8 *)playerAngle - 0x8C), 0);
+                index = (obj->unk2E << 1) + obj->unk2E;
+                TRAIL_ANGLE(D_8009B6A0) = (D_8007D60A[index + 1] - 64) & 255;
+                obj->unk6++;
+            }
+        } else {
+            trail[13] = (TRAIL_ANGLE(trail) > 32) ? 2 : 1;
+            turn = D_8009B6A0;
+            if (TRAIL_ANGLE(turn) > 64) {
+                THROW_ANGLE(obj) = (THROW_ANGLE(obj) + TRAIL_ANGLE(turn)) & 255;
+                turn[12] = 3;
+                func_8003481C(obj);
+                func_80022A24((Obj *)((u8 *)playerAngle - 0x8C), 0);
+                index = (obj->unk2E << 1) + obj->unk2E;
+                TRAIL_ANGLE(D_8009B6A0) = (D_8007D60A[index + 1] + 64) & 255;
+                obj->unk6++;
+            }
+        }
+        func_8003887C(obj);
+        break;
+    case 5:
+        if ((s16)func_8003887C(obj)) {
+            break;
+        }
+        D_8009B6A0[13] = 0;
+        {
+            u8 *segment = D_8009B6A0;
+            u8 *limits;
+            THROW_SPEED(obj) = 0x2000;
+            result = TRAIL_SIZE(segment) + (THROW_SPEED(obj) >> 8);
+            limits = D_8009B698;
+            TRAIL_SIZE(segment) = result;
+            if (TRAIL_SIZE(segment) > 96 - (limits[0] << 4)) {
+                TRAIL_SIZE(segment) = 96 - (limits[0] << 4);
+            }
+        }
+        trail = D_8009B6A0;
+        TRAIL_GAP(trail) -= THROW_SPEED(obj) >> 8;
+        if (TRAIL_GAP(trail) < 0) {
+            TRAIL_GAP(trail) = 0;
+        }
+        if (obj->unk2E & 1) {
+            obj->unk7C = D_800A53D8[1] + 16;
+        } else {
+            obj->unk7C = D_800A53D8[1] - 16;
+        }
+        obj->unk7E = D_800A53AE - 16;
+        work.target.x = obj->unk7C + func_8002296C(TRAIL_ANGLE(D_8009B6A0), 12);
+        work.target.y = obj->unk7E + func_8002293C(TRAIL_ANGLE(D_8009B6A0), 12);
+        work.origin.x = obj->unk40->h.i;
+        work.origin.y = obj->y.h.i;
+        THROW_ANGLE(obj) = func_8002331C(work.origin, work.target);
+        obj->unk80 = func_8002296C(THROW_ANGLE(obj), THROW_SPEED(obj));
+        obj->unk82 = func_8002293C(THROW_ANGLE(obj), THROW_SPEED(obj));
+        func_80022874(obj);
+        work.offset.x = work.target.x - work.origin.x + 16;
+        work.offset.y = work.target.y - work.origin.y + 16;
+        if ((u16)work.offset.x >= 32 || (u16)work.offset.y >= 32) {
+            break;
+        }
+        if (D_800A5436 == 4 || D_800A5436 == 7) {
+            obj->unk94->unk0 = D_8009B698[6];
+        }
+        index = (obj->unk2E << 1) + obj->unk2E;
+        THROW_ANGLE(obj) = D_8007D60C[index] + 128;
+        if (obj->unk2E & 1) {
+            s16 base;
+            u16 facing = *(volatile u16 *)&obj->unkAA;
+            base = D_800A53D8[1];
+            THROW_ANGLE(obj) = (facing + 64) & 255;
+            obj->unk7C = base + 16;
+        } else {
+            s16 base;
+            u16 facing = *(volatile u16 *)&obj->unkAA;
+            base = D_800A53D8[1];
+            THROW_ANGLE(obj) = (facing - 64) & 255;
+            obj->unk7C = base - 16;
+        }
+        obj->unk7E = D_800A53AE - 16;
+        obj->unk40->h.i = obj->unk7C + func_8002296C(THROW_ANGLE(obj), 12);
+        obj->y.h.i = obj->unk7E + func_8002293C(THROW_ANGLE(obj), 12);
+        trail = D_8009B6A0;
+        TRAIL_GAP(trail) = 0;
+        TRAIL_ANGLE(trail) = 0;
+        trail[12] = 0;
+        D_800A5435 = 0;
+        obj->unkA5 = 0;
+        if (!(D_8009C9D8[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C ||
+            D_800A5444 >= 2 || D_8009BCA7) {
+            D_8009B698[0] = 0;
+            obj->unk4 = 2;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            D_8009BC9C = 0;
+        } else {
+            func_800EBA70(D_8009C61A, obj);
+            THROW_ANGLE(obj) += (obj->unk2E & 1) ? -64 : 64;
+            obj->unk6 = 6;
+        }
+        break;
+    case 6: {
+        Obj *player;
+        u16 *direction;
+        direction = &D_800A53C6; /* D_800A5398.unk2E */
+        obj->unk2E = *direction;
+        func_800348FC(obj);
+        player = (Obj *)((u8 *)direction - 0x2E);
+        func_80022A24(player, 0);
+        if (!(D_1F8001F8 & 15)) {
+            func_80028A74(0, 0, 192, 2);
+            func_8001FFE8(3);
+        }
+        func_80022A24(player, (THROW_TIME / 4U) & 3);
+        advance_charge(obj, obj->unk2E, 10, 2);
+        if (obj->unk2E & 1) {
+            obj->unk8C = (THROW_ANGLE(obj) + 128) & 0xFF;
+        } else {
+            obj->unk8C = obj->unkAA;
+        }
+        SET_THROW_ORIGIN(obj, work, 0);
+        func_800349DC(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
+        obj->unk40->h.i = obj->unk7C + work.offset.x;
+        obj->y.h.i = obj->unk7E + work.offset.y;
+        if (!(D_8009C9D8[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C || D_8009BCA7) {
+            D_800A5435 = 1;
+            D_8009B698[0] = 2;
+            THROW_TIME = 0;
+            obj->unk6 = 0;
+        } else {
+            THROW_TIME++;
+        }
+        if (THROW_TIME > 60) {
+            THROW_TIME = 0;
+            obj->unk6++;
+        }
+        break;
+    }
+    case 7: {
+        Obj *player;
+        u16 *direction;
+        direction = &D_800A53C6; /* D_800A5398.unk2E */
+        obj->unk2E = *direction;
+        func_800348FC(obj);
+        player = (Obj *)((u8 *)direction - 0x2E);
+        func_80022A24(player, 0);
+        if (!(D_1F8001F8 & 15)) {
+            func_80028A74(0, 0, 255, 2);
+            func_80020058(3, 6);
+        }
+        func_80022A24(player, (THROW_TIME / 3U) & 3);
+        playerFlags = *direction;
+        /* Write the refreshed direction before setting the charge parameters. */
+        *(volatile u16 *)&obj->unk2E = playerFlags;
+        advance_charge(obj, playerFlags, 16, 4);
+        if (obj->unk2E & 1) {
+            obj->unk8C = (THROW_ANGLE(obj) + 128) & 0xFF;
+        } else {
+            obj->unk8C = obj->unkAA;
+        }
+        SET_THROW_ORIGIN(obj, work, 0);
+        func_800349DC(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
+        obj->unk40->h.i = obj->unk7C + work.offset.x;
+        obj->y.h.i = obj->unk7E + work.offset.y;
+        if (!(D_8009C9D8[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C || D_8009BCA7) {
+            D_8009B698[0] = 1;
+            THROW_TIME = 0;
+            D_800A5435 = 1;
+            obj->unk6 = 0;
+        }
+        THROW_TIME++;
+        break;
+    }
+    }
+    if (D_800A5444 >= 2) {
+        u8 *state;
+        D_8009C650 = D_800A547C;
+        D_8009B698[8] = 0;
+        state = D_8009B698;
+        D_8009BC9C = 0;
+        D_800A543D = 0;
+        D_800A539D = 14;
+        D_800A539E = 0;
+        D_800A539F = 0;
+        *(u16 *)(state + 0x2C) = 13;
+        if (*(u16 *)(state + 0x2E) != 13) {
+            func_800EEF64(obj);
+            func_80022A24(obj, 0);
+            state = D_8009B698;
+            *(u16 *)(state + 0x2E) = *(u16 *)(state + 0x2C);
+        }
+        state = D_8009B698;
+        trail = D_8009B6A0;
+        *(u16 *)(state + 0x2E) = 0xFFFF;
+        D_800A5435 = 0;
+        trail[12] = 0;
+        D_8009B698[0] = 0;
+        obj->unk4 = 2;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+    }
+}
+
+#undef SET_SWING_ORIGIN
+#undef TRAIL_SIZE
+#undef TRAIL_GAP
+#undef TRAIL_ANGLE
+#undef SET_THROW_ORIGIN
+#undef THROW_SPEED
+#undef THROW_ANGLE
+#undef THROW_GOAL
+#undef THROW_TIME
 
 extern s32 D_800A5420; /* player 0x88 */
 
@@ -1261,8 +1742,6 @@ inline void func_8003A310(Obj *obj) {
         break;
     }
 }
-
-extern void func_80038AC0(u8 *);
 
 /* Keep the three rotation switches separate, one per mode, then handle platforms. */
 void func_8003A384(u8 *obj) {
