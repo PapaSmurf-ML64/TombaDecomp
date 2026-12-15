@@ -380,7 +380,52 @@ void func_8004637C(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80046428);
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80046CDC);
+void func_80046EC0(Obj *);
+
+/* Draw a queued object according to its rendering mode. */
+static inline void draw_queued_object(Obj *obj) {
+    switch (obj->unkA) {
+    case 0:
+        func_80046EC0(obj);
+        break;
+    case 2:
+        func_80049134(obj);
+        break;
+    case 13:
+        func_8004A6A0(obj);
+        break;
+    case 17:
+        func_8004D2A8((u8 *)obj);
+        break;
+    }
+}
+
+/* Save and drain the active queue or draw the saved entries again. */
+void func_80046CDC(void) {
+    s32 count;
+    void **queue;
+    Obj *obj;
+
+    if (D_1F8001C6) {
+        count = D_1F80024E;
+        queue = D_1F80025C;
+        while (count) {
+            obj = *queue++;
+            count--;
+            draw_queued_object(obj);
+        }
+    } else {
+        D_1F80024E = D_1F800244;
+        D_1F80025C = D_1F800218;
+        while (D_1F800244) {
+            obj = *D_1F800218++;
+            D_1F800244--;
+            if (obj->unk1) {
+                draw_queued_object(obj);
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80046EC0);
 
@@ -915,7 +960,47 @@ void func_8004DD14(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004DFA0);
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004E244);
+typedef struct {
+    s16 tpage;
+    s16 x, y;
+    u8 u, v;
+    s16 w, h;
+    s16 clutX, clutY;
+    s16 semiTrans;
+} SpritePart;
+
+extern SpritePart *D_8007EBEC[];
+
+/* Emit each sprite part and its draw mode at the object's ordering-table depth. */
+void func_8004E244(Obj *obj) {
+    SpritePart *part = D_8007EBEC[obj->unk3];
+    SprtPrim *p;
+    u8 *mode;
+
+    while (part->tpage != 0x7FFF) {
+        p = (SprtPrim *)D_1F800164;
+        SetSprt(p);
+        SetSemiTrans(p, part->semiTrans);
+        p->r = 128;
+        p->g = 128;
+        p->b = 128;
+        p->code |= 1;
+        p->w = part->w;
+        p->h = part->h;
+        p->x = obj->x.h.i + part->x;
+        p->y = obj->y.h.i + part->y;
+        p->u = part->u;
+        p->v = part->v;
+        p->clut = GetClut(part->clutX, part->clutY);
+        AddPrim(D_1F8001E0 + (obj->unkF * 4 + 0xC90), p);
+        D_1F800164 += sizeof(SprtPrim);
+        mode = D_1F800164;
+        SetDrawMode(mode, 0, 0, part->tpage, 0);
+        AddPrim(D_1F8001E0 + (obj->unkF * 4 + 0xC90), mode);
+        D_1F800164 += 12;
+        part++;
+    }
+}
 
 /* Probably a timer/trigger check: unless D_8009C618==3, arm D_800B0778 to 120 and call func_8004E468 when it reaches 0 and bit0 of D_800B0770 is set. */
 void func_8004E3EC(void) {
@@ -950,9 +1035,80 @@ void func_8004E468(u8 *p) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004E590);
+typedef struct {
+    u8 pad0[0x18];
+    SprFrameRef *sprites;
+    u8 pad1C[4];
+    u16 **backdrops;
+    u16 **digits;
+    u8 pad28[8];
+    u16 *counterFrame;
+    u8 pad34[8];
+    u8 value[8];
+} HudDigits;
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004E714);
+/* Draw one or two digits for the HUD counter, then its accompanying sprite. */
+void func_8004E590(void *p, s32 px, s32 py) {
+    s16 x = px, y = py;
+    u8 *counter = &D_8009BCE8;
+
+    if (*counter - 1 >= 10) {
+        u16 frame = *((HudDigits *)p)->digits[(*counter - 1) / 10];
+        func_8004F2CC(p, (s16)(x - 5), y, frame);
+        func_8004F2CC(p, (s16)(x + 5), y, *((HudDigits *)p)->digits[(*counter - 1) % 10]);
+    } else {
+        u16 frame = *((HudDigits *)p)->digits[*counter - 1];
+        func_8004F2CC(p, x, y, frame);
+    }
+    func_8004F2CC(p, x, (s16)(y - 4), *((HudDigits *)p)->counterFrame);
+    func_8004F24C(21, 1);
+}
+
+/* Skip leading zeroes, then size the HUD backdrop for the displayed digits. */
+void func_8004E714(void *obj, s32 px, s32 py) {
+    s16 x = px, y = py;
+    s32 i, count = 0;
+    u8 *digit = ((HudDigits *)obj)->value;
+    s32 offset, n;
+    SprFrameRef *t;
+    SprtPrim *p;
+    u8 *f;
+
+    for (i = 0, offset = -68; i < 8; i++) {
+        if (i == 7 || *digit || count) {
+            func_8004F2CC(obj, (s16)(x + offset), y, *((HudDigits *)obj)->digits[*digit]);
+            count++;
+        }
+        digit++;
+        offset += 8;
+    }
+    count -= 4;
+    if (count < 0) {
+        count = 0;
+    }
+    t = ((HudDigits *)obj)->sprites;
+    t += *((HudDigits *)obj)->backdrops[count];
+    f = PTR(obj, 0x18) + t->off;
+    n = t->unk0;
+    do {
+        p = (SprtPrim *)D_1F800164;
+        SetSprt(p);
+        p->code |= 1;
+        SetSemiTrans(p, 1);
+        p->x = x + (s8)f[0xE];
+        p->y = y + (s8)f[0xF];
+        p->u = f[0];
+        p->v = f[1];
+        p->w = f[0xA];
+        p->h = f[0xB];
+        p->clut = A16(f, 2);
+        n--;
+        f += 0x10;
+        AddPrim(D_1F8001E0 + 4, p);
+        D_1F800164 += sizeof(SprtPrim);
+    } while (n);
+    func_8004F24C(21, 1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004E900);
 
@@ -1093,7 +1249,44 @@ void func_8004F510(TileRect *rect, u8 r, u8 g, u8 b) {
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004F5A4);
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004FB54);
+/* Draw a full-screen fade tile in gray or blue between two draw-mode packets. */
+void func_8004FB54(s32 shade) {
+    u8 *mode = D_1F800164;
+    TilePrim *tile;
+    s32 tpage;
+
+    SetDrawMode(mode, 0, 0, 0, 0);
+    AddPrim(D_1F8001E0 + 16, mode);
+    D_1F800164 += 12;
+    tile = (TilePrim *)D_1F800164;
+    tile->x = 0;
+    tile->y = 0;
+    tile->w = 320;
+    tile->h = 240;
+    tile->len = 3;
+    tile->code = 0x60;
+    SetSemiTrans(tile, 1);
+    if (D_8009BCA4 == 2) {
+        tile->r = 0;
+        tile->g = 0;
+        tile->b = shade;
+    } else {
+        tile->r = shade;
+        tile->g = shade;
+        tile->b = shade;
+    }
+    AddPrim(D_1F8001E0 + 16, tile);
+    D_1F800164 += sizeof(TilePrim);
+    mode = D_1F800164;
+    if (D_1F8003D1 == 1 || D_8009BCA4 == 1 || D_8009BCA4 == 2) {
+        tpage = GetGraphType() == 1 || GetGraphType() == 2 ? 0x80 : 0x20;
+    } else {
+        tpage = GetGraphType() == 1 || GetGraphType() == 2 ? 0x100 : 0x40;
+    }
+    SetDrawMode(mode, 0, 0, tpage, 0);
+    AddPrim(D_1F8001E0 + 16, mode);
+    D_1F800164 += 12;
+}
 
 /* Builds four 2D points from polar coordinates (func_8002296C/func_8002293C are probably
  * cos/sin-scaled lookups): p[0..1] at angle+0x140, p[2..3] at angle+0xC0 (radius r/2), and
