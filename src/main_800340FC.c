@@ -4,9 +4,113 @@
 
 extern void func_800346A8(u8 *);
 
-INCLUDE_ASM("asm/nonmatchings/main_800340FC", func_800340FC);
+extern void func_8011FD7C(Obj *);
+extern void func_80116C44(Obj *);
+extern void func_8011CB9C(Obj *);
+extern void func_8011C210(Obj *);
+extern void func_8011C0D4(Obj *);
+extern void func_80119AC8(Obj *);
+extern void func_80115DB0(Obj *);
 
-INCLUDE_ASM("asm/nonmatchings/main_800340FC", func_800341AC);
+/* Run the object handler for the current stage. */
+void func_800340FC(Obj *obj) {
+    switch (D_8009BCC8) {
+    case 1:
+        func_8011FD7C(obj);
+        break;
+    case 2:
+        func_80116C44(obj);
+        break;
+    case 3:
+        func_8011CB9C(obj);
+        break;
+    case 4:
+        func_8011C210(obj);
+        break;
+    case 9:
+        func_8011C0D4(obj);
+        break;
+    case 10:
+        func_80119AC8(obj);
+        break;
+    case 16:
+        func_80115DB0(obj);
+        break;
+    }
+}
+
+/* Set bounds by subtype and dispatch active entries, retiring subtype 2 on its flag. */
+void func_800341AC(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        *(s32 *)((u8 *)obj + 0xA0) = 0;
+        switch (obj->unkC) {
+        case 0:
+            obj->unk6C = 80;
+            obj->unk6E = 160;
+            obj->unk70 = 64;
+            obj->unk72 = 92;
+            break;
+        case 1:
+            obj->unk6C = 80;
+            obj->unk6E = 160;
+            obj->unk70 = 24;
+            obj->unk72 = 36;
+            break;
+        case 2:
+            obj->unk6C = 80;
+            obj->unk6E = 160;
+            obj->unk70 = 80;
+            obj->unk72 = 160;
+            break;
+        case 3:
+            obj->unk6C = 10;
+            obj->unk6E = 20;
+            obj->unk70 = 8;
+            obj->unk72 = 16;
+            break;
+        case 4:
+            if (!obj->unk3) {
+                obj->unk6C = 36;
+                obj->unk6E = 54;
+                obj->unk70 = 8;
+                obj->unk72 = 46;
+            } else {
+                obj->unk6C = 16;
+                obj->unk6E = 40;
+                obj->unk70 = 6;
+                obj->unk72 = 38;
+            }
+            break;
+        }
+        break;
+    case 1:
+        switch (obj->unkC) {
+        case 0:
+            obj->unk1 = 1;
+            func_80018C8C(obj);
+            break;
+        case 2:
+            if (D_8009C1C0) {
+                obj->unk4 = 3;
+                break;
+            }
+            /* fall through */
+        case 1:
+        case 3:
+        case 4:
+            func_80022E44(obj);
+            break;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 extern void (*D_8007D57C[])(u8 *);
 
