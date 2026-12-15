@@ -4,6 +4,9 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 
 | Function | What it does | Status |
 |---|---|---|
+| `func_801197F8` | Save the initial coordinates, load two palette rows and update the sprite. | matched |
+| `func_801199F0` | Attach below a type-10 object within range of the player. | matched |
+| `func_80119B30` | Follow the attached object, change its state after a delay and clear the event. | matched |
 | `func_80125410` | Follow the parent position and advance the animation for this substate. | matched |
 | `func_80126A14` | Wait for a timed event or mirror the linked object's progress. | matched |
 | `func_801274C8` | Spawn available pickups or initialize a linked sprite. | matched |

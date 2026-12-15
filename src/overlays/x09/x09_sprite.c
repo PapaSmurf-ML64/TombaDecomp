@@ -115,12 +115,139 @@ void func_8011919C(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_sprite", func_801192AC);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_sprite", func_801197F8);
+extern void *D_8012A4D8[], *D_8012A4EC[], *D_80130408;
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_sprite", func_801199F0);
+/* Save the initial coordinates, load two palette rows, then update the sprite. */
+void func_801197F8(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        D_800A5398.unk0 = 5;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        obj->unkA = 0;
+        obj->unkF = 0;
+        obj->unk2E = 0;
+        obj->unk5C = obj->x.h.i;
+        *(s32 *)((u8 *)obj + 0x60) = obj->y.h.i;
+        obj->unk64 = obj->z.h.i;
+        /* Index D_8009C26E through the flag table to keep the load after the saves. */
+        if (D_8009C20C[0x62]) {
+            func_8001745C(D_8012A4D8[4], 144, 496, 16, 1);
+            func_8001745C(D_8012A4EC[4], 144, 497, 16, 1);
+        } else if (D_8009C36E) {
+            func_8001745C(D_8012A4D8[4], 144, 496, 16, 1);
+            func_8001745C(D_8012A4EC[4], 144, 497, 16, 1);
+        } else {
+            func_8001745C(D_8012A4D8[D_8009BCF8], 144, 496, 16, 1);
+            func_8001745C(D_8012A4EC[D_8009C61B], 144, 497, 16, 1);
+        }
+        obj->unk1E = 1;
+        obj->unkD = 0x80;
+        obj->unk4++;
+        obj->unk3C = D_1F8002C8[6];
+        obj->unk24 = D_80130408;
+        func_800229FC(obj);
+        break;
+    case 1:
+        func_801192AC(obj);
+        func_80022A50(obj);
+        obj->unk1 = 1;
+        func_80018C40(obj);
+        break;
+    case 2:
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_sprite", func_80119B30);
+/* Attach below an active type-10 object within range of the player. */
+s32 func_801199F0(Obj *obj) {
+    Obj **list = (Obj **)D_1F800260;
+    Obj *player = &D_800A5398;
+    Obj *other;
 
+    D_1F80019E = D_1F800250;
+    if (D_1F80019E == 0) goto done;
+    /* Keep the type test in the loop and separate from the subtype mask. */
+next:
+    other = *list++;
+    D_1F80019E--;
+    if ((other->unk0 & 1) && *((u8 *)other + 2) == 10 && !(other->unk3 & 0x80) &&
+        (u16)(player->unk44->h.i - other->unk44->h.i + 45) <= 90 &&
+        (u16)(player->unk40->h.i - other->unk40->h.i + 96) <= 192 &&
+        (u16)(player->y.h.i - other->y.h.i + 64) <= 128) {
+        obj->x.h.i = other->x.h.i;
+        obj->y.h.i = other->y.h.i - 16;
+        obj->z.h.i = other->z.h.i;
+        obj->unk90 = other;
+        return 1;
+    }
+    if (D_1F80019E) goto next;
+done:
+    return 0;
+}
+
+extern void *D_8012D40C[];
+
+/* Follow a nearby target, flag it after a delay, then clear the event. */
+void func_80119B30(Obj *obj) {
+    u8 state = obj->unk4;
+    Obj *target;
+
+    switch (state) {
+    case 0:
+        obj->unk4++;
+        obj->unkF = -11;
+        obj->unk1E = 11;
+        obj->unkD = 0;
+        obj->unk3C = D_1F8002C8[3];
+        obj->unk24 = D_8012D40C[0];
+        func_800229FC(obj);
+        break;
+    case 1:
+        switch (obj->unk5) {
+        case 0:
+            if (D_8009BCA8 && D_8009BCA9 == 0x75 && func_801199F0(obj)) {
+                obj->unk20 = 30;
+                obj->unk5++;
+            }
+            break;
+        case 1:
+            target = obj->unk90;
+            obj->x.h.i = target->x.h.i;
+            obj->y.h.i = target->y.h.i - 16;
+            obj->z.h.i = target->z.h.i;
+            func_80022A50(obj);
+            if (--obj->unk20 == -1) {
+                obj->unk5++;
+                target->unk0 = 2;
+                target->unk5 = 8;
+                target->unk6 = 0;
+                target->unk3 |= 0x80;
+                obj->unk20 = 100;
+            }
+            func_80022E44(obj);
+            break;
+        case 2:
+            func_80022A50(obj);
+            if (--obj->unk20 == -1) {
+                obj->unk5 = 0;
+                D_8009BCAA = 0;
+                D_8009BCA7 = 0;
+                D_8009BCA8 = 0;
+            }
+            func_80022E44(obj);
+            break;
+        }
+        break;
+    case 2:
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 /* Start and advance the rotation sequence when the player is in range. */
 void func_80119D54(Obj *obj) {
