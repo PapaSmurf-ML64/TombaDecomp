@@ -8,6 +8,8 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 
 | Function | What it does |
 |---|---|
+| `func_80127A84` | Jump toward the target, then bounce in place with periodic sounds. |
+| `func_801284E4` | Alternate pauses and sideways steps until a nearby target starts the next phase. |
 | `func_80126E98` | Handle contact and dialogue triggers, then release the player when the dialogue ends. |
 | `func_80127128` | Start dialogue on contact or set a timer between dialogues 23 and 24. |
 | `func_8012741C` | Move the player through the dialogue sequence and request a stage transition. |

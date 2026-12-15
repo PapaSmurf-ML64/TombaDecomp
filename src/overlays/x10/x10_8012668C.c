@@ -385,7 +385,161 @@ void func_8012787C(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8012668C", func_80127A84);
+static inline s32 landed(Obj *obj) {
+    if (obj->unk69 == 1) {
+        obj->unk69 = 0;
+        return 1;
+    }
+    if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 26)) {
+        obj->unk69 = 0;
+        return 1;
+    }
+    return 0;
+}
+
+static inline void moveToTarget(Obj *obj) {
+    obj->unk40->w += obj->unk80 << 8;
+    obj->y.w += obj->unk82 << 8;
+    obj->unk44->w += obj->unk7C << 8;
+}
+
+static inline void playSelectedAnim(Obj *obj) {
+    s16 index = ((X10Anim *)obj)->index;
+    u8 *bounds = D_8012E6F4[index];
+
+    obj->unk6C = *bounds++;
+    obj->unk6E = *bounds++;
+    obj->unk70 = *bounds++;
+    obj->unk72 = *bounds;
+    ((X10Anim *)obj)->index = index;
+    obj->unk24 = D_80131694[index];
+    func_800229FC(obj);
+}
+
+/* Jump toward the target, then bounce in place with periodic sounds. */
+void func_80127A84(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        func_80022474(obj);
+        obj->unk6++;
+        /* Scalar velocity stores keep the scratchpad reads in axis order. */
+        *(s16 *)((u8 *)obj + 0x80) = ((obj->unk74 << 16) - obj->unk40->w) >> 15;
+        *(s16 *)((u8 *)obj + 0x82) = (*(s32 *)0x1F80016C - obj->y.w) >> 15;
+        *(s16 *)((u8 *)obj + 0x7C) = (*(s32 *)0x1F800170 - obj->unk44->w) >> 15;
+        *(s16 *)((u8 *)obj + 0x7E) = -1536;
+        if (obj->unk44->h.i == *(s16 *)0x1F800172) {
+            if (D_1F800198 & 1) {
+                playAnim(obj, 11);
+            } else {
+                playAnim(obj, 17);
+            }
+        } else if (obj->unk44->h.i > *(s16 *)0x1F800172) {
+            playAnim(obj, 13);
+        } else {
+            playAnim(obj, 9);
+        }
+        /* fall through */
+    case 1:
+        if (func_80022A50(obj)) {
+            obj->unk20 = 112;
+            obj->unk6++;
+            if (obj->unk1 && (D_1F800198 & 3)) {
+                func_8001FFE8(164);
+            }
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        moveToTarget(obj);
+        obj->unk7E += 32;
+        obj->y.w += obj->unk7E << 8;
+        if (obj->unk7E > 0) {
+            obj->unk6++;
+        }
+        obj->unk20--;
+        break;
+    case 3:
+        moveToTarget(obj);
+        if (obj->unk7E < 1536) {
+            obj->unk7E += 32;
+            obj->y.w += obj->unk7E << 8;
+        }
+        if (obj->unk20 <= 0) {
+            obj->y.w += obj->unk7E << 8;
+            if (landed(obj)) {
+                obj->unk6++;
+            }
+        } else {
+            obj->unk20--;
+        }
+        break;
+    case 4:
+        func_80022474(obj);
+        obj->unk6++;
+        obj->unk82 = -1024;
+        obj->unk34 = obj->y.h.i;
+        switch (D_1F800198 & 3) {
+        case 0:
+            ((X10Anim *)obj)->index = 19;
+            break;
+        case 1:
+            ((X10Anim *)obj)->index = 38;
+            break;
+        case 2:
+            ((X10Anim *)obj)->index = 26;
+            break;
+        case 3:
+            ((X10Anim *)obj)->index = 21;
+            break;
+        }
+        playSelectedAnim(obj);
+        break;
+    case 5:
+        func_80022A50(obj);
+        obj->unk82 += 48;
+        obj->y.w += obj->unk82 << 8;
+        if (obj->unk82 > 0 && obj->y.h.i > obj->unk34) {
+            /* Commit the height before reloading the animation index. */
+            do {
+                obj->y.h.i = obj->unk34;
+            } while (0);
+            obj->unk82 = -1024;
+            if (((X10Anim *)obj)->index == 38) {
+                /* playAnim reuses the comparison value instead of reloading 38 in v0. */
+                register s16 index __asm__("$2") = 38;
+                s16 left = D_8012E6F4[38][0];
+                s16 width = D_8012E6F4[38][1];
+                s16 top = D_8012E6F4[38][2];
+                s16 height = D_8012E6F4[38][3];
+
+                ((X10Anim *)obj)->index = index;
+                obj->unk6C = left;
+                obj->unk6E = width;
+                obj->unk70 = top;
+                obj->unk72 = height;
+                obj->unk24 = D_80131694[38];
+                func_800229FC(obj);
+            }
+        }
+        if (!((D_1F8001F8 + D_1F800198) & 31)) {
+            switch (obj->unkC & 3) {
+            case 0:
+                func_8001FFE8(168);
+                break;
+            case 1:
+                func_8001FFE8(169);
+                break;
+            case 2:
+                func_8001FFE8(170);
+                break;
+            case 3:
+                func_8001FFE8(171);
+                break;
+            }
+        }
+        break;
+    }
+}
 
 static inline void setRiseAnimation(Obj *obj) {
     if (obj->unkB4) {
@@ -412,7 +566,7 @@ static inline void riseStep(Obj *obj, s32 advance) {
     }
 }
 
-static inline s32 inRiseRange(Obj *obj, s32 radius) {
+static inline s32 inRiseRange(Obj *obj, s32 radius, s32 height) {
     u16 offset;
 
     offset = D_1F800172 - obj->unk44->h.i + 45;
@@ -423,7 +577,7 @@ static inline s32 inRiseRange(Obj *obj, s32 radius) {
     if (offset > radius * 2) {
         return 0;
     }
-    return (u16)(D_1F80016E - obj->y.h.i + radius) <= radius * 2;
+    return (u16)(D_1F80016E - obj->y.h.i + height) <= height * 2;
 }
 
 /* Raise the sprite and check for a nearby target every fourth tick. */
@@ -442,7 +596,7 @@ void func_80128098(Obj *obj) {
         func_80022A50(obj);
         if (!((D_1F8001F8 + D_1F800198) & 3)) {
             func_80022474(obj);
-            if (inRiseRange(obj, 96)) {
+            if (inRiseRange(obj, 96, 96)) {
                 obj->unk5++;
                 obj->unk6 = 0;
             }
@@ -471,7 +625,105 @@ void func_80128368(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8012668C", func_801284E4);
+extern u8 D_8012E794[], D_8012E7A4[];
+
+static inline void stepSideways(Obj *obj, s32 left) {
+    if (left) {
+        obj->unk40->w -= 32768;
+    } else {
+        obj->unk40->w += 32768;
+        if (obj->unk40->h.i > 2920) {
+            obj->unk40->h.i = 2920;
+        }
+    }
+}
+
+static inline s32 blocked(Obj *obj, s16 direction) {
+    s16 distance = 16;
+
+    if (direction & 1) {
+        distance = -16;
+    }
+    return func_80043AB0((u8 *)obj, obj->unk40->h.i + distance, obj->y.h.i, direction) != 0;
+}
+
+static inline s32 facingBlocked(Obj *obj) {
+    if ((obj->unk9D & 2) && obj->unk2E == (obj->unk9D & 1)) {
+        return 1;
+    }
+    return blocked(obj, obj->unk2E);
+}
+
+/* Alternate pauses and sideways steps until a nearby target starts the next phase. */
+void func_801284E4(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unkA7 = 0;
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        obj->unk6++;
+        func_80022474(obj);
+        obj->unk7A = obj->unk2E;
+        obj->unk20 = D_8012E794[func_80022570() & 7];
+        if (obj->unkB4) {
+            playAnim(obj, 1);
+        } else {
+            playAnim(obj, 22);
+        }
+        break;
+    case 2:
+        func_80022474(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk20 = 120;
+            if (func_80022570() & 1) {
+                if (obj->unkB4) {
+                    playAnim(obj, 1);
+                } else {
+                    playAnim(obj, 0);
+                }
+                obj->unk6 = 3;
+            } else {
+                obj->unk7A = 1 - obj->unk2E;
+                if (obj->unkB4) {
+                    playAnim(obj, 37);
+                } else {
+                    playAnim(obj, 36);
+                }
+                obj->unk6 = 4;
+            }
+        }
+        break;
+    case 3:
+        func_80022474(obj);
+        func_80022A50(obj);
+        stepSideways(obj, obj->unk2E);
+        if (--obj->unk20 == -1 || facingBlocked(obj)) {
+            obj->unk6 = 1;
+        }
+        break;
+    case 4:
+        func_80022474(obj);
+        obj->unk7A = 1 - obj->unk2E;
+        func_80022A50(obj);
+        stepSideways(obj, obj->unk7A);
+        if (--obj->unk20 == -1 || blocked(obj, obj->unk7A)) {
+            obj->unk6 = 1;
+        }
+        break;
+    }
+    obj->y.h.i += 2;
+    landed(obj);
+    if (!obj->unkA7) {
+        if (!((D_1F8001F8 + D_1F800198) & 3) && inRiseRange(obj, 72, 128)) {
+            obj->unkA7 = 1;
+            obj->unk22 = D_8012E7A4[func_80022570() & 15];
+        }
+    } else if (--obj->unk22 == -1) {
+        obj->unk5++;
+        obj->unk6 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8012668C", func_80128AF8);
 
@@ -484,18 +736,6 @@ static inline s16 testFront(Obj *obj) {
         distance = -16;
     }
     return func_80043AB0((u8 *)obj, obj->unk40->h.i + distance, obj->y.h.i, obj->unk7A);
-}
-
-static inline s32 landed(Obj *obj) {
-    if (obj->unk69 == 1) {
-        obj->unk69 = 0;
-        return 1;
-    }
-    if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 26)) {
-        obj->unk69 = 0;
-        return 1;
-    }
-    return 0;
 }
 
 /* Launch the object, slow its slide after landing and restore its active state. */
