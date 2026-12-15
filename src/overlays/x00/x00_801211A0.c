@@ -449,7 +449,70 @@ void func_80122EA8(Fix32 *position) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_80122F64);
+extern void *D_8013A420;
+
+/* Start a horizontally oscillating sprite for item 0x7E and reset the slot 0 counters. */
+void func_80122F64(Obj *obj) {
+    u8 *active;
+
+    switch (obj->unk4) {
+    case 0:
+        active = &D_8009BCA8;
+        if (*active) {
+            if (D_8009BCA9 == 0x7E) {
+                /* Reuse v1 for both constants. GCC otherwise uses v0 for both. */
+                register s32 value asm("v1") = 8;
+
+                *active = 0;
+                obj->unk6C = value;
+                obj->unk70 = value;
+                value = 1;
+                obj->unk0 = value;
+                obj->unk69 = 0;
+                obj->unkA = 0;
+                obj->unkD = value;
+                obj->unk6E = 16;
+                obj->unk72 = 16;
+                obj->unk1E = 6;
+                obj->unk8 = 0x7C0F;
+                obj->unk24 = D_8013A420;
+                obj->unk3C = D_1F8002D4[0];
+                obj->unk30 = obj->x.h.i;
+                obj->unk22 = 0;
+                func_800229FC(obj);
+                obj->unk4++;
+            }
+        } else {
+            obj->unk0 = 2;
+        }
+        break;
+    case 1:
+        if (func_80022E44(obj)) {
+            func_80022A50(obj);
+        }
+        obj->x.h.i = obj->unk30 + (rcos(obj->unk22 & 0xFFF) >> 7);
+        if ((obj->unk22 & 0xFFF) > 2048) {
+            obj->unk2E = 0;
+        } else {
+            obj->unk2E = 1;
+        }
+        obj->unk22 += 16;
+        break;
+    case 2:
+        func_8001E31C(0x77, 0);
+        func_80031124(50, 2);
+        D_8009C100[0] = 9;
+        D_8009C104[0] = 60;
+        D_800B07CC[0] = 60;
+        D_800B07D4[0] = 1;
+        D_800B07D0[0] = 30;
+        obj->unk4++;
+        break;
+    case 3:
+        func_8001887C(obj);
+        break;
+    }
+}
 
 typedef struct {
     u32 tag;
@@ -1204,6 +1267,7 @@ void func_8012608C(Obj *obj, Obj *other) {
     }
 }
 
+/* NONMATCHING notes: The object pointers exchange registers and the height test retains an extra copy of the Y delta (72/123 words differ). */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_801260C0);
 
 s32 func_80056F94(u8 *, u8 *);
