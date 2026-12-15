@@ -67,7 +67,11 @@ extern u8 D_8009C10A;
 extern u8 D_8009C10D, D_8009C18C;
 extern void (*D_8007C59C[])(Obj *);
 extern u8 D_8009C11D;
-extern u8 D_8009C145;
+extern u8 D_800108A8[];
+extern s8 D_80012014[];
+extern void *D_800123CC;
+extern Obj *D_8009C650;
+extern u8 D_8009C144, D_8009C145, D_8009C291;
 extern u8 D_8009C227;
 extern u8 *D_8007F938[];
 extern u8 D_8009BCDE;
@@ -136,7 +140,9 @@ extern void **D_1F800260;
 extern s16 D_1F80027E;
 extern volatile u16 D_1F800282; /* Ground attribute under the last tested point. */
 extern u16 D_1F800284;
+extern volatile u32 D_1F8002D0;
 extern u32 D_1F8002D4[];
+extern u32 D_1F8002DC[];
 extern u8 D_8009C260;
 extern u8 D_8009C360;
 extern u8 D_8009C361;
@@ -274,6 +280,8 @@ typedef struct SGameState {
     u8 unk979;
     u8 unk97A;
     u8 unk97B;
+    u8 pad97C[0x98B - 0x97C];
+    u8 unk98B;      /* 8009C62B */
 } SGameState;
 extern SGameState D_8009BCA0;
 extern u16 D_8009BCC8; /* stage number (D_8009BCA0.unk28); *(s32 *)&D_8009BCC8 compares stage and area (D_8009BCCA) together */

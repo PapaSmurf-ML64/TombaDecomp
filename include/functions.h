@@ -82,6 +82,9 @@ s16 func_800229CC(s16 a, s16 b);
 s32 func_8002331C(SVec2 a, SVec2 b);
 /* main_8004117C */
 s16 func_80043AB0(u8 *a0, s16 a1, s16 a2, s32 a3);
+s32 func_80042F20(Obj *);
+s16 func_80045310(Obj *, s32, s32);
+s32 func_80045780(s32, s32, s32);
 s16 func_80043D2C(u8 *, s32, s32);
 /* Object spawning (main_8002EBC4): spawn at pos, return the object or NULL. */
 void *func_80030800(s32 a0, s32 a1, void *pos, s32 a3, s32 a4);
@@ -236,6 +239,18 @@ void func_80041904(s16, s16, s32);
 void func_80041D6C(Obj *, s16 *, s32);
 s16 func_800431CC(Obj *, s32, s32);
 s16 func_800436CC(u8 *, s16, s16);
+void func_800EA16C(s32, s32, s32, s32);
+void func_800ED788(Obj *);
+void func_800ED9E0(Obj *);
+void func_800EDD2C(Obj *);
+void func_800EE7F0(Obj *);
+void func_800EE844(Obj *);
+void func_800EEDE0(u8 *);
+void func_800EEF64(Obj *);
+void func_80104028(Obj *);
+void func_80104118(Obj *);
+void func_801041F0(Obj *);
+void func_8010DE48(Obj *);
 void func_800EDD9C(Obj *);
 void func_800EDDDC(Obj *, s16, s16);
 void func_800EDE44(void *, s32, s32);
