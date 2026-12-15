@@ -69,6 +69,7 @@ table shares the start of the module's read-only section with the label
 | `func_8011A4B4` | Reverse facing and launch the player, then apply the area offsets until landing. |
 | `func_8011A7C0` | Align the player with the linked object and release it on a button press. |
 | `func_8011DAB0` | Bounce twice, spin on the second bounce and wait after landing. |
+| `func_8011CFA0` | Choose one of sixteen destinations in view and play the departure and arrival animations. |
 | `func_8011D894` | Select an action by elapsed time, face the camera and dispatch the area handler. |
 | `func_8011E824` | Initialize the event and dispatch the active and hit reaction states. |
 | `func_8011E55C` | Run a timed area event and restore the animation after it finishes. |
@@ -188,6 +189,7 @@ The second label in each pair falls inside the enclosing routine. Refresh existi
 | `func_8011A38C` | 34/74 | Camera offset registers and initialization order differ. |
 | `func_8011994C` | 23/249 | The horizontal limits and state increment in area six are scheduled differently. |
 | `func_8011E194` | 7/242 | The animation pointer and impact coordinates load in a different order. |
+| `func_8011AB74` | 5/503 | The compiler places the sprite-part pointer 16 bytes higher in the stack frame. |
 | `func_8011D534` | 3/216 | The random action assignment uses a different register, as in `func_8011CE54`. |
 | `func_8011DE4C` | 5/210 | Case 5 appears to read a pointer before assigning it. The closest draft also schedules the hit setup differently. Initializing the pointer to the player changes the function size. |
 | `func_8011CE54` | 3/83 | The random action assignment uses a different register. |
