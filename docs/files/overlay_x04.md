@@ -121,6 +121,10 @@ The local code starts at `func_80115AB4`. The next routine starts at `func_80115
 | `func_80129570` | Advance the substate or clear the trigger when the scratch count is too high. |
 | `func_8011EC28` | Run the hit reaction on overlap when the second object has variant zero. |
 | `func_8011ED24` | Move the first object by the second object’s velocity on a successful collision check. |
+| `func_8011F38C` | Rebound twice, changing rotation with facing, then resume the saved action. |
+| `func_80120964` | Alternate short steps, checking range and ground contact before repeating. |
+| `func_8012172C` | Apply gravity, probe both sides and spawn an effect during the reaction sequence. |
+| `func_80122E44` | Initialize the linked parts and choose a motion from player proximity and contact. |
 | `func_8011FA3C` | Jump, spawn a landing effect on unflagged surfaces and restore the saved action. |
 | `func_8012041C` | Accelerate, brake past the camera and reverse facing, switching actions after repeated missed ground checks. |
 | `func_80122A00` | Initialize the actor, dispatch visible actions and process hit reactions and removal. |
