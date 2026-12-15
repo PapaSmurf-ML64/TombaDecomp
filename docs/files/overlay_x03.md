@@ -6,6 +6,9 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80117134` | Select visible model columns and update area-specific graphics. |
+| `func_801162C4` | Interpolate the vertical limit along each area's horizontal profile. |
+| `func_801167E4` | Run area callbacks and manage exits and player transitions. |
 | `func_8012B35C` | Choose dialogue for trigger 41 and run its movement and player release sequence. |
 | `func_8012BCCC` | Move the player with the falling actor and pause after landing. |
 | `func_8012BF60` | Face the player on contact and wait for message 5 to finish. |

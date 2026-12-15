@@ -1,18 +1,407 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_801162C4);
+typedef struct {
+    u8 pad[0x32];
+    s16 limit;
+    Fix32 *position;
+} X03Profile;
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_801167E4);
+/* Interpolate the vertical limit along each area's horizontal profile. */
+void func_801162C4(u8 *obj) {
+    X03Profile *profile = (X03Profile *)obj;
+    s16 x = profile->position->h.i;
+    u16 area = D_8009BCCA;
 
-void func_801167E4(Obj *obj);
+    if (area == 0 || area == 4) {
+        if (x < 250) {
+            profile->limit = -120;
+        } else if (x <= 440) {
+            profile->limit = (s16)(x - 250) * -248 / 190 - 120;
+        } else if (x <= 1284) {
+            profile->limit = (s16)(x - 440) * -245 / 844 - 368;
+        } else if (x < 1888) {
+            profile->limit = (s16)(x - 1284) * -108 / 603 - 613;
+        } else if (x <= 2500) {
+            profile->limit = (s16)(x - 1888) * -279 / 612 - 721;
+        } else {
+            profile->limit = -1000;
+        }
+    } else if (area == 1 || area == 5) {
+        if (x < 3108) {
+            profile->limit = -1050;
+        } else if (x <= 3370) {
+            profile->limit = (s16)(x - 3108) * -130 / 262 - 1050;
+        } else if (x <= 3649) {
+            profile->limit = (s16)(x - 3370) * -182 / 279 - 1180;
+        } else if (x <= 4030) {
+            profile->limit = (s16)(x - 3649) * -238 / 381 - 1362;
+        } else if (x <= 4273) {
+            profile->limit = (s16)(x - 4030) * 170 / 243 - 1600;
+        } else if (x <= 4711) {
+            profile->limit = (s16)(x - 4273) * -470 / 438 - 1430;
+        } else if (x <= 4995) {
+            profile->limit = (s16)(x - 4711) * -270 / 284 - 1900;
+        } else if (x <= 5447) {
+            profile->limit = (s16)(x - 4995) * -145 / 452 - 2170;
+        } else {
+            profile->limit = -2315;
+        }
+    } else if (area == 2) {
+        if (x <= 600) {
+            profile->limit = -360;
+        } else if (x <= 900) {
+            profile->limit = (s16)(x - 600) * -150 / 300 - 360;
+        } else if (x <= 1000) {
+            profile->limit = (s16)(x - 900) * -70 / 100 - 510;
+        } else if (x <= 1600) {
+            profile->limit = (s16)(x - 1000) * -30 / 600 - 580;
+        } else {
+            profile->limit = -610;
+        }
+    }
+}
+
+extern u8 D_8009C12B, D_8009C12D, D_8009C12F, D_8009C130, D_8009C258;
+
+/* Run the area callback, check exits and handle player transitions. */
+void func_801167E4(Obj *obj) {
+    switch (obj->unk5) {
+    case 0: {
+        u8 *flag = &D_8009C10A;
+
+        if (*flag) {
+            if (func_8002AF44((u8 *)obj) & func_8002B664((u8 *)obj)) {
+                *flag = 0;
+            }
+        } else {
+            obj->unk3 = 0;
+            obj->unk5++;
+        }
+        break;
+    }
+    case 1:
+        if (D_8009BCA2) {
+            obj->unk5++;
+        }
+        func_8002A798((u8 *)obj);
+        func_8002A31C((u8 *)obj);
+        func_8002BB9C((u8 *)obj);
+        break;
+    case 2:
+        D_8007C59C[obj->unk3](obj);
+        /* Retain a separate transition pointer for each area. */
+        switch (D_8009BCCA) {
+        case 0:
+        case 4: {
+            u16 *transition = &D_8009BCEA;
+
+            switch (*transition) {
+            case 0:
+                if (D_1F80016A < 20 && D_1F80016E >= -89) {
+                    if (D_8009C258) {
+                        func_80029BD8((u8 *)obj, 1, 0);
+                    }
+                } else if (D_1F80016A < 167 && D_1F800172 < -90) {
+                    func_80029BD8((u8 *)obj, 1, 1);
+                } else if (D_1F80016A >= 3009 && D_1F80016E >= -1161) {
+                    func_80029BD8((u8 *)obj, 1, 2);
+                }
+                if (D_8009C130 == 0xFF && (u32)((u16)D_1F80016A - 1912) < 24 &&
+                    (u16)(D_1F80016E + 1386) < 16) {
+                    D_800A5438 = 1;
+                    D_800A5440 = 10;
+                    if (D_1F800172 > 0) {
+                        func_80029C80(1924);
+                    }
+                }
+                break;
+            case 4:
+                if (D_8009C12B != 0xFF) {
+                    func_8001E31C(31, 0);
+                }
+                *transition = 0;
+                break;
+            default:
+                D_8009BCEA = 0;
+                break;
+            }
+            break;
+        }
+        case 1:
+        case 5: {
+            u16 *transition = &D_8009BCEA;
+            u8 *event;
+
+            if (!*transition) {
+                if (D_800A543A) {
+                    if ((u32)((u16)D_1F80016A - 3244) < 96) {
+                        func_80029C80(3292);
+                    } else if ((u32)((u16)D_1F80016A - 4829) < 96) {
+                        func_80029C80(4877);
+                    } else if ((u32)((u16)D_1F80016A - 5467) < 96) {
+                        func_80029C80(5515);
+                    }
+                }
+                if (D_800A543A == 2 && (u32)((u16)D_1F80016A - 4218) < 64 &&
+                    (u16)(D_1F80016E + 1934) < 32) {
+                    func_80029C80(4250);
+                }
+                if (D_8009C12D == 0xFF && (u32)((u16)D_1F80016A - 3186) < 20 &&
+                    (u16)(D_1F80016E + 1598) < 16) {
+                    D_800A5438 = 1;
+                    D_800A5440 = 12;
+                    if (D_1F800172 > 0) {
+                        func_80029C80(3196);
+                    }
+                }
+                if ((u32)((u16)D_1F80016A - 4257) < 16 && (u16)(D_1F80016E + 1460) < 16) {
+                    D_800A5438 = 1;
+                    if (D_1F800172 > 0) {
+                        func_80029C80(4265);
+                        if (D_1F800172 > 80) {
+                            obj->unk5 = 6;
+                            D_800A5398.unk0 = 5;
+                            D_800A5398.unk4 = 5;
+                            D_800A5398.unk1 = 0;
+                            D_800A5398.unk5 = 64;
+                            D_8009BCA7 = 1;
+                            break;
+                        }
+                    }
+                }
+                event = &D_8009C12F;
+                if (*event == 2) {
+                    *event = 3;
+                    func_800205C4();
+                    func_80020C00(1);
+                    obj->unk5 = 4;
+                    D_8009BCA0.unk3D = 3;
+                    D_8009BCA7 = 1;
+                    break;
+                }
+                if (!D_1F800172 && D_1F80016A < 2965 && D_1F80016E >= -1157) {
+                    func_80029BD8((u8 *)obj, 1, 0);
+                } else if (D_1F80016E < -2438) {
+                    if ((u32)((u16)D_1F80016A - 5430) < 53 && D_1F800172 > 0) {
+                        func_80029C80(5456);
+                        if (D_1F800172 > 45) {
+                            func_80029BD8((u8 *)obj, 1, 1);
+                        }
+                    }
+                } else if (D_1F80016E >= -2359 && (u32)((u16)D_1F80016A - 5438) < 29 &&
+                           D_1F800172 >= -89) {
+                    func_80029C80(5453);
+                    if (D_1F800172 >= -44) {
+                        func_80029BD8((u8 *)obj, 1, 2);
+                    }
+                }
+            } else {
+                *transition = 0;
+            }
+            break;
+        }
+        case 2: {
+            u16 *transition = &D_8009BCEA;
+
+            if (!*transition) {
+                if (D_1F80016A < 34) {
+                    if ((u16)(D_1F80016E + 365) < 32) {
+                        func_80029BD8((u8 *)obj, 1, 0);
+                    }
+                } else if (D_1F80016A >= 2816 && D_1F80016E >= -1221) {
+                    func_80029BD8((u8 *)obj, 1, 1);
+                } else if (D_1F80016E < -1840 && (u32)((u16)D_1F80016A - 1459) < 192) {
+                    func_80029BD8((u8 *)obj, 1, 2);
+                }
+            } else {
+                *transition = 0;
+            }
+            break;
+        }
+        case 3: {
+            u16 *transition = &D_8009BCEA;
+
+            switch (*transition) {
+            case 0:
+                if (D_1F80016A < 32 && (u16)(D_1F80016E + 616) < 32) {
+                    func_80029BD8((u8 *)obj, 1, 0);
+                }
+                break;
+            case 1:
+                *transition = 0;
+                break;
+            }
+            break;
+        }
+        }
+        break;
+    case 3:
+        D_8007C59C[obj->unk3](obj);
+        break;
+    case 4:
+        if (D_8009BCA0.unk3D == 1) {
+            obj->unk5++;
+            D_1F8001CC = 1;
+            D_1F8001CD = 6;
+            D_1F8001C6 = 2;
+            func_80020FAC();
+            func_80017154(1, D_8001F1C0);
+        }
+        break;
+    case 5:
+        if (!D_1F8001CC) {
+            obj->unk3 = 1;
+            obj->unk5 = 3;
+            D_8009BCEA = 3;
+            D_8009C10A = 1;
+        }
+        break;
+    case 6: {
+        s16 *y = &D_800A53AE;
+
+        *y -= 2;
+        D_800A53B2 -= 2;
+        if (D_800A53B2 < 0) {
+            D_800A53B2 = 0;
+        }
+        if (*y < -1934) {
+            *y = -2030;
+            D_800A5398.unk1 = 1;
+            D_800A5398.unk0 = 2;
+            D_800A5398.unk4 = 1;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            obj->unk5++;
+        }
+        func_8002C7D8((u8 *)obj);
+        break;
+    }
+    case 7:
+        if (D_800A53AE >= -1927) {
+            D_800A5398.unk0 = 1;
+            D_800A53B2 = 0;
+            D_8009BCA7 = 0;
+            obj->unk5 = 2;
+        }
+        func_8002C7D8((u8 *)obj);
+        break;
+    }
+}
 
 /* Run the object update. */
 void func_80117114(Obj *obj) {
     func_801167E4(obj);
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80117134);
+typedef struct {
+    u8 pad[3];
+    u8 count;
+    void *part[88];
+    u8 copied;
+} X03PartList;
+
+typedef struct {
+    u8 count;
+    u8 pad[3];
+    s32 offset[1];  /* File contains count offsets. */
+} X03PartFile;
+
+void func_801175D4(u8 *ctx);
+
+/* Select visible model columns and update the area-specific graphics. */
+void func_80117134(X03PartList *list, X03PartFile *file) {
+    u8 count = file->count;
+    s32 *offsets = file->offset;
+    s16 start, end, i;
+    TileRect rect;
+
+    switch (D_8009BCCA) {
+    case 0:
+    case 4:
+        if (!D_800A38DC) {
+            start = (D_1F800176 + 320) / 80;
+            end = start + 8;
+        } else {
+            s32 delta = func_8002D964() + 320;
+            start = (D_1F800176 + delta) / 80;
+            end = start + 9;
+        }
+        if (start < 0) {
+            start = 0;
+        }
+        if (end >= count) {
+            end = count - 1;
+        }
+        for (i = start; i <= end; i++) {
+            list->part[list->count] = (u8 *)file + offsets[i];
+            list->count++;
+        }
+        break;
+    case 1:
+    case 5:
+        if (!D_800A38DC) {
+            start = (D_1F800176 - 2600) / 80;
+            end = start + 8;
+        } else {
+            s32 delta = func_8002D964() - 2600;
+            start = (D_1F800176 + delta) / 80;
+            end = start + 9;
+        }
+        if (D_1F800176 > 4800) {
+            start--;
+        }
+        if (start < 0) {
+            start = 0;
+        }
+        if (end >= count) {
+            end = count - 1;
+        }
+        for (i = start; i <= end; i++) {
+            list->part[list->count] = (u8 *)file + offsets[i];
+            list->count++;
+        }
+        break;
+    case 2:
+        start = (D_1F800176 + func_8002D964()) / 80;
+        for (i = 0; i < 11; i++) {
+            if (start + i >= count) {
+                break;
+            }
+            if (start + i >= 0) {
+                list->part[i] = (u8 *)file + offsets[start + i];
+                list->count++;
+            }
+        }
+        func_801175D4((u8 *)list);
+        break;
+    case 3:
+        if ((D_8009C62B & 2) && !list->copied) {
+            rect.x = 160;
+            rect.y = 480;
+            rect.w = 16;
+            rect.h = 32;
+            MoveImage(&rect, 144, 480);
+            rect.x = 640;
+            rect.y = 0;
+            rect.w = 64;
+            rect.h = 224;
+            MoveImage(&rect, 128, 256);
+            list->copied++;
+        }
+        start = (D_1F800176 + func_8002D964()) / 80;
+        for (i = 0; i < 11; i++) {
+            if (start + i >= count) {
+                break;
+            }
+            if (start + i >= 0) {
+                list->part[i] = (u8 *)file + offsets[start + i];
+                list->count++;
+            }
+        }
+        break;
+    }
+}
 
 extern u16 D_80134330[][16], D_801343F0[][16], D_801344D0[][16], D_801345D0[][16];
 extern u16 D_801346F0[][16], D_80134830[][16], D_80134910[][16];
