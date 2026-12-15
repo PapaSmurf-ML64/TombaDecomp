@@ -6,6 +6,7 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80129010` | Move the player onto the actor and run the timed departure sequence. |
 | `func_8012C5D0` | Initialize the actor and dispatch the current event phase. |
 | `func_8012C868` | Test vertical probes and horizontal movement limits. |
 | `func_8012CA90` | Choose a random delay near the camera and set the subtype bounds. |
