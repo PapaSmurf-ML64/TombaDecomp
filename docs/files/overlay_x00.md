@@ -6,6 +6,8 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80126928` | Probe along the current incline and return a distinct limit result for subtype nine. |
+| `func_801266C4` | Advance the animation and mirror the frame's horizontal offset according to the facing flag. |
 | `func_8012FEF4` | Patrol, check for the player and return to the starting position while snapping to nearby depth lanes. |
 | `func_80130B28` | Repeat animation thirteen and use player distance and random rolls to choose the next action. |
 | `func_80135728` | Coordinate player movement, dialogue and animation changes with the linked actor. |

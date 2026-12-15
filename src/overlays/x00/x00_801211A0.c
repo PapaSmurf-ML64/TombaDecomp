@@ -1235,8 +1235,49 @@ s32 func_80126558(Obj *obj) {
     return 0;
 }
 
-/* NONMATCHING notes: The horizontal step and signed delta exchange registers (4/83 words differ). */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_801266C4);
+static inline void x00_MoveFrame(Obj *obj) {
+    /* Keep the signed delta in a1 so the low byte remains available to negate. */
+    register s16 dx __asm__("a1");
+    s16 dy;
+    s32 amount;
+    u16 offset;
+
+    x00_SetBounds(obj);
+    offset = ((Frame8 *)obj->unk24)->unk4;
+    amount = offset & 255;
+    dx = amount;
+    dy = offset >> 8;
+    if (obj->unk2E & 1) dx = -amount;
+    obj->unk40->h.i += dx;
+    obj->y.h.i += dy;
+}
+
+/* Move by the frame offsets after advancing a nonterminal animation frame. */
+s32 func_801266C4(Obj *obj) {
+    Frame8 *frame;
+
+    if (--obj->unk2C == 0) {
+        frame = obj->unk24;
+        switch (frame->unk6 & 0xC000) {
+        case 0:
+            obj->unk24 = frame + 1;
+            x00_MoveFrame(obj);
+            break;
+        case 0x4000:
+            obj->unk24 = frame + 1;
+            obj->unk24 = *(Frame8 **)obj->unk24;
+            x00_MoveFrame(obj);
+            break;
+        case 0x8000:
+            obj->unk2C = frame->unk6 & 0x3FFF;
+            return 1;
+        case 0xC000:
+            obj->unk2C = frame->unk6 & 0x3FFF;
+            return 1;
+        }
+    }
+    return 0;
+}
 
 /* Limit the ground tilt to eight units and save the contact index. */
 s32 func_80126810(Obj *obj) {
@@ -1268,8 +1309,31 @@ s32 func_80126810(Obj *obj) {
     return 0;
 }
 
-/* NONMATCHING notes: The signed step uses the adjacent return register (3/79 words differ). */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_80126928);
+/* Test the leading edge along the incline, with a separate limit for subtype nine. */
+s32 func_80126928(Obj *obj) {
+    typedef struct { u16 unk0, angle; s16 offset; } Probe;
+    Probe *work = (Probe *)&obj->unkB4;
+    s16 dx, dy;
+
+    if (obj->unk3 == 9 && obj->unk2E == 1 && obj->y.h.i < -100 &&
+        obj->unk40->h.i < 1094) return 2;
+    if ((obj->unk9D & 2) && obj->unk2E == (obj->unk9D & 1)) {
+        return 1;
+    }
+    if (obj->unk2E) {
+        work->offset = -16;
+    } else {
+        work->offset = 16;
+    }
+    if (work->angle) {
+        dy = (work->offset * D_8007D788[(u8)work->angle]) >> 12;
+        dx = (work->offset * D_8007DB88[(u8)work->angle]) >> 12;
+    } else {
+        dy = 0;
+        dx = work->offset;
+    }
+    return func_80043AB0((u8 *)obj, obj->unk40->h.i + dx, obj->y.h.i + dy, (s16)obj->unk2E) != 0;
+}
 
 extern u8 *D_80138424[];
 
