@@ -6,6 +6,12 @@ Area overlay. Its own code is in `src/overlays/x04/x04.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_80128500` | Dispatch the event substate and advance animation. |
+| `func_801293D4` | Initialize the object, update its animation and subtype, then release it. |
+| `func_80129B68` | Run the trigger object's initialization, active update and release. |
+| `func_8012E524` | Dispatch the event substate and check the five progress flags in substate 1. |
+| `func_8012E60C` | Skip disabled events or initialize and run their progress checks. |
+| `func_8012F5D0` | Start the active substate once the progress flags permit it. |
 | `func_8011CC08` | Set the starting state and spawn an effect when progress permits. |
 | `func_8011E888` | Record a contact with the target’s facing-side boundary. |
 | `func_8012DCE0` | Spawn the configured child unless progress suppresses it. |

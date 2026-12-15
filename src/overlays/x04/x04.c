@@ -1025,7 +1025,7 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012791C);
 extern u8 D_8009C18A;
 
 /* Select an event substate from progress and contact. */
-void func_80128444(Obj *obj) {
+inline void func_80128444(Obj *obj) {
     u8 progress;
     u8 contact;
 
@@ -1051,7 +1051,28 @@ void func_80128444(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80128500);
+void func_801273C4(Obj *obj);
+void func_801275B4(Obj *obj);
+void func_8012791C(Obj *obj);
+
+/* Dispatch the selected event substate and advance the animation. */
+void func_80128500(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        func_80128444(obj);
+        break;
+    case 1:
+        func_801273C4(obj);
+        break;
+    case 2:
+        func_801275B4(obj);
+        break;
+    case 3:
+        func_8012791C(obj);
+        break;
+    }
+    func_80022A50(obj);
+}
 
 extern u8 D_800A53A7[];
 extern SBoxAttr D_8013041C[];
@@ -1077,8 +1098,6 @@ void func_80128650(Obj *obj) {
     }
     obj->unk4++;
 }
-
-void func_80128500(Obj *obj);
 
 /* Initialize, update or release the actor according to its lifecycle state. */
 void func_801287D4(Obj *obj) {
@@ -1194,7 +1213,7 @@ void func_80128E90(Obj *obj);
 void func_801290C4(Obj *obj);
 
 /* Dispatch the subtype update, waiting for the trigger in subtype zero. */
-void func_801291C0(Obj *obj) {
+inline void func_801291C0(Obj *obj) {
     switch (obj->unk3) {
     case 0:
         switch (obj->unk5) {
@@ -1237,7 +1256,24 @@ void func_80129278(Obj *obj) {
     obj->unk4++;
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_801293D4);
+/* Initialize the object, update its animation and subtype, then release it. */
+void func_801293D4(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_80129278(obj);
+        break;
+    case 1:
+        func_80022E44(obj);
+        func_801291C0(obj);
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 extern SAnimSet D_80130478[];
 
@@ -1267,7 +1303,7 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_801295CC);
 void func_801295CC(Obj *obj);
 
 /* Advance animation and handle the trigger or active substate. */
-void func_80129920(Obj *obj) {
+inline void func_80129920(Obj *obj) {
     func_80022A50(obj);
     switch (obj->unk5) {
     case 0:
@@ -1311,7 +1347,24 @@ void func_801299F0(Obj *obj) {
     obj->unkF = layer + 10;
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80129B68);
+/* Run the trigger object's initialization, active update and release. */
+void func_80129B68(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_801299F0(obj);
+        break;
+    case 1:
+        func_80022E44(obj);
+        func_80129920(obj);
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80129CC0);
 
@@ -1929,7 +1982,7 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012E0C4);
 extern u8 D_8009C144, D_8009C28C[];
 
 /* Enter substate 2 when all five progress flags are set. */
-void func_8012E344(Obj *obj) {
+inline void func_8012E344(Obj *obj) {
     s16 i;
 
     if (obj->unk6 != 0) {
@@ -1950,14 +2003,55 @@ void func_8012E344(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012E3BC);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012E524);
+void func_8012E0C4(Obj *obj);
+void func_8012E3BC(Obj *obj);
+
+/* Dispatch the current substate and check progress in substate 1. */
+inline void func_8012E524(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        func_8012E0C4(obj);
+        break;
+    case 1:
+        func_8012E344(obj);
+        break;
+    case 2:
+        func_8012E3BC(obj);
+        break;
+    }
+}
 
 /* Set the object state to 3. */
 void func_8012E600(Obj *obj) {
     obj->unk4 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012E60C);
+void func_8012DF50(Obj *obj);
+
+/* Skip disabled events or initialize and dispatch their progress checks. */
+void func_8012E60C(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        if ((D_8009C62B & 8) || D_8009C144 == 0xFF) {
+            obj->unk4 = 3;
+            break;
+        }
+        func_8012DF50(obj);
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        obj->unk4++;
+        break;
+    case 1:
+        func_8012E524(obj);
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
 
 /* Advance the state and clear both substates. */
 void func_8012E7A0(Obj *obj) {
@@ -2084,4 +2178,33 @@ void func_8012F460(Obj *obj) {
     obj->unk4++;
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012F5D0);
+void func_8012EEA4(Obj *obj);
+
+/* Start the active substate once the progress flags permit it. */
+void func_8012F5D0(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_8012F460(obj);
+        break;
+    case 1:
+        func_80022E44(obj);
+        switch (obj->unk5) {
+        case 0:
+            if (D_8009C113 == 1 && !D_8009C333) {
+                obj->unk5 = 1;
+                obj->unk6 = 0;
+            }
+            break;
+        case 1:
+            func_8012EEA4(obj);
+            break;
+        }
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}

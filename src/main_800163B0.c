@@ -11,7 +11,6 @@ extern u8 D_1F8001BD, D_1F8001BE, D_1F8001BF;
 extern u16 D_1F8001EA, D_1F8001EC;
 extern s16 D_8009AFE8[];
 extern u8 D_800A1890[];
-extern u8 *D_8009C8A8;
 
 void __main(void);
 void SetVideoMode(s32);
