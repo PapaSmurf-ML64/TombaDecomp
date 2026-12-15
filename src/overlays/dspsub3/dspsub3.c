@@ -211,11 +211,63 @@ void func_800E9148(D3Ctx *ctx) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E9410);
-
-extern void *D_800FFE78; /* D_800FFE68.entry, stored independently of the font. */
 extern D3Position D_800FE234[];
 extern u8 D_800FE134[];
+
+/* Draw icons for completed entries with their individual palettes. */
+void func_800E9410(D3Ctx *ctx) {
+    D3Position *p = D_800FE234;
+    s32 index;
+    s16 frame;
+
+    for (; p->x != -1; p++) {
+        D_800FFE68.x = p->x;
+        D_800FFE68.y = p->y;
+        D_800FFE68.page = ctx->unk10 + p->page + 2;
+        index = D_800FE134[ctx->pad14 * 8 + p->index] - 1;
+        frame = index;
+        if (index < 255) {
+            switch (index) {
+            case 86:
+                D_800FFE6E = 0x7D12;
+                break;
+            case 87:
+                D_800FFE6E = 0x7D52;
+                break;
+            case 88:
+                D_800FFE6E = 0x7D92;
+                break;
+            case 116:
+                D_800FFE6E = 0x7DD2;
+                break;
+            case 151:
+                D_800FFE6E = 0x7A93;
+                break;
+            case 157:
+                D_800FFE6E = 0x7AD3;
+                break;
+            case 159:
+                D_800FFE6E = 0x7B13;
+                break;
+            case 164:
+                D_800FFE6E = 0x7B53;
+                break;
+            default:
+                D_800FFE6E = 0;
+                break;
+            }
+            if (frame < 0) {
+                frame = 0;
+            }
+            if (D_8009C10C[frame] == 255) {
+                D_800FFE70 = ((void **)ctx->unk48[7])[frame];
+                func_800EA54C(1);
+            }
+        }
+    }
+}
+
+extern void *D_800FFE78; /* D_800FFE68.entry, stored independently of the font. */
 extern void *D_800FF220[], *D_800FF52C;
 
 /* Draw a page of entries and highlight the selected row with a green tile. */
@@ -312,10 +364,123 @@ void func_800E9858(D3Ctx *ctx) {
     drawTotal(ctx, count, 40);
 }
 
-INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E9B64);
-
 extern D3Position D_800FE27C[];
 extern u8 D_800FFC80[], D_800FF530[], D_800FF954[];
+extern void *D_80012370;
+void func_800EA9B8(s32 item, s32 selected, s32 marked, s32 row);
+
+/* Draw the current page of item icons and mark active items. */
+void func_800E9B64(D3Ctx *ctx) {
+    D3Position *p = D_800FE27C;
+    s16 index;
+    s32 selected, marked;
+
+    for (; p->x != -1; p++) {
+        D_800FFE68.x = p->x;
+        D_800FFE68.y = p->y;
+        D_800FFE68.frame = D_80012370;
+        D_800FFE68.page = ctx->unk10 + 2;
+        index = ctx->pad14 * 8 + p->index;
+        if (index < D_8009C60C) {
+            selected = index == ctx->unk1E;
+            marked = 0;
+            switch (D_800FFC80[index]) {
+            case 10:
+                if (D_8009C25F == 1) {
+                    marked = 1;
+                }
+                break;
+            case 12:
+                if (D_8009C360 == 1) {
+                    marked = 1;
+                }
+                break;
+            case 20:
+                if (D_8009C260 == 1) {
+                    marked = 1;
+                }
+                break;
+            case 24:
+                if (D_8009BCA0.unk758 == 255 && D_8009BCA0.unk97B == 2) {
+                    marked = 1;
+                }
+                break;
+            case 28:
+                if (D_8009BCA0.unk758 == 255 && D_8009BCA0.unk97B == 3) {
+                    marked = 1;
+                }
+                break;
+            case 29:
+                if (D_8009BCA0.unk758 == 255 && D_8009BCA0.unk97B == 1) {
+                    marked = 1;
+                }
+                break;
+            case 32:
+                if (D_8009BCA0.unk758 == 255 && D_8009BCA0.unk97B == 0) {
+                    marked = 1;
+                }
+                break;
+            case 98:
+                if (D_8009BCF8 == 1) {
+                    marked = 1;
+                }
+                break;
+            case 99:
+                if (D_8009BCF8 == 2) {
+                    marked = 1;
+                }
+                break;
+            case 100:
+                if (D_8009BCF8 == 3) {
+                    marked = 1;
+                }
+                break;
+            case 96:
+                if (D_8009C36E) {
+                    marked = 1;
+                }
+                break;
+            case 132:
+                if (D_8009C363) {
+                    marked = 1;
+                }
+                break;
+            case 27:
+                if (D_8009BCA0.unk58 != 1 && D_8009BCA0.unk58 != 2 && D_8009BCA0.unk97A == 0) {
+                    marked = 1;
+                }
+                break;
+            case 33:
+                if (D_8009BCA0.unk58 != 1 && D_8009BCA0.unk58 != 2 && D_8009BCA0.unk97A == 8) {
+                    marked = 1;
+                }
+                break;
+            case 34:
+                if (D_8009BCA0.unk58 != 1 && D_8009BCA0.unk58 != 2 && D_8009BCA0.unk97A == 9) {
+                    marked = 1;
+                }
+                break;
+            case 21:
+                if (D_8009BCA0.unk58 != 1 && D_8009BCA0.unk58 != 2 && D_8009BCA0.unk97A == 5) {
+                    marked = 1;
+                }
+                break;
+            case 22:
+                if (D_8009BCA0.unk58 != 1 && D_8009BCA0.unk58 != 2 && D_8009BCA0.unk97A == 6) {
+                    marked = 1;
+                }
+                break;
+            case 23:
+                if (D_8009BCA0.unk58 != 1 && D_8009BCA0.unk58 != 2 && D_8009BCA0.unk97A == 7) {
+                    marked = 1;
+                }
+                break;
+            }
+            func_800EA9B8(D_800FFC80[index], selected, marked, ctx->unk16);
+        }
+    }
+}
+
 extern void *D_800FF5F8[];
 
 /* Draw item names and append counts for entries whose high flag is set. */
@@ -550,7 +715,84 @@ void func_800EA740(s32 layer) {
 /* NONMATCHING: 103/324 words differ in sprite setup, page calls and tile scheduling. */
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800EA9B8);
 
-INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800EAEC8);
+typedef struct {
+    u8 u, v, w, h, offset;
+} D3Glyph;
+
+/* Draw a glyph stream, optionally advancing to a new line on command. */
+void func_800EAEC8(s32 layer, s32 lines) {
+    DrawEnvBuf env;
+    D3Glyph glyph;
+    D3Sprite *sprite = (D3Sprite *)SCR;
+    D3Sprite *prim;
+    s16 *stream;
+    s16 x, y;
+    D3Glyph *font;
+    s16 cmd;
+
+    GetDrawEnv(&env);
+    func_8004F24C((u16)env.tpage, layer);
+    stream = D_800FFE68.entry;
+    x = D_800FFE68.x;
+    y = D_800FFE68.y;
+    font = D_800FFE68.font;
+    while ((cmd = *stream++) != -1) {
+        switch (cmd) {
+        case -6:
+            stream += 3;
+            break;
+        case -3:
+            if (lines) {
+                x = D_800FFE68.x;
+                y += 8;
+            }
+            break;
+        case -1: /* Keep the terminator in the seven-entry dispatch table. */
+        case -7:
+        case -5:
+            break;
+        default:
+            glyph.u = font[cmd].u;
+            glyph.v = font[cmd].v;
+            glyph.w = font[cmd].w;
+            glyph.h = font[cmd].h;
+            glyph.offset = font[cmd].offset;
+            sprite->len = 4;
+            sprite->code = 0x64;
+            sprite->r = 128;
+            sprite->g = 128;
+            sprite->b = 128;
+            sprite->x = x;
+            if (!glyph.offset) {
+                /* Repeat the X assignment to preserve the coordinate registers. */
+                sprite->x = x;
+                if (glyph.w > 10) {
+                    sprite->y = y - 2;
+                } else {
+                    sprite->y = y;
+                }
+                sprite->u = glyph.u;
+                sprite->v = glyph.v;
+                x += glyph.w;
+            } else {
+                sprite->x = x - 10;
+                sprite->y = y - 10;
+                sprite->u = glyph.u;
+                sprite->v = glyph.v;
+            }
+            sprite->w = glyph.w;
+            sprite->h = glyph.h;
+            sprite->clut = D_800FFE68.clut;
+            prim = (D3Sprite *)D_1F800164;
+            *prim = *sprite;
+            prim->addr = ((STile *)(D_1F8001E0 + layer * 4))->addr;
+            ((STile *)(D_1F8001E0 + layer * 4))->addr = (u32)prim;
+            D_1F800164 += sizeof(*prim);
+            break;
+        }
+    }
+    func_8004F24C(D_800FFE68.page, layer);
+}
 
 extern s16 D_800FFC10, D_800FFC14, D_800FFC18, D_800FFC1C;
 extern s16 D_800FFC20[], D_800FFC40[];
@@ -985,7 +1227,6 @@ s32 func_800ECED8(s32 result) {
 }
 
 extern D3Position D_800FFA54[], D_800FFAB4[];
-void func_800E9B64(D3Ctx *ctx);
 
 /* Draw the menu, available page arrows and fixed background icons. */
 void func_800ED0B8(void) {
