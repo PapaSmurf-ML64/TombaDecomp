@@ -506,7 +506,69 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001EA40);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001ECD8);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001EFE8);
+typedef struct {
+    u8 *input[2];
+    s32 inputIndex;
+    u8 *output[2];
+    s32 outputIndex;
+    TileRect display[2];
+    s32 displayIndex;
+    TileRect strip;
+    s32 complete;
+} MovieBuffer;
+
+typedef struct {
+    u8 pad0[8];
+    u32 frame;
+    u8 padC[4];
+    u16 width, height;
+} MovieFrameHeader;
+
+extern s16 D_80077728[];
+extern u8 D_80077758[];
+s32 StGetNext(u32 **data, MovieFrameHeader **header);
+s32 CdMix(void *mix);
+s32 func_80020AF0(s32 i);
+s32 DecDCTvlc(void *data, void *dest);
+void StFreeRing(void *data);
+
+/* Submit a streamed movie frame to the alternating decoder buffers. */
+s32 func_8001EFE8(MovieBuffer *buf) {
+    /* Keep the descriptor in s1 while s0 holds the ring pointer. */
+    register MovieBuffer *b __asm__("$17") = buf;
+    u32 *data;
+    MovieFrameHeader *header;
+    u32 *frame;
+
+    /* The single pass keeps the stream call in its own scheduling block. */
+    do {
+        if (StGetNext(&data, &header)) {
+            frame = 0;
+            break;
+        }
+        if (header->frame >= D_80077728[D_1F8001CD] - 3) {
+            *(s16 *)((u8 *)D_1F8001D4 + 0x48) = 3;
+            CdMix(D_80077758);
+        }
+        if (D_1F8001CD == 21 && !*((u8 *)D_1F8001D4 + 0x68) && header->frame >= 15) {
+            func_80020AF0(0);
+            *((u8 *)D_1F8001D4 + 0x68) = 1;
+        }
+        frame = data;
+        b->display[0].w = b->display[1].w = header->width;
+        b->display[0].h = b->display[1].h = header->height;
+        b->strip.h = header->height;
+    } while (0);
+
+    if (!frame) {
+        return 0;
+    }
+    b->inputIndex = 1 - b->inputIndex;
+    DecDCTvlc(frame, b->input[b->inputIndex]);
+    StFreeRing(frame);
+    D_1F8001D4->unk4E = 1;
+    return 1;
+}
 
 /* Set the indexed movie location and issue CD command 0x15 on success. */
 void func_8001F158(s16 i)
@@ -515,6 +577,7 @@ void func_8001F158(s16 i)
         CdControlF(0x15, 0);
 }
 
+/* NONMATCHING: 10/197 words differ in saved register setup and the output buffer index addition. */
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001F1C0);
 
 extern TileRect D_8009B028[], D_8009B03C;
@@ -523,6 +586,8 @@ extern s32 D_8009B044;
 extern volatile s32 D_8009B024, D_8009B038;
 extern s16 D_8009B040, D_8009B042;
 void DecDCTout(void *buffer, s32 words);
+
+void DecDCToutCallback(void (*callback)(void));
 
 /* Upload one movie strip, then request another or mark the frame complete. */
 void func_8001F4D4(void) {
@@ -547,30 +612,24 @@ void func_8001F4D4(void) {
     }
 }
 
-typedef struct {
-    u8 *unk0; u8 *unk4; s32 unk8; u8 *unkC; u8 *unk10; s32 unk14;
-    s16 unk18, unk1A; u8 pad1C[4]; s16 unk20, unk22; u8 pad24[0xC]; s16 unk30, unk32; s32 unk34;
-} SndBuf;
-/* Initialise a movie/stream buffer descriptor (probably MDEC). */
-void func_8001F5D0(SndBuf *b, s16 x, s16 y, s16 z, s32 w)
+/* Initialise both movie buffers and set the display positions and strip size. */
+void func_8001F5D0(MovieBuffer *b, s16 x, s16 y, s16 z, s32 w)
 {
-    b->unk0 = D_800B3188;
-    b->unk4 = D_800C3188;
-    b->unkC = D_800D3188;
-    b->unk10 = D_800D5188;
-    b->unk8 = 0;
-    b->unk14 = 0;
-    b->unk18 = x;
-    b->unk1A = y;
-    b->unk20 = z;
-    b->unk34 = 0;
-    b->unk30 = 0x10;
-    b->unk32 = 0xE0;
-    b->unk22 = w;
+    b->input[0] = D_800B3188;
+    b->input[1] = D_800C3188;
+    b->output[0] = D_800D3188;
+    b->output[1] = D_800D5188;
+    b->inputIndex = 0;
+    b->outputIndex = 0;
+    b->display[0].x = x;
+    b->display[0].y = y;
+    b->display[1].x = z;
+    b->complete = 0;
+    b->strip.w = 0x10;
+    b->strip.h = 0xE0;
+    b->display[1].y = w;
 }
 
-void DecDCToutCallback(void (*callback)(void));
-s32 CdMix(void *mix);
 void StSetRing(void *buffer, s32 size);
 void StSetStream(s32 mode, s32 start, s32 end, void (*before)(void), void (*after)(void));
 s32 CdRead2(s32 mode);
@@ -1144,7 +1203,6 @@ void func_80021BF4(void) { D_1F8001CE = 0; func_80017154(2, func_80021340); }
 extern u8 D_1F8003D2;
 extern s32 D_800782F8[];
 extern u16 D_801FD8E0;
-extern void func_800171D4(s16);
 /* Load sound bank i (if not already loaded) and wait for the loader thread. */
 void func_80021C24(s32 i)
 {
