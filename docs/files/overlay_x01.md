@@ -6,6 +6,12 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_8012BC24` | Wait for 90 animation ticks and return to state 8. |
+| `func_8012BD40` | Launch and spin under gravity. |
+| `func_8012F284` | Choose between waiting and walking using the eight entries at `func_801155A8`, a data label in the preceding routine’s rodata. |
+| `func_8012F44C` | Move left and bounce on ground contact. |
+| `func_8012F5D0` | Sample the ground angle until visible, then wait for the camera to pass. |
+| `func_8012F758` | Follow a slope and distinguish a blocked path from a missing floor. |
 | `func_80129904` | Fall until contact and select a facing direction. |
 | `func_80128E64` | Rotate upright during a fall and change state on landing or a scripted hit. |
 | `func_8012AE50` | Advance animation frames, reload bounds and report repeats or flagged transitions. |
