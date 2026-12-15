@@ -65,7 +65,162 @@ void func_801155C8(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_801158F0);
+extern void (*D_8007C5B8[])(Obj *);
+extern u8 D_8009C128;
+
+/* Update the area NPC: run its callback, then drive camera locks, scrolls and dialogue by area and step. */
+void func_801158F0(Obj *obj) {
+    Obj *player = &D_800A5398;
+    s16 *limit;
+    s16 *scroll;
+    s16 *offset;
+
+    switch (obj->unk5) {
+    case 0:
+        if (D_8009BCA2) {
+            obj->unk5++;
+            obj->unk6 = 0;
+            obj->unk3 = 0;
+        }
+        func_8002CEF8((u8 *)obj);
+        break;
+    case 1:
+        D_8007C5B8[obj->unk3](obj);
+        switch (D_8009BCCA) {
+        case 1:
+            switch (D_8009BCEA) {
+            case 0:
+                if (D_1F80016A >= 0x4B1 && D_1F80016E >= -0x59) {
+                    obj->unk6 = 0;
+                    func_80029BD8((u8 *)obj, 1, 0);
+                    break;
+                }
+                switch (obj->unk6) {
+                case 0:
+                    if (D_1F80016A < 0x348) {
+                        obj->unk6++;
+                        D_8009BCA0.unk4 = 0;
+                        D_8009BCA0.unk3D = 3;
+                    }
+                    if (((s16 *)obj->unk34)[1] < 0x3BC) {
+                        ((s16 *)obj->unk34)[1] = 0x3BC;
+                    }
+                    break;
+                case 1:
+                    limit = (s16 *)obj->unk34;
+                    if (limit[1] < 0x3BC) {
+                        limit[1] = 0x3BC;
+                    }
+                    if (D_8009BCA0.unk3D == 1) {
+                        obj->unk6++;
+                    }
+                    break;
+                case 2:
+                    if (D_1F80016A < 0x276) {
+                        obj->unk6++;
+                        D_8009BCA0.unk4 = 0;
+                        D_8009BCA0.unk3D = 4;
+                    }
+                    goto clamp;
+                case 3:
+                    if (D_1F80016A < 200) {
+                        if (D_8009C128 == 0) {
+                            player->unk4 = 5;
+                            player->unk5 = 0;
+                            player->unk6 = 0;
+                            obj->unk6++;
+                        } else {
+                            obj->unk6 = 0;
+                            D_8009BCEA = 1;
+                        }
+                    }
+                    goto clamp;
+                case 4:
+                    scroll = &D_1F8000EE;
+                    if (--*scroll < D_800A38E4) {
+                        *scroll = D_800A38E4;
+                        *(s16 *)&obj->pad48[2] = 30;
+                        obj->unk6++;
+                    }
+                    D_1F8000E6 -= 2;
+                    if (D_1F8000F2 + D_1F8000E6 < -0x156) {
+                        D_1F8000E6 = -0x156 - D_1F8000F2;
+                        *(s16 *)&obj->pad48[2] = 30;
+                        obj->unk6++;
+                    }
+                    break;
+                case 5:
+                    if (*(s16 *)&obj->pad48[2] != 0) {
+                        (*(s16 *)&obj->pad48[2])--;
+                        break;
+                    }
+                    offset = &D_1F8000E6;
+                    *offset += 2;
+                    if (*offset > 0) {
+                        *offset = 0;
+                        obj->unk6 = 0;
+                        *(s16 *)&obj->pad48[2] = 0;
+                        func_8001E220(0x1C, 0, 1);
+                        D_8009BCEA = 1;
+                    }
+                    break;
+                }
+                break;
+            case 1:
+            case 2:
+                if (D_800A543A == 2) {
+                    if (D_1F80016A >= 0x71) {
+                        func_80029C80(0x90);
+                        D_8009BCEA = 1;
+                    } else {
+                        func_80029C80(0x48);
+                        D_8009BCEA = 2;
+                    }
+                    if (D_1F800172 >= 0x3D) {
+                        func_80029BD8((u8 *)obj, 1, (u8)D_8009BCEA);
+                    }
+                }
+            clamp:
+                if (((s16 *)obj->unk34)[1] > 0x1E0) {
+                    ((s16 *)obj->unk34)[1] = 0x1E0;
+                }
+                break;
+            }
+            break;
+        case 2:
+            if (D_1F80016A >= 0x1C9 && D_1F80016E >= -0x39) {
+                func_80029BD8((u8 *)obj, 1, 0);
+            }
+            break;
+        case 3:
+            if (D_1F80016A < 20 && D_1F80016E >= -0x47) {
+                func_80029BD8((u8 *)obj, 1, 0);
+            } else if (D_1F80016A >= 0x129 && D_1F80016E >= -0x47) {
+                obj->unk3 = 1;
+                func_80029BD8((u8 *)obj, 1, 1);
+            }
+            break;
+        case 4:
+            if (D_1F80016A < 20 && D_1F80016E >= -0xDB) {
+                func_80029BD8((u8 *)obj, 1, 0);
+            } else if (D_1F80016A >= 0x12A && D_1F80016E >= -0x21) {
+                func_80029BD8((u8 *)obj, 1, 1);
+            }
+            break;
+        case 5:
+            if (D_1F80016A < 20 && D_1F80016E >= -0x31) {
+                func_80029BD8((u8 *)obj, 1, 0);
+            } else if (D_1F80016A >= 0x12D && D_1F80016E >= -0xD3) {
+                func_80029BD8((u8 *)obj, 1, 1);
+            }
+            break;
+        }
+        break;
+    case 2:
+        D_8007C59C[obj->unk3](obj);
+        break;
+    }
+}
 
 /* Set the camera offsets once, then rotate the view and set the camera translation from its position. */
 void func_80115F20(u8 *o) {
@@ -120,6 +275,7 @@ void func_80116120(Obj *obj) {
     }
 }
 
+/* NONMATCHING notes: three camera-ranged part loops; best C (separate first/last locals per range, plain loops for the fixed and last ranges, an inline range helper for the other two) is 35/390 words off: in the middle two ranges the original keeps the start and loop index in separate registers and the no-offset camera branch swaps dividend and constant registers. */
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011619C);
 
 void RotMatrix(void *, void *);

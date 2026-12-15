@@ -89,6 +89,8 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_801217F0` | Pick the next timed action based on camera range and the progress flag. | matched |
 | `func_8011907C` | Advance past completed path segments and calculate the active segment angles. | matched. Proposed name: `x09_PathAdvance`. |
 | `func_801155C8` | Area 0 update: wait for the flag, start the area, then run the subtype handler and the camera-position triggers. | matched |
+| `func_801158F0` | Update for the other areas: run the subtype callback, then per area drive the camera locks, the scroll offsets and the dialogue triggers by camera position. | matched |
+| `func_8011619C` | Load a palette and two VRAM copies once in area 0, then append the model parts in range of the camera. | not matched: 35/390 words differ (register choices in the middle two camera ranges) |
 | `func_80115F20` | Set the camera offsets once, then rotate the view and set the camera translation (area 6). | matched |
 | `func_801168EC` | Link the child chain to this object, then update its motion and rotation while active. | matched |
 | `func_80117790` | Set up the digits of a popup number in a free display slot (same as x06 `func_801160A0`). Probably: a score popup. | matched |
