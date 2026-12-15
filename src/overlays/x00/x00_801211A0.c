@@ -1683,6 +1683,8 @@ void func_8012BC30(Obj *obj) {
     }
 }
 
+/* NONMATCHING notes: Proximity check loads scratch coordinates early (59/133 words differ).
+ * Volatile reads add a word (57/134 differ). */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_8012BE28);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_8012C03C);
