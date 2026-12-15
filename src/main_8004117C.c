@@ -454,6 +454,7 @@ s16 func_80044620(u8 *a0, s16 a1, s16 a2) {
     return func_800443CC(a0, a1, a2);
 }
 
+/* NONMATCHING: 113/144 words differ in coordinate registers, column masking and signed span checks. */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80044694);
 
 /* NONMATCHING: 114/142 words differ in saved coordinates, column masking and signed slope comparisons. */
@@ -524,7 +525,77 @@ check:
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80045310);
+extern s16 D_1F800280;
+
+/* Record the first ground span with a surface at or below the probe. */
+s16 func_80045310(obj, x, y)
+    Obj *obj;
+    s32 x;
+    s16 y;
+{
+    s16 count, top, height, lo, width, column;
+    /* Keep the interpolated surface in a2, reusing v0 for the quotient
+       and then the signed difference from the probe. */
+    register s16 surface __asm__("$6");
+    s32 seen;
+    register s16 delta __asm__("$2");
+    u16 flags, packed;
+    u8 unused[8]; /* Preserve the original frame size. */
+
+    D_1F800278 = (u16 *)func_80042654((s16)x, obj->unk44->h.i);
+    count = *D_1F800278++;
+    if (!count) {
+        return 0;
+    }
+    seen = 0;
+    do {
+        flags = *D_1F800278++;
+        count--;
+        if (flags & 0x10) {
+            D_1F800278 += 3;
+            continue;
+        }
+        if (!(flags & 1)) {
+            D_1F800278 += 3;
+            seen++;
+            continue;
+        }
+        top = *D_1F800278++;
+        if (seen && y > top + 16) {
+            return 0;
+        }
+        height = *D_1F800278++;
+        seen++;
+        if (!height) {
+            D_1F800278++;
+            surface = top;
+        } else {
+            packed = *D_1F800278++;
+            lo = packed & 15;
+            width = (packed >> 4) & 15;
+            if (!width) {
+                continue;
+            }
+            column = (s16)x % 8;
+            if (column < lo || lo + width < column) {
+                continue;
+            }
+            {
+                register s32 offset __asm__("$2") = height * (((s16)x - lo) % width) / width;
+                surface = top + offset;
+            }
+        }
+        delta = surface - y;
+        if (delta <= 0) {
+            D_1F80027E = height;
+            D_1F800280 = top;
+            D_1F800282 = flags;
+            D_1F800284 = (flags & 0xE00) >> 9;
+            return 1;
+        }
+    } while (count);
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80045570);
 
