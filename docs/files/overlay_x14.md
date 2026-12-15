@@ -68,6 +68,16 @@ table shares the start of the module's read-only section with the label
 | `func_8011781C` | Spawn a type-0x61 object near the camera position. Proposed name: `x14_SpawnType61`. |
 | `func_8011C270` | Start the hit reaction and reset both objects’ substates. |
 | `func_8011BC04` | Apply the hit reaction to the object selected by the second object’s subtype. |
+| `func_80121DF0` | Move to the chosen height, spawn paired effects, blink and alternate two palettes. |
+| `func_8012212C` | Initialize the area model and dispatch the effect phases. |
+| `func_801222E4` | Draw the player toward the object, spin and lift them, then release. |
+| `func_80122A74` | Launch two groups of three children inward at the edges or apart in the middle. |
+| `func_80122DF0` | Launch a child and check for contact on the downward part of its arc. |
+| `func_801230A8` | Relaunch above the camera and move a child along with the object until contact. |
+| `func_801234A0` | Initialize and update the type 0x4B object variants. |
+| `func_80123814` | Accelerate along the starting angle and emit effects at random intervals. |
+| `func_80123E14` | Launch the object, roll along slopes and slow it when it leaves the floor. |
+| `func_801244F8` | Dispatch the type 0x50 animation, rolling object and paired effects. |
 | `func_801229DC` | Spawn a type-0x4B object eight units to the side of its parent. Proposed name: `x14_SpawnType4BChild`. |
 | `func_80116A60` | Set up the scaled sprite, activate it, or release it. |
 | `func_80116B14` | Set up the subtype animation, update it, or release the sprite. |
@@ -161,3 +171,7 @@ The second label in each pair falls inside the enclosing routine. Refresh existi
 | `func_80117894` | 5/135 | The model pointer store moves ahead of the rotation resets. |
 | `func_80118D9C` | 9/67 | Angle registers and the rotation load differ. |
 | `func_8011C47C` | 2/105 | The case 2 check uses a different register for the second object’s flags. |
+| `func_8012225C` | 4/34 | Child pointer copy and allocation branch scheduling. |
+| `func_80123760` | 4/45 | Child pointer copy and allocation branch scheduling. |
+| `func_80123B8C` | 4/53 | Child pointer copy and allocation branch scheduling. |
+| `func_8012426C` | 13/163 | Bounds table pointer registers and the order of the level load. |
