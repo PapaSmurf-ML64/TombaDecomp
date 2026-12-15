@@ -1322,7 +1322,6 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FFAE8);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80100AE0);
 
-extern u8 D_8009C617;
 
 /* Probably: reset state, start animation D_800108A8, invalidate HUD ids, set first-time flag D_8009C617, next sub-state. */
 void func_80100BCC(Obj *o) {
