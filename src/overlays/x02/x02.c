@@ -51,4 +51,59 @@ void func_801156A8(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02", func_8011592C);
+extern void *D_8011E5EC[], *D_8011E510;
+
+/* Set the sprite palette and animation, then animate subtypes other than 4. */
+void func_8011592C(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        obj->unk4 = state + 1;
+        obj->unkD = 1;
+        obj->unk2E = 1;
+        obj->unkA = 0;
+        switch (obj->unk3) {
+        case 0:
+            obj->unk1E = 4;
+            obj->unk8 = GetClut(128, 511);
+            obj->unk24 = D_8011E5EC[obj->unk3];
+            obj->unkF = -10;
+            break;
+        case 1:
+            obj->unk1E = 4;
+            obj->unk8 = GetClut(128, 511);
+            obj->unk24 = D_8011E5EC[obj->unk3];
+            obj->unkF = 0;
+            obj->unkD = 0x81;
+            break;
+        case 2:
+        case 3:
+            obj->unk1E = 4;
+            obj->unk8 = GetClut(128, 511);
+            obj->unk24 = D_8011E5EC[obj->unk3];
+            obj->unkF = 0;
+            break;
+        case 4:
+            obj->unk1E = 10;
+            obj->unk8 = GetClut(128, 510);
+            obj->unkF = 0;
+            obj->unk24 = D_8011E510;
+            break;
+        }
+        obj->unk3C = D_1F8002C8[3];
+        func_800229FC(obj);
+        break;
+    case 1:
+        if (obj->unk3 != 4 && func_80022E44(obj)) {
+            func_80022A50(obj);
+        }
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}

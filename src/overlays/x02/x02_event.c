@@ -1,7 +1,83 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02_event", func_801187FC);
+extern u8 *D_8007F938[];
+extern u8 D_8009C1BF, D_8009BCDE;
+extern volatile u8 D_8009BCDD;
+
+/* Load the area color and advance the fade in steps of eight. */
+void func_801187FC(Obj *obj) {
+    switch (obj->unk4) {
+    case 0: {
+        u8 *color = D_8007F938[D_8009BCC8] + D_8009BCCA * 4;
+        u8 r = *color++;
+        u8 g = color[0];
+        u8 b = color[1];
+
+        /* Separate writes here avoid keeping the mode address across the color copy. */
+        D_8009BCDD = 1;
+        D_8009BCDE = 0;
+        D_8009D6DD = r;
+        D_8009D6DE = g;
+        D_8009D6DF = b;
+        D_8009E3ED = r;
+        D_8009E3EE = g;
+        D_8009E3EF = b;
+        obj->unk4++;
+        switch (D_8009C1BF) {
+        case 1:
+        case 2:
+        case 3:
+            D_8009BCDD = 16;
+            D_8009BCDE = 192;
+            obj->unk4 = 5;
+            break;
+        }
+        break;
+    }
+    case 1:
+        D_8009BCA0.unk3D = 2;
+        if ((D_8009BCDE += 8) == 0) {
+            D_8009BCA0.unk3D = 0;
+            obj->unk4++;
+        }
+        break;
+    case 2:
+        if (D_8009BCA0.unk3D == 3) {
+            D_8009BCA0.unk3D = 2;
+            D_8009BCDE = -D_8009BCDE;
+            obj->unk4++;
+        }
+        break;
+    case 3:
+        D_8009BCA0.unk3D = 2;
+        if ((D_8009BCDE -= 8) == 0) {
+            D_8009BCA0.unk3D = 1;
+            obj->unk4++;
+            D_8009D6DD = 0;
+            D_8009D6DE = 0;
+            D_8009D6DF = 0;
+            D_8009E3ED = 0;
+            D_8009E3EE = 0;
+            D_8009E3EF = 0;
+        }
+        break;
+    case 4:
+        if (D_8009BCA0.unk3D == 4) {
+            obj->unk4 = 0;
+        }
+        break;
+    case 5:
+        if (D_8009BCA0.unk3D == 3) {
+            D_8009BCA0.unk3D = 2;
+            D_8009BCDE = -D_8009BCDE;
+            obj->unk4 = 3;
+        } else if (D_8009C1BF == 0xFF) {
+            obj->unk4 = 1;
+        }
+        break;
+    }
+}
 
 extern u32 D_8009BCF4;
 extern u8 D_8009C34C;
@@ -97,4 +173,132 @@ void func_80118C64(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02_event", func_80118D6C);
+typedef struct {
+    s16 x, y, z, subtype;
+} X02SpriteRecord;
+
+extern SpawnRecord D_8011BCAC[], D_8011BDC4[];
+extern X02SpriteRecord D_8011BC64[];
+extern u8 D_8009C344[];
+
+/* Apply position, facing and animation parameters from a spawn record. */
+static inline void x02SpawnParameters(Obj *obj, SpawnRecord *entry) {
+    obj->unkA = 0;
+    obj->unk2E = entry->facing;
+    obj->unk3 = entry->subtype;
+    obj->unkC = entry->unk1A;
+    obj->x.h.i = entry->x;
+    obj->y.h.i = entry->y;
+    obj->z.h.i = entry->z;
+    obj->unkB4 = entry->variant;
+    obj->unkB8 = entry->unk10;
+    obj->unkBA = entry->unk0E;
+    obj->unk74 = entry->unk06;
+    obj->unk76 = entry->unk08;
+    obj->unk78 = entry->unk0A;
+    obj->unk7A = entry->unk0C;
+}
+
+/* Spawn three object groups and adjust their heights according to progress. */
+void func_80118D6C(Obj *parent) {
+    SpawnRecord *entry;
+    Obj *obj;
+    X02SpriteRecord *sprite;
+    s16 i;
+
+    for (i = 0; (entry = &D_8011BCAC[i])->flags != 0xFF; i++) {
+        obj = func_80018354();
+
+        if (obj) {
+            obj->unk0 = 3;
+            if (obj->unk3) {
+                obj->unk0 = 2;
+            }
+            obj->unk2 = 0x32;
+            x02SpawnParameters(obj, entry);
+            obj->unk68 = 0;
+            D_8009E640[i] = obj;
+            obj->unk90 = parent;
+            if (i == 0 && D_8009C62B != 0x7F) {
+                obj->unk4 = 2;
+            }
+        }
+    }
+    for (i = 0; i < 6; i++) {
+        if (!D_8009C344[i]) {
+            obj = D_8009E640[i + 2];
+            obj->y.h.i -= 320;
+        }
+    }
+    if (D_8009C1A9 == 0xFF) {
+        for (i = 0; i < 6; i++) {
+            obj = D_8009E640[i + 2];
+            obj->y.h.i -= 320;
+        }
+    }
+    if (!D_8009C1A9) {
+        for (i = 0; (entry = &D_8011BDC4[i])->flags != 0xFF; i++) {
+            obj = func_80018354();
+
+            if (obj) {
+                obj->unk0 = 2;
+                obj->unk2 = 0x52;
+                x02SpawnParameters(obj, entry);
+                D_8009E640[i + 40] = obj;
+                obj->unk90 = parent;
+                switch (i) {
+                case 0:
+                    if (!(D_8009C62B & 1)) {
+                        obj->y.h.i -= 240;
+                    }
+                    break;
+                case 1:
+                    if (!(D_8009C62B & 2)) {
+                        obj->y.h.i -= 300;
+                    }
+                    break;
+                case 2:
+                    if (!(D_8009C62B & 4)) {
+                        obj->y.h.i -= 300;
+                    }
+                    break;
+                case 3:
+                    if (!(D_8009C62B & 8)) {
+                        obj->y.h.i -= 300;
+                    }
+                    break;
+                case 4:
+                    if (!(D_8009C62B & 16)) {
+                        obj->y.h.i -= 300;
+                    }
+                    break;
+                case 5:
+                    if (!(D_8009C62B & 64)) {
+                        obj->y.h.i -= 300;
+                    }
+                    break;
+                case 6:
+                    if (!(D_8009C62B & 32)) {
+                        obj->y.h.i -= 300;
+                    }
+                    break;
+                }
+            }
+        }
+    }
+    for (i = 0; (sprite = &D_8011BC64[i])->x != 0xFF; i++) {
+        Obj *obj = func_800183E4();
+
+        if (obj) {
+            obj->unk0 = 1;
+            obj->unk2 = 0x4C;
+            obj->unk3 = sprite->subtype;
+            obj->unkC = 0;
+            obj->unkE = 0;
+            D_8009E640[i + 20] = obj;
+            obj->x.h.i = sprite->x;
+            obj->y.h.i = sprite->y;
+            obj->z.h.i = sprite->z;
+        }
+    }
+}

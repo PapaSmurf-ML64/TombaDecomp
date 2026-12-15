@@ -5,13 +5,13 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 ## Decompilation progress
 
 <!-- STATUS-BEGIN -->
-![Code matched](https://img.shields.io/badge/code-23.63%25-blue) ![Functions matched](https://img.shields.io/badge/functions-1595%2F3442-blue)
+![Code matched](https://img.shields.io/badge/code-23.98%25-blue) ![Functions matched](https://img.shields.io/badge/functions-1602%2F3442-blue)
 
 | Scope | Matched code | Bytes matched | Functions matched |
 |---|---|---:|---:|
-| **Overall** | `█████░░░░░░░░░░░░░░░` 23.63% | 374,712 / 1,585,652 | 1,595 / 3,442 |
+| **Overall** | `█████░░░░░░░░░░░░░░░` 23.98% | 380,196 / 1,585,652 | 1,602 / 3,442 |
 | **Main executable** | `███████░░░░░░░░░░░░░` 35.16% | 99,348 / 282,564 | 515 / 737 |
-| **Overlays** | `████░░░░░░░░░░░░░░░░` 21.13% | 275,364 / 1,303,088 | 1,080 / 2,705 |
+| **Overlays** | `████░░░░░░░░░░░░░░░░` 21.55% | 280,848 / 1,303,088 | 1,087 / 2,705 |
 
 Progress measures matched game-code bytes. PsyQ 3.7 library code (~112 KB from 0x8005B38C) is excluded, and shared area-overlay code counts once.
 
@@ -67,15 +67,15 @@ All 25 configured overlay images rebuild byte-identically.
 | `x13_display` | `████████████████████` 100.00% | 6 / 6 | 0 |
 | `x11` | `████████████████████` 100.00% | 9 / 9 | 0 |
 | `x13` | `████████████████████` 100.00% | 7 / 7 | 0 |
-| `x17_spawn` | `████████░░░░░░░░░░░░` 42.50% | 7 / 8 | 2,208 |
-| `x02_motion` | `█████░░░░░░░░░░░░░░░` 22.96% | 3 / 5 | 2,792 |
+| `x17_spawn` | `████████████████████` 100.00% | 8 / 8 | 0 |
+| `x02_motion` | `███████░░░░░░░░░░░░░` 33.44% | 4 / 5 | 2,412 |
 | `gover` | `████████████████████` 100.00% | 7 / 7 | 0 |
-| `x02_event` | `██████░░░░░░░░░░░░░░` 29.24% | 4 / 6 | 1,888 |
+| `x02_event` | `████████████████████` 100.00% | 6 / 6 | 0 |
 | `x18` | `████████████████████` 100.00% | 6 / 6 | 0 |
 | `x17_score` | `████████████████████` 100.00% | 2 / 2 | 0 |
 | `x17` | `████████████████████` 100.00% | 1 / 1 | 0 |
-| `x02` | `███████████░░░░░░░░░` 57.30% | 1 / 2 | 480 |
-| `x02_collision` | `█████████░░░░░░░░░░░` 46.34% | 1 / 3 | 528 |
+| `x02` | `████████████████████` 100.00% | 2 / 2 | 0 |
+| `x02_collision` | `████████████████████` 100.00% | 3 / 3 | 0 |
 | `x19` | `████████████████████` 100.00% | 1 / 1 | 0 |
 | `x08` | `████████████████████` 100.00% | 1 / 1 | 0 |
 

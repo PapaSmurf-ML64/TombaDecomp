@@ -44,10 +44,11 @@ Refresh existing generated files with `python3 tools/sync_overlay_src.py x17`.
 | `func_80117ED0` | Set the object's state to 3. |
 | `func_80117EDC` | Initialize the object, apply its range check, advance or release it. |
 | `func_80117FBC` | Spawn a list of actors and register type-0x32 actors in script slots. |
+| `func_801181F0` | Coordinate player movement, movie playback and two actors’ interactions. |
 | `func_80118A90` | Set the object's state to 3. |
 | `func_80118A9C` | Manage the object list through initialization, update and release. |
 
-All other local functions are still `INCLUDE_ASM`.
+All 30 local functions are matched.
 
 ## Area transitions
 
@@ -85,6 +86,15 @@ type 0x32, writes its pointer into `D_8009E640` at the record index,
 and links it to the list task. A failed allocation skips only that entry.
 When `D_8009C1A2` is set, type 0x32 subtypes 0 and 1 start at X 100
 and 160 respectively with the flags at 0x2E cleared.
+
+`func_801181F0` controls the actors in the first two script slots.
+The sequence begins when `D_8009C1A2` is clear and `D_8009BCA2` is set.
+After the player moves left and back, the task requests movie 12.
+State 12 sets `D_8009C159` to 0xFF, enabling the area 5 sprite changes,
+and falls through to state 13. Both actors move left together, then the
+first moves another 16 units. The first actor starts interactions 0x20
+and 0x23, followed by 0x26 and 0x27 for the second actor. State 99
+restores the player and requests release of the list task.
 
 ## Scripted interaction
 
