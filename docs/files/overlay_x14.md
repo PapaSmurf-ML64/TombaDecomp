@@ -24,6 +24,7 @@ table shares the start of the module's read-only section with the label
 | `func_80116464` | Play the first animation once or move the other variants for a random duration. |
 | `func_801167E0` | Animate the sprite for 120 updates before releasing it. |
 | `func_80116C1C` | Spawn twelve triangles at an offset from the parent. |
+| `func_80116DF8` | Follow the parent and spin a triangle as its edge extends and retracts. |
 | `func_80116FA0` | Spawn two groups of twelve effects at staggered angles. |
 | `func_80117AB0` | Dispatch effects and emit paired or periodic children. |
 | `func_80118420` | Alternate steady rotation with gradual reversals. |
