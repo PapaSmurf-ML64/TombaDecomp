@@ -4,6 +4,19 @@ Loads at 0x800E7388. Large support overlay (~190 functions): per-character
 object tasks (talking NPC / info characters) built from a common template, plus
 menu tasks.
 
+## Source files
+At least three source files, each owning its jump tables (rodata), as the
+8-byte alignment of the tables shows:
+`info2.c` (rodata 0x800E738C, tables up to `jtbl_800E7804`),
+`info2_800EBE5C.c` (rodata 0x800E7818, the single table `jtbl_800E7818`) and
+`info2_800ED18C.c` (rodata 0x800E782C onward). The rodata boundaries are
+certain; the text boundaries are provisional (the second file starts after
+`func_800EA898`, the third after `func_800EBE5C`). The later tables in
+`info2_800ED18C.c` (from `jtbl_800E78F0`) don't all fit one object, so it
+probably holds more source files still to be split. Each new file starts
+with a copy of the top-level declarations and types of the code before it,
+so the moved code compiles in the same context.
+
 ## Header
 `0x800E7388`: id word followed by `jtbl_800E738C` (switch table used by the
 first state machine, func_800E8A30). Further jump tables (jtbl_800E78F0,
