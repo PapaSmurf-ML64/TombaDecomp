@@ -741,8 +741,89 @@ void func_80031B18(Obj *o) {
     }
 }
 
-/* NONMATCHING: parent and child registers reversed, animation setup scheduled differently (81/156 words differ). */
-INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_80031C90);
+extern void *D_80012364;
+
+/* Initialize the active sprite and select its palette from the variant. */
+static inline void setup_sprite31(Obj *obj) {
+    obj->unk4 = 1;
+    obj->unk0 = 1;
+    obj->unk2 = 0x31;
+    obj->unk2E = 1;
+    obj->unkA = 0;
+    obj->unkB = 0;
+    obj->unkF = 0;
+    obj->unk1E = 0x14;
+    obj->unkD = 1;
+    obj->unk8 = ((obj->unkC + 0x1FC) << 6) | 0x17;
+}
+
+/* Spawn sprites at random offsets on alternating frames, then animate or release them. */
+void func_80031C90(Obj *obj) {
+    Obj *child;
+    /* Both paths pass the selected sprite directly to the shared animation call. */
+    register Obj *sprite __asm__("$4");
+    u32 model;
+    void *anim;
+    u16 seed;
+    s32 radius, angle;
+
+    switch (obj->unk4) {
+    case 0:
+        switch (obj->unk3) {
+        case 0:
+            if ((D_1F8001F8 + D_1F800198) & 1) {
+                if (--obj->unk20 == -1) {
+                    obj->unk4 = 3;
+                } else {
+                    child = func_800183E4();
+                    if (child) {
+                        seed = func_80022570();
+                        radius = ((seed & 1) << 11) + 0x800;
+                        angle = seed & 0xF0;
+                        child->unk40->w = obj->unk40->w;
+                        child->y.w = obj->y.w;
+                        child->unk44->w = obj->unk44->w;
+                        child->unk40->w += (D_8007DB88[angle] * radius) >> 4;
+                        child->y.w += (D_8007D988[angle] * radius) >> 4;
+                        setup_sprite31(child);
+                        /* Group the model and animation loads after the position writes. */
+                        do {
+                            model = D_1F8002D8;
+                            anim = D_80012364;
+                            sprite = child;
+                        } while (0);
+                        goto init;
+                    }
+                }
+            }
+            break;
+        case 1:
+            setup_sprite31(obj);
+            do {
+                model = D_1F8002D8;
+                anim = D_80012364;
+                sprite = obj;
+            } while (0);
+init:
+            sprite->unk24 = anim;
+            sprite->unk3C = model;
+            func_800229FC(sprite);
+            break;
+        }
+        break;
+    case 1:
+        func_80022E44(obj);
+        if (func_80022A50(obj)) {
+            obj->unk4 = 3;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 /* Spawns an object of type 0x31 at (a0, a1, a2) (integer coords, stored as 16.16). */
 void func_80031F00(s32 x, s32 y, s32 z) {

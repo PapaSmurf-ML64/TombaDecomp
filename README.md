@@ -5,12 +5,12 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 ## Decompilation progress
 
 <!-- STATUS-BEGIN -->
-![Code matched](https://img.shields.io/badge/code-22.58%25-blue) ![Functions matched](https://img.shields.io/badge/functions-1569%2F3442-blue)
+![Code matched](https://img.shields.io/badge/code-22.72%25-blue) ![Functions matched](https://img.shields.io/badge/functions-1572%2F3442-blue)
 
 | Scope | Matched code | Bytes matched | Functions matched |
 |---|---|---:|---:|
-| **Overall** | `█████░░░░░░░░░░░░░░░` 22.58% | 358,048 / 1,585,652 | 1,569 / 3,442 |
-| **Main executable** | `███████░░░░░░░░░░░░░` 33.28% | 94,036 / 282,564 | 510 / 737 |
+| **Overall** | `█████░░░░░░░░░░░░░░░` 22.72% | 360,236 / 1,585,652 | 1,572 / 3,442 |
+| **Main executable** | `███████░░░░░░░░░░░░░` 34.05% | 96,224 / 282,564 | 513 / 737 |
 | **Overlays** | `████░░░░░░░░░░░░░░░░` 20.26% | 264,012 / 1,303,088 | 1,059 / 2,705 |
 
 Progress measures matched game-code bytes. PsyQ 3.7 library code (~112 KB from 0x8005B38C) is excluded, and shared area-overlay code counts once.
@@ -25,11 +25,11 @@ All 25 configured overlay images rebuild byte-identically.
 | `src/main_80022C08.c` | `████░░░░░░░░░░░░░░░░` 18.23% | 51 / 97 | 29,092 |
 | `src/main_8001A774.c` | `████████░░░░░░░░░░░░` 40.09% | 94 / 120 | 20,332 |
 | `src/main_80033964.c` | `█████░░░░░░░░░░░░░░░` 24.51% | 40 / 58 | 24,540 |
-| `src/main_8002EBC4.c` | `████████████░░░░░░░░` 59.56% | 29 / 35 | 6,360 |
+| `src/main_8002EBC4.c` | `█████████████░░░░░░░` 63.53% | 30 / 35 | 5,736 |
 | `src/main_80016A18.c` | `████████████░░░░░░░░` 59.64% | 68 / 78 | 6,340 |
 | `src/main_80057C74.c` | `██████░░░░░░░░░░░░░░` 30.29% | 16 / 26 | 9,832 |
 | `src/main_8002B704.c` | `███████░░░░░░░░░░░░░` 34.92% | 26 / 34 | 8,788 |
-| `src/main_8003CE18.c` | `████████████░░░░░░░░` 62.19% | 51 / 54 | 4,452 |
+| `src/main_8003CE18.c` | `███████████████░░░░░` 75.48% | 53 / 54 | 2,888 |
 | `src/main_8003B860.c` | `███████████████████░` 95.76% | 16 / 17 | 236 |
 | `src/main_8003FC18.c` | `████████████████████` 100.00% | 26 / 26 | 0 |
 | `src/main_80032934.c` | `████████████████████` 100.00% | 10 / 10 | 0 |
