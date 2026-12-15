@@ -6,6 +6,10 @@ Area overlay. Its own code is in `src/overlays/x01/x01.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_8011D75C` | Clear per-entry flags and update the object using its horizontal camera offset. |
+| `func_8012029C` | Initialize the scrolling object and pause its update above the threshold. |
+| `func_801243DC` | Select the contact check by subtype and set the hit state and facing. |
+| `func_80125DA8` | Trigger event 0xB1 once on eligible contact and start the hit response. |
 | `func_80125EF4` | Set the contact reaction or copy the script mode to the affected object. |
 | `func_8012154C` | Position the object at its rotated offset from the reference object. |
 | `func_80119878` | Update the primary object and its linked part, then draw the part if needed. |
