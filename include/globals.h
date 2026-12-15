@@ -8,6 +8,7 @@ extern u8 D_8009C268, D_8009C26C;
 extern SprCell D_800AFF18[];
 extern u8 D_8009C100[], D_8009C104[];
 extern u8 D_8009C3F0, D_8009C9E4;
+extern void *D_80012370;
 extern void *D_800B0680[];
 extern u8 D_800B07CC[];
 extern u8 D_8009C20C[];
