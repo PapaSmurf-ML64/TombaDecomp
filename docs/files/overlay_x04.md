@@ -138,6 +138,14 @@ The local code starts at `func_80115AB4`. The next routine starts at `func_80115
 | `func_8012DC00` | Spawn a type-0x32 object when the progress flag is clear and advance the spawner. |
 | `func_80128444` | Select an event substate from progress and contact. |
 | `func_8011CB48` | Advance the timed image sequence and upload its next frame. Proposed name: `x04_ImageSequence`. |
+| `func_8011DCE0` | Check depth from −180 through 450, scale the camera bounds and submit visible objects by draw type. |
+| `func_8011DF28` | Use the same camera checks with a depth range of −90 through 540. |
+| `func_8011E3E4` | Separate overlapping objects or activate the linked objects on contact from above. |
+| `func_8011E978` | Select a hit reaction by mode and spawn effect 2 when the objects link. |
+| `func_8011EAF4` | Apply the hit reaction, subtracting two health points for a type-6 hit. |
+| `func_8011EDCC` | Update frame bounds and duration, following the next pointer on a flagged transition. |
+| `func_8011EF38` | Apply frame movement, reversing the horizontal offset when the facing bit is set. |
+| `func_8011F084` | Probe the ground, clamp the signed slope and update the surface and rotation fields. |
 | `func_8011E170` | Select a contact reaction for an overlapping subtype. |
 | `func_8011F28C` | Pick a random entry from a table based on distance from the camera. Proposed name: `x04_RandomByCameraDist`. |
 | `func_8012D6FC` | Select an event substate from the player position and progress flags. |
