@@ -406,8 +406,10 @@ void func_801179BC(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80117B60);
 
+/* NONMATCHING: height comparison register, 2/301 words differ. */
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80117FBC);
 
+/* NONMATCHING: height comparison register, 2/375 words differ. */
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80118470);
 
 /* Reduce speed by the angle difference and set the upward velocity. */
