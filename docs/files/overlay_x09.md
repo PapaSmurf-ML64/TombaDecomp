@@ -121,6 +121,10 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_8011C4CC` | Submit a sprite directly or scroll it relative to the camera. | matched |
 | `func_80120278` | Select a contact response by mode and hit direction. | 3/147 words differ in the hit result and mode 2 comparisons |
 | `func_80123A14` | Initialize, animate and release the item, dispatching its spin when collected. | matched |
+| `func_8011C730` | Move the linked object with the carrier and release it after the animation. | matched |
+| `func_8011FFAC` | Set the contact side, link an object or start its reaction. | 1/179 words differ in the mode 2 comparison |
+| `func_80120D9C` | Place the object at its saved offset and change animation after rising 48 pixels. | matched |
+| `func_8011E194` | Spin while falling, play the impact animation and mark the slot as used. | matched |
 
 All other functions remain in assembly.
 

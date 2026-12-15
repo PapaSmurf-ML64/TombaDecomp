@@ -542,7 +542,77 @@ void func_8011C6BC(Obj *obj) {
     obj->unk6 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011C730);
+/* Move the linked object with the carrier and release it after the animation. */
+void func_8011C730(Obj *obj) {
+    Obj *other;
+    Obj *spawn;
+
+    switch (obj->unk7) {
+    case 0:
+        D_8009C650->unk8C = obj->unk88 - 192;
+        func_80104118(obj);
+        func_8010427C(obj);
+        break;
+    case 1:
+        func_800EE7F0(obj);
+        other = D_8009C650;
+        other->unk40->h.i = obj->unk40->h.i;
+        other->y.h.i = obj->y.h.i + other->unk70;
+        other->unk8C = obj->unk88 - 192;
+        func_8010E444(obj);
+        func_80022924(obj);
+        func_80022A50(obj);
+        if (obj->unk69 || func_80045310(obj, obj->unk40->h.i, (s16)(obj->y.h.i + 64)) ||
+            (D_1F8001FC & D_1F8003C8) || (D_1F8001FC & D_1F8003C6) ||
+            func_800431CC(obj, 4, 0)) {
+            obj->unk9C = 0;
+            obj->unkAC = 0;
+            obj->unk7E = 0;
+            obj->unk7 = 2;
+        }
+        break;
+    case 2:
+        func_800EDEBC(obj, 15);
+        if (func_80022A50(obj)) {
+            func_80020058(34, 35);
+            spawn = func_80018248();
+            if (spawn) {
+                s32 x;
+                Fix32 *pos;
+
+                spawn->unk0 = 1;
+                spawn->unk2 = 4;
+                spawn->unk3 = 6;
+                spawn->unkC = D_8009C650->unkC;
+                spawn->unk2E |= 2;
+                spawn->x.h.i = obj->x.h.i;
+                spawn->y.h.i = obj->y.h.i;
+                spawn->z.h.i = obj->z.h.i;
+                pos = spawn->unk40;
+                x = pos->h.i;
+                pos->h.i = (obj->unk2E & 1) ? x - 16 : x + 16;
+            }
+            obj->unk7E = 0;
+            obj->unk7 = 3;
+        } else {
+            func_80104028(obj);
+        }
+        break;
+    case 3:
+        D_8009C650->unk4 = 3;
+        func_800EDEBC(obj, 29);
+        obj->unk8C = 512;
+        obj->unkB2 = 256;
+        obj->unk9C = 2;
+        obj->unkAC = 1;
+        obj->unk7E = 0;
+        obj->unk7 = 4;
+        break;
+    case 4:
+        func_80103D54(obj);
+        break;
+    }
+}
 
 extern Obj *D_8009E454;
 
@@ -701,7 +771,89 @@ done:
     return 0;
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011E194);
+extern u8 D_8009C25E[], D_8009C34D[];
+extern void *D_8012D3F8, *D_8012D3FC;
+
+/* Spin while falling, play the impact animation and mark the slot as used. */
+void func_8011E194(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unk6C = 8;
+        obj->unk6E = 16;
+        obj->unk70 = 8;
+        obj->unk72 = 16;
+        obj->unk1E = 9;
+        obj->unk3C = D_1F8002D4[0];
+        obj->unk24 = D_8012D3F8;
+        func_800229FC(obj);
+        obj->unk8C = 0;
+        obj->unk0 = 2;
+        obj->unkA5 = 0;
+        obj->unk98 = 0;
+        obj->unk28 = D_8007728C;
+        obj->unkA = 2;
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk2E & 1) {
+            obj->unk8C = (obj->unk8C + 20) & 0xFF;
+        } else {
+            obj->unk8C = (obj->unk8C - 20) & 0xFF;
+        }
+        obj->y.w += 5 << 16;
+        if (func_8011E00C(obj) || func_80044620((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 8)) {
+            obj->unk0 = 2;
+            obj->unkA5 = 0;
+            obj->unk4 = 2;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        if (!func_80022E44(obj)) {
+            obj->unk4 = 2;
+            obj->unk5 = 1;
+        }
+        break;
+    case 2:
+        switch (obj->unk5) {
+        case 0:
+            switch (obj->unk6) {
+            case 0:
+                obj->unkB = 1;
+                obj->unk8C = 0;
+                obj->unkF = 4;
+                obj->unkA5 = 0;
+                obj->y.h.i -= 10;
+                func_8001FFE8(7);
+                func_800E92D4(500, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+                obj->unk24 = D_8012D3FC;
+                func_800229FC(obj);
+                obj->unk6++;
+                break;
+            case 1:
+                if (func_80022A50(obj)) {
+                    obj->unk6 = 0;
+                    obj->unk5++;
+                }
+                break;
+            }
+            if (!func_80022E44(obj)) {
+                obj->unk5++;
+            }
+            break;
+        case 1:
+            func_80031124(D_8009C25E[0] + 41, 2);
+            D_8009C25E[0]++;
+            D_8009C34D[obj->unkC] = 1;
+            obj->unk4++;
+            break;
+        }
+        break;
+    case 3:
+        func_800186E0(obj);
+        break;
+    }
+}
 
 extern u8 D_8009C481, D_8007DD88[];
 extern void (*D_8007DE28[])(Obj *);
@@ -907,6 +1059,7 @@ void func_8011FEE4(Obj *obj, Obj *other) {
     }
 }
 
+/* NONMATCHING notes: Mode 2 comparison reloads the constant, 1/179 words differ. */
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011FFAC);
 
 /* NONMATCHING notes: Hit result extension and mode 2 comparisons use different registers, 3/147 words differ. */
@@ -1119,9 +1272,81 @@ s32 func_80120CA8(Obj *obj) {
     return 0;
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_80120D9C);
+extern void *D_8012DDA4[], *D_8012DDE4[], *D_8012DDE8[];
 
-extern void *D_8012DDA4[];
+/* Place the object at its saved offset, rise and change animation after 48 pixels. */
+void func_80120D9C(Obj *obj) {
+    Obj *parent;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk0 = 7;
+        obj->unk6A = 1;
+        obj->unkB4 = 3;
+        obj->unk22 = 1;
+        obj->unk76 = 0;
+        obj->unk82 = 0;
+        *(s16 *)&obj->unkAC = 16;
+        obj->unk6++;
+        obj->unk24 = D_8012DDE4[0];
+        func_800229FC(obj);
+        if (func_80022F6C(obj)) {
+            func_8001FFE8(152);
+        }
+        if (!(obj->unk3 & 0x7F)) {
+            parent = obj->unk90;
+            obj->unk40->h.i = obj->unkB6 + parent->unk40->h.i;
+            obj->y.h.i = obj->unkB8 + parent->y.h.i;
+            obj->unk44->h.i = obj->unkBA + parent->unk44->h.i;
+        } else {
+            obj->unk40->h.i = obj->unkB6;
+            obj->y.h.i = obj->unkB8;
+            obj->unk44->h.i = obj->unkBA;
+        }
+        break;
+    case 1:
+        if ((D_1F8001F8 + D_1F800198) & 3) {
+            func_80022E44(obj);
+        }
+        func_80022A50(obj);
+        obj->unk82 += 32;
+        if (obj->unk82 > 1024) {
+            obj->unk82 = 1024;
+        }
+        obj->unk76 += obj->unk82;
+        if (obj->unk76 > 0x3000) {
+            obj->unk22 = 0;
+        }
+        obj->y.w -= obj->unk82 * 256;
+        if (!obj->unk22) {
+            *(s16 *)&obj->unkAC = 17;
+            obj->unk6++;
+            obj->unk24 = D_8012DDE8[0];
+            func_800229FC(obj);
+        }
+        if (((D_1F8001F8 + D_1F800198) & 15) == 0 &&
+            D_800A38EA + 152 < obj->y.h.i) {
+            obj->unk4 = 3;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    case 2:
+        if (func_80022A50(obj)) {
+            obj->unkB4 = 3;
+            obj->unk6 = 0;
+            *(s16 *)&obj->unkAC = 0;
+            obj->unk5++;
+            obj->unk24 = D_8012DDA4[0];
+            func_800229FC(obj);
+        }
+        if ((D_1F8001F8 + D_1F800198) & 3) {
+            func_80022E44(obj);
+        }
+        break;
+    }
+}
+
 
 static inline s32 x09_CheckStep(Obj *obj) {
     if (obj->unk69 == 1 || func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16)) {
@@ -1305,8 +1530,6 @@ void func_80123870(Obj *obj) {
     }
 }
 
-extern u8 D_8009C25E[], D_8009C34D[];
-extern void *D_8012D3F8;
 
 /* Mark the item, advance the event counter and spin while falling. */
 void func_801238A0(Obj *obj) {
