@@ -435,6 +435,7 @@ void func_80017734(void)
     D_8009EBA0 = 0;
 }
 
+/* NONMATCHING: 18/194 words differ in the order of the camera and game-state resets. */
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_800177D8);
 
 extern u8 D_8009BC98[], D_1F8003D0, D_800B07AC[];

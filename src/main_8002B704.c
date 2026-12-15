@@ -185,6 +185,7 @@ s32 func_8002BAB8(TurnA *o) {
     return 1;
 }
 
+/* NONMATCHING: repeated offset clamps reload the bounds and change register allocation, 336/783 words differ. */
 INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002BB9C);
 
 extern s16 D_1F800286;
@@ -440,7 +441,184 @@ void func_8002CEF8(u8 *o) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002CFF4);
+typedef struct {
+    u16 x, y;
+    u8 mode, stage, area, entry;
+} AreaTransition;
+
+extern AreaTransition **D_8007C54C[];
+extern s32 func_80029CDC(Obj *);
+
+/* Wait for all three movement components to settle before changing areas. */
+static inline s32 transitionReady(u8 *o)
+{
+    s32 v = *(s32 *)(o + 0x24);
+    s32 stopped = 1;
+    s32 a;
+    s32 b;
+    s32 idle;
+
+    if (v) {
+        if (v > 0) v -= 0x80;
+        else v += 0x80;
+        *(s32 *)(o + 0x24) = v;
+        stopped = 0;
+    } else {
+        o[0x71] = 0;
+        o[0x72] = 0;
+        o[0x73] = 0;
+    }
+    v = *(s32 *)(o + 0x20);
+    if (v) {
+        if (v > 0) v -= 0x100;
+        else v += 0x100;
+        *(s32 *)(o + 0x20) = v;
+        a = 1;
+    } else {
+        a = 0;
+    }
+    if (D_1F8000E6 != 0) {
+        if (D_1F8000E6 > 0) {
+            D_1F8000E6 -= 2;
+            if (D_1F8000E6 < 0) D_1F8000E6 = 0;
+        } else {
+            D_1F8000E6 += 2;
+            if (D_1F8000E6 > 0) D_1F8000E6 = 0;
+        }
+        b = 1;
+    } else {
+        b = 0;
+    }
+    if (a | b) {
+        idle = 0;
+    } else {
+        o[0x6E] = 0;
+        o[0x6F] = 0;
+        idle = 1;
+    }
+    return stopped & idle;
+}
+
+/* Select the player state used by a normal area transition. */
+static inline void startAreaChange(Obj *player)
+{
+    player->unk4 = 5;
+    player->unk1 = 0;
+    player->unk5 = 0x40;
+    player->unk6 = 0;
+}
+
+/* Keep each access based on the object so GCC reloads the pointer after stores. */
+#define AREA_RECORD(obj) (*(AreaTransition **)((u8 *)(obj) + 0x68))
+
+/* Apply an area transition and notify the current task when ready. */
+void func_8002CFF4(Obj *obj)
+{
+    Obj *player = &D_800A5398;
+    u16 *stage;
+
+    if (D_8009BCA0.unk0) {
+        func_8002C7D8((u8 *)obj);
+        return;
+    }
+    switch (obj->unk6) {
+    case 0:
+        if (transitionReady((u8 *)obj)) obj->unk6++;
+        break;
+    case 1:
+        AREA_RECORD(obj) = &D_8007C54C[D_8009BCC8][D_8009BCCA][D_8009BCEA];
+        obj->unk7 = 0;
+        obj->unk6++;
+        *(u16 *)((u8 *)obj + 0x4C) = AREA_RECORD(obj)->x;
+        *(u16 *)((u8 *)obj + 0x50) = AREA_RECORD(obj)->y;
+        D_8009C10A = 1;
+        ((u8 *)obj)[0x3F] = AREA_RECORD(obj)->mode;
+        if (((u8 *)obj)[0x3F] == 2) {
+            D_8009C10A = 0;
+            obj->unk6 = 3;
+            D_8009BCA0.unk4 = 0;
+            D_8009BCA0.unk3D = 3;
+        } else if (((u8 *)obj)[0x3F] == 3) {
+            D_8009C10A = 0;
+            obj->unk6 = 4;
+        }
+        stage = &D_8009C0FC;
+        *stage = AREA_RECORD(obj)->stage;
+        D_8009C0FE = AREA_RECORD(obj)->area;
+        D_8009C108 = AREA_RECORD(obj)->entry;
+        if (*stage != D_8009BCC8) func_80020C00(1);
+        switch (D_8009BCC8) {
+        case 1:
+            switch (D_8009BCCA) {
+            case 2:
+                if (D_8009C0FE == 4) {
+                    player->unk1 = 1;
+                    player->unk4 = 5;
+                    player->unk5 = 10;
+                    player->unk6 = 0;
+                    player->unk20 = 30;
+                    player->unk2E = 0;
+                } else startAreaChange(player);
+                break;
+            case 4:
+                if (D_8009C0FE != 2) startAreaChange(player);
+                break;
+            default:
+                startAreaChange(player);
+                break;
+            }
+            break;
+        case 9:
+            if (D_8009BCCA == 0) {
+                if (*stage != 1) startAreaChange(player);
+            } else startAreaChange(player);
+            break;
+        case 3:
+            if (D_8009BCCA == 0 || D_8009BCCA == 4) {
+                if (*stage != 9) startAreaChange(player);
+            } else startAreaChange(player);
+            break;
+        case 4:
+            if (!player->unkA2) {
+                player->unk4 = 5;
+                player->unk5 = 0x41;
+                player->unk6 = 0;
+            }
+            break;
+        default:
+            switch (D_1F8001D4->unk4C) {
+            case 1:
+            case 2:
+                player->unk4 = 5;
+                player->unk1 = 0;
+                player->unk5 = 0x41;
+                player->unk6 = 0;
+                break;
+            case 4:
+            case 5:
+            case 6:
+                player->unk4 = 4;
+                player->unk1 = 0;
+                player->unk5 = 7;
+                break;
+            }
+            break;
+        }
+        break;
+    case 2:
+        if (func_80029CDC(obj)) obj->unk6++;
+        break;
+    case 3:
+        if (D_8009BCA0.unk3D != 1) break;
+        /* fall through */
+    case 4:
+        D_1F8001D4->unk4C = 7;
+        D_1F8001D4->unk4E = 0;
+        break;
+    }
+}
+
+#undef AREA_RECORD
 
 extern void func_800E7574(Obj *);
 extern void func_800E79F8(Obj *);
