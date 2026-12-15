@@ -3,7 +3,7 @@
 
 extern SAnimSet D_80118CE0[];
 extern SAnimSet D_80118CEC[];
-extern u8 D_8009C349;
+extern u8 D_8009C182, D_8009C349, D_8009C4A7;
 
 INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17_event", func_80116068);
 
@@ -12,7 +12,6 @@ inline void func_80116520(Obj *obj, u16 animation, s16 frame) {
     obj->unk24 = D_80118CE0[obj->unk3].anims[animation];
     func_80022A24(obj, frame);
 }
-
 
 /* Run the contact interaction or switch to walking on the pending event. */
 void func_80116574(Obj *obj) {
@@ -79,7 +78,85 @@ void func_80116574(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17_event", func_8011685C);
+/* Run one of two contact interactions and restore the actor and player. */
+void func_8011685C(Obj *obj) {
+    SPos pos;
+
+    switch (obj->unk6) {
+    case 0:
+        if (obj->unk68) {
+            pos = *(SPos *)&obj->x;
+            D_8009BCA0.unkA = 1;
+            D_8009BCA0.unk7 = 1;
+            D_8009C618 = 2;
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            func_80116520(obj, 2, 0);
+            *(u16 *)obj->padBC = obj->unk2E;
+            /* Keep the facing store before the interaction flag check. */
+            *(volatile u16 *)&obj->unk2E = obj->unk68 & 1;
+            if (D_8009C182 == 1) {
+                obj->unk90 = func_800307AC(2, 0x26, &pos);
+                obj->unk6 = 3;
+            } else {
+                obj->unk90 = func_800307AC(2, 0x23, &pos);
+                obj->unk6++;
+            }
+        }
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            D_1F8001C6 = 0;
+            D_8009BCA0.unk7 = 0;
+            D_8009BCA0.unkA = 0;
+            D_800A5398.unkB2 = 0;
+            obj->unk20 = 4;
+            func_80116520(obj, 0, 0);
+            obj->unk6 = 2;
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        if (--obj->unk20 != 0) {
+            obj->unk6 = 9;
+        }
+        break;
+    case 3:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            D_1F8001C6 = 0;
+            D_8009BCA0.unkA = 0;
+            D_8009BCA0.unk7 = 0;
+            D_800A5398.unkB2 = 0;
+            obj->unk20 = 4;
+            func_80116520(obj, 0, 0);
+            if (!D_8009C4A7) {
+                func_80029788(0x9B, 1, 1);
+                obj->unk20 = 200;
+            }
+            obj->unk6 = 2;
+        }
+        break;
+    case 9:
+        D_8009BCA0.unkA = 0;
+        D_8009BCA0.unk7 = 0;
+        D_800A5398.unkB2 = 0;
+        obj->unk2E = *(u16 *)obj->padBC;
+        D_1F8001C6 = 0;
+        func_80116520(obj, 0, 0);
+        D_800A5398.unk4 = 1;
+        D_800A5398.unk5 = 0;
+        D_800A5398.unk6 = 0;
+        obj->unk68 = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+}
 
 /* Walk left, switching the player state after 60 updates. */
 void func_80116BB4(Obj *obj) {
@@ -172,7 +249,71 @@ void func_80116D3C(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17_event", func_80116FD4);
+/* Dispatch actor interactions and handle the timed player state change. */
+void func_80116FD4(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        if (D_8009BCA0.unk8) {
+            if (D_8009BCA0.unk9 == 60 && D_8009C172 == 1) {
+                obj->unk5 = 3;
+                obj->unk6 = 0;
+            }
+            D_8009BCA0.unk8 = 0;
+            break;
+        }
+        if (obj->unk68 && obj->unkBA == 1) {
+            obj->unk5 = 5;
+            obj->unk6 = 0;
+        }
+        if (D_8009C172 != 0xFF) {
+            if (D_8009C33E == 1) {
+                obj->unk5 = 4;
+            } else {
+                obj->unk5 = 1;
+            }
+            obj->unk6 = 0;
+        }
+        break;
+    case 1:
+        func_80116574(obj);
+        break;
+    case 2:
+        func_8011685C(obj);
+        break;
+    case 3:
+        func_80116BB4(obj);
+        break;
+    case 4:
+        switch (obj->unk6) {
+        case 0:
+            if (D_8009BCA0.unk2) {
+                D_8009BCA0.unkA = 1;
+                D_8009BCA0.unk7 = 1;
+                D_8009C618 = 2;
+                D_800A5398.unk4 = 5;
+                D_800A5398.unk5 = 0;
+                D_800A5398.unk6 = 0;
+                func_8001E31C(0x66, 0);
+                obj->unk20 = 300;
+                obj->unk6++;
+            }
+            break;
+        case 1:
+            if (--obj->unk20 <= 0) {
+                D_8009C33E = 1;
+                D_800A5398.unk4 = 1;
+                D_800A5398.unk5 = 0x20;
+                D_800A5398.unk6 = 0;
+                obj->unk6++;
+            }
+            break;
+        }
+        break;
+    case 5:
+        func_80116D3C(obj);
+        break;
+    }
+}
 
 typedef struct {
     u8 bounds[4];
@@ -203,8 +344,6 @@ void func_801171EC(Obj *obj) {
         obj->unk4 = 3;
     }
 }
-
-void func_80116FD4(Obj *obj);
 
 /* Initialize, update or release the actor according to its lifecycle state. */
 void func_80117364(Obj *obj) {
@@ -298,7 +437,6 @@ inline void func_80117688(Obj *obj) {
 }
 
 extern X17Setup D_80118CE4[];
-extern u8 D_8009C182;
 
 /* Initialize the second actor type and choose its starting substate. */
 void func_801176D8(Obj *obj) {
@@ -346,14 +484,85 @@ void func_8011784C(Obj *obj) {
 void func_8011792C(void) {
 }
 
-INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17_event", func_80117934);
+extern u8 D_8009C36F;
+
+/* Shake the camera, switch player animations and move the player right. */
+void func_80117934(Obj *obj) {
+    s32 jitter;
+    s16 base;
+    s16 *cameraX;
+
+    switch (obj->unk6) {
+    case 0:
+        if (D_8009BCEA) {
+            if (D_800A53DC[1] < 100) {
+                obj->unk6 = 2;
+                if (D_8009C33E && !D_8009C36F) {
+                    D_800A539C = 5;
+                    D_800A539D = 100;
+                    D_800A539E = 0;
+                    D_8009C377 = 2;
+                    /* Scalar accesses preserve the order of timer and camera stores. */
+                    *(s16 *)((u8 *)obj + 8) = 30;
+                    *(s32 *)((u8 *)obj + 0x10) = D_1F8000EE;
+                    obj->y.w = D_1F8000F2;
+                    D_8009BCA0.unk1 = 1;
+                    func_800200EC(0x28, 0x7F);
+                    obj->unk6 = 3;
+                    D_8009C36F = 1;
+                    D_8009BCA7 = 1;
+                    D_8009BCAA = 1;
+                }
+            }
+            break;
+        }
+        /* fall through */
+    case 1:
+    case 2:
+        D_800A5440 = 8;
+        break;
+    case 3:
+        jitter = func_80022570();
+        base = obj->x.w - 4;
+        cameraX = &D_1F8000EE;
+        *cameraX = base + (jitter & 7);
+        jitter = func_80022570();
+        base = obj->y.w - 2;
+        D_1F8000F2 = base + (jitter & 3);
+        /* Keep the timer and saved X accesses after the scratchpad writes. */
+        if (--*(s16 *)((u8 *)obj + 8) <= 0) {
+            D_8009C377 = 0;
+            *cameraX = *(s32 *)((u8 *)obj + 0x10);
+            D_1F8000F2 = obj->y.w;
+            D_8009BCA2 = 1;
+            D_8009BCA0.unk1 = 0;
+            obj->unk6 = 4;
+            *(s16 *)((u8 *)obj + 8) = 60;
+        }
+        break;
+    case 4:
+        if (--obj->unk8 <= 0) {
+            func_800EDDDC(&D_800A5398, 0x24, 0);
+            obj->unk8 = 60;
+            obj->unk6++;
+        }
+        break;
+    case 5:
+        if (--obj->unk8 <= 0) {
+            func_800EDEBC(&D_800A5398, 0x2B);
+            obj->unk6++;
+        }
+        break;
+    case 6:
+        D_800A53DC[1] += 3;
+        break;
+    }
+}
 
 /* Set the object's state to 3. */
 void func_80117BC4(Obj *obj) {
     obj->unk4 = 3;
 }
-
-void func_80117934(Obj *obj);
 
 /* Advance the task, run its update in state 1 and release it in state 3. */
 void func_80117BD0(Obj *obj) {

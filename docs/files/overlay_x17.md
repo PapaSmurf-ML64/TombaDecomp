@@ -20,8 +20,10 @@ Refresh existing generated files with `python3 tools/sync_overlay_src.py x17`.
 | `func_80115C70` | Reserve a display slot and prepare six decimal digits. |
 | `func_80116520` | Select the object's animation and starting frame. |
 | `func_80116574` | Start an interaction on contact or process the pending event. |
+| `func_8011685C` | Run interaction 0x26 or 0x23 and restore the actor and player. |
 | `func_80116BB4` | Move left and switch player state after 60 updates. |
 | `func_80116D3C` | Start a scripted interaction on contact and restore the actor and player afterward. |
+| `func_80116FD4` | Dispatch the actor interactions and handle a 300-update player state change. |
 | `func_801171EC` | Initialize the actor and check the release flag. |
 | `func_80117364` | Dispatch actor initialization, update and release. |
 | `func_8011740C` | Select an animation from the second table and set its starting frame. |
@@ -31,6 +33,7 @@ Refresh existing generated files with `python3 tools/sync_overlay_src.py x17`.
 | `func_801176D8` | Initialize the second actor type and choose its starting substate. |
 | `func_8011784C` | Dispatch the second actor type through its lifecycle. |
 | `func_8011792C` | Return immediately. |
+| `func_80117934` | Shake the camera, switch player animations and move the player right. |
 | `func_80117BC4` | Set the object's state to 3. |
 | `func_80117BD0` | Run the task update in state 1 and release in state 3. |
 | `func_80117C5C` | Spawn actors and check whether linked actors should be released. |
@@ -41,7 +44,7 @@ Refresh existing generated files with `python3 tools/sync_overlay_src.py x17`.
 | `func_80118A90` | Set the object's state to 3. |
 | `func_80118A9C` | Manage the object list through initialization, update and release. |
 
-All other functions in this file are still `INCLUDE_ASM`.
+All other local functions are still `INCLUDE_ASM`.
 
 ## Range check and task release
 
