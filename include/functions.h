@@ -112,6 +112,7 @@ void func_80022A24(Obj *obj, s16 n);
 s32 func_80022A50();
 void func_800227A4(Obj *, s32, s32);
 void func_80022874(Obj *obj);
+void func_800228D8(Obj *obj);
 void func_8001872C(Obj *obj);
 void LoadImage(void *, void *);
 void func_800187D4(Obj *obj);
