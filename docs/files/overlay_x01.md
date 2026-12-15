@@ -6,6 +6,10 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80129904` | Fall until contact and select a facing direction. |
+| `func_80128E64` | Rotate upright during a fall and change state on landing or a scripted hit. |
+| `func_8012AE50` | Advance animation frames, reload bounds and report repeats or flagged transitions. |
+| `func_8012B0A4` | Pause or start moving, follow the ground and trigger effects near the edge. |
 | `func_8011E600` | Follow the player animation frame and advance the event when the sprite animation ends. |
 | `func_8011EE60` | Initialize the subtype sprite from a table and dispatch its active and release states. |
 | `func_8011F0CC` | Spawn a burst, blink for a timer interval and release the linked sprites. |
