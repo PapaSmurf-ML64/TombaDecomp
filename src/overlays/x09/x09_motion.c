@@ -784,7 +784,120 @@ void func_801287FC(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_801288A4);
+extern void *D_8012D424, *D_8012D428;
+
+/* Wait for the player in range, then run the grab cutscene that carries the player away. */
+void func_801288A4(Obj *obj) {
+    Obj *player = &D_800A5398;
+    u32 model;
+    void *anim;
+
+    switch (obj->unk4) {
+    case 0:
+        if (D_8009C114 == 0 || D_800A53AA < 0x280) {
+            obj->unk4 = 3;
+            break;
+        }
+        model = D_1F8002E8;
+        anim = D_8012D424;
+        obj->unk1E = 13;
+        obj->unkA = 2;
+        obj->unkF = 5;
+        obj->unk2E = 1;
+        obj->unk6C = 16;
+        obj->unk6E = 32;
+        obj->unk70 = 24;
+        obj->unk72 = 48;
+        obj->unkD = 0;
+        obj->unk68 = 0;
+        obj->unk0 = 3;
+        obj->unk3C = model;
+        obj->unk24 = anim;
+        func_800229FC(obj);
+        obj->unk5 = 0;
+        obj->unk4++;
+        break;
+    case 1:
+        obj->unk1 = 1;
+        func_80022E44(obj);
+        switch (obj->unk5) {
+        case 0:
+            if (player->x.h.i < obj->x.h.i + 16) {
+                player->x.h.i = obj->x.h.i + 16;
+            }
+            if (obj->unk68) {
+                obj->unk68 = 0;
+                player->unk4 = 5;
+                player->unk5 = 0;
+                player->unk6 = 0;
+                D_8009BCA7 = 1;
+                obj->unk24 = D_8012D428;
+                func_800229FC(obj);
+                obj->unk90 = func_80030734(3, 1, 100, 156);
+                obj->unk5++;
+            }
+            break;
+        case 1:
+            if (obj->unk90->unk4 >= 2) {
+                obj->unk90->unk4++;
+                player->unk2E = 1;
+                D_8009B698[9] = 5;
+                player->unk9C = 1;
+                player->unk7C = -0x400;
+                player->unk4 = 6;
+                player->unk69 = 0;
+                player->unkB2 = 0;
+                player->unk80 = 0;
+                player->unk82 = 0;
+                player->unk7E = 0;
+                player->unk5 = 4;
+                player->unk6 = 0;
+                obj->unk22 = 30;
+                obj->unk5++;
+            }
+            break;
+        case 2:
+            if (--obj->unk22 == 0) {
+                obj->unk7C = -0x200;
+                obj->unk7E = -0x180;
+                obj->unk2E = 0;
+                obj->unk22 = 50;
+                obj->unk5++;
+            }
+            break;
+        case 3:
+            obj->x.w += obj->unk7C << 8;
+            obj->y.w += obj->unk7E << 8;
+            if (obj->unk7E < 0x100) {
+                obj->unk7E += 16;
+            }
+            if (--obj->unk22 == 0) {
+                obj->unk5++;
+            }
+            break;
+        case 4:
+            obj->x.h.i = player->x.h.i + 32;
+            obj->y.h.i = player->y.h.i - 8;
+            if (player->unk4 == 6) {
+                obj->unk5++;
+            }
+            break;
+        case 5:
+            if (player->x.h.i < 0xEE) {
+                obj->unk4++;
+            }
+            break;
+        }
+        func_80022A50(obj);
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 /* Enter state 1 and clear both substates. */
 inline void func_80128C48(Obj *obj) {

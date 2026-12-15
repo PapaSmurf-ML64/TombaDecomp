@@ -29,6 +29,7 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_80126A14` | Wait for a timed event or mirror the linked object's progress. | matched |
 | `func_801274C8` | Spawn available pickups or initialize a linked sprite. | matched |
 | `func_8012843C` | Push the player back from the sprite's side while near it, then run the walk-in, patrol or dialogue state. | matched |
+| `func_801288A4` | Wait for the player in range, then run the grab cutscene that carries the player away. | matched |
 | `func_80128FE0` | Spawn each entry of the area spawn list and register the actors in the object slots. | not matched: 132/152 words differ (hoisted register order) |
 | `func_80127C00` | Spin a rising sprite while its sideways speed falls to zero, then expire it. | matched |
 | `func_80128C5C` | Start an area event and move the player along the X and Z axes. | matched |
