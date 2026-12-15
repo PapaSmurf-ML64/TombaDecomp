@@ -1,7 +1,42 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02_collision", func_801175FC);
+void func_801170C0(Obj *obj);
+void func_80117378(Obj *obj);
+
+/* Select an interaction on contact and dispatch the active dialogue. */
+inline void func_801175FC(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        if (obj->unk68) {
+            switch (obj->unkC) {
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+                obj->unk5 = 2;
+                obj->unk6 = 0;
+                break;
+            case 7:
+                obj->unk5 = 1;
+                obj->unk6 = 0;
+                break;
+            case 6:
+            case 8:
+                break;
+            }
+        }
+        break;
+    case 1:
+        func_801170C0(obj);
+        break;
+    case 2:
+        func_80117378(obj);
+        break;
+    }
+}
 
 extern SBoxAttr D_8011BA98[];
 
@@ -40,4 +75,23 @@ void func_801176BC(Obj *obj) {
     obj->unk4 = state;
 }
 
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02_collision", func_80117884);
+/* Initialize the actor and update its contact dialogue while active. */
+void func_80117884(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        func_801176BC(obj);
+        break;
+    case 1:
+        func_80022E44(obj);
+        func_801175FC(obj);
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}

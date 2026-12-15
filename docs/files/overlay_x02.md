@@ -39,8 +39,18 @@ come from [x00_common.c](overlay_common.md).
 | `func_8011B950` | Dispatch initialization, update, state advance and release. |
 | `func_80119268` | Spawn a type 0x31 object and offset its position using the frame counter. Proposed name: `x02_SpawnType31`. |
 | `func_801184C8` | Advance the object through event flags, animation, and vertical motion. |
+| `func_8011592C` | Set the sprite palette and animation, then animate subtypes other than 4. |
+| `func_801175FC` | Choose an interaction on contact and run its dialogue handler. |
+| `func_80117884` | Initialize the actor, update its contact dialogue and release it. |
+| `func_80118680` | Assign the subtype timer and update the moving object. |
+| `func_801187FC` | Copy the area color to both buffers and advance the fade in steps of eight. |
+| `func_80118D6C` | Spawn up to three object groups and adjust their heights from progress flags. |
 
-All other functions in this file are still `INCLUDE_ASM`.
+The first group in `func_80118D6C` uses the subtype present at allocation
+to select the active byte before copying the subtype from the spawn record.
+The height adjustments assume slots 2 through 7 are populated. The second
+group is skipped when `D_8009C1A9` is nonzero. The third group starts
+at slot 20 and uses shorter records with three coordinates and a subtype.
 
 For subtype 1, `func_80115C78` selects layer 5 and the first animation
 from `D_8011BA4C` for animation 4. Other animation indices select layer
