@@ -914,7 +914,7 @@ s32 func_80029BD8(u8 *o, u8 b, s32 c)
 void func_80029C48(void) { u8 *p = D_800A38B8; if (*p) func_8002D784(p); }
 
 /* Move D_800A53D8->unk2 toward target by 3; returns 1 when reached. */
-s32 func_80029C80(u16 target)
+s32 func_80029C80(s16 target)
 {
     Unk53DC *o = (Unk53DC *)D_800A53D8;
     u16 cur = o->unk2;
