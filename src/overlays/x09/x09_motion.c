@@ -393,7 +393,72 @@ void func_80128214(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_8012843C);
+/* Push the player back from the sprite's side while near it, and run the walk-in or the patrol and dialogue states. */
+void func_8012843C(Obj *obj) {
+    if (obj->unkC == 0) {
+        if ((obj->unk0 & 8) && D_8009BCA2 && (u16)(obj->y.h.i - D_800A53AE + 0x80) < 0x100) {
+            if (obj->unk2E & 1) {
+                if (obj->unk40->h.i - obj->unk6C < D_800A53D8[1]) {
+                    D_800A53D8[1] = obj->unk40->h.i - obj->unk6C;
+                }
+            } else {
+                if (D_800A53D8[1] < obj->unk40->h.i + (obj->unk6E - obj->unk6C)) {
+                    D_800A53D8[1] = obj->unk40->h.i + (obj->unk6E - obj->unk6C);
+                }
+            }
+        }
+        switch (obj->unk5) {
+        case 0:
+            func_80022A50(obj);
+            break;
+        case 1:
+            switch (obj->unk6) {
+            case 0: {
+                u8 subtype = obj->unk3;
+                u8 state;
+
+                obj->unk2E = 1;
+                obj->unk24 = D_8012A62C[subtype].anims[24];
+                func_800229FC(obj);
+                state = obj->unk6;
+                obj->unk7C = -256;
+                obj->unk7E = 0;
+                obj->unk6 = state + 1;
+                /* Fall through. */
+            }
+            case 1: {
+                Fix32 *position;
+                s32 dx;
+                s32 dy;
+
+                func_80022A50(obj);
+                position = obj->unk40;
+                dx = obj->unk7C * 256;
+                position->w += dx;
+                dy = obj->unk7E * 256;
+                obj->y.w += dy;
+                if (obj->unk1 == 0) {
+                    obj->unk6 = 2;
+                }
+                break;
+            }
+            case 2:
+                obj->unk4 = 2;
+                break;
+            }
+            break;
+        }
+    } else {
+        switch (obj->unk5) {
+        case 0:
+            func_80128214(obj);
+            break;
+        case 1:
+            func_80127F8C(obj);
+            break;
+        }
+    }
+}
 
 extern SBoxAttr D_8012A624[];
 
@@ -540,6 +605,7 @@ void func_80128EB8(Obj *obj) {
     }
 }
 
+/* NONMATCHING notes: spawn-list loop like x17 func_80117FBC; the original keeps the parent in s5 and the address of D_8009C134 (also read at -2) in s4, hoisted after the constants 3 and 0xFF, and the C tried either fails to hoist it or hoists it first; best is 132/152 words off. */
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_80128FE0);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_80129240);
