@@ -27,8 +27,18 @@ Area overlay. Its own code is in `src/overlays/x18/x18.c` and `x18_event.c`; the
 | `func_80118824` | Start the interaction and its helper, wait for the helper to finish, then restore the original facing. |
 | `func_80117FD4` | Run the interaction and finish it once the helper or timer completes. |
 | `func_80118264` | Run the interaction and choose the ending delay from the progress flag. |
+| `func_80115BF0` | Advance the rotation phase when the object is in range. |
+| `func_80115D20` | Update the paired objects and synchronize their rotation phases. |
+| `func_80115F2C` | Select dialogue by variant, then restore player control and facing. |
+| `func_80116B20` | Run messages 0 and 14 with a delay after each. |
+| `func_80116F88` | Run messages 2 and 3, then wait before restoring the interaction. |
+| `func_801172FC` | Select message 3 or 4 and run a timed event after message 4. |
+| `func_8011852C` | Run message 12, trigger a timed event and restore facing and control. |
+| `func_80118A8C` | Record six event flags and choose a message for the first missing one. |
+| `func_8011967C` | Initialize the object and dispatch interactions by substate. |
 
-The nine remaining assembly routines use jump tables outside the source file.
+Only `func_801178DC` remains in assembly. Its final animation check differs
+in scheduling relative to the interaction flag resets.
 
 ## Object lists
 

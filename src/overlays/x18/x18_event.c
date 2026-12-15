@@ -2,12 +2,11 @@
 #include "agentS_obj.h"
 
 extern SAnimSet D_80119808[], D_801198B4[];
-void func_80115F2C(Obj *obj);
 void func_801162CC(Obj *obj);
 void func_801164FC(Obj *obj);
 
 /* Update the starting frame when the requested animation changes. */
-void func_80115EA8(Obj *obj, s16 animation, s16 frame) {
+inline void func_80115EA8(Obj *obj, s16 animation, s16 frame) {
     if (animation != obj->unkD2) {
         obj->unk24 = D_80119808[obj->unk3].anims[animation];
         func_80022A24(obj, frame);
@@ -15,7 +14,89 @@ void func_80115EA8(Obj *obj, s16 animation, s16 frame) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18_event", func_80115F2C);
+extern u8 D_8009C348;
+extern u16 D_800A544A;
+
+/* In the interaction handlers, volatile keeps the timer write after the player
+ * reset and the saved facing read before the scratchpad reset. */
+/* Trigger dialogue by variant and restore player control and facing afterward. */
+void func_80115F2C(Obj *obj) {
+    SPos pos;
+
+    switch (obj->unk6) {
+    case 0:
+        if (obj->unk68) {
+            pos = *(SPos *)&obj->x;
+            D_8009C618 = 2;
+            D_8009BCA0.unkA = 1;
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            func_80115EA8(obj, 2, 0);
+            *(s16 *)obj->padBC = obj->unk2E;
+            obj->unk2E = obj->unk68 & 1;
+            if (!obj->unkBA) {
+                obj->unk90 = func_800307AC(3, 23, &pos);
+                obj->unk6++;
+            } else {
+                /* Keep the helper store ahead of the progress check. */
+                *(Obj *volatile *)&obj->unk90 = func_800307AC(2, 13, &pos);
+                if (!D_8009C348) {
+                    D_8009C348 = 1;
+                    D_8009C35F++;
+                }
+                func_80031124(D_8009C35F + 50, 2);
+                obj->unk6 = 8;
+            }
+        }
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            func_80115EA8(obj, 0, 0);
+            D_800A544A = 0;
+            *(volatile s16 *)&obj->unk20 = 4;
+            if (!D_8009C173) {
+                func_8001E220(0x67, 0, 0);
+                obj->unk20 = 200;
+            }
+            obj->unk6 = 2;
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        if (--obj->unk20) {
+            obj->unk6 = 9;
+        }
+        break;
+    case 8:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            func_80115EA8(obj, 0, 0);
+            D_800A544A = 0;
+            obj->unk6 = 9;
+        }
+        break;
+    case 9: {
+        s16 facing;
+
+        D_8009BCAA = 0;
+        D_800A544A = 0;
+        facing = *(volatile s16 *)obj->padBC;
+        D_1F8001C6 = 0;
+        *(volatile s16 *)&obj->unk2E = facing;
+        D_800A539C = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        obj->unk68 = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+    }
+}
 
 /* Run the secondary handler while the substate is zero. */
 void func_8011629C(Obj *obj) {
@@ -247,19 +328,256 @@ void func_80116A9C(Obj *obj, s16 animation, s16 frame) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18_event", func_80116B20);
-
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18_event", func_80116F88);
-
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18_event", func_801172FC);
-
-extern u16 D_800A544A;
-
 static inline void x18InteractionAnimation(Obj *obj, s16 animation) {
     if (animation != obj->unkD2) {
         obj->unk24 = D_801198B4[obj->unk3].anims[animation];
         func_80022A24(obj, 0);
         obj->unkD2 = animation;
+    }
+}
+
+extern u8 D_8009C184;
+
+/* Run messages 0 and 14 with a delay after each completed message. */
+void func_80116B20(Obj *obj) {
+    SPos pos;
+    s32 state = obj->unk6;
+
+    switch (state) {
+    case 0:
+        if (obj->unk68) {
+            pos = *(SPos *)&obj->x;
+            D_8009BCAA = 1;
+            D_8009C618 = 2;
+            D_8009BCA7 = 1;
+            D_800A539C = 5;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            {
+                u8 facing = obj->unk68;
+                *(s16 *)obj->padBC = obj->unk2E;
+                obj->unk2E = facing & 1;
+            }
+            x18InteractionAnimation(obj, 4);
+            pos = *(SPos *)&obj->x;
+            obj->unk90 = func_800307AC(3, 0, &pos);
+            obj->unk6++;
+        }
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            x18InteractionAnimation(obj, 1);
+            D_800A544A = 0;
+            *(volatile s16 *)&obj->unk20 = 4;
+            if (D_8009C173 != 0xFF) {
+                func_8001E31C(0x67, 0);
+                obj->unk20 = 200;
+            }
+            obj->unk6 = 2;
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        if (--obj->unk20 <= 0) {
+            x18InteractionAnimation(obj, 4);
+            pos = *(SPos *)&obj->x;
+            obj->unk90 = func_800307AC(3, 14, &pos);
+            obj->unk6 = 3;
+        }
+        break;
+    case 3:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            x18InteractionAnimation(obj, 1);
+            D_800A544A = 0;
+            *(volatile s16 *)&obj->unk20 = 4;
+            if (!D_8009C184) {
+                func_8001E220(0x78, 0, 0);
+                obj->unk20 = 200;
+            }
+            obj->unk6 = 8;
+        }
+        break;
+    case 8:
+        if (--obj->unk20 > 0) {
+            break;
+        }
+        obj->unk6 = 9;
+        break;
+    case 9:
+        D_8009BCA7 = 0;
+        D_8009BCAA = 0;
+        D_800A544A = 0;
+        {
+            s16 facing = *(volatile s16 *)obj->padBC;
+            D_1F8001C6 = 0;
+            obj->unk2E = facing;
+        }
+        x18InteractionAnimation(obj, 1);
+        D_800A539C = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        obj->unk68 = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+}
+
+/* Run messages 2 and 3, then wait before restoring the interaction. */
+void func_80116F88(Obj *obj) {
+    SPos pos;
+    s32 state = obj->unk6;
+
+    switch (state) {
+    case 0:
+        if (obj->unk68) {
+            pos = *(SPos *)&obj->x;
+            D_8009BCAA = 1;
+            D_8009BCA7 = 1;
+            D_8009C618 = 2;
+            D_800A539C = 5;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            {
+                u8 facing = obj->unk68;
+                *(s16 *)obj->padBC = obj->unk2E;
+                obj->unk2E = facing & 1;
+            }
+            x18InteractionAnimation(obj, 4);
+            pos = *(SPos *)&obj->x;
+            obj->unk90 = func_800307AC(3, 2, &pos);
+            obj->unk6++;
+        }
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            pos = *(SPos *)&obj->x;
+            obj->unk90 = func_800307AC(3, 3, &pos);
+            obj->unk6 = 2;
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            x18InteractionAnimation(obj, 1);
+            D_800A544A = 0;
+            *(volatile s16 *)&obj->unk20 = 4;
+            if (!D_8009C17E) {
+                func_8001E220(0x72, 0, 0);
+                obj->unk20 = 200;
+            }
+            obj->unk6 = 8;
+        }
+        break;
+    case 8:
+        if (--obj->unk20 > 0) {
+            break;
+        }
+        obj->unk6 = 9;
+        break;
+    case 9:
+        D_8009BCAA = 0;
+        D_8009BCA7 = 0;
+        D_800A544A = 0;
+        {
+            s16 facing = *(volatile s16 *)obj->padBC;
+            D_1F8001C6 = 0;
+            obj->unk2E = facing;
+        }
+        x18InteractionAnimation(obj, 1);
+        D_800A539C = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        obj->unk68 = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+}
+
+extern u8 D_8009C49A, D_8009C41F;
+
+/* Choose dialogue 3 or 4 and wait for the timed event after dialogue 4. */
+void func_801172FC(Obj *obj) {
+    SPos pos;
+    s32 state = obj->unk6;
+
+    switch (state) {
+    case 0:
+        if (obj->unk68) {
+            pos = *(SPos *)&obj->x;
+            D_8009BCAA = 1;
+            D_8009BCA7 = 1;
+            D_8009C618 = 2;
+            D_800A539C = 5;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            {
+                u8 facing = obj->unk68;
+                *(s16 *)obj->padBC = obj->unk2E;
+                obj->unk2E = facing & 1;
+            }
+            x18InteractionAnimation(obj, 4);
+            if (D_8009C49A && D_8009C41F) {
+                pos = *(SPos *)&obj->x;
+                obj->unk90 = func_800307AC(3, 4, &pos);
+                obj->unk6 = 2;
+            } else {
+                pos = *(SPos *)&obj->x;
+                obj->unk90 = func_800307AC(3, 3, &pos);
+                obj->unk6++;
+            }
+        }
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            goto finish;
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk20 = 200;
+            func_80029944(0x8E, 1);
+            func_80029944(0x13, 1);
+            func_8001E31C(0x72, 0);
+            obj->unk6 = 8;
+        }
+        break;
+    case 8:
+        if (--obj->unk20 > 0) {
+            break;
+        }
+    finish:
+        obj->unk6 = 9;
+        break;
+    case 9:
+        D_8009BCA7 = 0;
+        D_8009BCAA = 0;
+        D_800A544A = 0;
+        {
+            s16 facing = *(volatile s16 *)obj->padBC;
+            D_1F8001C6 = 0;
+            obj->unk2E = facing;
+        }
+        x18InteractionAnimation(obj, 1);
+        D_800A539C = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        obj->unk68 = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
     }
 }
 
@@ -321,6 +639,7 @@ void func_8011764C(Obj *obj) {
     }
 }
 
+/* NONMATCHING: 6/446 words differ in scheduling the final animation check. */
 INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18_event", func_801178DC);
 
 /* Run the interaction and finish it when the helper or timer completes. */
@@ -449,7 +768,72 @@ void func_80118264(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18_event", func_8011852C);
+/* Run dialogue 12, trigger the timed event and restore facing and control. */
+void func_8011852C(Obj *obj) {
+    SPos pos;
+
+    switch (obj->unk6) {
+    case 0:
+        pos = *(SPos *)&obj->x;
+        D_8009BCAA = 1;
+        D_8009BCA7 = 1;
+        D_8009C618 = 2;
+        D_800A539C = 5;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        /* Save facing before loading the two coordinates. */
+        *(s16 *)obj->padBC = *(volatile u16 *)&obj->unk2E;
+        obj->unk2E = D_800A53D8[1] < obj->unk40->h.i;
+        x18InteractionAnimation(obj, 4);
+        pos = *(SPos *)&obj->x;
+        obj->unk90 = func_800307AC(3, 12, &pos);
+        obj->unk6++;
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk20 = 200;
+            x18InteractionAnimation(obj, 1);
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        if (--obj->unk20 <= 0) {
+            if (D_8009C190 != 0xFF) {
+                func_8001E31C(0x84, 0);
+            }
+            func_80029A84();
+            func_80031124(0x15, 3);
+            func_80029944(0x99, 1);
+            obj->unk20 = 80;
+            obj->unk6 = 8;
+        }
+        break;
+    case 8:
+        if (--obj->unk20 <= 0) {
+            obj->unk6 = 9;
+        }
+        break;
+    case 9: {
+        s16 facing;
+
+        D_8009BCA7 = 0;
+        D_8009BCAA = 0;
+        D_800A544A = 0;
+        facing = *(volatile s16 *)obj->padBC;
+        D_1F8001C6 = 0;
+        *(volatile s16 *)&obj->unk2E = facing;
+        D_800A539C = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        obj->unk68 = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+    }
+}
 
 /* Run the object interaction and restore its saved orientation when it ends. */
 void func_80118824(Obj *obj) {
@@ -504,9 +888,198 @@ void func_80118824(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18_event", func_80118A8C);
+extern u8 D_8009C358[];
 
-extern u8 D_8009C184;
+/* Track six event flags and select the message for the first missing one. */
+void func_80118A8C(Obj *obj) {
+    SPos pos;
+    s16 i;
+    s32 state = obj->unk6;
+
+    switch (state) {
+    case 0:
+        pos = *(SPos *)&obj->x;
+        D_8009BCAA = 1;
+        D_8009C618 = 2;
+        D_8009BCA7 = 1;
+        D_8009BCA0.unk6 = 1;
+        D_800A539C = 5;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        /* Save facing before loading the two coordinates. */
+        *(s16 *)obj->padBC = *(volatile u16 *)&obj->unk2E;
+        obj->unk2E = D_800A53D8[1] < obj->unk40->h.i;
+        x18InteractionAnimation(obj, 4);
+        pos = *(SPos *)&obj->x;
+        switch (D_8009BCA9) {
+        case 8:
+            D_8009C358[0] = 1;
+            break;
+        case 102:
+            D_8009C358[1] = 1;
+            break;
+        case 103:
+            D_8009C358[2] = 1;
+            break;
+        case 104:
+            D_8009C358[3] = 1;
+            break;
+        case 105:
+            D_8009C358[4] = 1;
+            break;
+        case 106:
+            D_8009C358[5] = 1;
+            break;
+        }
+        func_80029944(D_8009BCA9, 1);
+        /* The first pass only advances the counter. */
+        for (i = 0; i < 6; i++) {
+        }
+        for (i = 0; i < 6; i++) {
+            if (!D_8009C358[i]) {
+                break;
+            }
+        }
+        if (i == 6) {
+            if (D_8009BCA9 == 8) {
+                obj->unk20 = 300;
+                obj->unk6 = 101;
+                func_8001E31C(0xA9, 0);
+            } else {
+                obj->unk6 = 96;
+            }
+        } else if (D_8009BCA9 == 8) {
+            obj->unk20 = 300;
+            obj->unk6 = 100;
+            func_8001E31C(0xA9, 0);
+        } else {
+            obj->unk90 = func_800307AC(3, 15, &pos);
+            obj->unk6 = 97;
+        }
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk6 = 99;
+        }
+        break;
+    case 2:
+        pos = *(SPos *)&obj->x;
+        obj->unk90 = func_800307AC(3, 16, &pos);
+        obj->unkD2 = 1;
+        obj->unk6 = 9;
+        break;
+    case 3:
+        pos = *(SPos *)&obj->x;
+        obj->unk90 = func_800307AC(3, 17, &pos);
+        obj->unkD2 = 2;
+        obj->unk6 = 9;
+        break;
+    case 4:
+        pos = *(SPos *)&obj->x;
+        obj->unk90 = func_800307AC(3, 18, &pos);
+        obj->unkD2 = 3;
+        obj->unk6 = 9;
+        break;
+    case 5:
+        pos = *(SPos *)&obj->x;
+        obj->unk90 = func_800307AC(3, 19, &pos);
+        obj->unkD2 = 4;
+        obj->unk6 = 9;
+        break;
+    case 6:
+        pos = *(SPos *)&obj->x;
+        obj->unk90 = func_800307AC(3, 20, &pos);
+        obj->unkD2 = 5;
+        obj->unk6 = 9;
+        break;
+    case 7:
+        pos = *(SPos *)&obj->x;
+        obj->unk90 = func_800307AC(3, 21, &pos);
+        obj->unkD2 = 6;
+        obj->unk6 = 9;
+        break;
+    case 8:
+        pos = *(SPos *)&obj->x;
+        obj->unk90 = func_800307AC(3, 22, &pos);
+        obj->unk2E = D_800A53D8[1] < obj->unk40->h.i;
+        x18InteractionAnimation(obj, 4);
+        obj->unk6 = 1;
+        break;
+    case 9:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            pos = *(SPos *)&obj->x;
+            obj->unk90 = func_800307AC(3, 22, &pos);
+            obj->unk6 = 1;
+        }
+        break;
+    case 96:
+        func_8001E31C(0x78, 0);
+        func_80029788(0x73, 1, 1);
+        obj->unk20 = 300;
+        obj->unk6 = 98;
+        break;
+    case 97:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            for (i = 0; i < 6; i++) {
+                if (!D_8009C358[i]) {
+                    break;
+                }
+            }
+            if (i != 6) {
+                pos = *(SPos *)&obj->x;
+                x18InteractionAnimation(obj, 4);
+                obj->unk20 = 0;
+                obj->unk6 = i + 2;
+            }
+        }
+        break;
+    case 98:
+        if (--obj->unk20 <= 0) {
+            obj->unk6 = 99;
+        }
+        break;
+    case 99:
+        x18InteractionAnimation(obj, 0);
+        D_8009BCA8 = 0;
+        D_8009BCA0.unk6 = 0;
+        D_8009BCA7 = 0;
+        D_8009BCAA = 0;
+        D_800A544A = 0;
+        {
+            s16 facing = *(volatile s16 *)obj->padBC;
+            D_1F8001C6 = 0;
+            *(volatile s16 *)&obj->unk2E = facing;
+        }
+        D_800A539C = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        obj->unk68 = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    case 100:
+        func_80022A50(obj);
+        if (--obj->unk20 == -1) {
+            pos = *(SPos *)&obj->x;
+            obj->unk90 = func_800307AC(3, 15, &pos);
+            obj->unk6 = 97;
+        }
+        break;
+    case 101:
+        func_80022A50(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk6 = 96;
+        }
+        break;
+    }
+}
+
 
 /* Choose an interaction from progress flags on contact or consume a pending event. */
 void func_80119388(Obj *obj) {
@@ -582,4 +1155,57 @@ void func_80119504(Obj *obj) {
     obj->unk4 = state + 1;
 }
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18_event", func_8011967C);
+void func_801178DC(Obj *obj);
+
+/* Initialize the object and dispatch the active interaction by substate. */
+void func_8011967C(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_80119504(obj);
+        break;
+    case 1:
+        func_80022E44(obj);
+        switch (obj->unk5) {
+        case 0:
+            func_80119388(obj);
+            break;
+        case 1:
+            func_80116B20(obj);
+            break;
+        case 2:
+            func_80116F88(obj);
+            break;
+        case 3:
+            func_801172FC(obj);
+            break;
+        case 4:
+            func_8011764C(obj);
+            break;
+        case 5:
+            func_801178DC(obj);
+            break;
+        case 6:
+            func_80117FD4(obj);
+            break;
+        case 7:
+            func_80118264(obj);
+            break;
+        case 8:
+            func_8011852C(obj);
+            break;
+        case 9:
+            func_80118824(obj);
+            break;
+        case 10:
+            func_80118A8C(obj);
+            break;
+        }
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}

@@ -5,13 +5,13 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 ## Decompilation progress
 
 <!-- STATUS-BEGIN -->
-![Code matched](https://img.shields.io/badge/code-21.53%25-blue) ![Functions matched](https://img.shields.io/badge/functions-1547%2F3442-blue)
+![Code matched](https://img.shields.io/badge/code-22.03%25-blue) ![Functions matched](https://img.shields.io/badge/functions-1556%2F3442-blue)
 
 | Scope | Matched code | Bytes matched | Functions matched |
 |---|---|---:|---:|
-| **Overall** | `████░░░░░░░░░░░░░░░░` 21.53% | 341,408 / 1,585,652 | 1,547 / 3,442 |
+| **Overall** | `████░░░░░░░░░░░░░░░░` 22.03% | 349,276 / 1,585,652 | 1,556 / 3,442 |
 | **Main executable** | `███████░░░░░░░░░░░░░` 32.74% | 92,516 / 282,564 | 508 / 737 |
-| **Overlays** | `████░░░░░░░░░░░░░░░░` 19.10% | 248,892 / 1,303,088 | 1,039 / 2,705 |
+| **Overlays** | `████░░░░░░░░░░░░░░░░` 19.70% | 256,760 / 1,303,088 | 1,048 / 2,705 |
 
 Progress measures matched game-code bytes. PsyQ 3.7 library code (~112 KB from 0x8005B38C) is excluded, and shared area-overlay code counts once.
 
@@ -56,7 +56,7 @@ All 25 configured overlay images rebuild byte-identically.
 | `x02` | `██████░░░░░░░░░░░░░░` 31.59% | 23 / 33 | 17,392 |
 | `dspsub3` | `████████░░░░░░░░░░░░` 40.66% | 20 / 28 | 13,424 |
 | `dspsub2` | `██████░░░░░░░░░░░░░░` 28.12% | 19 / 29 | 13,984 |
-| `x18_event` | `████████░░░░░░░░░░░░` 38.93% | 17 / 25 | 8,956 |
+| `x18_event` | `██████████████████░░` 87.83% | 24 / 25 | 1,784 |
 | `x11_event` | `████████████████████` 100.00% | 22 / 22 | 0 |
 | `optsub00` | `███████████████░░░░░` 72.60% | 24 / 27 | 2,212 |
 | `x17_event` | `███████████░░░░░░░░░` 54.50% | 15 / 19 | 3,256 |
@@ -68,7 +68,7 @@ All 25 configured overlay images rebuild byte-identically.
 | `x13` | `████████████████████` 100.00% | 7 / 7 | 0 |
 | `x17_spawn` | `████████░░░░░░░░░░░░` 42.50% | 7 / 8 | 2,208 |
 | `gover` | `████████████████████` 100.00% | 7 / 7 | 0 |
-| `x18` | `██████████████░░░░░░` 68.01% | 4 / 6 | 696 |
+| `x18` | `████████████████████` 100.00% | 6 / 6 | 0 |
 | `x17_score` | `███████████░░░░░░░░░` 52.59% | 1 / 2 | 916 |
 | `x17` | `░░░░░░░░░░░░░░░░░░░░` 0.00% | 0 / 1 | 1,136 |
 | `x19` | `████████████████████` 100.00% | 1 / 1 | 0 |

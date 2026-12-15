@@ -174,6 +174,110 @@ void func_80115A40(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80115BF0);
+/* Rotate the object in range and reset its phase once the area is active. */
+void func_80115BF0(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        if (D_1F800172 > 0 &&
+            (u16)(obj->unk40->h.i - D_1F80016A + 32) < 65 &&
+            (u16)(obj->y.h.i - D_1F80016E + 48) < 97) {
+            s32 mode = D_800A543A;
 
-INCLUDE_ASM("asm/overlays/x18/nonmatchings/x18", func_80115D20);
+            if (mode == 1) {
+                break;
+            }
+            if (mode == 2) {
+                obj->unk6++;
+                obj->unk88 = 0;
+            }
+        }
+        break;
+    case 1:
+        obj->unk88 = ((u32)obj->unk88 - 32) & 0xFFF;
+        if (obj->unk88 <= 0xA00) {
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        obj->unk88 = ((u32)obj->unk88 + 32) & 0xFFF;
+        if (obj->unk88 == 0) {
+            obj->unk6++;
+        }
+        break;
+    case 4:
+        if (D_8009BCA2) {
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
+
+/* Update the paired rotating objects and synchronize their phases. */
+void func_80115D20(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        obj->unk4 = state + 1;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        break;
+    case 1: {
+        s32 subtype;
+
+        func_80022E44(obj);
+        subtype = obj->unk3;
+        if (subtype == 0) {
+            goto primary;
+        }
+        if (subtype == state) {
+            goto paired;
+        }
+        break;
+    primary:
+        func_80115BF0(obj);
+        break;
+    paired: {
+        s32 phase = obj->unk6;
+        s32 angle;
+
+        switch (phase) {
+        case 0: {
+            u8 next = obj->unk90->unk6;
+
+            obj->unk6 = next;
+            if (next == 3) {
+                obj->unk88 = 0x600;
+            }
+            break;
+        }
+        case 1:
+            angle = ((u32)obj->unk88 + 32) & 0xFFF;
+            obj->unk88 = angle;
+            if (angle >= 0x600) {
+                obj->unk6++;
+            }
+            break;
+        case 2:
+            break;
+        case 3:
+            angle = ((u32)obj->unk88 - 32) & 0xFFF;
+            obj->unk88 = angle;
+            if (angle == 0) {
+                obj->unk6 = 0;
+            }
+            break;
+        }
+        break;
+    }
+    }
+    case 2:
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
