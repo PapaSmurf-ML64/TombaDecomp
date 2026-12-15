@@ -6,7 +6,7 @@
 extern s16 D_8007B294[];
 extern u8 D_8009C268, D_8009C26C;
 extern SprCell D_800AFF18[];
-extern u8 D_8009C100[], D_8009C104[];
+extern u8 D_8009C100[], D_8009C101, D_8009C104[];
 extern u8 D_8009C3F0, D_8009C9E4;
 extern void *D_80012370;
 extern void *D_800B0680[];
@@ -83,7 +83,7 @@ extern u8 D_8009BCA6;
 extern s32 D_800A5424;
 extern u8 D_8009C144, D_8009C145, D_8009C291;
 extern u8 D_8009C180, D_8009C18A;
-extern u8 D_8009C1BE, D_8009C213;
+extern u8 D_8009C1BD, D_8009C1BE, D_8009C213, D_8009C215, D_8009C216;
 extern u8 D_8009C227;
 extern u8 *D_8007F938[];
 extern u8 D_8009BCDE;
@@ -115,7 +115,7 @@ extern u8 D_8009BCA2;
 extern s16 D_800A53AA; /* player x */
 extern s16 D_1F80016E, D_1F800172;
 extern void (*D_8007C5D4[])(Obj *);
-extern u8 D_8009BCA7, D_8009BCAA, D_800A38BB;
+extern u8 D_8009BCA7, D_8009BCAA, D_800A38BB, D_800A38BD;
 extern s32 D_800A38D0, D_1F800190, D_1F80018C;
 extern u8 *D_1F800334; /* loaded model file: count, then offsets */
 extern s16 D_8007DB88[];
