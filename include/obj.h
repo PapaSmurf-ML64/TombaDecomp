@@ -101,7 +101,9 @@ typedef struct Obj {
     u8 unkBE;
     u8 padBF[0xC1 - 0xBF];
     u8 unkC1;
-    u8 padC2[0xC6 - 0xC2];
+    u8 unkC2;
+    u8 padC3;
+    u16 unkC4;
     u8 unkC6;
     u8 unkC7;
     u8 padC8[0xCC - 0xC8];

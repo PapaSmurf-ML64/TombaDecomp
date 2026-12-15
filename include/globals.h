@@ -259,7 +259,9 @@ typedef struct SGameState {
     u8 pad3A[3];
     u8 unk3D;       /* 8009BCDD */
     u8 unk3E;       /* 8009BCDE */
-    u8 pad3F[0x58 - 0x3F];
+    u8 pad3F[0x4A - 0x3F];
+    u16 unk4A;      /* 8009BCEA */
+    u8 pad4C[0x58 - 0x4C];
     u8 unk58;       /* 8009BCF8 */
     u8 pad59[0x460 - 0x59];
     u8 unk460[4], unk464[4];
