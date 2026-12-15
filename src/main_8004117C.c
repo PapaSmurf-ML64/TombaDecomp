@@ -383,11 +383,71 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80045310);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80045570);
 
-/* NONMATCHING notes: collision-record walk at (x,z) testing flagged spans vs height y (returns 0/1/2); 2 words off: target loads the s16 record count with lh into v0 and copies it to the counter in the j delay slot, GCC loads straight into the counter. */
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80045780);
+/* Classify the point against flagged vertical spans, including the eight-unit margin. */
+static inline s32 classify_collision_spans(s32 x, s32 y, s32 z) {
+    s32 count, test;
+    /* Keep both inlined copies in the return register. */
+    register s32 result __asm__("$2");
+    u8 unused[8]; /* Preserve the original stack frame. */
+    u16 flags;
+    s16 top;
+    s16 height;
+    s16 delta;
 
-/* NONMATCHING notes: identical copy of func_80045780 (same 2-word diff). */
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800458B0);
+    D_1F800278 = (u16 *)func_80042654((s16)x, (s16)z);
+    /* Test the signed record count directly on entry. */
+    test = (s16)*D_1F800278++;
+    count = test;
+    goto check;
+    do {
+        flags = *D_1F800278++;
+        count--;
+        if (!(flags & 0x4000)) {
+            D_1F800278 += 3;
+            goto next;
+        }
+        if (!(flags & 0x10)) {
+            D_1F800278 += 3;
+            goto next;
+        }
+        top = *D_1F800278++;
+        height = *D_1F800278++;
+        D_1F800278++;
+        delta = y - top - height;
+        if ((u16)(delta - 1) > -height) {
+            if (delta > 0) {
+                result = 0;
+                goto done;
+            }
+        } else {
+            top += 8;
+            if ((u16)(y - top - height - 1) > -height) {
+                result = 2;
+                goto done;
+            }
+            result = 1;
+            goto done;
+        }
+next:
+        /* Later checks use only the remaining count's low halfword. */
+        test = (u32)count << 16;
+check:
+        ;
+    } while (test != 0);
+    result = 0;
+done:
+    return result;
+}
+
+/* Check the vertical collision spans at the given position. */
+s32 func_80045780(s32 x, s32 y, s32 z) {
+    return classify_collision_spans(x, y, z);
+}
+
+/* Second entry point for the same span classification. */
+s32 func_800458B0(s32 x, s32 y, s32 z) {
+    return classify_collision_spans(x, y, z);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800459E0);
 
