@@ -135,8 +135,92 @@ void func_80057C74(Obj *obj) {
     }
 }
 
-/* NONMATCHING: facing and layer store order differs by 5/234 words. */
-INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_800580BC);
+/* Lower the sprite and player together, then release the player and follow. */
+void func_800580BC(Obj *obj) {
+    Obj *player = &D_800A5398;
+
+    switch (obj->unk6) {
+    case 0:
+        if ((*(u32 *)&player->unk4 & 0xFFFFFF) == 0x30405) {
+            obj->unk40->h.i = player->unk40->h.i;
+            player->unk40->h.i = obj->unk40->h.i;
+            player->y.h.i = obj->y.h.i - 20;
+            obj->unkF = player->unkF - 2;
+            player->unk0 = 5;
+            player->unk1 = 1;
+            player->unk4 = 5;
+            player->unk5 = 65;
+            player->unk6 = 0;
+            func_800EDDDC(player, 44, 0);
+            SetAreaAnimation(obj, 1);
+            obj->unk82 = 0x500;
+            obj->unk6++;
+        }
+        break;
+    case 1:
+        obj->unk82 -= 8;
+        if (obj->unk82 < 0x100) {
+            obj->unk82 = 0x100;
+        }
+        obj->y.w += obj->unk82 << 8;
+        player->y.w += obj->unk82 << 8;
+        if (obj->y.h.i >= *(s16 *)&player->padE4[14] - 30 &&
+            func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16)) {
+            obj->unk20 = 30;
+            obj->unk6++;
+            SetAreaAnimation(obj, 0);
+        }
+        break;
+    case 2:
+        if (--obj->unk20 == -1) {
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        player->y.w += 0x8000;
+        if (func_800436CC((u8 *)player, player->unk40->h.i, player->y.h.i + 20)) {
+            obj->unk6++;
+            SetAreaAnimation(obj, 0);
+        }
+        break;
+    case 4:
+        obj->unk20 = 16;
+        player->unk2E = 0;
+        func_800EDDDC(player, 1, 0);
+        obj->unk6++;
+        break;
+    case 5:
+        func_80022A50(player);
+        player->unk40->h.i++;
+        if (--obj->unk20 == -1) {
+            obj->unk6++;
+            obj->unk20 = 30;
+            player->unk2E = 0;
+            func_800EDDDC(player, 0, 0);
+        }
+        break;
+    case 6:
+        if (--obj->unk20 == -1) {
+            obj->unk6++;
+            obj->unkF = player->unkF + 1;
+            obj->unk2E = 0;
+            SetAreaAnimation(obj, 3);
+        }
+        break;
+    case 7:
+        func_80022A50(obj);
+        obj->unk40->h.i++;
+        if (obj->unk40->h.i >= player->unk40->h.i) {
+            player->unk4 = 5;
+            player->unk5 = 4;
+            player->unk6 = 2;
+            D_8009C361 = 0;
+            obj->unk0 = 2;
+            obj->unk4 = 3;
+        }
+        break;
+    }
+}
 
 /* Overlay entry points selected by area subtype. */
 void func_800E7DF8(Obj *, s32, s32);
@@ -330,7 +414,6 @@ void func_80058960(Obj *obj) {
 
 extern void *D_80015578[], *D_80015590[], *D_800155A4[], *D_800155BC[];
 extern s32 D_1F800304;
-void func_800580BC(Obj *obj);
 void func_801156E8(Obj *obj);
 
 /* Select the area's sprite and route the paired movement sequence. */
@@ -1388,8 +1471,85 @@ void func_8005AA98(u8 *p, s32 flag) {
     }
 }
 
-/* NONMATCHING: stage lookup does not share the fade state base, 104/143 words differ. */
-INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_8005AF70);
+extern u8 *D_8007F968;
+
+/* Load the area colors into both buffers and advance the fade sequence. */
+void func_8005AF70(Obj *obj) {
+    u8 *p;
+    u8 r, g, b;
+    s32 stage;
+    u8 *fade;
+
+    switch (obj->unk4) {
+    case 0:
+        /* Separate the two steps so GCC keeps the fade address as the
+         * base for the stage and flag reads, then clears the counter. */
+        do {
+            fade = &D_8009BCA0.unk3D;
+        } while (0);
+        do {
+            stage = D_8009BCA0.unk28;
+            *fade = 1;
+        } while (0);
+        D_8009BCDE = 0;
+        p = D_8007F938[stage];
+        if (stage == 4 && (D_8009BCA0.unk98B & 8)) {
+            p = D_8007F968;
+        }
+        p += D_8009BCCA * 4;
+        r = *p++;
+        g = *p++;
+        b = *p++;
+        if (D_8009BCC8 == 3 && (D_8009C62B & 2) && D_8009BCCA == 3) {
+            r = 96;
+            g = 151;
+            b = 255;
+        }
+        D_8009D6DD = r;
+        D_8009D6DE = g;
+        D_8009D6DF = b;
+        D_8009E3ED = r;
+        D_8009E3EE = g;
+        D_8009E3EF = b;
+        obj->unk4++;
+        break;
+    case 1:
+        D_8009BCA0.unk3D = 2;
+        D_8009BCDE += 8;
+        if (!D_8009BCDE) {
+            if (D_1F8003D1 == 1) {
+                D_1F8003D1 = 0;
+            }
+            D_8009BCA0.unk3D = 0;
+            obj->unk4++;
+        }
+        break;
+    case 2:
+        if (D_8009BCA0.unk3D == 3) {
+            obj->unk4++;
+        }
+        break;
+    case 3:
+        D_8009BCA0.unk3D = 2;
+        D_8009BCDE -= 8;
+        if (!D_8009BCDE) {
+            D_8009BCA0.unk3D = 1;
+            obj->unk4++;
+            D_8009D6DD = 0;
+            D_8009D6DE = 0;
+            D_8009D6DF = 0;
+            D_8009E3ED = 0;
+            D_8009E3EE = 0;
+            D_8009E3EF = 0;
+        }
+        break;
+    case 4:
+        if (D_8009BCA0.unk3D == 4) {
+            obj->unk4 = 0;
+        }
+        break;
+    }
+}
 
 /* Cache the current stage and area, then initialize the objects once. */
 void func_8005B1A4(u8 *obj) {
