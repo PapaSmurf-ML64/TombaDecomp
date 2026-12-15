@@ -682,7 +682,7 @@ INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800EB0DC);
 /* NONMATCHING: label offset and digit loop registers differ, 204/329 words. */
 INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800EB358);
 
-/* NONMATCHING: digit extraction scheduling and brightness registers differ, 40/242 words. */
+/* NONMATCHING: digit extraction and brightness setup scheduling differ, 39/242 words. */
 INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800EB87C);
 
 extern u16 D_800F5954[], D_800F5956[], D_800F5958[], D_800F595A[];
