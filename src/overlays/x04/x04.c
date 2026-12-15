@@ -43,7 +43,51 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80119D8C);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80119EF0);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011A074);
+extern void *D_801340D4;
+
+/* Wait for progress or shrink the sprite until its timer expires. */
+void func_8011A074(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        if (obj->unk3 == 0) {
+            obj->unk1E = 1;
+            obj->unkF = 2;
+        } else {
+            obj->unk1E = 17;
+            obj->unkA = 1;
+            obj->unk64 = 0x1400;
+            obj->unkF = -12;
+        }
+        obj->unk20 = 2;
+        obj->unkD = 0x80;
+        obj->unk3C = D_1F8002D4[0];
+        obj->unk24 = D_801340D4;
+        func_800229FC(obj);
+        break;
+    case 1:
+        if (obj->unk3 == 0) {
+            if (D_8009C263 >= 23) {
+                obj->unk4++;
+            }
+        } else {
+            obj->unk64 -= 24;
+            if (--obj->unk22 == -1) {
+                obj->unk4 = 3;
+            }
+        }
+        if (func_80022E44(obj)) {
+            func_80022B34(obj);
+        }
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 extern void *D_8013406C[];
 
@@ -103,7 +147,55 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011B508);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011B890);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011BA58);
+/* Set the initial rotation and gate drawing by subtype, area and camera position. */
+void func_8011BA58(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        switch (obj->unk3) {
+        case 0:
+            break;
+        case 1:
+            obj->unk84 = 0;
+            obj->unk88 = 0xC00;
+            obj->unk8C = 0;
+            break;
+        case 2:
+            obj->unk84 = 0;
+            obj->unk88 = 0x800;
+            obj->unk8C = 0;
+            break;
+        }
+        break;
+    case 1:
+        switch (obj->unk3) {
+        case 0:
+            if (!D_8009C10A && D_8009BCCA == 1) {
+                break;
+            }
+            if (D_1F800172 == 810 && D_1F80016A < 146) {
+                D_800A53D8[1] = 146;
+            }
+            goto draw;
+        case 1:
+            if (D_8009BCCA == 2 && D_1F800176 < 1110) {
+                break;
+            }
+            /* fall through */
+        case 2:
+        draw:
+            obj->unk1 = 1;
+            func_80018C8C(obj);
+            break;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 extern void *D_8013408C;
 
@@ -261,9 +353,65 @@ void func_8011CC08(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011CCE8);
+/* Run the two timed animation phases and restore the initial rotation. */
+static inline void runTimedAnimation(Obj *obj, s32 mode) {
+    switch (obj->unk6) {
+    case 0:
+        if (mode == 2) {
+            D_8009BCA7 = 1;
+        }
+        obj->unkB2 = 0;
+        obj->unkA2 = 1;
+        if (mode == 2) {
+            func_800EDEBC(obj, 0x41);
+            func_80020058(0x25, 40);
+            obj->unkAB = 2;
+        } else {
+            func_800EDEBC(obj, 0x42);
+            func_8001FFE8(0x20);
+            obj->unkAB = 1;
+        }
+        obj->unk20 = 120;
+        obj->unk6++;
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (--obj->unk20 <= 0) {
+            obj->unk20 = 60;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        func_800EDD9C(obj);
+        func_80022A50(obj);
+        if (--obj->unk20 <= 0) {
+            if (mode == 2) {
+                D_8009BCA0.unk7 = 0;
+                obj->unk8C = D_80114638[obj->unkB0];
+            }
+            obj->unkB2 = 0;
+            obj->unkAC = 0;
+            obj->unkAB = 0;
+            if (mode == 1) {
+                obj->unk8C = D_80114638[obj->unkB0];
+            }
+            obj->unk4 = 1;
+            obj->unk5 = 0x20;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011CE24);
+/* Hold the event flag during animation 0x41. */
+void func_8011CCE8(Obj *obj) {
+    runTimedAnimation(obj, 2);
+}
+
+/* Run animation 0x42 without changing the event flag. */
+void func_8011CE24(Obj *obj) {
+    runTimedAnimation(obj, 1);
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011CF50);
 
@@ -1891,13 +2039,71 @@ void func_8012DCE0(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012DE28);
+typedef struct {
+    u16 flags;
+    s16 subtype, variant;
+    s16 x, y, z;
+    s16 priority;
+} SpawnData;
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012DF50);
+extern SpawnData D_80130704[];
+
+/* Spawn at the configured position or start at the player with a target position. */
+inline void func_8012DE28(s16 index, s16 fixed) {
+    SpawnData *data = &D_80130704[index];
+    Obj *obj = func_80018354();
+
+    if (obj != NULL) {
+        obj->unk0 = 4;
+        obj->unk2 = 0x32;
+        obj->unk2E = data->flags;
+        obj->unk3 = data->subtype;
+        obj->unkC = data->variant;
+        obj->unk6B = data->priority;
+        if (fixed) {
+            obj->unk40->h.i = data->x;
+            obj->y.h.i = data->y;
+            obj->z.h.i = data->z;
+            obj->unk82 = 0;
+            obj->unk80 = 0;
+        } else {
+            obj->unk7C = data->x;
+            obj->unk7E = data->y;
+            obj->unk40->h.i = D_800A5398.unk40->h.i;
+            obj->y.h.i = D_800A5398.y.h.i;
+            obj->z.h.i = data->z;
+            obj->unk82 = 3;
+            obj->unk80 = 3;
+        }
+    }
+}
+
+extern SpawnData D_8013074C;
+extern u8 D_8009C144, D_8009C28C[];
+
+/* Spawn the base object and one fixed object per enabled progress flag. */
+void func_8012DF50(Obj *parent) {
+    Obj *obj = func_80018354();
+    s16 i;
+
+    if (obj != NULL) {
+        obj->unk0 = 3;
+        obj->unk2 = 0x32;
+        obj->unk2E = D_8013074C.flags;
+        obj->unk3 = D_8013074C.subtype;
+        obj->unkC = D_8013074C.variant;
+        obj->x.h.i = D_8013074C.x;
+        obj->y.h.i = D_8013074C.y;
+        obj->z.h.i = D_8013074C.z;
+    }
+    for (i = 0; i < 5; i++) {
+        if (D_8009C28C[i]) {
+            func_8012DE28(i, 1);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012E0C4);
-
-extern u8 D_8009C144, D_8009C28C[];
 
 /* Enter substate 2 when all five progress flags are set. */
 inline void func_8012E344(Obj *obj) {
@@ -1943,8 +2149,6 @@ inline void func_8012E524(Obj *obj) {
 void func_8012E600(Obj *obj) {
     obj->unk4 = 3;
 }
-
-void func_8012DF50(Obj *obj);
 
 /* Skip disabled events or initialize and dispatch their progress checks. */
 void func_8012E60C(Obj *obj) {
