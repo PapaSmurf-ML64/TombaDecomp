@@ -620,6 +620,7 @@ void func_8004AFAC(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004B450);
 
+/* NONMATCHING: 10/189 words differ in vertex load order, height register choice and packet length scheduling. */
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004BAF0);
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004BDE4);
