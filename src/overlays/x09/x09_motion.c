@@ -115,7 +115,134 @@ void func_80125504(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_801257A8);
+extern u8 D_800A5444;
+
+/* Dive along a wave, turn toward the parent when close, and pace back and forth otherwise. */
+void func_801257A8(Obj *obj) {
+    s32 hit;
+    u8 flags;
+    u16 dir;
+    s16 facing;
+    s16 offset;
+    Obj *parent;
+    u16 x;
+    u32 behind;
+    s16 landed;
+    s32 edge;
+
+    switch (obj->unk6) {
+    case 0:
+        /* Keep the first three stores in order and on the saved register. */
+        *(void *volatile *)&obj->unk28 = D_80077220;
+        *(volatile s32 *)&obj->unk88 = 0;
+        *(volatile s16 *)&obj->unk82 = 0x100;
+        *(s16 *)&obj->unkAC = 0;
+        obj->unk6++;
+        obj->unk24 = D_8012E22C;
+        func_800229FC(obj);
+        func_8001FFE8(0x97);
+        break;
+    case 1:
+        func_80022A50(obj);
+        func_80022618(obj, obj->unk2E);
+        flags = obj->unk9D;
+        dir = obj->unk2E;
+        if ((flags & 2) && dir == (flags & 1)) {
+            hit = 1;
+        } else {
+            facing = dir;
+            offset = 16;
+            if (facing) {
+                offset = -16;
+            }
+            hit = (s16)func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 0x30, facing);
+        }
+        obj->y.w -= (D_8007DB88[*(u8 *)&obj->unk88] * obj->unk82) >> 4;
+        landed = func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 0x30);
+        if (hit && landed) {
+            obj->unk20 = 12;
+            obj->unk6 = 6;
+            break;
+        }
+        obj->unk88 = (obj->unk88 + 1) & 0xFF;
+        if (obj->unk88 >= 0xC0) {
+            obj->unk88 = 0;
+            obj->unk6++;
+            func_8001FFE8(0x97);
+        }
+        break;
+    case 2:
+        if (obj->unk1 == 0) {
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            break;
+        }
+        parent = *(Obj **)((u8 *)obj + 0xA8);
+        x = obj->unk40->h.i;
+        if (((x - (u16)parent->unk40->h.i + 0x80) & 0xFFFF) < 0x101) {
+            edge = (s16)x - 0xA0;
+            behind = D_1F800176 - edge < 0;
+            if (obj->unk2E == parent->unk2E) {
+                if (obj->unk2E != behind) {
+                    obj->unk2E = 1 - obj->unk2E;
+                }
+                obj->unk6++;
+            } else if (obj->unk2E == behind) {
+                obj->unk6++;
+            } else {
+                obj->unk6--;
+            }
+        } else if (parent->unk6 == 3) {
+            obj->unk6 = 1;
+        } else {
+            obj->unk6 = 5;
+        }
+        break;
+    case 3:
+        obj->unk28 = D_80077220;
+        obj->unk82 = -0x100;
+        obj->unk7E = 2;
+        obj->unk6++;
+        /* Fall through. */
+    case 4:
+        func_80022A50(obj);
+        func_80022618(obj, obj->unk2E);
+        flags = obj->unk9D;
+        dir = obj->unk2E;
+        if (!(flags & 2) || dir != (flags & 1)) {
+            facing = dir;
+            offset = 16;
+            if (facing) {
+                offset = -16;
+            }
+            func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 0x30, facing);
+        }
+        obj->y.w += obj->unk82 << 8;
+        func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 0x30);
+        obj->unk82 += obj->unk7E;
+        if (obj->unk82 >= 0x100) {
+            obj->unk6 = 0;
+            obj->unk2E = 1 - obj->unk2E;
+        }
+        break;
+    case 5:
+        if (D_800A5398.unk0 != 1 || D_800A5444 >= 2) {
+            obj->unk6 = 1;
+        } else {
+            obj->unk5 = 3;
+            obj->unk6 = 0;
+        }
+        break;
+    case 6:
+        func_80022A50(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk6 = 1;
+            obj->unk20 = 16;
+            obj->unk2E = 1 - obj->unk2E;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_80125BD8);
 
