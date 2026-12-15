@@ -1,8 +1,95 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_8011F7E4", func_8011F7E4);
+typedef struct {
+    u8 pad00[0xA0];
+    u8 *source;
+    u8 padA4[4];
+    u8 *current;
+    s16 index;
+    u8 padAE[10];
+    u8 *work;
+    u8 *target;
+    u8 padC0[12];
+    s16 amount;
+} X00Model;
 
-s32 func_8011F7E4(Obj *obj);
+/* The setup cases share the caller's locals. Separate file views preserve
+   both model base reads. Adding the offset in a separate step lets GCC
+   reuse the target pointer register. */
+#define SETUP_MODEL_PAIR(obj, idx, rate, file, bank) { \
+    ((X00Model *)obj)->index = (idx); \
+    obj->unk7++; \
+    *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)D_1F800334)[(idx) + 1] + (u8 *)D_1F8002F8[15]; \
+    obj->unk80 = (rate); \
+    obj->unk82 = 0; \
+    obj->unkA = 18; \
+    header = (file); \
+    source = ((X00Model *)obj)->source; \
+    target = (u8 *)D_1F8002F8[bank]; \
+    offset = ((s32 *)header)[1]; \
+    target += offset; \
+    ((X00Model *)obj)->target = target; \
+    ((X00Model *)obj)->work = D_800E3188; \
+    ((X00Model *)obj)->current = D_800E3188; \
+    func_80028638(source, ((X00Model *)obj)->work); \
+}
+
+/* Blend three model pairs, overshoot the last, then restore the first model. */
+s32 func_8011F7E4(Obj *obj) {
+    u8 *header;
+    u8 *target;
+    u8 *source;
+    s32 offset;
+
+    switch (obj->unk7) {
+    case 0:
+        SETUP_MODEL_PAIR(obj, 3, 96, D_1F800318, 8);
+        break;
+    case 2:
+        SETUP_MODEL_PAIR(obj, 2, 256, D_1F800314, 7);
+        break;
+    case 4:
+        SETUP_MODEL_PAIR(obj, 1, 512, D_1F800310, 6);
+        break;
+    case 5:
+        obj->unk82 += obj->unk80;
+        if (obj->unk82 > 4096) {
+            obj->unk80 = -640;
+            obj->unk7++;
+        }
+        goto blend;
+    case 6:
+        obj->unk82 += obj->unk80;
+        if (obj->unk82 < 2048) {
+            obj->unk80 = 640;
+            obj->unk7++;
+        }
+        goto blend;
+    case 1:
+    case 3:
+    case 7:
+        obj->unk82 += obj->unk80;
+        if (obj->unk82 > 4096) {
+            obj->unk82 = 4096;
+            obj->unk7++;
+        }
+    blend:
+        ((X00Model *)obj)->amount = obj->unk82;
+        func_80028638(((X00Model *)obj)->source, ((X00Model *)obj)->work);
+        func_80027A30(((X00Model *)obj)->work, ((X00Model *)obj)->target, ((X00Model *)obj)->amount);
+        break;
+    case 8:
+        obj->unk5 = 0;
+        obj->unk7 = 0;
+        obj->unkA = 17;
+        *(s16 *)((u8 *)obj + 0xAC) = 0;
+        *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)D_1F800334)[1] + (u8 *)D_1F8002F8[15];
+        return 1;
+    }
+    return 0;
+}
+
+#undef SETUP_MODEL_PAIR
 
 /* Run event 0x33 for variant one and advance its parent after the delay. */
 void func_8011FA84(Obj *obj) {
@@ -37,7 +124,85 @@ void func_8011FA84(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_8011F7E4", func_8011FBE0);
+/* Move the player toward the object, then lift and settle them into place. */
+void func_8011FBE0(Obj *obj) {
+    Obj *player;
+    s16 dx;
+
+    if (!obj->unkC) {
+        player = &D_800A5398;
+        switch (obj->unk6) {
+        case 0:
+            dx = obj->unk40->h.i - (s16)(D_1F80016A + 32);
+            if (!dx) {
+                obj->unk6 = 2;
+                break;
+            }
+            if (dx < 0) player->unk2E = 1;
+            else player->unk2E = 0;
+            func_800EDDDC(player, 1, 0);
+            player->unk0 = 6;
+            player->unk4 = 5;
+            player->unk5 = 101;
+            player->unk6 = 0;
+            obj->unk20 = 32;
+            obj->unk80 = (dx << 8) / 32;
+            obj->unk6++;
+            break;
+        case 1:
+            player->unk40->w += obj->unk80 << 8;
+            func_80022A50(player);
+            if (--obj->unk20 == -1) obj->unk6++;
+            break;
+        case 2:
+            obj->unk6++;
+            func_800EDDDC(player, 4, 0);
+            player->unk0 = 6;
+            player->unk4 = 5;
+            player->unk5 = 101;
+            player->unk6 = 0;
+            player->unkF = -16;
+            player->unk2E = 0;
+            obj->unk20 = 48;
+            obj->unk82 = 640;
+            obj->unk80 = 170;
+            obj->unk7C = 0;
+            obj->unk7E = 0;
+            obj->unk88 = 0;
+            break;
+        case 3:
+            player->unk8C--;
+            player->unk40->w += obj->unk80 << 8;
+            player->y.w -= D_8007DB88[(u8)obj->unk88] * obj->unk82 >> 4;
+            obj->unk88 += 2;
+            if (--obj->unk20 == -1) obj->unk6++;
+            break;
+        case 4:
+            obj->unk6++;
+            func_800EDDDC(player, 13, 0);
+            player->unk40->h.i = obj->unk40->h.i;
+            player->y.h.i = obj->y.h.i - 8;
+            player->unk44->h.i = obj->unk44->h.i;
+            player->unk8C = 0;
+            obj->unk20 = 32;
+            break;
+        case 5:
+            if (--obj->unk20 == -1) {
+                obj->unk5++;
+                obj->unk6 = 0;
+                obj->unk7 = 0;
+                D_8009BCA7 = 0;
+                D_8009BCAA = 0;
+                D_8009BCA6 = 0;
+            }
+            break;
+        }
+    } else {
+        obj->unk5 = obj->unk90->unk5;
+        obj->unk6 = obj->unk90->unk6;
+        obj->unk7 = obj->unk90->unk7;
+    }
+}
 
 /* Move along the ground and transfer the position and angle to the player. */
 void func_8011FF1C(Obj *obj) {
@@ -66,7 +231,141 @@ void func_8011FF1C(Obj *obj) {
     obj->unk80 -= obj->unk7C;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_8011F7E4", func_80120054);
+/* Each subtype applies a fixed subset of the parent's rotations. */
+static inline void positionChild(Obj *obj, Obj *parent, GteSVec *angles, s32 axes) {
+    GteMatrix *matrix = (GteMatrix *)obj->pad48;
+    GteMatrix *work;
+    /* Keep the scratch matrix in the second argument register so GCC
+       reloads it for each call instead of saving it across calls. */
+    register GteMatrix *rotation asm("a1");
+
+    work = &D_1F800000;
+    func_80024AEC(work);
+    if (axes >= 1) {
+        rotation = &D_1F800000;
+        RotMatrixX(parent->unk80, rotation);
+    }
+    if (axes == 2) {
+        rotation = &D_1F800000;
+        RotMatrixY(parent->unkB4, rotation);
+    }
+    angles->x = obj->unk30 >> 16;
+    angles->y = obj->unk34 >> 16;
+    angles->z = obj->unk38 >> 16;
+    rotation = &D_1F800000;
+    MulMatrix0(parent->pad48, rotation, matrix);
+    ApplyRotMatrix(angles, matrix->t);
+    matrix->t[0] += parent->x.h.i;
+    matrix->t[1] += parent->y.h.i;
+    matrix->t[2] += parent->z.h.i;
+    obj->x.h.i = matrix->t[0];
+    obj->y.h.i = matrix->t[1];
+    obj->z.h.i = matrix->t[2];
+}
+
+static inline void setRootRotation(Obj *obj, GteSVec *angles) {
+    GteMatrix *matrix = (GteMatrix *)obj->pad48;
+
+    func_80024AEC(matrix);
+    angles->x = obj->unk84;
+    angles->y = obj->unk88;
+    angles->z = obj->unk8C;
+    RotMatrix(angles, matrix);
+}
+
+/* Initialize or update a linked model and its child transforms. */
+void func_80120054(Obj *obj) {
+    Obj *child;
+    Obj *parent;
+    GteSVec angles;
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        obj->unk4 = state + 1;
+        /* Scalar stores keep the resets ahead of the area check. */
+        *(s32 *)((u8 *)obj + 0x84) = 0;
+        *(s32 *)((u8 *)obj + 0x88) = 0;
+        *(s32 *)((u8 *)obj + 0x8C) = 0;
+        if (!D_8009BCCA) break;
+        obj->unk0 = 2;
+        ((GteMatrix *)obj->pad48)->t[0] = obj->x.h.i;
+        ((GteMatrix *)obj->pad48)->t[1] = obj->y.h.i;
+        ((GteMatrix *)obj->pad48)->t[2] = obj->z.h.i;
+        switch (obj->unkC) {
+        case 0:
+            for (child = obj->unk94; child; child = child->unk94) {
+                child->unk90 = obj;
+                child->unk30 = child->x.w - obj->x.w;
+                child->unk34 = child->y.w - obj->y.w;
+                child->unk38 = child->z.w - obj->z.w;
+            }
+            obj->unkA = 21;
+            *(s32 *)((u8 *)obj + 0xA0) = 0;
+            setRootRotation(obj, &angles);
+            break;
+        case 1:
+            parent = obj->unk90;
+            obj->unkA = 21;
+            obj->unkA4 = 0;
+            positionChild(obj, parent, &angles, 0);
+            break;
+        case 2:
+        case 3:
+            parent = obj->unk90;
+            obj->unkA = 21;
+            positionChild(obj, parent, &angles, 2);
+            break;
+        case 4:
+        case 5:
+            parent = obj->unk90;
+            obj->unkA = 21;
+            positionChild(obj, parent, &angles, 1);
+            break;
+        }
+        break;
+    case 1:
+        func_80022E44(obj);
+        if (!D_8009BCCA) break;
+        switch (obj->unk5) {
+        case 0:
+            func_8011FA84(obj);
+            break;
+        case 1:
+            func_8011FBE0(obj);
+            break;
+        case 2:
+            obj->unkA = 21;
+            switch (obj->unkC) {
+            case 0:
+                func_8011FF1C(obj);
+                setRootRotation(obj, &angles);
+                break;
+            case 1:
+                parent = obj->unk90;
+                positionChild(obj, parent, &angles, 0);
+                break;
+            case 2:
+            case 3:
+                parent = obj->unk90;
+                positionChild(obj, parent, &angles, 2);
+                break;
+            case 4:
+            case 5:
+                parent = obj->unk90;
+                positionChild(obj, parent, &angles, 1);
+                break;
+            }
+            break;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 typedef struct {
     u8 pad[0xB4];
@@ -106,9 +405,68 @@ void func_80120474(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_8011F7E4", func_801205CC);
+extern u8 D_801380B8[][8][12];
 
-void func_801205CC(Obj *obj);
+/* Initialize or cycle the four vertex colors of each model primitive. */
+void func_801205CC(Obj *obj) {
+    s16 group;
+    s16 index;
+    u8 *data = ((X00Model *)obj)->source;
+    s16 count;
+
+    data += 0x1C;
+    count = *(s16 *)data;
+
+    data += 4;
+    switch (obj->unk6) {
+    case 0:
+        obj->unk6++;
+        obj->unkA4 = 0;
+        obj->unk20 = 0;
+        do {
+            group = (32 - count) >> 3;
+            index = (32 - count) & 7;
+            data[80] = 0;
+            data[81] = 0;
+            data[82] = 0;
+            data[0] = D_801380B8[group][index][0];
+            data[1] = D_801380B8[group][index][1];
+            data[2] = D_801380B8[group][index][2];
+            data[4] = D_801380B8[group][index][3];
+            data[5] = D_801380B8[group][index][4];
+            data[6] = D_801380B8[group][index][5];
+            data[8] = D_801380B8[group][index][6];
+            data[9] = D_801380B8[group][index][7];
+            data[10] = D_801380B8[group][index][8];
+            data[12] = D_801380B8[group][index][9];
+            data[13] = D_801380B8[group][index][10];
+            data[14] = D_801380B8[group][index][11];
+            *(s16 *)(data + 0x36) = index;
+            data += 0x54;
+        } while (--count);
+        break;
+    case 1:
+        do {
+            group = (32 - count) >> 3;
+            *(s16 *)(data + 0x36) = (*(s16 *)(data + 0x36) + 1) & 7;
+            data[0] = D_801380B8[group][*(s16 *)(data + 0x36)][0];
+            data[1] = D_801380B8[group][*(s16 *)(data + 0x36)][1];
+            data[2] = D_801380B8[group][*(s16 *)(data + 0x36)][2];
+            data[4] = D_801380B8[group][*(s16 *)(data + 0x36)][3];
+            data[5] = D_801380B8[group][*(s16 *)(data + 0x36)][4];
+            data[6] = D_801380B8[group][*(s16 *)(data + 0x36)][5];
+            data[8] = D_801380B8[group][*(s16 *)(data + 0x36)][6];
+            data[9] = D_801380B8[group][*(s16 *)(data + 0x36)][7];
+            data[10] = D_801380B8[group][*(s16 *)(data + 0x36)][8];
+            data[12] = D_801380B8[group][*(s16 *)(data + 0x36)][9];
+            data[13] = D_801380B8[group][*(s16 *)(data + 0x36)][10];
+            data[14] = D_801380B8[group][*(s16 *)(data + 0x36)][11];
+            data += 0x54;
+        } while (--count);
+        break;
+    }
+}
+
 extern s8 D_80138238[], D_80138239[];
 
 /* Advance the rotation and spawn an offset sprite every eight updates. */
@@ -231,12 +589,12 @@ void func_80120BC0(Obj *obj) {
 }
 
 /* Spawn a type 0x44 object at the supplied integer coordinates. */
-Obj *func_80120DAC(u8 variant, s32 x, s32 y, s32 z) {
+static inline Obj *x00_SpawnPart(u8 variant, s32 x, s32 y, s32 z) {
     Obj *obj = func_800183E4();
 
     if (obj != NULL) {
-        obj->unkC = variant;
         obj->unk0 = 1;
+        obj->unkC = variant;
         obj->unk2 = 0x44;
         obj->x.w = (u32)x << 16;
         obj->y.w = (u32)y << 16;
@@ -245,9 +603,12 @@ Obj *func_80120DAC(u8 variant, s32 x, s32 y, s32 z) {
     return obj;
 }
 
+Obj *func_80120DAC(u8 variant, s32 x, s32 y, s32 z) {
+    return x00_SpawnPart(variant, x, y, z);
+}
 
 /* Enter state 2 on the six objects referenced by the controller. */
-void func_80120E30(X00PartController *controller) {
+static inline void x00_TriggerParts(X00PartController *controller) {
     controller->parts[0]->unk4 = 2;
     controller->parts[1]->unk4 = 2;
     controller->parts[2]->unk4 = 2;
@@ -256,4 +617,42 @@ void func_80120E30(X00PartController *controller) {
     controller->parts[5]->unk4 = 2;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_8011F7E4", func_80120E78);
+void func_80120E30(X00PartController *controller) {
+    x00_TriggerParts(controller);
+}
+
+/* Spawn six parts along Z and trigger them when the contact changes. */
+void func_80120E78(Obj *obj) {
+    X00PartController *controller = (X00PartController *)obj;
+
+    switch (obj->unk6) {
+    case 0:
+        if (obj->unk69 == 1 && D_800A543A == 1) {
+            controller->parts[0] = x00_SpawnPart(1, 2620, -350, 158);
+            controller->parts[1] = x00_SpawnPart(0, 2620, -350, 174);
+            controller->parts[2] = x00_SpawnPart(0, 2620, -350, 190);
+            controller->parts[3] = x00_SpawnPart(0, 2620, -350, 206);
+            controller->parts[4] = x00_SpawnPart(0, 2620, -350, 222);
+            controller->parts[5] = x00_SpawnPart(0, 2620, -350, 238);
+            obj->unk6++;
+        }
+        break;
+    case 1:
+        if (obj->unk69 == 1) {
+            if (D_800A543A == 1) break;
+            x00_TriggerParts(controller);
+            obj->unk22 = 30;
+            obj->unk6++;
+        }
+        x00_TriggerParts(controller);
+        obj->unk22 = 30;
+        obj->unk6++;
+        break;
+    case 2:
+        if (--obj->unk22 == -1) obj->unk6++;
+        /* fall through */
+    case 3:
+        if (obj->unk69 != 1 || D_800A543A != 1) obj->unk6 = 0;
+        break;
+    }
+}

@@ -6,6 +6,11 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80120054` | Initialize the linked parts and apply the parent's matrix and subtype rotations. |
+| `func_8011F7E4` | Blend three model pairs with a final overshoot, then restore the first model. |
+| `func_8011FBE0` | Guide the player into position and update the linked parts' phases. |
+| `func_801205CC` | Cycle four vertex colors per primitive using a grouped palette table. |
+| `func_80120E78` | Spawn a six-part row along Z and trigger the parts on contact changes. |
 | `func_80121468` | Synchronize linked object states and start six motion sequences. |
 | `func_80121810` | Draw with camera offsets and cycle the palette every 15 frames. |
 | `func_80126330` | Alternate contact sounds and animations, then spawn six sprites. |
