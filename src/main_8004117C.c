@@ -597,7 +597,72 @@ s16 func_80045310(obj, x, y)
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80045570);
+/* Test for a flat or sloped blocking surface at or above the probe. */
+s16 func_80045570(obj, x, y)
+    Obj *obj;
+    s32 x;
+    s16 y;
+{
+    s16 count, height, lo, width, column;
+    /* Copy the signed top from v0 into t0 before the range test. */
+    register s16 top __asm__("$8");
+    /* Keep the interpolated surface in a2, reusing v0 for the quotient
+       and then the signed difference from the probe. */
+    register s16 surface __asm__("$6");
+    register s16 delta __asm__("$2");
+    u16 flags, packed;
+    u8 unused[16]; /* Preserve the original frame size. */
+
+    D_1F800278 = (u16 *)func_80042654((s16)x, obj->unk44->h.i);
+    count = *D_1F800278++;
+    if (!count) {
+        return 0;
+    }
+    do {
+        flags = *D_1F800278++;
+        count--;
+        if (!(flags & 2)) {
+            D_1F800278 += 3;
+            continue;
+        }
+        if (flags & 0x10) {
+            D_1F800278 += 3;
+            continue;
+        }
+        {
+            register s32 level __asm__("$2") = (s16)*D_1F800278++;
+            top = level;
+            if (y < level - 16) {
+                break;
+            }
+        }
+        height = *D_1F800278++;
+        if (!height) {
+            D_1F800278++;
+            surface = top;
+        } else {
+            packed = *D_1F800278++;
+            lo = packed & 15;
+            width = (packed >> 4) & 15;
+            if (!width) {
+                continue;
+            }
+            column = (s16)x % 8;
+            if (column < lo || lo + width < column) {
+                continue;
+            }
+            {
+                register s32 offset __asm__("$2") = height * (((s16)x - lo) % width) / width;
+                surface = top + offset;
+            }
+        }
+        delta = surface - y;
+        if (delta >= 0) {
+            return 1;
+        }
+    } while (count);
+    return 0;
+}
 
 /* Classify the point against flagged vertical spans, including the eight-unit margin. */
 static inline s32 classify_collision_spans(s32 x, s32 y, s32 z) {
