@@ -83,6 +83,7 @@ s32 func_80022FD8(s16, s16);
 void func_800230BC(Obj *, s16);
 
 /* Random number (main_8001A774): advances the LCG in D_1F800200, returns its upper 16 bits. */
+void func_800224CC(u8 *, s32);
 u16 func_80022570(void);
 
 /* Fixed-point trig (main_8001A774): table value for angle a, times b, >> 12. */
