@@ -143,6 +143,8 @@ From the source comments; not yet described in the sections above.
 | `func_800E86A0` | Probably an object init step: copies per-type attributes (unk1E, a scratchpad table entry, animation 0x20 of its set) and advances state. |
 | `func_800E9794` | Probably sets the 8-way direction code in unk2E from pad input (keeps bits 0-2 as the previous facing) while unkAC < 2. Proposed name: `info2_DirFromPad`. |
 | `func_800EBD48` | Map screen setup: reads the map header (width, height) and 16 KB of cell flags from the loaded file, then sets up texture pages and the CLUT. Proposed name: `info2_MapLoad`. |
+| `func_800EC8A4` | Build the 12-by-10 grid of map indices for the current scroll position. |
+| `func_800ECA4C` | Update the scroll offsets, upload both map textures and select brightness from the player selector. |
 | `func_800ECB64` | Map screen task: 0 = load the map (func_800EBD48) and init the view, 1 = scroll/update and draw, 2 = advance, 3 = free. Proposed name: `info2_MapTask`. |
 | `func_800FB844` | Run the dialogue, advance progress counters, and restore player control. Proposed name: `info2_RunDialogue`. |
 | `func_800E87F4` | Initialize the subtype-zero child and follow its parent while active. |
