@@ -14,7 +14,6 @@ void func_8004E468(u8 *);
 extern s16 D_1F800256, D_1F800248;
 extern void **D_1F800228, **D_1F80026C, **D_1F800224, **D_1F800230, **D_1F800274;
 extern s16 D_1F80024C, D_1F800258, D_1F800242;
-void func_80045EFC(void *);
 extern s16 D_1F800246;
 extern void **D_1F80021C;
 void func_801262AC(void *, void *);
@@ -158,7 +157,158 @@ s32 func_80045D0C(Obj *obj) {
     return obj->unkA;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80045EFC);
+void func_8011C234(Obj *);
+void func_8011C500(Obj *);
+void func_8011C824(Obj *);
+void func_8011CF38(Obj *);
+void func_8004D1A0(u8 *);
+void func_8004D2A8(u8 *);
+void func_8004D448(u8 *);
+void func_8004D5F0(u8 *);
+void func_8004D7E0(u8 *);
+void func_8004D91C(u8 *);
+void func_8004DA28(u8 *);
+void func_800487A4(Obj *);
+void func_80048BF0(Obj *);
+void func_80049134(Obj *);
+void func_80049994(Obj *);
+void func_8004AA70(Obj *);
+void func_800E9EB8(Obj *);
+void func_800EB490(Obj *);
+void func_800EAAC8(Obj *);
+void func_80123314(Obj *);
+void func_8011DF10(Obj *);
+void func_8011E584(Obj *);
+void func_8011AB74(Obj *);
+void func_8011B350(Obj *);
+void func_8004A6A0(Obj *);
+
+/* Filter hidden objects and select the renderer for their draw mode. */
+void func_80045EFC(void *p) {
+    Obj *obj = p;
+
+    if (!obj->unk1) {
+        return;
+    }
+    if ((obj->unkA & 0x10) && !PTR(obj, 0xA0)) {
+        return;
+    }
+    if (*(s32 *)&D_8009BCC8 == 9 && D_8009BCA0.unk2C != 32 &&
+        D_8009BCA2 == 1 && obj->z.h.i < 2925 && (obj->unk1C & 0x7F) != 8) {
+        return;
+    }
+    if (D_8009BCC8 == 10 && (!D_8009BCCA || D_8009BCCA == 4) &&
+        D_8009BCA0.unk2C && (u16)(obj->z.h.i + 9) < 19 && (obj->unk1C & 0x7F) != 8) {
+        return;
+    }
+    if (*(s32 *)&D_8009BCC8 == 6) {
+        switch (obj->unkA) {
+        case 0:
+            func_8011C234(obj);
+            break;
+        case 1:
+            func_8011C500(obj);
+            break;
+        case 2:
+            func_8011C824(obj);
+            break;
+        case 3:
+            func_8011CF38(obj);
+            break;
+        case 16:
+            func_8004D1A0((u8 *)obj);
+            break;
+        case 17:
+            func_8004D2A8((u8 *)obj);
+            break;
+        case 18:
+            func_8004D448((u8 *)obj);
+            break;
+        case 19:
+            func_8004D5F0((u8 *)obj);
+            break;
+        case 20:
+            func_8004D7E0((u8 *)obj);
+            break;
+        case 21:
+            func_8004D91C((u8 *)obj);
+            break;
+        case 22:
+            func_8004DA28((u8 *)obj);
+            break;
+        }
+    } else {
+        switch (func_80045D0C(obj)) {
+        case 0:
+            func_800487A4(obj);
+            break;
+        case 1:
+            func_80048BF0(obj);
+            break;
+        case 2:
+            func_80049134(obj);
+            break;
+        case 3:
+            func_80049994(obj);
+            break;
+        case 4:
+            func_8004AA70(obj);
+            break;
+        case 5:
+            switch (D_800A539A) {
+            case 1:
+                func_800E9EB8(obj);
+                break;
+            case 2:
+                func_800EB490(obj);
+                break;
+            case 3:
+                func_800EAAC8(obj);
+                break;
+            }
+            break;
+        case 6:
+            func_80123314(obj);
+            break;
+        case 7:
+            func_8011DF10(obj);
+            break;
+        case 8:
+            func_8011E584(obj);
+            break;
+        case 9:
+            func_8011AB74(obj);
+            break;
+        case 10:
+            func_8011B350(obj);
+            break;
+        case 13:
+            func_8004A6A0(obj);
+            break;
+        case 16:
+            func_8004D1A0((u8 *)obj);
+            break;
+        case 17:
+            func_8004D2A8((u8 *)obj);
+            break;
+        case 18:
+            func_8004D448((u8 *)obj);
+            break;
+        case 19:
+            func_8004D5F0((u8 *)obj);
+            break;
+        case 20:
+            func_8004D7E0((u8 *)obj);
+            break;
+        case 21:
+            func_8004D91C((u8 *)obj);
+            break;
+        case 22:
+            func_8004DA28((u8 *)obj);
+            break;
+        }
+    }
+}
 
 void SetLightMatrix(void *);
 void func_8004637C(void);
@@ -254,7 +404,128 @@ INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004AA70);
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004AD8C);
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004AFAC);
+void func_8004B450(Obj *);
+void func_80123148(Obj *);
+void func_8004BAF0(Obj *);
+void func_80047FC8(Obj *);
+void func_8004C1E4(u8 *);
+void func_8004CC84(Obj *);
+void func_8004A300(Obj *);
+void func_80123AC4(Obj *);
+void func_800EC0E8(Obj *);
+void func_80117D3C(Obj *);
+void func_8011812C(Obj *);
+
+/* Dispatch a queued sprite. Mode 13 adds the mode 14 pass on replay. */
+static inline void draw_sprite_pass(Obj *obj, s32 replay) {
+    switch (func_80045D0C(obj)) {
+    case 0:
+        func_800487A4(obj);
+        break;
+    case 2:
+        func_80049134(obj);
+        break;
+    case 4:
+        func_8004B450(obj);
+        break;
+    case 5:
+        func_80123148(obj);
+        break;
+    case 6:
+        func_8004AA70(obj);
+        break;
+    case 7:
+        func_8004BAF0(obj);
+        break;
+    case 8:
+        func_80047FC8(obj);
+        break;
+    case 1:
+    case 9:
+        func_80048BF0(obj);
+        break;
+    case 10:
+        func_8004BDE4(obj);
+        break;
+    case 3:
+    case 11:
+        func_80049994(obj);
+        break;
+    case 12:
+        func_8004C1E4((u8 *)obj);
+        break;
+    case 13:
+        switch (D_800A539A) {
+        case 0:
+            func_8004A6A0(obj);
+            break;
+        case 1:
+            func_800E9EB8(obj);
+            break;
+        case 2:
+            func_800EB490(obj);
+            break;
+        case 3:
+            func_800EAAC8(obj);
+            break;
+        }
+        if (!replay) {
+            break;
+        }
+        /* fall through */
+    case 14:
+        func_8004CC84(obj);
+        break;
+    case 16:
+        func_8004A300(obj);
+        break;
+    case 17:
+        func_80123AC4(obj);
+        break;
+    case 18:
+        func_8011B350(obj);
+        break;
+    case 19:
+        func_800EC0E8(obj);
+        break;
+    case 20:
+        func_80117D3C(obj);
+        break;
+    case 21:
+        func_8011812C(obj);
+        break;
+    case 22:
+        func_8004D2A8((u8 *)obj);
+        break;
+    }
+}
+
+/* Save and drain the sprite queue or replay its saved entries. */
+void func_8004AFAC(void) {
+    s32 count;
+    void **queue;
+    Obj *obj;
+
+    if (D_1F8001C6) {
+        count = D_1F800252;
+        queue = D_1F800264;
+        while (count) {
+            obj = *queue++;
+            count--;
+            draw_sprite_pass(obj, 1);
+        }
+    } else {
+        D_1F800252 = D_1F80024A;
+        D_1F800264 = D_1F800220;
+        while (D_1F80024A) {
+            obj = *D_1F800220++;
+            D_1F80024A--;
+            if (obj->unk1) {
+                draw_sprite_pass(obj, 0);
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004B450);
 
@@ -562,7 +833,6 @@ void func_8004DC34(void) {
     }
 }
 
-void func_8004A300(Obj *);
 void func_8004DFA0(Obj *);
 void func_8004E244(Obj *);
 void func_800EBA58(Obj *);
