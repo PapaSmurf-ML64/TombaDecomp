@@ -1,7 +1,93 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_sprite", func_80118C2C);
+extern void *D_8012CEA0[];
+
+/* Select the sprite by subtype, then animate it relative to the camera. */
+void func_80118C2C(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        obj->unk4++;
+        obj->unk2E = 1;
+        obj->unk8 = GetClut(128, 511);
+        if (obj->unk3 == 5) {
+            obj->unkA = 0;
+        } else {
+            obj->unkA = 7;
+        }
+        obj->unk30 = obj->x.h.i;
+        obj->unk34 = obj->y.h.i;
+        switch (obj->unk3) {
+        case 3:
+        case 4:
+            obj->unkD = 1;
+            obj->unk1E = 6;
+            obj->z.h.i = 200;
+            obj->unkF = 2;
+            obj->unk24 = D_8012CEA0[obj->unkC];
+            break;
+        case 5:
+            obj->unkD = 1;
+            obj->unk1E = 4;
+            obj->z.h.i = -100;
+            obj->unkF = 2;
+            obj->unk24 = D_8012CEA0[obj->unkC];
+            break;
+        case 6:
+            obj->unkD = 1;
+            obj->unk1E = 4;
+            obj->z.h.i = 200;
+            /* Read D_8009C436 after the depth store via the game-state array. */
+            if (!D_8009BCA0.pad759[0x3D]) {
+                obj->unk30 = 76;
+            } else {
+                obj->unk30 = 152;
+            }
+            obj->unkF = 2;
+            obj->unk24 = D_8012CEA0[obj->unkC];
+            break;
+        case 7:
+        case 8:
+            obj->unkD = 1;
+            obj->unk1E = 6;
+            obj->z.h.i = 200;
+            obj->unkF = 2;
+            obj->unk24 = D_8012CEA0[obj->unkC];
+            break;
+        case 9:
+            obj->unkD = 1;
+            obj->unk1E = 14;
+            obj->z.h.i = 100;
+            obj->unkF = -18;
+            obj->unk8 = GetClut(128, 510);
+            obj->unk24 = D_8012CEA0[obj->unkC];
+            break;
+        }
+        obj->unk3C = D_1F8002C8[3];
+        func_800229FC(obj);
+        break;
+    case 1:
+        if (obj->unk3 == 5) {
+            func_80022E44(obj);
+        } else {
+            obj->unk1 = 1;
+            /* Keep the Y camera load after the X store. */
+            *(s16 *)((u8 *)obj + 0x12) = obj->unk30 - D_1F800176;
+            obj->y.h.i = obj->unk34 - D_1F800186;
+            func_80018C40(obj);
+        }
+        func_80022A50(obj);
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 typedef struct {
     u8 layer;
@@ -363,4 +449,52 @@ void func_80119E94(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_sprite", func_8011A01C);
+extern s16 D_8012A500[][4];
+void func_8011A1E4(Obj *);
+void func_80116814(Obj *);
+
+/* Load subtype bounds, save the initial position and update the object's range. */
+void func_8011A01C(Obj *obj) {
+    u8 state = obj->unk4;
+    u8 step;
+    s16 range;
+
+    switch (state) {
+    case 0:
+        step = obj->unk5;
+        switch (step) {
+        case 0:
+            obj->unk5 = step + 1;
+            obj->unk6C = D_8012A500[obj->unk3][0];
+            obj->unk6E = D_8012A500[obj->unk3][1];
+            obj->unk70 = D_8012A500[obj->unk3][2];
+            obj->unk72 = D_8012A500[obj->unk3][3];
+            break;
+        case 1:
+            obj->unk4++;
+            obj->unk5 = 0;
+            obj->unk84 = 0;
+            obj->unk88 = 0;
+            obj->unk8C = 0;
+            obj->unk5C = obj->x.h.i;
+            *(s32 *)((u8 *)obj + 0x60) = obj->y.h.i;
+            obj->unk64 = obj->z.h.i;
+            func_8011A1E4(obj);
+            break;
+        }
+        break;
+    case 1:
+        if (D_8009BCA0.unk2C == 32 || D_8009BCA2 != 1) {
+            func_80116814(obj);
+            range = obj->unk6E - obj->unk6C;
+            if (range < obj->unk6C) range = obj->unk6C + 16;
+            func_80022C08(obj, range);
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}

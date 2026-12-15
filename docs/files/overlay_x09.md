@@ -4,6 +4,8 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 
 | Function | What it does | Status |
 |---|---|---|
+| `func_80118C2C` | Set up the sprite by subtype and animate it relative to the camera. | matched |
+| `func_8011A01C` | Load subtype bounds, save the initial position and update the object's range. | matched |
 | `func_8011B7E4` | Rotate, rise or wait according to one of six motion modes. | matched |
 | `func_8011BC94` | Run a timed transition and activate two linked objects at full scale. | matched |
 | `func_8011BE24` | Start the stage 14 area 5 transition on player contact. | matched |
