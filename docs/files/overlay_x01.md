@@ -6,6 +6,10 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80136554` | Initialize two subtypes and choose the sound level from player height. |
+| `func_801368D4` | Initialize sprites and save the parent offset for attached subtypes. |
+| `func_80136CA0` | Align the player with the sprite and hold the control flags for 250 ticks. |
+| `func_801376D4` | Dispatch movement and update the stage counter when the interaction completes. |
 | `func_80120708` | Update a linked object and spawn type 1 subtype 5 at the end of the animation. |
 | `func_80120AC8` | Select the falling animation and update vertical speed and rotation. |
 | `func_80120D48` | Reset the current action when inactive and launch on a button press. |
