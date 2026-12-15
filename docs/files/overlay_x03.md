@@ -6,6 +6,12 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_8012D124` | Patrol within horizontal limits, turn on contact and alternate action choices. |
+| `func_8012D6C8` | Turn toward the player and accelerate diagonally until blocked or timed out. |
+| `func_8012DA00` | Rotate toward a random heading and back while spawning two types of children. |
+| `func_8012DE7C` | Follow a jump arc, rise after landing and hover before resuming. |
+| `func_8012E28C` | Reverse vertical movement and follow the player's facing while hovering. |
+| `func_8012E874` | Dispatch the patrol variants and restore the original position after a delay. |
 | `func_80117134` | Select visible model columns and update area-specific graphics. |
 | `func_801162C4` | Interpolate the vertical limit along each area's horizontal profile. |
 | `func_801167E4` | Run area callbacks and manage exits and player transitions. |
