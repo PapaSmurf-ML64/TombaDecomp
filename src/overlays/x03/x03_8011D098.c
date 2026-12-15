@@ -763,6 +763,7 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_80123708);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_80123EC8);
 
+/* NONMATCHING: 4/114 words differ in the frame pointer and bounds lookup registers. */
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_8012434C);
 
 
@@ -794,14 +795,279 @@ void func_80124514(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_801245BC);
+/* Rock the sprite by slowing and reversing the rotation on each cycle. */
+void func_801245BC(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unk80 = 256;
+        obj->unk7C = 8;
+        obj->unk8C = 0;
+        obj->unk7E = 0;
+        obj->unk20 = 1 - obj->unk6B;
+        obj->unk6++;
+        break;
+    case 1:
+        obj->unk80 -= obj->unk7C;
+        if (obj->unk20) {
+            obj->unk7E -= obj->unk80;
+        } else {
+            obj->unk7E += obj->unk80;
+        }
+        obj->unk8C = (u16)obj->unk7E >> 8;
+        if (obj->unk80 <= 0) {
+            obj->unk80 = 0;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        obj->unk80 += obj->unk7C;
+        if (obj->unk20) {
+            obj->unk7E += obj->unk80;
+        } else {
+            obj->unk7E -= obj->unk80;
+        }
+        obj->unk8C = (u16)obj->unk7E >> 8;
+        if (obj->unk80 >= 256) {
+            obj->unk80 = 256;
+            obj->unk6--;
+            obj->unk20 = 1 - obj->unk20;
+        }
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_80124700);
+extern void *D_80138248, *D_8013824C, *D_80138250;
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_8012487C);
+/* Change animation as the sprite rises and falls, then restore its starting height. */
+void func_80124700(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unk82 = 512;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        obj->unk7E = 32;
+        obj->unk6++;
+        break;
+    case 1:
+        obj->y.w -= obj->unk82 * 256;
+        if ((obj->unk82 -= obj->unk7E) < 256) {
+            obj->unk6++;
+            obj->unk24 = D_8013824C;
+        }
+        break;
+    case 2:
+        obj->y.w -= obj->unk82 * 256;
+        if ((obj->unk82 -= obj->unk7E) < -256) {
+            obj->unk6++;
+            obj->unk24 = D_80138250;
+        }
+        break;
+    case 3:
+        obj->y.w -= obj->unk82 * 256;
+        if ((obj->unk82 -= obj->unk7E) <= -512) {
+            obj->unk6++;
+        }
+        break;
+    case 4: {
+        s32 y = obj->unk34;
+        void *script = D_80138248;
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_80124A44);
+        obj->unk82 = 512;
+        obj->unk7E = 32;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        obj->y.w = y * 65536;
+        obj->unk24 = script;
+        break;
+    }
+    }
+}
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_80124B84);
+static inline s32 inJumpRange(Obj *obj) {
+    if ((u16)(obj->unk44->h.i - D_1F800172 + 45) > 90) {
+        return 0;
+    }
+    if ((s16)(D_1F80016E - obj->y.h.i) < -176) {
+        return 0;
+    }
+    return (u16)(obj->unk40->h.i - D_1F80016A + 16) <= 32;
+}
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_80124CFC);
+/* Rock in place until the player enters range, then jump. */
+void func_8012487C(Obj *obj) {
+    switch (obj->unk4) {
+    case 0: {
+        /* Keep the early bounds stores ordered and the size in v1 until both writes. */
+        volatile Obj *init = obj;
+        u32 texture;
+        register s32 size __asm__("v1") = 8;
+
+        init->unk70 = size;
+        init->unk1E = size;
+        init->unkD = 0;
+        obj->unk6C = 2;
+        obj->unk6E = 4;
+        obj->unk72 = 16;
+        obj->unk2E = 1;
+        init->unk24 = D_80138248;
+        texture = D_1F8002D4[0];
+        obj->unk6B = 0;
+        obj->unk6A = 0;
+        obj->unk69 = 0;
+        obj->unk68 = 0;
+        obj->unk4++;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        obj->unk34 = obj->y.h.i;
+        obj->unk3C = texture;
+        break;
+    }
+    case 1:
+        if (func_80022E44(obj)) {
+            switch (obj->unk5) {
+            case 0:
+                if (inJumpRange(obj)) {
+                    obj->unk5 = 1;
+                    obj->unk6 = 0;
+                } else {
+                    func_801245BC(obj);
+                }
+                break;
+            case 1:
+                func_80124700(obj);
+                break;
+            }
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
+
+/* Probe 24 units ahead for a wall or missing ground. */
+s32 func_80124A44(Obj *obj, s16 facing) {
+    s16 offset;
+    s16 dx, dy;
+
+    if ((obj->unk9D & 2) && facing == (obj->unk9D & 1)) {
+        return 1;
+    }
+    offset = (facing & 1) ? -24 : 24;
+    if (obj->unk8C) {
+        dy = offset * D_8007D788[(u8)obj->unk8C] >> 12;
+        dx = offset * D_8007DB88[(u8)obj->unk8C] >> 12;
+    } else {
+        dy = 0;
+        dx = offset;
+    }
+    if (!func_80043AB0((u8 *)obj, obj->unk40->h.i + dx, obj->y.h.i + dy, facing)) {
+        return !func_80044620((u8 *)obj, obj->unk40->h.i + dx, dy + obj->y.h.i + 34);
+    }
+    return 1;
+}
+
+extern u8 D_80135000[][4];
+extern void *D_8013892C[];
+
+static inline void setVariantBounds(Obj *obj) {
+    s16 variant = *(s16 *)((u8 *)obj + 0xAC);
+    u8 *box = D_80135000[variant];
+
+    obj->unk6C = *box++;
+    obj->unk6E = *box++;
+    obj->unk70 = *box++;
+    obj->unk72 = *box;
+    func_800229FC(obj);
+}
+
+static inline void dropAndTilt(Obj *obj) {
+    u8 angle;
+
+    obj->y.h.i++;
+    if (obj->unk69 == 1) {
+        obj->unk69 = 0;
+    } else if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 14)) {
+        if (*(s16 *)((u8 *)obj + 0xAC) >= 12) {
+            obj->unk8C = 0;
+        } else {
+            angle = (u16)D_1F80027E * 4 + obj->unk8C;
+            if (angle) {
+                obj->unk8C += angle < 128 ? -1 : 1;
+                obj->unk8C = (u8)obj->unk8C;
+            }
+        }
+    }
+}
+
+/* Initialize the sprite and adjust its tilt while it drops into view. */
+void func_80124B84(Obj *obj) {
+    switch (obj->unk7) {
+    case 0:
+        obj->unk98 = 3;
+        *(s16 *)((u8 *)obj + 0xAC) = 30;
+        obj->unkB4 = 0;
+        obj->unkB6 = 0;
+        obj->unk7++;
+        obj->unk24 = D_8013892C[0];
+        setVariantBounds(obj);
+        break;
+    case 1:
+        dropAndTilt(obj);
+        if (obj->unk1) {
+            obj->unk6 = 2;
+            obj->unk7 = 0;
+        }
+        break;
+    }
+}
+
+extern u8 D_801350A4[];
+extern void *D_801388B4[], *D_80138924[];
+
+/* Start a delayed entry or a short animation and keep the sprite aligned to the ground. */
+void func_80124CFC(Obj *obj) {
+    s16 *variant = (s16 *)&obj->unkB4;
+
+    switch (obj->unk7) {
+    case 0:
+        obj->unk7++;
+        obj->unk20 = D_801350A4[func_80022570() & 7];
+        if (*variant) {
+            *(s16 *)((u8 *)obj + 0xAC) = 7;
+        } else {
+            *(s16 *)((u8 *)obj + 0xAC) = 30;
+        }
+        obj->unk24 = D_801388B4[*(s16 *)((u8 *)obj + 0xAC)];
+        setVariantBounds(obj);
+        break;
+    case 1:
+        dropAndTilt(obj);
+        if (obj->unk1) {
+            if (--obj->unk20 == -1) {
+                obj->unk6 = 2;
+                obj->unk7 = 0;
+            }
+        } else if (!*variant || (u16)(obj->unk40->h.i - D_1F800176 + 112) >= 544 ||
+                   (u16)(D_1F800186 - obj->y.h.i + 112) >= 448) {
+            obj->unk6 = 0;
+            obj->unk7 = 0;
+        }
+        break;
+    case 2:
+        obj->unk7++;
+        *(s16 *)((u8 *)obj + 0xAC) = 28;
+        obj->unk24 = D_80138924[0];
+        setVariantBounds(obj);
+        break;
+    case 3:
+        if (func_80022A50(obj)) {
+            obj->unk7 = 0;
+        }
+        dropAndTilt(obj);
+        break;
+    }
+}

@@ -15,6 +15,12 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 | `func_80127098` | Advance the timed animation sequence and update the player's action. |
 | `func_801273B0` | Launch a spinning sprite, then accelerate it downward. |
 |---|---|
+| `func_80124700` | Change animations during a jump and restore the original height. |
+| `func_801245BC` | Reverse the rotation direction as the sprite rocks back and forth. |
+| `func_8012487C` | Rock in place and jump when the player enters range. |
+| `func_80124A44` | Check for walls and missing ground 24 units ahead. |
+| `func_80124B84` | Set the sprite up and adjust its tilt as it drops into view. |
+| `func_80124CFC` | Delay the sprite entry or play a short animation while following ground tilt. |
 | `func_8011EF08` | Choose a contact code by subtype within the reach of the other object. |
 | `func_8011F2B4` | Select the hit reaction by variant and reverse facing on launch. |
 | `func_8011F8F4` | Advance the frame and apply its signed horizontal step and vertical offset. |
