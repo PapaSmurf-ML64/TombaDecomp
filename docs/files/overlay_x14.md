@@ -14,6 +14,10 @@ Refresh with `python3 tools/sync_overlay_src.py x14`.
 
 | Function | What it does |
 |---|---|
+| `func_8011C620` | Reset the second object on contact and spawn an effect for type 10. |
+| `func_8011C6B4` | Choose the contact response from the relative horizontal positions. |
+| `func_8011CBD0` | Set the selected animation and its four bounds. |
+| `func_8011CC8C` | Use bits 1 to 3 of `unkB8` to select an animation and its bounds. |
 | `func_8011C384` | Choose the contact reaction and clear the script state before dispatch. |
 | `func_8011C0B0` | Choose the scripted or normal reaction after contact. |
 | `func_801168F0` | Initialize the sprite and update its animation and triggered substate. |
