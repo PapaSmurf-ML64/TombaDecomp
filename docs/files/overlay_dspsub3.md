@@ -9,7 +9,7 @@ context `D3Ctx`: unk12 column, unk16 row, unk48[] table pointers).
 | func_800E9410 | matched | Choose icon palettes and draw completed entries on the current page. |
 | func_800E9B64 | matched | Select item icons and mark active items according to the game state. |
 | func_800EAEC8 | matched | Render the menu glyph stream and handle optional line breaks. |
-| func_800EA9B8 | asm | Icon, optional marker and row highlight. Sprite and tile scheduling still differ. |
+| func_800EA9B8 | matched | Draws the icon and optional marker. On row zero the item tests determine the highlight brightness. |
 | func_800EB144 | matched | Draw both active columns and highlight each selected row. |
 | func_800EB5A0 | matched | Upload the menu image, install eight table pointers and reset the cursor. |
 | func_800EB674 | matched | cursor row 3 -> 2 |
