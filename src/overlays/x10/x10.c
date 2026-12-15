@@ -576,7 +576,6 @@ void func_8011D23C(Obj *obj, Obj *other) {
     func_80051A18(obj, other);
 }
 
-s32 func_800508E4(u8 *, u8 *);
 
 /* Run the hit reaction and clear the scratch counter when the object-pair check succeeds. */
 void func_8011D25C(u8 *a, u8 *b) {
@@ -689,8 +688,6 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011FC7C);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011FFA8);
 
-s32 func_800508E4(u8 *, u8 *);
-
 /* Run the hit reaction when the object is within the target bounds and radius. */
 void func_801202E0(Obj *obj, Obj *other) {
     if ((u16)((u16)obj->unk44->h.i - (u16)other->unk44->h.i + 45) < 91) {
@@ -725,7 +722,42 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80120404);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_801205F4);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80120710);
+extern s16 D_8012E618[];
+
+/* Check the height-dependent contact bounds and copy the facing bit on a hit. */
+void func_80120710(Obj *obj, Obj *other) {
+    s16 height;
+    s32 dy;
+    s32 distance;
+    s16 dx;
+    s16 *offset;
+
+    if (other->unk0 & 4) {
+        return;
+    }
+    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 45) >= 91) {
+        return;
+    }
+    dy = (u16)obj->y.h.i - (u16)other->y.h.i;
+    distance = dy + ((u16)other->unk70 + (u16)obj->unk70);
+    if ((u16)distance > obj->unk72 + other->unk72) {
+        return;
+    }
+    height = -dy - 24;
+    offset = D_8012E618;
+    if (height < 0) {
+        height = 0;
+    }
+    distance = (u16)offset[height >> 3];
+    dx = obj->unk40->h.i - (other->unk40->h.i + distance) +
+         (other->unk6C + obj->unk6C);
+    if ((u16)dx <= other->unk6E + obj->unk6E) {
+        if (func_800508E4((u8 *)obj, (u8 *)other)) {
+            other->unk2E = obj->unk2E & 1;
+        }
+        D_1F80019E = 0;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80120854);
 
@@ -1520,7 +1552,51 @@ void func_8012D330(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012D434);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012D648);
+extern u8 D_8009C1C3;
+
+/* Start event 0xB7 and reset the player state after a 200-tick delay. */
+void func_8012D648(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        if (!D_8009C1C3) {
+            obj->unk5 = 1;
+            obj->unk6 = 0;
+        }
+        break;
+    case 1:
+        switch (obj->unk6) {
+        case 0:
+            D_800A539C = 5;
+            D_800A539D = 100;
+            D_800A539E = 0;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_8009BCA0.unk6 = 1;
+            func_8001E220(0xB7, 0, 0);
+            obj->unk8 = 200;
+            obj->unk6++;
+            break;
+        case 1:
+            if (--obj->unk8 <= 0) {
+                obj->unk6 = 15;
+            }
+            break;
+        case 2:
+            break;
+        case 15:
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_8009BCA0.unk6 = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            break;
+        }
+        break;
+    }
+}
 
 /* Set the object state to 3. */
 void func_8012D7A8(Obj *obj) {
@@ -1528,7 +1604,6 @@ void func_8012D7A8(Obj *obj) {
 }
 
 void func_8012D434(Obj *obj);
-void func_8012D648(Obj *obj);
 
 /* Initialize the task, update while the area is active, and release it. */
 void func_8012D7B4(Obj *obj) {
