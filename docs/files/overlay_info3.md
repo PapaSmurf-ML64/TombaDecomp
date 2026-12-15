@@ -22,7 +22,6 @@ event lock), func_800EDD58, func_800EDF64.
 - `func_800EDC18` still differs in 41 of 81 words. The coordinate
   registers and the timing of the target writes differ.
 - `func_800ED5AC` differs in 97 of 109 words with an unsigned initial sentinel check in the spawn loop.
-- `func_800ED760` differs in 82 of 100 words with a direct test for pending interaction 0x95.
 - Rest: jump tables / not attempted.
 
 ## Matching notes
@@ -55,6 +54,7 @@ From the source comments; not yet described in the sections above.
 | `func_800ED48C` | Object task (same as info2 func_800EDAC8, update func_800ED274). |
 | `func_800ED030` | Load subtype attributes and start the selected animation. |
 | `func_800EB5B8` | Load the player bounds and process active contacts from the collision queue. |
+| `func_800ED760` | Consume interaction 0x95, open the dialogue, then restore control 200 frames after it finishes. |
 | `func_800EDDBC` | Select the menu update, including the timed event that locks player control. |
 | `func_800E95A4` | Update the timed object sequence and request the task transition. |
 

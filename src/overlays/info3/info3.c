@@ -984,8 +984,66 @@ void func_800ED48C(Obj *obj) {
 /* NONMATCHING notes: 97/109 words differ with an unsigned initial sentinel check. GCC saves fewer registers for the spawn loop. */
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800ED5AC);
 
-/* NONMATCHING notes: 82/100 words differ with a direct pending-event test. The branch sequence and game-state base register differ. */
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800ED760);
+/* Check whether interaction 0x95 is pending. */
+static inline s16 pending_menu_event(u8 *pending) {
+    s16 active = 0;
+    if (*pending) {
+        active = D_8009BCA9 == 0x95;
+    }
+    return active;
+}
+
+/* Handle interaction 0x95 and wait 200 frames before restoring control. */
+void func_800ED760(Obj *obj) {
+    SPos pos;
+    u8 *pending;
+    /* Keep the request pointer in a2 while setting the preceding control flag. */
+    register u8 *request __asm__("$6");
+    Obj *text;
+
+    switch (obj->unk6) {
+    case 0:
+        pending = (u8 *)&D_8009BCA0 + 8;
+        if (pending_menu_event(pending)) {
+            pos.x = 144;
+            pos.y = 64;
+            D_800A539D = 2;
+            D_800A539E = 0;
+            request = pending;
+            pending--;
+            *pending = 1;
+            D_8009BCAA = 1;
+            *request = 0;
+            D_800A5398.unk90 = func_800307AC(6, 0, &pos);
+            obj->unk6++;
+        } else {
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    case 1:
+        text = D_800A5398.unk90;
+        if (text->unk4 == 2) {
+            text->unk4 = 3;
+            func_8001E31C(0x7D, 0);
+            obj->unk8 = 200;
+            obj->unk6 = 9;
+        }
+        break;
+    case 9:
+        if (--obj->unk8 <= 0) {
+            D_8009BCAA = 0;
+            D_8009BCA7 = 0;
+            D_800A5444 = 0;
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
 
 /* Event sub-state: once game-state byte 2 is set, lock the game for 200
    frames (probably a cutscene) with func_8001E31C(0x4F, 0); then unlock and
@@ -1118,8 +1176,6 @@ void func_800EDD58(Obj *obj) {
     obj->unk5 = next;
     obj->unk6 = 0;
 }
-
-void func_800ED760(Obj *);
 
 /* Select the menu update, including the timed event that locks player control. */
 void func_800EDDBC(Obj *obj) {
