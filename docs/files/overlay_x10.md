@@ -8,6 +8,10 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 
 | Function | What it does |
 |---|---|
+| `func_80126E98` | Handle contact and dialogue triggers, then release the player when the dialogue ends. |
+| `func_80127128` | Start dialogue on contact or set a timer between dialogues 23 and 24. |
+| `func_8012741C` | Move the player through the dialogue sequence and request a stage transition. |
+| `func_8012787C` | Initialize the event object and dispatch its four phases. |
 | `func_80128098` | Raise the sprite and check for a nearby target every fourth tick. |
 | `func_80128368` | Raise the sprite for eight frames and test for contact before advancing. |
 | `func_80129984` | Launch the object, slow its slide after landing and restore its active state. |
@@ -230,6 +234,8 @@ The former split at `func_8012E0A4` interrupted the state dispatch in
 with `python3 tools/sync_overlay_src.py x10`.
 
 ## Remaining register and branch differences
+
+`func_8012668C` differs in 44/515 words across the two jump setups. The compiler schedules the horizontal and vertical velocity calculations around the phase increments differently.
 
 `func_8011FA14` differs in the last state test. Ordinary locals swap two registers (2/154 words), and binding the case constant causes a reload (1/154). `func_801205F4` differs in the frame size, table value extension and selection of the contact side (28/71). `func_80120ECC` reads the state before the starting height (2/195).
 
