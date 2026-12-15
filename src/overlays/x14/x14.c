@@ -149,11 +149,55 @@ void func_80116210(Obj *obj) {
     }
 }
 
+/* NONMATCHING notes: GCC fills the allocation branch delay slot, shifting the following stores (22/30 words differ). */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_801163EC);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80116464);
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011662C);
+extern void *D_801293B8;
+
+/* Move the sprite horizontally until the timer expires, pausing during events. */
+void func_8011662C(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unk1E = 1;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        obj->unkF = 0;
+        obj->unkA = 0;
+        obj->unkD = 128;
+        obj->unk3C = D_1F8002C8[5];
+        obj->unk20 = 40;
+        obj->unk80 = 256;
+        if (obj->unk2E) {
+            obj->unk80 = -256;
+        }
+        {
+            void *animation = D_801293B8;
+
+            *(s16 *)&obj->unkAC = 0;
+            obj->unk24 = animation;
+        }
+        func_800229FC(obj);
+        break;
+    case 1:
+        if (!D_8009BCAA) {
+            obj->x.w += obj->unk80 << 8;
+            func_80022A50(obj);
+            if (--obj->unk20 == -1) {
+                obj->unk4++;
+            }
+        }
+        func_80022E44(obj);
+        break;
+    case 2:
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 /* NONMATCHING notes: GCC fills the allocation branch delay slot and shifts the remaining stores (20/26 words differ). */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80116778);
@@ -400,8 +444,28 @@ void func_80118960(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_801189F4);
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80118C64);
+/* Pull the other object closer until it is within 16 units. */
+s32 func_80118C64(Obj *obj, Obj *other) {
+    s32 dx = other->unk40->h.i - obj->unk40->h.i;
+    s32 dy = other->y.h.i - obj->y.h.i;
+    s32 angle;
 
+    if (SquareRoot0(dx * dx + dy * dy) <= 16) {
+        return 1;
+    }
+    obj->unk38 = func_80023168(dx, dy) & 0xFF;
+    angle = (obj->unk38 + 128) & 0xFF;
+    dy = obj->unk80 * D_8007D788[angle] >> 12;
+    dx = obj->unk80 * D_8007DB88[angle] >> 12;
+    other->unk40->w += dx << 8;
+    other->y.w += dy << 8;
+    if ((obj->unk80 -= 32) < 512) {
+        obj->unk80 = 512;
+    }
+    return 0;
+}
+
+/* NONMATCHING notes: 9/67 words differ in angle registers and rotation load scheduling. */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80118D9C);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80118EA8);
@@ -457,9 +521,78 @@ void func_80119FEC(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011A0C8);
+/* Rotate the local offset and add the parent's position. */
+static inline void x14UpdateOffset(Obj *obj) {
+    Obj *parent = obj->unk90;
+    GteSVec offset;
+    GteMatrix *matrix = (GteMatrix *)obj->pad48;
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011A22C);
+    func_80024AEC(&D_1F800000);
+    offset.x = obj->unk30 >> 16;
+    offset.y = obj->unk34 >> 16;
+    offset.z = obj->unk38 >> 16;
+    MulMatrix0(parent->pad48, &D_1F800000, matrix);
+    ApplyRotMatrix(&offset, matrix->t);
+    matrix->t[0] += parent->x.h.i;
+    matrix->t[1] += parent->y.h.i;
+    matrix->t[2] += parent->z.h.i;
+    obj->x.h.i = matrix->t[0];
+    obj->y.h.i = matrix->t[1];
+    obj->z.h.i = matrix->t[2];
+    func_80022E44(obj);
+}
+
+/* Set the smaller bounds and follow the parent at a rotated offset. */
+void func_8011A0C8(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unkA = 16;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        *(s32 *)((u8 *)obj + 0xA0) = 0;
+        obj->unk6C = 6;
+        obj->unk6E = 12;
+        obj->unk70 = 6;
+        obj->unk72 = 12;
+        break;
+    case 1:
+        x14UpdateOffset(obj);
+        break;
+    case 2:
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
+
+/* Set the larger bounds and follow the parent at a rotated offset. */
+void func_8011A22C(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        obj->unkA = 0;
+        obj->unk24 = NULL;
+        obj->unk6C = 10;
+        obj->unk6E = 20;
+        obj->unk70 = 10;
+        obj->unk72 = 20;
+        break;
+    case 1:
+        x14UpdateOffset(obj);
+        break;
+    case 2:
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011A38C);
 
@@ -531,7 +664,41 @@ INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011BCE0);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011BD20);
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011BDA4);
+/* Apply the area-specific contact reaction and reset the second object. */
+void func_8011BDA4(Obj *obj, Obj *other) {
+    if (obj->unkAC != 2 && !(obj->unk0 & 2) &&
+        (s16)func_80050FE0((u8 *)obj, (u8 *)other) && D_1F8001A4 == 0) {
+        if (D_8009BCCA == 7) {
+            s32 otherX, x;
+
+            obj->unk0 = 2;
+            otherX = other->unk40->h.i;
+            x = obj->unk40->h.i;
+            obj->unk4 = 2;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            obj->unk2E = x < otherX;
+            func_800505B0((u8 *)obj, 1);
+        } else {
+            if (obj->unk40->h.i > other->unk40->h.i) {
+                obj->unk2E = 1;
+                obj->unk7C = 512;
+            } else {
+                obj->unk2E = 0;
+                obj->unk7C = -512;
+            }
+            D_8009B698[9] = 10;
+            obj->unk4 = 6;
+            obj->unk5 = 7;
+            obj->unk6 = 0;
+        }
+        other->unk0 = 2;
+        other->unk4 = 2;
+        other->unk5 = 0;
+        other->unk6 = 0;
+        D_1F80019E = 0;
+    }
+}
 
 s32 func_80050BBC(u8 *, u8 *);
 void func_800322A4(u8, s32, s32, s32);
@@ -664,6 +831,7 @@ void func_8011C384(Obj *obj, Obj *other) {
     }
 }
 
+/* NONMATCHING notes: 2/105 words differ in the register used to test the second object's flags in case 2. */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011C47C);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011C620);
@@ -825,7 +993,45 @@ INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011F97C);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011FA04);
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011FF98);
+extern s16 D_801258F4[];
+
+/* Spawn three objects with the selected facing, offsets and initial speeds. */
+void func_8011FF98(Obj *parent, s32 flags) {
+    s32 offset, facing, i;
+
+    if ((flags & 3) == 2) {
+        offset = -36;
+        facing = 1;
+    } else {
+        offset = 36;
+        facing = 0;
+    }
+    for (i = 0; i < 3; i++) {
+        Obj *obj = func_80018354();
+
+        if (obj) {
+            obj->unk0 = 2;
+            obj->unk2 = 0x46;
+            obj->unk3 = i + 1;
+            obj->unk2E = facing;
+            obj->unk80 = D_801258F4[i * 2];
+            if ((flags & 3) == 1) {
+                obj->unk80 = -obj->unk80;
+            }
+            obj->unk82 = D_801258F4[i * 2 + 1];
+            if (!(flags & 4)) {
+                obj->x.h.i = parent->x.h.i + offset;
+                obj->unkC = 0;
+            } else {
+                obj->unk82 -= 512;
+                obj->unkC = 1;
+                obj->x.h.i = parent->x.h.i;
+            }
+            obj->y.h.i = parent->y.h.i;
+            obj->z.h.i = parent->z.h.i;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_801200E4);
 
@@ -845,7 +1051,30 @@ INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80120AB0);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80120AC8);
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80120BA0);
+/* Spawn six type 0x47 objects with the parent's appearance and position. */
+void func_80120BA0(Obj *parent, u8 subtype) {
+    s32 i;
+
+    for (i = 0; i < 6; i++) {
+        Obj *child = func_80018354();
+
+        if (child) {
+            child->unk0 = 2;
+            child->unk2 = 0x47;
+            child->unk3 = subtype;
+            child->unkC = i + 1;
+            child->unk4 = 2;
+            child->unkA = parent->unkA;
+            child->unk1E = parent->unk1E;
+            child->unkD = parent->unkD;
+            child->unk3C = parent->unk3C;
+            child->unkF = parent->unkF;
+            child->x.w = parent->x.h.i << 16;
+            child->y.w = parent->y.h.i << 16;
+            child->z.w = parent->z.h.i << 16;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80120C90);
 

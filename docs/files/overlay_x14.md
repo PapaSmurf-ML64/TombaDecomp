@@ -34,6 +34,13 @@ Area overlay. Its own code is in `src/overlays/x14/x14.c`; the code shared by al
 | `func_8011CA00` | Clamp the active coordinate or check ahead and then below the object. |
 | `func_80123C60` | Clamp the active coordinate or probe eight units ahead using the sign of the X velocity. |
 | `func_80123D14` | Choose a random table entry inside the 64- or 128-unit camera bounds and return zero outside both. |
+| `func_8011662C` | Move the sprite horizontally and count down while the event lock is clear. |
+| `func_80118C64` | Move the second object toward the first until it is within 16 units. |
+| `func_8011A0C8` | Set 6/12 bounds and update the object at a rotated offset from its parent. |
+| `func_8011A22C` | Set 10/20 bounds and update the object at a rotated offset from its parent. |
+| `func_8011BDA4` | Choose the contact reaction by area, then reset the second object. |
+| `func_8011FF98` | Spawn three type 0x46 objects using the paired speed table and direction flags. |
+| `func_80120BA0` | Spawn six type 0x47 objects with the parent's appearance and position. |
 
 All other functions in this file are still `INCLUDE_ASM`.
 
@@ -82,3 +89,11 @@ delay slot. The second label in each row is internal to the routine.
 | `func_8011D41C` | `func_8011D4F4` |
 | `func_801212D4` | `func_8012137C` |
 | `func_8012212C` | `func_80122258` |
+
+## Remaining differences
+
+| Routine | Words different | Detail |
+|---|---|---|
+| `func_801163EC` | 22/30 | GCC fills the delay slot after the allocation check. |
+| `func_80118D9C` | 9/67 | Angle registers and the rotation load differ. |
+| `func_8011C47C` | 2/105 | The case 2 check uses a different register for the second object’s flags. |
