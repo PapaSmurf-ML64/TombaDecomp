@@ -5,13 +5,13 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 ## Decompilation progress
 
 <!-- STATUS-BEGIN -->
-![Code matched](https://img.shields.io/badge/code-23.98%25-blue) ![Functions matched](https://img.shields.io/badge/functions-1602%2F3442-blue)
+![Code matched](https://img.shields.io/badge/code-24.11%25-blue) ![Functions matched](https://img.shields.io/badge/functions-1604%2F3442-blue)
 
 | Scope | Matched code | Bytes matched | Functions matched |
 |---|---|---:|---:|
-| **Overall** | `█████░░░░░░░░░░░░░░░` 23.98% | 380,196 / 1,585,652 | 1,602 / 3,442 |
-| **Main executable** | `███████░░░░░░░░░░░░░` 35.16% | 99,348 / 282,564 | 515 / 737 |
-| **Overlays** | `████░░░░░░░░░░░░░░░░` 21.55% | 280,848 / 1,303,088 | 1,087 / 2,705 |
+| **Overall** | `█████░░░░░░░░░░░░░░░` 24.11% | 382,244 / 1,585,652 | 1,604 / 3,442 |
+| **Main executable** | `███████░░░░░░░░░░░░░` 35.23% | 99,536 / 282,564 | 516 / 737 |
+| **Overlays** | `████░░░░░░░░░░░░░░░░` 21.70% | 282,708 / 1,303,088 | 1,088 / 2,705 |
 
 Progress measures matched game-code bytes. PsyQ 3.7 library code (~112 KB from 0x8005B38C) is excluded, and shared area-overlay code counts once.
 
@@ -23,7 +23,7 @@ All 25 configured overlay images rebuild byte-identically.
 |---|---|---:|---:|
 | `src/main_8004117C.c` | `███░░░░░░░░░░░░░░░░░` 15.46% | 80 / 179 | 78,556 |
 | `src/main_80022C08.c` | `████░░░░░░░░░░░░░░░░` 18.23% | 51 / 97 | 29,092 |
-| `src/main_8001A774.c` | `████████░░░░░░░░░░░░` 40.09% | 94 / 120 | 20,332 |
+| `src/main_8001A774.c` | `████████░░░░░░░░░░░░` 40.65% | 95 / 120 | 20,144 |
 | `src/main_80033964.c` | `█████░░░░░░░░░░░░░░░` 24.51% | 40 / 58 | 24,540 |
 | `src/main_8002EBC4.c` | `█████████████░░░░░░░` 63.53% | 30 / 35 | 5,736 |
 | `src/main_80016A18.c` | `████████████░░░░░░░░` 59.64% | 68 / 78 | 6,340 |
@@ -57,7 +57,7 @@ All 25 configured overlay images rebuild byte-identically.
 | `dspsub2` | `███████░░░░░░░░░░░░░` 36.37% | 21 / 29 | 12,380 |
 | `x18_event` | `████████████████████` 100.00% | 25 / 25 | 0 |
 | `x11_event` | `████████████████████` 100.00% | 22 / 22 | 0 |
-| `x02_spawn` | `██░░░░░░░░░░░░░░░░░░` 9.40% | 5 / 7 | 9,176 |
+| `x02_spawn` | `██████░░░░░░░░░░░░░░` 27.76% | 6 / 7 | 7,316 |
 | `optsub00` | `████████████████████` 100.00% | 27 / 27 | 0 |
 | `x17_event` | `████████████████████` 100.00% | 19 / 19 | 0 |
 | `x02_sprite` | `█████████████░░░░░░░` 63.34% | 9 / 10 | 2,528 |

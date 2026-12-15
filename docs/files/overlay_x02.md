@@ -45,6 +45,7 @@ come from [x00_common.c](overlay_common.md).
 | `func_80118680` | Assign the subtype timer and update the moving object. |
 | `func_801187FC` | Copy the area color to both buffers and advance the fade in steps of eight. |
 | `func_80118D6C` | Spawn up to three object groups and adjust their heights from progress flags. |
+| `func_8011B0D0` | Sequence four messages, two actor jumps and the player exit when `D_8009C35F` reaches 6. |
 
 The first group in `func_80118D6C` uses the subtype present at allocation
 to select the active byte before copying the subtype from the spawn record.
