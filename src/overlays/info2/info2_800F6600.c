@@ -499,11 +499,90 @@ void func_800F869C(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F6600", func_800F8974);
+extern u8 D_8009C141;
+extern u8 D_8009C24F, D_8009C293, D_8009C253, D_8009C305, D_8009C25B, D_8009C32F;
+
+/* Probably: idle step of the task. Picks the next step (unk5) from the
+   pending event flags, clearing each one it takes; later flags override
+   earlier ones. Some flags are read through the game state (offsets
+   0x5B1, 0x5B4, 0x5BA, 0x66C, 0x68E) so their address is loaded once. */
+void func_800F8974(Obj *obj) {
+    if (D_8009C141 == 0) {
+        obj->unk5 = 9;
+        obj->unk6 = 0;
+    }
+    if (D_800A5403 == 1) {
+        if (D_8009C24F != 0) {
+            D_8009C24F = 0;
+            obj->unk5 = 1;
+            obj->unk6 = 0;
+        }
+        if (D_8009C293 != 0) {
+            D_8009C293 = 0;
+            obj->unk5 = 8;
+            obj->unk6 = 0;
+        }
+    }
+    if (D_800A5403 == 3) {
+        if (((u8 *)&D_8009BCA0)[0x5B1] == 0) {
+            ((u8 *)&D_8009BCA0)[0x5B1] = 1;
+            obj->unk5 = 2;
+            obj->unk6 = 0;
+        }
+        if (D_8009C253 != 0) {
+            D_8009C253 = 0;
+            obj->unk5 = 2;
+            obj->unk6 = 0;
+        }
+    }
+    if (((u8 *)&D_8009BCA0)[0x66C] != 0) {
+        ((u8 *)&D_8009BCA0)[0x66C] = 0;
+        if (D_8009C305 == 1) {
+            D_8009C305++;
+            D_8009C141 = 2;
+        }
+        obj->unk5 = 10;
+        obj->unk6 = 0;
+    }
+    if (D_800A5403 == 0) {
+        if (((u8 *)&D_8009BCA0)[0x5B4] != 0) {
+            ((u8 *)&D_8009BCA0)[0x5B4] = 0;
+            if (D_8009C13D == 2) {
+                obj->unk5 = 6;
+                obj->unk6 = 1;
+            } else {
+                obj->unk5 = 3;
+                obj->unk6 = 0;
+            }
+        }
+        if (((u8 *)&D_8009BCA0)[0x5BA] != 0) {
+            ((u8 *)&D_8009BCA0)[0x5BA] = 0;
+            obj->unk5 = 5;
+            obj->unk6 = 0;
+        }
+        if (D_8009C25B != 0) {
+            D_8009C25B = 0;
+            obj->unk5 = 4;
+            obj->unk6 = 0;
+        }
+        if (D_8009C13D == 1 && D_8009C268 != 0 && D_8009C26C != 0) {
+            obj->unk5 = 6;
+            obj->unk6 = 0;
+        }
+        if (((u8 *)&D_8009BCA0)[0x68E] != 0) {
+            ((u8 *)&D_8009BCA0)[0x68E] = 0;
+            obj->unk5 = 0xB;
+            obj->unk6 = 0;
+        }
+        if (D_8009C32F != 0) {
+            D_8009C32F = 0;
+            obj->unk5 = 0xC;
+            obj->unk6 = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F6600", func_800F8BDC);
-
-extern u8 D_8009C141;
 
 /* Waits until D_8009C141 is clear and game-state byte 2 is set, then calls
    func_8001E220(0x35, 0, 0) (probably plays a sound); then resets. */

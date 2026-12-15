@@ -98,7 +98,71 @@ void func_800F4334(Obj *obj);
  * The text boundary is provisional: the file starts after func_800F3F70, at or
  * before func_800F4FE0. */
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F4FE0", func_800F4FE0);
+extern u8 D_8009C332, D_8009C1A3, D_8009C367, D_8009C15E, D_8009C113;
+
+/* Probably: spawn the helper object (kind 3/n) for variant unkBA, with n
+   and the follow-up step chosen by progress flags; as func_800F0C88.
+   Returns the number spawned. */
+s16 func_800F4FE0(Obj *obj) {
+    SPos pos;
+    s16 count;
+
+    pos = *(SPos *)&obj->x;
+    count = 0;
+    switch (obj->unkBA) {
+    case 0:
+        obj->unk90 = func_800307AC(3, 9, &pos);
+        count++;
+        break;
+    case 1:
+        obj->unk90 = func_800307AC(3, 10, &pos);
+        count++;
+        break;
+    case 2:
+        obj->unk90 = func_800307AC(3, 11, &pos);
+        count++;
+        break;
+    case 3:
+        if (D_8009C332 == 4) {
+            if (D_8009C1A3 != 0xFF && D_8009C367 == 0) {
+                obj->unk90 = func_800307AC(3, 5, &pos);
+                obj->unk6 = 7;
+                D_8009C367 = 1;
+            } else {
+                obj->unk90 = func_800307AC(3, 6, &pos);
+            }
+        } else if (D_8009C1A3 == 0xFF) {
+            obj->unk90 = func_800307AC(3, 6, &pos);
+        } else if (D_8009C1A3 != 0) {
+            obj->unk90 = func_800307AC(3, 4, &pos);
+        } else {
+            obj->unk90 = func_800307AC(3, 3, &pos);
+            obj->unk6 = 4;
+        }
+        count++;
+        break;
+    case 4:
+        if (D_8009C15E == 0xFF) {
+            obj->unk90 = func_800307AC(3, 2, &pos);
+        } else {
+            obj->unk90 = func_800307AC(3, 0, &pos);
+            *(s16 *)((u8 *)obj + 0xAC) = 0x52;
+            obj->unk6 = 2;
+        }
+        count++;
+        break;
+    case 5:
+        if (D_8009C113 != 0xFF) {
+            obj->unk90 = func_800307AC(3, 0xC, &pos);
+            obj->unk6 = 9;
+        } else {
+            obj->unk90 = func_800307AC(3, 0xD, &pos);
+        }
+        count++;
+        break;
+    }
+    return count;
+}
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F4FE0", func_800F51D4);
 

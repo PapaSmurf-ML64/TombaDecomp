@@ -169,7 +169,64 @@ void func_800FAC34(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800FA758", func_800FAD6C);
+extern Obj *D_8009E660;
+
+/* Probably: scripted scene with the speaker D_8009E660, by step unk6:
+   0 = start the talk and spawn the helper (kind 2/1); 1 = when it reaches
+   state 2, spawn the next one (kind 2/2); 2 = when that one reaches state
+   2, play sound 0x3E; 3 = restore player control. The original copies the
+   position before loading the speaker pointer, so that first copy reads a
+   stale register; this C keeps that order. */
+void func_800FAD6C(Obj *obj) {
+    Obj *speaker;
+    SPos pos;
+    Obj *helper;
+
+    pos = *(SPos *)&speaker->x;
+    speaker = D_8009E660;
+    switch (obj->unk6) {
+    case 0:
+        speaker->unk5 = 2;
+        speaker->unk6 = 0;
+        D_800A539D = 2;
+        D_800A539E = 0;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        speaker->unk90 = func_800307AC(2, 1, &pos);
+        func_800F1D50(speaker, 8, 0);
+        obj->unk6++;
+        break;
+    case 1:
+        if (speaker->unk90->unk4 == 2) {
+            speaker->unk90->unk4 = 3;
+            pos = *(SPos *)&speaker->x;
+            speaker->unk90 = func_800307AC(2, 2, &pos);
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        helper = speaker->unk90;
+        if (helper->unk4 == 2) {
+            helper->unk4 = 3;
+            func_8001E220(0x3E, 0, 1);
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        func_800F1D50(speaker, 0, 0);
+        speaker->unk5 = 0;
+        speaker->unk6 = 0;
+        D_8009BCA7 = 0;
+        D_8009BCA6 = 0;
+        D_8009BCAA = 0;
+        D_800A5444 = 0;
+        D_800A539D = 1;
+        D_800A539E = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+}
 
 extern u8 D_8009C30F;
 extern u8 D_8009C310;
@@ -557,7 +614,66 @@ void func_800FC524(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800FA758", func_800FC688);
+/* Probably: scripted scene by step unk6 around a helper object. The
+   original never sets `actor` (nor `pos` before step 2): both are left
+   over from the caller, so this C leaves them uninitialized too. */
+void func_800FC688(Obj *obj) {
+    Obj *actor;
+    SPos pos;
+    Obj *helper;
+
+    switch (obj->unk6) {
+    case 0:
+        pos = *(SPos *)&actor->x;
+        actor->unk90 = func_800307AC(2, 7, &pos);
+        func_800F2E2C(actor, 8, 0);
+        obj->unk6++;
+        D_800A539D = 2;
+        D_800A539E = 0;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        break;
+    case 1:
+        helper = actor->unk90;
+        if (helper->unk4 == 2) {
+            helper->unk4 = 3;
+            actor->unk2E = 1;
+            func_800F2E2C(actor, 8, 0);
+            obj->unk8 = 0x3C;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        if (--obj->unk8 <= 0) {
+            actor->unk90 = func_800307AC(2, 8, &pos);
+            actor->unk2E = 3;
+            func_800F2E2C(actor, 8, 0);
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        helper = actor->unk90;
+        if (helper->unk4 == 2) {
+            helper->unk4 = 3;
+            func_80029788(0x3E, 1, 1);
+            func_800F2E2C(actor, 0, 0);
+            obj->unk6++;
+            func_8001E31C(0x62, 1);
+        }
+        break;
+    case 4:
+        D_8009BCA7 = 0;
+        D_8009BCA6 = 0;
+        D_8009BCAA = 0;
+        D_800A5444 = 0;
+        D_800A539C = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+}
 
 extern u8 D_8009C30E;
 extern u8 D_8009C313;
@@ -820,7 +936,89 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800FA758", func_800FCF24);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800FA758", func_800FD410);
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800FA758", func_800FD848);
+extern Obj *D_8009E650;
+extern Obj *D_800A5428;
+extern u8 D_8009C33F, D_8009C15E, D_8009C337;
+void func_800F4590(Obj *obj, s32 mode, s32 arg);
+void func_800FD410(Obj *obj);
+
+/* Probably: event task with the speaker D_8009E650, by step unk5:
+   0 = wait for flag C33F (from events 30 and 31 while C15E is set, go to
+   1) or for C337 (go to 4); 1 = start the talk facing the player and spawn
+   the helper (kind 3/1) into D_800A5428; 2 = when it reaches state 2, play
+   cue 0x52 and event 0x37 twice, then wait 200 updates; 3 = face the
+   player and restore control; 4 = func_800FD410. */
+void func_800FD848(Obj *obj) {
+    Obj *speaker = D_8009E650;
+    SPos pos;
+    s16 dir;
+
+    switch (obj->unk5) {
+    case 0:
+        if (D_8009C33F != 0) {
+            if ((u32)(D_8009BCA9 - 30) < 2 && D_8009C15E != 0xFF) {
+                obj->unk5 = 1;
+            }
+            D_8009C33F = 0;
+            D_8009BCA8 = 0;
+        } else if (D_8009C1BE != 0xFF && D_8009C337 != 0) {
+            obj->unk5 = 4;
+        }
+        break;
+    case 1:
+        pos = *(SPos *)&D_800A5398.x;
+        dir = 3;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        D_800A539C = 4;
+        D_800A539D = 3;
+        D_800A539E = 0;
+        speaker->unk5 = 2;
+        speaker->unk6 = 0;
+        if (D_800A53AE < speaker->y.h.i) {
+            dir = 1;
+        }
+        speaker->unk2E = dir;
+        func_800F4590(speaker, 8, 0);
+        D_800A5428 = func_800307AC(3, 1, &pos);
+        obj->unk5++;
+        break;
+    case 2:
+        if (D_800A5428->unk4 == 2) {
+            D_800A5428->unk4 = 3;
+            func_8001E31C(0x52, 1);
+            func_80029788(0x37, 1, 1);
+            func_80029788(0x37, 1, 1);
+            obj->unk8 = 200;
+            obj->unk5++;
+        }
+        break;
+    case 3:
+        if (--obj->unk8 <= 0) {
+            dir = 3;
+            if (D_800A53AE < speaker->y.h.i) {
+                dir = 1;
+            }
+            speaker->unk2E = dir;
+            func_800F4590(speaker, 0, 0);
+            D_8009BCA8 = 0;
+            D_8009BCAA = 0;
+            D_8009BCA7 = 0;
+            D_800A5444 = 0;
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            speaker->unk4 = 1;
+            speaker->unk5 = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    case 4:
+        func_800FD410(obj);
+        break;
+    }
+}
 
 /* Probably a menu-task step: set the task state byte to 3. */
 void func_800FDB1C(u8 *task) {
