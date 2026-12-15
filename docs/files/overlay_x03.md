@@ -6,6 +6,10 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_8012B35C` | Choose dialogue for trigger 41 and run its movement and player release sequence. |
+| `func_8012BCCC` | Move the player with the falling actor and pause after landing. |
+| `func_8012BF60` | Face the player on contact and wait for message 5 to finish. |
+| `func_8012C110` | Advance on event state 3 or show message 6 and release the player. |
 | `func_80129EAC` | Face the player, choose dialogue and run the jump sequence for event 0x7D. |
 | `func_8012A9BC` | Select a dialogue route, move the jumping trigger and release the player. |
 | `func_8012B0AC` | Initialize trigger bounds and animation and retire completed triggers. |
