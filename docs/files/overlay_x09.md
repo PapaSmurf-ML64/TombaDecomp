@@ -8,6 +8,7 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_8011A01C` | Load subtype bounds, save the initial position and update the object's range. | matched |
 | `func_8011B65C` | Wait for the trigger, start or stop the event music by play time, then lock player control for a while. | matched |
 | `func_8011B7E4` | Rotate, rise or wait according to one of six motion modes. | matched |
+| `func_8011B91C` | Event controller: set up unless already done, run the event steps or copy the parent's state, wake six parts, then rotate. | matched |
 | `func_8011BC94` | Run a timed transition and activate two linked objects at full scale. | matched |
 | `func_8011BE24` | Start the stage 14 area 5 transition on player contact. | matched |
 | `func_8011C0D4` | Animate the linked parts and dispatch the main object's transition. | matched |

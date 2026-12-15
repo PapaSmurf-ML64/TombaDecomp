@@ -82,7 +82,82 @@ void func_8011B7E4(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011B91C);
+extern u8 D_8009C49E;
+extern u8 D_8012A5C4[];
+void func_8011B328(Obj *obj);
+/* Event controller: set up unless done, run the event steps (or follow the parent), spawn and wake six parts, then rotate. */
+void func_8011B91C(Obj *obj) {
+    SPos pos;
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        if (D_8009C49E) {
+            obj->unk4 = 3;
+            break;
+        }
+        obj->unk4 = state + 1;
+        obj->unkA = 19;
+        obj->unk74 = 0xC00;
+        obj->unk76 = 0xC00;
+        obj->unk78 = 0xC00;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        obj->unk69 = 0;
+        obj->unk20 = 32;
+        if (obj->unkC == 0) {
+            obj->unk6C = 18;
+            obj->unk6E = 36;
+            obj->unk70 = 36;
+            obj->unk72 = 36;
+        } else {
+            obj->unk0 = 2;
+        }
+        break;
+    case 1:
+        func_80022E44(obj);
+        if (obj->unkC == 0) {
+            func_8011B328(obj);
+            func_8011B65C(obj);
+            obj->unk69 = 0;
+        } else {
+            obj->unk4 = obj->unk90->unk4;
+            obj->unk5 = obj->unk90->unk5;
+            obj->unk6 = obj->unk90->unk6;
+        }
+        break;
+    case 2:
+        func_80022E44(obj);
+        switch (obj->unk5) {
+        case 0:
+            if (obj->unkC == 0) {
+                pos.x = obj->unk40->h.i;
+                pos.y = obj->y.h.i - 0x20;
+                pos.z = obj->unk44->h.i;
+                func_80042104(D_8012A5C4, (s16 *)&pos, 0, -0x400, (u8 *)obj);
+                (*(Obj **)((u8 *)obj + 0xB4))->unk4 = 2;
+                (*(Obj **)((u8 *)obj + 0xB8))->unk4 = 2;
+                (*(Obj **)((u8 *)obj + 0xBC))->unk4 = 2;
+                (*(Obj **)((u8 *)obj + 0xC0))->unk4 = 2;
+                (*(Obj **)((u8 *)obj + 0xC4))->unk4 = 2;
+                (*(Obj **)((u8 *)obj + 0xC8))->unk4 = 2;
+            }
+            obj->unk5++;
+            break;
+        case 1:
+            func_8011B7E4(obj);
+            break;
+        case 2:
+            obj->unk4 = 3;
+            break;
+        }
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 
 /* Check player overlap while the event is active and the player can interact. */
@@ -1028,6 +1103,7 @@ void func_80121070(Obj *obj) {
     }
 }
 
+/* NONMATCHING notes: idle, random wait and fall state; best C is 10/156 words off: only the two registers in the camera-distance test are swapped (the original loads the object x into v1 before the camera x), and no operand order, cast or temporary changed that. */
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_801211A0);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_80121410);
