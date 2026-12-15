@@ -121,7 +121,111 @@ void func_800EBE5C(u8 layer, u32 *buf) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800EBE5C", func_800EC588);
+extern Obj **D_1F80021C;
+extern s16 D_1F800246;
+
+/* The shift keeps the stack base first in the address calculation.
+   The swap uses normal indexing to get the opposite order. */
+#define ORDER_ENTRY(n) (*(Obj **)((u32)list + ((n) << 2)))
+
+/* Sort eligible actors by descending Y and place each child one layer above its parent. */
+void func_800EC588(void) {
+    /* The final pass relies on a null slot after the actors. */
+    Obj *list[64];
+    Obj **slot, **first;
+    Obj *obj;
+    Obj *temp;
+    s16 count, left;
+    s16 i, j, best;
+    s16 y, candidate;
+
+    for (i = 0; i < 64; i++) {
+        ORDER_ENTRY(i) = NULL;
+    }
+    i = 0;
+    count = D_1F800246;
+    left = count;
+    first = D_1F80021C;
+    while (left) {
+        Obj *item = *first++;
+
+        left--;
+        if (item->unk2 != 0x30 && item->unk2 != 0x2D && item->unk2 != 0x2E) {
+            count--;
+        } else if (item->unkE) {
+            switch (item->unkE) {
+            case 1:
+                item->unkF = -12;
+                break;
+            case 2:
+                item->unkF = 12;
+                break;
+            }
+            count--;
+        } else {
+            ORDER_ENTRY(i++) = item;
+        }
+    }
+    left = D_1F80024A;
+    slot = (Obj **)D_1F800220;
+    count += left;
+    while (left) {
+        obj = *slot++;
+        left--;
+        if (obj->unk2 != 0x1D) {
+            count--;
+        } else if (obj->unkE) {
+            switch (obj->unkE) {
+            /* The original switch keeps the zero case despite the guard. */
+            case 0:
+                break;
+            case 1:
+                obj->unkF = -12;
+                break;
+            case 2:
+                obj->unkF = 12;
+                break;
+            }
+            count--;
+        } else {
+            ORDER_ENTRY(i++) = obj;
+        }
+    }
+    if (D_8009C618 != 3) {
+        count++;
+        ORDER_ENTRY(i) = &D_800A5398;
+    }
+    for (j = 0; j < count; j++) {
+        best = j;
+        y = ORDER_ENTRY(j)->y.h.i;
+        for (i = j; i < count; i++) {
+            Obj *item = ORDER_ENTRY(i);
+
+            candidate = item->y.h.i;
+            /* Candidate first keeps the height load before the comparison setup. */
+            if (candidate > y) {
+                best = i;
+                y = candidate;
+            }
+        }
+        temp = list[j];
+        list[j] = list[best];
+        list[best] = temp;
+    }
+    for (i = 0; ORDER_ENTRY(i); i++) {
+        Obj *item = ORDER_ENTRY(i);
+
+        item->unkF = i - 10;
+        if (item->unk94) {
+            item->unk94->unkF = i - 9;
+        }
+    }
+    if (D_8009C618 == 3) {
+        D_800A5398.unkF = -12;
+    }
+}
+
+#undef ORDER_ENTRY
 
 /* Build ten rows of twelve map indices from the current scroll position. */
 void func_800EC8A4(Obj *obj) {
@@ -303,8 +407,6 @@ void func_800ECC88(Obj *player, Obj *obj) {
 extern u8 D_1F8001A5, D_800A5401;
 extern s16 *D_800A53BC;
 extern s16 D_800FDBDC[][4];
-extern Obj **D_1F80021C;
-extern s16 D_1F800246;
 
 /* Refresh area bounds and test the player against qualifying active objects. */
 void func_800ECEEC(void) {
