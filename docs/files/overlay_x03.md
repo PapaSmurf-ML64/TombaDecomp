@@ -6,6 +6,9 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80129EAC` | Face the player, choose dialogue and run the jump sequence for event 0x7D. |
+| `func_8012A9BC` | Select a dialogue route, move the jumping trigger and release the player. |
+| `func_8012B0AC` | Initialize trigger bounds and animation and retire completed triggers. |
 | `func_80129010` | Move the player onto the actor and run the timed departure sequence. |
 | `func_8012C5D0` | Initialize the actor and dispatch the current event phase. |
 | `func_8012C868` | Test vertical probes and horizontal movement limits. |

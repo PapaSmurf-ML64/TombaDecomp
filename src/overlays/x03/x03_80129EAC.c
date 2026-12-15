@@ -1,9 +1,204 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_80129EAC", func_80129EAC);
-
 extern SBoxAttr D_80135114[];
+extern u8 D_8009C130, D_8009C36B;
+
+/* The trigger stores a halfword continuation across unkC2 and padC3. */
+#define NEXT_PHASE(obj) (*(u16 *)((u8 *)(obj) + 0xC2))
+
+static inline void advanceJump(Obj *obj) {
+    obj->unk40->w += obj->unk7C * 256;
+    obj->y.w += obj->unk7E * 256;
+    obj->unk7E += 64;
+    func_80043AB0((u8 *)obj, obj->unk40->h.i, obj->y.h.i, (s16)obj->unk2E);
+}
+
+static inline void setEventAnimation(Obj *obj, s32 index) {
+    obj->unk24 = D_80135114[obj->unk3].anims[index];
+    func_80022A24(obj, 0);
+}
+
+/* Face the player, run the dialogue and jump sequence, then restore control. */
+void func_80129EAC(Obj *obj) {
+    SPos pos;
+    s32 progress;
+    s32 ready;
+
+    switch (obj->unk6) {
+    case 0:
+        D_800A5398.unk4 = 5;
+        D_800A5398.unk5 = 0;
+        D_800A5398.unk6 = 0;
+        obj->unk2E = D_800A5398.unk40->h.i < obj->unk40->h.i;
+        D_8009BCA0.unk7 = 1;
+        D_8009BCA0.unkA = 1;
+        obj->unk6++;
+        break;
+    case 1:
+        D_8009BCA0.unk6 = 1;
+        obj->unk6 = 10;
+        break;
+    case 10:
+        progress = D_8009C130;
+        if (progress != 0xFF) {
+            ready = 0;
+            if (D_8009C36B) {
+                /* Read D_8009C130 again through game state to preserve the separate flag check. */
+                ready = ((u8 *)&D_8009BCA0)[0x490] != 0xFF;
+            }
+            if (ready) {
+                pos = *(SPos *)&obj->x;
+                obj->unk90 = func_800307AC(3, 1, &pos);
+                obj->unk6 = 90;
+                NEXT_PHASE(obj) = 70;
+            } else if (!progress) {
+                pos = *(SPos *)&obj->x;
+                obj->unk90 = func_800307AC(3, 0, &pos);
+                obj->unk6 = 90;
+                NEXT_PHASE(obj) = 50;
+            } else {
+                pos = *(SPos *)&obj->x;
+                obj->unk90 = func_800307AC(3, 2, &pos);
+                obj->unk6 = 90;
+                NEXT_PHASE(obj) = 122;
+            }
+        } else {
+            pos = *(SPos *)&obj->x;
+            obj->unk90 = func_800307AC(3, 3, &pos);
+            obj->unk6 = 90;
+            NEXT_PHASE(obj) = 122;
+        }
+        break;
+    case 50:
+        func_8001E220(36, 0, 0);
+        obj->unk6 = 120;
+        NEXT_PHASE(obj) = 251;
+        break;
+    case 51:
+        break;
+    case 70:
+        obj->unk2E ^= 1;
+        obj->unk7C = (obj->unk2E & 1) ? -160 : 160;
+        obj->unk7E = -1536;
+        obj->unk69 = 0;
+        obj->unk6 = 71;
+        setEventAnimation(obj, 1);
+        break;
+    case 71:
+        advanceJump(obj);
+        if (obj->unk7E > 0) {
+            obj->unk6 = 72;
+        }
+        break;
+    case 72:
+        advanceJump(obj);
+        if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i) || obj->unk7E > 1536) {
+            obj->unk6 = 73;
+        }
+        break;
+    case 73:
+        func_8001E31C(36, 0);
+        obj->unk2E ^= 1;
+        setEventAnimation(obj, 4);
+        obj->unk6 = 120;
+        NEXT_PHASE(obj) = 251;
+        break;
+    case 90:
+        setEventAnimation(obj, 5);
+        obj->unk6 = 91;
+        break;
+    case 91:
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            setEventAnimation(obj, 4);
+            obj->unk6 = NEXT_PHASE(obj);
+        }
+        break;
+    case 110:
+        obj->unk20 = 200;
+        obj->unk6 = 111;
+        break;
+    case 111:
+        if (--obj->unk20 == 0) {
+            obj->unk6 = NEXT_PHASE(obj);
+        }
+        break;
+    case 100:
+        D_8009BCA0.unk3D = 4;
+        obj->unk6 = NEXT_PHASE(obj);
+        break;
+    case 101:
+        D_8009BCA0.unk3D = 3;
+        obj->unk6 = NEXT_PHASE(obj);
+        break;
+    case 102:
+        D_8009BCA0.unk3D = 4;
+        obj->unk6 = 104;
+        break;
+    case 103:
+        D_8009BCA0.unk3D = 3;
+        obj->unk6 = 104;
+        break;
+    case 104:
+        if (D_8009BCA0.unk3D != 3 && D_8009BCA0.unk3D != 4) {
+            obj->unk6 = NEXT_PHASE(obj);
+        }
+        break;
+    case 120:
+        obj->unk20 = 200;
+        obj->unk6 = 121;
+        break;
+    case 121:
+        if (--obj->unk20 == 0) {
+            obj->unk6 = 122;
+        }
+        break;
+    case 122:
+        D_8009BCA0.unk7 = 0;
+        D_8009BCA0.unkA = 0;
+        D_8009BCA0.unk6 = 0;
+        D_800A5398.unkB2 = 0;
+        D_800A5398.unk4 = 1;
+        D_800A5398.unk5 = 0;
+        D_800A5398.unk6 = 0;
+        obj->unk68 = 0;
+        switch (NEXT_PHASE(obj)) {
+        case 240:
+            obj->unk6 = 240;
+            break;
+        case 250:
+            obj->unk6 = 250;
+            break;
+        case 252:
+            obj->unk5++;
+            obj->unk6 = 0;
+            break;
+        case 253:
+            obj->unk4 = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            break;
+        case 254:
+            obj->unk4++;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            break;
+        default:
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            break;
+        }
+        break;
+    case 240:
+        obj->unk24 = 0;
+        break;
+    case 250:
+        obj->unk4 = 2;
+        break;
+    }
+}
+
 extern u8 D_800A53A7;
 
 /* Initialize bounds and select the starting animation frame. */
@@ -30,9 +225,6 @@ void func_8012A634(Obj *obj) {
     obj->unk4 = state + 1;
     obj->unkF = layer + 1;
 }
-
-void func_80129EAC(Obj *obj);
-extern u8 D_8009C36B;
 
 /* Test the alternate trigger for event 0x7D. */
 static inline s32 has_event_7d(void) {
@@ -100,9 +292,172 @@ s16 func_8012A98C(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_80129EAC", func_8012A9BC);
+extern SBoxAttr D_80135120[];
 
-void func_8012A9BC(Obj *obj);
+static inline void setTriggerAnimation(Obj *obj, s32 index) {
+    obj->unk24 = D_80135120[obj->unk3].anims[index];
+    func_80022A24(obj, 0);
+}
+
+/* Handle interaction, dialogue, jumping and player release for trigger 40. */
+void func_8012A9BC(Obj *obj) {
+    SPos pos;
+    s32 progress;
+    s32 ready;
+
+    func_80022A50(obj);
+    switch (obj->unk6) {
+    case 0:
+        if (D_8009C1C5 == 0xFF) {
+            obj->unk68 = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            break;
+        }
+        D_800A5398.unk4 = 5;
+        D_800A5398.unk5 = 0;
+        D_800A5398.unk6 = 0;
+        obj->unk2E = obj->unk68 & 1;
+        D_8009BCA0.unk7 = 1;
+        D_8009BCA0.unkA = 1;
+        obj->unk6++;
+        break;
+    case 1:
+        D_8009BCA0.unk6 = 1;
+        obj->unk6 = 10;
+        break;
+    case 10:
+        progress = D_8009C1C5;
+        if (progress != 0xFF) {
+            ready = 0;
+            if (D_8009C430) {
+                /* Read D_8009C1C5 again through game state to preserve the separate flag check. */
+                ready = ((u8 *)&D_8009BCA0)[0x525] != 0xFF;
+            }
+            if (ready) {
+                pos = *(SPos *)&obj->x;
+                obj->unk90 = func_800307AC(4, 1, &pos);
+                obj->unk6 = 90;
+                NEXT_PHASE(obj) = 70;
+            } else if (!progress) {
+                pos = *(SPos *)&obj->x;
+                obj->unk90 = func_800307AC(4, 0, &pos);
+                obj->unk6 = 90;
+                NEXT_PHASE(obj) = 50;
+            } else {
+                pos = *(SPos *)&obj->x;
+                obj->unk90 = func_800307AC(4, 0, &pos);
+                obj->unk6 = 90;
+                NEXT_PHASE(obj) = 122;
+            }
+        } else {
+            obj->unk6 = 90;
+            NEXT_PHASE(obj) = 122;
+        }
+        break;
+    case 50:
+        func_8001E220(185, 0, 0);
+        obj->unk6 = 120;
+        break;
+    case 51:
+        break;
+    case 70:
+        setTriggerAnimation(obj, 2);
+        obj->unk7C = 256;
+        obj->unk7E = -1024;
+        obj->unk2E = 0;
+        obj->unk69 = 0;
+        obj->unk6 = 71;
+        break;
+    case 71:
+        advanceJump(obj);
+        if (obj->unk7E > 0) {
+            obj->unk6 = 72;
+        }
+        if (!obj->unk1) {
+            obj->unk6 = 73;
+        }
+        break;
+    case 72:
+        advanceJump(obj);
+        if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i)) {
+            obj->unk6 = 70;
+        }
+        if (!obj->unk1) {
+            obj->unk6 = 73;
+        }
+        break;
+    case 73:
+        func_8001E31C(185, 0);
+        obj->unk6 = 120;
+        NEXT_PHASE(obj) = 250;
+        break;
+    case 90:
+        setTriggerAnimation(obj, 1);
+        obj->unk6 = 91;
+        break;
+    case 91:
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            setTriggerAnimation(obj, 0);
+            obj->unk6 = NEXT_PHASE(obj);
+        }
+        break;
+    case 110:
+        obj->unk20 = 200;
+        obj->unk6 = 111;
+        break;
+    case 111:
+        if (--obj->unk20 == 0) {
+            obj->unk6 = NEXT_PHASE(obj);
+        }
+        break;
+    case 123:
+        if (obj->unk20 <= 0) {
+            obj->unk20 = 4;
+        }
+        obj->unk6 = 121;
+        break;
+    case 120:
+        obj->unk20 = 200;
+        obj->unk6 = 121;
+        break;
+    case 121:
+        if (--obj->unk20 == 0) {
+            obj->unk6 = 122;
+        }
+        break;
+    case 122:
+        D_8009BCA0.unk7 = 0;
+        D_8009BCA0.unkA = 0;
+        D_8009BCA0.unk6 = 0;
+        if (!obj->unk88) {
+            D_800A5398.unkB2 = 0;
+            D_800A5398.unk4 = 1;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+        }
+        obj->unk68 = 0;
+        if (NEXT_PHASE(obj) == 240) {
+            obj->unk6 = 240;
+        } else if (NEXT_PHASE(obj) == 250) {
+            obj->unk6 = 250;
+        } else {
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            break;
+        }
+        break;
+    case 240:
+        obj->unk24 = 0;
+        break;
+    case 250:
+        obj->unk4 = 2;
+        break;
+    }
+}
+
+#undef NEXT_PHASE
 
 /* Advance the trigger and run its active substate for index 40. */
 inline void func_8012B008(Obj *obj) {
@@ -118,9 +473,34 @@ inline void func_8012B008(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_80129EAC", func_8012B0AC);
+/* Set the trigger bounds and animation, then retire completed triggers. */
+void func_8012B0AC(Obj *obj) {
+    u8 flags, state, layer;
 
-void func_8012B0AC(Obj *obj);
+    obj->unk6C = D_80135120[obj->unk3].box[0];
+    obj->unk6E = D_80135120[obj->unk3].box[1];
+    obj->unk70 = D_80135120[obj->unk3].box[2];
+    obj->unk72 = D_80135120[obj->unk3].box[3];
+    obj->unk1E = D_80135120[obj->unk3].unk1E;
+    obj->unk3C = D_1F8002C8[D_80135120[obj->unk3].idx];
+    obj->unk24 = D_80135120[obj->unk3].anims[0];
+    func_800229FC(obj);
+    flags = obj->unk1C;
+    obj->unkA = 2;
+    state = obj->unk4;
+    obj->unk8C = 0;
+    obj->unkD = 0;
+    obj->unk68 = 0;
+    obj->unk1C = flags | 0x80;
+    layer = D_800A53A7;
+    obj->unk4 = state + 1;
+    /* Keep this clear after the layer read and state update. */
+    *(s32 *)((u8 *)obj + 0x88) = 0;
+    obj->unkF = layer + 1;
+    if (D_8009C1C5 == 0xFF) {
+        obj->unk4 = 3;
+    }
+}
 
 /* Initialize the trigger, dispatch its active update and release it. */
 void func_8012B22C(Obj *obj) {
