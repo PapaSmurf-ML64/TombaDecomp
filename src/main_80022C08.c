@@ -127,16 +127,51 @@ void func_8002337C(u8 *a)
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_800233B8);
 
-/* NONMATCHING notes: flag test D_8009BCFC[stage remap 0x10->7,0x11->0xC][n/32] & 1<<(n%32); 4/29: target loads stage into v1 then copies to a0. */
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80023608);
+/* Map the two alternate stages to the stage flag rows they share. */
+static inline s32 stageFlagRow(void) {
+    s32 stage = D_8009BCC8;
 
-/* NONMATCHING: same flag mapping as func_80023608. Keeping the original
-   stage in $3 schedules its load before the bit computation (3/30). */
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002367C);
+    if (stage == 16) return 7;
+    if (stage == 17) return 12;
+    return stage;
+}
 
-/* NONMATCHING: same index as func_80023794. Testing the flag directly
-   with base + index * 4 + 0x232 reverses one addition's operands (1/40). */
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_800236F4);
+/* Return the selected bit mask for the current stage. */
+s32 func_80023608(s32 n) {
+    s32 word = n / 32;
+    s32 bit = n % 32;
+
+    return D_8009BCFC[stageFlagRow()][word] & (1U << bit);
+}
+
+/* Set the selected flag for the current stage. */
+void func_8002367C(s32 n) {
+    s32 word = n / 32;
+    s32 bit = n % 32;
+
+    D_8009BCFC[stageFlagRow()][word] |= 1U << bit;
+}
+
+/* Test the current area flag after summing the area counts of earlier stages. */
+s32 func_800236F4(s32 n) {
+    s32 i;
+    s32 index = 0;
+    u8 *base;
+    s32 bit;
+    u32 *flags;
+
+    for (i = 0; i < D_8009BCC8; i++) {
+        index += (u16)D_8007B294[i];
+    }
+    base = (u8 *)&D_8009BCCA;
+    index += *(u16 *)base;
+    if (n >= 32) {
+        index++;
+    }
+    bit = n % 32;
+    flags = (u32 *)(base + 0x232);
+    return flags[index] & (1U << bit);
+}
 
 /* Set a flag after summing the area counts of earlier stages. */
 void func_80023794(s32 n) {
@@ -641,9 +676,23 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80029788);
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80029944);
 
-/* NONMATCHING: holding the final counter byte in $2 leaves only the
-   register used for the last mirror store different (1/39). */
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80029A84);
+/* Increase health up to the current cap, save early overflow, and mirror the result. */
+u8 func_80029A84(void) {
+    u8 value;
+
+    if (D_8009C3E7 == 0) {
+        if (D_8009BCD9 < 8) {
+            D_8009BCD9++;
+        } else {
+            D_8009C3E8++;
+        }
+    } else if (D_8009BCD9 < 16) {
+        D_8009BCD9++;
+    }
+    value = D_8009BCD9;
+    D_8009BCD8 = D_800A5432 = D_800A5430 = value;
+    return value;
+}
 
 /* Add D_8009C3E8 to a counter (capped at 16), play sound 10 and mirror the value; returns D_8009BCD8. */
 u8 func_80029B20(void)
