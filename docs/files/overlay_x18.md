@@ -20,6 +20,7 @@ Area overlay. Its own code is in `src/overlays/x18/x18.c` and `x18_event.c`; the
 | `func_801167D4` | Spawn the second list of type-0x32 actors. |
 | `func_80116A9C` | Change the animation using the second table. |
 | `func_801169AC` | Initialize the task and set two progress flags, advance its closing state, or free it. |
+| `func_801178DC` | Sequence messages 6, 8, 9 and 7, wait for two animations and restore facing. |
 | `func_8011764C` | Run message 5 and restore facing and animation during cleanup. |
 | `func_80119388` | Select an interaction from contact or a pending event. |
 | `func_80119504` | Initialize subtype collision bounds, animation and layer. |
@@ -37,8 +38,10 @@ Area overlay. Its own code is in `src/overlays/x18/x18.c` and `x18_event.c`; the
 | `func_80118A8C` | Record six event flags and choose a message for the first missing one. |
 | `func_8011967C` | Initialize the object and dispatch interactions by substate. |
 
-Only `func_801178DC` remains in assembly. Its final animation check differs
-in scheduling relative to the interaction flag resets.
+All local routines now match. In state 99 of `func_801178DC`, the cleanup
+reads the previous animation after clearing the interaction flags and
+before clearing `D_1F8001C6`. The scalar load in `x18RestoreAnimation`
+keeps that order.
 
 ## Object lists
 
@@ -129,6 +132,7 @@ The table records where the former split interrupted each routine.
 | `func_80116B20` | `func_80116C78` | The split separates argument setup from the helper call. |
 | `func_80116F88` | `func_80116FFC`, `func_8011700C`, `func_801172E8` | The first two splits cross position-record setup. The last interrupts stack restoration. |
 | `func_801172FC` | `func_80117390`, `func_801173FC` | The fragments continue interaction flag and table index setup, then return together. |
+| `func_801178DC` | Sequence messages 6, 8, 9 and 7, wait for two animations and restore facing. |
 | `func_8011764C` | `func_8011767C`, `func_80117790`, `func_801178B8` | The boundaries interrupt state dispatch, an unaligned load, and interaction cleanup. |
 | `func_80115F2C` | `func_801160A0` | The opening fragment branches past the split. The continuation restores its stack frame. |
 | `func_801167D4` | `func_80116814` | The opening fragment branches to a target in the continuation, which uses the saved object pointer and restores the frame. |
