@@ -274,8 +274,23 @@ void func_8011D2AC(Obj *obj, Obj *other) {
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011B1CC", func_8011D320);
 
-/* NONMATCHING notes: 33/43 words differ. GCC folds the first case into the subtype dispatch and reloads the arguments differently. */
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011B1CC", func_8011DC04);
+void func_8011D320(Obj *, Obj *, s32, s32);
+
+/* Process the current angle and also its perpendicular for subtypes one and two. */
+void func_8011DC04(Obj *first, Obj *second) {
+    /* A byte view keeps the subtype argument separate from the switch load. */
+    switch (((u8 *)second)[3]) {
+    case 0:
+        func_8011D320(first, second, 0, second->unk30);
+        return;
+    case 1:
+    case 2:
+        func_8011D320(first, second, second->unk3, second->unk30);
+        func_8011D320(first, second, 2, (second->unk30 + 0x400) & 0xFFF);
+        return;
+    }
+    func_8011D320(first, second, 2, second->unk30);
+}
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011B1CC", func_8011DCB0);
 

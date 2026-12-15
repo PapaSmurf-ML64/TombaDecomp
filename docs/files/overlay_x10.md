@@ -8,6 +8,7 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 
 | Function | What it does |
 |---|---|
+| `func_8011DC04` | Process the current angle and also its perpendicular for subtypes one and two. |
 | `func_80129F68` | Dispatch four object variants, handle contact and restore the spawn after a delay. |
 | `func_80128AF8` | Jump in place and choose a new delay or return to walking after landing. |
 | `func_8012929C` | Choose a high or low jump after landing and check the target range after a low jump. |
@@ -262,6 +263,6 @@ registers to the packed texture coordinates in four polygon loops.
 position pointer after both dialogue arguments for dialogue 9.
 
 `func_8011A538` differs in 7 of 70 words because GCC schedules the
-camera loads and object pointer copy differently. In `func_8011DC04` and `func_80120CB4`,
-33 of 43 words differ in each routine. GCC folds case zero into the
+camera loads and object pointer copy differently. In `func_80120CB4`,
+33 of 43 words differ. GCC folds case zero into the
 subtype dispatch and reloads the arguments differently.
