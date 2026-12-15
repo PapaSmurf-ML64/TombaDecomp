@@ -557,7 +557,66 @@ void func_800FC524(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800FA758", func_800FC688);
+/* Probably: scripted scene by step unk6 around a helper object. The
+   original never sets `actor` (nor `pos` before step 2): both are left
+   over from the caller, so this C leaves them uninitialized too. */
+void func_800FC688(Obj *obj) {
+    Obj *actor;
+    SPos pos;
+    Obj *helper;
+
+    switch (obj->unk6) {
+    case 0:
+        pos = *(SPos *)&actor->x;
+        actor->unk90 = func_800307AC(2, 7, &pos);
+        func_800F2E2C(actor, 8, 0);
+        obj->unk6++;
+        D_800A539D = 2;
+        D_800A539E = 0;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        break;
+    case 1:
+        helper = actor->unk90;
+        if (helper->unk4 == 2) {
+            helper->unk4 = 3;
+            actor->unk2E = 1;
+            func_800F2E2C(actor, 8, 0);
+            obj->unk8 = 0x3C;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        if (--obj->unk8 <= 0) {
+            actor->unk90 = func_800307AC(2, 8, &pos);
+            actor->unk2E = 3;
+            func_800F2E2C(actor, 8, 0);
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        helper = actor->unk90;
+        if (helper->unk4 == 2) {
+            helper->unk4 = 3;
+            func_80029788(0x3E, 1, 1);
+            func_800F2E2C(actor, 0, 0);
+            obj->unk6++;
+            func_8001E31C(0x62, 1);
+        }
+        break;
+    case 4:
+        D_8009BCA7 = 0;
+        D_8009BCA6 = 0;
+        D_8009BCAA = 0;
+        D_800A5444 = 0;
+        D_800A539C = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+}
 
 extern u8 D_8009C30E;
 extern u8 D_8009C313;
