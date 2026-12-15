@@ -64,6 +64,13 @@ table shares the start of the module's read-only section with the label
 | `func_80115FEC` | Spawn a child at the parent position with its substate and a lower draw priority. |
 | `func_80115F60` | Spawn a type 0x15 child carrying the parent state and position. Proposed name: `x14_SpawnType15Child`. |
 | `func_80118960` | Initialize, update, or release the object according to its state. |
+| `func_801197E8` | Move vertically between two limits selected by area. |
+| `func_8011BCE0` | Check the game state flag before applying the directional hit reaction. |
+| `func_8011BF60` | Select a hit test and reaction by area and subtype. |
+| `func_8011C73C` | Test the horizontal sweep and record the object contacted. |
+| `func_8011C840` | Enter state 2 and trigger an effect on overlap. |
+| `func_8011CAF4` | Clear the contact flag on landing or probe both sides in the air. |
+| `func_8011CD14` | Initialize event tables and choose the area-seven level by counting entries equal to 0xFF. |
 | `func_8011BB50` | Start the hit reaction and orient the first object toward the second. |
 | `func_8011781C` | Spawn a type-0x61 object near the camera position. Proposed name: `x14_SpawnType61`. |
 | `func_8011C270` | Start the hit reaction and reset both objects’ substates. |
@@ -170,6 +177,8 @@ The second label in each pair falls inside the enclosing routine. Refresh existi
 | `func_80116778` | 20/26 | GCC fills the allocation delay slot for a void function. The only caller ignores the result, so the return type stays unresolved. |
 | `func_80117894` | 5/135 | The model pointer store moves ahead of the rotation resets. |
 | `func_80118D9C` | 9/67 | Angle registers and the rotation load differ. |
+| `func_8011A38C` | 34/74 | Camera offset registers and initialization order differ. |
+| `func_8011CE54` | 3/83 | The random action assignment uses a different register. |
 | `func_8011C47C` | 2/105 | The case 2 check uses a different register for the second object’s flags. |
 | `func_8012225C` | 4/34 | Child pointer copy and allocation branch scheduling. |
 | `func_80123760` | 4/45 | Child pointer copy and allocation branch scheduling. |
