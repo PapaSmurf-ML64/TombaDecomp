@@ -1,7 +1,6 @@
 #include "common.h"
 
 s16 func_80051090(void *, void *);
-s16 func_80051488(void *, void *);
 void func_80053BB4(void *, void *);
 s32 func_80051C98(u8 *, u8 *);
 extern u8 D_800A539A;
@@ -1638,7 +1637,49 @@ INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80051090);
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80051284);
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80051488);
+/* Return the side of least overlap, or -1 when the boxes do not meet. */
+s32 func_80051488(Obj *a, Obj *b) {
+    s16 dx, dy, x, y;
+    s16 bx, ax, bw, aw;
+    s16 width, height;
+
+    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) >= 91) {
+        return -1;
+    }
+    dx = a->unk40->h.i - b->unk40->h.i;
+    bx = b->unk6C;
+    ax = a->unk6C;
+    width = bx + ax;
+    bw = b->unk6E;
+    aw = a->unk6E;
+    if ((u16)(dx + width) > bw + aw) {
+        return -1;
+    }
+    dy = a->y.h.i - b->y.h.i;
+    height = b->unk70 + a->unk70;
+    if ((u16)(dy + height) > a->unk72 + b->unk72) {
+        return -1;
+    }
+    x = dx;
+    if (dx < 0) {
+        dx = -dx;
+    } else {
+        width = (bw - bx) + (aw - ax);
+    }
+    y = dy;
+    if (dy < 0) {
+        dy = -dy;
+    } else {
+        height = (b->unk72 - b->unk70) + (a->unk72 - a->unk70);
+    }
+    if (width - dx < height - dy) {
+        return x >= 0;
+    }
+    if (y <= 0) {
+        return 3;
+    }
+    return 2;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80051604);
 
@@ -1755,7 +1796,7 @@ void func_800522B4(void *a0, void *a1) {
 
 /* Collision handler: if func_80051488 reports 3 and a is in state 1, grab b (b->state=2) and set a state 2 with link a+0xE4=b. */
 void func_800522D4(u8 *a0, u8 *a1) {
-    s16 r = func_80051488(a0, a1);
+    s16 r = func_80051488((Obj *)a0, (Obj *)a1);
     if (r != -1 && r == 3 && a0[0xAC] == 1) {
         a1[0] = 2;
         a1[4] = 2;
@@ -2075,6 +2116,7 @@ void func_80053B94(void *a0, void *a1) {
     func_80051284(a0, a1);
 }
 
+/* NONMATCHING notes: signed Y difference and second height use opposite registers, 5/88 words differ. */
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80053BB4);
 
 /* Dispatch interaction by b[0xC] type: 3 -> func_80053BB4 (conditional), 4 -> func_80051C98, else func_80051284. */
@@ -2094,7 +2136,46 @@ void func_80053D14(u8 *a0, u8 *a1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80053DA0);
+void func_80052B88(Obj *, Obj *);
+
+/* Scan active source objects against targets selected by the source kind. */
+void func_80053DA0(void) {
+    s16 count = D_1F800244;
+    Obj **outer = (Obj **)D_1F800218;
+    Obj **inner;
+    Obj *a, *b;
+    s32 mode;
+
+    if (!D_1F800248) {
+        return;
+    }
+    while (count) {
+        a = *outer++;
+        count--;
+        if (!(a->unk0 & 1) || !a->unkA5) {
+            continue;
+        }
+        inner = (Obj **)D_1F800228;
+        mode = a->unk2 >= 5 && a->unk2 <= 7;
+        D_1F80019E = D_1F800248;
+        while (D_1F80019E) {
+            b = *inner++;
+            D_1F80019E--;
+            switch (mode) {
+            case 0:
+                if ((b->unk0 & 1) && (b->unk3 == 0 || b->unk3 == 2)) {
+                    func_80052B88(a, b);
+                }
+                break;
+            case 1:
+                if (b->unk0 != 5 && (b->unk0 & 3)) {
+                    func_80052B88(a, b);
+                }
+                break;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80053F08);
 
