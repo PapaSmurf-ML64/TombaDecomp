@@ -8,6 +8,8 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 
 | Function | What it does |
 |---|---|
+| `func_801246CC` | Run the event dialogue, timed movement and player release for variant 0x28. |
+| `func_80125120` | Select the interaction substates from the contact bit and progress flags. |
 | `func_8011840C` | Wait for event 0x5C, set the player state and accelerate toward the area transition. |
 | `func_80118998` | Rotate the object about the base angle for its subtype. |
 | `func_80118C48` | Drive or damp angular speed and rotate while the speed is nonzero. |
