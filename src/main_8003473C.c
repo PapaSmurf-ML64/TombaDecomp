@@ -18,11 +18,146 @@ extern s8 D_800A547B;
 extern u8 D_800A545F;
 extern u8 *D_8009B6A0;
 
-INCLUDE_ASM("asm/nonmatchings/main_8003473C", func_8003473C);
+extern s16 D_80011040[], D_80011048[], D_80011050[];
+extern s16 D_800110D0[], D_800110D8[], D_800110E0[];
 
-INCLUDE_ASM("asm/nonmatchings/main_8003473C", func_8003481C);
+/* Choose the player's animation sequence by object mode and direction. */
+void func_8003473C(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        switch (obj->unk2E) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+            D_800A53BC = D_80011040;
+            break;
+        case 4:
+        case 5:
+            D_800A53BC = D_80011048;
+            break;
+        case 6:
+        case 7:
+            D_800A53BC = D_80011050;
+            break;
+        }
+        break;
+    case 1:
+        switch (obj->unk2E) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+            D_800A53BC = D_800110D0;
+            break;
+        case 4:
+        case 5:
+            D_800A53BC = D_800110D8;
+            break;
+        case 6:
+        case 7:
+            D_800A53BC = D_800110E0;
+            break;
+        }
+        break;
+    case 2:
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003473C", func_800348FC);
+extern s16 D_80011058[], D_80011060[], D_80011068[];
+extern s16 D_800110E8[], D_800110F0[], D_800110F8[];
+
+/* Choose the player's animation sequence by object mode and direction. */
+void func_8003481C(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        switch (obj->unk2E) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+            D_800A53BC = D_80011058;
+            break;
+        case 4:
+        case 5:
+            D_800A53BC = D_80011060;
+            break;
+        case 6:
+        case 7:
+            D_800A53BC = D_80011068;
+            break;
+        }
+        break;
+    case 1:
+        switch (obj->unk2E) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+            D_800A53BC = D_800110E8;
+            break;
+        case 4:
+        case 5:
+            D_800A53BC = D_800110F0;
+            break;
+        case 6:
+        case 7:
+            D_800A53BC = D_800110F8;
+            break;
+        }
+        break;
+    case 2:
+        break;
+    }
+}
+
+extern s16 D_80010FE0[], D_80011000[], D_80011020[];
+extern s16 D_80011070[], D_80011090[], D_800110B0[];
+
+/* Choose the player's animation sequence by object mode and direction. */
+void func_800348FC(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        switch (obj->unk2E) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+            D_800A53BC = D_80010FE0;
+            break;
+        case 4:
+        case 5:
+            D_800A53BC = D_80011000;
+            break;
+        case 6:
+        case 7:
+            D_800A53BC = D_80011020;
+            break;
+        }
+        break;
+    case 1:
+        switch (obj->unk2E) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+            D_800A53BC = D_80011070;
+            break;
+        case 4:
+        case 5:
+            D_800A53BC = D_80011090;
+            break;
+        case 6:
+        case 7:
+            D_800A53BC = D_800110B0;
+            break;
+        }
+        break;
+    case 2:
+        break;
+    }
+}
 
 
 /* Probably projects a point: (func_8002296C/293C of (r, c[0])) plus
@@ -146,7 +281,7 @@ void func_800365DC(u8 *obj) {
     }
 }
 
-/* NONMATCHING: 2/233 words differ in angle window doubling and addition order. */
+/* NONMATCHING: 1/233 words differ because GCC folds the doubled angle margin. */
 INCLUDE_ASM("asm/nonmatchings/main_8003473C", func_80036618);
 
 
@@ -173,7 +308,7 @@ s16 func_80036A28(Obj *obj) {
 extern s16 func_80044620(u8 *, s32, s32);
 extern void func_800EA35C(s32, s32, s32, s32);
 extern void func_800EEDE0(u8 *);
-extern s32 D_800A5424;
+extern u8 D_800A545E;
 extern u16 D_8007D60C[];
 
 /* Slow the airborne object, trigger landing effects and report the end of flight. */
@@ -218,9 +353,8 @@ s32 func_80036A8C(Obj *obj) {
 
 extern s16 func_80036618(u8 *);
 
-/* Run func_80036618 (probably a movement/step routine); on result 0/1 or 2
-   set halfword 0x20 to 5. Returns 1 only for result 2. */
-s32 func_80036C14(u8 *obj) {
+/* Set the timer after target selection and return 1 for a target with greater Y. */
+inline s32 func_80036C14(u8 *obj) {
     s32 r = 0;
     switch (func_80036618(obj)) {
     case 0:
@@ -235,11 +369,140 @@ s32 func_80036C14(u8 *obj) {
     return r;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8003473C", func_80036C88);
+/* Select a direction and start phase 3 for a target with greater Y, otherwise phase 2. */
+void func_80036C88(Obj *obj) {
+    u16 flags = obj->unk2E;
+    s16 index;
+    s16 result;
 
-INCLUDE_ASM("asm/nonmatchings/main_8003473C", func_80036DB0);
+    index = flags + (flags << 1);
+    func_8003473C(obj);
+    func_80022A24(&D_800A5398, 0);
+    *(u16 *)&obj->unkAC = D_8007D60C[index];
+    switch (obj->unk2E & 7) {
+    case 0:
+    case 2:
+        *(s16 *)&obj->unkAA = 0;
+        break;
+    case 1:
+    case 3:
+        *(s16 *)&obj->unkAA = 0x7F;
+        break;
+    case 4:
+        *(s16 *)&obj->unkAA = 0x20;
+        break;
+    case 5:
+        *(s16 *)&obj->unkAA = 0x60;
+        break;
+    case 6:
+    case 7:
+        *(s16 *)&obj->unkAA = 0x40;
+        break;
+    }
+    obj->unk7A = 2;
+    D_800A5424 = 0;
+    result = func_80036C14((u8 *)obj);
+    if (!result) {
+        obj->unk6 = 2;
+    } else {
+        obj->unk6 = 3;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003473C", func_80036DF8);
+/* Test whether the player's mode blocks the transition in func_80036DF8. */
+inline s16 func_80036DB0(void) {
+    s16 result = 0;
+
+    switch (D_800A539D) {
+    case 5:
+    case 6:
+    case 7:
+    case 11:
+    case 12:
+    case 13:
+    case 14:
+    case 15:
+    case 16:
+    case 17:
+    case 18:
+    case 21:
+    case 22:
+    case 23:
+    case 27:
+    case 29:
+    case 30:
+    case 32:
+    case 33:
+    case 35:
+    case 36:
+    case 37:
+    case 38:
+    case 39:
+    case 40:
+    case 41:
+    case 42:
+    case 43:
+    case 46:
+    case 47:
+    case 48:
+    case 51:
+    case 52:
+    case 53:
+    case 54:
+    case 56:
+    case 57:
+    case 58:
+    case 59:
+    case 60:
+    case 69:
+        result++;
+        break;
+    }
+    return result;
+}
+
+/* Select the next player mode or send this object to teardown. */
+void func_80036DF8(Obj *obj) {
+    if (D_800A5436 == 4 || D_800A5436 == 7) {
+        s8 *state = (s8 *)D_8009B698;
+        if (!state[4]) {
+            D_800A545E = 1;
+            state[0] = 2;
+            obj->unk5 = 1;
+            D_800A539D = 24;
+            D_800A539E = 1;
+            return;
+        }
+    } else if (!func_80036DB0()) {
+        obj->unk5 = 0;
+        D_800A545E = 1;
+        D_8009B698[0] = 2;
+        switch (D_800A5434) {
+        case 0:
+            D_800A539D = 3;
+            D_800A539E = 1;
+            break;
+        case 1:
+            D_800A5424 = 0;
+            D_800A539D = 4;
+            if (D_8009B698[8]) {
+                D_800A539E = 2;
+            } else {
+                D_800A539E = 1;
+            }
+            break;
+        case 2:
+            D_800A539D = 4;
+            D_800A5424 = 0;
+            D_800A539E = 3;
+            break;
+        }
+        return;
+    }
+    obj->unk4 = 2;
+    obj->unk5 = 0;
+    obj->unk6 = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8003473C", func_80036F98);
 
@@ -380,7 +643,6 @@ void func_800385EC(u8 *o) {
 extern s32 D_800A53C8; /* player 0x30 */
 extern s32 D_800A53CC; /* player 0x34 */
 extern s32 D_8009BC9C;
-extern u8 D_800A5434;
 extern s16 D_800A544C, D_800A5412;
 
 /* Set the target position, distance and direction for the next motion phase. */
@@ -464,7 +726,6 @@ s32 func_8003887C(Obj *obj) {
 INCLUDE_ASM("asm/nonmatchings/main_8003473C", func_80038AC0);
 
 extern s32 D_800A5420; /* player 0x88 */
-extern u8 D_800A545E;
 
 /* Probably "ride a moving platform": follow the linked object at 0x90
    (its unk40->unk2 / pos.y, +8 for type 2), moving self and the player by
@@ -531,12 +792,58 @@ void func_8003A10C(u8 *o) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8003473C", func_8003A310);
+/* Set rotation from the direction outside phases 6 and 7. */
+inline void func_8003A310(Obj *obj) {
+    if ((u32)(obj->unk6 - 6) < 2) {
+        return;
+    }
+    switch (obj->unk2E) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+        obj->unk8C = 0;
+        break;
+    case 4:
+        obj->unk8C = 0x20;
+        break;
+    case 5:
+        obj->unk8C = 0xE0;
+        break;
+    case 6:
+        obj->unk8C = 0x40;
+        break;
+    case 7:
+        obj->unk8C = 0xC0;
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8003473C", func_8003A384);
+extern void func_80038AC0(u8 *);
+
+/* Keep the three rotation switches separate, one per mode, then handle platforms. */
+void func_8003A384(u8 *obj) {
+    switch (obj[5]) {
+    case 0:
+        func_80038AC0(obj);
+        func_8003A310((Obj *)obj);
+        break;
+    case 1:
+        func_80038AC0(obj);
+        func_8003A310((Obj *)obj);
+        break;
+    case 2:
+        func_80038AC0(obj);
+        func_8003A310((Obj *)obj);
+        break;
+    case 3:
+    case 4:
+        func_8003A10C(obj);
+        break;
+    }
+}
 
 extern void func_800385EC(u8 *);
-extern void func_8003A384(u8 *);
 
 /* Object update: init (func_800385EC), run (anim + func_8003A384); when
    D_800A545F is set go to state 2, which clears two linked entries and
