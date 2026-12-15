@@ -10,7 +10,7 @@ How the coordinator runs matching agents as local subagents, each in its own git
 |---|---|---|
 | `tools/worker_setup.sh` | worker, first thing | Links `expected/`, `tools/gcc`, `tools/maspsx` and `.venv` from the main checkout into the worktree, splits with splat, runs the full gate. `--no-build` skips the build. |
 | `tools/mk [TARGET...]` | everyone | Build queue: one full build at a time across all checkouts (lock in the common git dir), `-j8`. Default targets: `all overlays`. Use it instead of raw `make` for full builds. `tools/cctest.py` needs no lock. |
-| `tools/land.sh [--dry-run] [--close N]... BRANCH_OR_SHA...` | coordinator | Cherry-picks onto `master` in a private worktree; checks the allowlist, no inline asm, original-binary checksums, a clean fresh split and that no matched function went back to `INCLUDE_ASM`; runs the gate through `tools/mk`; regenerates the README block; fast-forwards `master`; closes the named lock issues. Never pushes. `--dry-run` verifies without touching `master`. |
+| `tools/land.sh [--dry-run] [--close N]... BRANCH_OR_SHA...` | coordinator | Cherry-picks onto `master` in a private worktree; checks the allowlist, no inline asm, original-binary checksums, a clean fresh split and that no matched function went back to `INCLUDE_ASM`; runs the gate through `tools/mk`; regenerates the README block into the last landed commit; fast-forwards `master`; closes the named lock issues. Never pushes. `--dry-run` verifies without touching `master`. |
 
 The main checkout must be set up first (README, "Setup"); worktrees borrow its local-only inputs read-only.
 
