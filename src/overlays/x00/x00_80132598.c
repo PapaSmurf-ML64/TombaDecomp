@@ -65,6 +65,7 @@ void func_80132598(Obj *obj) {
     }
 }
 
+/* NONMATCHING notes: The facing-dependent angle is masked separately in each branch and lacks the shared sign extension (18/788 words differ). */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80132598", func_801327B8);
 
 /* Spawn a type-0x12 sprite facing the same way as the player. */
