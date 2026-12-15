@@ -54,7 +54,6 @@ typedef struct {
     s32 x, y, z;
 } Vec3W;
 void func_80027600(void *, void *);
-u32 func_800505E8(void *, void *);
 #define A16(p, o) (*(u16 *)((u8 *)(p) + (o)))
 #define S16(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define PTR(p, o) (*(u8 **)((u8 *)(p) + (o)))
@@ -84,11 +83,131 @@ typedef struct {
 } LocalC258;
 void func_8004EFA8(s32);
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80045D0C);
+extern s32 D_1F8002B4;
+
+/* Adjust the render mode and scale for eligible stages and camera axes. */
+s32 func_80045D0C(Obj *obj) {
+    s16 delta;
+
+    switch (D_8009BCC8) {
+    case 0:
+        if (D_8009BCCA == 3) {
+            return obj->unkA;
+        }
+        break;
+    case 2:
+        if (D_8009BCCA != 0 && D_8009BCCA != 3) {
+            return obj->unkA;
+        }
+        break;
+    case 6:
+        if (D_8009BCCA == 1 || D_8009BCCA == 2) {
+            return obj->unkA;
+        }
+        break;
+    case 5:
+    case 8:
+        if (D_8009BCCA == 1 || D_8009BCCA == 3) {
+            return obj->unkA;
+        }
+        break;
+    case 9:
+        if (D_8009BCCA != 0 && D_8009BCCA != 6) {
+            return obj->unkA;
+        }
+        break;
+    case 10:
+        if (D_8009BCCA == 8) {
+            return obj->unkA;
+        }
+        break;
+    case 11:
+    case 16:
+    case 17:
+        return obj->unkA;
+    case 13:
+    case 19:
+        if (D_8009BCCA == 1) {
+            return obj->unkA;
+        }
+        break;
+    case 18:
+        if (D_8009BCCA == 2) {
+            return obj->unkA;
+        }
+        break;
+    }
+    if (obj->unkA < 4) {
+        switch (D_1F8001C8 & 1) {
+        case 0:
+            delta = D_1F8000F6 - obj->z.h.i;
+            break;
+        case 1:
+            delta = obj->x.h.i - D_1F8000EE;
+            break;
+        }
+        if (delta && !(obj->unkA & 1)) {
+            if (D_8009BCC8 == 4) {
+                D_1F8002B4 = 0x1000 + delta * 5;
+            } else {
+                D_1F8002B4 = 0x1000 + delta * 7;
+            }
+            return obj->unkA | 1;
+        }
+    }
+    return obj->unkA;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80045EFC);
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80046264);
+void SetLightMatrix(void *);
+void func_8004637C(void);
+void func_80046CDC(void);
+void func_8004AD8C(void);
+void func_8004AFAC(void);
+void func_8004D0C0(void);
+void func_8004CFE0(void);
+void func_8004DB3C(void);
+void func_8004DC34(void);
+void func_8004DD14(void);
+void func_8004F5A4(void);
+void func_8011AF78(void);
+void func_8004E3EC(void);
+
+/* Run the frame's drawing passes and select the fade and stage effects. */
+void func_80046264(void) {
+    SetLightMatrix(&D_1F800118);
+    func_8004637C();
+    func_80046CDC();
+    func_8004AD8C();
+    func_8004AFAC();
+    func_8004D0C0();
+    func_8004CFE0();
+    func_8004DB3C();
+    func_8004DC34();
+    func_8004DD14();
+    if (D_1F8001C6 == 1) {
+        func_8004F5A4();
+    }
+    switch (D_8009BCA0.unk3D) {
+    case 1:
+    case 4:
+        func_8004FB54(255);
+        break;
+    case 2:
+        func_8004FB54(255 - D_8009BCDE);
+        break;
+    case 3:
+    case 16:
+        func_8004FB54(D_8009BCDE);
+        break;
+    }
+    if (*(s32 *)&D_8009BCC8 == 6) {
+        func_8011AF78();
+    } else {
+        func_8004E3EC();
+    }
+}
 
 /* Per-frame update of the D_800A5398 controller object, dispatching on its state byte (+2) when active (+1). */
 void func_8004637C(void) {
@@ -490,7 +609,58 @@ INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004E900);
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004EB10);
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004ED80);
+extern u16 *D_80012310, *D_80012314, *D_80012318;
+extern u16 *D_8001232C, *D_80012330, *D_80012334;
+
+/* Draw the selected HUD sprite and set its texture page. */
+void func_8004ED80(void *obj, s32 px, s32 py) {
+    s16 x = px, y = py;
+    SprtPrim *p;
+    SprFrameRef *t;
+    u8 *f;
+
+    switch (D_8009C61A) {
+    case 0:
+        func_8004F3DC(obj, x, y, *D_80012318);
+        func_8004F24C(20, 1);
+        break;
+    case 5:
+        func_8004F3DC(obj, x, y, *D_8001232C);
+        func_8004F24C(21, 1);
+        break;
+    case 6:
+        func_8004F3DC(obj, x, y, *D_80012330);
+        func_8004F24C(21, 1);
+        break;
+    case 7:
+        func_8004F3DC(obj, x, y, *D_80012334);
+        func_8004F24C(21, 1);
+        break;
+    case 8:
+        func_8004F3DC(obj, x, y, *D_80012310);
+        func_8004F24C(20, 1);
+        break;
+    case 9:
+        t = *(SprFrameRef **)((u8 *)obj + 0x18);
+        t += *D_80012314;
+        p = (SprtPrim *)D_1F800164;
+        f = PTR(obj, 0x18) + t->off;
+        SetSprt(p);
+        p->code |= 1;
+        SetSemiTrans(p, 0);
+        p->x = x + (s8)f[0xE];
+        p->y = y + (s8)f[0xF];
+        p->u = f[0];
+        p->v = f[1];
+        p->w = f[0xA];
+        p->h = f[0xB];
+        p->clut = 0x7E14;
+        AddPrim(D_1F8001E0 + 4, p);
+        D_1F800164 += sizeof(SprtPrim);
+        func_8004F24C(20, 1);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004EFA8);
 
@@ -611,9 +781,216 @@ void func_800505B0(u8 *p, u8 a1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_800505E8);
+/* Classify a contact, updating the source and recording eligible targets. */
+u32 func_800505E8(void *source, void *target) {
+    Obj *a = source;
+    Obj *b = target;
+    s32 result; /* The source kind must be 0, 1 or 4 through 10. */
+    s32 *contact;
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_800508E4);
+    switch (a->unk2) {
+    case 0:
+        result = 1;
+        a->unk0 = 2;
+        a->unkA5 = 0;
+        S16(a, 0xA8) = 0x4FF;
+        break;
+    case 1:
+        result = 0;
+        a->unkA5 = 0;
+        a->unk0 = 2;
+        a->unk4 = 2;
+        a->unk5 = 0;
+        a->unk6 = 0;
+        break;
+    case 10:
+        result = 7;
+        a->unk6A = 1;
+        a->unk0 = 2;
+        break;
+    case 4:
+        result = 0;
+        a->unk0 = 2;
+        a->unk4 = 2;
+        a->unkA5 = 0;
+        a->unk5 = 1;
+        a->unk6 = 0;
+        break;
+    case 5:
+    case 6:
+    case 7:
+        result = a->unk2 - 1;
+        a->unk6A = 1;
+        a->unk0 = 2;
+        if ((b->unk1C & 0x7F) == 4) {
+            S16(a, 0xA8) = 0x4FF;
+        }
+        break;
+    case 8:
+        result = 2;
+        contact = &D_8009BC9C;
+        b->unk68 = 0;
+        *contact = 0;
+        a->unkA5 = 0;
+        a->unk0 = 2;
+        if (S16(a, 0xA8) > 0x500) {
+            S16(a, 0xA8) = 0x4FF;
+        }
+        if ((b->unk1C & 0x7F) == 4) {
+            switch (b->unk2) {
+            case 0x24:
+                D_8009BC9C = (s32)b;
+                b->unk68 = 1;
+                a->unk69 = 1;
+                a->x.h.i = b->x.h.i;
+                a->y.h.i = b->y.h.i + 18;
+                break;
+            case 2:
+            case 4:
+            case 5:
+            case 0x1D:
+                D_8009BC9C = (s32)b;
+                /* fall through */
+            case 3:
+            case 6:
+            case 11:
+            case 0x39:
+                b->unk68 = 1;
+                a->unk69 = 1;
+                if (a->y.h.i < b->y.h.i) {
+                    a->y.h.i = b->y.h.i + 4;
+                }
+                break;
+            default:
+                a->unk69 = 0;
+                break;
+            }
+        } else if ((b->unk1C & 0x7F) == 2) {
+            switch (b->unk2) {
+            case 0x38:
+                if (!b->unk3) {
+                    a->unk69 = 0;
+                    break;
+                }
+                *contact = (s32)b;
+                a->x.h.i = b->x.h.i;
+                a->y.h.i = b->y.h.i + 8;
+                /* fall through */
+            case 0xE:
+                b->unk68 = 1;
+                a->unk69 = 1;
+                break;
+            default:
+                a->unk69 = 0;
+                break;
+            }
+        } else {
+            a->unk69 = 0;
+        }
+        break;
+    case 9:
+        result = 3;
+        D_8009BC9C = 0;
+        a->unkA5 = 0;
+        a->unk0 = 2;
+        if (S16(a, 0xA8) > 0x500) {
+            S16(a, 0xA8) = 0x4FF;
+        }
+        if ((b->unk1C & 0x7F) == 4) {
+            switch (b->unk2) {
+            case 0x24:
+            case 2:
+            case 4:
+            case 5:
+            case 0x1D:
+                D_8009BC9C = (s32)b;
+                /* fall through */
+            case 3:
+            case 6:
+            case 11:
+            case 0x39:
+                b->unk68 = 1;
+                a->unk69 = 1;
+                if (a->y.h.i < b->y.h.i) {
+                    a->y.h.i = b->y.h.i + 4;
+                }
+                break;
+            default:
+                a->unk69 = 0;
+                break;
+            }
+        } else if ((b->unk1C & 0x7F) == 2) {
+            switch (b->unk2) {
+            case 0xE:
+                b->unk68 = 1;
+                a->unk69 = 1;
+                break;
+            default:
+                a->unk69 = 0;
+                break;
+            }
+        } else {
+            a->unk69 = 0;
+        }
+        break;
+    }
+    if (a->unk2 != 1 && a->unk98 == 2) {
+        result += 6;
+    }
+    return result;
+}
+
+/* Apply a contact response and suppress the effect for kind 13. */
+inline s32 func_800508E4(u8 *a, u8 *b) {
+    s32 result = 1;
+
+    b[0x68] = 1;
+    b[0x9E] = 0;
+    switch (func_800505E8(a, b)) {
+    case 1:
+    case 7:
+        result = 1;
+        break;
+    case 4:
+    case 5:
+    case 10:
+        result = 1;
+        a[0x6A] = 1;
+        a[0] = 2;
+        S16(a, 0xA8) = 0x4FF;
+        break;
+    case 0:
+    case 3:
+    case 9:
+        result = 2;
+        break;
+    case 13:
+        b[0x68] = 0;
+        result = -1;
+        break;
+    case 6:
+    case 11:
+    case 12:
+        result = 2;
+        a[0x6A] = 1;
+        a[0] = 2;
+        S16(a, 0xA8) = 0x4FF;
+        break;
+    case 2:
+    case 8:
+        result = 0;
+        b[0x9E] = 1;
+        b[0x9F] = 0;
+        break;
+    }
+    if (result < 0) {
+        result = 0;
+    } else {
+        func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        func_8001FFE8((b[0x1C] & 0x7F) == 4 ? 6 : 7);
+    }
+    return result;
+}
 
 /* Map each of the fourteen contact kinds to a reaction code. */
 s32 func_800509F4(u8 *a, u8 *b) {
@@ -662,7 +1039,7 @@ s32 func_800509F4(u8 *a, u8 *b) {
 }
 
 /* Select a contact reaction and skip the effect for kind 13 on type 4. */
-s32 func_80050AD0(u8 *a, u8 *b) {
+inline s32 func_80050AD0(u8 *a, u8 *b) {
     s32 result = 1;
 
     b[0x68] = 1;
@@ -742,11 +1119,155 @@ s32 func_80050BBC(u8 *a, u8 *b) {
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80050C94);
+/* Reset the target timer on reaction 2 and play the contact effect. */
+s32 func_80050C94(u8 *a, u8 *b) {
+    s32 result = 1;
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80050D80);
+    b[0x68] = 1;
+    b[0x9E] = 0;
+    switch (func_800505E8(a, b)) {
+    case 0:
+        result = 2;
+        S16(b, 0x98) = 0;
+        func_800224FC(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        break;
+    case 1:
+    case 4:
+    case 5:
+    case 7:
+    case 10:
+        func_8001FFE8(7);
+        func_800224FC(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        break;
+    case 3:
+    case 6:
+    case 9:
+    case 11:
+    case 12:
+    case 13:
+        result = 2;
+        func_8001FFE8(7);
+        S16(b, 0x98) = 0;
+        func_800224FC(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        break;
+    case 2:
+    case 8:
+        result = 0;
+        b[0x68] = 0;
+        b[0x9E] = 1;
+        b[0x9F] = 0;
+        func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        func_8001FFE8(6);
+        break;
+    }
+    return result;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80050EA0);
+/* Reduce or clear the target timer according to the contact kind. */
+s32 func_80050D80(u8 *a, u8 *b) {
+    s32 result = 1;
+
+    b[0x68] = 1;
+    b[0x9E] = 0;
+    switch (func_800505E8(a, b)) {
+    case 1:
+    case 4:
+        func_8001FFE8(7);
+        if (S16(b, 0x98)) {
+            S16(b, 0x98)--;
+        }
+        func_800224FC(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        break;
+    case 2:
+    case 8:
+        result = 0;
+        b[0x9E] = 1;
+        b[0x9F] = 0;
+        b[0x68] = 0;
+        func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        func_8001FFE8(6);
+        break;
+    case 3:
+    case 6:
+    case 7:
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+        func_8001FFE8(7);
+        S16(b, 0x98) = 0;
+        func_800224FC(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        break;
+    case 5:
+        func_8001FFE8(7);
+        S16(b, 0x98) -= 2;
+        if (S16(b, 0x98) < 0) {
+            S16(b, 0x98) = 0;
+        }
+        func_800224FC(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        break;
+    case 0:
+        S16(b, 0x98) = 0;
+        func_800224FC(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        break;
+    }
+    return result;
+}
+
+/* Update the contact timer and return 2 when kinds 0, 9 or 12 clear it. */
+s32 func_80050EA0(u8 *a, u8 *b) {
+    s32 result = 1;
+
+    b[0x68] = 1;
+    b[0x9E] = 0;
+    switch (func_800505E8(a, b)) {
+    case 9:
+    case 12:
+        func_8001FFE8(7);
+        /* fall through */
+    case 0:
+        result = 2;
+        S16(b, 0x98) = 0;
+        func_800224FC(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        break;
+    case 1:
+    case 4:
+    case 5:
+        func_8001FFE8(6);
+        func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        break;
+    case 2:
+    case 8:
+        result = 0;
+        b[0x9E] = 1;
+        b[0x9F] = 0;
+        b[0x68] = 0;
+        func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        func_8001FFE8(6);
+        break;
+    case 3:
+    case 6:
+    case 7:
+    case 10:
+    case 13:
+        func_8001FFE8(7);
+        if (S16(b, 0x98)) {
+            S16(b, 0x98)--;
+        }
+        func_800224FC(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        break;
+    case 11:
+        func_8001FFE8(7);
+        S16(b, 0x98) -= 2;
+        if (S16(b, 0x98) < 0) {
+            S16(b, 0x98) = 0;
+        }
+        func_800224FC(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        break;
+    }
+    return result;
+}
 
 /* Bounding-box overlap test between two objects (Y within +-45 via 0x44->+2, X via 0x40->+2 and half-widths 0x6C/0x6E, Z via 0x16 and 0x70/0x72). Returns 1 on overlap. */
 s32 func_80050FE0(u8 *a, u8 *b) {
@@ -961,17 +1482,91 @@ s32 func_800526E4(u8 *a, u8 *b) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_800527C8);
+extern s16 D_8007EDD0[][2];
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_800529A8);
+/* Apply the contact response after shifting the box by the subtype offsets. */
+void func_800527C8(u8 *a, u8 *b) {
+    s16 *offset;
+    s16 x, y;
+
+    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 45) >= 91) {
+        return;
+    }
+    offset = D_8007EDD0[b[0xC]];
+    x = *offset++;
+    y = *offset;
+    if ((u16)(A16(PTR(a, 0x40), 2) - (A16(PTR(b, 0x40), 2) + x) + (A16(b, 0x6C) + A16(a, 0x6C))) > S16(b, 0x6E) + S16(a, 0x6E)) {
+        return;
+    }
+    if ((u16)(A16(a, 0x16) - (A16(b, 0x16) + y) - 4 + (A16(b, 0x70) + A16(a, 0x70))) > S16(a, 0x72) + S16(b, 0x72) - 4) {
+        return;
+    }
+    func_800508E4(a, b);
+    D_1F80019E = 0;
+}
+
+/* Inline form of func_80052558. The halfword result preserves the side check. */
+static inline s16 contact_side(u8 *a, u8 *b) {
+    s32 dx;
+    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
+        return -1;
+    }
+    dx = A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2);
+    if ((u16)(dx + (A16(b, 0x6C) + A16(a, 0x6C))) > S16(b, 0x6E) + S16(a, 0x6E)) {
+        return -1;
+    }
+    if ((u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
+        return -1;
+    }
+    D_1F80019E = 0;
+    if ((s16)dx < 0) {
+        return 0;
+    }
+    return 1;
+}
+
+/* Set the target facing and contact byte after a successful side hit. */
+void func_800529A8(u8 *a, u8 *b) {
+    s16 side = contact_side(a, b);
+
+    if (side >= 0 && func_80050AD0(a, b) && a[2] != 10) {
+        b[0x68] = S16(a, 0x98);
+        S16(b, 0x2E) = side & 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80052B88);
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80052D5C);
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80052F20);
+/* Apply a contact when the side test finds an overlap. */
+void func_80052F20(u8 *a, u8 *b) {
+    if (contact_side(a, b) >= 0) {
+        func_800508E4(a, b);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_800530F0);
+/* Inline form of func_80052624 with the same halfword result as contact_side. */
+static inline s16 contact_overlap(u8 *a, u8 *b) {
+    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
+        return -1;
+    }
+    if ((u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) + (A16(b, 0x6C) + A16(a, 0x6C))) > S16(b, 0x6E) + S16(a, 0x6E)) {
+        return -1;
+    }
+    if ((u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
+        return -1;
+    }
+    return 1;
+}
+
+/* Apply a box contact and stop the scan on overlap. */
+void func_800530F0(u8 *a, u8 *b) {
+    if (contact_overlap(a, b) >= 0) {
+        func_800508E4(a, b);
+        D_1F80019E = 0;
+    }
+}
 
 /* Dispatch to a stage-overlay routine depending on D_8009BCC8 (probably current stage/area id). */
 void func_800532B4(void) {
@@ -991,7 +1586,28 @@ void func_800532B4(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8005334C);
+/* Propagate a side hit to the other two members of the linked group. */
+void func_8005334C(u8 *a, u8 *b) {
+    u8 *first, *second;
+    s16 side = contact_side(a, b);
+
+    if (side >= 0 && func_800508E4(a, b)) {
+        /* The group selector must be 0 or 1. */
+        switch (b[3]) {
+        case 0:
+            first = PTR(b, 0x94);
+            second = PTR(first, 0x94);
+            break;
+        case 1:
+            first = PTR(b, 0x90);
+            second = PTR(b, 0x94);
+            break;
+        }
+        b[0x68] = side | 2;
+        first[0x68] = side | 2;
+        second[0x68] = side | 2;
+    }
+}
 
 /* Dispatch to a stage-overlay routine depending on D_8009BCC8 (probably current stage/area id). */
 void func_80053588(void) {
@@ -1316,7 +1932,64 @@ void func_80056D24(u8 *a, u8 *b) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80056E00);
+extern u8 D_8007EE64[];
+s32 func_80056498(Obj *, Obj *);
+void func_80120C78(Obj *, Obj *);
+void func_80120B3C(Obj *, Obj *);
+
+/* Scan queued object pairs and dispatch contact handlers by target kind. */
+void func_80056E00(void) {
+    s16 count = D_1F800246;
+    Obj **outer = (Obj **)D_1F80021C;
+    Obj **inner;
+    Obj *a, *b;
+
+    while (count != 0) {
+        a = *outer++;
+        count--;
+        if (a->unk0 == 2 || !D_8007EE64[a->unk2]) {
+            continue;
+        }
+        inner = (Obj **)D_1F80021C;
+        D_1F80019E = D_1F800246;
+        while (D_1F80019E != 0) {
+            b = *inner++;
+            D_1F80019E--;
+            if (b->unk0 == 2) {
+                continue;
+            }
+            switch (b->unk2) {
+            case 4:
+                if ((s16)func_80055ED4(a, b)) {
+                    D_1F80019E = 0;
+                }
+                break;
+            case 6:
+                if ((s16)func_800566E4((u8 *)a, (u8 *)b)) {
+                    D_1F80019E = 0;
+                }
+                break;
+            case 7:
+                if ((s16)func_80056498(a, b)) {
+                    D_1F80019E = 0;
+                }
+                break;
+            case 0xE:
+            case 0x10:
+                if ((s16)func_80056284(a, b)) {
+                    D_1F80019E = 0;
+                }
+                break;
+            case 0x1C:
+                func_80120C78(a, b);
+                break;
+            case 0x21:
+                func_80120B3C(a, b);
+                break;
+            }
+        }
+    }
+}
 
 /* Bounding-box overlap test between two objects (Y within +-45 via 0x44->+2, X via 0x40->+2 and half-widths 0x6C/0x6E, Z via 0x16 and 0x70/0x72). Returns 1 on overlap. */
 s32 func_80056F94(u8 *a, u8 *b) {
