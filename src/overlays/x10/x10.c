@@ -546,7 +546,21 @@ void func_8011D0E0(Obj *obj, Obj *other) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011D178);
+/* On contact, reset and link the other object and spawn effect 2. */
+void func_8011D178(Obj *obj, Obj *other) {
+    s32 hit = (s16)func_80051604(obj, other);
+
+    if (hit != -1 && hit < 3 && obj->unkAC == 1) {
+        other->unk0 = 2;
+        other->unk4 = 2;
+        other->unk5 = 0;
+        other->unk6 = 0;
+        other->unk69 = 0;
+        *(Obj **)obj->padE4 = other;
+        obj->unkAC = 2;
+        func_800224FC(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+    }
+}
 
 extern s16 func_80051090(void *, void *);
 
@@ -910,8 +924,37 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80123690);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80123D20);
 
-/* NONMATCHING notes: The animation store uses the copied object pointer (1/77 words differ). */
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012422C);
+/* Animate the falling sprite and rotate it according to its facing. */
+void func_8012422C(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unk0 = 2;
+        obj->unkB = 1;
+        obj->unkF = 4;
+        obj->unk82 = -0x400;
+        obj->unk28 = D_8007722C;
+        *(s16 *)&obj->unkAC = 4;
+        obj->unk8C = 0;
+        obj->unk2E &= 1;
+        obj->unk6++;
+        obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[4];
+        func_800229FC(obj);
+        break;
+    case 1:
+        func_80022618(obj, 1 - obj->unk2E);
+        obj->unk82 += 0x40;
+        if (obj->unk82 > 0x400) {
+            obj->unk82 = 0x400;
+        }
+        obj->y.w += obj->unk82 * 256;
+        break;
+    }
+    if (obj->unk2E & 1) {
+        obj->unk8C = (obj->unk8C + 20) & 0xFF;
+    } else {
+        obj->unk8C = (obj->unk8C - 20) & 0xFF;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80124360);
 
@@ -1447,7 +1490,34 @@ void func_8012D1C0(Obj *obj) {
     obj->unk4++;
 }
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012D330);
+/* Initialize, wait for the two progress flags, then run the active substate. */
+void func_8012D330(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_8012D1C0(obj);
+        break;
+    case 1:
+        func_80022E44(obj);
+        switch (obj->unk5) {
+        case 0:
+            if (D_8009C113 == 1 && D_8009C334 == 0) {
+                obj->unk5 = 1;
+                obj->unk6 = 0;
+            }
+            break;
+        case 1:
+            func_8012CC04(obj);
+            break;
+        }
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012D434);
 

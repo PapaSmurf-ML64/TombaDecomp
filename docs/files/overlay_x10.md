@@ -8,6 +8,9 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 
 | Function | What it does |
 |---|---|
+| `func_8011D178` | Reset and link the other object on contact and spawn effect 2. |
+| `func_8012422C` | Apply vertical acceleration and rotate the sprite according to its facing. |
+| `func_8012D330` | Initialize the object and wait for both progress conditions before activating its substate. |
 | `func_80119410` | Initialize the sprite, dispatch the active subtype and release the object. |
 | `func_8011817C` | Update the moving object and play the delayed sound for subtype 1. |
 | `func_8011A0A4` | Set the subtype bounds and start the action on contact or a camera trigger. |
@@ -154,9 +157,6 @@ The former split at `func_8012E0A4` interrupted the state dispatch in
 with `python3 tools/sync_overlay_src.py x10`.
 
 ## Remaining register and branch differences
-
-`func_8012422C` differs in 1 of 77 words because GCC stores the animation
-through a copy of the object pointer.
 
 `func_8011A538` differs in 16 of 70 words because GCC uses a different
 register for the object pointer. In `func_8011DC04` and `func_80120CB4`,
