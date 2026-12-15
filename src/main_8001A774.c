@@ -274,11 +274,9 @@ void func_8001CA84(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001CB54);
 
-/* NONMATCHING: stage and area share one base in the original. GCC
-   materializes the area address separately even with a local pointer. */
+/* NONMATCHING: GCC materializes a separate area address at each lookup (52/65 words differ). */
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001CE80);
 
-extern u8 *D_80077084[];
 extern u8 *D_80077084[];
 /* Probably: look up a byte from the stage table and set it as the context sub-mode. */
 void func_8001CF7C(void) {
@@ -492,9 +490,26 @@ u8 func_8001E220(s32 i, s32 unused, s32 arg) {
     return D_8009C10C[i];
 }
 
-/* NONMATCHING notes: logic known (mark D_8009C10C[i]=0xFF, func_80029548(D_80077520[D_80077608[i]]), if i!=10 start stream + mute); GCC schedules the sb after the table lw. */
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001E31C);
+/* Invalidate an audio entry and restart eligible streams in alternate mode. */
+u8 func_8001E31C(s32 i, s32 arg) {
+    u8 index;
 
+    if (D_8009C10C[i] != 0xFF) {
+        /* Publish the invalidation before loading the selected audio entry. */
+        do {
+            index = D_80077608[i];
+            D_8009C10C[i] = 0xFF;
+        } while (0);
+        func_80029548(D_80077520[index]);
+        if (i != 10) {
+            func_8001E3EC(i, 1, 1, arg);
+            func_8001ECD8(i, 1);
+            func_80020DDC(2);
+            func_80021110();
+        }
+    }
+    return D_8009C10C[i];
+}
 
 /* Lookup byte table D_8009C10C[i]. */
 u8 func_8001E3D8(s32 i) { return D_8009C10C[i]; }
