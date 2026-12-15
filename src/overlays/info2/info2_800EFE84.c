@@ -487,7 +487,86 @@ s32 func_800F0BAC(Obj *obj) {
     return 1;
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800EFE84", func_800F0C88);
+extern u8 D_8009C30D;
+
+/* Probably: spawn the helper object for variant unkBA (kind 3/0, or 4/n
+   with n chosen by variant and progress counter D_8009C30D); variant 1
+   only sets C311 to 1 or 2 by C15B. Returns the number spawned. */
+s16 func_800F0C88(Obj *obj) {
+    SPos pos;
+    s16 count;
+
+    pos = *(SPos *)&obj->x;
+    count = 0;
+    *(s16 *)((u8 *)obj + 0xAC) = 0;
+    switch (obj->unkBA) {
+    case 0:
+        obj->unk90 = func_800307AC(3, 0, &pos);
+        count++;
+        break;
+    case 1:
+        /* D_8009C311, read through the game state. */
+        if (((u8 *)&D_8009BCA0)[0x671] == 0) {
+            if (D_8009C15B == 0) {
+                ((u8 *)&D_8009BCA0)[0x671] = 1;
+            } else {
+                ((u8 *)&D_8009BCA0)[0x671] = 2;
+            }
+        }
+        break;
+    case 2:
+        obj->unk90 = func_800307AC(4, 2, &pos);
+        count++;
+        break;
+    case 3:
+        obj->unk90 = func_800307AC(4, 0, &pos);
+        count++;
+        break;
+    case 4:
+        obj->unk90 = func_800307AC(4, 1, &pos);
+        count++;
+        break;
+    case 5:
+        obj->unk90 = func_800307AC(4, 2, &pos);
+        count++;
+        break;
+    case 6:
+        obj->unk90 = func_800307AC(4, 3, &pos);
+        count++;
+        break;
+    case 7:
+        obj->unk90 = func_800307AC(4, 4, &pos);
+        count++;
+        break;
+    case 8:
+        switch (D_8009C30D) {
+        case 0:
+            obj->unk90 = func_800307AC(4, 5, &pos);
+            break;
+        case 1:
+            obj->unk90 = func_800307AC(4, 0xA, &pos);
+            break;
+        case 2:
+            obj->unk90 = func_800307AC(4, 0x10, &pos);
+            break;
+        }
+        count++;
+        break;
+    case 9:
+        obj->unk90 = func_800307AC(4, 6, &pos);
+        count++;
+        break;
+    case 10:
+        if (D_8009C30D == 0) {
+            obj->unk90 = func_800307AC(4, 7, &pos);
+        } else {
+            obj->unk90 = func_800307AC(4, 0xB, &pos);
+        }
+        count++;
+        break;
+    }
+    return count;
+}
 
 /* Sets animation unk2E + anim from the object's set. */
 void func_800F0E48(Obj *obj, s16 anim, s16 frame) {

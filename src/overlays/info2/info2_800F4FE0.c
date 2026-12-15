@@ -102,7 +102,70 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F4FE0", func_800F4FE0);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F4FE0", func_800F51D4);
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F4FE0", func_800F57B4);
+/* Probably: character task by unk5, as func_800F3F70: in mode 0 the
+   animation for unk2E is only restarted when it differs from unkD2. */
+void func_800F57B4(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        switch ((u16)obj->unkB8) {
+        case 0:
+            switch (obj->unk6) {
+            case 0: {
+                s16 anim = obj->unk2E;
+
+                if (anim != obj->unkD2) {
+                    obj->unk24 = D_800FDFFC[obj->unk3].anims[anim];
+                    func_80022A24(obj, 0);
+                    obj->unkD2 = anim;
+                }
+                obj->unk6++;
+            }
+                /* fall through */
+            case 1:
+                func_80022A50(obj);
+                break;
+            }
+            break;
+        case 1:
+            func_800F46CC(obj);
+            break;
+        case 2:
+            func_800F48F4(obj);
+            break;
+        case 3:
+            func_800F4B14(obj);
+            break;
+        case 4:
+            func_800F4D74(obj);
+            break;
+        case 5:
+        case 6:
+            break;
+        }
+        if (obj->unk68 != 0) {
+            obj->unk5 = 1;
+            obj->unk6 = 0;
+        }
+        break;
+    case 1:
+        func_800F51D4(obj);
+        break;
+    case 2:
+        func_80022A50(obj);
+        break;
+    }
+    if (D_800A5403 != 0) {
+        if (D_800A5403 == *(u8 *)&obj->unkB6) {
+            obj->unk6B = 0x80;
+        } else {
+            obj->unk6B = 0;
+        }
+    } else if (obj->unkB6 != 0) {
+        obj->unk6B = 0;
+    } else {
+        obj->unk6B = 0x80;
+    }
+}
 
 extern SBoxAttr D_800FDFF4[];
 extern u8 D_8009C1BE;
