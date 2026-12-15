@@ -6,6 +6,11 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80125484` | Classify a contact against the secondary bounds with an extra horizontal margin. |
+| `func_801233E0` | Handle the player interaction by linking an object, starting a hit response or awarding points. |
+| `func_801244E8` | Resolve contact against subtype 6 at its saved coordinates. |
+| `func_8012533C` | Reduce the hit counter or start the removal effects, depending on the contact result. |
+| `func_80125BB4` | Select a contact side, link the contacted object or start a hit reaction. |
 | `func_8011992C` | Restore the saved position and initialize the strip on the linked part. |
 | `func_80119A7C` | Oscillate around the saved x coordinate and damp the motion at each full cycle. |
 | `func_8011A7E8` | Initialize the strip and update the end attached to the parent. |
