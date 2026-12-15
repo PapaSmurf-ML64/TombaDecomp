@@ -125,6 +125,9 @@ The local code starts at `func_80115AB4`. The next routine starts at `func_80115
 | `func_80120964` | Alternate short steps, checking range and ground contact before repeating. |
 | `func_8012172C` | Apply gravity, probe both sides and spawn an effect during the reaction sequence. |
 | `func_80122E44` | Initialize the linked parts and choose a motion from player proximity and contact. |
+| `func_8011FD2C` | Move backward, rebound and play the recovery sequence on landing. |
+| `func_80120FF4` | Cycle idle frames and select the next action using range and ground checks. |
+| `func_80121D04` | Apply a spinning recoil, wait on the ground and return the actor to its active state. |
 | `func_8011FA3C` | Jump, spawn a landing effect on unflagged surfaces and restore the saved action. |
 | `func_8012041C` | Accelerate, brake past the camera and reverse facing, switching actions after repeated missed ground checks. |
 | `func_80122A00` | Initialize the actor, dispatch visible actions and process hit reactions and removal. |

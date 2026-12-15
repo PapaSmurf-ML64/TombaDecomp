@@ -928,7 +928,147 @@ void func_8011FA3C(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8011DCE0", func_8011FD2C);
+/* Stop reverse motion on contact or a blocked probe behind the actor. */
+static inline void x04BackStep(Obj *obj) {
+    X04Jump *work = (X04Jump *)&obj->unkB4;
+
+    if (obj->unk28) {
+        func_80022618(obj, 1 - obj->unk2E);
+    }
+    if ((obj->unk9D & 2) && obj->unk2E != (obj->unk9D & 1)) {
+        obj->unk28 = 0;
+    }
+    if (obj->unk2E == 1) {
+        work->offset = 16;
+    } else {
+        work->offset = -16;
+    }
+    if (func_80043AB0((u8 *)obj, obj->unk40->h.i + work->offset, obj->y.h.i, (s16)(1 - obj->unk2E))) {
+        obj->unk28 = 0;
+    }
+}
+
+/* Recoil, rebound while moving backward and play the recovery sequence on landing. */
+void func_8011FD2C(Obj *obj) {
+    X04Jump *work = (X04Jump *)&obj->unkB4;
+
+    switch (obj->unk7) {
+    case 0:
+        func_8001FFE8(7);
+        obj->unk20 = 4;
+        obj->unk82 = -1024;
+        obj->unk28 = D_8007722C;
+        obj->unk7++;
+        x04SetFrame(obj, 32);
+        obj->unk9C = 1;
+        /* Fall through. */
+    case 1:
+        func_8011EDCC(obj);
+        x04BackStep(obj);
+        obj->unk82 += 64;
+        obj->y.w += obj->unk82 * 256;
+        if (obj->unk82 > 0) {
+            obj->unk9C = 2;
+            obj->unk7++;
+        }
+        break;
+    case 2:
+        func_8011EDCC(obj);
+        x04BackStep(obj);
+        obj->unk82 += 64;
+        obj->y.w += obj->unk82 * 256;
+        if (func_8011F084(obj)) {
+            if (!obj->unk28) {
+                obj->unk8C = work->angle;
+                obj->unk7 = 4;
+                obj->unk20 = 30;
+                x04SetFrame(obj, 34);
+            } else {
+                obj->unk9C = 1;
+                obj->unk82 = -640;
+                obj->unk8C = 0;
+                obj->unk28 = D_80077214;
+                obj->unk7++;
+                work->repeats = 1;
+                x04SetFrame(obj, 33);
+            }
+        }
+        break;
+    case 3:
+        if (obj->unk2E) {
+            obj->unk8C = (obj->unk8C - 20) & 255;
+        } else {
+            obj->unk8C = (obj->unk8C + 20) & 255;
+        }
+        x04BackStep(obj);
+        obj->unk82 += 48;
+        obj->y.w += obj->unk82 * 256;
+        if (obj->unk82 > 0) {
+            obj->unk9C = 2;
+            if (func_8011F084(obj)) {
+                if (!obj->unk28) {
+                    obj->unk8C = work->angle;
+                    obj->unk7 = 4;
+                    obj->unk20 = 30;
+                    x04SetFrame(obj, 34);
+                } else if (work->repeats--) {
+                    obj->unk82 -= 128;
+                    /* Negate after narrowing the reduced speed to a halfword. */
+                    obj->unk82 = ~obj->unk82 + 1;
+                    if (obj->unk82 < 0) {
+                        obj->unk9C = 1;
+                    }
+                    obj->unk28 = D_800771FC;
+                } else {
+                    obj->unk8C = work->angle;
+                    obj->unk20 = 30;
+                    obj->unk7++;
+                    x04SetFrame(obj, 34);
+                }
+            }
+        }
+        break;
+    case 4:
+        if (--obj->unk20 == -1) {
+            obj->unk7++;
+            x04SetFrame(obj, 42);
+        }
+        obj->y.h.i += 2;
+        func_8011F084(obj);
+        break;
+    case 5:
+        if (func_8011EDCC(obj)) {
+            obj->unk20 = 60;
+            obj->unk7++;
+            x04SetFrame(obj, 43);
+        }
+        obj->y.h.i += 2;
+        func_8011F084(obj);
+        break;
+    case 6:
+        func_8011EDCC(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk20 = 60;
+            obj->unk7++;
+            x04SetFrame(obj, 44);
+        }
+        obj->y.h.i += 2;
+        func_8011F084(obj);
+        break;
+    case 7:
+        func_8011EDCC(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk69 = 0;
+            obj->unk6 = 0;
+            obj->unk7 = 6;
+            obj->unk68 = 0;
+            obj->unk9C = 0;
+        }
+        obj->y.h.i += 2;
+        func_8011F084(obj);
+        break;
+    }
+}
 
 static inline s32 x04PastCamera(Obj *obj) {
     if (obj->unk2E) {
@@ -1195,7 +1335,178 @@ void func_80120964(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8011DCE0", func_80120FF4);
+extern u8 D_8013025C[], D_8013026C[];
+
+static inline s32 x04AdvanceCue(Obj *obj) {
+    s32 done;
+    s16 cue;
+
+    if (obj->unk2C == 1) {
+        done = func_8011EDCC(obj);
+        cue = ((Frame8 *)obj->unk24)->unk4;
+        if (cue) {
+            func_80020058(cue >> 8, cue & 255);
+        }
+    } else {
+        done = func_8011EDCC(obj);
+    }
+    return done;
+}
+
+/* Cycle idle animations and choose an action by proximity or a failed ground probe. */
+void func_80120FF4(Obj *obj) {
+    /* Keep the work pointer in s2 across calls so the frame result uses s1. */
+    register X04Jump *work asm("s2") = (X04Jump *)&obj->unkB4;
+    u8 action;
+
+    switch (obj->unk7) {
+    case 12:
+        obj->unk2E = 1 - obj->unk2E;
+        obj->unk7 = 0;
+        /* Fall through. */
+    case 0:
+        obj->unk28 = D_80077214;
+        work->repeats = 0;
+        obj->unk7++;
+        /* Fall through. */
+    case 1:
+        work->missed = 0;
+        obj->unk69 = 0;
+        obj->unk9D = 0;
+        obj->unk20 = 56;
+        obj->unk7++;
+        if (D_8013025C[func_80022570() & 15]) {
+            obj->unk20 = 96;
+        }
+        x04SetFrame(obj, 7);
+        break;
+    case 2:
+        if (--obj->unk20 == -1) {
+            obj->unk7++;
+        }
+        func_8011EF38(obj);
+        obj->y.h.i += 4;
+        if (!func_8011F084(obj) && work->missed++ >= 4) {
+            work->step = 6;
+            work->action = 0;
+            obj->unk6 = 7;
+            obj->unk7 = 0;
+            break;
+        }
+        if (func_8011F1A0(obj)) {
+            obj->unk7 = 8;
+            break;
+        }
+        action = func_8011F28C(obj);
+        if (action != 255) {
+            obj->unk6 = action;
+            obj->unk7 = 0;
+        }
+        break;
+    case 3:
+        if (work->repeats == 3) {
+            obj->unk7 = 6;
+            break;
+        }
+        work->repeats++;
+        obj->unk7++;
+        work->unk0 = 0;
+        x04SetFrame(obj, D_8013026C[func_80022570() & 15]);
+        break;
+    case 4:
+        func_800226B0(obj);
+        func_8011F084(obj);
+        if (x04AdvanceCue(obj)) {
+            if (!work->unk0) {
+                action = func_8011F28C(obj);
+                if (action != 255) {
+                    obj->unk6 = action;
+                    obj->unk7 = 0;
+                } else {
+                    obj->unk7 = 1;
+                }
+            } else {
+                *(s16 *)&obj->unkAC = 3;
+                obj->unk7++;
+                if (work->unk0 == 1) {
+                    *(s16 *)&obj->unkAC = 5;
+                }
+                obj->unk24 = D_80132E68[*(s16 *)&obj->unkAC];
+                x04LoadFrameBounds(obj);
+            }
+        }
+        break;
+    case 5:
+        func_800226B0(obj);
+        func_8011F084(obj);
+        if (x04AdvanceCue(obj)) {
+            action = func_8011F28C(obj);
+            if (action != 255) {
+                obj->unk6 = action;
+                obj->unk7 = 0;
+            } else {
+                obj->unk7 = 1;
+            }
+        }
+        break;
+    case 6:
+        obj->unk20 = 90;
+        *(s16 *)&obj->unkAC = 10;
+        obj->unk28 = D_80077214;
+        obj->unk9D = 0;
+        obj->unk9C = 0;
+        obj->unk7++;
+        obj->unk24 = D_80132E68[*(s16 *)&obj->unkAC];
+        x04LoadFrameBounds(obj);
+        break;
+    case 7:
+        if (--obj->unk20 == -1) {
+            func_80022474(obj);
+            obj->unk6 = 0;
+            obj->unk7 = 0;
+            action = func_8011F28C(obj);
+            if (action == 255) {
+                break;
+            }
+            obj->unk6 = action;
+        }
+        func_8011EDCC(obj);
+        func_800226B0(obj);
+        func_8011F084(obj);
+        break;
+    case 8:
+        obj->unk7++;
+        x04SetFrame(obj, 6);
+        break;
+    case 9:
+        if (x04AdvanceCue(obj)) {
+            obj->unk7++;
+        }
+        func_800226B0(obj);
+        func_8011F084(obj);
+        break;
+    case 10:
+        obj->unk20 = 60;
+        obj->unk9D = 0;
+        obj->unk7++;
+        x04SetFrame(obj, 10);
+        break;
+    case 11:
+        if (--obj->unk20 == -1) {
+            obj->unk7 = 12;
+            action = func_8011F28C(obj);
+            if (action == 255) {
+                break;
+            }
+            obj->unk6 = action;
+            obj->unk7 = 0;
+        }
+        func_8011EDCC(obj);
+        func_800226B0(obj);
+        func_8011F084(obj);
+        break;
+    }
+}
 
 /* Start the spinning animation and increase vertical speed up to the fall limit. */
 void func_801215BC(Obj *obj) {
@@ -1327,7 +1638,137 @@ void func_8012172C(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8011DCE0", func_80121D04);
+/* Apply a spinning recoil, wait on the ground and return the actor to its active state. */
+void func_80121D04(Obj *obj) {
+    X04Jump *work = (X04Jump *)&obj->unkB4;
+
+    switch (obj->unk6) {
+    case 0:
+        func_8001FFE8(15);
+        obj->unk82 = -1024;
+        obj->unk28 = D_8007722C;
+        obj->unk9C = 1;
+        obj->unk69 = 0;
+        obj->unk8C = 0;
+        obj->unk2E = 1 - obj->unk7A;
+        obj->unk6++;
+        x04SetFrame(obj, 41);
+        /* Fall through. */
+    case 1:
+        x04BackStep(obj);
+        obj->unk82 += 64;
+        obj->y.w += obj->unk82 * 256;
+        if (obj->unk82 > 0) {
+            obj->unk9C = 2;
+            obj->unk69 = 0;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        x04BackStep(obj);
+        obj->unk82 += 64;
+        obj->y.w += obj->unk82 * 256;
+        if (func_8011F084(obj)) {
+            if (!obj->unk28) {
+                obj->unk8C = work->angle;
+                obj->unk6 = 4;
+                obj->unk20 = 360;
+                x04SetFrame(obj, 34);
+                func_8002E404((u8 *)obj);
+            } else {
+                obj->unk9C = 1;
+                obj->unk0 = 3;
+                obj->unk82 = -640;
+                obj->unk8C = 0;
+                obj->unk28 = D_80077214;
+                obj->unk6++;
+                work->repeats = 1;
+                obj->unk69 = 0;
+                x04SetFrame(obj, 33);
+            }
+        }
+        break;
+    case 3:
+        if (obj->unk2E) {
+            obj->unk8C = (obj->unk8C - 20) & 255;
+        } else {
+            obj->unk8C = (obj->unk8C + 20) & 255;
+        }
+        x04BackStep(obj);
+        obj->unk82 += 48;
+        obj->y.w += obj->unk82 * 256;
+        if (obj->unk82 > 0) {
+            obj->unk9C = 2;
+            if (func_8011F084(obj)) {
+                if (!obj->unk28) {
+                    obj->unk8C = work->angle;
+                    obj->unk6 = 4;
+                    obj->unk20 = 360;
+                    x04SetFrame(obj, 34);
+                    func_8002E404((u8 *)obj);
+                } else if (work->repeats--) {
+                    obj->unk82 -= 128;
+                    /* Negate after narrowing the reduced speed to a halfword. */
+                    obj->unk82 = ~obj->unk82 + 1;
+                    if (obj->unk82 < 0) {
+                        obj->unk9C = 1;
+                    }
+                    obj->unk28 = D_800771FC;
+                } else {
+                    obj->unk8C = work->angle;
+                    obj->unk20 = 360;
+                    obj->unk6++;
+                    x04SetFrame(obj, 34);
+                    func_8002E404((u8 *)obj);
+                }
+            }
+        }
+        break;
+    case 4:
+        if (--obj->unk20 == -1) {
+            obj->unk6++;
+            x04SetFrame(obj, 42);
+        }
+        obj->y.h.i += 2;
+        func_8011F084(obj);
+        break;
+    case 5:
+        if (func_8011EDCC(obj)) {
+            obj->unk20 = 120;
+            obj->unk6++;
+            x04SetFrame(obj, 43);
+        }
+        obj->y.h.i += 2;
+        func_8011F084(obj);
+        break;
+    case 6:
+        func_8011EDCC(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk20 = 60;
+            obj->unk6++;
+            x04SetFrame(obj, 44);
+        }
+        obj->y.h.i += 2;
+        func_8011F084(obj);
+        break;
+    case 7:
+        func_8011EDCC(obj);
+        if (--obj->unk20 == -1) {
+            obj->unkF = -9;
+            obj->unk0 = 1;
+            obj->unk4 = 1;
+            obj->unk5 = 1;
+            obj->unk6 = 0;
+            obj->unk7 = 6;
+            obj->unk69 = 0;
+            obj->unk68 = 0;
+            obj->unk9C = 0;
+        }
+        obj->y.h.i += 2;
+        func_8011F084(obj);
+        break;
+    }
+}
 
 extern u8 D_80130390[];
 
@@ -1461,9 +1902,6 @@ void func_80122808(Obj *obj) {
 }
 
 extern void (*D_80130394[])(Obj *);
-void func_8011FD2C(Obj *);
-void func_80120FF4(Obj *);
-void func_80121D04(Obj *);
 
 static inline void x04CheckHealth(Obj *obj) {
     if (!obj->unk98) {
