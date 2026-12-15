@@ -46,6 +46,19 @@ come from [x00_common.c](overlay_common.md).
 | `func_801187FC` | Copy the area color to both buffers and advance the fade in steps of eight. |
 | `func_80118D6C` | Spawn up to three object groups and adjust their heights from progress flags. |
 | `func_8011B0D0` | Sequence four messages, two actor jumps and the player exit when `D_8009C35F` reaches 6. |
+| `func_80115D10` | Select the sprite animation from progress flags and update its camera-relative position. |
+| `func_801179D4` | Run the movement, dialogue, fade and health recovery command list. |
+
+In `func_80115D10`, subtype 1 uses animation 4, 2 or 0 according to
+`D_8009C1A9`. Subtypes 2–8 use bits in `D_8009C62B` when `D_8009C1A9`
+is clear and individual flags from `D_8009C343` through `D_8009C349`
+otherwise.
+
+In `func_801179D4`, `unkB4` selects a list in `D_8011BC10`, and
+`unkB6` indexes its four-byte command records. Commands 22 and 23
+save the next index to `unkBA` and jump back to it. Command 17 clamps
+the player’s X to 104 without advancing the index. Command 21 copies
+maximum health to the player and the game state.
 
 The first group in `func_80118D6C` uses the subtype present at allocation
 to select the active byte before copying the subtype from the spawn record.
