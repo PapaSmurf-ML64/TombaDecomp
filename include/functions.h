@@ -53,6 +53,10 @@ void func_80119E94(Obj *obj);
 void func_801178A8(Obj *obj);
 void func_80115D20(Obj *obj);
 
+/* x02 overlay callbacks. */
+void func_80115C78(Obj *obj, s16 animation, s16 frame);
+void func_80118D6C(Obj *obj);
+
 u8 func_8001E118(s32, s32, s32);
 u8 func_8001E220(s32, s32, s32);
 s32 func_8001FFE8(s32);

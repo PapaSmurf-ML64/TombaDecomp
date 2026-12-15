@@ -46,9 +46,21 @@ segments:
   - name: x02
     type: code
     align: 4
-    start: 0x2E320
-    vram: 0x801156A8
+    start: 0x2DE70
+    vram: 0x801151F8
     subsegments:
+      - [0x2DE70, .rodata, x02]
+      - [0x2DE84, .rodata, x02_sprite]
+      - [0x2DEC0, .rodata, x02_collision]
+      - [0x2DF0C, .rodata, x02_motion]
+      - [0x2DF88, .rodata, x02_event]
+      - [0x2DFBC, rodata, x02_offsets]
+      - [0x2E000, .rodata, x02_spawn]
       - [0x2E320, c, x02]
+      - [0x2E784, c, x02_sprite]
+      - [0x30274, c, x02_collision]
+      - [0x3064C, c, x02_motion]
+      - [0x31474, c, x02_event]
+      - [0x31EE0, c, x02_spawn]
       - [0x34670, data, tail]
   - [0x37D0C]

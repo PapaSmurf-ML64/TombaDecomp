@@ -1,6 +1,16 @@
 # Overlay `x02`
 
-Area overlay. Its own code is in `src/overlays/x02/x02.c`; the code shared by all area overlays is compiled from `src/overlays/x00/x00_common.c` ([overlay_common.md](overlay_common.md)).
+Local code lives under `src/overlays/x02/`. The shared area routines
+come from [x00_common.c](overlay_common.md).
+
+| File | First function | First switch table |
+|---|---|---|
+| `x02.c` | `func_801156A8` | `jtbl_801151F8` |
+| `x02_sprite.c` | `func_80115B0C` | `jtbl_8011520C` |
+| `x02_collision.c` | `func_801175FC` | `jtbl_80115248` |
+| `x02_motion.c` | `func_801179D4` | `jtbl_80115294` |
+| `x02_event.c` | `func_801187FC` | `jtbl_80115310` |
+| `x02_spawn.c` | `func_80119268` | `jtbl_80115388` |
 
 ## Matched functions
 
@@ -96,8 +106,10 @@ empty C body counted that return as a separate match. The next routine,
 `func_80115C78`, ends with its delay slot at `0x80115D0C`. The following
 routine starts at `0x80115D10`.
 
-The jump tables for `func_8011592C`, `func_80118680`, `func_801187FC`
-and `func_80118D6C` reside in the separate x02 data segment.
+The eleven switch tables migrate with their routines. Each group is
+aligned relative to the start of its own object file. The spawn offsets
+at `D_80115344` stay in a separate read-only section between the event
+and spawn tables.
 
 ## Interaction cleanup
 

@@ -15,7 +15,6 @@ inline void func_80115EA8(Obj *obj, s16 animation, s16 frame) {
 }
 
 extern u8 D_8009C348;
-extern u16 D_800A544A;
 
 /* In the interaction handlers, volatile keeps the timer write after the player
  * reset and the saved facing read before the scratchpad reset. */
