@@ -8,6 +8,8 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 
 | Function | What it does |
 |---|---|
+| `func_80120710` | Check the height-dependent contact bounds and copy the facing bit on a hit. |
+| `func_8012D648` | Start event 0xB7 and reset the player state after a 200-tick countdown. |
 | `func_8011D178` | Reset and link the other object on contact and spawn effect 2. |
 | `func_8012422C` | Apply vertical acceleration and rotate the sprite according to its facing. |
 | `func_8012D330` | Initialize the object and wait for both progress conditions before activating its substate. |
