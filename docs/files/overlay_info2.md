@@ -228,6 +228,8 @@ From the source comments; not yet described in the sections above.
 | `func_800F5BF4` | Object init from type table D_800FE054 (see func_800EF658). |
 | `func_800FA310` | Return immediately. |
 | `func_800FA318` | Return immediately. |
+| `func_800FA054` | Populate actors and props, shifting slot 1 offscreen when D_8009C159 is zero. |
+| `func_800FA3C4` | Filter actor variants by progress, apply relative bounds and select a prop list. |
 | `func_800FAC34` | Timed progress step. See Progress task above. |
 | `func_800FAF5C` | Sub-state dispatcher: 0 = pick the next step from progress flags (same as func_800FABCC), 1-3 = run that step. |
 | `func_800FB050` | Initialize the progress task, run the same sub-state dispatcher as func_800FAF5C, advance to closing state, or free the task. |

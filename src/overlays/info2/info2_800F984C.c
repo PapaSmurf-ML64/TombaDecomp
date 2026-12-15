@@ -51,7 +51,6 @@ extern u8 D_1F8001A5, D_800A5401;
 extern s16 *D_800A53BC;
 extern s16 D_800FDBDC[][4];
 extern Obj **D_1F80021C;
-extern s16 D_1F800246;
 extern s16 D_800FDCF4[][4], D_800FDD44[];
 extern void *D_80106448[];
 extern SAnimSet32 D_80106458[];
@@ -147,7 +146,132 @@ void func_800F9FAC(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F984C", func_800FA054);
+typedef struct {
+    s16 id, character, base, animation;
+    s16 param[4];
+    s16 field10, field12, x, y, subtype, variant;
+} Info2Spawn;
+
+/* Populate a successful allocation and retain its original list index. */
+static inline void initSpawn(Obj *obj, Info2Spawn *p, Obj *parent, s32 i, s32 kind, s32 relative, void **slots) {
+    obj->unk0 = 1;
+    obj->unk2 = kind;
+    obj->unkA = 13;
+    obj->unk2E = p->base;
+    obj->unk3 = p->subtype;
+    obj->unkC = p->variant;
+    obj->unkE = p->id;
+    obj->x.h.i = p->x;
+    obj->y.h.i = p->y;
+    obj->z.h.i = 0;
+    obj->unkB4 = p->animation;
+    obj->unkB6 = p->character;
+    obj->unkB8 = p->field12;
+    obj->unkBA = p->field10;
+    if (relative) {
+        obj->unk74 = p->x + p->param[0];
+        obj->unk76 = p->y + p->param[1];
+        obj->unk78 = p->x + p->param[2];
+        obj->unk7A = p->y + p->param[3];
+    } else {
+        obj->unk74 = p->param[0];
+        obj->unk76 = p->param[1];
+        obj->unk78 = p->param[2];
+        obj->unk7A = p->param[3];
+    }
+    slots[(s16)i] = obj;
+    obj->unk90 = parent;
+}
+
+/* Keep the list across allocation calls and read the next ID before advancing i. */
+static inline void spawnActors(Obj *parent, Info2Spawn *entries) {
+    Info2Spawn *list = entries;
+    Info2Spawn *p;
+    Obj *obj;
+    s32 i, next;
+    register s32 id __asm__("v0");
+    s32 end;
+    s32 kind;
+
+    i = 0;
+    p = list;
+    if (p->id == 255) {
+        return;
+    }
+    end = 255;
+    kind = 0x30;
+    do {
+        obj = func_80018354();
+        next = i + 1;
+        if (obj) {
+            initSpawn(obj, p, parent, i, kind, 0, D_8009E640);
+        }
+        p = &list[(s16)next];
+        id = p->id;
+        i = next;
+    } while (id != end);
+}
+
+typedef struct {
+    s16 id, character, base, animation;
+    s16 x, y, subtype, variant;
+} Info2Prop;
+
+extern Info2Spawn *D_800FF080;
+extern Info2Prop D_800FEE24[];
+
+extern Info2Prop *D_800FF1D4, *D_800FF1D8;
+
+static inline void spawnProps(Info2Prop *p, s32 alternate) {
+    s16 i;
+
+    if (alternate && D_8009C310 == 4) {
+        p = D_800FF1D8;
+    }
+    i = 0;
+    for (; p->id != 255; p++) {
+        Obj *obj = func_800183E4();
+
+        if (obj) {
+            obj->unk0 = 1;
+            obj->unk2 = 0x1D;
+            obj->unkA = 13;
+            obj->unk2E = 0;
+            obj->unk3 = p->subtype;
+            obj->unkC = p->variant;
+            obj->unkE = p->id;
+            obj->x.h.i = p->x;
+            obj->y.h.i = p->y;
+            obj->z.h.i = 0;
+            obj->unkB4 = p->animation;
+            if (i == 15) {
+                obj->unkB4 += D_8009C309;
+            }
+            obj->unkB6 = p->character;
+            obj->unkB8 = i++;
+        }
+    }
+}
+
+/* Set the stage variant, spawn the actors and move slot 1 offscreen before the props. */
+void func_800FA054(Obj *parent) {
+    /* Keep the parent in s1 across allocations so the index stays in s2. */
+    register Obj *owner __asm__("s1") = parent;
+    u8 stage;
+
+    if (D_8009C172) {
+        stage = D_8009C159 == 255 ? 2 : 1;
+    } else {
+        stage = 0;
+    }
+    /* Storing D_8009C30D through the game state keeps it before the first ID read. */
+    ((u8 *)&D_8009BCA0)[0x66D] = stage;
+    spawnActors(owner, D_800FF080);
+    if (!D_8009C159) {
+        ((Obj *)D_8009E640[1])->x.h.i = -200;
+    }
+    spawnProps(D_800FEE24, 0);
+}
 
 /* Return immediately. */
 void func_800FA310(void) {
@@ -181,4 +305,65 @@ void func_800FA32C(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F984C", func_800FA3C4);
+extern Info2Spawn *D_800FF364;
+
+/* Filter actor variants by progress and choose the prop list for the current step. */
+void func_800FA3C4(Obj *parent) {
+    /* Keep the parent in s1 across allocations so the index stays in s2. */
+    register Obj *owner __asm__("s1") = parent;
+    Info2Spawn *list;
+    Info2Spawn *p;
+    void **slots;
+    s16 i;
+
+    if (D_8009C159 == 255) {
+        D_8009C2C8 = 3;
+    } else if (D_8009C172) {
+        D_8009C2C8 = 2;
+    } else if (D_8009C159) {
+        D_8009C2C8 = 1;
+    } else {
+        D_8009C2C8 = 0;
+    }
+    list = D_800FF364;
+    i = 0;
+    p = list;
+    if (p->id == 255) {
+        goto propsOnly;
+    }
+    slots = D_8009E640;
+    for (; p->id != 255; p = &list[++i]) {
+        Obj *obj;
+
+        switch (p->variant) {
+        case 8:
+            if (!D_8009C2C8) {
+                continue;
+            }
+            break;
+        /* Separate checks preserve the variant dispatch. */
+        case 11:
+            if (D_8009C2C8) {
+                continue;
+            }
+            break;
+        case 12:
+            if (D_8009C2C8) {
+                continue;
+            }
+            break;
+        case 15:
+            if (D_8009C2C8 != 3) {
+                continue;
+            }
+            break;
+        }
+        obj = func_80018354();
+
+        if (obj) {
+            initSpawn(obj, p, owner, i, 0x30, 1, slots);
+        }
+    }
+propsOnly:
+    spawnProps(D_800FF1D4, 1);
+}
