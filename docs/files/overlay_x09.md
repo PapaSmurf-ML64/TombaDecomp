@@ -22,9 +22,19 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_801197F8` | Save the initial coordinates, load two palette rows and update the sprite. | matched |
 | `func_801199F0` | Attach below a type-10 object within range of the player. | matched |
 | `func_80119B30` | Follow the attached object, change its state after a delay and clear the event. | matched |
+| `func_801244B0` | Dive along a wave, and wait while the player is near before diving again. | matched |
 | `func_80125410` | Follow the parent position and advance the animation for this substate. | matched |
+| `func_80125504` | Hop up or down toward the parent's height, then walk along the floor for a while. | matched |
+| `func_801257A8` | Dive along a wave, turn toward the parent when close, and pace back and forth otherwise. | matched |
+| `func_80125BD8` | Lunge forward, bounce off a wall or recoil upward, then turn around. | not matched: 24/278 words differ (store order before the animation changes) |
+| `func_80126028` | Roll along the ground while spinning, turn at walls, then hop up and land back in the idle state. | matched |
+| `func_801265D8` | Drift in the current (sideways and vertical sine waves, wall probe) until released, then return to the idle state. | matched |
+| `func_801276EC` | Main state machine: spawn, dispatch the ground and hit sub-states (or copy them from the parent for followers), shake on contact, then free the object. | matched |
 | `func_80126A14` | Wait for a timed event or mirror the linked object's progress. | matched |
 | `func_801274C8` | Spawn available pickups or initialize a linked sprite. | matched |
+| `func_8012843C` | Push the player back from the sprite's side while near it, then run the walk-in, patrol or dialogue state. | matched |
+| `func_801288A4` | Wait for the player in range, then run the grab cutscene that carries the player away. | matched |
+| `func_80128FE0` | Spawn each entry of the area spawn list and register the actors in the object slots. | not matched: 132/152 words differ (hoisted register order) |
 | `func_80127C00` | Spin a rising sprite while its sideways speed falls to zero, then expire it. | matched |
 | `func_80128C5C` | Start an area event and move the player along the X and Z axes. | matched |
 | `func_8011A1E4` | Map subtype 1, 2 or 5–9 to a child offset and call `func_8011A268`. | matched |
@@ -93,6 +103,8 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_8011619C` | Load a palette and two VRAM copies once in area 0, then append the model parts in range of the camera. | not matched: 35/390 words differ (register choices in the middle two camera ranges) |
 | `func_80115F20` | Set the camera offsets once, then rotate the view and set the camera translation (area 6). | matched |
 | `func_801168EC` | Link the child chain to this object, then update its motion and rotation while active. | matched |
+| `func_801173FC` | Wait, then animate six tracks of a D_800A3348 entry and run its control record's sequence until it finishes. | matched |
+| `func_801182CC` | Wait for the start flag, set the collision boxes and pose, then hand over to the sprite update (`x09_801182CC.c`). | matched |
 | `func_80117790` | Set up the digits of a popup number in a free display slot (same as x06 `func_801160A0`). Probably: a score popup. | matched |
 | `func_8011869C` | Switch between three poses as the linked object's mode changes, playing a cue every 240 ticks. | matched |
 | `func_80116120` | Select the object update for area 0, areas 1 through 5 or area 6. | matched |

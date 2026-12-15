@@ -648,7 +648,111 @@ Obj *func_80117334(Obj *parent, s32 index) {
     return obj;
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_801173FC);
+/* One animated track of a D_800A3348 entry: a mode, a timer and two moving values with their velocities. */
+typedef struct {
+    s16 mode;
+    s16 timer;
+    s16 unk4, unk6, unk8, unkA;
+    s16 unkC, unkE, unk10, unk12;
+} X09Track;
+
+/* Six tracks followed by the control record. */
+typedef struct {
+    X09Track tracks[6];
+    X09Track control;
+} X09TrackSet;
+
+extern s16 *D_80129DF4[];
+
+/* Wait, then animate the six tracks and run the control record's sequence until it finishes. */
+void func_801173FC(Obj *obj) {
+    X09Track *track;
+    s16 *step;
+    s32 i;
+
+    switch (obj->unk4) {
+    case 0:
+        if (--obj->unk20 == 0) {
+            obj->unk4++;
+        }
+        break;
+    case 1:
+        if (func_80022E44(obj) == 0) {
+            obj->unk4++;
+        }
+        for (i = 0; i < 6; i++) {
+            track = &((X09TrackSet *)D_800A3348)[*(u16 *)&obj->unkC6].tracks[i];
+            switch (track->mode) {
+            case 0:
+            case 6:
+                break;
+            case 2:
+            case 3:
+                if (track->unkC <= 0) {
+                    track->unkE = 0;
+                }
+                if (track->unk10 <= 0) {
+                    track->unk12 = 0;
+                }
+                /* Fall through. */
+            case 1:
+            case 4:
+            case 5:
+                track->unk6 -= track->unkC;
+                track->unkA -= track->unk10;
+                track->unkC += track->unkE;
+                track->unk10 += track->unk12;
+                if (--track->timer <= 0) {
+                    step = &D_80129C7A[track->mode * 9];
+                    track->timer = *step++;
+                    track->unkC = *step++;
+                    track->unkE = *step++;
+                    track->unk10 = *step++;
+                    track->unk12 = *step;
+                    track->mode++;
+                }
+                break;
+            }
+        }
+        track = &((X09TrackSet *)D_800A3348)[*(u16 *)&obj->unkC6].control;
+        switch (track->mode) {
+        case 0:
+            break;
+        case 1:
+            if (--track->timer <= 0) {
+                obj->unk90 = (Obj *)D_80129DF4[obj->unk3];
+                track->timer = 18;
+                track->mode++;
+            }
+            break;
+        case 2:
+            step = (s16 *)obj->unk90;
+            track->unk4 += step[0];
+            track->unk6 += step[1];
+            track->unk8 -= step[0];
+            track->unkA -= step[1];
+            obj->unk90 = (Obj *)(step + 2);
+            if (--track->timer <= 0) {
+                track->timer = 30;
+                track->mode++;
+            }
+            break;
+        case 3:
+            if (--track->timer <= 0) {
+                obj->unk4 = 2;
+            }
+            break;
+        }
+        break;
+    case 2:
+        D_800A3348[*(u16 *)&obj->unkC6].unk0 = -1;
+        obj->unk4++;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 /* Set up the visible digits in a free display slot. Probably: a score popup. */
 void func_80117790(s32 value, s16 x, s16 y, s16 z, s16 mode) {

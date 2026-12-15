@@ -56,7 +56,21 @@ row width D_800A39D8.
 | func_800ED298 | matched | spawn type 0x19 sub-type 3 |
 | func_800ED488 | matched | Set flags from player coordinates, update the child and record contact. |
 | func_800ED6DC | matched | Initialize the interaction and resume the saved progress step. |
-| others | asm | jump tables / not attempted |
+| func_800E79A4 | matched | Player setup, as info3 func_800E8358 (adds func_800ED1D4 and the D_8009C618 3 or 4 placement). |
+| func_800E7C00 | matched | Idle animation by D_8009C377 (same C as info3 func_800E8560). |
+| func_800E7DF8 | matched | Animation for mode and direction (same C as info3 func_800E8758). |
+| func_800E80C0 | matched | State-block animation from unk2E (same C as info3 func_800E8A20). |
+| func_800E8BD0 | matched | Player control by unk5, as info3 func_800E9990 without the map contact and the rectangle test. |
+| func_800E9038 | matched | Player mode dispatcher (same C as info3 func_800E9708). |
+| func_800E92C0 | matched | Player task (same C as info3 func_800E9ED0). |
+| func_800EA3A4 | matched | Two-part map marker sprite with brightness unk6B (info2 func_800EBA58 is the same code). |
+| func_800EA7A8 | matched | Copy one map texture layer into a buffer (info2 func_800EBE5C is the same code). |
+| func_800EC4EC | matched | NPC task by unk5: animate, timed animation, walk, effect, wait for the dialogue, hide. |
+| func_800ECCF0 | matched | Carried item: follow the player's hands by facing and release on the scene or flag. |
+| func_800E84E8 | partial | Event start, as info3 func_800E8EF8 plus an outer case 2; 55/189 words differ in the event compare tree. |
+| func_800EAED4 | partial | Draw-order sort; 130/171 words differ (registers and stack add operand order). |
+| func_800EBAA8 | partial | Slope contact, as info3 func_800EB858; 169/175 words differ (raw and sign-extended X swapped). |
+| func_800E9484, func_800E9EB8 | asm | Handwritten GTE code. |
 
 ## Progress interaction
 
@@ -99,6 +113,17 @@ handler. State 2 advances to state 3, which calls `func_8001872C`.
 - func_800EC134 needs an unused 16-byte local (frame 0x28).
 - `if (p->unk1C == 0) a = 1; else a = p->unk1;` matched where the ternary
   and reversed if did not.
+- func_800E79A4: the first BCD8 read is a plain extern and the second a
+  `D_8009BCA0` field. That reloads the byte after the struct store, where
+  two field reads share one address register.
+- func_800EA7A8 reads `D_800A39DC` and `D_800A39E4` as plain externs. The
+  cell offset goes through `i`, shifted left by 2 and added as bytes; this
+  sets the register allocation. The copy is 32 or 64 explicit word moves
+  per row (a macro).
+- func_800ECCF0: a pointer-cast store of z keeps the `D_8009C618` load
+  after it.
+- func_800EC4EC: the shared update prefix (func_80018C04 in scene 3, else
+  func_80022E44) is a macro; the mode 1/3/4 resets share one `goto` label.
 
 ## Other matched functions
 

@@ -4,6 +4,19 @@ Loads at 0x800E7388. Large support overlay (~190 functions): per-character
 object tasks (talking NPC / info characters) built from a common template, plus
 menu tasks.
 
+## Source files
+At least three source files, each owning its jump tables (rodata), as the
+8-byte alignment of the tables shows:
+`info2.c` (rodata 0x800E738C, tables up to `jtbl_800E7804`),
+`info2_800EBE5C.c` (rodata 0x800E7818, the single table `jtbl_800E7818`) and
+`info2_800ED18C.c` (rodata 0x800E782C onward). The rodata boundaries are
+certain; the text boundaries are provisional (the second file starts after
+`func_800EA898`, the third after `func_800EBE5C`). The later tables in
+`info2_800ED18C.c` (from `jtbl_800E78F0`) don't all fit one object, so it
+probably holds more source files still to be split. Each new file starts
+with a copy of the top-level declarations and types of the code before it,
+so the moved code compiles in the same context.
+
 ## Header
 `0x800E7388`: id word followed by `jtbl_800E738C` (switch table used by the
 first state machine, func_800E8A30). Further jump tables (jtbl_800E78F0,
@@ -118,6 +131,26 @@ returns the player to state 1 and clears the task's step and sub-state.
   in `func_800EA610` and `func_800EA9B8` as an internal label in
   `func_800EA898`. Both enclosing routines remain in assembly.
 - Everything with jump tables / large bodies: not attempted yet.
+- Look-alikes in the info and info3 overlays (same code apart from
+  addresses, so their C is a starting point):
+  - Matched from info3: `func_800E8A30` (`func_800E8758`), `func_800E8FC4`
+    (`func_800E8560`, case 3 differs), `func_800E91CC` (`func_800E8A20`),
+    `func_800E9490` (`func_800E8758` run only when the animation id
+    changes), `func_800EA610` (`func_800E9708`), `func_800EA898`
+    (`func_800E9ED0`) and `func_800F3F70` (`func_800ECE6C`, two more empty
+    cases).
+  - Matched from info: `func_800E8CF8` (a `func_800E79A4` variant) and
+    `func_800EBA58` (`func_800EA3A4`, the two-part map marker sprite).
+  - `func_800EBE5C` (matched, in `info2_800EBE5C.c`) and info
+    `func_800EA7A8`: the map texture layer copy.
+  - `func_800ED18C` and info `func_800EBAA8`: only register allocation
+    differs.
+  - `func_800EA1F0` is close to info3 `func_800E9990`. A `while` rectangle
+    search gives a 0x30 frame instead of 0x20. A `goto` loop with the
+    player x and the y pointer loaded before it fixes the frame, but 27
+    words of loop scheduling and registers still differ.
+  - `func_800EAA5C` is the same as info3 `func_800EA094`, which is
+    handwritten GTE code.
 
 ## Matching notes
 - Neighbouring game-state/player globals must be struct fields

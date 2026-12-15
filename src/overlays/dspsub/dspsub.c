@@ -1506,14 +1506,45 @@ s32 func_800ED160(D3Ctx *ctx) {
     return 0;
 }
 
+typedef struct { s32 x, y, z; } DspPosition;
+
+typedef struct { s16 x, y, z, pad; } DspAreaPoint;
+typedef struct { u8 from, to, unk2, unk3, dir, pad5; } DspAreaLink;
+typedef struct { u16 x, y, pad4[4]; } DspAreaView;
+
+extern SViewCam D_80109398;
+extern Obj D_801094A4, D_80109578, D_8010964C;
+extern u8 D_80110120[][0xD4];
+extern void *D_800FDD88[];
+extern s16 D_80109220[][2];
+extern DspAreaPoint *D_800FC494[];
+extern DspAreaView D_800FBFA4[];
+extern DspAreaLink D_800FCB80[];
+extern DspAreaPoint D_800FC4E4[];
+extern u8 *D_800FCF1C[];
+extern s32 D_1F800344[];
+extern s16 D_801102CC, D_801102D4, D_801102D8, D_801102DC, D_801102E0, D_801102E4;
+/* Text window state at 0x801102F4. */
+typedef struct DText {
+    s32 mode;   /* 0x801102F4 */
+    u8 pad4[0x18 - 4];
+    s16 x, y;
+    u16 unk4;
+    s16 unk6;   /* colour? */
+    u8 pad8[0x10 - 8];
+    void *msg;  /* 0x10 */
+    void *font; /* 0x14 */
+} DText;
+extern DText D_801102F4;
+Obj *func_800ED494(void);
+void func_800ED8D0(Obj *obj);
+
 /* NONMATCHING: area midpoint, position copy and point loads scheduled differently, 112/131 words differ. */
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800ED494);
 
 typedef struct {
     s16 x, y, z, anim;
 } DspPlacement;
-
-typedef struct { s32 x, y, z; } DspPosition;
 
 extern DspPlacement *D_801091FC[];
 extern u8 D_80109720[][0xD4];
@@ -1587,7 +1618,230 @@ s32 func_800ED7CC(void) {
 
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800ED8D0);
 
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EDAC4);
+
+/* Probably: the menu's map mode. State 0 saves the view and sets up the map objects;
+   later states move the marker (D_801094A4) between linked area points with the pad,
+   four frames per step. Returns 1 or 2 when leaving the mode, else 0. */
+s32 func_800EDAC4(D3Ctx *ctx) {
+    Obj *marker = &D_801094A4;
+    DspAreaLink *link;
+    u8 *route;
+    DspAreaPoint *point;
+    Obj *obj;
+    s32 depth;
+    s32 j;
+    s32 dir;
+    s32 i;
+
+    switch (ctx->pad0[1]) {
+    case 0:
+        D_80109398 = D_1F8000C0;
+        D_8010964C.unk1E = 1;
+        D_8010964C.unkD = 1;
+        D_8010964C.unkA = 1;
+        D_8010964C.unk2E = 1;
+        D_8010964C.unk8 = 0x7A52;
+        D_8010964C.unk24 = D_800FDD64[0];
+        D_8010964C.unk3C = D_1F8002EC[0];
+        D_8010964C.unkF = -10;
+        point = &D_800FC494[D_8009BCC8][D_8009BCCA];
+        D_8010964C.x.w = point->x << 16;
+        D_8010964C.y.w = (point->y - 20) << 16;
+        D_8010964C.z.w = (point->z - 20) << 16;
+        *(DspPosition *)&D_8010964C.unk30 = *(DspPosition *)&D_8010964C.x;
+        func_800ED494();
+        D_80109578.unk8 = 0x7D16;
+        D_80109578.unk0 = 1;
+        D_80109578.unk2 = 1;
+        D_80109578.unk3 = 0;
+        D_80109578.unk1E = 0;
+        D_80109578.unkD = 1;
+        D_80109578.unkF = 0;
+        D_80109578.unk2E = 1;
+        /* 0xA0: data pointer, the block at D_1F800344 plus its own offset at +4. */
+        *(s32 *)((u8 *)&D_80109578 + 0xA0) = D_1F800344[0] + ((s32 *)D_1F800344[0])[1];
+        D_80109578.unkA4 = 1;
+        D_80109578.x.w = 0;
+        D_80109578.y.w = 0;
+        D_80109578.z.w = 0;
+        *(DspPosition *)&D_80109578.unk30 = *(DspPosition *)&D_80109578.x;
+        D_80109578.unkC = 0;
+        D_80109578.unkB4 = 0;
+        func_800ED698();
+        for (i = 0, j = 0; j < 2; i++, j++) {
+            obj = (Obj *)D_80110120[i];
+            obj->unk1E = 1;
+            obj->unkD = 1;
+            obj->unk2E = 1;
+            obj->unk8 = 0x7A92;
+            obj->unk24 = D_800FDD88[j];
+            /* Set before the model pointer so that 10 is hoisted out of the loop
+               but the pointer address is not. */
+            depth = 10;
+            obj->unk3C = D_1F8002EC[0];
+            obj->unkF = depth;
+            obj->unkA = 1;
+            obj->x.w = D_80109220[i][0] << 16;
+            obj->y.w = D_80109220[i][1] << 16;
+            obj->z.w = 0;
+            *(DspPosition *)&obj->unk30 = *(DspPosition *)&obj->x;
+        }
+        ctx->unk16 = 7;
+        D_801102DC = 0;
+        D_801102E0 = 0;
+        D_801102E4 = 0;
+        D_801102CC = 0;
+        D_801102D4 = 0x30E;
+        D_801102D8 = 100;
+        /* Read the stage through the struct so the load stays after the ctx store. */
+        D_801102C8 = D_800FBFA4[D_8009BCA0.unk28].x;
+        D_801102D0 = D_800FBFA4[D_8009BCA0.unk28].y;
+        ctx->unk1E = 0;
+        ctx->pad0[1]++;
+        break;
+    case 1:
+        if (func_800EB7BC(ctx, 1)) {
+            return 0;
+        }
+        if (D_1F8001FC & 0x2000) {
+            D_1F8000C0 = D_80109398;
+            func_80020058(27, 28);
+            return 1;
+        }
+        if (D_1F8001FC & 0x4008) {
+            switch (ctx->unk16) {
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+                break;
+            case 4:
+                ctx->unk12 = 1;
+                ctx->unk16 = 0;
+                ctx->unk1E = -1;
+                ctx->pad0[1] = 0;
+                D_1F8000C0 = D_80109398;
+                func_800204E0(10, 10);
+                return 2;
+            case 5:
+                ctx->unk12 = 2;
+                ctx->unk16 = 0;
+                ctx->unk1E = -1;
+                ctx->pad0[1] = 0;
+                D_1F8000C0 = D_80109398;
+                func_800204E0(10, 10);
+                return 2;
+            case 6:
+                ctx->unk12 = 0;
+                ctx->pad0[1] = 0;
+                D_1F8000C0 = D_80109398;
+                func_800204E0(10, 10);
+                return 2;
+            case 7:
+                ctx->unk12 = 3;
+                ctx->unk16 = 0;
+                if (ctx->unk1E == 0) {
+                    marker->unkBA = 1;
+                    ctx->pad0[1] = 2;
+                } else {
+                    marker->unkBA = 0;
+                    ctx->pad0[1] = 4;
+                }
+                break;
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+                D_1F8000C0 = D_80109398;
+                func_80020058(10, 10);
+                return 1;
+            }
+            func_800204E0(10, 10);
+        }
+        break;
+    case 2:
+        ctx->unk1E = 0;
+        if (D_1F8001FC & 0x2000) {
+            goto cancel;
+        }
+        if (D_8009BCC8 == 14) {
+            break;
+        }
+        link = &D_800FCB80[D_801102F4.mode];
+        dir = func_800ED7CC();
+        if (dir == link->dir) {
+            marker->unk30 = (((D_800FC4E4[link->from].x + 8) << 16) - marker->x.w) / 4;
+            marker->unk34 = (((D_800FC4E4[link->from].y + 2) << 16) - marker->y.w) / 4;
+            marker->unk38 = ((D_800FC4E4[link->from].z << 16) - marker->z.w) / 4;
+            marker->unkB4 = link->from;
+            marker->unkBA = 1;
+            ((s16 *)ctx)[2] = 4;
+            func_8001FFE8(8);
+            ctx->pad0[1]++;
+        } else if (dir == (link->dir + 4) % 8) {
+            marker->unk30 = (((D_800FC4E4[link->to].x + 8) << 16) - marker->x.w) / 4;
+            marker->unk34 = (((D_800FC4E4[link->to].y + 2) << 16) - marker->y.w) / 4;
+            marker->unk38 = ((D_800FC4E4[link->to].z << 16) - marker->z.w) / 4;
+            marker->unkB4 = link->to;
+            marker->unkBA = 1;
+            ((s16 *)ctx)[2] = 4;
+            func_8001FFE8(8);
+            ctx->pad0[1]++;
+        }
+        break;
+    case 3:
+        marker->x.w += marker->unk30;
+        marker->y.w += marker->unk34;
+        marker->z.w += marker->unk38;
+        if (--((s16 *)ctx)[2] == 0) {
+            marker->unkBA = 0;
+            ctx->pad0[1]++;
+        }
+        break;
+    case 4:
+        ctx->unk1E = 1;
+        if (D_1F8001FC & 0x2000) {
+        cancel:
+            func_80020058(27, 28);
+            ctx->unk16 = 7;
+            ctx->pad0[1] = 1;
+            return 0;
+        }
+        if (D_8009BCC8 == 14) {
+            break;
+        }
+        route = D_800FCF1C[marker->unkB4];
+        dir = func_800ED7CC();
+        while (route[0] != 0xFF) {
+            link = &D_800FCB80[route[2]];
+            D_801102F4.mode = route[2];
+            if (route[0] == dir && D_8009C62C[link->unk2] != 0) {
+                marker->unk30 = ((((D_800FC4E4[link->from].x + 8 + D_800FC4E4[link->to].x + 8) / 2) << 16) - marker->x.w) / 4;
+                marker->unk34 = ((((D_800FC4E4[link->from].y + 2 + D_800FC4E4[link->to].y + 2) / 2) << 16) - marker->y.w) / 4;
+                marker->unk38 = ((((D_800FC4E4[link->from].z + D_800FC4E4[link->to].z) / 2) << 16) - marker->z.w) / 4;
+                marker->unkB6 = link->unk2;
+                marker->unkB8 = link->unk3;
+                marker->unkBA = 1;
+                ((s16 *)ctx)[2] = 4;
+                func_8001FFE8(8);
+                ctx->pad0[1]++;
+                break;
+            }
+            route += 4;
+        }
+        break;
+    case 5:
+        marker->x.w += marker->unk30;
+        marker->y.w += marker->unk34;
+        marker->z.w += marker->unk38;
+        if (--((s16 *)ctx)[2] == 0) {
+            ctx->pad0[1] = 2;
+        }
+        break;
+    }
+    func_800ED8D0(marker);
+    return 0;
+}
 
 /* Process timed menu text commands and draw the active list. */
 void func_800EE650(DMenuText *o, s32 bank) {
@@ -1859,18 +2113,6 @@ void func_800EFA10(s32 pos, s32 depth) {
 
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EFB3C);
 
-/* Text window state at 0x801102F4. */
-typedef struct DText {
-    s32 mode;   /* 0x801102F4 */
-    u8 pad4[0x18 - 4];
-    s16 x, y;
-    u16 unk4;
-    s16 unk6;   /* colour? */
-    u8 pad8[0x10 - 8];
-    void *msg;  /* 0x10 */
-    void *font; /* 0x14 */
-} DText;
-extern DText D_801102F4;
 extern void *D_80108124[];
 extern void **D_801082D8[];
 

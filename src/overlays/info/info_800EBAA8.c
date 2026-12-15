@@ -18,6 +18,7 @@ extern u16 LoadClut(void *clut, s32 x, s32 y);
 extern u8 D_1F8001A5, D_800A5401;
 extern Obj **D_1F80021C;
 
+/* NONMATCHING notes: 169/175 words differ (draft kept by W3): it is info3 func_800EB858 with a signed cell index at (x + 0x80, y - 0x30), and it has the same problem: the raw and sign-extended X values are in swapped registers. */
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info_800EBAA8", func_800EBAA8);
 
 /* Sets unk68 if the map cell at (x, y) has flag 0x80. */
@@ -254,7 +255,139 @@ void func_800EC31C(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info_800EBAA8", func_800EC4EC);
+/* Run the actor's update: in the scene where D_8009C618 is 3, an actor
+   lit by unk6B only gets func_80018C04 and becomes visible (unk1);
+   elsewhere func_80022E44. */
+#define INFO_UPDATE(obj)                    \
+    if (D_8009C618 == 3) {                  \
+        if ((obj)->unk6B != 0) {            \
+            func_80018C04(obj);             \
+            (obj)->unk1 = 1;                \
+        }                                   \
+    } else {                                \
+        func_80022E44(obj);                 \
+    }
+
+/* NPC task by mode unk5: 0 animate, 1 timed animation, 2 walk
+   (func_800EBF30), 3 spawn an effect and wait, 4 wait for the dialogue
+   object to close, 5 walk (func_800EC1F4), 6 hide, 9 animate and track
+   the map cell. Modes 1, 3 and 4 return to mode 0 when done. */
+void func_800EC4EC(Obj *obj) {
+    SPos pos;
+
+    switch (obj->unk5) {
+    case 0:
+        INFO_UPDATE(obj);
+        if (obj->unk1 != 0) {
+            func_80022A50(obj);
+        }
+        break;
+    case 1:
+        INFO_UPDATE(obj);
+        if (obj->unk1 == 0) {
+            break;
+        }
+        switch (obj->unk6) {
+        case 0:
+            obj->unk7C = 0;
+            obj->unk7E = 0;
+            obj->unk80 = 0;
+            obj->unk82 = 0;
+            obj->unk6++;
+        case 1:
+            if (D_8009BCA0.unkA == 0) {
+                func_80022A50(obj);
+                if (--obj->unk20 == 0) {
+                    obj->unk6A = 0;
+                    goto reset;
+                }
+            }
+            break;
+        }
+        break;
+    case 2:
+        INFO_UPDATE(obj);
+        if (obj->unk1 != 0) {
+            func_800EBF30(obj);
+        }
+        break;
+    case 3:
+        INFO_UPDATE(obj);
+        if (obj->unk1 == 0) {
+            break;
+        }
+        switch (obj->unk6) {
+        case 0:
+            pos = *(SPos *)&obj->x;
+            pos.y -= 0x40;
+            obj->unk90 = func_800307D4(obj->unk98, obj->unk9A, &pos, obj->unk20);
+            obj->unk6++;
+            break;
+        case 1:
+            func_80022A50(obj);
+            if (--obj->unk20 == 0) {
+                D_8009BCA0.unk7 = 0;
+                obj->unk6A = 0;
+                goto reset;
+            }
+            break;
+        }
+        break;
+    case 4: {
+        u8 s;
+
+        INFO_UPDATE(obj);
+        if (obj->unk1 == 0) {
+            break;
+        }
+        s = obj->unk6;
+        switch (s) {
+        case 0:
+            obj->unk6 = s + 1;
+        case 1:
+            func_80022A50(obj);
+            if (obj->unk90->unk4 == 2) {
+                obj->unk90->unk4 = 3;
+                D_8009BCA0.unkA = 0;
+                D_8009BCA0.unk7 = 0;
+                D_800A5398.unkAC = 0;
+                if (!(obj->unk74 & 0x80)) {
+                    D_800A5398.unk5 = 0;
+                    D_800A5398.unk6 = 0;
+                }
+                obj->unk68 = 0;
+                obj->unk6A = 0;
+            reset:
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+            }
+            break;
+        }
+        break;
+    }
+    case 5:
+        if (D_8009C618 == 3 && obj->unk6B != 0) {
+            func_80018C04(obj);
+            obj->unk1 = 1;
+        }
+        func_800EC1F4(obj);
+        break;
+    case 6:
+        obj->unk1 = 0;
+        if (D_8009C618 == 3 && D_800A5403 != 1 && obj->unk6B != 0) {
+            func_80018C04(obj);
+            obj->unk1 = 1;
+        }
+        break;
+    case 9:
+        INFO_UPDATE(obj);
+        if (obj->unk1 != 0) {
+            func_80022A50(obj);
+            func_800EBAA8(obj, obj->unk40->h.i, obj->y.h.i, obj->unk2E * 2);
+        }
+        break;
+    }
+}
 
 extern SBoxAttr D_800EDB28[];
 
@@ -319,7 +452,94 @@ void func_800ECC64(Obj *obj) {
     followParent(obj);
 }
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info_800EBAA8", func_800ECCF0);
+extern u8 D_8009C213, D_8009C243;
+
+/* Probably: carried item. Unless D_8009C213 is 5, place the object at the
+   player's hands for the facing in D_800A53C6 & 7 (animation 0xD2 or 0xD3,
+   facing 0 or 2, offset 4 left or right), one layer in front of the player
+   or two behind; release it (state 3) while D_8009C618 is 3 or the first
+   time D_8009C243 is 1. */
+void func_800ECCF0(Obj *obj) {
+    func_80022E44(obj);
+    if (D_8009C213 == 5) {
+        return;
+    }
+    switch (D_800A53C6 & 7) {
+    case 0:
+        obj->unk2E = 0;
+        obj->unk24 = D_800EDB30[obj->unk3].anims[0xD2];
+        obj->x.h.i = D_800A5398.x.h.i - 4;
+        obj->y.h.i = D_800A5398.y.h.i - 0x10;
+        obj->unkF = D_800A5398.unkF + 1;
+        break;
+    case 1:
+        obj->unk2E = 0;
+        obj->unk24 = D_800EDB30[obj->unk3].anims[0xD3];
+        obj->x.h.i = D_800A5398.x.h.i - 4;
+        obj->y.h.i = D_800A5398.y.h.i - 0x10;
+        obj->unkF = D_800A5398.unkF - 2;
+        break;
+    case 2:
+        obj->unk2E = 0;
+        obj->unk24 = D_800EDB30[obj->unk3].anims[0xD3];
+        obj->x.h.i = D_800A5398.x.h.i;
+        obj->y.h.i = D_800A5398.y.h.i - 0x10;
+        obj->unkF = D_800A5398.unkF - 2;
+        break;
+    case 3:
+        obj->unk2E = 2;
+        obj->unk24 = D_800EDB30[obj->unk3].anims[0xD3];
+        obj->x.h.i = D_800A5398.x.h.i + 4;
+        obj->y.h.i = D_800A5398.y.h.i - 0x10;
+        obj->unkF = D_800A5398.unkF - 2;
+        break;
+    case 4:
+        obj->unk2E = 2;
+        obj->unk24 = D_800EDB30[obj->unk3].anims[0xD2];
+        obj->x.h.i = D_800A5398.x.h.i + 4;
+        obj->y.h.i = D_800A5398.y.h.i - 0x10;
+        obj->unkF = D_800A5398.unkF + 1;
+        break;
+    case 5:
+        obj->unk2E = 2;
+        obj->unk24 = D_800EDB30[obj->unk3].anims[0xD3];
+        obj->x.h.i = D_800A5398.x.h.i + 4;
+        obj->y.h.i = D_800A5398.y.h.i - 0x10;
+        obj->unkF = D_800A5398.unkF + 1;
+        break;
+    case 6:
+        obj->unk2E = 0;
+        obj->unk24 = D_800EDB30[obj->unk3].anims[0xD3];
+        obj->x.h.i = D_800A5398.x.h.i;
+        obj->y.h.i = D_800A5398.y.h.i - 0x10;
+        obj->unkF = D_800A5398.unkF + 1;
+        break;
+    case 7:
+        obj->unk2E = 0;
+        obj->unk24 = D_800EDB30[obj->unk3].anims[0xD3];
+        obj->x.h.i = D_800A5398.x.h.i - 4;
+        obj->y.h.i = D_800A5398.y.h.i - 0x10;
+        obj->unkF = D_800A5398.unkF + 1;
+        break;
+    }
+    func_800229FC(obj);
+    /* The pointer-cast store keeps the D_8009C618 load after it. */
+    *(s32 *)((u8 *)obj + 0x18) = D_800A5398.z.w;
+    obj->unkE = 3;
+    if (D_8009C618 == 3) {
+        obj->unk4 = 3;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        obj->unk7 = 0;
+    }
+    if (D_8009C243 == 1) {
+        D_8009C243 = 2;
+        obj->unk4 = 3;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        obj->unk7 = 0;
+    }
+}
 
 void func_800EC4EC(Obj *obj);
 void func_800ECCF0(Obj *obj);

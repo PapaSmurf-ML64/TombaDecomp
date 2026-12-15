@@ -622,6 +622,7 @@ void func_800E8384(Obj *obj) {
     }
 }
 
+/* NONMATCHING notes: 55/189 words differ (draft kept by W3): it is info3 func_800E8EF8 plus an outer case 2, but the event switch compare tree lacks the case 18 node and the lower-bound check before case 7. */
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E84E8);
 
 /* Animate the upward movement and request the task transition after two timers. */
@@ -772,7 +773,136 @@ void func_800E898C(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E8BD0);
+
+extern u8 D_8009BCDD;
+
+/* Set unk2E from the held direction buttons (0 to 7, 8 = none). */
+#define INFO_PAD_DIRECTION(obj)                                   \
+    {                                                              \
+        u16 facing = (obj)->unk2E & 7;                             \
+                                                                   \
+        (obj)->unk2E = facing;                                     \
+        if (D_8009C9D8[0] & 0x10) {                                \
+            if (D_8009C9D8[0] & 0x20) {                            \
+                (obj)->unk2E = 1;                                  \
+            } else if (D_8009C9D8[0] & 0x80) {                     \
+                (obj)->unk2E = 3;                                  \
+            } else {                                               \
+                (obj)->unk2E = 2;                                  \
+            }                                                      \
+        } else if (D_8009C9D8[0] & 0x40) {                         \
+            if (D_8009C9D8[0] & 0x20) {                            \
+                (obj)->unk2E = 7;                                  \
+            } else if (D_8009C9D8[0] & 0x80) {                     \
+                (obj)->unk2E = 5;                                  \
+            } else {                                               \
+                (obj)->unk2E = 6;                                  \
+            }                                                      \
+        } else if (D_8009C9D8[0] & 0x80) {                         \
+            (obj)->unk2E = 4;                                      \
+        } else if (D_8009C9D8[0] & 0x20) {                         \
+            (obj)->unk2E = 0;                                      \
+        } else {                                                   \
+            (obj)->unk2E = facing | 8;                             \
+        }                                                          \
+    }
+
+/* Player control by unk5: 0 = stand and read the pad, 1 = walk
+   (func_800E8384), 2 = stand facing, 0x30 = event start, 0x63 = wait for
+   D_8009BCDD to clear. As info3 func_800E9990 without the map contact and
+   the rectangle test. */
+void func_800E8BD0(Obj *obj) {
+    s16 i;
+    s16 *rect;
+
+    *((u8 *)obj + 0xE2) = 0; /* Obj field 0xE2 is still padding. */
+    switch (obj->unk5) {
+    case 0:
+        D_8009BCA0.unk978 = 1;
+        INFO_PAD_DIRECTION(obj);
+        if (D_8009BCA2 != 0) {
+            u8 phase = obj->unk6;
+
+            switch (phase) {
+            case 0:
+                obj->unk6 = phase + 1;
+                /* fall through */
+            case 1:
+                if (D_8009C377 != 0) {
+                    func_800E7C00(obj);
+                } else {
+                    func_800E80C0(obj);
+                    func_80022A50(obj);
+                }
+                if (!(obj->unk2E & 8)) {
+                    obj->unk5 = 1;
+                    obj->unk6 = 0;
+                }
+                break;
+            }
+            if (obj->unkAC >= 2) {
+                obj->unkAC = 0;
+                obj->unk5 = 2;
+                obj->unk6 = 0;
+            } else if (D_1F8001FC & D_1F8003C4) {
+                obj->unkAC = 1;
+                obj->unk2E |= 8;
+            } else {
+                obj->unkAC = 0;
+            }
+        }
+        break;
+    case 1:
+        D_8009BCA0.unk978 = 1;
+        INFO_PAD_DIRECTION(obj);
+        func_800E8384(obj);
+        break;
+    case 2:
+        switch (obj->unk6) {
+        case 0:
+            obj->unk2E |= 8;
+            func_800E80C0(obj);
+            obj->unk6++;
+            break;
+        case 1:
+            if (D_8009C377 != 0) {
+                func_800E7C00(obj);
+            } else {
+                func_800E80C0(obj);
+                func_80022A50(obj);
+            }
+            break;
+        }
+        break;
+    case 0x30:
+        func_800E84E8(obj);
+        break;
+    case 0x63:
+        obj->unkAC = 0;
+        switch (obj->unk6) {
+        case 0:
+            *(u16 *)(D_8009B698 + 0x2C) = obj->unk2E |= 8;
+            func_800E80C0(obj);
+            obj->unk6++;
+            /* fall through */
+        case 1:
+            if (D_8009C377 != 0) {
+                func_800E7C00(obj);
+            } else {
+                func_800E80C0(obj);
+            }
+            break;
+        }
+        if (D_8009BCDD == 0) {
+            obj->unk4 = 1;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            obj->unk7 = 0;
+            D_8009BCA2 = 1;
+        }
+        break;
+    }
+}
 
 void func_800227A4(Obj *obj, s32 angle, s32 speed);
 
