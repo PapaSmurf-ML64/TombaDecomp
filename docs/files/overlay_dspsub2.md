@@ -15,17 +15,28 @@ events) and the save/load menu drawing.
 | func | status | notes |
 |---|---|---|
 | func_800E7ACC | matched | read file, 3 retries |
-| func_800E7B98 | asm | write file; loop-invariant/regalloc |
+| func_800E7B98 | matched | Create or write a card file in up to three attempts. |
 | func_800E7C6C / 7CF0 | matched | wait for card event |
 | func_800E7D74 | matched | clear hw events |
-| func_800E7DCC | asm | split bug: a second, label-less function (close all events in a critical section) follows its `jr ra` |
+| func_800E7DCC | matched | Clear the four software events. |
+| func_800E7E24 | matched | Close hardware and software events inside a critical section. |
 | func_800E9C54 | matched | write XOR checksum |
 | func_800E9C94 | matched | verify XOR checksum |
 | func_800EA6B8 | matched | green cursor tile |
+| func_800EAC00 | nonmatching | Stage a sprite from one of two texture rows. |
 | func_800EBF1C | matched | draw message |
 | others | asm | not attempted |
 
 ## Matching notes
+
+- Refresh older checkouts with `python3 tools/sync_overlay_src.py dspsub2`
+  to pick up the boundary between event reset and shutdown.
+- The write routine builds the create mode on every attempt. When
+  creation succeeds it closes the handle and retries. When creation
+  fails it opens the file for writing and compares both the handle
+  and the write result with the failure value returned by creation.
+  Binding the block count to `s6` and the comparison constant to `v0`
+  keeps both calculations inside the loop.
 - The checksum helpers have an 8-byte frame: an unused `s32` local.
 - Scratchpad primitive staging: use the literal pointer `SCR`
   ((STile *)0x1F800000) for the staging tile but extern symbols for

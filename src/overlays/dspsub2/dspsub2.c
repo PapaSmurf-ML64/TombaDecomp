@@ -51,8 +51,35 @@ s32 func_800E7ACC(char *name, void *buf, s32 offset, s32 size) {
     return -1;
 }
 
-/* NONMATCHING notes: card write with 3 retries (create then open+write); GCC hoists blocks<<16 out of the loop and allocates -1 differently. */
-INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800E7B98);
+/* Try creating or writing a memory card file up to three times. */
+s32 func_800E7B98(char *name, void *buf, s32 size, s32 blocks) {
+    /* Keep the block count intact so GCC builds the mode on each retry. */
+    register s32 count asm("s6") = blocks;
+    s32 tries;
+    s32 fd;
+    s32 failed;
+
+    for (tries = 3; tries > 0; tries--) {
+        /* Keep the comparison constant local to the create attempt. */
+        register s32 error asm("v0");
+
+        fd = open(name, (count << 16) | 0x200);
+        failed = fd;
+        error = -1;
+        if (fd == error) {
+            fd = open(name, 2);
+            if (fd == failed) {
+                continue;
+            }
+            if (write(fd, buf, size) != failed) {
+                close(fd);
+                return 0;
+            }
+        }
+        close(fd);
+    }
+    return -1;
+}
 
 /* Waits for one of the four card events; returns 0 = done, 1 = error,
    2 = timeout, 3 = new card (probably). */
@@ -100,9 +127,29 @@ void func_800E7D74(void) {
     TestEvent(D_8009E480);
 }
 
-INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800E7DCC);
+/* Clear the four software card events. */
+void func_800E7DCC(void) {
+    TestEvent(D_8009E45C);
+    TestEvent(D_8009E460);
+    TestEvent(D_8009E464);
+    TestEvent(D_8009E468);
+}
 
-INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800E7E24);
+extern s32 CloseEvent(s32 ev);
+
+/* Close both card event sets in a single critical section. */
+void func_800E7E24(void) {
+    EnterCriticalSection();
+    CloseEvent(D_8009E474);
+    CloseEvent(D_8009E478);
+    CloseEvent(D_8009E47C);
+    CloseEvent(D_8009E480);
+    CloseEvent(D_8009E45C);
+    CloseEvent(D_8009E460);
+    CloseEvent(D_8009E464);
+    CloseEvent(D_8009E468);
+    ExitCriticalSection();
+}
 
 INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800E7ECC);
 
@@ -209,6 +256,7 @@ INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800EA7A4);
 
 INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800EAA50);
 
+/* NONMATCHING: sprite packet staging and scratchpad pointer reuse, 62/92 words differ. */
 INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800EAC00);
 
 INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800EAD70);
