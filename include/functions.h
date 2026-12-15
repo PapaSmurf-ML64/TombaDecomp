@@ -193,6 +193,7 @@ void func_8002E3B0(u8);
 void func_8003C78C(void);
 void func_8004FB54(s32);
 void func_800505B0(u8 *, u8);
+void func_8005548C(Obj *);
 s32 func_80055ED4(Obj *, Obj *);
 s32 func_80056284(Obj *, Obj *);
 s32 func_80051604(Obj *, Obj *);
