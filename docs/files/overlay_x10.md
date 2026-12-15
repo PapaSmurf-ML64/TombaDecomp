@@ -8,6 +8,7 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 
 | Function | What it does |
 |---|---|
+| `func_80117E90` | Set the rotation and bounds for 13 subtypes, update the object, or release it. |
 | `func_80120710` | Check the height-dependent contact bounds and copy the facing bit on a hit. |
 | `func_8012D648` | Start event 0xB7 and reset the player state after a 200-tick countdown. |
 | `func_8011D178` | Reset and link the other object on contact and spawn effect 2. |
