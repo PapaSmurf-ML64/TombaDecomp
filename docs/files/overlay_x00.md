@@ -6,6 +6,10 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80132598` | Launch the sprite and change its animation on ground contact and landing. |
+| `func_80133408` | Create a type-0x12 sprite facing the same way as the player. |
+| `func_80133748` | Cycle the sprite animation, handle its launch sequence and release it. |
+| `func_801334D4` | Choose a random animation and run it for 32 or 64 updates. |
 | `func_80120474` | Spawn five parts, retain the last twice and trigger the group after a delay. |
 | `func_8011FA84` | Run event 0x33 for variant one, then advance the parent after a delay. |
 | `func_8011FF1C` | Move along the ground and transfer the position and angle to the player. |
