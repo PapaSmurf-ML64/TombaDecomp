@@ -6,6 +6,10 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80134220` | Allocate and link four or six pieces with a common head. |
+| `func_801303D4` | Wait, climb into position and follow the slope to the stopping point. |
+| `func_80131A98` | Spin and fall at the selected velocity, then blink before release. |
+| `func_80134B88` | Alternate timed movement with a turn or face the player. |
 | `func_80118BC4` | Advance the event through animation, a task change and the final delay. |
 | `func_8011A24C` | Choose the strip width and animation from the parent angle and movement phase. |
 | `func_8011B6A4` | Accelerate rotation on contact and update the offset position. |
