@@ -8,6 +8,7 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 
 | Function | What it does |
 |---|---|
+| `func_80119410` | Initialize the sprite, dispatch the active subtype and release the object. |
 | `func_8011817C` | Update the moving object and play the delayed sound for subtype 1. |
 | `func_8011A0A4` | Set the subtype bounds and start the action on contact or a camera trigger. |
 | `func_80124F70` | Handle the variant 0x28 interaction and animate active objects. |

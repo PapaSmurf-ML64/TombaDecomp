@@ -38,7 +38,7 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80117390);
 void func_801173FC(void) {
 }
 
-extern u32 D_1F8002D4;
+extern u32 D_1F8002D4[];
 extern void *D_80130FE4[];
 
 /* Initialize the sprite and its layer, then update or release it. */
@@ -53,7 +53,7 @@ void func_80117404(Obj *obj) {
         obj->unk4 = state + 1;
         obj->unk1E = 12;
         obj->unkD = 0x80;
-        model = D_1F8002D4;
+        model = D_1F8002D4[0];
         animation = D_80130FE4[0];
         obj->unk3C = model;
         obj->unk24 = animation;
@@ -357,7 +357,38 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80119124);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_801192A8);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80119410);
+extern void *D_80131010[];
+extern void (*D_8012E5B8[])(Obj *);
+
+/* Initialize the sprite and run its subtype handler on each update. */
+void func_80119410(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unk69 = 0;
+        obj->unk1E = 12;
+        obj->unkD = 0;
+        obj->unk24 = D_80131010[obj->unkC];
+        obj->unk3C = D_1F8002D4[0];
+        func_800229FC(obj);
+        break;
+    case 1:
+        if (obj->unk3 == 3) {
+            obj->unk1 = 1;
+            func_80018C8C(obj);
+        } else {
+            func_80022E44(obj);
+        }
+        D_8012E5B8[obj->unk3](obj);
+        obj->unk69 = 0;
+        break;
+    case 2:
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 /* Return immediately. */
 void func_80119528(void) {
