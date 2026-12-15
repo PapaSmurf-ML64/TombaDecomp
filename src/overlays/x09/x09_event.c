@@ -456,7 +456,62 @@ void func_8011C0D4(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011C4CC);
+extern void *D_8012D3E8[];
+
+/* Submit the sprite directly or scroll it relative to the camera. */
+void func_8011C4CC(Obj *obj) {
+    s16 x, y;
+
+    switch (obj->unk4) {
+    case 0:
+        obj->unk1E = 9;
+        obj->unkD = 0;
+        obj->unk24 = D_8012D3E8[obj->unkC];
+        obj->unk3C = D_1F8002D4[0];
+        obj->unkF = 0;
+        obj->unk30 = obj->x.h.i;
+        obj->unk34 = obj->y.h.i;
+        obj->z.h.i = 0;
+        obj->unk38 = 0x980;
+        obj->unk4++;
+        break;
+    case 1:
+        switch (obj->unk3) {
+        case 0:
+            obj->unk1 = 1;
+            func_80018D40(obj);
+            break;
+        case 1:
+            x = obj->unk30 - D_1F800176;
+            if (x < -256) {
+                x = (x & 0xFFFu) >> 3;
+            } else {
+                x >>= 3;
+            }
+            if (x < 352) {
+                /* Keep the X store ahead of the vertical scroll load. */
+                *(s16 *)((u8 *)obj + 0x12) = x;
+                y = obj->unk34 - D_1F800186;
+                if (y < obj->unk38) {
+                    y = obj->unk38;
+                }
+                y &= 0xFFF;
+                y = (u16)y >> 4;
+                obj->y.h.i = y;
+                obj->unk1 = 1;
+                func_80018D40(obj);
+            }
+            break;
+        }
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_800188D0(obj);
+        break;
+    }
+}
 
 void func_80033FF0(s32 kind, s16 x, s16 y, s16 z);
 
@@ -854,6 +909,7 @@ void func_8011FEE4(Obj *obj, Obj *other) {
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011FFAC);
 
+/* NONMATCHING notes: Hit result extension and mode 2 comparisons use different registers, 3/147 words differ. */
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_80120278);
 
 /* Select the contact reaction and clear the scratchpad contact flag. */
@@ -1284,7 +1340,75 @@ void func_801238A0(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_80123A14);
+extern u8 D_8009C485;
+
+/* Initialize an uncollected item, animate it, then spin and release it. */
+void func_80123A14(Obj *obj) {
+    s32 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        /* Finish the initial bounds before checking the display flag. */
+        do {
+            obj->unk0 = 1;
+            obj->unk6C = 16;
+            obj->unk6E = 32;
+            obj->unk70 = 8;
+            obj->unk72 = 16;
+            obj->unk1E = 9;
+            obj->unkD = 0;
+            obj->unkA = 0;
+        } while (0);
+        if (!D_8009C485) {
+            obj->unkD = 0x80;
+            obj->unk0 = 2;
+            obj->unk6B = 79;
+            obj->unkA = 13;
+        }
+        obj->unk3C = D_1F8002D4[0];
+        obj->unk24 = D_8012D3F8;
+        obj->unkF = -9;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        func_800229FC(obj);
+        obj->unk4++;
+        if (D_8009C34D[obj->unkC]) {
+            obj->unk4 = 3;
+        }
+        if (D_8009C132 == 255) {
+            obj->unk4 = 3;
+        }
+        break;
+    case 1:
+        if (D_8009BCA0.unk2C == 33 && D_8009BCA2 == 1) {
+            break;
+        }
+        func_80022A50(obj);
+        func_80022E44(obj);
+        break;
+    case 2:
+        func_80022E44(obj);
+        switch ((s32)obj->unk5) {
+        case 0:
+        case 1:
+            if (obj->unk6 == 0) {
+                func_80022A50(obj);
+            }
+            break;
+        case 2:
+            func_801238A0(obj);
+            if (!obj->unk1) {
+                obj->unk4 = 3;
+            }
+            break;
+        }
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_80123C18);
 

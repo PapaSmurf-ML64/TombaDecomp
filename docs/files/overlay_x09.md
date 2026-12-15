@@ -118,6 +118,9 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_80116B48` | Accumulate rotation and reverse the acceleration at both velocity limits. | matched |
 | `func_801192AC` | Move the object and player along the path by mode, then turn the object and the `D_800A38B8` angles toward the path angles. | matched |
 | `func_80128EB8` | Initialize the event task, check player conditions, or finish and release the task. | matched |
+| `func_8011C4CC` | Submit a sprite directly or scroll it relative to the camera. | matched |
+| `func_80120278` | Select a contact response by mode and hit direction. | 3/147 words differ in the hit result and mode 2 comparisons |
+| `func_80123A14` | Initialize, animate and release the item, dispatching its spin when collected. | matched |
 
 All other functions remain in assembly.
 
