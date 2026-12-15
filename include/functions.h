@@ -328,6 +328,7 @@ u16 GetClut(s32 x, s32 y);
 s32 GetGraphType(void);
 
 void func_800E98A4(u8 *, s32, s32, s32);
+s32 rcos(s32 angle);
 void RotMatrix(void *, void *);
 void RotMatrixX(s32, void *);
 void RotMatrixY(s32, void *);
