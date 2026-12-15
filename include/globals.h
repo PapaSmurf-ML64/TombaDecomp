@@ -53,6 +53,7 @@ extern u8 D_8007E61C[];
 extern s16 D_8007D788[];
 extern s16 D_1F8000E6;
 extern s16 D_1F8000EE;
+extern s16 D_1F8000F6;
 extern u8 D_1F8001A4;
 extern s16 D_1F80017A[];
 extern s32 D_800A38DC;

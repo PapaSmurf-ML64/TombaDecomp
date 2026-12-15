@@ -188,6 +188,7 @@ void func_80029734(s32 i, u8 v);
 void func_80029788(s32 id, s32 variant, s32 mode);
 void func_8002E3B0(u8);
 void func_8003C78C(void);
+void func_8004FB54(s32);
 void func_800505B0(u8 *, u8);
 s32 func_80051604(Obj *, Obj *);
 void EnterCriticalSection(void);
