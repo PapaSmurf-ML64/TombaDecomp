@@ -117,6 +117,12 @@ The local code starts at `func_80115AB4`. The next routine starts at `func_80115
 | `func_80124958` | Restart animation 11 every 46 updates and play its cue when enabled. |
 | `func_801287D4`, `func_8012EDFC` | Initialize, update or release the actor. |
 | `func_8012B9C8`, `func_8012BB34` | Run event 6 or 13 on contact, then restore the player. |
+| `func_8012BCA0` | Run the item 0x90 contact sequence, including the rise and exit jump. |
+| `func_8012C448` | Select event 2 or 3 and move left during the second sequence. |
+| `func_8012C75C` | Set up four appearances and dispatch the eight contact handlers by subtype. |
+| `func_8012E0C4` | Spawn the selected object at the player and wait for the movement flag to clear. |
+| `func_8012EA0C` | Start contact event 0, optionally set progress and restore facing. |
+| `func_8012EEA4` | Run event 14 and an optional follow-up, then bounce until the actor leaves. |
 | `func_8012CA38` | Spawn objects and check progress flags for linked children with `unkBA == 1`. |
 | `func_8012CD10` | Spawn the second list when `D_8009C18C` equals 1. |
 | `func_8012CFA4` | Spawn the third list when `D_8009C113` is set and `D_8009C333` is clear. |
@@ -132,6 +138,17 @@ The local code starts at `func_80115AB4`. The next routine starts at `func_80115
 | `func_8012E94C` | Skip to release if bit 3 of `D_8009C62B` is set at startup, otherwise start and update the task. |
 
 All other functions in this file are still `INCLUDE_ASM`.
+
+## Contact and item timing
+
+`func_8012E0C4` reads the progress flag at `D_8009C28C[item - 0x2E]`
+before checking whether the item is in the range 0x2E through 0x32.
+After spawning a moving object it waits for `func_801290C4` to clear
+`D_8009C291`, then waits another 60 ticks.
+
+In `func_8012EA0C`, substate 2 advances to 9 when the decremented
+timer is nonzero. Both initial values, 4 and 200, therefore advance
+on the first update of substate 2.
 
 ## Child allocation and parent state
 
