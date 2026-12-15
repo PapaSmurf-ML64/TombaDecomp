@@ -707,7 +707,184 @@ void func_80030EF8(u8 *o) {
 }
 
 /* NONMATCHING: stage text lookup and line advance registers, 24/321 words differ. */
-INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_80031124);
+extern u8 D_8009BCAB;
+extern u8 *D_8007CF6C[], D_8007CF44[], *D_8007D288[];
+extern u16 D_8007D05C[], D_8007D1AC[];
+extern u8 D_8007D274[];
+extern s8 D_8007D2D8[];
+void func_80031628(u8 *, s32);
+
+/* Reserve a message list and append the selected stage text and its decorations. */
+u8 *func_80031124(s32 id, s32 mode) {
+    s32 i;
+    /* Keep both stage lookups in saved registers across allocation and the
+       text block base separate from the temporary table address. */
+    register u8 *pair asm("s1");
+    register u8 *entry asm("s5");
+    register u8 *base asm("a1");
+    TextObject *t;
+    s16 *commands;
+    s16 skip;
+    s16 v;
+    u16 orgX;
+    u16 *start;
+
+    D_8009BCAB = 0xFF;
+    for (i = 2; i >= 0; i--) {
+        if (D_800A39B0[i].count == -1) {
+            D_8009BCAB = i;
+            D_800A39B0[i].state = i;
+            break;
+        }
+    }
+    if (D_8009BCAB == 0xFF) {
+        return NULL;
+    }
+    if (mode == 1) {
+        func_8001FFE8(12);
+    }
+    if ((u32)(mode - 2) < 2) {
+        pair = D_8007CF6C[id] + D_8009BCC8 * 2;
+        if (pair[0] == 0xFF) {
+            pair = D_8007CF44 + D_8009BCC8 * 2;
+        }
+    } else {
+        entry = D_8007D288[D_8009BCC8] + id;
+    }
+    skip = 0;
+    t = func_800183E4();
+    if (t) {
+        t->obj.unk0 = 1;
+        t->obj.unk2 = 0x1C;
+        t->obj.unkA = 12;
+        /* Byte offsets keep GCC from reordering initialization around the
+           list index load and folding the position reads below. */
+        *(u16 *)((u8 *)t + 0x1E) = 20;
+        *(u16 *)((u8 *)t + 0x2C) = 0;
+        t->obj.unkF = 0;
+        *(s32 *)((u8 *)t + 0x10) = 160 << 16;
+        t->obj.y.w = (180 - (3 - D_8009BCAB) * 20) << 16;
+        t->obj.z.w = 0;
+        t->text.delay = id;
+        t->text.unkB6 = mode;
+        switch (mode) {
+        case 0:
+            t->text.width = D_8007D05C[id] + 96;
+            break;
+        case 1:
+            t->text.width = D_8007D05C[id] + 120;
+            break;
+        case 2:
+        case 3:
+            t->text.width = D_8007D1AC[id] + 16;
+            break;
+        }
+
+        /* Center the text and set up the origin and cursor. Volatile reads
+           preserve the reloads of the offsets and list index. */
+        orgX = *(u16 *)((u8 *)t + 0x12);
+        *(u16 *)((u8 *)t + 0xC4) = 20;
+        *(u16 *)((u8 *)t + 0xC6) = 0xFFFF;
+        *(u16 *)((u8 *)t + 0xBA) = -(*(u16 *)((u8 *)t + 0xC2) >> 1);
+        *(u16 *)((u8 *)t + 0xBC) = 0;
+        *(u16 *)((u8 *)t + 0xC0) = *(u16 *)((u8 *)t + 0x16) + *(volatile u16 *)((u8 *)t + 0xBC);
+        *(u16 *)((u8 *)t + 0xBE) = orgX + *(volatile u16 *)((u8 *)t + 0xBA);
+        *(u16 *)((u8 *)t + 0xCA) = D_8009BCAB;
+        *(u16 *)((u8 *)t + 0xCC) = 1;
+        *(u16 *)((u8 *)t + 0xCE) = 8;
+        *(u16 *)((u8 *)t + 0xD0) = 6;
+        *(u16 *)((u8 *)t + 0x20) = 1;
+        *(u16 *)((u8 *)t + 0x22) = 0;
+        D_800A39B0[((volatile TextObject *)t)->text.list].count = 0;
+
+        base = (u8 *)D_1F800398[0];
+        if ((u32)(mode - 2) < 2) {
+            start = (u16 *)(pair[0] * 2 + (u32)base);
+            t->text.index = start[8] + pair[1];
+        } else {
+            u32 stage = D_8009BCC8;
+            u16 value = *entry;
+            start = (u16 *)(base + (D_8007D274[stage] * 2 + 16));
+            if ((u8)value == 0xFF) {
+                /* Reuse the command pointer for the fallback byte pair. */
+                commands = (s16 *)(D_8007CF44 + stage * 2);
+                start = (u16 *)(((u8 *)commands)[0] * 2 + (u32)base);
+                t->text.index = start[8] + ((u8 *)commands)[1];
+            } else {
+                t->text.index = value + *start;
+            }
+        }
+        if (mode == 1) {
+            s32 j;
+            for (j = 0; ; j++) {
+                if (D_8007D2D8[j] == -1) {
+                    func_80031628((u8 *)t, 0);
+                    break;
+                }
+                if (D_8007D2D8[j] == id) {
+                    func_80031628((u8 *)t, 1);
+                    break;
+                }
+            }
+        }
+
+        base = (u8 *)D_1F800398[0];
+        base += *(s16 *)(base + 8);
+        start = (u16 *)(base + t->text.index * 2);
+        commands = (s16 *)(base + (s16)*start);
+        while (1) {
+            v = *commands++;
+            if ((u16)(v + 2) < 2) {
+                if (mode == 0 || mode == 3) {
+                    func_80031628((u8 *)t, 2);
+                }
+                break;
+            }
+            if (skip && v != -12) {
+                continue;
+            }
+            switch (v) {
+            case -1:
+            case -2:
+            case -3:
+            case -4:
+            case -7:
+                break;
+            case -5:
+                t->text.cursorX = t->text.x + 8;
+                t->text.cursorY = t->text.y + 8;
+                break;
+            case -6: {
+                u16 half, y, x;
+                /* Keep height separate from the reloaded Y offset. */
+                register u16 height asm("v1") = t->text.height;
+
+                half = t->text.width >> 1;
+                commands += 2;
+                t->text.dx = -half;
+                t->text.dy = 0;
+                y = ((volatile TextObject *)t)->text.y + height;
+                t->text.y = y + ((volatile TextObject *)t)->text.dy;
+                x = ((volatile TextObject *)t)->text.x + half;
+                t->text.x = x + ((volatile TextObject *)t)->text.dx;
+                break;
+            }
+            case -8:
+                t->text.unkC6 = *commands++;
+                break;
+            case -12:
+                if (mode != 1) {
+                    skip ^= 1;
+                }
+                break;
+            default:
+                func_800316EC((u8 *)t, v);
+                break;
+            }
+        }
+    }
+    return (u8 *)t;
+}
 
 /* Walks the halfword command list a1 of the table at scratchpad D_1F800398 and calls func_800316EC for each entry; -1/-2 end, -3/-7 are skipped, -6 skips two more words. */
 void func_80031628(u8 *o, s32 idx) {
