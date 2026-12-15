@@ -107,7 +107,67 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F6600", func_800F70D8);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F6600", func_800F78A0);
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F6600", func_800F7D5C);
+extern Obj *D_8009E66C;
+extern u8 D_8009BCA6;
+
+/* Probably: scripted scene with the speaker D_8009E66C, by step unk6:
+   0 = put the player 0x20 to the speaker's right, 1 = once game-state byte
+   2 is set, start the talk (player state 4) and go to 18; 18 = spawn the
+   helper (kind 2/0x60); 19 = when the helper reaches state 2, advance it,
+   set C13D to 2 and go to 9; 9 = restore player control and finish. */
+void func_800F7D5C(Obj *obj) {
+    Obj *speaker = D_8009E66C;
+    SPos pos;
+    Obj *helper;
+
+    switch (obj->unk6) {
+    case 0:
+        D_800A53D8[1] = speaker->unk40->h.i + 0x20;
+        D_800A53AE = speaker->y.h.i;
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        if (D_8009BCA2 != 0) {
+            func_800EDBE8(speaker, 8, 0);
+            speaker->unk5 = 2;
+            speaker->unk6 = 0;
+            D_800A539D = 4;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_800A53C6 = 4;
+            D_800A539E = 0;
+            obj->unk6 = 0x12;
+        }
+        break;
+    case 9:
+        speaker->unk68 = 0;
+        speaker->unk6A = 0;
+        speaker->unk5 = 0;
+        speaker->unk6 = 0;
+        D_8009BCA7 = 0;
+        D_8009BCA6 = 0;
+        D_8009BCAA = 0;
+        D_800A539C = 1;
+        D_800A539D = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    case 18:
+        pos = *(SPos *)&speaker->x;
+        speaker->unk90 = func_800307AC(2, 0x60, &pos);
+        obj->unk6++;
+        break;
+    case 19:
+        helper = speaker->unk90;
+        if (helper->unk4 == 2) {
+            helper->unk4 = 3;
+            func_800EDBE8(speaker, 0, 0);
+            D_8009C13D = 2;
+            obj->unk6 = 9;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F6600", func_800F7F30);
 
@@ -140,8 +200,6 @@ void func_800F91E4(Obj *obj) {
     }
 }
 
-extern Obj *D_8009E66C;
-extern u8 D_8009BCA6;
 
 /* Start an interaction, wait for the helper and restore player control. */
 void func_800F9278(Obj *obj) {
