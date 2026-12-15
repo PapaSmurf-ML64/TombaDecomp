@@ -13,6 +13,7 @@ The twelve switch tables now travel with their functions. To refresh an existing
 | func_800E8E10 | matched | Draw enabled entries in two columns. Proposed name: `dspsub_DrawMenuEntries`. |
 | func_800E9004 | matched | Draw up to eight digits and the translucent sprite parts. Proposed name: `dspsub_DrawDigits`. |
 | func_800E91F0 | matched | Draw menu frames according to mode and selected row. |
+| func_800E94B8 | matched | Draw icons for entries marked 255 using the item-specific palette. |
 | func_800E96A8 | matched | Draw an entry page with a green selection highlight. |
 | func_800E9900 | matched | Count full and nonempty entries except index 18 and draw both totals. |
 | func_800E9FA8 | matched | Draw item names and counts for flagged items. |
@@ -20,11 +21,13 @@ The twelve switch tables now travel with their functions. To refresh an existing
 | func_800EA448 | matched | Draw a slot icon and the hundreds and tens of its completion percentage. Proposed name: `dspsub_DrawSlotPercent`. |
 | func_800EA5F4 | matched | Draw frame parts as sprites. Palette bit 15 controls transparency. |
 | func_800EA7E8 | matched | Draw frame parts as textured quads. Palette bit 7 controls transparency. |
+| func_800EAF70 | matched | Draw the menu glyph stream with optional line breaks. |
 | func_800EB648 | matched | Load the menu image, install the data tables and reset the cursor context. Proposed name: `dspsub_MenuInit`. |
 | func_800EB72C | matched | Move the cursor to the row selected by the current column. |
 | func_800EBCE0 | matched | Navigate a list using the global count. Proposed name: `dspsub_ListNavigate`. |
 | func_800EBE68 | matched | Navigate a list using the supplied count. |
 | func_800EBFC8 | matched | Navigate the progress list in full pages. |
+| func_800EC148 | matched | Start on row six and process submenu selections and exits. |
 | func_800ECF9C | matched | Reserve a menu text list and resolve its first command. |
 | func_800ED494 | nonmatching | Place the menu object at the midpoint of two area points. |
 | func_800ED698 | matched | Create menu objects from the eight placement lists whose corresponding flags are zero. |
@@ -34,6 +37,19 @@ The twelve switch tables now travel with their functions. To refresh an existing
 | func_800EFEEC | matched | Select the message for the stage and mode, then open the text window. Proposed name: `dspsub_OpenStageMessage`. |
 | func_800EFFF8 | matched | Select the indexed message and open its text window. Proposed name: `dspsub_OpenIndexedMessage`. |
 | others | asm | not attempted |
+
+## Menu glyphs and selection
+
+`func_800EAF70` reads five-byte glyph records. A nonzero final byte
+offsets the glyph ten pixels up and left without moving the cursor.
+Otherwise the cursor advances by the glyph width, and glyphs wider
+than ten pixels are drawn two pixels higher. The function submits
+the two texture pages around the glyph list.
+
+`func_800EC148` starts on row 6. Selecting rows 4 or 5 opens the
+corresponding submenu and resets its cursor. Row 6 clears the
+menu mode. Row 7 selects mode 3 and returns 2. Rows 8 through 11
+return 1, as does the back button.
 
 ## Player settings
 

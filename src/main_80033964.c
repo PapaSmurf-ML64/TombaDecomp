@@ -10,7 +10,6 @@ extern u8 *D_1F800354;
 extern void func_80017498(void *, s32, s32, s32, s32);
 #define DECOMP_BUF ((void *)0x801FBE00) /* fixed scratch buffer for unpacked data, no symbol in the original */
 #define TEXLOAD_BUF ((void *)0x801FB000) /* fixed staging buffer for texture/CLUT loads, no symbol in the original */
-extern u8 D_8009C61A;
 extern void func_80036F98(u8 *);
 extern void func_8011AA0C(u8 *);
 extern void func_8011EE60(u8 *);
@@ -51,7 +50,8 @@ void func_80033FB0(u8 *obj) {
 }
 
 
-/* NONMATCHING notes: spawn type-0x20 object (id, x, y, z <<16, facing from player 2E, progress bit 0x100 -> state 3). K&R `s16 id` + player flags read into a temp right after n->unk2 gets 7/67: only the s1=id copy (original in the beqz delay slot) and ra/s1 save order differ. */
+/* NONMATCHING: type-0x20 spawn. Keeping a separate copy of the ID after
+   allocation leaves 4/67 words different in the final signed comparison. */
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80033FF0);
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_800340FC);

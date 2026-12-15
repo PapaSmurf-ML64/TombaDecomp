@@ -207,12 +207,46 @@ void func_800E91F0(D3Ctx *ctx) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800E94B8);
-
 extern void *D_8011031C; /* D_8011030C.entry, stored independently of the font. */
 extern DPosition D_801075A8[];
 extern u8 D_801074A8[];
 extern void *D_80108594[], *D_801088A0;
+
+extern s16 D_8011030E, D_80110310, D_80110312;
+extern void *D_80110314;
+
+/* Draw icons for fully marked entries with the palette selected by item index. */
+void func_800E94B8(D3Ctx *ctx) {
+    DPosition *p = D_801075A8;
+    s16 index;
+
+    for (; p->x != -1; p++) {
+        D_8011030C.x = p->x;
+        D_8011030C.y = p->y;
+        D_8011030C.page = ctx->unk10 + p->page + 2;
+        index = D_801074A8[ctx->pad14 * 8 + p->index] - 1;
+        if (index < 255) {
+            switch (index) {
+            case 86: D_80110312 = 0x7D12; break;
+            case 87: D_80110312 = 0x7D52; break;
+            case 88: D_80110312 = 0x7D92; break;
+            case 116: D_80110312 = 0x7DD2; break;
+            case 151: D_80110312 = 0x7A93; break;
+            case 157: D_80110312 = 0x7AD3; break;
+            case 159: D_80110312 = 0x7B13; break;
+            case 164: D_80110312 = 0x7B53; break;
+            default: D_80110312 = 0; break;
+            }
+            if (index < 0) {
+                index = 0;
+            }
+            if (D_8009C10C[index] == 255) {
+                D_80110314 = ((void **)ctx->unk48[7])[index];
+                func_800EA5F4(1);
+            }
+        }
+    }
+}
 
 /* Draw a page of entries and highlight the selected row with a green tile. */
 void func_800E96A8(D3Ctx *ctx) {
@@ -257,8 +291,6 @@ void func_800E96A8(D3Ctx *ctx) {
 }
 
 /* Use the individual draw fields to keep the stores in the original order. */
-extern s16 D_8011030E, D_80110310, D_80110312;
-extern void *D_80110314;
 
 static inline void drawTotal(D3Ctx *ctx, s32 count, s32 x) {
     s32 i;
@@ -551,7 +583,85 @@ void func_800EA7E8(s32 layer) {
 
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EAA60);
 
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EAF70);
+typedef struct {
+    u8 u, v, w, h, offset;
+} DGlyph;
+
+extern DGlyph *D_80110320;
+
+/* Draw a command stream of glyphs, moving wide glyphs up two pixels. */
+void func_800EAF70(s32 layer, s32 lines) {
+    DrawEnvBuf env;
+    DGlyph glyph;
+    DSprite *sprite = (DSprite *)SCR;
+    DSprite *prim;
+    s16 *stream;
+    s16 x, y;
+    DGlyph *font;
+    s16 cmd;
+
+    GetDrawEnv(&env);
+    func_8004F24C((u16)env.tpage, layer);
+    stream = D_8011031C;
+    x = D_8011030C.x;
+    y = D_8011030E;
+    font = D_80110320;
+    while ((cmd = *stream++) != -1) {
+        switch (cmd) {
+        case -6:
+            stream += 3;
+            break;
+        case -3:
+            if (lines) {
+                x = D_8011030C.x;
+                y += 8;
+            }
+            break;
+        case -1: /* Keep the terminator in the seven-entry dispatch table. */
+        case -7:
+        case -5:
+            break;
+        default:
+            glyph.u = font[cmd].u;
+            glyph.v = font[cmd].v;
+            glyph.w = font[cmd].w;
+            glyph.h = font[cmd].h;
+            glyph.offset = font[cmd].offset;
+            sprite->len = 4;
+            sprite->code = 0x64;
+            sprite->r = 128;
+            sprite->g = 128;
+            sprite->b = 128;
+            sprite->x = x;
+            if (!glyph.offset) {
+                sprite->x = x;
+                if (glyph.w > 10) {
+                    sprite->y = y - 2;
+                } else {
+                    sprite->y = y;
+                }
+                sprite->u = glyph.u;
+                sprite->v = glyph.v;
+                x += glyph.w;
+            } else {
+                sprite->x = x - 10;
+                sprite->y = y - 10;
+                sprite->u = glyph.u;
+                sprite->v = glyph.v;
+            }
+            sprite->w = glyph.w;
+            sprite->h = glyph.h;
+            sprite->clut = D_80110312;
+            prim = (DSprite *)D_1F800164;
+            *prim = *sprite;
+            prim->addr = ((STile *)(D_1F8001E0 + layer * 4))->addr;
+            ((STile *)(D_1F8001E0 + layer * 4))->addr = (u32)prim;
+            D_1F800164 += sizeof(*prim);
+            break;
+        }
+    }
+    func_8004F24C(D_80110310, layer);
+}
 
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EB1EC);
 
@@ -702,7 +812,64 @@ s32 func_800EBFC8(D3Ctx *c) {
     return moveCursor(c, count, 0);
 }
 
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EC148);
+s32 func_800EB7BC(D3Ctx *ctx, s32 mode);
+
+/* Navigate from row six and dispatch the selected submenu or exit. */
+s32 func_800EC148(D3Ctx *ctx) {
+    switch (ctx->pad0[1]) {
+    case 0:
+        ctx->unk16 = 6;
+        ctx->pad0[1]++;
+        /* fall through */
+    case 1:
+        if (func_800EB7BC(ctx, 1)) {
+            return 0;
+        }
+        if (D_1F8001FC & 0x2000) {
+            func_80020058(27, 28);
+            return 1;
+        }
+        if (D_1F8001FC & 0x4008) {
+            switch (ctx->unk16) {
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+                break;
+            case 4:
+                ctx->unk12 = 1;
+                ctx->unk16 = 0;
+                ctx->unk1E = -1;
+                ctx->pad0[1] = 0;
+                break;
+            case 5:
+                ctx->unk12 = 2;
+                ctx->unk16 = 0;
+                ctx->unk1E = -1;
+                ctx->pad0[1] = 0;
+                break;
+            case 6:
+                ctx->unk12 = 0;
+                ctx->pad0[1] = 0;
+                break;
+            case 7:
+                ctx->unk12 = 3;
+                ctx->pad0[1] = 0;
+                func_800204E0(10, 10);
+                return 2;
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+                func_80020058(10, 10);
+                return 1;
+            }
+            func_800204E0(10, 10);
+        }
+        break;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EC284);
 

@@ -5,13 +5,13 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 ## Decompilation progress
 
 <!-- STATUS-BEGIN -->
-![Code matched](https://img.shields.io/badge/code-24.90%25-blue) ![Functions matched](https://img.shields.io/badge/functions-1625%2F3442-blue)
+![Code matched](https://img.shields.io/badge/code-25.01%25-blue) ![Functions matched](https://img.shields.io/badge/functions-1629%2F3442-blue)
 
 | Scope | Matched code | Bytes matched | Functions matched |
 |---|---|---:|---:|
-| **Overall** | `█████░░░░░░░░░░░░░░░` 24.90% | 394,848 / 1,585,652 | 1,625 / 3,442 |
+| **Overall** | `█████░░░░░░░░░░░░░░░` 25.01% | 396,576 / 1,585,652 | 1,629 / 3,442 |
 | **Main executable** | `███████░░░░░░░░░░░░░` 35.93% | 101,512 / 282,564 | 522 / 737 |
-| **Overlays** | `█████░░░░░░░░░░░░░░░` 22.51% | 293,336 / 1,303,088 | 1,103 / 2,705 |
+| **Overlays** | `█████░░░░░░░░░░░░░░░` 22.64% | 295,064 / 1,303,088 | 1,107 / 2,705 |
 
 Progress measures matched game-code bytes. PsyQ 3.7 library code (~112 KB from 0x8005B38C) is excluded, and shared area-overlay code counts once.
 
@@ -45,12 +45,12 @@ All 25 configured overlay images rebuild byte-identically.
 | `x00` | `██░░░░░░░░░░░░░░░░░░` 8.19% | 71 / 294 | 126,900 |
 | `x03` | `███░░░░░░░░░░░░░░░░░` 12.52% | 81 / 274 | 106,308 |
 | `x04` | `███░░░░░░░░░░░░░░░░░` 15.75% | 91 / 254 | 88,476 |
-| `x10` | `███░░░░░░░░░░░░░░░░░` 12.90% | 73 / 228 | 87,828 |
+| `x10` | `███░░░░░░░░░░░░░░░░░` 13.18% | 74 / 228 | 87,548 |
 | `info2` | `████████░░░░░░░░░░░░` 37.92% | 128 / 193 | 55,520 |
 | `x09` | `███░░░░░░░░░░░░░░░░░` 15.47% | 55 / 199 | 70,364 |
 | `x14` | `██░░░░░░░░░░░░░░░░░░` 11.36% | 35 / 188 | 55,352 |
 | `x06` | `████░░░░░░░░░░░░░░░░` 18.16% | 22 / 47 | 29,596 |
-| `dspsub` | `██████░░░░░░░░░░░░░░` 28.65% | 24 / 41 | 24,432 |
+| `dspsub` | `███████░░░░░░░░░░░░░` 32.88% | 27 / 41 | 22,984 |
 | `info3` | `█████████░░░░░░░░░░░` 42.58% | 33 / 53 | 15,316 |
 | `info` | `██████░░░░░░░░░░░░░░` 31.06% | 31 / 52 | 17,872 |
 | `dspsub3` | `█████████░░░░░░░░░░░` 45.60% | 21 / 28 | 12,308 |
