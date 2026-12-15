@@ -273,7 +273,76 @@ void func_800F3D2C(void) {
 void func_800F3D34(void) {
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F3110", func_800F3D3C);
+s16 func_800F3110(Obj *obj);
+
+/* Talk sequence, as info3 func_800ECAF4 without the position copy:
+   take player control and start the facing animation, spawn the helper
+   (func_800F3110), wait for it to close, play the follow-up cue, then
+   restore player control and facing. */
+void func_800F3D3C(Obj *obj) {
+    switch (obj->unk6) {
+    case 0: {
+        u16 *playerFlags = &D_800A53C6;
+        s16 anim;
+
+        D_800A539C = 1;
+        D_800A539D = 2;
+        D_800A539E = 0;
+        D_800A5444 = 3;
+        *playerFlags |= 8;
+        obj->unkB0 = obj->unk2E;
+        anim = obj->unk69 + 7;
+        obj->unk2E = obj->unk69 - 1;
+        obj->unk24 = D_800FDF6C[obj->unk3].anims[anim];
+        func_80022A24(obj, 0);
+        obj->unkD2 = anim;
+        obj->unk68 = 2;
+        obj->unk6++;
+        if (func_800F3110(obj) == 0) {
+            obj->unk4 = 1;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            goto finish;
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            if (D_8009C10C[*(s16 *)((u8 *)obj + 0xAC)] == 0) {
+                func_8001E220(*(s16 *)((u8 *)obj + 0xAC), 0, 0);
+                obj->unk20 = 200;
+            } else {
+                obj->unk20 = 2;
+            }
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        if (--obj->unk20 <= 0) {
+        finish:
+            D_8009BCAA = 0;
+            D_800A5444 = 0;
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            obj->unk68 = 0;
+            obj->unk6A = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            /* The pointer read stays after the player flag stores. */
+            obj->unk2E = *(u16 *)((u8 *)obj + 0xB0);
+        }
+        break;
+    }
+}
 
 /* Moving platform task: mode 0 = animate (unkB8 0) or move along the path
    unkB8 selects, until the map cell contact sets mode 1 (func_800F3D3C);
