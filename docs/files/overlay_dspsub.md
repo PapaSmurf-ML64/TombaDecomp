@@ -16,6 +16,7 @@ The twelve switch tables now travel with their functions. To refresh an existing
 | func_800E94B8 | matched | Draw icons for entries marked 255 using the item-specific palette. |
 | func_800E96A8 | matched | Draw an entry page with a green selection highlight. |
 | func_800E9900 | matched | Count full and nonempty entries except index 18 and draw both totals. |
+| func_800E9C0C | matched | Draw one page of item icons with selection and item-specific marker flags. |
 | func_800E9FA8 | matched | Draw item names and counts for flagged items. |
 | func_800EA228 | matched | Draw the current and total page numbers along with fixed icons. Proposed name: `dspsub_DrawPageNumbers`. |
 | func_800EA448 | matched | Draw a slot icon and the hundreds and tens of its completion percentage. Proposed name: `dspsub_DrawSlotPercent`. |
