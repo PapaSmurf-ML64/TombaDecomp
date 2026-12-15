@@ -74,6 +74,7 @@ s32 func_80020058(s32 id, s32 arg);
 s32 func_800200EC(s32 id, s32 arg);
 /* Animation step; nonzero when the animation finished. */
 s32 func_80022E44(void *obj);
+s32 func_80022F6C(Obj *);
 s32 func_80022FD8(s16, s16);
 void func_800230BC(Obj *, s16);
 
@@ -89,6 +90,7 @@ s16 func_800229CC(s16 a, s16 b);
 s32 func_8002331C(SVec2 a, SVec2 b);
 /* main_8004117C */
 s16 func_80043AB0(u8 *a0, s16 a1, s16 a2, s32 a3);
+void func_80042104(u8 *, s16 *, s16, s16, u8 *);
 s32 func_80042F20(Obj *);
 s16 func_80045310(Obj *, s32, s32);
 s32 func_80045780(s32, s32, s32);
@@ -190,6 +192,8 @@ void func_8002E3B0(u8);
 void func_8003C78C(void);
 void func_8004FB54(s32);
 void func_800505B0(u8 *, u8);
+s32 func_80055ED4(Obj *, Obj *);
+s32 func_80056284(Obj *, Obj *);
 s32 func_80051604(Obj *, Obj *);
 void EnterCriticalSection(void);
 void ExitCriticalSection(void);
