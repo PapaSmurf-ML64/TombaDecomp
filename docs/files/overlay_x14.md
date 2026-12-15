@@ -10,10 +10,21 @@ compiler can align its first table without inserting padding between
 tables. The offsets and position data stay in separate read-only sections.
 Refresh with `python3 tools/sync_overlay_src.py x14`.
 
+The five-entry switch table for `func_80116DF8` is still in the
+`x14_offsets` section at `func_80115274`. Move the table into the
+handler's object before replacing its stub.
+
 ## Matched functions
 
 | Function | What it does |
 |---|---|
+| `func_80115524` | Update movement according to player state and check held buttons. |
+| `func_80115D60` | Cycle area palettes and select the first model part. |
+| `func_8011606C` | Follow the parent while its substate matches the sprite variant. |
+| `func_80116464` | Play the first animation once or move the other variants for a random duration. |
+| `func_801167E0` | Animate the sprite for 120 updates before releasing it. |
+| `func_80116C1C` | Spawn twelve triangles at an offset from the parent. |
+| `func_80116FA0` | Spawn two groups of twelve effects at staggered angles. |
 | `func_80117AB0` | Dispatch effects and emit paired or periodic children. |
 | `func_80118420` | Alternate steady rotation with gradual reversals. |
 | `func_8011855C` | Rotate through half a turn when the parent changes direction. |
