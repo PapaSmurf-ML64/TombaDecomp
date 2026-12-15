@@ -35,7 +35,7 @@ Functions are listed in address order.
 | 80031868 | Dispatch the incoming arguments to the selected stage overlay routine. | asm |
 | 80031908 | Initialize, animate, or release the rising sprite. | matched |
 | 80031B18 | Timed object: 0 init (anim D_800122B0[variant], timer = +0xB4), 1 wait the timer, then reload it from +0xB6 and run func_80018C40 each frame until it expires again; 2 advance, 3 free. | matched |
-| 80031C90 | Initialize and update the type-0x31 sprite. | asm |
+| 80031C90 | Initialize and update the type-0x31 sprite. | matched |
 | 80031F00 | Spawns an object of type 0x31 at (a0, a1, a2) (integer coords, stored as 16.16). | matched |
 | 80031F88 | Update the type-0x32 sprite and place its child. | matched |
 | 80032230 | Probably an object init: sets class/type 0x32, timers and flags, takes the model pointer from D_1F8002D8 and the per-variant data from D_80012368[+0xAC], then calls func_800229FC. | matched |
