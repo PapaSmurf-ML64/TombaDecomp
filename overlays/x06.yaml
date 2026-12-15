@@ -46,9 +46,16 @@ segments:
   - name: x06
     type: code
     align: 4
-    start: 0x2E21C
-    vram: 0x801155A4
+    start: 0x2DE70
+    vram: 0x801151F8
     subsegments:
-      - [0x2E21C, c, x06]
+      - [0x2DE70, .rodata, x06]
+      - [0x2DEAC, .rodata, x06_event]
+      - [0x2DEC8, .rodata, x06_sprite]
+      - [0x2E074, .rodata, x06_motion]
+      - [0x2E0D4, c, x06]
+      - [0x2F430, c, x06_event]
+      - [0x2F678, c, x06_sprite]
+      - [0x36508, c, x06_motion]
       - [0x36F60, data, tail]
   - [0x3B15C]

@@ -1,6 +1,6 @@
 # Overlay `x06`
 
-Area overlay. Its own code is in `src/overlays/x06/x06.c`. The area overlays also compile [shared area code](overlay_common.md).
+The local code begins at `func_8011545C`, which `func_80115708` calls twice. Its 18 switch tables are grouped by alignment in `x06.c`, `x06_event.c`, `x06_sprite.c` and `x06_motion.c`. The overlay also compiles the [shared area code](overlay_common.md). Refresh generated files with `python3 tools/sync_overlay_src.py x06`.
 
 | Function | What it does | Status |
 |---|---|---|
