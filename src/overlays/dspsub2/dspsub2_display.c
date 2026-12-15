@@ -1,5 +1,6 @@
 #include "common.h"
 #include "agentS_obj.h"
+#include "agentW1_dspsub2.h"
 
 /* Text draw request at 0x800F5D48 used by func_800EB0DC. */
 typedef struct DspText {
@@ -7,7 +8,8 @@ typedef struct DspText {
     s16 y;
     s16 kind;
     u16 clut;
-    u8 pad8[0x10 - 0x8];
+    void *unk8;
+    u8 padC[0x10 - 0xC];
     void *data;  /* 0x10 */
     void *font;  /* 0x14 */
 } DspText;
@@ -15,6 +17,7 @@ extern DspText D_800F5D48;
 extern void **D_800F5C10[];
 extern u8 D_800ECD90[];
 
+/* NONMATCHING: 14/135 words differ, only the list pointer and the 24-bit link mask swap s4/s5 (sprite-list loop with a per-entry layer and DR_MODE). */
 INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2_display", func_800E9CDC);
 
 extern s16 D_800F5700[];
@@ -29,10 +32,150 @@ typedef struct DspWin {
     s16 unk10;
 } DspWin;
 
+extern s16 D_800F55F4[][2];
+extern void *D_800ECD2C;
+
+/* Draw the save/load screen: background, mode label, the prompt for the
+   current message and the visible part of the selected card's file list. */
+void func_800E9EF8(void) {
+    CardMenu *menu;
+    CardState *card;
+    CardSummary *entry;
+    s32 i;
+    s32 msg;
+    s32 sel;
+    s32 top;
+    s16 row;
+
+    /* The original passes this pointer before it is set. */
+    func_800E9CDC(menu, 0);
+    D_800F5D48.kind = 1;
+    func_800EAC00(((CardMenu *)D_800A3940)->saving, 2, 16, 16);
+    menu = (CardMenu *)D_800A3940;
+    switch (((CardMenu *)D_800A3940)->phase) {
+    case 0: /* keeps the signed range test before cases 2 to 4 */
+        break;
+    case 1:
+        if (D_800F5DC8 == 0) {
+            msg = 1;
+        } else if (D_800F5DC4 == 0) {
+            msg = 2;
+        } else {
+            msg = 0x11;
+        }
+        func_800EAD70(msg);
+        func_800EA448(D_800F5DBC[0], D_800F5DBC[1], D_800F5DC4);
+        break;
+    case 2:
+    case 3:
+    case 4:
+        card = &D_800F5DD0[menu->slot];
+        switch (menu->message) {
+        case 0:
+            if (!menu->saving) {
+                func_800EAD70(0);
+            } else {
+                func_800EAD70(0x13);
+            }
+            break;
+        case 1:
+            func_800EAD70(1);
+            break;
+        case 2:
+            func_800EAD70(2);
+            break;
+        case 3:
+            if (menu->saving || card->saves) {
+                func_800EAD70(0xB);
+            } else {
+                func_800EAD70(0xE);
+            }
+            break;
+        case 4:
+            func_800EAD70(3);
+            break;
+        case 5:
+            if (menu->saving) {
+                func_800EAD70(4);
+            } else {
+                func_800EAD70(0xE);
+            }
+            break;
+        case 6:
+            func_800EAD70(5);
+            break;
+        case 7:
+            func_800EAD70(0xD);
+            break;
+        case 8:
+            func_800EAD70(6);
+            break;
+        case 9:
+            func_800EAD70(7);
+            break;
+        case 10:
+            func_800EAD70(8);
+            break;
+        case 11:
+            func_800EAD70(9);
+            break;
+        case 12:
+            func_800EAD70(0xA);
+            break;
+        case 13:
+            func_800EAD70(0xC);
+            break;
+        case 14:
+            func_800EAD70(0x10);
+            break;
+        }
+        /* Three separate tests on the poll result, as in the original. */
+        if (card->poll != -1 && card->poll >= 0 && card->poll == 0 && card->status == 2) {
+            if (D_800F5DAC[menu->slot] != 0) {
+                top = D_800F5D68 - 0x48;
+                D_800F5D48.kind = 1;
+                func_800EAA50(2, D_800F55F4[menu->unk16][0], D_800F5D64 - top);
+            }
+            for (i = 0; i < D_800F5DAC[menu->slot]; i++) {
+                entry = &D_800F6088[menu->slot][D_800F5D6C[menu->slot][i]];
+                if (entry->unk2 == -1) {
+                    if (menu->saving) {
+                        D_800F5D48.x = D_800F55F4[i][0];
+                        row = D_800F5D68 - 0x48;
+                        D_800F5D48.y = D_800F55F4[i][1] - row;
+                        D_800F5D48.kind = 1;
+                        D_800F5D48.unk8 = D_800ECD2C;
+                        func_800EA7A4(1, 3, entry->slot, i == menu->unk16);
+                    }
+                } else {
+                    D_800F5D48.x = D_800F55F4[i][0];
+                    row = D_800F5D68 - 0x48;
+                    D_800F5D48.y = D_800F55F4[i][1] - row;
+                    D_800F5D48.kind = 1;
+                    D_800F5D48.unk8 = D_800ECD2C;
+                    sel = i == menu->unk16;
+                    func_800EA7A4(0, 3, entry->slot, sel);
+                    func_800EB358(entry->unk8, D_800F5D48.x + 0xC0, D_800F5D48.y + 3, sel);
+                    func_800EB87C(entry->unkC, D_800F5D48.x + 0x7C, D_800F5D48.y + 3, sel);
+                    func_800EBC44(entry->unk6, D_800F5D48.x + 0x38, D_800F5D48.y + 2, 0);
+                    func_800EBC44(entry->slot + 1, D_800F5D48.x + 10, D_800F5D48.y + 6, 1);
+                    func_800EBC44(entry->unk12, D_800F5D48.x + 0x68, D_800F5D48.y + 2, 0);
+                    func_800EBF1C(entry->unk2, entry->unk4, D_800F5D48.x + 0x20, D_800F5D48.y + 0x14);
+                }
+            }
+            if (D_800F5D68 > 0) {
+                func_800EBFBC(0, 8, 0x38);
+            }
+            if (D_800F5D68 < (D_800F5DAC[menu->slot] - 3) * 40) {
+                func_800EBFBC(1, 8, 0xB8);
+            }
+        }
+        break;
+    }
+}
+
 /* Probably a yes/no prompt: draws the two option labels (if enabled), the
    cursor on option `sel` (1 or 2) and the window frame. */
-INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2_display", func_800E9EF8);
-
 void func_800EA448(s32 opt1, s32 opt2, s32 sel) {
     DspWin w;
 
@@ -282,7 +425,6 @@ void func_800EAC00(s32 row, s32 depth, s16 x, s16 y) {
 
 extern s16 D_800F5880[][4];
 extern s16 D_800F5920[][2], D_800F5928[][2], D_800F5930[][2];
-extern s32 D_800F5DB8;
 extern void *D_800F5630[], *D_800F5678;
 
 /* Draw the card prompt, its optional selection marker and the footer. */
