@@ -80,6 +80,12 @@ The local code starts at `func_80115AB4`. The next routine starts at `func_80115
 | `func_80125FB4` | Run one of five actions and move toward one of two target depths. |
 | `func_8012672C` | Read the selected progress flag bit. Proposed name: `x04_GetProgressBit`. |
 | `func_8011E818` | Run the hit reaction and clear the scratch counter when the object-pair check succeeds. |
+| `func_80126DC4` | Approach the camera coordinates, track them on arrival and switch modes when camera y drops below −130. |
+| `func_80127004` | Slow the horizontal movement, descend and restore the initial position. |
+| `func_80127174` | Save the starting position, bob vertically and dispatch the approach and return. |
+| `func_801273C4` | Select contact event 0, 3 or 9 by progress and restore control when it ends. |
+| `func_801275B4` | Consume item 0x94 and run events 1, 2 and 3 with two 300-tick delays. |
+| `func_80128900` | Count the first contact, run event 1 and restore facing. |
 | `func_80127370` | Select the animation and starting frame for the object subtype. |
 | `func_80128E14` | Select the animation and starting frame from the second table. |
 | `func_8012951C` | Select the animation and starting frame from the third table. |
