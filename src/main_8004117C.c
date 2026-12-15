@@ -211,8 +211,96 @@ s32 func_80042F20(Obj *obj) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80042FE4);
+extern u8 D_1F8001D2;
 
+/* Apply the current slope and terrain attributes to the grounded object. */
+void func_80042FE4(Obj *obj) {
+    u8 unused[8]; /* Preserve the original stack frame. */
+    s16 slope;
+    /* Preserve the terrain flags in a1 and the unshifted type in a3. */
+    register u32 flags __asm__("$5");
+    s32 type;
+    register s32 kind __asm__("$7");
+    s32 high;
+    u16 surface;
+
+    slope = D_1F80027E;
+    if (slope < 0) {
+        slope = -slope;
+    }
+    if (slope > 8) {
+        slope = 8;
+    }
+    if (D_1F80027E < 0) {
+        slope = -slope;
+    }
+    obj->unk69 = 1;
+    surface = D_1F800284;
+    D_1F8001D2 = 1;
+    obj->pad9F[1] = 0;
+    obj->unkBE = 0;
+    flags = D_1F800282;
+    obj->unkB0 = slope;
+    *(u16 *)obj->padAE = surface;
+    high = flags >> 15;
+    type = (flags >> 5) & 15;
+    kind = type;
+    if (!(flags & 0x3000)) {
+        switch (type) {
+        case 0:
+            obj->unkBE = 0;
+            break;
+        case 1:
+            obj->unkBE = 2;
+            break;
+        case 2:
+            obj->unkBE = 16;
+            break;
+        case 3:
+            obj->unkBE = 32;
+            break;
+        }
+        {
+            u32 merged = high | obj->unkBE;
+            obj->unkBE = merged;
+        }
+    } else {
+        /* Isolate the two switch inputs in v0 and v1 to preserve both sources. */
+        register s32 special __asm__("$2") = flags & 0x2000;
+        if (special) {
+            switch ((s32)((u32)type >> 2)) {
+            case 0:
+                obj->pad9F[1] = 2;
+                break;
+            case 1:
+                obj->pad9F[1] = 1;
+                break;
+            case 2:
+                obj->pad9F[1] = 3;
+                break;
+            }
+        }
+        if (D_1F800282 & 0x1000) {
+            register s32 low __asm__("$3") = kind & 3;
+            switch (low) {
+            case 0:
+                obj->pad9F[1] |= 0x10;
+                break;
+            case 1:
+                obj->pad9F[1] |= 0x20;
+                break;
+            case 2:
+                obj->pad9F[1] |= 0x30;
+                break;
+            case 3:
+                obj->pad9F[1] |= 0x40;
+                break;
+            }
+        }
+    }
+}
+
+/* NONMATCHING: 2/116 words differ in the order of the saved offset and mode. */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800431CC);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004339C);
@@ -231,6 +319,7 @@ s16 func_80043AB0(u8 *a0, s16 a1, s16 a2, s32 a3) {
     return func_80043740(a0, a1, a2, (s16)((a3 & 1) | 0xFF00));
 }
 
+/* NONMATCHING: 65/125 words differ after GCC moves the success return and shifts the scan loop. */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80043B3C);
 
 /* Look up collision height at (x, a2) for obj (stores lookup in D_1F800278) and run a probe routine; returns its s16 result. */
@@ -358,7 +447,62 @@ s16 func_800450FC(u8 *a0, s16 a1, s16 a2) {
     return func_80044B0C(a0, a1, a2, -1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80045174);
+extern s16 D_1F80027C;
+
+/* Report contact with a sloped span and store its adjusted direction. */
+s32 func_80045174(Obj *obj, s32 x, s32 y) {
+    s32 count, test;
+    u8 unused[8]; /* Preserve the original stack frame. */
+    u16 flags, packed;
+    s16 top, height, width, delta;
+
+    D_1F800278 = (u16 *)func_80042654((s16)x, obj->unk44->h.i);
+    test = (s16)*D_1F800278++;
+    count = test;
+    goto check;
+    do {
+        flags = *D_1F800278++;
+        count--;
+        if (!(flags & 0x4000)) {
+            D_1F800278 += 3;
+            goto next;
+        }
+        if (flags & 0x10) {
+            D_1F800278 += 3;
+            goto next;
+        }
+        top = *D_1F800278++;
+        height = *D_1F800278++;
+        packed = *D_1F800278++;
+        if (!height) {
+            goto next;
+        }
+        width = (packed >> 4) & 15;
+        delta = y - top - height;
+        if ((u16)(delta - 1) > -height) {
+            if (delta > 0) {
+                return 0;
+            }
+        } else {
+            D_1F80027C = func_80023168(width, height);
+            if (D_1F80027C < 64) {
+                D_1F80027C += 192;
+            } else if (D_1F80027C > 192) {
+                D_1F80027C -= 192;
+            }
+            top += 8;
+            if ((u16)(y - top - height - 1) > -height) {
+                return 2;
+            }
+            return 1;
+        }
+next:
+        test = (u32)count << 16;
+check:
+        ;
+    } while (test != 0);
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80045310);
 
