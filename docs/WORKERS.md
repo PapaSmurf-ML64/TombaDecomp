@@ -16,7 +16,7 @@ The main checkout must be set up first (README, "Setup"); worktrees borrow its l
 
 ## Starting workers
 
-* **How many:** at most 3 at once. Builds queue through `tools/mk`, so more workers mostly wait.
+* **How many:** up to 8 workers at once per coordinator. Full builds still queue through `tools/mk` and run one at a time.
 * **How:** the Agent tool, `run_in_background: true`, `isolation: "worktree"` (worktrees land under `.claude/worktrees/`, gitignored), same model, default effort. The brief below is the whole prompt; the worker knows nothing else.
 * **Tags:** `W1`, `W2`, ... so they don't collide with other sessions' tags (`C1`, `M1`..`M7`, `S1`). Keep a worker's tag for its lifetime.
 * **Reuse warm workers.** When a worker finishes, give it the next task with SendMessage instead of spawning a new one: its worktree is already set up and built.
