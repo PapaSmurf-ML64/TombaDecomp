@@ -1,6 +1,6 @@
 # Overlay `x01`
 
-Area overlay. Its own code is in `src/overlays/x01/x01.c`; the code shared by all area overlays is compiled from `src/overlays/x00/x00_common.c` ([overlay_common.md](overlay_common.md)).
+Area overlay. Its 14 local source files under `src/overlays/x01/` own their switch tables. The first local routine, `func_80115910`, was previously classified as data. Refresh with `python3 tools/sync_overlay_src.py x01`. The code shared by all area overlays is compiled from `src/overlays/x00/x00_common.c` ([overlay_common.md](overlay_common.md)).
 
 ## Matched functions
 
