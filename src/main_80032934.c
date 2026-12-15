@@ -1,16 +1,125 @@
 #include "common.h"
 extern void func_800325C0(u8 *);
-void func_80032934(u8 *);
 void func_800327D8(u8 *);
 extern void func_80032374(u8 *);
 
-/* Animation table pointer at offset 8 of each 12-byte record. */
+/* Each 12-byte record starts with the animation table pointer. */
 extern s32 *D_8007D2F0[][3];
 
 extern void func_8011BB54(void);
 extern void func_80119894(void);
 
-INCLUDE_ASM("asm/nonmatchings/main_80032934", func_80032934);
+/* Move six variants around the player and adjust brightness as the timer runs down. */
+void func_80032934(Obj *o) {
+    s16 y, z;
+
+    switch (o->unk6) {
+    case 0:
+        switch (o->unkC) {
+        case 5:
+            o->unk84 = 0;
+            o->unk24 = (void *)D_8007D2F0[o->unk3][0][5];
+            break;
+        case 6:
+            o->unk84 = 86;
+            o->unk24 = (void *)D_8007D2F0[o->unk3][0][6];
+            break;
+        case 7:
+            o->unk84 = 171;
+            o->unk24 = (void *)D_8007D2F0[o->unk3][0][7];
+            break;
+        case 8:
+            o->unk84 = 44;
+            o->unk24 = (void *)D_8007D2F0[o->unk3][0][5];
+            break;
+        case 9:
+            o->unk84 = 127;
+            o->unk24 = (void *)D_8007D2F0[o->unk3][0][6];
+            break;
+        case 10:
+            o->unk84 = 212;
+            o->unk24 = (void *)D_8007D2F0[o->unk3][0][7];
+            break;
+        }
+        func_800229FC(o);
+        o->unk88 = 0;
+        o->unk20 = 180;
+        o->unk6++;
+        /* fall through */
+    case 1:
+        if (o->unkC == 0 && !(D_1F8001F8 & 3)) {
+            func_80028A74(0, 0, 0xFF, 2);
+        }
+        o->unk20--;
+        o->unk1 = D_800A5398.unk1;
+        if (o->unk20 > 60) {
+            o->unk6B = o->unk6B < 127 ? o->unk6B + 8 : o->unk6B;
+        } else if (o->unk20 < 0) {
+            if (D_800A5398.unkE0 > 0) {
+                D_800A5398.unk0 = 3;
+            } else {
+                D_800A5398.unk0 = 1;
+            }
+            D_800A5398.unkCC = 3;
+            o->unk6B = 0;
+            o->unk4 = 2;
+        } else {
+            o->unk6B = o->unk6B ? o->unk6B - 2 : 0;
+        }
+        func_80022A50(o);
+        switch (o->unkC) {
+        case 0:
+            o->unk40->h.i = D_800A5398.unk40->h.i;
+            o->y.h.i = D_800A5398.y.h.i - 8;
+            o->unk44->h.i = D_800A5398.unk44->h.i;
+            break;
+        case 5:
+            o->unk40->h.i = D_800A5398.unk40->h.i + func_8002296C(o->unk84, 8);
+            y = func_8002293C(o->unk84, 28) - 8;
+            o->y.h.i = D_800A5398.y.h.i + y;
+            z = func_8002293C(o->unk84, 4) - 4;
+            o->unk44->h.i = D_800A5398.unk44->h.i + z;
+            break;
+        case 6:
+            o->unk40->h.i = D_800A5398.unk40->h.i + func_8002296C(o->unk84, 16);
+            y = func_8002293C(o->unk84, 16) - 8;
+            o->y.h.i = D_800A5398.y.h.i + y;
+            z = func_8002293C(o->unk84, 4) - 4;
+            o->unk44->h.i = D_800A5398.unk44->h.i + z;
+            break;
+        case 7:
+            o->unk40->h.i = D_800A5398.unk40->h.i + func_8002296C(o->unk84, 24);
+            y = func_8002293C(o->unk84, 8) - 8;
+            o->y.h.i = D_800A5398.y.h.i + y;
+            z = func_8002293C(o->unk84, 4) - 4;
+            o->unk44->h.i = D_800A5398.unk44->h.i + z;
+            break;
+        case 8:
+            o->unk40->h.i = D_800A5398.unk40->h.i + func_8002296C(o->unk84, 4);
+            y = func_8002293C(o->unk84, 24) - 8;
+            o->y.h.i = D_800A5398.y.h.i + y;
+            z = func_8002293C(o->unk84, 4) - 4;
+            o->unk44->h.i = D_800A5398.unk44->h.i + z;
+            break;
+        case 9:
+            o->unk40->h.i = D_800A5398.unk40->h.i + func_8002296C(o->unk84, 20);
+            y = func_8002293C(o->unk84, 20) - 8;
+            o->y.h.i = D_800A5398.y.h.i + y;
+            z = func_8002293C(o->unk84, 4) - 4;
+            o->unk44->h.i = D_800A5398.unk44->h.i + z;
+            break;
+        case 10:
+            o->unk40->h.i = D_800A5398.unk40->h.i + func_8002296C(o->unk84, 28);
+            y = func_8002293C(o->unk84, 12) - 8;
+            o->y.h.i = D_800A5398.y.h.i + y;
+            z = func_8002293C(o->unk84, 4) - 4;
+            o->unk44->h.i = D_800A5398.unk44->h.i + z;
+            break;
+        }
+        o->unk84 = (o->unk84 + 16) & 0xFF;
+        break;
+    }
+}
 
 /* Place the three variants around the player with an increasing radius. */
 void func_80032DB4(Obj *o) {
@@ -75,7 +184,7 @@ inline void func_8003301C(u8 *o) {
         func_800325C0(o);
         break;
     case 1:
-        func_80032934(o);
+        func_80032934((Obj *)o);
         break;
     case 2:
         func_80032DB4((Obj *)o);
