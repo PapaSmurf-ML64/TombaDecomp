@@ -2,6 +2,7 @@
 
 #include "dspsub_ctx.h"
 #include "agentS_obj.h"
+#include "agentM4_list.h"
 #include "dspsub_settings.h"
 
 /* Apply the requested player preset. */
@@ -366,7 +367,6 @@ void func_800E9858(D3Ctx *ctx) {
 
 extern D3Position D_800FE27C[];
 extern u8 D_800FFC80[], D_800FF530[], D_800FF954[];
-extern void *D_80012370;
 void func_800EA9B8(s32 item, s32 selected, s32 marked, s32 row);
 
 /* Draw the current page of item icons and mark active items. */
@@ -1170,7 +1170,169 @@ void *func_800EC7AC(s32 group, s32 message, s32 bank) {
     return (void *)available;
 }
 
-INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800EC96C);
+typedef union {
+    Obj obj;
+    struct {
+        u8 pad[0x94];
+        s16 *commands;
+        u8 pad98[0xB4 - 0x98];
+        u16 delay, unkB6, unkB8;
+        s16 dx, dy;
+        u16 x, y, width, height, unkC6, color, list, unkCC, cursorX, cursorY;
+    } text;
+} D3Text;
+
+void func_8004BDE4(void *obj);
+
+/* Process timed menu text commands and draw the active list. */
+void func_800EC96C(D3Text *o, s32 bank) {
+    s16 cmd;
+    s16 slot;
+    s16 n;
+
+    switch (o->obj.unk4) {
+    case 0:
+        o->text.color = 0;
+        o->obj.unk5 = 0;
+        o->obj.unk4++;
+        break;
+    case 1:
+        if (++o->obj.unk22 >= 60) {
+            o->obj.unk22 = 0;
+        }
+        switch (o->obj.unk5) {
+        case 0:
+            if (D_8009C9D8[0] & 0x4008) {
+                o->obj.unk20 = 1;
+            }
+            for (;;) {
+                if (--o->obj.unk20 != 0) {
+                    goto draw;
+                }
+                o->obj.unk20 = o->text.delay;
+                cmd = *o->text.commands++;
+                switch (cmd) {
+                case -1:
+                    o->text.delay = 0;
+                    o->obj.unk20 = 2;
+                    func_80030E30(o->text.list);
+                    o->obj.unk4 = 2;
+                    break;
+                case -3:
+                    o->text.cursorX = 8;
+                    o->text.cursorY += 13;
+                    o->obj.unk20 = 1;
+                    break;
+                /* Separate end cases let GCC keep the timer constant across calls. */
+                case -2:
+                    o->text.delay = 1;
+                    o->obj.unk20 = 2;
+                    func_80030E30(o->text.list);
+                    o->obj.unk4 = 3;
+                    break;
+                case -11:
+                    o->text.delay = 1;
+                    o->obj.unk20 = 2;
+                    func_80030E30(o->text.list);
+                    o->obj.unk4 = 3;
+                    break;
+                case -4:
+                    o->obj.unk5 = 1;
+                    break;
+                case -5:
+                    func_80030E30(o->text.list);
+                    D_800A39B0[o->text.list].count = 0;
+                    o->text.cursorX = 8;
+                    o->text.cursorY = 6;
+                    o->obj.unk20 = 1;
+                    break;
+                case -6: {
+                    s32 halfWidth = o->text.width >> 1;
+                    s32 height = o->text.height;
+                    s16 x, y;
+
+                    o->text.width = *o->text.commands++;
+                    o->text.height = *o->text.commands++;
+                    o->text.dx = -(o->text.width >> 1);
+                    o->text.dy = -o->text.height - 48;
+                    x = o->text.x + halfWidth;
+                    y = o->text.y + height + 48;
+                    o->text.x = x + o->text.dx;
+                    o->text.y = y + o->text.dy;
+                    o->text.cursorX = 8;
+                    o->text.cursorY = 6;
+                    o->obj.unk20 = 1;
+                    break;
+                }
+                case -10: {
+                    s32 dx = *o->text.commands++;
+                    s32 dy = *o->text.commands++;
+
+                    o->text.x += dx;
+                    o->text.y += dy;
+                    o->obj.unk20 = 1;
+                    break;
+                }
+                case -7:
+                    o->obj.unk20 = *o->text.commands++;
+                    break;
+                case -8:
+                    o->text.unkC6 = *o->text.commands++;
+                    o->text.unkB6 = *o->text.commands++;
+                    o->obj.unk20 = 1;
+                    break;
+                case -9:
+                    o->text.color = *o->text.commands++;
+                    o->obj.unk20 = 1;
+                    break;
+                default:
+                    n = D_800A39B0[o->text.list].count;
+                    D_800A39B0[o->text.list].count = n + 1;
+                    slot = func_80030A54(o->text.list, cmd & 0xFFF, bank);
+                    /* Keep each palette store with its coordinates so GCC shares only the palette write. */
+                    if ((cmd & 0x7000) == 0x4000) {
+                        D_800A4140[o->text.list][n].id = slot | 0xC000;
+                        D_800A4140[o->text.list][n].x = o->text.width - 16;
+                        D_800A4140[o->text.list][n].y = o->text.height - 16;
+                        D_800A4140[o->text.list][n].clut = ((o->text.color + 496) << 6) | 0x15;
+                    } else {
+                        D_800A4140[o->text.list][n].id = slot | 0x8000;
+                        D_800A4140[o->text.list][n].x = o->text.cursorX;
+                        D_800A4140[o->text.list][n].y = o->text.cursorY;
+                        D_800A4140[o->text.list][n].clut = ((o->text.color + 496) << 6) | 0x15;
+                    }
+                    switch (cmd & 0x7000) {
+                    case 0x5000:
+                        o->text.cursorX += D_800A5140[slot].advance;
+                        o->obj.unk20 = 1;
+                        break;
+                    case 0x6000:
+                        break;
+                    default:
+                        o->text.cursorX += D_800A5140[slot].advance;
+                        break;
+                    }
+                    break;
+                }
+            }
+        case 1:
+            if (D_1F8001FC & 0x6008) {
+                o->obj.unk5 = 0;
+            }
+            break;
+        }
+draw:
+        D_800A39B0[o->text.list].x = o->text.x;
+        D_800A39B0[o->text.list].y = o->text.y;
+        if (D_800A39B0[o->text.list].count != -1) {
+            func_8004BDE4(&D_800FFD88);
+        }
+        break;
+    case 2:
+    case 3:
+        break;
+    }
+}
 
 extern s32 D_800FFD80, D_800FFD84;
 s32 func_800EBAD4(D3Ctx *ctx);

@@ -35,7 +35,7 @@ segments:
     subsegments:
       - [0x0, rodata, header]
       - [0x4, .rodata, dspsub3]
-      - [0x644, rodata, menu_data]
+      - [0x640, rodata, menu_data]
       - [0x6EC, c, dspsub3]
       - [0x5F4C, data, tail]
   - [0x18AF8]

@@ -29,6 +29,7 @@ context `D3Ctx`: unk12 column, unk16 row, unk48[] table pointers).
 | func_800E9F00 | matched | Draw names and optional two-digit counts. |
 | func_800EA740 | matched | Build textured quads for the current frame. |
 | func_800EC7AC | matched | Reserve a text list and find the initial command. |
+| func_800EC96C | matched | Process timed menu text commands and draw the active list. |
 | func_800ECED8 | matched | Initialize the menu, apply directional repeat and update its state. |
 | func_800ED0B8 | matched | Draw page numbers, arrows and background frames. |
 | others | asm | not attempted |
@@ -56,6 +57,12 @@ green tile behind the selection.
 `func_800EC7AC` uses the first available list in `D_800A39B0` and
 sets up the fixed text object at `D_800FFD88`. It returns a null
 pointer when all four lists are in use.
+
+`func_800EC96C` advances the message as its timer runs down. Commands can
+move or resize the window, select a palette, clear the page or wait for
+input. Normal entries advance the cursor by the cached image width.
+Type 0x6000 holds the cursor in place. Type 0x5000 advances the cursor
+and processes the next command immediately.
 
 `func_800EA180` walks the records at `D_800FFA6C` until X is −1.
 Indices −1 and −2 select the tens and units of the page index plus one.
@@ -86,7 +93,7 @@ The movement paths call `func_8001FFE8(8)` and also return 1. An update
 with no applicable directional input returns 0.
 
 ## Matching notes
-- The eight switch tables belong to six routines, including three in `func_800EBAD4`. The header word and trailing menu data remain separate. Run `python3 tools/sync_overlay_src.py dspsub3` after updating an existing split.
+- The eight switch tables belong to six routines, including three in `func_800EBAD4`. The final table ends at overlay offset 0x640. The following padding belongs to the menu data so the first routine remains at 0x800E7A74. Run `python3 tools/sync_overlay_src.py dspsub3` after updating an existing split.
 - `if (row < 4) { if (row < 3) return 0; ... }` keeps both range compares;
   `row == 3` or `<4 && >=3` get folded.
 - In `func_800EB6A8`, the adjusted-row path jumps to the common successful return after the sound call, preserving the retail branch direction.
