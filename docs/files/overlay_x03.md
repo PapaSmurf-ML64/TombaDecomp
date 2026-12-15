@@ -16,7 +16,7 @@ Area overlay. Its own code is in `src/overlays/x03/x03.c`; the code shared by al
 | `func_8012B9DC` | Initialize bounds, select an animation, and set the x coordinate when progress is complete. |
 | `func_80118044` | Select the sprite animation by subtype and progress, then update or release it. |
 | `func_8011F218` | Run the hit reaction and set the second object’s facing on contact. |
-| `func_80132A58` | Advance the event when the player reaches the trigger position. |
+| `func_80132A58` | Advance the event when the player reaches the trigger position. Proposed name: `x03_PlayerTrigger`. |
 | `func_80124514` | Set the sprite’s bounds and texture before updating its animation. |
 | `func_80117114` | Run the object update. |
 | `func_8011CF94` | Return immediately. |
@@ -68,7 +68,7 @@ Area overlay. Its own code is in `src/overlays/x03/x03.c`; the code shared by al
 | `func_8012C9BC` | Test facing and probe ahead at the current height and four units above. |
 | `func_8011DE38` | Start the action, advance after a countdown, and rotate according to facing. |
 | `func_80132F2C` | Run the event countdown and clear its flags when the task ends. |
-| `func_8011FC48` | Pick a random entry from a table based on distance from the camera. |
+| `func_8011FC48` | Pick a random entry from a table based on distance from the camera. Proposed name: `x03_RandomByCameraDist`. |
 | `func_8011E858` | Start the contact reaction when the objects overlap and contact is enabled. |
 | `func_8012CC64` | Run the timed animation and select the next delay. |
 | `func_8011C75C` | Run a timed transition and activate two linked objects. |

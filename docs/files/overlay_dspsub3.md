@@ -10,16 +10,16 @@ context `D3Ctx`: unk12 column, unk16 row, unk48[] table pointers).
 | func_800EB144 | matched | Draw both active columns and highlight each selected row. |
 | func_800EB5A0 | matched | Upload the menu image, install eight table pointers and reset the cursor. |
 | func_800EB674 | matched | cursor row 3 -> 2 |
-| func_800EB6A8 | matched | Handle directional input for the current cursor row. |
+| func_800EB6A8 | matched | Handle directional input for the current cursor row. Proposed name: `dspsub3_CursorInput`. |
 | func_800E7A74 | matched | Apply the pending player preset, using entry 4 as a fallback. |
 | func_800E7B8C | matched | Restore saved menu settings and refresh the player preset. |
 | func_800EB7DC | matched | Move through eight-entry pages using the global count. |
 | func_800EB964 | matched | Move through eight-entry pages using the supplied count. |
-| func_800E8D68 | matched | Draw enabled menu entries in two columns. |
-| func_800E8F5C | matched | Draw eight digit slots with leading zeros suppressed and submit translucent sprite parts. |
+| func_800E8D68 | matched | Draw enabled menu entries in two columns. Proposed name: `dspsub3_DrawMenuEntries`. |
+| func_800E8F5C | matched | Draw eight digit slots with leading zeros suppressed and submit translucent sprite parts. Proposed name: `dspsub3_DrawDigits`. |
 | func_800E9858 | matched | Draw three-digit totals for values of 255 and nonzero values, excluding index 18. |
-| func_800EA180 | matched | Draw current and total page numbers and fixed icons. |
-| func_800EA3A0 | matched | Draw the slot icon and the hundreds and tens places of a percentage. |
+| func_800EA180 | matched | Draw current and total page numbers and fixed icons. Proposed name: `dspsub3_DrawPageNumbers`. |
+| func_800EA3A0 | matched | Draw the slot icon and the hundreds and tens places of a percentage. Proposed name: `dspsub3_DrawSlotPercent`. |
 | func_800EA54C | matched | Draw sprite parts, then submit the texture page for their layer. |
 | func_800E9148 | matched | Select the menu frame list and highlight the cursor row. |
 | func_800E9600 | matched | Draw eight-entry pages and mark the selected row with a translucent tile. |

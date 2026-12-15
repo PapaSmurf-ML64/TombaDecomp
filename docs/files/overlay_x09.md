@@ -4,13 +4,13 @@ Area overlay. Its own code is in `src/overlays/x09/x09.c`. The area overlays als
 
 | Function | What it does | Status |
 |---|---|---|
-| `func_80119D54` | Start and advance the rotation sequence when the player is in range. | matched |
+| `func_80119D54` | Start and advance the rotation sequence when the player is in range. | matched. Proposed name: `x09_RotationSequence`. |
 | `func_80119E94` | Update the paired rotating objects and synchronize their phases. | matched |
 | `func_8011E46C` | Initialize or release the item and dispatch its subtype-specific action. | matched |
 | `func_80116C00` | Dispatch the update by substate. The return delay slot is split into `func_80116C78`, accounting for the candidate’s extra trailing word. | asm |
 | `func_8011BB80` | Check player overlap while the event is active and the player can interact. | matched |
 | `func_80128E14` | Check player mode and position before starting the area event. | matched |
-| `func_80128214` | Move the sprite between its patrol bounds and advance on contact. | matched |
+| `func_80128214` | Move the sprite between its patrol bounds and advance on contact. | matched. Proposed name: `x09_Patrol`. |
 | `func_80127F8C` | Run the dialogue interaction and restore the object’s saved facing. | matched |
 | `func_8011F650` | Set the first object’s reaction fields on overlap with a subtype-zero object. | matched |
 | `func_80116DEC` | Move down until the selected timer reaches −1, then switch steps. | matched |
@@ -26,13 +26,13 @@ Area overlay. Its own code is in `src/overlays/x09/x09.c`. The area overlays als
 | `func_80118150` | Count down from 60 and try to spawn two type-0x2C objects. | matched |
 | `func_80118500` | Initialize, update, pause or release the sprite pair. | matched |
 | `func_8011919C` | Set the object and player positions from the active path segment. | matched |
-| `func_801167B4` | Initialize the object matrix and set its rotation. | matched |
-| `func_80117C60` | Spawn a type 0x26 object at its fixed starting position. | matched |
+| `func_801167B4` | Initialize the object matrix and set its rotation. | matched. Proposed name: `x09_InitObjMatrix`. |
+| `func_80117C60` | Spawn a type 0x26 object at its fixed starting position. | matched. Proposed name: `x09_SpawnType26`. |
 | `func_80120814`, `func_80120904`, `func_80120974` | Select the collision stream and run the corresponding probe. | matched |
 | `func_80120884` | Select the collision stream and pass its mode to the probe. | matched |
 | `func_80120C78` | Run the object-pair check for types other than 0x1C. | matched |
 | `func_8011C6BC` | Clear motion, update the linked object rotation, and enter substate 3. | matched |
-| `func_8011F5C4` | Submit the model primitive groups to the ordering table. | matched |
+| `func_8011F5C4` | Submit the model primitive groups to the ordering table. | matched. Proposed name: `x09_SubmitModelPrims`. |
 | `func_80123870` | Advance the animation while substate 6 is zero. | matched |
 | `func_80127E40` | Select the animation and starting frame. | matched |
 | `func_80128C48` | Enter state 1 and clear both substates. | matched |
@@ -51,7 +51,7 @@ Area overlay. Its own code is in `src/overlays/x09/x09.c`. The area overlays als
 | `func_80127E94` | Start the animation and move left until the object becomes inactive. | matched |
 | `func_8011A268` | Spawn a child at the signed offset selected by the table index. | matched |
 | `func_801217F0` | Pick the next timed action based on camera range and the progress flag. | matched |
-| `func_8011907C` | Advance past completed path segments and calculate the active segment angles. | matched |
+| `func_8011907C` | Advance past completed path segments and calculate the active segment angles. | matched. Proposed name: `x09_PathAdvance`. |
 | `func_80116120` | Select the object update for area 0, areas 1 through 5 or area 6. | matched |
 | `func_80116B48` | Accumulate rotation and reverse the acceleration at both velocity limits. | matched |
 | `func_80128EB8` | Initialize the event task, check player conditions, or finish and release the task. | matched |

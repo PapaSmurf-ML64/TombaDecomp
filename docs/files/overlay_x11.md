@@ -19,16 +19,16 @@ Area overlay. Its own code is in `src/overlays/x11/x11.c` and `src/overlays/x11/
 | `func_80118A48` | Set bounds, animation and palette by subtype, then advance the state. |
 | `func_80118C0C` | Initialize via `func_80118A48`, update via `func_80118764`, advance state 2, or release in state 3. |
 | `func_80118CB4` | Return immediately. |
-| `func_80118CBC` | Spawn objects from the list at `D_80118FC8` and link them to the parent. Check progress flags for entry 3. |
+| `func_80118CBC` | Spawn objects from the list at `D_80118FC8` and link them to the parent. Check progress flags for entry 3. Proposed name: `x11_SpawnList`. |
 | `func_80118E60` | Return immediately. |
 | `func_80118E68` | Set the object's state to 3. |
 | `func_80118E74` | Initialize the task, advance its closing state, or free it. |
-| `func_80115310` | Run the current callback and choose the area exit from player coordinates. |
+| `func_80115310` | Run the current callback and choose the area exit from player coordinates. Proposed name: `x11_AreaExits`. |
 | `func_801154CC` | Configure four sprite subtypes and apply camera offsets except for subtype 1. |
 | `func_801159D8` | Blend three model pairs, overshoot the last and restore the first model. |
 | `func_80115C74` | Reverse the three transitions and restore the fourth model. |
 | `func_80116064` | Load a model when enabled, update it and conditionally trigger event 92. |
-| `func_80115EA8` | Launch the item and advance its arc for 60 active frames. |
+| `func_80115EA8` | Launch the item and advance its arc for 60 active frames. Proposed name: `x11_LaunchItem`. |
 | `func_801184E8` | Start the contact interaction, count the first contact and restore facing. |
 | `func_80115724` | Coordinate model changes and leftward motion with the event state. |
 | `func_801163DC` | Run messages 6 through 10, waiting for the other object between messages. |

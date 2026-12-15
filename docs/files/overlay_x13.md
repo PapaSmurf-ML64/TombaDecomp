@@ -16,18 +16,18 @@ source boundary is inferred from the grouping of display routines.
 | Function | Status | Purpose |
 |---|---|---|
 | `func_80115304` | MATCH | Dispatch the area-zero state update. |
-| `func_80115584` | MATCH | Copy and clamp the player coordinates. |
+| `func_80115584` | MATCH | Copy and clamp the player coordinates. Proposed name: `x13_ClampPlayerCoords`. |
 | `func_80115620` | MATCH | Run the area-zero update or clamp player coordinates. |
 | `func_801156E8` | MATCH | Update player and object motion. |
-| `func_80115A30` | MATCH | Resolve a header-relative data pointer. |
+| `func_80115A30` | MATCH | Resolve a header-relative data pointer. Proposed name: `x13_ResolveHeaderPtr`. |
 | `func_80115A48` | MATCH | Update a camera-relative sprite. |
 | `func_8011602C` | MATCH | Select setup by subtype and update the object. |
 | `func_80116330` | MATCH | Dispatch the object lifecycle. |
-| `func_80116D04` | MATCH | Draw four sprite lists and four rows of numbers. |
-| `func_80116E9C` | MATCH | Submit an 8 × 16 sprite to ordering-table entry 5. |
-| `func_80116F60` | MATCH | Draw a decimal number. |
+| `func_80116D04` | MATCH | Draw four sprite lists and four rows of numbers. Proposed name: `x13_DrawScoreboard`. |
+| `func_80116E9C` | MATCH | Submit an 8 × 16 sprite to ordering-table entry 5. Proposed name: `x13_DrawSprite8x16`. |
+| `func_80116F60` | MATCH | Draw a decimal number. Proposed name: `x13_DrawNumber`. |
 | `func_80117164` | MATCH | Draw two values with a separator. |
-| `func_80117378` | MATCH | Draw a glyph using the indexed texture coordinates. |
+| `func_80117378` | MATCH | Draw a glyph using the indexed texture coordinates. Proposed name: `x13_DrawGlyph`. |
 
 The six jump tables now belong to their four dispatch routines.
 Refresh generated inputs with `python3 tools/sync_overlay_src.py x13`.

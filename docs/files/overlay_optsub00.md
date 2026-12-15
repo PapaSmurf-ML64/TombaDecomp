@@ -20,23 +20,23 @@ with func_800E7F74, text via func_800E8B6C, title bounce animation.
 | func_800E75CC | asm | Main task owns its six-way switch table. |
 | func_800E7960 | matched | page 1 task |
 | func_800E7A48 | matched | Screen-position task. |
-| func_800E7D5C | matched | install handler table |
+| func_800E7D5C | matched | install handler table. Proposed name: `optsub00_InstallHandlers`. |
 | func_800E7D74 | matched | |
-| func_800E7DA4 | matched | reset title bounce |
-| func_800E7DDC | matched | title bounce + draw |
-| func_800E7EB0/7EFC/7F40 | matched | redraw pages 0/1/2 |
+| func_800E7DA4 | matched | reset title bounce. Proposed name: `optsub00_ResetTitleBounce`. |
+| func_800E7DDC | matched | title bounce + draw. Proposed name: `optsub00_DrawTitle`. |
+| func_800E7EB0/7EFC/7F40 | matched | redraw pages 0/1/2. Proposed name for page 0: `optsub00_RedrawPage0`. |
 | func_800E7F74 | matched | Submit a sprite and draw mode. |
-| func_800E8160 | matched | Draw the current row highlight. |
+| func_800E8160 | matched | Draw the current row highlight. Proposed name: `optsub00_DrawRowHighlight`. |
 | func_800E82F4 | matched | Draw the page 1 highlight. |
-| func_800E83EC | matched | Draw the option rows and values. |
+| func_800E83EC | matched | Draw the option rows and values. Proposed name: `optsub00_DrawOptionRows`. |
 | func_800E8570 | matched | draw page 1 |
 | func_800E8680 | matched | Draw the position controls and offsets. |
 | func_800E8814 | matched | Draw the shared sprite list. |
 | func_800E889C/8908/8964/89CC | matched | text helpers |
-| func_800E8A24 | matched | Draw a signed offset. |
+| func_800E8A24 | matched | Draw a signed offset. Proposed name: `optsub00_DrawSignedOffset`. |
 | func_800E8B6C | asm | Glyph renderer owns its switch table. |
 | func_800E8E78 | matched | Scan the palette preview and draw labels. |
-| func_800E90CC | matched | Draw a palette preview quad. |
+| func_800E90CC | matched | Draw a palette preview quad. Proposed name: `optsub00_DrawPaletteQuad`. |
 
 ## Page 1 input and title update
 
@@ -79,8 +79,8 @@ From the source comments; not yet described in the sections above.
 | Function | What it does |
 |---|---|
 | `func_800E75C4` | Return immediately. |
-| `func_800E7EFC` | Probably redraws option page 1. |
-| `func_800E7F40` | Probably redraws option page 2. |
+| `func_800E7EFC` | Probably redraws option page 1. Proposed name: `optsub00_RedrawPage1`. |
+| `func_800E7F40` | Probably redraws option page 2. Proposed name: `optsub00_RedrawPage2`. |
 | `func_800E8908` | Draws text entry `idx` (kind 9). |
 | `func_800E8964` | Draws text entry `idx` (kind 2) with extra data D_800E9DBC. |
 | `func_800E89CC` | Draws text entry `idx` (kind 9) with caller-chosen mode. |

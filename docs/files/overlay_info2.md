@@ -49,8 +49,8 @@ func_800FCE30, func_800FCE60, func_800FDB1C, func_800FDB28.
 
 | Matched function | Behavior |
 |---|---|
-| `func_800E9880` | Move in the controller direction and consume contact or button input. |
-| `func_800ED05C` | Push an object out of an eight-pixel cell along the selected axis. |
+| `func_800E9880` | Move in the controller direction and consume contact or button input. Proposed name: `info2_PadMove`. |
+| `func_800ED05C` | Push an object out of an eight-pixel cell along the selected axis. Proposed name: `info2_PushOutOfCell`. |
 | `func_800ED748` | Pick the interaction animation and resume the saved progress step. |
 | `func_800ED8B0` | Open the subtype's dialogue on contact, restore player control after it closes, and set brightness from the selector. |
 | `func_800EFC0C` | Initialize from `D_800FDDD0`, update through `func_800EFB10`, then release. |
@@ -141,17 +141,17 @@ From the source comments; not yet described in the sections above.
 | `func_800E821C` | Run the event when the player enters one of the three trigger windows. |
 | `func_800E8388` | Like func_800E7FE0, but the player-height triggers also need the player x inside a window. |
 | `func_800E86A0` | Probably an object init step: copies per-type attributes (unk1E, a scratchpad table entry, animation 0x20 of its set) and advances state. |
-| `func_800E9794` | Probably sets the 8-way direction code in unk2E from pad input (keeps bits 0-2 as the previous facing) while unkAC < 2. |
-| `func_800EBD48` | Map screen setup: reads the map header (width, height) and 16 KB of cell flags from the loaded file, then sets up texture pages and the CLUT. |
-| `func_800ECB64` | Map screen task: 0 = load the map (func_800EBD48) and init the view, 1 = scroll/update and draw, 2 = advance, 3 = free. |
-| `func_800FB844` | Run the dialogue, advance progress counters, and restore player control. |
+| `func_800E9794` | Probably sets the 8-way direction code in unk2E from pad input (keeps bits 0-2 as the previous facing) while unkAC < 2. Proposed name: `info2_DirFromPad`. |
+| `func_800EBD48` | Map screen setup: reads the map header (width, height) and 16 KB of cell flags from the loaded file, then sets up texture pages and the CLUT. Proposed name: `info2_MapLoad`. |
+| `func_800ECB64` | Map screen task: 0 = load the map (func_800EBD48) and init the view, 1 = scroll/update and draw, 2 = advance, 3 = free. Proposed name: `info2_MapTask`. |
+| `func_800FB844` | Run the dialogue, advance progress counters, and restore player control. Proposed name: `info2_RunDialogue`. |
 | `func_800E87F4` | Initialize the subtype-zero child and follow its parent while active. |
 | `func_800E84BC` | Select dialogue by area and player position, then run the NPC update. |
 | `func_800E7E70` | Dispatch the next update and test the three player trigger windows. |
 | `func_800ED4BC` | Start the animation and process the object’s progress trigger. |
 | `func_800ED654` | Object update: animate, run sub-state 0 (func_800ED4BC) or 2 (switch to the type's animation once), then show it (unk6B = 0x80) only when it matches the player's current selector D_800A5403. |
-| `func_800EDAC8` | Object task: 0 = init (collision box 4/8/8/32, animation from the global table via D_800FDD58), 1 = animate + update (func_800ED8B0), 2 = advance, 3 = free. |
-| `func_800EDCC4` | Animation sub-state: on entry switch to animation unk2E of set unk3 if it changed, then keep animating. |
+| `func_800EDAC8` | Object task: 0 = init (collision box 4/8/8/32, animation from the global table via D_800FDD58), 1 = animate + update (func_800ED8B0), 2 = advance, 3 = free. Proposed name: `info2_ObjTask`. |
+| `func_800EDCC4` | Animation sub-state: on entry switch to animation unk2E of set unk3 if it changed, then keep animating. Proposed name: `info2_AnimSubState`. |
 | `func_800EE67C` | Return immediately. |
 | `func_800EE684` | Return immediately. |
 | `func_800EF448` | Object init from box/type table D_800FDD7C; hidden while unkB6 is set. |
@@ -185,11 +185,11 @@ From the source comments; not yet described in the sections above.
 | `func_800FAF5C` | Sub-state dispatcher: 0 = pick the next step from progress flags (same as func_800FABCC), 1-3 = run that step. |
 | `func_800FB050` | Initialize the progress task, run the same sub-state dispatcher as func_800FAF5C, advance to closing state, or free the task. |
 | `func_800FBFA8` | Checks the player position against 7 small trigger points (sub-state 3, remembering the index in unk24) and four fixed areas (sub-states 8-11). |
-| `func_800FC294` | Scripted player walk: 0 = lock the game, place the player at (0x74, 0x15A) and start an 84-frame timer; 1 = move the player down one pixel per frame, then unlock and reset. |
-| `func_800FC3C0` | Scripted player walk (cf. func_800FC294): start at (0x12E, 0x197) and walk up (and left every other frame down to x 0x120) for 145 frames. |
+| `func_800FC294` | Scripted player walk: 0 = lock the game, place the player at (0x74, 0x15A) and start an 84-frame timer; 1 = move the player down one pixel per frame, then unlock and reset. Proposed name: `info2_ScriptedWalkA`. |
+| `func_800FC3C0` | Scripted player walk (cf. func_800FC294): start at (0x12E, 0x197) and walk up (and left every other frame down to x 0x120) for 145 frames. Proposed name: `info2_ScriptedWalkB`. |
 | `func_800FC8B0` | Picks the next sub-state (unk5) from the selector, progress flags and the current stage/area. |
 | `func_800FCE6C` | Object task: 0 = init (func_800FCCA4), 1 = animate while sub-state is 0, 2 = close, 3 = free (func_8001891C). |
-| `func_800ECEEC` | Refresh area bounds and check the player against qualifying active objects. |
+| `func_800ECEEC` | Refresh area bounds and check the player against qualifying active objects. Proposed name: `info2_CheckPlayerContacts`. |
 | `func_800E9DE8` | Advance the timed scene and request the task transition. |
 
 ## Area bounds and contact pass
