@@ -40,7 +40,7 @@ void func_80118C2C(Obj *obj) {
             obj->unk1E = 4;
             obj->z.h.i = 200;
             /* Read D_8009C436 after the depth store via the game-state array. */
-            if (!D_8009BCA0.pad759[0x3D]) {
+            if (!D_8009BCA0.unk796) {
                 obj->unk30 = 76;
             } else {
                 obj->unk30 = 152;
