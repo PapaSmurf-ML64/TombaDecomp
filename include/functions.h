@@ -44,6 +44,7 @@ void func_8003438C(void);
 void func_80034524(void);
 void func_8003C9D4(void);
 void func_80046264(void);
+s32 func_80059B58(Obj *, u8);
 void func_80059F7C(void);
 void func_8005A074(void);
 void func_800EAED4(void);
