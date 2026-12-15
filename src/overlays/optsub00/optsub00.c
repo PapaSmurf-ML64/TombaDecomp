@@ -25,7 +25,6 @@ extern void func_800E8570(s32 page);
 extern void func_800E8964(s16 x, s16 y, s32 idx);
 extern void func_800E8B6C(OptText *t, s32 a, s32 b, s32 c);
 extern u8 D_800E9C64[];
-extern u8 D_800E9DD4[];
 extern s16 D_800EA36C;
 extern s16 D_800EA370;
 extern s16 D_800EA374;
@@ -56,8 +55,54 @@ typedef struct {
     s16 w, h;
 } OptSprite;
 
-/* NONMATCHING: with a typed record pointer, local offsets and pinned code and brightness, setup scheduling differs (3/129 words). */
-INCLUDE_ASM("asm/overlays/optsub00/nonmatchings/optsub00", func_800E73C0);
+typedef struct {
+    s16 x, y;
+    u8 u, v;
+    s16 w, h, page, clutX, clutY;
+} OptPosition;
+
+extern OptPosition D_800E9DD4[];
+
+/* Place a sprite list at the supplied offset on ordering-table entry 1. */
+void func_800E73C0(OptPosition *p, s32 x, s32 y, s32 flag) {
+    OptSprite *prim;
+    OptTag *mode;
+    s16 dx = x;
+    s16 dy = y;
+    OptSprite *sprite = (OptSprite *)SCR;
+
+    while (p->x != -1) {
+        s32 code;
+        /* Keep the code load ahead of the packet length store. */
+        do {
+            code = 0x65;
+        } while (0);
+        sprite->tag.len = 4;
+        sprite->code = code;
+        sprite->r = 128;
+        sprite->g = 128;
+        sprite->b = 128;
+        sprite->x = p->x + dx;
+        sprite->y = p->y + dy;
+        sprite->u = p->u;
+        sprite->v = p->v;
+        sprite->w = p->w;
+        sprite->h = p->h;
+        sprite->clut = GetClut(p->clutX, p->clutY);
+        prim = (OptSprite *)D_1F800164;
+        *prim = *sprite;
+        D_1F800164 += sizeof(*prim);
+        prim->tag.addr = ((OptTag *)D_1F8001E0)[1].addr;
+        ((OptTag *)D_1F8001E0)[1].addr = (u32)prim;
+
+        mode = (OptTag *)D_1F800164;
+        SetDrawMode(mode, flag, 0, p->page, NULL);
+        mode->addr = ((OptTag *)D_1F8001E0)[1].addr;
+        ((OptTag *)D_1F8001E0)[1].addr = (u32)mode;
+        D_1F800164 += 12;
+        p++;
+    }
+}
 
 /* Return immediately. */
 void func_800E75C4(void) {
@@ -183,7 +228,7 @@ void func_800E7D5C(void) {
     D_8009C998[0] = D_800E9C64;
 }
 
-/* Calls func_800E73C0(D_800E9DD4, 0, 0, 1). */
+/* Draw the fixed sprite list at its original coordinates. */
 void func_800E7D74(void) {
     func_800E73C0(D_800E9DD4, 0, 0, 1);
 }
@@ -197,8 +242,8 @@ void func_800E7DA4(void) {
     D_800EA37C = 0x40;
 }
 
-extern u8 D_800E9E14[];
-extern u8 D_800E9E44[];
+extern OptPosition D_800E9E14[];
+extern OptPosition D_800E9E44[];
 
 /* Probably animates the option title: a decaying bounce (|sin| scaled by
    D_800EA378, which shrinks by 0x20 per frame), then draws the two title
