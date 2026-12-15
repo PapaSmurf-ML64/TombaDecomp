@@ -4,6 +4,12 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 
 | Function | What it does | Status |
 |---|---|---|
+| `func_8011FC08` | Probe an overlapping object and set the contact flag for ground attribute bit 1. | matched |
+| `func_80120598` | Reset contact state and record the other object on a hit. | matched |
+| `func_801209E4` | Apply a moving platform's displacement after a successful probe. | matched |
+| `func_80121070` | Start a movement script and apply its vertical step if the path is clear. | matched |
+| `func_801225D8` | Play an animation and wait 120 ticks before changing modes. | matched |
+| `func_8012302C` | Accelerate vertically to a speed limit while spinning according to direction. | matched |
 | `func_801197F8` | Save the initial coordinates, load two palette rows and update the sprite. | matched |
 | `func_801199F0` | Attach below a type-10 object within range of the player. | matched |
 | `func_80119B30` | Follow the attached object, change its state after a delay and clear the event. | matched |
