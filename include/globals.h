@@ -72,7 +72,7 @@ extern SlotA D_800A5140[];
 extern s32 D_1F800398[];
 
 extern u8 D_8009C10A;
-extern u8 D_8009C10D, D_8009C18C;
+extern u8 D_8009C10D, D_8009C10E, D_8009C18C;
 extern void (*D_8007C59C[])(Obj *);
 extern u8 D_8009C111, D_8009C11D;
 extern u8 D_800108A8[];
