@@ -430,7 +430,99 @@ void func_800E91B4(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E935C);
+/* Initialize movement, descend to the target Y and restore control on landing. */
+void func_800E935C(Obj *obj) {
+    u8 *state;
+    Obj *effect;
+    s16 target;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk0 = 4;
+        func_800242AC((u8 *)obj);
+        obj->unkF = -12;
+        /* The pointer and the two animation values use v0 in succession.
+           Distinct widths keep GCC from merging the two initializers. */
+        {
+            register u8 *prev __asm__("v0") = D_8009B698;
+            obj->unk8C = 0;
+            prev[8] = 0;
+            state = D_8009B698;
+            *(u16 *)(prev + 0x20) = 0;
+        }
+        *(u16 *)(state + 0x2E) = 0xFFFF;
+        *(u16 *)(state + 0x28) = 0xFFFF;
+        *(u16 *)(state + 0x2A) = 0xFFFF;
+        obj->unkA4 = 0;
+        obj->unkA5 = 0;
+        obj->unk9C = 2;
+        obj->unkAC = 0;
+        obj->unkA7 = 0;
+        obj->unkB2 = 0;
+        obj->unk7C = 0;
+        obj->unk7E = 0x1000;
+        *(s16 *)(D_8009B698 + 0x20) = 0;
+        obj->unk1 = 1;
+        state = D_8009B698;
+        {
+            register u16 facing __asm__("v0") = 14;
+            obj->unk2E = facing;
+        }
+        {
+            register s32 animation __asm__("v0") = 14;
+            obj->unkB2 = 0;
+            obj->unk7C = 0;
+            obj->unk8C = 0;
+            obj->unk22 = 0;
+            *(u16 *)(state + 0x2C) = animation;
+        }
+        func_800E8A20(obj);
+        D_8009BCAA = 1;
+        D_8009BCA7 = 1;
+        obj->unk6++;
+        if (D_8009C361) {
+            effect = func_80018354();
+            if (effect) {
+                effect->unk0 = 2;
+                effect->unk2 = 0x54;
+                effect->unk3 = 1;
+            }
+            obj->unk6 = 3;
+        }
+        break;
+    case 1:
+        func_80022A50(obj);
+        D_8009B698[8] = 1;
+        obj->unk9E = 0;
+        obj->unkB0 = 0;
+        obj->unkB6 = 0;
+        obj->unk7E -= 0x3000;
+        if (obj->unk7E < 0x200) {
+            obj->unk7E = 0x200;
+        }
+        func_80022924(obj);
+        target = *(s16 *)((u8 *)obj + 0xF2);
+        if (obj->y.h.i >= target) {
+            obj->y.h.i = target;
+            func_800200EC(0x1C, 0x7F);
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        obj->unk0 = 1;
+        obj->unkF = -8;
+        obj->unk7C = 0;
+        obj->unk7E = 0;
+        obj->unk4 = 1;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        D_8009BCA2 = 1;
+        D_8009C618 = 0;
+        D_8009BCAA = 0;
+        D_8009BCA7 = 0;
+        break;
+    }
+}
 
 /* Advance the timed object sequence and request the task transition. */
 void func_800E95A4(Obj *obj) {
