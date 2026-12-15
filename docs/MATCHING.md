@@ -219,6 +219,20 @@ Explain the specific allocation difference in a short comment. Keep the
 computation in C and check the lifetime across calls. Recheck the function,
 affected callers and the complete build. The attempt limit still applies.
 
+### Load order and signed arithmetic (M1, M5, M6, 2026-12-14)
+
+- **Sorting a local pointer array.** In info2 `func_800EC588`, the expression
+  `*(Obj **)((u32)list + (i << 2))` keeps the stack base first in the
+  address calculation. Use ordinary indexing for the swap. With signed
+  halfword indices and heights, `candidate > y` schedules the height load
+  earlier than `y < candidate`. See `ORDER_ENTRY` in `info2_800EBE5C.c`.
+- **Reversing a signed speed.** In x03 `func_8011A124`, `speed *= -1`
+  preserved a signed halfword load that changed with `speed = -speed`.
+  Try both forms when the only difference is load signedness.
+- **Keeping digits across sprite calls.** In x06 `func_8011B084` and
+  `func_8011B7F0`, computing both digits into `s16` locals before either
+  sprite call avoided spills. See `drawTimePair` in `x06_sprite.c`.
+
 ## 6. When to stop
 
 | Situation | Do |
