@@ -32,7 +32,6 @@ extern void *D_80010850[];
 extern void *D_8001086C[];
 extern void *D_80010860[];
 void func_800E91CC(Obj *obj);
-void func_800ED18C(Obj *obj, s32 x, s32 y, s32 angle);
 extern u8 D_8009BCDD;
 void func_800227A4(Obj *obj, s32 angle, s32 speed);
 void *memcpy(void *, const void *, s32);

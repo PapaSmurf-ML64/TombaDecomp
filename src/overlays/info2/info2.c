@@ -941,7 +941,7 @@ void func_800E9794(Obj *obj) {
 }
 
 void func_800E91CC(Obj *obj);
-void func_800ED18C(Obj *obj, s32 x, s32 y, s32 angle);
+s32 func_800ED18C(Obj *obj, s32 x, s32 y, s32 angle);
 
 /* Update controller-driven movement and consume the contact state. */
 void func_800E9880(Obj *obj) {
