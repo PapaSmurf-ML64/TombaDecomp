@@ -31,8 +31,6 @@ extern s16 D_800EA374;
 extern s16 D_800EA378;
 extern u16 D_800EA37C;
 extern u8 D_1F8001CF;
-extern u8 D_8009E450;
-extern s16 D_8009E744;
 extern s16 D_800EA2EC[];
 extern void *D_800E9C90[];
 extern void *D_800E9CF4[];
@@ -40,26 +38,6 @@ extern void *D_800E9D08[];
 extern u8 D_800E9348[];
 extern u8 D_800E9648[];
 extern u8 D_800E9DBC[];
-
-typedef struct {
-    u32 addr : 24;
-    u32 len : 8;
-} OptTag;
-
-typedef struct {
-    OptTag tag;
-    u8 r, g, b, code;
-    s16 x, y;
-    u8 u, v;
-    u16 clut;
-    s16 w, h;
-} OptSprite;
-
-typedef struct {
-    s16 x, y;
-    u8 u, v;
-    s16 w, h, page, clutX, clutY;
-} OptPosition;
 
 extern OptPosition D_800E9DD4[];
 

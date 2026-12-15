@@ -379,14 +379,80 @@ void func_800EB450(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EB574);
+/* Separate overlapping objects and stop the search on a facing contact. */
+void func_800EB574(Obj *player, Obj *obj) {
+    u16 offset;
+    s16 dx, dy, x, y, width, height;
+
+    dx = player->x.h.i - obj->x.h.i;
+    x = obj->unk6C + player->unk6C;
+    if ((u16)(dx + x) > obj->unk6E + player->unk6E) {
+        return;
+    }
+    if (obj->unk9C == 1) {
+        dy = player->y.h.i - obj->y.h.i;
+        y = obj->unk70 + player->unk70 + 8;
+        offset = dy + y;
+        if (offset > player->unk72 + obj->unk72 + 16) {
+            return;
+        }
+    } else {
+        dy = player->y.h.i - obj->y.h.i;
+        y = obj->unk70 + player->unk70;
+        offset = dy + y;
+        if (offset > player->unk72 + obj->unk72) {
+            return;
+        }
+    }
+    width = x;
+    if (dx < 0) {
+        dx = -dx;
+        x = -x;
+    } else {
+        x = width = (obj->unk6E - obj->unk6C) + (player->unk6E - player->unk6C);
+    }
+    height = y;
+    if (dy < 0) {
+        dy = -dy;
+        y = -y;
+    } else {
+        y = height = (obj->unk72 - obj->unk70) + (player->unk72 - player->unk70);
+    }
+    if (obj->unk9C == 1 || width - dx < height - dy) {
+        player->x.h.i = obj->x.h.i + x;
+        if (x < 0) {
+            player->unk69 = 1;
+            obj->unk69 = 3;
+        } else {
+            player->unk69 = 3;
+            obj->unk69 = 1;
+        }
+    } else if (y <= 0) {
+        player->y.h.i = obj->y.h.i + y;
+        player->y.h.frac = 0;
+        player->unk69 = 4;
+        obj->unk69 = 2;
+    } else {
+        player->y.h.i = obj->y.h.i + y;
+        player->y.h.frac = 0;
+        player->unk69 = 2;
+        obj->unk69 = 4;
+    }
+    if (!(obj->unk0 & 2) && player->unkAC == 1 &&
+        (obj->unk2 != 0x25 || !D_8009C3CC[obj->unkC]) &&
+        player->unk69 == ((player->unk2E & 7) >> 1) + 1) {
+        player->unkAC = 2;
+        obj->unk68 = 1;
+        player->unk90 = obj;
+        D_1F80019E = 0;
+    }
+}
 
 extern u8 D_1F8001A5, D_800A5401;
 extern s16 *D_800A53BC;
 extern s16 D_800EDADC[][4];
 extern Obj **D_1F80021C;
 extern s16 D_1F800246;
-void func_800EB574(Obj *player, Obj *obj);
 
 /* Refresh area bounds and test the player against qualifying active objects. */
 void func_800EB804(void) {

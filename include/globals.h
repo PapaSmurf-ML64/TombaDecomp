@@ -105,6 +105,8 @@ extern u16 D_1F8001EE, D_1F8001F0;
 extern s32 D_1F80029C;
 extern u8 D_8009BCA1;
 extern u8 D_800A5436;
+extern u8 D_8009E450;
+extern s16 D_8009E744;
 extern u8 D_8009C260;
 extern u8 D_8009C360;
 extern u8 D_8009C61A;

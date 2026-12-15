@@ -55,4 +55,25 @@ typedef struct SBoxAttr {
     void **anims;
 } SBoxAttr;
 
+/* Sprite packets and source positions used by startup and options. */
+typedef struct {
+    u32 addr : 24;
+    u32 len : 8;
+} OptTag;
+
+typedef struct {
+    OptTag tag;
+    u8 r, g, b, code;
+    s16 x, y;
+    u8 u, v;
+    u16 clut;
+    s16 w, h;
+} OptSprite;
+
+typedef struct {
+    s16 x, y;
+    u8 u, v;
+    s16 w, h, page, clutX, clutY;
+} OptPosition;
+
 #endif

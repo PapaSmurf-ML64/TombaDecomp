@@ -19,6 +19,7 @@ row width D_800A39D8.
 |---|---|---|
 | func_800EB180 | matched | Build a 12-by-10 grid of map indices at the current scroll position. |
 | func_800EB328 | matched | Update scroll offsets, upload both map textures and select brightness. |
+| func_800EB574 | matched | Resolve player contact and skip flagged interactions with kind `0x25`. |
 | func_800E7574 | matched | Wait for the event, run position triggers and the subtype update, or finish. |
 | func_800E76A8 | matched | start stored animation |
 | func_800ED800 | matched | Open the dialogue on contact, wait for it to finish, and restore player control. |
@@ -108,6 +109,11 @@ From the source comments; not yet described in the sections above.
 It reads the four bounds from `D_800EDADC[D_800A53BC[1]]`. When the
 scan runs, it tests the active bit in each object's `unk0` and calls
 `func_800EB574` for kinds `0x19`, `0x25`, and `0x26`.
+
+`func_800EB574` resolves overlap as in
+[`func_800ECC88` in info2](overlay_info2.md#area-bounds-and-contact-pass).
+For kind `0x25`, a nonzero `D_8009C3CC[obj->unkC]` prevents selection
+for interaction after the function separates the objects.
 
 ## Map cell contact
 

@@ -7,7 +7,6 @@ extern void func_8002D784(u8 *);
 extern s32 func_80024EEC();
 extern u8 *D_8007C110[];
 extern s16 D_1F8000E6;
-extern s16 D_8009E744;
 typedef struct { u16 a, b, c, d; } Quad16;
 extern Quad16 D_8007B2C4[];
 extern u16 D_1F8003C6, D_1F8003C8, D_1F8003CA;

@@ -139,6 +139,8 @@ void SsSetMono(void);
 s32 func_80020264(s32 sound, s32, s32, s32);
 s32 func_80022C08(Obj *, s32);
 s32 func_80022D3C(Obj *, s32);
+void func_80023A3C(void);
+void func_80023AA4(s32, s32, s16, u8 *);
 s32 func_80023608(s32);
 void func_8002367C(s32);
 void func_80027A30(u8 *dest, u8 *target, s32 amount);
