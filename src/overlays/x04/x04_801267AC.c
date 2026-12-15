@@ -1,7 +1,164 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_801267AC", func_801267AC);
+extern u8 D_80130410[];
+extern void *D_80134018[];
+s32 func_8011DF28(Obj *obj);
+
+static inline s32 x04Collected(s32 flag) {
+    s32 index = flag / 8;
+    s32 shift = flag % 8;
+    return D_8009C264[index] & (1U << shift);
+}
+
+static inline s32 x04LastLocked(Obj *obj) {
+    if (obj->unk3 == 22) {
+        return D_8009C263 != 22;
+    }
+    return 0;
+}
+
+static inline void x04CyclePalette(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unk6++;
+        obj->unk20 = 8;
+        obj->unk22 = 0;
+        obj->unk6A = 1;
+        /* Fall through. */
+    case 1:
+        if (--obj->unk20 == -1) {
+            if (++obj->unk22 >= 12) {
+                obj->unk22 = 0;
+            }
+            obj->unk8 = ((D_80130410[obj->unk22] + 480) << 6) | 18;
+            obj->unk20 = 16;
+        }
+        if (D_8009C263 == 22) {
+            obj->unkD = 0;
+            obj->unk6A = 0;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        break;
+    }
+}
+
+static inline void x04DrawCollectible(Obj *obj) {
+    if (D_8009BCCA < 4) {
+        func_8011DF28(obj);
+    } else {
+        func_80022E44(obj);
+    }
+}
+
+/* Hide collected objects and cycle the last palette until the first 22 are collected. */
+void func_801267AC(Obj *obj) {
+    s32 flag, index, shift, x;
+
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unk1E = 8;
+        obj->unk3C = D_1F8002D4[0];
+        if (obj->unk3 == 22) {
+            obj->unkD = 1;
+            obj->unk8 = 0x7812;
+        } else {
+            obj->unkD = 0;
+        }
+        switch (obj->unkC) {
+        case 0:
+            if (x04Collected(obj->unk3)) {
+                obj->unk4 = 3;
+                break;
+            }
+            obj->unk6C = 20;
+            obj->unk6E = 40;
+            obj->unk70 = 24;
+            obj->unk6A = 0;
+            obj->unk72 = 48;
+            obj->unk24 = D_80134018[0];
+            obj->unk30 = obj->unk40->h.i;
+            obj->unk34 = obj->y.h.i;
+            obj->unkA7 = obj->unkF;
+            break;
+        case 1:
+        case 2:
+            if ((obj->unk3 & 1) && x04Collected(obj->unk3 >> 1)) {
+                obj->unk4 = 3;
+                break;
+            }
+            obj->unk0 = 2;
+            obj->unk24 = D_80134018[obj->unkC];
+            obj->unkF = obj->unkC == 1 ? 1 : -10;
+            break;
+        }
+        break;
+    case 1:
+        x04DrawCollectible(obj);
+        if (obj->unk3 == 22) {
+            x04CyclePalette(obj);
+        }
+        break;
+    case 2:
+        x04DrawCollectible(obj);
+        switch (obj->unk5) {
+        case 0:
+            obj->unk5 = 1;
+            break;
+        case 1:
+            if (x04LastLocked(obj)) {
+                x04CyclePalette(obj);
+            }
+            break;
+        case 2:
+            if (x04LastLocked(obj)) {
+                obj->unk0 = 1;
+                obj->unk4 = 1;
+                obj->unk5 = 0;
+                obj->unkF = obj->unkA7;
+                break;
+            }
+            func_8001FFE8(0xF7);
+            func_800E98A4((u8 *)obj, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+            /* D_8009C263 is the count just before the flag bytes. */
+            D_8009C20C[0x57]++;
+            flag = obj->unk3;
+            index = flag / 8 + 0x58;
+            shift = flag % 8;
+            D_8009C20C[index] = D_8009C20C[index] | (1U << shift);
+            obj->unk4 = 3;
+            break;
+        case 3:
+            obj->unk7A = 10;
+            obj->unkF = obj->unkA7;
+            obj->unk5++;
+            break;
+        case 4:
+            if (--obj->unk7A == -1) {
+                obj->unk5++;
+            }
+            x04CyclePalette(obj);
+            obj->y.h.i = obj->unk34 + (D_1F8001F8 & 1);
+            x = func_80022570() & 3;
+            obj->unk40->h.i = (s16)(obj->unk30 - 2) + x;
+            break;
+        case 5:
+            obj->unk0 = 1;
+            obj->unk4 = 1;
+            obj->unk5 = 0;
+            obj->y.h.i = obj->unk34;
+            obj->unk40->h.i = obj->unk30;
+            break;
+        }
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 extern void *D_80134094;
 
@@ -294,7 +451,250 @@ void func_801275B4(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_801267AC", func_8012791C);
+extern u8 D_8009C183;
+
+/* Run events 4 through 9, moving and rotating the player between each exchange. */
+void func_8012791C(Obj *obj) {
+    SPos pos;
+
+    func_80022A50(&D_800A5398);
+    switch (obj->unk6) {
+    case 0:
+        if (D_8009C183) {
+            obj->unk6 = 50;
+            break;
+        }
+        /* Only the integer x coordinate is initialized for this call. */
+        pos.x = 0;
+        func_80041754(0x7E, 0, (s32)&pos);
+        D_8009BCA0.unk7 = 1;
+        D_8009BCA0.unkA = 1;
+        D_8009BCA0.unk6 = 0;
+        D_800A5398.unk0 = 4;
+        D_800A5398.unk4 = 5;
+        D_800A5398.unk5 = 0x65;
+        D_800A5398.unk8C = 256;
+        D_800A5398.unk2E = 0;
+        D_800A5398.unk6 = 0;
+        D_800A5398.unk20 = 100;
+        func_800EDDDC(&D_800A5398, 0x47, 0);
+        obj->unk20 = 60;
+        obj->unk6++;
+        break;
+    case 1:
+        if (--obj->unk20 <= 0) {
+            pos = *(SPos *)&obj->x;
+            obj->unk90 = func_800307AC(4, 4, &pos);
+            func_80127370(obj, 2, 0);
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            pos = *(SPos *)&obj->x;
+            obj->unk90 = func_800307AC(4, 5, &pos);
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            func_80127370(obj, 0, 0);
+            func_800EDDDC(&D_800A5398, 0x44, 0);
+            obj->unk20 = 20;
+            obj->unk6++;
+        }
+        break;
+    case 4:
+        D_800A5398.unk8C = (D_800A5398.unk8C - 1) & 255;
+        if (obj->unk20) {
+            obj->unk20--;
+            D_800A5398.y.h.i++;
+        }
+        if (D_800A5398.unk8C < 192) {
+            D_800A5398.unk8C = 192;
+            pos = *(SPos *)&obj->x;
+            obj->unk90 = func_800307AC(4, 6, &pos);
+            func_80127370(obj, 2, 0);
+            obj->unk6++;
+        }
+        break;
+    case 5:
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            func_80127370(obj, 0, 0);
+            obj->unk6++;
+        }
+        break;
+    case 6:
+        if (++D_800A5398.y.h.i > -44) {
+            D_800A5398.y.h.i = -44;
+            obj->unk6++;
+        }
+        break;
+    case 7:
+        if (++D_800A5398.unk8C >= 256) {
+            D_800A5398.unk8C = 256;
+            obj->unk20 = 20;
+            pos = *(SPos *)&obj->x;
+            obj->unk90 = func_800307AC(4, 7, &pos);
+            func_80127370(obj, 2, 0);
+            obj->unk6++;
+        }
+        break;
+    case 8:
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            func_80127370(obj, 0, 0);
+            obj->unk6++;
+        }
+        break;
+    case 9:
+        D_800A5398.unk40->h.i += 1;
+        if (--obj->unk20 <= 0) {
+            func_800EDDDC(&D_800A5398, 0x45, 0);
+            obj->unk20 = 20;
+            obj->unk6++;
+        }
+        break;
+    case 10:
+        D_800A5398.unk40->h.i += 2;
+        if (--obj->unk20 <= 0) {
+            func_800EDDDC(&D_800A5398, 0x44, 0);
+            obj->unk6++;
+        }
+        break;
+    case 11:
+        D_800A5398.unk40->h.i++;
+        if (D_800A5398.unk40->h.i > 240) {
+            D_800A5398.unk0 = 1;
+            obj->unk20 = 200;
+            obj->unk6++;
+        }
+        break;
+    case 12:
+        if (--obj->unk20 <= 0) {
+            D_800A5398.unk2E = 1;
+            obj->unk20 = 20;
+            obj->unk6++;
+        }
+        break;
+    case 13:
+        D_800A5398.unk40->h.i -= 1;
+        if (--obj->unk20 <= 0) {
+            func_800EDDDC(&D_800A5398, 0x45, 0);
+            obj->unk20 = 20;
+            obj->unk6++;
+        }
+        break;
+    case 14:
+        D_800A5398.unk40->h.i -= 2;
+        if (--obj->unk20 <= 0) {
+            func_800EDDDC(&D_800A5398, 0x44, 0);
+            obj->unk6++;
+        }
+        break;
+    case 15:
+        D_800A5398.unk40->h.i--;
+        if (D_800A5398.unk40->h.i < 96) {
+            D_800A5398.unk8C = 256;
+            D_800A5398.unk40->h.i = 96;
+            obj->unk6++;
+        }
+        break;
+    case 16:
+        if (--D_800A5398.unk8C < 192) {
+            obj->unk6++;
+        }
+        break;
+    case 17:
+        if (--D_800A5398.y.h.i < -152) {
+            D_800A5398.unk2E = 0;
+            D_800A5398.unk8C = 64;
+            obj->unk6++;
+        }
+        break;
+    case 18:
+        if (--D_800A5398.unk8C < 0) {
+            D_800A5398.unk8C = 0;
+            obj->unk20 = 60;
+            func_800EDDDC(&D_800A5398, 0x47, 0);
+            obj->unk6++;
+        }
+        break;
+    case 19:
+        if (--obj->unk20 <= 0) {
+            D_800A5398.unk2E = 0;
+            D_8009B698[8] = 0;
+            D_8009B698[9] = 5;
+            D_800A5398.unk9C = 1;
+            D_800A5398.unk7C = 448;
+            D_800A5398.unk4 = 6;
+            D_800A5398.unk69 = 0;
+            D_800A5398.unkB2 = 0;
+            D_800A5398.unk80 = 0;
+            D_800A5398.unk82 = 0;
+            D_800A5398.unk7E = 0;
+            D_800A5398.unk5 = 4;
+            D_800A5398.unk6 = 0;
+            obj->unk6++;
+        }
+        break;
+    case 20:
+        if (D_800A5398.unk69) {
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            pos = *(SPos *)&obj->x;
+            obj->unk90 = func_800307AC(4, 8, &pos);
+            func_80127370(obj, 2, 0);
+            obj->unk6++;
+        }
+        break;
+    case 21:
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            func_80127370(obj, 0, 0);
+            obj->unk20 = 30;
+            obj->unk6++;
+        }
+        break;
+    case 22:
+        if (--obj->unk20 <= 0) {
+            pos = *(SPos *)&obj->x;
+            obj->unk90 = func_800307AC(4, 9, &pos);
+            func_80127370(obj, 2, 0);
+            obj->unk6++;
+        }
+        break;
+    case 23:
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            func_80127370(obj, 0, 0);
+            func_8001E220(0x77, 0, 0);
+            obj->unk20 = 200;
+            obj->unk6++;
+        }
+        break;
+    case 24:
+        D_800A5398.unk0 = 1;
+        D_800A5398.unk4 = 1;
+        D_800A5398.padC8[2] = 0;
+        D_800A5398.pad9F[2] = 0;
+        D_8009BCA0.unk7 = 0;
+        D_8009BCA0.unkA = 0;
+        D_8009BCA0.unk6 = 0;
+        D_800A5398.unkB2 = 0;
+        D_800A5398.unk5 = 0;
+        D_800A5398.unk6 = 0;
+        obj->unk2E = 1;
+        obj->unk68 = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+}
 
 /* Select an event substate from progress and contact. */
 inline void func_80128444(Obj *obj) {
@@ -322,8 +722,6 @@ inline void func_80128444(Obj *obj) {
         obj->unk6 = 0;
     }
 }
-
-void func_8012791C(Obj *obj);
 
 /* Dispatch the selected event substate and advance the animation. */
 void func_80128500(Obj *obj) {

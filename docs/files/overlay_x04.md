@@ -110,6 +110,8 @@ The local code starts at `func_80115AB4`. The next routine starts at `func_80115
 | `func_801273C4` | Select contact event 0, 3 or 9 by progress and restore control when it ends. |
 | `func_801275B4` | Consume item 0x94 and run events 1, 2 and 3 with two 300-tick delays. |
 | `func_80128900` | Count the first contact, run event 1 and restore facing. |
+| `func_801267AC` | Hide collected objects, set progress bits and cycle the subtype-22 palette while the count differs from 22. |
+| `func_8012791C` | Run events 4 through 9, controlling the player’s position and rotation between events. |
 | `func_80127370` | Select the animation and starting frame for the object subtype. |
 | `func_80128E14` | Select the animation and starting frame from the second table. |
 | `func_8012951C` | Select the animation and starting frame from the third table. |
