@@ -7,6 +7,7 @@ Area overlay. Its own code is in `src/overlays/x06/x06.c`. The area overlays als
 | `func_801155A4` | Rotate the view and update the camera translation. | matched |
 | `func_8011590C` | Update the NPC and select dialogue by area and player position. | matched |
 | `func_80115AB4` | Dispatch the object update by area. | matched |
+| `func_80115AF0` | Append fixed and position-dependent model parts in area zero. | matched |
 | `func_80117654` | Spawn type 0x56 objects from a list of position offsets. | matched |
 | `func_801179BC` | Select the motion offset and apply falling or oscillating motion. | matched |
 | `func_80118A4C` | Adjust speed from the angle difference and set the vertical velocity. | matched |
@@ -24,12 +25,11 @@ Area overlay. Its own code is in `src/overlays/x06/x06.c`. The area overlays als
 | `func_8011D6F8` | Trigger the contact reaction and decrement the linked task counter. | matched |
 | `func_8011E068` | Animate the object, then spin through an arc and release it offscreen. | matched |
 
-All other functions remain in assembly. Five attempts still differ.
+All other functions remain in assembly. Four attempts still differ.
 
 | Function | Words different | Remaining issue |
 |---|---|---|
-| `func_80115AF0` | 1/135 | The signed comparison uses the copy of the upper bound |
-| `func_80117740` | 11/64 | The compiler uses one base for both path points |
+| `func_80117740` | 8/64 | The compiler uses one base for both path points |
 | `func_8011ABF4` | 48/99 | Camera and script load scheduling |
 | `func_8011C234` | 67/179 | Sprite part loads and ordering-table insertion |
 | `func_8011C500` | 19/201 | Scale load, final vertex and ordering-table registers |
@@ -120,3 +120,12 @@ direction from the integer X comparison. After requesting a
 positional effect, it sets the linked task's substates to 4 and 0,
 subtracts 16 from its signed halfword at `0xD0`, and clamps a
 negative result to zero.
+
+## Area-zero model list
+
+`func_80115AF0` always appends parts 0 through 3 in area zero.
+Positions 3862 through 5662 also include parts 4 through 8 before
+them. The following entries come from `D_8011E320`. A value of 255
+increments the completion byte and ends the loop. Binding the end
+index to `v0` preserves the signed check against the file count after
+the loop limit has been copied.
