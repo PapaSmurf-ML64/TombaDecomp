@@ -29,6 +29,7 @@ The local code starts at `func_80115AB4`. The next routine starts at `func_80115
 | `func_8011A488` | Follow the parent state and rotate forward or back in 32-unit steps. |
 | `func_8011A568` | Use the subtype-specific trigger range and slide 32 units in either direction. |
 | `func_8011A788` | Move along the second axis, wait and return when the subtype trigger is active. |
+| `func_8011AB14` | Coordinate paired objects, play contact sounds and pause control for timed events. |
 | `func_8011B260` | Spawn a type 0x3C child, advance `D_800A38E6` by 320 and shrink the activated child. |
 | `func_8011B508` | Travel between the two points in `D_8012FF7C` on contact and wait for the camera to pass. |
 | `func_8011B890` | Restore one health point every 60 ticks of sustained contact, up to the current maximum. |

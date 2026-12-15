@@ -476,7 +476,256 @@ void func_8011A788(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_80119B90", func_8011AB14);
+extern u8 D_8009C136;
+
+/* Move the partner in the opposite direction and follow the parent's phase. */
+static inline void slidePartner(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unk6 = obj->unk90->unk6;
+        obj->unk30 = 0;
+        if (obj->unk6 == 3) {
+            obj->unk30 = 0;
+            obj->unk40->h.i += 32;
+        }
+        break;
+    case 1:
+        obj->unk40->w += 0x18000;
+        obj->unk30 += 0x18000;
+        if ((obj->unk30 >> 16) >= 32) {
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        obj->unk40->w -= 0x18000;
+        obj->unk30 -= 0x18000;
+        if ((obj->unk30 >> 16) <= -32) {
+            obj->unk6++;
+        }
+        break;
+    case 4:
+        obj->unk6 = obj->unk90->unk6;
+        break;
+    }
+}
+
+/* Update paired objects, play contact sounds and hold control during timed events. */
+void func_8011AB14(Obj *obj) {
+    u8 state = obj->unk4;
+    s32 contact;
+    s16 *z;
+
+    switch (state) {
+    case 0:
+        obj->unk4 = state + 1;
+        obj->unk84 = 0;
+        obj->unk8C = 0;
+        switch (obj->unk2E) {
+        case 0:
+            obj->unk88 = 0;
+            break;
+        case 1:
+            obj->unk88 = 1024;
+            break;
+        case 2:
+            obj->unk88 = 2048;
+            break;
+        }
+        if ((u32)(obj->unk3 - 22) < 2) {
+            obj->unkF = -2;
+        } else {
+            obj->unkF = 4;
+        }
+        obj->unk6B = 0;
+        break;
+    case 1:
+        obj->unk1 = 1;
+        func_80018C8C(obj);
+        switch (obj->unk3) {
+        case 4:
+            if (!(D_1F8001C8 & 1)) {
+                contact = func_8011A2F8(obj);
+                if (D_8009C442) {
+                    if (contact != 2) {
+                        break;
+                    }
+                    if (D_1F800172 == 900) {
+                        if (D_8009C13F == 255) {
+                            obj->unk6B = 1;
+                        } else {
+                            obj->unk7 = 4;
+                            *(s16 *)((u8 *)obj + 0xAC) = 51;
+                        }
+                    }
+                } else if (contact == 1 && D_1F800172 == 900) {
+                    obj->unk6 = 0;
+                    if (!D_8009C13F) {
+                        obj->unk7 = 1;
+                        *(s16 *)((u8 *)obj + 0xAC) = 51;
+                    }
+                }
+                if (contact == 2 && obj->unk6B == 1) {
+                    func_8001FFE8(126);
+                }
+            }
+            break;
+        case 2:
+        case 6:
+        case 14:
+        case 16:
+        case 18:
+            if (func_8011A2F8(obj) == 2) {
+                func_8001FFE8(126);
+            }
+            break;
+        case 20:
+            if (D_8009BCCA == 2 && func_8011A2F8(obj) == 2) {
+                func_8001FFE8(126);
+            }
+            break;
+        case 3:
+        case 5:
+        case 7:
+        case 15:
+        case 17:
+        case 19:
+        case 21:
+            func_8011A488(obj);
+            break;
+        case 0:
+            if (!(D_1F8001C8 & 1) && *(z = &D_1F800172) < 900) {
+                contact = func_8011A568(obj);
+                if (contact == 1 && *z == 810) {
+                    if (D_800A5443 == 1) {
+                        if (D_8009C135 != 255) {
+                            obj->unk7 = 4;
+                            *(s16 *)((u8 *)obj + 0xAC) = 41;
+                        }
+                    } else {
+                        obj->unk6 = 0;
+                        if (!D_8009C135) {
+                            obj->unk7 = 1;
+                            *(s16 *)((u8 *)obj + 0xAC) = 41;
+                        }
+                    }
+                } else if (contact == 2) {
+                    func_8001FFE8(128);
+                }
+            }
+            break;
+        case 10:
+            if (D_1F8001C8 & 1) {
+                contact = func_8011A568(obj);
+                if (contact == 1 && D_1F800172 == 1350) {
+                    if (D_800A5443 == 2) {
+                        if (D_8009C136 != 255) {
+                            obj->unk7 = 4;
+                            *(s16 *)((u8 *)obj + 0xAC) = 42;
+                        }
+                    } else {
+                        obj->unk6 = 0;
+                        if (!D_8009C136) {
+                            obj->unk7 = 1;
+                            *(s16 *)((u8 *)obj + 0xAC) = 42;
+                        }
+                    }
+                } else if (contact == 2) {
+                    func_8001FFE8(129);
+                }
+            }
+            break;
+        case 8:
+            if (!(D_1F8001C8 & 1)) {
+                contact = func_8011A568(obj);
+                if (D_8009C441) {
+                    if (contact != 2) {
+                        break;
+                    }
+                    if (D_1F800172 == 450) {
+                        if (D_8009C143 == 255) {
+                            obj->unk6B = 1;
+                        } else {
+                            obj->unk7 = 4;
+                            *(s16 *)((u8 *)obj + 0xAC) = 55;
+                        }
+                    }
+                } else if (contact == 1 && D_1F800172 == 450) {
+                    obj->unk6 = 0;
+                    if (!D_8009C143) {
+                        obj->unk7 = 1;
+                        *(s16 *)((u8 *)obj + 0xAC) = 55;
+                    }
+                }
+                if (contact == 2 && obj->unk6B == 1) {
+                    func_8001FFE8(127);
+                }
+            }
+            break;
+        case 12:
+            if (!(D_1F8001C8 & 1) && func_8011A568(obj) == 2) {
+                func_8001FFE8(127);
+            }
+            break;
+        case 1:
+        case 9:
+        case 11:
+        case 13:
+            slidePartner(obj);
+            break;
+        case 22:
+        case 23:
+            func_8011A788(obj);
+            break;
+        }
+        switch (obj->unk7) {
+        case 0:
+            break;
+        case 1:
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_8009BCA6 = 1;
+            obj->unk20 = 300;
+            obj->unk7++;
+            func_8001E220(*(s16 *)((u8 *)obj + 0xAC), 0, 0);
+            break;
+        case 3:
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_8009BCA6 = 0;
+            obj->unk7 = 0;
+            break;
+        case 4:
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_8009BCA6 = 1;
+            obj->unk20 = 300;
+            obj->unk7++;
+            func_8001E31C(*(s16 *)((u8 *)obj + 0xAC), 0);
+            break;
+        case 2:
+        case 5:
+            if (--obj->unk20 == -1) {
+                obj->unk7++;
+            }
+            break;
+        case 6:
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_8009BCA6 = 0;
+            obj->unk7 = 0;
+            obj->unk6B = 1;
+            break;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 extern u8 D_8009C3F9;
 
