@@ -699,7 +699,6 @@ void func_8011BDA4(Obj *obj, Obj *other) {
     }
 }
 
-s32 func_80050BBC(u8 *, u8 *);
 void func_800322A4(u8, s32, s32, s32);
 
 /* On overlap, run the contact reaction and reset the second object's state if hit. */

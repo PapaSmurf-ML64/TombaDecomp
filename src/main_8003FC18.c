@@ -1,7 +1,6 @@
 #include "common.h"
 #include "agentC_obj.h"
 
-extern void func_800E92D4(s32, s32, s32, s32);
 extern u8 D_8009C1BD;
 extern u8 D_8009C216;
 extern s32 D_8007E868[];

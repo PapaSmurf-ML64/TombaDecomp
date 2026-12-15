@@ -1090,7 +1090,6 @@ void func_8003F1D4(void) {
 
 extern u8 D_8007D6D0[];
 extern u8 D_800771FC[];
-extern void func_800E92D4(s32, s32, s32, s32);
 
 #define F_U8(o, x) (*(u8 *)((o) + (x)))
 #define F_S8(o, x) (*(s8 *)((o) + (x)))

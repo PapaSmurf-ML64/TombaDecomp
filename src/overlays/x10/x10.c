@@ -357,7 +357,7 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80119124);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_801192A8);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80119404);
+INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80119410);
 
 /* Return immediately. */
 void func_80119528(void) {
@@ -548,8 +548,6 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011CF9C);
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011D098);
 
 s32 func_80052624(u8 *, u8 *);
-s32 func_80050BBC(u8 *, u8 *);
-void func_800E92D4(s32, s32, s32, s32);
 
 /* On a hit, start the reaction and face the second object away from the first. */
 void func_8011D0E0(Obj *obj, Obj *other) {
