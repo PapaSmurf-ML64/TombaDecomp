@@ -120,6 +120,11 @@ extern u8 D_80114638[];
 extern u8 D_8009C263;
 extern u8 D_800D7188[];
 extern u8 *D_1F800350;
+extern s16 D_1F800250;
+extern void **D_1F800260;
+extern s16 D_1F80027E;
+extern volatile u16 D_1F800282; /* Ground attribute under the last tested point. */
+extern u16 D_1F800284;
 extern u32 D_1F8002D4[];
 extern u8 D_8009C260;
 extern u8 D_8009C360;
@@ -222,7 +227,8 @@ typedef struct SGameState {
     u8 padB;
     s16 unkC;       /* 8009BCAC: probably wind/scroll x */
     s16 unkE;       /* 8009BCAE: probably wind/scroll y */
-    u8 pad10[0x21 - 0x10];
+    u8 pad10[0x20 - 0x10];
+    u8 unk20;
     u8 unk21;       /* 8009BCC1: spawned-object counter */
     u8 pad22[0x28 - 0x22];
     u16 unk28;      /* 8009BCC8: stage number */

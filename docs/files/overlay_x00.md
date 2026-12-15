@@ -6,6 +6,9 @@ Area overlay. Its own code is in `src/overlays/x00/x00.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_80118500` | Spawn both type 3 variants at the same coordinates. |
+| `func_80122EA8` | Spawn a type 0xC object using the supplied integer coordinates and current area. |
+| `func_8012FA34` | Clear a VRAM slot and upload the selected texture and palette. |
 | `func_801187B8` | Initialize the sprite, advance its animation and release it when finished. |
 | `func_80119D80` | Attempt three type-0xB spawns along a diagonal with random variants and timers. |
 | `func_8013364C` | Launch the sprite and accelerate it downward until inactive. |

@@ -518,7 +518,7 @@ INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_8011CF38);
 extern s16 D_8009C34A;
 
 /* Classify the current value against the three thresholds. */
-s16 func_8011D6A8(void) {
+s32 func_8011D6A8(void) {
     s32 value = D_8009C34A;
     s32 result;
 

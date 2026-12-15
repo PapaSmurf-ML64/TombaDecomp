@@ -30,9 +30,31 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_801181C0);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_801182E0);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80118500);
+/* Spawn the two type 3 variants at the same position. */
+void func_80118500(s16 mode, s16 x, s16 y, s16 z) {
+    s32 i;
 
-extern u32 D_1F8002D4[];
+    for (i = 0; i < 2; i++) {
+        Obj *obj = func_800183E4();
+
+        if (obj) {
+            obj->unk0 = 1;
+            obj->unk2 = 3;
+            obj->unk3 = i;
+            obj->unkA = 5;
+            obj->unk2C = 0;
+            obj->x.w = (u32)x << 16;
+            obj->y.w = (u32)y << 16;
+            obj->z.w = (u32)z << 16;
+            if (mode == 0) {
+                obj->unkC = 1;
+            } else {
+                obj->unkC = 0;
+            }
+        }
+    }
+}
+
 extern void *D_8013A538;
 
 /* Initialize the sprite and play its sound, then update or release it. */
@@ -539,6 +561,7 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011D2B0);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011D378);
 
+/* NONMATCHING notes: GCC combines the shifts for the horizontal extent (18/49 words differ). */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011D43C);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011D500);
@@ -809,7 +832,24 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80122A34);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80122D60);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80122EA8);
+/* Spawn a type 0xC object at the supplied integer coordinates. */
+void func_80122EA8(Fix32 *position) {
+    Obj *obj = (Obj *)func_80018504();
+
+    if (obj) {
+        obj->unk0 = 1;
+        obj->unk2 = 0xC;
+        obj->unk3 = 8;
+        obj->unkC = 0x80;
+        obj->unkF = D_8007E6E4[D_8007E61C[22]][3];
+        obj->unk2E = 0;
+        obj->unk40->w = (u32)position[0].h.i << 16;
+        obj->y.w = (u32)position[1].h.i << 16;
+        /* Keep the last coordinate store ahead of the area read. */
+        *(volatile s32 *)&obj->unk44->w = (u32)position[2].h.i << 16;
+        obj->unk1D = D_8009BCCA;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80122F64);
 
@@ -1564,7 +1604,18 @@ void func_8012F5E4(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012F658);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8012FA34);
+/* Clear a VRAM slot and upload the selected texture and palette. */
+void func_8012FA34(s16 index, s32 slot) {
+    TileRect rect;
+
+    rect.x = 448 + slot * 32;
+    rect.y = 160;
+    rect.w = 32;
+    rect.h = 96;
+    ClearImage(&rect, 0, 0, 0);
+    func_8003A614(D_1F800350, index, D_800D7188, 0xA001C0);
+    func_80017498(D_800D7188, (s16)(449 + slot * 32), 160, 224, 496);
+}
 
 extern void *D_8013A078;
 extern u16 D_80138584[];

@@ -4,6 +4,11 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 
 | Function | What it does | Status |
 |---|---|---|
+| `func_80125410` | Follow the parent position and advance the animation for this substate. | matched |
+| `func_80126A14` | Wait for a timed event or mirror the linked object's progress. | matched |
+| `func_801274C8` | Spawn available pickups or initialize a linked sprite. | matched |
+| `func_80127C00` | Spin a rising sprite while its sideways speed falls to zero, then expire it. | matched |
+| `func_80128C5C` | Start an area event and move the player along the X and Z axes. | matched |
 | `func_8011A1E4` | Map subtype 1, 2 or 5–9 to a child offset and call `func_8011A268`. | matched |
 | `func_8011A6F8` | Copy the player position and set up velocity over 20 ticks. Division scheduling and stack frame still differ. | asm |
 | `func_8011AA0C` | Initialize a subtype sprite, run its state handlers and clear the event flag on release. | matched |

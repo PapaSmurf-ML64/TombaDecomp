@@ -335,7 +335,6 @@ s16 func_80036A28(Obj *obj) {
 extern s16 func_80044620(u8 *, s32, s32);
 extern void func_800EA35C(s32, s32, s32, s32);
 extern void func_800EEDE0(u8 *);
-extern volatile u16 D_1F800282; /* ground attribute under the last tested point */
 extern s32 D_800A5424;
 extern u16 D_8007D60C[];
 

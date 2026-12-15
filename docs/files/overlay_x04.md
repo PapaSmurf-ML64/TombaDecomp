@@ -8,6 +8,12 @@ The local code starts at `func_80115AB4`. The next routine starts at `func_80115
 
 | Function | What it does |
 |---|---|
+| `func_8011A074` | Set priority by subtype and wait for progress or shrink the sprite until its timer expires. |
+| `func_8011BA58` | Set rotation and gate drawing by subtype, area and camera position. |
+| `func_8011CCE8` | Run animation 0x41 for two timed phases while holding the event flag. |
+| `func_8011CE24` | Run the same 120- and 60-tick phases with animation 0x42 and leave the event flag alone. |
+| `func_8012DE28` | Spawn a type 0x32 object at its configured position or at the player. |
+| `func_8012DF50` | Spawn the base object and a fixed object for each of five enabled flags. |
 | `func_80117A50` | Forward the object to the state dispatcher. |
 | `func_8011F1A0` | Check the facing flag and probe at the rotated 16-unit offset. |
 | `func_8012F3EC` | Wait for the progress flags before running the active update. |

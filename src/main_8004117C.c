@@ -87,7 +87,6 @@ static inline s16 obj_overlap(u8 *a, u8 *b) {
     return 1;
 }
 s16 func_80051284(void *, void *);
-extern u16 D_1F800282;
 extern u16 *D_1F800278; /* collision record stream pointer */
 s32 func_80042654(s32, s32);
 s16 func_8004339C(void *, s32, s32);

@@ -1155,7 +1155,6 @@ typedef struct {
 extern DropDescriptor D_8007D6E0[];
 extern u8 *D_80131D84[];
 extern u8 D_8007728C[];
-extern s16 D_1F80027E;
 void func_8012FA34(s32, s32);
 void func_800186E0(u8 *);
 
