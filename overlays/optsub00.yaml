@@ -34,6 +34,7 @@ segments:
     vram: 0x800E7388
     subsegments:
       - [0x0, rodata, header]
+      - [0x4, .rodata, optsub00]
       - [0x38, c, optsub00]
       - [0x1FC0, data, tail]
   - [0x300C]

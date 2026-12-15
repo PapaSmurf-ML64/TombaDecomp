@@ -51,6 +51,8 @@ Deepest callees first: a caller is easier once its callees are C and their proto
 
 ## 5. Techniques
 
+- 2026-12-14 (M1). In `optsub00` function `func_800E73C0`, putting the sprite code assignment in a single-pass `do { ... } while (0)` keeps its load ahead of the packet length store. This matched without binding the local to a register.
+
 - Scratchpad globals (0x1F800xxx) are `extern` variables named `D_1F800XXX`,
   not pointer casts.
 - Storing `0xFFFF` via `ori` means an unsigned short target; `addiu -1` means
