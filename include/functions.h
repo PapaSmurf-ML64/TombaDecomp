@@ -6,6 +6,7 @@
    these locally. */
 
 /* Object allocators (main_80016A18): return a free slot, or NULL. */
+void func_8001821C(void);
 void *func_80018248(void);
 void *func_80018354(void);
 void *func_800183E4(void);
@@ -139,6 +140,9 @@ void SsSetMono(void);
 s32 func_80020264(s32 sound, s32, s32, s32);
 s32 func_80022C08(Obj *, s32);
 s32 func_80022D3C(Obj *, s32);
+void func_80023E44(s16);
+s32 func_800ECED8(s32);
+void func_800ED0B8(void);
 void func_80023A3C(void);
 void func_80023AA4(s32, s32, s16, u8 *);
 s32 func_80023608(s32);

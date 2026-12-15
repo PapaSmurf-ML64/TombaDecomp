@@ -9,14 +9,14 @@ Functions are listed in address order.
 
 | Addr | Purpose | Status |
 |---|---|---|
-| 8002EBC4 | Update the variant-0 sprite relative to its parent. | asm |
+| 8002EBC4 | Update the variant-0 sprite relative to its parent. | matched |
 | 8002ED1C | Select the variant-1 sprite animation and place it relative to the player. | matched |
 | 8002EF20 | Object state machine on +4 for a two-variant object (+3 = 0/1): 0 init anim (D_80014C94 / D_80014C8C), 1 run func_80022E44 then func_8002EBC4 / func_8002ED1C, 2 advance, 3 free. | matched |
 | 8002F05C | Spawns a type-0x12 sprite child of `src` at integer (x, y, z), taking its frame/clut from D_8009B6A0. | matched |
 | 8002F138 | If D_8009C260 is set, spawns a type-0x12 sprite at the player's position facing the same way (probably a shadow/effect). | matched |
 | 8002F220 | Maintain the player-aligned sprite and select its height. | matched |
 | 8002F404 | Object state machine on +4: 0 = place in front of the player (8 px toward its facing, 16 below) with anim D_80012354[type], 1 = animate (func_80022E44/func_80022A50) while +1 is set, 2 advance, 3 free. | matched |
-| 8002F56C | Initialize and update the timed rising sprite. | asm |
+| 8002F56C | Initialize and update the timed rising sprite. | matched |
 | 8002F7C8 | Call the handler in D_8007C848 selected by state byte [3]. | matched |
 | 8002F804 | Spawns a type-0x13 child sprite of `src` at its position; mode a1 == 0 uses clut (0x80,0x1F0) and texture D_1F8002CC, otherwise frame 0x14 with texture D_1F8002D8 one layer in front of the player. | matched |
 | 8002F948 | Clears D_8009C377 and runs the player's per-type routine (overlay code) selected by player type +2. | matched |
@@ -29,10 +29,10 @@ Functions are listed in address order.
 | 80030A54 | Find or allocate a shared image slot and queue uploads on a miss. | matched |
 | 80030E30 | Releases list a0: clears bit a0 in the owner mask of every slot it references (freeing slots whose mask drops to 0) and marks the list empty (-1). | matched |
 | 80030EF8 | Position the text list, expire it, and release its slot ownership. | matched |
-| 80031124 | Allocate and initialize the type-0x1C text object and list. | asm |
+| 80031124 | Allocate and initialize the type-0x1C text object and list. | asm, 24/321 words differ in stage lookup and line advance |
 | 80031628 | Walks the halfword command list a1 of the table at scratchpad D_1F800398 and calls func_800316EC for each entry; -1/-2 end, -3/-7 are skipped, -6 skips two more words. | matched |
 | 800316EC | Appends command v to list o+0xCA: allocates a slot via func_80030A54(list, v & 0xFFF) and records it with a position (type 0x4000: o+0xC2/0xC4 - 16, else the cursor o+0xCE/0xD0); except for type 0x6000 the cursor x advances by the slot's width. | matched |
-| 80031868 | Dispatch the incoming arguments to the selected stage overlay routine. | asm |
+| 80031868 | Pass the object to the stage-specific handler in info2. | matched |
 | 80031908 | Initialize, animate, or release the rising sprite. | matched |
 | 80031B18 | Timed object: 0 init (anim D_800122B0[variant], timer = +0xB4), 1 wait the timer, then reload it from +0xB6 and run func_80018C40 each frame until it expires again; 2 advance, 3 free. | matched |
 | 80031C90 | Initialize and update the type-0x31 sprite. | matched |
@@ -371,7 +371,8 @@ At the end of the active update, `func_8002FA24` projects a
 world-space anchor when object halfword `0x2E` is nonzero.
 It takes the low halfwords of position words `0x30`, `0x34`,
 and `0x38`, rotates them with the camera matrix, and adds
-the camera translation. The projected X and Y become the
+the camera translation. The inline GTE perspective transform still needs a C equivalent.
+The projected X and Y become the
 object's integer X and Y, with integer Z cleared. It adds
 offsets `0xBA` and `0xBC` to the projected X and Y to obtain
 the text origin. Objects with zero `0x2E` use their existing
@@ -572,8 +573,7 @@ values go to `func_800316EC` for placement.
 
 `func_80031868` reads the unsigned stage halfword at
 `D_8009BCC8`. Stages 5–19 use `jtbl_800106C8`, indexed by
-stage minus 5. The selected routine receives the incoming
-arguments and runs in the currently loaded overlay.
+stage minus 5. The selected info2 routine receives the object pointer.
 
 | Stage | Overlay routine |
 |---|---|
