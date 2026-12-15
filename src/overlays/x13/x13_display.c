@@ -8,7 +8,6 @@ extern X13Command *D_8011754C[];
 extern s16 D_80117550[], D_80117552[];
 extern u16 D_8009C642;
 extern s32 D_80119C74, D_80119C78, D_80119C7C, D_80119C80;
-extern u8 D_8001F1C0[];
 void func_80116D04(s32, s32, s32, s32);
 
 /* Dispatch script records, including the progress display and its messages. */

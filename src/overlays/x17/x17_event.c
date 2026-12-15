@@ -5,7 +5,6 @@ extern SAnimSet D_80118CE0[];
 extern SAnimSet D_80118CEC[];
 extern u8 D_8009C182, D_8009C349, D_8009C4A7;
 
-extern u8 D_8009C159;
 extern u32 D_1F8002D4[];
 extern void *D_8011B4E0;
 extern void *D_8011B4E8;

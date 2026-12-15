@@ -117,6 +117,7 @@ void func_800279E8(u8 *a, s32 b, s32 c);
 void func_80028638(u8 *source, u8 *dest);
 void func_80022474(Obj *obj);
 void func_8002273C(Obj *obj, s16 angle, s16 speed);
+void func_8001F158(s16 i);
 void func_8001F6D4(void);
 s32 func_80020434(s32 id);
 s32 func_800204E0(s32 id, s16 note);
@@ -179,7 +180,7 @@ void func_80025C14(void *a0, void *a1, void *a2);
 void func_80024AEC(void *dst);
 
 void func_80029548(s32 value);
-void func_80029944(s32, s32);
+s32 func_80029944(s32, s32);
 s32 func_80029BD8(u8 *obj, u8 index, s32 entry);
 s32 func_80029C80(u16 target);
 void func_8002A0A0(u8 *obj);

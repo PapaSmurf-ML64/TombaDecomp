@@ -1059,7 +1059,6 @@ INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_800199B8);
 
 void func_800223A0(s32);
 void func_800222B8(s32, s32);
-void func_8001F158(s16);
 
 /* Advance the display startup sequence and reset the task state. */
 void func_80019CA4(void) {

@@ -687,7 +687,7 @@ void func_801184E8(Obj *obj) {
     }
 }
 
-extern u8 D_8009C159, D_8009C14D;
+extern u8 D_8009C14D;
 
 /* Select the interaction by subtype and progress, then update the animation. */
 void func_80118764(Obj *obj) {
