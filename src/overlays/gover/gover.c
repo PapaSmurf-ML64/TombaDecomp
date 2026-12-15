@@ -104,8 +104,104 @@ void func_800E7658(Obj *o)
 }
 
 
-/* NONMATCHING notes: letter state machine using jtbl_800E738C. The table now belongs to this function. */
-INCLUDE_ASM("asm/overlays/gover/nonmatchings/gover", func_800E7764);
+extern s16 D_800E8014[], D_800E8024[];
+
+/* Move one game-over letter through its hop, pause and fall or lighting fade. */
+void func_800E7764(Obj *o, s32 mode) {
+    u8 *red;
+
+    switch (o->unk4) {
+    case 0:
+        o->unk4++;
+        o->x.h.i = D_800E8014[o->unk2];
+        o->y.h.i = D_800E8024[o->unk2];
+        o->z.h.i = 0;
+        o->unk84 = 0;
+        o->unk88 = 0;
+        o->unk8C = 0;
+        o->unk20 = 24;
+        o->unk3 = o->unk2 % 3;
+        break;
+    case 1:
+        switch (o->unk5) {
+        case 0:
+            if (--o->unk20 == -1) {
+                o->unk20 = 8;
+                o->unk5++;
+            } else {
+                func_800E7658(o);
+                o->z.h.i += 40;
+            }
+            break;
+        case 1:
+            if (--o->unk20 == -1) {
+                o->unk20 = 12;
+                o->unk5++;
+            }
+            break;
+        case 2:
+            if (--o->unk20 == -1) {
+                o->unk20 = 120;
+                o->unk5++;
+            } else {
+                o->z.h.i -= 80;
+            }
+            break;
+        case 3:
+            if (!mode) {
+                if (--o->unk20 == -1) {
+                    o->unk5++;
+                }
+            } else if (*(s16 *)((u8 *)D_1F8001D4 + 0x5C) < 61) {
+                o->unk5 += 2;
+            }
+            break;
+        case 4:
+            switch (o->unk3) {
+            case 0:
+                o->y.w += 0x50000;
+                o->unk84 += 40;
+                o->unk88 -= 56;
+                break;
+            case 1:
+                o->y.w += 0x20000;
+                o->unk84 += 64;
+                o->unk88 += 32;
+                break;
+            case 2:
+                o->y.w += 0x38000;
+                o->unk84 += 56;
+                o->unk88 += 40;
+                break;
+            }
+            break;
+        case 5:
+            if (o->unk2 == 0) {
+                red = &D_1F800118.back[0];
+                if (*red) {
+                    *red -= 2;
+                    D_1F800118.back[1] -= 2;
+                    D_1F800118.back[2] -= 2;
+                    SetBackColor(*red, D_1F800118.back[1], D_1F800118.back[2]);
+                }
+                if (D_1F800118.color.m[0][0] > 0) {
+                    D_1F800118.color.m[0][0] -= 72;
+                    D_1F800118.color.m[1][0] -= 72;
+                    D_1F800118.color.m[2][0] -= 72;
+                } else {
+                    D_1F800118.color.m[0][0] = 0;
+                    D_1F800118.color.m[1][0] = 0;
+                    D_1F800118.color.m[2][0] = 0;
+                }
+                SetColorMatrix(&D_1F800118.color);
+            }
+            break;
+        }
+        break;
+    case 2:
+        break;
+    }
+}
 
 extern void RotMatrix(void *, void *);
 extern void MulMatrix0(void *, void *, void *);
@@ -153,7 +249,6 @@ void func_800E7B00(void)
 
 
 extern u8 D_800B3188[][0xC000];
-extern void func_800E7764(Obj *, s32);
 
 /* Set up the letter actors, then animate and draw them in mode 0. */
 void func_800E7CDC(void) {

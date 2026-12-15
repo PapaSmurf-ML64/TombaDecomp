@@ -105,8 +105,106 @@ void func_801154CC(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x11/nonmatchings/x11", func_80115724);
+s32 func_801159D8(Obj *obj);
+s32 func_80115C74(Obj *obj);
 
+/* Run the model transitions and move left when the interaction finishes. */
+void func_80115724(Obj *obj) {
+    u8 state = obj->unk4;
+    u8 *event;
+
+    switch (state) {
+    case 0:
+        if (D_8009C174 == 0xFF) {
+            obj->unk4 = 2;
+            break;
+        }
+        obj->unk4 = state + 1;
+        D_8009C3EA = 0;
+        obj->unk68 = 0;
+        if (!obj->unkC) {
+            *(u8 **)((u8 *)obj + 0xA0) = NULL;
+            obj->unk0 = 2;
+        } else if (obj->unkC == 1) {
+            obj->unk84 = 0;
+            obj->unk88 = -1024;
+            obj->unk8C = 0;
+            obj->unkA4 = 0;
+            obj->unk6C = 8;
+            obj->unk6E = 16;
+            obj->unk70 = 4;
+            obj->unk72 = 8;
+        } else {
+            obj->unk84 = 0;
+            obj->unk88 = 0;
+            obj->unk8C = 0;
+            obj->unk0 = 2;
+        }
+        break;
+    case 1:
+        if (!func_80022E44(obj)) {
+            break;
+        }
+        if (obj->unkC != 1) {
+            if (D_8009C3EA == 4) {
+                obj->unk7C = -384;
+                obj->x.w -= 0x18000;
+                obj->unk8C += 128;
+            }
+            break;
+        }
+        switch (obj->unk5) {
+        case 0:
+            if (obj->unk68) {
+                obj->unk68 = 0;
+                obj->unk7 = 0;
+                obj->unk5++;
+            }
+            break;
+        case 1:
+            if (func_801159D8(obj)) {
+                obj->unk20 = 30;
+                obj->unk5++;
+                D_8009C3EA = 1;
+            }
+            break;
+        case 2:
+            event = &D_8009C3EA;
+            if (*event == 2) {
+                obj->unk5++;
+            }
+            if (*event == 4) {
+                obj->unk7C = -384;
+                obj->unk20 = 60;
+                obj->unk5 = 5;
+            }
+            break;
+        case 3:
+            if (func_80115C74(obj)) {
+                D_8009C3EA = 3;
+                obj->unk5 = 4;
+            }
+            break;
+        case 4:
+            break;
+        case 5:
+            obj->x.w += obj->unk7C << 8;
+            if (!--obj->unk20) {
+                obj->unk5 = 4;
+                D_8009C3EA = 5;
+            }
+            break;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
+
+/* NONMATCHING: target model pointer loads and workspace registers differ, 25/167 words. */
 INCLUDE_ASM("asm/overlays/x11/nonmatchings/x11", func_801159D8);
 
 /* NONMATCHING: model file base reloads and workspace stores differ, 109/141 words. */

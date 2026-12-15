@@ -800,7 +800,6 @@ void func_800ED298(Obj *obj) {
 
 extern void *D_800F4640[];
 extern s16 D_800EDBB0[];
-extern u8 D_8009C412, D_8009C430, D_8009C438, D_8009C439;
 extern u8 D_8009C3CC[], D_800A5444, D_800A539D, D_800A539E;
 
 /* Start the animation and process the object's progress trigger. */
