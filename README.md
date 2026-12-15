@@ -5,13 +5,13 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 ## Decompilation progress
 
 <!-- STATUS-BEGIN -->
-![Code matched](https://img.shields.io/badge/code-20.34%25-blue) ![Functions matched](https://img.shields.io/badge/functions-1504%2F3442-blue)
+![Code matched](https://img.shields.io/badge/code-20.76%25-blue) ![Functions matched](https://img.shields.io/badge/functions-1518%2F3442-blue)
 
 | Scope | Matched code | Bytes matched | Functions matched |
 |---|---|---:|---:|
-| **Overall** | `████░░░░░░░░░░░░░░░░` 20.34% | 322,444 / 1,585,652 | 1,504 / 3,442 |
-| **Main executable** | `██████░░░░░░░░░░░░░░` 31.08% | 87,828 / 282,564 | 493 / 737 |
-| **Overlays** | `████░░░░░░░░░░░░░░░░` 18.00% | 234,616 / 1,303,088 | 1,011 / 2,705 |
+| **Overall** | `████░░░░░░░░░░░░░░░░` 20.76% | 329,252 / 1,585,652 | 1,518 / 3,442 |
+| **Main executable** | `██████░░░░░░░░░░░░░░` 32.06% | 90,584 / 282,564 | 500 / 737 |
+| **Overlays** | `████░░░░░░░░░░░░░░░░` 18.32% | 238,668 / 1,303,088 | 1,018 / 2,705 |
 
 Progress measures matched game-code bytes. PsyQ 3.7 library code (~112 KB from 0x8005B38C) is excluded, and shared area-overlay code counts once.
 
@@ -23,7 +23,7 @@ All 25 configured overlay images rebuild byte-identically.
 |---|---|---:|---:|
 | `src/main_8004117C.c` | `███░░░░░░░░░░░░░░░░░` 15.46% | 80 / 179 | 78,556 |
 | `src/main_80022C08.c` | `███░░░░░░░░░░░░░░░░░` 16.68% | 47 / 97 | 29,644 |
-| `src/main_8001A774.c` | `██████░░░░░░░░░░░░░░` 28.53% | 84 / 120 | 24,256 |
+| `src/main_8001A774.c` | `███████░░░░░░░░░░░░░` 36.65% | 91 / 120 | 21,500 |
 | `src/main_80033964.c` | `█████░░░░░░░░░░░░░░░` 23.31% | 39 / 58 | 24,932 |
 | `src/main_8002EBC4.c` | `████████████░░░░░░░░` 59.56% | 29 / 35 | 6,360 |
 | `src/main_80016A18.c` | `████████████░░░░░░░░` 59.64% | 68 / 78 | 6,340 |
@@ -54,7 +54,7 @@ All 25 configured overlay images rebuild byte-identically.
 | `info3` | `████████░░░░░░░░░░░░` 38.42% | 31 / 53 | 16,424 |
 | `info` | `██████░░░░░░░░░░░░░░` 31.06% | 31 / 52 | 17,872 |
 | `x02` | `██████░░░░░░░░░░░░░░` 31.59% | 23 / 33 | 17,392 |
-| `dspsub3` | `███░░░░░░░░░░░░░░░░░` 17.10% | 11 / 28 | 18,756 |
+| `dspsub3` | `███████░░░░░░░░░░░░░` 35.01% | 18 / 28 | 14,704 |
 | `dspsub2` | `███░░░░░░░░░░░░░░░░░` 16.00% | 14 / 29 | 16,344 |
 | `x18_event` | `████████░░░░░░░░░░░░` 38.93% | 17 / 25 | 8,956 |
 | `x17` | `█████████░░░░░░░░░░░` 46.56% | 23 / 30 | 7,516 |

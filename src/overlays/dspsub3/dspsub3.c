@@ -28,6 +28,8 @@ extern D3Draw D_800FFE68;
 extern void *D_800FF000[];
 extern u8 D_800F5AA0[];
 void func_800EAEC8(s32, s32);
+void func_800EA54C(s32 layer);
+void func_800EA740(s32 layer);
 
 /* Draw the enabled menu entries in two columns. */
 void func_800E8D68(D3Ctx *ctx) {
@@ -129,25 +131,180 @@ void func_800E8F5C(u8 *ctx, s16 x, s16 y) {
     func_8004F24C(21, 1);
 }
 
-INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E9148);
+typedef struct {
+    s16 x, y, page, index;
+} D3Position;
+
+extern void *D_800F45D8[];
+extern D3Position D_800FF0A8[], D_800FF0F0[], D_800FF120[], D_800FF150[];
+extern s16 D_800FF160[][12];
+
+/* Draw menu frames. The caller must supply mode 0 through 3 or 7.
+   The main dispatcher selects this overlay for mode 7. */
+void func_800E9148(D3Ctx *ctx) {
+    D3Position *p;
+    s16 frame;
+
+    switch (ctx->unk12) {
+    case 0:
+    case 1:
+    case 2:
+        p = D_800FF0A8;
+        break;
+    case 3:
+        p = D_800FF120;
+        break;
+    case 7:
+        p = D_800FF0F0;
+        break;
+    }
+    while (p->x != -1) {
+        D_800FFE68.x = p->x;
+        D_800FFE68.y = p->y;
+        D_800FFE68.page = ctx->unk10 + p->page;
+        frame = D_800FF160[ctx->unk12][p->index];
+        if (frame != -1) {
+            if (p->index < 4) {
+                if (p->index == ctx->unk16) {
+                    D_800FFE68.clut = 0xF912;
+                    D_800FFE68.frame = ((void **)ctx->unk48[0])[7];
+                    func_800EA54C(2);
+                    D_800FFE68.clut = 0x7BD2;
+                } else {
+                    D_800FFE68.clut = 0x7912;
+                }
+            } else if (p->index == ctx->unk16) {
+                D_800FFE68.clut = 0x7F52;
+            } else if ((p->index == 4 && ctx->unk12 == 1) ||
+                       (p->index == 5 && ctx->unk12 == 2) ||
+                       (p->index == 6 && ctx->unk12 == 0) ||
+                       (p->index == 7 && ctx->unk12 == 3) ||
+                       (p->index == 4 && ctx->unk12 == 7)) {
+                D_800FFE68.clut = 0x7F92;
+            } else {
+                D_800FFE68.clut = 0x7852;
+            }
+            if (p->x == -2) {
+                p = D_800FF150;
+                D_800FFE68.x = p->x;
+                D_800FFE68.y = p->y;
+                D_800FFE68.page = ctx->unk10 + p->page;
+                D_800FFE68.frame = D_800F45D8[0];
+                func_800EA740(1);
+                p++;
+                D_800FFE68.x = p->x;
+                D_800FFE68.y = p->y;
+                D_800FFE68.page = ctx->unk10 + p->page;
+                D_800FFE68.frame = D_800F45D8[1];
+                func_800EA740(1);
+            } else {
+                D_800FFE68.frame = ((void **)ctx->unk48[0])[frame];
+                func_800EA54C(1);
+            }
+        }
+        p++;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E9410);
 
-INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E9600);
+extern void *D_800FFE78; /* D_800FFE68.entry, stored independently of the font. */
+extern D3Position D_800FE234[];
+extern u8 D_800FE134[];
+extern void *D_800FF220[], *D_800FF52C;
+
+/* Draw a page of entries and highlight the selected row with a green tile. */
+void func_800E9600(D3Ctx *ctx) {
+    D3Position *p = D_800FE234;
+    STile *tile = SCR;
+    STile *prim;
+    s16 index;
+    void *entry;
+
+    for (; p->x != -1; p++) {
+        D_800FFE68.x = p->x + 20;
+        D_800FFE68.y = p->y - 8;
+        D_800FFE68.page = ctx->unk10;
+        index = D_800FE134[ctx->pad14 * 8 + p->index] - 1;
+        if (!D_8009C10C[index] || D_8009C10C[index] == 255) {
+            D_800FFE68.clut = 0x7C15;
+        } else {
+            D_800FFE68.clut = 0x7C55;
+        }
+        entry = D_8009C10C[index] ? D_800FF220[index] : D_800FF52C;
+        D_800FFE78 = entry;
+        D_800FFE68.font = D_800F5AA0;
+        func_800EAEC8(5, 1);
+        if (ctx->unk1E == ctx->pad14 * 8 + p->index) {
+            tile->len = 3;
+            tile->code = 0x60;
+            tile->r0 = 0;
+            tile->g0 = 255;
+            tile->b0 = 0;
+            tile->w = 240;
+            tile->h = 18;
+            tile->code |= 2;
+            tile->x0 = D_800FFE68.x - 32;
+            tile->y0 = D_800FFE68.y - 1;
+            prim = (STile *)D_1F800164;
+            *prim = *tile;
+            prim->addr = ((STile *)(D_1F8001E0 + 24))->addr;
+            ((STile *)(D_1F8001E0 + 24))->addr = (u32)prim;
+            D_1F800164 += sizeof(*prim);
+        }
+    }
+}
 
 /* NONMATCHING: counter loops allocate different registers, 161/195 words differ. */
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E9858);
 
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E9B64);
 
-INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E9F00);
+extern D3Position D_800FE27C[];
+extern u8 D_800FFC80[], D_800FF530[], D_800FF954[], D_8009C40C[];
+extern void *D_800FF5F8[];
 
-typedef struct {
-    s16 x, y, page, index;
-} D3Position;
+/* Draw item names and append counts for entries whose high flag is set. */
+void func_800E9F00(D3Ctx *ctx) {
+    /* Keep a single record pointer for the sentinel, position and index. */
+    register D3Position *p __asm__("s3") = D_800FE27C;
+    s32 index, count;
+
+    for (; p->x != -1; p++) {
+        D_800FFE68.x = p->x + 24;
+        D_800FFE68.y = p->y;
+        D_800FFE68.page = ctx->unk10;
+        index = ctx->pad14 * 8 + p->index;
+        if (index < D_8009C60C) {
+            D_800FFE68.entry = D_800FF5F8[D_800FF530[D_800FFC80[index]]];
+            D_800FFE68.font = D_800F5AA0;
+            if (index == ctx->unk1E) {
+                D_800FFE68.clut = 0x7C15;
+            } else {
+                D_800FFE68.clut = (((D_800FF954[D_800FFC80[index]] & 0x7F) + 496) << 6) | 0x15;
+            }
+            func_800EAEC8(5, 1);
+            count = D_8009C40C[D_800FFC80[index]];
+            if (D_800FF954[D_800FFC80[index]] & 0x80) {
+                D_800FFE68.x += 176;
+                D_800FFE68.y += 16;
+                D_800FFE68.page = ctx->unk10;
+                D_800FFE68.frame = ((void **)ctx->unk48[5])[10];
+                func_800EA54C(1);
+                D_800FFE68.x += 10;
+                if (count >= 10) {
+                    D_800FFE68.frame = ((void **)ctx->unk48[5])[count / 10 % 10];
+                    func_800EA54C(1);
+                }
+                D_800FFE68.x += 10;
+                D_800FFE68.frame = ((void **)ctx->unk48[5])[count % 10];
+                func_800EA54C(1);
+            }
+        }
+    }
+}
 
 extern D3Position D_800FFA6C[], D_800FFA9C[];
-void func_800EA54C(s32 layer);
 
 /* Draw the current and total page numbers among the fixed menu icons. */
 void func_800EA180(D3Ctx *ctx, s32 total) {
@@ -224,7 +381,77 @@ void func_800EA3A0(D3Ctx *ctx, s32 slot) {
 /* NONMATCHING: sprite-part loop hoists the layer offset, 73/125 words differ. */
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800EA54C);
 
-INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800EA740);
+typedef struct {
+    u32 addr : 24;
+    u32 len : 8;
+    u8 r, g, b, code;
+    s16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
+    s16 x1, y1;
+    u8 u1, v1;
+    u16 page;
+    s16 x2, y2;
+    u8 u2, v2;
+    u16 pad1E;
+    s16 x3, y3;
+    u8 u3, v3;
+    u16 pad26;
+} D3Quad;
+
+/* Draw the frame parts as textured quads, applying the requested palette. */
+void func_800EA740(s32 layer) {
+    D3Quad *q = (D3Quad *)SCR;
+    D3Quad *prim;
+    s32 *remaining = (s32 *)(q + 1);
+    u16 index = *(u16 *)D_800FFE68.frame;
+    s16 *header = (s16 *)D_1F8002EC[0] + index * 2;
+    /* Reload the frame bank before applying the part offset. */
+    u8 *part = (u8 *)*(volatile s32 *)D_1F8002EC + header[1];
+
+    *(u16 *)(remaining + 1) = index;
+    *remaining = header[0];
+    do {
+        q->len = 9;
+        q->code = 0x2D;
+        q->r = 128;
+        q->g = 128;
+        q->b = 128;
+        if (D_800FFE68.clut & 0x80) {
+            q->code |= 2;
+        } else {
+            q->code &= ~2;
+        }
+        q->x0 = D_800FFE68.x + (s8)part[14];
+        q->y0 = D_800FFE68.y + (s8)part[15];
+        q->x1 = q->x0 + part[10];
+        q->y1 = q->y0;
+        q->x2 = q->x0;
+        q->y2 = q->y0 + part[11];
+        q->x3 = q->x1;
+        q->y3 = q->y2;
+        q->u0 = part[0];
+        q->v0 = part[1];
+        q->u1 = part[4];
+        q->v1 = part[5];
+        q->u2 = part[8];
+        q->v2 = part[9];
+        q->u3 = part[12];
+        q->v3 = part[13];
+        q->page = D_800FFE68.page;
+        if (D_800FFE68.clut & 0x7F) {
+            q->clut = D_800FFE68.clut;
+        } else {
+            q->clut = *(u16 *)(part + 2);
+        }
+        prim = (D3Quad *)D_1F800164;
+        *prim = *q;
+        prim->addr = ((STile *)(D_1F8001E0 + layer * 4 + 16))->addr;
+        ((STile *)(D_1F8001E0 + layer * 4 + 16))->addr = (u32)prim;
+        D_1F800164 += sizeof(*prim);
+        part += 16;
+    } while (--*remaining);
+}
 
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800EA9B8);
 
@@ -237,7 +464,6 @@ extern u8 D_800EDBA8[];
 extern u8 D_800EE7A8[];
 extern void *D_800F45A4[];
 extern void *D_800F45AC[];
-extern void *D_800F45D8[];
 extern void *D_800F45E0[];
 extern void *D_800F45EC[];
 extern u8 D_800F4650[];
@@ -430,10 +656,197 @@ s32 func_800EB964(D3Ctx *c, s32 count) {
 
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800EBAD4);
 
-INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800EC7AC);
+/* Separate symbols preserve independent stores into the menu text object. */
+extern u8 D_800FFD88; /* obj.unk0 */
+extern u8 D_800FFD8A; /* obj.unk2 */
+extern u8 D_800FFD92; /* obj.unkA */
+extern u8 D_800FFD94; /* obj.unkC */
+extern u8 D_800FFD97; /* obj.unkF */
+extern s32 D_800FFD98; /* obj.x.w */
+extern s32 D_800FFD9C; /* obj.y.w */
+extern s32 D_800FFDA0; /* obj.z.w */
+extern u16 D_800FFDA6; /* obj.unk1E */
+extern u16 D_800FFDA8; /* obj.unk20 */
+extern u16 D_800FFDAA; /* obj.unk22 */
+extern u16 D_800FFDB4; /* obj.unk2C */
+extern u8 *D_800FFE1C; /* text.commands */
+extern u16 D_800FFE3C; /* text.delay */
+extern u16 D_800FFE3E; /* text.unkB6 */
+extern u16 D_800FFE40; /* text.unkB8 */
+extern s16 D_800FFE42; /* text.dx */
+extern s16 D_800FFE44; /* text.dy */
+extern u16 D_800FFE46; /* text.x */
+extern u16 D_800FFE48; /* text.y */
+extern u16 D_800FFE4A; /* text.width */
+extern u16 D_800FFE4C; /* text.height */
+extern u16 D_800FFE4E; /* text.unkC6 */
+extern u16 D_800FFE50; /* text.index */
+extern u16 D_800FFE52; /* text.list */
+extern u16 D_800FFE54; /* text.unkCC */
+extern u16 D_800FFE56; /* text.cursorX */
+extern u16 D_800FFE58; /* text.cursorY */
+extern u16 D_800FFE5A; /* text.unkD2 */
+
+/* Reserve a menu text list and resolve the first command in the selected bank. */
+void *func_800EC7AC(s32 group, s32 message, s32 bank) {
+    s32 i, available;
+    /* Keep the command offset and its lookup in one register. */
+    register u32 offset __asm__("v0");
+    u8 *base;
+    u8 *object;
+    s32 groupOffset;
+
+    i = 0;
+    object = &D_800FFD88;
+    for (; (available = i < 4); i++) {
+        if (D_800A39B0[i].count == -1) {
+            *object = 1;
+            D_800FFD8A = 0x1A;
+            D_800FFD92 = 10;
+            D_800FFD94 = group;
+            D_800FFDA6 = 20;
+            D_800FFD97 = 50;
+            D_800FFDB4 = 0;
+            D_800FFD98 = 160 << 16;
+            D_800FFD9C = 120 << 16;
+            D_800FFDA0 = 0;
+            D_800FFE3C = 4;
+            D_800FFE4A = 256;
+            D_800FFE4C = 48;
+            D_800FFE3E = 0xFFFF;
+            D_800FFE40 = 0;
+            D_800FFE42 = -128;
+            D_800FFE44 = -48;
+            D_800FFE46 = 32;
+            D_800FFE48 = 72;
+            D_800FFE4E = 0xFFFF;
+            D_800FFE52 = i;
+            D_800FFE54 = 1;
+            D_800FFE56 = 8;
+            D_800FFE58 = 6;
+            D_800FFE5A = 0xFFFF;
+            D_800FFDA8 = 1;
+            D_800FFDAA = 0;
+            D_800A39B0[i].count = 0;
+            /* The command lookup reloads the bank after writing the index. */
+            base = (u8 *)*(volatile s32 *)&D_1F800398[bank];
+            groupOffset = group * 2 + 16;
+            D_800FFE50 = *(u16 *)(base + groupOffset) + message;
+            offset = D_800FFE50 * 2;
+            base = (u8 *)*(volatile s32 *)&D_1F800398[bank];
+            base += *(u16 *)(base + 8);
+            offset = *(u16 *)(base + offset);
+            base += offset;
+            D_800FFE1C = base;
+            return (void *)object;
+        }
+    }
+    /* The loop test is false when all four lists are in use. */
+    return (void *)available;
+}
 
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800EC96C);
 
-INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800ECED8);
+extern s16 D_800FFC10;
+extern s32 D_800FFD80, D_800FFD84;
+s32 func_800EBAD4(D3Ctx *ctx);
 
-INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800ED0B8);
+/* Initialize menu graphics, handle held directions and update the menu.
+   Other states pass the incoming result through unchanged. */
+s32 func_800ECED8(s32 result) {
+    u8 *state = D_800A3940;
+    D3Ctx *ctx = (D3Ctx *)D_800A3940;
+    D3Rect r;
+    s32 direction;
+
+    switch (*state) {
+    case 0:
+        r.x = 0x120;
+        r.y = 0x1E0;
+        r.w = 48;
+        r.h = 31;
+        LoadImage(&r, D_800EDBA8);
+        D_1F8003A0 = D_800EE7A8;
+        ctx->unk48[0] = D_800F45AC;
+        ctx->unk48[1] = D_800F45EC;
+        ctx->unk48[2] = D_800F45E0;
+        /* Use the same overlapping table views as func_800EB5A0. */
+        ctx->unk48[3] = &D_800F45D8[2];
+        ctx->unk48[4] = &D_800F45A4[18];
+        ctx->unk48[5] = D_800F4650;
+        ctx->unk48[6] = D_800F497C;
+        ctx->unk48[7] = D_800F467C;
+        ctx->unk10 = 1;
+        /* Preserve the two cursor resets around the menu defaults. */
+        *(volatile s16 *)&ctx->unk1E = -1;
+        D_800FFC10 = -1;
+        ctx->unk16 = 0;
+        ctx->unk1E = -1;
+        D_800A3940[1] = 0;
+        D_800A3940[2] = 0;
+        D_800A3940[3] = 0;
+        (*state)++;
+        /* fall through */
+    case 1:
+        direction = D_8009C9D8[0] & 0xF0;
+        if (direction != D_800FFD80) {
+            D_800FFD80 = direction;
+            D_800FFD84 = 32;
+        } else if (--D_800FFD84 == 0) {
+            D_800FFD84 = 4;
+            D_1F8001FC |= direction;
+        }
+        result = func_800EBAD4((D3Ctx *)state);
+        break;
+    }
+    return result;
+}
+
+/* Use individual draw fields and halfword reads to keep each store before
+   the next record field is loaded, including the signed frame index. */
+extern s16 D_800FFE6A, D_800FFE6C, D_800FFE6E;
+extern void *D_800FFE70;
+extern D3Position D_800FFA54[], D_800FFAB4[];
+void func_800EB144(D3Ctx *ctx);
+void func_800E9B64(D3Ctx *ctx);
+
+/* Draw the menu, available page arrows and fixed background icons. */
+void func_800ED0B8(void) {
+    D3Ctx *ctx = (D3Ctx *)D_800A3940;
+    D3Position *p;
+    s32 pages;
+
+    func_800E9148(ctx);
+    if (D_800FFC10 >= 0) {
+        func_800EB144(ctx);
+    }
+    pages = (D_8009C60C + 7) / 8;
+    func_800E9B64(ctx);
+    func_800E9F00(ctx);
+    if (pages >= 2) {
+        func_800EA180(ctx, pages);
+        p = D_800FFA54;
+        while (p->x != -1) {
+            if ((p->index == 22 && ctx->pad14 == 0) ||
+                (p->index == 23 && ctx->pad14 >= pages - 1)) {
+                p++;
+                continue;
+            }
+            D_800FFE68.x = p->x;
+            D_800FFE6A = *(u16 *)&p->y;
+            D_800FFE6C = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
+            D_800FFE6E = 0x7C15;
+            D_800FFE70 = ((void **)ctx->unk48[4])[(s16)*(u16 *)&p->index];
+            func_800EA54C(1);
+            p++;
+        }
+    }
+    D_800FFE6E = 0x7812;
+    for (p = D_800FFAB4; p->x != -1; p++) {
+        D_800FFE68.x = p->x;
+        D_800FFE6A = *(u16 *)&p->y;
+        D_800FFE6C = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
+        D_800FFE70 = D_800F45A4[(s16)*(u16 *)&p->index];
+        func_800EA54C(3);
+    }
+}
