@@ -41,6 +41,7 @@ s32 func_8002D964(void);
 void func_8002DA2C(void);
 void func_8002DB3C(void);
 void func_800322A4(u8, s32, s32, s32);
+void func_8002F05C(Obj *src, s32 x, s32 y, s32 z);
 void func_80033FF0(s32 kind, s16 x, s16 y, s16 z);
 void func_8003438C(void);
 void func_80034524(void);
