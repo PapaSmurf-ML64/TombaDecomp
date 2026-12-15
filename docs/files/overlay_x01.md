@@ -6,6 +6,13 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80120708` | Update a linked object and spawn type 1 subtype 5 at the end of the animation. |
+| `func_80120AC8` | Select the falling animation and update vertical speed and rotation. |
+| `func_80120D48` | Reset the current action when inactive and launch on a button press. |
+| `func_80120E90` | Start the effect, update movement and accept input after the animation resets. |
+| `func_801210A4` | Move vertically and enter action 22 on contact at either upper corner. |
+| `func_8012137C` | Descend for 32 ticks and check for ground until landing. |
+| `func_801215FC` | Reset movement and release linked objects on a button press. |
 | `func_80115CE0` | Run the area callback, check exits and manage timed player transitions. |
 | `func_80115910` | Interpolate the height for each sloped section of the current area. |
 | `func_80116800` | Append visible model columns for area IDs 0–4. Area 2 can append two extra ranges before the main range. |
