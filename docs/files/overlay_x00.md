@@ -6,6 +6,9 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80133A04` | Move the sprite through a short jump, then repeat longer jumps after each landing. |
+| `func_80133CC4` | Jump when the player approaches, then move to the event position and set the progress flag. |
+| `func_80133F64` | Initialize the type-0x15 sprite and dispatch its approach, animations and jumps. |
 | `func_80132114` | Apply the same contact displacement to the object and its parent only. |
 | `func_8012E56C` | Alternate between slowing the rotation and accelerating it in the opposite direction. |
 | `func_8012EBA8` | Follow the parent, rotate the first part and expand its bounds at rest. |
