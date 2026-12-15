@@ -28,6 +28,7 @@ remains separate. Run `python3 tools/sync_overlay_src.py dspsub2` to refresh.
 | func_800E7D74 | matched | clear hw events |
 | func_800E7DCC | matched | Clear the four software events. |
 | func_800E7E24 | matched | Close hardware and software events inside a critical section. |
+| func_800E954C | asm | Build the save block. Title digit and icon copy registers differ. |
 | func_800E9C54 | matched | write XOR checksum |
 | func_800E9C94 | matched | verify XOR checksum |
 | func_800EA524 | matched | Draw a menu option from an eight-halfword sprite list. |
@@ -67,6 +68,16 @@ From the source comments; not yet described in the sections above.
 |---|---|
 | `func_800E7CF0` | Waits for one of the four card events; returns 0 = done, 1 = error, 2 = timeout, 3 = new card (probably). |
 | `func_800EA448` | Probably a yes/no prompt: draws the two option labels (if enabled), the cursor on option `sel` (1 or 2) and the window frame. |
+
+## Save block construction
+
+`func_800E954C` clears one 8192-byte card block. It fills a 64-byte title
+template with two digits for the slot, three hours digits, two minutes
+digits and two more two-digit fields. Each digit uses a two-byte glyph.
+The palette at offset 96 and three icon frames at offset 128 precede
+the save data. At offset 512 it copies 0x988 bytes starting at
+`D_8009BCC8`. The checksum covers a 0xA00-byte region including the
+zero padding, with the result stored in the last byte.
 
 ## Card polling and directory scan
 
