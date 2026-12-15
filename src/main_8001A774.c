@@ -45,7 +45,69 @@ extern s16 D_800A3050[], D_8009BC48[];
 extern s16 D_8009BC28[];
 extern u8 D_800B3188[], D_800C3188[], D_800D3188[], D_800D5188[];
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001A774);
+extern u8 D_8009BCDC, D_8009BCCF;
+void func_800223A0(s32);
+void func_800222B8(s32, s32);
+void func_80020FAC(void);
+s32 func_800E9438(void);
+void func_800E9EF8(void);
+
+/* Load and update the post-title menu, then resume the game or restart the task. */
+void func_8001A774(void) {
+    s32 result;
+
+    switch (D_1F8001D4->unk4A) {
+    case 0:
+        SetDispMask(0);
+        func_80028CE4();
+        D_1F8001CE = 0;
+        func_800223A0(3);
+        func_800222B8(5, 1);
+        D_1F8001D4->unk4A++;
+        break;
+    case 1:
+        if (D_1F8001CE) {
+            func_8001821C();
+            /* Publish the menu mode before preparing playback. */
+            do {
+                D_800A3952 = 5;
+            } while (0);
+            func_80020AF0(0);
+            SetDispMask(1);
+            D_1F8001D4->unk4A++;
+        }
+        break;
+    case 2:
+        D_1F800164 = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
+        result = func_800E9438();
+        if (result == 1) {
+            D_1F8001D4->unk4A++;
+        } else if (result == -1) {
+            D_1F8001D4->unk4A = 4;
+        }
+        func_800E9EF8();
+        func_8001F6D4();
+        break;
+    case 3:
+        D_8009BCDC = 0;
+        D_8009BCCF = 0;
+        func_80020C00(0);
+        *(u16 *)((u8 *)D_1F8001D4 + 0x48) = 1;
+        D_1F8001D4->unk4A = 1;
+        D_1F8001D4->unk4C = 0;
+        D_1F8001D4->unk4E = 0;
+        break;
+    case 4:
+        func_80020C00(0);
+        D_1F8001D0 = 0;
+        *(u16 *)((u8 *)D_1F8001D4 + 0x48) = 1;
+        D_1F8001D4->unk4A = 0;
+        D_1F8001D4->unk4C = 0;
+        D_1F8001D4->unk4E = 0;
+        func_800172C4((int)func_80019844);
+        break;
+    }
+}
 
 extern void func_8001A9F0(void), func_8001AC00(void), func_8001D2F0(void), func_8001D480(void);
 /* Dispatch on the current thread context mode (unk4A). */
@@ -59,15 +121,122 @@ void func_8001A954(void)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001A9F0);
+extern u8 D_1F8001B4;
+extern u16 D_8009C610, D_8009C612, D_8009C614;
+void func_8001CE80(s16 flags);
+void func_8001CA84(void);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001AC00);
+/* Load the initial stage and movie, handle skip input and select the first game mode. */
+void func_8001A9F0(void) {
+    u8 *flag;
+
+    switch (D_1F8001D4->unk4C) {
+    case 0:
+        func_800222B8(9, 1);
+        D_1F8001D4->unk4C++;
+        break;
+    case 1:
+        if (D_1F8001CE) {
+            D_1F8001D4->unk4C++;
+        }
+        break;
+    case 2:
+        if (D_1F8001B4) {
+            D_1F8001D4->unk4C = 7;
+        } else {
+            D_8009EB4C = 0;
+            D_1F8001CE = 0;
+            func_8001CE80(1);
+            D_1F8001D4->unk4C++;
+        }
+        break;
+    case 3:
+        func_8001CA84();
+        if (D_1F8001CE) {
+            D_1F8001D4->unk4C++;
+        }
+        break;
+    case 4:
+        D_1F8001CC = 1;
+        D_1F8001CD = 1;
+        func_80017154(1, func_8001F1C0);
+        D_1F8001D4->unk4C++;
+        break;
+    case 5:
+        if (!D_1F8001CC) {
+            D_1F8001D4->unk4C = 7;
+        } else if (D_1F8001FC & 0x4008) {
+            D_1F8001D3 = 1;
+            D_1F8001FC = 0;
+            D_1F8001D4->unk4C = 6;
+        }
+        break;
+    case 6:
+        if (!D_1F8001CC) {
+            D_1F8001D4->unk4C = 7;
+        }
+        break;
+    case 7:
+        flag = &D_8009BCDC;
+        *flag = 1;
+        /* Keep the initial mode store ahead of the startup flag check. */
+        do {
+            D_1F8001D4->unk4C = 1;
+        } while (0);
+        if (D_1F8001B4) {
+            D_1F8001D4->unk4C = 0;
+            *flag = 0;
+        }
+        D_1F8001D4->unk4A = 1;
+        D_1F8001D4->unk4E = 0;
+        do {
+            D_8009C610 = D_8009BCC8;
+            D_8009C612 = D_8009BCCA;
+            D_8009C614 = D_8009BCEA;
+        } while (0);
+        break;
+    }
+}
+
+void func_8001B0A4(void);
+void func_8001B2B4(void);
+void func_8001B780(void);
+void func_8001BB1C(void);
+void func_8001C104(void);
+void func_8001C434(void);
+void func_8001C75C(void);
+void func_8001CFCC(void);
+void func_8001D29C(void);
+
+/* Dispatch the active game mode and apply a pending transition once loading finishes. */
+void func_8001AC00(void) {
+    s16 pending;
+
+    switch (D_1F8001D4->unk4C) {
+    case 0: func_8001B0A4(); break;
+    case 1: func_8001B2B4(); break;
+    case 2: func_8001B780(); break;
+    case 3: func_8001BB1C(); break;
+    case 4: func_8001C104(); break;
+    case 5: func_8001C434(); break;
+    case 6: func_8001C75C(); break;
+    case 7: func_8001CFCC(); break;
+    case 8: func_8001D29C(); break;
+    }
+    pending = D_1F8001DC;
+    if (pending >= 0 && D_1F8001CE) {
+        D_1F8001D4->unk4C = pending;
+        D_1F8001D4->unk4E = D_1F8001DE;
+        D_1F8001DC = -1;
+    }
+}
 
 /* Advance context sub-state, reset all pools, clear D_1F8001CF. */
 void func_8001AD1C(void) { D_1F8001D4->unk4E++; func_8001758C(); D_1F8001CF = 0; }
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001AD58);
 
+/* NONMATCHING: the compiler moves the first-load path after stage comparison (41/132 words differ). */
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001B0A4);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001B2B4);
@@ -80,9 +249,57 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001B944);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001BB1C);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001BF90);
+s32 func_800EEBBC(void);
+void func_800EEE84(void);
 
-extern u8 D_8009BCCF, D_1F8001C2;
+/* Run the active menu overlay, draw it while active, and advance the exit step. */
+void func_8001BF90(void) {
+    s32 result;
+    s16 mode;
+    /* Keep the primitive address mask in the first argument register for mode 7. */
+    register u32 mask __asm__("$4") = 0xFFFFFF;
+
+    D_1F8001F8++;
+    D_1F800164 = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & mask);
+    /* The active overlay must select a mode in 0..7 to supply a result. */
+    switch (*(s16 *)&D_800A3952) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 6:
+        result = func_800EEBBC();
+        if (!result) {
+            func_800EEE84();
+        }
+        break;
+    case 4:
+    case 5:
+        result = func_800E9438();
+        if (!result) {
+            func_800E9EF8();
+        }
+        break;
+    case 7:
+        result = func_800ECED8(mask);
+        if (!result) {
+            func_800ED0B8();
+        }
+        break;
+    }
+    mode = *(s16 *)&D_800A3952;
+    if (mode == 5 && result == 1) {
+        D_1F8001D4->unk4E = 7;
+    } else if (mode != 5 && result == 2) {
+        SetDispMask(0);
+        D_1F8001D4->unk4E = 1;
+    } else if (result) {
+        D_1F8001D4->unk4E++;
+    }
+    func_8001F6D4();
+}
+
+extern u8 D_1F8001C2;
 extern volatile u16 D_8009C9DC;
 void func_8001C2E8(void);
 void func_8001C618(void);
@@ -297,8 +514,6 @@ void func_8001D29C(void)
     D_1F8001D4->unk4C = 0;
 }
 
-void func_80020FAC(void);
-void func_800222B8(s32, s32);
 
 /* Load the game-over overlay, run its countdown and switch back to the main task. */
 static inline void run_gover_task(s32 mode) {
