@@ -124,6 +124,10 @@ if `D_8009C1A9` differs from one or `D_8009C349` is nonzero.
 
 ## Digit display
 
+`func_801158DC` updates each visible digit's upper and lower edges using
+a separate velocity and acceleration for each. The seventh record follows
+18 pairs of offsets, then waits 30 updates before the task releases the slot.
+
 `func_80115C70` passes the value to `func_80029548` before checking
 the eight slots at `D_800A3348` in descending index order. Each slot
 has seven 20-byte records. The first six represent decimal digits.
