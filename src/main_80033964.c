@@ -22,7 +22,6 @@ extern void func_800186E0(u8 *);
 extern s8 D_800A547B;
 extern u8 D_800A545F;
 extern u8 *D_8009B6A0;
-extern u8 *D_8009B698;
 
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80033964);
 

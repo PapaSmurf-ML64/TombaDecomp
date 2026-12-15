@@ -258,7 +258,6 @@ INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E8CE4);
 
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E8EF8);
 
-extern u8 *D_8009B698;
 extern u8 D_8009BCDD;
 void func_800E8A20(Obj *obj);
 

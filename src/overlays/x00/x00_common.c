@@ -16,7 +16,6 @@ extern u8 D_80010DB0[];
 extern u8 D_80114638[];
 
 extern u8 D_800108A8[];
-extern u8 *D_8009B698;
 extern u8 D_80114570[];
 extern u8 D_80114578[];
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E7764);
