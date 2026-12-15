@@ -1,0 +1,616 @@
+#include "common.h"
+#include "agentS_obj.h"
+extern SAnimSet D_800FDBD8[];
+extern SAnimSet D_800FDD84[];
+extern SAnimSet D_800FDEC0[];
+extern SAnimSet D_800FDEFC[];
+extern SAnimSet D_800FDF6C[];
+extern u8 D_8009C310;
+extern SAnimSet D_800FDFFC[];
+typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
+typedef struct { s16 unk0; s16 pad[5]; } SS16x12;
+extern SU16x12 D_800FDBD4[];
+extern SS16x12 D_800FDBD6[];
+typedef struct SAnimSet32 {
+    void *anims;
+    u8 pad4[0x1C];
+} SAnimSet32;
+typedef struct STypeAttr {
+    u16 unk1E;
+    s16 pad2;
+    s16 idx;
+    s16 pad6;
+    void **anims;
+} STypeAttr;
+extern void (*D_8007C5D4[])(Obj *obj);
+extern void *D_80010814;
+extern void *D_80010818, *D_8001081C, *D_80010820, *D_80010824, *D_80010828,
+    *D_8001082C, *D_80010830, *D_80010834, *D_80010838, *D_8001083C,
+    *D_80010840, *D_80010844, *D_80010848, *D_8001084C;
+s32 rand(void);
+extern void *D_80010850[];
+extern void *D_8001086C[];
+extern void *D_80010860[];
+void func_800E91CC(Obj *obj);
+void func_800ED18C(Obj *obj, s32 x, s32 y, s32 angle);
+extern u8 D_8009BCDD;
+void func_800227A4(Obj *obj, s32 angle, s32 speed);
+void *memcpy(void *, const void *, s32);
+void func_800288C4(void);
+void func_800EA1F0(Obj *obj);
+extern u16 D_1F8001FE;
+extern u8 D_8009EB58[];
+extern u16 D_800FDCB8[][6];
+extern u8 *D_800FDCB0; 
+extern u16 *D_1F800390;
+extern u8 *D_1F800394;
+extern u16 LoadClut(void *clut, s32 x, s32 y);
+extern void func_800EBE5C(s32 layer, u8 *buf);
+extern u8 *D_800FDCB4;
+extern u8 D_1F8001A5, D_800A5401;
+extern s16 *D_800A53BC;
+extern s16 D_800FDBDC[][4];
+extern Obj **D_1F80021C;
+extern s16 D_1F800246;
+extern s16 D_800FDCF4[][4], D_800FDD44[];
+extern void *D_80106448[];
+extern SAnimSet32 D_80106458[];
+extern s16 D_800FDD54[][4], D_800FDD56[][4];
+extern s16 D_800FDD58[][4];
+extern void *D_800122FC[];
+typedef enum {
+    WALK_VERTICAL,
+    WALK_HORIZONTAL,
+    WALK_SAME_SIGN,
+    WALK_OPPOSITE_SIGN
+} WalkPath;
+typedef enum {
+    WALK_DD84,
+    WALK_DEC0,
+    WALK_DEFC,
+    WALK_DF6C,
+    WALK_DFFC
+} WalkTable;
+extern SBoxAttr D_800FDD7C[];
+extern STypeAttr D_800FDDC4[];
+extern STypeAttr D_800FDDD0[];
+void func_800EFB10(Obj *obj);
+extern STypeAttr D_800FDE04[];
+
+/* Inline helpers from the code before this file (no code is emitted for
+ * the ones not called here). */
+/* Bring both integer coordinates back inside the object's movement bounds. */
+static inline void clampPosition(Obj *obj) {
+    if (obj->unk40->h.i < obj->unk74) {
+        obj->unk40->h.i = obj->unk74;
+    }
+    if (obj->unk40->h.i > obj->unk78) {
+        obj->unk40->h.i = obj->unk78;
+    }
+    if (obj->y.h.i < obj->unk76) {
+        obj->y.h.i = obj->unk76;
+    }
+    if (obj->y.h.i > obj->unk7A) {
+        obj->y.h.i = obj->unk7A;
+    }
+}
+
+/* Select the direction's animation using the table's index and restart rules. */
+static inline void setWalkAnimation(Obj *obj, WalkTable table) {
+    s16 anim = obj->unk2E + 4;
+
+    if (table == WALK_DD84 || table == WALK_DFFC) {
+        if (anim != obj->unkD2) {
+            obj->unk24 = (table == WALK_DFFC ? D_800FDFFC : D_800FDD84)[obj->unk3].anims[anim];
+            func_80022A24(obj, 0);
+            obj->unkD2 = anim;
+        }
+    } else {
+        if (table == WALK_DEC0) {
+            obj->unk24 = D_800FDEC0[obj->unk3].anims[anim];
+        } else if (table == WALK_DEFC) {
+            obj->unk24 = D_800FDEFC[obj->unk3].anims[obj->unk2E + 4];
+        } else {
+            obj->unk24 = D_800FDF6C[obj->unk3].anims[anim];
+        }
+        func_80022A24(obj, 0);
+        if (table == WALK_DF6C) {
+            obj->unkD2 = anim;
+        }
+    }
+}
+
+/* Reverse at the selected boundary and update the walking animation. */
+static inline void walkPath(Obj *obj, WalkPath path, WalkTable table) {
+    switch (obj->unk6) {
+    case 0:
+        if (path == WALK_HORIZONTAL) {
+            obj->unk2E &= 0xE;
+        } else {
+            obj->unk2E |= 1;
+        }
+        if (path == WALK_HORIZONTAL || path == WALK_OPPOSITE_SIGN) {
+            obj->unk7C = obj->unk2E & 2 ? -128 : 128;
+        } else if (path == WALK_SAME_SIGN) {
+            obj->unk7C = obj->unk2E & 2 ? 128 : -128;
+        }
+        if (path != WALK_HORIZONTAL) {
+            obj->unk7E = obj->unk2E & 2 ? 128 : -128;
+        }
+        setWalkAnimation(obj, table);
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk69 - 1 != obj->unk2E) {
+            if (path != WALK_VERTICAL) {
+                obj->unk40->w += obj->unk7C * 256;
+            }
+            if (path != WALK_HORIZONTAL) {
+                obj->y.w += obj->unk7E * 256;
+            }
+        }
+        obj->unk69 = 0;
+        if ((path == WALK_HORIZONTAL || path == WALK_OPPOSITE_SIGN)
+                ? (u16)(obj->unk40->h.i - obj->unk74) > obj->unk78 - obj->unk74
+                : (u16)(obj->y.h.i - obj->unk76) > obj->unk7A - obj->unk76) {
+            clampPosition(obj);
+            obj->unk2E ^= 2;
+            if (path != WALK_VERTICAL) {
+                obj->unk7C = -obj->unk7C;
+            }
+            if (path != WALK_HORIZONTAL) {
+                obj->unk7E = -obj->unk7E;
+            }
+            setWalkAnimation(obj, table);
+        }
+        break;
+    }
+}
+
+/* Start the selected animation and hide the character
+   when unkB6 is set. */
+static inline void initCharacterDDD0(Obj *obj) {
+    obj->unk1E = D_800FDDD0[obj->unk3].unk1E;
+    *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDDD0[obj->unk3].idx];
+    obj->unkD = 1;
+    obj->unk24 = D_800FDDD0[obj->unk3].anims[obj->unkB4];
+    func_800229FC(obj);
+    obj->unk8C = 0;
+    if (obj->unkB6 != 0) {
+        obj->unk6B = 0;
+        obj->unk8 = 0x7FC8;
+    } else {
+        obj->unk6B = 0x80;
+        obj->unk8 = 0x7FC8;
+    }
+    *(s8 *)&obj->unkF = -0xC;
+    obj->unk1C |= 0x80;
+    obj->unk4++;
+}
+
+/* Object init from type table D_800FDE04 (see func_800EF658). */
+static inline void initCharacterDE04(Obj *obj) {
+    obj->unk1E = D_800FDE04[obj->unk3].unk1E;
+    *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDE04[obj->unk3].idx];
+    obj->unkD = 1;
+    obj->unk24 = D_800FDE04[obj->unk3].anims[obj->unkB4];
+    func_800229FC(obj);
+    obj->unk8C = 0;
+    if (obj->unkB6 != 0) {
+        obj->unk6B = 0;
+        obj->unk8 = 0x7FC8;
+    } else {
+        obj->unk6B = 0x80;
+        obj->unk8 = 0x7FC8;
+    }
+    *(s8 *)&obj->unkF = -0xC;
+    obj->unk1C |= 0x80;
+    obj->unk4++;
+}
+
+/* Source file of the info2 overlay whose rodata starts at 0x800E791C (jtbl_800E791C).
+ * The text boundary is provisional: the file starts after func_800EFB10, at or
+ * before func_800EFE84. */
+
+INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800EFE84", func_800EFE84);
+
+void func_800EFE84(Obj *obj);
+
+/* Initialize the character, run its update and release it. */
+void func_800F026C(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        initCharacterDE04(obj);
+        break;
+    case 1:
+        func_800EFE84(obj);
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
+
+extern STypeAttr D_800FDE34[];
+
+/* Object init from type table D_800FDE34 (see func_800EF658); a non-zero
+   unkC sets unkD to 0x80. */
+void func_800F03E0(Obj *obj) {
+    obj->unk1E = D_800FDE34[obj->unk3].unk1E;
+    *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDE34[obj->unk3].idx];
+    obj->unkD = 1;
+    obj->unk24 = D_800FDE34[obj->unk3].anims[obj->unkB4];
+    func_800229FC(obj);
+    obj->unk8C = 0;
+    obj->unk6B = 0x80;
+    obj->unk8 = 0x7FC8;
+    if (obj->unkB6 != 0) {
+        obj->unk6B = 0;
+        obj->unk8 = 0x7F48;
+    } else {
+        obj->unk6B = 0x80;
+        obj->unk8 = 0x7FC8;
+    }
+    *(s8 *)&obj->unkF = -0xC;
+    obj->unk1C |= 0x80;
+    if (obj->unkC != 0) {
+        obj->unkD = 0x80;
+    }
+    obj->unk4++;
+}
+
+/* Like func_800EF75C, but also animates once and finishes twice. */
+void func_800F0500(Obj *obj) {
+    if (D_800A5403 != 0) {
+        if (D_800A5403 == (u8)obj->unkB6) {
+            obj->unk6B = 0x80;
+        } else {
+            obj->unk6B = 0;
+        }
+    } else if (obj->unkB6 != 0) {
+        obj->unk6B = 0;
+    } else {
+        obj->unk6B = 0x80;
+    }
+    func_80022A50(obj);
+    obj->unk1 = 1;
+    func_80018C40(obj);
+    obj->unk1 = 1;
+    func_80018C40(obj);
+}
+
+/* Object task: 0 = init (func_800F03E0), 1 = visibility by selector,
+   animate and draw twice, 2 = advance, 3 = free (func_80018780). */
+void func_800F0590(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        func_800F03E0(obj);
+        break;
+    case 1:
+        if (D_800A5403 != 0) {
+            if (D_800A5403 == (u8)obj->unkB6) {
+                goto show;
+            }
+        } else if (obj->unkB6 == 0) {
+            goto show;
+        }
+        obj->unk6B = 0;
+        goto anim;
+    show:
+        obj->unk6B = 0x80;
+    anim:
+        func_80022A50(obj);
+        obj->unk1 = 1;
+        func_80018C40(obj);
+        obj->unk1 = 1;
+        func_80018C40(obj);
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
+
+/* Thin wrapper around func_80022A50. */
+void func_800F069C(void) {
+    func_80022A50();
+}
+
+extern SBoxAttr D_800FDE58[];
+extern volatile u8 D_8009C269;
+
+/* Set the character's bounds and choose its animation and brightness by mode. */
+void func_800F06BC(Obj *obj) {
+    u8 state, flags;
+    s32 mode;
+
+    obj->unk6C = D_800FDE58[obj->unk3].box[0];
+    obj->unk6E = D_800FDE58[obj->unk3].box[1];
+    obj->unk70 = D_800FDE58[obj->unk3].box[2];
+    obj->unk72 = D_800FDE58[obj->unk3].box[3];
+    obj->unk1E = D_800FDE58[obj->unk3].unk1E;
+    obj->unk3C = D_1F8002C8[D_800FDE58[obj->unk3].idx];
+    obj->unk24 = D_800FDE58[obj->unk3].anims[0];
+    func_800229FC(obj);
+    state = obj->unk4;
+    flags = obj->unk1C;
+    mode = obj->unkBA;
+    obj->unk8C = 0;
+    obj->unkD = 0;
+    state++;
+    obj->unk1C = flags | 0x80;
+    obj->unk4 = state;
+    switch (mode) {
+    case 1:
+        obj->unk24 = D_800FDE58[obj->unk3].anims[7];
+        func_800229FC(obj);
+        obj->unkD = 1;
+        /* Keep the mode-specific stores in order before checking the progress flag. */
+        *(volatile s16 *)&obj->unk8 = 0x7FC8;
+        *(volatile u8 *)&obj->unk6B = 127;
+        if (D_8009C269) {
+            obj->unk4 = 3;
+        }
+        break;
+    case 0:
+        obj->unk24 = D_800FDE58[obj->unk3].anims[1];
+        func_800229FC(obj);
+        obj->unk6B = 127;
+        break;
+    default:
+        obj->unk6B = 0;
+        break;
+    }
+}
+
+/* Object task: 0 = init (func_800F06BC), 1 = animate + update (func_80022A50),
+   2 = advance, 3 = free (func_8001872C). */
+void func_800F08C0(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        func_800F06BC(obj);
+        break;
+    case 1:
+        func_80022E44(obj);
+        func_80022A50(obj);
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
+
+extern u16 D_800FDE70;
+extern s16 D_800FDE74;
+extern void **D_800FDE78;
+
+/* Object init: type attributes from the D_800FDE70 entry, animation by the
+   low 7 bits of unkC; bit 7 of unkC skips straight to state 3. */
+void func_800F0968(Obj *obj) {
+    *(u16 *)((u8 *)obj + 0x1E) = D_800FDE70;
+    *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDE74];
+    obj->unkD = 1;
+    obj->unk2E = 0;
+    obj->unk8 = 0x7FC8;
+    obj->unk24 = D_800FDE78[obj->unkC & 0x7F];
+    func_800229FC(obj);
+    obj->unk6B = 0x80;
+    obj->unkA = 0xD;
+    *(s8 *)&obj->unkF = -0xC;
+    obj->unk8C = 0;
+    obj->unk1C |= 0x80;
+    obj->unk4++;
+    if (obj->unkC & 0x80) {
+        obj->unk4 = 3;
+    }
+}
+
+/* Marks the task (byte 1 = 1) and calls func_80018C40. */
+void func_800F0A3C(u8 *task) {
+    task[1] = 1;
+    func_80018C40(task);
+}
+
+/* Object task: 0 = init (inlined func_800F0968), 1 = draw, 2 = advance,
+   3 = free (func_80018780). */
+void func_800F0A60(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        *(u16 *)((u8 *)obj + 0x1E) = D_800FDE70;
+        *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDE74];
+        obj->unkD = 1;
+        obj->unk2E = 0;
+        obj->unk8 = 0x7FC8;
+        obj->unk24 = D_800FDE78[obj->unkC & 0x7F];
+        func_800229FC(obj);
+        obj->unk6B = 0x80;
+        obj->unkA = 0xD;
+        *(s8 *)&obj->unkF = -0xC;
+        obj->unk8C = 0;
+        obj->unk1C |= 0x80;
+        obj->unk4++;
+        if (obj->unkC & 0x80) {
+            obj->unk4 = 3;
+        }
+        break;
+    case 1:
+        obj->unk1 = 1;
+        func_80018C40(obj);
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
+
+extern u8 D_8009C311;
+
+/* Spawns the helper object (kind 2/4 the first time, counted in C311;
+   kind 2/5 afterwards, or always once C15B is set). */
+s32 func_800F0BAC(Obj *obj) {
+    SPos pos;
+
+    pos = *(SPos *)&obj->x;
+    if (D_8009C15B == 0) {
+        if (D_8009C311 == 0) {
+            *(Obj **)((u8 *)obj + 0x90) = func_800307AC(2, 4, &pos);
+            D_8009C311++;
+        } else {
+            obj->unk90 = func_800307AC(2, 5, &pos);
+            obj->unk6 = 2;
+            *(s16 *)((u8 *)obj + 0xAC) = 0x4F;
+        }
+    } else {
+        obj->unk90 = func_800307AC(2, 5, &pos);
+    }
+    return 1;
+}
+
+INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800EFE84", func_800F0C88);
+
+/* Sets animation unk2E + anim from the object's set. */
+void func_800F0E48(Obj *obj, s16 anim, s16 frame) {
+    s16 i = obj->unk2E + anim;
+    obj->unk24 = D_800FDEC0[obj->unk3].anims[i];
+    func_80022A24(obj, frame);
+}
+
+INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800EFE84", func_800F0EA4);
+
+/* Sub-state 0: start animation unk2E; then keep animating. */
+void func_800F10CC(Obj *obj) {
+    switch (obj->unk6) {
+    case 0: {
+        s16 i = obj->unk2E;
+        obj->unk24 = D_800FDEC0[obj->unk3].anims[i];
+        func_80022A24(obj, 0);
+        obj->unk6++;
+    }
+    case 1:
+        func_80022A50(obj);
+        break;
+    }
+}
+
+/* Move vertically and reverse direction on leaving the movement bounds. */
+void func_800F1164(Obj *obj) {
+    walkPath(obj, WALK_VERTICAL, WALK_DEC0);
+}
+
+/* Move horizontally and reverse direction on leaving the movement bounds. */
+void func_800F1350(Obj *obj) {
+    walkPath(obj, WALK_HORIZONTAL, WALK_DEC0);
+}
+
+/* Move diagonally with matching X and Y signs. */
+void func_800F1538(Obj *obj) {
+    walkPath(obj, WALK_SAME_SIGN, WALK_DEC0);
+}
+
+/* Move diagonally with opposite X and Y signs. */
+void func_800F1760(Obj *obj) {
+    walkPath(obj, WALK_OPPOSITE_SIGN, WALK_DEC0);
+}
+
+/* Return immediately. */
+void func_800F1984(void) {
+}
+
+/* Return immediately. */
+void func_800F198C(void) {
+}
+
+INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800EFE84", func_800F1994);
+
+extern SBoxAttr D_800FDEB8[];
+
+/* Object init from box/type table D_800FDEB8: collision box, attributes and
+   animation (by unkB4); brightness 0x7F. */
+void func_800F1B50(Obj *obj) {
+    obj->unk6C = D_800FDEB8[obj->unk3].box[0];
+    obj->unk6E = D_800FDEB8[obj->unk3].box[1];
+    obj->unk70 = D_800FDEB8[obj->unk3].box[2];
+    obj->unk72 = D_800FDEB8[obj->unk3].box[3];
+    obj->unk1E = D_800FDEB8[obj->unk3].unk1E;
+    obj->unk3C = D_1F8002C8[D_800FDEB8[obj->unk3].idx];
+    obj->unk24 = D_800FDEB8[obj->unk3].anims[obj->unkB4];
+    func_800229FC(obj);
+    obj->unk6B = 0x7F;
+    obj->unk8C = 0;
+    obj->unkD = 0;
+    obj->unk1C |= 0x80;
+    obj->unk4++;
+}
+
+/* Object task: 0 = init (func_800F1B50), 1 = animate + update (func_800F1994),
+   2 = advance, 3 = free (func_8001872C). */
+void func_800F1CA8(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        func_800F1B50(obj);
+        break;
+    case 1:
+        func_80022E44(obj);
+        func_800F1994(obj);
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
+
+/* Sets animation unk2E + anim from the object's set and remembers it. */
+void func_800F1D50(Obj *obj, s16 anim, s16 frame) {
+    u16 i = obj->unk2E + anim;
+    obj->unk24 = D_800FDEFC[obj->unk3].anims[(s16)i];
+    func_80022A24(obj, frame);
+    obj->unkD2 = i;
+}
+
+extern u8 D_8009C149;
+extern u8 D_8009C14A;
+extern u8 D_8009C312;
+
+/* Probably spawns a helper object at this object's position (kind 2/2 if
+   C14A is set, kind 2/0 unless C149 is set, in which case it only bumps
+   C312 and returns 0). Stores the spawned object as the parent link. */
+s32 func_800F1DC4(Obj *obj) {
+    SPos pos;
+
+    pos = *(SPos *)&obj->x;
+    if (D_8009C14A != 0) {
+        obj->unk90 = func_800307AC(2, 2, &pos);
+    } else if (D_8009C149 != 0) {
+        D_8009C312++;
+        return 0;
+    } else {
+        obj->unk90 = func_800307AC(2, 0, &pos);
+    }
+    return 1;
+}

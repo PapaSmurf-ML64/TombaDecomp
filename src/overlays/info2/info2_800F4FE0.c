@@ -1,0 +1,259 @@
+#include "common.h"
+#include "agentS_obj.h"
+extern SAnimSet D_800FDBD8[];
+extern SAnimSet D_800FDD84[];
+extern SAnimSet D_800FDEC0[];
+extern SAnimSet D_800FDEFC[];
+extern SAnimSet D_800FDF6C[];
+extern u8 D_8009C310;
+extern SAnimSet D_800FDFFC[];
+typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
+typedef struct { s16 unk0; s16 pad[5]; } SS16x12;
+extern SU16x12 D_800FDBD4[];
+extern SS16x12 D_800FDBD6[];
+typedef struct SAnimSet32 {
+    void *anims;
+    u8 pad4[0x1C];
+} SAnimSet32;
+typedef struct STypeAttr {
+    u16 unk1E;
+    s16 pad2;
+    s16 idx;
+    s16 pad6;
+    void **anims;
+} STypeAttr;
+extern void (*D_8007C5D4[])(Obj *obj);
+extern void *D_80010814;
+extern void *D_80010818, *D_8001081C, *D_80010820, *D_80010824, *D_80010828,
+    *D_8001082C, *D_80010830, *D_80010834, *D_80010838, *D_8001083C,
+    *D_80010840, *D_80010844, *D_80010848, *D_8001084C;
+s32 rand(void);
+extern void *D_80010850[];
+extern void *D_8001086C[];
+extern void *D_80010860[];
+void func_800E91CC(Obj *obj);
+void func_800ED18C(Obj *obj, s32 x, s32 y, s32 angle);
+extern u8 D_8009BCDD;
+void func_800227A4(Obj *obj, s32 angle, s32 speed);
+void *memcpy(void *, const void *, s32);
+void func_800288C4(void);
+void func_800EA1F0(Obj *obj);
+extern u16 D_1F8001FE;
+extern u8 D_8009EB58[];
+extern u16 D_800FDCB8[][6];
+extern u8 *D_800FDCB0; 
+extern u16 *D_1F800390;
+extern u8 *D_1F800394;
+extern u16 LoadClut(void *clut, s32 x, s32 y);
+extern void func_800EBE5C(s32 layer, u8 *buf);
+extern u8 *D_800FDCB4;
+extern u8 D_1F8001A5, D_800A5401;
+extern s16 *D_800A53BC;
+extern s16 D_800FDBDC[][4];
+extern Obj **D_1F80021C;
+extern s16 D_1F800246;
+extern s16 D_800FDCF4[][4], D_800FDD44[];
+extern void *D_80106448[];
+extern SAnimSet32 D_80106458[];
+extern s16 D_800FDD54[][4], D_800FDD56[][4];
+extern s16 D_800FDD58[][4];
+extern void *D_800122FC[];
+typedef enum {
+    WALK_VERTICAL,
+    WALK_HORIZONTAL,
+    WALK_SAME_SIGN,
+    WALK_OPPOSITE_SIGN
+} WalkPath;
+typedef enum {
+    WALK_DD84,
+    WALK_DEC0,
+    WALK_DEFC,
+    WALK_DF6C,
+    WALK_DFFC
+} WalkTable;
+extern SBoxAttr D_800FDD7C[];
+extern STypeAttr D_800FDDC4[];
+extern STypeAttr D_800FDDD0[];
+void func_800EFB10(Obj *obj);
+extern STypeAttr D_800FDE04[];
+void func_800EFE84(Obj *obj);
+extern STypeAttr D_800FDE34[];
+extern SBoxAttr D_800FDE58[];
+extern volatile u8 D_8009C269;
+extern u16 D_800FDE70;
+extern s16 D_800FDE74;
+extern void **D_800FDE78;
+extern u8 D_8009C311;
+extern SBoxAttr D_800FDEB8[];
+extern u8 D_8009C149;
+extern u8 D_8009C14A;
+extern u8 D_8009C312;
+extern SBoxAttr D_800FDEF4[];
+extern u8 D_8009C16F;
+extern SBoxAttr D_800FDF64[];
+extern SBoxAttr D_800FDFA0[];
+void func_800F4334(Obj *obj);
+
+/* Source file of the info2 overlay whose rodata starts at 0x800E7A40 (jtbl_800E7A40).
+ * The text boundary is provisional: the file starts after func_800F3F70, at or
+ * before func_800F4FE0. */
+
+INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F4FE0", func_800F4FE0);
+
+INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F4FE0", func_800F51D4);
+
+INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F4FE0", func_800F57B4);
+
+extern SBoxAttr D_800FDFF4[];
+extern u8 D_8009C1BE;
+
+/* Initialize the character object and choose its palette from its mode and progress. */
+void func_800F598C(Obj *obj) {
+    u8 state, flags;
+
+    obj->unk6C = D_800FDFF4[obj->unk3].box[0];
+    obj->unk6E = D_800FDFF4[obj->unk3].box[1];
+    obj->unk70 = D_800FDFF4[obj->unk3].box[2];
+    obj->unk72 = D_800FDFF4[obj->unk3].box[3];
+    obj->unk1E = D_800FDFF4[obj->unk3].unk1E;
+    obj->unk3C = D_1F8002C8[D_800FDFF4[obj->unk3].idx];
+    obj->unk24 = D_800FDFF4[obj->unk3].anims[obj->unkB4];
+    func_800229FC(obj);
+    obj->unk8C = 0;
+    obj->unkD = 0;
+    if (obj->unkB6 != 0) {
+        obj->unk6B = 0;
+    } else {
+        obj->unk6B = 0x80;
+    }
+    switch (obj->unkBA) {
+    case 8:
+        obj->unkD = 1;
+        /* Keep the palette store ahead of the progress flag load. */
+        *(volatile s16 *)&obj->unk8 = 0x7F48;
+        if (D_8009C1BE == 0xFF) {
+            obj->unk4 = 2;
+        }
+        break;
+    case 9:
+        obj->unkD = 1;
+        obj->unk8 = 0x7B93;
+        break;
+    }
+    state = *(volatile u8 *)&obj->unk4;
+    flags = obj->unk1C;
+    state++;
+    obj->unk1C = flags | 0x80;
+    obj->unk4 = state;
+}
+
+/* Object task: 0 = init (func_800F598C), 1 = animate + update (func_800F57B4),
+   2 = advance, 3 = free (func_8001872C). */
+void func_800F5B4C(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        func_800F598C(obj);
+        break;
+    case 1:
+        func_80022E44(obj);
+        func_800F57B4(obj);
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
+
+extern STypeAttr D_800FE054[];
+
+/* Object init from type table D_800FE054 (see func_800EF658). */
+void func_800F5BF4(Obj *obj) {
+    obj->unk1E = D_800FE054[obj->unk3].unk1E;
+    *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FE054[obj->unk3].idx];
+    obj->unkD = 1;
+    obj->unk24 = D_800FE054[obj->unk3].anims[obj->unkB4];
+    func_800229FC(obj);
+    obj->unk8C = 0;
+    if (obj->unkB6 != 0) {
+        obj->unk6B = 0;
+        obj->unk8 = 0x7F48;
+    } else {
+        obj->unk6B = 0x80;
+        obj->unk8 = 0x7FC8;
+    }
+    *(s8 *)&obj->unkF = -0xC;
+    obj->unk1C |= 0x80;
+    obj->unk4++;
+}
+
+/* Probably sets full brightness if the object matches the selected
+   character (D_800A5403), otherwise darkens it; then finishes the task. */
+void func_800F5CF8(Obj *obj) {
+    if (D_800A5403 != 0) {
+        if (D_800A5403 == (u8)obj->unkB6) {
+            obj->unk6B = 0x80;
+        } else {
+            obj->unk6B = 0;
+        }
+    } else if (obj->unkB6 != 0) {
+        obj->unk6B = 0;
+    } else {
+        obj->unk6B = 0x80;
+    }
+    obj->unk1 = 1;
+    func_80018C40(obj);
+}
+
+/* Initialize the character, update its selection highlight, or release it. */
+void func_800F5D5C(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        obj->unk1E = D_800FE054[obj->unk3].unk1E;
+        *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FE054[obj->unk3].idx];
+        obj->unkD = 1;
+        obj->unk24 = D_800FE054[obj->unk3].anims[obj->unkB4];
+        func_800229FC(obj);
+        obj->unk8C = 0;
+        if (obj->unkB6 != 0) {
+            obj->unk6B = 0;
+            obj->unk8 = 0x7F48;
+        } else {
+            obj->unk6B = 0x80;
+            obj->unk8 = 0x7FC8;
+        }
+        *(s8 *)&obj->unkF = -0xC;
+        obj->unk1C |= 0x80;
+        obj->unk4++;
+        break;
+    case 1:
+        if (D_800A5403 != 0) {
+            if (D_800A5403 == (u8)obj->unkB6) {
+                obj->unk6B = 0x80;
+            } else {
+                obj->unk6B = 0;
+            }
+        } else if (obj->unkB6 != 0) {
+            obj->unk6B = 0;
+        } else {
+            obj->unk6B = 0x80;
+        }
+        obj->unk1 = 1;
+        func_80018C40(obj);
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
+
+INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F4FE0", func_800F5F20);
