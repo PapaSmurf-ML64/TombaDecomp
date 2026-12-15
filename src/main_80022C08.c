@@ -740,7 +740,7 @@ void func_80028CE4(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80028D70);
 
-extern u8 D_8009C3E7, D_8009C3E8, D_8009BCD9, D_8009BCD8;
+extern u8 D_8009C3E7, D_8009C3E8;
 extern u8 D_800121A8[], D_800121C8[];
 extern u8 D_8001224C[], D_800127D0[];
 extern u8 D_800B0772, D_800B0773;
@@ -813,7 +813,6 @@ void func_80029734(s32 i, u8 v)
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80029788);
 
-extern u8 D_8009C50C[];
 
 /* Return the remaining quantity, or -1 if the item was absent. */
 s32 func_80029944(s32 id, s32 amount)

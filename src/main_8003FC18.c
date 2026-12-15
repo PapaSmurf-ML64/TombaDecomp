@@ -5,11 +5,6 @@ extern u8 D_8009C1BD;
 extern u8 D_8009C216;
 extern s32 D_8007E868[];
 extern u8 D_8009C375;
-extern u8 D_8009C424;
-extern u8 D_8009C428;
-extern u8 D_8009C429;
-extern u8 D_8009BCD8;
-extern u8 D_8009BCD9; /* max of D_800A5430 */
 
 /* Common tail of the collect handlers: release the linked object and advance state. */
 #define ITEM_FINISH(o) \

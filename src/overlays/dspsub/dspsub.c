@@ -1166,7 +1166,6 @@ INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EE650);
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EEBBC);
 
 extern u8 D_801074A8[];
-extern u8 D_8009C10B[];
 
 /* Returns 1 + the index of the last entry of D_801074A8 whose flag in
    D_8009C10B is set (0xFF entries are empty). */

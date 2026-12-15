@@ -318,7 +318,6 @@ typedef struct {
 } X13Sprite;
 
 extern X13SpriteRecord D_80117560[], D_80117574[], D_801175AC[], D_801175F4[];
-extern s32 D_8009BCD4;
 void func_80116E9C(X13SpriteRecord *record);
 void func_80116F60(s32 value, s16 x, s16 y);
 void func_80117164(s32 first, s32 second, s16 x, s16 y);
