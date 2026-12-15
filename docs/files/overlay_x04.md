@@ -15,6 +15,18 @@ The local code starts at `func_80115AB4`. The next routine starts at `func_80115
 | `func_8011A488` | Follow the parent state and rotate forward or back in 32-unit steps. |
 | `func_8011A568` | Use the subtype-specific trigger range and slide 32 units in either direction. |
 | `func_8011A788` | Move along the second axis, wait and return when the subtype trigger is active. |
+| `func_8011B260` | Spawn a type 0x3C child, advance `D_800A38E6` by 320 and shrink the activated child. |
+| `func_8011B508` | Travel between the two points in `D_8012FF7C` on contact and wait for the camera to pass. |
+| `func_8011B890` | Restore one health point every 60 ticks of sustained contact, up to the current maximum. |
+| `func_8011BCBC` | Check player contact flags and overlap on three axes. |
+| `func_8011BF60` | On overlap, hold the player, expand the object and set the task state when the transition is ready. |
+| `func_8011C210` | Run the transition on the parent and rotate the two children in opposite directions. |
+| `func_8011C608` | Clamp the player position until contact, slide right and wait before clearing the event flag. |
+| `func_8011C894` | Cycle images, repeat a timed fade and wrap the sprite’s camera-relative horizontal position. |
+| `func_8011CF50` | Alternate the offset as the object falls, retry on a matching hit and restore the saved state. |
+| `func_8011D498` | Follow a linked object with a fixed offset or a timed sequence from `D_801301C4`. |
+| `func_8011D844` | Oscillate the sprite for item 0x7E horizontally and set slot 1 counters. |
+| `func_8011DA28` | Draw two sprite layers, lifting the second by `unk20` and skipping off-screen parts. |
 | `func_8011D1A4` | Spin and accelerate a dropped object until ground contact. |
 | `func_8011D33C` | Initialize the container, update its fall and mark its subtype after opening. |
 | `func_8012B2B4` | Select contact event 9 or 10 from progress and restore the idle animation when the helper finishes. |
