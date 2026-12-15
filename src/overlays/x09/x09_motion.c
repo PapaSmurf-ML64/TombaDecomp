@@ -327,7 +327,78 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_80125BD8);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_80126028);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_801265D8);
+extern void *D_8012E244;
+
+/* Sway sideways on a sine wave, probe the wall ahead, and bob down on a second wave. */
+static inline void x09_Drift(Obj *obj) {
+    u8 flags;
+
+    obj->unk30 = (D_8007DB88[*(u8 *)&obj->unk84] * obj->unk80) >> 4;
+    obj->unk40->w += obj->unk30;
+    obj->unk84 = (obj->unk84 + 1) & 0xFF;
+    if (((Fix32 *)&obj->unk30)->h.i > 0) {
+        flags = obj->unk9D;
+        if (!(flags & 2) || obj->unk2E != (flags & 1)) {
+            func_80043AB0((u8 *)obj, obj->unk40->h.i - 16, obj->y.h.i + 0x30, 1);
+        }
+    } else {
+        flags = obj->unk9D;
+        if (!(flags & 2) || obj->unk2E != (flags & 1)) {
+            func_80043AB0((u8 *)obj, obj->unk40->h.i + 16, obj->y.h.i + 0x30, 0);
+        }
+    }
+    obj->y.w = obj->y.w + ((D_8007D988[*(u8 *)&obj->unk88] * obj->unk82) >> 4) + 0x8000;
+    obj->unk88 = (obj->unk88 + 3) & 0xFF;
+    func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 0x30);
+    func_80022A50(obj);
+}
+
+/* Drift in the current until released, then return to the idle state. */
+void func_801265D8(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unk6++;
+        obj->unkF = D_800A5398.unkF + 1;
+        if (obj->unk2E) {
+            obj->unk80 = -0x100;
+        } else {
+            obj->unk80 = 0x100;
+        }
+        /* Keep these stores in order ahead of the animation load. */
+        *(volatile s16 *)&obj->unk82 = 0x100;
+        *(volatile s32 *)&obj->unk84 = 0;
+        *(volatile s32 *)&obj->unk88 = 0;
+        *(volatile s32 *)&obj->unk8C = 0;
+        *(s16 *)&obj->unkAC = 0;
+        obj->unk24 = D_8012E244;
+        func_800229FC(obj);
+        obj->unk9A = 0;
+        break;
+    case 1:
+        x09_Drift(obj);
+        if (obj->unkA7 == 0) {
+            obj->unk20 = 300;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        x09_Drift(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk6++;
+        }
+        if (obj->unkA7) {
+            obj->unk6 = 1;
+        }
+        break;
+    case 3:
+        obj->unk4 = 1;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        obj->unk0 = 1;
+        obj->unkF -= 2;
+        break;
+    }
+}
 
 extern u8 D_8009C131;
 
