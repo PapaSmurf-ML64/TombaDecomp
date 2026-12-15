@@ -13,7 +13,6 @@ Area overlay. Its own code is in `src/overlays/x14/x14.c`; the code shared by al
 | `func_80116210` | Initialize and animate the sprite at its parent-relative offset. |
 | `func_8011CC3C` | Check whether the point is inside the camera bounds. Proposed name: `x14_IsInCameraBounds`. |
 | `func_80115BF0` | Run the object update. |
-| `func_80117390` | Return immediately. |
 | `func_8011EB94` | Play the sound selected by the current area. Proposed name: `x14_PlayAreaSound`. |
 | `func_8011EBCC` | Play the sound selected by the current area using the second table. Proposed name: `x14_PlayAreaSound2`. |
 | `func_8011C334` | Run the hit reaction and clear the scratch counter on overlap. |
@@ -75,18 +74,17 @@ In state 1 both set `unk1` and submit the sprite through
 submission. State 2 is idle, and state 3 releases the sprite with
 `func_80018780`.
 
-## Delay-slot splits
+## Resolved delay-slot splits
 
-These assembly boundaries separate a control transfer from its
-delay slot. The second label in each row is internal to the routine.
+The second label in each pair falls inside the enclosing routine. Refresh existing generated files with `python3 tools/sync_overlay_src.py x14`.
 
-| Preceding fragment | Internal split |
+| Enclosing routine | Internal split |
 |---|---|
 | `func_80115C50` | `func_80115C70` |
 | `func_801170E4` | `func_801172E8` |
 | `func_8011C620` | `func_8011C678` |
-| `func_8011CF50` | `func_8011CF9C` |
-| `func_8011D41C` | `func_8011D4F4` |
+| `func_8011CE54` | `func_8011CF9C` |
+| `func_8011CFA0` | `func_8011D4F4` |
 | `func_801212D4` | `func_8012137C` |
 | `func_8012212C` | `func_80122258` |
 

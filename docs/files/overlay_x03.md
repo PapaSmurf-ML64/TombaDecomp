@@ -134,17 +134,16 @@ timer. When the timer reaches −1, it sets `unk0` to 1, clears
 `unkB4` to 1 for a nonzero delay or 0 otherwise, then restarts
 the animation at `D_80139ABC`.
 
-## Delay-slot splits
+## Resolved delay-slot splits
 
-Each internal split below begins in the delay slot of the control
-transfer at the end of the preceding assembly fragment.
+The second label in each pair falls inside the enclosing routine. Refresh existing generated files with `python3 tools/sync_overlay_src.py x03`.
 
-| Preceding fragment | Internal split |
+| Enclosing routine | Internal split |
 |---|---|
 | `func_8011A408` | `func_8011A4B4` |
 | `func_8011AA44` | `func_8011AAF4` |
 | `func_8011C648` | `func_8011C678` |
-| `func_8011CCE8` | `func_8011CE24` |
+| `func_8011CB9C` | `func_8011CE24` |
 | `func_801203F8` | `func_801205D8` |
-| `func_80121D5C` | `func_80121F54` |
+| `func_801219F0` | `func_80121F54` |
 | `func_80122104` | `func_80122258` |

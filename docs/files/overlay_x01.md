@@ -16,7 +16,6 @@ Area overlay. Its own code is in `src/overlays/x01/x01.c`; the code shared by al
 | `func_8012523C` | Reset script control on contact and advance the affected object on a hit. |
 | `func_80124E1C` | Record the reaction strength and choose the affected object’s facing. |
 | `func_801167E0` | Run the object update. |
-| `func_8011D41C` | Return immediately. |
 | `func_8012437C` | Run the object-pair handler when the second object has subtype zero. |
 | `func_801243AC` | Run the object-pair handler when the second object has subtype zero. |
 | `func_801246C4` | Run the object-pair handler after clearing the second object flag. |
@@ -119,20 +118,19 @@ A failed allocation still advances the attempt index. It leaves
 the offset pointer at the next unused pair, so the subsequent
 successful spawn can have a subtype higher than its offset pair index.
 
-## Delay-slot splits
+## Resolved delay-slot splits
 
-Each internal split begins in the delay slot of the preceding
-assembly fragment's final control transfer.
+The second label in each pair falls inside the enclosing routine. Refresh existing generated files with `python3 tools/sync_overlay_src.py x01`.
 
-| Preceding fragment | Internal split |
+| Enclosing routine | Internal split |
 |---|---|
-| `func_80116FFC` | `func_8011700C` |
+| `func_80116F24` | `func_8011700C` |
 | `func_8011923C` | `func_80119404` |
 | `func_8011B8C4` | `func_8011B91C` |
-| `func_8011C678` | `func_8011C730` |
-| `func_8011CF50` | `func_8011CF9C` |
+| `func_8011C5DC` | `func_8011C730` |
+| `func_8011CEAC` | `func_8011CF9C` |
 | `func_80120E90` | `func_80120ECC` |
-| `func_80121D5C` | `func_80121F54` |
+| `func_80121748` | `func_80121F54` |
 | `func_8012228C` | `func_80122538` |
 | `func_80122B1C` | `func_80122E44` |
 | `func_8012D2D0` | `func_8012D3D8` |

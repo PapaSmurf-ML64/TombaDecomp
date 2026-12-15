@@ -27,13 +27,11 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 | `func_80118334` | Initialize the object bounds by variant, then update or release it. |
 | `func_80117404` | Initialize the sprite and its layer, then update or release it. |
 | `func_80115E38` | Run the object update. |
-| `func_801173FC` | Return immediately. |
 | `func_80119528` | Return immediately. |
 | `func_80119530` | Position the object relative to its parent. Proposed name: `x10_PlaceRelativeToParent`. |
 | `func_8011D208` | Set the event flag when the object-pair check succeeds. |
 | `func_8011D23C` | Run the object-pair handler. |
 | `func_801203D4` | Clear the scratch counter when the object-pair check succeeds. |
-| `func_80120708` | Return immediately. |
 | `func_80121390` | Copy the parent’s low rotation byte into the object. |
 | `func_80121E4C` | Copy the parent’s low rotation byte into the object. |
 | `func_8012C4DC` | Run the update for subtype 0 in area 0. |
@@ -135,19 +133,18 @@ during the update.
 | 2 | +8 | Maximum `0x80` | Maximum `0x1C0` |
 | 3 | −8 | Minimum `0x40` | Minimum `0x100` |
 
-## Delay-slot splits
+## Resolved delay-slot splits
 
-The second assembly fragment in each pair starts in the delay slot
-of the preceding fragment's final control transfer.
+The second label in each pair falls inside the enclosing routine. Refresh existing generated files with `python3 tools/sync_overlay_src.py x10`.
 
-| Preceding fragment | Internal split |
+| Enclosing routine | Internal split |
 |---|---|
 | `func_80117768` | `func_80117790` |
 | `func_8011A328` | `func_8011A4B4` |
-| `func_8011C678` | `func_8011C730` |
-| `func_8011CB24` | `func_8011CC08` |
-| `func_8011CE24` | `func_8011CF50` |
-| `func_8011D41C` | `func_8011D4F4` |
+| `func_8011BFF8` | `func_8011C730` |
+| `func_8011C914` | `func_8011CC08` |
+| `func_8011CD70` | `func_8011CF50` |
+| `func_8011D320` | `func_8011D4F4` |
 | `func_8011DCB0` | `func_8011DE38` |
 
 ## Event task boundary

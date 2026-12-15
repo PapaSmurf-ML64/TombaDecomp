@@ -11,7 +11,7 @@ Area overlay. Its own code is in `src/overlays/x09/x09.c`. The area overlays als
 | `func_80119D54` | Start and advance the rotation sequence when the player is in range. | matched. Proposed name: `x09_RotationSequence`. |
 | `func_80119E94` | Update the paired rotating objects and synchronize their phases. | matched |
 | `func_8011E46C` | Initialize or release the item and dispatch its subtype-specific action. | matched |
-| `func_80116C00` | Dispatch the update by substate. The return delay slot is split into `func_80116C78`, accounting for the candidate’s extra trailing word. | asm |
+| `func_80116C00` | Dispatch the update by substate. The routine now includes its return delay slot. | asm |
 | `func_8011BB80` | Check player overlap while the event is active and the player can interact. | matched |
 | `func_80128E14` | Check player mode and position before starting the area event. | matched |
 | `func_80128214` | Move the sprite between its patrol bounds and advance on contact. | matched. Proposed name: `x09_Patrol`. |
@@ -113,25 +113,24 @@ The two subtypes then rotate in opposite directions.
 
 Each angle update wraps to 12 bits before testing the threshold.
 
-## Delay-slot splits
+## Resolved delay-slot splits
 
-The second label in each pair begins in a delay slot attached to
-the final control transfer of the preceding assembly fragment.
+The second label in each pair falls inside the enclosing routine. Refresh existing generated files with `python3 tools/sync_overlay_src.py x09`.
 
-| Preceding fragment | Internal split |
+| Enclosing routine | Internal split |
 |---|---|
 | `func_801155C8` | `func_80115608` |
 | `func_80116C00` | `func_80116C78` |
 | `func_80116F40` | `func_80116FFC` |
-| `func_80116FFC` | `func_8011700C` |
-| `func_80119404` | `func_80119798` |
+| `func_80116F40` | `func_8011700C` |
+| `func_801192AC` | `func_80119798` |
 | `func_8011A36C` | `func_8011A4B4` |
 | `func_8011B91C` | `func_8011BA78` |
 | `func_8011CB24` | `func_8011CC08` |
-| `func_8011CC08` | `func_8011CCE8` |
-| `func_8011CE24` | `func_8011CF50` |
+| `func_8011CB24` | `func_8011CCE8` |
+| `func_8011CB24` | `func_8011CF50` |
 | `func_801211A0` | `func_8012137C` |
-| `func_80121F54` | `func_80121FF4` |
+| `func_80121CF0` | `func_80121FF4` |
 
 ## Sprite pairs and path position
 
