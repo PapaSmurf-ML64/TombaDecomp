@@ -99,6 +99,9 @@ The local code starts at `func_80115AB4`. The next routine starts at `func_80115
 | `func_8012E910` | Run the object update while substate 5 is zero. |
 | `func_8012E940` | Set the object state to 3. |
 | `func_8012EC84` | Run the object update. |
+| `func_80124AC8` | Ascend, patrol around the starting point and approach the saved landing position. |
+| `func_80125938` | Accelerate toward the player, rebound and return to action 3. |
+| `func_80126104` | Initialize the actor, dispatch the patrol and reaction handlers and advance visible animations. |
 | `func_80125714` | Restart the animation on a timer and use player distance to choose the next action. |
 | `func_80125F00` | Set the bounds and priority or restart animation 24. |
 | `func_80125FB4` | Run one of five actions and move toward one of two target depths. |

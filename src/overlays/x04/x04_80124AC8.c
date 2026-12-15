@@ -1,10 +1,326 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_80124AC8", func_80124AC8);
+s16 func_80044620(u8 *, s16, s16);
+extern void *D_801338C0[];
+extern u16 D_801303D0[];
+
+static inline void x04FacePlayer(Obj *obj) {
+    if (obj->unk40->h.i >= D_800A53D8[1]) {
+        obj->unk2E = 1;
+    } else {
+        obj->unk2E = 0;
+    }
+}
+
+static inline s32 x04ProbeSides(Obj *obj) {
+    if (func_80044620((u8 *)obj, obj->unk40->h.i + 32, obj->y.h.i + 24) ||
+        func_80044620((u8 *)obj, obj->unk40->h.i - 32, obj->y.h.i + 24)) {
+        return 1;
+    }
+    return 0;
+}
+
+static inline void x04StartAnim(Obj *obj, u16 anim) {
+    *(u16 *)((u8 *)obj + 0xAC) = anim;
+    obj->unk24 = D_801338C0[anim];
+    func_800229FC(obj);
+}
+
+extern Pair16 D_800771FC[], D_800772A4[];
+extern s16 D_801303F0[];
+
+static inline s32 x04TargetNear(Obj *obj) {
+    s16 near;
+    s32 dy, trigger;
+
+    if (obj->unk44->h.i != D_800A53DC[1]) {
+        trigger = 0;
+    } else {
+        near = 0;
+        if ((u16)(D_800A53D8[1] - obj->unk40->h.i + 64) < 128 && (s16)(func_80022570() & 15) < 12) {
+            near = 1;
+        } else if ((u16)(D_800A53D8[1] - obj->unk40->h.i + 128) < 256 && (s16)(func_80022570() & 15) < 6) {
+            near = 1;
+        }
+        dy = (u16)D_800A53AE - (u16)obj->y.h.i + 48;
+        trigger = near == 1 && (u16)dy < 248;
+    }
+    return trigger;
+}
+
+/* Ascend, patrol around the starting position, then approach the saved landing point. */
+void func_80124AC8(Obj *obj) {
+    SVec2 from, to;
+    s16 offset, range;
+    u16 angle;
+    s32 dy;
+
+    switch (obj->unk7) {
+    case 0:
+        if (obj->unkB4) {
+            obj->unk22 = 240;
+            *(u16 *)obj->padBC = 1;
+            x04StartAnim(obj, 1);
+            obj->unk7 = 4;
+        } else {
+            obj->unk22 = 48;
+            obj->unkB4 = 1;
+            *(u16 *)obj->padBC = 1;
+            x04StartAnim(obj, 22);
+            obj->unk28 = D_800771FC;
+            obj->unk7++;
+        }
+        break;
+    case 1:
+        if (!--obj->unk22) {
+            *(u16 *)obj->padBC = 1;
+            obj->unk80 = 0;
+            obj->unk82 = 0;
+            obj->unk22 = 0;
+            x04StartAnim(obj, 23);
+            obj->unk7++;
+        }
+        if (!--*(u16 *)obj->padBC) {
+            *(u16 *)obj->padBC = 40;
+            if (*(u16 *)&obj->padC8[2]) {
+                func_8001FFE8(18);
+            }
+        }
+        break;
+    case 2:
+        obj->y.w += obj->unk82 * 256;
+        obj->unk82 -= 16;
+        obj->unk22++;
+        if (obj->unk82 <= -512 || func_80044620((u8 *)obj, obj->unk40->h.i, obj->y.h.i - 24)) {
+            *(u16 *)obj->padBC = 1;
+            obj->unk7++;
+        }
+        if (!--*(u16 *)obj->padBC) {
+            *(u16 *)obj->padBC = 40;
+            if (*(u16 *)&obj->padC8[2]) {
+                func_8001FFE8(18);
+            }
+        }
+        break;
+    case 3:
+        obj->y.w += obj->unk82 * 256;
+        obj->unk82 += 16;
+        obj->unk22++;
+        if (obj->unk82 >= 0 || func_80044620((u8 *)obj, obj->unk40->h.i, obj->y.h.i - 24)) {
+            x04StartAnim(obj, 1);
+            *(u16 *)obj->padBC = 1;
+            obj->unk22 = 240 - obj->unk22 % 40;
+            obj->unk7++;
+        }
+        if (!--*(u16 *)obj->padBC) {
+            *(u16 *)obj->padBC = 40;
+            if (*(u16 *)&obj->padC8[2]) {
+                func_8001FFE8(18);
+            }
+        }
+        break;
+    case 4:
+        if (!--*(u16 *)obj->padBC) {
+            *(u16 *)obj->padBC = 56;
+            if (*(u16 *)&obj->padC8[2]) {
+                func_8001FFE8(18);
+            }
+        }
+        if (!--obj->unk22) {
+            obj->unk20 = 240;
+            x04StartAnim(obj, 1);
+            obj->unk7 = 9;
+        }
+        if (obj->unk22 == 180 || obj->unk22 == 60) {
+            if (x04TargetNear(obj)) {
+                obj->unk5 = 1;
+                obj->unk6 = 0;
+                obj->unk7 = 0;
+            } else {
+                obj->unk30 = obj->x.h.i;
+                obj->unk34 = obj->y.h.i;
+                obj->unk38 = obj->z.h.i;
+                switch (D_801303F0[func_80022570() & 15]) {
+                case 0:
+                    obj->unk2E = 1;
+                    obj->unkBA = (func_80022570() & 1) * 32 + 32;
+                    *(u16 *)obj->padBC = 56;
+                    obj->unk28 = D_8007722C;
+                    x04StartAnim(obj, 6);
+                    obj->unk22 = 180;
+                    obj->unk7++;
+                    break;
+                case 1:
+                    obj->unk2E = 0;
+                    obj->unkBA = (func_80022570() & 1) * 32 + 32;
+                    *(u16 *)obj->padBC = 56;
+                    obj->unk28 = D_8007722C;
+                    x04StartAnim(obj, 6);
+                    obj->unk22 = 180;
+                    obj->unk7++;
+                    break;
+                case 2:
+                    break;
+                }
+            }
+        }
+        break;
+    case 5: {
+        u16 current;
+        s32 start;
+        u16 radius;
+
+        /* Loading the radius on each axis path keeps one shared subtraction. */
+        offset = obj->unk2E ? -32 : 32;
+        if (*(s16 *)&D_1F8001C8) {
+            start = obj->unk38;
+            current = obj->z.h.i;
+            radius = obj->unkBA;
+        } else {
+            start = obj->unk30;
+            current = obj->x.h.i;
+            radius = obj->unkBA;
+        }
+        range = radius + (current - start);
+        if (!--obj->unk22 || (u16)range < obj->unkBA * 2 ||
+            *(u16 *)&obj->padBF[1] != *(s16 *)&D_1F8001C8 ||
+            func_80044620((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 24)) {
+            obj->unk22 = 40;
+            x04StartAnim(obj, 1);
+            obj->unk7++;
+        }
+        func_80022618(obj, obj->unk2E);
+        if (!--*(u16 *)obj->padBC) {
+            *(u16 *)obj->padBC = 40;
+            if (*(u16 *)&obj->padC8[2]) {
+                func_8001FFE8(18);
+            }
+        }
+        break;
+    }
+    case 6:
+        if (!--obj->unk22) {
+            obj->unk22 = 120;
+            *(u16 *)obj->padBC = 1;
+            obj->unk28 = D_800772A4;
+            x04StartAnim(obj, 1);
+            obj->unk7++;
+        }
+        break;
+    case 7:
+        if (!--obj->unk22) {
+            if (x04TargetNear(obj)) {
+                obj->unk5 = 1;
+                obj->unk6 = 0;
+                obj->unk7 = 0;
+            } else {
+                obj->unk28 = D_8007722C;
+                obj->unk2E ^= 1;
+                x04StartAnim(obj, 6);
+                obj->unk7++;
+            }
+        }
+        if (!--*(u16 *)obj->padBC) {
+            *(u16 *)obj->padBC = 40;
+            *(u16 *)&obj->unkCC ^= 1;
+            x04StartAnim(obj, 7);
+            if (*(u16 *)&obj->padC8[2]) {
+                func_8001FFE8(18);
+            }
+        }
+        func_800225F0(obj, *(u16 *)&obj->unkCC);
+        break;
+    case 8: {
+        s16 dx;
+
+        offset = obj->unk2E ? -32 : 32;
+        if (*(s16 *)&D_1F8001C8) {
+            dx = obj->z.h.i - obj->unk38;
+        } else {
+            dx = obj->x.h.i - obj->unk30;
+        }
+        range = dx + 4;
+        if ((u16)range < 8 || func_80044620((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 24)) {
+            obj->unk22 = 60;
+            x04StartAnim(obj, 1);
+            obj->unk7++;
+        }
+        func_80022618(obj, obj->unk2E);
+        break;
+    }
+    case 9: {
+        s16 dx;
+
+        if (!*(s16 *)&D_1F8001C8) {
+            dx = obj->unkC4 - obj->unk40->h.i;
+        } else {
+            dx = *(u16 *)obj->padC8 - obj->unk40->h.i;
+        }
+        offset = dx + 8;
+        if ((u16)offset < 16) {
+            obj->unk20 = 300;
+            obj->unk7++;
+        } else {
+            from.x = obj->unk40->h.i;
+            if (!*(s16 *)&D_1F8001C8) {
+                to.x = obj->unkC4;
+            } else {
+                to.x = *(u16 *)obj->padC8;
+            }
+            from.y = obj->y.h.i;
+            to.y = *(u16 *)&obj->unkC6 - 56;
+            if (from.x > to.x) {
+                obj->unk2E = 1;
+                obj->unk40->h.i -= 2;
+            } else {
+                obj->unk2E = 0;
+                obj->unk40->h.i += 2;
+            }
+            angle = func_8002331C(from, to) + 256;
+            obj->y.w += func_8002293C(angle & 0xF8, 512) * 256;
+            if (!--*(u16 *)obj->padBC) {
+                *(u16 *)obj->padBC = 40;
+                if (*(u16 *)&obj->padC8[2]) {
+                    func_8001FFE8(18);
+                }
+            }
+        }
+        break;
+    }
+    case 10:
+        obj->y.w += ((*(u16 *)&obj->unkC6 << 16) - obj->y.w) >> 6;
+        if (!--*(u16 *)obj->padBC) {
+            *(u16 *)obj->padBC = 40;
+            if (*(u16 *)&obj->padC8[2]) {
+                func_8001FFE8(18);
+            }
+        }
+        if ((u16)(*(u16 *)&obj->unkC6 - obj->y.h.i + 2) < 4) {
+            if (func_80045310(obj, obj->unk40->h.i, (s16)(obj->y.h.i + 24))) {
+                obj->unkB4 = 0;
+                obj->unk6 = D_801303D0[func_80022570() & 15];
+                obj->unk7 = 0;
+                if (obj->unk44->h.i == D_800A53DC[1]) {
+                    dy = (u16)D_800A53AE - (u16)obj->y.h.i + 48;
+                    if ((u16)(D_800A53D8[1] - obj->unk40->h.i + 128) < 256 && (u16)dy < 248) {
+                        obj->unk6 = 4;
+                        obj->unk7 = 0;
+                    }
+                }
+            } else {
+                obj->unk6 = 3;
+                obj->unk7 = 0;
+            }
+        } else if (!--obj->unk20) {
+            obj->unk6 = 3;
+            obj->unk7 = 0;
+        }
+        break;
+    }
+}
 
 extern void *D_801338C8, *D_801338DC;
-extern u16 D_801303D0[];
 
 /* Restart the animation on a timer and choose the next action by player distance. */
 void func_80125714(Obj *obj) {
@@ -61,7 +377,104 @@ void func_80125714(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_80124AC8", func_80125938);
+/* Rise, accelerate toward the player, then rebound and return to action 3. */
+void func_80125938(Obj *obj) {
+    SVec2 from, to;
+
+    switch (obj->unk7) {
+    case 0:
+        x04FacePlayer(obj);
+        *(u16 *)((u8 *)obj + 0xCC) = obj->unk2E;
+        obj->unk22 = 56;
+        x04StartAnim(obj, 20);
+        if (*(u16 *)&obj->padC8[2]) {
+            func_8001FFE8(19);
+        }
+        obj->unk7++;
+        break;
+    case 1:
+        if (!--obj->unk22) {
+            obj->unk82 = -1024;
+            obj->unk22 = 56;
+            obj->unk80 = 0;
+            x04StartAnim(obj, 1);
+            obj->unk7++;
+        }
+        break;
+    case 2:
+        if (obj->unk82 >= 0) {
+            obj->unk22 = 30;
+            obj->unk7++;
+        }
+        obj->unk82 += 32;
+        obj->y.w += obj->unk82 * 256;
+        break;
+    case 3:
+        if (!--obj->unk22) {
+            obj->unk22 = 120;
+            obj->unkB6 = 0;
+            x04StartAnim(obj, 13);
+            from.x = obj->unk40->h.i;
+            from.y = obj->y.h.i;
+            to.x = D_800A53D8[1];
+            to.y = D_800A53AE;
+            *(u16 *)&obj->unkBE = func_8002331C(from, to) + 256;
+            x04FacePlayer(obj);
+            obj->unk7++;
+        }
+        break;
+    case 4:
+        obj->unk40->w += func_8002296C(*(u16 *)&obj->unkBE & 0xF8, obj->unkB6) * 256;
+        obj->y.w += func_8002293C(*(u16 *)&obj->unkBE & 0xF8, obj->unkB6) * 256;
+        if (obj->unkB6 < 1024) {
+            obj->unkB6 += 32;
+        }
+        if (!--obj->unk22 || x04ProbeSides(obj) || *(u16 *)&obj->padBF[1] != *(s16 *)&D_1F8001C8) {
+            if (*(u16 *)&obj->padBF[1] != *(s16 *)&D_1F8001C8) {
+                obj->unk80 = 0;
+            } else if (!obj->unk2E) {
+                obj->unk80 = 768;
+            } else {
+                obj->unk80 = -768;
+            }
+            obj->unk82 = -1024;
+            obj->unk20 = 30;
+            x04StartAnim(obj, 14);
+            obj->unk7++;
+        }
+        break;
+    case 5:
+        obj->unk40->w += obj->unk80 * 256;
+        obj->y.w += obj->unk82 * 256;
+        if (!--obj->unk20 || x04ProbeSides(obj) || *(u16 *)&obj->padBF[1] != *(s16 *)&D_1F8001C8) {
+            obj->unk0 = 1;
+            obj->unk20 = 1;
+            obj->unk7++;
+        }
+        break;
+    case 6:
+        if (!--obj->unk20 || x04ProbeSides(obj) || *(u16 *)&obj->padBF[1] != *(s16 *)&D_1F8001C8) {
+            if (!*(s16 *)&D_1F8001C8) {
+                if (obj->unkC4 < obj->unk40->h.i) {
+                    obj->unk2E = 0;
+                } else {
+                    obj->unk2E = 1;
+                }
+            } else {
+                if (*(u16 *)obj->padC8 < obj->unk40->h.i) {
+                    obj->unk2E = 0;
+                } else {
+                    obj->unk2E = 1;
+                }
+            }
+            obj->unk5 = 0;
+            obj->unk6 = 3;
+            obj->unk7 = 0;
+            obj->unkB4 = 1;
+        }
+        break;
+    }
+}
 
 extern void *D_80133920;
 
@@ -98,7 +511,6 @@ void func_80125F00(Obj *obj) {
 void func_801246D0(Obj *obj);
 void func_80124804(Obj *obj);
 void func_80124958(Obj *obj);
-void func_80124AC8(Obj *obj);
 
 /* Switch to action 3 if the probe below the actor fails. */
 static inline void checkGround(Obj *obj) {
@@ -151,9 +563,183 @@ void func_80125FB4(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_80124AC8", func_80126104);
+extern Pair16 D_800772B0[];
+s32 func_8011DF28(Obj *);
 
-extern u8 D_8009C264[];
+static inline void x04UpdateVisible(Obj *obj) {
+    if (func_8011DF28(obj)) {
+        func_80022A50(obj);
+        *(u16 *)&obj->padC8[2] = 1;
+    } else {
+        *(u16 *)&obj->padC8[2] = 0;
+    }
+}
+
+/* Initialize the actor and dispatch patrol, attack, reaction and falling states. */
+void func_80126104(Obj *obj) {
+    s32 dx;
+    s32 model;
+    u16 x, y, z, axis;
+    s32 offset;
+
+    switch (obj->unk4) {
+    case 0:
+        obj->unk98 = 4;
+        obj->unk6C = 16;
+        obj->unk6E = 32;
+        obj->unk70 = 10;
+        obj->unk72 = 30;
+        obj->unk0 = 1;
+        obj->unk1E = 1;
+        obj->unkD = 1;
+        obj->unk8 = GetClut(224, 496);
+        obj->unkA = 1;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        x04StartAnim(obj, 21);
+        model = D_1F8002DC[0];
+        y = obj->y.h.i;
+        z = obj->z.h.i;
+        /* The byte-pointer casts keep the motion table and scale stores in order. */
+        *(void **)(u8 *)&obj->unk28 = D_800771FC;
+        obj->unkF = -9;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        obj->unk7 = 0;
+        obj->unk4++;
+        axis = D_1F8001C8;
+        x = obj->x.h.i;
+        obj->unk20 = 1;
+        obj->unkB4 = 0;
+        *(u16 *)&obj->padC8[2] = 0;
+        *(s32 *)(u8 *)&obj->unk64 = 4096;
+        obj->unk3C = model;
+        obj->unkC4 = x;
+        *(u16 *)&obj->unkC6 = y;
+        *(u16 *)obj->padC8 = z;
+        *(u16 *)&obj->padBF[1] = axis;
+        break;
+    case 1:
+        if (D_8009BCAA) {
+            func_8011DF28(obj);
+            break;
+        }
+        if (!obj->unk9E) {
+            switch (obj->unk5) {
+            case 0:
+                func_80125FB4(obj);
+                break;
+            case 1:
+                func_80125938(obj);
+                break;
+            }
+        } else if (!obj->pad9F[0]) {
+            obj->unkD2 = obj->unk40->h.i;
+            obj->pad9F[0] = 15;
+        } else {
+            dx = func_80022570() & 3;
+            obj->unk40->h.i = (s16)(obj->unkD2 - 2) + dx;
+            if (!--obj->pad9F[0]) {
+                obj->unk9E = 0;
+                obj->unk40->h.i = obj->unkD2;
+            }
+        }
+        x04UpdateVisible(obj);
+        if (D_800A53DC[1] >= obj->unk44->h.i) {
+            obj->unk8 = GetClut(224, 496);
+        } else {
+            obj->unk8 = GetClut(224, 498);
+        }
+        *(u16 *)&obj->padBF[1] = D_1F8001C8;
+        break;
+    case 2:
+        if (D_8009BCAA) {
+            func_8011DF28(obj);
+            break;
+        }
+        switch (obj->unk5) {
+        case 0:
+            switch (obj->unk6) {
+            case 0:
+                obj->unk20 = 120;
+                obj->unk22 = 1;
+                x04StartAnim(obj, 16);
+                obj->unk28 = D_800772B0;
+                obj->unk6++;
+                break;
+            case 1:
+                if (!--obj->unk20) {
+                    x04StartAnim(obj, 23);
+                    obj->unk6++;
+                }
+                offset = obj->unk2E ? -16 : 16;
+                if (!func_80044620((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 24)) {
+                    func_800225B0(obj, 0);
+                    obj->unk22++;
+                }
+                break;
+            case 2:
+                if (obj->unkB4) {
+                    if (!--obj->unk22) {
+                        obj->unk0 = 1;
+                        obj->unk4 = 1;
+                        obj->unk5 = 0;
+                        obj->unk6 = 3;
+                        obj->unk7 = 0;
+                    }
+                    func_800225B0(obj, 1);
+                } else if (!--obj->unk22) {
+                    obj->unk0 = 1;
+                    obj->unk4 = 1;
+                    obj->unk5 = 0;
+                    obj->unk6 = 0;
+                    obj->unk7 = 0;
+                }
+                break;
+            }
+            x04UpdateVisible(obj);
+            break;
+        case 1:
+            func_80125F00(obj);
+            x04UpdateVisible(obj);
+            break;
+        case 2:
+            switch (obj->unk6) {
+            case 0:
+                obj->unkB = 1;
+                obj->unkF = 4;
+                obj->unk82 = -1024;
+                obj->unk28 = D_800771FC;
+                obj->unk6++;
+                x04StartAnim(obj, 24);
+                break;
+            case 1:
+                func_80022618(obj, (u16)(1 - obj->unk2E));
+                obj->unk82 += 64;
+                if (obj->unk82 > 1024) {
+                    obj->unk82 = 1024;
+                }
+                obj->y.w += obj->unk82 * 256;
+                break;
+            }
+            if (obj->unk2E & 1) {
+                obj->unk8C = (obj->unk8C + 20) & 255;
+            } else {
+                obj->unk8C = (obj->unk8C - 20) & 255;
+            }
+            if (!func_8011DF28(obj)) {
+                obj->unk4 = 3;
+            }
+            func_80022A50(obj);
+            break;
+        }
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 /* Read the selected progress flag bit (flag IDs are nonnegative). */
 s32 func_8012672C(s32 flag) {
