@@ -1800,11 +1800,145 @@ s32 func_80051488(Obj *a, Obj *b) {
     return 2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80051604);
+/* Classify a contact using the target facing and the source's extra X margin. */
+s32 func_80051604(Obj *a, Obj *b) {
+    s16 dx, dy, x, y;
+    s16 bx, bw, width, height;
+    s16 margin, depth;
 
+    margin = a->unk44->h.i - b->unk44->h.i + 45;
+    if ((u16)margin >= 91) {
+        return -1;
+    }
+    if (b->unk2E & 1) {
+        bx = b->unk6E - b->unk6C;
+    } else {
+        bx = b->unk6C;
+    }
+    margin = a->unkAC == 1;
+    width = margin + (bx + a->unk6C);
+    dx = a->unk40->h.i - b->unk40->h.i;
+    bw = b->unk6E;
+    if ((u16)(dx + width) > bw + a->unk6E + margin * 2) {
+        return -1;
+    }
+    dy = a->y.h.i - b->y.h.i;
+    height = b->unk70 + a->unk70;
+    if ((u16)(dy + height) > a->unk72 + b->unk72) {
+        return -1;
+    }
+    x = dx;
+    if (dx < 0) {
+        dx = -dx;
+    } else {
+        if (b->unk2E & 1) {
+            bx = b->unk6C;
+        } else {
+            bx = bw - b->unk6C;
+        }
+        width = margin + (bx + (a->unk6E - a->unk6C));
+    }
+    depth = width - dx;
+    y = dy;
+    if (dy < 0) {
+        dy = -dy;
+    } else {
+        height = (a->unk72 - a->unk70) + (b->unk72 - b->unk70);
+    }
+    dy = height - dy;
+    if (y <= 5) {
+        if (depth < dy) {
+            return x >= 0;
+        }
+        return 2;
+    }
+    if (depth >= dy) {
+        return 3;
+    }
+    return x >= 0;
+}
+
+/* NONMATCHING: 35/133 words differ, GCC reuses the first Y sum across the upper-edge test and shifts register allocation. */
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80051804);
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80051A18);
+/* Separate side contacts and choose a horizontal impulse on upper-edge hits. */
+s32 func_80051A18(Obj *a, Obj *b) {
+    s16 dx, dy, x, top, originalX;
+    s16 bx, ax, bw, aw;
+    s16 by, ay, bh, ah;
+    s16 width, height;
+    u16 test;
+
+    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) >= 91) {
+        return 0;
+    }
+    dx = a->unk40->h.i - b->unk40->h.i;
+    bx = b->unk6C;
+    ax = a->unk6C;
+    width = bx + ax;
+    bw = b->unk6E;
+    aw = a->unk6E;
+    if ((u16)(dx + width) > bw + aw) {
+        return 0;
+    }
+    dy = a->y.h.i - b->y.h.i;
+    test = dy + (b->unk70 + a->unk70);
+    if (test > a->unk72 + b->unk72) {
+        return 0;
+    }
+    originalX = dx;
+    x = width;
+    if (dx < 0) {
+        dx = -dx;
+        width = -width;
+    } else {
+        width = (bw - bx) + (aw - ax);
+        x = width;
+    }
+    if ((u16)(x - dx) < 4) {
+        a->unk40->h.i = b->unk40->h.i + width;
+        a->unkA6 = width < 0 ? 2 : 3;
+        return 2;
+    }
+    if (dy <= 0) {
+        if (a->unk9C & 1) {
+            a->unk40->h.i = b->unk40->h.i + width;
+            return 2;
+        }
+        top = b->y.h.i - (b->unk70 + a->unk70);
+        a->y.h.frac = 0;
+        a->unk69 = 1;
+        a->y.h.i = top;
+        b->unk69 = 1;
+        if (originalX >= 0) {
+            a->unkBE = 8;
+            a->unkB0 = 2;
+        } else {
+            a->unkBE = 9;
+            a->unkB0 = -2;
+        }
+        return 1;
+    }
+    bh = b->unk72;
+    by = b->unk70;
+    ah = a->unk72;
+    ay = a->unk70;
+    if ((bh - by) + (ah - ay) - dy < 5) {
+        height = (bh - by) + (ah - ay);
+        a->y.h.i = b->y.h.i + height;
+        if (a->unk7E < 0) {
+            a->unk7E = 0;
+            b->unk69 = 1;
+            if (b->unk2 == 5) {
+                b->unk69 = 4;
+            }
+        }
+        return 3;
+    }
+    a->unk40->h.i = b->unk40->h.i + width;
+    a->unkA6 = width < 0 ? 2 : 3;
+    return 2;
+}
 
 /* Overlap test of a against solid b; on contact pushes a out along x to b's left or right edge,
  * sets a+0xA6 to the side (2 = left, 3 = right) and returns 2; returns 0 if no contact. */
@@ -1882,7 +2016,73 @@ s32 func_80051DA4(u8 *a, u8 *b) {
     return 3;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80051EE0);
+extern s16 D_8007EDD0[][2];
+
+/* Shift the target by its subtype offsets and resolve contact in a wider, shorter box. */
+void func_80051EE0(Obj *a, Obj *b) {
+    s16 *offset;
+    s16 offX, offY;
+    s16 dx, dy, x, top, originalX;
+    s16 bx, ax, bw, aw;
+    s16 width;
+    u16 test;
+
+    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) >= 91) {
+        return;
+    }
+    offset = D_8007EDD0[b->unkC];
+    offX = *offset++;
+    offY = *offset;
+    dx = a->unk40->h.i - (b->unk40->h.i + offX);
+    bx = b->unk6C;
+    ax = a->unk6C;
+    width = bx + ax + 8;
+    bw = b->unk6E;
+    aw = a->unk6E;
+    if ((u16)(dx + width) > (bw + 16) + aw) {
+        return;
+    }
+    dy = a->y.h.i - (b->y.h.i + offY);
+    test = dy - 8 + (b->unk70 + a->unk70);
+    if (test > a->unk72 + b->unk72 - 16) {
+        return;
+    }
+    originalX = dx;
+    x = width;
+    if (dx < 0) {
+        dx = -dx;
+        width = -width;
+    } else {
+        width = (bw - bx + 8) + (aw - ax);
+        x = width;
+    }
+    if ((u16)(x - dx) < 4) {
+        a->unk40->h.i = width + (b->unk40->h.i + offX);
+        return;
+    }
+    if (dy < 5) {
+        if (a->unk9C & 1) {
+            return;
+        }
+        top = (s16)(b->y.h.i + offY + 8) - (b->unk70 + a->unk70);
+        a->y.h.frac = 0;
+        a->unk69 = 1;
+        a->y.h.i = top;
+        b->unk69 = 1;
+        if (originalX >= 0) {
+            a->unkBE = 8;
+            a->unkB0 = 2;
+        } else {
+            a->unkBE = 9;
+            a->unkB0 = -2;
+        }
+        return;
+    }
+    a->y.h.i = b->y.h.i + offY + ((b->unk72 - b->unk70) + (a->unk72 - a->unk70));
+    if (a->unk7E < 0) {
+        a->unk7E = 0;
+    }
+}
 
 /* Clears b+0x69, then on overlap: unless b's type (+2) is 0x26 set a+0xA0 = 4; set b+0x69 = 1. */
 void func_80052100(u8 *a, u8 *b) {
@@ -2025,8 +2225,6 @@ s32 func_800526E4(u8 *a, u8 *b) {
     }
     return 1;
 }
-
-extern s16 D_8007EDD0[][2];
 
 /* Apply the contact response after shifting the box by the subtype offsets. */
 void func_800527C8(u8 *a, u8 *b) {
