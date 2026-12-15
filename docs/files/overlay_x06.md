@@ -29,6 +29,7 @@ The local code begins at `func_8011545C`, which `func_80115708` calls twice. Its
 | `func_8011AFF0` | Draw the event HUD with separate gauge and counter sprite banks. | matched |
 | `func_8011BF5C` | Animate the icon at zero and draw a gauge from the linked task counter. | matched |
 | `func_8011C0BC` | Draw one or two counter digits with an icon. | matched |
+| `func_8011C234` | Draw visible sprite parts at their original size with optional mirroring. | matched |
 | `func_8011C500` | Scale and optionally mirror the visible parts of a sprite frame. | matched |
 | `func_8011D6A8` | Classify the current value against three thresholds. | matched |
 | `func_8011D858` | Run both player update routines. | matched |
@@ -37,7 +38,7 @@ The local code begins at `func_8011545C`, which `func_80115708` calls twice. Its
 | `func_8011DF14` | Test camera-relative bounds and submit visible objects by draw type. | matched |
 | `func_8011E068` | Animate the object, then spin through an arc and release it offscreen. | matched |
 
-All other functions remain in assembly. Eight attempts still differ.
+All other functions remain in assembly. Seven attempts still differ.
 
 | Function | Words different | Remaining issue |
 |---|---|---|
@@ -48,7 +49,6 @@ All other functions remain in assembly. Eight attempts still differ.
 | `func_80118470` | 2/375 | Same height comparison as `func_80117FBC` |
 | `func_8011B084` | 285/481 | Current time digit arithmetic and register spills |
 | `func_8011B7F0` | 228/478 | Threshold time digit arithmetic and register spills |
-| `func_8011C234` | 6/179 | Width and vertex load scheduling in both mirror paths |
 
 ## Path jumps
 
