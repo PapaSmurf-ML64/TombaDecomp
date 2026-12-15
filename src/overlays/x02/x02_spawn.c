@@ -9,27 +9,37 @@ typedef struct {
 
 extern X02SpawnOffsets D_80115344;
 
+/* The standalone routine takes full words. The inline calls use halfwords
+ * so the compiler can load the coordinates without sign extension. */
+#define X02_SPAWN_OFFSET(group, xCoord, yCoord, zCoord) { \
+    X02SpawnOffsets table = D_80115344; \
+    Obj *obj = func_800183E4(); \
+    if (obj != NULL) { \
+        s16 *offset; \
+        Fix32 *xPos; \
+        obj->unk0 = 1; \
+        obj->unk2 = 0x31; \
+        obj->unk3 = 1; \
+        xPos = obj->unk40; \
+        obj->x.h.i = xCoord; \
+        obj->y.h.i = yCoord; \
+        obj->z.h.i = zCoord; \
+        offset = table.offset[(group) & 1][D_1F8001F8 & 7]; \
+        xPos->h.i += offset[0]; \
+        obj->y.h.i += offset[1]; \
+    } \
+}
+
 /* Spawn a subtype-one object and offset its position using the frame counter. */
 void func_80119268(s32 group, s32 x, s32 y, s32 z) {
-    X02SpawnOffsets table = D_80115344;
-    Obj *obj = func_800183E4();
-
-    if (obj != NULL) {
-        s16 *offset;
-        Fix32 *xPos;
-
-        obj->unk0 = 1;
-        obj->unk2 = 0x31;
-        obj->unk3 = 1;
-        xPos = obj->unk40;
-        obj->x.h.i = x;
-        obj->y.h.i = y;
-        obj->z.h.i = z;
-        offset = table.offset[group & 1][D_1F8001F8 & 7];
-        xPos->h.i += offset[0];
-        obj->y.h.i += offset[1];
-    }
+    X02_SPAWN_OFFSET(group, x, y, z);
 }
+
+static inline void x02SpawnEffect(s32 group, s16 x, s16 y, s16 z) {
+    X02_SPAWN_OFFSET(group, x, y, z);
+}
+
+#undef X02_SPAWN_OFFSET
 
 /* Select the substate from progress flags and reset its step. */
 void func_801193D0(Obj *obj) {
@@ -45,9 +55,293 @@ void func_801193D0(Obj *obj) {
     obj->unk6 = 0;
 }
 
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02_spawn", func_8011943C);
-
 void func_8011703C(Obj *obj, s16 animation, s16 frame);
+void func_8004FB54(s32);
+extern u8 D_800A5401, D_8009BCA4, D_8009C352, D_8009C17D, D_8009C123, D_8009C41A;
+
+/* Expanding the three spawns together keeps the offset table on the stack
+ * without reserving a register across all three calls. */
+#define X02_SPAWN_ORBIT(obj) { \
+    s16 x, y; \
+    (obj)->x.w = ((obj)->x.w + 4) & 255; \
+    x = func_8002296C(255 - (obj)->x.w, 64) + 160; \
+    y = -(func_8002293C(255 - (obj)->x.w, 64) + 96); \
+    x02SpawnEffect(0, x, y, 300); \
+    x = func_8002296C((obj)->x.w, 32) + 160; \
+    y = -(func_8002293C((obj)->x.w, 64) + 96); \
+    x02SpawnEffect(0, x, y, 300); \
+    x = func_8002296C((obj)->x.w, 64) + 160; \
+    y = -(func_8002293C((obj)->x.w, 32) + 96); \
+    x02SpawnEffect(0, x, y, 300); \
+}
+
+/* Run the progress sequence with orbiting sprites and timed dialogue. */
+void func_8011943C(Obj *obj) {
+    SPos pos;
+    Obj *speaker = D_8009E640[0];
+    Obj *actor = D_8009E640[1];
+    Obj *falling = D_8009E640[8];
+    Obj *sprite = D_8009E640[20];
+
+    switch (obj->unk6) {
+    case 0:
+        x02SpawnEffect(0, D_800A53D8[1], D_800A53AE, D_800A53DC[1]);
+        if (D_8009BCA2) {
+            D_8009BCAA = 1;
+            D_8009BCA7 = 1;
+            D_8009C618 = 2;
+            obj->unk6++;
+        }
+        break;
+    case 1:
+        x02SpawnEffect(0, D_800A53D8[1], D_800A53AE, D_800A53DC[1]);
+        if (D_800A5401) {
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        x02SpawnEffect(0, falling->unk40->h.i, falling->y.h.i, falling->unk44->h.i);
+        if (++falling->y.h.i > D_800A5398.y.h.i - 32) {
+            falling->unk4 = 3;
+            func_8001E31C(0x9F, 0);
+            obj->unk8 = 350;
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        if (--obj->unk8 <= 0) {
+            func_8001E31C(0x90, 0);
+            obj->unk8 = 300;
+            obj->unk6++;
+        }
+        break;
+    case 4:
+        X02_SPAWN_ORBIT(obj);
+        if (--obj->unk8 <= 0) {
+            obj->unk6++;
+        }
+        break;
+    case 5:
+        X02_SPAWN_ORBIT(obj);
+        if (D_8009BCA0.unk3D == 0) {
+            D_8009BCA4 = 1;
+            func_80115C78(sprite, 0, 0);
+            *(s16 *)&obj->unkA = 200;
+            obj->unk6++;
+        }
+        break;
+    case 6:
+        X02_SPAWN_ORBIT(obj);
+        obj->unk8 = (obj->unk8 + 8) & 255;
+        func_8004FB54((s16)(func_8002296C(obj->unk8, 64) + 64));
+        if (--*(s16 *)&obj->unkA <= 0) {
+            obj->unk8 = 128;
+            obj->unk6++;
+        }
+        break;
+    case 7:
+        X02_SPAWN_ORBIT(obj);
+        obj->unk8 -= 16;
+        func_8004FB54(obj->unk8);
+        if (obj->unk8 <= 0) {
+            obj->unk8 = 120;
+            func_80115C78(sprite, 1, 0);
+            obj->unk6 = 8;
+        }
+        break;
+    case 8:
+        if (--obj->unk8 <= 0) {
+            obj->unk8 = 60;
+            pos = *(SPos *)&speaker->x;
+            pos.y -= 80;
+            speaker->unk90 = func_800307AC(7, 3, &pos);
+            func_8011703C(speaker, 2, 0);
+            obj->unk6++;
+        }
+        break;
+    case 9:
+        func_80022A50(speaker);
+        if (speaker->unk90->unk4 == 2) {
+            speaker->unk90->unk4 = 3;
+            func_8011703C(speaker, 1, 0);
+            obj->unk8 = 64;
+            obj->unk6++;
+        }
+        break;
+    case 10:
+        func_80022A50(speaker);
+        speaker->unk40->h.i++;
+        if (--obj->unk8 <= 0) {
+            func_8001E220(0xA0, 0, 0);
+            obj->unk8 = 200;
+            obj->unk6++;
+        }
+        break;
+    case 11:
+        if (--obj->unk8 <= 0 && D_8009BCA0.unk3D == 0) {
+            D_8009BCA4 = 1;
+            obj->unk8 = 128;
+            obj->unk6++;
+        }
+        break;
+    case 12:
+        func_8004FB54(obj->unk8);
+        D_8009C352 = 1;
+        obj->unk6++;
+        break;
+    case 13:
+        obj->unk8 -= 16;
+        func_8004FB54(obj->unk8);
+        if (obj->unk8 <= 0) {
+            obj->unk8 = 120;
+            obj->unk6++;
+        }
+        break;
+    case 14:
+        if (--obj->unk8 <= 0) {
+            pos.x = 160;
+            pos.y = -80;
+            speaker->unk90 = func_800307AC(9, 0, &pos);
+            obj->unk6++;
+        }
+        break;
+    case 15:
+        if (speaker->unk90->unk4 == 2) {
+            speaker->unk90->unk4 = 3;
+            obj->unk8 = 80;
+            obj->unk6++;
+        }
+        break;
+    case 16:
+        if (--obj->unk8 <= 0) {
+            D_8009C352 = 2;
+            obj->unk8 = 300;
+            obj->unk6++;
+        }
+        break;
+    case 17:
+        if (--obj->unk8 <= 0) {
+            pos = *(SPos *)&speaker->x;
+            pos.y -= 80;
+            func_80115C78(sprite, 3, 0);
+            speaker->unk90 = func_800307AC(7, 4, &pos);
+            func_8011703C(speaker, 2, 0);
+            obj->unk6++;
+        }
+        break;
+    case 18:
+        if (speaker->unk90->unk4 == 2) {
+            speaker->unk90->unk4 = 3;
+            func_8011703C(speaker, 1, 0);
+            obj->unk8 = 8;
+            obj->unk6++;
+        }
+        break;
+    case 19:
+        func_80022A50(speaker);
+        speaker->unk40->h.i++;
+        if (--obj->unk8 <= 0) {
+            func_8011703C(speaker, 0, 0);
+            D_8009BCA0.unk6 = 1;
+            func_8001E220(0x9D, 0, 0);
+            obj->unk8 = 200;
+            obj->unk6++;
+        }
+        break;
+    case 20:
+        if (--obj->unk8 <= 0) {
+            pos = *(SPos *)&speaker->x;
+            pos.y -= 80;
+            speaker->unk90 = func_800307AC(7, 5, &pos);
+            func_8011703C(speaker, 2, 0);
+            obj->unk6++;
+        }
+        break;
+    case 21:
+        func_80022A50(obj);
+        if (speaker->unk90->unk4 == 2) {
+            speaker->unk90->unk4 = 3;
+            func_8011703C(speaker, 0, 0);
+            if (D_8009C17D == 0xFF) {
+                /* This path passes the position without initializing it. */
+                speaker->unk90 = func_800307AC(7, 6, &pos);
+                func_8011703C(speaker, 2, 0);
+                obj->unk6 = 25;
+            } else if (D_8009C123) {
+                pos = *(SPos *)&speaker->x;
+                pos.y -= 80;
+                speaker->unk90 = func_800307AC(7, 7, &pos);
+                func_8011703C(speaker, 2, 0);
+                obj->unk6 = 22;
+            } else {
+                pos = *(SPos *)&speaker->x;
+                pos.y -= 80;
+                speaker->unk90 = func_800307AC(7, 8, &pos);
+                func_8011703C(speaker, 2, 0);
+                obj->unk6 = 22;
+            }
+        }
+        break;
+    case 22:
+        if (speaker->unk90->unk4 == 2) {
+            speaker->unk90->unk4 = 3;
+            func_8011703C(speaker, 0, 0);
+            actor->unkF = -8;
+            actor->unk2E = 1;
+            func_8011703C(actor, 3, 0);
+            obj->unk8 = actor->unk40->h.i - D_800A53D8[1];
+            obj->unk6++;
+        }
+        break;
+    case 23:
+        actor->unk40->h.i--;
+        func_80022A50(actor);
+        if (--obj->unk8 <= 0) {
+            if (!D_8009C41A) {
+                func_80029788(14, 1, 1);
+            }
+            actor->unk4 = 3;
+            obj->unk8 = 60;
+            obj->unk6++;
+        }
+        break;
+    case 24:
+        if (--obj->unk8 <= 0) {
+            pos = *(SPos *)&speaker->x;
+            pos.y -= 80;
+            speaker->unk90 = func_800307AC(7, 6, &pos);
+            func_8011703C(speaker, 2, 0);
+            obj->unk6 = 25;
+        }
+        break;
+    case 25:
+        if (speaker->unk90->unk4 == 2) {
+            speaker->unk90->unk4 = 3;
+            obj->unk8 = 48;
+            obj->unk6 = 99;
+        }
+        break;
+    case 99:
+        D_8009BCAA = 0;
+        D_8009BCA7 = 0;
+        D_8009BCA0.unk6 = 0;
+        D_800A544A = 0;
+        {
+            /* Read the saved layer before clearing the scratchpad flag. */
+            s16 layer = *(volatile s16 *)&obj->unk24;
+            D_1F8001C6 = 0;
+            *(volatile u8 *)&obj->unkF = layer;
+        }
+        D_800A539C = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+}
+
+#undef X02_SPAWN_ORBIT
 
 /* Sequence four messages, two actor jumps and the player's exit movement. */
 void func_8011B0D0(Obj *obj) {
@@ -228,7 +522,6 @@ void func_8011B0D0(Obj *obj) {
     }
 }
 
-void func_8011943C(Obj *obj);
 
 /* Dispatch the progress event or update the player flags inside its X range. */
 void func_8011B814(Obj *obj) {

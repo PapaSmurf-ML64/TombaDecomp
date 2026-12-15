@@ -48,6 +48,14 @@ come from [x00_common.c](overlay_common.md).
 | `func_8011B0D0` | Sequence four messages, two actor jumps and the player exit when `D_8009C35F` reaches 6. |
 | `func_80115D10` | Select the sprite animation from progress flags and update its camera-relative position. |
 | `func_801179D4` | Run the movement, dialogue, fade and health recovery command list. |
+| `func_8011943C` | Spawn orbiting sprites, run the dialogue sequence and restore player control. |
+
+In `func_8011943C`, steps 4 through 7 create three type-0x31 sprites
+per update. Their paths share a center at (160, −96) and use different
+horizontal and vertical radii. In step 21, when `D_8009C17D` is
+`0xFF`, the call for message 6 passes the local position without
+initializing it on that update. Step 24 uses the same message with a
+position copied from the speaker and shifted up by 80.
 
 In `func_80115D10`, subtype 1 uses animation 4, 2 or 0 according to
 `D_8009C1A9`. Subtypes 2–8 use bits in `D_8009C62B` when `D_8009C1A9`
