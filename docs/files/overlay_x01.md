@@ -6,6 +6,10 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_801290E4` | Travel toward a target and turn onto a wall or ceiling. |
+| `func_801295C8` | Raise the player and release them near the top of a jump. |
+| `func_80129ACC` | Track a ceiling until wall contact, a gap or a timeout. |
+| `func_8012A4BC` | Launch and spin the sprite while applying gravity. |
 | `func_80134220` | Allocate and link four or six pieces with a common head. |
 | `func_801303D4` | Wait, climb into position and follow the slope to the stopping point. |
 | `func_80131A98` | Spin and fall at the selected velocity, then blink before release. |

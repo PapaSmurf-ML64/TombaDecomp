@@ -100,11 +100,256 @@ void func_80128E64(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80127D64", func_801290E4);
+extern void *D_8013EFEC, *D_8013F018;
+extern u8 D_8013BB00[];
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80127D64", func_801295C8);
+/* Detect a wall in the direction of travel or a flagged contact. */
+static inline s32 checkWall(Obj *obj) {
+    s16 *data = (s16 *)&obj->unkB4;
+    s32 facing;
+    s16 offset;
 
-extern void *D_8013F000;
+    if ((obj->unk9D & 2) && obj->unk2E == (obj->unk9D & 1)) {
+        data[3] = 1;
+        return 1;
+    }
+    facing = obj->unk2E & 1;
+    offset = 16;
+    if ((u16)facing) {
+        offset = -16;
+    }
+    if (func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i, facing)) {
+        data[3] = 0;
+        return 1;
+    }
+    return 0;
+}
+
+extern u8 D_800771FC[];
+extern u8 D_80077220[];
+
+/* Turn onto the wall and select a direction from the target height. */
+static inline void beginWallMove(Obj *obj, s16 *data, s32 angle) {
+    obj->unk8C = angle;
+    obj->unk5 = 2;
+    obj->unk6 = 2;
+    obj->unk9C = 0;
+    if (angle == 64) {
+        data[4] = 0;
+    }
+    if (obj->unk22) {
+        if (obj->y.h.i > (s16)obj->unkB6) {
+            obj->unkB0 = 0;
+        } else {
+            obj->unkB0 = 1;
+        }
+    } else if (obj->y.h.i > D_1F80016E) {
+        obj->unkB0 = 0;
+    } else {
+        obj->unkB0 = 1;
+    }
+    if (angle != 64) {
+        data[4] = 0;
+    }
+    /* Write the movement table before reading the animation. */
+    *(void **)((u8 *)obj + 0x28) = D_800771FC;
+    *(s16 *)&obj->unkAC = 1;
+    obj->unk24 = D_8013EFEC;
+    func_800229FC(obj);
+}
+
+/* Travel toward the target and turn when a ceiling or wall is detected. */
+void func_801290E4(Obj *obj) {
+    s16 delta;
+    s16 *data = (s16 *)&obj->unkB4;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk8C = 0;
+        obj->unk9C = 1;
+        if (obj->unk22) {
+            obj->unk28 = D_80077220;
+            obj->unk20 = 500;
+        } else {
+            if (D_8013BB00[func_80022570() & 15]) {
+                obj->unk28 = D_80077214;
+            } else {
+                obj->unk28 = D_80077220;
+            }
+            if (!D_8013BB00[func_80022570() & 15]) {
+                obj->unk20 = 60;
+            } else {
+                obj->unk20 = 120;
+            }
+        }
+        obj->unk6++;
+        if (obj->unk22) {
+            obj->unk2E = obj->unk40->h.i > (s16)obj->unkB4;
+        } else {
+            obj->unk2E = D_1F80016A < obj->unk40->h.i;
+        }
+        break;
+    case 1:
+        func_80022A50(obj);
+        func_80022684(obj);
+        if (!obj->unk22) {
+            if (obj->unk2E) {
+                if (obj->unk40->h.i <= D_1F80016A) {
+                    obj->unk6 = 0;
+                    obj->unk5 = 4;
+                    break;
+                }
+            } else if (D_1F80016A <= obj->unk40->h.i) {
+                obj->unk6 = 0;
+                obj->unk5 = 4;
+                break;
+            }
+        } else {
+            s32 facing = obj->unk40->h.i > data[0];
+
+            if (facing != obj->unk2E) {
+                obj->unk6 = 0;
+                obj->unk5 = 4;
+                break;
+            }
+        }
+        if (obj->unk69 == 4 || func_80043D2C((u8 *)obj, obj->unk40->h.i, (s16)(obj->y.h.i - 16))) {
+            obj->unk82 = 0;
+            if (obj->unk69 == 4) {
+                data[3] = 1;
+                obj->unkB2 = 128;
+            } else {
+                obj->unkB2 = (-(u16)D_1F80027E * 4 + 128) & 255;
+                data[3] = 0;
+            }
+            delta = obj->unk8C - (u16)obj->unkB2;
+            obj->unk5 = 3;
+            if ((delta & 255u) > 128u) {
+                obj->unk6 = 8;
+            } else {
+                obj->unk6 = 9;
+            }
+            break;
+        }
+        if (--obj->unk20 == -1) {
+            obj->unk20 = 128;
+            obj->unk6 = 0;
+            obj->unk5 = 4;
+            break;
+        }
+        if (checkWall(obj)) {
+            if (obj->unk2E) {
+                obj->unk6 = 3;
+            } else {
+                obj->unk6 = 2;
+            }
+        }
+        break;
+    case 2:
+        obj->unk8C = (obj->unk8C + 2) & 255;
+        if (obj->unk8C > 64) {
+            beginWallMove(obj, data, 64);
+        }
+        break;
+    case 3:
+        obj->unk8C = (obj->unk8C - 2) & 255;
+        if (obj->unk8C < 192) {
+            beginWallMove(obj, data, 192);
+        }
+        break;
+    }
+}
+
+extern void *D_8013F000, *D_8013F004, *D_8013F044;
+
+/* Lift the player, release them near the top of the jump and resume movement. */
+void func_801295C8(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unk9C = 1;
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        if (func_80022A50(obj)) {
+            /* Keep velocity ahead of the animation state change. */
+            *(s16 *)((u8 *)obj + 0x82) = -1024;
+            *(s16 *)&obj->unkAC = 6;
+            obj->unk6++;
+            obj->unk24 = D_8013F000;
+            func_800229FC(obj);
+        }
+        D_800A5398.unk69 = 1;
+        D_800A53D8[1] = obj->unk40->h.i;
+        {
+            s16 baseY = D_800A5398.y.h.i - 24;
+            obj->unk7E = obj->y.h.i - baseY;
+        }
+        if (obj->unk7E) {
+            if (obj->unk7E < 0) {
+                D_800A53AE--;
+            } else {
+                D_800A53AE++;
+            }
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        obj->unk82 += 16;
+        obj->y.w += obj->unk82 * 256;
+        if (obj->unk82 > 0) {
+            obj->unk6++;
+        } else if (func_80043D2C((u8 *)obj, obj->unk40->h.i, (s16)(obj->y.h.i - 16))) {
+            obj->unk82 = 0;
+        }
+        D_800A5398.unk69 = 1;
+        D_800A53D8[1] = obj->unk40->h.i;
+        D_800A53AE = obj->y.h.i + (D_800A540A - D_800A5398.unk70);
+        break;
+    case 3:
+        obj->unkF = -9;
+        obj->unk6A = 0;
+        D_800A53C6 = 2;
+        D_800A5416 = 0;
+        D_800A5398.unk0 = 2;
+        D_800A539C = 2;
+        D_800A539D = 0;
+        D_800A539E = 1;
+        func_800505B0((u8 *)&D_800A5398, 1);
+        D_800A5416 = 512;
+        *(s16 *)&obj->unkAC = 7;
+        obj->unk6++;
+        obj->unk24 = D_8013F004;
+        func_800229FC(obj);
+        break;
+    case 4:
+        if (func_80022A50(obj)) {
+            obj->unk0 = 1;
+            obj->unk6++;
+        }
+        break;
+    case 5:
+        obj->unk6++;
+        if (!D_8013BB00[func_80022570() & 15]) {
+            obj->unk20 = 50;
+        } else {
+            obj->unk20 = 80;
+        }
+        *(s16 *)&obj->unkAC = 23;
+        obj->unk24 = D_8013F044;
+        func_800229FC(obj);
+        break;
+    case 6:
+        func_80022684(obj);
+        func_80022A50(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk20 = 128;
+            obj->unk5 = 7;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
+
 
 /* Fall until contact, then align with the ground and choose the facing direction. */
 void func_80129904(Obj *obj) {
@@ -136,13 +381,143 @@ void func_80129904(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80127D64", func_80129ACC);
+extern u8 D_8013BB10[];
+
+/* Offset the movement angle by half a turn when facing is zero. */
+static inline void stepAtAngle(Obj *obj) {
+    u16 angle = obj->unk8C;
+    s16 speed = *(s16 *)obj->unk28;
+
+    if (!obj->unk2E) {
+        angle += 128;
+    }
+    angle &= 255;
+    obj->unk40->w += (D_8007DB88[angle] * speed) >> 4;
+    obj->y.w += (D_8007D788[angle] * speed) >> 4;
+}
+
+/* Follow the ceiling until a wall, gap or timeout changes the movement mode. */
+void func_80129ACC(Obj *obj) {
+    s16 *data = (s16 *)&obj->unkB4;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk9C = 0;
+        /* Scalar writes keep the state fields ahead of each animation load. */
+        *(s16 *)((u8 *)obj + 0xBC) = 1;
+        *(s16 *)&obj->unkAC = 1;
+        obj->unk6++;
+        obj->unk24 = D_8013EFEC;
+        func_800229FC(obj);
+        break;
+    case 1:
+        if (obj->unk1 && !((D_1F8001F8 + D_1F800198) & 15)) {
+            func_8001FFE8(94);
+        }
+        func_80022A50(obj);
+        if (data[3]) {
+            stepAtAngle(obj);
+            obj->y.h.i -= 2;
+        } else {
+            func_80022684(obj);
+            obj->y.h.i -= 3;
+        }
+        if (checkWall(obj)) {
+            data[4] = 1;
+            obj->unk5 = 2;
+            obj->unk6 = 0;
+            obj->unkB0 = 1;
+            break;
+        }
+        if (obj->unk69 == 4) {
+            data[3] = 1;
+            obj->unk69 = 0;
+        } else if (!func_80043D2C((u8 *)obj, obj->unk40->h.i, (s16)(obj->y.h.i - 16))) {
+            data[4] = 1;
+            obj->unk5 = 2;
+            obj->unk6 = 0;
+            obj->unkB0 = 0;
+            break;
+        } else {
+            obj->unk69 = 0;
+            obj->unk8C = (-D_1F80027E * 4 + 128) & 255;
+            data[3] = 0;
+        }
+        if (--obj->unk20 == -1) {
+            obj->unk20 = 128;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        func_80127448(obj);
+        obj->unk6 = 0;
+        if (obj->unk5 == 1) {
+            if (D_8013BB00[func_80022570() & 15]) {
+                obj->unk28 = D_80077208;
+            } else {
+                obj->unk28 = D_80077214;
+            }
+            if (D_8013BB10[func_80022570() & 7]) {
+                obj->unk20 = 300;
+                obj->unkA7 = 0;
+            } else {
+                obj->unk20 = 200;
+                obj->unkA7 = 1;
+            }
+            obj->unk5 = 8;
+            obj->unk6 = 1;
+        } else if (obj->unk5 == 3) {
+            obj->unk5 = 4;
+            *(s16 *)((u8 *)obj + 0x82) = 0;
+            obj->unk6 = 0;
+            *(s16 *)&obj->unkAC = 12;
+            obj->unk24 = D_8013F018;
+            func_800229FC(obj);
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80127D64", func_80129E9C);
 
 
-/* NONMATCHING notes: initial facing mask and state increment scheduled differently, 12/84 words differ. */
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80127D64", func_8012A4BC);
+extern void *D_8013F00C;
+
+/* Launch the sprite, accelerate it downward and spin it according to facing. */
+void func_8012A4BC(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unk0 = 2;
+        obj->unkB = 1;
+        obj->unkF = 4;
+        /* Scalar writes keep the facing mask after the animation index. */
+        *(s16 *)((u8 *)obj + 0x82) = -1024;
+        *(void **)((u8 *)obj + 0x28) = D_8007722C;
+        *(s16 *)((u8 *)obj + 0xAC) = 9;
+        *(u16 *)((u8 *)obj + 0x2E) &= 1;
+        obj->unk6++;
+        obj->unk24 = D_8013F00C;
+        func_800229FC(obj);
+        break;
+    case 1:
+        if (!obj->unk98) {
+            func_80022684(obj);
+        } else {
+            func_80022618(obj, 1 - obj->unk2E);
+        }
+        obj->unk82 += 64;
+        if (obj->unk82 > 1024) {
+            obj->unk82 = 1024;
+        }
+        obj->y.w += obj->unk82 * 256;
+        break;
+    }
+    if (obj->unk2E & 1) {
+        obj->unk8C = (obj->unk8C + 20) & 255;
+    } else {
+        obj->unk8C = (obj->unk8C - 20) & 255;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80127D64", func_8012A60C);
 
