@@ -6,6 +6,9 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80135F04` | Check player position against the current type-0x14 target and latch the interaction. |
+| `func_8013679C` | Count available triggers and record the active type-0x15 target. |
+| `func_8013755C` | Trigger two delayed type-0x59 spawns and release the event task. |
 | `func_80132598` | Launch the sprite and change its animation on ground contact and landing. |
 | `func_80133408` | Create a type-0x12 sprite facing the same way as the player. |
 | `func_80133748` | Cycle the sprite animation, handle its launch sequence and release it. |
