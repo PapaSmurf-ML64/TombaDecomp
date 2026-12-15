@@ -119,6 +119,8 @@ void func_800188D0(void *obj);
 void func_80018D40(void *obj);
 void func_80018C40(void *obj);
 void func_800224FC(u8 kind, s16 x, s16 y, s16 z);
+void func_800225B0(Obj *, u16);
+void func_800225F0(Obj *, u16);
 void func_80022618(Obj *obj, u16 i);
 void func_80028A74(u8, u8, u8, u8);
 void func_80110DA0(s32, s32, s32);
