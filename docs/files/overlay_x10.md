@@ -8,6 +8,11 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 
 | Function | What it does |
 |---|---|
+| `func_80128098` | Raise the sprite and check for a nearby target every fourth tick. |
+| `func_80128368` | Raise the sprite for eight frames and test for contact before advancing. |
+| `func_80129984` | Launch the object, slow its slide after landing and restore its active state. |
+| `func_80129E04` | Launch the object, accelerate it downward and spin it according to its facing. |
+| `func_8012AA08` | Initialize a falling sprite and spin it until it leaves the active area. |
 | `func_8011E964` | Separate objects on flat and sloped surfaces and steer the bounce with the held buttons. |
 | `func_8011F884` | Select a hit reaction by subtype, contact strength and the target's flags. |
 | `func_8011FC7C` | Resolve side, top and bottom contacts with the linked parts. |
