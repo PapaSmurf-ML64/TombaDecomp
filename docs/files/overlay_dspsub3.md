@@ -83,6 +83,7 @@ The movement paths call `func_8001FFE8(8)` and also return 1. An update
 with no applicable directional input returns 0.
 
 ## Matching notes
+- The eight switch tables belong to six routines, including three in `func_800EBAD4`. The header word and trailing menu data remain separate. Run `python3 tools/sync_overlay_src.py dspsub3` after updating an existing split.
 - `if (row < 4) { if (row < 3) return 0; ... }` keeps both range compares;
   `row == 3` or `<4 && >=3` get folded.
 - In `func_800EB6A8`, the adjusted-row path jumps to the common successful return after the sound call, preserving the retail branch direction.

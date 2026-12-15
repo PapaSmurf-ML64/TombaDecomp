@@ -1,5 +1,7 @@
 #include "common.h"
 
+void func_8012298C(Obj *, s16 *, s32);
+void func_8011D79C(Obj *, s16 *, s32);
 extern u8 *D_8007EB44[];
 void func_80041940(s32, s32, s32, s32, s32, s32);
 s16 func_80051090(void *, void *);
@@ -147,11 +149,11 @@ void func_80041D24(void) {
 }
 
 /* Dispatch to a stage-overlay routine depending on D_8009BCC8 (probably current stage/area id). */
-void func_80041D6C(void) {
+void func_80041D6C(Obj *parent, s16 *position, s32 variant) {
     if (D_8009BCC8 == 0) {
-        func_8012298C();
+        func_8012298C(parent, position, variant);
     } else if (D_8009BCC8 == 4) {
-        func_8011D79C();
+        func_8011D79C(parent, position, variant);
     }
 }
 

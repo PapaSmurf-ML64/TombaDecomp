@@ -234,7 +234,6 @@ void func_8001C940(void) {
     run_info_frame(3);
 }
 
-extern s32 D_8009EB4C;
 void func_80023CE0(s32, s32);
 
 /* Initialize and tick the alternating display sequence. */

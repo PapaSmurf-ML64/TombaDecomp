@@ -3,6 +3,8 @@
 Loads at 0x800E7388. Menu/display support overlay (same cursor context
 layout as dspsub3, see `D3Ctx`).
 
+The twelve switch tables now travel with their functions. To refresh an existing split, run `python3 tools/sync_overlay_src.py dspsub`.
+
 ## Functions
 | func | status | notes |
 |---|---|---|

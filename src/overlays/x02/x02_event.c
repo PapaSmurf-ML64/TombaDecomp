@@ -179,7 +179,6 @@ typedef struct {
 
 extern SpawnRecord D_8011BCAC[], D_8011BDC4[];
 extern X02SpriteRecord D_8011BC64[];
-extern u8 D_8009C344[];
 
 /* Apply position, facing and animation parameters from a spawn record. */
 static inline void x02SpawnParameters(Obj *obj, SpawnRecord *entry) {

@@ -48,7 +48,6 @@ void func_801193D0(Obj *obj) {
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02_spawn", func_8011943C);
 
 void func_8011703C(Obj *obj, s16 animation, s16 frame);
-extern u8 D_8009C343;
 
 /* Sequence four messages, two actor jumps and the player's exit movement. */
 void func_8011B0D0(Obj *obj) {
