@@ -17,10 +17,12 @@ The local code begins at `func_8011545C`, which `func_80115708` calls twice. Its
 | `func_801179BC` | Select the motion offset and apply falling or oscillating motion. | matched |
 | `func_80118A4C` | Adjust speed from the angle difference and set the vertical velocity. | matched |
 | `func_80119A8C` | Trigger model transitions from the parent state and oscillate while unpaused. | matched |
+| `func_80119BCC` | Initialize and update a linked model and its child transforms. | matched |
 | `func_8011A238` | Initialize the task, advance its animation, or release it. | matched |
 | `func_8011A2D4` | Resolve the model pointer from the table entry offset. | matched |
 | `func_8011A304` | Blend a model and move four linked objects apart and back. | matched |
 | `func_8011A588` | Blend through three model pairs and adjust the camera offset in area zero. | matched |
+| `func_8011A8B0` | Reverse the model blend sequence and bounce once before settling on model zero. | matched |
 | `func_8011ABF4` | Project saved X and Y relative to the camera and submit the visible sprite. | matched |
 | `func_8011AD80` | Initialize, animate, dispatch, or release the item according to its state. | matched |
 | `func_8011AE68` | Allocate and submit an eight-pixel sprite using the selected palette. | matched |

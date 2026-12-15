@@ -6,6 +6,9 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_8012E584` | Start the falling animation and change the player mode on the second step. |
+| `func_8012E700` | Choose the subtype animation, accelerate vertically and spin according to facing. |
+| `func_8012ECF0` | Move a sprite relative to its parent using angular offsets and a subtype speed. |
 | `func_801175D4` | Advance seven independent palette sequences every eight ticks. |
 | `func_801178B8` | Animate six digits and the trailing display element, then release the slot. |
 | `func_80117C4C` | Set up visible score digits in a free display slot. |

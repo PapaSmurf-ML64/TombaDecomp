@@ -301,6 +301,8 @@ extern u8 D_8009BCE8;
 extern u16 D_8009BCEA;
 extern Obj *D_8009BCB4;
 extern Pair16 D_80077214[];
+extern u8 D_80077274[];
+extern u8 D_8009C616;
 extern s32 D_8009BC9C;
 extern s32 D_800A38D8;
 extern u8 D_800E3188[];
