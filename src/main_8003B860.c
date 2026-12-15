@@ -103,7 +103,7 @@ inline void func_8003BAF0(void) {
     ctx->pc++;
 }
 
-/* NONMATCHING notes: CMP var, var/imm32 (func_8003B510 + func_8003B574 inlined); forcing the context and PC reloads with volatile leaves 20/59 words different in register allocation and scheduling. */
+/* NONMATCHING notes: CMP var, var/imm32 (func_8003B510 + func_8003B574 inlined); only the stack adjustment timing differs (2/59). See docs/files/main_8003B860.md. */
 INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003BB48);
 
 /* Script unary ops on vars[operand]: 0x18 INC, 0x19 DEC, 0x1A NOT, 0x1B NEG;
