@@ -13,6 +13,7 @@ Area overlay. Its own code is in `src/overlays/x06/x06.c`. The area overlays als
 | `func_80118A4C` | Adjust speed from the angle difference and set the vertical velocity. | matched |
 | `func_8011A238` | Initialize the task, advance its animation, or release it. | matched |
 | `func_8011A2D4` | Resolve the model pointer from the table entry offset. | matched |
+| `func_8011ABF4` | Project saved X and Y relative to the camera and submit the visible sprite. | matched |
 | `func_8011AD80` | Initialize, animate, dispatch, or release the item according to its state. | matched |
 | `func_8011AE68` | Allocate and submit an eight-pixel sprite using the selected palette. | matched |
 | `func_8011AF40` | Reset event counters and arm the update. | matched |
@@ -30,7 +31,7 @@ All other functions remain in assembly. Four attempts still differ.
 | Function | Words different | Remaining issue |
 |---|---|---|
 | `func_80117740` | 8/64 | The compiler uses one base for both path points |
-| `func_8011ABF4` | 48/99 | Camera and script load scheduling |
+| `func_80117840` | 8/95 | The backward path update also shares the point base |
 | `func_8011C234` | 67/179 | Sprite part loads and ordering-table insertion |
 | `func_8011C500` | 19/201 | Scale load, final vertex and ordering-table registers |
 
@@ -129,3 +130,11 @@ them. The following entries come from `D_8011E320`. A value of 255
 increments the completion byte and ends the loop. Binding the end
 index to `v0` preserves the signed check against the file count after
 the loop limit has been copied.
+
+## Camera-relative sprite
+
+`func_8011ABF4` saves the integer X and Y coordinates in state 0.
+State 1 projects the saved values and clears integer Z. The sprite
+is submitted for projected X in the inclusive range −64 to 384.
+Subtype 5 also requires the unsigned halfword at `D_1F8000EE` to
+be between 2000 and 2900 inclusive.

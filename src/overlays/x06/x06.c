@@ -191,6 +191,7 @@ void func_80117654(s16 index, s16 x, s16 y) {
 /* NONMATCHING: GCC shares a base for two path points, 8/64 words differ. */
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80117740);
 
+/* NONMATCHING: backward path update shares a point base, 8/95 words differ. */
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80117840);
 
 /* Select the motion offset, then apply falling or oscillating motion. */
@@ -346,8 +347,47 @@ INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011A588);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011A8B0);
 
-/* NONMATCHING: camera and script load scheduling differs in 48/99 words. */
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011ABF4);
+extern void *D_801221D4[];
+extern s32 D_800A38D8;
+
+/* Position the sprite relative to the camera and draw it within the visible range. */
+void func_8011ABF4(Obj *obj) {
+    u8 state = obj->unk4;
+    s16 x, y;
+
+    switch (state) {
+    case 0:
+        obj->unkD = 0;
+        obj->unk1E = 14;
+        obj->unk24 = D_801221D4[obj->unk3];
+        obj->unkF = 3;
+        obj->unk3C = D_1F8002C8[3];
+        obj->unk30 = obj->x.h.i;
+        obj->unk34 = obj->y.h.i;
+        obj->unk4++;
+        break;
+    case 1:
+        x = (s16)(obj->unk30 - D_1F800176 + ((D_800A38DC >> 8) * 4)) >> 3;
+        y = (s16)(obj->unk34 - D_1F80017A[0] - ((D_800A38D8 >> 8) * 8)) >> 2;
+        /* The scalar Z store keeps both camera reads ahead of the position writes. */
+        *(s16 *)((u8 *)obj + 0x1A) = 0;
+        obj->x.h.i = x;
+        obj->y.h.i = y;
+        if (obj->x.h.i - 64 <= 320 && obj->x.h.i + 64 >= 0) {
+            if (obj->unk3 != 5 || (u32)((u16)D_1F8000EE - 2000) <= 900) {
+                obj->unk1 = 1;
+                func_80018D40(obj);
+            }
+        }
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_800188D0(obj);
+        break;
+    }
+}
 
 s32 func_8011DF14(Obj *);
 extern u8 D_8007DD88[];
