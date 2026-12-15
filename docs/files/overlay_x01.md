@@ -6,6 +6,9 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_8012DE20` | Enter from the screen edge, limit the landing slope and advance to the next movement phase. |
+| `func_8012E2FC` | Dispatch object behavior, shake briefly on request and release inactive objects. |
+| `func_8012E780` | Rotate relative to the root object, detach and spawn an indexed item. |
 | `func_80133834` | Remove linked pieces and spin the remaining piece as it falls. |
 | `func_801300FC` | Follow the ceiling and switch states at a wall, gap or route end. |
 | `func_80131D74` | Oscillate the angle until the delay expires and the target is reached. |
