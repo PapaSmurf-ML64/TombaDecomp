@@ -326,7 +326,165 @@ void func_801257A8(Obj *obj) {
 /* NONMATCHING notes: lunge, wall bounce and recoil states; best C is 24/278 words off: the original keeps the stores before each animation change on the saved register and shares the animation-store tail between the bounce and state-4 paths, which needs volatile stores here and still leaves the bounce block reordered. */
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_80125BD8);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_80126028);
+extern void *D_8012E24C, *D_8012E250;
+
+/* Probe the wall ahead unless the contact flags already report the facing side; nonzero on contact. */
+static inline s32 x09_ProbeAhead(Obj *obj) {
+    u8 flags = obj->unk9D;
+    u16 dir = obj->unk2E;
+    s16 facing;
+    s16 offset;
+
+    if ((flags & 2) && dir == (flags & 1)) {
+        return 1;
+    }
+    facing = dir;
+    offset = 16;
+    if (facing) {
+        offset = -16;
+    }
+    return (s16)func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 0x30, facing);
+}
+
+/* Roll along the ground while spinning, turn at walls, then hop up and land back in the idle state. */
+void func_80126028(Obj *obj) {
+    u8 flags;
+    u16 dir;
+    s16 facing;
+    s16 offset;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk6B = 1;
+        obj->unk0 = 4;
+        obj->unk9A = 1;
+        obj->unk6++;
+        if (obj->unk2E) {
+            obj->unk80 = -0x300;
+            obj->unk7C = 16;
+        } else {
+            obj->unk80 = 0x300;
+            obj->unk7C = -16;
+        }
+        /* Volatile keeps these stores ahead of the animation load. */
+        *(volatile s16 *)&obj->unk20 = 28;
+        obj->unkA = 2;
+        *(volatile s32 *)&obj->unk8C = 0;
+        *(s16 *)&obj->unkAC = 0;
+        obj->unk24 = D_8012E24C;
+        func_800229FC(obj);
+        break;
+    case 1:
+        if (--obj->unk20 == -1) {
+            obj->unk6++;
+        }
+        obj->unk40->w += obj->unk80 << 8;
+        if (obj->unk2E & 1) {
+            obj->unk8C = (obj->unk8C + 20) & 0xFF;
+        } else {
+            obj->unk8C = (obj->unk8C - 20) & 0xFF;
+        }
+        if (x09_ProbeAhead(obj)) {
+            obj->unk6 = 3;
+            obj->unk2E = 1 - obj->unk2E;
+            break;
+        }
+        func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 0x30);
+        break;
+    case 2:
+        obj->unk40->w += obj->unk80 << 8;
+        if (obj->unk80 != 0) {
+            obj->unk80 += obj->unk7C;
+        } else {
+            obj->unk9A = 0;
+        }
+        if (obj->unk2E & 1) {
+            obj->unk8C = (obj->unk8C + 10) & 0xFF;
+        } else {
+            obj->unk8C = (obj->unk8C - 10) & 0xFF;
+        }
+        if (x09_ProbeAhead(obj)) {
+            obj->unk6 = 3;
+            obj->unk2E = 1 - obj->unk2E;
+        } else {
+            func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 0x30);
+        }
+        if (obj->unk8C == 0) {
+            obj->unk6 = 5;
+            obj->unkA = 0;
+            *(s16 *)&obj->unkAC = 1;
+            obj->unk24 = D_8012E250;
+            func_800229FC(obj);
+        }
+        break;
+    case 3:
+        obj->unk82 = 0x200;
+        obj->unk7E = -16;
+        obj->unk20 = 0;
+        obj->unk8C = 0;
+        obj->unk6++;
+        if (obj->unk2E) {
+            obj->unk80 = -0x100;
+        } else {
+            obj->unk80 = 0x100;
+        }
+        obj->unk6B = 0;
+        obj->unk9A = 0;
+    case 4:
+        obj->unk40->w += obj->unk80 << 8;
+        flags = obj->unk9D;
+        dir = obj->unk2E;
+        if (!(flags & 2) || dir != (flags & 1)) {
+            facing = dir;
+            offset = 16;
+            if (facing) {
+                offset = -16;
+            }
+            func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 0x30, facing);
+        }
+        obj->y.w -= obj->unk82 << 8;
+        obj->unk82 += obj->unk7E;
+        if (obj->unk2E & 1) {
+            obj->unk8C = (obj->unk8C + 8) & 0xFF;
+        } else {
+            obj->unk8C = (obj->unk8C - 8) & 0xFF;
+        }
+        if (obj->unk82 < -0x1FF) {
+            obj->unk6 = 5;
+            *(s16 *)&obj->unkAC = 1;
+            obj->unk24 = D_8012E250;
+            func_800229FC(obj);
+        }
+        break;
+    case 5:
+        if (func_80022A50(obj)) {
+            *(volatile s32 *)&obj->unk8C = 0;
+            obj->unkA = 0;
+            *(volatile s16 *)&obj->unk20 = 32;
+            *(s16 *)&obj->unkAC = 0;
+            obj->unk6++;
+            obj->unk24 = D_8012E22C;
+            func_800229FC(obj);
+            obj->unk9A = 0;
+        }
+        break;
+    case 6:
+        func_80022A50(obj);
+        obj->unk40->w += obj->unk80 << 8;
+        if (!x09_ProbeAhead(obj)) {
+            func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 0x30);
+        }
+        if (--obj->unk20 == -1) {
+            obj->unk4 = 1;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            obj->unk0 = 1;
+            obj->unk6B = 0;
+            obj->unkF -= 2;
+        }
+        break;
+    }
+}
 
 extern void *D_8012E244;
 
