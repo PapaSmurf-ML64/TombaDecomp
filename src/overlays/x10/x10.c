@@ -476,7 +476,6 @@ void func_8011D208(Obj *obj, Obj *other) {
     }
 }
 
-extern void func_80051A18(Obj *obj, Obj *other);
 
 /* Run the object-pair handler. */
 void func_8011D23C(Obj *obj, Obj *other) {

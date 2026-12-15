@@ -436,7 +436,6 @@ void func_8011DE38(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011DF10);
 
-extern void func_80051A18(Obj *obj, Obj *other);
 
 /* Run the object-pair handler. */
 void func_8011E660(Obj *obj, Obj *other) {
@@ -588,7 +587,6 @@ void func_8011EE24(Obj *obj, Obj *other) {
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011EF08);
 
 extern s32 func_80050FE0(u8 *, u8 *);
-extern u8 D_1F8001A4;
 
 /* Start the hit reaction when neither the object nor scratch state blocks it. */
 void func_8011EFD4(Obj *obj, Obj *other) {
@@ -608,7 +606,6 @@ void func_8011EFD4(Obj *obj, Obj *other) {
 }
 
 s32 func_80051488(Obj *, Obj *);
-extern u8 D_1F8001A4;
 
 /* Set the timed reaction and its motion after a qualifying contact. */
 void func_8011F070(Obj *obj, Obj *other) {

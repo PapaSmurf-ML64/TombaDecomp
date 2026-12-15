@@ -920,7 +920,6 @@ void func_80124260(Obj *obj, Obj *other) {
     func_80051284(obj, other);
 }
 
-extern s32 func_80051A18(Obj *obj, Obj *other);
 
 /* Select the second object's facing from the contact result. */
 void func_80124280(Obj *obj, Obj *other) {
@@ -1175,7 +1174,6 @@ void func_801259DC(Obj *obj, Obj *other) {
     D_1F80019E = 0;
 }
 
-extern u8 D_1F8001A4;
 
 /* Resolve contact with the sloped floor or the lower wall. */
 void func_80125AB4(Obj *obj) {

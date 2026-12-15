@@ -405,7 +405,44 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011D4F4);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011D6A8);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011D75C);
+void func_8011D874(Obj *obj, s16 offset);
+
+/* Clear the per-entry flags, then update the object with its camera offset. */
+void func_8011D75C(Obj *obj) {
+    u8 *flags;
+    s16 count;
+
+    switch (obj->unk4) {
+    case 0:
+        flags = &obj->unkA5;
+        count = (*(u16 **)((u8 *)obj + 0xA0))[2];
+        do {
+            *flags++ = 0;
+        } while (--count);
+        obj->unk68 = 0;
+        obj->unk6B = 0;
+        obj->unk6A = 0;
+        obj->unk82 = 0;
+        obj->unk34 = 0;
+        obj->unk5 = 0;
+        obj->unk4++;
+        break;
+    case 1:
+        if (D_1F8000EE < 1200) {
+            obj->unk1 = 1;
+            func_80018C8C(obj);
+        }
+        func_8011D874(obj, (s16)(D_1F80016A - obj->x.h.i) >> 4);
+        obj->unk68 = 0;
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011D874);
 
@@ -565,7 +602,54 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8011FD7C);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80120174);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012029C);
+extern void *D_8013D90C[];
+void func_80120174(Obj *obj);
+
+/* Set up the scrolling object and pause its update past the threshold. */
+void func_8012029C(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk1E = 10;
+        obj->unkD = 0;
+        obj->unk24 = D_8013D90C[obj->unkC];
+        obj->unk3C = D_1F8002D4[0];
+        obj->unkF = 0;
+        if (obj->unk3 == 0) {
+            obj->unk5C = obj->unk30 = obj->x.w;
+        } else {
+            obj->unk30 = obj->x.h.i;
+        }
+        obj->unk34 = obj->y.h.i;
+        obj->unk2E = obj->z.h.i;
+        obj->z.h.i = 0;
+        obj->unk4++;
+        break;
+    case 1:
+        switch (obj->unk5) {
+        case 0:
+            if (D_1F800176 > 0x42C) {
+                obj->unk5++;
+            }
+            func_80120174(obj);
+            break;
+        case 1:
+            if (D_1F800176 < 0x42C) {
+                if (!obj->unk3) {
+                    obj->unk30 = obj->unk5C + (320 << 16);
+                }
+                obj->unk5--;
+            }
+            break;
+        }
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_800188D0(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012042C);
 
@@ -673,6 +757,7 @@ void func_80123188(Fix32 *position, u8 variant, s16 velocity) {
     }
 }
 
+/* NONMATCHING: 7/77 differ in model table and bounds register allocation. */
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012325C);
 
 /* Set the first object's state and the second object's flag when the pair check succeeds. */
@@ -765,7 +850,6 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80123F58);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012416C);
 
-extern void func_80051A18(Obj *obj, Obj *other);
 
 /* Run the object-pair handler when the second object has subtype zero. */
 void func_8012437C(Obj *obj, Obj *other) {
@@ -781,7 +865,33 @@ void func_801243AC(Obj *obj, Obj *other) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801243DC);
+s32 func_80123F58(Obj *obj, Obj *other);
+
+/* On contact, face the other object and start the hit response. */
+void func_801243DC(Obj *obj, Obj *other) {
+    s16 contact;
+
+    if (obj->unk5 != 0x22) {
+        if (other->unk3 == 7) {
+            contact = func_80051A18(obj, other);
+        } else {
+            contact = func_80123F58(obj, other);
+        }
+        if (contact == 1 && !D_1F8001A4 && !(obj->unk0 & 2) && !(other->unk0 & 2)) {
+            obj->unk0 = 2;
+            if (other->unk40->h.i > obj->unk40->h.i) {
+                obj->unk2E = 1;
+            } else {
+                obj->unk2E = 0;
+            }
+            obj->unk4 = 2;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            func_800505B0((u8 *)obj, 1);
+            D_1F80019E = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801244E8);
 
@@ -892,14 +1002,40 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012589C);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80125BB4);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80125DA8);
+extern u8 D_8009C234[];
+
+/* Handle contact, trigger event 0xB1 once and start the hit response. */
+void func_80125DA8(Obj *obj, Obj *other) {
+    if (obj->unkAC != 2 && (s16)func_80050FE0((u8 *)obj, (u8 *)other) &&
+        !D_1F8001A4 && !(obj->unk0 & 2)) {
+        obj->unk0 = 2;
+        if (obj->unkAC == 1) {
+            obj->unkAC = 0;
+        }
+        if (obj->unk98 != 1 && !D_8009C234[0]) {
+            func_8001E220(0xB1, 0, 1);
+            D_8009C234[0] = 1;
+        }
+        if (other->unk40->h.i > obj->unk40->h.i) {
+            obj->unk2E = 1;
+        } else {
+            obj->unk2E = 0;
+        }
+        obj->unk4 = 2;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        obj->unkD1 = 1;
+        func_800505B0((u8 *)obj, 1);
+        D_1F80019E = 0;
+    }
+}
 
 /* Run the object-pair handler. */
 void func_80125ED4(Obj *obj, Obj *other) {
     func_80051090(obj, other);
 }
 
-extern u8 D_8009C218, D_1F8001A4;
+extern u8 D_8009C218;
 s16 func_80051284(void *, void *);
 
 /* Set the contact reaction or copy the script mode to the affected object. */

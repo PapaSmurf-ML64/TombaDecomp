@@ -119,6 +119,7 @@ s32 func_80023608(s32);
 void func_8002367C(s32);
 void func_80027A30(u8 *dest, u8 *target, s32 amount);
 s32 func_80023168(s32 dx, s32 dy);
+s32 func_80051A18(Obj *obj, Obj *other);
 s32 func_80045AF8(u8 *p);
 s32 func_800459E0(Obj *obj, s32 *screen, s32 *depth);
 s16 func_80044694(Obj *obj, s16 x, s16 y);
