@@ -106,9 +106,124 @@ s32 func_80059638(u8 *point, u8 *box) {
     return func_80059514(point, box);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_8005975C);
+/* Set the contact response and horizontal offset for an overlapping candidate. */
+s32 func_8005975C(Obj *a, Obj *b) {
+    s16 dx, x, y, distance;
 
-INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_80059A40);
+    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) > 90) {
+        return 0;
+    }
+    dx = *(s16 *)&a->padE4[4] - a->unk40->h.i;
+    distance = dx;
+    if (dx < 0) {
+        distance = -dx;
+    }
+    x = *(s16 *)&a->padE4[4] - b->unk40->h.i;
+    if (a->unk2E & 1) {
+        x += b->unk6C + distance;
+    } else {
+        x += b->unk6C;
+    }
+    if ((u16)x > b->unk6E + distance) {
+        return 0;
+    }
+    y = *(s16 *)&a->padE4[6] - b->y.h.i;
+    /* Reuse the displacement temporary for the vertical test to preserve register allocation. */
+    distance = b->unk70 + y;
+    if ((u16)distance > b->unk72) {
+        return 0;
+    }
+    switch (b->unk2) {
+    case 0x19:
+    case 0x37:
+    case 0x3D:
+        if (!b->unk3 && distance < 8) {
+            a->unk9E = 11;
+            if (b->unk2 == 0x3D && (b->unk2E & 2)) {
+                a->unk2E = 0;
+            } else {
+                a->unk2E = 1;
+            }
+        } else {
+            a->unk9E = 10;
+        }
+        if (a->unk2E & 1) {
+            a->unkB8 = 8;
+            a->unk40->h.i = b->unk40->h.i + 8;
+        } else {
+            a->unkB8 = -5;
+            a->unk40->h.i = b->unk40->h.i - 5;
+        }
+        break;
+    case 0x11:
+        a->unk9E = distance < 8 ? 11 : 10;
+        a->unk2E = 0;
+        a->unkB8 = -8;
+        a->unk40->h.i = b->unk40->h.i - 8;
+        break;
+    case 0x10:
+    case 0x3E:
+        if (!b->unk3 && distance < 8) {
+            a->unk9E = 12;
+        } else {
+            a->unk9E = 10;
+        }
+        if (a->unk2E & 1) {
+            a->unkB8 = 8;
+            a->unk40->h.i = b->unk40->h.i + 8;
+        } else {
+            a->unkB8 = -8;
+            a->unk40->h.i = b->unk40->h.i - 8;
+        }
+        break;
+    case 0x35:
+        if (b->unk3) {
+            return 0;
+        }
+        if (a->unk2E & 1) {
+            a->unkB8 = 8;
+            a->unk40->h.i = b->unk40->h.i + 8;
+        } else {
+            a->unkB8 = -8;
+            a->unk40->h.i = b->unk40->h.i - 8;
+        }
+        a->unk9E = 10;
+        b->unk69 = 1;
+        break;
+    }
+    a->unkBA = y;
+    a->unk7E = 0;
+    D_1F80019E = 0;
+    D_1F8003C0 = b;
+    return 1;
+}
+
+/* Scan active candidates until the first accepted hit clears the counter. */
+Obj *func_80059A40(Obj *obj) {
+    Obj **list = (Obj **)D_1F800268;
+    Obj *candidate;
+
+    D_1F8003C0 = NULL;
+    D_1F80019E = D_1F800254;
+    while (D_1F80019E) {
+        candidate = *list++;
+        D_1F80019E--;
+        if (candidate->unk0 & 1) {
+            switch (candidate->unk2) {
+            case 0x10:
+            case 0x11:
+            case 0x19:
+            case 0x35:
+            case 0x37:
+            case 0x3D:
+            case 0x3E:
+                func_8005975C(obj, candidate);
+                break;
+            }
+        }
+    }
+    return D_1F8003C0;
+}
 
 /* Dispatch on D_8009BCC8 (probably current stage): 0 -> func_80125C84, else func_8011F188. */
 void func_80059B1C(void) {
@@ -384,8 +499,140 @@ void func_8005A7E0(u8 *obj) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_8005AA98);
+extern Obj *D_8009B100, *D_8009B104;
+extern u8 *D_1F800338;
+u8 *func_80018594(void);
 
+/* Bind the index and table separately and keep both scratchpad loads. */
+static inline void SetPlacedModel(u8 *p, u8 *volatile *block) {
+    register s32 offset asm("v0") = p[14] * 4;
+    register u8 *table asm("a0") = *block;
+    u8 *base = *block;
+
+    *(u8 **)((u8 *)D_8009B100 + 0xA0) = base + *(u32 *)(table + offset + 4);
+    D_8009B100->unkA4 = 1;
+}
+
+/* Set the absolute position from the three signed coordinates. */
+static inline void SetPlacedPosition(u8 *p) {
+    D_8009B100->x.w = *(s16 *)(p + 6) << 16;
+    D_8009B100->y.w = *(s16 *)(p + 8) << 16;
+    D_8009B100->z.w = *(s16 *)(p + 10) << 16;
+}
+
+/* Offset the saved parent's position and retain the relative coordinates. */
+static inline void SetPlacedOffset(u8 *p) {
+    D_8009B100->x.w = D_8009B104->x.w + (*(s16 *)(p + 6) << 16);
+    D_8009B100->y.w = D_8009B104->y.w + (*(s16 *)(p + 8) << 16);
+    D_8009B100->z.w = D_8009B104->z.w + (*(s16 *)(p + 10) << 16);
+    D_8009B100->unk30 = *(s16 *)(p + 6) << 16;
+    D_8009B100->unk34 = *(s16 *)(p + 8) << 16;
+    D_8009B100->unk38 = *(s16 *)(p + 10) << 16;
+}
+
+/* Allocate a placed object, set its model and position, and link it to the saved parent. */
+void func_8005AA98(u8 *p, s32 flag) {
+    u8 type = p[1] & 0x7F;
+
+    switch (type) {
+    case 2:
+        D_8009B100 = func_80018354();
+        if (!D_8009B100) {
+            return;
+        }
+        if (p[12] & 0x10) {
+            SetPlacedModel(p, &D_1F800334);
+        }
+        break;
+    case 3:
+        D_8009B100 = func_800183E4();
+        if (!D_8009B100) {
+            return;
+        }
+        break;
+    case 4:
+        D_8009B100 = func_80018474();
+        if (!D_8009B100) {
+            return;
+        }
+        if (p[14] == 0xFF) {
+            *(u8 **)((u8 *)D_8009B100 + 0xA0) = NULL;
+        } else if (p[12] & 0x10) {
+            SetPlacedModel(p, &D_1F800334);
+        }
+        break;
+    case 5:
+        D_8009B100 = (Obj *)func_80018504();
+        if (!D_8009B100) {
+            return;
+        }
+        break;
+    case 8:
+        D_8009B100 = (Obj *)func_80018594();
+        if (!D_8009B100) {
+            return;
+        }
+        {
+            SetPlacedModel(p, &D_1F800338);
+        }
+        break;
+    case 7:
+        D_8009B100 = (Obj *)func_80018614();
+        if (!D_8009B100) {
+            return;
+        }
+        break;
+    }
+    if (flag >= 0) {
+        D_8009B100->unk6B = flag;
+    } else {
+        D_8009B100->unk6B = (p[15] >> 2) - 1;
+    }
+    D_8009B100->unk1C |= p[1] & 0x80;
+    D_8009B100->unk0 = 1;
+    D_8009B100->unk1D = p[0];
+    D_8009B100->unk2 = p[2];
+    D_8009B100->unk3 = p[4];
+    D_8009B100->unkC = p[3];
+    D_8009B100->unkA = p[12];
+    D_8009B100->unk2E = p[5];
+    D_8009B100->unkF = p[13];
+    SetPlacedPosition(p);
+    if (type == 3 && (p[2] == 0x18 || p[2] == 0x19 || p[2] == 0x24 || p[2] == 0x33)) {
+        D_8009B100->unk6C = p[14];
+    }
+    if (type == 6 || type == 7) {
+        return;
+    }
+    switch (p[15] & 3) {
+    case 0:
+        SetPlacedPosition(p);
+        D_8009B100->unk90 = NULL;
+        D_8009B100->unk94 = NULL;
+        break;
+    case 1:
+        SetPlacedPosition(p);
+        D_8009B104 = D_8009B100;
+        D_8009B100->unk90 = NULL;
+        break;
+    case 2: {
+        Obj *parent = D_8009B104;
+        SetPlacedOffset(p);
+        D_8009B104 = D_8009B100;
+        D_8009B100->unk90 = parent;
+        parent->unk94 = D_8009B100;
+        break;
+    }
+    case 3:
+        SetPlacedOffset(p);
+        D_8009B100->unk90 = D_8009B104;
+        D_8009B104->unk94 = D_8009B100;
+        D_8009B100->unk94 = NULL;
+        break;
+    }
+}
+
+/* NONMATCHING: stage lookup does not share the fade state base, 104/143 words differ. */
 INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_8005AF70);
 
 /* Cache the current stage and area, then initialize the objects once. */
