@@ -8,6 +8,9 @@ The local code starts at `func_80115AB4`. The next routine starts at `func_80115
 
 | Function | What it does |
 |---|---|
+| `func_80117A50` | Forward the object to the state dispatcher. |
+| `func_8011F1A0` | Check the facing flag and probe at the rotated 16-unit offset. |
+| `func_8012F3EC` | Wait for the progress flags before running the active update. |
 | `func_80128500` | Dispatch the event substate and advance animation. |
 | `func_801293D4` | Initialize the object, update its animation and subtype, then release it. |
 | `func_80129B68` | Run the trigger object's initialization, active update and release. |
