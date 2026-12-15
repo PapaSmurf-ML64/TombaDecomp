@@ -113,7 +113,47 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80116C78);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80116C7C);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80116DEC);
+extern u8 D_8009C619;
+
+/* Move down for a timed interval, selecting the next step from the initial flags. */
+void func_80116DEC(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        if (D_8009C619 == 0) {
+            obj->unk6 = 1;
+            obj->unk6A = 3;
+            obj->unk20 = 32;
+            obj->unk82 = 256;
+        } else {
+            switch (obj->unk6A) {
+            case 1:
+                break;
+            case 2:
+                obj->unk6 = 2;
+                obj->unk20 = 64;
+                obj->unk82 = 256;
+                func_80020264(0x94, 1, -8, 120);
+                func_8001FFE8(0x92);
+                break;
+            }
+        }
+        break;
+    case 1:
+        obj->y.w += obj->unk82 * 256;
+        if (--obj->unk20 == -1) {
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    case 2:
+        obj->y.w += obj->unk82 * 256;
+        if (--obj->unk20 == -1) {
+            obj->unk5 = 2;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80116F40);
 
@@ -397,11 +437,96 @@ void func_80118500(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011869C);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80118ABC);
+extern void **D_80129EE8[];
+extern u16 D_80129EF4[], D_80129EFC[];
+
+/* Decode scale and rotation from the two nibbles of the sprite parameter. */
+void func_80118ABC(Obj *obj) {
+    u8 state = obj->unk4;
+    u32 scale, rotation;
+
+    switch (state) {
+    case 0:
+        obj->unk4 = state + 1;
+        obj->unk1E = 10;
+        obj->unkD = 1;
+        obj->unk8 = ((D_80129EFC[obj->unk3] + obj->unkC) << 6) |
+                    ((D_80129EF4[obj->unk3] >> 4) & 0x3F);
+        obj->unk3C = D_1F8002C8[3];
+        obj->unk24 = D_80129EE8[obj->unk3][0];
+        scale = *(u8 *)&obj->unk6C >> 4;
+        if (scale < 12) {
+            obj->unk64 = 0x1000 + scale * 1024;
+        } else {
+            obj->unk64 = 0x1000 - (scale - 11) * 512;
+        }
+        rotation = *(u8 *)&obj->unk6C & 15;
+        if (rotation < 8) {
+            obj->unk8C = rotation * 4;
+        } else {
+            obj->unk8C = (-(s32)((rotation - 7) * 32) / 8) & 255;
+        }
+        break;
+    case 1:
+        func_80022D3C(obj, 200);
+        break;
+    case 2:
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80118C2C);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80118EFC);
+typedef struct {
+    u8 layer;
+    u8 pad;
+    s16 attribute;
+    u16 clutX, clutY;
+    void **animations;
+} X09SpriteType;
+
+extern X09SpriteType D_80129F04[];
+
+/* Set up a sprite, then draw and animate it relative to the camera. */
+void func_80118EFC(Obj *obj) {
+    u8 state = obj->unk4;
+    X09SpriteType *type;
+
+    switch (state) {
+    case 0:
+        obj->unk4 = state + 1;
+        obj->unk2E = 1;
+        obj->unkD = 1;
+        obj->unkA = 7;
+        obj->unk30 = obj->x.h.i;
+        obj->unk34 = obj->y.h.i;
+        type = &D_80129F04[obj->unk3];
+        obj->unk1E = type->attribute;
+        obj->unk8 = GetClut(type->clutX, type->clutY);
+        obj->unkF = type->layer;
+        obj->unk24 = type->animations[obj->unkC];
+        obj->unk3C = D_1F8002C8[3];
+        func_800229FC(obj);
+        break;
+    case 1:
+        obj->unk1 = 1;
+        /* Keep the Y camera load after the X store. */
+        *(s16 *)((u8 *)obj + 0x12) = obj->unk30 - D_1F800176;
+        obj->y.h.i = obj->unk34 - D_1F800186;
+        func_80018C40(obj);
+        func_80022A50(obj);
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 typedef struct {
     s16 x, y, z;
@@ -781,6 +906,7 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011DA00);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011DE38);
 
+/* NONMATCHING notes: type-0x1C collision queue scan, 1/98 words differ in the order of the two X offset operands. */
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011E00C);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011E194);
@@ -1022,7 +1148,33 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_801209E4);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80120AC8);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80120B3C);
+/* Move both objects into reaction step 5 when a type-0x21 object overlaps its peer. */
+void func_80120B3C(Obj *obj, Obj *other) {
+    if (obj->unk2 != 0x21 || obj == other || other->unk0 == 2 ||
+        obj->unk0 == 2 || obj->unk9A == 0) {
+        return;
+    }
+    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 45) > 90) {
+        return;
+    }
+    if ((u16)(obj->unk40->h.i - other->unk40->h.i +
+              (other->unk6C + (obj->unk6E - obj->unk6C))) > other->unk6E + obj->unk6E) {
+        return;
+    }
+    if ((u16)(obj->y.h.i - other->y.h.i +
+              (other->unk70 + (obj->unk72 - obj->unk70))) > obj->unk72 + other->unk72) {
+        return;
+    }
+    other->unk0 = 2;
+    other->unk4 = 2;
+    other->unk5 = 5;
+    other->unk6 = 0;
+    obj->unk0 = 2;
+    obj->unk4 = 2;
+    obj->unk5 = 5;
+    obj->unk6 = 0;
+    D_1F80019E = 0;
+}
 
 extern s32 func_80056284(Obj *obj, Obj *other);
 
@@ -1033,7 +1185,34 @@ void func_80120C78(Obj *obj, Obj *other) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80120CA8);
+/* Test the facing-side limit and snap to it for small overshoots. */
+s32 func_80120CA8(Obj *obj) {
+    s16 *bounds = (s16 *)&obj->unkB4;
+
+    if ((obj->unk3 & 0x7F) == 0) {
+        Obj *parent = obj->unk90;
+
+        if (obj->unk2E & 1) {
+            bounds[4] = parent->x.h.i - parent->unk6C + 20;
+        } else {
+            bounds[5] = parent->x.h.i + (parent->unk6E - parent->unk6C) - 20;
+        }
+    }
+    if (obj->unk2E & 1) {
+        if (obj->x.h.i < bounds[4]) {
+            if ((s16)(bounds[4] - obj->x.h.i) < 5) {
+                obj->unk40->h.i = bounds[4];
+            }
+            return 1;
+        }
+    } else if (obj->x.h.i > bounds[5]) {
+        if ((s16)(obj->x.h.i - bounds[5]) < 5) {
+            obj->unk40->h.i = bounds[5];
+        }
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80120D9C);
 
@@ -1055,7 +1234,6 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80121468);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80121748);
 
-extern u8 D_8009C619;
 extern u8 D_8012A61C[];
 
 /* Pick the next timed action based on camera range and the progress flag. */

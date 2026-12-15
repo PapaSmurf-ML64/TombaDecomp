@@ -13,6 +13,12 @@ Area overlay. Its own code is in `src/overlays/x09/x09.c`. The area overlays als
 | `func_80128214` | Move the sprite between its patrol bounds and advance on contact. | matched |
 | `func_80127F8C` | Run the dialogue interaction and restore the object’s saved facing. | matched |
 | `func_8011F650` | Set the first object’s reaction fields on overlap with a subtype-zero object. | matched |
+| `func_80116DEC` | Move down until the selected timer reaches −1, then switch steps. | matched |
+| `func_80118ABC` | Decode sprite scale and rotation and set the palette. | matched |
+| `func_80118EFC` | Draw a sprite relative to the camera and advance its animation. | matched |
+| `func_8011E00C` | Scan type-0x1C objects for collisions. One of 98 words differs in the X offset addition. | asm |
+| `func_80120B3C` | Switch both objects to reaction step 5 on a qualifying overlap. | matched |
+| `func_80120CA8` | Check the limit in the facing direction and correct small overshoots. | matched |
 | `func_80116814` | Rotate a local offset by the parent matrix, add the parent position and record X and Y movement. | matched |
 | `func_80117CC0` | Load four pairs of coordinates from the current frame. | matched |
 | `func_80117DD0` | Initialize the animated sprite and its linked child. | matched |
@@ -136,3 +142,16 @@ not 32 and `D_8009BCA2` is 1. State 2 waits for mode 32 to resume.
 onto X and Z using the azimuth and onto Y using the pitch. It adds
 the segment origin, subtracts eight from Y, and copies all three
 integer coordinates to the player.
+
+## Sprite parameters
+
+`func_80118ABC` reads the byte at offset `0x6C`. The upper nibble
+selects a scale relative to `0x1000`. Values 0 through 11 add
+`0x400` per step, while 12 through 15 subtract `0x200` per step
+starting at `0xE00`. The low nibble selects rotation in steps of
+four. Values 0 through 7 count up from zero and values 8 through
+15 count down from −4, wrapping to eight bits.
+
+`func_80118EFC` saves the initial X and Y coordinates before
+selecting the subtype's sprite data. Each update subtracts the
+camera offsets from the saved coordinates before drawing.
