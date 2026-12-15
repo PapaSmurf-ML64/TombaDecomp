@@ -40,6 +40,7 @@ padding after the last table belongs to `menu_data`, starting at offset
 | func_800ED698 | matched | Create menu objects from the eight placement lists whose corresponding flags are zero. |
 | func_800ED7CC | matched | Move the menu position with a modifier or return the pressed direction. |
 | func_800ED8D0 | asm | Project an object, then adjust and clamp the menu view. Requires inline GTE projection. |
+| func_800EDAC4 | matched | Map mode: save the view, set up the map objects, then step the marker between linked area points with the pad. |
 | func_800EE650 | matched | Process timed text commands and draw the active menu list. |
 | func_800EEBBC | matched | Initialize the menu, repeat held directions and dispatch to the current mode. |
 | func_800EEE28 | matched | Scan all 256 entries and return the last qualifying index plus one, with a minimum of 1. |
@@ -152,3 +153,32 @@ sets up the object at `D_801093D0` with a 256 by 48 text window. It
 uses the group offset and message number to select an index, then
 reloads the bank pointer to resolve the command stream. This follows
 the same table layout as `func_80030800` in the main executable.
+
+## Map mode (`func_800EDAC4`)
+
+State 0 copies the view block at `D_1F8000C0` to `D_80109398` (restored
+on every exit), sets up the marker `D_801094A4`, the area label object
+`D_8010964C`, the object at `D_80109578` and the two objects at
+`D_80110120`, and positions the menu view. States 2 and 4 read the
+direction from `func_800ED7CC` and start a four-frame move toward a
+linked point; states 3 and 5 apply it. Area links are six-byte records
+in `D_800FCB80` (two point indices into `D_800FC4E4`, two values copied to
+the marker, a direction); `D_800FCF1C` lists, per point, four-byte routes
+ending in 0xFF.
+
+Matching notes (2026-12-15, W1):
+
+* Read the stage as `D_8009BCA0.unk28` where its load must stay after a
+  store through `ctx`. A struct member may alias the context store, so the
+  scheduler keeps the load after it; the scalar `D_8009BCC8` does not.
+* In the two-object loop, 10 is hoisted into a register but the
+  `D_1F8002EC` address is not. Loop invariant motion lowers its threshold
+  after each hoist, so the order of the constants in the body decides which
+  ones move. The match sets `depth = 10` before the model pointer load and
+  stores `unkF` after it. It also counts with a second index `j` that only
+  indexes `D_800FDD88`.
+* The two-point midpoints in state 4 are written `(a + 8 + b + 8) / 2`.
+  The `+ 16` form swaps the operands.
+* In the D-pad states, store the marker's B4/B6/B8 fields before the
+  BA flag.
+
