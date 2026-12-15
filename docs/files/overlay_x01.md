@@ -6,6 +6,8 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80119510` | Initialize linked parts and select motion from contact flags. |
+| `func_8011CA8C` | Start an interaction and track whether the selected event has run. |
 | `func_8011923C` | Select one of six animations and bob variant 3 vertically. |
 | `func_8011D424` | Set contact bounds from a pair and damp the swing over 48 ticks. |
 | `func_8011A4B4` | Damp the swing around the saved position and switch motion on contact. |

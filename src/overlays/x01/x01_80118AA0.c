@@ -219,37 +219,6 @@ void func_8011923C(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80118AA0", func_80119510);
-
-extern void (*D_8013B784[])(Obj *);
-extern void (*D_8013B798[])(Obj *);
-
-/* Update the primary object and its linked part, then draw the part if needed. */
-void func_80119878(Obj *obj) {
-    if (obj->unk3 == 0) {
-        D_8013B784[obj->unk5](obj);
-        D_8013B798[obj->unk5](obj->unk94);
-        obj->unk94->unk6 = obj->unk6;
-        if (obj->unk94->unk1 == 0) {
-            obj->unk94->unk1 = 1;
-            func_80018C8C(obj->unk94);
-        }
-    }
-}
-
-/* Restore the saved position and clear both movement axes. */
-static inline void resetMotion(Obj *obj) {
-    obj->y.w = obj->unk34;
-    obj->unk40->w = obj->unk30;
-    obj->unk80 = 0;
-    obj->unk82 = 0;
-    obj->unk7C = 0;
-    obj->unk7E = 0;
-    obj->unk84 = 0;
-    obj->unk88 = 0;
-    obj->unk74 = 0;
-}
-
 extern void *D_8013D934[];
 
 /* Set the four corners of the strip joining this part to its parent. */
@@ -291,6 +260,131 @@ static inline void initStrip(Obj *obj, s32 setAnimation) {
         v[2].x = dx - obj->unk6C;
         v[3].x = dx + obj->unk6E;
     }
+}
+
+extern void *D_8013D924;
+extern u8 D_8013B7B4[];
+void func_80119878(Obj *obj);
+
+/* Initialize the linked parts and select their motion from contact flags. */
+void func_80119510(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        obj->unk1E = 8;
+        obj->unkD = 0;
+        obj->unkE = obj->unkF;
+        obj->unk3C = D_1F8002D4[0];
+        obj->unk4++;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        obj->unk98 = 0;
+        obj->unk30 = obj->unk40->w;
+        obj->unk34 = obj->y.w;
+        obj->unk74 = 0;
+        obj->unk76 = D_8013B7B4[obj->unkC];
+        obj->unk9A = 0;
+        switch (obj->unk3) {
+        case 0:
+            obj->unk24 = D_8013D924;
+            obj->unk6C = 12;
+            obj->unk6E = 24;
+            obj->unk70 = 14;
+            obj->unk68 = 0;
+            obj->unk69 = 0;
+            obj->unk6A = 0;
+            obj->unk72 = 26;
+            break;
+        case 1:
+            obj->unk0 = 2;
+            obj->unkF = obj->unkE + 6;
+            obj->unk70 = 0;
+            obj->unk6C = 4;
+            obj->unk6E = 4;
+            break;
+        case 2:
+            obj->unkF = 2;
+            obj->unk0 = 2;
+            obj->unk24 = D_8013D934[0];
+            obj->unk6C = 4;
+            obj->unk6E = 4;
+            obj->unk70 = 0;
+            initStrip(obj, 0);
+            break;
+        }
+        break;
+    case 1:
+        if (D_8009BCAA || obj->unk3 == 2) {
+            func_80022D3C(obj, 64);
+            break;
+        }
+        if (!obj->unk5) {
+            if (!func_80022D3C(obj, 64)) {
+                goto clearContact;
+            }
+            if (obj->unk6A == 1) {
+                obj->unk5 = 1;
+                obj->unk6 = 0;
+            } else if (obj->unk68 == 1) {
+                if (((u16)obj->unk2E >> 1) == 2) {
+                    obj->unk5 = 3;
+                } else {
+                    obj->unk5 = 2;
+                }
+                obj->unk6 = 0;
+            } else if (obj->unk69 == 4) {
+                obj->unk5 = 3;
+                obj->unk6 = 0;
+            } else if (obj->unk69 == 1) {
+                obj->unk5 = 4;
+                obj->unk6 = 0;
+            }
+        } else {
+            func_80022D3C(obj, 64);
+        }
+        func_80119878(obj);
+clearContact:
+        obj->unk68 = 0;
+        obj->unk69 = 0;
+        obj->unk9A = 0;
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
+
+extern void (*D_8013B784[])(Obj *);
+extern void (*D_8013B798[])(Obj *);
+
+/* Update the primary object and its linked part, then draw the part if needed. */
+void func_80119878(Obj *obj) {
+    if (obj->unk3 == 0) {
+        D_8013B784[obj->unk5](obj);
+        D_8013B798[obj->unk5](obj->unk94);
+        obj->unk94->unk6 = obj->unk6;
+        if (obj->unk94->unk1 == 0) {
+            obj->unk94->unk1 = 1;
+            func_80018C8C(obj->unk94);
+        }
+    }
+}
+
+/* Restore the saved position and clear both movement axes. */
+static inline void resetMotion(Obj *obj) {
+    obj->y.w = obj->unk34;
+    obj->unk40->w = obj->unk30;
+    obj->unk80 = 0;
+    obj->unk82 = 0;
+    obj->unk7C = 0;
+    obj->unk7E = 0;
+    obj->unk84 = 0;
+    obj->unk88 = 0;
+    obj->unk74 = 0;
 }
 
 /* Restore the starting position and initialize the strip on the linked part. */
@@ -898,7 +992,116 @@ void func_8011C820(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80118AA0", func_8011CA8C);
+extern u8 D_8009BCDD, D_8009C1A8;
+/* This alias of D_8009BCA0.unk75A keeps the two first-visit stores distinct. */
+extern u8 D_8009C3FA[];
+
+/* Start an interaction and remember whether the selected event has run. */
+void func_8011CA8C(Obj *obj) {
+    u8 state = obj->unk4;
+    u8 step;
+
+    switch (state) {
+    case 0:
+        if (D_8009C122 < 2) {
+            obj->unk4 = 2;
+            break;
+        }
+        obj->x.w = 4178 << 16;
+        obj->y.w = -1773 * 65536;
+        obj->z.w = 1344 << 16;
+        obj->unk6C = 8;
+        obj->unk6E = 16;
+        obj->unk70 = 8;
+        obj->unk72 = 24;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        obj->unk0 = 1;
+        obj->unk69 = 0;
+        obj->unk4++;
+        if (obj->unk3 == 1) {
+            obj->unk5 = 1;
+        } else {
+            obj->unk5 = 0;
+        }
+        obj->unk6 = 0;
+        break;
+    case 1:
+        func_80022E44(obj);
+        step = obj->unk5;
+        switch (step) {
+        case 0:
+            if (D_8009C618 == 1 && obj->unk69 && (D_1F8001FC & 16)) {
+                obj->unk5 = step + 1;
+                obj->unk6 = 0;
+                obj->unk69 = 0;
+            }
+            break;
+        case 1:
+            switch (obj->unk6) {
+            case 0:
+                func_80020C00(1);
+                D_8009BCA7 = 1;
+                D_8009BCDD = 3;
+                obj->unk6++;
+                /* fall through */
+            case 1:
+                if (D_8009BCDD == 1) {
+                    func_80020FAC();
+                    D_1F8001CC = 1;
+                    if (D_8009C1A8) {
+                        D_1F8001CD = 8;
+                        if (!D_8009BCA0.unk75A[1]) {
+                            D_1F8003D0 = 0;
+                            D_8009C3FA[1] = 1;
+                        } else {
+                            D_1F8003D0 = 1;
+                        }
+                    } else {
+                        D_1F8001CD = 5;
+                        if (!D_8009BCA0.unk75A[0]) {
+                            D_1F8003D0 = 0;
+                            D_8009C3FA[0] = 1;
+                        } else {
+                            D_1F8003D0 = 1;
+                        }
+                    }
+                    D_1F8001C6 = 2;
+                    func_80017154(1, D_8001F1C0);
+                    obj->unk5++;
+                    obj->unk6 = 0;
+                }
+                break;
+            }
+            break;
+        case 2:
+            switch (obj->unk6) {
+            case 0:
+                D_8009BCDD = 4;
+                func_8002065C();
+                obj->unk6++;
+                /* fall through */
+            case 1:
+                if (!D_8009BCDD) {
+                    D_800A544A = 0;
+                    D_8009BCA7 = 0;
+                    func_8001E31C(22, 0);
+                    obj->unk5 = 0;
+                }
+                break;
+            }
+            break;
+        }
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 /* Initialize the bounds and scale the original facing value into the motion field. */
 static inline void initWideObject(Obj *obj, s32 width, s32 byteFacing) {
