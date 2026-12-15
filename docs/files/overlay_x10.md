@@ -8,6 +8,7 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 
 | Function | What it does |
 |---|---|
+| `func_80115930` | Run the current area callback and select an exit from the camera and player state. |
 | `func_80117E90` | Set the rotation and bounds for 13 subtypes, update the object, or release it. |
 | `func_80119EC0` | Rotate subtype zero or drop the other subtypes and signal linked objects. |
 | `func_80120710` | Check the height-dependent contact bounds and copy the facing bit on a hit. |
