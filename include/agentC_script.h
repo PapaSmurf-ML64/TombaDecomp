@@ -27,10 +27,7 @@ typedef struct {
     u32 unk11D4; /* wait target */
 } ScriptCtx;
 
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-} S16Pair;
+typedef Pair16 S16Pair;
 
 /* 16.16 x/y/z as halfwords (2-byte aligned, so struct copies use lwl/lwr). */
 typedef struct {
