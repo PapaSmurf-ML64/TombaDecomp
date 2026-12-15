@@ -469,7 +469,90 @@ void func_800E8A30(Obj *obj, s16 mode, u16 dir) {
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E8CF8);
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E8FC4);
+s32 rand(void);
+extern void *D_80010850[];
+extern void *D_8001086C[];
+extern void *D_80010860[];
+
+/* Idle animation by D_8009C377: pick a facing column from unk2E, then start
+   animation 0x5A (randomly), 0x5B or 0x5C when it is not already playing,
+   and advance the animation. */
+void func_800E8FC4(Obj *obj) {
+    s16 column;
+
+    /* One assignment per case: the extra references give column the
+       first callee-saved register. */
+    switch (obj->unk2E & 7) {
+    case 0:
+        column = 1;
+        break;
+    case 1:
+        column = 1;
+        break;
+    case 2:
+        column = 0;
+        break;
+    case 3:
+        column = 1;
+        break;
+    case 4:
+        column = 1;
+        break;
+    case 5:
+        column = 1;
+        break;
+    case 6:
+        column = 2;
+        break;
+    case 7:
+        column = 1;
+        break;
+    }
+    switch (D_8009C377) {
+    case 1:
+    case 5:
+        if ((rand() & 0x3F) == 0) {
+            *(u16 *)(D_8009B698 + 0x2C) = 0x5A;
+            if (*(u16 *)(D_8009B698 + 0x2E) != 0x5A) {
+                obj->unk24 = D_80010850[column];
+                func_800229FC(obj);
+                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            }
+        }
+        if (func_80022A50(obj)) {
+            *(u16 *)(D_8009B698 + 0x2E) = 0xFF;
+        }
+        break;
+    case 2:
+        *(u16 *)(D_8009B698 + 0x2C) = 0x5B;
+        if (*(u16 *)(D_8009B698 + 0x2E) != 0x5B) {
+            obj->unk24 = D_8001086C[column];
+            func_800229FC(obj);
+            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+        }
+        func_80022A50(obj);
+        break;
+    case 3:
+        /* Unlike case 2 this sets the animation without starting it and
+           copies the old id back over the new one. */
+        *(u16 *)(D_8009B698 + 0x2C) = 0x5B;
+        if (*(u16 *)(D_8009B698 + 0x2E) != 0x5B) {
+            obj->unk24 = D_8001086C[column];
+            *(u16 *)(D_8009B698 + 0x2C) = *(u16 *)(D_8009B698 + 0x2E);
+        }
+        func_80022A50(obj);
+        break;
+    case 4:
+        *(u16 *)(D_8009B698 + 0x2C) = 0x5C;
+        if (*(u16 *)(D_8009B698 + 0x2E) != 0x5C) {
+            obj->unk24 = D_80010860[column];
+            func_800229FC(obj);
+            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+        }
+        func_80022A50(obj);
+        break;
+    }
+}
 
 /* Set the state-block animation id from unk2E (plus 0x10 while the
    button in D_1F8003C4 is held) and, when it changed, start the matching
@@ -2570,7 +2653,69 @@ void func_800F3D34(void) {
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F3D3C);
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F3F70);
+/* Moving platform task: mode 0 = animate (unkB8 0) or move along the path
+   unkB8 selects, until the map cell contact sets mode 1 (func_800F3D3C);
+   mode 2 = animate. Bright (0x80) only for the selected character. */
+void func_800F3F70(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        switch ((u16)obj->unkB8) {
+        case 0:
+            switch (obj->unk6) {
+            case 0: {
+                s16 anim = obj->unk2E;
+
+                obj->unk24 = D_800FDF6C[obj->unk3].anims[anim];
+                func_80022A24(obj, 0);
+                obj->unkD2 = anim;
+                obj->unk6++;
+            }
+                /* fall through */
+            case 1:
+                func_80022A50(obj);
+                break;
+            }
+            break;
+        case 1:
+            func_800F34DC(obj);
+            break;
+        case 2:
+            func_800F36D4(obj);
+            break;
+        case 3:
+            func_800F38C8(obj);
+            break;
+        case 4:
+            func_800F3AFC(obj);
+            break;
+        case 5:
+        case 6:
+            break;
+        }
+        if (obj->unk68 != 0) {
+            obj->unk5 = 1;
+            obj->unk6 = 0;
+        }
+        break;
+    case 1:
+        func_800F3D3C(obj);
+        break;
+    case 2:
+        func_80022A50(obj);
+        break;
+    }
+    if (D_800A5403 != 0) {
+        if (D_800A5403 == *(u8 *)&obj->unkB6) {
+            obj->unk6B = 0x80;
+        } else {
+            obj->unk6B = 0;
+        }
+    } else if (obj->unkB6 != 0) {
+        obj->unk6B = 0;
+    } else {
+        obj->unk6B = 0x80;
+    }
+}
 
 extern SBoxAttr D_800FDF64[];
 
