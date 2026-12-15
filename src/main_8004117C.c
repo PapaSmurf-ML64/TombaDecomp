@@ -162,7 +162,7 @@ u8 *func_80042610(x, table)
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80042654);
 
 /* Probably reads floor/terrain attribute bits from D_1F800282 and caches a type code (1..3) in obj+0xA1; returns 0 if flags 0x3000 set. */
-u8 func_80042978(u8 *a0) {
+inline u8 func_80042978(u8 *a0) {
     u16 v = D_1F800282;
     s32 idx = (v >> 5) & 0xF;
     if (!(v & 0x3000)) {
@@ -182,7 +182,26 @@ u8 func_80042978(u8 *a0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800429EC);
+/* Probe right, left and center for a terrain type and cache it on the object. */
+s32 func_800429EC(arg, offset)
+    Obj *arg;
+    s16 offset;
+{
+    Obj *obj = arg;
+    obj->pad9F[2] = 0;
+    if (func_80044620((u8 *)obj, obj->unk40->h.i + 8, offset + (obj->y.h.i + obj->unk70)) &&
+        func_80042978((u8 *)obj)) {
+        return 1;
+    }
+    if (func_80044620((u8 *)obj, obj->unk40->h.i - 8, offset + (obj->y.h.i + obj->unk70)) &&
+        func_80042978((u8 *)obj)) {
+        return 1;
+    }
+    if (func_80044620((u8 *)obj, obj->unk40->h.i, obj->y.h.i) && func_80042978((u8 *)obj)) {
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80042C20);
 
@@ -437,6 +456,7 @@ s16 func_80044620(u8 *a0, s16 a1, s16 a2) {
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80044694);
 
+/* NONMATCHING: 114/142 words differ in saved coordinates, column masking and signed slope comparisons. */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800448D4);
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80044B0C);
