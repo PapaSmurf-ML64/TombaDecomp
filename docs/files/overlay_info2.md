@@ -118,6 +118,14 @@ returns the player to state 1 and clears the task's step and sub-state.
   in `func_800EA610` and `func_800EA9B8` as an internal label in
   `func_800EA898`. Both enclosing routines remain in assembly.
 - Everything with jump tables / large bodies: not attempted yet.
+- Look-alikes in the info overlay (same code apart from addresses, so the
+  info C is a starting point):
+  - `func_800EBA58` and info `func_800EA3A4` (matched): the two-part map
+    marker sprite.
+  - `func_800EBE5C` and info `func_800EA7A8`: the map texture layer copy.
+    The info C matches in `cctest.py` but waits on an info file split.
+  - `func_800ED18C` and info `func_800EBAA8` are close (27 lines differ in
+    the asm).
 
 ## Matching notes
 - Neighbouring game-state/player globals must be struct fields
