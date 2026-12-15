@@ -46,9 +46,10 @@ segments:
   - name: x18
     type: code
     align: 4
-    start: 0x2E2A0
-    vram: 0x80115628
+    start: 0x2DE70
+    vram: 0x801151F8
     subsegments:
+      - [0x2DE70, .rodata, x18]
       - [0x2E2A0, c, x18]
       - [0x32468, data, tail]
   - [0x34D80]

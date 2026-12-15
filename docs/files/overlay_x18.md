@@ -96,6 +96,12 @@ the integer half exceeds 480, it resets that half to −120 and
 keeps the fractional half. State 2 is idle and state 3 releases
 the object through `func_80018780`.
 
+## Switch tables
+
+The nine remaining switch tables start at `jtbl_801151F8`. Each table
+migrates with its routine in `x18.c`. Four labels inside these tables
+come from shared area code and have explicit owners in `x18_syms.txt`.
+
 ## Function boundaries
 
 The 30 local routines use the sizes in `overlays/x18_syms.txt`.
