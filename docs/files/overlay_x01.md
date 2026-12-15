@@ -6,6 +6,12 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80118BC4` | Advance the event through animation, a task change and the final delay. |
+| `func_8011A24C` | Choose the strip width and animation from the parent angle and movement phase. |
+| `func_8011B6A4` | Accelerate rotation on contact and update the offset position. |
+| `func_8011C5DC` | Swing adjacent points in opposite directions until they reach their angle limits. |
+| `func_8011C820` | Allocate and link a vertical chain of nineteen objects. |
+| `func_8011CEAC` | Apply contact-driven tilt, deceleration and angle limits. |
 | `func_8012DE20` | Enter from the screen edge, limit the landing slope and advance to the next movement phase. |
 | `func_8012E2FC` | Dispatch object behavior, shake briefly on request and release inactive objects. |
 | `func_8012E780` | Rotate relative to the root object, detach and spawn an indexed item. |
