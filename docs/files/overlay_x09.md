@@ -133,6 +133,8 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_80124148` | Fly toward a point above the nearer screen edge and check for contact. | matched |
 | `func_8011F7C0` | Probe both sides of a platform and follow its horizontal motion on landing. | matched |
 | `func_80122734` | Jump backward, slide after landing and resume the selected action. | 2/270 words differ in launch state and facing load order |
+| `func_8011AE5C` | Carry the player left on a bobbing platform and release them into a jump. | 2/307 words differ in the sine sample register |
+| `func_80122B6C` | Set the player state after a short delay, then walk or fall according to contact. | matched |
 
 All other functions remain in assembly.
 

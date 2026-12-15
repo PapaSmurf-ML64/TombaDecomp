@@ -1,6 +1,7 @@
 #include "common.h"
 #include "agentS_obj.h"
 
+/* NONMATCHING notes: Sine sample and doubled Y displacement share a register, 2/307 words differ. */
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011AE5C);
 
 static inline Obj *spawnEventPart(s32 x, u8 slot) {
@@ -1901,7 +1902,108 @@ void func_801225D8(Obj *obj) {
 /* NONMATCHING notes: Launch state and facing loads are reversed, 2/270 words differ. */
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_80122734);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_80122B6C);
+extern void *D_8012DDF0, *D_8012DDD0;
+
+static inline void x09_UpdateFall(Obj *obj) {
+    obj->unk82 += 64;
+    if (obj->unk82 > 1536) obj->unk82 = 1536;
+    obj->y.w += obj->unk82 * 256;
+}
+
+static inline void x09_UpdateGround(Obj *obj) {
+    if (!x09_CheckStep(obj)) {
+        x09_UpdateFall(obj);
+    } else {
+        obj->unk9C = 0;
+        obj->unk82 = 128;
+    }
+}
+
+/* Set the player state after a short delay, then walk or fall according to contact. */
+void func_80122B6C(Obj *obj) {
+    s16 *kind = (s16 *)&obj->unkB4;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk9C = 0;
+        obj->unk82 = 0;
+        if (*kind == 2) {
+            do {
+                obj->unk6 = 4;
+                obj->unk20 = 5;
+                obj->unk82 = -512;
+                obj->unk9C = 1;
+                obj->unk28 = D_80077244;
+                obj->unk69 = 0;
+                *(s16 *)&obj->unkAC = 19;
+            } while (0);
+            obj->unk24 = D_8012DDF0;
+            func_800229FC(obj);
+            if (obj->unk1) func_8001FFE8(150);
+        } else {
+            obj->unk20 = 5;
+            obj->unk70 = 4;
+            obj->unk72 = 20;
+startFall:
+            *(s16 *)&obj->unkAC = 11;
+            obj->unk6++;
+            obj->unk24 = D_8012DDD0;
+            func_800229FC(obj);
+updateGround:
+            x09_UpdateGround(obj);
+        }
+        break;
+    case 1:
+        if (--obj->unk20 == 0) {
+            D_800A539E = 2;
+            D_800A5444 = 3;
+            goto startFall;
+        }
+        goto updateGround;
+        break;
+    case 2:
+        x09_UpdateGround(obj);
+        break;
+    case 3:
+        break;
+    case 4:
+        func_80022A50(obj);
+        if (--obj->unk20 == 0) {
+            D_800A539E = 2;
+            D_800A5444 = 3;
+            obj->unk6++;
+        }
+        /* fall through */
+    case 5:
+        obj->unk82 += 32;
+        if (obj->unk82 > 1024) obj->unk82 = 1024;
+        obj->y.w += obj->unk82 * 256;
+        if (obj->unk82 > 0) {
+            obj->unk9C = 2;
+            if (x09_CheckStep(obj)) {
+                obj->unk9C = 0;
+                obj->unk82 = 0;
+                obj->unk6++;
+            }
+        }
+        break;
+    case 6:
+        func_80022A50(obj);
+        if (x09_CheckSide(obj)) obj->unk2E = (obj->unk2E + 1) & 1;
+        if (x09_CheckStep(obj)) {
+            obj->unk9C = 0;
+            obj->unk82 = 0;
+            func_80022684(obj);
+            obj->y.h.i += 2;
+        } else {
+            x09_UpdateFall(obj);
+        }
+        x09_PlayPeriodicSound(obj, 64, 150);
+        break;
+    case 7:
+        break;
+    }
+}
 
 /* Accelerate vertically up to the speed limit and spin by facing direction. */
 void func_8012302C(Obj *obj) {
