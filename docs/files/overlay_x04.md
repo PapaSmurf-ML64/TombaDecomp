@@ -8,6 +8,18 @@ The local code starts at `func_80115AB4`. The next routine starts at `func_80115
 
 | Function | What it does |
 |---|---|
+| `func_80115AB4` | Turn through 90 degrees in either direction while varying the tilt. |
+| `func_80115C84` | Wait for both motion updates and the turn, then switch axes and restore the area. |
+| `func_80115E30` | Select transition 7 at the boundary or transition 8 on input. |
+| `func_80115F5C` | Select transition 0 at the boundary or transition 2 on input. |
+| `func_80117A70` | Build four view-plane corners relative to the camera. |
+| `func_80117C40` | Test depth and horizontal bounds against the two planes with a 45-unit margin. |
+| `func_80118464` | Draw models according to area and camera position and select their texture updates. |
+| `func_8011877C` | Alternate vertical texture offsets every ten ticks until the first horizontal shift. |
+| `func_80118998` | Scroll two groups of textured quads and undo the first group’s offset in state 2. |
+| `func_80118D54` | Scroll four groups of triangles and quads every five ticks and restore their U coordinates. |
+| `func_80119404` | Animate the six digits and trailing element, then release the slot. |
+| `func_80119798` | Allocate a display slot, choose its palette and set up the visible digits. |
 | `func_80119B90` | Move the effect through three rising phases, resetting its scale at each transition. |
 | `func_80119D8C` | Spawn the rising effect every 64 ticks or update and release an existing effect. |
 | `func_80119EF0` | Set up the effect, optionally play the area sound and delay its animation. |
