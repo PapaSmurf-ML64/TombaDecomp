@@ -122,7 +122,102 @@ s32 func_80118E20(Obj *parent) {
 /* NONMATCHING notes: camera reload and sign extension shift the motion code, 110/193 words differ. */
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80118AA0", func_80118F44);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80118AA0", func_8011923C);
+extern u8 D_800771FC[];
+extern void *D_8013D88C, *D_8013D894, *D_8013D89C;
+extern void *D_8013D8A0[], *D_8013D8A8, *D_8013D8B0;
+
+/* Set up six animation variants and bob the fourth one vertically. */
+void func_8011923C(Obj *obj) {
+    u8 state = obj->unk4;
+    u8 phase;
+
+    switch (state) {
+    case 0:
+        obj->unk4 = state + 1;
+        obj->unk1E = 11;
+        obj->unk3C = D_1F8002D4[0];
+        switch (obj->unkC) {
+        case 0:
+            obj->unkD = 0;
+            obj->unk24 = D_8013D88C;
+            break;
+        case 1:
+            obj->unkD = 0;
+            obj->unk24 = D_8013D894;
+            break;
+        case 2:
+            obj->unkD = 0;
+            obj->unk24 = D_8013D89C;
+            break;
+        case 3:
+            obj->unkD = 0;
+            obj->unk24 = D_8013D8A0[obj->unk3];
+            func_800229FC(obj);
+            break;
+        case 4:
+            obj->unkD = 128;
+            obj->unk24 = D_8013D8A8;
+            break;
+        case 5:
+            if (D_8009C1C0) {
+                obj->unk4 = 3;
+                break;
+            }
+            obj->unk40->h.i = 1720;
+            obj->y.h.i = -40;
+            obj->unkD = 128;
+            obj->unk24 = D_8013D8B0;
+            func_800229FC(obj);
+            break;
+        }
+        break;
+    case 1:
+        func_80022E44(obj);
+        switch (obj->unkC) {
+        case 0:
+        case 1:
+        case 2:
+        case 4:
+            break;
+        case 3:
+            phase = obj->unk6;
+            switch (phase) {
+            case 0:
+                obj->unk6 = phase + 1;
+                obj->unk2E = func_80022570() & 1;
+                obj->unk28 = D_800771FC;
+                obj->unk82 = 128;
+                obj->unk88 = func_80022570() & 240;
+                obj->unk20 = 4;
+                break;
+            case 1:
+                func_80022684(obj);
+                obj->y.w += (D_8007D988[obj->unk88 & 255] * obj->unk82) >> 4;
+                obj->unk88 = (obj->unk88 + 2) & 255;
+                if (!obj->unk88 && !--obj->unk20) {
+                    obj->unk2E = 1 - obj->unk2E;
+                    obj->unk20 = 4;
+                }
+                break;
+            }
+            func_80022A50(obj);
+            break;
+        case 5:
+            if (D_8009C1C0 == 255) {
+                obj->unk4 = 3;
+            } else {
+                func_80022A50(obj);
+            }
+            break;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80118AA0", func_80119510);
 
@@ -1003,7 +1098,101 @@ void func_8011D0E4(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80118AA0", func_8011D424);
+extern s16 D_8013BA08[][2], D_8013BA34[], D_8013BA4C[];
+
+/* Start a swing on contact and attenuate its rotation over 48 ticks. */
+void func_8011D424(Obj *obj) {
+    u8 state = obj->unk4;
+    s16 radius;
+    s16 *bounds;
+
+    switch (state) {
+    case 0:
+        obj->unk6C = 12;
+        obj->unk6E = 24;
+        bounds = D_8013BA08[obj->unk3];
+        obj->unk70 = *bounds++;
+        obj->unk72 = *bounds;
+        obj->unk4++;
+        obj->unk38 = D_8013BA34[obj->unk3];
+        obj->unk34 = obj->y.h.i - 24;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        obj->unk68 = 0;
+        obj->unk0 = 3;
+        obj->unkF = 4;
+        break;
+    case 1:
+        if (obj->unk6C > obj->unk70) {
+            radius = obj->unk6C + 32;
+        } else {
+            radius = obj->unk70 + 32;
+        }
+        if (D_8009BCAA) {
+            func_80022C08(obj, radius);
+            break;
+        }
+        func_80022C08(obj, radius);
+        if (!obj->unk5) {
+            if (obj->unk0 == 1) {
+                obj->unk0 = 3;
+            }
+            if (!obj->unk94) {
+                obj->unk0 = 1;
+                obj->unk5++;
+            }
+        }
+        switch (obj->unk6) {
+        case 0:
+            if (obj->unk68) {
+                obj->unk7C = 128;
+                if (obj->unk2E & 1) {
+                    obj->unk7C = 0;
+                }
+                obj->unk68 = 0;
+                obj->unk20 = 0;
+                obj->unk6++;
+                obj->unk7E = D_8013BA4C[0];
+            }
+            break;
+        case 1:
+            if (obj->unk68) {
+                if (obj->unk2E & 1) {
+                    if ((u8)(obj->unk7C - 64) < 128) {
+                        obj->unk7C = (~obj->unk7C - 127) & 255;
+                    }
+                } else {
+                    if ((u8)(obj->unk7C - 64) > 128) {
+                        obj->unk7C = (~obj->unk7C - 127) & 255;
+                    }
+                }
+                obj->unk68 = 0;
+                obj->unk20 = ((obj->unk7C >> 4) & 15) - 15;
+            }
+            obj->unk7C = (obj->unk7C + 16) & 255;
+            obj->unk80 = D_8007D988[obj->unk7C];
+            obj->unk8C = (obj->unk80 >> obj->unk7E) & 4095;
+            if (++obj->unk20 == 48) {
+                obj->unk8C = 0;
+                obj->unk6--;
+            }
+            if (obj->unk20 < 0) {
+                obj->unk7E = D_8013BA4C[0];
+            } else {
+                obj->unk7E = D_8013BA4C[(obj->unk20 >> 3) & 15];
+            }
+            break;
+        }
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 void func_8011D874(Obj *obj, s16 offset);
 
