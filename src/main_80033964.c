@@ -309,6 +309,7 @@ void func_800365DC(u8 *obj) {
     }
 }
 
+/* NONMATCHING: 2/233 words differ in angle window doubling and addition order. */
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_80036618);
 
 
