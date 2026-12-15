@@ -526,7 +526,6 @@ typedef struct {
 } PadSetup;
 extern PadSetup D_80010368;
 
-extern u16 D_8009C978;
 
 /* Start a timed controller output when enabled and idle. */
 void func_80028A74(u8 port, u8 first, u8 second, u8 duration) {

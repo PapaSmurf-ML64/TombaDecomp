@@ -5,7 +5,169 @@ extern SAnimSet D_80118CE0[];
 extern SAnimSet D_80118CEC[];
 extern u8 D_8009C182, D_8009C349, D_8009C4A7;
 
-INCLUDE_ASM("asm/overlays/x17/nonmatchings/x17_event", func_80116068);
+extern u8 D_8009C159;
+extern u32 D_1F8002D4[];
+extern void *D_8011B4E0;
+extern void *D_8011B4E8;
+extern void *D_8011B4EC;
+extern void *D_8011B4F0;
+extern void *D_8011B4F4[];
+extern void *D_8011B4FC;
+extern void *D_8011B500;
+extern void *D_8011B504[];
+extern void *D_8011B508;
+extern void *D_8011B50C[];
+extern void *D_8011B514;
+extern void *D_8011B518;
+extern void *D_8011B51C[];
+extern void *D_8011B524;
+extern void *D_8011B528;
+extern void *D_8011B52C;
+extern void *D_8011B530;
+
+/* Scalar halfword stores keep the layer and depth before the priority. */
+static inline void setSpriteDepth(Obj *obj, s16 layer, s16 depth, s8 priority) {
+    obj->unkD = 1;
+    *(s16 *)((u8 *)obj + 0x1E) = layer;
+    *(s16 *)((u8 *)obj + 0x1A) = depth;
+    obj->unkF = priority;
+}
+
+/* Set up a scenery sprite by subtype and update its camera-relative position. */
+void func_80116068(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        obj->unk5 = 0;
+        obj->unk2E = 1;
+        obj->unk4++;
+        obj->unk8 = GetClut(128, 511);
+        obj->unkA = 7;
+        obj->unk30 = obj->x.h.i;
+        obj->unk34 = obj->y.h.i;
+        switch (obj->unk3) {
+        case 0:
+            setSpriteDepth(obj, 6, 200, 2);
+            if (D_8009C33E) {
+                obj->unk24 = D_8011B4E8;
+            } else {
+                obj->unk24 = D_8011B4E0;
+            }
+            break;
+        case 1:
+            setSpriteDepth(obj, 6, 200, 2);
+            obj->unk24 = D_8011B4EC;
+            break;
+        case 2:
+            setSpriteDepth(obj, 8, 200, 2);
+            obj->unk24 = D_8011B4F0;
+            break;
+        case 3:
+            setSpriteDepth(obj, 2, 200, 2);
+            obj->unk24 = D_8011B4F4[obj->unkC];
+            break;
+        case 4:
+            obj->unkD = 1;
+            obj->unk1E = 2;
+            obj->unkF = 2;
+            obj->z.h.i = 200;
+            obj->unk24 = D_8011B4FC;
+            break;
+        case 5:
+            obj->unkD = 1;
+            obj->unk1E = 4;
+            obj->unkF = 2;
+            obj->z.h.i = 200;
+            obj->unk24 = D_8011B500;
+            break;
+        case 6:
+            setSpriteDepth(obj, 4, 200, 2);
+            obj->unk24 = D_8011B504[obj->unkC];
+            break;
+        case 7:
+            setSpriteDepth(obj, 4, 200, 2);
+            obj->unk24 = D_8011B50C[obj->unkC];
+            break;
+        case 8:
+            obj->unkD = 1;
+            obj->unk1E = 6;
+            obj->unkF = -10;
+            obj->z.h.i = 100;
+            obj->unk24 = D_8011B514;
+            break;
+        case 9:
+            setSpriteDepth(obj, 6, 100, -10);
+            obj->unk24 = D_8011B518;
+            break;
+        case 10:
+            setSpriteDepth(obj, 6, 200, 2);
+            obj->unk24 = D_8011B51C[obj->unkC];
+            break;
+        case 11:
+            obj->unkD = 1;
+            obj->unk1E = 6;
+            obj->unkF = 2;
+            obj->z.h.i = 200;
+            obj->unk24 = D_8011B528;
+            break;
+        case 12:
+            obj->unkD = 1;
+            obj->unk1E = 6;
+            obj->unkF = 2;
+            obj->z.h.i = 300;
+            obj->unk24 = D_8011B52C;
+            break;
+        case 13:
+            obj->unkD = 1;
+            obj->unk1E = 6;
+            obj->unkF = 2;
+            obj->z.h.i = 200;
+            obj->unk24 = D_8011B530;
+            break;
+        }
+        obj->unk3C = D_1F8002D4[0];
+        func_800229FC(obj);
+        break;
+    case 1:
+        obj->unk1 = 1;
+        /* Scalar stores keep each coordinate update with its camera load. */
+        *(s16 *)((u8 *)obj + 0x12) = obj->unk30 - D_1F800176;
+        *(s16 *)((u8 *)obj + 0x16) = obj->unk34 - D_1F800186;
+        func_80018C40(obj);
+        if (D_8009BCCA == 5) {
+            switch (obj->unk5) {
+            case 0:
+                if (D_8009C159 == 0xFF) {
+                    switch (obj->unk3) {
+                    case 6:
+                        obj->unk24 = D_8011B508;
+                        func_800229FC(obj);
+                        break;
+                    case 10:
+                        obj->unk24 = D_8011B524;
+                        func_800229FC(obj);
+                        break;
+                    }
+                    obj->unk5++;
+                }
+                break;
+            case 1:
+                func_80022A50(obj);
+                break;
+            }
+        } else {
+            func_80022A50(obj);
+        }
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 /* Select the object's animation and set its starting frame. */
 inline void func_80116520(Obj *obj, u16 animation, s16 frame) {

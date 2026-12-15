@@ -161,7 +161,6 @@ void func_8001C104(void) {
 
 void func_8001D6C0(void);
 void func_8001DFD4(void);
-void func_8001F6D4(void);
 
 /* Select the primitive buffer and run the frame updates for the loaded info overlay. */
 static inline void run_info_frame(s32 overlay) {

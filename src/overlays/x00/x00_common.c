@@ -2056,7 +2056,6 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8011032C);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801104BC);
 
-extern u16 D_8009C978;
 extern u8 D_8009C980;
 
 /* NONMATCHING notes: original copies o into a1 and a2 and keeps speed in a0 (looks like an inlined helper); not reproduced. */
