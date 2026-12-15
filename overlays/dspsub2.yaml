@@ -34,6 +34,10 @@ segments:
     vram: 0x800E7388
     subsegments:
       - [0x0, rodata, header]
-      - [0x4, c, dspsub2]
+      - [0x100, .rodata, dspsub2]
+      - [0x16C, rodata, menu_data]
+      - [0x1B0, .rodata, dspsub2_display]
+      - [0x20C, c, dspsub2]
+      - [0x2954, c, dspsub2_display]
       - [0x4E0C, data, tail]
   - [0xEF58]

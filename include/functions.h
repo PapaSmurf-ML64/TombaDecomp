@@ -143,6 +143,7 @@ s32 func_80020264(s32 sound, s32, s32, s32);
 s32 func_80022C08(Obj *, s32);
 s32 func_80022D3C(Obj *, s32);
 void func_80022924(Obj *);
+Obj *func_80023928(u8 *entry);
 void func_800242AC(u8 *);
 void func_8002467C(u16 *);
 void func_80115AA8(u8 *);
