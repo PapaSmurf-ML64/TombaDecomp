@@ -1,0 +1,303 @@
+#include "common.h"
+#include "agentS_obj.h"
+#include "agentW3_info.h"
+
+/* Second source file of the info overlay: its rodata is the single jump
+ * table at 0x800E74F8, alone in its object. The text boundary is provisional:
+ * the file starts after func_800E92C0, at or before func_800EA7A8. */
+
+void func_800ED1D4(Obj *obj, u8 type);
+void func_800ED298(Obj *obj);
+void func_800E80C0(Obj *obj);
+void func_800EBAA8(Obj *obj, s32 x, s32 y, s32 angle);
+void func_800227A4(Obj *obj, s32 angle, s32 speed);
+void func_800E8BD0(Obj *obj);
+extern u16 LoadClut(void *clut, s32 x, s32 y);
+
+INCLUDE_ASM("asm/overlays/info/nonmatchings/info_800EA7A8", func_800EA7A8);
+
+INCLUDE_ASM("asm/overlays/info/nonmatchings/info_800EA7A8", func_800EAED4);
+
+/* Build ten rows of twelve map indices from the current scroll position. */
+void func_800EB180(Obj *obj) {
+    /* Read Y first, then reuse the signed coordinate for both axes. */
+    u32 rawY = *(volatile u32 *)&obj->unk34 >> 5;
+    s32 coord = (s16)(*(volatile u32 *)&obj->unk30 >> 5);
+    s16 y;
+    s16 start;
+    s16 out;
+    s16 row, cell;
+
+    if (coord > 0) {
+        coord--;
+    }
+    start = coord;
+    coord = (s16)rawY;
+    if (coord > 0) {
+        coord--;
+    }
+    y = coord;
+    out = 0;
+    for (row = 0; row < 10; row++) {
+        s16 *tiles;
+        cell = start + (y + row) * D_800A39D0.w4;
+        tiles = (s16 *)D_800B0680;
+        tiles[out++] = cell;
+        tiles[out++] = cell + 1;
+        tiles[out++] = cell + 2;
+        tiles[out++] = cell + 3;
+        tiles[out++] = cell + 4;
+        tiles[out++] = cell + 5;
+        tiles[out++] = cell + 6;
+        tiles[out++] = cell + 7;
+        tiles[out++] = cell + 8;
+        tiles[out++] = cell + 9;
+        tiles[out++] = cell + 10;
+        tiles[out++] = cell + 11;
+    }
+}
+
+extern u8 *D_800EDAE8;
+void func_800EA7A8(s32 layer, u8 *buf);
+
+/* Scroll the map, refresh both texture pages and select the brightness. */
+void func_800EB328(Obj *obj) {
+    s16 *x = &D_1F800176;
+    /* Keep the buffer live across each redraw and upload. */
+    register u8 *buf __asm__("s0");
+
+    /* Commit the scroll values before reloading the offsets. Use the scratchpad
+       address for the first Y read so GCC keeps the two reads separate. */
+    *(volatile s32 *)&obj->unk30 = *x + 161;
+    *(volatile s32 *)&obj->unk34 = *(s16 *)((u8 *)SCR + 0x17A) - 239;
+    obj->unk40->h.i = 31 - ((*(volatile u16 *)x + 160) & 31);
+    obj->y.h.i = 31 - ((D_1F80017A[0] - 240) & 31);
+    func_800EB180(obj);
+
+    buf = D_800EDAE8;
+    func_800EA7A8(0, buf);
+    func_8001745C(buf, 768, 0, 128, 256);
+    DrawSync(0);
+    buf = D_800EDAE8;
+    func_800EA7A8(1, buf);
+    func_8001745C(buf, 896, 0, 64, 256);
+    switch (D_800A5403) {
+    case 0:
+        obj->unk6B = 0;
+        break;
+    case 1:
+        obj->unk6B = 128;
+        break;
+    default:
+        obj->unk6B = 255;
+        break;
+    }
+}
+
+/* Map screen task (same as info2 func_800ECB64). */
+void func_800EB450(Obj *obj) {
+    u8 state = obj->unk4;
+    s16 v;
+
+    switch (state) {
+    case 0:
+        func_800EA694();
+        obj->unkA = 3;
+        if (GetGraphType() == 1 || GetGraphType() == 2) {
+            v = 0x20C;
+        } else {
+            v = 0x8C;
+        }
+        obj->unk1E = v;
+        obj->unk8 = 0x7F88;
+        obj->unk30 = 0x20;
+        obj->unk34 = 0x20;
+        obj->unkF = 0;
+        obj->unk40->h.i = 0;
+        ((s16 *)&obj->y)[1] = 0;
+        func_800EB180(obj);
+        obj->unk6B = 0x80;
+        obj->unk4++;
+        break;
+    case 1:
+        func_800EB328(obj);
+        obj->unk1 = 1;
+        func_80018D40(obj);
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_800188D0(obj);
+        break;
+    }
+}
+
+/* Separate overlapping objects and stop the search on a facing contact. */
+void func_800EB574(Obj *player, Obj *obj) {
+    u16 offset;
+    s16 dx, dy, x, y, width, height;
+
+    dx = player->x.h.i - obj->x.h.i;
+    x = obj->unk6C + player->unk6C;
+    if ((u16)(dx + x) > obj->unk6E + player->unk6E) {
+        return;
+    }
+    if (obj->unk9C == 1) {
+        dy = player->y.h.i - obj->y.h.i;
+        y = obj->unk70 + player->unk70 + 8;
+        offset = dy + y;
+        if (offset > player->unk72 + obj->unk72 + 16) {
+            return;
+        }
+    } else {
+        dy = player->y.h.i - obj->y.h.i;
+        y = obj->unk70 + player->unk70;
+        offset = dy + y;
+        if (offset > player->unk72 + obj->unk72) {
+            return;
+        }
+    }
+    width = x;
+    if (dx < 0) {
+        dx = -dx;
+        x = -x;
+    } else {
+        x = width = (obj->unk6E - obj->unk6C) + (player->unk6E - player->unk6C);
+    }
+    height = y;
+    if (dy < 0) {
+        dy = -dy;
+        y = -y;
+    } else {
+        y = height = (obj->unk72 - obj->unk70) + (player->unk72 - player->unk70);
+    }
+    if (obj->unk9C == 1 || width - dx < height - dy) {
+        player->x.h.i = obj->x.h.i + x;
+        if (x < 0) {
+            player->unk69 = 1;
+            obj->unk69 = 3;
+        } else {
+            player->unk69 = 3;
+            obj->unk69 = 1;
+        }
+    } else if (y <= 0) {
+        player->y.h.i = obj->y.h.i + y;
+        player->y.h.frac = 0;
+        player->unk69 = 4;
+        obj->unk69 = 2;
+    } else {
+        player->y.h.i = obj->y.h.i + y;
+        player->y.h.frac = 0;
+        player->unk69 = 2;
+        obj->unk69 = 4;
+    }
+    if (!(obj->unk0 & 2) && player->unkAC == 1 &&
+        (obj->unk2 != 0x25 || !D_8009C3CC[obj->unkC]) &&
+        player->unk69 == ((player->unk2E & 7) >> 1) + 1) {
+        player->unkAC = 2;
+        obj->unk68 = 1;
+        player->unk90 = obj;
+        D_1F80019E = 0;
+    }
+}
+
+extern u8 D_1F8001A5, D_800A5401;
+extern s16 *D_800A53BC;
+extern s16 D_800EDADC[][4];
+extern Obj **D_1F80021C;
+extern s16 D_1F800246;
+
+/* Refresh area bounds and test the player against qualifying active objects. */
+void func_800EB804(void) {
+    if (D_1F8001A5 == 0) {
+        s16 *bounds = D_800EDADC[D_800A53BC[1]];
+        Obj *player = &D_800A5398;
+
+        D_800A5404 = *bounds++;
+        D_800A5406 = *bounds++;
+        D_800A5408 = *bounds++;
+        D_800A540A = *bounds;
+        if (D_8009BCAA == 0) {
+            s32 state = player->unk0;
+            Obj **slot;
+
+            if (state >= 4 || state == 0 || D_8009BCA2 == 0) {
+                return;
+            }
+            slot = D_1F80021C;
+
+            D_800A5401 = 0;
+            D_1F80019E = D_1F800246;
+            while (D_1F80019E != 0) {
+                Obj *obj = *slot;
+
+                D_1F80019E--;
+                slot++;
+                if (obj->unk0 & 1) {
+                    switch (obj->unk2) {
+                    case 0x19:
+                    case 0x25:
+                    case 0x26:
+                        func_800EB574(player, obj);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+}
+
+/* Push the object outside its eight-pixel cell along the selected axis. */
+void func_800EB978(Obj *obj, s16 x, s16 y, s16 flags) {
+    s16 nextX = x;
+    s16 nextY = y;
+    s16 dx = x & 7;
+    s16 dy = y & 7;
+    s16 quadrant = dx >= 4;
+
+    if (dy >= 4) {
+        quadrant |= 2;
+    }
+    /* Narrow the adjusted coordinates before subtracting the cell offsets. */
+    switch (quadrant) {
+    case 0:
+        if (!(flags & 2)) {
+            nextY = (s16)(y - 1) - dy;
+            obj->y.h.i = (s16)(obj->y.h.i - 1) - dy;
+        } else {
+            nextX = (s16)(x - 1) - dx;
+            obj->x.h.i = (s16)(obj->x.h.i - 1) - dx;
+        }
+        break;
+    case 1:
+        if (!(flags & 2)) {
+            nextY = (s16)(y - 1) - dy;
+            obj->y.h.i = (s16)(obj->y.h.i - 1) - dy;
+        } else {
+            nextX = (s16)(x + 8) - dx;
+            obj->x.h.i = (s16)(obj->x.h.i + 8) - dx;
+        }
+        break;
+    case 2:
+        if (!(flags & 2)) {
+            nextY = (s16)(y + 8) - dy;
+            obj->y.h.i = (s16)(obj->y.h.i + 8) - dy;
+        } else {
+            nextX = (s16)(x - 1) - dx;
+            obj->x.h.i = (s16)(obj->x.h.i - 1) - dx;
+        }
+        break;
+    case 3:
+        if (!(flags & 2)) {
+            nextY = (s16)(y + 8) - dy;
+            obj->y.h.i = (s16)(obj->y.h.i + 8) - dy;
+        } else {
+            nextX = (s16)(x + 8) - dx;
+            obj->x.h.i = (s16)(obj->x.h.i + 8) - dx;
+        }
+        break;
+    }
+    D_1F800070 = nextX;
+    D_1F800074 = nextY;
+}

@@ -3,6 +3,16 @@
 Loads at 0x800E7388. Support overlay with info/event objects (sign posts,
 event triggers); shares `Obj` (include/obj.h) with info2.
 
+## Source files
+Three source files, each owning its jump tables (rodata), as the 8-byte
+alignment of the tables shows:
+`info.c` (rodata 0x800E738C, tables up to `jtbl_800E74E4`),
+`info_800EA7A8.c` (rodata 0x800E74F8, the single table `jtbl_800E74F8`) and
+`info_800EBAA8.c` (rodata 0x800E750C, `jtbl_800E750C` onward). The rodata
+boundaries are certain; the text boundaries are provisional: the second file
+starts after `func_800E92C0`, at or before `func_800EA7A8`, and the third
+after `func_800EA7A8`, at or before `func_800EBAA8`.
+
 ## Header
 `0x800E7388`: id word followed by `jtbl_800E738C` (switch table of the first
 state machine). More jump tables (jtbl_800E73C4, jtbl_800E74C4,
