@@ -3,7 +3,116 @@
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_80116A00);
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_8011712C);
+extern s16 D_8009C34A;
+extern void *D_8012216C[], *D_8012219C[], *D_801221AC[];
+
+/* Display a timed glyph, selecting a digit or separator for the race clock. */
+void func_8011712C(Obj *obj) {
+    s16 frames;
+    s16 digit;
+
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unk2E = 1;
+        obj->unkA = 7;
+        obj->unkD = 0;
+        obj->unk1E = 7;
+        obj->unkF = 0;
+        obj->unk3C = D_1F8002D4[0];
+        switch (obj->unk3) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+            obj->unk20 = 50;
+            break;
+        case 5:
+            obj->unk24 = D_8012219C[obj->unkC];
+            func_800229FC(obj);
+            obj->unk20 = 120;
+            break;
+        case 6:
+            obj->unk24 = D_801221AC[obj->unkC];
+            func_800229FC(obj);
+            /* Fall through. */
+        case 4:
+            obj->unk20 = 120;
+            break;
+        }
+        break;
+    case 1:
+        switch (obj->unk3) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+            if (--obj->unk20 == 0) {
+                obj->unk4++;
+            }
+            obj->unk24 = D_8012216C[obj->unkC];
+            func_800229FC(obj);
+            break;
+        case 4:
+            frames = D_8009C34A;
+            /* The spawn list for group 4 supplies only 0-4 and 10-11. */
+            switch (obj->unkC) {
+            case 0:
+                digit = frames / 3600;
+                digit %= 10;
+                break;
+            case 1:
+                digit = frames / 60;
+                digit %= 60;
+                digit /= 10;
+                digit %= 10;
+                break;
+            case 2:
+                digit = frames / 60;
+                digit %= 60;
+                digit %= 10;
+                break;
+            case 3:
+                digit = frames % 60;
+                digit = digit * 100 / 60;
+                digit /= 10;
+                digit %= 10;
+                break;
+            case 4:
+                digit = frames % 60;
+                digit = digit * 100 / 60;
+                digit %= 10;
+                break;
+            case 10:
+            case 11:
+                digit = obj->unkC;
+                break;
+            }
+            obj->unk24 = D_8012216C[digit];
+            if (--obj->unk20 == 0) {
+                obj->unk4++;
+            }
+            func_800229FC(obj);
+            break;
+        case 5:
+        case 6:
+            if (--obj->unk20 == 0) {
+                obj->unk4++;
+            }
+            break;
+        }
+        func_80022A50(obj);
+        obj->unk1 = 1;
+        func_80018C40(obj);
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 typedef struct {
     s16 variant, x, y, pad;
@@ -232,11 +341,242 @@ void func_80117B60(Obj *obj) {
     }
 }
 
-/* NONMATCHING: height comparison register, 2/301 words differ. */
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_80117FBC);
+extern Obj *D_8009BCB8;
+extern X06Point D_8011E73C[], D_8011F1E4[];
+extern void *D_80121D50[], *D_80121D78[];
 
-/* NONMATCHING: height comparison register, 2/375 words differ. */
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_80118470);
+void func_80117840(Obj *obj);
+
+static inline void selectPath(Obj *obj) {
+    X06Path *path = (X06Path *)&obj->unkB4;
+
+    switch (path->unk14) {
+    case 0:
+        if (obj->unk2C < 64) {
+            if (obj->unk2C >= 62 && (D_8009C9D8[0] & 0x10)) {
+                *(X06Point **)obj->padA8 = D_8011F1E4;
+                obj->unk2C -= 62;
+                path->unk14 = 2;
+            }
+        } else {
+            path->unk14 = 1;
+        }
+        break;
+    case 1:
+        if ((u32)(obj->unk2C - 114) < 18) {
+            path->unk18 = 1;
+        } else {
+            path->unk18 = 0;
+        }
+        break;
+    case 2:
+        if ((u32)(obj->unk2C - 53) < 25) {
+            path->unk18 = 1;
+        } else {
+            path->unk18 = 0;
+        }
+        if (obj->unk2C == 119) {
+            *(X06Point **)obj->padA8 = D_8011E73C;
+            obj->unk2C = 170;
+            path->unk14 = 1;
+        }
+        break;
+    }
+}
+
+static inline void positionOnPath(Obj *obj) {
+    X06Path *path = (X06Path *)&obj->unkB4;
+    X06Point *point = *(X06Point **)obj->padA8;
+
+    point += obj->unk2C;
+    if (path->length > 0) {
+        obj->unk34 = path->progress * obj->unk76 / path->length;
+        obj->unk34 = obj->unk34 + point->y - 32;
+    } else {
+        obj->unk34 = point->y - 32;
+    }
+    obj->unk38 = (rsin(path->heading) * path->progress) >> 20;
+    obj->unk30 = (rcos(path->heading) * path->progress) >> 20;
+    obj->x.h.i = point->x + obj->unk30;
+    obj->z.h.i = point->z + obj->unk38;
+}
+
+static inline s32 landOnPath(Obj *obj) {
+    s32 mode = obj->unk7A & 3;
+    u16 oldY = obj->y.h.i;
+    X06Path *path = (X06Path *)&obj->unkB4;
+    s32 limit;
+    /* Keep the landing flag separate from the height calculation. */
+    register s32 landed asm("a0");
+
+    switch (mode) {
+    case 0:
+        obj->unk74 = 0;
+        break;
+    case 1:
+        obj->unk74 = func_80022570() & 3;
+        if (path->speed == 0) {
+            obj->unk74 = 2;
+        }
+        break;
+    case 2:
+        obj->unk74 = (func_80022570() & 3) + 2;
+        if (path->speed != 0) {
+            break;
+        }
+        /* Fall through. */
+    case 3:
+        obj->unk74 = 4;
+        break;
+    }
+
+    landed = 0;
+    {
+        s32 base = obj->unk34;
+        u16 step = obj->unk74;
+        limit = step + base;
+    }
+    if ((s16)limit <= (s16)oldY) {
+        landed = 1;
+        obj->unk69 = 1;
+        obj->y.h.i += limit - oldY;
+    } else {
+        obj->unk69 = 0;
+    }
+    return landed;
+}
+
+static inline void applyJumpGravity(Obj *obj) {
+    obj->unk7C -= 16;
+    if (obj->unk7C < 0) {
+        obj->unk7C = 0;
+    }
+    obj->unk82 += 64;
+}
+
+static inline void clampJumpHeight(Obj *obj) {
+    s16 height;
+
+    obj->y.w += obj->unk82 * 256;
+    height = obj->y.h.i;
+    if (height >= obj->unk34) {
+        obj->y.h.i += obj->unk34 - height;
+    }
+}
+
+/* Follow the path during a jump and restore the linked animation on landing. */
+void func_80117FBC(Obj *obj) {
+    Obj *linked = D_8009BCB8;
+
+    func_80117B60(obj);
+    selectPath(obj);
+    func_80117840(obj);
+    positionOnPath(obj);
+    switch (obj->unk6) {
+    case 0:
+        obj->unk6++;
+        obj->unk9C = 0;
+        break;
+    case 1:
+        obj->unk9C = 1;
+        applyJumpGravity(obj);
+        if (obj->unk82 > 0) {
+            obj->unk82 = 0;
+            obj->unk9C = 2;
+            obj->unk6++;
+            linked->unk24 = D_80121D78[0];
+            func_800229FC(linked);
+        }
+        clampJumpHeight(obj);
+        break;
+    case 2:
+        applyJumpGravity(obj);
+        if (obj->unk82 > 0x600) {
+            obj->unk82 = 0x600;
+        }
+        obj->y.w += obj->unk82 * 256;
+        if (landOnPath(obj)) {
+            func_80028A74(0, 0, 128, 5);
+            linked->unk24 = D_80121D50[0];
+            func_800229FC(linked);
+            obj->unk5 = 1;
+            obj->unk6 = 0;
+            obj->unk9C = 0;
+        }
+        break;
+    }
+}
+
+extern void *D_80121D7C[], *D_80121D80[];
+
+/* Follow the jump path, then delay restoring the linked animation. */
+void func_80118470(Obj *obj) {
+    X06Path *path = (X06Path *)&obj->unkB4;
+    Obj *linked = D_8009BCB8;
+
+    selectPath(obj);
+    func_80117840(obj);
+    positionOnPath(obj);
+    switch (obj->unk6) {
+    case 0:
+        func_80028A74(0, 1, 80, 60);
+        obj->unk82 = -512;
+        path->speed -= path->speed >> 2;
+        if (path->speed < 0) {
+            path->speed = 0;
+        } else {
+            obj->unk82 -= path->speed >> 2;
+        }
+        obj->unk6++;
+        linked->unk24 = D_80121D7C[0];
+        func_800229FC(linked);
+        break;
+    case 1:
+        applyJumpGravity(obj);
+        if (obj->unk82 > 0) {
+            obj->unk82 = 0;
+            obj->unk9C = 2;
+            obj->unk6++;
+        }
+        clampJumpHeight(obj);
+        break;
+    case 2:
+        applyJumpGravity(obj);
+        if (obj->unk82 > 0x600) {
+            obj->unk82 = 0x600;
+        }
+        obj->y.w += obj->unk82 * 256;
+        if (landOnPath(obj)) {
+            func_80028A74(0, 0, 160, 5);
+            obj->unk6++;
+            linked->unk24 = D_80121D80[0];
+            func_800229FC(linked);
+            obj->unk20 = 12;
+            obj->unk9C = 0;
+        }
+        break;
+    case 3:
+        if (path->speed > 256) {
+            path->speed -= 8;
+        }
+        if (--obj->unk20 == -1) {
+            linked->unk24 = D_80121D50[0];
+            func_800229FC(linked);
+            obj->unk5 = 1;
+            obj->unk6 = 0;
+        }
+        func_801179BC(obj);
+        if (obj->unk69) {
+            obj->unk7C = path->speed >> 1;
+        } else {
+            obj->unk7C -= 16;
+            if (obj->unk7C < 0) {
+                obj->unk7C = 0;
+            }
+        }
+        break;
+    }
+}
 
 /* Reduce speed by the angle difference and set the upward velocity. */
 void func_80118A4C(Obj *obj) {
@@ -322,7 +662,6 @@ void func_80119A8C(Obj *obj) {
     }
 }
 
-extern Obj *D_8009BCB8;
 extern void *D_80121D4C[];
 void func_80118C40(Obj *obj);
 void func_8011A2D4(Obj *obj);
@@ -1204,8 +1543,6 @@ void func_8011C500(Obj *obj) {
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_8011C824);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_8011CF38);
-
-extern s16 D_8009C34A;
 
 /* Classify the current value against the three thresholds. */
 s32 func_8011D6A8(void) {

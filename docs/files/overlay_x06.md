@@ -13,9 +13,12 @@ The local code begins at `func_8011545C`, which `func_80115708` calls twice. Its
 | `func_801160A0` | Reserve a score display slot and lay out the digits and trailing element. | matched |
 | `func_80116498` | Animate an offset from the parent and copy the position to the player and camera. | matched |
 | `func_801167B8` | Set a subtype palette and draw the animation relative to the camera. | matched |
+| `func_8011712C` | Display a timed glyph or a clock digit and release it after the countdown. | matched |
 | `func_80117654` | Spawn type 0x56 objects from a list of position offsets. | matched |
 | `func_801179BC` | Select the motion offset and apply falling or oscillating motion. | matched |
 | `func_80117B60` | Apply the path speed command or adjust speed and rotation from held buttons. | matched |
+| `func_80117FBC` | Follow the path through a jump and restore the linked animation at landing. | matched |
+| `func_80118470` | Follow a jump and delay the animation change after landing. | matched |
 | `func_80118A4C` | Adjust speed from the angle difference and set the vertical velocity. | matched |
 | `func_80119A8C` | Trigger model transitions from the parent state and oscillate while unpaused. | matched |
 | `func_80119BCC` | Initialize and update a linked model and its child transforms. | matched |
@@ -41,17 +44,22 @@ The local code begins at `func_8011545C`, which `func_80115708` calls twice. Its
 | `func_8011DF14` | Test camera-relative bounds and submit visible objects by draw type. | matched |
 | `func_8011E068` | Animate the object, then spin through an arc and release it offscreen. | matched |
 
-All other functions remain in assembly. Seven attempts still differ.
+All other functions remain in assembly. Five attempts still differ.
 
 | Function | Words different | Remaining issue |
 |---|---|---|
 | `func_8011545C` | 16/82 | The acceleration store merges with the speed clamp |
 | `func_80117740` | 8/64 | The compiler uses one base for both path points |
 | `func_80117840` | 8/95 | The backward path update also shares the point base |
-| `func_80117FBC` | 2/301 | Register for the height comparison in substate 1 |
-| `func_80118470` | 2/375 | Same height comparison as `func_80117FBC` |
 | `func_8011B084` | 285/481 | Current time digit arithmetic and register spills |
 | `func_8011B7F0` | 228/478 | Threshold time digit arithmetic and register spills |
+
+## Clock glyphs
+
+The group 4 spawn list in `D_8011E710` supplies exactly the selectors that
+assign a glyph in `func_8011712C`. Selectors 0 through 4 extract minutes,
+seconds and hundredths from a 60 Hz counter. Selectors 10 and 11 select
+their glyphs directly.
 
 ## Path jumps
 
