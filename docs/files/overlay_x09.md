@@ -88,6 +88,9 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_8011A268` | Spawn a child at the signed offset selected by the table index. | matched |
 | `func_801217F0` | Pick the next timed action based on camera range and the progress flag. | matched |
 | `func_8011907C` | Advance past completed path segments and calculate the active segment angles. | matched. Proposed name: `x09_PathAdvance`. |
+| `func_801155C8` | Area 0 update: wait for the flag, start the area, then run the subtype handler and the camera-position triggers. | matched |
+| `func_80115F20` | Set the camera offsets once, then rotate the view and set the camera translation (area 6). | matched |
+| `func_801168EC` | Link the child chain to this object, then update its motion and rotation while active. | matched |
 | `func_80116120` | Select the object update for area 0, areas 1 through 5 or area 6. | matched |
 | `func_80116B48` | Accumulate rotation and reverse the acceleration at both velocity limits. | matched |
 | `func_801192AC` | Move the object and player along the path by mode, then turn the object and the `D_800A38B8` angles toward the path angles. | matched |
