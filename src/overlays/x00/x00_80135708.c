@@ -12,8 +12,6 @@ inline void func_80135DD0(Obj *obj) {
     obj->unk4 = 3;
 }
 
-extern u8 D_8009C111;
-
 /* Spawn a type-0x14 object at the position selected by progress flags. */
 void func_80135DDC(Obj *obj) {
     u8 *state = (u8 *)obj + 0x1C;
@@ -65,7 +63,33 @@ void func_80135DDC(Obj *obj) {
     obj->unk4 = 1;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80135708", func_80135F04);
+/* Check the player against the active target and latch the interaction. */
+s16 func_80135F04(Obj *obj) {
+    Obj *target = *(Obj **)&obj->unk20;
+    s16 ready = 0;
+
+    if (target->y.h.i < -500) {
+        if (D_800A53AE == -739 && D_800A53D8[1] >= 3065) {
+            if (*(u16 *)&obj->unk1C) {
+                ready = 1;
+            } else if (D_8009C618 == 1 && (D_1F8001FC & D_1F8003C4)) {
+                D_800A5458 = 0;
+                *(u16 *)&obj->unk1C = 1;
+                ready = 1;
+            }
+        }
+    } else if (D_800A539C != 5 && D_800A53AE >= -299 &&
+               (u16)(D_800A53D8[1] - 2586) < 40) {
+        if (*(u16 *)&obj->unk1C) {
+            ready = 1;
+        } else if (D_8009C618 == 1 && (D_1F8001FC & D_1F8003C4)) {
+            D_800A5458 = 0;
+            *(u16 *)&obj->unk1C = 1;
+            ready = 1;
+        }
+    }
+    return ready;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80135708", func_80136024);
 
@@ -110,7 +134,75 @@ inline void func_801366BC(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80135708", func_8013679C);
+/* Count available event triggers and remember the type-0x15 target. */
+s16 func_8013679C(Obj *obj) {
+    s16 ready = 0;
+    Obj **target = (Obj **)&obj->unk1C;
+
+    if (D_8009BCCA == 0) {
+        if (D_8009C1B2 != 255) {
+            if (D_800A53AE < -290 && D_800A5398.unk69 &&
+                (u16)(D_800A53D8[1] - 328) < 16 && D_8009C618 == 1 &&
+                (D_1F8001FC & D_1F8003C4) && !D_8009BCA8) {
+                D_800A5458 = 1;
+                D_8009BCAA = 0;
+                *(s16 *)&obj->unk24 = 1;
+                ready++;
+            }
+            if (D_8009C40C[3]) {
+                if (!D_8009C225) {
+                    if (D_800A53AE < -272) {
+                        if (D_800A5444 == 3) {
+                            if (D_800A547C->unk2 == 0x15) {
+                                ready++;
+                                D_8009BCAA = 0;
+                                D_800A5458 = 0;
+                                *target = D_800A547C;
+                                *(s16 *)&obj->unk24 = 0;
+                            }
+                        } else if (D_8009BCA8 && D_8009BCA9 == 3) {
+                            ready++;
+                            D_8009BCAA = 1;
+                            D_800A5458 = 1;
+                            *(s16 *)&obj->unk24 = 0;
+                        }
+                    }
+                } else if (D_800A53AE < -272 && D_800A53D8[1] < 380 && D_800A5398.unk69) {
+                    /* Keep a single address for both writes to the event flag. */
+                    u8 *active = &D_8009BCAA;
+
+                    ready++;
+                    *active = 0;
+                    D_800A5458 = 0;
+                    *(s16 *)&obj->unk24 = 0;
+                    if (D_8009BCA8 && D_8009BCA9 == 3) {
+                        *active = 1;
+                        D_800A5458 = 1;
+                        *(s16 *)&obj->unk24 = 0;
+                    }
+                }
+            } else if (!D_8009C225) {
+                if (D_800A53AE < -272 && D_800A5444 == 3 && D_800A547C->unk2 == 0x15) {
+                    ready++;
+                    D_8009BCAA = 0;
+                    D_800A5458 = 0;
+                    *target = D_800A547C;
+                    *(s16 *)&obj->unk24 = 0;
+                }
+            } else if (D_800A53AE < -272 && D_800A53D8[1] < 380 && D_800A5398.unk69) {
+                ready++;
+                D_8009BCAA = 0;
+                D_800A5458 = 0;
+                *(s16 *)&obj->unk24 = 0;
+            }
+        } else {
+            if (D_8009C375) ready++;
+            if (!(D_8009BCEC & 0x40) || D_8009C363) ready++;
+            if (!ready) obj->unk4 = 2;
+        }
+    }
+    return ready;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80135708", func_80136AFC);
 
@@ -142,7 +234,6 @@ void func_80137298(Obj *obj) {
     }
 }
 
-s16 func_80135F04(Obj *obj);
 void func_80136024(Obj *obj);
 
 /* Initialize the task, run the update when ready, or finish and release it. */
@@ -165,7 +256,6 @@ void func_8013734C(Obj *obj) {
     }
 }
 
-s16 func_8013679C(Obj *obj);
 void func_80136AFC(Obj *obj);
 
 /* Spawn the target, run the event when ready, or finish and release the task. */
@@ -188,4 +278,71 @@ void func_801373FC(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80135708", func_8013755C);
+extern u8 D_8009C36D;
+void func_8011A800(Obj *obj);
+
+/* Trigger two delayed type-0x59 spawns and release the event task. */
+void func_8013755C(Obj *obj) {
+    Obj *child;
+    u8 *progress;
+
+    switch (obj->unk3) {
+    case 0:
+        progress = &D_8009C36D;
+        switch (*progress) {
+        case 0:
+            switch (obj->unk5) {
+            case 0:
+                if (D_800A5436 == 3) {
+                    obj->unk5++;
+                    obj->unk8 = 15;
+                }
+                break;
+            case 1:
+                if (--obj->unk8 == 0) {
+                    obj->unk5 = 0;
+                    if (!*progress) *progress = 1;
+                    D_8009BCA7 = 1;
+                    D_8009BCA6 = 1;
+                    child = func_800183E4();
+                    if (child) {
+                        child->unk0 = 2;
+                        child->unk2 = 0x59;
+                    }
+                }
+                break;
+            }
+            break;
+        case 1:
+            switch (obj->unk5) {
+            case 0:
+                if (D_800A5436 == 3 && (s16)D_800A544A == 4) {
+                    obj->unk8 = 15;
+                    obj->unk5++;
+                }
+                break;
+            case 1:
+                if (--obj->unk8 == 0) {
+                    obj->unk5 = 0;
+                    *progress = 2;
+                    D_8009BCA7 = 1;
+                    D_8009BCA6 = 1;
+                    child = func_800183E4();
+                    if (child) {
+                        child->unk0 = 2;
+                        child->unk2 = 0x59;
+                    }
+                }
+                break;
+            }
+            break;
+        case 2:
+            func_8001891C((s32 *)obj);
+            break;
+        }
+        break;
+    case 1:
+        func_8011A800(obj);
+        break;
+    }
+}

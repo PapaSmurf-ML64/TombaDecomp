@@ -6,6 +6,27 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_8012D124` | Patrol within horizontal limits, turn on contact and alternate action choices. |
+| `func_8012D6C8` | Turn toward the player and accelerate diagonally until blocked or timed out. |
+| `func_8012DA00` | Rotate toward a random heading and back while spawning two types of children. |
+| `func_8012DE7C` | Follow a jump arc, rise after landing and hover before resuming. |
+| `func_8012E28C` | Reverse vertical movement and follow the player's facing while hovering. |
+| `func_8012E874` | Dispatch the patrol variants and restore the original position after a delay. |
+| `func_80117134` | Select visible model columns and update area-specific graphics. |
+| `func_801162C4` | Interpolate the vertical limit along each area's horizontal profile. |
+| `func_801167E4` | Run area callbacks and manage exits and player transitions. |
+| `func_8012B35C` | Choose dialogue for trigger 41 and run its movement and player release sequence. |
+| `func_8012BCCC` | Move the player with the falling actor and pause after landing. |
+| `func_8012BF60` | Face the player on contact and wait for message 5 to finish. |
+| `func_8012C110` | Advance on event state 3 or show message 6 and release the player. |
+| `func_80129EAC` | Face the player, choose dialogue and run the jump sequence for event 0x7D. |
+| `func_8012A9BC` | Select a dialogue route, move the jumping trigger and release the player. |
+| `func_8012B0AC` | Initialize trigger bounds and animation and retire completed triggers. |
+| `func_80129010` | Move the player onto the actor and run the timed departure sequence. |
+| `func_8012C5D0` | Initialize the actor and dispatch the current event phase. |
+| `func_8012C868` | Test vertical probes and horizontal movement limits. |
+| `func_8012CA90` | Choose a random delay near the camera and set the subtype bounds. |
+| `func_8012CDB8` | Patrol with vertical oscillation, spawn an effect and reset the bounds. |
 | `func_8012E584` | Start the falling animation and change the player mode on the second step. |
 | `func_8012E700` | Choose the subtype animation, accelerate vertically and spin according to facing. |
 | `func_8012ECF0` | Move a sprite relative to its parent using angular offsets and a subtype speed. |

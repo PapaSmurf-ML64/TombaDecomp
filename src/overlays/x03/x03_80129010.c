@@ -1,10 +1,303 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_80129010", func_80129010);
-
 extern SBoxAttr D_80135108[];
-extern u8 D_8009C12F, D_800A53A7;
+extern u8 D_8009C12F;
+
+/* The continuation phase occupies two bytes in this actor. */
+#define NEXT_PHASE(obj) (*(u16 *)((u8 *)(obj) + 0xC2))
+
+static inline void alignPlayer(Obj *obj) {
+    D_800A5398.unk40->h.i = obj->unk40->h.i;
+    D_800A5398.y.h.i = obj->y.h.i - 16;
+}
+
+static inline void startAnimation(Obj *obj, s32 index) {
+    obj->unk24 = D_80135108[obj->unk3].anims[index];
+    func_80022A24(obj, 0);
+}
+
+static inline void moveActor(Obj *obj) {
+    obj->unk40->w += obj->unk7C * 256;
+    obj->y.w += obj->unk7E * 256;
+}
+
+/* Move the player onto the actor and run the departure sequence. */
+void func_80129010(Obj *obj) {
+    /* Preserve the unused stack space in this event handler. */
+    u8 unused[16];
+    s16 *playerY;
+    s32 targetY;
+
+    func_80022A50(obj);
+    switch (obj->unk6) {
+    case 0:
+        D_800A5398.unk4 = 5;
+        D_800A5398.unk5 = 101;
+        D_800A5398.unk6 = 0;
+        D_800A5398.unk2E = 0;
+        D_800A5398.unk7E = -512;
+        D_800A5398.unk9C = 1;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        obj->unk6++;
+        break;
+    case 1:
+        if (D_8009C12F != 0xFF) {
+            func_800EDDDC(&D_800A5398, 20, 0);
+            obj->unk20 = 120;
+        } else {
+            func_800EDDDC(&D_800A5398, 20, 0);
+            obj->unk20 = 60;
+        }
+        obj->unk6 = 2;
+        break;
+    case 2:
+        if (--obj->unk20 <= 0) {
+            D_800A5398.unk80 = (obj->unk40->w - D_800A5398.unk40->w) >> 6;
+            /* Keep the player offset on the subtrahend. */
+            targetY = D_800A5398.y.w + 0x1600;
+            D_800A5398.unk82 = (obj->y.w - targetY) >> 6;
+            D_800A5398.unk7E = -0x480;
+            obj->unk20 = 64;
+            func_800EDEBC(&D_800A5398, 21);
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        D_800A5398.unk40->w += D_800A5398.unk80;
+        D_800A5398.y.w += D_800A5398.unk82;
+        D_800A5398.y.w += D_800A5398.unk7E * 256;
+        D_800A5398.unk7E += 32;
+        if (--obj->unk20 <= 0) {
+            func_800EDDDC(&D_800A5398, 13, 0);
+            alignPlayer(obj);
+            D_800A5398.unk7E = 0;
+            obj->unk6++;
+        }
+        break;
+    case 4:
+        /* Reuse the same coordinate address across both alignment stores. */
+        playerY = &D_800A5398.y.h.i;
+        *playerY = obj->y.h.i - 16;
+        D_800A5398.unk4 = 5;
+        D_800A5398.unk5 = 101;
+        D_800A5398.unk6 = 0;
+        D_800A5398.unk2E = 0;
+        D_8009BCA0.unk7 = 1;
+        D_8009BCA0.unkA = 1;
+        D_800A5398.unk40->h.i = obj->unk40->h.i;
+        *playerY = obj->y.h.i - 16;
+        func_800EDDDC(&D_800A5398, 13, 0);
+        obj->unk6 = 10;
+        break;
+    case 10:
+        obj->unk6 = 70;
+        break;
+    case 50:
+        func_8001E220(35, 0, 0);
+        obj->unk20 = 200;
+        obj->unk6 = 120;
+        NEXT_PHASE(obj) = 254;
+        break;
+    case 70:
+        obj->unk69 = 0;
+        if (D_8009C12F != 0xFF) {
+            obj->unk6 = 71;
+            startAnimation(obj, 1);
+        } else {
+            startAnimation(obj, 2);
+            obj->unk20 = 60;
+            obj->unk6 = 75;
+        }
+        break;
+    case 71:
+        obj->unk6++;
+        break;
+    case 72:
+        obj->unk6++;
+        break;
+    case 73:
+        startAnimation(obj, 0);
+        obj->unk20 = 100;
+        obj->unk6++;
+        break;
+    case 74:
+        if (--obj->unk20 == 0) {
+            startAnimation(obj, 2);
+            obj->unk20 = 60;
+            obj->unk6++;
+        }
+        break;
+    case 75:
+        if (--obj->unk20 == 0) {
+            startAnimation(obj, 3);
+            obj->unk20 = 60;
+            obj->unk6++;
+        }
+        break;
+    case 76:
+        if (--obj->unk20 == 0) {
+            startAnimation(obj, 3);
+            obj->unk20 = 30;
+            obj->unk6++;
+        }
+        break;
+    case 77:
+        if (--obj->unk20 == 0) {
+            startAnimation(obj, 3);
+            obj->unk20 = 30;
+            obj->unk6++;
+        }
+        break;
+    case 78:
+        if (--obj->unk20 == 0) {
+            startAnimation(obj, 4);
+            obj->unk6++;
+        }
+        break;
+    case 79:
+        obj->unk20 = 100;
+        obj->unk6++;
+        /* fall through */
+    case 80:
+        alignPlayer(obj);
+        if (--obj->unk20 == 0) {
+            obj->unk7E = -512;
+            startAnimation(obj, 5);
+            obj->unk20 = 60;
+            obj->unk6++;
+        }
+        break;
+    case 81:
+        alignPlayer(obj);
+        if (--obj->unk20 == 0) {
+            obj->unk2E = 0;
+            startAnimation(obj, 5);
+            obj->unk20 = 60;
+            obj->unk7C = -80;
+            obj->unk6++;
+            obj->unk7C = (obj->unk2E & 1) ? -160 : 160;
+        } else {
+            moveActor(obj);
+        }
+        break;
+    case 82:
+        alignPlayer(obj);
+        if (!obj->unk1) {
+            if (D_8009C12F != 0xFF) {
+                D_800A5398.unk1 = 0;
+                func_8001E31C(35, 0);
+                obj->unk20 = 360;
+            } else {
+                D_800A5398.unk1 = 0;
+                obj->unk20 = 8;
+            }
+            obj->unk6 = 120;
+            NEXT_PHASE(obj) = 254;
+        } else {
+            moveActor(obj);
+        }
+        break;
+    case 90:
+        startAnimation(obj, 1);
+        obj->unk6 = 91;
+        break;
+    case 91:
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            startAnimation(obj, 1);
+            obj->unk6 = NEXT_PHASE(obj);
+        }
+        break;
+    case 110:
+        obj->unk20 = 200;
+        obj->unk6 = 111;
+        break;
+    case 111:
+        if (--obj->unk20 == 0) {
+            obj->unk6 = NEXT_PHASE(obj);
+        }
+        break;
+    case 100:
+        D_8009BCA0.unk3D = 4;
+        obj->unk6 = NEXT_PHASE(obj);
+        break;
+    case 101:
+        D_8009BCA0.unk3D = 3;
+        obj->unk6 = NEXT_PHASE(obj);
+        break;
+    case 102:
+        D_8009BCA0.unk3D = 4;
+        obj->unk6 = 104;
+        break;
+    case 103:
+        D_8009BCA0.unk3D = 3;
+        obj->unk6 = 104;
+        break;
+    case 104:
+        if (D_8009BCA0.unk3D != 3 && D_8009BCA0.unk3D != 4) {
+            obj->unk6 = NEXT_PHASE(obj);
+        }
+        break;
+    case 120:
+        obj->unk6 = 121;
+        break;
+    case 121:
+        if (--obj->unk20 == 0) {
+            obj->unk6 = 122;
+        }
+        break;
+    case 122:
+        D_8009BCA7 = 0;
+        D_8009BCAA = 0;
+        D_8009BCA0.unk6 = 0;
+        D_8009BCA8 = 0;
+        D_800A5398.unk9C = 0;
+        D_800A5398.unkB2 = 0;
+        D_800A5398.unk4 = 5;
+        D_800A5398.unk5 = 101;
+        D_800A5398.unk6 = 0;
+        obj->unk68 = 0;
+        switch (NEXT_PHASE(obj)) {
+        case 240:
+            obj->unk6 = 240;
+            break;
+        case 250:
+            obj->unk6 = 250;
+            break;
+        case 252:
+            obj->unk5++;
+            obj->unk6 = 0;
+            break;
+        case 253:
+            obj->unk4 = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            break;
+        case 254:
+            obj->unk4++;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            break;
+        default:
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            break;
+        }
+        break;
+    case 240:
+        obj->unk24 = 0;
+        break;
+    case 250:
+        obj->unk4 = 2;
+        break;
+    }
+}
+
+#undef NEXT_PHASE
+
+extern u8 D_800A53A7;
 
 /* Initialize the object bounds and choose its animation from the progress flag. */
 void func_80129A28(Obj *obj) {

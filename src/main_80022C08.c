@@ -89,7 +89,7 @@ done:
 }
 
 /* Returns whether (x,y) is within the camera window (0x1C1 x 0x171). */
-s32 func_80022FD8(u16 x, u16 y)
+s32 func_80022FD8(s16 x, s16 y)
 {
     if ((u16)(x - D_1F800176 + 0x40) < 0x1C1)
         return (u16)(D_1F800186 - y + 0x40) < 0x171;

@@ -8,6 +8,31 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 
 | Function | What it does |
 |---|---|
+| `func_80118DBC` | Initialize the rotation range and turn on contact or under continuous drive. |
+| `func_80119124` | Set subtype bounds and toggle the facing flag on a three-tick timer. |
+| `func_801192A8` | Initialize four vertices for the selected strip. |
+| `func_80119688` | Focus the camera and scale up the object before activating its children. |
+| `func_80119818` | Start a timed area transition on contact and enlarge the sprite. |
+| `func_80119AC8` | Initialize the transition object and draw its two scaled child sprites. |
+| `func_8011A328` | Project the sprite with area-specific parallax and draw it in horizontal range. |
+| `func_8011A650` | Start flight, update contact and motion, and handle the action button. |
+| `func_8011AAF4` | Update flight, checking contact, vertical speed and the linked object's flags. |
+| `func_8011ADC0` | Reset the linked state, update the object's flight, and handle its exit conditions. |
+| `func_801257D4` | Run dialogues 10 through 14 and handle the two stages of event 0x7F. |
+| `func_80125BF4` | Select the dialogue sequence from progress and record each completed conversation. |
+| `func_801264F8` | Oscillate the player's height and move horizontally according to the mode. |
+| `func_801231EC` | Probe the sides indicated by the angle and return the combined contact flags. |
+| `func_80123690` | Alternate random and horizontal motion, reversing after contact. |
+| `func_80123D20` | Steer toward the target, reverse on contact and stop tracking outside the player range. |
+| `func_80124360` | Initialize the moving sprite, dispatch tracking and falling, and restore its saved position. |
+| `func_8012CC04` | Handle contact, branch through the dialogue sequence, and bounce until inactive. |
+| `func_8012D434` | Spawn type-0x32 actors, skipping variant 0x28 when its progress flag is complete. |
+| `func_8012DEC0` | Wait for area activation and hold the player for 200 ticks during event 0x7B. |
+| `func_801246CC` | Run the event dialogue, timed movement and player release for variant 0x28. |
+| `func_80125120` | Select the interaction substates from the contact bit and progress flags. |
+| `func_8011840C` | Wait for event 0x5C, set the player state and accelerate toward the area transition. |
+| `func_80118998` | Rotate the object about the base angle for its subtype. |
+| `func_80118C48` | Drive or damp angular speed and rotate while the speed is nonzero. |
 | `func_8011B07C` | Reset motion on a button press, update the linked objects and shift the object by facing direction. |
 | `func_80117A30` | Accelerate the object along its path and restore the saved position after it deactivates. |
 | `func_80115930` | Run the current area callback and select an exit from the camera and player state. |
@@ -165,7 +190,10 @@ with `python3 tools/sync_overlay_src.py x10`.
 
 ## Remaining register and branch differences
 
-`func_8011A538` differs in 16 of 70 words because GCC uses a different
-register for the object pointer. In `func_8011DC04` and `func_80120CB4`,
+`func_801252D4` differs in 3 of 320 words because GCC sets up the
+position pointer after both dialogue arguments for dialogue 9.
+
+`func_8011A538` differs in 7 of 70 words because GCC schedules the
+camera loads and object pointer copy differently. In `func_8011DC04` and `func_80120CB4`,
 33 of 43 words differ in each routine. GCC folds case zero into the
 subtype dispatch and reloads the arguments differently.

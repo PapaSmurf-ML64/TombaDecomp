@@ -15,6 +15,18 @@ The local code starts at `func_80115AB4`. The next routine starts at `func_80115
 | `func_8011A488` | Follow the parent state and rotate forward or back in 32-unit steps. |
 | `func_8011A568` | Use the subtype-specific trigger range and slide 32 units in either direction. |
 | `func_8011A788` | Move along the second axis, wait and return when the subtype trigger is active. |
+| `func_8011B260` | Spawn a type 0x3C child, advance `D_800A38E6` by 320 and shrink the activated child. |
+| `func_8011B508` | Travel between the two points in `D_8012FF7C` on contact and wait for the camera to pass. |
+| `func_8011B890` | Restore one health point every 60 ticks of sustained contact, up to the current maximum. |
+| `func_8011BCBC` | Check player contact flags and overlap on three axes. |
+| `func_8011BF60` | On overlap, hold the player, expand the object and set the task state when the transition is ready. |
+| `func_8011C210` | Run the transition on the parent and rotate the two children in opposite directions. |
+| `func_8011C608` | Clamp the player position until contact, slide right and wait before clearing the event flag. |
+| `func_8011C894` | Cycle images, repeat a timed fade and wrap the sprite’s camera-relative horizontal position. |
+| `func_8011CF50` | Alternate the offset as the object falls, retry on a matching hit and restore the saved state. |
+| `func_8011D498` | Follow a linked object with a fixed offset or a timed sequence from `D_801301C4`. |
+| `func_8011D844` | Oscillate the sprite for item 0x7E horizontally and set slot 1 counters. |
+| `func_8011DA28` | Draw two sprite layers, lifting the second by `unk20` and skipping off-screen parts. |
 | `func_8011D1A4` | Spin and accelerate a dropped object until ground contact. |
 | `func_8011D33C` | Initialize the container, update its fall and mark its subtype after opening. |
 | `func_8012B2B4` | Select contact event 9 or 10 from progress and restore the idle animation when the helper finishes. |
@@ -47,6 +59,7 @@ The local code starts at `func_80115AB4`. The next routine starts at `func_80115
 | `func_8011E6CC` | Select the sound and effect for a successful contact. |
 | `func_8012A638` | Spawn the sprite at the player’s position with the player’s facing. Proposed name: `x04_SpawnAtPlayer`. |
 | `func_8011A1EC` | Set the animation and refresh the timer for nonzero subtypes. |
+| `func_8012A6E8` | Select an event script from progress and run its movement, contact, timer and player-state commands. |
 | `func_8012B208` | Initialize the sprite, update its animation, or release it. |
 | `func_8011BBE0` | Initialize the object, run its update, advance its state, or release it. |
 | `func_8011D79C` | Spawn a type-7 effect at the supplied position and inherit its parent’s timer. |
@@ -74,8 +87,17 @@ The local code starts at `func_80115AB4`. The next routine starts at `func_80115
 | `func_8012E910` | Run the object update while substate 5 is zero. |
 | `func_8012E940` | Set the object state to 3. |
 | `func_8012EC84` | Run the object update. |
+| `func_80125714` | Restart the animation on a timer and use player distance to choose the next action. |
+| `func_80125F00` | Set the bounds and priority or restart animation 24. |
+| `func_80125FB4` | Run one of five actions and move toward one of two target depths. |
 | `func_8012672C` | Read the selected progress flag bit. Proposed name: `x04_GetProgressBit`. |
 | `func_8011E818` | Run the hit reaction and clear the scratch counter when the object-pair check succeeds. |
+| `func_80126DC4` | Approach the camera coordinates, track them on arrival and switch modes when camera y drops below −130. |
+| `func_80127004` | Slow the horizontal movement, descend and restore the initial position. |
+| `func_80127174` | Save the starting position, bob vertically and dispatch the approach and return. |
+| `func_801273C4` | Select contact event 0, 3 or 9 by progress and restore control when it ends. |
+| `func_801275B4` | Consume item 0x94 and run events 1, 2 and 3 with two 300-tick delays. |
+| `func_80128900` | Count the first contact, run event 1 and restore facing. |
 | `func_80127370` | Select the animation and starting frame for the object subtype. |
 | `func_80128E14` | Select the animation and starting frame from the second table. |
 | `func_8012951C` | Select the animation and starting frame from the third table. |
@@ -116,16 +138,38 @@ The local code starts at `func_80115AB4`. The next routine starts at `func_80115
 | `func_80124958` | Restart animation 11 every 46 updates and play its cue when enabled. |
 | `func_801287D4`, `func_8012EDFC` | Initialize, update or release the actor. |
 | `func_8012B9C8`, `func_8012BB34` | Run event 6 or 13 on contact, then restore the player. |
+| `func_8012BCA0` | Run the item 0x90 contact sequence, including the rise and exit jump. |
+| `func_8012C448` | Select event 2 or 3 and move left during the second sequence. |
+| `func_8012C75C` | Set up four appearances and dispatch the eight contact handlers by subtype. |
+| `func_8012E0C4` | Spawn the selected object at the player and wait for the movement flag to clear. |
+| `func_8012EA0C` | Start contact event 0, optionally set progress and restore facing. |
+| `func_8012EEA4` | Run event 14 and an optional follow-up, then bounce until the actor leaves. |
 | `func_8012CA38` | Spawn objects and check progress flags for linked children with `unkBA == 1`. |
 | `func_8012CD10` | Spawn the second list when `D_8009C18C` equals 1. |
 | `func_8012CFA4` | Spawn the third list when `D_8009C113` is set and `D_8009C333` is clear. |
 | `func_80126760` | Set the selected progress flag bit. Proposed name: `x04_SetProgressBit`. |
 | `func_80128D4C` | Initialize the actor, run its active substates, advance or release it. |
+| `func_80128E90` | Start contact event 1 and wait for the helper, with a 200-tick delay if flag 0x38 is clear. |
+| `func_801290C4` | Move toward the target coordinates and clear the movement flag once both axes stop. |
+| `func_801295CC` | Guide the player to x = 160, run event 0x36 and restore the player after 120 ticks. |
+| `func_80129CC0` | Follow the player at a frame-dependent offset and trigger event 10 at area boundaries. |
+| `func_8012A4C0` | Initialize, animate, update or release the follower. |
 | `func_801291C0` | Dispatch by subtype and advance subtype zero when triggered. |
 | `func_80129920` | Advance animation and handle the trigger or active substate. |
 | `func_8012E94C` | Skip to release if bit 3 of `D_8009C62B` is set at startup, otherwise start and update the task. |
 
 All other functions in this file are still `INCLUDE_ASM`.
+
+## Contact and item timing
+
+`func_8012E0C4` reads the progress flag at `D_8009C28C[item - 0x2E]`
+before checking whether the item is in the range 0x2E through 0x32.
+After spawning a moving object it waits for `func_801290C4` to clear
+`D_8009C291`, then waits another 60 ticks.
+
+In `func_8012EA0C`, substate 2 advances to 9 when the decremented
+timer is nonzero. Both initial values, 4 and 200, therefore advance
+on the first update of substate 2.
 
 ## Child allocation and parent state
 

@@ -2,6 +2,16 @@
 #include "agentS_obj.h"
 #include "agentW1_dspsub2.h"
 
+void func_800EA448(s32 opt1, s32 opt2, s32 sel);
+void func_800EA7A4(s32 kind, s32 depth, s32 palette, s32 bright);
+void func_800EAA50(s32 depth, s32 x, s32 y);
+void func_800EAC00(s32 row, s32 depth, s32 x, s32 y);
+void func_800EAD70(s32 index);
+void func_800EB0DC(s32 depth, s32 newline);
+void func_800EBC44(s32 n, s32 x, s32 y, s32 leadingZero);
+void func_800EBF1C(s32 table, s32 idx, s32 x, s32 y);
+void func_800EBFBC(s32 index, s32 x, s32 y);
+
 /* Text draw request at 0x800F5D48 used by func_800EB0DC. */
 typedef struct DspText {
     s16 x;
@@ -347,7 +357,9 @@ void func_800EA7A4(s32 kind, s32 depth, s32 palette, s32 bright) {
 extern s16 D_800F5850[];
 
 /* Draw the fixed menu sprite list at the requested depth. */
-void func_800EAA50(s32 depth, s16 x, s16 y) {
+void func_800EAA50(s32 depth, s32 posX, s32 posY) {
+    s16 x = posX;
+    s16 y = posY;
     register u8 *cursor asm("v0");
     s32 next;
     u32 *prim;
@@ -383,7 +395,7 @@ void func_800EAA50(s32 depth, s16 x, s16 y) {
 }
 
 /* Draw either of the two texture rows at the requested depth. */
-void func_800EAC00(s32 row, s32 depth, s16 x, s16 y) {
+void func_800EAC00(s32 row, s32 depth, s32 x, s32 y) {
     /* Reuse v0 for both command writes and a3 for the low 24 bits of each link. */
     register s32 value asm("v0");
     register u32 mask asm("a3");
@@ -579,7 +591,9 @@ INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2_display", func_800EB87C);
 extern u16 D_800F5954[], D_800F5956[], D_800F5958[], D_800F595A[];
 
 /* Draw two decimal digits, optionally suppressing the leading zero. */
-void func_800EBC44(s32 n, s16 x, s16 y, s32 leadingZero) {
+void func_800EBC44(s32 n, s32 posX, s32 posY, s32 leadingZero) {
+    s16 x = posX;
+    s16 y = posY;
     u8 digits[2];
     u8 *digit;
     s32 i;
@@ -631,7 +645,7 @@ void func_800EBC44(s32 n, s16 x, s16 y, s32 leadingZero) {
 }
 
 /* Draws text `idx` of message table `table` at (x, y). */
-void func_800EBF1C(s32 table, s32 idx, s16 x, s16 y) {
+void func_800EBF1C(s32 table, s32 idx, s32 x, s32 y) {
     D_800F5D48.x = x;
     D_800F5D48.y = y;
     D_800F5D48.kind = 4;
@@ -644,7 +658,7 @@ void func_800EBF1C(s32 table, s32 idx, s16 x, s16 y) {
 extern u16 D_800F5C60[], D_800F5C62[];
 
 /* Submit a 16 by 16 sprite and set its texture page in ordering table entry 2. */
-void func_800EBFBC(s32 index, s16 x, s16 y) {
+void func_800EBFBC(s32 index, s32 x, s32 y) {
     /* A separate command temporary keeps the X store before the packet header. */
     s32 value;
     CardSprite *sprite = CARD_SPRITE;

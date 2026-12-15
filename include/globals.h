@@ -6,7 +6,7 @@
 extern s16 D_8007B294[];
 extern u8 D_8009C268, D_8009C26C;
 extern SprCell D_800AFF18[];
-extern u8 D_8009C100[], D_8009C104[];
+extern u8 D_8009C100[], D_8009C101, D_8009C104[];
 extern u8 D_8009C3F0, D_8009C9E4;
 extern void *D_80012370;
 extern void *D_800B0680[];
@@ -30,6 +30,7 @@ extern u8 D_8009C412, D_8009C430, D_8009C438, D_8009C439;
 extern u8 D_8009C363, D_8009C3F1[], D_8009C3FE, D_8009C61B, D_8009C1B2, D_8009BCF8;
 extern u8 D_8009C36E, D_8009C26E;
 extern u16 D_8007D5BC[][2], D_8007D5BE[][2];
+extern s16 D_8007D5D0[];
 extern u16 D_800A544A;
 extern u8 *D_8009C8A8;
 extern u16 D_8009C978;
@@ -39,18 +40,25 @@ extern void *D_1F8003A0;
 
 extern u32 D_8009BCD0;
 extern u8 D_8009C159;
+extern u8 D_8009C15A;
 extern u8 D_8001F1C0[];
 extern u8 D_8009C617;
 extern u8 D_8009C33E;
-extern u8 D_8009C40C[];
+extern u8 D_8009C375, D_8009C376, D_8009C40C[];
 extern u8 D_8009C3EA;
 extern u16 D_1F8003C4;
 extern u16 D_1F8003C6;
+extern u16 D_1F8003C8;
+extern void **D_1F800218, **D_1F800220, **D_1F80022C, **D_1F800264, **D_1F800270;
+extern s16 D_1F800240, D_1F800244, D_1F80024A, D_1F800252, D_1F80025A;
+extern u8 D_1F8001A5;
+extern s16 *D_800A53BC;
 extern u8 D_1F8003D0;
 extern u8 D_8007E61C[];
 extern s16 D_8007D788[];
 extern s16 D_1F8000E6;
 extern s16 D_1F8000EE;
+extern s16 D_1F8000F6;
 extern u8 D_1F8001A4;
 extern s16 D_1F80017A[];
 extern s32 D_800A38DC;
@@ -64,7 +72,23 @@ extern SlotA D_800A5140[];
 extern s32 D_1F800398[];
 
 extern u8 D_8009C10A;
-extern u8 D_8009C10D, D_8009C18C;
+extern u8 D_8009C10D, D_8009C10E, D_8009C18C;
+extern void (*D_8007C59C[])(Obj *);
+extern u8 D_8009C111, D_8009C11D;
+extern u8 D_800108A8[];
+extern s8 D_80012014[];
+extern void *D_800123CC;
+extern Obj *D_8009C650;
+extern u8 D_8009BC98[], D_8009BCCE;
+extern u8 D_8009BCA4, D_8009BCA6;
+extern s32 D_800A5424;
+extern u8 D_8009C144, D_8009C145, D_8009C291;
+extern u8 D_8009C180, D_8009C18A;
+extern u8 D_8009C1BD, D_8009C1BE, D_8009C213, D_8009C215, D_8009C216;
+extern u8 D_8009C227;
+extern u8 *D_8007F938[];
+extern u8 D_8009BCDE;
+extern Obj *D_800A547C;
 extern u8 D_8009C113, D_8009C114, D_8009C120, D_8009C25F;
 extern u8 D_8009C13D, D_8009C3E9, D_8009C442;
 extern u8 D_8009C155;
@@ -80,19 +104,20 @@ typedef struct { s16 unk0; char pad[0x8A]; } Unk3348;
 extern Unk3348 D_800A3348[];
 extern void *D_800A37D0[];
 extern u8 D_8009BCA8, D_8009BCA9;
+extern s16 D_8009BCAC, D_8009BCAE;
 extern u16 D_8009C0FC, D_8009C0FE, D_8009C108;
 extern u8 D_1F8003D1;
 extern s16 *D_800A53DC;
 extern u16 D_800A5404, D_800A5408;
 extern s16 D_800A5406, D_800A540A;
 extern u16 D_800A53C6;
-extern u8 D_800A5403;
+extern u8 D_800A5401, D_800A5403;
 extern u8 D_800A5438;
 extern u8 D_8009BCA2;
 extern s16 D_800A53AA; /* player x */
 extern s16 D_1F80016E, D_1F800172;
 extern void (*D_8007C5D4[])(Obj *);
-extern u8 D_8009BCA7, D_8009BCAA, D_800A38BB;
+extern u8 D_8009BCA7, D_8009BCAA, D_800A38BB, D_800A38BD;
 extern s32 D_800A38D0, D_1F800190, D_1F80018C;
 extern u8 *D_1F800334; /* loaded model file: count, then offsets */
 extern s16 D_8007DB88[];
@@ -112,9 +137,9 @@ extern s32 D_8009BCD4;
 extern u8 D_8009BCD8, D_8009BCD9;
 extern u8 D_8009C10B[], D_8009C50C[];
 extern u8 D_8009C424, D_8009C428, D_8009C429;
-extern u8 D_8009C44E;
+extern u8 D_8009C44E, D_8009C44F[];
 extern s16 D_8009C338, D_8009C33A, D_8009C33C;
-extern u8 D_800A5436;
+extern u8 D_800A5434, D_800A5436;
 extern u8 D_8009E450;
 extern s16 D_8009E744;
 extern u32 D_8009BCF4;
@@ -129,7 +154,9 @@ extern void **D_1F800260;
 extern s16 D_1F80027E;
 extern volatile u16 D_1F800282; /* Ground attribute under the last tested point. */
 extern u16 D_1F800284;
+extern volatile u32 D_1F8002D0;
 extern u32 D_1F8002D4[];
+extern u32 D_1F8002DC[];
 extern u8 D_8009C260;
 extern u8 D_8009C360;
 extern u8 D_8009C361;
@@ -245,7 +272,9 @@ typedef struct SGameState {
     u8 pad3A[3];
     u8 unk3D;       /* 8009BCDD */
     u8 unk3E;       /* 8009BCDE */
-    u8 pad3F[0x58 - 0x3F];
+    u8 pad3F[0x4A - 0x3F];
+    u16 unk4A;      /* 8009BCEA */
+    u8 pad4C[0x58 - 0x4C];
     u8 unk58;       /* 8009BCF8 */
     u8 pad59[0x460 - 0x59];
     u8 unk460[4], unk464[4];
@@ -267,8 +296,11 @@ typedef struct SGameState {
     u8 unk979;
     u8 unk97A;
     u8 unk97B;
+    u8 pad97C[0x98B - 0x97C];
+    u8 unk98B;      /* 8009C62B */
 } SGameState;
 extern SGameState D_8009BCA0;
+extern s32 D_8009BCBC;
 extern u16 D_8009BCC8; /* stage number (D_8009BCA0.unk28); *(s32 *)&D_8009BCC8 compares stage and area (D_8009BCCA) together */
 extern u16 D_8009BCCA; /* area within stage */
 extern u16 D_8009C62C[];
@@ -301,11 +333,14 @@ extern s16 D_8009E3C8, D_8009E3CA, D_8009E3CC, D_8009E3CE;
 extern u8 D_8009BCE8;
 extern u16 D_8009BCEA;
 extern Obj *D_8009BCB4;
+extern s16 D_800771F0[];
+extern Pair16 D_80077208[];
 extern Pair16 D_80077214[];
 extern u8 D_80077274[];
 extern u8 D_8009C616;
 extern s32 D_8009BC9C;
 extern s32 D_800A38D8;
+extern s16 D_800A38E8;
 extern u8 D_800E3188[];
 extern u8 *D_1F800310, *D_1F800314, *D_1F800318;
 

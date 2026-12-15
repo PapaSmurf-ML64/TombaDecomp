@@ -1141,7 +1141,6 @@ void func_8003F268(u8 *o) {
 extern u8 D_80077274[];
 extern u32 *D_8013A44C;
 extern u32 *D_80134018;
-extern void func_80022684(u8 *);
 extern s16 func_80044620(u8 *, s32, s32);
 
 typedef struct {
@@ -1219,7 +1218,7 @@ void func_8003F3D4(u8 *o) {
         if (F_U16(o, 0x2E) & 2) {
             F_S32(o, 0x14) += 0x50000;
         } else {
-            func_80022684(o);
+            func_80022684((Obj *)o);
         }
         if (func_80044620(o, F_S16(F_PTR(o, 0x40), 2), F_S16(o, 0x16))) {
             F_U8(o, 0) = 2;
@@ -1272,7 +1271,7 @@ void func_8003F78C(u8 *o) {
             F_S32(o, 0x8C) = (u8)(F_S32(o, 0x8C) + 20);
         }
         if (!(F_U16(o, 0x2E) & 2)) {
-            func_80022684(o);
+            func_80022684((Obj *)o);
         }
         F_S32(o, 0x14) += F_S16(o, 0x7E) * 256;
         velocity = F_S16(o, 0x7E) + ((F_U16(o, 0x2E) & 2) ? 0x50 : 0x20);
@@ -1288,7 +1287,7 @@ void func_8003F78C(u8 *o) {
             F_S32(o, 0x8C) = (u8)(F_S32(o, 0x8C) + 20);
         }
         if (!(F_U16(o, 0x2E) & 2)) {
-            func_80022684(o);
+            func_80022684((Obj *)o);
         }
         F_S32(o, 0x14) += F_S16(o, 0x7E) * 256;
         F_S16(o, 0x7E) += 0x20;

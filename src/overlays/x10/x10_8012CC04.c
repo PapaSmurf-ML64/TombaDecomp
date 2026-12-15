@@ -1,10 +1,140 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8012CC04", func_8012CC04);
+extern SBoxAttr D_8012E850[];
+extern u8 D_8009C334, D_8009C332, D_8009C1A3, D_8009C4A6;
 
-extern u8 D_8009C334;
-void func_8012CC04(Obj *);
+/* Handle contact, branch through the dialogue sequence, and bounce until inactive. */
+void func_8012CC04(Obj *obj) {
+    SPos pos;
+    u8 *count;
+    u16 facing;
+
+    switch (obj->unk6) {
+    case 0:
+        if (obj->unk68) {
+            pos = *(SPos *)&obj->x;
+            D_8009C618 = 2;
+            D_8009BCAA = 1;
+            D_800A539C = 5;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            D_8009C334 = 1;
+            /* Read through the byte offset after writing the event flags. */
+            *(u16 *)obj->padBC = *(u16 *)((u8 *)obj + 0x2E);
+            obj->unk2E = obj->unk68 & 1;
+            obj->unk24 = D_8012E850[obj->unk3].anims[1];
+            func_800229FC(obj);
+            if (D_8009C1A3 == 1) {
+                obj->unk90 = func_800307AC(3, 0, &pos);
+                obj->unk6 = 10;
+            } else {
+                obj->unk90 = func_800307AC(3, 0, &pos);
+                obj->unk6 = 1;
+            }
+        }
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk24 = D_8012E850[obj->unk3].anims[0];
+            func_800229FC(obj);
+            obj->unk2E = 1;
+            obj->unk7C = -0x180;
+            obj->unk7E = -0x600;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        obj->unk40->w += obj->unk7C * 256;
+        obj->y.w += obj->unk7E * 256;
+        obj->unk7E += 64;
+        if (obj->unk7E > 0) {
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        func_80022A50(obj);
+        obj->unk40->w += obj->unk7C * 256;
+        obj->y.w += obj->unk7E * 256;
+        obj->unk7E += 64;
+        if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i)) {
+            obj->unk24 = D_8012E850[obj->unk3].anims[0];
+            func_800229FC(obj);
+            obj->unk7C = -0x180;
+            obj->unk7E = -0x600;
+            obj->unk6 = 2;
+        }
+        if (!obj->unk1) {
+            obj->unk6 = 9;
+        }
+        break;
+    case 9:
+        D_8009BCAA = 0;
+        D_800A544A = 0;
+        facing = *(u16 *)obj->padBC;
+        /* Keep the counter address between the facing load and its restore. */
+        do { count = &D_8009C332; } while (0);
+        D_1F8001C6 = 0;
+        obj->unk2E = facing;
+        D_800A539C = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        (*count)++;
+        obj->unk68 = 0;
+        obj->unk4 = 3;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    case 10:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            if (!D_8009C4A6) {
+                obj->unk24 = D_8012E850[obj->unk3].anims[0];
+                func_800229FC(obj);
+                pos = *(SPos *)&obj->x;
+                obj->unk90 = func_800307AC(3, 2, &pos);
+                obj->unk6 = 11;
+            } else {
+                obj->unk24 = D_8012E850[obj->unk3].anims[0];
+                func_800229FC(obj);
+                pos = *(SPos *)&obj->x;
+                obj->unk90 = func_800307AC(3, 1, &pos);
+                obj->unk6 = 12;
+            }
+        }
+        break;
+    case 11:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk6 = 14;
+        }
+        break;
+    case 12:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            func_80029788(0x37, 1, 1);
+            func_80029788(0x37, 1, 1);
+            obj->unk6 = 14;
+        }
+        break;
+    case 14:
+        obj->unk20 = 200;
+        func_8001E31C(0x97, 0);
+        obj->unk6++;
+        break;
+    case 15:
+        if (--obj->unk20 <= 0) {
+            obj->unk6 = 1;
+        }
+        break;
+    }
+}
 
 /* Wait for both progress conditions before activating the substate. */
 void func_8012D14C(Obj *obj) {
@@ -20,8 +150,6 @@ void func_8012D14C(Obj *obj) {
         break;
     }
 }
-
-extern SBoxAttr D_8012E850[];
 
 /* Initialize collision bounds, model and animation from the subtype table. */
 void func_8012D1C0(Obj *obj) {
@@ -73,7 +201,62 @@ void func_8012D330(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8012CC04", func_8012D434);
+extern SpawnRecord *D_8012E894;
+
+/* Spawn type-0x32 actors, skipping variant 0x28 when its progress flag is complete. */
+void func_8012D434(Obj *parent) {
+    SpawnRecord *list = D_8012E894;
+    SpawnRecord *entry;
+    Obj *obj;
+    s16 i;
+    volatile SPos pos;
+
+    for (i = 0, entry = list; entry->flags != 0xFF; entry = &list[++i]) {
+        if ((s16)entry->unk1A == 0x28 && D_8009C15A == 0xFF) {
+            continue;
+        }
+        /* Test the type bit with a fresh load after the sentinel check. */
+        if (*(volatile u16 *)&entry->flags & 0x80) {
+            obj = func_80018474();
+            if (obj) {
+                obj->unk0 = 1;
+                obj->unk2 = 0x32;
+                obj->unkA = 0x10;
+                obj->unk2E = entry->facing;
+                obj->unk3 = entry->subtype;
+                obj->unkC = entry->unk1A;
+                obj->x.h.i = entry->x;
+                obj->y.h.i = entry->y;
+                obj->z.h.i = entry->z;
+            }
+        } else {
+            obj = func_80018354();
+            if (obj) {
+                obj->unk0 = 3;
+                obj->unk2 = 0x32;
+                obj->unkA = 0;
+                obj->unk2E = entry->facing;
+                obj->unk3 = entry->subtype;
+                obj->unkC = entry->unk1A;
+                obj->x.h.i = entry->x;
+                obj->y.h.i = entry->y;
+                obj->z.h.i = entry->z;
+                obj->unkB4 = entry->variant;
+                obj->unkB8 = entry->unk10;
+                obj->unkBA = entry->unk0E;
+                obj->unk74 = entry->unk06;
+                obj->unk76 = entry->unk08;
+                obj->unk78 = entry->unk0A;
+                obj->unk7A = entry->unk0C;
+                obj->unk90 = parent;
+            }
+        }
+    }
+    /* The final position is written to the stack but never read here. */
+    pos.x = 2546;
+    pos.y = -300;
+    pos.z = 0;
+}
 
 extern u8 D_8009C1C3;
 
@@ -125,8 +308,6 @@ void func_8012D648(Obj *obj) {
 void func_8012D7A8(Obj *obj) {
     obj->unk4 = 3;
 }
-
-void func_8012D434(Obj *obj);
 
 /* Initialize the task, update while the area is active, and release it. */
 void func_8012D7B4(Obj *obj) {
@@ -364,9 +545,46 @@ void func_8012DE9C(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8012CC04", func_8012DEC0);
+/* Wait for area activation and hold the player for 200 ticks during event 0x7B. */
+void func_8012DEC0(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unk6++;
+        break;
+    case 1:
+        if (D_8009BCA2) {
+            D_800A539C = 5;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        func_8001E220(0x7B, 0, 0);
+        obj->unk8 = 200;
+        obj->unk6++;
+        break;
+    case 3:
+        if (--obj->unk8 == 0) {
+            obj->unk6 = 15;
+        }
+        break;
+    case 15:
+        D_8009BCA7 = 0;
+        D_8009BCAA = 0;
+        D_8009BCA0.unk6 = 0;
+        D_800A5398.unk0 = 1;
+        D_800A539C = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+}
 
-void func_8012DEC0(Obj *obj);
 /* Wait for the progress flag or run the active substate. */
 inline void func_8012DFF8(Obj *obj) {
     switch (obj->unk5) {

@@ -1,7 +1,5 @@
 #include "common.h"
 
-extern s32 func_80056284(Obj *obj, Obj *other);
-
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_801211A0);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_80121330);
@@ -260,7 +258,6 @@ void func_80124CC8(Obj *obj, Obj *other) {
     }
 }
 
-extern s32 func_8005242C(u8 *, u8 *);
 /* On a hit, copy facing and frame information to the affected object. */
 void func_80124D6C(Obj *obj, Obj *other) {
     if ((s16)func_8005242C((u8 *)obj, (u8 *)other) >= 0 &&
@@ -296,8 +293,6 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_80124FC8);
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_801250E8);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_80125274);
-
-s32 func_80051488(Obj *, Obj *);
 
 /* Link the target or start the contact reaction according to the hit result. */
 void func_80125354(Obj *obj, Obj *other) {

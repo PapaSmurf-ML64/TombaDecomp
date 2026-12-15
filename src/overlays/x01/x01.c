@@ -66,9 +66,280 @@ void func_80115910(u8 *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80115CE0);
+extern u8 D_8009C1C0;
 
-void func_80115CE0(Obj *obj);
+/* Run the area callback, check exits and manage the timed player transitions. */
+void func_80115CE0(Obj *obj) {
+    switch (obj->unk5) {
+    case 0: {
+        u8 *flag = &D_8009C10A;
+
+        if (*flag) {
+            if (func_8002AF44((u8 *)obj) & func_8002B664((u8 *)obj)) {
+                *flag = 0;
+            }
+        } else {
+            obj->unk3 = 0;
+            obj->unk5++;
+        }
+        break;
+    }
+    case 1:
+        if (D_8009BCA2) {
+            obj->unk5++;
+        }
+        func_8002A798((u8 *)obj);
+        *(u8 *)&obj->unk3C = 0;
+        func_8002A31C((u8 *)obj);
+        func_8002BB9C((u8 *)obj);
+        break;
+    case 2:
+        D_8007C59C[obj->unk3](obj);
+        /* Separate transition pointers keep the address local to each area. */
+        switch (D_8009BCCA) {
+        case 0: {
+            u16 *transition = &D_8009BCEA;
+
+            if (*transition == 0) {
+                if (D_1F80016A >= 2926 && D_1F80016E < -470) {
+                    func_80024254();
+                    D_8009BCCA = 1;
+                    *transition = 0;
+                } else if (D_1F80016A >= 2928 && D_1F80016E >= -280) {
+                    if (D_8009C11D) {
+                        func_80029BD8((u8 *)obj, 1, 1);
+                    }
+                } else if (D_1F80016A < 117 && D_1F80016E >= -199) {
+                    func_80029BD8((u8 *)obj, 1, 0);
+                }
+            } else {
+                *transition = 0;
+            }
+            break;
+        }
+        case 1: {
+            u16 *transition = &D_8009BCEA;
+
+            if (*transition == 0) {
+                if (D_1F80016A < 2925) {
+                    D_8009BCCA = 0;
+                    func_80024254();
+                    *transition = 0;
+                } else if (D_1F80016A >= 4251 && D_1F80016E >= -377) {
+                    func_80029BD8((u8 *)obj, 1, 2);
+                } else if (D_8009C11D && D_800A543A == 2 &&
+                           (u32)((u16)D_1F80016A - 4143) < 96) {
+                    func_80029C80(4191);
+                    if (D_1F800172 >= 81) {
+                        func_80029BD8((u8 *)obj, 1, 1);
+                    }
+                }
+            } else {
+                *transition = 0;
+            }
+            break;
+        }
+        case 2: {
+            u16 *transition = &D_8009BCEA;
+
+            if (*transition == 0) {
+                if (D_1F80016A < 101) {
+                    func_80029BD8((u8 *)obj, 1, 0);
+                } else if (D_1F80016A >= 1913 && D_1F80016E >= -454) {
+                    func_80029BD8((u8 *)obj, 1, 1);
+                } else if (D_8009C1C0 && D_1F80016A >= 1763 && (u16)(D_1F80016E + 70) < 30) {
+                    func_80029BD8((u8 *)obj, 1, 2);
+                }
+            } else {
+                *transition = 0;
+            }
+            break;
+        }
+        case 3: {
+            u16 *transition;
+            u16 phase;
+
+            transition = &D_8009BCEA;
+            phase = *transition;
+
+            switch (phase) {
+            case 0:
+                if (D_1F80016E < -1500 && (u32)((u16)D_1F80016A - 1295) < 96 && D_800A543A) {
+                    func_80029C80(1343);
+                } else if (D_8009C159 == 255 && (u32)((u16)D_1F80016A - 1692) < 19 &&
+                           D_1F80016E >= -669) {
+                    obj->unk5 = 4;
+                    D_8009BCA7 = 1;
+                    D_8009BCAA = 1;
+                    D_8009C25F = 0;
+                    D_8009C618 = 0;
+                    D_800A5398.unk0 = 5;
+                    D_800A539C = 5;
+                    D_800A539D = 0;
+                    D_800A539E = 0;
+                } else if (D_1F80016A < 382 && D_1F80016E >= -399) {
+                    func_80029BD8((u8 *)obj, 1, 0);
+                } else if (D_1F80016A >= 2044 && D_1F80016E >= -659) {
+                    func_80029BD8((u8 *)obj, 1, 1);
+                } else if (D_1F80016A >= 2081) {
+                    D_8009BCEA = 2;
+                }
+                break;
+            case 1:
+                *transition = 0;
+                break;
+            case 2:
+                if (D_1F80016A < 2080) {
+                    *transition = 0;
+                } else if (D_1F80016A >= 2891 && D_1F80016E >= -469) {
+                    func_80029BD8((u8 *)obj, 1, (u8)phase);
+                }
+                break;
+            default:
+                D_8009BCEA = 0;
+                break;
+            }
+            break;
+        }
+        case 4: {
+            u16 *transition = &D_8009BCEA;
+
+            if (*transition == 0) {
+                if ((u32)D_8009BCD4 >= 1000000 && D_8009C1B0 &&
+                    (u32)((u16)D_1F80016A - 2908) < 32) {
+                    D_800A5440 = 8;
+                    D_800A5438 = 33;
+                    if (D_1F800172 >= 2177) {
+                        func_80029C80(2924);
+                        if (D_1F800172 >= 2257) {
+                            obj->unk5 = 8;
+                            D_800A539C = 5;
+                            D_800A5399 = 0;
+                            D_800A539D = 65;
+                            D_800A539E = 0;
+                            break;
+                        }
+                    }
+                }
+                if (D_1F80016A >= 4011 && D_1F80016E >= -459) {
+                    func_80029BD8((u8 *)obj, 1, 0);
+                    break;
+                }
+                if ((u32)((u16)D_1F80016A - 1838) < 32 && D_1F800172 >= 2177) {
+                    func_80029C80(1854);
+                    if (D_1F800172 >= 2197) {
+                        func_80029BD8((u8 *)obj, 1, 2);
+                        break;
+                    }
+                }
+                if ((u32)((u16)D_1F80016A - 2856) < 128 && D_1F800172 < 2176) {
+                    func_80029C80(2920);
+                    if (D_1F800172 < 2060) {
+                        func_80029BD8((u8 *)obj, 1, 1);
+                    }
+                }
+                if (D_1F800172 < 2170) {
+                    s16 *cameraY = &D_1F8000F2;
+
+                    *cameraY += 2;
+                    if (*cameraY > ((Fix32 *)&obj->unk30)->h.i) {
+                        *cameraY = ((Fix32 *)&obj->unk30)->h.i;
+                    }
+                }
+            } else {
+                *transition = 0;
+            }
+            break;
+        }
+        }
+        break;
+    case 3:
+        if (!D_8009BCA7) {
+            D_8007C59C[obj->unk3](obj);
+        }
+        break;
+    case 4: {
+        u8 *step = &D_800A5398.unk6;
+
+        if (*step == 2) {
+            func_800EDDDC(&D_800A5398, 1, 0);
+            D_800A539C = 5;
+            D_800A539D = 65;
+            *step = 0;
+            D_800A53C6 = 1;
+            if (D_8009BCA0.pad468[0x1C] == 255) {
+                obj->unk5 = 6;
+                *(s16 *)&obj->pad48[2] = 0;
+            } else {
+                obj->unk5++;
+            }
+        }
+        func_8002CEF8((u8 *)obj);
+        break;
+    }
+    case 5:
+        func_80022A50(&D_800A5398);
+        /* Using both views reloads player X after the step in cases 5 and 6. */
+        D_800A53D8[1]--;
+        if (D_800A5398.unk40->h.i < 1710) {
+            obj->unk5++;
+            func_8001E31C(24, 0);
+            *(s16 *)&obj->pad48[2] = 340;
+        }
+        func_8002CEF8((u8 *)obj);
+        break;
+    case 6:
+        if (*(s16 *)&obj->pad48[2] == 0) {
+            func_80022A50(&D_800A5398);
+            D_800A53D8[1]--;
+            if (D_800A5398.unk40->h.i < 1660) {
+                obj->unk5++;
+                func_800EDDDC(&D_800A5398, 0, 0);
+                *(s16 *)&obj->pad48[2] = 60;
+            }
+            func_8002CEF8((u8 *)obj);
+        } else {
+            (*(s16 *)&obj->pad48[2])--;
+        }
+        break;
+    case 7:
+        D_800A5399 = 0;
+        if (--*(s16 *)&obj->pad48[2] == -1) {
+            func_80029BD8((u8 *)obj, 1, 3);
+            obj->unk5 = 3;
+            D_8009BCA7 = 0;
+        }
+        break;
+    case 8:
+        *(s16 *)obj->pad48 = 60;
+        obj->unk5++;
+        break;
+    case 9:
+        if (--*(s16 *)obj->pad48 == -1) {
+            D_8009C0FC = 13;
+            D_8009C0FE = 0;
+            D_8009C108 = 0;
+            D_8009BCA0.unk4 = 0;
+            D_8009BCA0.unk3D = 3;
+            obj->unk5++;
+        }
+        /* fall through */
+    case 10: {
+        s16 *cameraY;
+
+        if (D_8009BCA0.unk3D == 1) {
+            D_1F8001D4->unk4C = 7;
+            D_1F8001D4->unk4E = 0;
+        }
+        cameraY = &D_1F8000F2;
+        *cameraY -= 2;
+        if (*cameraY < *(s16 *)&obj->unk30) {
+            D_1F8000F0 = *(s16 *)&obj->unk30 << 16;
+        }
+        break;
+    }
+    }
+}
 
 /* Run the object update. */
 void func_801167E0(Obj *obj) {

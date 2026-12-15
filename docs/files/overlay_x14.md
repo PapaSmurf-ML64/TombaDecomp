@@ -10,10 +10,22 @@ compiler can align its first table without inserting padding between
 tables. The offsets and position data stay in separate read-only sections.
 Refresh with `python3 tools/sync_overlay_src.py x14`.
 
+The spawn module starts at `func_80116DF8`. Its five-entry switch
+table shares the start of the module's read-only section with the label
+`func_80115274`. The preceding height offsets stay in `x14_offsets`.
+
 ## Matched functions
 
 | Function | What it does |
 |---|---|
+| `func_80115524` | Update movement according to player state and check held buttons. |
+| `func_80115D60` | Cycle area palettes and select the first model part. |
+| `func_8011606C` | Follow the parent while its substate matches the sprite variant. |
+| `func_80116464` | Play the first animation once or move the other variants for a random duration. |
+| `func_801167E0` | Animate the sprite for 120 updates before releasing it. |
+| `func_80116C1C` | Spawn twelve triangles at an offset from the parent. |
+| `func_80116DF8` | Follow the parent and spin a triangle as its edge extends and retracts. |
+| `func_80116FA0` | Spawn two groups of twelve effects at staggered angles. |
 | `func_80117AB0` | Dispatch effects and emit paired or periodic children. |
 | `func_80118420` | Alternate steady rotation with gradual reversals. |
 | `func_8011855C` | Rotate through half a turn when the parent changes direction. |
@@ -52,10 +64,27 @@ Refresh with `python3 tools/sync_overlay_src.py x14`.
 | `func_80115FEC` | Spawn a child at the parent position with its substate and a lower draw priority. |
 | `func_80115F60` | Spawn a type 0x15 child carrying the parent state and position. Proposed name: `x14_SpawnType15Child`. |
 | `func_80118960` | Initialize, update, or release the object according to its state. |
+| `func_801197E8` | Move vertically between two limits selected by area. |
+| `func_8011BCE0` | Check the game state flag before applying the directional hit reaction. |
+| `func_8011BF60` | Select a hit test and reaction by area and subtype. |
+| `func_8011C73C` | Test the horizontal sweep and record the object contacted. |
+| `func_8011C840` | Enter state 2 and trigger an effect on overlap. |
+| `func_8011CAF4` | Clear the contact flag on landing or probe both sides in the air. |
+| `func_8011CD14` | Initialize event tables and choose the area-seven level by counting entries equal to 0xFF. |
 | `func_8011BB50` | Start the hit reaction and orient the first object toward the second. |
 | `func_8011781C` | Spawn a type-0x61 object near the camera position. Proposed name: `x14_SpawnType61`. |
 | `func_8011C270` | Start the hit reaction and reset both objects’ substates. |
 | `func_8011BC04` | Apply the hit reaction to the object selected by the second object’s subtype. |
+| `func_80121DF0` | Move to the chosen height, spawn paired effects, blink and alternate two palettes. |
+| `func_8012212C` | Initialize the area model and dispatch the effect phases. |
+| `func_801222E4` | Draw the player toward the object, spin and lift them, then release. |
+| `func_80122A74` | Launch two groups of three children inward at the edges or apart in the middle. |
+| `func_80122DF0` | Launch a child and check for contact on the downward part of its arc. |
+| `func_801230A8` | Relaunch above the camera and move a child along with the object until contact. |
+| `func_801234A0` | Initialize and update the type 0x4B object variants. |
+| `func_80123814` | Accelerate along the starting angle and emit effects at random intervals. |
+| `func_80123E14` | Launch the object, roll along slopes and slow it when it leaves the floor. |
+| `func_801244F8` | Dispatch the type 0x50 animation, rolling object and paired effects. |
 | `func_801229DC` | Spawn a type-0x4B object eight units to the side of its parent. Proposed name: `x14_SpawnType4BChild`. |
 | `func_80116A60` | Set up the scaled sprite, activate it, or release it. |
 | `func_80116B14` | Set up the subtype animation, update it, or release the sprite. |
@@ -69,6 +98,13 @@ Refresh with `python3 tools/sync_overlay_src.py x14`.
 | `func_8011A0C8` | Set 6/12 bounds and update the object at a rotated offset from its parent. |
 | `func_8011A22C` | Set 10/20 bounds and update the object at a rotated offset from its parent. |
 | `func_8011BDA4` | Choose the contact reaction by area, then reset the second object. |
+| `func_8011FA04` | Carry and rotate the player, then release on contact or separation. |
+| `func_801200E4` | Reflect on wall contact, scatter fragments and report ground contact. |
+| `func_80120534` | Start above the camera, accelerate and spin until ground contact. |
+| `func_801208F4` | Select the model and bounds for the falling object or its fragments. |
+| `func_80120C90` | Spawn one of two pairs of type 0x43 children at fixed offsets. |
+| `func_80120E90` | Move along a fixed angle until contact or leaving the camera bounds. |
+| `func_8012104C` | Split into six children and move each one with intermittent drawing. |
 | `func_8011FF98` | Spawn three type 0x46 objects using the paired speed table and direction flags. |
 | `func_80120738` | Move and spin a fragment, then blink during the final 40 updates. |
 | `func_80120BA0` | Spawn six type 0x47 objects with the parent's appearance and position. |
@@ -141,4 +177,10 @@ The second label in each pair falls inside the enclosing routine. Refresh existi
 | `func_80116778` | 20/26 | GCC fills the allocation delay slot for a void function. The only caller ignores the result, so the return type stays unresolved. |
 | `func_80117894` | 5/135 | The model pointer store moves ahead of the rotation resets. |
 | `func_80118D9C` | 9/67 | Angle registers and the rotation load differ. |
+| `func_8011A38C` | 34/74 | Camera offset registers and initialization order differ. |
+| `func_8011CE54` | 3/83 | The random action assignment uses a different register. |
 | `func_8011C47C` | 2/105 | The case 2 check uses a different register for the second object’s flags. |
+| `func_8012225C` | 4/34 | Child pointer copy and allocation branch scheduling. |
+| `func_80123760` | 4/45 | Child pointer copy and allocation branch scheduling. |
+| `func_80123B8C` | 4/53 | Child pointer copy and allocation branch scheduling. |
+| `func_8012426C` | 13/163 | Bounds table pointer registers and the order of the level load. |

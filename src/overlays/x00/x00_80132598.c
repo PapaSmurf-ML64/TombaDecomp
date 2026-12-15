@@ -1,18 +1,160 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80132598", func_80132598);
+extern void *D_8013A4C4, *D_8013A4CC, *D_8013A4D0;
+
+/* Launch the sprite, change its animation on contact and wait for landing. */
+void func_80132598(Obj *obj) {
+    u16 area;
+    u16 flags;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk6C = 8;
+        obj->unk6E = 16;
+        obj->unk70 = 8;
+        obj->unk72 = 16;
+        obj->unk0 = 2;
+        /* Scalar stores preserve the order of the area and animation loads. */
+        *(s16 *)((u8 *)obj + 0x7C) = obj->unk40->h.i;
+        *(s16 *)((u8 *)obj + 0x7E) = -1024;
+        obj->unk24 = D_8013A4CC;
+        func_800229FC(obj);
+        area = D_8009BCCA;
+        *(s16 *)((u8 *)obj + 0x78) = 1;
+        obj->unk68 = area;
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(obj);
+        flags = ((u16 *)obj->unk24)[2];
+        obj->unk2E = flags;
+        obj->y.w += obj->unk7E << 8;
+        obj->unk7E += 32;
+        if (obj->unk7E > 0) obj->unk6 = 2;
+        break;
+    case 2:
+        func_80022A50(obj);
+        flags = ((u16 *)obj->unk24)[2];
+        obj->unk2E = flags;
+        obj->y.w += obj->unk7E << 8;
+        obj->unk7E += 32;
+        if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 32)) {
+            *(u16 *)((u8 *)obj + 0x2E) = D_800A53C6 ^ 1;
+            obj->unk24 = D_8013A4D0;
+            func_800229FC(obj);
+            obj->unk6 = 3;
+        }
+        break;
+    case 3:
+        func_80022A50(obj);
+        obj->y.w += obj->unk7E << 8;
+        obj->unk7E += 32;
+        if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16)) {
+            obj->unk0 = 1;
+            obj->unk6 = 4;
+        }
+        break;
+    case 4:
+        if (func_80022A50(obj)) {
+            obj->unk24 = D_8013A4C4;
+            func_800229FC(obj);
+            obj->unk5 = 1;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80132598", func_801327B8);
 
-/* NONMATCHING notes: The model and layer stores use different scheduling and registers (4/51 words differ). */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80132598", func_80133408);
+/* Spawn a type-0x12 sprite facing the same way as the player. */
+void func_80133408(s32 x, s32 y, s32 z) {
+    Obj *obj = func_80018354();
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80132598", func_801334D4);
+    if (obj) {
+        u16 facing;
 
-extern void *D_8013A5B8;
+        obj->unk0 = 1;
+        obj->unk2 = 0x12;
+        facing = D_800A53C6;
+        obj->x.w = x << 16;
+        obj->y.w = y << 16;
+        obj->z.w = z << 16;
+        obj->unk1E = 11;
+        obj->unkD = 0;
+        obj->unk2E = facing & 1;
+        /* The scalar store keeps the animation load after the model store. */
+        *(s32 *)((u8 *)obj + 0x3C) = D_1F8002D4[0];
+        obj->unk24 = D_8013A4CC;
+        obj->unkA = 2;
+        func_800229FC(obj);
+        obj->unk4 = 2;
+        obj->unk5 = 3;
+        obj->unk6 = 0;
+    }
+}
+
+extern void *D_8013A5B8, *D_8013A5BC;
+
+static inline void x00_StartTimedAnimation(Obj *obj, void *anim, s16 timer, u8 state) {
+    obj->unk24 = anim;
+    func_800229FC(obj);
+    obj->unk20 = timer;
+    obj->unk6 = state;
+}
+
+static inline void x00_AdvanceTimedAnimation(Obj *obj) {
+    func_80022A50(obj);
+    if (--obj->unk20 == 0) obj->unk6 = 0;
+}
+
+/* Separate identical cases keep the original switch comparisons. */
+/* Choose a random animation and play it for 32 or 64 updates. */
+void func_801334D4(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        switch (obj->unk6) {
+        case 0:
+            if (func_80022570() & 1) {
+                x00_StartTimedAnimation(obj, D_8013A5B8, 64, 2);
+            } else {
+                x00_StartTimedAnimation(obj, D_8013A5BC, 32, 1);
+            }
+            break;
+        case 1:
+            x00_AdvanceTimedAnimation(obj);
+            break;
+        case 2:
+            x00_AdvanceTimedAnimation(obj);
+            break;
+        }
+        break;
+    case 1:
+        switch (obj->unk6) {
+        case 0:
+            switch (func_80022570() & 3) {
+            case 0:
+            case 1:
+                x00_StartTimedAnimation(obj, D_8013A5B8, 64, 1);
+                break;
+            case 2:
+                x00_StartTimedAnimation(obj, D_8013A5BC, 32, 1);
+                break;
+            case 3:
+                x00_StartTimedAnimation(obj, D_8013A5BC, 32, 1);
+                break;
+            }
+            break;
+        case 1:
+            x00_AdvanceTimedAnimation(obj);
+            break;
+        }
+        break;
+    }
+}
 
 /* Launch the sprite and accelerate it downward until it becomes inactive. */
-void func_8013364C(Obj *obj) {
+static inline void x00_LaunchSprite(Obj *obj) {
     switch (obj->unk6) {
     case 0:
         obj->unk24 = D_8013A5B8;
@@ -40,10 +182,262 @@ void func_8013364C(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80132598", func_80133748);
+/* Run the launch sequence independently of the event controller. */
+void func_8013364C(Obj *obj) {
+    x00_LaunchSprite(obj);
+}
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80132598", func_80133A04);
+/* Set up the sprite, cycle its animation and launch it on command. */
+void func_80133748(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk6C = 10;
+        obj->unk6E = 20;
+        obj->unk70 = 16;
+        obj->unk72 = 32;
+        obj->unk1E = 8;
+        obj->unk2E = 1;
+        obj->unk3C = D_1F8002D4[0];
+        obj->unk24 = D_8013A5B8;
+        func_800229FC(obj);
+        obj->unkD = 1;
+        obj->unkA = 0;
+        obj->unk8 = GetClut(256, 497 - obj->unk3);
+        func_800229FC(obj);
+        obj->unk8C = 0;
+        obj->unk1C |= 0x80;
+        obj->unk4++;
+        obj->unk5 = obj->unk3;
+        if (D_8009C111 == 255) obj->unk4 = 3;
+        break;
+    case 1:
+        func_80022E44(obj);
+        if (D_8009C111 == 255) {
+            if (!obj->unk1) obj->unk4 = 3;
+        } else if (!obj->unk1) {
+            break;
+        }
+        func_801334D4(obj);
+        break;
+    case 2:
+        func_80022E44(obj);
+        switch (obj->unk5) {
+        case 0:
+            if (obj->unk1) obj->unk5 = 1;
+            break;
+        case 1:
+            break;
+        case 2:
+            x00_LaunchSprite(obj);
+            break;
+        }
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80132598", func_80133CC4);
+extern void *D_80139F74, *D_80139F78;
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80132598", func_80133F64);
+static inline void x00_StepJump(Obj *obj) {
+    func_80022A50(obj);
+    obj->unk40->w += obj->unk7C << 8;
+    obj->y.w += obj->unk7E << 8;
+    obj->unk7E += 32;
+}
+
+static inline s16 x00_CheckLanding(Obj *obj) {
+    return func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + (obj->unk72 - obj->unk70));
+}
+
+/* Start with a short jump, then repeat longer jumps after each landing. */
+void func_80133A04(Obj *obj) {
+    s16 hit;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk24 = D_80139F74;
+        func_800229FC(obj);
+        obj->unk2E = 1;
+        obj->unk7C = -192;
+        obj->unk7E = -256;
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        x00_StepJump(obj);
+        if (obj->unk7E > 0) obj->unk6++;
+        break;
+    case 2:
+        x00_StepJump(obj);
+        hit = x00_CheckLanding(obj);
+        if (obj->unk69 | hit) {
+            obj->unk0 = 4;
+            obj->unk24 = D_80139F78;
+            func_800229FC(obj);
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        if (func_80022A50(obj)) {
+            obj->unk24 = D_80139F74;
+            func_800229FC(obj);
+            obj->unk7C = (obj->unk2E & 1) ? -768 : 768;
+            obj->unk7E = -768;
+            obj->unk6++;
+        }
+        break;
+    case 4:
+        x00_StepJump(obj);
+        if (obj->unk7E > 0) obj->unk6++;
+        break;
+    case 5:
+        x00_StepJump(obj);
+        if (x00_CheckLanding(obj)) obj->unk6 = 3;
+        break;
+    }
+    if (!obj->unk1) {
+        obj->unk4 = 3;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+    }
+}
+
+extern void *D_80139F5C, *D_80139F8C;
+
+/* Jump as the player approaches, then move to the fixed event position. */
+void func_80133CC4(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unk24 = D_80139F5C;
+        func_800229FC(obj);
+        /* Scalar stores keep the player and progress flag accesses in order. */
+        *(u16 *)((u8 *)obj + 0x2E) = 1;
+        if (!D_800A53DC[1] && (u16)(D_800A53D8[1] - obj->unk40->h.i + 80) < 160) {
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_8009BCA6 = 1;
+            obj->unk6++;
+        }
+        break;
+    case 1:
+        obj->unk24 = D_80139F8C;
+        func_800229FC(obj);
+        obj->unk2E = 0;
+        obj->unk7C = 192;
+        obj->unk7E = -1152;
+        obj->unk6++;
+        /* fall through */
+    case 2:
+        x00_StepJump(obj);
+        if (obj->unk7E > 0) {
+            obj->unk24 = D_80139F74;
+            func_800229FC(obj);
+            obj->unk2E = obj->unk40->h.i > 312;
+            obj->unk80 = (312 - obj->unk40->h.i) >> 6;
+            obj->unk82 = (-284 - obj->y.h.i) >> 6;
+            obj->unk7E = -512;
+            obj->unk20 = 64;
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        func_80022A50(obj);
+        obj->unk40->h.i += obj->unk80;
+        obj->y.h.i += obj->unk82;
+        obj->y.w += obj->unk7E << 8;
+        obj->unk7E += 16;
+        if (--obj->unk20 <= 0) {
+            obj->unk24 = D_80139F5C;
+            func_800229FC(obj);
+            obj->unk2E = 0;
+            obj->unk3 = 0;
+            obj->unk40->h.i = 312;
+            *(s16 *)((u8 *)obj + 0x16) = -284;
+            D_8009C376 = 1;
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_8009BCA6 = 0;
+        }
+        break;
+    }
+}
+
+extern void *D_80139F60, *D_80139F7C, *D_80139F84;
+
+/* Run the type-0x15 sprite's approach, event animations and repeated jumps. */
+void func_80133F64(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        /* Keep all setup stores before loading the model from scratchpad. */
+        *(s16 *)((u8 *)obj + 0x6C) = 10;
+        *(s16 *)((u8 *)obj + 0x6E) = 20;
+        *(s16 *)((u8 *)obj + 0x70) = 16;
+        *(s16 *)((u8 *)obj + 0x72) = 32;
+        *(s16 *)((u8 *)obj + 0x1E) = 1;
+        *(u8 *)((u8 *)obj + 0xA) = 2;
+        *(s8 *)((u8 *)obj + 0xF) = -8;
+        *(u8 *)((u8 *)obj + 0xD) = 0;
+        *(u32 *)((u8 *)obj + 0x3C) = D_1F8002D0;
+        obj->unk24 = D_80139F60;
+        func_800229FC(obj);
+        obj->unk8C = 0;
+        obj->unk1C |= 128;
+        obj->unk4++;
+        if (D_8009C1B2 == 255) obj->unk4 = 3;
+        break;
+    case 1:
+        if (obj->unk3 == 99) {
+            func_80022E44(obj);
+            func_80133CC4(obj);
+        } else if (D_8009C1B2 == 255) {
+            obj->unk0 = 2;
+            func_80022E44(obj);
+            if (!obj->unk1) obj->unk4 = 3;
+        } else {
+            func_80022E44(obj);
+        }
+        break;
+    case 2:
+        func_80022E44(obj);
+        switch (obj->unk5) {
+        case 0:
+            switch (obj->unk6) {
+            case 0:
+                obj->unk24 = D_80139F7C;
+                func_800229FC(obj);
+                obj->unk6++;
+                /* fall through */
+            case 1:
+                func_80022A50(obj);
+                break;
+            }
+            break;
+        case 1:
+            switch (obj->unk6) {
+            case 0:
+                obj->unk24 = D_80139F84;
+                func_800229FC(obj);
+                obj->unk6++;
+                /* fall through */
+            case 1:
+                func_80022A50(obj);
+                break;
+            }
+            break;
+        case 2:
+            obj->unk4 = 3;
+            break;
+        case 3:
+            func_80133A04(obj);
+            break;
+        case 4:
+            func_80022A50(obj);
+            break;
+        }
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}

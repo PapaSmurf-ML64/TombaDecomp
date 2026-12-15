@@ -6,6 +6,49 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80133A04` | Move the sprite through a short jump, then repeat longer jumps after each landing. |
+| `func_80133CC4` | Jump when the player approaches, then move to the event position and set the progress flag. |
+| `func_80133F64` | Initialize the type-0x15 sprite and dispatch its approach, animations and jumps. |
+| `func_80132114` | Apply the same contact displacement to the object and its parent only. |
+| `func_8012E56C` | Alternate between slowing the rotation and accelerating it in the opposite direction. |
+| `func_8012EBA8` | Follow the parent, rotate the first part and expand its bounds at rest. |
+| `func_8012ED24` | Rotate the second part and play a sound when the angle returns to zero. |
+| `func_8012FC1C` | Run animation six three times before choosing another action. |
+| `func_8012FD7C` | Repeat animation seven with an optional sound at each restart. |
+| `func_801313EC` | Set up the bounds or reset the animation for the selected action. |
+| `func_80131EFC` | Shift linked vertices on contact and restore them over time. |
+| `func_80117788` | Load four sprite vertices and dispatch motion by subtype. |
+| `func_80117988` | Alternate the vertex offsets while accelerating the sprite horizontally between speed limits. |
+| `func_80115AA8` | Adjust the offset by position in area one or by a flag in area five. |
+| `func_801168F4` | Switch paths at two coordinate thresholds in area three and run the default update elsewhere. |
+| `func_80117B5C` | Offset four vertices vertically and move their horizontal coordinates in opposite pairs. |
+| `func_80117CEC` | Slide the sprite left during the event and return to the saved position. |
+| `func_80117F10` | Initialize the subtype motion and animation, then fall until ground contact. |
+| `func_801180DC` | Spawn six horizontally spaced type-2 sprites, alternating their height. |
+| `func_801182E0` | Initialize the type-3 sprite, adjust its counters and check for contact in variant one. |
+| `func_80135F04` | Check player position against the current type-0x14 target and latch the interaction. |
+| `func_8013679C` | Count available triggers and record the active type-0x15 target. |
+| `func_8013755C` | Trigger two delayed type-0x59 spawns and release the event task. |
+| `func_80132598` | Launch the sprite and change its animation on ground contact and landing. |
+| `func_80133408` | Create a type-0x12 sprite facing the same way as the player. |
+| `func_80133748` | Cycle the sprite animation, handle its launch sequence and release it. |
+| `func_801334D4` | Choose a random animation and run it for 32 or 64 updates. |
+| `func_80120474` | Spawn five parts, retain the last twice and trigger the group after a delay. |
+| `func_8011FA84` | Run event 0x33 for variant one, then advance the parent after a delay. |
+| `func_8011FF1C` | Move along the ground and transfer the position and angle to the player. |
+| `func_8012095C` | Rotate the object and spawn an offset type-0x31 sprite every eight updates. |
+| `func_80120A6C` | Trigger two offset effects, then blink before release. |
+| `func_80120BC0` | Control the part sequence and synchronize the rotating child with the parent. |
+| `func_80118944` | Initialize the type-9 group, dispatch the subtype update and release each sprite after the event. |
+| `func_80119498` | Spawn a type-9 parent, its companion and four orbiting sprites. |
+| `func_80119648` | Attempt four sprite spawns with progressively larger horizontal and vertical radii. |
+| `func_80119768` | Trigger an animation in range, attempt a type-2 spawn and wait before retrying. |
+| `func_80118BB4` | Oscillate on three axes around a parent and inherit its scale. |
+| `func_80118CD8` | Move the group through the player event or copy the parent’s movement, then apply oscillation. |
+| `func_80119A94` | Delay the sprite, then oscillate its drift and rotation for up to 120 updates. |
+| `func_8011ED30` | Move the player and the linked sprite between endpoints, change their animations and release the event. |
+| `func_80135528` | Set up three area objects and store their pointers unless progress disables the event. |
+| `func_801350F4` | Run two vertical motion cycles, wait, then reverse direction. |
 | `func_8011F4B4` | Dispatch the paired event, then move left with a vertical oscillation. |
 | `func_8011F5F4` | Create the companion sprite and advance the event while visible. |
 | `func_801341A0` | Run the interaction script for movement, dialogue, fades and health recovery. |

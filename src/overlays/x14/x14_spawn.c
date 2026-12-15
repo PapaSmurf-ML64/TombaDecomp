@@ -1,5 +1,89 @@
 #include "common.h"
 
+/* Follow the parent and spin a triangle as its edge extends and retracts. */
+void func_80116DF8(Obj *obj) {
+    Obj *parent = obj->unk90;
+    GteSVec *a = (GteSVec *)&obj->unkB4;
+    GteSVec *b = a + 1;
+    GteMatrix *matrix = (GteMatrix *)parent->pad48;
+
+    obj->unk40->h.i = parent->unk40->h.i + matrix->t[0];
+    obj->y.h.i = parent->y.h.i + matrix->t[1];
+    obj->unk44->h.i = parent->unk44->h.i + matrix->t[2];
+    obj->unk2E = (obj->unk2E + 1) & 0xFF;
+    obj->unk8C = obj->unk2E << 4;
+    switch (obj->unk5) {
+    case 0:
+        if (--obj->unk20 == -1) {
+            obj->unk5++;
+        }
+        break;
+    case 1:
+        a->y -= 4;
+        b->y -= 4;
+        if (a->y <= obj->unk76) {
+            obj->unk20 = 64;
+            obj->unk5++;
+        }
+        break;
+    case 2:
+        if (--obj->unk20 == -1) {
+            obj->unk5++;
+        }
+        break;
+    case 3:
+        if (a->y < 0) {
+            a->y += 4;
+            b->y += 4;
+        }
+        obj->unk30 -= 4;
+        if (obj->unk30 <= 0) {
+            obj->unk30 = 0;
+            obj->unk5++;
+        }
+        break;
+    case 4:
+        obj->unk4 = 3;
+        break;
+    }
+    func_80022E44(obj);
+}
+
+/* Spawn two groups of twelve effects at staggered angles. */
+void func_80116FA0(s16 subtype, s16 x, s16 y, s16 z) {
+    Obj *child;
+    s32 i;
+    s32 delay;
+
+    for (i = 0; i < 24; i++) {
+        child = func_800183E4();
+        if (child) {
+            child->unk0 = 1;
+            child->unk2 = 0x61;
+            child->unk3 = subtype;
+            child->unkC = i;
+            child->unkA = 21;
+            child->unk40->h.i = x;
+            child->unk30 = x;
+            child->y.h.i = y;
+            child->unk34 = y;
+            child->unk44->h.i = z;
+            child->unk38 = z;
+            if (i < 12) {
+                child->unk2E = (i * 30) & 0xFF;
+            } else {
+                child->unk2E = ((i - 12) * 30 + 15) & 0xFF;
+            }
+            child->unk84 = 0;
+            child->unk88 = 0;
+            child->unk8C = (u8)child->unk2E << 4;
+            /* The signed local preserves the arithmetic shift. */
+            delay = func_80022570() & 31;
+            child->unk20 = (delay >> 1) + 1;
+        }
+    }
+}
+
 /* Extend the four vertices three times, rotating between cycles. */
 void func_801170E4(Obj *obj) {
     GteSVec *a = (GteSVec *)&obj->unkB4;
