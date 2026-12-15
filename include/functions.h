@@ -12,6 +12,30 @@ void *func_800183E4(void);
 void *func_80018474(void);
 void *func_80018694(void);
 
+u8 *func_80018614(void);
+
+/* Startup and frame callbacks. */
+void func_80017614(void);
+void func_80017AE0(void);
+void func_800243E8(void);
+void func_800246B0(void);
+void func_80028EF4(void);
+void func_80029A84(void);
+void func_80029C48(void);
+void func_8002DA2C(void);
+void func_8002DB3C(void);
+void func_8003438C(void);
+void func_80034524(void);
+void func_8003C9D4(void);
+void func_80046264(void);
+void func_80059F7C(void);
+void func_8005A074(void);
+void func_800EAED4(void);
+void func_800EB5B8(void);
+void func_800EB804(void);
+void func_800EC588(void);
+void func_800ECEEC(void);
+
 u8 func_8001E118(s32, s32, s32);
 u8 func_8001E220(s32, s32, s32);
 s32 func_8001FFE8(s32);
