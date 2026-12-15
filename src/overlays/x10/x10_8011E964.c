@@ -1,7 +1,332 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011E964", func_8011E964);
+static inline void bounceUp(Obj *obj) {
+    if (obj->unk5 == 4 || obj->unk5 == 65) {
+        obj->unk5 = 65;
+    } else {
+        obj->unk5 = 63;
+    }
+    obj->unk6 = 0;
+}
+
+static inline void bounceDown(Obj *obj) {
+    obj->unk6 = 0;
+    if (obj->unk5 == 4 || obj->unk5 == 65) {
+        obj->unk5 = 65;
+    } else if (obj->unk5 == 10) {
+        obj->unk5 = 4;
+        obj->unk6 = 3;
+    } else {
+        obj->unk5 = 63;
+    }
+}
+
+static inline void separateSides(Obj *obj, Obj *other, s16 x) {
+    obj->unk40->h.i = other->unk40->h.i + x;
+    if (x < 0) {
+        obj->unkA6 = 2;
+    } else {
+        obj->unkA6 = 3;
+    }
+}
+
+/* Macros keep the speeds as constants. Plain blocks preserve the branch
+   order here, where single-pass loops change GCC 2.7's scheduling. */
+#define STEER_BOUNCE(obj, right, left, neutral) \
+    { \
+        if (D_8009C9D8[0] & 0x20) { \
+            (obj)->unk7C = (right); \
+        } else if (D_8009C9D8[0] & 0x80) { \
+            (obj)->unk7C = (left); \
+        } else { \
+            (obj)->unk7C = (neutral); \
+        } \
+    }
+
+/* Keep the signed edge for placement and its magnitude for the overlap test. */
+#define BOUNCE_EXTENT(delta, edge, extent, farEdge) \
+    { \
+        (extent) = (edge); \
+        if ((delta) < 0) { \
+            (delta) = -(delta); \
+            (edge) = -(edge); \
+        } else { \
+            (edge) = (farEdge); \
+            (extent) = (edge); \
+        } \
+    }
+
+/* Separate objects on flat and sloped surfaces and steer the bounce with the held buttons. */
+void func_8011E964(Obj *obj, Obj *other) {
+    s16 dx, dy, x, y, width, height;
+    s16 origin;
+
+    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 45) > 90) {
+        return;
+    }
+    x = other->unk6C + obj->unk6C;
+    dx = obj->unk40->h.i - other->unk40->h.i;
+    if ((u16)(dx + x) > other->unk6E + obj->unk6E) {
+        return;
+    }
+    dy = obj->y.h.i - other->y.h.i;
+    y = other->unk70 + obj->unk70;
+    if ((u16)(dy + y) > obj->unk72 + other->unk72) {
+        return;
+    }
+    switch (other->unk3) {
+    case 0:
+    case 3:
+    case 4:
+    case 9:
+    case 10:
+    case 11:
+        BOUNCE_EXTENT(dx, x, width, (other->unk6E - other->unk6C) + (obj->unk6E - obj->unk6C));
+        BOUNCE_EXTENT(dy, y, height, (other->unk72 - other->unk70) + (obj->unk72 - obj->unk70));
+        if (width - dx < height - dy) {
+            separateSides(obj, other, x);
+        } else if (y <= 0) {
+            obj->y.h.i = other->y.h.i + y;
+            if (!(obj->unk9C & 1)) {
+                func_8001FFE8(160);
+                obj->unk9C = 1;
+                obj->unkB0 = 0;
+                obj->y.h.frac = 0;
+                if (obj->unk4 == 1) {
+                    bounceUp(obj);
+                    STEER_BOUNCE(obj, 640, -640, 0);
+                    if (D_8009C9D8[0] & 0x40) {
+                        obj->unk7E = -1152;
+                    } else {
+                        obj->unk7E = -1664;
+                    }
+                }
+                other->unk69 = 1;
+            }
+        } else if (obj->unk9C != 2) {
+            obj->unk9C = 2;
+            obj->y.h.i = other->y.h.i + y;
+            obj->unkB0 = 0;
+            obj->y.h.frac = 0;
+            if (obj->unk4 == 1) {
+                bounceDown(obj);
+                func_8001FFE8(160);
+                obj->unk7E = 512;
+            }
+        }
+        break;
+    case 1:
+    case 7:
+        BOUNCE_EXTENT(dx, x, width, (other->unk6E - other->unk6C) + (obj->unk6E - obj->unk6C));
+        if ((u16)(width - dx) < 4) {
+            separateSides(obj, other, x);
+            break;
+        }
+        if (obj->unk9C & 1) {
+            break;
+        }
+        origin = other->unk40->h.i - other->unk6C;
+        dx = obj->unk40->h.i - origin;
+        if (dx > 0) {
+            x = dx * (other->unk70 + 8) / other->unk6E;
+        } else {
+            x = 0;
+        }
+        if (other->y.h.i - x > obj->y.h.i + obj->unk70) {
+            break;
+        }
+        func_8001FFE8(161);
+        obj->y.h.i = other->y.h.i - x - obj->unk70;
+        obj->unk9C = 1;
+        obj->unkB0 = 0;
+        obj->y.h.frac = 0;
+        if (obj->unk4 == 1) {
+            bounceUp(obj);
+            STEER_BOUNCE(obj, 384, -1024, -768);
+            if (D_8009C9D8[0] & 0x40) {
+                obj->unk7E = -1408;
+            } else {
+                obj->unk7E = -1920;
+            }
+        }
+        break;
+    case 5:
+        BOUNCE_EXTENT(dx, x, width, (other->unk6E - other->unk6C) + (obj->unk6E - obj->unk6C));
+        if ((u16)(width - dx) < 4) {
+            separateSides(obj, other, x);
+            break;
+        }
+        if (obj->unk9C & 1) {
+            break;
+        }
+        dx = other->unk40->h.i + (other->unk6E - other->unk6C) - obj->unk40->h.i;
+        if (dx > 0) {
+            x = dx * (other->unk70 + 8) / other->unk6E;
+        } else {
+            x = 0;
+        }
+        if (other->y.h.i - x > obj->y.h.i + obj->unk70) {
+            break;
+        }
+        func_8001FFE8(159);
+        obj->y.h.i = other->y.h.i - x - obj->unk70;
+        obj->unk9C = 1;
+        obj->unkB0 = 0;
+        obj->y.h.frac = 0;
+        if (obj->unk4 == 1) {
+            bounceUp(obj);
+            STEER_BOUNCE(obj, 768, -256, 512);
+            if (D_8009C9D8[0] & 0x40) {
+                obj->unk7E = -1024;
+            } else {
+                obj->unk7E = -1536;
+            }
+        }
+        break;
+    case 2:
+        BOUNCE_EXTENT(dx, x, width, (other->unk6E - other->unk6C) + (obj->unk6E - obj->unk6C));
+        if ((u16)(width - dx) < 4) {
+            separateSides(obj, other, x);
+        } else if (other->y.h.i < obj->y.h.i + 16) {
+            dx = other->unk40->h.i + (other->unk6E - other->unk6C) - obj->unk40->h.i;
+            if (dx > 0) {
+                x = dx * (other->unk72 - other->unk70) / other->unk6E;
+            } else {
+                x = 0;
+            }
+            if (other->y.h.i + x < obj->y.h.i - (obj->unk72 - obj->unk70)) {
+                break;
+            }
+            func_8001FFE8(159);
+            obj->y.h.i = other->y.h.i + x + (obj->unk72 - obj->unk70);
+            obj->unk9C = 2;
+            obj->unkB0 = 0;
+            obj->y.h.frac = 0;
+            if (obj->unk4 == 1) {
+                bounceDown(obj);
+                STEER_BOUNCE(obj, 768, -256, 512);
+                obj->unk7E = 768;
+            }
+        } else {
+            if (obj->unk9C & 1) {
+                break;
+            }
+            origin = other->unk40->h.i - other->unk6C;
+            dx = obj->unk40->h.i - origin;
+            if (dx > 0) {
+                x = dx * (other->unk70 + 8) / other->unk6E;
+            } else {
+                x = 0;
+            }
+            if (other->y.h.i - x > obj->y.h.i + obj->unk70) {
+                break;
+            }
+            func_8001FFE8(159);
+            obj->y.h.i = other->y.h.i - x - obj->unk70;
+            obj->unk9C = 1;
+            obj->unkB0 = 0;
+            obj->y.h.frac = 0;
+            if (obj->unk4 == 1) {
+                bounceUp(obj);
+                STEER_BOUNCE(obj, 256, -768, -512);
+                if (D_8009C9D8[0] & 0x40) {
+                    obj->unk7E = -1024;
+                } else {
+                    obj->unk7E = -1536;
+                }
+            }
+        }
+        break;
+    case 6:
+    case 8:
+        BOUNCE_EXTENT(dx, x, width, (other->unk6E - other->unk6C) + (obj->unk6E - obj->unk6C));
+        BOUNCE_EXTENT(dy, y, height, (other->unk72 - other->unk70) + (obj->unk72 - obj->unk70));
+        if (width - dx < height - dy) {
+            func_8001FFE8(160);
+            obj->unk40->h.i = other->unk40->h.i + x;
+            if (obj->unk9C) {
+                if (x < 0) {
+                    obj->unk7C = -768;
+                } else {
+                    obj->unk7C = 768;
+                }
+            }
+        } else if (y <= 0) {
+            if (!(obj->unk9C & 1)) {
+                obj->y.h.i = other->y.h.i + y;
+                obj->unkB0 = 0;
+                obj->y.h.frac = 0;
+                obj->unk69 = 1;
+                obj->unk7E = 0;
+                other->unk69 = 1;
+            }
+        } else {
+            obj->y.h.i = other->y.h.i + y;
+            if (obj->unk7E < 0) {
+                obj->unk7E = 0;
+            }
+        }
+        break;
+    case 12:
+        BOUNCE_EXTENT(dx, x, width, (other->unk6E - other->unk6C) + (obj->unk6E - obj->unk6C));
+        if ((u16)(width - dx) < 4) {
+            separateSides(obj, other, x);
+        } else if (other->y.h.i < obj->y.h.i + 16) {
+            origin = other->unk40->h.i - other->unk6C;
+            dx = obj->unk40->h.i - origin;
+            if (dx > 0) {
+                x = dx * (other->unk72 - other->unk70) / other->unk6E;
+            } else {
+                x = 0;
+            }
+            if (other->y.h.i + x < obj->y.h.i - (obj->unk72 - obj->unk70)) {
+                break;
+            }
+            func_8001FFE8(160);
+            obj->y.h.i = other->y.h.i + x + (obj->unk72 - obj->unk70);
+            obj->unk9C = 2;
+            obj->unkB0 = 0;
+            obj->y.h.frac = 0;
+            if (obj->unk4 == 1) {
+                bounceDown(obj);
+                STEER_BOUNCE(obj, -768, 256, -512);
+                obj->unk7E = 768;
+            }
+        } else {
+            dx = other->unk40->h.i + (other->unk6E - other->unk6C) - obj->unk40->h.i;
+            if (dx > 0) {
+                x = dx * (other->unk70 + 8) / other->unk6E;
+            } else {
+                x = 0;
+            }
+            if (other->y.h.i - x > obj->y.h.i + obj->unk70) {
+                break;
+            }
+            obj->y.h.i = other->y.h.i - x - obj->unk70;
+            if (obj->unk9C & 1) {
+                break;
+            }
+            func_8001FFE8(160);
+            obj->unk9C = 1;
+            obj->unkB0 = 0;
+            obj->y.h.frac = 0;
+            if (obj->unk4 == 1) {
+                bounceUp(obj);
+                STEER_BOUNCE(obj, 768, -256, 512);
+                if (D_8009C9D8[0] & 0x40) {
+                    obj->unk7E = -1024;
+                } else {
+                    obj->unk7E = -1536;
+                }
+            }
+        }
+        break;
+    }
+}
+
+#undef BOUNCE_EXTENT
+#undef STEER_BOUNCE
 
 static inline void startHit(Obj *obj, Obj *other) {
     other->unk7A = obj->unk2E & 1;
