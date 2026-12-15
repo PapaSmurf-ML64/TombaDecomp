@@ -725,9 +725,220 @@ void func_801284E4(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8012668C", func_80128AF8);
+extern u8 D_8012E79C[];
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8012668C", func_8012929C);
+static inline void jumpReady(Obj *obj) {
+    if (obj->unkB4) {
+        playAnim(obj, 15);
+    } else {
+        playAnim(obj, 11);
+    }
+}
+
+static inline void jumpAirborne(Obj *obj) {
+    if (obj->unkB4) {
+        playAnim(obj, 16);
+    } else {
+        playAnim(obj, 12);
+    }
+}
+
+static inline void jumpIdle(Obj *obj) {
+    if (obj->unkB4) {
+        playAnim(obj, 1);
+    } else {
+        playAnim(obj, 22);
+    }
+}
+
+static inline void riseToApex(Obj *obj, s32 acceleration) {
+    obj->unk82 += acceleration;
+    obj->y.w += obj->unk82 << 8;
+    if (obj->unk82 > 0) {
+        obj->unk9C = 2;
+        obj->unk69 = 0;
+        obj->unk6++;
+    }
+}
+
+/* Jump in place and choose a new delay or return to walking after landing. */
+void func_80128AF8(Obj *obj) {
+    func_80022474(obj);
+    switch (obj->unk6) {
+    case 0:
+        obj->unk9C = 0;
+        obj->unk6++;
+        jumpReady(obj);
+        break;
+    case 1:
+        if (func_80022A50(obj)) {
+            if (obj->unk1) {
+                func_8001FFE8(164);
+            }
+            obj->unk9C = 1;
+            obj->unk82 = -1024;
+            obj->unk6++;
+            jumpAirborne(obj);
+        }
+        break;
+    case 2:
+        riseToApex(obj, 32);
+        break;
+    case 3:
+        obj->unk82 += 32;
+        if (obj->unk82 > 1024) {
+            obj->unk82 = 1024;
+        }
+        obj->y.w += obj->unk82 << 8;
+        if (landed(obj)) {
+            obj->unk9C = 0;
+            obj->unk6++;
+            jumpReady(obj);
+        }
+        break;
+    case 4:
+        if (func_80022A50(obj)) {
+            if (!inRiseRange(obj, 72, 128)) {
+                obj->unk5 = 1;
+                obj->unk6 = 0;
+            } else if (func_80022570() & 1) {
+                obj->unk20 = D_8012E7A4[func_80022570() & 15];
+                if (!obj->unk20) {
+                    if (obj->unk1) {
+                        func_8001FFE8(164);
+                    }
+                    obj->unk9C = 1;
+                    obj->unk6 = 2;
+                    obj->unk82 = -1024;
+                    jumpAirborne(obj);
+                } else {
+                    obj->unk6 = 5;
+                    jumpIdle(obj);
+                }
+            } else {
+                obj->unk20 = D_8012E794[func_80022570() & 7];
+                obj->unk6 = 6;
+                jumpIdle(obj);
+            }
+        }
+        break;
+    case 5:
+        if (--obj->unk20 == -1) {
+            obj->unk9C = 0;
+            obj->unk6 = 1;
+            jumpReady(obj);
+        }
+        break;
+    case 6:
+        if (--obj->unk20 == -1) {
+            if (!inRiseRange(obj, 72, 128) || D_8012E79C[func_80022570() & 7] == 1) {
+                obj->unk5 = 1;
+                obj->unk6 = 0;
+            } else {
+                obj->unk9C = 0;
+                obj->unk6 = 1;
+                jumpReady(obj);
+            }
+        }
+        break;
+    }
+}
+
+extern u8 D_8012E7B4[];
+
+/* Choose a high or low jump after landing and check the target range after a low jump. */
+void func_8012929C(Obj *obj) {
+    func_80022474(obj);
+    switch (obj->unk6) {
+    case 0:
+        obj->unk9C = 0;
+        obj->unk6++;
+        jumpReady(obj);
+        break;
+    case 1:
+        if (func_80022A50(obj)) {
+            if (obj->unk1) {
+                func_8001FFE8(164);
+            }
+            obj->unk9C = 1;
+            obj->unk82 = -2304;
+            obj->unk6++;
+            jumpAirborne(obj);
+        }
+        break;
+    case 2:
+        obj->unk82 += 80;
+        obj->y.w += obj->unk82 << 8;
+        if (obj->unk82 > -256) {
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        riseToApex(obj, 16);
+        break;
+    case 4:
+        obj->unk82 += 16;
+        if (obj->unk82 > 256) {
+            obj->unk6++;
+        }
+        obj->y.w += obj->unk82 << 8;
+        if (landed(obj)) {
+            obj->unk9C = 0;
+            obj->unk6 = 6;
+            jumpReady(obj);
+        }
+        break;
+    case 5:
+        obj->unk82 += 80;
+        if (obj->unk82 > 2304) {
+            obj->unk82 = 2304;
+        }
+        obj->y.w += obj->unk82 << 8;
+        if (landed(obj)) {
+            obj->unk9C = 0;
+            obj->unk6++;
+            jumpReady(obj);
+        }
+        break;
+    case 6:
+        if (func_80022A50(obj)) {
+            if (D_8012E7B4[func_80022570() & 7]) {
+                obj->unk82 = -2304;
+                obj->unk6 = 2;
+            } else {
+                obj->unk82 = -640;
+                obj->unk6++;
+            }
+            if (obj->unk1) {
+                func_8001FFE8(164);
+            }
+            obj->unk9C = 1;
+            jumpAirborne(obj);
+        }
+        break;
+    case 7:
+        riseToApex(obj, 64);
+        break;
+    case 8:
+        obj->unk82 += 64;
+        if (obj->unk82 > 1280) {
+            obj->unk82 = 1280;
+        }
+        obj->y.w += obj->unk82 << 8;
+        if (landed(obj)) {
+            if (!inRiseRange(obj, 96, 96)) {
+                obj->unk9C = 0;
+                obj->unk5 = 0;
+                obj->unk6 = 3;
+            } else {
+                obj->unk9C = 0;
+                obj->unk6 = 1;
+                jumpReady(obj);
+            }
+        }
+        break;
+    }
+}
 
 static inline s16 testFront(Obj *obj) {
     s16 distance = 16;
