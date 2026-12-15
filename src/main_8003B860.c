@@ -103,8 +103,48 @@ inline void func_8003BAF0(void) {
     ctx->pc++;
 }
 
-/* NONMATCHING notes: CMP var, var/imm32 (func_8003B510 + func_8003B574 inlined); only the stack adjustment timing differs (2/59). See docs/files/main_8003B860.md. */
-INCLUDE_ASM("asm/nonmatchings/main_8003B860", func_8003BB48);
+/* Compare a script variable to another variable or a signed immediate. */
+void func_8003BB48(u8 immediate) {
+    ScriptCtx *ctx = D_8009E458;
+    u8 *code = D_8009C974;
+    u8 index;
+    s32 lhs;
+    u8 *src;
+    s32 rhs;
+    s32 value;
+    u8 *dst;
+
+    /* Separate the two volatile reads so the stack setup follows the index load. */
+    index = ((volatile u8 *)code)[ctx->pc + 1];
+    do {
+        lhs = ((volatile ScriptCtx *)ctx)->vars[index];
+    } while (0);
+    src = ((volatile ScriptCtx *)ctx)->pc + code;
+    src += 2;
+    /* Reuse the bytecode register for a fresh context read. */
+    code = *(u8 **)&D_8009E458;
+    if (!immediate) {
+        rhs = ((ScriptCtx *)code)->vars[*src];
+    } else {
+        dst = (u8 *)&value;
+        do {
+            *dst++ = *src++;
+        } while ((s32)dst < (s32)(&value + 1));
+        rhs = value;
+    }
+    if (lhs == rhs) {
+        ctx->unk89 = 0;
+    } else if (lhs < rhs) {
+        ctx->unk89 = 1;
+    } else {
+        ctx->unk89 = 2;
+    }
+    if (!immediate) {
+        ctx->pc += 3;
+    } else {
+        ctx->pc += 6;
+    }
+}
 
 /* Script unary ops on vars[operand]: 0x18 INC, 0x19 DEC, 0x1A NOT, 0x1B NEG;
    then set unk89 from the sign of the result (func_8003B574 inlined). */
@@ -267,7 +307,6 @@ void func_8003BF58(void) {
     ctx->unk88 = 0;
 }
 
-void func_8003BB48(u8);
 void func_8003B750(void);
 
 /* Execute a base script opcode and report whether the interpreter can continue. */
