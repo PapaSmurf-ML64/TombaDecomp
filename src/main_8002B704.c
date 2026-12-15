@@ -63,7 +63,93 @@ s32 func_8002BAB8(TurnA *o) {
 
 INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002BB9C);
 
-INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002C7D8);
+extern s16 D_1F800286;
+extern void func_8002B704(u8 *);
+
+/* Update the camera according to player state and clamp the player's position. */
+void func_8002C7D8(u8 *o) {
+    Obj *player = &D_800A5398;
+    u8 c;
+    Obj *pl;
+
+    if (!D_8009BCA1) {
+        switch (D_800A5436) {
+        case 0:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+        case 10:
+        case 11:
+        case 12:
+            goto updateBoth;
+        case 4:
+            if (D_8009BCC8 == 10 || ((u8 *)player)[0xA9]) {
+            updateBoth:
+                func_8002A798(o);
+                func_8002A480(o);
+                o[0x3C] = o[0x3D] = 0;
+            } else {
+                if ((player->unk2E & 1) != *(u16 *)(o + 0x58)) {
+                    *(u16 *)(o + 0x58) = player->unk2E & 1;
+                    o[0x3C] = o[0x3D] = 0;
+                }
+                if (!o[0x3C]) func_8002A798(o);
+                func_8002A480(o);
+                o[0x3D] = 0;
+            }
+            break;
+        case 3:
+            if ((player->unk2E & 1) != *(u16 *)(o + 0x58)) {
+                *(u16 *)(o + 0x58) = player->unk2E & 1;
+                o[0x3D] = 0;
+            }
+            func_8002A798(o);
+            if (!o[0x3D]) func_8002A480(o);
+            break;
+        case 1:
+        case 2:
+        case 5:
+            if ((player->unk2E & 1) != *(u16 *)(o + 0x58)) {
+                *(u16 *)(o + 0x58) = player->unk2E & 1;
+                o[0x3C] = o[0x3D] = 0;
+            }
+            if (!o[0x3C]) func_8002A798(o);
+            if (!o[0x3D]) func_8002A480(o);
+            break;
+        }
+        (*(s16 **)(o + 0x38))[1] = D_800A53DC[1];
+    }
+    func_8002B704(o);
+    func_8002BB9C(o);
+    D_1F800286 = -*(s32 *)(o + 0x24) >> 6;
+    c = D_800A5398.unk0;
+    /* As in func_8002CEF8, keep the player pointer separate from the class load. */
+    pl = (Obj *)((u8 *)&D_800A53D8 - 0x40);
+    if (c < 4 || c == 7) {
+        s16 v;
+        s16 cx;
+        s16 *q;
+        cx = *(s16 *)(*(u8 **)(o + 0x34) + 2);
+        q = D_800A53D8;
+        v = cx - 0x90;
+        if (q[1] < v) {
+            q[1] = v;
+        } else {
+            v = cx + 0x90;
+            if (v < q[1]) q[1] = v;
+        }
+        if (*(s32 *)&D_8009BCC8 == 0x2000E) {
+            if (((s16 *)&pl->y)[1] < *(s16 *)(o + 0x30) - 0x54) {
+                ((s16 *)&pl->y)[1] = *(s16 *)(o + 0x30) - 0x54;
+            }
+        } else {
+            if (((s16 *)&pl->y)[1] < *(s16 *)(o + 0x30) - 0x88) {
+                ((s16 *)&pl->y)[1] = *(s16 *)(o + 0x30) - 0x88;
+            }
+        }
+    }
+}
 
 /* Probably the player's slide/stop step: decays speed +0x24 (clearing +0x71..0x73 at rest), +0x20 and D_1F8000E6 toward zero (inlined func_8002B0D4/func_8002B06C); when both were already zero clears +0x6E/0x6F; then func_8002A9FC and func_8002ABC0. */
 void func_8002CA40(u8 *o) {
@@ -233,7 +319,28 @@ void func_8002CEF8(u8 *o) {
 
 INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002CFF4);
 
-INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002D4C8);
+extern void func_800E7574(Obj *);
+extern void func_800E79F8(Obj *);
+extern void func_801156A8(Obj *);
+
+/* Route objects in the first six areas to the active overlay. */
+void func_8002D4C8(Obj *obj)
+{
+    switch (D_8009BCCA) {
+    case 0:
+        func_800E7574(obj);
+        break;
+    case 3:
+        func_800E79F8(obj);
+        break;
+    case 1:
+    case 2:
+    case 4:
+    case 5:
+        func_801156A8(obj);
+        break;
+    }
+}
 
 /* Dispatch on D_8009BCCA (probably current area/mode): 0/2 -> func_800E7E70, 1/3 -> func_80115234 (overlay code). */
 void func_8002D534(void) {
@@ -313,7 +420,6 @@ void func_8002D714(void) {
 }
 
 extern void (*D_8007C5F0[])(u8 *);
-extern s16 D_1F800286;
 extern s32 D_1F800174, D_1F800178, D_1F80017C, D_1F800180, D_1F800184, D_1F8000E4;
 
 /* Initialize the camera or run the stage callback and publish its coordinates. */
@@ -394,7 +500,44 @@ s32 func_8002D9D4(void) {
     return (D_8007D988[(D_800A38DC >> 8) / 360] * 1027) >> 12;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002DA2C);
+extern u8 D_800B00FB, D_800B00F9;
+extern s32 D_1F800330;
+extern void (*D_8007C640[])(u8 *, s32);
+
+/* Run the stage callback when the area permits it and save the resulting flag. */
+void func_8002DA2C(void)
+{
+    D_800B00FB = 0;
+    switch (D_8009BCC8) {
+    case 5:
+    case 8:
+    case 11:
+    case 16:
+    case 17:
+    case 19:
+        return;
+    case 13:
+        if (D_8009BCCA != 0) return;
+        break;
+    case 2:
+        if (D_8009BCCA != 3) return;
+        break;
+    case 6:
+        if (D_8009BCCA >= 2) return;
+        break;
+    case 9:
+        if (D_8009BCCA != 0 && D_8009BCCA != 6) return;
+        break;
+    case 18:
+        if (D_8009BCCA != 1) return;
+        break;
+    case 0:
+    default:
+        break;
+    }
+    D_8007C640[D_8009BCC8](D_800B00F8, D_1F800330);
+    D_800B00F9 = D_8009C10A;
+}
 
 /* Empty stub. */
 void func_8002DB34(void) {
