@@ -656,7 +656,6 @@ void func_8003F1D4(void) {
 }
 
 extern u8 D_8007D6D0[];
-extern u8 D_8007722C[];
 extern u8 D_800771FC[];
 extern void func_800E92D4(s32, s32, s32, s32);
 

@@ -1671,7 +1671,6 @@ void func_801062E8(void) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010633C);
 
-extern u8 D_8007722C[];
 
 /* Probably: (re)initialise the player-like object: clear flags, clamp 0xB2 to +-0x144 by facing, sub-state 1. */
 void func_8010664C(Obj *o) {
