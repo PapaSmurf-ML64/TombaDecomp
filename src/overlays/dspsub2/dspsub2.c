@@ -13,8 +13,9 @@ extern s32 close(s32 fd);
 
 typedef struct {
     char names[15][20];
-    u8 pad12C[0x142 - 0x12C];
-    s16 unk142;
+    u8 pad12C[0x140 - 0x12C];
+    s16 poll;
+    s16 lastPoll;
     s16 blocks;
     s16 status;
     u8 slots[16];
@@ -63,7 +64,7 @@ s32 func_800E7594(CardState *card, s32 slot) {
     _card_load(channel);
     switch (func_800E7C6C()) {
     case 0:
-        card->unk142 = -2;
+        card->lastPoll = -2;
         card->status = 1;
         return 0;
     case 2:
@@ -74,7 +75,7 @@ s32 func_800E7594(CardState *card, s32 slot) {
         return 1;
     case 1:
     default:
-        card->unk142 = -2;
+        card->lastPoll = -2;
         card->status = 0;
         return -2;
     }
@@ -301,11 +302,280 @@ void func_800E7E24(void) {
 
 INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800E7ECC);
 
-INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800E8C84);
+typedef struct {
+    u8 state, phase, prompt, unk3;
+    s16 pollTimer, timer;
+    u8 pad8[0x12 - 8];
+    s16 mode;
+    s16 unk14, unk16, slot, message, saving;
+} CardMenu;
 
-INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800E8EB8);
+extern s32 D_800F5DB8;
+extern char *D_800F55EC[];
+s32 format(char *device);
 
-INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800E9438);
+/* Confirm card formatting, retry up to three times and show the result. */
+s32 func_800E8C84(CardMenu *menu, CardState *card) {
+    s32 retries;
+
+    switch (menu->prompt) {
+    case 0:
+        D_800F5DB8 = 1;
+        menu->message = 13;
+        menu->prompt++;
+        break;
+    case 1:
+        if (D_800F5DB8 == 0) {
+            if (D_1F8001FC & 0x20) {
+                D_800F5DB8 = 1;
+                func_8001FFE8(8);
+            } else if (D_1F8001FC & 0x2000) {
+                func_80020058(27, 28);
+                return -1;
+            } else if (D_1F8001FC & 0x4000) {
+                menu->message = 11;
+                menu->timer = 4;
+                func_80020058(10, 10);
+                menu->prompt++;
+            }
+        } else {
+            if (D_1F8001FC & 0x80) {
+                D_800F5DB8 = 0;
+                func_8001FFE8(8);
+            } else if (D_1F8001FC & 0x6000) {
+                func_80020058(27, 28);
+                return -1;
+            }
+        }
+        break;
+    case 2:
+        if (--menu->timer == 0) {
+            menu->prompt++;
+        }
+        break;
+    case 3:
+        retries = 3;
+        menu->message = 8;
+        menu->prompt = 5;
+        do {
+            if (format(D_800F55EC[menu->slot]) == 1) {
+                retries = 0;
+                menu->message = 12;
+                menu->prompt = 4;
+            }
+        } while (--retries > 0);
+        break;
+    case 4:
+        if (D_1F8001FC & 0x6000) {
+            card->status = 0;
+            menu->prompt = 0;
+            menu->pollTimer = 1;
+            return 1;
+        }
+        break;
+    case 5:
+        if (D_1F8001FC & 0x6000) {
+            return -1;
+        }
+        break;
+    }
+    return 0;
+}
+
+extern CardState D_800F5DD0[];
+extern s16 D_800F5DAC[];
+extern s32 D_800F5DBC[], D_800F5DC4, D_800F5DC8;
+extern s16 D_800F5D60, D_800F5D64, D_800F5D68;
+s32 func_800E7ECC(CardMenu *, CardState *);
+
+/* Poll both slots, select a card and run its file list or format prompt. */
+s32 func_800E8EB8(void) {
+    CardMenu *menu = (CardMenu *)D_800A3940;
+    CardState *card;
+    s32 i;
+
+    switch (menu->phase) {
+    case 0:
+        menu->slot = 0;
+        for (i = 0; i < 2; i++) {
+            card = &D_800F5DD0[i];
+            card->status = 0;
+            card->poll = -3;
+            card->lastPoll = -3;
+            D_800F5DAC[i] = 0;
+        }
+        D_800F5DC4 = 0;
+        D_800F5DC8 = 0;
+        menu->message = 1;
+        menu->pollTimer = 4;
+        menu->timer = 1;
+        menu->prompt = 0;
+        menu->phase++;
+        break;
+    case 1:
+        if (--menu->pollTimer == 0) {
+            D_800F5DC8 = 1;
+            menu->pollTimer = 30;
+            for (i = 1; i >= 0; i--) {
+                card = &D_800F5DD0[i];
+                card->poll = func_800E7594(card, i);
+                if (card->poll != card->lastPoll) {
+                    card->lastPoll = card->poll;
+                    if (card->status == 1 || card->status == -1) {
+                        D_800F5DBC[i] = 1;
+                        D_800F5DC4 = i + 1;
+                    } else {
+                        D_800F5DBC[i] = 0;
+                    }
+                }
+            }
+        }
+        if (D_800F5DBC[0]) {
+            if (D_800F5DBC[1]) {
+                if ((D_1F8001FC & 0x80) && D_800F5DC4 == 2) {
+                    D_800F5DC4 = 1;
+                    func_8001FFE8(8);
+                } else if ((D_1F8001FC & 0x20) && D_800F5DC4 == 1) {
+                    D_800F5DC4 = 2;
+                    func_8001FFE8(8);
+                }
+            } else {
+                D_800F5DC4 = 1;
+            }
+        } else if (D_800F5DBC[1]) {
+            D_800F5DC4 = 2;
+        } else {
+            D_800F5DC4 = 0;
+        }
+        if ((D_1F8001FC & 0x4000) && D_800F5DC4) {
+            menu->slot = D_800F5DC4 - 1;
+            func_80020058(10, 10);
+            menu->message = 1;
+            menu->pollTimer = 1;
+            menu->prompt = 0;
+            menu->phase++;
+        } else if (D_1F8001FC & 0x2000) {
+            func_80020058(27, 28);
+            return -1;
+        }
+        break;
+    case 2:
+        card = &D_800F5DD0[menu->slot];
+        if (--menu->pollTimer == 0) {
+            menu->pollTimer = 90;
+            card->poll = func_800E7594(card, menu->slot);
+            if (card->poll != card->lastPoll) {
+                card->lastPoll = card->poll;
+                menu->prompt = 0;
+            }
+        }
+        switch (card->poll) {
+        case 0:
+            switch (func_800E7ECC(menu, card)) {
+            case -1:
+                menu->phase--;
+                break;
+            case 1:
+                return 1;
+            }
+            break;
+        case 1:
+            if (menu->saving) {
+                if (func_800E8C84(menu, card) == -1) {
+                    menu->phase--;
+                }
+            } else {
+                menu->message = 4;
+                if (D_1F8001FC & 0x2000) {
+                    menu->phase--;
+                }
+            }
+            break;
+        case -1:
+            card->lastPoll = 0;
+            menu->pollTimer = 1;
+            menu->phase--;
+            break;
+        case -2:
+            menu->message = 0;
+            if (D_1F8001FC & 0x2000) {
+                card->lastPoll = 0;
+                menu->pollTimer = 1;
+                menu->phase--;
+            }
+            break;
+        }
+        break;
+    case 3:
+        if (D_800F5D60 - D_800F5D68 > 80) {
+            menu->phase++;
+        } else if (D_800F5D60 - D_800F5D68 < 0) {
+            menu->phase++;
+        } else {
+            D_800F5D64 = D_800F5D60;
+            menu->phase--;
+        }
+        break;
+    case 4:
+        if (D_800F5D60 != D_800F5D64) {
+            if (D_800F5D60 - D_800F5D64 > 0) {
+                D_800F5D64 += 8;
+            } else {
+                D_800F5D64 -= 8;
+            }
+            if (D_800F5D64 - D_800F5D68 > 40) {
+                D_800F5D68 += 8;
+            }
+            if (D_800F5D64 - D_800F5D68 < 0) {
+                D_800F5D68 -= 8;
+            }
+        } else {
+            menu->phase = 2;
+        }
+        break;
+    }
+    return 0;
+}
+
+extern s32 D_800F5DB0, D_800F5DB4;
+
+/* Apply directional repeat and update the save or load menu. */
+s32 func_800E9438(void) {
+    CardMenu *menu = (CardMenu *)D_800A3940;
+    s32 held;
+    s32 result;
+
+    switch (menu->state) {
+    case 0:
+        menu->state++;
+        menu->phase = 0;
+        menu->prompt = 0;
+        menu->unk3 = 0;
+        /* Fall through. */
+    case 1:
+        held = D_8009C9D8[0] & 0xF0;
+        if (held != D_800F5DB0) {
+            D_800F5DB0 = held;
+            D_800F5DB4 = 32;
+        } else if (--D_800F5DB4 == 0) {
+            D_800F5DB4 = 4;
+            D_1F8001FC |= held;
+        }
+        switch (menu->mode) {
+        case 4:
+            menu->saving = 1;
+            result = func_800E8EB8();
+            break;
+        case 5:
+            menu->saving = 0;
+            result = func_800E8EB8();
+            break;
+        }
+        break;
+    }
+    /* Only states 0 and 1 with mode 4 or 5 produce a result. */
+    return result;
+}
 
 /* NONMATCHING: title digits and icon copy registers, 121/450 words differ. */
 INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800E954C);
