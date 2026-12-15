@@ -15,6 +15,11 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 | `func_80127098` | Advance the timed animation sequence and update the player's action. |
 | `func_801273B0` | Launch a spinning sprite, then accelerate it downward. |
 |---|---|
+| `func_80123510` | Wait for sustained camera proximity after landing before switching modes. |
+| `func_801203F8` | Jump, optionally create a landing effect, then resume the saved state. |
+| `func_80121F94` | Spin in the facing direction and accelerate downward to a speed limit. |
+| `func_80122FB0` | Use ground contact and camera proximity to advance a timed animation sequence. |
+| `func_801231F8` | Animate a jump with optional depth adjustment and a delayed mode change. |
 | `func_80124700` | Change animations during a jump and restore the original height. |
 | `func_801245BC` | Reverse the rotation direction as the sprite rocks back and forth. |
 | `func_8012487C` | Rock in place and jump when the player enters range. |
