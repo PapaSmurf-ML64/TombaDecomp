@@ -8,6 +8,13 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 
 | Function | What it does |
 |---|---|
+| `func_8011F884` | Select a hit reaction by subtype, contact strength and the target's flags. |
+| `func_8011FC7C` | Resolve side, top and bottom contacts with the linked parts. |
+| `func_8011FFA8` | Project the object onto a circular boundary and carry it along the upper arc. |
+| `func_80120404` | Separate objects at a height-dependent offset and select the contact side. |
+| `func_80120854` | Test the rotating segment and separate objects along its narrower axis. |
+| `func_80120D60` | Push the object out to the other object's radius and flag contact. |
+| `func_8012124C` | Alternate the direction of the swing as its speed returns to the starting value. |
 | `func_80121418` | Raise and lower the parent, stretching its lower corners and testing for a bounce. |
 | `func_8012184C` | Rotate the first child and adjust its vertical bounds. |
 | `func_801219C8` | Rotate the second child and play sound 174 when it returns to zero. |
@@ -217,6 +224,8 @@ The former split at `func_8012E0A4` interrupted the state dispatch in
 with `python3 tools/sync_overlay_src.py x10`.
 
 ## Remaining register and branch differences
+
+`func_8011FA14` differs in the last state test. Ordinary locals swap two registers (2/154 words), and binding the case constant causes a reload (1/154). `func_801205F4` differs in the frame size, table value extension and selection of the contact side (28/71). `func_80120ECC` reads the state before the starting height (2/195).
 
 `func_80122A28` differs in 7 of 388 words. Using inline helpers for the upper and lower bounds and separating the direction and speed setup from the timer stores with single-pass loops left one reversed motion-table address addition and three substate reads scheduled after their timer constants.
 

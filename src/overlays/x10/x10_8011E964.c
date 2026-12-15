@@ -3,13 +3,245 @@
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011E964", func_8011E964);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011E964", func_8011F884);
+static inline void startHit(Obj *obj, Obj *other) {
+    other->unk7A = obj->unk2E & 1;
+    other->unk0 = 3;
+    other->unk4 = 2;
+    other->unk5 = 0;
+    other->unk6 = 0;
+}
 
+/* Select a hit reaction by subtype, contact strength and the target's flags. */
+void func_8011F884(Obj *obj, Obj *other) {
+    s32 hit;
+    s32 type;
+
+    if ((s16)func_800526E4((u8 *)obj, (u8 *)other) == -1) {
+        return;
+    }
+    if (other->unk3 == 2) {
+        if (func_80050BBC((u8 *)obj, (u8 *)other)) {
+            startHit(obj, other);
+        }
+    } else if (other->unkB4) {
+        hit = func_800509F4((u8 *)obj, (u8 *)other);
+        if (hit) {
+            if (hit >= 6) {
+                func_800E92D4(500, other->x.h.i, other->y.h.i, other->z.h.i);
+                other->unk0 = 2;
+                other->unk2E = ~obj->unk2E & 1;
+                other->unk4 = 2;
+                other->unk5 = 2;
+                other->unk6 = 0;
+            } else if (other->unk9C) {
+                other->unk68 = 0;
+                func_800224FC(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+            } else {
+                startHit(obj, other);
+            }
+        }
+    } else {
+        other->unk7A = obj->unk2E & 1;
+        func_80050EA0((u8 *)obj, (u8 *)other);
+        type = obj->unk2;
+        if (type < 8) {
+            if (type >= 5) {
+                *(s16 *)obj->padA8 = 0x4FF;
+            }
+        }
+        if (other->unk9C && other->unk98) {
+            other->unk68 = 0;
+        }
+    }
+    D_1F80019E = 0;
+}
+
+/* NONMATCHING notes: 1/154 words differ with a v0-bound case constant reloaded before the final comparison. Unbound C differs in 2/154. */
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011E964", func_8011FA14);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011E964", func_8011FC7C);
+static inline void recoil(Obj *obj, Obj *other) {
+    obj->unk0 = 2;
+    obj->unk2E = other->unk40->h.i > obj->unk40->h.i;
+    obj->unk4 = 2;
+    obj->unk5 = 0;
+    obj->unk6 = 0;
+    func_800505B0((u8 *)obj, 2);
+}
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011E964", func_8011FFA8);
+/* Resolve side, top and bottom contacts with the linked parts. */
+void func_8011FC7C(Obj *obj, Obj *other) {
+    s16 dy, height;
+    s32 y;
+    s16 width, dx;
+    s16 originalX, offset;
+    Obj *parent, *child;
+
+    if (!other->unk3) {
+        if ((s16)func_80051C98((u8 *)obj, (u8 *)other) && !(obj->unk0 & 2) && !D_1F8001A4) {
+            recoil(obj, other);
+        }
+        return;
+    }
+    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 45) > 90) {
+        return;
+    }
+    width = other->unk6C + obj->unk6C;
+    dx = obj->unk40->h.i - other->unk40->h.i;
+    if ((u16)(dx + width) > other->unk6E + obj->unk6E) {
+        return;
+    }
+    y = (u16)obj->y.h.i - (u16)other->y.h.i;
+    height = y + ((u16)other->unk70 + (u16)obj->unk70);
+    dy = y;
+    if ((u16)height > obj->unk72 + other->unk72) {
+        return;
+    }
+    originalX = dx;
+    offset = width;
+    if (dx < 0) {
+        dx = -dx;
+        width = -width;
+    } else {
+        width = (other->unk6E - other->unk6C) + (obj->unk6E - obj->unk6C);
+        offset = width;
+    }
+    if ((u16)(offset - dx) < 5) {
+        obj->unk40->h.i = other->unk40->h.i + width;
+        if (!(obj->unk0 & 2) && !D_1F8001A4) {
+            recoil(obj, other);
+        }
+    } else if (dy <= 0) {
+        if (obj->unkAC == 2) {
+            obj->y.h.i = other->y.h.i - (other->unk70 + obj->unk70);
+            obj->y.h.frac = 0;
+            obj->unk69 = 1;
+        } else if (!(obj->unk0 & 2)) {
+            if (other->unk6A) {
+                if (!D_1F8001A4) {
+                    parent = other->unk90;
+                    child = other->unk94;
+                    other->unk6A = 0;
+                    other->unk69 = 1;
+                    parent->unk69 = 1;
+                    child->unk69 = 1;
+                    other->unk0 = 2;
+                    parent->unk0 = 2;
+                    child->unk0 = 2;
+                    obj->unk0 = 2;
+                    obj->unk4 = 2;
+                    obj->unk5 = 1;
+                    obj->unk6 = 0;
+                    func_800505B0((u8 *)obj, 4);
+                }
+            } else {
+                recoil(obj, other);
+            }
+        } else {
+            obj->y.h.i = other->y.h.i - (other->unk70 + obj->unk70);
+            obj->y.h.frac = 0;
+            obj->unk69 = 1;
+            if (!obj->unkA6) {
+                if (originalX >= 0) {
+                    obj->unkBE = 8;
+                    obj->unkB0 = 2;
+                } else {
+                    obj->unkBE = 9;
+                    obj->unkB0 = -2;
+                }
+            }
+        }
+    } else {
+        obj->y.h.i = other->y.h.i + ((other->unk72 - other->unk70) + (obj->unk72 - obj->unk70));
+        if (obj->unk7E < 0) {
+            obj->unk7E = 0;
+        }
+        if (!(obj->unk0 & 2)) {
+            recoil(obj, other);
+        }
+    }
+}
+
+static inline void stopOnEdge(Obj *obj, Obj *other) {
+    other->unk69 = 0;
+    other->unk7C = 0;
+    other->unk7E = 0;
+    other->unk69 = 0;
+    obj->unkB0 = 0;
+    obj->y.h.frac = 0;
+    obj->unk69 = 1;
+    obj->unk7E = 0;
+}
+
+static inline void moveOnEdge(Obj *obj, Obj *other) {
+    if (other->unk80 > 0) {
+        if (obj->unkA6 == 2) {
+            stopOnEdge(obj, other);
+            return;
+        }
+    } else if (obj->unkA6 == 3) {
+        stopOnEdge(obj, other);
+        return;
+    }
+    obj->unk40->w += other->unk80 << 5;
+    obj->unkB0 = 0;
+    obj->y.h.frac = 0;
+    obj->unk69 = 1;
+    obj->unk7E = 0;
+}
+
+/* Project the object onto a circular boundary and carry it along the upper arc. */
+void func_8011FFA8(Obj *obj, Obj *other) {
+    s16 dx, dy;
+    u16 bound;
+    s32 x, y, distance;
+    s16 angle;
+    u16 coord, center;
+
+    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 45) > 90) {
+        return;
+    }
+    coord = obj->unk40->h.i;
+    center = other->unk40->h.i;
+    dx = coord - center;
+    bound = other->unk6C + dx;
+    if ((u16)bound >= other->unk6E) {
+        return;
+    }
+    coord = obj->y.h.i;
+    center = other->y.h.i;
+    dy = coord - center;
+    bound = other->unk70 + dy;
+    if ((u16)bound >= other->unk72) {
+        return;
+    }
+    x = (s16)dx;
+    y = (s16)dy;
+    distance = SquareRoot0((u32)(x * x) + (u32)(y * y));
+    if (y >= -7) {
+        distance += 2;
+    }
+    if (distance < other->unk6C) {
+        angle = ratan2(y, x);
+        obj->y.w = other->y.w + ((rsin(angle) * other->unk6C) << 4);
+        obj->unk40->w = other->unk40->w + ((rcos(angle) * other->unk6C) << 4);
+        other->unk69 = 1;
+        other->unk7C = dx;
+        other->unk7E = dy;
+        if (D_8009BCA0.unk98B & 0x40) {
+            if (!(obj->unk9C & 1)) {
+                if ((u32)((angle & 0xFFF) - 0x901) < 0x5FF) {
+                    moveOnEdge(obj, other);
+                } else if (obj->unk7E < 0) {
+                    obj->unk7E = 0;
+                }
+            }
+        } else if (!(obj->unk9C & 1) && obj->y.h.i < -955) {
+            if ((u32)((angle & 0xFFF) - 0x901) < 0x5FF) {
+                moveOnEdge(obj, other);
+            }
+        }
+    }
+}
 
 /* Run the hit reaction when the object is within the target bounds and radius. */
 void func_801202E0(Obj *obj, Obj *other) {
@@ -41,11 +273,71 @@ void func_801203D4(Obj *obj, Obj *other) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011E964", func_80120404);
-
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011E964", func_801205F4);
-
 extern s16 D_8012E618[];
+
+/* Separate objects at a height-dependent offset and select the contact side. */
+void func_80120404(Obj *obj, Obj *other) {
+    s16 height;
+    s32 dy;
+    s16 dx;
+    s16 distance;
+    s16 side;
+    s16 *offset;
+    s16 rise;
+    s16 width;
+
+    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 45) > 90) {
+        return;
+    }
+    dy = (u16)obj->y.h.i - (u16)other->y.h.i;
+    distance = dy + ((u16)other->unk70 + (u16)obj->unk70);
+    if ((u16)distance > obj->unk72 + other->unk72) {
+        return;
+    }
+    height = -dy - 24;
+    offset = D_8012E618;
+    rise = -dy;
+    if (height < 0) {
+        height = 0;
+    }
+    distance = offset[height >> 3];
+    dx = obj->unk40->h.i - (other->unk40->h.i + distance);
+    width = other->unk6C + obj->unk6C;
+    if ((u16)(dx + width) > other->unk6E + obj->unk6E) {
+        return;
+    }
+    if ((s16)dx < 0) {
+        side = -width;
+    } else {
+        side = (other->unk6E - other->unk6C) + (obj->unk6E - obj->unk6C);
+    }
+    height = other->unk70 + obj->unk70;
+    if ((u16)height - rise > 8) {
+        obj->unk40->h.i = side + (other->unk40->h.i + distance);
+        if (side < 0) {
+            obj->unkA6 = 2;
+        } else {
+            obj->unkA6 = 3;
+        }
+    } else if (obj->unk9C & 1) {
+        obj->unk40->h.i = side + (other->unk40->h.i + distance);
+    } else {
+        obj->y.h.i = other->y.h.i - height;
+        obj->y.h.frac = 0;
+        obj->unk69 = 1;
+        other->unk69 = 1;
+        if (side >= 0) {
+            obj->unkBE = 8;
+            obj->unkB0 = 2;
+        } else {
+            obj->unkBE = 9;
+            obj->unkB0 = -2;
+        }
+    }
+}
+
+/* NONMATCHING notes: 28/71 words differ in height-offset sign extension, frame size and side selection. */
+INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011E964", func_801205F4);
 
 /* Check the height-dependent contact bounds and copy the facing bit on a hit. */
 void func_80120710(Obj *obj, Obj *other) {
@@ -82,13 +374,166 @@ void func_80120710(Obj *obj, Obj *other) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011E964", func_80120854);
+/* Test the rotating segment and separate objects along its narrower axis. */
+s32 func_80120854(Obj *obj, Obj *other, u8 mode, s32 angle) {
+    /* Keep both offsets in s5 and s4 across the trig calls. GCC otherwise
+       swaps them with the angle and cosine. Widen into v1 after the calls
+       so multiplication leaves the saved offsets intact. */
+    register s16 dx __asm__("$21"), dy __asm__("$20");
+    register s32 delta __asm__("$3");
+    s16 rx, ry;
+    s16 vx, vy, ax, ay, distance, x, y;
+    s16 axis;
+    s16 otherX, otherY;
+    s32 pad;
+
+    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 45) > 90) {
+        return 0;
+    }
+    rx = obj->unk40->h.i - other->unk40->h.i;
+    ax = other->unk6C + rx;
+    dx = rx;
+    if ((u16)ax > other->unk6E) {
+        return 0;
+    }
+    ry = obj->y.h.i - other->y.h.i;
+    ay = other->unk6C + ry;
+    dy = ry;
+    if ((u16)ay > other->unk6E) {
+        return 0;
+    }
+
+    /* Only modes zero through two supply the segment vector. */
+    switch (mode) {
+    case 1:
+    case 2:
+        ax = ry < 0 ? 3072 : 0;
+        if (rx > 0) {
+            if (ax == 0) {
+                ax = 1024;
+            } else {
+                ax -= 1024;
+            }
+        }
+        if ((u32)(((u16)(angle - ax) & 4095) - 1280) > 2304) {
+            return 1;
+        }
+        /* fall through */
+    case 0:
+        vx = (rcos(angle) * other->unk6C) >> 12;
+        vy = (rsin(angle) * other->unk6C) >> 12;
+        break;
+    }
+
+    ax = vx;
+    ay = vy;
+    if (ax < 0) {
+        ax = -ax;
+    }
+    if (ay < 0) {
+        ay = -ay;
+    }
+    axis = ax < ay;
+    if (!ax) {
+        axis = 3;
+    } else if (!ay) {
+        axis = 2;
+    }
+    switch (axis) {
+    case 0:
+        if (dx < 0) {
+            distance = -dx;
+        } else {
+            distance = dx;
+        }
+        if (distance > ax) {
+            return 2;
+        }
+        delta = dx;
+        y = delta * vy / vx;
+        break;
+    case 1:
+        if (dy < 0) {
+            distance = -dy;
+        } else {
+            distance = dy;
+        }
+        if (distance > ay) {
+            return 2;
+        }
+        delta = dy;
+        x = delta * vx / -vy;
+        break;
+    case 2:
+        y = 0;
+        break;
+    case 3:
+        x = 0;
+        break;
+    }
+    if (!(axis & 1)) {
+        pad = 4;
+        otherY = other->y.h.i;
+        if (obj->y.h.i < otherY - y) {
+            if (otherY - (y + pad) > obj->y.h.i + obj->unk72 - obj->unk70) {
+                return 3;
+            }
+            obj->y.h.i = otherY - (y + pad) - (obj->unk72 - obj->unk70);
+            obj->unk69 = 1;
+        } else {
+            if (otherY - (y - pad) < obj->y.h.i - obj->unk70) {
+                return 3;
+            }
+            obj->y.h.i = obj->unk70 + (otherY - (y - pad));
+        }
+    } else {
+        pad = 12;
+        otherX = other->unk40->h.i;
+        if (otherX + x < obj->unk40->h.i) {
+            if (otherX + (x + pad) < obj->unk40->h.i - obj->unk6C) {
+                return 3;
+            }
+            obj->unk40->h.i = obj->unk6C + (otherX + (x + pad));
+            obj->unk9D = 3;
+        } else {
+            if (otherX + (x - pad) > obj->unk40->h.i + (obj->unk6E - obj->unk6C)) {
+                return 3;
+            }
+            obj->unk40->h.i = otherX + (x - pad) - (obj->unk6E - obj->unk6C);
+            obj->unk9D = 2;
+        }
+    }
+    /* The caller ignores the return value on contact. */
+}
 
 /* NONMATCHING notes: 33/43 words differ in subtype dispatch and argument reloads, as in func_8011DC04. */
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011E964", func_80120CB4);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011E964", func_80120D60);
+/* Push the object out to the other object's radius and flag contact. */
+void func_80120D60(Obj *obj, Obj *other) {
+    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 45) <= 90) {
+        s32 dx = (u16)obj->unk40->h.i - (u16)other->unk40->h.i;
 
+        if ((u16)(other->unk6C + dx) <= other->unk6E) {
+            s32 dy = (u16)obj->y.h.i - (u16)other->y.h.i;
+
+            if ((u16)(other->unk70 + dy) <= other->unk72) {
+                s32 x = (s16)dx;
+                s32 y = (s16)dy;
+                s32 distance = SquareRoot0((u32)(x * x) + (u32)(y * y));
+
+                if (distance < other->unk6C) {
+                    s16 angle = ratan2(y, x);
+                    obj->y.w = other->y.w + ((rsin(angle) * other->unk6C) << 4);
+                    obj->unk40->w = other->unk40->w + ((rcos(angle) * other->unk6C) << 4);
+                    obj->unk69 = 1;
+                }
+            }
+        }
+    }
+}
+
+/* NONMATCHING notes: 2/195 words differ. The state loads before the initial height in case zero. */
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011E964", func_80120ECC);
 
 void func_8012124C(Obj *);
@@ -108,7 +553,46 @@ void func_801211D8(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011E964", func_8012124C);
+/* Alternate the direction of the swing as its speed returns to the starting value. */
+void func_8012124C(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unk8C = 0;
+        obj->unk7E = 0;
+        obj->unk80 = 128;
+        obj->unk7C = 4;
+        obj->unk20 = 1 - obj->unk6B;
+        obj->unk6++;
+        break;
+    case 1:
+        obj->unk80 -= obj->unk7C;
+        if (obj->unk20) {
+            obj->unk7E -= obj->unk80;
+        } else {
+            obj->unk7E += obj->unk80;
+        }
+        obj->unk8C = (obj->unk7E >> 8) & 255;
+        if (obj->unk80 <= 0) {
+            obj->unk80 = 0;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        obj->unk80 += obj->unk7C;
+        if (obj->unk20) {
+            obj->unk7E += obj->unk80;
+        } else {
+            obj->unk7E -= obj->unk80;
+        }
+        obj->unk8C = (obj->unk7E >> 8) & 255;
+        if (obj->unk80 >= 128) {
+            obj->unk80 = 128;
+            obj->unk6--;
+            obj->unk20 = 1 - obj->unk20;
+        }
+        break;
+    }
+}
 
 /* Copy the parent’s low rotation byte into the object. */
 void func_80121390(Obj *obj) {
