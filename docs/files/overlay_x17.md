@@ -17,6 +17,7 @@ Refresh existing generated files with `python3 tools/sync_overlay_src.py x17`.
 
 | Function | What it does |
 |---|---|
+| `func_8011546C` | Check area exits and scroll the camera through a scripted transition. |
 | `func_801158DC` | Animate the score digits and release the display slot. |
 | `func_80115C70` | Reserve a display slot and prepare six decimal digits. |
 | `func_80116068` | Select sprite settings for 14 subtypes and position the sprite relative to the camera. |
@@ -47,6 +48,13 @@ Refresh existing generated files with `python3 tools/sync_overlay_src.py x17`.
 | `func_80118A9C` | Manage the object list through initialization, update and release. |
 
 All other local functions are still `INCLUDE_ASM`.
+
+## Area transitions
+
+`func_8011546C` checks exits for areas 1 through 5. The first time
+the area 1 camera depth exceeds 180, the task enters a scripted camera
+move and sets `D_8009C369`. Later crossings request exit 1 directly.
+In area 2 the exit depends on the player's horizontal range and depth.
 
 ## Sprite updates
 
