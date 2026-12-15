@@ -11,7 +11,12 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_80119D54` | Start and advance the rotation sequence when the player is in range. | matched. Proposed name: `x09_RotationSequence`. |
 | `func_80119E94` | Update the paired rotating objects and synchronize their phases. | matched |
 | `func_8011E46C` | Initialize or release the item and dispatch its subtype-specific action. | matched |
-| `func_80116C00` | Dispatch the update by substate. The routine now includes its return delay slot. | asm |
+| `func_80116C00` | Dispatch the movement update by substate. | matched |
+| `func_80116F40` | Move up for a timed interval and select the next step. | matched |
+| `func_80117098` | Spawn a group of children based on subtype, retaining two pointers for subtype 5. | matched |
+| `func_80117210` | Spawn a type 0x1C object and save its parent-relative position when the flags equal 1. | matched |
+| `func_80117334` | Spawn an object at a preset position and save its offset from the parent. | matched |
+| `func_80117B88` | Initialize the sprite and release it after the animation finishes. | matched |
 | `func_8011BB80` | Check player overlap while the event is active and the player can interact. | matched |
 | `func_80128E14` | Check player mode and position before starting the area event. | matched |
 | `func_80128214` | Move the sprite between its patrol bounds and advance on contact. | matched. Proposed name: `x09_Patrol`. |
