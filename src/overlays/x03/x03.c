@@ -4,7 +4,6 @@
 extern s32 func_80056284(Obj *obj, Obj *other);
 s32 func_80052558(u8 *, u8 *);
 s32 func_80052624(u8 *, u8 *);
-s32 func_800508E4(u8 *, u8 *);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_801167E4);
 
@@ -418,7 +417,40 @@ void func_8011CF9C(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011D098);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011D4F4);
+/* Run animation 0x42 for two timed phases, then restore the initial rotation. */
+void func_8011D4F4(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unkB2 = 0;
+        obj->unkA2 = 1;
+        func_800EDEBC(obj, 0x42);
+        func_8001FFE8(0x20);
+        obj->unkAB = 1;
+        obj->unk20 = 120;
+        obj->unk6++;
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (--obj->unk20 <= 0) {
+            obj->unk20 = 60;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        func_800EDD9C(obj);
+        func_80022A50(obj);
+        if (--obj->unk20 <= 0) {
+            obj->unkB2 = 0;
+            obj->unkAC = 0;
+            obj->unkAB = 0;
+            obj->unk8C = D_80114638[obj->unkB0];
+            obj->unk4 = 1;
+            obj->unk5 = 0x20;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
 
 s32 func_80042F20(Obj *obj);
 void func_800ED788(Obj *obj);
@@ -518,8 +550,6 @@ void func_8011E6DC(Obj *obj, Obj *other) {
         obj->unkB8 = offset;
     }
 }
-
-extern s16 func_80051284(void *, void *);
 
 /* Run the object-pair handler. */
 void func_8011E748(Obj *obj, Obj *other) {
@@ -805,10 +835,52 @@ void func_8011F754(Obj *obj, Obj *other) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011F788);
+extern u8 D_80134E80[][4];
 
+/* Read the current animation frame bounds and reset its duration. */
+static inline void loadFrameBounds(Obj *obj) {
+    u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+    obj->unk6C = *box++;
+    obj->unk6E = *box++;
+    obj->unk70 = *box++;
+    obj->unk72 = *box;
+    obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+}
+
+/* Advance the animation and report a repeat or a flagged frame transition. */
+s32 func_8011F788(Obj *obj) {
+    Frame8 *frame;
+
+    if (--obj->unk2C == 0) {
+        frame = obj->unk24;
+        switch (frame->unk6 & 0xC000) {
+        case 0:
+            obj->unk24 = frame + 1;
+            loadFrameBounds(obj);
+            break;
+        case 0x4000:
+            obj->unk24 = frame + 1;
+            obj->unk24 = *(Frame8 **)obj->unk24;
+            loadFrameBounds(obj);
+            break;
+        case 0x8000:
+            obj->unk2C = frame->unk6 & 0x3FFF;
+            return 1;
+        case 0xC000:
+            obj->unk24 = frame + 1;
+            obj->unk24 = *(Frame8 **)obj->unk24;
+            loadFrameBounds(obj);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* NONMATCHING: 4/83 words differ in the temporary registers for the horizontal offset. */
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011F8F4);
 
+/* NONMATCHING: 15/71 words differ in signed angle handling and ground attribute stores. */
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011FA40);
 
 /* Check the facing flag and probe at the rotated 16-unit offset. */
@@ -886,7 +958,37 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80122104);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_801226DC);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80122E70);
+extern u8 D_80134FAC[];
+extern Frame8 *D_80137AAC[];
+s32 func_8011FA40(Obj *);
+
+/* Load the animation bounds and apply vertical motion until ground contact. */
+void func_80122E70(Obj *obj) {
+    u8 anim;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk28 = D_80077214;
+        obj->unk69 = 0;
+        obj->unk6++;
+        anim = D_80134FAC[obj->unkC];
+        *(s16 *)&obj->unkAC = anim;
+        obj->unk24 = D_80137AAC[anim];
+        loadFrameBounds(obj);
+        break;
+    case 1:
+        func_8011F788(obj);
+        func_800226B0(obj);
+        if (func_8011FA40(obj)) {
+            obj->unk20 = 0;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        func_8011F788(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80122FB0);
 
@@ -1634,7 +1736,39 @@ void func_8012CC64(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012CDB8);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012CFFC);
+extern void *D_80139A50[];
+
+/* Start a timed animation, oscillate vertically and advance to the next phase. */
+void func_8012CFFC(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        if (--obj->unk20 == -1) {
+            obj->unk0 = 3;
+            obj->unk20 = 120;
+            *(s16 *)&obj->unkAC = 26;
+            obj->unk6++;
+            obj->unk24 = D_80139A50[25];
+            func_800229FC(obj);
+        }
+        break;
+    case 1:
+        obj->unkA7 += 2;
+        obj->y.w += (s16)((u16)D_8007D988[obj->unkA7] * 4);
+        func_80022A50(obj);
+        if (--obj->unk20 == -1) {
+            u8 phase = obj->unk5;
+
+            obj->unk0 = 1;
+            obj->unk6 = 0;
+            obj->unk5 = phase + 1;
+            func_80022474(obj);
+            *(s16 *)&obj->unkAC = 1;
+            obj->unk24 = D_80139A50[0];
+            func_800229FC(obj);
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012D124);
 
@@ -2071,7 +2205,7 @@ void func_80132D7C(Obj *obj) {
 void func_80132EE4(void) {
 }
 
-extern u8 D_8009C1B7, D_8009C44E;
+extern u8 D_8009C1B7;
 
 /* Advance the substates when both progress conditions hold. */
 inline void func_80132EEC(Obj *obj) {
