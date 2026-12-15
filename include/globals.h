@@ -122,6 +122,8 @@ extern u8 D_8009BCA7, D_8009BCAA, D_800A38BB, D_800A38BD;
 extern s32 D_800A38D0, D_1F800190, D_1F80018C;
 extern u8 *D_1F800334; /* loaded model file: count, then offsets */
 extern s16 D_8007DB88[];
+extern u8 D_8007DD88[];
+extern void (*D_8007DE28[])(Obj *);
 extern u16 D_1F800186;
 extern s16 D_1F80019E; /* scratch counter, also cleared as a hit flag */
 extern s16 D_1F800254;
