@@ -1,5 +1,6 @@
 #include "common.h"
 #include "agentS_obj.h"
+#include "agentW3_info.h"
 
 extern SAnimSet D_800EDAC0[];
 extern SAnimSet D_800EDB30[];
@@ -151,7 +152,88 @@ void func_800E7780(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E79A4);
+extern u8 D_800118F0[];
+extern void *D_80010814;
+extern s32 D_1F8002F0[];
+extern u8 D_8009C213, D_8009BCD8;
+void func_800ED1D4(Obj *obj, u8 type);
+void func_800ED298(Obj *obj);
+
+/* Probably: player setup, as func_800E8358 in info3. Point D_8009B698 at
+   the state block after the object, reset it, pick the variant from progress
+   flags, set the default animation and enter state 1 with substate 0x63
+   (state 4, substate 5 when D_8009C618 is 3; raised by 8 when it is 4). */
+void func_800E79A4(Obj *obj) {
+    u8 *state;
+    u8 *p;
+    u8 unused[8]; /* Preserve the original stack frame. */
+
+    D_8009B698 = (u8 *)obj + 0xF8;
+    if (obj->unk5 == 0) {
+        obj->unk24 = D_800118F0;
+        func_800229FC(obj);
+        state = D_8009B698;
+        if (GetGraphType() == 1 || GetGraphType() == 2) {
+        }
+        *(s16 *)(state + 0x14) = 0;
+        *(s16 *)((u8 *)obj + 0x1E) = 0;
+        ((ObjViewC2 *)&D_800A5398)->unkC2 = D_8009C61B;
+        D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
+        ((ObjViewC2 *)&D_800A5398)->unkC4 = D_8007D5BE[D_8009C61B][0];
+        p = D_8009B698;
+        *(u16 *)(p + 0x28) = 0xFFFF;
+        *(u16 *)(p + 0x2A) = 0xFFFF;
+        *(u16 *)(p + 0x2E) = 0xFFFF;
+        p[0] = 0;
+        obj->unk1 = 1;
+        obj->unkA = 1;
+        obj->unkA5 = 0;
+        *(s16 *)((u8 *)obj + 0xB0) = 0;
+        *(s16 *)((u8 *)obj + 0x80) = 0;
+        *(s16 *)((u8 *)obj + 0x82) = 0;
+        *(s16 *)((u8 *)obj + 0xB2) = 0;
+        obj->unk6B = 1;
+        obj->unk9D = 0;
+        if (((GameStateView4A *)&D_8009BCA0)->unk4A != 0 &&
+            ((GameStateView4A *)&D_8009BCA0)->unk4A != 2) {
+            obj->unk2E = 4;
+        }
+        if (D_8009C26E) {
+            obj->unk3 = 1;
+        }
+        if (D_8009C36E) {
+            obj->unk3 = 2;
+        }
+        obj->unk9A = D_8009BCD8;
+        obj->unk98 = D_8009BCA0.unk38;
+        obj->unkF = -8;
+        obj->unk3C = D_1F8002F0[0];
+        obj->unk24 = D_80010814;
+        func_800229FC(obj);
+        func_800ED1D4(obj, 1);
+        if (D_8009C213 == 3) {
+            func_800ED298(obj);
+        }
+        D_800A5403 = 0;
+        obj->unk4 = 1;
+        obj->unk5 = 0x63;
+        obj->unk6 = 0;
+        switch (D_8009C618) {
+        case 4:
+            (*(s16 **)((u8 *)obj + 0x40))[1] += 8;
+            obj->y.h.i += 8;
+            break;
+        case 3:
+            (*(s16 **)((u8 *)obj + 0x40))[1] = -0x49;
+            obj->unk2E = 6;
+            obj->unk4 = 4;
+            obj->unk5 = 5;
+            obj->unk6 = 0;
+            obj->unk7 = 0;
+            break;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E7C00);
 
