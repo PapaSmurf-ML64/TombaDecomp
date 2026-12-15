@@ -759,6 +759,7 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80123690);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80123D20);
 
+/* NONMATCHING notes: The animation store uses the copied object pointer (1/77 words differ). */
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012422C);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80124360);
@@ -1331,7 +1332,7 @@ reset:
 extern s16 D_800A5410;
 
 /* Clamp the player height against the object and update the player substate. */
-void func_8012DC38(Obj *obj) {
+inline void func_8012DC38(Obj *obj) {
     Obj *player = &D_800A5398;
 
     switch (D_800A539D) {
@@ -1363,11 +1364,36 @@ void func_8012DC38(Obj *obj) {
 }
 
 /* Set the object state to 3. */
-void func_8012DCF4(Obj *obj) {
+inline void func_8012DCF4(Obj *obj) {
     obj->unk4 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012DD00);
+/* Set the entrance height and camera offsets, then clamp the player until release. */
+void func_8012DD00(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        if (D_8009BCCA == 1) {
+            obj->y.w = -234;
+        } else if (D_8009C62B & 0x40) {
+            obj->y.w = -80;
+        } else {
+            obj->y.w = -952;
+        }
+        D_8009BCAC = 0;
+        D_8009BCAE = -64;
+        obj->unk4++;
+        break;
+    case 1:
+        func_8012DC38(obj);
+        break;
+    case 2:
+        func_8012DCF4(obj);
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
 
 /* Advance the state and clear both substates. */
 void func_8012DE84(Obj *obj) {
@@ -1392,7 +1418,7 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012DEC0);
 
 void func_8012DEC0(Obj *obj);
 /* Wait for the progress flag or run the active substate. */
-void func_8012DFF8(Obj *obj) {
+inline void func_8012DFF8(Obj *obj) {
     switch (obj->unk5) {
     case 0:
         if (D_8009C187 == 0) {
@@ -1407,11 +1433,29 @@ void func_8012DFF8(Obj *obj) {
 }
 
 /* Set the object state to 3. */
-void func_8012E058(Obj *obj) {
+inline void func_8012E058(Obj *obj) {
     obj->unk4 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012E064);
+/* Initialize the event task, wait for the progress flag, or finish and release it. */
+void func_8012E064(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    case 1:
+        func_8012DFF8(obj);
+        break;
+    case 2:
+        func_8012E058(obj);
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
 
 /* Keep the default halfword loads interleaved with the child stores. */
 extern volatile u16 D_8012E8B8, D_8012E8BA, D_8012E8BC, D_8012E8BE, D_8012E8C0, D_8012E8C2;
