@@ -169,7 +169,64 @@ void func_800FAC34(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800FA758", func_800FAD6C);
+extern Obj *D_8009E660;
+
+/* Probably: scripted scene with the speaker D_8009E660, by step unk6:
+   0 = start the talk and spawn the helper (kind 2/1); 1 = when it reaches
+   state 2, spawn the next one (kind 2/2); 2 = when that one reaches state
+   2, play sound 0x3E; 3 = restore player control. The original copies the
+   position before loading the speaker pointer, so that first copy reads a
+   stale register; this C keeps that order. */
+void func_800FAD6C(Obj *obj) {
+    Obj *speaker;
+    SPos pos;
+    Obj *helper;
+
+    pos = *(SPos *)&speaker->x;
+    speaker = D_8009E660;
+    switch (obj->unk6) {
+    case 0:
+        speaker->unk5 = 2;
+        speaker->unk6 = 0;
+        D_800A539D = 2;
+        D_800A539E = 0;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        speaker->unk90 = func_800307AC(2, 1, &pos);
+        func_800F1D50(speaker, 8, 0);
+        obj->unk6++;
+        break;
+    case 1:
+        if (speaker->unk90->unk4 == 2) {
+            speaker->unk90->unk4 = 3;
+            pos = *(SPos *)&speaker->x;
+            speaker->unk90 = func_800307AC(2, 2, &pos);
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        helper = speaker->unk90;
+        if (helper->unk4 == 2) {
+            helper->unk4 = 3;
+            func_8001E220(0x3E, 0, 1);
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        func_800F1D50(speaker, 0, 0);
+        speaker->unk5 = 0;
+        speaker->unk6 = 0;
+        D_8009BCA7 = 0;
+        D_8009BCA6 = 0;
+        D_8009BCAA = 0;
+        D_800A5444 = 0;
+        D_800A539D = 1;
+        D_800A539E = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+}
 
 extern u8 D_8009C30F;
 extern u8 D_8009C310;
