@@ -9,7 +9,6 @@
 void func_800ED1D4(Obj *obj, u8 type);
 void func_800ED298(Obj *obj);
 void func_800E80C0(Obj *obj);
-void func_800EBAA8(Obj *obj, s32 x, s32 y, s32 angle);
 void func_800227A4(Obj *obj, s32 angle, s32 speed);
 void func_800E8BD0(Obj *obj);
 extern u16 LoadClut(void *clut, s32 x, s32 y);

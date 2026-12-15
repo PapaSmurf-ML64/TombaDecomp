@@ -69,7 +69,7 @@ row width D_800A39D8.
 | func_800ECCF0 | matched | Carried item: follow the player's hands by facing and release on the scene or flag. |
 | func_800E84E8 | partial | Event start, as info3 func_800E8EF8 plus an outer case 2; 55/189 words differ in the event compare tree. |
 | func_800EAED4 | matched | Sort eligible objects by descending Y and place their children one layer above them. |
-| func_800EBAA8 | partial | Slope contact, as info3 func_800EB858; 169/175 words differ (raw and sign-extended X swapped). |
+| func_800EBAA8 | matched | Resolve a slope or edge at a signed map index and retry after a type 9 push. |
 | func_800E9484, func_800E9EB8 | asm | Handwritten GTE code. |
 
 ## Progress interaction
