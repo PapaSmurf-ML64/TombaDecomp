@@ -8,6 +8,15 @@ The local code starts at `func_80115AB4`. The next routine starts at `func_80115
 
 | Function | What it does |
 |---|---|
+| `func_80119B90` | Move the effect through three rising phases, resetting its scale at each transition. |
+| `func_80119D8C` | Spawn the rising effect every 64 ticks or update and release an existing effect. |
+| `func_80119EF0` | Set up the effect, optionally play the area sound and delay its animation. |
+| `func_8011A2F8` | Test the camera range, choose a rotation phase and update the angle. |
+| `func_8011A488` | Follow the parent state and rotate forward or back in 32-unit steps. |
+| `func_8011A568` | Use the subtype-specific trigger range and slide 32 units in either direction. |
+| `func_8011A788` | Move along the second axis, wait and return when the subtype trigger is active. |
+| `func_8011D1A4` | Spin and accelerate a dropped object until ground contact. |
+| `func_8011D33C` | Initialize the container, update its fall and mark its subtype after opening. |
 | `func_8012B2B4` | Select contact event 9 or 10 from progress and restore the idle animation when the helper finishes. |
 | `func_8012B458` | Select contact event 11 or 12 and restore the corresponding animation. |
 | `func_8012B680` | Select contact event 7 or 8. |

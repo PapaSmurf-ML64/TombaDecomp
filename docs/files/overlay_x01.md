@@ -6,6 +6,7 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80115910` | Interpolate the height for each sloped section of the current area. |
 | `func_80116800` | Append visible model columns for area IDs 0–4. Area 2 can append two extra ranges before the main range. |
 | `func_80116F24` | Reset the bounds, scale the table angle toward zero, or release the object. |
 | `func_80117130` | Initialize bounds and either accelerate vertically or follow the parent by subtype. |
@@ -68,7 +69,9 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 | `func_8011702C` | Reset vertical speed or apply upward acceleration up to the speed limit. Proposed name: `x01_AccelerateUp`. |
 | `func_8013952C` | Enable the area event when the player is in range and presses the required input. |
 | `func_801319D0` | Attempt seven indexed spawns, consuming an offset pair on each successful allocation. |
+| `func_80137888` | Initialize from a coordinate table, update vertical and horizontal movement, and carry the player on contact. |
 | `func_80137F84` | Initialize the sprite and advance its state when the animation ends. |
+| `func_80138084` | Dispatch the moving or animation-only variant by subtype. |
 | `func_8011E4F8` | Set the subtype animation and collision bounds, then update or release the sprite. |
 | `func_8011B4A8` | Initialize collision bounds and update the sprite while its progress flags permit. |
 | `func_80138E64` | Arm the area event when the player is near its target and presses the required input. |
