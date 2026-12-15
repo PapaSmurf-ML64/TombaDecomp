@@ -344,12 +344,129 @@ void func_800E9900(D3Ctx *ctx) {
     drawTotal(ctx, count, 40);
 }
 
-
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800E9C0C);
-
 extern DPosition D_801075F0[];
 extern u8 D_80109298[], D_801088A4[], D_80108CC8[];
 extern void *D_8010896C[];
+
+void func_800EAA60(s32 item, s32 selected, s32 marked, s32 row);
+
+/* Draw item icons with the selected slot and item-specific marker flags. */
+void func_800E9C0C(D3Ctx *ctx) {
+    DPosition *p = D_801075F0;
+    s16 index;
+    s32 selected, marked;
+
+    for (; p->x != -1; p++) {
+        D_8011030C.x = p->x;
+        D_8011030C.y = p->y;
+        D_8011030C.frame = D_80012370;
+        D_8011030C.page = ctx->unk10 + 2;
+        index = ctx->pad14 * 8 + p->index;
+        if (index < D_8009C60C) {
+            selected = index == ctx->unk1E;
+            marked = 0;
+            switch (D_80109298[index]) {
+            case 10:
+                if (D_8009C25F == 1) {
+                    marked = 1;
+                }
+                break;
+            case 12:
+                if (D_8009C360 == 1) {
+                    marked = 1;
+                }
+                break;
+            case 20:
+                if (D_8009C260 == 1) {
+                    marked = 1;
+                }
+                break;
+            case 24:
+                if (D_8009BCA0.unk758 == 255 && D_8009BCA0.unk97B == 2) {
+                    marked = 1;
+                }
+                break;
+            case 28:
+                if (D_8009BCA0.unk758 == 255 && D_8009BCA0.unk97B == 3) {
+                    marked = 1;
+                }
+                break;
+            case 29:
+                if (D_8009BCA0.unk758 == 255 && D_8009BCA0.unk97B == 1) {
+                    marked = 1;
+                }
+                break;
+            case 32:
+                if (D_8009BCA0.unk758 == 255 && D_8009BCA0.unk97B == 0) {
+                    marked = 1;
+                }
+                break;
+            case 98:
+                if (D_8009BCF8 == 1) {
+                    marked = 1;
+                }
+                break;
+            case 99:
+                if (D_8009BCF8 == 2) {
+                    marked = 1;
+                }
+                break;
+            case 100:
+                if (D_8009BCF8 == 3) {
+                    marked = 1;
+                }
+                break;
+            case 96:
+                if (D_8009C36E) {
+                    marked = 1;
+                }
+                break;
+            case 132:
+                if (D_8009C363) {
+                    marked = 1;
+                }
+                break;
+            case 27:
+                if (D_8009BCA0.unk58 != 1 && D_8009BCA0.unk58 != 2 &&
+                    D_8009BCA0.unk97A == 0) {
+                    marked = 1;
+                }
+                break;
+            case 33:
+                if (D_8009BCA0.unk58 != 1 && D_8009BCA0.unk58 != 2 &&
+                    D_8009BCA0.unk97A == 8) {
+                    marked = 1;
+                }
+                break;
+            case 34:
+                if (D_8009BCA0.unk58 != 1 && D_8009BCA0.unk58 != 2 &&
+                    D_8009BCA0.unk97A == 9) {
+                    marked = 1;
+                }
+                break;
+            case 21:
+                if (D_8009BCA0.unk58 != 1 && D_8009BCA0.unk58 != 2 &&
+                    D_8009BCA0.unk97A == 5) {
+                    marked = 1;
+                }
+                break;
+            case 22:
+                if (D_8009BCA0.unk58 != 1 && D_8009BCA0.unk58 != 2 &&
+                    D_8009BCA0.unk97A == 6) {
+                    marked = 1;
+                }
+                break;
+            case 23:
+                if (D_8009BCA0.unk58 != 1 && D_8009BCA0.unk58 != 2 &&
+                    D_8009BCA0.unk97A == 7) {
+                    marked = 1;
+                }
+                break;
+            }
+            func_800EAA60(D_80109298[index], selected, marked, ctx->unk16);
+        }
+    }
+}
 
 /* Draw item names and append counts for entries whose high flag is set. */
 void func_800E9FA8(D3Ctx *ctx) {

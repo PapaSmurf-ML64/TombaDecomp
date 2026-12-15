@@ -264,12 +264,81 @@ INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EA7A8);
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EAED4);
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EB180);
+/* Build ten rows of twelve map indices from the current scroll position. */
+void func_800EB180(Obj *obj) {
+    /* Read Y first, then reuse the signed coordinate for both axes. */
+    u32 rawY = *(volatile u32 *)&obj->unk34 >> 5;
+    s32 coord = (s16)(*(volatile u32 *)&obj->unk30 >> 5);
+    s16 y;
+    s16 start;
+    s16 out;
+    s16 row, cell;
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EB328);
+    if (coord > 0) {
+        coord--;
+    }
+    start = coord;
+    coord = (s16)rawY;
+    if (coord > 0) {
+        coord--;
+    }
+    y = coord;
+    out = 0;
+    for (row = 0; row < 10; row++) {
+        s16 *tiles;
+        cell = start + (y + row) * D_800A39D0.w4;
+        tiles = (s16 *)D_800B0680;
+        tiles[out++] = cell;
+        tiles[out++] = cell + 1;
+        tiles[out++] = cell + 2;
+        tiles[out++] = cell + 3;
+        tiles[out++] = cell + 4;
+        tiles[out++] = cell + 5;
+        tiles[out++] = cell + 6;
+        tiles[out++] = cell + 7;
+        tiles[out++] = cell + 8;
+        tiles[out++] = cell + 9;
+        tiles[out++] = cell + 10;
+        tiles[out++] = cell + 11;
+    }
+}
 
-void func_800EB180(Obj *obj);
-void func_800EB328(Obj *obj);
+extern u8 *D_800EDAE8;
+void func_800EA7A8(s32 layer, u8 *buf);
+
+/* Scroll the map, refresh both texture pages and select the brightness. */
+void func_800EB328(Obj *obj) {
+    s16 *x = &D_1F800176;
+    /* Keep the buffer live across each redraw and upload. */
+    register u8 *buf __asm__("s0");
+
+    /* Commit the scroll values before reloading the offsets. Use the scratchpad
+       address for the first Y read so GCC keeps the two reads separate. */
+    *(volatile s32 *)&obj->unk30 = *x + 161;
+    *(volatile s32 *)&obj->unk34 = *(s16 *)((u8 *)SCR + 0x17A) - 239;
+    obj->unk40->h.i = 31 - ((*(volatile u16 *)x + 160) & 31);
+    obj->y.h.i = 31 - ((D_1F80017A[0] - 240) & 31);
+    func_800EB180(obj);
+
+    buf = D_800EDAE8;
+    func_800EA7A8(0, buf);
+    func_8001745C(buf, 768, 0, 128, 256);
+    DrawSync(0);
+    buf = D_800EDAE8;
+    func_800EA7A8(1, buf);
+    func_8001745C(buf, 896, 0, 64, 256);
+    switch (D_800A5403) {
+    case 0:
+        obj->unk6B = 0;
+        break;
+    case 1:
+        obj->unk6B = 128;
+        break;
+    default:
+        obj->unk6B = 255;
+        break;
+    }
+}
 
 /* Map screen task (same as info2 func_800ECB64). */
 void func_800EB450(Obj *obj) {
