@@ -6,6 +6,8 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_801341A0` | Run the interaction script for movement, dialogue, fades and health recovery. |
+| `func_80134E50` | Steer toward the camera and return toward a fixed point after leaving the bounds. |
 | `func_80118500` | Spawn both type 3 variants at the same coordinates. |
 | `func_80122EA8` | Spawn a type 0xC object using the supplied integer coordinates and current area. |
 | `func_8012FA34` | Clear a VRAM slot and upload the selected texture and palette. |
