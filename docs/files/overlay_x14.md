@@ -80,6 +80,13 @@ handler's object before replacing its stub.
 | `func_8011A0C8` | Set 6/12 bounds and update the object at a rotated offset from its parent. |
 | `func_8011A22C` | Set 10/20 bounds and update the object at a rotated offset from its parent. |
 | `func_8011BDA4` | Choose the contact reaction by area, then reset the second object. |
+| `func_8011FA04` | Carry and rotate the player, then release on contact or separation. |
+| `func_801200E4` | Reflect on wall contact, scatter fragments and report ground contact. |
+| `func_80120534` | Start above the camera, accelerate and spin until ground contact. |
+| `func_801208F4` | Select the model and bounds for the falling object or its fragments. |
+| `func_80120C90` | Spawn one of two pairs of type 0x43 children at fixed offsets. |
+| `func_80120E90` | Move along a fixed angle until contact or leaving the camera bounds. |
+| `func_8012104C` | Split into six children and move each one with intermittent drawing. |
 | `func_8011FF98` | Spawn three type 0x46 objects using the paired speed table and direction flags. |
 | `func_80120738` | Move and spin a fragment, then blink during the final 40 updates. |
 | `func_80120BA0` | Spawn six type 0x47 objects with the parent's appearance and position. |
