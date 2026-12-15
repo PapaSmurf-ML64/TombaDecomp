@@ -3,10 +3,146 @@
 
 extern u8 D_8009BCA6, D_8009C276;
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8012EFFC", func_8012EFFC);
+extern u8 D_8009C3EF;
+extern void *D_8013837C[], *D_8013838C[];
 
-extern void *D_8013838C[];
-void func_8012EFFC(Obj *obj);
+/* Keep the helper store, contact read and facing write in that order. */
+static inline void startDialogue(Obj *obj, s32 line) {
+    D_8009BCA7 = 1;
+    D_8009BCAA = 1;
+    D_800A5398.unk4 = 5;
+    D_800A5398.unk5 = 0;
+    D_800A5398.unk6 = 0;
+    *(Obj *volatile *)&obj->unk90 = func_800307AC(8, line, &obj->x);
+    {
+        u8 contact = *(volatile u8 *)&obj->unk68;
+
+        *(u16 *)((u8 *)obj + 0xAC) = 2;
+        *(volatile u16 *)&obj->unk2E = contact & 1;
+    }
+    obj->unk24 = D_8013837C[0];
+    func_800229FC(obj);
+}
+
+/* Run a conversation in stages, waiting for the item and timed events. */
+void func_8012EFFC(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unk68 = 0;
+        if (!D_8009C3EF) {
+            obj->unk6 = 1;
+        } else if (D_8009C3EF == 1) {
+            obj->unk6 = 8;
+        } else if (D_8009C3EF == 2) {
+            obj->unk6 = 16;
+        } else if (D_8009C3EF == 4) {
+            obj->unk4 = 3;
+        }
+        break;
+    case 1:
+        if (obj->unk68) {
+            obj->unk6++;
+            D_8009C3EF = 1;
+            startDialogue(obj, 0);
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        func_80022A50(obj);
+        obj->unk90 = func_800307AC(8, 1, &obj->x);
+        obj->unk6++;
+        break;
+    case 4:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk6++;
+            func_8001E220(190, 0, 0);
+            obj->unk20 = 300;
+        }
+        break;
+    case 6:
+        func_80022A50(obj);
+        obj->unk90 = func_800307AC(8, 2, &obj->x);
+        obj->unk6++;
+        break;
+    case 8:
+        if (D_8009BCA8 && D_8009BCA9 == 143) {
+            obj->unk6 = 10;
+        } else if (obj->unk68) {
+            obj->unk6++;
+            startDialogue(obj, 2);
+        }
+        break;
+    case 10:
+        obj->unk6++;
+        D_8009C3EF = 2;
+        D_8009BCA8 = 0;
+        func_80029944(143, 1);
+        startDialogue(obj, 3);
+        break;
+    case 11:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk6++;
+        }
+        break;
+    case 12:
+        obj->unk6++;
+        obj->unk90 = func_800307AC(8, 4, &obj->x);
+        break;
+    case 13:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk6++;
+            func_8001E31C(190, 0);
+            obj->unk20 = 300;
+        }
+        break;
+    case 5:
+    case 14:
+        if (--obj->unk20 == -1) {
+            obj->unk6++;
+        }
+        break;
+    case 16:
+        if (!obj->unk1) {
+            D_8009C3EF = 4;
+            obj->unk4 = 3;
+        } else if (obj->unk68) {
+            obj->unk6++;
+            startDialogue(obj, 4);
+        }
+        break;
+    case 7:
+    case 9:
+    case 17:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 != 2) {
+            break;
+        }
+        obj->unk90->unk4 = 3;
+        /* fall through */
+    case 15:
+        D_8009BCA7 = 0;
+        D_8009BCAA = 0;
+        D_800A5398.unk4 = 1;
+        D_800A5398.unk5 = 0;
+        D_800A5398.unk6 = 0;
+        obj->unk6 = 0;
+        *(u16 *)((u8 *)obj + 0xAC) = 6;
+        obj->unk24 = D_8013838C[0];
+        break;
+    }
+}
 
 /* Set the bounds, palette and animation before running the sprite update. */
 void func_8012F400(Obj *obj) {
@@ -122,36 +258,1006 @@ void func_8012F994(Obj *obj) {
     update_contact(obj, 14, 1, &D_80139768, &D_8013975C);
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8012EFFC", func_8012FB00);
+/* Initialize one of two sprites and dispatch the contact event by progress. */
+void func_8012FB00(Obj *obj) {
+    /* Preserve bounds and sprite data stores before loading the script. */
+    volatile Obj *init = obj;
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8012EFFC", func_8012FCE0);
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unk0 = 3;
+        obj->unkF = -4;
+        if (!(D_8009C62B & 16)) {
+            init->unk6C = 8;
+            init->unk6E = 16;
+            init->unk70 = 12;
+            init->unk72 = 28;
+            init->unk1E = 1;
+            init->unkD = 0;
+            *(volatile s32 *)&obj->unk3C = D_1F8002D0;
+            *(s16 *)((u8 *)obj + 0xAC) = 0;
+            obj->unk24 = D_8013971C;
+            func_800229FC(obj);
+        } else {
+            obj->unk6C = 10;
+            obj->unk6E = 20;
+            obj->unk70 = 24;
+            obj->unk72 = 46;
+            obj->unk1E = 10;
+            obj->unkD = 1;
+            obj->unk8 = GetClut(208, 482);
+            *(volatile s32 *)&obj->unk3C = D_1F8002F8[0];
+            *(s16 *)((u8 *)obj + 0xAC) = 0;
+            obj->unk24 = D_8013975C;
+            func_800229FC(obj);
+        }
+        break;
+    case 1:
+        func_80022A50(obj);
+        func_80022E44(obj);
+        if (!(D_8009C62B & 16)) {
+            if (!D_8009C141) {
+                func_8012F510(obj);
+            } else {
+                func_8012F69C(obj);
+            }
+        } else if (!D_8009C141) {
+            func_8012F808(obj);
+        } else {
+            func_8012F994(obj);
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8012EFFC", func_8013018C);
+extern u8 D_800A543B;
+extern s16 D_80135210[], D_80135218[];
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8012EFFC", func_8013058C);
+static inline void applyVerticalDrift(Obj *player, s16 speed) {
+    if (player->unk9C && player->unk7E > 512) {
+        player->unk7E = 512;
+    }
+    D_8009BCAE = speed;
+}
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8012EFFC", func_80130900);
+/* Apply horizontal drift above the height limit or vertical gusts in three ranges. */
+void func_8012FCE0(Obj *obj) {
+    Obj *player = &D_800A5398;
+    s16 speed;
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8012EFFC", func_80130C34);
+    switch (obj->unk4) {
+    case 0:
+        if (D_8009C62B & 2) {
+            obj->unk4 = 2;
+        } else if (D_8009BCCA < 2) {
+            obj->unk4++;
+        } else {
+            obj->unk4 = 3;
+        }
+        D_8009BCAC = 0;
+        break;
+    case 1:
+        if (D_1F8001A4) {
+            D_8009BCAC = 0;
+            break;
+        }
+        switch (obj->unk5) {
+        case 0:
+            if (D_8009BCA2) {
+                obj->unk5++;
+                D_8009BCAC = 256;
+            }
+            break;
+        case 1:
+            if (D_800A53AE >= -339 || (D_800A543A | D_800A543B) ||
+                D_8009BCA7 || D_800A539D == 52) {
+                D_8009BCAC = 0;
+                break;
+            }
+            switch (D_800A5434) {
+            case 0:
+                D_8009BCAC = 256;
+                break;
+            case 1:
+                if ((D_8009BCAC += 8) > 512) {
+                    D_8009BCAC = 512;
+                }
+                break;
+            case 2:
+                if ((D_8009BCAC += 16) > 768) {
+                    D_8009BCAC = 768;
+                }
+                break;
+            }
+            break;
+        }
+        break;
+    case 2:
+        switch (obj->unk5) {
+        case 0:
+            if (D_8009BCCA < 4) {
+                obj->unk4 = 3;
+            } else {
+                obj->unk8 = 0;
+                obj->unk5++;
+            }
+            break;
+        case 1:
+            obj->unk8 = 0;
+            *(s16 *)&obj->unk1C = D_80135210[func_80022570() & 3];
+            obj->unk1E = D_80135218[func_80022570() & 3];
+            obj->unk5++;
+            break;
+        case 2:
+            if ((obj->unk8 += *(s16 *)&obj->unk1C) < -768) {
+                obj->unk8 = -768;
+            }
+            if (--*(u16 *)&obj->unk1E == 0xFFFF) {
+                obj->unk1E = 50;
+                obj->unk8 = 0;
+                obj->unk5++;
+            }
+            break;
+        case 3:
+            if (--*(u16 *)&obj->unk1E == 0xFFFF) {
+                obj->unk5 = 1;
+            }
+            break;
+        }
+        D_8009BCAE = 0;
+        if (player->unk69 != 1) {
+            speed = ((u8 *)player)[0xC9] ? obj->unk8 >> 1 : obj->unk8;
+            if ((u32)((u16)player->x.h.i - 1300) < 180) {
+                applyVerticalDrift(player, speed);
+            }
+            if ((u32)((u16)player->x.h.i - 4114) < 550) {
+                applyVerticalDrift(player, speed);
+            }
+            if ((u32)((u16)player->x.h.i - 5027) < 133) {
+                applyVerticalDrift(player, speed);
+            }
+        }
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
 
+typedef struct {
+    s16 x, y, z;
+    u8 subtype, variant;
+} AreaSpawn;
+
+extern AreaSpawn D_80135220[], D_80135250[];
+
+static inline Obj *spawnActor(AreaSpawn *entry, Obj *parent) {
+    Obj *child = func_80018474();
+    if (child) {
+        child->unk0 = 1;
+        child->unk2 = 46;
+        child->unkA = 7;
+        child->x.h.i = entry->x;
+        child->y.h.i = entry->y;
+        child->z.h.i = entry->z;
+        child->unk3 = entry->subtype;
+        child->unkC = entry->variant;
+        child->unk90 = parent;
+        return child;
+    }
+    return 0;
+}
+
+/* Spawn the area's actors, linking children to the first and third entries. */
+void func_8013018C(Obj *obj) {
+    AreaSpawn *list;
+    Obj *parent;
+
+    switch (D_8009BCCA) {
+    case 0:
+    case 4:
+        list = D_80135250;
+        spawnActor(&list[0], 0);
+        spawnActor(&list[1], 0);
+        break;
+    case 1:
+    case 5:
+        list = D_80135220;
+        parent = spawnActor(&list[0], 0);
+        spawnActor(&list[1], parent);
+        parent = spawnActor(&list[2], 0);
+        spawnActor(&list[3], parent);
+        spawnActor(&list[4], parent);
+        spawnActor(&list[5], 0);
+        break;
+    }
+    func_8001891C((s32 *)obj);
+}
+
+/* The controller's first live count occupies bytes 0x1C and 0x1D. */
+#define LIVE_COUNT(obj) (*(u16 *)((u8 *)(obj) + 0x1C))
+
+static inline void spawnLower(Obj *obj, s32 x, s32 y) {
+    Obj *child = func_80018354();
+
+    if (child) {
+        child->unk0 = 1;
+        child->unk2 = 40;
+        child->unkA = 2;
+        child->unk3 = obj->unk3;
+        child->x.h.i = x;
+        child->y.h.i = y;
+        child->z.h.i = 0;
+        child->unk90 = (Obj *)&LIVE_COUNT(obj);
+        LIVE_COUNT(obj)++;
+    }
+    obj->unk8 = 240;
+    obj->unk5++;
+}
+
+/* Spawn along either path, alternating sides on the higher path. */
+void func_8013058C(Obj *obj) {
+    Obj *player = &D_800A5398;
+    Obj *child;
+    s16 *camera;
+
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        LIVE_COUNT(obj) = 0;
+        obj->unk1E = 0;
+        obj->unk20 = func_80022570() & 1;
+        break;
+    case 1:
+        switch (obj->unk5) {
+        case 0:
+            if (!player->z.h.i) {
+                obj->unk3 = 3;
+                obj->unk5++;
+            } else {
+                obj->unk3 = 2;
+                obj->unk5 = 3;
+            }
+            break;
+        case 1:
+            if (LIVE_COUNT(obj)) {
+                break;
+            }
+            if (player->z.h.i) {
+                obj->unk5 = 0;
+                break;
+            }
+            if ((u32)((u16)player->x.h.i - 4230) < 190) {
+                if ((D_1F8001F8 & 15) || !(func_80022570() & 1)) {
+                    break;
+                }
+                spawnLower(obj, (u16)D_1F800176 - 64, -1740);
+            } else if ((u32)((u16)player->x.h.i - 4420) < 175) {
+                if ((D_1F8001F8 & 15) || !(func_80022570() & 1)) {
+                    break;
+                }
+                spawnLower(obj, (u16)D_1F800176 - 64, -1824);
+            } else {
+                break;
+            }
+            break;
+        case 2:
+        case 4:
+            if (--obj->unk8 == -1) {
+                obj->unk5 = 0;
+            }
+            break;
+        case 3:
+            if ((u16)obj->unk1E >= 2) {
+                break;
+            }
+            if (player->z.h.i != 90) {
+                obj->unk5 = 0;
+                break;
+            }
+            camera = &D_1F800176;
+            if ((u32)((u16)*camera - 4265) >= 115 || (D_1F8001F8 & 15) || !(func_80022570() & 1)) {
+                break;
+            }
+            child = func_80018354();
+            if (child) {
+                child->unk0 = 1;
+                child->unk2 = 40;
+                child->unkA = 2;
+                child->unk3 = 2;
+                child->unk2E = obj->unk20;
+                obj->unk20 = (obj->unk20 + 1) & 1;
+                if (!child->unk2E) {
+                    child->x.h.i = *camera - 64;
+                    child->y.h.i = -2030;
+                } else {
+                    child->x.h.i = *camera + 384;
+                    child->y.h.i = -2143;
+                }
+                child->z.h.i = 90;
+                child->unk90 = (Obj *)&obj->unk1E;
+                obj->unk8 = 240;
+                obj->unk1E++;
+                obj->unk5++;
+            }
+            break;
+        }
+        break;
+    case 2:
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
+
+extern u16 D_80135260, D_80135262;
+extern Pair16 D_80135264[], D_80135274[];
+extern u16 D_80135284[];
+
+static inline void spawnPoint(Obj *obj, u16 x, u16 y) {
+    Obj *child;
+
+    child = func_80018354();
+    if (child) {
+        child->unk0 = 2;
+        child->unk2 = 2;
+        child->unkA = 2;
+        child->unk3 = 2;
+        child->unkC = 4;
+        child->z.h.i = 60;
+        child->unk2E = 0;
+        child->x.h.i = x;
+        child->y.h.i = y;
+        child->unk90 = (Obj *)&LIVE_COUNT(obj);
+        LIVE_COUNT(obj)++;
+    }
+    obj->unk20 = (obj->unk20 + 8) & 8;
+    obj->unk8 = D_80135284[(func_80022570() & 7) + (u16)obj->unk20];
+}
+
+/* Spawn at most two children in the player range selected by subtype. */
+void func_80130900(Obj *obj) {
+    Obj *player = &D_800A5398;
+    Pair16 *point;
+
+    switch (obj->unk4) {
+    case 0:
+        LIVE_COUNT(obj) = 0;
+        obj->unk1E = 0;
+        obj->unk20 = 0;
+        obj->unk4++;
+        obj->unk5 = obj->unk3 * 2;
+        break;
+    case 1:
+        switch (obj->unk5) {
+        case 0:
+            obj->unk8 = (func_80022570() & 7) * 8 + 20;
+            obj->unk5++;
+            break;
+        case 1:
+            if (LIVE_COUNT(obj) < 2 && !player->z.h.i &&
+                (u32)((u16)player->x.h.i - 997) < 152 && --obj->unk8 == -1) {
+                spawnPoint(obj, D_80135260, D_80135262);
+            }
+            break;
+        case 2:
+            obj->unk8 = (func_80022570() & 7) * 8 + 1;
+            obj->unk5++;
+            break;
+        case 3:
+            if (LIVE_COUNT(obj) < 2 && !player->z.h.i &&
+                (u32)((u16)player->x.h.i - 2100) < 281 && --obj->unk8 == -1) {
+                point = &D_80135264[func_80022570() & 3];
+                spawnPoint(obj, point->unk0, point->unk2);
+            }
+            break;
+        case 4:
+            obj->unk8 = (func_80022570() & 7) * 8 + 10;
+            obj->unk5++;
+            break;
+        case 5:
+            if (LIVE_COUNT(obj) < 2 && !player->z.h.i &&
+                (u32)((u16)player->x.h.i - 2337) < 189 && --obj->unk8 == -1) {
+                point = &D_80135274[func_80022570() & 3];
+                spawnPoint(obj, point->unk0, point->unk2);
+            }
+            break;
+        }
+        break;
+    case 2:
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
+
+#undef LIVE_COUNT
+
+extern u8 D_8009C129;
+extern SpawnRecord D_801352A4[], D_80135314[], D_8013534C[];
+
+static inline void initEventActor(Obj *obj, Obj *parent, SpawnRecord *entry, s32 type) {
+    obj->unk0 = type;
+    obj->unk2 = 0x32;
+    obj->unkA = 0;
+    obj->unk2E = entry->facing;
+    obj->unk3 = entry->subtype;
+    obj->unkC = entry->unk1A;
+    obj->x.h.i = entry->x;
+    obj->y.h.i = entry->y;
+    obj->z.h.i = entry->z;
+    obj->unkB4 = entry->variant;
+    obj->unkB8 = entry->unk10;
+    obj->unkBA = entry->unk0E;
+    obj->unk74 = entry->unk06;
+    obj->unk76 = entry->unk08;
+    obj->unk78 = entry->unk0A;
+    obj->unk7A = entry->unk0C;
+    obj->unk90 = parent;
+}
+
+static inline void spawnEventSprite(SpawnRecord *entry) {
+    Obj *obj = func_80018474();
+
+    if (obj) {
+        obj->unk0 = 1;
+        obj->unk2 = 0x1A;
+        obj->unkA = 0x10;
+        obj->unk2E = entry->facing;
+        obj->unk3 = entry->subtype;
+        obj->unkC = entry->unk1A;
+        obj->x.h.i = entry->x;
+        obj->y.h.i = entry->y;
+        obj->z.h.i = entry->z;
+    }
+}
+
+/* Select the event list by area and progress, then register its actors.
+ * Reload the type bit separately after each sentinel check. */
+void func_80130C34(Obj *parent) {
+    SpawnRecord *entry;
+    Obj *obj;
+    s16 i;
+
+    if (D_8009BCCA == 2) {
+        if (D_8009C62B & 4) {
+            parent->unk4 = 3;
+            return;
+        }
+        for (i = 0, entry = D_8013534C; entry->flags != 0xFF; entry = &D_8013534C[++i]) {
+            obj = func_80018354();
+            if (obj) {
+                initEventActor(obj, parent, entry, 3);
+                D_8009E640[i] = obj;
+                obj->unk68 = 0;
+            }
+        }
+        return;
+    }
+    switch (D_8009C12F) {
+    case 0:
+        if (D_8009BCCA) {
+            parent->unk4 = 3;
+            return;
+        }
+        for (i = 0, entry = D_801352A4; entry->flags != 0xFF; entry = &D_801352A4[++i]) {
+            if (*(volatile u16 *)&entry->flags & 0x80) {
+                spawnEventSprite(entry);
+            } else {
+                obj = func_80018354();
+                if (obj) {
+                    initEventActor(obj, parent, entry, 3);
+                    D_8009E640[i] = obj;
+                }
+                /* The original assumes allocation succeeded for this entry. */
+                if ((s16)entry->unk0E == 3 && D_8009C129) {
+                    /* Keep the state load separate from the loop's type constant. */
+                    register s32 state __asm__("v0") = 3;
+
+                    obj->unk4 = state;
+                }
+            }
+        }
+        break;
+    case 1:
+        if (D_8009BCCA != 1) {
+            parent->unk4 = 3;
+            return;
+        }
+        for (i = 0, entry = D_80135314; entry->flags != 0xFF; entry = &D_80135314[++i]) {
+            if (*(volatile u16 *)&entry->flags & 0x80) {
+                spawnEventSprite(entry);
+            } else {
+                obj = func_80018354();
+                if (obj) {
+                    initEventActor(obj, parent, entry, 2);
+                    D_8009E640[63] = obj;
+                }
+            }
+        }
+        break;
+    default:
+        parent->unk4 = 3;
+    }
+}
+
+void func_80127D18(Obj *obj, s16 anim, s16 frame);
+
+/* NONMATCHING: 3/106 words differ in the phase 2 flag comparison registers. */
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8012EFFC", func_80131194);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8012EFFC", func_8013133C);
+/* Pause the player, run the third actor's timed dialogue, then release both. */
+void func_8013133C(Obj *obj) {
+    Obj *actor = D_8009E640[2];
+    SPos pos;
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8012EFFC", func_80131564);
+    switch (obj->unk6) {
+    case 0:
+        if (D_8009C129) {
+            obj->unk5 = 2;
+            obj->unk6 = 0;
+        } else {
+            obj->unk6++;
+        }
+        break;
+    case 1:
+        if (D_8009BCA2) {
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_800A5398.unk0 = 1;
+            D_800A53C6 = 0;
+            D_800A539C = 5;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            func_8001E220(29, 0, 0);
+            obj->unk8 = 200;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        if (--obj->unk8 <= 0) {
+            pos = *(SPos *)&actor->x;
+            actor->unk90 = func_800307AC(2, 15, &pos);
+            func_80127D18(actor, 9, 0);
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        func_80022A50(actor);
+        if (actor->unk90->unk4 == 2) {
+            actor->unk90->unk4 = 3;
+            func_80127D18(actor, 0, 0);
+            func_8001E31C(26, 0);
+            obj->unk8 = 200;
+            obj->unk6 = 15;
+        }
+        break;
+    case 15:
+        if (--obj->unk8 <= 0) {
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_8009BCA6 = 0;
+            D_800A544A = 0;
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            actor->unk68 = 0;
+            actor->unk5 = 1;
+            actor->unk6 = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8012EFFC", func_80131CB0);
+/* Alternate dialogue between two actors, then move them offscreen in turn. */
+void func_80131564(Obj *obj) {
+    Obj *first = D_8009E640[0];
+    Obj *second = D_8009E640[1];
+    SPos pos;
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8012EFFC", func_801320D0);
+    switch (obj->unk6) {
+    case 0:
+        pos = *(SPos *)&second->x;
+        second->unk90 = func_800307AC(2, 4, &pos);
+        func_80127D18(first, 0, 0);
+        obj->unk6++;
+        break;
+    case 1:
+        if (second->unk90->unk4 == 2) {
+            second->unk90->unk4 = 3;
+            obj->unk8 = 4;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        if (--obj->unk8 <= 0) {
+            pos = *(SPos *)&first->x;
+            first->unk90 = func_800307AC(2, 5, &pos);
+            func_80127D18(first, 3, 0);
+            func_80127D18(second, 0, 0);
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        if (first->unk90->unk4 == 2) {
+            first->unk90->unk4 = 3;
+            pos = *(SPos *)&second->x;
+            second->unk90 = func_800307AC(2, 6, &pos);
+            func_80127D18(first, 0, 0);
+            func_80127D18(second, 3, 0);
+            obj->unk6++;
+        }
+        break;
+    case 4:
+        if (second->unk90->unk4 == 2) {
+            second->unk90->unk4 = 3;
+            pos = *(SPos *)&first->x;
+            first->unk90 = func_800307AC(2, 7, &pos);
+            func_80127D18(first, 3, 0);
+            func_80127D18(second, 0, 0);
+            obj->unk6++;
+        }
+        break;
+    case 5:
+        if (first->unk90->unk4 == 2) {
+            first->unk90->unk4 = 3;
+            pos = *(SPos *)&second->x;
+            second->unk90 = func_800307AC(2, 8, &pos);
+            func_80127D18(first, 0, 0);
+            func_80127D18(second, 3, 0);
+            obj->unk6++;
+        }
+        break;
+    case 6:
+        if (second->unk90->unk4 == 2) {
+            second->unk90->unk4 = 3;
+            pos = *(SPos *)&first->x;
+            first->unk90 = func_800307AC(2, 9, &pos);
+            func_80127D18(first, 3, 0);
+            func_80127D18(second, 0, 0);
+            obj->unk6++;
+        }
+        break;
+    case 7:
+        if (first->unk90->unk4 == 2) {
+            first->unk90->unk4 = 3;
+            obj->unk8 = 200;
+            func_8001E220(35, 0, 0);
+            obj->unk6 = 16;
+        }
+        break;
+    case 8:
+        first->unk40->h.i = first->unk30 + (obj->unk8 & 1);
+        first->y.h.i = first->unk34 + (func_80022570() & 1);
+        if (--obj->unk8 <= 0) {
+            pos = *(SPos *)&first->x;
+            first->unk90 = func_800307AC(2, 10, &pos);
+            func_80127D18(first, 3, 0);
+            func_80127D18(second, 0, 0);
+            obj->unk6++;
+        }
+        break;
+    case 9:
+        if (first->unk90->unk4 == 2) {
+            first->unk90->unk4 = 3;
+            first->unk2E = 1;
+            first->unk5 = 2;
+            first->unk6 = 0;
+            obj->unk6++;
+        }
+        break;
+    case 10:
+        if (!first->unk1) {
+            pos = *(SPos *)&second->x;
+            second->unk90 = func_800307AC(2, 11, &pos);
+            func_80127D18(second, 3, 0);
+            first->unk4 = 3;
+            obj->unk6++;
+        }
+        break;
+    case 11:
+        if (second->unk90->unk4 == 2) {
+            second->unk90->unk4 = 3;
+            second->unk5 = 2;
+            second->unk6 = 0;
+            obj->unk6++;
+        }
+        break;
+    case 12:
+        if (second->unk40->h.i < 464) {
+            second->unk40->h.i = 464;
+            second->unk5 = 1;
+            second->unk6 = 0;
+            obj->unk8 = 60;
+            obj->unk6++;
+        }
+        break;
+    case 13:
+        if (--obj->unk8 <= 0) {
+            pos = *(SPos *)&second->x;
+            second->unk90 = func_800307AC(2, 12, &pos);
+            func_80127D18(second, 3, 0);
+            obj->unk6++;
+        }
+        break;
+    case 14:
+        if (second->unk90->unk4 == 2) {
+            second->unk90->unk4 = 3;
+            second->unk5 = 2;
+            second->unk6 = 0;
+            obj->unk6++;
+        }
+        break;
+    case 15:
+        D_800A53C6 = second->unk40->h.i < D_800A53D8[1];
+        if (!second->unk1) {
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_8009BCA6 = 0;
+            D_800A544A = 0;
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            second->unk4 = 3;
+            obj->unk4 = 3;
+        }
+        break;
+    case 16:
+        if (--obj->unk8 <= 0) {
+            obj->unk8 = 60;
+            func_80127D18(first, 0, 0);
+            first->unk30 = first->unk40->h.i;
+            first->unk34 = first->y.h.i;
+            obj->unk6 = 8;
+        }
+        break;
+    }
+}
+
+extern s16 D_800A5414;
+
+/* Use the field alias to reload velocity after the position update. */
+static inline void moveTowardActor(Obj *actor) {
+    D_800A5398.unk40->w += D_800A5414 * 256;
+    if (D_800A5398.unk7C < 0) {
+        if (D_800A53D8[1] < actor->unk40->h.i) {
+            D_800A53D8[1] = actor->unk40->h.i;
+        }
+    } else if (D_800A53D8[1] > actor->unk40->h.i) {
+        D_800A53D8[1] = actor->unk40->h.i;
+    }
+}
+
+/* Wait for the actor's cue, then jump the player toward the actor. */
+void func_80131CB0(Obj *obj) {
+    Obj *actor = D_8009E640[63];
+    u8 *trigger;
+    s16 *playerY;
+    u16 *facing;
+
+    switch (obj->unk6) {
+    case 0:
+        trigger = &D_8009C372;
+        if (*trigger == 1) {
+            s32 left;
+
+            facing = &D_800A53C6;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            /* Preserve the initial reset before the direction comparison. */
+            *(volatile u16 *)facing = 0;
+            left = actor->unk40->h.i < D_800A53D8[1];
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 100;
+            D_800A5398.unk6 = 0;
+            *trigger = 2;
+            *facing = left;
+            obj->unk6++;
+            actor->unk5 = 1;
+            actor->unk6 = 0;
+        }
+        break;
+    case 1:
+        obj->unk6++;
+        /* fall through */
+    case 2:
+        if (D_8009C258 == 1) {
+            func_800EDE44(&D_800A5398, 20, 0);
+            obj->unk8 = 20;
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        if (--obj->unk8 <= 0) {
+            func_800EDE44(&D_800A5398, 21, 0);
+            if (actor->unk40->h.i < D_800A53D8[1]) {
+                D_800A5414 = -512;
+            } else {
+                D_800A5414 = 512;
+            }
+            D_800A5398.unk7E = -512;
+            D_800A5434 = 1;
+            obj->unk8 = 16;
+            obj->unk6++;
+        }
+        break;
+    case 4:
+        D_800A5398.unk44->h.i += 5;
+        D_800A5398.y.w += D_800A5398.unk7E * 256;
+        D_800A5398.unk7E += 16;
+        moveTowardActor(actor);
+        if (D_800A5398.unk7E > 0) {
+            D_800A5434 = 2;
+            obj->unk6++;
+        }
+        if (D_800A53DC[1] > 135) {
+            D_800A53DC[1] = 135;
+        }
+        break;
+    case 5:
+        D_800A5398.unk44->h.i += 5;
+        /* Finish updating y before reloading the other coordinate. */
+        *(volatile s32 *)&D_800A5398.y.w += D_800A5398.unk7E * 256;
+        D_800A5398.unk7E += 16;
+        if (D_800A53DC[1] > 135) {
+            D_800A53DC[1] = 135;
+        }
+        moveTowardActor(actor);
+        playerY = &D_800A5398.y.h.i;
+        if (*playerY > actor->y.h.i - 16) {
+            func_800EDE44(&D_800A5398, 13, 0);
+            D_800A5398.unk2E = 0;
+            D_800A53D8[1] = actor->unk40->h.i;
+            *playerY = actor->y.h.i;
+            actor->unk5 = 2;
+            actor->unk6 = 0;
+            obj->unk6++;
+        }
+        break;
+    case 6:
+        break;
+    }
+}
+
+extern u8 D_8009C1B8, D_8009C364;
+
+/* Run the first actor's conversation, skipping the reward on repeat visits. */
+void func_801320D0(Obj *obj) {
+    Obj *actor = D_8009E640[0];
+    SPos pos;
+
+    switch (obj->unk6) {
+    case 0:
+        if (D_8009BCA2) {
+            obj->unk6 = 10;
+            if (!D_8009C1B8) {
+                D_8009BCA7 = 1;
+                D_8009BCAA = 1;
+                D_800A53C6 = 0;
+                D_800A539C = 5;
+                D_800A539D = 0;
+                D_800A539E = 0;
+                func_8001E220(172, 0, 0);
+                obj->unk8 = 300;
+                obj->unk6 = 1;
+            }
+        }
+        break;
+    case 1:
+        if (--obj->unk8 <= 0) {
+            obj->unk6 = 11;
+        }
+        break;
+    case 10:
+        if (actor->unk68) {
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_800A5398.unk0 = 1;
+            D_800A53C6 = 0;
+            D_800A539C = 5;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            obj->unk6++;
+            if (D_8009C364) {
+                pos = *(SPos *)&actor->x;
+                actor->unk90 = func_800307AC(7, 2, &pos);
+                func_80127D18(actor, 3, 0);
+                obj->unk6 = 17;
+            }
+        }
+        break;
+    case 11:
+        actor->unk2E = 1;
+        pos = *(SPos *)&actor->x;
+        actor->unk90 = func_800307AC(7, 0, &pos);
+        func_80127D18(actor, 3, 0);
+        obj->unk6++;
+        break;
+    case 12:
+        if (actor->unk90->unk4 == 2) {
+            actor->unk90->unk4 = 3;
+            pos = *(SPos *)&actor->x;
+            actor->unk90 = func_800307AC(7, 1, &pos);
+            func_80127D18(actor, 3, 0);
+            obj->unk6++;
+        }
+        break;
+    case 13:
+        if (actor->unk90->unk4 == 2) {
+            actor->unk90->unk4 = 3;
+            actor->unk2E = 0;
+            pos = *(SPos *)&actor->x;
+            actor->unk90 = func_800307AC(7, 2, &pos);
+            func_80127D18(actor, 3, 0);
+            obj->unk6++;
+        }
+        break;
+    case 14:
+        if (actor->unk90->unk4 == 2) {
+            actor->unk90->unk4 = 3;
+            func_80127D18(actor, 0, 0);
+            obj->unk8 = 8;
+            obj->unk6++;
+        }
+        break;
+    case 15:
+        if (--obj->unk8 <= 0) {
+            actor->unk2E = 1;
+            pos = *(SPos *)&actor->x;
+            actor->unk90 = func_800307AC(7, 3, &pos);
+            func_80127D18(actor, 3, 0);
+            obj->unk6++;
+        }
+        break;
+    case 16:
+        if (actor->unk90->unk4 == 2) {
+            actor->unk90->unk4 = 3;
+            actor->unk2E = 0;
+            func_80029788(141, 1, 1);
+            D_8009C364 = 1;
+            obj->unk8 = 60;
+            obj->unk6 = 25;
+        }
+        break;
+    case 17:
+        if (actor->unk90->unk4 == 2) {
+            actor->unk90->unk4 = 3;
+            obj->unk8 = 2;
+            obj->unk6 = 25;
+        }
+        break;
+    case 25:
+        if (--obj->unk8 <= 0) {
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_8009BCA6 = 0;
+            /* Restore facing after clearing the player flags. */
+            *(volatile u16 *)&actor->unk2E = 1;
+            actor->unk68 = 0;
+            D_800A5398.unk0 = 1;
+            D_800A544A = 0;
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            func_80127D18(actor, 0, 0);
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
 
 void func_80131194(Obj *obj);
-void func_80131564(Obj *obj);
-void func_8013133C(Obj *obj);
-void func_80131CB0(Obj *obj);
-void func_801320D0(Obj *obj);
 
 /* Dispatch the event update by area and substate. */
-void func_8013254C(Obj *obj) {
+static inline void dispatchEvent(Obj *obj) {
     if (D_8009BCCA == 0) {
         switch (obj->unk5) {
         case 0:
@@ -173,12 +1279,37 @@ void func_8013254C(Obj *obj) {
     }
 }
 
+/* Update an active event. */
+void func_8013254C(Obj *obj) {
+    dispatchEvent(obj);
+}
+
 /* Set the object state to 3. */
 void func_80132610(Obj *obj) {
     obj->unk4 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8012EFFC", func_8013261C);
+/* Initialize the event and select its update from the area and substate. */
+void func_8013261C(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_80130C34(obj);
+        obj->unk4++;
+        if (!D_8009BCCA && !D_8009C129) {
+            obj->unk5 = 2;
+        }
+        break;
+    case 1:
+        dispatchEvent(obj);
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
 
 extern u8 D_8009C335;
 extern SpawnRecord *D_801353BC;
@@ -249,7 +1380,6 @@ void func_801329A4(void) {
 void func_801329AC(Obj *obj) {
     obj->unk4 = 3;
 }
-
 
 static inline void run_idle_task(Obj *obj, void (*initialize)(Obj *)) {
     switch (obj->unk4) {
@@ -443,7 +1573,6 @@ void func_80133138(Obj *obj) {
     obj->unk4 = 3;
 }
 
-
 /* Start the task, update while the event flag is set, or finish and release it. */
 void func_80133144(Obj *obj) {
     switch (obj->unk4) {
@@ -592,6 +1721,7 @@ void func_8013368C(Obj *obj) {
     run_idle_task(obj, func_80133468);
 }
 
+/* NONMATCHING: 83/147 words differ after GCC hoists the object type into a saved register. */
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8012EFFC", func_80133724);
 
 /* Return immediately. */
@@ -610,9 +1740,135 @@ void func_80133980(Obj *obj) {
     run_idle_task(obj, func_80133724);
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8012EFFC", func_80133A18);
+extern SBoxAttr D_80135490[];
 
-void func_80133A18(Obj *obj);
+/* Trigger dialogue in the player range, then bounce until out of view. */
+void func_80133A18(Obj *obj) {
+    SPos pos;
+    u8 *count;
+
+    switch (obj->unk6) {
+    case 0:
+        if (D_8009C113 == 1 && D_800A53DC[1] == 90 &&
+            (u32)((u16)D_800A53D8[1] - 3160) < 20 && (u16)(D_800A53AE + 1780) < 10 &&
+            D_800A539C == 5 && D_800A539D == 11) {
+            pos = *(SPos *)&obj->x;
+            D_8009BCAA = 1;
+            D_8009BCA6 = 1;
+            D_8009C618 = 2;
+            D_8009C335 = 1;
+            /* Keep the facing save and restore ordered with the event flags. */
+            *(u16 *)((u8 *)obj + 0xBC) = *(volatile u16 *)&obj->unk2E;
+            obj->unk2E = 1;
+            obj->unk24 = D_80135490[obj->unk3].anims[1];
+            func_800229FC(obj);
+            if (D_8009C1A3 == 1) {
+                obj->unk90 = func_800307AC(5, 0, &pos);
+                obj->unk6 = 10;
+            } else {
+                obj->unk90 = func_800307AC(5, 0, &pos);
+                obj->unk6 = 1;
+            }
+        }
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk24 = D_80135490[obj->unk3].anims[0];
+            func_800229FC(obj);
+            obj->unk7C = -384;
+            obj->unk7E = -1024;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        obj->unk40->w += obj->unk7C * 256;
+        obj->y.w += obj->unk7E * 256;
+        obj->unk7E += 64;
+        if (obj->unk7E > 0) {
+            obj->unk6++;
+        }
+        if (!obj->unk1) {
+            obj->unk6 = 9;
+        }
+        break;
+    case 3:
+        func_80022A50(obj);
+        obj->unk40->w += obj->unk7C * 256;
+        obj->y.w += obj->unk7E * 256;
+        obj->unk7E += 64;
+        if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i)) {
+            obj->unk24 = D_80135490[obj->unk3].anims[0];
+            func_800229FC(obj);
+            obj->unk7C = -384;
+            obj->unk7E = -1024;
+            obj->unk6 = 2;
+        }
+        if (!obj->unk1) {
+            obj->unk6 = 9;
+        }
+        break;
+    case 9:
+        D_8009BCAA = 0;
+        D_8009BCA6 = 0;
+        D_800A544A = 0;
+        *(volatile u16 *)&obj->unk2E = *(u16 *)((u8 *)obj + 0xBC);
+        count = &D_8009C332;
+        D_1F8001C6 = 0;
+        (*count)++;
+        obj->unk68 = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    case 10:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            if (!D_8009C4A6) {
+                obj->unk24 = D_80135490[obj->unk3].anims[0];
+                func_800229FC(obj);
+                pos = *(SPos *)&obj->x;
+                obj->unk90 = func_800307AC(5, 2, &pos);
+                obj->unk6 = 11;
+            } else {
+                obj->unk24 = D_80135490[obj->unk3].anims[0];
+                func_800229FC(obj);
+                pos = *(SPos *)&obj->x;
+                obj->unk90 = func_800307AC(5, 1, &pos);
+                obj->unk6 = 12;
+            }
+        }
+        break;
+    case 11:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk6 = 14;
+        }
+        break;
+    case 12:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            func_80029788(55, 1, 1);
+            func_80029788(55, 1, 1);
+            obj->unk6 = 14;
+        }
+        break;
+    case 14:
+        obj->unk20 = 200;
+        func_8001E31C(151, 0);
+        obj->unk6++;
+        break;
+    case 15:
+        if (--obj->unk20 <= 0) {
+            obj->unk6 = 1;
+        }
+        break;
+    }
+}
 
 /* Start the active substate when progress permits and update it thereafter. */
 inline void func_80133FD4(Obj *obj) {
@@ -628,8 +1884,6 @@ inline void func_80133FD4(Obj *obj) {
         break;
     }
 }
-
-extern SBoxAttr D_80135490[];
 
 /* Initialize collision bounds, model and animation from the subtype table. */
 void func_80134048(Obj *obj) {

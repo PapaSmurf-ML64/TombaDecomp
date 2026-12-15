@@ -15,6 +15,19 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 | `func_80127098` | Advance the timed animation sequence and update the player's action. |
 | `func_801273B0` | Launch a spinning sprite, then accelerate it downward. |
 |---|---|
+| `func_80130900` | Spawn at most two children in the player range selected by subtype. |
+| `func_80131564` | Alternate dialogue between actors and move them offscreen in turn. |
+| `func_8012EFFC` | Advance a conversation according to progress and the item trigger. |
+| `func_8012FB00` | Initialize one of two sprites and dispatch the contact event by progress. |
+| `func_8012FCE0` | Apply horizontal drift above a height limit or vertical gusts in three ranges. |
+| `func_8013018C` | Spawn area actors, linking children to the first and third entries. |
+| `func_8013058C` | Spawn along either player path and alternate sides on the higher path. |
+| `func_80130C34` | Select the area event list and register spawned actors. |
+| `func_8013133C` | Pause the player, run the third actor's timed dialogue and release both. |
+| `func_80131CB0` | Wait for a cue and jump the player toward the actor. |
+| `func_801320D0` | Run the first actor's conversation and skip the reward on repeat visits. |
+| `func_8013261C` | Initialize, dispatch and release the area event. |
+| `func_80133A18` | Trigger dialogue in the player range and bounce until out of view. |
 | `func_8012754C` | Dispatch patrol and impact states, then remove the object or delay its respawn. |
 | `func_8011B018` | Swing around the center angle and count the remaining half swings. |
 | `func_8011B3A0` | Wind up and launch the player in the chosen direction. |
