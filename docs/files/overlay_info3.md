@@ -29,10 +29,12 @@ event lock), func_800EDD58, func_800EDF64.
   large and the loop's first X-bound read is placed differently.
 - `func_800EB858` (slope contact) differs in 167 of 170 words: the raw and
   sign-extended X values are in swapped registers from the prologue on.
-- `func_800EC838`, `func_800ECAF4` and `func_800ECE6C` have C versions
-  that match in `cctest.py`; they could not link while `info3.c` held all
-  the jump tables (the later tables are aligned for a second object). Now
-  that `info3_800EB858.c` owns that rodata, they can go in.
+- `func_800EC838`, `func_800ECAF4` and `func_800ECE6C` link only since
+  `info3_800EB858.c` owns the rodata from 0x800E7758: the later jump tables
+  are aligned for a second object. In `func_800EC838` and `func_800ECAF4` a
+  flag address stays in a callee-saved register. A pointer local declared
+  inside that case gives the same code; declared at function scope, GCC
+  loads the address at entry.
 - `func_800EDC18` still differs in 21 of 80 words. The coordinate
   comparison and the target writes are scheduled differently.
 - `func_800EA094` and `func_800EAAC8` are handwritten GTE code (splat marks
@@ -103,6 +105,9 @@ From the source comments; not yet described in the sections above.
 | `func_800E8EF8` | Reset movement and face the current direction, then, while `D_8009BCA8` is set, run the action for event `D_8009BCA9` (flag updates, the descent in state 4, or the timed sequence). |
 | `func_800E9708` | Player mode dispatcher by `unk5`: idle animation, timed pose, timed walk, stand facing, the two scripted sequences, set `unk1`. |
 | `func_800E9ED0` | Player task: save the pad state, apply the fallback preset for variants 1 and 2, reset an out-of-range `D_8009C618`, run the state, publish the camera target and restore the pad state. |
+| `func_800EC838` | Spawn the dialogue object for event `unkBA`, choosing the text from progress flags; some texts also set substate 2 with a cue in `unkAC`, or substate 4 or 5. Returns 1 for a known event. |
+| `func_800ECAF4` | Talk sequence: take player control, start the facing animation, spawn the dialogue, wait for it to close, play the follow-up cue or event, then restore control and facing. |
+| `func_800ECE6C` | Moving platform task: animate or follow the path selected by `unkB8` until map contact starts the talk sequence; bright only for the selected character. |
 | `func_800E8CE4` | Controller-driven movement like info `func_800E8384`, plus two position triggers for cue `0x91` once `D_8009C19C` is set. |
 
 The scalar store through offset 0x8C in `func_800ED030` keeps GCC from moving it past the subsequent event-flag read.

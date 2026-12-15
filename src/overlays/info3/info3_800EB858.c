@@ -310,14 +310,287 @@ void func_800EC608(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: a C version matches in cctest, but its jump table lands 4 bytes late until the split starts a new rodata object at 0x800E7758. */
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3_800EB858", func_800EC838);
+extern u8 D_8009C1AD, D_8009C19D, D_8009C19E, D_8009C3DC;
 
-/* NONMATCHING notes: a C version matches in cctest, but its jump table lands 4 bytes late until the split starts a new rodata object at 0x800E7758. */
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3_800EB858", func_800ECAF4);
+/* Spawn the dialogue object for event unkBA at the object's position,
+   choosing the text from progress flags. Some texts also set substate 2
+   and a cue in unkAC, or substate 4/5. Returns 1 when unkBA is known. */
+s16 func_800EC838(Obj *obj) {
+    SPos pos;
+    s16 count;
 
-/* NONMATCHING notes: a C version matches in cctest, but its jump table lands 4 bytes late until the split starts a new rodata object at 0x800E7758. */
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3_800EB858", func_800ECE6C);
+    pos = *(SPos *)&obj->x;
+    count = 0;
+    *(s16 *)((u8 *)obj + 0xAC) = 0;
+    switch (obj->unkBA) {
+    case 0:
+        obj->unk90 = func_800307AC(6, 0, &pos);
+        count++;
+        break;
+    case 1:
+        obj->unk90 = func_800307AC(6, 1, &pos);
+        count++;
+        break;
+    case 2:
+        obj->unk90 = func_800307AC(6, 2, &pos);
+        count++;
+        break;
+    case 3:
+        if (D_8009C189 == 0) {
+            obj->unk90 = func_800307AC(6, 3, &pos);
+            obj->unk6 = 2;
+            *(s16 *)((u8 *)obj + 0xAC) = 0x7D;
+        } else if (D_8009C189 == 0xFF) {
+            obj->unk90 = func_800307AC(6, 5, &pos);
+        } else {
+            obj->unk90 = func_800307AC(6, 4, &pos);
+        }
+        count++;
+        break;
+    case 4:
+        if (D_8009C19D == 0) {
+            obj->unk90 = func_800307AC(6, 6, &pos);
+            obj->unk6 = 2;
+            *(s16 *)((u8 *)obj + 0xAC) = 0x91;
+        } else {
+            obj->unk90 = func_800307AC(6, 7, &pos);
+        }
+        count++;
+        break;
+    case 5:
+        obj->unk90 = func_800307AC(6, 8, &pos);
+        count++;
+        break;
+    case 6:
+        obj->unk90 = func_800307AC(6, 3, &pos);
+        count++;
+        break;
+    case 7: {
+        u8 *seen = &D_8009C3DC;
+
+        if (*seen == 0) {
+            obj->unk90 = func_800307AC(6, 9, &pos);
+            *seen = 1;
+        } else {
+            obj->unk90 = func_800307AC(6, 10, &pos);
+            obj->unk6 = 2;
+            *(s16 *)((u8 *)obj + 0xAC) = 0x80;
+        }
+        count++;
+        break;
+    }
+    case 8:
+        if (D_8009C1AD == 0) {
+            obj->unk90 = func_800307AC(6, 15, &pos);
+            obj->unk6 = 2;
+            *(s16 *)((u8 *)obj + 0xAC) = 0xA1;
+        } else {
+            obj->unk90 = func_800307AC(6, 17, &pos);
+        }
+        count++;
+        break;
+    case 9:
+        if (D_8009C19E == 0) {
+            obj->unk90 = func_800307AC(6, 12, &pos);
+            obj->unk6 = 2;
+            *(s16 *)((u8 *)obj + 0xAC) = 0x92;
+        } else {
+            obj->unk90 = func_800307AC(6, 12, &pos);
+        }
+        count++;
+        break;
+    case 10:
+        if (D_8009C19E != 0xFF) {
+            obj->unk90 = func_800307AC(5, 0, &pos);
+            obj->unk6 = 4;
+        } else if ((u32)D_8009BCD4 > 500000) {
+            obj->unk90 = func_800307AC(5, 2, &pos);
+            obj->unk6 = 5;
+        } else {
+            obj->unk90 = func_800307AC(5, 1, &pos);
+        }
+        count++;
+        break;
+    }
+    return count;
+}
+
+extern u8 D_8009C354;
+
+/* Talk sequence: take player control and start the facing animation,
+   spawn the dialogue (func_800EC838), wait for it to close, play the
+   follow-up cue or event, then restore player control and facing. */
+void func_800ECAF4(Obj *obj) {
+    SPos pos;
+
+    pos = *(SPos *)&obj->x;
+    switch (obj->unk6) {
+    case 0: {
+        u16 *playerFlags = &D_800A53C6;
+        s16 anim;
+
+        D_800A539C = 1;
+        D_800A539D = 2;
+        D_800A539E = 0;
+        D_800A5444 = 3;
+        *playerFlags |= 8;
+        obj->unkB0 = obj->unk2E;
+        anim = obj->unk69 + 3;
+        obj->unk2E = obj->unk69 - 1;
+        obj->unk24 = D_800EE0B0[obj->unk3].anims[anim];
+        func_80022A24(obj, 0);
+        obj->unkD2 = anim;
+        obj->unk68 = 2;
+        obj->unk6++;
+        if (func_800EC838(obj) == 0) {
+            obj->unk4 = 1;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            goto finish;
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            if (D_8009C10C[*(s16 *)((u8 *)obj + 0xAC)] == 0) {
+                func_8001E220(*(s16 *)((u8 *)obj + 0xAC), 0, 0);
+                obj->unk20 = 200;
+            } else {
+                obj->unk20 = 2;
+            }
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        if (--obj->unk20 <= 0) {
+        finish:
+            D_8009BCAA = 0;
+            D_800A5444 = 0;
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            obj->unk68 = 0;
+            obj->unk6A = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            /* The pointer read stays after the player flag stores. */
+            obj->unk2E = *(u16 *)((u8 *)obj + 0xB0);
+        }
+        break;
+    case 4:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            if (D_8009C19E != 0xFF) {
+                func_8001E31C(0x92, 0);
+                obj->unk20 = 200;
+            } else {
+                obj->unk20 = 2;
+            }
+            obj->unk6 = 3;
+        }
+        break;
+    case 5:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            u8 *once = &D_8009C354;
+
+            obj->unk90->unk4 = 3;
+            obj->unk20 = 4;
+            if (*once == 0) {
+                *once = 1;
+                func_80029A84();
+                func_80031124(0x15, 3);
+                obj->unk20 = 0x3C;
+            }
+            obj->unk6++;
+        }
+        break;
+    case 6:
+        if (--obj->unk20 <= 0) {
+            obj->unk90 = func_800307AC(5, 3, &pos);
+            obj->unk6++;
+        }
+        break;
+    case 7:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk20 = 4;
+            obj->unk6 = 3;
+        }
+        break;
+    }
+}
+
+/* Moving platform task: mode 0 = animate (unkB8 0) or move along the path
+   unkB8 selects, until the map cell contact sets mode 1 (func_800ECAF4);
+   mode 2 = animate. Bright (0x80) only for the selected character. */
+void func_800ECE6C(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        switch ((u16)obj->unkB8) {
+        case 0:
+            switch (obj->unk6) {
+            case 0: {
+                s16 anim = obj->unk2E;
+
+                obj->unk24 = D_800EE0B0[obj->unk3].anims[anim];
+                func_80022A24(obj, 0);
+                obj->unkD2 = anim;
+                obj->unk6++;
+            }
+                /* fall through */
+            case 1:
+                func_80022A50(obj);
+                break;
+            }
+            break;
+        case 1:
+            func_800EBFE8(obj);
+            break;
+        case 2:
+            func_800EC1E0(obj);
+            break;
+        case 3:
+            func_800EC3D4(obj);
+            break;
+        case 4:
+            func_800EC608(obj);
+            break;
+        }
+        if (obj->unk68 != 0) {
+            obj->unk5 = 1;
+            obj->unk6 = 0;
+        }
+        break;
+    case 1:
+        func_800ECAF4(obj);
+        break;
+    case 2:
+        func_80022A50(obj);
+        break;
+    }
+    if (D_800A5403 != 0) {
+        if (D_800A5403 == *(u8 *)&obj->unkB6) {
+            obj->unk6B = 0x80;
+        } else {
+            obj->unk6B = 0;
+        }
+    } else if (obj->unkB6 != 0) {
+        obj->unk6B = 0;
+    } else {
+        obj->unk6B = 0x80;
+    }
+}
 
 extern SBoxAttr D_800EE0A8[];
 
