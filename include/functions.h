@@ -27,6 +27,7 @@ void func_80017614(void);
 void func_80017AE0(void);
 void func_80024254(void);
 void func_800243E8(void);
+void func_80024624(u16 *);
 void func_800246B0(void);
 void func_80028EF4(void);
 u8 func_80029A84(void);
@@ -327,5 +328,6 @@ void ApplyMatrixSV(void *, void *, void *);
 void MulMatrix0(void *, void *, void *);
 void ApplyRotMatrix(void *, void *);
 void SetRotMatrix(void *);
+void SetTransMatrix(void *);
 
 #endif

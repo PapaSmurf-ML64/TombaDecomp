@@ -90,6 +90,7 @@ extern u8 D_8009BCA4, D_8009BCA6;
 extern s32 D_800A5424;
 extern u8 D_8009C13A, D_8009C13E, D_8009C255;
 extern u8 D_8009C1C1, D_8009C247;
+extern u8 D_8009C356;
 extern u8 D_8009C3E3, D_800A539F;
 extern u8 D_8009C144, D_8009C145, D_8009C14A, D_8009C18B, D_8009C291;
 extern u8 D_8009C180, D_8009C18A;
@@ -97,6 +98,7 @@ extern u8 D_8009C1BD, D_8009C1BE, D_8009C1C0, D_8009C213, D_8009C215, D_8009C216
 extern u8 D_8009C227;
 extern u8 *D_8007F938[];
 extern u8 D_8009BCDE;
+extern s16 D_800A5478;
 extern Obj *D_800A547C;
 extern u8 D_8009C113, D_8009C114, D_8009C120, D_8009C12F, D_8009C25F;
 extern u8 D_8009C13D, D_8009C3E9, D_8009C442;
@@ -290,7 +292,11 @@ typedef struct SGameState {
     u8 unk58;       /* 8009BCF8 */
     u8 pad59[0x460 - 0x59];
     u8 unk460[4], unk464[4];
-    u8 pad468[0x5BF - 0x468];
+    u8 pad468[2];
+    u8 unk46A;      /* 8009C10A */
+    u8 pad46B[0x484 - 0x46B];
+    u8 unk484;      /* 8009C124 */
+    u8 pad485[0x5BF - 0x485];
     u8 unk5BF, unk5C0;
     u8 pad5C1[0x6C0 - 0x5C1];
     u8 unk6C0;

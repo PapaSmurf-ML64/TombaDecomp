@@ -267,7 +267,7 @@ void func_80115CE0(Obj *obj) {
             D_800A539D = 65;
             *step = 0;
             D_800A53C6 = 1;
-            if (D_8009BCA0.pad468[0x1C] == 255) {
+            if (D_8009BCA0.unk484 == 255) {
                 obj->unk5 = 6;
                 *(s16 *)&obj->pad48[2] = 0;
             } else {
