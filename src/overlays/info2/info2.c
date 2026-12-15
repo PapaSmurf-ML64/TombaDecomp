@@ -1,5 +1,6 @@
 #include "common.h"
 #include "agentS_obj.h"
+#include "agentW3_info.h"
 
 extern SAnimSet D_800FDBD8[];
 extern SAnimSet D_800FDD84[];
@@ -467,7 +468,105 @@ void func_800E8A30(Obj *obj, s16 mode, u16 dir) {
     func_800229FC(obj);
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E8CF8);
+extern u8 D_800118F0[];
+extern s32 D_1F8002F0[];
+extern u8 D_8009BCD8;
+
+/* Probably: player setup, as info func_800E79A4. The facing set for stages
+   5, 8 and 0x13 by D_8009BCEA is overwritten by facing 6; the player then
+   enters state 1, substate 0x63 (state 4, substate 5 when D_8009C618 is
+   3). */
+void func_800E8CF8(Obj *obj) {
+    u8 *state;
+    u8 *p;
+    u8 unused[8]; /* Preserve the original stack frame. */
+
+    D_8009B698 = (u8 *)obj + 0xF8;
+    if (obj->unk5 == 0) {
+        obj->unk24 = D_800118F0;
+        func_800229FC(obj);
+        state = D_8009B698;
+        if (GetGraphType() == 1 || GetGraphType() == 2) {
+        }
+        *(s16 *)(state + 0x14) = 0;
+        *(s16 *)((u8 *)obj + 0x1E) = 0;
+        ((ObjViewC2 *)&D_800A5398)->unkC2 = D_8009C61B;
+        D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
+        ((ObjViewC2 *)&D_800A5398)->unkC4 = D_8007D5BE[D_8009C61B][0];
+        p = D_8009B698;
+        *(u16 *)(p + 0x28) = 0xFFFF;
+        *(u16 *)(p + 0x2A) = 0xFFFF;
+        *(u16 *)(p + 0x2E) = 0xFFFF;
+        p[0] = 0;
+        obj->unk1 = 1;
+        obj->unkA = 1;
+        obj->unkA5 = 0;
+        *(s16 *)((u8 *)obj + 0xB0) = 0;
+        *(s16 *)((u8 *)obj + 0x80) = 0;
+        *(s16 *)((u8 *)obj + 0x82) = 0;
+        *(s16 *)((u8 *)obj + 0xB2) = 0;
+        obj->unk6B = 1;
+        obj->unk9D = 0;
+        if (D_8009C26E) {
+            obj->unk3 = 1;
+        }
+        if (D_8009C36E) {
+            obj->unk3 = 2;
+        }
+        if (((GameStateView4A *)&D_8009BCA0)->unk4A != 0) {
+            obj->unk2E = 4;
+        }
+        obj->unk9A = D_8009BCD8;
+        obj->unk98 = D_8009BCA0.unk38;
+        obj->unkF = -8;
+        obj->unk3C = D_1F8002F0[0];
+        obj->unk24 = D_80010814;
+        func_800229FC(obj);
+        func_800E8994(obj);
+        D_800A5403 = 0;
+        switch (D_8009BCC8) {
+        case 5:
+            switch (((GameStateView4A *)&D_8009BCA0)->unk4A) {
+            case 0:
+                obj->unk2E = 6;
+            case 1:
+                obj->unk2E = 6;
+            case 2:
+                obj->unk2E = 6;
+                break;
+            }
+            break;
+        case 8:
+            switch (((GameStateView4A *)&D_8009BCA0)->unk4A) {
+            case 0:
+                obj->unk2E = 2;
+            case 1:
+                obj->unk2E = 6;
+                break;
+            }
+            break;
+        case 0x13:
+            switch (((GameStateView4A *)&D_8009BCA0)->unk4A) {
+            case 0:
+                obj->unk2E = 6;
+            case 1:
+                obj->unk2E = 6;
+                break;
+            }
+            break;
+        }
+        obj->unk4 = 1;
+        obj->unk5 = 0x63;
+        obj->unk6 = 0;
+        *(u16 *)((u8 *)obj + 0x2E) = 6; /* keeps the D_8009C618 load after it */
+        if (D_8009C618 == 3) {
+            obj->unk4 = 4;
+            obj->unk5 = 5;
+            obj->unk6 = 0;
+            obj->unk7 = 0;
+        }
+    }
+}
 
 s32 rand(void);
 extern void *D_80010850[];
