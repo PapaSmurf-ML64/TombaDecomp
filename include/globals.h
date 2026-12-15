@@ -232,11 +232,21 @@ typedef struct SGameState {
     u8 unk3E;       /* 8009BCDE */
     u8 pad3F[0x58 - 0x3F];
     u8 unk58;       /* 8009BCF8 */
-    u8 pad59[0x758 - 0x59];
+    u8 pad59[0x460 - 0x59];
+    u8 unk460[4], unk464[4];
+    u8 pad468[0x5BF - 0x468];
+    u8 unk5BF, unk5C0;
+    u8 pad5C1[0x6C0 - 0x5C1];
+    u8 unk6C0;
+    u8 pad6C1[2];
+    u8 unk6C3;
+    u8 pad6C4[0x6CE - 0x6C4];
+    u8 unk6CE;
+    u8 pad6CF[0x758 - 0x6CF];
     u8 unk758;
     u8 pad759[0x978 - 0x759];
     s8 unk978;      /* 8009C618: 3 = probably vertical-lock mode */
-    u8 pad979;
+    u8 unk979;
     u8 unk97A;
     u8 unk97B;
 } SGameState;

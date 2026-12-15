@@ -222,6 +222,7 @@ s16 func_800431CC(Obj *, s32, s32);
 s16 func_800436CC(u8 *, s16, s16);
 void func_800EDD9C(Obj *);
 void func_800EDDDC(Obj *, s16, s16);
+void func_800EDE44(void *, s32, s32);
 s32 func_80050BBC(u8 *, u8 *);
 void func_800E92D4(s32, s32, s32, s32);
 void func_800EDEBC(Obj *obj, s32 id);
