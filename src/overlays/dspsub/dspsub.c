@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "agentS_obj.h"
+#include "agentM4_list.h"
 #include "dspsub_ctx.h"
 #include "dspsub_settings.h"
 
@@ -698,7 +699,115 @@ void func_800EA7E8(s32 layer) {
     } while (--*remaining);
 }
 
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EAA60);
+typedef struct {
+    s16 next;
+    u8 test, value;
+    s16 arg1, arg2;
+} DItemTest;
+
+extern u8 D_80108E58[], D_800FDD94[];
+extern DItemTest *D_800FEBA4[];
+extern s32 (*D_800FEC5C[])(s32, s32, s32);
+
+/* Draw an item icon, optional marker and the selection highlight. */
+void func_800EAA60(s32 item, s32 selected, s32 marked, s32 row) {
+    DSprite *sprite = (DSprite *)SCR;
+    STile *tile = (STile *)(sprite + 1);
+    u16 *index = (u16 *)(tile + 1);
+    DSprite *prim;
+    STile *highlight;
+    register u8 *part asm("a1");
+    DItemTest *start, *test;
+    s32 active;
+
+    sprite->len = 4;
+    sprite->code = 0x64;
+    sprite->code |= 1;
+    sprite->r = 128;
+    sprite->g = 128;
+    sprite->b = 128;
+    sprite->code &= ~2;
+    sprite->w = 16;
+    sprite->h = 16;
+    sprite->x = D_8011030C.x;
+    sprite->y = D_8011030C.y;
+    sprite->u = item % 15 * 16 + 8;
+    sprite->v = item / 15 * 16 + 8;
+    sprite->clut = ((D_80108E58[item] + 480) << 6) | 0x13;
+    prim = (DSprite *)D_1F800164;
+    *prim = *sprite;
+    prim->addr = ((STile *)(D_1F8001E0 + 20))->addr;
+    ((STile *)(D_1F8001E0 + 20))->addr = (u32)prim;
+    D_1F800164 += sizeof(*prim);
+    func_8004F24C(D_8011030C.page, 5);
+    if (marked) {
+        /* Keep the frame store between bank reads and reuse the bank register for part. */
+        register u16 frame asm("a0") = *(volatile u16 *)D_80110314;
+        volatile u32 *bank = &D_1F8002D8;
+        register s16 *header asm("v0") = (s16 *)*bank + frame * 2;
+        s32 offset;
+
+        *index = frame;
+        offset = header[1];
+        part = (u8 *)*bank + offset;
+        sprite->len = 4;
+        sprite->code = 0x65;
+        sprite->r = 128;
+        sprite->g = 128;
+        sprite->b = 128;
+        sprite->code &= ~2;
+        sprite->x = D_8011030C.x + (s8)part[14] - 4;
+        sprite->y = D_8011030C.y + (s8)part[15] + 8;
+        sprite->u = part[0];
+        sprite->v = part[1];
+        sprite->w = part[10];
+        sprite->h = part[11];
+        sprite->clut = 0x78D7;
+        prim = (DSprite *)D_1F800164;
+        *prim = *sprite;
+        prim->addr = ((STile *)(D_1F8001E0 + 20))->addr;
+        ((STile *)(D_1F8001E0 + 20))->addr = (u32)prim;
+        D_1F800164 += sizeof(*prim);
+        D_8011030C.page = 21;
+        func_8004F24C(21, 5);
+    }
+    if (selected) {
+        tile->len = 3;
+        tile->code = 0x60;
+        tile->r0 = 0;
+        tile->g0 = 255;
+        tile->b0 = 0;
+        if (!row) {
+            test = start = D_800FEBA4[D_800FDD94[item]];
+            for (;;) {
+                active = D_800FEC5C[test->test](test->value, test->arg1, test->arg2);
+                if (test->next == -1) {
+                    break;
+                }
+                if (active) {
+                    test = start + test->next;
+                } else {
+                    test++;
+                }
+            }
+            if (!active) {
+                tile->r0 = 0;
+                tile->g0 = 96;
+                tile->b0 = 0;
+            }
+        }
+        tile->w = 240;
+        tile->h = 18;
+        tile->code |= 2;
+        tile->x0 = D_8011030C.x - 1;
+        tile->y0 = D_8011030C.y - 1;
+        highlight = (STile *)D_1F800164;
+        *highlight = *tile;
+        highlight->addr = ((STile *)(D_1F8001E0 + 24))->addr;
+        ((STile *)(D_1F8001E0 + 24))->addr = (u32)highlight;
+        D_1F800164 += sizeof(*highlight);
+    }
+}
 
 typedef struct {
     u8 u, v, w, h, offset;
@@ -1076,7 +1185,136 @@ void *func_800ECF9C(s32 group, s32 message, s32 bank) {
     return NULL;
 }
 
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800ED160);
+typedef union {
+    Obj obj;
+    struct {
+        u8 pad[0x94];
+        s16 *commands;
+        u8 pad98[0xB4 - 0x98];
+        u16 delay, unkB6, unkB8;
+        s16 dx, dy;
+        u16 x, y, width, height, unkC6, color, list, unkCC, cursorX, cursorY;
+    } text;
+} DMenuText;
+
+extern u8 D_801093D4; /* obj.unk4 */
+void func_800EE650(DMenuText *o, s32 bank);
+
+static inline void previousProgressPage(D3Ctx *ctx) {
+    if (ctx->pad14 > 0) {
+        func_8001FFE8(8);
+        ctx->pad14--;
+        ctx->unk1E -= 8;
+    }
+}
+
+static inline void nextProgressPage(D3Ctx *ctx, s32 pages) {
+    if (ctx->pad14 < pages - 1) {
+        func_8001FFE8(8);
+        ctx->pad14++;
+        ctx->unk1E += 8;
+        if (ctx->unk1E >= pages * 8) {
+            ctx->unk1E = pages * 8;
+        }
+    }
+}
+
+/* Navigate progress pages and open the selected entry's text. */
+s32 func_800ED160(D3Ctx *ctx) {
+    s32 pages;
+    s32 index;
+
+    switch (ctx->pad0[1]) {
+    case 0:
+        ctx->unk16 = 0;
+        ctx->pad14 = 0;
+        ctx->pad0[1]++;
+        /* fall through */
+    case 1:
+        if (func_800EB7BC(ctx, 1)) {
+            return 0;
+        }
+        pages = (func_800EEE28() + 7) / 8;
+        if (D_1F8001FC & 0x400) {
+            previousProgressPage(ctx);
+        } else if (D_1F8001FC & 0x800) {
+            nextProgressPage(ctx, pages);
+        } else if (D_1F8001FC & 0x2000) {
+            func_80020058(27, 28);
+            return 1;
+        } else if (D_1F8001FC & 0x4008) {
+            switch (ctx->unk16) {
+            case 0:
+                ctx->unk1E = ctx->pad14 * 8;
+                ctx->pad0[1]++;
+                break;
+            case 1:
+            case 2:
+            case 3:
+                break;
+            case 4:
+                ctx->unk12 = 1;
+                ctx->unk16 = 0;
+                ctx->unk1E = -1;
+                ctx->pad0[1] = 0;
+                break;
+            case 5:
+                ctx->unk12 = 2;
+                ctx->unk16 = 0;
+                ctx->unk1E = -1;
+                ctx->pad0[1] = 0;
+                break;
+            case 6:
+                ctx->unk12 = 0;
+                ctx->pad0[1] = 0;
+                break;
+            case 7:
+                ctx->unk12 = 3;
+                ctx->pad0[1] = 0;
+                func_800204E0(10, 10);
+                return 2;
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+                func_80020058(10, 10);
+                return 1;
+            }
+            func_800204E0(10, 10);
+        }
+        break;
+    case 2:
+        if (func_800EBFC8(ctx)) {
+            return 0;
+        }
+        pages = (func_800EEE28() + 7) / 8;
+        if (D_1F8001FC & 0x400) {
+            previousProgressPage(ctx);
+        } else if (D_1F8001FC & 0x800) {
+            nextProgressPage(ctx, pages);
+        } else if (D_1F8001FC & 0x2000) {
+            ctx->unk1E = -1;
+            func_80020058(27, 28);
+            ctx->pad0[1] = 1;
+        } else if (D_1F8001FC & 0x4008) {
+            index = D_801074A8[ctx->unk1E];
+            if (D_8009C10B[index]) {
+                func_800ECF9C(0, index - 1, 3);
+                D_801093D4 = 0;
+                func_80020058(10, 10);
+                ctx->pad0[1]++;
+            }
+        }
+        break;
+    case 3:
+        func_800EE650((DMenuText *)&D_801093D0, 3);
+        if (D_801093D4 == 2) {
+            ctx->pad0[1] = 2;
+        }
+        break;
+    }
+    return 0;
+}
 
 /* NONMATCHING: area midpoint, position copy and point loads scheduled differently, 112/131 words differ. */
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800ED494);
@@ -1161,11 +1399,157 @@ INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800ED8D0);
 
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EDAC4);
 
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EE650);
+/* Process timed menu text commands and draw the active list. */
+void func_800EE650(DMenuText *o, s32 bank) {
+    s16 cmd;
+    s16 slot;
+    s16 n;
+
+    switch (o->obj.unk4) {
+    case 0:
+        o->text.color = 0;
+        o->obj.unk5 = 0;
+        o->obj.unk4++;
+        break;
+    case 1:
+        if (++o->obj.unk22 >= 60) {
+            o->obj.unk22 = 0;
+        }
+        switch (o->obj.unk5) {
+        case 0:
+            if (D_8009C9D8[0] & 0x4008) {
+                o->obj.unk20 = 1;
+            }
+            for (;;) {
+                if (--o->obj.unk20 != 0) {
+                    goto draw;
+                }
+                o->obj.unk20 = o->text.delay;
+                cmd = *o->text.commands++;
+                switch (cmd) {
+                case -1:
+                    o->text.delay = 0;
+                    o->obj.unk20 = 2;
+                    func_80030E30(o->text.list);
+                    o->obj.unk4 = 2;
+                    break;
+                case -3:
+                    o->text.cursorX = 8;
+                    o->text.cursorY += 13;
+                    o->obj.unk20 = 1;
+                    break;
+                /* Separate end cases let GCC keep the timer constant across calls. */
+                case -2:
+                    o->text.delay = 1;
+                    o->obj.unk20 = 2;
+                    func_80030E30(o->text.list);
+                    o->obj.unk4 = 3;
+                    break;
+                case -11:
+                    o->text.delay = 1;
+                    o->obj.unk20 = 2;
+                    func_80030E30(o->text.list);
+                    o->obj.unk4 = 3;
+                    break;
+                case -4:
+                    o->obj.unk5 = 1;
+                    break;
+                case -5:
+                    func_80030E30(o->text.list);
+                    D_800A39B0[o->text.list].count = 0;
+                    o->text.cursorX = 8;
+                    o->text.cursorY = 6;
+                    o->obj.unk20 = 1;
+                    break;
+                case -6: {
+                    s32 halfWidth = o->text.width >> 1;
+                    s32 height = o->text.height;
+                    s16 x, y;
+
+                    o->text.width = *o->text.commands++;
+                    o->text.height = *o->text.commands++;
+                    o->text.dx = -(o->text.width >> 1);
+                    o->text.dy = -o->text.height - 48;
+                    x = o->text.x + halfWidth;
+                    y = o->text.y + height + 48;
+                    o->text.x = x + o->text.dx;
+                    o->text.y = y + o->text.dy;
+                    o->text.cursorX = 8;
+                    o->text.cursorY = 6;
+                    o->obj.unk20 = 1;
+                    break;
+                }
+                case -10: {
+                    s32 dx = *o->text.commands++;
+                    s32 dy = *o->text.commands++;
+
+                    o->text.x += dx;
+                    o->text.y += dy;
+                    o->obj.unk20 = 1;
+                    break;
+                }
+                case -7:
+                    o->obj.unk20 = *o->text.commands++;
+                    break;
+                case -8:
+                    o->text.unkC6 = *o->text.commands++;
+                    o->text.unkB6 = *o->text.commands++;
+                    o->obj.unk20 = 1;
+                    break;
+                case -9:
+                    o->text.color = *o->text.commands++;
+                    o->obj.unk20 = 1;
+                    break;
+                default:
+                    n = D_800A39B0[o->text.list].count;
+                    D_800A39B0[o->text.list].count = n + 1;
+                    slot = func_80030A54(o->text.list, cmd & 0xFFF, bank);
+                    /* Keep each palette store with its coordinates so GCC shares only the palette write. */
+                    if ((cmd & 0x7000) == 0x4000) {
+                        D_800A4140[o->text.list][n].id = slot | 0xC000;
+                        D_800A4140[o->text.list][n].x = o->text.width - 16;
+                        D_800A4140[o->text.list][n].y = o->text.height - 16;
+                        D_800A4140[o->text.list][n].clut = ((o->text.color + 496) << 6) | 0x15;
+                    } else {
+                        D_800A4140[o->text.list][n].id = slot | 0x8000;
+                        D_800A4140[o->text.list][n].x = o->text.cursorX;
+                        D_800A4140[o->text.list][n].y = o->text.cursorY;
+                        D_800A4140[o->text.list][n].clut = ((o->text.color + 496) << 6) | 0x15;
+                    }
+                    switch (cmd & 0x7000) {
+                    case 0x5000:
+                        o->text.cursorX += D_800A5140[slot].advance;
+                        o->obj.unk20 = 1;
+                        break;
+                    case 0x6000:
+                        break;
+                    default:
+                        o->text.cursorX += D_800A5140[slot].advance;
+                        break;
+                    }
+                    break;
+                }
+            }
+        case 1:
+            if (D_1F8001FC & 0x6008) {
+                o->obj.unk5 = 0;
+            }
+            break;
+        }
+draw:
+        D_800A39B0[o->text.list].x = o->text.x;
+        D_800A39B0[o->text.list].y = o->text.y;
+        if (D_800A39B0[o->text.list].count != -1) {
+            func_8004BDE4(&D_801093D0);
+        }
+        break;
+    case 2:
+    case 3:
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EEBBC);
-
-extern u8 D_801074A8[];
 
 /* Returns 1 + the index of the last entry of D_801074A8 whose flag in
    D_8009C10B is set (0xFF entries are empty). */
