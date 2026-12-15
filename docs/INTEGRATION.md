@@ -22,7 +22,7 @@ For the coordinator: taking agents' work into `master`, keeping generated inputs
 * Move `src/` aside while splitting (splat's output depends on whether the C files exist):
   `mv src src.keep && .venv/bin/python -m splat split scus_942.36.yaml; rm -rf src; mv src.keep src`
 * Overlays: `python3 tools/sync_overlay_src.py` (re-splits each overlay with its sources aside and adds or removes `INCLUDE_ASM` lines to match).
-* Then `make` and `make overlays`.
+* Then run `make` and `make overlays`. The Makefile tracks generated assembly by source file, including the shared x00 module. If a copied split preserved old timestamps, force a rebuild of the affected module with a command such as `make -W src/main_8001A774.c` before checking the overlays.
 
 ## Publishing
 

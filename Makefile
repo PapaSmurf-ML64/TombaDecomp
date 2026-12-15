@@ -75,6 +75,19 @@ $(BUILD)/overlays/$(1).bin: $(BUILD)/overlays/$(1).elf
 endef
 $(foreach o,$(OVERLAYS),$(eval $(call OVERLAY_RULES,$(o))))
 
+# INCLUDE_ASM is expanded by the assembler. Recompile its C object when a
+# fresh split changes a routine or moves a switch table into it.
+define ASM_DEPS
+$(BUILD)/$(1:.c=.o): $(wildcard $(2)/nonmatchings/$(basename $(notdir $(1)))/*.s)
+endef
+$(foreach c,$(C_FILES),$(eval $(call ASM_DEPS,$(c),asm)))
+$(foreach o,$(OVERLAYS),$(foreach c,$(filter-out %_common.c,$($(o)_C)),\
+    $(eval $(call ASM_DEPS,$(c),asm/overlays/$(o)))))
+
+# Area wrappers include x00's C source, which uses x00's assembly paths.
+COMMON_WRAPPERS := $(wildcard src/overlays/x*/*_common.c)
+$(patsubst %.c,$(BUILD)/%.o,$(COMMON_WRAPPERS)): src/overlays/x00/x00_common.c $(wildcard asm/overlays/x00/nonmatchings/x00_common/*.s)
+
 $(BUILD)/src/overlays/%.o: src/overlays/%.c $(wildcard include/*.h)
 	@mkdir -p $(dir $@)
 	cpp $(CPPFLAGS) $< | $(CC1) $(CFLAGS) | $(MASPSX) | $(AS) $(ASFLAGS) -o $@
