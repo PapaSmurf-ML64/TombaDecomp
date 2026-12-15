@@ -1,7 +1,6 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-extern s32 func_80056284(Obj *obj, Obj *other);
 s32 func_80052558(u8 *, u8 *);
 s32 func_80052624(u8 *, u8 *);
 
@@ -282,8 +281,6 @@ void func_8011EE24(Obj *obj, Obj *other) {
 /* NONMATCHING notes: The Z and X range checks use different temporaries (12/51 words differ). */
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_8011EF08);
 
-extern s32 func_80050FE0(u8 *, u8 *);
-
 /* Start the hit reaction when neither the object nor scratch state blocks it. */
 void func_8011EFD4(Obj *obj, Obj *other) {
     if (!(obj->unk0 & 2) && !D_1F8001A4 && (s16)func_80050FE0((u8 *)obj, (u8 *)other)) {
@@ -300,8 +297,6 @@ void func_8011EFD4(Obj *obj, Obj *other) {
         func_800505B0((u8 *)obj, 1);
     }
 }
-
-s32 func_80051488(Obj *, Obj *);
 
 /* Set the timed reaction and its motion after a qualifying contact. */
 void func_8011F070(Obj *obj, Obj *other) {
