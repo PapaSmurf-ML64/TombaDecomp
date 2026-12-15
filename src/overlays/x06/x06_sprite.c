@@ -182,8 +182,215 @@ void func_80119A8C(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_80119BCC);
+extern Obj *D_8009BCB8;
+extern void *D_80121D4C[];
+void func_80118C40(Obj *obj);
+void func_8011A2D4(Obj *obj);
 
+/* Each subtype applies a fixed subset of the parent's rotations.
+   Reload the scratch matrix into the argument registers for each call. */
+static inline void positionChild(Obj *obj, Obj *parent, GteSVec *angles, s32 axes) {
+    GteMatrix *matrix = (GteMatrix *)obj->pad48;
+    register GteMatrix *work asm("a0");
+    register GteMatrix *rotation asm("a1");
+
+    work = &D_1F800000;
+    func_80024AEC(work);
+    if (axes >= 1) {
+        rotation = &D_1F800000;
+        RotMatrixZ(parent->unk80, rotation);
+    }
+    if (axes == 2) {
+        rotation = &D_1F800000;
+        RotMatrixY(parent->unkB4, rotation);
+    }
+    angles->x = obj->unk30 >> 16;
+    angles->y = obj->unk34 >> 16;
+    angles->z = obj->unk38 >> 16;
+    rotation = &D_1F800000;
+    MulMatrix0(parent->pad48, rotation, matrix);
+    ApplyRotMatrix(angles, matrix->t);
+    matrix->t[0] += parent->x.h.i;
+    matrix->t[1] += parent->y.h.i;
+    matrix->t[2] += parent->z.h.i;
+    obj->x.h.i = matrix->t[0];
+    obj->y.h.i = matrix->t[1];
+    obj->z.h.i = matrix->t[2];
+}
+
+static inline void setRootRotation(Obj *obj, GteSVec *angles) {
+    GteMatrix *matrix = (GteMatrix *)obj->pad48;
+
+    func_80024AEC(matrix);
+    angles->x = obj->unk84;
+    angles->y = obj->unk88;
+    angles->z = obj->unk8C;
+    RotMatrix(angles, matrix);
+}
+
+/* Initialize or update a linked model and its child transforms. */
+void func_80119BCC(Obj *obj) {
+    Obj *child;
+    /* Keep the parent across the matrix operations. */
+    register Obj *parent asm("s0");
+    GteSVec angles;
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        obj->unk4 = state + 1;
+        obj->unk0 = 2;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        ((GteMatrix *)obj->pad48)->t[0] = obj->x.h.i;
+        ((GteMatrix *)obj->pad48)->t[1] = obj->y.h.i;
+        ((GteMatrix *)obj->pad48)->t[2] = obj->z.h.i;
+        switch (obj->unkC) {
+        case 0:
+            for (child = obj->unk94; child; child = child->unk94) {
+                child->unk90 = obj;
+                child->unk30 = child->x.w - obj->x.w;
+                child->unk34 = child->y.w - obj->y.w;
+                child->unk38 = child->z.w - obj->z.w;
+            }
+            obj->unkA = 21;
+            *(s32 *)((u8 *)obj + 0xA0) = 0;
+            setRootRotation(obj, &angles);
+            if (!D_8009BCCA) {
+                Obj *camera = func_800183E4();
+                if (camera) {
+                    camera->unk0 = 1;
+                    camera->unk2 = 59;
+                    camera->unk30 = -4;
+                    camera->unk34 = -22;
+                    camera->unk38 = 0;
+                    camera->unk90 = obj;
+                }
+                D_8009BCB8 = camera;
+            }
+            D_8009BCB4 = obj;
+            break;
+        case 1:
+            parent = obj->unk90;
+            obj->unkA = 21;
+            obj->unkA4 = 0;
+            positionChild(obj, parent, &angles, 0);
+            break;
+        case 2:
+        case 3:
+            parent = obj->unk90;
+            obj->unkA = 21;
+            positionChild(obj, parent, &angles, 2);
+            break;
+        case 4:
+        case 5:
+            parent = obj->unk90;
+            obj->unkA = 21;
+            positionChild(obj, parent, &angles, 1);
+            break;
+        }
+        break;
+    case 1:
+        func_80022E44(obj);
+        switch (obj->unkC) {
+        case 0:
+            if (!D_8009BCCA) {
+                func_80118C40(obj);
+            } else {
+                u8 sub = obj->unk5;
+                switch (sub) {
+                case 0:
+                    obj->unk5 = sub + 1;
+                    obj->unkB6 = 512;
+                    obj->unkB4 = 0;
+                    obj->unk80 = 0;
+                    break;
+                case 1:
+                    obj->unkB6 -= 8;
+                    if ((s16)obj->unkB6 < 0) {
+                        obj->unkB6 = 0;
+                        obj->unk5++;
+                    }
+                    obj->unk7C = (s16)obj->unkB6 >> 1;
+                    obj->x.w += (s16)obj->unkB6 * 256;
+                    break;
+                case 2:
+                    break;
+                }
+                obj->unk80 += obj->unk7C;
+            }
+            setRootRotation(obj, &angles);
+            break;
+        case 1:
+            if (!D_8009BCCA) {
+                func_80119A8C(obj);
+            } else {
+                Obj *root = obj->unk90;
+                u8 sub = obj->unk5;
+                switch (sub) {
+                case 0:
+                    if (D_8009BCA0.unk2A == 1 && D_8009BCEA) {
+                        *(s16 *)&obj->unkAC = 3;
+                        func_8011A2D4(obj);
+                        obj->unk5 = 3;
+                    } else {
+                        *(s16 *)&obj->unkAC = 1;
+                        obj->unk5++;
+                    }
+                    break;
+                case 1:
+                    if (!*(s16 *)&root->unkB6) {
+                        obj->unk5 = sub + 1;
+                    }
+                    break;
+                case 2:
+                    if (func_8011A588(obj) == 2) {
+                        obj->unk5++;
+                    }
+                    break;
+                }
+            }
+            parent = obj->unk90;
+            positionChild(obj, parent, &angles, 0);
+            break;
+        case 2:
+        case 3:
+            parent = obj->unk90;
+            positionChild(obj, parent, &angles, 2);
+            break;
+        case 4:
+        case 5:
+            parent = obj->unk90;
+            positionChild(obj, parent, &angles, 1);
+            break;
+        }
+        break;
+    case 2:
+        func_80022E44(obj);
+        if (!obj->unkC) {
+            u8 sub = obj->unk5;
+            child = D_8009BCB8;
+            switch (sub) {
+            case 0:
+                obj->unk5 = sub + 1;
+                child->unk24 = D_80121D4C[0];
+                func_800229FC(child);
+                func_80117654(6, 100, 100);
+                break;
+            case 1:
+                break;
+            case 2:
+                *(s16 *)((u8 *)obj + 0xD0) = 0;
+                break;
+            }
+        }
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 /* Initialize the task, advance its animation, or release it. */
 void func_8011A238(Obj *obj) {
@@ -319,7 +526,6 @@ s32 func_8011A304(Obj *obj) {
     return 0;
 }
 
-extern Obj *D_8009BCB8;
 
 static inline void advanceBlendCamera(Obj *obj, Obj *camera) {
     /* Keep the amount update before the area check. */
@@ -337,8 +543,8 @@ static inline void advanceBlendCamera(Obj *obj, Obj *camera) {
 
 /* The caller keeps the header and the separately loaded target base live
    until the file offset has been read. */
-#define BEGIN_MODEL_BLEND(obj, file, bank) { \
-    obj->unk74 = 128; \
+#define BEGIN_MODEL_BLEND(obj, file, bank, rate) { \
+    obj->unk74 = (rate); \
     obj->unk76 = 0; \
     obj->unkA = 22; \
     obj->unk7++; \
@@ -350,11 +556,16 @@ static inline void advanceBlendCamera(Obj *obj, Obj *camera) {
     func_80028638(((X06Model *)obj)->source, ((X06Model *)obj)->work); \
 }
 
-static inline void finishModelBlend(Obj *obj, s32 index) {
+static inline void finishModelBlend(Obj *obj, s32 index, s32 amount) {
     X06Model *m = (X06Model *)obj;
 
-    obj->unk76 = -4096;
-    m->index = index;
+    obj->unk76 = amount;
+    if (index == 0) {
+        /* Keep the reset before the model table reads. */
+        *(volatile s16 *)&m->index = 0;
+    } else {
+        m->index = index;
+    }
     m->source = ((s32 *)D_1F800334)[index + 1] + (u8 *)D_1F8002F8[15];
     obj->unkA = 21;
     obj->unk7 = 0;
@@ -378,34 +589,34 @@ s32 func_8011A588(Obj *obj) {
         obj->unk7A = 0;
         break;
     case 1:
-        BEGIN_MODEL_BLEND(obj, D_1F800310, 6);
+        BEGIN_MODEL_BLEND(obj, D_1F800310, 6, 128);
         break;
     case 2:
         obj->unk76 -= obj->unk74;
         if (obj->unk76 < -4096) {
-            finishModelBlend(obj, 1);
+            finishModelBlend(obj, 1, -4096);
             return 1;
         }
         blendModel(obj);
         break;
     case 3:
-        BEGIN_MODEL_BLEND(obj, D_1F800314, 7);
+        BEGIN_MODEL_BLEND(obj, D_1F800314, 7, 128);
         break;
     case 4:
         advanceBlendCamera(obj, camera);
         if (obj->unk76 < -4096) {
-            finishModelBlend(obj, 2);
+            finishModelBlend(obj, 2, -4096);
             return 1;
         }
         blendModel(obj);
         break;
     case 5:
-        BEGIN_MODEL_BLEND(obj, D_1F800318, 8);
+        BEGIN_MODEL_BLEND(obj, D_1F800318, 8, 128);
         break;
     case 6:
         advanceBlendCamera(obj, camera);
         if (obj->unk76 < -4096) {
-            finishModelBlend(obj, 3);
+            finishModelBlend(obj, 3, -4096);
             return 2;
         }
         blendModel(obj);
@@ -414,9 +625,75 @@ s32 func_8011A588(Obj *obj) {
     return 0;
 }
 
-#undef BEGIN_MODEL_BLEND
+/* Blend in reverse order and bounce once before settling on model zero. */
+s32 func_8011A8B0(Obj *obj) {
+    register u8 *target asm("v1");
+    u8 *header;
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_8011A8B0);
+    switch (obj->unk7) {
+    case 0:
+        if (((X06Model *)obj)->index == 0) {
+            obj->unk7 = 1;
+        } else if (((X06Model *)obj)->index == 1) {
+            obj->unk7 = 3;
+        } else if (((X06Model *)obj)->index == 2) {
+            obj->unk7 = 5;
+        }
+        break;
+    case 1:
+        BEGIN_MODEL_BLEND(obj, D_1F800318, 8, 96);
+        break;
+    case 2:
+        obj->unk76 += obj->unk74;
+        if (obj->unk76 > 4096) {
+            finishModelBlend(obj, 2, 4096);
+            return 1;
+        }
+        blendModel(obj);
+        break;
+    case 3:
+        BEGIN_MODEL_BLEND(obj, D_1F800314, 7, 256);
+        break;
+    case 4:
+        obj->unk76 += obj->unk74;
+        if (obj->unk76 > 4096) {
+            finishModelBlend(obj, 1, 4096);
+            return 1;
+        }
+        blendModel(obj);
+        break;
+    case 5:
+        BEGIN_MODEL_BLEND(obj, D_1F800310, 6, 512);
+        break;
+    case 6:
+        obj->unk76 += obj->unk74;
+        if (obj->unk76 > 4096) {
+            obj->unk74 = -640;
+            obj->unk7++;
+        }
+        blendModel(obj);
+        break;
+    case 7:
+        obj->unk76 += obj->unk74;
+        if (obj->unk76 < 2048) {
+            obj->unk74 = 640;
+            obj->unk7++;
+        }
+        blendModel(obj);
+        break;
+    case 8:
+        obj->unk76 += obj->unk74;
+        if (obj->unk76 > 4096) {
+            finishModelBlend(obj, 0, 4096);
+            return 1;
+        }
+        blendModel(obj);
+        break;
+    }
+    return 0;
+}
+
+#undef BEGIN_MODEL_BLEND
 
 extern void *D_801221D4[];
 extern s32 D_800A38D8;

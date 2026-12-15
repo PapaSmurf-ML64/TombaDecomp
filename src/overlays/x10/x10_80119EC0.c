@@ -1,10 +1,69 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_80119EC0", func_80119EC0);
+/* Rotate the first subtype or drop the others and signal their linked objects. */
+void func_80119EC0(Obj *obj) {
+    if (obj->unk3 == 0) {
+        if (obj->unk5 == 0) {
+            obj->unk8C += 32;
+            if (obj->unk8C >= 0x400) {
+                obj->unk5++;
+            }
+        }
+    } else {
+        switch (obj->unk5) {
+        case 0:
+            obj->unk5++;
+            if (obj->unk6B == 1) {
+                obj->unk20 = 4;
+            } else {
+                obj->unk5 = 2;
+            }
+            break;
+        case 1:
+            if (--obj->unk20 == -1) {
+                obj->unk5++;
+            }
+            break;
+        case 2:
+            obj->unk5++;
+            if (func_80022570() & 1) {
+                obj->unk7C = 16;
+            } else {
+                obj->unk7C = -16;
+            }
+            /* fall through */
+        case 3:
+            obj->y.h.i += 3;
+            obj->unk84 = (obj->unk84 + obj->unk7C) & 0xFFF;
+            if (obj->y.h.i - obj->unk34 >= 10) {
+                switch (obj->unk98) {
+                case 1:
+                    obj->unk90->unk98 = 2;
+                    obj->unk94->unk98 = 3;
+                    break;
+                case 2:
+                    obj->unk90->unk98 = 2;
+                    break;
+                case 3:
+                    obj->unk94->unk98 = 3;
+                    break;
+                }
+                obj->unk5++;
+            }
+            break;
+        case 4:
+            if (obj->unk1 == 0) {
+                obj->unk4 = 3;
+            } else {
+                obj->y.h.i += 2;
+            }
+            break;
+        }
+    }
+}
 
 extern u8 D_8009C3E0;
-void func_80119EC0(Obj *obj);
 
 /* Initialize subtype bounds and start the action on contact or a camera trigger. */
 void func_8011A0A4(Obj *obj) {

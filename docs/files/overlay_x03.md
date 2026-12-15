@@ -6,6 +6,17 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_8012E584` | Start the falling animation and change the player mode on the second step. |
+| `func_8012E700` | Choose the subtype animation, accelerate vertically and spin according to facing. |
+| `func_8012ECF0` | Move a sprite relative to its parent using angular offsets and a subtype speed. |
+| `func_80128590` | Move left and down to a fixed point, then wait twice before setting the event flag. |
+| `func_80128780` | Move up with the player held 16 units above the actor. |
+| `func_8012897C` | Show message 15 on interaction and restore the player when it finishes. |
+| `func_80128BB8` | Dispatch the five actor variants and restrict player movement for variant 4. |
+| `func_80128D7C` | Set subtype bounds, model and animation and apply the area 2 override. |
+| `func_801175D4` | Advance seven independent palette sequences every eight ticks. |
+| `func_801178B8` | Animate six digits and the trailing display element, then release the slot. |
+| `func_80117C4C` | Set up visible score digits in a free display slot. |
 | `func_80129BE0` | Start the progress event and prepare the transition to stage 10. |
 | `func_8011D4F4` | Run animation 0x42 for two timed phases, then restore rotation from the table. |
 | `func_8011F788` | Advance the frame or follow a frame pointer, reload collision bounds, and report flagged transitions. |

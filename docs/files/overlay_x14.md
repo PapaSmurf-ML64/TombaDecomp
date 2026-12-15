@@ -70,6 +70,7 @@ Refresh with `python3 tools/sync_overlay_src.py x14`.
 | `func_8011A22C` | Set 10/20 bounds and update the object at a rotated offset from its parent. |
 | `func_8011BDA4` | Choose the contact reaction by area, then reset the second object. |
 | `func_8011FF98` | Spawn three type 0x46 objects using the paired speed table and direction flags. |
+| `func_80120738` | Move and spin a fragment, then blink during the final 40 updates. |
 | `func_80120BA0` | Spawn six type 0x47 objects with the parent's appearance and position. |
 
 All other functions in this file are still `INCLUDE_ASM`.
@@ -134,6 +135,9 @@ The second label in each pair falls inside the enclosing routine. Refresh existi
 | Routine | Words different | Detail |
 |---|---|---|
 | `func_801163EC` | 22/30 | GCC fills the delay slot after the allocation check. |
+| `func_8011F97C` | 4/34 | Child pointer copy and allocation branch scheduling. |
+| `func_801204B4` | 4/32 | Child pointer copy and allocation branch scheduling. |
+| `func_80120AB0` | 49/60 | Allocation branch and direction argument scheduling. |
 | `func_80116778` | 20/26 | GCC fills the allocation delay slot for a void function. The only caller ignores the result, so the return type stays unresolved. |
 | `func_80117894` | 5/135 | The model pointer store moves ahead of the rotation resets. |
 | `func_80118D9C` | 9/67 | Angle registers and the rotation load differ. |

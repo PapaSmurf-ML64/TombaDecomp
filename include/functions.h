@@ -171,6 +171,7 @@ void func_8001891C(s32 *obj);
 u8 *func_80018504(void);
 void func_8001887C(void *obj);
 void func_8001F1C0(void);
+void func_80029734(s32 i, u8 v);
 void func_80029788(s32 id, s32 variant, s32 mode);
 void func_8002E3B0(u8);
 void func_8003C78C(void);
@@ -252,6 +253,7 @@ s32 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
 u16 GetClut(s32 x, s32 y);
 s32 GetGraphType(void);
 
+void func_800E98A4(u8 *, s32, s32, s32);
 void RotMatrix(void *, void *);
 void RotMatrixX(s32, void *);
 void RotMatrixY(s32, void *);

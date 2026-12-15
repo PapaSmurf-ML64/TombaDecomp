@@ -1,7 +1,70 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_80117E90", func_80117E90);
+/* Set rotation and subtype bounds, update the object, or release it. */
+void func_80117E90(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unk84 = 24;
+        obj->unk88 = 0;
+        obj->unk8C = obj->unk2E << 4;
+        switch (obj->unk3) {
+        case 0:
+        case 3:
+        case 4:
+        case 9:
+        case 10:
+        case 11:
+            obj->unk6C = 20;
+            obj->unk6E = 40;
+            obj->unk70 = 24;
+            obj->unk72 = 48;
+            break;
+        case 1:
+        case 7:
+            obj->unk6C = 36;
+            obj->unk6E = 54;
+            obj->unk70 = 38;
+            obj->unk72 = 70;
+            break;
+        case 2:
+            obj->unk6C = 16;
+            obj->unk6E = 44;
+            obj->unk70 = 32;
+            obj->unk72 = 62;
+            break;
+        case 5:
+            obj->unk6C = 16;
+            obj->unk6E = 40;
+            obj->unk70 = 32;
+            obj->unk72 = 64;
+            break;
+        case 6:
+        case 8:
+            obj->unk6C = 22;
+            obj->unk6E = 44;
+            obj->unk70 = 20;
+            obj->unk72 = 40;
+            break;
+        case 12:
+            obj->unk6C = 28;
+            obj->unk6E = 38;
+            obj->unk70 = 32;
+            obj->unk72 = 54;
+            break;
+        }
+        break;
+    case 1:
+        func_80022E44(obj);
+        break;
+    case 2:
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 /* Move down in the subtype's camera range, then play a sound. */
 void func_80118024(Obj *obj) {
