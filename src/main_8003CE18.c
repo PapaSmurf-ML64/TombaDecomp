@@ -1141,7 +1141,6 @@ void func_8003F268(u8 *o) {
 extern u8 D_80077274[];
 extern u32 *D_8013A44C;
 extern u32 *D_80134018;
-extern s16 func_80044620(u8 *, s32, s32);
 
 typedef struct {
     u8 bounds[4];

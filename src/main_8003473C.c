@@ -305,7 +305,6 @@ s16 func_80036A28(Obj *obj) {
     return func_8002331C(a, b);
 }
 
-extern s16 func_80044620(u8 *, s32, s32);
 extern void func_800EA35C(s32, s32, s32, s32);
 extern void func_800EEDE0(u8 *);
 extern u8 D_800A545E;
