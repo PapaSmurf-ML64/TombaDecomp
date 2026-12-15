@@ -381,7 +381,6 @@ void func_800EDC80(Obj *o) {
     }
 }
 
-extern u8 D_8009C61A;
 extern s16 D_8007D5D0[];
 
 /* NONMATCHING notes: spawn-child helper; frame/ordering of the child field stores and an extra a1 copy of 0xE3 not reproduced. */

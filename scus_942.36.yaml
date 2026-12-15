@@ -61,6 +61,12 @@ segments:
     # bss_size: Please fill out this value when you figure out the bss size
     subsegments:
       - [0x800, rodata]
+      - [0x810, .rodata, main_80016A18]
+      - [0x8C4, rodata]
+      - [0xB08, .rodata, main_80022C08]
+      - [0xB68, rodata]
+      - [0xB84, .rodata, main_8002B704]
+      - [0xE28, .rodata, main_8002EBC4]
       - [0xF04, .rodata, main_80032934]
       - [0xF48, .rodata, main_800338A8]
       - [0xF94, rodata]

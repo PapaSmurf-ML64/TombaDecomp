@@ -735,3 +735,7 @@ sets byte `0x6B` to `0x40` when `D_8009BCF8` equals 3 or
 it calls `func_80022A50`. A nonzero result or zero object
 byte 1 after the call sets lifecycle state 2 and clears bytes
 5 and 6.
+
+## Switch tables
+
+Five switch tables from `func_8002EBC4` through `func_80031868` now belong to this module. Refresh existing generated files using the [main split procedure](../INTEGRATION.md) before matching them.
