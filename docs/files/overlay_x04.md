@@ -116,6 +116,15 @@ The local code starts at `func_80115AB4`. The next routine starts at `func_80115
 | `func_80129570` | Advance the substate or clear the trigger when the scratch count is too high. |
 | `func_8011EC28` | Run the hit reaction on overlap when the second object has variant zero. |
 | `func_8011ED24` | Move the first object by the second object’s velocity on a successful collision check. |
+| `func_801215BC` | Start animation 38, accelerate the fall and spin according to facing. |
+| `func_80122480` | Select an animation by variant and apply motion until landing. |
+| `func_801225C0` | Wait in range after landing, play animations 48 and 66, then advance the mode. |
+| `func_80122808` | Check both axes after landing and switch to mode 1 after a delay. |
+| `func_80123394` | Swing the parent by changing angular speed and reversing direction. |
+| `func_80123A88` | Follow the parent height and update the first part’s rotation and contact bounds. |
+| `func_80123C04` | Turn the second part in the opposite direction and play an area-specific cue when it stops. |
+| `func_80123DFC` | Reduce the rocking speed after each cycle until the parent stops. |
+| `func_80124138` | Rotate the player with the linked parts and lower the parts to their resting height. |
 | `func_80123320` | Update the subtype-zero object and propagate its substate to both child parts. |
 | `func_80123D88` | Update the subtype-zero object and propagate its substate to both child parts. |
 | `func_8012CC78` | Initialize, advance, or release the object according to its state. |

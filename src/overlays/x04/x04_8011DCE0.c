@@ -257,12 +257,12 @@ void func_8011E67C(Obj *obj, Obj *other) {
     }
 }
 
-s32 func_800509F4(Obj *, Obj *);
+s32 func_800509F4(u8 *, u8 *);
 
 /* Select the sound and effect for a successful contact. */
 void func_8011E6CC(Obj *obj, Obj *other) {
     if ((s16)func_80052558((u8 *)obj, (u8 *)other) >= 0) {
-        s32 hit = func_800509F4(obj, other);
+        s32 hit = func_800509F4((u8 *)obj, (u8 *)other);
 
         if (hit != 0) {
             if (hit == 7 && obj->unk3 == 0) {
@@ -701,17 +701,172 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8011DCE0", func_80120964);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8011DCE0", func_80120FF4);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8011DCE0", func_801215BC);
+extern Frame8 *D_80132E68[];
+
+/* Start the spinning animation and increase vertical speed up to the fall limit. */
+void func_801215BC(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unkB = 1;
+        obj->unkF = 4;
+        obj->unk0 = 2;
+        obj->unk82 = -1024;
+        obj->unk28 = D_8007722C;
+        obj->unk6++;
+        *(u16 *)&obj->unkAC = 38;
+        obj->unk24 = D_80132E68[38];
+        x04LoadFrameBounds(obj);
+        break;
+    case 1:
+        func_80022618(obj, (u16)(1 - obj->unk2E));
+        obj->unk82 += 64;
+        if (obj->unk82 > 1024) {
+            obj->unk82 = 1024;
+        }
+        obj->y.w += obj->unk82 * 256;
+        break;
+    }
+    if (obj->unk2E & 1) {
+        obj->unk8C = (obj->unk8C + 20) & 255;
+    } else {
+        obj->unk8C = (obj->unk8C - 20) & 255;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8011DCE0", func_8012172C);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8011DCE0", func_80121D04);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8011DCE0", func_80122480);
+extern u8 D_80130390[];
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8011DCE0", func_801225C0);
+/* Select the variant's animation, then update motion until the object lands. */
+void func_80122480(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unk28 = D_80077214;
+        obj->unk69 = 0;
+        obj->unk6++;
+        *(u16 *)&obj->unkAC = D_80130390[obj->unkC];
+        obj->unk24 = D_80132E68[*(u16 *)&obj->unkAC];
+        x04LoadFrameBounds(obj);
+        break;
+    case 1:
+        func_8011EDCC(obj);
+        func_800226B0(obj);
+        if (func_8011F084(obj)) {
+            obj->unk20 = 0;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        func_8011EDCC(obj);
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8011DCE0", func_80122808);
+/* Wait in range, run the timed animation, then finish the sequence. */
+void func_801225C0(Obj *obj) {
+    typedef struct { u16 unk0, angle; } Rotation;
+    Rotation *work = (Rotation *)&obj->unkB4;
+    u16 dx, dz;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk28 = D_80077214;
+        obj->unk69 = 0;
+        obj->unk6++;
+        *(u16 *)&obj->unkAC = 45;
+        obj->unk24 = D_80132E68[45];
+        x04LoadFrameBounds(obj);
+        break;
+    case 1:
+        func_8011EDCC(obj);
+        func_800226B0(obj);
+        if (func_8011F084(obj)) {
+            obj->unk8C = work->angle;
+            obj->unk20 = 0;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        func_8011EDCC(obj);
+        dx = obj->unk40->h.i - *(u16 *)0x1F80016A + 160;
+        dz = obj->unk44->h.i - *(u16 *)0x1F800172 + 45;
+        if (dx > 320) {
+            obj->unk20 = 0;
+        } else if (obj->unk20++ >= 60 && dz < 90) {
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        obj->unk20 = 180;
+        obj->unk6++;
+        *(u16 *)&obj->unkAC = 48;
+        obj->unk24 = D_80132E68[48];
+        x04LoadFrameBounds(obj);
+        break;
+    case 4:
+        func_8011EDCC(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk6++;
+            *(u16 *)&obj->unkAC = 66;
+            obj->unk24 = D_80132E68[66];
+            x04LoadFrameBounds(obj);
+        }
+        break;
+    case 5:
+        if (func_8011EDCC(obj)) {
+            obj->unk6 = 0;
+            obj->unk5++;
+        }
+        break;
+    }
+}
+
+/* Wait in range after landing, then switch to mode 1 after a short delay. */
+void func_80122808(Obj *obj) {
+    u16 dx, dz;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk28 = D_80077214;
+        obj->unk69 = 0;
+        obj->unk6++;
+        *(u16 *)&obj->unkAC = 15;
+        obj->unk24 = D_80132E68[15];
+        x04LoadFrameBounds(obj);
+        break;
+    case 1:
+        func_8011EDCC(obj);
+        func_800226B0(obj);
+        if (func_8011F084(obj)) {
+            obj->unk20 = 0;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        func_8011EDCC(obj);
+        dx = obj->unk40->h.i - *(u16 *)0x1F80016A + 96;
+        dz = obj->unk44->h.i - *(u16 *)0x1F800172 + 45;
+        if (dz > 90 || dx > 192) {
+            obj->unk20 = 0;
+        } else if (obj->unk20++ >= 70) {
+            obj->unk20 = 10;
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        func_8011EDCC(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk5 = 1;
+            obj->unk6 = 0;
+            obj->unk7 = 6;
+            obj->unk69 = 0;
+            obj->unk68 = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8011DCE0", func_80122A00);
 
@@ -734,7 +889,46 @@ void func_80123320(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8011DCE0", func_80123394);
+/* Swing the parent back and forth, slowing at the extremes and speeding up on return. */
+void func_80123394(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unk80 = 128;
+        obj->unk7C = 4;
+        obj->unk8C = 0;
+        obj->unk7E = 0;
+        obj->unk20 = 1 - obj->unk6B;
+        obj->unk6++;
+        break;
+    case 1:
+        obj->unk80 -= obj->unk7C;
+        if (obj->unk20) {
+            obj->unk7E -= obj->unk80;
+        } else {
+            obj->unk7E += obj->unk80;
+        }
+        obj->unk8C = (u16)obj->unk7E >> 8;
+        if (obj->unk80 <= 0) {
+            obj->unk80 = 0;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        obj->unk80 += obj->unk7C;
+        if (obj->unk20) {
+            obj->unk7E += obj->unk80;
+        } else {
+            obj->unk7E -= obj->unk80;
+        }
+        obj->unk8C = (u16)obj->unk7E >> 8;
+        if (obj->unk80 >= 128) {
+            obj->unk80 = 128;
+            obj->unk6--;
+            obj->unk20 = 1 - obj->unk20;
+        }
+        break;
+    }
+}
 
 /* Copy the parent’s low rotation byte into the object. */
 void func_801234D8(Obj *obj) {
@@ -762,9 +956,105 @@ void func_801234EC(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8011DCE0", func_80123560);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8011DCE0", func_80123A88);
+/* Apply the parent's rotation direction to the linked part. */
+static inline void x04AdjustPart(Obj *obj) {
+    switch (obj->unk2E) {
+    case 1:
+        obj->unk8C = (obj->unk8C + 8) & 255;
+        break;
+    case 3:
+        obj->unk8C = (obj->unk8C - 8) & 255;
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8011DCE0", func_80123C04);
+/* Follow the parent height and change the first part's rotation and contact bounds. */
+void func_80123A88(Obj *obj) {
+    obj->y.w = obj->unk90->y.w;
+    switch (obj->unk6) {
+    case 0:
+        obj->unk8C = *(u8 *)&obj->unk90->unk8C;
+        obj->unk20 = obj->unk90->unk20;
+        obj->unk22 = obj->unk90->unk22;
+        obj->unk6A = 1;
+        obj->unk70 = 10;
+        obj->unk72 = 10;
+        break;
+    case 1:
+        obj->unk6A = 1;
+        obj->unk70 = 10;
+        obj->unk72 = 10;
+        obj->unk20 = obj->unk90->unk20;
+        obj->unk22 = obj->unk90->unk22;
+        obj->unk2E = obj->unk90->unk2E;
+        if (obj->unk20 < 10) {
+            obj->unk8C = (obj->unk8C + 6) & 255;
+        }
+        x04AdjustPart(obj);
+        break;
+    case 2:
+        if (obj->unk8C) {
+            if ((u32)(obj->unk8C - 6) > 244) {
+                obj->unk8C = 0;
+            } else {
+                obj->unk8C = (obj->unk8C - 6) & 255;
+            }
+        }
+        break;
+    case 3:
+        if (obj->unk90->unk6 == 4) {
+            obj->unk6A = 0;
+        }
+        break;
+    case 4:
+        obj->unk8C = 0;
+        obj->unk70 = 32;
+        obj->unk72 = 32;
+        break;
+    }
+}
+
+/* Turn the second part in the opposite direction and play a cue when it stops. */
+void func_80123C04(Obj *obj) {
+    obj->y.w = obj->unk90->y.w;
+    switch (obj->unk6) {
+    case 0:
+        obj->unk8C = *(u8 *)&obj->unk90->unk8C;
+        obj->unk20 = obj->unk90->unk20;
+        obj->unk22 = obj->unk90->unk20;
+        break;
+    case 1:
+        obj->unk20 = obj->unk90->unk20;
+        obj->unk22 = obj->unk90->unk20;
+        obj->unk2E = obj->unk90->unk2E;
+        if (obj->unk20 < 10) {
+            obj->unk8C = (obj->unk8C - 6) & 255;
+        }
+        x04AdjustPart(obj);
+        break;
+    case 2:
+        if (obj->unk8C) {
+            if ((u32)(obj->unk8C - 6) > 244) {
+                obj->unk8C = 0;
+            } else {
+                obj->unk8C = (obj->unk8C + 6) & 255;
+            }
+            if (!obj->unk8C) {
+                if (D_8009BCCA < 4) {
+                    func_8001FFE8(0xF8);
+                } else {
+                    func_8001FFE8(0xFA);
+                }
+            }
+        }
+        break;
+    case 3:
+        break;
+    case 4:
+        obj->unk8C = 0;
+        break;
+    }
+}
 
 void func_80123DFC(Obj *);
 void func_801240B0(Obj *);
@@ -783,7 +1073,72 @@ void func_80123D88(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8011DCE0", func_80123DFC);
+/* Rock back and forth, reducing the angular speed on each cycle. */
+void func_80123DFC(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unk8C = 0;
+        obj->unk20 = 1;
+        obj->unk6B = obj->unk68 & 1;
+        if (obj->unk6B) {
+            obj->unk80 = 160;
+            obj->unk7C = -32;
+            obj->unk6 = 1;
+        } else {
+            obj->unk80 = -160;
+            obj->unk7C = 32;
+            obj->unk6 = 2;
+        }
+        obj->unk68 = 0;
+        break;
+    case 1:
+        if (obj->unk68) {
+            obj->unk6 = 0;
+        }
+        if (obj->unk20 < 5) {
+            obj->unk8C = (obj->unk8C + (obj->unk80 >> 4)) & 255;
+            obj->unk80 += obj->unk7C;
+            if (obj->unk80 < 0) {
+                if (obj->unk6B) {
+                    obj->unk20++;
+                }
+                obj->unk8C = 0;
+                obj->unk80 = -160 / obj->unk20;
+                obj->unk7C = 32 / obj->unk20;
+                obj->unk6 = 2;
+            }
+        }
+        if (obj->unk20 >= 5) {
+            obj->unk6 = 3;
+        }
+        break;
+    case 2:
+        if (obj->unk68) {
+            obj->unk6 = 0;
+        }
+        if (obj->unk20 < 5) {
+            obj->unk8C = (obj->unk8C + (obj->unk80 >> 4)) & 255;
+            obj->unk80 += obj->unk7C;
+            if (obj->unk80 > 0) {
+                if (!obj->unk6B) {
+                    obj->unk20++;
+                }
+                obj->unk8C = 0;
+                obj->unk80 = 160 / obj->unk20;
+                obj->unk7C = -32 / obj->unk20;
+                obj->unk6 = 1;
+            }
+        }
+        if (obj->unk20 >= 5) {
+            obj->unk6 = 3;
+        }
+        break;
+    case 3:
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+}
 
 /* Copy the parent’s low rotation byte into the object. */
 void func_801240B0(Obj *obj) {
@@ -807,7 +1162,125 @@ void func_801240C4(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8011DCE0", func_80124138);
+extern Frame8 *D_80134044;
+
+/* Rock the player and linked parts together, then return each part to its resting height. */
+void func_80124138(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        switch (obj->unk3) {
+        case 0:
+            obj->unk88 = 0;
+            break;
+        case 1:
+            obj->unk88 = 16;
+            D_800A53D8[1] = obj->unk40->h.i;
+            D_800A53AE = obj->y.h.i - 10;
+            obj->unkF = D_800A5398.unkF + obj->unk7A;
+            break;
+        case 2:
+            obj->unk88 = -16;
+            obj->unkF = D_800A5398.unkF + obj->unk7A;
+            break;
+        }
+        obj->unk6A = 0;
+        obj->unk69 = 0;
+        obj->unk6B = D_800A5398.unk2E & 1;
+        obj->unk80 = 1024;
+        obj->unk7C = 64;
+        obj->unk20 = 1 - obj->unk6B;
+        obj->unk6++;
+        obj->unk22 = 0;
+        obj->unk7E = 0;
+        break;
+    case 1:
+        obj->unk80 -= obj->unk7C;
+        if (obj->unk20) {
+            obj->unk7E -= obj->unk80;
+        } else {
+            obj->unk7E += obj->unk80;
+        }
+        obj->unk8C = ((obj->unk7E >> 8) + obj->unk88) & 255;
+        D_800A5398.unk8C = obj->unk8C;
+        if (obj->unk80 <= 0) {
+            obj->unk80 = 0;
+            obj->unk6++;
+            if (obj->unk20) {
+                obj->unk22++;
+            }
+        }
+        if (obj->unk22 >= 3) {
+            obj->unk6 = 3;
+        }
+        break;
+    case 2:
+        obj->unk80 += obj->unk7C;
+        if (obj->unk20) {
+            obj->unk7E += obj->unk80;
+        } else {
+            obj->unk7E -= obj->unk80;
+        }
+        obj->unk8C = ((obj->unk7E >> 8) + obj->unk88) & 255;
+        D_800A5398.unk8C = obj->unk8C;
+        if (obj->unk80 >= 1024) {
+            obj->unk80 = 1024;
+            obj->unk6--;
+            obj->unk20 = 1 - obj->unk20;
+            if (!obj->unk20) {
+                obj->unk22++;
+            }
+        }
+        if (obj->unk22 >= 3) {
+            obj->unk6 = 3;
+        }
+        break;
+    case 3:
+        if (!D_8009BCD8) {
+            obj->unk6 = 6;
+            D_800A5398.unk6++;
+            break;
+        }
+        if (obj->unk3 == 1) {
+            D_800A5398.unk6++;
+            D_800A5398.unk2E = 1 - obj->unk6B;
+        }
+        obj->unk6++;
+        break;
+    case 4:
+        switch (obj->unk3) {
+        case 0:
+            obj->unk8C = 0;
+            obj->unk24 = D_80134044;
+            obj->unkA = 2;
+            break;
+        case 1:
+            obj->unk8C = 0;
+            obj->unk6A = 0;
+            obj->unk70 = 32;
+            obj->unk72 = 32;
+            break;
+        case 2:
+            obj->unk8C = 0;
+            break;
+        }
+        obj->unk6++;
+        break;
+    case 5:
+        obj->y.h.i += 2;
+        if (obj->y.h.i >= obj->unk34) {
+            obj->y.w = obj->unk34 << 16;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            if (obj->unk3 != 2) {
+                obj->unk0 = 1;
+            }
+        }
+        obj->unkF = obj->unk7A;
+        break;
+    case 6:
+        break;
+    }
+}
 
 extern void *D_8013A44C;
 
