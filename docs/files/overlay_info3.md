@@ -39,6 +39,7 @@ From the source comments; not yet described in the sections above.
 |---|---|
 | `func_800E77DC` | Clamp the player's position at barriers enabled by progress flags. |
 | `func_800E79F8` | Apply the barriers, update the object and test five event regions. |
+| `func_800EB324` | Resolve player contact and adjust the draw priority of kind `0x45`. |
 | `func_800E7C30` | Build the area 3 part list from a fixed selector or visible columns. |
 | `func_800E91B4` | Start the timed animation, play the cue and request the task transition. |
 | `func_800EB728` | Move the object outside an eight-pixel cell along the selected axis. |
@@ -88,3 +89,8 @@ returns the player to state 1, and resets both task substates.
 It reads the bounds from `D_800EE00C[D_800A53BC[1]]` before testing
 whether to scan. During the scan it passes the player and each active
 object of kind `0x44`, `0x45`, or `0x4C` to `func_800EB324`.
+
+`func_800EB324` resolves overlap and selects a facing object as in
+[`func_800ECC88` in info2](overlay_info2.md#area-bounds-and-contact-pass).
+On vertical contact with kind `0x45`, it also sets the object's
+draw priority to −12 for a nonpositive Y offset and −3 for a positive one.
