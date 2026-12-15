@@ -929,44 +929,144 @@ void func_800EB648(D3Ctx *ctx) {
     ctx->unk1E = -1;
 }
 
-/* Move the cursor to the opposite row for the current column. */
-s32 func_800EB72C(D3Ctx *ctx) {
-    /* Preserve the retail row registers and leaf stack frame. */
-    register s32 row __asm__("$5") = ctx->unk16;
-    register s32 moveRow __asm__("$6") = row;
-    volatile u8 frame[1];
-    register s32 next __asm__("$2");
-
-    if (row >= 4) {
-        return 0;
-    }
-    switch ((s32)ctx->unk12) {
-    case 0:
-        next = moveRow + 4;
-        goto move;
-    case 1:
-        next = row < 3;
-        if (next) {
-            return 0;
-        }
-        next = 2;
-    move:
-        ctx->unk16 = next;
-        return 1;
-    case 2:
-        goto clear;
-    case 3:
-    clear:
-        if (row > 0) {
-            ctx->unk16 = 0;
+static inline s32 adjustMenuRow(D3Ctx *ctx) {
+    if (ctx->unk16 < 4) {
+        switch ((s32)ctx->unk12) {
+        case 0:
+            ctx->unk16 += 4;
             return 1;
+        case 1:
+            if (ctx->unk16 >= 3) {
+                ctx->unk16 = 2;
+                return 1;
+            }
+            break;
+        /* Keep these cases separate so GCC emits the same switch in each caller. */
+        case 2:
+            if (ctx->unk16 > 0) {
+                ctx->unk16 = 0;
+                return 1;
+            }
+            break;
+        case 3:
+            if (ctx->unk16 > 0) {
+                ctx->unk16 = 0;
+                return 1;
+            }
+            break;
         }
-        break;
     }
     return 0;
 }
 
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EB7BC);
+/* Move the cursor to the opposite row for the current column. */
+s32 func_800EB72C(D3Ctx *ctx) {
+    return adjustMenuRow(ctx);
+}
+
+/* Move between the menu rows and columns, optionally sounding a cursor tone. */
+s32 func_800EB7BC(D3Ctx *ctx, s32 mode) {
+    if (ctx->unk16 < 4) {
+        if (D_1F8001FC & 0x10) {
+            if (mode) {
+                func_8001FFE8(8);
+            }
+            ctx->unk16--;
+            if (ctx->unk16 < 0) {
+                switch (ctx->unk12) {
+                case 0: ctx->unk16 = 6; break;
+                case 1: ctx->unk16 = 4; break;
+                case 2: ctx->unk16 = 5; break;
+                case 3: ctx->unk16 = 7; break;
+                }
+            } else {
+                adjustMenuRow(ctx);
+            }
+            return 1;
+        }
+        if (D_1F8001FC & 0x40) {
+            if ((u32)ctx->unk16 < 3 || (u16)(ctx->unk16 - 4) < 3) {
+                ctx->unk16++;
+                if (!adjustMenuRow(ctx) && mode) {
+                    func_8001FFE8(8);
+                }
+            }
+            return 1;
+        }
+        if (D_1F8001FC & 0x80) {
+            switch (ctx->unk12) {
+            case 0: ctx->unk16 = 5; break;
+            case 1: break;
+            case 2: ctx->unk16 = 4; break;
+            case 3: ctx->unk16 = 6; break;
+            }
+            adjustMenuRow(ctx);
+            if (ctx->unk12 == 1) {
+                return 0;
+            }
+            func_8001FFE8(8);
+            return 1;
+        }
+        if (D_1F8001FC & 0x20) {
+            switch (ctx->unk12) {
+            case 0: ctx->unk16 = 7; break;
+            case 1: ctx->unk16 = 5; break;
+            case 2: ctx->unk16 = 6; break;
+            }
+            adjustMenuRow(ctx);
+            if (ctx->unk12 == 3) {
+                return 0;
+            }
+            func_8001FFE8(8);
+            return 1;
+        }
+    } else if (ctx->unk16 < 8) {
+        if (D_1F8001FC & 0x80) {
+            if ((u16)(ctx->unk16 - 5) < 3) {
+                ctx->unk16--;
+                if (mode) {
+                    func_8001FFE8(8);
+                }
+            }
+            return 1;
+        }
+        if (D_1F8001FC & 0x20) {
+            if ((u16)(ctx->unk16 - 4) < 3) {
+                ctx->unk16++;
+                if (mode) {
+                    func_8001FFE8(8);
+                }
+            }
+            return 1;
+        }
+        if (D_1F8001FC & 0x10) {
+            ctx->unk16 = 8;
+            if (mode) {
+                func_8001FFE8(8);
+            }
+            return 1;
+        }
+        if (D_1F8001FC & 0x40) {
+            if (ctx->unk12 == 1 || ctx->unk12 == 2) {
+                ctx->unk16 = 0;
+                if (mode) {
+                    func_8001FFE8(8);
+                }
+                return 1;
+            }
+        }
+    } else if (D_1F8001FC & 0x40) {
+        switch (ctx->unk12) {
+        case 0: ctx->unk16 = 6; break;
+        case 1: ctx->unk16 = 4; break;
+        case 2: ctx->unk16 = 5; break;
+        case 3: ctx->unk16 = 7; break;
+        }
+        func_8001FFE8(8);
+        return 1;
+    }
+    return 0;
+}
 
 /* Handle directional input within a list of eight-entry pages. */
 static inline s32 moveCursor(D3Ctx *c, s32 count, s32 useGlobal) {
@@ -1037,8 +1137,6 @@ s32 func_800EBFC8(D3Ctx *c) {
     s32 count = (func_800EEE28() + 7) / 8 * 8;
     return moveCursor(c, count, 0);
 }
-
-s32 func_800EB7BC(D3Ctx *ctx, s32 mode);
 
 /* Navigate from row six and dispatch the selected submenu or exit. */
 s32 func_800EC148(D3Ctx *ctx) {
