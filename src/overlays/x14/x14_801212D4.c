@@ -1,9 +1,349 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_801212D4", func_801212D4);
+/* Roll back and forth, adjusting speed to the slope and pausing at each end. */
+void func_801212D4(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        obj->unk80 = 128;
+        obj->unk20 = 30;
+        obj->unk5++;
+        break;
+    case 1:
+    case 3:
+    case 6:
+        if (--obj->unk20 == -1) {
+            obj->unk5++;
+        }
+        break;
+    case 2:
+        if (D_8009BCA2) {
+            obj->unk5++;
+            if (obj->unk3 == 3) {
+                obj->unk20 = 10;
+            } else {
+                obj->unk20 = 510;
+            }
+        }
+        break;
+    case 4:
+        obj->x.w -= obj->unk80 << 8;
+        if (obj->unk40->h.i < D_800A38E4 - 150) {
+            if (obj->unk3 == 3) {
+                /* Keep the player base live across the state check. */
+                register Obj *player asm("v1") = &D_800A5398;
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_801212D4", func_8012175C);
+                if (D_800A5436 == 3) {
+                    player->unk0 = 2;
+                    D_800A539C = 2;
+                    D_800A539D = 0;
+                    D_800A539E = 0;
+                    D_800A53C6 = obj->unk40->h.i > D_800A53D8[1];
+                }
+            }
+            obj->unk5++;
+        } else if (obj->unk40->h.i < D_800A38E6 + 160) {
+            obj->y.h.i += 4;
+            if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + obj->unk70)) {
+                obj->unkB2 = D_1F80027E;
+            } else {
+                obj->unkB2 = 0;
+            }
+        } else {
+            obj->unkB2 = 0;
+        }
+        if (obj->unkB2 != 0) {
+            if (obj->unkB2 < 0) {
+                obj->unk80 += 32;
+                if (obj->unk80 > 512) {
+                    obj->unk80 = 512;
+                }
+            } else {
+                obj->unk80 -= 16;
+                if (obj->unk80 < 128) {
+                    obj->unk80 = 128;
+                }
+            }
+        }
+        obj->unk8C -= obj->unk80 >> 5;
+        break;
+    case 5:
+        obj->x.w -= obj->unk80 << 8;
+        obj->unk8C -= obj->unk80 >> 5;
+        if (obj->x.h.i < 34) {
+            obj->unk20 = 20;
+            obj->unk5++;
+        }
+        break;
+    case 7:
+        obj->x.w += obj->unk80 << 8;
+        if (obj->unk40->h.i > D_800A38E6 + 150) {
+            if (obj->unk3 == 3) {
+                /* Keep the player base live across the state check. */
+                register Obj *player asm("v1") = &D_800A5398;
 
+                if (D_800A5436 == 3) {
+                    player->unk0 = 2;
+                    D_800A539C = 2;
+                    D_800A539D = 0;
+                    D_800A539E = 0;
+                    D_800A53C6 = obj->unk40->h.i > D_800A53D8[1];
+                }
+            }
+            obj->unk5++;
+        } else if (obj->unk40->h.i > D_800A38E4 - 160) {
+            obj->y.h.i += 4;
+            if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + obj->unk70)) {
+                obj->unkB2 = D_1F80027E;
+            } else {
+                obj->unkB2 = 0;
+            }
+        } else {
+            obj->unkB2 = 0;
+        }
+        obj->unk8C += obj->unk80 >> 5;
+        if (obj->unkB2 != 0) {
+            if (obj->unkB2 > 0) {
+                obj->unk80 += 32;
+                if (obj->unk80 > 512) {
+                    obj->unk80 = 512;
+                }
+            } else {
+                obj->unk80 -= 16;
+                if (obj->unk80 < 128) {
+                    obj->unk80 = 128;
+                }
+            }
+        }
+        break;
+    case 8:
+        obj->x.w += obj->unk80 << 8;
+        obj->unk8C += obj->unk80 >> 5;
+        if (obj->x.h.i > 926) {
+            obj->unk5 = 3;
+            obj->unk20 = 20;
+        }
+        break;
+    }
+}
+
+extern u32 D_1F8002DC[];
+extern void *D_80129374[][3];
+
+void RotMatrix(void *, void *);
+void func_80120C90(Obj *, s32);
+void func_80120E90(Obj *);
+void func_8012104C(Obj *);
+
+/* Initialize and update the sprite and rolling model variants. */
+void func_8012175C(Obj *obj) {
+    Obj *child;
+    GteSVec angles;
+    /* Keep both model file loads and the offset table increment separate. */
+    register u8 *volatile *base asm("a1");
+    register s32 *offsets asm("a0");
+
+    switch (obj->unk4) {
+    case 0:
+        switch (obj->unk3) {
+        case 0:
+        case 1:
+        case 2:
+            obj->unk6C = 10;
+            obj->unk6E = 20;
+            obj->unk70 = 10;
+            obj->unk72 = 20;
+            obj->unkF = -9;
+            obj->unkA = 0;
+            obj->unk1E = 1;
+            obj->unkC = 0;
+            obj->unkD = 0;
+            obj->unk3C = D_1F8002DC[0];
+            *(s16 *)&obj->unkAC = 0;
+            obj->unk24 = D_80129374[obj->unk3][0];
+            func_800229FC(obj);
+            break;
+        case 3:
+            base = &D_1F800334;
+            offsets = (s32 *)*base;
+            offsets++;
+            if (D_8009BCCA == 7) {
+                *(u8 **)((u8 *)obj + 0xA0) = *base + offsets[4];
+            } else {
+                *(u8 **)((u8 *)obj + 0xA0) = *base + offsets[1];
+            }
+            obj->unk0 = 2;
+            obj->unkA4 = 1;
+            obj->unk6C = 80;
+            obj->unk6E = 160;
+            obj->unk70 = 80;
+            obj->unk72 = 160;
+            obj->unkA = 17;
+            obj->unkC = 0;
+            func_80120C90(obj, 0);
+            child = func_80018474();
+            if (child != NULL) {
+                child->unk0 = 1;
+                child->unk2 = 0x42;
+                child->unk3 = 0;
+                child->unk30 = 0x150000;
+                child->unk34 = -0x40000;
+                child->unk38 = -0x5A0000;
+                child->unk40->w = obj->unk40->w + child->unk30;
+                child->y.w = obj->y.w + child->unk34;
+                child->unk44->w = obj->unk44->w + child->unk38;
+                child->unk90 = obj;
+            }
+            obj->unkF = 0;
+            break;
+        case 4:
+            base = &D_1F800334;
+            offsets = (s32 *)*base;
+            offsets++;
+            if (D_8009BCCA == 7) {
+                *(u8 **)((u8 *)obj + 0xA0) = *base + offsets[3];
+            } else {
+                *(u8 **)((u8 *)obj + 0xA0) = *base + offsets[0];
+            }
+            obj->unk0 = 2;
+            obj->unkA4 = 1;
+            obj->unk6C = 56;
+            obj->unk6E = 112;
+            obj->unk70 = 56;
+            obj->unk72 = 112;
+            obj->unkA = 17;
+            obj->unkC = 0;
+            func_80120C90(obj, 1);
+            obj->unkF = 0;
+            break;
+        }
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        obj->unk4++;
+        break;
+    case 1:
+        if (D_8009BCAA == 1) {
+            func_80022E44(obj);
+            break;
+        }
+        switch (obj->unk3) {
+        case 0:
+        case 1:
+        case 2:
+            func_80120E90(obj);
+            func_80022E44(obj);
+            break;
+        case 3:
+        case 4:
+            func_80024AEC(obj->pad48);
+            angles.x = obj->unk84;
+            angles.y = obj->unk88;
+            angles.z = obj->unk8C;
+            RotMatrix(&angles, obj->pad48);
+            func_80022C08(obj, obj->unk6C);
+            if (D_8009BCA7 != 1) {
+                func_801212D4(obj);
+            }
+            break;
+        }
+        break;
+    case 2:
+        switch (obj->unk3) {
+        case 0:
+        case 1:
+        case 2:
+            func_8012104C(obj);
+            break;
+        }
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
+
+/* NONMATCHING notes: pinning the object pointer leaves an extra copy, 4/35 words differ. */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_801212D4", func_80121B04);
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_801212D4", func_80121B90);
+typedef struct {
+    s16 x, y, unk4, unk6;
+} X14SpawnPoint;
+
+extern X14SpawnPoint D_80125918[], D_80125998[];
+
+void func_80117664(s16, s16, s16);
+
+/* Choose a nearby spawn point, then spawn a pair facing opposite directions. */
+void func_80121B90(Obj *obj) {
+    X14SpawnPoint *point;
+    s32 count, i, found, idx, x, y;
+    Obj *child;
+
+    if (D_8009BCAA == 1) {
+        return;
+    }
+    point = D_80125918;
+    if (D_8009BCCA == 7) {
+        point = D_80125998;
+    }
+    obj->unkB0 = 0;
+    count = 0;
+    idx = 0;
+    /* A label keeps GCC from hoisting the scratchpad reads out of the loop. */
+scan:
+    {
+        found = (u16)(point->x - D_1F8000EE + 158) < 317 &&
+                (u16)(point->y - D_1F8000F2 + 70) < 171;
+        point++;
+        count += found;
+        obj->unkB0 |= found << idx;
+        if (++idx < 16) {
+            goto scan;
+        }
+    }
+    found = 0;
+    if (count) {
+        for (i = 0; i < 8; i++) {
+            idx = func_80022570() & 15;
+            if ((obj->unkB0 >> idx) & 1) {
+                *(s16 *)obj->padAE = idx;
+                found = 1;
+                break;
+            }
+        }
+        if (!found) {
+            for (i = 0; i < 16; i++) {
+                if ((obj->unkB0 >> i) & 1) {
+                    *(s16 *)obj->padAE = i;
+                    break;
+                }
+            }
+        }
+    } else {
+        *(s16 *)obj->padAE = 0;
+    }
+    point = D_80125918;
+    if (D_8009BCCA == 7) {
+        point = D_80125998;
+    }
+    point += *(s16 *)obj->padAE;
+    obj->x.h.i = obj->unk7C = point->x;
+    obj->unk7E = point->y;
+    *(s16 *)&obj->unkAC = point->unk4;
+    obj->unk5++;
+    x = point->x << 16;
+    y = point->y << 16;
+    for (found = 0; found < 2; found++) {
+        child = func_800183E4();
+        if (child != NULL) {
+            child->unk0 = 2;
+            child->unk2 = 0x25;
+            child->unk2E = found & 1;
+            child->x.w = x;
+            child->y.w = y;
+            child->z.w = 0;
+        }
+    }
+    func_80117664(point->x, point->y, 0);
+    func_8001FFE8(D_8009BCCA == 7 ? 245 : 233);
+}
