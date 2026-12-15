@@ -1858,7 +1858,7 @@ s32 func_80051604(Obj *a, Obj *b) {
     return x >= 0;
 }
 
-/* NONMATCHING: 35/133 words differ, GCC reuses the first Y sum across the upper-edge test and shifts register allocation. */
+/* NONMATCHING: 5/133 words differ, the upper-edge Y calculation swaps target Y and source height registers. */
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80051804);
 
 /* Separate side contacts and choose a horizontal impulse on upper-edge hits. */
@@ -2651,13 +2651,246 @@ s32 func_80055E0C(u8 *a, u8 *b) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80055ED4);
+/* Resolve a shallow side hit or place the source on the upper edge. */
+s32 func_80055ED4(Obj *a, Obj *b) {
+    s16 dx, dy, x, top;
+    s16 bx, ax, bw, aw;
+    s16 width, height, ah;
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8005606C);
+    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) >= 91) {
+        return 0;
+    }
+    dx = a->unk40->h.i - b->unk40->h.i;
+    aw = a->unk6E;
+    ax = a->unk6C;
+    bx = b->unk6C;
+    width = bx + (aw - ax);
+    bw = b->unk6E;
+    if ((u16)(dx + width) > bw + aw) {
+        return 0;
+    }
+    dy = a->y.h.i - b->y.h.i;
+    ah = a->unk72;
+    height = b->unk70 + (ah - a->unk70);
+    if ((u16)(dy + height) > ah + b->unk72) {
+        return 0;
+    }
+    x = width;
+    if (dx < 0) {
+        dx = -dx;
+        width = -width;
+    } else {
+        width = ax + (bw - bx);
+        x = width;
+    }
+    if ((u16)(x - dx) < 4) {
+        a->unk40->h.i = b->unk40->h.i + width;
+        a->unk9D = width < 0 ? 2 : 3;
+        return 2;
+    }
+    if (a->unk9C & 1) {
+        return 0;
+    }
+    top = b->y.h.i - (b->unk70 + (a->unk72 - a->unk70));
+    a->y.h.frac = 0;
+    a->unk69 = 1;
+    a->y.h.i = top;
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80056284);
+/* Prefer the upper edge for a shallow hit before checking the other sides. */
+s32 func_8005606C(Obj *a, Obj *b) {
+    s16 dx, dy, x, top;
+    s16 bx, ax, bw, aw;
+    s16 width, height, ah, sourceY, targetY;
+    u16 test;
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80056498);
+    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) >= 91) {
+        return 0;
+    }
+    dx = a->unk40->h.i - b->unk40->h.i;
+    aw = a->unk6E;
+    ax = a->unk6C;
+    bx = b->unk6C;
+    width = bx + (aw - ax);
+    bw = b->unk6E;
+    if ((u16)(dx + width) > bw + aw) {
+        return 0;
+    }
+    sourceY = a->y.h.i;
+    targetY = b->y.h.i;
+    dy = sourceY - targetY;
+    ah = a->unk72;
+    height = b->unk70 + (ah - a->unk70);
+    test = dy + height;
+    if (test > ah + b->unk72) {
+        return 0;
+    }
+    /* A signed halfword for the rise keeps this test separate from the overlap check. */
+    if ((u16)(height - (s16)-dy) < 12) {
+        a->y.h.i = targetY - height;
+        a->y.h.frac = 0;
+        a->unk69 = 1;
+        return 1;
+    }
+    x = width;
+    if (dx < 0) {
+        dx = -dx;
+        width = -width;
+    } else {
+        width = ax + (bw - bx);
+        x = width;
+    }
+    if ((u16)(x - dx) < 4) {
+        a->unk40->h.i = b->unk40->h.i + width;
+        a->unk9D = width < 0 ? 2 : 3;
+        return 2;
+    }
+    if (dy <= 0) {
+        if (a->unk9C & 1) {
+            return 0;
+        }
+        top = b->y.h.i - (b->unk70 + (a->unk72 - a->unk70));
+        a->y.h.frac = 0;
+        a->unk69 = 1;
+        a->y.h.i = top;
+        return 1;
+    }
+    if (a->unk1C == 2 && *(u16 *)&a->unk4 == 0x102) {
+        return 0;
+    }
+    a->y.h.i = b->y.h.i + (a->unk70 + (b->unk72 - b->unk70));
+    return 3;
+}
+
+/* Separate a hit along the axis with less overlap, subject to the source state. */
+s32 func_80056284(Obj *a, Obj *b) {
+    s16 dx, dy, x, y, top;
+    s16 bx, ax, bw, aw;
+    s16 width, height, ah;
+
+    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) >= 91) {
+        return 0;
+    }
+    dx = a->unk40->h.i - b->unk40->h.i;
+    aw = a->unk6E;
+    ax = a->unk6C;
+    bx = b->unk6C;
+    width = bx + (aw - ax);
+    bw = b->unk6E;
+    if ((u16)(dx + width) > bw + aw) {
+        return 0;
+    }
+    dy = a->y.h.i - b->y.h.i;
+    ah = a->unk72;
+    height = b->unk70 + (ah - a->unk70);
+    if ((u16)(dy + height) > ah + b->unk72) {
+        return 0;
+    }
+    x = width;
+    if (dx < 0) {
+        dx = -dx;
+        width = -width;
+    } else {
+        width = ax + (bw - bx);
+        x = width;
+    }
+    y = height;
+    if (dy < 0) {
+        dy = -dy;
+        height = -height;
+    } else {
+        height = a->unk70 + (b->unk72 - b->unk70);
+        y = height;
+    }
+    if (x - dx < y - dy) {
+        a->unk40->h.i = b->unk40->h.i + width;
+        a->unk9D = width < 0 ? 2 : 3;
+        return 2;
+    }
+    if (height <= 0) {
+        if (a->unk9C & 1) {
+            return 0;
+        }
+        top = b->y.h.i + height;
+        a->y.h.frac = 0;
+        a->unk69 = 1;
+        a->y.h.i = top;
+        return 1;
+    }
+    if (a->unk1C == 2 && *(u16 *)&a->unk4 == 0x102) {
+        return 0;
+    }
+    a->y.h.i = b->y.h.i + height;
+    return 3;
+}
+
+/* Apply a one-unit outward X step when placing the source on the upper edge. */
+s32 func_80056498(Obj *a, Obj *b) {
+    s16 dx, dy, x, y, top;
+    s16 bx, ax, bw, aw;
+    s16 width, height, ah;
+
+    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) >= 91) {
+        return 0;
+    }
+    dx = a->unk40->h.i - b->unk40->h.i;
+    aw = a->unk6E;
+    ax = a->unk6C;
+    bx = b->unk6C;
+    width = bx + (aw - ax);
+    bw = b->unk6E;
+    if ((u16)(dx + width) > bw + aw) {
+        return 0;
+    }
+    dy = a->y.h.i - b->y.h.i;
+    ah = a->unk72;
+    height = b->unk70 + (ah - a->unk70);
+    if ((u16)(dy + height) > ah + b->unk72) {
+        return 0;
+    }
+    x = width;
+    if (dx < 0) {
+        dx = -dx;
+        width = -width;
+    } else {
+        width = ax + (bw - bx);
+        x = width;
+    }
+    y = height;
+    if (dy < 0) {
+        dy = -dy;
+        height = -height;
+    } else {
+        height = a->unk70 + (b->unk72 - b->unk70);
+        y = height;
+    }
+    if (x - dx < y - dy) {
+        a->unk40->h.i = b->unk40->h.i + width;
+        a->unk9D = width < 0 ? 2 : 3;
+        return 2;
+    }
+    if (height <= 0) {
+        if (a->unk9C & 1) {
+            return 0;
+        }
+        if (width < 0) {
+            a->unk40->h.i--;
+        } else {
+            a->unk40->h.i++;
+        }
+        top = b->y.h.i + height;
+        a->y.h.frac = 0;
+        a->unk69 = 1;
+        a->y.h.i = top;
+        return 1;
+    }
+    if (a->unk1C == 2 && *(u16 *)&a->unk4 == 0x102) {
+        return 0;
+    }
+    a->y.h.i = b->y.h.i + height;
+    return 3;
+}
 
 /* Push-out variant of func_80051C98 where a's x extent is (0x6E - 0x6C) (like func_80056D24);
  * side stored in a+0x9D. Returns 2 on contact, 0 otherwise. */
@@ -2731,7 +2964,79 @@ s32 func_80056804(u8 *a, u8 *b) {
     return 3;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80056970);
+/* Transfer the source flag on shallow side hits and stop the scan on upper hits. */
+void func_80056970(Obj *a, Obj *b) {
+    s16 dx, dy, x, top;
+    s16 ax, aw, ah;
+    s16 width, height;
+
+    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) >= 91) {
+        return;
+    }
+    if (a->unk2E & 1) {
+        ax = a->unk6C;
+    } else {
+        ax = a->unk6E - a->unk6C;
+    }
+    width = b->unk6C + ax;
+    dx = a->unk40->h.i - b->unk40->h.i;
+    aw = a->unk6E;
+    if ((u16)(dx + width) > b->unk6E + aw) {
+        return;
+    }
+    dy = a->y.h.i - b->y.h.i;
+    ah = a->unk72;
+    height = b->unk70 + (ah - a->unk70);
+    if ((u16)(dy + height) > ah + b->unk72) {
+        return;
+    }
+    x = width;
+    if (dx < 0) {
+        dx = -dx;
+        width = -width;
+    } else {
+        if (a->unk2E & 1) {
+            ax = aw - a->unk6C;
+        } else {
+            ax = a->unk6C;
+        }
+        width = ax + (b->unk6E - b->unk6C);
+        x = width;
+    }
+    if ((u16)(x - dx) < 9) {
+        if (a->unk68) {
+            b->unk68 = a->unk68;
+            b->unk2E = a->unk2E & 1;
+            a->unk68 = 0;
+        }
+        a->unk40->h.i = b->unk40->h.i + width;
+        if (width < 0) {
+            a->unk9D = 2;
+        } else {
+            a->unk9D = 3;
+        }
+        return;
+    }
+    if (a->unk9C & 1) {
+        return;
+    }
+    top = b->y.h.i - (b->unk70 + (a->unk72 - a->unk70));
+    D_1F80019E = 0;
+    a->y.h.frac = 0;
+    a->unk69 = 1;
+    a->y.h.i = top;
+    if (a->unk1C == 2) {
+        switch (a->unk2) {
+        case 2:
+            b->unk69 = 2;
+            break;
+        case 0x22:
+            a->unk0 = 2;
+            a->unk5 = 5;
+            break;
+        }
+    }
+}
 
 /* If a is type 0x22/0x2C and overlaps b (using b sizes only), reset a state to 2 and increment b counter at +6. */
 void func_80056BBC(u8 *a, u8 *b) {
@@ -2800,7 +3105,6 @@ void func_80056D24(u8 *a, u8 *b) {
 }
 
 extern u8 D_8007EE64[];
-s32 func_80056498(Obj *, Obj *);
 void func_80120C78(Obj *, Obj *);
 void func_80120B3C(Obj *, Obj *);
 
@@ -2905,7 +3209,6 @@ void func_80057044(void) {
 }
 
 extern u8 D_8007EDFC[];
-void func_80056970(Obj *, Obj *);
 void func_80125E94(Obj *, Obj *);
 void func_80125FA4(Obj *, Obj *);
 void func_801260C0(Obj *, Obj *);
