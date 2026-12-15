@@ -28,6 +28,7 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_80127C00` | Spin a rising sprite while its sideways speed falls to zero, then expire it. | matched |
 | `func_80128C5C` | Start an area event and move the player along the X and Z axes. | matched |
 | `func_8011A1E4` | Map subtype 1, 2 or 5–9 to a child offset and call `func_8011A268`. | matched |
+| `func_8011A36C` | Place the object at the player's per-frame offset and angle; release it on listed events or when `D_8009C360` is clear. | matched |
 | `func_8011A6F8` | Copy the player position and set up velocity over 20 ticks. Division scheduling and stack frame still differ. | asm |
 | `func_8011AA0C` | Initialize a subtype sprite, run its state handlers and clear the event flag on release. | matched |
 | `func_8011AC30` | Animate a rotating sprite or place it on a circle around its parent. | matched |
@@ -87,6 +88,11 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_8011A268` | Spawn a child at the signed offset selected by the table index. | matched |
 | `func_801217F0` | Pick the next timed action based on camera range and the progress flag. | matched |
 | `func_8011907C` | Advance past completed path segments and calculate the active segment angles. | matched. Proposed name: `x09_PathAdvance`. |
+| `func_801155C8` | Area 0 update: wait for the flag, start the area, then run the subtype handler and the camera-position triggers. | matched |
+| `func_80115F20` | Set the camera offsets once, then rotate the view and set the camera translation (area 6). | matched |
+| `func_801168EC` | Link the child chain to this object, then update its motion and rotation while active. | matched |
+| `func_80117790` | Set up the digits of a popup number in a free display slot (same as x06 `func_801160A0`). Probably: a score popup. | matched |
+| `func_8011869C` | Switch between three poses as the linked object's mode changes, playing a cue every 240 ticks. | matched |
 | `func_80116120` | Select the object update for area 0, areas 1 through 5 or area 6. | matched |
 | `func_80116B48` | Accumulate rotation and reverse the acceleration at both velocity limits. | matched |
 | `func_801192AC` | Move the object and player along the path by mode, then turn the object and the `D_800A38B8` angles toward the path angles. | matched |

@@ -487,7 +487,88 @@ void func_800EAD70(s32 index) {
     func_800EB0DC(1, 1);
 }
 
-INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2_display", func_800EB0DC);
+/* Font glyph record: texture position, size and a flag for glyphs drawn
+   up and to the left of the pen without advancing it. */
+typedef struct {
+    u8 u, v, w, h, overlay;
+} DspGlyph;
+
+/* Draw the text string in D_800F5D48 at the given depth. Codes -7 to -1
+   are controls: -6 skips three halfwords, -3 starts a new line when
+   newline is set; other codes index the font. */
+void func_800EB0DC(s32 depth, s32 newline) {
+    DrawEnvBuf env;
+    u8 glyph[5];
+    CardSprite *sprite = CARD_SPRITE;
+    s16 *s;
+    s16 c;
+    u16 x, y;
+    DspGlyph *font;
+    u32 *prim;
+    u32 *ot;
+
+    GetDrawEnv(&env);
+    func_8004F24C((u16)env.tpage, depth);
+    s = D_800F5D48.data;
+    x = D_800F5D48.x;
+    y = D_800F5D48.y;
+    font = D_800F5D48.font;
+    while ((c = *s++) != -1) {
+        switch (c) {
+        case -7:
+        case -5:
+        case -1:
+            break;
+        case -6:
+            s += 3;
+            break;
+        case -3:
+            if (newline) {
+                y += 9;
+                x = D_800F5D48.x;
+            }
+            break;
+        default:
+            glyph[0] = font[c].u;
+            glyph[1] = font[c].v;
+            glyph[2] = font[c].w;
+            glyph[3] = font[c].h;
+            glyph[4] = font[c].overlay;
+            sprite->len = 4;
+            sprite->code = 0x64;
+            sprite->r = 128;
+            sprite->g = 128;
+            sprite->b = 128;
+            sprite->x = x;
+            if (glyph[4] == 0) {
+                if (glyph[2] >= 11) {
+                    sprite->y = y - 2;
+                } else {
+                    sprite->y = y;
+                }
+                sprite->u = glyph[0];
+                sprite->v = glyph[1];
+                x += glyph[2];
+            } else {
+                sprite->x = x - 11;
+                sprite->y = y - 10;
+                sprite->u = glyph[0];
+                sprite->v = glyph[1];
+            }
+            sprite->w = glyph[2];
+            sprite->h = glyph[3];
+            sprite->clut = D_800F5D48.clut;
+            prim = (u32 *)D_1F800164;
+            *(CardSprite *)prim = *sprite;
+            ot = (u32 *)D_1F8001E0;
+            ((CardSprite *)prim)->tag = ot[depth];
+            ot[depth] = (ot[depth] & 0xFF000000) | ((u32)prim & 0xFFFFFF);
+            D_1F800164 += sizeof(CardSprite);
+            break;
+        }
+    }
+    func_8004F24C(D_800F5D48.kind, depth);
+}
 
 /* NONMATCHING: label offset and digit loop registers differ, 204/329 words. */
 INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2_display", func_800EB358);

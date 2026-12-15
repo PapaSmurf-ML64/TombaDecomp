@@ -10,7 +10,7 @@ How the coordinator runs matching agents as local subagents, each in its own git
 |---|---|---|
 | `tools/worker_setup.sh` | worker, first thing | Links `expected/`, `tools/gcc`, `tools/maspsx` and `.venv` from the main checkout into the worktree, splits with splat, runs the full gate. `--no-build` skips the build. |
 | `tools/mk [TARGET...]` | everyone | Build queue: one full build at a time across all checkouts (lock in the common git dir), `-j8`. Default targets: `all overlays`. Use it instead of raw `make` for full builds. `tools/cctest.py` needs no lock. |
-| `tools/land.sh [--dry-run] [--close N]... BRANCH_OR_SHA...` | coordinator | Cherry-picks onto `master` in a private worktree; checks the allowlist, no inline asm, original-binary checksums, a clean fresh split and that no matched function went back to `INCLUDE_ASM`; runs the gate through `tools/mk`; regenerates the README block; fast-forwards `master`; closes the named lock issues. Never pushes. `--dry-run` verifies without touching `master`. |
+| `tools/land.sh [--dry-run] [--close N]... BRANCH_OR_SHA...` | coordinator | Cherry-picks onto `master` in a private worktree; checks the allowlist, no inline asm, original-binary checksums, a clean fresh split and that no matched function went back to `INCLUDE_ASM`; runs the gate through `tools/mk`; regenerates the README block into the last landed commit; fast-forwards `master`; closes the named lock issues. Never pushes. `--dry-run` verifies without touching `master`. |
 
 The main checkout must be set up first (README, "Setup"); worktrees borrow its local-only inputs read-only.
 
@@ -70,6 +70,7 @@ every lock closed with its exact state, and your final report sent.
 * **Progress message** after each committed unit: the full 40-character SHA read from `git rev-parse HEAD` (never typed from memory), the lock issue number, and functions matched as N/M, plus `tools/mk` result.
 * **Final report**: MATCHING.md section 7, plus the full SHA of your last commit and the state of every lock you held. Words only, never bytes or disassembly.
 * When told your work landed, rebase on it: `git rebase master`.
+* After a rebase that brings in changed splat configs (`scus_942.36.yaml`, `overlays/*.yaml`, `overlays/*_syms.txt`, `symbol_addrs.txt`), run `tools/worker_setup.sh --no-build` before your next `tools/mk`: your worktree's split is stale and that overlay won't build. To check: `git diff --name-only ORIG_HEAD HEAD -- '*.yaml' '*_syms.txt' symbol_addrs.txt`.
 
 ## Landing (coordinator)
 

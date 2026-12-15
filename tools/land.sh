@@ -20,7 +20,8 @@
 # 4. Lost-match check: refuses if any function that was C at HEAD is back to
 #    INCLUDE_ASM (the checksums alone can't see that).
 # 5. Runs the full gate (make, make overlays) through the build queue.
-# 6. Regenerates the README progress block (separate commit if it changed),
+# 6. Regenerates the README progress block and folds it into the last
+#    landed commit (no separate progress commit),
 #    then `git merge --ff-only` in the main checkout.
 #
 # The last line is "LANDED <sha>" (or "VERIFIED <sha>" for --dry-run; exit 0) or "NOT LANDED: <reason>" (exit 1).
@@ -115,9 +116,9 @@ ok=$(grep -c ': OK$' "$TMP.build.log"); rm -f "$TMP.build.log"
 
 python3 tools/update_readme.py >/dev/null
 if ! git diff --quiet -- README.md; then
-    git commit --quiet -m "Update README progress
-
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" -- README.md || fail "could not commit the README update"
+    # Fold the refreshed block into the last landed commit: it is a fresh
+    # cherry-pick that nothing has published yet.
+    git commit --quiet --amend --no-edit -- README.md || fail "could not add the README update"
 fi
 landed=$(git rev-parse HEAD)
 if ((dry)); then echo "VERIFIED $landed (dry run: master unchanged)"; exit 0; fi
