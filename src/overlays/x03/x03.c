@@ -202,9 +202,81 @@ void func_8011A318(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011A408);
+/* Trigger a diminishing rotation on contact and reset after the final swing. */
+void func_8011A408(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        obj->unk5++;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        /* fall through */
+    case 1:
+        if (obj->unk68) {
+            obj->unk80 = 0x800;
+            obj->unk74 = 0x800;
+            obj->unk7C = -0x200;
+            obj->unk20 = 4;
+            obj->unk5++;
+        }
+        break;
+    case 2:
+        if (obj->unk68) {
+            if (obj->unk20 < 2) {
+                obj->unk5 = 0;
+            }
+            break;
+        }
+        if (obj->unk2E & 1) {
+            obj->unk8C += obj->unk80 >> 4;
+        } else {
+            obj->unk8C -= obj->unk80 >> 4;
+        }
+        obj->unk8C &= 0xFFF;
+        obj->unk80 += obj->unk7C;
+        if (obj->unk80 == obj->unk74) {
+            if (--obj->unk20 == 0) {
+                obj->unk5++;
+            } else {
+                obj->unk7C *= -1;
+                obj->unk80 -= 0x100;
+                obj->unk7C += 0x40;
+                obj->unk74 = obj->unk80;
+            }
+        } else if (obj->unk80 == -obj->unk74) {
+            obj->unk7C *= -1;
+        }
+        break;
+    case 3:
+        obj->unk5 = 0;
+        obj->unk8C = 0;
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011A5C0);
+/* Set the bounds and update the swing before clearing the contact flag. */
+void func_8011A5C0(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unk6C = 13;
+        obj->unk6E = 28;
+        obj->unk70 = 0;
+        obj->unk72 = 46;
+        obj->unk68 = 0;
+        break;
+    case 1:
+        func_80022E44(obj);
+        func_8011A408(obj);
+        obj->unk68 = 0;
+        break;
+    case 2:
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011A674);
 
@@ -234,7 +306,22 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011C174);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011C3CC);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011C648);
+/* Check player overlap while the event is active and the player can interact. */
+s32 func_8011C648(Obj *obj) {
+    if (!D_8009BCA2) {
+        return 0;
+    }
+    if ((D_8009BCA7 | D_8009BCA8) != 0 || D_800A5398.unk0 == 2) {
+        return 0;
+    }
+    if ((u16)(D_800A53DC[1] - obj->unk44->h.i + 45) >= 91) {
+        return 0;
+    }
+    if ((u16)((D_800A53D8[1] - obj->unk40->h.i) + (obj->unk6C + D_800A5404)) <= obj->unk6E + D_800A5406) {
+        return (u16)((D_800A53AE - obj->y.h.i) + (D_800A5408 + obj->unk70)) <= D_800A540A + obj->unk72;
+    }
+    return 0;
+}
 
 extern u8 D_8009BCA6, D_8009C276;
 
@@ -1881,7 +1968,7 @@ void func_80132A50(void) {
 extern u8 D_8009C1B6;
 
 /* Advance the event when the player reaches the trigger position. */
-void func_80132A58(Obj *obj) {
+inline void func_80132A58(Obj *obj) {
     s32 enabled = D_800A543A;
 
     if (enabled == 1 && (u32)((u16)D_800A53D8[1] - 0xC8E) < 40 && D_800A53AE == -1979) {
@@ -1902,16 +1989,85 @@ void func_80132A58(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80132B04);
+/* Set the player state and shared flags for event 0xAA. */
+static inline void beginEventAA(void) {
+    D_800A539C = 5;
+    D_800A539D = 100;
+    D_800A539E = 0;
+    D_8009BCA7 = 1;
+    D_8009BCAA = 1;
+    D_8009BCA6 = 1;
+}
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80132C88);
+/* Start or finish event 0xAA and restore the player state after 200 ticks. */
+void func_80132B04(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        beginEventAA();
+        func_8001E220(0xAA, 0, 0);
+        obj->unk8 = 200;
+        obj->unk6++;
+        break;
+    case 1:
+        if (--obj->unk8 <= 0) {
+            obj->unk6 = 15;
+        }
+        break;
+    case 2:
+        beginEventAA();
+        func_8001E31C(0xAA, 0);
+        obj->unk8 = 200;
+        obj->unk6 = 1;
+        break;
+    case 15:
+        D_800A539C = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        D_8009BCA7 = 0;
+        D_8009BCAA = 0;
+        D_8009BCA6 = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+}
+
+/* Check the trigger position or run the active event timer. */
+inline void func_80132C88(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        func_80132A58(obj);
+        break;
+    case 1:
+        func_80132B04(obj);
+        break;
+    }
+}
 
 /* Set the object state to 3. */
 void func_80132D70(Obj *obj) {
     obj->unk4 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80132D7C);
+/* Update event 0xAA while enabled and release the task when finished. */
+void func_80132D7C(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        break;
+    case 1:
+        if (D_8009BCA2) {
+            func_80132C88(obj);
+        }
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
 
 /* Return immediately. */
 void func_80132EE4(void) {
@@ -1920,7 +2076,7 @@ void func_80132EE4(void) {
 extern u8 D_8009C1B7, D_8009C44E;
 
 /* Advance the substates when both progress conditions hold. */
-void func_80132EEC(Obj *obj) {
+inline void func_80132EEC(Obj *obj) {
     if (D_8009C1B7 != 0xFF && D_8009C44E >= 5) {
         obj->unk5 = 1;
         obj->unk6 = 2;
@@ -1928,7 +2084,7 @@ void func_80132EEC(Obj *obj) {
 }
 
 /* Run the event countdown and clear its flags when the task ends. */
-void func_80132F2C(Obj *obj) {
+inline void func_80132F2C(Obj *obj) {
     u8 active;
 
     switch (obj->unk6) {
@@ -1958,14 +2114,23 @@ void func_80132F2C(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80133004);
+/* Check the progress conditions or run the countdown for event 0xAB. */
+void func_80133004(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        func_80132EEC(obj);
+        break;
+    case 1:
+        func_80132F2C(obj);
+        break;
+    }
+}
 
 /* Set the object state to 3. */
 void func_80133138(Obj *obj) {
     obj->unk4 = 3;
 }
 
-void func_80133004(Obj *obj);
 
 /* Start the task, update while the event flag is set, or finish and release it. */
 void func_80133144(Obj *obj) {
@@ -2135,7 +2300,22 @@ void func_80133980(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80133A18);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80133FD4);
+void func_80133A18(Obj *obj);
+
+/* Start the active substate when progress permits and update it thereafter. */
+inline void func_80133FD4(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        if (D_8009C113 == 1 && !D_8009C335) {
+            obj->unk5 = 1;
+            obj->unk6 = 0;
+        }
+        break;
+    case 1:
+        func_80133A18(obj);
+        break;
+    }
+}
 
 extern SBoxAttr D_80135490[];
 
@@ -2159,8 +2339,6 @@ void func_80134048(Obj *obj) {
     obj->unk4++;
 }
 
-void func_80133A18(Obj *obj);
-
 /* Initialize the actor, start its active substate when progress permits, or finish and release it. */
 void func_801341B0(Obj *obj) {
     switch (obj->unk4) {
@@ -2169,17 +2347,7 @@ void func_801341B0(Obj *obj) {
         break;
     case 1:
         func_80022E44(obj);
-        switch (obj->unk5) {
-        case 0:
-            if (D_8009C113 == 1 && !D_8009C335) {
-                obj->unk5 = 1;
-                obj->unk6 = 0;
-            }
-            break;
-        case 1:
-            func_80133A18(obj);
-            break;
-        }
+        func_80133FD4(obj);
         break;
     case 2:
         obj->unk4++;
