@@ -1,11 +1,157 @@
 #include "common.h"
 #include "agentS_obj.h"
 
+/* NONMATCHING: 7/168 words differ in scheduling the phase 8 effect call. */
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8012C330", func_8012C330);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8012C330", func_8012C5D0);
+extern u8 D_8009C1B9;
+extern u8 D_8009C26B;
+extern void *D_80138D70;
+extern void *volatile D_80138D7C;
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8012C330", func_8012C868);
+void func_8012BCCC(Obj *);
+void func_8012C110(Obj *);
+void func_8012BF60(Obj *);
+void func_8012C330(Obj *);
+
+static inline void updateEffect(Obj *obj) {
+    SPos pos = *(SPos *)&obj->x;
+
+    switch (obj->unk6) {
+    case 0:
+        func_80022474(obj);
+        *(s16 *)&obj->unkAC = 5;
+        obj->unk6++;
+        obj->unk24 = D_80138D70;
+        func_800229FC(obj);
+        D_8009C26B = 2;
+        obj->unk90 = func_800307AC(6, 4, &pos);
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk6 = 1;
+            obj->unk68 = 1;
+            obj->unk5++;
+        }
+        break;
+    }
+}
+
+/* Initialize the actor and dispatch its current event phase. */
+void func_8012C5D0(Obj *obj) {
+    /* Preserve initialization order across the scratchpad model read. */
+    volatile Obj *init = obj;
+    s32 model;
+
+    switch (obj->unk4) {
+    case 0:
+        if (D_8009C1B9 == 0xFF) {
+            obj->unk4 = 3;
+            break;
+        }
+        init->unk0 = 2;
+        init->unk6C = 10;
+        init->unk6E = 20;
+        init->unk70 = 16;
+        init->unk72 = 32;
+        init->unk2E = 1;
+        model = D_1F8002D0;
+        init->unk1E = 1;
+        init->unkF = -9;
+        init->unkD = 0;
+        init->unk22 = 0;
+        init->unk6A = 0;
+        init->unkA = 0;
+        init->unk69 = 0;
+        init->unk68 = 0;
+        init->unk8C = 0;
+        *(volatile s16 *)&init->unkAC = 8;
+        init->unk3C = model;
+        obj->unk24 = D_80138D7C;
+        func_800229FC(obj);
+        obj->unk4++;
+        obj->unk5 = D_8009C26B;
+        if (obj->unk5 == 2) {
+            obj->x.h.i = 2114;
+            obj->y.h.i = -910;
+        }
+        break;
+    case 1:
+        func_80022E44(obj);
+        switch (obj->unk5) {
+        case 0:
+            func_8012BCCC(obj);
+            break;
+        case 1:
+            updateEffect(obj);
+            break;
+        case 2:
+            func_8012C110(obj);
+            break;
+        case 3:
+            func_8012C330(obj);
+            break;
+        case 4:
+            func_8012BF60(obj);
+            break;
+        }
+        break;
+    case 2:
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
+
+/* Check the facing-dependent horizontal limit, inset at high positions. */
+static inline s32 outsideBounds(Obj *obj) {
+    if (obj->unk2E & 1) {
+        if (obj->x.h.i < (s16)obj->unkB6) {
+            return 1;
+        }
+    } else if (obj->y.h.i < -1130) {
+        if (obj->x.h.i > obj->unkB8 - 20) {
+            return 1;
+        }
+    } else if (obj->x.h.i > obj->unkB8) {
+        return 1;
+    }
+    return 0;
+}
+
+/* Test the vertical probes and the horizontal movement limits. */
+s32 func_8012C868(Obj *obj) {
+    u32 hit;
+
+    switch (obj->unk7C & 7) {
+    case 1:
+    case 3:
+        /* Test only the low half of the probe result without sign extension. */
+        hit = (u32)func_80043D2C((u8 *)obj, obj->unk40->h.i, (s16)(obj->y.h.i - 16)) << 16;
+        break;
+    case 5:
+    case 7:
+        if (obj->unk69 == 1) {
+            obj->unk69 = 0;
+            hit = 1;
+        } else if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16)) {
+            obj->unk69 = 0;
+            hit = 1;
+        } else {
+            hit = 0;
+        }
+        break;
+    default:
+        goto bounds;
+    }
+    if (hit) {
+        return 1;
+    }
+bounds:
+    return outsideBounds(obj);
+}
 
 /* Test facing and probe ahead at the current height and four units above. */
 s32 func_8012C9BC(Obj *obj) {
@@ -36,7 +182,63 @@ s32 func_8012C9BC(Obj *obj) {
     return 1;
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8012C330", func_8012CA90);
+extern u16 D_80135170[];
+
+static inline s32 nearCamera(Obj *obj) {
+    if ((u16)(obj->x.h.i - D_1F800176 + 100) > 520) {
+        return 0;
+    }
+    return (u16)(D_1F800186 - obj->y.h.i + 128) <= 480;
+}
+
+/* Start a random delay near the camera, then select bounds and spawn an effect. */
+void func_8012CA90(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        if (((D_1F8001F8 + D_1F800198) & 3) == 0) {
+            if (nearCamera(obj)) {
+                obj->unk20 = D_80135170[func_80022570() & 15];
+                obj->unk6++;
+            }
+        }
+        break;
+    case 1:
+        if (--obj->unk20 == -1) {
+            u8 subtype = func_80022570() & 1;
+
+            obj->unk3 = subtype;
+            if (subtype == 0) {
+                obj->unk6C = 8;
+                obj->unk6E = 16;
+                obj->unk70 = 8;
+                obj->unk72 = 16;
+            } else {
+                obj->unk6C = 12;
+                obj->unk6E = 28;
+                obj->unk70 = 12;
+                obj->unk72 = 24;
+            }
+            obj->unk20 = 28;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            obj->unk7 = 0;
+            obj->unk24 = 0;
+            obj->unk4++;
+            if (func_80022FD8(obj->x.h.i, obj->y.h.i)) {
+                Obj *effect = func_800183E4();
+
+                if (effect) {
+                    effect->unk0 = 2;
+                    effect->unk2 = 0x43;
+                    effect->x.h.i = obj->x.h.i;
+                    effect->y.h.i = obj->y.h.i + 16;
+                    effect->z.h.i = obj->z.h.i;
+                }
+            }
+        }
+        break;
+    }
+}
 
 extern void *D_80139ABC;
 extern u16 D_80135190[];
@@ -83,7 +285,61 @@ void func_8012CC64(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8012C330", func_8012CDB8);
+/* Patrol with vertical oscillation, then spawn an effect and reset the bounds. */
+void func_8012CDB8(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        if (obj->unkB4) {
+            obj->unk6 = 1;
+        } else {
+            obj->unk6 = 2;
+        }
+        break;
+    case 1:
+        if (--obj->unk20 == -1) {
+            obj->unk6 = 3;
+            obj->unk0 = 3;
+        }
+        /* fall through */
+    case 2:
+        if (obj->unk2E) {
+            obj->x.h.i -= 2;
+        } else {
+            obj->x.h.i += 2;
+        }
+        obj->unkA7 += 2;
+        obj->y.w += (s16)((u16)D_8007D988[obj->unkA7] * 4);
+        func_80022A50(obj);
+        if (func_8012C9BC(obj) || outsideBounds(obj)) {
+            obj->unk2E = 1 - obj->unk2E;
+        }
+        break;
+    case 3:
+        if (obj->unk1) {
+            Obj *effect = func_800183E4();
+
+            if (effect) {
+                effect->unk0 = 2;
+                effect->unk2 = 0x43;
+                effect->x.h.i = obj->x.h.i;
+                effect->y.h.i = obj->y.h.i + 16;
+                effect->z.h.i = obj->z.h.i;
+            }
+        }
+        obj->unk20 = 28;
+        obj->unk3 = 1;
+        obj->unk6C = 12;
+        obj->unk6E = 28;
+        obj->unk70 = 12;
+        obj->unk24 = 0;
+        obj->unk72 = 24;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        obj->unk7 = 0;
+        obj->unk7C = obj->unk2E;
+        break;
+    }
+}
 
 extern void *D_80139A50[];
 

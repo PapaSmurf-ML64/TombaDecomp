@@ -6,6 +6,10 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_8012C5D0` | Initialize the actor and dispatch the current event phase. |
+| `func_8012C868` | Test vertical probes and horizontal movement limits. |
+| `func_8012CA90` | Choose a random delay near the camera and set the subtype bounds. |
+| `func_8012CDB8` | Patrol with vertical oscillation, spawn an effect and reset the bounds. |
 | `func_8012E584` | Start the falling animation and change the player mode on the second step. |
 | `func_8012E700` | Choose the subtype animation, accelerate vertically and spin according to facing. |
 | `func_8012ECF0` | Move a sprite relative to its parent using angular offsets and a subtype speed. |
