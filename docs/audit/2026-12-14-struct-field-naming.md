@@ -17,7 +17,8 @@ Field renames don't change generated code, but the whole tree has to build after
 | 0x08 | unk8 | `timer8` | probably | Timer, but items use it as a CLUT. A union may fit better than one name. |
 | 0x0C | unkC | `variant` | certain | "variant / slot index"; spawners store the variant here. |
 | 0x0F | unkF | `depth` | probably | Draw priority / depth offset; spawners set it "one depth layer in front". |
-| 0x1C | unk1C | `kind` | probably | Actor allocation stores its type argument here (main_80016A18 page, `func_800182C8`). Check that it doesn't duplicate 0x02. |
+| 0x01 | unk1 | `drawQueued` | probably | Cleared, then set to 1 when the visibility check queues the object (main_80022C08). Added in re-review. |
+| 0x1C | unk1C | `drawList` | probably | Low 7 bits pick the queue the visibility check pushes the object onto. Actor allocation stores its type argument here. Revised in re-review: was `kind`. |
 | 0x20 | unk20 | `timer` | certain | Commented timer; also the animation reload count (`func_80022A18`). |
 | 0x24 | unk24 | `anim` | probably | Current animation / script pointer. Player code also treats +0x24 as a speed (`func_8002AF44`), so the player view may need a union. |
 | 0x2E | unk2E | `dirFlags` | certain | Flags with bit 0 = facing; set from the pad as direction flags. |
@@ -36,7 +37,7 @@ Field renames don't change generated code, but the whole tree has to build after
 | 0x80 | unk80 | `velX` | certain | |
 | 0x82 | unk82 | `velY` | certain | |
 | 0x8C | unk8C | `rot` | certain | Rotation. |
-| 0x90 | unk90 | `parent` | certain | |
+| 0x90 | unk90 | `parent` | certain | Score displays (x06, x17) reuse 0x90 as a motion pointer through the `ScoreDisplay` union view, which is fine. |
 | 0x94 | unk94 | `child` | certain | |
 | 0x98 | unk98 | `health` | probably | `D_800A5430` is commented player health (player + 0x98); a script op clamps it to the game-state maximum. |
 | 0xB4 | unkB4 | `animSelect` | certain | Variant / animation selector. |
@@ -90,7 +91,7 @@ Field renames don't change generated code, but the whole tree has to build after
 | `ItemDesc` | unkC | `box[4]` | certain | Copied to `Obj` 0x6C..0x72, the collision box. |
 | `SBoxAttr` (`agentS_obj.h`) | unk1E | `attr1E` | — | Copied to `Obj.unk1E`; meaning unknown, so leave it until that field is named. |
 | `SAnimSet` (`agentS_obj.h`) | unk4, unk8 | — | — | No documented meaning; leave. |
-| `S16Pair` (`agentC_script.h`) | unk0, unk2 | `x`, `y` | probably | Passed as a packed point to `func_8002331C`. `SVec2` in common.h already has this shape: consider merging the two (rule 5). |
+| `S16Pair` (`agentC_script.h`) | unk0, unk2 | `x`, `y` | probably | Passed as a packed point to `func_8002331C`. `SVec2` in common.h already has this shape, and `Pair16` (globals.h, added since) is a third copy: consider merging them (rule 5). |
 | `SpawnRecord` (`obj.h`) | unk06..unk1A | — | — | No documented meaning; leave. |
 
 ## Not proposed

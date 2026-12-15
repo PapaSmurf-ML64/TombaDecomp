@@ -143,7 +143,7 @@ From the source comments; not yet described in the sections above.
 | `func_80111BB4` | Clear state, y velocity and 0x84-0x8C. Proposed name: `common_ClearStateAndVelY`. |
 | `func_80111BCC` | Set state 2, clear y velocity and 0x84-0x8C. |
 | `func_80111BE8` | Probably: init a child object from its parent (0x90): state 2, copy parent x/y into 0xB4/0xB6. |
-| `func_80111C48` | Thin wrapper around func_80022E44. Proposed name: `common_AnimUpdate`. |
+| `func_80111C48` | Thin wrapper around func_80022E44. Proposed name: `common_QueueDrawIfVisible`. |
 | `func_80111C68` | Probably: rise 4 px per frame until func_800436CC reports ground; then take angle from D_1F80027E. |
 | `func_80111F30` | Probably: call func_80116814 unless in area 0x21 with BCA2 == 1. |
 | `func_80112AA4` | Probably: select animation 0x74 from the per-type table and start it with 0x76. |
