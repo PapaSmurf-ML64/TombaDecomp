@@ -131,14 +131,27 @@ returns the player to state 1 and clears the task's step and sub-state.
   in `func_800EA610` and `func_800EA9B8` as an internal label in
   `func_800EA898`. Both enclosing routines remain in assembly.
 - Everything with jump tables / large bodies: not attempted yet.
-- Look-alikes in the info overlay (same code apart from addresses, so the
-  info C is a starting point):
-  - `func_800EBA58` and info `func_800EA3A4` (matched): the two-part map
-    marker sprite.
+- Look-alikes in the info and info3 overlays (same code apart from
+  addresses, so their C is a starting point):
+  - Matched from info3: `func_800E8A30` (`func_800E8758`), `func_800E8FC4`
+    (`func_800E8560`, case 3 differs), `func_800E91CC` (`func_800E8A20`),
+    `func_800E9490` (`func_800E8758` run only when the animation id
+    changes), `func_800EA610` (`func_800E9708`), `func_800EA898`
+    (`func_800E9ED0`) and `func_800F3F70` (`func_800ECE6C`, two more empty
+    cases).
+  - Matched from info: `func_800E8CF8` (a `func_800E79A4` variant) and
+    `func_800EBA58` (`func_800EA3A4`, the two-part map marker sprite).
   - `func_800EBE5C` and info `func_800EA7A8`: the map texture layer copy.
-    The info C matches in `cctest.py` but waits on an info file split.
-  - `func_800ED18C` and info `func_800EBAA8` are close (27 lines differ in
-    the asm).
+    The info C matches in `cctest.py`, but its jump table needs the file to
+    be split at `func_800EBE5C`.
+  - `func_800ED18C` and info `func_800EBAA8`: only register allocation
+    differs.
+  - `func_800EA1F0` is close to info3 `func_800E9990`. A `while` rectangle
+    search gives a 0x30 frame instead of 0x20. A `goto` loop with the
+    player x and the y pointer loaded before it fixes the frame, but 27
+    words of loop scheduling and registers still differ.
+  - `func_800EAA5C` is the same as info3 `func_800EA094`, which is
+    handwritten GTE code.
 
 ## Matching notes
 - Neighbouring game-state/player globals must be struct fields
