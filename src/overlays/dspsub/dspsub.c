@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "agentS_obj.h"
 #include "dspsub_ctx.h"
 #include "dspsub_settings.h"
 
@@ -22,6 +23,13 @@ typedef struct {
     void *entry;
     void *font;
 } DDraw;
+
+typedef struct {
+    s16 x, y, page, index;
+} DPosition;
+
+void func_800EA5F4(s32 layer);
+void func_800EA7E8(s32 layer);
 
 extern DDraw D_8011030C;
 extern void *D_80108374[];
@@ -75,7 +83,8 @@ void func_800E8E10(D3Ctx *ctx) {
 }
 
 typedef struct {
-    u32 tag;
+    u32 addr : 24;
+    u32 len : 8;
     u8 r, g, b, code;
     s16 x, y;
     u8 u, v;
@@ -128,24 +137,229 @@ void func_800E9004(u8 *ctx, s16 x, s16 y) {
     func_8004F24C(21, 1);
 }
 
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800E91F0);
+extern void *D_800FD97C[];
+extern DPosition D_8010841C[], D_80108464[], D_80108494[], D_801084C4[];
+extern s16 D_801084D4[][12];
+
+/* Draw menu frames. The caller must supply mode 0 through 3 or 7. */
+void func_800E91F0(D3Ctx *ctx) {
+    DPosition *p;
+    s16 frame;
+
+    switch (ctx->unk12) {
+    case 0:
+    case 1:
+    case 2:
+        p = D_8010841C;
+        break;
+    case 3:
+        p = D_80108494;
+        break;
+    case 7:
+        p = D_80108464;
+        break;
+    }
+    while (p->x != -1) {
+        D_8011030C.x = p->x;
+        D_8011030C.y = p->y;
+        D_8011030C.page = ctx->unk10 + p->page;
+        frame = D_801084D4[ctx->unk12][p->index];
+        if (frame != -1) {
+            if (p->index < 4) {
+                if (p->index == ctx->unk16) {
+                    D_8011030C.clut = 0xF912;
+                    D_8011030C.frame = ((void **)ctx->unk48[0])[7];
+                    func_800EA5F4(2);
+                    D_8011030C.clut = 0x7BD2;
+                } else {
+                    D_8011030C.clut = 0x7912;
+                }
+            } else if (p->index == ctx->unk16) {
+                D_8011030C.clut = 0x7F52;
+            } else if ((p->index == 4 && ctx->unk12 == 1) ||
+                       (p->index == 5 && ctx->unk12 == 2) ||
+                       (p->index == 6 && ctx->unk12 == 0) ||
+                       (p->index == 7 && ctx->unk12 == 3) ||
+                       (p->index == 4 && ctx->unk12 == 7)) {
+                D_8011030C.clut = 0x7F92;
+            } else {
+                D_8011030C.clut = 0x7852;
+            }
+            if (p->x == -2) {
+                p = D_801084C4;
+                D_8011030C.x = p->x;
+                D_8011030C.y = p->y;
+                D_8011030C.page = ctx->unk10 + p->page;
+                D_8011030C.frame = D_800FD97C[0];
+                func_800EA7E8(1);
+                p++;
+                D_8011030C.x = p->x;
+                D_8011030C.y = p->y;
+                D_8011030C.page = ctx->unk10 + p->page;
+                D_8011030C.frame = D_800FD97C[1];
+                func_800EA7E8(1);
+            } else {
+                D_8011030C.frame = ((void **)ctx->unk48[0])[frame];
+                func_800EA5F4(1);
+            }
+        }
+        p++;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800E94B8);
 
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800E96A8);
+extern void *D_8011031C; /* D_8011030C.entry, stored independently of the font. */
+extern DPosition D_801075A8[];
+extern u8 D_801074A8[];
+extern void *D_80108594[], *D_801088A0;
 
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800E9900);
+/* Draw a page of entries and highlight the selected row with a green tile. */
+void func_800E96A8(D3Ctx *ctx) {
+    DPosition *p = D_801075A8;
+    STile *tile = SCR;
+    STile *prim;
+    s16 index;
+    void *entry;
+
+    for (; p->x != -1; p++) {
+        D_8011030C.x = p->x + 20;
+        D_8011030C.y = p->y - 8;
+        D_8011030C.page = ctx->unk10;
+        index = D_801074A8[ctx->pad14 * 8 + p->index] - 1;
+        if (!D_8009C10C[index] || D_8009C10C[index] == 255) {
+            D_8011030C.clut = 0x7C15;
+        } else {
+            D_8011030C.clut = 0x7C55;
+        }
+        entry = D_8009C10C[index] ? D_80108594[index] : D_801088A0;
+        D_8011031C = entry;
+        D_8011030C.font = D_800FEE44;
+        func_800EAF70(5, 1);
+        if (ctx->unk1E == ctx->pad14 * 8 + p->index) {
+            tile->len = 3;
+            tile->code = 0x60;
+            tile->r0 = 0;
+            tile->g0 = 255;
+            tile->b0 = 0;
+            tile->w = 240;
+            tile->h = 18;
+            tile->code |= 2;
+            tile->x0 = D_8011030C.x - 32;
+            tile->y0 = D_8011030C.y - 1;
+            prim = (STile *)D_1F800164;
+            *prim = *tile;
+            prim->addr = ((STile *)(D_1F8001E0 + 24))->addr;
+            ((STile *)(D_1F8001E0 + 24))->addr = (u32)prim;
+            D_1F800164 += sizeof(*prim);
+        }
+    }
+}
+
+/* Use the individual draw fields to keep the stores in the original order. */
+extern s16 D_8011030E, D_80110310, D_80110312;
+extern void *D_80110314;
+
+static inline void drawTotal(D3Ctx *ctx, s32 count, s32 x) {
+    s32 i;
+    s16 y = 200;
+    struct { s16 y, page, clut; } *row;
+    u8 digits[3], *d;
+    /* Keep the tens digit live until after storing the units. */
+    s16 tens;
+    digits[0] = count / 100 % 10;
+    tens = count / 10 % 10;
+    digits[2] = count % 10;
+    digits[1] = tens;
+    d = digits;
+    i = 0;
+    row = (void *)&D_8011030C.y;
+    for (; i < 3; i++) {
+        D_8011030C.x = x + i * 10;
+        row->y = y;
+        D_80110310 = ctx->unk10;
+        row->clut = 0x7C15;
+        D_80110314 = ((void **)ctx->unk48[5])[*d++];
+        func_800EA5F4(1);
+    }
+}
+
+/* Count full and nonempty entries, excluding index 18. */
+void func_800E9900(D3Ctx *ctx) {
+    s32 i, count;
+
+    count = 0;
+    for (i = 0; i < 256; i++) {
+        if (i != 18 && D_8009C10C[i] == 255) {
+            count++;
+        }
+    }
+    drawTotal(ctx, count, 8);
+    D_8011030C.x = 32;
+    D_8011030E = 200;
+    /* Read the raw halfword after writing the separator position. */
+    D_80110310 = *(u16 *)&ctx->unk10;
+    D_80110312 = 0x7C15;
+    D_80110314 = (*(void ***)&ctx->unk48[4])[24];
+    func_800EA5F4(1);
+
+    count = 0;
+    for (i = 0; i < 256; i++) {
+        if (i != 18 && D_8009C10C[i]) {
+            count++;
+        }
+    }
+    drawTotal(ctx, count, 40);
+}
+
 
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800E9C0C);
 
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800E9FA8);
+extern DPosition D_801075F0[];
+extern u8 D_80109298[], D_801088A4[], D_80108CC8[];
+extern void *D_8010896C[];
 
-typedef struct {
-    s16 x, y, page, index;
-} DPosition;
+/* Draw item names and append counts for entries whose high flag is set. */
+void func_800E9FA8(D3Ctx *ctx) {
+    /* Bind the record pointer so GCC does not split the sentinel and position reads across two registers. */
+    register DPosition *p __asm__("s3") = D_801075F0;
+    s32 index, count;
+
+    for (; p->x != -1; p++) {
+        D_8011030C.x = p->x + 24;
+        D_8011030C.y = p->y;
+        D_8011030C.page = ctx->unk10;
+        index = ctx->pad14 * 8 + p->index;
+        if (index < D_8009C60C) {
+            D_8011030C.entry = D_8010896C[D_801088A4[D_80109298[index]]];
+            D_8011030C.font = D_800FEE44;
+            if (index == ctx->unk1E) {
+                D_8011030C.clut = 0x7C15;
+            } else {
+                D_8011030C.clut = (((D_80108CC8[D_80109298[index]] & 0x7F) + 496) << 6) | 0x15;
+            }
+            func_800EAF70(5, 1);
+            count = D_8009C40C[D_80109298[index]];
+            if (D_80108CC8[D_80109298[index]] & 0x80) {
+                D_8011030C.x += 176;
+                D_8011030C.y += 16;
+                D_8011030C.page = ctx->unk10;
+                D_8011030C.frame = ((void **)ctx->unk48[5])[10];
+                func_800EA5F4(1);
+                D_8011030C.x += 10;
+                if (count >= 10) {
+                    D_8011030C.frame = ((void **)ctx->unk48[5])[count / 10 % 10];
+                    func_800EA5F4(1);
+                }
+                D_8011030C.x += 10;
+                D_8011030C.frame = ((void **)ctx->unk48[5])[count % 10];
+                func_800EA5F4(1);
+            }
+        }
+    }
+}
 
 extern DPosition D_80108DE0[], D_80108E10[];
-void func_800EA5F4(s32 layer);
 
 /* Draw the current and total page numbers among the fixed menu icons. */
 void func_800EA228(D3Ctx *ctx, s32 total) {
@@ -219,9 +433,121 @@ void func_800EA448(D3Ctx *ctx, s32 slot) {
     func_800EA5F4(1);
 }
 
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EA5F4);
+/* Draw a menu frame as sprites, using the palette's top bit for transparency. */
+void func_800EA5F4(s32 layer) {
+    DSprite *q = (DSprite *)SCR;
+    DSprite *prim;
+    s32 *remaining = (s32 *)(q + 1);
+    u16 index = *(u16 *)D_8011030C.frame;
+    s16 *header = (s16 *)D_1F8002EC[0] + index * 2;
+    /* Reload the frame bank before applying the part offset. */
+    u8 *part = (u8 *)*(volatile s32 *)D_1F8002EC + header[1];
 
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EA7E8);
+    *(u16 *)(remaining + 1) = index;
+    *remaining = header[0];
+    do {
+        q->len = 4;
+        q->code = 0x65;
+        q->r = 128;
+        q->g = 128;
+        q->b = 128;
+        if (D_8011030C.clut & 0x8000) {
+            q->code |= 2;
+        } else {
+            q->code &= ~2;
+        }
+        q->x = D_8011030C.x + (s8)part[14];
+        q->y = D_8011030C.y + (s8)part[15];
+        q->u = part[0];
+        q->v = part[1];
+        q->w = part[10];
+        q->h = part[11];
+        if (D_8011030C.clut & 0x7FFF) {
+            q->clut = D_8011030C.clut;
+        } else {
+            q->clut = *(u16 *)(part + 2);
+        }
+        prim = (DSprite *)D_1F800164;
+        *prim = *q;
+        prim->addr = ((STile *)(D_1F8001E0 + layer * 4 + 16))->addr;
+        ((STile *)(D_1F8001E0 + layer * 4 + 16))->addr = (u32)prim;
+        D_1F800164 += sizeof(*prim);
+        part += 16;
+    } while (--*remaining);
+    func_8004F24C(D_8011030C.page, layer + 4);
+}
+
+typedef struct {
+    u32 addr : 24;
+    u32 len : 8;
+    u8 r, g, b, code;
+    s16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
+    s16 x1, y1;
+    u8 u1, v1;
+    u16 page;
+    s16 x2, y2;
+    u8 u2, v2;
+    u16 pad1E;
+    s16 x3, y3;
+    u8 u3, v3;
+    u16 pad26;
+} DQuad;
+
+/* Draw the frame parts as textured quads, applying the requested palette. */
+void func_800EA7E8(s32 layer) {
+    DQuad *q = (DQuad *)SCR;
+    DQuad *prim;
+    s32 *remaining = (s32 *)(q + 1);
+    u16 index = *(u16 *)D_8011030C.frame;
+    s16 *header = (s16 *)D_1F8002EC[0] + index * 2;
+    /* Reload the frame bank before applying the part offset. */
+    u8 *part = (u8 *)*(volatile s32 *)D_1F8002EC + header[1];
+
+    *(u16 *)(remaining + 1) = index;
+    *remaining = header[0];
+    do {
+        q->len = 9;
+        q->code = 0x2D;
+        q->r = 128;
+        q->g = 128;
+        q->b = 128;
+        if (D_8011030C.clut & 0x80) {
+            q->code |= 2;
+        } else {
+            q->code &= ~2;
+        }
+        q->x0 = D_8011030C.x + (s8)part[14];
+        q->y0 = D_8011030C.y + (s8)part[15];
+        q->x1 = q->x0 + part[10];
+        q->y1 = q->y0;
+        q->x2 = q->x0;
+        q->y2 = q->y0 + part[11];
+        q->x3 = q->x1;
+        q->y3 = q->y2;
+        q->u0 = part[0];
+        q->v0 = part[1];
+        q->u1 = part[4];
+        q->v1 = part[5];
+        q->u2 = part[8];
+        q->v2 = part[9];
+        q->u3 = part[12];
+        q->v3 = part[13];
+        q->page = D_8011030C.page;
+        if (D_8011030C.clut & 0x7F) {
+            q->clut = D_8011030C.clut;
+        } else {
+            q->clut = *(u16 *)(part + 2);
+        }
+        prim = (DQuad *)D_1F800164;
+        *prim = *q;
+        prim->addr = ((STile *)(D_1F8001E0 + layer * 4 + 16))->addr;
+        ((STile *)(D_1F8001E0 + layer * 4 + 16))->addr = (u32)prim;
+        D_1F800164 += sizeof(*prim);
+        part += 16;
+    } while (--*remaining);
+}
 
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EAA60);
 
@@ -235,7 +561,6 @@ extern u8 D_800F15B4[];
 extern u8 D_800F6C48[];
 extern void *D_800FD948[];
 extern void *D_800FD950[];
-extern void *D_800FD97C[];
 extern void *D_800FD984[];
 extern void *D_800FD990[];
 extern u8 D_800FD9F4[];

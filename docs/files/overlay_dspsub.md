@@ -10,8 +10,14 @@ layout as dspsub3, see `D3Ctx`).
 | func_800E7C34 | matched | Restore the counter pairs and player settings. |
 | func_800E8E10 | matched | Draw enabled entries in two columns. |
 | func_800E9004 | matched | Draw up to eight digits and the translucent sprite parts. |
+| func_800E91F0 | matched | Draw menu frames according to mode and selected row. |
+| func_800E96A8 | matched | Draw an entry page with a green selection highlight. |
+| func_800E9900 | matched | Count full and nonempty entries except index 18 and draw both totals. |
+| func_800E9FA8 | matched | Draw item names and counts for flagged items. |
 | func_800EA228 | matched | Draw the current and total page numbers along with fixed icons. |
 | func_800EA448 | matched | Draw a slot icon and the hundreds and tens of its completion percentage. |
+| func_800EA5F4 | matched | Draw frame parts as sprites. Palette bit 15 controls transparency. |
+| func_800EA7E8 | matched | Draw frame parts as textured quads. Palette bit 7 controls transparency. |
 | func_800EB648 | matched | Load the menu image, install the data tables and reset the cursor context. |
 | func_800EB72C | matched | Move the cursor to the row selected by the current column. |
 | func_800EBCE0 | matched | Navigate a list using the global count. |
@@ -39,6 +45,16 @@ The first two routines share their implementations with
 - `func_800E7C34` restores three pairs of counters, the menu flags
   and the preset selector. It sets bit 6 in the menu flags when
   `D_8009C3FE` is nonzero or `D_8009C1B2` equals 255.
+
+## Menu rendering
+
+`func_800E91F0` selects a position list for modes 0 through 3 or 7.
+Both frame renderers keep the remaining part count immediately after
+the primitive in scratchpad and reload the part bank for its offset.
+In `func_800E9900`, keeping the tens digit in a signed halfword lets
+GCC store the units first. In `func_800E9FA8`, binding the record pointer
+to `s3` prevents GCC from using separate pointers for the sentinel and
+the position fields.
 
 ## Paged lists
 
