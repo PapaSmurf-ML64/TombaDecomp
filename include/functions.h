@@ -90,6 +90,7 @@ s16 func_8002299C(s16 a, s16 b);
 s16 func_800229CC(s16 a, s16 b);
 /* Direction from point a to point b (main_80022C08). */
 s32 func_8002331C(SVec2 a, SVec2 b);
+void func_80023840(s32 n, u32 *a);
 /* main_8004117C */
 s16 func_80043AB0(u8 *a0, s16 a1, s16 a2, s32 a3);
 void func_80042104(u8 *, s16 *, s16, s16, u8 *);
