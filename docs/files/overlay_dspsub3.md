@@ -6,6 +6,8 @@ context `D3Ctx`: unk12 column, unk16 row, unk48[] table pointers).
 ## Functions
 | func | status | notes |
 |---|---|---|
+| func_800EA9B8 | asm | Icon, optional marker and row highlight. Sprite and tile scheduling still differ. |
+| func_800EB144 | matched | Draw both active columns and highlight each selected row. |
 | func_800EB5A0 | matched | Upload the menu image, install eight table pointers and reset the cursor. |
 | func_800EB674 | matched | cursor row 3 -> 2 |
 | func_800EB6A8 | matched | Handle directional input for the current cursor row. |

@@ -266,8 +266,7 @@ static inline void drawTotal(D3Ctx *ctx, s32 count, s32 x) {
     s16 y = 200;
     struct { s16 y, page, clut; } *row;
     u8 digits[3], *d;
-    /* Keep the tens digit live until after storing the units. */
-    register s32 tens __asm__("v1");
+    s16 tens;
     digits[0] = count / 100 % 10;
     tens = count / 10 % 10;
     digits[2] = count % 10;
@@ -316,7 +315,7 @@ void func_800E9858(D3Ctx *ctx) {
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E9B64);
 
 extern D3Position D_800FE27C[];
-extern u8 D_800FFC80[], D_800FF530[], D_800FF954[], D_8009C40C[];
+extern u8 D_800FFC80[], D_800FF530[], D_800FF954[];
 extern void *D_800FF5F8[];
 
 /* Draw item names and append counts for entries whose high flag is set. */
@@ -548,11 +547,100 @@ void func_800EA740(s32 layer) {
     } while (--*remaining);
 }
 
+/* NONMATCHING: 103/324 words differ in sprite setup, page calls and tile scheduling. */
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800EA9B8);
 
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800EAEC8);
 
-INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800EB144);
+extern s16 D_800FFC10, D_800FFC14, D_800FFC18, D_800FFC1C;
+extern s16 D_800FFC20[], D_800FFC40[];
+extern void *D_800FE534[], **D_800FEFC4[];
+
+typedef struct {
+    u8 pad0[8];
+    s16 x, y, w, h, unk10;
+} D3Window;
+
+/* Draw the active columns with a green tile behind each selected row. */
+void func_800EB144(D3Ctx *ctx) {
+    /* Preserve the unused stack space before the window. */
+    u8 unused[0x60];
+    D3Window w;
+    STile *tile = (STile *)((u8 *)SCR + 20);
+    STile *prim;
+    s32 i;
+    s16 y;
+    D3Window *win;
+
+    for (i = 0; i < D_800FFC14; i++) {
+        y = i * 16 + 120;
+        D_800FFE68.x = 28;
+        D_800FFE68.y = y - D_800FFC14 * 8 + 6;
+        D_800FFE68.page = 2;
+        D_800FFE68.clut = 0x7C15;
+        D_800FFE68.entry = D_800FE534[D_800FFC20[i]];
+        D_800FFE68.font = D_800F5AA0;
+        func_800EAEC8(1, 1);
+    }
+    tile->len = 3;
+    tile->code = 0x60;
+    tile->r0 = 0;
+    tile->g0 = 255;
+    tile->b0 = 0;
+    tile->code &= ~2;
+    tile->x0 = 28;
+    tile->w = 128;
+    tile->h = 16;
+    y = D_800FFC10 * 16 + 120;
+    tile->y0 = y - D_800FFC14 * 8 + 6;
+    prim = (STile *)D_1F800164;
+    *prim = *tile;
+    prim->addr = ((STile *)(D_1F8001E0 + 8))->addr;
+    ((STile *)(D_1F8001E0 + 8))->addr = (u32)prim;
+    D_1F800164 += sizeof(*prim);
+    win = &w;
+    w.unk10 = -1;
+    w.x = 24;
+    w.y = 120 - D_800FFC14 * 8;
+    w.w = 136;
+    w.h = D_800FFC14 * 16 + 12;
+    func_8004C258(win, 0, 20);
+
+    if (D_800FFC18 >= 0) {
+        for (i = 0; i < D_800FFC1C; i++) {
+            y = i * 16 + 120;
+            D_800FFE68.x = 164;
+            D_800FFE68.y = y - D_800FFC1C * 8 + 6;
+            D_800FFE68.page = 2;
+            D_800FFE68.clut = 0x7C15;
+            D_800FFE68.entry = D_800FEFC4[D_800FFC20[D_800FFC10]][D_800FFC40[i]];
+            D_800FFE68.font = D_800F5AA0;
+            func_800EAEC8(1, 1);
+        }
+        tile->len = 3;
+        tile->code = 0x60;
+        tile->r0 = 0;
+        tile->g0 = 255;
+        tile->b0 = 0;
+        tile->code &= ~2;
+        tile->x0 = 164;
+        y = D_800FFC18 * 16 + 120;
+        tile->y0 = y - D_800FFC1C * 8 + 6;
+        tile->w = 128;
+        tile->h = 16;
+        prim = (STile *)D_1F800164;
+        *prim = *tile;
+        prim->addr = ((STile *)(D_1F8001E0 + 8))->addr;
+        ((STile *)(D_1F8001E0 + 8))->addr = (u32)prim;
+        D_1F800164 += sizeof(*prim);
+        win->unk10 = -1;
+        win->x = 160;
+        win->y = 120 - D_800FFC1C * 8;
+        win->w = 136;
+        win->h = D_800FFC1C * 16 + 12;
+        func_8004C258(win, 0, 20);
+    }
+}
 
 typedef struct { s16 x, y, w, h; } D3Rect;
 extern u8 D_800EDBA8[];
@@ -842,7 +930,6 @@ void *func_800EC7AC(s32 group, s32 message, s32 bank) {
 
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800EC96C);
 
-extern s16 D_800FFC10;
 extern s32 D_800FFD80, D_800FFD84;
 s32 func_800EBAD4(D3Ctx *ctx);
 
@@ -898,7 +985,6 @@ s32 func_800ECED8(s32 result) {
 }
 
 extern D3Position D_800FFA54[], D_800FFAB4[];
-void func_800EB144(D3Ctx *ctx);
 void func_800E9B64(D3Ctx *ctx);
 
 /* Draw the menu, available page arrows and fixed background icons. */
