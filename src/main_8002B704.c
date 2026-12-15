@@ -25,7 +25,132 @@ extern void func_800E7E70(void);
 extern void func_80115234(void);
 extern void func_800E7FE0(void);
 
-INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002B704);
+/* Return true once the speed starts a tick at zero. */
+static inline s32 stopMovement(u8 *o)
+{
+    s32 v = *(s32 *)(o + 0x24);
+
+    if (v != 0) {
+        if (v > 0) *(s32 *)(o + 0x24) = v - 0x80;
+        else *(s32 *)(o + 0x24) = v + 0x80;
+        return 0;
+    }
+    o[0x71] = 0;
+    o[0x72] = 0;
+    o[0x73] = 0;
+    return 1;
+}
+
+/* Approach the signed target in the selected direction. */
+static inline s32 approachSpeed(u8 *o)
+{
+    s32 *v = (s32 *)(o + 0x24);
+    switch ((s8)o[0x71]) {
+    case 0:
+        if (((s8)o[0x73] << 8) < *v) {
+            *v -= 0x80;
+            return 0;
+        }
+        return 1;
+    case 1:
+        if (*v >= ((s8)o[0x73] << 8)) return 1;
+        *v += 0x80;
+        return 0;
+    }
+    return 0;
+}
+
+/* Update the camera speed from the player's state and facing. */
+void func_8002B704(u8 *o)
+{
+    Obj *player;
+
+    if (D_8009BCA7) {
+        stopMovement(o);
+        return;
+    }
+    player = &D_800A5398;
+    switch ((s8)o[0x70]) {
+    case 0:
+        if (player->unkA4) {
+            o[0x70] = 5;
+            if (!(player->unk2E & 1)) {
+                o[0x71] = 1;
+                o[0x73] = 10;
+            } else {
+                o[0x71] = 0;
+                ((s8 *)o)[0x73] = -10;
+            }
+        } else {
+            switch (player->unk9E) {
+            case 2:
+            case 3:
+            case 5:
+            case 6:
+            case 8:
+            case 9:
+                o[0x70] = 1;
+                if (player->unk2E & 1) {
+                    o[0x71] = 1;
+                    o[0x73] = 10;
+                } else {
+                    o[0x71] = 0;
+                    ((s8 *)o)[0x73] = -10;
+                }
+                break;
+            }
+        }
+        break;
+    case 1:
+        if ((player->unk2E & 1) != (s8)o[0x71]) {
+            o[0x71] = player->unk2E & 1;
+            o[0x73] = -o[0x73];
+        }
+        if (approachSpeed(o)) o[0x70] = 2;
+        /* fall through */
+    case 2:
+        switch (player->unk9E) {
+        case 0:
+        case 1:
+        case 4:
+        case 7:
+        case 10:
+        case 11:
+        case 12:
+            o[0x70] = 3;
+            o[0x71] = 0;
+            break;
+        case 2:
+        case 3:
+        case 5:
+        case 6:
+        case 8:
+        case 9:
+            if ((player->unk2E & 1) != (s8)o[0x71]) {
+                o[0x70] = 1;
+                o[0x71] = player->unk2E & 1;
+                o[0x73] = -o[0x73];
+            }
+            break;
+        }
+        break;
+    case 3:
+        if (stopMovement(o)) o[0x70] = 0;
+        break;
+    case 4:
+        if (approachSpeed(o)) o[0x70] = 0;
+        break;
+    case 5:
+        if (approachSpeed(o)) o[0x70]++;
+        /* fall through */
+    case 6:
+        if (!player->unkA4) o[0x70]++;
+        break;
+    case 7:
+        if (stopMovement(o)) o[0x70] = 0;
+        break;
+    }
+}
 
 /* Probably starts a left/right turn from the pad state (D_1F8001FC bits 0x10/0x40) via +0x6C..0x6F; returns 1 when nothing new was started. */
 s32 func_8002BAB8(TurnA *o) {
@@ -64,7 +189,6 @@ s32 func_8002BAB8(TurnA *o) {
 INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002BB9C);
 
 extern s16 D_1F800286;
-extern void func_8002B704(u8 *);
 
 /* Update the camera according to player state and clamp the player's position. */
 void func_8002C7D8(u8 *o) {
