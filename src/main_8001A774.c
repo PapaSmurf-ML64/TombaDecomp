@@ -83,7 +83,6 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001BB1C);
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001BF90);
 
 extern u8 D_8009BCCF, D_1F8001C2;
-extern u32 D_8009BCD0;
 extern volatile u16 D_8009C9DC;
 void func_8001C2E8(void);
 void func_8001C618(void);
@@ -302,9 +301,87 @@ void func_8001D29C(void)
     D_1F8001D4->unk4C = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001D2F0);
+void func_80020FAC(void);
+void func_800222B8(s32, s32);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001D480);
+/* Load the game-over overlay, run its countdown and switch back to the main task. */
+static inline void run_gover_task(s32 mode) {
+    STask *task;
+    s16 remaining;
+
+    switch (D_1F8001D4->unk4C) {
+    case 0:
+        if (!mode) {
+            func_80028CE4();
+            func_80020C00(0);
+        }
+        *(s16 *)((u8 *)D_1F8001D4 + 0x5C) = 240;
+        D_1F8001D4->unk4E = 0;
+        D_1F8001D4->unk4C++;
+        if (!mode) {
+            func_80020FAC();
+        }
+        D_1F8001CE = 0;
+        func_800222B8(0x5D, 1);
+        break;
+    case 1:
+        if (D_1F8001CE) {
+            if (!mode) {
+                SetDispMask(1);
+            }
+            D_1F8001D4->unk4C++;
+        }
+        break;
+    case 2:
+        if (mode) {
+            func_800E7E68();
+        } else {
+            func_800E7CDC();
+        }
+        task = D_1F8001D4;
+        remaining = --*(s16 *)((u8 *)task + 0x5C);
+        if (remaining == -1) {
+            task->unk4C++;
+        } else if (mode) {
+            if (remaining > 60 && (D_1F8001FC & 0x6008)) {
+                *(s16 *)((u8 *)task + 0x5C) = 60;
+            }
+            if (*(s16 *)((u8 *)D_1F8001D4 + 0x5C) == 60) {
+                func_80020C00(1);
+            }
+        } else if (remaining < 200 && (D_1F8001FC & 0x6008)) {
+            *(s16 *)((u8 *)task + 0x5C) = 0;
+        }
+        if (mode) {
+            func_8001F6D4();
+        }
+        break;
+    case 3:
+        if (mode) {
+            func_80020FAC();
+            D_1F8001D0 = 0;
+        }
+        *(s16 *)((u8 *)D_1F8001D4 + 0x48) = 1;
+        D_1F8001D4->unk4A = 0;
+        D_1F8001D4->unk4C = 0;
+        D_1F8001D4->unk4E = 0;
+        if (!mode) {
+            D_1F8001D0 = 0;
+        }
+        func_800172C4((int)func_80019844);
+        break;
+    }
+}
+
+/* Run mode 1 and start sequence playback at the 60-frame mark. */
+void func_8001D2F0(void) {
+    run_gover_task(1);
+}
+
+/* Run mode 0 and allow input to end the countdown below 200 frames. */
+void func_8001D480(void) {
+    run_gover_task(0);
+}
 
 /* Save the current task substates and start the mode transition. */
 void func_8001D610(s32 mode) {
