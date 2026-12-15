@@ -15,6 +15,15 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 | `func_80127098` | Advance the timed animation sequence and update the player's action. |
 | `func_801273B0` | Launch a spinning sprite, then accelerate it downward. |
 |---|---|
+| `func_80118148` | Choose the sprite path, starting height and depth. |
+| `func_80118514` | Drift quickly across the view and restart from the left edge. |
+| `func_80118720` | Drift more slowly and choose the starting height by area. |
+| `func_8011828C` | Move along the chosen path and restart the sprite out of view. |
+| `func_80118A48` | Set the palette and depth, then select a drift pattern. |
+| `func_80118C7C` | Animate a sprite or pulse its scale and height on separate timers. |
+| `func_80119A14` | Signal the nearby player state and slide left and back. |
+| `func_80119BC4` | Coordinate paired objects and pause the player during timed events. |
+| `func_8011A124` | Rock on contact, then spin and drop out of view after four cycles. |
 | `func_80119038` | Set rotation tables and offsets for each link and bounds at the end. |
 | `func_80119158` | Rotate a link about its parent and oscillate the end link. |
 | `func_80119894` | Dispatch chain setup and motion by area, then release the object. |

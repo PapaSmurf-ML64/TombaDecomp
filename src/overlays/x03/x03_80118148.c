@@ -1,9 +1,105 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_80118148", func_80118148);
+/* Choose a path and start the sprite just left of the view. */
+void func_80118148(Obj *obj) {
+    s16 *top = (s16 *)&D_1F800186;
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_80118148", func_8011828C);
+    obj->x.w = (D_1F800176 - 16) * 65536;
+    if (*top >= -259) {
+        obj->unk3 = func_80022570() & 3;
+        obj->y.w = (-340 - (func_80022570() & 15) * 14) * 65536;
+        if (obj->unk3 == 3 || !obj->unk3) {
+            obj->unk3 = 4;
+        }
+    } else {
+        obj->unk3 = func_80022570() & 7;
+        obj->y.w = (*top - (func_80022570() & 15) * 14) * 65536;
+    }
+    switch (obj->unk3) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+        obj->unkB = 1;
+        obj->unkF = 4;
+        obj->z.w = 0;
+        break;
+    case 5:
+    case 6:
+        obj->unkB = 0;
+        obj->unkF = 0;
+        obj->z.w = 45 * 65536;
+        break;
+    case 7:
+        obj->unkB = 0;
+        obj->unkF = 0;
+        obj->z.w = 90 * 65536;
+        break;
+    }
+}
+
+extern void *D_80138264[];
+
+/* Move a sprite along its chosen path and restart it when it leaves view. */
+void func_8011828C(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        if (D_8009C62B & 2) {
+            obj->unk4 = 3;
+            break;
+        }
+        obj->unk4++;
+        obj->unk1E = 8;
+        obj->unkD = 128;
+        obj->unk3C = D_1F8002D4[0];
+        obj->unk24 = D_80138264[obj->unkC];
+        obj->unk64 = 0x1400;
+        break;
+    case 1:
+        switch (obj->unk5) {
+        case 0:
+            obj->unk5++;
+            func_80118148(obj);
+            break;
+        case 1:
+            switch (obj->unk3) {
+            case 0:
+            case 2:
+                obj->x.w += 24 * 65536;
+                break;
+            case 1:
+            case 4:
+                obj->x.w += 22 * 65536;
+                obj->y.w -= 8 * 65536;
+                break;
+            case 3:
+                obj->x.w += 22 * 65536;
+                obj->y.w += 6 * 65536;
+                break;
+            case 5:
+            case 6:
+                obj->x.w += 15 * 65536;
+                break;
+            case 7:
+                obj->x.w += 10 * 65536;
+                break;
+            }
+            if (!func_80022E44(obj)) {
+                obj->unk5 = 0;
+            }
+            break;
+        }
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 extern void *D_8013827C[];
 
@@ -35,11 +131,149 @@ void func_8011845C(u8 *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_80118148", func_80118514);
+typedef struct {
+    s16 x, y, z, pad;
+} SpriteVertex;
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_80118148", func_80118720);
+extern s16 D_80134BEC[];
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_80118148", func_80118A48);
+static inline void initCorners(Obj *obj) {
+    SpriteVertex *vertices = (SpriteVertex *)((u8 *)obj + 0xB4);
+    s16 y;
+
+    vertices[0].x = D_80134BEC[0];
+    vertices[0].y = D_80134BEC[1];
+    vertices[0].z = 0;
+    vertices[1].x = D_80134BEC[2];
+    vertices[1].y = D_80134BEC[3];
+    vertices[1].z = 0;
+    vertices[2].x = D_80134BEC[4];
+    vertices[2].y = D_80134BEC[5];
+    vertices[2].z = 0;
+    vertices[3].x = D_80134BEC[6];
+    /* Keep the last depth store between the y load and store. */
+    y = D_80134BEC[7];
+    *(volatile s16 *)&vertices[3].z = 0;
+    *(volatile s16 *)&vertices[3].y = y;
+}
+
+static inline void advanceCorners(Obj *obj, s32 dx, s32 dy, s32 limit) {
+    SpriteVertex *vertices = (SpriteVertex *)((u8 *)obj + 0xB4);
+
+    obj->unk40->w = obj->unk40->w + dx + obj->unk80 * 256;
+    obj->y.w += dy;
+    if (obj->unk20) {
+        /* Reload the timer, then read the speed separately for each vertex. */
+        u16 timer = *(volatile u16 *)&obj->unk20 - 1;
+
+        vertices[0].x += *(volatile s16 *)&obj->unk7C >> 8;
+        vertices[1].x += *(volatile s16 *)&obj->unk7C >> 8;
+        obj->unk20 = timer;
+    }
+    if (obj->unk40->h.i + vertices[2].x > D_1F800176 + limit) {
+        obj->unk5 = 1;
+    }
+}
+
+/* Drift quickly across the view and restart from the left edge. */
+void func_80118514(Obj *obj) {
+    s32 offset;
+
+    switch (obj->unk5) {
+    case 0:
+        obj->unk5++;
+        obj->unk44->h.i -= obj->unk3 * 4;
+        break;
+    case 1:
+        obj->unk5++;
+        obj->unk7C = 768;
+        obj->unk20 = 120;
+        initCorners(obj);
+        obj->x.w = (D_1F800176 - 160) * 65536;
+        offset = (func_80022570() & 7) * 24 + 16;
+        obj->y.w = (*(s16 *)&D_1F800186 - offset) * 65536;
+        obj->unk80 = obj->unk3 * 128;
+        break;
+    case 2:
+        advanceCorners(obj, 6 * 65536, -32768, 360);
+        break;
+    }
+}
+
+/* Drift more slowly and choose the starting height according to area. */
+void func_80118720(Obj *obj) {
+    s32 offset;
+
+    switch (obj->unk5) {
+    case 0:
+        obj->unk5 = 2;
+        obj->unk7C = 256;
+        obj->unk20 = 360;
+        initCorners(obj);
+        obj->x.w = (D_1F800176 + obj->unk3 * 52) * 65536;
+        if (D_8009BCCA == 3) {
+            obj->y.w = (-626 - (func_80022570() & 15) * 42) * 65536;
+        } else {
+            offset = (func_80022570() & 7) * 32 + 96;
+            obj->y.w = (*(s16 *)&D_1F800186 - offset) * 65536;
+        }
+        obj->unk80 = obj->unk3 * 24;
+        break;
+    case 1:
+        obj->unk5++;
+        obj->unk7C = 256;
+        obj->unk20 = 360;
+        initCorners(obj);
+        obj->x.w = (D_1F800176 - 160) * 65536;
+        if (D_8009BCA0.unk2A == 3) {
+            obj->y.w = (-626 - (func_80022570() & 15) * 42) * 65536;
+        } else {
+            offset = (func_80022570() & 7) * 32 + 24;
+            obj->y.w = (*(s16 *)&D_1F800186 - offset) * 65536;
+        }
+        obj->unk80 = obj->unk3 * 24;
+        break;
+    case 2:
+        advanceCorners(obj, 65536, -4096, 620);
+        break;
+    }
+}
+
+extern void *D_80138290[];
+
+/* Set the palette and depth, then choose the drift pattern by area. */
+void func_80118A48(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unkD = 129;
+        if (D_8009BCCA == 3) {
+            obj->unk1E = 8;
+            obj->unk8 = 0x780C;
+        } else {
+            obj->unk1E = 9;
+            obj->unk8 = 0x780B;
+        }
+        obj->unk3C = D_1F8002D4[0];
+        obj->unk24 = D_80138290[obj->unkC];
+        obj->unk44->h.i -= obj->unk3 * 4;
+        break;
+    case 1:
+        obj->unk1 = 1;
+        func_80018C40(obj);
+        if (D_8009BCCA != 3 && D_8009BCCA < 4) {
+            func_80118514(obj);
+        } else {
+            func_80118720(obj);
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 extern void *D_8013828C[];
 
@@ -78,7 +312,95 @@ void func_80118B88(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_80118148", func_80118C7C);
+extern void *D_80138238[];
+
+/* Animate the sprite or pulse its scale and height on independent timers. */
+void func_80118C7C(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        if (!(D_8009C62B & 4)) {
+            obj->unk4 = 3;
+            break;
+        }
+        obj->unk4++;
+        if (!obj->unkC) {
+            obj->unkD = 128;
+            obj->unk1E = 8;
+            obj->unk64 = 0x2000;
+        } else {
+            obj->unkD = 129;
+            obj->unk8 = 0x7811;
+            obj->unk1E = 9;
+            obj->unk64 = 0x1800;
+        }
+        obj->unk3C = D_1F8002D4[0];
+        obj->unk24 = D_80138238[obj->unkC];
+        func_800229FC(obj);
+        break;
+    case 1:
+        switch (obj->unkC) {
+        case 0:
+            obj->unk1 = 1;
+            func_80018C40(obj);
+            switch (obj->unk5) {
+            case 0:
+                obj->unk5++;
+                obj->unk20 = 48;
+                break;
+            case 1:
+                if (--obj->unk20 == -1) {
+                    obj->unk20 = 48;
+                    obj->unk5++;
+                } else {
+                    obj->unk64 -= 16;
+                }
+                break;
+            case 2:
+                if (--obj->unk20 == -1) {
+                    obj->unk20 = 48;
+                    obj->unk5--;
+                } else {
+                    obj->unk64 += 16;
+                }
+                break;
+            }
+            switch (obj->unk6) {
+            case 0:
+                obj->unk6++;
+                obj->unk22 = 60;
+                break;
+            case 1:
+                if (--obj->unk22 == -1) {
+                    obj->unk22 = 60;
+                    obj->unk6++;
+                } else {
+                    obj->y.w -= 8192;
+                }
+                break;
+            case 2:
+                if (--obj->unk22 == -1) {
+                    obj->unk22 = 60;
+                    obj->unk6--;
+                } else {
+                    obj->y.w += 8192;
+                }
+                break;
+            }
+            break;
+        case 2:
+            if (func_80022E44(obj)) {
+                func_80022A50(obj);
+            }
+            break;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 /* Reset motion and record the object’s position relative to its parent. */
 inline void func_80118F9C(Obj *obj) {
@@ -398,14 +720,281 @@ void func_80119894(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_80118148", func_80119A14);
+/* Signal the nearby player state and slide left and back around the event. */
+s32 func_80119A14(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        if ((u16)(obj->unk40->h.i - D_1F80016A + 32) <= 64 &&
+            (u16)(obj->y.h.i - D_1F80016E + 48) <= 96) {
+            if (D_800A543A == 1) {
+                return 1;
+            }
+            if (D_800A543A == 2) {
+                obj->unk6++;
+                obj->unk30 = 0;
+                return 2;
+            }
+            if (!D_8009BCA2) {
+                obj->unk6 = 3;
+                obj->unk30 = 0;
+                obj->unk40->h.i -= 32;
+                return 2;
+            }
+        }
+        break;
+    case 1:
+        obj->unk40->w -= 98304;
+        obj->unk30 -= 98304;
+        if ((obj->unk30 >> 16) <= -32) {
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        if (D_800A543B == 2) {
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        if (!D_800A543B) {
+            obj->unk6++;
+        }
+        break;
+    case 4:
+        obj->unk40->w += 98304;
+        obj->unk30 += 98304;
+        if (obj->unk30 >= 0) {
+            obj->unk6 = 0;
+        }
+        break;
+    }
+    return 0;
+}
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_80118148", func_80119BC4);
+extern u8 D_8009C135, D_800A5443;
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_80118148", func_8011A124);
+static inline void slidePartner(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unk6 = obj->unk90->unk6;
+        obj->unk30 = 0;
+        if (obj->unk6 == 3) {
+            obj->unk30 = 0;
+            obj->unk40->h.i += 32;
+        }
+        break;
+    case 1:
+        obj->unk40->w += 98304;
+        obj->unk30 += 98304;
+        if ((obj->unk30 >> 16) >= 32) {
+            obj->unk6++;
+        }
+        break;
+    case 2:
+    case 3:
+        obj->unk6 = obj->unk90->unk6;
+        break;
+    case 4:
+        obj->unk40->w -= 98304;
+        obj->unk30 -= 98304;
+        if ((obj->unk30 >> 16) <= 0) {
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
+
+/* Coordinate paired objects and pause the player during timed events. */
+void func_80119BC4(Obj *obj) {
+    s32 state;
+
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        break;
+    case 1:
+        func_80022E44(obj);
+        switch (obj->unk3) {
+        case 0:
+            state = func_80119A14(obj);
+            if (state == 1) {
+                if (D_800A5443 == 1) {
+                    if (D_8009C135 != 255) {
+                        obj->unk7 = 4;
+                        *(s16 *)((u8 *)obj + 0xAC) = 41;
+                    }
+                } else if (!D_8009C135) {
+                    obj->unk7 = 1;
+                    *(s16 *)((u8 *)obj + 0xAC) = 41;
+                }
+            }
+            break;
+        case 1:
+            slidePartner(obj);
+            break;
+        case 2:
+            switch (obj->unk6) {
+            case 0:
+                if (D_8009C258) {
+                    obj->unk6 = 2;
+                } else {
+                    obj->unk6++;
+                }
+                break;
+            case 1:
+                if (D_800A53D8[1] < 37) {
+                    D_800A53D8[1] = 37;
+                }
+                obj->unk88 = 0;
+                break;
+            case 2:
+                obj->unk88 = 1024;
+                break;
+            }
+            break;
+        case 3:
+            switch (obj->unk6) {
+            case 0:
+                obj->unk6 = obj->unk90->unk6;
+                break;
+            case 1:
+                obj->unk88 = 0;
+                break;
+            case 2:
+                obj->unk88 = 3072;
+                break;
+            }
+            break;
+        case 4:
+            state = func_80119A14(obj);
+            if (D_8009C62B & 2) {
+                if (state == 2 && D_8009C1B6 != 255) {
+                    obj->unk7 = 4;
+                    *(s16 *)((u8 *)obj + 0xAC) = 170;
+                }
+            } else if (state == 1 && !D_8009C1B6) {
+                obj->unk7 = 1;
+                *(s16 *)((u8 *)obj + 0xAC) = 170;
+            }
+            break;
+        case 5:
+            slidePartner(obj);
+            break;
+        case 8:
+            state = func_80119A14(obj);
+            if (D_8009C441) {
+                if (state == 2 && D_8009C143 != 255) {
+                    obj->unk7 = 4;
+                    *(s16 *)((u8 *)obj + 0xAC) = 55;
+                }
+            } else if (state == 1 && !D_8009C143) {
+                obj->unk7 = 1;
+                *(s16 *)((u8 *)obj + 0xAC) = 55;
+            }
+            break;
+        case 9:
+            slidePartner(obj);
+            break;
+        }
+        /* Keep the idle entry at index zero of the event table. */
+        switch (obj->unk7) {
+        case 0:
+            break;
+        case 1:
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_8009BCA6 = 1;
+            obj->unk20 = 300;
+            obj->unk7++;
+            func_8001E220(*(s16 *)((u8 *)obj + 0xAC), 0, 0);
+            break;
+        case 4:
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_8009BCA6 = 1;
+            obj->unk20 = 300;
+            obj->unk7++;
+            func_8001E31C(*(s16 *)((u8 *)obj + 0xAC), 0);
+            break;
+        case 2:
+        case 5:
+            if (--obj->unk20 == -1) {
+                obj->unk7++;
+            }
+            break;
+        case 3:
+        case 6:
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_8009BCA6 = 0;
+            obj->unk7 = 0;
+            break;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
+
+/* Rock on contact, then spin and drop out of view after four cycles. */
+void func_8011A124(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        obj->unk5++;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        /* fall through */
+    case 1:
+        if (obj->unk69) {
+            obj->unk80 = 1024;
+            obj->unk74 = 1024;
+            obj->unk7C = -128;
+            obj->unk82 = -384;
+            obj->unk7E = 192;
+            obj->unk20 = 4;
+            obj->unk5++;
+        }
+        break;
+    case 2:
+        obj->unk8C = (obj->unk8C + (obj->unk80 >> 4)) & 4095;
+        obj->unk80 += obj->unk7C;
+        obj->y.w += obj->unk82 * 256;
+        obj->unk82 += obj->unk7E;
+        if ((u16)(obj->unk82 + 255) >= 511) {
+            obj->unk7E *= -1;
+            if (obj->unk69) {
+                func_80028A74(0, 0, 255, 4);
+            }
+        }
+        if (obj->unk80 == obj->unk74) {
+            if (!--obj->unk20) {
+                obj->unk5++;
+                obj->unkF -= 10;
+                func_8001FFE8(124);
+                break;
+            }
+            obj->unk7C *= -1;
+        } else if (obj->unk80 == -obj->unk74) {
+            obj->unk7C *= -1;
+        }
+        break;
+    case 3:
+        obj->unk8C = (obj->unk8C + (obj->unk80 >> 4)) & 4095;
+        obj->y.h.i += 2;
+        if (!obj->unk1) {
+            obj->unk4 = 3;
+        }
+        break;
+    }
+}
 
 extern u8 D_80134DBC[][3];
-void func_8011A124(Obj *obj);
 
 /* Set bounds from the subtype table and clear the hit flag after each update. */
 void func_8011A318(Obj *obj) {
