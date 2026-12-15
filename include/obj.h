@@ -113,7 +113,7 @@ typedef struct Obj {
     u16 unkD2;      /* 0xD2: last animation index */
     u8 padD4[0xE0 - 0xD4];
     s16 unkE0;
-    u8 padE2;
+    u8 unkE2;
     s8 unkE3;
     u8 padE4[0xF6 - 0xE4];
     s16 unkF6;
