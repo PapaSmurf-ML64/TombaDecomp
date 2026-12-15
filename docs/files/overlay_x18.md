@@ -1,6 +1,6 @@
 # Overlay `x18`
 
-Area overlay. Its own code is in `src/overlays/x18/x18.c`; the code shared by all area overlays is compiled from `src/overlays/x00/x00_common.c` ([overlay_common.md](overlay_common.md)).
+Area overlay. Its own code is in `src/overlays/x18/x18.c` and `x18_event.c`; the code shared by all area overlays is compiled from `src/overlays/x00/x00_common.c` ([overlay_common.md](overlay_common.md)).
 
 ## Matched functions
 
@@ -98,13 +98,17 @@ the object through `func_80018780`.
 
 ## Switch tables
 
-The nine remaining switch tables start at `jtbl_801151F8`. Each table
-migrates with its routine in `x18.c`. Four labels inside these tables
+The first switch table, `jtbl_801151F8`, belongs to `x18.c`. The other
+eight start at `jtbl_8011520C` and migrate with their routines in
+`x18_event.c`. The separate file keeps the compiler's table alignment
+relative to the start of the second group. Four labels inside these tables
 come from shared area code and have explicit owners in `x18_syms.txt`.
 
 ## Function boundaries
 
-The 30 local routines use the sizes in `overlays/x18_syms.txt`.
+There are 31 local routines. The return from `func_80115BF0` precedes
+the independent entry `func_80115D20`. The second file starts with
+`func_80115EA8`. See `overlays/x18_syms.txt` for explicit boundaries.
 Refresh an older checkout with `python3 tools/sync_overlay_src.py x18`.
 The table records where the former split interrupted each routine.
 

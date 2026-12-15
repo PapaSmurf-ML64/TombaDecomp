@@ -5,13 +5,13 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 ## Decompilation progress
 
 <!-- STATUS-BEGIN -->
-![Code matched](https://img.shields.io/badge/code-20.17%25-blue) ![Functions matched](https://img.shields.io/badge/functions-1499%2F3441-blue)
+![Code matched](https://img.shields.io/badge/code-20.17%25-blue) ![Functions matched](https://img.shields.io/badge/functions-1499%2F3442-blue)
 
 | Scope | Matched code | Bytes matched | Functions matched |
 |---|---|---:|---:|
-| **Overall** | `████░░░░░░░░░░░░░░░░` 20.17% | 319,896 / 1,585,652 | 1,499 / 3,441 |
+| **Overall** | `████░░░░░░░░░░░░░░░░` 20.17% | 319,896 / 1,585,652 | 1,499 / 3,442 |
 | **Main executable** | `██████░░░░░░░░░░░░░░` 31.08% | 87,828 / 282,564 | 493 / 737 |
-| **Overlays** | `████░░░░░░░░░░░░░░░░` 17.81% | 232,068 / 1,303,088 | 1,006 / 2,704 |
+| **Overlays** | `████░░░░░░░░░░░░░░░░` 17.81% | 232,068 / 1,303,088 | 1,006 / 2,705 |
 
 Progress measures matched game-code bytes. PsyQ 3.7 library code (~112 KB from 0x8005B38C) is excluded, and shared area-overlay code counts once.
 
@@ -56,7 +56,7 @@ All 25 configured overlay images rebuild byte-identically.
 | `x02` | `██████░░░░░░░░░░░░░░` 31.59% | 23 / 33 | 17,392 |
 | `dspsub3` | `███░░░░░░░░░░░░░░░░░` 17.10% | 11 / 28 | 18,756 |
 | `dspsub2` | `███░░░░░░░░░░░░░░░░░` 16.00% | 14 / 29 | 16,344 |
-| `x18` | `█████████░░░░░░░░░░░` 42.68% | 21 / 30 | 9,652 |
+| `x18_event` | `████████░░░░░░░░░░░░` 38.93% | 17 / 25 | 8,956 |
 | `x17` | `█████████░░░░░░░░░░░` 46.56% | 23 / 30 | 7,516 |
 | `x11_event` | `████████████████████` 100.00% | 22 / 22 | 0 |
 | `optsub00` | `███████████████░░░░░` 72.60% | 24 / 27 | 2,212 |
@@ -67,6 +67,7 @@ All 25 configured overlay images rebuild byte-identically.
 | `x11` | `█████████████░░░░░░░` 63.91% | 6 / 9 | 1,552 |
 | `x13` | `████████████████████` 100.00% | 7 / 7 | 0 |
 | `gover` | `████████████████████` 100.00% | 7 / 7 | 0 |
+| `x18` | `██████████████░░░░░░` 68.01% | 4 / 6 | 696 |
 | `x19` | `████████████████████` 100.00% | 1 / 1 | 0 |
 | `x08` | `████████████████████` 100.00% | 1 / 1 | 0 |
 
