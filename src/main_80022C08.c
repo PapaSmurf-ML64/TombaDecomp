@@ -304,8 +304,6 @@ void func_80024B3C(u8 *o)
 void SetFarColor(s32, s32, s32);
 void SetBackColor(s32, s32, s32);
 void SetColorMatrix(void *);
-void RotMatrixX(s32, void *);
-void RotMatrixY(s32, void *);
 void ApplyMatrix(void *, void *, void *);
 void SetFogNear(s32, s32);
 

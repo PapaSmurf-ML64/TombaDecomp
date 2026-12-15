@@ -1,6 +1,5 @@
 #include "common.h"
 
-extern void ApplyMatrixSV(void *, void *, void *);
 
 /* Probably sets up the game-over camera: reset base matrix, set offsets and
    translation = -(position) + R * -(offset). */
@@ -31,8 +30,6 @@ typedef struct { s32 x, y, z, pad; } GoverVec;
 extern void SetFarColor(s32, s32, s32);
 extern void SetBackColor(s32, s32, s32);
 extern void SetColorMatrix(void *);
-extern void RotMatrixX(s32, void *);
-extern void RotMatrixY(s32, void *);
 extern void ApplyMatrix(void *, void *, void *);
 
 /* Sets up GTE lighting for the game-over scene: white light colour matrix,

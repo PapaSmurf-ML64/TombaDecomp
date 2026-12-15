@@ -1308,7 +1308,6 @@ void func_800FDC58(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FDCEC);
 
-extern u8 D_8009C363;
 
 /* NONMATCHING notes: only register swap left (n/a in a1/a0 vs a0/a1); if/else form with s32 n, a is 2 words off. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FE3D4);
@@ -1980,9 +1979,6 @@ void func_8010D978(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010D9BC);
 
-extern u8 D_8009C61B;
-extern u8 D_8009C26E;
-extern u8 D_8009C36E;
 
 /* NONMATCHING notes: original recomputes (0xC1 << 2) in the BCF8&3 branch; GCC CSEs it. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010DC68);
@@ -2003,9 +1999,6 @@ typedef struct OvlJumpParm {
     s16 pad6[7];
 } OvlJumpParm;
 extern OvlJumpParm D_801147B8[];
-extern u8 D_8009C61B;
-extern u8 D_8009C26E;
-extern u8 D_8009C36E;
 
 /* NONMATCHING notes: picks jump velocity 0x7E from D_801147B8[] (stride 20, switch on HUD 0x20: 0-12 -> +4, 13 -> +2); original copies o to a2 and recomputes unkC1*4 in the flag branch, we CSE it (1 word short). */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010E678);

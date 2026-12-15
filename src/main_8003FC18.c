@@ -8,7 +8,6 @@ extern u8 D_8009C1BD;
 extern u8 D_8009C216;
 extern s32 D_8007E868[];
 extern u8 D_8009C375;
-extern u8 D_8009C3FE;
 extern u8 D_8009C424;
 extern u8 D_8009C428;
 extern u8 D_8009C429;

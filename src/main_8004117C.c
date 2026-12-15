@@ -44,7 +44,6 @@ void func_8004E714(void *, s32, s32);
 void func_8004E900(void *, s32, s32, s32);
 void func_8004ED80(void *, s32, s32);
 void func_8004EB10(void *, s32, s32, s32, s32);
-extern u8 D_8009BCF8;
 extern s16 D_8007EC68[];
 extern s16 D_8007EC5E[]; /* y of slot positions; x is the halfword before */
 extern u8 D_800B07C8[];
@@ -664,8 +663,6 @@ void func_8004D448(u8 *obj) {
 }
 
 extern Vec3W D_1F800040;
-extern void RotMatrixX(s32, void *);
-extern void RotMatrixY(s32, void *);
 extern void RotMatrixZ(s32, void *);
 extern void ScaleMatrix(void *, void *);
 
