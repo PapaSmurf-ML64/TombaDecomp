@@ -129,7 +129,40 @@ void func_801186AC(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_801187B8);
+extern u8 D_8013AB58[];
+
+/* Initialize the sprite, advance its animation and release it when done. */
+void func_801187B8(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unk1E = 10;
+        obj->unk8 = GetClut(224, 484);
+        obj->unkD = 1;
+        obj->unkA = 0;
+        obj->unk3 = 0;
+        obj->unkF = -13;
+        obj->unk2E = 0;
+        obj->unk3C = D_1F8002D4[0];
+        obj->unk24 = D_8013AB58;
+        func_800229FC(obj);
+        break;
+    case 1:
+        if (!func_80022E44(obj)) {
+            func_80023020(obj);
+        }
+        if (func_80022A50(obj)) {
+            obj->unk4++;
+        }
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 /* Spawn a type 8 object at the supplied integer coordinates. */
 void func_801188D4(s32 unused, s32 x, s32 y, s32 z) {
@@ -194,7 +227,25 @@ void func_8011998C(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80119A94);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80119D80);
+/* Attempt three type-0xB spawns along a diagonal with random variants and timers. */
+void func_80119D80(s16 x, s16 y, s16 z) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        Obj *obj = func_800183E4();
+
+        if (obj != NULL) {
+            obj->unk0 = 1;
+            obj->unk2 = 0xB;
+            obj->unk40->w = (x + i * 24 - 24) << 16;
+            obj->y.w = (y + (i - 1) * 16) << 16;
+            obj->unk44->w = z << 16;
+            obj->unk3 = func_80022570() & 3;
+            obj->unkC = func_80022570() & 1;
+            obj->unk20 = func_80022570() & 31;
+        }
+    }
+}
 
 extern void *D_8013A460;
 
@@ -1698,7 +1749,36 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80133408);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_801334D4);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8013364C);
+extern void *D_8013A5B8;
+
+/* Launch the sprite and accelerate it downward until it becomes inactive. */
+void func_8013364C(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unk24 = D_8013A5B8;
+        func_800229FC(obj);
+        obj->unk2E = 0;
+        obj->unk7C = 0x200;
+        obj->unk7E = -0x400;
+        obj->unk8 = GetClut(256, 496);
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(obj);
+        obj->unk40->w += obj->unk7C << 8;
+        obj->y.w += obj->unk7E << 8;
+        obj->unk7E += 0x40;
+        if (obj->unk7E > 0x780) {
+            obj->unk7E = 0x780;
+        }
+        if (!obj->unk1) {
+            obj->unk4 = 3;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80133748);
 
@@ -1716,7 +1796,52 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80134E50);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_801350F4);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_801353D4);
+extern void *D_8013A4A4[], *D_8013A4E4;
+void func_80134E50(Obj *obj);
+void func_801350F4(Obj *obj);
+
+/* Check progress, initialize the sprite and update it by subtype. */
+void func_801353D4(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        if (D_8009C114 != 0xFF) {
+            obj->unk4 = 3;
+            break;
+        }
+        obj->unk4++;
+        obj->unk0 = 2;
+        obj->unk6C = 24;
+        obj->unk6E = 48;
+        obj->unk70 = 24;
+        obj->unk72 = 48;
+        obj->unk3C = D_1F8002D4[0];
+        obj->unkD = 0;
+        if (!obj->unk3) {
+            obj->unk1E = 8;
+            obj->unk24 = D_8013A4A4[0];
+        } else {
+            obj->unk1E = 11;
+            obj->unk34 = obj->y.h.i;
+            obj->unk24 = D_8013A4E4;
+        }
+        func_800229FC(obj);
+        break;
+    case 1:
+        func_80022E44(obj);
+        if (!obj->unk3) {
+            func_80022A50(obj);
+            func_80134E50(obj);
+        } else {
+            func_801350F4(obj);
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80135528);
 
@@ -1734,7 +1859,58 @@ inline void func_80135DD0(Obj *obj) {
     obj->unk4 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80135DDC);
+extern u8 D_8009C111;
+
+/* Spawn a type-0x14 object at the position selected by progress flags. */
+void func_80135DDC(Obj *obj) {
+    u8 *state = (u8 *)obj + 0x1C;
+    Obj *child;
+
+    switch (D_8009C111) {
+    case 0:
+        child = func_80018354();
+        if (child != NULL) {
+            child->unk0 = 1;
+            child->unk2 = 0x14;
+            child->unk2E = 0;
+            child->unk3 = 0;
+            child->x.h.i = 2616;
+            child->y.h.i = -292;
+            child->z.h.i = -40;
+            *(Obj **)(state + 4) = child;
+        }
+        break;
+    case 0xFF:
+        obj->unk4 = 3;
+        return;
+    default:
+        child = func_80018354();
+        if (child != NULL) {
+            /* Halfword stores via byte offsets keep the flag read after setup. */
+            child->unk0 = 1;
+            child->unk2 = 0x14;
+            *(u16 *)((u8 *)child + 0x2E) = 0;
+            child->unk3 = 0;
+            *(s16 *)((u8 *)child + 0x12) = 2616;
+            *(s16 *)((u8 *)child + 0x16) = -292;
+            *(s16 *)((u8 *)child + 0x1A) = -40;
+            if (D_8009BCEC & 8) {
+                if (D_8009BCEC & 16) {
+                    child->unk0 = 1;
+                    child->unk2 = 0x14;
+                    child->unk2E = 0;
+                    child->unk3 = 1;
+                    child->x.h.i = 3113;
+                    child->y.h.i = -739;
+                    child->z.h.i = 90;
+                }
+            }
+            *(Obj **)(state + 4) = child;
+        }
+        break;
+    }
+    obj->unk4 = 1;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80135F04);
 
@@ -1813,7 +1989,6 @@ void func_80137298(Obj *obj) {
     }
 }
 
-void func_80135DDC(Obj *obj);
 s16 func_80135F04(Obj *obj);
 void func_80136024(Obj *obj);
 

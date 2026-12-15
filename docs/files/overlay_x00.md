@@ -6,6 +6,11 @@ Area overlay. Its own code is in `src/overlays/x00/x00.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_801187B8` | Initialize the sprite, advance its animation and release it when finished. |
+| `func_80119D80` | Attempt three type-0xB spawns along a diagonal with random variants and timers. |
+| `func_8013364C` | Launch the sprite and accelerate it downward until inactive. |
+| `func_801353D4` | Check progress, initialize the sprite and update it by subtype. |
+| `func_80135DDC` | Spawn a type-0x14 object at a position selected by progress flags. |
 | `func_80125354` | Link the target or start the contact reaction according to the hit result. |
 | `func_80125AB4` | Resolve contact with the sloped floor or lower wall. |
 | `func_8011EAEC` | Animate the paired objects and advance the event once the player is ready. |
