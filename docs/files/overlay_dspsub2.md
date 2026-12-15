@@ -14,6 +14,8 @@ events) and the save/load menu drawing.
 ## Functions
 | func | status | notes |
 |---|---|---|
+| func_800E7594 | matched | Poll card status and load the selected card when needed. |
+| func_800E7714 | matched | Scan card files and assign unused save numbers. |
 | func_800E7ACC | matched | read file, 3 retries |
 | func_800E7B98 | matched | Create or write a card file in up to three attempts. |
 | func_800E7C6C / 7CF0 | matched | wait for card event |
@@ -51,3 +53,18 @@ From the source comments; not yet described in the sections above.
 |---|---|
 | `func_800E7CF0` | Waits for one of the four card events; returns 0 = done, 1 = error, 2 = timeout, 3 = new card (probably). |
 | `func_800EA448` | Probably a yes/no prompt: draws the two option labels (if enabled), the cursor on option `sel` (1 or 2) and the window frame. |
+
+## Card polling and directory scan
+
+`func_800E7594` uses channel 0 for the first slot and 16 for any
+nonzero slot. It checks the existing status at offset `0x146` before
+loading the card. A successful load sets this status to 1 and returns
+zero. A timeout clears it and returns −1. Other errors return −2.
+
+`func_800E7714` fills the 15 summaries for one card in `D_800F6088`.
+For each matching name it reads 128 bytes at file offset 512 and
+copies six fields into the summary. Scalar stores keep GCC from
+grouping the six reads ahead of their writes. A file outside the
+save set reserves its blocks with slot −2. After the scan, the routine
+assigns each free block the lowest unused save number. The return
+value counts occupied blocks in units of 8192 bytes.

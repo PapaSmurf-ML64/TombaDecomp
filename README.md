@@ -5,13 +5,13 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 ## Decompilation progress
 
 <!-- STATUS-BEGIN -->
-![Code matched](https://img.shields.io/badge/code-19.65%25-blue) ![Functions matched](https://img.shields.io/badge/functions-1474%2F3442-blue)
+![Code matched](https://img.shields.io/badge/code-19.82%25-blue) ![Functions matched](https://img.shields.io/badge/functions-1482%2F3442-blue)
 
 | Scope | Matched code | Bytes matched | Functions matched |
 |---|---|---:|---:|
-| **Overall** | `████░░░░░░░░░░░░░░░░` 19.65% | 311,536 / 1,585,652 | 1,474 / 3,442 |
+| **Overall** | `████░░░░░░░░░░░░░░░░` 19.82% | 314,204 / 1,585,652 | 1,482 / 3,442 |
 | **Main executable** | `██████░░░░░░░░░░░░░░` 31.08% | 87,828 / 282,564 | 493 / 737 |
-| **Overlays** | `███░░░░░░░░░░░░░░░░░` 17.17% | 223,708 / 1,303,088 | 981 / 2,705 |
+| **Overlays** | `███░░░░░░░░░░░░░░░░░` 17.37% | 226,376 / 1,303,088 | 989 / 2,705 |
 
 Progress measures matched game-code bytes. PsyQ 3.7 library code (~112 KB from 0x8005B38C) is excluded, and shared area-overlay code counts once.
 
@@ -42,7 +42,7 @@ All 25 configured overlay images rebuild byte-identically.
 |---|---|---:|---:|
 | `area common (x00..x19)` | `██░░░░░░░░░░░░░░░░░░` 8.77% | 114 / 301 | 158,832 |
 | `x01` | `█░░░░░░░░░░░░░░░░░░░` 7.42% | 73 / 297 | 142,200 |
-| `x00` | `█░░░░░░░░░░░░░░░░░░░` 6.22% | 60 / 294 | 129,628 |
+| `x00` | `█░░░░░░░░░░░░░░░░░░░` 7.18% | 66 / 294 | 128,296 |
 | `x03` | `███░░░░░░░░░░░░░░░░░` 12.52% | 81 / 274 | 106,308 |
 | `x04` | `███░░░░░░░░░░░░░░░░░` 13.95% | 85 / 254 | 90,368 |
 | `x10` | `██░░░░░░░░░░░░░░░░░░` 9.13% | 63 / 229 | 91,632 |
@@ -55,7 +55,7 @@ All 25 configured overlay images rebuild byte-identically.
 | `info` | `██████░░░░░░░░░░░░░░` 31.06% | 31 / 52 | 17,872 |
 | `x02` | `██████░░░░░░░░░░░░░░` 31.59% | 23 / 33 | 17,392 |
 | `dspsub3` | `███░░░░░░░░░░░░░░░░░` 17.10% | 11 / 28 | 18,756 |
-| `dspsub2` | `██░░░░░░░░░░░░░░░░░░` 9.13% | 12 / 29 | 17,680 |
+| `dspsub2` | `███░░░░░░░░░░░░░░░░░` 16.00% | 14 / 29 | 16,344 |
 | `x18` | `█████████░░░░░░░░░░░` 42.68% | 21 / 30 | 9,652 |
 | `x17` | `█████████░░░░░░░░░░░` 46.56% | 23 / 30 | 7,516 |
 | `x11_event` | `████████████████████` 100.00% | 22 / 22 | 0 |

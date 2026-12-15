@@ -28,9 +28,174 @@ extern u8 D_800ECD90[];
 
 INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800E738C);
 
-INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800E7594);
+typedef struct {
+    char names[15][20];
+    u8 pad12C[0x142 - 0x12C];
+    s16 unk142;
+    s16 blocks;
+    s16 status;
+    u8 slots[16];
+    s16 saves;
+} CardState;
 
-INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800E7714);
+s32 _card_info(s32 channel);
+s32 _card_clear(s32 channel);
+s32 _card_load(s32 channel);
+s32 func_800E7C6C(void);
+s32 func_800E7CF0(void);
+void func_800E7D74(void);
+void func_800E7DCC(void);
+
+/* Poll the selected card and load it if the saved status needs refreshing. */
+s32 func_800E7594(CardState *card, s32 slot) {
+    s32 channel = slot ? 16 : 0;
+
+    _card_info(channel);
+    switch (func_800E7C6C()) {
+    case 0:
+        if (card->status > 0) {
+            return 0;
+        }
+        if (card->status == -1) {
+            return 1;
+        }
+        break;
+    case 3:
+        if (card->status == -1) {
+            return 1;
+        }
+        func_800E7DCC();
+        _card_clear(channel);
+        func_800E7CF0();
+        break;
+    case 2:
+        card->status = 0;
+        return -1;
+    case 1:
+    default:
+        card->status = 0;
+        return -2;
+    }
+    func_800E7D74();
+    _card_load(channel);
+    switch (func_800E7C6C()) {
+    case 0:
+        card->unk142 = -2;
+        card->status = 1;
+        return 0;
+    case 2:
+        card->status = 0;
+        return -1;
+    case 3:
+        card->status = -1;
+        return 1;
+    case 1:
+    default:
+        card->unk142 = -2;
+        card->status = 0;
+        return -2;
+    }
+}
+
+typedef struct {
+    char name[20];
+    s32 attr, size;
+    u8 tail[12];
+} CardEntry;
+
+typedef struct {
+    s16 slot, unk2, unk4, unk6;
+    s32 unk8, unkC;
+    s16 unk10, unk12;
+} CardSummary;
+
+extern char *D_800EC1D4[], *D_800EC194[];
+extern char D_800F5C68[], D_800E741C[], D_800E7420[];
+extern CardSummary D_800F6088[][15];
+extern u16 D_800F5C88[], D_800F5C8A;
+extern u8 D_800F5CA8, D_800F5C9B;
+extern s32 D_800F5C94, D_800F5C90;
+char *strcpy(char *, const char *);
+char *strcat(char *, const char *);
+char *strncat(char *, const char *, s32);
+char *strncpy(char *, const char *, s32);
+char *strstr(const char *, const char *);
+CardEntry *func_8005B4CC(char *, CardEntry *);
+CardEntry *nextfile(CardEntry *);
+s32 func_800E7ACC(char *, void *, s32, s32);
+
+/* Scan card files, collect save summaries and assign unused save numbers. */
+s32 func_800E7714(CardState *card, s32 channel) {
+    struct {
+        CardEntry entry;
+        s16 used[15];
+    } scan;
+    s32 block = 0;
+    s32 bytes = 0;
+    s32 i, j;
+    CardSummary *summary;
+
+    card->saves = 0;
+    for (i = 0; i < 15; i++) {
+        card->slots[i] = 255;
+        D_800F6088[channel][i].slot = -1;
+        scan.used[i] = 0;
+    }
+    strcpy(D_800F5C68, D_800EC1D4[channel]);
+    strcat(D_800F5C68, D_800E741C);
+    if (func_8005B4CC(D_800F5C68, &scan.entry) == &scan.entry) {
+        do {
+            if (strstr(scan.entry.name, D_800E7420)) {
+                strcpy(D_800F5C68, D_800EC1D4[channel]);
+                strncat(D_800F5C68, scan.entry.name, 20);
+                card->slots[block] = 1;
+                strncpy(card->names[block], scan.entry.name, 20);
+                func_800E7ACC(D_800F5C68, D_800F5C88, 512, 128);
+                summary = &D_800F6088[channel][block];
+                /* Scalar stores keep the reads interleaved with the summary writes. */
+                *(s16 *)((u8 *)summary + 2) = D_800F5C88[0];
+                *(s16 *)((u8 *)summary + 4) = D_800F5C8A;
+                *(s16 *)((u8 *)summary + 18) = D_800F5CA8;
+                *(s32 *)((u8 *)summary + 8) = D_800F5C94;
+                *(s16 *)((u8 *)summary + 6) = D_800F5C9B;
+                *(s32 *)((u8 *)summary + 12) = D_800F5C90;
+                for (i = 0; i < 15; i++) {
+                    if (strstr(D_800F5C68, D_800EC194[i])) {
+                        card->slots[block] = i;
+                        summary->slot = i;
+                        scan.used[i] = 1;
+                        break;
+                    }
+                }
+                card->saves++;
+            } else {
+                for (i = 0; i < scan.entry.size / 8192; i++) {
+                    card->slots[block + i] = 255;
+                    D_800F6088[channel][block + i].slot = -2;
+                }
+            }
+            bytes += scan.entry.size;
+            block += scan.entry.size / 8192;
+        } while (nextfile(&scan.entry) == &scan.entry);
+    }
+    card->blocks = bytes / 8192;
+    /* The outer check keeps the initial block count separate from the loop index. */
+    if (card->blocks < 15) {
+        for (i = card->blocks; i < 15; i++) {
+            summary = &D_800F6088[channel][i];
+            summary->unk2 = -1;
+            for (j = 0; j < 15; j++) {
+                if (!scan.used[j]) {
+                    card->slots[i] = j;
+                    summary->slot = j;
+                    scan.used[j] = 1;
+                    break;
+                }
+            }
+        }
+    }
+    return block;
+}
 
 /* Reads `size` bytes at `offset` of a memory card file, 3 attempts.
    Returns 0 on success, -1 on failure. */

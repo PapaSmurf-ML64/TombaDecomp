@@ -160,14 +160,43 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80119768);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80119798);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011998C);
+extern void *D_8013A55C[];
+void func_80119768(Obj *obj);
+
+/* Set the subtype animation and run the subtype-zero update while active. */
+void func_8011998C(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk98 = 10;
+        obj->unk9A = 0;
+        obj->unk1E = 12;
+        obj->unkF = -5;
+        obj->unkD = 0;
+        obj->unkA = 0;
+        obj->unk2E = 0;
+        obj->unk4++;
+        obj->unk24 = D_8013A55C[obj->unk3];
+        obj->unk3C = D_1F8002D4[0];
+        func_800229FC(obj);
+        break;
+    case 1:
+        if (func_80022E44(obj) && obj->unk3 == 0) {
+            func_80119768(obj);
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80119A94);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80119D80);
 
 extern void *D_8013A460;
-extern u8 *D_8009B698;
 
 /* Restart the sprite animation when the player state matches its variant. */
 void func_80119E60(Obj *obj) {
@@ -232,7 +261,6 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011A424);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011A4B4);
 
-extern u32 D_1F8002E8;
 extern void *D_8013A478;
 
 /* Initialize the sprite in two steps, then update or release it. */
@@ -550,6 +578,7 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011DE38);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011DFB8);
 
+/* NONMATCHING notes: The repeated model table loads and offset use different registers (7/46 words differ). */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011E520);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011E5D8);
@@ -583,7 +612,25 @@ void func_8011E850(Obj *obj) {
     obj->unk4++;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011E8D0);
+/* Start a 128-tick rotation and descent when the player enters substate 5. */
+void func_8011E8D0(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        if (D_800A5398.unk5 == 5) {
+            obj->unk20 = 128;
+            obj->unk5++;
+        }
+        break;
+    case 1:
+        obj->unk8C += 32;
+        obj->y.h.i += 2;
+        if (--obj->unk20 == 0) {
+            obj->unk4 = 2;
+            obj->unk5 = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8011E958);
 
@@ -1649,6 +1696,7 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80132598);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_801327B8);
 
+/* NONMATCHING notes: The model and layer stores use different scheduling and registers (4/51 words differ). */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80133408);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_801334D4);
@@ -1676,7 +1724,7 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_801353D4);
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80135528);
 
 /* Test whether the player reached the position threshold. */
-s32 func_80135708(void) {
+inline s32 func_80135708(void) {
     return D_800A53D8[1] >= 0xD9;
 }
 
@@ -1685,7 +1733,7 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80135728);
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80135A94);
 
 /* Set the object state to 3. */
-void func_80135DD0(Obj *obj) {
+inline void func_80135DD0(Obj *obj) {
     obj->unk4 = 3;
 }
 
@@ -1696,26 +1744,124 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80135F04);
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80136024);
 
 /* Set the object state to 3. */
-void func_801366B0(Obj *obj) {
+inline void func_801366B0(Obj *obj) {
     obj->unk4 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_801366BC);
+extern u8 D_8009C225, D_8009C376;
+
+/* Spawn the selected type-0x15 target while the progress count is below six. */
+inline void func_801366BC(Obj *obj) {
+    Obj **target = (Obj **)&obj->unk1C;
+    Obj *child;
+
+    if (D_8009C1B2 == 255) {
+        obj->unk4 = 3;
+    }
+    if (D_8009C225 < 6) {
+        child = func_80018354();
+        if (child) {
+            child->unk0 = 1;
+            child->unk2 = 0x15;
+            if (D_8009C376 == 0) {
+                child->unk2E = 1;
+                child->x.h.i = 320;
+                child->y.h.i = -50;
+                child->z.h.i = 0;
+                child->unk3 = 99;
+            } else {
+                child->unk2E = 0;
+                child->x.h.i = 312;
+                child->y.h.i = -284;
+                child->z.h.i = 0;
+                child->unk3 = 0;
+            }
+            *target = child;
+        }
+        obj->unk4 = 1;
+    } else {
+        obj->unk4 = 3;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8013679C);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80136AFC);
 
 /* Set the object state to 3. */
-void func_8013728C(Obj *obj) {
+inline void func_8013728C(Obj *obj) {
     obj->unk4 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80137298);
+void func_80135528(Obj *obj);
+void func_80135728(Obj *obj);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8013734C);
+/* Initialize the task and run its update once the player reaches the X threshold. */
+void func_80137298(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_80135528(obj);
+        break;
+    case 1:
+        if ((s16)func_80135708()) {
+            func_80135728(obj);
+        }
+        break;
+    case 2:
+        func_80135DD0(obj);
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_801373FC);
+void func_80135DDC(Obj *obj);
+s16 func_80135F04(Obj *obj);
+void func_80136024(Obj *obj);
+
+/* Initialize the task, run the update when ready, or finish and release it. */
+void func_8013734C(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_80135DDC(obj);
+        break;
+    case 1:
+        if (func_80135F04(obj)) {
+            func_80136024(obj);
+        }
+        break;
+    case 2:
+        func_801366B0(obj);
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
+
+s16 func_8013679C(Obj *obj);
+void func_80136AFC(Obj *obj);
+
+/* Spawn the target, run the event when ready, or finish and release the task. */
+void func_801373FC(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_801366BC(obj);
+        break;
+    case 1:
+        if (func_8013679C(obj)) {
+            func_80136AFC(obj);
+        }
+        break;
+    case 2:
+        func_8013728C(obj);
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_8013755C);
 

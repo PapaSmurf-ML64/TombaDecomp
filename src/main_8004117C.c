@@ -29,7 +29,6 @@ typedef struct {
     u8 *models[1];
 } ModelList;
 void RotMatrix(void *, void *);
-void SetRotMatrix(void *);
 void SetTransMatrix(void *);
 void func_80026694(void *, void *, void *, s32);
 void func_8011F5C4(void *, void *);

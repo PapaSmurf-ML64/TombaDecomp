@@ -147,5 +147,6 @@ void RotMatrixY(s32, void *);
 void ApplyMatrixSV(void *, void *, void *);
 void MulMatrix0(void *, void *, void *);
 void ApplyRotMatrix(void *, void *);
+void SetRotMatrix(void *);
 
 #endif
