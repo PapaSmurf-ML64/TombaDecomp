@@ -5,13 +5,13 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 ## Decompilation progress
 
 <!-- STATUS-BEGIN -->
-![Code matched](https://img.shields.io/badge/code-34.62%25-blue) ![Functions matched](https://img.shields.io/badge/functions-1936%2F3183-blue)
+![Code matched](https://img.shields.io/badge/code-31.78%25-blue) ![Functions matched](https://img.shields.io/badge/functions-1812%2F3055-blue)
 
 | Scope | Matched code | Bytes matched | Functions matched |
 |---|---|---:|---:|
-| **Overall** | `███████░░░░░░░░░░░░░` 34.62% | 575,516 / 1,662,612 | 1,936 / 3,183 |
-| **Main executable** | `███████████░░░░░░░░░` 56.96% | 202,840 / 356,140 | 686 / 865 |
-| **Overlays** | `██████░░░░░░░░░░░░░░` 28.53% | 372,676 / 1,306,472 | 1,250 / 2,318 |
+| **Overall** | `██████░░░░░░░░░░░░░░` 31.78% | 505,016 / 1,589,036 | 1,812 / 3,055 |
+| **Main executable** | `█████████░░░░░░░░░░░` 45.75% | 129,264 / 282,564 | 558 / 737 |
+| **Overlays** | `██████░░░░░░░░░░░░░░` 28.76% | 375,752 / 1,306,472 | 1,254 / 2,318 |
 
 Progress measures matched game-code bytes. PsyQ 3.7 library code (~112 KB from 0x8005B38C) is excluded, and shared area-overlay code counts once.
 
@@ -21,11 +21,11 @@ All 25 configured overlay images rebuild byte-identically.
 
 | File | Matched code | Functions | Bytes left |
 |---|---|---:|---:|
-| `src/main_8004117C.c` | `█████████████████░░░` 83.10% | 155 / 179 | 15,708 |
 | `src/main_80045D0C.c` | `███░░░░░░░░░░░░░░░░░` 15.54% | 54 / 126 | 61,296 |
 | `src/main_80022C08.c` | `█████░░░░░░░░░░░░░░░` 25.27% | 59 / 97 | 26,588 |
 | `src/main_8001A774.c` | `█████████░░░░░░░░░░░` 45.55% | 99 / 120 | 18,480 |
 | `src/main_80033964.c` | `█████░░░░░░░░░░░░░░░` 24.51% | 40 / 58 | 24,540 |
+| `src/main_8004117C.c` | `████░░░░░░░░░░░░░░░░` 18.80% | 27 / 51 | 15,708 |
 | `src/main_8002EBC4.c` | `████████████████░░░░` 78.74% | 34 / 35 | 3,344 |
 | `src/main_80016A18.c` | `███████████████████░` 94.27% | 76 / 78 | 900 |
 | `src/main_80057C74.c` | `██████████████████░░` 89.36% | 24 / 26 | 1,500 |
@@ -87,7 +87,7 @@ All 25 configured overlay images rebuild byte-identically.
 | `x10_8012ABE0` | `██████░░░░░░░░░░░░░░` 30.53% | 13 / 23 | 5,716 |
 | `optsub00` | `████████████████████` 100.00% | 27 / 27 | 0 |
 | `x03_8012D124` | `█░░░░░░░░░░░░░░░░░░░` 2.94% | 1 / 10 | 7,664 |
-| `x03` | `█░░░░░░░░░░░░░░░░░░░` 3.74% | 2 / 8 | 7,520 |
+| `x03` | `████████░░░░░░░░░░░░` 37.94% | 5 / 8 | 4,848 |
 | `x10_80121418` | `█░░░░░░░░░░░░░░░░░░░` 3.30% | 3 / 14 | 7,384 |
 | `x04_80124AC8` | `░░░░░░░░░░░░░░░░░░░░` 1.73% | 2 / 8 | 7,268 |
 | `x00_80132598` | `█░░░░░░░░░░░░░░░░░░░` 3.51% | 1 / 9 | 6,924 |
@@ -141,7 +141,7 @@ All 25 configured overlay images rebuild byte-identically.
 | `x18` | `████████████████████` 100.00% | 6 / 6 | 0 |
 | `x17_score` | `████████████████████` 100.00% | 2 / 2 | 0 |
 | `x00_801350F4` | `████░░░░░░░░░░░░░░░░` 21.85% | 1 / 3 | 1,216 |
-| `x10_80117E90` | `██████████████░░░░░░` 71.23% | 3 / 4 | 404 |
+| `x10_80117E90` | `████████████████████` 100.00% | 4 / 4 | 0 |
 | `x10` | `░░░░░░░░░░░░░░░░░░░░` 2.42% | 1 / 2 | 1,288 |
 | `x17` | `████████████████████` 100.00% | 1 / 1 | 0 |
 | `x10_80119EC0` | `███████████░░░░░░░░░` 57.09% | 2 / 3 | 484 |
@@ -163,3 +163,74 @@ _Last updated: 2026-12-14_
 <!-- STATUS-END -->
 
 No game data is included. Place your own disc image in `disc/` (gitignored).
+
+## Setup
+
+Tested on Ubuntu (WSL2) with Python 3.14. Everything below lands in gitignored paths.
+
+### 1. Host packages
+
+```bash
+sudo apt install binutils-mips-linux-gnu gawk p7zip-full git python3-venv
+```
+
+The Makefile and `tools/cctest.py` call the binutils as `mips64-linux-gnu-*`. If your distribution only ships `mips-linux-gnu-*` (as Ubuntu's `binutils-mips-linux-gnu` does), link them under that name:
+
+```bash
+for t in as ld objcopy objdump nm readelf; do ln -sf /usr/bin/mips-linux-gnu-$t ~/.local/bin/mips64-linux-gnu-$t; done
+```
+
+### 2. Compiler, maspsx and splat
+
+Use the **PSX** build of GCC 2.7.2 from [decompals/old-gcc](https://github.com/decompals/old-gcc/releases) (`gcc-2.7.2-psx.tar.gz`). The plain `gcc-2.7.2.tar.gz` build compiles but does not match.
+
+```bash
+mkdir -p tools/gcc/2.7.2
+curl -L https://github.com/decompals/old-gcc/releases/download/0.17/gcc-2.7.2-psx.tar.gz | tar -xz -C tools/gcc/2.7.2
+```
+
+```bash
+git clone https://github.com/mkst/maspsx tools/maspsx
+```
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install 'splat64[mips]'
+```
+
+### 3. Game files
+
+Put your Tomba! (USA) disc image (`.bin`/`.cue`, raw 2352-byte sectors or a 2048-byte ISO) in `disc/`, then extract the executable and the overlays from the disc's `SYSTEM/` folder into `expected/`:
+
+```bash
+python3 tools/iso_extract.py "disc/Tomba! (USA).bin" extract disc/files SCUS_942.36 'SYSTEM/*.BIN'
+```
+
+```bash
+mkdir -p expected/overlays && cp disc/files/SCUS_942.36 expected/ && cp disc/files/SYSTEM/*.BIN expected/overlays/
+```
+
+`expected/SCUS_942.36` should have the SHA-1 in `checksum.sha1`. Each overlay's SHA-1 is the `sha1:` line in its `overlays/<name>.yaml`.
+
+### 4. Generate assembly
+
+splat's output depends on whether the C files exist, so split the main executable with `src/` moved aside, then split the overlays with the sync script (which does the same per overlay and leaves the sources unchanged on a clean tree):
+
+```bash
+mv src src.keep && .venv/bin/python -m splat split scus_942.36.yaml; rm -rf src; mv src.keep src
+```
+
+```bash
+python3 tools/sync_overlay_src.py
+```
+
+### 5. Build and check
+
+```bash
+make
+```
+
+```bash
+make overlays
+```
+
+`make` should end with `build/SCUS_942.36: OK` and `make overlays` with `overlay <name>: OK` for every overlay. To check a single function, run `python3 tools/cctest.py src/<file>.c func_XXXXXXXX`. Contributing: start with [AGENTS.md](AGENTS.md) and [docs/](docs/README.md).
