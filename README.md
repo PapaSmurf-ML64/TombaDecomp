@@ -5,13 +5,13 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 ## Decompilation progress
 
 <!-- STATUS-BEGIN -->
-![Code matched](https://img.shields.io/badge/code-35.00%25-blue) ![Functions matched](https://img.shields.io/badge/functions-1882%2F3055-blue)
+![Code matched](https://img.shields.io/badge/code-35.09%25-blue) ![Functions matched](https://img.shields.io/badge/functions-1884%2F3055-blue)
 
 | Scope | Matched code | Bytes matched | Functions matched |
 |---|---|---:|---:|
-| **Overall** | `███████░░░░░░░░░░░░░` 35.00% | 556,116 / 1,589,036 | 1,882 / 3,055 |
+| **Overall** | `███████░░░░░░░░░░░░░` 35.09% | 557,596 / 1,589,036 | 1,884 / 3,055 |
 | **Main executable** | `█████████░░░░░░░░░░░` 45.98% | 129,936 / 282,564 | 561 / 737 |
-| **Overlays** | `███████░░░░░░░░░░░░░` 32.62% | 426,180 / 1,306,472 | 1,321 / 2,318 |
+| **Overlays** | `███████░░░░░░░░░░░░░` 32.73% | 427,660 / 1,306,472 | 1,323 / 2,318 |
 
 Progress measures matched game-code bytes. PsyQ 3.7 library code (~112 KB from 0x8005B38C) is excluded, and shared area-overlay code counts once.
 
@@ -73,7 +73,7 @@ All 25 configured overlay images rebuild byte-identically.
 | `x03_80118148` | `██░░░░░░░░░░░░░░░░░░` 12.05% | 6 / 25 | 10,540 |
 | `x00` | `██░░░░░░░░░░░░░░░░░░` 9.15% | 5 / 20 | 10,840 |
 | `x01_8011D874` | `███░░░░░░░░░░░░░░░░░` 17.44% | 7 / 18 | 9,844 |
-| `x09` | `████████████████░░░░` 78.51% | 22 / 24 | 2,476 |
+| `x09` | `█████████████████░░░` 86.46% | 23 / 24 | 1,560 |
 | `x14_80121DF0` | `█░░░░░░░░░░░░░░░░░░░` 5.31% | 3 / 17 | 10,476 |
 | `x11_event` | `████████████████████` 100.00% | 22 / 22 | 0 |
 | `x10_8011E964` | `██░░░░░░░░░░░░░░░░░░` 7.94% | 6 / 18 | 10,064 |
@@ -139,7 +139,7 @@ All 25 configured overlay images rebuild byte-identically.
 | `x06_motion` | `████████████████████` 100.00% | 3 / 3 | 0 |
 | `x14_spawn` | `████████████████░░░░` 78.47% | 5 / 6 | 540 |
 | `x10_8011840C` | `██████░░░░░░░░░░░░░░` 29.19% | 2 / 5 | 1,756 |
-| `x09_801182CC` | `███████████████░░░░░` 76.50% | 3 / 4 | 564 |
+| `x09_801182CC` | `████████████████████` 100.00% | 4 / 4 | 0 |
 | `x01_80137888` | `████████████████████` 100.00% | 3 / 3 | 0 |
 | `x01_801381B4` | `████████████████████` 100.00% | 3 / 3 | 0 |
 | `x18` | `████████████████████` 100.00% | 6 / 6 | 0 |

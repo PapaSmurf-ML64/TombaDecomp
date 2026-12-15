@@ -19,7 +19,88 @@ void func_80116F40(Obj *obj);
 Obj *func_80117210(Obj *parent, s32 index);
 extern void *D_8012DD68[];
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_801182CC", func_801182CC);
+extern u8 D_8009C3E6;
+
+/* Wait for the start flag, set up the collision boxes and pose, then hand over to the sprite update. */
+void func_801182CC(Obj *obj) {
+    s16 *box;
+
+    switch (obj->unk5) {
+    case 0:
+        if (D_8009C3E6) {
+            obj->unk20 = 16;
+            obj->unk5++;
+        }
+        if (obj->unk3 != 1) {
+            func_80022E44(obj);
+        }
+        return;
+    case 1:
+        if (--obj->unk20 == -1) {
+            obj->unk5++;
+        }
+        if (obj->unk3 != 1) {
+            func_80022E44(obj);
+        }
+        return;
+    case 2:
+        if (obj->unk3 == 0) {
+            box = (s16 *)&obj->unkB4;
+            box[0] = -0x35;
+            box[1] = -0x2C;
+            box[2] = 0;
+            box[4] = 0x34;
+            box[5] = -0x2C;
+            box[6] = 0;
+            box[8] = -0x35;
+            box[9] = 0x14;
+            box[10] = 0;
+            box[12] = 0x34;
+            box[13] = 0x14;
+            box[14] = 0;
+            obj->unk24 = D_8012DD68[11];
+        }
+        obj->unk20 = 8;
+        obj->unk5++;
+        func_80022E44(obj);
+        break;
+    case 3:
+        if (--obj->unk20 == -1) {
+            obj->unk5++;
+        }
+        func_80022E44(obj);
+        break;
+    case 4:
+        obj->unk1E = 1;
+        obj->unk5++;
+        if (obj->unk3 == 0) {
+            obj->unk3 = 0;
+            obj->unkC = 0;
+            obj->unk24 = D_8012DD68[0];
+            func_80117CC0(obj);
+        } else {
+            obj->unk3 = 1;
+            obj->unkC = 3;
+            obj->unk24 = D_8012DD68[3];
+            func_800229FC(obj);
+            func_80117CC0(obj);
+            D_8009BCA0.unk8 = 0;
+            D_8009BCA0.unk7 = 0;
+            D_8009BCA0.unkA = 0;
+            D_8009BCA0.unk6 = 0;
+            func_80029944(0x8A, 1);
+        }
+        func_80022E44(obj);
+        break;
+    case 5:
+        if (obj->unk3 == 1) {
+            func_80022A50(obj);
+            func_80118150(obj);
+        }
+        func_80022E44(obj);
+        break;
+    }
+}
 
 void func_801182CC(Obj *obj);
 void func_8011869C(Obj *obj);

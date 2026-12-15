@@ -95,6 +95,8 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_8011619C` | Load a palette and two VRAM copies once in area 0, then append the model parts in range of the camera. | not matched: 35/390 words differ (register choices in the middle two camera ranges) |
 | `func_80115F20` | Set the camera offsets once, then rotate the view and set the camera translation (area 6). | matched |
 | `func_801168EC` | Link the child chain to this object, then update its motion and rotation while active. | matched |
+| `func_801173FC` | Wait, then animate six tracks of a D_800A3348 entry and run its control record's sequence until it finishes. | matched |
+| `func_801182CC` | Wait for the start flag, set the collision boxes and pose, then hand over to the sprite update (`x09_801182CC.c`). | matched |
 | `func_80117790` | Set up the digits of a popup number in a free display slot (same as x06 `func_801160A0`). Probably: a score popup. | matched |
 | `func_8011869C` | Switch between three poses as the linked object's mode changes, playing a cue every 240 ticks. | matched |
 | `func_80116120` | Select the object update for area 0, areas 1 through 5 or area 6. | matched |
