@@ -1,7 +1,231 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_80116A00);
+extern u8 D_8009C336;
+extern void *D_80122358[], *D_8012235C[];
+
+void func_80117654(s16 index, s16 x, s16 y);
+
+/* Run the start countdown and handle the finish, retry and exit sequences. */
+void func_80116A00(Obj *obj) {
+    Obj *task = D_8009BCB4;
+
+    switch (obj->unk4) {
+    case 0:
+        obj->z.h.i = 0x1F00;
+        obj->unk1E = 3;
+        obj->unkF = 10;
+        /* Write the facing flag before advancing the state. */
+        *(volatile u16 *)&obj->unk2E = 1;
+        obj->unkD = 0;
+        obj->unkA = 0;
+        obj->unkC = 3;
+        obj->unk4++;
+        {
+            u32 base = D_1F8002D0;
+            void *anim = D_80122358[0];
+
+            obj->unk3C = base;
+            obj->unk24 = anim;
+        }
+        func_800229FC(obj);
+        D_8009BCA6 = 1;
+        D_8009BCA0.unk20 = 1;
+        obj->unk30 = func_8001FFE8(253);
+        break;
+    case 1:
+        func_80022C08(obj, 160);
+        switch (obj->unk5) {
+        case 0:
+            if (D_8009BCA2 && D_1F80016A >= 375) {
+                D_8009BCA0.unk20 = 0;
+                func_8002059C(obj->unk30);
+                func_8001FFE8(254);
+                obj->unk20 = 30;
+                obj->unk5++;
+                if (D_8009C336 == 1) {
+                    obj->unk5 = 5;
+                }
+            }
+            break;
+        case 1:
+        case 6:
+            if (--obj->unk20 == -1) {
+                obj->unk5++;
+            }
+            break;
+        case 2:
+            obj->unk5++;
+            obj->unk90 = func_800307AC(2, 0, &obj->x);
+            D_8009C336 = 1;
+            obj->unk24 = D_8012235C[0];
+            func_800229FC(obj);
+            break;
+        case 3:
+        case 8:
+            func_80022A50(obj);
+            if (obj->unk90->unk4 == 2) {
+                obj->unk90->unk4 = 3;
+                obj->unk5++;
+            }
+            break;
+        case 4:
+            func_8001E220(121, 0, 0);
+            obj->unk5 = 6;
+            obj->unk20 = 350;
+            break;
+        case 5:
+            obj->unk20 = 40;
+            obj->unk5++;
+            break;
+        case 7:
+            obj->unk5++;
+            obj->unk90 = func_800307AC(2, 1, &obj->x);
+            obj->unk24 = D_8012235C[0];
+            func_800229FC(obj);
+            break;
+        case 9:
+            obj->unk5++;
+            obj->unk24 = D_80122358[0];
+            func_800229FC(obj);
+            break;
+        case 10:
+            func_80117654(obj->unkC, 160, 80);
+            func_8001FFE8(obj->unkC == 0 ? 256 : 255);
+            obj->unk20 = 60;
+            obj->unk5++;
+            break;
+        case 11:
+            if (--obj->unk20 == 0) {
+                if (obj->unkC == 0) {
+                    func_8001FFE8(252);
+                    obj->unk5++;
+                } else {
+                    obj->unkC--;
+                    obj->unk5--;
+                }
+            }
+            break;
+        case 12:
+            D_8009BCA0.unk20 = 4;
+            obj->unk20 = 20;
+            obj->unk5++;
+            break;
+        case 13:
+            if (--obj->unk20 == -1) {
+                obj->unk5++;
+                obj->unk30 = func_8001FFE8(253);
+            }
+            break;
+        case 14:
+            obj->unk5 = 0;
+            obj->unk4++;
+            break;
+        }
+        break;
+    case 2:
+        func_80022C08(obj, 160);
+        switch (obj->unk5) {
+        case 0:
+            if (task->unk2C > 192) {
+                func_80117654(4, 100, 120);
+                obj->unk4 = 3;
+            } else if (D_8009BCAA == 1) {
+                func_8002059C(obj->unk30);
+                func_8001FFE8(254);
+                obj->unk5++;
+            }
+            break;
+        case 1:
+            func_80020C00(1);
+            func_8001FFE8(257);
+            func_80031124(37, 2);
+            if (--D_8009BCA0.unk38 == 0) {
+                obj->unk5 = 8;
+                obj->unk20 = 60;
+            } else {
+                obj->unk20 = 60;
+                obj->unk5++;
+            }
+            break;
+        case 2:
+            if (--obj->unk20 == -1) {
+                obj->unk5++;
+                func_80030734(2, 11, 160, 110);
+                obj->unk20 = 70;
+            }
+            break;
+        case 3:
+            if (--obj->unk20 == -1) {
+                obj->unk5++;
+            }
+            break;
+        case 4:
+            if (D_1F8001FC & 0x4000) {
+                obj->unk5 = 6;
+                func_80020058(10, 10);
+            } else if (D_1F8001FC & 0x2000) {
+                func_80020058(27, 28);
+                obj->unk5++;
+                D_8009C0FE = 4;
+                D_8009C108 = 1;
+                D_8009C0FC = 0;
+                D_8009BCA4 = 0;
+                D_8009BCA0.unk3D = 3;
+            }
+            break;
+        case 5:
+            if (D_8009BCA0.unk3D == 1) {
+                D_1F8001D4->unk4C = 7;
+                D_1F8001D4->unk4E = 0;
+            }
+            break;
+        case 6:
+            func_80020C00(1);
+            D_8009BCA4 = 0;
+            D_8009BCA0.unk3D = 3;
+            obj->unk5++;
+            break;
+        case 7:
+            if (D_8009BCA0.unk3D == 1) {
+                /* Keep these writes ahead of the stage and area loads. */
+                do {
+                    D_1F8001D4->unk4C = 0;
+                    D_1F8001D4->unk4E = 5;
+                } while (0);
+                D_8009C610 = D_8009BCC8;
+                D_8009C612 = D_8009BCCA;
+                D_8009BCEA = 0;
+                D_8009C108 = 0;
+                D_8009C614 = 0;
+                D_8009BCCF = 0;
+                D_8009D6DD = 0;
+                D_8009D6DE = 0;
+                D_8009D6DF = 0;
+                D_8009E3ED = 0;
+                D_8009E3EE = 0;
+                D_8009E3EF = 0;
+            }
+            break;
+        case 8:
+            if (--obj->unk20 == -1) {
+                func_80020DDC(3);
+                obj->unk20 = 90;
+                obj->unk5++;
+            }
+            break;
+        case 9:
+            if (--obj->unk20 == -1) {
+                D_8009BCA0.unk0 = 2;
+            }
+            break;
+        }
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 extern s16 D_8009C34A;
 extern void *D_8012216C[], *D_8012219C[], *D_801221AC[];
@@ -1540,6 +1764,7 @@ void func_8011C500(Obj *obj) {
     } while (--count);
 }
 
+/* NONMATCHING notes: Rotated horizontal projection uses a different product register, 4/453 words differ. */
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_8011C824);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_8011CF38);
