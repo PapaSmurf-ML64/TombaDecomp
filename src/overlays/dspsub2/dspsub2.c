@@ -102,6 +102,8 @@ void func_800E7D74(void) {
 
 INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800E7DCC);
 
+INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800E7E24);
+
 INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800E7ECC);
 
 INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800E8C84);
