@@ -2,9 +2,76 @@
 #include "agentS_obj.h"
 
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8011DCE0", func_8011DCE0);
+extern s16 D_1F80017E;
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8011DCE0", func_8011DF28);
+/* Check the scaled camera bounds, then submit the visible object by draw type. */
+static inline s32 x04DrawVisible(Obj *obj, s32 margin) {
+    s32 scale;
+    s32 pad;
+
+    if (!obj->unk0) {
+        return 0;
+    }
+    obj->unk1 = 0;
+    /* Read the axis as signed and reuse the depth temporary for the scale. */
+    if (*(s16 *)&D_1F8001C8) {
+        scale = D_1F80017E - obj->unk44->h.i;
+    } else {
+        scale = obj->unk44->h.i - D_1F80017E;
+    }
+    scale += margin;
+    if ((u32)scale > 630) {
+        return 0;
+    }
+    if (*(s16 *)&D_1F8001C8) {
+        scale = D_1F80017E * 256 / obj->unk44->h.i;
+    } else {
+        scale = obj->unk44->h.i * 256 / D_1F80017E;
+    }
+    pad = ((scale * 320 >> 8) - 320) / 2;
+    if ((u16)(obj->unk40->h.i - D_1F800176 + 64 + pad) > pad * 2 + 448) {
+        return 0;
+    }
+    pad = ((scale * 240 >> 8) - 240) / 2;
+    if ((u16)(D_1F800186 - obj->y.h.i + 64 + pad) > pad * 2 + 368) {
+        return 0;
+    }
+    obj->unk1++;
+    switch (obj->unk1C & 0x7F) {
+    case 1:
+        func_80018BC8(obj);
+        break;
+    case 2:
+        func_80018C04(obj);
+        break;
+    case 3:
+        func_80018C40(obj);
+        break;
+    case 4:
+        func_80018C8C(obj);
+        break;
+    case 5:
+        func_80018D04(obj);
+        break;
+    case 7:
+        func_80018D40(obj);
+        break;
+    case 8:
+        func_80018CC8(obj);
+        break;
+    }
+    return 1;
+}
+
+/* Use the depth range from -180 through 450. */
+s32 func_8011DCE0(Obj *obj) {
+    return x04DrawVisible(obj, 180);
+}
+
+/* Use the depth range from -90 through 540. */
+s32 func_8011DF28(Obj *obj) {
+    return x04DrawVisible(obj, 90);
+}
 
 /* Select a contact reaction for an overlapping subtype. */
 void func_8011E170(Obj *obj, Obj *other) {
@@ -96,7 +163,86 @@ void func_8011E254(Obj *obj, Obj *other) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8011DCE0", func_8011E3E4);
+/* Separate the pair on contact or activate the linked objects when hit from above. */
+void func_8011E3E4(Obj *obj, Obj *other) {
+    s16 dx, dy, x, width, side;
+    u16 test;
+    Obj *parent, *child;
+
+    if (!other->unk3) {
+        func_80051C98((u8 *)obj, (u8 *)other);
+        return;
+    }
+    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 45) >= 91) {
+        return;
+    }
+    dx = obj->unk40->h.i - other->unk40->h.i;
+    x = other->unk6C + obj->unk6C;
+    if ((u16)(dx + x) > other->unk6E + obj->unk6E) {
+        return;
+    }
+    dy = obj->y.h.i - other->y.h.i;
+    test = dy + (other->unk70 + obj->unk70);
+    if (test > obj->unk72 + other->unk72) {
+        return;
+    }
+    width = x;
+    side = dx;
+    if (dx < 0) {
+        dx = -dx;
+        x = -x;
+    } else {
+        x = width = (other->unk6E - other->unk6C) + (obj->unk6E - obj->unk6C);
+    }
+    if ((u16)(width - dx) < 5) {
+        obj->unk40->h.i = other->unk40->h.i + x;
+        return;
+    }
+    if (dy <= 0) {
+        if (obj->unkAC == 2) {
+            obj->y.h.i = other->y.h.i - (other->unk70 + obj->unk70);
+            obj->y.h.frac = 0;
+            obj->unk69 = 1;
+            return;
+        }
+        if (!(obj->unk0 & 2) && other->unk6A) {
+            if (!D_1F8001A4) {
+                parent = other->unk90;
+                child = other->unk94;
+                other->unk6A = 0;
+                other->unk69 = 1;
+                parent->unk69 = 1;
+                child->unk69 = 1;
+                other->unk0 = 2;
+                parent->unk0 = 2;
+                child->unk0 = 2;
+                obj->unk0 = 2;
+                obj->unk4 = 2;
+                obj->unk5 = 1;
+                obj->unk6 = 0;
+                func_800505B0((u8 *)obj, 1);
+            }
+        } else {
+            obj->y.h.i = other->y.h.i - (other->unk70 + obj->unk70);
+            obj->y.h.frac = 0;
+            obj->unk69 = 1;
+            if (!obj->unkA6) {
+                if (side >= 0) {
+                    obj->unkBE = 8;
+                    obj->unkB0 = 2;
+                } else {
+                    obj->unkBE = 9;
+                    obj->unkB0 = -2;
+                }
+            }
+        }
+    } else {
+        obj->y.h.i = other->y.h.i + ((other->unk72 - other->unk70) + (obj->unk72 - obj->unk70));
+        if (obj->unk7E < 0) {
+            obj->unk7E = 0;
+        }
+    }
+}
 
 /* Keep the first object's leading edge from passing the second object's near edge. */
 void func_8011E67C(Obj *obj, Obj *other) {
@@ -204,9 +350,105 @@ void func_8011E888(Obj *obj, Obj *other) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8011DCE0", func_8011E978);
+/* Link the hit object and spawn effect 2, or update the contact response by mode. */
+void func_8011E978(Obj *obj, Obj *other) {
+    s32 hit = (s16)func_80051604(obj, other);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8011DCE0", func_8011EAF4);
+    if (hit == -1) {
+        return;
+    }
+    switch (obj->unkAC) {
+    case 1:
+        if (hit < 3) {
+            other->unk0 = 2;
+            other->unk4 = 2;
+            other->unk5 = 1;
+            other->unk6 = 0;
+            other->unk2E = obj->unk2E & 1;
+            *(Obj **)obj->padE4 = other;
+            obj->unkAC = 2;
+            func_800224FC(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+            break;
+        }
+        /* fall through */
+    case 0:
+    case 3:
+        if (!(other->unk0 & 2) && !D_1F8001A4 && !(obj->unk0 & 2)) {
+            s32 x, otherX;
+
+            obj->unk0 = 2;
+            otherX = other->unk40->h.i;
+            x = obj->unk40->h.i;
+            obj->unk4 = 2;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            obj->unk2E = x < otherX;
+            func_800505B0((u8 *)obj, 1);
+        }
+        break;
+    case 2:
+        if (other->unk0 != 3) {
+            other->unk0 = 3;
+            other->unk4 = 2;
+            other->unk5 = 0;
+            other->unk6 = 0;
+        }
+        break;
+    }
+}
+
+/* Trigger the 500-point effect and turn the target away from the first object. */
+static inline void x04FinishHit(Obj *obj, Obj *other, s32 one) {
+    s32 facing;
+
+    func_800E92D4(500, other->x.h.i, other->y.h.i, other->z.h.i);
+    other->unk0 = 2;
+    facing = obj->unk2E & 1;
+    other->unk4 = 2;
+    other->unk5 = 2;
+    other->unk6 = 0;
+    facing = one - facing;
+    other->unk2E = facing;
+}
+
+/* Apply the selected reaction, subtracting two health points for type 6. */
+void func_8011EAF4(Obj *obj, Obj *other) {
+    s32 hit;
+    s32 dir;
+    /* Reuse the comparison constant for both facing reversals. */
+    s32 one;
+
+    if ((s16)func_80052624((u8 *)obj, (u8 *)other) != -1) {
+        hit = (s16)func_80050BBC((u8 *)obj, (u8 *)other);
+        one = 1;
+        if (hit) {
+            if (hit == one) {
+                if (obj->unk2 == 6) {
+                    other->unk98 -= 2;
+                    if (other->unk98 <= 0) {
+                        other->unk98 = 0;
+                        x04FinishHit(obj, other, one);
+                        goto done;
+                    }
+                }
+                other->unk0 = 3;
+                dir = obj->unk2E & 1;
+                dir = one - dir;
+                other->unk2E = dir;
+                if (other->unk4 != 2) {
+                    func_8002E404((u8 *)other);
+                }
+                other->unk4 = 2;
+                other->unk5 = 0;
+                other->unk6 = 0;
+            } else {
+                x04FinishHit(obj, other, one);
+            }
+        }
+    done:
+        D_1F80019E = 0;
+    }
+}
 
 /* Run the hit reaction on overlap when the second object has variant zero. */
 void func_8011EC28(u8 *a, u8 *b) {
@@ -260,11 +502,135 @@ void func_8011ED98(u8 *obj, u8 *other) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8011DCE0", func_8011EDCC);
+extern u8 D_8013027C[][4];
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8011DCE0", func_8011EF38);
+/* Read the current animation frame bounds and reset its duration. */
+static inline void x04LoadFrameBounds(Obj *obj) {
+    u8 *box = D_8013027C[((Frame8 *)obj->unk24)->unk2];
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8011DCE0", func_8011F084);
+    obj->unk6C = *box++;
+    obj->unk6E = *box++;
+    obj->unk70 = *box++;
+    obj->unk72 = *box;
+    obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+}
+
+/* Advance the animation and report a repeat or a flagged frame transition. */
+s32 func_8011EDCC(Obj *obj) {
+    Frame8 *frame;
+
+    if (--obj->unk2C == 0) {
+        frame = obj->unk24;
+        switch (frame->unk6 & 0xC000) {
+        case 0:
+            obj->unk24 = frame + 1;
+            x04LoadFrameBounds(obj);
+            break;
+        case 0x4000:
+            obj->unk24 = frame + 1;
+            obj->unk24 = *(Frame8 **)obj->unk24;
+            x04LoadFrameBounds(obj);
+            break;
+        case 0x8000:
+            obj->unk2C = frame->unk6 & 0x3FFF;
+            return 1;
+        case 0xC000:
+            obj->unk24 = frame + 1;
+            obj->unk24 = *(Frame8 **)obj->unk24;
+            x04LoadFrameBounds(obj);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* Reverse the horizontal frame displacement when the facing bit is set. */
+static inline void x04MoveFrame(Obj *obj) {
+    u16 move;
+    s16 magnitude;
+    /* Keep the signed displacement separate from the packed magnitude. */
+    register s16 dx asm("a1");
+    s16 dy;
+
+    x04LoadFrameBounds(obj);
+    move = ((Frame8 *)obj->unk24)->unk4;
+    magnitude = move & 255;
+    dx = magnitude;
+    dy = move >> 8;
+    if (obj->unk2E & 1) {
+        dx = -magnitude;
+    }
+    obj->unk40->h.i += dx;
+    obj->y.h.i += dy;
+}
+
+/* Move on ordinary frames and report completion on either end marker. */
+s32 func_8011EF38(Obj *obj) {
+    Frame8 *frame;
+
+    if (--obj->unk2C == 0) {
+        frame = obj->unk24;
+        switch (frame->unk6 & 0xC000) {
+        case 0:
+            obj->unk24 = frame + 1;
+            x04MoveFrame(obj);
+            break;
+        case 0x4000:
+            obj->unk24 = frame + 1;
+            obj->unk24 = *(Frame8 **)obj->unk24;
+            x04MoveFrame(obj);
+            break;
+        case 0x8000:
+            obj->unk2C = frame->unk6 & 0x3FFF;
+            return 1;
+        /* Separate cases preserve the duration mask in each branch. */
+        case 0xC000:
+            obj->unk2C = frame->unk6 & 0x3FFF;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* Update the ground flag and clamp the signed slope to eight units. */
+s32 func_8011F084(Obj *obj) {
+    s16 slope, type;
+    u16 surface;
+
+    if (obj->unk69 == 1) {
+        obj->unk8C = 0;
+        obj->unkB2 = 0;
+        obj->unk69 = 0;
+        *(s16 *)obj->padAE = -1;
+        obj->unk9C = 0;
+        return 1;
+    }
+    if (!func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16)) {
+        return 0;
+    }
+    obj->unk69 = 0;
+    slope = D_1F80027E;
+    if (slope < 0) {
+        slope = -slope;
+    }
+    if (slope > 8) {
+        slope = 8;
+    }
+    if (D_1F80027E < 0) {
+        slope = -slope;
+    }
+    obj->unkB2 = slope;
+    obj->unk8C = -obj->unkB2 & 255;
+    obj->unkB6 = ((u16)-slope << 2) & 255;
+    surface = D_1F800284;
+    obj->unk9C = 0;
+    type = (D_1F800282 >> 5) & 15;
+    *(u16 *)obj->padAE = surface;
+    if (type >= 13) {
+        obj->unk98 = 0;
+    }
+    return 1;
+}
 
 /* Check the facing flag and probe at the rotated 16-unit offset. */
 s32 func_8011F1A0(Obj *obj) {

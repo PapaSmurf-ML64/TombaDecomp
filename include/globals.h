@@ -6,7 +6,7 @@
 extern s16 D_8007B294[];
 extern u8 D_8009C268, D_8009C26C;
 extern SprCell D_800AFF18[];
-extern u8 D_8009C100[], D_8009C101, D_8009C104[];
+extern u8 D_8009C100[], D_8009C101, D_8009C102, D_8009C104[];
 extern u8 D_8009C3F0, D_8009C9E4;
 extern void *D_80012370;
 extern void *D_800B0680[];
@@ -76,7 +76,7 @@ extern u8 D_8009C10A;
 extern u8 D_8009C10D, D_8009C10E, D_8009C18C;
 extern void (*D_8007C59C[])(Obj *);
 extern u8 D_8009C111, D_8009C11D;
-extern u8 D_800108A8[];
+extern u8 D_800108A8[], D_80010F0C[];
 extern s8 D_80012014[];
 extern void *D_800123CC;
 extern Obj *D_8009C650;
@@ -122,6 +122,8 @@ extern u8 D_8009BCA7, D_8009BCAA, D_800A38BB, D_800A38BD;
 extern s32 D_800A38D0, D_1F800190, D_1F80018C;
 extern u8 *D_1F800334; /* loaded model file: count, then offsets */
 extern s16 D_8007DB88[];
+extern u8 D_8007DD88[];
+extern void (*D_8007DE28[])(Obj *);
 extern u16 D_1F800186;
 extern s16 D_1F80019E; /* scratch counter, also cleared as a hit flag */
 extern s16 D_1F800254;

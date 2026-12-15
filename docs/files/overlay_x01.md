@@ -6,6 +6,15 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_8011992C` | Restore the saved position and initialize the strip on the linked part. |
+| `func_80119A7C` | Oscillate around the saved x coordinate and damp the motion at each full cycle. |
+| `func_8011A7E8` | Initialize the strip and update the end attached to the parent. |
+| `func_8011A974` | Move in a vertical arc and return to the saved position. |
+| `func_8011AA9C` | Set the animation index and update the strip for each state. |
+| `func_8011ACA8` | Run one vertical movement cycle, stopping early on contact. |
+| `func_8011AE2C` | Clear the animation index when starting the strip, then track the parent. |
+| `func_8011AFBC` | Rotate the linked pair near the camera and reset when both parts leave view. |
+| `func_8011CDD8` | Initialize bounds and motion for two object widths. |
 | `func_80138C4C` | Initialize the variant and select an interaction handler from progress. |
 | `func_801397E8` | Spawn a trigger target at one of two positions, activating the trigger on success. |
 | `func_80139C04` | Move the player to the event position and wait for the message to close. |

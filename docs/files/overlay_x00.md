@@ -6,6 +6,21 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80121330` | Advance the rotation or timer phase selected by the variant. |
+| `func_80122538` | Spawn four objects near the source on frame 0xBD. |
+| `func_80125274` | Reduce the magnitude of values outside the signed 256-unit range on contact. |
+| `func_80126558` | Advance an animation and apply its frame bounds and duration. |
+| `func_80126810` | Clamp ground tilt and save the contact index. |
+| `func_80121C00` | Set area priority and spawn objects according to the current flags. |
+| `func_80122D60` | Wait for the item animation, dispatch by subtype or release the item. |
+| `func_80124DF0` | Apply type-specific contact changes and set the second object's reaction state. |
+| `func_80124FC8` | Select a hit reaction and respond with the opposite facing. |
+| `func_801250E8` | Apply a hit effect to an eligible pair of objects. |
+| `func_80125E94` | Transfer facing and a pending hit to a linked target. |
+| `func_801299E8` | Accelerate downward and rotate according to facing. |
+| `func_8012CB40` | Track a linked object's position and counter its rotation. |
+| `func_8012CC5C` | Animate and update ground tilt. |
+| `func_8012D3FC` | Spawn an object with random facing one priority below the player. |
 | `func_80119FA8` | Run the event timer and restore the player's movement state. |
 | `func_8011A424` | Animate the enlarged sprite until its timer expires or it leaves view. |
 | `func_8011A638` | Read the palette by subtype and decode the scale and angle from one byte. |

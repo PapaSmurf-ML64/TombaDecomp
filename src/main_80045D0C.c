@@ -1,4 +1,5 @@
 #include "common.h"
+#include "agentM4_list.h"
 
 void func_80053BB4(void *, void *);
 s32 func_80051C98(u8 *, u8 *);
@@ -380,7 +381,52 @@ void func_8004637C(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80046428);
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80046CDC);
+void func_80046EC0(Obj *);
+
+/* Draw a queued object according to its rendering mode. */
+static inline void draw_queued_object(Obj *obj) {
+    switch (obj->unkA) {
+    case 0:
+        func_80046EC0(obj);
+        break;
+    case 2:
+        func_80049134(obj);
+        break;
+    case 13:
+        func_8004A6A0(obj);
+        break;
+    case 17:
+        func_8004D2A8((u8 *)obj);
+        break;
+    }
+}
+
+/* Save and drain the active queue or draw the saved entries again. */
+void func_80046CDC(void) {
+    s32 count;
+    void **queue;
+    Obj *obj;
+
+    if (D_1F8001C6) {
+        count = D_1F80024E;
+        queue = D_1F80025C;
+        while (count) {
+            obj = *queue++;
+            count--;
+            draw_queued_object(obj);
+        }
+    } else {
+        D_1F80024E = D_1F800244;
+        D_1F80025C = D_1F800218;
+        while (D_1F800244) {
+            obj = *D_1F800218++;
+            D_1F800244--;
+            if (obj->unk1) {
+                draw_queued_object(obj);
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80046EC0);
 
@@ -400,7 +446,54 @@ INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004A6A0);
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004AA70);
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004AD8C);
+/* Select the mode 13 renderer by player type, or use the general object pass. */
+static inline void draw_player_or_object(Obj *obj) {
+    if (obj->unkA == 13) {
+        switch (D_800A539A) {
+        case 0:
+            func_8004A6A0(obj);
+            break;
+        case 1:
+            func_800E9EB8(obj);
+            break;
+        case 2:
+            func_800EB490(obj);
+            break;
+        case 3:
+            func_800EAAC8(obj);
+            break;
+        }
+    } else {
+        func_80045EFC(obj);
+    }
+}
+
+/* Save and drain the queue at D_1F80021C or replay its saved entries. */
+void func_8004AD8C(void) {
+    s32 count;
+    void **queue;
+    Obj *obj;
+
+    if (D_1F8001C6) {
+        count = D_1F800250;
+        queue = D_1F800260;
+        while (count) {
+            obj = *queue++;
+            count--;
+            draw_player_or_object(obj);
+        }
+    } else {
+        D_1F800250 = D_1F800246;
+        D_1F800260 = D_1F80021C;
+        while (D_1F800246) {
+            obj = *D_1F80021C++;
+            D_1F800246--;
+            if (obj->unk1) {
+                draw_player_or_object(obj);
+            }
+        }
+    }
+}
 
 void func_8004B450(Obj *);
 void func_80123148(Obj *);
@@ -913,9 +1006,96 @@ void func_8004DD14(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004DFA0);
+/* Submit visible sprite parts at the object's depth, optionally overriding the palette. */
+void func_8004DFA0(Obj *obj) {
+    s16 depth, tpage;
+    u8 *mode, *f;
+    SprtPrim *p;
+    SprFrameRef *t;
+    s32 n;
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004E244);
+    if (((u8 *)obj)[0xB] == 2) {
+        depth = S16(obj, 0xE);
+    } else {
+        depth = (s8)((u8 *)obj)[0xF];
+    }
+    mode = D_1F800164;
+    SetDrawMode(mode, 0, 0, 0, 0);
+    AddPrim(D_1F8001E0 + (depth * 4 + 0xC90), mode);
+    D_1F800164 += 12;
+    t = (SprFrameRef *)obj->unk3C;
+    t += *(u16 *)obj->unk24;
+    f = PTR(obj, 0x3C) + t->off;
+    n = t->unk0;
+    tpage = A16(f, 6);
+    do {
+        p = (SprtPrim *)D_1F800164;
+        p->w = f[0xA];
+        p->h = f[0xB];
+        p->x = obj->x.h.i + (s8)f[0xE];
+        p->y = obj->y.h.i + (s8)f[0xF];
+        if (((u16)p->y <= 240 || (u16)(p->y + p->h) <= 240) &&
+            ((u16)p->x <= 320 || (u16)(p->x + p->w) <= 320)) {
+            SetSprt(p);
+            SetSemiTrans(p, obj->unkD >> 7);
+            p->code |= 1;
+            *(u32 *)&p->u = *(u32 *)f;
+            if (obj->unkD & 1) {
+                p->clut = obj->unk8;
+            }
+            AddPrim(D_1F8001E0 + (depth * 4 + 0xC90), p);
+            D_1F800164 += sizeof(SprtPrim);
+        }
+        f += 16;
+        n--;
+    } while (n);
+    mode = D_1F800164;
+    SetDrawMode(mode, 0, 0, obj->unk1E + tpage, 0);
+    AddPrim(D_1F8001E0 + (depth * 4 + 0xC90), mode);
+    D_1F800164 += 12;
+}
+
+typedef struct {
+    s16 tpage;
+    s16 x, y;
+    u8 u, v;
+    s16 w, h;
+    s16 clutX, clutY;
+    s16 semiTrans;
+} SpritePart;
+
+extern SpritePart *D_8007EBEC[];
+
+/* Emit each sprite part and its draw mode at the object's ordering-table depth. */
+void func_8004E244(Obj *obj) {
+    SpritePart *part = D_8007EBEC[obj->unk3];
+    SprtPrim *p;
+    u8 *mode;
+
+    while (part->tpage != 0x7FFF) {
+        p = (SprtPrim *)D_1F800164;
+        SetSprt(p);
+        SetSemiTrans(p, part->semiTrans);
+        p->r = 128;
+        p->g = 128;
+        p->b = 128;
+        p->code |= 1;
+        p->w = part->w;
+        p->h = part->h;
+        p->x = obj->x.h.i + part->x;
+        p->y = obj->y.h.i + part->y;
+        p->u = part->u;
+        p->v = part->v;
+        p->clut = GetClut(part->clutX, part->clutY);
+        AddPrim(D_1F8001E0 + (obj->unkF * 4 + 0xC90), p);
+        D_1F800164 += sizeof(SprtPrim);
+        mode = D_1F800164;
+        SetDrawMode(mode, 0, 0, part->tpage, 0);
+        AddPrim(D_1F8001E0 + (obj->unkF * 4 + 0xC90), mode);
+        D_1F800164 += 12;
+        part++;
+    }
+}
 
 /* Probably a timer/trigger check: unless D_8009C618==3, arm D_800B0778 to 120 and call func_8004E468 when it reaches 0 and bit0 of D_800B0770 is set. */
 void func_8004E3EC(void) {
@@ -950,13 +1130,175 @@ void func_8004E468(u8 *p) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004E590);
+typedef struct {
+    u8 pad0[0x18];
+    SprFrameRef *sprites;
+    s16 **segments;
+    u16 **backdrops;
+    u16 **digits;
+    u16 **items;
+    u8 pad2C[4];
+    u16 *counterFrame;
+    u16 *slotFrame;
+    u8 pad38[4];
+    u8 value[8];
+    u8 pad44[0x64 - 0x44];
+    u8 palette[3];
+} HudDigits;
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004E714);
+/* Draw one or two digits for the HUD counter, then its accompanying sprite. */
+void func_8004E590(void *p, s32 px, s32 py) {
+    s16 x = px, y = py;
+    u8 *counter = &D_8009BCE8;
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004E900);
+    if (*counter - 1 >= 10) {
+        u16 frame = *((HudDigits *)p)->digits[(*counter - 1) / 10];
+        func_8004F2CC(p, (s16)(x - 5), y, frame);
+        func_8004F2CC(p, (s16)(x + 5), y, *((HudDigits *)p)->digits[(*counter - 1) % 10]);
+    } else {
+        u16 frame = *((HudDigits *)p)->digits[*counter - 1];
+        func_8004F2CC(p, x, y, frame);
+    }
+    func_8004F2CC(p, x, (s16)(y - 4), *((HudDigits *)p)->counterFrame);
+    func_8004F24C(21, 1);
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004EB10);
+/* Skip leading zeroes, then size the HUD backdrop for the displayed digits. */
+void func_8004E714(void *obj, s32 px, s32 py) {
+    s16 x = px, y = py;
+    s32 i, count = 0;
+    u8 *digit = ((HudDigits *)obj)->value;
+    s32 offset, n;
+    SprFrameRef *t;
+    SprtPrim *p;
+    u8 *f;
+
+    for (i = 0, offset = -68; i < 8; i++) {
+        if (i == 7 || *digit || count) {
+            func_8004F2CC(obj, (s16)(x + offset), y, *((HudDigits *)obj)->digits[*digit]);
+            count++;
+        }
+        digit++;
+        offset += 8;
+    }
+    count -= 4;
+    if (count < 0) {
+        count = 0;
+    }
+    t = ((HudDigits *)obj)->sprites;
+    t += *((HudDigits *)obj)->backdrops[count];
+    f = PTR(obj, 0x18) + t->off;
+    n = t->unk0;
+    do {
+        p = (SprtPrim *)D_1F800164;
+        SetSprt(p);
+        p->code |= 1;
+        SetSemiTrans(p, 1);
+        p->x = x + (s8)f[0xE];
+        p->y = y + (s8)f[0xF];
+        p->u = f[0];
+        p->v = f[1];
+        p->w = f[0xA];
+        p->h = f[0xB];
+        p->clut = A16(f, 2);
+        n--;
+        f += 0x10;
+        AddPrim(D_1F8001E0 + 4, p);
+        D_1F800164 += sizeof(SprtPrim);
+    } while (n);
+    func_8004F24C(21, 1);
+}
+
+extern u16 *D_80012208[];
+
+/* Draw the HUD segments with a palette selected by the current filled count. */
+void func_8004E900(void *obj, s32 px, s32 py, s32 amount) {
+    s16 x = px, y = py, filled = amount;
+    s32 i;
+    SprFrameRef *t;
+    SprtPrim *p;
+    u8 *f;
+
+    for (i = 0; i < D_8009BCD9; i++) {
+        t = ((HudDigits *)obj)->sprites;
+        t += *((HudDigits *)obj)->segments[i];
+        p = (SprtPrim *)D_1F800164;
+        f = PTR(obj, 0x18) + t->off;
+        SetSprt(p);
+        p->code |= 1;
+        SetSemiTrans(p, 0);
+        p->x = x + (s8)f[0xE];
+        p->y = y + (s8)f[0xF];
+        p->u = f[0];
+        p->v = f[1];
+        p->w = f[0xA];
+        p->h = f[0xB];
+        if (i < filled) {
+            if (filled < 3) {
+                p->clut = GetClut(0x170, 0x1F7);
+            } else if (filled < 5) {
+                p->clut = GetClut(0x170, 0x1F6);
+            } else if (filled < 7) {
+                p->clut = GetClut(0x170, 0x1F5);
+            } else {
+                p->clut = GetClut(0x170, 0x1F4);
+            }
+        } else {
+            p->clut = GetClut(0x170, 0x1F8);
+        }
+        AddPrim(D_1F8001E0 + 4, p);
+        D_1F800164 += sizeof(SprtPrim);
+    }
+    func_8004F3DC(obj, x, y, *D_80012208[filled]);
+    func_8004F24C(21, 1);
+}
+
+extern s16 D_8007EC70[], D_8007EC78[];
+extern s16 D_8007EC80[][3];
+
+/* Draw an item slot, its optional icon and the two layers of its bar. */
+void func_8004EB10(void *obj, s32 slot, s32 px, s32 py, s32 flag) {
+    s16 x = px, y = py, showIcon = flag;
+    SprFrameRef *t;
+    SprtPrim *p;
+    u8 *f;
+    TileRect rect;
+
+    if (showIcon) {
+        func_8004F2CC(obj, (s16)(x + 8), y, *((HudDigits *)obj)->items[D_8009C100[slot] + 1]);
+    }
+    t = ((HudDigits *)obj)->sprites;
+    t += *((HudDigits *)obj)->slotFrame;
+    p = (SprtPrim *)D_1F800164;
+    f = PTR(obj, 0x18) + t->off;
+    SetSprt(p);
+    p->code |= 1;
+    p->x = x;
+    p->y = y;
+    p->u = f[0];
+    p->v = f[1];
+    p->w = f[0xA];
+    p->h = f[0xB];
+    p->clut = GetClut(0x150, slot * 4 + (s16)(((HudDigits *)obj)->palette[slot] + 0x1E4));
+    AddPrim(D_1F8001E0 + 4, p);
+    D_1F800164 += sizeof(SprtPrim);
+    func_8004F24C(20, 1);
+
+    rect.x = x + 19;
+    rect.y = y + 2;
+    if (!showIcon && D_8009C40C[D_8007EC70[slot]] && D_8009BCF8 == D_8007EC78[slot]) {
+        rect.w = D_8009C104[3];
+    } else {
+        rect.w = D_8009C104[slot];
+    }
+    rect.h = 4;
+    func_8004F510(&rect, 255, 255, 0);
+    rect.x = x + 19;
+    rect.y = y + 2;
+    rect.w = 61;
+    rect.h = 4;
+    func_8004F510(&rect, D_8007EC80[slot][0], D_8007EC80[slot][1], D_8007EC80[slot][2]);
+}
 
 extern u16 *D_80012310, *D_80012314, *D_80012318;
 extern u16 *D_8001232C, *D_80012330, *D_80012334;
@@ -1011,7 +1353,46 @@ void func_8004ED80(void *obj, s32 px, s32 py) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004EFA8);
+/* Draw the text list, clearing and skipping entries marked to wait one frame. */
+void func_8004EFA8(s32 list) {
+    DrawEnvBuf env;
+    SprtPrim *p;
+    s32 i;
+    s16 id;
+
+    GetDrawEnv(&env);
+    func_8004F24C(env.tpage, 1);
+    for (i = 0; i < D_800A39B0[list].count; i++) {
+        id = D_800A4140[list][i].id;
+        if (id & 0x8000) {
+            D_800A4140[list][i].id = id & 0x7FFF;
+            continue;
+        }
+        p = (SprtPrim *)D_1F800164;
+        SetSprt(p);
+        p->code |= 1;
+        id &= 0xFFF;
+        if (D_800A5140[id].unk9 == 0) {
+            p->x = D_800A39B0[list].x + D_800A4140[list][i].x;
+            if (D_800A5140[id].advance > 10) {
+                p->y = D_800A39B0[list].y + D_800A4140[list][i].y - 2;
+            } else {
+                p->y = D_800A39B0[list].y + D_800A4140[list][i].y;
+            }
+        } else {
+            p->x = D_800A39B0[list].x + D_800A4140[list][i].x - 11;
+            p->y = D_800A39B0[list].y + D_800A4140[list][i].y - 10;
+        }
+        p->u = D_800A5140[id].x * 4;
+        p->v = D_800A5140[id].y;
+        p->w = D_800A5140[id].advance;
+        p->h = D_800A5140[id].height;
+        p->clut = GetClut(0x160, 0x1E3);
+        AddPrim(D_1F8001E0 + 4, p);
+        D_1F800164 += sizeof(SprtPrim);
+    }
+    func_8004F24C(0, 1);
+}
 
 /* Allocate a DR_MODE primitive from the prim pool (D_1F800164), set tpage, link into OT slot z. */
 void func_8004F24C(s32 tpage, s32 z) {
@@ -1093,7 +1474,44 @@ void func_8004F510(TileRect *rect, u8 r, u8 g, u8 b) {
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004F5A4);
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004FB54);
+/* Draw a full-screen fade tile in gray or blue between two draw-mode packets. */
+void func_8004FB54(s32 shade) {
+    u8 *mode = D_1F800164;
+    TilePrim *tile;
+    s32 tpage;
+
+    SetDrawMode(mode, 0, 0, 0, 0);
+    AddPrim(D_1F8001E0 + 16, mode);
+    D_1F800164 += 12;
+    tile = (TilePrim *)D_1F800164;
+    tile->x = 0;
+    tile->y = 0;
+    tile->w = 320;
+    tile->h = 240;
+    tile->len = 3;
+    tile->code = 0x60;
+    SetSemiTrans(tile, 1);
+    if (D_8009BCA4 == 2) {
+        tile->r = 0;
+        tile->g = 0;
+        tile->b = shade;
+    } else {
+        tile->r = shade;
+        tile->g = shade;
+        tile->b = shade;
+    }
+    AddPrim(D_1F8001E0 + 16, tile);
+    D_1F800164 += sizeof(TilePrim);
+    mode = D_1F800164;
+    if (D_1F8003D1 == 1 || D_8009BCA4 == 1 || D_8009BCA4 == 2) {
+        tpage = GetGraphType() == 1 || GetGraphType() == 2 ? 0x80 : 0x20;
+    } else {
+        tpage = GetGraphType() == 1 || GetGraphType() == 2 ? 0x100 : 0x40;
+    }
+    SetDrawMode(mode, 0, 0, tpage, 0);
+    AddPrim(D_1F8001E0 + 16, mode);
+    D_1F800164 += 12;
+}
 
 /* Builds four 2D points from polar coordinates (func_8002296C/func_8002293C are probably
  * cos/sin-scaled lookups): p[0..1] at angle+0x140, p[2..3] at angle+0xC0 (radius r/2), and

@@ -153,6 +153,7 @@ void func_801197E8(Obj *obj) {
     }
 }
 
+/* NONMATCHING notes: Area-six horizontal limits and state increment are scheduled differently (23/249 words). */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011994C);
 
 extern void *D_8012933C;
@@ -345,10 +346,188 @@ void func_8011A22C(Obj *obj) {
 /* NONMATCHING notes: Camera offset registers and initialization order differ (34/74 words). */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011A38C);
 
-/* NONMATCHING notes: Area offset loads and movement stores differ in order (33/195 words). */
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011A4B4);
+extern Obj *D_8009E454;
+extern u8 D_80077244[];
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011A7C0);
+/* Flip facing and launch the player, then apply the area movement until landing. */
+void func_8011A4B4(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unk7E = -1280;
+        obj->unk2E = 1 - (obj->unk2E & 1);
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        obj->unk8C = 0;
+        if (obj->unk9E) {
+            D_8009E454->unk6A = 0;
+        }
+        obj->unk9E = 0;
+        obj->unkAA = 0;
+        obj->unkA7 = 0;
+        obj->padC3 = 0;
+        obj->unkB0 = 0;
+        D_8009B698[8] = 0;
+        func_800EE1F0(obj);
+        obj->unkF = -8;
+        func_800FB464(obj);
+        obj->unkA4 = 0;
+        obj->unk69 = 0;
+        obj->unk82 = 0;
+        obj->unk28 = D_80077244;
+        func_800EDEBC(obj, 57);
+        obj->y.w += obj->unk7E << 8;
+        func_80020058(35, 36);
+        func_8001FFE8(31);
+        obj->unk6++;
+        break;
+    case 2:
+        func_80022A50(obj);
+        if (!obj->unk69 && !(obj->unk2E & 2)) {
+            func_80022618(obj, obj->unk2E ^ 1);
+        }
+        obj->unk40->w += D_8009BCA0.unkC << 8;
+        obj->y.w += D_8009BCA0.unkE << 8;
+        obj->unk7E += 64;
+        obj->y.w += obj->unk7E << 8;
+        if (obj->unk7E > 0) {
+            func_800EDEBC(obj, 58);
+            obj->unk9C = 2;
+            obj->unk6++;
+        }
+        if (func_80042F20(obj)) {
+            func_800EDEBC(obj, 58);
+            obj->unk9C = 2;
+            obj->unk7E = 0;
+            obj->unk6 = 3;
+        }
+        break;
+    case 3:
+        func_80022A50(obj);
+        if (!obj->unk69 && !(obj->unk2E & 2)) {
+            func_80022618(obj, obj->unk2E ^ 1);
+        }
+        obj->unk40->w += D_8009BCA0.unkC << 8;
+        obj->y.w += D_8009BCA0.unkE << 8;
+        obj->y.w += obj->unk7E << 8;
+        if ((obj->unk7E += 64) > 1664) {
+            obj->unk7E = 1664;
+        }
+        if (obj->unk69 || func_800431CC(obj, 0, 0)) {
+            func_800EE1F0(obj);
+            func_800EDEBC(obj, 0);
+            obj->unk4 = 1;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            obj->unk7 = 0;
+        }
+        break;
+    }
+}
+
+void func_80102978(Obj *);
+
+/* Align the player with the linked object, then release it on a button press. */
+void func_8011A7C0(Obj *obj) {
+    /* Keep the linked object in the argument register during both updates. */
+    register Obj *linked asm("a0");
+    s16 reached;
+
+    switch (obj->unk6) {
+    case 1:
+        obj->unk20++;
+        obj->y.h.i += 8;
+        reached = 0;
+        if (obj->y.h.i + D_8009C650->unk70 > D_8009C650->y.h.i) {
+            obj->y.h.i = D_8009C650->y.h.i - D_8009C650->unk70;
+            reached = 1;
+        }
+        if (obj->unk7C < 0) {
+            obj->unk40->h.i -= 8;
+            if (obj->unk40->h.i <= D_8009C650->unk40->h.i) {
+                obj->unk40->h.i = D_8009C650->unk40->h.i;
+                if (reached) {
+                    func_80102978(obj);
+                    func_80102AC4(obj);
+                }
+            }
+        } else {
+            obj->unk40->h.i += 8;
+            if (obj->unk40->h.i >= D_8009C650->unk40->h.i) {
+                obj->unk40->h.i = D_8009C650->unk40->h.i;
+                if (reached) {
+                    func_80102978(obj);
+                    func_80102AC4(obj);
+                }
+            }
+        }
+        if (obj->unk20 > 10) {
+            func_80102978(obj);
+            func_80102AC4(obj);
+        }
+        break;
+    case 2:
+        obj->unk40->w += D_8009BCA0.unkC << 8;
+        obj->y.w += D_8009BCA0.unkE << 8;
+        func_80042F20(obj);
+        if (D_8009C9D8[0] & 0x80) {
+            obj->unk2E = 1;
+        }
+        if (D_8009C9D8[0] & 0x20) {
+            obj->unk2E = 0;
+        }
+        linked = D_8009C650;
+        linked->unk2E = obj->unk2E & 1;
+        linked->unk40->h.i = obj->unk40->h.i;
+        linked->y.h.i = obj->y.h.i + linked->unk70;
+        if (D_1F8001FC & D_1F8003C6) {
+            obj->unk69 = 0;
+            obj->unkB2 = 0;
+            obj->unk7C = 0;
+            obj->unk7E = 0;
+            if (D_8009C9D8[0] & 0x40) {
+                ((Obj *)D_8009B698)->unk2C = 15;
+            } else {
+                ((Obj *)D_8009B698)->unk2C = 14;
+            }
+            if (((Obj *)D_8009B698)->unk2E != ((Obj *)D_8009B698)->unk2C) {
+                D_8009C650->unk6 = 7;
+                func_800EEF64(obj);
+                func_800229FC(obj);
+                ((Obj *)D_8009B698)->unk2E = ((Obj *)D_8009B698)->unk2C;
+            }
+            obj->unk9C = 0;
+            obj->unk7E = 0;
+            obj->unk6 = 3;
+        }
+        break;
+    case 3:
+        if (func_80022A50(obj)) {
+            func_80020058(34, 35);
+            obj->unk7E = 0;
+            func_800EDEBC(obj, 29);
+            obj->unk8C = 512;
+            obj->unk6 = 4;
+        } else {
+            func_80104028(obj);
+        }
+        break;
+    case 4:
+        D_8009C650->unk4 = 2;
+        D_8009C650->unk5 = 3;
+        D_8009C650->unk6 = 0;
+        linked = D_8009C650;
+        linked->unk2E = obj->unk2E & 1;
+        if (D_8009C9D8[0] & 0x40) {
+            linked->unk2E |= 2;
+        }
+        obj->unk9C = 0;
+        obj->unkAC = 0;
+        obj->unk5 = 62;
+        obj->unk6 = 0;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011AB74);
 
@@ -920,11 +1099,92 @@ void func_8011D894(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011DAB0);
+void func_80115F60(Obj *parent);
+
+/* Bounce twice, spinning on the second bounce, then wait after landing. */
+void func_8011DAB0(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unk82 = -1024;
+        obj->unk28 = D_80077214;
+        obj->unk68 = 0;
+        obj->unk8C = 0;
+        obj->unk9C = 1;
+        obj->unk6++;
+        func_8011CBD0(obj, 16);
+        break;
+    case 1:
+        func_80022A50(obj);
+        func_80022618(obj, obj->unk7A);
+        func_8011C948(obj);
+        obj->unk82 += 48;
+        obj->y.w += obj->unk82 << 8;
+        if (obj->unk82 > 0) {
+            obj->unk69 = 0;
+            obj->unk9C = 2;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        if ((obj->unk82 += 48) > 1024) {
+            obj->unk82 = 1024;
+        }
+        obj->y.w += obj->unk82 << 8;
+        func_80022618(obj, obj->unk7A);
+        func_8011C948(obj);
+        if (func_8011CAF4(obj)) {
+            obj->unk9C = 1;
+            obj->unk82 = -512;
+            obj->unk80 = 384;
+            obj->unk6++;
+            func_8011CBD0(obj, 15);
+        }
+        break;
+    case 3:
+        if (obj->unk7A & 1) {
+            obj->unk40->w -= obj->unk80 << 8;
+            obj->unk8C = (obj->unk8C + 20) & 255;
+        } else {
+            obj->unk40->w += obj->unk80 << 8;
+            obj->unk8C = (obj->unk8C - 20) & 255;
+        }
+        if (func_8011C948(obj)) {
+            obj->unk80 = 0;
+        }
+        if ((obj->unk82 += 32) > 1024) {
+            obj->unk82 = 1024;
+        }
+        obj->y.w += obj->unk82 << 8;
+        if (obj->unk82 > 0) {
+            obj->unk9C = 2;
+            if (func_8011CAF4(obj)) {
+                obj->unk20 = 240;
+                obj->unk9C = 0;
+                obj->unk8C = 0;
+                obj->unk80 = 0;
+                obj->unk2E &= 1;
+                obj->unk6++;
+                func_8011CBD0(obj, 13);
+                func_80115F60(obj);
+            }
+        }
+        break;
+    case 4:
+        func_80022A50(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk5 = 2;
+            obj->unk6 = 0;
+            obj->unk7 = 0;
+        }
+        break;
+    }
+}
 
 /* NONMATCHING notes: Case 5 reads a pointer before assignment. Even that draft differs in hit setup order (5/210 words). */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011DE4C);
 
+/* NONMATCHING notes: Animation and impact position loads differ in order (7/242 words). */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011E194);
 
 extern u8 D_8009C273[];
@@ -989,10 +1249,8 @@ void func_8011E55C(Obj *obj) {
     }
 }
 
-void func_80115F60(Obj *parent);
 void func_8011CFA0(Obj *obj);
 void func_8011CE54(Obj *obj);
-void func_8011DAB0(Obj *obj);
 void func_8011DE4C(Obj *obj);
 void func_8011E194(Obj *obj);
 
