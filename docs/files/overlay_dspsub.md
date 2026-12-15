@@ -6,8 +6,8 @@ layout as dspsub3, see `D3Ctx`).
 ## Functions
 | func | status | notes |
 |---|---|---|
-| func_800E7B1C | nonmatching | Restore indexed or fallback player settings. |
-| func_800E7C34 | nonmatching | Restore the counter pairs and player settings. |
+| func_800E7B1C | matched | Restore indexed or fallback player settings. |
+| func_800E7C34 | matched | Restore the counter pairs and player settings. |
 | func_800E8E10 | matched | Draw enabled entries in two columns. |
 | func_800E9004 | matched | Draw up to eight digits and the translucent sprite parts. |
 | func_800EA228 | matched | Draw the current and total page numbers along with fixed icons. |
@@ -26,6 +26,19 @@ layout as dspsub3, see `D3Ctx`).
 | func_800EFEEC | matched | Select the message for the stage and mode, then open the text window. |
 | func_800EFFF8 | matched | Select the indexed message and open its text window. |
 | others | asm | not attempted |
+
+## Player settings
+
+The first two routines share their implementations with
+`func_800E7A74` and `func_800E7B8C` in `dspsub3` through
+`include/dspsub_settings.h`. Each consumes a separate request flag.
+
+- `func_800E7B1C` uses preset 4 when `D_8009C26E` is nonzero and
+  `D_8009BCF8` is outside 1 through 3. Otherwise it takes the two
+  preset fields from independently indexed columns.
+- `func_800E7C34` restores three pairs of counters, the menu flags
+  and the preset selector. It sets bit 6 in the menu flags when
+  `D_8009C3FE` is nonzero or `D_8009C1B2` equals 255.
 
 ## Paged lists
 
