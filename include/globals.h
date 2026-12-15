@@ -51,6 +51,7 @@ extern s16 D_1F8000EE;
 extern u8 D_1F8001A4;
 extern s16 D_1F80017A[];
 extern s32 D_800A38DC;
+extern s16 D_800A38E4, D_800A38E6;
 extern s16 D_800A38EA;
 
 typedef struct { s16 count, state, x, y; } ListHdrA;

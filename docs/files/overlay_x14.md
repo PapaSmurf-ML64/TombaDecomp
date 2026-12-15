@@ -1,6 +1,14 @@
 # Overlay `x14`
 
-Area overlay. Its own code is in `src/overlays/x14/x14.c`; the code shared by all area overlays is compiled from `src/overlays/x00/x00_common.c` ([overlay_common.md](overlay_common.md)).
+Local code starts at `func_80115524` with a game state check. The area
+also compiles the [shared area code](overlay_common.md).
+
+The 25 switch tables are grouped by alignment. From `func_8011EC04`
+through `func_8011F7E0`, consecutive five-entry tables start four bytes
+apart modulo eight. Each therefore needs a separate object so that the
+compiler can align its first table without inserting padding between
+tables. The offsets and position data stay in separate read-only sections.
+Refresh with `python3 tools/sync_overlay_src.py x14`.
 
 ## Matched functions
 

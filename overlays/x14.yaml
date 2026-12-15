@@ -46,9 +46,38 @@ segments:
   - name: x14
     type: code
     align: 4
-    start: 0x2E1A4
-    vram: 0x8011552C
+    start: 0x2DE70
+    vram: 0x801151F8
     subsegments:
-      - [0x2E1A4, c, x14]
+      - [0x2DE70, .rodata, x14]
+      - [0x2DEDC, rodata, x14_offsets]
+      - [0x2DF04, .rodata, x14_spawn]
+      - [0x2DF58, rodata, x14_positions]
+      - [0x2DF74, .rodata, x14_path]
+      - [0x2DF90, .rodata, x14_event]
+      - [0x2E0AC, .rodata, x14_8011EC04]
+      - [0x2E0C0, .rodata, x14_8011ED78]
+      - [0x2E0D4, .rodata, x14_8011EEE4]
+      - [0x2E0E8, .rodata, x14_8011F158]
+      - [0x2E0FC, .rodata, x14_8011F2C4]
+      - [0x2E110, .rodata, x14_8011F4A4]
+      - [0x2E124, .rodata, x14_8011F674]
+      - [0x2E138, .rodata, x14_8011F7E0]
+      - [0x2E14C, .rodata, x14_801212D4]
+      - [0x2E170, .rodata, x14_80121DF0]
+      - [0x2E19C, c, x14]
+      - [0x2FD5C, c, x14_spawn]
+      - [0x30728, c, x14_path]
+      - [0x3166C, c, x14_event]
+      - [0x3787C, c, x14_8011EC04]
+      - [0x379F0, c, x14_8011ED78]
+      - [0x37B5C, c, x14_8011EEE4]
+      - [0x37DD0, c, x14_8011F158]
+      - [0x37F3C, c, x14_8011F2C4]
+      - [0x3811C, c, x14_8011F4A4]
+      - [0x382EC, c, x14_8011F674]
+      - [0x38458, c, x14_8011F7E0]
+      - [0x39F4C, c, x14_801212D4]
+      - [0x3AA68, c, x14_80121DF0]
       - [0x3D5A0, data, tail]
   - [0x427C8]
