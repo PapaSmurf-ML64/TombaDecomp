@@ -146,18 +146,16 @@ void func_8003BD28(u8 op) {
     ScriptCtx *ctx = D_8009E458;
     u8 *code = D_8009C974;
     u8 index = code[ctx->pc + 1];
-    /* Reuse the address register for both switch indices and the PC increment.
-       Sharing the RHS register with the later PC read keeps its load first. */
-    register u32 offset __asm__("$2") = index * sizeof(s32);
+    /* Reuse the address local for both switch indices and the PC increment. */
+    u32 offset = index * sizeof(s32);
     s32 lhs;
-    register s32 rhs __asm__("$3");
+    s32 rhs;
     s32 result;
     s32 immediate;
     u8 buf[4];
     u8 *src;
     u8 *dst;
     ScriptCtx *current;
-    register u32 pc __asm__("$3");
 
     offset += (u32)ctx;
     lhs = ((ScriptCtx *)offset)->vars[0];
@@ -209,9 +207,10 @@ void func_8003BD28(u8 op) {
     } else {
         current->unk89 = 2;
     }
-    pc = ctx->pc;
+    /* Reuse the operand local to keep the PC load before the immediate test. */
+    rhs = ctx->pc;
     offset = (u8)immediate;
-    offset = pc + (offset ? 6 : 3);
+    offset = rhs + (offset ? 6 : 3);
     ctx->pc = offset;
 }
 
