@@ -5,7 +5,17 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 ## Matched functions
 
 | Function | What it does |
+| `func_80125048` | Alternate walking and waiting, turning at obstacles or toward the player. |
+| `func_80125EB8` | Hold a variant animation for a random interval, then play its exit. |
+| `func_80126068` | Rise until the upper probe hits and align to the ceiling. |
+| `func_80126174` | Move down until the lower probe touches ground, then adopt the ground angle. |
+| `func_80126288` | Advance to a wall or the player, then descend and turn to the ground slope. |
+| `func_8012659C` | Move to the right wall and descend until offscreen. |
+| `func_801267DC` | Jump, slide on landing or spin downward before resuming movement. |
+| `func_80127098` | Advance the timed animation sequence and update the player's action. |
+| `func_801273B0` | Launch a spinning sprite, then accelerate it downward. |
 |---|---|
+| `func_8012754C` | Dispatch patrol and impact states, then remove the object or delay its respawn. |
 | `func_8011B018` | Swing around the center angle and count the remaining half swings. |
 | `func_8011B3A0` | Wind up and launch the player in the chosen direction. |
 | `func_8011B728` | Move the player to the paired object or a fixed destination. |
