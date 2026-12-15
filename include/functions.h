@@ -252,8 +252,10 @@ s32 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
 u16 GetClut(s32 x, s32 y);
 s32 GetGraphType(void);
 
+void RotMatrix(void *, void *);
 void RotMatrixX(s32, void *);
 void RotMatrixY(s32, void *);
+void RotMatrixZ(s32, void *);
 void ApplyMatrixSV(void *, void *, void *);
 void MulMatrix0(void *, void *, void *);
 void ApplyRotMatrix(void *, void *);

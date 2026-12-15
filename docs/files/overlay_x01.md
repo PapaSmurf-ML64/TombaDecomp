@@ -6,8 +6,12 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80116800` | Append visible model columns for area IDs 0–4. Area 2 can append two extra ranges before the main range. |
 | `func_80116F24` | Reset the bounds, scale the table angle toward zero, or release the object. |
 | `func_80117130` | Initialize bounds and either accelerate vertically or follow the parent by subtype. |
+| `func_80117A74` | Start a delayed sprite and set up four vertices for subtype 2. |
+| `func_80117CE8` | Spawn up to 32 objects in pairs around the supplied point. |
+| `func_80117E10` | Set the sprite scale and rotation from the packed parameter byte. |
 | `func_80118AA0` | Try spawning a type 0x31 object on alternate ticks and report when the counter reaches 90. |
 | `func_80118E20` | Use the same spawn logic with a threshold of 120. Both routines count failed allocations. |
 | `func_8012042C` | Draw the object at its current position or apply wrapped camera offsets according to subtype. |
@@ -110,6 +114,15 @@ word at `0x1F8001FC` and the mask at `0x1F8003C4`. Arming sets
   1–3, horizontal position in 2733–2796, and `D_800A53AE >= -271`.
 
 Both require a nonzero `D_800A5401` before consulting the armed state.
+
+## Visible model columns
+
+`func_80116800` converts horizontal offsets into column indices by dividing
+by 80. The model file starts with a count byte, followed at offset 4 by
+an array of offsets relative to the file. Area 2 appends columns 33–62
+within its visible range, optionally adds columns starting at 63, then
+appends the visible columns from 0–32. The caller must supply an area ID
+from 0 through 4 because the switch leaves the bounds unset otherwise.
 
 ## Indexed sprite spawns
 

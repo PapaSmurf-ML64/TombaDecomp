@@ -1,6 +1,154 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80116800", func_80116800);
+typedef struct {
+    u8 pad[3];
+    u8 count;
+    void *part[1];
+} X01PartList;
+
+typedef struct {
+    u8 count;
+    u8 pad[3];
+    s32 ofs[1];
+} X01PartFile;
+
+/* Append visible model columns for the five areas of this overlay. */
+void func_80116800(X01PartList *list, X01PartFile *file) {
+    s16 start, end, i, lo, hi;
+    s32 count = file->count;
+    s32 *offsets = file->ofs;
+
+    /* The original only sets start and end for area IDs 0 through 4. */
+    switch (D_8009BCCA) {
+    case 0:
+        if (D_8009C10A) {
+            start = (D_1F800176 + 80) / 80;
+            end = start + 8;
+        } else if (!D_800A38DC) {
+            start = (D_1F800176 + 120) / 80;
+            end = start + 9;
+        } else {
+            start = (D_1F800176 + func_8002D964() - 40) / 80;
+            end = start + 12;
+        }
+        break;
+    case 1:
+        if (D_8009C10A) {
+            start = (D_1F800176 - 80) / 80;
+            end = start + 8;
+        } else if (!D_800A38DC) {
+            start = (D_1F800176 + 100) / 80;
+            end = start + 9;
+        } else {
+            start = (D_1F800176 + func_8002D964() + 100) / 80;
+            end = start + 10;
+        }
+        break;
+    case 2:
+        if (!D_800A38DC) {
+            start = (D_1F800176 - 120) / 80;
+            end = start + 17;
+            if (start < 0) {
+                start = 0;
+            }
+            if (end > 32) {
+                end = 32;
+            }
+            lo = (D_1F800176 - 80) / 80 + 33;
+            hi = lo + 11;
+            if (lo < 33) {
+                lo = 33;
+            }
+            if (hi > 62) {
+                hi = 62;
+            }
+            for (i = lo; i <= hi; i++) {
+                list->part[list->count] = (u8 *)file + offsets[i];
+                list->count++;
+            }
+        } else {
+            /* Keep the adjusted offset separate and reuse the camera address across calls. */
+            s32 delta = func_8002D964() - 280;
+            register s16 *x asm("s5") = &D_1F800176;
+
+            start = (*x + delta) / 80;
+            end = start + 18;
+            if (start < 0) {
+                start = 0;
+            }
+            if (end > 32) {
+                end = 32;
+            }
+            lo = (*x + func_8002D964() - 160) / 80 + 33;
+            hi = lo + 14;
+            if (lo < 33) {
+                lo = 33;
+            }
+            if (hi > 62) {
+                hi = 62;
+            }
+            for (i = lo; i <= hi; i++) {
+                list->part[list->count] = (u8 *)file + offsets[i];
+                list->count++;
+            }
+        }
+        if (D_1F80017A[0] + D_1F8000E6 >= -89 || (D_800A38D8 < 0 && D_1F80017A[0] >= -119)) {
+            lo = (D_1F800176 - 220) / 80 + 63;
+            hi = lo + 7;
+            if (lo < 63) {
+                lo = 63;
+            }
+            if (hi >= count) {
+                hi = count - 1;
+            }
+            for (i = lo; i <= hi; i++) {
+                list->part[list->count] = (u8 *)file + offsets[i];
+                list->count++;
+            }
+        }
+        break;
+    case 3:
+        /* Keep both halfword loads and their explicit sign extensions. */
+        if (D_8009C10A) {
+            start = (s16)*(u16 *)&D_1F800176 / 80;
+            end = start + 9;
+        } else if (!D_800A38DC) {
+            start = (s16)*(u16 *)&D_1F800176 / 80;
+            end = start + 9;
+        } else {
+            start = (D_1F800176 + func_8002D964()) / 80;
+            end = start + 9;
+        }
+        break;
+    case 4:
+        if (D_8009C10A) {
+            if (D_1F80016A >= 3901) {
+                start = (D_1F800176 - 1500) / 80;
+                end = start + 8;
+            } else {
+                end = (D_1F800176 - 900) / 80;
+                start = end - 18;
+            }
+        } else if (!D_800A38DC) {
+            start = (D_1F800176 - 1590) / 80;
+            end = start + 9;
+        } else {
+            start = (D_1F800176 + func_8002D964() - 1630) / 80;
+            end = start + 10;
+        }
+        break;
+    }
+    if (start < 0) {
+        start = 0;
+    }
+    if (end >= count) {
+        end = count - 1;
+    }
+    for (i = start; i <= end; i++) {
+        list->part[list->count] = (u8 *)file + offsets[i];
+        list->count++;
+    }
+}
 
 s32 func_8011C5B4(s32 index);
 

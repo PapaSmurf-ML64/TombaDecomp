@@ -8,6 +8,15 @@ The local code starts at `func_80115AB4`. The next routine starts at `func_80115
 
 | Function | What it does |
 |---|---|
+| `func_8012B2B4` | Select contact event 9 or 10 from progress and restore the idle animation when the helper finishes. |
+| `func_8012B458` | Select contact event 11 or 12 and restore the corresponding animation. |
+| `func_8012B680` | Select contact event 7 or 8. |
+| `func_8012B824` | Select contact event 4 or 5. |
+| `func_8012D26C` | Update event 0x37 for the first trigger. |
+| `func_8012D4B4` | Update event 0x33 for the second trigger. |
+| `func_8012D804` | Check both trigger positions or dispatch the active event. |
+| `func_8012E3BC` | Run event 0x38, restore the player state, then wait 60 ticks before ending the task. |
+| `func_8012E7B8` | Check progress, start event 0xAE when enabled and restore the player after 200 ticks. |
 | `func_8011A074` | Set priority by subtype and wait for progress or shrink the sprite until its timer expires. |
 | `func_8011BA58` | Set rotation and gate drawing by subtype, area and camera position. |
 | `func_8011CCE8` | Run animation 0x41 for two timed phases while holding the event flag. |

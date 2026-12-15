@@ -3,17 +3,148 @@
 
 extern u8 D_8009C18A, D_8009C295;
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8012B2B4", func_8012B2B4);
-
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8012B2B4", func_8012B458);
-
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8012B2B4", func_8012B680);
-
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8012B2B4", func_8012B824);
-
 extern void *D_80134A54, *D_80134A5C, *D_80134A88, *D_80134A90;
 
-static inline void update_contact(Obj *obj, s32 event, void **active, void **idle) {
+/* Spawn the event helper, copy the contact direction and start the animation. */
+static inline void beginContact(Obj *obj, s32 event, void **active) {
+    obj->unk6++;
+    D_8009BCA7 = 1;
+    D_8009BCAA = 1;
+    D_800A5398.unk4 = 5;
+    D_800A5398.unk5 = 0;
+    D_800A5398.unk6 = 0;
+    /* Store the helper before reloading contact and setting facing. */
+    *(Obj *volatile *)&obj->unk90 = func_800307AC(5, event, &obj->x);
+    {
+        u8 contact = *(volatile u8 *)&obj->unk68;
+        *(u16 *)((u8 *)obj + 0xAC) = 2;
+        *(volatile u16 *)&obj->unk2E = contact & 1;
+    }
+    obj->unk24 = *active;
+    func_800229FC(obj);
+}
+
+/* Release the event helper and reset the player state. */
+static inline void finishContact(Obj *obj) {
+    obj->unk90->unk4 = 3;
+    D_8009BCA7 = 0;
+    D_8009BCAA = 0;
+    D_800A5398.unk4 = 1;
+    D_800A5398.unk5 = 0;
+    D_800A5398.unk6 = 0;
+}
+
+/* Select a contact event by progress and return to the idle animation afterward. */
+static inline void updateContactPair(Obj *obj, s32 firstEvent, void **active, void **idle) {
+    switch (obj->unk6) {
+    case 0:
+        ((volatile Obj *)obj)->unk2E = 1;
+        ((volatile Obj *)obj)->unk68 = 0;
+        if (firstEvent == 9) {
+            if (D_8009C18C && D_8009C18C != 0xFF) {
+                obj->unk6 = 3;
+            } else {
+                obj->unk6++;
+            }
+        } else if (D_8009C18A && D_8009C1A5 != 0xFF) {
+            obj->unk6 = 3;
+        } else {
+            obj->unk6 = 1;
+        }
+        break;
+    case 1:
+        if (obj->unk68) {
+            beginContact(obj, firstEvent, active);
+        }
+        break;
+    case 3:
+        if (obj->unk68) {
+            beginContact(obj, firstEvent + 1, active);
+        }
+        break;
+    case 2:
+    case 4:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            finishContact(obj);
+            if (firstEvent == 9) {
+                obj->unk6 = 0;
+            }
+            *(s16 *)&obj->unkAC = 0;
+            obj->unk24 = *idle;
+            if (firstEvent != 9) {
+                obj->unk6 = 0;
+            }
+        }
+        break;
+    }
+}
+
+/* Select contact event 9 or 10. */
+void func_8012B2B4(Obj *obj) {
+    updateContactPair(obj, 9, &D_80134A5C, &D_80134A54);
+}
+
+extern void *D_80134ABC, *D_80134AC4, *D_80134AD8;
+
+/* Select event 11 or 12 and restore the corresponding animation when it ends. */
+void func_8012B458(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        ((volatile Obj *)obj)->unk2E = 1;
+        ((volatile Obj *)obj)->unk68 = 0;
+        if (D_8009C18C && D_8009C18C != 0xFF) {
+            obj->unk6 = 3;
+            *(s16 *)&obj->unkAC = 0;
+            obj->unk24 = D_80134ABC;
+        } else {
+            obj->unk6++;
+        }
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk68) {
+            beginContact(obj, 11, &D_80134AC4);
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            finishContact(obj);
+            *(s16 *)&obj->unkAC = 7;
+            obj->unk24 = D_80134AD8;
+            obj->unk6 = 0;
+        }
+        break;
+    case 3:
+        func_80022A50(obj);
+        if (obj->unk68) {
+            beginContact(obj, 12, &D_80134AC4);
+        }
+        break;
+    case 4:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            finishContact(obj);
+            *(s16 *)&obj->unkAC = 0;
+            obj->unk24 = D_80134ABC;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
+
+/* Select contact event 7 or 8. */
+void func_8012B680(Obj *obj) {
+    updateContactPair(obj, 7, &D_80134A5C, &D_80134A54);
+}
+
+/* Select contact event 4 or 5. */
+void func_8012B824(Obj *obj) {
+    updateContactPair(obj, 4, &D_80134A90, &D_80134A88);
+}
+
+static inline void updateContact(Obj *obj, s32 event, void **active, void **idle) {
     u8 substate = obj->unk6;
 
     switch (substate) {
@@ -26,32 +157,12 @@ static inline void update_contact(Obj *obj, s32 event, void **active, void **idl
         if (obj->unk68 == 0) {
             break;
         }
-        obj->unk6++;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
-        D_800A5398.unk4 = 5;
-        D_800A5398.unk5 = 0;
-        D_800A5398.unk6 = 0;
-        /* Store the helper before reloading contact and setting facing. */
-        *(Obj *volatile *)&obj->unk90 = func_800307AC(5, event, &obj->x);
-        {
-            u8 contact = *(volatile u8 *)&obj->unk68;
-
-            *(u16 *)((u8 *)obj + 0xAC) = 2;
-            *(volatile u16 *)&obj->unk2E = contact & 1;
-        }
-        obj->unk24 = *active;
-        func_800229FC(obj);
+        beginContact(obj, event, active);
         break;
     case 2:
         func_80022A50(obj);
         if (obj->unk90->unk4 == substate) {
-            obj->unk90->unk4 = 3;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
-            D_800A5398.unk4 = 1;
-            D_800A5398.unk5 = 0;
-            D_800A5398.unk6 = 0;
+            finishContact(obj);
             *(u16 *)((u8 *)obj + 0xAC) = 0;
             obj->unk24 = *idle;
             obj->unk6 = 0;
@@ -62,12 +173,12 @@ static inline void update_contact(Obj *obj, s32 event, void **active, void **idl
 
 /* Run event 6 on contact and restore the player when the helper finishes. */
 void func_8012B9C8(Obj *obj) {
-    update_contact(obj, 6, &D_80134A5C, &D_80134A54);
+    updateContact(obj, 6, &D_80134A5C, &D_80134A54);
 }
 
 /* Run event 13 on contact and restore the player when the helper finishes. */
 void func_8012BB34(Obj *obj) {
-    update_contact(obj, 13, &D_80134A90, &D_80134A88);
+    updateContact(obj, 13, &D_80134A90, &D_80134A88);
 }
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8012B2B4", func_8012BCA0);
@@ -332,14 +443,101 @@ void func_8012D25C(void) {
     D_8009C291 = 0;
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8012B2B4", func_8012D26C);
-
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8012B2B4", func_8012D4B4);
-
 extern u8 D_8009C143, D_8009C441, D_8009C13F;
+extern s16 D_800A53B8;
+
+/* Run a position-triggered event and update the player state while the countdown runs. */
+static inline void updatePositionEvent(Obj *obj, s32 event, u8 *progress) {
+    s16 *timer;
+    s16 remaining;
+
+    switch (obj->unk6) {
+    case 0:
+        D_800A539C = 5;
+        D_800A539D = 100;
+        D_800A539E = 0;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        D_8009BCA0.unk6 = 1;
+        func_8001E220(event, 0, 0);
+        obj->unk8 = 200;
+        obj->unk6++;
+        break;
+    case 1:
+        if (--obj->unk8 <= 0) {
+            obj->unk6 = 15;
+        }
+        break;
+    case 2:
+        D_800A539C = 5;
+        D_800A539D = 7;
+        D_800A539E = 0;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        obj->unk6++;
+        break;
+    case 3:
+        D_8009BCA0.unk6 = 1;
+        if (*progress == 0xFF) {
+            D_800A539C = 1;
+            D_800A539D = 32;
+            D_800A539E = 0;
+            D_800A53B8 = 1;
+            obj->unk6 = 5;
+        } else {
+            func_8001E31C(event, 0);
+            obj->unk8 = 250;
+            obj->unk6++;
+        }
+        break;
+    case 4:
+        if (--obj->unk8 <= 0) {
+            D_800A539C = 1;
+            D_800A539D = 32;
+            D_800A539E = 0;
+            D_800A53B8 = 1;
+            obj->unk6++;
+        }
+        break;
+    case 5:
+        /* Keep the timer address live across the flag updates. */
+        do {
+            timer = &D_800A53B8;
+        } while (0);
+        remaining = *timer;
+        D_8009C291 = 1;
+        D_8009BCA7 = 0;
+        D_8009BCAA = 0;
+        D_8009BCA0.unk6 = 0;
+        *timer = remaining - 1;
+        ((volatile Obj *)obj)->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    case 15:
+        D_800A539C = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        D_8009BCA7 = 0;
+        D_8009BCAA = 0;
+        D_8009BCA0.unk6 = 0;
+        ((volatile Obj *)obj)->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+}
+
+/* Run the event for the first trigger. */
+void func_8012D26C(Obj *obj) {
+    updatePositionEvent(obj, 0x37, &D_8009C143);
+}
+
+/* Run the event for the second trigger. */
+void func_8012D4B4(Obj *obj) {
+    updatePositionEvent(obj, 0x33, &D_8009C13F);
+}
 
 /* Select an event substate from the player position and progress flags. */
-void func_8012D6FC(Obj *obj) {
+inline void func_8012D6FC(Obj *obj) {
     if (D_800A543A != 1) {
         return;
     }
@@ -363,14 +561,25 @@ void func_8012D6FC(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8012B2B4", func_8012D804);
+/* Check both trigger positions or run the selected event. */
+void func_8012D804(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        func_8012D6FC(obj);
+        break;
+    case 1:
+        func_8012D26C(obj);
+        break;
+    case 2:
+        func_8012D4B4(obj);
+        break;
+    }
+}
 
 /* Set the object state to 3. */
 void func_8012D974(Obj *obj) {
     obj->unk4 = 3;
 }
-
-void func_8012D804(Obj *);
 
 /* Update the task, enter its terminal state, or release it. */
 void func_8012D980(Obj *obj) {
@@ -631,10 +840,50 @@ inline void func_8012E344(Obj *obj) {
     obj->unk5 = 2;
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8012B2B4", func_8012E3BC);
+/* Run event 0x38, restore the player state and delay completion by 60 ticks. */
+void func_8012E3BC(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        D_800A539C = 5;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        obj->unk6++;
+        break;
+    case 1:
+        D_8009BCA0.unk6 = 1;
+        obj->unk8 = 200;
+        obj->unk6++;
+        func_8001E31C(0x38, 0);
+        break;
+    case 2:
+        if (--obj->unk8 <= 0) {
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_8009BCA0.unk6 = 0;
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        func_80029788(0x35, 1, 1);
+        obj->unk8 = 60;
+        obj->unk6 = 15;
+        break;
+    case 15:
+        if (--obj->unk8 <= 0) {
+            obj->unk4 = 2;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
 
 void func_8012E0C4(Obj *obj);
-void func_8012E3BC(Obj *obj);
 
 /* Dispatch the current substate and check progress in substate 1. */
 inline void func_8012E524(Obj *obj) {
@@ -690,9 +939,52 @@ void func_8012E7A0(Obj *obj) {
     obj->unk4 = state + 1;
 }
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04_8012B2B4", func_8012E7B8);
+extern u8 D_8009C1BA;
 
-void func_8012E7B8(Obj *obj);
+/* Skip the completed event or run event 0xAE and restore the player after 200 ticks. */
+void func_8012E7B8(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        if (D_8009C1BA) {
+            obj->unk4 = 3;
+        } else {
+            obj->unk8 = 100;
+            obj->unk6++;
+        }
+        break;
+    case 1:
+        if (D_8009BCA2) {
+            D_800A539C = 5;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        D_8009BCA0.unk6 = 1;
+        func_8001E220(0xAE, 0, 0);
+        obj->unk8 = 200;
+        obj->unk6++;
+        break;
+    case 3:
+        if (--obj->unk8 == 0) {
+            obj->unk6 = 15;
+        }
+        break;
+    case 15:
+        D_800A5398.unk0 = 1;
+        D_8009BCA7 = 0;
+        D_8009BCAA = 0;
+        D_8009BCA0.unk6 = 0;
+        D_800A539C = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        obj->unk4 = 3;
+        break;
+    }
+}
 
 /* Run the object update while substate 5 is zero. */
 inline void func_8012E910(Obj *obj) {
