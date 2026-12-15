@@ -10,7 +10,6 @@ void func_8011070C(Obj *);
 void func_800EEF64(Obj *);
 extern Obj *D_8009C650;
 extern u8 D_80010DB0[];
-extern u8 D_80114638[];
 
 extern u8 D_800108A8[];
 extern u8 D_80114570[];

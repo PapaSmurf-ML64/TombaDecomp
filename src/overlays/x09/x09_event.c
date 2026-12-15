@@ -49,7 +49,6 @@ void func_8011C678(Obj *obj) {
     }
 }
 
-void func_800EDD9C(Obj *);
 extern Obj *D_8009C650;
 
 /* Clear motion, update the linked object's rotation, and enter substate 3. */
@@ -109,7 +108,7 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011CB24);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011D1A8);
 
-extern u8 D_80010DB0[], D_80114638[];
+extern u8 D_80010DB0[];
 
 /* Play the cue, select the animation, and advance the substate. */
 void func_8011D3A8(Obj *obj) {

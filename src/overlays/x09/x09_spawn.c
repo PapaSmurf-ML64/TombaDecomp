@@ -1,7 +1,20 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_spawn", func_8011A1E4);
+Obj *func_8011A268(Obj *parent, s32 index);
+
+/* Map the object's subtype to a child offset entry. */
+void func_8011A1E4(Obj *obj) {
+    switch (obj->unk3) {
+    case 1: func_8011A268(obj, 0); break;
+    case 2: func_8011A268(obj, 1); break;
+    case 5: func_8011A268(obj, 2); break;
+    case 6: func_8011A268(obj, 3); break;
+    case 7: func_8011A268(obj, 4); break;
+    case 8: func_8011A268(obj, 5); break;
+    case 9: func_8011A268(obj, 6); break;
+    }
+}
 
 typedef struct {
     u8 subtype;
@@ -42,10 +55,123 @@ Obj *func_8011A268(Obj *parent, s32 index) {
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_spawn", func_8011A36C);
 
+/* NONMATCHING: division scheduling and stack frame differ, 36/88 words. */
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_spawn", func_8011A6F8);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_spawn", func_8011A858);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_spawn", func_8011AA0C);
+extern u16 D_8012A584[], D_8012A586[], D_8012A588[], D_8012A58A[], D_8012A58C[];
+extern s16 D_8012A58E[];
+extern void **D_8012A590[];
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_spawn", func_8011AC30);
+/* Initialize a subtype sprite and run its active and release states. */
+void func_8011AA0C(Obj *obj) {
+    s32 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        obj->unk6C = D_8012A584[obj->unk3 * 8];
+        obj->unk6E = D_8012A586[obj->unk3 * 8];
+        obj->unk70 = D_8012A588[obj->unk3 * 8];
+        obj->unk72 = D_8012A58A[obj->unk3 * 8];
+        obj->unk1E = D_8012A58C[obj->unk3 * 8];
+        obj->unk3C = D_1F8002C8[D_8012A58E[obj->unk3 * 8]];
+        obj->unk24 = *D_8012A590[obj->unk3 * 4];
+        obj->unk8C = 0;
+        obj->unkD = 0;
+        obj->unk1C |= 0x80;
+        obj->unkA = 2;
+        func_800229FC(obj);
+        obj->unk4 = 1;
+        break;
+    case 1:
+        func_80022E44(obj);
+        func_8011A858(obj);
+        break;
+    case 2:
+        func_80022E44(obj);
+        switch (obj->unk5) {
+        case 0:
+            obj->unk5 = 1;
+            break;
+        case 1:
+            func_80022A50(obj);
+            break;
+        case 2:
+            obj->unk5 = 5;
+            obj->unk6 = 0;
+            break;
+        case 3:
+            obj->unk4 = 3;
+            break;
+        }
+        break;
+    case 3:
+        D_8009C360 = 0;
+        func_800187D4(obj);
+        break;
+    }
+}
+
+extern void *D_8012CF18[], *D_8012CF20[];
+
+/* Animate a rotating sprite or place it on a circle around its parent. */
+void func_8011AC30(Obj *obj) {
+    Obj *parent;
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        obj->unk4++;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        obj->unk1E = 6;
+        obj->unkA = 2;
+        obj->unkD = 1;
+        obj->unk69 = 0;
+        obj->unk8 = GetClut(128, 511);
+        switch (obj->unk3 & 1) {
+        case 0:
+            obj->unk24 = D_8012CF18[obj->unkC];
+            obj->unk0 = 2;
+            break;
+        case 1:
+            obj->unk24 = D_8012CF20[obj->unkC];
+            obj->unk6C = 32;
+            obj->unk6E = 64;
+            obj->unk70 = 0;
+            obj->unk72 = 32;
+            obj->unk0 = 1;
+            break;
+        }
+        obj->unk3C = D_1F8002C8[3];
+        func_800229FC(obj);
+        break;
+    case 1:
+        switch (obj->unk3 & 1) {
+        case 0:
+            obj->unk7C += 2;
+            obj->unk80 = func_8002299C((u8)obj->unk7C, 4096);
+            obj->unk8C = (obj->unk80 >> 8) & 0xFFF;
+            break;
+        case 1:
+            parent = obj->unk90;
+            obj->unk40->h.i = parent->unk40->h.i - func_8002299C((u8)parent->unk8C, 76);
+            obj->y.h.i = parent->y.h.i + func_800229CC((u8)parent->unk8C, 76);
+            obj->unk8C = parent->unk8C;
+            break;
+        }
+        func_80022A50(obj);
+        func_80022E44(obj);
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
