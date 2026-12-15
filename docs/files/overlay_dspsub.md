@@ -28,6 +28,7 @@ padding after the last table belongs to `menu_data`, starting at offset
 | func_800EAF70 | matched | Draw the menu glyph stream with optional line breaks. |
 | func_800EB648 | matched | Load the menu image, install the data tables and reset the cursor context. Proposed name: `dspsub_MenuInit`. |
 | func_800EB72C | matched | Move the cursor to the row selected by the current column. |
+| func_800EB7BC | matched | Move between menu rows and columns and play cursor tones. |
 | func_800EBCE0 | matched | Navigate a list using the global count. Proposed name: `dspsub_ListNavigate`. |
 | func_800EBE68 | matched | Navigate a list using the supplied count. |
 | func_800EBFC8 | matched | Navigate the progress list in full pages. |
@@ -37,6 +38,7 @@ padding after the last table belongs to `menu_data`, starting at offset
 | func_800ED494 | nonmatching | Place the menu object at the midpoint of two area points. |
 | func_800ED698 | matched | Create menu objects from the eight placement lists whose corresponding flags are zero. |
 | func_800ED7CC | matched | Move the menu position with a modifier or return the pressed direction. |
+| func_800ED8D0 | asm | Project an object, then adjust and clamp the menu view. Requires inline GTE projection. |
 | func_800EE650 | matched | Process timed text commands and draw the active menu list. |
 | func_800EEE28 | matched | Scan all 256 entries and return the last qualifying index plus one, with a minimum of 1. |
 | func_800EFA10 | matched | Draw an 8-by-8 textured square centered at the packed position. Proposed name: `dspsub_DrawSquare8`. |
