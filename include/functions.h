@@ -68,7 +68,7 @@ s32 func_80020058(s32 id, s32 arg);
 s32 func_800200EC(s32 id, s32 arg);
 /* Animation step; nonzero when the animation finished. */
 s32 func_80022E44(void *obj);
-s32 func_80022FD8(u16, u16);
+s32 func_80022FD8(s16, s16);
 
 /* Random number (main_8001A774): advances the LCG in D_1F800200, returns its upper 16 bits. */
 u16 func_80022570(void);
