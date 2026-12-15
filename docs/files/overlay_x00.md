@@ -6,6 +6,8 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_8012FEF4` | Patrol, check for the player and return to the starting position while snapping to nearby depth lanes. |
+| `func_80130B28` | Repeat animation thirteen and use player distance and random rolls to choose the next action. |
 | `func_80135728` | Coordinate player movement, dialogue and animation changes with the linked actor. |
 | `func_80136024` | Select the type-0x14 dialogue from progress flags and wait between messages. |
 | `func_80136AFC` | Update the type-0x15 event and choose the dialogue and actor animations. |

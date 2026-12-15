@@ -697,21 +697,299 @@ void func_8012FD7C(Obj *obj) {
     x00_RepeatAnimation(obj, 7);
 }
 
-/* NONMATCHING notes: The player-range checks differ as in func_80130B28. The return-to-start X store is scheduled before the comparison, shifting the final states (180/781 words differ). */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_8012E0A4", func_8012FEF4);
+/* The halfword result keeps the random rolls separate from the final height test. */
+static inline s32 x00_CloseToPlayer(Obj *obj) {
+    s32 selected;
+    s16 close;
+    s32 dy, random;
 
-/* NONMATCHING notes: The inline player-range check returns in a different register and omits a copy after the random rolls (9/123 words differ). */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_8012E0A4", func_80130B28);
+    if (obj->unk44->h.i != D_800A53DC[1]) {
+        selected = 0;
+    } else {
+        close = 0;
+        if ((u16)(D_800A53D8[1] - obj->unk40->h.i + 64) < 128 && (random = func_80022570() & 15) < 12) {
+            close = 1;
+        } else if ((u16)(D_800A53D8[1] - obj->unk40->h.i + 128) < 256 && (random = func_80022570() & 15) < 6) {
+            close = 1;
+        }
+        dy = (u16)D_800A53AE - (u16)obj->y.h.i + 48;
+        selected = close == 1 && (u16)dy < 248;
+    }
+    return selected;
+}
 
-extern void *D_8013A080, *D_8013A0B8, *D_8013A0C0, *D_8013A0C4;
-extern s16 *D_80138578[];
+extern void *D_8013A080, *D_8013A0A4, *D_8013A0B4;
+extern s16 *D_80138578[], D_801385A4[];
+extern u8 D_800771FC[];
+
+typedef struct { Fix32 x, y, z; } X00Position;
+
+#define FLAP_TIMER(obj) (*(u16 *)&(obj)->padBC[0])
+#define START_X(obj) (*(s16 *)&(obj)->unkBE)
+#define START_Y(obj) (*(u16 *)&(obj)->padBF[1])
+#define FLAP_DIR(obj) (*(u16 *)&(obj)->padC8[0])
+#define AUDIBLE(obj) (*(u16 *)&(obj)->padC8[2])
+
+static inline void x00_FlightAnimation(Obj *obj) {
+    *(u16 *)&obj->unkAC = 2;
+    obj->unk24 = D_8013A080;
+    func_800229FC(obj);
+}
+
+static inline void x00_Flap(Obj *obj) {
+    if (--FLAP_TIMER(obj) == 0) {
+        FLAP_TIMER(obj) = 56;
+        if (AUDIBLE(obj)) func_8001FFE8(18);
+    }
+}
+
+static inline void x00_SnapLane(Obj *obj) {
+    s32 dz = (s16)(obj->unk44->h.i % 90);
+
+    if (dz >= 80) obj->unk44->h.i += 90 - dz;
+    if (dz <= 10) obj->unk44->h.i -= dz;
+}
+
+/* Patrol, check for the player and fly back to the starting position. */
+void func_8012FEF4(Obj *obj) {
+    SVec2 from, to;
+    s16 dx, step;
+    s16 *limits;
+    s32 angle, next;
+
+    switch (obj->unk7) {
+    case 0:
+        if (obj->unkB4) {
+            *(volatile s16 *)&obj->unk22 = 240;
+            FLAP_TIMER(obj) = 1;
+            x00_FlightAnimation(obj);
+            /* Share the state write with the transition out of case 6. */
+            next = 4;
+            goto advance;
+        } else {
+            *(volatile s16 *)&obj->unk22 = 56;
+            *(volatile u16 *)&obj->unkB4 = 1;
+            FLAP_TIMER(obj) = 1;
+            x00_FlightAnimation(obj);
+            obj->unk28 = D_800771FC;
+            obj->unk7++;
+        }
+        break;
+    case 1:
+        if (--obj->unk22 == 0) {
+            obj->unk82 = obj->unk80 = 0;
+            FLAP_TIMER(obj) = 1;
+            obj->unk7++;
+        }
+        x00_Flap(obj);
+        break;
+    case 2:
+        obj->y.w += obj->unk82 << 8;
+        obj->unk82 -= 16;
+        if (obj->unk82 <= -512 || func_80044620((u8 *)obj, obj->unk40->h.i, obj->y.h.i - 24)) {
+            x00_FlightAnimation(obj);
+            FLAP_TIMER(obj) = 1;
+            FLAP_DIR(obj) = 0;
+            obj->unk7++;
+        }
+        x00_Flap(obj);
+        break;
+    case 3:
+        obj->y.w += obj->unk82 << 8;
+        obj->unk82 += 16;
+        if (obj->unk82 >= 0 || func_80044620((u8 *)obj, obj->unk40->h.i, obj->y.h.i - 24)) {
+            x00_FlightAnimation(obj);
+            FLAP_TIMER(obj) = 1;
+            FLAP_DIR(obj) = 0;
+            obj->unk22 = 240;
+            obj->unk7++;
+        }
+        x00_Flap(obj);
+        break;
+    case 4:
+        if (--FLAP_TIMER(obj) == 0) {
+            FLAP_TIMER(obj) = 56;
+            FLAP_DIR(obj) ^= 1;
+            if (AUDIBLE(obj)) func_8001FFE8(18);
+        }
+        if (--obj->unk22 == 0) {
+            *(volatile s16 *)&obj->unk20 = 240;
+            x00_FlightAnimation(obj);
+            obj->unk7 = 9;
+        }
+        if (obj->unk22 == 180 || obj->unk22 == 60) {
+            if (x00_CloseToPlayer(obj)) {
+                obj->unk5 = 1;
+                obj->unk7 = obj->unk6 = 0;
+            } else {
+                *(X00Position *)&obj->unk30 = *(X00Position *)&obj->x;
+                switch (D_801385A4[func_80022570() & 15]) {
+                case 0: obj->unk2E = 1; break;
+                case 1: obj->unk2E = 0; break;
+                case 2:
+                default: goto animate;
+                }
+                *(volatile u16 *)&obj->unkBA = ((func_80022570() & 1) << 5) + 32;
+                FLAP_TIMER(obj) = 56;
+                *(void *volatile *)&obj->unk28 = D_8007722C;
+                *(u16 *)&obj->unkAC = 11;
+                obj->unk24 = D_8013A0A4;
+                func_800229FC(obj);
+                obj->unk22 = 180;
+                obj->unk7++;
+            }
+        }
+        break;
+    case 5:
+        step = obj->unk2E ? -32 : 32;
+        dx = ((obj->unk40->w - obj->unk30) >> 16) + obj->unkBA;
+        if (--obj->unk22 == 0 || (u16)dx > obj->unkBA * 2 ||
+            func_80044620((u8 *)obj, obj->unk40->h.i + step, obj->y.h.i + 24)) {
+            *(volatile s16 *)&obj->unk22 = 60;
+            x00_FlightAnimation(obj);
+            obj->unk7++;
+        } else {
+            limits = D_80138578[obj->unk3];
+            if (obj->unk40->h.i < limits[0] || obj->unk40->h.i > limits[1]) {
+                x00_FlightAnimation(obj);
+                obj->unk7 = 9;
+            }
+        }
+        func_80022618(obj, obj->unk2E);
+        x00_Flap(obj);
+        break;
+    case 6:
+        if (--obj->unk22 == 0) {
+            *(volatile s16 *)&obj->unk22 = 168;
+            FLAP_TIMER(obj) = 1;
+            *(void *volatile *)&obj->unk28 = D_800772A4;
+            *(u16 *)&obj->unkAC = 15;
+            obj->unk24 = D_8013A0B4;
+            func_800229FC(obj);
+            FLAP_DIR(obj) = 0;
+            next = obj->unk7 + 1;
+advance:
+            obj->unk7 = next;
+        }
+        break;
+    case 7:
+        if (--obj->unk22 == 0) {
+            if (x00_CloseToPlayer(obj)) {
+                obj->unk5 = 1;
+                obj->unk7 = obj->unk6 = 0;
+            } else {
+                *(void *volatile *)&obj->unk28 = D_8007722C;
+                *(volatile u16 *)&obj->unk2E = obj->unk2E ^ 1;
+                *(u16 *)&obj->unkAC = 11;
+                obj->unk24 = D_8013A0A4;
+                func_800229FC(obj);
+                obj->unk7++;
+            }
+        }
+        if (--FLAP_TIMER(obj) == 0) {
+            FLAP_TIMER(obj) = 56;
+            FLAP_DIR(obj) ^= 1;
+            *(u16 *)&obj->unkAC = 15;
+            obj->unk24 = D_8013A0B4;
+            func_800229FC(obj);
+            if (AUDIBLE(obj)) func_8001FFE8(18);
+        }
+        func_800225F0(obj, FLAP_DIR(obj));
+        break;
+    case 8:
+        step = obj->unk2E ? -32 : 32;
+        dx = ((obj->x.w - obj->unk30) >> 16) + 4;
+        if ((u16)dx < 8 || func_80044620((u8 *)obj, obj->unk40->h.i + step, obj->y.h.i + 24)) {
+            *(volatile s16 *)&obj->unk22 = 60;
+            x00_FlightAnimation(obj);
+            obj->unk7++;
+        }
+        func_80022618(obj, obj->unk2E);
+        break;
+    case 9:
+        from.x = obj->unk40->h.i;
+        from.y = obj->y.h.i;
+        to.x = START_X(obj);
+        to.y = START_Y(obj) - 56;
+        if (from.x > to.x) obj->unk2E = 1;
+        else obj->unk2E = 0;
+        angle = (func_8002331C(from, to) + 256) & 248;
+        obj->unk40->w += func_8002296C(angle, 512) << 8;
+        obj->y.w += func_8002293C(angle, 512) << 8;
+        x00_SnapLane(obj);
+        step = START_X(obj) - obj->unk40->h.i + 4;
+        if ((u16)step < 8) {
+            obj->unk40->h.i = START_X(obj);
+            obj->unk20 = 180;
+            obj->unk7++;
+        }
+        x00_Flap(obj);
+        break;
+    case 10:
+        obj->y.w += ((START_Y(obj) << 16) - obj->y.w) >> 5;
+        x00_SnapLane(obj);
+        x00_Flap(obj);
+        if ((u16)(START_Y(obj) - obj->y.h.i + 4) < 8) {
+            obj->unkB4 = 0;
+            x00_ChooseAction(obj);
+        } else if (--obj->unk20 == 0) {
+            obj->unk6 = 3;
+            obj->unk7 = 0;
+        }
+        break;
+    default:
+        return;
+    }
+animate:
+    func_80022A50(obj);
+}
+
+#undef FLAP_TIMER
+#undef START_X
+#undef START_Y
+#undef FLAP_DIR
+#undef AUDIBLE
+
+extern void *D_8013A0AC;
+
+/* Repeat animation thirteen and choose the next action based on player distance. */
+void func_80130B28(Obj *obj) {
+    switch (obj->unk7) {
+    case 0:
+        obj->unk20 = 168;
+        obj->unk22 = 1;
+        obj->unkB4 = 0;
+        obj->unk7++;
+        /* fall through */
+    case 1:
+        if (--obj->unk22 == 0) {
+            *(u16 *)&obj->unkAC = 13;
+            obj->unk24 = D_8013A0AC;
+            func_800229FC(obj);
+            obj->unk22 = 84;
+        }
+        if (--obj->unk20 == 0) {
+            if (x00_CloseToPlayer(obj)) {
+                obj->unk5 = 1;
+                obj->unk6 = 0;
+                obj->unk7 = 0;
+            } else {
+                u16 action = D_80138584[func_80022570() & 15];
+                obj->unk7 = 0;
+                obj->unk6 = action;
+            }
+        }
+        break;
+    }
+    func_80022A50(obj);
+}
+
+extern void *D_8013A0B8, *D_8013A0C0, *D_8013A0C4;
 extern u16 D_801385C4[];
 
 static inline void x00_BreakDive(Obj *obj, s32 next) {
     obj->unk6A = 0;
-    *(u16 *)&obj->unkAC = 2;
-    obj->unk24 = D_8013A080;
-    func_800229FC(obj);
+    x00_FlightAnimation(obj);
     obj->unk82 = -1024;
     obj->unk20 = 30;
     obj->unk7 = next;
@@ -756,9 +1034,7 @@ void func_80130D14(Obj *obj) {
             *(volatile s16 *)&obj->unk82 = -1024;
             *(volatile s16 *)&obj->unk22 = 56;
             *(volatile s16 *)&obj->unk80 = 0;
-            *(u16 *)&obj->unkAC = 2;
-            obj->unk24 = D_8013A080;
-            func_800229FC(obj);
+            x00_FlightAnimation(obj);
             obj->unk7++;
         }
         break;
@@ -909,10 +1185,6 @@ void func_801313EC(Obj *obj) {
 }
 
 extern void *D_8013A084;
-extern u8 D_800771FC[];
-
-void func_8012FEF4(Obj *);
-void func_80130B28(Obj *);
 
 static inline void x00_UploadFrame(s16 index, s32 slot) {
     TileRect rect;
@@ -952,9 +1224,7 @@ void func_801314B8(Obj *obj) {
         *(volatile s32 *)&obj->unk84 = 0;
         *(volatile s32 *)&obj->unk88 = 0;
         *(volatile s32 *)&obj->unk8C = 0;
-        *(u16 *)&obj->unkAC = 2;
-        obj->unk24 = D_8013A080;
-        func_800229FC(obj);
+        x00_FlightAnimation(obj);
         obj->unk3C = D_1F8002DC[0];
         obj->unk28 = D_800771FC;
         obj->unk20 = 1;
@@ -1029,9 +1299,7 @@ void func_801314B8(Obj *obj) {
                 break;
             case 1:
                 if (--obj->unk20 == 0) {
-                    *(u16 *)&obj->unkAC = 2;
-                    obj->unk24 = D_8013A080;
-                    func_800229FC(obj);
+                    x00_FlightAnimation(obj);
                     obj->unk6++;
                 }
                 step = obj->unk2E ? -8 : 8;
