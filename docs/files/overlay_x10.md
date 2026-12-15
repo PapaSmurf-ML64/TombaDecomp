@@ -8,6 +8,9 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 
 | Function | What it does |
 |---|---|
+| `func_801257D4` | Run dialogues 10 through 14 and handle the two stages of event 0x7F. |
+| `func_80125BF4` | Select the dialogue sequence from progress and record each completed conversation. |
+| `func_801264F8` | Oscillate the player's height and move horizontally according to the mode. |
 | `func_801231EC` | Probe the sides indicated by the angle and return the combined contact flags. |
 | `func_80123690` | Alternate random and horizontal motion, reversing after contact. |
 | `func_80123D20` | Steer toward the target, reverse on contact and stop tracking outside the player range. |
@@ -176,6 +179,9 @@ The former split at `func_8012E0A4` interrupted the state dispatch in
 with `python3 tools/sync_overlay_src.py x10`.
 
 ## Remaining register and branch differences
+
+`func_801252D4` differs in 3 of 320 words because GCC sets up the
+position pointer after both dialogue arguments for dialogue 9.
 
 `func_8011A538` differs in 16 of 70 words because GCC uses a different
 register for the object pointer. In `func_8011DC04` and `func_80120CB4`,
