@@ -503,7 +503,171 @@ void func_801274C8(Obj *obj) {
     *(Obj **)((u8 *)obj + 0xA8) = linked;
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_801276EC);
+extern u8 D_8009BCCC;
+extern void *D_8012E248;
+void func_80124148(Obj *obj);
+void func_8012477C(Obj *obj);
+void func_80124D7C(Obj *obj);
+void func_80125BD8(Obj *obj);
+void func_80126028(Obj *obj);
+void func_80126B64(Obj *obj);
+
+/* Main state machine: spawn, run the ground states, take hits and knockback, then free the object. */
+void func_801276EC(Obj *obj) {
+    s32 rnd;
+
+    switch (obj->unk4) {
+    case 0:
+        func_801274C8(obj);
+        break;
+    case 1:
+        if (D_8009BCAA != 0 && obj->unk6A != 2) {
+            func_80022E44(obj);
+            break;
+        }
+        if (D_8009BCCC == 0x20) {
+            break;
+        }
+        if (obj->unk9E == 0) {
+            switch (obj->unk5) {
+            case 0:
+                if (obj->unkC) goto stop;
+                func_80022E44(obj);
+                func_80124148(obj);
+                break;
+            case 1:
+                if (obj->unkC) goto stop;
+                func_80022E44(obj);
+                func_801244B0(obj);
+                break;
+            case 2:
+                if (obj->unkC) goto stop;
+                func_80022E44(obj);
+                func_8012477C(obj);
+                break;
+            case 3:
+                if (obj->unkC == 0) {
+                    func_80022E44(obj);
+                    func_80124D7C(obj);
+                } else {
+                    func_80022E44(obj);
+                    func_80125410(obj);
+                }
+                break;
+            case 4:
+                if (obj->unkC) goto stop;
+                func_80022E44(obj);
+                func_80125504(obj);
+                break;
+            case 5:
+                if (obj->unkC) goto stop;
+                func_80022E44(obj);
+                func_801257A8(obj);
+                break;
+            stop:
+                obj->unk4 = 3;
+                break;
+            }
+        } else if (obj->unkC == 0) {
+            /* Shake: byte 0x9F counts down the frames, unkD2 keeps the resting x. */
+            func_80022E44(obj);
+            if (((u8 *)obj)[0x9F] == 0) {
+                obj->unkD2 = obj->unk40->h.i;
+                ((u8 *)obj)[0x9F] = 15;
+            } else {
+                rnd = func_80022570() & 3;
+                obj->unk40->h.i = (s16)(obj->unkD2 - 2) + rnd;
+                if (--((u8 *)obj)[0x9F] == 0) {
+                    obj->unk9E = 0;
+                    obj->unk40->h.i = obj->unkD2;
+                }
+            }
+        } else {
+            goto copy;
+        }
+        if (obj->unkC == 0) {
+            /* The word at 0xA8 points to a record whose halfword at +4 is a hit kind. */
+            if (*(u16 *)(*(u8 **)&obj->padA8 + 4) == 0x102 && obj->unk5 != 2) {
+                obj->unk4 = 1;
+                obj->unk5 = 2;
+                obj->unk6 = 0;
+            }
+            if (obj->unkA7 == 1) {
+                obj->unk4 = 2;
+                obj->unk5 = 4;
+                obj->unk6 = 0;
+                obj->unk0 = 3;
+            }
+        } else {
+        copy:
+            if (obj->unk4 != 3) {
+                obj->unk4 = obj->unk90->unk4;
+            }
+            obj->unk5 = obj->unk90->unk5;
+            obj->unk6 = obj->unk90->unk6;
+        }
+        obj->unk9D = 0;
+        break;
+    case 2:
+        obj->unk6A = 0;
+        if (D_8009BCCC == 0x20) {
+            break;
+        }
+        if (obj->unkA7 == 1 && (u8)(obj->unk5 - 4) >= 2) {
+            obj->unk5 = 4;
+            obj->unk6 = 0;
+        }
+        switch (obj->unk5) {
+        case 0:
+            if (obj->unkC) goto stop2;
+            func_80022E44(obj);
+            func_80125BD8(obj);
+            break;
+        case 1:
+            if (obj->unkC) goto stop2;
+            func_80022E44(obj);
+            switch (obj->unk6) {
+            case 0:
+                obj->unk6++;
+                *(s16 *)&obj->unkAC = 0;
+                obj->unk24 = D_8012E248;
+                obj->unkF = D_800A5398.unkF + 1;
+                obj->unkA = 0;
+                obj->unk8C = 0;
+                func_800229FC(obj);
+                obj->unk0 = 2;
+                func_8001FFE8(0x9C);
+            case 1:
+                func_80022A50(obj);
+                break;
+            }
+            break;
+        case 2:
+            if (obj->unkC) goto stop2;
+            func_80022E44(obj);
+            func_80126028(obj);
+            break;
+        case 4:
+            if (obj->unkC) goto stop2;
+            func_80022E44(obj);
+            func_801265D8(obj);
+            break;
+        case 5:
+            if (obj->unkC) goto stop2;
+            func_80022E44(obj);
+            func_80126B64(obj);
+            break;
+        stop2:
+            obj->unk4 = 3;
+            break;
+        }
+        obj->unk9D = 0;
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 extern void *D_8012DD9C[];
 
