@@ -669,7 +669,61 @@ void func_800FCA4C(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800FA758", func_800FCB34);
+/* Task entry: 0 = set up (func_800FB1C0), 1 = run the step dispatcher of
+   func_800FCA4C, 2 = go to 3, 3 = free (func_8001891C). */
+void func_800FCB34(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_800FB1C0(obj);
+        obj->unk4++;
+        break;
+    case 1:
+        switch (obj->unk5) {
+        case 0:
+            func_800FC8B0(obj);
+            break;
+        case 1:
+            func_800FB468(obj);
+            break;
+        case 2:
+            func_800FB844(obj);
+            break;
+        case 3:
+            func_800FB9E4(obj);
+            break;
+        case 4:
+            func_800FC688(obj);
+            break;
+        case 5:
+        case 6:
+        case 7:
+            if (obj->unk6 == 0) {
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+            }
+            break;
+        case 8:
+            func_800FC0E8(obj);
+            break;
+        case 9:
+            func_800FC294(obj);
+            break;
+        case 10:
+            func_800FC3C0(obj);
+            break;
+        case 11:
+            func_800FC524(obj);
+            break;
+        }
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
 
 typedef struct {
     s16 id, character, base, animation;

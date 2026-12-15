@@ -219,7 +219,49 @@ void func_800EFA88(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800EFA88", func_800EFB10);
+/* Probably: in mode 5 (unkB8) place the object as func_800EFA88 does, then
+   show it (unk6B = 0x80) when the map selection D_800A5403 is 0 and unkB6
+   is 0, or when D_800A5403 equals unkB6's low byte; else hide it. Then
+   mark it active and draw it. */
+void func_800EFB10(Obj *obj) {
+    if ((u16)obj->unkB8 == 5) {
+        switch (D_8009C310) {
+        case 0:
+        case 1:
+        case 4:
+            break;
+        case 2:
+            if (obj->unkB4 != 0xB) {
+                obj->unkE = 2;
+                obj->unkB4 = 0xB;
+                obj->x.h.i = -4;
+                obj->y.h.i = 0x193;
+            }
+            break;
+        case 3:
+            if (obj->unkB4 != 0xC) {
+                obj->unkE = 2;
+                obj->unkB4 = 0xC;
+                obj->x.h.i = -3;
+                obj->y.h.i = 0x193;
+            }
+            break;
+        }
+    }
+    if (D_800A5403 != 0) {
+        if (D_800A5403 == *(u8 *)&obj->unkB6) {
+            obj->unk6B = 0x80;
+        } else {
+            obj->unk6B = 0;
+        }
+    } else if (obj->unkB6 != 0) {
+        obj->unk6B = 0;
+    } else {
+        obj->unk6B = 0x80;
+    }
+    obj->unk1 = 1;
+    func_80018C40(obj);
+}
 
 void func_800EFB10(Obj *obj);
 
