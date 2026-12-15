@@ -1187,6 +1187,7 @@ s32 func_800EB964(D3Ctx *c, s32 count) {
     return 1;
 }
 
+/* NONMATCHING: 1/822 words differ in the branch over the sort counter reset. */
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800EBAD4);
 
 /* Separate symbols preserve independent stores into the menu text object. */

@@ -16,8 +16,11 @@ The local code begins at `func_8011545C`, which `func_80115708` calls twice. Its
 | `func_80117654` | Spawn type 0x56 objects from a list of position offsets. | matched |
 | `func_801179BC` | Select the motion offset and apply falling or oscillating motion. | matched |
 | `func_80118A4C` | Adjust speed from the angle difference and set the vertical velocity. | matched |
+| `func_80119A8C` | Trigger model transitions from the parent state and oscillate while unpaused. | matched |
 | `func_8011A238` | Initialize the task, advance its animation, or release it. | matched |
 | `func_8011A2D4` | Resolve the model pointer from the table entry offset. | matched |
+| `func_8011A304` | Blend a model and move four linked objects apart and back. | matched |
+| `func_8011A588` | Blend through three model pairs and adjust the camera offset in area zero. | matched |
 | `func_8011ABF4` | Project saved X and Y relative to the camera and submit the visible sprite. | matched |
 | `func_8011AD80` | Initialize, animate, dispatch, or release the item according to its state. | matched |
 | `func_8011AE68` | Allocate and submit an eight-pixel sprite using the selected palette. | matched |
@@ -26,6 +29,7 @@ The local code begins at `func_8011545C`, which `func_80115708` calls twice. Its
 | `func_8011AFF0` | Draw the event HUD with separate gauge and counter sprite banks. | matched |
 | `func_8011BF5C` | Animate the icon at zero and draw a gauge from the linked task counter. | matched |
 | `func_8011C0BC` | Draw one or two counter digits with an icon. | matched |
+| `func_8011C234` | Draw visible sprite parts at their original size with optional mirroring. | matched |
 | `func_8011C500` | Scale and optionally mirror the visible parts of a sprite frame. | matched |
 | `func_8011D6A8` | Classify the current value against three thresholds. | matched |
 | `func_8011D858` | Run both player update routines. | matched |
@@ -34,7 +38,7 @@ The local code begins at `func_8011545C`, which `func_80115708` calls twice. Its
 | `func_8011DF14` | Test camera-relative bounds and submit visible objects by draw type. | matched |
 | `func_8011E068` | Animate the object, then spin through an arc and release it offscreen. | matched |
 
-All other functions remain in assembly. Eight attempts still differ.
+All other functions remain in assembly. Seven attempts still differ.
 
 | Function | Words different | Remaining issue |
 |---|---|---|
@@ -45,7 +49,6 @@ All other functions remain in assembly. Eight attempts still differ.
 | `func_80118470` | 2/375 | Same height comparison as `func_80117FBC` |
 | `func_8011B084` | 285/481 | Current time digit arithmetic and register spills |
 | `func_8011B7F0` | 228/478 | Threshold time digit arithmetic and register spills |
-| `func_8011C234` | 6/179 | Width and vertex load scheduling in both mirror paths |
 
 ## Path jumps
 
@@ -129,7 +132,7 @@ vertical speed.
 
 ## Function boundaries
 
-The local module has 47 routines. The sizes in `overlays/x06_syms.txt`
+The four local modules have 48 routines. The sizes in `overlays/x06_syms.txt`
 keep 21 of them together across 43 former internal boundaries. Refresh
 an older checkout with `python3 tools/sync_overlay_src.py x06`.
 

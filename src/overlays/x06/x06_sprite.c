@@ -138,7 +138,49 @@ void func_80118A4C(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_80118C40);
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_80119A8C);
+s32 func_8011A304(Obj *obj);
+s32 func_8011A588(Obj *obj);
+
+/* Start model transitions from the parent's state and oscillate while unpaused. */
+void func_80119A8C(Obj *obj) {
+    Obj *parent = obj->unk90;
+    s16 *motion = (s16 *)&parent->unkB4;
+
+    switch (obj->unk5) {
+    case 0:
+        obj->unk7E = 0;
+        obj->unk82 = 0;
+        obj->unk5++;
+        *(s32 *)&obj->unkB4 = obj->unk34;
+        break;
+    case 1:
+        if (parent->unk9C) {
+            obj->unk5++;
+        } else if (!motion[14]) {
+            obj->unk5 = 4;
+        }
+        break;
+    case 2:
+        if (!parent->unk9C) {
+            func_8011A304(obj);
+            obj->unk5++;
+        }
+        break;
+    case 3:
+        if (func_8011A304(obj) == 1) {
+            obj->unk5 = 1;
+        }
+        break;
+    case 4:
+        func_8011A588(obj);
+        break;
+    }
+    if (!D_8009BCAA) {
+        obj->unk7E = (obj->unk7E + 32) & 255;
+        obj->unk82 = D_8007D988[obj->unk7E];
+        obj->unk34 = obj->unkB4 + (obj->unk82 << 4);
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_80119BCC);
 
@@ -184,9 +226,195 @@ void func_8011A2D4(Obj *obj) {
     *(u8 **)((u8 *)obj + 0xA0) = (u8 *)address;
 }
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_8011A304);
+typedef struct {
+    u8 pad00[0xA0];
+    u8 *source;
+    u8 padA4[4];
+    u8 *current;
+    s16 index;
+    u8 padAE[0xC4 - 0xAE];
+    u8 *work, *target;
+    s16 amount;
+} X06Model;
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_8011A588);
+extern u8 *D_1F80031C;
+
+/* Copy the source into the work buffer before blending toward the target. */
+static inline void blendModel(Obj *obj) {
+    X06Model *m = (X06Model *)obj;
+
+    m->amount = obj->unk76;
+    func_80028638(m->source, m->work);
+    func_80027A30(m->work, m->target, m->amount);
+}
+
+/* Blend the model and move the four linked objects apart and back. */
+s32 func_8011A304(Obj *obj) {
+    Obj *child;
+    /* Preserve both model base reads before calculating the target. */
+    register u8 *target asm("v1");
+    u8 *header;
+
+    switch (obj->unk7) {
+    case 0:
+        obj->unk74 = 768;
+        obj->unk78 = -72;
+        obj->unk76 = 0;
+        obj->unkA = 22;
+        obj->unk7++;
+        header = D_1F80031C;
+        target = (u8 *)D_1F8002F8[9];
+        ((X06Model *)obj)->target = target + ((s32 *)header)[1];
+        ((X06Model *)obj)->work = D_800E3188;
+        ((X06Model *)obj)->current = D_800E3188;
+        func_80028638(((X06Model *)obj)->source, ((X06Model *)obj)->work);
+        break;
+    case 1:
+        child = obj->unk94;
+        obj->unk76 += obj->unk74;
+        obj->unk74 += obj->unk78;
+        child->unk30 -= 0xA000;
+        child = child->unk94;
+        child->unk30 -= 0xA000;
+        child = child->unk94;
+        child->unk30 += 0xA000;
+        child = child->unk94;
+        child->unk30 += 0xA000;
+        if (obj->unk76 > 4096) {
+            obj->unk76 = 4096;
+            obj->unk20 = 12;
+            obj->unk7++;
+        }
+        goto blend;
+    case 2:
+        if (--obj->unk20 == -1) {
+            obj->unk74 = 768;
+            obj->unk78 = -72;
+            obj->unk7++;
+        }
+        break;
+    case 3:
+        child = obj->unk94;
+        obj->unk76 -= obj->unk74;
+        obj->unk74 += obj->unk78;
+        child->unk30 += 0xA000;
+        child = child->unk94;
+        child->unk30 += 0xA000;
+        child = child->unk94;
+        child->unk30 -= 0xA000;
+        child = child->unk94;
+        child->unk30 -= 0xA000;
+        if (obj->unk76 < 0) {
+            obj->unk76 = 0;
+            obj->unk7++;
+        }
+    blend:
+        blendModel(obj);
+        break;
+    case 4:
+        obj->unkA = 21;
+        obj->unk7 = 0;
+        return 1;
+    }
+    return 0;
+}
+
+extern Obj *D_8009BCB8;
+
+static inline void advanceBlendCamera(Obj *obj, Obj *camera) {
+    /* Keep the amount update before the area check. */
+    do {
+        obj->unk76 -= obj->unk74;
+    } while (0);
+    if (!D_8009BCCA) {
+        obj->unk7A += 16;
+        camera->unk34 += obj->unk7A >> 8;
+        if (camera->unk34 > 0) {
+            camera->unk34 = 0;
+        }
+    }
+}
+
+/* The caller keeps the header and the separately loaded target base live
+   until the file offset has been read. */
+#define BEGIN_MODEL_BLEND(obj, file, bank) { \
+    obj->unk74 = 128; \
+    obj->unk76 = 0; \
+    obj->unkA = 22; \
+    obj->unk7++; \
+    header = (file); \
+    target = (u8 *)D_1F8002F8[bank]; \
+    ((X06Model *)obj)->target = target + ((s32 *)header)[1]; \
+    ((X06Model *)obj)->work = D_800E3188; \
+    ((X06Model *)obj)->current = D_800E3188; \
+    func_80028638(((X06Model *)obj)->source, ((X06Model *)obj)->work); \
+}
+
+static inline void finishModelBlend(Obj *obj, s32 index) {
+    X06Model *m = (X06Model *)obj;
+
+    obj->unk76 = -4096;
+    m->index = index;
+    m->source = ((s32 *)D_1F800334)[index + 1] + (u8 *)D_1F8002F8[15];
+    obj->unkA = 21;
+    obj->unk7 = 0;
+}
+
+/* Blend to the next model in the sequence and adjust the camera offset. */
+s32 func_8011A588(Obj *obj) {
+    Obj *camera = D_8009BCB8;
+    register u8 *target asm("v1");
+    u8 *header;
+
+    switch (obj->unk7) {
+    case 0:
+        if (((X06Model *)obj)->index == 0) {
+            obj->unk7 = 1;
+        } else if (((X06Model *)obj)->index == 1) {
+            obj->unk7 = 3;
+        } else if (((X06Model *)obj)->index == 2) {
+            obj->unk7 = 5;
+        }
+        obj->unk7A = 0;
+        break;
+    case 1:
+        BEGIN_MODEL_BLEND(obj, D_1F800310, 6);
+        break;
+    case 2:
+        obj->unk76 -= obj->unk74;
+        if (obj->unk76 < -4096) {
+            finishModelBlend(obj, 1);
+            return 1;
+        }
+        blendModel(obj);
+        break;
+    case 3:
+        BEGIN_MODEL_BLEND(obj, D_1F800314, 7);
+        break;
+    case 4:
+        advanceBlendCamera(obj, camera);
+        if (obj->unk76 < -4096) {
+            finishModelBlend(obj, 2);
+            return 1;
+        }
+        blendModel(obj);
+        break;
+    case 5:
+        BEGIN_MODEL_BLEND(obj, D_1F800318, 8);
+        break;
+    case 6:
+        advanceBlendCamera(obj, camera);
+        if (obj->unk76 < -4096) {
+            finishModelBlend(obj, 3);
+            return 2;
+        }
+        blendModel(obj);
+        break;
+    }
+    return 0;
+}
+
+#undef BEGIN_MODEL_BLEND
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_8011A8B0);
 
@@ -392,9 +620,6 @@ void func_8011C0BC(u8 *context, s16 x, s16 y) {
     func_8004F24C(21, 1);
 }
 
-/* NONMATCHING: width and vertex scheduling, 6/179 words differ. */
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_8011C234);
-
 typedef struct {
     u32 tag, color;
     s16 x0, y0;
@@ -463,6 +688,54 @@ static inline void x06DrawPart(Obj *obj, X06Quad *quad, X06Part *part) {
             D_1F800164 += sizeof(*quad);
         }
     }
+}
+
+/* Draw visible sprite parts at their original size with optional mirroring. */
+void func_8011C234(Obj *obj) {
+    X06Quad *quad;
+    X06Part *part;
+    s16 *frame;
+    s32 count;
+    /* Keep the two vertex coordinates live across the width load.
+       The volatile stores preserve the order of the coordinate copies. */
+    u32 width;
+    u16 left;
+    u16 top;
+
+    if (!obj->unk24) {
+        return;
+    }
+    func_800459E0(obj, &D_1F800070, &D_1F800074);
+    frame = (s16 *)obj->unk3C + *(s16 *)obj->unk24 * 2;
+    count = frame[0];
+    part = (X06Part *)(*(volatile s32 *)&obj->unk3C + frame[1]);
+    do {
+        quad = (X06Quad *)D_1F800164;
+        if (obj->unk2E & 1) {
+            quad->x0 = D_1F800070 + part->x;
+            *(volatile s16 *)&quad->y0 = (D_1F800070 >> 16) + part->y;
+            left = *(volatile u16 *)&quad->x0;
+            width = part->width;
+            top = *(volatile u16 *)&quad->y0;
+            *(volatile u16 *)&quad->x2 = left;
+            quad->y1 = top;
+            quad->x1 = *(volatile u16 *)&quad->x0 + width;
+        } else {
+            quad->x0 = D_1F800070 - part->x;
+            *(volatile s16 *)&quad->y0 = (D_1F800070 >> 16) + part->y;
+            left = *(volatile u16 *)&quad->x0;
+            width = part->width;
+            top = *(volatile u16 *)&quad->y0;
+            *(volatile u16 *)&quad->x2 = left;
+            quad->y1 = top;
+            quad->x1 = *(volatile u16 *)&quad->x0 - width;
+        }
+        quad->y2 = quad->y0 + part->height;
+        quad->x3 = quad->x1;
+        *(volatile s16 *)&quad->y3 = quad->y2;
+        x06DrawPart(obj, quad, part);
+        part++;
+    } while (--count);
 }
 
 /* Scale the animation frame and draw its visible parts with optional mirroring. */

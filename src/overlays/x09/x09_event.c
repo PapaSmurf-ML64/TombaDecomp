@@ -7,7 +7,35 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011B328);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011B65C);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011B7E4);
+/* Rotate, rise or wait until the selected motion reaches its endpoint. */
+void func_8011B7E4(Obj *obj) {
+    switch (obj->unkC) {
+    case 0:
+        obj->unk84 = (obj->unk84 + 32) & 0xFFF;
+        if (obj->unk84 >= 0x400) obj->unk5++;
+        break;
+    case 1:
+        obj->unk84 = (obj->unk84 - 32) & 0xFFF;
+        if (obj->unk84 <= 0xC00) obj->unk5++;
+        break;
+    case 2:
+        obj->y.w += 0x8000;
+        obj->unk84 += 8;
+        if (--obj->unk20 == -1) obj->unk5++;
+        break;
+    case 3:
+        if (--obj->unk20 == -1) obj->unk5++;
+        break;
+    case 4:
+        obj->unk8C = (obj->unk8C + 32) & 0xFFF;
+        if (obj->unk8C >= 0x400) obj->unk5++;
+        break;
+    case 5:
+        obj->unk8C = (obj->unk8C - 32) & 0xFFF;
+        if (obj->unk8C <= 0xC00) obj->unk5++;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011B91C);
 
@@ -29,11 +57,284 @@ s32 func_8011BB80(Obj *obj) {
     return 0;
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011BC94);
+extern u8 D_8009BCA6, D_8009C278;
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011BE24);
+/* Run the timed transition and activate two linked objects at full scale. */
+void func_8011BC94(Obj *obj) {
+    Obj *child;
+    s32 x, y;
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011C0D4);
+    switch (obj->unk6) {
+    case 0:
+        D_8009BCA7 = 1;
+        D_8009BCA6 = 1;
+        D_8009BCAA = 1;
+        D_800A38BB = 3;
+        D_800A38D0 = 0;
+        /* Keep both position reads after the transition flag writes. */
+        x = (*(Fix32 *volatile *)&obj->unk40)->w;
+        y = *(volatile s32 *)&obj->y.w;
+        D_1F800190 = y;
+        D_1F80018C = x;
+        obj->unk20 = 60;
+        obj->unk6++;
+        break;
+    case 1:
+        if (--obj->unk20 == -1) {
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        obj->unk74 += 128;
+        if (obj->unk74 > 4096) {
+            child = obj->unk94;
+            obj->unk74 = 4096;
+            obj->unk20 = 30;
+            obj->unk0 = 1;
+            obj->unk6++;
+            child->unk6A = 1;
+            child = child->unk94;
+            child->unk6A = 1;
+        }
+        obj->unk76 = obj->unk74;
+        obj->unk78 = obj->unk74;
+        break;
+    case 3:
+        if (--obj->unk20 == -1) {
+            obj->unk5++;
+            obj->unk6 = 0;
+            D_800A38BB = 6;
+            D_8009C278 = 1;
+        }
+        break;
+    }
+}
+
+/* Start the stage 14 area 5 transition when the player touches the object. */
+void func_8011BE24(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        if (obj->unk1 && func_8011BB80(obj)) {
+            s32 x;
+            s32 y;
+
+            obj->unk6++;
+            D_800A5398.unk0 = 2;
+            D_8009BCA7 = 1;
+            D_8009BCA6 = 1;
+            D_8009BCAA = 1;
+            D_800A38BB = 3;
+            D_800A38D0 = 0;
+            /* Keep the position reads after the event setup. */
+            x = (*(Fix32 *volatile *)&obj->unk40)->w;
+            y = *(volatile s32 *)&obj->y.w;
+            D_1F800190 = y;
+            obj->unk20 = 10;
+            D_1F80018C = x;
+        }
+        break;
+    case 1:
+        if (--obj->unk20 == -1) {
+            u8 next;
+
+            D_800A5398.unk0 = 5;
+            D_800A5398.unk4 = 5;
+            D_8009BCA6 = 0;
+            D_800A5398.unk1 = 0;
+            D_800A5398.unk5 = 64;
+            next = obj->unk6;
+            obj->unk20 = 20;
+            obj->unk6 = next + 1;
+            D_8009C0FC = 14;
+            D_8009C0FE = 5;
+            D_8009C108 = 0;
+        }
+        break;
+    case 2: {
+        s16 timer = obj->unk20;
+        s16 scale;
+        s16 secondScale;
+
+        if (timer == 0) {
+            D_8009BCA0.unk3D = 3;
+            D_8009BCA0.unk4 = 1;
+            D_1F8003D1 = 1;
+            obj->unk6++;
+        } else {
+            obj->unk20 = timer - 1;
+        }
+        if ((obj->unk74 += 128) > 0x4000) {
+            u8 next = obj->unk6;
+
+            obj->unk74 = 0x4000;
+            obj->unk6 = next + 1;
+        }
+        scale = obj->unk74;
+        /* Keep both scale reads and the order of the coordinate writes. */
+        secondScale = *(volatile s16 *)&obj->unk74;
+        *(volatile s16 *)&obj->unk76 = scale;
+        obj->unk78 = secondScale;
+        break;
+    }
+    case 3: {
+        s16 scale;
+        s16 secondScale;
+
+        if ((obj->unk74 += 128) > 0x4000) {
+            obj->unk74 = 0x4000;
+        }
+        scale = obj->unk74;
+        /* Keep both scale reads and the order of the coordinate writes. */
+        secondScale = *(volatile s16 *)&obj->unk74;
+        *(volatile s16 *)&obj->unk76 = scale;
+        *(volatile s16 *)&obj->unk78 = secondScale;
+        if (D_8009BCA0.unk3D == 1) {
+            volatile STask *task = D_1F8001D4;
+
+            task->unk4C = 7;
+            task->unk4E = 0;
+            D_8009D6DD = 0xFF;
+            D_8009D6DE = 0xFF;
+            D_8009D6DF = 0xFF;
+            D_8009E3ED = 0xFF;
+            D_8009E3EE = 0xFF;
+            D_8009E3EF = 0xFF;
+        }
+        break;
+    }
+    }
+}
+
+extern u8 D_8009C436;
+extern u16 D_8012A5CC[];
+extern s16 D_8012A60C[];
+
+/* Test the active camera window. */
+static inline s32 in_view(Obj *obj) {
+    if (!D_8009BCA2) {
+        return 0;
+    }
+    if ((u16)(obj->unk40->h.i - D_1F800176) > 300) {
+        return 0;
+    }
+    return (u16)(D_1F800186 - (obj->y.h.i + 16)) <= 200;
+}
+
+/* Animate the linked parts and dispatch the main object's transition. */
+void func_8011C0D4(Obj *obj) {
+    s16 rect[4];
+    Obj *parent;
+    u8 state = obj->unk4;
+    s16 scale;
+    s32 dx, dy;
+
+    switch (state) {
+    case 0:
+        if (!D_8009C436 || (D_8009C62B & 0x20)) {
+            obj->unk4 = 3;
+            break;
+        }
+        obj->unk4 = state + 1;
+        obj->unkA = 19;
+        obj->unk6A = 0;
+        obj->unk0 = 2;
+        if (!obj->unkC) {
+            rect[0] = 128;
+            rect[1] = 508;
+            rect[2] = 16;
+            rect[3] = 2;
+            LoadImage(rect, D_8012A5CC);
+            obj->unk6C = 24;
+            obj->unk6E = 48;
+            obj->unk70 = 24;
+            obj->unk72 = 50;
+        } else {
+            obj->unk6C = 10;
+            obj->unk6E = 20;
+            obj->unk70 = 14;
+            obj->unk72 = 54;
+        }
+        /* Scalar stores keep the progress flag load after all three writes. */
+        *(s32 *)((u8 *)obj + 0x84) = 0;
+        *(s32 *)((u8 *)obj + 0x88) = D_8012A60C[obj->unkC];
+        *(s32 *)((u8 *)obj + 0x8C) = 0;
+        if (!D_8009C278) {
+            obj->unk5 = 0;
+            scale = 0x800;
+        } else {
+            if (!obj->unkC) {
+                obj->unk5 = 2;
+                obj->unk0 = 1;
+            } else {
+                obj->unk5 = 1;
+                obj->unk0 = 2;
+            }
+            scale = 0x1000;
+        }
+        obj->unk74 = scale;
+        obj->unk76 = scale;
+        obj->unk78 = scale;
+        break;
+    case 1:
+        if (obj->unkC) {
+            parent = obj->unk90;
+            if (!parent->unk1) {
+                break;
+            }
+            obj->unk74 = parent->unk74;
+            obj->unk76 = parent->unk76;
+            obj->unk78 = parent->unk78;
+            dx = (obj->unk30 >> 16) * obj->unk74 * 16;
+            dy = (obj->unk34 >> 16) * obj->unk74 * 16;
+            obj->unk40->w = parent->unk40->w + dx;
+            obj->y.w = parent->y.w + dy;
+            obj->unk1 = 1;
+            func_80018C8C(obj);
+            switch (obj->unk5) {
+            case 0:
+                if (obj->unk6A) {
+                    obj->unk5++;
+                }
+                break;
+            case 1:
+                if (obj->unkC == 2) {
+                    if ((obj->unk88 -= 32) < -0x638) {
+                        *(s32 *)((u8 *)obj + 0x88) = -0x638;
+                        obj->unk5++;
+                    }
+                } else if ((obj->unk88 += 32) > 0x638) {
+                    *(s32 *)((u8 *)obj + 0x88) = 0x638;
+                    obj->unk5++;
+                }
+                break;
+            case 2:
+                obj->unk0 = 1;
+                break;
+            }
+        } else {
+            func_80022E44(obj);
+            switch (obj->unk5) {
+            case 0:
+                if (in_view(obj)) {
+                    obj->unk5++;
+                }
+                break;
+            case 1:
+                func_8011BC94(obj);
+                break;
+            case 2:
+                func_8011BE24(obj);
+                break;
+            }
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011C4CC);
 
@@ -133,8 +434,36 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011D41C);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011D9CC);
 
-/* NONMATCHING notes: type-0x1C collision queue scan, 1/98 words differ in the order of the two X offset operands. */
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011E00C);
+s16 func_80120974(void *, s32, s32, s32);
+
+/* Find an active type-0x1C object whose collision probe succeeds. */
+s32 func_8011E00C(Obj *obj) {
+    Obj **list = (Obj **)D_1F800268;
+    Obj *other;
+    s16 x, y;
+
+    D_1F80019E = D_1F800254;
+    if (!D_1F80019E) goto done;
+next:
+    other = *list++;
+    D_1F80019E--;
+    /* Test the type byte separately from the active flag. */
+    if (!(other->unk0 & 1) || *((u8 *)other + 2) != 0x1C) goto skip;
+    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 45) > 90) goto skip;
+    x = obj->unk40->h.i - other->unk40->h.i +
+        (obj->unk6C + other->unk6C);
+    if ((u16)x >= other->unk6E + obj->unk6E) goto skip;
+    if ((u16)(obj->y.h.i - other->y.h.i +
+              (other->unk70 + obj->unk70)) >= other->unk72 + obj->unk72) goto skip;
+    x = obj->unk40->h.i - (other->unk40->h.i - other->unk6C);
+    if ((u16)x >= other->unk6E) goto skip;
+    y = obj->y.h.i - (other->y.h.i + (other->unk72 - other->unk70));
+    if (func_80120974(obj, x, y, other->unk3)) return 1;
+skip:
+    if (D_1F80019E) goto next;
+done:
+    return 0;
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011E194);
 
@@ -244,8 +573,6 @@ void func_8011F710(Obj *obj, Obj *other) {
 }
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011F7C0);
-
-s16 func_80120974(void *, s32, s32, s32);
 
 /* Probe the overlapping object and mark contact for ground attribute bit 1. */
 void func_8011FC08(Obj *obj, Obj *other) {
@@ -394,7 +721,32 @@ void func_80120598(Obj *obj, Obj *other) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_80120608);
+s16 func_80120884(void *, s32, s32, s32);
+
+/* Probe ahead of the object and move toward the contact point. */
+void func_80120608(Obj *obj, Obj *other) {
+    s16 x, y, hit;
+
+    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 45) > 90) return;
+    x = (obj->unk2E & 1) ? -16 : 16;
+    x += obj->unk40->h.i;
+    if ((u16)(x - other->unk40->h.i + other->unk6C) >= other->unk6E) return;
+    y = *(s16 *)((u8 *)obj + 0xEA);
+    if ((u16)(y - other->y.h.i + other->unk70) > other->unk72) return;
+    x -= other->unk40->h.i - other->unk6C;
+    y -= other->y.h.i + (other->unk72 - other->unk70);
+    hit = func_80120884(obj, x, y, other->unk3);
+    if (hit) {
+        obj->unk9E = hit == 2 ? 5 : 6;
+        if (obj->unk2E & 1) {
+            obj->unk40->h.i -= 12;
+        } else {
+            obj->unk40->h.i += 12;
+        }
+        D_1F80019E = 0;
+        D_1F8003C0 = other;
+    }
+}
 
 extern u16 *D_1F800278;
 u16 *func_80042610(s16, u8);
@@ -715,7 +1067,40 @@ void func_80123870(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_801238A0);
+extern u8 D_8009C25E[], D_8009C34D[];
+extern void *D_8012D3F8;
+
+/* Mark the item, advance the event counter and spin while falling. */
+void func_801238A0(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unk0 = 2;
+        obj->unkB = 1;
+        obj->unkF = 4;
+        obj->unk82 = -1024;
+        obj->unk8C = 0;
+        obj->unk28 = D_8007722C;
+        obj->unk6++;
+        obj->unk2E &= 1;
+        obj->unk24 = D_8012D3F8;
+        func_800229FC(obj);
+        func_80031124(D_8009C25E[0] + 41, 2);
+        D_8009C25E[0]++;
+        D_8009C34D[obj->unkC] = 1;
+        break;
+    case 1:
+        func_80022618(obj, 1 - obj->unk2E);
+        obj->unk82 += 64;
+        if (obj->unk82 > 1024) obj->unk82 = 1024;
+        obj->y.w += obj->unk82 << 8;
+        break;
+    }
+    if (obj->unk2E & 1) {
+        obj->unk8C = (obj->unk8C + 20) & 0xFF;
+    } else {
+        obj->unk8C = (obj->unk8C - 20) & 0xFF;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_80123A14);
 

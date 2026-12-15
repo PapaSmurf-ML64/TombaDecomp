@@ -46,9 +46,32 @@ segments:
   - name: x03
     type: code
     align: 4
-    start: 0x2F45C
-    vram: 0x801167E4
+    start: 0x2DE70
+    vram: 0x801151F8
     subsegments:
-      - [0x2F45C, c, x03]
+      - [0x2DE70, .rodata, x03]
+      - [0x2DEDC, .rodata, x03_80118148]
+      - [0x2DFC0, .rodata, x03_8011B018]
+      - [0x2E044, .rodata, x03_8011D098]
+      - [0x2E310, .rodata, x03_80125048]
+      - [0x2E3BC, .rodata, x03_80128590]
+      - [0x2E3E8, .rodata, x03_80129010]
+      - [0x2E814, .rodata, x03_80129EAC]
+      - [0x2E850, .rodata, x03_8012B35C]
+      - [0x2EC7C, .rodata, x03_8012C330]
+      - [0x2ECC0, .rodata, x03_8012D124]
+      - [0x2ED74, .rodata, x03_8012EFFC]
+      - [0x2EF3C, c, x03]
+      - [0x30DC0, c, x03_80118148]
+      - [0x33C90, c, x03_8011B018]
+      - [0x35D10, c, x03_8011D098]
+      - [0x3DCC0, c, x03_80125048]
+      - [0x41208, c, x03_80128590]
+      - [0x41C88, c, x03_80129010]
+      - [0x42B24, c, x03_80129EAC]
+      - [0x43FD4, c, x03_8012B35C]
+      - [0x44FA8, c, x03_8012C330]
+      - [0x45D9C, c, x03_8012D124]
+      - [0x47C74, c, x03_8012EFFC]
       - [0x4CF2C, data, tail]
   - [0x52A9C]

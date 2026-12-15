@@ -1134,7 +1134,7 @@ void func_8002D784(u8 *obj) {
 
 /* Scaled table lookup of D_800A38DC (8.8 fixed, wrapped by 360); result
    *567/4096, biased by -20 when positive, +20 otherwise. */
-s16 func_8002D964(void) {
+s32 func_8002D964(void) {
     s32 t = D_800A38DC;
     s32 v = D_8007D988[(t >> 8) / 360] * 567 >> 12;
     if (t > 0) {
@@ -1142,7 +1142,7 @@ s16 func_8002D964(void) {
     } else {
         v += 20;
     }
-    return v;
+    return (s16)v;
 }
 
 /* Table lookup D_8007D988[(D_800A38DC >> 8) / 360] scaled by 1027/4096 (probably a sine/angle table). */

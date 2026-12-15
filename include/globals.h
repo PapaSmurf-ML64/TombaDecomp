@@ -45,8 +45,10 @@ extern u8 D_8009C33E;
 extern u8 D_8009C40C[];
 extern u8 D_8009C3EA;
 extern u16 D_1F8003C4;
+extern u8 D_1F8003D0;
 extern u8 D_8007E61C[];
 extern s16 D_8007D788[];
+extern s16 D_1F8000E6;
 extern s16 D_1F8000EE;
 extern u8 D_1F8001A4;
 extern s16 D_1F80017A[];
@@ -300,6 +302,7 @@ extern u16 D_8009BCEA;
 extern Obj *D_8009BCB4;
 extern Pair16 D_80077214[];
 extern s32 D_8009BC9C;
+extern s32 D_800A38D8;
 extern u8 D_800E3188[];
 extern u8 *D_1F800310, *D_1F800314, *D_1F800318;
 

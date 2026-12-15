@@ -1,6 +1,6 @@
 # Overlay `x10`
 
-Area overlay. Its own code is in `src/overlays/x10/x10.c`; the code shared by all area overlays is compiled from `src/overlays/x00/x00_common.c` ([overlay_common.md](overlay_common.md)).
+Area overlay. Its 17 local source files under `src/overlays/x10/` own their switch tables. The code shared by all area overlays is compiled from `src/overlays/x00/x00_common.c` ([overlay_common.md](overlay_common.md)).
 
 The return path of `func_801192A8` ends just before `func_80119410`. Refresh existing splits with `python3 tools/sync_overlay_src.py x10`.
 
@@ -8,6 +8,8 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 
 | Function | What it does |
 |---|---|
+| `func_80120710` | Check the height-dependent contact bounds and copy the facing bit on a hit. |
+| `func_8012D648` | Start event 0xB7 and reset the player state after a 200-tick countdown. |
 | `func_8011D178` | Reset and link the other object on contact and spawn effect 2. |
 | `func_8012422C` | Apply vertical acceleration and rotate the sprite according to its facing. |
 | `func_8012D330` | Initialize the object and wait for both progress conditions before activating its substate. |

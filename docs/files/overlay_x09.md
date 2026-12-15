@@ -4,6 +4,15 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 
 | Function | What it does | Status |
 |---|---|---|
+| `func_80118C2C` | Set up the sprite by subtype and animate it relative to the camera. | matched |
+| `func_8011A01C` | Load subtype bounds, save the initial position and update the object's range. | matched |
+| `func_8011B7E4` | Rotate, rise or wait according to one of six motion modes. | matched |
+| `func_8011BC94` | Run a timed transition and activate two linked objects at full scale. | matched |
+| `func_8011BE24` | Start the stage 14 area 5 transition on player contact. | matched |
+| `func_8011C0D4` | Animate the linked parts and dispatch the main object's transition. | matched |
+| `func_8011E00C` | Scan active type-0x1C objects until a collision probe succeeds. | matched |
+| `func_80120608` | Probe ahead of the object and move toward the contact point. | matched |
+| `func_801238A0` | Set the item flag, advance the counter and spin while falling. | matched |
 | `func_8011FC08` | Probe an overlapping object and set the contact flag for ground attribute bit 1. | matched |
 | `func_80120598` | Reset contact state and record the other object on a hit. | matched |
 | `func_801209E4` | Apply a moving platform's displacement after a successful probe. | matched |
@@ -43,7 +52,6 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_80116DEC` | Move down until the selected timer reaches −1, then switch steps. | matched |
 | `func_80118ABC` | Decode sprite scale and rotation and set the palette. | matched |
 | `func_80118EFC` | Draw a sprite relative to the camera and advance its animation. | matched |
-| `func_8011E00C` | Scan type-0x1C objects for collisions. One of 98 words differs in the X offset addition. | asm |
 | `func_80120B3C` | Switch both objects to reaction step 5 on a qualifying overlap. | matched |
 | `func_80120CA8` | Check the limit in the facing direction and correct small overshoots. | matched |
 | `func_80116814` | Rotate a local offset by the parent matrix, add the parent position and record X and Y movement. | matched |
