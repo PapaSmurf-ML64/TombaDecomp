@@ -5,12 +5,12 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 ## Decompilation progress
 
 <!-- STATUS-BEGIN -->
-![Code matched](https://img.shields.io/badge/code-31.59%25-blue) ![Functions matched](https://img.shields.io/badge/functions-1808%2F3055-blue)
+![Code matched](https://img.shields.io/badge/code-34.62%25-blue) ![Functions matched](https://img.shields.io/badge/functions-1936%2F3183-blue)
 
 | Scope | Matched code | Bytes matched | Functions matched |
 |---|---|---:|---:|
-| **Overall** | `██████░░░░░░░░░░░░░░` 31.59% | 501,940 / 1,589,036 | 1,808 / 3,055 |
-| **Main executable** | `█████████░░░░░░░░░░░` 45.75% | 129,264 / 282,564 | 558 / 737 |
+| **Overall** | `███████░░░░░░░░░░░░░` 34.62% | 575,516 / 1,662,612 | 1,936 / 3,183 |
+| **Main executable** | `███████████░░░░░░░░░` 56.96% | 202,840 / 356,140 | 686 / 865 |
 | **Overlays** | `██████░░░░░░░░░░░░░░` 28.53% | 372,676 / 1,306,472 | 1,250 / 2,318 |
 
 Progress measures matched game-code bytes. PsyQ 3.7 library code (~112 KB from 0x8005B38C) is excluded, and shared area-overlay code counts once.
@@ -21,7 +21,8 @@ All 25 configured overlay images rebuild byte-identically.
 
 | File | Matched code | Functions | Bytes left |
 |---|---|---:|---:|
-| `src/main_8004117C.c` | `███░░░░░░░░░░░░░░░░░` 16.11% | 82 / 179 | 77,948 |
+| `src/main_8004117C.c` | `█████████████████░░░` 83.10% | 155 / 179 | 15,708 |
+| `src/main_80045D0C.c` | `███░░░░░░░░░░░░░░░░░` 15.54% | 54 / 126 | 61,296 |
 | `src/main_80022C08.c` | `█████░░░░░░░░░░░░░░░` 25.27% | 59 / 97 | 26,588 |
 | `src/main_8001A774.c` | `█████████░░░░░░░░░░░` 45.55% | 99 / 120 | 18,480 |
 | `src/main_80033964.c` | `█████░░░░░░░░░░░░░░░` 24.51% | 40 / 58 | 24,540 |
@@ -34,6 +35,7 @@ All 25 configured overlay images rebuild byte-identically.
 | `src/main_8003FC18.c` | `████████████████████` 100.00% | 26 / 26 | 0 |
 | `src/main_80032934.c` | `████████████████████` 100.00% | 10 / 10 | 0 |
 | `src/main_800163B0.c` | `████████████████████` 100.00% | 2 / 2 | 0 |
+| `src/main_8005788C.c` | `█░░░░░░░░░░░░░░░░░░░` 5.60% | 1 / 2 | 944 |
 | `src/main_800338A8.c` | `████████████████████` 100.00% | 1 / 1 | 0 |
 
 ### Progress by overlay
