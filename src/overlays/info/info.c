@@ -869,13 +869,130 @@ void func_800E9038(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E92C0);
+/* The signed size makes this a non-builtin declaration, so GCC emits the
+   call instead of an inline copy. */
+void *memcpy(void *, const void *, s32);
+void func_800288C4(void);
+void func_800E8BD0(Obj *obj);
+extern u16 D_1F8001FE;
+extern u8 D_8009EB58[];
+
+/* Player task: save the pad state, apply the fallback preset for variants
+   1 and 2, reset an out-of-range D_8009C618, run the state (0 = setup,
+   1 = func_800E8BD0, 2 = to state 3, 4 = mode dispatcher), publish the
+   camera target and restore the pad state. */
+void func_800E92C0(Obj *obj) {
+    u16 pad[4];
+    u16 pressed, released;
+
+    memcpy(pad, (u16 *)D_8009C9D8, 8);
+    pressed = D_1F8001FC;
+    released = D_1F8001FE;
+    if (obj->unk3 == 1) {
+        D_800A5398.unk8 = D_8007D5BC[4][0];
+        D_800A545C = D_8007D5BC[4][1];
+    }
+    if (obj->unk3 == 2) {
+        D_800A5398.unk8 = D_8007D5BC[4][0];
+        D_800A545C = D_8007D5BC[4][1];
+    }
+    {
+        s8 *mode = &D_8009C618;
+
+        if (*mode >= 5) {
+            *mode = 0;
+        } else if (*mode < 3) {
+            *mode = 0;
+        }
+    }
+    if (D_8009EB58[0] == 0 && D_8009C978 == 7) {
+        func_800288C4();
+    }
+    switch (obj->unk4) {
+    case 0:
+        func_800E79A4(obj);
+        break;
+    case 1:
+        func_800E8BD0(obj);
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 4:
+        func_800E9038(obj);
+        break;
+    case 3:
+        break;
+    }
+    /* Pointer reads keep each load after the previous camera store. */
+    D_1F80016A = (*(s16 **)((u8 *)obj + 0x40))[1];
+    D_1F80016E = *(s16 *)((u8 *)obj + 0x16);
+    D_1F800172 = (*(s16 **)((u8 *)obj + 0x44))[1];
+    memcpy((u16 *)D_8009C9D8, pad, 8);
+    D_1F8001FC = pressed;
+    D_1F8001FE = released;
+}
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E9484);
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E9EB8);
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EA3A4);
+extern u16 D_800EDAEC[][6];
+
+/* Probably: draw the two-part map marker sprite at the object's position
+   (shifted 32 up-left once positive), brightness unk6B, each half with its
+   own texture page and CLUT from D_800A39D0. */
+void func_800EA3A4(Obj *obj) {
+    s16 x;
+    s16 y;
+    s16 i;
+    OptTag *mode;
+    OptSprite *sprite;
+    u16 *entry;
+
+    x = (*(s16 **)((u8 *)obj + 0x40))[1];
+    if (x > 0) {
+        x -= 0x20;
+    }
+    y = obj->y.h.i;
+    if (y > 0) {
+        y -= 0x20;
+    }
+    if (obj->unk6B != 0) {
+        mode = (OptTag *)D_1F800164;
+        SetDrawMode(mode, 0, 0, 0, NULL);
+        mode->addr = ((OptTag *)D_1F8001E0)[obj->unkF + 0x324].addr;
+        ((OptTag *)D_1F8001E0)[obj->unkF + 0x324].addr = (u32)mode;
+        D_1F800164 += 12;
+        for (i = 0; i < 2; i++) {
+            sprite = (OptSprite *)D_1F800164;
+            sprite->tag.len = 4;
+            sprite->code = 0x65;
+            entry = D_800EDAEC[i];
+            sprite->x = entry[0] + x;
+            sprite->y = entry[1] + y;
+            sprite->u = entry[2];
+            sprite->v = entry[3];
+            sprite->w = entry[4];
+            sprite->h = entry[5];
+            D_1F800164 += sizeof(OptSprite);
+            mode = (OptTag *)D_1F800164;
+            if (i == 0) {
+                sprite->clut = D_800A39D0.clut0;
+                SetDrawMode(mode, 0, 0, D_800A39D0.tpage0, NULL);
+            } else {
+                sprite->clut = D_800A39D0.clut1;
+                SetDrawMode(mode, 0, 0, D_800A39D0.tpage1, NULL);
+            }
+            sprite->b = sprite->g = sprite->r = obj->unk6B << 7;
+            sprite->tag.addr = ((OptTag *)D_1F8001E0)[obj->unkF + 0x324].addr;
+            ((OptTag *)D_1F8001E0)[obj->unkF + 0x324].addr = (u32)sprite;
+            mode->addr = ((OptTag *)D_1F8001E0)[obj->unkF + 0x324].addr;
+            ((OptTag *)D_1F8001E0)[obj->unkF + 0x324].addr = (u32)mode;
+            D_1F800164 += 12;
+        }
+    }
+}
 
 extern u16 *D_1F800390;
 extern u8 *D_1F800394;
