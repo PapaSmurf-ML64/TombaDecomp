@@ -50,9 +50,76 @@ extern u16 LoadClut(void *clut, s32 x, s32 y);
  * table at 0x800E7818, alone in its object. The text boundary is provisional:
  * the file starts after func_800EA898, at or before func_800EBE5C. */
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800EBE5C", func_800EBE5C);
+#define COPY4(d, s) *d++ = *s++; *d++ = *s++; *d++ = *s++; *d++ = *s++
+#define COPY16(d, s) COPY4(d, s); COPY4(d, s); COPY4(d, s); COPY4(d, s)
+#define COPY32(d, s) COPY16(d, s); COPY16(d, s)
 
-extern void func_800EBE5C(s32 layer, u8 *buf);
+/* D_800A39D0.w4 and .img read as plain globals (the struct view changes
+   the register allocation). */
+extern u16 D_800A39DC;
+extern u32 *D_800A39E4;
+
+/* Copy one map texture layer into buf, starting at the map cell
+   D_800B0680[n] (n = 0, 8, 0x60, 0x64, 0x68 for layers 0 to 4): layer 0 is
+   256 rows of 64 words, layer 1 is 256 rows of 32 words, layers 2 to 4 are
+   64 rows of 32 words. Cells are 8 words wide and 32 rows high in an image
+   that is w4 cells wide. */
+void func_800EBE5C(u8 layer, u32 *buf) {
+    s32 full;
+    s32 rows;
+    u32 cell;
+    s32 stride;
+    u32 *src;
+    s32 i;
+
+    switch (layer) {
+    case 0:
+        full = 1;
+        rows = 0x100;
+        cell = 0;
+        break;
+    case 1:
+        full = 0;
+        rows = 0x100;
+        cell = 8;
+        break;
+    case 2:
+        full = 0;
+        rows = 0x40;
+        cell = 0x60;
+        break;
+    case 3:
+        full = 0;
+        rows = 0x40;
+        cell = 0x64;
+        break;
+    case 4:
+        full = 0;
+        rows = 0x40;
+        cell = 0x68;
+        break;
+    }
+    cell = ((u16 *)D_800B0680)[cell];
+    src = D_800A39E4;
+    stride = D_800A39DC * 8;
+    i = ((cell / D_800A39DC) << 5) * stride + (cell % D_800A39DC) * 8;
+    i <<= 2;
+    src = (u32 *)((u8 *)src + i);
+    if (full) {
+        stride -= 0x40;
+        for (i = 0; i < rows; i++) {
+            COPY32(buf, src);
+            COPY32(buf, src);
+            src += stride;
+        }
+    } else {
+        stride -= 0x20;
+        for (i = 0; i < rows; i++) {
+            COPY32(buf, src);
+            src += stride;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800EBE5C", func_800EC588);
 
@@ -112,11 +179,11 @@ void func_800ECA4C(Obj *obj) {
     func_800EC8A4(obj);
 
     buf = D_800FDCB4;
-    func_800EBE5C(0, buf);
+    func_800EBE5C(0, (u32 *)buf);
     func_8001745C(buf, 768, 0, 128, 256);
     DrawSync(0);
     buf = D_800FDCB4;
-    func_800EBE5C(1, buf);
+    func_800EBE5C(1, (u32 *)buf);
     func_8001745C(buf, 896, 0, 64, 256);
     if (D_800A5403 == 0) {
         obj->unk6B = 128;

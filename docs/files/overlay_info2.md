@@ -141,9 +141,8 @@ returns the player to state 1 and clears the task's step and sub-state.
     cases).
   - Matched from info: `func_800E8CF8` (a `func_800E79A4` variant) and
     `func_800EBA58` (`func_800EA3A4`, the two-part map marker sprite).
-  - `func_800EBE5C` and info `func_800EA7A8`: the map texture layer copy.
-    The info C matches in `cctest.py`, but its jump table needs the file to
-    be split at `func_800EBE5C`.
+  - `func_800EBE5C` (matched, in `info2_800EBE5C.c`) and info
+    `func_800EA7A8`: the map texture layer copy.
   - `func_800ED18C` and info `func_800EBAA8`: only register allocation
     differs.
   - `func_800EA1F0` is close to info3 `func_800E9990`. A `while` rectangle
