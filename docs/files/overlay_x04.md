@@ -122,6 +122,11 @@ The local code starts at `func_80115AB4`. The next routine starts at `func_80115
 | `func_8012CFA4` | Spawn the third list when `D_8009C113` is set and `D_8009C333` is clear. |
 | `func_80126760` | Set the selected progress flag bit. Proposed name: `x04_SetProgressBit`. |
 | `func_80128D4C` | Initialize the actor, run its active substates, advance or release it. |
+| `func_80128E90` | Start contact event 1 and wait for the helper, with a 200-tick delay if flag 0x38 is clear. |
+| `func_801290C4` | Move toward the target coordinates and clear the movement flag once both axes stop. |
+| `func_801295CC` | Guide the player to x = 160, run event 0x36 and restore the player after 120 ticks. |
+| `func_80129CC0` | Follow the player at a frame-dependent offset and trigger event 10 at area boundaries. |
+| `func_8012A4C0` | Initialize, animate, update or release the follower. |
 | `func_801291C0` | Dispatch by subtype and advance subtype zero when triggered. |
 | `func_80129920` | Advance animation and handle the trigger or active substate. |
 | `func_8012E94C` | Skip to release if bit 3 of `D_8009C62B` is set at startup, otherwise start and update the task. |
