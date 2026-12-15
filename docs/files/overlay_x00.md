@@ -6,6 +6,14 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80132114` | Apply the same contact displacement to the object and its parent only. |
+| `func_8012E56C` | Alternate between slowing the rotation and accelerating it in the opposite direction. |
+| `func_8012EBA8` | Follow the parent, rotate the first part and expand its bounds at rest. |
+| `func_8012ED24` | Rotate the second part and play a sound when the angle returns to zero. |
+| `func_8012FC1C` | Run animation six three times before choosing another action. |
+| `func_8012FD7C` | Repeat animation seven with an optional sound at each restart. |
+| `func_801313EC` | Set up the bounds or reset the animation for the selected action. |
+| `func_80131EFC` | Shift linked vertices on contact and restore them over time. |
 | `func_80117788` | Load four sprite vertices and dispatch motion by subtype. |
 | `func_80117988` | Alternate the vertex offsets while accelerating the sprite horizontally between speed limits. |
 | `func_80115AA8` | Adjust the offset by position in area one or by a flag in area five. |
