@@ -7,7 +7,37 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_8012477C);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_80124D7C);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_80125410);
+extern void *D_8012E270, *D_8012E274;
+
+/* Follow the parent and select or advance the current animation. */
+void func_80125410(Obj *obj) {
+    obj->unk40->w = obj->unk90->unk40->w;
+    obj->y.w = obj->unk90->y.w;
+    obj->unk44->w = obj->unk90->unk44->w;
+    switch (obj->unk6) {
+    case 3:
+        *(s16 *)&obj->unkAC = 1;
+        obj->unk6++;
+        obj->unkF++;
+        obj->unk24 = D_8012E270;
+        func_800229FC(obj);
+        break;
+    case 5:
+        *(s16 *)&obj->unkAC = 2;
+        obj->unk24 = D_8012E274;
+        func_800229FC(obj);
+        break;
+    case 2:
+    case 4:
+    case 6:
+    case 7:
+        func_80022A50(obj);
+        break;
+    default:
+        obj->unk4 = 3;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_80125504);
 
@@ -19,15 +49,170 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_80126028);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_801265D8);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_80126A14);
+extern u8 D_8009C131;
+
+/* Wait for the timed event or mirror the linked object's progress. */
+s32 func_80126A14(Obj *obj) {
+    if (obj->unk3 == 0) {
+        switch (obj->unk7) {
+        case 0:
+            if (D_8009C131 == 0xFF) {
+                obj->unk7 = 3;
+            } else {
+                D_8009BCA7 = 1;
+                D_8009BCAA = 1;
+                D_8009BCA0.unk6 = 1;
+                obj->unk20 = 300;
+                obj->unk7++;
+                func_8001E31C(37, 0);
+            }
+            return 0;
+        case 1:
+            if (--obj->unk20 == -1) obj->unk7++;
+            return 0;
+        case 2:
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_8009BCA0.unk6 = 0;
+            obj->unk7++;
+            return 0;
+        case 3:
+            return 1;
+        }
+        /* The original defines a result only for substates 0 through 3. */
+    } else {
+        obj->unk7 = (*(Obj **)((u8 *)obj + 0xA8))->unk7;
+        return obj->unk7 == 3;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_80126B64);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_801274C8);
+extern u8 D_8009C496, D_8009C3E6, D_8009C3EB;
+extern u16 D_8009C418;
+extern void *D_8012E22C;
+
+/* Spawn available pickups or initialize the linked sprite for this event. */
+void func_801274C8(Obj *obj) {
+    Fix32 pos[3];
+    Obj *linked;
+
+    if (!(D_8009C62B & 1)) {
+        if (D_8009C131 == 0xFF) {
+            if (!D_8009C496 && !D_8009C3E6 && !obj->unk3) {
+                pos[0].h.i = 0xD90;
+                pos[1].h.i = -0x244;
+                pos[2].h.i = 0xB9A;
+                func_80041820(0x8A, 0, (s32)pos, 0, 0);
+            }
+            obj->unk4 = 3;
+            return;
+        }
+        obj->unk8 = 0x78D2;
+    } else {
+        if (!D_8009C496 && !D_8009C3E6 && !obj->unk3) {
+            pos[0].h.i = 0xD90;
+            pos[1].h.i = -0x244;
+            pos[2].h.i = 0xB9A;
+            func_80041820(0x8A, 0, (s32)pos, 0, 0);
+        }
+        if (D_8009C3EB == 2) {
+            if (!D_8009C418 && !D_8009C3E9 && !obj->unk3) {
+                pos[0].h.i = 0xBB8;
+                pos[1].h.i = -0x276;
+                pos[2].h.i = 0xB9A;
+                func_80041820(12, 0, (s32)pos, 0, 0);
+            }
+            obj->unk4 = 3;
+            return;
+        }
+        obj->unk8 = 0x7912;
+    }
+    obj->unkF = -9;
+    obj->unkD = 1;
+    obj->unk1E = 4;
+    obj->unk4++;
+    obj->unk7A = obj->unk6B;
+    obj->unk3C = D_1F8002C8[10];
+    obj->unk24 = D_8012E22C;
+    *(s16 *)&obj->unkAC = 0;
+    func_800229FC(obj);
+    obj->unk6C = 16;
+    obj->unk6E = 32;
+    obj->unk70 = 16;
+    obj->unk72 = 32;
+    obj->unkA7 = 0;
+    obj->unk69 = 0;
+    obj->unk9A = 0;
+    obj->unk98 = 3;
+    obj->unk6B = 0;
+    obj->unk6A = 0;
+    linked = obj->unk90;
+    if (!linked) linked = obj->unk94;
+    *(Obj **)((u8 *)obj + 0xA8) = linked;
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_801276EC);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_80127C00);
+extern void *D_8012DD9C[];
+
+/* Move a sprite upward while its sideways speed falls to zero, then expire it. */
+void func_80127C00(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        obj->unk4++;
+        obj->unk1E = 11;
+        obj->unkD = 0x81;
+        obj->unk8 = GetClut(288, 495);
+        obj->unk3C = D_1F8002C8[8];
+        obj->unk24 = D_8012DD9C[0];
+        obj->unkA = 2;
+        obj->unk6C = 2;
+        obj->unk6E = 4;
+        obj->unk70 = 8;
+        obj->unk72 = 12;
+        break;
+    case 1:
+        func_80022E44(obj);
+        switch (obj->unk5) {
+        case 0:
+            obj->unk5++;
+            obj->unk82 = 128;
+            obj->unk80 = 256;
+            obj->unk7C = 8;
+            obj->unk20 = 60;
+            break;
+        case 1:
+            obj->y.w += obj->unk82 << 8;
+            if (obj->unk3 == 0) {
+                obj->unk40->w += obj->unk80 << 8;
+                obj->unk8C -= 2;
+            } else {
+                obj->unk40->w -= obj->unk80 << 8;
+                obj->unk8C += 2;
+            }
+            obj->unk80 -= obj->unk7C;
+            if (obj->unk80 == 0) {
+                obj->unk82 = 384;
+                obj->unk5++;
+            }
+            obj->unk20--;
+            break;
+        case 2:
+            obj->y.w += obj->unk82 << 8;
+            if (--obj->unk20 == -1) obj->unk4 = 3;
+            break;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 extern SAnimSet D_8012A62C[];
 
@@ -264,9 +449,52 @@ inline void func_80128C48(Obj *obj) {
     obj->unk6 = 0;
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_80128C5C);
-
 extern u8 D_800A5401;
+
+/* Start the area event, then move the player along X and Z. */
+void func_80128C5C(Obj *obj) {
+    u16 *flags;
+    u8 *active;
+
+    switch (obj->unk5) {
+    case 0:
+        flags = &D_800A53C6;
+        D_8009BCAA = 1;
+        D_8009BCA7 = 1;
+        *flags = 1;
+        D_800A539C = 5;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        D_800A5399 = 1;
+        func_800EDE44((u8 *)flags - 0x2E, 2, 0);
+        D_800A5401 = 0;
+        D_800A5398.unkF = -8;
+        obj->unk5++;
+        /* fall through */
+    case 1:
+        active = &D_800A5401;
+        if (*active) {
+            D_800A539C = 5;
+            D_800A539D = 100;
+            D_800A539E = 0;
+            D_800A53AE = -464;
+            func_800EDE44(active - 0x69, 2, 0);
+            obj->unk5++;
+        }
+        break;
+    case 2:
+        *(s32 *)D_800A53D8 -= 65536;
+        if (D_800A53D8[1] < 4200) {
+            D_800A53D8[1] = 4200;
+            func_800EDE44(&D_800A5398, 44, 0);
+            obj->unk5++;
+        }
+        break;
+    case 3:
+        *(s32 *)D_800A53DC -= 65536;
+        break;
+    }
+}
 
 /* Check player mode and position before starting the area event. */
 inline s32 func_80128E14(void) {
@@ -291,8 +519,6 @@ fail:
 inline void func_80128EAC(Obj *obj) {
     obj->unk4 = 3;
 }
-
-void func_80128C5C(Obj *obj);
 
 /* Start the area event when the player meets its conditions, or finish the task. */
 void func_80128EB8(Obj *obj) {
