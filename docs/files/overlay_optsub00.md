@@ -16,7 +16,7 @@ with func_800E7F74, text via func_800E8B6C, title bounce animation.
 ## Functions
 | func | status | notes |
 |---|---|---|
-| func_800E73C0 | asm | Positioned sprites, 119/129 words differ in the loop and stack frame. |
+| func_800E73C0 | matched | Draw positioned sprites at ordering-table entry 1. |
 | func_800E75CC | asm | Main task uses a jump table outside the source file. |
 | func_800E7960 | matched | page 1 task |
 | func_800E7A48 | matched | Screen-position task. |
@@ -55,6 +55,10 @@ last offset. Both paths draw the offset title layer and the fixed
 layer.
 
 ## Matching notes
+- In `func_800E73C0`, a single-pass `do` block around the sprite code
+  assignment keeps GCC from delaying the constant load until after the
+  packet length store. The compiler then assigns both constants to the
+  expected registers without fixed register declarations.
 - In `func_800E90CC`, multiplying the coordinate by the glyph width
   in that order and writing each top vertex's X and Y together
   reproduces the register allocation and store order.
