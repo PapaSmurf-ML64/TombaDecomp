@@ -52,11 +52,12 @@ extern X02AnimSet D_8011BA04[];
 extern void **D_8011BA4C;
 
 /* Select the subtype animation and set the layer for subtype 1. */
-void func_80115C78(Obj *obj, s16 animation, s16 frame) {
+inline void func_80115C78(Obj *obj, s16 animation, s16 frame) {
     /* Separate calls let GCC merge the frame setup with each table lookup. */
     if (obj->unk3 == 1) {
         if ((u16)animation == 4) {
-            obj->unk1E = 5;
+            /* Preserve the layer store before the inlined animation lookup. */
+            *(s16 *)((u8 *)obj + 0x1E) = 5;
             obj->unk24 = D_8011BA4C[0];
             func_80022A24(obj, frame);
         } else {
@@ -70,7 +71,112 @@ void func_80115C78(Obj *obj, s16 animation, s16 frame) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02_sprite", func_80115D10);
+typedef struct {
+    s16 layer, texture;
+    void **anims;
+} X02Sprite;
+
+extern X02Sprite D_8011BA00[];
+extern u8 D_8009C343;
+extern u8 D_8009C344[];
+
+static inline void selectSpriteAnimation(Obj *obj, s32 active) {
+    if (active) {
+        func_80115C78(obj, 0, 0);
+    } else {
+        func_80115C78(obj, 2, 0);
+    }
+}
+
+/* Choose the sprite animation from progress flags and track the camera. */
+void func_80115D10(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        obj->unk30 = obj->x.h.i;
+        obj->unk34 = obj->y.h.i;
+        obj->unk2E = 1;
+        obj->unkA = 7;
+        obj->unkD = 1;
+        obj->unk8 = GetClut(128, 511);
+        obj->unk1E = D_8011BA00[obj->unk3].layer;
+        obj->unk3C = D_1F8002C8[D_8011BA00[obj->unk3].texture];
+        if (obj->unk3 == 1) {
+            if (!D_8009C1A9) {
+                func_80115C78(obj, 4, 0);
+            } else if (D_8009C1A9 == 0xFF) {
+                func_80115C78(obj, 2, 0);
+            } else {
+                func_80115C78(obj, 0, 0);
+            }
+        } else if (!D_8009C1A9) {
+            switch (obj->unk3) {
+            case 2:
+                selectSpriteAnimation(obj, D_8009C62B & 0x2);
+                break;
+            case 3:
+                selectSpriteAnimation(obj, D_8009C62B & 0x10);
+                break;
+            case 4:
+                selectSpriteAnimation(obj, D_8009C62B & 0x40);
+                break;
+            case 5:
+                selectSpriteAnimation(obj, D_8009C62B & 0x4);
+                break;
+            case 6:
+                selectSpriteAnimation(obj, D_8009C62B & 0x1);
+                break;
+            case 7:
+                selectSpriteAnimation(obj, D_8009C62B & 0x20);
+                break;
+            case 8:
+                selectSpriteAnimation(obj, D_8009C62B & 0x8);
+                break;
+            }
+        } else {
+            switch (obj->unk3) {
+            case 2:
+                selectSpriteAnimation(obj, D_8009C343);
+                break;
+            case 3:
+                selectSpriteAnimation(obj, D_8009C344[0]);
+                break;
+            case 4:
+                selectSpriteAnimation(obj, D_8009C344[1]);
+                break;
+            case 5:
+                selectSpriteAnimation(obj, D_8009C344[2]);
+                break;
+            case 6:
+                selectSpriteAnimation(obj, D_8009C344[3]);
+                break;
+            case 7:
+                selectSpriteAnimation(obj, D_8009C344[4]);
+                break;
+            case 8:
+                selectSpriteAnimation(obj, D_8009C344[5]);
+                break;
+            }
+        }
+        obj->unk4++;
+        break;
+    case 1:
+        /* Keep the X update before the camera Y load. */
+        *(s16 *)((u8 *)obj + 0x12) = obj->unk30 - D_1F800176;
+        obj->y.h.i = obj->unk34 - D_1F800186;
+        obj->unk1 = 1;
+        func_80018C40(obj);
+        func_80022A50(obj);
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 /* Check player overlap while the event is active and the player can interact. */
 s32 func_801166F0(Obj *obj) {
