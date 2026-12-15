@@ -66,6 +66,12 @@ Area overlay. Its own code is in `src/overlays/x00/x00.c`; the code shared by al
 | `func_8012FAE4` | Choose the next action when the animation timer expires, with an override when the player is in range. |
 | `func_80124B38` | Set the contact reaction according to the object mode and hit result. |
 | `func_8012D040` | Initialize the vertical motion and advance it until the collision check succeeds. |
+| `func_8011998C` | Initialize the subtype animation, run the subtype-zero update when active, or release the sprite. |
+| `func_8011E8D0` | Rotate and descend for 128 ticks after the player reaches substate 5. |
+| `func_801366BC` | Spawn a type-0x15 target when the progress count is below six. |
+| `func_80137298` | Initialize the task, update after the player reaches the X threshold, or finish and release the task. |
+| `func_8013734C` | Initialize the task, update when ready, or finish and release it. |
+| `func_801373FC` | Spawn the target, update when ready, or finish and release the task. |
 
 All other functions in this file are still `INCLUDE_ASM`.
 
