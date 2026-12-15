@@ -27,8 +27,6 @@ event lock), func_800EDD58, func_800EDF64.
 - `func_800E9990` (player control by `unk5`, then the `D_800EE014`
   rectangle test) differs in 43 of 336 words: the frame is 16 bytes too
   large and the loop's first X-bound read is placed differently.
-- `func_800EB858` (slope contact) differs in 167 of 170 words: the raw and
-  sign-extended X values are in swapped registers from the prologue on.
 - `func_800EC838`, `func_800ECAF4` and `func_800ECE6C` link only since
   `info3_800EB858.c` owns the rodata from 0x800E7758: the later jump tables
   are aligned for a second object. In `func_800EC838` and `func_800ECAF4` a
@@ -82,6 +80,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EC1E0` | Move horizontally and reverse when X leaves its range. |
 | `func_800EC3D4` | Move diagonally and reverse both velocities when Y leaves its range. |
 | `func_800EC608` | Move diagonally and reverse both velocities when X leaves its range. |
+| `func_800EB858` | Resolve a slope or edge at an unsigned map index, sampling again after a type 9 push. |
 | `func_800EBB6C` | Set the animation and activate the event when its required flag is set. |
 | `func_800EBD20` | Set up the event sprite and update its animation and visibility. |
 | `func_800E7D60` | Like func_800E7EA4, but first waits for progress flag D_8009C18C to become 0xFF. |

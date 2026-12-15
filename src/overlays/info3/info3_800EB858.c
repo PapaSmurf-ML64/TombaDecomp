@@ -9,14 +9,119 @@
 extern SAnimSet D_800EE0B0[];
 extern u8 *D_800EE044;
 extern u8 D_8009C189, D_8009C19C;
-s32 func_800EB858();
+void func_800EB728(Obj *obj, s16 x, s16 y, s16 flags);
 void func_800227A4(Obj *obj, s32 angle, s32 speed);
 void func_800E9990(Obj *obj);
-extern u8 D_1F8001A5, D_800A5401;
 extern Obj **D_1F80021C;
 
-/* NONMATCHING notes: 167/170 words differ (draft kept by W3): from the prologue on, the raw X copy and the sign-extended X are in swapped registers. */
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3_800EB858", func_800EB858);
+static inline u8 mapCell(s16 x, s32 row, u16 *width) {
+    /* Keep the column in v0 until the sum goes into v1, before loading the map. */
+    register s32 column __asm__("v0") = x >> 3;
+    register u16 index __asm__("v1") = column + row * *width;
+    return D_800EE044[index] & 0x7F;
+}
+
+/* Resolve a map cell, retrying type 9 at the neighboring sample. */
+s32 func_800EB858(Obj *obj, s32 x, s32 y, s32 angle) {
+    s16 px = x, py = y;
+    s16 flags = angle;
+    s32 flag;
+    s16 line;
+    u8 type;
+    u16 *width;
+    s32 row;
+    /* The first cell stays in v1 for the switch. */
+    register s32 initial __asm__("v1");
+
+    flag = obj->unk0 & 4;
+    if (flag) {
+        return flag;
+    }
+    row = (py + 0x540) >> 3;
+    width = &D_800A39D0.w;
+    initial = mapCell(x, row, width);
+    type = initial;
+    if (!type) {
+        return 0;
+    }
+    if (type == 9) {
+        /* Keep the second coordinate and lookup in v0, apart from the saved low bits. */
+        register u16 index __asm__("v1");
+        register s32 sample __asm__("v0");
+
+        func_800EB728(obj, x, y, angle);
+        py = D_1F800074;
+        sample = D_1F800070;
+        px = sample;
+        sample = (s32)((u32)sample << 16) >> 16;
+        sample >>= 3;
+        index = sample + ((py + 0x540) >> 3) * *width;
+        sample = D_800EE044[index] & 0x7F;
+        type = sample;
+        if (!sample) {
+            return 0;
+        }
+    }
+    px &= 7;
+    py &= 7;
+    switch (type) {
+    case 1:
+        line = ~px & 7;
+        if (py < line) {
+            return 0;
+        }
+        if (flags & 2) {
+            obj->x.h.i -= py - line;
+        } else {
+            obj->y.h.i += line - py;
+        }
+        break;
+    case 2:
+        line = ~px & 7;
+        if (py > line) {
+            return 0;
+        }
+        if (flags & 2) {
+            obj->x.h.i -= py - line;
+        } else {
+            obj->y.h.i += line - py;
+        }
+        break;
+    case 3:
+        if (py > px) {
+            return 0;
+        }
+        if (flags & 2) {
+            obj->x.h.i += py - px;
+        } else {
+            obj->y.h.i += px - py;
+        }
+        break;
+    case 4:
+        if (py < px) {
+            return 0;
+        }
+        if (flags & 2) {
+            obj->x.h.i += py - px;
+        } else {
+            obj->y.h.i += px - py;
+        }
+        break;
+    case 5:
+        obj->x.h.i -= px;
+        break;
+    case 6:
+        obj->y.h.i -= py;
+        break;
+    case 7:
+        obj->x.h.i += 7 - px;
+        break;
+    case 8:
+        obj->y.h.i += 7 - py;
+        break;
+    }
+    return 1;
+}
 
 /* Sets unk68 if the map cell at (x, y + 0x540) has flag 0x80. */
 void func_800EBAF8(Obj *obj, s16 x, s16 y) {
