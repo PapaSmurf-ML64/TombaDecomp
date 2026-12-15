@@ -185,8 +185,357 @@ s32 func_8002BAB8(TurnA *o) {
     return 1;
 }
 
-/* NONMATCHING: repeated offset clamps reload the bounds and change register allocation, 336/783 words differ. */
-INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002BB9C);
+extern u8 D_8009BCCC, D_8009BCCD;
+extern void func_8002B3E8(u8 *, s32);
+
+/* Approach the turn speed in steps of one fixed-point unit. */
+static inline s32 approachTurnSpeed(u8 *o) {
+    s32 *v = (s32 *)(o + 0x20);
+    switch ((s8)o[0x6D]) {
+    case 0:
+        if (((s8)o[0x6F] << 8) < *v) {
+            *v -= 0x100;
+            return 0;
+        }
+        return 1;
+    case 1:
+        if (*v >= ((s8)o[0x6F] << 8)) {
+            return 1;
+        }
+        *v += 0x100;
+        return 0;
+    }
+    return 0;
+}
+
+/* Decay the camera offset and report whether it started nonzero. */
+static inline s32 decayOffset(void) {
+    if (D_1F8000E6 != 0) {
+        if (D_1F8000E6 > 0) {
+            D_1F8000E6 -= 2;
+            if (D_1F8000E6 < 0) {
+                D_1F8000E6 = 0;
+            }
+        } else {
+            D_1F8000E6 += 2;
+            if (D_1F8000E6 > 0) {
+                D_1F8000E6 = 0;
+            }
+        }
+        return 1;
+    }
+    return 0;
+}
+
+/* Adjust the offset when the combined camera coordinate exceeds its bounds. */
+static inline void clampOffset(u8 *o) {
+    s16 base = D_1F8000F2;
+    s32 sum = base + D_1F8000E6;
+    /* Separate signed bounds avoid reloading each one for subtraction. */
+    s16 low = *(s16 *)(o + 0x30);
+
+    if (sum < low) {
+        D_1F8000E6 = low - base;
+    } else {
+        s16 high = *(s16 *)(o + 0x32);
+
+        if (sum > high) {
+            D_1F8000E6 = high - base;
+        }
+    }
+}
+
+/* Stop both components before resetting the turn controls. */
+static inline s32 stopTurn(u8 *o) {
+    s32 v = *(s32 *)(o + 0x20);
+    s32 moving;
+
+    if (v) {
+        if (v > 0) {
+            v -= 0x100;
+        } else {
+            v += 0x100;
+        }
+        *(s32 *)(o + 0x20) = v;
+        moving = 1;
+    } else {
+        moving = 0;
+    }
+    /* Always update both components, even while turning. */
+    if (moving | decayOffset()) {
+        return 0;
+    }
+    o[0x6E] = 0;
+    o[0x6F] = 0;
+    return 1;
+}
+
+/* Allow a turn in only one direction, otherwise stop an existing turn. */
+static inline s32 restrictedTurn(TurnA *o, s32 allowLeft) {
+    if ((D_1F8001FC & 0x10) && D_800A5438 != 4) {
+        if (allowLeft) {
+            if (o->unk6E == 1) {
+                return 1;
+            }
+            if (!o->unk6E) {
+                o->unk6C = 7;
+                o->unk6E = 1;
+                o->unk6D = 0;
+                o->unk6F = -10;
+            } else {
+                o->unk6C = 7;
+                o->unk6D = 0;
+                o->unk6E = 0;
+                o->unk6F = 0;
+            }
+        } else {
+            if (!o->unk6E) {
+                return 1;
+            }
+            o->unk6C = 7;
+            o->unk6D = 0;
+            o->unk6E = 0;
+            o->unk6F = 0;
+        }
+        return 0;
+    } else if (D_1F8001FC & 0x40) {
+        if (!allowLeft) {
+            if (o->unk6E == 2) {
+                return 1;
+            }
+            if (!o->unk6E) {
+                o->unk6C = 7;
+                o->unk6D = 1;
+                o->unk6E = 2;
+                o->unk6F = 10;
+            } else {
+                o->unk6C = 7;
+                o->unk6D = 1;
+                o->unk6E = 0;
+                o->unk6F = 0;
+            }
+        } else {
+            if (!o->unk6E) {
+                return 1;
+            }
+            o->unk6C = 7;
+            o->unk6D = 1;
+            o->unk6E = 0;
+            o->unk6F = 0;
+        }
+        return 0;
+    }
+    return 1;
+}
+
+/* Update turn movement and apply the current stage's camera limits. */
+void func_8002BB9C(u8 *o) {
+    u8 *player = (u8 *)&D_800A5398;
+    s32 moving;
+
+    switch ((s8)o[0x6C]) {
+    case 0:
+        if (!D_8009BCA2) {
+            break;
+        }
+        if (D_8009BCA7) {
+            o[0x6C] = 6;
+            break;
+        }
+        if (!(player[0xA0] & 1) && player[0xA2] >= 2) {
+            o[0x6C] = 8;
+            o[0x6E] = 1;
+            o[0x6D] = 0;
+            ((s8 *)o)[0x6F] = -10;
+            break;
+        }
+        if ((*(u32 *)(player + 0xA0) & 0xFF000002) == 0x02000000) {
+            o[0x6C] = 4;
+            o[0x6D] = 1;
+            o[0x6E] = 2;
+            o[0x6F] = 10;
+            break;
+        }
+        switch (player[0x9E]) {
+        case 0:
+            if (player[0xA0] & 0x12) {
+                if (D_8009C9D8[0] & 0xC00) {
+                    if ((D_1F8001FC & 0x10) && D_800A5438 != 4) {
+                        if ((s8)o[0x6E] != 1) {
+                            o[0x6C] = 7;
+                            o[0x6E] = 1;
+                            o[0x6D] = 0;
+                            ((s8 *)o)[0x6F] = -10;
+                        }
+                    } else if (D_1F8001FC & 0x40) {
+                        if ((s8)o[0x6E] != 2) {
+                            o[0x6C] = 7;
+                            o[0x6D] = 1;
+                            o[0x6E] = 2;
+                            o[0x6F] = 10;
+                        }
+                    }
+                    func_8002B3E8(o, 0);
+                } else if (player[0xA0] == 0x12) {
+                    if (func_8002BAB8((TurnA *)o)) {
+                        decayOffset();
+                    }
+                } else if (player[0xA0] & 0x10) {
+                    if (restrictedTurn((TurnA *)o, 0)) {
+                        decayOffset();
+                    }
+                } else if (player[0xA0] & 2) {
+                    if (player[0xA0] & 1) {
+                        break;
+                    }
+                    if (restrictedTurn((TurnA *)o, 1)) {
+                        decayOffset();
+                    }
+                }
+            } else if (D_8009C9D8[0] & 0xC00) {
+                func_8002BAB8((TurnA *)o);
+                func_8002B3E8(o, 0);
+            } else {
+                decayOffset();
+            }
+            break;
+        case 2:
+            o[0x75] = o[0x6D];
+            o[0x76] = o[0x6E];
+            o[0x77] = o[0x6F];
+            o[0x6C] = 1;
+            o[0x6D] = 1;
+            o[0x6F] = 10;
+            break;
+        case 1:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+        case 10:
+        case 11:
+        case 12:
+            break;
+        default:
+            if ((player[0xA0] & 0x12) || (D_8009C9D8[0] & 0xC00)) {
+                func_8002B3E8(o, 1);
+            } else {
+                decayOffset();
+            }
+            break;
+        }
+        break;
+    case 1:
+        if (approachTurnSpeed(o)) {
+            o[0x6C] = 2;
+        }
+        /* fall through */
+    case 2:
+        if (player[0x9E] != 2) {
+            o[0x6C] = 3;
+            o[0x6D] = o[0x75];
+            o[0x6F] = o[0x77];
+            if (!o[0x6F]) {
+                o[0x6D] = 0;
+            }
+        }
+        decayOffset();
+        break;
+    case 3:
+        moving = decayOffset();
+        if (approachTurnSpeed(o) && !moving) {
+            o[0x6C] = 0;
+            o[0x6E] = o[0x76];
+        }
+        break;
+    case 4:
+        if (approachTurnSpeed(o)) {
+            o[0x6C]++;
+        }
+        clampOffset(o);
+        break;
+    case 5:
+        clampOffset(o);
+        if (!player[0xA3]) {
+            if (((player[0xA0] & 0x10) && (D_8009C9D8[0] & 0x40)) ||
+                D_8009BCCC > D_8009BCCD) {
+                o[0x6C] = 0;
+            } else {
+                o[0x6C] = 7;
+                o[0x6D] = 0;
+                o[0x6E] = 0;
+                o[0x6F] = 0;
+            }
+        }
+        break;
+    case 6:
+        if (stopTurn(o)) {
+            o[0x6C] = 10;
+        }
+        break;
+    case 7:
+        func_8002B3E8(o, 0);
+        if (approachTurnSpeed(o)) {
+            o[0x6C] = 0;
+        }
+        break;
+    case 8:
+        if (approachTurnSpeed(o)) {
+            o[0x6C]++;
+        }
+        clampOffset(o);
+        break;
+    case 9:
+        if (!player[0xA2]) {
+            if ((player[0xA0] & 2) && (D_8009C9D8[0] & 0x10)) {
+                if (!(player[0xA0] & 1)) {
+                    o[0x6C] = 0;
+                }
+            } else {
+                o[0x6C] = 7;
+                o[0x6D] = 1;
+                o[0x6E] = 2;
+                o[0x6F] = 10;
+            }
+        }
+        break;
+    case 10:
+        if (!D_8009BCA7) {
+            /* The turn direction check reads this flag as a signed halfword. */
+            if (!*(s16 *)&D_1F8001C8 ? D_8009BCCC > D_8009BCCD : D_8009BCCC < D_8009BCCD) {
+                o[0x6D] = 1;
+                o[0x6E] = 2;
+                o[0x6F] = 10;
+                o[0x6C]++;
+            } else {
+                o[0x6C] = 0;
+            }
+        }
+        break;
+    case 11:
+        if (approachTurnSpeed(o)) {
+            o[0x6C] = 0;
+        }
+        break;
+    }
+    func_8002467C((u16 *)o);
+    switch (D_8009BCC8) {
+    case 0:
+        func_80115AA8(o);
+        break;
+    case 1:
+    case 7:
+        func_80115910(o);
+        break;
+    case 3:
+        func_801162C4(o);
+        break;
+    }
+    if (D_1F8000F2 > *(s16 *)(o + 0x32)) {
+        D_1F8000F0 = *(s16 *)(o + 0x32) << 16;
+    }
+}
 
 extern s16 D_1F800286;
 
