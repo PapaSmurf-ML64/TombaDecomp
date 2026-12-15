@@ -25,8 +25,114 @@ extern void (*D_8007D6A4[])(void *);
 extern void func_800EBD5C(void *, s32, s32);
 
 
-/* NONMATCHING notes: script op SPAWN (kinds 2/9/10, 3, 4 via func_80018354/183E4/18474, fills Obj, stores in D_8009E640[var0]). Close; GCC cross-jumps the identical tails of cases 3 and 4 (target keeps case 4 object in $a0) and saved-register assignment differs. */
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003CE18);
+/* Initialize the selected object kind and publish it in the script slot. */
+void func_8003CE18(void) {
+    ScriptCtx *ctx = D_8009E458;
+    s32 slot = ctx->unk1190;
+    s32 kind = ctx->unk1194;
+    s32 subtype = ctx->unk1198;
+    s32 x = ctx->unk119C;
+    s32 y = ctx->unk11A0;
+    s32 z = ctx->unk11A4;
+
+    /* Separate object locals keep the three allocation tails distinct. */
+    switch (kind) {
+    case 2:
+    case 9:
+    case 10: {
+        Obj *obj = func_80018354();
+        if (obj) {
+            obj->unk0 = kind == 9 ? 1 : 2;
+            obj->unk2 = kind == 9 ? 0x19 : 0x18;
+            obj->unk2E = 0;
+            obj->unk3 = subtype;
+            obj->x.w = (u32)x << 16;
+            obj->y.w = (u32)y << 16;
+            obj->z.w = (u32)z << 16;
+            obj->unkC = slot;
+            obj->unkD = 0;
+            obj->unk68 = 0;
+            obj->unk6B = 0x80;
+            obj->unk9C = 0;
+            obj->unkE = 0;
+            obj->unkF = 0;
+            obj->unk74 = 0;
+            obj->unk76 = 0;
+            obj->unk94 = NULL;
+            switch (kind) {
+            case 9:
+                obj->unkA = 13;
+                func_800ED1D4(obj, 1);
+                break;
+            case 10:
+                obj->unkA = 16;
+                *(s32 *)((u8 *)obj + 0xA0) = 0;
+                break;
+            case 2:
+                obj->unkA = 2;
+                break;
+            }
+            obj->unk4 = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            D_8009E640[slot] = obj;
+        }
+        break;
+    }
+    case 3: {
+        Obj *obj = func_800183E4();
+        if (obj) {
+            obj->unk0 = 1;
+            obj->unk2 = 0x2E;
+            obj->unk2E = 0;
+            obj->unk3 = subtype;
+            obj->x.w = (u32)x << 16;
+            obj->y.w = (u32)y << 16;
+            obj->z.w = (u32)z << 16;
+            obj->unkC = slot;
+            obj->unkD = 0;
+            obj->unk68 = 0;
+            obj->unk6B = 0x80;
+            obj->unkF = 0;
+            obj->unkE = 0;
+            obj->unk74 = 0;
+            obj->unk76 = 0;
+            obj->unk94 = NULL;
+            obj->unkA = 16;
+            obj->unk4 = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            D_8009E640[slot] = obj;
+        }
+        break;
+    }
+    case 4: {
+        Obj *obj = func_80018474();
+        if (obj) {
+            obj->unk0 = 1;
+            obj->unk2 = 0x1E;
+            obj->unk2E = 0;
+            obj->unk3 = subtype;
+            obj->x.w = (u32)x << 16;
+            obj->y.w = (u32)y << 16;
+            obj->z.w = (u32)z << 16;
+            obj->unkC = slot;
+            obj->unkD = 0;
+            obj->unk68 = 0;
+            obj->unk6B = 1;
+            obj->unkF = 0;
+            obj->unk94 = NULL;
+            obj->unkA = 2;
+            obj->unk4 = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            D_8009E640[slot] = obj;
+        }
+        break;
+    }
+    }
+    ctx->pc++;
+}
 
 /* Script op: set object[var0] unk74/unk76 from var1/var2 and call its type-specific update. */
 void func_8003D0E4(void) {
@@ -88,8 +194,127 @@ void func_8003D25C(void) {
 }
 
 
-/* NONMATCHING notes: script op SET MODE: object[var0] mode var1 (0..9) with params var2..7; mode 4/8 call func_800307AC with obj->pos or (var5..7); types 0x18/0x19 also update the player. GCC cross-jumps identical case 0/9 and case 6 bodies (target keeps both) and case 4 schedule differs. */
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003D2A8);
+/* Set the mode and parameters of the selected script object. */
+void func_8003D2A8(void) {
+    ScriptCtx *ctx = D_8009E458;
+    Obj *obj = D_8009E640[ctx->unk1190];
+    s32 mode = ctx->unk1194;
+    FixPos pos;
+
+    if (obj) {
+        switch (mode) {
+        case 1:
+            obj->unk6A = 1;
+            obj->unk20 = ctx->unk1198;
+            /* fall through */
+        case 0:
+        case 9:
+            obj->unk6A = 0;
+            obj->unk5 = mode;
+            obj->unk6 = 0;
+            break;
+        case 2:
+            obj->unk20 = ctx->unk1198;
+            obj->unk7C = ctx->unk119C;
+            obj->unk6A = 1;
+            obj->unk5 = mode;
+            obj->unk6 = 0;
+            break;
+        case 3:
+            obj->unk20 = ctx->unk1198;
+            obj->unk30 = ctx->unk119C;
+            obj->unk34 = ctx->unk11A0;
+            obj->unk98 = ctx->unk11A4;
+            obj->unk9A = ctx->unk11A8;
+            obj->unk6A = 1;
+            obj->unk5 = mode;
+            obj->unk6 = 0;
+            break;
+        case 8:
+            pos.x = ctx->unk11A4;
+            pos.y = ctx->unk11A8;
+            pos.z = ctx->unk11AC;
+            /* fall through */
+        case 4:
+            if (mode == 4) {
+                pos = *(FixPos *)&obj->x;
+            }
+            obj->unk90 = func_800307AC(ctx->unk1198, ctx->unk119C, &pos);
+            switch (obj->unk2 & 0x7F) {
+            case 0x18:
+                obj->unk74 = ctx->unk11A0;
+                obj->unk76 = 0;
+                func_80112AA4(obj);
+                D_8009BCA0.unk978 = 2;
+                D_8009BCA0.unk7 = 1;
+                D_800A5398.unk4 = 5;
+                D_800A539D = 0;
+                D_800A539E = 0;
+                break;
+            case 0x19:
+                obj->unk68 = 2;
+                D_800A5398.unkAC = 3;
+                D_8009BCA0.unk978 = 2;
+                D_8009BCA0.unk7 = 1;
+                if (ctx->unk11A0 & 0x80) {
+                    obj->unk74 = obj->unk2E + (ctx->unk11A0 & 0x7F);
+                } else {
+                    obj->unk2E = obj->unk69 - 1;
+                    obj->unk74 = obj->unk2E + ctx->unk11A0;
+                }
+                obj->unk76 = 0;
+                func_800EBDD8(obj);
+                D_800A5398.unk4 = 1;
+                D_800A539D = 2;
+                D_800A539E = 0;
+                /* Keep the flag read after the player state write. */
+                *(volatile u16 *)&D_800A53C6 |= 8;
+                break;
+            }
+            D_8009BCAA = 1;
+            obj->unk6A = 1;
+            obj->unk5 = 4;
+            obj->unk6 = 0;
+            break;
+        case 5:
+            /* Explicit jumps here and in mode 7 keep both kind tests. */
+            switch (obj->unk2 & 0x7F) {
+            case 0x18:
+                goto pair;
+            case 0x19:
+            pair:
+                obj->unk7C = ctx->unk1198;
+                obj->unk7E = ctx->unk119C;
+                break;
+            }
+            obj->unk6A = 1;
+            obj->unk5 = mode;
+            obj->unk6 = 0;
+            break;
+        case 6:
+            obj->unk6A = 0;
+            obj->unk5 = mode;
+            obj->unk6 = 0;
+            break;
+        case 7:
+            switch (obj->unk2 & 0x7F) {
+            case 0x18:
+                goto triple;
+            case 0x19:
+            triple:
+                obj->unk7C = ctx->unk1198;
+                obj->unk7E = ctx->unk119C;
+                obj->unk78 = ctx->unk11A0;
+                break;
+            }
+            obj->unk6A = 1;
+            obj->unk5 = mode;
+            obj->unk6 = 0;
+            break;
+        }
+    }
+    ctx->pc++;
+}
 
 /* Script op: var0 = object[var0]->unk6A. */
 void func_8003D5F8(void) {
