@@ -25,6 +25,7 @@ void func_800E7E68(void);
 void func_80028CE4(void);
 void func_80017614(void);
 void func_80017AE0(void);
+void func_80024254(void);
 void func_800243E8(void);
 void func_800246B0(void);
 void func_80028EF4(void);
@@ -67,6 +68,7 @@ s32 func_80020058(s32 id, s32 arg);
 s32 func_800200EC(s32 id, s32 arg);
 /* Animation step; nonzero when the animation finished. */
 s32 func_80022E44(void *obj);
+s32 func_80022FD8(u16, u16);
 
 /* Random number (main_8001A774): advances the LCG in D_1F800200, returns its upper 16 bits. */
 u16 func_80022570(void);
@@ -80,6 +82,7 @@ s16 func_800229CC(s16 a, s16 b);
 s32 func_8002331C(SVec2 a, SVec2 b);
 /* main_8004117C */
 s16 func_80043AB0(u8 *a0, s16 a1, s16 a2, s32 a3);
+s16 func_80043D2C(u8 *, s32, s32);
 /* Object spawning (main_8002EBC4): spawn at pos, return the object or NULL. */
 void *func_80030800(s32 a0, s32 a1, void *pos, s32 a3, s32 a4);
 void *func_800307AC(s32 a0, s32 a1, void *pos);

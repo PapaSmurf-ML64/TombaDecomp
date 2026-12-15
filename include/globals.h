@@ -65,6 +65,8 @@ extern s32 D_1F800398[];
 
 extern u8 D_8009C10A;
 extern u8 D_8009C10D, D_8009C18C;
+extern void (*D_8007C59C[])(Obj *);
+extern u8 D_8009C11D;
 extern u8 D_8009C113, D_8009C114, D_8009C120, D_8009C25F;
 extern u8 D_8009C13D, D_8009C3E9, D_8009C442;
 extern u8 D_8009C155;
