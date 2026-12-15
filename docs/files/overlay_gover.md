@@ -22,13 +22,13 @@ func_800E7CDC (mode 0) and func_800E7E68 (mode 1).
 ## Functions
 | func | status | notes |
 |---|---|---|
-| func_800E73A4 | matched | camera setup |
-| func_800E74F4 | matched | lighting setup |
-| func_800E7658 | matched | letter hop toward slot |
-| func_800E7764 | matched | Initialize a letter, then run the six movement and lighting phases. |
-| func_800E7B00 | matched | draw 8 letters |
-| func_800E7CDC | matched | initialize and update letters in mode 0 |
-| func_800E7E68 | matched | initialize and update letters in mode 1 |
+| func_800E73A4 | matched | camera setup. Proposed name: `gover_InitCamera`. |
+| func_800E74F4 | matched | lighting setup. Proposed name: `gover_InitLighting`. |
+| func_800E7658 | matched | letter hop toward slot. Proposed name: `gover_LetterHop`. |
+| func_800E7764 | matched | Initialize a letter, then run the six movement and lighting phases. Proposed name: `gover_LetterUpdate`. |
+| func_800E7B00 | matched | draw 8 letters. Proposed name: `gover_DrawLetters`. |
+| func_800E7CDC | matched | initialize and update letters in mode 0. Proposed name: `gover_Mode0`. |
+| func_800E7E68 | matched | initialize and update letters in mode 1. Proposed name: `gover_Mode1`. |
 
 ## Matching notes
 - In both entries, loading the model table pointer and then incrementing it to skip the count keeps it in one register. Separate loop counters keep the setup counter out of a saved register.

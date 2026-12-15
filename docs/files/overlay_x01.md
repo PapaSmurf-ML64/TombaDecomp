@@ -7,7 +7,7 @@ Area overlay. Its own code is in `src/overlays/x01/x01.c`; the code shared by al
 | Function | What it does |
 |---|---|
 | `func_80125EF4` | Set the contact reaction or copy the script mode to the affected object. |
-| `func_8012154C` | Position the object at its rotated offset from the reference object. |
+| `func_8012154C` | Position the object at its rotated offset from the reference object. Proposed name: `x01_PlaceAtRotatedOffset`. |
 | `func_80119878` | Update the primary object and its linked part, then draw the part if needed. |
 | `func_8012523C` | Reset script control on contact and advance the affected object on a hit. |
 | `func_80124E1C` | Record the reaction strength and choose the affected object’s facing. |
@@ -26,7 +26,7 @@ Area overlay. Its own code is in `src/overlays/x01/x01.c`; the code shared by al
 | `func_8013A670` | Set the object state to 3. |
 | `func_8013A83C` | Test whether the progress flag is below 0xFF. |
 | `func_8013ACB0` | Set the object state to 3. |
-| `func_8011C5B4` | Negate the selected table angle and wrap it to 12 bits. |
+| `func_8011C5B4` | Negate the selected table angle and wrap it to 12 bits. Proposed name: `x01_NegateTableAngle`. |
 | `func_8012370C` | Store whether the object-pair check succeeded in byte 0x6A. |
 | `func_801252F4` | Run the hit reaction when the object-pair check succeeds. |
 | `func_80123390` | Set the first object’s state and the second object’s flag when the pair check succeeds. |
@@ -34,23 +34,23 @@ Area overlay. Its own code is in `src/overlays/x01/x01.c`; the code shared by al
 | `func_80124C74` | Run the hit reaction on a successful check when the second subtype is zero. |
 | `func_80125FFC` | Copy the contact byte on collision result 2 when the first object’s flag is set. |
 | `func_8012629C` | Record the collision offset and mark the nonzero-subtype object on contact. |
-| `func_801170C0` | Position the object relative to its parent. |
+| `func_801170C0` | Position the object relative to its parent. Proposed name: `x01_PlaceRelativeToParent`. |
 | `func_8011EDF8` | Dispatch substates 1 and 2 while the object flag is set. |
 | `func_8011710C` | Set the object’s two pairs of bounds. |
-| `func_80118534` | Spawn a type 0x1F object and start its lifetime timer. |
-| `func_801186AC` | Spawn a type 0x2D object with the supplied subtype and position. |
+| `func_80118534` | Spawn a type 0x1F object and start its lifetime timer. Proposed name: `x01_SpawnType1F`. |
+| `func_801186AC` | Spawn a type 0x2D object with the supplied subtype and position. Proposed name: `x01_SpawnType2D`. |
 | `func_801235F8` | Set the second object's hit state and facing after the collision check. |
 | `func_80123680` | Set the hit state and start the subtype-zero message when applicable. |
 | `func_80123748` | Start the marked hit reaction when the first object is ready. |
 | `func_8012738C` | Advance both objects and play a sound on the eligible overlap. |
 | `func_8012631C` | Record contact with a subtype-zero object and copy the facing as bit 1. |
-| `func_80135DE4` | Occasionally play the area sound, with volume based on player height. |
+| `func_80135DE4` | Occasionally play the area sound, with volume based on player height. Proposed name: `x01_AmbientSound`. |
 | `func_8011F82C` | Check player overlap while the event is active and the player can interact. |
 | `func_80118A30` | Initialize a type-0x3D object and start its selected animation. |
 | `func_801261C4` | Record the contact and relative offsets for a subtype-six object. |
 | `func_801185B8` | Initialize the scaled sprite and advance when its animation finishes. |
 | `func_8011B5C4` | Set subtype bounds, update the object, or release it. |
-| `func_8011702C` | Reset vertical speed or apply upward acceleration up to the speed limit. |
+| `func_8011702C` | Reset vertical speed or apply upward acceleration up to the speed limit. Proposed name: `x01_AccelerateUp`. |
 | `func_8013952C` | Enable the area event when the player is in range and presses the required input. |
 | `func_801319D0` | Attempt seven indexed spawns, consuming an offset pair on each successful allocation. |
 | `func_80137F84` | Initialize the sprite and advance its state when the animation ends. |
@@ -68,7 +68,7 @@ Area overlay. Its own code is in `src/overlays/x01/x01.c`; the code shared by al
 | `func_801367F8` | Spawn a type 0x17 object in state 2 and copy the player facing bit. |
 | `func_80138DB8` | Spawn a type 0x16 target for the first input trigger. |
 | `func_80139410` | Attempt two spawns and link the second object to the first. |
-| `func_80123188` | Spawn item 19 with the supplied position, variant and X velocity. |
+| `func_80123188` | Spawn item 19 with the supplied position, variant and X velocity. Proposed name: `x01_SpawnItem19`. |
 | `func_8012AFBC` | Check the facing flag and probe at the rotated 16-unit offset. |
 | `func_80130C3C` | Initialize the bounds, model and animation, then update or release the object. |
 | `func_80131C9C` | Adjust the angle when byte 0x69 is set, otherwise run the collision probes. |

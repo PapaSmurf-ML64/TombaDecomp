@@ -6,9 +6,9 @@ Area overlay. Its own code is in `src/overlays/x10/x10.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
-| `func_8011AFCC` | Position the object at its rotated offset from the reference object. |
+| `func_8011AFCC` | Position the object at its rotated offset from the reference object. Proposed name: `x10_PlaceAtRotatedOffset`. |
 | `func_8012E200` | Spawn the configured child and advance the spawner. |
-| `func_8012DBE8` | Reset the vertical position and camera offsets for the area entrance. |
+| `func_8012DBE8` | Reset the vertical position and camera offsets for the area entrance. Proposed name: `x10_ResetEntrance`. |
 | `func_8012BE70` | Start the first contact sequence and reset after its child finishes. |
 | `func_8012C008` | Start the second contact sequence and reset after its child finishes. |
 | `func_801234AC` | Adjust horizontal speed by subtype and motion flags. |
@@ -18,7 +18,7 @@ Area overlay. Its own code is in `src/overlays/x10/x10.c`; the code shared by al
 | `func_80115E38` | Run the object update. |
 | `func_801173FC` | Return immediately. |
 | `func_80119528` | Return immediately. |
-| `func_80119530` | Position the object relative to its parent. |
+| `func_80119530` | Position the object relative to its parent. Proposed name: `x10_PlaceRelativeToParent`. |
 | `func_8011D208` | Set the event flag when the object-pair check succeeds. |
 | `func_8011D23C` | Run the object-pair handler. |
 | `func_801203D4` | Clear the scratch counter when the object-pair check succeeds. |

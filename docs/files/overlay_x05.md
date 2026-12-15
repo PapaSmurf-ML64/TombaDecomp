@@ -6,7 +6,7 @@ Area overlay. Its own code is in `src/overlays/x05/x05.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
-| `func_80115234` | Dispatch the area update and advance at the camera threshold. |
+| `func_80115234` | Dispatch the area update and advance at the camera threshold. Proposed name: `x05_AreaUpdate`. |
 | `func_80115330` | Initialize the subtype animation and update its position relative to the camera. |
 | `func_801154F8` | Initialize the object at a progress count of six or more, then animate it. |
 | `func_80115604` | Choose a contact helper and run the follow-up animation or release the player. |
@@ -17,7 +17,7 @@ Area overlay. Its own code is in `src/overlays/x05/x05.c`; the code shared by al
 | `func_80116048` | Run helper `0x62` and conditionally play a cue on completion. |
 | `func_801161C8` | Dispatch the interaction handler by mode, inlining the helper for mode 3. |
 | `func_801163A0` | Load subtype configuration and start the selected animation. |
-| `func_801164F4` | Dispatch object initialization, animation, state advance and removal. |
+| `func_801164F4` | Dispatch object initialization, animation, state advance and removal. Proposed name: `x05_ObjLifecycle`. |
 | `func_8011659C` | Spawn a record list and two additional contact objects. |
 | `func_80116968` | Return immediately. |
 | `func_80116970` | Set the object's state to 3. |

@@ -78,8 +78,8 @@ From the source comments; not yet described in the sections above.
 |---|---|
 | `func_800EA35C` | Probably: in stage 1 areas 0-1 (unless flag D_8009C62B&1), spawn a type-0xC/2 object at (x, y, z) for 8 frames. |
 | `func_800EA5FC` | Probably: simple sub-type driven actor (0x3): type 1/2 fire event 0xE (arg 4/0) once, then wait for the animation (func_80022A50) before setting 0x4 = 2. |
-| `func_800ED5BC` | Probably: stage-dependent hook (stage 0 / stage 9). |
-| `func_800ED734` | Probably: reset HUD block counters/markers and the object's motion state. |
+| `func_800ED5BC` | Probably: stage-dependent hook (stage 0 / stage 9). Proposed name: `common_StageHook`. |
+| `func_800ED734` | Probably: reset HUD block counters/markers and the object's motion state. Proposed name: `common_ResetHudAndMotion`. |
 | `func_800ED840` | Probably: set 0x8C from one of two per-index byte tables, chosen by flag. |
 | `func_800ED8C0` | Probably: play sound 0x1C, start animation D_80010DB0, reset and enter sub-state 5. |
 | `func_800ED928` | Probably: advance angle 0xB6 by HUD 0xE and toggle HUD byte 8 when crossing quadrant ranges. |
@@ -91,11 +91,11 @@ From the source comments; not yet described in the sections above.
 | `func_800EE1F0` | Probably: like func_800EE1A0 (hand control to D_800A547C), then clear more state; sets 0xC7. |
 | `func_800EE4B0` | Probably: play sound 0x1C, clear HUD byte 8 and the object's state bytes. |
 | `func_800EE6E8` | Probably: release a held/grab state (sound 0x1C, clear grab fields) when flag 0x69 is set, or when the held object (D_8009E454, type 0x14) reports contact. |
-| `func_800EE7F0` | Probably: keep facing bit of 0x2E, then set it from pad input D_8009C9D8 (0x20 / 0x80). |
+| `func_800EE7F0` | Probably: keep facing bit of 0x2E, then set it from pad input D_8009C9D8 (0x20 / 0x80). Proposed name: `common_SetFacingFromPad`. |
 | `func_800EE844` | Probably: func_800EE7F0 plus flags 8 (pad 0x10) and 4 (pad 0x40). |
 | `func_800EE8E8` | Probably: like func_800EEA38 but derives 0x2E from up/left/right input and the old facing bit. |
 | `func_800EE98C` | Probably: variant of func_800EE8E8 (directional flags from pad input and facing). |
-| `func_800EEA38` | Probably: compute 0x2E direction flags from pad input D_8009C9D8 and current facing. |
+| `func_800EEA38` | Probably: compute 0x2E direction flags from pad input D_8009C9D8 and current facing. Proposed name: `common_DirFlagsFromPad`. |
 | `func_800EF7B0` | Probably: if flag 0x69 set nudge y down 2 px, then call func_800431CC(o, 0, 0). |
 | `func_800F1D3C` | Probably: flag HUD byte 8, stop vertical motion, 10-frame heading state, sub-state 3. |
 | `func_800F2940` | Probably: play sound 0x1C, reset; if flag 0xBE&0x20, play sound 0x3E and spawn two effects at the object. |
@@ -104,12 +104,12 @@ From the source comments; not yet described in the sections above.
 | `func_800F36AC` | Probably: play sound 0x1C, reset, then state 0x1F/1 if flag 0xBE&0x20 else 1/0. |
 | `func_800F4374` | Probably: start a fade, play sound 3 with arg, copy a byte of D_8009E454 into the HUD block. |
 | `func_800F60E0` | Probably: enter a 10-frame heading state, stop all motion, and step x 14 px in the facing direction. |
-| `func_800F6298` | Probably: place the actor on a circle around its origin (0x30/0x34 + 0xB8/0xBA) at angle `a` (mirrored when facing left), radius from the HUD block byte 1. |
+| `func_800F6298` | Probably: place the actor on a circle around its origin (0x30/0x34 + 0xB8/0xBA) at angle `a` (mirrored when facing left), radius from the HUD block byte 1. Proposed name: `common_PlaceOnCircle`. |
 | `func_800F6D98` | Probably: play sound 0x1C, start animation D_80010DB0, set 0x8C from index table, next sub-state. |
 | `func_800F738C` | Probably: play sound 0x1C, start animation D_80010DB0, set 0x8C from index table, sub-state 5. |
 | `func_800F79C0` | Probably: play sound 0x1C, start animation D_80010E00, set 0x8C from index table, next sub-state. |
 | `func_800FA6D0` | Probably: set HUD animation 0x31; animation frame from 0x84 when 0xB4 > 0x28, else 15. |
-| `func_800FB464` | Probably: when the counter 0x98 changes, mirror it to the HUD/game state; at <= 0 trigger game over. |
+| `func_800FB464` | Probably: when the counter 0x98 changes, mirror it to the HUD/game state; at <= 0 trigger game over. Proposed name: `common_SyncHealthOrGameOver`. |
 | `func_800FDBEC` | Probably: (re)activate the object in a 10-frame heading state, state 1/2/3/0. |
 | `func_800FDC58` | Probably: apply wind drift, update 0x1 from frame parity unless HUD busy, then apply velocity. |
 | `func_80100BCC` | Probably: reset state, start animation D_800108A8, invalidate HUD ids, set first-time flag D_8009C617, next sub-state. |
@@ -117,7 +117,7 @@ From the source comments; not yet described in the sections above.
 | `func_80101DAC` | Probably: set animation 0xD, spawn effect 2 at the object; current object (if type 2) to sub-state 2. |
 | `func_80102204` | Probably: put the current object D_8009C650 on top of this one (copy facing and x, y + 0xBA). |
 | `func_80102AC4` | Probably: stop/reset motion, set 0x8C from the index table and copy it to the current object. |
-| `func_8010300C` | Probably: attach to the current object D_8009C650: copy its x, sit 0x70 above it, copy 0x8C. |
+| `func_8010300C` | Probably: attach to the current object D_8009C650: copy its x, sit 0x70 above it, copy 0x8C. Proposed name: `common_AttachAboveCurrentObj`. |
 | `func_80103390` | Probably: like func_80102204 with effect 2 spawned; carried object sits 0x70 above. |
 | `func_80103744` | Probably: play sound 9, set animation 0xD, spawn effect 2 at the object, advance sub-state. |
 | `func_80103D10` | Probably: reset actor state fields; 0x8C from the D_80114638 index table. |
@@ -136,18 +136,18 @@ From the source comments; not yet described in the sections above.
 | `func_8010D094` | Probably: call func_800EDDDC(o, 0x44, 0) and switch to state 0x3E. |
 | `func_8010D934` | Probably: accelerate 0x7E downward (clamped at -0x800); sub-state 2 when 0xCC == 3. |
 | `func_8010D978` | Probably: init 10-frame state (heading by facing), state 2 / sub-state 3. |
-| `func_8011023C` | Probably: accelerate the 0xB2 speed towards the facing direction (0xBE bit0), with stronger steps when reversing and clamped to +-0x500. |
+| `func_8011023C` | Probably: accelerate the 0xB2 speed towards the facing direction (0xBE bit0), with stronger steps when reversing and clamped to +-0x500. Proposed name: `common_AccelerateTowardFacing`. |
 | `func_80110BD0` | Probably: per-subtype update, then count down lifetime 0x22 (deactivate-ish flag at 0) and refresh it on hit (0x6A). |
 | `func_80110E30` | Probably: stage-dependent hook (stages 0 / 4 / 10). |
-| `func_80111870` | Probably: falling debris: accelerate down (max 0x400) until func_800436CC hits ground, then flag and advance. |
-| `func_80111BB4` | Clear state, y velocity and 0x84-0x8C. |
+| `func_80111870` | Probably: falling debris: accelerate down (max 0x400) until func_800436CC hits ground, then flag and advance. Proposed name: `common_DebrisFall`. |
+| `func_80111BB4` | Clear state, y velocity and 0x84-0x8C. Proposed name: `common_ClearStateAndVelY`. |
 | `func_80111BCC` | Set state 2, clear y velocity and 0x84-0x8C. |
 | `func_80111BE8` | Probably: init a child object from its parent (0x90): state 2, copy parent x/y into 0xB4/0xB6. |
-| `func_80111C48` | Thin wrapper around func_80022E44. |
+| `func_80111C48` | Thin wrapper around func_80022E44. Proposed name: `common_AnimUpdate`. |
 | `func_80111C68` | Probably: rise 4 px per frame until func_800436CC reports ground; then take angle from D_1F80027E. |
 | `func_80111F30` | Probably: call func_80116814 unless in area 0x21 with BCA2 == 1. |
 | `func_80112AA4` | Probably: select animation 0x74 from the per-type table and start it with 0x76. |
-| `func_80112AEC` | Thin wrapper around func_80022A50 (animation step). |
+| `func_80112AEC` | Thin wrapper around func_80022A50 (animation step). Proposed name: `common_AnimTick`. |
 | `func_80112B0C` | Probably: stop, then sink 4 px/frame snapping to ground for 0x20 frames, then reset state. |
 | `func_80113BE0` | Probably: area-dependent dispatch (D_8009BCA0.unk28 == 1). |
 | `func_80113D58` | Probably: area-dependent dispatch (D_8009BCA0.unk28 == 3). |

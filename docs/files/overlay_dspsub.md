@@ -6,15 +6,15 @@ layout as dspsub3, see `D3Ctx`).
 ## Functions
 | func | status | notes |
 |---|---|---|
-| func_800E7B1C | nonmatching | Restore indexed or fallback player settings. |
+| func_800E7B1C | nonmatching | Restore indexed or fallback player settings. Proposed name: `dspsub_RestorePlayerSettings`. |
 | func_800E7C34 | nonmatching | Restore the counter pairs and player settings. |
-| func_800E8E10 | matched | Draw enabled entries in two columns. |
-| func_800E9004 | matched | Draw up to eight digits and the translucent sprite parts. |
-| func_800EA228 | matched | Draw the current and total page numbers along with fixed icons. |
-| func_800EA448 | matched | Draw a slot icon and the hundreds and tens of its completion percentage. |
-| func_800EB648 | matched | Load the menu image, install the data tables and reset the cursor context. |
+| func_800E8E10 | matched | Draw enabled entries in two columns. Proposed name: `dspsub_DrawMenuEntries`. |
+| func_800E9004 | matched | Draw up to eight digits and the translucent sprite parts. Proposed name: `dspsub_DrawDigits`. |
+| func_800EA228 | matched | Draw the current and total page numbers along with fixed icons. Proposed name: `dspsub_DrawPageNumbers`. |
+| func_800EA448 | matched | Draw a slot icon and the hundreds and tens of its completion percentage. Proposed name: `dspsub_DrawSlotPercent`. |
+| func_800EB648 | matched | Load the menu image, install the data tables and reset the cursor context. Proposed name: `dspsub_MenuInit`. |
 | func_800EB72C | matched | Move the cursor to the row selected by the current column. |
-| func_800EBCE0 | matched | Navigate a list using the global count. |
+| func_800EBCE0 | matched | Navigate a list using the global count. Proposed name: `dspsub_ListNavigate`. |
 | func_800EBE68 | matched | Navigate a list using the supplied count. |
 | func_800EBFC8 | matched | Navigate the progress list in full pages. |
 | func_800ECF9C | matched | Reserve a menu text list and resolve its first command. |
@@ -22,9 +22,9 @@ layout as dspsub3, see `D3Ctx`).
 | func_800ED698 | matched | Create menu objects from the eight placement lists whose corresponding flags are zero. |
 | func_800ED7CC | matched | Move the menu position with a modifier or return the pressed direction. |
 | func_800EEE28 | matched | Scan all 256 entries and return the last qualifying index plus one, with a minimum of 1. |
-| func_800EFA10 | matched | Draw an 8-by-8 textured square centered at the packed position. |
-| func_800EFEEC | matched | Select the message for the stage and mode, then open the text window. |
-| func_800EFFF8 | matched | Select the indexed message and open its text window. |
+| func_800EFA10 | matched | Draw an 8-by-8 textured square centered at the packed position. Proposed name: `dspsub_DrawSquare8`. |
+| func_800EFEEC | matched | Select the message for the stage and mode, then open the text window. Proposed name: `dspsub_OpenStageMessage`. |
+| func_800EFFF8 | matched | Select the indexed message and open its text window. Proposed name: `dspsub_OpenIndexedMessage`. |
 | others | asm | not attempted |
 
 ## Paged lists

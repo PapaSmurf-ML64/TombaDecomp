@@ -24,8 +24,8 @@ row width D_800A39D8.
 | func_800ED30C | matched | Start the animation and process the object’s progress trigger. |
 | func_800E76F8 | matched | Start the special animation in substate zero and advance active animations. |
 | func_800E7780 | matched | Set up the sprite and update its animation by substate. |
-| func_800EB978 | matched | Push the object outside its eight-pixel cell and report the adjusted coordinates. |
-| func_800EBD5C | matched | map cell flag check |
+| func_800EB978 | matched | Push the object outside its eight-pixel cell and report the adjusted coordinates. Proposed name: `info_PushOutOfCell`. |
+| func_800EBD5C | matched | map cell flag check. Proposed name: `info_MapCellFlag`. |
 | func_800EBDD8 | matched | start stored animation |
 | func_800EBE28 | matched | animate wrapper |
 | func_800EBE48 | matched | animate + func_800EBAA8 |
@@ -37,7 +37,7 @@ row width D_800A39D8.
 | func_800EC9CC | matched | Load subtype attributes, start its animation and update the object. |
 | func_800ECC64 | matched | follow parent |
 | func_800ED068 | matched | Dispatch subtype setup, update and release. |
-| func_800ED1D4 | matched | spawn type 0x19 child |
+| func_800ED1D4 | matched | spawn type 0x19 child. Proposed name: `info_SpawnChild19`. |
 | func_800ED298 | matched | spawn type 0x19 sub-type 3 |
 | func_800ED488 | matched | Set flags from player coordinates, update the child and record contact. |
 | func_800ED6DC | matched | Initialize the interaction and resume the saved progress step. |
@@ -91,13 +91,13 @@ From the source comments; not yet described in the sections above.
 
 | Function | What it does |
 |---|---|
-| `func_800EA694` | Map screen setup (same as info2 func_800EBD48): map header, 16 KB of cell flags, texture pages and CLUT. |
-| `func_800EB450` | Map screen task (same as info2 func_800ECB64). |
+| `func_800EA694` | Map screen setup (same as info2 func_800EBD48): map header, 16 KB of cell flags, texture pages and CLUT. Proposed name: `info_MapLoad`. |
+| `func_800EB450` | Map screen task (same as info2 func_800ECB64). Proposed name: `info_MapTask`. |
 | `func_800EBF30` | Sub-state: move along direction unk2E (in 1/1024 turns, speed unk7C) unless the target direction byte unk69 says to stop, track the map cell, and count down the timer. |
 | `func_800EC1F4` | Sub-state: move along direction unk2E (in 1/1024 turns, speed unk7C) unless the target direction byte unk69 says to stop, track the map cell, and count down the timer. (Identical to func_800EBF30.) |
 | `func_800ECB2C` | Object init from box/type table D_800EDB28 with its first animation. |
-| `func_800EB804` | Refresh area bounds and check the player against qualifying active objects. |
-| `func_800E8384` | Update controller-driven movement and consume the contact state. |
+| `func_800EB804` | Refresh area bounds and check the player against qualifying active objects. Proposed name: `info_CheckPlayerContacts`. |
+| `func_800E8384` | Update controller-driven movement and consume the contact state. Proposed name: `info_PadMove`. |
 
 ## Area bounds and contact pass
 

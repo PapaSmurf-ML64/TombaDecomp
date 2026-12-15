@@ -20,7 +20,7 @@ Area overlay. Its own code is in `src/overlays/x00/x00.c`; the code shared by al
 | `func_80124D6C` | On a hit, copy facing and frame information to the affected object. |
 | `func_80125D14` | Record contact and set the linked object’s reaction and facing. |
 | `func_80125C84` | Record a contact and set up the linked object’s facing and trigger. |
-| `func_8011C554` | Move the flags value one step toward 0x80. |
+| `func_8011C554` | Move the flags value one step toward 0x80. Proposed name: `x00_FlagsStepTo80`. |
 | `func_8011C580` | Increase the flags value unless it is already 0x8F. |
 | `func_8011C5A0` | Move the flags value one step toward 0x87. |
 | `func_8011C5CC` | Move the flags value one step toward 0x83. |
@@ -34,7 +34,7 @@ Area overlay. Its own code is in `src/overlays/x00/x00.c`; the code shared by al
 | `func_8012E6B0` | Copy the parent’s low rotation byte into the object. |
 | `func_8012F1C8` | Copy the parent’s low rotation byte into the object. |
 | `func_80131EF4` | Return immediately. |
-| `func_80135708` | Test whether the player reached the position threshold. |
+| `func_80135708` | Test whether the player reached the position threshold. Proposed name: `x00_PlayerReachedThreshold`. |
 | `func_80135DD0` | Set the object state to 3. |
 | `func_801366B0` | Set the object state to 3. |
 | `func_8013728C` | Set the object state to 3. |
@@ -45,7 +45,7 @@ Area overlay. Its own code is in `src/overlays/x00/x00.c`; the code shared by al
 | `func_80124F60` | Activate the second object on overlap unless the first has type 8. |
 | `func_80125FA4` | Clear the scratch counter on a successful check when the second object has no child. |
 | `func_80126048` | Clear the scratch counter on a successful check when the second object has no child. |
-| `func_801188D4` | Spawn a type 8 object at the supplied integer coordinates. |
+| `func_801188D4` | Spawn a type 8 object at the supplied integer coordinates. Proposed name: `x00_SpawnType8`. |
 | `func_8012E6C4` | Update the object and its two distinct child parts when its subtype is zero. |
 | `func_8012E4F8` | Update the subtype-zero object and propagate its substate to both child parts. |
 | `func_8012EE80` | Update the subtype-zero object and propagate its substate to both child parts. |
@@ -54,15 +54,15 @@ Area overlay. Its own code is in `src/overlays/x00/x00.c`; the code shared by al
 | `func_80120E30` | Enter state 2 on the six objects referenced by the controller. |
 | `func_80121CD4` | Set the timer when the area and progress conditions hold. |
 | `func_801262AC` | On overlap, update the linked objects and trigger the second object’s state. |
-| `func_80120DAC` | Spawn a type 0x44 object with the specified variant and coordinates. |
+| `func_80120DAC` | Spawn a type 0x44 object with the specified variant and coordinates. Proposed name: `x00_SpawnType44`. |
 | `func_80124280` | Select the second object’s facing from the contact result. |
-| `func_8012298C` | Spawn a type-7 effect at the supplied position and inherit its parent’s timer. |
+| `func_8012298C` | Spawn a type-7 effect at the supplied position and inherit its parent’s timer. Proposed name: `x00_SpawnEffect7`. |
 | `func_80123D24` | Mark contact with an overlapping subtype-one object. |
 | `func_80124CC8` | Run the contact reaction and update facing for eligible object types. |
 | `func_801254DC` | Update the collision flags and start an effect on an eligible hit. |
 | `func_801259DC` | Record the side of contact when the two collision boxes overlap. |
 | `func_8011AB40` | Initialize the sprite when its event flag permits, update it, or release it. |
-| `func_80126A64` | Pick a random entry from a table based on distance from the camera. |
+| `func_80126A64` | Pick a random entry from a table based on distance from the camera. Proposed name: `x00_RandomByCameraDist`. |
 | `func_8012FAE4` | Choose the next action when the animation timer expires, with an override when the player is in range. |
 | `func_80124B38` | Set the contact reaction according to the object mode and hit result. |
 | `func_8012D040` | Initialize the vertical motion and advance it until the collision check succeeds. |

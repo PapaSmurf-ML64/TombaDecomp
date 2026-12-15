@@ -6,7 +6,7 @@ Area overlay. Its own code is in `src/overlays/x02/x02.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
-| `func_801156A8` | Run the area callback and check player or camera coordinates for exits in areas 1, 2, 4 and 5. |
+| `func_801156A8` | Run the area callback and check player or camera coordinates for exits in areas 1, 2, 4 and 5. Proposed name: `x02_AreaExits`. |
 | `func_80115B0C` | Set the sprite palette and layer by subtype and update its position relative to the camera. |
 | `func_80115C78` | Select a subtype animation and frame, setting the layer for subtype 1. |
 | `func_80116804` | Start the timed transition, increase scale, activate two linked objects and set the completion flag. |
@@ -17,7 +17,7 @@ Area overlay. Its own code is in `src/overlays/x02/x02.c`; the code shared by al
 | `func_80116994` | Start the area transition on contact and advance its timed phases. |
 | `func_80116C44` | Initialize the transition objects, run the parent transition and move the children using the parent’s scale. |
 | `func_801170C0` | Select interaction 6 or 11 by progress, then conditionally trigger event 0xA0. |
-| `func_80117378` | Choose interaction 0, 1 or 2 at random and restore player control when the interaction finishes. |
+| `func_80117378` | Choose interaction 0, 1 or 2 at random and restore player control when the interaction finishes. Proposed name: `x02_RandomInteraction`. |
 | `func_8011703C` | Change the animation and starting frame when needed. |
 | `func_80118340` | Start the subtype animation and advance once the event flag changes. |
 | `func_801183D8` | Wait for the timer, then move vertically and signal the linked object. |
@@ -27,7 +27,7 @@ Area overlay. Its own code is in `src/overlays/x02/x02.c`; the code shared by al
 | `func_80118C64` | Manage the progress object through spawning, updating, and removal. |
 | `func_8011B944` | Set the object's state to 3. |
 | `func_8011B950` | Dispatch initialization, update, state advance and release. |
-| `func_80119268` | Spawn a type 0x31 object and offset its position using the frame counter. |
+| `func_80119268` | Spawn a type 0x31 object and offset its position using the frame counter. Proposed name: `x02_SpawnType31`. |
 | `func_801184C8` | Advance the object through event flags, animation, and vertical motion. |
 
 All other functions in this file are still `INCLUDE_ASM`.

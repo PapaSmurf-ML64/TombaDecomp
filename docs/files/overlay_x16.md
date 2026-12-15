@@ -6,9 +6,9 @@ Area overlay. Its own code is in `src/overlays/x16/x16.c` and `src/overlays/x16/
 
 | Function | What it does |
 |---|---|
-| `func_801152D8` | Dispatch exits for six areas and run a timed camera movement on the first crossing in areas 1 and 4. |
+| `func_801152D8` | Dispatch exits for six areas and run a timed camera movement on the first crossing in areas 1 and 4. Proposed name: `x16_AreaExits`. |
 | `func_80115620` | Initialize the subtype animation and update camera-relative coordinates. Subtype 2 waits for D_8009C16D to reach 0xFF. |
-| `func_8011585C` | Check whether the player overlaps the object. |
+| `func_8011585C` | Check whether the player overlaps the object. Proposed name: `x16_PlayerOverlaps`. |
 | `func_80115970` | Run a timed transition and activate two linked objects. |
 | `func_80115B00` | Handle contact and start the transition to stage 14, area 2. |
 | `func_80115DB0` | Initialize the linked parts, update their positions and dispatch transitions. |
@@ -16,11 +16,11 @@ Area overlay. Its own code is in `src/overlays/x16/x16.c` and `src/overlays/x16/
 | `func_801161B0` | Set the player mode or adjust the player coordinate by one. |
 | `func_80116240` | Set the object's state to 3. |
 | `func_8011624C` | Advance, update or release the object. |
-| `func_801162D8` | Spawn objects from the first list when `D_8009C155` equals 255. |
+| `func_801162D8` | Spawn objects from the first list when `D_8009C155` equals 255. Proposed name: `x16_SpawnList1`. |
 | `func_801164CC` | Return immediately. |
 | `func_801164D4` | Set the object's state to 3. |
 | `func_801164E0` | Initialize, advance or release the object. |
-| `func_80116578` | Spawn objects from the second list. |
+| `func_80116578` | Spawn objects from the second list. Proposed name: `x16_SpawnList2`. |
 | `func_80116744` | Return immediately. |
 | `func_8011674C` | Set the object's state to 3. |
 | `func_80116758` | Initialize, advance or release the object. |

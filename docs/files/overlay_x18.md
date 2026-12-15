@@ -6,10 +6,10 @@ Area overlay. Its own code is in `src/overlays/x18/x18.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
-| `func_80115628` | Run the current callback and select exits in areas 1 and 2 from player coordinates and progress. |
+| `func_80115628` | Run the current callback and select exits in areas 1 and 2 from player coordinates and progress. Proposed name: `x18_AreaExits`. |
 | `func_801158CC` | Resolve the second table offset in area 1. |
 | `func_801158F8` | Initialize a sprite and subtract camera offsets from its saved position each frame. |
-| `func_801164FC` | Spawn objects from a list of 28-byte records and assign the parent to type 0x32 objects. |
+| `func_801164FC` | Spawn objects from a list of 28-byte records and assign the parent to type 0x32 objects. Proposed name: `x18_SpawnList1`. |
 | `func_80116728` | Return immediately. |
 | `func_80115EA8` | Change the animation and starting frame when the animation index changes. |
 | `func_8011629C` | Run the secondary handler while the substate is zero. |
@@ -17,13 +17,13 @@ Area overlay. Its own code is in `src/overlays/x18/x18.c`; the code shared by al
 | `func_80116444` | Dispatch initialization, animation, state advance and removal. |
 | `func_80116730` | Set the object's state to 3. |
 | `func_8011673C` | Initialize the object, advance its state or release it. |
-| `func_801167D4` | Spawn the second list of type-0x32 actors. |
+| `func_801167D4` | Spawn the second list of type-0x32 actors. Proposed name: `x18_SpawnList2`. |
 | `func_80116A9C` | Change the animation using the second table. |
 | `func_801169AC` | Initialize the task and set two progress flags, advance its closing state, or free it. |
 | `func_8011764C` | Run message 5 and restore facing and animation during cleanup. |
 | `func_80119388` | Select an interaction from contact or a pending event. |
 | `func_80119504` | Initialize subtype collision bounds, animation and layer. |
-| `func_80115A40` | Initialize the sprite, then move it horizontally and wrap its position. |
+| `func_80115A40` | Initialize the sprite, then move it horizontally and wrap its position. Proposed name: `x18_ScrollSprite`. |
 | `func_80118824` | Start the interaction and its helper, wait for the helper to finish, then restore the original facing. |
 | `func_80117FD4` | Run the interaction and finish it once the helper or timer completes. |
 | `func_80118264` | Run the interaction and choose the ending delay from the progress flag. |

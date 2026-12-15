@@ -8,16 +8,16 @@ context `D3Ctx`: unk12 column, unk16 row, unk48[] table pointers).
 |---|---|---|
 | func_800EB5A0 | asm | LoadImage + install tables; 28/53 words differ because GCC shares repeated addresses |
 | func_800EB674 | matched | cursor row 3 -> 2 |
-| func_800EB6A8 | matched | Handle directional input for the current cursor row. |
+| func_800EB6A8 | matched | Handle directional input for the current cursor row. Proposed name: `dspsub3_CursorInput`. |
 | func_800E7A74 | asm | Player presets, 45/70 words differ. |
 | func_800E7B8C | asm | Saved menu settings, 31/73 words differ. |
 | func_800EB7DC | matched | Move through eight-entry pages using the global count. |
 | func_800EB964 | matched | Move through eight-entry pages using the supplied count. |
-| func_800E8D68 | matched | Draw enabled menu entries in two columns. |
-| func_800E8F5C | matched | Draw eight digit slots with leading zeros suppressed and submit translucent sprite parts. |
+| func_800E8D68 | matched | Draw enabled menu entries in two columns. Proposed name: `dspsub3_DrawMenuEntries`. |
+| func_800E8F5C | matched | Draw eight digit slots with leading zeros suppressed and submit translucent sprite parts. Proposed name: `dspsub3_DrawDigits`. |
 | func_800E9858 | asm | Count and draw two totals. Loop register allocation differs in 161/195 words. |
-| func_800EA180 | matched | Draw current and total page numbers and fixed icons. |
-| func_800EA3A0 | matched | Draw the slot icon and the hundreds and tens places of a percentage. |
+| func_800EA180 | matched | Draw current and total page numbers and fixed icons. Proposed name: `dspsub3_DrawPageNumbers`. |
+| func_800EA3A0 | matched | Draw the slot icon and the hundreds and tens places of a percentage. Proposed name: `dspsub3_DrawSlotPercent`. |
 | func_800EA54C | asm | Draw frame parts. The layer calculation moves outside the loop, with 73/125 words differing. |
 | others | asm | not attempted |
 

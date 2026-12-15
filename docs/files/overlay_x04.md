@@ -10,7 +10,7 @@ Area overlay. Its own code is in `src/overlays/x04/x04.c`; the code shared by al
 | `func_8011E888` | Record a contact with the target’s facing-side boundary. |
 | `func_8012DCE0` | Spawn the configured child unless progress suppresses it. |
 | `func_8011E6CC` | Select the sound and effect for a successful contact. |
-| `func_8012A638` | Spawn the sprite at the player’s position with the player’s facing. |
+| `func_8012A638` | Spawn the sprite at the player’s position with the player’s facing. Proposed name: `x04_SpawnAtPlayer`. |
 | `func_8011A1EC` | Set the animation and refresh the timer for nonzero subtypes. |
 | `func_8012B208` | Initialize the sprite, update its animation, or release it. |
 | `func_8011BBE0` | Initialize the object, run its update, advance its state, or release it. |
@@ -39,7 +39,7 @@ Area overlay. Its own code is in `src/overlays/x04/x04.c`; the code shared by al
 | `func_8012E910` | Run the object update while substate 5 is zero. |
 | `func_8012E940` | Set the object state to 3. |
 | `func_8012EC84` | Run the object update. |
-| `func_8012672C` | Read the selected progress flag bit. |
+| `func_8012672C` | Read the selected progress flag bit. Proposed name: `x04_GetProgressBit`. |
 | `func_8011E818` | Run the hit reaction and clear the scratch counter when the object-pair check succeeds. |
 | `func_80127370` | Select the animation and starting frame for the object subtype. |
 | `func_80128E14` | Select the animation and starting frame from the second table. |
@@ -68,9 +68,9 @@ Area overlay. Its own code is in `src/overlays/x04/x04.c`; the code shared by al
 | `func_8012F460` | Initialize collision bounds, model and animation from the subtype table. |
 | `func_8012DC00` | Spawn a type-0x32 object when the progress flag is clear and advance the spawner. |
 | `func_80128444` | Select an event substate from progress and contact. |
-| `func_8011CB48` | Advance the timed image sequence and upload its next frame. |
+| `func_8011CB48` | Advance the timed image sequence and upload its next frame. Proposed name: `x04_ImageSequence`. |
 | `func_8011E170` | Select a contact reaction for an overlapping subtype. |
-| `func_8011F28C` | Pick a random entry from a table based on distance from the camera. |
+| `func_8011F28C` | Pick a random entry from a table based on distance from the camera. Proposed name: `x04_RandomByCameraDist`. |
 | `func_8012D6FC` | Select an event substate from the player position and progress flags. |
 | `func_8012DAD8` | Spawn a child when the progress flag is set, then advance the spawner. |
 | `func_801244F8` | Animate the object, spawn a child at its position, and release it. |
@@ -84,7 +84,7 @@ Area overlay. Its own code is in `src/overlays/x04/x04.c`; the code shared by al
 | `func_8012CA38` | Spawn objects and check progress flags for linked children with `unkBA == 1`. |
 | `func_8012CD10` | Spawn the second list when `D_8009C18C` equals 1. |
 | `func_8012CFA4` | Spawn the third list when `D_8009C113` is set and `D_8009C333` is clear. |
-| `func_80126760` | Set the selected progress flag bit. |
+| `func_80126760` | Set the selected progress flag bit. Proposed name: `x04_SetProgressBit`. |
 | `func_80128D4C` | Initialize the actor, run its active substates, advance or release it. |
 | `func_801291C0` | Dispatch by subtype and advance subtype zero when triggered. |
 | `func_80129920` | Advance animation and handle the trigger or active substate. |
