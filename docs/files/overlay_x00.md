@@ -6,6 +6,11 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80116064` | Select area callbacks and update camera, event and exit states. |
+| `func_80117390` | Allocate a display slot, split the value into digits and stagger their animation delays. |
+| `func_80115B68` | Trigger the area-zero event, pan toward two limits and restore the previous camera range. |
+| `func_80116A28` | Append visible model columns. In areas four and five the all-parts path leaves the append range unset. |
+| `func_80116FFC` | Animate six digits and the trailing display element, then release the display slot. |
 | `func_80121330` | Advance the rotation or timer phase selected by the variant. |
 | `func_80122538` | Spawn four objects near the source on frame 0xBD. |
 | `func_80125274` | Reduce the magnitude of values outside the signed 256-unit range on contact. |

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "agentS_obj.h"
 
 /* Adjust the offset by position in area one or by a flag in area five. */
 void func_80115AA8(u8 *obj) {
@@ -16,11 +17,355 @@ void func_80115AA8(u8 *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80115B68);
+extern u8 D_8009C3FD, D_8009BCDD;
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80116064);
+typedef struct {
+    u8 unk0, returning, unk2, callback;
+    u8 unk4, unk5, phase;
+    u8 pad7[0x14 - 7];
+    s32 step;
+    u8 pad18[0x2C - 0x18];
+    s16 low, high;
+    u8 pad30[4];
+    Fix32 *position;
+    u8 pad38[0x40 - 0x38];
+    s16 savedLow, savedHigh;
+    u8 pad44[4];
+    s16 delay;
+    u8 pad4A[0x70 - 0x4A];
+    u8 flags[4];
+} X00Pan;
 
-void func_80116064(Obj *obj);
+static inline void x00_MovePan(X00Pan *pan) {
+    pan->position->w += pan->step;
+    if (pan->step > 0) {
+        if (pan->position->h.i > pan->high) {
+            pan->position->w = pan->high << 16;
+            pan->step = 0;
+        }
+    } else {
+        if (pan->position->h.i < pan->low) {
+            pan->position->w = pan->low << 16;
+            pan->step = 0;
+        }
+    }
+}
+
+/* Trigger the area-zero event and pan out and back in timed phases. */
+void func_80115B68(X00Pan *pan) {
+    Obj *player = &D_800A5398;
+    Obj *child;
+
+    switch (pan->phase) {
+    case 0:
+        func_8002C7D8((u8 *)pan);
+        if (D_8009BCCA != 0) break;
+        if (player->x.h.i >= pan->high) player->x.h.i = pan->high;
+        if (!D_8009BCA0.unk0 && player->x.h.i >= 1182 && player->y.h.i < -231) {
+            D_8009BCCE = 1;
+            pan->phase++;
+            func_8001E220(2, 0, 1);
+            if (!D_8009C3FD) {
+                child = func_80018694();
+                if (child) {
+                    child->unk0 = 1;
+                    child->unk2 = 13;
+                    child->unk3 = 1;
+                    if (!D_8009BC98[3]) {
+                        D_8009BCA7 = 1;
+                        D_8009BCAA = 1;
+                        D_8009C618 = 0;
+                        child->unk1 = 0;
+                    } else {
+                        child->unk1 = 1;
+                    }
+                    D_8009C3FD = 1;
+                }
+            }
+        }
+        break;
+    case 1:
+        func_8002C7D8((u8 *)pan);
+        if (player->x.h.i >= pan->high) player->x.h.i = pan->high;
+        if (!D_8009BCA0.unk0) {
+            if ((D_8009BCEC & 1) && D_8009BC98[0] == 3) {
+                player->unk2E = 0;
+                pan->high = 1326;
+                pan->step = 1 << 16;
+                pan->delay = 0;
+                D_8009BCA7 = 1;
+                D_8009BCAA = 1;
+                func_800205C4();
+                func_80020C00(1);
+                func_8001F158(2);
+                pan->phase++;
+            } else if (player->x.h.i < 1182) {
+                D_8009BCCE = 2;
+                pan->phase--;
+            }
+        }
+        break;
+    case 2:
+        if (pan->delay) {
+            pan->delay--;
+            break;
+        }
+        x00_MovePan(pan);
+        func_8002BB9C((u8 *)pan);
+        if (!pan->step) {
+            if (!pan->returning) {
+                D_8009BC98[0] = 4;
+                pan->phase = 4;
+                pan->high = 1454;
+                pan->step = 2 << 16;
+                pan->delay = 120;
+            } else {
+                D_8009BCA6 = 0;
+                D_8009BCA7 = 0;
+                D_8009BCAA = 0;
+                pan->low = 160;
+                pan->high = pan->savedHigh;
+                pan->phase++;
+            }
+        }
+        break;
+    case 3:
+        pan->callback = 0;
+        pan->phase = 0;
+        break;
+    case 4:
+        if (pan->delay) {
+            if (--pan->delay < 80) x00_MovePan(pan);
+            if (pan->delay == 60) {
+                D_8009BCDD = 3;
+                D_8009BCA4 = 1;
+            }
+        } else {
+            D_8009BCCE = 3;
+            D_8009BC98[0] = 0;
+            D_1F8001C6 = 2;
+            func_80020FAC();
+            pan->phase++;
+            D_1F8001CC = 1;
+            D_1F8001CD = 2;
+            func_80017154(1, D_8001F1C0);
+        }
+        break;
+    case 5:
+        if (!D_1F8001CC) {
+            pan->high = 1326;
+            D_1F8001C6 = 0;
+            /* Scalar stores keep both resets ahead of the phase flags. */
+            *(s32 *)pan->position = 1326 << 16;
+            *(s32 *)((u8 *)pan + 0x14) = 0;
+            D_8009BCDD = 4;
+            D_8009BCA4 = 0;
+            pan->phase = 2;
+            pan->low = 1216;
+            pan->step = -65536;
+            pan->returning = 1;
+            func_8002065C();
+            func_8001E31C(2, 0);
+        }
+        break;
+    }
+}
+
+extern void (*D_80137760[])(X00Pan *);
+extern u8 D_80137804[];
+
+/* Update area callbacks, camera limits and exits for the current phase. */
+void func_80116064(X00Pan *obj) {
+    switch (obj->unk5) {
+    case 0:
+        obj->savedHigh = obj->high;
+        obj->savedLow = obj->low;
+        obj->high = 1200;
+        obj->returning = 0;
+        obj->flags[0] = 0;
+        obj->flags[1] = 0;
+        obj->flags[2] = 0;
+        obj->flags[3] = 0;
+        obj->unk5++;
+        /* fall through */
+    case 1: {
+        u8 *flag = &D_8009C10A;
+
+        if (*flag) {
+            if (func_8002AF44((u8 *)obj) & func_8002B664((u8 *)obj)) {
+                *flag = 0;
+            }
+        } else {
+            obj->callback = 1;
+            obj->unk5++;
+            if (D_8009BCCE == 3 || D_8009C10E == 255) {
+                obj->callback = 0;
+                obj->high = obj->savedHigh;
+            } else if (D_8009BCCE == 1) {
+                D_8009BCCE = 2;
+            }
+        }
+        break;
+    }
+    case 2:
+        if (D_8009BCA2) obj->unk5++;
+        func_8002A798((u8 *)obj);
+        *((u8 *)obj + 0x3C) = 0;
+        func_8002A31C((u8 *)obj);
+        func_8002BB9C((u8 *)obj);
+        break;
+    case 3:
+        obj->unk5 = D_80137804[D_8009BCCA];
+        obj->phase = 0;
+        break;
+    case 4: {
+        u16 *transition;
+
+        D_80137760[obj->callback](obj);
+        transition = &D_8009BCEA;
+        switch (*transition) {
+        case 0:
+        case 1:
+            if (D_8009C173 && D_800A543A == 2 && (u32)((u16)D_1F80016A - 1024) < 24) {
+                func_80029C80(1036);
+                if (D_1F800172 >= 46) {
+                    if (func_80029BD8((u8 *)obj, 2, 2)) {
+                        D_800A5398.unk64 = 1;
+                        obj->unk5 = 8;
+                    }
+                    break;
+                }
+            }
+            if (D_1F80016A >= 1186 && D_1F80016E >= -60) {
+                if (func_80029BD8((u8 *)obj, 2, 0)) {
+                    D_800A5398.unk64 = 1;
+                    obj->unk5 = 8;
+                    obj->phase = 0;
+                }
+            } else if (obj->callback != 1 && D_1F80016A >= 1261 && D_1F80016E < -149) {
+                D_8009BCCA = 1;
+                func_80024254();
+                obj->unk5++;
+                obj->phase = 0;
+            }
+            break;
+        case 2:
+            if (D_8009C128 == 1) func_8001E31C(28, 0);
+            *transition = 0;
+            break;
+        default:
+            D_8009BCEA = 0;
+            break;
+        }
+        break;
+    }
+    case 5:
+        D_8009BCEA = 0;
+        D_80137760[obj->callback](obj);
+        if (D_1F80016A < 1260) {
+            obj->unk5--;
+            obj->phase = 0;
+            D_8009BCCA = 0;
+            func_80024254();
+        } else if (D_1F80016A >= 2630 && D_1F80016E >= -290) {
+            if (func_80029BD8((u8 *)obj, 2, 0)) obj->unk5 = 8;
+        } else if (D_1F80016A >= 2525 && D_1F80016E < -399) {
+            D_8009BCCA = 2;
+            obj->unk5++;
+        } else if (D_8009C355 == 1 && D_1F80016A >= 2360 && D_1F80016E >= -100) {
+            if (func_80029BD8((u8 *)obj, 2, 1)) {
+                D_800A5398.unk64 = 1;
+                obj->unk5 = 8;
+            }
+        }
+        break;
+    case 6:
+        func_8002C7D8((u8 *)obj);
+        if (D_1F80016E < -749) {
+            D_8009BCEA = 2;
+            obj->unk5++;
+        } else if (D_1F80016A < 2524) {
+            D_8009BCCA = 1;
+            func_80024254();
+            obj->unk5--;
+        }
+        break;
+    case 7:
+        func_8002C7D8((u8 *)obj);
+        if (D_1F80016E < -1369 && D_1F800172 == 450 && D_1F80016A < 2188) {
+            if (func_80029BD8((u8 *)obj, 2, 1)) {
+                obj->unk5 = 8;
+                obj->phase = 0;
+            }
+        } else if (D_1F80016E >= -749) {
+            D_8009BCEA = 0;
+            obj->unk5--;
+        }
+        break;
+    case 8:
+        func_8002CFF4((Obj *)obj);
+        break;
+    case 9:
+        D_80137760[obj->callback](obj);
+        if (D_8009BCA0.unk0) break;
+        if (D_1F80016A < 120) {
+            if (func_80029BD8((u8 *)obj, 2, 0)) obj->unk5 = 8;
+        } else if ((u16)(D_1F80016A - 240) < 60) {
+            if (D_1F80016E >= -64 && !D_8009C10C[4]) {
+                D_8009BCA7 = 1;
+                func_80020C00(1);
+                D_8009BCDD = 3;
+                D_8009BCA4 = 0;
+                obj->unk5 = 11;
+            }
+        } else if (D_1F80016A >= 400) {
+            if (func_80029BD8((u8 *)obj, 2, 1)) obj->unk5 = 8;
+        }
+        break;
+    case 10:
+        D_80137760[obj->callback](obj);
+        if (D_1F80016A < 41 && D_1F80016E >= -294) {
+            if (func_80029BD8((u8 *)obj, 2, 0)) {
+                obj->unk5 = 8;
+                obj->phase = 0;
+            }
+        } else if (D_8009C4A7) {
+            if (D_1F80016A >= 884 && D_1F80016E >= -359) {
+                if (func_80029BD8((u8 *)obj, 2, 1)) obj->unk5 = 8;
+            }
+        } else if (D_8009C618 != 3 && D_1F80016A >= 883) {
+            D_800A53D8[1] = 883;
+        }
+        break;
+    case 11:
+        if (D_8009BCDD == 1) {
+            D_8009C10C[4] = 255;
+            D_1F8001C6 = 2;
+            func_80020FAC();
+            obj->unk5++;
+            D_1F8001CC = 1;
+            D_1F8001CD = 4;
+            func_80017154(1, D_8001F1C0);
+        }
+        break;
+    case 12:
+        if (!D_1F8001CC) {
+            D_1F8001C6 = 0;
+            D_8009BCDD = 4;
+            func_8002065C();
+            obj->unk5++;
+        }
+        break;
+    case 13:
+        if (!D_8009BCDD) {
+            D_8009BCA7 = 0;
+            D_8009BCA6 = 0;
+            D_8009BCAA = 0;
+            obj->unk5 = 9;
+        }
+        break;
+    }
+}
 
 /* Choose the area-three path by position or run the default update. */
 void func_801168F4(Obj *obj) {
@@ -43,15 +388,300 @@ void func_801168F4(Obj *obj) {
             break;
         }
     } else {
-        func_80116064(obj);
+        func_80116064((X00Pan *)obj);
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80116A28);
+typedef struct {
+    u8 pad[3];
+    u8 count;
+    void *part[1];
+} X00PartList;
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80116FFC);
+typedef struct {
+    u8 count;
+    u8 pad[3];
+    s32 offsets[1];
+} X00PartFile;
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_80117390);
+/* Append visible model columns for the current area. */
+void func_80116A28(X00PartList *list, X00PartFile *file) {
+    u8 count = file->count;
+    s32 *offsets = file->offsets;
+    s16 start, end, i;
+
+    /* Computing end in each branch keeps the division tails shared. */
+    switch (D_8009BCCA) {
+    case 0:
+        if (D_8009C10A) {
+            start = (D_1F800176 + 140) / 80;
+            end = start + 8;
+        } else if (!D_800A38DC) {
+            start = (D_1F800176 + 100) / 80;
+            end = start + 8;
+        } else {
+            start = (D_1F800176 + func_8002D964() + 100) / 80;
+            end = start + 8;
+        }
+        if (start <= 0) start = 1;
+        if (end >= count) end = count - 1;
+        for (i = start; i <= end; i++) {
+            list->part[list->count] = (u8 *)file + offsets[i];
+            list->count++;
+        }
+        break;
+    case 1:
+        if (D_8009C10A) {
+            start = (D_1F800176 + 60) / 80;
+            end = start + 9;
+        } else if (!D_800A38DC) {
+            start = (D_1F800176 + 60) / 80;
+            end = start + 9;
+        } else {
+            start = (D_1F800176 + func_8002D964() + 60) / 80;
+            end = start + 9;
+        }
+        if (start <= 0) start = 1;
+        if (end >= count) end = count - 1;
+        for (i = start; i <= end; i++) {
+            list->part[list->count] = (u8 *)file + offsets[i];
+            list->count++;
+        }
+        break;
+    case 2:
+        if (!D_800A38DC) {
+            start = (D_1F800176 + 140) / 80;
+            end = start + 8;
+        } else {
+            start = (D_1F800176 + func_8002D964() + 140) / 80;
+            end = start + 8;
+        }
+        if (start <= 0) start = 1;
+        if (end > 41) end = 41;
+        for (i = start; i <= end; i++) {
+            list->part[list->count] = (u8 *)file + offsets[i];
+            list->count++;
+        }
+        start = ((s16)D_1F800186 + 1360) / 80;
+        if (start < 0) start = 0;
+        start += 42;
+        end = start + 7;
+        if (end >= count) end = count - 1;
+        for (i = start; i <= end; i++) {
+            list->part[list->count] = (u8 *)file + offsets[i];
+            list->count++;
+        }
+        break;
+    case 4:
+    case 5:
+        /* The original leaves the append range unset on the all-parts path. */
+        if (D_8009C10A) {
+            for (i = 0; i < count; i++) {
+                list->part[i] = (u8 *)file + offsets[i];
+                list->count++;
+            }
+        } else if (!D_800A38DC) {
+            start = D_1F800176 / 80;
+            end = start + 8;
+        } else {
+            start = (D_1F800176 + func_8002D964()) / 80;
+            end = start + 8;
+        }
+        if (start < 0) start = 0;
+        if (end >= count) end = count - 1;
+        for (i = start; i <= end; i++) {
+            list->part[list->count] = (u8 *)file + offsets[i];
+            list->count++;
+        }
+        break;
+    }
+}
+
+extern s16 D_801377FA[][9];
+extern s16 *D_80137974[];
+
+/* Animate the six digits and the trailing display element, then release the slot. */
+void func_80116FFC(ScoreDisplay *o) {
+    s32 i;
+    ScoreDigit *digit;
+    s16 *motion;
+
+    switch (o->obj.unk4) {
+    case 0:
+        if (--o->obj.unk20 == 0) {
+            o->obj.unk4++;
+        }
+        break;
+    case 1:
+        if (!func_80022E44(o)) {
+            o->obj.unk4++;
+        }
+        for (i = 0; i < 6; i++) {
+            s32 offset = o->display.slot * sizeof(Unk3348);
+            ScoreDigit *column = (ScoreDigit *)D_800A3348 + i;
+            digit = (ScoreDigit *)(offset + (u32)column);
+            switch (digit->active) {
+            case 0:
+            case 6:
+                break;
+            case 2:
+            case 3:
+                if (digit->speedY <= 0) {
+                    digit->accelY = 0;
+                }
+                if (digit->endSpeedY <= 0) {
+                    digit->endAccelY = 0;
+                }
+                /* fall through */
+            case 1:
+            case 4:
+            case 5:
+                digit->y -= digit->speedY;
+                digit->endY -= digit->endSpeedY;
+                digit->speedY += digit->accelY;
+                digit->endSpeedY += digit->endAccelY;
+                if (--digit->delay <= 0) {
+                    motion = D_801377FA[digit->active];
+                    digit->delay = *motion++;
+                    digit->speedY = *motion++;
+                    digit->accelY = *motion++;
+                    digit->endSpeedY = *motion++;
+                    digit->endAccelY = *motion;
+                    digit->active++;
+                }
+                break;
+            }
+        }
+        digit = (ScoreDigit *)&D_800A3348[o->display.slot] + 6;
+        switch (digit->active) {
+        case 0:
+            break;
+        case 1:
+            if (--digit->delay <= 0) {
+                o->display.motion = D_80137974[o->obj.unk3];
+                digit->delay = 18;
+                digit->active++;
+            }
+            break;
+        case 2:
+            motion = o->display.motion;
+            digit->x += motion[0];
+            digit->y += motion[1];
+            digit->endX -= motion[0];
+            digit->endY -= motion[1];
+            o->display.motion = motion + 2;
+            if (--digit->delay <= 0) {
+                digit->delay = 30;
+                digit->active++;
+            }
+            break;
+        case 3:
+            if (--digit->delay <= 0) {
+                o->obj.unk4 = 2;
+            }
+            break;
+        }
+        break;
+    case 2:
+        D_800A3348[o->display.slot].unk0 = -1;
+        o->obj.unk4++;
+        break;
+    case 3:
+        func_80018780(o);
+        break;
+    }
+}
+
+/* Set up the visible digits in a free display slot. Probably: a score popup. */
+void func_80117390(s32 value, s16 x, s16 y, s16 z, s16 mode) {
+    ScoreDisplay *o;
+    ScoreDigit *digit;
+    s32 i, count;
+    s16 pos, top;
+
+    func_80029548(value);
+    for (i = 7; i >= 0; i--) {
+        if (D_800A3348[i].unk0 == -1) {
+            break;
+        }
+    }
+    if (i < 0) {
+        return;
+    }
+    o = func_800183E4();
+    if (!o) {
+        return;
+    }
+    o->obj.unk2 = 0;
+    o->obj.unk0 = 1;
+    o->obj.unkA = 4;
+    o->obj.unk3C = D_1F8002D8;
+    o->obj.unk1E = 21;
+    o->obj.unkF = 5;
+    o->obj.x.w = (u32)x << 16;
+    o->obj.y.w = (u32)y << 16;
+    o->obj.z.w = (u32)z << 16;
+    /* Keep these stores after the three coordinates. */
+    *(volatile u16 *)&o->obj.unk2C = 0;
+    *(volatile u16 *)&o->obj.unk20 = mode;
+    *(volatile u16 *)&o->display.slot = i;
+    o->display.digits[0] = value / 100000 % 10;
+    o->display.digits[1] = value / 10000 % 10;
+    o->display.digits[2] = value / 1000 % 10;
+    o->display.digits[3] = value / 100 % 10;
+    o->display.digits[4] = value / 10 % 10;
+    o->display.digits[5] = value % 10;
+    if (mode == 1) {
+        o->display.mode = 0;
+    } else {
+        o->display.mode = 1;
+    }
+    if (value < 1000) {
+        o->obj.unk3 = 0;
+    } else if (value < 10000) {
+        o->obj.unk3 = 1;
+    } else if (value < 20000) {
+        o->obj.unk3 = 2;
+    } else if (value < 50000) {
+        o->obj.unk3 = 3;
+    } else {
+        o->obj.unk3 = 4;
+    }
+    o->display.clut = GetClut(528, 481);
+    o->display.color = GetClut(528, 481 + o->obj.unk3);
+    count = 0;
+    pos = 0;
+    top = 0;
+    for (i = 0; i < 6; i++) {
+        s32 offset = o->display.slot * sizeof(Unk3348);
+        ScoreDigit *column = (ScoreDigit *)D_800A3348 + i;
+        digit = (ScoreDigit *)(offset + (u32)column);
+        digit->active = 0;
+        if (o->display.digits[i] || count) {
+            digit->delay = count * 4 + 1;
+            digit->active = 1;
+            digit->x = pos * 100;
+            digit->y = top * 100;
+            digit->endX = (pos + 8) * 100;
+            digit->endY = (top + 8) * 100;
+            digit->speedY = 0;
+            digit->accelY = 0;
+            digit->endSpeedY = 0;
+            digit->endAccelY = 0;
+            pos += 8;
+            count++;
+        }
+    }
+    digit = (ScoreDigit *)&D_800A3348[o->display.slot] + 6;
+    D_800A37D0[0] = D_80012260;
+    D_800AFF10 = D_800123F8;
+    digit->active = 1;
+    digit->delay = (count << 2) | 1;
+    digit->x = count * 400;
+    digit->y = -3200;
+    digit->endX = count * 400;
+    digit->endY = -3200;
+}
 
 typedef struct {
     s16 x, y, z, pad;
