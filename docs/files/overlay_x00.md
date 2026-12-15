@@ -6,6 +6,13 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80118944` | Initialize the type-9 group, dispatch the subtype update and release each sprite after the event. |
+| `func_80119498` | Spawn a type-9 parent, its companion and four orbiting sprites. |
+| `func_80119648` | Attempt four sprite spawns with progressively larger horizontal and vertical radii. |
+| `func_80119768` | Trigger an animation in range, attempt a type-2 spawn and wait before retrying. |
+| `func_80118BB4` | Oscillate on three axes around a parent and inherit its scale. |
+| `func_80118CD8` | Move the group through the player event or copy the parent’s movement, then apply oscillation. |
+| `func_80119A94` | Delay the sprite, then oscillate its drift and rotation for up to 120 updates. |
 | `func_8011ED30` | Move the player and the linked sprite between endpoints, change their animations and release the event. |
 | `func_80135528` | Set up three area objects and store their pointers unless progress disables the event. |
 | `func_801350F4` | Run two vertical motion cycles, wait, then reverse direction. |
