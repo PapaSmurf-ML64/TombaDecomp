@@ -111,3 +111,74 @@ _Last updated: 2026-12-14_
 <!-- STATUS-END -->
 
 No game data is included. Place your own disc image in `disc/` (gitignored).
+
+## Setup
+
+Tested on Ubuntu (WSL2) with Python 3.14. Everything below lands in gitignored paths.
+
+### 1. Host packages
+
+```bash
+sudo apt install binutils-mips-linux-gnu gawk p7zip-full git python3-venv
+```
+
+The Makefile and `tools/cctest.py` call the binutils as `mips64-linux-gnu-*`. If your distribution only ships `mips-linux-gnu-*` (as Ubuntu's `binutils-mips-linux-gnu` does), link them under that name:
+
+```bash
+for t in as ld objcopy objdump nm readelf; do ln -sf /usr/bin/mips-linux-gnu-$t ~/.local/bin/mips64-linux-gnu-$t; done
+```
+
+### 2. Compiler, maspsx and splat
+
+Use the **PSX** build of GCC 2.7.2 from [decompals/old-gcc](https://github.com/decompals/old-gcc/releases) (`gcc-2.7.2-psx.tar.gz`). The plain `gcc-2.7.2.tar.gz` build compiles but does not match.
+
+```bash
+mkdir -p tools/gcc/2.7.2
+curl -L https://github.com/decompals/old-gcc/releases/download/0.17/gcc-2.7.2-psx.tar.gz | tar -xz -C tools/gcc/2.7.2
+```
+
+```bash
+git clone https://github.com/mkst/maspsx tools/maspsx
+```
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install 'splat64[mips]'
+```
+
+### 3. Game files
+
+Put your Tomba! (USA) disc image (`.bin`/`.cue`, raw 2352-byte sectors or a 2048-byte ISO) in `disc/`, then extract the executable and the overlays from the disc's `SYSTEM/` folder into `expected/`:
+
+```bash
+python3 tools/iso_extract.py "disc/Tomba! (USA).bin" extract disc/files SCUS_942.36 'SYSTEM/*.BIN'
+```
+
+```bash
+mkdir -p expected/overlays && cp disc/files/SCUS_942.36 expected/ && cp disc/files/SYSTEM/*.BIN expected/overlays/
+```
+
+`expected/SCUS_942.36` should have the SHA-1 in `checksum.sha1`. Each overlay's SHA-1 is the `sha1:` line in its `overlays/<name>.yaml`.
+
+### 4. Generate assembly
+
+splat's output depends on whether the C files exist, so split the main executable with `src/` moved aside, then split the overlays with the sync script (which does the same per overlay and leaves the sources unchanged on a clean tree):
+
+```bash
+mv src src.keep && .venv/bin/python -m splat split scus_942.36.yaml; rm -rf src; mv src.keep src
+```
+
+```bash
+python3 tools/sync_overlay_src.py
+```
+
+### 5. Build and check
+
+```bash
+make
+```
+
+```bash
+make overlays
+```
+
+`make` should end with `build/SCUS_942.36: OK` and `make overlays` with `overlay <name>: OK` for every overlay. To check a single function, run `python3 tools/cctest.py src/<file>.c func_XXXXXXXX`. Contributing: start with [AGENTS.md](AGENTS.md) and [docs/](docs/README.md).
