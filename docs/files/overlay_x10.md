@@ -69,6 +69,8 @@ Area overlay. Its own code is in `src/overlays/x10/x10.c`; the code shared by al
 | `func_8012B8CC` | Run dialogue 40 and release control before advancing. |
 | `func_8012C1A0` | Initialize the contact object and dispatch its randomly selected sequence. |
 | `func_8012D7B4` | Initialize the task, update it while the area is active and release it. |
+| `func_8012DD00` | Set the entrance height and camera offsets, then clamp the player until release. |
+| `func_8012E064` | Initialize the event task, wait for the progress flag to clear, and run the active substate before release. |
 
 All other functions in this file are still `INCLUDE_ASM`.
 
@@ -137,7 +139,16 @@ of the preceding fragment's final control transfer.
 | `func_8011D41C` | `func_8011D4F4` |
 | `func_8011DCB0` | `func_8011DE38` |
 
+## Event task boundary
+
+The former split at `func_8012E0A4` interrupted the state dispatch in
+`func_8012E064`. The cases share a single return. Refresh older checkouts
+with `python3 tools/sync_overlay_src.py x10`.
+
 ## Remaining register and branch differences
+
+`func_8012422C` differs in 1 of 77 words because GCC stores the animation
+through a copy of the object pointer.
 
 `func_8011A538` differs in 16 of 70 words because GCC uses a different
 register for the object pointer. In `func_8011DC04` and `func_80120CB4`,
