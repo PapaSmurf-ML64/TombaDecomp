@@ -6,6 +6,9 @@ Area overlay. Its own code is in `src/overlays/x10/x10.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_80118024` | Move down in the subtype's camera range, then play a sound. |
+| `func_801186C4` | Adjust angular speed by the signed offset or slow it toward zero. |
+| `func_80118830` | Initialize the bounds and select driven or constant rotation. |
 | `func_8011AFCC` | Position the object at its rotated offset from the reference object. |
 | `func_8012E200` | Spawn the configured child and advance the spawner. |
 | `func_8012DBE8` | Reset the vertical position and camera offsets for the area entrance. |
