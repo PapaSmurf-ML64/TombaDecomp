@@ -82,17 +82,159 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001BB1C);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001BF90);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001C104);
+extern u8 D_8009BCCF, D_1F8001C2;
+extern u32 D_8009BCD0;
+extern volatile u16 D_8009C9DC;
+void func_8001C2E8(void);
+void func_8001C618(void);
+void func_8001C940(void);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001C2E8);
+/* Initialize the overlay actor, run the frame callback and return to mode 8 on exit. */
+static inline void run_info_task(s32 overlay) {
+    Obj *obj;
+    s32 padding[2]; /* Preserve the original stack frame. */
+    /* Keep the frame counter address live across the increment. */
+    register u32 *counter __asm__("$2");
+    volatile u16 *held;
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001C434);
+    switch (D_1F8001D4->unk4E) {
+    case 0:
+        func_8001758C();
+        func_80017AE0();
+        func_800243E8();
+        func_800246B0();
+        func_80059F7C();
+        func_80028EF4();
+        D_800B0770[0] = 0;
+        D_1F8001CF = 1;
+        if (D_8009BCCF != 1) {
+            func_8002065C();
+        }
+        D_1F8001D4->unk4E++;
+        obj = (Obj *)func_80018614();
+        if (obj) {
+            obj->unk0 = 1;
+            obj->unk2 = overlay == 1 ? 5 : overlay == 2 ? 10 : 13;
+            obj->unk3 = 0;
+            obj->x.h.i = 0;
+            obj->y.h.i = 0;
+            obj->z.h.i = 0;
+        }
+        D_8009C9DC = 0;
+        D_8009C9D8[0] = D_8009C9DC;
+        D_1F8001FC = 0;
+        break;
+    case 1:
+        counter = &D_8009BCD0;
+        *counter = *counter + 1;
+        if (overlay == 1) {
+            func_8001C2E8();
+        } else if (overlay == 2) {
+            func_8001C618();
+        } else {
+            func_8001C940();
+        }
+        if (D_1F8001C2) {
+            held = D_8009C9D8;
+            if ((*held & 8) && (*held & 0x800)) {
+                D_1F8001D4->unk4E = 3;
+            }
+        }
+        break;
+    case 2:
+    case 3:
+        D_8009D6DD = 0;
+        D_8009D6DE = 0;
+        D_8009D6DF = 0;
+        D_8009E3ED = 0;
+        D_8009E3EE = 0;
+        D_8009E3EF = 0;
+        D_1F8001D4->unk4C = 8;
+        D_1F8001D4->unk4E = 0;
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001C618);
+/* Run the info task with its kind-5 actor. */
+void func_8001C104(void) {
+    run_info_task(1);
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001C75C);
+void func_8001D6C0(void);
+void func_8001DFD4(void);
+void func_8001F6D4(void);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001C940);
+/* Select the primitive buffer and run the frame updates for the loaded info overlay. */
+static inline void run_info_frame(s32 overlay) {
+    D_1F800164 = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
+    func_8001D6C0();
+    if (!D_1F8001C6) {
+        D_1F8001F8++;
+        func_80034524();
+        if (!D_1F8001C6) {
+            if (overlay == 1) {
+                func_8003C9D4();
+            }
+            func_8001DFD4();
+            func_8005A074();
+            if (overlay == 1) {
+                func_800EB804();
+            } else if (overlay == 2) {
+                func_800ECEEC();
+            } else {
+                func_800EB5B8();
+            }
+        }
+    }
+    if (D_1F8001C6 != 1) {
+        func_80029C48();
+    }
+    if (!D_1F8001C6) {
+        if (overlay == 3) {
+            func_8002DA2C();
+        }
+        func_8002DB3C();
+        if (!D_1F8001C6) {
+            if (overlay == 1) {
+                func_800EAED4();
+            } else if (overlay == 2) {
+                func_800EC588();
+            }
+            func_8003438C();
+        }
+    }
+    if (D_1F8001C6 != 2) {
+        func_80046264();
+    } else {
+        func_80017614();
+    }
+    func_8001F6D4();
+}
+
+/* Update one frame with the info overlay. */
+void func_8001C2E8(void) {
+    run_info_frame(1);
+}
+
+/* Run the info2 task with its kind-10 actor. */
+void func_8001C434(void) {
+    run_info_task(2);
+}
+
+/* Update one frame with the info2 overlay. */
+void func_8001C618(void) {
+    run_info_frame(2);
+}
+
+/* Run the info3 task with its kind-13 actor. */
+void func_8001C75C(void) {
+    run_info_task(3);
+}
+
+/* Update one frame with the info3 overlay. */
+void func_8001C940(void) {
+    run_info_frame(3);
+}
 
 extern s32 D_8009EB4C;
 void func_80023CE0(s32, s32);
@@ -193,7 +335,37 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001D6C0);
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001DE24);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001DFD4);
+extern void (*D_800772BC[])(u8 *);
+extern void (*D_8007C6B0[])(u8 *);
+extern void (*D_8007D30C[])(u8 *);
+extern void (*D_8007E8A8[])(u8 *);
+
+/* Dispatch active actors by pool class and object type. */
+void func_8001DFD4(void) {
+    u8 *obj = D_800A5970[0];
+    u8 *type = obj + 2;
+
+    for (D_1F800198 = 0; D_1F800198 < 200; D_1F800198++) {
+        if (obj[0]) {
+            switch (type[0x1A] & 0x7F) {
+            case 2:
+                D_800772BC[*type](obj);
+                break;
+            case 3:
+                D_8007C6B0[*type](obj);
+                break;
+            case 4:
+                D_8007D30C[*type](obj);
+                break;
+            case 5:
+                D_8007E8A8[*type](obj);
+                break;
+            }
+        }
+        type += 0xD4;
+        obj += 0xD4;
+    }
+}
 
 extern s32 D_80077520[];
 extern u8 D_80077540[], D_80077608[];
@@ -959,7 +1131,6 @@ void func_800222B8(s32 i, s32 start) {
 /* Queue sound data entry i and save the resulting destination cursor. */
 void func_800223A0(s32 i) { func_80021D70(D_80078EB0[i]); D_1F8002AC = D_1F800298; }
 
-extern volatile u16 D_8009C9DC;
 extern u16 D_1F8001FE;
 
 /* Save the button masks and record new presses and releases. */
