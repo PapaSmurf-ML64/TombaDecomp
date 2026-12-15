@@ -167,6 +167,49 @@ order (add `--write` to apply an exact MATCH). It cracks many store-order and
 scheduling mismatches. Swapped statements must be independent; review the
 result, and the full verifier still decides.
 
+### Techniques found by workers W1-W3 (2026-12-14)
+
+From the dspsub, x09 and info2 work:
+- **Odd-length jump tables end a file.** Each table is 8-aligned from its
+  object's rodata start, so where the tables sit back to back, one with an
+  odd word count must be its file's last table, and the table after it
+  starts a new file. This found eight files inside one provisional info2 file.
+- **Global struct fields and hoisting.** A field access on a global struct
+  loads the struct's address into a register, and loop optimisation may
+  hoist it. An `lui/addiu` base hoisted out of a loop, with sibling fields at
+  small offsets, means the original declared a struct starting at that
+  address. Accessing it through a cast pointer at that address,
+  `((T *)&D_x)->field`, reproduces the hoist.
+- **Global flags as game-state bytes.** A flag whose address the original
+  loads once and reuses is a field of `D_8009BCA0`: read or write it as a
+  byte at its game-state offset rather than as its own `D_` extern.
+- **A flag passed into an inline helper.** A static inline helper that takes
+  a global flag as an `s32` argument puts that flag's load before the caller's
+  struct copy.
+- **Prototypes for `s16` returns.** Calling an `INCLUDE_ASM` function that
+  returns `s16` needs an explicit `s16` prototype; with an implicit-int
+  declaration the caller drops the shift that tests the result.
+- **Shifts and multiplies differ.** On an `s16`, `x << 3` and `x * 8` give
+  different shift sequences.
+- **Reloading a global pointer.** When the original reloads a global pointer
+  partway through a run of stores, a second local initialized from the same
+  global after the first store reproduces the reload.
+- **Operand order in `&`.** The order of the two globals in `a & b` picks
+  which one is loaded first.
+- **Conditional arguments.** `f(c ? A : B)` gives the original's "default in
+  the delay slot, then override" form; separate `if`/`else` calls get
+  cross-jumped with other cases' calls.
+- **Branch sense.** Putting the special case in the fallthrough, the "not
+  equal" branch first, or testing the negated condition fixes the branch
+  polarity and block order.
+- **Search loops and the frame.** A `while` search loop with `break` can leave
+  16 bytes of unused stack frame; a `goto` loop that loads its invariants
+  first gives the right frame.
+- **Unsigned loads and compares.** Use `(u16)` or `(u32)` casts wherever the
+  original loads or compares unsigned (`lhu`, `sltu`).
+- **Uninitialized locals.** When the original reads a local it never set,
+  leave it unset in the C too, with a comment.
+
 ## 6. When to stop
 
 | Situation | Do |
