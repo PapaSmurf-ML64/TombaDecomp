@@ -121,6 +121,10 @@ The local code starts at `func_80115AB4`. The next routine starts at `func_80115
 | `func_80129570` | Advance the substate or clear the trigger when the scratch count is too high. |
 | `func_8011EC28` | Run the hit reaction on overlap when the second object has variant zero. |
 | `func_8011ED24` | Move the first object by the second object’s velocity on a successful collision check. |
+| `func_8011FA3C` | Jump, spawn a landing effect on unflagged surfaces and restore the saved action. |
+| `func_8012041C` | Accelerate, brake past the camera and reverse facing, switching actions after repeated missed ground checks. |
+| `func_80122A00` | Initialize the actor, dispatch visible actions and process hit reactions and removal. |
+| `func_80123560` | Update the bouncing parent’s four corners and clear contact on all three parts at landing. |
 | `func_801215BC` | Start animation 38, accelerate the fall and spin according to facing. |
 | `func_80122480` | Select an animation by variant and apply motion until landing. |
 | `func_801225C0` | Wait in range after landing, play animations 48 and 66, then advance the mode. |
