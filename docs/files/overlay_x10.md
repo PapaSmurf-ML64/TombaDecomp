@@ -8,6 +8,13 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 
 | Function | What it does |
 |---|---|
+| `func_80115E58` | Append visible model parts and cycle the palette in areas one and five. |
+| `func_801166B4` | Select the active subtypes and finish the texture animation on its even frame. |
+| `func_80116C78` | Animate the six digits and the trailing display element, then release the slot. |
+| `func_8011700C` | Set up the visible digits in a free display slot. Probably: a score popup. |
+| `func_801174D8` | Choose the sprite palette and oscillate subtype two horizontally. |
+| `func_80117768` | Rotate when the object is near the camera position and reset on a full turn. |
+| `func_801178A8` | Update the main object or rotate its child in the opposite direction. |
 | `func_80118DBC` | Initialize the rotation range and turn on contact or under continuous drive. |
 | `func_80119124` | Set subtype bounds and toggle the facing flag on a three-tick timer. |
 | `func_801192A8` | Initialize four vertices for the selected strip. |
@@ -189,6 +196,9 @@ The former split at `func_8012E0A4` interrupted the state dispatch in
 with `python3 tools/sync_overlay_src.py x10`.
 
 ## Remaining register and branch differences
+
+`func_8011687C` differs in 138 of 255 words. GCC assigns different
+registers to the packed texture coordinates in four polygon loops.
 
 `func_801252D4` differs in 3 of 320 words because GCC sets up the
 position pointer after both dialogue arguments for dialogue 9.

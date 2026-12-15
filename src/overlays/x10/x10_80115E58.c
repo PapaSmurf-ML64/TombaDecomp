@@ -1,15 +1,483 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_80115E58", func_80115E58);
+typedef struct {
+    u8 pad[3];
+    u8 count;
+    void *part[88];
+    u8 pad164;
+    u8 frame;
+} X10PartList;
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_80115E58", func_801166B4);
+typedef struct {
+    u8 count;
+    u8 pad[3];
+    s32 offsets[1];
+} X10PartFile;
 
+extern u16 D_8012E3A8[][16];
+
+/* Append visible model parts and cycle the palette in areas one and five. */
+void func_80115E58(X10PartList *list, X10PartFile *file) {
+    u8 count = file->count;
+    s32 *offsets = file->offsets;
+    s16 start, end, lo, hi, i, j;
+    s16 rect[4];
+
+    /* Keep the range clamps in each arm so GCC shares the comparison tails. */
+    switch (D_8009BCCA) {
+    case 0:
+    case 4:
+        if (!D_800A38DC) {
+            start = (D_1F800176 + 160) / 80;
+            end = start + 5;
+            lo = start + 48;
+            hi = lo + 7;
+            if (start < 0) {
+                start = 0;
+            }
+            if (end > 43) {
+                end = 43;
+            }
+            if (lo < 44) {
+                lo = 44;
+            }
+            if (hi >= count) {
+                hi = count - 1;
+            }
+        } else {
+            start = (D_1F800176 + func_8002D964() + 160) / 80;
+            end = start + 7;
+            lo = start + 48;
+            hi = lo + 9;
+            if (start < 0) {
+                start = 0;
+            }
+            if (end > 43) {
+                end = 43;
+            }
+            if (lo < 44) {
+                lo = 44;
+            }
+            if (hi >= count) {
+                hi = count - 1;
+            }
+        }
+        if (!D_8009BCA0.unk2C) {
+            for (i = start; i <= end; i++) {
+                list->part[list->count] = (u8 *)file + offsets[i];
+                list->count++;
+            }
+        }
+        for (i = lo; i <= hi; i++) {
+            list->part[list->count] = (u8 *)file + offsets[i];
+            list->count++;
+        }
+        break;
+    case 1:
+    case 5:
+        for (i = 0; i < 64; i++) {
+            if (i >= count) {
+                break;
+            }
+            list->part[list->count] = (u8 *)file + offsets[i];
+            list->count++;
+        }
+        if (!(D_1F8001F8 & 7)) {
+            list->frame = (list->frame + 1) & 3;
+            rect[0] = 304;
+            rect[1] = 511;
+            rect[2] = 16;
+            rect[3] = 1;
+            LoadImage(rect, D_8012E3A8[list->frame]);
+        }
+        break;
+    case 2:
+    case 6:
+        if (!D_800A38DC) {
+            start = (D_1F800176 - 260) / 80;
+            end = start + 9;
+        } else {
+            start = (D_1F800176 + func_8002D964() - 260) / 80;
+            end = start + 10;
+        }
+        if (start < 0) {
+            start = 0;
+        }
+        if (end >= count) {
+            end = count - 1;
+        }
+        for (i = start; i <= end; i++) {
+            list->part[list->count] = (u8 *)file + offsets[i];
+            list->count++;
+        }
+        break;
+    case 3:
+        if (D_1F800176 < 500) {
+            start = (D_1F800176 - 37) / 160;
+            end = start + 6;
+            if (start < 0) {
+                start = 0;
+            }
+            if (end > 14) {
+                end = 14;
+            }
+            lo = ((s16)D_1F800186 + 975) / 160;
+            hi = lo + 5;
+            if (lo < 0) {
+                lo = 0;
+            }
+            if (hi > 9) {
+                hi = 9;
+            }
+        } else {
+            start = (D_1F800176 + 23) / 160;
+            end = start + 5;
+            if (start < 0) {
+                start = 0;
+            }
+            if (end > 14) {
+                end = 14;
+            }
+            lo = ((s16)D_1F800186 + 1055) / 160;
+            hi = lo + 4;
+            if (lo < 0) {
+                lo = 0;
+            }
+            if (hi > 9) {
+                hi = 9;
+            }
+        }
+        for (i = start; i <= end; i++) {
+            for (j = lo; j <= hi; j++) {
+                /* GCC hoists the column base out of the row loop. */
+                s32 *column = (s32 *)(i * (10 * sizeof(s32)) + (u32)offsets);
+                if (list->count >= 88) {
+                    return;
+                }
+                list->part[list->count] = (u8 *)file + column[j];
+                list->count++;
+            }
+        }
+        break;
+    case 7:
+        if (D_1F800176 < 820) {
+            start = (D_1F800176 - 37) / 160;
+            end = start + 6;
+            if (start < 0) {
+                start = 0;
+            }
+            if (end > 14) {
+                end = 14;
+            }
+            if (!D_800A38D8) {
+                lo = ((s16)D_1F800186 + 975) / 160;
+                hi = lo + 5;
+                if (lo < 0) {
+                    lo = 0;
+                }
+                if (hi > 9) {
+                    hi = 9;
+                }
+            } else {
+                lo = ((s16)D_1F800186 + 895) / 160;
+                hi = lo + 6;
+                if (lo < 0) {
+                    lo = 0;
+                }
+                if (hi > 9) {
+                    hi = 9;
+                }
+            }
+        } else {
+            start = (D_1F800176 + 103) / 160;
+            end = start + 5;
+            if (start < 0) {
+                start = 0;
+            }
+            if (end > 14) {
+                end = 14;
+            }
+            lo = ((s16)D_1F800186 + 1055) / 160;
+            hi = lo + 4;
+            if (lo < 0) {
+                lo = 0;
+            }
+            if (hi > 9) {
+                hi = 9;
+            }
+        }
+        for (i = start; i <= end; i++) {
+            for (j = lo; j <= hi; j++) {
+                /* GCC hoists the column base out of the row loop. */
+                s32 *column = (s32 *)(i * (10 * sizeof(s32)) + (u32)offsets);
+                if (list->count >= 88) {
+                    return;
+                }
+                list->part[list->count] = (u8 *)file + column[j];
+                list->count++;
+            }
+        }
+        break;
+    }
+}
+
+void func_8011687C(Obj *obj);
+
+/* Select the active subtypes and finish the texture animation on its even frame. */
+void func_801166B4(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        obj->unk4 = state + 1;
+        switch (obj->unk3) {
+        case 0:
+        case 5:
+            break;
+        case 1:
+            func_8001FFE8(177);
+            break;
+        case 2:
+            if (D_8009C62B & 0x40) {
+                obj->unk4 = 3;
+            }
+            break;
+        case 3:
+        case 4:
+            if (!(D_8009C62B & 0x40)) {
+                obj->unk4 = 3;
+            }
+            break;
+        }
+        break;
+    case 1:
+        obj->unk1 = 1;
+        func_80018CC8(obj);
+        if (D_8009BCA0.unk0) {
+            obj->unk4 = 2;
+            obj->unk5 = 0;
+            break;
+        }
+        switch (obj->unk3) {
+        case 0:
+            if (D_1F800176 <= 2760) {
+                break;
+            }
+            /* fall through */
+        case 1:
+        case 2:
+        case 4:
+        case 5:
+            func_8011687C(obj);
+            break;
+        }
+        break;
+    case 2:
+        obj->unk1 = 1;
+        func_80018CC8(obj);
+        if (!obj->unk5) {
+            if (obj->unk22 & 1) {
+                obj->unk20 = 1;
+                func_8011687C(obj);
+            }
+            obj->unk5++;
+        }
+        break;
+    case 3:
+        func_80018828((PoolObj *)obj);
+        break;
+    }
+}
+
+/* NONMATCHING notes: 138/255 words differ in register allocation for packed texture coordinates. */
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_80115E58", func_8011687C);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_80115E58", func_80116C78);
+extern s16 D_8012E416[][9];
+extern s16 *D_8012E590[];
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_80115E58", func_8011700C);
+/* Animate the six digits and the trailing display element, then release the slot. */
+void func_80116C78(ScoreDisplay *o) {
+    s32 i;
+    ScoreDigit *digit;
+    s16 *motion;
+
+    switch (o->obj.unk4) {
+    case 0:
+        if (--o->obj.unk20 == 0) {
+            o->obj.unk4++;
+        }
+        break;
+    case 1:
+        if (!func_80022E44(o)) {
+            o->obj.unk4++;
+        }
+        for (i = 0; i < 6; i++) {
+            s32 offset = o->display.slot * sizeof(Unk3348);
+            ScoreDigit *column = (ScoreDigit *)D_800A3348 + i;
+            digit = (ScoreDigit *)(offset + (u32)column);
+            switch (digit->active) {
+            case 0:
+            case 6:
+                break;
+            case 2:
+            case 3:
+                if (digit->speedY <= 0) {
+                    digit->accelY = 0;
+                }
+                if (digit->endSpeedY <= 0) {
+                    digit->endAccelY = 0;
+                }
+                /* fall through */
+            case 1:
+            case 4:
+            case 5:
+                digit->y -= digit->speedY;
+                digit->endY -= digit->endSpeedY;
+                digit->speedY += digit->accelY;
+                digit->endSpeedY += digit->endAccelY;
+                if (--digit->delay <= 0) {
+                    motion = D_8012E416[digit->active];
+                    digit->delay = *motion++;
+                    digit->speedY = *motion++;
+                    digit->accelY = *motion++;
+                    digit->endSpeedY = *motion++;
+                    digit->endAccelY = *motion;
+                    digit->active++;
+                }
+                break;
+            }
+        }
+        digit = (ScoreDigit *)&D_800A3348[o->display.slot] + 6;
+        switch (digit->active) {
+        case 0:
+            break;
+        case 1:
+            if (--digit->delay <= 0) {
+                o->display.motion = D_8012E590[o->obj.unk3];
+                digit->delay = 18;
+                digit->active++;
+            }
+            break;
+        case 2:
+            motion = o->display.motion;
+            digit->x += motion[0];
+            digit->y += motion[1];
+            digit->endX -= motion[0];
+            digit->endY -= motion[1];
+            o->display.motion = motion + 2;
+            if (--digit->delay <= 0) {
+                digit->delay = 30;
+                digit->active++;
+            }
+            break;
+        case 3:
+            if (--digit->delay <= 0) {
+                o->obj.unk4 = 2;
+            }
+            break;
+        }
+        break;
+    case 2:
+        D_800A3348[o->display.slot].unk0 = -1;
+        o->obj.unk4++;
+        break;
+    case 3:
+        func_80018780(o);
+        break;
+    }
+}
+
+/* Set up the visible digits in a free display slot. Probably: a score popup. */
+void func_8011700C(s32 value, s16 x, s16 y, s16 z, s16 mode) {
+    ScoreDisplay *o;
+    ScoreDigit *digit;
+    s32 i, count;
+    s16 pos, top;
+
+    func_80029548(value);
+    for (i = 7; i >= 0; i--) {
+        if (D_800A3348[i].unk0 == -1) {
+            break;
+        }
+    }
+    if (i < 0) {
+        return;
+    }
+    o = func_800183E4();
+    if (!o) {
+        return;
+    }
+    o->obj.unk2 = 0;
+    o->obj.unk0 = 1;
+    o->obj.unkA = 4;
+    o->obj.unk3C = D_1F8002D8;
+    o->obj.unk1E = 21;
+    o->obj.unkF = 5;
+    o->obj.x.w = (u32)x << 16;
+    o->obj.y.w = (u32)y << 16;
+    o->obj.z.w = (u32)z << 16;
+    /* Keep these stores after the three coordinates. */
+    *(volatile u16 *)&o->obj.unk2C = 0;
+    *(volatile u16 *)&o->obj.unk20 = mode;
+    *(volatile u16 *)&o->display.slot = i;
+    o->display.digits[0] = value / 100000 % 10;
+    o->display.digits[1] = value / 10000 % 10;
+    o->display.digits[2] = value / 1000 % 10;
+    o->display.digits[3] = value / 100 % 10;
+    o->display.digits[4] = value / 10 % 10;
+    o->display.digits[5] = value % 10;
+    if (mode == 1) {
+        o->display.mode = 0;
+    } else {
+        o->display.mode = 1;
+    }
+    if (value < 1000) {
+        o->obj.unk3 = 0;
+    } else if (value < 10000) {
+        o->obj.unk3 = 1;
+    } else if (value < 20000) {
+        o->obj.unk3 = 2;
+    } else if (value < 50000) {
+        o->obj.unk3 = 3;
+    } else {
+        o->obj.unk3 = 4;
+    }
+    o->display.clut = GetClut(528, 481);
+    o->display.color = GetClut(528, 481 + o->obj.unk3);
+    count = 0;
+    pos = 0;
+    top = 0;
+    for (i = 0; i < 6; i++) {
+        s32 offset = o->display.slot * sizeof(Unk3348);
+        ScoreDigit *column = (ScoreDigit *)D_800A3348 + i;
+        digit = (ScoreDigit *)(offset + (u32)column);
+        digit->active = 0;
+        if (o->display.digits[i] || count) {
+            digit->delay = count * 4 + 1;
+            digit->active = 1;
+            digit->x = pos * 100;
+            digit->y = top * 100;
+            digit->endX = (pos + 8) * 100;
+            digit->endY = (top + 8) * 100;
+            digit->speedY = 0;
+            digit->accelY = 0;
+            digit->endSpeedY = 0;
+            digit->endAccelY = 0;
+            pos += 8;
+            count++;
+        }
+    }
+    digit = (ScoreDigit *)&D_800A3348[o->display.slot] + 6;
+    D_800A37D0[0] = D_80012260;
+    D_800AFF10 = D_800123F8;
+    digit->active = 1;
+    digit->delay = (count << 2) | 1;
+    digit->x = count * 400;
+    digit->y = -3200;
+    digit->endX = count * 400;
+    digit->endY = -3200;
+}
 
 extern void *D_80130FE4[];
 
@@ -46,8 +514,158 @@ void func_80117404(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_80115E58", func_801174D8);
+extern void *D_80131FC0[], *D_80131FD8[];
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_80115E58", func_80117768);
+/* Choose the sprite palette and oscillate subtype two horizontally. */
+void func_801174D8(Obj *obj) {
+    u8 state = obj->unk4;
+    s16 offset;
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_80115E58", func_801178A8);
+    switch (state) {
+    case 0:
+        obj->unk4++;
+        obj->unk2E = 1;
+        obj->unk8 = GetClut(128, 511);
+        obj->unkA = 7;
+        obj->unk30 = obj->x.h.i;
+        obj->unk34 = obj->y.h.i;
+        switch (obj->unk3) {
+        case 0:
+            obj->unkD = 1;
+            obj->unk8 = GetClut(128, 511);
+            obj->unk1E = 4;
+            obj->unk24 = D_80131FC0[obj->unkC];
+            break;
+        case 1:
+            obj->unkD = 0x81;
+            obj->unk8 = GetClut(144, 480);
+            obj->unk1E = 6;
+            obj->unk24 = D_80131FD8[obj->unkC];
+            break;
+        case 2:
+            obj->unkD = 1;
+            obj->unk8 = GetClut(144, 480);
+            obj->unk1E = 6;
+            obj->unk24 = D_80131FD8[obj->unkC];
+            obj->unk20 = func_80022570() & 7;
+            obj->unk22 = 0;
+            break;
+        }
+        obj->unk3C = D_1F8002DC[0];
+        func_800229FC(obj);
+        break;
+    case 1:
+        if (obj->unk3 == 2) {
+            offset = func_8002299C(obj->unk22, 2);
+            obj->x.h.i = offset + (obj->unk30 - D_1F800176);
+            obj->unk22 = (obj->unk22 + obj->unk20) & 0xFF;
+            obj->y.h.i = obj->unk34 - D_1F800186;
+            if (offset < 0) {
+                obj->unk2E = 0;
+            } else {
+                obj->unk2E = 1;
+            }
+        } else {
+            /* Finish X before loading the vertical camera offset. */
+            do {
+                obj->x.h.i = obj->unk30 - D_1F800176;
+            } while (0);
+            obj->y.h.i = obj->unk34 - D_1F800186;
+        }
+        obj->unk1 = 1;
+        func_80018C40(obj);
+        func_80022A50(obj);
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
+
+/* Rotate when the object is near the camera position and reset on a full turn. */
+void func_80117768(Obj *obj) {
+    u8 state = obj->unk6;
+
+    switch (state) {
+    case 0:
+        if ((u16)(obj->unk40->h.i - D_1F80016A + 32) <= 64 &&
+            (u16)(obj->y.h.i - D_1F80016E + 48) <= 96 && D_800A543A != 1) {
+            if (D_800A543A == 2) {
+                obj->unk6 = state + 1;
+                obj->unk7E = 0;
+            } else if (!D_8009BCA2) {
+                obj->unk6 = 3;
+                obj->unk88 = 0xA00;
+            }
+        }
+        break;
+    case 1:
+        obj->unk88 = (obj->unk88 - 32) & 0xFFF;
+        if (obj->unk88 <= 0xA00) {
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        obj->unk88 = (obj->unk88 + 32) & 0xFFF;
+        if (!obj->unk88) {
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
+
+/* Update the main object or rotate its child in the opposite direction. */
+void func_801178A8(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        obj->unk4 = state + 1;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        break;
+    case 1:
+        func_80022E44(obj);
+        switch (obj->unk3) {
+        case 0:
+            func_80117768(obj);
+            break;
+        case 1:
+            switch (obj->unk6) {
+            case 0:
+                obj->unk6 = obj->unk90->unk6;
+                if (obj->unk6 == 3) {
+                    obj->unk88 = 0x600;
+                }
+                break;
+            case 1:
+                obj->unk88 = (obj->unk88 + 32) & 0xFFF;
+                if (obj->unk88 >= 0x600) {
+                    obj->unk6++;
+                }
+                break;
+            case 2:
+                break;
+            case 3:
+                obj->unk88 = (obj->unk88 - 32) & 0xFFF;
+                if (!obj->unk88) {
+                    obj->unk6 = 0;
+                }
+                break;
+            }
+            break;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
