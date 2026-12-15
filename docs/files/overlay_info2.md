@@ -72,7 +72,9 @@ func_800FCE30, func_800FCE60, func_800FDB1C, func_800FDB28.
 | `func_800ED748` | Pick the interaction animation and resume the saved progress step. |
 | `func_800ED8B0` | Open the subtype's dialogue on contact, restore player control after it closes, and set brightness from the selector. |
 | `func_800EFC0C` | Initialize from `D_800FDDD0`, update through `func_800EFB10`, then release. |
+| `func_800EFE84` | Move types 13 and 14 between three stops and update the type 15 animation. |
 | `func_800F026C` | Initialize from `D_800FDE04`, update through `func_800EFE84`, then release. |
+| `func_800F0EA4` | Start the interaction and restore control immediately or after a timed event. |
 
 ## Bounded movement
 

@@ -51,7 +51,6 @@ extern u8 D_1F8001A5, D_800A5401;
 extern s16 *D_800A53BC;
 extern s16 D_800FDBDC[][4];
 extern Obj **D_1F80021C;
-extern s16 D_1F800246;
 extern s16 D_800FDCF4[][4], D_800FDD44[];
 extern void *D_80106448[];
 extern SAnimSet32 D_80106458[];
@@ -213,9 +212,110 @@ static inline void initCharacterDE04(Obj *obj) {
  * The text boundary is provisional: the file starts after func_800EFB10, at or
  * before func_800EFE84. */
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800EFE84", func_800EFE84);
+extern u8 D_8009C307[2], D_8009C30A[2];
+extern s16 D_800FDDF4[][3];
 
-void func_800EFE84(Obj *obj);
+/* Move types 13 and 14 between three stops, or update the type 15 animation. */
+void func_800EFE84(Obj *obj) {
+    u16 type = obj->unkB8;
+    s16 index;
+
+    switch (type) {
+    case 13:
+    case 14:
+        index = type - 13;
+        switch (obj->unk5) {
+        case 0: {
+            u8 current = D_8009C307[index] & 3;
+            u8 target = D_8009C30A[index];
+
+            if (current != target) {
+                switch (current) {
+                case 0:
+                    obj->unk5 = 3;
+                    break;
+                case 1:
+                    if (target == 2) {
+                        obj->unk5 = 4;
+                    } else {
+                        obj->unk5 = 6;
+                    }
+                    break;
+                case 2:
+                    obj->unk5 = 5;
+                    break;
+                }
+            }
+            break;
+        }
+        case 1:
+            D_8009C307[index] = (D_8009C307[index] & 128) + 1;
+            obj->unk5 = 0;
+            break;
+        case 2:
+            D_8009C307[index] = 130;
+            obj->unk5 = 0;
+            break;
+        case 3:
+            if (D_8009C307[index] & 64) {
+                D_800A5398.x.h.i++;
+            }
+            if (++obj->x.h.i == D_800FDDF4[index][1]) {
+                obj->unk5 = 1;
+            }
+            break;
+        case 4:
+            if (D_8009C307[index] & 64) {
+                D_800A5398.x.h.i++;
+            }
+            if (++obj->x.h.i == D_800FDDF4[index][2]) {
+                obj->unk5 = 2;
+            }
+            break;
+        case 5:
+            if (D_8009C307[index] & 64) {
+                D_800A5398.x.h.i--;
+            }
+            if (--obj->x.h.i == D_800FDDF4[index][1]) {
+                obj->unk5 = 1;
+            }
+            break;
+        case 6:
+            if (D_8009C307[index] & 64) {
+                D_800A5398.x.h.i--;
+            }
+            if (--obj->x.h.i == D_800FDDF4[index][0]) {
+                obj->unk5 = 7;
+            }
+            break;
+        case 7:
+            D_8009C307[index] = 0;
+            obj->unk5 = 0;
+            break;
+        }
+        break;
+    case 15:
+        if (obj->unkB4 != D_8009C309 + 13) {
+            obj->unkB4 = D_8009C309 + 13;
+            obj->unk24 = D_800FDE04[obj->unk3].anims[obj->unkB4];
+            func_800229FC(obj);
+        }
+        break;
+    }
+    if (D_800A5403 != 0) {
+        if (D_800A5403 == *(u8 *)&obj->unkB6) {
+            obj->unk6B = 0x80;
+        } else {
+            obj->unk6B = 0;
+        }
+    } else if (obj->unkB6 != 0) {
+        obj->unk6B = 0;
+    } else {
+        obj->unk6B = 0x80;
+    }
+    obj->unk1 = 1;
+    func_80018C40(obj);
+}
 
 /* Initialize the character, run its update and release it. */
 void func_800F026C(Obj *obj) {
@@ -575,7 +675,70 @@ void func_800F0E48(Obj *obj, s16 anim, s16 frame) {
     func_80022A24(obj, frame);
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800EFE84", func_800F0EA4);
+/* Start the interaction and restore control immediately or after the follow-up event. */
+void func_800F0EA4(Obj *obj) {
+    switch (obj->unk6) {
+    case 0: {
+        u16 *flags = &D_800A53C6;
+        s16 anim;
+
+        D_800A5398.unk4 = 1;
+        D_800A5398.unk5 = 2;
+        D_800A5398.unk6 = 0;
+        D_800A5398.unkAC = 3;
+        *flags |= 8;
+        obj->unkB0 = obj->unk2E;
+        anim = obj->unk69 + 7;
+        obj->unk2E = obj->unk69 - 1;
+        obj->unk24 = D_800FDEC0[obj->unk3].anims[anim];
+        func_80022A24(obj, 0);
+        obj->unk68 = 2;
+        obj->unk6++;
+        if (!func_800F0C88(obj)) {
+            obj->unk4 = 1;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            goto finish;
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            if (!D_8009C10C[*(s16 *)((u8 *)obj + 0xAC)]) {
+                func_8001E220(*(s16 *)((u8 *)obj + 0xAC), 0, 0);
+                obj->unk20 = 200;
+            } else {
+                obj->unk20 = 2;
+            }
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        if (--obj->unk20 <= 0) {
+        finish:
+            D_8009BCAA = 0;
+            D_800A5444 = 0;
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            obj->unk68 = 0;
+            obj->unk6A = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            /* The scalar read stays after the player flag stores. */
+            obj->unk2E = *(u16 *)((u8 *)obj + 0xB0);
+        }
+        break;
+    }
+}
 
 /* Sub-state 0: start animation unk2E; then keep animating. */
 void func_800F10CC(Obj *obj) {
