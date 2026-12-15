@@ -56,6 +56,7 @@ void func_8011F7E0(Obj *obj) {
     }
 }
 
+/* NONMATCHING: child pointer copy and allocation branch scheduling, 4/34 words differ. */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_8011F7E0", func_8011F97C);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_8011F7E0", func_8011FA04);
@@ -102,14 +103,61 @@ void func_8011FF98(Obj *parent, s32 flags) {
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_8011F7E0", func_801200E4);
 
+/* NONMATCHING: child pointer copy and allocation branch scheduling, 4/32 words differ. */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_8011F7E0", func_801204B4);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_8011F7E0", func_80120534);
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_8011F7E0", func_80120738);
+extern u8 D_80125900[];
+
+/* Move and spin a type 0x46 fragment, then blink near the end of its timer. */
+void func_80120738(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        obj->unk20 = (func_80022570() & 0x30) + 90;
+        obj->unk5++;
+        obj->unk7E = D_80125900[obj->unk3];
+        if (obj->unkC) {
+            if (obj->unk80 < 0) {
+                obj->unk80 -= 128;
+            } else {
+                obj->unk80 += 128;
+            }
+        }
+        break;
+    case 1:
+        obj->unk1 = 1;
+        obj->unk40->w += obj->unk80 * 256;
+        obj->unk82 += obj->unk7E;
+        if (obj->unk82 > 1024) {
+            obj->unk82 = 1024;
+        }
+        obj->y.w += obj->unk82 * 256;
+        if (obj->unk2E) {
+            obj->unk8C = (obj->unk8C + 128) & 0xFFF;
+        } else {
+            obj->unk8C = (obj->unk8C - 128) & 0xFFF;
+        }
+        if (obj->unk20 < 40) {
+            if ((D_1F8001F8 + D_1F800198) & 1) {
+                obj->unk1 = 1;
+            } else {
+                obj->unk1 = 0;
+            }
+        }
+        if (--obj->unk20 == -1) {
+            obj->unk4++;
+        }
+        break;
+    }
+    if (obj->unk1) {
+        func_80022E44(obj);
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_8011F7E0", func_801208F4);
 
+/* NONMATCHING: allocation branch and direction argument scheduling, 49/60 words differ. */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_8011F7E0", func_80120AB0);
 
 /* Spawn six type 0x47 objects with the parent's appearance and position. */
