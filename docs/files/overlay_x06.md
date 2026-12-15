@@ -29,15 +29,26 @@ Area overlay. Its own code is in `src/overlays/x06/x06.c`. The area overlays als
 | `func_8011D6F8` | Trigger the contact reaction and decrement the linked task counter. | matched |
 | `func_8011E068` | Animate the object, then spin through an arc and release it offscreen. | matched |
 
-All other functions remain in assembly. Five attempts still differ.
+All other functions remain in assembly. Seven attempts still differ.
 
 | Function | Words different | Remaining issue |
 |---|---|---|
 | `func_80117740` | 8/64 | The compiler uses one base for both path points |
 | `func_80117840` | 8/95 | The backward path update also shares the point base |
+| `func_80117FBC` | 2/301 | Register for the height comparison in substate 1 |
+| `func_80118470` | 2/375 | Same height comparison as `func_80117FBC` |
 | `func_8011B084` | 285/481 | Current time digit arithmetic and register spills |
 | `func_8011B7F0` | 228/478 | Threshold time digit arithmetic and register spills |
 | `func_8011C234` | 6/179 | Width and vertex load scheduling in both mirror paths |
+
+## Path jumps
+
+Both `func_80117FBC` and `func_80118470` switch to the alternate path
+at index 62 or 63 when input bit 0x10 is held. At alternate index 119
+they rejoin the main path at index 170. Both clamp integer Y to the
+interpolated path height minus 32 during ascent. On landing, the first
+restores the linked animation immediately. The second sets a timer to
+12 and restores the animation when the timer reaches −1.
 
 ## Score and player position
 

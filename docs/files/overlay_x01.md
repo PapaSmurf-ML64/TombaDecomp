@@ -6,6 +6,11 @@ Area overlay. Its own code is in `src/overlays/x01/x01.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_80116F24` | Reset the bounds, scale the table angle toward zero, or release the object. |
+| `func_80117130` | Initialize bounds and either accelerate vertically or follow the parent by subtype. |
+| `func_80118AA0` | Try spawning a type 0x31 object on alternate ticks and report when the counter reaches 90. |
+| `func_80118E20` | Use the same spawn logic with a threshold of 120. Both routines count failed allocations. |
+| `func_8012042C` | Draw the object at its current position or apply wrapped camera offsets according to subtype. |
 | `func_8011D75C` | Clear per-entry flags and update the object using its horizontal camera offset. |
 | `func_8012029C` | Initialize the scrolling object and pause its update above the threshold. |
 | `func_801243DC` | Select the contact check by subtype and set the hit state and facing. |
