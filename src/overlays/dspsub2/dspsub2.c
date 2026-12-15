@@ -612,15 +612,132 @@ void func_800EAC00(s32 row, s32 depth, s16 x, s16 y) {
     func_8004F24C(D_800F5D48.kind, depth);
 }
 
-INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800EAD70);
+extern s16 D_800F5880[][4];
+extern s16 D_800F5920[][2], D_800F5928[][2], D_800F5930[][2];
+extern s32 D_800F5DB8;
+extern void *D_800F5630[], *D_800F5678;
+
+/* Draw the card prompt, its optional selection marker and the footer. */
+void func_800EAD70(s32 index) {
+    DspWin w;
+    s16 *rect = D_800F5880[index];
+    s16 x = rect[0] - (s16)(rect[2] / 2 - 160);
+    s16 y = rect[1] - (s16)(rect[3] / 2 - 112);
+    STile *tile = SCR;
+    STile *prim;
+
+    D_800F5D48.x = x + 8;
+    D_800F5D48.y = y + 8;
+    D_800F5D48.kind = 4;
+    D_800F5D48.clut = GetClut(336, 496);
+    D_800F5D48.data = D_800F5630[index];
+    D_800F5D48.font = D_800ECD90;
+    func_800EB0DC(1, 1);
+    if (index == 7 || index == 12 || index == 16) {
+        tile->len = 3;
+        tile->code = 0x60;
+        tile->r0 = 0;
+        tile->g0 = 255;
+        tile->b0 = 0;
+        tile->code &= ~2;
+        switch (index) {
+        case 7:
+            tile->x0 = x + D_800F5920[D_800F5DB8][0];
+            tile->y0 = y + D_800F5920[D_800F5DB8][1];
+            break;
+        case 12:
+            tile->x0 = x + D_800F5928[D_800F5DB8][0];
+            tile->y0 = y + D_800F5928[D_800F5DB8][1];
+            break;
+        case 16:
+            tile->x0 = x + D_800F5930[D_800F5DB8][0];
+            tile->y0 = y + D_800F5930[D_800F5DB8][1];
+            break;
+        }
+        tile->w = 24;
+        tile->h = 12;
+        prim = (STile *)D_1F800164;
+        *prim = *tile;
+        prim->addr = ((STile *)(D_1F8001E0 + 4))->addr;
+        ((STile *)(D_1F8001E0 + 4))->addr = (u32)prim;
+        D_1F800164 += sizeof(*prim);
+    }
+    w.unk10 = -1;
+    w.x = x;
+    w.y = y;
+    w.w = rect[2];
+    w.h = rect[3];
+    func_8004C258(&w, 0, 20);
+    D_800F5D48.x = 40;
+    D_800F5D48.y = 196;
+    D_800F5D48.kind = 4;
+    D_800F5D48.clut = GetClut(336, 496);
+    D_800F5D48.data = D_800F5678;
+    D_800F5D48.font = D_800ECD90;
+    func_800EB0DC(1, 1);
+}
 
 INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800EB0DC);
 
+/* NONMATCHING: label offset and digit loop registers differ, 204/329 words. */
 INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800EB358);
 
+/* NONMATCHING: digit extraction scheduling and brightness registers differ, 40/242 words. */
 INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800EB87C);
 
-INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800EBC44);
+extern u16 D_800F5954[], D_800F5956[], D_800F5958[], D_800F595A[];
+
+/* Draw two decimal digits, optionally suppressing the leading zero. */
+void func_800EBC44(s32 n, s16 x, s16 y, s32 leadingZero) {
+    u8 digits[2];
+    u8 *digit;
+    s32 i;
+    /* Keep the column separate from the sprite tag mask across the loop. */
+    register s32 column __asm__("s4");
+    CardSprite *sprite = CARD_SPRITE;
+    u32 *prim;
+    u32 *ot;
+    FrameBuffer *page;
+    u32 *mode;
+    /* Keep the mode packet address mask separate from its length mask. */
+    register u32 mask __asm__("$5");
+
+    digits[1] = n % 10;
+    digits[0] = n / 10 % 10;
+    digit = digits;
+    column = 0;
+    for (i = 0; i < 2; i++, digit++) {
+        if (i || *digit || leadingZero) {
+            s32 command = 0x65;
+            sprite->len = 4;
+            sprite->code = command;
+            sprite->r = 128;
+            sprite->g = 128;
+            sprite->b = 128;
+            sprite->x = x + column * 8;
+            sprite->y = y;
+            column++;
+            sprite->u = D_800F5954[*digit * 8];
+            sprite->v = D_800F5956[*digit * 8];
+            sprite->w = D_800F5958[*digit * 8];
+            sprite->h = D_800F595A[*digit * 8];
+            sprite->clut = GetClut(304, 496);
+            prim = (u32 *)D_1F800164;
+            *(CardSprite *)prim = *sprite;
+            ot = (u32 *)D_1F8001E0;
+            ((CardSprite *)prim)->tag = ot[6];
+            ((CardSprite *)&ot[6])->tag = (u32)prim;
+            D_1F800164 += sizeof(CardSprite);
+        }
+    }
+    mode = (u32 *)D_1F800164;
+    SetDrawMode(mode, 0, 0, (u16)GetTPage(0, 0, 64, 0), NULL);
+    mask = 0xFFFFFF;
+    page = (FrameBuffer *)D_1F8001E0;
+    *mode = (*mode & 0xFF000000) | (page->ot[6] & mask);
+    D_1F800164 += 12;
+    page->ot[6] = (page->ot[6] & 0xFF000000) | ((u32)mode & mask);
+}
 
 /* Draws text `idx` of message table `table` at (x, y). */
 void func_800EBF1C(s32 table, s32 idx, s16 x, s16 y) {

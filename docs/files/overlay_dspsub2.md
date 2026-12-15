@@ -29,6 +29,10 @@ events) and the save/load menu drawing.
 | func_800EA7A4 | matched | Select one of two sprite lists and optionally draw an inset message. |
 | func_800EAA50 | matched | Draw a fixed sprite list at the requested depth. |
 | func_800EAC00 | matched | Stage a sprite from one of two texture rows. |
+| func_800EAD70 | matched | Draw a prompt window with an optional marker and footer. |
+| func_800EB358 | asm | Label and digit loop register allocation differs. |
+| func_800EB87C | asm | Time digit arithmetic and brightness registers differ. |
+| func_800EBC44 | matched | Draw two digits with an optional leading zero. |
 | func_800EBF1C | matched | draw message |
 | func_800EBFBC | matched | Submit a 16 by 16 sprite and set its texture page. |
 | others | asm | not attempted |
@@ -80,3 +84,7 @@ Each list entry supplies X and Y offsets, U and V texture coordinates,
 width, height and two palette coordinates. A first halfword of −1 marks
 the next entry as the end of the list. The loops read it before advancing
 the primitive buffer. Binding the cursor to `v0` preserves that order.
+
+The prompt window computes each center offset as a signed halfword before
+subtracting it from the corresponding rectangle coordinate. Narrowing only
+the resulting position changes the generated arithmetic.
