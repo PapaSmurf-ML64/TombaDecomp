@@ -185,6 +185,9 @@ From the source comments; not yet described in the sections above.
 | `func_800FAF5C` | Sub-state dispatcher: 0 = pick the next step from progress flags (same as func_800FABCC), 1-3 = run that step. |
 | `func_800FB050` | Initialize the progress task, run the same sub-state dispatcher as func_800FAF5C, advance to closing state, or free the task. |
 | `func_800FBFA8` | Checks the player position against 7 small trigger points (sub-state 3, remembering the index in unk24) and four fixed areas (sub-states 8-11). |
+| `func_800F9278` | Start an interaction with the speaker, wait for the helper to finish and restore player control. |
+| `func_800FC0E8` | Move the player up for 84 frames. The first walk sets the progress flag halfway through and again at the end. |
+| `func_800FCCA4` | Allocate actors from the spawn list and register each successful allocation at its original index. |
 | `func_800FC294` | Scripted player walk: 0 = lock the game, place the player at (0x74, 0x15A) and start an 84-frame timer; 1 = move the player down one pixel per frame, then unlock and reset. Proposed name: `info2_ScriptedWalkA`. |
 | `func_800FC3C0` | Scripted player walk (cf. func_800FC294): start at (0x12E, 0x197) and walk up (and left every other frame down to x 0x120) for 145 frames. Proposed name: `info2_ScriptedWalkB`. |
 | `func_800FC8B0` | Picks the next sub-state (unk5) from the selector, progress flags and the current stage/area. |

@@ -553,7 +553,6 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EC8A4);
 extern u8 *D_800FDCB4;
 extern void func_800EC8A4(Obj *obj);
 extern void func_800EBE5C(s32 layer, u8 *buf);
-extern void func_8001745C(u8 *buf, s32 x, s32 y, s32 w, s32 h);
 
 /* NONMATCHING notes: map scroll update + rebuild both map layers; original keeps &D_1F800176 in a register (la + lh/lhu 0(v1)), GCC folds it to absolute and spills a dead var slot (frame 0x30 vs 0x28). */
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800ECA4C);
@@ -1847,6 +1846,7 @@ s32 func_800F2EA0(Obj *obj) {
     return 1;
 }
 
+/* NONMATCHING: 27/100 words differ because GCC merges the final helper calls. */
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F2F80);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F3110);
@@ -2247,7 +2247,56 @@ void func_800F91E4(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F9278);
+extern Obj *D_8009E66C;
+extern u8 D_8009BCA6;
+
+/* Start an interaction, wait for the helper and restore player control. */
+void func_800F9278(Obj *obj) {
+    Obj *speaker = D_8009E66C;
+    SPos pos;
+    Obj *helper;
+
+    switch (obj->unk6) {
+    case 0:
+        speaker->unk5 = 2;
+        speaker->unk6 = 0;
+        D_800A539D = 4;
+        D_800A539E = 0;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        speaker->unk2E = speaker->unk69 - 1;
+        func_800EDC3C(speaker, 8, 0);
+        pos = *(SPos *)&speaker->x;
+        speaker->unk90 = func_800307AC(2, 53, &pos);
+        obj->unk6++;
+        break;
+    case 1:
+        helper = speaker->unk90;
+        if (helper->unk4 == 2) {
+            helper->unk4 = 3;
+            func_800EDBE8(speaker, 3, 0);
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        obj->unk6 = 0;
+        obj->unk5 = 0;
+        D_8009BCA7 = 0;
+        D_8009BCA6 = 0;
+        D_8009BCAA = 0;
+        D_800A5444 = 0;
+        speaker->unk2E = 3;
+        func_800EDC3C(speaker, 0, 0);
+        speaker->unk68 = 0;
+        speaker->unk6A = 0;
+        D_800A539C = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        speaker->unk5 = 0;
+        speaker->unk6 = 0;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F9424);
 
@@ -2276,6 +2325,7 @@ void func_800F95C8(Obj *obj) {
     }
 }
 
+/* NONMATCHING: 3/119 words differ in the slot increment and first store after allocation. */
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F9670);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800F984C);
@@ -2499,7 +2549,7 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FB1C0);
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FB468);
 
 extern Obj *D_8009E648;
-extern u8 D_8009BCA6, D_8009C306;
+extern u8 D_8009C306;
 
 /* Run the dialogue, advance the progress counters, and restore player control. */
 void func_800FB844(Obj *obj) {
@@ -2594,7 +2644,73 @@ void func_800FBFA8(Obj *obj) {
     obj->unk6 = 0;
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FC0E8);
+extern u8 D_8009C309;
+
+/* Walk the player upward for 84 frames, advancing progress on the first walk. */
+void func_800FC0E8(Obj *obj) {
+    s16 *py;
+    s32 next;
+
+    switch (obj->unk6) {
+    case 0:
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        D_800A53AA = 116;
+        D_800A53AE = 426;
+        D_800A53C6 = 2;
+        D_800A5399 = 0;
+        D_800A539C = 4;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        next = 2;
+        if (D_8009C309) {
+            next = 1;
+        }
+        obj->unk6 = next;
+        obj->unk8 = 84;
+        break;
+    case 1:
+        if (--obj->unk8 >= 0) {
+            s16 *y = &D_800A53AE;
+            (*y)--;
+            if (obj->unk8 >= 11) {
+                D_800A5399 = 0;
+            }
+        } else {
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_800A5399 = 1;
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    case 2:
+        if (--obj->unk8 >= 0) {
+            py = &D_800A53AE;
+            (*py)--;
+            if (obj->unk8 == 42) {
+                D_8009C309 = 1;
+            }
+            if (obj->unk8 >= 11) {
+                D_800A5399 = 0;
+            }
+        } else {
+            D_8009C309 = 2;
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_800A5399 = 1;
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
 
 /* Scripted player walk: 0 = lock the game, place the player at (0x74,
    0x15A) and start an 84-frame timer; 1 = move the player down one pixel per
@@ -2818,7 +2934,62 @@ INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FCA4C);
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FCB34);
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800FCCA4);
+typedef struct {
+    s16 id, character, base, animation;
+    s16 param[4];
+    s16 field10, field12, x, y, subtype, variant;
+} Info2Spawn;
+
+extern Info2Spawn *D_800FF8D8;
+
+/* Populate the object slots from the spawn list, retaining each entry's index. */
+void func_800FCCA4(Obj *parent) {
+    /* Keep the list across allocation calls and read the next ID before advancing i. */
+    register Info2Spawn *list __asm__("s3") = D_800FF8D8;
+    Info2Spawn *p;
+    Obj *obj;
+    s32 i, next;
+    register s32 id __asm__("v0");
+    s32 end;
+    s32 kind;
+
+    i = 0;
+    p = list;
+    if (p->id == 255) {
+        return;
+    }
+    end = 255;
+    kind = 0x30;
+    do {
+        obj = func_80018354();
+        next = i + 1;
+        if (obj) {
+            obj->unk0 = 1;
+            obj->unk2 = kind;
+            obj->unkA = 13;
+            obj->unk2E = p->base;
+            obj->unk3 = p->subtype;
+            obj->unkC = p->variant;
+            obj->unkE = p->id;
+            obj->x.h.i = p->x;
+            obj->y.h.i = p->y;
+            obj->z.h.i = 0;
+            obj->unkB4 = p->animation;
+            obj->unkB6 = p->character;
+            obj->unkB8 = p->field12;
+            obj->unkBA = p->field10;
+            obj->unk74 = p->param[0];
+            obj->unk76 = p->param[1];
+            obj->unk78 = p->param[2];
+            obj->unk7A = p->param[3];
+            D_8009E640[(s16)i] = obj;
+            obj->unk90 = parent;
+        }
+        p = &list[(s16)next];
+        id = p->id;
+        i = next;
+    } while (id != end);
+}
 
 /* Calls func_80022A50 while sub-state byte 5 is zero. */
 void func_800FCE30(u8 *task) {

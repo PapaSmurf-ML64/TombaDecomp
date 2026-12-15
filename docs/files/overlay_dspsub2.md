@@ -31,7 +31,7 @@ events) and the save/load menu drawing.
 | func_800EAC00 | matched | Stage a sprite from one of two texture rows. |
 | func_800EAD70 | matched | Draw a prompt window with an optional marker and footer. |
 | func_800EB358 | asm | Label and digit loop register allocation differs. |
-| func_800EB87C | asm | Time digit arithmetic and brightness registers differ. |
+| func_800EB87C | asm | Time digit extraction and brightness setup differ in 39 of 242 words. |
 | func_800EBC44 | matched | Draw two digits with an optional leading zero. |
 | func_800EBF1C | matched | draw message |
 | func_800EBFBC | matched | Submit a 16 by 16 sprite and set its texture page. |
@@ -78,6 +78,10 @@ assigns each free block the lowest unused save number. The return
 value counts occupied blocks in units of 8192 bytes.
 
 ## Menu sprites
+
+`func_800EB87C` displays the frame count as hours and minutes at 60 frames
+per second. It suppresses the first two hour digits while they are zero.
+The colon occupies a sprite position without consuming a digit.
 
 The list routines stage a 20-byte `CardSprite` in scratchpad memory.
 Each list entry supplies X and Y offsets, U and V texture coordinates,

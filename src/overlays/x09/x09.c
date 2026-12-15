@@ -111,9 +111,44 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80116C00);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80116C78);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80116C7C);
-
 extern u8 D_8009C619;
+
+/* Play the requested sound pair and move vertically until the timer expires. */
+void func_80116C7C(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        if (D_8009C619) {
+            if (obj->unk6A == 1) {
+                obj->unk6 = 1;
+                obj->unk20 = 32;
+                obj->unk82 = 0x100;
+                func_80020264(0x93, 1, 8, 120);
+                func_8001FFE8(0x91);
+            } else if (obj->unk6A == 2) {
+                obj->unk6 = 2;
+                obj->unk20 = 32;
+                obj->unk82 = 0x100;
+                func_80020264(0x94, 1, -8, 120);
+                func_8001FFE8(0x92);
+            }
+        }
+        break;
+    case 1:
+        obj->y.w -= obj->unk82 << 8;
+        if (--obj->unk20 == -1) {
+            obj->unk5 = 1;
+            obj->unk6 = 0;
+        }
+        break;
+    case 2:
+        obj->y.w += obj->unk82 << 8;
+        if (--obj->unk20 == -1) {
+            obj->unk5 = 2;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
 
 /* Move down for a timed interval, selecting the next step from the initial flags. */
 void func_80116DEC(Obj *obj) {
@@ -820,7 +855,6 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011C0D4);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011C4CC);
 
-extern u8 D_8009C360;
 void func_80033FF0(s32 kind, s16 x, s16 y, s16 z);
 
 /* Clear the event flag and trigger the positional effect when enabled. */
@@ -855,7 +889,41 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011C730);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011C914);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011C9C4);
+extern Obj *D_8009E454;
+
+/* Move the rotation center, position the sprite and update its phase. */
+void func_8011C9C4(Obj *obj, s32 unused, s32 angle) {
+    Obj *center = D_8009E454;
+    s32 phase;
+    u16 flags;
+    u8 *state;
+    s32 initial;
+
+    obj->unk30 += center->unk7C;
+    flags = obj->unk2E;
+    obj->unk34 += center->unk7E;
+    if (flags & 1) {
+        phase = (0x1BF - angle) & 0xFF;
+        obj->unk40->h.i = func_800229CC(phase, D_8009B698[1]) + obj->unk30;
+        obj->y.h.i = func_8002299C(phase, D_8009B698[1]) + obj->unk34;
+        obj->unk84 = 0;
+        obj->unk8C = 256 - (u8)angle;
+    } else {
+        phase = (angle + 0xC0) & 0xFF;
+        obj->unk40->h.i = func_800229CC(phase, D_8009B698[1]) + obj->unk30;
+        obj->y.h.i = func_8002299C(phase, D_8009B698[1]) + obj->unk34;
+        obj->unk84 = 0;
+        obj->unk8C = (u8)angle;
+    }
+    state = D_8009B698;
+    initial = *(s16 *)(state + 14);
+    if (state[8]) {
+        phase = initial - *(s16 *)(state + 2);
+    } else {
+        phase = initial + *(s16 *)(state + 2);
+    }
+    *(s16 *)(state + 14) = phase;
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011CB24);
 
@@ -1021,9 +1089,53 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011F7C0);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011FC08);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011FD70);
-
 s32 func_80052624(u8 *, u8 *);
+
+/* Select a contact response and spawn the type-0x1C effect when needed. */
+void func_8011FD70(Obj *obj, Obj *other) {
+    s32 result;
+    Obj *effect;
+    u16 facing;
+
+    if ((s16)func_80052624((u8 *)obj, (u8 *)other) != -1) {
+        other->unk7A = obj->unk2E & 1;
+        result = func_80050BBC((u8 *)obj, (u8 *)other);
+        if (result) {
+            if (result == 1) {
+                if (!(other->unk0 & 2)) {
+                    other->unk0 = 3;
+                    other->unk4 = 2;
+                    other->unk5 = 0;
+                    other->unk6 = 0;
+                }
+            } else if (other->unkB4 != 3) {
+                if (obj->unk2 == 1) {
+                    if (obj->unk3 == 4 && (obj->unkD | other->unkD)) {
+                        effect = func_80018354();
+                        if (effect) {
+                            effect->unk0 = 1;
+                            effect->unk2 = 0x1C;
+                            effect->unk3 = 4;
+                            effect->unkC = 4;
+                            effect->x.h.i = other->x.h.i;
+                            effect->y.h.i = other->y.h.i;
+                            effect->z.h.i = other->z.h.i;
+                        }
+                    }
+                }
+                func_800E92D4(500, other->x.h.i, other->y.h.i, other->z.h.i);
+                other->unk0 = 2;
+                facing = obj->unk2E;
+                other->unk4 = 2;
+                other->unk5 = 2;
+                other->unk6 = 0;
+                other->unk2E = ~facing & 1;
+            }
+        }
+        D_1F80019E = 0;
+    }
+}
+
 s32 func_80050AD0(Obj *obj, Obj *other);
 
 /* Apply the contact reaction and restore the player on a marked hit. */
@@ -1328,7 +1440,48 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80123A14);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80123C18);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80123FB4);
+/* Lower the object, wait, then raise it and reset its active state. */
+void func_80123FB4(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        if (obj->unkA7 == 1) {
+            obj->unk34 += 28 << 16;
+            func_80116814(obj);
+        } else {
+            obj->x.w = obj->unk30;
+            obj->y.w = obj->unk34 + (28 << 16);
+            obj->z.w = obj->unk38;
+        }
+        obj->unk20 = 1200;
+        obj->unk6++;
+        break;
+    case 1:
+        if (--obj->unk20 == -1) {
+            obj->unk0 = 5;
+            obj->unk20 = 56;
+            obj->unk6++;
+            if (obj->unkA7 == 1) {
+                func_80116814(obj);
+            }
+        }
+        break;
+    case 2:
+        func_80022E44(obj);
+        if (obj->unkA7 == 1) {
+            obj->unk34 -= 0x8000;
+            func_80116814(obj);
+        } else {
+            obj->y.w -= 0x8000;
+        }
+        if (--obj->unk20 == -1) {
+            obj->unk4 = 1;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            obj->unk0 = 1;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80124148);
 

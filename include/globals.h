@@ -8,6 +8,7 @@ extern u8 D_8009C268, D_8009C26C;
 extern SprCell D_800AFF18[];
 extern u8 D_8009C100[], D_8009C104[];
 extern u8 D_8009C3F0, D_8009C9E4;
+extern void *D_800B0680[];
 extern u8 D_800B07CC[];
 extern u8 D_8009C20C[];
 extern s32 D_1F800070, D_1F800074;
@@ -213,8 +214,13 @@ typedef struct SGameState {
     u8 unk3E;       /* 8009BCDE */
     u8 pad3F[0x58 - 0x3F];
     u8 unk58;       /* 8009BCF8 */
-    u8 pad59[0x978 - 0x59];
+    u8 pad59[0x758 - 0x59];
+    u8 unk758;
+    u8 pad759[0x978 - 0x759];
     s8 unk978;      /* 8009C618: 3 = probably vertical-lock mode */
+    u8 pad979;
+    u8 unk97A;
+    u8 unk97B;
 } SGameState;
 extern SGameState D_8009BCA0;
 extern u16 D_8009BCC8; /* stage number (D_8009BCA0.unk28); *(s32 *)&D_8009BCC8 compares stage and area (D_8009BCCA) together */

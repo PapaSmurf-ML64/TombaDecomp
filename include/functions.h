@@ -104,6 +104,7 @@ void func_80022618(Obj *obj, u16 i);
 void func_80028A74(u8, u8, u8, u8);
 void func_80110DA0(s32, s32, s32);
 void func_8004C258(void *w, s32 a, s32 b);
+void func_8001745C(void *, s16, s16, s16, s16);
 void func_8001A774(void);
 void func_8001A954(void);
 void func_800223E0(void);
