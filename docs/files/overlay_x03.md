@@ -77,6 +77,14 @@ Area overlay. Its own code is in `src/overlays/x03/x03.c`; the code shared by al
 | `func_80132798` | Spawn type 0x1A and 0x32 objects when the progress flags permit. |
 | `func_801331E4` | Spawn type 0x32 objects and attach unflagged entries to the parent. |
 | `func_80133468` | Spawn a second type 0x32 list unless the progress byte equals 255. |
+| `func_8011FB5C` | Check the facing flag and probe at a rotated 16-unit offset. |
+| `func_80128F34` | Update the actor and wait for variant 3 to finish animating before release. |
+| `func_8012A98C` | Test that `D_8009C430` is set and `D_8009C1C5` is below 255. |
+| `func_8012B008` | Update the two trigger substates for index 40. |
+| `func_8012BBA8` | Handle the trigger for index 41 and advance active animations. |
+| `func_8013254C` | Select the event handler by area and substate. |
+| `func_80133144` | Run the task update while the event flag is set, or finish and release it. |
+| `func_801341B0` | Start the active substate when both progress flags permit, or finish and release the actor. |
 
 All other functions in this file are still `INCLUDE_ASM`.
 
