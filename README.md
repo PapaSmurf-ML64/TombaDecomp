@@ -5,13 +5,13 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 ## Decompilation progress
 
 <!-- STATUS-BEGIN -->
-![Code matched](https://img.shields.io/badge/code-27.97%25-blue) ![Functions matched](https://img.shields.io/badge/functions-1697%2F3052-blue)
+![Code matched](https://img.shields.io/badge/code-28.23%25-blue) ![Functions matched](https://img.shields.io/badge/functions-1707%2F3052-blue)
 
 | Scope | Matched code | Bytes matched | Functions matched |
 |---|---|---:|---:|
-| **Overall** | `██████░░░░░░░░░░░░░░` 27.97% | 443,772 / 1,586,548 | 1,697 / 3,052 |
+| **Overall** | `██████░░░░░░░░░░░░░░` 28.23% | 447,808 / 1,586,548 | 1,707 / 3,052 |
 | **Main executable** | `████████░░░░░░░░░░░░` 41.69% | 117,800 / 282,564 | 549 / 737 |
-| **Overlays** | `█████░░░░░░░░░░░░░░░` 25.00% | 325,972 / 1,303,984 | 1,148 / 2,315 |
+| **Overlays** | `█████░░░░░░░░░░░░░░░` 25.31% | 330,008 / 1,303,984 | 1,158 / 2,315 |
 
 Progress measures matched game-code bytes. PsyQ 3.7 library code (~112 KB from 0x8005B38C) is excluded, and shared area-overlay code counts once.
 
@@ -43,13 +43,13 @@ All 25 configured overlay images rebuild byte-identically.
 | `area common (x00..x19)` | `██░░░░░░░░░░░░░░░░░░` 8.77% | 114 / 301 | 158,832 |
 | `x01` | `██░░░░░░░░░░░░░░░░░░` 9.34% | 81 / 242 | 139,264 |
 | `x00` | `██░░░░░░░░░░░░░░░░░░` 8.19% | 71 / 235 | 126,912 |
-| `x03` | `███░░░░░░░░░░░░░░░░░` 13.70% | 86 / 219 | 104,904 |
+| `x03` | `███░░░░░░░░░░░░░░░░░` 15.59% | 94 / 219 | 102,604 |
 | `x04` | `███░░░░░░░░░░░░░░░░░` 16.04% | 94 / 199 | 88,580 |
 | `x10` | `███░░░░░░░░░░░░░░░░░` 13.16% | 72 / 176 | 87,564 |
 | `info2` | `████████░░░░░░░░░░░░` 40.05% | 132 / 193 | 53,620 |
 | `x14` | `██░░░░░░░░░░░░░░░░░░` 11.78% | 35 / 125 | 55,100 |
 | `x09_event` | `██░░░░░░░░░░░░░░░░░░` 11.57% | 23 / 67 | 34,032 |
-| `dspsub` | `██████████░░░░░░░░░░` 49.66% | 32 / 41 | 17,240 |
+| `dspsub` | `███████████░░░░░░░░░` 54.72% | 34 / 41 | 15,504 |
 | `x06_sprite` | `███░░░░░░░░░░░░░░░░░` 16.07% | 17 / 35 | 23,756 |
 | `info3` | `██████████░░░░░░░░░░` 48.88% | 36 / 53 | 13,636 |
 | `info` | `████████░░░░░░░░░░░░` 40.27% | 36 / 52 | 15,484 |

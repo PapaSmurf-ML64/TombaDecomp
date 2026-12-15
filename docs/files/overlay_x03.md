@@ -6,6 +6,14 @@ Area overlay. Its own code is in `src/overlays/x03/x03.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_8011A408` | React to contact with a diminishing swing, then reset the rotation. |
+| `func_8011A5C0` | Set bounds and clear the contact flag after the swing update. |
+| `func_8011C648` | Test for player overlap on all three axes while interaction is enabled. |
+| `func_80132B04` | Apply or clear event 0xAA and restore the player state after a 200-tick countdown. |
+| `func_80132C88` | Check the trigger position or update event 0xAA. |
+| `func_80132D7C` | Advance the event task while enabled and release it when finished. |
+| `func_80133004` | Check progress or update the 300-tick countdown for event 0xAB. |
+| `func_80133FD4` | Start or update the active substate according to progress. |
 | `func_8011A318` | Set bounds from the subtype table and clear the hit flag after each update. |
 | `func_8011EB3C` | Select the second object's hit state and facing on contact. |
 | `func_8012A7A4` | Activate on contact or event 0x7D and animate the sprite. |

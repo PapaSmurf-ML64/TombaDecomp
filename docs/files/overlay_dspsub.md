@@ -26,6 +26,7 @@ padding after the last table belongs to `menu_data`, starting at offset
 | func_800EA7E8 | matched | Draw frame parts as textured quads. Palette bit 7 controls transparency. |
 | func_800EAA60 | matched | Draw the item icon, optional marker and selection highlight. |
 | func_800EAF70 | matched | Draw the menu glyph stream with optional line breaks. |
+| func_800EB1EC | matched | Draw up to two menu columns with green tiles behind selected rows. |
 | func_800EB648 | matched | Load the menu image, install the data tables and reset the cursor context. Proposed name: `dspsub_MenuInit`. |
 | func_800EB72C | matched | Move the cursor to the row selected by the current column. |
 | func_800EB7BC | matched | Move between menu rows and columns and play cursor tones. |
@@ -40,6 +41,7 @@ padding after the last table belongs to `menu_data`, starting at offset
 | func_800ED7CC | matched | Move the menu position with a modifier or return the pressed direction. |
 | func_800ED8D0 | asm | Project an object, then adjust and clamp the menu view. Requires inline GTE projection. |
 | func_800EE650 | matched | Process timed text commands and draw the active menu list. |
+| func_800EEBBC | matched | Initialize the menu, repeat held directions and dispatch to the current mode. |
 | func_800EEE28 | matched | Scan all 256 entries and return the last qualifying index plus one, with a minimum of 1. |
 | func_800EFA10 | matched | Draw an 8-by-8 textured square centered at the packed position. Proposed name: `dspsub_DrawSquare8`. |
 | func_800EFEEC | matched | Select the message for the stage and mode, then open the text window. Proposed name: `dspsub_OpenStageMessage`. |
@@ -47,6 +49,11 @@ padding after the last table belongs to `menu_data`, starting at offset
 | others | asm | not attempted |
 
 ## Menu glyphs and selection
+
+`func_800EEBBC` shares initialization with `func_800EB648`. It accepts
+states 0 and 1 and modes 0 through 3. Other values leave the result
+undefined. Holding the same direction repeats after 32 updates and
+then every four updates.
 
 `func_800EAF70` reads five-byte glyph records. A nonzero final byte
 offsets the glyph ten pixels up and left without moving the cursor.
