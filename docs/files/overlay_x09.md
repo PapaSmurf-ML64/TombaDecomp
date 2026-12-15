@@ -4,6 +4,10 @@ Area overlay. Its own code is in `src/overlays/x09/x09.c`. The area overlays als
 
 | Function | What it does | Status |
 |---|---|---|
+| `func_80116C7C` | Play the sound pair and move up or down until the timer expires. | matched |
+| `func_8011C9C4` | Move the rotation center, position the sprite and update its phase. | matched |
+| `func_8011FD70` | Select a contact response and spawn a type-0x1C effect for the eligible hit. | matched |
+| `func_80123FB4` | Lower the object, wait, then raise it and reset its active state. | matched |
 | `func_80119D54` | Start and advance the rotation sequence when the player is in range. | matched. Proposed name: `x09_RotationSequence`. |
 | `func_80119E94` | Update the paired rotating objects and synchronize their phases. | matched |
 | `func_8011E46C` | Initialize or release the item and dispatch its subtype-specific action. | matched |
