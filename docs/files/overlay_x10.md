@@ -8,6 +8,8 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 
 | Function | What it does |
 |---|---|
+| `func_8011BA78` | Move toward the linked object and keep following it until a button press. |
+| `func_8011C914` | Carry the linked object, play the release animation and spawn its replacement. |
 | `func_8012ABE0` | Save the palette and alternate it with the next four rows twelve times. |
 | `func_8012AD64` | Run dialogues 4 through 7 and move out and back between messages. |
 | `func_8012B244` | Run dialogues 8 through 10 and record the second stage of the event. |
@@ -205,6 +207,12 @@ The former split at `func_8012E0A4` interrupted the state dispatch in
 with `python3 tools/sync_overlay_src.py x10`.
 
 ## Remaining register and branch differences
+
+`func_8011BD20` differs in 173 of 182 words. GCC folds the opposite angle
+copy and saves fewer registers. The other differences affect the initial
+bounds and sprite flags in `func_8011CD70` (6 of 121), the second object's
+state comparison in `func_8011CF54` (2 of 99), and the absolute distances
+in `func_8011E37C` (4 of 303).
 
 `func_8012C2EC` differs in 22 of 124 words. GCC keeps camera X in a
 register while writing the child position instead of loading it again.
