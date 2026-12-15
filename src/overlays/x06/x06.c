@@ -1,10 +1,28 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_801155A4);
+/* Rotate the view and set the camera translation from its position and offset. */
+void func_801155A4(u8 *obj) {
+    s32 *camera = (s32 *)&D_1F8000C0.h[8];
+
+    *(s32 *)(obj + 8) = **(s32 **)(obj + 0x34) - (160 << 16);
+    *(s32 *)(obj + 12) = *camera + (120 << 16);
+    *(s32 *)(obj + 16) = **(s32 **)(obj + 0x38);
+    func_80024AEC(&D_1F8000C0.mat);
+    RotMatrixY(*(s32 *)(obj + 0x24) + (*(s32 *)(obj + 0x7C) << 4) / 360, &D_1F8000C0.mat);
+    RotMatrixX(*(s32 *)(obj + 0x20), &D_1F8000C0.mat);
+    D_1F8000C0.mat.t[0] = -D_1F8000C0.h[1];
+    D_1F8000C0.mat.t[1] = -D_1F8000C0.h[3];
+    D_1F8000C0.mat.t[2] = -D_1F8000C0.h[5];
+    D_1F800060.x = -D_1F8000C0.h[7];
+    D_1F800060.y = -D_1F8000C0.h[9];
+    D_1F800060.z = -D_1F8000C0.h[11];
+    ApplyMatrixSV(&D_1F8000C0.mat, &D_1F800060, &D_1F800068);
+    D_1F8000C0.mat.t[0] += D_1F800068.x;
+    D_1F8000C0.mat.t[1] += D_1F800068.y;
+    D_1F8000C0.mat.t[2] += D_1F800068.z;
+}
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80115708);
-
-extern s16 D_800A53B2;
 
 /* Update the NPC and select dialogue by area and player position. */
 void func_8011590C(Obj *obj) {
@@ -64,7 +82,7 @@ void func_80115AB4(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: 10/135 words differ in model part count, offset table and range limit registers. */
+/* NONMATCHING: the signed limit check uses the copied bound instead of the original, 1/135 words. */
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80115AF0);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80115D0C);
@@ -242,19 +260,18 @@ void func_8011A238(Obj *obj) {
     }
 }
 
-
 /* Resolve the object's model pointer through its table offset. */
 void func_8011A2D4(Obj *obj) {
-    /* Keep the original table register and two separate base reads. */
-    register u8 *volatile *table __asm__("$5") = &D_1F800334;
-    register s32 index __asm__("$3") = *(s16 *)&obj->unkAC;
-    register s32 *entry __asm__("$2") = (s32 *)*table;
-    register u8 *base __asm__("$3");
+    /* Reuse the index register for the base address and read the table twice. */
+    u8 *volatile *table = &D_1F800334;
+    s32 *entry = (s32 *)*table;
+    u32 address = *(s16 *)&obj->unkAC;
 
-    entry += index;
-    base = *table;
+    entry += (s32)address;
+    address = (u32)*table;
+    address += entry[1];
 
-    *(u8 **)((u8 *)obj + 0xA0) = base + entry[1];
+    *(u8 **)((u8 *)obj + 0xA0) = (u8 *)address;
 }
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011A304);
@@ -263,7 +280,7 @@ INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011A588);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011A8B0);
 
-/* NONMATCHING notes: camera and script load scheduling, 52/99 words differ. */
+/* NONMATCHING: camera and script load scheduling differs in 48/99 words. */
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011ABF4);
 
 s32 func_8011DF14(Obj *);
@@ -425,8 +442,10 @@ void func_8011C0BC(u8 *context, s16 x, s16 y) {
     func_8004F24C(21, 1);
 }
 
+/* NONMATCHING: sprite part loads and ordering-table insertion differ, 67/179 words. */
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011C234);
 
+/* NONMATCHING: scale load, final vertex and ordering-table registers differ, 19/201 words. */
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011C500);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011C824);
@@ -507,4 +526,75 @@ INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011D890);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011DF14);
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011E068);
+extern void *D_80122360[];
+
+/* Animate the object, then spin through an arc and release it offscreen. */
+void func_8011E068(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        obj->unk4 = state + 1;
+        obj->unkD = 0;
+        obj->unk1E = 3;
+        obj->unkF = 0xF0;
+        obj->unkA = 2;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        obj->unk6C = 16;
+        obj->unk6E = 32;
+        obj->unk70 = 16;
+        obj->unk72 = 32;
+        obj->unk3C = D_1F8002C8[2];
+        obj->unk24 = D_80122360[obj->unkC];
+        func_800229FC(obj);
+        break;
+    case 1:
+        func_8011DF14(obj);
+        func_80022A50(obj);
+        break;
+    case 2:
+        func_8011DF14(obj);
+        switch (obj->unk5) {
+        case 0:
+            obj->unkB = 1;
+            obj->unkF = 4;
+            obj->unk0 = 2;
+            obj->unk82 = -1024;
+            obj->unk28 = D_8007722C;
+            obj->unk5++;
+            obj->unk24 = D_80122360[3];
+            func_800229FC(obj);
+            break;
+        case 1:
+            if (obj->unk82 > 0) {
+                obj->unk24 = D_80122360[1];
+                func_800229FC(obj);
+                obj->unk5++;
+            }
+            /* Fall through. */
+        case 2:
+            func_80022A50(obj);
+            func_80022618(obj, 1 - obj->unk2E);
+            obj->unk82 += 64;
+            if (obj->unk82 > 1024) {
+                obj->unk82 = 1024;
+            }
+            obj->y.w += obj->unk82 << 8;
+            if (!obj->unk1) {
+                obj->unk4++;
+            }
+            break;
+        }
+        if (obj->unk2E & 1) {
+            obj->unk8C = (obj->unk8C + 20) & 255;
+        } else {
+            obj->unk8C = (obj->unk8C - 20) & 255;
+        }
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}

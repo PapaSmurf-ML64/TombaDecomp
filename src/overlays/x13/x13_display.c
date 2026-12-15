@@ -6,7 +6,6 @@ typedef struct {
 
 extern X13Command *D_8011754C[];
 extern s16 D_80117550[], D_80117552[];
-extern u32 D_8009BCD0;
 extern u16 D_8009C642;
 extern s32 D_80119C74, D_80119C78, D_80119C7C, D_80119C80;
 extern u8 D_8001F1C0[];

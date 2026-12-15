@@ -4,6 +4,7 @@ Area overlay. Its own code is in `src/overlays/x06/x06.c`. The area overlays als
 
 | Function | What it does | Status |
 |---|---|---|
+| `func_801155A4` | Rotate the view and update the camera translation. | matched |
 | `func_8011590C` | Update the NPC and select dialogue by area and player position. | matched |
 | `func_80115AB4` | Dispatch the object update by area. | matched |
 | `func_80117654` | Spawn type 0x56 objects from a list of position offsets. | matched |
@@ -21,14 +22,17 @@ Area overlay. Its own code is in `src/overlays/x06/x06.c`. The area overlays als
 | `func_8011D6A8` | Classify the current value against three thresholds. | matched |
 | `func_8011D858` | Run both player update routines. | matched |
 | `func_8011D6F8` | Trigger the contact reaction and decrement the linked task counter. | matched |
+| `func_8011E068` | Animate the object, then spin through an arc and release it offscreen. | matched |
 
-All other functions remain in assembly. Three attempts still differ.
+All other functions remain in assembly. Five attempts still differ.
 
 | Function | Words different | Remaining issue |
 |---|---|---|
-| `func_80115AF0` | 10/135 | Register allocation for the model part count, offset table and range limit |
+| `func_80115AF0` | 1/135 | The signed comparison uses the copy of the upper bound |
 | `func_80117740` | 11/64 | The compiler uses one base for both path points |
-| `func_8011ABF4` | 52/99 | Camera and script load scheduling |
+| `func_8011ABF4` | 48/99 | Camera and script load scheduling |
+| `func_8011C234` | 67/179 | Sprite part loads and ordering-table insertion |
+| `func_8011C500` | 19/201 | Scale load, final vertex and ordering-table registers |
 
 ## Angle-dependent velocity
 
@@ -45,7 +49,9 @@ The stored speed is clamped to zero after this calculation if negative.
 `func_8011A2D4` reads the signed 16-bit index at object offset `0xAC`.
 It uses the 32-bit offset at word index `index + 1` in the table pointed to
 by `D_1F800334`. It adds that offset to the table base and stores the
-resulting pointer at object offset `0xA0`.
+resulting pointer at object offset `0xA0`. Reusing the index local for the
+base and the final address lets GCC allocate the registers without
+explicit register assignments.
 
 ## Event gate
 

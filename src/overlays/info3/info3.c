@@ -525,7 +525,6 @@ void func_800EBAF8(Obj *obj, s16 x, s16 y) {
 
 extern void *D_800F0780[][8];
 extern u8 D_800EE048[][2];
-void func_8002367C(s32 id);
 
 /* Set the animation and activate the event when its required flag is set. */
 void func_800EBB6C(Obj *obj) {

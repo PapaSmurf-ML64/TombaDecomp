@@ -5,13 +5,13 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 ## Decompilation progress
 
 <!-- STATUS-BEGIN -->
-![Code matched](https://img.shields.io/badge/code-20.17%25-blue) ![Functions matched](https://img.shields.io/badge/functions-1499%2F3442-blue)
+![Code matched](https://img.shields.io/badge/code-20.34%25-blue) ![Functions matched](https://img.shields.io/badge/functions-1504%2F3442-blue)
 
 | Scope | Matched code | Bytes matched | Functions matched |
 |---|---|---:|---:|
-| **Overall** | `████░░░░░░░░░░░░░░░░` 20.17% | 319,896 / 1,585,652 | 1,499 / 3,442 |
+| **Overall** | `████░░░░░░░░░░░░░░░░` 20.34% | 322,444 / 1,585,652 | 1,504 / 3,442 |
 | **Main executable** | `██████░░░░░░░░░░░░░░` 31.08% | 87,828 / 282,564 | 493 / 737 |
-| **Overlays** | `████░░░░░░░░░░░░░░░░` 17.81% | 232,068 / 1,303,088 | 1,006 / 2,705 |
+| **Overlays** | `████░░░░░░░░░░░░░░░░` 18.00% | 234,616 / 1,303,088 | 1,011 / 2,705 |
 
 Progress measures matched game-code bytes. PsyQ 3.7 library code (~112 KB from 0x8005B38C) is excluded, and shared area-overlay code counts once.
 
@@ -49,7 +49,7 @@ All 25 configured overlay images rebuild byte-identically.
 | `info2` | `███████░░░░░░░░░░░░░` 36.53% | 125 / 193 | 56,772 |
 | `x09` | `██░░░░░░░░░░░░░░░░░░` 11.69% | 46 / 199 | 73,512 |
 | `x14` | `██░░░░░░░░░░░░░░░░░░` 11.36% | 35 / 188 | 55,352 |
-| `x06` | `██░░░░░░░░░░░░░░░░░░` 10.60% | 17 / 47 | 32,332 |
+| `x06` | `███░░░░░░░░░░░░░░░░░` 13.35% | 19 / 47 | 31,336 |
 | `dspsub` | `███░░░░░░░░░░░░░░░░░` 17.37% | 18 / 41 | 28,296 |
 | `info3` | `████████░░░░░░░░░░░░` 38.42% | 31 / 53 | 16,424 |
 | `info` | `██████░░░░░░░░░░░░░░` 31.06% | 31 / 52 | 17,872 |
@@ -64,7 +64,7 @@ All 25 configured overlay images rebuild byte-identically.
 | `x16_event` | `████████████████████` 100.00% | 19 / 19 | 0 |
 | `x16` | `████████████████████` 100.00% | 18 / 18 | 0 |
 | `x13_display` | `████████████████████` 100.00% | 6 / 6 | 0 |
-| `x11` | `█████████████░░░░░░░` 63.91% | 6 / 9 | 1,552 |
+| `x11` | `████████████████████` 100.00% | 9 / 9 | 0 |
 | `x13` | `████████████████████` 100.00% | 7 / 7 | 0 |
 | `gover` | `████████████████████` 100.00% | 7 / 7 | 0 |
 | `x18` | `██████████████░░░░░░` 68.01% | 4 / 6 | 696 |

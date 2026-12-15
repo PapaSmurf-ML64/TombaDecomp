@@ -127,7 +127,6 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80118024);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011817C);
 
-void func_80022D3C(Obj *, s32);
 
 /* Initialize the object bounds by variant, then update or release it. */
 void func_80118334(Obj *obj) {
