@@ -6,8 +6,8 @@ extern u8 D_800A55C8[];
 extern void (*D_8007F6F4[])(u8 *);
 
 void func_8005B1F8(void);
-extern void func_80125C84(void);
-extern void func_8011F188(void);
+extern void func_80125C84(Obj *, Obj *);
+extern void func_8011F188(Obj *, Obj *);
 extern void func_8005A184(u8 *);
 extern void (*D_8007F988[])(u8 *);
 
@@ -816,16 +816,181 @@ Obj *func_80059A40(Obj *obj) {
     return D_1F8003C0;
 }
 
-/* Dispatch on D_8009BCC8 (probably current stage): 0 -> func_80125C84, else func_8011F188. */
-void func_80059B1C(void) {
+/* Forward both objects to the stage contact handler. */
+inline void func_80059B1C(Obj *obj, Obj *other) {
     if (D_8009BCC8 == 0) {
-        func_80125C84();
+        func_80125C84(obj, other);
     } else {
-        func_8011F188();
+        func_8011F188(obj, other);
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_80059B58);
+extern s16 D_1F800250;
+extern void **D_1F800260;
+s16 func_800450FC(u8 *, s16, s16);
+void func_80125D14(Obj *, Obj *);
+void func_8012631C(Obj *, Obj *);
+void func_80125DA8(Obj *, Obj *);
+void func_80126064(Obj *, Obj *);
+void func_801261C4(Obj *, Obj *);
+void func_80120608(Obj *, Obj *);
+void func_8011D2AC(Obj *, Obj *);
+s32 func_801269B4(Obj *, Obj *);
+s32 func_8011E2B8(Obj *, Obj *);
+void func_8011E888(Obj *, Obj *);
+void func_8011E7C4(Obj *, Obj *);
+void func_801205F4(Obj *, Obj *);
+void func_8011C73C(Obj *, Obj *);
+void func_8011E6DC(Obj *, Obj *);
+void func_8012629C(Obj *, Obj *);
+void func_80120598(Obj *, Obj *);
+
+/* Probe ahead of the object, then dispatch contacts from the two candidate lists. */
+s32 func_80059B58(Obj *obj, u8 low) {
+    Obj **list;
+    Obj *other;
+    /* Keep the offset in the register later reused for the probe Y. */
+    register s16 delta asm("a2");
+    s16 distance;
+    s16 x;
+    s16 hit;
+
+    if (obj->unk9E) {
+        return 0;
+    }
+    D_1F8003C0 = NULL;
+    if (low) {
+        *(s16 *)&obj->padE4[6] = obj->y.h.i - 2;
+    } else {
+        *(s16 *)&obj->padE4[6] = obj->y.h.i - 8;
+    }
+    delta = (obj->unk2E & 1) ? -16 : 16;
+    hit = func_800450FC((u8 *)obj, obj->unk40->h.i + delta, *(s16 *)&obj->padE4[6]);
+    if (hit) {
+        obj->unk9E = hit == 2 ? 5 : 6;
+        if (obj->unk2E & 1) {
+            obj->unk40->h.i -= 12;
+        } else {
+            obj->unk40->h.i += 12;
+        }
+        /* This probe records a count in the same word as the candidate pointer. */
+        D_1F8003C0 = (Obj *)((s32)D_1F8003C0 + 1);
+        return (s32)D_1F8003C0;
+    }
+
+    switch (((u16 *)obj->unk24)[2]) {
+    case 0:
+        distance = 9;
+        break;
+    case 1:
+        distance = 10;
+        break;
+    case 2:
+        distance = 12;
+        break;
+    default:
+        distance = 24;
+        break;
+    }
+    if (obj->padA8[1]) {
+        distance = 12;
+    }
+    delta = -distance;
+    if (!(obj->unk2E & 1)) {
+        delta = distance;
+    }
+    x = delta + obj->unk40->h.i;
+    list = (Obj **)D_1F800268;
+    D_1F80019E = D_1F800254;
+    *(s16 *)&obj->padE4[4] = x;
+    while (D_1F80019E) {
+        other = *list++;
+        D_1F80019E--;
+        if (other->unk0 & 1) {
+            switch (other->unk2) {
+            case 0x1:
+                func_80125D14(obj, other);
+                break;
+            case 0x2:
+                func_80125C84(obj, other);
+                break;
+            case 0x3:
+                func_800593EC(obj, other);
+                break;
+            case 0x4:
+                func_80059B1C(obj, other);
+                break;
+            case 0x5:
+                func_8012631C(obj, other);
+                break;
+            case 0x6:
+                func_80125DA8(obj, other);
+                break;
+            case 0x15:
+                func_80126064(obj, other);
+                break;
+            case 0xE:
+                func_801261C4(obj, other);
+                break;
+            case 0x1C:
+                func_80120608(obj, other);
+                break;
+            case 0x1D:
+                func_8011D2AC(obj, other);
+                break;
+            case 0x14:
+                func_801269B4(obj, other);
+                break;
+            case 0x34:
+                func_8011E2B8(obj, other);
+                break;
+            case 0x10:
+            case 0x11:
+            case 0x19:
+            case 0x35:
+            case 0x37:
+            case 0x3D:
+            case 0x3E:
+                func_8005975C(obj, other);
+                break;
+            case 0x1F:
+                func_8011E888(obj, other);
+                break;
+            case 0x22:
+                func_8011E7C4(obj, other);
+                break;
+            case 0x31:
+                func_801205F4(obj, other);
+                break;
+            case 0x42:
+                func_8011C73C(obj, other);
+                break;
+            case 0x24:
+                func_8011E6DC(obj, other);
+                break;
+            }
+        }
+    }
+    if (!D_1F8003C0) {
+        D_1F80019E = D_1F800250;
+        list = (Obj **)D_1F800260;
+        while (D_1F80019E) {
+            other = *list++;
+            D_1F80019E--;
+            if (other->unk0 & 1) {
+                switch (other->unk2) {
+                case 0xB:
+                    func_8012629C(obj, other);
+                    break;
+                case 0x21:
+                    func_80120598(obj, other);
+                    break;
+                }
+            }
+        }
+    }
+    return (s32)D_1F8003C0;
+}
 
 /* Spawns the objects listed for the current stage/area: D_8007F6A4[stage][area] is a list of 4-byte {type, id, ?, init-now} entries ended by 0xFF; if init-now is set the type's handler is run once immediately. */
 void func_80059F7C(void) {
