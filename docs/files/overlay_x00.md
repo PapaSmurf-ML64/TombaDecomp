@@ -6,6 +6,12 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80120474` | Spawn five parts, retain the last twice and trigger the group after a delay. |
+| `func_8011FA84` | Run event 0x33 for variant one, then advance the parent after a delay. |
+| `func_8011FF1C` | Move along the ground and transfer the position and angle to the player. |
+| `func_8012095C` | Rotate the object and spawn an offset type-0x31 sprite every eight updates. |
+| `func_80120A6C` | Trigger two offset effects, then blink before release. |
+| `func_80120BC0` | Control the part sequence and synchronize the rotating child with the parent. |
 | `func_80118944` | Initialize the type-9 group, dispatch the subtype update and release each sprite after the event. |
 | `func_80119498` | Spawn a type-9 parent, its companion and four orbiting sprites. |
 | `func_80119648` | Attempt four sprite spawns with progressively larger horizontal and vertical radii. |
