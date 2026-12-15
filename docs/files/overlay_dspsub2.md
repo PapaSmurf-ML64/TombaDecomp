@@ -40,6 +40,7 @@ remains separate. Run `python3 tools/sync_overlay_src.py dspsub2` to refresh.
 | func_800EAA50 | matched | Draw a fixed sprite list at the requested depth. |
 | func_800EAC00 | matched | Stage a sprite from one of two texture rows. |
 | func_800EAD70 | matched | Draw a prompt window with an optional marker and footer. |
+| func_800EB0DC | matched | Draw the text string in `D_800F5D48`; codes -7 to -1 are controls (-6 skips three halfwords, -3 is a line break when enabled). |
 | func_800EB358 | asm | Label and digit loop register allocation differs. |
 | func_800EB87C | asm | Time digit extraction and brightness setup differ in 39 of 242 words. |
 | func_800EBC44 | matched | Draw two digits with an optional leading zero. |
@@ -170,6 +171,19 @@ Each list entry supplies X and Y offsets, U and V texture coordinates,
 width, height and two palette coordinates. A first halfword of −1 marks
 the next entry as the end of the list. The loops read it before advancing
 the primitive buffer. Binding the cursor to `v0` preserves that order.
+
+`func_800EB0DC` copies each 5-byte font record (U, V, width, height,
+overlay flag) byte by byte into a local array. Glyphs with the flag set
+are drawn 11 pixels left and 10 up without advancing the pen; others
+advance it by their width and sit 2 pixels higher when wider than 10.
+Matching notes (2026-12-15, W1): load the pen Y before the pen X into
+locals (register order), write the line break as `y += 9` before the
+X reset, and test `w >= 11` for the raised case.
+
+A later attempt at `func_800EB87C` (W1, 2026-12-15) reached 45/242
+words: a separate pointer for the mode packet after the loop avoids a
+spill, and the brightness, mask and digit-temporary registers still
+differ. The earlier 39/242 attempt is not recorded.
 
 The prompt window computes each center offset as a signed halfword before
 subtracting it from the corresponding rectangle coordinate. Narrowing only
