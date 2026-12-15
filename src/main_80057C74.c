@@ -11,15 +11,606 @@ extern void func_8011F188(void);
 extern void func_8005A184(u8 *);
 extern void (*D_8007F988[])(u8 *);
 
-INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_80057C74);
+/* These sprites keep the animation table pointer at offset 0xA8. */
+#define AREA_ANIMS(obj) (*(void ***)&(obj)->padA8)
 
+/* Select a placed sprite animation and restart it. */
+static inline void SetAreaAnimation(Obj *obj, s32 index) {
+    *(s16 *)&obj->unkAC = index;
+    obj->unk24 = AREA_ANIMS(obj)[index];
+    func_800229FC(obj);
+}
+
+extern u8 D_8009BCA4, D_8009BCDD;
+
+/* Accelerate the sprite and player upward together. */
+static inline void RaiseAreaPair(Obj *obj, Obj *player) {
+    obj->unk82 += 0x20;
+    if (obj->unk82 > 0x600) {
+        obj->unk82 = 0x600;
+    }
+    obj->y.w -= obj->unk82 << 8;
+    player->y.w -= obj->unk82 << 8;
+}
+
+/* Walk the player to the sprite and raise both until the stage transition. */
+void func_80057C74(Obj *obj) {
+    Obj *player = &D_800A5398;
+
+    switch (obj->unk6) {
+    case 0:
+        if ((*(u32 *)&player->unk4 & 0xFFFFFF) == 0x23001) {
+            player->unk0 = 5;
+            player->unk1 = 1;
+            player->unk4 = 5;
+            player->unk5 = 65;
+            player->unk6 = 0;
+            obj->unk20 = 50;
+            obj->unk6++;
+        }
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (!obj->unk20) {
+            obj->unk6++;
+            obj->unk20 = 16;
+            player->unk1 = 1;
+            player->unk4 = 5;
+            player->unk5 = 65;
+            player->unk6 = 0;
+            player->unk8C = 0;
+            player->unk2E = 0;
+            func_800EDDDC(player, 0, 0);
+        } else {
+            obj->unk20--;
+        }
+        break;
+    case 2:
+        obj->unk40->h.i++;
+        if (obj->unk40->h.i > D_1F800176 + 308) {
+            obj->unk40->h.i = D_1F800176 + 308;
+        }
+        func_80022A50(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk20 = 40;
+            obj->unk6++;
+            SetAreaAnimation(obj, 0);
+            obj->unkF = player->unkF - 2;
+        }
+        break;
+    case 3:
+        if (--obj->unk20 == -1) {
+            obj->unk6++;
+        }
+        break;
+    case 4:
+        player->unk2E = 0;
+        func_800EDDDC(player, 1, 0);
+        obj->unk6++;
+        break;
+    case 5:
+        func_80022A50(player);
+        player->unk40->h.i++;
+        if (player->unk40->h.i >= obj->unk40->h.i) {
+            player->unk40->h.i = obj->unk40->h.i;
+            obj->unk20 = 30;
+            obj->unk6++;
+            func_800EDDDC(player, 44, 0);
+        }
+        break;
+    case 6:
+        if (--obj->unk20 == -1) {
+            obj->unk6++;
+        }
+        player->y.w -= 0x8000;
+        break;
+    case 7:
+        SetAreaAnimation(obj, 1);
+        obj->unk20 = 70;
+        obj->unk82 = 0;
+        obj->unk6++;
+        break;
+    case 8:
+        if (--obj->unk20 == -1) {
+            obj->unk6++;
+            D_8009BCA4 = 0;
+            D_8009BCDD = 3;
+        }
+        RaiseAreaPair(obj, player);
+        break;
+    case 9:
+        RaiseAreaPair(obj, player);
+        if (D_8009BCDD == 1) {
+            D_8009C361 = 1;
+            if (*(u32 *)&D_8009BCC8 == 0x7000E && D_8009C62B == 0xFF) {
+                obj->unk6++;
+            } else {
+                D_1F8001D4->unk4C = 7;
+                D_1F8001D4->unk4E = 0;
+            }
+        }
+        break;
+    case 10:
+        break;
+    }
+}
+
+/* NONMATCHING: facing and layer store order differs by 5/234 words. */
 INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_800580BC);
 
-INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_80058464);
+/* Overlay entry points selected by area subtype. */
+void func_800E7DF8(Obj *, s32, s32);
+void func_800E8A30(Obj *, s32, s32);
+void func_800E8758(Obj *, s32, s32);
 
-INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_80058960);
+/* Dispatch the player animation request for the sprite subtype. */
+static inline void SetAreaPlayerAnimation(Obj *obj, s32 animation, s32 state) {
+    switch (obj->unk6A - 1) {
+    case 0:
+        func_800E7DF8(&D_800A5398, animation, state);
+        break;
+    case 1:
+        func_800E8A30(&D_800A5398, animation, state);
+        break;
+    case 2:
+        func_800E8758(&D_800A5398, animation, state);
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_80057C74", func_80058E14);
+/* Raise the sprite and player using the subtype's animation handler. */
+void func_80058464(Obj *obj) {
+    Obj *player = &D_800A5398;
+
+    switch (obj->unk6) {
+    case 0:
+        if ((*(u32 *)&player->unk4 & 0xFFFFFF) == 0x23001) {
+            player->unk0 = 5;
+            player->unk1 = 1;
+            player->unk4 = 4;
+            player->unk5 = 0;
+            player->unk6 = 0;
+            obj->unk20 = 50;
+            obj->unk6++;
+        }
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk6++;
+            obj->unk20 = 16;
+            player->unk5 = 6;
+            SetAreaPlayerAnimation(obj, 0, 6);
+        }
+        break;
+    case 2:
+        obj->unk40->h.i++;
+        if (obj->unk40->h.i > D_1F800176 + 310) {
+            obj->unk40->h.i = D_1F800176 + 310;
+        }
+        func_80022A50(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk20 = 40;
+            obj->unk6++;
+            SetAreaAnimation(obj, 0);
+            obj->unkF = player->unkF - 2;
+        }
+        break;
+    case 3:
+        if (--obj->unk20 == -1) {
+            obj->unk6++;
+        }
+        break;
+    case 4:
+        player->unk2E = 0;
+        SetAreaPlayerAnimation(obj, 1, 0);
+        obj->unk6++;
+        break;
+    case 5:
+        func_80022A50(player);
+        player->unk40->h.i++;
+        if (player->unk40->h.i >= obj->unk40->h.i) {
+            player->unk40->h.i = obj->unk40->h.i;
+            obj->unk20 = 30;
+            obj->unk6++;
+            SetAreaPlayerAnimation(obj, 0, 6);
+        }
+        break;
+    case 6:
+        if (--obj->unk20 == -1) {
+            obj->unk6++;
+        }
+        player->y.w -= 0x8000;
+        break;
+    case 7:
+        SetAreaAnimation(obj, 1);
+        obj->unk20 = 70;
+        obj->unk82 = 0;
+        obj->unk6++;
+        break;
+    case 8:
+        if (--obj->unk20 == -1) {
+            obj->unk6++;
+            D_8009BCA4 = 0;
+            D_8009BCDD = 3;
+        }
+        RaiseAreaPair(obj, player);
+        break;
+    case 9:
+        RaiseAreaPair(obj, player);
+        if (D_8009BCDD == 1) {
+            D_8009C361 = 1;
+            D_1F8001D4->unk4C = 7;
+            D_1F8001D4->unk4E = 0;
+        }
+        break;
+    }
+}
+
+/* Lower the player to the saved height and release the sprite after the walk. */
+void func_80058960(Obj *obj) {
+    Obj *player = &D_800A5398;
+
+    switch (obj->unk6) {
+    case 0:
+        if ((*(u32 *)&player->unk4 & 0xFFFFFF) == 0x30504) {
+            obj->unk40->h.i = player->unk40->h.i;
+            obj->unk34 = *(s16 *)&player->padE4[14];
+            obj->y.h.i = player->y.h.i + 20;
+            player->unk4 = 4;
+            player->unk5 = 6;
+            player->unk6 = 0;
+            SetAreaPlayerAnimation(obj, 0, 6);
+            SetAreaAnimation(obj, 1);
+            obj->unk82 = 0x100;
+            obj->unk6++;
+            obj->unkF = player->unkF - 1;
+        }
+        break;
+    case 1:
+        obj->unk82 += 8;
+        obj->y.w += obj->unk82 << 8;
+        player->y.w += obj->unk82 << 8;
+        if (obj->y.h.i > obj->unk34) {
+            obj->y.h.i = obj->unk34;
+            obj->unk20 = 30;
+            obj->unk6++;
+            SetAreaAnimation(obj, 0);
+        }
+        break;
+    case 2:
+        if (--obj->unk20 == -1) {
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        player->y.w += 0x8000;
+        if (player->y.h.i > obj->unk34) {
+            obj->unk6++;
+            SetAreaAnimation(obj, 0);
+        }
+        break;
+    case 4:
+        obj->unk20 = 16;
+        player->unk2E = 0;
+        SetAreaPlayerAnimation(obj, 1, 4);
+        obj->unk6++;
+        break;
+    case 5:
+        func_80022A50(player);
+        player->unk40->h.i++;
+        if (--obj->unk20 == -1) {
+            obj->unk6++;
+            obj->unk20 = 30;
+            player->unk2E = 0;
+            SetAreaPlayerAnimation(obj, 0, 6);
+        }
+        break;
+    case 6:
+        if (--obj->unk20 == -1) {
+            obj->unk2E = 0;
+            obj->unk6++;
+            SetAreaAnimation(obj, 3);
+        }
+        break;
+    case 7:
+        func_80022A50(obj);
+        obj->unk40->h.i++;
+        if (obj->unk40->h.i >= player->unk40->h.i) {
+            player->unk4 = 4;
+            player->unk5 = 5;
+            player->unk6 = 2;
+            D_8009C361 = 0;
+            obj->unk0 = 2;
+            obj->unk4 = 3;
+        }
+        break;
+    }
+}
+
+extern void *D_80015578[], *D_80015590[], *D_800155A4[], *D_800155BC[];
+extern s32 D_1F800304;
+void func_800580BC(Obj *obj);
+void func_801156E8(Obj *obj);
+
+/* Select the area's sprite and route the paired movement sequence. */
+void func_80058E14(Obj *obj) {
+    Obj *player = &D_800A5398;
+
+    switch (obj->unk4) {
+    case 0:
+        if (!obj->unk3) {
+            obj->unk4 = 3;
+            break;
+        }
+        obj->unk6A = 0;
+        switch (D_8009BCC8) {
+        case 0:
+            obj->unk1E = 14;
+            AREA_ANIMS(obj) = D_80015590;
+            break;
+        case 1:
+            switch (D_8009BCCA) {
+            case 0:
+            case 1:
+                obj->unk1E = 11;
+                break;
+            case 2:
+            case 3:
+            case 4:
+                obj->unk1E = 6;
+                break;
+            }
+            AREA_ANIMS(obj) = D_80015590;
+            break;
+        case 2:
+            switch (D_8009BCCA) {
+            case 0:
+                obj->unk1E = 15;
+                AREA_ANIMS(obj) = D_800155BC;
+                obj->unk6A = 1;
+                break;
+            case 1:
+            case 2:
+                obj->unk1E = 14;
+                AREA_ANIMS(obj) = D_80015578;
+                break;
+            case 3:
+                obj->unk1E = 16;
+                AREA_ANIMS(obj) = D_800155A4;
+                obj->unk6A = 3;
+                break;
+            case 4:
+            case 5:
+                obj->unk1E = 17;
+                AREA_ANIMS(obj) = D_80015578;
+                break;
+            }
+            break;
+        case 3:
+            switch (D_8009BCCA) {
+            case 0:
+            case 4:
+                obj->unk1E = 13;
+                break;
+            case 1:
+            case 2:
+            case 3:
+            case 5:
+            case 6:
+                obj->unk1E = 5;
+                break;
+            }
+            AREA_ANIMS(obj) = D_80015578;
+            break;
+        case 4:
+            obj->unk1E = 16;
+            AREA_ANIMS(obj) = D_80015578;
+            break;
+        case 5:
+            switch (D_8009BCCA) {
+            case 0:
+            case 2:
+                obj->unk1E = 15;
+                AREA_ANIMS(obj) = D_800155BC;
+                obj->unk6A = 2;
+                break;
+            case 1:
+            case 3:
+                obj->unk1E = 11;
+                AREA_ANIMS(obj) = D_80015578;
+                break;
+            }
+            break;
+        case 6:
+            obj->unk1E = 15;
+            AREA_ANIMS(obj) = D_80015578;
+            break;
+        case 8:
+            switch (D_8009BCCA) {
+            case 0:
+            case 2:
+                obj->unk1E = 15;
+                AREA_ANIMS(obj) = D_800155BC;
+                obj->unk6A = 2;
+                break;
+            case 1:
+            case 3:
+                obj->unk1E = 14;
+                AREA_ANIMS(obj) = D_80015578;
+                break;
+            }
+            break;
+        case 9:
+            switch (D_8009BCCA) {
+            case 0:
+                obj->unk1E = 12;
+                AREA_ANIMS(obj) = D_80015590;
+                break;
+            case 1:
+                obj->unk1E = 18;
+                AREA_ANIMS(obj) = D_80015578;
+                break;
+            case 2:
+                obj->unk1E = 17;
+                AREA_ANIMS(obj) = D_80015578;
+                break;
+            case 3:
+                obj->unk1E = 11;
+                AREA_ANIMS(obj) = D_80015578;
+                break;
+            case 4:
+                obj->unk1E = 15;
+                AREA_ANIMS(obj) = D_80015578;
+                break;
+            case 5:
+                obj->unk1E = 15;
+                AREA_ANIMS(obj) = D_80015578;
+                break;
+            }
+            break;
+        case 10:
+            switch (D_8009BCCA) {
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+                obj->unk1E = 7;
+                break;
+            case 8:
+                obj->unk1E = 12;
+                break;
+            }
+            AREA_ANIMS(obj) = D_80015578;
+            break;
+        case 11:
+            obj->unk1E = 13;
+            AREA_ANIMS(obj) = D_80015578;
+            break;
+        case 13:
+            obj->unk1E = 13;
+            AREA_ANIMS(obj) = D_80015578;
+            break;
+        case 14:
+            obj->unk1E = 10;
+            AREA_ANIMS(obj) = D_80015578;
+            break;
+        case 16:
+            switch (D_8009BCCA) {
+            case 4:
+            case 5:
+            case 6:
+                obj->unk1E = 15;
+                AREA_ANIMS(obj) = D_80015578;
+                break;
+            }
+            break;
+        case 17:
+            obj->unk1E = 11;
+            AREA_ANIMS(obj) = D_80015578;
+            break;
+        case 18:
+            switch (D_8009BCCA) {
+            case 1:
+                obj->unk1E = 10;
+                break;
+            case 2:
+                obj->unk1E = 9;
+                break;
+            }
+            AREA_ANIMS(obj) = D_80015578;
+            break;
+        case 19:
+            switch (D_8009BCCA) {
+            case 0:
+                obj->unk1E = 15;
+                AREA_ANIMS(obj) = D_800155BC;
+                obj->unk6A = 1;
+                break;
+            case 1:
+                obj->unk1E = 14;
+                AREA_ANIMS(obj) = D_80015578;
+                break;
+            case 2:
+                obj->unk1E = 18;
+                AREA_ANIMS(obj) = D_800155A4;
+                obj->unk6A = 2;
+                break;
+            }
+            break;
+        }
+        obj->unk1C |= 0x80;
+        obj->unk4++;
+        obj->unkF = player->unkF + 1;
+        obj->unkA = 2;
+        obj->unk2E = 0;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        obj->unk6C = 16;
+        obj->unk6E = 32;
+        obj->unk70 = 16;
+        obj->unk72 = 32;
+        obj->unkD = 0x81;
+        /* Byte addressing keeps the CLUT store ahead of the texture load. */
+        *(u16 *)((u8 *)obj + 8) = GetClut(128, 505);
+        obj->unk3C = D_1F800304;
+        SetAreaAnimation(obj, 3);
+        if (obj->unk3 == 1) {
+            obj->x.h.i = player->x.h.i;
+            obj->y.h.i = player->y.h.i;
+            obj->z.h.i = player->z.h.i;
+        }
+        if (*(u32 *)&D_8009BCC8 == 0x1000D) {
+            obj->unk4 = 4;
+        }
+        break;
+    case 1:
+        func_80022E44(obj);
+        if (!obj->unk3) {
+            func_80022A50(obj);
+            break;
+        }
+        switch (obj->unk6A) {
+        case 0:
+            switch (D_8009C361) {
+            case 0:
+                func_80057C74(obj);
+                break;
+            case 1:
+                func_800580BC(obj);
+                break;
+            }
+            break;
+        case 1:
+        case 2:
+        case 3:
+            switch (D_8009C361) {
+            case 0:
+                func_80058464(obj);
+                break;
+            case 1:
+                func_80058960(obj);
+                break;
+            }
+            break;
+        }
+        break;
+    case 2:
+    case 3:
+        func_8001872C(obj);
+        break;
+    case 4:
+        func_801156E8(obj);
+        break;
+    }
+}
+
+#undef AREA_ANIMS
 
 extern s16 D_8007EDA4[][2];
 
