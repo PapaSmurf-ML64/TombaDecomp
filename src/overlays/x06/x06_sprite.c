@@ -1480,7 +1480,7 @@ typedef struct {
 void SetSprt8(void *);
 
 /* Allocate and submit an eight-pixel sprite using the selected palette. */
-void func_8011AE68(s16 x, s16 y, u8 u, u8 v, s32 palette) {
+inline void func_8011AE68(s16 x, s16 y, u8 u, u8 v, s32 palette) {
     X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
 
     SetSprt8(sprite);
@@ -1540,11 +1540,67 @@ void func_8011AFF0(u8 *context) {
     func_8011C0BC(context, 24, 208);
 }
 
-/* NONMATCHING: timer digit arithmetic and register spills, 285/481 words differ. */
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_8011B084);
+/* Compute both digits before either sprite is submitted. */
+static inline void drawTimePair(s16 x, s16 y, s16 value) {
+    s16 tens = value / 10;
+    s16 units;
 
-/* NONMATCHING: timer digit arithmetic and register spills, 228/478 words differ. */
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_8011B7F0);
+    tens %= 10;
+    units = value % 10;
+    func_8011AE68(x, y, tens * 8, 24, 0);
+    func_8011AE68(x + 8, y, units * 8, 24, 0);
+}
+
+/* Draw the live time label, separators and five digits. */
+void func_8011B084(u8 *context, s16 x, s16 y) {
+    s16 frames = D_8009C34A;
+    s16 value, digit;
+
+    func_8011AE68(x, y, 32, 40, 0);
+    func_8011AE68(x + 8, y, 72, 32, 0);
+    func_8011AE68(x + 16, y, 104, 32, 0);
+    func_8011AE68(x + 24, y, 40, 32, 0);
+    func_8011AE68(x + 48, y, 56, 16, 0);
+    func_8011AE68(x + 72, y, 16, 16, 0);
+
+    value = frames / 3600;
+    digit = value % 10;
+    func_8011AE68(x + 40, y, digit * 8, 24, 0);
+
+    value = frames / 60;
+    value %= 60;
+    drawTimePair(x + 56, y, value);
+
+    value = frames % 60;
+    value = value * 100 / 60;
+    drawTimePair(x + 80, y, value);
+    func_8004F24C(21, 1);
+}
+
+/* Draw the threshold time label, separators and five digits. */
+void func_8011B7F0(u8 *context, s16 x, s16 y) {
+    s16 value, digit;
+
+    func_8011AE68(x, y, 16, 32, 0);
+    func_8011AE68(x + 8, y, 40, 32, 0);
+    func_8011AE68(x + 16, y, 24, 40, 0);
+    func_8011AE68(x + 24, y, 32, 40, 0);
+    func_8011AE68(x + 48, y, 56, 16, 0);
+    func_8011AE68(x + 72, y, 16, 16, 0);
+
+    value = D_8009C338 / 3600;
+    digit = value % 10;
+    func_8011AE68(x + 40, y, digit * 8, 24, 0);
+
+    value = D_8009C338 / 60;
+    value %= 60;
+    drawTimePair(x + 56, y, value);
+
+    value = D_8009C338 % 60;
+    value = value * 100 / 60;
+    drawTimePair(x + 80, y, value);
+    func_8004F24C(21, 1);
+}
 
 extern u16 D_8011F5AC[];
 extern u16 D_8011F5AE[];

@@ -34,6 +34,8 @@ The local code begins at `func_8011545C`, which `func_80115708` calls twice. Its
 | `func_8011AF40` | Reset event counters and arm the update. | matched |
 | `func_8011AF78` | Reset the countdown while paused and draw when the event is ready. | matched |
 | `func_8011AFF0` | Draw the event HUD with separate gauge and counter sprite banks. | matched |
+| `func_8011B084` | Draw the live time label, separators and five digits. | matched |
+| `func_8011B7F0` | Draw the threshold time label, separators and five digits. | matched |
 | `func_8011BF5C` | Animate the icon at zero and draw a gauge from the linked task counter. | matched |
 | `func_8011C0BC` | Draw one or two counter digits with an icon. | matched |
 | `func_8011C234` | Draw visible sprite parts at their original size with optional mirroring. | matched |
@@ -45,15 +47,13 @@ The local code begins at `func_8011545C`, which `func_80115708` calls twice. Its
 | `func_8011DF14` | Test camera-relative bounds and submit visible objects by draw type. | matched |
 | `func_8011E068` | Animate the object, then spin through an arc and release it offscreen. | matched |
 
-All other functions remain in assembly. Six attempts still differ.
+All other functions remain in assembly. Four attempts still differ.
 
 | Function | Words different | Remaining issue |
 |---|---|---|
 | `func_8011545C` | 16/82 | The acceleration store merges with the speed clamp |
 | `func_80117740` | 8/64 | The compiler uses one base for both path points |
 | `func_80117840` | 8/95 | The backward path update also shares the point base |
-| `func_8011B084` | 285/481 | Current time digit arithmetic and register spills |
-| `func_8011B7F0` | 228/478 | Threshold time digit arithmetic and register spills |
 | `func_8011C824` | 4/453 | First corner projection product register in both orientations. The draft also needs the scratchpad count symbol `D_1F800078`. |
 
 ## Clock glyphs
@@ -62,6 +62,11 @@ The group 4 spawn list in `D_8011E710` supplies exactly the selectors that
 assign a glyph in `func_8011712C`. Selectors 0 through 4 extract minutes,
 seconds and hundredths from a 60 Hz counter. Selectors 10 and 11 select
 their glyphs directly.
+
+The HUD draws the live time from one copy of `D_8009C34A`. It reads the
+threshold `D_8009C338` separately for minutes, seconds and hundredths.
+Both handlers calculate the two digits of each pair before drawing either
+sprite.
 
 ## Path jumps
 
