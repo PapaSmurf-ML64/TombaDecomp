@@ -35,6 +35,8 @@ segments:
     subsegments:
       - [0x0, rodata, header]
       - [0x4, .rodata, info3]
+      - [0x3D0, .rodata, info3_800EB858]
       - [0x454, c, info3]
+      - [0x44D0, c, info3_800EB858]
       - [0x6C84, data, tail]
   - [0x9898]

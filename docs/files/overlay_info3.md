@@ -3,6 +3,13 @@
 Loads at 0x800E7388. Support overlay (decorations and event objects);
 shares `Obj` (include/obj.h) with info/info2.
 
+## Source files
+Two source files, both with their own rodata (jump tables):
+`info3.c` (text from 0x800E77DC, rodata 0x800E738C) and `info3_800EB858.c`
+(text from 0x800EB858, rodata 0x800E7758). The rodata boundary is certain;
+the text boundary is provisional: the second file starts somewhere after
+`func_800E9ED0`, at or before `func_800EB858`.
+
 ## Structures
 Animation set table D_800EE0B0 (by unk3); map collision bytes *D_800EE044.
 Decorations use unk84/unk88/unk8C (rotation, 0x8C = unk2E << 9), unk20
@@ -23,13 +30,9 @@ event lock), func_800EDD58, func_800EDF64.
 - `func_800EB858` (slope contact) differs in 167 of 170 words: the raw and
   sign-extended X values are in swapped registers from the prologue on.
 - `func_800EC838`, `func_800ECAF4` and `func_800ECE6C` have C versions
-  that match in `cctest.py`, but they cannot link yet. The jump tables from
-  `func_800EB858` on (`jtbl_800E7758` onward) are 8-byte aligned in absolute
-  addresses, while the earlier tables are aligned relative to 0x800E738C.
-  So a second source file starts between `func_800E9ED0` and
-  `func_800EB858` in text, with its rodata at 0x800E7758. GCC places each
-  later table 4 bytes late until the split gives that file its own rodata
-  object.
+  that match in `cctest.py`; they could not link while `info3.c` held all
+  the jump tables (the later tables are aligned for a second object). Now
+  that `info3_800EB858.c` owns that rodata, they can go in.
 - `func_800EDC18` still differs in 21 of 80 words. The coordinate
   comparison and the target writes are scheduled differently.
 - `func_800EA094` and `func_800EAAC8` are handwritten GTE code (splat marks
