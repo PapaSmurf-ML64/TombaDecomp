@@ -345,6 +345,7 @@ void func_8011A22C(Obj *obj) {
 /* NONMATCHING notes: Camera offset registers and initialization order differ (34/74 words). */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011A38C);
 
+/* NONMATCHING notes: Area offset loads and movement stores differ in order (33/195 words). */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011A4B4);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011A7C0);
@@ -856,13 +857,72 @@ INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011CE54);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011CFA0);
 
+/* NONMATCHING notes: Random action assignment uses a different register (3/216 words). */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011D534);
 
-/* NONMATCHING notes: Area and state loads precede the angle store (5/135 words differ). */
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011D894);
+extern u8 D_8012500C[];
+extern u8 D_80124FFC[];
+extern u8 D_80124FEC[];
+extern void (*D_8012501C[])(Obj *);
+void func_8011D534(Obj *obj);
+
+/* Choose an action, face the camera and run the area handler until its delay ends. */
+void func_8011D894(Obj *obj) {
+    u8 *table;
+    s32 direction;
+
+    if (D_8009BCA0.unk0 || D_8009C618 == 3) {
+        obj->unk5++;
+        obj->unk6 = 0;
+        return;
+    }
+    if (D_8009BCCA == 7) {
+        func_8011D534(obj);
+        return;
+    }
+    switch (obj->unk6) {
+    case 0:
+        func_80022474(obj);
+        if (obj->unkB4 < 1800) {
+            table = D_8012500C;
+        } else if (obj->unkB4 < 3600) {
+            table = D_80124FFC;
+        } else {
+            table = D_80124FEC;
+        }
+        if (!table[func_80022570() & 15]) {
+            obj->unk5++;
+            obj->unk6 = 0;
+            return;
+        }
+        /* The scalar store and volatile reload preserve the area and angle load order. */
+        *(s32 *)((u8 *)obj + 0x38) =
+            func_80023168((s16)(D_1F80016A - obj->unk40->h.i), (s16)(D_1F80016E - obj->y.h.i)) & 255;
+        obj->unkB6 = D_8009BCCA;
+        direction = ((((volatile Obj *)obj)->unk38 + 8) & 255) >> 4;
+        obj->unkB8 = direction;
+        obj->unk2E = ~((direction - 4) >> 3) & 1;
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        if (D_8009C618 != 3) {
+            D_8012501C[D_8009BCCA](obj);
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            obj->unk7 = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011DAB0);
 
+/* NONMATCHING notes: Case 5 reads a pointer before assignment. Even that draft differs in hit setup order (5/210 words). */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011DE4C);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011E194);
@@ -929,7 +989,101 @@ void func_8011E55C(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011E824);
+void func_80115F60(Obj *parent);
+void func_8011CFA0(Obj *obj);
+void func_8011CE54(Obj *obj);
+void func_8011DAB0(Obj *obj);
+void func_8011DE4C(Obj *obj);
+void func_8011E194(Obj *obj);
+
+/* Initialize the area event and dispatch its active and hit reaction states. */
+void func_8011E824(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        switch (obj->unk5) {
+        case 0:
+            func_80022474(obj);
+            func_8011CD14(obj);
+            if (!obj->unk3) {
+                func_8011CBD0(obj, 0);
+            } else {
+                func_8011CBD0(obj, 2);
+            }
+            D_8009BCB0 = (u32)obj;
+            obj->unk5++;
+            break;
+        case 1:
+            if (D_8009BCA2) {
+                func_8011E55C(obj);
+            }
+            break;
+        }
+        break;
+    case 1:
+        func_80022E44(obj);
+        switch (obj->unk5) {
+        case 0:
+            func_8011CFA0(obj);
+            break;
+        case 1:
+            func_8011D894(obj);
+            break;
+        case 2:
+            func_8011CE54(obj);
+            break;
+        }
+        obj->unkB4++;
+        break;
+    case 2:
+        if (*(u16 *)((u8 *)obj + 0xC2) == 1) {
+            D_8009BCA6 = 0;
+            D_8009BCAA = 0;
+            *(u16 *)((u8 *)obj + 0xC2) = 0;
+        }
+        func_80022E44(obj);
+        switch (obj->unk5) {
+        case 0:
+            func_8011DAB0(obj);
+            break;
+        case 1:
+            func_8011DE4C(obj);
+            break;
+        case 2:
+            switch (obj->unk6) {
+            case 0:
+                func_80115F60(obj);
+                obj->unk8C = 0;
+                obj->unk6++;
+                func_8011CBD0(obj, 14);
+                break;
+            case 1:
+                if (func_80022A50(obj)) {
+                    obj->unk68 = 0;
+                    obj->unk0 = 1;
+                    obj->unk4 = 1;
+                    obj->unk5 = 0;
+                    obj->unk6 = 0;
+                    obj->unk7 = 0;
+                }
+                break;
+            }
+            break;
+        case 3:
+            func_8011E194(obj);
+            break;
+        case 4:
+            if (obj->unk6 == 1) {
+                obj->unk1 = 0;
+            }
+            break;
+        }
+        obj->unkB4++;
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 extern s32 D_80125174[];
 
