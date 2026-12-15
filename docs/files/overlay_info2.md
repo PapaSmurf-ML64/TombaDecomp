@@ -187,6 +187,8 @@ From the source comments; not yet described in the sections above.
 | `func_800EC8A4` | Build the 12-by-10 grid of map indices for the current scroll position. |
 | `func_800ECA4C` | Update the scroll offsets, upload both map textures and select brightness from the player selector. |
 | `func_800ECB64` | Map screen task: 0 = load the map (func_800EBD48) and init the view, 1 = scroll/update and draw, 2 = advance, 3 = free. Proposed name: `info2_MapTask`. |
+| `func_800FB1C0` | Choose the stage variant and populate the actor and prop lists. |
+| `func_800FB468` | Alternate two speakers through five messages and restore control. |
 | `func_800FB844` | Run the dialogue, advance progress counters, and restore player control. Proposed name: `info2_RunDialogue`. |
 | `func_800E87F4` | Initialize the subtype-zero child and follow its parent while active. |
 | `func_800E84BC` | Select dialogue by area and player position, then run the NPC update. |

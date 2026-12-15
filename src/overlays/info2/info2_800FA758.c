@@ -51,7 +51,6 @@ extern u8 D_1F8001A5, D_800A5401;
 extern s16 *D_800A53BC;
 extern s16 D_800FDBDC[][4];
 extern Obj **D_1F80021C;
-extern s16 D_1F800246;
 extern s16 D_800FDCF4[][4], D_800FDD44[];
 extern void *D_80106448[];
 extern SAnimSet32 D_80106458[];
@@ -106,7 +105,6 @@ extern u8 D_8009BCA6;
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800FA758", func_800FA758);
 
-extern u8 D_8009C30F;
 extern u8 D_8009C310;
 extern u8 D_8009C312;
 
@@ -228,7 +226,6 @@ void func_800FAD6C(Obj *obj) {
     }
 }
 
-extern u8 D_8009C30F;
 extern u8 D_8009C310;
 extern u8 D_8009C312;
 void func_800FA758(Obj *obj);
@@ -298,9 +295,206 @@ void func_800FB050(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800FA758", func_800FB1C0);
+typedef struct {
+    s16 id, character, base, animation;
+    s16 param[4];
+    s16 field10, field12, x, y, subtype, variant;
+} Info2Spawn;
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800FA758", func_800FB468);
+/* Populate a successful allocation and retain its original list index. */
+static inline void initSpawn(Obj *obj, Info2Spawn *p, Obj *parent, s32 i, s32 kind) {
+    obj->unk0 = 1;
+    obj->unk2 = kind;
+    obj->unkA = 13;
+    obj->unk2E = p->base;
+    obj->unk3 = p->subtype;
+    obj->unkC = p->variant;
+    obj->unkE = p->id;
+    obj->x.h.i = p->x;
+    obj->y.h.i = p->y;
+    obj->z.h.i = 0;
+    obj->unkB4 = p->animation;
+    obj->unkB6 = p->character;
+    obj->unkB8 = p->field12;
+    obj->unkBA = p->field10;
+    obj->unk74 = p->param[0];
+    obj->unk76 = p->param[1];
+    obj->unk78 = p->param[2];
+    obj->unk7A = p->param[3];
+    D_8009E640[(s16)i] = obj;
+    obj->unk90 = parent;
+}
+
+/* Keep the list across allocation calls and read the next ID before advancing i. */
+static inline void spawnActors(Obj *parent, Info2Spawn *entries) {
+    Info2Spawn *list = entries;
+    Info2Spawn *p;
+    Obj *obj;
+    s32 i, next;
+    register s32 id __asm__("v0");
+    s32 end;
+    s32 kind;
+
+    i = 0;
+    p = list;
+    if (p->id == 255) {
+        return;
+    }
+    end = 255;
+    kind = 0x30;
+    do {
+        obj = func_80018354();
+        next = i + 1;
+        if (obj) {
+            initSpawn(obj, p, parent, i, kind);
+        }
+        p = &list[(s16)next];
+        id = p->id;
+        i = next;
+    } while (id != end);
+}
+
+typedef struct {
+    s16 id, character, base, animation;
+    s16 x, y, subtype, variant;
+} Info2Prop;
+
+extern Info2Spawn *D_800FF784;
+extern Info2Prop D_800FF368[];
+
+/* Select the stage variant, allocate actors and props, and reset both movement flags. */
+void func_800FB1C0(Obj *parent) {
+    Info2Prop *p;
+    s16 i;
+    /* Keep the parent in s1 across allocations so the index stays in s2. */
+    register Obj *owner __asm__("s1") = parent;
+    u8 stage;
+
+    if (D_8009C172) {
+        stage = D_8009C159 == 255 ? 2 : 1;
+    } else {
+        stage = 0;
+    }
+    /* Storing D_8009C30D through the game state keeps it before the first ID read. */
+    ((u8 *)&D_8009BCA0)[0x66D] = stage;
+    spawnActors(owner, D_800FF784);
+    i = 0;
+    for (p = D_800FF368; p->id != 255; p++) {
+        Obj *obj = func_800183E4();
+
+        if (obj) {
+            obj->unk0 = 1;
+            obj->unk2 = 0x1D;
+            obj->unkA = 13;
+            obj->unk2E = 0;
+            obj->unk3 = p->subtype;
+            obj->unkC = p->variant;
+            obj->unkE = p->id;
+            obj->x.h.i = p->x;
+            obj->y.h.i = p->y;
+            obj->z.h.i = 0;
+            obj->unkB4 = p->animation;
+            if (i == 15) {
+                obj->unkB4 += D_8009C309;
+            }
+            obj->unkB6 = p->character;
+            obj->unkB8 = i++;
+        }
+    }
+    D_8009C307[0] = 0;
+    D_8009C307[1] = 0;
+}
+
+void func_800F2E2C(Obj *obj, s16 anim, s16 frame);
+
+/* Alternate the two speakers through five messages, then restore player control. */
+void func_800FB468(Obj *obj) {
+    Obj *first = D_8009E640[0];
+    Obj *second = D_8009E640[1];
+    SPos pos;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk8 = 60;
+        pos = *(SPos *)&first->x;
+        obj->unk6++;
+        D_800A539D = 2;
+        D_800A539E = 0;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        break;
+    case 1:
+        if (--obj->unk8 == 0) {
+            pos = *(SPos *)&first->x;
+            first->unk90 = func_800307AC(2, 0, &pos);
+            func_800F2E2C(first, 8, 0);
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        if (first->unk90->unk4 == 2) {
+            first->unk90->unk4 = 3;
+            pos = *(SPos *)&second->x;
+            second->unk90 = func_800307AC(2, 1, &pos);
+            func_800F2E2C(second, 8, 0);
+            func_800F2E2C(first, 0, 0);
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        if (second->unk90->unk4 == 2) {
+            second->unk90->unk4 = 3;
+            pos = *(SPos *)&first->x;
+            first->unk90 = func_800307AC(2, 2, &pos);
+            func_800F2E2C(first, 8, 0);
+            func_800F2E2C(second, 0, 0);
+            obj->unk6++;
+        }
+        break;
+    case 4:
+        if (first->unk90->unk4 == 2) {
+            first->unk90->unk4 = 3;
+            pos = *(SPos *)&second->x;
+            second->unk90 = func_800307AC(2, 3, &pos);
+            func_800F2E2C(second, 8, 0);
+            func_800F2E2C(first, 0, 0);
+            obj->unk6++;
+        }
+        break;
+    case 5:
+        if (second->unk90->unk4 == 2) {
+            second->unk90->unk4 = 3;
+            pos = *(SPos *)&first->x;
+            first->unk90 = func_800307AC(2, 4, &pos);
+            func_800F2E2C(first, 8, 0);
+            func_800F2E2C(second, 0, 0);
+            obj->unk6++;
+        }
+        break;
+    case 6:
+        if (first->unk90->unk4 == 2) {
+            u8 *progress = &D_8009C113;
+
+            first->unk90->unk4 = 3;
+            (*progress)++;
+            obj->unk6++;
+            func_800F2E2C(first, 0, 0);
+            func_8001E220(76, 0, 0);
+        }
+        break;
+    case 7:
+        D_8009BCA7 = 0;
+        D_8009BCA6 = 0;
+        D_8009BCAA = 0;
+        D_800A5444 = 0;
+        D_800A539C = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+}
 
 extern Obj *D_8009E648;
 extern u8 D_8009C306;
@@ -398,7 +592,6 @@ void func_800FBFA8(Obj *obj) {
     obj->unk6 = 0;
 }
 
-extern u8 D_8009C309;
 
 /* Walk the player upward for 84 frames, advancing progress on the first walk. */
 void func_800FC0E8(Obj *obj) {
@@ -841,12 +1034,6 @@ void func_800FCB34(Obj *obj) {
     }
 }
 
-typedef struct {
-    s16 id, character, base, animation;
-    s16 param[4];
-    s16 field10, field12, x, y, subtype, variant;
-} Info2Spawn;
-
 extern Info2Spawn *D_800FF8D8;
 
 /* Populate the object slots from the spawn list, retaining each entry's index. */
@@ -871,26 +1058,7 @@ void func_800FCCA4(Obj *parent) {
         obj = func_80018354();
         next = i + 1;
         if (obj) {
-            obj->unk0 = 1;
-            obj->unk2 = kind;
-            obj->unkA = 13;
-            obj->unk2E = p->base;
-            obj->unk3 = p->subtype;
-            obj->unkC = p->variant;
-            obj->unkE = p->id;
-            obj->x.h.i = p->x;
-            obj->y.h.i = p->y;
-            obj->z.h.i = 0;
-            obj->unkB4 = p->animation;
-            obj->unkB6 = p->character;
-            obj->unkB8 = p->field12;
-            obj->unkBA = p->field10;
-            obj->unk74 = p->param[0];
-            obj->unk76 = p->param[1];
-            obj->unk78 = p->param[2];
-            obj->unk7A = p->param[3];
-            D_8009E640[(s16)i] = obj;
-            obj->unk90 = parent;
+            initSpawn(obj, p, parent, i, kind);
         }
         p = &list[(s16)next];
         id = p->id;
