@@ -1,11 +1,202 @@
 #include "common.h"
 
+void func_80127448(Obj *obj);
+extern void *D_8013EFEC, *D_8013F018;
+extern u8 D_800771FC[];
+extern u8 D_8013BB00[];
+
+/* NONMATCHING notes: state and facing updates scheduled in reverse order, 4/727 words differ. */
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80127D64", func_80127D64);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80127D64", func_801288C0);
+/* Detect a wall in the direction of travel or a flagged contact. */
+static inline s32 checkWall(Obj *obj) {
+    s16 *data = (s16 *)&obj->unkB4;
+    s32 facing;
+    s16 offset;
 
-extern void *D_8013EFFC;
-void func_80127448(Obj *obj);
+    if ((obj->unk9D & 2) && obj->unk2E == (obj->unk9D & 1)) {
+        data[3] = 1;
+        return 1;
+    }
+    facing = obj->unk2E & 1;
+    offset = 16;
+    if ((u16)facing) {
+        offset = -16;
+    }
+    if (func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i, facing)) {
+        data[3] = 0;
+        return 1;
+    }
+    return 0;
+}
+
+extern void *D_8013EFFC, *D_8013EFF4;
+
+/* Face the target and begin moving along the ceiling. */
+static inline void finishCeilingTurn(Obj *obj) {
+    if (obj->unk22) {
+        obj->unk2E = obj->unk40->h.i > (s16)obj->unkB4;
+    } else {
+        obj->unk2E = D_1F80016A < obj->unk40->h.i;
+    }
+    /* Write rotation before selecting the animation. */
+    *(s32 *)((u8 *)obj + 0x8C) = obj->unkB2;
+    obj->unk5 = 8;
+    obj->unk6 = 0;
+    *(s16 *)&obj->unkAC = 1;
+    obj->unk24 = D_8013EFEC;
+    func_800229FC(obj);
+}
+
+/* Jump toward the ceiling, slow sideways motion and rotate into alignment. */
+void func_801288C0(Obj *obj) {
+    s16 *data = (s16 *)&obj->unkB4;
+    s16 delta;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk69 = 0;
+        obj->unk9C = 0;
+        *(s16 *)&obj->unkAC = 5;
+        obj->unk6++;
+        obj->unk24 = D_8013EFFC;
+        func_800229FC(obj);
+        break;
+    case 1:
+        if (func_80022A50(obj)) {
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        obj->unk9C = 1;
+        *(s16 *)&obj->unkAC = 3;
+        obj->unk24 = D_8013EFF4;
+        func_800229FC(obj);
+        obj->unk28 = D_80077214;
+        if ((u32)(obj->unk8C - 33) < 192) {
+            obj->unk80 = 768;
+            obj->unk6 = 7;
+            if (obj->unk8C & 128) {
+                obj->unk2E = 0;
+            } else {
+                obj->unk2E = 1;
+            }
+        } else {
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        obj->unk9C = 1;
+        obj->unk69 = 0;
+        obj->unk8C = 0;
+        obj->unk82 = -1024;
+        obj->unk6++;
+        /* fall through */
+    case 4:
+        func_80022A50(obj);
+        obj->unk82 += 32;
+        obj->y.w += obj->unk82 * 256;
+        if (obj->unk82 > 0) {
+            obj->unk9C = 1;
+            obj->unk6++;
+        } else if (func_80043D2C((u8 *)obj, obj->unk40->h.i, (s16)(obj->y.h.i - 16))) {
+            obj->unk82 = 0;
+        }
+        break;
+    case 5:
+        obj->unk8C = 0;
+        if (obj->unk22) {
+            obj->unk82 = -1280;
+            goto setJump; /* Keep the fixed speed path separate from the random choice. */
+        }
+        if (D_8013BB00[func_80022570() & 15]) {
+            obj->unk82 = -1280;
+        } else {
+            obj->unk82 = -1024;
+        }
+    setJump:
+        obj->unk9C = 1;
+        obj->unk69 = 0;
+        *(s16 *)&obj->unkAC = 12;
+        obj->unk6++;
+        obj->unk24 = D_8013F018;
+        func_800229FC(obj);
+        break;
+    case 6:
+        func_80022A50(obj);
+        if (obj->unk22) {
+            s32 reached = obj->y.h.i <= (s16)obj->unkB6;
+
+            if (reached) {
+                obj->unk82 += 64;
+            } else if (obj->unk82 > -256) {
+                obj->unk82 = -256;
+            }
+        } else {
+            obj->unk82 += 64;
+        }
+        obj->y.w += obj->unk82 * 256;
+        if (obj->unk82 > 0) {
+            obj->unk5 = 5;
+            obj->unk6 = 0;
+            break;
+        }
+        if (obj->unk69 == 4 || func_80043D2C((u8 *)obj, obj->unk40->h.i, (s16)(obj->y.h.i - 16))) {
+            obj->unk82 = 0;
+            if (obj->unk69 == 4) {
+                data[3] = 1;
+                obj->unkB2 = 128;
+            } else {
+                obj->unkB2 = (-(u16)D_1F80027E * 4 + 128) & 255;
+                data[3] = 0;
+            }
+            delta = obj->unk8C - (u16)obj->unkB2;
+            if ((delta & 255u) > 128u) {
+                obj->unk6 = 8;
+            } else {
+                obj->unk6 = 9;
+            }
+        }
+        break;
+    case 7:
+        obj->unk80 -= 16;
+        if (obj->unk80 < 0) {
+            obj->unk80 = 0;
+            obj->unk6 = 3;
+        }
+        if (obj->unk2E & 1) {
+            if (obj->unk8C) {
+                obj->unk8C--;
+            }
+            obj->unk40->w -= obj->unk80 * 256;
+        } else {
+            if (obj->unk8C) {
+                obj->unk8C++;
+            }
+            obj->unk40->w += obj->unk80 * 256;
+        }
+        obj->unk8C &= 255;
+        obj->y.w -= 32768;
+        func_80022A50(obj);
+        func_80043D2C((u8 *)obj, obj->unk40->h.i, (s16)(obj->y.h.i - 16));
+        checkWall(obj);
+        break;
+    case 8:
+        obj->unk8C += 2;
+        delta = obj->unk8C - (u16)obj->unkB2;
+        if ((delta & 255u) < 128u) {
+            finishCeilingTurn(obj);
+        }
+        break;
+    case 9:
+        obj->unk8C -= 2;
+        delta = obj->unk8C - (u16)obj->unkB2;
+        if ((delta & 255u) > 128u) {
+            finishCeilingTurn(obj);
+        }
+        break;
+    }
+}
 
 /* Apply gravity and record contact or a ground hit and slope. */
 static inline s32 fallAndLand(Obj *obj) {
@@ -100,32 +291,6 @@ void func_80128E64(Obj *obj) {
     }
 }
 
-extern void *D_8013EFEC, *D_8013F018;
-extern u8 D_8013BB00[];
-
-/* Detect a wall in the direction of travel or a flagged contact. */
-static inline s32 checkWall(Obj *obj) {
-    s16 *data = (s16 *)&obj->unkB4;
-    s32 facing;
-    s16 offset;
-
-    if ((obj->unk9D & 2) && obj->unk2E == (obj->unk9D & 1)) {
-        data[3] = 1;
-        return 1;
-    }
-    facing = obj->unk2E & 1;
-    offset = 16;
-    if ((u16)facing) {
-        offset = -16;
-    }
-    if (func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i, facing)) {
-        data[3] = 0;
-        return 1;
-    }
-    return 0;
-}
-
-extern u8 D_800771FC[];
 extern u8 D_80077220[];
 
 /* Turn onto the wall and select a direction from the target height. */
@@ -350,7 +515,6 @@ void func_801295C8(Obj *obj) {
     }
 }
 
-
 /* Fall until contact, then align with the ground and choose the facing direction. */
 void func_80129904(Obj *obj) {
     switch (obj->unk6) {
@@ -478,8 +642,8 @@ void func_80129ACC(Obj *obj) {
     }
 }
 
+/* NONMATCHING notes: launch facing and recovery timer scheduling, 17/392 words differ. */
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80127D64", func_80129E9C);
-
 
 extern void *D_8013F00C;
 
@@ -519,6 +683,7 @@ void func_8012A4BC(Obj *obj) {
     }
 }
 
+/* NONMATCHING notes: initial bounds and final rotation scheduling, 31/529 words differ. */
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80127D64", func_8012A60C);
 
 extern u8 D_8013BB38[][4];

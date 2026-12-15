@@ -6,6 +6,7 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_801288C0` | Jump toward a ceiling, slow sideways motion and rotate to align with the ceiling. |
 | `func_801290E4` | Travel toward a target and turn onto a wall or ceiling. |
 | `func_801295C8` | Raise the player and release them near the top of a jump. |
 | `func_80129ACC` | Track a ceiling until wall contact, a gap or a timeout. |
