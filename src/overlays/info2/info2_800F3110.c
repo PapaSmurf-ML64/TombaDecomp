@@ -227,7 +227,140 @@ static inline void initCharacterDE04(Obj *obj) {
  * The text boundary is provisional: the file starts after func_800F2A6C, at or
  * before func_800F3110. */
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F3110", func_800F3110);
+extern u8 D_8009C30D;
+s16 func_800F2F80(Obj *obj);
+
+/* Inlined into func_800F3110 variant 2: spawn helper kind 2/n from the
+   progress flags. Taking the flag as an argument loads it before the
+   position copy, as in the original. */
+static inline void spawnStage2Helper(Obj *obj, s32 flag) {
+    SPos pos2;
+
+    pos2 = *(SPos *)&obj->x;
+    if (flag != 0) {
+        if (flag == 0xFF) {
+            obj->unk90 = func_800307AC(2, 0xA, &pos2);
+        } else if (D_8009C16E != 0) {
+            if (D_8009C16F == 0) {
+                obj->unk90 = func_800307AC(2, 6, &pos2);
+                obj->unk6 = 2;
+                *(s16 *)((u8 *)obj + 0xAC) = 0x63;
+            } else {
+                obj->unk90 = func_800307AC(2, 9, &pos2);
+            }
+        } else {
+            obj->unk90 = func_800307AC(2, 5, &pos2);
+        }
+    } else {
+        obj->unk90 = func_800307AC(2, 5, &pos2);
+    }
+}
+
+/* Probably: spawn the helper object for variant unkBA (kind 2 or 5, n
+   chosen by progress flags and the stage choice D_8009C30D); as
+   func_800F4FE0. Returns the number spawned. */
+s16 func_800F3110(Obj *obj) {
+    SPos pos;
+    s16 count;
+
+    pos = *(SPos *)&obj->x;
+    count = 0;
+    *(s16 *)((u8 *)obj + 0xAC) = 0;
+    switch (obj->unkBA) {
+    case 0:
+        obj->unk90 = func_800307AC(2, 10, &pos);
+        count++;
+        break;
+    case 1:
+        obj->unk90 = func_800307AC(2, 7, &pos);
+        count++;
+        break;
+    case 2:
+        spawnStage2Helper(obj, D_8009C16D);
+        count = 1;
+        break;
+    case 3:
+        count = func_800F2F80(obj);
+        break;
+    case 4:
+        break;
+    case 5:
+        obj->unk90 = func_800307AC(5, 0, &pos);
+        count++;
+        break;
+    case 6:
+        obj->unk90 = func_800307AC(5, D_8009C30D == 2 ? 0xF : 1, &pos);
+        count++;
+        break;
+    case 7:
+        switch (D_8009C30D) {
+        case 0:
+            obj->unk90 = func_800307AC(5, 2, &pos);
+            break;
+        case 1:
+            obj->unk90 = func_800307AC(5, 11, &pos);
+            break;
+        case 2:
+            obj->unk90 = func_800307AC(5, 16, &pos);
+            break;
+        }
+        count++;
+        break;
+    case 8:
+        obj->unk90 = func_800307AC(5, 3, &pos);
+        count++;
+        break;
+    case 9:
+        switch (D_8009C30D) {
+        case 0:
+            obj->unk90 = func_800307AC(5, 4, &pos);
+            break;
+        case 1:
+            obj->unk90 = func_800307AC(5, 12, &pos);
+            break;
+        case 2:
+            obj->unk90 = func_800307AC(5, 17, &pos);
+            break;
+        }
+        count++;
+        break;
+    case 10:
+        obj->unk90 = func_800307AC(5, 5, &pos);
+        count++;
+        break;
+    case 11:
+        obj->unk90 = func_800307AC(5, 6, &pos);
+        count++;
+        break;
+    case 12:
+        obj->unk90 = func_800307AC(5, D_8009C30D == 2 ? 0x12 : 7, &pos);
+        count++;
+        break;
+    case 13:
+        switch (D_8009C30D) {
+        case 0:
+            obj->unk90 = func_800307AC(5, 8, &pos);
+            break;
+        case 1:
+            obj->unk90 = func_800307AC(5, 13, &pos);
+            break;
+        case 2:
+            obj->unk90 = func_800307AC(5, 19, &pos);
+            break;
+        }
+        count++;
+        break;
+    case 14:
+        obj->unk90 = func_800307AC(5, 9, &pos);
+        count++;
+        break;
+    case 15:
+        obj->unk90 = func_800307AC(5, D_8009C30D != 0 ? 0xE : 0xA, &pos);
+        count++;
+        break;
+    }
+    return count;
+}
 
 /* Sub-state 0: start animation unk2E; then keep animating. */
 void func_800F343C(Obj *obj) {
@@ -272,8 +405,6 @@ void func_800F3D2C(void) {
 /* Return immediately. */
 void func_800F3D34(void) {
 }
-
-s16 func_800F3110(Obj *obj);
 
 /* Talk sequence, as info3 func_800ECAF4 without the position copy:
    take player control and start the facing animation, spawn the helper
