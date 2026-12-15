@@ -197,6 +197,7 @@ From the source comments; not yet described in the sections above.
 | `func_800ECC88` | Resolve player contact and record the object when facing it. |
 | `func_800ECEEC` | Refresh area bounds and check the player against qualifying active objects. Proposed name: `info2_CheckPlayerContacts`. |
 | `func_800E9DE8` | Advance the timed scene and request the task transition. |
+| `func_800E9FA8` | Initialize the descent and restore draw priority and control after landing, or spawn a scripted effect. |
 
 ## Area bounds and contact pass
 

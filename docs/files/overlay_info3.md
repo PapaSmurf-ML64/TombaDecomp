@@ -42,6 +42,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EB324` | Resolve player contact and adjust the draw priority of kind `0x45`. |
 | `func_800E7C30` | Build the area 3 part list from a fixed selector or visible columns. |
 | `func_800E91B4` | Start the timed animation, play the cue and request the task transition. |
+| `func_800E935C` | Initialize the descent and restore draw priority and control after landing, or spawn a scripted effect. |
 | `func_800EB728` | Move the object outside an eight-pixel cell along the selected axis. |
 | `func_800EBFE8` | Move vertically and reverse when Y leaves its range. |
 | `func_800EC1E0` | Move horizontally and reverse when X leaves its range. |

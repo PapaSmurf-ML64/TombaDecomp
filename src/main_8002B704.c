@@ -1,5 +1,4 @@
 #include "common.h"
-extern s32 D_1F800168, D_1F80016C;
 extern u8 D_8009BCCE, D_8009C10E, D_8009BCA6;
 extern void func_8002ABC0(u8 *);
 typedef struct { u8 pad[0x6C]; s8 unk6C, unk6D, unk6E, unk6F; } TurnA;
@@ -686,7 +685,8 @@ typedef struct {
     u8 pad0[0xBC];
     u16 imageId, imageSlot;
     u16 secondId, secondSlot;
-    u8 padC4[0xCE - 0xC4];
+    s16 baseX, baseY;
+    u16 targetX, targetY, unkCC;
     u16 flags, unkD0, sound;
 } SpriteResources;
 
@@ -770,7 +770,134 @@ void func_8002DBD8(SpriteObject *sprite) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002DEC4);
+/* Advance the sprite through its launch, hover and exit phases. */
+void func_8002DEC4(Obj *obj)
+{
+    s16 slot;
+    s32 u, v, right, bottom;
+
+    switch (obj->unk5) {
+    case 0:
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        obj->unk5++;
+        break;
+    case 1:
+        if (--obj->unk20 == 0) {
+            s32 pos;
+            /* Without v1 GCC schedules the second distance before the first division. */
+            register s32 distance __asm__("v1");
+            s32 scaled;
+            pos = obj->x.h.i - 160;
+            distance = ((SpriteResources *)obj)->baseX - pos;
+            scaled = distance << 8;
+            obj->unk80 = scaled / 30;
+            pos = obj->y.h.i + 120;
+            distance = ((SpriteResources *)obj)->baseY - pos;
+            scaled = distance << 8;
+            obj->unk82 = scaled / 30;
+            obj->unk7E = -0x800;
+            obj->unk20 = 30;
+            obj->unk5++;
+        }
+        break;
+    case 2:
+        obj->unk30 += obj->unk80 << 8;
+        obj->unk34 += obj->unk82 << 8;
+        obj->unk34 += obj->unk7E << 8;
+        obj->unk7E += 0x88;
+        if (--obj->unk20 == 0) {
+            if (obj->unk3 == 0) obj->unk20 = 180;
+            else obj->unk20 = 90;
+            obj->unkB4 = 0;
+            obj->unkB6 = (func_80022570() & 3) + 3;
+            obj->unkB8 = 0;
+            obj->unkBA = (func_80022570() & 7) + 3;
+            obj->unk5++;
+        }
+        break;
+    case 3:
+        if (obj->unk3 == 0) {
+            obj->unk34 = (*(u16 *)&((SpriteResources *)obj)->baseY + func_8002293C(obj->unkB4, 4)) << 16;
+        }
+        obj->unk8C = func_8002293C(obj->unkB8, 128);
+        obj->unkB4 += obj->unkB6;
+        obj->unkB8 += obj->unkBA;
+        obj->unkB4 &= 0xFF;
+        obj->unkB8 &= 0xFF;
+        if (--obj->unk20 == 0) {
+            obj->unk8C = 0;
+            if (obj->unk3 == 0) {
+                obj->unk5++;
+            } else {
+                obj->unk20 = 1;
+                obj->unk5 = 5;
+            }
+        }
+        break;
+    case 4:
+        obj->unk30 += 8 << 16;
+        if (obj->unk30 > 320 << 16) obj->unk4++;
+        break;
+    case 5:
+        if (--obj->unk20 == 0) {
+            obj->unk20 = 30;
+            obj->unk84 = 0;
+            obj->unk5++;
+        }
+        break;
+    case 6:
+        obj->unk30 += ((((SpriteResources *)obj)->targetX << 16) - obj->unk30) >> 3;
+        obj->unk34 += ((((SpriteResources *)obj)->targetY << 16) - obj->unk34) >> 3;
+        obj->unk84 += 64;
+        if (obj->unk84 >= 0x400) {
+            if (((SpriteResources *)obj)->unkCC < 128) {
+                obj->unk4++;
+            } else {
+                slot = ((SpriteResources *)obj)->secondSlot;
+                u = D_800AFF18[slot].u << 2;
+                v = D_800AFF18[slot].v << 8;
+                right = u + D_800AFF18[slot].w;
+                bottom = v + (D_800AFF18[slot].h << 8);
+                obj->unk6E = u | v;
+                obj->unk72 = v | right;
+                obj->unk6C = u | bottom;
+                obj->unk70 = right | bottom;
+                obj->unk84 = 0xC00;
+                obj->unk5++;
+            }
+        }
+        break;
+    case 7:
+        obj->unk84 += 64;
+        if (obj->unk84 == 0x1000) {
+            obj->unk20 = (func_80022570() & 31) + 90;
+            obj->unk5++;
+        }
+        /* fall through */
+    case 8:
+        if (--obj->unk20 == 0) {
+            obj->unkB6 = (func_80022570() & 127) - 64;
+            obj->unkBA = (func_80022570() & 127) - 64;
+            obj->unkB8 = (func_80022570() & 127) - 64;
+            obj->unk7E = func_80022570() & 19;
+            obj->unk5++;
+        }
+        break;
+    case 9:
+        obj->unk84 = (obj->unk84 + obj->unkB6) & 0xFFF;
+        obj->unk88 = (obj->unk88 + obj->unkBA) & 0xFFF;
+        obj->unk8C = (obj->unk8C + (u16)obj->unkB8) & 0xFFF;
+        obj->unk7E += 2;
+        obj->unk34 += obj->unk7E << 12;
+        if (obj->unk34 > 272 << 16) obj->unk4++;
+        break;
+    }
+    obj->x.h.i = (obj->unk30 >> 16) + 160;
+    obj->y.h.i = (obj->unk34 >> 16) - 120;
+    obj->z.h.i = (obj->unk38 >> 16);
+}
 
 /* Empty stub. */
 void func_8002E3A8(void) {
@@ -806,7 +933,150 @@ void func_8002E404(u8 *src) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8002B704", func_8002E494);
+extern void *D_800123CC;
+extern void **D_8007C838[];
+
+/* Update a type-0x0D sprite relative to its parent or the camera.
+   Unhandled placements retain the incoming offset registers. Scalar writes
+   through byte offsets preserve the order of model and camera reads. */
+void func_8002E494(Obj *obj, s32 dx, s32 dy)
+{
+    s32 state = obj->unk4;
+    Obj *parent;
+
+    switch (state) {
+    case 0:
+        if (obj->unk3 != 0) {
+            *(s16 *)((u8 *)obj + 0x1E) = 20;
+            obj->unkD = 1;
+            obj->unk8 = 0x7ED7;
+            obj->unk2E = 0;
+            *(void **)((u8 *)obj + 0x24) = D_800123CC;
+            *(s32 *)((u8 *)obj + 0x3C) = D_1F8002D8;
+            obj->unk4++;
+            *(s16 *)((u8 *)obj + 0x20) = 120;
+            func_800229FC(obj);
+        } else {
+            D_8009BCBC = 1;
+            *(s16 *)((u8 *)obj + 0x1E) = 21;
+            obj->unkF = -9;
+            /* Keep the separate clear before setting the facing bit. */
+            *(volatile u16 *)&obj->unk2E = 0;
+            obj->unk2E = 1;
+            obj->unkD = 0;
+            obj->unkA = 0;
+            obj->unk4++;
+            *(void **)((u8 *)obj + 0x24) = *D_8007C838[obj->unkC];
+            *(s32 *)((u8 *)obj + 0x3C) = D_1F8002D8;
+            *(s16 *)((u8 *)obj + 0x12) = D_1F80016A;
+            *(s16 *)((u8 *)obj + 0x16) = D_1F80016E - 30;
+            *(s16 *)((u8 *)obj + 0x1A) = D_1F800172;
+            if (D_8009BCC8 == 2 && (D_8009BCCA == 0 || D_8009BCCA == 3)) {
+                obj->unk82 = -0x3E0;
+                obj->unkF = -18;
+            } else {
+                obj->unk82 = -0x380;
+                obj->unkF = -9;
+            }
+            obj->unk20 = 120;
+            obj->unk34 = 0;
+            func_800229FC(obj);
+            func_8001FFE8(26);
+        }
+        break;
+    case 1:
+        if (obj->unk3 != 0) {
+            parent = obj->unk90;
+            if (*(u16 *)&parent->unk4 == 2) {
+                switch (obj->unkC) {
+                case 0:
+                    if (*(s16 *)&parent->unkAC != 15) obj->unk4 = 3;
+                    dx = 0;
+                    dy = -16;
+                    break;
+                case 2:
+                    dx = 0;
+                    dy = 0;
+                    switch (parent->unk6) {
+                    case 4:
+                        dx = (parent->unk2E & 1) ? -12 : 12;
+                        dy = -16;
+                        break;
+                    case 5:
+                    case 6:
+                    case 7:
+                        dy = -38;
+                        break;
+                    default:
+                        obj->unk4 = 3;
+                        break;
+                    }
+                    break;
+                case 8:
+                    dx = 0;
+                    dy = -32;
+                    break;
+                case 30:
+                    dx = (parent->unk2E & 1) ? -12 : 12;
+                    dy = -28;
+                    break;
+                case 19:
+                    dx = 0;
+                    dy = -16;
+                    break;
+                case 56:
+                    switch (parent->unk6) {
+                    case 3:
+                    case 4:
+                    case 5:
+                        dx = (parent->unk2E & 1) ? -20 : 20;
+                        dy = -16;
+                        break;
+                    case 6:
+                        dx = (parent->unk2E & 1) ? -12 : 12;
+                        dy = -24;
+                        break;
+                    default:
+                        obj->unk4 = 3;
+                        break;
+                    }
+                    break;
+                }
+                obj->unk40->h.i = parent->unk40->h.i + dx;
+                *(s16 *)((u8 *)obj + 0x16) = parent->y.h.i + dy;
+                *(s16 *)((u8 *)obj->unk44 + 2) = parent->unk44->h.i;
+                if (!D_8009BCAA) func_80022A50(obj);
+                if (obj->unk4 == 1) func_80022E44(obj);
+            } else {
+                obj->unk4 = 3;
+            }
+        } else {
+            obj->unk1 = 1;
+            func_80018C40(obj);
+            switch (obj->unk5) {
+            case 0:
+                obj->unk82 += 32;
+                if (obj->unk82 > 256) obj->unk5++;
+                obj->unk34 += obj->unk82 << 8;
+                break;
+            case 1:
+                if (--obj->unk20 == -1) obj->unk4++;
+                break;
+            }
+            *(s16 *)((u8 *)obj + 0x12) = D_1F80016A;
+            *(s32 *)((u8 *)obj + 0x14) = D_1F80016C + obj->unk34;
+            *(s16 *)((u8 *)obj + 0x1A) = D_1F800172;
+        }
+        break;
+    case 2:
+        D_8009BCBC = 0;
+        obj->unk4++;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 extern void *D_80012194[], *D_800123C8;
 extern u8 D_8007C840[];

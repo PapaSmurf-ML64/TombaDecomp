@@ -930,7 +930,6 @@ s32 func_80029C80(u16 target)
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80029CDC);
 
-extern void func_80115AA8(u8 *), func_80115910(u8 *), func_801162C4(u8 *);
 /* Stage-specific object update dispatch (stages 0, 1/7, 3). */
 void func_8002A008(u8 *o)
 {

@@ -712,8 +712,115 @@ void func_800EA740(s32 layer) {
     } while (--*remaining);
 }
 
-/* NONMATCHING: 103/324 words differ in sprite setup, page calls and tile scheduling. */
-INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800EA9B8);
+typedef struct {
+    s16 next;
+    u8 test, value;
+    s16 arg1, arg2;
+} D3ItemTest;
+
+extern u8 D_800FFAE4[], D_800F49F0[];
+extern D3ItemTest *D_800F5800[];
+extern s32 (*D_800F58B8[])(s32, s32, s32);
+
+/* Draw an item icon, optional marker and the selection highlight. */
+void func_800EA9B8(s32 item, s32 selected, s32 marked, s32 row) {
+    D3Sprite *sprite = (D3Sprite *)SCR;
+    STile *tile = (STile *)(sprite + 1);
+    u16 *index = (u16 *)(tile + 1);
+    D3Sprite *prim;
+    STile *highlight;
+    register u8 *part asm("a1");
+    D3ItemTest *start, *test;
+    s32 active;
+
+    sprite->len = 4;
+    sprite->code = 0x64;
+    sprite->code |= 1;
+    sprite->r = 128;
+    sprite->g = 128;
+    sprite->b = 128;
+    sprite->code &= ~2;
+    sprite->w = 16;
+    sprite->h = 16;
+    sprite->x = D_800FFE68.x;
+    sprite->y = D_800FFE68.y;
+    sprite->u = item % 15 * 16 + 8;
+    sprite->v = item / 15 * 16 + 8;
+    sprite->clut = ((D_800FFAE4[item] + 480) << 6) | 0x13;
+    prim = (D3Sprite *)D_1F800164;
+    *prim = *sprite;
+    prim->addr = ((STile *)(D_1F8001E0 + 20))->addr;
+    ((STile *)(D_1F8001E0 + 20))->addr = (u32)prim;
+    D_1F800164 += sizeof(*prim);
+    func_8004F24C(D_800FFE68.page, 5);
+    if (marked) {
+        /* Keep the frame store between bank reads and reuse the bank register for part. */
+        register u16 frame asm("a0") = *(volatile u16 *)D_800FFE70;
+        volatile u32 *bank = &D_1F8002D8;
+        register s16 *header asm("v0") = (s16 *)*bank + frame * 2;
+        s32 offset;
+
+        *index = frame;
+        offset = header[1];
+        part = (u8 *)*bank + offset;
+        sprite->len = 4;
+        sprite->code = 0x65;
+        sprite->r = 128;
+        sprite->g = 128;
+        sprite->b = 128;
+        sprite->code &= ~2;
+        sprite->x = D_800FFE68.x + (s8)part[14] - 4;
+        sprite->y = D_800FFE68.y + (s8)part[15] + 8;
+        sprite->u = part[0];
+        sprite->v = part[1];
+        sprite->w = part[10];
+        sprite->h = part[11];
+        sprite->clut = 0x78D7;
+        prim = (D3Sprite *)D_1F800164;
+        *prim = *sprite;
+        prim->addr = ((STile *)(D_1F8001E0 + 20))->addr;
+        ((STile *)(D_1F8001E0 + 20))->addr = (u32)prim;
+        D_1F800164 += sizeof(*prim);
+        D_800FFE68.page = 21;
+        func_8004F24C(21, 5);
+    }
+    if (selected) {
+        tile->len = 3;
+        tile->code = 0x60;
+        tile->r0 = 0;
+        tile->g0 = 255;
+        tile->b0 = 0;
+        if (!row) {
+            test = start = D_800F5800[D_800F49F0[item]];
+            for (;;) {
+                active = D_800F58B8[test->test](test->value, test->arg1, test->arg2);
+                if (test->next == -1) {
+                    break;
+                }
+                if (active) {
+                    test = start + test->next;
+                } else {
+                    test++;
+                }
+            }
+            if (!active) {
+                tile->r0 = 0;
+                tile->g0 = 96;
+                tile->b0 = 0;
+            }
+        }
+        tile->w = 240;
+        tile->h = 18;
+        tile->code |= 2;
+        tile->x0 = D_800FFE68.x - 1;
+        tile->y0 = D_800FFE68.y - 1;
+        highlight = (STile *)D_1F800164;
+        *highlight = *tile;
+        highlight->addr = ((STile *)(D_1F8001E0 + 24))->addr;
+        ((STile *)(D_1F8001E0 + 24))->addr = (u32)highlight;
+        D_1F800164 += sizeof(*highlight);
+    }
+}
 
 typedef struct {
     u8 u, v, w, h, offset;
