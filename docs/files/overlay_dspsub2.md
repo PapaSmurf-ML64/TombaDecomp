@@ -24,9 +24,13 @@ events) and the save/load menu drawing.
 | func_800E7E24 | matched | Close hardware and software events inside a critical section. |
 | func_800E9C54 | matched | write XOR checksum |
 | func_800E9C94 | matched | verify XOR checksum |
+| func_800EA524 | matched | Draw a menu option from an eight-halfword sprite list. |
 | func_800EA6B8 | matched | green cursor tile |
-| func_800EAC00 | nonmatching | Stage a sprite from one of two texture rows. |
+| func_800EA7A4 | matched | Select one of two sprite lists and optionally draw an inset message. |
+| func_800EAA50 | matched | Draw a fixed sprite list at the requested depth. |
+| func_800EAC00 | matched | Stage a sprite from one of two texture rows. |
 | func_800EBF1C | matched | draw message |
+| func_800EBFBC | matched | Submit a 16 by 16 sprite and set its texture page. |
 | others | asm | not attempted |
 
 ## Matching notes
@@ -68,3 +72,11 @@ grouping the six reads ahead of their writes. A file outside the
 save set reserves its blocks with slot −2. After the scan, the routine
 assigns each free block the lowest unused save number. The return
 value counts occupied blocks in units of 8192 bytes.
+
+## Menu sprites
+
+The list routines stage a 20-byte `CardSprite` in scratchpad memory.
+Each list entry supplies X and Y offsets, U and V texture coordinates,
+width, height and two palette coordinates. A first halfword of −1 marks
+the next entry as the end of the list. The loops read it before advancing
+the primitive buffer. Binding the cursor to `v0` preserves that order.
