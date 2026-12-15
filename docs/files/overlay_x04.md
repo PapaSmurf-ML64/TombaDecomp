@@ -47,6 +47,7 @@ The local code starts at `func_80115AB4`. The next routine starts at `func_80115
 | `func_8011E6CC` | Select the sound and effect for a successful contact. |
 | `func_8012A638` | Spawn the sprite at the player’s position with the player’s facing. Proposed name: `x04_SpawnAtPlayer`. |
 | `func_8011A1EC` | Set the animation and refresh the timer for nonzero subtypes. |
+| `func_8012A6E8` | Select an event script from progress and run its movement, contact, timer and player-state commands. |
 | `func_8012B208` | Initialize the sprite, update its animation, or release it. |
 | `func_8011BBE0` | Initialize the object, run its update, advance its state, or release it. |
 | `func_8011D79C` | Spawn a type-7 effect at the supplied position and inherit its parent’s timer. |
