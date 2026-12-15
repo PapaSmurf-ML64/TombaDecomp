@@ -615,14 +615,132 @@ INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_800505E8);
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_800508E4);
 
-/* NONMATCHING notes: contact kind -> result 1..7 switch; .text matches, but GCC 8-aligns the jump table and this file's rodata base 0x80013B04 is 4 mod 8, so the table gains 4 pad bytes (rodata split start needs fixing). */
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_800509F4);
+/* Map each of the fourteen contact kinds to a reaction code. */
+s32 func_800509F4(u8 *a, u8 *b) {
+    s32 result;
 
-/* NONMATCHING notes: contact kind -> 1/2 switch with kind-13 type-4 special case; .text matches, but GCC 8-aligns the jump table and this file's rodata base 0x80013B04 is 4 mod 8, so the table gains 4 pad bytes (rodata split start needs fixing). */
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80050AD0);
+    b[0x68] = 1;
+    b[0x9E] = 0;
+    switch (func_800505E8(a, b)) {
+    case 1:
+    case 4:
+        result = 1;
+        break;
+    case 5:
+        result = 2;
+        break;
+    case 7:
+    case 10:
+        result = 3;
+        break;
+    case 11:
+        result = 4;
+        break;
+    case 3:
+    case 6:
+    case 9:
+    case 12:
+        result = 5;
+        break;
+    case 0:
+        result = 6;
+        break;
+    case 13:
+        result = 7;
+        break;
+    case 2:
+    case 8:
+        result = 0;
+        b[0x68] = 0;
+        b[0x9E] = 1;
+        b[0x9F] = 0;
+        func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        func_8001FFE8(6);
+        break;
+    }
+    return result;
+}
 
-/* NONMATCHING notes: contact reaction switch (cases 0 / 3,6,9,11-13 / 1,4,5,7,10 / 2,8); .text matches, but GCC 8-aligns the jump table and this file's rodata base 0x80013B04 is 4 mod 8, so the table gains 4 pad bytes (rodata split start needs fixing). */
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80050BBC);
+/* Select a contact reaction and skip the effect for kind 13 on type 4. */
+s32 func_80050AD0(u8 *a, u8 *b) {
+    s32 result = 1;
+
+    b[0x68] = 1;
+    b[0x9E] = 0;
+    switch (func_800505E8(a, b)) {
+    case 1:
+    case 4:
+    case 5:
+    case 7:
+    case 10:
+        result = 1;
+        break;
+    case 13:
+        if ((b[0x1C] & 0x7F) == 4) {
+            b[0x68] = 0;
+            return result;
+        }
+        /* fall through */
+    case 0:
+    case 3:
+    case 6:
+    case 9:
+    case 11:
+    case 12:
+        result = 2;
+        break;
+    case 2:
+    case 8:
+        result = 0;
+        b[0x68] = 0;
+        b[0x9E] = 1;
+        b[0x9F] = 0;
+        break;
+    }
+    func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+    func_8001FFE8((b[0x1C] & 0x7F) == 4 ? 6 : 7);
+    return result;
+}
+
+/* Select a contact reaction, effect and sound, leaving kind 0 silent. */
+s32 func_80050BBC(u8 *a, u8 *b) {
+    s32 result = 1;
+
+    b[0x68] = 1;
+    b[0x9E] = 0;
+    switch (func_800505E8(a, b)) {
+    case 0:
+        result = 2;
+        func_800224FC(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        break;
+    case 3:
+    case 6:
+    case 9:
+    case 11:
+    case 12:
+    case 13:
+        result = 2;
+        /* fall through */
+    case 1:
+    case 4:
+    case 5:
+    case 7:
+    case 10:
+        func_8001FFE8(7);
+        func_800224FC(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        break;
+    case 2:
+    case 8:
+        result = 0;
+        b[0x68] = 0;
+        b[0x9E] = 1;
+        b[0x9F] = 0;
+        func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        func_8001FFE8(6);
+        break;
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80050C94);
 

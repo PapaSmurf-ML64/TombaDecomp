@@ -5,13 +5,13 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 ## Decompilation progress
 
 <!-- STATUS-BEGIN -->
-![Code matched](https://img.shields.io/badge/code-32.63%25-blue) ![Functions matched](https://img.shields.io/badge/functions-1827%2F3055-blue)
+![Code matched](https://img.shields.io/badge/code-32.82%25-blue) ![Functions matched](https://img.shields.io/badge/functions-1835%2F3055-blue)
 
 | Scope | Matched code | Bytes matched | Functions matched |
 |---|---|---:|---:|
-| **Overall** | `███████░░░░░░░░░░░░░` 32.63% | 518,520 / 1,589,036 | 1,827 / 3,055 |
-| **Main executable** | `█████████░░░░░░░░░░░` 45.75% | 129,264 / 282,564 | 558 / 737 |
-| **Overlays** | `██████░░░░░░░░░░░░░░` 29.79% | 389,256 / 1,306,472 | 1,269 / 2,318 |
+| **Overall** | `███████░░░░░░░░░░░░░` 32.82% | 521,456 / 1,589,036 | 1,835 / 3,055 |
+| **Main executable** | `█████████░░░░░░░░░░░` 45.98% | 129,936 / 282,564 | 561 / 737 |
+| **Overlays** | `██████░░░░░░░░░░░░░░` 29.97% | 391,520 / 1,306,472 | 1,274 / 2,318 |
 
 Progress measures matched game-code bytes. PsyQ 3.7 library code (~112 KB from 0x8005B38C) is excluded, and shared area-overlay code counts once.
 
@@ -21,7 +21,7 @@ All 25 configured overlay images rebuild byte-identically.
 
 | File | Matched code | Functions | Bytes left |
 |---|---|---:|---:|
-| `src/main_80045D0C.c` | `███░░░░░░░░░░░░░░░░░` 15.54% | 54 / 126 | 61,296 |
+| `src/main_80045D0C.c` | `███░░░░░░░░░░░░░░░░░` 16.47% | 57 / 126 | 60,624 |
 | `src/main_80022C08.c` | `█████░░░░░░░░░░░░░░░` 25.27% | 59 / 97 | 26,588 |
 | `src/main_8001A774.c` | `█████████░░░░░░░░░░░` 45.55% | 99 / 120 | 18,480 |
 | `src/main_80033964.c` | `█████░░░░░░░░░░░░░░░` 24.51% | 40 / 58 | 24,540 |
@@ -131,7 +131,7 @@ All 25 configured overlay images rebuild byte-identically.
 | `x14_801212D4` | `███████████████████░` 95.08% | 3 / 4 | 140 |
 | `x01_80116800` | `████████████████████` 100.00% | 6 / 6 | 0 |
 | `x00_8011ED30` | `██████░░░░░░░░░░░░░░` 29.78% | 2 / 3 | 1,924 |
-| `x03_80128590` | `███░░░░░░░░░░░░░░░░░` 15.77% | 3 / 8 | 2,264 |
+| `x03_80128590` | `████████████████████` 100.00% | 8 / 8 | 0 |
 | `x02_event` | `████████████████████` 100.00% | 6 / 6 | 0 |
 | `x06_motion` | `████████████████████` 100.00% | 3 / 3 | 0 |
 | `x14_spawn` | `████████████████░░░░` 78.47% | 5 / 6 | 540 |
