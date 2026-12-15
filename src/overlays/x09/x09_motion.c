@@ -258,6 +258,7 @@ void func_8012477C(Obj *obj) {
     }
 }
 
+/* NONMATCHING notes: grab-and-lift state; best C is 2/421 words off: in sub-state 8 the original loads the constant 16 into its saved register before the 32, and no store order, volatile mix or local variable reproduced that. */
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_80124D7C);
 
 extern void *D_8012E270, *D_8012E274;
