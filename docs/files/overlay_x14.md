@@ -14,6 +14,9 @@ Refresh with `python3 tools/sync_overlay_src.py x14`.
 
 | Function | What it does |
 |---|---|
+| `func_80117AB0` | Dispatch effects and emit paired or periodic children. |
+| `func_80118420` | Alternate steady rotation with gradual reversals. |
+| `func_8011855C` | Rotate through half a turn when the parent changes direction. |
 | `func_801170E4` | Extend four vertices three times, rotating between cycles. |
 | `func_80117398` | Retract four vertices twice, rotating between cycles. |
 | `func_80117664` | Spawn a type 0x61 object with subtype 3 and a 32-tick timer. |
