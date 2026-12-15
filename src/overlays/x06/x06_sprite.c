@@ -840,6 +840,7 @@ void func_80118A4C(Obj *obj) {
     obj->unk82 = -obj->unk82;
 }
 
+/* NONMATCHING notes: Jump and camera scheduling plus turn limit branches, 138/916 words differ. */
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_80118C40);
 
 s32 func_8011A304(Obj *obj);
@@ -1823,6 +1824,7 @@ void func_8011C500(Obj *obj) {
 /* NONMATCHING notes: Rotated horizontal projection uses a different product register, 4/453 words differ. */
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_8011C824);
 
+/* NONMATCHING notes: Scaled lower corner projection uses a different product register, 4/476 words differ. */
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_8011CF38);
 
 /* Classify the current value against the three thresholds. */

@@ -47,14 +47,16 @@ The local code begins at `func_8011545C`, which `func_80115708` calls twice. Its
 | `func_8011DF14` | Test camera-relative bounds and submit visible objects by draw type. | matched |
 | `func_8011E068` | Animate the object, then spin through an arc and release it offscreen. | matched |
 
-All other functions remain in assembly. Four attempts still differ.
+All other functions remain in assembly. Six attempts still differ.
 
 | Function | Words different | Remaining issue |
 |---|---|---|
 | `func_8011545C` | 16/82 | The acceleration store merges with the speed clamp |
 | `func_80117740` | 8/64 | The compiler uses one base for both path points |
 | `func_80117840` | 8/95 | The backward path update also shares the point base |
+| `func_80118C40` | 138/916 | Jump launch, camera loads and stores, and the branches that limit the turn angle |
 | `func_8011C824` | 4/453 | First corner projection product register in both orientations. The draft also needs the scratchpad count symbol `D_1F800078`. |
+| `func_8011CF38` | 4/476 | Lower corner projection product register in both orientations after scaling. Also needs `D_1F800078`. |
 
 ## Clock glyphs
 
