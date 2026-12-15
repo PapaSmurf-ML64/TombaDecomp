@@ -6,6 +6,8 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80121D5C` | Approach the linked object along both axes and stop on contact. |
+| `func_8012BC30` | Launch the sprite, wait for landing and resume the active state after a delay. |
 | `func_80122F64` | Oscillate the sprite for item 0x7E and reset the counters for slot zero. |
 | `func_80123148` | Build and submit a translucent textured quad with the current frame's margins. |
 | `func_80124054` | Select the contact check by variant and notify the affected objects. |

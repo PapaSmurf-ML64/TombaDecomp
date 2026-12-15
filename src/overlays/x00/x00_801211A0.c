@@ -332,12 +332,56 @@ void func_80121CD4(Obj *obj) {
 
 
 /* Play the object effect and trigger the effect at its position. */
-void func_80121D1C(Obj *obj) {
+inline void func_80121D1C(Obj *obj) {
     func_800EDEBC(obj, 0xD);
     func_800224FC(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_80121D5C);
+static inline void x00_ApproachLink(Obj *obj, s16 aligned) {
+    if (obj->unk7C < 0) {
+        obj->unk40->h.i -= 8;
+        if (obj->unk40->h.i <= D_8009C650->unk40->h.i) {
+            obj->unk40->h.i = D_8009C650->unk40->h.i;
+            if (aligned) func_80121D1C(obj);
+        }
+    } else {
+        obj->unk40->h.i += 8;
+        if (obj->unk40->h.i >= D_8009C650->unk40->h.i) {
+            obj->unk40->h.i = D_8009C650->unk40->h.i;
+            if (aligned) func_80121D1C(obj);
+        }
+    }
+}
+
+/* Approach the linked object and stop at its position on contact. */
+void func_80121D5C(Obj *obj) {
+    s16 aligned;
+
+    if (obj->unk6 != 1) return;
+    func_8010DE48(obj);
+    obj->unk40->w += obj->unk7C * 256;
+    obj->unk7E += 8;
+    if (obj->unk7E > 0x680) obj->unk7E = 0x680;
+    if (obj->unk7E < -0x680) obj->unk7E = -0x680;
+    func_80022924(obj);
+    aligned = 0;
+    obj->y.h.i += 8;
+    if (obj->y.h.i + D_8009C650->unk70 >= D_8009C650->y.h.i) {
+        obj->y.h.i = D_8009C650->y.h.i - D_8009C650->unk70;
+        aligned = 1;
+    }
+    x00_ApproachLink(obj, aligned);
+    if (func_800431CC(obj, 270, 1)) {
+        func_800EDEBC(obj, 13);
+        obj->unkAC = 3;
+        obj->unk9C = 0;
+        obj->unk7C = 0;
+        obj->unk7E = 0;
+        obj->unk40->h.i = D_8009C650->unk40->h.i;
+        obj->y.h.i = D_8009C650->y.h.i - D_8009C650->unk70;
+        obj->unk6 = 2;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_80121F54);
 
@@ -1590,7 +1634,54 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_8012B60C);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_8012B8DC);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_8012BC30);
+extern Frame8 *D_80139508, *D_8013950C;
+
+/* Launch the sprite, detect landing, then wait before returning to the active state. */
+void func_8012BC30(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        /* Scalar stores keep the speed and timer writes before the frame lookup. */
+        *(u32 *)((u8 *)obj + 0x28) = (u32)D_80077214;
+        *(s16 *)((u8 *)obj + 0x82) = -512;
+        obj->unk69 = 0;
+        obj->unk6++;
+        *(u16 *)&obj->unkAC = 24;
+        obj->unk24 = D_80139508;
+        x00_SetBounds(obj);
+        break;
+    case 1:
+        func_80126558(obj);
+        obj->unk82 += 48;
+        obj->y.w += obj->unk82 << 8;
+        if (obj->unk82 > 0) obj->unk6++;
+        break;
+    case 2:
+        func_80126558(obj);
+        obj->unk82 += 48;
+        if (obj->unk82 > 2048) obj->unk82 = 2048;
+        obj->y.w += obj->unk82 << 8;
+        if (func_80126810(obj)) obj->unk6++;
+        break;
+    case 3:
+        obj->unk0 = 1;
+        *(s16 *)((u8 *)obj + 0x20) = 60;
+        obj->unk6++;
+        *(u16 *)&obj->unkAC = 25;
+        obj->unk24 = D_8013950C;
+        x00_SetBounds(obj);
+        break;
+    case 4:
+        func_80126558(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk5 = 1;
+            obj->unk6 = 1;
+            obj->unk7 = 2;
+            obj->unk69 = 0;
+            obj->unk68 = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_8012BE28);
 
