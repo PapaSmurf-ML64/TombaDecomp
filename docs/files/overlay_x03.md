@@ -15,6 +15,10 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 | `func_80127098` | Advance the timed animation sequence and update the player's action. |
 | `func_801273B0` | Launch a spinning sprite, then accelerate it downward. |
 |---|---|
+| `func_8011EF08` | Choose a contact code by subtype within the reach of the other object. |
+| `func_8011F2B4` | Select the hit reaction by variant and reverse facing on launch. |
+| `func_8011F8F4` | Advance the frame and apply its signed horizontal step and vertical offset. |
+| `func_8011FA40` | Limit ground tilt to eight units and save the contact index. |
 | `func_80118148` | Choose the sprite path, starting height and depth. |
 | `func_80118514` | Drift quickly across the view and restart from the left edge. |
 | `func_80118720` | Drift more slowly and choose the starting height by area. |

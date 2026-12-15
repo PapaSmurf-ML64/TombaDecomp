@@ -2,7 +2,6 @@
 #include "agentS_obj.h"
 
 s32 func_80052558(u8 *, u8 *);
-s32 func_80052624(u8 *, u8 *);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_8011D098);
 
@@ -212,6 +211,7 @@ void func_8011E858(Obj *obj, Obj *other) {
     }
 }
 
+/* NONMATCHING: 2/110 words differ in the state 2 comparison registers. */
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_8011E984);
 
 /* Select the hit state and facing for the second object on contact. */
@@ -246,6 +246,7 @@ void func_8011EB3C(Obj *obj, Obj *other) {
     }
 }
 
+/* NONMATCHING: 2/104 words differ in the state 2 comparison registers. */
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_8011EC1C);
 
 extern u8 D_8009C12B;
@@ -278,8 +279,35 @@ void func_8011EE24(Obj *obj, Obj *other) {
     func_800224FC(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
 }
 
-/* NONMATCHING notes: The Z and X range checks use different temporaries (12/51 words differ). */
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_8011EF08);
+/* Select the contact code from the other object's subtype within reach. */
+void func_8011EF08(Obj *obj, Obj *other) {
+    u16 delta = obj->z.h.i - other->unk44->h.i + 60;
+
+    if (delta > 120) {
+        return;
+    }
+    delta = obj->x.h.i - other->unk40->h.i;
+    if (delta > 90) {
+        return;
+    }
+    if ((u16)(obj->y.h.i - other->y.h.i + 64) > 128) {
+        return;
+    }
+    switch (other->unk3) {
+    case 0:
+        obj->padA8[0] = 1;
+        break;
+    case 4:
+        obj->padA8[0] = 7;
+        break;
+    case 8:
+        obj->padA8[0] = 11;
+        break;
+    case 10:
+        obj->padA8[0] = 2;
+        break;
+    }
+}
 
 /* Start the hit reaction when neither the object nor scratch state blocks it. */
 void func_8011EFD4(Obj *obj, Obj *other) {
@@ -374,8 +402,78 @@ void func_8011F218(Obj *obj, Obj *other) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_8011F2B4);
+/* Choose the hit reaction by variant and reverse facing on a launch. */
+void func_8011F2B4(Obj *obj, Obj *other) {
+    s32 hit;
 
+    if ((s16)func_80052624((u8 *)obj, (u8 *)other) == -1) {
+        return;
+    }
+    other->unk7A = obj->unk2E & 1;
+    if (other->unkB4) {
+        if (other->unkB6) {
+            hit = func_80050BBC((u8 *)obj, (u8 *)other);
+            if (hit) {
+                if (hit == 2) {
+                    other->unk68 = 5;
+                } else if (obj->unk2 == 0 || obj->unk2 == 5) {
+                    if (obj->unk98 == 1) {
+                        other->unk68 = 1;
+                    } else {
+                        other->unk68 = 2;
+                    }
+                } else {
+                    other->unk68 = 2;
+                }
+                other->unk0 = 3;
+                other->unk4 = 2;
+                other->unk5 = 0;
+                other->unk6 = 0;
+            }
+        } else {
+            hit = func_80050BBC((u8 *)obj, (u8 *)other);
+            if (hit) {
+                if (hit == 1) {
+                    other->unk0 = 3;
+                    other->unk4 = 2;
+                    other->unk5 = 0;
+                    other->unk6 = 0;
+                } else {
+                    u16 facing;
+
+                    func_800E92D4(500, other->x.h.i, other->y.h.i, other->z.h.i);
+                    other->unk0 = 2;
+                    facing = obj->unk2E;
+                    other->unk4 = 2;
+                    other->unk5 = 2;
+                    other->unk6 = 0;
+                    other->unk2E = 1 - (facing & 1);
+                }
+            }
+        }
+    } else if (func_80050D80((u8 *)obj, (u8 *)other) && !other->unk98 && other->unk0 != 5) {
+        if (other->unk3 == 3) {
+            u16 facing;
+
+            func_800E92D4(500, other->x.h.i, other->y.h.i, other->z.h.i);
+            other->unk0 = 2;
+            facing = obj->unk2E;
+            other->unk4 = 2;
+            other->unk5 = 2;
+            other->unk6 = 0;
+            other->unk2E = 1 - (facing & 1);
+        } else {
+            other->unk0 = 3;
+            other->unk68 = 0;
+            other->unk4 = 2;
+            other->unk5 = 0;
+            other->unk6 = 0;
+        }
+    }
+    D_1F80019E = 0;
+}
+
+/* NONMATCHING: 2/105 words differ in the state 2 comparison registers. */
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_8011F490);
 
 /* Run the hit reaction when the object-pair check succeeds. */
@@ -462,11 +560,91 @@ s32 func_8011F788(Obj *obj) {
     return 0;
 }
 
-/* NONMATCHING: 4/83 words differ in the temporary registers for the horizontal offset. */
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_8011F8F4);
+static inline void applyFrameOffset(Obj *obj) {
+    /* Keep the signed step in a1 and the unsigned magnitude in a2. */
+    register s16 dx __asm__("a1");
+    s16 dy;
+    s32 amount;
+    u16 offset;
 
-/* NONMATCHING: 15/71 words differ in signed angle handling and ground attribute stores. */
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_8011FA40);
+    loadFrameBounds(obj);
+    offset = ((Frame8 *)obj->unk24)->unk4;
+    amount = offset & 255;
+    dx = amount;
+    dy = offset >> 8;
+    if (obj->unk2E & 1) {
+        dx = -amount;
+    }
+    obj->unk40->h.i += dx;
+    obj->y.h.i += dy;
+}
+
+/* Step the frame and apply its offset, mirroring the horizontal component. */
+s32 func_8011F8F4(Obj *obj) {
+    Frame8 *frame;
+    u16 flags;
+
+    if (--obj->unk2C == 0) {
+        frame = obj->unk24;
+        flags = frame->unk6;
+        switch (flags & 0xC000) {
+        case 0:
+            obj->unk24 = frame + 1;
+            applyFrameOffset(obj);
+            break;
+        case 0x4000:
+            obj->unk24 = frame + 1;
+            obj->unk24 = *(Frame8 **)obj->unk24;
+            applyFrameOffset(obj);
+            break;
+        case 0x8000:
+        case 0xC000:
+            obj->unk2C = flags & 0x3FFF;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* Limit ground tilt to eight units and save the contact index. */
+s32 func_8011FA40(Obj *obj) {
+    struct { u8 pad[0xAE]; u16 contact; } *state = (void *)obj;
+    s16 angle;
+    s32 surface;
+
+    if (obj->unk69 == 1) {
+        obj->unk8C = 0;
+        obj->unkB2 = 0;
+        obj->unk69 = 0;
+        *(s16 *)obj->padAE = -1;
+        obj->unk9C = 0;
+        return 1;
+    }
+    if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16)) {
+        obj->unk69 = 0;
+        angle = D_1F80027E;
+        if (angle < 0) {
+            angle = -angle;
+        }
+        if (angle > 8) {
+            angle = 8;
+        }
+        if (D_1F80027E < 0) {
+            angle = -angle;
+        }
+        obj->unk8C = -angle & 255;
+        obj->unkB2 = angle;
+        obj->unkB6 = (u8)((u16)-angle << 2);
+        state->contact = D_1F800284;
+        obj->unk9C = 0;
+        surface = (D_1F800282 >> 5) & 15;
+        if (surface >= 14) {
+            obj->unk98 = 0;
+        }
+        return 1;
+    }
+    return 0;
+}
 
 /* Check the facing flag and probe at the rotated 16-unit offset. */
 s32 func_8011FB5C(Obj *obj) {
