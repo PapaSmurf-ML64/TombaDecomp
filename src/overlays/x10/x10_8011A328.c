@@ -1,16 +1,347 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011A328", func_8011A328);
+extern void *D_80130FE8[], *D_80131030;
 
-/* NONMATCHING notes: 16/70 words differ solely in the object pointer register with camera locals and an ordered animation store. */
+/* Project the sprite with area-specific parallax and draw it in horizontal range. */
+void func_8011A328(Obj *obj) {
+    u8 state = obj->unk4;
+    s16 x, y;
+
+    switch (state) {
+    case 0:
+        obj->unkD = 0;
+        if (obj->unk3 == 99) {
+            if (D_8009C62B & 0x40) {
+                obj->unk4 = 3;
+                break;
+            }
+            obj->unkF = 0;
+            obj->unk1E = 12;
+            obj->unk24 = D_80131030;
+            func_800229FC(obj);
+        } else {
+            obj->unk1E = 13;
+            obj->unk24 = D_80130FE8[obj->unk3];
+            obj->unkF = 3;
+        }
+        obj->unk3C = D_1F8002D4[0];
+        obj->unk30 = obj->x.h.i;
+        obj->unk34 = obj->y.h.i;
+        obj->unk4++;
+        break;
+    case 1:
+        if (obj->unk3 == 99) {
+            func_80022A50(obj);
+        }
+        x = obj->unk30 - D_1F800176 + (D_800A38DC >> 8) * 4;
+        y = obj->unk34 - D_1F80017A[0] - (D_800A38D8 >> 8) * 8;
+        switch (D_8009BCCA) {
+        case 0:
+        case 2:
+        case 4:
+        case 6:
+            x >>= 2;
+            y >>= 1;
+            break;
+        case 1:
+        case 5:
+            x >>= 1;
+            y >>= 1;
+            break;
+        }
+        obj->x.h.i = x;
+        obj->y.h.i = y;
+        obj->z.h.i = 0;
+        if (obj->x.h.i - 64 <= 320 && obj->x.h.i + 64 >= 0) {
+            obj->unk1 = 1;
+            func_80018D40(obj);
+        }
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_800188D0(obj);
+        break;
+    }
+}
+
+/* NONMATCHING notes: 7/70 words differ in the timing of the camera loads and object pointer copy. */
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011A328", func_8011A538);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011A328", func_8011A650);
+void func_800EDFA0(Obj *obj);
+void func_8010E750(Obj *obj);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011A328", func_8011AAF4);
+/* Apply the two camera offsets in sequence. */
+static inline void applyCameraOffset(Obj *obj) {
+    /* The raw store keeps the vertical offset load after updating X. */
+    *(s32 *)obj->unk40 += D_8009BCAC * 256;
+    obj->y.w += D_8009BCAE * 256;
+}
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011A328", func_8011ADC0);
+/* Move by the current velocity and apply downward acceleration. */
+static inline void advanceFlight(Obj *obj) {
+    obj->unk40->w += obj->unk7C * 256;
+    obj->y.w += obj->unk7E * 256;
+    obj->unk7E += 64;
+}
+
+/* Restore the saved object and switch to substate 14. */
+static inline void restoreLink(Obj *obj) {
+    D_8009C650 = *(Obj **)obj->padE4;
+    D_8009B698[8] = 0;
+    obj->unkA5 = 0;
+    obj->unk5 = 14;
+    obj->unk6 = 0;
+}
+
+/* Reset the linked flags and enter substate 50. */
+static inline void clearLink(Obj *obj) {
+    D_8009B698[8] = 0;
+    obj->unkAC = 0;
+    obj->unkA7 = 0;
+    obj->unk9C = 0;
+    obj->unk5 = 50;
+    obj->unk6 = 0;
+}
+
+/* Start flight, update contact and motion, and handle the action button. */
+void func_8011A650(Obj *obj) {
+    Obj *child;
+    s16 speed;
+
+    switch (obj->unk6) {
+    case 0:
+        D_8009C650 = *(Obj **)obj->padE4;
+        if (obj->unkAC >= 2) {
+            if (D_8009C650->unk2 == 0x3A) {
+                child = func_80018248();
+                if (child) {
+                    child->unk0 = 1;
+                    child->unk2 = 1;
+                    child->unk3 = 12;
+                    D_8009C650->unk4 = 3;
+                }
+                /* The original assumes a free slot for the remaining writes. */
+                child->unk2E = obj->unk2E & 1;
+                if (D_8009C9D8[0] & 0x40) {
+                    child->unk2E |= 2;
+                }
+                child->x.h.i = obj->x.h.i;
+                child->y.h.i = obj->y.h.i;
+                child->z.h.i = obj->z.h.i;
+                child->unk40->h.i += obj->unk2E & 1 ? -16 : 16;
+            } else {
+                func_800EE1F0(obj);
+            }
+        }
+        obj->unk69 = 0;
+        obj->unk9E = 0;
+        obj->padC3 = 0;
+        obj->unk69 = 0;
+        obj->unk9C = 1;
+        obj->pad9F[1] = 0;
+        obj->pad9F[2] = 0;
+        obj->unk20 = 10;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        obj->unkB0 = 0;
+        obj->unkB6 = 0;
+        D_8009B698[8] = 1;
+        *(s16 *)(D_8009B698 + 0x2C) = 4;
+        *(s16 *)(D_8009B698 + 0x20) = 0;
+        D_8009B698[5] = 0;
+        obj->unkAC = 0;
+        func_800EEF64(obj);
+        func_800229FC(obj);
+        *(s16 *)(D_8009B698 + 0x2E) = *(s16 *)(D_8009B698 + 0x2C);
+        func_80020058(2, 4);
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        applyCameraOffset(obj);
+        func_80022A50(obj);
+        advanceFlight(obj);
+        func_8010E750(obj);
+        if (obj->unk7E >= -899) {
+            func_800EDFA0(obj);
+        }
+        if (obj->unk7E > 0) {
+            obj->unk84 = 0;
+            obj->unk88 = obj->unk2E & 1 ? 240 : 16;
+            obj->unkAC = 1;
+            obj->unk9C = 2;
+            obj->unk20 = 10;
+            obj->unk5 = 2;
+            obj->unk6 = 3;
+        }
+        if (func_80042F20(obj)) {
+            obj->unk84 = 0;
+            obj->unk88 = obj->unk2E & 1 ? 240 : 16;
+            obj->unkAC = 1;
+            obj->unk20 = 10;
+            obj->unk9C = 2;
+            obj->unk5 = 2;
+            obj->unk6 = 3;
+            obj->unk7E = 0;
+            obj->unk82 = 0;
+        }
+        func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16);
+        obj->unk69 = 0;
+        if (D_1F8001FC & D_1F8003C8) {
+            switch (D_8009BCF8) {
+            case 1:
+                if (obj->unkCC == 1) {
+                    func_80033488(0);
+                }
+                break;
+            case 2:
+                if (obj->unkCC == 1) {
+                    func_80033488(1);
+                }
+                break;
+            default:
+                obj->padC3 = 0;
+                if (obj->unkE3 < D_8007D5D0[D_8009C61A] &&
+                    D_8009C619 != 1 && D_8009C619 != 2 &&
+                    !D_8009B698[0] && !obj->padBF[1] && obj->unkAC != 2) {
+                    D_8009B698[8] = 1;
+                    D_8009B698[7] = obj->unk2E;
+                    speed = obj->unkB2;
+                    if (speed < 0) {
+                        obj->unkB2 = obj->unk2E & 1 ? speed : -speed;
+                    } else {
+                        obj->unkB2 = obj->unk2E & 1 ? -speed : speed;
+                    }
+                    obj->unk5 = 4;
+                    obj->unk6 = 0;
+                }
+                break;
+            }
+        }
+        break;
+    }
+}
+
+/* Update flight, checking contact, vertical speed and the linked object's flags. */
+void func_8011AAF4(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unk9E = 0;
+        obj->unk69 = 0;
+        obj->unk9C = 1;
+        obj->pad9F[1] = 0;
+        obj->padC8[0] = 0;
+        obj->padC3 = 0;
+        obj->unkAC = 0;
+        obj->unk8C = 0;
+        obj->unkB0 = 0;
+        obj->unkB6 = 0;
+        *(s16 *)(D_8009B698 + 0x20) = 0;
+        func_80020058(2, 4);
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        obj->unk6++;
+        /* fall through */
+    case 2:
+        applyCameraOffset(obj);
+        func_80022A50(obj);
+        advanceFlight(obj);
+        func_8010E750(obj);
+        if (obj->unkAC == 2) {
+            restoreLink(obj);
+            break;
+        }
+        func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16);
+        if (func_80042F20(obj)) {
+            D_8009B698[7] = obj->unk2E;
+            obj->unkAC = 1;
+            obj->unk9C = 2;
+            obj->unk20 = 10;
+            obj->unk5 = 4;
+            obj->unk7E = 0;
+            obj->unk6 = 3;
+        }
+        if (obj->unk7E > 0) {
+            D_8009B698[7] = obj->unk2E;
+            obj->unk9C = 2;
+            obj->unkAC = 1;
+            obj->unk20 = 10;
+            obj->unk5 = 4;
+            obj->unk6 = 3;
+        } else if (!D_8009B698[0]) {
+            if (!obj->unkC6) {
+                obj->unk2E = (s8)D_8009B698[7];
+                func_800EDEBC(obj, 4);
+                obj->unk9D = 0;
+                obj->unk20 = 0;
+                obj->unk84 = 0;
+                obj->unk88 = obj->unk2E & 1 ? 240 : 16;
+                obj->unk8C = 0;
+                obj->unk5 = 2;
+            }
+        } else if (obj->padC8[0]) {
+            clearLink(obj);
+        }
+        break;
+    }
+}
+
+void func_8011032C(Obj *obj);
+
+/* Reset the linked state, update the object's flight, and handle its exit conditions. */
+void func_8011ADC0(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        func_800ED788(obj);
+        obj->unk9D = 1;
+        obj->padC8[0] = 0;
+        obj->pad9F[1] = 0;
+        obj->pad9F[2] = 0;
+        obj->unkB0 = 0;
+        obj->unkB6 = 0;
+        D_8009B698[0] = 2;
+        *(u16 *)(D_8009B698 + 0x2E) = 0xFFFF;
+        *(u16 *)(D_8009B698 + 0x28) = 0xFFFF;
+        *(u16 *)(D_8009B698 + 0x2A) = 0xFFFF;
+        obj->unk6 = 2;
+        break;
+    case 2:
+        applyCameraOffset(obj);
+        func_8011032C(obj);
+        advanceFlight(obj);
+        if (obj->unkAC == 2) {
+            restoreLink(obj);
+            break;
+        }
+        if (obj->unk7E > 0) {
+            func_800ED788(obj);
+            obj->unkAC = 1;
+            obj->unk9C = 2;
+            obj->unk5 = 4;
+            obj->unk6 = 3;
+        }
+        if (!D_8009B698[0]) {
+            if (!obj->unkC6) {
+                obj->unkAC = 0;
+                func_800EDEBC(obj, 4);
+                obj->unk9D = 0;
+                obj->unk9C = 1;
+                obj->unk84 = 0;
+                obj->unk88 = obj->unk2E & 1 ? 240 : 16;
+                obj->unk8C = 0;
+                obj->unk5 = 2;
+                obj->unk6 = 2;
+            }
+        } else if (obj->padC8[0]) {
+            clearLink(obj);
+        }
+        break;
+    }
+}
 
 extern Obj *D_8009E454;
 

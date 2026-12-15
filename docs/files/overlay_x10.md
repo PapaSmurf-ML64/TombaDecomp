@@ -8,6 +8,10 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 
 | Function | What it does |
 |---|---|
+| `func_8011A328` | Project the sprite with area-specific parallax and draw it in horizontal range. |
+| `func_8011A650` | Start flight, update contact and motion, and handle the action button. |
+| `func_8011AAF4` | Update flight, checking contact, vertical speed and the linked object's flags. |
+| `func_8011ADC0` | Reset the linked state, update the object's flight, and handle its exit conditions. |
 | `func_801257D4` | Run dialogues 10 through 14 and handle the two stages of event 0x7F. |
 | `func_80125BF4` | Select the dialogue sequence from progress and record each completed conversation. |
 | `func_801264F8` | Oscillate the player's height and move horizontally according to the mode. |
@@ -183,7 +187,7 @@ with `python3 tools/sync_overlay_src.py x10`.
 `func_801252D4` differs in 3 of 320 words because GCC sets up the
 position pointer after both dialogue arguments for dialogue 9.
 
-`func_8011A538` differs in 16 of 70 words because GCC uses a different
-register for the object pointer. In `func_8011DC04` and `func_80120CB4`,
+`func_8011A538` differs in 7 of 70 words because GCC schedules the
+camera loads and object pointer copy differently. In `func_8011DC04` and `func_80120CB4`,
 33 of 43 words differ in each routine. GCC folds case zero into the
 subtype dispatch and reloads the arguments differently.
