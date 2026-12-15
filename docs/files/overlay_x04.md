@@ -75,6 +75,9 @@ The local code starts at `func_80115AB4`. The next routine starts at `func_80115
 | `func_8012E910` | Run the object update while substate 5 is zero. |
 | `func_8012E940` | Set the object state to 3. |
 | `func_8012EC84` | Run the object update. |
+| `func_80125714` | Restart the animation on a timer and use player distance to choose the next action. |
+| `func_80125F00` | Set the bounds and priority or restart animation 24. |
+| `func_80125FB4` | Run one of five actions and move toward one of two target depths. |
 | `func_8012672C` | Read the selected progress flag bit. Proposed name: `x04_GetProgressBit`. |
 | `func_8011E818` | Run the hit reaction and clear the scratch counter when the object-pair check succeeds. |
 | `func_80127370` | Select the animation and starting frame for the object subtype. |
