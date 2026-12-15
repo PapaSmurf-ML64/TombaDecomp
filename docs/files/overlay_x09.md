@@ -1,6 +1,6 @@
 # Overlay `x09`
 
-Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables by their alignment in the original overlay. `x09.c`, `x09_sprite.c`, `x09_spawn.c`, `x09_event.c` and `x09_motion.c` hold 4, 1, 1, 13 and 12 tables respectively. The area overlays also compile [shared area code](overlay_common.md).
+Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables by their alignment in the original overlay. `x09.c`, `x09_801182CC.c`, `x09_sprite.c`, `x09_spawn.c`, `x09_event.c` and `x09_motion.c` hold 4, 1, 1, 1, 13 and 12 tables respectively. `x09_801182CC.c` starts a new rodata object at 0x80115274 (`jtbl_80115274`, used by `func_801182CC`; that table is not 8-aligned relative to `x09.c`'s rodata). Its text boundary is provisional: after `func_80118150`, at or before `func_801182CC`. The area overlays also compile [shared area code](overlay_common.md).
 
 | Function | What it does | Status |
 |---|---|---|
