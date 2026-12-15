@@ -58,6 +58,17 @@ Area overlay. Its own code is in `src/overlays/x10/x10.c`; the code shared by al
 | `func_80126268` | Initialize bounds and animation and offset the layer from the player. |
 | `func_8012D1C0` | Initialize collision bounds, model and animation from the subtype table. |
 | `func_8011A270` | Initialize the object’s position and rotation, update it, or release it. |
+| `func_80117DC8` | Set collision bounds, save the initial position and run the object update. |
+| `func_8011E2B8` | Check progress bit 0x40 and retry the subtype check at a quarter turn for subtypes 1 and 2. |
+| `func_8011E838` | Run the subtype check and retry at a quarter turn if the first check fails for subtype 1 or 2. |
+| `func_801233D8` | Check below the object and probe the sides while within the height limit. |
+| `func_801261C0` | Dispatch substates 0 through 3 and advance the animation. |
+| `func_801263CC` | Initialize the object, run the substate dispatcher during updates, and release the object. |
+| `func_8012B104` | Run dialogue 7 and release control before advancing. |
+| `func_8012B3FC` | Run dialogue 10 and advance before releasing control. |
+| `func_8012B8CC` | Run dialogue 40 and release control before advancing. |
+| `func_8012C1A0` | Initialize the contact object and dispatch its randomly selected sequence. |
+| `func_8012D7B4` | Initialize the task, update it while the area is active and release it. |
 
 All other functions in this file are still `INCLUDE_ASM`.
 
@@ -125,3 +136,10 @@ of the preceding fragment's final control transfer.
 | `func_8011CE24` | `func_8011CF50` |
 | `func_8011D41C` | `func_8011D4F4` |
 | `func_8011DCB0` | `func_8011DE38` |
+
+## Remaining register and branch differences
+
+`func_8011A538` differs in 16 of 70 words because GCC uses a different
+register for the object pointer. In `func_8011DC04` and `func_80120CB4`,
+33 of 43 words differ in each routine. GCC folds case zero into the
+subtype dispatch and reloads the arguments differently.
