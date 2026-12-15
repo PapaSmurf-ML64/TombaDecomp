@@ -22,6 +22,7 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_801197F8` | Save the initial coordinates, load two palette rows and update the sprite. | matched |
 | `func_801199F0` | Attach below a type-10 object within range of the player. | matched |
 | `func_80119B30` | Follow the attached object, change its state after a delay and clear the event. | matched |
+| `func_801244B0` | Dive along a wave, and wait while the player is near before diving again. | matched |
 | `func_80125410` | Follow the parent position and advance the animation for this substate. | matched |
 | `func_80125504` | Hop up or down toward the parent's height, then walk along the floor for a while. | matched |
 | `func_801257A8` | Dive along a wave, turn toward the parent when close, and pace back and forth otherwise. | matched |

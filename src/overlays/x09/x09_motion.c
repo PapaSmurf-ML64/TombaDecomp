@@ -1,7 +1,89 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_801244B0);
+extern u8 D_80077220[];
+extern void *D_8012E22C, *D_8012E230;
+
+/* Dive along a wave, and wait while the player is near before diving again. */
+void func_801244B0(Obj *obj) {
+    s32 hit;
+    u8 flags;
+    u16 dir;
+    s16 facing;
+    s16 offset;
+    s16 landed;
+
+    switch (obj->unk6) {
+    case 0:
+        /* Keep the first three stores in order and on the saved register. */
+        *(void *volatile *)&obj->unk28 = D_80077220;
+        *(volatile s32 *)&obj->unk88 = 0;
+        *(volatile s16 *)&obj->unk82 = 0x100;
+        *(s16 *)&obj->unkAC = 0;
+        obj->unk6++;
+        obj->unk24 = D_8012E22C;
+        func_800229FC(obj);
+        func_8001FFE8(0x97);
+        break;
+    case 1:
+        func_80022A50(obj);
+        func_80022618(obj, obj->unk2E);
+        flags = obj->unk9D;
+        dir = obj->unk2E;
+        if ((flags & 2) && dir == (flags & 1)) {
+            hit = 1;
+        } else {
+            facing = dir;
+            offset = 16;
+            if (facing) {
+                offset = -16;
+            }
+            hit = (s16)func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 0x30, facing);
+        }
+        obj->y.w -= (D_8007DB88[*(u8 *)&obj->unk88] * obj->unk82) >> 4;
+        landed = func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 0x30);
+        if (hit && landed) {
+            obj->unk20 = 12;
+            obj->unk6 = 4;
+            break;
+        }
+        obj->unk88 = (obj->unk88 + 1) & 0xFF;
+        if (obj->unk88 >= 0xC0) {
+            func_8001FFE8(0x97);
+            obj->unk88 = 0;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        if (obj->unk1 == 0) {
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            break;
+        }
+        if ((((u16)obj->unk40->h.i - (u16)D_800A53D8[1] + 0x60) & 0xFFFF) >= 0xC1) {
+            obj->unk6--;
+        } else {
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        if (D_800A5398.unk0 != 1 || D_800A5444 >= 2) {
+            obj->unk6 = 1;
+        } else {
+            obj->unk5 = 3;
+            obj->unk6 = 0;
+        }
+        break;
+    case 4:
+        func_80022A50(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk6 = 1;
+            obj->unk20 = 16;
+            obj->unk2E = 1 - obj->unk2E;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_8012477C);
 
@@ -38,9 +120,6 @@ void func_80125410(Obj *obj) {
         break;
     }
 }
-
-extern void *D_8012E22C, *D_8012E230;
-extern u8 D_80077220[];
 
 /* Hop up or down toward the parent's height, then walk along the floor for a while. */
 void func_80125504(Obj *obj) {
