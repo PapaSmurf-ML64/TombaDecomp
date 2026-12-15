@@ -158,6 +158,7 @@ extern u16 D_1F800284;
 extern volatile u32 D_1F8002D0;
 extern u32 D_1F8002D4[];
 extern u32 D_1F8002DC[];
+extern s32 D_1F8002F0[];
 extern u8 D_8009C260;
 extern u8 D_8009C360;
 extern u8 D_8009C361;
