@@ -495,7 +495,7 @@ static inline s32 in_range_800442FC(s16 x, s16 lo, s16 hi) {
 }
 
 /* Read one span record (top, height, packed lo/hi nibbles) from the D_1F800278 stream; if y lies between top and top + height, return in_range_800442FC(x, lo, hi), else 0. */
-s32 func_800442FC(x, y) s16 x; s16 y; {
+inline s32 func_800442FC(x, y) s16 x; s16 y; {
     u16 h, w, top;
     s16 lo, hi, bot;
     top = *D_1F800278++;
@@ -510,7 +510,56 @@ s32 func_800442FC(x, y) s16 x; s16 y; {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800443CC);
+/* The two vertical span tests receive sign-extended coordinates. */
+s32 func_80043DA0(s32, s32);
+s32 func_80044184(s32, s32);
+
+/* Test each active collision record and cache the first matching attributes. */
+s16 func_800443CC(void *obj, s32 x, s32 y) {
+    s16 count;
+    u16 flags;
+    /* Share a0 between the inline point test and the four directional results. */
+    register s32 hit __asm__("$4");
+
+    count = *D_1F800278++;
+    if (!count) {
+        return 0;
+    }
+    do {
+        flags = *D_1F800278++;
+        count--;
+        if (!(flags & 0x1F)) {
+            D_1F800278 += 3;
+            continue;
+        }
+        hit = 0;
+        if (flags & 0x10) {
+            D_1F800284 = (flags & 0xE00) >> 9;
+            hit = func_800442FC((s16)x, (s16)y);
+        } else {
+            D_1F800284 = (flags & 0xE00) >> 9;
+            switch (flags & 15) {
+            case 1:
+                hit = func_80043DA0((s16)x, (s16)y);
+                break;
+            case 2:
+                hit = func_80044184((s16)x, (s16)y);
+                break;
+            case 4:
+                hit = func_80043F14((s16)x, (s16)y);
+                break;
+            case 8:
+                hit = func_80044050((s16)x, (s16)y);
+                break;
+            }
+        }
+        if (hit) {
+            D_1F800282 = flags;
+            return 1;
+        }
+    } while (count);
+    return 0;
+}
 
 /* Look up collision height at (x, a2) for obj (stores lookup in D_1F800278) and run a probe routine; returns its s16 result. */
 s16 func_80044620(u8 *a0, s16 a1, s16 a2) {
