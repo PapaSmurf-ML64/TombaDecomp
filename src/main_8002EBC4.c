@@ -2,7 +2,6 @@
 #include "agentM4_list.h"
 extern s32 D_80012354[];
 extern u8 D_80014C94[], D_80014C8C[];
-void func_8002EBC4(u8 *);
 /* Per-type sprite setup table (12-byte entries). */
 typedef struct {
     u16 unk0;   /* -> obj +0x1E */
@@ -19,12 +18,63 @@ extern void func_800E7DF8(Obj *, s32, s32);
 extern void func_800E8A30(Obj *, s32, s32);
 extern void func_800E8758(Obj *, s32, s32);
 void func_800316EC(u8 *, s16);
-s32 func_80030A54(u16, s32, s32);
 extern s32 D_80012368[];
 
 extern void (*D_8007C848[])(u8 *);
 
-INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_8002EBC4);
+/* Follow the parent at an eight-pixel offset selected by its direction. */
+void func_8002EBC4(u8 *o) {
+    Obj *obj = (Obj *)o;
+    Obj *parent;
+
+    if (!obj->unk1) {
+        func_80023020(obj);
+    }
+    switch (obj->unk5) {
+    case 0:
+        obj->unk5++;
+        /* fall through */
+    case 1:
+        parent = obj->unk90;
+        obj->unk2E = parent->unk2E & 7;
+        switch (obj->unk2E) {
+        case 0:
+        case 2:
+            obj->unk88 = 0x40;
+            obj->unk8C = 0xE0;
+            break;
+        case 1:
+        case 3:
+            obj->unk88 = 0x40;
+            obj->unk8C = 0x20;
+            break;
+        case 4:
+            obj->unk88 = 0x60;
+            obj->unk8C = 0;
+            break;
+        case 5:
+            obj->unk88 = 0x20;
+            obj->unk8C = 0;
+            break;
+        case 6:
+            obj->unk88 = 0x80;
+            obj->unk8C = 0x20;
+            break;
+        case 7:
+            obj->unk88 = 0;
+            obj->unk8C = 0xE0;
+            break;
+        }
+        obj->x.h.i = parent->x.h.i + func_8002296C(obj->unk88, 8);
+        obj->y.h.i = parent->y.h.i + func_8002293C(obj->unk88, 8);
+        obj->z.h.i = parent->z.h.i;
+        if (func_80022A50(obj)) {
+            obj->unk4 = 2;
+            obj->unk5 = 0;
+        }
+        break;
+    }
+}
 
 extern s8 D_80012014[];
 extern u8 D_80011F0D[][4];
@@ -263,7 +313,82 @@ void func_8002F404(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_8002F56C);
+/* Start the sprite near the player and oscillate it as it rises. */
+void func_8002F56C(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        if (!obj->unk5) {
+            s32 type = obj->unk3;
+            obj->unk24 = (void *)D_80012354[obj->unkC + type];
+            func_800229FC(obj);
+            obj->x.h.i = D_800A5398.x.h.i;
+            obj->y.h.i = D_800A5398.y.h.i - 8;
+            obj->z.h.i = D_800A5398.z.h.i;
+            obj->unkF = D_800A5398.unkF - 1;
+            obj->unk4 = 1;
+            obj->unk5 = 0;
+        }
+        break;
+    case 1:
+        func_80022E44(obj);
+        if (obj->unk1) {
+            switch (obj->unk5) {
+            case 0:
+                obj->unk20 = 200;
+                obj->unk84 = 0;
+                switch (obj->unkC) {
+                case 0:
+                    obj->unk7C = 16;
+                    obj->unk7E = -0x100;
+                    obj->unk88 = 1;
+                    break;
+                case 1:
+                    obj->unk7C = 14;
+                    obj->unk7E = -0x140;
+                    obj->unk88 = 2;
+                    break;
+                case 2:
+                    obj->unk7C = 18;
+                    obj->unk7E = -0x180;
+                    obj->unk88 = 1;
+                    break;
+                case 3:
+                    obj->unk7C = 17;
+                    obj->unk7E = -0x200;
+                    obj->unk88 = 1;
+                    break;
+                case 4:
+                    obj->unk7C = 15;
+                    obj->unk7E = -0x220;
+                    obj->unk88 = 2;
+                    break;
+                case 5:
+                    obj->unk7C = 16;
+                    obj->unk7E = -0x240;
+                    obj->unk88 = 1;
+                    break;
+                }
+                obj->unk5++;
+                /* fall through */
+            case 1:
+                obj->unk84 = (obj->unk84 + obj->unk88) & 0xFF;
+                obj->unk40->h.i = func_8002296C(obj->unk84, obj->unk7C);
+                obj->y.w -= 0x10000;
+                if (--obj->unk20 == 0) {
+                    obj->unk4 = 2;
+                }
+                break;
+            }
+        }
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 /* Call the handler in D_8007C848 selected by state byte [3]. */
 void func_8002F7C8(u8 *obj) {
@@ -581,6 +706,7 @@ void func_80030EF8(u8 *o) {
     }
 }
 
+/* NONMATCHING: stage text lookup and line advance registers, 24/321 words differ. */
 INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_80031124);
 
 /* Walks the halfword command list a1 of the table at scratchpad D_1F800398 and calls func_800316EC for each entry; -1/-2 end, -3/-7 are skipped, -6 skips two more words. */
@@ -628,7 +754,36 @@ void func_800316EC(u8 *o, s16 v) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_80031868);
+void func_800EF7C0(Obj *);
+void func_800F5D5C(Obj *);
+void func_800EFC0C(Obj *);
+void func_800F026C(Obj *);
+void func_800F0A60(Obj *);
+void func_800F0590(Obj *);
+
+/* Dispatch the current stage to its info2 object handler. */
+void func_80031868(Obj *obj) {
+    switch (D_8009BCC8) {
+    case 5:
+        func_800EF7C0(obj);
+        break;
+    case 11:
+        func_800F5D5C(obj);
+        break;
+    case 16:
+        func_800EFC0C(obj);
+        break;
+    case 17:
+        func_800F026C(obj);
+        break;
+    case 8:
+        func_800F0A60(obj);
+        break;
+    case 19:
+        func_800F0590(obj);
+        break;
+    }
+}
 
 extern u8 D_80012680[];
 s32 GetGraphType(void);
