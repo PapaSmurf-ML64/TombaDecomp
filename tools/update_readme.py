@@ -7,13 +7,25 @@ README = os.path.join(ROOT, 'README.md')
 BEGIN, END = '<!-- STATUS-BEGIN -->', '<!-- STATUS-END -->'
 
 
+# A split can leave old .s files behind. Count only functions owned by
+# this source. Accept nested callback parameters, K&R parameter declarations
+# and a macro that supplies the body (e.g. POOL208_ALLOC).
+DEFINITION = re.compile(
+    r'^\w[\w \t*]*?\b(func_[0-9A-F]{8})\s*\('
+    r'(?:[^(){};]|\([^(){};]*\))*\)\s*'
+    r'(?:(?:[^;{}()]+;\s*)*\{|[A-Z_]\w*\([^;{}()]*\)\s*$)', re.M)
+
+
 def count(c, asmdir):
-    src = open(c).read()
+    with open(c) as source:
+        src = re.sub(r'/\*.*?\*/|//[^\n]*', '', source.read(), flags=re.S)
+    defined = set(DEFINITION.findall(src))
     pending = set(re.findall(r'INCLUDE_ASM\("[^"]+",\s*(\w+)\)', src))
     tn = tb = dn = db = 0
     for s in glob.glob(os.path.join(asmdir, '*.s')):
-        m = re.search(r'nonmatching (\w+), 0x([0-9A-Fa-f]+)', open(s).read())
-        if not m:
+        with open(s) as asm:
+            m = re.search(r'nonmatching (\w+), 0x([0-9A-Fa-f]+)', asm.read())
+        if not m or (m.group(1) not in pending and m.group(1) not in defined):
             continue
         size = int(m.group(2), 16)
         tn += 1; tb += size
