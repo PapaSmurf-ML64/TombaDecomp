@@ -1,6 +1,17 @@
 # Overlay `x17`
 
-Area overlay. Its own code is in `src/overlays/x17/x17.c`; the code shared by all area overlays is compiled from `src/overlays/x00/x00_common.c` ([overlay_common.md](overlay_common.md)).
+The overlay shares [area code](overlay_common.md) with the other stages.
+Its local files keep each group of switch tables aligned relative to
+the start of its own object file.
+
+| Source under `src/overlays/x17/` | First function | First switch table |
+|---|---|---|
+| `x17.c` | `func_8011546C` | `jtbl_801151F8` |
+| `x17_score.c` | `func_801158DC` | `jtbl_8011522C` |
+| `x17_event.c` | `func_80116068` | `jtbl_80115248` |
+| `x17_spawn.c` | `func_80117C5C` | `jtbl_801152DC` |
+
+Refresh existing generated files with `python3 tools/sync_overlay_src.py x17`.
 
 ## Matched functions
 
@@ -113,7 +124,6 @@ using thresholds of 1,000, 10,000, 20,000 and 50,000.
 ## Function boundaries
 
 The 30 local routines use the sizes in `overlays/x17_syms.txt`.
-Refresh an older checkout with `python3 tools/sync_overlay_src.py x17`.
 The table records where the former split interrupted each routine.
 
 | Routine start | Former internal splits | Evidence |

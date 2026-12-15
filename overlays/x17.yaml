@@ -46,9 +46,16 @@ segments:
   - name: x17
     type: code
     align: 4
-    start: 0x2E0E4
-    vram: 0x8011546C
+    start: 0x2DE70
+    vram: 0x801151F8
     subsegments:
+      - [0x2DE70, .rodata, x17]
+      - [0x2DEA4, .rodata, x17_score]
+      - [0x2DEC0, .rodata, x17_event]
+      - [0x2DF54, .rodata, x17_spawn]
       - [0x2E0E4, c, x17]
+      - [0x2E554, c, x17_score]
+      - [0x2ECE0, c, x17_event]
+      - [0x308D4, c, x17_spawn]
       - [0x317D4, data, tail]
   - [0x346CC]
