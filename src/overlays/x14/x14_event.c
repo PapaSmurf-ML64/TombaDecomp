@@ -1,8 +1,92 @@
-#include "common.h"
+#include "agentS_obj.h"
 
 s32 func_80052624(u8 *, u8 *);
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_801189F4);
+/* Reflect a 16-way direction at the screen margins and play a bounce sound. */
+u8 func_801189F4(Obj *obj, u8 direction) {
+    u8 reflected;
+    s32 offset;
+
+    switch (direction) {
+    case 0:
+        if (obj->unk40->h.i > D_1F800176 + 300) {
+            reflected = 8 - direction;
+            direction = (reflected + (func_80022570() & 3)) & 15;
+            func_8001FFE8(7);
+        }
+        break;
+    case 1:
+    case 2:
+    case 3:
+        if (obj->unk40->h.i > D_1F800176 + 300) {
+            reflected = 8 - direction;
+            offset = (func_80022570() & 3) - 2;
+            direction = (reflected + offset) & 15;
+            func_8001FFE8(7);
+        } else if (obj->y.h.i < (s16)D_1F800186 - 200) {
+            direction = (-direction) & 15;
+            func_8001FFE8(7);
+        }
+        break;
+    case 4:
+        if (obj->y.h.i < (s16)D_1F800186 - 200) {
+            reflected = -direction;
+            direction = (reflected + (func_80022570() & 1)) & 15;
+            func_8001FFE8(7);
+        }
+        break;
+    case 5:
+    case 6:
+    case 7:
+        if (obj->unk40->h.i < D_1F800176 + 20) {
+            direction = (8 - direction) & 15;
+            func_8001FFE8(7);
+        } else if (obj->y.h.i < (s16)D_1F800186 - 200) {
+            direction = (-direction) & 15;
+            func_8001FFE8(7);
+        }
+        break;
+    case 8:
+        if (obj->unk40->h.i < D_1F800176 + 20) {
+            reflected = 8 - direction;
+            direction = (reflected + (func_80022570() & 1)) & 15;
+            func_8001FFE8(7);
+        }
+        break;
+    case 9:
+    case 10:
+    case 11:
+        if (obj->unk40->h.i < D_1F800176 + 20) {
+            reflected = 8 - direction;
+            offset = (func_80022570() & 3) - 2;
+            direction = (reflected + offset) & 15;
+            func_8001FFE8(7);
+        } else if (obj->y.h.i > (s16)D_1F800186 - 40) {
+            direction = (-direction) & 15;
+            func_8001FFE8(7);
+        }
+        break;
+    case 12:
+        if (obj->y.h.i > (s16)D_1F800186 - 40) {
+            reflected = -direction;
+            direction = (reflected + (func_80022570() & 16)) & 15;
+            func_8001FFE8(7);
+        }
+        break;
+    case 13:
+    case 14:
+    case 15:
+        if (obj->unk40->h.i > D_1F800176 + 300) {
+            direction = (8 - direction) & 15;
+            func_8001FFE8(7);
+        } else if (obj->y.h.i > (s16)D_1F800186 - 40) {
+            direction = (-direction) & 15;
+            func_8001FFE8(7);
+        }
+        break;
+    }
+    return direction;
+}
 
 /* Pull the other object closer until it is within 16 units. */
 s32 func_80118C64(Obj *obj, Obj *other) {
@@ -71,7 +155,78 @@ void func_801197E8(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011994C);
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_80119D30);
+extern void *D_8012933C;
+
+/* Spin the model and set an offset from the player's distance and bearing. */
+void func_80119D30(Obj *obj) {
+    s16 dx, dy;
+    /* Keep the object in s0 across the angle calculation. */
+    register s32 distance asm("s1");
+    u8 state;
+
+    switch (obj->unk4) {
+    case 0:
+        obj->unk0 = 2;
+        obj->unkA = 2;
+        obj->unk1E = 16;
+        obj->unkD = 128;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        obj->unk20 = 20;
+        obj->unk4++;
+        D_8009BCBC = (s32)obj;
+        obj->unk3C = D_1F8002D4[0];
+        obj->unk24 = D_8012933C;
+        func_800229FC(obj);
+        break;
+    case 1:
+        func_80022E44(obj);
+        obj->unk8C = (obj->unk8C + 2) & 255;
+        state = obj->unk5;
+        switch (state) {
+        case 0:
+            if (--obj->unk20 == -1) {
+                obj->unk5++;
+            }
+            break;
+        case 1:
+            if (D_8009BCA2 == 1) {
+                obj->unk5 = state + 1;
+            }
+            break;
+        case 2:
+            if (!D_8009BCA7) {
+                dx = D_800A53D8[1] - obj->unk40->h.i;
+                dy = D_800A53AE - obj->y.h.i;
+                distance = SquareRoot0(dx * dx + dy * dy);
+                if (distance > 10) {
+                    if (distance > 160) {
+                        distance = 160;
+                    }
+                    distance = 170 - distance;
+                    obj->unk38 = func_80023168(dx, dy) & 255;
+                    distance <<= 2;
+                    D_8009BCAE = distance * D_8007D988[(obj->unk38 + 72) & 255] >> 12;
+                    /* Reload the angle after storing the first component. */
+                    do {
+                        D_8009BCAC = distance * D_8007DB88[(obj->unk38 + 72) & 255] >> 12;
+                    } while (0);
+                    break;
+                }
+            }
+            D_8009BCAC = 0;
+            D_8009BCAE = 0;
+            break;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 extern u16 D_80124FE4[];
 extern void *D_80129338;
@@ -598,9 +753,10 @@ s32 func_8011CAF4(Obj *obj) {
 }
 
 /* Load the selected animation and its four bounding values. */
-void func_8011CBD0(Obj *obj, s16 index) {
-    u8 *bounds = (u8 *)obj->unk90 + index * 4;
+inline void func_8011CBD0(Obj *obj, s16 index) {
+    u8 *bounds = (u8 *)obj->unk90;
 
+    bounds += index * 4;
     obj->unk6C = *bounds++;
     obj->unk6E = *bounds++;
     obj->unk70 = *bounds++;
@@ -702,6 +858,7 @@ INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011CFA0);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011D534);
 
+/* NONMATCHING notes: Area and state loads precede the angle store (5/135 words differ). */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011D894);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011DAB0);
@@ -710,7 +867,67 @@ INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011DE4C);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011E194);
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011E55C);
+extern u8 D_8009C273[];
+extern s16 D_80125164[];
+
+/* Play the area event once, wait for it to finish, then restore the animation. */
+void func_8011E55C(Obj *obj) {
+    SPos pos;
+    Obj *event;
+
+    func_80022E44(obj);
+    func_80022A50(obj);
+    switch (obj->unk6) {
+    case 0:
+        func_80022474(obj);
+        D_8009BCA7 = 1;
+        /* Keep the timer store ahead of the area lookup. */
+        do {
+            obj->unk20 = 60;
+        } while (0);
+        if (D_8009C273[D_8009BCCA] == 2) {
+            obj->unk6 = 4;
+        } else {
+            D_8009C377 = 2;
+            D_8009C273[D_8009BCCA] = 2;
+            obj->unk6++;
+        }
+        break;
+    case 1:
+        if (--obj->unk20 == -1) {
+            obj->unk6++;
+            func_8011CBD0(obj, 19);
+            D_8009C377 = 0;
+        }
+        break;
+    case 2:
+        pos = *(SPos *)&obj->x;
+        *(Obj **)((u8 *)obj + 0xA0) = func_800307AC(2, D_80125164[D_8009BCCA], &pos);
+        obj->unk6++;
+        break;
+    case 3:
+        event = *(Obj **)((u8 *)obj + 0xA0);
+        if (event->unk4 == 2) {
+            event->unk4 = 3;
+            obj->unk20 = 60;
+            obj->unk6++;
+        }
+        break;
+    case 4:
+        if (--obj->unk20 == -1) {
+            D_8009BCA7 = 0;
+            obj->unk4++;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            if (!obj->unk3) {
+                func_8011CBD0(obj, 0);
+            } else {
+                func_8011CBD0(obj, 2);
+            }
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011E824);
 

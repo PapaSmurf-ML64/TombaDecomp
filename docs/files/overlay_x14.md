@@ -64,6 +64,9 @@ table shares the start of the module's read-only section with the label
 | `func_80115FEC` | Spawn a child at the parent position with its substate and a lower draw priority. |
 | `func_80115F60` | Spawn a type 0x15 child carrying the parent state and position. Proposed name: `x14_SpawnType15Child`. |
 | `func_80118960` | Initialize, update, or release the object according to its state. |
+| `func_801189F4` | Reflect the direction at the screen margins and play a sound. |
+| `func_80119D30` | Turn the model and calculate an offset from the player’s distance and angle. |
+| `func_8011E55C` | Run a timed area event and restore the animation after it finishes. |
 | `func_801197E8` | Move vertically between two limits selected by area. |
 | `func_8011BCE0` | Check the game state flag before applying the directional hit reaction. |
 | `func_8011BF60` | Select a hit test and reaction by area and subtype. |
@@ -178,6 +181,7 @@ The second label in each pair falls inside the enclosing routine. Refresh existi
 | `func_80117894` | 5/135 | The model pointer store moves ahead of the rotation resets. |
 | `func_80118D9C` | 9/67 | Angle registers and the rotation load differ. |
 | `func_8011A38C` | 34/74 | Camera offset registers and initialization order differ. |
+| `func_8011D894` | 5/135 | The compiler loads the area and state before storing the angle. |
 | `func_8011CE54` | 3/83 | The random action assignment uses a different register. |
 | `func_8011C47C` | 2/105 | The case 2 check uses a different register for the second object’s flags. |
 | `func_8012225C` | 4/34 | Child pointer copy and allocation branch scheduling. |
