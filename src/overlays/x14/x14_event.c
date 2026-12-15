@@ -347,7 +347,6 @@ void func_8011A22C(Obj *obj) {
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011A38C);
 
 extern Obj *D_8009E454;
-extern u8 D_80077244[];
 
 /* Flip facing and launch the player, then apply the area movement until landing. */
 void func_8011A4B4(Obj *obj) {
@@ -529,6 +528,7 @@ void func_8011A7C0(Obj *obj) {
     }
 }
 
+/* NONMATCHING notes: The sprite-part pointer spills 16 bytes higher in the stack frame (5/503 words differ). */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011AB74);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011B350);
@@ -948,7 +948,7 @@ inline void func_8011CBD0(Obj *obj, s16 index) {
 
 
 /* Check whether the point is inside the camera bounds. */
-s32 func_8011CC3C(s16 *point) {
+inline s32 func_8011CC3C(s16 *point) {
     s32 visible = (u16)(point[0] - D_1F8000EE + 0xA0) < 0x141;
 
     if (visible) {
@@ -1034,7 +1034,139 @@ void func_8011CD14(Obj *obj) {
 /* NONMATCHING notes: Random action assignment uses a different register (3/83 words). */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011CE54);
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011CFA0);
+void func_80116FA0(s16 subtype, s16 x, s16 y, s16 z);
+
+/* Check the screen bounds with a sixteen-pixel margin. */
+static inline s32 x14InView(Obj *obj) {
+    if ((u16)(obj->unk40->h.i - D_1F800176 + 16) > 352) {
+        return 0;
+    }
+    return (u16)(D_1F800186 - obj->y.h.i + 16) <= 256;
+}
+
+/* Choose a visible destination and play the departure and arrival animations. */
+void func_8011CFA0(Obj *obj) {
+    /* Keep the work pointer in s0 and the destination index in a0. */
+    register u16 *work asm("s0") = &obj->unkB4;
+    s16 *point;
+    s32 found, count;
+    s32 i;
+    register s32 index asm("a0");
+
+    switch (obj->unk6) {
+    case 0:
+        count = 0;
+        point = (s16 *)obj->unk94;
+        obj->unk8C = 0;
+        obj->unkB0 = 0;
+        for (index = 0; index < 16; index++) {
+            found = func_8011CC3C(point);
+            count += found;
+            point += 4;
+            /* A scalar write keeps the camera reads inside the visibility loop. */
+            *(s16 *)((u8 *)obj + 0xB0) |= found << index;
+        }
+        if (count) {
+            found = 0;
+            for (i = 0; i < 16; i++) {
+                index = func_80022570() & 15;
+                if ((obj->unkB0 >> index) & 1) {
+                    *(s16 *)obj->padAE = index;
+                    found = 1;
+                    break;
+                }
+            }
+            if (!found) {
+                for (i = 0; i < 16; i++) {
+                    if ((obj->unkB0 >> i) & 1) {
+                        *(s16 *)obj->padAE = i;
+                        break;
+                    }
+                }
+            }
+        } else {
+            *(s16 *)obj->padAE = 0;
+        }
+        obj->unkA7 = count;
+        obj->unk6++;
+        func_80116FA0(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+        break;
+    case 1:
+        func_8011CBD0(obj, 3);
+        obj->unk0 = 2;
+        obj->unk20 = 30;
+        obj->unk6++;
+        if (work[7] == 1) {
+            D_8009BCA6 = 0;
+            D_8009BCAA = 0;
+            work[7] = 0;
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        if (--obj->unk20 == -1) {
+            func_8011CBD0(obj, 4);
+            obj->unk82 = -1024;
+            obj->unk20 = 30;
+            obj->unk6++;
+        }
+        if (D_1F8001F8 & 3) {
+            obj->unk1 = 0;
+        }
+        break;
+    case 3:
+        if (D_1F8001F8 & 1) {
+            obj->unk1 = 0;
+        }
+        func_80022A50(obj);
+        obj->unk82 += 32;
+        obj->y.w += obj->unk82 << 8;
+        if (obj->unk82 > -512) {
+            obj->unk1 = 0;
+            obj->unk20 = 30;
+            obj->unk6++;
+        }
+        break;
+    case 4:
+        obj->unk1 = 0;
+        if (--obj->unk20 == -1) {
+            point = (s16 *)obj->unk94;
+            point += *(s16 *)obj->padAE * 4;
+            obj->x.h.i = point[0];
+            obj->y.h.i = point[1];
+            obj->unk3 = point[3];
+            obj->unk6++;
+            func_8011CBD0(obj, 4);
+            func_80116FA0(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+            obj->unk20 = 60;
+            func_80022474(obj);
+        }
+        break;
+    case 5:
+        func_80022A50(obj);
+        if (D_1F8001F8 & 3) {
+            obj->unk1 = 0;
+        }
+        if (--obj->unk20 == -1) {
+            if (obj->unk3 == 1) {
+                func_8011CBD0(obj, 0);
+            } else {
+                func_8011CBD0(obj, 2);
+            }
+            if (!x14InView(obj)) {
+                obj->unk6 = 0;
+                obj->unk1 = 0;
+            } else {
+                obj->unk1 = 1;
+                obj->unk0 = 1;
+                obj->unk6 = 0;
+                obj->unk7 = 0;
+                obj->unk5++;
+            }
+        }
+        break;
+    }
+}
 
 /* NONMATCHING notes: Random action assignment uses a different register (3/216 words). */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011D534);
@@ -1249,7 +1381,6 @@ void func_8011E55C(Obj *obj) {
     }
 }
 
-void func_8011CFA0(Obj *obj);
 void func_8011CE54(Obj *obj);
 void func_8011DE4C(Obj *obj);
 void func_8011E194(Obj *obj);

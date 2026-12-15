@@ -5,13 +5,13 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 ## Decompilation progress
 
 <!-- STATUS-BEGIN -->
-![Code matched](https://img.shields.io/badge/code-51.15%25-blue) ![Functions matched](https://img.shields.io/badge/functions-2270%2F3055-blue)
+![Code matched](https://img.shields.io/badge/code-51.80%25-blue) ![Functions matched](https://img.shields.io/badge/functions-2281%2F3055-blue)
 
 | Scope | Matched code | Bytes matched | Functions matched |
 |---|---|---:|---:|
-| **Overall** | `██████████░░░░░░░░░░` 51.15% | 812,816 / 1,589,036 | 2,270 / 3,055 |
+| **Overall** | `██████████░░░░░░░░░░` 51.80% | 823,144 / 1,589,036 | 2,281 / 3,055 |
 | **Main executable** | `████████████░░░░░░░░` 57.86% | 163,488 / 282,564 | 614 / 737 |
-| **Overlays** | `██████████░░░░░░░░░░` 49.70% | 649,328 / 1,306,472 | 1,656 / 2,318 |
+| **Overlays** | `██████████░░░░░░░░░░` 50.49% | 659,656 / 1,306,472 | 1,667 / 2,318 |
 
 Progress measures matched game-code bytes. PsyQ 3.7 library code (~112 KB from 0x8005B38C) is excluded, and shared area-overlay code counts once.
 
@@ -51,7 +51,7 @@ All 25 configured overlay images rebuild byte-identically.
 | `x04_8011DCE0` | `██████░░░░░░░░░░░░░░` 27.71% | 32 / 52 | 20,340 |
 | `x01_80121748` | `███░░░░░░░░░░░░░░░░░` 14.11% | 29 / 55 | 22,452 |
 | `x01_8012F908` | `██░░░░░░░░░░░░░░░░░░` 7.53% | 9 / 36 | 24,024 |
-| `x14_event` | `██████████░░░░░░░░░░` 48.85% | 37 / 49 | 12,840 |
+| `x14_event` | `███████████░░░░░░░░░` 54.54% | 38 / 49 | 11,412 |
 | `dspsub3` | `█████████████░░░░░░░` 66.55% | 26 / 28 | 7,568 |
 | `x09_motion` | `█████████████████░░░` 84.63% | 29 / 32 | 3,396 |
 | `x03_8012EFFC` | `███████░░░░░░░░░░░░░` 32.53% | 35 / 50 | 14,288 |
@@ -68,7 +68,7 @@ All 25 configured overlay images rebuild byte-identically.
 | `x18_event` | `████████████████████` 100.00% | 25 / 25 | 0 |
 | `x10_8011B1CC` | `██░░░░░░░░░░░░░░░░░░` 7.53% | 10 / 21 | 13,160 |
 | `x01_80127D64` | `████░░░░░░░░░░░░░░░░` 18.46% | 5 / 13 | 11,428 |
-| `x03_80125048` | `███░░░░░░░░░░░░░░░░░` 15.89% | 7 / 19 | 11,472 |
+| `x03_80125048` | `████████████████░░░░` 81.14% | 17 / 19 | 2,572 |
 | `info2_800FA758` | `██████████░░░░░░░░░░` 50.68% | 26 / 32 | 6,624 |
 | `info2_800F6600` | `████████░░░░░░░░░░░░` 37.87% | 11 / 16 | 8,000 |
 | `info` | `█████████████░░░░░░░` 63.99% | 16 / 19 | 4,628 |
