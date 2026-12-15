@@ -837,7 +837,122 @@ void func_800E8CE4(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E8EF8);
+extern u8 D_8009C1BD, D_8009C1BF;
+
+/* Event start: 0 = reset movement and face the current direction, 1 = idle;
+   while D_8009BCA8 is set, run the action for event D_8009BCA9 (flag
+   updates, the descent in state 4, or the timed sequence in state 1). */
+void func_800E8EF8(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unkA4 = 0;
+        obj->unkA5 = 0;
+        obj->unkA7 = 0;
+        obj->unk9C = 0;
+        obj->unkB2 = 0;
+        obj->unk7C = 0;
+        obj->unk7E = 0;
+        D_8009B698[8] = 0;
+        *(s16 *)(D_8009B698 + 0x20) = 0;
+        obj->unk8C = 0;
+        obj->unkE0 = 0;
+        obj->unk22 = 0;
+        obj->unk2E |= 8;
+        func_800E8A20(obj);
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        obj->unk4 = 1;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        if (D_8009BCA8 == 0) {
+            break;
+        }
+        switch (D_8009BCA9) {
+        case 15:
+            D_8009C1BD = 5;
+            func_80029944(D_8009BCA9, 1);
+            D_8009BCA8 = 0;
+            break;
+        case 17:
+            D_8009C1BF = 4;
+            func_80029944(D_8009BCA9, 1);
+            D_8009BCA8 = 0;
+            break;
+        case 3:
+        case 10:
+        case 16:
+        case 18:
+        case 150:
+            D_8009BCA8 = 0;
+            break;
+        case 9:
+            D_8009C619 = 0;
+            D_8009BCA8 = 0;
+            break;
+        case 154:
+            D_8009C27B = 0;
+            D_8009BCA8 = 0;
+            break;
+        case 5:
+        case 124:
+        case 151:
+        case 152:
+            D_8009BCA8 = 0;
+            obj->unk4 = 4;
+            obj->unk5 = 4;
+            obj->unk6 = 0;
+            obj->unk7 = 1;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_8009C618 = 3;
+            break;
+        case 7:
+            D_8009BCA8 = 0;
+            obj->unk4 = 4;
+            obj->unk5 = 4;
+            obj->unk6 = 0;
+            obj->unk7 = 0;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_8009C618 = 3;
+            func_80029944(D_8009BCA9, 1);
+            break;
+        case 149:
+            func_80029944(D_8009BCA9, 1);
+            func_80031124(0x27, 2);
+            func_8001E31C(0x7D, 1);
+            D_8009BCA8 = 0;
+            break;
+        case 14:
+            obj->unk0 = 4;
+            obj->unkA4 = 0;
+            obj->unkA5 = 0;
+            obj->unk9C = 1;
+            obj->unk1 = 1;
+            obj->unkA7 = 0;
+            obj->unk0 = 4;
+            obj->unkB2 = 0;
+            obj->unk7C = 0;
+            obj->unk7E = 0;
+            *(s16 *)(D_8009B698 + 0x20) = 0;
+            obj->unk20 = 0x1E;
+            /* Pointer-cast stores stay ahead of the flag writes. */
+            *(s32 *)((u8 *)obj + 0x8C) = 0;
+            *(s16 *)((u8 *)obj + 0x22) = 0;
+            D_8009C618 = 3;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            obj->unk5 = 0x30;
+            obj->unk8C = 0;
+            obj->unk4 = 1;
+            obj->unk6 = 2;
+            obj->unk7 = 0;
+            break;
+        }
+        break;
+    }
+}
 
 extern u8 D_8009BCDD;
 
@@ -1032,11 +1147,166 @@ void func_800E95A4(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E9708);
+void func_800227A4(Obj *obj, s32 angle, s32 speed);
+
+/* Player mode dispatcher by unk5: 0 = idle animation, 1 = timed pose,
+   2 = timed walk in direction unk2E, 3 = stand facing, 4 and 5 = the
+   scripted sequences func_800E91B4 / func_800E935C, 6 = set unk1. */
+void func_800E9708(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        if (D_8009C377 != 0) {
+            func_800E8560(obj);
+            break;
+        }
+        if (obj->unk0 == 5) {
+            func_80022A50(obj);
+            break;
+        }
+        *(u16 *)(D_8009B698 + 0x2C) = obj->unk2E |= 8;
+        func_800E8A20(obj);
+        break;
+    case 1:
+        switch (obj->unk6) {
+        case 0:
+            *(u16 *)(D_8009B698 + 0x2C) = obj->unk2E |= 8;
+            func_800E8A20(obj);
+            obj->unk9E = 1;
+            obj->unk6++;
+            /* fall through */
+        case 1:
+            func_80022A50(obj);
+            if (--obj->unk20 <= 0) {
+                obj->unk9E = 0;
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+            }
+            break;
+        }
+        break;
+    case 2:
+        obj->unkAC = 0;
+        switch (obj->unk6) {
+        case 0:
+            *(u16 *)(D_8009B698 + 0x2C) = obj->unk2E &= 7;
+            func_800E8A20(obj);
+            obj->unk9E = 1;
+            obj->unk6++;
+            /* fall through */
+        case 1:
+            func_80022A50(obj);
+            {
+                u16 dir = obj->unk2E;
+
+                obj->unkB6 = (dir & 7) << 5;
+                func_800227A4(obj, (dir & 7) << 5, obj->unkB2);
+            }
+            func_80022874(obj);
+            func_800EB858(obj, obj->unk40->h.i, obj->y.h.i, (s16)obj->unk2E);
+            if (--obj->unk20 <= 0) {
+                obj->unk9E = 0;
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+            }
+            break;
+        }
+        break;
+    case 3:
+        obj->unkAC = 0;
+        switch (obj->unk6) {
+        case 0:
+            *(u16 *)(D_8009B698 + 0x2C) = obj->unk2E |= 8;
+            func_800E8A20(obj);
+            obj->unk6++;
+            /* fall through */
+        case 1:
+            if (D_8009C377 != 0) {
+                func_800E8560(obj);
+            } else {
+                func_800E8A20(obj);
+            }
+            break;
+        }
+        break;
+    case 4:
+        func_800E91B4(obj);
+        break;
+    case 5:
+        func_800E935C(obj);
+        break;
+    case 6:
+        obj->unk1 = 1;
+        break;
+    case 7:
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E9990);
 
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E9ED0);
+/* The signed size makes this a non-builtin declaration, so GCC emits the
+   call instead of an inline copy. */
+void *memcpy(void *, const void *, s32);
+void func_800288C4(void);
+void func_800E9990(Obj *obj);
+extern u16 D_1F8001FE;
+extern u8 D_8009EB58[];
+
+/* Player task: save the pad state, apply the fallback preset for variants
+   1 and 2, reset an out-of-range D_8009C618, run the state (0 = setup,
+   1 = func_800E9990, 2 = to state 3, 4 = mode dispatcher), publish the
+   camera target and restore the pad state. */
+void func_800E9ED0(Obj *obj) {
+    u16 pad[4];
+    u16 pressed, released;
+
+    memcpy(pad, (u16 *)D_8009C9D8, 8);
+    pressed = D_1F8001FC;
+    released = D_1F8001FE;
+    if (obj->unk3 == 1) {
+        D_800A5398.unk8 = D_8007D5BC[4][0];
+        D_800A545C = D_8007D5BC[4][1];
+    }
+    if (obj->unk3 == 2) {
+        D_800A5398.unk8 = D_8007D5BC[4][0];
+        D_800A545C = D_8007D5BC[4][1];
+    }
+    {
+        s8 *mode = &D_8009C618;
+
+        if (*mode >= 5) {
+            *mode = 0;
+        } else if (*mode < 3) {
+            *mode = 0;
+        }
+    }
+    if (D_8009EB58[0] == 0 && D_8009C978 == 7) {
+        func_800288C4();
+    }
+    switch (obj->unk4) {
+    case 0:
+        func_800E8358(obj);
+        break;
+    case 1:
+        func_800E9990(obj);
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 4:
+        func_800E9708(obj);
+        break;
+    case 3:
+        break;
+    }
+    /* Pointer reads keep each load after the previous camera store. */
+    D_1F80016A = (*(s16 **)((u8 *)obj + 0x40))[1];
+    D_1F80016E = *(s16 *)((u8 *)obj + 0x16);
+    D_1F800172 = (*(s16 **)((u8 *)obj + 0x44))[1];
+    memcpy((u16 *)D_8009C9D8, pad, 8);
+    D_1F8001FC = pressed;
+    D_1F8001FE = released;
+}
 
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EA094);
 

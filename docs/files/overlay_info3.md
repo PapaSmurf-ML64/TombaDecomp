@@ -39,6 +39,11 @@ event lock), func_800EDD58, func_800EDF64.
   masked copy among all four inner switches.
 - `func_800E8A20`: a separate `id` local in each branch keeps the object
   pointer out of `a0`.
+- `func_800E9ED0` calls `memcpy` with a constant size. A declaration
+  whose size parameter is `s32` differs from the builtin, so GCC emits the
+  call instead of an inline copy.
+- `func_800E9708`: reading `unk2E` into a `u16` local and writing
+  `(dir & 7) << 5` twice gives the two separate shifts.
 
 ## Other matched functions
 
@@ -75,6 +80,9 @@ From the source comments; not yet described in the sections above.
 | `func_800E8560` | Pick a facing column from `unk2E & 7`, then start idle animation `0x5A` (randomly), `0x5B` or `0x5C` by `D_8009C377` and advance it. |
 | `func_800E8758` | Set the animation for a mode (0 to 2; others like 0) and direction, then start it. |
 | `func_800E8A20` | Set the state-block animation id from `unk2E` (plus 0x10 while the `D_1F8003C4` button is held) and start the matching animation when it changed. |
+| `func_800E8EF8` | Reset movement and face the current direction, then, while `D_8009BCA8` is set, run the action for event `D_8009BCA9` (flag updates, the descent in state 4, or the timed sequence). |
+| `func_800E9708` | Player mode dispatcher by `unk5`: idle animation, timed pose, timed walk, stand facing, the two scripted sequences, set `unk1`. |
+| `func_800E9ED0` | Player task: save the pad state, apply the fallback preset for variants 1 and 2, reset an out-of-range `D_8009C618`, run the state, publish the camera target and restore the pad state. |
 | `func_800E8CE4` | Controller-driven movement like info `func_800E8384`, plus two position triggers for cue `0x91` once `D_8009C19C` is set. |
 
 The scalar store through offset 0x8C in `func_800ED030` keeps GCC from moving it past the subsequent event-flag read.
