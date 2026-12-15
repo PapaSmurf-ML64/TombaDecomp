@@ -323,6 +323,7 @@ void func_801257A8(Obj *obj) {
     }
 }
 
+/* NONMATCHING notes: lunge, wall bounce and recoil states; best C is 24/278 words off: the original keeps the stores before each animation change on the saved register and shares the animation-store tail between the bounce and state-4 paths, which needs volatile stores here and still leaves the bounce block reordered. */
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_80125BD8);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_80126028);
