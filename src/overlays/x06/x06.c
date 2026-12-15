@@ -1,6 +1,7 @@
 #include "common.h"
 #include "agentS_obj.h"
 
+/* NONMATCHING: GCC shares the acceleration store with the speed clamp, 16/82 words differ. */
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011545C);
 
 /* Rotate the view and set the camera translation from its position and offset. */
@@ -25,7 +26,75 @@ void func_801155A4(u8 *obj) {
     D_1F8000C0.mat.t[2] += D_1F800068.z;
 }
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80115708);
+void func_8011545C(Obj *obj);
+void func_80117654(s16 index, s16 x, s16 y);
+
+/* Track the camera, spawn a group and update the task after a delay. */
+void func_80115708(Obj *obj) {
+    Obj *target = D_8009BCB4;
+
+    switch (obj->unk5) {
+    case 0:
+        obj->unk5++;
+        func_8011545C(obj);
+        break;
+    case 1:
+        if (D_8009BCA2) {
+            obj->unk5++;
+        }
+    track:
+        func_8011545C(obj);
+        break;
+    case 2:
+        if (target->unk2C >= 176) {
+            obj->unk5++;
+        }
+        goto track;
+    case 3:
+        *(s32 *)&obj->unk7C += 0x100;
+        if (*(s32 *)&obj->unk7C >= 0) {
+            *(s32 *)&obj->unk7C = 0;
+            obj->unk5++;
+        }
+        goto track;
+    case 4:
+        if (target->unk2C >= 193) {
+            func_80117654(5, 100, 70);
+            func_8001FFE8(259);
+            obj->unk5++;
+            D_8009BCA7 = 1;
+            D_8009BCA0.unk6 = 1;
+            D_8009BCA0.unk20 = 3;
+        }
+        goto track;
+    case 5:
+        if (target->unk2C >= 200) {
+            D_8009BCA0.unk20 = 0;
+            *(s16 *)&obj->pad48[2] = 110;
+            obj->unk5++;
+        }
+        goto track;
+    case 6:
+        if (--*(s16 *)&obj->pad48[2] == -1) {
+            obj->unk5++;
+            D_8009C0FC = 6;
+            D_8009C0FE = 1;
+            D_8009C108 = 0;
+            D_8009BCA0.unk4 = 0;
+            D_8009BCA0.unk3D = 3;
+        }
+        goto track;
+    case 7:
+        if (D_8009BCA0.unk3D == 1) {
+            D_1F8001D4->unk4C = 7;
+            D_1F8001D4->unk4E = 0;
+        }
+        break;
+    default:
+        return;
+    }
+    func_801155A4((u8 *)obj);
+}
 
 /* Update the NPC and select dialogue by area and player position. */
 void func_8011590C(Obj *obj) {
@@ -72,9 +141,6 @@ void func_8011590C(Obj *obj) {
         break;
     }
 }
-
-void func_8011590C(Obj *obj);
-void func_80115708(Obj *obj);
 
 /* Dispatch the object update by area. */
 void func_80115AB4(Obj *obj) {
@@ -154,7 +220,100 @@ void func_80115AF0(X06ModelList *out, u8 *file) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80115D0C);
+extern s16 D_8011E342[][9];
+extern s16 *D_8011E4BC[];
+
+/* Animate the six digits and the trailing display element, then release the slot. */
+void func_80115D0C(ScoreDisplay *o) {
+    s32 i;
+    ScoreDigit *digit;
+    s16 *motion;
+
+    switch (o->obj.unk4) {
+    case 0:
+        if (--o->obj.unk20 == 0) {
+            o->obj.unk4++;
+        }
+        break;
+    case 1:
+        if (!func_80022E44(o)) {
+            o->obj.unk4++;
+        }
+        for (i = 0; i < 6; i++) {
+            s32 offset = o->display.slot * sizeof(Unk3348);
+            ScoreDigit *column = (ScoreDigit *)D_800A3348 + i;
+            digit = (ScoreDigit *)(offset + (u32)column);
+            switch (digit->active) {
+            case 0:
+            case 6:
+                break;
+            case 2:
+            case 3:
+                if (digit->speedY <= 0) {
+                    digit->accelY = 0;
+                }
+                if (digit->endSpeedY <= 0) {
+                    digit->endAccelY = 0;
+                }
+                /* fall through */
+            case 1:
+            case 4:
+            case 5:
+                digit->y -= digit->speedY;
+                digit->endY -= digit->endSpeedY;
+                digit->speedY += digit->accelY;
+                digit->endSpeedY += digit->endAccelY;
+                if (--digit->delay <= 0) {
+                    motion = D_8011E342[digit->active];
+                    digit->delay = *motion++;
+                    digit->speedY = *motion++;
+                    digit->accelY = *motion++;
+                    digit->endSpeedY = *motion++;
+                    digit->endAccelY = *motion;
+                    digit->active++;
+                }
+                break;
+            }
+        }
+        digit = (ScoreDigit *)&D_800A3348[o->display.slot] + 6;
+        switch (digit->active) {
+        case 0:
+            break;
+        case 1:
+            if (--digit->delay <= 0) {
+                o->display.motion = D_8011E4BC[o->obj.unk3];
+                digit->delay = 18;
+                digit->active++;
+            }
+            break;
+        case 2:
+            motion = o->display.motion;
+            digit->x += motion[0];
+            digit->y += motion[1];
+            digit->endX -= motion[0];
+            digit->endY -= motion[1];
+            o->display.motion = motion + 2;
+            if (--digit->delay <= 0) {
+                digit->delay = 30;
+                digit->active++;
+            }
+            break;
+        case 3:
+            if (--digit->delay <= 0) {
+                o->obj.unk4 = 2;
+            }
+            break;
+        }
+        break;
+    case 2:
+        D_800A3348[o->display.slot].unk0 = -1;
+        o->obj.unk4++;
+        break;
+    case 3:
+        func_80018780(o);
+        break;
+    }
+}
 
 /* Set up the visible digits in a free display slot. Probably: a score popup. */
 void func_801160A0(s32 value, s16 x, s16 y, s16 z, s16 mode) {

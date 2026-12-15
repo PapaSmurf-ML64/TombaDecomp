@@ -375,9 +375,37 @@ void func_8011C384(Obj *obj, Obj *other) {
 /* NONMATCHING notes: 2/105 words differ in the register used to test the second object's flags in case 2. */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011C47C);
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011C620);
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011C6B4);
+/* Reset the second object on contact and spawn an effect for type 10. */
+void func_8011C620(Obj *obj, Obj *other) {
+    if ((s16)func_800526E4((u8 *)obj, (u8 *)other) != -1) {
+        func_800508E4((u8 *)obj, (u8 *)other);
+        if (obj->unk2 == 10) {
+            func_800224FC(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+        }
+        other->unk0 = 2;
+        other->unk4 = 1;
+        other->unk5 = 0;
+        other->unk6 = 0;
+        D_1F80019E = 0;
+    }
+}
+
+
+/* Select the contact response from the objects' relative horizontal positions. */
+void func_8011C6B4(Obj *obj, Obj *other) {
+    s16 hit = func_80051284(obj, other);
+
+    if (hit && hit == 1) {
+        if (obj->unk40->h.i > other->unk40->h.i) {
+            obj->unkBE = 8;
+            obj->unkB0 = 2;
+        } else {
+            obj->unkBE = 9;
+            obj->unkB0 = -2;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011C73C);
 
@@ -429,7 +457,18 @@ s32 func_8011CA00(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011CAF4);
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011CBD0);
+/* Load the selected animation and its four bounding values. */
+void func_8011CBD0(Obj *obj, s16 index) {
+    u8 *bounds = (u8 *)obj->unk90 + index * 4;
+
+    obj->unk6C = *bounds++;
+    obj->unk6E = *bounds++;
+    obj->unk70 = *bounds++;
+    obj->unk72 = *bounds;
+    *(s16 *)&obj->unkAC = index;
+    obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[index];
+    func_800229FC(obj);
+}
 
 
 /* Check whether the point is inside the camera bounds. */
@@ -442,7 +481,21 @@ s32 func_8011CC3C(s16 *point) {
     return 0;
 }
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011CC8C);
+extern s32 D_8012503C[];
+
+/* Pick the animation and bounds from bits 1 to 3 of unkB8. */
+void func_8011CC8C(Obj *obj) {
+    s16 index = D_8012503C[(obj->unkB8 >> 1) & 7];
+    u8 *bounds = (u8 *)obj->unk90 + index * 4;
+
+    obj->unk6C = *bounds++;
+    obj->unk6E = *bounds++;
+    obj->unk70 = *bounds++;
+    obj->unk72 = *bounds;
+    *(s16 *)&obj->unkAC = index;
+    obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[index];
+    func_800229FC(obj);
+}
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011CD14);
 
