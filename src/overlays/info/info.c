@@ -1,5 +1,6 @@
 #include "common.h"
 #include "agentS_obj.h"
+#include "agentW3_info.h"
 
 extern SAnimSet D_800EDAC0[];
 extern SAnimSet D_800EDB30[];
@@ -151,13 +152,421 @@ void func_800E7780(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E79A4);
+extern u8 D_800118F0[];
+extern void *D_80010814;
+extern s32 D_1F8002F0[];
+extern u8 D_8009C213, D_8009BCD8;
+void func_800ED1D4(Obj *obj, u8 type);
+void func_800ED298(Obj *obj);
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E7C00);
+/* Probably: player setup, as func_800E8358 in info3. Point D_8009B698 at
+   the state block after the object, reset it, pick the variant from progress
+   flags, set the default animation and enter state 1 with substate 0x63
+   (state 4, substate 5 when D_8009C618 is 3; raised by 8 when it is 4). */
+void func_800E79A4(Obj *obj) {
+    u8 *state;
+    u8 *p;
+    u8 unused[8]; /* Preserve the original stack frame. */
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E7DF8);
+    D_8009B698 = (u8 *)obj + 0xF8;
+    if (obj->unk5 == 0) {
+        obj->unk24 = D_800118F0;
+        func_800229FC(obj);
+        state = D_8009B698;
+        if (GetGraphType() == 1 || GetGraphType() == 2) {
+        }
+        *(s16 *)(state + 0x14) = 0;
+        *(s16 *)((u8 *)obj + 0x1E) = 0;
+        ((ObjViewC2 *)&D_800A5398)->unkC2 = D_8009C61B;
+        D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
+        ((ObjViewC2 *)&D_800A5398)->unkC4 = D_8007D5BE[D_8009C61B][0];
+        p = D_8009B698;
+        *(u16 *)(p + 0x28) = 0xFFFF;
+        *(u16 *)(p + 0x2A) = 0xFFFF;
+        *(u16 *)(p + 0x2E) = 0xFFFF;
+        p[0] = 0;
+        obj->unk1 = 1;
+        obj->unkA = 1;
+        obj->unkA5 = 0;
+        *(s16 *)((u8 *)obj + 0xB0) = 0;
+        *(s16 *)((u8 *)obj + 0x80) = 0;
+        *(s16 *)((u8 *)obj + 0x82) = 0;
+        *(s16 *)((u8 *)obj + 0xB2) = 0;
+        obj->unk6B = 1;
+        obj->unk9D = 0;
+        if (((GameStateView4A *)&D_8009BCA0)->unk4A != 0 &&
+            ((GameStateView4A *)&D_8009BCA0)->unk4A != 2) {
+            obj->unk2E = 4;
+        }
+        if (D_8009C26E) {
+            obj->unk3 = 1;
+        }
+        if (D_8009C36E) {
+            obj->unk3 = 2;
+        }
+        obj->unk9A = D_8009BCD8;
+        obj->unk98 = D_8009BCA0.unk38;
+        obj->unkF = -8;
+        obj->unk3C = D_1F8002F0[0];
+        obj->unk24 = D_80010814;
+        func_800229FC(obj);
+        func_800ED1D4(obj, 1);
+        if (D_8009C213 == 3) {
+            func_800ED298(obj);
+        }
+        D_800A5403 = 0;
+        obj->unk4 = 1;
+        obj->unk5 = 0x63;
+        obj->unk6 = 0;
+        switch (D_8009C618) {
+        case 4:
+            (*(s16 **)((u8 *)obj + 0x40))[1] += 8;
+            obj->y.h.i += 8;
+            break;
+        case 3:
+            (*(s16 **)((u8 *)obj + 0x40))[1] = -0x49;
+            obj->unk2E = 6;
+            obj->unk4 = 4;
+            obj->unk5 = 5;
+            obj->unk6 = 0;
+            obj->unk7 = 0;
+            break;
+        }
+    }
+}
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E80C0);
+s32 rand(void);
+extern void *D_80010850[];
+extern void *D_8001086C[];
+extern void *D_80010860[];
+
+/* Idle animation by D_8009C377: pick a facing column from unk2E, then start
+   animation 0x5A (randomly), 0x5B or 0x5C when it is not already playing,
+   and advance the animation. */
+void func_800E7C00(Obj *obj) {
+    s16 column;
+
+    /* One assignment per case: the extra references give column the
+       first callee-saved register. */
+    switch (obj->unk2E & 7) {
+    case 0:
+        column = 1;
+        break;
+    case 1:
+        column = 1;
+        break;
+    case 2:
+        column = 0;
+        break;
+    case 3:
+        column = 1;
+        break;
+    case 4:
+        column = 1;
+        break;
+    case 5:
+        column = 1;
+        break;
+    case 6:
+        column = 2;
+        break;
+    case 7:
+        column = 1;
+        break;
+    }
+    switch (D_8009C377) {
+    case 1:
+    case 5:
+        if ((rand() & 0x3F) == 0) {
+            *(u16 *)(D_8009B698 + 0x2C) = 0x5A;
+            if (*(u16 *)(D_8009B698 + 0x2E) != 0x5A) {
+                obj->unk24 = D_80010850[column];
+                func_800229FC(obj);
+                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            }
+        }
+        if (func_80022A50(obj)) {
+            *(u16 *)(D_8009B698 + 0x2E) = 0xFF;
+        }
+        break;
+    case 2:
+        *(u16 *)(D_8009B698 + 0x2C) = 0x5B;
+        if (*(u16 *)(D_8009B698 + 0x2E) != 0x5B) {
+            obj->unk24 = D_8001086C[column];
+            func_800229FC(obj);
+            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+        }
+        func_80022A50(obj);
+        break;
+    case 3:
+        *(u16 *)(D_8009B698 + 0x2C) = 0x5B;
+        if (*(u16 *)(D_8009B698 + 0x2E) != 0x5B) {
+            obj->unk24 = D_8001086C[column];
+            func_800229FC(obj);
+            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+        }
+        func_80022A50(obj);
+        break;
+    case 4:
+        *(u16 *)(D_8009B698 + 0x2C) = 0x5C;
+        if (*(u16 *)(D_8009B698 + 0x2E) != 0x5C) {
+            obj->unk24 = D_80010860[column];
+            func_800229FC(obj);
+            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+        }
+        func_80022A50(obj);
+        break;
+    }
+}
+
+extern void *D_80010818, *D_8001081C, *D_80010820, *D_80010824, *D_80010828,
+    *D_8001082C, *D_80010830, *D_80010834, *D_80010838, *D_8001083C,
+    *D_80010840, *D_80010844, *D_80010848, *D_8001084C;
+
+/* Set the animation for mode (0 to 2, others like 0) and the facing
+   direction dir & 7, then start it. */
+void func_800E7DF8(Obj *obj, s16 mode, u16 dir) {
+    switch (mode) {
+    case 0:
+        switch (dir & 7) {
+        case 0:
+            obj->unk24 = D_8001081C;
+            break;
+        case 1:
+            obj->unk24 = D_80010818;
+            break;
+        case 2:
+            obj->unk24 = D_80010814;
+            break;
+        case 3:
+            obj->unk24 = D_80010818;
+            break;
+        case 4:
+            obj->unk24 = D_8001081C;
+            break;
+        case 5:
+            obj->unk24 = D_80010820;
+            break;
+        case 6:
+            obj->unk24 = D_80010824;
+            break;
+        case 7:
+            obj->unk24 = D_80010820;
+            break;
+        }
+        break;
+    case 1:
+        switch (dir & 7) {
+        case 0:
+            obj->unk24 = D_80010830;
+            break;
+        case 1:
+            obj->unk24 = D_8001082C;
+            break;
+        case 2:
+            obj->unk24 = D_80010828;
+            break;
+        case 3:
+            obj->unk24 = D_8001082C;
+            break;
+        case 4:
+            obj->unk24 = D_80010830;
+            break;
+        case 5:
+            obj->unk24 = D_80010834;
+            break;
+        case 6:
+            obj->unk24 = D_80010838;
+            break;
+        case 7:
+            obj->unk24 = D_80010834;
+            break;
+        }
+        break;
+    case 2:
+        switch (dir & 7) {
+        case 0:
+            obj->unk24 = D_80010844;
+            break;
+        case 1:
+            obj->unk24 = D_80010840;
+            break;
+        case 2:
+            obj->unk24 = D_8001083C;
+            break;
+        case 3:
+            obj->unk24 = D_80010840;
+            break;
+        case 4:
+            obj->unk24 = D_80010844;
+            break;
+        case 5:
+            obj->unk24 = D_80010848;
+            break;
+        case 6:
+            obj->unk24 = D_8001084C;
+            break;
+        case 7:
+            obj->unk24 = D_80010848;
+            break;
+        }
+        break;
+    default:
+        switch (dir & 7) {
+        case 0:
+            obj->unk24 = D_8001081C;
+            break;
+        case 1:
+            obj->unk24 = D_80010818;
+            break;
+        case 2:
+            obj->unk24 = D_80010814;
+            break;
+        case 3:
+            obj->unk24 = D_80010818;
+            break;
+        case 4:
+            obj->unk24 = D_8001081C;
+            break;
+        case 5:
+            obj->unk24 = D_80010820;
+            break;
+        case 6:
+            obj->unk24 = D_80010824;
+            break;
+        case 7:
+            obj->unk24 = D_80010820;
+            break;
+        }
+        break;
+    }
+    func_800229FC(obj);
+}
+
+/* Set the state-block animation id from unk2E (plus 0x10 while the
+   button in D_1F8003C4 is held) and, when it changed, start the matching
+   animation for direction unk2E. */
+void func_800E80C0(Obj *obj) {
+    if (D_8009C9D8[0] & D_1F8003C4) {
+        u16 id;
+
+        id = obj->unk2E + 0x10;
+        *(u16 *)(D_8009B698 + 0x2C) = id;
+        if (id == *(u16 *)(D_8009B698 + 0x2E)) {
+            return;
+        }
+        switch (obj->unk2E) {
+        case 0:
+            obj->unk24 = D_80010844;
+            break;
+        case 1:
+            obj->unk24 = D_80010840;
+            break;
+        case 2:
+            obj->unk24 = D_8001083C;
+            break;
+        case 3:
+            obj->unk24 = D_80010840;
+            break;
+        case 4:
+            obj->unk24 = D_80010844;
+            break;
+        case 5:
+            obj->unk24 = D_80010848;
+            break;
+        case 6:
+            obj->unk24 = D_8001084C;
+            break;
+        case 7:
+            obj->unk24 = D_80010848;
+            break;
+        case 8:
+            obj->unk24 = D_8001081C;
+            break;
+        case 9:
+            obj->unk24 = D_80010818;
+            break;
+        case 10:
+            obj->unk24 = D_80010814;
+            break;
+        case 11:
+            obj->unk24 = D_80010818;
+            break;
+        case 12:
+            obj->unk24 = D_8001081C;
+            break;
+        case 13:
+            obj->unk24 = D_80010820;
+            break;
+        case 14:
+            obj->unk24 = D_80010824;
+            break;
+        case 15:
+            obj->unk24 = D_80010820;
+            break;
+        }
+    } else {
+        u16 id;
+
+        id = obj->unk2E;
+        *(u16 *)(D_8009B698 + 0x2C) = id;
+        if (id == *(u16 *)(D_8009B698 + 0x2E)) {
+            return;
+        }
+        switch (obj->unk2E) {
+        case 0:
+            obj->unk24 = D_80010830;
+            break;
+        case 1:
+            obj->unk24 = D_8001082C;
+            break;
+        case 2:
+            obj->unk24 = D_80010828;
+            break;
+        case 3:
+            obj->unk24 = D_8001082C;
+            break;
+        case 4:
+            obj->unk24 = D_80010830;
+            break;
+        case 5:
+            obj->unk24 = D_80010834;
+            break;
+        case 6:
+            obj->unk24 = D_80010838;
+            break;
+        case 7:
+            obj->unk24 = D_80010834;
+            break;
+        case 8:
+            obj->unk24 = D_8001081C;
+            break;
+        case 9:
+            obj->unk24 = D_80010818;
+            break;
+        case 10:
+            obj->unk24 = D_80010814;
+            break;
+        case 11:
+            obj->unk24 = D_80010818;
+            break;
+        case 12:
+            obj->unk24 = D_8001081C;
+            break;
+        case 13:
+            obj->unk24 = D_80010820;
+            break;
+        case 14:
+            obj->unk24 = D_80010824;
+            break;
+        case 15:
+            obj->unk24 = D_80010820;
+            break;
+        }
+    }
+    func_800229FC(obj);
+    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+}
 
 void func_800E80C0(Obj *obj);
 void func_800EBAA8(Obj *obj, s32 x, s32 y, s32 angle);
@@ -365,15 +774,225 @@ void func_800E898C(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E8BD0);
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E9038);
+void func_800227A4(Obj *obj, s32 angle, s32 speed);
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E92C0);
+/* Player mode dispatcher by unk5: 0 = idle animation, 1 = timed pose,
+   2 = timed walk in direction unk2E, 3 = stand facing, 4 and 5 = the
+   scripted sequences func_800E87DC / func_800E898C, 6 = set unk1. */
+void func_800E9038(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        if (D_8009C377 != 0) {
+            func_800E7C00(obj);
+            break;
+        }
+        if (obj->unk0 == 5) {
+            func_80022A50(obj);
+            break;
+        }
+        *(u16 *)(D_8009B698 + 0x2C) = obj->unk2E |= 8;
+        func_800E80C0(obj);
+        break;
+    case 1:
+        switch (obj->unk6) {
+        case 0:
+            *(u16 *)(D_8009B698 + 0x2C) = obj->unk2E |= 8;
+            func_800E80C0(obj);
+            obj->unk9E = 1;
+            obj->unk6++;
+            /* fall through */
+        case 1:
+            func_80022A50(obj);
+            if (--obj->unk20 <= 0) {
+                obj->unk9E = 0;
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+            }
+            break;
+        }
+        break;
+    case 2:
+        obj->unkAC = 0;
+        switch (obj->unk6) {
+        case 0:
+            *(u16 *)(D_8009B698 + 0x2C) = obj->unk2E &= 7;
+            func_800E80C0(obj);
+            obj->unk9E = 1;
+            obj->unk6++;
+            /* fall through */
+        case 1:
+            func_80022A50(obj);
+            {
+                u16 dir = obj->unk2E;
+
+                obj->unkB6 = (dir & 7) << 5;
+                func_800227A4(obj, (dir & 7) << 5, obj->unkB2);
+            }
+            func_80022874(obj);
+            func_800EBAA8(obj, obj->unk40->h.i, obj->y.h.i, (s16)obj->unk2E);
+            if (--obj->unk20 <= 0) {
+                obj->unk9E = 0;
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+            }
+            break;
+        }
+        break;
+    case 3:
+        obj->unkAC = 0;
+        switch (obj->unk6) {
+        case 0:
+            *(u16 *)(D_8009B698 + 0x2C) = obj->unk2E |= 8;
+            func_800E80C0(obj);
+            obj->unk6++;
+            /* fall through */
+        case 1:
+            if (D_8009C377 != 0) {
+                func_800E7C00(obj);
+            } else {
+                func_800E80C0(obj);
+            }
+            break;
+        }
+        break;
+    case 4:
+        func_800E87DC(obj);
+        break;
+    case 5:
+        func_800E898C(obj);
+        break;
+    case 6:
+        obj->unk1 = 1;
+        break;
+    case 7:
+        break;
+    }
+}
+
+/* The signed size makes this a non-builtin declaration, so GCC emits the
+   call instead of an inline copy. */
+void *memcpy(void *, const void *, s32);
+void func_800288C4(void);
+void func_800E8BD0(Obj *obj);
+extern u16 D_1F8001FE;
+extern u8 D_8009EB58[];
+
+/* Player task: save the pad state, apply the fallback preset for variants
+   1 and 2, reset an out-of-range D_8009C618, run the state (0 = setup,
+   1 = func_800E8BD0, 2 = to state 3, 4 = mode dispatcher), publish the
+   camera target and restore the pad state. */
+void func_800E92C0(Obj *obj) {
+    u16 pad[4];
+    u16 pressed, released;
+
+    memcpy(pad, (u16 *)D_8009C9D8, 8);
+    pressed = D_1F8001FC;
+    released = D_1F8001FE;
+    if (obj->unk3 == 1) {
+        D_800A5398.unk8 = D_8007D5BC[4][0];
+        D_800A545C = D_8007D5BC[4][1];
+    }
+    if (obj->unk3 == 2) {
+        D_800A5398.unk8 = D_8007D5BC[4][0];
+        D_800A545C = D_8007D5BC[4][1];
+    }
+    {
+        s8 *mode = &D_8009C618;
+
+        if (*mode >= 5) {
+            *mode = 0;
+        } else if (*mode < 3) {
+            *mode = 0;
+        }
+    }
+    if (D_8009EB58[0] == 0 && D_8009C978 == 7) {
+        func_800288C4();
+    }
+    switch (obj->unk4) {
+    case 0:
+        func_800E79A4(obj);
+        break;
+    case 1:
+        func_800E8BD0(obj);
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 4:
+        func_800E9038(obj);
+        break;
+    case 3:
+        break;
+    }
+    /* Pointer reads keep each load after the previous camera store. */
+    D_1F80016A = (*(s16 **)((u8 *)obj + 0x40))[1];
+    D_1F80016E = *(s16 *)((u8 *)obj + 0x16);
+    D_1F800172 = (*(s16 **)((u8 *)obj + 0x44))[1];
+    memcpy((u16 *)D_8009C9D8, pad, 8);
+    D_1F8001FC = pressed;
+    D_1F8001FE = released;
+}
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E9484);
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E9EB8);
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800EA3A4);
+extern u16 D_800EDAEC[][6];
+
+/* Probably: draw the two-part map marker sprite at the object's position
+   (shifted 32 up-left once positive), brightness unk6B, each half with its
+   own texture page and CLUT from D_800A39D0. */
+void func_800EA3A4(Obj *obj) {
+    s16 x;
+    s16 y;
+    s16 i;
+    OptTag *mode;
+    OptSprite *sprite;
+    u16 *entry;
+
+    x = (*(s16 **)((u8 *)obj + 0x40))[1];
+    if (x > 0) {
+        x -= 0x20;
+    }
+    y = obj->y.h.i;
+    if (y > 0) {
+        y -= 0x20;
+    }
+    if (obj->unk6B != 0) {
+        mode = (OptTag *)D_1F800164;
+        SetDrawMode(mode, 0, 0, 0, NULL);
+        mode->addr = ((OptTag *)D_1F8001E0)[obj->unkF + 0x324].addr;
+        ((OptTag *)D_1F8001E0)[obj->unkF + 0x324].addr = (u32)mode;
+        D_1F800164 += 12;
+        for (i = 0; i < 2; i++) {
+            sprite = (OptSprite *)D_1F800164;
+            sprite->tag.len = 4;
+            sprite->code = 0x65;
+            entry = D_800EDAEC[i];
+            sprite->x = entry[0] + x;
+            sprite->y = entry[1] + y;
+            sprite->u = entry[2];
+            sprite->v = entry[3];
+            sprite->w = entry[4];
+            sprite->h = entry[5];
+            D_1F800164 += sizeof(OptSprite);
+            mode = (OptTag *)D_1F800164;
+            if (i == 0) {
+                sprite->clut = D_800A39D0.clut0;
+                SetDrawMode(mode, 0, 0, D_800A39D0.tpage0, NULL);
+            } else {
+                sprite->clut = D_800A39D0.clut1;
+                SetDrawMode(mode, 0, 0, D_800A39D0.tpage1, NULL);
+            }
+            sprite->b = sprite->g = sprite->r = obj->unk6B << 7;
+            sprite->tag.addr = ((OptTag *)D_1F8001E0)[obj->unkF + 0x324].addr;
+            ((OptTag *)D_1F8001E0)[obj->unkF + 0x324].addr = (u32)sprite;
+            mode->addr = ((OptTag *)D_1F8001E0)[obj->unkF + 0x324].addr;
+            ((OptTag *)D_1F8001E0)[obj->unkF + 0x324].addr = (u32)mode;
+            D_1F800164 += 12;
+        }
+    }
+}
 
 extern u16 *D_1F800390;
 extern u8 *D_1F800394;
