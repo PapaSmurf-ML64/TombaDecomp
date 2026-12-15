@@ -32,6 +32,7 @@ context `D3Ctx`: unk12 column, unk16 row, unk48[] table pointers).
 | func_800EC96C | matched | Process timed menu text commands and draw the active list. |
 | func_800ECED8 | matched | Initialize the menu, apply directional repeat and update its state. |
 | func_800ED0B8 | matched | Draw page numbers, arrows and background frames. |
+| func_800E7CB0 | asm | Apply item effects and return a menu transition. In cases 98–100 the compiler reverses the addition operands when indexing the second preset column. |
 | others | asm | not attempted |
 
 ## Menu display

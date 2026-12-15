@@ -15,6 +15,7 @@ void func_800E7B8C(void) {
     restore_menu_settings();
 }
 
+/* NONMATCHING: 3/1070 words differ in the operand order of preset table address additions. */
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E7CB0);
 
 typedef struct {
@@ -1288,8 +1289,6 @@ typedef union {
         u16 x, y, width, height, unkC6, color, list, unkCC, cursorX, cursorY;
     } text;
 } D3Text;
-
-void func_8004BDE4(void *obj);
 
 /* Process timed menu text commands and draw the active list. */
 void func_800EC96C(D3Text *o, s32 bank) {
