@@ -1,0 +1,330 @@
+#include "common.h"
+#include "agentS_obj.h"
+extern SAnimSet D_800FDBD8[];
+extern SAnimSet D_800FDD84[];
+extern SAnimSet D_800FDEC0[];
+extern SAnimSet D_800FDEFC[];
+extern SAnimSet D_800FDF6C[];
+extern u8 D_8009C310;
+extern SAnimSet D_800FDFFC[];
+typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
+typedef struct { s16 unk0; s16 pad[5]; } SS16x12;
+extern SU16x12 D_800FDBD4[];
+extern SS16x12 D_800FDBD6[];
+typedef struct SAnimSet32 {
+    void *anims;
+    u8 pad4[0x1C];
+} SAnimSet32;
+typedef struct STypeAttr {
+    u16 unk1E;
+    s16 pad2;
+    s16 idx;
+    s16 pad6;
+    void **anims;
+} STypeAttr;
+extern void (*D_8007C5D4[])(Obj *obj);
+extern void *D_80010814;
+extern void *D_80010818, *D_8001081C, *D_80010820, *D_80010824, *D_80010828,
+    *D_8001082C, *D_80010830, *D_80010834, *D_80010838, *D_8001083C,
+    *D_80010840, *D_80010844, *D_80010848, *D_8001084C;
+s32 rand(void);
+extern void *D_80010850[];
+extern void *D_8001086C[];
+extern void *D_80010860[];
+void func_800E91CC(Obj *obj);
+void func_800ED18C(Obj *obj, s32 x, s32 y, s32 angle);
+extern u8 D_8009BCDD;
+void func_800227A4(Obj *obj, s32 angle, s32 speed);
+void *memcpy(void *, const void *, s32);
+void func_800288C4(void);
+void func_800EA1F0(Obj *obj);
+extern u16 D_1F8001FE;
+extern u8 D_8009EB58[];
+extern u16 D_800FDCB8[][6];
+extern u8 *D_800FDCB0; 
+extern u16 *D_1F800390;
+extern u8 *D_1F800394;
+extern u16 LoadClut(void *clut, s32 x, s32 y);
+extern void func_800EBE5C(s32 layer, u8 *buf);
+extern u8 *D_800FDCB4;
+extern u8 D_1F8001A5, D_800A5401;
+extern s16 *D_800A53BC;
+extern s16 D_800FDBDC[][4];
+extern Obj **D_1F80021C;
+extern s16 D_1F800246;
+extern s16 D_800FDCF4[][4], D_800FDD44[];
+extern void *D_80106448[];
+extern SAnimSet32 D_80106458[];
+extern s16 D_800FDD54[][4], D_800FDD56[][4];
+extern s16 D_800FDD58[][4];
+extern void *D_800122FC[];
+typedef enum {
+    WALK_VERTICAL,
+    WALK_HORIZONTAL,
+    WALK_SAME_SIGN,
+    WALK_OPPOSITE_SIGN
+} WalkPath;
+typedef enum {
+    WALK_DD84,
+    WALK_DEC0,
+    WALK_DEFC,
+    WALK_DF6C,
+    WALK_DFFC
+} WalkTable;
+extern SBoxAttr D_800FDD7C[];
+extern STypeAttr D_800FDDC4[];
+extern STypeAttr D_800FDDD0[];
+void func_800EFB10(Obj *obj);
+extern STypeAttr D_800FDE04[];
+void func_800EFE84(Obj *obj);
+extern STypeAttr D_800FDE34[];
+extern SBoxAttr D_800FDE58[];
+extern volatile u8 D_8009C269;
+extern u16 D_800FDE70;
+extern s16 D_800FDE74;
+extern void **D_800FDE78;
+extern u8 D_8009C311;
+extern SBoxAttr D_800FDEB8[];
+extern u8 D_8009C149;
+extern u8 D_8009C14A;
+extern u8 D_8009C312;
+
+/* Inline helpers from the code before this file (no code is emitted for
+ * the ones not called here). */
+/* Bring both integer coordinates back inside the object's movement bounds. */
+static inline void clampPosition(Obj *obj) {
+    if (obj->unk40->h.i < obj->unk74) {
+        obj->unk40->h.i = obj->unk74;
+    }
+    if (obj->unk40->h.i > obj->unk78) {
+        obj->unk40->h.i = obj->unk78;
+    }
+    if (obj->y.h.i < obj->unk76) {
+        obj->y.h.i = obj->unk76;
+    }
+    if (obj->y.h.i > obj->unk7A) {
+        obj->y.h.i = obj->unk7A;
+    }
+}
+
+/* Select the direction's animation using the table's index and restart rules. */
+static inline void setWalkAnimation(Obj *obj, WalkTable table) {
+    s16 anim = obj->unk2E + 4;
+
+    if (table == WALK_DD84 || table == WALK_DFFC) {
+        if (anim != obj->unkD2) {
+            obj->unk24 = (table == WALK_DFFC ? D_800FDFFC : D_800FDD84)[obj->unk3].anims[anim];
+            func_80022A24(obj, 0);
+            obj->unkD2 = anim;
+        }
+    } else {
+        if (table == WALK_DEC0) {
+            obj->unk24 = D_800FDEC0[obj->unk3].anims[anim];
+        } else if (table == WALK_DEFC) {
+            obj->unk24 = D_800FDEFC[obj->unk3].anims[obj->unk2E + 4];
+        } else {
+            obj->unk24 = D_800FDF6C[obj->unk3].anims[anim];
+        }
+        func_80022A24(obj, 0);
+        if (table == WALK_DF6C) {
+            obj->unkD2 = anim;
+        }
+    }
+}
+
+/* Reverse at the selected boundary and update the walking animation. */
+static inline void walkPath(Obj *obj, WalkPath path, WalkTable table) {
+    switch (obj->unk6) {
+    case 0:
+        if (path == WALK_HORIZONTAL) {
+            obj->unk2E &= 0xE;
+        } else {
+            obj->unk2E |= 1;
+        }
+        if (path == WALK_HORIZONTAL || path == WALK_OPPOSITE_SIGN) {
+            obj->unk7C = obj->unk2E & 2 ? -128 : 128;
+        } else if (path == WALK_SAME_SIGN) {
+            obj->unk7C = obj->unk2E & 2 ? 128 : -128;
+        }
+        if (path != WALK_HORIZONTAL) {
+            obj->unk7E = obj->unk2E & 2 ? 128 : -128;
+        }
+        setWalkAnimation(obj, table);
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk69 - 1 != obj->unk2E) {
+            if (path != WALK_VERTICAL) {
+                obj->unk40->w += obj->unk7C * 256;
+            }
+            if (path != WALK_HORIZONTAL) {
+                obj->y.w += obj->unk7E * 256;
+            }
+        }
+        obj->unk69 = 0;
+        if ((path == WALK_HORIZONTAL || path == WALK_OPPOSITE_SIGN)
+                ? (u16)(obj->unk40->h.i - obj->unk74) > obj->unk78 - obj->unk74
+                : (u16)(obj->y.h.i - obj->unk76) > obj->unk7A - obj->unk76) {
+            clampPosition(obj);
+            obj->unk2E ^= 2;
+            if (path != WALK_VERTICAL) {
+                obj->unk7C = -obj->unk7C;
+            }
+            if (path != WALK_HORIZONTAL) {
+                obj->unk7E = -obj->unk7E;
+            }
+            setWalkAnimation(obj, table);
+        }
+        break;
+    }
+}
+
+/* Start the selected animation and hide the character
+   when unkB6 is set. */
+static inline void initCharacterDDD0(Obj *obj) {
+    obj->unk1E = D_800FDDD0[obj->unk3].unk1E;
+    *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDDD0[obj->unk3].idx];
+    obj->unkD = 1;
+    obj->unk24 = D_800FDDD0[obj->unk3].anims[obj->unkB4];
+    func_800229FC(obj);
+    obj->unk8C = 0;
+    if (obj->unkB6 != 0) {
+        obj->unk6B = 0;
+        obj->unk8 = 0x7FC8;
+    } else {
+        obj->unk6B = 0x80;
+        obj->unk8 = 0x7FC8;
+    }
+    *(s8 *)&obj->unkF = -0xC;
+    obj->unk1C |= 0x80;
+    obj->unk4++;
+}
+
+/* Object init from type table D_800FDE04 (see func_800EF658). */
+static inline void initCharacterDE04(Obj *obj) {
+    obj->unk1E = D_800FDE04[obj->unk3].unk1E;
+    *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDE04[obj->unk3].idx];
+    obj->unkD = 1;
+    obj->unk24 = D_800FDE04[obj->unk3].anims[obj->unkB4];
+    func_800229FC(obj);
+    obj->unk8C = 0;
+    if (obj->unkB6 != 0) {
+        obj->unk6B = 0;
+        obj->unk8 = 0x7FC8;
+    } else {
+        obj->unk6B = 0x80;
+        obj->unk8 = 0x7FC8;
+    }
+    *(s8 *)&obj->unkF = -0xC;
+    obj->unk1C |= 0x80;
+    obj->unk4++;
+}
+
+/* Source file of the info2 overlay whose rodata starts at 0x800E7988 (jtbl_800E7988).
+ * The text boundary is provisional: the file starts after func_800F1994, at or
+ * before func_800F1E84. */
+
+INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F1E84", func_800F1E84);
+
+INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F1E84", func_800F2058);
+
+/* Move vertically and reverse direction on leaving the movement bounds. */
+void func_800F228C(Obj *obj) {
+    walkPath(obj, WALK_VERTICAL, WALK_DEFC);
+}
+
+/* Move horizontally and reverse direction on leaving the movement bounds. */
+void func_800F2468(Obj *obj) {
+    walkPath(obj, WALK_HORIZONTAL, WALK_DEFC);
+}
+
+/* Move diagonally with matching X and Y signs. */
+void func_800F2640(Obj *obj) {
+    walkPath(obj, WALK_SAME_SIGN, WALK_DEFC);
+}
+
+/* Move diagonally with opposite X and Y signs. */
+void func_800F2858(Obj *obj) {
+    walkPath(obj, WALK_OPPOSITE_SIGN, WALK_DEFC);
+}
+
+INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F1E84", func_800F2A6C);
+
+extern SBoxAttr D_800FDEF4[];
+
+/* Object init from box/type table D_800FDEF4; animation by unk2E, started
+   at frame 0. */
+void func_800F2C28(Obj *obj) {
+    obj->unk6C = D_800FDEF4[obj->unk3].box[0];
+    obj->unk6E = D_800FDEF4[obj->unk3].box[1];
+    obj->unk70 = D_800FDEF4[obj->unk3].box[2];
+    obj->unk72 = D_800FDEF4[obj->unk3].box[3];
+    obj->unk1E = D_800FDEF4[obj->unk3].unk1E;
+    obj->unk3C = D_1F8002C8[D_800FDEF4[obj->unk3].idx];
+    obj->unk24 = D_800FDEF4[obj->unk3].anims[obj->unk2E];
+    func_80022A24(obj, 0);
+    obj->unk6B = 0x7F;
+    obj->unk8C = 0;
+    obj->unkD = 0;
+    obj->unk1C |= 0x80;
+    obj->unk4++;
+}
+
+/* Object task: 0 = init (func_800F2C28), 1 = animate + update (func_800F2A6C),
+   2 = advance, 3 = free (func_8001872C). */
+void func_800F2D84(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        func_800F2C28(obj);
+        break;
+    case 1:
+        func_80022E44(obj);
+        func_800F2A6C(obj);
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
+
+/* Sets animation unk2E + anim from the object's set and remembers it. */
+void func_800F2E2C(Obj *obj, s16 anim, s16 frame) {
+    u16 i = obj->unk2E + anim;
+    obj->unk24 = D_800FDF6C[obj->unk3].anims[(s16)i];
+    func_80022A24(obj, frame);
+    obj->unkD2 = i;
+}
+
+extern u8 D_8009C16F;
+
+/* Spawns the helper object; its kind depends on progress flags C16D-C16F. */
+s32 func_800F2EA0(Obj *obj) {
+    SPos pos;
+
+    pos = *(SPos *)&obj->x;
+    if (D_8009C16D != 0) {
+        if (D_8009C16D == 0xFF) {
+            obj->unk90 = func_800307AC(2, 0xA, &pos);
+        } else if (D_8009C16E == 0) {
+            obj->unk90 = func_800307AC(2, 5, &pos);
+        } else if (D_8009C16F != 0) {
+            obj->unk90 = func_800307AC(2, 9, &pos);
+        } else {
+            obj->unk90 = func_800307AC(2, 6, &pos);
+            obj->unk6 = 2;
+            *(s16 *)((u8 *)obj + 0xAC) = 0x63;
+        }
+    } else {
+        obj->unk90 = func_800307AC(2, 5, &pos);
+    }
+    return 1;
+}
+
+/* NONMATCHING: 27/100 words differ because GCC merges the final helper calls. */
+INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F1E84", func_800F2F80);

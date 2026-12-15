@@ -5,17 +5,22 @@ object tasks (talking NPC / info characters) built from a common template, plus
 menu tasks.
 
 ## Source files
-At least three source files, each owning its jump tables (rodata), as the
-8-byte alignment of the tables shows:
-`info2.c` (rodata 0x800E738C, tables up to `jtbl_800E7804`),
-`info2_800EBE5C.c` (rodata 0x800E7818, the single table `jtbl_800E7818`) and
-`info2_800ED18C.c` (rodata 0x800E782C onward). The rodata boundaries are
-certain; the text boundaries are provisional (the second file starts after
-`func_800EA898`, the third after `func_800EBE5C`). The later tables in
-`info2_800ED18C.c` (from `jtbl_800E78F0`) don't all fit one object, so it
-probably holds more source files still to be split. Each new file starts
-with a copy of the top-level declarations and types of the code before it,
-so the moved code compiles in the same context.
+Eleven source files, each owning its jump tables (rodata). Within a file,
+GCC 8-aligns every table from the file's rodata start, while the tables sit
+back to back in the binary; so a table with an odd word count ends its file
+and the next table starts a new one. Files and rodata starts:
+`info2.c` (0x800E738C), `info2_800EBE5C.c` (0x800E7818),
+`info2_800ED18C.c` (0x800E782C), `info2_800EFA88.c` (0x800E78F0),
+`info2_800EFE84.c` (0x800E791C), `info2_800F1E84.c` (0x800E7988),
+`info2_800F3110.c` (0x800E79E4), `info2_800F4FE0.c` (0x800E7A40),
+`info2_800F6600.c` (0x800E7AB4), `info2_800F984C.c` (0x800E7D10) and
+`info2_800FA758.c` (0x800E7D44). The rodata boundaries are certain; the text
+boundaries are provisional (each file is cut at its first table's function;
+it may start earlier, after the previous table's function), and files
+without tables may hide further boundaries. Each new file starts with a copy
+of the top-level types and declarations of the code before it, plus the
+`static inline` helpers it calls, so the moved code compiles in the same
+context; unused inline helpers emit no code.
 
 ## Header
 `0x800E7388`: id word followed by `jtbl_800E738C` (switch table used by the

@@ -994,7 +994,159 @@ void func_800E9880(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E99E4);
+extern u8 D_8009C1BD, D_8009C1BF;
+extern u8 D_8009C255, D_8009C137, D_8009C1B3;
+extern u8 D_8009C32E, D_8009C32F, D_8009C33F;
+
+/* Once flag C255 is at least 2 and C137 is not 0xFF: return 1 and set
+   C32E if the player stands in stage 5 at x 0x90..0xBF, y 0xB6..0xC9.
+   Inlined into func_800E99E4; the s16 result keeps its register copy. */
+static inline s32 playerInStage5Spot(Obj *obj) {
+    s16 hit = 0;
+
+    if (D_8009C255 >= 2 && D_8009C137 != 0xFF && D_8009BCC8 == 5 &&
+        (u16)(obj->unk40->h.i - 0x90) < 0x30) {
+        if ((u16)(obj->y.h.i - 0xB6) < 0x14) {
+            hit = 1;
+            D_8009C32E = 1;
+        }
+    }
+    return hit;
+}
+
+/* Event start, as info3 func_800E8EF8: 0 = reset movement and face the
+   current direction, 1 = idle; while D_8009BCA8 is set, run the action for
+   event D_8009BCA9. Events 9, 30, 31 and 35 here also check where the
+   player stands (stage 5, or stage 0x13 area 2) and set progress flags. */
+void func_800E99E4(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unkA4 = 0;
+        obj->unkA5 = 0;
+        obj->unkA7 = 0;
+        obj->unk9C = 0;
+        obj->unkB2 = 0;
+        obj->unk7C = 0;
+        obj->unk7E = 0;
+        D_8009B698[8] = 0;
+        *(s16 *)(D_8009B698 + 0x20) = 0;
+        obj->unk8C = 0;
+        obj->unkE0 = 0;
+        obj->unk22 = 0;
+        obj->unk2E |= 8;
+        func_800E91CC(obj);
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        obj->unk4 = 1;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        if (D_8009BCA8 == 0) {
+            break;
+        }
+        switch (D_8009BCA9) {
+        case 15:
+            D_8009C1BD = 5;
+            func_80029944(D_8009BCA9, 1);
+            D_8009BCA8 = 0;
+            break;
+        case 154:
+            D_8009C27B = 0;
+            D_8009BCA8 = 0;
+            break;
+        case 17:
+            D_8009C1BF = 4;
+            func_80029944(D_8009BCA9, 1);
+            D_8009BCA8 = 0;
+            break;
+        case 9:
+            if (!playerInStage5Spot(obj)) {
+                D_8009C619 = 0;
+            }
+            func_80029944(D_8009BCA9, 1);
+            D_8009BCA8 = 0;
+            break;
+        case 30:
+        case 31:
+            if (*(s32 *)&D_8009BCC8 == 0x20013 &&
+                (u16)(obj->unk40->h.i - 6) < 0x30 &&
+                (u16)(obj->y.h.i - 0xE9) < 0x60) {
+                D_8009C33F = 1;
+                D_8009BCA8 = 0;
+            }
+            break;
+        case 35:
+            if (D_8009C1B3 != 0xFF && D_8009BCC8 == 5 &&
+                (u16)(obj->unk40->h.i - 0x90) < 0x30 &&
+                (u16)(obj->y.h.i - 0xB6) < 0x14) {
+                D_8009C32F = 1;
+            }
+            func_80029944(D_8009BCA9, 1);
+            D_8009BCA8 = 0;
+            break;
+        case 5:
+        case 124:
+        case 151:
+        case 152:
+            D_8009BCA8 = 0;
+            obj->unk4 = 4;
+            obj->unk5 = 4;
+            obj->unk6 = 0;
+            obj->unk7 = 1;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_8009C618 = 3;
+            break;
+        case 7:
+            D_8009BCA8 = 0;
+            obj->unk4 = 4;
+            obj->unk5 = 4;
+            obj->unk6 = 0;
+            obj->unk7 = 0;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_8009C618 = 3;
+            func_80029944(D_8009BCA9, 1);
+            break;
+        case 14:
+            obj->unk0 = 4;
+            obj->unkA4 = 0;
+            obj->unkA5 = 0;
+            obj->unk9C = 1;
+            obj->unk1 = 1;
+            obj->unkA7 = 0;
+            obj->unk0 = 4;
+            obj->unkB2 = 0;
+            obj->unk7C = 0;
+            obj->unk7E = 0;
+            *(s16 *)(D_8009B698 + 0x20) = 0;
+            obj->unk20 = 0x1E;
+            /* Pointer-cast stores stay ahead of the flag writes. */
+            *(s32 *)((u8 *)obj + 0x8C) = 0;
+            *(s16 *)((u8 *)obj + 0x22) = 0;
+            D_8009C618 = 3;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            obj->unk5 = 0x30;
+            obj->unk8C = 0;
+            obj->unk4 = 1;
+            obj->unk6 = 2;
+            obj->unk7 = 0;
+            break;
+        case 3:
+        case 10:
+        case 16:
+        case 18:
+        case 150:
+            D_8009BCA8 = 0;
+            break;
+        default:
+            D_8009BCA8 = 0;
+            break;
+        }
+        break;
+    }
+}
 
 extern u8 D_8009BCDD;
 

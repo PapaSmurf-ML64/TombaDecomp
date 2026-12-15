@@ -23,12 +23,14 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_801199F0` | Attach below a type-10 object within range of the player. | matched |
 | `func_80119B30` | Follow the attached object, change its state after a delay and clear the event. | matched |
 | `func_801244B0` | Dive along a wave, and wait while the player is near before diving again. | matched |
+| `func_8012477C` | Swim beside the carrier object at 0xA8; follow its moves while it signals, else switch to mode 4 or back to mode 0. | matched |
 | `func_80125410` | Follow the parent position and advance the animation for this substate. | matched |
 | `func_80125504` | Hop up or down toward the parent's height, then walk along the floor for a while. | matched |
 | `func_801257A8` | Dive along a wave, turn toward the parent when close, and pace back and forth otherwise. | matched |
 | `func_80125BD8` | Lunge forward, bounce off a wall or recoil upward, then turn around. | not matched: 24/278 words differ (store order before the animation changes) |
 | `func_80126028` | Roll along the ground while spinning, turn at walls, then hop up and land back in the idle state. | matched |
 | `func_801265D8` | Drift in the current (sideways and vertical sine waves, wall probe) until released, then return to the idle state. | matched |
+| `func_80126B64` | Knocked away: bounce off walls and the floor, rise while spinning, or on the last hit spawn object 0x8A or 12. | matched |
 | `func_801276EC` | Main state machine: spawn, dispatch the ground and hit sub-states (or copy them from the parent for followers), shake on contact, then free the object. | matched |
 | `func_80126A14` | Wait for a timed event or mirror the linked object's progress. | matched |
 | `func_801274C8` | Spawn available pickups or initialize a linked sprite. | matched |

@@ -1,0 +1,794 @@
+#include "common.h"
+#include "agentS_obj.h"
+extern SAnimSet D_800FDBD8[];
+extern SAnimSet D_800FDD84[];
+extern SAnimSet D_800FDEC0[];
+extern SAnimSet D_800FDEFC[];
+extern SAnimSet D_800FDF6C[];
+extern u8 D_8009C310;
+extern SAnimSet D_800FDFFC[];
+typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
+typedef struct { s16 unk0; s16 pad[5]; } SS16x12;
+extern SU16x12 D_800FDBD4[];
+extern SS16x12 D_800FDBD6[];
+typedef struct SAnimSet32 {
+    void *anims;
+    u8 pad4[0x1C];
+} SAnimSet32;
+typedef struct STypeAttr {
+    u16 unk1E;
+    s16 pad2;
+    s16 idx;
+    s16 pad6;
+    void **anims;
+} STypeAttr;
+extern void (*D_8007C5D4[])(Obj *obj);
+extern void *D_80010814;
+extern void *D_80010818, *D_8001081C, *D_80010820, *D_80010824, *D_80010828,
+    *D_8001082C, *D_80010830, *D_80010834, *D_80010838, *D_8001083C,
+    *D_80010840, *D_80010844, *D_80010848, *D_8001084C;
+s32 rand(void);
+extern void *D_80010850[];
+extern void *D_8001086C[];
+extern void *D_80010860[];
+void func_800E91CC(Obj *obj);
+void func_800ED18C(Obj *obj, s32 x, s32 y, s32 angle);
+extern u8 D_8009BCDD;
+void func_800227A4(Obj *obj, s32 angle, s32 speed);
+void *memcpy(void *, const void *, s32);
+void func_800288C4(void);
+void func_800EA1F0(Obj *obj);
+extern u16 D_1F8001FE;
+extern u8 D_8009EB58[];
+extern u16 D_800FDCB8[][6];
+extern u8 *D_800FDCB0; 
+extern u16 *D_1F800390;
+extern u8 *D_1F800394;
+extern u16 LoadClut(void *clut, s32 x, s32 y);
+extern void func_800EBE5C(s32 layer, u8 *buf);
+extern u8 *D_800FDCB4;
+extern u8 D_1F8001A5, D_800A5401;
+extern s16 *D_800A53BC;
+extern s16 D_800FDBDC[][4];
+extern Obj **D_1F80021C;
+extern s16 D_1F800246;
+extern s16 D_800FDCF4[][4], D_800FDD44[];
+extern void *D_80106448[];
+extern SAnimSet32 D_80106458[];
+extern s16 D_800FDD54[][4], D_800FDD56[][4];
+extern s16 D_800FDD58[][4];
+extern void *D_800122FC[];
+typedef enum {
+    WALK_VERTICAL,
+    WALK_HORIZONTAL,
+    WALK_SAME_SIGN,
+    WALK_OPPOSITE_SIGN
+} WalkPath;
+typedef enum {
+    WALK_DD84,
+    WALK_DEC0,
+    WALK_DEFC,
+    WALK_DF6C,
+    WALK_DFFC
+} WalkTable;
+extern SBoxAttr D_800FDD7C[];
+extern STypeAttr D_800FDDC4[];
+extern STypeAttr D_800FDDD0[];
+void func_800EFB10(Obj *obj);
+extern STypeAttr D_800FDE04[];
+void func_800EFE84(Obj *obj);
+extern STypeAttr D_800FDE34[];
+extern SBoxAttr D_800FDE58[];
+extern volatile u8 D_8009C269;
+extern u16 D_800FDE70;
+extern s16 D_800FDE74;
+extern void **D_800FDE78;
+extern u8 D_8009C311;
+extern SBoxAttr D_800FDEB8[];
+extern u8 D_8009C149;
+extern u8 D_8009C14A;
+extern u8 D_8009C312;
+extern SBoxAttr D_800FDEF4[];
+extern u8 D_8009C16F;
+extern SBoxAttr D_800FDF64[];
+extern SBoxAttr D_800FDFA0[];
+void func_800F4334(Obj *obj);
+extern SBoxAttr D_800FDFF4[];
+extern u8 D_8009C1BE;
+extern STypeAttr D_800FE054[];
+extern u8 D_8009C141;
+extern Obj *D_8009E66C;
+extern u8 D_8009BCA6;
+
+/* Source file of the info2 overlay whose rodata starts at 0x800E7D44 (jtbl_800E7D44).
+ * The text boundary is provisional: the file starts after func_800F984C, at or
+ * before func_800FA758. */
+
+INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800FA758", func_800FA758);
+
+extern u8 D_8009C30F;
+extern u8 D_8009C310;
+extern u8 D_8009C312;
+
+/* Probably advances a pair of one-shot progress flags (1 -> 2) and picks the
+   next sub-state: 2 if C310 is set, 1 after bumping C30F, 3 after C312. */
+void func_800FABCC(Obj *obj) {
+    u8 next;
+
+    if (D_8009C310 == 1) {
+        next = 2;
+    } else if (D_8009C30F == 1) {
+        D_8009C30F++;
+        next = 1;
+    } else if (D_8009C312 == 1) {
+        D_8009C312++;
+        next = 3;
+    } else {
+        return;
+    }
+    obj->unk5 = next;
+    obj->unk6 = 0;
+}
+
+/* Progress step: three timed stages each bumping D_8009C310, then put the
+   player back to state 1 and reset. */
+void func_800FAC34(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        D_800A5398.unk4 = 4;
+        D_800A5398.unk5 = 0;
+        D_800A5398.unk6 = 0;
+        obj->unk8 = 0x1E;
+        obj->unk6++;
+        break;
+    case 1:
+        if (--obj->unk8 <= 0) {
+            u8 *p = &D_8009C310;
+            (*p)++;
+            obj->unk8 = 0x1E;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        if (--obj->unk8 <= 0) {
+            u8 *p = &D_8009C310;
+            (*p)++;
+            obj->unk6++;
+        }
+        break;
+    case 3: {
+        u8 *p = &D_8009C310;
+        D_800A5398.unk4 = 1;
+        D_800A5398.unk5 = 0;
+        D_800A5398.unk6 = 0;
+        (*p)++;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+    }
+}
+
+INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800FA758", func_800FAD6C);
+
+extern u8 D_8009C30F;
+extern u8 D_8009C310;
+extern u8 D_8009C312;
+void func_800FA758(Obj *obj);
+void func_800FAC34(Obj *obj);
+void func_800FAD6C(Obj *obj);
+
+static inline void dispatch_progress_step(Obj *obj) {
+    u8 next;
+
+    switch (obj->unk5) {
+    case 0:
+        if (D_8009C310 == 1) {
+            next = 2;
+        } else if (D_8009C30F == 1) {
+            D_8009C30F++;
+            next = 1;
+        } else if (D_8009C312 == 1) {
+            D_8009C312++;
+            next = 3;
+        } else {
+            break;
+        }
+        obj->unk5 = next;
+        obj->unk6 = 0;
+        break;
+    case 1:
+        func_800FA758(obj);
+        break;
+    case 2:
+        func_800FAC34(obj);
+        break;
+    case 3:
+        func_800FAD6C(obj);
+        break;
+    }
+}
+
+/* Sub-state dispatcher: 0 = pick the next step from progress flags (same as
+   func_800FABCC), 1-3 = run that step. */
+void func_800FAF5C(Obj *obj) {
+    dispatch_progress_step(obj);
+}
+
+/* Probably a menu-task step: set the task state byte to 3. */
+void func_800FB044(u8 *task) {
+    task[4] = 3;
+}
+
+void func_800FA3C4(Obj *obj);
+
+/* Initialize the progress task, dispatch its current step, or close it. */
+void func_800FB050(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_800FA3C4(obj);
+        obj->unk4++;
+        break;
+    case 1:
+        dispatch_progress_step(obj);
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
+
+INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800FA758", func_800FB1C0);
+
+INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800FA758", func_800FB468);
+
+extern Obj *D_8009E648;
+extern u8 D_8009C306;
+
+/* Run the dialogue, advance the progress counters, and restore player control. */
+void func_800FB844(Obj *obj) {
+    s32 phase = obj->unk6;
+    Obj *speaker = D_8009E648;
+
+    switch (phase) {
+    case 0: {
+        SPos pos;
+
+        pos = *(SPos *)&speaker->x;
+        speaker->unk90 = func_800307AC(2, 6, &pos);
+        func_800F2E2C(speaker, 8, 0);
+        obj->unk6 = 1;
+        D_800A539D = 2;
+        D_800A539E = 0;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        break;
+    }
+    case 1: {
+        Obj *text = speaker->unk90;
+
+        if (text->unk4 == 2) {
+            u8 *progress = &D_8009C113;
+
+            text->unk4 = 3;
+            (*progress)++;
+            obj->unk6 = 2;
+            func_8001E220(0x63, 0, 0);
+            D_8009C306++;
+        }
+        break;
+    }
+    case 2:
+        D_8009BCA7 = 0;
+        D_8009BCA6 = 0;
+        D_8009BCAA = 0;
+        D_800A5444 = 0;
+        D_800A539C = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+}
+
+INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800FA758", func_800FB9E4);
+
+extern s16 D_800FF788[7][2];
+
+/* Checks the player position against 7 small trigger points (sub-state 3,
+   remembering the index in unk24) and four fixed areas (sub-states 8-11). */
+void func_800FBFA8(Obj *obj) {
+    s32 i;
+    s16 *tbl;
+    s16 *xp;
+    s16 *yp;
+    s16 x, y;
+    u8 next;
+
+    i = 0;
+    tbl = &D_800FF788[0][0];
+    yp = tbl + 1;
+    xp = tbl;
+    x = D_800A53AA;
+    y = D_800A53AE;
+    for (; i < 7; yp += 2, i++, xp += 2) {
+        if (x >= *xp && y >= *yp && *xp + 2 >= x && *yp + 2 >= y) {
+            obj->unk5 = 3;
+            obj->unk6 = 0;
+            *(s16 *)&obj->unk24 = i;
+            break;
+        }
+    }
+    if (x >= 0x64 && x < 0x81 && y >= 0x1A4 && y < 0x1AD) {
+        obj->unk5 = 8;
+        obj->unk6 = 0;
+        return;
+    }
+    if (x >= 0x6E && x < 0x81 && y >= 0x15C && y < 0x163) {
+        next = 9;
+    } else if (x >= 0x118 && x < 0x129 && y >= 0x10C && y < 0x111) {
+        next = 0xB;
+    } else if (x >= 0x127 && x < 0x139 && y >= 0x196 && y < 0x19B) {
+        next = 0xA;
+    } else {
+        return;
+    }
+    obj->unk5 = next;
+    obj->unk6 = 0;
+}
+
+extern u8 D_8009C309;
+
+/* Walk the player upward for 84 frames, advancing progress on the first walk. */
+void func_800FC0E8(Obj *obj) {
+    s16 *py;
+    s32 next;
+
+    switch (obj->unk6) {
+    case 0:
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        D_800A53AA = 116;
+        D_800A53AE = 426;
+        D_800A53C6 = 2;
+        D_800A5399 = 0;
+        D_800A539C = 4;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        next = 2;
+        if (D_8009C309) {
+            next = 1;
+        }
+        obj->unk6 = next;
+        obj->unk8 = 84;
+        break;
+    case 1:
+        if (--obj->unk8 >= 0) {
+            s16 *y = &D_800A53AE;
+            (*y)--;
+            if (obj->unk8 >= 11) {
+                D_800A5399 = 0;
+            }
+        } else {
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_800A5399 = 1;
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    case 2:
+        if (--obj->unk8 >= 0) {
+            py = &D_800A53AE;
+            (*py)--;
+            if (obj->unk8 == 42) {
+                D_8009C309 = 1;
+            }
+            if (obj->unk8 >= 11) {
+                D_800A5399 = 0;
+            }
+        } else {
+            D_8009C309 = 2;
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_800A5399 = 1;
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
+
+/* Scripted player walk: 0 = lock the game, place the player at (0x74,
+   0x15A) and start an 84-frame timer; 1 = move the player down one pixel per
+   frame, then unlock and reset. */
+void func_800FC294(Obj *obj) {
+    s16 *py;
+
+    switch (obj->unk6) {
+    case 0:
+        D_8009BCA0.unk7 = 1;
+        D_8009BCA0.unkA = 1;
+        D_800A5398.x.h.i = 0x74;
+        D_800A5398.y.h.i = 0x15A;
+        D_800A5398.unk2E = 6;
+        D_800A5398.unk1 = 0;
+        D_800A5398.unk4 = 4;
+        D_800A5398.unk5 = 0;
+        D_800A5398.unk6 = 0;
+        obj->unk8 = 0x54;
+        obj->unk6++;
+        break;
+    case 1:
+        if (--obj->unk8 >= 0) {
+            py = &D_800A5398.y.h.i;
+            (*py)++;
+            if (obj->unk8 >= 0xB) {
+                D_800A5398.unk1 = 0;
+            }
+        } else {
+            D_8009BCA0.unk7 = 0;
+            D_8009BCA0.unkA = 0;
+            D_800A5398.unk1 = 1;
+            D_800A5398.unk4 = 1;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
+
+/* Scripted player walk (cf. func_800FC294): start at (0x12E, 0x197) and
+   walk up (and left every other frame down to x 0x120) for 145 frames. */
+void func_800FC3C0(Obj *obj) {
+    s16 t;
+
+    switch (obj->unk6) {
+    case 0:
+        D_8009BCA0.unk7 = 1;
+        D_8009BCA0.unkA = 1;
+        D_800A5398.x.h.i = 0x12E;
+        D_800A5398.y.h.i = 0x197;
+        D_800A5398.unk2E = 2;
+        D_800A5398.unk1 = 0;
+        D_800A5398.unk4 = 4;
+        D_800A5398.unk5 = 0;
+        D_800A5398.unk6 = 0;
+        obj->unk8 = 0x91;
+        obj->unk6++;
+        break;
+    case 1:
+        t = obj->unk8 - 1;
+        obj->unk8 = t;
+        if (t >= 0) {
+            if (t & 1) {
+                s16 *px = &D_800A5398.x.h.i;
+                if (*px >= 0x121) {
+                    *px = *px - 1;
+                }
+            }
+            {
+                s16 *py = &D_800A5398.y.h.i;
+                (*py)--;
+            }
+            if (obj->unk8 >= 0xB) {
+                D_800A5398.unk1 = 0;
+            }
+        } else {
+            D_8009BCA0.unk7 = 0;
+            D_8009BCA0.unkA = 0;
+            D_800A5398.unk1 = 1;
+            D_800A5398.unk4 = 1;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
+
+
+/* Move the player during the event and restore control when its timer expires. */
+void func_800FC524(Obj *obj) {
+    u8 unused[1]; /* Preserve the original eight-byte stack frame. */
+
+    switch (obj->unk6) {
+    case 0: {
+        u8 state;
+
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        D_800A53AA = 0x120;
+        D_800A53AE = 0x110;
+        D_800A53C6 = 6;
+        D_800A5399 = 0;
+        D_800A539C = 4;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        state = obj->unk6;
+        obj->unk8 = 0x91;
+        obj->unk6 = state + 1;
+        break;
+    }
+    case 1: {
+        s16 timer = --obj->unk8;
+
+        if (timer >= 0) {
+            if (timer & 1) {
+                s16 *x = &D_800A53AA;
+                s16 pos = *x;
+
+                if (pos < 0x12E) {
+                    *x = pos + 1;
+                }
+            }
+            {
+                s16 *y = &D_800A53AE;
+                ++*y;
+            }
+            if ((s16)obj->unk8 >= 11) {
+                D_800A5399 = 0;
+            }
+        } else {
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_800A5399 = 1;
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+    }
+}
+
+INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800FA758", func_800FC688);
+
+extern u8 D_8009C30E;
+extern u8 D_8009C313;
+void func_800FBFA8(Obj *obj);
+
+/* Picks the next sub-state (unk5) from the selector, progress flags and the
+   current stage/area. */
+void func_800FC8B0(Obj *obj) {
+    obj->unk6 = 0;
+    if (D_800A5403 == 4 && D_8009C113 == 0) {
+        obj->unk5++;
+    } else if (D_8009C306 == 1) {
+        obj->unk5 = 2;
+    } else {
+        func_800FBFA8(obj);
+    }
+    if (D_8009BCA0.unk8 == 1) {
+        if (D_800A5403 == 5 && D_8009BCA0.unk9 == 0x3D) {
+            obj->unk5 = 4;
+        }
+    } else {
+        u8 *p = &D_8009C175;
+        u8 c = *p;
+        if (c == 2) {
+            *p = c + 1;
+            obj->unk5 = 5;
+        }
+    }
+    {
+        u8 *p = &D_8009C30E;
+        u8 c = *p;
+        u8 next;
+        if (c == 1) {
+            *p = c + 1;
+            next = 7;
+        } else if (D_8009C313 == 1) {
+            D_8009C313 = 0;
+            next = 6;
+        } else {
+            return;
+        }
+        obj->unk5 = next;
+    }
+}
+
+/* Probably clears the task's sub-state bytes once byte 6 is zero. */
+void func_800FC9EC(u8 *task) {
+    if (task[6] == 0) {
+        task[5] = 0;
+        task[6] = 0;
+    }
+}
+
+/* Probably clears the task's sub-state bytes once byte 6 is zero. */
+void func_800FCA0C(u8 *task) {
+    if (task[6] == 0) {
+        task[5] = 0;
+        task[6] = 0;
+    }
+}
+
+/* Probably clears the task's sub-state bytes once byte 6 is zero. */
+void func_800FCA2C(u8 *task) {
+    if (task[6] == 0) {
+        task[5] = 0;
+        task[6] = 0;
+    }
+}
+
+/* Step dispatcher by unk5: 0 to 4 and 8 to 11 run their step function,
+   5 to 7 return to step 0 once unk6 is 0. */
+void func_800FCA4C(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        func_800FC8B0(obj);
+        break;
+    case 1:
+        func_800FB468(obj);
+        break;
+    case 2:
+        func_800FB844(obj);
+        break;
+    case 3:
+        func_800FB9E4(obj);
+        break;
+    case 4:
+        func_800FC688(obj);
+        break;
+    case 5:
+    case 6:
+    case 7:
+        if (obj->unk6 == 0) {
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    case 8:
+        func_800FC0E8(obj);
+        break;
+    case 9:
+        func_800FC294(obj);
+        break;
+    case 10:
+        func_800FC3C0(obj);
+        break;
+    case 11:
+        func_800FC524(obj);
+        break;
+    }
+}
+
+INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800FA758", func_800FCB34);
+
+typedef struct {
+    s16 id, character, base, animation;
+    s16 param[4];
+    s16 field10, field12, x, y, subtype, variant;
+} Info2Spawn;
+
+extern Info2Spawn *D_800FF8D8;
+
+/* Populate the object slots from the spawn list, retaining each entry's index. */
+void func_800FCCA4(Obj *parent) {
+    /* Keep the list across allocation calls and read the next ID before advancing i. */
+    register Info2Spawn *list __asm__("s3") = D_800FF8D8;
+    Info2Spawn *p;
+    Obj *obj;
+    s32 i, next;
+    register s32 id __asm__("v0");
+    s32 end;
+    s32 kind;
+
+    i = 0;
+    p = list;
+    if (p->id == 255) {
+        return;
+    }
+    end = 255;
+    kind = 0x30;
+    do {
+        obj = func_80018354();
+        next = i + 1;
+        if (obj) {
+            obj->unk0 = 1;
+            obj->unk2 = kind;
+            obj->unkA = 13;
+            obj->unk2E = p->base;
+            obj->unk3 = p->subtype;
+            obj->unkC = p->variant;
+            obj->unkE = p->id;
+            obj->x.h.i = p->x;
+            obj->y.h.i = p->y;
+            obj->z.h.i = 0;
+            obj->unkB4 = p->animation;
+            obj->unkB6 = p->character;
+            obj->unkB8 = p->field12;
+            obj->unkBA = p->field10;
+            obj->unk74 = p->param[0];
+            obj->unk76 = p->param[1];
+            obj->unk78 = p->param[2];
+            obj->unk7A = p->param[3];
+            D_8009E640[(s16)i] = obj;
+            obj->unk90 = parent;
+        }
+        p = &list[(s16)next];
+        id = p->id;
+        i = next;
+    } while (id != end);
+}
+
+/* Calls func_80022A50 while sub-state byte 5 is zero. */
+void func_800FCE30(u8 *task) {
+    if (task[5] == 0) {
+        func_80022A50();
+    }
+}
+
+/* Probably a menu-task step: set the task state byte to 3. */
+void func_800FCE60(u8 *task) {
+    task[4] = 3;
+}
+
+/* Object task: 0 = init (func_800FCCA4), 1 = animate while sub-state is 0,
+   2 = close, 3 = free (func_8001891C). */
+void func_800FCE6C(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_800FCCA4(obj);
+        obj->unk4++;
+        break;
+    case 1:
+        if (obj->unk5 == 0) {
+            func_80022A50(obj);
+        }
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
+
+INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800FA758", func_800FCF24);
+
+INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800FA758", func_800FD410);
+
+INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800FA758", func_800FD848);
+
+/* Probably a menu-task step: set the task state byte to 3. */
+void func_800FDB1C(u8 *task) {
+    task[4] = 3;
+}
+
+/* Menu task: 0 = init (func_800FCF24), 1 = update, 2 = close, 3 = free
+   (func_8001891C). */
+void func_800FDB28(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_800FCF24(obj);
+        obj->unk4++;
+        break;
+    case 1:
+        func_800FD848(obj);
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
