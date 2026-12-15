@@ -622,6 +622,7 @@ void func_800E8384(Obj *obj) {
     }
 }
 
+/* NONMATCHING notes: 55/189 words differ (draft kept by W3): it is info3 func_800E8EF8 plus an outer case 2, but the event switch compare tree lacks the case 18 node and the lower-bound check before case 7. */
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E84E8);
 
 /* Animate the upward movement and request the task transition after two timers. */
