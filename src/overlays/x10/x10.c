@@ -1413,8 +1413,6 @@ void func_8012E058(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012E064);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012E0A4);
-
 /* Keep the default halfword loads interleaved with the child stores. */
 extern volatile u16 D_8012E8B8, D_8012E8BA, D_8012E8BC, D_8012E8BE, D_8012E8C0, D_8012E8C2;
 
