@@ -6,6 +6,7 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_8011ED30` | Move the player and the linked sprite between endpoints, change their animations and release the event. |
 | `func_80135528` | Set up three area objects and store their pointers unless progress disables the event. |
 | `func_801350F4` | Run two vertical motion cycles, wait, then reverse direction. |
 | `func_8011F4B4` | Dispatch the paired event, then move left with a vertical oscillation. |
