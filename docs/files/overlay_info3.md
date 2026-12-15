@@ -32,7 +32,11 @@ event lock), func_800EDD58, func_800EDF64.
   object.
 - `func_800EDC18` still differs in 21 of 80 words. The coordinate
   comparison and the target writes are scheduled differently.
-- Rest (`func_800EA094`, `func_800EAAC8`, `func_800EAFA8`): not matched yet.
+- `func_800EA094` and `func_800EAAC8` are handwritten GTE code (splat marks
+  them handwritten); they stay as `INCLUDE_ASM`.
+- `func_800EAFA8` (draw-order sort of up to 64 objects) differs in 92 of 156
+  words: the list index and object pointers get different registers and the
+  stack address adds take their operands in the other order.
 
 ## Matching notes
 - Switch on {0,1} with case-tree `beq 1; slti 2; beqz; bnez` needs an empty

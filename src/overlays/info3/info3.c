@@ -1313,6 +1313,7 @@ INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EA094);
 
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EAAC8);
 
+/* NONMATCHING notes: 92/156 words differ: the selection sort matches in shape, but the list index and object pointers use different registers and the stack address adds take their operands in the other order. */
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EAFA8);
 
 extern u16 *D_1F800390;
