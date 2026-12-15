@@ -66,9 +66,96 @@ void func_80119878(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80118AA0", func_8011992C);
+/* Restore the saved position and clear both movement axes. */
+static inline void resetMotion(Obj *obj) {
+    obj->y.w = obj->unk34;
+    obj->unk40->w = obj->unk30;
+    obj->unk80 = 0;
+    obj->unk82 = 0;
+    obj->unk7C = 0;
+    obj->unk7E = 0;
+    obj->unk84 = 0;
+    obj->unk88 = 0;
+    obj->unk74 = 0;
+}
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80118AA0", func_80119A7C);
+extern void *D_8013D934[];
+
+/* Set the four corners of the strip joining this part to its parent. */
+static inline void initStrip(Obj *obj, s32 setAnimation) {
+    GteSVec *v = (GteSVec *)&obj->unkB4;
+    Obj *parent;
+    s16 dx, dy;
+
+    if (setAnimation) {
+        obj->unk24 = D_8013D934[0];
+    }
+    parent = obj->unk90;
+    dy = parent->y.h.i - obj->y.h.i;
+    dx = parent->unk40->h.i - obj->unk40->h.i;
+    if (D_1F8001C8 & 1) {
+        v[0].y = 0;
+        v[0].x = 0;
+        v[1].y = 0;
+        v[1].x = 0;
+        v[2].y = dy;
+        v[2].x = 0;
+        v[3].y = dy;
+        v[3].x = 0;
+        v[0].z = dx - obj->unk6C;
+        v[1].z = dx + obj->unk6E;
+        v[2].z = dx - obj->unk6C;
+        v[3].z = dx + obj->unk6E;
+    } else {
+        v[0].y = 0;
+        v[0].z = 0;
+        v[1].y = 0;
+        v[1].z = 0;
+        v[2].y = dy;
+        v[2].z = 0;
+        v[3].y = dy;
+        v[3].z = 0;
+        v[0].x = dx - obj->unk6C;
+        v[1].x = dx + obj->unk6E;
+        v[2].x = dx - obj->unk6C;
+        v[3].x = dx + obj->unk6E;
+    }
+}
+
+/* Restore the starting position and initialize the strip on the linked part. */
+void func_8011992C(Obj *obj) {
+    if (!obj->unk6) {
+        resetMotion(obj);
+        if (obj->unk3) {
+            initStrip(obj, 1);
+        }
+        obj->unk6++;
+    }
+}
+
+/* Oscillate around the saved x position and halve the swing at each full cycle. */
+s32 func_80119A7C(Obj *obj) {
+    /* Multiplication by -1 keeps both acceleration loads signed. */
+    obj->unk40->w = obj->unk30 + D_8007D988[(obj->unk84 >> 8) & 255] * (s8)obj->unkA6 * 16;
+    obj->unk84 += obj->unk80;
+    obj->unk80 += obj->unk7C;
+    if (obj->unk80 == obj->unk74) {
+        if (--obj->unk20 == -1) {
+            obj->unk74 = 0;
+            obj->unk80 = 0;
+            obj->unk7C = 0;
+            obj->unk84 = 0;
+            return 1;
+        }
+        obj->unk7C = obj->unk7C * -1;
+        obj->unk80 /= 2;
+        obj->unk74 /= 2;
+        obj->unk7C /= 2;
+    } else if (obj->unk80 == -obj->unk74) {
+        obj->unk7C = obj->unk7C * -1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80118AA0", func_80119BAC);
 
@@ -76,17 +163,178 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80118AA0", func_8011A24C);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80118AA0", func_8011A4B4);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80118AA0", func_8011A7E8);
+/* Move the far end of the strip as the parent moves. */
+static inline void updateStrip(Obj *obj) {
+    GteSVec *v = (GteSVec *)&obj->unkB4;
+    Obj *parent = obj->unk90;
+    s16 dy = parent->y.h.i - obj->y.h.i;
+    s16 dx = parent->unk40->h.i - obj->unk40->h.i;
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80118AA0", func_8011A974);
+    if (D_1F8001C8 & 1) {
+        v[2].y = dy;
+        v[3].y = dy;
+        v[2].z = dx - obj->unk6C;
+        v[3].z = dx + obj->unk6E;
+    } else {
+        v[2].y = dy;
+        v[3].y = dy;
+        v[2].x = dx - obj->unk6C;
+        v[3].x = dx + obj->unk6E;
+    }
+}
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80118AA0", func_8011AA9C);
+/* Initialize the strip once, then update its far end. */
+void func_8011A7E8(Obj *obj) {
+    u8 state = obj->unk6;
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80118AA0", func_8011ACA8);
+    switch (state) {
+    case 0:
+        obj->unk6 = state + 1;
+        initStrip(obj, 1);
+        break;
+    case 1:
+        updateStrip(obj);
+        break;
+    case 2:
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80118AA0", func_8011AE2C);
+/* Move through a vertical arc and return to the saved position. */
+void func_8011A974(Obj *obj) {
+    u8 state = obj->unk6;
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80118AA0", func_8011AFBC);
+    switch (state) {
+    case 0:
+        obj->unk6 = state + 1;
+        resetMotion(obj);
+        obj->unk82 = 512;
+        break;
+    case 1:
+        obj->unk88 += 4;
+        if (obj->unk88 & 128) {
+            obj->unk6++;
+        } else {
+            obj->y.w -= (D_8007DB88[obj->unk88 & 255] * obj->unk82) >> 4;
+        }
+        break;
+    case 2:
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        resetMotion(obj);
+        break;
+    }
+}
+
+/* Update the strip and select its animation from the current state. */
+void func_8011AA9C(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        *(s16 *)&obj->unkAC = 3;
+        obj->unk6++;
+        initStrip(obj, 0);
+        break;
+    case 1:
+        *(s16 *)&obj->unkAC = 3;
+        updateStrip(obj);
+        break;
+    case 2:
+        *(s16 *)&obj->unkAC = 0;
+        updateStrip(obj);
+        break;
+    }
+    obj->unk24 = D_8013D934[*(s16 *)&obj->unkAC];
+}
+
+/* Apply one cycle of vertical motion, stopping early on contact. */
+void func_8011ACA8(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        resetMotion(obj);
+        obj->unk82 = 512;
+        obj->unk7E = -128;
+        obj->unk20 = 0;
+        obj->unk6++;
+        break;
+    case 1:
+        if (obj->unk20 > 0) {
+            obj->unk6 = 2;
+            break;
+        }
+        obj->unk88 += 4;
+        if (!(obj->unk88 & 255)) {
+            obj->unk82 += obj->unk7E;
+            obj->y.w = obj->unk34;
+            obj->unk20++;
+        }
+        obj->y.w += (D_8007DB88[obj->unk88 & 255] * obj->unk82) >> 4;
+        if (obj->unk6A == 1) {
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        resetMotion(obj);
+        obj->unk20 = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+}
+
+/* Clear the animation index when starting this strip. */
+void func_8011AE2C(Obj *obj) {
+    u8 state = obj->unk6;
+
+    switch (state) {
+    case 0:
+        obj->unk6 = state + 1;
+        *(s16 *)&obj->unkAC = 0;
+        initStrip(obj, 1);
+        break;
+    case 1:
+        updateStrip(obj);
+        break;
+    case 2:
+        break;
+    }
+}
+
+/* Rotate the linked pair near the camera and reset once both parts leave view. */
+void func_8011AFBC(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        switch (D_8009BCCA) {
+        case 0:
+        case 1:
+            obj->unk6++;
+            break;
+        case 2:
+            obj->unk88 = 2048;
+            obj->unk6 = 4;
+            break;
+        }
+        break;
+    case 1:
+        if (D_1F80016E >= -320 && (u32)((u16)D_1F80016A - 2851) < 149) {
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        obj->unk88 = (obj->unk88 + 8) & 0xFFF;
+        if (obj->unk88 >= 1536) {
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        if (!obj->unk1 && !obj->unk94->unk1) {
+            obj->unk88 = 0;
+            obj->unk6 = 1;
+        }
+        break;
+    case 4:
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80118AA0", func_8011B0D4);
 
@@ -190,7 +438,39 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80118AA0", func_8011C820);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80118AA0", func_8011CA8C);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80118AA0", func_8011CDD8);
+/* Initialize the bounds and scale the original facing value into the motion field. */
+static inline void initWideObject(Obj *obj, s32 width, s32 byteFacing) {
+    obj->unk6C = 118;
+    obj->unk6E = width;
+    obj->unk70 = 4;
+    obj->unk72 = 8;
+    obj->unkA = 17;
+    obj->unk84 = 0;
+    obj->unk88 = 0;
+    obj->unk8C = 0;
+    if (byteFacing) {
+        obj->unk7A = 0;
+    }
+    obj->unk80 = 0;
+    obj->unk82 = 0;
+    obj->unk7C = 0;
+    obj->unk38 = (byteFacing ? (s8)obj->unk2E : obj->unk2E) * 4096;
+    obj->unk2E = 2;
+    obj->unk69 = 0;
+    obj->unk4++;
+}
+
+/* The wider variant uses only the signed low byte of the initial facing. */
+void func_8011CDD8(Obj *obj) {
+    switch (obj->unk3) {
+    case 0:
+        initWideObject(obj, 238, 1);
+        break;
+    case 1:
+        initWideObject(obj, 236, 0);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80118AA0", func_8011CEAC);
 
