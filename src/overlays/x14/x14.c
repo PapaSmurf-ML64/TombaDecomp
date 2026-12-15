@@ -232,7 +232,6 @@ INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80116778);
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_801167E0);
 
 extern void *D_80129340;
-extern u32 D_1F8002D4[];
 extern u8 D_8009BCDD;
 void func_8004FB54(s32);
 

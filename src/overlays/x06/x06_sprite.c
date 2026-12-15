@@ -313,7 +313,6 @@ void func_8011AF78(void) {
     }
 }
 
-extern u32 D_1F8002D4[];
 void func_8011B084(u8 *, s16, s16);
 void func_8011B7F0(u8 *, s16, s16);
 void func_8011BF5C(u8 *, s32, s16, s16);

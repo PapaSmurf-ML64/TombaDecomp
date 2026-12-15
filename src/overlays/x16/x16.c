@@ -99,7 +99,6 @@ void func_801152D8(Obj *obj) {
     }
 }
 
-extern u32 D_1F8002D4[];
 extern void *D_8011A7A8[], *D_8011A7B8[], *D_8011A7C4[];
 
 /* Set up the subtype animation and draw it relative to the camera. */

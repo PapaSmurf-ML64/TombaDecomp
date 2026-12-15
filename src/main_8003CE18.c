@@ -1301,12 +1301,10 @@ void func_8003F78C(u8 *o) {
     }
 }
 
-extern u8 D_8009C263;
 extern u8 D_8009C616;
 extern void func_80126760(u8);
 extern void func_800E98A4(u8 *, s32, s32, s32);
 
-extern u32 D_1F8002D4;
 
 typedef struct {
     s32 x, y, z;
@@ -1328,7 +1326,7 @@ void func_8003F9A4(u8 *obj) {
         F_S16(obj, 0x70) = 0x10;
         F_S16(obj, 0x72) = 0x20;
         F_U8(obj, 4)++;
-        F_S32(obj, 0x3C) = D_1F8002D4;
+        F_S32(obj, 0x3C) = D_1F8002D4[0];
         if (D_8009BCC8 == 0) {
             F_S16(obj, 0x1E) = width;
             F_PTR(obj, 0x24) = (u8 *)D_8013A44C;

@@ -147,7 +147,6 @@ void func_80118534(s32 x, s32 y, s32 z) {
     }
 }
 
-extern u32 D_1F8002D4[];
 extern void *D_8013D9FC[];
 
 /* Initialize the scaled sprite and advance when its animation finishes. */

@@ -21,13 +21,6 @@ typedef struct SpawnDesc {
     u8 quiet;   /* 0x5: nonzero = no spawn sound */
 } SpawnDesc;
 
-extern void func_80041754(u8, u8, s32);
-extern void func_80041790(u8, u8, s32);
-extern void func_800417CC(u8, u8, s32, s16, s16);
-extern void func_80041820(u8, u8, s32, s16, s16);
-extern void func_80041874(u8, u8, s32, s16, s16);
-extern void func_800418C8(u8, u8, s32);
-extern void func_80041904(u8, u8, s32);
 extern void func_80123188(s32, u8, s16, s16);
 
 /* Spawn an object described by d unless id d->id already exists; optionally

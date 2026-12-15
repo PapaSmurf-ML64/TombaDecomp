@@ -7,7 +7,6 @@ extern u8 *D_8009C974; /* current script bytecode */
 typedef struct { s16 vx, vy, vz, pad; } AgentC_SVECTOR;
 extern s32 RotTransPers(AgentC_SVECTOR *, s32 *, s32 *, s32 *);
 extern u8 *D_1F800354;
-extern void func_80017498(void *, s32, s32, s32, s32);
 #define DECOMP_BUF ((void *)0x801FBE00) /* fixed scratch buffer for unpacked data, no symbol in the original */
 #define TEXLOAD_BUF ((void *)0x801FB000) /* fixed staging buffer for texture/CLUT loads, no symbol in the original */
 extern void func_80036F98(u8 *);
@@ -845,7 +844,6 @@ void func_8003A614(u8 *arc, s32 idx, u8 *dst, s32 tag) {
 INCLUDE_ASM("asm/nonmatchings/main_80033964", func_8003A8A8);
 
 extern u8 *D_1F800348;
-extern u8 *D_1F800350;
 
 /* Probably loads a character portrait: for obj->unk2 == 0 (big, archive
    D_1F800348) or 1..3 (small, D_1F800350) unpack entry *obj->unk24 to

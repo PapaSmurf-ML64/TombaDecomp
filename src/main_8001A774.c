@@ -860,7 +860,7 @@ void func_8001F5D0(MovieBuffer *b, s16 x, s16 y, s16 z, s32 w)
 void StSetRing(void *buffer, s32 size);
 void StSetStream(s32 mode, s32 start, s32 end, void (*before)(void), void (*after)(void));
 s32 CdRead2(s32 mode);
-extern u8 D_80077754[], D_800D7188[];
+extern u8 D_80077754[];
 
 /* Configure the movie decoder and start reading from the supplied disc location. */
 void func_8001F634(void *location) {

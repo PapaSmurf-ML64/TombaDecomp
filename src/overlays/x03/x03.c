@@ -23,7 +23,6 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_801178B8);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80117C4C);
 
-extern u32 D_1F8002D4;
 extern void *D_80138254[];
 
 /* Select the sprite animation by subtype and progress, then update or release it. */
@@ -41,7 +40,7 @@ void func_80118044(Obj *obj) {
         subtype = obj->unk3;
         obj->unkD = 0;
         ((volatile Obj *)obj)->unk4 = state + 1;
-        obj->unk3C = D_1F8002D4;
+        obj->unk3C = D_1F8002D4[0];
         obj->unk24 = D_80138254[subtype];
         func_800229FC(obj);
         break;
@@ -99,7 +98,6 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80118720);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80118A48);
 
-extern volatile u32 D_1F8002D4;
 extern void *D_8013828C[];
 
 /* Set up and update the sprite while its event flag allows it. */
@@ -118,7 +116,7 @@ void func_80118B88(Obj *obj) {
             obj->unk1E = 14;
             obj->unkD = 0x81;
             obj->unk8 = 0x7C0E;
-            model = D_1F8002D4;
+            model = D_1F8002D4[0];
             animation = D_8013828C[0];
             obj->unk3C = model;
             obj->unk24 = animation;
@@ -916,7 +914,7 @@ void func_80124514(Obj *obj) {
         sprite->unk6E = 16;
         sprite->unk70 = 8;
         sprite->unk72 = 16;
-        *(u32 *)((u8 *)obj + 0x3C) = D_1F8002D4;
+        *(u32 *)((u8 *)obj + 0x3C) = D_1F8002D4[0];
         func_800229FC(obj);
         break;
     }
