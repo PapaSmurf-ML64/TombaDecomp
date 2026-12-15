@@ -33,6 +33,9 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 | `func_80127414` | Clear the scratch counter on a successful object-pair check. |
 | `func_8012ECA0` | Run the object update. |
 | `func_80135E64` | Advance the object animation. |
+| `func_801381B4` | Begin with animation 16, turn twice, accelerate horizontally and rise. |
+| `func_801384AC` | Run the same sequence starting with animation 13. |
+| `func_801387A4` | Alternate frames, wait for the event flag and run the sequence selected by the object variant. |
 | `func_80139404` | Set the object state to 3. |
 | `func_801397DC` | Set the object state to 3. |
 | `func_8013A670` | Set the object state to 3. |
