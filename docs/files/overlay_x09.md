@@ -28,6 +28,7 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_80127C00` | Spin a rising sprite while its sideways speed falls to zero, then expire it. | matched |
 | `func_80128C5C` | Start an area event and move the player along the X and Z axes. | matched |
 | `func_8011A1E4` | Map subtype 1, 2 or 5–9 to a child offset and call `func_8011A268`. | matched |
+| `func_8011A36C` | Place the object at the player's per-frame offset and angle; release it on listed events or when `D_8009C360` is clear. | matched |
 | `func_8011A6F8` | Copy the player position and set up velocity over 20 ticks. Division scheduling and stack frame still differ. | asm |
 | `func_8011AA0C` | Initialize a subtype sprite, run its state handlers and clear the event flag on release. | matched |
 | `func_8011AC30` | Animate a rotating sprite or place it on a circle around its parent. | matched |

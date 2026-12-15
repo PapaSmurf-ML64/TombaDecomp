@@ -53,11 +53,103 @@ Obj *func_8011A268(Obj *parent, s32 index) {
     return child;
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_spawn", func_8011A36C);
+extern s8 D_80012014[];
+extern u8 D_80011FBC[][4];
+extern void *D_8012D3D0;
 
-/* NONMATCHING: division scheduling and stack frame differ, 36/88 words. */
+/* Byte angle facing away from the player's angle a by o. The inline
+   parameter and s16 temporaries give the original's byte and halfword
+   sign extensions. */
+static inline u8 x09_Back(u32 a, s8 o) {
+    s16 t = a + 0x80 - o;
+
+    return t;
+}
+
+/* Byte angle o past the player's angle a. */
+static inline u8 x09_Fwd(s8 o, u32 a) {
+    s16 t = o + a;
+
+    return t;
+}
+
+/* Attach to the player at the offset of its current animation frame; release on the listed events. */
+void func_8011A36C(Obj *obj) {
+    u8 *entry;
+    s16 angle; /* Also counts the matching events in substate 0. */
+    s16 dx;
+
+    obj->unk1 = D_800A5398.unk1;
+    switch (obj->unk6) {
+    case 0:
+        angle = 0;
+        if (D_8009BCA8) {
+            switch (D_8009BCA9) {
+            case 5:
+            case 7:
+            case 0xE:
+            case 0x7C:
+            case 0x97:
+            case 0x98:
+                angle++;
+                break;
+            }
+        }
+        if (angle) {
+            obj->unk4 = 3;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        entry = D_80011FBC[D_80012014[*(u16 *)D_800A5398.unk24]];
+        if (D_8009C360 == 0) {
+            obj->unk4 = 3;
+            break;
+        }
+        obj->unk24 = D_8012D3D0;
+        if (obj->unk2E & 1) {
+            angle = x09_Back(D_800A5398.unk8C, entry[2]);
+        } else {
+            angle = x09_Fwd(entry[2], D_800A5398.unk8C);
+        }
+        dx = func_8002296C(angle, (s8)entry[3]);
+        angle = func_8002293C(angle, (s8)entry[3]);
+        obj->unk1 = D_800A5398.unk1;
+        obj->unk2E = D_800A5398.unk2E & 1;
+        obj->unk40->h.i = D_800A5398.unk40->h.i + dx;
+        obj->y.h.i = D_800A5398.y.h.i + angle;
+        obj->unk44->h.i = D_800A5398.unk44->h.i;
+        obj->unk8C = D_800A5398.unk8C;
+        obj->unkF = D_800A5398.unkF + entry[1];
+        obj->unk1C |= 0x80;
+        func_800229FC(obj);
+        break;
+    case 1:
+        entry = D_80011FBC[D_80012014[*(u16 *)D_800A5398.unk24]];
+        if (obj->unk2E & 1) {
+            angle = x09_Back(D_800A5398.unk8C, entry[2]);
+        } else {
+            angle = x09_Fwd(entry[2], D_800A5398.unk8C);
+        }
+        obj->unk40->h.i = D_800A5398.unk40->h.i + func_8002296C(angle, (s8)entry[3]);
+        obj->y.h.i = D_800A5398.y.h.i + func_8002293C(angle, (s8)entry[3]);
+        obj->unk44->h.i = D_800A5398.unk44->h.i;
+        obj->unk8C = D_800A5398.unk8C;
+        obj->unkF = D_800A5398.unkF + entry[1];
+        func_8001FFE8(9);
+        obj->unk4 = 3;
+        func_80029944(12, 1);
+        func_80029788(13, 1, 1);
+        func_8001E31C(0x28, 1);
+        obj->unk6 = 3;
+        break;
+    }
+}
+
+
+/* NONMATCHING notes: the original reloads unk20 after storing 20 and divides the second value by 20 in a register; a 16-byte unused local gives the frame; 58/88 words differ. */
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_spawn", func_8011A6F8);
 
+/* NONMATCHING notes: dispatches to func_8011A36C or an inlined copy of func_8011A6F8, so it waits for func_8011A6F8. */
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_spawn", func_8011A858);
 
 extern u16 D_8012A584[], D_8012A586[], D_8012A588[], D_8012A58A[], D_8012A58C[];
