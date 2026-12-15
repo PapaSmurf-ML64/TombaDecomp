@@ -562,7 +562,88 @@ void func_8004DC34(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004DD14);
+void func_8004A300(Obj *);
+void func_8004DFA0(Obj *);
+void func_8004E244(Obj *);
+void func_800EBA58(Obj *);
+void func_800EA3A4(Obj *);
+void func_8011DA28(Obj *);
+void func_80116308(Obj *);
+
+/* Replay the saved queue or save and drain the current one. */
+void func_8004DD14(void) {
+    s32 count;
+    void **queue;
+    Obj *obj;
+
+    if (D_1F8001C6) {
+        count = D_1F80025A;
+        queue = D_1F800270;
+        while (count) {
+            obj = *queue++;
+            count--;
+            switch (obj->unkA) {
+            case 0:
+                func_8004A300(obj);
+                break;
+            case 1:
+                func_8004DFA0(obj);
+                break;
+            case 2:
+                func_8004E244(obj);
+                break;
+            case 3:
+                if (D_800A539A & 2) {
+                    func_800EBA58(obj);
+                } else {
+                    func_800EA3A4(obj);
+                }
+                break;
+            case 4:
+                if (D_8009BCA0.unk28 == 4) {
+                    func_8011DA28(obj);
+                }
+                if (D_8009BCA0.unk28 == 12) {
+                    func_80116308(obj);
+                }
+                break;
+            }
+        }
+    } else {
+        D_1F80025A = D_1F800240;
+        D_1F800270 = D_1F80022C;
+        while (D_1F800240) {
+            obj = *D_1F80022C++;
+            D_1F800240--;
+            switch (obj->unkA) {
+            case 0:
+                func_8004A300(obj);
+                break;
+            case 1:
+                func_8004DFA0(obj);
+                break;
+            case 2:
+                func_8004E244(obj);
+                break;
+            case 3:
+                if (D_800A539A & 2) {
+                    func_800EBA58(obj);
+                } else {
+                    func_800EA3A4(obj);
+                }
+                break;
+            case 4:
+                if (D_8009BCA0.unk28 == 4) {
+                    func_8011DA28(obj);
+                }
+                if (D_8009BCA0.unk28 == 12) {
+                    func_80116308(obj);
+                }
+                break;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004DFA0);
 
@@ -1774,7 +1855,86 @@ void func_80055A44(u8 *obj) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80055BA0);
+extern s16 D_80114670[][4];
+void func_8011D858(void);
+void func_80057044(void);
+void func_80056E00(void);
+void func_80057188(void);
+void func_80054D60(Obj *);
+void func_80125AB4(Obj *);
+void func_80053F08(void);
+void func_80053DA0(void);
+void func_80054618(void);
+void func_800574BC(void);
+
+/* Select player state 5/2/3 when Y exceeds the camera threshold. */
+static inline void check_player_height(Obj *player) {
+    if (!D_1F8001A4 && D_1F8001D4->unk4C == 1 && D_8009C618 != 3 &&
+        player->y.h.i > D_800A38EA + 152) {
+        player->unk0 = 5;
+        player->unk4 = 2;
+        player->unk5 = 3;
+        player->unk6 = 0;
+    }
+}
+
+/* Load the player's frame bounds and run the object contact passes. */
+void func_80055BA0(void) {
+    Obj *player;
+    s16 *bounds;
+
+    if (D_1F8001A5) {
+        return;
+    }
+    if (*(s32 *)&D_8009BCC8 == 6) {
+        func_8011D858();
+        return;
+    }
+    bounds = D_80114670[D_800A53BC[1]];
+    D_800A5404 = *bounds++;
+    D_800A5406 = *bounds++;
+    D_800A5408 = *bounds++;
+    D_800A540A = *bounds++;
+    func_80057044();
+    func_80056E00();
+    func_80057188();
+    player = &D_800A5398;
+    switch (player->unk0) {
+    case 0:
+        break;
+    case 1:
+    case 2:
+    case 3:
+    case 7:
+        switch (player->unk9E) {
+        case 0:
+        case 5:
+        case 6:
+            func_80054D60(player);
+            break;
+        }
+        func_80055A44((u8 *)player);
+        if (!(D_8009BCAA | D_8009BCA7)) {
+            func_8005548C(player);
+            check_player_height(player);
+        }
+        break;
+    case 4:
+    case 6:
+        func_80055A44((u8 *)player);
+        if (!(D_8009BCAA | D_8009BCA7)) {
+            check_player_height(player);
+        }
+        break;
+    }
+    if (!(D_8009BCAA | D_8009BCA7) && !D_8009BCC8 && D_8009BCCA == 2) {
+        func_80125AB4(player);
+    }
+    func_80053F08();
+    func_80053DA0();
+    func_80054618();
+    func_800574BC();
+}
 
 /* Bounding-box overlap test between two objects (Y within +-45 via 0x44->+2, X via 0x40->+2 and half-widths 0x6C/0x6E, Z via 0x16 and 0x70/0x72). Returns 1 on overlap. */
 s32 func_80055E0C(u8 *a, u8 *b) {
@@ -1887,26 +2047,32 @@ void func_80056BBC(u8 *a, u8 *b) {
     }
 }
 
-/* Dispatch to a stage-overlay routine depending on D_8009BCC8 (probably current stage/area id). */
-void func_80056C84(void) {
+void func_80125FE8(Obj *, Obj *);
+void func_8011F67C(Obj *, Obj *);
+
+/* Forward the pair to the stage-specific contact handler. */
+inline void func_80056C84(Obj *a, Obj *b) {
     switch (D_8009BCC8) {
     case 0:
-        func_80125FE8();
+        func_80125FE8(a, b);
         break;
     case 3:
-        func_8011F67C();
+        func_8011F67C(a, b);
         break;
     }
 }
 
-/* Dispatch to a stage-overlay routine depending on D_8009BCC8 (probably current stage/area id). */
-void func_80056CD4(void) {
+void func_80126048(Obj *, Obj *);
+void func_8011F6DC(Obj *, Obj *);
+
+/* Forward the pair to the stage-specific contact handler. */
+inline void func_80056CD4(Obj *a, Obj *b) {
     switch (D_8009BCC8) {
     case 0:
-        func_80126048();
+        func_80126048(a, b);
         break;
     case 3:
-        func_8011F6DC();
+        func_8011F6DC(a, b);
         break;
     }
 }
@@ -2037,9 +2203,201 @@ void func_80057044(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80057188);
+extern u8 D_8007EDFC[];
+void func_80056970(Obj *, Obj *);
+void func_80125E94(Obj *, Obj *);
+void func_80125FA4(Obj *, Obj *);
+void func_801260C0(Obj *, Obj *);
+void func_8012608C(Obj *, Obj *);
+void func_80127414(Obj *, Obj *);
+void func_80127314(Obj *, Obj *);
+void func_801209E4(Obj *, Obj *);
+void func_8012738C(Obj *, Obj *);
+void func_80126BC4(Obj *, Obj *);
+void func_801203D4(Obj *, Obj *);
+void func_8011ED24(Obj *, Obj *);
+void func_8011F720(Obj *, Obj *);
+void func_8011C840(Obj *, Obj *);
+void func_80120CB4(Obj *, Obj *);
+void func_80120D60(Obj *, Obj *);
+void func_8011ED98(u8 *, u8 *);
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_800574BC);
+/* Dispatch eligible source objects to active contact targets. */
+void func_80057188(void) {
+    s16 count = D_1F800246;
+    Obj **outer = (Obj **)D_1F80021C;
+    Obj **inner;
+    Obj *a, *b;
+
+    if (!D_1F80024C) {
+        return;
+    }
+    while (count) {
+        a = *outer++;
+        count--;
+        if (a->unk0 == 2 || !D_8007EDFC[a->unk2]) {
+            continue;
+        }
+        inner = (Obj **)D_1F800224;
+        D_1F80019E = D_1F80024C;
+        while (D_1F80019E) {
+            b = *inner++;
+            D_1F80019E--;
+            if (!(b->unk0 & 1)) {
+                continue;
+            }
+            switch (b->unk2) {
+            case 0:
+                func_80056970(a, b);
+                break;
+            case 1:
+                func_80125E94(a, b);
+                break;
+            case 2:
+                func_80125FA4(a, b);
+                break;
+            case 4:
+                func_80056C84(a, b);
+                break;
+            case 6:
+                func_801260C0(a, b);
+                break;
+            case 0xA:
+                func_8012608C(a, b);
+                break;
+            case 0xF:
+                func_80127414(a, b);
+                break;
+            case 0x14:
+                func_80127314(a, b);
+                break;
+            case 0x1C:
+                func_801209E4(a, b);
+                break;
+            case 0x20:
+                if ((a->unk2 == 0x22 || a->unk2 == 0x2C) &&
+                    (u16)(a->unk44->h.i - b->unk44->h.i + 45) <= 90 &&
+                    (u16)(a->unk40->h.i - b->unk40->h.i + b->unk6C) <= b->unk6E &&
+                    (u16)(a->y.h.i - b->y.h.i + b->unk70) <= b->unk72) {
+                    a->unk0 = 2;
+                    a->unk4 = 2;
+                    a->unk5 = 0;
+                    a->unk6 = 0;
+                    b->unk6++;
+                }
+                break;
+            case 0x21:
+                func_8012738C(a, b);
+                break;
+            case 0x23:
+                func_80126BC4(a, b);
+                break;
+            case 0x28:
+                func_801203D4(a, b);
+                break;
+            case 0x1F:
+                func_8011ED24(a, b);
+                break;
+            case 0x22:
+                func_8011F720(a, b);
+                break;
+            case 0x42:
+            case 0x43:
+                func_8011C840(a, b);
+                break;
+            case 0x34:
+                func_80120CB4(a, b);
+                break;
+            case 0x33:
+                func_80120D60(a, b);
+                break;
+            case 0x1E:
+                func_8011ED98((u8 *)a, (u8 *)b);
+                break;
+            }
+        }
+    }
+}
+
+/* Test active objects in the second queue against the contact targets. */
+void func_800574BC(void) {
+    s16 count = D_1F800248;
+    Obj **outer = (Obj **)D_1F800228;
+    Obj **inner;
+    Obj *a, *b;
+
+    if (!D_1F80024C) {
+        return;
+    }
+    while (count) {
+        a = *outer++;
+        count--;
+        if (!(a->unk0 & 1)) {
+            continue;
+        }
+        inner = (Obj **)D_1F800224;
+        D_1F80019E = D_1F80024C;
+        while (D_1F80019E) {
+            b = *inner++;
+            D_1F80019E--;
+            if (!(b->unk0 & 1)) {
+                continue;
+            }
+            switch (b->unk2) {
+            case 0:
+                func_80056970(a, b);
+                break;
+            case 1:
+                func_80125E94(a, b);
+                break;
+            case 2:
+                func_80125FA4(a, b);
+                break;
+            case 4:
+                func_80056CD4(a, b);
+                break;
+            case 6:
+                func_801260C0(a, b);
+                break;
+            case 0xF:
+                func_80127414(a, b);
+                break;
+            case 0x14:
+                func_80127314(a, b);
+                break;
+            case 0x1C:
+                func_801209E4(a, b);
+                break;
+            case 0x23:
+                func_80126BC4(a, b);
+                break;
+            case 0x28:
+                func_801203D4(a, b);
+                break;
+            case 0x1F:
+                func_8011ED24(a, b);
+                break;
+            case 0x22:
+                func_8011F720(a, b);
+                break;
+            case 0x1B:
+                if (obj_overlap_56D24((u8 *)a, (u8 *)b)) {
+                    b->unk68 = 1;
+                }
+                break;
+            case 0x34:
+                func_80120CB4(a, b);
+                break;
+            case 0x33:
+                func_80120D60(a, b);
+                break;
+            case 0x1E:
+                func_8011ED98((u8 *)a, (u8 *)b);
+                break;
+            }
+        }
+    }
+}
 
 /* Dispatch to a stage-overlay routine depending on D_8009BCC8 (probably current stage/area id). */
 void func_800577F4(void) {
