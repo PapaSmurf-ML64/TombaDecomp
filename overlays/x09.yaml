@@ -46,9 +46,18 @@ segments:
   - name: x09
     type: code
     align: 4
-    start: 0x2E240
-    vram: 0x801155C8
+    start: 0x2DE70
+    vram: 0x801151F8
     subsegments:
+      - [0x2DE70, .rodata, x09]
+      - [0x2DF04, .rodata, x09_sprite]
+      - [0x2DF20, .rodata, x09_spawn]
+      - [0x2DF44, .rodata, x09_event]
+      - [0x2E0A0, .rodata, x09_motion]
       - [0x2E240, c, x09]
+      - [0x318A4, c, x09_sprite]
+      - [0x32E5C, c, x09_spawn]
+      - [0x33AD4, c, x09_event]
+      - [0x3D128, c, x09_motion]
       - [0x42774, data, tail]
   - [0x49238]

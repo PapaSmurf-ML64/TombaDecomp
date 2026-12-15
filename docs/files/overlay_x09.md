@@ -1,6 +1,6 @@
 # Overlay `x09`
 
-Area overlay. Its own code is in `src/overlays/x09/x09.c`. The area overlays also compile [shared area code](overlay_common.md).
+Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables by their alignment in the original overlay. `x09.c`, `x09_sprite.c`, `x09_spawn.c`, `x09_event.c` and `x09_motion.c` hold 4, 1, 1, 13 and 12 tables respectively. The area overlays also compile [shared area code](overlay_common.md).
 
 | Function | What it does | Status |
 |---|---|---|
