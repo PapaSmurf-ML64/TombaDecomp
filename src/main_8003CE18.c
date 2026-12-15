@@ -2,7 +2,7 @@
 #include "agentC_script.h"
 #include "agentC_obj.h"
 
-extern u8 D_800A5401, D_8009C619, D_800A547A;
+extern u8 D_800A5401, D_800A547A;
 /* game state block at 0x8009BCA0 (stores must go through the struct so
    GCC's alias analysis orders them like the original) */
 extern void func_800EF5B0(void);

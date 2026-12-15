@@ -99,7 +99,6 @@ void func_80116B48(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80116C00);
 
-extern u8 D_8009C619;
 
 /* Play the requested sound pair and move vertically until the timer expires. */
 void func_80116C7C(Obj *obj) {

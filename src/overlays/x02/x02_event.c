@@ -79,7 +79,6 @@ void func_801187FC(Obj *obj) {
     }
 }
 
-extern u32 D_8009BCF4;
 extern u8 D_8009C34C;
 extern void func_80041754(s16, s16, s32);
 

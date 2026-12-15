@@ -75,6 +75,8 @@ segments:
       - [0x42A0, .rodata, main_8003FC18]
       - [0x4304, .rodata, main_8004117C]
       - [0x548C, rodata]
+      - [0x55D4, .rodata, main_80057C74]
+      - [0x59E0, rodata]
       # GEN-TEXT-BEGIN
       - [0x6BB0, c, main_800163B0]
       - [0x7200, asm, psyq/libgs/gs_013]

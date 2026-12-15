@@ -1573,7 +1573,6 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801042D8);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801049E4);
 
-extern u8 D_8009C619;
 
 /* Probably: reset; if the current object is type 0x1C pick state 0x2A/0x2B by D_8009C619 and set 0xAB bit 7. */
 void func_80104D84(Obj *o) {
