@@ -56,7 +56,28 @@ void func_801167B4(Obj *obj) {
     RotMatrix(&rotation, matrix);
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80116814);
+/* Rotate the local offset by the parent's matrix and record the X and Y movement. */
+void func_80116814(Obj *obj) {
+    GteMatrix unused; /* Preserve the stack slot before the local vector. */
+    GteSVec offset;
+    Obj *parent = obj->unk90;
+    GteMatrix *matrix = (GteMatrix *)obj->pad48;
+
+    obj->x.h.i = matrix->t[0];
+    obj->y.h.i = matrix->t[1];
+    obj->z.h.i = matrix->t[2];
+    func_80024AEC(matrix);
+    offset.x = obj->unk30 >> 16;
+    offset.y = obj->unk34 >> 16;
+    offset.z = obj->unk38 >> 16;
+    SetRotMatrix(parent->pad48);
+    ApplyRotMatrix(&offset, matrix->t);
+    matrix->t[0] += parent->x.h.i;
+    matrix->t[1] += parent->y.h.i;
+    matrix->t[2] += parent->z.h.i;
+    obj->unk7C = matrix->t[0] - obj->x.h.i;
+    obj->unk7E = matrix->t[1] - obj->y.h.i;
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_801168EC);
 
@@ -141,17 +162,238 @@ void func_80117C60(void) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80117CC0);
+extern s16 D_80129E08[][8];
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80117DD0);
+/* Copy four coordinate pairs for the current frame and clear the third components. */
+void func_80117CC0(Obj *obj) {
+    s16 *coords = (s16 *)&obj->unkB4;
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80117F48);
+    coords[0] = D_80129E08[*(u16 *)obj->unk24][0];
+    coords[1] = D_80129E08[*(u16 *)obj->unk24][1];
+    coords[2] = 0;
+    coords[4] = D_80129E08[*(u16 *)obj->unk24][2];
+    coords[5] = D_80129E08[*(u16 *)obj->unk24][3];
+    coords[6] = 0;
+    coords[8] = D_80129E08[*(u16 *)obj->unk24][4];
+    coords[9] = D_80129E08[*(u16 *)obj->unk24][5];
+    coords[10] = 0;
+    coords[12] = D_80129E08[*(u16 *)obj->unk24][6];
+    coords[13] = D_80129E08[*(u16 *)obj->unk24][7];
+    coords[14] = 0;
+}
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80118150);
+extern void *D_8012DD68[];
+
+/* Copy the parent's position, link the child and reset its transform. */
+static inline void attachChild(Obj *obj, Obj *child, s16 flags) {
+    child->unk0 = 1;
+    child->unk1D = obj->unk1D;
+    child->unk1C = obj->unk1C;
+    child->unk2 = obj->unk2;
+    child->unk3 = obj->unk3;
+    child->unk30 = 0;
+    child->unk34 = 0;
+    child->unk38 = 0;
+    child->unk90 = obj;
+    *child->unk40 = *obj->unk40;
+    child->y = obj->y;
+    *child->unk44 = *obj->unk44;
+    child->unkA = obj->unkA;
+    child->unk2E = flags;
+    child->unkF = 0;
+    child->unk84 = 0;
+    child->unk88 = 0;
+    child->unk8C = 0;
+    child->unk5C = child->x.h.i;
+    *(s32 *)child->pad60 = child->y.h.i;
+    child->unk64 = child->z.h.i;
+    child->unk4++;
+}
+
+/* Set up the animated object and allocate a child with the other frame. */
+void func_80117DD0(Obj *obj) {
+    Obj *child;
+    u32 *model = &D_1F8002E8;
+
+    obj->unk1E = 1;
+    obj->unkD = 0;
+    obj->unkE = 0;
+    obj->unk3C = *model;
+    obj->unk3 = 1;
+    obj->unkC = 1;
+    obj->unk24 = D_8012DD68[1];
+    func_800229FC(obj);
+    func_80117CC0(obj);
+    obj->unk20 = 0;
+
+    child = func_800183E4();
+    if (child != NULL) {
+        attachChild(obj, child, 1);
+        child->unk1E = 1;
+        child->unkD = 0;
+        child->unkE = 0;
+        child->unk3C = *model;
+        child->unk3 = 0;
+        child->unkC = 0;
+        child->unk24 = D_8012DD68[0];
+        func_80117CC0(child);
+    }
+}
+
+extern void *D_8012DD90[];
+
+/* Set the four sprite corners at a common depth. */
+static inline void setCorners(Obj *obj, s16 left, s16 top, s16 right, s16 bottom) {
+    s16 *coords = (s16 *)&obj->unkB4;
+
+    coords[0] = left;
+    coords[1] = top;
+    coords[2] = 0;
+    coords[4] = right;
+    coords[5] = top;
+    coords[6] = 0;
+    coords[8] = left;
+    coords[9] = bottom;
+    coords[10] = 0;
+    coords[12] = right;
+    coords[13] = bottom;
+    coords[14] = 0;
+}
+
+/* Set up two sprites with separate palettes and fixed corner coordinates. */
+void func_80117F48(Obj *obj) {
+    Obj *child;
+    u32 *model = &D_1F8002E8;
+
+    setCorners(obj, -32, -36, 16, 12);
+    obj->unk1E = 11;
+    obj->unkD = 1;
+    obj->unk8 = GetClut(288, 481);
+    obj->unkE = 0;
+    obj->unk3C = *model;
+    obj->unk3 = 1;
+    obj->unk24 = D_8012DD90[2];
+    obj->unk20 = 0;
+    child = func_800183E4();
+    if (child != NULL) {
+        u32 childModel;
+        void *frame;
+
+        attachChild(obj, child, 0x81);
+        child->unk1E = 11;
+        child->unkD = 1;
+        child->unk8 = GetClut(288, 494);
+        child->unkE = 0;
+        childModel = *model;
+        child->unk3 = 0;
+        frame = D_8012DD90[0];
+        setCorners(child, -43, -76, 30, 12);
+        child->unk3C = childModel;
+        child->unk24 = frame;
+    }
+}
+
+/* Count down from 60, then spawn two type-0x2C objects on opposite sides. */
+void func_80118150(Obj *obj) {
+    Obj *child;
+    u8 step = obj->unk6;
+
+    switch (step) {
+    case 0:
+        obj->unk6 = step + 1;
+        obj->unk20 = 60;
+        break;
+    case 1:
+        if (--obj->unk20 == -1) {
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        child = func_80018354();
+        if (child != NULL) {
+            child->unk0 = 1;
+            child->unk2 = 0x2C;
+            child->unk40->w = obj->unk40->w - (22 << 16);
+            child->y = obj->y;
+            child->unk44->w = obj->unk44->w - (26 << 16);
+            child->unk3 = 1;
+            child->unk8C = 0xC0;
+        }
+        child = func_80018354();
+        if (child != NULL) {
+            child->unk0 = 1;
+            child->unk2 = 0x2C;
+            child->unk40->w = obj->unk40->w + (14 << 16);
+            child->y = obj->y;
+            child->unk44->w = obj->unk44->w - (22 << 16);
+            child->unk3 = 0;
+            child->unk8C = 0x40;
+        }
+        obj->unk6 = 0;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_801182CC);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_80118500);
+void func_801182CC(Obj *obj);
+void func_8011869C(Obj *obj);
+
+/* Initialize and update the sprite pair, resuming from state 2 in mode 32. */
+void func_80118500(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0: {
+        u8 step = obj->unk5;
+
+        switch (step) {
+        case 0:
+            obj->unk5 = step + 1;
+            break;
+        case 1:
+            obj->unk4 = state + 1;
+            obj->unk5 = 0;
+            obj->unk84 = 0;
+            obj->unk88 = 0;
+            obj->unk8C = 0;
+            obj->unk5C = obj->x.h.i;
+            *(s32 *)obj->pad60 = obj->y.h.i;
+            obj->unk64 = obj->z.h.i;
+            if (obj->unk2E & 0x80) {
+                func_80117F48(obj);
+            } else {
+                func_80117DD0(obj);
+            }
+            break;
+        }
+        break;
+    }
+    case 1:
+        if (D_8009BCA0.unk2C != 32 && D_8009BCA2 == 1) {
+            obj->unk4 = state + 1;
+            break;
+        }
+        func_80116814(obj);
+        if (obj->unk2E & 0x80) {
+            func_801182CC(obj);
+        } else {
+            func_80022E44(obj);
+            if (obj->unk3 != 0) {
+                func_8011869C(obj);
+            }
+        }
+        break;
+    case 2:
+        if (D_8009BCA0.unk2C == 32) {
+            obj->unk4 = state - 1;
+        }
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011869C);
 
@@ -205,7 +447,23 @@ void func_8011907C(Obj *obj) {
     path->azimuth = ratan2(dz, dx);
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011919C);
+/* Position the object and player along the current path segment. */
+void func_8011919C(Obj *obj) {
+    X09PathState *path = (X09PathState *)&obj->unkB4;
+    /* Keep the Y offset separate from the path index during scheduling. */
+    register s32 dy __asm__("$3");
+
+    obj->unk38 = (rsin(path->azimuth) * path->remaining) >> 20;
+    obj->unk30 = (rcos(path->azimuth) * path->remaining) >> 20;
+    obj->unk34 = (rsin(path->pitch) * path->remaining) >> 20;
+    obj->x.h.i = D_80129FD0[path->segment].x + obj->unk30;
+    dy = obj->unk34 - 8;
+    obj->y.h.i = D_80129FD0[path->segment].y + dy;
+    obj->z.h.i = D_80129FD0[path->segment].z + obj->unk38;
+    D_800A5398.x.h.i = obj->x.h.i;
+    D_800A5398.y.h.i = obj->y.h.i;
+    D_800A5398.z.h.i = obj->z.h.i;
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_801192AC);
 

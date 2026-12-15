@@ -13,6 +13,13 @@ Area overlay. Its own code is in `src/overlays/x09/x09.c`. The area overlays als
 | `func_80128214` | Move the sprite between its patrol bounds and advance on contact. | matched |
 | `func_80127F8C` | Run the dialogue interaction and restore the object’s saved facing. | matched |
 | `func_8011F650` | Set the first object’s reaction fields on overlap with a subtype-zero object. | matched |
+| `func_80116814` | Rotate a local offset by the parent matrix, add the parent position and record X and Y movement. | matched |
+| `func_80117CC0` | Load four pairs of coordinates from the current frame. | matched |
+| `func_80117DD0` | Initialize the animated sprite and its linked child. | matched |
+| `func_80117F48` | Initialize the fixed sprite corners and separate palettes for a sprite pair. | matched |
+| `func_80118150` | Count down from 60 and try to spawn two type-0x2C objects. | matched |
+| `func_80118500` | Initialize, update, pause or release the sprite pair. | matched |
+| `func_8011919C` | Set the object and player positions from the active path segment. | matched |
 | `func_801167B4` | Initialize the object matrix and set its rotation. | matched |
 | `func_80117C60` | Spawn a type 0x26 object at its fixed starting position. | matched |
 | `func_80120814`, `func_80120904`, `func_80120974` | Select the collision stream and run the corresponding probe. | matched |
@@ -115,3 +122,17 @@ the final control transfer of the preceding assembly fragment.
 | `func_8011CE24` | `func_8011CF50` |
 | `func_801211A0` | `func_8012137C` |
 | `func_80121F54` | `func_80121FF4` |
+
+## Sprite pairs and path position
+
+`func_80118500` uses bit 7 of `unk2E` to select fixed corners
+(`func_80117F48`) or corners indexed by animation frame
+(`func_80117DD0`). Both initializers copy the parent's coordinates
+and reset the child's transform if allocation succeeds. During the
+active state, the task enters state 2 when `D_8009BCA0.unk2C` is
+not 32 and `D_8009BCA2` is 1. State 2 waits for mode 32 to resume.
+
+`func_8011919C` projects the distance remaining in the active segment
+onto X and Z using the azimuth and onto Y using the pitch. It adds
+the segment origin, subtracts eight from Y, and copies all three
+integer coordinates to the player.
