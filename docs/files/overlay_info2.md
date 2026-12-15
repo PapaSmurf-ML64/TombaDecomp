@@ -69,6 +69,7 @@ func_800FCE30, func_800FCE60, func_800FDB1C, func_800FDB28.
 |---|---|
 | `func_800E9880` | Move in the controller direction and consume contact or button input. Proposed name: `info2_PadMove`. |
 | `func_800ED05C` | Push an object out of an eight-pixel cell along the selected axis. Proposed name: `info2_PushOutOfCell`. |
+| `func_800ED18C` | Resolve a slope or edge within an eight-pixel cell. Type 9 pushes the object out and retries at the adjusted coordinates. |
 | `func_800ED748` | Pick the interaction animation and resume the saved progress step. |
 | `func_800ED8B0` | Open the subtype's dialogue on contact, restore player control after it closes, and set brightness from the selector. |
 | `func_800EFC0C` | Initialize from `D_800FDDD0`, update through `func_800EFB10`, then release. |

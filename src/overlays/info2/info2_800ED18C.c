@@ -32,7 +32,7 @@ extern void *D_80010850[];
 extern void *D_8001086C[];
 extern void *D_80010860[];
 void func_800E91CC(Obj *obj);
-void func_800ED18C(Obj *obj, s32 x, s32 y, s32 angle);
+void func_800ED05C(Obj *obj, s16 x, s16 y, s16 flags);
 extern u8 D_8009BCDD;
 void func_800227A4(Obj *obj, s32 angle, s32 speed);
 void *memcpy(void *, const void *, s32);
@@ -47,18 +47,118 @@ extern u8 *D_1F800394;
 extern u16 LoadClut(void *clut, s32 x, s32 y);
 extern void func_800EBE5C(s32 layer, u8 *buf);
 extern u8 *D_800FDCB4;
-extern u8 D_1F8001A5, D_800A5401;
 extern s16 *D_800A53BC;
 extern s16 D_800FDBDC[][4];
 extern Obj **D_1F80021C;
-extern s16 D_1F800246;
 
 /* Third source file of the info2 overlay: its rodata starts a new object at
  * 0x800E782C (jtbl_800E782C). The text boundary is provisional: the file
  * starts after func_800EBE5C, at or before func_800ED18C. Later jump tables
  * suggest more objects further on. */
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800ED18C", func_800ED18C);
+static inline u8 mapCell(s16 x, s32 row, u16 *width) {
+    s16 index = ((x + 0x80) >> 3) + row * *width;
+    return D_800FDCB0[index] & 0x7F;
+}
+
+/* Resolve a map cell, retrying type 9 at the neighboring sample. */
+s32 func_800ED18C(Obj *obj, s32 x, s32 y, s32 angle) {
+    s16 px = x, py = y;
+    s16 flags = angle;
+    s32 flag;
+    s16 line;
+    u8 type;
+    u16 *width;
+    s32 row;
+    /* The first cell stays in v1 for the switch. */
+    register s32 initial __asm__("v1");
+
+    flag = obj->unk0 & 4;
+    if (flag) {
+        return flag;
+    }
+    row = (py - 0x28) >> 3;
+    width = &D_800A39D0.w;
+    initial = mapCell(x, row, width);
+    type = initial;
+    if (!type) {
+        return 0;
+    }
+    if (type == 9) {
+        /* Keep the second coordinate and lookup in v0, apart from the saved low bits. */
+        register s32 sample __asm__("v0");
+
+        func_800ED05C(obj, x, y, angle);
+        py = D_1F800074;
+        sample = D_1F800070;
+        px = sample;
+        sample = (s32)((u32)sample << 16) >> 16;
+        sample = D_800FDCB0[(s16)(((sample + 0x80) >> 3) + ((py - 0x28) >> 3) * *width)] & 0x7F;
+        type = sample;
+        if (!sample) {
+            return 0;
+        }
+    }
+    px &= 7;
+    py &= 7;
+    switch (type) {
+    case 1:
+        line = ~px & 7;
+        if (py < line) {
+            return 0;
+        }
+        if (flags & 2) {
+            obj->x.h.i -= py - line;
+        } else {
+            obj->y.h.i += line - py;
+        }
+        break;
+    case 2:
+        line = ~px & 7;
+        if (py > line) {
+            return 0;
+        }
+        if (flags & 2) {
+            obj->x.h.i -= py - line;
+        } else {
+            obj->y.h.i += line - py;
+        }
+        break;
+    case 3:
+        if (py > px) {
+            return 0;
+        }
+        if (flags & 2) {
+            obj->x.h.i += py - px;
+        } else {
+            obj->y.h.i += px - py;
+        }
+        break;
+    case 4:
+        if (py < px) {
+            return 0;
+        }
+        if (flags & 2) {
+            obj->x.h.i += py - px;
+        } else {
+            obj->y.h.i += px - py;
+        }
+        break;
+    case 5:
+        obj->x.h.i -= px;
+        break;
+    case 6:
+        obj->y.h.i -= py;
+        break;
+    case 7:
+        obj->x.h.i += 7 - px;
+        break;
+    case 8:
+        obj->y.h.i += 7 - py;
+        break;
+    }
+    return 1;
+}
 
 
 /* Sets unk68 if the map cell at (x, y) has flag 0x80 (8-pixel cells,
