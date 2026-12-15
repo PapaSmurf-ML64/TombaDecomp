@@ -8,6 +8,16 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 
 | Function | What it does |
 |---|---|
+| `func_80121418` | Raise and lower the parent, stretching its lower corners and testing for a bounce. |
+| `func_8012184C` | Rotate the first child and adjust its vertical bounds. |
+| `func_801219C8` | Rotate the second child and play sound 174 when it returns to zero. |
+| `func_80121B98` | Swing back and forth with progressively smaller speed and acceleration. |
+| `func_80121ED4` | Swing the player with the three parts and lower them back to their starting height. |
+| `func_80122268` | Initialize the three subtypes and save each child's offset from the parent. |
+| `func_801223F0` | Move along a wave, pause at the end of each run and reverse direction. |
+| `func_80122650` | Start player event 13 and release the event flags after 250 ticks. |
+| `func_801227E8` | Move upward between the parent's sides, then save the new relative position. |
+| `func_80123038` | Dispatch the wave movement, player event and parent-relative motion states. |
 | `func_8011BA78` | Move toward the linked object and keep following it until a button press. |
 | `func_8011C914` | Carry the linked object, play the release animation and spawn its replacement. |
 | `func_8012ABE0` | Save the palette and alternate it with the next four rows twelve times. |
@@ -207,6 +217,8 @@ The former split at `func_8012E0A4` interrupted the state dispatch in
 with `python3 tools/sync_overlay_src.py x10`.
 
 ## Remaining register and branch differences
+
+`func_80122A28` differs in 7 of 388 words. Using inline helpers for the upper and lower bounds and separating the direction and speed setup from the timer stores with single-pass loops left one reversed motion-table address addition and three substate reads scheduled after their timer constants.
 
 `func_8011BD20` differs in 173 of 182 words. GCC folds the opposite angle
 copy and saves fewer registers. The other differences affect the initial
