@@ -206,6 +206,7 @@ void ClearOTagR(void *, s32);
 void SetGeomScreen(s32);
 void func_80024B3C(u8 *);
 void func_80017154(s32, void *);
+void func_8002059C(s32);
 void func_8002065C(void);
 void *func_80030734(s32, s32, s16, s16);
 void func_80020CB0(void);
