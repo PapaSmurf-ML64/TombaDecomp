@@ -1,6 +1,6 @@
 # Overlay `x04`
 
-Area overlay. Its own code is in `src/overlays/x04/x04.c`; the code shared by all area overlays is compiled from `src/overlays/x00/x00_common.c` ([overlay_common.md](overlay_common.md)).
+Area overlay. Its eight source files in `src/overlays/x04/` each own the switch tables for their functions. The code shared by all area overlays is compiled from `src/overlays/x00/x00_common.c` ([overlay_common.md](overlay_common.md)).
 
 The local code starts at `func_80115AB4`. The next routine starts at `func_80115C84`. The common overlay references addresses inside `func_80115AB4` and `func_8011D1A4`, which remain internal labels. Refresh with `python3 tools/sync_overlay_src.py x04`.
 

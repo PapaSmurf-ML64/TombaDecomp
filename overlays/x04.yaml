@@ -46,9 +46,24 @@ segments:
   - name: x04
     type: code
     align: 4
-    start: 0x2E72C
-    vram: 0x80115AB4
+    start: 0x2DE70
+    vram: 0x801151F8
     subsegments:
+      - [0x2DE70, .rodata, x04]
+      - [0x2DF14, .rodata, x04_80119B90]
+      - [0x2E060, .rodata, x04_8011DCE0]
+      - [0x2E274, .rodata, x04_80124AC8]
+      - [0x2E2F8, .rodata, x04_801267AC]
+      - [0x2E3B4, .rodata, x04_80128E90]
+      - [0x2E448, .rodata, x04_8012A6E8]
+      - [0x2E4B4, .rodata, x04_8012B2B4]
       - [0x2E72C, c, x04]
+      - [0x32808, c, x04_80119B90]
+      - [0x36958, c, x04_8011DCE0]
+      - [0x3D740, c, x04_80124AC8]
+      - [0x3F424, c, x04_801267AC]
+      - [0x41B08, c, x04_80128E90]
+      - [0x43360, c, x04_8012A6E8]
+      - [0x43F2C, c, x04_8012B2B4]
       - [0x4834C, data, tail]
   - [0x4DA90]
