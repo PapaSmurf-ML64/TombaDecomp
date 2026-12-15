@@ -47,10 +47,189 @@ void func_801193D0(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02_spawn", func_8011943C);
 
-INCLUDE_ASM("asm/overlays/x02/nonmatchings/x02_spawn", func_8011B0D0);
+void func_8011703C(Obj *obj, s16 animation, s16 frame);
+extern u8 D_8009C343;
+
+/* Sequence four messages, two actor jumps and the player's exit movement. */
+void func_8011B0D0(Obj *obj) {
+    SPos pos;
+    Obj *speaker = D_8009E640[0];
+    Obj *actor = D_8009E640[1];
+    Obj *first = D_8009E640[20];
+    Obj *second = D_8009E640[21];
+
+    switch (obj->unk6) {
+    case 0:
+        if (D_8009BCA2) {
+            D_8009BCAA = 1;
+            D_8009BCA7 = 1;
+            D_8009C618 = 2;
+            D_800A53C6 = 1;
+            D_800A539C = 5;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            obj->unk6++;
+        }
+        break;
+    case 1:
+        obj->unk8 = 60;
+        pos = *(SPos *)&speaker->x;
+        pos.y -= 80;
+        speaker->unk90 = func_800307AC(7, 9, &pos);
+        func_8011703C(speaker, 2, 0);
+        obj->unk6++;
+        break;
+    case 2:
+        func_80022A50(speaker);
+        if (speaker->unk90->unk4 == 2) {
+            speaker->unk90->unk4 = 3;
+            func_8011703C(speaker, 1, 0);
+            obj->unk8 = 60;
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        if (--obj->unk8 <= 0) {
+            actor->unk2E = 1;
+            actor->unk40->h.i = D_800A53D8[1];
+            actor->y.h.i = D_800A5398.y.h.i;
+            actor->unk7C = (40 - actor->unk40->h.i) * 4;
+            actor->unk7E = (-70 - actor->y.h.i) * 4;
+            actor->unk82 = -512;
+            func_8011703C(actor, 4, 0);
+            obj->unk8 = 64;
+            obj->unk6++;
+        }
+        break;
+    case 4:
+        actor->unk40->w += actor->unk7C * 256;
+        actor->y.w += actor->unk7E * 256;
+        actor->y.w += actor->unk82 * 256;
+        actor->unk82 += 16;
+        if (--obj->unk8 <= 0) {
+            actor->unkF = 4;
+            func_8011703C(actor, 0, 0);
+            func_80115C78(second, 3, 0);
+            /* Keep the timer ahead of the progress flag. */
+            *(volatile s16 *)&obj->unk8 = 60;
+            D_8009C343 = 1;
+            obj->unk6++;
+        }
+        break;
+    case 5:
+        if (actor->y.h.i < -62) {
+            actor->y.h.i++;
+        }
+        if (--obj->unk8 <= 0) {
+            func_8001E31C(0x9D, 0);
+            obj->unk8 = 200;
+            obj->unk6++;
+        }
+        break;
+    case 6:
+        if (--obj->unk8 <= 0) {
+            pos = *(SPos *)&speaker->x;
+            pos.y -= 80;
+            speaker->unk90 = func_800307AC(7, 10, &pos);
+            func_8011703C(speaker, 2, 0);
+            obj->unk6++;
+        }
+        break;
+    case 7:
+        func_80022A50(speaker);
+        if (speaker->unk90->unk4 == 2) {
+            speaker->unk90->unk4 = 3;
+            pos = *(SPos *)&speaker->x;
+            pos.y -= 80;
+            speaker->unk90 = func_800307AC(3, 3, &pos);
+            obj->unk6++;
+        }
+        break;
+    case 8:
+        func_80022A50(speaker);
+        if (speaker->unk90->unk4 == 2) {
+            speaker->unk90->unk4 = 3;
+            pos = *(SPos *)&speaker->x;
+            pos.y -= 80;
+            speaker->unk90 = func_800307AC(3, 4, &pos);
+            obj->unk6++;
+        }
+        break;
+    case 9:
+        func_80022A50(speaker);
+        if (speaker->unk90->unk4 == 2) {
+            speaker->unk90->unk4 = 3;
+            func_80115C78(first, 1, 0);
+            obj->unk8 = 120;
+            obj->unk6 = 11;
+        }
+        break;
+    case 11:
+        if (--obj->unk8 <= 0) {
+            D_800A5398.unk4 = 5;
+            D_800A539D = 100;
+            D_800A539E = 0;
+            func_800EDDDC(&D_800A5398, 1, 0);
+            obj->unk8 = D_800A53D8[1] - 160;
+            obj->unk6 = 20;
+        }
+        break;
+    case 20:
+        D_800A53D8[1]--;
+        if (--obj->unk8 <= 0) {
+            func_800EDDDC(&D_800A5398, 43, 0);
+            D_1F8001C6 = 0;
+            obj->unk8 = 80;
+            obj->unk6++;
+        }
+        break;
+    case 21:
+        D_800A53DC[1] += 8;
+        if (--obj->unk8 <= 0) {
+            actor->unk7C = (160 - actor->unk40->h.i) * 4;
+            actor->unk7E = (-70 - actor->y.h.i) * 4;
+            actor->unk82 = -512;
+            actor->unk2E = 0;
+            func_8011703C(actor, 4, 0);
+            obj->unk8 = 64;
+            obj->unk6++;
+        }
+        break;
+    case 22:
+        D_800A53DC[1] += 8;
+        actor->unk40->w += actor->unk7C * 256;
+        actor->y.w += actor->unk7E * 256;
+        actor->y.w += actor->unk82 * 256;
+        actor->unk82 += 16;
+        if (--obj->unk8 <= 0) {
+            actor->unk4 = 3;
+            obj->unk6++;
+        }
+        break;
+    case 23:
+        D_800A53DC[1]++;
+        break;
+    case 99:
+        D_8009BCAA = 0;
+        D_8009BCA7 = 0;
+        D_8009BCA0.unk6 = 0;
+        D_800A544A = 0;
+        {
+            /* Read the saved layer before clearing the scratchpad flag. */
+            s16 layer = *(volatile s16 *)&obj->unk24;
+            D_1F8001C6 = 0;
+            *(volatile u8 *)&obj->unkF = layer;
+        }
+        D_800A539C = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+}
 
 void func_8011943C(Obj *obj);
-void func_8011B0D0(Obj *obj);
 
 /* Dispatch the progress event or update the player flags inside its X range. */
 void func_8011B814(Obj *obj) {
