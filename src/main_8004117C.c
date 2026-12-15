@@ -267,6 +267,7 @@ s32 func_800429EC(arg, offset)
     return 0;
 }
 
+/* NONMATCHING: 47/192 words differ in probe offsets, side selection and contact stores. */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80042C20);
 
 s16 func_80043D2C();
