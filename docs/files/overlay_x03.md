@@ -6,6 +6,15 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_8011B018` | Swing around the center angle and count the remaining half swings. |
+| `func_8011B3A0` | Wind up and launch the player in the chosen direction. |
+| `func_8011B728` | Move the player to the paired object or a fixed destination. |
+| `func_8011BDC0` | Dispatch the swing states and adjust the sprite angle. |
+| `func_8011BFDC` | Resume swinging after the receiving object catches the player. |
+| `func_8011C174` | Initialize a swing and its child, then dispatch by variant. |
+| `func_8011C3CC` | Select a child frame and rock the parent about its starting position. |
+| `func_8011C8EC` | Hold the player on contact, grow the object and start the stage transition. |
+| `func_8011CB9C` | Initialize the transition objects and update the parent or a scaled child. |
 | `func_8012D124` | Patrol within horizontal limits, turn on contact and alternate action choices. |
 | `func_8012D6C8` | Turn toward the player and accelerate diagonally until blocked or timed out. |
 | `func_8012DA00` | Rotate toward a random heading and back while spawning two types of children. |
