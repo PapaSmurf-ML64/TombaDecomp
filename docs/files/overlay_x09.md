@@ -4,6 +4,10 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 
 | Function | What it does | Status |
 |---|---|---|
+| `func_8011A1E4` | Map subtype 1, 2 or 5–9 to a child offset and call `func_8011A268`. | matched |
+| `func_8011A6F8` | Copy the player position and set up velocity over 20 ticks. Division scheduling and stack frame still differ. | asm |
+| `func_8011AA0C` | Initialize a subtype sprite, run its state handlers and clear the event flag on release. | matched |
+| `func_8011AC30` | Animate a rotating sprite or place it on a circle around its parent. | matched |
 | `func_80116C7C` | Play the sound pair and move up or down until the timer expires. | matched |
 | `func_8011C9C4` | Move the rotation center, position the sprite and update its phase. | matched |
 | `func_8011FD70` | Select a contact response and spawn a type-0x1C effect for the eligible hit. | matched |
