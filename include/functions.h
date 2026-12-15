@@ -276,6 +276,7 @@ void func_800EE844(Obj *);
 void func_800EEDE0(u8 *);
 void func_800EEF64(Obj *);
 void func_800FB464(Obj *);
+void func_80102AC4(Obj *);
 void func_80104028(Obj *);
 void func_80104118(Obj *);
 void func_801041F0(Obj *);
