@@ -204,11 +204,134 @@ void func_80115724(Obj *obj) {
     }
 }
 
-/* NONMATCHING: target model pointer loads and workspace registers differ, 25/167 words. */
-INCLUDE_ASM("asm/overlays/x11/nonmatchings/x11", func_801159D8);
+extern u8 *D_1F800310, *D_1F800314, *D_1F800318;
+extern u8 D_800E3188[];
+void func_80027A30(u8 *dest, u8 *target, s32 amount);
 
-/* NONMATCHING: model file base reloads and workspace stores differ, 109/141 words. */
-INCLUDE_ASM("asm/overlays/x11/nonmatchings/x11", func_80115C74);
+typedef struct {
+    u8 pad00[0xA0];
+    u8 *source;
+    u8 padA4[4];
+    u8 *current;
+    s16 index;
+    u8 padAE[10];
+    u8 *work;
+    u8 *target;
+    u8 padC0[12];
+    s16 amount;
+} X11Model;
+
+/* The caller supplies header, source and target so the setup cases share locals.
+   Scalar stores and separate file views preserve both model base reads.
+   Binding the target keeps the source read between the two target reads. */
+#define SETUP_MODEL_PAIR(obj, idx, rate, file, bank) { \
+    ((X11Model *)obj)->index = (idx); \
+    obj->unk7++; \
+    *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)D_1F800334)[(idx) + 1] + (u8 *)D_1F8002F8[15]; \
+    obj->unk80 = (rate); \
+    obj->unk82 = 0; \
+    obj->unkA = 18; \
+    header = (file); \
+    source = ((X11Model *)obj)->source; \
+    target = (u8 *)D_1F8002F8[bank]; \
+    ((X11Model *)obj)->target = ((s32 *)header)[1] + target; \
+    ((X11Model *)obj)->work = D_800E3188; \
+    ((X11Model *)obj)->current = D_800E3188; \
+    func_80028638(source, ((X11Model *)obj)->work); \
+}
+
+/* Blend three model pairs, overshoot the last, then restore the first model. */
+s32 func_801159D8(Obj *obj) {
+    u8 *header;
+    register u8 *target asm("v1");
+    u8 *source;
+
+    switch (obj->unk7) {
+    case 0:
+        SETUP_MODEL_PAIR(obj, 3, 96, D_1F800318, 8);
+        break;
+    case 2:
+        SETUP_MODEL_PAIR(obj, 2, 256, D_1F800314, 7);
+        break;
+    case 4:
+        SETUP_MODEL_PAIR(obj, 1, 512, D_1F800310, 6);
+        break;
+    case 5:
+        obj->unk82 += obj->unk80;
+        if (obj->unk82 > 4096) {
+            obj->unk80 = -640;
+            obj->unk7++;
+        }
+        goto blend;
+    case 6:
+        obj->unk82 += obj->unk80;
+        if (obj->unk82 < 2048) {
+            obj->unk80 = 640;
+            obj->unk7++;
+        }
+        goto blend;
+    case 1:
+    case 3:
+    case 7:
+        obj->unk82 += obj->unk80;
+        if (obj->unk82 > 4096) {
+            obj->unk82 = 4096;
+            obj->unk7++;
+        }
+    blend:
+        ((X11Model *)obj)->amount = obj->unk82;
+        func_80028638(((X11Model *)obj)->source, ((X11Model *)obj)->work);
+        func_80027A30(((X11Model *)obj)->work, ((X11Model *)obj)->target, ((X11Model *)obj)->amount);
+        break;
+    case 8:
+        obj->unk7 = 0;
+        obj->unkA = 17;
+        *(s16 *)((u8 *)obj + 0xAC) = 0;
+        *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)D_1F800334)[1] + (u8 *)D_1F8002F8[15];
+        return 1;
+    }
+    return 0;
+}
+
+/* Reverse the three model transitions and select the fourth model. */
+s32 func_80115C74(Obj *obj) {
+    u8 *header;
+    register u8 *target asm("v1");
+    u8 *source;
+
+    switch (obj->unk7) {
+    case 0:
+        SETUP_MODEL_PAIR(obj, 0, 128, D_1F800310, 6);
+        break;
+    case 2:
+        SETUP_MODEL_PAIR(obj, 1, 128, D_1F800314, 7);
+        break;
+    case 4:
+        SETUP_MODEL_PAIR(obj, 2, 128, D_1F800318, 8);
+        break;
+    case 1:
+    case 3:
+    case 5:
+        obj->unk82 -= obj->unk80;
+        if (obj->unk82 < -4096) {
+            obj->unk82 = -4096;
+            obj->unk7++;
+        }
+        ((X11Model *)obj)->amount = obj->unk82;
+        func_80028638(((X11Model *)obj)->source, ((X11Model *)obj)->work);
+        func_80027A30(((X11Model *)obj)->work, ((X11Model *)obj)->target, ((X11Model *)obj)->amount);
+        break;
+    case 6:
+        obj->unk7 = 0;
+        obj->unkA = 17;
+        *(s16 *)((u8 *)obj + 0xAC) = 3;
+        *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)D_1F800334)[4] + (u8 *)D_1F8002F8[15];
+        return 1;
+    }
+    return 0;
+}
+
+#undef SETUP_MODEL_PAIR
 
 /* Launch the item and update its arc for 60 active frames. */
 void func_80115EA8(Obj *obj) {
@@ -260,8 +383,45 @@ void func_80115EA8(Obj *obj) {
     }
 }
 
-/* NONMATCHING: model base and state reads trade places, 2 of 80 words differ. */
-INCLUDE_ASM("asm/overlays/x11/nonmatchings/x11", func_80116064);
+extern u8 D_8009C468;
+
+/* Load the model if enabled, update the object and trigger event 92 before release. */
+void func_80116064(Obj *obj) {
+    /* Keep both model file reads before the next state load. */
+    register u8 *volatile *base asm("v1");
+
+    switch (obj->unk4) {
+    case 0:
+        if (D_8009C468 || !D_8009C1A2) {
+            obj->unk4 = 3;
+            break;
+        }
+        base = &D_1F800334;
+        *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)*base)[8] + *base;
+        obj->unkA4 = 0;
+        obj->unk6C = 8;
+        obj->unk6E = 16;
+        obj->unk70 = 8;
+        obj->unk72 = 16;
+        obj->unk0 = 1;
+        obj->unk84 = 128;
+        obj->unk69 = 0;
+        obj->unk4++;
+        break;
+    case 1:
+        func_80022E44(obj);
+        break;
+    case 2:
+        if (!D_8009C468) {
+            func_80029788(92, 1, 1);
+        }
+        obj->unk4++;
+        break;
+    case 3:
+        func_8001887C(obj);
+        break;
+    }
+}
 
 extern void *D_8011B750[];
 extern s16 D_800771F0[];

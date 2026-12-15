@@ -25,6 +25,9 @@ Area overlay. Its own code is in `src/overlays/x11/x11.c` and `src/overlays/x11/
 | `func_80118E74` | Initialize the task, advance its closing state, or free it. |
 | `func_80115310` | Run the current callback and choose the area exit from player coordinates. |
 | `func_801154CC` | Configure four sprite subtypes and apply camera offsets except for subtype 1. |
+| `func_801159D8` | Blend three model pairs, overshoot the last and restore the first model. |
+| `func_80115C74` | Reverse the three transitions and restore the fourth model. |
+| `func_80116064` | Load a model when enabled, update it and conditionally trigger event 92. |
 | `func_80115EA8` | Launch the item and advance its arc for 60 active frames. |
 | `func_801184E8` | Start the contact interaction, count the first contact and restore facing. |
 | `func_80115724` | Coordinate model changes and leftward motion with the event state. |
@@ -35,17 +38,22 @@ Area overlay. Its own code is in `src/overlays/x11/x11.c` and `src/overlays/x11/
 | `func_801175F4` | Run messages 13 through 15, waiting 360 updates after the first. |
 | `func_80118764` | Select an interaction by subtype and progress, then update the animation. |
 
-Three routines remain as `INCLUDE_ASM`. Nine jump tables now belong to their dispatch routines.
+All 31 local routines match. Nine jump tables now belong to their dispatch routines.
 Refresh generated files with `python3 tools/sync_overlay_src.py x11`.
 
 Probably: the event code starts at `func_801163DC`. Its first jump table
 needs a separate rodata alignment base at `jtbl_80115254`. The precise
 source boundary is inferred.
 
-In `func_80116064` the compiler reverses the model base and
-state reads. In `func_801159D8` the target model pointer loads and workspace
-registers differ. `func_80115C74` also differs in model loading and workspace
-stores. All event routines match.
+## Model transitions
+
+`func_801159D8` and `func_80115C74` read each model file pointer twice,
+once to read the offset and again to form the address. Scratchpad table
+entries 6 through 8 of `D_1F8002F8` alias `D_1F800310`, `D_1F800314` and
+`D_1F800318`. Entry 15 aliases `D_1F800334`. The setup cases share a
+target local bound to `v1` to keep the source read between the two
+target reads. In `func_80116064`, binding the address of the model
+file pointer to `v1` keeps both reads ahead of the object state load.
 
 ## Task lifecycle
 
