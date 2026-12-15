@@ -155,6 +155,7 @@ typedef struct STask {
     u8 pad50[0x20];
 } STask;
 extern STask *D_1F8001D4;
+extern s32 D_1F800168, D_1F80016C, D_1F800170;
 extern s16 D_1F8001DC, D_1F8001DE;
 
 /* GTE matrix (PsyQ MATRIX). */

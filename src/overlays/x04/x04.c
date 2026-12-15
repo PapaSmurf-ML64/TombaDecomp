@@ -12,7 +12,12 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80115F5C);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011608C);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80117A50);
+void func_8011608C(Obj *obj);
+
+/* Forward the object to the state dispatcher. */
+void func_80117A50(Obj *obj) {
+    func_8011608C(obj);
+}
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_80117A70);
 
@@ -578,7 +583,29 @@ INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011EF38);
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011F084);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8011F1A0);
+/* Check the facing flag and probe at the rotated 16-unit offset. */
+s32 func_8011F1A0(Obj *obj) {
+    typedef struct { u16 unk0, angle; s16 offset; } Probe;
+    Probe *work = (Probe *)&obj->unkB4;
+    s16 dx, dy;
+
+    if ((obj->unk9D & 2) && obj->unk2E == (obj->unk9D & 1)) {
+        return 1;
+    }
+    if (obj->unk2E) {
+        work->offset = -16;
+    } else {
+        work->offset = 16;
+    }
+    if (work->angle) {
+        dy = (work->offset * D_8007D788[(u8)work->angle]) >> 12;
+        dx = (work->offset * D_8007DB88[(u8)work->angle]) >> 12;
+    } else {
+        dy = 0;
+        dx = work->offset;
+    }
+    return func_80043AB0((u8 *)obj, obj->unk40->h.i + dx, obj->y.h.i + dy, (s16)obj->unk2E) != 0;
+}
 
 extern u8 *D_80130384[];
 
@@ -2106,7 +2133,22 @@ void func_8012EDFC(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012EEA4);
 
-INCLUDE_ASM("asm/overlays/x04/nonmatchings/x04", func_8012F3EC);
+void func_8012EEA4(Obj *obj);
+
+/* Wait for the progress flags before running the active update. */
+void func_8012F3EC(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        if (D_8009C113 == 1 && !D_8009C333) {
+            obj->unk5 = 1;
+            obj->unk6 = 0;
+        }
+        break;
+    case 1:
+        func_8012EEA4(obj);
+        break;
+    }
+}
 
 extern SBoxAttr D_80130768[];
 
@@ -2130,8 +2172,6 @@ void func_8012F460(Obj *obj) {
     obj->unk1C |= 0x80;
     obj->unk4++;
 }
-
-void func_8012EEA4(Obj *obj);
 
 /* Start the active substate once the progress flags permit it. */
 void func_8012F5D0(Obj *obj) {

@@ -1168,8 +1168,70 @@ void func_800ED48C(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: 97/109 words differ with an unsigned initial sentinel check. GCC saves fewer registers for the spawn loop. */
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800ED5AC);
+typedef struct {
+    s16 id, character, base, animation;
+    s16 param[4];
+    s16 field10, field12, x, y, subtype, variant;
+} Info3Spawn;
+
+extern Info3Spawn *D_800EE27C;
+
+/* Populate the object slots from the spawn list, retaining each entry's index. */
+void func_800ED5AC(Obj *parent) {
+    /* Keep the list across allocation calls and read the next ID before advancing i. */
+    register Info3Spawn *list __asm__("s3") = D_800EE27C;
+    Info3Spawn *p;
+    Obj *obj;
+    s32 i, next;
+    register s32 id __asm__("v0");
+    s32 end;
+    void **slots;
+
+    i = 0;
+    p = list;
+    if (p->id == 255) {
+        return;
+    }
+    end = 255;
+    slots = D_8009E640;
+    do {
+        /* Separate tests keep GCC from combining the signed bounds. */
+        if (p->field10 < 6) {
+            if (p->field10 >= 4 && D_8009C19C) {
+                next = i + 1;
+                goto advance;
+            }
+        }
+        obj = func_80018354();
+        next = i + 1;
+        if (obj) {
+            obj->unk0 = 1;
+            obj->unk2 = 0x45;
+            obj->unkA = 13;
+            obj->unk2E = p->base;
+            obj->unk3 = p->subtype;
+            obj->unkC = p->variant;
+            obj->unkE = p->id;
+            obj->x.h.i = p->x;
+            obj->y.h.i = p->y;
+            obj->z.h.i = 0;
+            obj->unkB4 = p->animation;
+            obj->unkB6 = p->character;
+            obj->unkB8 = p->field12;
+            obj->unkBA = p->field10;
+            obj->unk74 = p->param[0];
+            obj->unk76 = p->param[1];
+            obj->unk78 = p->param[2];
+            obj->unk7A = p->param[3];
+            slots[(s16)i] = obj;
+            obj->unk90 = parent;
+        }
+advance:
+        p = &list[(s16)next];
+        id = p->id;
+        i = next;
+    } while (id != end);
+}
 
 /* Check whether interaction 0x95 is pending. */
 static inline s16 pending_menu_event(u8 *pending) {
