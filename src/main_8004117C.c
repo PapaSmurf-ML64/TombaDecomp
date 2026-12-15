@@ -243,12 +243,74 @@ s16 func_80043D2C(a0, a1, a2)
     return func_80043B3C(a0, a1, a2);
 }
 
+/* NONMATCHING: 3/93 words differ in the register holding the surface height. */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80043DA0);
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80043F14);
+/* Check the point against the left edge of the sloped span. */
+s32 func_80043F14(x, y) s16 x; s16 y; {
+    s16 top, height, lo, width, column, gap, delta;
+    u16 packed;
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80044050);
+    top = *D_1F800278++;
+    height = *D_1F800278++;
+    packed = *D_1F800278++;
+    lo = packed & 15;
+    width = (packed >> 4) & 15;
+    if (!height) {
+        return 0;
+    }
+    if (y > top + 16) {
+        return 0;
+    }
+    if ((u16)(y - top - height - 1) > -height) {
+        return 0;
+    }
+    column = x & 7;
+    gap = 0;
+    if (column < lo) {
+        return 0;
+    }
+    if (column > lo + width) {
+        gap = column - (lo + width);
+        column = lo + width;
+    }
+    delta = gap + (column - lo - width * (y - top) / height);
+    return delta >= 0;
+}
 
+/* Check the point against the right edge of the sloped span. */
+s32 func_80044050(x, y) s16 x; s16 y; {
+    s16 top, height, lo, width, column, gap, delta;
+    u16 packed;
+
+    top = *D_1F800278++;
+    height = *D_1F800278++;
+    packed = *D_1F800278++;
+    lo = packed & 15;
+    width = (packed >> 4) & 15;
+    if (!height) {
+        return 0;
+    }
+    if (y > top + 16) {
+        return 0;
+    }
+    if ((u16)(y - top - height - 1) > -height) {
+        return 0;
+    }
+    column = x & 7;
+    gap = 0;
+    if (column > lo + width) {
+        return 0;
+    }
+    if (column < lo) {
+        gap = lo - column;
+        column = lo;
+    }
+    delta = column - lo - width * (y - top) / height - gap;
+    return delta <= 0;
+}
+
+/* NONMATCHING: 2/94 words differ in the temporary for signed X. */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80044184);
 
 /* Reads a 3-halfword record {top, height(neg), x-range nibbles} from the collision stream D_1F800278 (advancing it) and tests whether point (x, y) lies inside it; returns 1 if so. */
