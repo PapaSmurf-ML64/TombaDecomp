@@ -21,7 +21,6 @@ event lock), func_800EDD58, func_800EDF64.
   is inside `func_800ECE6C`. Match the enclosing routine for each.
 - `func_800EDC18` still differs in 21 of 80 words. The coordinate
   comparison and the target writes are scheduled differently.
-- `func_800ED5AC` differs in 97 of 109 words with an unsigned initial sentinel check in the spawn loop.
 - Rest: jump tables / not attempted.
 
 ## Matching notes
@@ -39,6 +38,7 @@ From the source comments; not yet described in the sections above.
 |---|---|
 | `func_800E77DC` | Clamp the player's position at barriers enabled by progress flags. |
 | `func_800E79F8` | Apply the barriers, update the object and test five event regions. |
+| `func_800ED5AC` | Spawn kind `0x45` actors in list order. Skip entries with field `0x10` equal to 4 or 5 when `D_8009C19C` is set. |
 | `func_800EB324` | Resolve player contact and adjust the draw priority of kind `0x45`. |
 | `func_800E7C30` | Build the area 3 part list from a fixed selector or visible columns. |
 | `func_800E91B4` | Start the timed animation, play the cue and request the task transition. |
