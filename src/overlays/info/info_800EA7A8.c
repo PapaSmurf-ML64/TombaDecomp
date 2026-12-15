@@ -85,6 +85,7 @@ void func_800EA7A8(u8 layer, u32 *buf) {
     }
 }
 
+/* NONMATCHING notes: 130/171 words differ (draft kept by W3): the draw-order sort has the right shape, like info3 func_800EAFA8, but the index and pointer registers are shifted and the stack address adds take their operands in the other order. */
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info_800EA7A8", func_800EAED4);
 
 /* Build ten rows of twelve map indices from the current scroll position. */
