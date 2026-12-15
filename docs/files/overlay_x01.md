@@ -6,6 +6,13 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_8011E600` | Follow the player animation frame and advance the event when the sprite animation ends. |
+| `func_8011EE60` | Initialize the subtype sprite from a table and dispatch its active and release states. |
+| `func_8011F0CC` | Spawn a burst, blink for a timer interval and release the linked sprites. |
+| `func_8011F43C` | Switch models on contact and move the other subtypes as the event advances. |
+| `func_8011F940` | Center the camera, enlarge the object and activate its two children. |
+| `func_8011FAD0` | Start a timed area transition on contact and enlarge the sprite. |
+| `func_8011FD7C` | Initialize the transition object and update its two scaled child sprites. |
 | `func_80136554` | Initialize two subtypes and choose the sound level from player height. |
 | `func_801368D4` | Initialize sprites and save the parent offset for attached subtypes. |
 | `func_80136CA0` | Align the player with the sprite and hold the control flags for 250 ticks. |
