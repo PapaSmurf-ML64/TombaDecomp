@@ -8,6 +8,8 @@ Area overlay. Its own code is in `src/overlays/x06/x06.c`. The area overlays als
 | `func_8011590C` | Update the NPC and select dialogue by area and player position. | matched |
 | `func_80115AB4` | Dispatch the object update by area. | matched |
 | `func_80115AF0` | Append fixed and position-dependent model parts in area zero. | matched |
+| `func_801160A0` | Reserve a score display slot and lay out the digits and trailing element. | matched |
+| `func_80116498` | Animate an offset from the parent and copy the position to the player and camera. | matched |
 | `func_80117654` | Spawn type 0x56 objects from a list of position offsets. | matched |
 | `func_801179BC` | Select the motion offset and apply falling or oscillating motion. | matched |
 | `func_80118A4C` | Adjust speed from the angle difference and set the vertical velocity. | matched |
@@ -27,13 +29,26 @@ Area overlay. Its own code is in `src/overlays/x06/x06.c`. The area overlays als
 | `func_8011D6F8` | Trigger the contact reaction and decrement the linked task counter. | matched |
 | `func_8011E068` | Animate the object, then spin through an arc and release it offscreen. | matched |
 
-All other functions remain in assembly. Three attempts still differ.
+All other functions remain in assembly. Five attempts still differ.
 
 | Function | Words different | Remaining issue |
 |---|---|---|
 | `func_80117740` | 8/64 | The compiler uses one base for both path points |
 | `func_80117840` | 8/95 | The backward path update also shares the point base |
+| `func_8011B084` | 285/481 | Current time digit arithmetic and register spills |
+| `func_8011B7F0` | 228/478 | Threshold time digit arithmetic and register spills |
 | `func_8011C234` | 6/179 | Width and vertex load scheduling in both mirror paths |
+
+## Score and player position
+
+`func_801160A0` uses the same six-digit layout and color thresholds as
+[`func_80115C70` in x17](overlay_x17.md). It searches slots 7 through 0
+and skips leading zeros before laying out the visible digits.
+
+`func_80116498` loads two palettes in state 0. In state 1 it rotates a
+local offset, adds the parent's position and copies the resulting object
+coordinates to the player and camera. It sets the player's bounds to
+24 and 48 on each axis pair.
 
 ## Scaled sprite frames
 
