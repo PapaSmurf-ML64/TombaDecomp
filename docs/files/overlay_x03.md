@@ -6,6 +6,11 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80128590` | Move left and down to a fixed point, then wait twice before setting the event flag. |
+| `func_80128780` | Move up with the player held 16 units above the actor. |
+| `func_8012897C` | Show message 15 on interaction and restore the player when it finishes. |
+| `func_80128BB8` | Dispatch the five actor variants and restrict player movement for variant 4. |
+| `func_80128D7C` | Set subtype bounds, model and animation and apply the area 2 override. |
 | `func_801175D4` | Advance seven independent palette sequences every eight ticks. |
 | `func_801178B8` | Animate six digits and the trailing display element, then release the slot. |
 | `func_80117C4C` | Set up visible score digits in a free display slot. |
