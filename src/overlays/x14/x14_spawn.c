@@ -1,12 +1,255 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_spawn", func_801170E4);
+/* Extend the four vertices three times, rotating between cycles. */
+void func_801170E4(Obj *obj) {
+    GteSVec *a = (GteSVec *)&obj->unkB4;
+    GteSVec *b = a + 1;
+    GteSVec *c = a + 2;
+    GteSVec *d = a + 3;
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_spawn", func_80117398);
+    switch (obj->unk5) {
+    case 0:
+        if (--obj->unk20 == -1) {
+            obj->unk74 = 0;
+            obj->unk76 = 64;
+            obj->unk78 = 64;
+            obj->unk7A = 240;
+            a->x = 0;
+            a->y = 0;
+            a->z = 0;
+            b->x = 2;
+            b->y = 0;
+            b->z = 0;
+            c->x = -2;
+            c->y = 0;
+            c->z = 0;
+            d->x = 0;
+            d->y = 0;
+            d->z = 0;
+            obj->unk5++;
+        }
+        break;
+    case 1:
+        switch (obj->unk6) {
+        case 0:
+        case 4:
+        case 8:
+            obj->unk20 = 11;
+            obj->unk6++;
+            break;
+        case 1:
+        case 5:
+        case 9:
+            if (--obj->unk20 == -1) {
+                obj->unk20 = 4;
+                obj->unk6++;
+            }
+            a->y -= 6;
+            b->y -= 5;
+            c->y -= 5;
+            d->y -= 3;
+            break;
+        case 2:
+        case 6:
+        case 10:
+            if (--obj->unk20 == -1) {
+                obj->unk6++;
+            }
+            a->y -= 6;
+            b->y -= 5;
+            c->y -= 5;
+            d->y -= 3;
+            obj->unk76 -= 24;
+            obj->unk78 -= 24;
+            obj->unk7A -= 64;
+            if (obj->unk76 < 0) {
+                obj->unk76 = 0;
+            }
+            if (obj->unk78 < 0) {
+                obj->unk78 = 0;
+            }
+            if (obj->unk7A < 0) {
+                obj->unk7A = 0;
+            }
+            break;
+        case 3:
+        case 7:
+            obj->unk76 = 64;
+            obj->unk78 = 64;
+            obj->unk7A = 240;
+            obj->unk6++;
+            obj->unk2E = (obj->unk2E + 12) & 0xFF;
+            obj->unk8C = obj->unk2E << 4;
+            a->y = 0;
+            b->y = 0;
+            c->y = 0;
+            d->y = 0;
+            break;
+        case 11:
+            a->y = 0;
+            b->y = 0;
+            c->y = 0;
+            d->y = 0;
+            obj->unk4 = 3;
+            break;
+        }
+        func_80022E44(obj);
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_spawn", func_80117664);
+/* Retract the four vertices twice, rotating between cycles. */
+void func_80117398(Obj *obj) {
+    GteSVec *a = (GteSVec *)&obj->unkB4;
+    GteSVec *b = a + 1;
+    GteSVec *c = a + 2;
+    GteSVec *d = a + 3;
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_spawn", func_801176E0);
+    switch (obj->unk5) {
+    case 0:
+        if (--obj->unk20 == -1) {
+            obj->unk74 = 0;
+            obj->unk76 = 0;
+            obj->unk78 = 0;
+            obj->unk7A = 0;
+            a->x = 0;
+            a->y = -90;
+            a->z = 0;
+            b->x = 2;
+            b->y = -75;
+            b->z = 0;
+            c->x = -2;
+            c->y = -75;
+            c->z = 0;
+            d->x = 0;
+            d->y = -45;
+            d->z = 0;
+            obj->unk5++;
+        }
+        break;
+    case 1:
+        switch (obj->unk6) {
+        case 0:
+        case 4:
+            obj->unk20 = 4;
+            obj->unk6++;
+            break;
+        case 1:
+        case 5:
+            if (--obj->unk20 == -1) {
+                obj->unk20 = 11;
+                obj->unk6++;
+            }
+            a->y += 6;
+            b->y += 5;
+            c->y += 5;
+            d->y += 3;
+            obj->unk76 += 24;
+            obj->unk78 += 24;
+            obj->unk7A += 64;
+            if (obj->unk76 > 64) {
+                obj->unk76 = 64;
+            }
+            if (obj->unk78 > 64) {
+                obj->unk78 = 64;
+            }
+            if (obj->unk7A > 240) {
+                obj->unk7A = 240;
+            }
+            break;
+        case 2:
+        case 6:
+            if (--obj->unk20 == -1) {
+                obj->unk6++;
+            }
+            a->y += 6;
+            b->y += 5;
+            c->y += 5;
+            d->y += 3;
+            break;
+        case 3:
+        case 7:
+            obj->unk76 = 0;
+            obj->unk78 = 0;
+            obj->unk7A = 0;
+            obj->unk6++;
+            obj->unk2E = (obj->unk2E + 12) & 0xFF;
+            obj->unk8C = obj->unk2E << 4;
+            a->y = -90;
+            b->y = -75;
+            c->y = -75;
+            d->y = -45;
+            break;
+        case 8:
+            a->y = 0;
+            b->y = 0;
+            c->y = 0;
+            d->y = 0;
+            obj->unk4 = 3;
+            break;
+        }
+        func_80022E44(obj);
+        break;
+    }
+}
+
+/* Spawn a type 0x61 object with subtype 3 and a 32-tick timer. */
+void func_80117664(s16 x, s16 y, s16 z) {
+    Obj *obj = func_800183E4();
+
+    if (obj) {
+        obj->unk0 = 1;
+        obj->unk2 = 0x61;
+        obj->unk3 = 3;
+        obj->unk40->h.i = x;
+        obj->y.h.i = y;
+        obj->unk44->h.i = z;
+        obj->unk20 = 32;
+    }
+}
+
+/* Initialize a rotated triangle and move its vertices while the timer runs. */
+void func_801176E0(Obj *obj) {
+    GteSVec *vertices = (GteSVec *)&obj->unkB4;
+
+    switch (obj->unk5) {
+    case 0:
+        obj->unk5++;
+        obj->unk20 = 16;
+        obj->unk2E = (func_80022570() & 127) + 64;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        vertices[0].x = -2;
+        vertices[0].y = 48;
+        vertices[0].z = 0;
+        vertices[1].x = 2;
+        vertices[1].y = 48;
+        vertices[1].z = 0;
+        vertices[2].x = 0;
+        vertices[2].y = 0;
+        vertices[2].z = 0;
+        obj->unk74 = 0;
+        obj->unk76 = 0;
+        obj->unk78 = 240;
+        obj->unk8C = (u8)obj->unk2E << 4;
+        *(s16 *)&obj->unkAC = func_80022570() & 3;
+        if (*(s16 *)&obj->unkAC == 3) {
+            *(s16 *)&obj->unkAC = 0;
+        }
+        break;
+    case 1:
+        if ((obj->unk20 & 3) == 0) {
+            func_80022E44(obj);
+        }
+        if (--obj->unk20 == -1) {
+            obj->unk4 = 3;
+        }
+        vertices[0].y += 2;
+        vertices[1].y += 2;
+        vertices[2].y += 2;
+        break;
+    }
+}
 
 extern s16 D_1F80017E[];
 
@@ -30,4 +273,5 @@ void func_8011781C(void) {
     }
 }
 
+/* NONMATCHING notes: The model and rotation stores are reordered (5/135 words differ). */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_spawn", func_80117894);

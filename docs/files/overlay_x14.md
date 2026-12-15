@@ -14,6 +14,13 @@ Refresh with `python3 tools/sync_overlay_src.py x14`.
 
 | Function | What it does |
 |---|---|
+| `func_801170E4` | Extend four vertices three times, rotating between cycles. |
+| `func_80117398` | Retract four vertices twice, rotating between cycles. |
+| `func_80117664` | Spawn a type 0x61 object with subtype 3 and a 32-tick timer. |
+| `func_801176E0` | Set the triangle rotation and move the vertices down until the timer expires. |
+| `func_801212D4` | Roll back and forth, adjusting speed to the slope and pausing at each end. |
+| `func_8012175C` | Initialize and update sprite and rolling model variants. |
+| `func_80121B90` | Choose a nearby spawn point and spawn a pair facing opposite directions. |
 | `func_8011EC04` | Spawn an effect at the end of animation 21 and clear the event flag. |
 | `func_8011ED78` | Spawn type 0x46 after animation 21. |
 | `func_8011EEE4` | Select one spawn or three spawns at different angles. |
@@ -113,14 +120,6 @@ The second label in each pair falls inside the enclosing routine. Refresh existi
 |---|---|
 | `func_80115C50` | `func_80115C70` |
 | `func_801170E4` | `func_801172E8` |
-| `func_8011EC04` | Spawn an effect at the end of animation 21 and clear the event flag. |
-| `func_8011ED78` | Spawn type 0x46 after animation 21. |
-| `func_8011EEE4` | Select one spawn or three spawns at different angles. |
-| `func_8011F158` | Spawn type 0x4B beside the parent after animation 21. |
-| `func_8011F2C4` | Repeat with successive variants for a randomly selected number of cycles. |
-| `func_8011F4A4` | Repeat once, advancing the randomly selected variant modulo four. |
-| `func_8011F674` | Spawn type 0x48 when animation 20 begins. |
-| `func_8011F7E0` | Spawn type 0x4F, reset the animation state and set the completion flag. |
 | `func_8011C620` | `func_8011C678` |
 | `func_8011CE54` | `func_8011CF9C` |
 | `func_8011CFA0` | `func_8011D4F4` |
@@ -133,5 +132,6 @@ The second label in each pair falls inside the enclosing routine. Refresh existi
 |---|---|---|
 | `func_801163EC` | 22/30 | GCC fills the delay slot after the allocation check. |
 | `func_80116778` | 20/26 | GCC fills the allocation delay slot for a void function. The only caller ignores the result, so the return type stays unresolved. |
+| `func_80117894` | 5/135 | The model pointer store moves ahead of the rotation resets. |
 | `func_80118D9C` | 9/67 | Angle registers and the rotation load differ. |
 | `func_8011C47C` | 2/105 | The case 2 check uses a different register for the second object’s flags. |
