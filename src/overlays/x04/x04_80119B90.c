@@ -62,7 +62,7 @@ void func_80119B90(Obj *obj) {
     }
 }
 
-void func_8011DF28(Obj *obj);
+s32 func_8011DF28(Obj *obj);
 
 /* Spawn the rising effect every 64 ticks or update and release an existing effect. */
 void func_80119D8C(Obj *obj) {
