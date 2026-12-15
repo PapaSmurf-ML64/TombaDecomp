@@ -7,6 +7,7 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 ## Matched functions
 
 | Function | What it does |
+| `func_80117A30` | Accelerate the object along its path and restore the saved position after it deactivates. |
 |---|---|
 | `func_80117E90` | Set the rotation and bounds for 13 subtypes, update the object, or release it. |
 | `func_80120710` | Check the height-dependent contact bounds and copy the facing bit on a hit. |
