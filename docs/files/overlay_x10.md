@@ -1,6 +1,6 @@
 # Overlay `x10`
 
-Area overlay. Its own code is in `src/overlays/x10/x10.c`; the code shared by all area overlays is compiled from `src/overlays/x00/x00_common.c` ([overlay_common.md](overlay_common.md)).
+Area overlay. Its 17 local source files under `src/overlays/x10/` own their switch tables. The code shared by all area overlays is compiled from `src/overlays/x00/x00_common.c` ([overlay_common.md](overlay_common.md)).
 
 The return path of `func_801192A8` ends just before `func_80119410`. Refresh existing splits with `python3 tools/sync_overlay_src.py x10`.
 
