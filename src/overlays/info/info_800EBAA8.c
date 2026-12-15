@@ -319,7 +319,94 @@ void func_800ECC64(Obj *obj) {
     followParent(obj);
 }
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info_800EBAA8", func_800ECCF0);
+extern u8 D_8009C213, D_8009C243;
+
+/* Probably: carried item. Unless D_8009C213 is 5, place the object at the
+   player's hands for the facing in D_800A53C6 & 7 (animation 0xD2 or 0xD3,
+   facing 0 or 2, offset 4 left or right), one layer in front of the player
+   or two behind; release it (state 3) while D_8009C618 is 3 or the first
+   time D_8009C243 is 1. */
+void func_800ECCF0(Obj *obj) {
+    func_80022E44(obj);
+    if (D_8009C213 == 5) {
+        return;
+    }
+    switch (D_800A53C6 & 7) {
+    case 0:
+        obj->unk2E = 0;
+        obj->unk24 = D_800EDB30[obj->unk3].anims[0xD2];
+        obj->x.h.i = D_800A5398.x.h.i - 4;
+        obj->y.h.i = D_800A5398.y.h.i - 0x10;
+        obj->unkF = D_800A5398.unkF + 1;
+        break;
+    case 1:
+        obj->unk2E = 0;
+        obj->unk24 = D_800EDB30[obj->unk3].anims[0xD3];
+        obj->x.h.i = D_800A5398.x.h.i - 4;
+        obj->y.h.i = D_800A5398.y.h.i - 0x10;
+        obj->unkF = D_800A5398.unkF - 2;
+        break;
+    case 2:
+        obj->unk2E = 0;
+        obj->unk24 = D_800EDB30[obj->unk3].anims[0xD3];
+        obj->x.h.i = D_800A5398.x.h.i;
+        obj->y.h.i = D_800A5398.y.h.i - 0x10;
+        obj->unkF = D_800A5398.unkF - 2;
+        break;
+    case 3:
+        obj->unk2E = 2;
+        obj->unk24 = D_800EDB30[obj->unk3].anims[0xD3];
+        obj->x.h.i = D_800A5398.x.h.i + 4;
+        obj->y.h.i = D_800A5398.y.h.i - 0x10;
+        obj->unkF = D_800A5398.unkF - 2;
+        break;
+    case 4:
+        obj->unk2E = 2;
+        obj->unk24 = D_800EDB30[obj->unk3].anims[0xD2];
+        obj->x.h.i = D_800A5398.x.h.i + 4;
+        obj->y.h.i = D_800A5398.y.h.i - 0x10;
+        obj->unkF = D_800A5398.unkF + 1;
+        break;
+    case 5:
+        obj->unk2E = 2;
+        obj->unk24 = D_800EDB30[obj->unk3].anims[0xD3];
+        obj->x.h.i = D_800A5398.x.h.i + 4;
+        obj->y.h.i = D_800A5398.y.h.i - 0x10;
+        obj->unkF = D_800A5398.unkF + 1;
+        break;
+    case 6:
+        obj->unk2E = 0;
+        obj->unk24 = D_800EDB30[obj->unk3].anims[0xD3];
+        obj->x.h.i = D_800A5398.x.h.i;
+        obj->y.h.i = D_800A5398.y.h.i - 0x10;
+        obj->unkF = D_800A5398.unkF + 1;
+        break;
+    case 7:
+        obj->unk2E = 0;
+        obj->unk24 = D_800EDB30[obj->unk3].anims[0xD3];
+        obj->x.h.i = D_800A5398.x.h.i - 4;
+        obj->y.h.i = D_800A5398.y.h.i - 0x10;
+        obj->unkF = D_800A5398.unkF + 1;
+        break;
+    }
+    func_800229FC(obj);
+    /* The pointer-cast store keeps the D_8009C618 load after it. */
+    *(s32 *)((u8 *)obj + 0x18) = D_800A5398.z.w;
+    obj->unkE = 3;
+    if (D_8009C618 == 3) {
+        obj->unk4 = 3;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        obj->unk7 = 0;
+    }
+    if (D_8009C243 == 1) {
+        D_8009C243 = 2;
+        obj->unk4 = 3;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        obj->unk7 = 0;
+    }
+}
 
 void func_800EC4EC(Obj *obj);
 void func_800ECCF0(Obj *obj);
