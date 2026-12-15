@@ -5,11 +5,14 @@ The local code begins at `func_8011545C`, which `func_80115708` calls twice. Its
 | Function | What it does | Status |
 |---|---|---|
 | `func_801155A4` | Rotate the view and update the camera translation. | matched |
+| `func_80115708` | Track the camera, spawn a group and update the task after a delay. | matched |
 | `func_8011590C` | Update the NPC and select dialogue by area and player position. | matched |
 | `func_80115AB4` | Dispatch the object update by area. | matched |
 | `func_80115AF0` | Append fixed and position-dependent model parts in area zero. | matched |
+| `func_80115D0C` | Animate six score digits and their trailing element, then release the slot. | matched |
 | `func_801160A0` | Reserve a score display slot and lay out the digits and trailing element. | matched |
 | `func_80116498` | Animate an offset from the parent and copy the position to the player and camera. | matched |
+| `func_801167B8` | Set a subtype palette and draw the animation relative to the camera. | matched |
 | `func_80117654` | Spawn type 0x56 objects from a list of position offsets. | matched |
 | `func_801179BC` | Select the motion offset and apply falling or oscillating motion. | matched |
 | `func_80118A4C` | Adjust speed from the angle difference and set the vertical velocity. | matched |
@@ -27,12 +30,15 @@ The local code begins at `func_8011545C`, which `func_80115708` calls twice. Its
 | `func_8011D6A8` | Classify the current value against three thresholds. | matched |
 | `func_8011D858` | Run both player update routines. | matched |
 | `func_8011D6F8` | Trigger the contact reaction and decrement the linked task counter. | matched |
+| `func_8011D890` | Choose the result script and advance its dialogue and player-control commands. | matched |
+| `func_8011DF14` | Test camera-relative bounds and submit visible objects by draw type. | matched |
 | `func_8011E068` | Animate the object, then spin through an arc and release it offscreen. | matched |
 
-All other functions remain in assembly. Seven attempts still differ.
+All other functions remain in assembly. Eight attempts still differ.
 
 | Function | Words different | Remaining issue |
 |---|---|---|
+| `func_8011545C` | 16/82 | The acceleration store merges with the speed clamp |
 | `func_80117740` | 8/64 | The compiler uses one base for both path points |
 | `func_80117840` | 8/95 | The backward path update also shares the point base |
 | `func_80117FBC` | 2/301 | Register for the height comparison in substate 1 |
