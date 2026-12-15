@@ -15,6 +15,10 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 | `func_80127098` | Advance the timed animation sequence and update the player's action. |
 | `func_801273B0` | Launch a spinning sprite, then accelerate it downward. |
 |---|---|
+| `func_80119038` | Set rotation tables and offsets for each link and bounds at the end. |
+| `func_80119158` | Rotate a link about its parent and oscillate the end link. |
+| `func_80119894` | Dispatch chain setup and motion by area, then release the object. |
+| `func_801192E0` | Select motion from contacts at the end of the chain, then rotate from the root. |
 | `func_8011A674` | Pull the player toward the object with increasing speed until within 16 units. |
 | `func_8011A7B0` | Check the player state, depth, approach angle and distance. |
 | `func_8011A8D8` | Turn toward the selected angle in steps of at most two. |

@@ -81,7 +81,7 @@ void func_80118B88(Obj *obj) {
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_80118148", func_80118C7C);
 
 /* Reset motion and record the object’s position relative to its parent. */
-void func_80118F9C(Obj *obj) {
+inline void func_80118F9C(Obj *obj) {
     u8 unused[0x48]; /* Preserve the original stack frame. */
     Obj *parent = obj->unk90;
 
@@ -104,13 +104,299 @@ void func_80118F9C(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_80118148", func_80119038);
+typedef struct {
+    s16 *x, *y, *z;
+    s16 *scaleX, *scaleY, *scaleZ;
+    s16 *roll;
+} ChainAngles;
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_80118148", func_80119158);
+extern s16 D_80134CC4[], D_80134BFC[];
+extern s16 D_80134C7C[][4], D_80134C84[][4], D_80134C8C[][4];
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_80118148", func_801192E0);
+/* Initialize each link's rotation tables, offsets and end bounds. */
+void func_80119038(Obj *obj) {
+    u8 unused[0x48]; /* Preserve the original matrix workspace. */
+    Obj *link;
+    Obj *prev;
+    Obj *child;
+    ChainAngles *angles;
+    s32 x, y, z;
+    s16 *roll;
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_80118148", func_80119894);
+    obj->unk6B = 0;
+    if (!obj->unk90) {
+        link = obj;
+        prev = link;
+        for (;;) {
+            /* Read all coordinates before resetting the motion selector. */
+            x = *(volatile s32 *)&link->x.w;
+            y = *(volatile s32 *)&link->y.w;
+            z = *(volatile s32 *)&link->z.w;
+            *(volatile u16 *)&link->unkB4 = 0;
+            link->unkB6 = 0;
+            angles = (ChainAngles *)((u8 *)link + 0xB8);
+            angles->x = D_80134CC4;
+            angles->y = D_80134CC4;
+            angles->z = D_80134CC4;
+            roll = D_80134BFC;
+            angles->scaleX = D_80134C7C[obj->unk3];
+            angles->scaleY = D_80134C84[obj->unk3];
+            angles->scaleZ = D_80134C8C[obj->unk3];
+            child = link->unk94;
+            if (!child) {
+                link->unk6C = 20;
+                link->unk6E = 40;
+                link->unk70 = 15;
+                link->unk72 = 30;
+            } else {
+                link->unk0 = 2;
+            }
+            *(s16 **)((u8 *)link + 0xD0) = roll;
+            link = link->unk94;
+            if (!link) {
+                break;
+            }
+            prev->unk30 = (s32)((u32)link->x.w - (u32)x);
+            prev->unk34 = (s32)((u32)link->y.w - (u32)y);
+            prev->unk38 = (s32)((u32)link->z.w - (u32)z);
+            prev = link;
+        }
+    }
+}
+
+void *ApplyMatrixLV(void *matrix, void *in, void *out);
+
+/* Rotate a link about its parent and add a smaller oscillation at the end. */
+void func_80119158(Obj *obj) {
+    s32 in[4], out[4];
+    s16 rotation[4];
+    s32 matrix[8];
+    /* Test the link in v1, then retain the parent in s2 across matrix calls. */
+    register Obj *parent __asm__("s2");
+    register Obj *link __asm__("v1");
+
+    switch (obj->unk5) {
+    case 0:
+        obj->unk80 = 0;
+        if (!obj->unk3) {
+            obj->unk5++;
+        }
+        break;
+    case 1:
+        if (!obj->unk90) {
+            obj->unk7C += func_80022570() & 31;
+        } else {
+            obj->unk7C = obj->unk90->unk7C;
+        }
+        obj->unk80 = func_8002299C((u8)obj->unk7C, 4096);
+        obj->unk8C = (obj->unk80 >> 8) & 4095;
+        break;
+    }
+    link = obj->unk90;
+    if (link) {
+        parent = link;
+        rotation[0] = 0;
+        rotation[1] = 0;
+        rotation[2] = obj->unk8C;
+        RotMatrix(rotation, matrix);
+        in[0] = obj->unk30;
+        in[1] = obj->unk34;
+        in[2] = obj->unk38;
+        ApplyMatrixLV(matrix, in, out);
+        obj->x.w = parent->x.w + out[0];
+        obj->y.w = parent->y.w + out[1];
+        obj->z.w = parent->z.w + out[2];
+        if (!obj->unk94) {
+            obj->unk8C = func_8002299C((u8)obj->unk80, 64);
+        }
+    }
+    func_80022E44(obj);
+}
+
+extern s16 D_80134C00[], D_80134C20[], D_80134CC8[], D_80134CE8[];
+extern s16 D_80134D1C[], D_80134D3C[], D_80134D70[], D_80134D90[];
+extern s16 D_80134C94[][3], D_80134C96[][3], D_80134C98[][3];
+
+/* Pick a motion from the last link's contacts and rotate the chain from the root. */
+void func_801192E0(Obj *obj) {
+    s32 in[4], out[4];
+    s16 rotation[4];
+    s32 matrix[8];
+    Obj *link;
+    ChainAngles *angles;
+    s32 active;
+    s32 x, y, z;
+    s16 *scaleX, *scaleY, *scaleZ;
+
+    func_80022D3C(obj, 64);
+    if (!obj->unk1 || obj->unk90) {
+        return;
+    }
+    link = obj;
+    for (;;) {
+        if (!link->unk94) {
+            active = 0;
+            switch (link->unk69) {
+            case 1:
+            case 3:
+            case 4:
+                if (!obj->unkB6) {
+                    active = 1;
+                    obj->unkB4 = link->unk69;
+                    obj->unkB6 = 4;
+                }
+                break;
+            default:
+                if (obj->unkB6) {
+                    obj->unkB6--;
+                }
+                break;
+            }
+            switch (link->unk68) {
+            case 1:
+                obj->unkB4 = 2;
+                active = 1;
+                break;
+            case 2:
+                if (!obj->unkB6) {
+                    active = 1;
+                    obj->unkB4 = 4;
+                    obj->unkB6 = 4;
+                }
+                break;
+            }
+            link->unk69 = 0;
+            link->unk68 = 0;
+            obj->unk2E = link->unk2E;
+            break;
+        }
+        link = link->unk94;
+    }
+    link = obj;
+    x = link->x.w;
+    y = link->y.w;
+    z = link->z.w;
+    angles = (ChainAngles *)((u8 *)obj + 0xB8);
+    scaleX = angles->scaleX;
+    scaleY = angles->scaleY;
+    scaleZ = angles->scaleZ;
+    for (;;) {
+        angles = (ChainAngles *)((u8 *)link + 0xB8);
+        if (active) {
+            link->unkB4 = obj->unkB4;
+            switch (obj->unkB4) {
+            case 1:
+                angles->x = D_80134CC8;
+                angles->roll = D_80134C00;
+                break;
+            case 2:
+                angles->y = D_80134D1C;
+                angles->z = D_80134D70;
+                angles->roll = D_80134C00;
+                break;
+            case 3:
+                angles->x = D_80134CE8;
+                angles->roll = D_80134C20;
+                break;
+            case 4:
+                angles->y = D_80134D3C;
+                angles->z = D_80134D90;
+                angles->roll = D_80134C20;
+                break;
+            }
+        }
+        rotation[0] = *angles->x / *scaleX;
+        if (!obj->unk2E) {
+            rotation[1] = 4096 - *angles->y / *scaleY;
+            rotation[2] = 4096 - *angles->z / *scaleZ;
+        } else {
+            rotation[1] = *angles->y / *scaleY;
+            rotation[2] = *angles->z / *scaleZ;
+        }
+        RotMatrix(rotation, matrix);
+        if (!link->unk94) {
+            link->unk84 = D_80134C94[link->unk3][0] + rotation[0];
+            link->unk88 = D_80134C96[link->unk3][0] + rotation[1];
+            link->unk8C = D_80134C98[link->unk3][0] + rotation[2] + *angles->roll;
+        } else {
+            link->unk84 = rotation[0];
+            link->unk88 = rotation[1];
+            link->unk8C = rotation[2];
+        }
+        if ((u16)*++angles->x == 0x8000) {
+            angles->x--;
+        }
+        if ((u16)*++angles->y == 0x8000) {
+            angles->y--;
+        }
+        if ((u16)*++angles->z == 0x8000) {
+            angles->z--;
+        }
+        if ((u16)*++angles->roll == 0x8000) {
+            angles->roll--;
+        }
+        scaleX++;
+        scaleY++;
+        scaleZ++;
+        in[0] = link->unk30;
+        in[1] = link->unk34;
+        in[2] = link->unk38;
+        ApplyMatrixLV(matrix, in, out);
+        x += out[0];
+        y += out[1];
+        z += out[2];
+        if (!link->unk94) {
+            break;
+        }
+        link = link->unk94;
+        link->x.w = x;
+        link->y.w = y;
+        link->z.w = z;
+    }
+}
+
+/* Choose the chain initializer and update by area, then release on state three.
+ * Separate area 2 from the default to preserve the comparison order. */
+void func_80119894(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unkA4 = 0;
+        switch (D_8009BCCA) {
+        case 0:
+        case 1:
+            func_80118F9C(obj);
+            break;
+        case 2:
+            func_80119038(obj);
+            break;
+        default:
+            func_80119038(obj);
+            break;
+        }
+        obj->unk4++;
+        break;
+    case 1:
+        switch (D_8009BCCA) {
+        case 0:
+        case 1:
+            func_80119158(obj);
+            break;
+        case 2:
+            func_801192E0(obj);
+            break;
+        default:
+            func_801192E0(obj);
+            break;
+        }
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_80118148", func_80119A14);
 
