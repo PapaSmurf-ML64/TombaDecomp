@@ -1,4 +1,5 @@
 #include "common.h"
+#include "agentM4_list.h"
 
 void func_80053BB4(void *, void *);
 s32 func_80051C98(u8 *, u8 *);
@@ -445,7 +446,54 @@ INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004A6A0);
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004AA70);
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004AD8C);
+/* Select the mode 13 renderer by player type, or use the general object pass. */
+static inline void draw_player_or_object(Obj *obj) {
+    if (obj->unkA == 13) {
+        switch (D_800A539A) {
+        case 0:
+            func_8004A6A0(obj);
+            break;
+        case 1:
+            func_800E9EB8(obj);
+            break;
+        case 2:
+            func_800EB490(obj);
+            break;
+        case 3:
+            func_800EAAC8(obj);
+            break;
+        }
+    } else {
+        func_80045EFC(obj);
+    }
+}
+
+/* Save and drain the queue at D_1F80021C or replay its saved entries. */
+void func_8004AD8C(void) {
+    s32 count;
+    void **queue;
+    Obj *obj;
+
+    if (D_1F8001C6) {
+        count = D_1F800250;
+        queue = D_1F800260;
+        while (count) {
+            obj = *queue++;
+            count--;
+            draw_player_or_object(obj);
+        }
+    } else {
+        D_1F800250 = D_1F800246;
+        D_1F800260 = D_1F80021C;
+        while (D_1F800246) {
+            obj = *D_1F80021C++;
+            D_1F800246--;
+            if (obj->unk1) {
+                draw_player_or_object(obj);
+            }
+        }
+    }
+}
 
 void func_8004B450(Obj *);
 void func_80123148(Obj *);
@@ -958,7 +1006,54 @@ void func_8004DD14(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004DFA0);
+/* Submit visible sprite parts at the object's depth, optionally overriding the palette. */
+void func_8004DFA0(Obj *obj) {
+    s16 depth, tpage;
+    u8 *mode, *f;
+    SprtPrim *p;
+    SprFrameRef *t;
+    s32 n;
+
+    if (((u8 *)obj)[0xB] == 2) {
+        depth = S16(obj, 0xE);
+    } else {
+        depth = (s8)((u8 *)obj)[0xF];
+    }
+    mode = D_1F800164;
+    SetDrawMode(mode, 0, 0, 0, 0);
+    AddPrim(D_1F8001E0 + (depth * 4 + 0xC90), mode);
+    D_1F800164 += 12;
+    t = (SprFrameRef *)obj->unk3C;
+    t += *(u16 *)obj->unk24;
+    f = PTR(obj, 0x3C) + t->off;
+    n = t->unk0;
+    tpage = A16(f, 6);
+    do {
+        p = (SprtPrim *)D_1F800164;
+        p->w = f[0xA];
+        p->h = f[0xB];
+        p->x = obj->x.h.i + (s8)f[0xE];
+        p->y = obj->y.h.i + (s8)f[0xF];
+        if (((u16)p->y <= 240 || (u16)(p->y + p->h) <= 240) &&
+            ((u16)p->x <= 320 || (u16)(p->x + p->w) <= 320)) {
+            SetSprt(p);
+            SetSemiTrans(p, obj->unkD >> 7);
+            p->code |= 1;
+            *(u32 *)&p->u = *(u32 *)f;
+            if (obj->unkD & 1) {
+                p->clut = obj->unk8;
+            }
+            AddPrim(D_1F8001E0 + (depth * 4 + 0xC90), p);
+            D_1F800164 += sizeof(SprtPrim);
+        }
+        f += 16;
+        n--;
+    } while (n);
+    mode = D_1F800164;
+    SetDrawMode(mode, 0, 0, obj->unk1E + tpage, 0);
+    AddPrim(D_1F8001E0 + (depth * 4 + 0xC90), mode);
+    D_1F800164 += 12;
+}
 
 typedef struct {
     s16 tpage;
@@ -1038,13 +1133,17 @@ void func_8004E468(u8 *p) {
 typedef struct {
     u8 pad0[0x18];
     SprFrameRef *sprites;
-    u8 pad1C[4];
+    s16 **segments;
     u16 **backdrops;
     u16 **digits;
-    u8 pad28[8];
+    u16 **items;
+    u8 pad2C[4];
     u16 *counterFrame;
-    u8 pad34[8];
+    u16 *slotFrame;
+    u8 pad38[4];
     u8 value[8];
+    u8 pad44[0x64 - 0x44];
+    u8 palette[3];
 } HudDigits;
 
 /* Draw one or two digits for the HUD counter, then its accompanying sprite. */
@@ -1110,9 +1209,96 @@ void func_8004E714(void *obj, s32 px, s32 py) {
     func_8004F24C(21, 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004E900);
+extern u16 *D_80012208[];
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004EB10);
+/* Draw the HUD segments with a palette selected by the current filled count. */
+void func_8004E900(void *obj, s32 px, s32 py, s32 amount) {
+    s16 x = px, y = py, filled = amount;
+    s32 i;
+    SprFrameRef *t;
+    SprtPrim *p;
+    u8 *f;
+
+    for (i = 0; i < D_8009BCD9; i++) {
+        t = ((HudDigits *)obj)->sprites;
+        t += *((HudDigits *)obj)->segments[i];
+        p = (SprtPrim *)D_1F800164;
+        f = PTR(obj, 0x18) + t->off;
+        SetSprt(p);
+        p->code |= 1;
+        SetSemiTrans(p, 0);
+        p->x = x + (s8)f[0xE];
+        p->y = y + (s8)f[0xF];
+        p->u = f[0];
+        p->v = f[1];
+        p->w = f[0xA];
+        p->h = f[0xB];
+        if (i < filled) {
+            if (filled < 3) {
+                p->clut = GetClut(0x170, 0x1F7);
+            } else if (filled < 5) {
+                p->clut = GetClut(0x170, 0x1F6);
+            } else if (filled < 7) {
+                p->clut = GetClut(0x170, 0x1F5);
+            } else {
+                p->clut = GetClut(0x170, 0x1F4);
+            }
+        } else {
+            p->clut = GetClut(0x170, 0x1F8);
+        }
+        AddPrim(D_1F8001E0 + 4, p);
+        D_1F800164 += sizeof(SprtPrim);
+    }
+    func_8004F3DC(obj, x, y, *D_80012208[filled]);
+    func_8004F24C(21, 1);
+}
+
+extern s16 D_8007EC70[], D_8007EC78[];
+extern s16 D_8007EC80[][3];
+
+/* Draw an item slot, its optional icon and the two layers of its bar. */
+void func_8004EB10(void *obj, s32 slot, s32 px, s32 py, s32 flag) {
+    s16 x = px, y = py, showIcon = flag;
+    SprFrameRef *t;
+    SprtPrim *p;
+    u8 *f;
+    TileRect rect;
+
+    if (showIcon) {
+        func_8004F2CC(obj, (s16)(x + 8), y, *((HudDigits *)obj)->items[D_8009C100[slot] + 1]);
+    }
+    t = ((HudDigits *)obj)->sprites;
+    t += *((HudDigits *)obj)->slotFrame;
+    p = (SprtPrim *)D_1F800164;
+    f = PTR(obj, 0x18) + t->off;
+    SetSprt(p);
+    p->code |= 1;
+    p->x = x;
+    p->y = y;
+    p->u = f[0];
+    p->v = f[1];
+    p->w = f[0xA];
+    p->h = f[0xB];
+    p->clut = GetClut(0x150, slot * 4 + (s16)(((HudDigits *)obj)->palette[slot] + 0x1E4));
+    AddPrim(D_1F8001E0 + 4, p);
+    D_1F800164 += sizeof(SprtPrim);
+    func_8004F24C(20, 1);
+
+    rect.x = x + 19;
+    rect.y = y + 2;
+    if (!showIcon && D_8009C40C[D_8007EC70[slot]] && D_8009BCF8 == D_8007EC78[slot]) {
+        rect.w = D_8009C104[3];
+    } else {
+        rect.w = D_8009C104[slot];
+    }
+    rect.h = 4;
+    func_8004F510(&rect, 255, 255, 0);
+    rect.x = x + 19;
+    rect.y = y + 2;
+    rect.w = 61;
+    rect.h = 4;
+    func_8004F510(&rect, D_8007EC80[slot][0], D_8007EC80[slot][1], D_8007EC80[slot][2]);
+}
 
 extern u16 *D_80012310, *D_80012314, *D_80012318;
 extern u16 *D_8001232C, *D_80012330, *D_80012334;
@@ -1167,7 +1353,46 @@ void func_8004ED80(void *obj, s32 px, s32 py) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004EFA8);
+/* Draw the text list, clearing and skipping entries marked to wait one frame. */
+void func_8004EFA8(s32 list) {
+    DrawEnvBuf env;
+    SprtPrim *p;
+    s32 i;
+    s16 id;
+
+    GetDrawEnv(&env);
+    func_8004F24C(env.tpage, 1);
+    for (i = 0; i < D_800A39B0[list].count; i++) {
+        id = D_800A4140[list][i].id;
+        if (id & 0x8000) {
+            D_800A4140[list][i].id = id & 0x7FFF;
+            continue;
+        }
+        p = (SprtPrim *)D_1F800164;
+        SetSprt(p);
+        p->code |= 1;
+        id &= 0xFFF;
+        if (D_800A5140[id].unk9 == 0) {
+            p->x = D_800A39B0[list].x + D_800A4140[list][i].x;
+            if (D_800A5140[id].advance > 10) {
+                p->y = D_800A39B0[list].y + D_800A4140[list][i].y - 2;
+            } else {
+                p->y = D_800A39B0[list].y + D_800A4140[list][i].y;
+            }
+        } else {
+            p->x = D_800A39B0[list].x + D_800A4140[list][i].x - 11;
+            p->y = D_800A39B0[list].y + D_800A4140[list][i].y - 10;
+        }
+        p->u = D_800A5140[id].x * 4;
+        p->v = D_800A5140[id].y;
+        p->w = D_800A5140[id].advance;
+        p->h = D_800A5140[id].height;
+        p->clut = GetClut(0x160, 0x1E3);
+        AddPrim(D_1F8001E0 + 4, p);
+        D_1F800164 += sizeof(SprtPrim);
+    }
+    func_8004F24C(0, 1);
+}
 
 /* Allocate a DR_MODE primitive from the prim pool (D_1F800164), set tpage, link into OT slot z. */
 void func_8004F24C(s32 tpage, s32 z) {
