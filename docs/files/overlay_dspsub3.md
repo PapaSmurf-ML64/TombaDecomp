@@ -15,10 +15,10 @@ context `D3Ctx`: unk12 column, unk16 row, unk48[] table pointers).
 | func_800EB964 | matched | Move through eight-entry pages using the supplied count. |
 | func_800E8D68 | matched | Draw enabled menu entries in two columns. |
 | func_800E8F5C | matched | Draw eight digit slots with leading zeros suppressed and submit translucent sprite parts. |
-| func_800E9858 | asm | Count and draw two totals. Loop register allocation differs in 161/195 words. |
+| func_800E9858 | matched | Draw three-digit totals for values of 255 and nonzero values, excluding index 18. |
 | func_800EA180 | matched | Draw current and total page numbers and fixed icons. |
 | func_800EA3A0 | matched | Draw the slot icon and the hundreds and tens places of a percentage. |
-| func_800EA54C | asm | Draw frame parts. The layer calculation moves outside the loop, with 73/125 words differing. |
+| func_800EA54C | matched | Draw sprite parts, then submit the texture page for their layer. |
 | func_800E9148 | matched | Select the menu frame list and highlight the cursor row. |
 | func_800E9600 | matched | Draw eight-entry pages and mark the selected row with a translucent tile. |
 | func_800E9F00 | matched | Draw names and optional two-digit counts. |
