@@ -8,6 +8,12 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 
 | Function | What it does |
 |---|---|
+| `func_80118DBC` | Initialize the rotation range and turn on contact or under continuous drive. |
+| `func_80119124` | Set subtype bounds and toggle the facing flag on a three-tick timer. |
+| `func_801192A8` | Initialize four vertices for the selected strip. |
+| `func_80119688` | Focus the camera and scale up the object before activating its children. |
+| `func_80119818` | Start a timed area transition on contact and enlarge the sprite. |
+| `func_80119AC8` | Initialize the transition object and draw its two scaled child sprites. |
 | `func_8011A328` | Project the sprite with area-specific parallax and draw it in horizontal range. |
 | `func_8011A650` | Start flight, update contact and motion, and handle the action button. |
 | `func_8011AAF4` | Update flight, checking contact, vertical speed and the linked object's flags. |
