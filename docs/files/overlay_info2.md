@@ -194,6 +194,7 @@ From the source comments; not yet described in the sections above.
 | `func_800FC3C0` | Scripted player walk (cf. func_800FC294): start at (0x12E, 0x197) and walk up (and left every other frame down to x 0x120) for 145 frames. Proposed name: `info2_ScriptedWalkB`. |
 | `func_800FC8B0` | Picks the next sub-state (unk5) from the selector, progress flags and the current stage/area. |
 | `func_800FCE6C` | Object task: 0 = init (func_800FCCA4), 1 = animate while sub-state is 0, 2 = close, 3 = free (func_8001891C). |
+| `func_800ECC88` | Resolve player contact and record the object when facing it. |
 | `func_800ECEEC` | Refresh area bounds and check the player against qualifying active objects. Proposed name: `info2_CheckPlayerContacts`. |
 | `func_800E9DE8` | Advance the timed scene and request the task transition. |
 
@@ -211,3 +212,9 @@ The contact pass requires `D_8009BCAA == 0`, a player state
 `D_1F80019E` and decremented as it scans. Only objects with bit 0
 of `unk0` set and kind `0x2D`, `0x2E`, or `0x30` are passed
 to `func_800ECC88` with the player object.
+
+`func_800ECC88` separates the player from an overlapping object on
+the axis with less penetration. A tie uses Y. Objects with `unk9C == 1`
+extend the vertical test by eight pixels on each side and always
+resolve along X. A player facing an eligible object while `unkAC == 1`
+records it in `unk90` and ends the scan.
