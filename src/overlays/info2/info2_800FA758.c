@@ -1101,13 +1101,139 @@ void func_800FCE6C(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800FA758", func_800FCF24);
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800FA758", func_800FD410);
+extern Obj *D_8009E65C, *D_8009E664;
+void func_800F4590(Obj *obj, s32 mode, s32 arg);
+
+/* Run the two-message scene, fade down and move the last actor before returning control. */
+void func_800FD410(Obj *obj) {
+    Obj *first = D_8009E65C;
+    Obj *second = D_8009E660;
+    Obj *last = D_8009E664;
+    SPos pos;
+
+    switch (obj->unk6) {
+    case 0:
+        if (D_8009BCA2) {
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_800A53C6 = 6;
+            D_800A539C = 4;
+            D_800A539D = 3;
+            D_800A539E = 0;
+            first->unk5 = 2;
+            first->unk6 = 0;
+            last->unk5 = 2;
+            last->unk6 = 0;
+            obj->unk8 = 120;
+            obj->unk6++;
+        }
+        break;
+    case 1:
+        if (--obj->unk8 <= 0) {
+            first->unk2E = 2;
+            pos = *(SPos *)&first->x;
+            func_800F4590(first, 8, 0);
+            first->unk90 = func_800307AC(3, 14, &pos);
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        if (first->unk90->unk4 == 2) {
+            first->unk90->unk4 = 3;
+            pos = *(SPos *)&first->x;
+            first->unk90 = func_800307AC(3, 15, &pos);
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        if (first->unk90->unk4 == 2) {
+            first->unk90->unk4 = 3;
+            first->unk2E = 3;
+            func_800F4590(first, 4, 0);
+            obj->unk8 = 130;
+            obj->unk6++;
+        }
+        break;
+    case 4:
+        first->y.h.i += 2;
+        if (--obj->unk8 <= 0) {
+            first->unk4 = 3;
+            D_800A53C6 = 2;
+            D_800A539C = 4;
+            D_800A539D = 3;
+            D_800A539E = 0;
+            obj->unk6++;
+        }
+        break;
+    case 5:
+        if (!D_8009BCDD) {
+            D_8009BCA4 = 1;
+            obj->unk8 = 128;
+            obj->unk6++;
+        }
+        break;
+    case 6:
+        func_8004FB54(obj->unk8);
+        func_800F4590(second, 15, 0);
+        second->unk5 = 2;
+        second->unk6 = 0;
+        last->unkE = 2;
+        last->unkF = -12;
+        obj->unk6++;
+        break;
+    case 7:
+        obj->unk8 -= 16;
+        func_8004FB54(obj->unk8);
+        if (obj->unk8 <= 0) {
+            obj->unk8 = 120;
+            obj->unk6 = 8;
+        }
+        break;
+    case 8:
+        if (--obj->unk8 <= 0) {
+            obj->unk8 = 60;
+            second->unk4 = 3;
+            last->unk2E = 0;
+            obj->unk6++;
+        }
+        break;
+    case 9:
+        last->y.h.i++;
+        if (--obj->unk8 <= 0) {
+            obj->unk8 = 60;
+            last->unk2E = 0;
+            last->unk4 = 3;
+            func_80029788(0x5D, 1, 1);
+            obj->unk6++;
+        }
+        break;
+    case 10:
+        if (--obj->unk8 <= 0) {
+            obj->unk8 = 200;
+            func_8001E31C(0xB2, 0);
+            obj->unk6++;
+        }
+        break;
+    case 11:
+        if (--obj->unk8 <= 0) {
+            D_800A53C6 = 2;
+            D_8009BCA4 = 0;
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            obj->unk4 = 1;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
 
 extern Obj *D_8009E650;
 extern Obj *D_800A5428;
 extern u8 D_8009C33F, D_8009C15E, D_8009C337;
-void func_800F4590(Obj *obj, s32 mode, s32 arg);
-void func_800FD410(Obj *obj);
 
 /* Probably: event task with the speaker D_8009E650, by step unk5:
    0 = wait for flag C33F (from events 30 and 31 while C15E is set, go to

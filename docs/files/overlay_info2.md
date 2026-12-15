@@ -242,6 +242,7 @@ From the source comments; not yet described in the sections above.
 | `func_800FC3C0` | Scripted player walk (cf. func_800FC294): start at (0x12E, 0x197) and walk up (and left every other frame down to x 0x120) for 145 frames. Proposed name: `info2_ScriptedWalkB`. |
 | `func_800FC8B0` | Picks the next sub-state (unk5) from the selector, progress flags and the current stage/area. |
 | `func_800FCE6C` | Object task: 0 = init (func_800FCCA4), 1 = animate while sub-state is 0, 2 = close, 3 = free (func_8001891C). |
+| `func_800FD410` | Run two messages, fade down and move the final actor before returning control. |
 | `func_800ECC88` | Resolve player contact and record the object when facing it. |
 | `func_800ECEEC` | Refresh area bounds and check the player against qualifying active objects. Proposed name: `info2_CheckPlayerContacts`. |
 | `func_800E9DE8` | Advance the timed scene and request the task transition. |
