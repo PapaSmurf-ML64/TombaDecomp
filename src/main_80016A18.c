@@ -1115,7 +1115,49 @@ INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80019E68);
 
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_8001A328);
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_8001A51C);
+extern s16 D_1F8001DC, D_1F8001DE;
+void func_8001A670(void);
+
+/* Reset the display and task state, then update input and run one state per frame. */
+void func_8001A51C(void) {
+    STask *task = D_1F8001D4;
+
+    D_1F8001D1 = 0;
+    D_1F8001D0 = 1;
+    *(u16 *)((u8 *)task + 0x48) = 0;
+    task->unk4A = 0;
+    task->unk4C = 0;
+    task->unk4E = 0;
+    *((u8 *)task + 0x6A) = 0;
+    D_8009D6DD = 0;
+    D_8009D6DE = 0;
+    D_8009D6DF = 0;
+    D_8009E3ED = 0;
+    D_8009E3EE = 0;
+    D_8009E3EF = 0;
+    D_1F8001DC = -1;
+    D_1F8001DE = 0;
+    D_8009EB4C = 0;
+    D_1F8001CE = 0;
+    D_8009EBA0 = 0;
+    func_80024B3C((u8 *)&D_1F800118);
+    D_1F8001FC = 0;
+    for (;;) {
+        func_800223E0();
+        switch (*(u16 *)((u8 *)D_1F8001D4 + 0x48)) {
+        case 0:
+            func_8001A670();
+            break;
+        case 1:
+            func_8001A954();
+            break;
+        case 2:
+            func_8001A774();
+            break;
+        }
+        func_800171D4(1);
+    }
+}
 
 void func_800177D8(void);
 
