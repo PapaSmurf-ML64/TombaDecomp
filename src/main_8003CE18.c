@@ -161,7 +161,7 @@ void func_8003D0E4(void) {
 }
 
 /* Script op: kill object var0 (and its child unk94), clear its slot. */
-void func_8003D1B0(void) {
+inline void func_8003D1B0(void) {
     ScriptCtx *ctx = D_8009E458;
     Obj **slot = (Obj **)&D_8009E640[ctx->unk1190];
     Obj *obj = *slot;
@@ -176,7 +176,7 @@ void func_8003D1B0(void) {
 }
 
 /* Script op: set player position-ish fields (unk40->unk2, unk16, unk44->unk2) from var0..2. */
-void func_8003D20C(void) {
+inline void func_8003D20C(void) {
     ScriptCtx *ctx = D_8009E458;
     D_800A5398.unk40->h.i = ctx->unk1190;
     D_800A5398.y.h.i = ctx->unk1194;
@@ -185,7 +185,7 @@ void func_8003D20C(void) {
 }
 
 /* Script op: read player fields (unk40->unk2, unk16, unk44->unk2) into var0..2. */
-void func_8003D25C(void) {
+inline void func_8003D25C(void) {
     ScriptCtx *ctx = D_8009E458;
     ctx->unk1190 = D_800A5398.unk40->h.i;
     ctx->unk1194 = D_800A5398.y.h.i;
@@ -317,7 +317,7 @@ void func_8003D2A8(void) {
 }
 
 /* Script op: var0 = object[var0]->unk6A. */
-void func_8003D5F8(void) {
+inline void func_8003D5F8(void) {
     ScriptCtx *ctx = D_8009E458;
     Obj *obj = D_8009E640[ctx->unk1190];
     if (obj != NULL) {
@@ -327,7 +327,7 @@ void func_8003D5F8(void) {
 }
 
 /* Script op: read object[var0] position-ish fields into var0..2. */
-void func_8003D648(void) {
+inline void func_8003D648(void) {
     ScriptCtx *ctx = D_8009E458;
     Obj *obj = D_8009E640[ctx->unk1190];
     if (obj != NULL) {
@@ -339,7 +339,7 @@ void func_8003D648(void) {
 }
 
 /* Script op: write object[var0] position-ish fields from var1..3. */
-void func_8003D6C0(void) {
+inline void func_8003D6C0(void) {
     ScriptCtx *ctx = D_8009E458;
     Obj *obj = D_8009E640[ctx->unk1190];
     if (obj != NULL) {
@@ -351,7 +351,7 @@ void func_8003D6C0(void) {
 }
 
 /* Script op: object[var0]->unk2E = var1. */
-void func_8003D72C(void) {
+inline void func_8003D72C(void) {
     ScriptCtx *ctx = D_8009E458;
     Obj *obj = D_8009E640[ctx->unk1190];
     if (obj != NULL) {
@@ -361,7 +361,7 @@ void func_8003D72C(void) {
 }
 
 /* Script op: var0 = object[var0]->unk2E. */
-void func_8003D77C(void) {
+inline void func_8003D77C(void) {
     ScriptCtx *ctx = D_8009E458;
     Obj *obj = D_8009E640[ctx->unk1190];
     if (obj != NULL) {
@@ -371,7 +371,7 @@ void func_8003D77C(void) {
 }
 
 /* Script op: var0 = (object[var0]->state == 2). */
-void func_8003D7CC(void) {
+inline void func_8003D7CC(void) {
     ScriptCtx *ctx = D_8009E458;
     Obj *obj = D_8009E640[ctx->unk1190];
     if (obj != NULL) {
@@ -381,7 +381,7 @@ void func_8003D7CC(void) {
 }
 
 /* Script op: object[var0]->unk0 = var1. */
-void func_8003D824(void) {
+inline void func_8003D824(void) {
     ScriptCtx *ctx = D_8009E458;
     Obj *obj = D_8009E640[ctx->unk1190];
     if (obj != NULL) {
@@ -391,7 +391,7 @@ void func_8003D824(void) {
 }
 
 /* Script op: call func_80022E44(object[var0]); var0 = object->unk1. */
-void func_8003D874(void) {
+inline void func_8003D874(void) {
     ScriptCtx *ctx = D_8009E458;
     Obj *obj = D_8009E640[ctx->unk1190];
     if (obj != NULL) {
@@ -402,21 +402,21 @@ void func_8003D874(void) {
 }
 
 /* Script op: flag table D_8009C10C[var0] = var1. */
-void func_8003D8EC(void) {
+inline void func_8003D8EC(void) {
     ScriptCtx *ctx = D_8009E458;
     D_8009C10C[ctx->unk1190] = ctx->unk1194;
     ctx->pc++;
 }
 
 /* Script op: var0 = flag table D_8009C10C[var0]. */
-void func_8003D920(void) {
+inline void func_8003D920(void) {
     ScriptCtx *ctx = D_8009E458;
     ctx->unk1190 = D_8009C10C[ctx->unk1190];
     ctx->pc++;
 }
 
 /* Script op: var0 = object[var0]->unk68 for object types 0x18/0x19; 0 if no object. */
-void func_8003D950(void) {
+inline void func_8003D950(void) {
     ScriptCtx *ctx = D_8009E458;
     Obj *obj = D_8009E640[ctx->unk1190];
     if (obj != NULL) {
@@ -433,21 +433,21 @@ void func_8003D950(void) {
 }
 
 /* Script op: var0 = flag table D_8009C20C[var0]. */
-void func_8003D9C4(void) {
+inline void func_8003D9C4(void) {
     ScriptCtx *ctx = D_8009E458;
     ctx->unk1190 = D_8009C20C[ctx->unk1190];
     ctx->pc++;
 }
 
 /* Script op: flag table D_8009C20C[var0] = var1. */
-void func_8003D9F4(void) {
+inline void func_8003D9F4(void) {
     ScriptCtx *ctx = D_8009E458;
     D_8009C20C[ctx->unk1190] = ctx->unk1194;
     ctx->pc++;
 }
 
 /* Script op: unless D_8009C618 == 3, call func_800EBD5C on the player; var0 = player unk68. */
-void func_8003DA28(void) {
+inline void func_8003DA28(void) {
     ScriptCtx *ctx = D_8009E458;
     if (D_8009C618 != 3) {
         func_800EBD5C(&D_800A5398, D_800A5398.unk40->h.i, D_800A5398.y.h.i);
@@ -457,7 +457,7 @@ void func_8003DA28(void) {
 }
 
 /* Script op: unless D_8009C618 == 3, set player unk6B to 0/1/2 from var0. */
-void func_8003DA9C(void) {
+inline void func_8003DA9C(void) {
     ScriptCtx *ctx = D_8009E458;
     if (D_8009C618 != 3) {
         switch (ctx->unk1190) {
@@ -476,7 +476,7 @@ void func_8003DA9C(void) {
 }
 
 /* Script op: write var1 to the selected object's byte 0x6B when player mode allows it. */
-void func_8003DB04(void) {
+inline void func_8003DB04(void) {
     ScriptCtx *ctx = D_8009E458;
     Obj *obj = D_8009E640[ctx->unk1190];
 
@@ -492,7 +492,7 @@ void func_8003DB04(void) {
 }
 
 /* Script op: set object[var0] unkE/unkF (type-dependent) from var1. */
-void func_8003DB70(void) {
+inline void func_8003DB70(void) {
     ScriptCtx *ctx = D_8009E458;
     Obj *obj = D_8009E640[ctx->unk1190];
     if (obj != NULL) {
@@ -609,14 +609,14 @@ void func_8003DCF0(void) {
 }
 
 /* Script op: player unk2E = var0. */
-void func_8003DE90(void) {
+inline void func_8003DE90(void) {
     ScriptCtx *ctx = D_8009E458;
     D_800A5398.unk2E = ctx->unk1190;
     ctx->pc++;
 }
 
 /* Run the scripted transition with a Boolean flag from var1. */
-void func_8003DEBC(void) {
+inline void func_8003DEBC(void) {
     ScriptCtx *ctx = D_8009E458;
     s32 value = ctx->unk1194;
     s32 index = ctx->unk1190;
@@ -630,42 +630,42 @@ void func_8003DEBC(void) {
 }
 
 /* Script op: game state unkA = var0. */
-void func_8003DF10(void) {
+inline void func_8003DF10(void) {
     ScriptCtx *ctx = D_8009E458;
     D_8009BCA0.unkA = ctx->unk1190;
     ctx->pc++;
 }
 
 /* Script op: call func_80020180(var0, var1, var2). */
-void func_8003DF3C(void) {
+inline void func_8003DF3C(void) {
     ScriptCtx *ctx = D_8009E458;
     func_80020180(ctx->unk1190, ctx->unk1194, ctx->unk1198);
     ctx->pc++;
 }
 
 /* Script op: call func_80031124(var0, 2) (probably plays a sound). */
-void func_8003DF88(void) {
+inline void func_8003DF88(void) {
     ScriptCtx *ctx = D_8009E458;
     func_80031124(ctx->unk1190, 2);
     ctx->pc++;
 }
 
 /* Script op: var0 = D_800A5401. */
-void func_8003DFCC(void) {
+inline void func_8003DFCC(void) {
     ScriptCtx *ctx = D_8009E458;
     ctx->unk1190 = D_800A5401;
     ctx->pc++;
 }
 
 /* Script op: var0 = player unk9E. */
-void func_8003DFF0(void) {
+inline void func_8003DFF0(void) {
     ScriptCtx *ctx = D_8009E458;
     ctx->unk1190 = D_800A5398.unk9E;
     ctx->pc++;
 }
 
 /* Script op: detach (var1 == 0) or call func_800ED1D4 on object[var0] of type 0x19. */
-void func_8003E014(void) {
+inline void func_8003E014(void) {
     ScriptCtx *ctx = D_8009E458;
     Obj *obj = D_8009E640[ctx->unk1190];
     s32 arg = ctx->unk1194;
@@ -681,14 +681,14 @@ void func_8003E014(void) {
 }
 
 /* Script op: call func_80031124(var0, 2) (duplicate of func_8003DF88). */
-void func_8003E0A4(void) {
+inline void func_8003E0A4(void) {
     ScriptCtx *ctx = D_8009E458;
     func_80031124(ctx->unk1190, 2);
     ctx->pc++;
 }
 
 /* Script op: game state unk3D = 0x10, unk4 = var0, unk3E = var1. */
-void func_8003E0E8(void) {
+inline void func_8003E0E8(void) {
     ScriptCtx *ctx = D_8009E458;
     s32 a = ctx->unk1190;
     s32 b = ctx->unk1194;
@@ -699,7 +699,7 @@ void func_8003E0E8(void) {
 }
 
 /* Script op: var0 < 0 -> optional sound + func_80029A84(); else func_80029788(var0, var1, var2). */
-void func_8003E12C(void) {
+inline void func_8003E12C(void) {
     ScriptCtx *ctx = D_8009E458;
     s32 a0 = ctx->unk1190;
     s32 a1 = ctx->unk1194;
@@ -717,7 +717,7 @@ void func_8003E12C(void) {
 }
 
 /* Script op: var0 = object[var0]->unk69. */
-void func_8003E1A8(void) {
+inline void func_8003E1A8(void) {
     ScriptCtx *ctx = D_8009E458;
     Obj *obj = D_8009E640[ctx->unk1190];
     if (obj != NULL) {
@@ -727,7 +727,7 @@ void func_8003E1A8(void) {
 }
 
 /* Script op: object[var0]->unk69 = var1. */
-void func_8003E1F8(void) {
+inline void func_8003E1F8(void) {
     ScriptCtx *ctx = D_8009E458;
     Obj *obj = D_8009E640[ctx->unk1190];
     if (obj != NULL) {
@@ -737,7 +737,7 @@ void func_8003E1F8(void) {
 }
 
 /* Script op: object[var0]->unk9C = var1. */
-void func_8003E248(void) {
+inline void func_8003E248(void) {
     ScriptCtx *ctx = D_8009E458;
     Obj *obj = D_8009E640[ctx->unk1190];
     if (obj != NULL) {
@@ -747,28 +747,28 @@ void func_8003E248(void) {
 }
 
 /* Script op: call func_800EDE44(&player, (s16)var0, (s16)var1). */
-void func_8003E298(void) {
+inline void func_8003E298(void) {
     ScriptCtx *ctx = D_8009E458;
     func_800EDE44(&D_800A5398, (s16)ctx->unk1190, (s16)ctx->unk1194);
     ctx->pc++;
 }
 
 /* Script op: var0 = D_8009C619. */
-void func_8003E2E8(void) {
+inline void func_8003E2E8(void) {
     ScriptCtx *ctx = D_8009E458;
     ctx->unk1190 = D_8009C619;
     ctx->pc++;
 }
 
 /* Script op: var0 = D_800A547A. */
-void func_8003E30C(void) {
+inline void func_8003E30C(void) {
     ScriptCtx *ctx = D_8009E458;
     ctx->unk1190 = D_800A547A;
     ctx->pc++;
 }
 
 /* Script op: add var0 to player unk98 clamped to game state unk39 (probably health/max); var0 = 1 if already full. */
-void func_8003E330(void) {
+inline void func_8003E330(void) {
     s16 *p = &D_800A5398.unk98;
     u8 max = D_8009BCA0.unk39;
     ScriptCtx *ctx = D_8009E458;
@@ -789,18 +789,227 @@ void func_8003E330(void) {
 }
 
 /* Script op: var0 = game state unk34. */
-void func_8003E3C4(void) {
+inline void func_8003E3C4(void) {
     ScriptCtx *ctx = D_8009E458;
     ctx->unk1190 = D_8009BCA0.unk34;
     ctx->pc++;
 }
 
 /* Script op: no-op (just advance pc). */
-void func_8003E3E8(void) {
+inline void func_8003E3E8(void) {
     D_8009E458->pc++;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8003CE18", func_8003E408);
+/* Run an extended opcode and return whether execution should continue. */
+s32 func_8003E408(u8 op) {
+    s32 result = 0;
+
+    switch (op) {
+    case 0xAB:
+        func_8003E3E8();
+        result = 0;
+        break;
+    case 0x80:
+        func_8003CE18();
+        result = 1;
+        break;
+    case 0x81: {
+        ScriptCtx *ctx = D_8009E458;
+        Obj *obj = D_8009E640[ctx->unk1190];
+        s32 y;
+        s32 x;
+        x = ctx->unk1194;
+        y = ctx->unk1198;
+        if (obj != NULL) {
+            obj->unk74 = x;
+            obj->unk76 = y;
+            switch (obj->unk2 & 0x7F) {
+            case 0x18:
+                func_80112AA4(obj);
+                break;
+            case 0x19:
+                func_800EBDD8(obj);
+                break;
+            case 0x2E:
+                func_800E76A8(obj);
+                break;
+            }
+        }
+        ctx->pc++;
+        result = 1;
+        break;
+    }
+    case 0x82:
+        func_8003D1B0();
+        result = 1;
+        break;
+    case 0x83:
+        func_8003D20C();
+        result = 1;
+        break;
+    case 0x84:
+        func_8003D25C();
+        result = 1;
+        break;
+    case 0x85:
+        func_8003D2A8();
+        result = 1;
+        break;
+    case 0x86:
+        func_8003D5F8();
+        result = 1;
+        break;
+    case 0x87:
+        func_8003D6C0();
+        result = 1;
+        break;
+    case 0x88:
+        func_8003D648();
+        result = 1;
+        break;
+    case 0x89:
+        func_8003D72C();
+        result = 1;
+        break;
+    case 0x8A:
+        func_8003D77C();
+        result = 1;
+        break;
+    case 0x8B:
+        func_8003D7CC();
+        result = 1;
+        break;
+    case 0x8C:
+        func_8003D824();
+        result = 1;
+        break;
+    case 0x8D:
+        func_8003D874();
+        result = 1;
+        break;
+    case 0x8F:
+        func_8003D8EC();
+        result = 1;
+        break;
+    case 0x8E:
+        func_8003D920();
+        result = 1;
+        break;
+    case 0x90:
+        func_8003D950();
+        result = 1;
+        break;
+    case 0x91:
+        func_8003D9C4();
+        result = 1;
+        break;
+    case 0x92:
+        func_8003D9F4();
+        result = 1;
+        break;
+    case 0x93:
+        func_8003DA28();
+        result = 1;
+        break;
+    case 0x94:
+        func_8003DB04();
+        result = 1;
+        break;
+    case 0x95:
+        func_8003DB70();
+        result = 1;
+        break;
+    case 0x96:
+        func_8003DA9C();
+        result = 1;
+        break;
+    case 0x98:
+        func_8003DFF0();
+        result = 1;
+        break;
+    case 0x99:
+        func_8003DE90();
+        result = 1;
+        break;
+    case 0x9A:
+        func_8003DEBC();
+        result = 1;
+        break;
+    case 0x9B:
+        func_8003DFCC();
+        result = 1;
+        break;
+    case 0x9C:
+        func_8003DF10();
+        result = 1;
+        break;
+    case 0x9D:
+        func_8003DF88();
+        result = 1;
+        break;
+    case 0x9E:
+        func_8003DF3C();
+        result = 1;
+        break;
+    case 0x9F:
+        func_8003E014();
+        result = 1;
+        break;
+    case 0xA0:
+        func_8003E0E8();
+        result = 1;
+        break;
+    case 0xA1:
+        func_8003E0A4();
+        result = 1;
+        break;
+    case 0xA2:
+        func_8003E12C();
+        result = 1;
+        break;
+    case 0xA3:
+        func_8003E1A8();
+        result = 1;
+        break;
+    case 0xA4:
+        func_8003E1F8();
+        result = 1;
+        break;
+    case 0xA5:
+        func_8003E248();
+        result = 1;
+        break;
+    case 0xA6:
+        func_8003E298();
+        result = 1;
+        break;
+    case 0xA7:
+        func_8003E2E8();
+        result = 1;
+        break;
+    case 0xA8:
+        func_8003E30C();
+        result = 1;
+        break;
+    case 0xA9:
+        func_8003E330();
+        result = 1;
+        break;
+    case 0xAA:
+        func_8003E3C4();
+        result = 1;
+        break;
+    case 0x97:
+        if (D_8009BCA2) {
+            func_8003DCF0();
+            result = 1;
+        } else {
+            result = 0;
+        }
+        break;
+    }
+    return result;
+}
 
 extern u8 D_8009B0C8;
 extern u16 D_8009B0CC;
