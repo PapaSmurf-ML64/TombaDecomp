@@ -177,8 +177,8 @@ void func_80016DDC(u8 r, u8 g, u8 b) {
     PutDrawEnv(draw);
 }
 
-/* NONMATCHING: explicit inner break with start saved before the count
-   check leaves five differences in the inner link and cursor registers. */
+/* NONMATCHING: binding the previous entry address to v1 leaves 4/31 words
+   different in the inner link load and cursor updates. */
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80016F5C);
 
 /* Initialise the 3 thread slots: clear state, assign 2KB stacks from 0x801FE400, and set the BIOS TCB SR (0x40000404) for each. */
