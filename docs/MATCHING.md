@@ -210,6 +210,15 @@ From the dspsub, x09 and info2 work:
 - **Uninitialized locals.** When the original reads a local it never set,
   leave it unset in the C too, with a comment.
 
+### Local register bindings (C1, 2026-12-14)
+
+Try the correct field widths, lifetimes and expression order first. If only
+register allocation still differs, a GCC local register binding can keep a
+C variable in the required register. See `func_80022F6C` for an example.
+Explain the specific allocation difference in a short comment. Keep the
+computation in C and check the lifetime across calls. Recheck the function,
+affected callers and the complete build. The attempt limit still applies.
+
 ## 6. When to stop
 
 | Situation | Do |

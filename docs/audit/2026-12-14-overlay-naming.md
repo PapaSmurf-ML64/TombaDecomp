@@ -31,7 +31,7 @@ Proposed names for overlay functions. Nothing here has been applied (AGENTS.md h
 | common | func_8011023C | `common_AccelerateTowardFacing` | probably | Accelerates speed toward facing. |
 | common | func_80111870 | `common_DebrisFall` | probably | Falling debris until it hits ground. |
 | common | func_80111BB4 | `common_ClearStateAndVelY` | certain | Purpose in docs/files table. |
-| common | func_80111C48 | `common_AnimUpdate` | certain | Thin wrapper around func_80022E44. |
+| common | func_80111C48 | `common_DispatchIfVisible` | certain | Thin wrapper around func_80022E44. Revised in re-review: was `common_AnimUpdate`. |
 | common | func_80112AEC | `common_AnimTick` | certain | Thin wrapper around func_80022A50. |
 | dspsub2 | func_800E7ACC | `dspsub2_CardReadFile` | certain | Reads a file with 3 retries. |
 | dspsub2 | func_800E7CF0 | `dspsub2_CardWaitEvent` | certain | Waits for one of four card events. |
