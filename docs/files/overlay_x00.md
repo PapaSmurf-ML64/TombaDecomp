@@ -6,6 +6,12 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80121468` | Synchronize linked object states and start six motion sequences. |
+| `func_80121810` | Draw with camera offsets and cycle the palette every 15 frames. |
+| `func_80126330` | Alternate contact sounds and animations, then spawn six sprites. |
+| `func_801211A0` | Check the score threshold, trigger the event and clear the wait flags after the timer expires. |
+| `func_801216BC` | Save the initial position and draw with camera-relative parallax. |
+| `func_80121A74` | Wrap the horizontal offset for variant zero of the distant layer. |
 | `func_80116064` | Select area callbacks and update camera, event and exit states. |
 | `func_80117390` | Allocate a display slot, split the value into digits and stagger their animation delays. |
 | `func_80115B68` | Trigger the area-zero event, pan toward two limits and restore the previous camera range. |

@@ -1,6 +1,48 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_801211A0);
+/* Check the score threshold and hold the event flags during the wait. */
+void func_801211A0(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        if (obj->unk69 == 1 && D_800A543A == 1) obj->unk5++;
+        break;
+    case 1:
+        if ((u32)D_8009BCD4 < 100000) {
+            if (!D_8009C10C[16]) {
+                func_8001E220(16, 0, 0);
+                obj->unk5++;
+                D_8009BCA7 = 1;
+                D_8009BCAA = 1;
+                D_8009BCA6 = 1;
+            } else {
+                obj->unk5--;
+            }
+        } else if (D_8009C10C[16] != 255) {
+            func_8001E31C(16, 0);
+            obj->unk5++;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_8009BCA6 = 1;
+        } else {
+            obj->unk4 = 2;
+            obj->unk5 = 0;
+        }
+        break;
+    case 2:
+        obj->unk20 = 300;
+        obj->unk5++;
+        break;
+    case 3:
+        if (--obj->unk20 == -1) obj->unk5++;
+        break;
+    case 4:
+        D_8009BCA7 = 0;
+        D_8009BCAA = 0;
+        D_8009BCA6 = 0;
+        obj->unk5 = 1;
+        break;
+    }
+}
 
 /* Advance the rotation or timer phase for the current variant. */
 void func_80121330(Obj *obj) {
@@ -32,14 +74,235 @@ void func_80121330(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_80121468);
+extern u8 D_80138248[];
+void func_80120E78(Obj *obj);
 
-/* NONMATCHING notes: The parallax calculation schedules the draw flag early and swaps X/Y registers (20/85 words differ). */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_801216BC);
+/* Synchronize the linked parts and start all six motion sequences. */
+void func_80121468(Obj *obj) {
+    Fix32 pos[3];
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_80121810);
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unk88 = 0xC00;
+        obj->unkA = 19;
+        obj->unk74 = 0xC00;
+        obj->unk76 = 0xC00;
+        obj->unk78 = 0xC00;
+        obj->unk84 = 0;
+        obj->unk8C = 0;
+        obj->unk69 = 0;
+        obj->unk20 = 32;
+        if (!obj->unkC) {
+            obj->unk6C = 14;
+            obj->unk6E = 28;
+            obj->unk70 = 36;
+            obj->unk72 = 36;
+        } else {
+            obj->unk0 = 2;
+        }
+        break;
+    case 1:
+        func_80022E44(obj);
+        if (!obj->unkC) {
+            func_80120E78(obj);
+            func_801211A0(obj);
+            obj->unk69 = 0;
+        } else {
+            obj->unk4 = obj->unk90->unk4;
+            obj->unk5 = obj->unk90->unk5;
+            obj->unk6 = obj->unk90->unk6;
+        }
+        break;
+    case 2:
+        func_80022E44(obj);
+        switch (obj->unk5) {
+        case 0:
+            if (!obj->unkC) {
+                Obj **parts = (Obj **)&obj->unkB4;
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_80121A74);
+                pos[0].h.i = obj->unk40->h.i;
+                pos[1].h.i = obj->y.h.i - 32;
+                pos[2].h.i = obj->unk44->h.i;
+                func_80042104(D_80138248, (s16 *)pos, 0, -1024, (u8 *)obj);
+                parts[0]->unk4 = 2;
+                parts[1]->unk4 = 2;
+                parts[2]->unk4 = 2;
+                parts[3]->unk4 = 2;
+                parts[4]->unk4 = 2;
+                parts[5]->unk4 = 2;
+            }
+            obj->unk5++;
+            break;
+        case 1:
+            func_80121330(obj);
+            break;
+        case 2:
+            obj->unk4 = 3;
+            break;
+        }
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
+
+extern Frame8 *D_8013A544[];
+
+/* Save the initial position and draw with camera-relative parallax. */
+void func_801216BC(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk1E = 11;
+        obj->unkD = 0;
+        obj->unk24 = D_8013A544[obj->unk3];
+        obj->unk3C = D_1F8002D4[0];
+        obj->unkF = 3;
+        obj->unk30 = obj->unk40->h.i;
+        obj->unk34 = obj->y.h.i;
+        obj->unk4++;
+        break;
+    case 1:
+        if (D_1F800176 < 1818) {
+            s16 x = (s16)(obj->unk30 - D_1F800176) >> 3;
+            s16 y = (s16)(obj->unk34 - D_1F80017A[0]) >> 1;
+
+            /* Scalar stores keep the camera offset after both coordinates. */
+            *(s16 *)((u8 *)obj + 0x12) = x;
+            *(s16 *)((u8 *)obj + 0x16) = y;
+            *(s16 *)((u8 *)obj + 0x1A) = 0;
+            *(s16 *)((u8 *)obj + 0x16) -= (D_800A38D8 >> 8) * 4;
+            obj->unk1 = 1;
+            func_80018D40(obj);
+        }
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_800188D0(obj);
+        break;
+    }
+}
+
+extern Frame8 *D_8013A550;
+
+/* Draw the near layer and cycle its palette back and forth every 15 frames. */
+void func_80121810(Obj *obj) {
+    s16 x, y;
+    u16 row;
+
+    switch (obj->unk4) {
+    case 0:
+        obj->unk1E = 8;
+        *(s16 *)((u8 *)obj + 8) = GetClut(192, 487);
+        obj->unkD = 1;
+        obj->unk24 = D_8013A550;
+        obj->unk3C = D_1F8002D4[0];
+        obj->unkF = 2;
+        obj->unk20 = 15;
+        obj->unk22 = 0;
+        obj->unk4++;
+        obj->unk5 = 0;
+        obj->unk30 = obj->unk40->h.i;
+        obj->unk34 = obj->y.h.i;
+        break;
+    case 1:
+        if (D_1F800176 >= 861) break;
+        /* Scalar coordinate stores keep the subsequent camera offsets in order. */
+        x = (s16)(obj->unk30 - D_1F800176) >> 1;
+        y = (s16)(obj->unk34 - D_1F80017A[0]) >> 1;
+        *(s16 *)((u8 *)obj + 0x12) = x;
+        *(s16 *)((u8 *)obj + 0x16) = y;
+        *(s16 *)((u8 *)obj + 0x1A) = 0;
+        *(s16 *)((u8 *)obj + 0x16) -= (D_800A38D8 >> 8) * 4;
+        obj->x.h.i -= D_800A38DC >> 10;
+        row = obj->unk8 & 0x7FC0;
+        switch (obj->unk5) {
+        case 0:
+            if (!obj->unk20) {
+                if (obj->unk22 == 6) {
+                    row -= 64;
+                    obj->unk22--;
+                    obj->unk5++;
+                } else {
+                    row += 64;
+                    obj->unk22++;
+                }
+                obj->unk20 = 15;
+            }
+            break;
+        case 1:
+            if (!obj->unk20) {
+                if (!obj->unk22) {
+                    row += 64;
+                    obj->unk22++;
+                    obj->unk5--;
+                } else {
+                    row -= 64;
+                    obj->unk22--;
+                }
+                obj->unk20 = 15;
+            }
+            break;
+        }
+        obj->unk8 &= 0x803F;
+        obj->unk8 |= row;
+        obj->unk20--;
+        obj->unk1 = 1;
+        func_80018D40(obj);
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_800188D0(obj);
+        break;
+    }
+}
+
+extern Frame8 *D_8013A554[];
+
+/* Draw the distant layer, wrapping variant zero at the left edge. */
+void func_80121A74(Obj *obj) {
+    s16 x;
+
+    switch (obj->unk4) {
+    case 0:
+        obj->unk1E = 12;
+        obj->unkD = 0;
+        obj->unk24 = D_8013A554[obj->unkC];
+        obj->unk3C = D_1F8002D4[0];
+        obj->unkF = 0;
+        obj->unk30 = obj->unk40->h.i;
+        obj->unk34 = obj->y.h.i;
+        obj->unk4++;
+        break;
+    case 1:
+        if (D_1F800176 < 1817) break;
+        if (obj->unkC) {
+            x = (s16)(obj->unk30 - D_1F800176) >> 3;
+        } else {
+            x = obj->unk30 - D_1F800176;
+            if (x < -512) x = (x & 0xFFF) >> 3;
+            else x >>= 3;
+            if (x >= 384) break;
+        }
+        obj->x.h.i = x;
+        obj->y.h.i = ((obj->unk34 - D_1F800186) & 0xFFFu) >> 4;
+        obj->z.h.i = 0;
+        obj->unk1 = 1;
+        func_80018D40(obj);
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_800188D0(obj);
+        break;
+    }
+}
 
 extern u8 *D_8009E454;
 void func_80119498(s16 x, s16 y, s16 z, u8 subtype);
@@ -867,7 +1130,69 @@ void func_801262AC(void *a, void *b) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_80126330);
+extern Frame8 *D_8013A514, *D_8013A518;
+void func_801180DC(Obj *parent, s16 x, s16 y, s16 z);
+
+/* Toggle contact animations and sounds, then spawn six sprites on release. */
+void func_80126330(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unk5 = 0;
+        obj->unk6C = 8;
+        obj->unk6E = 16;
+        obj->unk70 = 12;
+        obj->unk72 = 28;
+        obj->unkF = D_800A5398.unkF - 1;
+        obj->unk20 = 0;
+        obj->unk6A = 0;
+        obj->unk69 = 0;
+        obj->unkD = 0;
+        obj->unk1E = 9;
+        obj->unk24 = D_8013A514;
+        obj->unk3C = D_1F8002D4[0];
+        func_800229FC(obj);
+        break;
+    case 1:
+        if (func_80022E44(obj)) {
+            switch (obj->unk5) {
+            case 0:
+                if (obj->unk69 == 1) {
+                    obj->unk5 = 1;
+                    obj->unk69 = 0;
+                    obj->unk24 = D_8013A518;
+                    func_800229FC(obj);
+                }
+                break;
+            case 1:
+                if (!obj->unk69) {
+                    obj->unk5 = 0;
+                    obj->unk20 = 0;
+                    obj->unk24 = D_8013A514;
+                    func_800229FC(obj);
+                } else if (obj->unk69 == 1) {
+                    obj->unk69 = 0;
+                    obj->unk20++;
+                    if (D_800A5398.unkB2) {
+                        if (!((u16)obj->unk20 % 32)) func_8001FFE8(46);
+                        else if (!((u16)obj->unk20 % 16)) func_8001FFE8(47);
+                    }
+                }
+                break;
+            }
+            func_80022A50(obj);
+        }
+        break;
+    case 2:
+        obj->unk4++;
+        if (obj->unk6A) func_8001FFE8(49);
+        func_801180DC(obj, obj->x.h.i + 8, obj->y.h.i - 6, obj->z.h.i);
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 extern u8 D_8013831C[][4];
 
