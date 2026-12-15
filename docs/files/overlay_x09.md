@@ -91,6 +91,8 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_801155C8` | Area 0 update: wait for the flag, start the area, then run the subtype handler and the camera-position triggers. | matched |
 | `func_80115F20` | Set the camera offsets once, then rotate the view and set the camera translation (area 6). | matched |
 | `func_801168EC` | Link the child chain to this object, then update its motion and rotation while active. | matched |
+| `func_80117790` | Set up the digits of a popup number in a free display slot (same as x06 `func_801160A0`). Probably: a score popup. | matched |
+| `func_8011869C` | Switch between three poses as the linked object's mode changes, playing a cue every 240 ticks. | matched |
 | `func_80116120` | Select the object update for area 0, areas 1 through 5 or area 6. | matched |
 | `func_80116B48` | Accumulate rotation and reverse the acceleration at both velocity limits. | matched |
 | `func_801192AC` | Move the object and player along the path by mode, then turn the object and the `D_800A38B8` angles toward the path angles. | matched |
