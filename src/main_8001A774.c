@@ -1,8 +1,5 @@
 #include "common.h"
 
-typedef struct { s16 unk0; s16 unk2; } Pair16;
-
-
 extern s32 D_8007912C[];
 extern u8 D_80077FA8;
 extern void func_80020778(s32);

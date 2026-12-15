@@ -50,6 +50,7 @@ typedef struct {
 } FrameBuffer;
 
 typedef struct { s32 w[8]; } Blk32;
+typedef struct { s16 unk0; s16 unk2; } Pair16;
 
 #include "obj.h"
 #include "functions.h"
