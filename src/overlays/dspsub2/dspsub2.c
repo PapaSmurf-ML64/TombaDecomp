@@ -307,6 +307,7 @@ INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800E8EB8);
 
 INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800E9438);
 
+/* NONMATCHING: title digits and icon copy registers, 121/450 words differ. */
 INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800E954C);
 
 /* Stores the XOR checksum of the first n-1 bytes in the last byte. */
