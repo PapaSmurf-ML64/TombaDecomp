@@ -112,7 +112,236 @@ s32 func_80118C64(Obj *obj, Obj *other) {
 /* NONMATCHING notes: 9/67 words differ in angle registers and rotation load scheduling. */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_80118D9C);
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_80118EA8);
+extern s16 D_80124F84[], D_80124F94[];
+extern u8 D_801249C8[], D_80124FA4[], D_80124FAC[];
+extern void *D_80129324, *D_80129328, *D_80129334;
+s32 func_80118D9C(Obj *obj, Obj *other);
+void func_80116C1C(Obj *parent, s16 x, s16 y, s16 z);
+
+/* Turn at most two steps toward the requested angle. */
+static inline void x14Turn(Obj *obj, u8 *target) {
+    s32 angle = obj->unk8C;
+    u32 delta = (*target - angle) & 255;
+
+    if (delta) {
+        if (delta <= 128) {
+            if (delta < 2) {
+                obj->unk8C++;
+            } else {
+                obj->unk8C += 2;
+            }
+        } else if (delta < 255) {
+            obj->unk8C -= 2;
+        } else {
+            obj->unk8C--;
+        }
+        obj->unk8C = *(u8 *)&obj->unk8C;
+    }
+}
+
+/* Switch the player to state five if the flag is set. */
+static inline void x14ResetPlayer(void) {
+    if (D_800A5436) {
+        D_800A5436 = 0;
+        D_800A539C = 5;
+        D_800A539D = 0;
+        D_800A539E = 0;
+    }
+}
+
+/* Advance the model in its current direction. */
+static inline void x14Advance(Obj *obj) {
+    func_80022A50(obj);
+    obj->unk7E = obj->unk80 * D_8007D788[obj->unkB0] >> 12;
+    obj->unk7C = obj->unk80 * D_8007DB88[obj->unkB0] >> 12;
+    obj->unk40->w += obj->unk7C << 8;
+    obj->y.w += obj->unk7E << 8;
+}
+
+/* Pull in the linked object, bounce around the screen and set the area flag. */
+void func_80118EA8(Obj *obj) {
+    Obj *other = (Obj *)D_8009BCB0;
+    s16 scale;
+    /* Pin the camera offset and Y coordinate for the return velocity calculation. */
+    register s32 offset asm("a0");
+    u32 enlarged;
+    register s32 y asm("v0");
+    s32 bit;
+
+    switch (obj->unk6) {
+    case 0:
+        if (func_80118D9C(obj, other)) {
+            func_8001FFE8(D_80124F84[D_8009BCCA]);
+            obj->unk80 = 1280;
+            obj->unk6++;
+            other->unk0 = 2;
+            other->unk4 = 2;
+            other->unk5 = 4;
+            other->unk6 = 0;
+            other->unk7 = 0;
+            obj->unk6A = 1;
+        }
+        break;
+    case 1:
+        x14Turn(obj, (u8 *)&obj->unk38);
+        if (func_80118C64(obj, other)) {
+            obj->unkB = 1;
+            obj->unkF = 4;
+            obj->unk6++;
+            D_8009BCA6 = 0;
+            x14ResetPlayer();
+            other->unk4 = 2;
+            other->unk1 = 0;
+            other->unk5 = 4;
+            other->unk6 = 1;
+            obj->unkA5 = 64;
+            /* Group animation changes so GCC can share the final playback call. */
+            do {
+                obj->unk24 = D_80129324;
+                func_800229FC(obj);
+            } while (0);
+        }
+        break;
+    case 2:
+        enlarged = obj->unkA5 + 2;
+        /* Signed byte stores keep the high-bit scale limits sign-extended. */
+        if (enlarged >= 128) {
+            *(s8 *)&obj->unkA5 = -128;
+        } else {
+            obj->unkA5 = enlarged;
+        }
+        x14Turn(obj, (u8 *)&obj->unk38);
+        if (func_80022A50(obj)) {
+            obj->unk80 = 1280;
+            *(s8 *)&obj->unkA5 = -128;
+            obj->unk6++;
+            obj->unkB0 = (obj->unkB0 + 128) & 255;
+            do {
+                obj->unk24 = D_80129334;
+                func_800229FC(obj);
+            } while (0);
+        }
+        x14ResetPlayer();
+        break;
+    case 3:
+        x14ResetPlayer();
+        enlarged = obj->unkA5 + 2;
+        if (enlarged > 255) {
+            *(s8 *)&obj->unkA5 = -1;
+        } else {
+            obj->unkA5 = enlarged;
+        }
+        x14Advance(obj);
+        if ((obj->unk80 += 64) > 5376) {
+            obj->unk80 = 5376;
+            obj->unk20 = 90;
+            *(s8 *)&obj->unkA5 = -1;
+            obj->unk6++;
+        }
+        obj->unkB0 = func_801189F4(obj, (u16)obj->unkB0 >> 4) << 4;
+        break;
+    case 4:
+        x14Advance(obj);
+        obj->unkB0 = func_801189F4(obj, (u16)obj->unkB0 >> 4) << 4;
+        if (--obj->unk20 == -1) {
+            obj->unk6++;
+        }
+        break;
+    case 5:
+        scale = obj->unkA5 - 1;
+        if (scale <= 0) {
+            obj->unkA5 = 0;
+        } else {
+            obj->unkA5 = scale;
+        }
+        x14Advance(obj);
+        obj->unkB0 = func_801189F4(obj, (u16)obj->unkB0 >> 4) << 4;
+        if ((obj->unk80 -= 64) < 1024) {
+            obj->unk6++;
+            /* Keep the two velocity calculations and the area lookup in order. */
+            offset = D_1F80016A > D_1F8000EE ? -16 : 16;
+            do {
+                obj->unk80 = (D_1F800168 + offset - obj->unk40->w) >> 15;
+            } while (0);
+            offset = D_1F80016C;
+            y = obj->y.w + 8;
+            offset -= y;
+            y = offset >> 15;
+            obj->unk82 = y;
+            obj->unk20 = 128;
+            obj->unkB0 = 64;
+            obj->unkF = -9;
+            do {
+                func_8001F158(D_801249C8[D_8009BCCA]);
+            } while (0);
+        }
+        break;
+    case 6:
+        scale = obj->unkA5 - 2;
+        if (scale <= 0) {
+            obj->unkA5 = 0;
+        } else {
+            obj->unkA5 = scale;
+        }
+        x14Turn(obj, (u8 *)&obj->unkB0);
+        func_80022A50(obj);
+        obj->unk40->w += obj->unk80 << 8;
+        obj->y.w += obj->unk82 << 8;
+        if (--obj->unk20 == 0) {
+            obj->unk20 = 60;
+            obj->unkA5 = 0;
+            obj->unkA6 = 0;
+            obj->unkA7 = 1;
+            obj->unk6++;
+            func_80116C1C(obj, 0, 0, 0);
+        }
+        D_1F80018C = obj->unk40->w;
+        D_1F800190 = obj->y.w;
+        break;
+    case 7:
+        enlarged = obj->unkA5 + 2;
+        if (enlarged > 255) {
+            *(s8 *)&obj->unkA5 = -1;
+        } else {
+            obj->unkA5 = enlarged;
+        }
+        obj->unkA6 = obj->unkA5;
+        x14Turn(obj, (u8 *)&obj->unkB0);
+        func_80022A50(obj);
+        if (--obj->unk20 == 0) {
+            func_8001FFE8(D_80124F94[D_8009BCCA]);
+            obj->unk20 = 60;
+            obj->unk6++;
+            do {
+                obj->unk24 = D_80129328;
+                func_800229FC(obj);
+            } while (0);
+        }
+        break;
+    case 8:
+        enlarged = obj->unkA5 + 2;
+        if (enlarged > 255) {
+            obj->unk24 = NULL;
+            *(s8 *)&obj->unkA5 = -1;
+        } else {
+            obj->unkA5 = enlarged;
+        }
+        obj->unkA6 = obj->unkA5;
+        if (--obj->unk20 == -1) {
+            obj->unk24 = NULL;
+            obj->unk6++;
+            func_80020C00(1);
+            bit = D_80124FAC[D_8009BCCA];
+            D_800A38BD = 4;
+            D_8009BCA0.unk98B |= 1 << bit;
+            func_80029944(D_80124FA4[D_8009BCCA], 1);
+        }
+        break;
+    case 9:
+        obj->unk24 = NULL;
+        break;
+    }
+}
 
 extern volatile s16 D_80124FD4, D_80124FD6;
 extern volatile s16 D_80124FD8, D_80124FDA;
@@ -531,6 +760,7 @@ void func_8011A7C0(Obj *obj) {
 /* NONMATCHING notes: The sprite-part pointer spills 16 bytes higher in the stack frame (5/503 words differ). */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011AB74);
 
+/* NONMATCHING notes: The sprite-part pointer spills 16 bytes higher in the stack frame (5/512 words differ). */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011B350);
 
 /* Start the hit reaction and orient the first object toward the second. */
