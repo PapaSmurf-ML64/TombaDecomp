@@ -17,7 +17,7 @@ with func_800E7F74, text via func_800E8B6C, title bounce animation.
 | func | status | notes |
 |---|---|---|
 | func_800E73C0 | matched | Draw positioned sprites at ordering-table entry 1. |
-| func_800E75CC | asm | Main task owns its six-way switch table. |
+| func_800E75CC | matched | Handle the main menu, skip the unavailable row and redraw the selected step. |
 | func_800E7960 | matched | page 1 task |
 | func_800E7A48 | matched | Screen-position task. |
 | func_800E7D5C | matched | install handler table. Proposed name: `optsub00_InstallHandlers`. |
@@ -34,7 +34,7 @@ with func_800E7F74, text via func_800E8B6C, title bounce animation.
 | func_800E8814 | matched | Draw the shared sprite list. |
 | func_800E889C/8908/8964/89CC | matched | text helpers |
 | func_800E8A24 | matched | Draw a signed offset. Proposed name: `optsub00_DrawSignedOffset`. |
-| func_800E8B6C | asm | Glyph renderer owns its switch table. |
+| func_800E8B6C | matched | Place glyph sprites and their draw mode on the requested layer. |
 | func_800E8E78 | matched | Scan the palette preview and draw labels. |
 | func_800E90CC | matched | Draw a palette preview quad. Proposed name: `optsub00_DrawPaletteQuad`. |
 

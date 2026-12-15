@@ -9,7 +9,7 @@ typedef struct OptText {
     s16 pad;
     void *data;  /* 0x08 */
     void *font;  /* 0x0C */
-    void *extra; /* 0x10 */
+    u8 *extra; /* 0x10 */
 } OptText;
 
 extern void func_800E8814(void);
@@ -108,7 +108,120 @@ void func_800E73C0(OptPosition *p, s32 x, s32 y, s32 flag) {
 void func_800E75C4(void) {
 }
 
-INCLUDE_ASM("asm/overlays/optsub00/nonmatchings/optsub00", func_800E75CC);
+extern s16 D_800EA380;
+void func_800E7EB0(s32 index);
+
+/* Update the main options selection, skipping the optional row when unavailable. */
+s32 func_800E75CC(void) {
+    u8 *pad = (u8 *)&D_8009C978;
+    s32 status;
+
+    switch (D_1F8001D4->unk4E) {
+    case 0:
+        status = func_80068AA8(0);
+        if (status == 6 || status == 2) {
+            pad[10] = func_80068C60(0, -1, 0);
+            D_800EA380 = pad[10] != 0;
+            D_1F8001D4->unk4E++;
+        }
+        break;
+    case 1:
+        if (D_1F8001FC & 0x40) {
+            func_8001FFE8(8);
+            D_1F8001D4->unk4E++;
+        } else if (D_1F8001FC & 0x2000) {
+            func_800204E0(10, 10);
+            return 1;
+        } else if (D_1F8001FC & 0x4000) {
+            func_80020434(8);
+            if (++D_8009C9E4 >= 3) {
+                D_8009C9E4 = 0;
+            }
+        }
+        break;
+    case 2:
+        if (D_1F8001FC & 0x10) {
+            func_8001FFE8(8);
+            D_1F8001D4->unk4E--;
+        } else if (D_1F8001FC & 0x40) {
+            func_8001FFE8(8);
+            if (D_800EA380) {
+                D_1F8001D4->unk4E++;
+            } else {
+                D_1F8001D4->unk4E = 4;
+            }
+        } else if (D_1F8001FC & 0x2000) {
+            func_800204E0(10, 10);
+            return 1;
+        } else if (D_1F8001FC & 0x4000) {
+            func_8001FFE8(8);
+            if (++D_8009E450 >= 2) {
+                D_8009E450 = 0;
+            }
+            if (D_8009E450 == 0) {
+                SsSetStereo();
+            } else {
+                SsSetMono();
+            }
+        }
+        break;
+    case 3:
+        if (D_1F8001FC & 0x10) {
+            func_8001FFE8(8);
+            D_1F8001D4->unk4E--;
+        } else if (D_1F8001FC & 0x40) {
+            func_8001FFE8(8);
+            D_1F8001D4->unk4E++;
+        } else if (D_1F8001FC & 0x2000) {
+            func_800204E0(10, 10);
+            return 1;
+        } else if (D_1F8001FC & 0x4000) {
+            s16 *setting;
+            func_8001FFE8(8);
+            setting = &D_8009C97A;
+            *setting ^= 1;
+        }
+        break;
+    case 4:
+        if (D_1F8001FC & 0x10) {
+            func_8001FFE8(8);
+            if (D_800EA380) {
+                D_1F8001D4->unk4E--;
+            } else {
+                D_1F8001D4->unk4E = 2;
+            }
+        } else if (D_1F8001FC & 0x40) {
+            func_8001FFE8(8);
+            D_1F8001D4->unk4E++;
+        } else if (D_1F8001FC & 0x2000) {
+            func_800204E0(10, 10);
+            return 1;
+        } else if (D_1F8001FC & 0x4000) {
+            func_8001FFE8(8);
+            D_1F8001D4->unk4E = 0;
+            D_1F8001D4->unk4C = 3;
+        }
+        break;
+    case 5:
+        if (D_1F8001FC & 0x10) {
+            func_8001FFE8(8);
+            D_1F8001D4->unk4E--;
+        } else if (D_1F8001FC & 0x2000) {
+            func_800204E0(10, 10);
+            return 1;
+        } else if (D_1F8001FC & 0x4000) {
+            func_8001FFE8(8);
+            D_1F8001D4->unk4E = 0;
+            D_1F8001D4->unk4C = 2;
+        }
+        break;
+    }
+    func_8001F6D4();
+    if (D_1F8001D4->unk4E) {
+        func_800E7EB0(D_1F8001D4->unk4E);
+    }
+    return 0;
+}
 
 /* Option page 1 task: 0x2000 exits, 0x4000 cycles D_8009E744 through
    0..5; redraws the page every frame. */
@@ -319,7 +432,6 @@ void func_800E7F74(s16 *entry, s16 tpage, u8 layer) {
     D_1F800164 += 12;
 }
 
-extern s16 D_800EA380;
 extern s16 D_800E9EA4[][4];
 extern s16 D_800E9E74[][4];
 
@@ -555,7 +667,88 @@ void func_800E8A24(s16 x, s16 y, s32 value) {
     func_800E8B6C(&t, 0, 1, 0);
 }
 
-INCLUDE_ASM("asm/overlays/optsub00/nonmatchings/optsub00", func_800E8B6C);
+typedef struct {
+    u8 u, v, w, h, offset;
+} OptGlyph;
+
+/* Draw a command stream of glyphs and add its texture page to the same layer. */
+void func_800E8B6C(OptText *t, s32 layer, s32 lines, s32 palette) {
+    u8 unused[0x60];  /* Preserve the stack location of the five-byte glyph. */
+    OptGlyph glyph;
+    OptSprite *sprite = (OptSprite *)SCR;
+    OptSprite *prim;
+    OptTag *mode;
+    s16 *stream = t->data;
+    s16 x = t->x;
+    s16 y = t->y;
+    OptGlyph *font = t->font;
+    s16 cmd;
+
+    while ((cmd = *stream++) != -1) {
+        switch (cmd) {
+        case -6:
+            stream += 3;
+            break;
+        case -3:
+            if (lines) {
+                x = t->x;
+                y += 8;
+            }
+            break;
+        case -1: /* Keep the terminator in the seven-entry dispatch table. */
+        case -7:
+        case -5:
+            break;
+        default:
+            glyph.u = font[cmd].u;
+            glyph.v = font[cmd].v;
+            glyph.w = font[cmd].w;
+            glyph.h = font[cmd].h;
+            if (cmd == 0) {
+                x += glyph.w;
+                break;
+            }
+            glyph.offset = font[cmd].offset;
+            sprite->tag.len = 4;
+            sprite->code = 0x64;
+            sprite->r = 128;
+            sprite->g = 128;
+            sprite->b = 128;
+            sprite->x = x;
+            if (!glyph.offset) {
+                sprite->x = x;
+                sprite->y = y;
+                sprite->u = glyph.u;
+                sprite->v = glyph.v;
+                x += glyph.w;
+            } else {
+                sprite->x = x - 10;
+                sprite->y = y - 10;
+                sprite->u = glyph.u;
+                sprite->v = glyph.v;
+            }
+            sprite->w = glyph.w;
+            sprite->h = glyph.h;
+            switch (palette) {
+            case 0: sprite->clut = 0x7808; break;
+            case 1: sprite->clut = ((*t->extra++ + 480) << 6) | 0x15; break;
+            case 2: sprite->clut = 0x7C15; break;
+            case 3: sprite->clut = 0x7855; break;
+            }
+            prim = (OptSprite *)D_1F800164;
+            *prim = *sprite;
+            prim->tag.addr = ((OptTag *)D_1F8001E0)[layer].addr;
+            ((OptTag *)D_1F8001E0)[layer].addr = (u32)prim;
+            D_1F800164 += sizeof(*prim);
+            break;
+        }
+    }
+    mode = (OptTag *)D_1F800164;
+    SetDrawMode(mode, 0, 0, t->kind, NULL);
+    mode->addr = ((OptTag *)D_1F8001E0)[layer].addr;
+    ((OptTag *)D_1F8001E0)[layer].addr = (u32)mode;
+    D_1F800164 += 12;
+}
 
 extern s16 D_800E95E4[];
 void func_800E90CC(s16 index, s16 coord, s16 step, u8 palette);
