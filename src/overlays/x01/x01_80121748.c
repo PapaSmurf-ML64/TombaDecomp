@@ -360,7 +360,6 @@ void func_80124E1C(Obj *obj, Obj *other) {
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80121748", func_80124EC0);
 
 s32 func_80052624(u8 *, u8 *);
-s32 func_80050D80(Obj *, Obj *);
 
 /* Reset script control on contact and advance the affected object on a hit. */
 void func_8012523C(Obj *obj, Obj *other) {
@@ -373,7 +372,7 @@ void func_8012523C(Obj *obj, Obj *other) {
         }
         other->unk6A = 0;
         other->unk7A = obj->unk2E & 1;
-        if (func_80050D80(obj, other)) {
+        if (func_80050D80((u8 *)obj, (u8 *)other)) {
             other->unk0 = 3;
             other->unk4 = 2;
             other->unk5 = 0;
