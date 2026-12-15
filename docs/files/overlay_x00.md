@@ -6,6 +6,9 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80123148` | Build and submit a translucent textured quad with the current frame's margins. |
+| `func_80124054` | Select the contact check by variant and notify the affected objects. |
+| `func_8012D220` | Initialize the sprite and dispatch motion, animation and removal. |
 | `func_80126928` | Probe along the current incline and return a distinct limit result for subtype nine. |
 | `func_801266C4` | Advance the animation and mirror the frame's horizontal offset according to the facing flag. |
 | `func_8012FEF4` | Patrol, check for the player and return to the starting position while snapping to nearby depth lanes. |

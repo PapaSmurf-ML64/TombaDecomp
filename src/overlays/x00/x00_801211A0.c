@@ -451,7 +451,58 @@ void func_80122EA8(Fix32 *position) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_80122F64);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_80123148);
+typedef struct {
+    u32 tag;
+    u8 r, g, b, code;
+    s16 x0, y0;
+    u16 uv0, clut;
+    s16 x1, y1;
+    u16 uv1, tpage;
+    s16 x2, y2;
+    u16 uv2, pad2;
+    s16 x3, y3;
+    u16 uv3, pad3;
+} X00Quad;
+
+/* Draw the current frame as a translucent quad expanded by the object's margins. */
+void func_80123148(Obj *obj) {
+    X00Quad *quad;
+    u8 *frame;
+    s32 screen;
+    s16 x, y;
+    s32 base = obj->unk3C;
+
+    base += *(u16 *)obj->unk24 * 4;
+    frame = (u8 *)obj->unk3C + *(s16 *)(base + 2);
+    if (func_800459E0(obj, &D_1F800070, &D_1F800074)) return;
+    screen = D_1F800070;
+    quad = (X00Quad *)D_1F800164;
+    quad->code = 0x2C;
+    quad->r = obj->unkB6;
+    quad->g = obj->unkB6;
+    quad->b = obj->unkB6;
+    quad->code |= 2;
+    quad->uv0 = *(u16 *)&frame[0];
+    quad->uv1 = *(u16 *)&frame[4];
+    quad->uv2 = *(u16 *)&frame[8];
+    quad->uv3 = *(u16 *)&frame[12];
+    quad->tpage = obj->unk1E;
+    quad->clut = obj->unk8;
+    x = screen;
+    y = screen >> 16;
+    x += (s8)frame[14];
+    quad->x0 = x - obj->unkB8;
+    y += (s8)frame[15];
+    quad->y0 = y - obj->unkBA;
+    quad->x1 = quad->x0 + frame[10] + (u16)obj->unkB8 * 2 - 1;
+    quad->y1 = quad->y0;
+    quad->x2 = quad->x0;
+    quad->y2 = quad->y0 + frame[11] + obj->unkBA * 2 - 1;
+    quad->x3 = quad->x1;
+    quad->y3 = quad->y2;
+    func_80045BA4(&quad->tag, D_1F8001E0 + 16, D_1F800074, obj->unkF, 0x9000000);
+    D_1F800164 += sizeof(X00Quad);
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_80123314);
 
@@ -479,7 +530,58 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_80123DC8);
 /* NONMATCHING notes: The horizontal margin addition and height comparison reorder (4/85 words differ). */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_80123F00);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_80124054);
+s32 func_80123DC8(Obj *, Obj *);
+s32 func_80123F00(Obj *, Obj *);
+
+static inline void x00_ChangeContactState(Obj *obj) {
+    if (obj->unk5 != 23) {
+        obj->unk5 = 23;
+        obj->unk6 = 0;
+    }
+}
+
+/* Choose a contact test by variant and notify each affected object. */
+void func_80124054(Obj *obj, Obj *other) {
+    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 45) > 90) return;
+    switch (other->unkC) {
+    case 0: case 1: case 2:
+        func_80123F00(obj, other);
+        break;
+    case 3: case 4: case 5: case 6: case 7:
+        if (func_80123F00(obj, other)) {
+            x00_ChangeContactState(obj);
+            obj->unkBE = 5;
+            obj->unkB0 = other->unkC - 12;
+            obj->unk69 = 1;
+            other->unk69 = 1;
+        }
+        break;
+    case 8: case 9:
+        if (func_80123DC8(obj, other)) {
+            if (obj->unk4 != 2) x00_ChangeContactState(obj);
+            obj->unkBE = 5;
+            obj->unkB0 = other->unkC - 12;
+            other->unk69 = 1;
+        }
+        break;
+    case 10: case 11:
+        if (func_80123DC8(obj, other)) {
+            obj->unkBE = 5;
+            obj->unkB0 = other->unkC - 12;
+            other->unk69 = 1;
+            obj->pad9F[2] = 1;
+        }
+        break;
+    case 12:
+        if (func_80123DC8(obj, other)) {
+            other->unk69 = 1;
+            obj->unkBE = 5;
+            obj->unkB0 = -1;
+            obj->pad9F[2] = 1;
+        }
+        break;
+    }
+}
 
 s16 func_80051090(void *, void *);
 s32 func_80051C98(u8 *, u8 *);
@@ -1534,12 +1636,10 @@ void func_8012D040(Obj *obj) {
     }
 }
 
-/* Initialize the vertical motion, then advance it until the collision check succeeds. */
-void func_8012D040(Obj *);
 void func_8012CD40(Obj *);
 
 /* Dispatch the update for substates 0 and 1. */
-void func_8012D1D0(Obj *obj) {
+inline void func_8012D1D0(Obj *obj) {
     switch (obj->unk5) {
     case 0:
         func_8012D040(obj);
@@ -1550,7 +1650,51 @@ void func_8012D1D0(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_8012D220);
+/* Initialize the sprite and dispatch movement, animation and removal. */
+void func_8012D220(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk6C = 6;
+        obj->unk6E = 12;
+        obj->unk70 = 6;
+        obj->unk72 = 12;
+        obj->unk1E = 11;
+        obj->unk3C = D_1F8002D4[0];
+        obj->unkA = 0;
+        obj->unkD = 0;
+        obj->unk69 = 0;
+        obj->unk68 = 0;
+        obj->unk24 = D_8013A5B4;
+        obj->unkF = -9;
+        func_800229FC(obj);
+        if (func_80022F6C(obj)) obj->unk4++;
+        break;
+    case 1:
+        func_80022E44(obj);
+        if (obj->unk1) func_8012D1D0(obj);
+        break;
+    case 2:
+        func_80022E44(obj);
+        if (!obj->unk1) break;
+        switch (obj->unk5) {
+        case 0:
+            obj->unk5 = 1;
+            break;
+        case 1:
+            func_80022A50(obj);
+            break;
+        case 2:
+            func_80029788(0, 1, 1);
+            func_8002367C(obj->unk6B);
+            obj->unk4 = 3;
+            break;
+        }
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 /* Spawn a randomly facing object one priority below the player. */
 void func_8012D3FC(s16 x, s16 y, s16 z) {
