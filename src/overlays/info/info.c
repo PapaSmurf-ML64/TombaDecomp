@@ -235,11 +235,338 @@ void func_800E79A4(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E7C00);
+s32 rand(void);
+extern void *D_80010850[];
+extern void *D_8001086C[];
+extern void *D_80010860[];
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E7DF8);
+/* Idle animation by D_8009C377: pick a facing column from unk2E, then start
+   animation 0x5A (randomly), 0x5B or 0x5C when it is not already playing,
+   and advance the animation. */
+void func_800E7C00(Obj *obj) {
+    s16 column;
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E80C0);
+    /* One assignment per case: the extra references give column the
+       first callee-saved register. */
+    switch (obj->unk2E & 7) {
+    case 0:
+        column = 1;
+        break;
+    case 1:
+        column = 1;
+        break;
+    case 2:
+        column = 0;
+        break;
+    case 3:
+        column = 1;
+        break;
+    case 4:
+        column = 1;
+        break;
+    case 5:
+        column = 1;
+        break;
+    case 6:
+        column = 2;
+        break;
+    case 7:
+        column = 1;
+        break;
+    }
+    switch (D_8009C377) {
+    case 1:
+    case 5:
+        if ((rand() & 0x3F) == 0) {
+            *(u16 *)(D_8009B698 + 0x2C) = 0x5A;
+            if (*(u16 *)(D_8009B698 + 0x2E) != 0x5A) {
+                obj->unk24 = D_80010850[column];
+                func_800229FC(obj);
+                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            }
+        }
+        if (func_80022A50(obj)) {
+            *(u16 *)(D_8009B698 + 0x2E) = 0xFF;
+        }
+        break;
+    case 2:
+        *(u16 *)(D_8009B698 + 0x2C) = 0x5B;
+        if (*(u16 *)(D_8009B698 + 0x2E) != 0x5B) {
+            obj->unk24 = D_8001086C[column];
+            func_800229FC(obj);
+            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+        }
+        func_80022A50(obj);
+        break;
+    case 3:
+        *(u16 *)(D_8009B698 + 0x2C) = 0x5B;
+        if (*(u16 *)(D_8009B698 + 0x2E) != 0x5B) {
+            obj->unk24 = D_8001086C[column];
+            func_800229FC(obj);
+            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+        }
+        func_80022A50(obj);
+        break;
+    case 4:
+        *(u16 *)(D_8009B698 + 0x2C) = 0x5C;
+        if (*(u16 *)(D_8009B698 + 0x2E) != 0x5C) {
+            obj->unk24 = D_80010860[column];
+            func_800229FC(obj);
+            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+        }
+        func_80022A50(obj);
+        break;
+    }
+}
+
+extern void *D_80010818, *D_8001081C, *D_80010820, *D_80010824, *D_80010828,
+    *D_8001082C, *D_80010830, *D_80010834, *D_80010838, *D_8001083C,
+    *D_80010840, *D_80010844, *D_80010848, *D_8001084C;
+
+/* Set the animation for mode (0 to 2, others like 0) and the facing
+   direction dir & 7, then start it. */
+void func_800E7DF8(Obj *obj, s16 mode, u16 dir) {
+    switch (mode) {
+    case 0:
+        switch (dir & 7) {
+        case 0:
+            obj->unk24 = D_8001081C;
+            break;
+        case 1:
+            obj->unk24 = D_80010818;
+            break;
+        case 2:
+            obj->unk24 = D_80010814;
+            break;
+        case 3:
+            obj->unk24 = D_80010818;
+            break;
+        case 4:
+            obj->unk24 = D_8001081C;
+            break;
+        case 5:
+            obj->unk24 = D_80010820;
+            break;
+        case 6:
+            obj->unk24 = D_80010824;
+            break;
+        case 7:
+            obj->unk24 = D_80010820;
+            break;
+        }
+        break;
+    case 1:
+        switch (dir & 7) {
+        case 0:
+            obj->unk24 = D_80010830;
+            break;
+        case 1:
+            obj->unk24 = D_8001082C;
+            break;
+        case 2:
+            obj->unk24 = D_80010828;
+            break;
+        case 3:
+            obj->unk24 = D_8001082C;
+            break;
+        case 4:
+            obj->unk24 = D_80010830;
+            break;
+        case 5:
+            obj->unk24 = D_80010834;
+            break;
+        case 6:
+            obj->unk24 = D_80010838;
+            break;
+        case 7:
+            obj->unk24 = D_80010834;
+            break;
+        }
+        break;
+    case 2:
+        switch (dir & 7) {
+        case 0:
+            obj->unk24 = D_80010844;
+            break;
+        case 1:
+            obj->unk24 = D_80010840;
+            break;
+        case 2:
+            obj->unk24 = D_8001083C;
+            break;
+        case 3:
+            obj->unk24 = D_80010840;
+            break;
+        case 4:
+            obj->unk24 = D_80010844;
+            break;
+        case 5:
+            obj->unk24 = D_80010848;
+            break;
+        case 6:
+            obj->unk24 = D_8001084C;
+            break;
+        case 7:
+            obj->unk24 = D_80010848;
+            break;
+        }
+        break;
+    default:
+        switch (dir & 7) {
+        case 0:
+            obj->unk24 = D_8001081C;
+            break;
+        case 1:
+            obj->unk24 = D_80010818;
+            break;
+        case 2:
+            obj->unk24 = D_80010814;
+            break;
+        case 3:
+            obj->unk24 = D_80010818;
+            break;
+        case 4:
+            obj->unk24 = D_8001081C;
+            break;
+        case 5:
+            obj->unk24 = D_80010820;
+            break;
+        case 6:
+            obj->unk24 = D_80010824;
+            break;
+        case 7:
+            obj->unk24 = D_80010820;
+            break;
+        }
+        break;
+    }
+    func_800229FC(obj);
+}
+
+/* Set the state-block animation id from unk2E (plus 0x10 while the
+   button in D_1F8003C4 is held) and, when it changed, start the matching
+   animation for direction unk2E. */
+void func_800E80C0(Obj *obj) {
+    if (D_8009C9D8[0] & D_1F8003C4) {
+        u16 id;
+
+        id = obj->unk2E + 0x10;
+        *(u16 *)(D_8009B698 + 0x2C) = id;
+        if (id == *(u16 *)(D_8009B698 + 0x2E)) {
+            return;
+        }
+        switch (obj->unk2E) {
+        case 0:
+            obj->unk24 = D_80010844;
+            break;
+        case 1:
+            obj->unk24 = D_80010840;
+            break;
+        case 2:
+            obj->unk24 = D_8001083C;
+            break;
+        case 3:
+            obj->unk24 = D_80010840;
+            break;
+        case 4:
+            obj->unk24 = D_80010844;
+            break;
+        case 5:
+            obj->unk24 = D_80010848;
+            break;
+        case 6:
+            obj->unk24 = D_8001084C;
+            break;
+        case 7:
+            obj->unk24 = D_80010848;
+            break;
+        case 8:
+            obj->unk24 = D_8001081C;
+            break;
+        case 9:
+            obj->unk24 = D_80010818;
+            break;
+        case 10:
+            obj->unk24 = D_80010814;
+            break;
+        case 11:
+            obj->unk24 = D_80010818;
+            break;
+        case 12:
+            obj->unk24 = D_8001081C;
+            break;
+        case 13:
+            obj->unk24 = D_80010820;
+            break;
+        case 14:
+            obj->unk24 = D_80010824;
+            break;
+        case 15:
+            obj->unk24 = D_80010820;
+            break;
+        }
+    } else {
+        u16 id;
+
+        id = obj->unk2E;
+        *(u16 *)(D_8009B698 + 0x2C) = id;
+        if (id == *(u16 *)(D_8009B698 + 0x2E)) {
+            return;
+        }
+        switch (obj->unk2E) {
+        case 0:
+            obj->unk24 = D_80010830;
+            break;
+        case 1:
+            obj->unk24 = D_8001082C;
+            break;
+        case 2:
+            obj->unk24 = D_80010828;
+            break;
+        case 3:
+            obj->unk24 = D_8001082C;
+            break;
+        case 4:
+            obj->unk24 = D_80010830;
+            break;
+        case 5:
+            obj->unk24 = D_80010834;
+            break;
+        case 6:
+            obj->unk24 = D_80010838;
+            break;
+        case 7:
+            obj->unk24 = D_80010834;
+            break;
+        case 8:
+            obj->unk24 = D_8001081C;
+            break;
+        case 9:
+            obj->unk24 = D_80010818;
+            break;
+        case 10:
+            obj->unk24 = D_80010814;
+            break;
+        case 11:
+            obj->unk24 = D_80010818;
+            break;
+        case 12:
+            obj->unk24 = D_8001081C;
+            break;
+        case 13:
+            obj->unk24 = D_80010820;
+            break;
+        case 14:
+            obj->unk24 = D_80010824;
+            break;
+        case 15:
+            obj->unk24 = D_80010820;
+            break;
+        }
+    }
+    func_800229FC(obj);
+    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+}
 
 void func_800E80C0(Obj *obj);
 void func_800EBAA8(Obj *obj, s32 x, s32 y, s32 angle);
@@ -447,7 +774,100 @@ void func_800E898C(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E8BD0);
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E9038);
+void func_800227A4(Obj *obj, s32 angle, s32 speed);
+
+/* Player mode dispatcher by unk5: 0 = idle animation, 1 = timed pose,
+   2 = timed walk in direction unk2E, 3 = stand facing, 4 and 5 = the
+   scripted sequences func_800E87DC / func_800E898C, 6 = set unk1. */
+void func_800E9038(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        if (D_8009C377 != 0) {
+            func_800E7C00(obj);
+            break;
+        }
+        if (obj->unk0 == 5) {
+            func_80022A50(obj);
+            break;
+        }
+        *(u16 *)(D_8009B698 + 0x2C) = obj->unk2E |= 8;
+        func_800E80C0(obj);
+        break;
+    case 1:
+        switch (obj->unk6) {
+        case 0:
+            *(u16 *)(D_8009B698 + 0x2C) = obj->unk2E |= 8;
+            func_800E80C0(obj);
+            obj->unk9E = 1;
+            obj->unk6++;
+            /* fall through */
+        case 1:
+            func_80022A50(obj);
+            if (--obj->unk20 <= 0) {
+                obj->unk9E = 0;
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+            }
+            break;
+        }
+        break;
+    case 2:
+        obj->unkAC = 0;
+        switch (obj->unk6) {
+        case 0:
+            *(u16 *)(D_8009B698 + 0x2C) = obj->unk2E &= 7;
+            func_800E80C0(obj);
+            obj->unk9E = 1;
+            obj->unk6++;
+            /* fall through */
+        case 1:
+            func_80022A50(obj);
+            {
+                u16 dir = obj->unk2E;
+
+                obj->unkB6 = (dir & 7) << 5;
+                func_800227A4(obj, (dir & 7) << 5, obj->unkB2);
+            }
+            func_80022874(obj);
+            func_800EBAA8(obj, obj->unk40->h.i, obj->y.h.i, (s16)obj->unk2E);
+            if (--obj->unk20 <= 0) {
+                obj->unk9E = 0;
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+            }
+            break;
+        }
+        break;
+    case 3:
+        obj->unkAC = 0;
+        switch (obj->unk6) {
+        case 0:
+            *(u16 *)(D_8009B698 + 0x2C) = obj->unk2E |= 8;
+            func_800E80C0(obj);
+            obj->unk6++;
+            /* fall through */
+        case 1:
+            if (D_8009C377 != 0) {
+                func_800E7C00(obj);
+            } else {
+                func_800E80C0(obj);
+            }
+            break;
+        }
+        break;
+    case 4:
+        func_800E87DC(obj);
+        break;
+    case 5:
+        func_800E898C(obj);
+        break;
+    case 6:
+        obj->unk1 = 1;
+        break;
+    case 7:
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E92C0);
 
