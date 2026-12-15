@@ -201,7 +201,30 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_80119BC4);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011A124);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011A318);
+extern u8 D_80134DBC[][3];
+void func_8011A124(Obj *obj);
+
+/* Set bounds from the subtype table and clear the hit flag after each update. */
+void func_8011A318(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unk6C = D_80134DBC[obj->unk3][0];
+        obj->unk6E = D_80134DBC[obj->unk3][1];
+        obj->unk72 = obj->unk70 = D_80134DBC[obj->unk3][2];
+        break;
+    case 1:
+        func_80022E44(obj);
+        func_8011A124(obj);
+        obj->unk69 = 0;
+        break;
+    case 2:
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011A408);
 
@@ -549,7 +572,37 @@ void func_8011E858(Obj *obj, Obj *other) {
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011E984);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011EB3C);
+/* Select the hit state and facing for the second object on contact. */
+void func_8011EB3C(Obj *obj, Obj *other) {
+    s32 result;
+    u16 facing;
+
+    if ((s16)func_80052624((u8 *)obj, (u8 *)other) != -1) {
+        other->unk7A = obj->unk2E & 1;
+        result = func_80050BBC((u8 *)obj, (u8 *)other);
+        if (result) {
+            if (result == 1) {
+                if (other->unk3 == 0) {
+                    other->unk0 = 2;
+                } else {
+                    other->unk0 = 3;
+                }
+                other->unk4 = 2;
+                other->unk5 = 0;
+                other->unk6 = 0;
+            } else {
+                func_800E92D4(500, other->x.h.i, other->y.h.i, other->z.h.i);
+                other->unk0 = 2;
+                facing = obj->unk2E;
+                other->unk4 = 2;
+                other->unk5 = 2;
+                other->unk6 = 0;
+                other->unk2E = 1 - (facing & 1);
+            }
+        }
+        D_1F80019E = 0;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011EC1C);
 
@@ -1326,7 +1379,52 @@ void func_8012A634(Obj *obj) {
     obj->unkF = layer + 1;
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012A7A4);
+void func_80129EAC(Obj *obj);
+extern u8 D_8009C36B;
+
+/* Test the alternate trigger for event 0x7D. */
+static inline s32 has_event_7d(void) {
+    return D_8009BCA8 == 1 && D_8009BCA9 == 0x7D;
+}
+
+/* Start the interaction on contact or event 0x7D and animate the active sprite. */
+void func_8012A7A4(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_8012A634(obj);
+        break;
+    case 1:
+        func_80022E44(obj);
+        if (obj->unkC == 40) {
+            switch (obj->unk5) {
+            case 0:
+                if (obj->unk68) {
+                    obj->unk5++;
+                } else if (has_event_7d()) {
+                    D_8009BCA8 = 0;
+                    if (!D_8009C36B) {
+                        D_8009C36B = 1;
+                    }
+                    obj->unk5++;
+                }
+                break;
+            case 1:
+                func_80129EAC(obj);
+                break;
+            }
+        }
+        if (obj->unk24 && obj->unk0) {
+            func_80022A50(obj);
+        }
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 extern u8 D_8009C1C5;
 
@@ -1355,7 +1453,7 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012A9BC);
 void func_8012A9BC(Obj *obj);
 
 /* Advance the trigger and run its active substate for index 40. */
-void func_8012B008(Obj *obj) {
+inline void func_8012B008(Obj *obj) {
     if (obj->unkC == 40) {
         switch (obj->unk5) {
         case 0:
@@ -1370,7 +1468,26 @@ void func_8012B008(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012B0AC);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012B22C);
+void func_8012B0AC(Obj *obj);
+
+/* Initialize the trigger, dispatch its active update and release it. */
+void func_8012B22C(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_8012B0AC(obj);
+        break;
+    case 1:
+        func_80022E44(obj);
+        func_8012B008(obj);
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012B35C);
 
@@ -1597,7 +1714,38 @@ void func_8012EF14(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012EFFC);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8012F400);
+extern void *D_8013838C[];
+void func_8012EFFC(Obj *obj);
+
+/* Set the bounds, palette and animation before running the sprite update. */
+void func_8012F400(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unk0 = 3;
+        obj->unk6C = 6;
+        obj->unk6E = 12;
+        obj->unk70 = 8;
+        obj->unk72 = 16;
+        obj->unk1E = 4;
+        obj->unkD = 1;
+        obj->unk8 = GetClut(160, 481);
+        *(s16 *)&obj->unkAC = 6;
+        obj->unk24 = D_8013838C[0];
+        obj->unk3C = D_1F8002F8[2];
+        func_800229FC(obj);
+        break;
+    case 1:
+        func_80022E44(obj);
+        func_8012EFFC(obj);
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 extern u8 D_8009C372;
 extern void *D_8013971C, *D_8013972C, *D_8013975C, *D_80139768;

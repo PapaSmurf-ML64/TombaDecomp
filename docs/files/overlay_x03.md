@@ -6,6 +6,11 @@ Area overlay. Its own code is in `src/overlays/x03/x03.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_8011A318` | Set bounds from the subtype table and clear the hit flag after each update. |
+| `func_8011EB3C` | Select the second object's hit state and facing on contact. |
+| `func_8012A7A4` | Activate on contact or event 0x7D and animate the sprite. |
+| `func_8012B22C` | Initialize the trigger, dispatch its active update and release it. |
+| `func_8012F400` | Set bounds, palette and animation before running the sprite update. |
 | `func_8011CF9C` | Select the object’s starting state from the current area and progress. |
 | `func_8011F070` | Set the timed reaction and its motion after a qualifying contact. |
 | `func_80128148` | Animate the object as it descends and rebounds on contact. |
