@@ -1313,8 +1313,84 @@ INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EA094);
 
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EAAC8);
 
-/* NONMATCHING notes: 92/156 words differ: the selection sort matches in shape, but the list index and object pointers use different registers and the stack address adds take their operands in the other order. */
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EAFA8);
+extern Obj **D_1F80021C;
+
+/* The shift keeps the stack base first in the address calculation.
+   The swap uses normal indexing to get the opposite order. */
+#define ORDER_ENTRY(n) (*(Obj **)((u32)list + ((n) << 2)))
+
+/* Sort eligible actors by descending Y and place each child one layer above its parent. */
+void func_800EAFA8(void) {
+    /* The final pass relies on a null slot after the actors. */
+    Obj *list[64];
+    Obj **slot;
+    Obj *temp;
+    s16 count, left;
+    s16 i, j, best;
+    s16 y, candidate;
+
+    for (i = 0; i < 64; i++) {
+        ORDER_ENTRY(i) = NULL;
+    }
+    i = 0;
+    count = D_1F800246;
+    left = count;
+    slot = D_1F80021C;
+    while (left) {
+        Obj *item = *slot++;
+
+        left--;
+        if (item->unk2 != 0x44 && item->unk2 != 0x45 && item->unk2 != 0x4C) {
+            count--;
+        } else if (item->unkE) {
+            switch (item->unkE) {
+            case 1:
+                item->unkF = -12;
+                break;
+            case 2:
+                item->unkF = -1;
+                break;
+            }
+            count--;
+        } else {
+            ORDER_ENTRY(i++) = item;
+        }
+    }
+    if (D_8009C618 != 3) {
+        count++;
+        ORDER_ENTRY(i) = &D_800A5398;
+    }
+    for (j = 0; j < count; j++) {
+        best = j;
+        y = ORDER_ENTRY(j)->y.h.i;
+        for (i = j; i < count; i++) {
+            Obj *item = ORDER_ENTRY(i);
+
+            candidate = item->y.h.i;
+            /* Candidate first keeps the height load before the comparison setup. */
+            if (candidate > y) {
+                best = i;
+                y = candidate;
+            }
+        }
+        temp = list[j];
+        list[j] = list[best];
+        list[best] = temp;
+    }
+    for (i = 0; ORDER_ENTRY(i); i++) {
+        Obj *item = ORDER_ENTRY(i);
+
+        item->unkF = i - 10;
+        if (item->unk94) {
+            item->unk94->unkF = i - 9;
+        }
+    }
+    if (D_8009C618 == 3) {
+        D_800A5398.unkF = -12;
+    }
+}
+
+#undef ORDER_ENTRY
 
 extern u16 *D_1F800390;
 
@@ -1428,8 +1504,6 @@ void func_800EB324(Obj *player, Obj *obj) {
 extern u8 D_1F8001A5, D_800A5401;
 extern s16 *D_800A53BC;
 extern s16 D_800EE00C[][4];
-extern s16 D_1F800246;
-extern Obj **D_1F80021C;
 
 /* Load the player bounds and process active contacts from the collision queue. */
 void func_800EB5B8(void) {

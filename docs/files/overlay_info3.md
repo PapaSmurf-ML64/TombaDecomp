@@ -39,9 +39,6 @@ event lock), func_800EDD58, func_800EDF64.
   comparison and the target writes are scheduled differently.
 - `func_800EA094` and `func_800EAAC8` are handwritten GTE code (splat marks
   them handwritten); they stay as `INCLUDE_ASM`.
-- `func_800EAFA8` (draw-order sort of up to 64 objects) differs in 92 of 156
-  words: the list index and object pointers get different registers and the
-  stack address adds take their operands in the other order.
 
 ## Matching notes
 - Switch on {0,1} with case-tree `beq 1; slti 2; beqz; bnez` needs an empty
@@ -89,6 +86,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EBD20` | Set up the event sprite and update its animation and visibility. |
 | `func_800E7D60` | Like func_800E7EA4, but first waits for progress flag D_8009C18C to become 0xFF. |
 | `func_800E7FAC` | Like func_800E7EA4, but first waits for progress flag D_8009C189 to become 0xFF. |
+| `func_800EAFA8` | Sort eligible actors by descending Y and place their children one layer above them. |
 | `func_800EB218` | Map task: 0 = read the map header and 40 KB of cell flags into 0x80124000, 1 = idle, 2 = advance, 3 = free. |
 | `func_800ED274` | Run the subtype dialogue on contact and update visibility from the player selector. |
 | `func_800ED9E8` | Move the player one unit per axis and restore control once both coordinates clamp to their targets. |
