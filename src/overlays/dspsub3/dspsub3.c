@@ -3,11 +3,61 @@
 #include "dspsub_ctx.h"
 #include "agentS_obj.h"
 
-/* NONMATCHING notes: player preset update, 45/70 words differ; GCC shares indexed table reads and schedules the fallback stores differently. */
-INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E7A74);
+extern u8 D_8009C363, D_8009C3F1[], D_8009C3FE, D_8009C61B, D_8009C1B2, D_8009BCF8;
+extern u16 D_8007D5BC[][2];
+extern u16 D_800A545C;
+/* A scalar view of player byte 3 preserves the reset order. */
+extern u8 D_800A539B;
 
-/* NONMATCHING notes: apply menu settings, 31/73 words differ; GCC schedules setting and indexed preset reads differently. */
-INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E7B8C);
+extern u8 D_8009C36E, D_8009C26E;
+/* Address the second column directly so GCC keeps the two preset lookups separate. */
+extern u16 D_8007D5BE[][2];
+
+/* Apply the requested player preset, using entry 4 as the fallback. */
+void func_800E7A74(void) {
+    s32 padding[4]; /* Preserve the original stack frame. */
+
+    if (D_8009C36E == 1) {
+        D_8009C61B = D_8009C3F1[7];
+        if (!D_8009C26E) {
+            D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
+            D_800A545C = D_8007D5BE[D_8009C61B][0];
+            D_800A539B = 0;
+        } else if (D_8009BCF8 == 1 || D_8009BCF8 == 2 || D_8009BCF8 == 3) {
+            D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
+            D_800A545C = D_8007D5BC[D_8009C61B][1];
+            D_800A539B = 0;
+        } else {
+            D_800A5398.unk8 = D_8007D5BC[4][0];
+            D_800A545C = D_8007D5BC[4][1];
+            D_800A539B = 1;
+        }
+        D_8009C36E = 0;
+    }
+}
+
+/* Restore menu settings and update the player preset when a request is pending. */
+void func_800E7B8C(void) {
+    s32 padding[2]; /* Preserve the original stack frame. */
+
+    if (D_8009C363 == 1) {
+        D_8009C104[0] = D_8009C3F1[0];
+        D_8009C100[0] = D_8009C3F1[1];
+        D_8009C104[1] = D_8009C3F1[2];
+        D_8009C100[1] = D_8009C3F1[3];
+        D_8009C104[2] = D_8009C3F1[4];
+        D_8009C100[2] = D_8009C3F1[5];
+        D_8009BCEC = D_8009C3F1[6];
+        D_8009C61B = D_8009C3F1[7];
+        if (D_8009C3FE || D_8009C1B2 == 255) {
+            D_8009BCEC |= 0x40;
+        }
+        D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
+        D_800A545C = D_8007D5BC[D_8009C61B][1];
+        D_800A539B = 0;
+        D_8009C363 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E7CB0);
 
@@ -227,8 +277,43 @@ INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800EAEC8);
 
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800EB144);
 
-/* NONMATCHING notes: upload menu image and install tables, 28/53 words differ; GCC shares repeated table addresses and reorders the corresponding stores. */
-INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800EB5A0);
+typedef struct { s16 x, y, w, h; } D3Rect;
+extern u8 D_800EDBA8[];
+extern u8 D_800EE7A8[];
+extern void *D_800F45A4[];
+extern void *D_800F45AC[];
+extern void *D_800F45D8[];
+extern void *D_800F45E0[];
+extern void *D_800F45EC[];
+extern u8 D_800F4650[];
+extern u8 D_800F497C[];
+extern u8 D_800F467C[];
+extern void *D_1F8003A0;
+
+/* Load the menu image, install the data tables and reset the cursor context. */
+void func_800EB5A0(D3Ctx *ctx) {
+    D3Rect r;
+
+    r.x = 0x120;
+    r.y = 0x1E0;
+    r.w = 48;
+    r.h = 31;
+    LoadImage(&r, D_800EDBA8);
+    D_1F8003A0 = D_800EE7A8;
+    ctx->unk48[0] = D_800F45AC;
+    ctx->unk48[1] = D_800F45EC;
+    ctx->unk48[2] = D_800F45E0;
+    /* These views of the contiguous pointer tables repeat D_800F45E0 and
+       D_800F45EC without GCC reusing their earlier address loads. */
+    ctx->unk48[3] = &D_800F45D8[2];
+    ctx->unk48[4] = &D_800F45A4[18];
+    ctx->unk48[5] = D_800F4650;
+    ctx->unk48[6] = D_800F497C;
+    ctx->unk48[7] = D_800F467C;
+    ctx->unk10 = 1;
+    ctx->unk1E = -1;
+}
+
 
 /* Cursor up from the bottom row (3) to row 2; returns 1 if it moved. */
 s32 func_800EB674(D3Ctx *c) {
