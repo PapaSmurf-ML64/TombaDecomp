@@ -1,4 +1,5 @@
 #include "common.h"
+#include "agentM4_list.h"
 extern s32 D_80012354[];
 extern u8 D_80014C94[], D_80014C8C[];
 void func_8002EBC4(u8 *);
@@ -17,8 +18,6 @@ extern s32 D_1F8002CC;
 extern void func_800E7DF8(Obj *, s32, s32);
 extern void func_800E8A30(Obj *, s32, s32);
 extern void func_800E8758(Obj *, s32, s32);
-typedef struct { s16 id; u8 pad2[2]; s16 x; s16 y; } ListEntA;
-extern ListEntA D_800A4140[][0x80];
 void func_800316EC(u8 *, s16);
 s32 func_80030A54(u16, s32, s32);
 extern s32 D_80012368[];
