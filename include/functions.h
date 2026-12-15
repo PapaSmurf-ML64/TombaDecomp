@@ -30,7 +30,7 @@ void func_800246B0(void);
 void func_80028EF4(void);
 u8 func_80029A84(void);
 void func_80029C48(void);
-s16 func_8002D964(void);
+s32 func_8002D964(void);
 void func_8002DA2C(void);
 void func_8002DB3C(void);
 void func_8003438C(void);

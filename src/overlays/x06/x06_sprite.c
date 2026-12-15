@@ -620,9 +620,6 @@ void func_8011C0BC(u8 *context, s16 x, s16 y) {
     func_8004F24C(21, 1);
 }
 
-/* NONMATCHING: width and vertex scheduling, 6/179 words differ. */
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_8011C234);
-
 typedef struct {
     u32 tag, color;
     s16 x0, y0;
@@ -691,6 +688,54 @@ static inline void x06DrawPart(Obj *obj, X06Quad *quad, X06Part *part) {
             D_1F800164 += sizeof(*quad);
         }
     }
+}
+
+/* Draw visible sprite parts at their original size with optional mirroring. */
+void func_8011C234(Obj *obj) {
+    X06Quad *quad;
+    X06Part *part;
+    s16 *frame;
+    s32 count;
+    /* Keep the two vertex coordinates live across the width load.
+       The volatile stores preserve the order of the coordinate copies. */
+    u32 width;
+    u16 left;
+    u16 top;
+
+    if (!obj->unk24) {
+        return;
+    }
+    func_800459E0(obj, &D_1F800070, &D_1F800074);
+    frame = (s16 *)obj->unk3C + *(s16 *)obj->unk24 * 2;
+    count = frame[0];
+    part = (X06Part *)(*(volatile s32 *)&obj->unk3C + frame[1]);
+    do {
+        quad = (X06Quad *)D_1F800164;
+        if (obj->unk2E & 1) {
+            quad->x0 = D_1F800070 + part->x;
+            *(volatile s16 *)&quad->y0 = (D_1F800070 >> 16) + part->y;
+            left = *(volatile u16 *)&quad->x0;
+            width = part->width;
+            top = *(volatile u16 *)&quad->y0;
+            *(volatile u16 *)&quad->x2 = left;
+            quad->y1 = top;
+            quad->x1 = *(volatile u16 *)&quad->x0 + width;
+        } else {
+            quad->x0 = D_1F800070 - part->x;
+            *(volatile s16 *)&quad->y0 = (D_1F800070 >> 16) + part->y;
+            left = *(volatile u16 *)&quad->x0;
+            width = part->width;
+            top = *(volatile u16 *)&quad->y0;
+            *(volatile u16 *)&quad->x2 = left;
+            quad->y1 = top;
+            quad->x1 = *(volatile u16 *)&quad->x0 - width;
+        }
+        quad->y2 = quad->y0 + part->height;
+        quad->x3 = quad->x1;
+        *(volatile s16 *)&quad->y3 = quad->y2;
+        x06DrawPart(obj, quad, part);
+        part++;
+    } while (--count);
 }
 
 /* Scale the animation frame and draw its visible parts with optional mirroring. */
