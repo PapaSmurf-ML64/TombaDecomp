@@ -290,6 +290,7 @@ s32 func_80050BBC(u8 *, u8 *);
 void func_800E92D4(s32, s32, s32, s32);
 void func_800EDEBC(Obj *obj, s32 id);
 void func_8002A334(Obj *obj);
+s32 func_8002B5A4(u8 *);
 void func_8002C7D8(u8 *obj);
 void func_8002CEF8(u8 *obj);
 void func_8002CFF4(Obj *obj);

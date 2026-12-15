@@ -111,7 +111,7 @@ extern s16 *D_800A53DC;
 extern u16 D_800A5404, D_800A5408;
 extern s16 D_800A5406, D_800A540A;
 extern u16 D_800A53C6;
-extern u8 D_800A5403;
+extern u8 D_800A5401, D_800A5403;
 extern u8 D_800A5438;
 extern u8 D_8009BCA2;
 extern s16 D_800A53AA; /* player x */
@@ -139,7 +139,7 @@ extern u8 D_8009C10B[], D_8009C50C[];
 extern u8 D_8009C424, D_8009C428, D_8009C429;
 extern u8 D_8009C44E, D_8009C44F[];
 extern s16 D_8009C338, D_8009C33A, D_8009C33C;
-extern u8 D_800A5436;
+extern u8 D_800A5434, D_800A5436;
 extern u8 D_8009E450;
 extern s16 D_8009E744;
 extern u32 D_8009BCF4;
