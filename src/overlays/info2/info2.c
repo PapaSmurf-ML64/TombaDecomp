@@ -679,7 +679,130 @@ void func_800E91CC(Obj *obj) {
     *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800E9490);
+/* As func_800E8A30, but only when the state-block animation id (0x2C)
+   differs from the current one (0x2E): store dir + (mode << 3) as the new id,
+   set and start the animation, then make it current. */
+void func_800E9490(Obj *obj, s16 mode, u16 dir) {
+    if (*(u16 *)(D_8009B698 + 0x2C) != *(u16 *)(D_8009B698 + 0x2E)) {
+        *(u16 *)(D_8009B698 + 0x2C) = dir + (mode << 3);
+        switch (mode) {
+        case 0:
+            switch (dir & 7) {
+            case 0:
+                obj->unk24 = D_8001081C;
+                break;
+            case 1:
+                obj->unk24 = D_80010818;
+                break;
+            case 2:
+                obj->unk24 = D_80010814;
+                break;
+            case 3:
+                obj->unk24 = D_80010818;
+                break;
+            case 4:
+                obj->unk24 = D_8001081C;
+                break;
+            case 5:
+                obj->unk24 = D_80010820;
+                break;
+            case 6:
+                obj->unk24 = D_80010824;
+                break;
+            case 7:
+                obj->unk24 = D_80010820;
+                break;
+            }
+            break;
+        case 1:
+            switch (dir & 7) {
+            case 0:
+                obj->unk24 = D_80010830;
+                break;
+            case 1:
+                obj->unk24 = D_8001082C;
+                break;
+            case 2:
+                obj->unk24 = D_80010828;
+                break;
+            case 3:
+                obj->unk24 = D_8001082C;
+                break;
+            case 4:
+                obj->unk24 = D_80010830;
+                break;
+            case 5:
+                obj->unk24 = D_80010834;
+                break;
+            case 6:
+                obj->unk24 = D_80010838;
+                break;
+            case 7:
+                obj->unk24 = D_80010834;
+                break;
+            }
+            break;
+        case 2:
+            switch (dir & 7) {
+            case 0:
+                obj->unk24 = D_80010844;
+                break;
+            case 1:
+                obj->unk24 = D_80010840;
+                break;
+            case 2:
+                obj->unk24 = D_8001083C;
+                break;
+            case 3:
+                obj->unk24 = D_80010840;
+                break;
+            case 4:
+                obj->unk24 = D_80010844;
+                break;
+            case 5:
+                obj->unk24 = D_80010848;
+                break;
+            case 6:
+                obj->unk24 = D_8001084C;
+                break;
+            case 7:
+                obj->unk24 = D_80010848;
+                break;
+            }
+            break;
+        default:
+            switch (dir & 7) {
+            case 0:
+                obj->unk24 = D_8001081C;
+                break;
+            case 1:
+                obj->unk24 = D_80010818;
+                break;
+            case 2:
+                obj->unk24 = D_80010814;
+                break;
+            case 3:
+                obj->unk24 = D_80010818;
+                break;
+            case 4:
+                obj->unk24 = D_8001081C;
+                break;
+            case 5:
+                obj->unk24 = D_80010820;
+                break;
+            case 6:
+                obj->unk24 = D_80010824;
+                break;
+            case 7:
+                obj->unk24 = D_80010820;
+                break;
+            }
+            break;
+        }
+        func_800229FC(obj);
+        *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+    }
+}
 
 
 /* Probably sets the 8-way direction code in unk2E from pad input (keeps
