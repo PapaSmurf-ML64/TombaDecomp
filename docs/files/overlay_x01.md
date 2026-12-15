@@ -6,6 +6,7 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80115CE0` | Run the area callback, check exits and manage timed player transitions. |
 | `func_80115910` | Interpolate the height for each sloped section of the current area. |
 | `func_80116800` | Append visible model columns for area IDs 0–4. Area 2 can append two extra ranges before the main range. |
 | `func_80116F24` | Reset the bounds, scale the table angle toward zero, or release the object. |
