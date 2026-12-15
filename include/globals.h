@@ -10,7 +10,7 @@ extern u8 D_8009C100[], D_8009C101, D_8009C104[];
 extern u8 D_8009C3F0, D_8009C9E4;
 extern void *D_80012370;
 extern void *D_800B0680[];
-extern u8 D_800B07CC[];
+extern u8 D_800B07CC[], D_800B07D0[], D_800B07D4[];
 extern u8 D_8009C20C[];
 extern s32 D_1F800070, D_1F800074;
 extern s32 D_1F800198;
