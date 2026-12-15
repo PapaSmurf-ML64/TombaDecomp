@@ -4,7 +4,45 @@ extern u8 D_8009C11A, D_8009C213, D_8009C426;
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_8012F908", func_8012F908);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_8012F908", func_801300FC);
+/* Follow the ceiling and change state at a wall, a gap or the end of the route. */
+void func_801300FC(Obj *obj) {
+    s16 facing;
+    s32 offset;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk28 = D_8007725C;
+        obj->unkB6 = 1;
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(obj);
+        if (obj->y.h.i < -1493 && obj->unk40->h.i < 1829) {
+            obj->unk5 = 4;
+            obj->unk6 = 0;
+            break;
+        }
+        func_80022618(obj, 1 - obj->unk2E);
+        obj->y.h.i -= 3;
+        facing = obj->unk2E;
+        offset = 16;
+        if (facing & 1) {
+            offset = -16;
+        }
+        if (func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i, facing)) {
+            obj->unk5 = 2;
+            obj->unk6 = 0;
+            obj->unkB0 = 1;
+        } else if (func_80043D2C((u8 *)obj, obj->unk40->h.i, (s16)(obj->y.h.i - 16))) {
+            obj->unk8C = (-D_1F80027E * 4 + 128) & 255;
+        } else {
+            obj->unk5 = 2;
+            obj->unk6 = 0;
+            obj->unkB0 = 0;
+        }
+        break;
+    }
+}
 
 
 /* Advance the fall and enter the landing state on contact. */
@@ -138,19 +176,136 @@ s32 func_80131C9C(Obj *obj) {
     return 0;
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_8012F908", func_80131D74);
+/* Oscillate the angle until it reaches the target after the delay. */
+void func_80131D74(Obj *obj) {
+    s32 unused; /* Preserve the local frame. */
+
+    switch (obj->unk7) {
+    case 0:
+        obj->unk22 = 16;
+        obj->unk7++;
+        /* fall through */
+    case 1:
+        obj->unk84 = (obj->unk84 + 1) & 255;
+        if (--obj->unk22 == -1) {
+            obj->unk22 = 32;
+            obj->unk7++;
+        }
+        break;
+    case 2:
+        obj->unk84 = (obj->unk84 - 1) & 255;
+        if (--obj->unk22 == -1) {
+            obj->unk22 = 32;
+            obj->unk7--;
+        }
+        break;
+    }
+    if (obj->unk20) {
+        obj->unk20--;
+    } else if (obj->unk88 == obj->unk84) {
+        obj->unk6++;
+        obj->unk7 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_8012F908", func_80131E9C);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_8012F908", func_80132814);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_8012F908", func_80132D5C);
+/* Follow the parent angle, limiting separation until the delay expires. */
+void func_80132D5C(Obj *obj) {
+    s32 unused[1]; /* Keep the original local frame. */
+    Obj *settings = *(Obj **)&obj->padA8;
+    s16 delay = settings->unk7A;
+    s16 limit = settings->unk74;
+    u8 delta = (obj->unk90->unk84 - obj->unk84) & 255;
+
+    if (!delta) {
+        obj->unk6 = 0;
+    }
+    switch (obj->unk6) {
+    case 0:
+        if (delta) {
+            obj->unk6 = delta < 128u ? 1 : 2;
+            obj->unk20 = delay;
+        }
+        break;
+    case 1:
+        if (delta >= 128u) {
+            obj->unk6 = 2;
+            obj->unk84 = (obj->unk84 - 1) & 255;
+        } else if (obj->unk20) {
+            obj->unk20--;
+            if (delta > limit) {
+                obj->unk84 = (obj->unk90->unk84 - limit) & 255;
+                obj->unk20 = 0;
+            }
+        } else {
+            obj->unk84 = (obj->unk84 + 1) & 255;
+        }
+        break;
+    case 2:
+        if (delta < 128u) {
+            obj->unk6 = 1;
+            obj->unk84 = (obj->unk84 + 1) & 255;
+        } else if (obj->unk20) {
+            obj->unk20--;
+            if (delta < 256 - limit) {
+                obj->unk84 = (obj->unk90->unk84 + limit) & 255;
+                obj->unk20 = 0;
+            }
+        } else {
+            obj->unk84 = (obj->unk84 - 1) & 255;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_8012F908", func_80132EDC);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_8012F908", func_801333A8);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_8012F908", func_80133834);
+extern void *D_8013E574;
+
+/* Remove the linked pieces and spin the remaining piece under gravity. */
+void func_80133834(Obj *obj) {
+    Obj *link;
+    void *animation;
+    u8 state = obj->unk6;
+
+    switch (state) {
+    case 0:
+        obj->unk6 = state + 1;
+        animation = D_8013E574;
+        obj->unk28 = D_8007722C;
+        obj->unk82 = -1024;
+        obj->unkA = 2;
+        obj->unk2E &= 1;
+        obj->unk24 = animation;
+        obj->unkF -= 30;
+        for (link = obj->unk90; link; link = link->unk90) {
+            link->unk4 = 3;
+        }
+        for (link = obj->unk94; link; link = link->unk94) {
+            link->unk4 = 3;
+        }
+        (*(s16 *)&((Obj *)D_8009BCB0)->unkA)--;
+        break;
+    case 1:
+        func_80022618(obj, 1 - obj->unk2E);
+        obj->unk82 += 64;
+        if (obj->unk82 > 1024) {
+            obj->unk82 = 1024;
+        }
+        obj->y.w += obj->unk82 * 256;
+        break;
+    }
+    if (obj->unk2E & 1) {
+        obj->unk8C = (obj->unk8C + 20) & 255;
+    } else {
+        obj->unk8C = (obj->unk8C - 20) & 255;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_8012F908", func_801339AC);
 
@@ -162,13 +317,125 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_8012F908", func_80134220);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_8012F908", func_8013449C);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_8012F908", func_801349F8);
+extern void *D_8013D180, *D_8013D0C8;
+extern void *D_8013D1B0, *D_8013D1AC, *D_8013D154, *D_8013D150;
+extern volatile u32 D_1F8002E4;
+extern u16 D_8009C628;
+
+/* Select the area animation and retire both objects if the progress bit is set. */
+void func_801349F8(Obj *obj) {
+    /* Scalar bounds stores keep the stage read after the writes. */
+    *(s16 *)((u8 *)obj + 0x6C) = 8;
+    *(s16 *)((u8 *)obj + 0x6E) = 16;
+    *(s16 *)((u8 *)obj + 0x70) = 8;
+    *(s16 *)((u8 *)obj + 0x72) = 16;
+    if (*(s32 *)&D_8009BCC8 == 0x20001) {
+        obj->unk1E = 2;
+    } else {
+        obj->unk1E = 1;
+    }
+    if (D_8009BCC8 == 1 && D_8009BCCA < 2) {
+        obj->unk3C = D_1F8002D0;
+        switch (obj->unk3) {
+        case 2:
+            obj->unk24 = D_8013D1B0;
+            break;
+        case 3:
+            obj->unk24 = D_8013D1AC;
+            break;
+        default:
+            obj->unk24 = D_8013D180;
+            break;
+        }
+    } else {
+        obj->unk3C = D_1F8002E4;
+        switch (obj->unk3) {
+        case 2:
+            obj->unk24 = D_8013D154;
+            break;
+        case 3:
+            obj->unk24 = D_8013D150;
+            break;
+        default:
+            obj->unk24 = D_8013D0C8;
+            break;
+        }
+    }
+    obj->unkD = 0;
+    obj->unk1C |= 0x80;
+    func_800229FC(obj);
+    obj->unk4++;
+    if ((D_8009C628 >> (obj->unkC - 1)) & 1) {
+        obj->unk4 = 3;
+        obj->unk94->unk4 = 3;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_8012F908", func_80134B88);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_8012F908", func_80134D4C);
+extern u8 D_8009C229[], D_8009C234[], D_8009C235[];
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_8012F908", func_80134E80);
+/* Claim the first unused slot and replace references to this variant in the other slots. */
+void func_80134D4C(Obj *obj) {
+    s32 unused[4]; /* Keep the original local frame. */
+    s16 i;
+
+    for (i = 0; D_8009C229[i] && i < 7; i++) {
+    }
+    if (i >= 7) {
+        D_8009C234[obj->unkC] = (func_80022570() & 1) - 100;
+    } else {
+        /* Assign the variant before marking the slot occupied. */
+        *(volatile u8 *)&D_8009C234[obj->unkC] = i - 108;
+        *(volatile u8 *)&D_8009C229[i] = 1;
+    }
+    for (i = 0; i < 7; i++) {
+        if (D_8009C235[i] == obj->unkC + 147) {
+            D_8009C235[i] = (func_80022570() & 1) - 100;
+        }
+    }
+}
+
+/* Record the variant, cap the progress counter and assign the next available slot. */
+void func_80134E80(Obj *obj) {
+    u8 *progress;
+    u8 variant = obj->unkC;
+
+    if (variant) {
+        u16 *flags = &D_8009C628;
+        *flags |= 1 << (variant - 1);
+    }
+    progress = &D_8009C11D;
+    if (++(*progress) > 8) {
+        *progress = 8;
+    } else {
+        func_80031124(*progress - 1, 2);
+    }
+    switch (obj->unkC) {
+    case 1:
+        D_8009C229[1] = 1;
+        break;
+    case 2:
+        D_8009C229[0] = 1;
+        break;
+    case 3:
+        D_8009C229[3] = 1;
+        break;
+    case 4:
+        D_8009C229[2] = 1;
+        break;
+    case 5:
+        D_8009C229[4] = 1;
+        break;
+    case 6:
+        D_8009C229[5] = 1;
+        break;
+    case 7:
+        D_8009C229[6] = 1;
+        break;
+    }
+    func_80134D4C(obj);
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_8012F908", func_80134FC8);
 
@@ -176,8 +443,6 @@ INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_8012F908", func_8013549C);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_8012F908", func_801357D4);
 
-extern u16 D_8009C628;
-extern void *D_8013D180, *D_8013D0C8;
 
 /* Spawn a numbered type 0x16 object if its progress bit is clear. */
 Obj *func_80135A94(s16 flags, s16 value, s16 number, s16 x, s16 y, s16 z) {

@@ -6,6 +6,13 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80133834` | Remove linked pieces and spin the remaining piece as it falls. |
+| `func_801300FC` | Follow the ceiling and switch states at a wall, gap or route end. |
+| `func_80131D74` | Oscillate the angle until the delay expires and the target is reached. |
+| `func_80132D5C` | Track the linked angle with a delay and a limit on the gap. |
+| `func_801349F8` | Select the area animation and retire both objects for completed variants. |
+| `func_80134D4C` | Assign a free slot and replace other references to this variant. |
+| `func_80134E80` | Set the variant bit, cap progress at eight and update the slots. |
 | `func_80125484` | Classify a contact against the secondary bounds with an extra horizontal margin. |
 | `func_801233E0` | Handle the player interaction by linking an object, starting a hit response or awarding points. |
 | `func_801244E8` | Resolve contact against subtype 6 at its saved coordinates. |
