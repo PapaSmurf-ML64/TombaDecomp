@@ -92,7 +92,34 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80117C4C);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80117C60);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80117DC8);
+void func_80117A30(Obj *obj);
+
+/* Set the bounds and save the starting coordinates, then animate and update. */
+void func_80117DC8(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unk6C = 16;
+        obj->unk6E = 32;
+        obj->unk70 = 16;
+        obj->unk72 = 32;
+        obj->unk69 = 0;
+        obj->unk6A = 0;
+        obj->unk30 = obj->unk40->w;
+        obj->unk34 = obj->y.w;
+        break;
+    case 1:
+        func_80022E44(obj);
+        func_80117A30(obj);
+        obj->unk69 = 0;
+        break;
+    case 2:
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80117E90);
 
@@ -234,6 +261,7 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011A328);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011A4B4);
 
+/* NONMATCHING notes: 16/70 words differ solely in the object pointer register with camera locals and an ordered animation store. */
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011A538);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011A650);
@@ -373,17 +401,55 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011D9CC);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011DA00);
 
+/* NONMATCHING notes: 33/43 words differ. GCC folds the first case into the subtype dispatch and reloads the arguments differently. */
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011DC04);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011DCB0);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011DE38);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011E2B8);
+s32 func_8011DCB0(Obj *first, Obj *second, s32 mode, s32 angle);
+
+/* Gate the subtype check on progress and retry at a quarter turn if needed. */
+s32 func_8011E2B8(Obj *first, Obj *second) {
+    if (!(D_8009C62B & 0x40)) {
+        return 0;
+    }
+    switch (second->unk3) {
+    case 0:
+        return func_8011DCB0(first, second, 0, second->unk30);
+    case 1:
+    case 2:
+        if (func_8011DCB0(first, second, 1, second->unk30)) {
+            return 1;
+        }
+        return func_8011DCB0(first, second, 2, (second->unk30 + 0x400) & 0xFFF);
+    default:
+        return func_8011DCB0(first, second, 2, second->unk30);
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011E37C);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8011E838);
+s32 func_8011E37C(Obj *first, Obj *second, s32 mode, s32 angle);
+
+/* Try the quarter-turn check only when the first check returns zero. */
+void func_8011E838(Obj *first, Obj *second) {
+    switch (second->unk3) {
+    case 0:
+        func_8011E37C(first, second, 0, second->unk30);
+        break;
+    case 1:
+    case 2:
+        if (!func_8011E37C(first, second, second->unk3, second->unk30)) {
+            func_8011E37C(first, second, 2, (second->unk30 + 0x400) & 0xFFF);
+        }
+        break;
+    default:
+        func_8011E37C(first, second, 2, second->unk30);
+        break;
+    }
+}
 
 s32 func_80052558(u8 *, u8 *);
 
@@ -469,6 +535,7 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80120854);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80120AC8);
 
+/* NONMATCHING notes: 33/43 words differ in subtype dispatch and argument reloads, as in func_8011DC04. */
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80120CB4);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80120D60);
@@ -611,7 +678,23 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80123038);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_801231EC);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_801233D8);
+/* Check the ground below the object and probe both sides while in range. */
+s32 func_801233D8(Obj *obj) {
+    if (obj->unk69 == 1) {
+        return 1;
+    }
+    if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 18)) {
+        obj->unk69 = 0;
+        return 1;
+    }
+    if (obj->y.h.i > D_800A38EA + 120) {
+        return 1;
+    }
+    if (!func_80043AB0((u8 *)obj, obj->unk40->h.i - 16, obj->y.h.i, 1)) {
+        func_80043AB0((u8 *)obj, obj->unk40->h.i + 16, obj->y.h.i, 0);
+    }
+    return 0;
+}
 
 /* Adjust horizontal speed according to the subtype and motion flags. */
 void func_801234AC(Obj *obj) {
@@ -728,7 +811,29 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_801257D4);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_80125BF4);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_801261C0);
+void func_80125120(Obj *obj);
+void func_80125BF4(Obj *obj);
+void func_801252D4(Obj *obj);
+void func_801257D4(Obj *obj);
+
+/* Dispatch the current substate, then advance the animation. */
+inline void func_801261C0(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        func_80125120(obj);
+        break;
+    case 1:
+        func_80125BF4(obj);
+        break;
+    case 2:
+        func_801252D4(obj);
+        break;
+    case 3:
+        func_801257D4(obj);
+        break;
+    }
+    func_80022A50(obj);
+}
 
 extern SBoxAttr D_8012E6DC[];
 
@@ -756,7 +861,24 @@ void func_80126268(Obj *obj) {
     obj->unkF = layer + 10;
 }
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_801263CC);
+/* Initialize, update the animation and substate, or release the object. */
+void func_801263CC(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_80126268(obj);
+        break;
+    case 1:
+        func_80022E44(obj);
+        func_801261C0(obj);
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_801264F8);
 
@@ -794,21 +916,72 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012ABE0);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012AD64);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012B104);
+extern u8 D_800A539C, D_800A539D, D_800A539E;
+extern void *D_80131678;
+
+/* Lock control, play animation 5 and wait for the dialogue task. */
+static inline void x10Dialogue(Obj *obj, s32 message, s32 advanceFirst) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unk6++;
+        func_80022474(obj);
+        D_800A539C = 5;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        *(s16 *)&obj->unkAC = 5;
+        obj->unk24 = D_80131678;
+        func_800229FC(obj);
+        obj->unk90 = func_800307AC(2, message, &obj->x);
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            if (advanceFirst) {
+                obj->unk6++;
+            }
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            if (!advanceFirst) {
+                obj->unk6++;
+            }
+        }
+        break;
+    case 2:
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+}
+
+/* Run dialogue 7. */
+void func_8012B104(Obj *obj) {
+    x10Dialogue(obj, 7, 0);
+}
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012B244);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012B3FC);
+/* Run dialogue 10. */
+void func_8012B3FC(Obj *obj) {
+    x10Dialogue(obj, 10, 1);
+}
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012B540);
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012B8CC);
+/* Run dialogue 40. */
+void func_8012B8CC(Obj *obj) {
+    x10Dialogue(obj, 40, 0);
+}
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012BA0C);
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012BBC0);
 
-extern u8 D_800A539C, D_800A539D, D_800A539E;
 extern void *D_80131710;
 
 /* Start the contact sequence, wait for its child, and reset for the next contact. */
@@ -925,7 +1098,45 @@ void func_8012C008(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012C1A0);
+extern void *D_80131694[];
+
+/* Initialize the contact object and run one of its two random sequences. */
+void func_8012C1A0(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unk6B = func_80022570() & 1;
+        obj->unk0 = 3;
+        obj->unk6C = 10;
+        obj->unk6E = 20;
+        obj->unk70 = 32;
+        obj->unk72 = 58;
+        obj->unk1E = 1;
+        *(s16 *)&obj->unkAC = 30;
+        obj->unkD = 0;
+        obj->unk3C = D_1F8002C8[2];
+        obj->unk24 = D_80131694[*(s16 *)&obj->unkAC];
+        func_800229FC(obj);
+        break;
+    case 1:
+        func_80022A50(obj);
+        func_80022E44(obj);
+        switch (obj->unk6B) {
+        case 0:
+            func_8012BE70(obj);
+            break;
+        case 1:
+            func_8012C008(obj);
+            break;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012C2EC);
 
@@ -1062,7 +1273,29 @@ void func_8012D7A8(Obj *obj) {
     obj->unk4 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012D7B4);
+void func_8012D434(Obj *obj);
+void func_8012D648(Obj *obj);
+
+/* Initialize the task, update while the area is active, and release it. */
+void func_8012D7B4(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_8012D434(obj);
+        obj->unk4++;
+        break;
+    case 1:
+        if (D_8009BCA2) {
+            func_8012D648(obj);
+        }
+        break;
+    case 2:
+        obj->unk4 = 3;
+        break;
+    case 3:
+        func_8001891C((s32 *)obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10", func_8012D870);
 
