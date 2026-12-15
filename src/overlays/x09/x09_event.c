@@ -797,6 +797,7 @@ void func_8011D3A8(Obj *obj) {
     obj->unk8C = rotation;
 }
 
+/* NONMATCHING notes: The carrier contact check reloads X later during the arc update, 10/364 words differ. */
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011D41C);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011D9CC);
@@ -1768,7 +1769,124 @@ void func_80121900(Obj *obj) {
     if (obj->unk20) obj->unk20--;
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_80121CF0);
+extern u8 D_80077238[];
+extern void *D_8012DDC0, *D_8012DDC8, *D_8012DDCC, *D_8012DDDC;
+
+static inline s32 x09_BeforeTarget(Obj *obj) {
+    if (obj->unk2E) {
+        return obj->unk40->h.i > D_1F80016A;
+    }
+    return D_1F80016A > obj->unk40->h.i;
+}
+
+static inline void x09_EndJump(Obj *obj) {
+    if (x09_CheckStep(obj)) {
+        obj->unk6 = 5;
+        obj->unk9C = 0;
+        *(s16 *)&obj->unkAC = 10;
+        obj->unk24 = D_8012DDCC;
+        func_800229FC(obj);
+    }
+}
+
+/* Jump toward the target, drop when crossing it, and pick a new action after landing. */
+void func_80121CF0(Obj *obj) {
+    /* Keep the state in v0 across the animation index store. */
+    register u8 state asm("v0");
+
+    switch (obj->unk6) {
+    case 0:
+        do {
+            obj->unk28 = D_80077238;
+            obj->unk9C = 1;
+            obj->unk82 = -1792;
+        } while (0);
+        do {
+            state = obj->unk6;
+            *(s16 *)&obj->unkAC = 7;
+        } while (0);
+        obj->unk6 = state + 1;
+        obj->unk24 = D_8012DDC0;
+        func_800229FC(obj);
+        if (obj->unk1) func_8001FFE8(149);
+        break;
+    case 1:
+        func_80022684(obj);
+        x09_CheckSide(obj);
+        func_80120CA8(obj);
+        func_80022A50(obj);
+        obj->unk82 += 48;
+        obj->y.w += obj->unk82 * 256;
+        if (obj->unk82 > -640) {
+            if (obj->unk2E) {
+                if (obj->unk40->h.i <= D_1F80016A) {
+                    obj->unk6 = 3;
+                    break;
+                }
+            } else if (D_1F80016A <= obj->unk40->h.i) {
+                obj->unk6 = 3;
+                break;
+            }
+        }
+        if (obj->unk82 > 0) {
+            obj->unk9C = 2;
+            obj->unk69 = 0;
+            *(s16 *)&obj->unkAC = 9;
+            obj->unk6++;
+            obj->unk24 = D_8012DDC8;
+            func_800229FC(obj);
+        }
+        break;
+    case 2:
+        func_80022684(obj);
+        x09_CheckSide(obj);
+        func_80120CA8(obj);
+        func_80022A50(obj);
+        obj->unk82 += 48;
+        if (obj->unk82 > 1536) obj->unk82 = 1536;
+        obj->y.w += obj->unk82 * 256;
+        if (obj->unk82 < 640 && !x09_BeforeTarget(obj)) {
+            obj->unk6 = 3;
+        } else {
+            x09_EndJump(obj);
+        }
+        break;
+    case 3:
+        obj->unk9C = 2;
+        *(volatile s16 *)&obj->unk82 = 0;
+        obj->unk69 = 0;
+        *(s16 *)&obj->unkAC = 9;
+        obj->unk6++;
+        obj->unk24 = D_8012DDC8;
+        func_800229FC(obj);
+        /* fall through */
+    case 4:
+        func_80022A50(obj);
+        obj->unk82 += 48;
+        if (obj->unk82 > 1536) obj->unk82 = 1536;
+        obj->y.w += obj->unk82 * 256;
+        x09_EndJump(obj);
+        break;
+    case 5:
+        if (func_80022A50(obj)) {
+            obj->unk6++;
+            if (obj->unk1) func_8001FFE8(149);
+            *(s16 *)&obj->unkAC = 14;
+            obj->unk24 = D_8012DDDC;
+            func_800229FC(obj);
+        }
+        break;
+    case 6:
+        if (func_80022A50(obj)) {
+            func_80022474(obj);
+            obj->unk6 = 0;
+            func_801217F0(obj);
+        }
+        break;
+    }
+    x09_PlayPeriodicSound(obj, 32, 149);
+    if (obj->unk20) obj->unk20--;
+}
 
 extern void *D_8012DDB0;
 

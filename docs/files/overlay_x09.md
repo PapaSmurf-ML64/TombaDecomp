@@ -135,6 +135,8 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_80122734` | Jump backward, slide after landing and resume the selected action. | 2/270 words differ in launch state and facing load order |
 | `func_8011AE5C` | Carry the player left on a bobbing platform and release them into a jump. | 2/307 words differ in the sine sample register |
 | `func_80122B6C` | Set the player state after a short delay, then walk or fall according to contact. | matched |
+| `func_8011D41C` | Jump from the carrier and test for contact during the return arc. | 10/364 words differ in X load and Y update scheduling |
+| `func_80121CF0` | Jump toward the target and choose a new action after landing. | matched |
 
 All other functions remain in assembly.
 
