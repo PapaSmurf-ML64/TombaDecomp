@@ -70,6 +70,7 @@ every lock closed with its exact state, and your final report sent.
 * **Progress message** after each committed unit: the full 40-character SHA read from `git rev-parse HEAD` (never typed from memory), the lock issue number, and functions matched as N/M, plus `tools/mk` result.
 * **Final report**: MATCHING.md section 7, plus the full SHA of your last commit and the state of every lock you held. Words only, never bytes or disassembly.
 * When told your work landed, rebase on it: `git rebase master`.
+* After a rebase that brings in changed splat configs (`scus_942.36.yaml`, `overlays/*.yaml`, `overlays/*_syms.txt`, `symbol_addrs.txt`), run `tools/worker_setup.sh --no-build` before your next `tools/mk`: your worktree's split is stale and that overlay won't build. To check: `git diff --name-only ORIG_HEAD HEAD -- '*.yaml' '*_syms.txt' symbol_addrs.txt`.
 
 ## Landing (coordinator)
 
