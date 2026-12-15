@@ -98,7 +98,71 @@ void func_80042104(u8 *src, s16 *pos, s16 a2, s16 a3, u8 *parent) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80042204);
+extern s16 D_8007E918[][2], D_8007E91A[][2];
+
+/* Handle launch and bounce in phase 1, the type callback in phase 2 and release in phase 3. */
+void func_80042204(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_8003FDD4(obj);
+        obj->unk0 = 4;
+        if (obj->unk82) {
+            obj->unkB4 = 1;
+        } else {
+            obj->unkB4 = 0;
+        }
+        obj->unk20 = 30;
+        obj->unk4++;
+        break;
+    case 1:
+        if (!func_80022E44(obj)) {
+            break;
+        }
+        if (obj->unk20 && !--obj->unk20) {
+            obj->unk0 = 1;
+        }
+        if (obj->unk68 & 1) {
+            obj->unk68 = 0;
+            obj->unkB4 = 1;
+            obj->unk80 = D_8007E918[obj->unk2E][0];
+            obj->unk82 = D_8007E91A[obj->unk2E][0];
+        } else if (obj->unk69 & 1) {
+            obj->unk69 = 0;
+            if (obj->unk82 <= 0x100) {
+                obj->unkB4 = 0;
+                obj->unk0 = 2;
+            } else {
+                obj->unk82 = -obj->unk82 / 4;
+            }
+        } else if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 8)) {
+            obj->unk0 = 2;
+            if (obj->unk82 <= 0x100) {
+                obj->unkB4 = 0;
+                obj->unk0 = 2;
+            } else {
+                obj->unk82 = -obj->unk82 / 4;
+            }
+        }
+        if (obj->unkB4) {
+            func_80022874(obj);
+            if (obj->unk82 < 0x800) {
+                obj->unk82 += 32;
+            }
+            if (obj->y.h.i - (obj->unk34 >> 16) >= -7) {
+                obj->unkB4 = 0;
+                obj->unk82 = 0;
+            }
+        }
+        func_80022A50(obj);
+        break;
+    case 2:
+        D_8007DE28[D_8007DD88[obj->unk3]](obj);
+        break;
+    case 3:
+        func_8001887C(obj);
+        break;
+    }
+}
 
 /* Spawns a child object (class 4, kind 3) of the given type at pos (16.16 from s16 x/z/y at
  * +2/+6/+0xA), saves its initial position words (+0x10..+0x18) into +0x30..+0x38 and links it
