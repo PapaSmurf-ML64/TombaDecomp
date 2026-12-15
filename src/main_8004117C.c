@@ -31,10 +31,8 @@ typedef struct {
 void RotMatrix(void *, void *);
 void SetRotMatrix(void *);
 void SetTransMatrix(void *);
-void ApplyRotMatrix(void *, void *);
 void func_80026694(void *, void *, void *, s32);
 void func_8011F5C4(void *, void *);
-void MulMatrix0(void *, void *, void *);
 void func_80026E48(void *, void *, void *, void *, s32);
 typedef struct {
     s16 x, y;

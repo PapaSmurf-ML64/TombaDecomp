@@ -201,8 +201,6 @@ void func_800E7764(Obj *o, s32 mode) {
 }
 
 extern void RotMatrix(void *, void *);
-extern void MulMatrix0(void *, void *, void *);
-extern void ApplyRotMatrix(void *, void *);
 extern void SetRotMatrix(void *);
 extern void SetTransMatrix(void *);
 extern u8 *func_8002564C(void *, void *, void *);

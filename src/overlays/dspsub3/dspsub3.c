@@ -2,61 +2,16 @@
 
 #include "dspsub_ctx.h"
 #include "agentS_obj.h"
+#include "dspsub_settings.h"
 
-extern u8 D_8009C363, D_8009C3F1[], D_8009C3FE, D_8009C61B, D_8009C1B2, D_8009BCF8;
-extern u16 D_8007D5BC[][2];
-extern u16 D_800A545C;
-/* A scalar view of player byte 3 preserves the reset order. */
-extern u8 D_800A539B;
-
-extern u8 D_8009C36E, D_8009C26E;
-/* Address the second column directly so GCC keeps the two preset lookups separate. */
-extern u16 D_8007D5BE[][2];
-
-/* Apply the requested player preset, using entry 4 as the fallback. */
+/* Apply the requested player preset. */
 void func_800E7A74(void) {
-    s32 padding[4]; /* Preserve the original stack frame. */
-
-    if (D_8009C36E == 1) {
-        D_8009C61B = D_8009C3F1[7];
-        if (!D_8009C26E) {
-            D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
-            D_800A545C = D_8007D5BE[D_8009C61B][0];
-            D_800A539B = 0;
-        } else if (D_8009BCF8 == 1 || D_8009BCF8 == 2 || D_8009BCF8 == 3) {
-            D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
-            D_800A545C = D_8007D5BC[D_8009C61B][1];
-            D_800A539B = 0;
-        } else {
-            D_800A5398.unk8 = D_8007D5BC[4][0];
-            D_800A545C = D_8007D5BC[4][1];
-            D_800A539B = 1;
-        }
-        D_8009C36E = 0;
-    }
+    apply_player_preset();
 }
 
-/* Restore menu settings and update the player preset when a request is pending. */
+/* Restore the saved counters and player settings. */
 void func_800E7B8C(void) {
-    s32 padding[2]; /* Preserve the original stack frame. */
-
-    if (D_8009C363 == 1) {
-        D_8009C104[0] = D_8009C3F1[0];
-        D_8009C100[0] = D_8009C3F1[1];
-        D_8009C104[1] = D_8009C3F1[2];
-        D_8009C100[1] = D_8009C3F1[3];
-        D_8009C104[2] = D_8009C3F1[4];
-        D_8009C100[2] = D_8009C3F1[5];
-        D_8009BCEC = D_8009C3F1[6];
-        D_8009C61B = D_8009C3F1[7];
-        if (D_8009C3FE || D_8009C1B2 == 255) {
-            D_8009BCEC |= 0x40;
-        }
-        D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
-        D_800A545C = D_8007D5BC[D_8009C61B][1];
-        D_800A539B = 0;
-        D_8009C363 = 0;
-    }
+    restore_menu_settings();
 }
 
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E7CB0);
@@ -288,7 +243,6 @@ extern void *D_800F45EC[];
 extern u8 D_800F4650[];
 extern u8 D_800F497C[];
 extern u8 D_800F467C[];
-extern void *D_1F8003A0;
 
 /* Load the menu image, install the data tables and reset the cursor context. */
 void func_800EB5A0(D3Ctx *ctx) {

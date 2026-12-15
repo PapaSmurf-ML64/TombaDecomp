@@ -1,12 +1,17 @@
 #include "common.h"
 
 #include "dspsub_ctx.h"
+#include "dspsub_settings.h"
 
-/* NONMATCHING: indexed player values, table reads and stores reordered, 53/72 words differ. */
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800E7B1C);
+/* Apply the requested player preset. */
+void func_800E7B1C(void) {
+    apply_player_preset();
+}
 
-/* NONMATCHING: restore counters and player values, final lookup scheduling, 16/73 words differ. */
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800E7C34);
+/* Restore the saved counters and player settings. */
+void func_800E7C34(void) {
+    restore_menu_settings();
+}
 
 INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800E7D58);
 
@@ -236,7 +241,6 @@ extern void *D_800FD990[];
 extern u8 D_800FD9F4[];
 extern u8 D_800FDD20[];
 extern u8 D_800FDA20[];
-extern void *D_1F8003A0;
 extern void *D_1F8003A4;
 
 /* Load the menu image, install the data tables and reset the cursor context. */
