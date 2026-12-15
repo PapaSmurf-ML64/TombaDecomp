@@ -363,7 +363,7 @@ extern s16 D_800771F0[];
 extern Pair16 D_80077208[];
 extern Pair16 D_80077214[];
 extern Pair16 D_800772A4[], D_800772B0[];
-extern u8 D_80077244[], D_8007725C[], D_8007728C[];
+extern u8 D_80077244[], D_80077250[], D_8007725C[], D_8007728C[];
 extern u8 D_80077274[];
 extern u16 D_8009C610, D_8009C612, D_8009C614;
 extern u8 D_8009C616;

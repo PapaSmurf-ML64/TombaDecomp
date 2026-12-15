@@ -282,6 +282,7 @@ void func_80041D6C(Obj *, s16 *, s32);
 s16 func_800431CC(Obj *, s32, s32);
 s16 func_800436CC(u8 *, s16, s16);
 void func_800EA16C(s32, s32, s32, s32);
+void func_800EA86C(s32, s16, s16, s16);
 void func_800ED788(Obj *);
 void func_800ED9E0(Obj *);
 void func_800EDD2C(Obj *);
