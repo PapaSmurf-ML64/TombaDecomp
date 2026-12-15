@@ -351,9 +351,9 @@ s32 func_800E9C94(u8 *p, s32 n) {
 
 INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800E9CDC);
 
-extern u8 D_800F5700[];
-extern u8 D_800F5760[];
-extern void func_800EA524(u8 *text, s32 x, s32 y);
+extern s16 D_800F5700[];
+extern s16 D_800F5760[];
+extern void func_800EA524(s16 *text, s16 x, s16 y);
 extern void func_800EA6B8(s16 x, s16 y);
 
 /* Window rectangle passed to func_8004C258. */
@@ -391,7 +391,53 @@ void func_800EA448(s32 opt1, s32 opt2, s32 sel) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800EA524);
+typedef struct {
+    u32 tag : 24;
+    u32 len : 8;
+    u8 r, g, b, code;
+    s16 x, y;
+    u8 u, v;
+    u16 clut;
+    s16 w, h;
+} CardSprite;
+
+/* Each list loop binds cursor to v0 to read the next entry before advancing
+   the primitive buffer. Keeping a local sprite pointer shares the base address. */
+#define CARD_SPRITE ((CardSprite *)0x1F800000)
+
+/* Draw the sprite list for a menu option. */
+void func_800EA524(s16 *p, s16 x, s16 y) {
+    register u8 *cursor asm("v0");
+    s32 next;
+    u32 *prim;
+    u32 *ot;
+    CardSprite *sprite = CARD_SPRITE;
+
+    do {
+        sprite->len = 4;
+        sprite->code = 0x64;
+        sprite->r = 128;
+        sprite->g = 128;
+        sprite->b = 128;
+        sprite->code &= ~2;
+        sprite->x = x + p[0];
+        sprite->y = y + p[1];
+        sprite->u = p[2];
+        sprite->v = p[3];
+        sprite->w = p[4];
+        sprite->h = p[5];
+        sprite->clut = GetClut(p[6], p[7]);
+        prim = (u32 *)D_1F800164;
+        *(CardSprite *)prim = *sprite;
+        ot = (u32 *)D_1F8001E0;
+        ((CardSprite *)prim)->tag = ot[1];
+        ot[1] = (ot[1] & 0xFF000000) | ((u32)prim & 0xFFFFFF);
+        cursor = D_1F800164;
+        p += 8;
+        next = *p;
+        D_1F800164 = cursor + sizeof(CardSprite);
+    } while (next != -1);
+}
 
 /* Draws a 0x30 x 0x10 green tile at (x, y) (probably a cursor). */
 void func_800EA6B8(s16 x, s16 y) {
@@ -417,12 +463,154 @@ void func_800EA6B8(s16 x, s16 y) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800EA7A4);
+extern s16 D_800F57C0[], D_800F5810[];
+extern void *D_800F566C;
 
-INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800EAA50);
+/* Draw either menu list, with an inset message for the second list. */
+void func_800EA7A4(s32 kind, s32 depth, s32 palette, s32 bright) {
+    register u8 *cursor asm("v0");
+    s32 next;
+    u32 *prim;
+    u32 *ot;
+    CardSprite *sprite = CARD_SPRITE;
+    s16 *p;
+    s16 x, y;
 
-/* NONMATCHING: sprite packet staging and scratchpad pointer reuse, 62/92 words differ. */
-INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800EAC00);
+    if (!kind) {
+        p = D_800F57C0;
+    } else {
+        s16 *pos = &D_800F5D48.x;
+
+        D_800F5D48.kind = 4;
+        x = *pos;
+        y = D_800F5D48.y;
+        *pos += 16;
+        D_800F5D48.y += 16;
+        D_800F5D48.clut = GetClut(336, 496);
+        p = D_800F5810;
+        D_800F5D48.font = D_800ECD90;
+        D_800F5D48.data = D_800F566C;
+        func_800EB0DC(6, 0);
+        *pos = x;
+        D_800F5D48.y = y;
+    }
+
+    do {
+        sprite->len = 4;
+        sprite->code = 0x64;
+        if (bright) {
+            sprite->r = 128;
+            sprite->g = 128;
+            sprite->b = 128;
+        } else {
+            sprite->r = 80;
+            sprite->g = 80;
+            sprite->b = 80;
+        }
+        sprite->code &= ~2;
+        sprite->x = D_800F5D48.x + p[0];
+        sprite->y = D_800F5D48.y + p[1];
+        sprite->u = p[2];
+        sprite->v = p[3];
+        sprite->w = p[4];
+        sprite->h = p[5];
+        if ((u32)p >= (u32)D_800F5810) {
+            sprite->clut = GetClut(320, palette + 496);
+        } else {
+            sprite->clut = GetClut(p[6], p[7]);
+        }
+        prim = (u32 *)D_1F800164;
+        *(CardSprite *)prim = *sprite;
+        ot = (u32 *)D_1F8001E0;
+        ((CardSprite *)prim)->tag = ot[depth + 4];
+        ot[depth + 4] = (ot[depth + 4] & 0xFF000000) | ((u32)prim & 0xFFFFFF);
+        cursor = D_1F800164;
+        p += 8;
+        next = *p;
+        D_1F800164 = cursor + sizeof(CardSprite);
+    } while (next != -1);
+    D_800F5D48.kind = 1;
+    func_8004F24C(1, depth + 4);
+}
+
+extern s16 D_800F5850[];
+
+/* Draw the fixed menu sprite list at the requested depth. */
+void func_800EAA50(s32 depth, s16 x, s16 y) {
+    register u8 *cursor asm("v0");
+    s32 next;
+    u32 *prim;
+    u32 *ot;
+    CardSprite *sprite = CARD_SPRITE;
+    s16 *p = D_800F5850;
+
+    do {
+        sprite->len = 4;
+        sprite->code = 0x65;
+        sprite->r = 128;
+        sprite->g = 128;
+        sprite->b = 128;
+        sprite->code &= ~2;
+        sprite->x = x + p[0];
+        sprite->y = y + p[1];
+        sprite->u = p[2];
+        sprite->v = p[3];
+        sprite->w = p[4];
+        sprite->h = p[5];
+        sprite->clut = GetClut(304, 498);
+        prim = (u32 *)D_1F800164;
+        *(CardSprite *)prim = *sprite;
+        ot = (u32 *)D_1F8001E0;
+        ((CardSprite *)prim)->tag = ot[depth];
+        ot[depth] = (ot[depth] & 0xFF000000) | ((u32)prim & 0xFFFFFF);
+        cursor = D_1F800164;
+        p += 8;
+        next = *p;
+        D_1F800164 = cursor + sizeof(CardSprite);
+    } while (next != -1);
+    func_8004F24C(D_800F5D48.kind, depth);
+}
+
+/* Draw either of the two texture rows at the requested depth. */
+void func_800EAC00(s32 row, s32 depth, s16 x, s16 y) {
+    /* Reuse v0 for both command writes and a3 for the low 24 bits of each link. */
+    register s32 value asm("v0");
+    register u32 mask asm("a3");
+    u32 *prim;
+    u32 *ot;
+    CardSprite *sprite = CARD_SPRITE;
+
+    value = 4;
+    sprite->len = value;
+    value = 0x65;
+    sprite->code = value;
+    value = 128;
+    sprite->r = value;
+    sprite->g = value;
+    sprite->b = value;
+    value = 0x65;
+    sprite->code = value;
+    sprite->x = x;
+    sprite->y = y;
+    if (row) {
+        sprite->u = 168;
+        sprite->v = 120;
+    } else {
+        sprite->u = 168;
+        sprite->v = 136;
+    }
+    sprite->w = 40;
+    sprite->h = 16;
+    sprite->clut = GetClut(304, 499);
+    mask = 0xFFFFFF;
+    prim = (u32 *)D_1F800164;
+    *(CardSprite *)prim = *sprite;
+    ot = (u32 *)D_1F8001E0;
+    *prim = (*prim & 0xFF000000) | (ot[depth] & mask);
+    ot[depth] = (ot[depth] & 0xFF000000) | ((u32)prim & mask);
+    D_1F800164 += sizeof(CardSprite);
+    func_8004F24C(D_800F5D48.kind, depth);
+}
 
 INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800EAD70);
 
@@ -445,4 +633,41 @@ void func_800EBF1C(s32 table, s32 idx, s16 x, s16 y) {
     func_800EB0DC(5, 0);
 }
 
-INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800EBFBC);
+extern u16 D_800F5C60[], D_800F5C62[];
+
+/* Submit a 16 by 16 sprite and set its texture page in ordering table entry 2. */
+void func_800EBFBC(s32 index, s16 x, s16 y) {
+    /* A separate command temporary keeps the X store before the packet header. */
+    s32 value;
+    CardSprite *sprite = CARD_SPRITE;
+    u32 *prim;
+    u32 *ot;
+    u32 *page;
+
+    sprite->x = x;
+    sprite->len = 4;
+    value = 0x65;
+    sprite->code = value;
+    sprite->r = 128;
+    sprite->g = 128;
+    sprite->b = 128;
+    sprite->code &= ~2;
+    sprite->y = y;
+    sprite->u = D_800F5C60[index * 2];
+    sprite->v = D_800F5C62[index * 2];
+    sprite->w = 16;
+    sprite->h = 16;
+    sprite->clut = GetClut(304, 496);
+    prim = (u32 *)D_1F800164;
+    *(CardSprite *)prim = *sprite;
+    ot = (u32 *)D_1F8001E0;
+    ((CardSprite *)prim)->tag = ot[2];
+    ((CardSprite *)&ot[2])->tag = (u32)prim;
+    D_1F800164 += sizeof(CardSprite);
+    prim = (u32 *)D_1F800164;
+    SetDrawMode(prim, 0, 0, (u16)GetTPage(0, 0, 64, 0), NULL);
+    page = (u32 *)D_1F8001E0;
+    ((CardSprite *)prim)->tag = page[2];
+    ((CardSprite *)&page[2])->tag = (u32)prim;
+    D_1F800164 += 12;
+}
