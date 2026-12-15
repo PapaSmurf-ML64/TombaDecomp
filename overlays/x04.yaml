@@ -46,9 +46,9 @@ segments:
   - name: x04
     type: code
     align: 4
-    start: 0x2E904
-    vram: 0x80115C8C
+    start: 0x2E72C
+    vram: 0x80115AB4
     subsegments:
-      - [0x2E904, c, x04]
+      - [0x2E72C, c, x04]
       - [0x4834C, data, tail]
   - [0x4DA90]

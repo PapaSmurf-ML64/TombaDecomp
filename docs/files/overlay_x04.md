@@ -2,6 +2,8 @@
 
 Area overlay. Its own code is in `src/overlays/x04/x04.c`; the code shared by all area overlays is compiled from `src/overlays/x00/x00_common.c` ([overlay_common.md](overlay_common.md)).
 
+The local code starts at `func_80115AB4`. The next routine starts at `func_80115C84`. The common overlay references addresses inside `func_80115AB4` and `func_8011D1A4`, which remain internal labels. Refresh with `python3 tools/sync_overlay_src.py x04`.
+
 ## Matched functions
 
 | Function | What it does |
@@ -167,19 +169,19 @@ applying the requested frame through `func_80022A24`.
 with the same animation index leave the current frame in place,
 even when the requested frame argument changes.
 
-## Delay-slot splits
+## Resolved delay-slot splits
 
-The second label in each pair begins in the delay slot of the
-preceding assembly fragment's final control transfer.
+The second label in each pair was a split in a delay slot. The overlay
+symbol file now keeps these labels inside the enclosing routines.
 
-| Preceding fragment | Internal split |
+| Enclosing routine | Internal split |
 |---|---|
-| `func_80115C8C` | `func_80115D0C` |
-| `func_801160A0` | `func_80116814` |
-| `func_80116C78` | `func_80116FFC` |
-| `func_801173FC` | `func_8011767C` |
+| `func_80115C84` | `func_80115D0C` |
+| `func_8011608C` | `func_80116814` |
+| `func_8011608C` | `func_80116FFC` |
+| `func_8011608C` | `func_8011767C` |
 | `func_8011A788` | `func_8011A7C0` |
 | `func_8011B890` | `func_8011B91C` |
 | `func_8011BA58` | `func_8011BA78` |
-| `func_8011C914` | `func_8011CB24` |
+| `func_8011C894` | `func_8011CB24` |
 | `func_8012F3EC` | `func_8012F400` |
