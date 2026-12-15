@@ -481,7 +481,6 @@ typedef struct { s32 x, y, z; } DspPosition;
 extern DspPlacement *D_801091FC[];
 extern u8 D_80109720[][0xD4];
 extern void *D_800FDD64[];
-extern s32 D_1F8002EC[];
 
 /* Populate menu objects from each enabled list of positions and animations. */
 void func_800ED698(void) {

@@ -56,17 +56,29 @@ func_800FCE30, func_800FCE60, func_800FDB1C, func_800FDB28.
 | `func_800EFC0C` | Initialize from `D_800FDDD0`, update through `func_800EFB10`, then release. |
 | `func_800F026C` | Initialize from `D_800FDE04`, update through `func_800EFE84`, then release. |
 
-Each pair below moves half a pixel per active update. When
-`unk69` equals the direction plus one, the object skips that
-movement and clears `unk69`. Crossing the selected axis's limit
-clamps both coordinates, reverses the velocity and selects the
-new direction's animation.
+## Bounded movement
 
-| Vertical (matched) | Horizontal (matched) | Animation table |
-|---|---|---|
-| `func_800F1164` | `func_800F1350` | `D_800FDEC0`, signed halfword index |
-| `func_800F228C` | `func_800F2468` | `D_800FDEFC`, full index |
-| `func_800F34DC` | `func_800F36D4` | `D_800FDF6C`, signed halfword index also stored in `unkD2` |
+All 20 functions below match. Each moves half a pixel per active axis
+on each update. If `unk69` equals the direction plus one, the object
+skips that movement. The handler then clears `unk69`.
+
+Vertical and same-sign diagonal paths reverse when Y passes either limit.
+Horizontal and opposite-sign diagonal paths use the X limits. Reversal
+clamps both integer coordinates and negates each active velocity.
+
+| Animation table | Vertical | Horizontal | Diagonal, same signs | Diagonal, opposite signs |
+|---|---|---|---|---|
+| `D_800FDD84` | `func_800EDD78` | `func_800EDFA0` | `func_800EE1C0` | `func_800EE420` |
+| `D_800FDEC0` | `func_800F1164` | `func_800F1350` | `func_800F1538` | `func_800F1760` |
+| `D_800FDEFC` | `func_800F228C` | `func_800F2468` | `func_800F2640` | `func_800F2858` |
+| `D_800FDF6C` | `func_800F34DC` | `func_800F36D4` | `func_800F38C8` | `func_800F3AFC` |
+| `D_800FDFFC` | `func_800F46CC` | `func_800F48F4` | `func_800F4B14` | `func_800F4D74` |
+
+The animation index is the direction plus four. `D_800FDEFC` uses
+the full index and the other tables use its signed low halfword.
+`D_800FDD84` and `D_800FDFFC` skip the animation restart when the
+index matches `unkD2`. Both store the new index after restarting.
+`D_800FDF6C` also stores the index but always restarts.
 
 ## Map screen task
 
