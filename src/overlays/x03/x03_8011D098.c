@@ -3,7 +3,155 @@
 
 s32 func_80052558(u8 *, u8 *);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_8011D098);
+extern u8 D_8009C3E4[];
+extern u8 D_8009C36A[];
+extern u8 D_8009C365[];
+
+/* Move the object in depth, trigger its event, then restore the saved state. */
+void func_8011D098(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        D_8009B698[8] = obj->unk0;
+        obj->unk0 = 2;
+        obj->unk8C = 0;
+        obj->unk7C = 180;
+        obj->unk7E = 0;
+        obj->unk9C = 0;
+        obj->unk9D = 0;
+        obj->unk9E = 0;
+        obj->pad9F[0] = 0;
+        obj->unkAD = 0;
+        obj->unk69 = 0;
+        obj->unkA2 = 2;
+        obj->unk2E &= 1;
+        func_800EDEBC(obj, 0x2B);
+        obj->unkF6 = obj->unk44->h.i;
+        D_8009BCA0.unk7 = 1;
+        D_8009BCA0.unkA = 1;
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(obj);
+        obj->unk44->h.i++;
+        if ((obj->unk7C -= 2) == 0) {
+            func_800EDEBC(obj, 0x2C);
+            obj->unk1 = 0;
+            obj->unkF = 0;
+            obj->unk9C = 0;
+            obj->unk9D = 0;
+            obj->unk9E = 0;
+            obj->pad9F[0] = 0;
+            obj->unk7C = 180;
+            obj->unkB2 = 0;
+            obj->unk7E = 0;
+            *(s16 *)(D_8009B698 + 0x20) = 0;
+            obj->unkA3 = 2;
+            obj->unk20 = 60;
+            obj->unkA2 = 0;
+            obj->unk6++;
+            switch (obj->unk7A) {
+            case 37:
+                if (D_8009C129 != 0xFF) {
+                    func_80029788(37, 1, 1);
+                    obj->unk20 = 60;
+                    obj->unk6 = 4;
+                }
+                break;
+            case 7:
+                if (!D_8009C3E4[0]) {
+                    func_80029788(7, 1, 1);
+                    D_8009C3E4[0] = 1;
+                }
+                break;
+            case 8:
+                if (!D_8009C3E4[1]) {
+                    func_80029788(31, 1, 1);
+                    D_8009C3E4[1] = 1;
+                }
+                break;
+            case 9:
+                if (!D_8009C36A[0]) {
+                    func_80029788(103, 1, 1);
+                    D_8009C36A[0] = 1;
+                }
+                break;
+            case 55:
+                if (!D_8009C365[0]) {
+                    func_80029788(55, 1, 1);
+                    D_8009C365[0] = 1;
+                }
+                break;
+            default:
+                func_80029788(7, 1, 1);
+                break;
+            }
+        }
+        break;
+    case 2:
+        if (--obj->unk20 <= 0) {
+            obj->unk1 = 1;
+            obj->unkF = -20;
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        func_80022A50(obj);
+        obj->unk44->h.i--;
+        if ((obj->unk7C -= 2) <= 0) {
+            obj->unk6 = 9;
+        }
+        break;
+    case 4:
+        if (--obj->unk20 <= 0) {
+            func_8001E31C(0x1D, 0);
+            obj->unk20 = 200;
+            obj->unk6++;
+        }
+        break;
+    case 5:
+        if (--obj->unk20 <= 0) {
+            func_8001E220(0x1E, 0, 0);
+            obj->unk20 = 200;
+            obj->unk6 = 2;
+        }
+        break;
+    case 6:
+        obj->unkB2 = 0;
+        obj->unkA2 = 1;
+        func_800EDEBC(obj, 0x42);
+        func_8001FFE8(0x20);
+        obj->unkAB = 1;
+        obj->unk20 = 120;
+        obj->unk6++;
+        break;
+    case 7:
+        func_80022A50(obj);
+        if (--obj->unk20 <= 0) {
+            obj->unk20 = 60;
+            obj->unk6 = 0;
+        }
+        break;
+    case 9:
+        func_80022A50(obj);
+        obj->unk44->h.i = obj->unkF6;
+        obj->unkF = -8;
+        obj->unk0 = D_8009B698[8];
+        obj->unk9C = 0;
+        obj->unkA2 = 0;
+        obj->unkA3 = 0;
+        obj->unkB2 = 0;
+        obj->unk7C = 0;
+        obj->unk7E = 0;
+        *(s16 *)(D_8009B698 + 0x20) = 0;
+        obj->unk4 = 1;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        obj->unk7 = 0;
+        D_8009BCA0.unk7 = 0;
+        D_8009BCA0.unkA = 0;
+        break;
+    }
+}
 
 /* Run animation 0x42 for two timed phases, then restore the initial rotation. */
 void func_8011D4F4(Obj *obj) {
@@ -43,8 +191,8 @@ void func_8011D4F4(Obj *obj) {
 s32 func_80042F20(Obj *obj);
 void func_800ED788(Obj *obj);
 
-/* Run the reaction for a successful check and for a positive timer. */
-void func_8011D620(Obj *obj) {
+/* Run the reaction for a successful check and for a positive vertical velocity. */
+static inline void checkReaction(Obj *obj) {
     if (func_80042F20(obj) != 0) {
         obj->unk9C = 2;
         obj->unkAC = 1;
@@ -61,11 +209,184 @@ void func_8011D620(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_8011D6A8);
-
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_8011DA00);
+/* Check the airborne reaction triggers. */
+void func_8011D620(Obj *obj) {
+    checkReaction(obj);
+}
 
 extern void func_800FB38C(Obj *);
+void func_800EEFEC(Obj *, s32);
+extern u8 *D_8009E454;
+
+/* Launch the object, rotate it in flight and check for contact after a delay. */
+void func_8011D6A8(Obj *obj) {
+    s32 angle, next;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk7C = (obj->unk2E & 1) ? 512 : -512;
+        obj->unk7E = -1536;
+        obj->unk20 = 20;
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        if (!obj->unkE0) {
+            obj->unk0 = 1;
+        } else {
+            obj->unk0 = 3;
+        }
+        func_800EDEBC(obj, 0x39);
+        func_80020058(0x23, 0x24);
+        func_800FB38C(obj);
+        break;
+    case 2:
+        obj->unk40->w += D_8009BCA0.unkC * 256;
+        obj->y.w += D_8009BCA0.unkE * 256;
+        obj->unk40->w += obj->unk7C * 256;
+        obj->y.w += obj->unk7E * 256;
+        obj->unk7E += 64;
+        checkReaction(obj);
+        if (func_80022A50(obj)) {
+            func_800EDEBC(obj, 0x10);
+            obj->unk6 = 3;
+        }
+        break;
+    case 3:
+        obj->unk40->w += D_8009BCA0.unkC * 256;
+        obj->y.w += D_8009BCA0.unkE * 256;
+        angle = obj->unk8C;
+        if (obj->unk2E & 1) {
+            next = angle - 16;
+        } else {
+            next = angle + 16;
+        }
+        next &= 255;
+        obj->unk8C = next;
+        func_80022A50(obj);
+        obj->unk40->w += obj->unk7C * 256;
+        obj->y.w += (obj->unk7E += 64) * 256;
+        checkReaction(obj);
+        break;
+    }
+    if (--obj->unk20 <= 0) {
+        obj->unk20 = 0;
+        /* Reuse the held-object slot for the hit result. */
+        D_8009E454 = (u8 *)func_80059B58(obj, 0);
+        if (obj->unk9E) {
+            D_8009B698[8] = 0;
+            *(s16 *)(D_8009B698 + 0x20) = 0;
+            obj->unkAC = 0;
+            obj->unk9C = 0;
+            obj->unk7C = 0;
+            obj->unk7E = 0;
+            obj->unkB2 = 0;
+            func_800EEFEC(obj, (s32)D_8009E454 == 1);
+        }
+    }
+}
+
+void func_80042C20(Obj *);
+void func_800FB774(Obj *);
+
+static inline void startReaction(Obj *obj) {
+    D_8009B698[8] = 0;
+    obj->unk9C = 2;
+    obj->unkAC = 1;
+    obj->unk4 = 1;
+    func_800ED788(obj);
+    obj->unk5 = 2;
+    obj->unk6 = 3;
+    obj->unk7 = 0;
+}
+
+/* Launch sideways, rotate for twenty ticks, then fall and reverse on contact. */
+void func_8011DA00(Obj *obj) {
+    s32 angle, next;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk7C = (obj->unk2E & 1) ? -512 : 512;
+        obj->unk9C = 1;
+        obj->unk7E = 0;
+        obj->unk20 = 20;
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        obj->unk1 = 1;
+        func_800EDEBC(obj, 0x39);
+        func_80020058(0x23, 0x24);
+        func_8001FFE8(0x1F);
+        func_800FB38C(obj);
+        obj->unk2E ^= 1;
+        D_8009B698[8] = D_8009BCA0.unk0;
+        func_800224FC(3, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+        break;
+    case 2:
+        obj->unk40->w += D_8009BCA0.unkC * 256;
+        obj->y.w += D_8009BCA0.unkE * 256;
+        obj->unk40->w += obj->unk7C * 256;
+        obj->y.w += obj->unk7E * 256;
+        if (func_80022A50(obj)) {
+            func_800EDEBC(obj, 0x10);
+            obj->unk6 = 3;
+        }
+        break;
+    case 3:
+        obj->unk40->w += D_8009BCA0.unkC * 256;
+        obj->y.w += D_8009BCA0.unkE * 256;
+        angle = obj->unk8C;
+        if (obj->unk2E & 1) {
+            next = angle - 16;
+        } else {
+            next = angle + 16;
+        }
+        next &= 255;
+        obj->unk8C = next;
+        func_80022A50(obj);
+        obj->unk40->w += obj->unk7C * 256;
+        obj->y.w += obj->unk7E * 256;
+        if (--obj->unk20 <= 0) {
+            obj->unk6++;
+        }
+        if (!D_8009B698[8]) {
+            if (obj->unk7E > 0) {
+                startReaction(obj);
+            }
+            if (func_80042F20(obj)) {
+                startReaction(obj);
+            }
+        }
+        break;
+    case 4:
+        obj->unk40->w += D_8009BCA0.unkC * 256;
+        obj->y.w += D_8009BCA0.unkE * 256;
+        func_80022A50(obj);
+        obj->unk40->w += obj->unk7C * 256;
+        obj->y.w += obj->unk7E * 256;
+        if ((obj->unk7E += 64) > 1664) {
+            obj->unk7E = 1664;
+        }
+        func_80042C20(obj);
+        if (obj->unk69 || func_800431CC(obj, 0, 0)) {
+            obj->unk9C = 0;
+            obj->unk7 = 0;
+            obj->unk2E ^= 1;
+            obj->unk6++;
+        }
+        if (!D_8009B698[8]) {
+            if (func_80042F20(obj)) {
+                startReaction(obj);
+            }
+            if (obj->unk7E > 0) {
+                startReaction(obj);
+            }
+        }
+        break;
+    case 5:
+        func_800FB774(obj);
+        break;
+    }
+}
 
 /* Start the action, advance after a countdown, and rotate according to facing. */
 void func_8011DE38(Obj *obj) {
@@ -100,6 +421,7 @@ void func_8011DE38(Obj *obj) {
     }
 }
 
+/* NONMATCHING: 5/468 words differ in the stack slot for the sprite part pointer. */
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_8011DF10);
 
 
