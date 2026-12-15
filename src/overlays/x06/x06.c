@@ -82,8 +82,74 @@ void func_80115AB4(Obj *obj) {
     }
 }
 
-/* NONMATCHING: the signed limit check uses the copied bound instead of the original, 1/135 words. */
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80115AF0);
+extern u32 D_8009BCB0;
+extern u8 D_8011E320[];
+
+typedef struct {
+    u8 pad0[3];
+    u8 count;
+    u8 *parts[88];
+    u8 unk164;
+    u8 done;
+} X06ModelList;
+
+/* Append fixed model parts and a range from the variable part list in area zero. */
+void func_80115AF0(X06ModelList *out, u8 *file) {
+    u8 count = *file;
+    s32 *offsets = (s32 *)(file + 4);
+    s16 i;
+    s16 limit;
+    /* Compare the original bound after copying it to the loop limit. */
+    register s16 end asm("v0");
+    u32 position;
+
+    if (D_8009BCCA) {
+        return;
+    }
+    position = D_8009BCB0;
+    if (position - 3862 < 1801) {
+        for (i = 4; i < 9; i++) {
+            out->parts[out->count] = file + offsets[i];
+            out->count++;
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        out->parts[out->count] = file + offsets[i];
+        out->count++;
+    }
+    if (position < 1222) {
+        i = position / 170;
+        if (i < 0) {
+            i = 0;
+        }
+        end = i + 6;
+    } else if (position < 4096) {
+        i = position / 180;
+        if (i < 0) {
+            i = 0;
+        }
+        end = i + 9;
+    } else {
+        i = position / 170;
+        if (i < 0) {
+            i = 0;
+        }
+        end = i + 8;
+    }
+    limit = end;
+    if (end >= count) {
+        limit = count - 1;
+    }
+    for (; i < limit; i++) {
+        count = D_8011E320[i];
+        if (count == 255) {
+            out->done++;
+            return;
+        }
+        out->parts[out->count] = file + offsets[count];
+        out->count++;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80115D0C);
 
@@ -122,7 +188,7 @@ void func_80117654(s16 index, s16 x, s16 y) {
     }
 }
 
-/* NONMATCHING notes: next point and predecessor share a base, 11/64 words differ. */
+/* NONMATCHING: GCC shares a base for two path points, 8/64 words differ. */
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80117740);
 
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_80117840);

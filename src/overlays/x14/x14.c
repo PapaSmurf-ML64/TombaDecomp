@@ -901,7 +901,6 @@ INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011CBD0);
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011CC08);
 
-extern s16 D_1F8000EE;
 
 /* Check whether the point is inside the camera bounds. */
 s32 func_8011CC3C(s16 *point) {

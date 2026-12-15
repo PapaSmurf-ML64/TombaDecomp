@@ -399,7 +399,6 @@ INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011D9CC);
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03", func_8011DA00);
 
-extern void func_800EDEBC(Obj *, s32);
 extern void func_800FB38C(Obj *);
 
 /* Start the action, advance after a countdown, and rotate according to facing. */

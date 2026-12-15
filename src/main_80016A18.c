@@ -67,7 +67,7 @@ void func_80016A18(void)
     D_8009C866 = 8;
 }
 
-extern short D_1F8000EA, D_1F8000EE, D_1F8000E2, D_1F8000E6, D_1F8000F6;
+extern short D_1F8000EA, D_1F8000E2, D_1F8000E6, D_1F8000F6;
 void SetGeomOffset(s32, s32);
 void func_80016C4C(u8, u8, u8);
 

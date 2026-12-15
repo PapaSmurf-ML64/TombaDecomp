@@ -814,7 +814,6 @@ void func_80121CD4(Obj *obj) {
     }
 }
 
-void func_800EDEBC(Obj *, s32);
 
 /* Play the object effect and trigger the effect at its position. */
 void func_80121D1C(Obj *obj) {
