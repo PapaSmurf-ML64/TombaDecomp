@@ -4,7 +4,7 @@
 extern unsigned short D_8009EB7C;
 extern short D_8009C940, D_8009EB52;
 
-extern unsigned char D_1F8001C4, D_1F8001C5, D_1F8001CF, D_1F8001D3, D_1F8003CC, D_1F8003D2, D_1F8003D3;
+extern unsigned char D_1F8001C4, D_1F8001C5, D_1F8001CF, D_1F8003CC, D_1F8003D2, D_1F8003D3;
 extern short D_1F8001F2;
 extern volatile s16 D_1F8001F6;
 

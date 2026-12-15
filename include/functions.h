@@ -15,6 +15,8 @@ void *func_80018694(void);
 u8 *func_80018614(void);
 
 /* Startup and frame callbacks. */
+void func_800171D4(s16 arg);
+void func_80017208(void);
 void func_800172C4(int arg);
 void func_80019844(void);
 void func_800E7CDC(void);

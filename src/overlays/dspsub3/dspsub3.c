@@ -25,6 +25,10 @@ typedef struct {
 } D3Draw;
 
 extern D3Draw D_800FFE68;
+/* Use individual draw fields and halfword reads to keep each store before
+   the next record field is loaded, including the signed frame index. */
+extern s16 D_800FFE6A, D_800FFE6C, D_800FFE6E;
+extern void *D_800FFE70;
 extern void *D_800FF000[];
 extern u8 D_800F5AA0[];
 void func_800EAEC8(s32, s32);
@@ -78,7 +82,8 @@ void func_800E8D68(D3Ctx *ctx) {
 }
 
 typedef struct {
-    u32 tag;
+    u32 addr : 24;
+    u32 len : 8;
     u8 r, g, b, code;
     s16 x, y;
     u8 u, v;
@@ -255,8 +260,58 @@ void func_800E9600(D3Ctx *ctx) {
     }
 }
 
-/* NONMATCHING: counter loops allocate different registers, 161/195 words differ. */
-INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E9858);
+/* Draw a total as three digits, including the leading zeros. */
+static inline void drawTotal(D3Ctx *ctx, s32 count, s32 x) {
+    s32 i;
+    s16 y = 200;
+    struct { s16 y, page, clut; } *row;
+    u8 digits[3], *d;
+    /* Keep the tens digit live until after storing the units. */
+    register s32 tens __asm__("v1");
+    digits[0] = count / 100 % 10;
+    tens = count / 10 % 10;
+    digits[2] = count % 10;
+    digits[1] = tens;
+    d = digits;
+    i = 0;
+    row = (void *)&D_800FFE68.y;
+    for (; i < 3; i++) {
+        D_800FFE68.x = x + i * 10;
+        row->y = y;
+        D_800FFE6C = ctx->unk10;
+        row->clut = 0x7C15;
+        D_800FFE70 = ((void **)ctx->unk48[5])[*d++];
+        func_800EA54C(1);
+    }
+}
+
+/* Count full and nonempty entries, excluding index 18. */
+void func_800E9858(D3Ctx *ctx) {
+    s32 i, count;
+
+    count = 0;
+    for (i = 0; i < 256; i++) {
+        if (i != 18 && D_8009C10C[i] == 255) {
+            count++;
+        }
+    }
+    drawTotal(ctx, count, 8);
+    D_800FFE68.x = 32;
+    D_800FFE6A = 200;
+    /* Read the raw halfword after writing the separator position. */
+    D_800FFE6C = *(u16 *)&ctx->unk10;
+    D_800FFE6E = 0x7C15;
+    D_800FFE70 = (*(void ***)&ctx->unk48[4])[24];
+    func_800EA54C(1);
+
+    count = 0;
+    for (i = 0; i < 256; i++) {
+        if (i != 18 && D_8009C10C[i]) {
+            count++;
+        }
+    }
+    drawTotal(ctx, count, 40);
+}
 
 INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E9B64);
 
@@ -378,8 +433,48 @@ void func_800EA3A0(D3Ctx *ctx, s32 slot) {
     func_800EA54C(1);
 }
 
-/* NONMATCHING: sprite-part loop hoists the layer offset, 73/125 words differ. */
-INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800EA54C);
+/* Draw the frame parts as sprites, applying the requested palette. */
+void func_800EA54C(s32 layer) {
+    D3Sprite *q = (D3Sprite *)SCR;
+    D3Sprite *prim;
+    s32 *remaining = (s32 *)(q + 1);
+    u16 index = *(u16 *)D_800FFE68.frame;
+    s16 *header = (s16 *)D_1F8002EC[0] + index * 2;
+    u8 *part = (u8 *)*(volatile s32 *)D_1F8002EC + header[1];
+
+    *(u16 *)(remaining + 1) = index;
+    *remaining = header[0];
+    do {
+        q->len = 4;
+        q->code = 0x65;
+        q->r = 128;
+        q->g = 128;
+        q->b = 128;
+        if (D_800FFE68.clut & 0x8000) {
+            q->code |= 2;
+        } else {
+            q->code &= ~2;
+        }
+        q->x = D_800FFE68.x + (s8)part[14];
+        q->y = D_800FFE68.y + (s8)part[15];
+        q->u = part[0];
+        q->v = part[1];
+        q->w = part[10];
+        q->h = part[11];
+        if (D_800FFE68.clut & 0x7FFF) {
+            q->clut = D_800FFE68.clut;
+        } else {
+            q->clut = *(u16 *)(part + 2);
+        }
+        prim = (D3Sprite *)D_1F800164;
+        *prim = *q;
+        prim->addr = ((STile *)(D_1F8001E0 + layer * 4 + 16))->addr;
+        ((STile *)(D_1F8001E0 + layer * 4 + 16))->addr = (u32)prim;
+        D_1F800164 += sizeof(*prim);
+        part += 16;
+    } while (--*remaining);
+    func_8004F24C(D_800FFE68.page, layer + 4);
+}
 
 typedef struct {
     u32 addr : 24;
@@ -802,10 +897,6 @@ s32 func_800ECED8(s32 result) {
     return result;
 }
 
-/* Use individual draw fields and halfword reads to keep each store before
-   the next record field is loaded, including the signed frame index. */
-extern s16 D_800FFE6A, D_800FFE6C, D_800FFE6E;
-extern void *D_800FFE70;
 extern D3Position D_800FFA54[], D_800FFAB4[];
 void func_800EB144(D3Ctx *ctx);
 void func_800E9B64(D3Ctx *ctx);
