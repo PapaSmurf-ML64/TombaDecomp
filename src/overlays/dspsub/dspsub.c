@@ -889,7 +889,95 @@ void func_800EAF70(s32 layer, s32 lines) {
     func_8004F24C(D_80110310, layer);
 }
 
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EB1EC);
+extern s16 D_80109228, D_8010922C, D_80109230, D_80109234;
+extern s16 D_80109238[], D_80109258[];
+extern void *D_801078A8[], **D_80108338[];
+
+typedef struct {
+    u8 pad0[8];
+    s16 x, y, w, h, unk10;
+} DWindow;
+
+/* Draw the active columns with a green tile behind each selected row. */
+void func_800EB1EC(D3Ctx *ctx) {
+    /* Preserve the unused stack space before the window. */
+    u8 unused[0x60];
+    DWindow w;
+    STile *tile = (STile *)((u8 *)SCR + 20);
+    STile *prim;
+    s32 i;
+    s16 y;
+    DWindow *win;
+
+    for (i = 0; i < D_8010922C; i++) {
+        y = i * 16 + 120;
+        D_8011030C.x = 28;
+        D_8011030C.y = y - D_8010922C * 8 + 6;
+        D_8011030C.page = 2;
+        D_8011030C.clut = 0x7C15;
+        D_8011030C.entry = D_801078A8[D_80109238[i]];
+        D_8011030C.font = D_800FEE44;
+        func_800EAF70(1, 1);
+    }
+    tile->len = 3;
+    tile->code = 0x60;
+    tile->r0 = 0;
+    tile->g0 = 255;
+    tile->b0 = 0;
+    tile->code &= ~2;
+    tile->x0 = 28;
+    tile->w = 128;
+    tile->h = 16;
+    y = D_80109228 * 16 + 120;
+    tile->y0 = y - D_8010922C * 8 + 6;
+    prim = (STile *)D_1F800164;
+    *prim = *tile;
+    prim->addr = ((STile *)(D_1F8001E0 + 8))->addr;
+    ((STile *)(D_1F8001E0 + 8))->addr = (u32)prim;
+    D_1F800164 += sizeof(*prim);
+    win = &w;
+    w.unk10 = -1;
+    w.x = 24;
+    w.y = 120 - D_8010922C * 8;
+    w.w = 136;
+    w.h = D_8010922C * 16 + 12;
+    func_8004C258(win, 0, 20);
+
+    if (D_80109230 >= 0) {
+        for (i = 0; i < D_80109234; i++) {
+            y = i * 16 + 120;
+            D_8011030C.x = 164;
+            D_8011030C.y = y - D_80109234 * 8 + 6;
+            D_8011030C.page = 2;
+            D_8011030C.clut = 0x7C15;
+            D_8011030C.entry = D_80108338[D_80109238[D_80109228]][D_80109258[i]];
+            D_8011030C.font = D_800FEE44;
+            func_800EAF70(1, 1);
+        }
+        tile->len = 3;
+        tile->code = 0x60;
+        tile->r0 = 0;
+        tile->g0 = 255;
+        tile->b0 = 0;
+        tile->code &= ~2;
+        tile->x0 = 164;
+        y = D_80109230 * 16 + 120;
+        tile->y0 = y - D_80109234 * 8 + 6;
+        tile->w = 128;
+        tile->h = 16;
+        prim = (STile *)D_1F800164;
+        *prim = *tile;
+        prim->addr = ((STile *)(D_1F8001E0 + 8))->addr;
+        ((STile *)(D_1F8001E0 + 8))->addr = (u32)prim;
+        D_1F800164 += sizeof(*prim);
+        win->unk10 = -1;
+        win->x = 160;
+        win->y = 120 - D_80109234 * 8;
+        win->w = 136;
+        win->h = D_80109234 * 16 + 12;
+        func_8004C258(win, 0, 20);
+    }
+}
 
 typedef struct { s16 x, y, w, h; } DRect;
 extern u8 D_800F09B4[];
@@ -905,7 +993,7 @@ extern u8 D_800FDA20[];
 extern void *D_1F8003A4;
 
 /* Load the menu image, install the data tables and reset the cursor context. */
-void func_800EB648(D3Ctx *ctx) {
+static inline void initMenu(D3Ctx *ctx) {
     DRect r;
 
     r.x = 0x120;
@@ -927,6 +1015,10 @@ void func_800EB648(D3Ctx *ctx) {
     ctx->unk48[7] = D_800FDA20;
     ctx->unk10 = 1;
     ctx->unk1E = -1;
+}
+
+void func_800EB648(D3Ctx *ctx) {
+    initMenu(ctx);
 }
 
 static inline s32 adjustMenuRow(D3Ctx *ctx) {
@@ -1647,7 +1739,56 @@ draw:
     }
 }
 
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EEBBC);
+extern s32 D_801102FC, D_80110300;
+s32 func_800EC284(D3Ctx *ctx);
+s32 func_800EDAC4(D3Ctx *ctx);
+
+/* Initialize the menu, repeat held directions and dispatch the selected mode. */
+s32 func_800EEBBC(void) {
+    u8 *state = D_800A3940;
+    D3Ctx *ctx = (D3Ctx *)D_800A3940;
+    s32 direction;
+    /* The caller must supply state 0 or 1 and mode 0 through 3. */
+    s32 result;
+
+    switch (*state) {
+    case 0:
+        initMenu(ctx);
+        D_80109228 = -1;
+        D_801102FC = 0;
+        D_80110300 = 0;
+        D_800A3940[1] = 0;
+        D_800A3940[2] = 0;
+        D_800A3940[3] = 0;
+        (*state)++;
+        /* fall through */
+    case 1:
+        direction = D_8009C9D8[0] & 0xF0;
+        if (direction != D_801102FC) {
+            D_801102FC = direction;
+            D_80110300 = 32;
+        } else if (--D_80110300 == 0) {
+            D_80110300 = 4;
+            D_1F8001FC |= direction;
+        }
+        switch (((D3Ctx *)state)->unk12) {
+        case 0:
+            result = func_800EC148((D3Ctx *)state);
+            break;
+        case 1:
+            result = func_800EC284((D3Ctx *)state);
+            break;
+        case 2:
+            result = func_800ED160((D3Ctx *)state);
+            break;
+        case 3:
+            result = func_800EDAC4((D3Ctx *)state);
+            break;
+        }
+        break;
+    }
+    return result;
+}
 
 /* Returns 1 + the index of the last entry of D_801074A8 whose flag in
    D_8009C10B is set (0xFF entries are empty). */
