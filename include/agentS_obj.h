@@ -76,4 +76,21 @@ typedef struct {
     s16 w, h, page, clutX, clutY;
 } OptPosition;
 
+/* Score objects and individual moving digits in x06 and x17. */
+typedef union {
+    Obj obj;
+    struct {
+        u8 pad[0x90];
+        s16 *motion;
+        u8 pad94[0xB4 - 0x94];
+        u16 digits[6], unkC0, clut, color, slot, mode;
+    } display;
+} ScoreDisplay;
+
+typedef struct {
+    s16 active, delay;
+    s16 x, y, endX, endY;
+    s16 speedY, accelY, endSpeedY, endAccelY; /* 0x0C */
+} ScoreDigit;
+
 #endif

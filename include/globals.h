@@ -109,6 +109,8 @@ extern u8 D_8009E450;
 extern s16 D_8009E744;
 extern u8 D_8009C260;
 extern u8 D_8009C360;
+extern u8 D_8009C361;
+extern u8 *D_800AFF10;
 extern u8 D_8009C61A;
 extern u8 D_8009C343;
 extern u8 D_8009C344[];

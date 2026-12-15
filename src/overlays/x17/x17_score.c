@@ -1,31 +1,13 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-typedef union {
-    Obj obj;
-    struct {
-        u8 pad[0x90];
-        s16 *motion;
-        u8 pad94[0xB4 - 0x94];
-        u16 digits[6], unkC0, clut, color, slot, mode;
-    } display;
-} X17Score;
-
-typedef struct {
-    s16 active, delay;
-    s16 x, y, endX, endY;
-    s16 speedY, accelY, endSpeedY, endAccelY; /* 0x0C */
-} X17Digit;
-
-extern u8 *D_800AFF10;
-
 extern s16 D_80118B4A[][9];
 extern s16 *D_80118CC4[];
 
 /* Animate the six digits and the trailing display element, then release the slot. */
-void func_801158DC(X17Score *o) {
+void func_801158DC(ScoreDisplay *o) {
     s32 i;
-    X17Digit *digit;
+    ScoreDigit *digit;
     s16 *motion;
 
     switch (o->obj.unk4) {
@@ -40,8 +22,8 @@ void func_801158DC(X17Score *o) {
         }
         for (i = 0; i < 6; i++) {
             s32 offset = o->display.slot * sizeof(Unk3348);
-            X17Digit *column = (X17Digit *)D_800A3348 + i;
-            digit = (X17Digit *)(offset + (u32)column);
+            ScoreDigit *column = (ScoreDigit *)D_800A3348 + i;
+            digit = (ScoreDigit *)(offset + (u32)column);
             switch (digit->active) {
             case 0:
             case 6:
@@ -74,7 +56,7 @@ void func_801158DC(X17Score *o) {
                 break;
             }
         }
-        digit = (X17Digit *)&D_800A3348[o->display.slot] + 6;
+        digit = (ScoreDigit *)&D_800A3348[o->display.slot] + 6;
         switch (digit->active) {
         case 0:
             break;
@@ -116,8 +98,8 @@ void func_801158DC(X17Score *o) {
 
 /* Set up the visible digits in a free display slot. Probably: a score popup. */
 void func_80115C70(s32 value, s16 x, s16 y, s16 z, s16 mode) {
-    X17Score *o;
-    X17Digit *digit;
+    ScoreDisplay *o;
+    ScoreDigit *digit;
     s32 i, count;
     s16 pos, top;
 
@@ -176,8 +158,8 @@ void func_80115C70(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     top = 0;
     for (i = 0; i < 6; i++) {
         s32 offset = o->display.slot * sizeof(Unk3348);
-        X17Digit *column = (X17Digit *)D_800A3348 + i;
-        digit = (X17Digit *)(offset + (u32)column);
+        ScoreDigit *column = (ScoreDigit *)D_800A3348 + i;
+        digit = (ScoreDigit *)(offset + (u32)column);
         digit->active = 0;
         if (o->display.digits[i] || count) {
             digit->delay = count * 4 + 1;
@@ -194,7 +176,7 @@ void func_80115C70(s32 value, s16 x, s16 y, s16 z, s16 mode) {
             count++;
         }
     }
-    digit = (X17Digit *)&D_800A3348[o->display.slot] + 6;
+    digit = (ScoreDigit *)&D_800A3348[o->display.slot] + 6;
     D_800A37D0[0] = D_80012260;
     D_800AFF10 = D_800123F8;
     digit->active = 1;

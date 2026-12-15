@@ -132,7 +132,6 @@ void func_80115620(Obj *obj) {
     }
 }
 
-extern u8 D_8009C361;
 /* Move the player with the object until landing, then run the timed dismount. */
 void func_801156E8(Obj *obj) {
     Obj *player;

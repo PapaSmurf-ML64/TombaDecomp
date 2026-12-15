@@ -1,5 +1,6 @@
 #include "common.h"
 #include "agentC_script.h"
+#include "agentS_obj.h"
 
 extern unsigned short D_8009EB7C;
 extern short D_8009C940, D_8009EB52;
@@ -30,7 +31,7 @@ extern short D_1F800236, D_1F800238, D_1F80023A, D_1F80023C, D_1F80023E, D_1F800
 extern void **D_1F800264;
 extern short D_1F800252;
 extern void func_80018D7C(void);
-extern void func_80017CA0(void), func_80017D70(void), func_80017E44(void), func_80017EEC(void), func_80017F1C(void), func_80017F88(void), func_80017FB8(void), func_80018094(void), func_800180F0(void), func_8001811C(void), func_800180C4(void), func_80017CCC(void), func_800181F0(void), func_8001821C(void);
+extern void func_80017CA0(void), func_80017D70(void), func_80017E44(void), func_80017EEC(void), func_80017F1C(void), func_80017F88(void), func_80017FB8(void), func_80018094(void), func_800180F0(void), func_8001811C(void), func_800180C4(void), func_80017CCC(void), func_800181F0(void);
 extern u8 D_800A55C8[][0x3C];
 extern void *D_800B0518[];
 extern short D_1F80024C, D_1F800256, D_1F800248;
@@ -768,7 +769,7 @@ void *func_80018694(void)
 }
 
 /* Free object back to pool 0x1F800204. */
-void func_800186E0(PoolObj *p)
+inline void func_800186E0(PoolObj *p)
 {
     p->unk0 = 0;
     p->unk4 = 0;
@@ -818,7 +819,7 @@ void func_800187D4(Obj *obj) {
 }
 
 /* Free object back to pool 0x1F80020C. */
-void func_80018828(PoolObj *p)
+inline void func_80018828(PoolObj *p)
 {
     p->unk0 = 0;
     p->unk4 = 0;
@@ -837,7 +838,7 @@ void func_8001887C(void *obj) {
 }
 
 /* Free object back to pool 0x1F800214. */
-void func_800188D0(void *obj)
+inline void func_800188D0(void *obj)
 {
     PoolObj *p = obj;
     p->unk0 = 0;
@@ -858,7 +859,32 @@ void func_8001891C(s32 *p)
     *--D_1F800210 = p;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80018954);
+/* Return an object to the free stack selected by its pool type. */
+void func_80018954(PoolObj *obj) {
+    switch (obj->unk1C & 0x7F) {
+    case 1:
+        func_800186E0(obj);
+        break;
+    case 2:
+        release_actor(obj);
+        break;
+    case 3:
+        release_actor(obj);
+        break;
+    case 4:
+        release_actor(obj);
+        break;
+    case 5:
+        release_actor(obj);
+        break;
+    case 7:
+        func_800188D0(obj);
+        break;
+    case 8:
+        func_80018828(obj);
+        break;
+    }
+}
 
 /* Push p onto free stack 0x1F800218. */
 void func_80018BC8(void *p)
@@ -1048,16 +1074,293 @@ void func_80019020(void) {
     EnableEvent(D_8009E468);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_800191E0);
-
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_8001964C);
-
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80019844);
-
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_800199B8);
-
+extern u8 D_800B3188[];
+extern u8 D_80010000[], D_80010008[], D_1F8001A0[];
 void func_800223A0(s32);
 void func_800222B8(s32, s32);
+void func_8001964C(u8 color, s32 flag);
+
+/* Startup uses task halfword 0x48 and three title-menu bytes at 0x69-0x6B. */
+#define STARTUP_STATE(task) (*(u16 *)((u8 *)(task) + 0x48))
+#define STARTUP_TIMER(task) (((s16 *)(task)->pad50)[4])
+#define STARTUP_BRIGHTNESS(task) (((s16 *)(task)->pad50)[5])
+#define TITLE_SELECTION (D_1F8001D4->pad50[0x19])
+#define TITLE_POSITION (D_1F8001D4->pad50[0x1A])
+#define TITLE_TARGET (D_1F8001D4->pad50[0x1B])
+
+/* Fade the startup sprites in and out, then hand off to the movie and menu task. */
+void func_800191E0(void) {
+    STask *task;
+
+    D_8009D6DD = 0;
+    D_8009D6DE = 0;
+    D_8009D6DF = 0;
+    D_8009E3ED = 0;
+    D_8009E3EE = 0;
+    D_8009E3EF = 0;
+    D_1F8001D1 = 0;
+    D_1F8001D0 = 0;
+    D_8009E744 = 0;
+    D_8009C9E4 = 1;
+    D_8009E450 = 0;
+    func_80023A3C();
+    STARTUP_STATE(D_1F8001D4) = 9;
+    D_1F8001D4->unk4A = 0;
+    D_1F8001D4->unk4C = 0;
+    SetDispMask(0);
+    for (;;) {
+        switch (STARTUP_STATE(D_1F8001D4)) {
+        case 0:
+            D_1F8001CE = 0;
+            func_800223A0(0);
+            func_800223A0(1);
+            func_800222B8(0, 1);
+            D_1F8001C4 = 0;
+            D_1F8001C5 = 0;
+            memset(D_1F8001A0, 0, 36);
+            STARTUP_STATE(D_1F8001D4)++;
+            break;
+        case 1:
+            if (D_1F8001CE) {
+                func_8001F158(21);
+                STARTUP_STATE(D_1F8001D4) = 4;
+            }
+            break;
+        case 2:
+            SetDispMask(1);
+            STARTUP_TIMER(D_1F8001D4) = 120;
+            STARTUP_STATE(D_1F8001D4)++;
+            break;
+        case 3:
+            task = D_1F8001D4;
+            D_1F800164 = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
+            if (--STARTUP_TIMER(task) == -1) {
+                STARTUP_STATE(task)++;
+            }
+            func_80023AA4(80, 96, 0, D_80010000);
+            func_80023AA4(80, 112, 0, D_80010008);
+            break;
+        case 4:
+            STARTUP_STATE(D_1F8001D4) = 0;
+            D_1F8001D4->unk4A = 1;
+            D_1F8001D4->unk4C = 0;
+            func_800172C4((int)func_80019844);
+            break;
+        case 9:
+            SetDispMask(0);
+            D_1F8001CE = 0;
+            func_800222B8(94, 1);
+            STARTUP_STATE(D_1F8001D4) = 10;
+            break;
+        case 10:
+            if (D_1F8001CE) {
+                SetDispMask(0);
+                func_80016DDC(0, 0, 0);
+                SetDispMask(1);
+                STARTUP_TIMER(D_1F8001D4) = 240;
+                STARTUP_STATE(D_1F8001D4) = 11;
+                D_1F8001D4->unk4A = 0;
+            }
+            break;
+        case 11:
+            task = D_1F8001D4;
+            D_1F800164 = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
+            switch (task->unk4A) {
+            case 0:
+                STARTUP_BRIGHTNESS(task) = 1;
+                task->unk4A++;
+                break;
+            case 1:
+                if (++STARTUP_BRIGHTNESS(task) >= 128) {
+                    STARTUP_TIMER(task) = 180;
+                    task->unk4A++;
+                }
+                break;
+            case 2:
+                if (--STARTUP_TIMER(task) == -1) {
+                    task->unk4A++;
+                }
+                break;
+            case 3:
+                if (--STARTUP_BRIGHTNESS(task) == 0) {
+                    SetDispMask(0);
+                    func_80016C4C(0, 0, 0);
+                    D_1F8001D1 = 0;
+                    D_1F8001F6 = 0;
+                    STARTUP_STATE(D_1F8001D4) = 0;
+                    D_1F8001D4->unk4A = 0;
+                }
+                break;
+            }
+            if (STARTUP_STATE(D_1F8001D4) == 11) {
+                func_8001964C(D_1F8001D4->pad50[10], 1);
+            }
+            break;
+        }
+        func_800171D4(1);
+    }
+}
+
+extern OptPosition D_80076E40[];
+
+/* Submit startup sprites and draw-mode packets to ordering-table entry 1. */
+void func_8001964C(u8 color, s32 flag) {
+    OptSprite *prim;
+    OptTag *mode;
+    OptPosition *p = D_80076E40;
+    OptSprite *sprite = (OptSprite *)SCR;
+
+    while (p->x != -1) {
+        sprite->tag.len = 4;
+        sprite->code = 0x64;
+        sprite->r = color;
+        sprite->g = color;
+        sprite->b = color;
+        sprite->x = p->x;
+        sprite->y = p->y;
+        sprite->u = p->u;
+        sprite->v = p->v;
+        sprite->w = p->w;
+        sprite->h = p->h;
+        sprite->clut = GetClut(p->clutX, p->clutY);
+        prim = (OptSprite *)D_1F800164;
+        *prim = *sprite;
+        D_1F800164 += sizeof(*prim);
+        prim->tag.addr = ((OptTag *)D_1F8001E0)[1].addr;
+        ((OptTag *)D_1F8001E0)[1].addr = (u32)prim;
+
+        mode = (OptTag *)D_1F800164;
+        SetDrawMode(mode, flag, 0, p->page, NULL);
+        mode->addr = ((OptTag *)D_1F8001E0)[1].addr;
+        ((OptTag *)D_1F8001E0)[1].addr = (u32)mode;
+        D_1F800164 += 12;
+        p++;
+    }
+}
+
+void func_800199B8(s32 *unused);
+void func_80019CA4(void);
+void func_8001A328(void);
+void func_80019D78(void);
+void func_80019E68(s32 *paused);
+
+/* Dispatch startup tasks, returning to the menu on input during the movie. */
+void func_80019844(void) {
+    s32 paused;
+
+    D_1F8001D1 = 1;
+    D_1F8001D0 = 0;
+    paused = 0;
+    TITLE_SELECTION = 0;
+    for (;;) {
+        D_1F8001F8++;
+        func_800223E0();
+        if (STARTUP_STATE(D_1F8001D4) >= 3 && (D_1F8001FC & 0x4008) &&
+            STARTUP_STATE(D_1F8001D4) != 4) {
+            STARTUP_STATE(D_1F8001D4) = 4;
+            D_1F8001D4->unk4A = 0;
+            D_1F8001D4->unk4C = 0;
+            paused = 1;
+            func_80020C00(0);
+            if (D_1F8001CC) {
+                D_1F8001D3 = 1;
+            }
+        }
+        switch (STARTUP_STATE(D_1F8001D4)) {
+        case 0:
+            func_800199B8(&paused);
+            break;
+        case 1:
+            func_80019CA4();
+            break;
+        case 2:
+            func_8001A328();
+            break;
+        case 3:
+            func_80019D78();
+            break;
+        case 4:
+            func_80019E68(&paused);
+            break;
+        }
+        func_800171D4(1);
+    }
+}
+
+void func_800E7D5C(void);
+void func_800E7D74(void);
+
+/* Run the introductory movie, show the timed screen and prepare the next movie. */
+void func_800199B8(s32 *unused) {
+    switch (D_1F8001D4->unk4A) {
+    case 0:
+        switch (D_1F8001D4->unk4C) {
+        case 0:
+            SetDispMask(0);
+            D_1F8001CE = 0;
+            func_800223A0(1);
+            func_800222B8(1, 1);
+            D_1F8001D4->unk4C++;
+            break;
+        case 1:
+            if (D_1F8001CE) {
+                D_1F8001D4->unk4A = 2;
+                D_1F8001D4->unk4C = 0;
+                func_800E7D5C();
+            }
+            break;
+        }
+        break;
+    case 1:
+        SetDispMask(0);
+        func_800E7D5C();
+        D_1F8001D4->unk4A++;
+        break;
+    case 2:
+        D_1F8001CC = 1;
+        D_1F8001CD = 21;
+        D_1F8001D4->unk4A++;
+        func_80017154(1, func_8001F1C0);
+        break;
+    case 3:
+        if (!D_1F8001CC) {
+            D_1F8001D4->unk4A++;
+        }
+        break;
+    case 4:
+        SetDispMask(0);
+        func_80016DDC(240, 240, 240);
+        SetDispMask(1);
+        D_1F800164 = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
+        func_800E7D74();
+        STARTUP_TIMER(D_1F8001D4) = 120;
+        D_1F8001D4->unk4A++;
+        break;
+    case 5:
+        D_1F800164 = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
+        func_800E7D74();
+        if (--STARTUP_TIMER(D_1F8001D4) <= 0) {
+            func_80020C00(0);
+            SetDispMask(0);
+            func_80016C4C(0, 0, 0);
+            D_1F8001CE = 0;
+            func_800223A0(2);
+            func_800222B8(2, 1);
+            D_1F8001D4->unk4A++;
+        }
+        break;
+    case 6:
+        if (D_1F8001CE) {
+            D_1F8001D4->unk4A++;
+            func_8001F158(0);
+        }
+        break;
+    case 7:
+        STARTUP_STATE(D_1F8001D4) = 3;
+        D_1F8001D4->unk4A = 0;
+        break;
+    }
+}
 
 /* Advance the display startup sequence and reset the task state. */
 void func_80019CA4(void) {
@@ -1085,7 +1388,6 @@ void func_80019CA4(void) {
     }
 }
 
-
 /* Start the movie thread, wait for completion and transition to mode 4. */
 void func_80019D78(void) {
     switch (D_1F8001D4->unk4A) {
@@ -1104,17 +1406,187 @@ void func_80019D78(void) {
         break;
     case 2:
         func_80020C00(0);
-        *(u16 *)((u8 *)D_1F8001D4 + 0x48) = 4;
+        STARTUP_STATE(D_1F8001D4) = 4;
         D_1F8001D4->unk4A = 0;
         break;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80019E68);
+extern u16 D_80076E80[];
+void func_8001A51C(void);
+void func_800E7DA4(void);
+void func_800E7DDC(s32 *paused);
+void func_800E889C(s16 x, s16 y, s32 idx);
+void func_800E8E78(s32 start, s32 mode);
 
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_8001A328);
+/* Update the title menu, animating the selection and timing out to the movie. */
+void func_80019E68(s32 *paused) {
+    STask *task;
+    s32 step;
 
-extern s16 D_1F8001DC, D_1F8001DE;
+    switch (D_1F8001D4->unk4A) {
+    case 0:
+        SetDispMask(0);
+        D_1F8001D4->unk4C = 0;
+        D_1F8001D4->unk4A++;
+        /* fall through */
+    case 1:
+        if (!D_1F8001CC) {
+            func_80016C4C(0, 0, 0);
+            D_1F8001D4->unk4A++;
+        }
+        break;
+    case 2:
+        func_800E7DA4();
+        SetDispMask(1);
+        func_80020AF0(0);
+        func_800E889C(48, 192, 1);
+        TITLE_SELECTION = 0;
+        TITLE_POSITION = D_80076E80[TITLE_SELECTION];
+        TITLE_TARGET = D_80076E80[TITLE_SELECTION];
+        STARTUP_TIMER(D_1F8001D4) = 972;
+        D_1F8001D4->unk4A++;
+        break;
+    case 3:
+        task = D_1F8001D4;
+        D_1F800164 = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
+        if (--STARTUP_TIMER(task) <= 0) {
+            task->unk4A++;
+        }
+        func_800E7DDC(paused);
+        if (D_8009C9D8[0]) {
+            STARTUP_TIMER(D_1F8001D4) = 972;
+        }
+        switch (D_1F8001D4->unk4C) {
+        case 0:
+            if ((D_1F8001FC & 0x80) && TITLE_SELECTION != 0) {
+                TITLE_SELECTION--;
+                TITLE_TARGET = D_80076E80[TITLE_SELECTION];
+                D_1F8001D4->unk4C++;
+                func_8001FFE8(8);
+            }
+            if ((D_1F8001FC & 0x20) && TITLE_SELECTION < 2) {
+                TITLE_SELECTION++;
+                TITLE_TARGET = D_80076E80[TITLE_SELECTION];
+                D_1F8001D4->unk4C++;
+                func_8001FFE8(8);
+            }
+            if (D_1F8001FC & 0x4008) {
+                func_80020C00(0);
+                switch (TITLE_SELECTION) {
+                case 0:
+                    D_1F8001D4->pad50[0x18] = 0;
+                    func_800204E0(10, 10);
+                    func_800172C4((int)func_8001A51C);
+                    break;
+                case 1:
+                    D_1F8001D4->pad50[0x18] = 1;
+                    func_800204E0(10, 10);
+                    func_800172C4((int)func_8001A51C);
+                    break;
+                case 2:
+                    STARTUP_STATE(D_1F8001D4) = 2;
+                    D_1F8001D4->unk4A = 0;
+                    func_800204E0(10, 10);
+                    break;
+                }
+            }
+            break;
+        case 1:
+            if (TITLE_POSITION != TITLE_TARGET) {
+                step = TITLE_POSITION < TITLE_TARGET ? 4 : -4;
+                TITLE_POSITION += step;
+                if (TITLE_TARGET == TITLE_POSITION) {
+                    D_1F8001D4->unk4C--;
+                }
+            }
+            break;
+        }
+        func_800E889C(48, 192, 1);
+        if (D_1F8001F8 & 32) {
+            func_800E889C(56, 144, 0);
+        }
+        func_800E8E78(TITLE_POSITION, TITLE_SELECTION);
+        func_8001F6D4();
+        break;
+    case 4:
+        func_80020C00(0);
+        *paused = 0;
+        STARTUP_STATE(D_1F8001D4) = 3;
+        D_1F8001D4->unk4A = 0;
+        break;
+    }
+}
+
+void func_800E75C4(void);
+s32 func_800E75CC(void);
+s32 func_800E7960(void);
+s32 func_800E7A48(void);
+
+/* Load the options overlay, run the menu and reload the startup resources. */
+void func_8001A328(void) {
+    D_1F800164 = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
+    switch (D_1F8001D4->unk4A) {
+    case 0:
+        func_80020C00(0);
+        SetDispMask(0);
+        D_1F8001CE = 0;
+        func_800223A0(3);
+        func_800222B8(8, 1);
+        D_1F8001D4->unk4A++;
+        break;
+    case 1:
+        if (D_1F8001CE) {
+            SetDispMask(1);
+            func_800E75C4();
+            func_80020AF0(0);
+            D_1F8001D4->unk4C = 0;
+            D_1F8001D4->unk4A++;
+        }
+        break;
+    case 2:
+        switch (D_1F8001D4->unk4C) {
+        case 0:
+            D_1F8001D4->unk4E = 0;
+            D_1F8001D4->unk4C++;
+            /* fall through */
+        case 1:
+            if (func_800E75CC()) {
+                D_1F8001D4->unk4A++;
+            }
+            break;
+        case 2:
+            func_800E7960();
+            break;
+        case 3:
+            func_800E7A48();
+            break;
+        }
+        break;
+    case 3:
+        func_80020C00(0);
+        SetDispMask(0);
+        D_1F8001CE = 0;
+        func_800223A0(2);
+        func_800222B8(2, 1);
+        D_1F8001D4->unk4A++;
+        break;
+    case 4:
+        if (D_1F8001CE) {
+            STARTUP_STATE(D_1F8001D4) = 4;
+            D_1F8001D4->unk4A = 0;
+        }
+        break;
+    }
+}
+
+#undef STARTUP_STATE
+#undef STARTUP_TIMER
+#undef STARTUP_BRIGHTNESS
+#undef TITLE_SELECTION
+#undef TITLE_POSITION
+#undef TITLE_TARGET
+
 void func_8001A670(void);
 
 /* Reset the display and task state, then update input and run one state per frame. */

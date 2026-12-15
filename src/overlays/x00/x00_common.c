@@ -5,7 +5,6 @@ extern u16 D_1F8003C8;
 extern u16 D_1F8003C6;
 
 void func_80113610(Obj *);
-void func_80022924(Obj *);
 void func_8011068C(Obj *);
 void func_8011070C(Obj *);
 void func_800EEF64(Obj *);
