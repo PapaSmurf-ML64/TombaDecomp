@@ -18,7 +18,8 @@ remains separate. Run `python3 tools/sync_overlay_src.py dspsub2` to refresh.
 ## Functions
 | func | status | notes |
 |---|---|---|
-| func_800E9EF8 | asm | Run the menu display update from the post-title task. |
+| func_800E9CDC | asm | Draw the background sprite list, one ordering table layer and texture page per entry. 14/135 words: list pointer and link mask swap s4/s5. |
+| func_800E9EF8 | matched | Draw the save/load screen: background, mode label, message prompt and the visible file list. |
 | func_800E7594 | matched | Poll card status and load the selected card when needed. |
 | func_800E7714 | matched | Scan card files and assign unused save numbers. |
 | func_800E7ACC | matched | read file, 3 retries |
@@ -71,6 +72,32 @@ From the source comments; not yet described in the sections above.
 |---|---|
 | `func_800E7CF0` | Waits for one of the four card events; returns 0 = done, 1 = error, 2 = timeout, 3 = new card (probably). |
 | `func_800EA448` | Probably a yes/no prompt: draws the two option labels (if enabled), the cursor on option `sel` (1 or 2) and the window frame. |
+
+## Save/load screen drawing
+
+`func_800E9EF8` draws the background list (`func_800E9CDC`) and the mode
+label, then either the slot prompt (phase 1) or, in phases 2 to 4, the
+message for `menu->message` and the selected card's file list. Free
+entries are drawn only when saving. Each used entry shows its icon row,
+two numbers (`func_800EB358`, `func_800EB87C`), three digit fields and its
+label. Arrows appear when the list scrolls.
+
+Matching notes (2026-12-15, W1):
+- The original passes the menu pointer to `func_800E9CDC` before setting
+  it, so the first instruction copies `s6` into `a0` before the prologue
+  saves it. The C reproduces this with an uninitialized local.
+- The later drawing helpers are called without prototypes (they are
+  defined further down the file), so `s16` arguments are not
+  sign-extended at the call.
+- An empty `case 0` keeps the signed range test before the case 2 to 4
+  group on the unsigned phase byte.
+- The message switch calls `func_800EAD70` in every case; GCC merges the
+  calls. Assigning a message number and calling once turns case 0 into a
+  branchless select.
+- `x - (D_800F5D68 - 0x48)` is folded to `(x + 0x48) - D_800F5D68`; a
+  temporary for the scroll offset (an `s16` in the text position code)
+  keeps the original order.
+- The poll check is three separate tests (`!= -1`, `>= 0`, `== 0`).
 
 ## Card selection and formatting
 

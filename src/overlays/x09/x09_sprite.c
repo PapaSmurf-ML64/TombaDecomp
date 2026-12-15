@@ -144,7 +144,7 @@ typedef struct {
 
 typedef struct {
     s16 segment;
-    s16 pad;
+    s16 speed;
     s16 azimuth;
     s16 pitch;
     s32 remaining;
@@ -199,7 +199,210 @@ void func_8011919C(Obj *obj) {
     D_800A5398.z.h.i = obj->z.h.i;
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_sprite", func_801192AC);
+extern u8 D_800A38B8[];
+/* Scratchpad copy of the object position. A struct keeps each store after its load. */
+extern struct { s32 x, y, z; } D_1F8000EC;
+extern s16 D_1F800256;
+extern Obj **D_1F80026C;
+
+/* Move along the path by mode, then turn the object and the D_800A38B8 angles toward the path. */
+void func_801192AC(Obj *obj) {
+    s32 *cam = (s32 *)D_800A38B8;
+    X09PathState *path = (X09PathState *)&obj->unkB4;
+    s32 cur;
+    s32 next;
+    s16 diff; /* The 16-bit difference and its int copy give the original register use. */
+    s32 d;
+    s32 n;
+    Obj **list;
+    Obj *other;
+
+    switch (obj->unk5) {
+    case 0:
+        obj->unk5++;
+        path->speed = 0x400;
+        path->segment = 2;
+        path->remaining = 0;
+        obj->x.h.i = D_80129FD0[2].x;
+        obj->y.h.i = D_80129FD0[path->segment].y - 8;
+        obj->z.h.i = D_80129FD0[path->segment].z;
+        func_8011907C(obj);
+        break;
+    found:
+        other->unk0 = 6;
+        other->unk4 = 2;
+        other->unk5 = 0;
+        other->unk6 = 0;
+        goto advance;
+    case 1:
+        path->speed += 0x20;
+        if (path->speed > 0xC00) {
+            path->speed = 0xC00;
+        }
+        path->remaining += path->speed;
+        if ((u32)path->length < (u32)path->remaining) {
+            path->remaining -= path->length;
+            path->segment++;
+            func_8011907C(obj);
+        }
+        func_8011919C(obj);
+        if (path->segment >= 0x66) {
+            n = D_1F800256;
+            list = D_1F80026C;
+            if (n == 0) {
+                goto advance;
+            }
+        scan:
+            other = *list++;
+            n--;
+            if (other->unk0 & 3) {
+                goto found;
+            }
+            if (n) {
+                goto scan;
+            }
+        advance:
+            obj->unk5++;
+        }
+        break;
+    case 2:
+        path->speed += 0x20;
+        if (path->speed > 0xC00) {
+            path->speed = 0xC00;
+        }
+        path->remaining += path->speed;
+        if ((u32)path->length < (u32)path->remaining) {
+            path->remaining -= path->length;
+            path->segment++;
+            func_8011907C(obj);
+        }
+        func_8011919C(obj);
+        if (path->segment >= 0x6C) {
+            obj->unk5++;
+            D_8009BCA0.unk3D = 3;
+            D_8009C0FC = 9;
+            D_8009BCA0.unk4 = 0;
+            D_8009C0FE = 0;
+            D_8009C108 = 2;
+        }
+        break;
+    case 3:
+        if (path->segment < 0x77) {
+            path->remaining += path->speed;
+            if ((u32)path->length < (u32)path->remaining) {
+                path->remaining -= path->length;
+                path->segment++;
+                func_8011907C(obj);
+            }
+            func_8011919C(obj);
+        }
+        if (D_8009BCA0.unk3D == 1) {
+            D_1F8001D4->unk4C = 7;
+            D_1F8001D4->unk4E = 0;
+        }
+        break;
+    }
+    D_800A5398.unk0 = 5;
+    D_1F8000EC.x = obj->x.w;
+    D_1F8000EC.y = obj->y.w;
+    D_1F8000EC.z = obj->z.w;
+
+    cur = obj->unk8C;
+    diff = (path->pitch - cur) & 0xFFF;
+    d = diff;
+    if (d == 0) {
+        next = cur & 0xFFF;
+    } else {
+        if ((u32)diff < 0x800) {
+            if (d >= 0x20) {
+                next = cur + 0x10;
+            } else if (d < 0x10) {
+                next = cur + 1;
+            } else {
+                next = cur + 4;
+            }
+        } else if (d <= 0xFE0) {
+            next = cur - 0x10;
+        } else if (d <= 0xFF0) {
+            next = cur - 4;
+        } else {
+            next = cur - 1;
+        }
+        next &= 0xFFF;
+    }
+    obj->unk8C = next;
+
+    cur = obj->unk88;
+    diff = (path->azimuth - cur) & 0xFFF;
+    d = diff;
+    if (d == 0) {
+        next = cur & 0xFFF;
+    } else {
+        if ((u32)diff < 0x800) {
+            if (d >= 0x20) {
+                next = cur + 0x10;
+            } else if (d < 0x10) {
+                next = cur + 1;
+            } else {
+                next = cur + 4;
+            }
+        } else if (d <= 0xFE0) {
+            next = cur - 0x10;
+        } else if (d <= 0xFF0) {
+            next = cur - 4;
+        } else {
+            next = cur - 1;
+        }
+        next &= 0xFFF;
+    }
+    obj->unk88 = next;
+
+    cur = cam[9];
+    diff = (obj->unk88 - cur) & 0xFFF;
+    d = diff;
+    if (d != 0) {
+        if ((u32)diff < 0x800) {
+            if (d >= 0x20) {
+                cam[9] = cur + 8;
+            } else if (d < 8) {
+                cam[9] = cur + 1;
+            } else {
+                cam[9] = cur + 2;
+            }
+        } else if (d <= 0xFE0) {
+            cam[9] = cur - 8;
+        } else if (d <= 0xFF8) {
+            cam[9] = cur - 2;
+        } else {
+            cam[9] = cur - 1;
+        }
+        cam[9] &= 0xFFF;
+    }
+    cam[9] &= 0xFFF;
+
+    cur = cam[8];
+    diff = (obj->unk8C - cur) & 0xFFF;
+    d = diff;
+    if (d != 0) {
+        if ((u32)diff < 0x800) {
+            if (d >= 0x20) {
+                cam[8] = cur + 8;
+            } else if (d < 8) {
+                cam[8] = cur + 1;
+            } else {
+                cam[8] = cur + 2;
+            }
+        } else if (d <= 0xFE0) {
+            cam[8] = cur - 8;
+        } else if (d <= 0xFF8) {
+            cam[8] = cur - 2;
+        } else {
+            cam[8] = cur - 1;
+        }
+        cam[8] &= 0xFFF;
+    }
+    cam[8] &= 0xFFF;
+}
 
 extern void *D_8012A4D8[], *D_8012A4EC[], *D_80130408;
 

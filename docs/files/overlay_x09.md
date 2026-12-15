@@ -89,6 +89,7 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_8011907C` | Advance past completed path segments and calculate the active segment angles. | matched. Proposed name: `x09_PathAdvance`. |
 | `func_80116120` | Select the object update for area 0, areas 1 through 5 or area 6. | matched |
 | `func_80116B48` | Accumulate rotation and reverse the acceleration at both velocity limits. | matched |
+| `func_801192AC` | Move the object and player along the path by mode, then turn the object and the `D_800A38B8` angles toward the path angles. | matched |
 | `func_80128EB8` | Initialize the event task, check player conditions, or finish and release the task. | matched |
 
 All other functions remain in assembly.
@@ -171,6 +172,18 @@ The second label in each pair falls inside the enclosing routine. Refresh existi
 and reset the child's transform if allocation succeeds. During the
 active state, the task enters state 2 when `D_8009BCA0.unk2C` is
 not 32 and `D_8009BCA2` is 1. State 2 waits for mode 32 to resume.
+
+`func_801192AC` drives the path in four modes. Mode 0 starts at
+segment 2 with speed `0x400`. Modes 1 and 2 add 32 to the speed per
+update, up to `0xC00`, and advance the distance along the path. Mode 1
+ends at segment `0x66` and sets the first active object in the list at
+`D_1F80026C` to state 2. Mode 2 ends at segment `0x6C` and sets `D_8009BCDD`
+to 3 and the counters at `D_8009C0FC` and `D_8009C108`. Mode 3 keeps
+moving until segment `0x77` and sets the current task's `unk4C` to 7
+while `D_8009BCDD` is 1. Each update then
+turns the object toward the segment pitch and azimuth in steps of 16,
+4 or 1, and the two `D_800A38B8` angles toward the object in steps of
+8, 2 or 1.
 
 `func_8011919C` projects the distance remaining in the active segment
 onto X and Z using the azimuth and onto Y using the pitch. It adds

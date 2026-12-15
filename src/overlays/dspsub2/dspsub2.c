@@ -1,5 +1,6 @@
 #include "common.h"
 #include "agentS_obj.h"
+#include "agentW1_dspsub2.h"
 
 /* Memory card event handles (software and hardware sets). */
 extern s32 D_8009E45C, D_8009E460, D_8009E464, D_8009E468;
@@ -10,17 +11,6 @@ extern s32 lseek(s32 fd, s32 off, s32 whence);
 extern s32 read(s32 fd, void *buf, s32 n);
 extern s32 write(s32 fd, void *buf, s32 n);
 extern s32 close(s32 fd);
-
-typedef struct {
-    char names[15][20];
-    u8 pad12C[0x140 - 0x12C];
-    s16 poll;
-    s16 lastPoll;
-    s16 blocks;
-    s16 status;
-    u8 slots[16];
-    s16 saves;
-} CardState;
 
 s32 _card_info(s32 channel);
 s32 _card_clear(s32 channel);
@@ -87,15 +77,8 @@ typedef struct {
     u8 tail[12];
 } CardEntry;
 
-typedef struct {
-    s16 slot, unk2, unk4, unk6;
-    s32 unk8, unkC;
-    s16 unk10, unk12;
-} CardSummary;
-
 extern char *D_800EC1D4[], *D_800EC194[];
 extern char D_800F5C68[], D_800E741C[], D_800E7420[];
-extern CardSummary D_800F6088[][15];
 extern u16 D_800F5C88[], D_800F5C8A;
 extern u8 D_800F5CA8, D_800F5C9B;
 extern s32 D_800F5C94, D_800F5C90;
@@ -302,15 +285,6 @@ void func_800E7E24(void) {
 
 INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800E7ECC);
 
-typedef struct {
-    u8 state, phase, prompt, unk3;
-    s16 pollTimer, timer;
-    u8 pad8[0x12 - 8];
-    s16 mode;
-    s16 unk14, unk16, slot, message, saving;
-} CardMenu;
-
-extern s32 D_800F5DB8;
 extern char *D_800F55EC[];
 s32 format(char *device);
 
@@ -382,10 +356,6 @@ s32 func_800E8C84(CardMenu *menu, CardState *card) {
     return 0;
 }
 
-extern CardState D_800F5DD0[];
-extern s16 D_800F5DAC[];
-extern s32 D_800F5DBC[], D_800F5DC4, D_800F5DC8;
-extern s16 D_800F5D60, D_800F5D64, D_800F5D68;
 s32 func_800E7ECC(CardMenu *, CardState *);
 
 /* Poll both slots, select a card and run its file list or format prompt. */
