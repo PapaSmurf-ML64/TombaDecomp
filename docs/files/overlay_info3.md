@@ -29,6 +29,11 @@ event lock), func_800EDD58, func_800EDF64.
 - Store-to-u8 after a table load: read into a local first, then store,
   then test (func_800EBAF8).
 - Signed byte store into the u8 layer field: `*(s8 *)&obj->unkF = -4`.
+- `func_800E8358` needs the player fields at 0xC2/0xC4 and game-state field
+  0x4A as struct fields (views in `include/agentW3_info.h`), not scalar
+  externs: the struct accesses keep their order against the table loads and
+  the object stores. `D_1F8002F0` read as an array element, and storing
+  `unk3C` before `unk24`, give the original load placement.
 
 ## Other matched functions
 
@@ -61,6 +66,8 @@ From the source comments; not yet described in the sections above.
 | `func_800ED760` | Consume interaction 0x95, open the dialogue, then restore control 200 frames after it finishes. |
 | `func_800EDDBC` | Select the menu update, including the timed event that locks player control. |
 | `func_800E95A4` | Update the timed object sequence and request the task transition. |
+| `func_800E8358` | Probably player setup: reset the state block at `D_8009B698`, pick variant and facing from progress flags and set the default animation. |
+| `func_800E8CE4` | Controller-driven movement like info `func_800E8384`, plus two position triggers for cue `0x91` once `D_8009C19C` is set. |
 
 The scalar store through offset 0x8C in `func_800ED030` keeps GCC from moving it past the subsequent event-flag read.
 

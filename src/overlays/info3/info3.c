@@ -1,5 +1,6 @@
 #include "common.h"
 #include "agentS_obj.h"
+#include "agentW3_info.h"
 
 extern SAnimSet D_800EE0B0[];
 extern u8 *D_800EE044;
@@ -364,7 +365,79 @@ void func_800E82BC(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E8358);
+extern u8 D_800118F0[];
+extern void *D_80010814;
+extern s32 D_1F8002F0[];
+extern u8 D_800EE034[];
+
+/* Probably: player setup. Point D_8009B698 at the state block after the
+   object, reset it, pick the variant and facing from progress flags, set the
+   default animation and enter state 1 (state 4, substate 5 when
+   D_8009C618 is 3). */
+void func_800E8358(Obj *obj) {
+    u8 *state;
+    u8 *p;
+    u8 unused[8]; /* Preserve the original stack frame. */
+
+    /* Pointer-cast stores below keep GCC from moving later global loads
+       above them; struct-field accesses keep the remaining order. */
+    D_8009B698 = (u8 *)obj + 0xF8;
+    if (obj->unk5 == 0) {
+        obj->unk24 = D_800118F0;
+        func_800229FC(obj);
+        state = D_8009B698;
+        if (GetGraphType() == 1 || GetGraphType() == 2) {
+        }
+        *(s16 *)(state + 0x14) = 0;
+        *(s16 *)((u8 *)obj + 0x1E) = 0;
+        ((ObjViewC2 *)&D_800A5398)->unkC2 = D_8009C61B;
+        D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
+        ((ObjViewC2 *)&D_800A5398)->unkC4 = D_8007D5BE[D_8009C61B][0];
+        p = D_8009B698;
+        *(u16 *)(p + 0x28) = 0xFFFF;
+        *(u16 *)(p + 0x2A) = 0xFFFF;
+        *(u16 *)(p + 0x2E) = 0xFFFF;
+        p[0] = 0;
+        obj->unk1 = 1;
+        obj->unkA = 1;
+        obj->unkA5 = 0;
+        *(s16 *)((u8 *)obj + 0xB0) = 0;
+        *(s16 *)((u8 *)obj + 0x80) = 0;
+        *(s16 *)((u8 *)obj + 0x82) = 0;
+        *(s16 *)((u8 *)obj + 0xB2) = 0;
+        obj->unk6B = 1;
+        obj->unk9D = 0;
+        obj->unk3 = 0;
+        D_8009C25F = 0;
+        if (D_8009C26E) {
+            obj->unk3 = 1;
+        }
+        if (D_8009C36E) {
+            obj->unk3 = 2;
+        }
+        obj->unk2E = D_800EE034[((GameStateView4A *)&D_8009BCA0)->unk4A];
+        if (((GameStateView4A *)&D_8009BCA0)->unk4A) {
+            obj->unk2E = 4;
+        }
+        obj->unk9A = D_8009BCA0.unk38;
+        obj->unk98 = D_8009BCA0.unk38;
+        obj->unkF = -8;
+        obj->unk3C = D_1F8002F0[0];
+        obj->unk24 = D_80010814;
+        func_800229FC(obj);
+        D_800A5403 = 0;
+        obj->unk5 = 0x63;
+        obj->unk4 = 1;
+        obj->unk6 = 0;
+        obj->unk2E = 6;
+        if (D_8009BCA0.unk978 == 3) {
+            obj->unk4 = 4;
+            obj->unk5 = 5;
+            obj->unk6 = 0;
+            obj->unk7 = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E8560);
 
@@ -372,12 +445,75 @@ INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E8758);
 
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E8A20);
 
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E8CE4);
+void func_800E8A20(Obj *obj);
+void func_800EB858(Obj *obj, s32 x, s32 y, s32 angle);
+extern u8 D_8009C19D;
+
+/* Controller-driven movement (like info func_800E8384) plus two
+   position triggers for cue 0x91 once D_8009C19C is set. */
+void func_800E8CE4(Obj *obj) {
+    if (D_8009BCA2 != 0) {
+        u8 phase = obj->unk6;
+
+        obj->unkAC = 0;
+        switch (phase) {
+        case 0:
+            obj->unk6 = phase + 1;
+            /* fall through */
+        case 1: {
+            u16 direction;
+            s32 speed;
+
+            func_800E8A20(obj);
+            func_80022A50(obj);
+            direction = obj->unk2E;
+            if (direction & 8) {
+                obj->unkB2 = 0;
+                obj->unkB6 = 0;
+            } else {
+                obj->unkB6 = (direction & 7) << 5;
+                speed = D_8009C9D8[0] & D_1F8003C4;
+                if (speed == 0) {
+                    speed = 0x180;
+                } else {
+                    speed = 0x280;
+                }
+                obj->unkB2 = speed;
+            }
+            func_8002273C(obj, (s16)obj->unkB6, obj->unkB2);
+            func_80022874(obj);
+            if (D_8009C19C != 0 && D_8009C19D != 0xFF) {
+                if ((u16)(obj->unk40->h.i - 0x546) < 0x64 &&
+                    (u16)(obj->y.h.i + 0x2FF) < 0x20) {
+                    func_8001E31C(0x91, 1);
+                }
+                if ((u16)(obj->unk40->h.i - 0x334) < 0x46 &&
+                    (u16)(obj->y.h.i + 0x190) < 0x20) {
+                    func_8001E31C(0x91, 1);
+                }
+            }
+            func_800EB858(obj, obj->unk40->h.i, obj->y.h.i, (s16)obj->unk2E);
+            if (obj->unk2E & 8) {
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+            }
+            break;
+        }
+        }
+        if (obj->unkAC >= 2) {
+            obj->unkAC = 0;
+            obj->unk5 = 2;
+            obj->unk6 = 0;
+        } else if (D_1F8001FC & D_1F8003C4) {
+            obj->unkAC = 1;
+            obj->unk2E |= 8;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E8EF8);
 
 extern u8 D_8009BCDD;
-void func_800E8A20(Obj *obj);
 
 /* Start the timed animation, play its cue and request a task transition. */
 void func_800E91B4(Obj *obj) {
