@@ -17,9 +17,22 @@ event lock), func_800EDD58, func_800EDF64.
 ## Not matched
 - The split config marks `func_800ECF74` as an internal label inside
   `func_800ECE6C`; match the enclosing routine.
+- `func_800E9990` (player control by `unk5`, then the `D_800EE014`
+  rectangle test) differs in 43 of 336 words: the frame is 16 bytes too
+  large and the loop's first X-bound read is placed differently.
+- `func_800EB858` (slope contact) differs in 167 of 170 words: the raw and
+  sign-extended X values are in swapped registers from the prologue on.
+- `func_800EC838`, `func_800ECAF4` and `func_800ECE6C` have C versions
+  that match in `cctest.py`, but they cannot link yet. The jump tables from
+  `func_800EB858` on (`jtbl_800E7758` onward) are 8-byte aligned in absolute
+  addresses, while the earlier tables are aligned relative to 0x800E738C.
+  So a second source file starts between `func_800E9ED0` and
+  `func_800EB858` in text, with its rodata at 0x800E7758. GCC places each
+  later table 4 bytes late until the split gives that file its own rodata
+  object.
 - `func_800EDC18` still differs in 21 of 80 words. The coordinate
   comparison and the target writes are scheduled differently.
-- Rest: jump tables / not attempted.
+- Rest (`func_800EA094`, `func_800EAAC8`, `func_800EAFA8`): not matched yet.
 
 ## Matching notes
 - Switch on {0,1} with case-tree `beq 1; slti 2; beqz; bnez` needs an empty

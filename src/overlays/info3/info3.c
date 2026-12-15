@@ -772,7 +772,7 @@ void func_800E8A20(Obj *obj) {
     *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
 }
 
-void func_800EB858(Obj *obj, s32 x, s32 y, s32 angle);
+s32 func_800EB858();
 extern u8 D_8009C19D;
 
 /* Controller-driven movement (like info func_800E8384) plus two
@@ -1242,6 +1242,7 @@ void func_800E9708(Obj *obj) {
     }
 }
 
+/* NONMATCHING notes: 43/336 words differ (draft kept by W3): the state switch matches, but the stack frame is 16 bytes too large and the rectangle loop reads its first X bound at a different point. */
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E9990);
 
 /* The signed size makes this a non-builtin declaration, so GCC emits the
@@ -1522,6 +1523,7 @@ void func_800EB728(Obj *obj, s16 x, s16 y, s16 flags) {
     D_1F800074 = nextY;
 }
 
+/* NONMATCHING notes: 167/170 words differ (draft kept by W3): from the prologue on, the raw X copy and the sign-extended X are in swapped registers. */
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EB858);
 
 /* Sets unk68 if the map cell at (x, y + 0x540) has flag 0x80. */
@@ -1816,10 +1818,13 @@ void func_800EC608(Obj *obj) {
     }
 }
 
+/* NONMATCHING notes: a C version matches in cctest, but its jump table lands 4 bytes late until the split starts a new rodata object at 0x800E7758. */
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800EC838);
 
+/* NONMATCHING notes: a C version matches in cctest, but its jump table lands 4 bytes late until the split starts a new rodata object at 0x800E7758. */
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800ECAF4);
 
+/* NONMATCHING notes: a C version matches in cctest, but its jump table lands 4 bytes late until the split starts a new rodata object at 0x800E7758. */
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800ECE6C);
 
 extern SBoxAttr D_800EE0A8[];
