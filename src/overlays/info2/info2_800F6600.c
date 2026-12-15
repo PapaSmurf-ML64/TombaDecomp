@@ -169,11 +169,164 @@ void func_800F7D5C(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F6600", func_800F7F30);
+extern Obj *D_8009E64C;
+extern u8 D_8009C258;
+
+/* Probably: scripted scene with the speaker D_8009E64C, by step unk6:
+   0 = start the talk facing unk69 - 1; 1 = spawn the helper (kind 2/0x48
+   once C13D is 0xFF, else 2/0x36); 2 = when the helper reaches state 2,
+   pick the speaker's next move by the player's height and C258/C13D;
+   3 = walk the speaker up to y 0x10E, then set C258 to 2; 9 = restore
+   player control and finish. */
+void func_800F7F30(Obj *obj) {
+    Obj *speaker = D_8009E64C;
+    SPos pos;
+    Obj *helper;
+
+    switch (obj->unk6) {
+    case 0:
+        speaker->unk5 = 2;
+        speaker->unk6 = 0;
+        speaker->unk2E = speaker->unk69 - 1;
+        func_800EDC3C(speaker, 8, 0);
+        D_800A539D = 4;
+        D_800A539E = 0;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        obj->unk6++;
+        break;
+    case 1:
+        pos = *(SPos *)&speaker->x;
+        if (D_8009C13D == 0xFF) {
+            speaker->unk90 = func_800307AC(2, 0x48, &pos);
+        } else {
+            speaker->unk90 = func_800307AC(2, 0x36, &pos);
+        }
+        obj->unk6++;
+        break;
+    case 2:
+        helper = speaker->unk90;
+        if (helper->unk4 == 2) {
+            helper->unk4 = 3;
+            if (D_800A53AE > speaker->y.h.i) {
+                func_800EDBE8(speaker, 6, 0);
+                obj->unk6++;
+            } else if (D_8009C258 == 1) {
+                func_800EDBE8(speaker, 6, 0);
+                if (D_8009C13D == 0 || D_8009C13D == 0xFF) {
+                    obj->unk6++;
+                } else {
+                    func_800EDBE8(speaker, 1, 0);
+                    obj->unk6 = 9;
+                }
+            } else {
+                func_800EDBE8(speaker, 1, 0);
+                obj->unk6 = 9;
+            }
+        }
+        break;
+    case 3:
+        speaker->unk40->w -= 0x10000;
+        if (speaker->unk40->h.i < 0x10E) {
+            /* D_8009C258, stored through the game state so unk40 is reloaded. */
+            ((u8 *)&D_8009BCA0)[0x5B8] = 2;
+            speaker->unk40->h.i = 0x10E;
+            func_800EDBE8(speaker, 1, 0);
+            speaker->unk2E = 1;
+            obj->unk6 = 9;
+        }
+        break;
+    case 9:
+        speaker->unk68 = 0;
+        speaker->unk6A = 0;
+        speaker->unk5 = 0;
+        speaker->unk6 = 0;
+        speaker->unk2E = 1;
+        func_800EDC3C(speaker, 0, 0);
+        D_8009BCA7 = 0;
+        D_8009BCA6 = 0;
+        D_8009BCAA = 0;
+        D_800A539C = 1;
+        D_800A539D = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F6600", func_800F81D8);
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F6600", func_800F8480);
+extern Obj *D_8009E670;
+
+/* Probably: scripted scene with the speaker D_8009E670, by step unk6:
+   0, 1 = turn the speaker toward the player (3 when the player is low,
+   2 when left of it, else 0) and start the talk; 2 = spawn the helper
+   (kind 2/0x1F); 3 = when the helper reaches state 2, play cue 0x2B and
+   wait 200 updates (step 8); 9 = restore player control and finish. */
+void func_800F8480(Obj *obj) {
+    Obj *speaker = D_8009E670;
+    SPos pos;
+    Obj *helper;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        if (D_800A53AE < 0xC6) {
+            if (D_800A53D8[1] < speaker->unk40->h.i) {
+                speaker->unk2E = 2;
+            } else {
+                speaker->unk2E = 0;
+            }
+        } else {
+            speaker->unk2E = 3;
+        }
+        func_800EDC3C(speaker, 8, 0);
+        speaker->unk5 = 2;
+        speaker->unk6 = 0;
+        D_800A539D = 4;
+        D_800A539E = 0;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        obj->unk6++;
+        break;
+    case 2:
+        pos = *(SPos *)&speaker->x;
+        speaker->unk90 = func_800307AC(2, 0x1F, &pos);
+        obj->unk6++;
+        /* fall through */
+    case 3:
+        helper = speaker->unk90;
+        if (helper->unk4 == 2) {
+            helper->unk4 = 3;
+            func_8001E31C(0x2B, 0);
+            speaker->unk2E = 3;
+            func_800EDC3C(speaker, 0, 0);
+            obj->unk8 = 200;
+            obj->unk6 = 8;
+        }
+        break;
+    case 8:
+        if (--obj->unk8 <= 0) {
+            obj->unk6 = 9;
+        }
+        break;
+    case 9:
+        speaker->unk68 = 0;
+        speaker->unk6A = 0;
+        speaker->unk5 = 0;
+        speaker->unk6 = 0;
+        D_8009BCA7 = 0;
+        D_8009BCA6 = 0;
+        D_8009BCAA = 0;
+        D_800A539C = 1;
+        D_800A539D = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F6600", func_800F869C);
 
