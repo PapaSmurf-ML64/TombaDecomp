@@ -18,7 +18,6 @@ remains separate. Run `python3 tools/sync_overlay_src.py dspsub2` to refresh.
 ## Functions
 | func | status | notes |
 |---|---|---|
-| func_800E9438 | asm | Return the menu result to the post-title task. |
 | func_800E9EF8 | asm | Run the menu display update from the post-title task. |
 | func_800E7594 | matched | Poll card status and load the selected card when needed. |
 | func_800E7714 | matched | Scan card files and assign unused save numbers. |
@@ -28,6 +27,9 @@ remains separate. Run `python3 tools/sync_overlay_src.py dspsub2` to refresh.
 | func_800E7D74 | matched | clear hw events |
 | func_800E7DCC | matched | Clear the four software events. |
 | func_800E7E24 | matched | Close hardware and software events inside a critical section. |
+| func_800E8C84 | matched | Confirm formatting, retry the operation and display its result. |
+| func_800E8EB8 | matched | Poll the card slots and dispatch the file list or formatting prompt. |
+| func_800E9438 | matched | Apply directional repeat and return the save or load menu result. |
 | func_800E954C | asm | Build the save block. Title digit and icon copy registers differ. |
 | func_800E9C54 | matched | write XOR checksum |
 | func_800E9C94 | matched | verify XOR checksum |
@@ -68,6 +70,22 @@ From the source comments; not yet described in the sections above.
 |---|---|
 | `func_800E7CF0` | Waits for one of the four card events; returns 0 = done, 1 = error, 2 = timeout, 3 = new card (probably). |
 | `func_800EA448` | Probably a yes/no prompt: draws the two option labels (if enabled), the cursor on option `sel` (1 or 2) and the window frame. |
+
+## Card selection and formatting
+
+`func_800E9438` initializes the selection state on entry and repeats a
+held direction after 32 updates, then every four updates. It assigns
+a return value only in states 0 and 1 with mode 4 (save) or 5 (load).
+
+`func_800E8EB8` checks both slots after four updates and every 30
+updates thereafter. It checks a selected card every 90 updates.
+A change from the last poll resets the prompt. Only save mode offers
+to format an unformatted card.
+
+`func_800E8C84` starts with the cancel option selected. After confirmation
+it waits four updates, then attempts formatting up to three times.
+Acknowledging a successful format clears the cached card status and
+makes the menu poll again on the next update.
 
 ## Save block construction
 
