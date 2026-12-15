@@ -577,7 +577,7 @@ s32 func_800E9438(void) {
     return result;
 }
 
-/* NONMATCHING: title digits and icon copy registers, 121/450 words differ. */
+/* NONMATCHING: 111/450 words differ, all register choice: save-block pointer vs slot (s0/s1, fixable by binding), glyph loop temporaries and the mfhi temporaries. */
 INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800E954C);
 
 /* Stores the XOR checksum of the first n-1 bytes in the last byte. */
