@@ -7,6 +7,7 @@
 | [MATCHING.md](MATCHING.md) | matching functions: the gate, tools, the loop, techniques, when to stop, the report |
 | [STYLE.md](STYLE.md) | writing C in `src/` |
 | [INTEGRATION.md](INTEGRATION.md) | coordinating: verifying and committing, merging branches, re-running splat, pushing |
+| [WORKERS.md](WORKERS.md) | running local worker subagents in worktrees, the brief template, landing their commits |
 | `files/<source>.md` | working on a module: what it does, its structs, each function's status |
 | `audit/` | dated audit findings |
 

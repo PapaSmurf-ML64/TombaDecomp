@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Build queue: run full builds one at a time across every checkout and
+# worktree of this repository, so parallel workers don't overload the box.
+#
+# Usage: tools/mk [TARGET...]      default: all overlays (the full gate)
+#
+# Targets run in order, each as `make -j8 TARGET`, all under one lock
+# shared through the repository's common git dir. It stops at the first
+# target that fails and exits with its status. Per-function checks
+# (tools/cctest.py) need no lock.
+set -uo pipefail
+cd "$(git rev-parse --show-toplevel)"
+LOCK=$(git rev-parse --path-format=absolute --git-common-dir)/tomba-build.lock
+(($#)) || set -- all overlays
+exec 9>"$LOCK"
+if ! flock -n 9; then
+    echo "mk: waiting for another checkout's build..." >&2
+    flock 9
+fi
+for t in "$@"; do
+    make -j8 "$t" || exit $?
+done

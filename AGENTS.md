@@ -62,7 +62,7 @@ One agent owns a source file at a time. `src/overlays/x00/x00_common.c` is compi
 
 ### Agent program notes
 
-* **No helpers.** Don't start subagents or parallel workers unless the coordinator asks for them.
+* **No helpers.** Don't start subagents or parallel workers unless the coordinator asks for them. A coordinator running local workers follows [docs/WORKERS.md](docs/WORKERS.md).
 * **Long commands.** A full `make overlays` can take minutes; give it a long timeout rather than starting it twice.
 * **Shared checkout.** Several agents can work in `~/TombaDecomp` at once. Build only what you need, don't run `make clean`, and never run splat or `make split` unless your assignment says so (it rewrites `asm/` for everyone).
 
