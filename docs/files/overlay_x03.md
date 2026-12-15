@@ -15,6 +15,12 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 | `func_80127098` | Advance the timed animation sequence and update the player's action. |
 | `func_801273B0` | Launch a spinning sprite, then accelerate it downward. |
 |---|---|
+| `func_8011A674` | Pull the player toward the object with increasing speed until within 16 units. |
+| `func_8011A7B0` | Check the player state, depth, approach angle and distance. |
+| `func_8011A8D8` | Turn toward the selected angle in steps of at most two. |
+| `func_8011AA44` | Oscillate while waiting for the player to come within range. |
+| `func_8011ABC0` | Track the player and start the pull on contact. |
+| `func_8011AD84` | Pull the player in, then move forward and reverse to the saved position. |
 | `func_80130900` | Spawn at most two children in the player range selected by subtype. |
 | `func_80131564` | Alternate dialogue between actors and move them offscreen in turn. |
 | `func_8012EFFC` | Advance a conversation according to progress and the item trigger. |
