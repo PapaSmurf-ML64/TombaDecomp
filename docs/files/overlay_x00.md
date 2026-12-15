@@ -6,6 +6,9 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80135728` | Coordinate player movement, dialogue and animation changes with the linked actor. |
+| `func_80136024` | Select the type-0x14 dialogue from progress flags and wait between messages. |
+| `func_80136AFC` | Update the type-0x15 event and choose the dialogue and actor animations. |
 | `func_8012E0A4` | Initialize three linked parts and dispatch motion based on proximity and contact. |
 | `func_8012E738` | Stretch and rotate the jumping sprite, bouncing again when the player is close. |
 | `func_8012EEF4` | Reduce the swing speed at each reversal. |
