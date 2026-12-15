@@ -83,7 +83,10 @@ fi
 for f in "${changed[@]}"; do
     case "$f" in *.c|*.h) ;; *) continue ;; esac
     [ -e "$f" ] || continue
-    if grep -nE '__asm__|\basm[[:space:]]*\(|\basm[[:space:]]+(volatile|goto)|GLOBAL_ASM|\.include|#[[:space:]]*include[[:space:]]*"[^"]*\.(s|inc|S)"|#[[:space:]]*(define|undef)[[:space:]]+INCLUDE_(ASM|RODATA)|\.(word|byte|half|incbin)[[:space:]]' "$f"; then
+    # GCC register bindings (`register s32 x asm("s6");`, or `__asm__`) are C, not inline
+    # assembly: matched code uses them, so those lines are exempt.
+    if sed -E 's/\bregister\b[^;]*\b(asm|__asm__)[[:space:]]*\("\$?[a-z0-9]+"\)//g' "$f" \
+        | grep -nE '__asm__|\basm[[:space:]]*\(|\basm[[:space:]]+(volatile|goto)|GLOBAL_ASM|\.include|#[[:space:]]*include[[:space:]]*"[^"]*\.(s|inc|S)"|#[[:space:]]*(define|undef)[[:space:]]+INCLUDE_(ASM|RODATA)|\.(word|byte|half|incbin)[[:space:]]'; then
         fail "$f contains inline assembly or an asm-inclusion trick"
     fi
 done
