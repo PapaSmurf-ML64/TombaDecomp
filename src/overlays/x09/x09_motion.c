@@ -39,7 +39,81 @@ void func_80125410(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_80125504);
+extern void *D_8012E22C, *D_8012E230;
+extern u8 D_80077220[];
+
+/* Hop up or down toward the parent's height, then walk along the floor for a while. */
+void func_80125504(Obj *obj) {
+    s16 facing;
+    s16 offset;
+    u8 flags;
+    u16 dir;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk6++;
+        *(s16 *)&obj->unkAC = 0;
+        obj->unk24 = D_8012E230;
+        func_800229FC(obj);
+        if ((*(Obj **)((u8 *)obj + 0xA8))->y.h.i > obj->y.h.i) {
+            obj->unk74 = 0;
+        } else {
+            obj->unk74 = 1;
+        }
+        obj->unk82 = 0x200;
+        obj->unk7E = -8;
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk74 == 0) {
+            obj->y.w -= obj->unk82 << 8;
+        } else {
+            obj->y.w += obj->unk82 << 8;
+        }
+        func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 0x30);
+        obj->unk82 += obj->unk7E;
+        if (obj->unk82 <= 0) {
+            /* Keep the timer store first. */
+            *(volatile s16 *)&obj->unk20 = 24;
+            *(s16 *)&obj->unkAC = 0;
+            obj->unk24 = D_8012E22C;
+            func_800229FC(obj);
+            obj->unk28 = D_80077220;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        func_80022618(obj, obj->unk2E);
+        if (obj->unk74 == 0) {
+            obj->y.w -= obj->unk82 << 8;
+        } else {
+            obj->y.w += obj->unk82 << 8;
+        }
+        if (obj->unk82 >= -0x200) {
+            obj->unk82 += obj->unk7E;
+        }
+        flags = obj->unk9D;
+        dir = obj->unk2E;
+        if (!(flags & 2) || dir != (flags & 1)) {
+            facing = dir;
+            offset = 16;
+            if (facing) {
+                offset = -16;
+            }
+            func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 0x30, facing);
+        }
+        func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 0x30);
+        if (--obj->unk20 == -1) {
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_801257A8);
 
@@ -90,7 +164,6 @@ INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_80126B64);
 
 extern u8 D_8009C496, D_8009C3E6, D_8009C3EB;
 extern u16 D_8009C418;
-extern void *D_8012E22C;
 
 /* Spawn available pickups or initialize the linked sprite for this event. */
 void func_801274C8(Obj *obj) {
