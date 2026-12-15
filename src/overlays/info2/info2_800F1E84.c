@@ -51,7 +51,6 @@ extern u8 D_1F8001A5, D_800A5401;
 extern s16 *D_800A53BC;
 extern s16 D_800FDBDC[][4];
 extern Obj **D_1F80021C;
-extern s16 D_1F800246;
 extern s16 D_800FDCF4[][4], D_800FDD44[];
 extern void *D_80106448[];
 extern SAnimSet32 D_80106458[];
@@ -225,9 +224,134 @@ static inline void initCharacterDE04(Obj *obj) {
  * The text boundary is provisional: the file starts after func_800F1994, at or
  * before func_800F1E84. */
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F1E84", func_800F1E84);
+extern u8 D_8009C2C8;
+extern u8 D_800FDF24[][4];
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F1E84", func_800F2058);
+/* Event 8 repeats the helper selection in func_800F1DC4. */
+static inline s16 spawnProgressHelper(Obj *obj) {
+    SPos pos = *(SPos *)&obj->x;
+
+    if (D_8009C14A) {
+        obj->unk90 = func_800307AC(2, 2, &pos);
+        return 1;
+    }
+    if (!D_8009C149) {
+        obj->unk90 = func_800307AC(2, 0, &pos);
+        return 1;
+    }
+    D_8009C312++;
+    return 0;
+}
+
+/* Select the event helper or set the progress flag for events 9 and 10. */
+s16 func_800F1E84(Obj *obj) {
+    SPos pos;
+    s16 count;
+
+    pos = *(SPos *)&obj->x;
+    count = 0;
+    *(s16 *)((u8 *)obj + 0xAC) = 0;
+    switch (obj->unkBA) {
+    case 8:
+        count = spawnProgressHelper(obj);
+        break;
+    case 9:
+    case 10: {
+        u8 *flag = &D_8009C30F;
+
+        if (!*flag) {
+            *flag = 1;
+        }
+        break;
+    }
+    case 12:
+        /* This scalar store precedes the progress flag read. */
+        *(Obj **)((u8 *)obj + 0x90) = func_800307AC(2, 21, &pos);
+        if (!D_8009C173) {
+            obj->unk6 = 2;
+            *(s16 *)((u8 *)obj + 0xAC) = 103;
+        }
+        count++;
+        break;
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 13:
+    case 14:
+        obj->unk90 = func_800307AC(3, D_800FDF24[obj->unkC][D_8009C2C8], &pos);
+        count++;
+        break;
+    case 15:
+        obj->unk90 = func_800307AC(2, 21, &pos);
+        count++;
+        break;
+    }
+    return count;
+}
+
+/* Face the player, wait for the helper to finish and restore the saved direction. */
+void func_800F2058(Obj *obj) {
+    switch (obj->unk6) {
+    case 0: {
+        u16 *flags = &D_800A53C6;
+
+        D_800A5398.unk4 = 1;
+        D_800A5398.unk5 = 2;
+        D_800A5398.unk6 = 0;
+        D_800A5398.unkAC = 3;
+        *flags |= 8;
+        obj->unkB0 = obj->unk2E;
+        obj->unk2E = obj->unk69 - 1;
+        obj->unk24 = D_800FDEFC[obj->unk3].anims[obj->unk2E + 8];
+        func_80022A24(obj, 0);
+        obj->unk68 = 2;
+        obj->unk6++;
+        if (!func_800F1E84(obj)) {
+            obj->unk4 = 1;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            goto finish;
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        if (--obj->unk20 <= 0) {
+        finish:
+            D_8009BCAA = 0;
+            D_800A5444 = 0;
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            obj->unk68 = 0;
+            obj->unk6A = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            /* Reload the restored direction when selecting the animation. */
+            *(volatile u16 *)&obj->unk2E = *(u16 *)((u8 *)obj + 0xB0);
+            obj->unk24 = D_800FDEFC[obj->unk3].anims[obj->unk2E];
+            func_80022A24(obj, 0);
+        }
+        break;
+    }
+}
 
 /* Move vertically and reverse direction on leaving the movement bounds. */
 void func_800F228C(Obj *obj) {

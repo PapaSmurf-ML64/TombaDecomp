@@ -209,6 +209,8 @@ From the source comments; not yet described in the sections above.
 | `func_800F198C` | Return immediately. |
 | `func_800F1B50` | Object init from box/type table D_800FDEB8: collision box, attributes and animation (by unkB4); brightness 0x7F. |
 | `func_800F1DC4` | Probably spawns a helper object at this object's position (kind 2/2 if C14A is set, kind 2/0 unless C149 is set, in which case it only bumps C312 and returns 0). Stores the spawned object as the parent link. |
+| `func_800F1E84` | Select the event helper or set the progress flag for events 9 and 10. |
+| `func_800F2058` | Face the player and restore the saved direction after the helper finishes. |
 | `func_800F2C28` | Object init from box/type table D_800FDEF4; animation by unk2E, started at frame 0. |
 | `func_800F2EA0` | Spawns the helper object; its kind depends on progress flags C16D-C16F. |
 | `func_800F3D2C` | Return immediately. |
