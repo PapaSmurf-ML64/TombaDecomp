@@ -6,6 +6,9 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_801175D4` | Advance seven independent palette sequences every eight ticks. |
+| `func_801178B8` | Animate six digits and the trailing display element, then release the slot. |
+| `func_80117C4C` | Set up visible score digits in a free display slot. |
 | `func_80129BE0` | Start the progress event and prepare the transition to stage 10. |
 | `func_8011D4F4` | Run animation 0x42 for two timed phases, then restore rotation from the table. |
 | `func_8011F788` | Advance the frame or follow a frame pointer, reload collision bounds, and report flagged transitions. |
