@@ -6,6 +6,13 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_8012E0A4` | Initialize three linked parts and dispatch motion based on proximity and contact. |
+| `func_8012E738` | Stretch and rotate the jumping sprite, bouncing again when the player is close. |
+| `func_8012EEF4` | Reduce the swing speed at each reversal. |
+| `func_8012F250` | Move the object and player through a shared swing before lowering the object. |
+| `func_80130D14` | Dive toward the player, carry them after contact and release them before rising. |
+| `func_801314B8` | Dispatch flight and hit reactions and alternate VRAM slots on frame changes. |
+| `func_80131BF8` | Initialize the four-vertex sprite and restore its shape after contact. |
 | `func_80120054` | Initialize the linked parts and apply the parent's matrix and subtype rotations. |
 | `func_8011F7E4` | Blend three model pairs with a final overshoot, then restore the first model. |
 | `func_8011FBE0` | Guide the player into position and update the linked parts' phases. |
