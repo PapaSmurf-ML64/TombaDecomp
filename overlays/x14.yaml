@@ -51,7 +51,7 @@ segments:
     subsegments:
       - [0x2DE70, .rodata, x14]
       - [0x2DEDC, rodata, x14_offsets]
-      - [0x2DF04, .rodata, x14_spawn]
+      - [0x2DEEC, .rodata, x14_spawn]
       - [0x2DF58, rodata, x14_positions]
       - [0x2DF74, .rodata, x14_path]
       - [0x2DF90, .rodata, x14_event]
@@ -66,7 +66,7 @@ segments:
       - [0x2E14C, .rodata, x14_801212D4]
       - [0x2E170, .rodata, x14_80121DF0]
       - [0x2E19C, c, x14]
-      - [0x2FD5C, c, x14_spawn]
+      - [0x2FA70, c, x14_spawn]
       - [0x30728, c, x14_path]
       - [0x3166C, c, x14_event]
       - [0x3787C, c, x14_8011EC04]

@@ -1,5 +1,42 @@
 #include "common.h"
 
+INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_spawn", func_80116DF8);
+
+/* Spawn two groups of twelve effects at staggered angles. */
+void func_80116FA0(s16 subtype, s16 x, s16 y, s16 z) {
+    Obj *child;
+    s32 i;
+    s32 delay;
+
+    for (i = 0; i < 24; i++) {
+        child = func_800183E4();
+        if (child) {
+            child->unk0 = 1;
+            child->unk2 = 0x61;
+            child->unk3 = subtype;
+            child->unkC = i;
+            child->unkA = 21;
+            child->unk40->h.i = x;
+            child->unk30 = x;
+            child->y.h.i = y;
+            child->unk34 = y;
+            child->unk44->h.i = z;
+            child->unk38 = z;
+            if (i < 12) {
+                child->unk2E = (i * 30) & 0xFF;
+            } else {
+                child->unk2E = ((i - 12) * 30 + 15) & 0xFF;
+            }
+            child->unk84 = 0;
+            child->unk88 = 0;
+            child->unk8C = (u8)child->unk2E << 4;
+            /* The signed local preserves the arithmetic shift. */
+            delay = func_80022570() & 31;
+            child->unk20 = (delay >> 1) + 1;
+        }
+    }
+}
+
 /* Extend the four vertices three times, rotating between cycles. */
 void func_801170E4(Obj *obj) {
     GteSVec *a = (GteSVec *)&obj->unkB4;

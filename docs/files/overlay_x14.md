@@ -10,9 +10,9 @@ compiler can align its first table without inserting padding between
 tables. The offsets and position data stay in separate read-only sections.
 Refresh with `python3 tools/sync_overlay_src.py x14`.
 
-The five-entry switch table for `func_80116DF8` is still in the
-`x14_offsets` section at `func_80115274`. Move the table into the
-handler's object before replacing its stub.
+The spawn module starts at `func_80116DF8`. Its five-entry switch
+table shares the start of the module's read-only section with the label
+`func_80115274`. The preceding height offsets stay in `x14_offsets`.
 
 ## Matched functions
 
