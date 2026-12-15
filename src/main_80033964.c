@@ -567,7 +567,6 @@ void func_80038748(Obj *obj) {
     obj->unk6 = 0;
 }
 
-extern u8 D_800A5436;
 extern s16 func_80045310(Obj *, s32, s32);
 
 /* Handle landing and start the next phase if the reach check fails. */

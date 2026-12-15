@@ -541,7 +541,6 @@ extern s16 D_80077728[];
 extern u8 D_80077758[];
 s32 StGetNext(u32 **data, MovieFrameHeader **header);
 s32 CdMix(void *mix);
-s32 func_80020AF0(s32 i);
 s32 DecDCTvlc(void *data, void *dest);
 void StFreeRing(void *data);
 

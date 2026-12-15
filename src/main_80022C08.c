@@ -20,11 +20,54 @@ extern s32 D_8009BCFC[][8];
 extern s16 D_800B0778;
 extern void func_8002907C(u8 *);
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80022C08);
+/* Mark an object visible and run the handler selected by its low seven bits. */
+static inline void dispatchVisibleObject(Obj *obj)
+{
+    obj->unk1 = 1;
+    switch (obj->unk1C & 0x7F) {
+    case 1: func_80018BC8(obj); break;
+    case 2: func_80018C04(obj); break;
+    case 3: func_80018C40(obj); break;
+    case 4: func_80018C8C(obj); break;
+    case 5: func_80018D04(obj); break;
+    case 7: func_80018D40(obj); break;
+    case 8: func_80018CC8(obj); break;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80022D3C);
+/* Dispatch an active object inside the camera window with the given margin. */
+s32 func_80022C08(Obj *obj, s32 margin)
+{
+    if (!obj->unk0) return 0;
+    obj->unk1 = 0;
+    if ((u16)(obj->unk40->h.i - D_1F800176 + margin) > 320 + (s16)margin * 2) return 0;
+    if ((u16)(D_1F800186 - obj->y.h.i + margin) > 240 + (s16)margin * 2) return 0;
+    dispatchVisibleObject(obj);
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80022E44);
+/* Dispatch an active object inside the horizontal camera bounds with the given margin. */
+s32 func_80022D3C(Obj *obj, s32 margin)
+{
+    if (!obj->unk0) return 0;
+    obj->unk1 = 0;
+    if ((u16)(obj->unk40->h.i - D_1F800176 + margin) > 320 + (s16)margin * 2) return 0;
+    dispatchVisibleObject(obj);
+    return 1;
+}
+
+/* Dispatch an active object within 64 pixels of the camera window. */
+s32 func_80022E44(void *p)
+{
+    Obj *obj = p;
+
+    if (!obj->unk0) return 0;
+    obj->unk1 = 0;
+    if ((u16)(obj->unk40->h.i - D_1F800176 + 64) >= 449) return 0;
+    if ((u16)(D_1F800186 - obj->y.h.i + 64) >= 369) return 0;
+    dispatchVisibleObject(obj);
+    return 1;
+}
 
 /* Test whether the active object lies within the camera window. */
 s32 func_80022F6C(Obj *obj) {
@@ -941,7 +984,6 @@ void func_8002A240(u8 *o) {
 /* Copy the high halfword of the player coordinate into the object position buffer. */
 void func_8002A31C(u8 *a) { (*(Unk53DC **)(a + 0x38))->unk2 = ((Unk53DC *)D_800A53DC)->unk2; }
 
-extern u8 D_8009BCA1;
 
 /* Clamp the tracked position and limit horizontal overshoot to 150 pixels. */
 void func_8002A334(Obj *obj)

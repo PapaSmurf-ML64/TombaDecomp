@@ -103,6 +103,8 @@ extern u8 D_1F8001CC, D_1F8001CE, D_1F8001D0, D_1F8001D1;
 extern volatile u16 D_1F8001E8;
 extern u16 D_1F8001EE, D_1F8001F0;
 extern s32 D_1F80029C;
+extern u8 D_8009BCA1;
+extern u8 D_800A5436;
 extern u8 D_8009C260;
 extern u8 D_8009C360;
 extern u8 D_8009C61A;
