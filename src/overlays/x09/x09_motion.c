@@ -1778,7 +1778,228 @@ void func_80128EB8(Obj *obj) {
 /* NONMATCHING notes: spawn-list loop like x17 func_80117FBC; the original keeps the parent in s5 and the address of D_8009C134 (also read at -2) in s4, hoisted after the constants 3 and 0xFF, and the C tried either fails to hoist it or hoists it first; best is 132/152 words off. */
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_80128FE0);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_80129240);
+extern u8 D_8009C1BB, D_8009C1BC;
+
+/* Cutscene: freeze the player, spawn effects (func_800307AC) and play the first slot's animations by story flags, then release the player. */
+void func_80129240(Obj *obj) {
+    Obj *first = D_8009E640[0];
+    SPos pos;
+    u8 state;
+
+    switch (obj->unk6) {
+    case 0:
+        if (D_8009C1BC == 0xFF) {
+            obj->unk4 = 3;
+        }
+        obj->unk6++;
+        break;
+    case 1:
+        if (first->unk68 == 0) {
+            break;
+        }
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        D_800A5398.unk4 = 5;
+        D_800A5398.unk5 = 100;
+        D_800A5398.unk6 = 0;
+        func_800EDDDC(&D_800A5398, 0, 0);
+        obj->unk6++;
+        if (D_8009C1BB == 1 && D_8009C619 == 1) {
+            func_8001FFE8(0x20);
+            func_800EDDDC(&D_800A5398, 0x28, 0);
+            obj->unk8 = 120;
+            obj->unk6 = 4;
+        }
+        if (D_8009C1BB == 0xFF) {
+            obj->unk6 = 6;
+            if (D_8009C1BC == 1 && D_8009C619 == 2) {
+                func_80020058(0x25, 0x28);
+                func_800EDDDC(&D_800A5398, 0x29, 0);
+                obj->unk8 = 120;
+                obj->unk6 = 8;
+            }
+        }
+        break;
+    case 2:
+        pos = *(SPos *)&first->x;
+        first->unk90 = func_800307AC(2, 0, &pos);
+        func_80127E40(first, 0x20, 0);
+        func_800EDDDC(&D_800A5398, 0, 0);
+        obj->unk6++;
+        break;
+    case 3:
+        if (first->unk90->unk4 != 2) {
+            break;
+        }
+        first->unk90->unk4 = 3;
+        /* Volatile keeps this store ahead of the flag test. */
+        *(volatile s16 *)&obj->unk8 = 1;
+        if (D_8009C1BB == 0) {
+            obj->unk8 = 250;
+            func_8001E220(0xAF, 0, 0);
+        }
+        obj->unk6 = 20;
+        if (D_8009C619 == 1) {
+            func_8001FFE8(0x20);
+            func_800EDDDC(&D_800A5398, 0x28, 0);
+            obj->unk8 = 200;
+            obj->unk6 = 18;
+        }
+        func_80127E40(first, 0x14, 0);
+        break;
+    case 4:
+        if (--obj->unk8 > 0) {
+            break;
+        }
+        func_800EDDDC(&D_800A5398, 0, 0);
+        pos = *(SPos *)&first->x;
+        first->unk90 = func_800307AC(2, 1, &pos);
+        func_80127E40(first, 0x20, 0);
+        obj->unk6++;
+        break;
+    case 5:
+        if (first->unk90->unk4 != 2) {
+            break;
+        }
+        first->unk90->unk4 = 3;
+        func_8001E31C(0xAF, 0);
+        obj->unk8 = 300;
+        obj->unk6 = 20;
+        func_80127E40(first, 0x14, 0);
+        break;
+    case 6:
+        pos = *(SPos *)&first->x;
+        first->unk90 = func_800307AC(2, 2, &pos);
+        func_80127E40(first, 0x20, 0);
+        obj->unk6++;
+        break;
+    case 7:
+        state = first->unk90->unk4;
+        if (state != 2) {
+            break;
+        }
+        first->unk90->unk4 = 3;
+        *(volatile s16 *)&obj->unk8 = 1;
+        if (D_8009C1BC == 0) {
+            obj->unk8 = 250;
+            func_8001E220(0xB0, 0, 0);
+        }
+        obj->unk6 = 20;
+        if (D_8009C619 == state) {
+            func_80020058(0x25, 0x28);
+            func_800EDDDC(&D_800A5398, 0x29, 0);
+            obj->unk8 = 200;
+            obj->unk6 = 19;
+        }
+        func_80127E40(first, 0x14, 0);
+        break;
+    case 8:
+        if (--obj->unk8 > 0) {
+            break;
+        }
+        func_800EDDDC(&D_800A5398, 0, 0);
+        pos = *(SPos *)&first->x;
+        first->unk90 = func_800307AC(2, 3, &pos);
+        obj->unk6++;
+        func_80127E40(first, 0x20, 0);
+        break;
+    case 9:
+        if (first->unk90->unk4 != 2) {
+            break;
+        }
+        first->unk90->unk4 = 3;
+        func_8001E31C(0xB0, 0);
+        obj->unk8 = 120;
+        obj->unk6++;
+        func_80127E40(first, 0x14, 0);
+        break;
+    case 10:
+        if (--obj->unk8 > 0) {
+            break;
+        }
+        first->unk0 = 2;
+        first->unk5 = 1;
+        first->unk6 = 0;
+        obj->unk8 = 80;
+        obj->unk6++;
+        break;
+    case 11:
+        if (--obj->unk8 > 0) {
+            break;
+        }
+        pos = *(SPos *)&first->x;
+        first->unk90 = func_800307AC(2, 4, &pos);
+        first->unk2E = 0;
+        first->unk5 = 0;
+        first->unk6 = 0;
+        func_80127E40(first, 0x20, 0);
+        obj->unk6++;
+        break;
+    case 12:
+        if (first->unk90->unk4 != 2) {
+            break;
+        }
+        first->unk90->unk4 = 3;
+        obj->unk8 = 200;
+        first->unk5 = 1;
+        first->unk6 = 0;
+        obj->unk6++;
+        break;
+    case 13:
+        if (--obj->unk8 > 0) {
+            break;
+        }
+        obj->unk8 = 1;
+        obj->unk6 = 20;
+        break;
+    case 18:
+        if (--obj->unk8 > 0) {
+            break;
+        }
+        func_800EDDDC(&D_800A5398, 0, 0);
+        obj->unk8 = 100;
+        obj->unk6 = 4;
+        break;
+    case 19:
+        if (--obj->unk8 > 0) {
+            break;
+        }
+        func_800EDDDC(&D_800A5398, 0, 0);
+        obj->unk8 = 100;
+        obj->unk6 = 8;
+        break;
+    case 20:
+        if (--obj->unk8 > 0) {
+            break;
+        }
+        D_8009BCA7 = 0;
+        D_8009BCAA = 0;
+        D_8009BCA6 = 0;
+        D_800A544A = 0;
+        D_800A5398.unk4 = 1;
+        D_800A5398.unk5 = 0;
+        D_800A5398.unk6 = 0;
+        first->unk68 = 0;
+        obj->unk4 = 1;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    case 21:
+        D_800A53C6 = first->unk40->h.i < D_800A53D8[1];
+        if (first->unk1 == 0) {
+            D_800A5398.unk4 = 1;
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_8009BCA6 = 0;
+            D_800A544A = 0;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            first->unk4 = 3;
+            obj->unk4 = 3;
+        }
+        break;
+    }
+}
 
 void func_80129240(Obj *obj);
 
