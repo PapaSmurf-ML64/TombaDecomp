@@ -125,6 +125,12 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_8011FFAC` | Set the contact side, link an object or start its reaction. | 1/179 words differ in the mode 2 comparison |
 | `func_80120D9C` | Place the object at its saved offset and change animation after rising 48 pixels. | matched |
 | `func_8011E194` | Spin while falling, play the impact animation and mark the slot as used. | matched |
+| `func_8011B328` | Spawn a row of six event parts and release them when the trigger clears. | matched |
+| `func_80121410` | Choose a type and start its animation, periodic sound and timed action. | matched |
+| `func_80121900` | Jump forward and choose a new action after landing. | matched |
+| `func_8012224C` | Walk, pause after turning and switch actions on a timer. | matched |
+| `func_80123C18` | Pass the selected type to linked objects, then reset or remove the object. | matched |
+| `func_80124148` | Fly toward a point above the nearer screen edge and check for contact. | matched |
 
 All other functions remain in assembly.
 
