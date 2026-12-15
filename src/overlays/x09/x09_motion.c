@@ -85,7 +85,178 @@ void func_801244B0(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_8012477C);
+extern void *D_8012E240;
+
+/* Probe the wall ahead unless the contact flags already report the facing side. */
+static inline void x09_Probe(Obj *obj) {
+    u8 flags = obj->unk9D;
+    u16 dir = obj->unk2E;
+    s16 facing;
+    s16 offset;
+
+    if (!(flags & 2) || dir != (flags & 1)) {
+        facing = dir;
+        offset = 16;
+        if (facing) {
+            offset = -16;
+        }
+        func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 0x30, facing);
+    }
+}
+
+/* As x09_Probe, but report contact (flags or probe). */
+static inline s32 x09_ProbeHit(Obj *obj) {
+    u8 flags = obj->unk9D;
+    u16 dir = obj->unk2E;
+    s16 facing;
+    s16 offset;
+
+    if ((flags & 2) && dir == (flags & 1)) {
+        return 1;
+    }
+    facing = dir;
+    offset = 16;
+    if (facing) {
+        offset = -16;
+    }
+    return (s16)func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 0x30, facing);
+}
+
+/* Read the carrier's signal (halfword at +4): -1 follow it; 1 or -2 by which side it is on and its facing; 0 otherwise. */
+static inline s32 x09_CarrierMode(Obj *obj) {
+    Obj *carrier = *(Obj **)obj->padA8;
+
+    if (*(u16 *)((u8 *)carrier + 4) == 0x102) {
+        return -1;
+    }
+    if (*(u16 *)((u8 *)carrier + 4) == 0x202) {
+        if ((s16)(carrier->unk40->h.i - obj->unk40->h.i) < 0) {
+            if (carrier->unk2E & 1) {
+            away:
+                return -2;
+            }
+            return 1;
+        }
+        if (!(carrier->unk2E & 1)) {
+            goto away;
+        }
+        return 1;
+    }
+    return 0;
+}
+
+/* Swim beside the carrier object at 0xA8; while it signals, follow its moves, else switch to mode 4 or back to mode 0. */
+void func_8012477C(Obj *obj) {
+    Obj *carrier;
+    s16 dyc;
+    s16 dyo;
+    s16 dxc;
+    s16 dxo;
+
+    switch (obj->unk6) {
+    case 0:
+        /* Volatile keeps these three stores first and in order. */
+        *(void *volatile *)&obj->unk28 = D_8007722C;
+        *(volatile s16 *)&obj->unk82 = 0x180;
+        *(volatile s16 *)&obj->unk7E = -24;
+        *(s16 *)&obj->unkAC = 0;
+        obj->unk6++;
+        obj->unk24 = D_8012E230;
+        func_800229FC(obj);
+        obj->unk30 = (*(Obj **)obj->padA8)->unk40->h.i;
+        obj->unk34 = (*(Obj **)obj->padA8)->y.h.i;
+        break;
+    case 1:
+        obj->unk6++;
+        obj->unk20 = 0;
+        if ((s16)(D_1F80016A - obj->unk40->h.i) >= 0) {
+            obj->unk2E = 1;
+        } else {
+            obj->unk2E = 0;
+        }
+    case 2:
+        func_80022A50(obj);
+        if (((u16)(obj->unk40->h.i - D_1F800176 - 0x30)) < 0x110) {
+            func_80022618(obj, obj->unk2E);
+            if (x09_ProbeHit(obj)) {
+                obj->unk2E = 1 - obj->unk2E;
+            }
+            obj->y.w += obj->unk82 << 8;
+            if (obj->unk82 > -0x180) {
+                obj->unk82 += obj->unk7E;
+            }
+            func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 0x30);
+        } else {
+            *(s16 *)&obj->unkAC = 4;
+            obj->unk6++;
+            obj->unk24 = D_8012E240;
+            func_800229FC(obj);
+            obj->unk28 = D_80077220;
+        }
+        break;
+    case 3:
+        func_80022618(obj, obj->unk2E);
+        obj->y.w += obj->unk82 << 8;
+        x09_Probe(obj);
+        func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 0x30);
+        if (func_80022A50(obj)) {
+            obj->unk6++;
+        }
+        break;
+    case 4:
+        *(s16 *)&obj->unkAC = 0;
+        obj->unk6++;
+        obj->unk24 = D_8012E22C;
+        func_800229FC(obj);
+        obj->unk82 = 0x100;
+        obj->unk88 = 0;
+        obj->unk2E = 1 - obj->unk2E;
+        func_8001FFE8(0x97);
+        break;
+    case 5:
+        func_80022A50(obj);
+        obj->y.w += (D_8007DB88[obj->unk88] * obj->unk82) >> 4;
+        func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 0x30);
+        obj->unk88 = (obj->unk88 + 2) & 0xFF;
+        break;
+    }
+
+    switch (x09_CarrierMode(obj)) {
+    case -2:
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    case -1:
+        carrier = *(Obj **)obj->padA8;
+        dyc = carrier->y.h.i - obj->unk34;
+        dyo = obj->y.h.i - carrier->y.h.i;
+        dxc = carrier->unk40->h.i - obj->unk30;
+        dxo = obj->unk40->h.i - carrier->unk40->h.i;
+        if (dxo > 0 && dxc > 0) {
+            obj->unk40->h.i += dxc >> 1;
+        } else if (dxo < 0 && dxc < 0) {
+            obj->unk40->h.i += dxc >> 1;
+        }
+        if (dyo >= -0x4F) {
+            obj->y.h.i -= dyc >> 1;
+        } else {
+            obj->y.h.i += dyc >> 1;
+        }
+        x09_Probe(obj);
+        func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 0x30);
+        obj->unk30 = (*(Obj **)obj->padA8)->unk40->h.i;
+        obj->unk34 = (*(Obj **)obj->padA8)->y.h.i;
+        break;
+    case 0:
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    case 1:
+        obj->unk5 = 4;
+        obj->unk6 = 0;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_80124D7C);
 
