@@ -13,6 +13,7 @@ Area overlay. Its own code is in `src/overlays/x14/x14.c`; the code shared by al
 | `func_80116210` | Initialize and animate the sprite at its parent-relative offset. |
 | `func_8011CC3C` | Check whether the point is inside the camera bounds. Proposed name: `x14_IsInCameraBounds`. |
 | `func_80115BF0` | Run the object update. |
+| `func_80115C50` | Upload a 16-color palette to one of four VRAM rows. |
 | `func_8011EB94` | Play the sound selected by the current area. Proposed name: `x14_PlayAreaSound`. |
 | `func_8011EBCC` | Play the sound selected by the current area using the second table. Proposed name: `x14_PlayAreaSound2`. |
 | `func_8011C334` | Run the hit reaction and clear the scratch counter on overlap. |
@@ -93,5 +94,6 @@ The second label in each pair falls inside the enclosing routine. Refresh existi
 | Routine | Words different | Detail |
 |---|---|---|
 | `func_801163EC` | 22/30 | GCC fills the delay slot after the allocation check. |
+| `func_80116778` | 20/26 | GCC fills the allocation delay slot for a void function. The only caller ignores the result, so the return type stays unresolved. |
 | `func_80118D9C` | 9/67 | Angle registers and the rotation load differ. |
 | `func_8011C47C` | 2/105 | The case 2 check uses a different register for the second object’s flags. |

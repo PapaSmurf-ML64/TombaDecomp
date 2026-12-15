@@ -26,7 +26,46 @@ void func_80115C10(u8 *obj) {
     func_8002ABC0(obj);
 }
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80115C50);
+extern u16 D_801249FC[][16];
+extern u16 D_80124A3C[][16];
+extern u16 D_80124A7C[][16];
+extern u16 D_80124ABC[][16];
+
+/* Upload one 16-color palette to the selected VRAM row. */
+void func_80115C50(s16 slot, s16 index) {
+    TileRect rect;
+
+    switch (slot) {
+    case 0:
+        rect.x = 304;
+        rect.y = 480;
+        rect.w = 16;
+        rect.h = 1;
+        LoadImage(&rect, D_801249FC[index]);
+        break;
+    case 1:
+        rect.x = 304;
+        rect.y = 481;
+        rect.w = 16;
+        rect.h = 1;
+        LoadImage(&rect, D_80124A3C[index]);
+        break;
+    case 2:
+        rect.x = 304;
+        rect.y = 482;
+        rect.w = 16;
+        rect.h = 1;
+        LoadImage(&rect, D_80124A7C[index]);
+        break;
+    case 3:
+        rect.x = 304;
+        rect.y = 486;
+        rect.w = 16;
+        rect.h = 1;
+        LoadImage(&rect, D_80124ABC[index]);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80115D60);
 
