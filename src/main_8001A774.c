@@ -1601,7 +1601,7 @@ void func_8002273C(Obj *a, s16 x, s16 y)
 }
 
 /* Set actor velocity (0x80/0x82) from angle/speed. */
-void func_800227A4(Obj *a, s16 x, s16 y)
+void func_800227A4(Obj *a, s32 x, s32 y)
 {
     s16 u = func_8002296C(x, y);
     s16 v = func_8002293C(x, y);

@@ -107,6 +107,7 @@ void func_80022A24(Obj *obj, s16 n);
 /* Animation step; nonzero when finished. Declared without a prototype:
    info2 calls it with no arguments (the object is still in a0). */
 s32 func_80022A50();
+void func_800227A4(Obj *, s32, s32);
 void func_80022874(Obj *obj);
 void func_8001872C(Obj *obj);
 void LoadImage(void *, void *);
