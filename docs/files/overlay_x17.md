@@ -18,6 +18,7 @@ Refresh existing generated files with `python3 tools/sync_overlay_src.py x17`.
 | Function | What it does |
 |---|---|
 | `func_80115C70` | Reserve a display slot and prepare six decimal digits. |
+| `func_80116068` | Select sprite settings for 14 subtypes and position the sprite relative to the camera. |
 | `func_80116520` | Select the object's animation and starting frame. |
 | `func_80116574` | Start an interaction on contact or process the pending event. |
 | `func_8011685C` | Run interaction 0x26 or 0x23 and restore the actor and player. |
@@ -45,6 +46,13 @@ Refresh existing generated files with `python3 tools/sync_overlay_src.py x17`.
 | `func_80118A9C` | Manage the object list through initialization, update and release. |
 
 All other local functions are still `INCLUDE_ASM`.
+
+## Sprite updates
+
+`func_80116068` saves the initial X and Y before selecting the animation.
+In area 5 it waits for `D_8009C159` to reach 0xFF. Subtypes 6 and 10
+then switch animation before normal playback begins on the next update.
+Other areas advance the animation immediately.
 
 ## Range check and task release
 
