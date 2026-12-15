@@ -43,6 +43,16 @@ void func_800EB804(void);
 void func_800EC588(void);
 void func_800ECEEC(void);
 
+/* Stage callbacks selected by func_800338A8. */
+void func_8011D65C(Obj *obj);
+void func_8011B0D4(Obj *obj);
+void func_800E80F0(Obj *obj);
+void func_80119BC4(Obj *obj);
+void func_8011AB14(Obj *obj);
+void func_80119E94(Obj *obj);
+void func_801178A8(Obj *obj);
+void func_80115D20(Obj *obj);
+
 u8 func_8001E118(s32, s32, s32);
 u8 func_8001E220(s32, s32, s32);
 s32 func_8001FFE8(s32);
