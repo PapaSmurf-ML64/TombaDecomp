@@ -12,8 +12,10 @@ The local code starts at `func_80115AB4`. The next routine starts at `func_80115
 | `func_80115C84` | Wait for both motion updates and the turn, then switch axes and restore the area. |
 | `func_80115E30` | Select transition 7 at the boundary or transition 8 on input. |
 | `func_80115F5C` | Select transition 0 at the boundary or transition 2 on input. |
+| `func_8011608C` | Select area exits, align turns and move the player between levels. |
 | `func_80117A70` | Build four view-plane corners relative to the camera. |
 | `func_80117C40` | Test depth and horizontal bounds against the two planes with a 45-unit margin. |
+| `func_80117F4C` | Append visible entries in camera order up to the 88-pointer limit. |
 | `func_80118464` | Draw models according to area and camera position and select their texture updates. |
 | `func_8011877C` | Alternate vertical texture offsets every ten ticks until the first horizontal shift. |
 | `func_80118998` | Scroll two groups of textured quads and undo the first group’s offset in state 2. |
