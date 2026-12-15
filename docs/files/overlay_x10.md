@@ -8,6 +8,7 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 
 | Function | What it does |
 |---|---|
+| `func_80129F68` | Dispatch four object variants, handle contact and restore the spawn after a delay. |
 | `func_80128AF8` | Jump in place and choose a new delay or return to walking after landing. |
 | `func_8012929C` | Choose a high or low jump after landing and check the target range after a low jump. |
 | `func_80127A84` | Jump toward the target, then bounce in place with periodic sounds. |

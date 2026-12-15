@@ -3,8 +3,9 @@
 
 extern void *D_80131694[];
 extern u8 D_8012E6F4[][4];
-/* Scalar views preserve the load order for animations 4 and 35. */
+/* Scalar views preserve the load order for animations 4, 5 and 35. */
 extern u8 D_8012E704, D_8012E705, D_8012E706, D_8012E707;
+extern u8 D_8012E708, D_8012E709, D_8012E70A, D_8012E70B;
 extern u8 D_8012E780, D_8012E781, D_8012E782, D_8012E783;
 
 /* This overlay stores a halfword animation index across Obj.unkAC and the following byte. */
@@ -403,8 +404,7 @@ static inline void moveToTarget(Obj *obj) {
     obj->unk44->w += obj->unk7C << 8;
 }
 
-static inline void playSelectedAnim(Obj *obj) {
-    s16 index = ((X10Anim *)obj)->index;
+static inline void restoreAnim(Obj *obj, s16 index) {
     u8 *bounds = D_8012E6F4[index];
 
     obj->unk6C = *bounds++;
@@ -414,6 +414,10 @@ static inline void playSelectedAnim(Obj *obj) {
     ((X10Anim *)obj)->index = index;
     obj->unk24 = D_80131694[index];
     func_800229FC(obj);
+}
+
+static inline void playSelectedAnim(Obj *obj) {
+    restoreAnim(obj, ((X10Anim *)obj)->index);
 }
 
 /* Jump toward the target, then bounce in place with periodic sounds. */
@@ -1069,7 +1073,331 @@ void func_80129E04(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8012668C", func_80129F68);
+extern u16 D_8012E7BC[];
+
+typedef struct {
+    u16 variant;
+    s16 x, y, z;
+    u16 type;
+} X10Spawn;
+
+static inline s32 nearView(Obj *obj) {
+    if ((u16)(obj->x.h.i - D_1F800176 + 224) > 768) {
+        return 0;
+    }
+    return (u16)(D_1F800186 - obj->y.h.i + 120) <= 480;
+}
+
+static inline void changeVariant(Obj *obj) {
+    Obj *child;
+    s16 index;
+
+    obj->unk68 = 0;
+    obj->unkB4 = 1;
+    child = func_800183E4();
+    if (child) {
+        child->unk0 = 2;
+        child->unk2 = 72;
+        child->unk2E = obj->unk7A;
+        if (obj->unk2E) {
+            child->x.h.i = obj->x.h.i - 13;
+        } else {
+            child->x.h.i = obj->x.h.i + 13;
+        }
+        child->y.h.i = obj->y.h.i - 2;
+        child->z.h.i = obj->z.h.i;
+    }
+    switch (((X10Anim *)obj)->index) {
+    case 11:
+        index = 15;
+        break;
+    case 12:
+        index = 16;
+        break;
+    case 19:
+        index = 29;
+        break;
+    case 0:
+    case 22:
+        index = 1;
+        break;
+    case 36:
+        index = 37;
+        break;
+    default:
+        index = -1;
+        break;
+    }
+    if (index >= 0) {
+        restoreAnim(obj, index);
+    }
+}
+
+/* Dispatch four object variants, handle contact and restore the spawn after a delay. */
+void func_80129F68(Obj *obj) {
+    X10Spawn *spawn = (X10Spawn *)((u8 *)obj + 0xB4);
+
+    switch (obj->unk4) {
+    case 0:
+        switch (obj->unk5) {
+        case 0:
+            obj->unk0 = 2;
+            obj->unk5++;
+            spawn->variant = 0;
+            spawn->x = obj->x.h.i;
+            spawn->y = obj->y.h.i;
+            spawn->z = obj->z.h.i;
+            spawn->type = obj->unk3;
+            /* Keep the initialization stores ahead of the model and animation loads.
+             * Scalar accesses preserve the order of the rotation and mode stores. */
+            do {
+                obj->unk98 = 3;
+                obj->unk6C = 10;
+                obj->unk6E = 20;
+                obj->unk70 = 32;
+                obj->unk72 = 58;
+                obj->unk9A = 0;
+                obj->unk68 = 0;
+                obj->unk9E = 0;
+                *(s32 *)((u8 *)obj + 0x8C) = 0;
+                obj->unkA7 = 0;
+                *(s16 *)((u8 *)obj + 0x1E) = 1;
+                obj->unkD = 0;
+            } while (0);
+            {
+                s32 model = D_1F8002D0;
+                void *anim = D_80131694[0];
+
+                obj->unk3C = model;
+                obj->unk24 = anim;
+            }
+            break;
+        case 1:
+            switch (obj->unk3) {
+            case 0:
+            case 1:
+            case 2:
+                switch (obj->unk6) {
+                case 0:
+                    if (!((D_1F8001F8 + D_1F800198) & 3) && nearView(obj)) {
+                        obj->unk6++;
+                    }
+                    break;
+                case 1:
+                    obj->unk5 = 0;
+                    obj->unk6 = 0;
+                    obj->unk24 = NULL;
+                    obj->unkB4 = 0;
+                    obj->unk98 = 3;
+                    obj->unk4++;
+                    break;
+                }
+                break;
+            case 3:
+                switch (obj->unk6) {
+                case 0:
+                    obj->unk0 = 2;
+                    obj->unk20 = D_8012E7BC[obj->unkC & 7];
+                    obj->unk6++;
+                    /* fall through */
+                case 1:
+                    if (--obj->unk20 == -1) {
+                        obj->unk5 = 0;
+                        obj->unk6 = 0;
+                        obj->unk4++;
+                    }
+                    break;
+                }
+                break;
+            }
+            break;
+        }
+        break;
+    case 1:
+        func_80022E44(obj);
+        if (!(obj->unk68 | obj->unk9E)) {
+            switch (obj->unk3) {
+            case 0:
+                switch (obj->unk5) {
+                case 0:
+                    func_80128098(obj);
+                    break;
+                case 1:
+                    func_8012929C(obj);
+                    break;
+                }
+                break;
+            case 1:
+                switch (obj->unk5) {
+                case 0:
+                    func_80128368(obj);
+                    break;
+                case 1:
+                    func_801284E4(obj);
+                    break;
+                case 2:
+                    func_80128AF8(obj);
+                    break;
+                }
+                break;
+            case 2:
+                switch (obj->unk5) {
+                case 0:
+                    obj->unk0 = 1;
+                    obj->unk9C = 0;
+                    func_80022474(obj);
+                    obj->unk6C = 10;
+                    obj->unk6E = 20;
+                    obj->unk70 = 12;
+                    obj->unk72 = 38;
+                    ((X10Anim *)obj)->index = 27;
+                    obj->unk5++;
+                    obj->unk24 = D_80131694[27];
+                    func_800229FC(obj);
+                    break;
+                case 1:
+                    if (obj->unk1) {
+                        func_80022A50(obj);
+                        if (!((D_1F8001F8 + D_1F800198) & 31)) {
+                            func_8001FFE8(173);
+                        }
+                    }
+                    break;
+                }
+                break;
+            case 3:
+                func_80127A84(obj);
+                break;
+            }
+            if (!nearView(obj)) {
+                obj->unk4 = 3;
+            }
+        } else if (obj->unk9E) {
+            /* The byte at 0x9F counts down the horizontal shake. */
+            if (!obj->pad9F[0]) {
+                obj->unkD2 = obj->unk40->h.i;
+                obj->pad9F[0] = 15;
+            } else {
+                s32 jitter = func_80022570() & 3;
+                s32 x = obj->unkD2 - 2;
+
+                obj->unk40->h.i = x + jitter;
+                if (--obj->pad9F[0] == 0) {
+                    obj->unk9E = 0;
+                    obj->unk40->h.i = obj->unkD2;
+                }
+            }
+        } else if (!obj->unkB4 && !obj->unk98) {
+            changeVariant(obj);
+        } else if (!obj->unk9A) {
+            s32 x = obj->unk40->h.i;
+            s16 direction = obj->unk7A;
+            s32 index = ((X10Anim *)obj)->index;
+            s16 left = D_8012E708;
+            s16 width = D_8012E709;
+            s16 top = D_8012E70A;
+            s16 height = D_8012E70B;
+
+            obj->unk9A = 15;
+            obj->unk2E = 1 - direction;
+            obj->unk34 = index;
+            obj->unk6C = left;
+            obj->unk6E = width;
+            obj->unk70 = top;
+            obj->unk72 = height;
+            ((X10Anim *)obj)->index = 5;
+            obj->unk30 = x;
+            obj->unk24 = D_80131694[5];
+            func_800229FC(obj);
+        } else {
+            func_80022A50(obj);
+            if (obj->unk7A) {
+                obj->unk30--;
+            } else {
+                obj->unk30++;
+            }
+            {
+                s32 jitter = func_80022570() & 3;
+                s32 x = obj->unk30 - 2;
+
+                obj->unk40->h.i = x + jitter;
+            }
+            testFront(obj);
+            obj->y.h.i += 2;
+            landed(obj);
+            if (--obj->unk9A == 0) {
+                obj->unk68 = 0;
+                restoreAnim(obj, obj->unk34);
+            }
+        }
+        obj->unk9D = 0;
+        break;
+    case 2:
+        func_80022E44(obj);
+        switch (obj->unk5) {
+        case 0:
+            func_80129984(obj);
+            if (!nearView(obj)) {
+                obj->unk4 = 3;
+            }
+            break;
+        case 1:
+            switch (obj->unk6) {
+            case 0:
+                func_8001FFE8(167);
+                obj->unk9C = 0;
+                obj->unk6++;
+                playAnim(obj, 3);
+                obj->unk70 = 12;
+                obj->unk72 = 38;
+                break;
+            case 1:
+                break;
+            case 2:
+                obj->unk6++;
+                break;
+            }
+            break;
+        case 2:
+            func_80129E04(obj);
+            if (!obj->unk1) {
+                obj->unk4 = 3;
+            }
+            break;
+        }
+        break;
+    case 3:
+        obj->unk20 = 240;
+        obj->unkB = 0;
+        obj->unkF = -9;
+        obj->unk8C = 0;
+        obj->unk68 = 0;
+        obj->unk9E = 0;
+        obj->unk4++;
+        break;
+    case 4:
+        if (!obj->unk20) {
+            if (!((D_1F8001F8 + D_1F800198) & 15) && !func_80022F6C(obj)) {
+                spawn->variant = 0;
+                obj->unk98 = 3;
+                obj->unk3 = spawn->type;
+                obj->unk9A = 0;
+                obj->unk68 = 0;
+                obj->unk9E = 0;
+                obj->x.h.i = spawn->x;
+                obj->y.h.i = spawn->y;
+                obj->z.h.i = spawn->z;
+                obj->unk4 = 0;
+                obj->unk5 = 1;
+                obj->unk6 = 0;
+                obj->unk7 = 0;
+            }
+        } else {
+            obj->unk20--;
+        }
+        break;
+    }
+}
 
 /* Initialize a falling sprite and spin it until it leaves the active area. */
 void func_8012AA08(Obj *obj) {
