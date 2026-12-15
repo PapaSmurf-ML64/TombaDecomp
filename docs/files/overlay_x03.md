@@ -6,6 +6,10 @@ Area overlay. Its own code is in `src/overlays/x03/x03.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
+| `func_8011D4F4` | Run animation 0x42 for two timed phases, then restore rotation from the table. |
+| `func_8011F788` | Advance the frame or follow a frame pointer, reload collision bounds, and report flagged transitions. |
+| `func_80122E70` | Load the variant animation and apply vertical motion until ground contact. |
+| `func_8012CFFC` | Oscillate vertically during a timed animation and switch back to the first animation. |
 | `func_8011A408` | React to contact with a diminishing swing, then reset the rotation. |
 | `func_8011A5C0` | Set bounds and clear the contact flag after the swing update. |
 | `func_8011C648` | Test for player overlap on all three axes while interaction is enabled. |

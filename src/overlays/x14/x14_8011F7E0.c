@@ -1,6 +1,60 @@
-#include "common.h"
+#include "agentM5_x14.h"
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_8011F7E0", func_8011F7E0);
+extern u8 D_8009BCA6;
+void func_80116778(Obj *obj);
+
+/* Spawn type 0x4F and reset the animation state when the timer expires. */
+void func_8011F7E0(Obj *obj) {
+    X14EventWork *work = (X14EventWork *)&obj->unkB4;
+
+    switch (obj->unk7) {
+    case 0:
+        obj->unk0 = 2;
+        D_8009C618 = 0;
+        D_8009BCA6 = 1;
+        D_8009BCAA = 1;
+        func_8011CBD0(obj, 20);
+        obj->unk7++;
+        func_8011EB94();
+        break;
+    case 1:
+        if (func_80022A50(obj)) {
+            func_8011CBD0(obj, 21);
+            obj->unk7++;
+        }
+        break;
+    case 2:
+        if (func_80022A50(obj)) {
+            func_80116778(obj);
+            D_8009BCC0 = 0;
+            func_8011CC8C(obj);
+            func_80115FEC(obj);
+            obj->unk7++;
+            func_8011EBCC();
+        }
+        break;
+    case 3:
+        if (func_80022A50(obj)) {
+            X14Timing *timing = (X14Timing *)obj->unk94;
+            s32 index = *(s16 *)obj->padAE;
+
+            obj->unk7++;
+            timing += index;
+            obj->unk20 = timing->delay;
+            func_8011CBD0(obj, 18);
+        }
+        break;
+    case 4:
+        func_80022A50(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            obj->unk7 = 0;
+            work->unkE = 1;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_8011F7E0", func_8011F97C);
 

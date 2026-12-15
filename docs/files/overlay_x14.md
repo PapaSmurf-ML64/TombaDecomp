@@ -14,6 +14,14 @@ Refresh with `python3 tools/sync_overlay_src.py x14`.
 
 | Function | What it does |
 |---|---|
+| `func_8011EC04` | Spawn an effect at the end of animation 21 and clear the event flag. |
+| `func_8011ED78` | Spawn type 0x46 after animation 21. |
+| `func_8011EEE4` | Select one spawn or three spawns at different angles. |
+| `func_8011F158` | Spawn type 0x4B beside the parent after animation 21. |
+| `func_8011F2C4` | Repeat with successive variants for a randomly selected number of cycles. |
+| `func_8011F4A4` | Repeat once, advancing the randomly selected variant modulo four. |
+| `func_8011F674` | Spawn type 0x48 when animation 20 begins. |
+| `func_8011F7E0` | Spawn type 0x4F, reset the animation state and set the completion flag. |
 | `func_8011C620` | Reset the second object on contact and spawn an effect for type 10. |
 | `func_8011C6B4` | Choose the contact response from the relative horizontal positions. |
 | `func_8011CBD0` | Set the selected animation and its four bounds. |
@@ -87,6 +95,16 @@ In state 1 both set `unk1` and submit the sprite through
 submission. State 2 is idle, and state 3 releases the sprite with
 `func_80018780`.
 
+## Five-state animation handlers
+
+The eight handlers from `func_8011EC04` through `func_8011F7E0` use
+`unk7` to advance through animations 20, 21, an animation chosen by
+`func_8011CC8C`, and 18. They use `unk94` as an array of eight-byte
+`X14Timing` records indexed by the signed halfword at offset `0xAE`.
+The delay at offset 4 controls how long animation 18 runs. The handlers
+that repeat animation 21 use `X14EventWork` at offset `0xB4` to keep
+the remaining repeat count and the variant.
+
 ## Resolved delay-slot splits
 
 The second label in each pair falls inside the enclosing routine. Refresh existing generated files with `python3 tools/sync_overlay_src.py x14`.
@@ -95,6 +113,14 @@ The second label in each pair falls inside the enclosing routine. Refresh existi
 |---|---|
 | `func_80115C50` | `func_80115C70` |
 | `func_801170E4` | `func_801172E8` |
+| `func_8011EC04` | Spawn an effect at the end of animation 21 and clear the event flag. |
+| `func_8011ED78` | Spawn type 0x46 after animation 21. |
+| `func_8011EEE4` | Select one spawn or three spawns at different angles. |
+| `func_8011F158` | Spawn type 0x4B beside the parent after animation 21. |
+| `func_8011F2C4` | Repeat with successive variants for a randomly selected number of cycles. |
+| `func_8011F4A4` | Repeat once, advancing the randomly selected variant modulo four. |
+| `func_8011F674` | Spawn type 0x48 when animation 20 begins. |
+| `func_8011F7E0` | Spawn type 0x4F, reset the animation state and set the completion flag. |
 | `func_8011C620` | `func_8011C678` |
 | `func_8011CE54` | `func_8011CF9C` |
 | `func_8011CFA0` | `func_8011D4F4` |
