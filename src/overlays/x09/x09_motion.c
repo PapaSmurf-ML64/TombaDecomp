@@ -596,9 +596,221 @@ s32 func_80126A14(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_80126B64);
-
 extern u8 D_8009C496, D_8009C3E6, D_8009C3EB;
+extern void *D_8012E254, *D_8012E258;
+
+/* Move sideways; on a wall hit flip the travel direction and reverse the speed, less the friction step. */
+static inline void x09_BounceStep(Obj *obj) {
+    u8 flags;
+    u16 dir;
+    s16 facing;
+    s16 offset;
+    s32 hit;
+    s32 speed;
+
+    obj->unk40->w += obj->unk80 << 8;
+    flags = obj->unk9D;
+    dir = obj->unk74;
+    if ((flags & 2) && obj->unk2E == (flags & 1)) {
+        hit = 1;
+    } else {
+        facing = dir;
+        offset = 16;
+        if (facing) {
+            offset = -16;
+        }
+        hit = (s16)func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 0x30, facing);
+    }
+    if (hit) {
+        obj->unk74 = 1 - obj->unk74;
+        speed = -obj->unk80;
+        obj->unk80 = speed;
+        if ((s16)speed < 0) {
+            obj->unk80 += obj->unk7C;
+        } else {
+            obj->unk80 -= obj->unk7C;
+        }
+    }
+}
+
+/* Fall under gravity, capped at 0x400. */
+static inline void x09_Fall(Obj *obj) {
+    obj->y.w += obj->unk82 << 8;
+    obj->unk82 += obj->unk7E;
+    if (obj->unk82 > 0x400) {
+        obj->unk82 = 0x400;
+    }
+}
+
+/* Knocked away: bounce off walls and the floor a few times, then rise while spinning; on the last hit, wait and spawn object 0x8A or 12 (Probably: the reward). */
+void func_80126B64(Obj *obj) {
+    u8 flags;
+    u16 dir;
+    s16 facing;
+    s16 offset;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk0 = 4;
+        obj->unk6++;
+        if (--obj->unk98 == 0) {
+            obj->unk0 = 2;
+        }
+        *(s16 *)&obj->unkAC = 0;
+        obj->unk24 = D_8012E254;
+        func_800229FC(obj);
+        if (obj->unk6B) {
+            (*(Obj **)obj->padA8)->unk2E = 1 - obj->unk2E;
+            obj->unk6B = 0;
+            obj->unk9A = 0;
+            func_8001FFE8(0x9D);
+        }
+        if (obj->unk2E) {
+            obj->unk80 = 0x180;
+            obj->unk7C = 0x80;
+            obj->unk74 = 0;
+        } else {
+            obj->unk80 = -0x180;
+            obj->unk7C = 0x80;
+            obj->unk74 = 1;
+        }
+        obj->unk82 = -0x400;
+        obj->unk7E = 32;
+        obj->unkA = 0;
+        break;
+    case 1:
+        x09_BounceStep(obj);
+        obj->y.w += obj->unk82 << 8;
+        if (obj->unk82 < 0x400) {
+            obj->unk82 += obj->unk7E;
+        }
+        func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 0x30);
+        if (func_80022A50(obj)) {
+            *(s16 *)&obj->unkAC = 1;
+            obj->unk24 = D_8012E258;
+            func_800229FC(obj);
+            if (obj->unk98 == 0) {
+                obj->unk6 = 10;
+                obj->unkB = 1;
+                obj->unkF = 100;
+                break;
+            }
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        x09_BounceStep(obj);
+        x09_Fall(obj);
+        if (obj->unk82 > 0 && func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 0x10)) {
+            obj->unk82 = -0x400;
+            obj->unk7E = 32;
+            if (obj->unk80 < 0) {
+                obj->unk80 += obj->unk7C;
+            } else {
+                obj->unk80 -= obj->unk7C;
+            }
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        func_80022A50(obj);
+        x09_BounceStep(obj);
+        x09_Fall(obj);
+        if (obj->unk82 > 0 && func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 0x10)) {
+            obj->unk82 = -0x300;
+            obj->unk7E = 32;
+            if (obj->unk80 < 0) {
+                obj->unk80 += obj->unk7C;
+            } else {
+                obj->unk80 -= obj->unk7C;
+            }
+            obj->unk6++;
+        }
+        break;
+    case 4:
+        func_80022A50(obj);
+        x09_BounceStep(obj);
+        x09_Fall(obj);
+        if (obj->unk82 > 0 && func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 0x10)) {
+            obj->unk6++;
+        }
+        break;
+    case 5:
+        *(volatile s16 *)&obj->unk20 = 32;
+        obj->unkA = 2;
+        *(volatile s32 *)&obj->unk8C = 0x80;
+        *(s16 *)&obj->unkAC = 0;
+        obj->unk6++;
+        obj->unk24 = D_8012E254;
+        func_800229FC(obj);
+    case 6:
+        func_80022A50(obj);
+        obj->unk40->w += obj->unk80 << 8;
+        flags = obj->unk9D;
+        dir = obj->unk74;
+        if (!(flags & 2) || obj->unk2E != (flags & 1)) {
+            facing = dir;
+            offset = 16;
+            if (facing) {
+                offset = -16;
+            }
+            func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 0x30, facing);
+        }
+        obj->y.w += -0x18000;
+        obj->unk8C -= 4;
+        if (--obj->unk20 == -1) {
+            obj->unk6++;
+        }
+        break;
+    case 7:
+        *(volatile s32 *)&obj->unk8C = 0;
+        obj->unkA = 0;
+        *(s16 *)&obj->unkAC = 1;
+        obj->unk6++;
+        obj->unk24 = D_8012E250;
+        func_800229FC(obj);
+        break;
+    case 8:
+        obj->y.w += -0x8000;
+        if (func_80022A50(obj)) {
+            obj->unk6++;
+        }
+        break;
+    case 9:
+        obj->unk4 = 1;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        obj->unk0 = 1;
+        obj->unkB = 0;
+        obj->unkF = 0;
+        break;
+    case 10:
+        if (func_80126A14(obj)) {
+            if (obj->unk3 == 0) {
+                if (!(D_8009C62B & 1)) {
+                    func_80041820(0x8A, 0, (s32)&obj->x, 0, 0);
+                    D_8009C3EB = 1;
+                } else {
+                    func_80041820(12, 0, (s32)&obj->x, 0, 0);
+                    D_8009C3EB = 2;
+                }
+            }
+            obj->unk6++;
+        }
+        break;
+    case 11:
+        if (obj->unk1 == 0) {
+            obj->unk4 = 3;
+            break;
+        }
+        func_80022A50(obj);
+        obj->unk40->w += obj->unk80 << 8;
+        x09_Fall(obj);
+        break;
+    }
+}
+
 extern u16 D_8009C418;
 
 /* Spawn available pickups or initialize the linked sprite for this event. */

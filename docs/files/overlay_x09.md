@@ -29,6 +29,7 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_80125BD8` | Lunge forward, bounce off a wall or recoil upward, then turn around. | not matched: 24/278 words differ (store order before the animation changes) |
 | `func_80126028` | Roll along the ground while spinning, turn at walls, then hop up and land back in the idle state. | matched |
 | `func_801265D8` | Drift in the current (sideways and vertical sine waves, wall probe) until released, then return to the idle state. | matched |
+| `func_80126B64` | Knocked away: bounce off walls and the floor, rise while spinning, or on the last hit spawn object 0x8A or 12. | matched |
 | `func_801276EC` | Main state machine: spawn, dispatch the ground and hit sub-states (or copy them from the parent for followers), shake on contact, then free the object. | matched |
 | `func_80126A14` | Wait for a timed event or mirror the linked object's progress. | matched |
 | `func_801274C8` | Spawn available pickups or initialize a linked sprite. | matched |
