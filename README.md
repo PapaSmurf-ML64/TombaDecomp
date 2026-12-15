@@ -5,13 +5,13 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 ## Decompilation progress
 
 <!-- STATUS-BEGIN -->
-![Code matched](https://img.shields.io/badge/code-45.98%25-blue) ![Functions matched](https://img.shields.io/badge/functions-2123%2F3055-blue)
+![Code matched](https://img.shields.io/badge/code-46.00%25-blue) ![Functions matched](https://img.shields.io/badge/functions-2125%2F3055-blue)
 
 | Scope | Matched code | Bytes matched | Functions matched |
 |---|---|---:|---:|
-| **Overall** | `█████████░░░░░░░░░░░` 45.98% | 730,616 / 1,589,036 | 2,123 / 3,055 |
+| **Overall** | `█████████░░░░░░░░░░░` 46.00% | 730,984 / 1,589,036 | 2,125 / 3,055 |
 | **Main executable** | `███████████░░░░░░░░░` 53.02% | 149,820 / 282,564 | 597 / 737 |
-| **Overlays** | `█████████░░░░░░░░░░░` 44.46% | 580,796 / 1,306,472 | 1,526 / 2,318 |
+| **Overlays** | `█████████░░░░░░░░░░░` 44.48% | 581,164 / 1,306,472 | 1,528 / 2,318 |
 
 Progress measures matched game-code bytes. PsyQ 3.7 library code (~112 KB from 0x8005B38C) is excluded, and shared area-overlay code counts once.
 
@@ -69,7 +69,7 @@ All 25 configured overlay images rebuild byte-identically.
 | `x10_8011B1CC` | `██░░░░░░░░░░░░░░░░░░` 7.53% | 10 / 21 | 13,160 |
 | `x01_80127D64` | `████░░░░░░░░░░░░░░░░` 18.46% | 5 / 13 | 11,428 |
 | `x03_80125048` | `███░░░░░░░░░░░░░░░░░` 15.89% | 7 / 19 | 11,472 |
-| `info2_800FA758` | `███████░░░░░░░░░░░░░` 33.03% | 21 / 32 | 8,996 |
+| `info2_800FA758` | `███████░░░░░░░░░░░░░` 34.75% | 22 / 32 | 8,764 |
 | `info2_800F6600` | `█░░░░░░░░░░░░░░░░░░░` 5.87% | 4 / 16 | 12,120 |
 | `info` | `█████████████░░░░░░░` 63.99% | 16 / 19 | 4,628 |
 | `x03_80118148` | `██░░░░░░░░░░░░░░░░░░` 12.05% | 6 / 25 | 10,540 |
@@ -160,7 +160,7 @@ All 25 configured overlay images rebuild byte-identically.
 | `x10_80119EC0` | `████████████████████` 100.00% | 3 / 3 | 0 |
 | `x02` | `████████████████████` 100.00% | 2 / 2 | 0 |
 | `x10_80117A30` | `████████████████████` 100.00% | 2 / 2 | 0 |
-| `info2_800EFA88` | `████████████░░░░░░░░` 61.96% | 2 / 4 | 388 |
+| `info2_800EFA88` | `███████████████░░░░░` 75.29% | 3 / 4 | 252 |
 | `x02_collision` | `████████████████████` 100.00% | 3 / 3 | 0 |
 | `x14_8011EEE4` | `████████████████████` 100.00% | 1 / 1 | 0 |
 | `x06_event` | `████████████████████` 100.00% | 1 / 1 | 0 |

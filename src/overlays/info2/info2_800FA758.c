@@ -627,7 +627,47 @@ void func_800FCA2C(u8 *task) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800FA758", func_800FCA4C);
+/* Step dispatcher by unk5: 0 to 4 and 8 to 11 run their step function,
+   5 to 7 return to step 0 once unk6 is 0. */
+void func_800FCA4C(Obj *obj) {
+    switch (obj->unk5) {
+    case 0:
+        func_800FC8B0(obj);
+        break;
+    case 1:
+        func_800FB468(obj);
+        break;
+    case 2:
+        func_800FB844(obj);
+        break;
+    case 3:
+        func_800FB9E4(obj);
+        break;
+    case 4:
+        func_800FC688(obj);
+        break;
+    case 5:
+    case 6:
+    case 7:
+        if (obj->unk6 == 0) {
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    case 8:
+        func_800FC0E8(obj);
+        break;
+    case 9:
+        func_800FC294(obj);
+        break;
+    case 10:
+        func_800FC3C0(obj);
+        break;
+    case 11:
+        func_800FC524(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800FA758", func_800FCB34);
 

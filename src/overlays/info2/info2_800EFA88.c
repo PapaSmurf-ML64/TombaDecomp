@@ -191,7 +191,33 @@ static inline void initCharacterDDD0(Obj *obj) {
  * The text boundary is provisional: the file starts after func_800EF270, at or
  * before func_800EFA88. */
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800EFA88", func_800EFA88);
+/* Probably: place the object by progress counter D_8009C310: at 2 it
+   becomes variant 0xB at (-4, 0x193), at 3 variant 0xC at (-3, 0x193),
+   each time with unkE = 2. Nothing changes if the variant is already set. */
+void func_800EFA88(Obj *obj) {
+    switch (D_8009C310) {
+    case 0:
+    case 1:
+    case 4:
+        break;
+    case 2:
+        if (obj->unkB4 != 0xB) {
+            obj->unkE = 2;
+            obj->unkB4 = 0xB;
+            obj->x.h.i = -4;
+            obj->y.h.i = 0x193;
+        }
+        break;
+    case 3:
+        if (obj->unkB4 != 0xC) {
+            obj->unkE = 2;
+            obj->unkB4 = 0xC;
+            obj->x.h.i = -3;
+            obj->y.h.i = 0x193;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800EFA88", func_800EFB10);
 
