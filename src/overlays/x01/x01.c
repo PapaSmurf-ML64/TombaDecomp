@@ -17,10 +17,40 @@ void func_801167E0(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80116800);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80116F24);
+s32 func_8011C5B4(s32 index);
+
+/* Clear the collision box, scale rotation toward zero, or release the object. */
+void func_80116F24(Obj *obj) {
+    s32 angle;
+
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unk6C = 0;
+        obj->unk70 = 0;
+        obj->unk6E = 0;
+        obj->unk72 = 0;
+        break;
+    case 1:
+        if (func_80022D3C(obj, 0x50)) {
+            angle = (s16)func_8011C5B4(obj->unk3);
+            if (angle < 0x800) {
+                obj->unk8C = angle * 3 / 4;
+            } else {
+                obj->unk8C = 0x1000 - (0x1000 - angle) * 3 / 4;
+            }
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_80018828((PoolObj *)obj);
+        break;
+    }
+}
 
 /* Reset vertical speed or apply upward acceleration up to the speed limit. */
-void func_8011702C(Obj *obj) {
+inline void func_8011702C(Obj *obj) {
     switch (obj->unk5) {
     case 0:
         obj->unk7E = 0;
@@ -39,7 +69,7 @@ void func_8011702C(Obj *obj) {
 }
 
 /* Position the object relative to its parent. */
-void func_801170C0(Obj *obj) {
+inline void func_801170C0(Obj *obj) {
     Obj *parent = obj->unk90;
 
     obj->unk40->h.i = parent->unk40->h.i - 30;
@@ -48,14 +78,39 @@ void func_801170C0(Obj *obj) {
 }
 
 /* Set the object's two pairs of bounds. */
-void func_8011710C(Obj *obj) {
+inline void func_8011710C(Obj *obj) {
     obj->unk6C = 0x33;
     obj->unk6E = 0x66;
     obj->unk70 = 0x1A;
     obj->unk72 = 0x34;
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80117130);
+/* Initialize bounds, update motion by subtype and release the object when done. */
+void func_80117130(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_8011710C(obj);
+        obj->unk4++;
+        break;
+    case 1:
+        func_80022C08(obj, 0x60);
+        switch (obj->unk3) {
+        case 0:
+            func_8011702C(obj);
+            break;
+        case 1:
+            func_801170C0(obj);
+            break;
+        }
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_80018828((PoolObj *)obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_801172E8);
 
@@ -170,11 +225,49 @@ void func_80118A30(Obj *obj) {
     func_800229FC(obj);
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80118AA0);
+/* Spawn a type 0x31 object at a random offset from the parent. */
+static inline void spawnOffsetObject(Obj *parent) {
+    Obj *obj;
+    u16 random;
+    s32 angle;
+    s32 radius;
+
+    obj = func_800183E4();
+    if (obj != NULL) {
+        obj->unk0 = 1;
+        obj->unk2 = 0x31;
+        obj->unk3 = 1;
+        obj->unkC = 0;
+        random = func_80022570();
+        obj->unk40->w = parent->unk40->w;
+        obj->y.w = parent->y.w;
+        obj->unk44->w = parent->unk44->w;
+        radius = ((random & 1) << 11) + 0x800;
+        angle = random & 0xF0;
+        obj->unk40->w += (D_8007DB88[angle] * radius) >> 4;
+        obj->y.w += (D_8007D988[angle] * radius) >> 4;
+    }
+}
+
+/* Try spawning on alternate ticks and report 90 attempts. */
+s32 func_80118AA0(Obj *parent) {
+    if ((D_1F8001F8 + D_1F800198) & 1) {
+        spawnOffsetObject(parent);
+        return ++parent->unk20 >= 90;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80118BC4);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80118E20);
+/* Try spawning on alternate ticks and report 120 attempts. */
+s32 func_80118E20(Obj *parent) {
+    if ((D_1F8001F8 + D_1F800198) & 1) {
+        spawnOffsetObject(parent);
+        return ++parent->unk20 >= 120;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_80118F44);
 
@@ -570,7 +663,60 @@ void func_8012029C(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01", func_8012042C);
+extern void *D_8013DA28[];
+
+/* Draw at the stored position or scroll relative to the camera with wrapping. */
+void func_8012042C(Obj *obj) {
+    s16 offset;
+
+    switch (obj->unk4) {
+    case 0:
+        obj->unk1E = 11;
+        obj->unkD = 0;
+        obj->unk24 = D_8013DA28[obj->unkC];
+        obj->unk3C = D_1F8002D4[0];
+        obj->unkF = 0;
+        obj->unk30 = obj->x.h.i;
+        obj->unk34 = obj->y.h.i;
+        obj->unk38 = 0x840;
+        obj->z.h.i = 0;
+        obj->unk4++;
+        break;
+    case 1:
+        switch (obj->unk3) {
+        case 0:
+            obj->unk1 = 1;
+            func_80018D40(obj);
+            break;
+        case 1:
+            offset = obj->unk30 - D_1F800176;
+            if (offset < -256) {
+                offset = (offset & 0xFFF) >> 3;
+            } else {
+                offset >>= 3;
+            }
+            if (offset < 352) {
+                obj->x.h.i = offset;
+                offset = obj->unk34 - D_1F80017A[6];
+                if (offset < obj->unk38) {
+                    offset = obj->unk38;
+                }
+                offset = (offset & 0xFFF) >> 4;
+                obj->y.h.i = offset;
+                obj->unk1 = 1;
+                func_80018D40(obj);
+            }
+            break;
+        }
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_800188D0(obj);
+        break;
+    }
+}
 
 extern Obj *D_8009E454;
 extern u8 D_8009C11A, D_8009C213, D_8009C426;
