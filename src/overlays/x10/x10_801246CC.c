@@ -9,7 +9,7 @@ static inline s32 hasEventTrigger(void) {
 }
 
 extern SBoxAttr D_8012E6D0[];
-extern u8 D_8009C15A, D_8009C4AB;
+extern u8 D_8009C4AB;
 
 /* This overlay stores its 16-bit continuation state across info3's unkC2 and padC3. */
 #define X10_NEXT_STATE(obj) (*(u16 *)((u8 *)(obj) + 0xC2))
