@@ -198,6 +198,7 @@ s32 func_80023168(s32 dx, s32 dy);
 s32 func_80051A18(Obj *obj, Obj *other);
 s32 func_80045AF8(u8 *p);
 s32 func_80045BA4(u32 *prim, u8 *ot, s32, s32 z, u32 flag);
+void func_80045C54(u8 *obj, u8 *prim, u8 *src);
 s32 func_80045C00(u32 *prim, u8 *ot, s32, s32 z, u32 flag);
 s32 func_800459E0(Obj *obj, s32 *screen, s32 *depth);
 s16 func_80044620(u8 *, s16, s16);
