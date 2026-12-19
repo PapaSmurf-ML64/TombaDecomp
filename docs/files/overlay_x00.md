@@ -16,6 +16,10 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 | `func_80122A34` | Launch on contact, update the camera and damp each bounce. |
 | `func_80128EF4` | Move along the ground and select a jump, pause or animation at the movement limits. |
 | `func_8012B8DC` | Follow a linked object and start two animations after waiting near the camera. |
+| `func_801282F0` | Accelerate, brake beyond the camera margin and turn after a delay. |
+| `func_80128840` | Alternate short runs in opposite directions while in range and choose whether to repeat. |
+| `func_8012A914` | Land, wait near the camera and then walk or select an action by subtype. |
+| `func_8012DC08` | Advance stages on contact, notify a lagging child and scatter effects before removal. |
 | `func_8012D808` | Alternate contact checks between the player and the four object slots. |
 | `func_80123148` | Build and submit a translucent textured quad with the current frame's margins. |
 | `func_80123AC4` | Submit the textured quad and optionally extend its right edge with a white quad. |
