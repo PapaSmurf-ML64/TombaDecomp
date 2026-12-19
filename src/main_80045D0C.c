@@ -623,7 +623,73 @@ INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004B450);
 /* NONMATCHING: 10/189 words differ in vertex load order, height register choice and packet length scheduling. */
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004BAF0);
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004BDE4);
+/* Draw the object's text list with per-entry palettes, then pass on its rectangle. */
+void func_8004BDE4(void *p) {
+    Obj *obj = p;
+    DrawEnvBuf env;
+    LocalC258 s;
+    SprtPrim *spr;
+    /* The packet copy uses aligned words. */
+    typedef union { SprtPrim sprite; u32 words[5]; } TextPacket;
+    typedef struct { u16 unkC8, list; } TextSelector;
+    TextPacket *packet;
+    u8 *mode;
+    s32 i;
+    s16 id;
+
+#define TEXT_LIST (((TextSelector *)&obj->padC8)->list)
+    GetDrawEnv(&env);
+    i = 0;
+    mode = D_1F800164;
+    SetDrawMode(mode, 0, 0, (u16)env.tpage, 0);
+    AddPrim(D_1F8001E0 + 8, mode);
+    D_1F800164 += 12;
+    /* Fixed sprite buffer without a sprite symbol. The matrix alias adds an address instruction. */
+    spr = (SprtPrim *)0x1F800000;
+    for (; i < D_800A39B0[TEXT_LIST].count; i++) {
+        id = D_800A4140[TEXT_LIST][i].id;
+        if (id & 0x8000) {
+            D_800A4140[TEXT_LIST][i].id = id & 0x7FFF;
+            continue;
+        }
+        if ((id & 0x4000) && obj->unk22 >= 31) {
+            continue;
+        }
+        SetSprt(spr);
+        spr->b = spr->g = spr->r = 128;
+        id &= 0xFFF;
+        if (!D_800A5140[id].unk9) {
+            spr->x = D_800A39B0[TEXT_LIST].x + D_800A4140[TEXT_LIST][i].x;
+            spr->y = D_800A39B0[TEXT_LIST].y + D_800A4140[TEXT_LIST][i].y;
+        } else {
+            spr->x = D_800A39B0[TEXT_LIST].x + D_800A4140[TEXT_LIST][i].x - 7;
+            spr->y = D_800A39B0[TEXT_LIST].y + D_800A4140[TEXT_LIST][i].y - 9;
+        }
+        spr->u = D_800A5140[id].x * 4;
+        spr->v = D_800A5140[id].y;
+        spr->w = D_800A5140[id].advance;
+        spr->h = D_800A5140[id].height;
+        spr->clut = D_800A4140[TEXT_LIST][i].clut;
+        packet = (TextPacket *)D_1F800164;
+        *packet = *(TextPacket *)spr;
+        AddPrim(D_1F8001E0 + 8, packet);
+        D_1F800164 += sizeof(SprtPrim);
+    }
+#undef TEXT_LIST
+    if (GetGraphType() != 1) {
+        GetGraphType();
+    }
+    mode = D_1F800164;
+    SetDrawMode(mode, 0, 0, 0, 0);
+    AddPrim(D_1F8001E0 + 8, mode);
+    s.m = obj->unkB6;
+    s.r[0] = *(s16 *)&obj->unkBE;
+    s.r[1] = *(s16 *)&obj->padBF[1];
+    s.r[2] = *(s16 *)&obj->unkC2;
+    s.r[3] = obj->unkC4;
+    D_1F800164 += 12;
+    func_8004C258(&s, 0, obj->unk1E);
+}
 
 /* Build a small parameter block from obj fields 0xBE..0xC4 and call func_8004C258 (probably draws a rectangle/window). */
 void func_8004C1E4(u8 *a0) {
@@ -1473,7 +1539,167 @@ void func_8004F510(TileRect *rect, u8 r, u8 g, u8 b) {
     D_1F800164 += 0x10;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004F5A4);
+typedef struct {
+    s16 x, y;
+    u8 *text;
+} MenuLine;
+
+typedef struct {
+    u8 tag[3], len, r, g, b, code;
+    s16 x0, y0;
+    u16 uv0, clut;
+    s16 x1, y1;
+    u16 uv1, tpage;
+    s16 x2, y2;
+    u16 uv2, pad2;
+    s16 x3, y3;
+    u16 uv3, pad3;
+} MenuQuad;
+
+extern u8 D_1F8003CD;
+extern MenuLine D_8007ED10[], D_8007ED30[], D_8007ED50[], D_8007ED70[];
+extern u8 D_8007EC94[][2];
+extern s16 *D_800123E4[];
+extern Pos16 D_8007ED98[];
+
+/* Draw the shaded background, menu labels, selection highlight and textured panels. */
+void func_8004F5A4(void) {
+    TilePrim *tile;
+    SprtPrim *sprite;
+    MenuQuad *quad;
+    u8 *mode, *text, *part;
+    MenuLine *line;
+    s32 layout, page;
+    s16 x, y, count;
+    u8 glyph;
+    /* Keep width in a0 through both X stores, freeing v0 for the coordinate loads. */
+    register u8 width __asm__("$4");
+    SprFrameRef *frame;
+
+    tile = (TilePrim *)D_1F800164;
+    tile->x = 0;
+    tile->y = 0;
+    tile->w = 320;
+    tile->h = 240;
+    tile->len = 3;
+    tile->code = 0x60;
+    SetSemiTrans(tile, 1);
+    tile->r = 32;
+    tile->g = 32;
+    tile->b = 32;
+    AddPrim(D_1F8001E0 + 16, tile);
+    D_1F800164 += sizeof(TilePrim);
+    mode = D_1F800164;
+    SetDrawMode(mode, 0, 0, 0, 0);
+    AddPrim(D_1F8001E0 + 16, mode);
+    D_1F800164 += 12;
+    /* Other values leave line and layout unset in the original. */
+    switch (D_1F8003CD) {
+    case 0:
+        line = D_8007ED70;
+        layout = 1;
+        break;
+    case 1:
+        line = D_8007ED10;
+        layout = 0;
+        break;
+    case 2:
+        line = D_8007ED30;
+        layout = 2;
+        break;
+    case 3:
+        layout = 2;
+        line = D_8007ED50;
+        break;
+    }
+    while (line->x != -1) {
+        x = line->x;
+        y = line->y;
+        text = line->text;
+        while (*text != 255) {
+            glyph = *text++;
+            if (glyph) {
+                sprite = (SprtPrim *)D_1F800164;
+                sprite->len = 4;
+                sprite->code = 0x65;
+                SetSemiTrans(sprite, 0);
+                sprite->x = x;
+                sprite->y = y;
+                sprite->u = D_8007EC94[glyph][0];
+                sprite->v = D_8007EC94[glyph][1];
+                sprite->w = 8;
+                sprite->h = 16;
+                sprite->clut = GetClut(352, 483);
+                AddPrim(D_1F8001E0 + 4, sprite);
+                D_1F800164 += sizeof(SprtPrim);
+            }
+            x += 8;
+        }
+        line++;
+    }
+    mode = D_1F800164;
+    page = GetGraphType() == 1 || GetGraphType() == 2 ? 36 : 20;
+    SetDrawMode(mode, 0, 0, page, 0);
+    AddPrim(D_1F8001E0 + 4, mode);
+    D_1F800164 += 12;
+    tile = (TilePrim *)D_1F800164;
+    switch (layout) {
+    case 0:
+        tile->x = 116;
+        tile->y = 72 + D_8009C10B[0] * 16;
+        tile->w = 80;
+        tile->h = 16;
+        break;
+    case 1:
+        tile->x = 132;
+        tile->y = 72 + D_8009C10B[0] * 16;
+        tile->w = 56;
+        tile->h = 16;
+        break;
+    case 2:
+        tile->x = 120 + D_8009C10B[0] * 52;
+        tile->y = 104;
+        tile->w = 24;
+        tile->h = 16;
+        break;
+    }
+    tile->len = 3;
+    tile->code = 0x60;
+    SetSemiTrans(tile, 1);
+    tile->r = 255;
+    tile->g = 255;
+    tile->b = 0;
+    AddPrim(D_1F8001E0 + 4, tile);
+    D_1F800164 += sizeof(TilePrim);
+    frame = &((SprFrameRef *)D_1F8002D8)[*D_800123E4[layout]];
+    count = frame->unk0;
+    part = (u8 *)D_1F8002D8 + frame->off;
+    do {
+        quad = (MenuQuad *)D_1F800164;
+        quad->len = 9;
+        quad->code = 0x2D;
+        SetSemiTrans(quad, 1);
+        *(u32 *)&quad->uv0 = *(u32 *)part;
+        *(u32 *)&quad->uv1 = *(u32 *)(part + 4);
+        quad->uv2 = *(u32 *)(part + 8);
+        quad->uv3 = *(u32 *)(part + 12);
+        quad->tpage = 20;
+        quad->x0 = D_8007ED98[layout].x + (s8)part[14];
+        quad->y0 = D_8007ED98[layout].y + (s8)part[15];
+        width = part[10];
+        quad->x2 = quad->x0;
+        quad->x1 = quad->x0 + width;
+        quad->y1 = quad->y0;
+        quad->y2 = quad->y0 + part[11];
+        quad->x3 = quad->x1;
+        quad->y3 = quad->y2;
+        quad->clut = GetClut(352, 485);
+        quad->tpage = GetGraphType() == 1 || GetGraphType() == 2 ? 36 : 20;
+        AddPrim(D_1F8001E0 + 4, quad);
+        D_1F800164 += sizeof(MenuQuad);
+        part += 16;
+    } while (--count);
+}
 
 /* Draw a full-screen fade tile in gray or blue between two draw-mode packets. */
 void func_8004FB54(s32 shade) {
