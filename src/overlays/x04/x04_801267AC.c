@@ -742,7 +742,6 @@ void func_80128500(Obj *obj) {
     func_80022A50(obj);
 }
 
-extern u8 D_800A53A7[];
 extern SBoxAttr D_8013041C[];
 
 /* Initialize the object when the progress flag is set, then advance its state. */
@@ -762,7 +761,7 @@ void func_80128650(Obj *obj) {
         obj->unkA = 2;
         obj->unk68 = 0;
         obj->unk1C |= 0x80;
-        obj->unkF = D_800A53A7[0] + 5;
+        obj->unkF = D_800A5398.unkF + 5;
     }
     obj->unk4++;
 }

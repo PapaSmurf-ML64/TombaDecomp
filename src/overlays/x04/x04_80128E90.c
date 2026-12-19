@@ -1,7 +1,6 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-extern u8 D_800A53A7[];
 extern SAnimSet D_80130460[];
 
 /* Start the contact event, wait for its helper and restore the player. */
@@ -304,7 +303,7 @@ void func_801299F0(Obj *obj) {
     obj->unkD = 0;
     obj->unk68 = 0;
     obj->unk1C = flags | 0x80;
-    layer = D_800A53A7[0];
+    layer = D_800A53A7;
     obj->unk4 = state + 1;
     obj->unkF = layer + 10;
 }
@@ -330,12 +329,6 @@ void func_80129B68(Obj *obj) {
 
 extern void *D_80133FEC;
 
-typedef struct {
-    s8 frame, layer, angle, distance;
-} X04Offset;
-
-extern X04Offset D_80011F38[];
-
 /* Start the boundary event when player state is 1. */
 static inline void startBoundaryEvent(Obj *obj) {
     if (D_800A5398.unk4 == 1) {
@@ -348,10 +341,10 @@ static inline void startBoundaryEvent(Obj *obj) {
 }
 
 /* Separate the frame and table loads to keep their order and register allocation. */
-static inline X04Offset *playerFrameOffset(void) {
+static inline PlayerFrameOffset *playerFrameOffset(void) {
     register s32 frame asm("v0");
     register s32 index asm("v1");
-    register X04Offset *base asm("a0");
+    register PlayerFrameOffset *base asm("a0");
 
     do {
         frame = *(u16 *)D_800A5398.unk24;
@@ -360,13 +353,13 @@ static inline X04Offset *playerFrameOffset(void) {
         base = D_80011F38;
     } while (0);
     index = D_80012014[frame];
-    index *= sizeof(X04Offset);
-    return (X04Offset *)((u8 *)base + index);
+    index *= sizeof(PlayerFrameOffset);
+    return (PlayerFrameOffset *)((u8 *)base + index);
 }
 
 /* Follow the player, constrain movement at the area boundaries and run event 10. */
 void func_80129CC0(Obj *obj) {
-    X04Offset *offset;
+    PlayerFrameOffset *offset;
     s16 angle, dx, dy;
 
     obj->unk1 = D_800A5398.unk1;
