@@ -40,8 +40,11 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 | `func_8012DE20` | Enter from the screen edge, limit the landing slope and advance to the next movement phase. |
 | `func_8012E2FC` | Dispatch object behavior, shake briefly on request and release inactive objects. |
 | `func_8012E780` | Rotate relative to the root object, detach and spawn an indexed item. |
+| `func_8012F908` | Turn onto a wall and switch to floor or ceiling movement at its end. |
 | `func_80130914` | Spawn the second part at progress step two and play each part's final animation. |
 | `func_80130D00` | Follow the parent, spread the model faces and blink while falling. |
+| `func_80130FDC` | Roll down the slope, bounce and advance the event after settling. |
+| `func_80131E9C` | Steer the chain around contacts and reverse at the X limits. |
 | `func_801339AC` | Fan out the linked pieces, decelerate horizontally and apply gravity. |
 | `func_80133C7C` | Dispatch movement, falling and removal for the head and linked pieces. |
 | `func_80133F38` | Build and move the chain, shaking the head briefly on request. |
