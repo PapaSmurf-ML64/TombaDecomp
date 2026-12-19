@@ -511,7 +511,6 @@ void func_800EE4B0(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EE50C);
 
-extern u8 *D_8009E454;
 
 /* Probably: release a held/grab state (sound 0x1C, clear grab fields) when flag 0x69
    is set, or when the held object (D_8009E454, type 0x14) reports contact. */
@@ -529,7 +528,7 @@ void func_800EE6E8(Obj *o) {
         o->unk5 = 0;
         o->unk6 = 0;
     }
-    e = (Obj *)D_8009E454;
+    e = D_8009E454;
     if (e != NULL && e->unk2 == 0x14 && func_800431CC(o, 0, 0)) {
         func_800200EC(0x1C, 0x7F);
         D_8009B698[8] = 0;
@@ -883,13 +882,12 @@ void func_800F41FC(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F4230);
 
-extern u8 *D_8009E454;
 
 /* Probably: start a fade, play sound 3 with arg, copy a byte of D_8009E454 into the HUD block. */
 void func_800F4374(s16 a) {
     func_80028A74(0, 0, 0xFF, 2);
     func_80020058(3, a);
-    D_8009B698[0xA] = D_8009E454[0xC];
+    D_8009B698[0xA] = D_8009E454->unkC;
 }
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F43D8);
@@ -956,7 +954,7 @@ void func_800F60E0(Obj *o) {
         s32 x = p->h.i;
         p->h.i = (o->unk2E & 1) ? x + 14 : x - 14;
     }
-    D_8009E454[0x69] = 0;
+    D_8009E454->unk69 = 0;
 }
 
 s16 func_80121FF4(void);
@@ -964,7 +962,7 @@ s16 func_8011BD20(void);
 
 /* Probably: record the grabbed/target object (D_8009E454) position and test per-type whether it can be held; returns 1 if so. */
 s16 func_800F6188(Obj *o) {
-    Obj *e = (Obj *)D_8009E454;
+    Obj *e = D_8009E454;
     s16 r;
     o->unk30 = e->unk40->h.i;
     o->unk34 = e->y.h.i;
@@ -1221,7 +1219,7 @@ void func_800FB38C(Obj *o) {
     D_8009B698[0] = 0;
     o->unk8C = 0;
     if (o->unk9E) {
-        D_8009E454[0x6A] = 0;
+        D_8009E454->unk6A = 0;
     }
     o->unk9E = 0;
     o->unkAA = 0;
@@ -1873,9 +1871,9 @@ void func_8010B2C0(Obj *o) {
     o->unk24 = D_80010F0C;
     func_80022A24(o, 0);
     D_8009B698[4] = 1;
-    D_8009E454[0x69] = 4;
+    D_8009E454->unk69 = 4;
     func_80020058(0x1E, 8);
-    v = (*(s16 *)(D_8009E454 + 0x6E) << 8) / 24;
+    v = (D_8009E454->unk6E << 8) / 24;
     h = D_8009B698;
     *(s16 *)(h + 0x10) = (o->unk2E & 1) ? -v : v;
     o->unk88 = 0;

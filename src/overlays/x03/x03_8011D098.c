@@ -216,7 +216,6 @@ void func_8011D620(Obj *obj) {
 
 extern void func_800FB38C(Obj *);
 void func_800EEFEC(Obj *, s32);
-extern u8 *D_8009E454;
 
 /* Launch the object, rotate it in flight and check for contact after a delay. */
 void func_8011D6A8(Obj *obj) {
@@ -271,7 +270,7 @@ void func_8011D6A8(Obj *obj) {
     if (--obj->unk20 <= 0) {
         obj->unk20 = 0;
         /* Reuse the held-object slot for the hit result. */
-        D_8009E454 = (u8 *)func_80059B58(obj, 0);
+        D_8009E454 = (Obj *)func_80059B58(obj, 0);
         if (obj->unk9E) {
             D_8009B698[8] = 0;
             *(s16 *)(D_8009B698 + 0x20) = 0;

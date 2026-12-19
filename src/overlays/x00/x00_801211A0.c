@@ -304,7 +304,6 @@ void func_80121A74(Obj *obj) {
     }
 }
 
-extern u8 *D_8009E454;
 void func_80119498(s16 x, s16 y, s16 z, u8 subtype);
 void func_80133408(s32 x, s32 y, s32 z);
 
