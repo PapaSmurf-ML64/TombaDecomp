@@ -711,6 +711,7 @@ void func_8011C9C4(Obj *obj, s32 unused, s32 angle) {
     *(s16 *)(state + 14) = phase;
 }
 
+/* NONMATCHING notes: The frame calculation shifts the masked angle logically instead of arithmetically, 1/417 words differ. */
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011CB24);
 
 void func_800EE50C(Obj *obj);
@@ -800,7 +801,144 @@ void func_8011D3A8(Obj *obj) {
 /* NONMATCHING notes: The carrier contact check reloads X later during the arc update, 10/364 words differ. */
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011D41C);
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011D9CC);
+s16 func_80120814(void *, s32, s32, s32);
+s16 func_80120904(void *, s32, s32, s32);
+s16 func_80120884(void *, s32, s32, s32);
+
+/* Move along the carrier, probing above, below and ahead for contact. */
+void func_8011D9CC(Obj *obj) {
+    Obj *other;
+    s16 px, x, y, hits, py;
+
+    obj->unk40->h.i += D_8009E454->unk7C;
+    obj->y.h.i += D_8009E454->unk7E;
+    switch (obj->unk6) {
+    case 0:
+        func_800EDEBC(obj, 10);
+        obj->unk8C = 0;
+        obj->unkB6 = 0;
+        *(s16 *)(D_8009B698 + 2) = 0;
+        obj->unkB2 = 0;
+        obj->unk80 = 0;
+        obj->unk82 = 0;
+        obj->unkAA = 1;
+        obj->unk6++;
+    case 1:
+        hits = 0;
+        if (!(D_8009C9D8[0] & 0x50)) {
+            func_800EDEBC(obj, 10);
+        } else if (D_8009C9D8[0] & 0x10) {
+            func_800EDEBC(obj, 11);
+            /* The two upward probes sample the same X and reload Y. */
+            px = obj->unk40->h.i + (obj->unk2E & 1 ? -8 : 8);
+            py = obj->y.h.i;
+            other = D_8009E454;
+            x = px - (other->unk40->h.i - other->unk6C);
+            y = other->y.h.i + (other->unk72 - other->unk70);
+            if ((u16)x < other->unk6E) {
+                hits += func_80120814(obj, x, (s16)((s16)(py - 21) - y), other->unk3);
+            }
+            other = D_8009E454;
+            x = px - (other->unk40->h.i - other->unk6C);
+            y = other->y.h.i + (other->unk72 - other->unk70);
+            if ((u16)x < other->unk6E) {
+                hits += func_80120814(obj, x, (s16)((s16)(obj->y.h.i - 21) - y), other->unk3);
+            }
+            if (!hits) obj->y.w -= 0x18000;
+            if (!(D_1F8001F8 & 15)) func_80020058(0x1D, 0);
+        } else if (D_8009C9D8[0] & 0x40) {
+            func_800EDEBC(obj, 12);
+            if (!(D_1F8001F8 & 15)) func_80020058(0x1D, 0);
+            obj->y.w += 0x28000;
+            if (obj->unk69) {
+                obj->unk8C = D_80114638[obj->unkB0];
+                obj->unkAA = 0;
+                obj->unk9E = 0;
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+                break;
+            }
+            px = obj->unk40->h.i + (obj->unk2E & 1 ? 8 : -8);
+            y = obj->y.h.i + 16;
+            other = D_8009E454;
+            x = px - (other->unk40->h.i - other->unk6C);
+            y -= other->y.h.i + (other->unk72 - other->unk70);
+            if ((u16)x < other->unk6E && (obj->unk69 || func_80120904(obj, x, y, other->unk3))) {
+                obj->unk8C = D_80114638[obj->unkB0];
+                obj->unkAA = 0;
+                obj->unk9E = 0;
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+            }
+        }
+        obj->unk40->h.i = obj->unk40->h.i + (obj->unk2E & 1 ? -2 : 2);
+        px = obj->unk40->h.i + (obj->unk2E & 1 ? -8 : 8);
+        y = obj->y.h.i - 16;
+        other = D_8009E454;
+        x = px - (other->unk40->h.i - other->unk6C);
+        y -= other->y.h.i + (other->unk72 - other->unk70);
+        if ((u16)x < other->unk6E) {
+            switch (func_80120884(obj, x, y, other->unk3)) {
+            case 0:
+                D_8009B698[8] = 1;
+                obj->unk40->h.i = obj->unk40->h.i + (obj->unk2E & 1 ? 4 : -4);
+                obj->unk7C = 0;
+                obj->unk7E = 0;
+                obj->unkB2 = 0;
+                obj->unk80 = 0;
+                obj->unk82 = 0;
+                obj->unkAC = 1;
+                func_800ED788(obj);
+                obj->unk5 = 2;
+                obj->unk6 = 3;
+                obj->unkAA = 0;
+                break;
+            case 2:
+                obj->unk9E = 5;
+                obj->unk5 = 0x26;
+                obj->unk6 = 0;
+                break;
+            }
+        }
+        break;
+    }
+    if (D_1F8001FC & D_1F8003C6) {
+        D_8009C618 = 0;
+        obj->unk9C = 1;
+        obj->unk9E = 0;
+        obj->unkAA = 0;
+        /* Keep the X store before the options check. */
+        *(volatile s16 *)&obj->unk40->h.i = obj->unk40->h.i + (obj->unk2E & 1 ? 16 : -16);
+        if (D_8009BCEC & 0x40) {
+            if (D_8009C9D8[0] & D_1F8003C4) obj->unkA7 = 1;
+        }
+        obj->unk5 = 2;
+        obj->unk6 = 0;
+    }
+    if (obj->unk69) {
+        func_800200EC(0x1C, 0x7F);
+        D_8009B698[8] = 0;
+        obj->unkA7 = 0;
+        obj->unkAC = 0;
+        obj->unk9C = 0;
+        obj->unk9E = 0;
+        obj->unkAA = 0;
+        obj->unk8C = D_80114638[obj->unkB0];
+        obj->unk5 = 3;
+        obj->unk6 = 1;
+    } else if (func_800431CC(obj, 0, 0)) {
+        func_800200EC(0x1C, 0x7F);
+        D_8009B698[8] = 0;
+        obj->unkA7 = 0;
+        obj->unkAC = 0;
+        obj->unk9C = 0;
+        obj->unk9E = 0;
+        obj->unkAA = 0;
+        obj->unk8C = D_80114638[obj->unkB0];
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+    }
+}
 
 s16 func_80120974(void *, s32, s32, s32);
 
@@ -1023,8 +1161,6 @@ void func_8011F710(Obj *obj, Obj *other) {
 }
 
 s16 func_80120778(Obj *, s16, s16, s32, u8);
-s16 func_80120814(void *, s32, s32, s32);
-s16 func_80120904(void *, s32, s32, s32);
 
 static inline void stopAtCeiling(Obj *obj) {
     if (obj->unk7E < 0) obj->unk7E = 0;
@@ -1265,8 +1401,6 @@ void func_80120598(Obj *obj, Obj *other) {
         D_1F8003C0 = other;
     }
 }
-
-s16 func_80120884(void *, s32, s32, s32);
 
 /* Probe ahead of the object and move toward the contact point. */
 void func_80120608(Obj *obj, Obj *other) {
@@ -2159,7 +2293,223 @@ void func_8012302C(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_80123168);
+extern void *D_8012DDA8;
+void func_801211A0(Obj *obj);
+void func_80122734(Obj *obj);
+
+/* Dispatch movement and hit reactions, then respawn at the saved position. */
+void func_80123168(Obj *obj) {
+    s16 *saved = (s16 *)&obj->unkB4;
+    Obj *parent;
+    s32 type;
+    s32 jitter, model;
+    u16 base;
+    u8 step;
+
+    switch (obj->unk4) {
+    case 0:
+        switch (obj->unk5) {
+        case 0:
+            obj->unkA = 0;
+            obj->unk8C = 0;
+            if (!(obj->unk3 & 0x7F)) {
+                saved[1] = obj->unk30;
+                saved[2] = obj->unk34;
+                saved[3] = obj->unk38;
+            } else {
+                saved[1] = obj->unk40->h.i;
+                saved[2] = obj->y.h.i;
+                saved[3] = obj->unk44->h.i;
+            }
+            obj->unk9D = 0;
+            model = D_1F8002E8;
+            step = obj->unk5;
+            obj->unk1E = 2;
+            obj->unk6C = 12;
+            obj->unk6E = 24;
+            obj->unk70 = 16;
+            obj->unkD = 0;
+            obj->unk72 = 32;
+            obj->unk3C = model;
+            obj->unk5 = step + 1;
+            break;
+        case 1:
+            if (obj->unk3 & 0x80) obj->unkD = 1;
+            else obj->unkD = 0;
+            obj->unk8 = 0x7B52;
+            obj->unk6A = 1;
+            obj->unkF = -9;
+            obj->unk24 = 0;
+            obj->unk5 = 0;
+            obj->unk4++;
+            if (!(obj->unk3 & 0x7F)) {
+                obj->unk0 = 7;
+            } else {
+                saved[4] = obj->x.h.i - 64;
+                saved[5] = obj->x.h.i + 64;
+            }
+            break;
+        }
+        break;
+    case 1:
+        if (D_8009BCA0.unk2C == 33 && D_8009BCA2 == 1) break;
+        if (D_8009BCAA && obj->unk5 != 8) {
+            func_80022E44(obj);
+            break;
+        }
+        if (obj->unk5) func_80022E44(obj);
+        if (!obj->unk9E) {
+            switch (obj->unk5) {
+            case 0:
+                func_80120D9C(obj);
+                break;
+            case 1:
+                func_80121070(obj);
+                break;
+            case 2:
+                func_801211A0(obj);
+                goto periodic;
+            case 3:
+                func_80121410(obj);
+                goto periodic;
+            case 4:
+                func_80121900(obj);
+                goto periodic;
+            case 5:
+                func_80121CF0(obj);
+                goto periodic;
+            case 6:
+                func_8012224C(obj);
+                goto periodic;
+            case 7:
+                func_801225D8(obj);
+                goto periodic;
+            case 8:
+                type = obj->unk6;
+                switch (type) {
+                case 0:
+                    obj->unk0 = 2;
+                    obj->unkB4 = 3;
+                    obj->unk6A = 1;
+                    *(s16 *)&obj->unkAC = 18;
+                    obj->unk6++;
+                    obj->unk24 = D_8012DDEC[0];
+                    func_800229FC(obj);
+                    break;
+                case 1:
+                    if (func_80022A50(obj)) {
+                        obj->unk20 = 120;
+                        obj->unk6++;
+                    }
+                    break;
+                case 2:
+                    if (D_1F8001F8 & 3) obj->unkD = 1;
+                    else obj->unkD = 0;
+                    if (--obj->unk20 == 0) {
+                        obj->unk0 = 1;
+                        obj->unkD = 1;
+                        obj->unk5 = 3;
+                        obj->unk6 = 0;
+                    }
+                    break;
+                }
+                goto periodic;
+            }
+        } else if (!obj->pad9F[0]) {
+            obj->unkD2 = obj->unk40->h.i;
+            obj->pad9F[0] = 15;
+        } else {
+            jitter = func_80022570() & 3;
+            base = obj->unkD2 - 2;
+            obj->unk40->h.i = base + jitter;
+            if (!--obj->pad9F[0]) {
+                obj->unk9E = 0;
+                obj->unk40->h.i = obj->unkD2;
+            }
+        }
+        obj->unk9D = 0;
+        break;
+    case 2:
+        switch (obj->unk5) {
+        case 0:
+            func_80122734(obj);
+            if (!func_80022E44(obj)) {
+periodic:
+                if (!((D_1F8001F8 + D_1F800198) & 7)) func_80023020(obj);
+            }
+            break;
+        case 1:
+            func_80122B6C(obj);
+            func_80022E44(obj);
+            break;
+        case 2:
+            func_8012302C(obj);
+            if (!func_80022E44(obj)) obj->unk4 = 3;
+            break;
+        case 3:
+            switch (obj->unk6) {
+            case 0:
+                obj->unk6++;
+                *(s16 *)&obj->unkAC = 1;
+                obj->unk24 = D_8012DDA8;
+                func_800229FC(obj);
+                break;
+            case 1:
+                if (func_80022A50(obj)) {
+                    obj->unk0 = 1;
+                    obj->unk4 = 1;
+                    obj->unk9C = 0;
+                    obj->unk5 = 3;
+                    obj->unk6 = 0;
+                }
+                break;
+            }
+            func_80022E44(obj);
+            break;
+        }
+        obj->unk9D = 0;
+        break;
+    case 3:
+        obj->unkD = 0;
+        obj->unk3 &= 0x7F;
+        obj->unk20 = 900 + ((func_80022570() & 7) << 4);
+        obj->unk0 = 7;
+        obj->unk8C = 0;
+        obj->unkF = -9;
+        obj->unkB = 0;
+        obj->unk4++;
+        break;
+    case 4:
+        if (D_8009BCAA) break;
+        if (--obj->unk20 == -1) {
+            obj->unk9C = 0;
+            obj->unk70 = 16;
+            obj->unk72 = 32;
+            obj->unkA = 0;
+            obj->unk6A = 1;
+            obj->unkB = 0;
+            obj->unkF = -9;
+            obj->unk4 = 0;
+            obj->unk5 = 1;
+            obj->unk6 = 0;
+            obj->unk7 = 0;
+            *(s16 *)&obj->unkAC = 16;
+            obj->unk24 = D_8012DDE4[0];
+            func_800229FC(obj);
+            if (!(obj->unk3 & 0x7F)) {
+                parent = obj->unk90;
+                obj->unk40->h.i = saved[1] + parent->unk40->h.i;
+                obj->y.h.i = saved[2] + parent->y.h.i;
+                obj->unk44->h.i = saved[3] + parent->unk44->h.i;
+            } else {
+                obj->unk40->h.i = saved[1];
+                obj->y.h.i = saved[2];
+                obj->unk44->h.i = saved[3];
+            }
+        }
+        break;
+    }
+}
 
 /* Advance the animation while substate 6 is zero. */
 void func_80123870(Obj *obj) {
