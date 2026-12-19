@@ -135,6 +135,7 @@ Step 2 puts the player in state 4 and uses two 30-update waits. It increments
 returns the player to state 1 and clears the task's step and sub-state.
 
 ## Not matched
+- `func_800F9670` remains in assembly. Three words differ around allocation, the slot increment and the first actor field.
 - `func_800F5F20` remains in assembly. The prop loop needs a second copy of the index increment after allocation.
 - The current split config marks `func_800EA86C` as an internal label
   in `func_800EA610` and `func_800EA9B8` as an internal label in
@@ -237,6 +238,7 @@ From the source comments; not yet described in the sections above.
 | `func_800FAF5C` | Sub-state dispatcher: 0 = pick the next step from progress flags (same as func_800FABCC), 1-3 = run that step. |
 | `func_800FB050` | Initialize the progress task, run the same sub-state dispatcher as func_800FAF5C, advance to closing state, or free the task. |
 | `func_800FBFA8` | Checks the player position against 7 small trigger points (sub-state 3, remembering the index in unk24) and four fixed areas (sub-states 8-11). |
+| `func_800F8BDC` | Alternate lines 19 through 27 between two speakers. When `D_8009C294` is set, start at line 26. |
 | `func_800F9278` | Start an interaction with the speaker, wait for the helper to finish and restore player control. |
 | `func_800FC0E8` | Move the player up for 84 frames. The first walk sets the progress flag halfway through and again at the end. |
 | `func_800FCCA4` | Allocate actors from the spawn list and register each successful allocation at its original index. |

@@ -581,7 +581,153 @@ void func_800F8974(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F6600", func_800F8BDC);
+extern u8 D_8009C294;
+
+static inline void startLine(Obj *first, Obj *second, SPos *pos, s32 line) {
+    Obj *speaker = (line & 1) ? first : second;
+
+    *pos = *(SPos *)&speaker->x;
+    if (line == 19 || !(line & 1)) {
+        speaker->unk2E = 3;
+    }
+    speaker->unk90 = func_800307AC(2, line, pos);
+    func_800EDBE8(first, (line & 1) ? 11 : 3, 0);
+    func_800EDBE8(second, (line & 1) ? 3 : 11, 0);
+}
+
+/* Alternate two speakers, skipping the opening exchange on repeat visits. */
+void func_800F8BDC(Obj *obj) {
+    Obj *first = D_8009E640[0];
+    Obj *second = D_8009E640[1];
+    SPos pos;
+
+    switch (obj->unk6) {
+    case 0:
+        first->unk5 = 2;
+        first->unk6 = 0;
+        second->unk5 = 2;
+        second->unk6 = 0;
+        D_800A539D = 2;
+        D_800A539E = 0;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        obj->unk6++;
+        break;
+    case 1: {
+        u8 *seen = &D_8009C294;
+
+        D_8009BCA6 = 1;
+        obj->unk6++;
+        if (!*seen) {
+            *seen = 1;
+        } else {
+            obj->unk6 = 11;
+        }
+        break;
+    }
+    case 2:
+        startLine(first, second, &pos, 19);
+        obj->unk6++;
+        break;
+    case 3:
+        if (first->unk90->unk4 == 2) {
+            first->unk90->unk4 = 3;
+            startLine(first, second, &pos, 20);
+            obj->unk6++;
+        }
+        break;
+    case 4:
+        if (second->unk90->unk4 == 2) {
+            second->unk90->unk4 = 3;
+            startLine(first, second, &pos, 21);
+            obj->unk6++;
+        }
+        break;
+    case 5:
+        if (first->unk90->unk4 == 2) {
+            first->unk90->unk4 = 3;
+            startLine(first, second, &pos, 22);
+            obj->unk6++;
+        }
+        break;
+    case 6:
+        if (second->unk90->unk4 == 2) {
+            second->unk90->unk4 = 3;
+            startLine(first, second, &pos, 23);
+            obj->unk6++;
+        }
+        break;
+    case 7:
+        if (first->unk90->unk4 == 2) {
+            first->unk90->unk4 = 3;
+            startLine(first, second, &pos, 24);
+            obj->unk6++;
+        }
+        break;
+    case 8:
+        if (second->unk90->unk4 == 2) {
+            second->unk90->unk4 = 3;
+            startLine(first, second, &pos, 25);
+            obj->unk6++;
+        }
+        break;
+    case 9:
+        if (first->unk90->unk4 == 2) {
+            first->unk90->unk4 = 3;
+            func_800EDBE8(first, 3, 0);
+            obj->unk6++;
+            if (D_8009C1B7 != 255) {
+                obj->unk8 = 200;
+                func_8001E220(0xAB, 0, 0);
+            } else {
+                obj->unk6 = 11;
+            }
+        }
+        break;
+    case 10:
+        if (--obj->unk8 == 0) {
+            obj->unk6++;
+        }
+        break;
+    case 11:
+        startLine(first, second, &pos, 26);
+        obj->unk6++;
+        break;
+    case 12:
+        if (second->unk90->unk4 == 2) {
+            second->unk90->unk4 = 3;
+            startLine(first, second, &pos, 27);
+            obj->unk6++;
+        }
+        break;
+    case 13:
+        if (first->unk90->unk4 == 2) {
+            first->unk90->unk4 = 3;
+            func_800EDBE8(first, 3, 0);
+            func_800EDBE8(second, 3, 0);
+            obj->unk6 = 20;
+        }
+        break;
+    case 20:
+        first->unk68 = 0;
+        second->unk68 = 0;
+        first->unk5 = 0;
+        first->unk6 = 0;
+        second->unk5 = 0;
+        second->unk6 = 0;
+        D_8009C293 = 0;
+        D_8009BCA7 = 0;
+        D_8009BCA6 = 0;
+        D_8009BCAA = 0;
+        D_800A5444 = 0;
+        D_800A539C = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+}
 
 /* Waits until D_8009C141 is clear and game-state byte 2 is set, then calls
    func_8001E220(0x35, 0, 0) (probably plays a sound); then resets. */
@@ -734,5 +880,5 @@ void func_800F95C8(Obj *obj) {
     }
 }
 
-/* NONMATCHING: 3/119 words differ in the slot increment and first store after allocation. */
+/* NONMATCHING notes: 3/119 words differ. Binding the actor to a0 leaves the first store using the return register and blocks the slot increment in the branch delay slot. */
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F6600", func_800F9670);
