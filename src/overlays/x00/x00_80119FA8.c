@@ -532,7 +532,65 @@ inline void func_8011C624(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_8011C650);
+/* Adjust three angles starting at the second child according to contact and time. */
+void func_8011C650(Obj *obj) {
+    Obj *first, *child, *tip;
+    u8 contacts;
+
+    switch (obj->unk5) {
+    case 0:
+        obj->unk20 = 0;
+        obj->unk6B = 0;
+        obj->unk5++;
+        /* fall through */
+    case 1:
+        first = obj->unk94->unk94;
+        child = first->unk94;
+        tip = child->unk94;
+        contacts = first->unk69 | ((tip->unk69 << 2) | (child->unk69 << 1));
+        switch (contacts) {
+        case 0:
+            obj->unk20 = 0;
+            func_8011C554(first);
+            func_8011C554(child);
+            func_8011C554(tip);
+            break;
+        case 1:
+            obj->unk20 = 0;
+            func_8011C5A0(first);
+            func_8011C554(child);
+            func_8011C554(tip);
+            break;
+        case 2:
+            obj->unk20++;
+            func_8011C5A0(first);
+            func_8011C554(child);
+            func_8011C554(tip);
+            break;
+        case 3:
+            obj->unk20++;
+            func_8011C5A0(first);
+            func_8011C554(child);
+            func_8011C554(tip);
+            break;
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+            if (obj->unk20++ < 10) {
+                func_8011C5F8(first);
+                func_8011C5F8(child);
+                func_8011C5F8(tip);
+            } else {
+                func_8011C5A0(first);
+                func_8011C5A0(child);
+                func_8011C5A0(tip);
+            }
+            break;
+        }
+        break;
+    }
+}
 
 /* Adjust three child angles according to their contacts and the elapsed timer. */
 void func_8011C9C0(Obj *obj) {
@@ -678,7 +736,6 @@ static inline void x00_PositionChild(Obj *obj) {
     x00_ProjectionBounds(obj, x, y);
 }
 
-void func_8011C650(Obj *obj);
 
 /* Position the child before dispatching the subtype update. */
 void func_8011D080(Obj *obj) {
@@ -779,16 +836,332 @@ void func_8011D500(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_8011D65C);
+/* Keep separate subtype dispatch entries for the same parent-driven rotation. */
+static inline void x00_FollowParentTurn(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unk6 = obj->unk90->unk6;
+        if (obj->unk6 == 3) obj->unk88 = 0x600;
+        break;
+    case 1:
+        obj->unk88 = (obj->unk88 + 32) & 0xFFF;
+        if (obj->unk88 >= 0x600) obj->unk6++;
+        break;
+    case 2:
+        break;
+    case 3:
+        obj->unk88 = (obj->unk88 - 32) & 0xFFF;
+        if (!obj->unk88) obj->unk6 = 0;
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_8011DB88);
+/* Rotate each subtype through its trigger sequence while visible. */
+void func_8011D65C(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        obj->unkA4 = 0;
+        break;
+    case 1:
+        if (!func_80022E44(obj)) {
+            break;
+        }
+        switch (obj->unk3) {
+        case 0:
+            switch (obj->unk6) {
+            case 0:
+                if (D_1F80016E >= -120 && (u16)(obj->unk40->h.i - D_1F80016A + 64) < 128) {
+                    obj->unk6++;
+                }
+                break;
+            case 1:
+                obj->unk88 = (obj->unk88 - 16) & 0xFFF;
+                if (obj->unk88 <= 0xC00) obj->unk6++;
+                break;
+            case 2:
+                break;
+            }
+            break;
+        case 1:
+            if (D_8009C173) {
+                func_8011D500(obj);
+            }
+            break;
+        case 2:
+            x00_FollowParentTurn(obj);
+            break;
+        case 3:
+            if (D_8009C355 == 1) {
+                switch (obj->unk6) {
+                case 0:
+                    if ((u16)(obj->unk40->h.i - D_1F80016A + 32) <= 64 &&
+                        (u16)(obj->y.h.i - D_1F80016E + 48) <= 96) {
+                        obj->unk6++;
+                    }
+                    break;
+                case 1:
+                    obj->unk88 = (obj->unk88 + 16) & 0xFFF;
+                    if (obj->unk88 >= 0x400) obj->unk6++;
+                    break;
+                case 2:
+                    if (!obj->unk1) {
+                        obj->unk88 = 0;
+                        obj->unk6 = 0;
+                    }
+                    break;
+                }
+            }
+            break;
+        case 4:
+            switch (obj->unk6) {
+            case 0:
+                if (*(u16 *)&D_800A539C == 0x300) obj->unk6++;
+                break;
+            case 1:
+                obj->unk88 = (obj->unk88 + 32) & 0xFFF;
+                if (obj->unk88 >= 0x600) obj->unk6++;
+                break;
+            case 2:
+                obj->unk6++;
+                D_800A539C = 5;
+                D_800A539D = 2;
+                D_800A539E = 0;
+                D_800A539F = 0;
+                break;
+            }
+            break;
+        case 5:
+            switch (obj->unk6) {
+            case 0:
+                obj->unk6 = obj->unk90->unk6;
+                break;
+            case 1:
+                obj->unk88 = (obj->unk88 - 32) & 0xFFF;
+                if (obj->unk88 <= 0xA00) obj->unk6++;
+                break;
+            case 2:
+                break;
+            }
+            break;
+        case 6:
+            if (D_8009C4A7) {
+                switch (obj->unk6) {
+                case 0:
+                    if ((u16)(obj->unk40->h.i - D_1F80016A + 32) <= 64) {
+                        /* Finish both stores before the event flag check. */
+                        do {
+                            obj->unk88 = 0;
+                            obj->unk6 = 1;
+                        } while (0);
+                        if (!D_8009BCA2) {
+                            obj->unk6 = 3;
+                            obj->unk88 = 0xA00;
+                        }
+                    }
+                    break;
+                case 1:
+                    obj->unk88 = (obj->unk88 - 32) & 0xFFF;
+                    if (obj->unk88 <= 0xA00) obj->unk6++;
+                    break;
+                case 2:
+                    break;
+                case 3:
+                    obj->unk88 = (obj->unk88 + 32) & 0xFFF;
+                    if (!obj->unk88) obj->unk6 = 0;
+                    break;
+                }
+            }
+            break;
+        case 7:
+            x00_FollowParentTurn(obj);
+            break;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
+
+typedef struct {
+    u16 bend, target;
+    s16 initialX;
+    u16 initialY;
+    s32 dx, dy, dz;
+} X00Link;
+
+/* Link data occupies the object fields from 0xBC through 0xCF. */
+#define LINK_DATA(part) ((X00Link *)(part)->padBC)
+
+extern s16 D_80137EF0[];
+extern u16 D_80137F0C[];
+
+/* Store link offsets and rotate the chain from the parent in response to contact. */
+void func_8011DB88(Obj *obj) {
+    s32 in[4], out[4];
+    s16 rotation[4];
+    GteMatrix matrix, *transform;
+    Obj *part, *prev;
+    s32 x, y, z, delta;
+    /* Otherwise GCC gives s2 to Y and shifts both coordinate registers. */
+    register s32 angle __asm__("s2");
+    s32 divisor;
+    s32 step;
+    s32 index;
+
+    switch (obj->unk4) {
+    case 0:
+        if (obj->unkC == 0) {
+            part = obj;
+            prev = obj->unk90;
+            divisor = 0;
+            x = prev->x.w - 23 * 65536;
+            y = prev->y.w + 16 * 65536;
+            z = prev->z.w;
+            prev->unk94 = NULL;
+            prev = part;
+            for (;;) {
+                part->unkB4 = 0;
+                part->unkB6 = 0;
+                part->unkB8 = D_80137EF0[divisor++];
+                LINK_DATA(part)->bend = 4096;
+                LINK_DATA(part)->target = 4096;
+                LINK_DATA(part)->initialX = part->x.h.i;
+                LINK_DATA(part)->initialY = part->y.h.i;
+                if (part->unk94) {
+                    part = part->unk94;
+                    LINK_DATA(prev)->dx = part->x.w - x;
+                    LINK_DATA(prev)->dy = part->y.w - y;
+                    LINK_DATA(prev)->dz = part->z.w - z;
+                    prev->unk6C = part->x.h.i;
+                    prev->unk70 = part->y.h.i;
+                    x = part->x.w;
+                    y = part->y.w;
+                    z = part->z.w;
+                    prev = part;
+                } else {
+                    part->x.h.i -= 30;
+                    LINK_DATA(part)->dx = part->x.w - x;
+                    LINK_DATA(part)->dy = part->y.w - y;
+                    LINK_DATA(part)->dz = part->z.w - z;
+                    part->unk6C = part->x.h.i;
+                    part->unk70 = part->y.h.i;
+                    break;
+                }
+            }
+        }
+        obj->unk4++;
+        break;
+    case 1:
+        if (obj->unkC == 0) {
+            /* Separate initialization so GCC keeps the first link in the scan loop. */
+            do {
+                part = obj;
+                obj->unkB4 = 0;
+            } while (0);
+            index = 0;
+            while (1) {
+                if (part->unk69) {
+                    obj->unkB4 = index;
+                    part->unk69 = 0;
+                    break;
+                }
+                if (part->unk68) {
+                    obj->unkB4 = index;
+                    part->unk68 = 0;
+                    break;
+                }
+                part = part->unk94;
+                index++;
+                if (part == NULL) {
+                    break;
+                }
+            }
+            step = obj->y.h.i - LINK_DATA(obj)->initialY;
+            if (obj->unkB4 != obj->unkB6) {
+                obj->unkB6 = obj->unkB4;
+                LINK_DATA(obj)->target = D_80137F0C[obj->unkB4];
+            }
+            if (LINK_DATA(obj)->bend != LINK_DATA(obj)->target) {
+                delta = LINK_DATA(obj)->target - LINK_DATA(obj)->bend;
+                if ((u32)(delta + 1) < 3) {
+                    LINK_DATA(obj)->bend = LINK_DATA(obj)->target;
+                } else {
+                    LINK_DATA(obj)->bend += delta / 4;
+                }
+            }
+            part = obj;
+            transform = &matrix;
+            angle = 0;
+            prev = obj->unk90;
+            x = prev->x.w - 23 * 65536;
+            y = prev->y.w + 16 * 65536;
+            z = prev->z.w;
+            part->x.w = x;
+            part->y.w = y;
+            part->z.w = z;
+            for (;;) {
+                /* Round toward zero like division by four, testing the original angle. */
+                s32 rounded = angle;
+
+                rotation[0] = 0;
+                rotation[1] = 0;
+                if (angle < 0) {
+                    rounded = angle + 3;
+                }
+                rotation[2] = (rounded >> 2) + ((s16)LINK_DATA(obj)->bend - 4096) / part->unkB8;
+                RotMatrix(rotation, transform);
+                part->unk84 = rotation[0];
+                part->unk88 = rotation[1];
+                part->unk8C = rotation[2];
+                in[0] = LINK_DATA(part)->dx;
+                in[1] = LINK_DATA(part)->dy;
+                in[2] = LINK_DATA(part)->dz;
+                ApplyMatrixLV(transform, in, out);
+                x += out[0];
+                y += out[1];
+                z += out[2];
+                if (!part->unk94) {
+                    break;
+                }
+                prev = part;
+                part = part->unk94;
+                part->x.w = x;
+                part->y.w = y;
+                part->z.w = z;
+                prev->unk6C = part->x.h.i;
+                prev->unk70 = part->y.h.i;
+                angle += step;
+            }
+            part->unk6C = x >> 16;
+            part->unk70 = y >> 16;
+        }
+        if (obj->unkC < 9) {
+            func_80022E44(obj);
+        }
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
+
+#undef LINK_DATA
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_8011DFB8);
 
 /* NONMATCHING notes: The repeated model table loads and offset use different registers (7/46 words differ). */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_8011E520);
 
-extern u8 D_800A53A7;
 
 /* Lower the sprite over 240 updates and restore the player's movement state. */
 void func_8011E5D8(Obj *obj) {
