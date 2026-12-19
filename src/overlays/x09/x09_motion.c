@@ -258,7 +258,7 @@ void func_8012477C(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: grab-and-lift state; best C is 2/421 words off: in sub-state 8 the original loads the constant 16 into its saved register before the 32, and no store order, volatile mix or local variable reproduced that. */
+/* NONMATCHING notes: In substate 8 GCC loads 32 before 16 even with volatile bounds stores and the radius bound to s0, 2/421 words differ. */
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_80124D7C);
 
 extern void *D_8012E270, *D_8012E274;
@@ -495,8 +495,100 @@ void func_801257A8(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: lunge, wall bounce and recoil states; best C is 24/278 words off: the original keeps the stores before each animation change on the saved register and shares the animation-store tail between the bounce and state-4 paths, which needs volatile stores here and still leaves the bounce block reordered. */
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_80125BD8);
+/* Lunge forward, recoil on contact, then pause and turn around. */
+void func_80125BD8(Obj *obj) {
+    void *animation;
+    /* The bounce and pause paths share a store through a0. Keep the timer in v1 to leave v0 for the substate. */
+    register Obj *target __asm__("a0");
+    register s16 wait __asm__("v1");
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk0 = 3;
+        obj->unk6++;
+        if (obj->unk2E) {
+            obj->unk80 = -0x280;
+            obj->unk7C = 0x200;
+        } else {
+            obj->unk80 = 0x280;
+            obj->unk7C = -0x200;
+        }
+        /* Keep the timer and speed stores before their animation loads. */
+        *(volatile s16 *)&obj->unk20 = 32;
+        *(s16 *)&obj->unkAC = 0;
+        obj->unk24 = D_8012E230;
+        func_800229FC(obj);
+        obj->unkA = 0;
+        obj->unk8C = 0;
+        obj->unk9A = 0;
+        func_8001FFE8(156);
+        break;
+    case 1:
+        func_80022A50(obj);
+        obj->unk40->w += obj->unk80 << 8;
+        if (x09_ProbeHit(obj)) {
+            obj->unk6 = 3;
+            obj->unk82 = 0x200;
+            obj->unk7E = -16;
+            obj->unk20 = 0;
+            *(s16 *)&obj->unkAC = 4;
+            *(volatile s16 *)&obj->unk80 = obj->unk80 + obj->unk7C;
+            animation = D_8012E240;
+            goto animate;
+        } else {
+            func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 48);
+            if (--obj->unk20 == -1) {
+                obj->unk6++;
+                *(s16 *)&obj->unkAC = 4;
+                obj->unk24 = D_8012E240;
+                func_800229FC(obj);
+                obj->unk80 += obj->unk7C;
+            }
+        }
+        break;
+    case 2:
+        obj->unk40->w += obj->unk80 << 8;
+        if (!x09_ProbeHit(obj)) {
+            func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 48);
+        }
+        if (func_80022A50(obj)) obj->unk6 = 4;
+        break;
+    case 3:
+        if (func_80022A50(obj)) {
+            *(s16 *)&obj->unkAC = 0;
+            obj->unk24 = D_8012E22C;
+            func_800229FC(obj);
+        }
+        obj->unk40->w -= obj->unk80 << 8;
+        x09_ProbeHit(obj);
+        obj->y.w -= obj->unk82 << 8;
+        obj->unk82 += obj->unk7E;
+        if (obj->unk82 <= -0x200) obj->unk6 = 4;
+        func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 48);
+        break;
+    case 4:
+        wait = 32;
+        *(volatile s16 *)&obj->unk20 = wait;
+        obj->unk6++;
+        *(s16 *)&obj->unkAC = 0;
+        animation = D_8012E22C;
+animate:
+        target = obj;
+        target->unk24 = animation;
+        func_800229FC(target);
+        break;
+    case 5:
+        func_80022A50(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk0 = 1;
+            obj->unk4 = 1;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            obj->unk2E = 1 - obj->unk2E;
+        }
+        break;
+    }
+}
 
 extern void *D_8012E24C, *D_8012E250;
 
@@ -1050,7 +1142,6 @@ extern void *D_8012E248;
 void func_80124148(Obj *obj);
 void func_8012477C(Obj *obj);
 void func_80124D7C(Obj *obj);
-void func_80125BD8(Obj *obj);
 void func_80126028(Obj *obj);
 void func_80126B64(Obj *obj);
 
@@ -1775,10 +1866,86 @@ void func_80128EB8(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: spawn-list loop like x17 func_80117FBC; the original keeps the parent in s5 and the address of D_8009C134 (also read at -2) in s4, hoisted after the constants 3 and 0xFF, and the C tried either fails to hoist it or hoists it first; best is 132/152 words off. */
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_80128FE0);
+typedef struct {
+    s16 flags;
+    u16 unk2;
+    u16 animation;
+    s16 unk6, unk8, unkA, unkC;
+    u16 unkE;
+    s16 unk10;
+    s16 x, y, z;
+    s16 subtype, variant;
+} X09Spawn;
 
-extern u8 D_8009C1BB, D_8009C1BC;
+extern X09Spawn D_8012A630[];
+extern u8 D_8009C1BC;
+
+/* Spawn the area list and set each registered actor's state from progress flags. */
+void func_80128FE0(Obj *parent) {
+    X09Spawn *entry;
+    Obj *obj;
+    s16 i;
+    u8 *flags;
+    s32 active;
+    s32 end;
+
+    i = 0;
+    entry = D_8012A630;
+    if (entry->flags == 0xFF) return;
+    active = 3;
+    end = 0xFF;
+    flags = &D_8009C134;
+    for (; entry->flags != end; entry = &D_8012A630[++i]) {
+        /* Reload the flags separately from the terminator check. */
+        if (*(volatile u16 *)&entry->flags & 0x80) {
+            Obj *child = func_80018474();
+            if (child != NULL) {
+                child->unk0 = 1;
+                child->unk2 = 0x1A;
+                child->unkA = 0x10;
+                child->unk2E = entry->unk2;
+                child->unk3 = entry->subtype;
+                child->unkC = entry->variant;
+                child->x.h.i = entry->x;
+                child->y.h.i = entry->y;
+                child->z.h.i = entry->z;
+            }
+        } else {
+            obj = func_80018354();
+            if (obj != NULL) {
+                /* Keep this comparison constant inside the loop. Otherwise GCC hoists it into s5. */
+                register s32 one __asm__("v0");
+
+                obj->unk0 = active;
+                obj->unk2 = 0x32;
+                obj->unkA = 0;
+                obj->unk2E = entry->unk2;
+                obj->unk3 = entry->subtype;
+                obj->unkC = entry->variant;
+                obj->x.h.i = entry->x;
+                obj->y.h.i = entry->y;
+                obj->z.h.i = entry->z;
+                obj->unkB4 = entry->animation;
+                obj->unkB8 = entry->unk10;
+                obj->unkBA = entry->unkE;
+                obj->unk74 = entry->unk6;
+                obj->unk76 = entry->unk8;
+                obj->unk78 = entry->unkA;
+                obj->unk7A = entry->unkC;
+                obj->unk90 = parent;
+                D_8009E640[i] = obj;
+                if (!obj->unkBA && D_8009C1BC == end) obj->unk4 = 2;
+                one = 1;
+                if (obj->unkBA == one) {
+                    if (flags[0] == end) obj->unk4 = active;
+                    if (flags[-2] != end) obj->unk4 = active;
+                }
+            }
+        }
+    }
+}
+
+extern u8 D_8009C1BB;
 
 /* Cutscene: freeze the player, spawn effects (func_800307AC) and play the first slot's animations by story flags, then release the player. */
 void func_80129240(Obj *obj) {
@@ -2012,8 +2179,6 @@ void func_80129A28(Obj *obj) {
 void func_80129A48(Obj *obj) {
     obj->unk4 = 3;
 }
-
-void func_80128FE0(Obj *obj);
 
 /* Initialize, update, close, or release the object according to its state. */
 void func_80129A54(Obj *obj) {

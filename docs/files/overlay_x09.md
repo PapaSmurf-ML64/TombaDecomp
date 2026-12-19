@@ -30,7 +30,7 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_80125410` | Follow the parent position and advance the animation for this substate. | matched |
 | `func_80125504` | Hop up or down toward the parent's height, then walk along the floor for a while. | matched |
 | `func_801257A8` | Dive along a wave, turn toward the parent when close, and pace back and forth otherwise. | matched |
-| `func_80125BD8` | Lunge forward, bounce off a wall or recoil upward, then turn around. | not matched: 24/278 words differ (store order before the animation changes) |
+| `func_80125BD8` | Lunge forward, bounce off a wall or recoil upward, then turn around. | matched |
 | `func_80126028` | Roll along the ground while spinning, turn at walls, then hop up and land back in the idle state. | matched |
 | `func_801265D8` | Drift in the current (sideways and vertical sine waves, wall probe) until released, then return to the idle state. | matched |
 | `func_80126B64` | Knocked away: bounce off walls and the floor, rise while spinning, or on the last hit spawn object 0x8A or 12. | matched |
@@ -40,7 +40,7 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_8012843C` | Push the player back from the sprite's side while near it, then run the walk-in, patrol or dialogue state. | matched |
 | `func_801288A4` | Wait for the player in range, then run the grab cutscene that carries the player away. | matched |
 | `func_80129240` | Cutscene: freeze the player, spawn effects and play the first slot's animations according to story flags, then release the player. | matched |
-| `func_80128FE0` | Spawn each entry of the area spawn list and register the actors in the object slots. | not matched: 132/152 words differ (hoisted register order) |
+| `func_80128FE0` | Spawn each entry of the area spawn list and register the actors in the object slots. | matched |
 | `func_80127C00` | Spin a rising sprite while its sideways speed falls to zero, then expire it. | matched |
 | `func_80128C5C` | Start an area event and move the player along the X and Z axes. | matched |
 | `func_8011A1E4` | Map subtype 1, 2 or 5–9 to a child offset and call `func_8011A268`. | matched |
