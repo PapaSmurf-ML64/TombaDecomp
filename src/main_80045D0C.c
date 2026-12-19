@@ -704,6 +704,7 @@ void func_8004C1E4(u8 *a0) {
     func_8004C258(&s, 0, *(s16 *)(a0 + 0x1E));
 }
 
+/* NONMATCHING notes: 25/651 words differ in saved input order, pointer selection and UV load scheduling. */
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004C258);
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004CC84);
@@ -1743,7 +1744,7 @@ void func_8004FB54(s32 shade) {
 /* Builds four 2D points from polar coordinates (func_8002296C/func_8002293C are probably
  * cos/sin-scaled lookups): p[0..1] at angle+0x140, p[2..3] at angle+0xC0 (radius r/2), and
  * p[4..7] = those points offset by the vector (angle, len). Probably a rotated quad. */
-void func_8004FD28(s16 *p, s32 angle, s16 r, s16 len) {
+inline void func_8004FD28(s16 *p, s32 angle, s16 r, s16 len) {
     u32 ang = angle & 0xFF;
     s32 a;
     s32 h;
@@ -1763,7 +1764,91 @@ void func_8004FD28(s16 *p, s32 angle, s16 r, s16 len) {
     p[7] = p[3] + dy;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004FE24);
+typedef struct {
+    u8 unk0[12];
+    s8 mode;
+    u8 unkD[3];
+    s16 points[2][8];
+    s16 length[2];
+    Pos16 origin[2];
+    s16 angle[2];
+} TrailQuads;
+
+/* Build the current segment and move its corners to the supplied origin. */
+static inline void update_trail_quad(Obj *obj, s16 x, s16 y, s32 index) {
+    TrailQuads *trail = (TrailQuads *)D_8009B6A0;
+    s16 *p;
+
+    trail->angle[index] = (*(s16 *)&obj->unkAA + 128) & 255;
+    func_8004FD28(trail->points[index], trail->angle[index], 16, trail->length[index]);
+    trail = (TrailQuads *)D_8009B6A0;
+    trail->origin[index].x = x;
+    trail->origin[index].y = y;
+    p = trail->points[index];
+    p[0] += x;
+    p[2] += x;
+    p[4] += x;
+    p[6] += x;
+    p[1] += y;
+    p[3] += y;
+    p[5] += y;
+    p[7] += y;
+}
+
+/* Rebuild the other segment with its saved angle and origin. */
+static inline void restore_trail_quad(s32 index) {
+    TrailQuads *trail = (TrailQuads *)D_8009B6A0;
+    s16 *p;
+
+    func_8004FD28(trail->points[index], trail->angle[index], 16, trail->length[index]);
+    trail = (TrailQuads *)D_8009B6A0;
+    p = trail->points[index];
+    p[0] += trail->origin[index].x;
+    p[2] += trail->origin[index].x;
+    p[4] += trail->origin[index].x;
+    p[6] += trail->origin[index].x;
+    p[1] += trail->origin[index].y;
+    p[3] += trail->origin[index].y;
+    p[5] += trail->origin[index].y;
+    p[7] += trail->origin[index].y;
+}
+
+/* Update one or both trail quads, or clear their corners for other modes. */
+void func_8004FE24(obj, x, y)
+    Obj *obj;
+    s16 x, y;
+{
+    TrailQuads *trail = (TrailQuads *)D_8009B6A0;
+    s16 *p;
+
+    switch (trail->mode) {
+    case 1:
+        update_trail_quad(obj, x, y, 0);
+        return;
+    case 2:
+        update_trail_quad(obj, x, y, 1);
+        restore_trail_quad(0);
+        return;
+    case 3:
+        update_trail_quad(obj, x, y, 0);
+        restore_trail_quad(1);
+        return;
+    }
+    {
+        /* Keep the fallback pointer in s2 and the length in s3, opposite the active cases. */
+        TrailQuads *clear;
+        register TrailQuads *current __asm__("$18") = (TrailQuads *)D_8009B6A0;
+        current->angle[0] = (*(s16 *)&obj->unkAA + 128) & 255;
+        func_8004FD28(current->points[0], current->angle[0], 16, current->length[0]);
+        clear = (TrailQuads *)D_8009B6A0;
+        p = clear->points[0];
+        p[0] = p[2] = p[4] = p[6] = 0;
+        p[1] = p[3] = p[5] = p[7] = 0;
+        p = clear->points[1];
+        p[0] = p[2] = p[4] = p[6] = 0;
+        p[1] = p[3] = p[5] = p[7] = 0;
+    }
+}
 
 /* Decrement the s16 timer at +0x98 by a1, clamping at 0. */
 void func_800505B0(u8 *p, u8 a1) {
