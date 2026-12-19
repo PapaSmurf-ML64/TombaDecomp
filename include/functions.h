@@ -214,7 +214,7 @@ u8 *func_80018504(void);
 void func_8001887C(void *obj);
 void func_8001F1C0(void);
 void func_80029734(s32 i, u8 v);
-void func_80029788(s32 id, s32 variant, s32 mode);
+s32 func_80029788(s32 id, s32 amount, s32 mode);
 void func_8002E3B0(u8);
 void func_8002E404(u8 *);
 void func_80033488(s16 selector);
