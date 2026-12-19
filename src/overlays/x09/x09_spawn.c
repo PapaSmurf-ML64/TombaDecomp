@@ -145,12 +145,56 @@ void func_8011A36C(Obj *obj) {
     }
 }
 
+/* Copy the player position and set the velocity for a 20-tick move. */
+static inline void x09_StartMove(Obj *obj) {
+    s32 unused[4]; /* Preserve the original stack frame. */
+    s32 dx, dy;
+    s32 ticks; /* Keep the second division in a register. */
 
-/* NONMATCHING notes: the original reloads unk20 after storing 20 and divides the second value by 20 in a register; a 16-byte unused local gives the frame; 58/88 words differ. */
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_spawn", func_8011A6F8);
+    if (obj->unk6 == 0) {
+        obj->unk1 = D_800A5398.unk1;
+        obj->unk2E = D_800A5398.unk2E & 1;
+        obj->unk24 = D_8012D3D0;
+        obj->unk40->h.i = D_800A5398.unk40->h.i;
+        obj->y.h.i = D_800A5398.y.h.i;
+        obj->unk44->h.i = D_800A5398.unk44->h.i;
+        /* The original reloads the timer for the first division. */
+        *(volatile s16 *)&obj->unk20 = 20;
+        dy = (-0x6C00 - (obj->y.h.i * 256)) / obj->unk20;
+        obj->unk8C = 0;
+        obj->unk30 = 32;
+        obj->unk34 = -960;
+        dx = 0x79B00 - (obj->unk40->h.i * 256);
+        ticks = 20;
+        dx /= ticks;
+        obj->unk1C |= 0x80;
+        obj->unk7E = dy;
+        obj->unk7C = dx;
+        obj->unkF = D_800A5398.unkF - 1;
+        obj->unk6++;
+    }
+}
 
-/* NONMATCHING notes: dispatches to func_8011A36C or an inlined copy of func_8011A6F8, so it waits for func_8011A6F8. */
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_spawn", func_8011A858);
+/* Start the move from the player position. */
+void func_8011A6F8(Obj *obj) {
+    x09_StartMove(obj);
+}
+
+/* Follow the player or start moving away while active. */
+void func_8011A858(Obj *obj) {
+    if (obj->unk1) {
+        switch (obj->unk5) {
+        case 0:
+            break;
+        case 1:
+            func_8011A36C(obj);
+            break;
+        case 2:
+            x09_StartMove(obj);
+            break;
+        }
+    }
+}
 
 extern u16 D_8012A584[], D_8012A586[], D_8012A588[], D_8012A58A[], D_8012A58C[];
 extern s16 D_8012A58E[];
