@@ -139,6 +139,8 @@ extern u8 D_1F8003D1;
 extern u8 D_1F8003D3;
 extern u8 D_1F8003CE;
 extern u8 D_8009C25C;
+extern u8 D_8009C131, D_8009C137, D_8009C24F, D_8009C253;
+extern u8 D_8009C25B, D_8009C292, D_8009C293, D_8009C305;
 extern u8 D_801249C8[]; /* x14 */
 extern volatile u16 D_8009C9DC;
 extern volatile u16 D_800A3952;
