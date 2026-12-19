@@ -260,6 +260,7 @@ s32 CdControl(s32, void *, void *);
 void DecDCTReset(s32 mode);
 s32 ClearImage(TileRect *, s32, s32, s32);
 s32 MoveImage(TileRect *, s32, s32);
+void SetDrawLoad(void *packet, TileRect *rect);
 void PutDispEnv(void *);
 void PutDrawEnv(void *);
 void SetDefDispEnv(void *, s32, s32, s32, s32);
