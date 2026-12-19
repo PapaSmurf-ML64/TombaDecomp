@@ -69,6 +69,10 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 | `func_8012CC5C` | Animate and update ground tilt. |
 | `func_8012D3FC` | Spawn an object with random facing one priority below the player. |
 | `func_80119FA8` | Run the event timer and restore the player's movement state. |
+| `func_8011A0E8` | Position the sprite relative to the camera and cycle palettes for types 1 and 3. |
+| `func_8011C9C0` | Adjust three child angles based on contacts and elapsed time. |
+| `func_8011CD28` | Adjust the object and two linked angles based on contacts and elapsed time. |
+| `func_8011E5D8` | Lower the sprite over 240 updates and restore the player’s movement state. |
 | `func_8011A424` | Animate the enlarged sprite until its timer expires or it leaves view. |
 | `func_8011A638` | Read the palette by subtype and decode the scale and angle from one byte. |
 | `func_8011A800` | Open a message and clear the event flags once it finishes. |

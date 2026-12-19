@@ -47,7 +47,115 @@ void func_80119FA8(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_8011A0E8);
+extern void *D_8013A5EC[];
+
+/* Position the sprite relative to the camera and cycle the palettes for types 1 and 3. */
+void func_8011A0E8(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unkD = 0x80;
+        obj->unk2E = 1;
+        obj->unk1E = 11;
+        obj->unkA = 7;
+        obj->z.h.i = 200;
+        obj->unkF = 0;
+        obj->unk30 = obj->x.h.i;
+        obj->unk34 = obj->y.h.i;
+        switch (obj->unk3) {
+        case 0:
+            obj->unk24 = D_8013A5EC[0];
+            break;
+        case 1:
+            obj->unkD = 1;
+            obj->unk24 = D_8013A5EC[1];
+            obj->unk20 = 10;
+            obj->unk22 = 0;
+            break;
+        case 2:
+            obj->unk24 = D_8013A5EC[2 + obj->unkC];
+            break;
+        case 3:
+            obj->unkD = 0x81;
+            obj->unk24 = D_8013A5EC[5];
+            obj->unk20 = 10;
+            obj->unk22 = 0;
+            break;
+        case 4:
+            obj->unk24 = D_8013A5EC[6];
+            obj->unk1E = 9;
+            obj->unkD = 0;
+            obj->unk20 = 10;
+            obj->unk22 = 0;
+            obj->unk2E = 1;
+            obj->unk6 = 0;
+            break;
+        case 5:
+            obj->unk24 = D_8013A5EC[7];
+            obj->z.h.i = 0;
+            obj->unkD = 1;
+            obj->unk8 = GetClut(128, 511);
+            obj->unk2E = 1;
+            obj->unk1E = 7;
+            obj->unkF = 10;
+            break;
+        case 6:
+            obj->z.h.i = 0;
+            obj->unk24 = D_8013A5EC[8];
+            obj->unkD = 1;
+            obj->unk8 = GetClut(128, 511);
+            obj->unk2E = 1;
+            obj->unk1E = 7;
+            obj->unkF = 10;
+            break;
+        case 7:
+            obj->unk24 = D_8013A5EC[9];
+            obj->unkD = 1;
+            obj->unk8 = GetClut(128, 511);
+            obj->unk2E = 1;
+            obj->unk1E = 7;
+            break;
+        }
+        obj->unk3C = D_1F8002D4[0];
+        func_800229FC(obj);
+        break;
+    case 1:
+        obj->unk1 = 1;
+        /* Finish the X update before loading the Y offset. */
+        do {
+            obj->x.h.i = obj->unk30 - D_1F800176;
+        } while (0);
+        obj->y.h.i = obj->unk34 - D_1F800186;
+        func_80018C40(obj);
+        switch (obj->unk3) {
+        case 1:
+            if (--obj->unk20 == 0) {
+                obj->unk20 = 10;
+                obj->unk22 ^= 1;
+                obj->unk8 = GetClut(208, 493 + obj->unk22);
+            }
+            break;
+        case 3:
+            if (--obj->unk20 == 0) {
+                obj->unk20 = 10;
+                obj->unk22 ^= 1;
+                obj->unk8 = GetClut(224, 493 + obj->unk22);
+            }
+            break;
+        case 4:
+            func_80119FA8(obj);
+            break;
+        }
+        func_80022A50(obj);
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 extern void *D_8013A464;
 
@@ -360,19 +468,18 @@ void func_8011C360(Obj *obj) {
     }
 }
 
+/* Direct stores in the angle helpers keep GCC from merging the separate
+   contact cases when it inlines them. */
 /* Move the flags value one step toward 0x80. */
-void func_8011C554(Obj *obj) {
+inline void func_8011C554(Obj *obj) {
     u16 value = obj->unk2E;
 
     if (value != 0x80) {
-        u16 next;
-
         if (value <= 0x80) {
-            next = value + 1;
+            obj->unk2E = value + 1;
         } else {
-            next = value - 1;
+            obj->unk2E = value - 1;
         }
-        obj->unk2E = next;
     }
 }
 
@@ -386,46 +493,40 @@ void func_8011C580(Obj *obj) {
 }
 
 /* Move the flags value one step toward 0x87. */
-void func_8011C5A0(Obj *obj) {
+inline void func_8011C5A0(Obj *obj) {
     u16 value = obj->unk2E;
 
     if (value != 0x87) {
-        u16 next;
-
         if (value < 0x87) {
-            next = value + 1;
+            obj->unk2E = value + 1;
         } else {
-            next = value - 1;
+            obj->unk2E = value - 1;
         }
-        obj->unk2E = next;
     }
 }
 
 /* Move the flags value one step toward 0x83. */
-void func_8011C5CC(Obj *obj) {
+inline void func_8011C5CC(Obj *obj) {
     u16 value = obj->unk2E;
 
     if (value != 0x83) {
-        u16 next;
-
         if (value < 0x83) {
-            next = value + 1;
+            obj->unk2E = value + 1;
         } else {
-            next = value - 1;
+            obj->unk2E = value - 1;
         }
-        obj->unk2E = next;
     }
 }
 
 /* Increase the flags value by two, capped at 0x8F. */
-void func_8011C5F8(Obj *obj) {
+inline void func_8011C5F8(Obj *obj) {
     if ((obj->unk2E += 2) > 0x8F) {
         obj->unk2E = 0x8F;
     }
 }
 
 /* Increase the flags value by two, capped at 0x87. */
-void func_8011C624(Obj *obj) {
+inline void func_8011C624(Obj *obj) {
     if ((obj->unk2E += 2) > 0x87) {
         obj->unk2E = 0x87;
     }
@@ -433,9 +534,124 @@ void func_8011C624(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_8011C650);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_8011C9C0);
+/* Adjust three child angles according to their contacts and the elapsed timer. */
+void func_8011C9C0(Obj *obj) {
+    Obj *first, *child, *tip;
+    u8 contacts;
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_8011CD28);
+    switch (obj->unk5) {
+    case 0:
+        obj->unk20 = 0;
+        obj->unk6B = 0;
+        obj->unk5++;
+        /* fall through */
+    case 1:
+        first = obj->unk94;
+        child = first->unk94;
+        tip = child->unk94;
+        contacts = first->unk69 | ((tip->unk69 << 2) | (child->unk69 << 1));
+        switch (contacts) {
+        case 0:
+            obj->unk20 = 0;
+            func_8011C554(first);
+            func_8011C554(child);
+            func_8011C554(tip);
+            break;
+        case 1:
+            obj->unk20 = 0;
+            func_8011C5CC(first);
+            func_8011C554(child);
+            func_8011C554(tip);
+            break;
+        case 2:
+        case 6:
+            obj->unk20++;
+            func_8011C5CC(first);
+            func_8011C5CC(child);
+            func_8011C554(tip);
+            break;
+        case 3:
+            obj->unk20++;
+            func_8011C5CC(first);
+            func_8011C5CC(child);
+            func_8011C554(tip);
+            break;
+        case 4:
+        case 5:
+        case 7:
+            if (obj->unk20++ < 10) {
+                func_8011C624(first);
+                func_8011C624(child);
+                func_8011C624(tip);
+            } else {
+                func_8011C5CC(first);
+                func_8011C5CC(child);
+                func_8011C5CC(tip);
+            }
+            break;
+        }
+        break;
+    }
+}
+
+/* Adjust the three linked angles according to contact and the elapsed timer. */
+void func_8011CD28(Obj *obj) {
+    Obj *child, *tip;
+    u8 contacts;
+
+    switch (obj->unk5) {
+    case 0:
+        obj->unk20 = 0;
+        obj->unk6B = 0;
+        obj->unk5++;
+        /* fall through */
+    case 1:
+        child = obj->unk94;
+        tip = child->unk94;
+        contacts = obj->unk69 | ((tip->unk69 << 2) | (child->unk69 << 1));
+        switch (contacts) {
+        case 0:
+            obj->unk20 = 0;
+            func_8011C554(obj);
+            func_8011C554(child);
+            func_8011C554(tip);
+            break;
+        case 1:
+            obj->unk20 = 0;
+            func_8011C554(obj);
+            func_8011C554(child);
+            func_8011C554(tip);
+            break;
+        case 2:
+            obj->unk20++;
+            func_8011C5A0(obj);
+            func_8011C5A0(child);
+            func_8011C554(tip);
+            break;
+        case 3:
+            obj->unk20++;
+            func_8011C5A0(obj);
+            func_8011C5A0(child);
+            func_8011C554(tip);
+            break;
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+            if (obj->unk20++ < 10) {
+                func_8011C5F8(obj);
+                func_8011C5F8(child);
+                func_8011C5F8(tip);
+            } else {
+                func_8011C5A0(obj);
+                func_8011C5A0(child);
+                func_8011C5A0(tip);
+            }
+            break;
+        }
+        break;
+    }
+}
 
 /* Separate signed shifts and the repeated store preserve the extent calculation. */
 static inline void x00_ProjectionBounds(Obj *obj, s32 x, s32 y) {
@@ -462,8 +678,6 @@ static inline void x00_PositionChild(Obj *obj) {
     x00_ProjectionBounds(obj, x, y);
 }
 
-void func_8011CD28(Obj *obj);
-void func_8011C9C0(Obj *obj);
 void func_8011C650(Obj *obj);
 
 /* Position the child before dispatching the subtype update. */
@@ -574,9 +788,88 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_8011DFB8);
 /* NONMATCHING notes: The repeated model table loads and offset use different registers (7/46 words differ). */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_8011E520);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_8011E5D8);
-
 extern volatile u8 D_800A53A7;
+
+/* Lower the sprite over 240 updates and restore the player's movement state. */
+void func_8011E5D8(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unkA = 0;
+        obj->unkF = D_800A53A7 + 1;
+        obj->unk24 = D_8013A5EC[6];
+        obj->unk3C = D_1F8002D4[0];
+        obj->unk1E = 9;
+        obj->unkD = 0;
+        obj->unk20 = 10;
+        obj->unk22 = 0;
+        obj->x.w = 240 * 65536;
+        obj->y.w = -388 * 65536;
+        obj->z.w = 0;
+        obj->unk2E = 1;
+        obj->unk69 = 0;
+        obj->unk6C = 8;
+        obj->unk6E = 16;
+        obj->unk70 = 88;
+        obj->unk72 = 136;
+        func_800229FC(obj);
+        obj->unk4++;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    case 1:
+        switch (obj->unk5) {
+        case 0:
+        case 2:
+        case 3:
+        case 4:
+            break;
+        case 1:
+            switch (obj->unk6) {
+            case 0:
+                obj->unk20 = 240;
+                obj->unk6++;
+                /* fall through */
+            case 1:
+                obj->y.h.i++;
+                if (--obj->unk20 == 0) {
+                    u8 *state;
+
+                    obj->unk5 = 2;
+                    obj->unk6 = 0;
+                    state = &D_800A539C;
+                    if (*state != 1) {
+                        D_800A53C6 = 0;
+                        *state = 1;
+                        D_800A539D = 0;
+                        D_800A539E = 0;
+                    }
+                }
+                break;
+            }
+            break;
+        case 5:
+            if (D_8009C116 == 255 && D_800A53AE >= -199 && D_800A5401 && D_800A539C != 1) {
+                obj->unk5 = 1;
+                obj->unk6 = 0;
+            }
+            break;
+        case 6:
+            obj->y.w = -148 * 65536;
+            break;
+        }
+        if (func_80022E44(obj)) {
+            func_80022A50(obj);
+        }
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
+
 
 /* Set subtype-zero bounds and align the sprite with the player. */
 inline void func_8011E850(Obj *obj) {
