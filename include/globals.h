@@ -16,6 +16,7 @@ extern u8 D_8009C20C[];
 extern s32 D_1F800070, D_1F800074;
 extern s16 D_1F8000E2, D_1F8000EA;
 extern s32 D_1F800198;
+extern s16 D_1F80019C;
 extern s16 D_8007D988[]; /* Probably: sine table. */
 extern u8 D_8009C10C[], D_8009C1B0, D_8009C133, D_8009C173;
 extern u8 D_1F8001CD;
