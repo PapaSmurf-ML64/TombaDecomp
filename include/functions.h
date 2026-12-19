@@ -52,6 +52,8 @@ void func_80059F7C(void);
 void func_8005A074(void);
 void func_800EAED4(void);
 void func_800ED8C0(Obj *);
+void func_800ED928(Obj *);
+void func_800F41FC(Obj *);
 void func_800EB5B8(void);
 void func_800EB804(void);
 void func_800EC588(void);
