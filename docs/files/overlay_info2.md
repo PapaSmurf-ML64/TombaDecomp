@@ -238,6 +238,7 @@ From the source comments; not yet described in the sections above.
 | `func_800FAF5C` | Sub-state dispatcher: 0 = pick the next step from progress flags (same as func_800FABCC), 1-3 = run that step. |
 | `func_800FB050` | Initialize the progress task, run the same sub-state dispatcher as func_800FAF5C, advance to closing state, or free the task. |
 | `func_800FBFA8` | Checks the player position against 7 small trigger points (sub-state 3, remembering the index in unk24) and four fixed areas (sub-states 8-11). |
+| `func_800F6600` | Start the two-speaker conversation at line 4, 11, 13 or 18 according to progress. Line 14 uses the first speaker’s position for the second speaker. |
 | `func_800F70D8` | Choose a conversation and exchange 5, 10 or 15 units of item 0x37 according to progress and inventory. |
 | `func_800F78A0` | Run the first dialogue or, when both flags equal 1, move the speaker around the player before moving both left. |
 | `func_800F8BDC` | Alternate lines 19 through 27 between two speakers. When `D_8009C294` is set, start at line 26. |
