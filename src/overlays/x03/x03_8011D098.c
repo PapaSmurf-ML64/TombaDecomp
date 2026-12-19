@@ -1117,7 +1117,143 @@ void func_801203F8(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_801206E8);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_80120DD8);
+/* Test the 48-unit camera threshold in the current direction. */
+static inline s32 passedCamera(Obj *obj) {
+    if (obj->unk2E) {
+        if (obj->unk40->h.i < D_1F80016A - 48) {
+            return 1;
+        }
+    } else {
+        if (obj->unk40->h.i > D_1F80016A + 48) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* Accelerate past the camera, slow down and reverse after two timed animations. */
+void func_80120DD8(Obj *obj) {
+    typedef struct {
+        u8 pad[10];
+        u8 phase, step;
+        u16 angle;
+        s16 count;
+    } Motion;
+    Motion *work = (Motion *)&obj->unkB4;
+
+    switch (obj->unk7) {
+    case 0:
+        obj->unk9D = 0;
+        obj->unk9C = 0;
+        work->count = 0;
+        obj->unk7++;
+        func_80022474(obj);
+        obj->unk20 = 40;
+        *(s16 *)&obj->unkAC = 8;
+        obj->unk24 = D_80137AAC[8];
+        loadFrameBounds(obj);
+        func_8011FA40(obj);
+        break;
+    case 1:
+        func_8011F788(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk68 = 1;
+            obj->unk80 = 640;
+            obj->unk28 = D_8007725C;
+            obj->unk69 = 0;
+            obj->unk7++;
+            *(s16 *)&obj->unkAC = 12;
+            obj->unk24 = D_80137AAC[12];
+            loadFrameBounds(obj);
+            break;
+        }
+        obj->y.h.i += 2;
+        func_8011FA40(obj);
+        break;
+    case 2:
+        func_8011F788(obj);
+        func_800226B0(obj);
+        if (obj->unk2E) {
+            obj->unk40->w -= obj->unk80 * 256;
+        } else {
+            obj->unk40->w += obj->unk80 * 256;
+        }
+        if (!func_8011FA40(obj) && work->count++ >= 4) {
+            work->step = 6;
+            work->phase = 0;
+            obj->unk6 = 7;
+            obj->unk7 = 0;
+            break;
+        }
+        if (func_8011FB5C(obj)) {
+            obj->unk6 = 4;
+            obj->unk7 = 0;
+            break;
+        }
+        if (passedCamera(obj)) {
+            obj->unk7 = 3;
+            work->count = 0;
+        }
+        if ((obj->unk80 += 16) > 768) {
+            obj->unk80 = 768;
+        }
+        break;
+    case 3:
+        obj->unk80 = 512;
+        obj->unk68 = 0;
+        obj->unk7++;
+        *(s16 *)&obj->unkAC = 13;
+        obj->unk24 = D_80137AAC[13];
+        loadFrameBounds(obj);
+        /* fall through */
+    case 4:
+        func_8011F788(obj);
+        func_800226B0(obj);
+        if (obj->unk2E) {
+            obj->unk40->w -= obj->unk80 * 256;
+        } else {
+            obj->unk40->w += obj->unk80 * 256;
+        }
+        func_8011FB5C(obj);
+        if (!func_8011FA40(obj) && work->count++ >= 4) {
+            work->step = 6;
+            work->phase = 0;
+            obj->unk6 = 7;
+            obj->unk7 = 0;
+            break;
+        }
+        if ((obj->unk80 -= 16) < 0) {
+            obj->unk20 = 40;
+            obj->unk7++;
+            *(s16 *)&obj->unkAC = 14;
+            obj->unk24 = D_80137AAC[14];
+            loadFrameBounds(obj);
+        }
+        break;
+    case 5:
+        func_8011F788(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk20 = 90;
+            obj->unk7++;
+            *(s16 *)&obj->unkAC = 32;
+            obj->unk24 = D_80137AAC[32];
+            loadFrameBounds(obj);
+        }
+        obj->y.h.i += 2;
+        func_8011FA40(obj);
+        break;
+    case 6:
+        func_8011F788(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk7 = 6;
+            obj->unk6 = 0;
+            obj->unk2E = 1 - obj->unk2E;
+        }
+        obj->y.h.i += 2;
+        func_8011FA40(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_80121320);
 
@@ -1385,7 +1521,161 @@ void func_80123510(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_80123708);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_80123EC8);
+extern void (*D_80134FB4[])(Obj *);
+
+/* Enter the spinning exit state when the counter reaches zero. */
+static inline void checkCounter(Obj *obj) {
+    if (!obj->unk98) {
+        obj->unk0 = 2;
+        obj->unk4 = 2;
+        obj->unk5 = 2;
+        obj->unk6 = 0;
+    }
+}
+
+/* Check the lower height limit once every sixteen ticks. */
+static inline void checkHeight(Obj *obj) {
+    if (!((D_1F8001F8 + D_1F800198) & 15) && D_800A38EA + 152 < obj->y.h.i) {
+        obj->unk4 = 3;
+    }
+}
+
+/* Initialize the object, dispatch movement or hit reactions and release it. */
+void func_80123EC8(Obj *obj) {
+    u8 *work = (u8 *)&obj->unkB4;
+
+    switch (obj->unk4) {
+    case 0:
+        switch (obj->unk5) {
+        case 0:
+            obj->unk6C = 10;
+            obj->unk6E = 20;
+            obj->unk70 = 16;
+            obj->unk72 = 32;
+            obj->unk2E &= 1;
+            if (obj->unk2E) {
+                obj->unkB8 = -16;
+            } else {
+                obj->unkB8 = 16;
+            }
+            obj->unk3C = D_1F8002D0;
+            obj->unk1E = 1;
+            obj->unkA = 2;
+            obj->unkD = 0;
+            obj->unk69 = 0;
+            obj->unk68 = 0;
+            obj->unkF = -9;
+            work[1] = 0;
+            obj->unk24 = 0;
+            obj->unk8C = 0;
+            obj->unk98 = 3;
+            obj->unk5++;
+            break;
+        case 1:
+            if (func_80022F6C(obj)) {
+                obj->unk5 = 0;
+                obj->unk4++;
+            }
+            break;
+        }
+        break;
+    case 1:
+        if (D_8009BCAA && obj->unk3 != 4) {
+            func_80022E44(obj);
+            break;
+        }
+        if (!obj->unk9E) {
+            switch (obj->unk5) {
+            case 0:
+                if (func_80022E44(obj)) {
+                    D_80134FB4[obj->unk3](obj);
+                    checkCounter(obj);
+                }
+                break;
+            case 1:
+                if (func_80022E44(obj)) {
+                    switch (obj->unk6) {
+                    case 0:
+                        func_801219F0(obj);
+                        break;
+                    case 1:
+                    case 2:
+                        func_80121320(obj);
+                        break;
+                    case 3:
+                        func_80120DD8(obj);
+                        break;
+                    case 4:
+                        func_801206E8(obj);
+                        break;
+                    case 5:
+                    case 6:
+                        func_801203F8(obj);
+                        break;
+                    case 7:
+                        func_8011FD48(obj);
+                        break;
+                    case 8:
+                    case 9:
+                        break;
+                    }
+                    checkCounter(obj);
+                }
+                break;
+            }
+            checkHeight(obj);
+        } else {
+            func_80022E44(obj);
+            if (!obj->pad9F[0]) {
+                obj->unkD2 = obj->unk40->h.i;
+                obj->pad9F[0] = 15;
+            } else {
+                s16 offset = func_80022570() & 3;
+                s16 left = obj->unkD2 - 2;
+
+                obj->unk40->h.i = left + offset;
+                if (!--obj->pad9F[0]) {
+                    obj->unk9E = 0;
+                    obj->unk40->h.i = obj->unkD2;
+                }
+            }
+        }
+        obj->unk9D = 0;
+        break;
+    case 2:
+        switch (obj->unk5) {
+        case 0:
+            if (D_8009BCAA) {
+                func_80022E44(obj);
+                break;
+            }
+            func_801226DC(obj);
+            func_80022E44(obj);
+            checkCounter(obj);
+            checkHeight(obj);
+            break;
+        case 1:
+            func_80122104(obj);
+            func_80022E44(obj);
+            break;
+        case 2:
+            func_80121F94(obj);
+            if (!func_80022E44(obj)) {
+                obj->unk4 = 3;
+            }
+            break;
+        }
+        break;
+    case 3:
+        if (obj->unk3 >= 2) {
+            (*(u16 *)obj->unk90)--;
+            func_8001872C(obj);
+            break;
+        }
+        func_8001872C(obj);
+        break;
+    }
+}
 
 /* NONMATCHING: 4/114 words differ in the frame pointer and bounds lookup registers. */
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_8012434C);

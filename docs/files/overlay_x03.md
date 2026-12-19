@@ -5,6 +5,9 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 ## Matched functions
 
 | Function | What it does |
+|---|---|
+| `func_80120DD8` | Accelerate past the camera, slow down and reverse after two timed animations. |
+| `func_80123EC8` | Dispatch movement and hit reactions, then release the object and update its parent counter. |
 | `func_80125048` | Alternate walking and waiting, turning at obstacles or toward the player. |
 | `func_80125EB8` | Hold a variant animation for a random interval, then play its exit. |
 | `func_80126068` | Rise until the upper probe hits and align to the ceiling. |
@@ -14,7 +17,6 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 | `func_801267DC` | Jump, slide on landing or spin downward before resuming movement. |
 | `func_80127098` | Advance the timed animation sequence and update the player's action. |
 | `func_801273B0` | Launch a spinning sprite, then accelerate it downward. |
-|---|---|
 | `func_8011D098` | Move in depth, trigger the selected event and restore the original depth. |
 | `func_8011D6A8` | Launch and rotate the object, then check for contact after a delay. |
 | `func_8011DA00` | Launch sideways, rotate for twenty ticks and reverse on landing. |
