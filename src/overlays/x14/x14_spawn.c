@@ -357,5 +357,65 @@ void func_8011781C(void) {
     }
 }
 
-/* NONMATCHING notes: The model and rotation stores are reordered (5/135 words differ). */
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_spawn", func_80117894);
+typedef struct { s16 z[4]; } X14Depths;
+typedef struct { s16 x[8]; } X14Offsets;
+
+extern X14Depths D_801152E0;
+extern X14Offsets D_801152E8;
+
+/* Offset a falling model and spin it until it leaves the screen. */
+void func_80117894(Obj *obj) {
+    X14Depths depths = D_801152E0;
+    X14Offsets offsets = D_801152E8;
+    u8 state = obj->unk5;
+    /* Keep the model base in v1 and the depth in v0. Reusing a0 for the
+       offset and Z pointer keeps the model sum before the Z load. */
+    register u8 *volatile *base __asm__("v1");
+    register s16 depth __asm__("v0");
+    register Fix32 *z __asm__("a0");
+    register u32 offset __asm__("a0");
+    u8 *file;
+    u8 *model;
+
+    switch (state) {
+    case 0:
+        base = &D_1F800334;
+        obj->unk5 = state + 1;
+        /* The model offset and model pointer use separate loads of the base. */
+        file = *base;
+        model = *base;
+        offset = *(u32 *)(file + 8);
+        model += offset;
+        obj->unkA4 = 1;
+        obj->unk82 = 0x600;
+        depth = obj->unkC & 3;
+        /* Preserve the Z loads and the rotation resets before storing the model. */
+        z = *(Fix32 *volatile *)&obj->unk44;
+        depth = *(volatile s16 *)&depths.z[depth];
+        *(volatile s32 *)&obj->unk84 = 0;
+        *(volatile s32 *)&obj->unk88 = 0;
+        *(volatile s32 *)&obj->unk8C = 0;
+        *(u8 **)((u8 *)obj + 0xA0) = model;
+        z->h.i += depth;
+        obj->unk40->h.i += offsets.x[func_80022570() & 7];
+        break;
+    case 1:
+        obj->y.w += obj->unk82 << 8;
+        if (func_80022E44(obj)) obj->unk5++;
+        break;
+    case 2:
+        obj->y.w += obj->unk82 << 8;
+        switch (obj->unkC & 1) {
+        case 0:
+            obj->unk84 += 64;
+            obj->unk8C += 32;
+            break;
+        case 1:
+            obj->unk84 += 32;
+            obj->unk8C += 64;
+            break;
+        }
+        if (!func_80022E44(obj)) obj->unk4 = 3;
+        break;
+    }
+}

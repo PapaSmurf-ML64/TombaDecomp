@@ -85,6 +85,7 @@ table shares the start of the module's read-only section with the label
 | `func_8011CD14` | Initialize event tables and choose the area-seven level by counting entries equal to 0xFF. |
 | `func_8011BB50` | Start the hit reaction and orient the first object toward the second. |
 | `func_8011781C` | Spawn a type-0x61 object near the camera position. Proposed name: `x14_SpawnType61`. |
+| `func_80117894` | Offset the falling model and spin it until it leaves the screen. |
 | `func_8011C270` | Start the hit reaction and reset both objects’ substates. |
 | `func_8011BC04` | Apply the hit reaction to the object selected by the second object’s subtype. |
 | `func_80121DF0` | Move to the chosen height, spawn paired effects, blink and alternate two palettes. |
@@ -189,7 +190,6 @@ The second label in each pair falls inside the enclosing routine. Refresh existi
 | `func_801204B4` | 4/32 | Child pointer copy and allocation branch scheduling. |
 | `func_80120AB0` | 49/60 | Allocation branch and direction argument scheduling. |
 | `func_80116778` | 4/26 | Binding the child pointer leaves an extra copy. An unused return value conflicts with the caller’s void declaration. |
-| `func_80117894` | 5/135 | The model pointer store moves ahead of the rotation resets. |
 | `func_80118D9C` | 9/67 | Angle registers and the rotation load differ. |
 | `func_8011A38C` | 34/74 | Camera offset registers and initialization order differ. |
 | `func_8011994C` | 23/249 | The horizontal limits and state increment in area six are scheduled differently. |
