@@ -46,6 +46,12 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 | `func_80133C7C` | Dispatch movement, falling and removal for the head and linked pieces. |
 | `func_80133F38` | Build and move the chain, shaking the head briefly on request. |
 | `func_801357D4` | Select the stage model and dispatch animation and movement by subtype. |
+| `func_80132814` | Initialize the linked pieces and steer the head between two X limits. |
+| `func_80132EDC` | Move until contact, rock the head and restore the chain's normal movement. |
+| `func_801333A8` | Curl the chain around the current piece, working in both directions. |
+| `func_8013449C` | Follow the player and run event 12 at position limits in areas 1 and 3. |
+| `func_80134FC8` | Pause at the first jump's peak, turn on landing and continue jumping. |
+| `func_8013549C` | Advance the event, wait for the animation and jump until inactive. |
 | `func_80133834` | Remove linked pieces and spin the remaining piece as it falls. |
 | `func_801300FC` | Follow the ceiling and switch states at a wall, gap or route end. |
 | `func_80131D74` | Oscillate the angle until the delay expires and the target is reached. |
