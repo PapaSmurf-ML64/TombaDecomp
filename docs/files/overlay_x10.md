@@ -29,6 +29,7 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 | `func_8011FFA8` | Project the object onto a circular boundary and carry it along the upper arc. |
 | `func_80120404` | Separate objects at a height-dependent offset and select the contact side. |
 | `func_80120854` | Test the rotating segment and separate objects along its narrower axis. |
+| `func_80120CB4` | Test the rotating segment at the current angle and also at a quarter turn for subtypes one and two. |
 | `func_80120D60` | Push the object out to the other object's radius and flag contact. |
 | `func_8012124C` | Alternate the direction of the swing as its speed returns to the starting value. |
 | `func_80121418` | Raise and lower the parent, stretching its lower corners and testing for a bounce. |
@@ -263,6 +264,4 @@ registers to the packed texture coordinates in four polygon loops.
 position pointer after both dialogue arguments for dialogue 9.
 
 `func_8011A538` differs in 7 of 70 words because GCC schedules the
-camera loads and object pointer copy differently. In `func_80120CB4`,
-33 of 43 words differ. GCC folds case zero into the
-subtype dispatch and reloads the arguments differently.
+camera loads and object pointer copy differently.

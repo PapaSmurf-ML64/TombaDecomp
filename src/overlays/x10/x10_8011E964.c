@@ -831,8 +831,21 @@ s32 func_80120854(Obj *obj, Obj *other, u8 mode, s32 angle) {
     /* The caller ignores the return value on contact. */
 }
 
-/* NONMATCHING notes: 33/43 words differ in subtype dispatch and argument reloads, as in func_8011DC04. */
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011E964", func_80120CB4);
+/* Test the rotating segment along both axes for subtypes one and two. */
+void func_80120CB4(Obj *obj, Obj *other) {
+    /* A byte view keeps the subtype argument separate from the switch load. */
+    switch (((u8 *)other)[3]) {
+    case 0:
+        func_80120854(obj, other, 0, other->unk30);
+        return;
+    case 1:
+    case 2:
+        func_80120854(obj, other, other->unk3, other->unk30);
+        func_80120854(obj, other, 2, (other->unk30 + 0x400) & 0xFFF);
+        return;
+    }
+    func_80120854(obj, other, 2, other->unk30);
+}
 
 /* Push the object out to the other object's radius and flag contact. */
 void func_80120D60(Obj *obj, Obj *other) {

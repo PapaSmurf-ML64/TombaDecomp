@@ -5,13 +5,13 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 ## Decompilation progress
 
 <!-- STATUS-BEGIN -->
-![Code matched](https://img.shields.io/badge/code-66.24%25-blue) ![Functions matched](https://img.shields.io/badge/functions-2528%2F3055-blue)
+![Code matched](https://img.shields.io/badge/code-66.25%25-blue) ![Functions matched](https://img.shields.io/badge/functions-2529%2F3055-blue)
 
 | Scope | Matched code | Bytes matched | Functions matched |
 |---|---|---:|---:|
-| **Overall** | `█████████████░░░░░░░` 66.24% | 1,052,544 / 1,589,036 | 2,528 / 3,055 |
+| **Overall** | `█████████████░░░░░░░` 66.25% | 1,052,716 / 1,589,036 | 2,529 / 3,055 |
 | **Main executable** | `██████████████░░░░░░` 67.72% | 191,364 / 282,564 | 639 / 737 |
-| **Overlays** | `█████████████░░░░░░░` 65.92% | 861,180 / 1,306,472 | 1,889 / 2,318 |
+| **Overlays** | `█████████████░░░░░░░` 65.93% | 861,352 / 1,306,472 | 1,890 / 2,318 |
 
 Progress measures matched game-code bytes. PsyQ 3.7 library code (~112 KB from 0x8005B38C) is excluded, and shared area-overlay code counts once.
 
@@ -80,7 +80,7 @@ All 25 configured overlay images rebuild byte-identically.
 | `x09` | `█████████████████░░░` 86.46% | 23 / 24 | 1,560 |
 | `x14_80121DF0` | `██████████████████░░` 89.33% | 13 / 17 | 1,180 |
 | `x11_event` | `████████████████████` 100.00% | 22 / 22 | 0 |
-| `x10_8011E964` | `█████████████████░░░` 83.06% | 14 / 18 | 1,852 |
+| `x10_8011E964` | `█████████████████░░░` 84.63% | 15 / 18 | 1,680 |
 | `x01_80138AA8` | `██████████░░░░░░░░░░` 50.83% | 21 / 28 | 5,320 |
 | `info2_800ED18C` | `██████████████░░░░░░` 70.99% | 23 / 25 | 3,044 |
 | `info3_800EB858` | `███████████████████░` 96.85% | 24 / 25 | 320 |
@@ -175,7 +175,7 @@ All 25 configured overlay images rebuild byte-identically.
 | `x19` | `████████████████████` 100.00% | 1 / 1 | 0 |
 | `x08` | `████████████████████` 100.00% | 1 / 1 | 0 |
 
-_Last updated: 2026-12-15_
+_Last updated: 2026-12-19_
 <!-- STATUS-END -->
 
 No game data is included. Place your own disc image in `disc/` (gitignored).
