@@ -460,6 +460,7 @@ void func_8001B944(void) {
     run_game_frame(2);
 }
 
+/* NONMATCHING notes: shared load label gives the right size, RGB saves and restores differ in 52/285 words. */
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001BB1C);
 
 s32 func_800EEBBC(void);
@@ -697,12 +698,135 @@ void func_8001CA84(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001CB54);
+/* Remap special stages and areas and report a change to the stage offset. */
+s32 func_8001CB54(void) {
+    s32 changed = 0;
+    u8 *flags;
+    /* Reuse the stage register for the flag byte so the offset store can use v1. */
+    register u8 value __asm__("$2");
+    register u16 stage __asm__("$2");
 
-/* NONMATCHING: GCC materializes a separate area address at each lookup (52/65 words differ). */
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001CE80);
+    switch (D_8009BCC8) {
+    case 7:
+        if (D_8009EBA0 != 6) {
+            changed = 1;
+        }
+        stage = 1;
+        D_8009BCC8 = stage;
+        flags = &D_8009C62B;
+        value = *flags;
+        D_8009EBA0 = 6;
+        *flags = value | 1;
+        break;
+    case 1:
+        if (D_8009C62B & 1) {
+            if (D_8009EBA0 != 6) {
+                changed = 1;
+            }
+            D_8009EBA0 = 6;
+        } else {
+            goto clear;
+        }
+        break;
+    case 19:
+        if (D_8009BCCA == 2) {
+            goto clear;
+        }
+        if (D_8009EBA0 != 17) {
+            changed = 1;
+        }
+        D_8009EBA0 = 17;
+        D_8009BCC8 = 2;
+        break;
+    case 2:
+        if (D_8009EBA0) {
+            changed = 1;
+        }
+        D_8009EBA0 = 0;
+        if ((D_8009C62B & 1) && D_8009BCCA < 2) {
+            D_8009EBA0 = 17;
+            D_8009BCC8 = 2;
+        }
+        break;
+    case 3:
+        if (D_8009EBA0) {
+            changed = 1;
+        }
+        D_8009EBA0 = 0;
+        if ((D_8009C62B & 2) && D_8009BCCA < 2) {
+            D_8009BCCA += 4;
+        }
+        break;
+    case 12:
+        if (D_8009EBA0 != 8) {
+            changed = 1;
+        }
+        stage = 4;
+        D_8009BCC8 = stage;
+        flags = &D_8009C62B;
+        value = *flags;
+        D_8009EBA0 = 8;
+        *flags = value | 8;
+        break;
+    case 4:
+        if (D_8009C62B & 8) {
+            if (D_8009EBA0 != 8) {
+                changed = 1;
+            }
+            D_8009EBA0 = 8;
+            break;
+        }
+    case 0:
+    case 6:
+    case 8:
+    case 9:
+    case 11:
+    case 13:
+    case 14:
+    case 15:
+    case 16:
+    case 17:
+    case 18:
+clear:
+        if (D_8009EBA0) {
+            changed = 1;
+        }
+        D_8009EBA0 = 0;
+        break;
+    case 5:
+        if (D_8009EBA0) {
+            changed = 1;
+        }
+        D_8009EBA0 = 0;
+        if ((D_8009C62B & 16) && D_8009BCCA < 2) {
+            D_8009BCCA += 2;
+        }
+        break;
+    case 10:
+        if (D_8009EBA0) {
+            changed = 1;
+        }
+        D_8009EBA0 = 0;
+        if ((D_8009C62B & 0x40) && D_8009BCCA == 3) {
+            D_8009BCCA = 7;
+        }
+        if ((D_8009C62B & 0x20) && D_8009BCCA < 3) {
+            D_8009BCCA += 4;
+        }
+        break;
+    }
+    return changed;
+}
 
 extern u8 *D_80077084[];
+void func_80021C24(s32);
+s32 func_8001DE24(s32);
+void func_80021CC8(s32, s32, s32);
+void func_80021BF4(void);
+
+/* NONMATCHING notes: 52/65 words differ because GCC loads the area through a separate symbol address. */
+INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001CE80);
+
 /* Probably: look up a byte from the stage table and set it as the context sub-mode. */
 void func_8001CF7C(void) {
     u8 *t = D_80077084[D_8009BCC8 + D_8009EBA0];
@@ -711,7 +835,89 @@ void func_8001CF7C(void) {
     D_1F8001D4->unk4E = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001CFCC);
+/* Load the requested stage and area, then run the transition for selected changes. */
+void func_8001CFCC(void) {
+    /* Use one base for D_8009BCC8 through D_8009C108 when copying the destination. */
+    struct StageTransition {
+        u16 stage, area;
+        u8 pad04[0x1E];
+        u16 entry;
+        u8 pad24[0x410];
+        u16 nextStage, nextArea;
+        u8 pad438[8];
+        u16 nextEntry;
+    } *location;
+    s32 changed, remapped;
+
+    switch (D_1F8001D4->unk4E) {
+    case 0:
+        func_800222B8(9, 1);
+        D_1F8001D4->unk4E++;
+        break;
+    case 1:
+        if (D_1F8001CE) {
+            D_1F8001D4->unk4E++;
+        }
+        break;
+    case 2: {
+        /* Keep the step in v1 and finish its update before setting the flags. */
+        register STask *ctx __asm__("$2") = D_1F8001D4;
+        ctx->unk4E++;
+        do {
+            D_8009BCCF = 1;
+            /* Byte at 8009BCE9 within the global state block. */
+            ((u8 *)&D_8009BCA0)[0x49] = 1;
+        } while (0);
+        break;
+    }
+    case 3:
+        location = (struct StageTransition *)&D_8009BCC8;
+        changed = location->stage != D_8009C0FC;
+        D_1F8001D4->unk4E = 4;
+        if (changed) {
+            D_8009BCCF = 2;
+            func_80020FAC();
+            /* Advance the step before reading the destination again. */
+            do {
+                D_1F8001D4->unk4E = 5;
+            } while (0);
+            if (D_8009C0FC == 0) {
+                if (D_8009C0FE == 1 || D_8009C0FE == 2) {
+                    ((u8 *)&D_8009BCA0)[0x49] = 1;
+                }
+            } else if (D_8009C0FC == 1) {
+                if (D_8009C0FE == 1) {
+                    ((u8 *)&D_8009BCA0)[0x49] = 1;
+                }
+            } else {
+                ((u8 *)&D_8009BCA0)[0x49] = 0;
+            }
+        } else if (location->stage == 2 && D_8009BCCA + D_8009C0FE == 1) {
+            D_1F8001D4->unk4E = 5;
+        }
+        location->stage = location->nextStage;
+        location->area = location->nextArea;
+        location->entry = location->nextEntry;
+        remapped = func_8001CB54() & 255;
+        D_1F8001DC = D_80077084[D_8009BCC8 + D_8009EBA0][D_8009BCCA];
+        D_1F8001DE = 0;
+        D_8009C610 = D_8009BCC8;
+        D_8009C612 = D_8009BCCA;
+        D_8009C614 = D_8009BCEA;
+        func_80021C24(D_8009BCC8 + D_8009EBA0);
+        if (func_8001DE24(changed) != -1) {
+            D_8009BCCF = 2;
+        }
+        func_80021CC8(D_8009BCC8 + D_8009EBA0, D_8009BCCA, remapped | changed);
+        func_8003C78C();
+        func_80021BF4();
+        D_8009EB4C = 0;
+        break;
+    case 5:
+        func_8001CA84();
+        break;
+    }
+}
 
 /* Reset some flags and switch context mode to 3. */
 void func_8001D29C(void)
@@ -830,12 +1036,12 @@ void func_8001D668(u16 a, u16 b, u16 c)
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001D6C0);
 
+extern u8 *D_8007716C[];
+extern u8 D_800771BC[], D_800771C4[], D_800771D0[];
+
 typedef struct {
     u16 stage, area;
 } StageArea;
-
-extern u8 *D_8007716C[];
-extern u8 D_800771BC[], D_800771C4[], D_800771D0[];
 
 /* Queue the stage audio when it changes and the extra area entry on selected stages. */
 s32 func_8001DE24(s32 force) {
