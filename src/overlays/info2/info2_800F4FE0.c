@@ -163,7 +163,153 @@ s16 func_800F4FE0(Obj *obj) {
     return count;
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F4FE0", func_800F51D4);
+static inline void setInteractionAnim(Obj *obj, s16 anim) {
+    if (anim != obj->unkD2) {
+        obj->unk24 = D_800FDFFC[obj->unk3].anims[anim];
+        func_80022A24(obj, 0);
+        obj->unkD2 = anim;
+    }
+}
+
+static inline void releasePlayer(void) {
+    D_8009BCAA = 0;
+    D_8009BCA7 = 0;
+    D_800A5444 = 0;
+    D_800A539C = 1;
+    D_800A539D = 0;
+    D_800A539E = 0;
+}
+
+/* Face the player, run the selected interaction and restore control after its last step. */
+void func_800F51D4(Obj *obj) {
+    SPos pos;
+
+    switch (obj->unk6) {
+    case 0: {
+        u16 *flags = &D_800A53C6;
+
+        D_800A539C = 1;
+        D_800A539D = 2;
+        D_800A539E = 0;
+        D_800A5444 = 3;
+        D_8009BCA7 = 1;
+        *flags |= 8;
+        obj->unkB0 = obj->unk2E;
+        obj->unk2E = obj->unk69 - 1;
+        setInteractionAnim(obj, obj->unk2E + 8);
+        if (obj->unkBA == 14) {
+            setInteractionAnim(obj, obj->unk2E + 12);
+        }
+        pos = *(SPos *)&obj->x;
+        obj->unk68 = 2;
+        obj->unk6++;
+        if (!func_800F4FE0(obj)) {
+            releasePlayer();
+            obj->unk4 = 1;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            goto finish;
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            if (!D_8009C10C[*(s16 *)&obj->unkAC]) {
+                func_8001E220(*(s16 *)&obj->unkAC, 0, 0);
+                obj->unk20 = 200;
+            } else {
+                obj->unk20 = 2;
+            }
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        if (--obj->unk20 <= 0) {
+        finish:
+            releasePlayer();
+            obj->unk68 = 0;
+            obj->unk6A = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            /* Keep the direction load after the player reset. */
+            obj->unk2E = *(volatile u16 *)&obj->unkB0;
+        }
+        break;
+    case 4:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            func_80029788(0x9A, 1, 1);
+            D_8009C27B = 1;
+            obj->unk20 = 80;
+            obj->unk6++;
+        }
+        break;
+    case 5:
+        if (--obj->unk20 <= 0) {
+            pos = *(SPos *)&obj->x;
+            setInteractionAnim(obj, obj->unk2E + 8);
+            obj->unk90 = func_800307AC(3, 4, &pos);
+            obj->unk6++;
+        }
+        break;
+    case 6:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            func_8001E220(0x97, 0, 0);
+            obj->unk20 = 200;
+            obj->unk6 = 3;
+        }
+        break;
+    case 7:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            pos = *(SPos *)&obj->x;
+            setInteractionAnim(obj, obj->unk2E + 8);
+            obj->unk90 = func_800307AC(3, 6, &pos);
+            obj->unk6++;
+        }
+        break;
+    case 8:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk20 = 4;
+            obj->unk6 = 3;
+        }
+        break;
+    case 9:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            /* Set the timer before testing the progress flag. */
+            *(volatile s16 *)&obj->unk20 = 4;
+            obj->unk6 = 3;
+            if (D_8009C113 != 0xFF) {
+                obj->unk6 = 15;
+            }
+        }
+        break;
+    case 15:
+        if (--obj->unk20 <= 0) {
+            obj->unk20 = 200;
+            func_80029B20();
+            func_8001E31C(7, 0);
+            obj->unk6 = 3;
+        }
+        break;
+    }
+}
 
 /* Probably: character task by unk5, as func_800F3F70: in mode 0 the
    animation for unk2E is only restarted when it differs from unkD2. */
@@ -382,4 +528,5 @@ void func_800F5D5C(Obj *obj) {
     }
 }
 
+/* NONMATCHING notes: 91/440 words differ. Actor loop agrees, prop allocation lacks a duplicated index increment and shifts the tail. */
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F4FE0", func_800F5F20);
