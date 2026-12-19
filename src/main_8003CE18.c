@@ -19,7 +19,6 @@ extern void func_80112AA4(Obj *);
 extern void func_800EBDD8(Obj *);
 extern void func_800E76A8(Obj *);
 extern void func_800ED1D4(Obj *, s32);
-extern u8 D_800B07D8[];
 extern void (*D_8007D6A4[])(void *);
 extern void func_800EBD5C(void *, s32, s32);
 
@@ -1076,7 +1075,7 @@ void func_8003F124(void) {
 
 /* Run the 4 entries of D_800B07D8 (0xEC bytes each) through handler table D_8007D6A4 by type byte [2]. */
 void func_8003F1D4(void) {
-    u8 *p = D_800B07D8;
+    u8 *p = (u8 *)&D_800B07D8;
     void (**tbl)(void *) = D_8007D6A4;
     D_1F800198 = 0;
     do {

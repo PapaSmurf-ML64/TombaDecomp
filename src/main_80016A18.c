@@ -486,7 +486,6 @@ void func_80017CCC(void)
     D_1F80023E = 10;
 }
 
-extern u8 D_800B07D8[4][0xEC];
 /* Init pool 0x1F800204: 4 objects of 0xEC bytes at D_800B07D8 (type byte 1); reset the 0x1F800218 list. */
 void func_80017D70(void)
 {
