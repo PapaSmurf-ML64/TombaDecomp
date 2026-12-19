@@ -6,6 +6,10 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80121320` | Alternate timed steps forward and backward while in range, then charge. |
+| `func_80123708` | Track the falling object through two bounces and start event 31. |
+| `func_801206E8` | Jump back, spin on the rebound and pause before moving again. |
+| `func_801226DC` | Limit rebound speed and restore the active state after a delay. |
 | `func_80122104` | Fall to the ground and coordinate a timed impact sequence with the player. |
 | `func_8011FD48` | Rotate while falling, bounce twice and resume the saved action. |
 | `func_801219F0` | Walk, choose actions by camera distance and turn at obstacles. |
