@@ -13,6 +13,10 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 | `func_8012D504` | Spawn type 3 at the original position or type 2 at the player position, then release. |
 | `func_8012BC30` | Launch the sprite, wait for landing and resume the active state after a delay. |
 | `func_80122F64` | Oscillate the sprite for item 0x7E and reset the counters for slot zero. |
+| `func_80122A34` | Launch on contact, update the camera and damp each bounce. |
+| `func_80128EF4` | Move along the ground and select a jump, pause or animation at the movement limits. |
+| `func_8012B8DC` | Follow a linked object and start two animations after waiting near the camera. |
+| `func_8012D808` | Alternate contact checks between the player and the four object slots. |
 | `func_80123148` | Build and submit a translucent textured quad with the current frame's margins. |
 | `func_80123AC4` | Submit the textured quad and optionally extend its right edge with a white quad. |
 | `func_80124338` | Resolve contact with the top or underside of a slope. |

@@ -702,7 +702,91 @@ void func_8012298C(Obj *parent, s16 *position, s32 variant) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_80122A34);
+extern u8 D_8009C1B5;
+extern Pair16 D_801382D0[];
+
+/* Launch the object on contact, follow it with the camera and damp its bounce. */
+void func_80122A34(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        func_8003FDD4(obj);
+        /* Finish publishing the object before advancing its state. */
+        do {
+            obj->unk0 = 1;
+            obj->unkB4 = 0;
+            D_8009BCB0 = (u32)obj;
+        } while (0);
+        obj->unk4++;
+        break;
+    case 1:
+        switch (obj->unk5) {
+        case 0:
+            if (func_80022E44(obj) && (obj->unk68 & 1)) {
+                /* Keep the velocity stores before the camera flag check. */
+                do {
+                    obj->unk68 = 0;
+                    obj->unk9C = 0;
+                    obj->unk80 = D_801382D0[obj->unk2E].unk0;
+                    obj->unk82 = D_801382D0[obj->unk2E].unk2;
+                    obj->unk5++;
+                } while (0);
+                if (!D_8009C1B5 && !obj->unk2E) {
+                    obj->unkB4 = 1;
+                    D_8009BCA7 = 1;
+                    D_8009BCA6 = 1;
+                    D_8009BCAA = 1;
+                    D_800A38BB = 3;
+                    D_800A38D0 = 0;
+                    /* Read the position pointer after setting the camera mode. */
+                    D_1F80018C = (*(Fix32 *volatile *)&obj->unk40)->w;
+                    D_1F800190 = obj->y.w;
+                }
+            }
+            break;
+        case 1:
+            func_80022874(obj);
+            obj->unk82 += 32;
+            if (obj->unk82 > 0) {
+                obj->unk9C = 0;
+            }
+            if ((obj->unk69 & 1) || func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 8)) {
+                if (obj->unk82 <= 256) {
+                    obj->unk82 = 0;
+                    obj->unk0 = 2;
+                    obj->unk5++;
+                } else {
+                    obj->unk9C = 1;
+                    obj->unk69 = 0;
+                    obj->unk82 = -obj->unk82 / 4;
+                }
+            }
+            /* fall through */
+        case 2:
+            if (obj->unkB4) {
+                D_1F80018C = obj->unk40->w;
+                D_1F800190 = obj->y.w;
+            }
+            func_80022E44(obj);
+            break;
+        }
+        break;
+    case 2:
+        switch (obj->unk5) {
+        case 0:
+            D_8009BCB0 = 0;
+            D_8007DE28[D_8007DD88[obj->unk3]](obj);
+            break;
+        case 1:
+            func_80022E44(obj);
+            func_8002367C(obj->unk6B);
+            break;
+        }
+        break;
+    case 3:
+        func_8001887C(obj);
+        break;
+    }
+}
 
 /* Wait for the animation, then dispatch or release the item by state. */
 void func_80122D60(Obj *obj) {
@@ -2325,7 +2409,108 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_801282F0);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_80128840);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_80128EF4);
+/* Test whether the object has reached the camera margin in its direction of travel. */
+static inline s32 x00_AtMargin(Obj *obj) {
+    if (obj->unk2E) {
+        if (obj->unk40->h.i < D_1F80016A - 32) return 1;
+    } else {
+        if (obj->unk40->h.i > D_1F80016A + 32) return 1;
+    }
+    return 0;
+}
+
+/* Move along the ground and choose a jump, pause or animation at the movement limits. */
+void func_80128EF4(Obj *obj) {
+    X00Jump *saved = (X00Jump *)&obj->unkB4;
+    s32 done;
+    u8 action;
+    s16 sound;
+
+    switch (obj->unk7) {
+    case 0:
+        obj->unk9D = 0;
+        obj->unk9C = 0;
+        saved->unkE = 0;
+        obj->unk69 = 0;
+        obj->unk7++;
+        func_80022474(obj);
+        obj->unk28 = D_8007722C;
+        *(u16 *)&obj->unkAC = 8;
+        obj->unk24 = D_801394A8[8];
+        x00_SetBounds(obj);
+        /* fall through */
+    case 1:
+        func_80126558(obj);
+        func_80022644(obj);
+        if (!func_80126810(obj) && saved->unkE++ >= 4) {
+            saved->action = 1;
+            saved->step = 2;
+            obj->unk6 = 7;
+            obj->unk7 = 0;
+            break;
+        }
+        if (func_80126928(obj)) {
+            obj->unk7 = 5;
+            break;
+        }
+        if (x00_AtMargin(obj)) obj->unk7 = 2;
+        break;
+    case 2:
+        obj->unk20 = 90;
+        obj->unk9D = 0;
+        obj->unk7++;
+        *(u16 *)&obj->unkAC = 11;
+        obj->unk24 = D_801394A8[11];
+        x00_SetBounds(obj);
+        obj->y.h.i += 2;
+        func_80126810(obj);
+        break;
+    case 3:
+        if (--obj->unk20 == 0) {
+            obj->unk7++;
+        }
+        func_80126558(obj);
+        obj->y.h.i += 2;
+        func_80126810(obj);
+        break;
+    case 4:
+        obj->unk6 = 0;
+        obj->unk7 = 0;
+        action = func_80126A64(obj);
+        if (action != 255) {
+            obj->unk6 = action;
+        }
+        break;
+    case 5:
+        obj->unk7++;
+        *(u16 *)&obj->unkAC = 6;
+        obj->unk24 = D_801394A8[6];
+        x00_SetBounds(obj);
+        break;
+    case 6:
+        if (obj->unk2C == 1) {
+            done = func_80126558(obj);
+            sound = ((Frame8 *)obj->unk24)->unk4;
+            if (sound) {
+                func_80020058(sound >> 8, sound & 255);
+            }
+        } else {
+            done = func_80126558(obj);
+        }
+        if (done) {
+            action = func_80126A64(obj);
+            if (action != 255) {
+                obj->unk6 = action;
+                obj->unk7 = 0;
+            } else {
+                obj->unk6 = 0;
+                obj->unk7 = 0;
+                obj->unk2E = 1 - obj->unk2E;
+            }
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_801292F8);
 
@@ -2449,7 +2634,72 @@ void func_8012B60C(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_8012B8DC);
+extern u8 D_80138430[];
+
+/* Follow the linked position with a vertical offset and counter its rotation. */
+static inline void x00_FollowLink(Obj *obj, Obj *link) {
+    obj->unk40->h.i = link->unk40->h.i;
+    obj->y.h.i = link->y.h.i - 30;
+    obj->unk8C = -(link->unk8C >> 4) & 255;
+}
+
+/* Wait near the camera while following the link, then play the two animations. */
+void func_8012B8DC(Obj *obj) {
+    Obj *link;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk28 = D_800771FC;
+        obj->unk20 = 0;
+        obj->unk22 = 0;
+        obj->unk69 = 0;
+        obj->unk6++;
+        *(u16 *)&obj->unkAC = D_80138430[obj->unk3];
+        obj->unk24 = D_801394A8[*(u16 *)&obj->unkAC];
+        x00_SetBounds(obj);
+        break;
+    case 1:
+        func_80126558(obj);
+        link = obj->unk94;
+        x00_FollowLink(obj, link);
+        if ((u16)(obj->unk44->h.i - D_1F800172 + 45) > 90 ||
+            (u16)(obj->unk40->h.i - D_1F80016A + 64) > 128 ||
+            (u16)(obj->y.h.i - D_1F80016E + 32) > 64) {
+            obj->unk20 = 0;
+        } else if (obj->unk20++ > 120) {
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        link = obj->unk94;
+        x00_FollowLink(obj, link);
+        obj->unk6++;
+        obj->unk20 = 180;
+        *(u16 *)&obj->unkAC = 49;
+        obj->unk24 = D_801394A8[49];
+        x00_SetBounds(obj);
+        break;
+    case 3:
+        link = obj->unk94;
+        x00_FollowLink(obj, link);
+        func_80126558(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk6++;
+            *(u16 *)&obj->unkAC = 66;
+            obj->unk24 = D_801394A8[66];
+            x00_SetBounds(obj);
+        }
+        break;
+    case 4:
+        link = obj->unk94;
+        x00_FollowLink(obj, link);
+        if (func_80126558(obj)) {
+            obj->unk6 = 0;
+            obj->unk5++;
+        }
+        break;
+    }
+}
 
 extern Frame8 *D_80139508, *D_8013950C;
 
@@ -2877,6 +3127,88 @@ void func_8012D504(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_8012D808);
+extern s16 D_1F80019C;
+
+/* Test the trigger bounds and require a depth match for nonzero subtypes. */
+static inline s32 x00_TriggerContact(Obj *obj, Obj *other) {
+    if (obj->unk3 && (u16)(other->z.h.i - obj->z.h.i + 45) > 90) {
+        return 0;
+    }
+    if ((u16)(other->x.h.i - obj->x.h.i + (other->unk6C + obj->unk6C)) >
+        other->unk6E + obj->unk6E) {
+        return 0;
+    }
+    if ((u16)(other->y.h.i - obj->y.h.i + (obj->unk70 + other->unk70)) >
+        obj->unk72 + other->unk72) {
+        return 0;
+    }
+    obj->unk68 = 1;
+    return 1;
+}
+
+/* Play the contact sound, spawn the subtype effects and start the cooldown. */
+static inline void x00_TriggerEffects(Obj *obj) {
+    func_80020058(0x39, 10);
+    if (obj->unk3 == 0) {
+        func_800238B0(22, 340, -190, 0);
+        func_800238B0(22, 380, -190, 0);
+    } else {
+        func_800238B0(22, 850, -150, 90);
+    }
+    obj->unk20 = 120;
+    obj->unk5++;
+}
+
+/* Alternate between checking the player and the four object slots for contact. */
+void func_8012D808(Obj *obj) {
+    Obj *other, *player;
+
+    switch (obj->unk4) {
+    case 0:
+        obj->unk6C = 25;
+        obj->unk6E = 50;
+        obj->unk70 = 25;
+        obj->unk72 = 50;
+        obj->unk4++;
+        break;
+    case 1:
+        player = &D_800A5398;
+        switch (obj->unk5) {
+        case 0:
+            if (!func_80022F6C(obj)) {
+                break;
+            }
+            if ((D_1F8001F8 + D_1F800198) & 1) {
+                if (x00_TriggerContact(obj, player)) {
+                    func_80119D80(player->x.h.i, player->y.h.i - 16, player->z.h.i);
+                    x00_TriggerEffects(obj);
+                }
+            } else {
+                other = (Obj *)D_800B07D8;
+                for (D_1F80019C = 0; D_1F80019C < 4; D_1F80019C++) {
+                    if (other->unk0 == 1 && x00_TriggerContact(obj, other)) {
+                        func_80119D80(other->x.h.i, other->y.h.i, other->z.h.i);
+                        x00_TriggerEffects(obj);
+                        break;
+                    }
+                    other = (Obj *)((u8 *)other + sizeof(D_800B07D8[0]));
+                }
+            }
+            break;
+        case 1:
+            if (--obj->unk20 == -1) {
+                obj->unk5 = 0;
+            }
+            break;
+        }
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_8012DC08);
