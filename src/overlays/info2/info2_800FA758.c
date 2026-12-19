@@ -102,7 +102,108 @@ extern u8 D_8009BCA6;
  * The text boundary is provisional: the file starts after func_800F984C, at or
  * before func_800FA758. */
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800FA758", func_800FA758);
+/* Alternate five lines, advance progress and move both speakers up and right. */
+void func_800FA758(Obj *obj) {
+    Obj *first = D_8009E640[9];
+    Obj *second = D_8009E640[10];
+    SPos pos;
+
+    switch (obj->unk6) {
+    case 0:
+        first->unk5 = 2;
+        first->unk6 = 0;
+        second->unk5 = 2;
+        second->unk6 = 0;
+        obj->unk6 = 2;
+        D_800A539D = 4;
+        D_800A539E = 0;
+        pos = *(SPos *)&first->x;
+        first->unk90 = func_800307AC(2, 5, &pos);
+        func_800F1D50(first, 8, 0);
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        break;
+    case 2:
+        if (first->unk90->unk4 == 2) {
+            first->unk90->unk4 = 3;
+            pos = *(SPos *)&second->x;
+            second->unk90 = func_800307AC(2, 6, &pos);
+            func_800F1D50(second, 8, 0);
+            func_800F1D50(first, 0, 0);
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        if (second->unk90->unk4 == 2) {
+            second->unk90->unk4 = 3;
+            pos = *(SPos *)&first->x;
+            first->unk90 = func_800307AC(2, 7, &pos);
+            func_800F1D50(first, 8, 0);
+            func_800F1D50(second, 0, 0);
+            obj->unk6++;
+        }
+        break;
+    case 4:
+        if (first->unk90->unk4 == 2) {
+            first->unk90->unk4 = 3;
+            pos = *(SPos *)&second->x;
+            second->unk90 = func_800307AC(2, 8, &pos);
+            func_800F1D50(second, 8, 0);
+            func_800F1D50(first, 0, 0);
+            obj->unk6++;
+        }
+        break;
+    case 5:
+        if (second->unk90->unk4 == 2) {
+            second->unk90->unk4 = 3;
+            pos = *(SPos *)&first->x;
+            first->unk90 = func_800307AC(2, 9, &pos);
+            func_800F1D50(first, 8, 0);
+            func_800F1D50(second, 0, 0);
+            obj->unk6++;
+        }
+        break;
+    case 6:
+        if (first->unk90->unk4 == 2) {
+            u8 *progress = &D_8009C113;
+
+            first->unk90->unk4 = 3;
+            (*progress)++;
+            obj->unk6++;
+            func_800F1D50(first, 0, 0);
+            func_800F1D50(second, 0, 0);
+            func_8001E220(0x61, 0, 0);
+        }
+        break;
+    case 7:
+        first->unk2E = 1;
+        second->unk2E = 1;
+        func_800F1D50(first, 4, 0);
+        func_800F1D50(second, 4, 0);
+        obj->unk8 = 200;
+        obj->unk6++;
+        break;
+    case 8:
+        first->x.h.i += 2;
+        first->y.h.i -= 2;
+        second->x.h.i += 2;
+        second->y.h.i -= 2;
+        if (--obj->unk8 <= 0) {
+            obj->unk6++;
+        }
+        break;
+    case 9:
+        D_8009BCA7 = 0;
+        D_8009BCA6 = 0;
+        D_8009BCAA = 0;
+        D_800A5444 = 0;
+        D_800A539D = 1;
+        D_800A539E = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
+}
 
 extern u8 D_8009C310;
 extern u8 D_8009C312;
@@ -227,7 +328,6 @@ void func_800FAD6C(Obj *obj) {
 
 extern u8 D_8009C310;
 extern u8 D_8009C312;
-void func_800FA758(Obj *obj);
 void func_800FAC34(Obj *obj);
 void func_800FAD6C(Obj *obj);
 
@@ -545,7 +645,184 @@ void func_800FB844(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800FA758", func_800FB9E4);
+/* Probably: walk the player onto a moving object, request the next stop and walk off. */
+void func_800FB9E4(Obj *obj) {
+    /* The task uses the two halves of unk24 as a trigger index and timer. */
+    s16 index = *(u16 *)&obj->unk24 >= 4;
+    s16 *coord;
+
+    switch (obj->unk6) {
+    case 0:
+        D_8009BCA7 = 1;
+        D_8009BCA6 = 1;
+        obj->unk6++;
+        switch (*(u16 *)&obj->unk24 & 3) {
+        case 0:
+            D_800A53C6 = 0;
+            break;
+        case 1:
+            D_800A53C6 = 6;
+            break;
+        case 2:
+            D_800A53C6 = 4;
+            break;
+        }
+        D_800A539C = 4;
+        D_800A539D = 2;
+        D_800A539E = 0;
+        break;
+    case 1:
+        D_800A539D = 1;
+        D_800A539E = 0;
+        D_8009C30A[index] = *(u16 *)&obj->unk24 & 3;
+        obj->unk7 = 0;
+        obj->unk6++;
+        break;
+    case 2:
+        if ((D_8009C307[index] & 3) == (*(u16 *)&obj->unk24 & 3)) {
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        switch (obj->unk7) {
+        case 0:
+            switch (*(u16 *)&obj->unk24 & 3) {
+            case 0:
+                D_800A53C6 = 0;
+                ((u16 *)&obj->unk24)[1] = 14;
+                break;
+            case 1:
+                D_800A53C6 = 6;
+                ((u16 *)&obj->unk24)[1] = 10;
+                break;
+            case 2:
+                D_800A53C6 = 4;
+                ((u16 *)&obj->unk24)[1] = 14;
+                break;
+            }
+            D_800A539D = 2;
+            D_800A539E = 0;
+            obj->unk7++;
+            break;
+        case 1:
+            if (--((u16 *)&obj->unk24)[1] == 0) {
+                obj->unk6++;
+            } else {
+                switch (*(u16 *)&obj->unk24 & 3) {
+                case 0:
+                    coord = &D_800A53AA;
+                    (*coord)++;
+                    break;
+                case 1:
+                    coord = &D_800A53AE;
+                    (*coord)++;
+                    break;
+                case 2:
+                    coord = &D_800A53AA;
+                    (*coord)--;
+                    break;
+                }
+            }
+            break;
+        }
+        break;
+    case 4:
+        D_800A539D = 1;
+        D_800A539E = 0;
+        switch (*(u16 *)&obj->unk24 & 3) {
+        /* Separate end stops preserve the three-way dispatch. */
+        case 0:
+            D_8009C30A[index] = 1;
+            break;
+        case 1:
+            D_8009C30A[index] = (D_8009C307[index] & 0x80) ? 0 : 2;
+            break;
+        case 2:
+            D_8009C30A[index] = 1;
+            break;
+        }
+        D_800A5398.unk0 = 4;
+        D_8009C307[index] |= 0x40;
+        obj->unk7 = 0;
+        obj->unk6++;
+        break;
+    case 5:
+        if ((D_8009C307[index] & 3) != (*(u16 *)&obj->unk24 & 3)) {
+            obj->unk6++;
+        }
+        break;
+    case 6:
+        switch (obj->unk7) {
+        case 0:
+            switch (D_8009C307[index] & 3) {
+            case 0:
+                D_800A53C6 = 4;
+                ((u16 *)&obj->unk24)[1] = 30;
+                break;
+            case 1:
+                D_800A53C6 = 2;
+                ((u16 *)&obj->unk24)[1] = 18;
+                break;
+            case 2:
+                D_800A53C6 = 0;
+                ((u16 *)&obj->unk24)[1] = 30;
+                break;
+            }
+            D_800A539D = 2;
+            D_800A539E = 0;
+            obj->unk7++;
+            break;
+        case 1:
+            if (--((u16 *)&obj->unk24)[1] == 0) {
+                obj->unk6++;
+            } else {
+                switch (D_8009C307[index] & 3) {
+                case 0:
+                    coord = &D_800A53AA;
+                    (*coord)--;
+                    break;
+                case 1:
+                    coord = &D_800A53AE;
+                    (*coord)--;
+                    break;
+                case 2:
+                    coord = &D_800A53AA;
+                    (*coord)++;
+                    break;
+                }
+            }
+            break;
+        }
+        break;
+    case 7:
+        switch (D_8009C307[index] & 3) {
+        case 0:
+            D_800A53C6 = 4;
+            break;
+        case 1:
+            D_800A53C6 = 2;
+            break;
+        case 2:
+            D_800A53C6 = 0;
+            break;
+        }
+        D_800A539D = 1;
+        D_800A539E = 0;
+        obj->unk6++;
+        break;
+    case 8:
+        D_8009C307[index] &= ~0x40;
+        D_800A5398.unk0 = 3;
+        D_8009BCA7 = 0;
+        D_8009BCA6 = 0;
+        D_800A5444 = 0;
+        D_800A539C = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        obj->unk5 = 0;
+        break;
+    }
+}
 
 extern s16 D_800FF788[7][2];
 
@@ -1099,7 +1376,111 @@ void func_800FCE6C(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800FA758", func_800FCF24);
+extern Info2Spawn *D_800FFB00;
+extern Info2Prop D_800FF8DC[];
+
+static inline void initSceneActor(Obj *obj, Info2Spawn *p, Obj *parent, s16 i,
+                                  s32 kind, s32 mask, void **slots, s32 group) {
+    obj->unk2 = kind;
+    obj->unkA = group;
+    obj->unk2E = p->base;
+    obj->unk3 = p->subtype;
+    obj->unkC = p->variant;
+    obj->unkE = mask == 63 ? p->id & 63 : p->id;
+    obj->x.h.i = p->x;
+    obj->y.h.i = p->y;
+    obj->z.h.i = 0;
+    obj->unkB4 = p->animation;
+    obj->unkB6 = p->character & mask;
+    obj->unkB8 = p->field12;
+    obj->unkBA = p->field10;
+    obj->unk74 = p->param[0];
+    obj->unk76 = p->param[1];
+    obj->unk78 = p->param[2];
+    obj->unk7A = p->param[3];
+    slots[i] = obj;
+    obj->unk90 = parent;
+}
+
+/* Populate actors and props, filtering slots 5 and 7 through 9 by progress. */
+void func_800FCF24(Obj *parent) {
+    Info2Spawn *list = D_800FFB00;
+    Info2Spawn *p;
+    Info2Prop *prop;
+    void **slots;
+    s16 i;
+    u8 *flags;
+    s32 end, group;
+
+    i = 0;
+    p = list;
+    if (p->id == 255) {
+        goto props;
+    }
+    /* Reach D_8009C337 at offset 0x179 from the shared progress base. */
+    flags = &D_8009C1BE;
+    end = 255;
+    group = 13;
+    slots = D_8009E640;
+    for (; p->id != end; p = &list[++i]) {
+        Obj *obj;
+
+        if (i == 5 && D_8009C332 != 4) {
+            continue;
+        }
+        if (i == 7 && (*flags == end || !flags[0x179])) {
+            continue;
+        }
+        if (i == 8 && D_8009C1BE == end) {
+            continue;
+        }
+        if (i == 9 && (*flags == end || !flags[0x179])) {
+            continue;
+        }
+        obj = func_80018354();
+        if (!obj) {
+            continue;
+        }
+        obj->unk0 = 1;
+        if (p->character == end) {
+            initSceneActor(obj, p, parent, i, 0x30, -1, slots, group);
+        } else if (p->character & 0x80) {
+            initSceneActor(obj, p, parent, i, 0x2E, 127, slots, group);
+        } else if (p->character & 0x40) {
+            initSceneActor(obj, p, parent, i, 0x2D, 63, slots, group);
+        } else {
+            initSceneActor(obj, p, parent, i, 0x30, -1, slots, group);
+            if (i >= 10) {
+                continue;
+            }
+            if (i >= 7) {
+                obj->unk0 = 2;
+            }
+        }
+    }
+props:
+    i = 0;
+    /* Assigning prop in the test keeps the index increment on allocation failure. */
+    for (; (prop = &D_800FF8DC[i])->id != 255; i++) {
+        Obj *obj = func_800183E4();
+
+        if (obj) {
+            obj->unk0 = 1;
+            obj->unk2 = 0x1D;
+            obj->unkA = 13;
+            obj->unk2E = 0;
+            obj->unk3 = prop->subtype;
+            obj->unkC = prop->variant;
+            obj->unkE = prop->id;
+            obj->x.h.i = prop->x;
+            obj->y.h.i = prop->y;
+            obj->z.h.i = 0;
+            obj->unkB4 = prop->animation;
+            obj->unkB6 = prop->character;
+            obj->unkB8 = prop->base;
+        }
+    }
+}
 
 extern Obj *D_8009E65C, *D_8009E664;
 void func_800F4590(Obj *obj, s32 mode, s32 arg);

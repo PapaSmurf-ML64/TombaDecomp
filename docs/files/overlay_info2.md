@@ -234,6 +234,9 @@ From the source comments; not yet described in the sections above.
 | `func_800FA318` | Return immediately. |
 | `func_800FA054` | Populate actors and props, shifting slot 1 offscreen when D_8009C159 is zero. |
 | `func_800FA3C4` | Filter actor variants by progress, apply relative bounds and select a prop list. |
+| `func_800FA758` | Alternate five lines, advance the progress counter and move both speakers diagonally for 200 updates. |
+| `func_800FB9E4` | Use the trigger index to select a route and stop, move the player on and off, and request the next stop. |
+| `func_800FCF24` | Spawn actors and props, filtering slots 5, 7, 8 and 9 by progress. |
 | `func_800FAC34` | Timed progress step. See Progress task above. |
 | `func_800FAF5C` | Sub-state dispatcher: 0 = pick the next step from progress flags (same as func_800FABCC), 1-3 = run that step. |
 | `func_800FB050` | Initialize the progress task, run the same sub-state dispatcher as func_800FAF5C, advance to closing state, or free the task. |
