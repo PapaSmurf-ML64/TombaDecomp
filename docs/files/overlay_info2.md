@@ -201,6 +201,8 @@ From the source comments; not yet described in the sections above.
 | `func_800EDCC4` | Animation sub-state: on entry switch to animation unk2E of set unk3 if it changed, then keep animating. Proposed name: `info2_AnimSubState`. |
 | `func_800EE67C` | Return immediately. |
 | `func_800EE684` | Return immediately. |
+| `func_800EE68C` | Choose a message or set progress flags for the variant, then report whether to continue the interaction. |
+| `func_800EED68` | Face the player, process follow-up messages and restore the saved direction. |
 | `func_800EF448` | Object init from box/type table D_800FDD7C; hidden while unkB6 is set. |
 | `func_800EF658` | Object init from type table D_800FDDC4: animation by unkB4; hidden (unk6B = 0) when unkB6 is set. |
 | `func_800EF984` | Object init from type table D_800FDDD0: animation by unkB4; hidden (unk6B = 0) when unkB6 is set. |

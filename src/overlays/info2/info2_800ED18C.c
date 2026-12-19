@@ -579,9 +579,398 @@ void func_800EE67C(void) {
 void func_800EE684(void) {
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800ED18C", func_800EE68C);
+extern u8 D_8009C24D, D_8009C24E, D_8009C254, D_8009C256, D_8009C25A;
+extern u8 D_8009C30C, D_8009C32D;
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800ED18C", func_800EED68);
+/* Separate expansions keep the two switch targets and defer taking the address of pos. */
+#define CYCLE_LINE(obj, pos) { \
+    if (D_8009C13D == 255) { \
+        obj->unk90 = func_800307AC(1, 4, &pos); \
+    } else { \
+        switch (D_8009C32D) { \
+        case 0: \
+            obj->unk90 = func_800307AC(1, 1, &pos); \
+            D_8009C32D = 1; \
+            break; \
+        case 1: \
+            obj->unk90 = func_800307AC(1, 2, &pos); \
+            D_8009C32D = 2; \
+            break; \
+        case 2: \
+            obj->unk90 = func_800307AC(1, 3, &pos); \
+            D_8009C32D = 0; \
+            *(s16 *)&obj->unkAC = 0x2C; \
+            obj->unk6 = 2; \
+            break; \
+        } \
+    } \
+}
+
+/* Select the interaction by variant and progress. Return whether the caller should continue. */
+s16 func_800EE68C(Obj *obj) {
+    SPos pos;
+    s16 count;
+
+    pos = *(SPos *)&obj->x;
+    count = 0;
+    *(s16 *)&obj->unkAC = 0;
+    switch (obj->unkBA) {
+    case 0:
+        /* Store the direction before reading the progress flag. */
+        *(volatile u16 *)&obj->unk2E = obj->unk69 - 1;
+        if (D_8009C131 != 255) {
+            if (!D_8009C24D) {
+                obj->unk90 = func_800307AC(2, 1, &pos);
+                D_8009C24D = 1;
+            } else {
+                obj->unk90 = func_800307AC(2, 3, &pos);
+            }
+        } else if (D_8009C132 != 255) {
+            D_8009C24F = 1;
+        } else if (D_8009C292 == 2) {
+            D_8009C293 = 1;
+        }
+        count++;
+        break;
+    case 1:
+        if (D_8009C131 != 255) {
+            if (!D_8009C24E) {
+                obj->unk90 = func_800307AC(2, 2, &pos);
+                D_8009C24E = 1;
+            } else {
+                obj->unk90 = func_800307AC(2, 3, &pos);
+            }
+        } else if (D_8009C132 != 255) {
+            D_8009C24F = 1;
+        } else {
+            D_8009C293 = 1;
+        }
+        count++;
+        break;
+    case 2:
+        D_8009C253 = 1;
+        count++;
+        break;
+    case 3:
+        D_8009C25B = 1;
+        break;
+    case 4:
+        D_8009C25A = 1;
+        break;
+    case 5:
+        if (D_8009C62B & 0x10) {
+            obj->unk90 = func_800307AC(2, 84, &pos);
+        } else if (D_8009C13D == 255) {
+            obj->unk90 = func_800307AC(2, 74, &pos);
+        } else if (D_8009C255 >= 2) {
+            obj->unk90 = func_800307AC(2, 63, &pos);
+        } else {
+            obj->unk90 = func_800307AC(2, 56, &pos);
+        }
+        count++;
+        break;
+    case 6:
+        if (D_8009C62B & 0x10) {
+            obj->unk90 = func_800307AC(2, 85, &pos);
+        } else if (D_8009C145 == 255) {
+            obj->unk90 = func_800307AC(2, 80, &pos);
+        } else if (D_8009C13D == 255) {
+            obj->unk90 = func_800307AC(2, 75, &pos);
+        } else if (D_8009C255 >= 2) {
+            obj->unk90 = func_800307AC(2, 64, &pos);
+        } else {
+            obj->unk90 = func_800307AC(2, 57, &pos);
+        }
+        count++;
+        break;
+    case 7:
+        if (D_8009C62B & 0x10) {
+            obj->unk90 = func_800307AC(2, 86, &pos);
+        } else if (D_8009C13D == 255) {
+            obj->unk90 = func_800307AC(2, 76, &pos);
+        } else if (D_8009C255 >= 2) {
+            obj->unk90 = func_800307AC(2, 65, &pos);
+        } else {
+            obj->unk90 = func_800307AC(2, 58, &pos);
+        }
+        count++;
+        break;
+    case 8:
+        if (D_8009C62B & 0x10) {
+            obj->unk90 = func_800307AC(2, 87, &pos);
+        } else if (D_8009C145 == 255) {
+            obj->unk90 = func_800307AC(2, 81, &pos);
+        } else if (D_8009C13D == 255) {
+            obj->unk90 = func_800307AC(2, 77, &pos);
+        } else if (D_8009C255 >= 2) {
+            obj->unk90 = func_800307AC(2, 66, &pos);
+        } else {
+            obj->unk90 = func_800307AC(2, 59, &pos);
+        }
+        count++;
+        break;
+    case 9:
+        CYCLE_LINE(obj, pos);
+        count++;
+        break;
+    case 10:
+        CYCLE_LINE(obj, pos);
+        count++;
+        break;
+    case 11:
+        if (D_8009C62B & 0x10) {
+            obj->unk90 = func_800307AC(2, 0x5C, &pos);
+            count++;
+        } else if (D_8009C13A == 255 && D_8009C13D == 255) {
+            D_8009C30C = 1;
+            if (!D_8009C305) {
+                D_8009C305++;
+            }
+        } else {
+            D_8009C254 = 1;
+        }
+        break;
+    case 12:
+        obj->unk90 = func_800307AC(2, 0x3E, &pos);
+        count++;
+        break;
+    case 13:
+        obj->unk90 = func_800307AC(2, 0x24, &pos);
+        count++;
+        break;
+    case 14:
+        obj->unk90 = func_800307AC(2, 0x25, &pos);
+        count++;
+        D_8009C13A = 2;
+        obj->unk6 = 2;
+        break;
+    case 15:
+        obj->unk90 = func_800307AC(2, 0x26, &pos);
+        count++;
+        break;
+    case 16:
+        /* Volatile link stores keep the helper assignment before the counter load. */
+        if (D_8009C137 == 255) {
+            obj->unk90 = func_800307AC(2, 0x20, &pos);
+            count++;
+        } else {
+            switch (D_8009C256) {
+            case 0:
+                *(Obj *volatile *)&obj->unk90 = func_800307AC(2, 0x1C, &pos);
+                D_8009C256++;
+                count++;
+                break;
+            case 1:
+                *(Obj *volatile *)&obj->unk90 = func_800307AC(2, 0x1D, &pos);
+                D_8009C256++;
+                count++;
+                *(s16 *)&obj->unkAC = 0x2B;
+                obj->unk6 = 2;
+                break;
+            case 2:
+                obj->unk90 = func_800307AC(2, 0x1E, &pos);
+                count++;
+                break;
+            }
+        }
+        break;
+    case 17:
+        if (D_8009C145 == 255) {
+            obj->unk90 = func_800307AC(2, 0x53, &pos);
+        } else {
+            obj->unk90 = func_800307AC(2, 0x44, &pos);
+        }
+        count++;
+        break;
+    case 18:
+        if (D_8009C62B & 0x10) {
+            obj->unk90 = func_800307AC(2, 0x5A, &pos);
+            count++;
+        } else {
+            obj->unk90 = func_800307AC(2, 0x45, &pos);
+            count++;
+            *(s16 *)&obj->unkAC = 11;
+            obj->unk6 = 2;
+        }
+        break;
+    case 20:
+        obj->unk6 = 6;
+        count++;
+        break;
+    case 21:
+        obj->unk6 = 8;
+        count++;
+        break;
+    case 22:
+        if (D_8009C62B & 0x10) {
+            obj->unk90 = func_800307AC(2, 0x5B, &pos);
+        } else if (D_8009C13D == 255) {
+            obj->unk90 = func_800307AC(2, 0x4F, &pos);
+        } else {
+            obj->unk90 = func_800307AC(2, 0x46, &pos);
+        }
+        count++;
+        break;
+    }
+    return count;
+}
+
+#undef CYCLE_LINE
+
+extern u8 D_8009C138, D_8009C346;
+
+/* Face the player, handle follow-up messages and restore the saved direction. */
+void func_800EED68(Obj *obj) {
+    SPos pos;
+
+    switch (obj->unk6) {
+    case 0: {
+        u16 *flags = &D_800A53C6;
+        s16 anim;
+        /* Keep state 2 in s3 across the animation call so the lock pointer uses s4. */
+        register s32 state __asm__("s3") = 2;
+        u8 *lock;
+
+        D_800A539C = 1;
+        D_800A539D = state;
+        D_800A539E = 0;
+        D_800A5444 = 3;
+        lock = &D_8009BCA7;
+        *lock = 1;
+        *flags |= 8;
+        obj->unkB0 = obj->unk2E;
+        obj->unk2E = obj->unk69 - 1;
+        anim = obj->unk2E + 8;
+        if (anim != obj->unkD2) {
+            obj->unk24 = D_800FDD84[obj->unk3].anims[anim];
+            func_80022A24(obj, 0);
+            obj->unkD2 = anim;
+        }
+        obj->unk68 = state;
+        obj->unk6++;
+        if (!func_800EE68C(obj)) {
+            D_8009BCAA = 0;
+            *lock = 0;
+            D_800A5444 = 0;
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            obj->unk4 = 1;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            D_8009BCAA = 0;
+            D_8009BCA7 = 0;
+            D_800A5444 = 0;
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            goto finish;
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            if (!D_8009C10C[*(s16 *)&obj->unkAC]) {
+                func_8001E220(*(s16 *)&obj->unkAC, 0, 0);
+                obj->unk20 = 200;
+            } else {
+                obj->unk20 = 2;
+            }
+            obj->unk6++;
+            if (obj->unkBA == 14) {
+                obj->unk6 = 4;
+            }
+        }
+        break;
+    case 3:
+        if (--obj->unk20 <= 0) {
+            D_8009BCAA = 0;
+            D_800A5444 = 0;
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            D_8009BCA7 = 0;
+        finish:
+            obj->unk68 = 0;
+            obj->unk6A = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            obj->unk2E = obj->unkB0;
+        }
+        break;
+    case 4:
+        pos = *(SPos *)&obj->x;
+        pos.y += 80;
+        obj->unk90 = func_800307AC(2, 0x61, &pos);
+        func_8002E3B0(0);
+        obj->unk6++;
+        break;
+    case 6:
+        pos = *(SPos *)&obj->x;
+        if (D_8009C138 < 2) {
+            obj->unk90 = func_800307AC(2, 0x22, &pos);
+        } else {
+            obj->unk90 = func_800307AC(2, 0x23, &pos);
+        }
+        obj->unk6++;
+        break;
+    case 7:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            u8 *progress = &D_8009C138;
+
+            obj->unk90->unk4 = 3;
+            obj->unk20 = 2;
+            obj->unk6 = 3;
+            switch (*progress) {
+            case 0:
+                func_8001E220(0x2C, 1, 1);
+                obj->unk20 = 200;
+                break;
+            case 1:
+                *progress = 2;
+                break;
+            case 2:
+                func_8001E31C(0x2C, 1);
+                obj->unk20 = 200;
+                break;
+            }
+        }
+        break;
+    case 8: {
+        u8 *progress;
+
+        pos = *(SPos *)&obj->x;
+        pos.y += 80;
+        obj->unk90 = func_800307AC(2, 0x63, &pos);
+        progress = &D_8009C346;
+        if (!*progress) {
+            *progress = 1;
+            D_8009C35F++;
+        }
+        func_80031124(D_8009C35F + 0x32, 2);
+        obj->unk6++;
+        break;
+    }
+    case 5:
+    case 9:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk20 = 2;
+            obj->unk6 = 3;
+        }
+        break;
+    }
+}
 
 /* Probably: character task by unk5, as func_800F3F70: in mode 0 the
    animation for unk2E is only restarted when it differs from unkD2. */
