@@ -528,5 +528,170 @@ void func_800F5D5C(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: 91/440 words differ. Actor loop agrees, prop allocation lacks a duplicated index increment and shifts the tail. */
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F4FE0", func_800F5F20);
+typedef struct {
+    s16 id, character, base, animation;
+    s16 param[4];
+    s16 field10, field12, x, y, subtype, variant;
+} Info2Spawn;
+
+typedef struct {
+    s16 id, character, base, animation;
+    s16 x, y, subtype, variant;
+} Info2Prop;
+
+extern Info2Spawn *D_800FED7C[];
+extern Info2Prop D_800FE06C[];
+
+static inline void initActor(Obj *obj, Info2Spawn *p, Obj *parent, s16 i,
+                             s32 kind, s32 mask, s32 adjust, u8 *flags, void **slots, s32 group) {
+    obj->unk2 = kind;
+    obj->unkA = group;
+    obj->unk2E = p->base;
+    obj->unk3 = p->subtype;
+    if (adjust && (*flags & 0x10)) {
+        obj->unk3 += 3;
+    }
+    obj->unkC = p->variant;
+    obj->unkE = mask == 63 ? p->id & 63 : p->id;
+    obj->x.h.i = p->x;
+    obj->y.h.i = p->y;
+    obj->z.h.i = 0;
+    obj->unkB4 = p->animation;
+    obj->unkB6 = p->character & mask;
+    obj->unkB8 = p->field12;
+    obj->unkBA = p->field10;
+    obj->unk74 = p->param[0];
+    obj->unk76 = p->param[1];
+    obj->unk78 = p->param[2];
+    obj->unk7A = p->param[3];
+    slots[i] = obj;
+    obj->unk90 = parent;
+}
+
+/* Populate the area from its actor and prop lists, adjusting individual slots for progress. */
+void func_800F5F20(Obj *parent) {
+    Info2Spawn *list, *p;
+    Info2Prop *prop;
+    Obj *obj;
+    s16 i;
+    u8 *stage = &D_8009C255;
+    u8 *flags;
+    void **slots;
+    s32 end, group;
+
+    list = D_800FED7C[*stage];
+    i = 0;
+    p = list;
+    if (p->id == 255) {
+        goto props;
+    }
+
+    end = 255;
+    group = 13;
+    slots = D_8009E640;
+    /* Use D_8009C62B as a common base for D_8009C1A9 and D_8009C346. */
+    flags = stage + 0x3D6;
+    for (; p->id != end; p = &list[++i]) {
+        obj = func_80018354();
+        if (!obj) {
+            continue;
+        }
+        obj->unk0 = 1;
+        if (p->character == end) {
+            initActor(obj, p, parent, i, 0x30, -1, 0, flags, slots, group);
+        } else if (p->character & 0x80) {
+            initActor(obj, p, parent, i, 0x2E, 127, 0, flags, slots, group);
+        } else if (p->character & 0x40) {
+            initActor(obj, p, parent, i, 0x2D, 63, 0, flags, slots, group);
+        } else {
+            initActor(obj, p, parent, i, 0x30, -1, 1, flags, slots, group);
+            if (obj->unkBA == 21) {
+                if (flags[-0x482] != 1) {
+                    obj->unk4 = 2;
+                }
+                if (flags[-0x2E5]) {
+                    obj->unk4 = 2;
+                }
+            }
+            if (obj->unkBA == 22 && D_8009C13E != end) {
+                obj->unk4 = 2;
+            }
+            if ((!D_8009C13A || D_8009C13A == end) &&
+                (!D_8009C13D || D_8009C13D == end) && D_8009C258 == 2) {
+                switch (i) {
+                case 3:
+                    obj->unk40->h.i = 0x116;
+                    break;
+                case 4:
+                    obj->unk40->h.i = 0x142;
+                    break;
+                }
+            }
+            if (i == 11) {
+                if (D_8009C141 && D_8009C141 != end && D_8009C13D == end) {
+                    obj->unk40->h.i = 27;
+                    obj->y.h.i = 0x1B6;
+                    obj->unk2E = 3;
+                } else {
+                    if (D_8009C25C == 1 && D_8009BCEA == 2) {
+                        D_800A53D8[1] = obj->unk40->h.i + 16;
+                        D_800A53AE = obj->y.h.i;
+                    }
+                    if (D_8009C13D >= 3) {
+                        obj->unk4 = 2;
+                    }
+                }
+            }
+            if (i == 12 && D_8009C1B3 == end) {
+                obj->unk4 = 2;
+            }
+        }
+    }
+props:
+    i = 0;
+    /* Assigning prop in the test preserves the increment on allocation failure. */
+    for (; (prop = &D_800FE06C[i])->id != 255; i++) {
+        Obj *obj = func_800183E4();
+
+        if (!obj) {
+            continue;
+        }
+        obj->unk0 = 1;
+        obj->unk2 = 0x1D;
+        obj->unkA = 13;
+        obj->unk2E = 0;
+        obj->unk3 = prop->subtype;
+        obj->unkC = prop->variant;
+        obj->unkE = prop->id;
+        obj->x.h.i = prop->x;
+        obj->y.h.i = prop->y;
+        obj->z.h.i = 0;
+        obj->unkB4 = prop->animation;
+        obj->unkB6 = prop->character;
+    }
+    if (D_8009C13D == 255) {
+        obj = func_80018354();
+        if (obj) {
+            obj->unk0 = 1;
+            obj->unk2 = 0x30;
+            obj->unkA = 13;
+            obj->unk2E = 3;
+            obj->unk3 = 5;
+            obj->unkC = 0;
+            obj->unkE = 0;
+            obj->x.h.i = 300;
+            obj->y.h.i = 124;
+            obj->z.h.i = 0;
+            obj->unkB4 = 3;
+            obj->unkB6 = 2;
+            obj->unkB8 = 0;
+            obj->unkBA = 20;
+            obj->unk74 = 0;
+            obj->unk76 = 0;
+            obj->unk78 = 0;
+            obj->unk7A = 0;
+            D_8009E640[20] = obj;
+            obj->unk90 = parent;
+        }
+    }
+}

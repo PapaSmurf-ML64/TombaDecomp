@@ -136,7 +136,6 @@ returns the player to state 1 and clears the task's step and sub-state.
 
 ## Not matched
 - `func_800F9670` remains in assembly. Three words differ around allocation, the slot increment and the first actor field.
-- `func_800F5F20` remains in assembly. The prop loop needs a second copy of the index increment after allocation.
 - The current split config marks `func_800EA86C` as an internal label
   in `func_800EA610` and `func_800EA9B8` as an internal label in
   `func_800EA898`. Both enclosing routines remain in assembly.
@@ -229,6 +228,7 @@ From the source comments; not yet described in the sections above.
 | `func_800F4FD0` | Return immediately. |
 | `func_800F4FD8` | Return immediately. |
 | `func_800F51D4` | Face the player, run the selected interaction and restore control after its last step. |
+| `func_800F5F20` | Spawn actors and props for the selected area, adjust individual slots for progress and optionally add an actor in slot 20. |
 | `func_800F5BF4` | Object init from type table D_800FE054 (see func_800EF658). |
 | `func_800FA310` | Return immediately. |
 | `func_800FA318` | Return immediately. |
