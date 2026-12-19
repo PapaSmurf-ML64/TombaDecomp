@@ -7,6 +7,10 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 | Function | What it does |
 |---|---|
 | `func_80121D5C` | Approach the linked object along both axes and stop on contact. |
+| `func_80121F54` | Launch the object, slow its horizontal movement on contact and reset after animation. |
+| `func_80122258` | Rotate according to facing, update contact states and accelerate while unsupported. |
+| `func_80122688` | Follow the linked object with a fixed offset or a timed sequence of offsets. |
+| `func_8012D504` | Spawn type 3 at the original position or type 2 at the player position, then release. |
 | `func_8012BC30` | Launch the sprite, wait for landing and resume the active state after a delay. |
 | `func_80122F64` | Oscillate the sprite for item 0x7E and reset the counters for slot zero. |
 | `func_80123148` | Build and submit a translucent textured quad with the current frame's margins. |
