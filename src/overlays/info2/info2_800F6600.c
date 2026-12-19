@@ -102,12 +102,337 @@ extern STypeAttr D_800FE054[];
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F6600", func_800F6600);
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F6600", func_800F70D8);
+extern u8 D_8009C13B, D_8009C374, D_8009C443;
+extern u8 D_8009BCA6, D_8009C253;
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F6600", func_800F78A0);
+static inline void offsetMessage(SPos *pos, Obj *speaker) {
+    *pos = *(SPos *)&speaker->x;
+    pos->x -= 80;
+    pos->y += 160;
+}
+
+/* Select the conversation by progress, exchange items and release the player after a delay. */
+void func_800F70D8(Obj *obj) {
+    Obj *speaker = D_8009E640[2];
+    SPos pos;
+
+    switch (obj->unk6) {
+    case 0:
+        speaker->unk5 = 2;
+        speaker->unk6 = 0;
+        D_800A539D = 2;
+        D_800A539E = 0;
+        D_8009BCA7 = 1;
+        D_8009BCA6 = 1;
+        D_8009BCAA = 1;
+        /* Store the timer before loading the progress flag. */
+        *(volatile s16 *)&obj->unk8 = 60;
+        obj->unk6++;
+        if (D_8009C374 >= 2) {
+            pos = *(SPos *)&speaker->x;
+            pos.x += 16;
+            speaker->unk2E = speaker->unk69 - 1;
+            speaker->unk90 = func_800307AC(2, 0x30, &pos);
+            func_800EDBE8(speaker, 11, 0);
+            obj->unk6 = 15;
+        } else if (D_8009C13B) {
+            speaker->unk2E = speaker->unk69 - 1;
+            obj->unk6 = 5;
+        } else if (D_8009C62B & 0x10) {
+            offsetMessage(&pos, speaker);
+            speaker->unk2E = 3;
+            speaker->unk90 = func_800307AC(2, 0x2C, &pos);
+            func_800EDBE8(speaker, 11, 0);
+            obj->unk6 = 4;
+        } else {
+            func_800EDBE8(speaker, 16, 0);
+        }
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (--obj->unk8 <= 0) {
+            offsetMessage(&pos, speaker);
+            speaker->unk90 = func_800307AC(2, 0x2A, &pos);
+            func_800EDBE8(speaker, 11, 0);
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        if (speaker->unk90->unk4 == 2) {
+            speaker->unk90->unk4 = 3;
+            offsetMessage(&pos, speaker);
+            speaker->unk2E = 3;
+            speaker->unk90 = func_800307AC(2, 0x2B, &pos);
+            func_800EDBE8(speaker, 11, 0);
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        func_80022A50(obj);
+        if (speaker->unk90->unk4 == 2) {
+            speaker->unk90->unk4 = 3;
+            offsetMessage(&pos, speaker);
+            speaker->unk90 = func_800307AC(2, 0x2C, &pos);
+            speaker->unk2E = 3;
+            func_800EDBE8(speaker, 11, 0);
+            obj->unk6++;
+        }
+        break;
+    case 4:
+        func_80022A50(obj);
+        if (speaker->unk90->unk4 == 2) {
+            speaker->unk90->unk4 = 3;
+            func_8001E220(0x2F, 0, 0);
+            obj->unk8 = 330;
+            obj->unk6 = 10;
+        }
+        break;
+    case 5:
+        offsetMessage(&pos, speaker);
+        speaker->unk90 = func_800307AC(2, 0x2D, &pos);
+        speaker->unk2E = speaker->unk69 - 1;
+        func_800EDBE8(speaker, speaker->unk2E + 8, 0);
+        obj->unk6++;
+        break;
+    case 6:
+        func_80022A50(obj);
+        if (speaker->unk90->unk4 == 2) {
+            speaker->unk90->unk4 = 3;
+            offsetMessage(&pos, speaker);
+            switch (D_8009C374) {
+            case 0:
+                if (D_8009C443 < 10) {
+                    obj->unk6 = 9;
+                } else if (D_8009C443 >= 15) {
+                    func_80029944(0x37, 15);
+                    speaker->unk90 = func_800307AC(2, 0x2F, &pos);
+                    obj->unk6 = 8;
+                } else {
+                    func_80029944(0x37, 10);
+                    speaker->unk90 = func_800307AC(2, 0x2E, &pos);
+                    obj->unk6 = 7;
+                }
+                break;
+            case 1:
+                if (D_8009C443 >= 5) {
+                    func_80029944(0x37, 5);
+                    speaker->unk90 = func_800307AC(2, 0x2F, &pos);
+                    obj->unk6 = 8;
+                } else {
+                    obj->unk6 = 9;
+                }
+                break;
+            case 2:
+            case 3:
+                obj->unk6 = 9;
+                break;
+            }
+        }
+        break;
+    case 7:
+        func_80022A50(obj);
+        if (speaker->unk90->unk4 == 2) {
+            u8 *progress = &D_8009C374;
+
+            speaker->unk90->unk4 = 3;
+            func_80029788(0x1F, 1, 1);
+            func_80029788(0x1F, 1, 1);
+            *progress |= 1;
+            if (D_8009C13B != 255) {
+                func_8001E31C(0x2F, 0);
+                obj->unk8 = 330;
+                obj->unk6 = 10;
+            } else {
+                obj->unk6 = 9;
+            }
+        }
+        break;
+    case 8:
+        func_80022A50(obj);
+        if (speaker->unk90->unk4 == 2) {
+            u8 *progress = &D_8009C374;
+
+            speaker->unk90->unk4 = 3;
+            func_80029788(0x5E, 1, 1);
+            *progress |= 2;
+            if (D_8009C13B != 255) {
+                func_8001E31C(0x2F, 0);
+                obj->unk8 = 330;
+                obj->unk6 = 10;
+            } else {
+                obj->unk6 = 9;
+            }
+        }
+        break;
+    case 9:
+        speaker->unk68 = 0;
+        func_800EDBE8(speaker, 3, 0);
+        speaker->unk5 = 0;
+        speaker->unk6 = 0;
+        D_8009BCA7 = 0;
+        D_8009BCA6 = 0;
+        D_8009BCAA = 0;
+        D_8009C253 = 0;
+        D_800A5444 = 0;
+        D_800A539C = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    case 10:
+        if (--obj->unk8 == -1) {
+            obj->unk6 = 9;
+        }
+        break;
+    case 15:
+        if (speaker->unk90->unk4 == 2) {
+            speaker->unk90->unk4 = 3;
+            obj->unk6 = 9;
+        }
+        break;
+    }
+}
 
 extern Obj *D_8009E66C;
-extern u8 D_8009BCA6;
+extern u8 D_8009C25C;
+
+/* Run the dialogue or walk the speaker around the player and move both left. */
+void func_800F78A0(Obj *obj) {
+    Obj *speaker = D_8009E66C;
+    SPos pos;
+
+    switch (obj->unk6) {
+    case 0:
+        func_800EDBE8(speaker, 8, 0);
+        speaker->unk5 = 2;
+        speaker->unk6 = 0;
+        D_800A539D = 4;
+        D_800A539E = 0;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        speaker->unk2E = speaker->unk69 - 1;
+        obj->unk6++;
+        if (D_8009C13E == 1 && D_8009C13D == 1) {
+            obj->unk6 = 10;
+        }
+        break;
+    case 1:
+        pos = *(SPos *)&speaker->x;
+        speaker->unk90 = func_800307AC(2, 0x5D, &pos);
+        func_800EDBE8(speaker, 8, 0);
+        obj->unk6++;
+        break;
+    case 2:
+        if (speaker->unk90->unk4 == 2) {
+            u8 *progress = &D_8009C13E;
+
+            speaker->unk90->unk4 = 3;
+            speaker->unk68 = 0;
+            func_800EDBE8(speaker, 0, 0);
+            if (!*progress) {
+                func_8001E118(0x32, 0, 0);
+                *progress = 1;
+                obj->unk8 = 120;
+            } else {
+                obj->unk8 = 2;
+            }
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        if (--obj->unk8 <= 0) {
+            obj->unk6 = 9;
+        }
+        break;
+    case 9:
+        speaker->unk68 = 0;
+        speaker->unk6A = 0;
+        speaker->unk5 = 0;
+        speaker->unk6 = 0;
+        D_8009BCA7 = 0;
+        D_8009BCA6 = 0;
+        D_8009BCAA = 0;
+        D_800A539C = 1;
+        D_800A539D = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    case 10:
+        pos = *(SPos *)&speaker->x;
+        func_800EDBE8(speaker, 8, 0);
+        speaker->unk90 = func_800307AC(2, 0x5E, &pos);
+        obj->unk6++;
+        break;
+    case 11:
+        if (speaker->unk90->unk4 == 2) {
+            speaker->unk90->unk4 = 3;
+            speaker->unk2E = 1;
+            func_800EDBE8(speaker, 5, 0);
+            obj->unk8 = 8;
+            obj->unk6++;
+            D_8009C25C = 1;
+        }
+        break;
+    case 12:
+        speaker->y.w -= 0x18000;
+        if (--obj->unk8 <= 0) {
+            speaker->unk2E = 0;
+            func_800EDBE8(speaker, 4, 0);
+            obj->unk8 = 24;
+            obj->unk6++;
+        }
+        break;
+    case 13:
+        speaker->unk40->w += 0x18000;
+        if (--obj->unk8 <= 0) {
+            speaker->unk2E = 0;
+            func_800EDBE8(speaker, 4, 0);
+            obj->unk8 = 8;
+            obj->unk6++;
+        }
+        break;
+    case 14:
+        speaker->y.w += 0x18000;
+        if (--obj->unk8 <= 0) {
+            speaker->unk2E = 2;
+            func_800EDBE8(speaker, 2, 0);
+            obj->unk8 = 16;
+            obj->unk6++;
+        }
+        break;
+    case 15:
+        if (--obj->unk8 <= 0) {
+            u16 x = D_800A53D8[1];
+
+            /* Keep the player X load before the speaker coordinate pointer. */
+            do {
+                speaker->unk40->h.i = x + 8;
+            } while (0);
+            speaker->y.h.i = D_800A53AE - 8;
+            obj->unk8 = 16;
+            obj->unk6++;
+        }
+        break;
+    case 16:
+        if (--obj->unk8 <= 0) {
+            /* The player animation field is at offset 0x24. */
+            s16 **anim = &D_800A53BC;
+
+            *anim = D_80010844;
+            func_800229FC((Obj *)((u8 *)anim - 0x24));
+            obj->unk6++;
+        }
+        break;
+    case 17:
+        *(s32 *)D_800A53D8 -= 0x28000;
+        speaker->unk40->h.i = D_800A53D8[1] + 8;
+        func_80022A50(&D_800A5398);
+        break;
+    }
+}
+
 
 /* Probably: scripted scene with the speaker D_8009E66C, by step unk6:
    0 = put the player 0x20 to the speaker's right, 1 = once game-state byte
@@ -499,7 +824,7 @@ void func_800F869C(Obj *obj) {
 }
 
 extern u8 D_8009C141;
-extern u8 D_8009C24F, D_8009C293, D_8009C253, D_8009C305, D_8009C25B, D_8009C32F;
+extern u8 D_8009C24F, D_8009C293, D_8009C305, D_8009C25B, D_8009C32F;
 
 /* Probably: idle step of the task. Picks the next step (unk5) from the
    pending event flags, clearing each one it takes; later flags override
