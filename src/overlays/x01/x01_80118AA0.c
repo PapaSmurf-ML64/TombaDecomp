@@ -422,7 +422,170 @@ s32 func_80119A7C(Obj *obj) {
     return 0;
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80118AA0", func_80119BAC);
+extern u8 D_8013B7AC[];
+void func_80118534(s32 x, s32 y, s32 z);
+Obj *func_80135A94(s16 flags, s16 value, s16 number, s16 x, s16 y, s16 z);
+
+/* Trigger the effect and sound once on the return stroke. */
+static inline void triggerReturnEffect(Obj *obj) {
+    func_80118534(obj->unk40->h.i, obj->y.h.i, obj->unk44->h.i);
+    obj->unk6B = 1;
+    if (!D_8009BCCA) {
+        func_8001FFE8(68);
+    } else {
+        func_8001FFE8(73);
+    }
+}
+
+/* Oscillate, spawn the selected object on the return stroke, then settle. */
+void func_80119BAC(Obj *obj) {
+    Obj *part;
+    u32 angle;
+
+    switch (obj->unk6) {
+    case 0:
+        resetMotion(obj);
+        obj->unk82 = 0x340;
+        /* Use scalar stores to keep each flag load after the position reset. */
+        if (!obj->unk74) {
+            *(s32 *)((u8 *)obj + 0x14) = obj->unk34;
+            *(s32 *)((u8 *)obj + 0x84) = 0;
+            if (!D_800A5414) {
+                obj->unk2E = 4;
+            } else {
+                if ((obj->unk2E >> 1) & 1) {
+                    obj->unk74 = 512;
+                    obj->unk80 = 512;
+                    obj->unk7C = -16;
+                } else {
+                    obj->unk74 = -512;
+                    obj->unk80 = -512;
+                    obj->unk7C = 16;
+                }
+                obj->unkA6 = 32;
+                obj->unk20 = 2;
+            }
+        }
+        obj->unk6B = 0;
+        obj->unk6++;
+        if (!D_8009BCCA) {
+            func_8001FFE8(66);
+        } else {
+            func_8001FFE8(71);
+        }
+        break;
+    case 1:
+        if (!obj->unk6A) {
+            obj->unk6++;
+            break;
+        }
+        if ((obj->unk2E >> 1) != 2 && func_80119A7C(obj)) {
+            obj->unk2E = 4;
+        }
+        angle = (obj->unk88 >> 8) & 255;
+        if (angle > 128) {
+            obj->y.w += D_8007DB88[angle] * (obj->unk82 - 256) >> 4;
+        } else {
+            obj->y.w += D_8007DB88[angle] * obj->unk82 >> 4;
+        }
+        obj->unk88 += 0x280;
+        angle = (u32)obj->unk88 >> 8;
+        if (!(angle & 255)) {
+            *(s32 *)((u8 *)obj + 0x14) = obj->unk34;
+            if (!D_8009BCCA) {
+                func_8001FFE8(67);
+            } else {
+                func_8001FFE8(72);
+            }
+        }
+        break;
+    case 2:
+        obj->unk88 = 0;
+        obj->unk82 = (obj->unk34 - obj->unk94->y.w) / 15 >> 8;
+        obj->unk7C = ((obj->unk30 - obj->unk40->w) >> 8) / 64;
+        obj->unk74 = 0;
+        obj->unk0 = 2;
+        obj->unk6++;
+        break;
+    case 3:
+        obj->y.w -= D_8007DB88[(obj->unk88 >> 8) & 255] * obj->unk82 >> 4;
+        if (obj->unk6A) {
+            obj->y.w -= D_8007DB88[(obj->unk88 >> 8) & 255] * obj->unk82 >> 4;
+        }
+        obj->unk40->w += obj->unk7C << 8;
+        obj->unk88 += 512;
+        if (((obj->unk88 >> 8) & 255) > obj->unk76) {
+            switch (obj->unkC) {
+            case 1:
+                if (!obj->unk98) {
+                    part = func_80023928(D_8013B7AC);
+                    if (!part) {
+                        obj->unk98 = 1;
+                        break;
+                    }
+                    part->unk0 = 5;
+                    part->unkF = 3;
+                    part->unk2E = 0;
+                    part->unk40->w = obj->unk40->w;
+                    part->y.w = obj->y.w;
+                    part->unk44->w = obj->unk44->w;
+                    obj->unk98 = 1;
+                    triggerReturnEffect(obj);
+                }
+                break;
+            case 0:
+                break;
+            case 3:
+            case 4:
+                if (!obj->unk98) {
+                    obj->unk90 = func_80135A94(0, 0, obj->unkC, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+                    obj->unk98 = 1;
+                    if (obj->unk90) {
+                        triggerReturnEffect(obj);
+                    }
+                }
+                break;
+            }
+        }
+        if (((obj->unk88 >> 8) & 255) > 64) {
+            if (!obj->unk6B) {
+                triggerReturnEffect(obj);
+            }
+            obj->unk0 = 1;
+            obj->unk80 = 0;
+            obj->unk7C = 0;
+            obj->unk74 = 0;
+            obj->unk84 = 0;
+            obj->unk40->w = obj->unk30;
+            if (obj->y.w >= obj->unk34) {
+                obj->unk6++;
+                resetMotion(obj);
+                obj->unk82 = 512;
+            }
+        }
+        break;
+    case 4:
+        obj->unk88 += 1024;
+        if ((obj->unk88 >> 8) & 128) {
+            obj->unk6++;
+        } else {
+            obj->y.w -= D_8007DB88[(obj->unk88 >> 8) & 255] * obj->unk82 >> 4;
+            if (obj->unk69) {
+                obj->unk69 = 0;
+            }
+            if (obj->unk6A) {
+                obj->unk6 = 0;
+            }
+        }
+        break;
+    case 5:
+        resetMotion(obj);
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        obj->unk68 = 0;
+        break;
+    }
+}
 
 /* Move the far end of the strip as the parent moves. */
 static inline void updateStrip(Obj *obj) {
@@ -716,7 +879,154 @@ void func_8011AFBC(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80118AA0", func_8011B0D4);
+/* Rotate each subtype according to area, progress and parent state. */
+void func_8011B0D4(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        if (!obj->unk3) {
+            obj->unk6B = obj->unkF;
+        }
+        break;
+    case 1:
+        func_80022E44(obj);
+        switch (obj->unk3) {
+        case 0:
+            switch (obj->unk6) {
+            case 0:
+                if (!D_8009C11D) {
+                    obj->unk6 = 3;
+                } else if (D_1F80016E >= -320 && (u16)(obj->unk40->h.i - D_1F80016A + 64) < 128) {
+                    obj->unk6++;
+                }
+                break;
+            case 1:
+                obj->unk88 = (obj->unk88 - 16) & 0xFFF;
+                if (obj->unk88 <= 0xC00) {
+                    obj->unk6++;
+                }
+                break;
+            case 2:
+                if (!obj->unk1) {
+                    obj->unk88 = 0;
+                    obj->unk6 = 0;
+                }
+                break;
+            }
+            obj->unkF = obj->unk6B - 4;
+            break;
+        case 1:
+            func_8011AFBC(obj);
+            break;
+        case 2:
+            switch (obj->unk6) {
+            case 0:
+                switch (D_8009BCCA) {
+                case 0:
+                case 1:
+                    obj->unk6++;
+                    break;
+                case 2:
+                    obj->unk88 = 0x800;
+                    obj->unk6 = 4;
+                    break;
+                }
+                break;
+            case 1:
+                obj->unk6 = obj->unk90->unk6;
+                break;
+            case 2:
+                obj->unk88 = (obj->unk88 - 8) & 0xFFF;
+                if (obj->unk88 <= 0xA00) {
+                    obj->unk6++;
+                }
+                break;
+            case 3:
+                if (!obj->unk1 && !obj->unk90->unk1) {
+                    obj->unk88 = 0;
+                    obj->unk6 = 1;
+                }
+                break;
+            case 4:
+                break;
+            }
+            break;
+        case 3:
+            switch (obj->unk6) {
+            case 0:
+                if (D_8009C0FE != 2 && D_8009C10A) {
+                    obj->unk6++;
+                }
+                break;
+            case 1:
+                obj->unk88 = (obj->unk88 - 24) & 0xFFF;
+                if (obj->unk88 <= 0xA00) {
+                    obj->unk6++;
+                }
+                break;
+            case 2:
+                break;
+            }
+            break;
+        case 4:
+            switch (obj->unk6) {
+            case 0:
+                obj->unk6 = obj->unk90->unk6;
+                break;
+            case 1:
+                obj->unk88 = (obj->unk88 + 24) & 0xFFF;
+                if (obj->unk88 >= 0x600) {
+                    obj->unk6++;
+                }
+                break;
+            case 2:
+                break;
+            }
+            break;
+        case 5:
+            switch (obj->unk6) {
+            case 0:
+                if (D_8009C0FE != 4 && D_8009C10A) {
+                    obj->unk6++;
+                }
+                break;
+            case 1:
+                obj->unk88 = (obj->unk88 + 24) & 0xFFF;
+                if (obj->unk88 >= 0x600) {
+                    obj->unk6++;
+                }
+                break;
+            case 2:
+                break;
+            }
+            break;
+        case 6:
+            switch (obj->unk6) {
+            case 0:
+                obj->unk6 = obj->unk90->unk6;
+                break;
+            case 1:
+                obj->unk88 = (obj->unk88 - 24) & 0xFFF;
+                if (obj->unk88 <= 0xA00) {
+                    obj->unk6++;
+                }
+                break;
+            case 2:
+                break;
+            }
+            break;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 extern u16 D_8013B7BC, D_8013B7BE, D_8013B7C0, D_8013B7C2;
 
@@ -856,29 +1166,267 @@ void func_8011B6A4(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80118AA0", func_8011B8C4);
-
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80118AA0", func_8011C218);
-
-extern s16 D_800A37F2[][17];
-
-/* Negate the selected table angle and wrap it to 12 bits. */
-s32 func_8011C5B4(s32 index) {
-    return -D_800A37F2[index][0] & 0xFFF;
-}
-
 typedef struct SwingPoint {
-    s16 x, y, unk4;
-    s16 centerX, centerY, unkA;
+    s16 x, y, z;
+    s16 centerX, centerY, centerZ;
     s16 radius;
-    s16 padE[2];
+    s16 count, span;
     s16 tilt;
-    s16 pad14[2];
+    s16 unk14, amplitude;
     s16 minAngle, angle, maxAngle;
     s16 speed, unk20;
 } SwingPoint;
 
 extern SwingPoint D_800A37D8[], D_800A37FA[];
+
+typedef struct SwingSample {
+    s16 step, count, index, activeIndex, pivot;
+    s16 x, y, z;
+} SwingSample;
+
+extern s16 D_800A37F2[][17];
+extern SwingPoint D_8013B7D0[];
+/* The split names individual fields in the array of 34-byte swing points. */
+extern s16 D_800A37E6[][17], D_800A37E4[][17], D_800A37E2[][17];
+extern s16 D_800A37DC[][17], D_800A37E0[][17], D_800A37DA[][17];
+extern s16 D_800A37DE[][17], D_800A37F6[][17], D_800A384C;
+extern SwingSample D_800A5820;
+/* Keep the active index store ahead of the child lookup. */
+extern struct { s16 index; } D_800A5826;
+extern u8 D_8013B7C8[];
+
+void func_8011C218(SwingSample *sample);
+void func_8011C5DC(Obj *obj);
+
+/* Build a linked path across the swing points and carry the player on contact. */
+void func_8011B8C4(Obj *obj) {
+    Obj *part;
+    Obj *prev;
+    Obj *extra;
+    SwingSample *sample;
+    s32 i, j;
+    s16 dy;
+    SVec2 start, end;
+
+    switch (obj->unk4) {
+    case 0:
+        for (i = 0; i < 6; i++) {
+            D_800A37D8[i] = D_8013B7D0[i];
+        }
+        sample = &D_800A5820;
+        obj->unkA5 = 16;
+        obj->unkA6 = 8;
+        if (!obj->unk90) {
+            prev = obj;
+            for (j = 0; j < 6; j++) {
+                D_800A37DC[j][0] = D_800A37E2[j][0];
+                D_800A37DA[j][0] = D_800A37E0[j][0] - func_8002296C((u8)D_800A37F2[j][0], D_800A37E4[j][0]);
+                D_800A37D8[j].x = D_800A37DE[j][0] + func_8002293C((u8)D_800A37F2[j][0], D_800A37E4[j][0]);
+                for (i = 0; i < D_800A37E6[j][0]; i++) {
+                    if (i == 0 && j == 0) {
+                        obj->unkA = 17;
+                        obj->unkC = 0;
+                        obj->unkF = 0;
+                        obj->unk0 = 2;
+                        sample->step = 0;
+                        sample->count = D_800A37D8[0].count;
+                        sample->index = 0;
+                        sample->activeIndex = -1;
+                        sample->pivot = 0;
+                        func_8011C218(sample);
+                        obj->x.w = (D_800A37D8[0].z + sample->z) << 16;
+                        obj->y.w = (D_800A37D8[0].y + sample->y) << 16;
+                        obj->z.w = (D_800A37D8[0].x + sample->x) << 16;
+                        obj->unkB4 = D_800A37D8[0].y + sample->y;
+                        obj->unkB6 = D_800A37D8[0].y + sample->y;
+                        obj->unkB8 = 0;
+                        obj->unkBA = 0;
+                        *(u16 *)&obj->unkC2 = 0xFFFF;
+                    } else {
+                        part = func_80018474();
+                        if (part) {
+                            s32 data = *(s32 *)((u8 *)obj + 0xA0);
+                            part->unk1C = 4;
+                            part->unk0 = 1;
+                            part->unk2 = 15;
+                            part->unkA4 = 0;
+                            part->unk6B = 0;
+                            part->unk3 = j;
+                            part->unkC = i;
+                            part->unk2E = 0;
+                            part->unkA = 17;
+                            part->unkF = 0;
+                            *(s32 *)((u8 *)part + 0xA0) = data;
+                            sample->step = i;
+                            sample->count = D_800A37E6[j][0];
+                            sample->index = j;
+                            sample->activeIndex = -1;
+                            sample->pivot = 0;
+                            func_8011C218(sample);
+                            part->x.w = (D_800A37DC[j][0] + sample->z) << 16;
+                            part->y.w = (D_800A37DA[j][0] + sample->y) << 16;
+                            part->z.w = (D_800A37D8[j].x + sample->x) << 16;
+                            part->unk90 = prev;
+                            prev->unk94 = part;
+                            prev = part;
+                            part->unkB4 = D_800A37DA[j][0] + sample->y;
+                            part->unkB6 = D_800A37DA[j][0] + sample->y;
+                            part->unkB8 = 0;
+                            part->unkBA = 0;
+                            *(s16 *)part->padBC = part->x.h.i;
+                            *(s16 *)&part->unkBE = part->y.h.i;
+                            *(s16 *)((u8 *)part + 0xC0) = part->z.h.i;
+                        }
+                        /* The original assumes the last allocation succeeded here. */
+                        if (j == 3 && i == D_800A384C - 1) {
+                            extra = func_80023928(D_8013B7C8);
+                            if (extra) {
+                                extra->unk0 = 1;
+                                extra->x.w = part->x.w;
+                                extra->y.w = part->y.w;
+                                extra->z.w = part->z.w;
+                                extra->unk90 = part;
+                            }
+                        }
+                    }
+                }
+            }
+            part->unk94 = NULL;
+        }
+        obj->unk4++;
+        break;
+    case 1:
+        sample = &D_800A5820;
+        if (!obj->unk90) {
+            D_800A5826.index = -1;
+            for (part = obj->unk94; part; part = part->unk94) {
+                if ((part->unk69 || (part->unk3 >= 4 && D_800A53D8[1] >= 1456)) &&
+                    part->unkC >= 3 && D_800A37E6[part->unk3][0] - part->unkC >= 4) {
+                    sample->activeIndex = part->unk3;
+                    if (sample->activeIndex != *(u16 *)&obj->unkC2) {
+                        s32 k;
+                        for (k = 5 * sizeof(SwingPoint); k >= 0; k -= sizeof(SwingPoint)) {
+                            *(s16 *)((u8 *)D_800A37F6 + k) = 1;
+                        }
+                    }
+                    sample->pivot = part->unkC;
+                    func_8011C5DC(part);
+                    break;
+                }
+            }
+            *(u16 *)&obj->unkC2 = sample->activeIndex;
+        }
+        func_80022D3C(obj, 160);
+        if (obj->unk1) {
+            if (!func_80022F6C(obj)) {
+                obj->unk1 = 0;
+            }
+            if (obj->unk1) {
+                sample->step = obj->unkC;
+                sample->count = D_800A37E6[obj->unk3][0];
+                sample->index = obj->unk3;
+                func_8011C218(sample);
+                obj->unkB6 = D_800A37DA[obj->unk3][0] + sample->y;
+                if (obj->unkB4 != obj->unkB6) {
+                    obj->unkB4 += (obj->unkB6 - obj->unkB4) >> 2;
+                }
+                obj->unk40->w = (D_800A37D8[obj->unk3].x + sample->x) << 16;
+                obj->y.w = obj->unkB4 << 16;
+                /* Reuse the loop counter to keep the X delta across the sound call. */
+                i = (u16)obj->unk40->h.i - *(u16 *)obj->padBC;
+                dy = obj->y.h.i - *(s16 *)&obj->unkBE;
+                *(s16 *)obj->padBC = obj->unk40->h.i;
+                *(s16 *)&obj->unkBE = obj->y.h.i;
+                if (sample->activeIndex != -1 && obj->unk3 == sample->activeIndex) {
+                    if (obj->unk69) {
+                        if (!*(u16 *)&obj->unkB8) {
+                            (*(u16 *)&obj->unkB8)++;
+                            if (!obj->unkBA) {
+                                func_8001FFE8(77);
+                            } else {
+                                func_8001FFE8(78);
+                            }
+                            obj->unkBA ^= 1;
+                        }
+                        if (!D_800A5434) {
+                            /* The X store must precede the Y load. */
+                            *(s16 *)((u8 *)D_800A53D8 + 2) += i;
+                            D_800A53AE += dy;
+                        }
+                        obj->unk69 = 0;
+                    } else {
+                        obj->unkB8 = 0;
+                    }
+                }
+                start.x = obj->unk40->h.i;
+                start.y = obj->y.h.i;
+                part = obj->unk94;
+                if (part) {
+                    end.x = part->unk40->h.i;
+                    end.y = part->y.h.i;
+                } else {
+                    end.x = obj->unk40->h.i + 16;
+                    end.y = obj->y.h.i;
+                }
+                obj->unk8C = func_8002331C(start, end) << 4;
+                obj->unk30 = end.x;
+                obj->unk34 = end.y;
+                obj->unk6C = 0;
+                obj->unk70 = start.y - end.y;
+                if (obj->unk70 < 0) {
+                    obj->unk70 = 0;
+                }
+                obj->unk6E = end.x - start.x;
+                obj->unk72 = end.y - start.y + 12;
+                if (obj->unk72 < 12) {
+                    obj->unk72 = obj->unk70 + 12;
+                }
+            }
+        }
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
+
+/* Compute a position along the arc between two swing points. */
+void func_8011C218(SwingSample *sample) {
+    SwingPoint *point = &D_800A37D8[sample->index];
+    s32 step = sample->step;
+    s32 scale = (sample->count - step) * point->unk20 / sample->count;
+    s16 xDelta = sample->step * point->span / sample->count;
+    s16 yDelta = sample->step * point->span * (100 - scale) / 100 / sample->count;
+    s16 dy = (D_800A37D8 + 1)[sample->index].y - point->y;
+    s16 dx = (D_800A37D8 + 1)[sample->index].x - point->x;
+    s16 angle = (2048 - point->span) / 2;
+    s16 offset;
+    s16 phase;
+    s16 xAngle = angle + xDelta;
+    s16 yAngle = angle + yDelta;
+
+    dx = (dx << 12) / rcos(angle);
+    sample->x = (rcos(angle) - rcos(xAngle)) * (dx / 2) / 4096;
+    offset = -((rsin(angle) - rsin(yAngle)) * (dx / 2) / 4096);
+    if (sample->activeIndex == sample->index) {
+        if (sample->step < sample->pivot) {
+            phase = (sample->step - sample->pivot) * 64 / sample->pivot;
+        } else {
+            phase = (sample->step - sample->pivot) * 64 / (sample->count - sample->pivot);
+        }
+        offset += func_800229CC(phase & 255, point->amplitude);
+    }
+    sample->y = sample->step * dy / sample->count + offset * point->tilt / 100;
+    sample->z = 0;
+}
+
+/* Negate the selected table angle and wrap it to 12 bits. */
+s32 func_8011C5B4(s32 index) {
+    return -D_800A37F2[index][0] & 0xFFF;
+}
 
 /* Accelerate the two adjacent points in opposite directions along their arcs. */
 static inline void swingPoint(SwingPoint *point, s32 direction) {

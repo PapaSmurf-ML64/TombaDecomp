@@ -24,6 +24,10 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 | `func_80118BC4` | Advance the event through animation, a task change and the final delay. |
 | `func_8011A24C` | Choose the strip width and animation from the parent angle and movement phase. |
 | `func_8011B6A4` | Accelerate rotation on contact and update the offset position. |
+| `func_80119BAC` | Oscillate, spawn the selected object on the return stroke and settle. |
+| `func_8011B0D4` | Rotate each subtype according to area, progress and parent state. |
+| `func_8011B8C4` | Link objects along six arcs and carry the player on contact. |
+| `func_8011C218` | Compute the offset along a swing arc and adjust it around the contact point. |
 | `func_8011C5DC` | Swing adjacent points in opposite directions until they reach their angle limits. |
 | `func_8011C820` | Allocate and link a vertical chain of nineteen objects. |
 | `func_8011CEAC` | Apply contact-driven tilt, deceleration and angle limits. |
