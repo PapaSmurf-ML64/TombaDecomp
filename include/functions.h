@@ -165,6 +165,7 @@ s16 func_80028D70(s16);
 s32 func_800236F4(s32);
 void func_80023794(s32);
 void func_80018828(PoolObj *obj);
+void func_80018954(PoolObj *obj);
 void func_80018CC8(void *obj);
 s16 func_8001EA40(s32);
 void func_800279E8(u8 *a, s32 b, s32 c);
