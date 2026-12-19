@@ -172,8 +172,89 @@ void func_8011855C(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: GCC shares the scratch matrix address across calls, 82/179 words differ. */
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_path", func_80118694);
+extern s8 D_80124F7C[], D_80124F7D[];
+
+/* Spawn four linked parts, then rotate the parent and transform each part. */
+void func_80118694(Obj *obj) {
+    u8 state = obj->unk4;
+    s16 i;
+    Obj *child, *parent;
+    GteSVec vector;
+    s32 *pos;
+    /* Load the model base separately for the offset lookup and pointer sum. */
+    u8 *volatile *models;
+    /* Reload the scratch address into each argument register instead of saving it across calls. */
+    register GteMatrix *matrix __asm__("a1");
+    register GteMatrix *init __asm__("a0");
+
+    switch (state) {
+    case 0:
+        obj->unk4 = state + 1;
+        obj->unk0 = 2;
+        if (obj->unk3) break;
+        i = 0;
+        models = &D_1F800334;
+        for (; i < 4; i++) {
+            child = func_80018474();
+            if (child != NULL) {
+                child->unk0 = 2;
+                child->unk2 = 0x2A;
+                child->unk3 = 1;
+                child->unkC = i;
+                child->unkA = 21;
+                child->unk30 = D_80124F7C[i * 2] * 65536;
+                child->unk34 = D_80124F7D[i * 2] * 65536;
+                child->unk38 = 0;
+                child->unk40->w = obj->unk40->w + child->unk30;
+                child->y.w = obj->y.w + child->unk34;
+                child->unk44->w = obj->unk44->w + child->unk38;
+                *(u8 **)((u8 *)child + 0xA0) = *(u32 *)(*models + 48) + *models;
+                child->unkA4 = 0;
+                child->unk90 = obj;
+                child->unk94 = NULL;
+            }
+        }
+        break;
+    case 1:
+        func_80022E44(obj);
+        if (obj->unk3 == 0) {
+            func_80118420(obj);
+            func_80024AEC(obj->pad48);
+            vector.x = obj->unk84;
+            vector.y = obj->unk88;
+            vector.z = obj->unk8C;
+            RotMatrix(&vector, obj->pad48);
+        } else {
+            func_8011855C(obj);
+            parent = obj->unk90;
+            init = &D_1F800000;
+            func_80024AEC(init);
+            matrix = &D_1F800000;
+            RotMatrixX(obj->unk84, matrix);
+            matrix = &D_1F800000;
+            RotMatrixZ(obj->unk8C, matrix);
+            vector.x = obj->unk30 >> 16;
+            vector.y = obj->unk34 >> 16;
+            vector.z = obj->unk38 >> 16;
+            matrix = &D_1F800000;
+            MulMatrix0(parent->pad48, matrix, obj->pad48);
+            pos = ((GteMatrix *)obj->pad48)->t;
+            ApplyRotMatrix(&vector, pos);
+            pos[0] += parent->x.h.i;
+            pos[1] += parent->y.h.i;
+            pos[2] += parent->z.h.i;
+            obj->x.h.i = pos[0];
+            obj->y.h.i = pos[1];
+            obj->z.h.i = pos[2];
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 
 /* Initialize, update, or release the object according to its state. */
