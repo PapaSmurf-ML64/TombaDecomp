@@ -6,6 +6,12 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80121FF4` | Project the held object's radius onto the offset fields and report contact. |
+| `func_80123F58` | Look up a profile by height and resolve side or top contact. |
+| `func_8012416C` | Resolve contact with a slope and limit horizontal push to eight. |
+| `func_80125630` | Link the contacted object or react according to the contact side. |
+| `func_8012589C` | Propagate contact and release in both directions along the linked pieces. |
+| `func_80127608` | Follow the ground, turn after a delay and choose the next action. |
 | `func_80119510` | Initialize linked parts and select motion from contact flags. |
 | `func_8011CA8C` | Start an interaction and track whether the selected event has run. |
 | `func_8011923C` | Select one of six animations and bob variant 3 vertically. |

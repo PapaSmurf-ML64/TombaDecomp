@@ -5,7 +5,53 @@ extern s16 func_80051090(void *, void *);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80121748", func_80121748);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80121748", func_80121FF4);
+/* Project the held object's radius onto the two offset fields. */
+static inline void projectHeldOffset(Obj *obj, s32 angle) {
+    obj->unkB8 = rcos(angle) * (D_8009E454->unk6C - 12) >> 12;
+    obj->unkBA = -(rsin(angle) * (D_8009E454->unk6C - 12)) >> 12;
+}
+
+/* Select an offset from the held object's angle and report contact. */
+s16 func_80121FF4(Obj *obj) {
+    /* Keep the selected angle in s0 across both trig calls, separate from opposite. */
+    register s32 angle __asm__("$16") = D_8009E454->unk8C;
+    s32 opposite = (angle + 2048) & 4095;
+    s32 contact = 0;
+
+    switch (D_8009E454->unk7A) {
+    case 0:
+        if (obj->unk2E & 1) {
+            angle &= 4095;
+            projectHeldOffset(obj, angle);
+            if (opposite < 1536) {
+                obj->unk69 = 1;
+                contact = 1;
+            }
+        } else {
+            angle = opposite;
+            projectHeldOffset(obj, angle);
+            if (angle > 2560) {
+                obj->unk69 = 1;
+                contact = 1;
+            }
+        }
+        break;
+    case 1:
+        angle &= 4095;
+        projectHeldOffset(obj, angle);
+        break;
+    case 2:
+        angle = (angle + 1024) & 4095;
+        projectHeldOffset(obj, angle);
+        if (opposite > 3584) {
+            obj->unk69 = 1;
+            contact = 1;
+        }
+        break;
+    }
+    D_8009E454->unk69 = 1;
+    return contact;
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80121748", func_8012228C);
 
@@ -182,10 +228,131 @@ void func_80123EE0(Obj *first, Obj *second) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80121748", func_80123F58);
+extern s16 *D_8013B9DC[];
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80121748", func_8012416C);
+/* Separate side hits using a height-indexed offset, or land on top. */
+s32 func_80123F58(Obj *a, Obj *b) {
+    s16 dy, dx, height, index, shift, offset, width;
+    s16 bx, ax, bw, aw;
+    s16 *table;
 
+    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) > 90) {
+        return 0;
+    }
+    dy = a->y.h.i - b->y.h.i;
+    /* Reuse the height test temporary for the profile offset to keep its register. */
+    offset = dy + (b->unk70 + a->unk70);
+    if ((u16)offset > a->unk72 + b->unk72) {
+        return 0;
+    }
+    height = -dy;
+    index = height - 24;
+    table = D_8013B9DC[b->unk3];
+    if (index < 0) {
+        index = 0;
+    }
+    offset = table[index >> 3];
+    dx = a->unk40->h.i - (b->unk40->h.i + offset);
+    bx = b->unk6C;
+    ax = a->unk6C;
+    width = bx + ax;
+    bw = b->unk6E;
+    aw = a->unk6E;
+    if ((u16)(dx + width) > bw + aw) {
+        return 0;
+    }
+    if (dx < 0) {
+        shift = -width;
+    } else {
+        shift = (bw - bx) + (aw - ax);
+    }
+    if ((u16)(b->unk70 + a->unk70) - height > 8) {
+        a->unk40->h.i = shift + (b->unk40->h.i + offset);
+        if (shift < 0) {
+            a->unkA6 = 2;
+        } else {
+            a->unkA6 = 3;
+        }
+        return 2;
+    }
+    if (a->unk9C & 1) {
+        a->unk40->h.i = shift + (b->unk40->h.i + offset);
+        return 2;
+    }
+    a->y.h.i = b->y.h.i - (b->unk70 + a->unk70);
+    a->y.h.frac = 0;
+    a->unk69 = 1;
+    b->unk69 = 1;
+    if (shift >= 0) {
+        a->unkBE = 8;
+        a->unkB0 = 2;
+    } else {
+        a->unkBE = 9;
+        a->unkB0 = -2;
+    }
+    return 1;
+}
+
+/* Resolve contact with the slope and limit the horizontal push to eight. */
+s32 func_8012416C(Obj *a, Obj *b) {
+    s16 dx, dy, width, height, rise;
+    s16 speed;
+    s16 at, bt, ah, bh;
+
+    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) > 90) {
+        return 0;
+    }
+    dx = a->unk40->h.i - b->unk40->h.i;
+    if ((u16)(b->unk6C + dx) > b->unk6E) {
+        return 0;
+    }
+    dy = a->y.h.i - b->y.h.i;
+    at = a->unk70;
+    bt = b->unk70;
+    ah = a->unk72;
+    bh = b->unk72;
+    if ((u16)(dy + (at + bt)) > ah + bh) {
+        return 0;
+    }
+    if (dy <= 24) {
+        width = b->unk30 - b->unk40->h.i;
+        height = b->unk34 - b->y.h.i;
+        if (dx <= 0) {
+            rise = 0;
+        } else {
+            rise = dx * height / width;
+        }
+        if (b->y.h.i + rise > a->y.h.i + a->unk70) {
+            return 0;
+        }
+        a->y.h.i = b->y.h.i + rise - a->unk70;
+        a->y.h.frac = 0;
+        a->unk7E = 0;
+        a->unk69 = 1;
+        if (a->unkAC != 3) {
+            b->unk69 = 1;
+        }
+        if (b->unk8C > 2048) {
+            speed = ((u32)-b->unk8C & 4095) >> 6;
+            if (speed > 8) {
+                speed = 8;
+            }
+        } else {
+            speed = (b->unk8C >> 6) & 255;
+            if (speed > 8) {
+                speed = 8;
+            }
+            speed = -speed;
+        }
+        a->unkB0 = speed;
+        return 1;
+    }
+    /* This path leaves the return value unspecified. The caller ignores it. */
+    a->y.h.i = b->y.h.i + ((bh - bt) + (ah - at));
+    if (a->unk7E < 0) {
+        a->unk7E = 0;
+    }
+}
 
 /* Run the object-pair handler when the second object has subtype zero. */
 void func_8012437C(Obj *obj, Obj *other) {
@@ -200,8 +367,6 @@ void func_801243AC(Obj *obj, Obj *other) {
         func_80051090(obj, other);
     }
 }
-
-s32 func_80123F58(Obj *obj, Obj *other);
 
 /* On contact, face the other object and start the hit response. */
 void func_801243DC(Obj *obj, Obj *other) {
@@ -293,8 +458,6 @@ void func_801244E8(Obj *a, Obj *b) {
         }
     }
 }
-
-void func_8012416C(Obj *obj, Obj *other);
 
 /* Run the object-pair handler after clearing the second object flag. */
 void func_801246C4(Obj *obj, Obj *other) {
@@ -482,9 +645,164 @@ s32 func_80125484(Obj *a, Obj *b) {
     return x >= 0;
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80121748", func_80125630);
+/* Treat contact with mode 19 as mode zero unless the link is already active. */
+static inline s32 contactMode(Obj *obj, Obj *other) {
+    u8 state = obj->unkAC;
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80121748", func_8012589C);
+    if (state != 2 && *(s16 *)&other->unkAC == 19) {
+        return 0;
+    }
+    return state;
+}
+
+/* Link the contacted object or trigger a reaction according to the contact side. */
+void func_80125630(Obj *obj, Obj *other) {
+    s32 side = func_80125484(obj, other);
+
+    if ((s16)side == -1) {
+        return;
+    }
+    switch ((s16)contactMode(obj, other)) {
+    case 1:
+        if ((s16)side < 3) {
+            other->unk0 = 2;
+            other->unk6A = 0;
+            other->unk4 = 2;
+            other->unk5 = 1;
+            other->unk6 = 0;
+            other->unk2E = obj->unk2E & 1;
+            *(Obj **)obj->padE4 = other;
+            obj->unkAC = 2;
+            func_800224FC(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+            break;
+        }
+        /* fall through */
+    case 0:
+    case 3:
+        if (!(other->unk0 & 2) && !D_1F8001A4 && !(obj->unk0 & 2)) {
+            if ((s16)side == 3 && other->unk6A == 1) {
+                if (obj->unkAC == 1) {
+                    obj->unkAC = 0;
+                }
+                other->unk0 = 4;
+                other->unk6A = 2;
+                obj->unk0 = 2;
+                obj->unk4 = 1;
+                obj->unk5 = 64;
+                obj->unk6 = 0;
+                obj->unk7 = 0;
+            } else {
+                obj->unk0 = 2;
+                obj->unk2E = other->unk40->h.i > obj->unk40->h.i;
+                obj->unk4 = 2;
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+                func_800505B0((u8 *)obj, 1);
+            }
+        }
+        break;
+    case 2:
+        if (other->unk0 != 3) {
+            other->unk0 = 3;
+            if (other->unk6A == 2) {
+                D_800A5398.unk0 = 1;
+                D_800A539C = 1;
+                D_800A539D = 0;
+                D_800A539E = 0;
+            }
+            other->unk6A = 0;
+            other->unk4 = 2;
+            other->unk5 = 0;
+            other->unk6 = 0;
+            other->unk7A = obj->unk40->h.i > other->unk40->h.i;
+        }
+        break;
+    }
+}
+
+/* Set the linked pieces on both sides of the contact to the same mode. */
+static inline void setLinkedMode(Obj *part) {
+    part->unk0 = 2;
+    part->unk69 = 0;
+    part->unk4 = 2;
+    part->unk5 = 3;
+    part->unk6 = 0;
+}
+
+/* Set the release direction from the two objects in contact. */
+static inline void releasePiece(Obj *part, Obj *obj, Obj *other) {
+    part->unk0 = 3;
+    part->unk68 = 1;
+    part->unk2E = obj->unk40->h.i > other->unk40->h.i ? 3 : 2;
+    part->unk4 = 2;
+    part->unk5 = 0;
+    part->unk6 = 0;
+}
+
+/* Enter the hit response facing the other object. */
+static inline void faceHit(Obj *obj, Obj *other) {
+    obj->unk0 = 2;
+    obj->unk2E = other->unk40->h.i > obj->unk40->h.i;
+    obj->unk4 = 2;
+    obj->unk5 = 0;
+    obj->unk6 = 0;
+    func_800505B0((u8 *)obj, 1);
+}
+
+/* Propagate contact and release in both directions along the linked pieces. */
+void func_8012589C(Obj *obj, Obj *other) {
+    s16 side = func_80051604(obj, other);
+    Obj *part;
+
+    if (side == -1) {
+        return;
+    }
+    switch (obj->unkAC) {
+    case 1:
+        if (side < 3) {
+            if (!other->unk6A) {
+                if (!D_1F8001A4 && !(obj->unk0 & 2)) {
+                    obj->unkAC = 0;
+                    faceHit(obj, other);
+                }
+            } else {
+                other->unk0 = 2;
+                other->unk4 = 2;
+                other->unk69 = 0;
+                other->unk5 = 1;
+                other->unk6 = 0;
+                for (part = other->unk90; part; part = part->unk90) {
+                    setLinkedMode(part);
+                }
+                for (part = other->unk94; part; part = part->unk94) {
+                    setLinkedMode(part);
+                }
+                *(Obj **)obj->padE4 = other;
+                obj->unkAC = 2;
+                func_800224FC(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+            }
+            break;
+        }
+        /* fall through */
+    case 0:
+    case 3:
+        if (!(other->unk0 & 2) && !D_1F8001A4 && !(obj->unk0 & 2)) {
+            faceHit(obj, other);
+        }
+        break;
+    case 2:
+        if (other->unk0 != 3) {
+            releasePiece(other, obj, other);
+            for (part = other->unk90; part; part = part->unk90) {
+                releasePiece(part, obj, other);
+            }
+            for (part = other->unk94; part; part = part->unk94) {
+                releasePiece(part, obj, other);
+            }
+        }
+        break;
+    }
+}
 
 /* Face away from the contact and start a hit reaction unless already reacting. */
 static inline void reactToHit(Obj *obj, Obj *other) {
@@ -757,6 +1075,100 @@ void func_80127414(Obj *obj, Obj *other) {
 /* NONMATCHING notes: camera x and object position load order, 4/112 words differ. */
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80121748", func_80127448);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80121748", func_80127608);
+extern u8 D_8013BAF0[], D_8013BB00[];
+extern void *D_8013F028, *D_8013F030;
+
+/* Track the ground until the timer expires, then turn and choose the next action. */
+void func_80127608(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unk9C = 0;
+        obj->unkB0 = 0;
+        if (!D_8013BAF0[func_80022570() & 15]) {
+            obj->unk20 = 192;
+        } else {
+            obj->unk20 = 384;
+        }
+        /* Keep the pointer store ahead of the state increment. */
+        *(void **)((u8 *)obj + 0x28) = D_80077208;
+        *(s16 *)&obj->unkAC = 16;
+        obj->unk6++;
+        obj->unk24 = D_8013F028;
+        func_800229FC(obj);
+        /* fall through */
+    case 1:
+        if (obj->unk1) {
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        if (obj->unk8C != 64 && obj->unk8C != 192) {
+            func_800226B0(obj);
+            if (obj->unk69 == 1) {
+                *(s16 *)obj->padAE = -1;
+                obj->unkB2 = 0;
+                obj->unk69 = 0;
+                obj->unkBA = 1;
+            } else if (func_800436CC((u8 *)obj, obj->unk40->h.i, (s16)(obj->y.h.i + 16))) {
+                obj->unk69 = 0;
+                obj->unkB2 = D_1F80027E;
+                *(s16 *)obj->padAE = D_1F800284;
+                obj->unk8C = (-(D_1F80027E << 2)) & 255;
+                obj->unkBA = 0;
+            }
+        }
+        if (--obj->unk20 == -1) {
+            obj->unk20 = 128;
+            obj->unk6++;
+            if (obj->unk22) {
+                s32 x = obj->unk40->h.i;
+                obj->unk2E = (s16)obj->unkB4 < x;
+            } else {
+                s32 camera = D_1F80016A;
+                obj->unk2E = camera < obj->unk40->h.i;
+            }
+            *(s16 *)&obj->unkAC = 18;
+            obj->unk24 = D_8013F030;
+            func_800229FC(obj);
+        }
+        break;
+    case 3:
+        if (func_80022A50(obj)) {
+            s32 action;
+
+            obj->unk6 = 0;
+            switch (obj->unk98) {
+            case 0:
+            case 1:
+                /* Keep the table result and the selected action in the same register. */
+                action = D_8013BAF0[func_80022570() & 15];
+                if (action) {
+                    action = 3;
+                } else {
+                    action = 1;
+                }
+                goto setAction;
+            case 2:
+                if (D_8013BB00[func_80022570() & 15]) {
+                    obj->unk5 = 1;
+                    break;
+                }
+                goto action3;
+            case 3:
+                if (D_8013BAF0[func_80022570() & 15]) {
+                    action = 1;
+                } else {
+                action3:
+                    action = 3;
+                }
+            setAction:
+                obj->unk5 = action;
+                break;
+            }
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80121748", func_8012791C);
