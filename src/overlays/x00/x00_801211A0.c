@@ -1098,9 +1098,133 @@ void func_801254DC(Obj *obj, Obj *other) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_80125584);
+/* Separate overlapping objects and flag a side hit or landing. */
+void func_80125584(Obj *obj, Obj *other) {
+    s16 dx, dy, x, y, width, height;
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_801257A8);
+    if (obj->unk9E == 5) {
+        return;
+    }
+    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 45) > 90) {
+        return;
+    }
+    x = other->unk6C + obj->unk6C;
+    dx = obj->unk40->h.i - other->unk40->h.i;
+    if ((u16)(dx + x) > other->unk6E + obj->unk6E) {
+        return;
+    }
+    dy = obj->y.h.i - other->y.h.i;
+    y = other->unk70 + obj->unk70;
+    if ((u16)(dy + y) > obj->unk72 + other->unk72) {
+        return;
+    }
+    width = x;
+    if (dx < 0) {
+        dx = -dx;
+        x = -x;
+    } else {
+        x = (other->unk6E - other->unk6C) + (obj->unk6E - obj->unk6C);
+        width = x;
+    }
+    height = y;
+    if (dy < 0) {
+        dy = -dy;
+        y = -y;
+    } else {
+        y = (other->unk72 - other->unk70) + (obj->unk72 - obj->unk70);
+        height = y;
+    }
+    if (width - dx < height - dy) {
+        obj->unk40->h.i = other->unk40->h.i + x;
+        if (x < 0) {
+            obj->unkA6 = 2;
+        } else {
+            obj->unkA6 = 3;
+        }
+    } else if (y <= 0) {
+        if (obj->unk9C & 1) {
+            obj->unk40->h.i = other->unk40->h.i + x;
+            obj->unkA6 = 2;
+        } else {
+            obj->y.h.i = other->y.h.i + y;
+            obj->y.h.frac = 0;
+            obj->unk69 = 1;
+            obj->unkBE = 9;
+            obj->unk2E = 1;
+            obj->unkB0 = -2;
+            other->unk69 = 1;
+        }
+    } else {
+        obj->y.h.i = other->y.h.i + y;
+        if (obj->unk7E < 0) {
+            obj->unk7E = 0;
+        }
+    }
+}
+
+/* Link the target or update the player and object reactions on contact. */
+void func_801257A8(Obj *obj, Obj *other) {
+    s32 hit = func_80051604(obj, other);
+
+    if ((s16)hit == -1) {
+        return;
+    }
+    switch (obj->unkAC) {
+    case 1:
+        if ((s16)hit < 3) {
+            other->unk69 = 0;
+            other->unk0 = 2;
+            other->unk4 = 2;
+            other->unk5 = 1;
+            other->unk6 = 0;
+            other->unk2E = obj->unk2E & 1;
+            *(Obj **)((u8 *)obj + 0xE4) = other;
+            obj->unkAC = 2;
+            func_800224FC(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+            break;
+        }
+        /* fall through */
+    case 0:
+    case 3:
+        if (!D_1F8001A4 && !(other->unk0 & 2) && !(obj->unk0 & 2)) {
+            if (obj->unkAC != 3 && (s16)hit == 3 && other->unk6A == 1) {
+                if (obj->unkAC == 1) {
+                    obj->unkAC = 0;
+                }
+                other->unk0 = 4;
+                other->unk6A = 2;
+                obj->unk0 = 2;
+                D_800A539C = 1;
+                D_800A539D = 0x40;
+                D_800A539E = 0;
+                D_800A539F = 0;
+            } else {
+                obj->unk0 = 2;
+                obj->unk2E = other->unk40->h.i > obj->unk40->h.i;
+                obj->unk4 = 2;
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+                func_800505B0((u8 *)obj, 1);
+            }
+        }
+        break;
+    case 2:
+        if (other->unk0 != 3) {
+            other->unk0 = 3;
+            if (other->unk6A == 2) {
+                D_800A5398.unk0 = 1;
+                D_800A539C = 1;
+                D_800A539D = 0;
+                D_800A539E = 0;
+            }
+            other->unk6A = 0;
+            other->unk4 = 2;
+            other->unk5 = 0;
+            other->unk6 = 0;
+        }
+        break;
+    }
+}
 
 /* Record the side of contact when the two collision boxes overlap. */
 void func_801259DC(Obj *obj, Obj *other) {

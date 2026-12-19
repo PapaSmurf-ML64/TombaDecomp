@@ -179,6 +179,8 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 | `func_80123D24` | Mark contact with an overlapping subtype-one object. |
 | `func_80124CC8` | Run the contact reaction and update facing for eligible object types. |
 | `func_801254DC` | Update the collision flags and start an effect on an eligible hit. |
+| `func_80125584` | Separate overlapping objects and flag a side hit or landing. |
+| `func_801257A8` | Link the target or update the player and object reactions on contact. |
 | `func_801259DC` | Record the side of contact when the two collision boxes overlap. |
 | `func_8011AB40` | Initialize the sprite when its event flag permits, update it, or release it. |
 | `func_80126A64` | Pick a random entry from a table based on distance from the camera. Proposed name: `x00_RandomByCameraDist`. |
