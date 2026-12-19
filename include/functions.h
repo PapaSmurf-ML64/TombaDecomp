@@ -222,6 +222,8 @@ u8 *func_80018504(void);
 void func_8001887C(void *obj);
 void func_8001F1C0(void);
 void func_80029734(s32 i, u8 v);
+u8 *func_80018594(void);
+void func_80022714(Obj *a, Pair16 *p);
 void func_800233B8(void);
 void func_800238B0(u8 a, s16 x, s16 y, s16 z);
 void func_80029008(void);
