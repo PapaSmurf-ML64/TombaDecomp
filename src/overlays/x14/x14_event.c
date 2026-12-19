@@ -1,4 +1,5 @@
 #include "agentS_obj.h"
+#include "agentM5_x14.h"
 
 s32 func_80052624(u8 *, u8 *);
 
@@ -109,7 +110,7 @@ s32 func_80118C64(Obj *obj, Obj *other) {
     return 0;
 }
 
-/* NONMATCHING notes: 9/67 words differ in angle registers and rotation load scheduling. */
+/* NONMATCHING notes: Binding the raw angle to v0, its copy to a2 and the rotation to a0 leaves 5/67 words different in the two masked angle stores and the subtraction. */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_80118D9C);
 
 extern s16 D_80124F84[], D_80124F94[];
@@ -572,8 +573,65 @@ void func_8011A22C(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: Camera offset registers and initialization order differ (34/74 words). */
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011A38C);
+extern void *D_801293C4[];
+
+/* Set up a sprite and draw it at a quarter of its offset from the camera. */
+void func_8011A38C(Obj *actor) {
+    /* Keep the object in a3 so the state, X pointer and draw argument can
+       reuse a0 in separate paths. Type and dx in v1 preserve load order. */
+    register Obj *obj __asm__("a3") = actor;
+    register Obj *draw __asm__("a0");
+    register u8 type __asm__("v1");
+    u32 model;
+    s32 xpos;
+    s32 ypos;
+    u8 next;
+    register u8 state __asm__("a0") = obj->unk4;
+    register Fix32 *x __asm__("a0");
+    s16 cameraX;
+    s16 cameraY;
+    register s16 dx __asm__("v1");
+    s16 dy;
+
+    switch (state) {
+    case 0:
+        type = obj->unk3;
+        obj->unk1E = 13;
+        obj->unkD = 0;
+        x = obj->unk40;
+        obj->unk24 = D_801293C4[type];
+        model = D_1F8002D4[0];
+        /* Keep the priority store before the state reload. */
+        *(volatile s8 *)&obj->unkF = 3;
+        next = *(volatile u8 *)&obj->unk4;
+        obj->unk3C = model;
+        xpos = x->h.i;
+        ypos = obj->y.h.i;
+        obj->unk4 = next + 1;
+        obj->unk30 = xpos;
+        obj->unk34 = ypos;
+        break;
+    case 1:
+        draw = obj;
+        cameraX = D_1F800176;
+        cameraY = D_1F80017A[0];
+        draw->unk1 = 1;
+        dx = draw->unk30 - cameraX;
+        dy = draw->unk34 - cameraY;
+        draw->z.h.i = 0;
+        draw->x.h.i = (s16)dx >> 2;
+        draw->y.h.i = (s16)dy >> 2;
+        func_80018D40(draw);
+        break;
+    case 2:
+        next = state + 1;
+        obj->unk4 = next;
+        break;
+    case 3:
+        func_800188D0(obj);
+        break;
+    }
+}
 
 extern Obj *D_8009E454;
 
@@ -1005,8 +1063,57 @@ void func_8011C384(Obj *obj, Obj *other) {
     }
 }
 
-/* NONMATCHING notes: 2/105 words differ in the register used to test the second object's flags in case 2. */
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011C47C);
+/* Link the second object or select a contact reaction by mode and relative X. */
+void func_8011C47C(Obj *obj, Obj *other) {
+    s16 hit = func_80051604(obj, other);
+
+    if (hit == -1) return;
+    switch (obj->unkAC) {
+    case 1:
+        if (hit < 3) {
+            u8 active = 2;
+            other->unk0 = 4;
+            other->unk4 = active;
+            other->unk5 = 1;
+            other->unk6 = 0;
+            other->unk69 = 0;
+            other->unk2E = obj->unk2E & 1;
+            *(Obj **)((u8 *)obj + 0xE4) = other;
+            obj->unkAC = active;
+            func_800224FC(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+            break;
+        }
+        /* Fall through. */
+    case 0:
+    case 3:
+        if (!(other->unk0 & 2) && !D_1F8001A4 && !(obj->unk0 & 2)) {
+            u8 active = 2;
+            s32 x, otherX;
+            obj->unk0 = active;
+            otherX = other->unk40->h.i;
+            x = obj->unk40->h.i;
+            obj->unk4 = active;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            obj->unk2E = x < otherX;
+            func_800505B0((u8 *)obj, 1);
+        }
+        break;
+    case 2:
+        if (other->unk0 != 3) {
+            s32 x, otherX;
+            x = obj->unk40->h.i;
+            otherX = other->unk40->h.i;
+            other->unk0 = 3;
+            other->unk4 = 2;
+            other->unk5 = 0;
+            other->unk6 = 0;
+            other->unk69 = 0;
+            other->unk7A = otherX < x;
+        }
+        break;
+    }
+}
 
 
 /* Reset the second object on contact and spawn an effect for type 10. */
@@ -1261,8 +1368,51 @@ void func_8011CD14(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: Random action assignment uses a different register (3/83 words). */
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011CE54);
+extern u8 D_801250C4[];
+
+/* Select a random action when within 64 units of the camera in area seven. */
+static inline s32 x14SelectNearbyAction(Obj *obj) {
+    if (D_8009BCCA != 7) return 0;
+    *(s16 *)&obj->unkC6 = 0;
+    if ((u16)(obj->unk40->h.i - D_1F80016A + 64) > 128) return 0;
+    if ((u16)(obj->y.h.i - D_1F80016E + 64) > 128) return 0;
+    if (!D_801250C4[func_80022570() & 15]) {
+        *(s16 *)&obj->unkC6 = 2;
+    } else {
+        *(s16 *)&obj->unkC6 = 1;
+    }
+    return 1;
+}
+
+/* Count down the current animation and switch to a nearby action if available. */
+void func_8011CE54(Obj *obj) {
+    X14Timing *table;
+    s32 index;
+
+    func_80022A50(obj);
+    switch (obj->unk6) {
+    case 0:
+        table = (X14Timing *)obj->unk94;
+        obj->unk8C = 0;
+        index = *(s16 *)obj->padAE;
+        table += index;
+        obj->unk20 = table->delay;
+        obj->unk6++;
+        /* Fall through. */
+    case 1:
+        if (--obj->unk20 == -1) {
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            obj->unk7 = 0;
+        }
+        if (x14SelectNearbyAction(obj)) {
+            obj->unk5 = 1;
+            obj->unk6 = 0;
+            obj->unk7 = 0;
+        }
+        break;
+    }
+}
 
 void func_80116FA0(s16 subtype, s16 x, s16 y, s16 z);
 
@@ -1398,14 +1548,81 @@ void func_8011CFA0(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: Random action assignment uses a different register (3/216 words). */
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011D534);
-
 extern u8 D_8012500C[];
 extern u8 D_80124FFC[];
 extern u8 D_80124FEC[];
 extern void (*D_8012501C[])(Obj *);
-void func_8011D534(Obj *obj);
+extern u16 D_80125154[];
+
+/* Face the camera and cycle the area-seven actions or wait for the next choice. */
+void func_8011D534(Obj *obj) {
+    u16 *work = &obj->unkB4;
+    u8 *table;
+    s32 direction;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk8C = 0;
+        func_80022474(obj);
+        if (!*(u16 *)&obj->unkC6) {
+            if (obj->unkB4 < 1800) {
+                table = D_8012500C;
+            } else if (obj->unkB4 < 3600) {
+                table = D_80124FFC;
+            } else {
+                table = D_80124FEC;
+            }
+            if (!table[func_80022570() & 15]) {
+                obj->unk5++;
+                obj->unk6 = 0;
+                return;
+            }
+        }
+        /* Preserve the area and angle load order as in func_8011D894. */
+        *(s32 *)((u8 *)obj + 0x38) =
+            func_80023168((s16)(D_1F80016A - obj->unk40->h.i), (s16)(D_1F80016E - obj->y.h.i)) & 255;
+        obj->unkB6 = D_8009BCCA;
+        direction = ((((volatile Obj *)obj)->unk38 + 8) & 255) >> 4;
+        obj->unkB8 = direction;
+        obj->unk2E = ~((direction - 4) >> 3) & 1;
+        obj->unk6++;
+        if (work[9] < 2) {
+            if (work[8]) {
+                if (work[6] > work[8] - 1) work[6] = 0;
+                work[1] = D_80125154[work[6]];
+                work[6]++;
+            } else if (D_80124FEC[func_80022570() & 15]) {
+                work[1] = 7;
+            } else {
+                obj->unk6 = 2;
+                obj->unk20 = 40;
+                return;
+            }
+        } else {
+            work[1] = 7;
+            work[9] = 0;
+        }
+        /* Fall through. */
+    case 1:
+        if (D_8009C618 == 3) break;
+        D_8012501C[work[1]](obj);
+        if (work[1] != 7 && *(s16 *)&obj->unkAC == 18 && x14SelectNearbyAction(obj)) {
+            obj->unk5 = 1;
+            obj->unk6 = 0;
+            obj->unk7 = 0;
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            obj->unk7 = 0;
+        }
+        break;
+    }
+}
+
 
 /* Choose an action, face the camera and run the area handler until its delay ends. */
 void func_8011D894(Obj *obj) {
@@ -1611,7 +1828,6 @@ void func_8011E55C(Obj *obj) {
     }
 }
 
-void func_8011CE54(Obj *obj);
 void func_8011DE4C(Obj *obj);
 void func_8011E194(Obj *obj);
 
