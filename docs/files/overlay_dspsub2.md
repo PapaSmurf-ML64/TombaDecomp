@@ -18,7 +18,7 @@ remains separate. Run `python3 tools/sync_overlay_src.py dspsub2` to refresh.
 ## Functions
 | func | status | notes |
 |---|---|---|
-| func_800E9CDC | asm | Draw the background sprite list, one ordering table layer and texture page per entry. 14/135 words: list pointer and link mask swap s4/s5. |
+| func_800E9CDC | matched | Draw the background sprite list, one ordering table layer and texture page per entry. |
 | func_800E9EF8 | matched | Draw the save/load screen: background, mode label, message prompt and the visible file list. |
 | func_800E7594 | matched | Poll card status and load the selected card when needed. |
 | func_800E7714 | matched | Scan card files and assign unused save numbers. |
@@ -41,7 +41,7 @@ remains separate. Run `python3 tools/sync_overlay_src.py dspsub2` to refresh.
 | func_800EAC00 | matched | Stage a sprite from one of two texture rows. |
 | func_800EAD70 | matched | Draw a prompt window with an optional marker and footer. |
 | func_800EB0DC | matched | Draw the text string in `D_800F5D48`; codes -7 to -1 are controls (-6 skips three halfwords, -3 is a line break when enabled). |
-| func_800EB358 | asm | Label and digit loop register allocation differs. |
+| func_800EB358 | asm | Argument spills, digit extraction and digit loop registers differ in 104 of 329 words. |
 | func_800EB87C | asm | Time digit extraction and brightness setup differ in 39 of 242 words. |
 | func_800EBC44 | matched | Draw two digits with an optional leading zero. |
 | func_800EBF1C | matched | draw message |
@@ -179,6 +179,14 @@ advance it by their width and sit 2 pixels higher when wider than 10.
 Matching notes (2026-12-15, W1): load the pen Y before the pen X into
 locals (register order), write the line break as `y += 9` before the
 X reset, and test `w >= 11` for the raised case.
+
+In `func_800E9CDC`, binding only the initial list address to `s5` lets
+GCC derive a separate pointer for the layer while retaining the mask in
+`s4`. Binding the moving cursor prevents this optimization.
+
+For `func_800EB358`, binding the number to `s5` and indexing the label
+coordinates with a byte offset of `i << 2` restores the two label loop
+offsets. The argument spills and digit registers still differ.
 
 A later attempt at `func_800EB87C` (W1, 2026-12-15) reached 45/242
 words: a separate pointer for the mode packet after the loop avoids a

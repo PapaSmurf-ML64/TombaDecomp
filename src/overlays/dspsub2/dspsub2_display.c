@@ -27,8 +27,59 @@ extern DspText D_800F5D48;
 extern void **D_800F5C10[];
 extern u8 D_800ECD90[];
 
-/* NONMATCHING: 14/135 words differ, only the list pointer and the 24-bit link mask swap s4/s5 (sprite-list loop with a per-entry layer and DR_MODE). */
-INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2_display", func_800E9CDC);
+typedef struct {
+    u32 tag : 24;
+    u32 len : 8;
+    u8 r, g, b, code;
+    s16 x, y;
+    u8 u, v;
+    u16 clut;
+    s16 w, h;
+} CardSprite;
+
+/* The menu option loops bind cursor to v0 to read the next entry before advancing
+   the primitive buffer. Keeping a local sprite pointer shares the base address. */
+#define CARD_SPRITE ((CardSprite *)0x1F800000)
+
+extern s16 D_800F5680[];
+
+/* Draw each background sprite and its texture page at the listed depth. */
+void func_800E9CDC(CardMenu *menu, s32 unused) {
+    CardSprite *sprite = CARD_SPRITE;
+    /* Bind only the initial list address. This keeps the cursor in s5
+       and the link mask in s4 while GCC derives a second layer pointer. */
+    register s16 *base __asm__("$21") = D_800F5680;
+    s16 *p = base;
+    u32 *prim;
+    u32 *mode;
+
+    do {
+        sprite->len = 4;
+        sprite->code = 0x65;
+        sprite->r = 128;
+        sprite->g = 128;
+        sprite->b = 128;
+        sprite->code &= ~2;
+        sprite->x = p[0];
+        sprite->y = p[1];
+        sprite->u = p[2];
+        sprite->v = p[3];
+        sprite->w = p[4];
+        sprite->h = p[5];
+        sprite->clut = GetClut(128, 511);
+        prim = (u32 *)D_1F800164;
+        *(CardSprite *)prim = *sprite;
+        ((CardSprite *)prim)->tag = ((FrameBuffer *)D_1F8001E0)->ot[p[6] + 4];
+        D_1F800164 += sizeof(CardSprite);
+        ((CardSprite *)&((FrameBuffer *)D_1F8001E0)->ot[p[6] + 4])->tag = (u32)prim;
+        mode = (u32 *)D_1F800164;
+        SetDrawMode(mode, 0, 0, (u16)GetTPage(1, 0, 128, 0), NULL);
+        ((CardSprite *)mode)->tag = ((FrameBuffer *)D_1F8001E0)->ot[p[6] + 4];
+        D_1F800164 += 12;
+        ((CardSprite *)&((FrameBuffer *)D_1F8001E0)->ot[p[6] + 4])->tag = (u32)mode;
+        p += 8;
+    } while (*p != -1);
+}
 
 extern s16 D_800F5700[];
 extern s16 D_800F5760[];
@@ -211,20 +262,6 @@ void func_800EA448(s32 opt1, s32 opt2, s32 sel) {
         func_8004C258(&w, 0, 0x14);
     }
 }
-
-typedef struct {
-    u32 tag : 24;
-    u32 len : 8;
-    u8 r, g, b, code;
-    s16 x, y;
-    u8 u, v;
-    u16 clut;
-    s16 w, h;
-} CardSprite;
-
-/* Each list loop binds cursor to v0 to read the next entry before advancing
-   the primitive buffer. Keeping a local sprite pointer shares the base address. */
-#define CARD_SPRITE ((CardSprite *)0x1F800000)
 
 /* Draw the sprite list for a menu option. */
 void func_800EA524(s16 *p, s16 x, s16 y) {
@@ -582,10 +619,10 @@ void func_800EB0DC(s32 depth, s32 newline) {
     func_8004F24C(D_800F5D48.kind, depth);
 }
 
-/* NONMATCHING: label offset and digit loop registers differ, 204/329 words. */
+/* NONMATCHING notes: 104/329 words differ in argument spills, digit extraction and digit loop registers. */
 INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2_display", func_800EB358);
 
-/* NONMATCHING: digit extraction and brightness setup scheduling differ, 39/242 words. */
+/* NONMATCHING notes: digit extraction and brightness setup scheduling differ, 39/242 words. */
 INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2_display", func_800EB87C);
 
 extern u16 D_800F5954[], D_800F5956[], D_800F5958[], D_800F595A[];
