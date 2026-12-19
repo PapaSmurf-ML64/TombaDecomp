@@ -265,6 +265,7 @@ void func_80024AEC(void *dst);
 void func_80029548(s32 value);
 s32 func_80029944(s32, s32);
 s32 func_80029BD8(u8 *obj, u8 index, s32 entry);
+u8 func_80029B20(void);
 s32 func_80029C80(s16 target);
 void func_8002A0A0(u8 *obj);
 s32 func_8002AF44(u8 *);
