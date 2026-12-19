@@ -618,7 +618,47 @@ void func_8001D668(u16 a, u16 b, u16 c)
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001D6C0);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001DE24);
+typedef struct {
+    u16 stage, area;
+} StageArea;
+
+extern u8 *D_8007716C[];
+extern u8 D_800771BC[], D_800771C4[], D_800771D0[];
+
+/* Queue the stage audio when it changes and the extra area entry on selected stages. */
+s32 func_8001DE24(s32 force) {
+    StageArea *location = (StageArea *)&D_8009BCC8;
+    s32 stage = location->stage + D_8009EBA0;
+    u8 *table = D_8007716C[stage];
+    u8 entry;
+    s32 result = -1;
+
+    table += D_8009BCCA;
+    entry = *table;
+    if (entry == 9 && (D_8009C62B & 2)) {
+        entry = 10;
+    }
+    if (entry == 11 && (D_8009C62B & 4)) {
+        entry = 12;
+    }
+    if (D_1F8003D3 != entry || force) {
+        func_800223A0(entry);
+        result = entry;
+        func_80020FAC();
+        D_1F8003D3 = entry;
+    }
+    if (stage == 1 || stage == 7) {
+        func_800205C4();
+        func_800223A0(D_800771BC[location->area]);
+    } else if (stage == 10 && location->area != 3 && location->area != 7) {
+        func_800205C4();
+        func_800223A0(D_800771C4[location->area]);
+    } else if (stage == 12) {
+        func_800205C4();
+        func_800223A0(D_800771D0[location->area]);
+    }
+    return result;
+}
 
 extern void (*D_800772BC[])(u8 *);
 extern void (*D_8007C6B0[])(u8 *);
@@ -1065,7 +1105,42 @@ s32 func_80020180(s32 id, s32 first, s32 second) {
     return channel;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80020264);
+extern s16 D_8009B0AC, D_8009B0B0, D_8009B0B4, D_8009B0B8, D_8009B0BC, D_8009B0C0;
+
+/* Stop the previous pitch change and queue a new timed effect on an allocated voice. */
+s32 func_80020264(s32 id, s32 interval, s32 step, s32 duration) {
+    u16 sound;
+    u8 *entry;
+    s32 channel;
+
+    if (D_8009B094) {
+        u16 voice = D_8009B0A8;
+
+        if (D_8009E438[voice]) {
+            D_8009BC28[voice] = 15;
+            SsUtKeyOffV(voice);
+        }
+        D_8009B094 = 0;
+    }
+    sound = id;
+    entry = (u8 *)(D_80077AEC[D_800778E4[sound * 2]] + D_800778E5[sound * 2]);
+    D_8009B0AC = D_1F8003A8[entry[0]];
+    D_8009B0B0 = entry[1];
+    D_8009B0B4 = D_8009B0BC = entry[3];
+    D_8009B0B8 = D_8009B0C0 = 0;
+    channel = func_8001FF28(id);
+    if (channel == -1 ||
+        func_80020EEC(id & 0x3FF, channel) == -1 ||
+        func_80020EEC((interval & 0xFF) | 0xA000, channel) == -1 ||
+        func_80020EEC((step & 0xFF) | 0xA100, channel) == -1 ||
+        func_80020EEC((duration & 0xFF) | 0xA200, channel) == -1) {
+        return -1;
+    }
+    if (func_80020EEC(0xA300, channel) != -1) {
+        D_800A3030[channel] = sound;
+    }
+    return channel;
+}
 
 extern s16 D_1F8003A8[];
 extern s16 SsUtKeyOnV(s16, s16, s16, s16, s32, s32, s32, s32);
