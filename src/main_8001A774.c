@@ -196,6 +196,11 @@ void func_8001A9F0(void) {
 }
 
 void func_8001B0A4(void);
+void func_8001D6C0(void);
+void func_8001DFD4(void);
+void func_8001B5A8(void);
+void func_8001B944(void);
+extern u8 D_1F8001C2;
 void func_8001B2B4(void);
 void func_8001B780(void);
 void func_8001BB1C(void);
@@ -236,13 +241,224 @@ INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001AD58);
 /* NONMATCHING: the compiler moves the first-load path after stage comparison (41/132 words differ). */
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001B0A4);
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001B2B4);
+/* Clear both draw environment backgrounds and switch the task to mode 8. */
+static inline void exit_game_mode(void) {
+    D_8009D6DD = 0;
+    D_8009D6DE = 0;
+    D_8009D6DF = 0;
+    D_8009E3ED = 0;
+    D_8009E3EE = 0;
+    D_8009E3EF = 0;
+    D_1F8001D4->unk4C = 8;
+    D_1F8001D4->unk4E = 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001B5A8);
+extern u8 D_1F8001BB;
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001B780);
+/* Initialize mode 1 and route frame completion to a stage restart or mode 8. */
+void func_8001B2B4(void) {
+    u32 *counter;
+    volatile u16 *held;
+    u8 *remaining;
+    STask *ctx = D_1F8001D4;
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001B944);
+    switch (D_1F8001D4->unk4E) {
+    case 0:
+        func_8001758C();
+        func_80017AE0();
+        D_1F8001CF = 1;
+        D_1F8001D4->unk4E++;
+        func_800243E8();
+        func_800246B0();
+        if (*(s32 *)&D_8009BCC8 == 6) {
+            func_8011AF40();
+        } else {
+            func_80028EF4();
+        }
+        func_80059F7C();
+        if (D_8009BCCF != 1) {
+            func_8002065C();
+        }
+        D_8009C9DC = 0;
+        D_8009C9D8[0] = D_8009C9DC;
+        D_1F8001FC = 0;
+        ((u8 *)&D_8009BCA0)[0x49] = 1;
+        break;
+    case 1:
+        counter = &D_8009BCD0;
+        *counter = *counter + 1;
+        func_8001B5A8();
+        if (D_8009BCA0.unk0 == 2) {
+            D_1F8001D4->unk4E++;
+            func_80020C00(1);
+        }
+        if (D_1F8001C2) {
+            held = D_8009C9D8;
+            if ((*held & 8) && (*held & 0x800)) {
+                D_1F8001D4->unk4E = 3;
+            }
+        }
+        break;
+    case 2:
+        if (!D_1F8001BB) {
+            remaining = &D_8009BCE8;
+            if (!--*remaining) {
+                ctx->unk4E = 3;
+                goto save_stage;
+            }
+        }
+        /* Finish both task stores before loading the replacement count. */
+        do {
+            ctx->unk4C = 0;
+            ctx->unk4E = 5;
+        } while (0);
+        D_8009BCD8 = D_8009BCD9;
+        D_8009BCEA = 0;
+        D_8009C108 = 0;
+save_stage:
+        D_8009BCF8 = 0;
+        D_800B0770[0x5D] = 0;
+        D_8009BCCF = 0;
+        D_8009D6DD = 0;
+        D_8009D6DE = 0;
+        D_8009D6DF = 0;
+        D_8009E3ED = 0;
+        D_8009E3EE = 0;
+        D_8009E3EF = 0;
+        D_8009C610 = D_8009BCC8;
+        D_8009C612 = D_8009BCCA;
+        D_8009C614 = D_8009BCEA;
+        break;
+    case 3:
+        exit_game_mode();
+        break;
+    }
+}
+
+/* Update the frame, draw or reset the display pools, then process sound. */
+static inline void run_game_frame(s32 mode) {
+    if (!D_1F8001C6) {
+        D_1F8001F8++;
+        func_80034524();
+        func_80029008();
+        if (!D_1F8001C6) {
+            func_8003C9D4();
+            if (mode == 1) {
+                func_8001DFD4();
+                func_8003438C();
+            } else {
+                func_8003438C();
+                func_8001DFD4();
+            }
+            func_8005A074();
+            func_80055BA0();
+        }
+    }
+    if (D_1F8001C6 != 1) {
+        func_80029C48();
+    }
+    if (!D_1F8001C6) {
+        func_8002DA2C();
+        func_8002DB3C();
+    }
+    if (D_1F8001C6 != 2) {
+        func_80046264();
+    } else {
+        func_80017614();
+    }
+    func_8001F6D4();
+}
+
+/* Process the mode 1 input shortcut before updating the frame. */
+void func_8001B5A8(void) {
+    D_1F800164 = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
+    if (D_1F8001C6 == 2) {
+        if (!D_1F8001CC) {
+            D_1F8001C6 = 0;
+        } else if (D_1F8003D0 == 1) {
+            if ((D_1F8001CD == 5 || D_1F8001CD == 7 || D_1F8001CD == 8) &&
+                (D_1F8001FC & 0x4008)) {
+                D_1F8001D3 = 1;
+                D_1F8003D0 = 0;
+            }
+        }
+    }
+    func_8001D6C0();
+    run_game_frame(1);
+}
+
+/* Initialize mode 2, run each frame and allow the held-button exit. */
+void func_8001B780(void) {
+    volatile u16 *held;
+    u32 *counter;
+    u8 unused[8]; /* Preserve the original frame size. */
+
+    switch (D_1F8001D4->unk4E) {
+    case 0:
+        func_8001758C();
+        func_80017AE0();
+        D_1F8001CF = 1;
+        func_800243E8();
+        func_800246B0();
+        func_80059F7C();
+        func_80028EF4();
+        D_800B0770[0] = 2;
+        if (D_8009BCCF != 1 || *(s32 *)&D_8009BCC8 == 0x30000) {
+            func_8002065C();
+        }
+        /* Keep the step update ahead of the held-button reset. */
+        do {
+            D_1F8001D4->unk4E++;
+            D_1F8001FC = 0;
+        } while (0);
+        D_8009C9DC = 0;
+        D_8009C9D8[0] = D_8009C9DC;
+        break;
+    case 1:
+        counter = &D_8009BCD0;
+        *counter = *counter + 1;
+        func_8001B944();
+        if (D_1F8001C2) {
+            held = D_8009C9D8;
+            if ((*held & 8) && (*held & 0x800)) {
+                D_1F8001D4->unk4E = 2;
+            }
+        }
+        break;
+    case 2:
+        exit_game_mode();
+        break;
+    }
+}
+
+/* Save mode 2 and enter menu 6 on a pending request, then run the frame. */
+void func_8001B944(void) {
+    D_1F800164 = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
+    if (D_1F8001C6 == 2 && !D_1F8001CC) {
+        D_1F8001C6 = 0;
+    }
+    func_8001D6C0();
+    if (D_8009C10B[0] == 255) {
+        u16 mode, step;
+        STask *ctx = D_1F8001D4;
+
+        D_8009C10B[0] = 0;
+        mode = ctx->unk4C;
+        step = ctx->unk4E;
+        /* Keep both saved task reads ahead of the menu setup stores. */
+        do {
+            D_800A3952 = 6;
+            D_800A3954 = 0;
+            D_800A3956 = 0;
+            D_800A3940[0] = 0;
+            ctx->unk4C = 3;
+        } while (0);
+        ctx->unk4E = 0;
+        D_1F8003B8 = mode;
+        D_1F8003BA = step;
+    }
+    run_game_frame(2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001BB1C);
 
@@ -296,7 +512,6 @@ void func_8001BF90(void) {
     func_8001F6D4();
 }
 
-extern u8 D_1F8001C2;
 extern volatile u16 D_8009C9DC;
 void func_8001C2E8(void);
 void func_8001C618(void);
@@ -372,9 +587,6 @@ static inline void run_info_task(s32 overlay) {
 void func_8001C104(void) {
     run_info_task(1);
 }
-
-void func_8001D6C0(void);
-void func_8001DFD4(void);
 
 /* Select the primitive buffer and run the frame updates for the loaded info overlay. */
 static inline void run_info_frame(s32 overlay) {
