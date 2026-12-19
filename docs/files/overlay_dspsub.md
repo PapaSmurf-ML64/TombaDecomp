@@ -12,6 +12,7 @@ padding after the last table belongs to `menu_data`, starting at offset
 |---|---|---|
 | func_800E7B1C | matched | Restore indexed or fallback player settings. Proposed name: `dspsub_RestorePlayerSettings`. |
 | func_800E7C34 | matched | Restore the counter pairs and player settings. |
+| func_800E7D58 | matched | Apply item effects, including preset changes, travel and healing, and return the menu transition. |
 | func_800E8E10 | matched | Draw enabled entries in two columns. Proposed name: `dspsub_DrawMenuEntries`. |
 | func_800E9004 | matched | Draw up to eight digits and the translucent sprite parts. Proposed name: `dspsub_DrawDigits`. |
 | func_800E91F0 | matched | Draw menu frames according to mode and selected row. |
@@ -34,6 +35,7 @@ padding after the last table belongs to `menu_data`, starting at offset
 | func_800EBE68 | matched | Navigate a list using the supplied count. |
 | func_800EBFC8 | matched | Navigate the progress list in full pages. |
 | func_800EC148 | matched | Start on row six and process submenu selections and exits. |
+| func_800EC284 | matched | Navigate the item list, cycle its sort order, check use conditions, select destinations and display descriptions. |
 | func_800ECF9C | matched | Reserve a menu text list and resolve its first command. |
 | func_800ED160 | matched | Navigate progress pages and open a flagged entry's text. |
 | func_800ED494 | nonmatching | Place the menu object at the midpoint of two area points. |

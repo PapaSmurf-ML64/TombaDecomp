@@ -15,7 +15,526 @@ void func_800E7C34(void) {
     restore_menu_settings();
 }
 
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800E7D58);
+/* Start the player's item-use state. */
+static inline void startItemUse(void) {
+    D_800A539C = 1;
+    D_800A539D = 48;
+    D_800A539E = 0;
+}
+
+/* Clear pending settings and apply the selected preset. */
+static inline void choosePreset(s32 preset) {
+    func_800E7B1C();
+    func_800E7C34();
+    D_8009C3F1[7] = 255;
+    D_8009C61B = preset;
+    if (D_8009C26E) {
+        D_800A5398.unk8 = D_8007D5BC[4][0];
+        D_800A545C = D_8007D5BC[4][1];
+        D_800A539B = 1;
+    } else {
+        D_800A545C = D_8007D5BE[preset][0];
+        D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
+        D_800A5398.unk3 = 0;
+    }
+}
+
+/* Update the two player fields from the active and selected presets. */
+static inline void setItemPreset(s32 preset) {
+    if (D_8009C26E || D_8009C36E) {
+        D_800A5398.unk8 = D_8007D5BC[4][0];
+        D_800A545C = D_8007D5BC[4][1];
+    } else {
+        if (!preset) {
+            /* Keep the base in v1 and the first value in a0. Indexing from
+             * column two keeps the base first in the address addition. */
+            register u16 (*table)[2] __asm__("$3") = D_8007D5BC;
+            register u16 value __asm__("$4") = table[0][0];
+            u16 *col = (u16 *)table + 1;
+            D_800A5398.unk8 = value;
+            D_800A545C = col[D_8009C61B * 2];
+        } else {
+            D_800A5398.unk8 = D_8007D5BC[preset][0];
+            D_800A545C = D_8007D5BE[D_8009C61B][0];
+        }
+    }
+}
+
+/* Set the destination for a travel item. */
+static inline void setDestination(s32 area, s32 point) {
+    D_8009C0FC = area;
+    D_8009C0FE = point;
+    D_8009C108 = 0;
+    D_8009C618 = 3;
+    startItemUse();
+    D_800A5398.unk0 = 3;
+}
+
+/* Apply the selected item's effect and return the menu transition. */
+s32 func_800E7D58(s32 item) {
+    Obj *obj;
+    u8 *model;
+    s32 offset;
+    /* Reload the model pointer twice. Keep its address in v1 and use
+     * a1 for the count or the health pointer in the healing cases. */
+    register u8 *volatile *modelPtr __asm__("$3");
+    register s32 count __asm__("$5");
+    u8 *base;
+    register s16 *health __asm__("$5");
+
+    /* The first three cases retain the common item-use test. */
+    switch (item) {
+    case 10: {
+        u8 *flag = &D_8009C25F;
+        if (*flag) {
+            *flag = 0;
+        } else {
+            *flag = 1;
+        }
+        func_8001FFE8(25);
+        if (item != 148) {
+            startItemUse();
+        }
+        D_8009BCA8 = 1;
+        D_8009BCA9 = item;
+        return 2;
+    }
+    case 12: {
+        u8 *flag = &D_8009C360;
+        if (*flag) {
+            *flag = 0;
+        } else {
+            *flag = 1;
+        }
+        func_8001FFE8(25);
+        if (item != 148) {
+            startItemUse();
+        }
+        D_8009BCA8 = 1;
+        D_8009BCA9 = item;
+        return 2;
+    }
+    case 20: {
+        u8 *flag;
+        func_8001FFE8(25);
+        if (item != 148) {
+            startItemUse();
+        }
+        flag = &D_8009C260;
+        D_8009BCA8 = 1;
+        D_8009BCA9 = item;
+        if (*flag) {
+            *flag = 0;
+            D_800A5461 = 0;
+            return 3;
+        }
+        *flag = 1;
+        D_800A5461 = 1;
+        return 1;
+    }
+    case 130: {
+        u8 *flag = &D_8009C619;
+        switch (*flag) {
+        case 0:
+            *flag = 1;
+            break;
+        case 1:
+            *flag = 2;
+            break;
+        case 2:
+            *flag = 1;
+            break;
+        }
+        func_8001FFE8(25);
+        return 1;
+    }
+    case 146: {
+        u8 *flag = &D_8009C619;
+        switch (*flag) {
+        case 0:
+            *flag = 0;
+            break;
+        case 1:
+            *flag = 0;
+            break;
+        case 2:
+            *flag = 0;
+            break;
+        }
+        func_8001FFE8(25);
+        return 1;
+    }
+    case 24: {
+        choosePreset(2);
+        func_8001FFE8(25);
+        return 1;
+    }
+    case 28: {
+        choosePreset(3);
+        func_8001FFE8(25);
+        return 1;
+    }
+    case 29: {
+        u8 active;
+        /* Keep the reused 1 in a0 and the flag load after the clear. */
+        register s32 selected __asm__("$4");
+        func_800E7B1C();
+        func_800E7C34();
+        do {
+            D_8009C3F1[7] = 255;
+        } while (0);
+        active = D_8009C26E;
+        selected = 1;
+        D_8009C61B = selected;
+        if (active) {
+            D_800A5398.unk8 = D_8007D5BC[4][0];
+            D_800A545C = D_8007D5BC[4][1];
+            D_800A539B = selected;
+        } else {
+            D_800A545C = D_8007D5BE[1][0];
+            D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
+            D_800A5398.unk3 = 0;
+        }
+        func_8001FFE8(25);
+        return 1;
+    }
+    case 32: {
+        choosePreset(0);
+        func_8001FFE8(25);
+        return 1;
+    }
+    case 96: {
+        u8 *flag = &D_8009C36E;
+        if (!*flag) {
+            if (D_8009C3F1[7] == 255) {
+                D_8009BCA0.unk758 = D_8009C61B;
+            }
+            func_800E7C34();
+            D_800A5398.unk8 = D_8007D5BC[4][0];
+            D_800A545C = D_8007D5BC[4][1];
+            D_800A539B = 2;
+            *flag = 1;
+            func_8001FFE8(25);
+            return 1;
+        }
+        func_800E7B1C();
+        D_8009C3F1[7] = 255;
+        func_8001FFE8(25);
+        return 4;
+    }
+    case 132: {
+        u8 *flag = &D_8009C363;
+        if (!*flag) {
+            if (D_8009C3F1[7] == 255) {
+                D_8009BCA0.unk758 = D_8009C61B;
+            }
+            D_8009C3F1[0] = D_8009BCA0.unk464[0];
+            D_8009C3F1[1] = D_8009BCA0.unk460[0];
+            D_8009C3F1[2] = D_8009BCA0.unk464[1];
+            D_8009C3F1[3] = D_8009C101;
+            D_8009C3F1[4] = D_8009BCA0.unk464[2];
+            D_8009C3F1[5] = D_8009C102;
+            D_8009C3F1[6] = D_8009BCEC;
+            func_800E7B1C();
+            /* Single-pass blocks separate the stores and preset loads.
+             * Reuse v0 and v1 for the new pair after updating the flags. */
+            do {
+                D_8009C100[0] = 9;
+                D_8009C101 = 9;
+                D_8009C102 = 9;
+                D_8009C61B = 3;
+            } while (0);
+            {
+                register u32 flags __asm__("$2") = D_8009BCEC;
+                register s32 max __asm__("$3") = 60;
+                D_8009C104[0] = max;
+                D_8009C104[1] = max;
+                D_8009C104[2] = max;
+                do {
+                    max = D_8009BCF8;
+                    flags |= 0x40;
+                    max <<= 2;
+                    D_8009BCEC = flags;
+                } while (0);
+                do {
+                    max = *(u16 *)((u8 *)D_8007D5BC + max);
+                    flags = D_8007D5BC[3][1];
+                    D_800A545C = flags;
+                } while (0);
+                *flag = 1;
+                D_800A5398.unk8 = max;
+            }
+            func_8001FFE8(25);
+            return 1;
+        }
+        func_800E7C34();
+        D_8009C3F1[7] = 255;
+        *flag = 0;
+        func_8001FFE8(25);
+        return 5;
+    }
+    case 98: {
+        u8 *active = &D_8009BCF8;
+        if (*active == 1) {
+            *active = 0;
+            setItemPreset(0);
+            D_800A5464 = 0;
+            D_800B07CC[0] = 0;
+            return 2;
+        }
+        *active = 1;
+        setItemPreset(1);
+        D_8009C104[3] = 60;
+        D_800B07D0[0] = 6;
+        {
+            u8 *flag = &D_800A5464;
+            *flag |= 1;
+        }
+        D_800B07CC[0] = 0;
+        D_800B07CC[1] = 0;
+        D_800B07CC[2] = 0;
+        startItemUse();
+        D_800A546B = item;
+        func_8001FFE8(25);
+        return 1;
+    }
+    case 99: {
+        /* Keep duration in v0 and the reused enable value in v1. */
+        register s32 enabled __asm__("$3");
+        register s32 duration __asm__("$2");
+        u8 *active = &D_8009BCF8;
+        if (*active == 2) {
+            *active = 0;
+            setItemPreset(0);
+            D_800A5464 = 0;
+            D_800B07CC[2] = 0;
+            return 2;
+        }
+        *active = 2;
+        setItemPreset(2);
+        duration = 60;
+        enabled = 1;
+        D_8009C104[3] = duration;
+        D_800B07D0[2] = 6;
+        D_800A5464 = enabled;
+        D_800B07CC[0] = 0;
+        D_800B07CC[1] = 0;
+        D_800B07CC[2] = 0;
+        D_800A539C = enabled;
+        D_800A539D = 48;
+        D_800A539E = 0;
+        D_800A546B = item;
+        func_8001FFE8(25);
+        return 1;
+    }
+    case 100: {
+        /* Keep duration in v0 and the reused enable value in v1. */
+        register s32 enabled __asm__("$3");
+        register s32 duration __asm__("$2");
+        u8 *active = &D_8009BCF8;
+        if (*active == 3) {
+            *active = 0;
+            setItemPreset(0);
+            D_800A5464 = 0;
+            D_800B07CC[1] = 0;
+            return 2;
+        }
+        *active = 3;
+        setItemPreset(3);
+        duration = 60;
+        enabled = 1;
+        D_8009C104[3] = duration;
+        D_800B07D0[1] = 6;
+        D_800A5464 = enabled;
+        D_800B07CC[0] = 0;
+        D_800B07CC[1] = 0;
+        D_800B07CC[2] = 0;
+        D_800A539C = enabled;
+        D_800A539D = 48;
+        D_800A539E = 0;
+        D_800A546B = item;
+        func_8001FFE8(25);
+        return 1;
+    }
+    case 27: {
+        D_8009C61A = 0;
+        func_8003B26C(0);
+        startItemUse();
+        func_8001FFE8(25);
+        return 1;
+    }
+    case 33: {
+        D_8009C61A = 8;
+        func_8003B26C(1);
+        startItemUse();
+        func_8001FFE8(25);
+        return 1;
+    }
+    case 34: {
+        D_8009C61A = 9;
+        func_8003B26C(2);
+        startItemUse();
+        func_8001FFE8(25);
+        return 1;
+    }
+    case 21: {
+        D_8009C61A = 5;
+        startItemUse();
+        func_8001FFE8(25);
+        return 1;
+    }
+    case 22: {
+        D_8009C61A = 6;
+        startItemUse();
+        func_8001FFE8(25);
+        return 1;
+    }
+    case 23: {
+        D_8009C61A = 7;
+        startItemUse();
+        func_8001FFE8(25);
+        return 1;
+    }
+    case 5: {
+        setDestination(0, 3);
+        D_8009BCA8 = 1;
+        D_8009BCA9 = item;
+        return 1;
+    }
+    case 124: {
+        setDestination(4, 15);
+        D_8009BCA8 = 1;
+        D_8009BCA9 = item;
+        return 1;
+    }
+    case 151: {
+        setDestination(10, 8);
+        D_8009BCA8 = 1;
+        D_8009BCA9 = item;
+        return 1;
+    }
+    case 152: {
+        setDestination(2, 4);
+        D_8009BCA8 = 1;
+        D_8009BCA9 = item;
+        return 1;
+    }
+    case 11: {
+        obj = func_80018474();
+        if (obj) {
+            modelPtr = &D_1F800334;
+            count = 1;
+            model = *modelPtr;
+            base = *modelPtr;
+            offset = *(s32 *)(model + 0x24);
+            obj->unk1C = 4;
+            obj->unk2 = 18;
+            obj->unk3 = 1;
+            obj->unkA4 = 0;
+            obj->unk6B = 0;
+            obj->unk0 = 2;
+            obj->unkC = 0;
+            obj->unk2E = 0;
+            obj->unkA = 17;
+            obj->unkF = 0;
+            *(u8 **)&obj->pad9F[1] = base + offset;
+            func_80029944(11, count);
+            D_8009C122 = 2;
+        }
+        return 1;
+    }
+    case 111: {
+        health = &D_800A5430;
+        *health += 4;
+        if (*health > D_8009BCD9) {
+            *health = D_8009BCD9;
+        }
+        D_800A5432 = *health;
+        D_8009BCD8 = *health;
+        func_80029944(item, 1);
+        return 1;
+    }
+    case 154: {
+        D_8009C27B = 0;
+        D_800A5430 = D_8009BCD9;
+        D_800A5432 = D_800A5430;
+        D_8009BCD8 = D_800A5430;
+        func_80029944(item, 1);
+        return 1;
+    }
+    case 30: {
+        if (D_8009BCC8 == 19) {
+            break;
+        }
+        /* fall through */
+    }
+    case 112: {
+        health = &D_800A5430;
+        *health += 8;
+        if (*health > D_8009BCD9) {
+            *health = D_8009BCD9;
+        }
+        D_800A5432 = *health;
+        D_8009BCD8 = *health;
+        func_80029944(item, 1);
+        return 1;
+    }
+    case 31: {
+        if (D_8009BCC8 == 19) {
+            break;
+        }
+        /* fall through */
+    }
+    case 113: {
+        D_800A5430 = D_8009BCD9;
+        D_800A5432 = D_800A5430;
+        D_8009BCD8 = D_800A5430;
+        func_80029944(item, 1);
+        return 1;
+    }
+    case 63: {
+        D_8009BCF4 = D_8009BCD4 + 100000;
+        func_8001E31C(15, 1);
+        func_80029944(63, 1);
+        D_8009C262 = 1;
+        return 1;
+    }
+    default: {
+        if (item == 3 && !D_8009BCC8) {
+            D_8009BCA7 = 1;
+        }
+        switch (item) {
+        case 156:
+            D_8009C26F = 1;
+            func_80029944(156, 1);
+            break;
+        case 157:
+            D_8009C270 = 1;
+            func_80029944(157, 1);
+            break;
+        case 158:
+            D_8009C271 = 1;
+            func_80029944(158, 1);
+            break;
+        case 60:
+            if (D_8009BCC8 == 17) {
+                func_80029944(60, 1);
+            }
+            break;
+        case 117:
+            func_80029944(117, 1);
+            break;
+        }
+        break;
+    }
+    }
+    if (item != 148) {
+        startItemUse();
+    }
+    D_8009BCA8 = 1;
+    D_8009BCA9 = item;
+    return 1;
+}
 
 typedef struct {
     s16 x, y, page, clut;
@@ -1287,10 +1806,420 @@ s32 func_800EC148(D3Ctx *ctx) {
     return 0;
 }
 
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EC284);
+typedef union {
+    Obj obj;
+    struct {
+        u8 pad[0x94];
+        s16 *commands;
+        u8 pad98[0xB4 - 0x98];
+        u16 delay, unkB6, unkB8;
+        s16 dx, dy;
+        u16 x, y, width, height, unkC6, color, list, unkCC, cursorX, cursorY;
+    } text;
+} DMenuText;
+
+extern u8 D_801093D4; /* obj.unk4 */
+void func_800EE650(DMenuText *o, s32 bank);
 
 /* Separate symbols preserve independent stores into the menu text object. */
 extern u8 D_801093D0; /* obj.unk0 */
+extern u8 D_800FEE30[][5], D_800FED10[], D_800FED11[];
+extern u8 (*D_800FECE8[])[2];
+extern s16 D_80108F58[], D_80108F68[], D_80108F80[];
+extern s32 D_801102F8;
+extern u8 D_80110304, D_80110308;
+void *func_800ECF9C(s32 group, s32 message, s32 bank);
+
+/* Build the item list in the specified category order. */
+static inline void orderMenuItems(s32 order, u8 *items, s32 n, u8 *base) {
+    s32 j;
+    u8 item;
+    u8 *p = base + order * 5;
+    u8 *end = p + 5;
+
+    do {
+        s32 category = *p;
+        for (j = 0; j < 286; j += 2) {
+            if (D_800FED10[j] == category) {
+                item = D_800FED11[j];
+                if (D_8009C40C[item]) {
+                    items[n++] = item;
+                }
+            }
+        }
+        p++;
+    } while ((s32)p < (s32)end);
+}
+
+/* Copy the current item order to the display list. */
+static inline void copyMenuItems(void) {
+    s32 i;
+    u16 *count = &D_8009C60C;
+    for (i = 0; i < *count; i++) {
+        D_80109298[i] = D_8009C50C[i];
+    }
+}
+
+/* Navigate the item menu, use an item or display its description. */
+s32 func_800EC284(D3Ctx *ctx) {
+    s32 pages, i, count, active, message;
+    s32 copy;
+    s32 pageCount;
+    s16 selection;
+    u16 *length;
+    DItemTest *start, *test;
+    u16 mask;
+    s16 *list;
+    u8 *destination;
+    Obj *obj;
+
+    switch (ctx->pad0[1]) {
+    case 0:
+        ctx->unk16 = 0;
+        ctx->pad14 = 0;
+        copyMenuItems();
+        ctx->pad0[1]++;
+        /* fall through */
+    case 1:
+        if (func_800EB7BC(ctx, 1)) {
+            return 0;
+        }
+        pages = (D_8009BCA0.unk96C + 7) / 8;
+        if (D_1F8001FC & 0x400) {
+            if (ctx->pad14 > 0) {
+                func_8001FFE8(8);
+                ctx->pad14--;
+            }
+        } else if (D_1F8001FC & 0x800) {
+            if (ctx->pad14 < pages - 1) {
+                func_8001FFE8(8);
+                ctx->pad14++;
+            }
+        } else if (D_1F8001FC & 0x2000) {
+            func_80020058(27, 28);
+            return 1;
+        } else if (D_1F8001FC & 0x4008) {
+            switch (ctx->unk16) {
+            case 0:
+                if (D_8009C60C) {
+                    ctx->unk1E = ctx->pad14 * 8;
+                    ctx->pad0[1]++;
+                }
+                break;
+            case 1:
+                if (D_8009C60C) {
+                    ctx->unk1E = ctx->pad14 * 8;
+                    ctx->pad0[1] = 4;
+                }
+                break;
+            case 2: {
+                /* Keep the common zero in a3 so both sort paths reuse it.
+                 * Pin the output and order pointers to keep the table bases
+                 * in v1 for the initial order and a0 when cycling. */
+                register u16 *order __asm__("$3") = &D_8009BCA0.unk96E;
+                u16 index = *order;
+                register s32 n __asm__("$7") = 0;
+                register u8 *items __asm__("$10");
+                if (index & 0x8000) {
+                    register u8 *base __asm__("$3");
+                    /* Finish clearing the high bit before loading the table. */
+                    do {
+                        index &= 0x7FFF;
+                        *order = index;
+                    } while (0);
+                    items = D_8009BCA0.unk86C;
+                    base = (u8 *)D_800FEE30;
+                    orderMenuItems(index, items, n, base);
+                    for (copy = 0; copy < D_8009C60C; copy++) {
+                        D_80109298[copy] = D_8009C50C[copy];
+                    }
+                } else {
+                    register u8 *base __asm__("$4");
+                    items = D_8009BCA0.unk86C;
+                    if (++*order > 3) {
+                        *order = 0;
+                        n = 0;
+                    }
+                    index = *order;
+                    base = (u8 *)D_800FEE30;
+                    orderMenuItems(index, items, n, base);
+                    for (copy = 0; copy < D_8009C60C; copy++) {
+                        D_80109298[copy] = D_8009C50C[copy];
+                    }
+                }
+                break;
+            }
+            case 3:
+                break;
+            case 4:
+                ctx->unk12 = 1;
+                ctx->unk16 = 0;
+                ctx->unk1E = -1;
+                ctx->pad0[1] = 0;
+                break;
+            case 5:
+                ctx->unk12 = 2;
+                ctx->unk16 = 0;
+                ctx->unk1E = -1;
+                ctx->pad0[1] = 0;
+                break;
+            case 6:
+                ctx->unk12 = 0;
+                ctx->pad0[1] = 0;
+                break;
+            case 7:
+                ctx->unk12 = 3;
+                ctx->pad0[1] = 0;
+                func_800204E0(10, 10);
+                return 2;
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+                func_80020058(10, 10);
+                return 1;
+            }
+            func_800204E0(10, 10);
+        }
+        break;
+    case 2: {
+        if (func_800EBCE0(ctx)) {
+            return 0;
+        }
+        pages = (D_8009BCA0.unk96C + 7) / 8;
+        if (D_1F8001FC & 0x400) {
+            if (ctx->pad14 > 0) {
+                ctx->pad14--;
+                ctx->unk1E -= 8;
+                func_8001FFE8(8);
+            }
+        } else if (D_1F8001FC & 0x800) {
+            if (ctx->pad14 < pages - 1) {
+                ctx->pad14++;
+                selection = ctx->unk1E + 8;
+                /* The scalar store keeps the count reload after the move. */
+                *(s16 *)((u8 *)ctx + 0x1E) = selection;
+                pageCount = D_8009BCA0.unk96C;
+                if (selection >= pageCount) {
+                    ctx->unk1E = pageCount - 1;
+                }
+                func_8001FFE8(8);
+            }
+        } else if (D_1F8001FC & 0x2000) {
+            ctx->unk1E = -1;
+            func_80020058(27, 28);
+            ctx->pad0[1] = 1;
+        } else if (D_1F8001FC & 0x4008) {
+            if (ctx->unk16 == 0) {
+                D_801102F8 = D_80109298[ctx->unk1E];
+                test = start = D_800FEBA4[D_800FDD94[D_801102F8]];
+                for (;;) {
+                    active = D_800FEC5C[test->test](test->value, test->arg1, test->arg2);
+                    if (test->next == -1) {
+                        break;
+                    }
+                    if (active) {
+                        test = start + test->next;
+                    } else {
+                        test++;
+                    }
+                }
+                if (active) {
+                    if (D_801102F8 == 7 || D_801102F8 == 14) {
+                        D_80109228 = 0;
+                        count = 0;
+                        for (i = 0; i < 9; i++) {
+                            if (D_8009C62C[i]) {
+                                D_80109238[count++] = i;
+                            }
+                        }
+                        D_8010922C = count;
+                        D_80109230 = -1;
+                        func_80020058(10, 10);
+                        ctx->pad0[2] = 0;
+                        ctx->pad0[1]++;
+                    } else {
+                        switch (func_800E7D58(D_801102F8)) {
+                        case 1:
+                            func_80031124(D_801102F8, 1);
+                            return 1;
+                        case 3:
+                            func_80031124(30, 2);
+                            return 1;
+                        case 4:
+                            func_80031124(31, 2);
+                            return 1;
+                        case 5:
+                            func_80031124(32, 2);
+                            return 1;
+                        case 2:
+                            return 1;
+                        }
+                    }
+                } else {
+                    s32 item = D_801102F8;
+                    for (list = D_80108F58; *list != -1; list++) {
+                        if (item == *list) {
+                            message = 0;
+                            goto showMessage;
+                        }
+                    }
+                    for (list = D_80108F68; *list != -1; list++) {
+                        if (item == *list) {
+                            message = 1;
+                            goto showMessage;
+                        }
+                    }
+                    for (list = D_80108F80; *list != -1; list++) {
+                        if (item == *list) {
+                            message = 2;
+                            if (D_8009C44E < 5) {
+                                message = 3;
+                            }
+                            goto showMessage;
+                        }
+                    }
+                    message = 2;
+showMessage:
+                    func_800ECF9C(0, message, 2);
+                    D_801093D4 = 0;
+                    func_80020058(10, 10);
+                    ctx->pad0[1] = 6;
+                }
+            }
+        }
+        break;
+    }
+    case 3:
+        switch (ctx->pad0[2]) {
+        case 0:
+            D_80109230 = -1;
+            ctx->pad0[2]++;
+            /* fall through */
+        case 1:
+            if (D_1F8001FC & 0x10) {
+                if (D_80109228 > 0) {
+                    D_80109228--;
+                    func_8001FFE8(8);
+                }
+            } else if (D_1F8001FC & 0x40) {
+                if (D_80109228 < D_8010922C - 1) {
+                    D_80109228++;
+                    func_8001FFE8(8);
+                }
+            } else if (D_1F8001FC & 0x2000) {
+                D_80109228 = -1;
+                func_80020058(27, 28);
+                ctx->pad0[1]--;
+            } else if (D_1F8001FC & 0x4008) {
+                count = 0;
+                mask = D_8009C62C[D_80109238[D_80109228]];
+                for (i = 0; i < 9; i++, mask >>= 1) {
+                    if (mask & 1) {
+                        D_80109258[count++] = i;
+                    }
+                }
+                D_80109234 = count;
+                D_80109230 = 0;
+                func_80020058(10, 10);
+                ctx->pad0[2]++;
+            }
+            break;
+        case 2:
+            if (D_1F8001FC & 0x10) {
+                if (D_80109230 > 0) {
+                    D_80109230--;
+                    func_8001FFE8(8);
+                }
+            } else if (D_1F8001FC & 0x40) {
+                if (D_80109230 < D_80109234 - 1) {
+                    D_80109230++;
+                    func_8001FFE8(8);
+                }
+            } else if (D_1F8001FC & 0x2000) {
+                D_80109230 = -1;
+                func_80020058(27, 28);
+                ctx->pad0[2]--;
+            } else if (D_1F8001FC & 0x4008) {
+                /* Preserve the column in a0 and the row in v0 during lookup. */
+                register s32 column __asm__("$4") = D_80109238[D_80109228];
+                register s32 row __asm__("$2") = D_80109258[D_80109230];
+                destination = D_800FECE8[column][row];
+                D_80110304 = destination[0];
+                D_80110308 = destination[1];
+                setDestination(D_80110304, D_80110308);
+                D_8009BCA8 = 1;
+                D_8009BCA9 = D_801102F8;
+                if (D_801102F8 == 14) {
+                    obj = func_80018354();
+                    if (obj) {
+                        obj->unk0 = 1;
+                        obj->unk2 = 84;
+                        obj->unk3 = 1;
+                    }
+                    func_80031124(14, 1);
+                } else {
+                    func_80031124(7, 1);
+                }
+                D_80109228 = -1;
+                func_80020058(10, 10);
+                return 1;
+            }
+            break;
+        }
+        break;
+    case 4:
+        length = &D_8009BCA0.unk96C;
+        if (func_800EBE68(ctx, *length)) {
+            return 0;
+        }
+        pages = (D_8009BCA0.unk96C + 7) / 8;
+        if (D_1F8001FC & 0x400) {
+            if (ctx->pad14 > 0) {
+                ctx->pad14--;
+                ctx->unk1E -= 8;
+                func_8001FFE8(8);
+            }
+        } else if (D_1F8001FC & 0x800) {
+            if (ctx->pad14 < pages - 1) {
+                ctx->pad14++;
+                selection = ctx->unk1E + 8;
+                /* The scalar store keeps the count reload after the move. */
+                *(s16 *)((u8 *)ctx + 0x1E) = selection;
+                pageCount = D_8009BCA0.unk96C;
+                if (selection >= pageCount) {
+                    ctx->unk1E = pageCount - 1;
+                }
+                func_8001FFE8(8);
+            }
+        } else if (D_1F8001FC & 0x2000) {
+            ctx->unk1E = -1;
+            func_80020058(27, 28);
+            ctx->pad0[1] = 1;
+        } else if (D_1F8001FC & 0x4008) {
+            func_800ECF9C(1, D_80109298[ctx->unk1E], 2);
+            D_801093D4 = 0;
+            func_80020058(10, 10);
+            ctx->pad0[1]++;
+        }
+        break;
+    case 5:
+        func_800EE650((DMenuText *)&D_801093D0, 2);
+        if (D_801093D4 == 2) {
+            ctx->pad0[1] = 4;
+        }
+        break;
+    case 6:
+        func_800EE650((DMenuText *)&D_801093D0, 2);
+        if (D_801093D4 == 2) {
+            ctx->pad0[1] = 2;
+        }
+        break;
+    }
+    return 0;
+}
+
+/* Separate symbols preserve independent stores into the menu text object. */
 extern u8 D_801093D2; /* obj.unk2 */
 extern u8 D_801093DA; /* obj.unkA */
 extern u8 D_801093DC; /* obj.unkC */
@@ -1374,21 +2303,6 @@ void *func_800ECF9C(s32 group, s32 message, s32 bank) {
     }
     return NULL;
 }
-
-typedef union {
-    Obj obj;
-    struct {
-        u8 pad[0x94];
-        s16 *commands;
-        u8 pad98[0xB4 - 0x98];
-        u16 delay, unkB6, unkB8;
-        s16 dx, dy;
-        u16 x, y, width, height, unkC6, color, list, unkCC, cursorX, cursorY;
-    } text;
-} DMenuText;
-
-extern u8 D_801093D4; /* obj.unk4 */
-void func_800EE650(DMenuText *o, s32 bank);
 
 static inline void previousProgressPage(D3Ctx *ctx) {
     if (ctx->pad14 > 0) {
@@ -1994,7 +2908,6 @@ draw:
 }
 
 extern s32 D_801102FC, D_80110300;
-s32 func_800EC284(D3Ctx *ctx);
 s32 func_800EDAC4(D3Ctx *ctx);
 
 /* Initialize the menu, repeat held directions and dispatch the selected mode. */
