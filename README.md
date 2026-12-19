@@ -5,13 +5,13 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 ## Decompilation progress
 
 <!-- STATUS-BEGIN -->
-![Code matched](https://img.shields.io/badge/code-70.78%25-blue) ![Functions matched](https://img.shields.io/badge/functions-2596%2F3055-blue)
+![Code matched](https://img.shields.io/badge/code-71.28%25-blue) ![Functions matched](https://img.shields.io/badge/functions-2607%2F3055-blue)
 
 | Scope | Matched code | Bytes matched | Functions matched |
 |---|---|---:|---:|
-| **Overall** | `██████████████░░░░░░` 70.78% | 1,124,676 / 1,589,036 | 2,596 / 3,055 |
-| **Main executable** | `██████████████░░░░░░` 70.73% | 199,852 / 282,564 | 650 / 737 |
-| **Overlays** | `██████████████░░░░░░` 70.79% | 924,824 / 1,306,472 | 1,946 / 2,318 |
+| **Overall** | `██████████████░░░░░░` 71.28% | 1,132,612 / 1,589,036 | 2,607 / 3,055 |
+| **Main executable** | `██████████████░░░░░░` 71.35% | 201,620 / 282,564 | 654 / 737 |
+| **Overlays** | `██████████████░░░░░░` 71.26% | 930,992 / 1,306,472 | 1,953 / 2,318 |
 
 Progress measures matched game-code bytes. PsyQ 3.7 library code (~112 KB from 0x8005B38C) is excluded, and shared area-overlay code counts once.
 
@@ -22,7 +22,7 @@ All 25 configured overlay images rebuild byte-identically.
 | File | Matched code | Functions | Bytes left |
 |---|---|---:|---:|
 | `src/main_80045D0C.c` | `█████████████░░░░░░░` 65.41% | 110 / 126 | 25,104 |
-| `src/main_80022C08.c` | `██████░░░░░░░░░░░░░░` 29.66% | 63 / 97 | 25,028 |
+| `src/main_80022C08.c` | `███████░░░░░░░░░░░░░` 34.63% | 67 / 97 | 23,260 |
 | `src/main_8001A774.c` | `██████████░░░░░░░░░░` 48.19% | 101 / 120 | 17,584 |
 | `src/main_8003473C.c` | `███████████████████░` 96.16% | 46 / 48 | 1,112 |
 | `src/main_8004117C.c` | `██████████░░░░░░░░░░` 50.17% | 38 / 51 | 9,640 |
@@ -52,7 +52,7 @@ All 25 configured overlay images rebuild byte-identically.
 | `x06_sprite` | `██████████████░░░░░░` 71.69% | 30 / 35 | 8,012 |
 | `x04_8011DCE0` | `████████████████████` 100.00% | 52 / 52 | 0 |
 | `x01_80121748` | `████████░░░░░░░░░░░░` 37.80% | 40 / 55 | 16,260 |
-| `x01_8012F908` | `█████░░░░░░░░░░░░░░░` 25.59% | 20 / 36 | 19,332 |
+| `x01_8012F908` | `█████████░░░░░░░░░░░` 42.56% | 26 / 36 | 14,924 |
 | `x14_event` | `█████████████░░░░░░░` 63.97% | 39 / 49 | 9,044 |
 | `dspsub3` | `█████████████░░░░░░░` 66.55% | 26 / 28 | 7,568 |
 | `x09_motion` | `██████████████████░░` 92.38% | 31 / 32 | 1,684 |
@@ -113,7 +113,7 @@ All 25 configured overlay images rebuild byte-identically.
 | `x16_event` | `████████████████████` 100.00% | 19 / 19 | 0 |
 | `x10_8012CC04` | `████████████████████` 100.00% | 24 / 24 | 0 |
 | `x00_80118944` | `████████████████████` 100.00% | 10 / 10 | 0 |
-| `info2_800F4FE0` | `██████████████░░░░░░` 68.93% | 8 / 9 | 1,760 |
+| `info2_800F4FE0` | `████████████████████` 100.00% | 9 / 9 | 0 |
 | `x09_sprite` | `████████████████████` 100.00% | 11 / 11 | 0 |
 | `x16` | `████████████████████` 100.00% | 18 / 18 | 0 |
 | `x10_801231EC` | `████████████████████` 100.00% | 7 / 7 | 0 |

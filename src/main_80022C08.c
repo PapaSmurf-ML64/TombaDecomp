@@ -146,7 +146,47 @@ void func_800230BC(Obj *obj, s16 margin) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80023168);
+/* Approximate an angle in 256 units per turn using the smaller component ratio. */
+s32 func_80023168(s32 dx, s32 dy) {
+    s32 angle;
+
+    if (dx == 0) {
+        return dy < 0 ? 64 : 192;
+    }
+    if (dy == 0) {
+        return dx > 0 ? 0 : 128;
+    }
+    if (dx > 0) {
+        if (dy <= 0) {
+            if (dy + dx > 0) {
+                angle = ((dy << 16) / dx) >> 11;
+                return -angle;
+            }
+            angle = ((dx << 16) / dy) >> 11;
+            return 64 + angle;
+        }
+        if (dy - dx <= 0) {
+            angle = ((dy << 16) / dx) >> 11;
+            if (angle == 0) {
+                return 0;
+            }
+            return 256 - angle;
+        }
+        angle = ((dx << 16) / dy) >> 11;
+        return 192 + angle;
+    }
+    if (dy <= 0) {
+        if (dy - dx <= 0) {
+            angle = ((dx << 16) / dy) >> 11;
+            return 64 + angle;
+        }
+    } else if (dy + dx > 0) {
+        angle = ((dx << 16) / dy) >> 11;
+        return 192 + angle;
+    }
+    angle = ((dy << 16) / dx) >> 11;
+    return 128 - angle;
+}
 
 /* Returns func_80023168(dx,dy) for two packed points, or 0 if they are equal (probably an angle). */
 s32 func_8002331C(SVec2 a, SVec2 b)
@@ -875,7 +915,38 @@ void func_80029734(s32 i, u8 v)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80029788);
+extern u8 D_8007C2B8[][2];
+extern u16 D_8009C60E;
+
+/* Add to an existing item or prepend a new item, returning its quantity. */
+s32 func_80029788(s32 id, s32 amount, s32 mode) {
+    s32 i;
+
+    for (i = 0; D_8007C2B8[i][0] != 255; i++) {
+        if (D_8007C2B8[i][0] == id && D_8007C2B8[i][1] <= D_8009C40C[id]) {
+            return D_8009C40C[id];
+        }
+    }
+    if (mode) {
+        func_80031124(id, 0);
+    }
+    for (i = 0; i < D_8009C60C; i++) {
+        if (D_8009C50C[i] == id) {
+            D_8009C40C[id] += amount;
+            func_8001FFE8(10);
+            return D_8009C40C[id];
+        }
+    }
+    for (i = D_8009C60C - 1; i >= 0; i--) {
+        D_8009C50C[i + 1] = D_8009C50C[i];
+    }
+    D_8009C50C[0] = id;
+    D_8009C40C[id] = amount;
+    D_8009C60C++;
+    func_8001FFE8(10);
+    D_8009C60E |= 0x8000;
+    return D_8009C40C[id];
+}
 
 
 /* Return the remaining quantity, or -1 if the item was absent. */
@@ -1085,9 +1156,132 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002A480);
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002A798);
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002A9FC);
+/* Accelerate toward the target X, clamping the position and marking the side reached. */
+void func_8002A9FC(Obj *obj) {
+    s32 delta = D_1F80018C - *(s32 *)obj->unk34;
+    u8 left = delta < 0;
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002ABC0);
+    if (delta > 0x20000) {
+        if (delta < obj->y.w) {
+            if (delta < 0x40000) {
+                obj->y.w = delta;
+            } else {
+                obj->y.w = 0x40000;
+            }
+        } else {
+            if (obj->y.w < 0) {
+                obj->y.w = 0;
+            }
+            obj->y.w += 0x2000;
+        }
+        *(s32 *)obj->unk34 += obj->y.w;
+        if (((Fix32 *)obj->unk34)->h.i > (s16)obj->unk2E) {
+            *(s32 *)obj->unk34 = (s16)obj->unk2E << 16;
+            obj->y.w = 0;
+            *(u16 *)&obj->unk44 |= 1;
+        }
+    } else if (delta < -0x20000) {
+        if (delta > obj->y.w) {
+            if (delta > -0x40000) {
+                obj->y.w = delta;
+            } else {
+                obj->y.w = -0x40000;
+            }
+        } else {
+            if (obj->y.w > 0) {
+                obj->y.w = 0;
+            }
+            obj->y.w -= 0x2000;
+        }
+        *(s32 *)obj->unk34 += obj->y.w;
+        if (((Fix32 *)obj->unk34)->h.i < (s16)obj->unk2C) {
+            *(s32 *)obj->unk34 = (s16)obj->unk2C << 16;
+            obj->y.w = 0;
+            *(u16 *)&obj->unk44 |= 2;
+        }
+    } else {
+        obj->y.w = delta;
+        *(s32 *)obj->unk34 += delta;
+        if (left && ((Fix32 *)obj->unk34)->h.i < (s16)obj->unk2C) {
+            *(s32 *)obj->unk34 = (s16)obj->unk2C << 16;
+            obj->y.w = 0;
+            *(u16 *)&obj->unk44 |= 2;
+        }
+        if (((Fix32 *)obj->unk34)->h.i > (s16)obj->unk2E) {
+            *(s32 *)obj->unk34 = (s16)obj->unk2E << 16;
+            obj->y.w = 0;
+            *(u16 *)&obj->unk44 |= 1;
+        }
+    }
+}
+
+/* Approach the target Y and mark contact with either vertical limit. */
+void func_8002ABC0(Obj *obj) {
+    s32 *y = &D_1F8000F0;
+    s32 delta = D_1F800190 - *y;
+
+    if (delta >= 0) {
+        if (delta > 0x10000) {
+            if (delta < obj->z.w) {
+                if (delta < 0x40000) {
+                    obj->z.w = delta;
+                } else {
+                    obj->z.w = 0x40000;
+                }
+            } else {
+                if (obj->z.w < 0) {
+                    obj->z.w = 0;
+                }
+                obj->z.w += 0x8000;
+            }
+            {
+                s32 *current = &D_1F8000F0;
+
+                *current += obj->z.w;
+            }
+            if (D_1F8000F2 > ((s16 *)&obj->unk30)[1]) {
+                D_1F8000F0 = ((s16 *)&obj->unk30)[1] << 16;
+                obj->z.w = 0;
+                *(u16 *)&obj->unk44 |= 8;
+            }
+        } else {
+            *y = D_1F800190;
+            if (D_1F8000F2 > ((s16 *)&obj->unk30)[1]) {
+                D_1F8000F0 = ((s16 *)&obj->unk30)[1] << 16;
+                obj->z.w = 0;
+                *(u16 *)&obj->unk44 |= 8;
+            }
+        }
+    } else {
+        if (delta < -0x40000) {
+            if (delta > obj->z.w) {
+                /* The outer test already excludes the first branch of this clamp. */
+                if (delta > -0x40000) {
+                    obj->z.w = delta;
+                } else {
+                    obj->z.w = -0x40000;
+                }
+            } else {
+                if (obj->z.w > 0) {
+                    obj->z.w = 0;
+                }
+                obj->z.w -= 0x4000;
+            }
+        } else {
+            obj->z.w = delta;
+        }
+        {
+            s32 *current = &D_1F8000F0;
+
+            *current += obj->z.w;
+        }
+        if (D_1F8000F2 < ((s16 *)&obj->unk30)[0]) {
+            D_1F8000F0 = ((s16 *)&obj->unk30)[0] << 16;
+            obj->z.w = 0;
+            *(u16 *)&obj->unk44 |= 4;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002AD74);
 
