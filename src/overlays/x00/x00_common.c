@@ -957,7 +957,6 @@ void func_800F60E0(Obj *o) {
     D_8009E454->unk69 = 0;
 }
 
-s16 func_80121FF4(void);
 s16 func_8011BD20(void);
 
 /* Probably: record the grabbed/target object (D_8009E454) position and test per-type whether it can be held; returns 1 if so. */
@@ -973,7 +972,7 @@ s16 func_800F6188(Obj *o) {
         o->unkBA = e->unk34 - e->y.h.i;
         break;
     case 0x14:
-        r = func_80121FF4();
+        r = func_80121FF4(o);
         break;
     case 0x34:
         r = func_8011BD20();
