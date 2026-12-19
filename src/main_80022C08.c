@@ -1103,11 +1103,146 @@ s32 func_8002B0D4(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002B110);
+/* Approach a vertical displacement of -80 without passing the lower bound. */
+void func_8002B110(u8 *obj) {
+    /* Keep the common result in v0 before adjusting delta. */
+    register s16 initial __asm__("v0");
+    s16 delta;
+    s16 position;
+    s16 *offset;
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002B278);
+    if (D_800A5436 == 3) {
+        s16 y = D_1F8000F2 - 20;
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002B3E8);
+        initial = y - D_800A5398.unk34;
+    } else {
+        initial = D_1F8000F2 - D_1F80016E;
+    }
+    delta = initial;
+    offset = &D_1F8000E6;
+    position = delta + *offset;
+    if (position != -80) {
+        if (position > -80) {
+            if (position >= -51) {
+                D_1F8000F2 -= 2;
+                if (D_1F8000F2 < *(s16 *)(obj + 0x30)) {
+                    D_1F8000F2 = *(s16 *)(obj + 0x30);
+                } else {
+                    delta -= 2;
+                }
+            } else {
+                *offset -= 2;
+            }
+            {
+                s32 adjusted = delta;
+                s16 *current = &D_1F8000E6;
+
+                if (adjusted + *current < -80) {
+                    *current = -80 - delta;
+                }
+            }
+        } else {
+            *offset += 2;
+            if (delta + *offset > -80) {
+                *offset = -80 - delta;
+            }
+        }
+    }
+    if (D_1F8000F2 + D_1F8000E6 < *(s16 *)(obj + 0x30)) {
+        D_1F8000E6 = *(s16 *)(obj + 0x30) - D_1F8000F2;
+    }
+}
+
+/* Approach a vertical displacement of 58 without passing the upper bound. */
+void func_8002B278(u8 *obj) {
+    /* Keep the common result in v0 before adjusting delta. */
+    register s16 initial __asm__("v0");
+    s16 delta;
+    s16 position;
+    s16 *offset;
+
+    if (D_800A5436 == 3) {
+        s16 y = D_1F8000F2 - 20;
+
+        initial = y - D_800A5398.unk34;
+    } else {
+        initial = D_1F8000F2 - D_1F80016E;
+    }
+    delta = initial;
+    offset = &D_1F8000E6;
+    position = delta + *offset;
+    if (position != 58) {
+        if (position < 58) {
+            if (position < -6) {
+                D_1F8000F2 += 2;
+                if (D_1F8000F2 > *(s16 *)(obj + 0x32)) {
+                    D_1F8000F2 = *(s16 *)(obj + 0x32);
+                } else {
+                    delta += 2;
+                }
+            } else {
+                *offset += 2;
+            }
+            {
+                s32 adjusted = delta;
+                s16 *current = &D_1F8000E6;
+
+                if (adjusted + *current > 58) {
+                    *current = 58 - delta;
+                }
+            }
+        } else {
+            *offset -= 2;
+            if (delta + *offset < 58) {
+                *offset = 58 - delta;
+            }
+        }
+    }
+    if (D_1F8000F2 + D_1F8000E6 > *(s16 *)(obj + 0x32)) {
+        D_1F8000E6 = *(s16 *)(obj + 0x32) - D_1F8000F2;
+    }
+}
+
+/* Reduce the vertical offset by two toward zero without overshoot. */
+static inline void decayVerticalOffset(void) {
+    s16 v = D_1F8000E6;
+
+    if (!v) {
+        return;
+    }
+    if (v > 0) {
+        D_1F8000E6 = v - 2;
+        if (D_1F8000E6 < 0) {
+            D_1F8000E6 = 0;
+        }
+    } else {
+        D_1F8000E6 = v + 2;
+        if (D_1F8000E6 > 0) {
+            D_1F8000E6 = 0;
+        }
+    }
+}
+
+/* Follow vertical input when allowed or relax the offset toward zero. */
+void func_8002B3E8(u8 *obj, s32 force) {
+    if (D_800A5434) {
+        decayVerticalOffset();
+    } else if (D_8009C9D8[0] & 0x10) {
+        if (force || *(s32 *)(obj + 0x20) <= -0xA00) {
+            func_8002B110(obj);
+        } else {
+            decayVerticalOffset();
+        }
+    } else if (D_8009C9D8[0] & 0x40) {
+        if (force || *(s32 *)(obj + 0x20) >= 0xA00) {
+            func_8002B278(obj);
+        } else {
+            decayVerticalOffset();
+        }
+    } else {
+        decayVerticalOffset();
+    }
+}
 
 /* Decay +0x20 and D_1F8000E6 toward zero (inlined func_8002B0D4 + func_8002B06C); returns 1 and clears flags when both were already zero. */
 s32 func_8002B5A4(u8 *a)
