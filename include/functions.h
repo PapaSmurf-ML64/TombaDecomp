@@ -137,6 +137,7 @@ void func_8011023C(Obj *);
 void func_80110DA0(s32, s32, s32);
 void func_8010D678(Obj *obj, s16 mode);
 void func_8011B07C(Obj *obj);
+void func_8011781C(void); /* x14 */
 s16 func_80121FF4(Obj *);
 void func_8003B26C(s32);
 void func_8004BDE4(void *);
