@@ -8,7 +8,9 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 
 | Function | What it does |
 |---|---|
+| `func_8011D320` | Separate the object from the rotating segment and record the side or offset of contact. |
 | `func_8011DC04` | Process the current angle and also its perpendicular for subtypes one and two. |
+| `func_8011DCB0` | Check the projected point against the rotating segment and save attachment offsets for states 8 and 9. |
 | `func_80129F68` | Dispatch four object variants, handle contact and restore the spawn after a delay. |
 | `func_80128AF8` | Jump in place and choose a new delay or return to walking after landing. |
 | `func_8012929C` | Choose a high or low jump after landing and check the target range after a low jump. |

@@ -272,9 +272,301 @@ void func_8011D2AC(Obj *obj, Obj *other) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011B1CC", func_8011D320);
+/* Separate the object from a rotating segment and record contact. */
+s32 func_8011D320(Obj *obj, Obj *segment, u8 mode, s32 angle) {
+    /* Keep the segment in s0 so GCC does not swap the two object pointers. */
+    register Obj *other __asm__("$16") = segment;
+    /* Widen the offsets into v1 for the projection multiplies. */
+    s16 dx, dy;
+    register s32 delta __asm__("$3");
+    s16 rx, ry;
+    u32 vx;
+    s16 vy, ax, ay, distance, x, y;
+    s16 axis;
+    s16 otherX;
+    s16 step, gap;
+    /* Keep the unsigned base in v0 and the endpoint in a2. Otherwise
+       GCC reloads the base into the endpoint register. */
+    register u32 edge __asm__("$6");
+    register u32 base __asm__("$2");
+    s16 current;
+    /* A local keeps the padding grouped with the projected height. */
+    s32 pad;
 
-void func_8011D320(Obj *, Obj *, s32, s32);
+    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 45) > 90) {
+        return 0;
+    }
+    rx = obj->unk40->h.i - other->unk40->h.i;
+    ay = other->unk6C;
+    ax = ay + rx;
+    dx = rx;
+    if ((u16)ax > other->unk6E) {
+        return 0;
+    }
+    ry = obj->y.h.i - other->y.h.i;
+    ay += ry;
+    dy = ry;
+    if ((u16)ay > other->unk6E) {
+        return 0;
+    }
+
+    /* Only modes zero through two supply the segment vector. */
+    switch (mode) {
+    case 1:
+    case 2:
+        ax = ry < 0 ? 3072 : 0;
+        if (rx > 0) {
+            if (ax == 0) {
+                ax = 1024;
+            } else {
+                ax -= 1024;
+            }
+        }
+        if ((u32)(((u16)(angle - ax) & 4095) - 1280) > 2304) {
+            return 1;
+        }
+        /* fall through */
+    case 0:
+        vx = (u32)(rcos(angle) * other->unk6C) >> 12;
+        vy = (rsin(angle) * other->unk6C) >> 12;
+        break;
+    }
+
+    ax = vx;
+    ay = vy;
+    if (ax < 0) {
+        ax = -ax;
+    }
+    if (ay < 0) {
+        ay = -ay;
+    }
+    axis = ax < ay;
+    if (!ax) {
+        axis = 3;
+    } else if (!ay) {
+        axis = 2;
+    }
+    switch (axis) {
+    case 0:
+        if (dx < 0) {
+            distance = -dx;
+        } else {
+            distance = dx;
+        }
+        if (distance > ax) {
+            return 2;
+        }
+        delta = dx;
+        y = delta * vy / (s16)vx;
+        break;
+    case 1:
+        if (dy < 0) {
+            distance = -dy;
+        } else {
+            distance = dy;
+        }
+        if (distance > ay) {
+            return 2;
+        }
+        delta = dy;
+        x = delta * (s16)vx / -vy;
+        break;
+    case 2:
+        y = 0;
+        break;
+    case 3:
+        x = 0;
+        break;
+    }
+    if (!(axis & 1)) {
+        ay = other->y.h.i;
+        if (obj->y.h.i < ay - y) {
+            pad = 4;
+            if (ay - (y + pad) > obj->y.h.i + obj->unk70) {
+                return 3;
+            }
+            if (D_8009C62B & 0x40) {
+                if (D_1F8001D2) {
+                    if (dx > 0) {
+                        obj->unk40->h.i = other->unk40->h.i + vx;
+                    } else if (other->unk3 == 3) {
+                        obj->unk40->h.i = other->unk40->h.i + vx;
+                    } else {
+                        obj->unk40->h.i = other->unk40->h.i - vx;
+                    }
+                    return 3;
+                }
+                obj->y.h.i = ay - (y + pad) - obj->unk70;
+                obj->y.h.frac = 0;
+                obj->unk69 = 1;
+                obj->unk7E = 0;
+                if (obj->unk9E) {
+                    return 3;
+                }
+                other->unk7C = dx;
+                other->unk69 = 1;
+                if ((angle > 1024 && angle <= 2048) || angle > 3072) {
+                    step = ((~angle + 1) & 1023U) >> 6;
+                    if (step > 8) {
+                        step = 8;
+                    }
+                    obj->unkB0 = step;
+                } else {
+                    step = (angle & 1023U) >> 6;
+                    if (step > 8) {
+                        step = 8;
+                    }
+                    step = -step;
+                    obj->unkB0 = step;
+                }
+            } else {
+                obj->y.h.i = ay - (y + pad) - obj->unk70;
+                obj->y.h.frac = 0;
+                other->unk69 = 1;
+                if (dx > 0) {
+                    other->unk9D = 0;
+                } else {
+                    other->unk9D = 1;
+                }
+            }
+        } else {
+            if (obj->unk4 == 1 && obj->unk5 < 2 && (D_8009C62B & 0x40)) {
+                if (dy < 0) {
+                    distance = -dy;
+                } else {
+                    distance = dy;
+                }
+                if (distance < 8) {
+                    pad = 4;
+                    if (other->y.h.i - (y - pad) < obj->y.h.i - (obj->unk72 - obj->unk70)) {
+                        return 3;
+                    }
+                    other->unk69 = 1;
+                    other->unk7C = dx;
+                    obj->y.h.i = other->y.h.i - (y - pad) + (obj->unk72 - obj->unk70);
+                    if (dx < 0) {
+                        obj->unk40->h.i -= y;
+                    } else {
+                        obj->unk40->h.i += y;
+                    }
+                    return 3;
+                }
+            }
+            pad = 4;
+            if (other->y.h.i - (y - pad) < obj->y.h.i - (obj->unk72 - obj->unk70)) {
+                return 3;
+            }
+            if (D_8009C62B & 0x40) {
+                if (D_1F8001D2) {
+                    gap = obj->y.h.i - (other->y.h.i - (y - pad) + (obj->unk72 - obj->unk70));
+                    if (dx > 0) {
+                        base = *(u16 *)&other->unk40->h.i;
+                        edge = base + vx;
+                        current = obj->unk40->h.i;
+                        ay = edge - current + 2;
+                        if ((u16)ay >= 8) {
+                            obj->unk40->h.i = current + gap;
+                        } else {
+                            obj->unk40->h.i = edge;
+                        }
+                    } else {
+                        base = *(u16 *)&other->unk40->h.i;
+                        edge = base - vx;
+                        current = obj->unk40->h.i;
+                        ay = current - edge + 2;
+                        if ((u16)ay >= 8) {
+                            obj->unk40->h.i = current - gap;
+                        } else {
+                            obj->unk40->h.i = edge;
+                        }
+                    }
+                    return 3;
+                }
+                obj->y.h.i = other->y.h.i - (y - pad) + (obj->unk72 - obj->unk70);
+                other->unk7C = dx;
+                other->unk69 = 1;
+                if (obj->unk7E < 0) {
+                    obj->unk7E = 0;
+                }
+            } else {
+                obj->y.h.i = other->y.h.i - (y - pad) + (obj->unk72 - obj->unk70);
+                other->unk69 = 1;
+                if (dx < 0) {
+                    other->unk9D = 0;
+                } else {
+                    other->unk9D = 1;
+                }
+            }
+        }
+    } else {
+        y = 16;
+        if (obj->unk69) {
+            if (dx < 0) {
+                distance = -dx;
+            } else {
+                distance = dx;
+            }
+            if (distance < 10) {
+                y = 4;
+            }
+        }
+        otherX = other->unk40->h.i;
+        if (otherX + x < obj->unk40->h.i) {
+            if (otherX + y + x < obj->unk40->h.i - (obj->unk6E - obj->unk6C)) {
+                return 3;
+            }
+            if (D_8009C62B & 0x40) {
+                other->unk7C = dx;
+                other->unk69 = 1;
+                obj->unk40->h.i = x + (other->unk40->h.i + y) + (obj->unk6E - obj->unk6C);
+                if (obj->unk7E > 0x300) {
+                    obj->unk7E = 0x300;
+                }
+            } else {
+                obj->unk40->h.i = x + (otherX + y) + (obj->unk6E - obj->unk6C);
+                other->unk69 = 1;
+                if ((u16)angle > 2048) {
+                    if (dy < 0) {
+                        other->unk9D = 1;
+                    } else {
+                        other->unk9D = 0;
+                    }
+                } else if (dy > 0) {
+                    other->unk9D = 0;
+                } else {
+                    other->unk9D = 1;
+                }
+            }
+        } else {
+            if (otherX - y + x > obj->unk40->h.i + obj->unk6C) {
+                return 3;
+            }
+            if (D_8009C62B & 0x40) {
+                obj->unk40->h.i = x + (otherX - y) - obj->unk6C;
+                other->unk7C = dx;
+                other->unk69 = 1;
+                if (obj->unk7E > 0x300) {
+                    obj->unk7E = 0x300;
+                }
+            } else {
+                obj->unk40->h.i = x + (otherX - y) - obj->unk6C;
+                other->unk69 = 1;
+                if ((u16)angle > 2048) {
+                    if (dy > 0) {
+                        other->unk9D = 1;
+                    } else {
+                        other->unk9D = 0;
+                    }
+                } else if (dy < 0) {
+                    other->unk9D = 0;
+                } else {
+                    other->unk9D = 1;
+                }
+            }
+        }
+    }
+    /* The caller ignores the return value on contact. */
+}
 
 /* Process the current angle and also its perpendicular for subtypes one and two. */
 void func_8011DC04(Obj *first, Obj *second) {
@@ -292,9 +584,227 @@ void func_8011DC04(Obj *first, Obj *second) {
     func_8011D320(first, second, 2, second->unk30);
 }
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011B1CC", func_8011DCB0);
+/* Test contact with the rotating segment and save the attachment offsets. */
+s32 func_8011DCB0(Obj *obj, Obj *other, u8 mode, s32 angle) {
+    /* Preserve the offsets in s3 and s6 across the trig calls. Widen them
+       into v1 for multiplication so GCC keeps the original offsets. */
+    register s16 dx __asm__("$19"), dy __asm__("$22");
+    register s32 delta __asm__("$3");
+    /* Keep the quotient in v0 before saving the point in s7. Reuse v0
+       for the final offset so the adjustment leaves the point intact. */
+    register s32 x __asm__("$2");
+    register s16 offset __asm__("$2");
+    register s16 point __asm__("$23");
+    s16 rx, ry, ay;
+    s16 vx, vy, ax, distance, y;
+    s16 axis;
 
-s32 func_8011DCB0(Obj *first, Obj *second, s32 mode, s32 angle);
+    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 45) > 90) {
+        return 0;
+    }
+    rx = *(s16 *)&obj->padE4[4] - other->unk40->h.i;
+    ay = other->unk6C;
+    ax = ay + rx;
+    dx = rx;
+    if ((u16)ax > other->unk6E) {
+        return 0;
+    }
+    ry = *(s16 *)&obj->padE4[6] - other->y.h.i;
+    ay += ry;
+    dy = ry;
+    if ((u16)ay > other->unk6E) {
+        return 0;
+    }
+
+    /* Only modes zero through two supply the segment vector. */
+    switch (mode) {
+    case 1:
+    case 2:
+        ax = ry < 0 ? 3072 : 0;
+        if (rx > 0) {
+            if (ax == 0) {
+                ax = 1024;
+            } else {
+                ax -= 1024;
+            }
+        }
+        if ((u32)(((u16)(angle - ax) & 4095) - 1280) > 2304) {
+            return 0;
+        }
+        /* fall through */
+    case 0:
+        vx = (rcos(angle) * other->unk6C) >> 12;
+        vy = (rsin(angle) * other->unk6C) >> 12;
+        break;
+    }
+
+    ax = vx;
+    ay = vy;
+    if (ax < 0) {
+        ax = -ax;
+    }
+    if (ay < 0) {
+        ay = -ay;
+    }
+    axis = ax < ay;
+    if (!ax) {
+        axis = 3;
+    } else if (!ay) {
+        axis = 2;
+    }
+    switch (axis) {
+    case 0:
+        if (dx < 0) {
+            distance = -dx;
+        } else {
+            distance = dx;
+        }
+        if (distance > ax) {
+            return 2;
+        }
+        delta = dx;
+        y = delta * vy / vx;
+        break;
+    case 1:
+        if (dy < 0) {
+            distance = -dy;
+        } else {
+            distance = dy;
+        }
+        if (distance > ay) {
+            return 2;
+        }
+        delta = dy;
+        x = delta * vx / -vy;
+        point = x;
+        break;
+    case 2:
+        if (dx < 0) {
+            distance = -dx;
+        } else {
+            distance = dx;
+        }
+        if (distance > ax) {
+            return 2;
+        }
+        y = 0;
+        break;
+    case 3:
+        if (dy < 0) {
+            distance = -dy;
+        } else {
+            distance = dy;
+        }
+        if (distance > ay) {
+            return 2;
+        }
+        point = 0;
+        break;
+    }
+    if (!(axis & 1)) {
+        ay = *(s16 *)&obj->padE4[6] - (other->y.h.i - y) + 4;
+        if ((u16)ay > 8) {
+            return 0;
+        }
+        distance = ax - distance;
+        if ((u16)distance > 28) {
+            return 0;
+        }
+        switch (mode) {
+        case 0:
+            if (dx < 0) {
+                if (obj->unk2E & 1) {
+                    return 0;
+                }
+            } else if (!(obj->unk2E & 1)) {
+                return 0;
+            }
+            break;
+        case 1:
+        case 2:
+            if (vx < 0) {
+                if (obj->unk2E & 1) {
+                    return 0;
+                }
+            } else if (!(obj->unk2E & 1)) {
+                return 0;
+            }
+            break;
+        }
+        obj->unk9E = 9;
+        if (!mode && dx <= 0) {
+            obj->unkB8 = -vx;
+        } else {
+            obj->unkB8 = vx;
+        }
+        obj->unkBA = -y + 16;
+        obj->unk7E = 0;
+        other->unk7C = dx;
+        other->unk69 = 1;
+        other->unk7A = mode;
+        D_1F80019E = 0;
+        D_1F8003C0 = other;
+        return 1;
+    }
+    ax = (obj->unk2E & 1) ? 8 : -8;
+    if (obj->unk40->h.i + ax > other->unk40->h.i + point) {
+        if (obj->unk9E == 8) {
+            ax = *(s16 *)&obj->padE4[4] - (other->unk40->h.i + point) + 19;
+            if ((u16)ax >= 36) {
+                return 0;
+            }
+            distance = ay - distance;
+            if ((u16)distance < 8) {
+                return 0;
+            }
+        } else {
+            ax = *(s16 *)&obj->padE4[4] - (other->unk40->h.i + point) + 11;
+            if ((u16)ax >= 20) {
+                return 0;
+            }
+            distance = ay - distance;
+            if ((u16)distance < 16) {
+                return 0;
+            }
+        }
+        offset = point + 8;
+    } else {
+        if (obj->unk9E == 8) {
+            ax = *(s16 *)&obj->padE4[4] - (other->unk40->h.i + point) + 16;
+            if ((u16)ax >= 36) {
+                return 0;
+            }
+        } else {
+            ax = *(s16 *)&obj->padE4[4] - (other->unk40->h.i + point) + 8;
+            if ((u16)ax >= 20) {
+                return 0;
+            }
+        }
+        distance = ay - distance;
+        if ((u16)distance < 8) {
+            return 0;
+        }
+        offset = point - 8;
+    }
+    /* Keep the vertical offset store ahead of the horizontal one. */
+    do {
+        obj->unkBA = dy;
+    } while (0);
+    obj->unkB8 = offset;
+    other->unk69 = 1;
+    if (dx > 0) {
+        dx += 10;
+    } else if (dx < 0) {
+        dx -= 10;
+    }
+    other->unk7C = dx;
+    other->unk7A = mode;
+    obj->unk7E = 0;
+    obj->unk9E = 8;
+    D_1F80019E = 0;
+    D_1F8003C0 = other;
+    return 1;
+}
 
 /* Gate the subtype check on progress and retry at a quarter turn if needed. */
 s32 func_8011E2B8(Obj *first, Obj *second) {
