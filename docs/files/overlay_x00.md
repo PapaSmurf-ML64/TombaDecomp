@@ -17,6 +17,9 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 | `func_80124054` | Select the contact check by variant and notify the affected objects. |
 | `func_8012D220` | Initialize the sprite and dispatch motion, animation and removal. |
 | `func_80126928` | Probe along the current incline and return a distinct limit result for subtype nine. |
+| `func_801271F4` | Jump, optionally spawn a landing effect and restore the saved action after a delay. |
+| `func_8012B60C` | Wait in camera range after landing and select a timed animation sequence by depth. |
+| `func_8012CD40` | Choose a delay, a short walk around the saved X coordinate or a jump. |
 | `func_801266C4` | Advance the animation and mirror the frame's horizontal offset according to the facing flag. |
 | `func_8012FEF4` | Patrol, check for the player and return to the starting position while snapping to nearby depth lanes. |
 | `func_80130B28` | Repeat animation thirteen and use player distance and random rolls to choose the next action. |

@@ -1963,7 +1963,95 @@ s32 func_80126A64(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_80126B64);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_801271F4);
+typedef struct {
+    u16 unk0, unk2;
+    u8 pad4[6];
+    u8 action, step;
+    s16 rotation, unkE;
+} X00Jump;
+
+extern u8 D_800771FC[];
+extern Frame8 *D_801394A8[];
+
+/* Jump, spawn a landing effect and restore the saved state after a delay. */
+void func_801271F4(Obj *obj) {
+    X00Jump *saved = (X00Jump *)&obj->unkB4;
+    Obj *effect;
+
+    switch (obj->unk7) {
+    case 0:
+        obj->unk9D = 0;
+        obj->unk7++;
+        /* fall through */
+    case 1:
+        saved->rotation = obj->unk8C;
+        saved->unkE = 0;
+        obj->unk28 = D_800771FC;
+        obj->unk82 = -640;
+        obj->unk9C = 1;
+        obj->unk69 = 0;
+        obj->unk7++;
+        *(u16 *)&obj->unkAC = 22;
+        obj->unk24 = D_801394A8[22];
+        x00_SetBounds(obj);
+        break;
+    case 2:
+        func_80022684(obj);
+        func_80126558(obj);
+        obj->unk82 += 32;
+        obj->y.w += obj->unk82 * 256;
+        if (obj->unk82 > 0) {
+            obj->unk9C = 2;
+        }
+        obj->unk69 = 0;
+        obj->unk20 = 0;
+        obj->unk7++;
+        break;
+    case 3:
+        if (obj->unk82 < 1024) {
+            func_80022684(obj);
+        }
+        func_80126558(obj);
+        obj->unk82 += 32;
+        if (obj->unk82 > 1280) {
+            obj->unk82 = 1280;
+        }
+        obj->y.w += obj->unk82 * 256;
+        if (func_80126810(obj)) {
+            if (!(obj->unk69 & 8)) {
+                effect = func_800183E4();
+                if (effect) {
+                    effect->unk0 = 1;
+                    effect->unk2 = 0x10;
+                    effect->unk3 = 1;
+                    effect->x.h.i = obj->x.h.i;
+                    effect->y.h.i = obj->y.h.i + 16;
+                    effect->z.h.i = obj->z.h.i;
+                }
+            }
+            obj->unk7++;
+        } else if (obj->unk20++ > 52) {
+            obj->unk6 = 7;
+            obj->unk7 = 1;
+        }
+        break;
+    case 4:
+        obj->unk20 = 30;
+        obj->unk7++;
+        *(u16 *)&obj->unkAC = 23;
+        obj->unk24 = D_801394A8[23];
+        x00_SetBounds(obj);
+        break;
+    case 5:
+        func_80126558(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk6 = saved->action;
+            obj->unk7 = saved->step;
+            obj->unk68 = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_801274D4);
 
@@ -2013,7 +2101,89 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_8012A914);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_8012ADD8);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_8012B60C);
+/* Wait in camera range after landing, then select a timed animation sequence by depth. */
+void func_8012B60C(Obj *obj) {
+    X00Jump *saved = (X00Jump *)&obj->unkB4;
+    u16 x, z;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk28 = D_80077214;
+        obj->unk69 = 0;
+        obj->unk6++;
+        *(u16 *)&obj->unkAC = 45;
+        obj->unk24 = D_801394A8[45];
+        x00_SetBounds(obj);
+        break;
+    case 1:
+        func_80126558(obj);
+        func_800226B0(obj);
+        if (func_80126810(obj)) {
+            obj->unk8C = saved->unk2;
+            obj->unk20 = 0;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        func_80126558(obj);
+        x = obj->unk40->h.i - D_1F80016A + 160;
+        z = obj->unk44->h.i - D_1F800172 + 45;
+        if (x > 320) {
+            obj->unk20 = 0;
+        } else if (obj->unk20++ >= 60) {
+            if (z < 90) {
+                obj->unk6 = 3;
+            } else {
+                obj->unk6 = 5;
+            }
+        }
+        break;
+    case 3:
+        obj->unk20 = 180;
+        obj->unk6++;
+        *(u16 *)&obj->unkAC = 48;
+        obj->unk24 = D_801394A8[48];
+        x00_SetBounds(obj);
+        break;
+    case 4:
+        func_80126558(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk6 = 8;
+            *(u16 *)&obj->unkAC = 66;
+            obj->unk24 = D_801394A8[66];
+            x00_SetBounds(obj);
+        }
+        break;
+    case 5:
+        obj->unk6++;
+        *(u16 *)&obj->unkAC = 61;
+        obj->unk24 = D_801394A8[61];
+        x00_SetBounds(obj);
+        break;
+    case 6:
+        if (func_80126558(obj)) {
+            obj->unk20 = 180;
+            obj->unk6++;
+            *(u16 *)&obj->unkAC = 11;
+            obj->unk24 = D_801394A8[11];
+            x00_SetBounds(obj);
+        }
+        break;
+    case 7:
+        func_80126558(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk6 = 0;
+            obj->unk5++;
+        }
+        break;
+    case 8:
+        if (func_80126558(obj)) {
+            obj->unk6 = 0;
+            obj->unk5++;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_8012B8DC);
 
@@ -2074,7 +2244,6 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_8012C03C);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_8012C5D8);
 
-extern u8 D_800771FC[];
 extern Frame8 *D_8013955C[];
 
 /* Follow the linked object's position and counter its rotation. */
@@ -2120,9 +2289,87 @@ void func_8012CC5C(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_8012CD40);
-
 extern void *D_8013A5B4;
+extern u8 D_80138468[];
+
+/* Choose a delay, a short walk around the saved X coordinate or a jump. */
+void func_8012CD40(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unk28 = D_800771FC;
+        obj->unk2E = func_80022570() & 1;
+        obj->unk24 = D_8013A5B4;
+        func_800229FC(obj);
+        switch (D_80138468[func_80022570() & 15]) {
+        case 0:
+            *(u16 *)&obj->unkAC = 0;
+            obj->unk20 = 60;
+            obj->unk6 = 1;
+            break;
+        case 1:
+            *(u16 *)&obj->unkAC = 1;
+            obj->unk20 = 90;
+            obj->unk6 = 2;
+            break;
+        case 2:
+            *(u16 *)&obj->unkAC = 2;
+            obj->unk7E = -512;
+            obj->unk20 = 0;
+            obj->unk6 = 4;
+            break;
+        }
+        break;
+    case 1:
+        if (--obj->unk20 == 0) {
+            obj->unk6++;
+        }
+        func_80022A50(obj);
+        break;
+    case 2:
+        obj->unk24 = D_8013A5B4;
+        func_800229FC(obj);
+        obj->unk20 = 96;
+        obj->unk6++;
+        /* fall through */
+    case 3:
+        func_80022A50(obj);
+        func_80022644(obj);
+        if (obj->unk40->h.i > obj->unk80 + 8) {
+            obj->unk40->h.i = obj->unk80 + 8;
+        }
+        if (obj->unk40->h.i < obj->unk80 - 8) {
+            obj->unk40->h.i = obj->unk80 - 8;
+        }
+        func_800436CC((u8 *)obj, obj->unk40->h.i, (s16)((u16)obj->y.h.i + 16 - (u16)(obj->unkC * 16)));
+        if (!(D_1F8001F8 & 15) && !(func_80022570() & 3)) {
+            func_80020058(0x3A, 0);
+        }
+        if (--obj->unk20 == 0) {
+            obj->unk6 = 0;
+        }
+        break;
+    case 4:
+        func_80022A50(obj);
+        obj->y.w += obj->unk7E * 256;
+        obj->unk7E += 32;
+        if (obj->unk7E > 0) {
+            obj->unk6 = 5;
+        }
+        break;
+    case 5:
+        func_80022A50(obj);
+        obj->y.w += obj->unk7E * 256;
+        obj->unk7E += 32;
+        if (func_800436CC((u8 *)obj, obj->unk40->h.i, (s16)((u16)obj->y.h.i + 16 - (u16)(obj->unkC * 16)))) {
+            obj->unk6 = 0;
+        }
+        break;
+    case 6:
+        obj->unkF = -7;
+        func_80022A50(obj);
+        break;
+    }
+}
 
 /* Initialize the vertical motion, then advance it until the collision check succeeds. */
 void func_8012D040(Obj *obj) {
@@ -2175,8 +2422,6 @@ void func_8012D040(Obj *obj) {
         break;
     }
 }
-
-void func_8012CD40(Obj *);
 
 /* Dispatch the update for substates 0 and 1. */
 inline void func_8012D1D0(Obj *obj) {
