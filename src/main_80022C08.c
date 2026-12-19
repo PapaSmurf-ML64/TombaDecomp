@@ -207,7 +207,52 @@ void func_8002337C(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_800233B8);
+extern s32 *D_800A38EC, *D_800A38F0;
+extern s16 D_1F80019C;
+
+/* Set movement and depth pointers for each active object in a pool. */
+static inline void setPoolAxes(u8 *entry, s32 stride, s32 count) {
+    for (D_1F80019C = 0; D_1F80019C < count; D_1F80019C++, entry += stride) {
+        Obj *obj = (Obj *)entry;
+
+        if (obj->unk0) {
+            if (!(D_1F8001C8 & 1)) {
+                obj->unk40 = &obj->x;
+                obj->unk44 = &obj->z;
+            } else {
+                obj->unk44 = &obj->x;
+                obj->unk40 = &obj->z;
+            }
+        }
+    }
+}
+
+/* Set movement and depth pointers for the player, camera and three object pools. */
+void func_800233B8(void) {
+    Obj *player = &D_800A5398;
+
+    if (!(D_1F8001C8 & 1)) {
+        D_800A53D8 = (s16 *)&player->x;
+        D_800A53DC = (s16 *)&player->z;
+    } else {
+        D_800A53DC = (s16 *)&player->x;
+        D_800A53D8 = (s16 *)&player->z;
+    }
+    if (!(D_1F8001C8 & 1)) {
+        s32 *x = (s32 *)&D_1F8000C0.h[6];
+
+        D_800A38EC = x;
+        D_800A38F0 = x + 2;
+    } else {
+        s32 *x = (s32 *)&D_1F8000C0.h[6];
+
+        D_800A38F0 = x;
+        D_800A38EC = x + 2;
+    }
+    setPoolAxes(D_800B07D8[0], 0xEC, 4);
+    setPoolAxes(D_800A5970[0], 0xD4, 200);
+    setPoolAxes(D_800A3D08, 0x6C, 10);
+}
 
 /* Map the two alternate stages to the stage flag rows they share. */
 static inline s32 stageFlagRow(void) {
@@ -1207,7 +1252,118 @@ s32 func_80029C80(s16 target)
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80029CDC);
+/* Interpolate the camera position and turn it through a quarter circle. */
+s32 func_80029CDC(Obj *obj) {
+    typedef struct {
+        u8 pad[7];
+        u8 step;
+        u8 pad8[0x18];
+        s32 pitch, yaw;
+        u8 pad28[0x17];
+        u8 reverse;
+        u8 pad40[10];
+        s16 tick, dx, unk4E, dz, startX, unk54, startZ, unk58;
+        s16 done, unk5C, angle, speed, tilt;
+    } Turn;
+    Turn *turn = (Turn *)obj;
+    s32 result = 0;
+    u8 step;
+    s16 phase, startZ;
+    /* Volatile X and the separate views of Z preserve the coordinate reloads.
+       The single-pass blocks keep the resets and interpolation stores in order. */
+    volatile s16 *x;
+
+    switch (turn->step) {
+    case 0:
+        x = &D_1F8000EE;
+        turn->dx -= *x;
+        turn->dz -= D_1F8000C0.h[11];
+        do {
+            turn->startX = *x;
+        } while (0);
+        step = turn->step;
+        startZ = D_1F8000F6;
+        do {
+            turn->tilt = 0;
+            turn->angle = 0;
+            turn->speed = 0;
+            turn->tick = 0;
+            turn->done = 0;
+        } while (0);
+        turn->step = step + 1;
+        turn->startZ = startZ;
+        break;
+    case 1:
+        if (turn->tick != 90) {
+            if (++turn->tick == 26) {
+                D_8009BCA4 = 0;
+                D_8009BCDD = 3;
+            }
+            do {
+                /* Keep the X product in v1 to leave a0 for the quotient. */
+                register s32 product __asm__("v1") = turn->dx;
+
+                product *= turn->tick;
+                D_1F8000EE = turn->startX + product / 90;
+            } while (0);
+            do {
+                D_1F8000F6 = turn->startZ + turn->dz * turn->tick / 90;
+            } while (0);
+        }
+        phase = turn->tick;
+        if (phase != 90) {
+            if (phase >= 45) {
+                phase = 90 - phase;
+            }
+            if (phase < 32) {
+                turn->speed = ((phase & 0x38) << 1) | 0x80;
+            } else {
+                turn->speed = 0x120;
+            }
+        } else {
+            turn->speed = 0x80;
+        }
+        if (!turn->reverse) {
+            if ((turn->angle += turn->speed) >= 0x5A00) {
+                turn->angle = 0x5A00;
+                turn->done++;
+            }
+            if (turn->angle <= 0x2D00) {
+                if ((turn->tilt += 0x80) > 0x1200) {
+                    turn->tilt = 0x1200;
+                }
+            } else if (turn->angle >= 0x4600) {
+                if ((turn->tilt -= 0x80) < 0) {
+                    turn->tilt = 0;
+                }
+            }
+        } else {
+            if ((turn->angle -= turn->speed) <= -0x5A00) {
+                turn->angle = -0x5A00;
+                turn->done++;
+            }
+            if (turn->angle >= -0x2D00) {
+                if ((turn->tilt += 0x80) > 0x1200) {
+                    turn->tilt = 0x1200;
+                }
+            } else if (turn->angle <= -0x1C00) {
+                if ((turn->tilt -= 0x80) < 0) {
+                    turn->tilt = 0;
+                }
+            }
+        }
+        turn->yaw = turn->angle;
+        turn->pitch = turn->tilt;
+        if (turn->done || D_8009BCDD == 1) {
+            turn->step++;
+        }
+        break;
+    case 2:
+        result = 1;
+        break;
+    }
+    return result;
+}
 
 /* Stage-specific object update dispatch (stages 0, 1/7, 3). */
 void func_8002A008(u8 *o)
@@ -1296,9 +1452,223 @@ void func_8002A334(Obj *obj)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002A480);
+/* Track the player vertically outside the camera window and enforce both limits. */
+void func_8002A480(u8 *data) {
+    Obj *obj = (Obj *)data;
+    /* Keep the player pointer in a3 and leave a2 for the direction flag. */
+    register Obj *player __asm__("a3") = &D_800A5398;
+    s32 delta;
+    s32 bias, height;
+    u8 negative;
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002A798);
+    if (D_8009C618 >= 3) {
+        return;
+    }
+    negative = 0;
+    bias = 64 << 16;
+    delta = D_800A53AC - (120 << 16);
+    delta -= D_1F8000F0;
+    delta += bias;
+    height = 52 << 16;
+    if (delta < 0) {
+        delta += height;
+        if (delta >= 0) {
+            obj->z.w = 0;
+            ((u8 *)&obj->unk3C)[1] = 1;
+            ((u8 *)&obj->unk3C)[2] = 0;
+            return;
+        }
+        negative = 1;
+    }
+    /* The single-pass blocks keep each camera write before the overlapping halfword load. */
+    if (!negative) {
+        if (((u8 *)&obj->unk3C)[2]) {
+            switch (player->unk9E) {
+            case 4:
+                if (!player->padA8[1]) {
+                    ((u8 *)&obj->unk3C)[2] = 0;
+                    break;
+                }
+                /* fall through */
+            case 0:
+            case 7:
+            case 8:
+            case 9:
+                do {
+                    D_1F8000F0 = player->y.w + bias - (120 << 16);
+                } while (0);
+                if (D_1F8000F2 > ((s16 *)&obj->unk30)[1]) {
+                    D_1F8000F0 = ((s16 *)&obj->unk30)[1] << 16;
+                    obj->z.w = 0;
+                    *(u16 *)&obj->unk44 |= 8;
+                }
+                return;
+            default:
+                ((u8 *)&obj->unk3C)[2] = 0;
+                break;
+            }
+        }
+        if (delta > 0x10000) {
+            if (delta < obj->z.w) {
+                if (delta < 0x40000) {
+                    obj->z.w = delta;
+                } else {
+                    obj->z.w = 0x40000;
+                    ((u8 *)&obj->unk3C)[2] = 1;
+                }
+            } else {
+                if (obj->z.w < 0) {
+                    obj->z.w = 0;
+                }
+                obj->z.w += 0x8000;
+            }
+            {
+                s32 *current = &D_1F8000F0;
+
+                *current += obj->z.w;
+            }
+            if (D_1F8000F2 > ((s16 *)&obj->unk30)[1]) {
+                D_1F8000F0 = ((s16 *)&obj->unk30)[1] << 16;
+                obj->z.w = 0;
+                *(u16 *)&obj->unk44 |= 8;
+            }
+        } else {
+            do {
+                D_1F8000F0 = player->y.w + bias - (120 << 16);
+            } while (0);
+            if (D_1F8000F2 > ((s16 *)&obj->unk30)[1]) {
+                D_1F8000F0 = ((s16 *)&obj->unk30)[1] << 16;
+                obj->z.w = 0;
+                *(u16 *)&obj->unk44 |= 8;
+            }
+        }
+    } else {
+        if (!player->unk9C) {
+            if (delta < -0x40000) {
+                if (delta > obj->z.w) {
+                    /* The outer test already excludes the first branch of this clamp. */
+                    if (delta > -0x40000) {
+                        obj->z.w = delta;
+                    } else {
+                        obj->z.w = -0x40000;
+                    }
+                } else {
+                    if (obj->z.w > 0) {
+                        obj->z.w = 0;
+                    }
+                    obj->z.w -= 0x4000;
+                }
+            } else {
+                obj->z.w = delta;
+            }
+        } else {
+            if (delta >= -(64 << 16)) {
+                return;
+            }
+            delta += 64 << 16;
+            if (delta > -0x40000) {
+                obj->z.w = delta;
+            } else {
+                obj->z.w = -0x40000;
+            }
+        }
+        {
+            s32 *current = &D_1F8000F0;
+
+            *current += obj->z.w;
+        }
+        if (D_1F8000F2 < ((s16 *)&obj->unk30)[0]) {
+            D_1F8000F0 = ((s16 *)&obj->unk30)[0] << 16;
+            obj->z.w = 0;
+            *(u16 *)&obj->unk44 |= 4;
+        }
+    }
+}
+
+/* Track the player's horizontal position with a facing-dependent offset. */
+void func_8002A798(u8 *data) {
+    Obj *obj = (Obj *)data;
+    Obj *player = &D_800A5398;
+    u16 facing = D_800A53C6 & 1;
+    s32 origin = *(s32 *)obj->unk34 - (16 << 16);
+    s32 delta, x;
+    u8 left;
+
+    if (D_800A5434) {
+        facing = *(u16 *)obj->pad58;
+    }
+    *(u16 *)obj->pad58 = facing;
+    if (facing) {
+        origin += 32 << 16;
+    }
+    if (D_800A5436 == 3) {
+        x = player->unk30 << 16;
+    } else {
+        x = *(s32 *)D_800A53D8;
+    }
+    delta = x - origin;
+    left = delta < 0;
+    if (delta > 0x20000) {
+        *(u8 *)&obj->unk3C = 0;
+        if (delta < obj->y.w) {
+            if (delta < 0x40000) {
+                obj->y.w = delta;
+            } else {
+                obj->y.w = 0x40000;
+                *(u8 *)&obj->unk3C = 1;
+            }
+        } else {
+            if (obj->y.w < 0) {
+                obj->y.w = 0;
+            }
+            obj->y.w += 0x2000;
+        }
+        *(s32 *)obj->unk34 += obj->y.w;
+        if (((Fix32 *)obj->unk34)->h.i > (s16)obj->unk2E) {
+            *(s32 *)obj->unk34 = (s16)obj->unk2E << 16;
+            obj->y.w = 0;
+            *(u16 *)&obj->unk44 |= 1;
+        }
+    } else if (delta < -0x20000) {
+        *(u8 *)&obj->unk3C = 0;
+        if (delta > obj->y.w) {
+            if (delta > -0x40000) {
+                obj->y.w = delta;
+            } else {
+                obj->y.w = -0x40000;
+                *(u8 *)&obj->unk3C = 1;
+            }
+        } else {
+            if (obj->y.w > 0) {
+                obj->y.w = 0;
+            }
+            obj->y.w -= 0x2000;
+        }
+        *(s32 *)obj->unk34 += obj->y.w;
+        if (((Fix32 *)obj->unk34)->h.i < (s16)obj->unk2C) {
+            *(s32 *)obj->unk34 = (s16)obj->unk2C << 16;
+            obj->y.w = 0;
+            *(u16 *)&obj->unk44 |= 2;
+        }
+    } else {
+        *(u8 *)&obj->unk3C = 0;
+        if (!player->unk9C) {
+            *(u8 *)&obj->unk3C = 1;
+        }
+        obj->y.w = delta;
+        *(s32 *)obj->unk34 += delta;
+        if (left && ((Fix32 *)obj->unk34)->h.i < (s16)obj->unk2C) {
+            *(s32 *)obj->unk34 = (s16)obj->unk2C << 16;
+            obj->y.w = 0;
+            *(u16 *)&obj->unk44 |= 2;
+        }
+        if (((Fix32 *)obj->unk34)->h.i > (s16)obj->unk2E) {
+            *(s32 *)obj->unk34 = (s16)obj->unk2E << 16;
+            obj->y.w = 0;
+            *(u16 *)&obj->unk44 |= 1;
+        }
+    }
+}
 
 /* Accelerate toward the target X, clamping the position and marking the side reached. */
 void func_8002A9FC(u8 *data) {
