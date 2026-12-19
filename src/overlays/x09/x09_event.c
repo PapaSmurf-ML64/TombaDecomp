@@ -1679,11 +1679,67 @@ void func_80121070(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: idle, random wait and fall state; best C is 10/156 words off: only the two registers in the camera-distance test are swapped (the original loads the object x into v1 before the camera x), and no operand order, cast or temporary changed that. */
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_801211A0);
-
 extern u8 D_8012A614[];
 extern void *D_8012DDEC[], *D_8012DDAC[];
+
+static inline s32 x09_NearCamera(Obj *obj) {
+    /* Keep the object X pointer in v1 so the camera X loads into v0. */
+    register Fix32 *x __asm__("v1") = obj->unk40;
+
+    if ((u16)(D_1F80016A - x->h.i + 100) > 240) return 0;
+    return (u16)(D_1F80016E - obj->y.h.i + 80) <= 200;
+}
+
+/* Wait for the camera or a subtype timer, checking for a fall while active. */
+void func_801211A0(Obj *obj) {
+    s16 *kind = (s16 *)&obj->unkB4;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk28 = D_80077214;
+        obj->unk6A = 1;
+        if (*kind != 3) {
+            *kind = 3;
+            *(s16 *)&obj->unkAC = 18;
+            obj->unk6++;
+            obj->unk24 = D_8012DDEC[0];
+            func_800229FC(obj);
+        } else {
+            obj->unk6 = 2;
+        }
+        break;
+    case 1:
+        if (func_80022A50(obj)) obj->unk6++;
+        break;
+    case 2:
+        if (!obj->unk1) return;
+        if (obj->unk3 & 0x80) {
+            obj->unk6++;
+            if (!D_8012A614[func_80022570() & 7]) {
+                obj->unk20 = 300;
+            } else {
+                obj->unk20 = 480;
+            }
+        } else {
+            if (x09_NearCamera(obj)) {
+                if (!D_8012A614[func_80022570() & 7]) {
+                    obj->unk20 = 60;
+                } else {
+                    obj->unk20 = 120;
+                }
+                obj->unk6++;
+            }
+        }
+        break;
+    case 3:
+        if (--obj->unk20 == 0) {
+            obj->unk6 = 0;
+            obj->unk5++;
+        }
+        break;
+    }
+    if (obj->unk1 && !x09_CheckStep(obj)) func_800226B0(obj);
+}
 
 static inline void x09_PlayPeriodicSound(Obj *obj, s32 period, s32 id) {
     if (obj->unk1) {
@@ -2294,7 +2350,6 @@ void func_8012302C(Obj *obj) {
 }
 
 extern void *D_8012DDA8;
-void func_801211A0(Obj *obj);
 void func_80122734(Obj *obj);
 
 /* Dispatch movement and hit reactions, then respawn at the saved position. */

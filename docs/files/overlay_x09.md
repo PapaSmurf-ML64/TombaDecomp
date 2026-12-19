@@ -140,6 +140,7 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_8011CB24` | Rotate around the carrier and handle input during and after the turn. | 1/417 words differ in shift signedness for the masked angle |
 | `func_8011D9CC` | Move along the carrier and check for contact above, below and ahead. | matched |
 | `func_80123168` | Dispatch movement and hit reactions, then respawn at the saved position. | matched |
+| `func_801211A0` | Wait for the camera or a subtype timer and check for a fall while active. | matched |
 
 All other functions remain in assembly.
 
@@ -212,6 +213,7 @@ The second label in each pair falls inside the enclosing routine. Refresh existi
 | `func_8011CB24` | `func_8011CF50` |
 | `func_801211A0` | `func_8012137C` |
 | `func_80121CF0` | `func_80121FF4` |
+
 ## Sprite pairs and path position
 
 `func_80118500` uses bit 7 of `unk2E` to select fixed corners
