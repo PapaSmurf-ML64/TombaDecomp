@@ -613,7 +613,68 @@ void func_80123148(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_80123314);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_80123AC4);
+typedef struct {
+    u32 tag;
+    u8 r, g, b, code;
+    s16 x0, y0, x1, y1, x2, y2, x3, y3;
+} X00FlatQuad;
+
+/* Submit the textured quad and optionally extend its right edge with a white quad. */
+void func_80123AC4(Obj *obj) {
+    X00Quad *quad = (X00Quad *)D_1F800164;
+    X00FlatQuad *flat;
+    s32 screen, base;
+    s16 x, y;
+    u8 *frame;
+
+    if (func_800459E0(obj, &D_1F800070, &D_1F800074)) {
+        return;
+    }
+    screen = D_1F800070;
+    x = screen;
+    y = screen >> 16;
+    quad->x0 = x + obj->unkB4;
+    quad->y0 = y + obj->unkB6;
+    quad->x1 = x + *(s16 *)obj->padBC;
+    quad->y1 = y + *(s16 *)&obj->unkBE;
+    quad->x2 = x + obj->unkC4;
+    quad->y2 = y + *(s16 *)&obj->unkC6;
+    quad->x3 = x + *(s16 *)&obj->unkCC;
+    quad->y3 = y + *(s16 *)((u8 *)obj + 0xCE);
+    if (!func_80045AF8((u8 *)quad)) {
+        return;
+    }
+    base = obj->unk3C;
+    base += *(u16 *)obj->unk24 * 4;
+    frame = (u8 *)obj->unk3C + *(s16 *)(base + 2);
+    func_80045C54((u8 *)obj, (u8 *)quad, frame);
+    if (obj->unkB) {
+        func_80045C00(&quad->tag, D_1F8001E0 + 16, D_1F800074, obj->unkF, 0x9000000);
+    } else {
+        func_80045BA4(&quad->tag, D_1F8001E0 + 16, D_1F800074, obj->unkF, 0x9000000);
+    }
+    D_1F800164 += sizeof(X00Quad);
+    if (obj->unkE == 1) {
+        flat = (X00FlatQuad *)D_1F800164;
+        flat->code = 0x29;
+        flat->r = 255;
+        flat->g = 255;
+        flat->b = 255;
+        flat->code &= ~2;
+        *(u32 *)&flat->x0 = *(u32 *)&quad->x1;
+        *(u32 *)&flat->x2 = *(u32 *)&quad->x3;
+        flat->x1 = flat->x0 + 360;
+        flat->y1 = flat->y0;
+        flat->x3 = flat->x2 + 360;
+        flat->y3 = flat->y2;
+        if (obj->unkB) {
+            func_80045C00(&flat->tag, D_1F8001E0 + 16, D_1F800070, obj->unkF, 0x5000000);
+        } else {
+            func_80045BA4(&flat->tag, D_1F8001E0 + 16, D_1F800070, obj->unkF, 0x5000000);
+        }
+        D_1F800164 += sizeof(X00FlatQuad);
+    }
+}
 
 /* Mark contact with an overlapping subtype-one object. */
 void func_80123D24(Obj *obj, Obj *other) {
@@ -747,11 +808,209 @@ void func_80124318(Obj *obj, Obj *other) {
     func_80051A18(obj, other);
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_80124338);
+/* Keep the slope calculation in both branches. Merging the tests
+   makes GCC emit only one interpolation. */
+static inline s16 slopeOffset(s16 pos, s16 rise, s16 run) {
+    s16 offset;
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_801245FC);
+    if (pos <= 0) {
+        offset = 0;
+    } else if (pos > run) {
+        offset = rise;
+    } else {
+        offset = pos * rise / run;
+    }
+    return offset;
+}
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_801248A0);
+/* Return the contact result from each branch. Inlining the whole
+   landing test in a function changes code size. */
+#define LAND_ON_SLOPE(obj, other) \
+    { \
+        rise = other->unk34 - other->y.h.i; \
+        run = other->unk40->h.i - other->unk30; \
+        pos = obj->unk40->h.i - other->unk30; \
+        offset = other->unk70 + slopeOffset(pos, rise, run); \
+        if (other->unk34 - offset > obj->y.h.i + obj->unk70) { \
+            return 0; \
+        } \
+        obj->y.h.i = other->unk34 - offset - obj->unk70; \
+        obj->y.h.frac = 0; \
+        obj->unk7E = 0; \
+        obj->unk69 = 1; \
+        other->unk69 = 1; \
+        return 1; \
+    }
+
+/* Land on the slope or push the object below its underside. */
+s16 func_80124338(Obj *obj, Obj *other) {
+    s16 dx, dy, pos, rise, run, offset;
+
+    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 45) > 90) {
+        return 0;
+    }
+    dx = obj->unk40->h.i - other->unk40->h.i;
+    if ((u16)(dx + (other->unk6C + obj->unk6C)) > other->unk6E + obj->unk6E) {
+        return 0;
+    }
+    dy = obj->y.h.i - other->y.h.i;
+    if ((u16)(dy + (other->unk70 + obj->unk70)) > obj->unk72 + other->unk72) {
+        return 0;
+    }
+    if (other->unk3 == 2) {
+        LAND_ON_SLOPE(obj, other);
+    } else if (dy <= 0) {
+        LAND_ON_SLOPE(obj, other);
+    } else {
+        obj->y.h.i = other->y.h.i + ((other->unk72 - other->unk70) + (obj->unk72 - obj->unk70));
+        if (obj->unk7E < 0) {
+            obj->unk7E = 0;
+        }
+        return 3;
+    }
+}
+
+#undef LAND_ON_SLOPE
+
+/* Handle a sloped contact and copy the low byte of unk2C on landing for nonzero variants. */
+void func_801245FC(Obj *obj, Obj *other) {
+    s16 dx, dy, x, pos, rise, run, offset;
+    u16 test;
+
+    other->unk69 = 0;
+    if (other->unkC) {
+        if (other->unk3 == 2) {
+            if (obj->unkA2 != 3 && func_80124338(obj, other) == 1) {
+                obj->pad9F[1] = other->unk2C;
+            }
+        } else if (func_80124338(obj, other) == 1) {
+            obj->pad9F[1] = other->unk2C;
+        }
+        return;
+    }
+    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 45) > 90) {
+        return;
+    }
+    dx = obj->unk40->h.i - other->unk40->h.i;
+    x = other->unk6C + obj->unk6C;
+    if ((u16)(dx + x) > other->unk6E + obj->unk6E) {
+        return;
+    }
+    dy = obj->y.h.i - other->y.h.i;
+    test = dy + (other->unk70 + obj->unk70);
+    if (test > obj->unk72 + other->unk72) {
+        return;
+    }
+    if (dx < 0) {
+        s16 width = x;
+
+        dx = -dx;
+        x = -x;
+        if ((u16)(width - dx) < 4) {
+            obj->unk40->h.i = other->unk40->h.i + x;
+            return;
+        }
+    }
+    if (dy <= 0) {
+        run = other->unk40->h.i - other->unk30;
+        rise = other->unk34 - other->y.h.i;
+        pos = obj->unk40->h.i - other->unk30;
+        offset = other->unk70 + slopeOffset(pos, rise, run);
+        if (other->unk34 - offset > obj->y.h.i + obj->unk70) {
+            return;
+        }
+        obj->y.h.i = other->unk34 - offset - obj->unk70;
+        obj->y.h.frac = 0;
+        obj->unk7E = 0;
+        obj->unk69 = 1;
+        other->unk69 = 1;
+    } else {
+        obj->y.h.i = other->y.h.i + ((other->unk72 - other->unk70) + (obj->unk72 - obj->unk70));
+        if (obj->unk7E < 0) {
+            obj->unk7E = 0;
+        }
+    }
+}
+
+/* Resolve contact with a linked group, including side and underside hits. */
+void func_801248A0(Obj *obj, Obj *other) {
+    s16 dx, dy, x, width, side;
+    u16 test;
+
+    if (other->unk3 == 0) {
+        func_80051C98((u8 *)obj, (u8 *)other);
+        return;
+    }
+    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 45) > 90) {
+        return;
+    }
+    x = other->unk6C + obj->unk6C;
+    dx = obj->unk40->h.i - other->unk40->h.i;
+    if ((u16)(dx + x) > other->unk6E + obj->unk6E) {
+        return;
+    }
+    dy = obj->y.h.i - other->y.h.i;
+    test = dy + (other->unk70 + obj->unk70);
+    if (test > obj->unk72 + other->unk72) {
+        return;
+    }
+    width = x;
+    side = dx;
+    if (dx < 0) {
+        dx = -dx;
+        x = -x;
+    } else {
+        x = (other->unk6E - other->unk6C) + (obj->unk6E - obj->unk6C);
+        width = x;
+    }
+    if ((u16)(width - dx) < 5) {
+        obj->unk40->h.i = other->unk40->h.i + x;
+        return;
+    }
+    if (dy <= 0) {
+        if (obj->unkAC == 2) {
+            obj->y.h.i = other->y.h.i - (other->unk70 + obj->unk70);
+            obj->y.h.frac = 0;
+            obj->unk69 = 1;
+        } else if (!(obj->unk0 & 2) && other->unk6A) {
+            if (!D_1F8001A4) {
+                Obj *parent = other->unk90;
+                Obj *child = other->unk94;
+
+                other->unk6A = 0;
+                other->unk69 = 1;
+                parent->unk69 = 1;
+                child->unk69 = 1;
+                other->unk0 = 2;
+                parent->unk0 = 2;
+                child->unk0 = 2;
+                obj->unk0 = 2;
+                obj->unk4 = 2;
+                obj->unk5 = 1;
+                obj->unk6 = 0;
+                func_800505B0((u8 *)obj, 1);
+            }
+        } else {
+            obj->y.h.i = other->y.h.i - (other->unk70 + obj->unk70);
+            obj->y.h.frac = 0;
+            obj->unk69 = 1;
+            if (!obj->unkA6) {
+                if (side >= 0) {
+                    obj->unkBE = 8;
+                    obj->unkB0 = 2;
+                } else {
+                    obj->unkBE = 9;
+                    obj->unkB0 = -2;
+                }
+            }
+        }
+    } else {
+        obj->y.h.i = other->y.h.i + ((other->unk72 - other->unk70) + (obj->unk72 - obj->unk70));
+        if (obj->unk7E < 0) {
+            obj->unk7E = 0;
+        }
+    }
+}
 
 
 /* Set the contact reaction according to the object mode and hit result. */

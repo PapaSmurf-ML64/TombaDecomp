@@ -10,6 +10,10 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 | `func_8012BC30` | Launch the sprite, wait for landing and resume the active state after a delay. |
 | `func_80122F64` | Oscillate the sprite for item 0x7E and reset the counters for slot zero. |
 | `func_80123148` | Build and submit a translucent textured quad with the current frame's margins. |
+| `func_80123AC4` | Submit the textured quad and optionally extend its right edge with a white quad. |
+| `func_80124338` | Resolve contact with the top or underside of a slope. |
+| `func_801245FC` | Handle sloped contact and copy the low byte of unk2C on landing for nonzero variants. |
+| `func_801248A0` | Separate the pair or activate the linked group on contact from above. |
 | `func_80124054` | Select the contact check by variant and notify the affected objects. |
 | `func_8012D220` | Initialize the sprite and dispatch motion, animation and removal. |
 | `func_80126928` | Probe along the current incline and return a distinct limit result for subtype nine. |
