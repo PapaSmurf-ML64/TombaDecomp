@@ -659,6 +659,7 @@ s16 func_800287F8(u8 *axis, s16 vertical) {
     return result;
 }
 
+/* NONMATCHING notes: 14/108 words differ in the horizontal axis range-test registers with the controller base kept in t0. Both axes inline func_800287F8. */
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_800288C4);
 
 typedef struct {
@@ -738,7 +739,70 @@ void func_80028CE4(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80028D70);
+/* Return the direction bit for an extreme axis sample. */
+static inline s16 extremeDirection(u8 value, s16 low, s16 high) {
+    s16 mask = 0;
+
+    if (value == 0) {
+        mask = low;
+    }
+    if (value == 255) {
+        mask = high;
+    }
+    return mask;
+}
+
+extern u8 D_8009EB59, D_8009EB5E, D_8009EB5F;
+extern u8 D_8009EB7A, D_8009EB7B;
+
+/* Read the controller buttons and use extreme analog positions as directions. */
+s16 func_80028D70(s16 port) {
+    typedef struct {
+        u16 type;
+        u8 pad[6];
+        u8 x, y;
+        u8 unkA[2];
+    } Controller;
+    Controller *pad = &((Controller *)&D_8009C978)[port];
+    u16 type, buttons; /* Only ports 0 and 1 initialize these values. */
+
+    switch (port) {
+    case 0:
+        if (D_8009EB58[0]) {
+            return 0;
+        }
+        func_80068B68(0, 2, 0);
+        buttons = ~D_8009EB5A;
+        type = pad->type = (D_8009EB59 >> 4) & 7;
+        break;
+    case 1:
+        if (D_8009EB7A) {
+            return 0;
+        }
+        func_80068B68(1, 2, 0);
+        buttons = ~D_8009EB7C;
+        type = pad->type = (D_8009EB7B >> 4) & 7;
+        break;
+    }
+    switch (type) {
+    case 4:
+        pad->x = 128;
+        pad->y = 128;
+        break;
+    case 7:
+        if (!port) {
+            pad->x = D_8009EB5E;
+            pad->y = D_8009EB5F;
+            if (!(buttons & 0xF0)) {
+                buttons &= 0xFF0F;
+                buttons |= extremeDirection(pad->x, 0x80, 0x20);
+                buttons |= extremeDirection(pad->y, 0x10, 0x40);
+            }
+        }
+        break;
+    }
+    return buttons;
+}
 
 extern u8 D_8009C3E7, D_8009C3E8;
 extern u8 D_800121A8[], D_800121C8[];
@@ -942,6 +1006,7 @@ void func_8002A008(u8 *o)
     }
 }
 
+/* NONMATCHING notes: 18/104 words differ in translation setup and the final Y/Z register order. Keeping the Y base in s1 and rederiving the matrix pointer after rotation preserves the frame. */
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002A0A0);
 
 /* Clamp the player’s x and y relative to the supplied reference object. */
