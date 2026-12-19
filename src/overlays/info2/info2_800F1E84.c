@@ -508,5 +508,5 @@ s32 func_800F2EA0(Obj *obj) {
     return 1;
 }
 
-/* NONMATCHING: 27/100 words differ because GCC merges the final helper calls. */
+/* NONMATCHING notes: 25/100 words differ. Sharing group and line arguments recovers the earlier branches but GCC merges the final helper calls. */
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F1E84", func_800F2F80);

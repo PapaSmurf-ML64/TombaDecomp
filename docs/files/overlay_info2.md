@@ -135,6 +135,7 @@ Step 2 puts the player in state 4 and uses two 30-update waits. It increments
 returns the player to state 1 and clears the task's step and sub-state.
 
 ## Not matched
+- `func_800F2F80` remains in assembly. The compiler merges the last two helper calls.
 - `func_800F9670` remains in assembly. Three words differ around allocation, the slot increment and the first actor field.
 - The current split config marks `func_800EA86C` as an internal label
   in `func_800EA610` and `func_800EA9B8` as an internal label in
