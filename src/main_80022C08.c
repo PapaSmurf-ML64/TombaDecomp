@@ -348,12 +348,66 @@ void func_80023A3C(void)
     D_1F8003CA = D_8007B2C4[i].d;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80023AA4);
-
 typedef struct {
     u32 tag : 24;
     u32 len : 8;
 } MenuTag;
+
+extern u8 D_800A1FF8[], D_800A2008[];
+
+/* Draw a string of eight-pixel glyphs and add the texture page command. */
+void func_80023AA4(s32 left, s32 top, s16 palette, u8 *string) {
+    typedef struct {
+        MenuTag header;
+        u8 r, g, b, code;
+        s16 x, y;
+        u8 u, v;
+        u16 clut;
+    } Glyph;
+    u8 *text = string;
+    s32 x = left, y = top;
+    Glyph temp;
+    Glyph *glyph = &temp;
+    Glyph *packet;
+    MenuTag *mode;
+
+    while (*text) {
+        MenuTag *ot;
+
+        if (D_8009C8A8 >= D_800A1FF8 + D_1F8001F4 * 1920) {
+            break;
+        }
+        glyph->header.len = 3;
+        glyph->code = 0x75;
+        glyph->r = 128;
+        glyph->g = 128;
+        glyph->b = 128;
+        glyph->code &= ~2;
+        glyph->x = x;
+        glyph->y = y;
+        glyph->u = (*text & 15) * 8;
+        glyph->v = (*text >> 4) * 8;
+        glyph->clut = GetClut(368, palette + 496);
+        packet = (Glyph *)D_8009C8A8;
+        *packet = *glyph;
+        ot = (MenuTag *)D_1F8001E0;
+        packet->header.tag = ot->tag;
+        ot->tag = (u32)packet;
+        D_8009C8A8 += sizeof(Glyph);
+        text++;
+        x += 8;
+    }
+    mode = (MenuTag *)D_8009C8A8;
+    if ((u8 *)mode < D_800A2008 + D_1F8001F4 * 1920) {
+        MenuTag *ot;
+
+        SetDrawMode(mode, 0, 0, 21, 0);
+        ot = (MenuTag *)D_1F8001E0;
+        mode->tag = ot->tag;
+        ot->tag = (u32)mode;
+        D_8009C8A8 += 12;
+    }
+}
 
 typedef struct {
     MenuTag header;
@@ -476,7 +530,59 @@ void func_800242AC(u8 *data)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_800243E8);
+typedef struct {
+    Fix32 x, y, z;
+} PlayerPosition;
+
+extern PlayerPosition D_8009C61C;
+
+/* Set the player's entry position and facing axes, and flag the current area. */
+void func_800243E8(void) {
+    Obj *player = &D_800A5398;
+    s16 *p;
+    u16 flags;
+    u8 *base;
+    u8 *area;
+    u16 *marked;
+
+    player->unk0 = 3;
+    if (D_1F8001D4->pad50[0x18]) {
+        D_8009C618 = 4;
+        if (*(u32 *)&D_8009BCC8 == 0x20000) {
+            D_8009BCEA = 2;
+        }
+    }
+    p = D_8007BF78[D_8009BCC8][D_8009BCCA] + D_8009BCEA * 4;
+    player->x.w = *p++ << 16;
+    player->y.w = *p++ << 16;
+    player->z.w = *p << 16;
+    flags = p[1];
+    D_1F8001C8 = flags & 1;
+    D_8009BCA0.pad2D[0] = flags >> 8;
+    if (!D_1F8001C8) {
+        player->unk40 = &player->x;
+        player->unk44 = &player->z;
+    } else {
+        player->unk44 = &player->x;
+        player->unk40 = &player->z;
+    }
+    /* Keep the area flag store ahead of the entry mode load. */
+    do {
+        base = &D_8009BCA0.unk2C;
+        *base = player->unk44->h.i / 90;
+        area = D_8007C110[D_8009BCC8] + D_8009BCCA * 2;
+        marked = (u16 *)(base + 0x960);
+        marked[area[0]] |= 1 << area[1];
+    } while (0);
+    if (D_8009C618 == 3 || !D_8009C617) {
+        func_800242AC((u8 *)player);
+        player->x.h.i = *(s16 *)((u8 *)player + 0xEE);
+        player->y.h.i -= 260;
+    } else if (D_1F8001D4->pad50[0x18]) {
+        D_1F8001D4->pad50[0x18] = 0;
+        *(PlayerPosition *)&D_800A5398.x = D_8009C61C;
+    }
+}
 
 /* Copy the 4 u16 params for the current stage/area into obj+0x2C..0x32. */
 void func_80024624(u16 *a)
@@ -900,7 +1006,45 @@ void func_80029008(void)
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002907C);
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80029548);
+extern u32 D_8007C290[];
+
+/* Add points, apply each crossed threshold and unpack eight decimal digits. */
+void func_80029548(s32 value) {
+    typedef struct {
+        u32 score;
+        u8 pad4[3];
+        u8 level;
+        u8 pad8[12];
+        u8 count;
+    } Score;
+    s32 i = 0;
+    u32 after;
+    u8 *digits;
+    u32 *score;
+
+    Score *state = (Score *)&D_8009BCD4;
+
+    do {
+        if (state->score < D_8007C290[i] &&
+            state->score + value >= D_8007C290[i]) {
+            state->level = i + 2;
+            if ((state->count += 3) > 99) {
+                state->count = 99;
+            }
+        }
+    } while (D_8007C290[++i] != (u32)-1);
+    score = (u32 *)&D_8009BCD4;
+    after = (*score += value);
+    digits = D_800B0770 + 0x3C;
+    *digits++ = after / 10000000 % 10;
+    *digits++ = after / 1000000 % 10;
+    *digits++ = after / 100000 % 10;
+    *digits++ = after / 10000 % 10;
+    *digits++ = after / 1000 % 10;
+    *digits++ = after / 100 % 10;
+    *digits++ = after / 10 % 10;
+    *digits++ = after % 10;
+}
 
 /* Set byte table entry i and spawn a type-3 marker actor for it. */
 void func_80029734(s32 i, u8 v)
@@ -1157,7 +1301,8 @@ INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002A480);
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002A798);
 
 /* Accelerate toward the target X, clamping the position and marking the side reached. */
-void func_8002A9FC(Obj *obj) {
+void func_8002A9FC(u8 *data) {
+    Obj *obj = (Obj *)data;
     s32 delta = D_1F80018C - *(s32 *)obj->unk34;
     u8 left = delta < 0;
 
@@ -1216,7 +1361,8 @@ void func_8002A9FC(Obj *obj) {
 }
 
 /* Approach the target Y and mark contact with either vertical limit. */
-void func_8002ABC0(Obj *obj) {
+void func_8002ABC0(u8 *data) {
+    Obj *obj = (Obj *)data;
     s32 *y = &D_1F8000F0;
     s32 delta = D_1F800190 - *y;
 
@@ -1283,7 +1429,53 @@ void func_8002ABC0(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002AD74);
+/* Accelerate the camera vertically in two phases and stop at the upper bound. */
+void func_8002AD74(u8 *data) {
+    s32 *y, delta;
+
+    switch (*(s16 *)(data + 0x5C)) {
+    case 0:
+        data[0x6D] = 0;
+        ((s8 *)data)[0x6F] = -10;
+        (*(s16 *)(data + 0x5C))++;
+        /* fall through */
+    case 1:
+        if ((*(s32 *)(data + 0x18) += 0x2000) >= 0x40000) {
+            *(s32 *)(data + 0x18) = 0x40000;
+        }
+        if (*(s32 *)(data + 0x18) > 0x12000) {
+            func_8002AFFC(data);
+        }
+        y = &D_1F8000F0;
+        *y += *(s32 *)(data + 0x18);
+        if (D_1F8000F2 > *(s16 *)(data + 0x32)) {
+            D_1F8000F0 = *(s16 *)(data + 0x32) << 16;
+            *(s32 *)(data + 0x18) = 0;
+            *(u16 *)(data + 0x44) |= 8;
+        }
+        delta = *y - D_1F800190;
+        if (delta > (88 << 16)) {
+            (*(s16 *)(data + 0x5C))++;
+        }
+        break;
+    case 2:
+        if ((*(s32 *)(data + 0x18) += 0x2000) >= 0x30000) {
+            *(s32 *)(data + 0x18) = 0x30000;
+        }
+        y = &D_1F8000F0;
+        *y += *(s32 *)(data + 0x18);
+        if (D_1F8000F2 > *(s16 *)(data + 0x32)) {
+            D_1F8000F0 = *(s16 *)(data + 0x32) << 16;
+            *(s32 *)(data + 0x18) = 0;
+            *(u16 *)(data + 0x44) |= 8;
+        }
+        delta = *y - D_1F800190;
+        if (delta <= 0) {
+            data[3] = 3;
+        }
+        break;
+    }
+}
 
 /* Decay value at +0x24 toward 0 by 0x80; returns 1 (and clears flags) when zero. */
 s32 func_8002AF44(u8 *a)
