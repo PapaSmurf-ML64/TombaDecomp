@@ -102,7 +102,192 @@ extern u8 D_8009BCA6;
  * The text boundary is provisional: the file starts after func_800F9424, at or
  * before func_800F984C. */
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F984C", func_800F984C);
+extern u8 D_8009C26A, D_8009C331;
+
+static inline void resetSpeaker(Obj *actor) {
+    actor->unk68 = 0;
+    actor->unk6A = 0;
+    actor->unk5 = 0;
+    actor->unk6 = 0;
+}
+
+static inline void endContact(void) {
+    D_8009BCA7 = 0;
+    D_8009BCA6 = 0;
+    D_8009BCAA = 0;
+    D_800A539C = 1;
+    D_800A539D = 0;
+}
+
+static inline void startContact(SPos *pos) {
+    *pos = *(SPos *)&D_800A5398.x;
+    D_800A539D = 4;
+    D_8009BCA7 = 1;
+    D_8009BCAA = 1;
+    D_800A539E = 0;
+}
+
+/* Handle three speakers and move the first with the player after both flags are set. */
+void func_800F984C(Obj *obj) {
+    Obj *first = D_8009E640[0];
+    Obj *second = D_8009E640[2];
+    Obj *third = D_8009E640[3];
+    SPos pos;
+
+    switch (obj->unk6) {
+    case 0:
+        if (D_8009BCA2 != 0) {
+            if (D_8009C13E == 255) {
+                obj->unk6 = 3;
+            } else {
+                D_800A539D = 4;
+                D_800A53C6 = 6;
+                D_800A539E = 0;
+                D_8009BCA7 = 1;
+                D_8009BCAA = 1;
+                obj->unk8 = 1;
+                obj->unk6++;
+            }
+        }
+        break;
+    case 1:
+        if (--obj->unk8 <= 0) {
+            first->unk2E = 1;
+            pos = *(SPos *)&D_800A5398.x;
+            D_800A5428 = func_800307AC(2, 0, &pos);
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        if (D_800A5428->unk4 == 2) {
+            D_800A5428->unk4 = 3;
+            func_8001E31C(0x32, 0);
+            obj->unk8 = 2;
+            resetSpeaker(first);
+            resetSpeaker(second);
+            resetSpeaker(third);
+            endContact();
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        if (first->unk68) {
+            startContact(&pos);
+            if (D_8009C268 && D_8009C26C) {
+                D_800A5428 = func_800307AC(2, 2, &pos);
+                obj->unk6 = 10;
+            } else {
+                D_800A5428 = func_800307AC(2, 1, &pos);
+                obj->unk6 = 6;
+            }
+        } else if (second->unk68) {
+            startContact(&pos);
+            if (D_8009C268 && D_8009C26C) {
+                D_800A5428 = func_800307AC(0, 0xCD, &pos);
+            } else if (D_8009C269) {
+                D_800A5428 = func_800307AC(0, 0xCA, &pos);
+                func_80029944(0x40, 1);
+                if (!D_8009C268) {
+                    D_8009C268++;
+                }
+            } else {
+                D_800A5428 = func_800307AC(0, 0xC9, &pos);
+            }
+            obj->unk6 = 4;
+        } else if (third->unk68) {
+            u8 *seen;
+
+            startContact(&pos);
+            if (D_8009C268 && D_8009C26C) {
+                D_800A5428 = func_800307AC(0, 0xCD, &pos);
+            } else {
+                seen = &D_8009C26A;
+                if (*seen) {
+                    D_800A5428 = func_800307AC(0, 0xCC, &pos);
+                    if (!D_8009C26C) {
+                        D_8009C26C++;
+                    }
+                } else {
+                    D_800A5428 = func_800307AC(0, 0xCB, &pos);
+                    (*seen)++;
+                }
+            }
+            obj->unk6 = 5;
+        }
+        break;
+    case 4:
+        /* The original writes step 9 before immediately returning to step 3. */
+        if (D_800A5428->unk4 == 2) {
+            D_800A5428->unk4 = 3;
+            second->unk68 = 0;
+            obj->unk8 = 2;
+            obj->unk6 = 9;
+            second->unk68 = 0;
+            endContact();
+            obj->unk8 = 2;
+            obj->unk6 = 3;
+        }
+        break;
+    case 5:
+        if (D_800A5428->unk4 == 2) {
+            D_800A5428->unk4 = 3;
+            obj->unk8 = 2;
+            third->unk68 = 0;
+            endContact();
+            obj->unk8 = 2;
+            obj->unk6 = 3;
+        }
+        break;
+    case 6:
+        if (D_800A5428->unk4 == 2) {
+            D_800A5428->unk4 = 3;
+            first->unk68 = 0;
+            obj->unk6 = 9;
+        }
+        break;
+    case 9:
+        first->unk68 = 0;
+        second->unk68 = 0;
+        third->unk68 = 0;
+        D_800A539C = 1;
+        D_8009BCA7 = 0;
+        D_8009BCA6 = 0;
+        D_8009BCAA = 0;
+        D_800A539D = 0;
+        obj->unk6 = 3;
+        break;
+    case 10:
+        /* Keep the X store ahead of the player Y load here and in step 12. */
+        if (D_800A5428->unk4 == 2) {
+            D_800A5428->unk4 = 3;
+            *(volatile u16 *)&first->unk40->h.i = D_800A53D8[1];
+            first->y.h.i = D_800A53AE - 4;
+            obj->unk8 = 60;
+            obj->unk6++;
+        }
+        break;
+    case 11:
+        if (--obj->unk8 <= 0) {
+            D_8009C25C = 0;
+            D_8009C331 = 1;
+            obj->unk6++;
+        }
+        break;
+    case 12: {
+        s16 *x;
+
+        func_80022A50(&D_800A5398);
+        /* Finish the Y update before copying X, then reload Y from its fixed-point field. */
+        do {
+            D_800A53AE += 2;
+        } while (0);
+        x = D_800A53D8;
+        *(volatile u16 *)&first->unk40->h.i = x[1];
+        first->y.h.i = ((Fix32 *)&D_800A53AC)->h.i - 4;
+        break;
+    }
+    }
+}
 
 /* Calls func_800F984C when sub-state byte 5 is 1. */
 void func_800F9F68(u8 *task) {
@@ -110,7 +295,7 @@ void func_800F9F68(u8 *task) {
     case 0:
         break;
     case 1:
-        func_800F984C(task);
+        func_800F984C((Obj *)task);
         break;
     }
 }

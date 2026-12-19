@@ -248,6 +248,7 @@ From the source comments; not yet described in the sections above.
 | `func_800F78A0` | Run the first dialogue or, when both flags equal 1, move the speaker around the player before moving both left. |
 | `func_800F8BDC` | Alternate lines 19 through 27 between two speakers. When `D_8009C294` is set, start at line 26. |
 | `func_800F9278` | Start an interaction with the speaker, wait for the helper to finish and restore player control. |
+| `func_800F984C` | Handle contact with three speakers. When both progress flags are set, move the first speaker with the player after a 60-update delay. |
 | `func_800FC0E8` | Move the player up for 84 frames. The first walk sets the progress flag halfway through and again at the end. |
 | `func_800FCCA4` | Allocate actors from the spawn list and register each successful allocation at its original index. |
 | `func_800FC294` | Scripted player walk: 0 = lock the game, place the player at (0x74, 0x15A) and start an 84-frame timer; 1 = move the player down one pixel per frame, then unlock and reset. Proposed name: `info2_ScriptedWalkA`. |
