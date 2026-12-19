@@ -1,7 +1,205 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011B1CC", func_8011B1CC);
+typedef struct {
+    s16 value[12];
+} LinkSteps;
+extern LinkSteps D_80115388;
+extern u8 D_80010EC8[];
+
+/* Apply the rotated offset without changing the attachment state. */
+static inline Obj *positionOnLink(Obj *obj, Obj *link) {
+    s32 angle = ((u32)link->unk8C + 1024) & 4095;
+    s32 x = (rcos(angle) * (s16)obj->unkBA) >> 12;
+    s32 sine = rsin(angle);
+    s32 y = sine * (s16)obj->unkBA;
+    Obj *reference = D_8009E454;
+
+    obj->unk40->h.i = (u16)reference->unk40->h.i + x + (u16)obj->unkB8 + reference->unk30;
+    obj->y.h.i = (u16)reference->y.h.i + (y >> 12);
+    return reference;
+}
+
+/* Start the twelve-frame move to the opposite side of the link. */
+static inline void turnOnLink(Obj *obj, s32 opposite) {
+    obj->unk20 = 0;
+    obj->unk24 = D_80010F0C;
+    func_80022A24(obj, 0);
+    D_8009B698[4] = 1;
+    D_8009E454->unk69 = 4;
+    func_80020058(30, 8);
+    if (opposite) {
+        *(s16 *)(D_8009B698 + 0x10) = -((D_8009E454->unk6E << 8) / 24);
+    } else {
+        *(s16 *)(D_8009B698 + 0x10) = (D_8009E454->unk6E << 8) / 24;
+    }
+    obj->unk6++;
+}
+
+/* Follow a rotating link, move up or down and switch sides on input. */
+void func_8011B1CC(Obj *obj) {
+    LinkSteps steps = D_80115388;
+    Obj *other, *source;
+    Obj *child, *first;
+    /* Keep the link in a2 and the divisor multiplier in a1 in case 4. */
+    register Obj *link __asm__("$6");
+    u8 *state;
+
+    D_8009B698[7] = obj->unk2E;
+    switch (obj->unk6) {
+    case 0:
+        func_800200EC(4, 127);
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        state = D_8009B698;
+        source = D_8009E454;
+        *(s16 *)&obj->unkB6 = -0x420;
+        *(s16 *)(state + 0xE) = 0;
+        *(s16 *)(state + 2) = 16;
+        obj->unkB2 = source->unk6E;
+        obj->unk2E &= 1;
+        state[6] = source->unk0;
+        D_8009B698[9] = 0;
+        *(u16 *)(D_8009B698 + 0x2E) = 0xFFFF;
+        *(u16 *)(D_8009B698 + 0x28) = 0xFFFF;
+        *(u16 *)(D_8009B698 + 0x2A) = 0xFFFF;
+        *(s16 *)(D_8009B698 + 0xC) = 0;
+        obj->padA8[1] = 1;
+        other = D_8009E454;
+        obj->unk40->h.i = obj->unkB8 + (other->unk40->h.i + other->unk30);
+        obj->y.h.i = other->y.h.i + obj->unkBA;
+        obj->unk80 = other->unk40->h.i - obj->unk40->h.i;
+        obj->unk82 = other->y.h.i - obj->y.h.i;
+        obj->unk7C = obj->unkB8;
+        obj->unkB0 = 0;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        *(s16 *)(D_8009B698 + 0x10) = other->unk40->h.i + obj->unkB8;
+        *(s16 *)(D_8009B698 + 0x12) = other->y.h.i + obj->unkBA;
+        obj->unk24 = D_80010EC8;
+        func_80022A24(obj, 0);
+        obj->unk20 = 10;
+        obj->unk6++;
+        /* fall through */
+    case 2:
+        positionOnLink(obj, D_8009E454);
+        if (--obj->unk20 == 0) {
+            obj->unk6++;
+        }
+        func_8011B07C(obj);
+        break;
+    case 3:
+        func_80022A50(obj);
+        if (!(D_8009C9D8[0] & 0x50)) {
+            switch (*(u16 *)obj->unk24) {
+            case 0x75:
+            case 0x149:
+            case 0x14A:
+            case 0x14B:
+                break;
+            default:
+                obj->unk24 = D_80010EC8;
+                func_80022A24(obj, 0);
+                *(u16 *)(D_8009B698 + 0x2E) = 0xFFFF;
+                *(u16 *)(D_8009B698 + 0x28) = 0xFFFF;
+                *(u16 *)(D_8009B698 + 0x2A) = 0xFFFF;
+                break;
+            }
+            obj->unk7E = 0;
+            if (obj->unk2E & 1) {
+                if (D_1F8001FC & 0x80) {
+                    turnOnLink(obj, 1);
+                }
+            } else if (D_1F8001FC & 0x20) {
+                turnOnLink(obj, 0);
+            }
+        } else {
+            if (!(D_1F8001F8 & 15)) {
+                func_80020058(29, 0);
+            }
+            if (D_8009C9D8[0] & 0x10) {
+                func_800EDEBC(obj, 37);
+                if (D_8009E454->y.h.i - D_8009E454->unk38 - 16 < obj->y.h.i) {
+                    obj->y.w -= 0x18000;
+                }
+            } else {
+                func_800EDEBC(obj, 74);
+                obj->y.w += 0x28000;
+            }
+        }
+        /* Clear the contact state before preparing the probe arguments. */
+        do {
+            obj->unk9E = 0;
+        } while (0);
+        other = (Obj *)func_80059B58(obj, 0);
+        if (!other) {
+            obj->padA8[1] = 0;
+            first = D_8009E454->unk94;
+            if (first) {
+                child = first;
+                /* A shared test avoids duplicating the first link check. */
+                goto checkChild;
+nextChild:
+                child->unk0 = 3;
+                child = child->unk94;
+checkChild:
+                if (child->unk94) {
+                    goto nextChild;
+                }
+                child->unk0 = 1;
+            }
+            D_8009E454 = other;
+            obj->unk20 = 0;
+            D_8009B698[4] = 0;
+            obj->unk9C = 2;
+            obj->unk80 = 0;
+            obj->unk82 = 0;
+            obj->unk7C = 0;
+            obj->unk7E = 0;
+            func_800ED788(obj);
+            obj->unk5 = 2;
+            obj->unk6 = 3;
+            break;
+        }
+        D_8009E454 = other;
+        positionOnLink(obj, D_8009E454);
+        obj->unk88 = 0;
+        func_8010D678(obj, 2);
+        func_8011B07C(obj);
+        break;
+    case 4:
+        func_80022A50(obj);
+        link = positionOnLink(obj, D_8009E454);
+        obj->unkB8 += (*(s16 *)(D_8009B698 + 0x10) * steps.value[obj->unk88 % 12]) >> 8;
+        if (++obj->unk88 >= 12) {
+            obj->unk2E ^= 1;
+            if (obj->unk2E & 1) {
+                obj->unkB8 = obj->unk7C + obj->unkB2;
+            } else {
+                obj->unkB8 = obj->unk7C - obj->unkB2;
+            }
+            /* Finish the position stores before setting up the animation. */
+            do {
+                positionOnLink(obj, link);
+            } while (0);
+            {
+                /* Set both arguments before loading the animation address. */
+                register Obj *target __asm__("$4") = obj;
+                register s32 index __asm__("$5") = 0;
+                obj->unk24 = D_80010EC8;
+                func_80022A24(target, index);
+            }
+            obj->unk7E = 0;
+            obj->unk84 = 0;
+            obj->unk88 = 0;
+            D_8009B698[4] = 0;
+            obj->unk6 = 1;
+        }
+        break;
+    }
+}
 
 void func_80102978(Obj *obj);
 void func_8010300C(Obj *obj);
@@ -89,6 +287,7 @@ void func_8011BA78(Obj *obj) {
 /* NONMATCHING notes: 173/182 words differ because GCC folds the copy of the opposite angle and saves fewer registers. */
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011B1CC", func_8011BD20);
 
+/* NONMATCHING notes: 275/583 words differ. GCC merges two rotation projections and assigns different registers to the offsets. */
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011B1CC", func_8011BFF8);
 
 /* Carry the linked object, play the release animation and spawn its replacement. */

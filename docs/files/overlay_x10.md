@@ -44,6 +44,7 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 | `func_80122650` | Start player event 13 and release the event flags after 250 ticks. |
 | `func_801227E8` | Move upward between the parent's sides, then save the new relative position. |
 | `func_80123038` | Dispatch the wave movement, player event and parent-relative motion states. |
+| `func_8011B1CC` | Follow a rotating link, climb or descend and move to the opposite side over twelve frames. |
 | `func_8011BA78` | Move toward the linked object and keep following it until a button press. |
 | `func_8011C914` | Carry the linked object, play the release animation and spawn its replacement. |
 | `func_8012ABE0` | Save the palette and alternate it with the next four rows twelve times. |
@@ -243,6 +244,11 @@ The former split at `func_8012E0A4` interrupted the state dispatch in
 with `python3 tools/sync_overlay_src.py x10`.
 
 ## Remaining register and branch differences
+
+`func_8011BFF8` differs in 275 of 583 words. GCC combines the two
+projections for the upper half of the angle range and allocates the
+offsets differently. Using a local center coordinate before the facing
+test matched the initial placement.
 
 `func_8012668C` differs in 44/515 words across the two jump setups. The compiler schedules the horizontal and vertical velocity calculations around the phase increments differently.
 
