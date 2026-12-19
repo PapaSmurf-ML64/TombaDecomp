@@ -788,7 +788,7 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_8011DFB8);
 /* NONMATCHING notes: The repeated model table loads and offset use different registers (7/46 words differ). */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_8011E520);
 
-extern volatile u8 D_800A53A7;
+extern u8 D_800A53A7;
 
 /* Lower the sprite over 240 updates and restore the player's movement state. */
 void func_8011E5D8(Obj *obj) {
