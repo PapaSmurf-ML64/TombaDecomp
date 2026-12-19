@@ -88,6 +88,7 @@ extern s8 D_80012014[];
 extern void *D_800123CC;
 extern Obj *D_8009C650;
 extern Obj *D_8009E454;
+extern u8 *D_8009B6A0;
 extern u8 D_8009BC98[], D_8009BCCE, D_8009BCCF;
 extern u8 D_8009BCA4, D_8009BCA6;
 extern s32 D_800A5424;
