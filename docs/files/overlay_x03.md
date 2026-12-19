@@ -6,6 +6,9 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80122104` | Fall to the ground and coordinate a timed impact sequence with the player. |
+| `func_8011FD48` | Rotate while falling, bounce twice and resume the saved action. |
+| `func_801219F0` | Walk, choose actions by camera distance and turn at obstacles. |
 | `func_80120DD8` | Accelerate past the camera, slow down and reverse after two timed animations. |
 | `func_80123EC8` | Dispatch movement and hit reactions, then release the object and update its parent counter. |
 | `func_80125048` | Alternate walking and waiting, turning at obstacles or toward the player. |

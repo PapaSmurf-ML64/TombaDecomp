@@ -1025,10 +1025,167 @@ s32 func_8011FC48(Obj *obj) {
     return choices[func_80022570() & 15];
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_8011FD48);
-
 extern Frame8 *D_80137AAC[];
 extern u8 D_800771FC[];
+
+/* Move the falling object and limit its vertical speed. */
+static inline void fallStep(Obj *obj, s16 acceleration) {
+    func_80022684(obj);
+    func_8011FB5C(obj);
+    if ((obj->unk82 += acceleration) > 1280) {
+        obj->unk82 = 1280;
+    }
+    obj->y.w += obj->unk82 * 256;
+}
+
+/* Spawn a landing effect unless the contact flags suppress it. */
+static inline void landingEffect(Obj *obj) {
+    Obj *effect;
+
+    if (!(obj->unk69 & 8)) {
+        effect = func_800183E4();
+        if (effect) {
+            effect->unk0 = 1;
+            effect->unk2 = 16;
+            effect->unk3 = 1;
+            effect->x.h.i = obj->x.h.i;
+            effect->y.h.i = obj->y.h.i + 16;
+            effect->z.h.i = obj->z.h.i;
+        }
+    }
+}
+
+/* Rotate during a fall, bounce twice and resume the saved action. */
+void func_8011FD48(Obj *obj) {
+    typedef struct {
+        u8 pad[10];
+        u8 phase, step;
+        s16 angle, count;
+    } Motion;
+    Motion *work = (Motion *)&obj->unkB4;
+
+    switch (obj->unk7) {
+    case 0:
+        obj->unk9C = 2;
+        work->angle = obj->unk8C;
+        work->count = 0;
+        obj->unk69 = 0;
+        obj->unk82 = 0;
+        obj->unk7++;
+        if (!obj->unk28) {
+            obj->unk28 = D_80077214;
+        }
+        break;
+    case 1:
+        fallStep(obj, 32);
+        if ((work->angle += 8) > 50) {
+            obj->unk69 = 0;
+            obj->unk7++;
+            work->angle = 192;
+            *(s16 *)&obj->unkAC = 23;
+            obj->unk24 = D_80137AAC[23];
+            loadFrameBounds(obj);
+        }
+        break;
+    case 2:
+        fallStep(obj, 32);
+        if ((work->angle += 5) >= 256) {
+            work->angle = 256;
+        }
+        if (func_8011FA40(obj)) {
+            landingEffect(obj);
+            obj->unk69 = 0;
+            work->angle = 256;
+            obj->unk28 = D_800771FC;
+            obj->unk20 = 2;
+            obj->unk7++;
+            *(s16 *)&obj->unkAC = 22;
+            obj->unk24 = D_80137AAC[22];
+            loadFrameBounds(obj);
+        }
+        break;
+    case 3:
+        if (--obj->unk20 == -1) {
+            obj->unk20 = 0;
+            obj->unk69 = 0;
+            work->angle = 0;
+            obj->unk82 = -768;
+            obj->unk9C = 1;
+            obj->unk7++;
+            *(s16 *)&obj->unkAC = 23;
+            obj->unk24 = D_80137AAC[23];
+            loadFrameBounds(obj);
+        }
+        break;
+    case 4:
+        fallStep(obj, 64);
+        if (obj->unk82 > 0) {
+            obj->unk9C = 2;
+            if (func_8011FA40(obj)) {
+                landingEffect(obj);
+                obj->unk20 = 2;
+                obj->unk7++;
+                *(s16 *)&obj->unkAC = 22;
+                obj->unk24 = D_80137AAC[22];
+                loadFrameBounds(obj);
+            }
+        }
+        break;
+    case 5:
+        if (--obj->unk20 == -1) {
+            obj->unk20 = 0;
+            work->angle = 0;
+            obj->unk9C = 1;
+            obj->unk82 = -512;
+            obj->unk69 = 0;
+            obj->unk7++;
+            *(s16 *)&obj->unkAC = 23;
+            obj->unk24 = D_80137AAC[23];
+            loadFrameBounds(obj);
+        }
+        break;
+    case 6:
+        fallStep(obj, 64);
+        if (!obj->unk20) {
+            if ((work->angle += 2) >= 22) {
+                work->angle = 224;
+                obj->unk20 = 1;
+                *(s16 *)&obj->unkAC = 24;
+                obj->unk24 = D_80137AAC[24];
+                loadFrameBounds(obj);
+            }
+        } else if ((work->angle += 4) >= 256) {
+            work->angle = 256;
+        }
+        if (obj->unk82 > 0) {
+            obj->unk9C = 2;
+            if (func_8011FA40(obj)) {
+                landingEffect(obj);
+                obj->unk69 = 0;
+                work->angle = 0;
+                obj->unk20 = 20;
+                obj->unk7++;
+                *(s16 *)&obj->unkAC = 16;
+                obj->unk24 = D_80137AAC[16];
+                loadFrameBounds(obj);
+            }
+        }
+        break;
+    case 7:
+        func_8011F788(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk6 = work->phase;
+            obj->unk7 = work->step;
+            obj->unk68 = 0;
+        }
+        break;
+    }
+    if (obj->unk2E) {
+        obj->unk8C = (u8)work->angle;
+    } else {
+        obj->unk8C = -work->angle & 255;
+    }
+}
 
 /* Jump, create a landing effect and resume the saved state after a pause. */
 void func_801203F8(Obj *obj) {
@@ -1257,7 +1414,196 @@ void func_80120DD8(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_80121320);
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_801219F0);
+extern u8 D_80134E60[], D_80134E70[];
+
+/* Advance the animation and play the sound encoded in a new frame. */
+static inline s32 advanceWithSound(Obj *obj) {
+    s32 result;
+    s16 sound;
+
+    if (obj->unk2C == 1) {
+        result = func_8011F788(obj);
+        sound = ((Frame8 *)obj->unk24)->unk4;
+        if (sound) {
+            func_80020058(sound >> 8, sound & 255);
+        }
+    } else {
+        result = func_8011F788(obj);
+    }
+    return result;
+}
+
+/* Choose the next action from the camera distance or restart the delay. */
+static inline void selectAction(Obj *obj) {
+    u8 action = func_8011FC48(obj);
+
+    if (action != 255) {
+        obj->unk6 = action;
+        obj->unk7 = 0;
+    } else {
+        obj->unk7 = 1;
+    }
+}
+
+/* Walk, choose an animation or action and turn after meeting an obstacle. */
+void func_801219F0(Obj *obj) {
+    typedef struct {
+        u8 variant, count;
+        u8 pad[8];
+        u8 phase, step;
+        u16 angle;
+        s16 missed;
+    } Motion;
+    /* Keep the work pointer in s2 so the animation result can survive the sound call in s1. */
+    register Motion *work __asm__("s2") = (Motion *)&obj->unkB4;
+    u8 action;
+    u8 anim;
+
+    switch (obj->unk7) {
+    case 12:
+        obj->unk2E = 1 - obj->unk2E;
+        obj->unk7 = 0;
+        /* fall through */
+    case 0:
+        obj->unk28 = D_80077214;
+        work->count = 0;
+        obj->unk7++;
+        /* fall through */
+    case 1:
+        work->missed = 0;
+        obj->unk69 = 0;
+        obj->unk9D = 0;
+        obj->unk20 = 56;
+        obj->unk7++;
+        if (D_80134E60[func_80022570() & 15]) {
+            obj->unk20 = 96;
+        }
+        *(s16 *)&obj->unkAC = 7;
+        obj->unk24 = D_80137AAC[7];
+        loadFrameBounds(obj);
+        break;
+    case 2:
+        if (--obj->unk20 == -1) {
+            obj->unk7++;
+        }
+        func_8011F8F4(obj);
+        obj->y.h.i += 4;
+        if (!func_8011FA40(obj) && work->missed++ >= 4) {
+            work->step = 6;
+            work->phase = 0;
+            obj->unk6 = 7;
+            obj->unk7 = 0;
+            break;
+        }
+        if (func_8011FB5C(obj)) {
+            obj->unk7 = 8;
+            break;
+        }
+        action = func_8011FC48(obj);
+        if (action != 255) {
+            obj->unk6 = action;
+            obj->unk7 = 0;
+        }
+        break;
+    case 3:
+        if (work->count == 3) {
+            obj->unk7 = 6;
+            break;
+        }
+        work->count++;
+        obj->unk7++;
+        work->variant = 0;
+        anim = D_80134E70[func_80022570() & 15];
+        *(s16 *)&obj->unkAC = anim;
+        obj->unk24 = D_80137AAC[anim];
+        loadFrameBounds(obj);
+        break;
+    case 4:
+        func_800226B0(obj);
+        func_8011FA40(obj);
+        if (advanceWithSound(obj)) {
+            if (!work->variant) {
+                selectAction(obj);
+            } else {
+                *(s16 *)&obj->unkAC = 3;
+                obj->unk7++;
+                if (work->variant == 1) {
+                    *(s16 *)&obj->unkAC = 5;
+                }
+                obj->unk24 = D_80137AAC[*(s16 *)&obj->unkAC];
+                loadFrameBounds(obj);
+            }
+        }
+        break;
+    case 5:
+        func_800226B0(obj);
+        func_8011FA40(obj);
+        if (advanceWithSound(obj)) {
+            selectAction(obj);
+        }
+        break;
+    case 6:
+        obj->unk20 = 90;
+        obj->unk28 = D_80077214;
+        obj->unk9D = 0;
+        obj->unk9C = 0;
+        obj->unk7++;
+        *(s16 *)&obj->unkAC = 9;
+        obj->unk24 = D_80137AAC[9];
+        loadFrameBounds(obj);
+        break;
+    case 7:
+        if (--obj->unk20 == -1) {
+            func_80022474(obj);
+            obj->unk6 = 0;
+            obj->unk7 = 0;
+            action = func_8011FC48(obj);
+            if (action == 255) {
+                break;
+            }
+            obj->unk6 = action;
+        }
+        func_8011F788(obj);
+        func_800226B0(obj);
+        func_8011FA40(obj);
+        break;
+    case 8:
+        obj->unk7++;
+        *(s16 *)&obj->unkAC = 6;
+        obj->unk24 = D_80137AAC[6];
+        loadFrameBounds(obj);
+        break;
+    case 9:
+        if (advanceWithSound(obj)) {
+            obj->unk7++;
+        }
+        func_800226B0(obj);
+        func_8011FA40(obj);
+        break;
+    case 10:
+        obj->unk20 = 60;
+        obj->unk9D = 0;
+        obj->unk7++;
+        *(s16 *)&obj->unkAC = 9;
+        obj->unk24 = D_80137AAC[9];
+        loadFrameBounds(obj);
+        break;
+    case 11:
+        if (--obj->unk20 == -1) {
+            obj->unk7 = 12;
+            action = func_8011FC48(obj);
+            if (action == 255) {
+                break;
+            }
+            obj->unk6 = action;
+            obj->unk7 = 0;
+        }
+        func_8011F788(obj);
+        func_800226B0(obj);
+        func_8011FA40(obj);
+        break;
+    }
+}
 
 /* Spin in the facing direction and accelerate downward to a speed limit. */
 void func_80121F94(Obj *obj) {
@@ -1288,7 +1634,140 @@ void func_80121F94(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_80122104);
+/* Probe both sides eight units below the object's center. */
+static inline void probeSides(Obj *obj) {
+    func_80043AB0((u8 *)obj, obj->unk40->h.i + 8, obj->y.h.i + 8, 0);
+    func_80043AB0((u8 *)obj, obj->unk40->h.i - 8, obj->y.h.i + 8, 1);
+}
+
+/* Drop to the ground and run the timed impact sequence with the player. */
+void func_80122104(Obj *obj) {
+    typedef struct { u8 pad[0xAE]; u16 contact; } State;
+    s16 angle, offset;
+    s32 surface;
+    Obj *effect;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk9C = 0;
+        func_80029734(0, 6);
+        obj->unk28 = D_80077214;
+        obj->unkF = -7;
+        obj->unk68 = 0;
+        obj->unk8C = 0;
+        obj->unk82 = 0;
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        if ((obj->unk82 += 64) > 1280) {
+            obj->unk82 = 1280;
+        }
+        obj->y.w += obj->unk82 * 256;
+        probeSides(obj);
+        if (func_8011FA40(obj)) {
+            obj->unk82 = 0;
+        }
+        break;
+    case 2:
+        D_800A539E = 2;
+        obj->unk20 = 4;
+        obj->unk6++;
+        *(s16 *)&obj->unkAC = 28;
+        obj->unk24 = D_80137AAC[28];
+        loadFrameBounds(obj);
+        func_800226B0(obj);
+        probeSides(obj);
+        func_8011FA40(obj);
+        break;
+    case 3:
+        if (--obj->unk20 == -1) {
+            obj->unk20 = 8;
+            obj->unk6++;
+            *(s16 *)&obj->unkAC = 29;
+            obj->unk24 = D_80137AAC[29];
+            loadFrameBounds(obj);
+            effect = func_800183E4();
+            if (effect) {
+                effect->unk0 = 1;
+                effect->unk2 = 16;
+                effect->unk3 = 0;
+                offset = -16;
+                if (obj->unk2E & 1) {
+                    offset = 16;
+                }
+                effect->x.h.i = obj->x.h.i + offset;
+                effect->y.h.i = obj->y.h.i;
+                effect->z.h.i = obj->z.h.i;
+                effect->unk2E = obj->unk2E & 1;
+            }
+        }
+        func_800226B0(obj);
+        probeSides(obj);
+        func_8011FA40(obj);
+        break;
+    case 4:
+        if (--obj->unk20 == -1) {
+            *(s16 *)&obj->unkAC = 30;
+            obj->unk24 = D_80137AAC[30];
+            loadFrameBounds(obj);
+            obj->unk6++;
+            obj->unk20 = 14;
+        }
+        func_800226B0(obj);
+        probeSides(obj);
+        func_8011FA40(obj);
+        break;
+    case 5:
+        func_80022684(obj);
+        obj->y.h.i += 3;
+        probeSides(obj);
+        if (func_8011FA40(obj)) {
+            angle = D_1F80027E;
+            if (angle < 0) {
+                angle = -angle;
+            }
+            if (angle > 8) {
+                angle = 8;
+            }
+            if (D_1F80027E < 0) {
+                angle = -angle;
+            }
+            obj->unk8C = -angle & 255;
+            obj->unkB2 = angle;
+            obj->unkB6 = (u8)((u16)-angle << 2);
+            ((State *)obj)->contact = D_1F800284;
+            obj->unk9C = 0;
+            surface = (D_1F800282 >> 5) & 15;
+            if (surface >= 14) {
+                obj->unk98 = 0;
+            }
+        }
+        if (--obj->unk20 == -1) {
+            D_800A5444 = 3;
+            *(s16 *)&obj->unkAC = 28;
+            obj->unk24 = D_80137AAC[28];
+            loadFrameBounds(obj);
+            obj->unk6++;
+        }
+        break;
+    case 6:
+        *(s16 *)&obj->unkAC = 28;
+        obj->unk24 = D_80137AAC[28];
+        loadFrameBounds(obj);
+        func_800226B0(obj);
+        probeSides(obj);
+        func_8011FA40(obj);
+        break;
+    case 7:
+        *(s16 *)&obj->unkAC = 31;
+        obj->unk24 = D_80137AAC[31];
+        loadFrameBounds(obj);
+        obj->unk6++;
+        break;
+    case 8:
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_801226DC);
 
