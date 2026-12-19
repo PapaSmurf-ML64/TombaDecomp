@@ -223,7 +223,81 @@ u8 *func_80042610(x, table)
     return offset + base;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80042654);
+typedef struct {
+    s16 x, z;
+} StripOrigin;
+
+extern u8 *D_1F800308[];
+extern StripOrigin D_8007E9E4, D_8007E9E8[];
+extern StripOrigin *D_8007E9F8[], *D_8007EA04;
+extern u8 *D_8007EAF4[];
+extern u16 D_8007EB74[];
+
+/* Select a collision strip by stage, area and depth, then locate the X column. */
+s32 func_80042654(x, z)
+    s16 x, z;
+{
+    StripOrigin *origin;
+    /* Keep the table base in the origin register across the area selections. */
+    register StripOrigin *table __asm__("$6");
+    u8 *base;
+    s16 row;
+    s16 column;
+    /* Reuse the limits pointer register for its byte to preserve the row load order. */
+    register u8 limit __asm__("$3");
+    register u8 *limits __asm__("$3");
+
+    if ((s16)x < D_800A38E4 - 170 || (s16)x > D_800A38E6 + 170 ||
+        (*(s32 *)&D_8009BCC8 != 14 && (s16)x < 0)) {
+        return (s32)D_8007EB74;
+    }
+    if (!D_8009BCC8 && D_8009BCCA != 3) {
+        if ((s16)z > 270) {
+            base = D_1F800308[0];
+            z -= 270;
+        } else {
+            base = D_1F800308[1];
+        }
+        table = D_8007E9F8[D_8009BCC8];
+        origin = table + D_8009BCCA;
+    } else if ((D_8009BCC8 == 4 || D_8009BCC8 == 12) && D_8009BCCA < 4) {
+        base = D_1F800308[D_1F8001C8 & 1];
+        origin = &D_8007E9E8[D_8009BCCA];
+    } else if (D_8009BCC8 == 3 && (D_8009BCCA == 1 || D_8009BCCA == 5)) {
+        if (D_800A53DC[1] < 0) {
+            base = D_1F800308[1];
+            origin = &D_8007E9E4;
+            z += 90;
+        } else {
+            base = D_1F800308[0];
+            table = D_8007EA04;
+            origin = table + D_8009BCCA;
+        }
+    } else {
+        base = D_1F800308[0];
+        table = D_8007E9F8[D_8009BCC8];
+        origin = table + D_8009BCCA;
+    }
+    if (D_1F8001C8 & 1) {
+        row = (origin->z - (s16)z) / 90;
+    } else {
+        row = ((s16)z - origin->z) / 90;
+    }
+    limits = D_8007EAF4[D_8009BCC8];
+    limit = limits[D_8009BCCA];
+    if (row > limit) {
+        row = limit;
+    }
+    if (row < 0) {
+        row = 0;
+    }
+    base += *(u16 *)(row * 2 + base + 8);
+    column = ((s16)x - origin->x) / 8;
+    if (column < 0) {
+        column = 0;
+    }
+    return (s32)(base + *(u16 *)((u32)base + (column << 1)));
+}
 
 /* Probably reads floor/terrain attribute bits from D_1F800282 and caches a type code (1..3) in obj+0xA1; returns 0 if flags 0x3000 set. */
 inline u8 func_80042978(u8 *a0) {
@@ -387,7 +461,114 @@ void func_80042FE4(Obj *obj) {
 /* NONMATCHING: 2/116 words differ in the order of the saved offset and mode. */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800431CC);
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004339C);
+extern s16 D_1F800280;
+extern s16 D_8009B0D0, D_8009B0D4, D_8009B0D8, D_8009B0DC;
+extern s16 D_8009B0E0, D_8009B0E8, D_8009B0EC, D_8009B0F0;
+extern s16 D_8009B0F4, D_8009B0F8;
+extern u16 D_8009B0E4;
+
+/* Adjust object Y by the first accepted ground span's distance from the probe. */
+s16 func_8004339C(p, x, probe)
+    void *p;
+    s16 x;
+    s32 probe;
+{
+    /* Keep the object across the scan, leaving the next registers for the loop invariants. */
+    register Obj *obj __asm__("$9") = p;
+    s16 y = probe;
+    s32 seen;
+    /* Reuse the packed range register for the margin and keep delta live through both tests. */
+    register s32 margin __asm__("$3");
+    s16 top;
+    /* Load the surface separately from the signed difference. */
+    register u16 surface __asm__("$2");
+    register s16 delta __asm__("$7");
+
+    D_8009B0D8 = *D_1F800278++;
+    if (D_8009B0D8) {
+        seen = 0;
+        do {
+            D_8009B0D8--;
+            D_8009B0E4 = *D_1F800278++;
+            if (D_8009B0E4 & 0x10) {
+                D_1F800278 += 3;
+                continue;
+            }
+            if (!(D_8009B0E4 & 1)) {
+                D_1F800278 += 3;
+                seen++;
+                continue;
+            }
+            D_8009B0DC = *D_1F800278++;
+            D_8009B0E0 = *D_1F800278++;
+            D_8009B0EC = *D_1F800278++;
+            if (seen) {
+                if (D_8009B0E0 > 0) {
+                    if (y > D_8009B0DC + D_8009B0E0 + 32) {
+                        return 0;
+                    }
+                } else if (y > D_8009B0DC + 32) {
+                    break;
+                }
+            }
+            seen++;
+            top = D_8009B0DC;
+            if (!D_8009B0E0) {
+                D_8009B0D0 = top;
+            } else {
+                D_8009B0F4 = D_8009B0EC & 15;
+                D_8009B0F8 = (D_8009B0EC >> 4) & 15;
+                if (!D_8009B0F8) {
+                    if (D_8009B0E0 > 0) {
+                        D_8009B0D0 = top;
+                    } else {
+                        D_8009B0D0 = top + D_8009B0E0;
+                    }
+                } else {
+                    D_8009B0E8 = x & 7;
+                    D_8009B0D0 = top + D_8009B0E0 * (D_8009B0E8 - D_8009B0F4) / D_8009B0F8;
+                }
+            }
+            surface = D_8009B0D0;
+            delta = surface - y;
+            D_8009B0D4 = delta;
+            D_8009B0F0 = D_8009B0EC >> 8;
+            if (D_8009B0F0 == 1) {
+                margin = D_8009B0EC & 15;
+                D_8009B0F4 = margin;
+                margin = (x & 7) - margin + 16;
+                D_8009B0E8 = x & 7;
+                if (-delta >= margin || delta > 0) {
+                    continue;
+                }
+            } else if (D_8009B0F0 == 2) {
+                margin = D_8009B0EC & 15;
+                D_8009B0F8 = (D_8009B0EC >> 4) & 15;
+                D_8009B0F4 = margin;
+                margin = margin + D_8009B0F8 - (x & 7) + 16;
+                D_8009B0E8 = x & 7;
+                if (-delta >= margin || delta > 0) {
+                    continue;
+                }
+            } else {
+                goto checkHeight;
+            }
+accept:
+            obj->y.h.i += delta;
+            obj->y.h.frac = 0;
+            D_1F80027E = D_8009B0E0;
+            D_1F800280 = D_8009B0DC;
+            D_1F800282 = D_8009B0E4;
+            D_1F800284 = (D_8009B0E4 & 0xE00) >> 9;
+            return 1;
+checkHeight:
+            if (delta <= 0) {
+                goto accept;
+            }
+        } while (D_8009B0D8);
+    }
+    return 0;
+}
 
 /* Look up collision height at (x, a2) for obj (stores lookup in D_1F800278) and run a probe routine; returns its s16 result. */
 s16 func_800436CC(u8 *a0, s16 a1, s16 a2) {
@@ -395,6 +576,7 @@ s16 func_800436CC(u8 *a0, s16 a1, s16 a2) {
     return func_8004339C(a0, a1, a2);
 }
 
+/* NONMATCHING notes: 126/220 words differ in saved inputs, signed column adjustments and the retry loop. */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80043740);
 
 /* Look up collision height at (x, a2) for obj (stores lookup in D_1F800278) and run a probe routine; returns its s16 result. */
@@ -638,8 +820,6 @@ check:
     } while (test != 0);
     return 0;
 }
-
-extern s16 D_1F800280;
 
 /* Record the first ground span with a surface at or below the probe. */
 s16 func_80045310(obj, x, y)
