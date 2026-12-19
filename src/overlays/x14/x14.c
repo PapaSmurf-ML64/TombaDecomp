@@ -73,9 +73,157 @@ void func_80115524(u8 *obj) {
     func_8002A240(obj);
 }
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_8011570C);
+extern u8 D_8009BCDD;
+extern void (*D_801249D0[])(Obj *);
+extern s16 D_801249EC[];
 
-void func_8011570C(Obj *obj);
+/* Dispatch area updates, run the transition sequence and shake the camera in area seven. */
+void func_8011570C(Obj *obj) {
+    Obj *player = &D_800A5398;
+    Obj *child;
+    s32 ready;
+    s32 step;
+    u8 *flag;
+    /* Keep the random offsets in v0, leaving a0 for the X pointer. */
+    register s32 noise __asm__("v0");
+    u16 base;
+    s16 y;
+
+    switch (obj->unk5) {
+    case 0:
+        flag = &D_8009C10A;
+        if (*flag) {
+            ready = func_8002AF44((u8 *)obj) & func_8002B664((u8 *)obj);
+            if (ready) *flag = 0;
+        } else {
+            obj->unk3 = 0;
+            obj->unk5++;
+            if (D_8009BCCA == 7) {
+                ((u8 *)obj)[0x6D] = 1;
+                ((u8 *)obj)[0x6E] = 2;
+                ((u8 *)obj)[0x6F] = 10;
+            }
+        }
+        break;
+    case 1:
+        if (D_8009BCA2) obj->unk5++;
+        func_8002A798((u8 *)obj);
+        func_8002A31C((u8 *)obj);
+        func_8002AFFC((u8 *)obj);
+        break;
+    case 2:
+        D_801249D0[obj->unk3](obj);
+        D_8009BCEA = 0;
+        break;
+    case 4:
+        D_8009BCA0.unk7 = 1;
+        func_8001E31C(D_801249EC[D_8009BCCA], 0);
+        *(s16 *)obj->pad48 = 340;
+        obj->unk5++;
+        break;
+    case 5:
+        if (--*(s16 *)obj->pad48 == -1) {
+            if (D_8009BCCA == 7) obj->unk5 = 12;
+            else obj->unk5++;
+        }
+        break;
+    case 6:
+        D_8009BCDD = 3;
+        D_8009BCA4 = 0;
+        obj->unk5++;
+        /* Fall through. */
+    case 7:
+        if (D_8009BCDD == 1) {
+            D_1F8001C6 = 2;
+            func_80020FAC();
+            D_1F8001CC = 1;
+            D_1F8001CD = D_801249C8[D_8009BCCA];
+            func_80017154(1, D_8001F1C0);
+            obj->unk5++;
+        }
+        break;
+    case 8:
+        if (!D_1F8001CC) obj->unk5++;
+        break;
+    case 9:
+        D_1F8001C6 = 0;
+        if (D_8009BCCA == 7) {
+            D_1F8003CE = 1;
+            obj->unk3 = 1;
+            obj->unk5 = 3;
+            D_8009BCEA = 0;
+        } else if (D_8009C62B == 0x7F) {
+            obj->unk5++;
+            D_8009BCDD = 4;
+            D_8009BCA4 = 0;
+        } else {
+            obj->unk3 = 1;
+            obj->unk5 = 3;
+            D_8009BCEA = 1;
+        }
+        break;
+    case 10:
+        if (!D_8009BCDD) {
+            *(s16 *)obj->pad48 = 60;
+            obj->unk5++;
+        }
+        goto update;
+    case 11:
+        if (--*(s16 *)obj->pad48 == -1) {
+            D_8009C0FC = 2;
+            D_8009C0FE = 5;
+            D_8009C108 = 1;
+            player->unk0 = 4;
+            player->unk4 = 5;
+            player->unk5 = 5;
+            player->unk6 = 0;
+            player->unk7 = 1;
+        }
+        /* Fall through. */
+    case 3:
+update:
+        D_801249D0[obj->unk3](obj);
+        break;
+    case 12:
+        /* Preserve the X save and the step and timer stores in that order. */
+        ((volatile s16 *)obj->pad48)[5] = ((Fix32 *)obj->unk34)->h.i;
+        step = *(volatile u8 *)&obj->unk5;
+        y = ((Fix32 *)&D_1F8000F0)->h.i;
+        *(volatile u8 *)&obj->unk5 = step + 1;
+        *(volatile s16 *)obj->pad48 = 120;
+        ((s16 *)obj->pad48)[6] = y;
+        func_8011781C();
+        break;
+    case 13:
+        if (--*(s16 *)obj->pad48 == -1) {
+            obj->unk5++;
+            D_8009BCA8 = 1;
+            D_8009BCA9 = 14;
+            player->unk0 = 5;
+            player->unk4 = 1;
+            player->unk5 = 48;
+            player->unk6 = 0;
+            child = func_80018354();
+            if (child) {
+                child->unk0 = 2;
+                child->unk2 = 0x54;
+                child->unk3 = 1;
+            }
+        }
+        goto shake;
+    case 14:
+        if (D_8009BCDD == 1) obj->unk5 = 7;
+shake:
+        noise = func_80022570() & 7;
+        base = ((s16 *)obj->pad48)[5] - 4;
+        ((Fix32 *)obj->unk34)->h.i = base + noise;
+        noise = func_80022570() & 3;
+        base = ((s16 *)obj->pad48)[6] - 2;
+        D_1F8000F2 = base + noise;
+        break;
+    }
+}
+
 
 /* Run the object update. */
 void func_80115BF0(Obj *obj) {
@@ -362,7 +510,7 @@ void func_80116210(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: GCC fills the allocation branch delay slot, shifting the following stores (22/30 words differ). */
+/* NONMATCHING notes: Binding the child to v1 leaves 4/30 words different around the allocation branch. An s32 function falling through reproduces the scheduling but conflicts with the caller declaration and callers ignore the result. */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_801163EC);
 
 extern void *D_8012939C[];
@@ -468,7 +616,7 @@ void func_8011662C(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: GCC fills the allocation branch delay slot and shifts the remaining stores (20/26 words differ). */
+/* NONMATCHING notes: Binding the child pointer to v1 leaves 4/26 words different around the allocation branch. An s32 function falling through reproduces the scheduling but conflicts with the caller declaration and the caller ignores the result. */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80116778);
 
 extern void *D_801293BC;
@@ -512,7 +660,6 @@ void func_801167E0(Obj *obj) {
 }
 
 extern void *D_80129340;
-extern u8 D_8009BCDD;
 void func_8004FB54(s32);
 
 /* Initialize the sprite and update its animation and triggered substate. */

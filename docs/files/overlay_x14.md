@@ -19,6 +19,7 @@ table shares the start of the module's read-only section with the label
 | Function | What it does |
 |---|---|
 | `func_80115524` | Update movement according to player state and check held buttons. |
+| `func_8011570C` | Dispatch area updates, run the transition sequence and shake the camera in area seven. |
 | `func_80115D60` | Cycle area palettes and select the first model part. |
 | `func_8011606C` | Follow the parent while its substate matches the sprite variant. |
 | `func_80116464` | Play the first animation once or move the other variants for a random duration. |
@@ -183,11 +184,11 @@ The second label in each pair falls inside the enclosing routine. Refresh existi
 
 | Routine | Words different | Detail |
 |---|---|---|
-| `func_801163EC` | 22/30 | GCC fills the delay slot after the allocation check. |
+| `func_801163EC` | 4/30 | Binding the child pointer changes allocation branch scheduling. An unused return value conflicts with the callers’ void declaration. |
 | `func_8011F97C` | 4/34 | Child pointer copy and allocation branch scheduling. |
 | `func_801204B4` | 4/32 | Child pointer copy and allocation branch scheduling. |
 | `func_80120AB0` | 49/60 | Allocation branch and direction argument scheduling. |
-| `func_80116778` | 20/26 | GCC fills the allocation delay slot for a void function. The only caller ignores the result, so the return type stays unresolved. |
+| `func_80116778` | 4/26 | Binding the child pointer leaves an extra copy. An unused return value conflicts with the caller’s void declaration. |
 | `func_80117894` | 5/135 | The model pointer store moves ahead of the rotation resets. |
 | `func_80118D9C` | 9/67 | Angle registers and the rotation load differ. |
 | `func_8011A38C` | 34/74 | Camera offset registers and initialization order differ. |
