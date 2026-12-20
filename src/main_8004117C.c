@@ -1171,11 +1171,113 @@ s16 func_80044620(u8 *a0, s16 a1, s16 a2) {
     return func_800443CC(a0, a1, a2);
 }
 
-/* NONMATCHING: 113/144 words differ in coordinate registers, column masking and signed span checks. */
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80044694);
+/* Check side flags and compare the probe column against sloped edges. */
+static inline s16 sideContact(s16 x, s16 y, s32 slopesOnly) {
+    /* Keep the remaining count in t2 across the slope division. */
+    register s16 count asm("t2");
+    s16 top, height, lo, width, delta, gap;
+    u16 flags, packed;
+    s32 seen;
+    s32 column;
+    /* Keep the signed height in a1 for the downward span check. */
+    register s32 h asm("a1");
+    s32 test;
+    s32 py;
+    /* Keep the low half of Y in s2 for the wrapping subtraction. */
+    register s16 probe asm("s2") = y;
 
-/* NONMATCHING: 114/142 words differ in saved coordinates, column masking and signed slope comparisons. */
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800448D4);
+    test = (s16)*D_1F800278++;
+    count = test;
+    if (!test) {
+        return 0;
+    }
+    seen = 0;
+    py = y;
+    do {
+        count--;
+        flags = *D_1F800278++;
+        if (!(flags & 12) || (slopesOnly && (flags & 16))) {
+            D_1F800278 += 3;
+            seen++;
+            goto skip;
+        }
+        top = *D_1F800278++;
+        height = *D_1F800278++;
+        packed = *D_1F800278++;
+        if (!height) {
+            goto skip;
+        }
+        lo = packed & 15;
+        width = (packed >> 4) & 15;
+        if (seen && py > top + 16) {
+            break;
+        }
+        seen++;
+        h = height;
+        delta = probe - top;
+        if (h < 0) {
+            /* Reserve v0 for the comparison so delta stays in a0. */
+            register s32 below asm("v0") = delta < h;
+            if (below) {
+                goto skip;
+            }
+            if (delta > 0) {
+                return 0;
+            }
+        } else {
+            if (delta > height) {
+                break;
+            }
+            /* Form the loop test here to fill the negative-delta branch delay slot. */
+            test = (u32)count << 16;
+            if (delta < 0) {
+                goto check;
+            }
+        }
+        if (!slopesOnly) {
+            D_1F800284 = (flags & 0xE00) >> 9;
+        }
+        if (flags & 16) {
+            if (flags & 4) {
+                return 1;
+            }
+            return (flags & 8) ? 2 : 0;
+        }
+        /* The byte cast lets GCC move the column mask outside the loop. */
+        column = (u8)x & 7;
+        gap = column - lo - width * (py - top) / height;
+        if (flags & 4) {
+            return gap >= 0;
+        }
+        if (flags & 8) {
+            return gap <= 0 ? 2 : 0;
+        }
+skip:
+        test = (u32)count << 16;
+check:;
+    } while (test);
+    return 0;
+}
+
+/* Classify side contact and cache the terrain type. */
+s16 func_80044694(Obj *obj, s16 x, s16 y) {
+    u8 unused[8]; /* Preserve the original frame size. */
+    /* Load the depth pointer into v1 so X can pass through v0. */
+    register Fix32 *depth asm("v1") = obj->unk44;
+
+    D_1F800278 = (u16 *)func_80042654(x, depth->h.i);
+    return sideContact(x, y, 0);
+}
+
+/* Classify side contact while skipping flagged edges. */
+s16 func_800448D4(Obj *obj, s16 x, s16 y) {
+    u8 unused[8]; /* Preserve the original frame size. */
+    /* Load the depth pointer into v1 so X can pass through v0. */
+    register Fix32 *depth asm("v1") = obj->unk44;
+
+    D_1F800278 = (u16 *)func_80042654(x, depth->h.i);
+    return sideContact(x, y, 1);
+}
 
 /* NONMATCHING notes: 51/380 words differ in the frame, retry registers and probe load order. */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80044B0C);
