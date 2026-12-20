@@ -27,6 +27,7 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 | `func_8012AA08` | Initialize a falling sprite and spin it until it leaves the active area. |
 | `func_8011E964` | Separate objects on flat and sloped surfaces and steer the bounce with the held buttons. |
 | `func_8011F884` | Select a hit reaction by subtype, contact strength and the target's flags. |
+| `func_8011FA14` | Link the second object on a close hit or start a recoil reaction. |
 | `func_8011FC7C` | Resolve side, top and bottom contacts with the linked parts. |
 | `func_8011FFA8` | Project the object onto a circular boundary and carry it along the upper arc. |
 | `func_80120404` | Separate objects at a height-dependent offset and select the contact side. |
@@ -95,6 +96,7 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 | `func_80115930` | Run the current area callback and select an exit from the camera and player state. |
 | `func_80117E90` | Set the rotation and bounds for 13 subtypes, update the object, or release it. |
 | `func_80119EC0` | Rotate subtype zero or drop the other subtypes and signal linked objects. |
+| `func_801205F4` | Test the saved point against a height-dependent outline and attach on the facing side. |
 | `func_80120710` | Check the height-dependent contact bounds and copy the facing bit on a hit. |
 | `func_8012D648` | Start event 0xB7 and reset the player state after a 200-tick countdown. |
 | `func_8011D178` | Reset and link the other object on contact and spawn effect 2. |
@@ -261,8 +263,6 @@ using a signed halfword angle for the first cosine improved register selection
 but left the projection branches merged.
 
 `func_8012668C` differs in 44/515 words across the two jump setups. The compiler schedules the horizontal and vertical velocity calculations around the phase increments differently.
-
-`func_8011FA14` differs in the last state test. Ordinary locals swap two registers (2/154 words), and binding the case constant causes a reload (1/154). Loading the center height separately and preserving the side calculation in a single-pass loop reduced `func_801205F4` to 14/71 differing words in the signed offset and contact side.
 
 `func_80122A28` differs in 7 of 388 words. Using inline helpers for the upper and lower bounds and separating the direction and speed setup from the timer stores with single-pass loops left one reversed motion-table address addition and three substate reads scheduled after their timer constants.
 Saving the substate before each timer write and isolating the stores with a

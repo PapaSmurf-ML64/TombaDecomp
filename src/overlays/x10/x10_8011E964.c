@@ -381,16 +381,64 @@ void func_8011F884(Obj *obj, Obj *other) {
     D_1F80019E = 0;
 }
 
-/* NONMATCHING notes: 1/154 words differ with a v0-bound case constant reloaded before the final comparison. Unbound C differs in 2/154. */
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011E964", func_8011FA14);
-
-static inline void recoil(Obj *obj, Obj *other) {
+static inline void recoil(Obj *obj, Obj *other, u8 mode) {
     obj->unk0 = 2;
     obj->unk2E = other->unk40->h.i > obj->unk40->h.i;
     obj->unk4 = 2;
     obj->unk5 = 0;
     obj->unk6 = 0;
-    func_800505B0((u8 *)obj, 2);
+    func_800505B0((u8 *)obj, mode);
+}
+
+/* Link on a close hit or put one object into its recoil state. */
+void func_8011FA14(Obj *obj, Obj *other) {
+    s32 hit = func_80051604(obj, other);
+
+    if ((s16)hit == -1) {
+        return;
+    }
+    if (!other->unkB4 && other->unk3 < 2) {
+        if (!(other->unk0 & 2) && !(obj->unk0 & 2) && !D_1F8001A4) {
+            recoil(obj, other, 1);
+        }
+        return;
+    }
+    if (!other->unk9C && other->unk3 < 2 && other->unk4 == 1) {
+        if (!(other->unk0 & 2) && !(obj->unk0 & 2) && !D_1F8001A4) {
+            recoil(obj, other, 1);
+        }
+        return;
+    }
+    switch (obj->unkAC) {
+    case 1:
+        if ((s16)hit < 3) {
+            other->unk0 = 2;
+            other->unk4 = 2;
+            other->unk5 = 1;
+            other->unk6 = 0;
+            other->unk2E = obj->unk2E & 1;
+            *(Obj **)obj->padE4 = other;
+            obj->unkAC = 2;
+            func_800224FC(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+            break;
+        }
+        /* fall through */
+    case 0:
+    case 3:
+        if (!(other->unk0 & 2) && !D_1F8001A4 && !(obj->unk0 & 2)) {
+            recoil(obj, other, 1);
+        }
+        break;
+    case 2:
+        if (other->unk0 != 3) {
+            other->unk0 = 3;
+            other->unk7A = obj->unk40->h.i > other->unk40->h.i;
+            other->unk4 = 2;
+            other->unk5 = 0;
+            other->unk6 = 0;
+        }
+        break;
+    }
 }
 
 /* Resolve side, top and bottom contacts with the linked parts. */
@@ -403,7 +451,7 @@ void func_8011FC7C(Obj *obj, Obj *other) {
 
     if (!other->unk3) {
         if ((s16)func_80051C98((u8 *)obj, (u8 *)other) && !(obj->unk0 & 2) && !D_1F8001A4) {
-            recoil(obj, other);
+            recoil(obj, other, 2);
         }
         return;
     }
@@ -433,7 +481,7 @@ void func_8011FC7C(Obj *obj, Obj *other) {
     if ((u16)(offset - dx) < 5) {
         obj->unk40->h.i = other->unk40->h.i + width;
         if (!(obj->unk0 & 2) && !D_1F8001A4) {
-            recoil(obj, other);
+            recoil(obj, other, 2);
         }
     } else if (dy <= 0) {
         if (obj->unkAC == 2) {
@@ -459,7 +507,7 @@ void func_8011FC7C(Obj *obj, Obj *other) {
                     func_800505B0((u8 *)obj, 4);
                 }
             } else {
-                recoil(obj, other);
+                recoil(obj, other, 2);
             }
         } else {
             obj->y.h.i = other->y.h.i - (other->unk70 + obj->unk70);
@@ -481,7 +529,7 @@ void func_8011FC7C(Obj *obj, Obj *other) {
             obj->unk7E = 0;
         }
         if (!(obj->unk0 & 2)) {
-            recoil(obj, other);
+            recoil(obj, other, 2);
         }
     }
 }
@@ -661,8 +709,61 @@ void func_80120404(Obj *obj, Obj *other) {
     }
 }
 
-/* NONMATCHING notes: 14/71 words differ in offset sign extension and side selection with a separate center height. */
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011E964", func_801205F4);
+/* Test the saved point against the outline and attach on the facing side. */
+void func_801205F4(Obj *p, Obj *other) {
+    /* Keep the object in a3 to free a0 for the horizontal coordinate. */
+    register Obj *obj asm("a3") = p;
+    s32 distance;
+    s32 center;
+    /* Keep the left extent in a2 and reuse v1 for the offset and width. */
+    register s32 pos asm("v1");
+    register u16 left asm("a2");
+    s32 side;
+    register s32 extent asm("v1");
+    s32 dy;
+    s16 height;
+    s32 dx;
+    u8 unused[8]; /* Preserve the original stack frame. */
+    register s32 x asm("a0");
+
+    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 45) >= 91) {
+        return;
+    }
+    center = other->unk34;
+    dy = *(u16 *)(obj->padE4 + 6) - center;
+    distance = dy + other->unk38;
+    if ((u16)distance > other->unk38) {
+        return;
+    }
+    height = -dy;
+    distance = (u16)D_8012E618[height >> 3];
+    left = other->unk6C;
+    x = (u16)other->unk40->h.i + distance;
+    dx = left + (*(u16 *)(obj->padE4 + 4) - x);
+    pos = (s16)distance;
+    other->unk30 = pos;
+    extent = other->unk6E;
+    dx = (u16)dx;
+    /* Preserve the width across the bounds test. */
+    do {
+        side = extent;
+    } while (0);
+    if (dx > extent) {
+        return;
+    }
+    if (obj->unk2E & 1) {
+        side -= left;
+    } else {
+        side = -left;
+    }
+    obj->unk40->h.i = side + (other->unk40->h.i + distance);
+    obj->unk9E = 7;
+    obj->unkB8 = side;
+    obj->unkBA = obj->y.h.i - other->y.h.i;
+    obj->unk7E = 0;
+    D_1F80019E = 0;
+    D_1F8003C0 = other;
+}
 
 /* Check the height-dependent contact bounds and copy the facing bit on a hit. */
 void func_80120710(Obj *obj, Obj *other) {
