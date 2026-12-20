@@ -269,8 +269,295 @@ s16 func_80121FF4(Obj *obj) {
     return contact;
 }
 
-/* NONMATCHING notes: 126/548 words differ in the projection branches. Binding the pivot to v1, the projected position pointer to v0 and the release position pointer to a0 matches the contact and release code. */
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80121748", func_8012228C);
+s32 func_801237D8(Obj *, Obj *, u8, s32);
+s32 func_801269B4(Obj *, Obj *);
+
+/* Climb a rotating segment and release on contact loss or a button press. */
+void func_8012228C(Obj *obj) {
+    /* The segment mode must be 0, 1 or 2 to initialize both coordinates. */
+    s16 y, bound;
+    s32 x;
+    /* Preserve the offsets across the sine and cosine calls, with the
+     * current sine result in v0 until the next projection starts. */
+    register s32 dx asm("s0");
+    register s32 offset asm("s2");
+    register s32 sine asm("v0");
+    s32 sideY;
+    register Obj *pivot asm("v1");
+    register s32 trigAngle asm("a0");
+    s32 cosine;
+    s32 side;
+    register s32 direction asm("s1");
+    s32 initial;
+    s32 center;
+    s32 angle;
+    s32 shifted;
+    s32 oppositeX;
+    s32 oppositeY;
+    register s32 phase asm("v1");
+    Obj *other, *target;
+    u16 pressed;
+
+    switch (obj->unk6) {
+    case 0:
+        func_800EDEBC(obj, 10);
+        obj->unk8C = 0;
+        obj->unkB6 = 0;
+        *(s16 *)(D_8009B698 + 2) = 0;
+        obj->unkAA = 1;
+        obj->unkB2 = 0;
+        obj->unk80 = 0;
+        obj->unk82 = 0;
+        center = D_8009E454->unk40->h.i + obj->unkB8;
+        obj->unk40->h.i = center + ((obj->unk2E & 1) ? 8 : -8);
+        obj->y.h.i = D_8009E454->y.h.i + obj->unkBA + 8;
+        func_800200EC(4, 127);
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(obj);
+        switch (D_8009E454->unk7A) {
+        case 0:
+        case 1:
+            initial = D_8009E454->unk8C;
+            if (initial < 2048) {
+                y = rsin(initial & 4095) * (D_8009E454->unk6C - 36) >> 12;
+            } else {
+                y = -(rsin(initial & 4095) * (D_8009E454->unk6C - 36)) >> 12;
+            }
+            break;
+        case 2:
+            initial = (D_8009E454->unk8C + 1024) & 4095;
+            if (initial < 2048) {
+                y = rsin(initial) * (D_8009E454->unk6C - 36) >> 12;
+            } else {
+                y = -(rsin(initial) * (D_8009E454->unk6C - 36)) >> 12;
+            }
+            break;
+        }
+        if (*(s16 *)(D_8009B698 + 2)) {
+            obj->y.w += 0x10000;
+        }
+        *(s16 *)(D_8009B698 + 2) = 1;
+        if (!(D_8009C9D8[0] & 0x50)) {
+            func_800EDEBC(obj, 12);
+        } else if (D_8009C9D8[0] & 0x10) {
+            func_800EDEBC(obj, 45);
+            obj->y.w -= 0x18000;
+            func_80043D2C((u8 *)obj, (s16)(obj->unk40->h.i + ((obj->unk2E & 1) ? -4 : 4)),
+                          (s16)(obj->y.h.i - 21));
+            if (!(D_1F8001F8 & 15)) {
+                func_80020058(29, 0);
+            }
+        } else if (D_8009C9D8[0] & 0x40) {
+            func_800EDEBC(obj, 12);
+            if (!(D_1F8001F8 & 15)) {
+                func_80020058(29, 0);
+            }
+            obj->y.w += 0x18000;
+        }
+        switch (D_8009E454->unk7A) {
+        case 1:
+            func_801237D8(obj, D_8009E454, 2, (D_8009E454->unk8C + 1024) & 4095);
+            break;
+        case 2:
+            func_801237D8(obj, D_8009E454, 1, D_8009E454->unk8C);
+            break;
+        }
+        if (obj->unk69 || func_800436CC((u8 *)obj, obj->unk40->h.i + ((obj->unk2E & 1) ? 9 : -9),
+                                        obj->y.h.i + 16)) {
+            obj->unk8C = D_80114638[obj->unkB0];
+            *(s16 *)(D_8009B698 + 2) = 0;
+            obj->unkAA = 0;
+            obj->unk9E = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            break;
+        }
+        bound = D_8009E454->y.h.i - y;
+        if (obj->y.h.i <= bound) {
+            obj->y.h.i = bound;
+        }
+        /* Keep the two facing paths separate through the angle adjustment.
+         * Narrowing the angle after the X step preserves the load order. */
+        pivot = D_8009E454;
+        switch (pivot->unk7A) {
+        case 0:
+        case 1:
+            angle = pivot->unk8C;
+            if (obj->unk2E & 1) {
+                obj->unk40->h.i -= 4;
+                do {
+                    x = (s16)angle;
+                } while (0);
+                if (x >= 2048) {
+                    obj->unk8C = ((x + 1024) >> 4) & 255;
+                    side = x + 3072;
+                    side &= 4095;
+                    direction = 4096;
+                    side = direction - side;
+                    cosine = rcos(side);
+                    trigAngle = side;
+                    dx = cosine * 8;
+                    dx >>= 12;
+                    sine = rsin(trigAngle);
+                    phase = angle & 4095;
+                    direction -= phase;
+                    trigAngle = direction;
+                    offset = sine * 8;
+                    offset >>= 12;
+                    x = dx + (-(rcos(trigAngle) * 8) >> 12);
+                    y = offset + (-(rsin(direction) * 8) >> 12);
+                    break;
+                } else {
+                    obj->unk8C = ((x + 3072) >> 4) & 255;
+                    side = x + 1024;
+                    side &= 4095;
+                    direction = 4096;
+                    side = direction - side;
+                    goto projectOpposite;
+                }
+            } else {
+                obj->unk40->h.i += 4;
+                do {
+                    x = (s16)angle;
+                } while (0);
+                if (x > 2048) {
+                    direction = 4096;
+                    dx = x + 1024;
+                    obj->unk8C = (dx >> 4) & 255;
+                    dx &= 4095;
+                    side = direction - dx;
+                    cosine = rcos(side);
+                    trigAngle = side;
+                    dx = cosine * 8;
+                    dx >>= 12;
+                    sine = rsin(trigAngle);
+                    phase = angle & 4095;
+                    direction -= phase;
+                    trigAngle = direction;
+                    offset = sine * 8;
+                    offset >>= 12;
+                    x = dx + (-(rcos(trigAngle) * 8) >> 12);
+                    y = offset + (-(rsin(direction) * 8) >> 12);
+                    break;
+                } else {
+                    goto lowAngle;
+                }
+            }
+        case 2:
+            shifted = (pivot->unk8C + 1024) & 4095;
+            if (obj->unk2E & 1) {
+                obj->unk40->h.i -= 4;
+                x = shifted;
+                if (x >= 2048) {
+                    obj->unk8C = ((x + 1024) >> 4) & 255;
+                    side = x + 3072;
+                    goto projectPerpendicular;
+                } else {
+                    obj->unk8C = ((x + 3072) >> 4) & 255;
+                    side = shifted + 1024;
+                    side &= 4095;
+                    direction = 4096;
+                    side = direction - side;
+                    goto projectOpposite;
+                }
+            } else {
+                obj->unk40->h.i += 4;
+                x = shifted;
+                if (x <= 2048) {
+lowAngle:
+                    dx = x + 3072;
+                    obj->unk8C = (dx >> 4) & 255;
+                    side = dx;
+                    side &= 4095;
+                    direction = 4096;
+                    side = direction - side;
+projectOpposite:
+                    cosine = rcos(side);
+                    trigAngle = side;
+                    offset = cosine * 8;
+                    offset >>= 12;
+                    sideY = (rsin(trigAngle) * 8) >> 12;
+                    direction -= ((x + 2048) & 4095);
+                    oppositeX = -(rcos(direction) * 8) >> 12;
+                    x = offset + oppositeX;
+                    oppositeY = -(rsin(direction) * 8) >> 12;
+                    y = sideY + oppositeY;
+                    break;
+                }
+                dx = x + 1024;
+                obj->unk8C = (dx >> 4) & 255;
+                side = dx;
+            }
+projectPerpendicular:
+            side &= 4095;
+            direction = 4096;
+            side = direction - side;
+            cosine = rcos(side);
+            trigAngle = side;
+            dx = cosine * 8;
+            dx >>= 12;
+            sine = rsin(trigAngle);
+            direction -= x;
+            trigAngle = direction;
+            offset = sine * 8;
+            offset >>= 12;
+            x = dx + (-(rcos(trigAngle) * 8) >> 12);
+            y = offset + (-(rsin(direction) * 8) >> 12);
+            break;
+        }
+        /* Keep the projected X pointer in v0 and the release pointer in a0. */
+        target = D_8009E454;
+        {
+            register Fix32 *projectPos asm("v0") = obj->unk40;
+            *(s16 *)&obj->padE4[4] = projectPos->h.i + x;
+            *(s16 *)&obj->padE4[6] = obj->y.h.i + y;
+        }
+        if (!func_801269B4(obj, target)) {
+            obj->unk40->h.i += (obj->unk2E & 1) ? 4 : -4;
+            obj->unk9E = 0;
+            obj->unk7C = 0;
+            obj->unk7E = 0;
+            obj->unkB2 = 0;
+            obj->unk80 = 0;
+            obj->unk82 = 0;
+            *(s16 *)(D_8009B698 + 2) = 0;
+            obj->unkAA = 0;
+            obj->unkAC = 1;
+            func_800ED788(obj);
+            obj->unk5 = 2;
+            obj->unk6 = 3;
+            break;
+        }
+        other = D_8009E454;
+        obj->unk40->h.i = other->unk40->h.i + obj->unkB8 - x;
+        obj->y.h.i = other->y.h.i + obj->unkBA - y;
+        break;
+    }
+    pressed = D_1F8001FC;
+    if (pressed & D_1F8003C6) {
+        D_8009C618 = 0;
+        obj->unkAA = 0;
+        obj->unk9C = 1;
+        obj->unk9E = 0;
+        *(s16 *)(D_8009B698 + 2) = 0;
+        {
+            register Fix32 *pos asm("a0") = obj->unk40;
+            s32 current = pos->h.i;
+            s32 dest = (obj->unk2E & 1) ? current + 16 : current - 16;
+            /* Store the release position before testing the other buttons. */
+            do {
+                pos->h.i = dest;
+            } while (0);
+        }
+        if ((D_8009BCEC & 64) && (D_8009C9D8[0] & D_1F8003C4)) {
+            obj->unkA7 = 1;
+        }
+        obj->unk5 = 2;
+        obj->unk6 = 0;
+    }
+}
 
 /* Check for a launch input, then return to movement as speed falls or contact changes. */
 void func_80122B1C(Obj *obj) {

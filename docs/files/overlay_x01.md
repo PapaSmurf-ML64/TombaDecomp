@@ -8,6 +8,7 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 |---|---|
 | `func_80121748` | Follow a rotating link, climb or descend, and switch sides over twelve frames. |
 | `func_80121FF4` | Project the held object's radius onto the offset fields and report contact. |
+| `func_8012228C` | Climb a rotating segment and release on contact loss or a button press. |
 | `func_80122B1C` | Check the launch input and change movement on loss of speed or contact. |
 | `func_80122E68` | Track the falling item with the camera and spawn effects until landing. |
 | `func_8012325C` | Set up the model and bounds, then play sound 22 and add item 11 on activation. |
@@ -292,6 +293,19 @@ and the supplied Z as 16.16 values.
 A failed allocation still advances the attempt index. It leaves
 the offset pointer at the next unused pair, so the subsequent
 successful spawn can have a subtype higher than its offset pair index.
+
+## Climbing a rotating segment
+
+`func_8012228C` projects a contact point from the segment angle and the
+object's facing. Segment mode 2 adds a quarter turn before the projection.
+At a half turn the facing bit determines which projection to use.
+`func_801269B4` tests the resulting point at offsets `0xE8` and `0xEA`.
+
+The two facing branches repeat the upper projection. On the opposite side
+each branch masks and reverses the angle before joining the shared
+projection. Joining either path earlier makes GCC 2.7.2 merge the branches
+before scheduling the angle arithmetic. Keeping the sine result in `v0`
+until the next projection also avoids an extra copy.
 
 ## Wave motion
 
