@@ -2789,7 +2789,78 @@ void func_8010300C(Obj *o) {
     o->unk6 = 2;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80103090);
+/* Approach the linked actor, then follow its position until released. */
+void func_80103090(Obj *o) {
+    volatile u16 *pad;
+    s16 reached;
+
+    switch (o->unk6) {
+    case 1:
+        o->unk20++;
+        func_8010DE48(o);
+        o->unk40->w += o->unk7C * 256;
+        o->unk7E += 8;
+        if (o->unk7E > 1664)
+            o->unk7E = 1664;
+        if (o->unk7E < -1664)
+            o->unk7E = -1664;
+        func_80022924(o);
+        reached = 0;
+        o->y.h.i += 8;
+        if (o->y.h.i + D_8009C650->unk70 >= D_8009C650->y.h.i) {
+            o->y.h.i = D_8009C650->y.h.i - D_8009C650->unk70;
+            reached++;
+        }
+        if (o->unk7C < 0) {
+            o->unk40->h.i -= 8;
+            if (o->unk40->h.i <= D_8009C650->unk40->h.i) {
+                o->unk40->h.i = D_8009C650->unk40->h.i;
+                if (reached) {
+                    func_800EDDDC(o, 13, 0);
+                    *(u16 *)(D_8009B698 + 46) = 255;
+                }
+            }
+        } else {
+            o->unk40->h.i += 8;
+            if (o->unk40->h.i >= D_8009C650->unk40->h.i) {
+                o->unk40->h.i = D_8009C650->unk40->h.i;
+                if (reached) {
+                    func_800EDDDC(o, 13, 0);
+                    *(u16 *)(D_8009B698 + 46) = 255;
+                }
+            }
+        }
+        if (o->unk69 || func_800431CC(o, (s16)(D_8009C650->y.h.i - o->y.h.i - o->unk70), 1) || o->unk20 > 10) {
+            o->unk20 = 0;
+            func_800EDEBC(o, 13);
+            o->unkAC = 3;
+            o->unk9C = 0;
+            o->unk7C = 0;
+            o->unk7E = 0;
+            o->unk40->h.i = D_8009C650->unk40->h.i;
+            o->y.h.i = D_8009C650->y.h.i - D_8009C650->unk70;
+            o->unk8C = (u8)D_8009C650->unk8C;
+            o->unk6 = 2;
+        }
+        break;
+    case 2:
+        pad = D_8009C9D8;
+        if (*pad & 128)
+            o->unk2E = 1;
+        if (*pad & 32)
+            o->unk2E = 0;
+        o->unk40->h.i = D_8009C650->unk40->h.i;
+        o->y.h.i = D_8009C650->y.h.i - D_8009C650->unk70;
+        if (D_1F8001FC & D_1F8003C6) {
+            o->unk9C = 1;
+            o->unk69 = 0;
+            o->unkB2 = 0;
+            o->unk5 = 15;
+            o->unk6 = 0;
+        }
+        break;
+    }
+}
 
 /* Probably: like func_80102204 with effect 2 spawned; carried object sits 0x70 above. */
 void func_80103390(Obj *o) {
@@ -4305,6 +4376,7 @@ void func_8010CB40(Obj *o) {
         o->unk74 = 0x200;
 }
 
+/* NONMATCHING notes: 6/161 words differ. A signed halfword delta masked after subtraction keeps the copy, but GCC swaps the current angle and masked delta registers. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010CBD8);
 
 /* Launch upward, switch to a facing-dependent pose on descent and handle contact. */
