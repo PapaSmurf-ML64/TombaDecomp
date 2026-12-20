@@ -380,9 +380,81 @@ int _otc(u32 *table, int count) {
 
 INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _clr);
 
-INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _dws);
+/* Upload the leading words directly and start DMA for the full blocks. */
+int _dws(TileRect *r, u32 *data) {
+    int words, blocks, extra, count;
+    /* The retail upload retains the command selection with this flag cleared. */
+    int alternate = 0;
 
-INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _drs);
+    set_alarm();
+    r->w = r->w < 0 ? 0 : r->w > D_80090CA0 ? D_80090CA0 : r->w;
+    r->h = r->h < 0 ? 0 : r->h > D_80090CA2 ? D_80090CA2 : r->h;
+    words = (r->w * r->h + 1) / 2;
+    if (words <= 0)
+        return -1;
+    /* Keep the block count separate while the loop counter becomes the remainder. */
+    extra = words >> 4;
+    count = extra;
+    extra = words - (count << 4);
+    blocks = count;
+    while (!(*D_80090D70 & 0x04000000)) {
+        if (get_alarm())
+            return -1;
+    }
+    *D_80090D70 = 0x04000000;
+    *D_80090D6C = 0x01000000;
+    *D_80090D6C = alternate ? 0xB0000000 : 0xA0000000;
+    *D_80090D6C = ((u32 *)r)[0];
+    *D_80090D6C = ((u32 *)r)[1];
+    while (extra--)
+        *D_80090D6C = *data++;
+    if (blocks) {
+        *D_80090D70 = 0x04000002;
+        *D_80090D74 = (u32)data;
+        *D_80090D78 = (blocks << 16) | 16;
+        *D_80090D7C = 0x01000201;
+    }
+    return 0;
+}
+
+/* Read the leading words directly and start DMA for the full blocks. */
+int _drs(TileRect *r, u32 *data) {
+    int words, blocks, extra, count;
+
+    set_alarm();
+    r->w = r->w < 0 ? 0 : r->w > D_80090CA0 ? D_80090CA0 : r->w;
+    r->h = r->h < 0 ? 0 : r->h > D_80090CA2 ? D_80090CA2 : r->h;
+    words = (r->w * r->h + 1) / 2;
+    if (words <= 0)
+        return -1;
+    /* Keep the block count separate while the loop counter becomes the remainder. */
+    extra = words >> 4;
+    count = extra;
+    extra = words - (count << 4);
+    blocks = count;
+    while (!(*D_80090D70 & 0x04000000)) {
+        if (get_alarm())
+            return -1;
+    }
+    *D_80090D70 = 0x04000000;
+    *D_80090D6C = 0x01000000;
+    *D_80090D6C = 0xC0000000;
+    *D_80090D6C = ((u32 *)r)[0];
+    *D_80090D6C = ((u32 *)r)[1];
+    while (!(*D_80090D70 & 0x08000000)) {
+        if (get_alarm())
+            return -1;
+    }
+    while (extra--)
+        *data++ = *D_80090D6C;
+    if (blocks) {
+        *D_80090D70 = 0x04000003;
+        *D_80090D74 = (u32)data;
+        *D_80090D78 = (blocks << 16) | 16;
+        *D_80090D7C = 0x01000200;
+    }
+    return 0;
+}
 
 /* Send a control command and cache its low byte by command number. */
 void _ctl(u32 command) {
