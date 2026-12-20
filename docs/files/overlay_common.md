@@ -167,6 +167,7 @@ From the source comments; not yet described in the sections above.
 | `func_800F1C00` | Choose the wind animation, drift, and steer while updating the movement timer. |
 | `func_800F1D3C` | Probably: flag HUD byte 8, stop vertical motion, 10-frame heading state, sub-state 3. |
 | `func_800F1D90` | Slow horizontal movement, save the remaining speed and reset the held state. |
+| `func_800F1EF8` | Update jump timing, airborne movement, landing actions and nearby interactions. |
 | `func_800F2940` | Probably: play sound 0x1C, reset; if flag 0xBE&0x20, play sound 0x3E and spawn two effects at the object. |
 | `func_800F29FC` | Probably: init a 10-frame state (heading by facing) and enter sub-state 3. |
 | `func_800F2A40` | Handle jump timing, airborne movement and landing transitions. |

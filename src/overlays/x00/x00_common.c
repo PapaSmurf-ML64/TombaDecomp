@@ -2180,7 +2180,313 @@ void func_800F1D90(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F1EF8);
+/* Update jump timing, airborne movement, landing actions and nearby interactions. */
+void func_800F1EF8(Obj *o) {
+    CommonAnimations table;
+    s32 padding[2]; /* Preserve the local frame. */
+    u16 t;
+    /* Prepare the actor argument before applying drift. */
+    register Obj *actor asm("a0");
+
+    switch (o->unk6) {
+    case 0: {
+        u8 *h;
+        o->unk20 = 10;
+        o->unk84 = 0;
+        o->unk88 = 0;
+        o->unk8C = 0;
+        o->unk69 = 0;
+        o->unk9E = 0;
+        o->unkAA = 0;
+        o->padC3 = 0;
+        o->unk69 = 0;
+        o->unk9C = 1;
+        o->unkB0 = 0;
+        o->pad9F[1] = 0;
+        o->pad9F[2] = 0;
+        o->unkB6 = 0;
+        o->unk7C = func_8002296C(0, o->unkB2);
+        o->unk7E = 0;
+        D_8009B698[8] = 0;
+        h = D_8009B698;
+        *(u16 *)(h + 44) = 4;
+        *(u16 *)(h + 32) = 0;
+        h[5] = 0;
+        if (o->unkAC >= 2) {
+            D_8009C650 = D_800A547C;
+            D_8009C650->unk4 = 2;
+            D_8009C650->unk5 = 2;
+            D_8009C650->unk6 = 0;
+        }
+        o->unkAC = 0;
+        func_8010E678(o);
+        table = D_800E7764;
+        o->unk24 = table.animation[*(u16 *)(D_8009B698 + 44)];
+        func_800229FC(o);
+        *(u16 *)(D_8009B698 + 46) = *(u16 *)(D_8009B698 + 44);
+        func_80020058(2, 4);
+        o->unk6 = 1;
+        /* fall through */
+    }
+    case 1:
+        if (o->unk7E >= 0) {
+            D_8009B698[8] = 1;
+            o->unk6 = 2;
+        }
+        if (D_8009C9D8[0] & D_1F8003C6) {
+            u8 *h = D_8009B698;
+            if (h[8])
+                goto move;
+            if (++*(u16 *)(h + 0x20) >= 14) {
+                h[8] = 1;
+                o->unk6 = 2;
+            }
+        } else {
+            u8 *h;
+            D_8009B698[8] = 1;
+            h = D_8009B698;
+            t = *(u16 *)(h + 0x20);
+            if (t >= 5) {
+                o->unk6 = 2;
+                goto move;
+            }
+            *(u16 *)(h + 0x20) = t + 1;
+        }
+        func_8010E678(o);
+        /* fall through */
+    case 2:
+    move:
+        actor = o;
+        do {
+            o->unk40->w += D_8009BCAC * 256;
+        } while (0);
+        o->y.w += D_8009BCAE * 256;
+        func_80022A50(actor);
+        if (o->unkA7) {
+            s16 x = o->x.h.i;
+            s16 y = o->y.h.i;
+            s16 z = o->z.h.i;
+            Obj *p;
+            s16 *d;
+
+            if (func_800EE26C() == 0 && D_1F800238 >= 6) {
+                p = func_800183E4();
+                if (p != NULL) {
+                    p->unk0 = 1;
+                    p->unk2 = 0x31;
+                    p->unk3 = 1;
+                    p->x.h.i = x;
+                    p->y.h.i = y;
+                    p->z.h.i = z;
+                    d = D_80114530[0][*(u16 *)&D_1F8001F8 & 7];
+                    p->unk40->h.i += d[0];
+                    p->y.h.i += d[1];
+                }
+            }
+        }
+        func_8010E750(o);
+        func_8010DE48(o);
+        o->unk40->w += o->unk7C * 256;
+        func_8010E444(o);
+        func_80022924(o);
+        if (o->unk7E > -900)
+            func_800EDFA0(o);
+        if (o->unk7E > 0) {
+            s32 a = 0x10;
+            D_8009B698[8] = 1;
+            o->unk7E = 0;
+            o->unk82 = 0;
+            o->unk84 = 0;
+            if (o->unk2E & 1) {
+                a = 0xF0;
+            }
+            o->unk20 = 10;
+            o->unk9C = 2;
+            o->unk88 = a;
+            o->unkAC = 1;
+            o->unk6 = 3;
+        }
+        if (func_80042F20(o)) {
+            s32 a = 0x10;
+            D_8009B698[8] = 1;
+            o->unk7E = 0;
+            o->unk82 = 0;
+            o->unk84 = 0;
+            if (o->unk2E & 1) {
+                a = 0xF0;
+            }
+            o->unk20 = 10;
+            o->unk9C = 2;
+            o->unk88 = a;
+            o->unkAC = 1;
+            o->unk6 = 3;
+        }
+        func_800436CC((u8 *)o, o->unk40->h.i, (s16)(o->y.h.i + 16));
+        o->unk69 = 0;
+        break;
+    case 3:
+        actor = o;
+        do {
+            o->unk40->w += D_8009BCAC * 256;
+        } while (0);
+        o->y.w += D_8009BCAE * 256;
+        func_80022A50(actor);
+        if (o->padC8[1])
+            func_800F1C00(o);
+        else
+            func_800F1A84(o);
+        func_8010E750(o);
+        D_8009B698[8] = 1;
+        o->unk9E = 0;
+        o->unkB0 = 0;
+        o->unkB6 = 0;
+        func_80042F20(o);
+        if (o->unkAC == 2) {
+            D_8009C650 = *(Obj **)o->padE4;
+            D_8009B698[8] = 0;
+            o->unkA7 = 0;
+            o->unkA5 = 0;
+            o->unk5 = 14;
+            o->unk6 = 0;
+            o->unkAB &= 127;
+        } else if (o->unk69 == 1) {
+            func_800F1D90(o);
+            if (o->unkAB & 128) {
+                o->unkA4 = 0;
+                switch (D_8009C619) {
+                case 1:
+                    o->unk5 = 42;
+                    break;
+                case 2:
+                    o->unk5 = 43;
+                    break;
+                }
+                o->unk6 = 0;
+            } else if (o->unkBE & 8) {
+                D_8009B698[8] = *(u8 *)&o->unk2E & 1;
+                o->unk5 = 27;
+                o->unk6 = 0;
+            } else {
+                u8 *h;
+                o->unkA4 = 0;
+                h = D_8009B698;
+                *(u16 *)(h + 46) = 65535;
+                *(u16 *)(h + 40) = 65535;
+                *(u16 *)(h + 42) = 65535;
+                o->unk8C = D_80114638[o->unkB0];
+                o->unk5 = 1;
+                o->unk6 = 0;
+                if (D_1F8001FC & D_1F8003C6) {
+                    D_8009C618 = 0;
+                    o->unk5 = 2;
+                    o->unk6 = 0;
+                }
+            }
+        } else if (func_800431CC(o, 4, 0)) {
+            func_800F1D90(o);
+            if (o->unkAB & 128) {
+                o->unkA4 = 0;
+                o->unkA5 = 0;
+                *(u16 *)(D_8009B698 + 32) = 0;
+                switch (D_8009C619) {
+                case 1:
+                    o->unk5 = 42;
+                    break;
+                case 2:
+                    o->unk5 = 43;
+                    break;
+                }
+                o->unk6 = 0;
+            } else if (o->unkBE) {
+                /* Reload the action after the landing stores, as in the original. */
+                o->unk5 = 1;
+                o->unk7E = 0;
+                o->unk6 = 0;
+                if (o->unk5 != 16 && o->unk5 != 23 && o->unk5 != 27 && o->unk5 != 30) {
+                    if ((o->unkBE & 2) && !o->unk9C) {
+                        if ((o->unkBE & 1) ? o->unkB2 < -324 : o->unkB2 > 324) {
+                            D_8009B698[8] = *(u8 *)&o->unk2E & 1;
+                            o->unk5 = 16;
+                            o->unk6 = 0;
+                        }
+                    } else if (o->unkBE & 4) {
+                        D_8009B698[8] = *(u8 *)&o->unk2E & 1;
+                        o->unk5 = 23;
+                        o->unk6 = 0;
+                    } else if (o->unkBE & 16) {
+                        if ((o->unkBE & 1) ? o->unkB2 < -324 : o->unkB2 > 324) {
+                            D_8009B698[8] = *(u8 *)&o->unk2E & 1;
+                            o->unk5 = 30;
+                            o->unk6 = 0;
+                        }
+                    }
+                }
+                if (o->unkBE & 32) {
+                    D_8009B698[8] = *(u8 *)&o->unk2E & 1;
+                    o->unk5 = 31;
+                    o->unk6 = 0;
+                }
+            } else {
+                u8 *h;
+                o->unkA4 = 0;
+                o->unkA5 = 0;
+                h = D_8009B698;
+                *(u16 *)(h + 32) = 0;
+                *(u16 *)(h + 46) = 65535;
+                *(u16 *)(h + 40) = 65535;
+                *(u16 *)(h + 42) = 65535;
+                o->unk5 = 1;
+                o->unk6 = 0;
+                if (D_1F8001FC & D_1F8003C6) {
+                    D_8009C618 = 0;
+                    o->unk5 = 2;
+                    o->unk6 = 0;
+                }
+            }
+        } else if (D_8009BCF8 == 3 && (D_1F8001FC & D_1F8003C6)) {
+            D_8009C618 = 0;
+            if (o->unkCC == 1) {
+                s32 original;
+                /* Keep speed separate from the signed test and the reversed value. */
+                register s32 speed asm("v1");
+                o->unkAC = 0;
+                D_8009B698[4] = 0;
+                original = o->unkB2;
+                speed = original;
+                if (original < 0) {
+                    s32 reverse = speed;
+                    if (!(o->unk2E & 1))
+                        reverse = -speed;
+                    o->unkB2 = reverse;
+                } else {
+                    if (o->unk2E & 1)
+                        speed = -speed;
+                    o->unkB2 = speed;
+                }
+                o->unk5 = 69;
+                o->unk6 = 0;
+                return;
+            }
+        }
+        if (o->unk7E > 0)
+            o->unk9C = 2;
+        break;
+    }
+    if (o->unkAC < 2) {
+        D_8009E454 = (Obj *)func_80059B58(o, 0);
+        if (D_8009E454) {
+            actor = o;
+            D_8009B698[8] = 0;
+            *(u16 *)(D_8009B698 + 32) = 0;
+            o->unkAC = 0;
+            o->unkA7 = 0;
+            o->unk9C = 0;
+            actor->unkB2 = 0;
+            func_800EEFEC(actor, (s32)D_8009E454 == 1);
+        }
+    }
+    func_800EE26C();
+}
 
 
 /* Probably: play sound 0x1C, reset; if flag 0xBE&0x20, play sound 0x3E and spawn two effects at the object. */
