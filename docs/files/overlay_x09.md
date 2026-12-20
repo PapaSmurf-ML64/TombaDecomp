@@ -134,9 +134,9 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_80124148` | Fly toward a point above the nearer screen edge and check for contact. | matched |
 | `func_8011F7C0` | Probe both sides of a platform and follow its horizontal motion on landing. | matched |
 | `func_80122734` | Jump backward, slide after landing and resume the selected action. | 2/270 words differ in launch scheduling |
-| `func_8011AE5C` | Carry the player left on a bobbing platform and release them into a jump. | 2/307 words differ in the sine sample register |
+| `func_8011AE5C` | Carry the player left on a bobbing platform and release them into a jump. | matched |
 | `func_80122B6C` | Set the player state after a short delay, then walk or fall according to contact. | matched |
-| `func_8011D41C` | Jump from the carrier and test for contact during the return arc. | 10/364 words differ in X load and Y update scheduling |
+| `func_8011D41C` | Jump from the carrier and test for contact during the return arc. | 7/364 words differ in pointer loads and Y update scheduling |
 | `func_80121CF0` | Jump toward the target and choose a new action after landing. | matched |
 | `func_8011CB24` | Rotate around the carrier and handle input during and after the turn. | 1/417 words differ in shift signedness for the masked angle |
 | `func_8011D9CC` | Move along the carrier and check for contact above, below and ahead. | matched |
@@ -146,6 +146,12 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 All other functions remain in assembly.
 
 ## Contact and carrier matching notes
+
+- `func_8011AE5C` adds the sine sample to itself. With the sample bound to
+  v0 and the displacement to a0, multiplication by two merges the registers.
+- `func_8011D41C` reads the carrier after the step 3 X update and accesses
+  Y and vertical velocity through volatile pointers. This leaves seven
+  differences in the pointer loads and Y update.
 
 - `func_80120278` uses the same full-width probe result binding as
   `func_8011FFAC`. Comparing the other object’s contact state with the saved

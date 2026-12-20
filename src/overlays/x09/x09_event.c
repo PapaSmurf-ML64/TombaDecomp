@@ -1,8 +1,162 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-/* NONMATCHING notes: Sine sample and doubled Y displacement share a register, 2/307 words differ. */
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011AE5C);
+extern s16 D_8012A5B4[], D_8012A5B6[], D_8012A5B8[];
+extern void *D_8012CF40[];
+
+/* Carry the player left on a bobbing platform and release them into a jump. */
+void func_8011AE5C(Obj *obj) {
+    Obj *player = &D_800A5398;
+    s32 index;
+    s16 x;
+
+    switch (obj->unk4) {
+    case 0:
+        if (!D_8009C114) {
+            obj->unk4 = 3;
+            break;
+        }
+        if (D_800A53AA < 640) {
+            obj->unk4 = 2;
+            break;
+        }
+        /* Store the facing before reading the player position. */
+        *(volatile u16 *)&obj->unk2E = 1;
+        if (D_800A53D8[1] > 720) {
+            index = 1;
+            obj->unk5 = 0;
+            obj->unk4++;
+        } else {
+            index = 0;
+            obj->unk5 = 4;
+            obj->unk4++;
+        }
+        obj->x.w = D_8012A5B4[index * 4] * 65536;
+        obj->y.w = D_8012A5B6[index * 4] * 65536;
+        obj->z.w = D_8012A5B8[index * 4] * 65536;
+        obj->unkA7 = 0;
+        if (!obj->unk3) {
+            obj->unk6C = 32;
+            obj->unk6E = 64;
+            obj->unk70 = 4;
+            obj->unk72 = 16;
+            obj->unkF = -10;
+        } else {
+            obj->unk0 = 2;
+            obj->unkF = 10;
+        }
+        obj->unk1E = 1;
+        obj->unkD = 0;
+        obj->unk69 = 0;
+        obj->unk24 = D_8012CF40[obj->unkC];
+        obj->unk3C = D_1F8002D4[0];
+        func_800229FC(obj);
+        break;
+    case 1:
+        func_80022E44(obj);
+        if (obj->unk3) {
+            Obj *parent = obj->unk90;
+
+            obj->x.h.i = parent->x.h.i;
+            /* Finish the parent position copy before checking player X. */
+            *(volatile s16 *)&obj->y.h.i = parent->y.h.i;
+            if (D_800A53AA < 238) {
+                obj->unk4++;
+            }
+            break;
+        }
+        {
+            /* Addition keeps the sample in v0 and the doubled displacement in a0.
+               The single pass delays the position read until both are ready. */
+            register s32 dy asm("a0");
+
+            do {
+                register s32 sample asm("v0");
+
+                obj->unkA7 += 2;
+                sample = D_8007D988[obj->unkA7];
+                dy = sample + sample;
+            } while (0);
+            obj->y.w += dy;
+        }
+        switch (obj->unk5) {
+        case 0:
+            if (player->x.h.i < 940 && player->unk69) {
+                player->unk4 = 5;
+                player->unk5 = 0;
+                player->unk6 = 0;
+                obj->unk7C = -128;
+                x = player->x.h.i;
+                obj->unk22 = 60;
+                obj->unkB4 = x - obj->x.h.i;
+                obj->unk5++;
+            }
+            break;
+        case 1:
+            if (--obj->unk22 == 0) {
+                obj->unk5++;
+            }
+            break;
+        case 2:
+            player->x.w += obj->unk7C * 256;
+            obj->x.h.i = player->x.h.i - obj->unkB4;
+            player->y.h.i = obj->y.h.i - 16;
+            if (player->x.h.i < 730) {
+                obj->unk20 = 30;
+                obj->unk5++;
+                obj->y.h.i += 8;
+            }
+            break;
+        case 3:
+            player->x.w += obj->unk7C * 256;
+            obj->x.h.i = player->x.h.i - obj->unkB4;
+            player->y.h.i = obj->y.h.i - 16;
+            if (obj->x.h.i < 450) {
+                player->unk2E = 1;
+                D_8009B698[9] = 5;
+                player->unk9C = 1;
+                player->unk7C = -576;
+                player->unk4 = 6;
+                player->unk69 = 0;
+                player->unkB2 = 0;
+                player->unk80 = 0;
+                player->unk82 = 0;
+                player->unk7E = 0;
+                player->unk5 = 4;
+                player->unk6 = 0;
+                obj->unk5++;
+            }
+            break;
+        case 4:
+            if (player->unk69) {
+                player->unkB2 = 0;
+                player->unk4 = 1;
+                player->unk5 = 0;
+                player->unk6 = 0;
+                D_8009BCA7 = 0;
+                obj->unk5++;
+            }
+            break;
+        case 5:
+            if (D_8009C618 != 3 && player->x.h.i > 382) {
+                player->x.h.i = 382;
+            }
+            if (player->x.h.i < 238) {
+                obj->unk4++;
+            }
+            break;
+        }
+        break;
+    case 2:
+        if (D_8009C618 != 3 && D_800A53AA > 382) {
+            D_800A53AA = 382;
+        }
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 static inline Obj *spawnEventPart(s32 x, u8 slot) {
     Obj *part = func_800183E4();
@@ -800,7 +954,9 @@ void func_8011D3A8(Obj *obj) {
     obj->unk8C = rotation;
 }
 
-/* NONMATCHING notes: The carrier contact check reloads X later during the arc update, 10/364 words differ. */
+/* NONMATCHING notes: In step 3, taking the carrier after updating X and using
+   volatile Y position and velocity updates leaves 7/364 words different in
+   the carrier and X pointer loads and the Y update. */
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011D41C);
 
 s16 func_80120814(void *, s32, s32, s32);

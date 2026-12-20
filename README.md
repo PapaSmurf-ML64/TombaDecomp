@@ -5,13 +5,13 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 ## Decompilation progress
 
 <!-- STATUS-BEGIN -->
-![Code matched](https://img.shields.io/badge/code-80.52%25-blue) ![Functions matched](https://img.shields.io/badge/functions-2734%2F3060-blue)
+![Code matched](https://img.shields.io/badge/code-80.66%25-blue) ![Functions matched](https://img.shields.io/badge/functions-2736%2F3060-blue)
 
 | Scope | Matched code | Bytes matched | Functions matched |
 |---|---|---:|---:|
-| **Overall** | `████████████████░░░░` 80.52% | 1,280,380 / 1,590,156 | 2,734 / 3,060 |
+| **Overall** | `████████████████░░░░` 80.66% | 1,282,576 / 1,590,156 | 2,736 / 3,060 |
 | **Main executable** | `████████████████░░░░` 79.36% | 224,232 / 282,564 | 681 / 737 |
-| **Overlays** | `████████████████░░░░` 80.77% | 1,056,148 / 1,307,592 | 2,053 / 2,323 |
+| **Overlays** | `████████████████░░░░` 80.94% | 1,058,344 / 1,307,592 | 2,055 / 2,323 |
 
 Progress measures matched game-code bytes. PsyQ 3.7 library code (~112 KB from 0x8005B38C) is excluded, and shared area-overlay code counts once.
 
@@ -46,7 +46,7 @@ All 25 configured overlay images rebuild byte-identically.
 |---|---|---:|---:|
 | `area common (x00..x19)` | `██░░░░░░░░░░░░░░░░░░` 9.37% | 122 / 306 | 158,804 |
 | `x00_801211A0` | `████████████████████` 100.00% | 95 / 95 | 0 |
-| `x09_event` | `███████████████░░░░░` 75.08% | 58 / 67 | 9,592 |
+| `x09_event` | `████████████████░░░░` 78.27% | 59 / 67 | 8,364 |
 | `dspsub` | `███████████████████░` 95.78% | 39 / 41 | 1,444 |
 | `x03_8011D098` | `████████████████████` 100.00% | 60 / 60 | 0 |
 | `x06_sprite` | `███████████████████░` 97.75% | 33 / 35 | 636 |
@@ -87,7 +87,7 @@ All 25 configured overlay images rebuild byte-identically.
 | `x02_spawn` | `████████████████████` 100.00% | 7 / 7 | 0 |
 | `dspsub2` | `█████████░░░░░░░░░░░` 47.18% | 14 / 16 | 5,312 |
 | `x04_801267AC` | `████████████████████` 100.00% | 19 / 19 | 0 |
-| `dspsub2_display` | `███████████████░░░░░` 75.70% | 13 / 15 | 2,284 |
+| `dspsub2_display` | `█████████████████░░░` 86.00% | 14 / 15 | 1,316 |
 | `x03_8011B018` | `████████████████████` 100.00% | 14 / 14 | 0 |
 | `x00_80135708` | `████████████████████` 100.00% | 15 / 15 | 0 |
 | `x10_8012ABE0` | `███████████████████░` 93.97% | 22 / 23 | 496 |
