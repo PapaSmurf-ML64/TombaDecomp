@@ -2932,7 +2932,101 @@ void func_8010254C(Obj *o) {
     o->unk6 = 2;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801025E0);
+Obj *func_80135A94(s16, s16, s16, s16, s16, s16);
+
+/* Approach the linked actor, track its position and handle release by type. */
+void func_801025E0(Obj *o) {
+    volatile u16 *pad;
+    s16 reached;
+
+    switch (o->unk6) {
+    case 1:
+        o->unk20++;
+        func_800ED9E0(o);
+        reached = 0;
+        o->y.h.i += 8;
+        if (o->y.h.i + D_8009C650->unk70 >= D_8009C650->y.h.i) {
+            o->y.h.i = D_8009C650->y.h.i - D_8009C650->unk70;
+            reached++;
+        }
+        if (o->unk7C < 0) {
+            o->unk40->h.i -= 8;
+            if (o->unk40->h.i <= D_8009C650->unk40->h.i) {
+                o->unk40->h.i = D_8009C650->unk40->h.i;
+                if (reached) {
+                    o->unk20 = 0;
+                    func_800EDEBC(o, 13);
+                    func_800224FC(2, o->x.h.i, o->y.h.i, o->z.h.i);
+                    o->unkAC = 3;
+                    o->unk9C = 0;
+                    o->unk7C = 0;
+                    o->unk7E = 0;
+                    o->unk40->h.i = D_8009C650->unk40->h.i;
+                    o->y.h.i = D_8009C650->y.h.i - (D_8009C650->unk72 - D_8009C650->unk70);
+                    o->unk6 = 2;
+                }
+            }
+        } else {
+            o->unk40->h.i += 8;
+            if (o->unk40->h.i >= D_8009C650->unk40->h.i) {
+                o->unk40->h.i = D_8009C650->unk40->h.i;
+                if (reached) {
+                    o->unk20 = 0;
+                    func_800EDEBC(o, 13);
+                    func_800224FC(2, o->x.h.i, o->y.h.i, o->z.h.i);
+                    o->unkAC = 3;
+                    o->unk9C = 0;
+                    o->unk7C = 0;
+                    o->unk7E = 0;
+                    o->unk40->h.i = D_8009C650->unk40->h.i;
+                    o->y.h.i = D_8009C650->y.h.i - (D_8009C650->unk72 - D_8009C650->unk70);
+                    o->unk6 = 2;
+                }
+            }
+        }
+        if ((o->unk69 | func_800431CC(o, 0, 1)) || o->unk20 > 10) {
+            o->unk20 = 0;
+            func_800EDEBC(o, 13);
+            func_800224FC(2, o->x.h.i, o->y.h.i, o->z.h.i);
+            o->unkAC = 3;
+            o->unk9C = 0;
+            o->unk7C = 0;
+            o->unk7E = 0;
+            o->unk40->h.i = D_8009C650->unk40->h.i;
+            o->y.h.i = D_8009C650->y.h.i - (D_8009C650->unk72 - D_8009C650->unk70);
+            o->unk6 = 2;
+        }
+        break;
+    case 2:
+        pad = D_8009C9D8;
+        if (*pad & 128)
+            o->unk2E = 1;
+        if (*pad & 32)
+            o->unk2E = 0;
+        o->unk40->h.i = D_8009C650->unk40->h.i;
+        if (D_8009C650->unk2 == 11) {
+            if (!D_8009C650->unk3)
+                o->y.h.i = D_8009C650->y.h.i - (D_8009C650->unk72 - D_8009C650->unk70) + 8;
+            else
+                o->y.h.i = D_8009C650->y.h.i - (D_8009C650->unk72 - D_8009C650->unk70);
+        }
+        if (D_1F8001FC & D_1F8003C6) {
+            D_8009C618 = 0;
+            o->unk9C = 1;
+            o->unk69 = 0;
+            o->unkB2 = 0;
+            if (D_8009C650->unk2 == 11) {
+                if (D_8009C650->unkC)
+                    o->unk90 = func_80135A94(6, 0, D_8009C650->unkC, D_8009C650->x.h.i,
+                                             D_8009C650->y.h.i, D_8009C650->z.h.i);
+                D_8009C650->unk6 = 1;
+            }
+            o->unk5 = 15;
+            o->unk6 = 0;
+        }
+        break;
+    }
+}
 
 /* Align with the linked actor and choose its substate and rotation by type. */
 void func_80102978(Obj *o) {
