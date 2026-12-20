@@ -498,4 +498,6 @@ extern void (*D_8009C85C)(void), (*D_8009C860)(void);
 
 
 
+extern s32 D_80097614, D_80097618;
+
 #endif

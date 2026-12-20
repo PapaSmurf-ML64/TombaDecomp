@@ -110,7 +110,7 @@ void func_80016AF4(void) {
 extern u8 D_8009D6C4[];
 extern u8 D_8009D6DA, D_8009D6DB, D_8009D6DC;
 extern u8 D_8009E3EA, D_8009E3EB, D_8009E3EC;
-void SetDefDrawEnv(void *env, s32 x, s32 y, s32 w, s32 h);
+void *SetDefDrawEnv(void *env, s32 x, s32 y, s32 w, s32 h);
 
 /* Configure alternating 320 by 224 draw and display regions. */
 void func_80016C4C(u8 r, u8 g, u8 b) {

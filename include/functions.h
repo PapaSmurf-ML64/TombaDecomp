@@ -315,7 +315,7 @@ s32 MoveImage(TileRect *, s32, s32);
 void SetDrawLoad(void *packet, TileRect *rect);
 void PutDispEnv(void *);
 void PutDrawEnv(void *);
-void SetDefDispEnv(void *, s32, s32, s32, s32);
+void *SetDefDispEnv(void *, s32, s32, s32, s32);
 void func_8003EF50(void *, void *);
 struct SpawnDesc;
 void func_8003FC18(struct SpawnDesc *, s32, s32, s32, s32);
@@ -454,5 +454,7 @@ void puts(const u8 *s);
 
 s32 _SsVmSetVol(s16 id, s16 bank, s16 program, u16 volume, u16 pan);
 void func_80070C80(void);
+
+s32 GsGetWorkBase(void);
 
 #endif

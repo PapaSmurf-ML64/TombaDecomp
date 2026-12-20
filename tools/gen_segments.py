@@ -26,6 +26,7 @@ GAME_BOUNDARIES = [
 
 # Keep this explicit so regeneration works with src/ moved aside for splat.
 PSYQ_C = {
+    'psyq/libc/memmove',
     'psyq/libc2/bcopy',
     'psyq/libc2/bzero',
     'psyq/libc2/ctype',
@@ -62,6 +63,8 @@ PSYQ_C = {
     'psyq/libetc/intr_vb',
     'psyq/libetc/vmode',
     'psyq/libetc/vsync',
+    'psyq/libgpu/ext',
+    'psyq/libgpu/prim',
     'psyq/libgs/gs_013',
     'psyq/libgte/cor_05',
     'psyq/libgte/fog_01',
@@ -107,6 +110,7 @@ PSYQ_C = {
     'psyq/libsnd/pause',
     'psyq/libsnd/playmode',
     'psyq/libsnd/replay',
+    'psyq/libsnd/seqinit',
     'psyq/libsnd/sscall',
     'psyq/libsnd/ssclose',
     'psyq/libsnd/ssend',
@@ -117,6 +121,7 @@ PSYQ_C = {
     'psyq/libsnd/sssmv',
     'psyq/libsnd/ssstop',
     'psyq/libsnd/sstable',
+    'psyq/libsnd/sstick',
     'psyq/libsnd/ssvol',
     'psyq/libsnd/tempo',
     'psyq/libsnd/ut_gpa',
