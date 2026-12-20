@@ -1,11 +1,337 @@
 #include "common.h"
 
-void func_8011D874(Obj *obj, s16 offset);
+extern s16 D_8007DB08[];
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_8011D874", func_8011D874);
+typedef struct {
+    s16 pad0[5];
+    s16 topLeft;
+    s16 padC[3];
+    s16 topRight;
+    s16 pad14[3];
+    s16 bottomLeft;
+    s16 pad1C[3];
+    s16 bottomRight;
+    s16 pad24[2];
+} StripQuad;
 
-/* NONMATCHING notes: loop base pointers hoist and change register allocation, 88/186 words differ. */
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_8011D874", func_8011E210);
+void func_8011E210(Obj *obj);
+
+/* Lower all four corners by the current whole-pixel step. */
+static inline void lowerStripQuad(Obj *obj, StripQuad *quad) {
+    quad->topLeft += obj->unk82 >> 8;
+    quad->topRight += obj->unk82 >> 8;
+    quad->bottomLeft += obj->unk82 >> 8;
+    quad->bottomRight += obj->unk82 >> 8;
+}
+
+/* Raise all four corners by the current whole-pixel step. */
+static inline void raiseStripQuad(Obj *obj, StripQuad *quad) {
+    quad->topLeft -= obj->unk82 >> 8;
+    quad->topRight -= obj->unk82 >> 8;
+    quad->bottomLeft -= obj->unk82 >> 8;
+    quad->bottomRight -= obj->unk82 >> 8;
+}
+
+/* Bend the strip at the contact point and damp the oscillation after impact. */
+void func_8011D874(Obj *obj, s16 offset) {
+    /* Reuse a3 for the header and first quad to keep one advancing pointer. */
+    register s32 *header asm("a3") = *(s32 **)((u8 *)obj + 0xA0);
+    register StripQuad *base asm("a3");
+    StripQuad *quad;
+    s16 count, velocity;
+    u8 *flags;
+    s16 *playerY;
+    s16 height, bottom;
+
+    header++;
+    count = *header++;
+    base = (StripQuad *)header;
+    if (offset < 3 || offset >= count) {
+        return;
+    }
+    if (D_1F8000EE > 1200 && obj->unk6A) {
+        flags = &obj->unkA5;
+        obj->unk6A = 0;
+        obj->unk5 = 0;
+        /* Only the flag pointer advances. The loop resets the first quad each time. */
+        do {
+            base->topLeft = 0;
+            base->topRight = 0;
+            base->bottomLeft = 5;
+            base->bottomRight = 5;
+            *flags++ = 0;
+        } while (--count);
+    }
+    quad = base + offset;
+    obj->unk68 = 0;
+    playerY = &D_800A53AE;
+    bottom = *playerY + D_800A5408;
+    height = obj->y.h.i + quad->topLeft;
+    if ((u16)(bottom - height) < 25 && D_800A5434 != 1) {
+        *playerY = height - D_800A5408;
+        *(s16 *)&D_800A53AC = 0;
+        D_800A5416 = 0;
+        D_800A5401 = 1;
+        obj->unk68 = 1;
+        obj->unk6B = offset;
+    }
+    switch (obj->unk5) {
+    case 0:
+        if (!obj->unk68) {
+            break;
+        }
+        velocity = (s16)D_800A544A >> 8;
+        if (!velocity) {
+            break;
+        }
+        if (velocity > 0) {
+            if (velocity < 2) {
+                obj->unk82 = 256;
+            } else if (velocity < 3) {
+                obj->unk82 = 512;
+            } else {
+                obj->unk82 = 640;
+            }
+        } else if (velocity >= -1) {
+            obj->unk82 = 256;
+        } else if (velocity >= -2) {
+            obj->unk82 = 384;
+        } else if (velocity >= -3) {
+            obj->unk82 = 512;
+        } else {
+            obj->unk82 = 640;
+        }
+        if (offset < (count >> 1)) {
+            obj->unk34 = offset * (obj->unk82 >> 8);
+        } else {
+            obj->unk34 = (count - offset) * (obj->unk82 >> 8);
+        }
+        obj->unk6A = 1;
+        obj->unk5++;
+        /* fall through */
+    case 1:
+        quad = base + obj->unk6B;
+        flags = &obj->unkA5;
+        flags += obj->unk6B;
+        switch (*flags) {
+        case 0:
+            lowerStripQuad(obj, quad);
+            break;
+        case 1:
+            quad->topLeft = quad->topRight;
+            quad->bottomLeft = quad->bottomRight;
+            *flags = 0;
+            break;
+        case 2:
+            quad->topRight = quad->topLeft;
+            quad->bottomRight = quad->bottomLeft;
+            *flags = 0;
+            break;
+        }
+        if (quad->topLeft >= obj->unk34) {
+            obj->unk5++;
+        }
+        if (!D_800A5434) {
+            D_800A53AE = obj->y.h.i + quad->topLeft - D_800A5408;
+        }
+        break;
+    case 2:
+        /* Finish the four height updates before reading the player state. */
+        do {
+            quad = base + obj->unk6B;
+            raiseStripQuad(obj, quad);
+        } while (0);
+        if (!D_800A5434) {
+            D_800A53AE -= obj->unk82 >> 8;
+        }
+        if (quad->topLeft <= 0) {
+            obj->unk5++;
+        }
+        break;
+    case 3:
+        if (obj->unk68) {
+            if (D_800A544A >> 8) {
+                obj->unk5 = 0;
+            } else {
+                obj->unk5++;
+            }
+        }
+        if (D_800A5434) {
+            obj->unk5 = 8;
+        }
+        break;
+    case 4:
+        offset = obj->unk6B;
+        obj->unk82 -= 64;
+        if (!(obj->unk82 >> 8)) {
+            obj->unk5 = 7;
+        } else {
+            if (offset < (count >> 1)) {
+                obj->unk34 = offset * (obj->unk82 >> 8);
+            } else {
+                obj->unk34 = (count - offset) * (obj->unk82 >> 8);
+            }
+            obj->unk5++;
+        }
+        /* fall through */
+    case 5:
+        quad = base + obj->unk6B;
+        lowerStripQuad(obj, quad);
+        if (quad->topLeft >= obj->unk34) {
+            obj->unk5++;
+        }
+        if (D_800A5434) {
+            obj->unk5 += 4;
+        } else {
+            D_800A53AE += obj->unk82 >> 8;
+        }
+        if (D_800A544A >> 8) {
+            obj->unk5 = 0;
+        }
+        break;
+    case 6:
+        quad = base + obj->unk6B;
+        raiseStripQuad(obj, quad);
+        if (quad->topLeft <= 0) {
+            obj->unk5 -= 2;
+        }
+        if (D_800A5434) {
+            obj->unk5 += 4;
+        } else {
+            D_800A53AE -= obj->unk82 >> 8;
+        }
+        if (D_800A544A >> 8) {
+            obj->unk5 = 0;
+        }
+        break;
+    case 7:
+        if (D_800A544A >> 8) {
+            obj->unk5 = 0;
+        }
+        if (D_800A5434) {
+            obj->unk5 = 11;
+        }
+        break;
+    case 8:
+        offset = obj->unk6B;
+        obj->unk82 -= 64;
+        if (!(obj->unk82 >> 8)) {
+            obj->unk5 = 11;
+        } else {
+            if (offset < (count >> 1)) {
+                obj->unk34 = offset * (obj->unk82 >> 8);
+            } else {
+                obj->unk34 = (count - offset) * (obj->unk82 >> 8);
+            }
+            obj->unk5++;
+        }
+        /* fall through */
+    case 9:
+        quad = base + obj->unk6B;
+        lowerStripQuad(obj, quad);
+        if (quad->topLeft >= obj->unk34) {
+            obj->unk5++;
+        }
+        if (!D_800A5434) {
+            obj->unk5 -= 4;
+            D_800A53AE += obj->unk82 >> 8;
+        }
+        break;
+    case 10:
+        quad = base + obj->unk6B;
+        raiseStripQuad(obj, quad);
+        if (quad->topLeft <= 0) {
+            obj->unk5 -= 2;
+        }
+        if (!D_800A5434) {
+            obj->unk5 -= 4;
+            D_800A53AE -= obj->unk82 >> 8;
+        }
+        break;
+    case 11:
+        if (obj->unk68) {
+            obj->unk82 = 256;
+            if (offset < (count >> 1)) {
+                obj->unk34 = offset;
+            } else {
+                obj->unk34 = count - offset;
+            }
+            obj->unk5 = 1;
+        }
+        break;
+    }
+    func_8011E210(obj);
+}
+
+/* Spread the selected height across the strip and join the adjacent edges. */
+void func_8011E210(Obj *input) {
+    /* Keep the flags relative to t4 inside the loops. Reuse t1 for the
+       first quad once the header has been consumed. */
+    register Obj *obj asm("t4") = input;
+    register s32 *header asm("t1") = *(s32 **)((u8 *)obj + 0xA0);
+    s16 index = obj->unk6B;
+    s16 count;
+    StripQuad *center;
+    /* Form each destination in v0 so the interpolation stays in v1. */
+    register StripQuad *quad asm("v0");
+    register StripQuad *base asm("t1");
+    s32 i;
+    /* Keep the denominator and left index in a0 and a1 for the divisions. */
+    register s32 denominator asm("a0"), left asm("a1");
+    s32 height, next, end;
+    u8 *flags;
+
+    header++;
+    count = *header++;
+    base = (StripQuad *)header;
+    if (!index || index == count - 1) {
+        return;
+    }
+    center = base;
+    center->bottomLeft = 5;
+    center->topLeft = 0;
+    center += index;
+    for (i = 1; i < index; i++) {
+        denominator = index;
+        height = (center->topLeft + center->topLeft * D_8007DB08[(i * 64) / denominator]) >> 12;
+        quad = base + index - i;
+        quad->topLeft = height;
+        quad->bottomLeft = height + 5;
+    }
+    for (i = 1; i <= index; i++) {
+        center = base + index - i;
+        center->topRight = center[1].topLeft;
+        center->bottomRight = center[1].bottomLeft;
+        flags = &obj->unkA5;
+        flags += index - i;
+        *flags = 1;
+    }
+    center = base + index;
+    for (i = 1; i < count - index; i++) {
+        left = index;
+        height = (center->topLeft + center->topLeft * D_8007DB08[(i * 64) / (count - left)]) >> 12;
+        quad = base + index + i;
+        quad->topLeft = height;
+        quad->bottomLeft = height + 5;
+    }
+    /* Widen count first to keep GCC from precomputing count - 1. */
+    for (i = 1; end = count, next = index + 1, i < end - next; i++) {
+        center = base + index + i;
+        center->topRight = center[1].topLeft;
+        center->bottomRight = center[1].bottomLeft;
+        flags = &obj->unkA5;
+        flags += index + i;
+        *flags = 2;
+    }
+    center = base + (count - 1);
+    center->bottomRight = 5;
+    center->topRight = 0;
+    {
+        /* Keep t4 unchanged when computing the last flag address. */
+        register u8 *last asm("v1") = (u8 *)obj + count;
+        last[0xA4] = 2;
+    }
+}
 
 extern void *D_8013D960[];
 
@@ -159,10 +485,116 @@ void func_8011E600(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: initial animation read and velocity division scheduling, 49/249 words differ. */
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_8011D874", func_8011EA14);
+extern void *D_8013DA7C;
+extern struct SpawnDesc D_8013BA60;
 
-void func_8011EA14(Obj *);
+/* Move from the player to the target, spin, then spawn the next two objects. */
+void func_8011EA14(Obj *obj) {
+    Obj *other;
+    /* Keep both quotients in v1 and a0. Reuse v0 for the scaled
+       position and the divisor so a1 retains the position pointer. */
+    register s32 value asm("v0");
+    Fix32 position[3];
+    register s32 dx asm("v1"), dy asm("a0");
+    s32 angle;
+    register Fix32 *pos asm("a1");
+
+    switch (obj->unk6) {
+    case 0:
+        /* Scalar stores interleave the player reads with the object setup. */
+        *((u8 *)obj + 1) = D_800A5399;
+        *(u16 *)((u8 *)obj + 0x2E) = D_800A53C6 & 1;
+        *(void **)((u8 *)obj + 0x24) = D_8013DA7C;
+        *(s16 *)((u8 *)obj->unk40 + 2) = D_800A53D8[1];
+        *(s16 *)((u8 *)obj + 0x16) = D_800A53AE;
+        *(s16 *)((u8 *)obj->unk44 + 2) = D_800A53DC[1];
+        /* Force the initial division to read back the timer. */
+        *(volatile s16 *)&obj->unk20 = 20;
+        /* Target (1947, -108) in 8.8 fixed point. */
+        dy = (-0x6C00 - obj->y.h.i * 256) / obj->unk20;
+        pos = obj->unk40;
+        *(s32 *)((u8 *)obj + 0x8C) = 0;
+        *(s32 *)((u8 *)obj + 0x30) = 32;
+        *(s32 *)((u8 *)obj + 0x34) = -320;
+        dx = 0x79B00;
+        value = pos->h.i * 256;
+        dx -= value;
+        value = 20;
+        dx /= value;
+        obj->unk1C |= 128;
+        *(s16 *)((u8 *)obj + 0x7E) = dy;
+        *(s16 *)((u8 *)obj + 0x7C) = dx;
+        obj->unkF = D_800A53A7 - 1;
+        obj->unk6++;
+        break;
+    case 1:
+        if (--obj->unk20 <= 0) {
+            obj->unk20 = 15;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        obj->unk40->w += obj->unk7C * 256;
+        obj->y.w += obj->unk7E * 256;
+        obj->y.w += obj->unk34 * 256;
+        obj->unk34 += obj->unk30;
+        if (--obj->unk20 <= 0) {
+            obj->unk40->h.i = 1947;
+            *(s16 *)((u8 *)obj + 0x16) = -108;
+            obj->unk20 = 20;
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        if (--obj->unk20 <= 0) {
+            *(s32 *)((u8 *)obj + 0x8C) = 256;
+            obj->unk20 = 64;
+            obj->unk6++;
+        }
+        break;
+    case 4:
+        angle = obj->unk8C;
+        if (obj->unk2E & 1) {
+            angle += 2;
+        } else {
+            angle -= 2;
+        }
+        obj->unk8C = angle & 255;
+        if (--obj->unk20 <= 0) {
+            obj->unk24 = D_8013DA84;
+            func_800229FC(obj);
+            obj->unk20 = 80;
+            other = func_80018354();
+            if (other) {
+                other->unk0 = 1;
+                other->unk3 = 1;
+                other->unk2 = 34;
+                other->x.h.i = obj->x.h.i;
+                other->y.h.i = obj->y.h.i + 32;
+                *(s16 *)((u8 *)other + 0x1A) = obj->z.h.i;
+                D_8009C1BD = 2;
+            }
+            obj->unk6++;
+        }
+        break;
+    case 5:
+        if (--obj->unk20 <= 0) {
+            position[0].h.i = obj->x.h.i;
+            position[1].h.i = obj->y.h.i + 48;
+            position[2].h.i = obj->z.h.i;
+            func_8003FC18(&D_8013BA60, (s32)position, 0, 0, 1);
+            func_80031124(15, 2);
+            func_80029944(18, 1);
+            func_80029788(10, 1, 0);
+            D_8009C215 = 1;
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_8009BCA6 = 0;
+            obj->unk4 = 3;
+        }
+        break;
+    }
+}
 
 /* Dispatch substates 1 and 2 while the object flag is set. */
 void func_8011EDF8(Obj *obj) {
@@ -756,11 +1188,65 @@ void func_8011FD7C(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: vertical scroll and visibility stores use different registers, 10/74 words differ. */
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_8011D874", func_80120174);
+/* Scroll the object horizontally and wrap the camera-relative height. */
+void func_80120174(Obj *obj) {
+    /* Keep the height in v0 and reuse a0 for scroll and the call argument. */
+    register s32 height asm("v0");
+    register u32 scroll asm("a0");
+    register Obj *target asm("a0");
+
+    switch (obj->unkC) {
+    case 0:
+        obj->unkD = 128;
+        if (obj->unk30 < -0x3C0000) {
+reset:
+            obj->unk30 = 0x17C0000;
+        }
+        goto move;
+    case 1:
+        if (obj->unk30 < -0x280000) {
+            obj->unk30 = 0x1680000;
+        }
+        goto move;
+    case 2:
+        obj->x.h.i = (u32)obj->unk30 >> 4;
+        break;
+    case 3:
+        obj->x.h.i = (u32)obj->unk30 >> 3;
+        break;
+    case 4:
+        obj->unkD = 128;
+        obj->unkF = -1;
+        if (obj->unk30 < -0x3C0000) {
+            goto reset;
+        } else if (obj->unk30 < 160) {
+            obj->unk2E = 2048;
+        }
+move:
+        obj->unk30 -= obj->unk2E << 4;
+        obj->x.w = obj->unk30;
+        break;
+    }
+    /* Keep the visibility store between the reads and the height adjustment.
+       Prepare a0 separately so the height store still uses the original pointer. */
+    do {
+        height = obj->unk34;
+    } while (0);
+    do {
+        scroll = D_1F800186;
+        obj->unk1 = 1;
+    } while (0);
+    do {
+        height = ((height - scroll) & 4095) >> 4;
+    } while (0);
+    do {
+        target = obj;
+    } while (0);
+    obj->y.h.i = height;
+    func_80018D40(target);
+}
 
 extern void *D_8013D90C[];
-void func_80120174(Obj *obj);
 
 /* Set up the scrolling object and pause its update past the threshold. */
 void func_8012029C(Obj *obj) {

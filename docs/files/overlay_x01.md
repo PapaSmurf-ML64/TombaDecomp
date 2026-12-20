@@ -148,6 +148,10 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 | `func_80118E20` | Use the same spawn logic with a threshold of 120. Both routines count failed allocations. |
 | `func_8012042C` | Draw the object at its current position or apply wrapped camera offsets according to subtype. |
 | `func_8011D75C` | Clear per-entry flags and update the object using its horizontal camera offset. |
+| `func_8011D874` | Bend the strip on player contact and damp the oscillation. |
+| `func_8011E210` | Spread the selected height along the strip and join neighboring edges. |
+| `func_8011EA14` | Travel from the player to a fixed point, spin and start the next event. |
+| `func_80120174` | Scroll horizontally and wrap the camera-relative height. |
 | `func_8012029C` | Initialize the scrolling object and pause its update above the threshold. |
 | `func_801243DC` | Select the contact check by subtype and set the hit state and facing. |
 | `func_80125DA8` | Trigger event 0xB1 once on eligible contact and start the hit response. |
