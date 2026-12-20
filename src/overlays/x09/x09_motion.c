@@ -87,66 +87,13 @@ void func_801244B0(Obj *obj) {
 
 extern void *D_8012E240;
 
-/* Probe the wall ahead unless the contact flags already report the facing side. */
-static inline void x09_Probe(Obj *obj) {
-    u8 flags = obj->unk9D;
-    u16 dir = obj->unk2E;
-    s16 facing;
-    s16 offset;
-
-    if (!(flags & 2) || dir != (flags & 1)) {
-        facing = dir;
-        offset = 16;
-        if (facing) {
-            offset = -16;
-        }
-        func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 0x30, facing);
-    }
-}
-
-/* As x09_Probe, but report contact (flags or probe). */
-static inline s32 x09_ProbeHit(Obj *obj) {
-    u8 flags = obj->unk9D;
-    u16 dir = obj->unk2E;
-    s16 facing;
-    s16 offset;
-
-    if ((flags & 2) && dir == (flags & 1)) {
-        return 1;
-    }
-    facing = dir;
-    offset = 16;
-    if (facing) {
-        offset = -16;
-    }
-    return (s16)func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 0x30, facing);
-}
-
-/* Read the carrier's signal (halfword at +4): -1 follow it; 1 or -2 by which side it is on and its facing; 0 otherwise. */
-static inline s32 x09_CarrierMode(Obj *obj) {
-    Obj *carrier = *(Obj **)obj->padA8;
-
-    if (*(u16 *)((u8 *)carrier + 4) == 0x102) {
-        return -1;
-    }
-    if (*(u16 *)((u8 *)carrier + 4) == 0x202) {
-        if ((s16)(carrier->unk40->h.i - obj->unk40->h.i) < 0) {
-            if (carrier->unk2E & 1) {
-            away:
-                return -2;
-            }
-            return 1;
-        }
-        if (!(carrier->unk2E & 1)) {
-            goto away;
-        }
-        return 1;
-    }
-    return 0;
-}
-
 /* Swim beside the carrier object at 0xA8; while it signals, follow its moves, else switch to mode 4 or back to mode 0. */
 void func_8012477C(Obj *obj) {
+    s32 mode;
+    s32 hit;
+    u8 flags;
+    u16 dir;
+    s16 facing, offset;
     Obj *carrier;
     s16 dyc;
     s16 dyo;
@@ -178,7 +125,19 @@ void func_8012477C(Obj *obj) {
         func_80022A50(obj);
         if (((u16)(obj->unk40->h.i - D_1F800176 - 0x30)) < 0x110) {
             func_80022618(obj, obj->unk2E);
-            if (x09_ProbeHit(obj)) {
+            flags = obj->unk9D;
+            dir = obj->unk2E;
+            if ((flags & 2) && dir == (flags & 1)) {
+                hit = 1;
+            } else {
+                facing = dir;
+                offset = 16;
+                if (facing) {
+                    offset = -16;
+                }
+                hit = (s16)func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 0x30, facing);
+            }
+            if (hit) {
                 obj->unk2E = 1 - obj->unk2E;
             }
             obj->y.w += obj->unk82 << 8;
@@ -197,7 +156,21 @@ void func_8012477C(Obj *obj) {
     case 3:
         func_80022618(obj, obj->unk2E);
         obj->y.w += obj->unk82 << 8;
-        x09_Probe(obj);
+        {
+            u8 flags = obj->unk9D;
+            u16 dir = obj->unk2E;
+            s16 facing;
+            s16 offset;
+
+            if (!(flags & 2) || dir != (flags & 1)) {
+                facing = dir;
+                offset = 16;
+                if (facing) {
+                    offset = -16;
+                }
+                func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 0x30, facing);
+            }
+        }
         func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 0x30);
         if (func_80022A50(obj)) {
             obj->unk6++;
@@ -221,7 +194,33 @@ void func_8012477C(Obj *obj) {
         break;
     }
 
-    switch (x09_CarrierMode(obj)) {
+    {
+        Obj *signal = *(Obj **)obj->padA8;
+
+        if (*(u16 *)((u8 *)signal + 4) == 0x102) {
+            mode = -1;
+            goto checkMode;
+        }
+        if (*(u16 *)((u8 *)signal + 4) == 0x202) {
+            if ((s16)(signal->unk40->h.i - obj->unk40->h.i) < 0) {
+                if (signal->unk2E & 1) {
+away:
+                    mode = -2;
+                    goto checkMode;
+                }
+                mode = 1;
+                goto checkMode;
+            }
+            if (!(signal->unk2E & 1)) {
+                goto away;
+            }
+            mode = 1;
+            goto checkMode;
+        }
+        mode = 0;
+    }
+checkMode:
+    switch (mode) {
     case -2:
         obj->unk5 = 0;
         obj->unk6 = 0;
@@ -242,7 +241,21 @@ void func_8012477C(Obj *obj) {
         } else {
             obj->y.h.i += dyc >> 1;
         }
-        x09_Probe(obj);
+        {
+            u8 flags = obj->unk9D;
+            u16 dir = obj->unk2E;
+            s16 facing;
+            s16 offset;
+
+            if (!(flags & 2) || dir != (flags & 1)) {
+                facing = dir;
+                offset = 16;
+                if (facing) {
+                    offset = -16;
+                }
+                func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 0x30, facing);
+            }
+        }
         func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 0x30);
         obj->unk30 = (*(Obj **)obj->padA8)->unk40->h.i;
         obj->unk34 = (*(Obj **)obj->padA8)->y.h.i;
@@ -263,6 +276,9 @@ extern void *D_8012E26C[];
 
 /* Approach the camera point and grab, lift and release the player on contact. */
 void func_80124D7C(Obj *obj) {
+    u8 flags;
+    u16 dir;
+    s16 facing, offset;
     SVec2 start, target;
     /* Keep the player step address in v0 for both release paths. */
     register u8 *step asm("v0");
@@ -301,7 +317,18 @@ void func_80124D7C(Obj *obj) {
     case 1:
         func_80022A50(obj);
         obj->unk40->w += (D_8007DB88[*(u8 *)&obj->unk88] * obj->unk80) >> 4;
-        hit = x09_ProbeHit(obj);
+        flags = obj->unk9D;
+        dir = obj->unk2E;
+        if ((flags & 2) && dir == (flags & 1)) {
+            hit = 1;
+        } else {
+            facing = dir;
+            offset = 16;
+            if (facing) {
+                offset = -16;
+            }
+            hit = (s16)func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 0x30, facing);
+        }
         obj->y.w += (D_8007D988[*(u8 *)&obj->unk88] * obj->unk80) >> 4;
         landed = func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 32);
         if (hit || landed) {
@@ -689,6 +716,10 @@ void func_801257A8(Obj *obj) {
 
 /* Lunge forward, recoil on contact, then pause and turn around. */
 void func_80125BD8(Obj *obj) {
+    s32 hit;
+    u8 flags;
+    u16 dir;
+    s16 facing, offset;
     void *animation;
     /* The bounce and pause paths share a store through a0. Keep the timer in v1 to leave v0 for the substate. */
     register Obj *target __asm__("a0");
@@ -718,7 +749,19 @@ void func_80125BD8(Obj *obj) {
     case 1:
         func_80022A50(obj);
         obj->unk40->w += obj->unk80 << 8;
-        if (x09_ProbeHit(obj)) {
+        flags = obj->unk9D;
+        dir = obj->unk2E;
+        if ((flags & 2) && dir == (flags & 1)) {
+            hit = 1;
+        } else {
+            facing = dir;
+            offset = 16;
+            if (facing) {
+                offset = -16;
+            }
+            hit = (s16)func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 0x30, facing);
+        }
+        if (hit) {
             obj->unk6 = 3;
             obj->unk82 = 0x200;
             obj->unk7E = -16;
@@ -740,7 +783,19 @@ void func_80125BD8(Obj *obj) {
         break;
     case 2:
         obj->unk40->w += obj->unk80 << 8;
-        if (!x09_ProbeHit(obj)) {
+        flags = obj->unk9D;
+        dir = obj->unk2E;
+        if ((flags & 2) && dir == (flags & 1)) {
+            hit = 1;
+        } else {
+            facing = dir;
+            offset = 16;
+            if (facing) {
+                offset = -16;
+            }
+            hit = (s16)func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 0x30, facing);
+        }
+        if (!hit) {
             func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 48);
         }
         if (func_80022A50(obj)) obj->unk6 = 4;
@@ -752,7 +807,21 @@ void func_80125BD8(Obj *obj) {
             func_800229FC(obj);
         }
         obj->unk40->w -= obj->unk80 << 8;
-        x09_ProbeHit(obj);
+        {
+            u8 flags = obj->unk9D;
+            u16 dir = obj->unk2E;
+            s16 facing;
+            s16 offset;
+
+            if (!(flags & 2) || dir != (flags & 1)) {
+                facing = dir;
+                offset = 16;
+                if (facing) {
+                    offset = -16;
+                }
+                func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 0x30, facing);
+            }
+        }
         obj->y.w -= obj->unk82 << 8;
         obj->unk82 += obj->unk7E;
         if (obj->unk82 <= -0x200) obj->unk6 = 4;
@@ -784,26 +853,9 @@ animate:
 
 extern void *D_8012E24C, *D_8012E250;
 
-/* Probe the wall ahead unless the contact flags already report the facing side; nonzero on contact. */
-static inline s32 x09_ProbeAhead(Obj *obj) {
-    u8 flags = obj->unk9D;
-    u16 dir = obj->unk2E;
-    s16 facing;
-    s16 offset;
-
-    if ((flags & 2) && dir == (flags & 1)) {
-        return 1;
-    }
-    facing = dir;
-    offset = 16;
-    if (facing) {
-        offset = -16;
-    }
-    return (s16)func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 0x30, facing);
-}
-
 /* Roll along the ground while spinning, turn at walls, then hop up and land back in the idle state. */
 void func_80126028(Obj *obj) {
+    s32 hit;
     u8 flags;
     u16 dir;
     s16 facing;
@@ -840,7 +892,19 @@ void func_80126028(Obj *obj) {
         } else {
             obj->unk8C = (obj->unk8C - 20) & 0xFF;
         }
-        if (x09_ProbeAhead(obj)) {
+        flags = obj->unk9D;
+        dir = obj->unk2E;
+        if ((flags & 2) && dir == (flags & 1)) {
+            hit = 1;
+        } else {
+            facing = dir;
+            offset = 16;
+            if (facing) {
+                offset = -16;
+            }
+            hit = (s16)func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 0x30, facing);
+        }
+        if (hit) {
             obj->unk6 = 3;
             obj->unk2E = 1 - obj->unk2E;
             break;
@@ -859,7 +923,19 @@ void func_80126028(Obj *obj) {
         } else {
             obj->unk8C = (obj->unk8C - 10) & 0xFF;
         }
-        if (x09_ProbeAhead(obj)) {
+        flags = obj->unk9D;
+        dir = obj->unk2E;
+        if ((flags & 2) && dir == (flags & 1)) {
+            hit = 1;
+        } else {
+            facing = dir;
+            offset = 16;
+            if (facing) {
+                offset = -16;
+            }
+            hit = (s16)func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 0x30, facing);
+        }
+        if (hit) {
             obj->unk6 = 3;
             obj->unk2E = 1 - obj->unk2E;
         } else {
@@ -927,7 +1003,19 @@ void func_80126028(Obj *obj) {
     case 6:
         func_80022A50(obj);
         obj->unk40->w += obj->unk80 << 8;
-        if (!x09_ProbeAhead(obj)) {
+        flags = obj->unk9D;
+        dir = obj->unk2E;
+        if ((flags & 2) && dir == (flags & 1)) {
+            hit = 1;
+        } else {
+            facing = dir;
+            offset = 16;
+            if (facing) {
+                offset = -16;
+            }
+            hit = (s16)func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 0x30, facing);
+        }
+        if (!hit) {
             func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 0x30);
         }
         if (--obj->unk20 == -1) {
@@ -943,30 +1031,6 @@ void func_80126028(Obj *obj) {
 }
 
 extern void *D_8012E244;
-
-/* Sway sideways on a sine wave, probe the wall ahead, and bob down on a second wave. */
-static inline void x09_Drift(Obj *obj) {
-    u8 flags;
-
-    obj->unk30 = (D_8007DB88[*(u8 *)&obj->unk84] * obj->unk80) >> 4;
-    obj->unk40->w += obj->unk30;
-    obj->unk84 = (obj->unk84 + 1) & 0xFF;
-    if (((Fix32 *)&obj->unk30)->h.i > 0) {
-        flags = obj->unk9D;
-        if (!(flags & 2) || obj->unk2E != (flags & 1)) {
-            func_80043AB0((u8 *)obj, obj->unk40->h.i - 16, obj->y.h.i + 0x30, 1);
-        }
-    } else {
-        flags = obj->unk9D;
-        if (!(flags & 2) || obj->unk2E != (flags & 1)) {
-            func_80043AB0((u8 *)obj, obj->unk40->h.i + 16, obj->y.h.i + 0x30, 0);
-        }
-    }
-    obj->y.w = obj->y.w + ((D_8007D988[*(u8 *)&obj->unk88] * obj->unk82) >> 4) + 0x8000;
-    obj->unk88 = (obj->unk88 + 3) & 0xFF;
-    func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 0x30);
-    func_80022A50(obj);
-}
 
 /* Drift in the current until released, then return to the idle state. */
 void func_801265D8(Obj *obj) {
@@ -990,14 +1054,56 @@ void func_801265D8(Obj *obj) {
         obj->unk9A = 0;
         break;
     case 1:
-        x09_Drift(obj);
+        {
+            u8 flags;
+
+            obj->unk30 = (D_8007DB88[*(u8 *)&obj->unk84] * obj->unk80) >> 4;
+            obj->unk40->w += obj->unk30;
+            obj->unk84 = (obj->unk84 + 1) & 0xFF;
+            if (((Fix32 *)&obj->unk30)->h.i > 0) {
+                flags = obj->unk9D;
+                if (!(flags & 2) || obj->unk2E != (flags & 1)) {
+                    func_80043AB0((u8 *)obj, obj->unk40->h.i - 16, obj->y.h.i + 0x30, 1);
+                }
+            } else {
+                flags = obj->unk9D;
+                if (!(flags & 2) || obj->unk2E != (flags & 1)) {
+                    func_80043AB0((u8 *)obj, obj->unk40->h.i + 16, obj->y.h.i + 0x30, 0);
+                }
+            }
+            obj->y.w = obj->y.w + ((D_8007D988[*(u8 *)&obj->unk88] * obj->unk82) >> 4) + 0x8000;
+            obj->unk88 = (obj->unk88 + 3) & 0xFF;
+            func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 0x30);
+            func_80022A50(obj);
+        }
         if (obj->unkA7 == 0) {
             obj->unk20 = 300;
             obj->unk6++;
         }
         break;
     case 2:
-        x09_Drift(obj);
+        {
+            u8 flags;
+
+            obj->unk30 = (D_8007DB88[*(u8 *)&obj->unk84] * obj->unk80) >> 4;
+            obj->unk40->w += obj->unk30;
+            obj->unk84 = (obj->unk84 + 1) & 0xFF;
+            if (((Fix32 *)&obj->unk30)->h.i > 0) {
+                flags = obj->unk9D;
+                if (!(flags & 2) || obj->unk2E != (flags & 1)) {
+                    func_80043AB0((u8 *)obj, obj->unk40->h.i - 16, obj->y.h.i + 0x30, 1);
+                }
+            } else {
+                flags = obj->unk9D;
+                if (!(flags & 2) || obj->unk2E != (flags & 1)) {
+                    func_80043AB0((u8 *)obj, obj->unk40->h.i + 16, obj->y.h.i + 0x30, 0);
+                }
+            }
+            obj->y.w = obj->y.w + ((D_8007D988[*(u8 *)&obj->unk88] * obj->unk82) >> 4) + 0x8000;
+            obj->unk88 = (obj->unk88 + 3) & 0xFF;
+            func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 0x30);
+            func_80022A50(obj);
+        }
         if (--obj->unk20 == -1) {
             obj->unk6++;
         }
@@ -1055,49 +1161,6 @@ s32 func_80126A14(Obj *obj) {
 extern u8 D_8009C496, D_8009C3E6, D_8009C3EB;
 extern void *D_8012E254, *D_8012E258;
 
-/* Move sideways; on a wall hit flip the travel direction and reverse the speed, less the friction step. */
-static inline void x09_BounceStep(Obj *obj) {
-    u8 flags;
-    u16 dir;
-    s16 facing;
-    s16 offset;
-    s32 hit;
-    s32 speed;
-
-    obj->unk40->w += obj->unk80 << 8;
-    flags = obj->unk9D;
-    dir = obj->unk74;
-    if ((flags & 2) && obj->unk2E == (flags & 1)) {
-        hit = 1;
-    } else {
-        facing = dir;
-        offset = 16;
-        if (facing) {
-            offset = -16;
-        }
-        hit = (s16)func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 0x30, facing);
-    }
-    if (hit) {
-        obj->unk74 = 1 - obj->unk74;
-        speed = -obj->unk80;
-        obj->unk80 = speed;
-        if ((s16)speed < 0) {
-            obj->unk80 += obj->unk7C;
-        } else {
-            obj->unk80 -= obj->unk7C;
-        }
-    }
-}
-
-/* Fall under gravity, capped at 0x400. */
-static inline void x09_Fall(Obj *obj) {
-    obj->y.w += obj->unk82 << 8;
-    obj->unk82 += obj->unk7E;
-    if (obj->unk82 > 0x400) {
-        obj->unk82 = 0x400;
-    }
-}
-
 /* Knocked away: bounce off walls and the floor a few times, then rise while spinning; on the last hit, wait and spawn object 0x8A or 12 (Probably: the reward). */
 void func_80126B64(Obj *obj) {
     u8 flags;
@@ -1135,7 +1198,38 @@ void func_80126B64(Obj *obj) {
         obj->unkA = 0;
         break;
     case 1:
-        x09_BounceStep(obj);
+        {
+            u8 flags;
+            u16 dir;
+            s16 facing;
+            s16 offset;
+            s32 hit;
+            s32 speed;
+
+            obj->unk40->w += obj->unk80 << 8;
+            flags = obj->unk9D;
+            dir = obj->unk74;
+            if ((flags & 2) && obj->unk2E == (flags & 1)) {
+                hit = 1;
+            } else {
+                facing = dir;
+                offset = 16;
+                if (facing) {
+                    offset = -16;
+                }
+                hit = (s16)func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 0x30, facing);
+            }
+            if (hit) {
+                obj->unk74 = 1 - obj->unk74;
+                speed = -obj->unk80;
+                obj->unk80 = speed;
+                if ((s16)speed < 0) {
+                    obj->unk80 += obj->unk7C;
+                } else {
+                    obj->unk80 -= obj->unk7C;
+                }
+            }
+        }
         obj->y.w += obj->unk82 << 8;
         if (obj->unk82 < 0x400) {
             obj->unk82 += obj->unk7E;
@@ -1156,8 +1250,43 @@ void func_80126B64(Obj *obj) {
         break;
     case 2:
         func_80022A50(obj);
-        x09_BounceStep(obj);
-        x09_Fall(obj);
+        {
+            u8 flags;
+            u16 dir;
+            s16 facing;
+            s16 offset;
+            s32 hit;
+            s32 speed;
+
+            obj->unk40->w += obj->unk80 << 8;
+            flags = obj->unk9D;
+            dir = obj->unk74;
+            if ((flags & 2) && obj->unk2E == (flags & 1)) {
+                hit = 1;
+            } else {
+                facing = dir;
+                offset = 16;
+                if (facing) {
+                    offset = -16;
+                }
+                hit = (s16)func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 0x30, facing);
+            }
+            if (hit) {
+                obj->unk74 = 1 - obj->unk74;
+                speed = -obj->unk80;
+                obj->unk80 = speed;
+                if ((s16)speed < 0) {
+                    obj->unk80 += obj->unk7C;
+                } else {
+                    obj->unk80 -= obj->unk7C;
+                }
+            }
+        }
+        obj->y.w += obj->unk82 << 8;
+        obj->unk82 += obj->unk7E;
+        if (obj->unk82 > 0x400) {
+            obj->unk82 = 0x400;
+        }
         if (obj->unk82 > 0 && func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 0x10)) {
             obj->unk82 = -0x400;
             obj->unk7E = 32;
@@ -1171,8 +1300,43 @@ void func_80126B64(Obj *obj) {
         break;
     case 3:
         func_80022A50(obj);
-        x09_BounceStep(obj);
-        x09_Fall(obj);
+        {
+            u8 flags;
+            u16 dir;
+            s16 facing;
+            s16 offset;
+            s32 hit;
+            s32 speed;
+
+            obj->unk40->w += obj->unk80 << 8;
+            flags = obj->unk9D;
+            dir = obj->unk74;
+            if ((flags & 2) && obj->unk2E == (flags & 1)) {
+                hit = 1;
+            } else {
+                facing = dir;
+                offset = 16;
+                if (facing) {
+                    offset = -16;
+                }
+                hit = (s16)func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 0x30, facing);
+            }
+            if (hit) {
+                obj->unk74 = 1 - obj->unk74;
+                speed = -obj->unk80;
+                obj->unk80 = speed;
+                if ((s16)speed < 0) {
+                    obj->unk80 += obj->unk7C;
+                } else {
+                    obj->unk80 -= obj->unk7C;
+                }
+            }
+        }
+        obj->y.w += obj->unk82 << 8;
+        obj->unk82 += obj->unk7E;
+        if (obj->unk82 > 0x400) {
+            obj->unk82 = 0x400;
+        }
         if (obj->unk82 > 0 && func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 0x10)) {
             obj->unk82 = -0x300;
             obj->unk7E = 32;
@@ -1186,8 +1350,43 @@ void func_80126B64(Obj *obj) {
         break;
     case 4:
         func_80022A50(obj);
-        x09_BounceStep(obj);
-        x09_Fall(obj);
+        {
+            u8 flags;
+            u16 dir;
+            s16 facing;
+            s16 offset;
+            s32 hit;
+            s32 speed;
+
+            obj->unk40->w += obj->unk80 << 8;
+            flags = obj->unk9D;
+            dir = obj->unk74;
+            if ((flags & 2) && obj->unk2E == (flags & 1)) {
+                hit = 1;
+            } else {
+                facing = dir;
+                offset = 16;
+                if (facing) {
+                    offset = -16;
+                }
+                hit = (s16)func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 0x30, facing);
+            }
+            if (hit) {
+                obj->unk74 = 1 - obj->unk74;
+                speed = -obj->unk80;
+                obj->unk80 = speed;
+                if ((s16)speed < 0) {
+                    obj->unk80 += obj->unk7C;
+                } else {
+                    obj->unk80 -= obj->unk7C;
+                }
+            }
+        }
+        obj->y.w += obj->unk82 << 8;
+        obj->unk82 += obj->unk7E;
+        if (obj->unk82 > 0x400) {
+            obj->unk82 = 0x400;
+        }
         if (obj->unk82 > 0 && func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 0x10)) {
             obj->unk6++;
         }
@@ -1262,7 +1461,11 @@ void func_80126B64(Obj *obj) {
         }
         func_80022A50(obj);
         obj->unk40->w += obj->unk80 << 8;
-        x09_Fall(obj);
+        obj->y.w += obj->unk82 << 8;
+        obj->unk82 += obj->unk7E;
+        if (obj->unk82 > 0x400) {
+            obj->unk82 = 0x400;
+        }
         break;
     }
 }
@@ -1960,7 +2163,7 @@ void func_801288A4(Obj *obj) {
 }
 
 /* Enter state 1 and clear both substates. */
-inline void func_80128C48(Obj *obj) {
+void func_80128C48(Obj *obj) {
     obj->unk4 = 1;
     obj->unk5 = 0;
     obj->unk6 = 0;
@@ -2014,7 +2217,7 @@ void func_80128C5C(Obj *obj) {
 }
 
 /* Check player mode and position before starting the area event. */
-inline s32 func_80128E14(void) {
+s32 func_80128E14(void) {
     if (D_8009BCA2 == 0 || D_8009BCA0.unk0 != 0) {
         goto fail;
     }
@@ -2033,23 +2236,44 @@ fail:
 }
 
 /* Set the object state to 3. */
-inline void func_80128EAC(Obj *obj) {
+void func_80128EAC(Obj *obj) {
     obj->unk4 = 3;
 }
 
 /* Start the area event when the player meets its conditions, or finish the task. */
 void func_80128EB8(Obj *obj) {
+    s32 valid;
+
     switch (obj->unk4) {
     case 0:
-        func_80128C48(obj);
+        obj->unk4 = 1;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
         break;
     case 1:
-        if (func_80128E14()) {
+        if (D_8009BCA2 == 0 || D_8009BCA0.unk0 != 0) {
+            goto fail;
+        }
+        if (D_800A5401 == 0 && D_800A5460 == 0) {
+            goto fail;
+        }
+        if ((u32)((u16)D_800A53D8[1] - 0x1034) >= 200) {
+            goto fail;
+        }
+        if (D_800A53AE < -464) {
+            goto fail;
+        }
+        valid = 1;
+        goto check;
+fail:
+        valid = 0;
+check:
+        if (valid) {
             func_80128C5C(obj);
         }
         break;
     case 2:
-        func_80128EAC(obj);
+        obj->unk4 = 3;
         break;
     case 3:
         func_8001891C((s32 *)obj);
