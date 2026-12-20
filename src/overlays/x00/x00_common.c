@@ -1118,6 +1118,7 @@ void func_800ED15C(Obj *obj) {
     }
 }
 
+/* NONMATCHING: 0/126 code words differ, but jump-table alignment shifts the linked area overlays by eight bytes. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ED2F4);
 
 
@@ -4643,7 +4644,59 @@ void func_8010C300(Obj *o) {
         o->unk74 = 0x200;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010C398);
+/* Choose one of eight directions and switch to the idle frame after ten ticks. */
+void func_8010C398(Obj *o) {
+    volatile u16 *pad = D_8009C9D8;
+
+    if (!(*pad & 0xF0)) {
+        if (o->unk20 && --o->unk20 <= 0) {
+            if (o->unkB6 >= 64 && o->unkB6 < 192)
+                o->unk76 = 4;
+            else
+                o->unk76 = 0;
+            o->unk76 |= 8;
+        }
+    } else {
+        o->unk20 = 10;
+        if (*pad & 0x20) {
+            if (*pad & 0x10) {
+                if (o->unkB6 >= 144 && o->unkB6 <= 176)
+                    o->unkB6 = 32;
+                o->unk76 = 1;
+            } else if (*pad & 0x40) {
+                if (o->unkB6 >= 80 && o->unkB6 <= 112)
+                    o->unkB6 = 224;
+                o->unk76 = 7;
+            } else {
+                if ((s16)o->unkB6 == 128)
+                    o->unkB6 = 0;
+                o->unk76 = 0;
+            }
+        } else if (*pad & 0x80) {
+            if (*pad & 0x10) {
+                if (o->unkB6 >= 208 && o->unkB6 <= 240)
+                    o->unkB6 = 96;
+                o->unk76 = 3;
+            } else if (*pad & 0x40) {
+                if (o->unkB6 >= 16 && o->unkB6 <= 48)
+                    o->unkB6 = 160;
+                o->unk76 = 5;
+            } else {
+                if ((s16)o->unkB6 == 0)
+                    o->unkB6 = 128;
+                o->unk76 = 4;
+            }
+        } else if (*pad & 0x10) {
+            if (o->unkB6 >= 176 && o->unkB6 <= 208)
+                o->unkB6 = 64;
+            o->unk76 = 2;
+        } else if (*pad & 0x40) {
+            if (o->unkB6 >= 48 && o->unkB6 <= 80)
+                o->unkB6 = 192;
+            o->unk76 = 6;
+        }
+    }
+}
 
 
 /* Probably: fly along angle 0xB6 at speed 0xB2 (clamped 0..0x400) with wind, then collide with the map. */
