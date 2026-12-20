@@ -3,7 +3,6 @@
 void _SsVmDoAllocate(void);
 void vmNoiseOn(u8 voice);
 void _SsVmKeyOnNow(u8 mode, u16 pitch);
-u16 note2pitch2(u16 note, u16 fine);
 
 /* Load the program and tone for the requested voice and start noise or a pitched sample. */
 s16 SsUtKeyOnV(s32 input, s16 bank, s32 programArg, s32 toneArg,

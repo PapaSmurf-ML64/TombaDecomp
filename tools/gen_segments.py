@@ -159,6 +159,7 @@ PSYQ_C = {
     'psyq/libsnd/sstick',
     'psyq/libsnd/ssvol',
     'psyq/libsnd/tempo',
+    'psyq/libsnd/ut_cp',
     'psyq/libsnd/ut_gpa',
     'psyq/libsnd/ut_gva',
     'psyq/libsnd/ut_keyv',

@@ -520,6 +520,7 @@ extern s32 D_80097C78;
 extern volatile DataCallback D_80097C84;
 extern volatile u16 D_8009C948[];
 extern DataCallback D_80097620;
+extern u16 D_8009E4BC[];
 extern s16 D_8009E49E[], D_8009B756[];
 extern u8 D_8009CA00;
 

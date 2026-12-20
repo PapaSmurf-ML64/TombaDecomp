@@ -2484,7 +2484,6 @@ extern void SsSeqStop(s16);
 extern void SsSeqClose(s16);
 extern s16 D_8009E430, D_800A3020;
 void SpuGetAllKeysStatus(u8 *);
-s16 SsUtChangePitch(s16, s16, s16, s16, s16, s16, s16);
 s16 SsIsEos(s16, s16);
 s32 func_8001FAE4(s32 command);
 s32 func_8001FD20(u16 voice);

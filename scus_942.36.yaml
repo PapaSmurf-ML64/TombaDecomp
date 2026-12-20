@@ -320,7 +320,7 @@ segments:
       - [0x601E8, c, psyq/libsnd/sstick]
       - [0x60354, c, psyq/libsnd/ssvol]
       - [0x60428, c, psyq/libsnd/tempo]
-      - [0x60608, asm, psyq/libsnd/ut_cp]
+      - [0x60608, c, psyq/libsnd/ut_cp]
       - [0x60748, c, psyq/libsnd/ut_gpa]
       - [0x60850, c, psyq/libsnd/ut_gva]
       - [0x60A8C, c, psyq/libsnd/ut_keyv]

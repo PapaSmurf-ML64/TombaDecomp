@@ -1,6 +1,5 @@
 #include "common.h"
 
-extern u16 D_8009E4BC[];
 extern s32 D_8009EB9C;
 extern void (*D_8009E740)(s32), (*D_8009E470)(s32);
 
