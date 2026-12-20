@@ -11417,8 +11417,94 @@ void func_80107A58(Obj *o) {
     }
 }
 
-/* NONMATCHING notes: 8/187 words differ in scheduling the active flags, facing mask and draw priority during initialization. */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80107E20);
+/* Move through depth by stage, alternating depth and height in stage 1 area 4. */
+void func_80107E20(Obj *o) {
+    u16 *stage;
+
+    switch (o->unk6) {
+    case 0:
+        D_8009B698[8] = o->unk0;
+        D_8009B698[9] = 0;
+        o->unk7C = 180;
+        o->unk6++;
+        stage = &D_8009BCC8;
+        if (*(s32 *)stage == 0x40001) {
+            D_8009B698[9] = 1;
+            o->unk7C = 120;
+            o->unk6 = 2;
+        }
+        if (*stage == 8) {
+            o->unk7C = 300;
+            o->unk6 = 1;
+        }
+        o->unk0 = 2;
+        o->unk8C = 0;
+        o->unk7E = 0;
+        o->unk9C = 0;
+        o->unk9D = 0;
+        o->unk9E = 0;
+        o->pad9F[0] = 0;
+        o->unkAD = 0;
+        o->unk69 = 0;
+        o->unkF = -20;
+        o->unkA3 = 2;
+        o->unk2E &= 1;
+        func_800EDEBC(o, 44);
+        /* fall through */
+    case 1:
+        func_80022A50(o);
+        if (D_1F8001C8 & 1)
+            o->unk44->h.i += 2;
+        else
+            o->unk44->h.i -= 2;
+        o->unk7C -= 2;
+        if (o->unk7C <= 0)
+            o->unk6 = 9;
+        break;
+    case 2:
+        func_80022A50(o);
+        o->unk44->h.i--;
+        if (--o->unk7C <= 0) {
+            o->unk7C = 24;
+            o->unk6 = 3;
+        }
+        break;
+    case 3:
+        func_80022A50(o);
+        o->y.h.i += 2;
+        o->unk7C -= 2;
+        if (o->unk7C <= 0) {
+            o->unk7C = 24;
+            o->unk6 = 4;
+        }
+        break;
+    case 4:
+        func_80022A50(o);
+        o->unk44->h.i--;
+        if (--o->unk7C <= 0) {
+            o->unk7C = 24;
+            o->unk6 = 3;
+        }
+        if (o->unk44->h.i < 2000)
+            o->unk6 = 8;
+        break;
+    case 8:
+        func_80022A50(o);
+        o->unk44->h.i--;
+        break;
+    case 9:
+        func_80022A50(o);
+        o->unkF = -8;
+        o->unk0 = D_8009B698[8];
+        o->unk9C = 0;
+        o->unkB2 = 0;
+        o->unk7C = 0;
+        o->unk7E = 0;
+        *(u16 *)(D_8009B698 + 32) = 0;
+        break;
+    }
+}
+
 
 /* Step sideways during animation 44 and return to normal movement. */
 void func_8010810C(Obj *o) {

@@ -263,6 +263,7 @@ From the source comments; not yet described in the sections above.
 | `func_801074B8` | Move 90 units in depth and adjust height in stage 1, area 4. |
 | `func_80107688` | Select launch velocity by stage and area, apply gravity and return control on landing. |
 | `func_80107A58` | Move between depth lanes during a jump and check for contact before the next step. |
+| `func_80107E20` | Choose depth movement by stage and alternate depth and height in stage 1, area 4. |
 | `func_8010810C` | Step sideways during animation 44, then return to normal movement. |
 | `func_801082B0` | Probably: play sound 0x1C, start animation D_80010F94, set z from 0xF6, sub-state 3. |
 | `func_80108330` | Probably: reset object for a new state (0xF = -8, 0x8C from index table, state 1/0/0). |
