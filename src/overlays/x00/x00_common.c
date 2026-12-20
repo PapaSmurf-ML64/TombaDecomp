@@ -13872,7 +13872,7 @@ void func_8010D2D4(Obj *o) {
     }
 }
 
-/* NONMATCHING notes: 10/133 words differ in base pointer setup and the facing test with a word return. func_8010D678 tests the low halfword and func_800F07D8 tests the full word. */
+/* NONMATCHING notes: 6/133 words differ. The jump table address follows the two base pointers. The facing test matches with an explicit inverted bit. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010D464);
 
 /* Handle a button press according to movement mode and held-object state. */
@@ -14145,8 +14145,252 @@ void func_8010DCCC(Obj *o) {
     }
 }
 
-/* NONMATCHING: 3/383 words differ in movement table load order and a direction branch. */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010DE48);
+extern s16 D_801147AC[][10];
+extern s16 D_801147AE[][10];
+extern s16 D_801147B0[][10];
+extern s16 D_801147B2[][10];
+extern s16 D_801147B4[][10];
+
+/* Adjust horizontal air speed using the movement group and vertical direction. */
+void func_8010DE48(Obj *o) {
+    s32 unused[8]; /* Preserve the original stack frame. */
+    /* Keep the group available for the flag override, the table slot in t1
+       across both mode paths, and the speed in a0 through the sign tests. */
+    register s32 group asm("a2") = o->unkC1;
+    s16 base = group << 2;
+    s32 index = D_8009C61B + base;
+    register s32 slot asm("t1");
+    s32 step;
+    s16 target;
+    s16 limit;
+    s32 raw;
+    s16 drag;
+    register s32 speed asm("a0");
+    s32 result;
+
+    if (D_8009BCF8 & 3) {
+        /* Recompute the wide base here instead of reusing the halfword. */
+        register s32 last asm("v0") = group << 2;
+        index = last | 3;
+    }
+    if (D_8009C26E)
+        index = 8;
+    if (D_8009C36E)
+        index = 8;
+    do { slot = index; } while (0);
+    step = (u16)D_801147B0[index][0];
+    target = D_801147AC[index][0];
+    limit = D_801147AE[index][0];
+    if (D_8009C978 == 7) {
+        if (o->unk7E > 0) {
+            switch (o->unk2E) {
+            case 0: case 4:
+                if (o->unkA6 & 2) {
+                    if (!(o->unkA6 & 1))
+                        return;
+                }
+                raw = o->unk7C;
+                speed = raw;
+                result = target;
+                raw = raw < result;
+                if (!raw)
+                    result = speed - step;
+                else
+                    result = speed + step;
+                o->unk7C = result;
+                break;
+            case 1: case 5:
+                if (o->unkA6 & 2) {
+                    if (o->unkA6 & 1)
+                        return;
+                }
+                raw = o->unk7C;
+                result = -target;
+                result = raw > result;
+                speed = raw;
+                if (!result)
+                    result = speed + step;
+                else
+                    result = speed - step;
+                o->unk7C = result;
+                break;
+            default:
+                speed = (u16)o->unk7C;
+                drag = D_801147B2[slot][0];
+                if ((u16)(speed + drag) <= drag * 2) {
+                    o->unk7C = 0;
+                    break;
+                }
+                if (o->unk2E & 1) {
+                    result = (u32)speed << 16;
+                    speed = result >> 16;
+                    if (speed < 0)
+                        result = speed + D_801147B2[o->unkC1][0];
+                    else
+                        result = speed - D_801147B4[slot][0];
+                } else {
+                    result = (u32)speed << 16;
+                    speed = result >> 16;
+                    if (speed > 0)
+                        result = speed - D_801147B2[o->unkC1][0];
+                    else
+                        result = speed + D_801147B4[slot][0];
+                }
+                o->unk7C = result;
+                break;
+            }
+        } else {
+            switch (o->unk2E) {
+            case 1: case 5:
+                if (o->unkA6 & 2) {
+                    if (o->unkA6 & 1)
+                        return;
+                }
+                o->unk7C -= step;
+                if (o->unk7C < -limit)
+                    o->unk7C = -limit;
+                break;
+            case 0: case 4:
+                if (o->unkA6 & 2) {
+                    if (!(o->unkA6 & 1))
+                        return;
+                }
+                o->unk7C += step;
+                if (o->unk7C > limit)
+                    o->unk7C = limit;
+                break;
+            default:
+                speed = (u16)o->unk7C;
+                drag = D_801147B2[slot][0];
+                if ((u16)(speed + drag) <= drag * 2) {
+                    o->unk7C = 0;
+                    break;
+                }
+                if (o->unk2E & 1) {
+                    result = (u32)speed << 16;
+                    speed = result >> 16;
+                    if (speed < 0)
+                        result = speed + D_801147B2[o->unkC1][0];
+                    else
+                        result = speed - D_801147B4[slot][0];
+                } else {
+                    result = (u32)speed << 16;
+                    speed = result >> 16;
+                    if (speed > 0)
+                        result = speed - D_801147B2[o->unkC1][0];
+                    else
+                        result = speed + D_801147B4[slot][0];
+                }
+                o->unk7C = result;
+                break;
+            }
+        }
+    } else {
+        if (o->unk7E > 0) {
+            switch (o->unk2E) {
+            case 0: case 4:
+                if (o->unkA6 & 2) {
+                    if (!(o->unkA6 & 1))
+                        return;
+                }
+                raw = o->unk7C;
+                speed = raw;
+                result = target;
+                raw = raw < result;
+                if (!raw)
+                    result = speed - step;
+                else
+                    result = speed + step;
+                o->unk7C = result;
+                break;
+            case 1: case 5:
+                if (o->unkA6 & 2) {
+                    if (o->unkA6 & 1)
+                        return;
+                }
+                raw = o->unk7C;
+                result = -target;
+                result = raw > result;
+                speed = raw;
+                if (!result)
+                    result = speed + step;
+                else
+                    result = speed - step;
+                o->unk7C = result;
+                break;
+            default:
+                speed = (u16)o->unk7C;
+                drag = D_801147B2[slot][0];
+                if ((u16)(speed + drag) <= drag * 2) {
+                    o->unk7C = 0;
+                    break;
+                }
+                if (o->unk2E & 1) {
+                    result = (u32)speed << 16;
+                    speed = result >> 16;
+                    if (speed < 0)
+                        result = speed + D_801147B2[o->unkC1][0];
+                    else
+                        result = speed - D_801147B4[slot][0];
+                } else {
+                    result = (u32)speed << 16;
+                    speed = result >> 16;
+                    if (speed > 0)
+                        result = speed - D_801147B2[o->unkC1][0];
+                    else
+                        result = speed + D_801147B4[slot][0];
+                }
+                o->unk7C = result;
+                break;
+            }
+        } else {
+            switch (o->unk2E) {
+            case 0: case 4:
+                if (o->unkA6 & 2) {
+                    if (!(o->unkA6 & 1))
+                        return;
+                }
+                o->unk7C += step;
+                if (o->unk7C > limit)
+                    o->unk7C = limit;
+                break;
+            case 1: case 5:
+                if (o->unkA6 & 2) {
+                    if (o->unkA6 & 1)
+                        return;
+                }
+                o->unk7C -= step;
+                if (o->unk7C < -limit)
+                    o->unk7C = -limit;
+                break;
+            default:
+                speed = (u16)o->unk7C;
+                drag = D_801147B2[slot][0];
+                if ((u16)(speed + drag) <= drag * 2) {
+                    o->unk7C = 0;
+                    break;
+                }
+                if (o->unk2E & 1) {
+                    result = (u32)speed << 16;
+                    speed = result >> 16;
+                    if (speed < 0)
+                        result = speed + D_801147B2[o->unkC1][0];
+                    else
+                        result = speed - D_801147B4[slot][0];
+                } else {
+                    result = (u32)speed << 16;
+                    speed = result >> 16;
+                    if (speed > 0)
+                        result = speed - D_801147B2[o->unkC1][0];
+                    else
+                        result = speed + D_801147B4[slot][0];
+                }
+                o->unk7C = result;
+                break;
+            }
+        }
+    }
+}
 
 /* NONMATCHING: 1/88 words differ. The narrow movement index adds a mask before the hold-time test. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010E444);

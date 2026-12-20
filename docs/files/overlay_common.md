@@ -306,6 +306,7 @@ From the source comments; not yet described in the sections above.
 | `func_8010D9BC` | Accelerate upward and switch to the descent pose on contact or downward motion. |
 | `func_8010DC68` | Choose the jump table index by speed group and active flags. |
 | `func_8010DCCC` | Reduce speed in four bands for each movement type and stop within eight units of zero. |
+| `func_8010DE48` | Adjust horizontal air speed by direction, movement group and vertical speed. |
 | `func_8010E5A4` | Apply gravity according to jump hold time and clamp vertical speed in both directions. |
 | `func_8010E678` | Set vertical speed from the selected jump parameters and hold time. |
 | `func_8010F1C0` | Use movement group thresholds to accelerate toward the facing direction or slow to a stop. |
