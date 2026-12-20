@@ -539,7 +539,7 @@ void func_80136E34(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: The amplitude table addition still has reversed operands with a separate byte offset or a typed row pointer, 1/388 words differ. */
+/* NONMATCHING notes: 1/388 words differ. The amplitude table addition keeps reversed operands with a typed row pointer, a separate index declared before the table, or integer address arithmetic. */
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80135E84", func_801370C4);
 
 extern u8 D_8009C272, D_8009C330;
