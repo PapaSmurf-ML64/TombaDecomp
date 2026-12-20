@@ -795,9 +795,135 @@ void func_800EB0A0(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_effects_common", func_800EB2C8);
+void func_800EB954(Obj *, s16, s16, s16);
 
-void func_800EB2C8(Obj *);
+/* Orbit the parent and spawn trailing copies during its active states. */
+void func_800EB2C8(Obj *o) {
+    Obj *parent;
+    /* Keep the angle difference and the later side angle in the same saved register. */
+    register s16 orbit asm("s0");
+    register s32 current asm("v1");
+    s16 angle, radius, dx, dy;
+    register s16 sideAngle asm("s1");
+    register s32 delta asm("s1");
+    register s32 value asm("v0");
+
+    switch (o->unk6) {
+    case 0:
+        o->unk24 = D_80113F70[o->unk3].anims[0];
+        func_800229FC(o);
+        o->unk1 = D_800A5399;
+        o->unkF = D_800A53A7 - 1;
+        o->unk7C = (o->unkC & 2) ? 4 : 8;
+        o->unk7E = 0;
+        parent = o->unk90;
+        switch (parent->unk2E) {
+        case 0:
+        case 2:
+            o->unk74 = 0;
+            break;
+        case 1:
+        case 3:
+            o->unk74 = 127;
+            break;
+        case 4:
+            o->unk74 = 32;
+            break;
+        case 5:
+            o->unk74 = 96;
+            break;
+        case 6:
+        case 7:
+            o->unk74 = 64;
+            break;
+        }
+        o->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(o);
+        parent = o->unk90;
+        switch (parent->unk6) {
+        case 0:
+            o->unk4 = 2;
+            /* fall through */
+        case 1:
+            o->unk1 = 0;
+            break;
+        case 2:
+        case 3:
+        case 4:
+            o->unk1 = 0;
+            o->unkF = D_800A53A7 - 1;
+            current = (u16)o->unk74;
+            /* Test the low half before comparing the unsigned angle difference. */
+            delta = value = *(u16 *)&parent->unkAA - current;
+            if ((value = (u32)value << 16)) {
+                value = (u16)delta < 128;
+                value = value ? current + 16 : current - 16;
+                o->unk74 = value & 255;
+            }
+            angle = (o->unk74 + 128) & 255;
+            radius = 8;
+            if (o->unkC & 2)
+                radius = 4;
+            o->unk80 = func_800229CC(angle, radius);
+            o->unk82 = func_8002299C(angle, radius);
+            if (o->unkC & 1)
+                sideAngle = (value = (u16)o->unk74 + 64) & 255;
+            else
+                sideAngle = (value = (u16)o->unk74 + 192) & 255;
+            radius = func_8002293C(o->unk7E, o->unk7C);
+            o->unk7E = (o->unk7E + 16) & 255;
+            dx = func_800229CC(sideAngle, radius);
+            dy = func_8002299C(sideAngle, radius);
+            o->unk40->h.i = dx + (parent->unk40->h.i + o->unk80);
+            o->y.h.i = dy + (parent->y.h.i + o->unk82);
+            o->unk44->h.i = parent->unk44->h.i;
+            o->unk2C = 6;
+            func_800EB954(o, 0, 0, 0);
+            if (*(s16 *)parent->padA8 < 0x600) {
+                o->unk2C = 6;
+                if (func_80022570() & 1)
+                    func_800EB954(o, 4, 4, 0);
+                else
+                    func_800EB954(o, -4, -4, 0);
+            }
+            break;
+        case 7:
+        case 8:
+            o->unk1 = D_800A5399;
+            o->unkF = current = D_800A53A7 - 1;
+            orbit = (value = (u16)o->unk76 + 16) & 255;
+            o->unk76 = orbit;
+            if (o->unkC & 1) {
+                o->unk40->h.i = parent->unk40->h.i + func_8002296C(o->unk76, 8);
+                o->y.h.i = parent->y.h.i + func_8002293C(orbit, 16);
+                o->unk44->h.i = parent->unk44->h.i + func_8002293C(orbit, 8);
+            } else {
+                o->unk40->h.i = parent->unk40->h.i + func_8002296C(o->unk76, 8);
+                o->y.h.i = parent->y.h.i + func_8002293C((orbit + 128) & 255, 16);
+                o->unk44->h.i = parent->unk44->h.i + func_8002293C(orbit, 8);
+            }
+            break;
+        }
+        switch (parent->unk5) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+            break;
+        default:
+            o->unk4 = 2;
+            break;
+        }
+        if (parent->unk4 != 1)
+            o->unk4 = 2;
+        break;
+    }
+}
 
 /* Update the subtype and follow the player's draw order for subtype nine. */
 void func_800EB6D8(Obj *o) {

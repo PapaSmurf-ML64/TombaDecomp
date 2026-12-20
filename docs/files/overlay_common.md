@@ -110,6 +110,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EAD50` | Initialize and update a sprite, then blink it on a countdown before release. |
 | `func_800EAEA8` | Copy the parent position to the child and signal the child when the link ends. |
 | `func_800EB0A0` | Follow the player at a direction-dependent offset and track the parent state. |
+| `func_800EB2C8` | Orbit the parent and spawn trailing copies during its active states. |
 | `func_800EB6D8` | Update the subtype and follow the player’s draw order for subtype nine. |
 | `func_800EB780` | Initialize from the spawn table, skipping initialization for subtype nine, then dispatch updates. |
 | `func_800EBA70` | Spawn children at the parent position for group IDs 0 and 5 through 9. Other IDs leave the count undefined. |
