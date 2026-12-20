@@ -1,7 +1,5 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_8012B424", func_8012B424);
-
 extern Frame8 *D_8013CE64;
 s32 func_8012AE50(Obj *obj);
 extern u8 D_8013BB38[][4];
@@ -15,6 +13,210 @@ static inline void loadFrameBounds(Obj *obj) {
     obj->unk70 = *box++;
     obj->unk72 = *box;
     obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+}
+
+extern u8 D_80077250[];
+extern Frame8 *D_8013CE60[];
+
+/* Probe the floor and limit the slope used for the landing rotation. */
+static inline s32 probeLanding(Obj *obj, u16 *data) {
+    s16 slope;
+
+    if (obj->unk69 == 1) {
+        obj->unk8C = 0;
+        obj->unkB2 = 0;
+        obj->unk69 = 0;
+        *(s16 *)obj->padAE = -1;
+        obj->unk9C = 0;
+        return 1;
+    } else {
+        if (!func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16)) {
+            return 0;
+        }
+        slope = D_1F80027E;
+        if (slope < 0) {
+            slope = -slope;
+        }
+        if (slope > 8) {
+            slope = 8;
+        }
+        if (D_1F80027E < 0) {
+            slope = -slope;
+        }
+        obj->unk8C = (-slope) & 255;
+        obj->unkB2 = slope;
+        *(s16 *)obj->padAE = D_1F800284;
+        data[1] = (u8)((u16)(-slope) << 2);
+    }
+    obj->unk9C = 0;
+    return 1;
+}
+
+extern Frame8 *D_8013CE68, *D_8013CE6C;
+/* The label marks slope zero. Signed indices reach eight entries either side. */
+extern s16 D_8013BC20[];
+
+/* Mark the object for removal and emit two effects past the right edge. */
+static inline void checkRightEdge(Obj *obj) {
+    if (obj->unk40->h.i > 2370) {
+        obj->unk0 = 2;
+        obj->unk4 = 3;
+        if (obj->unk1) {
+            func_800EA16C((s16)(obj->unk40->h.i + 10), 46, obj->unk44->h.i, 1);
+            func_800EA16C((s16)(obj->unk40->h.i - 10), 46, obj->unk44->h.i, 1);
+        }
+    }
+}
+
+/* Move along the launch angle and apply gravity. */
+static inline void stepJump(Obj *obj, u16 *data, s32 storedFacing) {
+    /* Keep dx in s1 before the second call. GCC otherwise delays the copy.
+       Use v1 for the scaled step and v0 for its destination to leave dx intact. */
+    register s16 dx asm("s1") = func_8002296C(data[1], 592);
+    s16 dy = func_8002293C(data[1], 592);
+    register s32 offset asm("v1");
+    register Fix32 *x asm("v0");
+
+    if (storedFacing ? ((s16 *)data)[8] : obj->unk2E) {
+        x = obj->unk40;
+        offset = dx * 256;
+        x->w -= offset;
+    } else {
+        x = obj->unk40;
+        offset = dx * 256;
+        x->w += offset;
+    }
+    obj->y.w += dy * 256;
+    obj->unk82 += 64;
+    obj->y.w += obj->unk82 * 256;
+}
+
+/* Place the effect ahead of the object and optionally play its sound. */
+static inline void playSlideEffect(Obj *obj, s16 *data, s32 sound) {
+    if (obj->unk1) {
+        if (!obj->unk2E) {
+            data[2] = 16;
+        } else {
+            data[2] = -16;
+        }
+        func_800EA16C((s16)(obj->x.h.i + data[2]), obj->y.h.i, obj->z.h.i, 1);
+        if (sound) {
+            func_8001FFE8(63);
+        }
+    }
+}
+
+/* Adjust speed by the slope in the direction of travel. */
+static inline void updateSlideSpeed(Obj *obj, s32 facing) {
+    /* GCC otherwise reuses v1 for the slope table value. */
+    register s16 change asm("s1");
+
+    if (facing) {
+        change = D_8013BC20[-obj->unkB2];
+    } else {
+        change = D_8013BC20[obj->unkB2];
+    }
+    obj->unk80 += change;
+    if (obj->unk80 > 768) {
+        obj->unk80 = 768;
+    }
+}
+
+/* Jump, slide along the slope until stopped and wait before moving again. */
+void func_8012B424(Obj *obj) {
+    u16 *data = &obj->unkB4;
+
+    switch (obj->unk7) {
+    case 0:
+        /* Set the movement table before the animation lookup. */
+        *(void *volatile *)&obj->unk28 = D_80077250;
+        obj->unk9C = 1;
+        /* Initialize velocity before advancing the state. */
+        *(volatile s16 *)&obj->unk82 = -768;
+        obj->unk9D = 0;
+        *(s16 *)&obj->unkAC = 2;
+        obj->unk7++;
+        obj->unk24 = D_8013CE68;
+        loadFrameBounds(obj);
+        checkRightEdge(obj);
+        /* fall through */
+    case 1:
+        func_8012AE50(obj);
+        stepJump(obj, data, 0);
+        if (obj->unk82 > 0) {
+            obj->unk9C = 2;
+            obj->unk69 = 0;
+            obj->unk7++;
+        }
+        checkRightEdge(obj);
+        break;
+    case 2:
+        stepJump(obj, data, 0);
+        if (probeLanding(obj, &obj->unkB4)) {
+            obj->unk82 = 0;
+            obj->unk8C = data[1];
+            playSlideEffect(obj, (s16 *)data, 1);
+            /* Initialize the timer before advancing the state. */
+            *(volatile s16 *)&obj->unk20 = 15;
+            obj->unk80 = 592;
+            obj->unk7++;
+        } else {
+            checkRightEdge(obj);
+        }
+        break;
+    case 3:
+        func_800226B0(obj);
+        if (probeLanding(obj, &obj->unkB4)) {
+            if (--obj->unk20 == -1) {
+                playSlideEffect(obj, (s16 *)data, 1);
+                obj->unk20 = 15;
+            }
+            obj->unk8C = data[1];
+            updateSlideSpeed(obj, obj->unk2E);
+        }
+        if (obj->unk2E) {
+            obj->unk40->w -= obj->unk80 * 256;
+        } else {
+            obj->unk40->w += obj->unk80 * 256;
+        }
+        if (obj->unk80 < 336) {
+            func_8012AE50(obj);
+            if (obj->unk80 < 0) {
+                obj->unk80 = 0;
+                obj->unk7++;
+            }
+        }
+        checkRightEdge(obj);
+        break;
+    case 4:
+        /* Initialize the timer before advancing the state. */
+        *(volatile s16 *)&obj->unk20 = 100;
+        *(s16 *)&obj->unkAC = 3;
+        obj->unk7++;
+        obj->unk24 = D_8013CE6C;
+        loadFrameBounds(obj);
+        /* fall through */
+    case 5:
+        func_8012AE50(obj);
+        if (--obj->unk20 == -1) {
+            if (!obj->unkC) {
+                if (obj->unk2E) {
+                    if (obj->unkB2 <= 0) {
+                        goto restart;
+                    }
+                } else if (obj->unkB2 >= 0) {
+                    goto restart;
+                }
+                obj->unk6 = 9;
+                obj->unk7 = 2;
+            } else {
+                obj->unk6 = 9;
+            restart:
+                obj->unk7 = 0;
+            }
+        }
+        break;
+    }
 }
 
 /* Play the waiting animation for 90 ticks and switch to state 8. */
@@ -75,48 +277,130 @@ void func_8012BD40(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_8012B424", func_8012BEB0);
+extern Frame8 *D_8013CE78, *D_8013CE7C, *D_8013CE80;
+
+/* Check both sides at the same height. */
+static inline void probeSides(Obj *obj) {
+    func_80043AB0((u8 *)obj, obj->unk40->h.i + 16, obj->y.h.i + 8, 0);
+    func_80043AB0((u8 *)obj, obj->unk40->h.i - 16, obj->y.h.i + 8, 1);
+}
+
+/* Spawn a companion object, slide in the saved direction and stop on contact. */
+void func_8012BEB0(Obj *obj) {
+    s16 *data = (s16 *)&obj->unkB4;
+    Obj *child;
+    s16 offset;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk9D = 0;
+        func_80029734(0, 6);
+        /* Start the delay and set priority before advancing the state. */
+        *(volatile s16 *)&obj->unk20 = 30;
+        *(volatile s8 *)&obj->unkF = -7;
+        obj->unk68 = 0;
+        *(s16 *)&obj->unkAC = 7;
+        obj->unk6++;
+        obj->unk24 = D_8013CE7C;
+        loadFrameBounds(obj);
+        probeSides(obj);
+        child = func_800183E4();
+        if (child) {
+            child->unk0 = 1;
+            child->unk2 = 16;
+            if (obj->unk2E & 1) {
+                offset = 16;
+            } else {
+                offset = -16;
+            }
+            child->x.h.i = obj->x.h.i + offset;
+            child->y.h.i = obj->y.h.i;
+            child->z.h.i = obj->z.h.i;
+            child->unk2E = obj->unk2E & 1;
+        }
+        break;
+    case 1:
+        D_800A539E = 2;
+        obj->unk6++;
+        if (!obj->unk82) {
+            obj->unk6++;
+            break;
+        }
+        /* fall through */
+    case 2:
+        stepJump(obj, (u16 *)data, 1);
+        probeSides(obj);
+        if (probeLanding(obj, &obj->unkB4)) {
+            obj->unk82 = 0;
+            obj->unk8C = (u16)data[1];
+            playSlideEffect(obj, data, 0);
+            obj->unk6 = 3;
+            obj->unk80 = 512;
+            obj->unk20 = 30;
+        }
+        break;
+    case 3:
+        if (--obj->unk20 == -1) {
+            playSlideEffect(obj, data, 0);
+            obj->unk20 = 30;
+        }
+        func_800226B0(obj);
+        if (probeLanding(obj, &obj->unkB4)) {
+            obj->unk8C = (u16)data[1];
+            updateSlideSpeed(obj, data[8]);
+        }
+        if (data[8]) {
+            obj->unk40->w -= obj->unk80 * 256;
+        } else {
+            obj->unk40->w += obj->unk80 * 256;
+        }
+        if (obj->unk9D & 2) {
+            if (data[8] == (obj->unk9D & 1)) {
+                obj->unk80 = 0;
+            }
+        } else {
+            if (!data[8]) {
+                data[2] = 16;
+            } else {
+                data[2] = -16;
+            }
+            if (func_80043AB0((u8 *)obj, obj->unk40->h.i + data[2], obj->y.h.i + 8, data[8])) {
+                obj->unk80 = 0;
+            }
+        }
+        if (obj->unk80 < 336) {
+            *(s16 *)&obj->unkAC = 8;
+            obj->unk24 = D_8013CE80;
+            loadFrameBounds(obj);
+            if (obj->unk80 <= 0) {
+                D_800A5444 = 3;
+                obj->unk6 = 6;
+            }
+        }
+        break;
+    case 6:
+        /* Install the movement table before looking up the animation. */
+        *(void *volatile *)&obj->unk28 = D_80077214;
+        *(s16 *)&obj->unkAC = 6;
+        obj->unk24 = D_8013CE78;
+        loadFrameBounds(obj);
+        func_800226B0(obj);
+        probeLanding(obj, &obj->unkB4);
+        break;
+    case 7:
+        *(s16 *)&obj->unkAC = 9;
+        obj->unk24 = D_8013CE84;
+        loadFrameBounds(obj);
+        obj->unk6++;
+        break;
+    case 8:
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_8012B424", func_8012C7E4);
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_8012B424", func_8012D2D0);
-
-extern u8 D_80077250[];
-extern Frame8 *D_8013CE60[];
-
-/* Probe the floor and limit the slope used for the landing rotation. */
-static inline s32 probeLanding(Obj *obj, u16 *data) {
-    s16 slope;
-
-    if (obj->unk69 == 1) {
-        obj->unk8C = 0;
-        obj->unkB2 = 0;
-        obj->unk69 = 0;
-        *(s16 *)obj->padAE = -1;
-        obj->unk9C = 0;
-        return 1;
-    } else {
-        if (!func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16)) {
-            return 0;
-        }
-        slope = D_1F80027E;
-        if (slope < 0) {
-            slope = -slope;
-        }
-        if (slope > 8) {
-            slope = 8;
-        }
-        if (D_1F80027E < 0) {
-            slope = -slope;
-        }
-        obj->unk8C = (-slope) & 255;
-        obj->unkB2 = slope;
-        *(s16 *)obj->padAE = D_1F800284;
-        data[1] = (u8)((u16)(-slope) << 2);
-    }
-    obj->unk9C = 0;
-    return 1;
-}
 
 /* Enter from the screen edge, land and switch to the next movement phase. */
 void func_8012DE20(Obj *obj) {
@@ -209,11 +493,9 @@ void func_8012DE20(Obj *obj) {
 }
 
 extern void (*D_8013BC34[])(Obj *);
-void func_8012B424(Obj *);
 void func_8012B0A4(Obj *);
 void func_8012D2D0(Obj *);
 void func_8012C7E4(Obj *);
-void func_8012BEB0(Obj *);
 
 /* Check for objects below the screen once every sixteen ticks. */
 static inline void checkBelowScreen(Obj *obj) {
@@ -491,6 +773,7 @@ void func_8012E780(Obj *obj) {
     }
 }
 
+extern s16 D_800A3914;
 void func_8012ECC0(Obj *obj);
 
 /* Run the object update. */
@@ -498,14 +781,148 @@ void func_8012ECA0(Obj *obj) {
     func_8012ECC0(obj);
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_8012B424", func_8012ECC0);
+/* Follow the ground, then tip over the edge and wait for the landing event. */
+void func_8012ECC0(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unk6C = 32;
+        obj->unk6E = 64;
+        obj->unk70 = 24;
+        obj->unk72 = 56;
+        obj->unk69 = 0;
+        obj->unkB4 = obj->unk6B;
+        obj->unk6B = 0;
+        obj->unk84 = 0;
+        obj->unk88 = -1024;
+        obj->unk8C = 0;
+        break;
+    case 1:
+        if (!func_80022E44(obj)) {
+            break;
+        }
+        switch (obj->unk5) {
+        case 0:
+            obj->y.h.i += 4;
+            if (func_800436CC((u8 *)obj, obj->unk40->h.i + 32, obj->y.h.i + 24)) {
+                obj->unk8C = (-D_1F80027E * 64) & 0xFC0;
+                obj->unk5++;
+            }
+            break;
+        case 1:
+            if (obj->unk6A) {
+                if (obj->unk6A & 1) {
+                    obj->unk40->h.i--;
+                } else {
+                    obj->unk40->h.i++;
+                }
+            }
+            obj->y.h.i += 2;
+            func_80043AB0((u8 *)obj, obj->unk40->h.i + 32, obj->y.h.i, 0);
+            if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 24)) {
+                obj->unk8C = (-D_1F80027E * 64) & 0xFC0;
+            }
+            if (obj->unk40->h.i < 720) {
+                /* Keep the next state in v1 to avoid merging the store with case 2. */
+                register s32 next asm("v1");
+
+                func_8002367C(obj->unkB4);
+                obj->unk2 = 12;
+                obj->unk1C = 2;
+                D_8009BCA7 = 1;
+                D_8009BCA6 = 1;
+                D_8009BCAA = 1;
+                D_8009C216 = 1;
+                D_800A38BB = 5;
+                D_800A38D0 = 0;
+                D_800A3914 = 0;
+                /* Read the position pointer after setting the camera mode. */
+                D_1F80018C = (*(Fix32 *volatile *)&obj->unk40)->w;
+                D_1F800190 = obj->y.w;
+                obj->unk80 = 0;
+                obj->unk20 = 32;
+                next = obj->unk5 + 1;
+                obj->unk5 = next;
+            }
+            break;
+        case 2:
+            obj->unk80 += 16;
+            if (obj->unk80 >= 768) {
+                obj->unk80 = 768;
+            }
+            obj->unk40->w -= obj->unk80 * 256;
+            obj->y.h.i += 3;
+            if (!func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 24)) {
+                obj->unk69 = 0;
+                obj->unk82 = 0;
+                obj->unk5++;
+            } else {
+                obj->unk8C = (-D_1F80027E * 64) & 0xFC0;
+            }
+            break;
+        case 3:
+            if (obj->unk8C == 512) {
+                obj->unk5++;
+            }
+            obj->unk8C += 32;
+            obj->unk40->h.i--;
+            break;
+        case 4:
+            if (obj->unk20) {
+                obj->unk40->h.i--;
+                if (!--obj->unk20) {
+                    func_80020264(13, 1, -8, 180);
+                }
+            }
+            obj->unk8C += 16;
+            if (obj->unk8C >= 4096) {
+                obj->unk8C = 4096;
+            }
+            obj->unk82 += 16;
+            if (obj->unk82 > 1024) {
+                obj->unk82 = 1024;
+            }
+            obj->y.w += obj->unk82 * 256;
+            func_80043AB0((u8 *)obj, obj->unk40->h.i + 32, obj->y.h.i, 0);
+            if (obj->unk69 || func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 24)) {
+                func_80020058(5, 0);
+                obj->unk5++;
+                D_8009C216 = 2;
+            }
+            D_1F80018C = obj->unk40->w;
+            D_1F800190 = obj->y.w;
+            break;
+        case 5:
+            if (D_8009C216 == 3) {
+                obj->unk5++;
+            }
+            obj->y.h.i += 4;
+            func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 30);
+            break;
+        case 6:
+            obj->y.h.i += 4;
+            func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 30);
+            if (D_8009C216 == 4) {
+                obj->unk4++;
+            }
+            break;
+        }
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_80018954((PoolObj *)obj);
+        break;
+    }
+}
 
 /* The eight choices are in rodata despite the generated symbol name. */
 typedef struct MoveChoices {
     u8 state[8];
 } MoveChoices;
 
-extern MoveChoices func_801155A8;
+const MoveChoices func_801155A8 = {{0, 1, 1, 1, 0, 1, 1, 1}};
 extern void *D_8013DAB8, *D_8013DAC4;
 
 /* Choose between waiting and walking, turning at the ends of the range. */
