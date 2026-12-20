@@ -250,7 +250,200 @@ void func_800E98A4(src, x, y, z) u8 *src; s16 x; s16 y; s16 z; {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_effects_common", func_800E99DC);
+extern void *func_8013A4EC[], *D_8013D8FC[], *func_8012D3D8[];
+extern s16 D_80113DE8[], D_80113DF8[];
+
+/* Spawn type 12 particles and update their drift and rotation until they expire. */
+void func_800E99DC(Obj *o) {
+    Obj *p;
+    switch (o->unk4) {
+    case 0:
+        switch (o->unk3) {
+        case 0:
+            if (--o->unk22 != -1)
+                break;
+            o->unk22 = func_80022570() & 15;
+            p = func_800183E4();
+            if (p) {
+                p->unk0 = 1;
+                p->unk2 = 12;
+                p->unk3 = 1;
+                *(s16 *)&p->unkAC = (D_1F800198 + *(u16 *)&D_1F8001F8) & 1;
+                p->unkC = func_80022570() & 7;
+                p->unk40->w = o->unk40->w;
+                p->unk40->h.i += o->unk20 * 2 - 8;
+                p->y.w = o->y.w;
+                p->unk44->w = o->unk44->w;
+            }
+            if (!--o->unk20) {
+                o->unk3 = 1;
+                *(s16 *)&o->unkAC = 0;
+                o->unkC = func_80022570() & 7;
+            }
+            break;
+        case 1:
+            o->unk4++;
+            if ((*(u16 *)&D_1F8001F8 + D_1F800198) & 1)
+                o->unk20 = 50;
+            else
+                o->unk20 = 30;
+            o->unkD = 0;
+            o->unkF = -12;
+            if (D_8009BCC8 == 0) {
+                o->unk1E = 9;
+                o->unk24 = func_8013A4EC[*(s16 *)&o->unkAC];
+            } else if (D_8009BCC8 == 1 || D_8009BCC8 == 7) {
+                o->unk1E = 8;
+                o->unk24 = D_8013D8FC[*(s16 *)&o->unkAC];
+            } else if (D_8009BCC8 == 9) {
+                o->unk1E = 9;
+                o->unk24 = func_8012D3D8[*(s16 *)&o->unkAC];
+            }
+            o->unk3C = D_1F8002D4[0];
+            switch (o->unkC) {
+            case 0: case 1:
+                o->unkA = 0;
+                o->unk82 = -384;
+                o->unk7E = 16;
+                break;
+            case 2: case 7:
+                o->unkA = 2;
+                o->unk82 = -384;
+                o->unk7E = 12;
+                o->unk8C = -16;
+                o->unk84 = 4;
+                break;
+            case 3:
+                o->unkA = 2;
+                o->unk82 = -512;
+                o->unk7E = 16;
+                o->unk8C = -24;
+                o->unk84 = 6;
+                break;
+            case 4:
+                o->unkA = 2;
+                o->unk82 = -128;
+                o->unk8C = -16;
+                o->unk84 = 4;
+                break;
+            case 5:
+                o->unkA = 2;
+                o->unk82 = -128;
+                o->unk80 = -128;
+                o->unk8C = 0;
+                break;
+            case 6:
+                o->unkA = 2;
+                o->unk82 = -128;
+                o->unk80 = 128;
+                o->unk8C = 0;
+                break;
+            }
+            break;
+        case 2:
+            p = func_800183E4();
+            if (p) {
+                p->unk0 = 1;
+                p->unk2 = 12;
+                p->unk3 = 3;
+                *(s16 *)&p->unkAC = (D_1F800198 + *(u16 *)&D_1F8001F8) & 1;
+                p->unkC = o->unk20 + 7;
+                p->unk40->w = o->unk40->w;
+                p->y.w = o->y.w;
+                p->unk44->w = o->unk44->w;
+            }
+            goto tick;
+        case 3:
+            o->unk4++;
+            o->unk20 = 60;
+            o->unkF = -12;
+            o->unkD = 0;
+            o->unk1E = 8;
+            o->unk24 = D_8013D8FC[*(s16 *)&o->unkAC];
+            o->unk3C = D_1F8002D4[0];
+            o->unkA = 2;
+            o->unk8C = (func_80022570() & 3) * 16;
+            if (!((o->unkC - 8) & 1))
+                o->unk2E = 1;
+            else
+                o->unk2E = 0;
+            o->unk80 = D_80113DE8[func_80022570() & 7];
+            o->unk82 = D_80113DF8[func_80022570() & 7];
+            o->unk7E = 16;
+            break;
+        }
+        break;
+    case 1:
+        if (!func_80022E44(o)) {
+            o->unk4 = 3;
+            break;
+        }
+        switch (o->unkC) {
+        case 0:
+            o->unk82 += o->unk7E;
+            o->y.w += o->unk82 * 256;
+            o->unk44->h.i -= 2;
+            break;
+        case 1:
+            o->unk82 += o->unk7E;
+            o->y.w += o->unk82 * 256;
+            o->unk44->h.i += 2;
+            break;
+        case 2: case 7:
+            o->unk82 += o->unk7E;
+            o->y.w += o->unk82 * 256;
+            o->unk8C += o->unk84;
+            if ((u32)(o->unk8C + 15) > 30)
+                o->unk84 = -o->unk84;
+            break;
+        case 3:
+            o->unk82 += o->unk7E;
+            o->y.w += o->unk82 * 256;
+            o->unk8C += o->unk84;
+            if ((u32)(o->unk8C + 15) > 30)
+                o->unk84 = -o->unk84;
+            break;
+        case 4:
+            o->y.w += o->unk82 * 256;
+            o->unk8C += o->unk84;
+            if ((u32)(o->unk8C + 15) > 30)
+                o->unk84 = -o->unk84;
+            break;
+        case 5:
+            o->y.w += o->unk82 * 256;
+            o->unk40->w += o->unk80 * 256;
+            o->unk8C += 4;
+            break;
+        case 6:
+            o->y.w += o->unk82 * 256;
+            o->unk40->w += o->unk80 * 256;
+            o->unk8C -= 4;
+            break;
+        default:
+            o->unk82 += o->unk7E;
+            if (!o->unk82)
+                o->unk7E /= 2;
+            o->y.w += o->unk82 * 256;
+            if (o->unk82 > 0) {
+                o->unk40->w += o->unk80 * 256;
+                o->unk8C = (o->unk8C + 4) & 255;
+            } else {
+                o->unk40->w += o->unk80 * 128;
+                o->unk8C = (o->unk8C + 2) & 255;
+            }
+            break;
+        }
+    tick:
+        if (!--o->unk20)
+            o->unk4 = 3;
+        break;
+    case 2:
+        break;
+    case 3:
+        func_80018780(o);
+        break;
+    }
+}
 
 void func_80113CB8(s32, s32, s32, s32, s32);
 

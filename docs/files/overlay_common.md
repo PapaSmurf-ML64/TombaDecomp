@@ -100,6 +100,7 @@ From the source comments; not yet described in the sections above.
 | `func_800E9580` | Reset the actor and select draw priority and animation by subtype. |
 | `func_800E95E4` | Apply spin and gravity, then check for contact on descent and remove the object. |
 | `func_800E98A4` | Spawn six effects at signed offsets when slots are available and copy the source model. |
+| `func_800E99DC` | Spawn type 12 particles and update drift and rotation until expiry. |
 | `func_800EA16C` | Spawn a short effect and occasionally a second object under the area limits. |
 | `func_800EA35C` | Probably: in stage 1 areas 0-1 (unless flag D_8009C62B&1), spawn a type-0xC/2 object at (x, y, z) for 8 frames. |
 | `func_800EA428` | Choose a stage effect and release it after animation, timeout or loss of visibility. |
