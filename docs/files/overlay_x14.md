@@ -37,6 +37,7 @@ table shares the start of the module's read-only section with the label
 | `func_801176E0` | Set the triangle rotation and move the vertices down until the timer expires. |
 | `func_801212D4` | Roll back and forth, adjusting speed to the slope and pausing at each end. |
 | `func_8012175C` | Initialize and update sprite and rolling model variants. |
+| `func_80121B04` | Spawn type 0x48 at a camera offset using the integer part of the parent’s Z coordinate. |
 | `func_80121B90` | Choose a nearby spawn point and spawn a pair facing opposite directions. |
 | `func_8011EC04` | Spawn an effect at the end of animation 21 and clear the event flag. |
 | `func_8011ED78` | Spawn type 0x46 after animation 21. |

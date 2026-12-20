@@ -262,8 +262,24 @@ void func_8012175C(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: pinning the object pointer leaves an extra copy, 4/35 words differ. */
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_801212D4", func_80121B04);
+/* Spawn type 0x48 at the camera offset with the parent's Z position. */
+s32 func_80121B04(Obj *obj) {
+    Obj *child = func_80018354();
+    /* The caller ignores the result. Keep the null allocation in v0 across the test. */
+    register s32 z asm("v0") = (s32)child;
+
+    if (child) {
+        child->unk0 = 1;
+        child->unk2 = 0x48;
+        child->unk3 = 0;
+        child->unkC = 0;
+        child->x.w = (u32)(D_1F800176 + 160) << 16;
+        child->y.w = (u32)(D_1F80017A[0] - 240) << 16;
+        z = (u32)obj->z.h.i << 16;
+        child->z.w = z;
+    }
+    return z;
+}
 
 typedef struct {
     s16 x, y, unk4, unk6;
