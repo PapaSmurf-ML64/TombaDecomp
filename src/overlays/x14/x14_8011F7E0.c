@@ -55,8 +55,24 @@ void func_8011F7E0(Obj *obj) {
     }
 }
 
-/* NONMATCHING: child pointer copy and allocation branch scheduling, 4/34 words differ. */
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_8011F7E0", func_8011F97C);
+/* Spawn type 0x43 at the parent's integer coordinates. */
+s32 func_8011F97C(Obj *obj) {
+    Obj *child = func_80018354();
+    /* The caller ignores the result. Keep the null allocation in v0 across the test. */
+    register s32 z asm("v0") = (s32)child;
+
+    if (child) {
+        child->unk0 = 1;
+        child->unk2 = 0x43;
+        child->unk3 = obj->unk2E & 1;
+        child->unkB4 = obj->unk2E & 1;
+        child->x.h.i = obj->x.h.i;
+        child->y.h.i = obj->y.h.i;
+        z = (u16)obj->z.h.i;
+        child->z.h.i = z;
+    }
+    return z;
+}
 
 s16 func_80044620(u8 *, s16, s16);
 extern void *D_80129344[];
@@ -321,8 +337,24 @@ s32 func_801200E4(Obj *obj) {
     return 0;
 }
 
-/* NONMATCHING: child pointer copy and allocation branch scheduling, 4/32 words differ. */
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_8011F7E0", func_801204B4);
+/* Spawn type 0x46 at a camera offset using the parent's integer Z. */
+s32 func_801204B4(Obj *obj) {
+    Obj *child = func_80018354();
+    /* The caller ignores the result. Keep the null allocation in v0 across the test. */
+    register s32 z asm("v0") = (s32)child;
+
+    if (child) {
+        child->unk0 = 1;
+        child->unk2 = 0x46;
+        child->unk3 = 0;
+        child->unkC = 0;
+        child->x.h.i = D_1F800176 + 160;
+        child->y.h.i = D_1F80017A[0] - 240;
+        z = (u16)obj->z.h.i;
+        child->z.h.i = z;
+    }
+    return z;
+}
 
 extern s16 D_801258D4[];
 extern s16 D_801258E4[];
@@ -478,8 +510,34 @@ void func_801208F4(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: Signed halfword deltas match the direction setup. Binding the child to s0 leaves a copy and a different allocation branch delay slot (4/60 words). */
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_8011F7E0", func_80120AB0);
+/* Spawn type 0x47 beside the parent and set its direction. */
+s32 func_80120AB0(Obj *obj, u8 index) {
+    Obj *child = func_80018354();
+    /* The caller ignores the result. Keep the null allocation in v0 across the test. */
+    register s32 angle asm("v0") = (s32)child;
+    s16 x, dx, dy;
+
+    if (child) {
+        child->unk0 = 1;
+        child->unk2 = 0x47;
+        child->unk3 = index;
+        child->unkC = 0;
+        if (obj->unk2E & 1) {
+            child->x.w = (u32)(obj->x.h.i - 32) << 16;
+        } else {
+            child->x.w = (u32)(obj->x.h.i + 32) << 16;
+        }
+        child->y.w = (u32)(obj->y.h.i - 4) << 16;
+        x = child->x.h.i;
+        /* Keep the Z store ahead of the direction inputs. */
+        *(volatile s32 *)&child->z.w = (u32)obj->z.h.i << 16;
+        dx = D_1F80016A - x;
+        dy = D_1F80016E - child->y.h.i;
+        angle = func_80023168(dx, dy) & 255;
+        child->unk38 = angle;
+    }
+    return angle;
+}
 
 /* Spawn six type 0x47 objects with the parent's appearance and position. */
 inline void func_80120BA0(Obj *parent, u8 subtype) {

@@ -120,8 +120,10 @@ table shares the start of the module's read-only section with the label
 | `func_8011A0C8` | Set 6/12 bounds and update the object at a rotated offset from its parent. |
 | `func_8011A22C` | Set 10/20 bounds and update the object at a rotated offset from its parent. |
 | `func_8011BDA4` | Choose the contact reaction by area, then reset the second object. |
+| `func_8011F97C` | Spawn type 0x43 at the parent’s integer coordinates using its facing bit. |
 | `func_8011FA04` | Carry and rotate the player, then release on contact or separation. |
 | `func_801200E4` | Reflect on wall contact, scatter fragments and report ground contact. |
+| `func_801204B4` | Spawn type 0x46 at a camera offset with the parent’s integer Z. |
 | `func_80120534` | Start above the camera, accelerate and spin until ground contact. |
 | `func_801208F4` | Select the model and bounds for the falling object or its fragments. |
 | `func_80120C90` | Spawn one of two pairs of type 0x43 children at fixed offsets. |
@@ -129,6 +131,7 @@ table shares the start of the module's read-only section with the label
 | `func_8012104C` | Split into six children and move each one with intermittent drawing. |
 | `func_8011FF98` | Spawn three type 0x46 objects using the paired speed table and direction flags. |
 | `func_80120738` | Move and spin a fragment, then blink during the final 40 updates. |
+| `func_80120AB0` | Spawn type 0x47 beside the parent and compute its direction. |
 | `func_80120BA0` | Spawn six type 0x47 objects with the parent's appearance and position. |
 | `func_8011A38C` | Draw the sprite at a quarter of its offset from the camera. |
 | `func_8011C47C` | Link the second object or select the contact reaction by mode and relative X. |
@@ -141,11 +144,12 @@ All other functions in this file are still `INCLUDE_ASM`.
 
 ## Spawn results
 
-The callers of `func_801163EC`, `func_80116778` and `func_80121B04` ignore
-the result. Keeping the null allocation result in `v0` through the test
-prevents GCC from setting the active flag value in the branch delay slot.
-The helpers return zero on allocation failure and the value stored for Z
-on success. `func_80116778` returns the zero-extended integer half.
+The callers ignore the results of these helpers. Keeping the null allocation
+result in `v0` through the test prevents GCC from setting the active flag
+value in the branch delay slot. Each returns zero on allocation failure.
+On success, `func_801163EC` and `func_80121B04` return the full Z value
+stored in the child. `func_80116778`, `func_8011F97C` and `func_801204B4`
+return the zero-extended integer half. `func_80120AB0` returns the angle.
 
 ## Contact reactions
 
@@ -206,9 +210,6 @@ The second label in each pair falls inside the enclosing routine. Refresh existi
 
 | Routine | Words different | Detail |
 |---|---|---|
-| `func_8011F97C` | 4/34 | Child pointer copy and allocation branch scheduling. |
-| `func_801204B4` | 4/32 | Child pointer copy and allocation branch scheduling. |
-| `func_80120AB0` | 4/60 | Reading X before storing Z and using signed halfword deltas matches the direction setup. Binding the child to `s0` leaves an extra copy and a different branch delay slot. |
 | `func_80118D9C` | 5/67 | The two masked angle stores and subtraction use different registers. |
 | `func_8012225C` | 4/34 | Binding the child to `v1` leaves an extra copy. Reusing the argument moves the active flag assignment into the delay slot. |
 | `func_80123760` | 4/45 | Binding the child to `a0` leaves an extra copy. Reusing the parent argument also changes the prologue. |
