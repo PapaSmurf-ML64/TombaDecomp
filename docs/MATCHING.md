@@ -183,9 +183,6 @@ From the dspsub, x09 and info2 work:
 - **Global flags as game-state bytes.** A flag whose address the original
   loads once and reuses is a field of `D_8009BCA0`: read or write it as a
   byte at its game-state offset rather than as its own `D_` extern.
-- **A flag passed into an inline helper.** A static inline helper that takes
-  a global flag as an `s32` argument puts that flag's load before the caller's
-  struct copy.
 - **Prototypes for `s16` returns.** Calling an `INCLUDE_ASM` function that
   returns `s16` needs an explicit `s16` prototype; with an implicit-int
   declaration the caller drops the shift that tests the result.

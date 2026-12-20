@@ -47,6 +47,7 @@ for f in "$@"; do mkdir -p "$FILES/$(dirname "$f")"; cp "$f" "$FILES/$f"; done
 branch=$(git symbolic-ref HEAD)
 for attempt in 1 2 3 4 5; do
     head=$(git rev-parse HEAD)
+    python3 tools/check_no_inline.py "$head" "$FILES" "$@"
     rm -rf "$SNAP"; mkdir -p "$SNAP"
     # Only untracked tool inputs come from the live tree; never asm/ or
     # generated files, which an agent could have edited.
