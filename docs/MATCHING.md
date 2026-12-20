@@ -12,7 +12,7 @@ A function is matched when all of these hold, run by you on the current tree:
 | `make` | `build/SCUS_942.36: OK` |
 | `make overlays` | `OK` for every overlay (25 today) |
 
-`cctest.py` compiles one function and compares its instructions and resolvable relocation targets with splat's assembly. It reads only `.text`, so it can't see a wrong jump table, rodata constant or linked address: the two `make` checks are the verdict. "It looks the same" counts for nothing.
+`cctest.py` compiles one function and compares its instructions and resolvable relocation targets with splat's assembly. It checks that the compiler emitted the requested function before the assembler can fill in an `INCLUDE_ASM` stub. If it reports no compiler definition, check the source file and confirm your replacement is active. It reads only `.text`, so it can't see a wrong jump table, rodata constant or linked address: the two `make` checks are the verdict. "It looks the same" counts for nothing.
 
 **Final check** before you report or hand over: `cctest.py` on every function you changed, then `make` and `make overlays`. If the build was already failing before your change, report the exact error and the base commit instead of claiming anything.
 

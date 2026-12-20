@@ -74,7 +74,14 @@ def original(func, cfile=None):
     sys.exit(f'{func} not found in asm/')
 
 
-def compile_c(cfile, gcc, aspsx, cflags, verbose):
+def require_definition(lines, func):
+    """Check before the assembler can fill in an INCLUDE_ASM stub."""
+    label = re.compile(rf'\s*{re.escape(func)}:')
+    if not any(label.match(line) for line in lines):
+        sys.exit(f'{func}: no compiler definition. Check for an INCLUDE_ASM stub or a wrong source file.')
+
+
+def compile_c(cfile, func, gcc, aspsx, cflags, verbose):
     gdir = os.path.join(ROOT, 'tools', 'gcc', gcc)
     with tempfile.TemporaryDirectory() as td:
         i, s, ms, o = (os.path.join(td, n) for n in ('a.i', 'a.s', 'b.s', 'a.o'))
@@ -84,8 +91,11 @@ def compile_c(cfile, gcc, aspsx, cflags, verbose):
         with open(s) as fi, open(ms, 'w') as fo:
             subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'maspsx', 'maspsx.py'),
                             f'--aspsx-version={aspsx}', '--expand-div'], stdin=fi, stdout=fo, check=True)
-        if verbose:
-            print(open(ms).read())
+        with open(ms) as output:
+            require_definition(output, func)
+            if verbose:
+                output.seek(0)
+                print(output.read())
         subprocess.run([CROSS + 'as', '-I', ROOT, '-EL', '-mabi=32', '-march=r3000', '-mtune=r3000',
                         '-no-pad-sections', '-G0', '-I', os.path.join(ROOT, 'include'), ms, '-o', o], check=True)
         dump = subprocess.run([CROSS + 'objdump', '-d', '-r', '-z', '--section=.text', o],
@@ -170,7 +180,7 @@ def main():
     ow, om, ot = original(a.func, a.cfile)
     while ow and ow[-1] == 0 and len(ow) > 2 and ow[-2] != 0x03E00008:
         ow.pop(); om.pop(); ot.pop()
-    cw, cm, ct = parse_dump(compile_c(a.cfile, a.gcc, a.aspsx, a.cflags, a.v), a.func)
+    cw, cm, ct = parse_dump(compile_c(a.cfile, a.func, a.gcc, a.aspsx, a.cflags, a.v), a.func)
     n = max(len(ow), len(cw))
     bad = 0
     for k in range(n):
@@ -190,4 +200,5 @@ def main():
     sys.exit(1 if bad else 0)
 
 
-main()
+if __name__ == "__main__":
+    main()
