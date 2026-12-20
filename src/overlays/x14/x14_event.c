@@ -110,13 +110,73 @@ s32 func_80118C64(Obj *obj, Obj *other) {
     return 0;
 }
 
-/* NONMATCHING notes: 1/67 differs. Separate v1 scopes for (u8)angle and angle & 255 match both writes. Holding obj in a0 for the facing check leaves only the wrong rotation load base. */
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_80118D9C);
+/* Check facing and distance before pulling in the other object. */
+s32 func_80118D9C(Obj *obj, Obj *other) {
+    s32 dx, dy;
+    /* Keep the facing bit and the subsequent angle differences in v0.
+     * Reuse a2 for the angle after testing the facing. */
+    register s32 raw asm("v0");
+    register s32 angle asm("a2");
+    s32 rotation;
+
+    if (!other) {
+        goto fail;
+    }
+    if (!other->unk6A) {
+        return 0;
+    }
+    {
+        register s32 facing asm("a2") = 64;
+
+        if (!(other->unk2E & 2)) {
+            /* The local unsigned mask keeps the comparison unsigned.
+             * A literal threshold changes GCC's choice of register. */
+            u32 mask = 1;
+
+            raw = other->unk2E & mask;
+            facing = (raw < mask) << 7;
+        }
+        raw = facing - obj->unk8C;
+    }
+    if (((raw + 32) & 255U) > 64) {
+        return 0;
+    }
+    dx = other->unk40->h.i - obj->unk40->h.i;
+    dy = other->y.h.i - obj->y.h.i;
+    raw = func_80023168(dx, dy);
+    angle = raw;
+    rotation = obj->unk8C;
+    /* Separate the byte cast and mask so both use v1. */
+    {
+        register s32 facing asm("v1") = (u8)angle;
+
+        obj->unkB0 = facing;
+    }
+    {
+        register s32 direction asm("v1") = angle & 255;
+
+        obj->unk38 = direction;
+    }
+    raw -= rotation;
+    if (((raw + 32) & 255U) <= 64) {
+        goto checkDistance;
+    }
+fail:
+    return 0;
+
+checkDistance:
+    {
+        /* Keep the products separate until the distance calculation. */
+        register s32 xx asm("v0") = dx * dx;
+        register s32 yy asm("v1") = dy * dy;
+
+        return SquareRoot0(xx + yy) <= 40;
+    }
+}
 
 extern s16 D_80124F84[], D_80124F94[];
 extern u8 D_801249C8[], D_80124FA4[], D_80124FAC[];
 extern void *D_80129324, *D_80129328, *D_80129334;
-s32 func_80118D9C(Obj *obj, Obj *other);
 void func_80116C1C(Obj *parent, s16 x, s16 y, s16 z);
 
 /* Pull in the linked object, bounce around the screen and set the area flag. */

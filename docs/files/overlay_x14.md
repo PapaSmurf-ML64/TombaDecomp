@@ -80,6 +80,7 @@ table shares the start of the module's read-only section with the label
 | `func_8011D894` | Select an action by elapsed time, face the camera and dispatch the area handler. |
 | `func_8011E824` | Initialize the event and dispatch the active and hit reaction states. |
 | `func_8011E55C` | Run a timed area event and restore the animation after it finishes. |
+| `func_80118D9C` | Check facing, angle to the linked object and distance before starting the pull. |
 | `func_80118EA8` | Pull in the linked object, bounce around the screen, change scale and set the area flag. |
 | `func_801197E8` | Move vertically between two limits selected by area. |
 | `func_8011994C` | Orbit a linked object, spin, or move between horizontal or vertical limits according to area. |
@@ -210,8 +211,14 @@ The second label in each pair falls inside the enclosing routine. Refresh existi
 | `func_801212D4` | `func_8012137C` |
 | `func_8012212C` | `func_80122258` |
 
-## Remaining differences
+## Facing and distance
 
-| Routine | Words different | Detail |
-|---|---|---|
-| `func_80118D9C` | 1/67 | Separate `v1` scopes for the byte cast and mask match both angle writes. Holding a copy of the object in `a0` leaves the first rotation load using that copy instead of the saved pointer. Moving the last use of the `a0` copy to the X coordinate fixes the rotation read but moves the difference to the X pointer load. Binding the facing directly to `a2` instead leaves a different low-bit inversion, even with separate scopes for masking and testing the low bit. Binding just the initial or shifted facing leaves the final value in `a0`. A narrow temporary bound to `v0` still gives the alternate inversion. Comparing the masked low bit with signed 1 leaves only the comparison signedness different when the squared distances use separate result registers. Unsigned temporaries and a threshold of `1U` change the sequence again. Both `raw == 0` and `!raw` move the mask and comparison to `a2`. A local unsigned bitfield increases the frame by 16 bytes. |
+`func_80118D9C` checks that the linked object is active and that both the
+facing angle and the direction to the object are within 32 angle units
+of the current rotation. It then accepts distances of at most 40 units.
+
+For the horizontal facing test, use the same local `u32 mask = 1` to
+isolate the low bit and compare it with the mask. This preserves the
+unsigned comparison. A literal `1U` changes register allocation. Keep
+the byte cast and the mask for the two angle stores in separate scopes
+so GCC can reuse `v1`.
