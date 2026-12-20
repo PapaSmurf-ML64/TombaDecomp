@@ -66,8 +66,27 @@ observed destination.
 | X04 | `func_8011ED98` | `func_800566E4` | `func_80055ED4` |
 | X09 | `func_80118ABC` | `func_80022D3C` | `func_80022C08` |
 
-These differences could reflect a changed call or an incorrect candidate.
-The check reports them without changing the CSV maps or README counts.
+The evidence favors changes to the calls. The 435 uniquely located main
+functions in Japan and 585 per European slot have distinct, non-overlapping
+spans. Other calls to the same pairs of functions support their identities.
+The behavior below is inferred from the corresponding US code.
+
+- **X00**. Eleven consecutive functions fit one displacement, including two
+  ambiguous neighbors. The two callees are adjacent unique hits. Six other
+  calls agree. When the second object's `unk94` is zero, Japan appears to
+  separate objects along the axis of least overlap. The US routine resolves
+  horizontal hits or places the source on the upper edge. The other branch
+  calls the same function in both releases.
+- **X04**. The caller lies in a run of seven consecutive unique hits and
+  both callees lie in a run of nine. The US contact test handles horizontal
+  separation. Its Japanese replacement can also place the object on top.
+- **X09**. The caller lies in a run of 25 consecutive unique hits. The two
+  adjacent callees lie in a run of 16. The other 17 checked calls to this
+  pair agree. In state 1 the Japanese candidate checks both camera axes
+  with a margin of 200. The US code checks only the horizontal axis.
+
+The check reports these findings without changing the CSV maps or README
+counts. Regional function boundaries still need independent verification.
 
 ## Running the default scan
 
