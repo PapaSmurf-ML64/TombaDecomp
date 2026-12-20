@@ -4454,7 +4454,98 @@ void func_8010A708(Obj *o) {
     o->unk6 = 4;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010A794);
+/* Adjust jump velocity on a countdown, then switch to descent and landing. */
+void func_8010A794(Obj *o) {
+    /* Keep the state pointer in v1 so v0 can load the landing animation. */
+    register u8 *h asm("v1");
+    switch (o->unk6) {
+    case 0:
+        o->unk69 = 0;
+        o->unk9E = 0;
+        o->unk9C = 1;
+        o->unkB2 = 0;
+        o->unk8C = 0;
+        o->unkB0 = 0;
+        o->unkB6 = 0;
+        D_8009B698[8] = 0;
+        *(u16 *)(D_8009B698 + 32) = 0;
+        o->unkAC = 0;
+        func_8010E678(o);
+        func_800EDEBC(o, 4);
+        func_80020058(2, 4);
+        o->unk6 = 1;
+        /* fall through */
+    case 1:
+        if (--D_8009B698[9]) {
+            if (!D_8009B698[8]) {
+                (*(u16 *)(D_8009B698 + 32))++;
+                func_8010E678(o);
+            }
+        } else {
+            D_8009B698[8] = 1;
+            if (*(u16 *)(D_8009B698 + 32) >= 5) {
+                D_8009B698[8] = 0;
+                o->unk6 = 2;
+            } else {
+                (*(u16 *)(D_8009B698 + 32))++;
+                func_8010E678(o);
+            }
+        }
+        /* fall through */
+    case 2:
+        func_800EDFA0(o);
+        func_80022A50(o);
+        o->unk40->w += D_8009BCA0.unkC * 256;
+        o->y.w += D_8009BCA0.unkE * 256;
+        o->unk40->w += o->unk7C * 256;
+        func_8010E444(o);
+        func_80022924(o);
+        if (o->unk7E > 0) {
+            o->unk9C = 2;
+            o->unk6 = 3;
+        }
+        func_800436CC((u8 *)o, o->unk40->h.i, (s16)(o->y.h.i + 16));
+        if (func_80042F20(o)) {
+            o->unk9C = 2;
+            o->unk7E = 0;
+            o->unk82 = 0;
+            o->unk6 = 3;
+        }
+        o->unk69 = 0;
+        break;
+    case 3:
+        func_800EDFA0(o);
+        func_80022A50(o);
+        o->unk9E = 0;
+        o->unkB0 = 0;
+        o->unkB6 = 0;
+        o->unk40->w += D_8009BCA0.unkC * 256;
+        o->y.w += D_8009BCA0.unkE * 256;
+        o->unk40->w += o->unk7C * 256;
+        func_8010E444(o);
+        func_80022924(o);
+        if (o->unk69 == 1 || func_800431CC(o, 0, 0)) {
+            D_8009B698[8] = 0;
+            o->unkA5 = 0;
+            o->unk9C = 0;
+            o->unkAC = 0;
+            o->unkB2 = 0;
+            o->unk7C = 0;
+            o->unk7E = 0;
+            h = D_8009B698;
+            *(u16 *)(h + 46) = 0xFFFF;
+            *(u16 *)(h + 32) = 0;
+            *(u16 *)(h + 44) = 0;
+            o->unk24 = D_800108A8;
+            func_800229FC(o);
+            o->unk8C = D_80114638[o->unkB0];
+            o->unk6 = 4;
+        }
+        break;
+    case 4:
+        break;
+    }
+}
 
 /* Set the held object's activity by type and activate the last child in a chain. */
 void func_8010AAD4(void) {

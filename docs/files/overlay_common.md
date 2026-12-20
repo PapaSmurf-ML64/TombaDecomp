@@ -226,6 +226,7 @@ From the source comments; not yet described in the sections above.
 | `func_8010A1E4` | Reset movement and accelerate upward until the object crosses the height threshold. |
 | `func_8010A314` | Probably: reset HUD/object state, start animation D_800108A8, next sub-state. |
 | `func_8010A708` | Probably: like func_8010A314 but invalidates the HUD animation id (0x2E = 0xFFFF), sub-state 4. |
+| `func_8010A794` | Adjust jump velocity during the countdown and reset the animation on landing. |
 | `func_8010AAD4` | Set the held object’s activity by type and activate the last object in a chain. |
 | `func_8010B058` | Stop movement, restore held-object activity and shift the actor by sixteen pixels. |
 | `func_8010B208` | Probably: on button press start an action (state 2/0); returns 1 if started. |
