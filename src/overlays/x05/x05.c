@@ -120,44 +120,6 @@ void func_801154F8(Obj *obj) {
     }
 }
 
-/* Lock the player and save the object's facing for the contact. */
-static inline void start_contact(Obj *obj) {
-    u16 facing;
-    u8 substate;
-    u16 flags;
-
-    D_8009BCA0.unkA = 1;
-    D_8009C618 = 2;
-    D_800A5398.unk4 = 5;
-    D_800A5398.unk5 = 0;
-    D_800A5398.unk6 = 0;
-    facing = obj->unk68 & 1;
-    substate = obj->unk6 + 1;
-    flags = obj->unk2E;
-    *(u16 *)obj->padBC = flags;
-    obj->unk2E = facing;
-    obj->unk6 = substate;
-}
-
-/* Restore the saved facing and clear the interaction state. */
-static inline void finish_contact(Obj *obj) {
-    u16 flags;
-
-    D_1F8001C6 = 0;
-    D_8009BCA0.unkA = 0;
-    D_800A5398.unkB2 = 0;
-    if (!D_8009BCA0.unk7) {
-        D_800A5398.unk4 = 1;
-        D_800A5398.unk5 = 0;
-        D_800A5398.unk6 = 0;
-    }
-    flags = *(u16 *)obj->padBC;
-    obj->unk68 = 0;
-    obj->unk5 = 0;
-    obj->unk6 = 0;
-    obj->unk2E = flags;
-}
-
 extern u8 D_8009C13A, D_8009C255;
 
 /* Choose a contact helper, then handle its animation and release the player. */
@@ -283,7 +245,7 @@ set_facing:
 }
 
 /* Spawn the helper when triggered and restore the saved flags when it finishes. */
-inline void func_801159E0(Obj *obj) {
+void func_801159E0(Obj *obj) {
     SPos pos;
 
     switch (obj->unk6) {
@@ -291,13 +253,45 @@ inline void func_801159E0(Obj *obj) {
         if (obj->unk68) {
             pos = *(SPos *)&obj->x;
             obj->unk90 = func_800307AC(2, 0x33, &pos);
-            start_contact(obj);
+            {
+                u16 facing;
+                u8 substate;
+                u16 flags;
+
+                D_8009BCA0.unkA = 1;
+                D_8009C618 = 2;
+                D_800A5398.unk4 = 5;
+                D_800A5398.unk5 = 0;
+                D_800A5398.unk6 = 0;
+                facing = obj->unk68 & 1;
+                substate = obj->unk6 + 1;
+                flags = obj->unk2E;
+                *(u16 *)obj->padBC = flags;
+                obj->unk2E = facing;
+                obj->unk6 = substate;
+            }
         }
         break;
     case 1:
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
-            finish_contact(obj);
+            {
+                u16 flags;
+
+                D_1F8001C6 = 0;
+                D_8009BCA0.unkA = 0;
+                D_800A5398.unkB2 = 0;
+                if (!D_8009BCA0.unk7) {
+                    D_800A5398.unk4 = 1;
+                    D_800A5398.unk5 = 0;
+                    D_800A5398.unk6 = 0;
+                }
+                flags = *(u16 *)obj->padBC;
+                obj->unk68 = 0;
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+                obj->unk2E = flags;
+            }
         }
         break;
     }
@@ -318,13 +312,45 @@ void func_80115B40(Obj *obj) {
             } else {
                 obj->unk90 = func_800307AC(2, 0x3C, &pos);
             }
-            start_contact(obj);
+            {
+                u16 facing;
+                u8 substate;
+                u16 flags;
+
+                D_8009BCA0.unkA = 1;
+                D_8009C618 = 2;
+                D_800A5398.unk4 = 5;
+                D_800A5398.unk5 = 0;
+                D_800A5398.unk6 = 0;
+                facing = obj->unk68 & 1;
+                substate = obj->unk6 + 1;
+                flags = obj->unk2E;
+                *(u16 *)obj->padBC = flags;
+                obj->unk2E = facing;
+                obj->unk6 = substate;
+            }
         }
         break;
     case 1:
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
-            finish_contact(obj);
+            {
+                u16 flags;
+
+                D_1F8001C6 = 0;
+                D_8009BCA0.unkA = 0;
+                D_800A5398.unkB2 = 0;
+                if (!D_8009BCA0.unk7) {
+                    D_800A5398.unk4 = 1;
+                    D_800A5398.unk5 = 0;
+                    D_800A5398.unk6 = 0;
+                }
+                flags = *(u16 *)obj->padBC;
+                obj->unk68 = 0;
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+                obj->unk2E = flags;
+            }
         }
         break;
     }
@@ -349,13 +375,45 @@ void func_80115CDC(Obj *obj) {
             } else {
                 obj->unk90 = func_800307AC(2, 0x3D, &pos);
             }
-            start_contact(obj);
+            {
+                u16 facing;
+                u8 substate;
+                u16 flags;
+
+                D_8009BCA0.unkA = 1;
+                D_8009C618 = 2;
+                D_800A5398.unk4 = 5;
+                D_800A5398.unk5 = 0;
+                D_800A5398.unk6 = 0;
+                facing = obj->unk68 & 1;
+                substate = obj->unk6 + 1;
+                flags = obj->unk2E;
+                *(u16 *)obj->padBC = flags;
+                obj->unk2E = facing;
+                obj->unk6 = substate;
+            }
         }
         break;
     case 1:
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
-            finish_contact(obj);
+            {
+                u16 flags;
+
+                D_1F8001C6 = 0;
+                D_8009BCA0.unkA = 0;
+                D_800A5398.unkB2 = 0;
+                if (!D_8009BCA0.unk7) {
+                    D_800A5398.unk4 = 1;
+                    D_800A5398.unk5 = 0;
+                    D_800A5398.unk6 = 0;
+                }
+                flags = *(u16 *)obj->padBC;
+                obj->unk68 = 0;
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+                obj->unk2E = flags;
+            }
         }
         break;
     }
@@ -374,7 +432,23 @@ void func_80115E94(Obj *obj) {
             } else {
                 obj->unk90 = func_800307AC(2, 0x65, &pos);
             }
-            start_contact(obj);
+            {
+                u16 facing;
+                u8 substate;
+                u16 flags;
+
+                D_8009BCA0.unkA = 1;
+                D_8009C618 = 2;
+                D_800A5398.unk4 = 5;
+                D_800A5398.unk5 = 0;
+                D_800A5398.unk6 = 0;
+                facing = obj->unk68 & 1;
+                substate = obj->unk6 + 1;
+                flags = obj->unk2E;
+                *(u16 *)obj->padBC = flags;
+                obj->unk2E = facing;
+                obj->unk6 = substate;
+            }
         }
         break;
     case 1:
@@ -386,7 +460,23 @@ void func_80115E94(Obj *obj) {
                 func_80029788(0x41, 1, 1);
                 *flag = 1;
             }
-            finish_contact(obj);
+            {
+                u16 flags;
+
+                D_1F8001C6 = 0;
+                D_8009BCA0.unkA = 0;
+                D_800A5398.unkB2 = 0;
+                if (!D_8009BCA0.unk7) {
+                    D_800A5398.unk4 = 1;
+                    D_800A5398.unk5 = 0;
+                    D_800A5398.unk6 = 0;
+                }
+                flags = *(u16 *)obj->padBC;
+                obj->unk68 = 0;
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+                obj->unk2E = flags;
+            }
         }
         break;
     }
@@ -403,7 +493,23 @@ void func_80116048(Obj *obj) {
         if (obj->unk68) {
             pos = *(SPos *)&obj->x;
             obj->unk90 = func_800307AC(2, 0x62, &pos);
-            start_contact(obj);
+            {
+                u16 facing;
+                u8 substate;
+                u16 flags;
+
+                D_8009BCA0.unkA = 1;
+                D_8009C618 = 2;
+                D_800A5398.unk4 = 5;
+                D_800A5398.unk5 = 0;
+                D_800A5398.unk6 = 0;
+                facing = obj->unk68 & 1;
+                substate = obj->unk6 + 1;
+                flags = obj->unk2E;
+                *(u16 *)obj->padBC = flags;
+                obj->unk2E = facing;
+                obj->unk6 = substate;
+            }
         }
         break;
     case 1:
@@ -412,7 +518,23 @@ void func_80116048(Obj *obj) {
             if (!D_8009C17F) {
                 func_8001E220(0x73, 0, 0);
             }
-            finish_contact(obj);
+            {
+                u16 flags;
+
+                D_1F8001C6 = 0;
+                D_8009BCA0.unkA = 0;
+                D_800A5398.unkB2 = 0;
+                if (!D_8009BCA0.unk7) {
+                    D_800A5398.unk4 = 1;
+                    D_800A5398.unk5 = 0;
+                    D_800A5398.unk6 = 0;
+                }
+                flags = *(u16 *)obj->padBC;
+                obj->unk68 = 0;
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+                obj->unk2E = flags;
+            }
         }
         break;
     }
@@ -431,7 +553,57 @@ void func_801161C8(Obj *obj) {
         func_80115CDC(obj);
         break;
     case 3:
-        func_801159E0(obj);
+        {
+            SPos pos;
+
+            switch (obj->unk6) {
+            case 0:
+                if (obj->unk68) {
+                    pos = *(SPos *)&obj->x;
+                    obj->unk90 = func_800307AC(2, 0x33, &pos);
+                    {
+                        u16 facing;
+                        u8 substate;
+                        u16 flags;
+
+                        D_8009BCA0.unkA = 1;
+                        D_8009C618 = 2;
+                        D_800A5398.unk4 = 5;
+                        D_800A5398.unk5 = 0;
+                        D_800A5398.unk6 = 0;
+                        facing = obj->unk68 & 1;
+                        substate = obj->unk6 + 1;
+                        flags = obj->unk2E;
+                        *(u16 *)obj->padBC = flags;
+                        obj->unk2E = facing;
+                        obj->unk6 = substate;
+                    }
+                }
+                break;
+            case 1:
+                if (obj->unk90->unk4 == 2) {
+                    obj->unk90->unk4 = 3;
+                    {
+                        u16 flags;
+
+                        D_1F8001C6 = 0;
+                        D_8009BCA0.unkA = 0;
+                        D_800A5398.unkB2 = 0;
+                        if (!D_8009BCA0.unk7) {
+                            D_800A5398.unk4 = 1;
+                            D_800A5398.unk5 = 0;
+                            D_800A5398.unk6 = 0;
+                        }
+                        flags = *(u16 *)obj->padBC;
+                        obj->unk68 = 0;
+                        obj->unk5 = 0;
+                        obj->unk6 = 0;
+                        obj->unk2E = flags;
+                    }
+                }
+                break;
+            }
+        }
         break;
     case 5:
         func_80116048(obj);
@@ -487,83 +659,6 @@ void func_801164F4(Obj *obj) {
 extern SpawnRecord *D_80116E18[];
 extern u8 D_8009C146;
 
-/* Apply the alternate subtype and height for this mode. */
-static inline void adjust_spawn(Obj *child) {
-    if (D_8009C62B & 0x10) {
-        child->unk3 += 2;
-        child->y.h.i -= 12;
-    }
-}
-
-/* Copy the facing, subtype and integer coordinates from a spawn record. */
-static inline void set_spawn_position(Obj *child, SpawnRecord *entry) {
-    child->unk2E = entry->facing;
-    child->unk3 = entry->subtype;
-    child->unkC = entry->unk1A;
-    child->x.h.i = entry->x;
-    child->y.h.i = entry->y;
-    child->z.h.i = entry->z;
-}
-
-/* Copy the extended record fields and link the child to its parent. */
-static inline void set_spawn_parameters(Obj *child, SpawnRecord *entry, Obj *obj) {
-    child->unkB4 = entry->variant;
-    child->unkB8 = entry->unk10;
-    child->unkBA = entry->unk0E;
-    child->unk74 = entry->unk06;
-    child->unk76 = entry->unk08;
-    child->unk78 = entry->unk0A;
-    /* Scalar stores keep the mode test after the final parameter and link. */
-    *(s16 *)((u8 *)child + 0x7A) = entry->unk0C;
-    *(Obj **)((u8 *)child + 0x90) = obj;
-}
-
-/* Create one object from the pool selected by bit 7. */
-static inline void spawn_entry(Obj *obj, SpawnRecord *entry) {
-    if (entry->flags & 0x80) {
-        Obj *child = func_80018474();
-        if (!child) {
-            return;
-        }
-        child->unk0 = 1;
-        child->unk2 = 0x1A;
-        child->unkA = 0x10;
-        set_spawn_position(child, entry);
-    } else {
-        Obj *child = func_80018354();
-        if (!child) {
-            return;
-        }
-        child->unk0 = 3;
-        child->unk2 = 0x32;
-        child->unkA = 0;
-        set_spawn_position(child, entry);
-        set_spawn_parameters(child, entry, obj);
-        adjust_spawn(child);
-    }
-}
-
-/* Initialize a fixed-position child with a contact selector. */
-static inline void init_contact_child(Obj *child, s16 x, s16 y, s16 z, u16 selector) {
-    child->unk0 = 3;
-    child->unk2 = 0x32;
-    child->unkA = 0;
-    /* Scalar halfword stores preserve setup order before the mode check. */
-    *(s16 *)((u8 *)child + 0x2E) = 1;
-    child->unk3 = 0;
-    child->unkC = 0;
-    *(s16 *)((u8 *)child + 0x12) = x;
-    *(s16 *)((u8 *)child + 0x16) = y;
-    *(s16 *)((u8 *)child + 0x1A) = z;
-    *(s16 *)((u8 *)child + 0xB4) = 0;
-    *(s16 *)((u8 *)child + 0xB8) = 0;
-    *(s16 *)((u8 *)child + 0xBA) = selector;
-    *(s16 *)((u8 *)child + 0x74) = 0;
-    *(s16 *)((u8 *)child + 0x76) = 0;
-    *(s16 *)((u8 *)child + 0x78) = 0;
-    *(s16 *)((u8 *)child + 0x7A) = 0;
-}
-
 /* Spawn the selected list and two additional contact objects. */
 void func_8011659C(Obj *obj) {
     SpawnRecord *list = D_80116E18[D_8009C255];
@@ -578,23 +673,102 @@ void func_8011659C(Obj *obj) {
         if (*(s16 *)&entry->unk0E == 3 && !D_8009C442) {
             continue;
         }
-        spawn_entry(obj, entry);
+        if (entry->flags & 0x80) {
+            Obj *effect = func_80018474();
+            if (!effect) {
+                continue;
+            }
+            effect->unk0 = 1;
+            effect->unk2 = 0x1A;
+            effect->unkA = 0x10;
+            effect->unk2E = entry->facing;
+            effect->unk3 = entry->subtype;
+            effect->unkC = entry->unk1A;
+            effect->x.h.i = entry->x;
+            effect->y.h.i = entry->y;
+            effect->z.h.i = entry->z;
+        } else {
+            child = func_80018354();
+            if (!child) {
+                continue;
+            }
+            child->unk0 = 3;
+            child->unk2 = 0x32;
+            child->unkA = 0;
+            child->unk2E = entry->facing;
+            child->unk3 = entry->subtype;
+            child->unkC = entry->unk1A;
+            child->x.h.i = entry->x;
+            child->y.h.i = entry->y;
+            child->z.h.i = entry->z;
+            child->unkB4 = entry->variant;
+            child->unkB8 = entry->unk10;
+            child->unkBA = entry->unk0E;
+            child->unk74 = entry->unk06;
+            child->unk76 = entry->unk08;
+            child->unk78 = entry->unk0A;
+            /* Scalar stores keep the mode test after the final parameter and link. */
+            *(s16 *)((u8 *)child + 0x7A) = entry->unk0C;
+            *(Obj **)((u8 *)child + 0x90) = obj;
+            if (D_8009C62B & 0x10) {
+                child->unk3 += 2;
+                child->y.h.i -= 12;
+            }
+        }
     }
     child = func_80018354();
     if (child) {
-        init_contact_child(child, 256, -48, 0, 5);
+        child->unk0 = 3;
+        child->unk2 = 0x32;
+        child->unkA = 0;
+        /* Scalar halfword stores preserve setup order before the mode check. */
+        *(s16 *)((u8 *)child + 0x2E) = 1;
+        child->unk3 = 0;
+        child->unkC = 0;
+        *(s16 *)((u8 *)child + 0x12) = 256;
+        *(s16 *)((u8 *)child + 0x16) = -48;
+        *(s16 *)((u8 *)child + 0x1A) = 0;
+        *(s16 *)((u8 *)child + 0xB4) = 0;
+        *(s16 *)((u8 *)child + 0xB8) = 0;
+        *(s16 *)((u8 *)child + 0xBA) = 5;
+        *(s16 *)((u8 *)child + 0x74) = 0;
+        *(s16 *)((u8 *)child + 0x76) = 0;
+        *(s16 *)((u8 *)child + 0x78) = 0;
+        *(s16 *)((u8 *)child + 0x7A) = 0;
         *(Obj **)((u8 *)child + 0x90) = obj;
-        adjust_spawn(child);
+        if (D_8009C62B & 0x10) {
+            child->unk3 += 2;
+            child->y.h.i -= 12;
+        }
         if (!D_8009C146) {
             child->unk4 = 2;
         }
     }
     child = func_80018354();
     if (child) {
-        init_contact_child(child, 242, -144, 90, 6);
+        child->unk0 = 3;
+        child->unk2 = 0x32;
+        child->unkA = 0;
+        /* Scalar halfword stores preserve setup order before the mode check. */
+        *(s16 *)((u8 *)child + 0x2E) = 1;
+        child->unk3 = 0;
+        child->unkC = 0;
+        *(s16 *)((u8 *)child + 0x12) = 242;
+        *(s16 *)((u8 *)child + 0x16) = -144;
+        *(s16 *)((u8 *)child + 0x1A) = 90;
+        *(s16 *)((u8 *)child + 0xB4) = 0;
+        *(s16 *)((u8 *)child + 0xB8) = 0;
+        *(s16 *)((u8 *)child + 0xBA) = 6;
+        *(s16 *)((u8 *)child + 0x74) = 0;
+        *(s16 *)((u8 *)child + 0x76) = 0;
+        *(s16 *)((u8 *)child + 0x78) = 0;
+        *(s16 *)((u8 *)child + 0x7A) = 0;
         *((u8 *)child + 0x68) = 0;
         *(Obj **)((u8 *)child + 0x90) = obj;
-        adjust_spawn(child);
+        if (D_8009C62B & 0x10) {
+            child->unk3 += 2;
+            child->y.h.i -= 12;
+        }
         if (!D_8009C174) {
             child->unk4 = 2;
         }

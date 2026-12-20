@@ -15,7 +15,7 @@ Area overlay. Its own code is in `src/overlays/x05/x05.c`; the code shared by al
 | `func_80115CDC` | Choose one of four contact helpers by mode and progress. |
 | `func_80115E94` | Select a helper by the event flag and set the flag when it finishes. |
 | `func_80116048` | Run helper `0x62` and conditionally play a cue on completion. |
-| `func_801161C8` | Dispatch the interaction handler by mode, inlining the helper for mode 3. |
+| `func_801161C8` | Dispatch by mode and run the contact sequence directly for mode 3. |
 | `func_801163A0` | Load subtype configuration and start the selected animation. |
 | `func_801164F4` | Dispatch object initialization, animation, state advance and removal. Proposed name: `x05_ObjLifecycle`. |
 | `func_8011659C` | Spawn a record list and two additional contact objects. |
