@@ -260,12 +260,13 @@ with `python3 tools/sync_overlay_src.py x10`.
 
 ## Remaining register and branch differences
 
-`func_8011BFF8` differs in 271 of 583 words. GCC combines the two
-projections for the upper half of the angle range and allocates the
-offsets differently. Using a local center coordinate before the facing
-test matched the initial placement. Binding the horizontal offset and
-using a signed halfword angle for the first cosine improved register selection
-but left the projection branches merged.
+`func_8011BFF8` differs in 109 of 583 words. Keep a separate center
+coordinate before the facing test. In the first upper projection, scale
+the sine before joining the other paths. Use the masked base angle in
+the lower branch of mode 2. Together these keep the projections separate.
+Save the segment before writing the offsets and isolate the final horizontal
+store in a single-pass loop to retain the original instruction count.
+The angle shifts, offset registers and release stores still differ.
 
 `func_801252D4` differs in 3 of 320 words because GCC sets up the
 position pointer after both dialogue arguments for dialogue 9.
