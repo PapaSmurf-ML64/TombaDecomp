@@ -1895,8 +1895,62 @@ void func_80125FFC(u8 *a, u8 *b) {
     }
 }
 
-/* NONMATCHING notes: GCC negates the vertical delta before scaling the subtype for the profile lookup, 2/88 words differ. */
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80121748", func_80126064);
+/* Snap a contacting object to the facing edge of the vertical profile. */
+void func_80126064(Obj *obj, Obj *other) {
+    u8 subtype = other->unk3;
+    s16 dx, offset, width;
+    /* Reuse a0 for the edge after the vertical delta has selected the row. */
+    register s16 edge asm("a0");
+    register s32 dy asm("a0");
+    /* Preserve the signed height for the overlap comparison. */
+    register s32 height asm("v0");
+    register s16 *table asm("v1");
+    s16 index;
+
+    if (subtype == 7) {
+        return;
+    }
+    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 45) > 90) {
+        return;
+    }
+    dy = other->unk34;
+    dy = *(u16 *)((u8 *)obj + 0xEA) - dy;
+    height = other->unk38;
+    offset = dy + height;
+    if ((u16)offset > height) {
+        return;
+    }
+    {
+        /* Reuse v1 for the scaled subtype and its row so GCC scales before negating dy. */
+        register s32 slot asm("v1") = subtype * sizeof(*D_8013B9DC);
+        table = *(s16 **)((u8 *)D_8013B9DC + slot);
+    }
+    index = (s16)-dy;
+    offset = table[index >> 3];
+    edge = other->unk6C;
+    dx = edge + (*(u16 *)((u8 *)obj + 0xE8) - (other->unk40->h.i + offset));
+    other->unk30 = offset;
+    width = other->unk6E;
+    if ((u16)dx > width) {
+        return;
+    }
+    if (!(obj->unk2E & 1)) {
+        edge = -edge;
+    } else {
+        edge = width - edge;
+    }
+    obj->unk40->h.i = edge + (other->unk40->h.i + offset);
+    obj->unk9E = 7;
+    obj->unkB8 = edge;
+    obj->unkBA = obj->y.h.i - other->y.h.i;
+    D_1F80019E = 0;
+    D_1F8003C0 = other;
+    obj->unk7E = 0;
+    if (!((u8 *)obj)[0xA9]) {
+        other->unk68 = 2;
+        other->unk2E = obj->unk2E & 1;
+    }
+}
 
 /* Record the contact and relative offsets for a subtype-six object. */
 void func_801261C4(Obj *obj, Obj *other) {
