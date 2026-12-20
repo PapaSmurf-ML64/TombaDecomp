@@ -1844,7 +1844,87 @@ void func_800FB04C(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FB114);
+extern s16 D_80114598[];
+
+/* Look up launch speed by angle, then override it according to facing and held directions. */
+void func_800FB114(Obj *o) {
+    s16 angle, index;
+    u8 *h;
+
+    if (!o->unk6) {
+        o->unk8C = 0;
+        o->unk9E = 0;
+        o->unk69 = 0;
+        o->unk9C = 1;
+        o->unkB0 = 0;
+        o->unkAC = 0;
+        angle = o->unk84;
+        if ((u16)(angle - 64) < 128) {
+            angle -= 64;
+            if (angle < 32)
+                index = 4;
+            else if (angle < 64)
+                index = 5;
+            else if (angle < 96)
+                index = 6;
+            else if (angle < 128)
+                index = 7;
+        } else {
+            if (angle < 32)
+                index = 0;
+            else if (angle < 64)
+                index = 1;
+            else if (angle < 224)
+                index = 2;
+            else
+                index = 3;
+        }
+        index *= 2;
+        o->unk7C = (o->unk2E & 1) ? -D_80114598[index] : D_80114598[index];
+        o->unk7E = D_80114598[index + 1];
+        if (!o->unkB2)
+            o->unk7C = 0;
+        if ((s16)o->unkB4 <= 40)
+            o->unk7C = 0;
+        if (o->unk2E & 1) {
+            o->unk7C = -768;
+            o->unk7E = -1536;
+            if (D_8009C9D8[0] & 128) {
+                o->unk7C = -1152;
+                o->unk7E = -2048;
+            }
+            if (D_8009C9D8[0] & 32) {
+                o->unk7C = -512;
+                o->unk7E = -1024;
+            }
+        } else {
+            o->unk7C = 768;
+            o->unk7E = -1536;
+            if (D_8009C9D8[0] & 128) {
+                o->unk7C = 512;
+                o->unk7E = -1024;
+            }
+            if (D_8009C9D8[0] & 32) {
+                o->unk7C = 1152;
+                o->unk7E = -2048;
+            }
+        }
+        h = D_8009B698;
+        *(s16 *)(h + 0x20) = 10;
+        o->unkB2 = 0;
+        o->unkB6 = 0;
+        *(u16 *)(h + 0x2C) = 8;
+        if (*(u16 *)(h + 0x2E) != 8) {
+            *(u16 *)(h + 0x2C) = 8;
+            func_800EEF64(o);
+            func_80022A24(o, 0);
+            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+        }
+        func_80020058(2, 4);
+        o->unk5 = 2;
+        o->unk6 = 2;
+    }
+}
 
 /* Probably: hand control back (as func_800EE1F0) and reset the player's action state. */
 void func_800FB38C(Obj *o) {
@@ -3325,16 +3405,75 @@ void func_8010AAD4(void) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010ABD0);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010B058);
+/* Stop movement, restore the held object's activity and shift the actor by sixteen pixels. */
+void func_8010B058(Obj *o) {
+    Obj *child;
+    Obj *held;
 
-void func_8010B058(void);
+    D_8009B698[4] = 0;
+    o->unk20 = 6;
+    o->unk80 = 0;
+    o->unk82 = 0;
+    o->unk7C = 0;
+    o->unk7E = 0;
+    held = D_8009E454;
+    switch (held->unk2) {
+    case 5:
+        held->unk6A = 0;
+        break;
+    case 33:
+        held->unkA7 = 0;
+        break;
+    }
+    if (D_8009C61A - 5 >= 4) {
+        D_8009E454->unk0 = D_8009B698[6];
+    } else {
+        switch (D_8009E454->unk2) {
+        case 11:
+            if (!D_8009E454->unk94) {
+                D_8009E454->unk0 = 1;
+            } else {
+                D_8009E454->unk0 = 3;
+            }
+            /* fall through */
+        case 21:
+            if (D_8009E454->unk94) {
+                D_8009E454->unk0 = 3;
+                child = D_8009E454->unk94;
+                if (!child->unk94) {
+                    child->unk0 = 1;
+                } else {
+                    do {
+                        /* Keep the activity value in the same register as the child test. */
+                        register s32 active asm("v0") = 3;
+                        child->unk0 = active;
+                        child = child->unk94;
+                    } while (child->unk94);
+                    child->unk0 = 1;
+                }
+            } else {
+                D_8009E454->unk0 = 1;
+            }
+            break;
+        case 29:
+        case 49:
+            D_8009E454->unk0 = 1;
+            break;
+        case 20:
+        default:
+            D_8009E454->unk0 = 3;
+            break;
+        }
+    }
+    o->unk40->h.i += (o->unk2E & 1) ? 16 : -16;
+}
 
 /* Probably: on button press start an action (state 2/0); returns 1 if started. */
 s16 func_8010B208(Obj *o) {
     s32 r = 0;
     if (D_1F8001FC & D_1F8003C6) {
         D_8009C618 = 0;
-        func_8010B058();
+        func_8010B058(o);
         if ((D_8009BCEC & 0x40) && (D_8009C9D8[0] & D_1F8003C4)) {
             o->unkA7 = 1;
         }

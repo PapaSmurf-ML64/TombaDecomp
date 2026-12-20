@@ -171,6 +171,7 @@ From the source comments; not yet described in the sections above.
 | `func_800F89E4` | Choose a landing animation or move down nine pixels and forward two. |
 | `func_800FA420` | Adjust a fixed-point setting with held input and clamp the result to 40 through 120. |
 | `func_800FA6D0` | Probably: set HUD animation 0x31; animation frame from 0x84 when 0xB4 > 0x28, else 15. |
+| `func_800FB114` | Choose launch speeds from facing and directional input after the angle lookup. |
 | `func_800FB464` | Probably: when the counter 0x98 changes, mirror it to the HUD/game state; at <= 0 trigger game over. Proposed name: `common_SyncHealthOrGameOver`. |
 | `func_800FB4EC` | Set the height limit and clamp Y or return 2 when the object passes the margin. |
 | `func_800FB5A0` | Select a fast-fall response from vertical speed, area and height limits. |
@@ -211,6 +212,7 @@ From the source comments; not yet described in the sections above.
 | `func_8010A314` | Probably: reset HUD/object state, start animation D_800108A8, next sub-state. |
 | `func_8010A708` | Probably: like func_8010A314 but invalidates the HUD animation id (0x2E = 0xFFFF), sub-state 4. |
 | `func_8010AAD4` | Set the held object’s activity by type and activate the last object in a chain. |
+| `func_8010B058` | Stop movement, restore held-object activity and shift the actor by sixteen pixels. |
 | `func_8010B208` | Probably: on button press start an action (state 2/0); returns 1 if started. |
 | `func_8010B2C0` | Probably: start animation D_80010F0C, flag HUD, play sound 0x1E, set HUD x speed from D_8009E454 0x6E by facing. |
 | `func_8010BB00` | Maintain the offset from the contact object or step away when contact ends. |
