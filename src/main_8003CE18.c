@@ -13,7 +13,7 @@ extern void func_800F428C(void);
 extern void func_800F448C(void);
 extern void func_800F5B4C(void);
 
-extern void bzero(void *, s32);
+extern void *bzero(void *, s32);
 extern void func_80020180(s32, s32, s32);
 extern void func_80112AA4(Obj *);
 extern void func_800EBDD8(Obj *);
@@ -1277,7 +1277,7 @@ s32 func_8003E408(u8 op) {
 
 extern u8 D_8009B0C8;
 extern u16 D_8009B0CC;
-void bcopy(void *src, void *dst, s32 count);
+void *bcopy(void *src, void *dst, s32 count);
 
 /* Decode literal bytes and distance/count pairs, low flag bit first. */
 void func_8003EF50(void *src, void *dst) {

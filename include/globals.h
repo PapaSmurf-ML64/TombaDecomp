@@ -9,6 +9,17 @@ typedef struct {
 
 extern PlayerPosition D_8009C61C;
 
+/* Shared retail library state. */
+extern s32 D_80097C70, D_80097C7C, D_80097CA4;
+extern void (*volatile D_80097C80)(void);
+extern u32 *D_80097CAC;
+extern u32 *D_800A326C;
+extern u32 D_800A3340, D_800A188C, D_800A302C, D_8009B69C;
+extern u16 D_8009BC74;
+extern u8 D_8009E4A8[], D_8009E48F;
+extern u8 (*D_8009C9F4)[32];
+extern s32 D_8009BC60;
+
 extern s16 D_8007B294[];
 extern u8 D_8009C268, D_8009C26C;
 extern u8 D_8009C284;

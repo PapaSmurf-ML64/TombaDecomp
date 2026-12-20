@@ -15,11 +15,9 @@ extern s32 CdControlF(s32, void *);
 extern u8 D_8007775C[];
 extern s16 D_80078F80[];
 extern u8 D_800791A0[][8];
-extern void SpuReserveReverbWorkArea(s32);
-extern void SpuSetReverbModeParam(void *);
-extern void SpuSetReverb(s32);
-extern void SpuSetReverbDepth(void *);
-extern void SpuSetReverbVoice(s32, s32);
+extern s32 SpuReserveReverbWorkArea(s32);
+extern s32 SpuSetReverbDepth(void *);
+extern u32 SpuSetReverbVoice(s32, u32);
 extern s32 func_8001FF28(s32);
 extern s16 D_800A3030[];
 extern s16 SsUtKeyOffV(s16);
@@ -1439,7 +1437,6 @@ void func_8001D29C(void)
     D_1F8001D4->unk4C = 0;
 }
 
-
 /* Run mode 1 and start sequence playback at the 60-frame mark. */
 void func_8001D2F0(void) {
     STask *task;
@@ -2272,7 +2269,7 @@ extern u8 D_80077758[];
 s32 StGetNext(u32 **data, MovieFrameHeader **header);
 s32 CdMix(void *mix);
 s32 DecDCTvlc(void *data, void *dest);
-void StFreeRing(void *data);
+s32 StFreeRing(void *data);
 
 /* Submit a streamed movie frame to the alternating decoder buffers. */
 s32 func_8001EFE8(MovieBuffer *buf) {
@@ -2332,7 +2329,6 @@ void func_8001F634(void *location);
 void DecDCToutCallback(void (*callback)(void));
 void DecDCTin(void *buffer, s32 mode);
 void StUnSetRing(void);
-void StClearRing(void);
 s32 CdControlB(u8 command, void *param, void *result);
 
 /* Stream and decode movie frames, then stop the CD and end the task. */
@@ -2767,7 +2763,6 @@ s32 func_80020180(s32 id, s32 first, s32 second) {
     return channel;
 }
 
-
 /* Stop the previous pitch change and queue a new timed effect on an allocated voice. */
 s32 func_80020264(s32 id, s32 interval, s32 step, s32 duration) {
     u16 sound;
@@ -3059,7 +3054,6 @@ void func_80020C00(s32 start) {
     }
 }
 
-
 /* Restore the active sequence volume with the stage and area adjustments. */
 void func_80020CB0(void) {
     s32 value;
@@ -3107,7 +3101,6 @@ void func_80020CB0(void) {
     SsSeqSetVol(D_800A2790, value, value);
     D_8009B074 = 0;
 }
-
 
 /* Play a secondary sequence, closing the primary sequence for entry 1. */
 s32 func_80020DDC(s32 i) {
@@ -3228,7 +3221,7 @@ extern void func_8006BA8C(void);
 extern void func_80073AF0(s32);
 extern void SsSetTableSize(void *, s16, s16);
 extern void SsSetTickMode(s32);
-extern void SsSetReservedVoice(s8);
+extern u8 SsSetReservedVoice(u8);
 extern void SpuSetCommonAttr(void *);
 extern void SsStart(void);
 void func_80021310(void);
@@ -3720,7 +3713,6 @@ void func_800223E0(void) {
     func_80028B34();
 }
 
-
 /* Set actor unk2E according to the integer X threshold. */
 void func_80022474(Obj *a)
 {
@@ -3731,8 +3723,6 @@ void func_80022474(Obj *a)
         b->unk2E = 0;
     }
 }
-
-
 
 /* Return whether the actor’s integer X exceeds D_1F80016A. */
 s32 func_800224B0(Obj *a) { return ((s16 *)a->unk40)[1] > D_1F80016A; }

@@ -1064,7 +1064,6 @@ void func_80027A30(u8 *dest, u8 *target, s32 amount)
 #undef APPLY_VERTEX
 }
 
-void *memcpy(void *, const void *, u32);
 
 /* Copy eight counted blocks using their respective record sizes. */
 void func_80028638(u8 *source, u8 *dest) {

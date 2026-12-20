@@ -1438,9 +1438,6 @@ void func_800E9990(Obj *obj) {
     }
 }
 
-/* The signed size makes this a non-builtin declaration, so GCC emits the
-   call instead of an inline copy. */
-void *memcpy(void *, const void *, s32);
 void func_800288C4(void);
 extern u16 D_1F8001FE;
 extern u8 D_8009EB58[];
@@ -1453,7 +1450,11 @@ void func_800E9ED0(Obj *obj) {
     u16 pad[4];
     u16 pressed, released;
 
-    memcpy(pad, (u16 *)D_8009C9D8, 8);
+    /* Keep the short copy as a call when GCC recognizes memcpy. */
+    {
+        void *(*copy)(void *, const void *, u32) = memcpy;
+        copy(pad, (u16 *)D_8009C9D8, 8);
+    }
     pressed = D_1F8001FC;
     released = D_1F8001FE;
     if (obj->unk3 == 1) {
@@ -1496,7 +1497,10 @@ void func_800E9ED0(Obj *obj) {
     D_1F80016A = (*(s16 **)((u8 *)obj + 0x40))[1];
     D_1F80016E = *(s16 *)((u8 *)obj + 0x16);
     D_1F800172 = (*(s16 **)((u8 *)obj + 0x44))[1];
-    memcpy((u16 *)D_8009C9D8, pad, 8);
+    {
+        void *(*copy)(void *, const void *, u32) = memcpy;
+        copy((u16 *)D_8009C9D8, pad, 8);
+    }
     D_1F8001FC = pressed;
     D_1F8001FE = released;
 }

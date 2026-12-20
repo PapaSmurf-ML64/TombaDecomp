@@ -5,8 +5,28 @@
    One declaration per function (docs/RULES.md, rule 5); don't redeclare
    these locally. */
 
+void *memcpy(void *, const void *, u32);
 void *memset(void *, int, int);
 s32 sprintf(char *, const char *, ...);
+
+/* Shared retail library calls. */
+typedef void (*DataCallback)(void);
+typedef void (*ReadyCallback)(u8 status, u8 *result);
+DataCallback CdDataCallback(DataCallback callback);
+ReadyCallback CdReadyCallback(ReadyCallback callback);
+void StClearRing(void);
+
+u32 _SpuSetAnyVoice(s32 on, u32 voices, s32 low, s32 high);
+s32 _SsVmVSetUp(s16, s16);
+void SpuSetReverbModeParam(void *);
+void SpuSetReverb(s32);
+s16 SsUtGetVagAtr(s16 bank, s16 program, s16 tone, void *attr);
+s16 SsUtSetVagAtr(s16 bank, s16 program, s16 tone, void *attr);
+void SsUtSetReverbDepth(s16 left, s16 right);
+void _SsUtBuildADSR(s16 *adsr, u16 *first, u16 *second);
+void _SsUtResolveADSR(u16 first, u16 second, s16 *adsr);
+void func_80070864(void);
+void func_80070884(void);
 
 /* Object allocators (main_80016A18): return a free slot, or NULL. */
 void func_8001821C(void);

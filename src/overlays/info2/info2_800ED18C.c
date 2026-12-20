@@ -35,7 +35,6 @@ void func_800E91CC(Obj *obj);
 void func_800ED05C(Obj *obj, s16 x, s16 y, s16 flags);
 extern u8 D_8009BCDD;
 void func_800227A4(Obj *obj, s32 angle, s32 speed);
-void *memcpy(void *, const void *, s32);
 void func_800288C4(void);
 void func_800EA1F0(Obj *obj);
 extern u16 D_1F8001FE;

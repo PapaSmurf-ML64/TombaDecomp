@@ -43,7 +43,6 @@ def orig_target(mnem, ops):
 def original(func, cfile=None):
     """Return (words, reloc_masks, targets) for FUNC from the split asm."""
     words, masks, targets = [], [], []
-    inside = False
     import glob
     cands = glob.glob(os.path.join(ROOT, 'asm', '**', f'{func}.s'), recursive=True)
     if cfile and len(cands) > 1:
@@ -51,11 +50,14 @@ def original(func, cfile=None):
         cands.sort(key=lambda p: f'/{stem}/' not in p)
     cands = cands[:1] or sorted(glob.glob(os.path.join(ROOT, 'asm', '**', '*.s'), recursive=True))
     for path in cands:
-        for line in open(path):
-            if line.startswith(f'glabel {func}'):
+        inside = False
+        with open(path) as source:
+            lines = source.readlines()
+        for line in lines:
+            if line.rstrip() == f'glabel {func}':
                 inside = True
                 continue
-            if inside and line.startswith(f'endlabel {func}'):
+            if inside and line.rstrip() == f'endlabel {func}':
                 return words, masks, targets
             if inside:
                 m = re.match(r'\s*/\* [0-9A-F]+ [0-9A-F]+ ([0-9A-F]{8}) \*/\s+(\S+)\s*(.*)', line)
