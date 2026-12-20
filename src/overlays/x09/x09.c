@@ -275,8 +275,137 @@ void func_80116120(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: 21/390 words differ in the two middle camera ranges. An inline range helper and separate signed halfword bounds match the other loops. Binding the unadjusted camera dividend to v1 and quotient to v0 fixes the division but leaves index allocation and clamp scheduling. */
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011619C);
+extern u8 D_80129BA0[];
+
+typedef struct {
+    u8 pad[3];
+    u8 count;
+    void *parts[88];
+    u8 loaded;
+} X09PartList;
+
+typedef struct {
+    u8 count;
+    u8 pad[3];
+    s32 offsets[1]; /* Variable-length table indexed by part. */
+} X09PartFile;
+
+/* Upload the palette and copy the tiles once, then append the visible model parts. */
+void func_8011619C(X09PartList *list, X09PartFile *file) {
+    TileRect rect;
+    u8 count = file->count;
+    s32 *offsets = file->offsets;
+    s16 i, first, last;
+
+    switch (D_8009BCCA) {
+    case 0:
+        if ((D_8009C62B & 1) && !list->loaded) {
+            rect.x = 176;
+            rect.y = 496;
+            rect.w = 16;
+            rect.h = 1;
+            LoadImage(&rect, D_80129BA0);
+            rect.x = 10;
+            rect.y = 368;
+            rect.w = 22;
+            rect.h = 64;
+            MoveImage(&rect, 42, 320);
+            rect.x = 32;
+            rect.y = 272;
+            rect.w = 22;
+            rect.h = 16;
+            MoveImage(&rect, 32, 256);
+            list->loaded++;
+        }
+        if (D_8009C10A) {
+            if (D_8009C0FC == 3) {
+                first = count - 16;
+                last = count - 1;
+                for (i = first; i <= last; i++) {
+                    list->parts[list->count] = (u8 *)file + offsets[i];
+                    list->count++;
+                }
+            } else if (D_8009C0FC == 1) {
+                first = count - 20;
+                last = count - 4;
+                for (i = first; i <= last; i++) {
+                    list->parts[list->count] = (u8 *)file + offsets[i];
+                    list->count++;
+                }
+                last = 27;
+                for (i = 19; i <= last; i++) {
+                    list->parts[list->count] = (u8 *)file + offsets[i];
+                    list->count++;
+                }
+            } else {
+                s16 hi;
+
+                first = (D_1F800176 - 900) / 80;
+
+                if (first < 0) first = 0;
+                first += 28;
+                hi = first + 8;
+                if (hi >= count) hi = count - 1;
+                for (i = first; i <= hi; i++) {
+                    list->parts[list->count] = (u8 *)file + offsets[i];
+                    list->count++;
+                }
+            }
+        }
+        if (D_8009BCCC == 32 || !D_8009BCA2) {
+            /* Keep the quotient in v0 and its upper bound in v1 so the
+               index is copied separately while the bounds are clamped. */
+            register s16 hi asm("v1");
+            register s32 start asm("v0");
+
+            if (!D_800A38DC) {
+                /* The unadjusted dividend shares v1 with the other path. */
+                register s32 cam asm("v1") = D_1F800176 - 1640;
+                start = cam / 80;
+            } else {
+                start = (D_1F800176 + func_8002D964() - 1640) / 80;
+            }
+            first = start;
+            hi = start + 8;
+            if (first < 0) first = 0;
+            if (hi > 28) hi = 28;
+            for (i = first; i <= hi; i++) {
+                list->parts[list->count] = (u8 *)file + offsets[i];
+                list->count++;
+            }
+        }
+        if (!D_800A38DC) {
+            first = (D_1F800176 - 940) / 80;
+            if (first < 0) first = 0;
+            first += 28;
+            last = first + 8;
+        } else {
+            first = (D_1F800176 + func_8002D964() - 940) / 80;
+            if (first < 0) first = 0;
+            first += 27;
+            last = first + 10;
+        }
+        if (last >= count) last = count - 1;
+        for (i = first; i <= last; i++) {
+            list->parts[list->count] = (u8 *)file + offsets[i];
+            list->count++;
+        }
+        break;
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+        break;
+    case 6:
+        for (i = 0; i < 64; i++) {
+            if (i >= count) break;
+            list->parts[list->count] = (u8 *)file + offsets[i];
+            list->count++;
+        }
+        break;
+    }
+}
 
 void RotMatrix(void *, void *);
 

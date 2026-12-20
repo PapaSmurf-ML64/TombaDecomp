@@ -110,7 +110,7 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_8011907C` | Advance past completed path segments and calculate the active segment angles. | matched. Proposed name: `x09_PathAdvance`. |
 | `func_801155C8` | Area 0 update: wait for the flag, start the area, then run the subtype handler and the camera-position triggers. | matched |
 | `func_801158F0` | Update for the other areas: run the subtype callback, then per area drive the camera locks, the scroll offsets and the dialogue triggers by camera position. | matched |
-| `func_8011619C` | Load a palette and two VRAM copies once in area 0, then append the model parts in range of the camera. | not matched: 21/390 words differ in the two middle camera ranges |
+| `func_8011619C` | Load a palette and two VRAM copies once in area 0, then append the model parts in range of the camera. | matched |
 | `func_80115F20` | Set the camera offsets once, then rotate the view and set the camera translation (area 6). | matched |
 | `func_801168EC` | Link the child chain to this object, then update its motion and rotation while active. | matched |
 | `func_801173FC` | Wait, then animate six tracks of a D_800A3348 entry and run its control record's sequence until it finishes. | matched |
@@ -149,12 +149,11 @@ All other functions remain in assembly.
 
 ## Camera ranges
 
-In `func_8011619C`, a signed 32-bit temporary in v1 for the camera X
-coordinate minus 1640 and a quotient in v0 keep the two divisions by 80
-on a shared path. The closest draft uses a separate pair of signed halfword
-bounds for each range and an inline loop for the two middle ranges. GCC
-still reuses the start register for the index and schedules the upper bound
-check differently.
+In `func_8011619C`, the middle camera ranges reuse the same signed
+halfword start and loop index as the surrounding loops. An inline helper
+merges the start with the index. The unadjusted dividend stays in v1 and
+the quotient in v0 so both divisions by 80 share a path. Keeping the
+upper bound in v1 preserves the order of the clamp and index copy.
 
 ## Contact and carrier matching notes
 
