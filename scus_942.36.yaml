@@ -64,7 +64,6 @@ segments:
       - [0x810, .rodata, main_80016A18]
       - [0x8C4, .rodata, main_8001A774]
       - [0xB08, .rodata, main_80022C08]
-      - [0xB68, rodata]
       - [0xB84, .rodata, main_8002B704]
       - [0xE28, .rodata, main_8002EBC4]
       - [0xF04, .rodata, main_80032934]

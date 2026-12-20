@@ -1171,6 +1171,8 @@ void func_80029008(void)
     }
 }
 
+INCLUDE_RODATA("asm/nonmatchings/main_80022C08", D_80010368);
+
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002907C);
 
 extern u32 D_8007C290[];
