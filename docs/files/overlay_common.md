@@ -86,6 +86,7 @@ From the source comments; not yet described in the sections above.
 | `func_800E92D4` | Spawn the current stage’s score display at the given position. |
 | `func_800E94C8` | Initialize the actor, advance the animation and release the actor in state three. |
 | `func_800E9580` | Reset the actor and select draw priority and animation by subtype. |
+| `func_800E98A4` | Spawn six effects at signed offsets when slots are available and copy the source model. |
 | `func_800EA35C` | Probably: in stage 1 areas 0-1 (unless flag D_8009C62B&1), spawn a type-0xC/2 object at (x, y, z) for 8 frames. |
 | `func_800EA5FC` | Probably: simple sub-type driven actor (0x3): type 1/2 fire event 0xE (arg 4/0) once, then wait for the animation (func_80022A50) before setting 0x4 = 2. |
 | `func_800EAEA8` | Copy the parent position to the child and signal the child when the link ends. |
@@ -124,12 +125,14 @@ From the source comments; not yet described in the sections above.
 | `func_800F324C` | Probably: flag HUD block (byte 8 = 1, byte 7 = facing flags) and enter sub-state 4/3. |
 | `func_800F36AC` | Probably: play sound 0x1C, reset, then state 0x1F/1 if flag 0xBE&0x20 else 1/0. |
 | `func_800F3730` | Probably: offset the held object according to the release direction. |
+| `func_800F4230` | Position the actor around its origin and set rotation from the signed phase. |
 | `func_800F4374` | Probably: start a fade, play sound 3 with arg, copy a byte of D_8009E454 into the HUD block. |
 | `func_800F60E0` | Probably: enter a 10-frame heading state, stop all motion, and step x 14 px in the facing direction. |
 | `func_800F6298` | Probably: place the actor on a circle around its origin (0x30/0x34 + 0xB8/0xBA) at angle `a` (mirrored when facing left), radius from the HUD block byte 1. Proposed name: `common_PlaceOnCircle`. |
 | `func_800F6D98` | Probably: play sound 0x1C, start animation D_80010DB0, set 0x8C from index table, next sub-state. |
 | `func_800F738C` | Probably: play sound 0x1C, start animation D_80010DB0, set 0x8C from index table, sub-state 5. |
 | `func_800F79C0` | Probably: play sound 0x1C, start animation D_80010E00, set 0x8C from index table, next sub-state. |
+| `func_800F88A8` | Position the actor around its origin and set rotation from the low byte of the angle. |
 | `func_800FA6D0` | Probably: set HUD animation 0x31; animation frame from 0x84 when 0xB4 > 0x28, else 15. |
 | `func_800FB464` | Probably: when the counter 0x98 changes, mirror it to the HUD/game state; at <= 0 trigger game over. Proposed name: `common_SyncHealthOrGameOver`. |
 | `func_800FB4EC` | Set the height limit and clamp Y or return 2 when the object passes the margin. |

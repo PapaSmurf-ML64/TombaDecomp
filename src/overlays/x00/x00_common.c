@@ -180,7 +180,34 @@ void func_800E9580(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E95E4);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E98A4);
+extern s8 D_80113DD0[][4];
+
+/* Spawn up to six effects at signed offsets and copy the source model. */
+void func_800E98A4(src, x, y, z) u8 *src; s16 x; s16 y; s16 z; {
+    Obj *o = (Obj *)src;
+    s32 i;
+    for (i = 0; i < 6; i++) {
+        Obj *p = func_800183E4();
+        if (p) {
+            s8 *offset = D_80113DD0[i];
+            p->unk0 = 2;
+            p->unk2 = 5;
+            p->unk2E = 0;
+            p->x.w = (x + *offset++) * 65536;
+            p->y.w = (y + *offset++) * 65536;
+            p->z.w = (z + *offset) * 65536;
+            p->unkB8 = offset[1];
+            p->unkF = -2;
+            p->unkD = 0;
+            p->unkA = 2;
+            p->unk3 = i;
+            p->unk8C = 4096;
+            p->unk3C = o->unk3C;
+            p->unk1E = o->unk1E;
+            p->unk1D = o->unk1D;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E99DC);
 
@@ -1323,7 +1350,34 @@ void func_800F41FC(Obj *o) {
     *(u16 *)(D_8009B698 + 0x2) = t[1];
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F4230);
+/* Position the object around its origin and advance the signed rotation. */
+void func_800F4230(Obj *o, s32 phase, s32 angle) {
+    s32 ang;
+    u8 *h;
+    s32 rotation, next;
+
+    if (o->unk2E & 1) {
+        ang = (0x1BF - angle) & 255;
+        o->unk40->h.i = func_8002296C(ang, D_8009B698[1]) + o->unk30;
+        o->y.h.i = func_8002293C(ang, D_8009B698[1]) + o->unk34;
+        o->unk84 = 0;
+        o->unk8C = 256 - (s16)phase * 4;
+    } else {
+        ang = (angle + 192) & 255;
+        o->unk40->h.i = func_8002296C(ang, D_8009B698[1]) + o->unk30;
+        o->y.h.i = func_8002293C(ang, D_8009B698[1]) + o->unk34;
+        o->unk84 = 0;
+        o->unk8C = (s16)phase * 4;
+    }
+    h = D_8009B698;
+    rotation = *(s16 *)(h + 14);
+    if (h[8]) {
+        next = rotation - *(s16 *)(h + 2);
+    } else {
+        next = rotation + *(s16 *)(h + 2);
+    }
+    *(s16 *)(h + 14) = next;
+}
 
 
 /* Probably: start a fade, play sound 3 with arg, copy a byte of D_8009E454 into the HUD block. */
@@ -1518,7 +1572,34 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F7EDC);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F808C);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F88A8);
+/* Position the object around its origin and advance the signed rotation. */
+void func_800F88A8(Obj *o, s32 phase, s32 angle) {
+    s32 ang;
+    u8 *h;
+    s32 rotation, next;
+
+    if (o->unk2E & 1) {
+        ang = (0x1BF - angle) & 255;
+        o->unk40->h.i = func_800229CC(ang, D_8009B698[1]) + o->unk30;
+        o->y.h.i = func_8002299C(ang, D_8009B698[1]) + o->unk34;
+        o->unk84 = 0;
+        o->unk8C = 256 - (u8)angle;
+    } else {
+        ang = (angle + 192) & 255;
+        o->unk40->h.i = func_800229CC(ang, D_8009B698[1]) + o->unk30;
+        o->y.h.i = func_8002299C(ang, D_8009B698[1]) + o->unk34;
+        o->unk84 = 0;
+        o->unk8C = (u8)angle;
+    }
+    h = D_8009B698;
+    rotation = *(s16 *)(h + 14);
+    if (h[8]) {
+        next = rotation - *(s16 *)(h + 2);
+    } else {
+        next = rotation + *(s16 *)(h + 2);
+    }
+    *(s16 *)(h + 14) = next;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F89E4);
 
