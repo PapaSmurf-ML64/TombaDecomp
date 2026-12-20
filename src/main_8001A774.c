@@ -323,8 +323,64 @@ void func_8001AD58(void) {
     D_1F8001D4->unk4E++;
 }
 
-/* NONMATCHING: the compiler moves the first-load path after stage comparison (41/132 words differ). */
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001B0A4);
+/* Run mode 0, including stage selection and the timed transition to a new area. */
+void func_8001B0A4(void) {
+    u8 *loaded;
+    s16 request;
+
+    switch (D_1F8001D4->unk4E) {
+    case 0:
+        func_800222B8(9, 1);
+        D_1F8001D4->unk4E++;
+        break;
+    case 1:
+        if (D_1F8001CE) {
+            D_1F8001D4->unk4E++;
+        }
+        break;
+    case 2:
+        D_1F8001D4->unk4E++;
+        func_8001758C();
+        D_1F8001CF = 0;
+        break;
+    case 3:
+        func_8001AD58();
+        break;
+    case 5:
+        func_80020FAC();
+        D_1F8001D4->unk4E++;
+        func_8001758C();
+        D_1F8001CF = 0;
+        *(s16 *)&D_1F8001D4->pad50[0xE] = 120;
+        *(s16 *)&D_1F8001D4->pad50[0x14] = 0;
+        break;
+    case 6:
+        *(s16 *)&D_1F8001D4->pad50[0x14] = (*(s16 *)&D_1F8001D4->pad50[0x14] + 12) & 255;
+        func_80023E44(*(s16 *)&D_1F8001D4->pad50[0x14]);
+        if (--*(s16 *)&D_1F8001D4->pad50[0xE] != 0) {
+            break;
+        }
+        loaded = &D_8009BCDC;
+        request = 1;
+        if (!*loaded) {
+            *loaded = 1;
+        } else if (D_8009BCC8 == D_8009C610) {
+            if (D_8009BCCA == D_8009C612) {
+                func_8001CF7C();
+                break;
+            }
+            request = 0;
+        }
+        func_8001CE80(request);
+        D_8009EB4C = 0;
+        D_1F8001D4->unk4E++;
+        break;
+    case 4:
+    case 7:
+        func_8001CA84();
+        break;
+    }
+}
 
 /* Clear both draw environment backgrounds and switch the task to mode 8. */
 static inline void exit_game_mode(void) {
@@ -909,8 +965,45 @@ s32 func_8001DE24(s32);
 void func_80021CC8(s32, s32, s32);
 void func_80021BF4(void);
 
-/* NONMATCHING notes: 52/65 words differ because GCC loads the area through a separate symbol address. */
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001CE80);
+/* Save the destination, queue its resources and select the stage-entry script. */
+void func_8001CE80(s16 flags) {
+    /* Keep the stage pair in s0 across calls and the change flag in s1.
+       Walking the pair prevents a separate area address. The area and
+       mode otherwise swap registers during the table lookup. */
+    register u16 *cursor __asm__("s0");
+    u16 stage;
+    register u16 area __asm__("a1");
+    u16 *location;
+    register s32 mode __asm__("a2");
+    register s32 changed __asm__("s1");
+
+    changed = func_8001CB54() & 255;
+    location = &D_8009BCC8;
+    cursor = location;
+    stage = *cursor++;
+    area = *cursor;
+    /* Add the area first to keep the original operand order. */
+    mode = *(u8 *)((u32)area + (u32)D_80077084[stage + D_8009EBA0]);
+    D_1F8001DC = mode;
+    D_1F8001DE = 0;
+    D_8009C610 = stage;
+    D_8009C612 = area;
+    D_8009C614 = D_8009BCEA;
+    func_80021C24(stage + D_8009EBA0);
+    if (func_8001DE24(flags) != -1) {
+        D_8009BCCF = 2;
+    }
+    {
+        /* Keep the reread stage in v0 and the adjustment in a0. */
+        register u16 nextStage __asm__("v0");
+        cursor = location;
+        nextStage = *cursor++;
+        area = *cursor;
+        func_80021CC8(nextStage + D_8009EBA0, area, (s16)(flags | changed));
+    }
+    func_8003C78C();
+    func_80021BF4();
+}
 
 /* Probably: look up a byte from the stage table and set it as the context sub-mode. */
 void func_8001CF7C(void) {
