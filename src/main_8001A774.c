@@ -1547,7 +1547,7 @@ u8 func_8001E31C(s32 i, s32 arg) {
 /* Lookup byte table D_8009C10C[i]. */
 u8 func_8001E3D8(s32 i) { return D_8009C10C[i]; }
 
-/* NONMATCHING notes: 10/405 words differ in loop constant order and the shift after the second player Z read. */
+/* NONMATCHING notes: 7/405 words differ in loop constant order and the signedness of the second player Z read after staging the sum in s16. */
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001E3EC);
 
 typedef struct { u32 addr : 24; u32 len : 8; } SpriteLoadTag;
@@ -2605,8 +2605,247 @@ void func_800211A4(void) {
 /* Shut down the sound system. */
 void func_80021310(void) { D_80077FA8 = 0; SsEnd(); func_8006E048(); }
 
-/* NONMATCHING notes: 1 of 527 words differs in the register used for the first bank header read. */
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80021340);
+extern s32 D_8009C658[], D_8009C758[];
+
+typedef struct {
+    s16 id;
+    u8 slot;
+    u8 tag;
+    s32 dest;
+    s32 size;
+    s32 offset;
+    s32 flags;
+} Resource;
+
+extern s32 D_8009C8B0;
+extern IntPair *D_1F800288;
+extern Resource *D_1F80028C;
+extern void *D_1F800290;
+extern u32 D_1F800294, D_80077D50[][2];
+s32 CdSync(s32, void *);
+s32 CdRead(s32, void *, s32);
+s32 CdReadSync(s32, void *);
+void SsVabClose(s16);
+u32 SpuSetTransferStartAddr(u32);
+u32 SpuWrite(void *, u32);
+s32 SpuIsTransferCompleted(s32);
+s16 SsVabFakeHead(void *, s16, u32);
+s16 SsVabFakeBody(s16);
+
+/* The loader keeps its primary state in the last halfword of STask.pad14. */
+#define LOADER_STATE (*(u16 *)((u8 *)D_1F8001D4 + 0x48))
+
+/* Read queued resources and dispatch decompression, image uploads and sound banks. */
+void func_80021340(void) {
+    TileRect rect;
+    u8 mode;
+    s32 status;
+    s32 start, i, headers, bodies;
+    /* Keep the resolved length in s2 across the SPU calls. */
+    register s32 transferSize asm("s2");
+    u32 *block, *bodyBase, *bodyCursor;
+    u32 *headerCursor;
+    /* Keep the header base in s3 so the count is read through the cursor. */
+    register u32 *headerBase asm("s3");
+    u32 offset;
+    u32 addr;
+    void *src;
+    void *dest;
+
+    D_1F8001CE = 0;
+    D_8009C8B0 = 0;
+    mode = 0x80;
+    LOADER_STATE = 0;
+    D_1F8001D4->unk4A = 0;
+    while (!CdControl(14, &mode, 0)) {
+    }
+    for (;;) {
+        switch (LOADER_STATE) {
+        case 0:
+            if (D_1F80029C != D_1F8002A0) {
+                LOADER_STATE++;
+            }
+            break;
+        case 1:
+            D_1F800288 = &D_8009E748[D_1F8002A0];
+            D_1F80028C = (Resource *)D_1F800288->a;
+            CdControlF(2, D_800791A0[D_1F80028C->id]);
+            LOADER_STATE++;
+            break;
+        case 2:
+            status = CdSync(1, 0);
+            if (status == 2) {
+                LOADER_STATE++;
+            } else if (status == 5) {
+                s32 count = D_8009C8B0;
+                LOADER_STATE = 1;
+                D_8009C8B0 = count + 1;
+            }
+            break;
+        case 3:
+            D_1F800294 = (*(u32 *)&D_800791A0[D_1F80028C->id][4] + 2047) >> 11;
+            switch (D_1F80028C->flags & 15) {
+            case 0:
+            case 3:
+                if (D_1F80028C->flags & 16) {
+                    D_1F800290 = D_800B3188;
+                } else {
+                    D_1F800290 = D_800A3348;
+                }
+                break;
+            case 1:
+            case 2:
+            case 4:
+                D_1F800290 = (void *)D_1F800288->b;
+                break;
+            }
+            if (!CdRead(D_1F800294, D_1F800290, 0x80)) {
+                D_8009C8B0++;
+            } else {
+                LOADER_STATE++;
+            }
+            break;
+        case 4:
+            status = CdReadSync(1, 0);
+            if (!status) {
+                LOADER_STATE++;
+            } else if (status == -1) {
+                s32 count = D_8009C8B0;
+                LOADER_STATE = 1;
+                D_8009C8B0 = count + 1;
+            }
+            break;
+        case 5:
+            switch (D_1F8001D4->unk4A) {
+            case 0:
+                switch (D_1F80028C->flags & 15) {
+                case 0:
+                    switch (D_1F80028C->tag & 0xF0) {
+                    case 0x10: D_1F8001D4->unk4A = 2; break;
+                    case 0x90: D_1F8001D4->unk4A = 5; break;
+                    }
+                    break;
+                case 1:
+                    D_1F8001D4->unk4A++;
+                    break;
+                case 2:
+                case 4:
+                    if ((D_1F80028C->tag & 0xF0) == 0x90) {
+                        D_1F8001D4->unk4A = 5;
+                    } else {
+                        goto finish;
+                    }
+                    break;
+                case 3:
+                    D_1F8001D4->unk4A = 4;
+                    break;
+                }
+                break;
+            case 1:
+                if (D_1F80028C->flags & 16) {
+                    func_8003EF50((void *)D_1F800288->b, D_800B3188);
+                } else {
+                    func_8003EF50((void *)D_1F800288->b, D_800A3348);
+                }
+                D_1F8001D4->unk4A++;
+                /* Fall through to upload the decompressed image. */
+            case 2:
+                /* Image descriptors pack the rectangle into the size and offset words. */
+                rect.x = ((s16 *)D_1F80028C)[4];
+                rect.y = ((s16 *)D_1F80028C)[5];
+                rect.w = ((s16 *)D_1F80028C)[6];
+                rect.h = ((s16 *)D_1F80028C)[7];
+                if (D_1F80028C->flags & 16) {
+                    LoadImage(&rect, D_800B3188);
+                } else {
+                    LoadImage(&rect, D_800A3348);
+                }
+                D_1F8001D4->unk4A++;
+                break;
+            case 3:
+                DrawSync(0);
+                goto finish;
+            case 4:
+                /* Fetch the destination before selecting the source buffer. */
+                if (D_1F80028C->flags & 16) {
+                    do {
+                        dest = (void *)D_1F800288->b;
+                    } while (0);
+                    src = D_800B3188;
+                } else {
+                    do {
+                        dest = (void *)D_1F800288->b;
+                    } while (0);
+                    src = D_800A3348;
+                }
+                func_8003EF50(src, dest);
+                goto finish;
+            case 5:
+                start = D_1F80028C->tag & 15;
+                if (start == 15) {
+                    start = 0;
+                }
+                block = (u32 *)D_1F800288->b;
+                offset = block[1];
+                headerBase = (u32 *)((u8 *)block + offset);
+                headerCursor = headerBase;
+                offset = block[0];
+                bodyBase = (u32 *)((u8 *)block + offset);
+                bodyCursor = bodyBase;
+                headers = *headerCursor / 4 - 1;
+                bodies = *bodyCursor / 4 - 1;
+                for (i = 0; i < headers; i++) {
+                    if (D_1F8003A8[start + i] != -1) {
+                        SsVabClose(D_1F8003A8[start + i]);
+                    }
+                }
+                for (i = 0; i < headers; i++) {
+                    /* Load the relative header offset into v0 before indexing the table. */
+                    register u32 value asm("v0") = *headerCursor++;
+                    D_8009C758[start + i] = (s32)headerBase + value;
+                }
+                for (i = 0; i < bodies; i++) {
+                    D_8009C658[start + i] = (s32)bodyBase + *bodyCursor++;
+                }
+                addr = D_80077D50[((s16 *)D_1F80028C)[7]][0];
+                for (i = 0; i < headers; i++) {
+                    s32 length;
+
+                    if (i == headers - 1) {
+                        length = (s32)bodyBase + *bodyCursor - D_8009C658[start + i];
+                    } else {
+                        length = D_8009C658[start + i + 1] - D_8009C658[start + i];
+                    }
+                    transferSize = length;
+                    SpuSetTransferStartAddr(addr);
+                    SpuWrite((void *)D_8009C658[start + i], transferSize);
+                    SpuIsTransferCompleted(1);
+                    D_1F8003A8[start + i] = SsVabFakeHead((void *)D_8009C758[start + i], -1, addr);
+                    SsVabFakeBody(D_1F8003A8[start + i]);
+                    addr += transferSize;
+                }
+            finish:
+                D_1F8001D4->unk4A = 0;
+                LOADER_STATE++;
+                break;
+            }
+            break;
+        case 6:
+            D_1F8002A0 = (D_1F8002A0 + 1) & 127;
+            if (D_1F80029C == D_1F8002A0) {
+                D_1F8001CE = 1;
+                func_80017208();
+            } else {
+                LOADER_STATE = 1;
+                D_1F8001D4->unk4A = 0;
+            }
+            break;
+        }
+        func_800171D4(1);
+    }
+}
+
+#undef LOADER_STATE
 
 /* Stub returning 0. */
 s32 func_80021B7C(void) { return 0; }
@@ -2657,18 +2896,7 @@ void func_80021CC8(s32 a, s32 b, s32 c)
     D_1F8002B0 = D_1F800298;
 }
 
-extern s32 D_8009C658[], D_8009C758[];
 extern u8 D_800E7388[], D_80097FA8[];
-
-typedef struct {
-    s16 id;
-    u8 slot;
-    u8 tag;
-    s32 dest;
-    s32 size;
-    s32 offset;
-    s32 flags;
-} Resource;
 
 /* Each scalar scratchpad symbol names the first slot in a table. */
 typedef u8 *ResourcePointers[];
