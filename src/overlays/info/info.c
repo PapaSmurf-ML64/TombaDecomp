@@ -622,8 +622,130 @@ void func_800E8384(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: 55/189 words differ in the prior draft. Using a local event pointer and case 155 instead of 150 in the default group matches the branch structure but adds three address loads (144/192 differ). */
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E84E8);
+/* Reset movement and apply the pending event to the player. */
+void func_800E84E8(Obj *obj) {
+    /* Keep the pending flag address across calls that process its event. */
+    register u8 *event __asm__("s1");
+    u8 *id;
+    u8 next;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unkA4 = 0;
+        obj->unkA5 = 0;
+        obj->unkA7 = 0;
+        obj->unk9C = 0;
+        obj->unkB2 = 0;
+        obj->unk7C = 0;
+        obj->unk7E = 0;
+        D_8009B698[8] = 0;
+        *(s16 *)(D_8009B698 + 0x20) = 0;
+        obj->unk8C = 0;
+        obj->unkE0 = 0;
+        obj->unk22 = 0;
+        obj->unk2E |= 8;
+        func_800E80C0(obj);
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        obj->unk4 = 1;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        event = &D_8009BCA8;
+        if (event[0] == 0) {
+            break;
+        }
+        /* Advance a fresh pointer for each ID read so GCC uses the saved base. */
+        id = event;
+        id++;
+        obj->unkE2 = *id;
+        id = event;
+        id++;
+        switch (*id) {
+        case 15:
+            D_8009C1BD = 5;
+            func_80029944(*id, 1);
+            event[0] = 0;
+            break;
+        case 17:
+            D_8009C1BF = 4;
+            func_80029944(*id, 1);
+            event[0] = 0;
+            break;
+        case 154:
+            D_8009C27B = 0;
+            event[0] = 0;
+            break;
+        case 9:
+            D_8009C619 = 0;
+            D_8009BCA8 = 0;
+            break;
+        case 5:
+        case 124:
+        case 151:
+        case 152:
+            D_8009BCA8 = 0;
+            obj->unk4 = 4;
+            obj->unk5 = 4;
+            obj->unk6 = 0;
+            obj->unk7 = 1;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_8009C618 = 3;
+            break;
+        case 7:
+            event[0] = 0;
+            obj->unk4 = 4;
+            obj->unk5 = 4;
+            obj->unk6 = 0;
+            obj->unk7 = 0;
+            id = event;
+            id++;
+            next = *id;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_8009C618 = 3;
+            func_80029944(next, 1);
+            break;
+        case 14:
+            obj->unk0 = 4;
+            obj->unkA4 = 0;
+            obj->unkA5 = 0;
+            obj->unk9C = 1;
+            obj->unk1 = 1;
+            obj->unkA7 = 0;
+            obj->unk0 = 4; /* The second state write is present in this path. */
+            obj->unkB2 = 0;
+            obj->unk7C = 0;
+            obj->unk7E = 0;
+            *(s16 *)(D_8009B698 + 0x20) = 0;
+            obj->unk20 = 0x1E;
+            /* Pointer-cast stores stay ahead of the flag writes. */
+            *(s32 *)((u8 *)obj + 0x8C) = 0;
+            *(s16 *)((u8 *)obj + 0x22) = 0;
+            D_8009C618 = 3;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            obj->unk5 = 0x30;
+            obj->unk8C = 0;
+            obj->unk4 = 1;
+            obj->unk6 = 2;
+            obj->unk7 = 0;
+            break;
+        case 3:
+        case 10:
+        case 16:
+        case 18:
+        case 155:
+        default:
+            D_8009BCA8 = 0;
+            break;
+        }
+        break;
+    case 2:
+        break;
+    }
+}
 
 /* Animate the upward movement and request the task transition after two timers. */
 void func_800E87DC(Obj *obj) {
