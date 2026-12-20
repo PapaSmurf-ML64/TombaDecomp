@@ -258,8 +258,200 @@ void func_8012477C(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: In substate 8 GCC loads 32 before 16 even with volatile bounds stores and the radius bound to s0, 2/421 words differ. */
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_motion", func_80124D7C);
+extern void *D_8012E25C, *D_8012E260, *D_8012E264, *D_8012E268;
+extern void *D_8012E26C[];
+
+/* Approach the camera point and grab, lift and release the player on contact. */
+void func_80124D7C(Obj *obj) {
+    SVec2 start, target;
+    /* Keep the player step address in v0 for both release paths. */
+    register u8 *step asm("v0");
+    s16 *py;
+    Obj *carrier;
+    Obj *child;
+    s32 hit;
+    s16 landed;
+
+    switch (obj->unk6) {
+    case 0:
+        carrier = *(Obj **)obj->padA8;
+        if (*(u16 *)&carrier->unk4 == 0x301 || carrier->unk4 == 2) {
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            break;
+        }
+        obj->unk6++;
+        start.x = obj->unk40->h.i;
+        start.y = obj->y.h.i;
+        target.x = D_1F80016A;
+        target.y = D_1F80016E - 64;
+        obj->unk88 = func_8002331C(start, target);
+        if ((u32)(obj->unk88 - 65) < 128) {
+            obj->unk2E = 1;
+        } else {
+            obj->unk2E = 0;
+        }
+        /* Commit speed, timer and animation index before loading the animation. */
+        *(volatile s16 *)&obj->unk80 = 0x180;
+        *(volatile s16 *)&obj->unk20 = 180;
+        *(volatile s16 *)&obj->unkAC = 0;
+        obj->unk24 = D_8012E230;
+        func_800229FC(obj);
+        break;
+    case 1:
+        func_80022A50(obj);
+        obj->unk40->w += (D_8007DB88[*(u8 *)&obj->unk88] * obj->unk80) >> 4;
+        hit = x09_ProbeHit(obj);
+        obj->y.w += (D_8007D988[*(u8 *)&obj->unk88] * obj->unk80) >> 4;
+        landed = func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 32);
+        if (hit || landed) {
+            obj->unk6 = 10;
+            obj->unk2E = 1 - obj->unk2E;
+            break;
+        }
+        if (--obj->unk20 == -1) {
+            obj->unk6 = 10;
+            break;
+        }
+        if ((((u16)obj->unk40->h.i - (u16)D_800A53D8[1] + 8) & 0xFFFF) <= 16) {
+            *(s16 *)&obj->unkAC = 0;
+            obj->unk6++;
+            obj->unk24 = D_8012E25C;
+            func_800229FC(obj);
+            child = func_80018354();
+            if (child) {
+                child->unk0 = 2;
+                child->unk2 = 0x21;
+                child->unk3 = obj->unk3;
+                child->unkC = 1;
+                child->unkA = 0;
+                child->unkF = obj->unkF;
+                child->unk4 = obj->unk4;
+                child->unk5 = obj->unk5;
+                child->unk6 = obj->unk6;
+                child->unk1E = obj->unk1E;
+                child->unkD = 1;
+                child->unk8 = obj->unk8;
+                child->unk3C = obj->unk3C;
+                *(s16 *)&child->unkAC = 0;
+                child->unk24 = D_8012E26C[*(s16 *)&obj->unkAC];
+                func_800229FC(child);
+                child->unk2E = obj->unk2E;
+                child->unk40->w = obj->unk40->w;
+                child->y.w = obj->y.w;
+                child->unk44->w = obj->unk44->w;
+                child->unk6C = 16;
+                child->unk6E = 32;
+                child->unk70 = 0;
+                child->unk72 = 32;
+                child->unk90 = obj;
+            }
+            obj->unk6C = 16;
+            obj->unk6E = 32;
+            obj->unk70 = 16;
+            obj->unk72 = 48;
+            obj->unk6A = 1;
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        if (obj->unk6A == 2) {
+            obj->unk6++;
+            break;
+        }
+        obj->y.h.i += 2;
+        if ((s16)func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 32) || obj->unk69) {
+            obj->unk6 = 10;
+            obj->unk6A = 0;
+            obj->unk69 = 0;
+        }
+        break;
+    case 3:
+        *(s16 *)&obj->unkAC = 1;
+        obj->unk6++;
+        obj->unk24 = D_8012E260;
+        func_800229FC(obj);
+        func_8001FFE8(0x9B);
+        break;
+    case 4:
+        if (func_80022A50(obj)) {
+            obj->unk6++;
+        }
+        break;
+    case 5:
+        *(s16 *)&obj->unkAC = 2;
+        obj->unk6++;
+        obj->unk24 = D_8012E264;
+        func_800229FC(obj);
+        break;
+    case 6:
+        if (func_80022A50(obj)) {
+            obj->unk20 = 32;
+            obj->unk6++;
+        }
+        break;
+    case 7:
+        func_80022A50(obj);
+        obj->y.h.i -= 2;
+        py = &D_800A53AE;
+        *py -= 2;
+        if (--obj->unk20 == -1) {
+            obj->unk6++;
+        }
+        break;
+    case 8: {
+        s32 radius;
+        s32 width;
+
+        /* A single pass loads the radius before the width. */
+        do {
+            radius = 16;
+        } while (0);
+        width = 32;
+
+        /* Keep the width and height stores ahead of the offsets and animation index. */
+        *(volatile s16 *)&obj->unk6E = width;
+        *(volatile s16 *)&obj->unk72 = width;
+        *(volatile s16 *)&obj->unk6C = radius;
+        *(volatile s16 *)&obj->unk70 = radius;
+        *(volatile s16 *)&obj->unkAC = 3;
+        obj->unk6++;
+        obj->unk24 = D_8012E268;
+        func_800229FC(obj);
+        obj->unk20 = radius;
+        break;
+    }
+    case 9:
+        if (--obj->unk20 == -1) {
+            step = &D_800A539E;
+            (*step)++;
+            D_800A53C6 = obj->unk2E;
+            obj->unk6A = 0;
+        }
+        if (func_80022A50(obj)) {
+            *(s16 *)&obj->unkAC = 0;
+            obj->unk6++;
+            obj->unk24 = D_8012E22C;
+            func_800229FC(obj);
+        }
+        break;
+    case 10:
+        obj->unk0 = 1;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        obj->unk6C = 16;
+        obj->unk6E = 32;
+        obj->unk70 = 16;
+        obj->unk72 = 32;
+        break;
+    }
+    if (!D_8009BCD8 && obj->unk6A == 2) {
+        step = &D_800A539E;
+        (*step)++;
+        D_800A53C6 = obj->unk2E;
+        obj->unk6A = 0;
+    }
+}
 
 extern void *D_8012E270, *D_8012E274;
 
@@ -1141,7 +1333,6 @@ extern u8 D_8009BCCC;
 extern void *D_8012E248;
 void func_80124148(Obj *obj);
 void func_8012477C(Obj *obj);
-void func_80124D7C(Obj *obj);
 void func_80126028(Obj *obj);
 void func_80126B64(Obj *obj);
 

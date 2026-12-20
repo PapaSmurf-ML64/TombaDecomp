@@ -26,7 +26,7 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_80119B30` | Follow the attached object, change its state after a delay and clear the event. | matched |
 | `func_801244B0` | Dive along a wave, and wait while the player is near before diving again. | matched |
 | `func_8012477C` | Swim beside the carrier object at 0xA8; follow its moves while it signals, else switch to mode 4 or back to mode 0. | matched |
-| `func_80124D7C` | Swim toward the camera point; when the player is in reach, grab and lift them (spawning a helper sprite), then release. | not matched: 2/421 words differ (constant load order in sub-state 8) |
+| `func_80124D7C` | Swim toward the camera point; when the player is in reach, grab and lift them (spawning a helper sprite), then release. | matched |
 | `func_80125410` | Follow the parent position and advance the animation for this substate. | matched |
 | `func_80125504` | Hop up or down toward the parent's height, then walk along the floor for a while. | matched |
 | `func_801257A8` | Dive along a wave, turn toward the parent when close, and pace back and forth otherwise. | matched |
@@ -146,6 +146,10 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 All other functions remain in assembly.
 
 ## Contact and carrier matching notes
+
+- `func_80124D7C` loads 16 before 32 in substate 8 when the assignment
+  of 16 is in a single-pass `do` block. Volatile stores keep the two
+  sizes ahead of the two offsets and animation index.
 
 - `func_8011FFAC` keeps the full result of `func_80051604` in a1 before
   assigning it to a signed halfword. In mode 2 comparing against 3 and
