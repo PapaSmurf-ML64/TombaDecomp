@@ -216,6 +216,7 @@ From the source comments; not yet described in the sections above.
 | `func_800FE764` | Select a value by mode and stage, using X position in stage ten. |
 | `func_800FE970` | Select a recovery point by stage and area and apply the damage or drift state. |
 | `func_800FF224` | Reset movement and select the next player action from the pending event. |
+| `func_800FFAE8` | Read input, dispatch the player action, update rotation and check for damage. |
 | `func_80100AE0` | Dispatch the substate and skip the final update for two state-five modes. |
 | `func_80100BCC` | Probably: reset state, start animation D_800108A8, invalidate HUD ids, set first-time flag D_8009C617, next sub-state. |
 | `func_80100C98` | Clear held actor flags and reset the animation on contact. |
@@ -250,7 +251,7 @@ From the source comments; not yet described in the sections above.
 | `func_80105D68` | Reset movement and dispatch by the linked object type. |
 | `func_80105EA0` | Choose a forty- or sixty-tick movement sequence and restore the angle when it ends. |
 | `func_80106100` | Run a timed animation and apply a facing-dependent launch speed for the moving variant. |
-| `func_801062E8` | Probably: stage-dependent hook (stage 3 / stage 4). |
+| `func_801062E8` | Dispatch the stage 3 or 4 hook. The action dispatcher passes an unused player pointer. |
 | `func_8010633C` | Select the initial animation and handle facing changes, action buttons and ground contact. |
 | `func_8010664C` | Probably: (re)initialise the player-like object: clear flags, clamp 0xB2 to +-0x144 by facing, sub-state 1. |
 | `func_80106710` | Adjust rotation at high speed and play a stage-specific sound every 32 ticks. |

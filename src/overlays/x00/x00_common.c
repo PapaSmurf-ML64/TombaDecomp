@@ -3318,6 +3318,7 @@ void func_800F4374(s16 a) {
     D_8009B698[0xA] = D_8009E454->unkC;
 }
 
+/* NONMATCHING: 10/1435 words differ. GCC masks two wrap flags and reuses the phase register for the last two animations. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F43D8);
 
 /* Probably: start a hurt/knockback: HUD anim 4, timer 10, push away from facing (0x88/0x8C), sub-state 2/3. */
@@ -7491,7 +7492,700 @@ void func_800FF224(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FFAE8);
+s32 func_800429EC(Obj *, s16);
+void func_800F43D8(Obj *);
+void func_80101D58(Obj *);
+void func_801039E8(Obj *);
+void func_80105A14(Obj *);
+void func_80105D68(Obj *);
+void func_80105EA0(Obj *);
+void func_80106100(Obj *);
+void func_801062E8(Obj *);
+void func_8010633C(Obj *);
+void func_80106928(Obj *);
+void func_80106F50(Obj *);
+void func_8010731C(Obj *);
+void func_80107A58(Obj *);
+void func_80107E20(Obj *);
+void func_80108388(Obj *);
+void func_80108B3C(Obj *);
+void func_80108D08(Obj *);
+void func_801091A0(Obj *);
+void func_8010ABD0(Obj *);
+void func_8010B384(Obj *);
+void func_8010BD68(Obj *);
+void func_8010C398(Obj *);
+void func_8010C6E0(Obj *);
+void func_8010CBD8(Obj *);
+void func_8010CE5C(Obj *);
+void func_8010D0DC(Obj *);
+void func_8010D9BC(Obj *);
+/* Area-specific action handlers share addresses across overlays. */
+void func_8011A4B4(Obj *);
+void func_8011A650(Obj *);
+void func_8011AAF4(Obj *);
+void func_8011B1CC(Obj *);
+void func_8011CB24(Obj *);
+void func_8011CCE8(Obj *);
+void func_8011CF50(Obj *);
+void func_8011D1A8(Obj *);
+void func_8011D41C(Obj *);
+void func_8011D6A8(Obj *);
+void func_8011D9CC(Obj *);
+void func_8011DA00(Obj *);
+void func_8011DE38(Obj *);
+void func_80120AC8(Obj *);
+void func_80120E90(Obj *);
+void func_801210A4(Obj *);
+void func_8012137C(Obj *);
+void func_80121748(Obj *);
+void func_80121F54(Obj *);
+void func_80122258(Obj *);
+void func_80122B1C(Obj *);
+
+/* Read directional input for the current player action and dispatch its update. */
+void func_800FFAE8(Obj *o) {
+    s32 angle, distance;
+    /* Keep the signed distance and unsigned delta separate so GCC preserves
+       each action's turn calculation and shares only the final stores. */
+    register u32 diff asm("v0");
+    register u32 delta asm("a1");
+    s16 skip;
+
+    switch (o->unk5) {
+    case 0:
+        /* Finish the flag update before the separate volatile pad reads. */
+        do { D_8009C618 = 1; } while (0);
+        {
+            u16 f = o->unk2E & 1;
+            volatile u16 *pad = D_8009C9D8;
+            volatile u16 *pad2;
+            o->unk2E = f;
+            if (*pad & 0x20) {
+                o->unk2E = 0;
+            } else if (*pad & 0x80) {
+                o->unk2E = 1;
+            } else {
+                o->unk2E = f | 2;
+            }
+            pad2 = D_8009C9D8;
+            if (*pad2 & 0x10) {
+                o->unk2E |= 8;
+            }
+            if (*pad2 & 0x40) {
+                o->unk2E |= 4;
+            }
+        }
+        func_800F07D8(o);
+        angle = o->unk8C;
+        diff = (u8)(D_80114638[o->unkB0] - angle);
+        do { distance = diff; } while (0);
+        delta = diff;
+        if (distance) {
+            diff = delta < 128;
+            if (diff) {
+                if ((diff = distance < 4) == 0)
+                    o->unk8C = diff = angle + 4;
+                else if ((diff = distance < 2))
+                    o->unk8C = diff = angle + 1;
+                else
+                    o->unk8C = diff = angle + 2;
+            } else {
+                if (distance < 253)
+                    o->unk8C = diff = angle - 4;
+                else if ((diff = distance < 255))
+                    o->unk8C = diff = angle - 2;
+                else
+                    o->unk8C = diff = angle - 1;
+            }
+            o->unk8C = *(u8 *)&o->unk8C;
+        }
+        func_800EF40C(o);
+        break;
+    case 1:
+        do { D_8009C618 = 1; } while (0);
+        {
+            u16 f = o->unk2E & 1;
+            volatile u16 *pad = D_8009C9D8;
+            volatile u16 *pad2;
+            o->unk2E = f;
+            if (*pad & 0x20) {
+                o->unk2E = 0;
+            } else if (*pad & 0x80) {
+                o->unk2E = 1;
+            } else {
+                o->unk2E = f | 2;
+            }
+            pad2 = D_8009C9D8;
+            if (*pad2 & 0x10) {
+                o->unk2E |= 8;
+            }
+            if (*pad2 & 0x40) {
+                o->unk2E |= 4;
+            }
+            func_800F10A4(o);
+            if (D_1F8001FC & D_1F8003C6) {
+                D_8009C618 = 0;
+                o->unk9C = 1;
+                o->unkA4 = 0;
+                o->padCD[0] = 0;
+                o->padCD[1] = 0;
+                if ((D_8009BCEC & 64) && (*pad2 & D_1F8003C4))
+                    o->unkA7 = 1;
+                o->unk5 = 2;
+                o->unk6 = 0;
+            }
+        }
+        func_8010D678(o, 0);
+        angle = o->unk8C;
+        diff = (u8)(D_80114638[o->unkB0] - angle);
+        do { distance = diff; } while (0);
+        delta = diff;
+        if (distance) {
+            diff = delta < 128;
+            if (diff) {
+                if ((diff = distance < 4) == 0)
+                    o->unk8C = diff = angle + 4;
+                else if ((diff = distance < 2))
+                    o->unk8C = diff = angle + 1;
+                else
+                    o->unk8C = diff = angle + 2;
+            } else {
+                if (distance < 253)
+                    o->unk8C = diff = angle - 4;
+                else if ((diff = distance < 255))
+                    o->unk8C = diff = angle - 2;
+                else
+                    o->unk8C = diff = angle - 1;
+            }
+            o->unk8C = *(u8 *)&o->unk8C;
+        }
+        func_800EF40C(o);
+        break;
+    case 2:
+        {
+            u16 f = o->unk2E & 1;
+            volatile u16 *pad = D_8009C9D8;
+            o->unk2E = f;
+            if (*pad & 0x20) {
+                o->unk2E = 0;
+            } else if (*pad & 0x80) {
+                o->unk2E = 1;
+            } else {
+                o->unk2E = f | 2;
+            }
+        }
+        func_800F1EF8(o);
+        if (o->unkAC != 2 && o->unk5 == 2 && !o->unk9E)
+            func_8010D678(o, 1);
+        break;
+    case 3:
+        func_800F3810(o);
+        angle = o->unk8C;
+        diff = (u8)(D_80114638[o->unkB0] - angle);
+        do { distance = diff; } while (0);
+        delta = diff;
+        if (distance) {
+            diff = delta < 128;
+            if (diff) {
+                if ((diff = distance < 4) == 0)
+                    o->unk8C = diff = angle + 4;
+                else if ((diff = distance < 2))
+                    o->unk8C = diff = angle + 1;
+                else
+                    o->unk8C = diff = angle + 2;
+            } else {
+                if (distance < 253)
+                    o->unk8C = diff = angle - 4;
+                else if ((diff = distance < 255))
+                    o->unk8C = diff = angle - 2;
+                else
+                    o->unk8C = diff = angle - 1;
+            }
+            o->unk8C = *(u8 *)&o->unk8C;
+        }
+        if (o->unkAC >= 2)
+            break;
+        func_800EF40C(o);
+        break;
+    case 4:
+        if (!o->unk9D) {
+            u16 facing = o->unk2E & 1;
+            volatile u16 *pad = D_8009C9D8;
+            o->unk2E = facing;
+            if (*pad & 16) {
+                if (*pad & 128)
+                    o->unk2E = 5;
+                else if (*pad & 32)
+                    o->unk2E = 4;
+                else
+                    o->unk2E = facing ? 7 : 6;
+            } else if (*pad & 128) {
+                o->unk2E = 3;
+            } else if (*pad & 32) {
+                o->unk2E = 2;
+            } else {
+                o->unk2E = facing ? 3 : 2;
+            }
+            D_8009B698[7] = o->unk2E;
+        }
+        func_800F2A40(o);
+        angle = o->unk8C;
+        diff = (u8)(D_80114638[o->unkB0] - angle);
+        do { distance = diff; } while (0);
+        delta = diff;
+        if (distance) {
+            diff = delta < 128;
+            if (diff) {
+                if ((diff = distance < 4) == 0)
+                    o->unk8C = diff = angle + 4;
+                else if ((diff = distance < 2))
+                    o->unk8C = diff = angle + 1;
+                else
+                    o->unk8C = diff = angle + 2;
+            } else {
+                if (distance < 253)
+                    o->unk8C = diff = angle - 4;
+                else if ((diff = distance < 255))
+                    o->unk8C = diff = angle - 2;
+                else
+                    o->unk8C = diff = angle - 1;
+            }
+            o->unk8C = *(u8 *)&o->unk8C;
+        }
+        break;
+    case 5:
+        func_800F43D8(o);
+        break;
+    case 6:
+        func_800F63BC(o);
+        break;
+    case 7:
+        func_800F808C(o);
+        break;
+    case 8:
+        func_8010B384(o);
+        break;
+    case 9:
+        func_800F5B1C(o);
+        break;
+    case 10:
+        {
+            u16 facing = o->unk2E & 1;
+            volatile u16 *pad = D_8009C9D8;
+            o->unk2E = facing;
+            if (*pad & 16) {
+                if (*pad & 128)
+                    o->unk2E = 5;
+                else if (*pad & 32)
+                    o->unk2E = 4;
+                else
+                    o->unk2E = facing ? 7 : 6;
+            } else if (*pad & 128) {
+                o->unk2E = 1;
+            } else if (*pad & 32) {
+                o->unk2E = 0;
+            } else {
+                o->unk2E = facing ? 3 : 2;
+            }
+        }
+        func_800F329C(o);
+        break;
+    case 11:
+        func_800F6E0C(o);
+        break;
+    case 12:
+        func_800F8C08(o);
+        break;
+    case 13:
+        func_80108D08(o);
+        break;
+    case 14:
+        func_801039E8(o);
+        break;
+    case 15:
+        func_80105A14(o);
+        break;
+    case 16:
+        func_80106928(o);
+        break;
+    case 17:
+        func_80107A58(o);
+        break;
+    case 18:
+        func_80108388(o);
+        break;
+    case 19:
+        D_8009C618 = 1;
+        func_8010633C(o);
+        angle = o->unk8C;
+        diff = (u8)(D_80114638[o->unkB0] - angle);
+        do { distance = diff; } while (0);
+        delta = diff;
+        if (distance) {
+            diff = delta < 128;
+            if (diff) {
+                if ((diff = distance < 4) == 0)
+                    o->unk8C = diff = angle + 4;
+                else if ((diff = distance < 2))
+                    o->unk8C = diff = angle + 1;
+                else
+                    o->unk8C = diff = angle + 2;
+            } else {
+                if (distance < 253)
+                    o->unk8C = diff = angle - 4;
+                else if ((diff = distance < 255))
+                    o->unk8C = diff = angle - 2;
+                else
+                    o->unk8C = diff = angle - 1;
+            }
+            o->unk8C = *(u8 *)&o->unk8C;
+        }
+        break;
+    case 21:
+        func_801091A0(o);
+        break;
+    case 23:
+        func_80122258(o);
+        break;
+    case 24:
+        func_8010ABD0(o);
+        angle = o->unk8C;
+        diff = (u8)(D_80114638[o->unkB0] - angle);
+        do { distance = diff; } while (0);
+        delta = diff;
+        if (distance) {
+            diff = delta < 128;
+            if (diff) {
+                if ((diff = distance < 4) == 0)
+                    o->unk8C = diff = angle + 4;
+                else if ((diff = distance < 2))
+                    o->unk8C = diff = angle + 1;
+                else
+                    o->unk8C = diff = angle + 2;
+            } else {
+                if (distance < 253)
+                    o->unk8C = diff = angle - 4;
+                else if ((diff = distance < 255))
+                    o->unk8C = diff = angle - 2;
+                else
+                    o->unk8C = diff = angle - 1;
+            }
+            o->unk8C = *(u8 *)&o->unk8C;
+        }
+        break;
+    case 27:
+        func_80106F50(o);
+        break;
+    case 28:
+        do { D_8009C618 = 1; } while (0);
+        {
+            u16 f = o->unk2E & 1;
+            volatile u16 *pad = D_8009C9D8;
+            volatile u16 *pad2;
+            o->unk2E = f;
+            if (*pad & 0x20) {
+                o->unk2E = 0;
+            } else if (*pad & 0x80) {
+                o->unk2E = 1;
+            } else {
+                o->unk2E = f | 2;
+            }
+            pad2 = D_8009C9D8;
+            if (*pad2 & 0x10) {
+                o->unk2E |= 8;
+            }
+            if (*pad2 & 0x40) {
+                o->unk2E |= 4;
+            }
+        }
+        func_80108B3C(o);
+        if (D_1F8001FC & D_1F8003C6) {
+            D_8009C618 = 0;
+            o->unk9C = 1;
+            o->padC3 = 0;
+            o->unk5 = 2;
+            o->unk6 = 0;
+        }
+        func_8010D678(o, 0);
+        angle = o->unk8C;
+        diff = (u8)(D_80114638[o->unkB0] - angle);
+        do { distance = diff; } while (0);
+        delta = diff;
+        if (distance) {
+            diff = delta < 128;
+            if (diff) {
+                if ((diff = distance < 4) == 0)
+                    o->unk8C = diff = angle + 4;
+                else if ((diff = distance < 2))
+                    o->unk8C = diff = angle + 1;
+                else
+                    o->unk8C = diff = angle + 2;
+            } else {
+                if (distance < 253)
+                    o->unk8C = diff = angle - 4;
+                else if ((diff = distance < 255))
+                    o->unk8C = diff = angle - 2;
+                else
+                    o->unk8C = diff = angle - 1;
+            }
+            o->unk8C = *(u8 *)&o->unk8C;
+        }
+        func_800EF40C(o);
+        break;
+    case 29:
+        func_800F937C(o);
+        break;
+    case 30:
+        func_80122B1C(o);
+        break;
+    case 31:
+        D_8009C618 = 1;
+        func_80120E90(o);
+        func_8010D678(o, 0);
+        break;
+    case 32:
+        func_8010731C(o);
+        break;
+    case 33:
+        func_80120AC8(o);
+        break;
+    case 34:
+        func_80121748(o);
+        break;
+    case 36:
+        func_8011CB24(o);
+        break;
+    case 37:
+        func_8011D9CC(o);
+        break;
+    case 38:
+        func_8011D1A8(o);
+        break;
+    case 39:
+        func_8011D41C(o);
+        break;
+    case 40:
+        func_801210A4(o);
+        break;
+    case 41:
+        func_8012137C(o);
+        break;
+    case 42:
+        func_80105EA0(o);
+        angle = o->unk8C;
+        diff = (u8)(D_80114638[o->unkB0] - angle);
+        do { distance = diff; } while (0);
+        delta = diff;
+        if (distance) {
+            diff = delta < 128;
+            if (diff) {
+                if ((diff = distance < 4) == 0)
+                    o->unk8C = diff = angle + 4;
+                else if ((diff = distance < 2))
+                    o->unk8C = diff = angle + 1;
+                else
+                    o->unk8C = diff = angle + 2;
+            } else {
+                if (distance < 253)
+                    o->unk8C = diff = angle - 4;
+                else if ((diff = distance < 255))
+                    o->unk8C = diff = angle - 2;
+                else
+                    o->unk8C = diff = angle - 1;
+            }
+            o->unk8C = *(u8 *)&o->unk8C;
+        }
+        func_800EF40C(o);
+        break;
+    case 43:
+        func_80106100(o);
+        angle = o->unk8C;
+        diff = (u8)(D_80114638[o->unkB0] - angle);
+        do { distance = diff; } while (0);
+        delta = diff;
+        if (distance) {
+            diff = delta < 128;
+            if (diff) {
+                if ((diff = distance < 4) == 0)
+                    o->unk8C = diff = angle + 4;
+                else if ((diff = distance < 2))
+                    o->unk8C = diff = angle + 1;
+                else
+                    o->unk8C = diff = angle + 2;
+            } else {
+                if (distance < 253)
+                    o->unk8C = diff = angle - 4;
+                else if ((diff = distance < 255))
+                    o->unk8C = diff = angle - 2;
+                else
+                    o->unk8C = diff = angle - 1;
+            }
+            o->unk8C = *(u8 *)&o->unk8C;
+        }
+        func_800EF40C(o);
+        break;
+    case 46:
+        func_80101D58(o);
+        break;
+    case 35: case 47:
+        func_8010BD68(o);
+        break;
+    case 48:
+        func_800FF224(o);
+        break;
+    case 49:
+        func_80107E20(o);
+        break;
+    case 50:
+        func_800FA780(o);
+        break;
+    case 51:
+        func_8011D6A8(o);
+        break;
+    case 52:
+        func_8011DA00(o);
+        break;
+    case 53:
+        func_80121F54(o);
+        break;
+    case 54:
+        func_8011DE38(o);
+        break;
+    case 55:
+        func_800FB114(o);
+        if (o->unkAC != 2 && o->unk5 == 55 && !o->unk9E)
+            func_8010D678(o, 1);
+        break;
+    case 58:
+        func_8011CF50(o);
+        break;
+    case 59:
+        func_8011CCE8(o);
+        break;
+    case 60:
+        func_801062E8(o);
+        break;
+    case 61:
+        D_8009C618 = 1;
+        func_8010C6E0(o);
+        break;
+    case 62:
+        D_8009C618 = 1;
+        func_8010C398(o);
+        func_8010CBD8(o);
+        break;
+    case 63:
+        {
+            u16 f = o->unk2E & 1;
+            volatile u16 *pad = D_8009C9D8;
+            o->unk2E = f;
+            if (*pad & 0x20) {
+                o->unk2E = 0;
+            } else if (*pad & 0x80) {
+                o->unk2E = 1;
+            } else {
+                o->unk2E = f | 2;
+            }
+        }
+        func_8011A650(o);
+        break;
+    case 64:
+        func_800F9C7C(o);
+        break;
+    case 65:
+        {
+            u16 facing = o->unk2E & 1;
+            volatile u16 *pad = D_8009C9D8;
+            o->unk2E = facing;
+            if (*pad & 16) {
+                if (*pad & 128)
+                    o->unk2E = 5;
+                else if (*pad & 32)
+                    o->unk2E = 4;
+                else
+                    o->unk2E = facing ? 7 : 6;
+            } else if (*pad & 128) {
+                o->unk2E = 1;
+            } else if (*pad & 32) {
+                o->unk2E = 0;
+            } else {
+                o->unk2E = facing ? 3 : 2;
+            }
+        }
+        func_8011AAF4(o);
+        break;
+    case 67:
+        {
+            u16 f = o->unk2E & 1;
+            volatile u16 *pad = D_8009C9D8;
+            o->unk2E = f;
+            if (*pad & 0x20) {
+                o->unk2E = 0;
+            } else if (*pad & 0x80) {
+                o->unk2E = 1;
+            } else {
+                o->unk2E = f | 2;
+            }
+        }
+        func_8010CE5C(o);
+        if (o->unkAC != 2 && o->unk5 == 67 && !o->unk9E)
+            func_8010D678(o, 1);
+        break;
+    case 68:
+        func_8010D0DC(o);
+        break;
+    case 69:
+        func_8010D9BC(o);
+        break;
+    case 70:
+        func_8011B1CC(o);
+        break;
+    case 71:
+        func_8011A4B4(o);
+        break;
+    case 72:
+        func_80105D68(o);
+        break;
+    case 22: case 73:
+        func_800F7A48(o);
+        break;
+    case 99:
+        switch (o->unk6) {
+        case 0:
+            o->unk20 = 60;
+            o->unk6++;
+            /* fall through */
+        case 1:
+            if (--o->unk20 <= 0) {
+                o->unk4 = 1;
+                o->unk5 = 0;
+                o->unk6 = 0;
+                o->unk7 = 0;
+                o->unk0 = 1;
+                D_8009C618 = 0;
+                D_8009BCA2 = 1;
+            }
+            break;
+        }
+        break;
+    }
+    skip = 0;
+    o->padA8[0] = 0;
+    o->unkA6 = 0;
+    if (!o->unk9E && o->unk4 == 5) {
+        skip = o->unk5 == 64;
+        if (o->unk5 == 65)
+            skip++;
+        if (o->unk5 == 101)
+            skip++;
+    }
+    if (!skip)
+        func_80042C20(o);
+    if (!D_1F8001A4)
+        func_800FE970(o, 1);
+    func_800429EC(o, 4);
+}
 
 void func_800FCEDC(Obj *);
 void func_800FD49C(Obj *);
@@ -9913,7 +10607,7 @@ void func_8011D4F4(void);
 void func_8011CE24(void);
 
 /* Probably: stage-dependent hook (stage 3 / stage 4). */
-void func_801062E8(void) {
+void func_801062E8(Obj *o) {
     switch (D_8009BCA0.unk28) {
     case 3:
         func_8011D4F4();
