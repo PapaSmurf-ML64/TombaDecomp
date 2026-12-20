@@ -138,7 +138,6 @@ returns the player to state 1 and clears the task's step and sub-state.
 ## Not matched
 - `func_800EB490` uses handwritten GTE operations for projection and packet emission. It remains in assembly.
 - `func_800F2F80` remains in assembly. The compiler merges the last two helper calls.
-- `func_800F9670` remains in assembly. Three words differ around allocation, the slot increment and the first actor field.
 - The current split config marks `func_800EA86C` as an internal label
   in `func_800EA610` and `func_800EA9B8` as an internal label in
   `func_800EA898`. Both enclosing routines remain in assembly.
@@ -247,6 +246,7 @@ From the source comments; not yet described in the sections above.
 | `func_800F78A0` | Run the first dialogue or, when both flags equal 1, move the speaker around the player before moving both left. |
 | `func_800F8BDC` | Alternate lines 19 through 27 between two speakers. When `D_8009C294` is set, start at line 26. |
 | `func_800F9278` | Start an interaction with the speaker, wait for the helper to finish and restore player control. |
+| `func_800F9670` | Spawn actors from `D_800FEE20` at their listed indices. `D_8009C331` disables the task and `D_8009C269` skips slot 1. |
 | `func_800F984C` | Handle contact with three speakers. When both progress flags are set, move the first speaker with the player after a 60-update delay. |
 | `func_800FC0E8` | Move the player up for 84 frames. The first walk sets the progress flag halfway through and again at the end. |
 | `func_800FCCA4` | Allocate actors from the spawn list and register each successful allocation at its original index. |

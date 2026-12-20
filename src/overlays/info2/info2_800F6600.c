@@ -1419,5 +1419,74 @@ void func_800F95C8(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: 3/119 words differ. Binding the actor to a0 leaves the first store using the return register and blocks the slot increment in the branch delay slot. */
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F6600", func_800F9670);
+typedef struct {
+    s16 id, character, base, animation;
+    s16 param[4];
+    s16 field10, field12, x, y, subtype, variant;
+} Info2Spawn;
+
+extern Info2Spawn *D_800FEE20;
+extern u8 D_8009C331;
+
+/* Spawn the actor list unless disabled, skipping slot one when its flag is set. */
+void func_800F9670(Obj *owner) {
+    /* Keep the parent and the active flag in saved registers across allocations. */
+    register Obj *parent __asm__("s2") = owner;
+    Info2Spawn *list = D_800FEE20;
+    Info2Spawn *p;
+    void **slots;
+    s16 i;
+    register s32 active __asm__("s6");
+
+    parent->unk4 = 1;
+    if (D_8009C331) {
+        parent->unk4 = 3;
+        return;
+    }
+    i = 0;
+    p = list;
+    if (p->id == 255) {
+        goto done;
+    }
+    active = 1;
+    slots = D_8009E640;
+    for (; (p = &list[i])->id != 255; i++) {
+        Obj *obj;
+        /* Bind only the final slot write so the null check can advance the index. */
+        register Obj *saved __asm__("a0");
+
+        if (i == active && D_8009C269) {
+            continue;
+        }
+        obj = func_80018354();
+        if (!obj) {
+            continue;
+        }
+        /* Write the active flag before setting the kind. */
+        do {
+            obj->unk0 = active;
+        } while (0);
+        obj->unk2 = 0x30;
+        obj->unkA = 13;
+        obj->unk2E = p->base;
+        obj->unk3 = p->subtype;
+        obj->unkC = p->variant;
+        obj->unkE = p->id;
+        obj->x.h.i = p->x;
+        obj->y.h.i = p->y;
+        obj->z.h.i = 0;
+        obj->unkB4 = p->animation;
+        obj->unkB6 = p->character;
+        obj->unkB8 = p->field12;
+        obj->unkBA = p->field10;
+        obj->unk74 = p->param[0];
+        obj->unk76 = p->param[1];
+        obj->unk78 = p->param[2];
+        obj->unk7A = p->param[3];
+        saved = obj;
+        slots[i] = saved;
+        saved->unk90 = parent;
+    }
+done:
+    parent->unk5 = 1;
+}
