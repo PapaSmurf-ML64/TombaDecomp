@@ -141,15 +141,6 @@ void func_80115C84(X04Turn *ctx) {
 
 extern u8 D_800A5442;
 
-/* Block a manual transition unless the player is free and the input is pressed. */
-static inline s32 x04TransitionBlocked(void) {
-    if (D_800A5444 > 1 || !D_800A5401 ||
-        (D_800A5434 | D_800A5436 | D_800A5442 | D_8009BCA8) || !(D_1F8001FC & 16)) {
-        return 1;
-    }
-    return 0;
-}
-
 /* Select entry 7 at the right boundary or entry 8 on input in the second range. */
 void func_80115E30(u8 *ctx) {
     if (D_1F80016A >= 1744 && D_1F800172 == 360) {
@@ -158,11 +149,21 @@ void func_80115E30(u8 *ctx) {
             D_8009BCA7 = 1;
             D_8009BCAA = 1;
         }
-    } else if (!x04TransitionBlocked() && D_1F80016A < 650 && D_1F800172 == 540) {
-        if (func_80029BD8(ctx, 1, 8)) {
-            D_8009C618 = 0;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
+    } else {
+        s32 blocked;
+
+        if (D_800A5444 > 1 || !D_800A5401 ||
+            (D_800A5434 | D_800A5436 | D_800A5442 | D_8009BCA8) || !(D_1F8001FC & 16)) {
+            blocked = 1;
+        } else {
+            blocked = 0;
+        }
+        if (!blocked && D_1F80016A < 650 && D_1F800172 == 540) {
+            if (func_80029BD8(ctx, 1, 8)) {
+                D_8009C618 = 0;
+                D_8009BCA7 = 1;
+                D_8009BCAA = 1;
+            }
         }
     }
 }
@@ -175,47 +176,26 @@ void func_80115F5C(u8 *ctx) {
             D_8009BCA7 = 1;
             D_8009BCAA = 1;
         }
-    } else if (!x04TransitionBlocked() && D_1F800172 == 1260 && (u16)(D_1F80016A - 1032) < 96) {
-        if (func_80029BD8(ctx, 1, 2)) {
-            D_8009C618 = 0;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
+    } else {
+        s32 blocked;
+
+        if (D_800A5444 > 1 || !D_800A5401 ||
+            (D_800A5434 | D_800A5436 | D_800A5442 | D_8009BCA8) || !(D_1F8001FC & 16)) {
+            blocked = 1;
+        } else {
+            blocked = 0;
+        }
+        if (!blocked && D_1F800172 == 1260 && (u16)(D_1F80016A - 1032) < 96) {
+            if (func_80029BD8(ctx, 1, 2)) {
+                D_8009C618 = 0;
+                D_8009BCA7 = 1;
+                D_8009BCAA = 1;
+            }
         }
     }
 }
 
 extern u8 *D_8012F88C[];
-
-/* Select an area entry and lock player input for the transition. */
-static inline void x04Enter(Obj *obj, s32 entry) {
-    if (func_80029BD8((u8 *)obj, 1, entry)) {
-        D_8009C618 = 0;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
-    }
-}
-
-/* A turn starts by aligning the player with the target column. */
-static inline void x04TurnTo(Obj *obj, s16 x) {
-    D_8009BCA7 = 1;
-    D_8009BCAA = 1;
-    D_8009C618 = 0;
-    *(s16 *)((u8 *)obj + 0x5A) = x;
-    obj->unk5 = 4;
-}
-
-/* Keep these stores ahead of the camera reads by addressing both halves directly. */
-static inline void x04SetHeight(Obj *obj, s16 height) {
-    *(s16 *)((u8 *)obj + 0x30) = *(s16 *)((u8 *)obj + 0x32) = height;
-}
-
-static inline void x04Depth(void) {
-    if (D_1F80016E < -1010) {
-        D_800A5398.unkF = 0;
-    } else if (D_1F80016E < -949) {
-        D_800A5398.unkF = -8;
-    }
-}
 
 /* Handle area exits, turns and the vertical ride between the two levels. */
 void func_8011608C(Obj *obj) {
@@ -249,10 +229,18 @@ void func_8011608C(Obj *obj) {
         D_8007C59C[obj->unk3](obj);
         switch (D_8009BCCA) {
         case 0:
-            x04Depth();
+            if (D_1F80016E < -1010) {
+                D_800A5398.unkF = 0;
+            } else if (D_1F80016E < -949) {
+                D_800A5398.unkF = -8;
+            }
             if (D_1F800172 == 990 && (u16)(D_1F80016E + 1064) < 16 &&
                 (u32)((u16)D_1F80016A - 891) < 18) {
-                x04Enter(obj, 11);
+                if (func_80029BD8((u8 *)obj, 1, 11)) {
+                    D_8009C618 = 0;
+                    D_8009BCA7 = 1;
+                    D_8009BCAA = 1;
+                }
                 break;
             }
             if (player->unkA2 == 2) {
@@ -260,81 +248,105 @@ void func_8011608C(Obj *obj) {
                     if ((u32)((u16)D_1F80016A - 586) < 96) {
                         func_80029C80(634);
                         if (D_1F800172 >= 856) {
-                            x04Enter(obj, 1);
+                            if (func_80029BD8((u8 *)obj, 1, 1)) {
+                                D_8009C618 = 0;
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                            }
                             break;
                         }
                     }
                     if ((u32)((u16)D_1F80016A - 854) < 96) {
                         func_80029C80(902);
                         if (D_1F800172 >= 406) {
-                            x04Enter(obj, 2);
+                            if (func_80029BD8((u8 *)obj, 1, 2)) {
+                                D_8009C618 = 0;
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                            }
                         }
                     } else if ((u32)((u16)D_1F80016A - 944) < 96) {
                         func_80029C80(992);
                         if (D_1F800172 >= 406) {
-                            x04Enter(obj, 3);
+                            if (func_80029BD8((u8 *)obj, 1, 3)) {
+                                D_8009C618 = 0;
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                            }
                         }
                     }
                 } else if (D_1F80016E >= -479) {
                     if ((u32)((u16)D_1F80016A - 494) < 96) {
                         func_80029C80(542);
                         if (D_1F800172 >= 856) {
-                            x04Enter(obj, 4);
+                            if (func_80029BD8((u8 *)obj, 1, 4)) {
+                                D_8009C618 = 0;
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                            }
                         }
                     } else if ((u32)((u16)D_1F80016A - 854) < 96) {
                         func_80029C80(902);
                         if (D_1F800172 >= 496) {
-                            x04Enter(obj, 5);
+                            if (func_80029BD8((u8 *)obj, 1, 5)) {
+                                D_8009C618 = 0;
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                            }
                         }
                     }
                 } else if (D_1F80016E >= -749) {
                     if ((u32)((u16)D_1F80016A - 854) < 96) {
                         func_80029C80(902);
                         if (D_1F800172 >= 856) {
-                            x04Enter(obj, 6);
+                            if (func_80029BD8((u8 *)obj, 1, 6)) {
+                                D_8009C618 = 0;
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                            }
                         }
                     } else if ((u32)((u16)D_1F80016A - 944) < 96) {
                         func_80029C80(992);
                         if (D_1F800172 >= 946) {
-                            x04Enter(obj, 7);
+                            if (func_80029BD8((u8 *)obj, 1, 7)) {
+                                D_8009C618 = 0;
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                            }
                         }
                     }
                 }
-            } else if (!x04TransitionBlocked()) {
-                if ((u32)((u16)D_1F80016A - 418) < 64) {
-                    if (D_1F800172 == 900) {
-                        x04Enter(obj, 9);
-                        break;
-                    }
-                    if (D_1F800172 == 810) {
-                        x04Enter(obj, 10);
-                        break;
-                    }
+            } else {
+                s32 blocked;
+
+                if (D_800A5444 > 1 || !D_800A5401 ||
+                    (D_800A5434 | D_800A5436 | D_800A5442 | D_8009BCA8) || !(D_1F8001FC & 16)) {
+                    blocked = 1;
+                } else {
+                    blocked = 0;
                 }
-                if ((u32)((u16)D_1F80016A - 778) < 64 && D_1F800172 == 360) {
-                    if (func_80029BD8((u8 *)obj, 2, 8)) {
-                        ((X04Turn *)obj)->done = 810;
-                        obj->unk5 = 4;
-                        D_8009C618 = 0;
-                        D_8009BCA7 = 1;
-                        D_8009BCAA = 1;
+                if (!blocked) {
+                    if ((u32)((u16)D_1F80016A - 418) < 64) {
+                        if (D_1F800172 == 900) {
+                            if (func_80029BD8((u8 *)obj, 1, 9)) {
+                                D_8009C618 = 0;
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                            }
+                            break;
+                        }
+                        if (D_1F800172 == 810) {
+                            if (func_80029BD8((u8 *)obj, 1, 10)) {
+                                D_8009C618 = 0;
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                            }
+                            break;
+                        }
                     }
-                    break;
-                }
-                if ((u32)((u16)D_1F80016A - 868) < 64 && D_1F800172 == 540) {
-                    if (func_80029BD8((u8 *)obj, 2, 8)) {
-                        ((X04Turn *)obj)->done = 900;
-                        obj->unk5 = 4;
-                        D_8009C618 = 0;
-                        D_8009BCA7 = 1;
-                        D_8009BCAA = 1;
-                    }
-                    break;
-                }
-                if ((u32)((u16)D_1F80016A - 1228) < 64) {
-                    if (D_1F800172 == 810) {
+                    if ((u32)((u16)D_1F80016A - 778) < 64 && D_1F800172 == 360) {
                         if (func_80029BD8((u8 *)obj, 2, 8)) {
-                            ((X04Turn *)obj)->done = 1260;
+                            ((X04Turn *)obj)->done = 810;
                             obj->unk5 = 4;
                             D_8009C618 = 0;
                             D_8009BCA7 = 1;
@@ -342,22 +354,56 @@ void func_8011608C(Obj *obj) {
                         }
                         break;
                     }
-                    if (D_1F800172 == 900) {
+                    if ((u32)((u16)D_1F80016A - 868) < 64 && D_1F800172 == 540) {
                         if (func_80029BD8((u8 *)obj, 2, 8)) {
-                            x04TurnTo(obj, 1260);
+                            ((X04Turn *)obj)->done = 900;
+                            obj->unk5 = 4;
+                            D_8009C618 = 0;
+                            D_8009BCA7 = 1;
+                            D_8009BCAA = 1;
                         }
                         break;
                     }
-                }
-                if ((u32)((u16)D_1F80016A - 1318) < 64 && D_1F800172 == 810) {
-                    if (func_80029BD8((u8 *)obj, 2, 8)) {
-                        x04TurnTo(obj, 1350);
+                    if ((u32)((u16)D_1F80016A - 1228) < 64) {
+                        if (D_1F800172 == 810) {
+                            if (func_80029BD8((u8 *)obj, 2, 8)) {
+                                ((X04Turn *)obj)->done = 1260;
+                                obj->unk5 = 4;
+                                D_8009C618 = 0;
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                            }
+                            break;
+                        }
+                        if (D_1F800172 == 900) {
+                            if (func_80029BD8((u8 *)obj, 2, 8)) {
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                                D_8009C618 = 0;
+                                *(s16 *)((u8 *)obj + 0x5A) = 1260;
+                                obj->unk5 = 4;
+                            }
+                            break;
+                        }
+                    }
+                    if ((u32)((u16)D_1F80016A - 1318) < 64 && D_1F800172 == 810) {
+                        if (func_80029BD8((u8 *)obj, 2, 8)) {
+                            D_8009BCA7 = 1;
+                            D_8009BCAA = 1;
+                            D_8009C618 = 0;
+                            *(s16 *)((u8 *)obj + 0x5A) = 1350;
+                            obj->unk5 = 4;
+                        }
                     }
                 }
             }
             break;
         case 1:
-            x04Depth();
+            if (D_1F80016E < -1010) {
+                D_800A5398.unkF = 0;
+            } else if (D_1F80016E < -949) {
+                D_800A5398.unkF = -8;
+            }
             if (!(D_8009C62B & 8) && D_8009C13D != 255) {
                 func_80115F5C((u8 *)obj);
                 break;
@@ -374,72 +420,134 @@ void func_8011608C(Obj *obj) {
                 if (D_1F80016E >= -299 && (u32)((u16)D_1F80016A - 673) < 96) {
                     func_80029C80(721);
                     if (D_1F800172 < 1305) {
-                        x04Enter(obj, 1);
+                        if (func_80029BD8((u8 *)obj, 1, 1)) {
+                            D_8009C618 = 0;
+                            D_8009BCA7 = 1;
+                            D_8009BCAA = 1;
+                        }
                     }
                 }
             } else if (D_1F80016A < 120 && D_1F800172 == 1350) {
-                x04Enter(obj, 0);
-            } else if (!x04TransitionBlocked()) {
-                switch (D_1F800172) {
-                case 810:
-                    if ((u32)((u16)D_1F80016A - 508) < 64) {
-                        if (func_80029BD8((u8 *)obj, 2, 3)) {
-                            x04TurnTo(obj, 540);
+                if (func_80029BD8((u8 *)obj, 1, 0)) {
+                    D_8009C618 = 0;
+                    D_8009BCA7 = 1;
+                    D_8009BCAA = 1;
+                }
+            } else {
+                s32 blocked;
+
+                if (D_800A5444 > 1 || !D_800A5401 ||
+                    (D_800A5434 | D_800A5436 | D_800A5442 | D_8009BCA8) || !(D_1F8001FC & 16)) {
+                    blocked = 1;
+                } else {
+                    blocked = 0;
+                }
+                if (!blocked) {
+                    switch (D_1F800172) {
+                    case 810:
+                        if ((u32)((u16)D_1F80016A - 508) < 64) {
+                            if (func_80029BD8((u8 *)obj, 2, 3)) {
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                                D_8009C618 = 0;
+                                *(s16 *)((u8 *)obj + 0x5A) = 540;
+                                obj->unk5 = 4;
+                            }
                         }
-                    }
-                    break;
-                case 900:
-                    if ((u32)((u16)D_1F80016A - 328) < 64) {
-                        if (func_80029BD8((u8 *)obj, 2, 3)) {
-                            x04TurnTo(obj, 360);
+                        break;
+                    case 900:
+                        if ((u32)((u16)D_1F80016A - 328) < 64) {
+                            if (func_80029BD8((u8 *)obj, 2, 3)) {
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                                D_8009C618 = 0;
+                                *(s16 *)((u8 *)obj + 0x5A) = 360;
+                                obj->unk5 = 4;
+                            }
+                        } else if ((u32)((u16)D_1F80016A - 508) < 64) {
+                            if (func_80029BD8((u8 *)obj, 2, 3)) {
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                                D_8009C618 = 0;
+                                *(s16 *)((u8 *)obj + 0x5A) = 540;
+                                obj->unk5 = 4;
+                            }
+                        } else if ((u32)((u16)D_1F80016A - 778) < 64) {
+                            if (func_80029BD8((u8 *)obj, 2, 3)) {
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                                D_8009C618 = 0;
+                                *(s16 *)((u8 *)obj + 0x5A) = 810;
+                                obj->unk5 = 4;
+                            }
                         }
-                    } else if ((u32)((u16)D_1F80016A - 508) < 64) {
-                        if (func_80029BD8((u8 *)obj, 2, 3)) {
-                            x04TurnTo(obj, 540);
+                        break;
+                    case 1170:
+                        if ((u32)((u16)D_1F80016A - 778) < 64) {
+                            if (func_80029BD8((u8 *)obj, 2, 3)) {
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                                D_8009C618 = 0;
+                                *(s16 *)((u8 *)obj + 0x5A) = 810;
+                                obj->unk5 = 4;
+                            }
+                        } else if ((u32)((u16)D_1F80016A - 868) < 64) {
+                            if (func_80029BD8((u8 *)obj, 2, 3)) {
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                                D_8009C618 = 0;
+                                *(s16 *)((u8 *)obj + 0x5A) = 900;
+                                obj->unk5 = 4;
+                            }
                         }
-                    } else if ((u32)((u16)D_1F80016A - 778) < 64) {
-                        if (func_80029BD8((u8 *)obj, 2, 3)) {
-                            x04TurnTo(obj, 810);
+                        break;
+                    case 1260:
+                        if ((u32)((u16)D_1F80016A - 778) < 64 && D_1F80016E < -450 && player->y.h.i >= -477) {
+                            if (func_80029BD8((u8 *)obj, 2, 3)) {
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                                D_8009C618 = 0;
+                                *(s16 *)((u8 *)obj + 0x5A) = 810;
+                                obj->unk5 = 4;
+                            }
+                            break;
                         }
-                    }
-                    break;
-                case 1170:
-                    if ((u32)((u16)D_1F80016A - 778) < 64) {
-                        if (func_80029BD8((u8 *)obj, 2, 3)) {
-                            x04TurnTo(obj, 810);
+                        if ((u32)((u16)D_1F80016A - 1048) < 64 && D_1F80016E < -500) {
+                            if (func_80029BD8((u8 *)obj, 1, 2)) {
+                                D_8009C618 = 0;
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                            }
+                            break;
                         }
-                    } else if ((u32)((u16)D_1F80016A - 868) < 64) {
-                        if (func_80029BD8((u8 *)obj, 2, 3)) {
-                            x04TurnTo(obj, 900);
-                        }
-                    }
-                    break;
-                case 1260:
-                    if ((u32)((u16)D_1F80016A - 778) < 64 && D_1F80016E < -450 && player->y.h.i >= -477) {
-                        if (func_80029BD8((u8 *)obj, 2, 3)) {
-                            x04TurnTo(obj, 810);
+                        if ((u32)((u16)D_1F80016A - 1228) < 64) {
+                            if (func_80029BD8((u8 *)obj, 1, 4)) {
+                                D_8009C618 = 0;
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                            }
                         }
                         break;
                     }
-                    if ((u32)((u16)D_1F80016A - 1048) < 64 && D_1F80016E < -500) {
-                        x04Enter(obj, 2);
-                        break;
-                    }
-                    if ((u32)((u16)D_1F80016A - 1228) < 64) {
-                        x04Enter(obj, 4);
-                    }
-                    break;
                 }
             }
             break;
         case 2:
-            x04Depth();
+            if (D_1F80016E < -1010) {
+                D_800A5398.unkF = 0;
+            } else if (D_1F80016E < -949) {
+                D_800A5398.unkF = -8;
+            }
             if (!(D_8009C62B & 8) && D_8009C13D != 255) {
                 func_80115E30((u8 *)obj);
                 break;
             }
             if (D_1F800172 == 630 && (u16)(D_1F80016E + 1045) < 12 && (u32)((u16)D_1F80016A - 979) < 18) {
-                x04Enter(obj, 10);
+                if (func_80029BD8((u8 *)obj, 1, 10)) {
+                    D_8009C618 = 0;
+                    D_8009BCA7 = 1;
+                    D_8009BCAA = 1;
+                }
                 break;
             }
             if (player->unkA2 == 2) {
@@ -447,19 +555,31 @@ void func_8011608C(Obj *obj) {
                     if ((u32)((u16)D_1F80016A - 1125) < 96) {
                         func_80029C80(1173);
                         if (D_1F800172 >= 406) {
-                            x04Enter(obj, 1);
+                            if (func_80029BD8((u8 *)obj, 1, 1)) {
+                                D_8009C618 = 0;
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                            }
                         }
                     } else if ((u32)((u16)D_1F80016A - 850) < 96) {
                         func_80029C80(898);
                         if (D_1F800172 >= 406) {
-                            x04Enter(obj, 2);
+                            if (func_80029BD8((u8 *)obj, 1, 2)) {
+                                D_8009C618 = 0;
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                            }
                         }
                     }
                 } else if (D_1F80016E >= -479) {
                     if ((u32)((u16)D_1F80016A - 944) < 96) {
                         func_80029C80(992);
                         if (D_1F800172 >= 496) {
-                            x04Enter(obj, 3);
+                            if (func_80029BD8((u8 *)obj, 1, 3)) {
+                                D_8009C618 = 0;
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                            }
                         }
                     }
                 } else if (D_1F80016E >= -569) {
@@ -467,12 +587,20 @@ void func_8011608C(Obj *obj) {
                         if ((u32)((u16)D_1F80016A - 1080) < 96) {
                             func_80029C80(1128);
                             if (D_1F800172 >= 496) {
-                                x04Enter(obj, 4);
+                                if (func_80029BD8((u8 *)obj, 1, 4)) {
+                                    D_8009C618 = 0;
+                                    D_8009BCA7 = 1;
+                                    D_8009BCAA = 1;
+                                }
                             }
                         } else if ((u32)((u16)D_1F80016A - 855) < 96) {
                             func_80029C80(903);
                             if (D_1F800172 >= 586) {
-                                x04Enter(obj, 5);
+                                if (func_80029BD8((u8 *)obj, 1, 5)) {
+                                    D_8009C618 = 0;
+                                    D_8009BCA7 = 1;
+                                    D_8009BCAA = 1;
+                                }
                             }
                         }
                     }
@@ -480,114 +608,214 @@ void func_8011608C(Obj *obj) {
                     if ((u32)((u16)D_1F80016A - 763) < 96) {
                         func_80029C80(811);
                         if (D_1F800172 >= 586) {
-                            x04Enter(obj, 6);
+                            if (func_80029BD8((u8 *)obj, 1, 6)) {
+                                D_8009C618 = 0;
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                            }
                         }
                     }
                 }
             } else if (D_1F80016A >= 1744 && D_1F800172 == 360) {
-                x04Enter(obj, 7);
-            } else if (!x04TransitionBlocked()) {
-                if (D_1F80016A < 650 && D_1F800172 == 540) {
-                    x04Enter(obj, 8);
-                    break;
+                if (func_80029BD8((u8 *)obj, 1, 7)) {
+                    D_8009C618 = 0;
+                    D_8009BCA7 = 1;
+                    D_8009BCAA = 1;
                 }
-                if ((u32)((u16)D_1F80016A - 1408) < 64) {
-                    if (D_1F800172 == 360) {
-                        if (func_80029BD8((u8 *)obj, 2, 9)) {
-                            x04TurnTo(obj, 1440);
+            } else {
+                s32 blocked;
+
+                if (D_800A5444 > 1 || !D_800A5401 ||
+                    (D_800A5434 | D_800A5436 | D_800A5442 | D_8009BCA8) || !(D_1F8001FC & 16)) {
+                    blocked = 1;
+                } else {
+                    blocked = 0;
+                }
+                if (!blocked) {
+                    if (D_1F80016A < 650 && D_1F800172 == 540) {
+                        if (func_80029BD8((u8 *)obj, 1, 8)) {
+                            D_8009C618 = 0;
+                            D_8009BCA7 = 1;
+                            D_8009BCAA = 1;
                         }
-                    } else if (D_1F800172 == 450) {
-                        if (func_80029BD8((u8 *)obj, 2, 9)) {
-                            x04TurnTo(obj, 1440);
+                        break;
+                    }
+                    if ((u32)((u16)D_1F80016A - 1408) < 64) {
+                        if (D_1F800172 == 360) {
+                            if (func_80029BD8((u8 *)obj, 2, 9)) {
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                                D_8009C618 = 0;
+                                *(s16 *)((u8 *)obj + 0x5A) = 1440;
+                                obj->unk5 = 4;
+                            }
+                        } else if (D_1F800172 == 450) {
+                            if (func_80029BD8((u8 *)obj, 2, 9)) {
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                                D_8009C618 = 0;
+                                *(s16 *)((u8 *)obj + 0x5A) = 1440;
+                                obj->unk5 = 4;
+                            }
+                        } else if (D_1F800172 == 540) {
+                            if (func_80029BD8((u8 *)obj, 2, 9)) {
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                                D_8009C618 = 0;
+                                *(s16 *)((u8 *)obj + 0x5A) = 1440;
+                                obj->unk5 = 4;
+                            }
                         }
-                    } else if (D_1F800172 == 540) {
+                        break;
+                    }
+                    if ((u32)((u16)D_1F80016A - 1318) < 64 && D_1F800172 == 540) {
                         if (func_80029BD8((u8 *)obj, 2, 9)) {
-                            x04TurnTo(obj, 1440);
+                            D_8009BCA7 = 1;
+                            D_8009BCAA = 1;
+                            D_8009C618 = 0;
+                            *(s16 *)((u8 *)obj + 0x5A) = 1350;
+                            obj->unk5 = 4;
+                        }
+                        break;
+                    }
+                    if ((u32)((u16)D_1F80016A - 598) < 64 && D_1F80016E >= -384 && D_1F800172 == 360) {
+                        if (func_80029BD8((u8 *)obj, 1, 11)) {
+                            D_8009C618 = 0;
+                            D_8009BCA7 = 1;
+                            D_8009BCAA = 1;
                         }
                     }
-                    break;
-                }
-                if ((u32)((u16)D_1F80016A - 1318) < 64 && D_1F800172 == 540) {
-                    if (func_80029BD8((u8 *)obj, 2, 9)) {
-                        x04TurnTo(obj, 1350);
-                    }
-                    break;
-                }
-                if ((u32)((u16)D_1F80016A - 598) < 64 && D_1F80016E >= -384 && D_1F800172 == 360) {
-                    x04Enter(obj, 11);
                 }
             }
             break;
         case 3:
-            x04Depth();
+            if (D_1F80016E < -1010) {
+                D_800A5398.unkF = 0;
+            } else if (D_1F80016E < -949) {
+                D_800A5398.unkF = -8;
+            }
             if (player->unkA2 == 2) {
                 if (D_1F80016E >= -389) {
                     if ((u32)((u16)D_1F80016A - 494) < 96) {
                         func_80029C80(542);
                         if (D_1F800172 < 1395) {
-                            x04Enter(obj, 1);
+                            if (func_80029BD8((u8 *)obj, 1, 1)) {
+                                D_8009C618 = 0;
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                            }
                         }
                     }
                 } else if (player->y.h.i < -640 && D_1F80016E >= -659) {
                     if ((u32)((u16)D_1F80016A - 584) < 96) {
                         func_80029C80(632);
                         if (D_1F800172 < 1215) {
-                            x04Enter(obj, 2);
+                            if (func_80029BD8((u8 *)obj, 1, 2)) {
+                                D_8009C618 = 0;
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                            }
                         }
                     }
                 }
-            } else if (!x04TransitionBlocked()) {
-                switch (D_1F800172) {
-                case 1350:
-                    if ((u32)((u16)D_1F80016A - 508) < 64) {
-                        if (func_80029BD8((u8 *)obj, 2, 5)) {
-                            x04TurnTo(obj, 540);
+            } else {
+                s32 blocked;
+
+                if (D_800A5444 > 1 || !D_800A5401 ||
+                    (D_800A5434 | D_800A5436 | D_800A5442 | D_8009BCA8) || !(D_1F8001FC & 16)) {
+                    blocked = 1;
+                } else {
+                    blocked = 0;
+                }
+                if (!blocked) {
+                    switch (D_1F800172) {
+                    case 1350:
+                        if ((u32)((u16)D_1F80016A - 508) < 64) {
+                            if (func_80029BD8((u8 *)obj, 2, 5)) {
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                                D_8009C618 = 0;
+                                *(s16 *)((u8 *)obj + 0x5A) = 540;
+                                obj->unk5 = 4;
+                            }
+                        } else if ((u32)((u16)D_1F80016A - 778) < 64) {
+                            if (func_80029BD8((u8 *)obj, 1, 4)) {
+                                D_8009C618 = 0;
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                            }
                         }
-                    } else if ((u32)((u16)D_1F80016A - 778) < 64) {
-                        x04Enter(obj, 4);
-                    }
-                    break;
-                case 1440:
-                    if ((u32)((u16)D_1F80016A - 328) < 64) {
-                        if (func_80029BD8((u8 *)obj, 2, 5)) {
-                            x04TurnTo(obj, 360);
+                        break;
+                    case 1440:
+                        if ((u32)((u16)D_1F80016A - 328) < 64) {
+                            if (func_80029BD8((u8 *)obj, 2, 5)) {
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                                D_8009C618 = 0;
+                                *(s16 *)((u8 *)obj + 0x5A) = 360;
+                                obj->unk5 = 4;
+                            }
+                        } else if ((u32)((u16)D_1F80016A - 778) < 64) {
+                            if (func_80029BD8((u8 *)obj, 1, 3)) {
+                                D_8009C618 = 0;
+                                D_8009BCA7 = 1;
+                                D_8009BCAA = 1;
+                            }
                         }
-                    } else if ((u32)((u16)D_1F80016A - 778) < 64) {
-                        x04Enter(obj, 3);
+                        break;
                     }
-                    break;
                 }
             }
             break;
         case 6:
             if (D_1F80016A < 20 && D_1F80016E >= -123) {
-                x04Enter(obj, 0);
+                if (func_80029BD8((u8 *)obj, 1, 0)) {
+                    D_8009C618 = 0;
+                    D_8009BCA7 = 1;
+                    D_8009BCAA = 1;
+                }
             }
             break;
         case 7:
             if (D_1F80016A < 20 && D_1F80016E >= -89) {
-                x04Enter(obj, 0);
+                if (func_80029BD8((u8 *)obj, 1, 0)) {
+                    D_8009C618 = 0;
+                    D_8009BCA7 = 1;
+                    D_8009BCAA = 1;
+                }
             }
             break;
         case 8:
             if (D_1F80016A < 20 && D_1F80016E >= -355) {
-                x04Enter(obj, 0);
+                if (func_80029BD8((u8 *)obj, 1, 0)) {
+                    D_8009C618 = 0;
+                    D_8009BCA7 = 1;
+                    D_8009BCAA = 1;
+                }
             }
             break;
         case 9:
             if (D_1F80016A < 20 && D_1F80016E >= -107) {
-                x04Enter(obj, 0);
+                if (func_80029BD8((u8 *)obj, 1, 0)) {
+                    D_8009C618 = 0;
+                    D_8009BCA7 = 1;
+                    D_8009BCAA = 1;
+                }
             }
             break;
         case 11: {
             s8 *mode;
-            /* A field read preserves the camera reload after x04SetHeight. */
+            /* A field read preserves the camera reload after setting the height. */
             struct Height { s16 value; } *y = (struct Height *)&D_1F80016E;
 
             if (y->value < -500) {
-                x04SetHeight(obj, -940);
+                *(s16 *)((u8 *)obj + 0x30) = *(s16 *)((u8 *)obj + 0x32) = -940;
                 if (D_1F80016A < 20 && y->value >= -879) {
-                    x04Enter(obj, 0);
+                    if (func_80029BD8((u8 *)obj, 1, 0)) {
+                        D_8009C618 = 0;
+                        D_8009BCA7 = 1;
+                        D_8009BCAA = 1;
+                    }
                     break;
                 }
                 if (D_1F80016A >= 287 && D_1F80016E >= -879 &&
@@ -600,9 +828,13 @@ void func_8011608C(Obj *obj) {
                     D_800A539E = 0;
                 }
             } else {
-                x04SetHeight(obj, -100);
+                *(s16 *)((u8 *)obj + 0x30) = *(s16 *)((u8 *)obj + 0x32) = -100;
                 if (D_1F80016A < 20 && y->value >= -39) {
-                    x04Enter(obj, 1);
+                    if (func_80029BD8((u8 *)obj, 1, 1)) {
+                        D_8009C618 = 0;
+                        D_8009BCA7 = 1;
+                        D_8009BCAA = 1;
+                    }
                     break;
                 }
                 if (D_1F80016A >= 287 && D_1F80016E >= -39 && *(mode = &D_8009C618) != 3) {
@@ -618,22 +850,38 @@ void func_8011608C(Obj *obj) {
         }
         case 13:
             if (D_1F80016A < 20 && D_1F80016E >= -365) {
-                x04Enter(obj, 0);
+                if (func_80029BD8((u8 *)obj, 1, 0)) {
+                    D_8009C618 = 0;
+                    D_8009BCA7 = 1;
+                    D_8009BCAA = 1;
+                }
                 break;
             }
             if (D_1F80016A >= 621 && D_1F80016E >= -61) {
-                x04Enter(obj, 1);
+                if (func_80029BD8((u8 *)obj, 1, 1)) {
+                    D_8009C618 = 0;
+                    D_8009BCA7 = 1;
+                    D_8009BCAA = 1;
+                }
             }
             break;
         case 10:
         case 19:
             if (D_1F800172 < -60) {
-                x04Enter(obj, 0);
+                if (func_80029BD8((u8 *)obj, 1, 0)) {
+                    D_8009C618 = 0;
+                    D_8009BCA7 = 1;
+                    D_8009BCAA = 1;
+                }
             }
             break;
         case 14:
             if (D_1F80016E < -250) {
-                x04Enter(obj, *(u8 *)&D_8009BCEA & 1);
+                if (func_80029BD8((u8 *)obj, 1, *(u8 *)&D_8009BCEA & 1)) {
+                    D_8009C618 = 0;
+                    D_8009BCA7 = 1;
+                    D_8009BCAA = 1;
+                }
             }
             break;
         case 4:
@@ -644,7 +892,11 @@ void func_8011608C(Obj *obj) {
         case 17:
         case 18:
             if (D_1F80016A < 20 && D_1F80016E >= -69) {
-                x04Enter(obj, 0);
+                if (func_80029BD8((u8 *)obj, 1, 0)) {
+                    D_8009C618 = 0;
+                    D_8009BCA7 = 1;
+                    D_8009BCAA = 1;
+                }
             }
             break;
         }
@@ -702,7 +954,7 @@ void func_8011608C(Obj *obj) {
         *height += 2;
         if (*height > -100) {
             *height = -100;
-            x04SetHeight(obj, -100);
+            *(s16 *)((u8 *)obj + 0x30) = *(s16 *)((u8 *)obj + 0x32) = -100;
             obj->unk5++;
             D_800A5398.y.h.i = -34;
             func_800EDDDC(&D_800A5398, 1, 0);
@@ -748,7 +1000,7 @@ void func_8011608C(Obj *obj) {
         *height -= 2;
         if (*height < -940) {
             *height = -940;
-            x04SetHeight(obj, -940);
+            *(s16 *)((u8 *)obj + 0x30) = *(s16 *)((u8 *)obj + 0x32) = -940;
             obj->unk5++;
             D_800A5398.y.h.i = -874;
             func_800EDDDC(&D_800A5398, 1, 0);
@@ -783,13 +1035,6 @@ typedef struct {
 
 extern X04Point D_80132DE8[][4];
 
-/* Store a corner relative to the camera translation. */
-static inline void x04SetCorner(X04Point *out, X04Point *corner) {
-    out->x = corner->x - D_1F8000C0.mat.t[0];
-    out->y = corner->y - D_1F8000C0.mat.t[1];
-    out->z = corner->z - D_1F8000C0.mat.t[2];
-}
-
 /* Build the four corners of a view plane at the specified depth. */
 void func_80117A70(s16 distance, s32 plane) {
     /* Retain the second point slot for the original stack size. */
@@ -805,24 +1050,47 @@ void func_80117A70(s16 distance, s32 plane) {
     p.x = left;
     p.y = top;
     p.z = z;
-    x04SetCorner(&D_80132DE8[plane][0], &p);
+    {
+        X04Point *out = &D_80132DE8[plane][0];
+        SViewCam *view = &D_1F8000C0;
+
+        out->x = p.x - view->mat.t[0];
+        out->y = p.y - view->mat.t[1];
+        out->z = p.z - view->mat.t[2];
+    }
     p.x = x;
     p.y = top;
     p.z = z;
-    x04SetCorner(&D_80132DE8[plane][1], &p);
+    {
+        X04Point *out = &D_80132DE8[plane][1];
+        SViewCam *view = &D_1F8000C0;
+
+        out->x = p.x - view->mat.t[0];
+        out->y = p.y - view->mat.t[1];
+        out->z = p.z - view->mat.t[2];
+    }
     p.x = left;
     p.y = bottom;
     p.z = z;
-    x04SetCorner(&D_80132DE8[plane][2], &p);
+    {
+        X04Point *out = &D_80132DE8[plane][2];
+        SViewCam *view = &D_1F8000C0;
+
+        out->x = p.x - view->mat.t[0];
+        out->y = p.y - view->mat.t[1];
+        out->z = p.z - view->mat.t[2];
+    }
     p.x = x;
     p.y = bottom;
     p.z = z;
-    x04SetCorner(&D_80132DE8[plane][3], &p);
-}
+    {
+        X04Point *out = &D_80132DE8[plane][3];
+        SViewCam *view = &D_1F8000C0;
 
-/* Interpolate the horizontal edge at the point's depth. */
-static inline void x04ProjectEdge(X04Point *edge, X04Point *near, X04Point *far, X04Point *point) {
-    edge->x = near->x + (near->x - far->x) * (point->z - near->z) / (near->z - far->z);
+        out->x = p.x - view->mat.t[0];
+        out->y = p.y - view->mat.t[1];
+        out->z = p.z - view->mat.t[2];
+    }
 }
 
 /* Test the depth and horizontal limits of the view with a 45-unit margin. */
@@ -837,16 +1105,36 @@ s32 func_80117C40(X04Point *point) {
         point->z - 45 > D_80132DE8[1][2].z && point->z - 45 > D_80132DE8[1][3].z) {
         return 0;
     }
-    x04ProjectEdge(&edge, &D_80132DE8[0][0], &D_80132DE8[1][0], point);
+    {
+        X04Point *near = &D_80132DE8[0][0];
+        X04Point *far = &D_80132DE8[1][0];
+
+        edge.x = near->x + (near->x - far->x) * (point->z - near->z) / (near->z - far->z);
+    }
     if (point->x + 45 < edge.x) {
-        x04ProjectEdge(&edge, &D_80132DE8[0][2], &D_80132DE8[1][2], point);
+        {
+            X04Point *near = &D_80132DE8[0][2];
+            X04Point *far = &D_80132DE8[1][2];
+
+            edge.x = near->x + (near->x - far->x) * (point->z - near->z) / (near->z - far->z);
+        }
         if (point->x + 45 < edge.x) {
             return 0;
         }
     }
-    x04ProjectEdge(&edge, &D_80132DE8[0][1], &D_80132DE8[1][1], point);
+    {
+        X04Point *near = &D_80132DE8[0][1];
+        X04Point *far = &D_80132DE8[1][1];
+
+        edge.x = near->x + (near->x - far->x) * (point->z - near->z) / (near->z - far->z);
+    }
     if (point->x - 45 > edge.x) {
-        x04ProjectEdge(&edge, &D_80132DE8[0][3], &D_80132DE8[1][3], point);
+        {
+            X04Point *near = &D_80132DE8[0][3];
+            X04Point *far = &D_80132DE8[1][3];
+
+            edge.x = near->x + (near->x - far->x) * (point->z - near->z) / (near->z - far->z);
+        }
         if (point->x - 45 > edge.x) {
             return 0;
         }
@@ -1164,63 +1452,6 @@ void func_8011877C(Obj *obj) {
     }
 }
 
-/* Advance the quad-only list without the temporary registers used by mixed lists. */
-static inline void x04CycleU(Obj *obj, s16 *uv) {
-    s16 a, b, c, d;
-
-    a = uv[0] & 255;
-    uv[0] &= 0xFF00;
-    b = uv[4] & 255;
-    uv[4] &= 0xFF00;
-    c = uv[8] & 255;
-    uv[8] &= 0xFF00;
-    d = uv[12] & 255;
-    uv[12] &= 0xFF00;
-    if (obj->unk22 & 3) {
-        a -= 48;
-        b -= 48;
-        c -= 48;
-        d -= 48;
-    } else {
-        a += 144;
-        b += 144;
-        c += 144;
-        d += 144;
-    }
-    uv[0] |= a;
-    uv[4] |= b;
-    uv[8] |= c;
-    uv[12] |= d;
-}
-
-/* Restore the polygon's horizontal texture coordinates. */
-static inline void x04RestoreU(Obj *obj, s16 *uv, s32 quad) {
-    s16 a, b, c, d;
-
-    a = uv[0] & 255;
-    uv[0] &= 0xFF00;
-    b = uv[4] & 255;
-    uv[4] &= 0xFF00;
-    c = uv[8] & 255;
-    uv[8] &= 0xFF00;
-    if (quad) {
-        d = uv[12] & 255;
-        uv[12] &= 0xFF00;
-    }
-    a += (obj->unk22 & 3) * 48;
-    b += (obj->unk22 & 3) * 48;
-    c += (obj->unk22 & 3) * 48;
-    if (quad) {
-        d += (obj->unk22 & 3) * 48;
-    }
-    uv[0] |= a;
-    uv[4] |= b;
-    uv[8] |= c;
-    if (quad) {
-        uv[12] |= d;
-    }
-}
-
 /* Update two groups of textured quads, undoing the first group's offset in state 2. */
 void func_80118998(Obj *obj) {
     u8 *data;
@@ -1241,14 +1472,68 @@ void func_80118998(Obj *obj) {
             count = *(u16 *)data;
             data += 4;
             do {
-                x04CycleU(obj, (s16 *)(data + 14));
+                {
+                    s16 *uv = (s16 *)(data + 14);
+                    s16 a, b, c, d;
+
+                    a = uv[0] & 255;
+                    uv[0] &= 0xFF00;
+                    b = uv[4] & 255;
+                    uv[4] &= 0xFF00;
+                    c = uv[8] & 255;
+                    uv[8] &= 0xFF00;
+                    d = uv[12] & 255;
+                    uv[12] &= 0xFF00;
+                    if (obj->unk22 & 3) {
+                        a -= 48;
+                        b -= 48;
+                        c -= 48;
+                        d -= 48;
+                    } else {
+                        a += 144;
+                        b += 144;
+                        c += 144;
+                        d += 144;
+                    }
+                    uv[0] |= a;
+                    uv[4] |= b;
+                    uv[8] |= c;
+                    uv[12] |= d;
+                }
                 data += 40;
             } while (--count);
             data += 4;
             count = *(u16 *)data;
             data += 4;
             do {
-                x04CycleU(obj, (s16 *)(data + 26));
+                {
+                    s16 *uv = (s16 *)(data + 26);
+                    s16 a, b, c, d;
+
+                    a = uv[0] & 255;
+                    uv[0] &= 0xFF00;
+                    b = uv[4] & 255;
+                    uv[4] &= 0xFF00;
+                    c = uv[8] & 255;
+                    uv[8] &= 0xFF00;
+                    d = uv[12] & 255;
+                    uv[12] &= 0xFF00;
+                    if (obj->unk22 & 3) {
+                        a -= 48;
+                        b -= 48;
+                        c -= 48;
+                        d -= 48;
+                    } else {
+                        a += 144;
+                        b += 144;
+                        c += 144;
+                        d += 144;
+                    }
+                    uv[0] |= a;
+                    uv[4] |= b;
+                    uv[8] |= c;
+                    uv[12] |= d;
+                }
                 data += 52;
             } while (--count);
         }
@@ -1259,64 +1544,71 @@ void func_80118998(Obj *obj) {
         count = *(u16 *)data;
         data += 4;
         do {
-            x04RestoreU(obj, (s16 *)(data + 14), 1);
+            {
+                s16 *uv = (s16 *)(data + 14);
+                s16 a, b, c, d;
+
+                a = uv[0] & 255;
+                uv[0] &= 0xFF00;
+                b = uv[4] & 255;
+                uv[4] &= 0xFF00;
+                c = uv[8] & 255;
+                uv[8] &= 0xFF00;
+                d = uv[12] & 255;
+                uv[12] &= 0xFF00;
+                a += (obj->unk22 & 3) * 48;
+                b += (obj->unk22 & 3) * 48;
+                c += (obj->unk22 & 3) * 48;
+                d += (obj->unk22 & 3) * 48;
+                uv[0] |= a;
+                uv[4] |= b;
+                uv[8] |= c;
+                uv[12] |= d;
+            }
             data += 40;
         } while (--count);
         data += 4;
         count = *(u16 *)data;
         data += 4;
         do {
-            x04CycleU(obj, (s16 *)(data + 26));
+            {
+                s16 *uv = (s16 *)(data + 26);
+                s16 a, b, c, d;
+
+                a = uv[0] & 255;
+                uv[0] &= 0xFF00;
+                b = uv[4] & 255;
+                uv[4] &= 0xFF00;
+                c = uv[8] & 255;
+                uv[8] &= 0xFF00;
+                d = uv[12] & 255;
+                uv[12] &= 0xFF00;
+                if (obj->unk22 & 3) {
+                    a -= 48;
+                    b -= 48;
+                    c -= 48;
+                    d -= 48;
+                } else {
+                    a += 144;
+                    b += 144;
+                    c += 144;
+                    d += 144;
+                }
+                uv[0] |= a;
+                uv[4] |= b;
+                uv[8] |= c;
+                uv[12] |= d;
+            }
             data += 52;
         } while (--count);
         break;
     }
 }
 
-/* Advance the polygon's horizontal texture coordinates. */
-static inline void x04CyclePolygonU(Obj *obj, s16 *uv, s32 quad) {
-    s16 a, b, c, d;
-    /* Keep the two inner coordinates separate from the packed loads. */
-    register s16 u1 asm("t0");
-    register s16 u2 asm("t1");
-
-    a = uv[0] & 255;
-    uv[0] &= 0xFF00;
-    b = uv[4] & 255;
-    uv[4] &= 0xFF00;
-    c = uv[8] & 255;
-    uv[8] &= 0xFF00;
-    if (quad) {
-        d = uv[12] & 255;
-        uv[12] &= 0xFF00;
-    }
-    if (obj->unk22 & 3) {
-        a -= 48;
-        b -= 48;
-        c -= 48;
-        if (quad) {
-            d -= 48;
-        }
-    } else {
-        a += 144;
-        b += 144;
-        c += 144;
-        if (quad) {
-            d += 144;
-        }
-    }
-    u1 = b;
-    u2 = c;
-    uv[0] |= a;
-    uv[4] |= u1;
-    uv[8] |= u2;
-    if (quad) {
-        uv[12] |= d;
-    }
-}
-
 /* Scroll the four polygon groups every five updates, then restore their U coordinates. */
 void func_80118D54(Obj *obj) {
+    /* Share three U coordinates across the triangle and quad loops. */
+    s16 u0, u1, u2;
     u8 *data;
     s16 count;
 
@@ -1335,7 +1627,29 @@ void func_80118D54(Obj *obj) {
             data += 4;
             if (count) {
                 do {
-                    x04CyclePolygonU(obj, (s16 *)(data + 14), 0);
+                    {
+                        s16 *uv = (s16 *)(data + 14);
+                        s16 b, c;
+
+                        u0 = uv[0] & 255;
+                        uv[0] &= 0xFF00;
+                        b = uv[4] & 255;
+                        uv[4] &= 0xFF00;
+                        c = uv[8] & 255;
+                        uv[8] &= 0xFF00;
+                        if (obj->unk22 & 3) {
+                            u0 -= 48;
+                            u1 = b - 48;
+                            u2 = c - 48;
+                        } else {
+                            u0 += 144;
+                            u1 = b + 144;
+                            u2 = c + 144;
+                        }
+                        uv[0] |= u0;
+                        uv[4] |= u1;
+                        uv[8] |= u2;
+                    }
                     data += 32;
                 } while (--count);
             }
@@ -1343,7 +1657,34 @@ void func_80118D54(Obj *obj) {
             data += 4;
             if (count) {
                 do {
-                    x04CyclePolygonU(obj, (s16 *)(data + 14), 1);
+                    {
+                        s16 *uv = (s16 *)(data + 14);
+                        s16 b, c, d;
+
+                        u0 = uv[0] & 255;
+                        uv[0] &= 0xFF00;
+                        b = uv[4] & 255;
+                        uv[4] &= 0xFF00;
+                        c = uv[8] & 255;
+                        uv[8] &= 0xFF00;
+                        d = uv[12] & 255;
+                        uv[12] &= 0xFF00;
+                        if (obj->unk22 & 3) {
+                            u0 -= 48;
+                            u1 = b - 48;
+                            u2 = c - 48;
+                            d -= 48;
+                        } else {
+                            u0 += 144;
+                            u1 = b + 144;
+                            u2 = c + 144;
+                            d += 144;
+                        }
+                        uv[0] |= u0;
+                        uv[4] |= u1;
+                        uv[8] |= u2;
+                        uv[12] |= d;
+                    }
                     data += 40;
                 } while (--count);
             }
@@ -1351,7 +1692,29 @@ void func_80118D54(Obj *obj) {
             data += 4;
             if (count) {
                 do {
-                    x04CyclePolygonU(obj, (s16 *)(data + 22), 0);
+                    {
+                        s16 *uv = (s16 *)(data + 22);
+                        s16 b, c;
+
+                        u0 = uv[0] & 255;
+                        uv[0] &= 0xFF00;
+                        b = uv[4] & 255;
+                        uv[4] &= 0xFF00;
+                        c = uv[8] & 255;
+                        uv[8] &= 0xFF00;
+                        if (obj->unk22 & 3) {
+                            u0 -= 48;
+                            u1 = b - 48;
+                            u2 = c - 48;
+                        } else {
+                            u0 += 144;
+                            u1 = b + 144;
+                            u2 = c + 144;
+                        }
+                        uv[0] |= u0;
+                        uv[4] |= u1;
+                        uv[8] |= u2;
+                    }
                     data += 40;
                 } while (--count);
             }
@@ -1359,7 +1722,34 @@ void func_80118D54(Obj *obj) {
             data += 4;
             if (count) {
                 do {
-                    x04CyclePolygonU(obj, (s16 *)(data + 26), 1);
+                    {
+                        s16 *uv = (s16 *)(data + 26);
+                        s16 b, c, d;
+
+                        u0 = uv[0] & 255;
+                        uv[0] &= 0xFF00;
+                        b = uv[4] & 255;
+                        uv[4] &= 0xFF00;
+                        c = uv[8] & 255;
+                        uv[8] &= 0xFF00;
+                        d = uv[12] & 255;
+                        uv[12] &= 0xFF00;
+                        if (obj->unk22 & 3) {
+                            u0 -= 48;
+                            u1 = b - 48;
+                            u2 = c - 48;
+                            d -= 48;
+                        } else {
+                            u0 += 144;
+                            u1 = b + 144;
+                            u2 = c + 144;
+                            d += 144;
+                        }
+                        uv[0] |= u0;
+                        uv[4] |= u1;
+                        uv[8] |= u2;
+                        uv[12] |= d;
+                    }
                     data += 52;
                 } while (--count);
             }
@@ -1371,7 +1761,23 @@ void func_80118D54(Obj *obj) {
         data += 4;
         if (count) {
             do {
-                x04RestoreU(obj, (s16 *)(data + 14), 0);
+                {
+                    s16 *uv = (s16 *)(data + 14);
+                    s16 a, b, c;
+
+                    a = uv[0] & 255;
+                    uv[0] &= 0xFF00;
+                    b = uv[4] & 255;
+                    uv[4] &= 0xFF00;
+                    c = uv[8] & 255;
+                    uv[8] &= 0xFF00;
+                    a += (obj->unk22 & 3) * 48;
+                    b += (obj->unk22 & 3) * 48;
+                    c += (obj->unk22 & 3) * 48;
+                    uv[0] |= a;
+                    uv[4] |= b;
+                    uv[8] |= c;
+                }
                 data += 32;
             } while (--count);
         }
@@ -1379,7 +1785,27 @@ void func_80118D54(Obj *obj) {
         data += 4;
         if (count) {
             do {
-                x04RestoreU(obj, (s16 *)(data + 14), 1);
+                {
+                    s16 *uv = (s16 *)(data + 14);
+                    s16 a, b, c, d;
+
+                    a = uv[0] & 255;
+                    uv[0] &= 0xFF00;
+                    b = uv[4] & 255;
+                    uv[4] &= 0xFF00;
+                    c = uv[8] & 255;
+                    uv[8] &= 0xFF00;
+                    d = uv[12] & 255;
+                    uv[12] &= 0xFF00;
+                    a += (obj->unk22 & 3) * 48;
+                    b += (obj->unk22 & 3) * 48;
+                    c += (obj->unk22 & 3) * 48;
+                    d += (obj->unk22 & 3) * 48;
+                    uv[0] |= a;
+                    uv[4] |= b;
+                    uv[8] |= c;
+                    uv[12] |= d;
+                }
                 data += 40;
             } while (--count);
         }
@@ -1387,7 +1813,23 @@ void func_80118D54(Obj *obj) {
         data += 4;
         if (count) {
             do {
-                x04RestoreU(obj, (s16 *)(data + 22), 0);
+                {
+                    s16 *uv = (s16 *)(data + 22);
+                    s16 a, b, c;
+
+                    a = uv[0] & 255;
+                    uv[0] &= 0xFF00;
+                    b = uv[4] & 255;
+                    uv[4] &= 0xFF00;
+                    c = uv[8] & 255;
+                    uv[8] &= 0xFF00;
+                    a += (obj->unk22 & 3) * 48;
+                    b += (obj->unk22 & 3) * 48;
+                    c += (obj->unk22 & 3) * 48;
+                    uv[0] |= a;
+                    uv[4] |= b;
+                    uv[8] |= c;
+                }
                 data += 40;
             } while (--count);
         }
@@ -1395,7 +1837,27 @@ void func_80118D54(Obj *obj) {
         data += 4;
         if (count) {
             do {
-                x04RestoreU(obj, (s16 *)(data + 26), 1);
+                {
+                    s16 *uv = (s16 *)(data + 26);
+                    s16 a, b, c, d;
+
+                    a = uv[0] & 255;
+                    uv[0] &= 0xFF00;
+                    b = uv[4] & 255;
+                    uv[4] &= 0xFF00;
+                    c = uv[8] & 255;
+                    uv[8] &= 0xFF00;
+                    d = uv[12] & 255;
+                    uv[12] &= 0xFF00;
+                    a += (obj->unk22 & 3) * 48;
+                    b += (obj->unk22 & 3) * 48;
+                    c += (obj->unk22 & 3) * 48;
+                    d += (obj->unk22 & 3) * 48;
+                    uv[0] |= a;
+                    uv[4] |= b;
+                    uv[8] |= c;
+                    uv[12] |= d;
+                }
                 data += 52;
             } while (--count);
         }
