@@ -1297,7 +1297,156 @@ void func_800E9FA8(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EA1F0);
+typedef struct {
+    s16 left, top, right, bottom;
+} ContactRect;
+
+extern ContactRect *D_800FDC9C[];
+
+/* Update player movement and select the first contact rectangle containing the player. */
+void func_800EA1F0(Obj *obj) {
+    s32 area = 0;
+    ContactRect *base, *rect;
+    s16 i;
+    s16 x, *y;
+    u16 delta;
+    s16 size;
+
+    obj->unkE2 = 0;
+    switch (obj->unk5) {
+    case 0:
+        D_8009C618 = 1;
+        func_800E9794(obj);
+        if (D_8009BCA2) {
+            u8 step = obj->unk6;
+
+            obj->unkAC = 0;
+            switch (step) {
+            case 0:
+                obj->unk6 = step + 1;
+                /* fall through */
+            case 1:
+                if (D_8009C377) {
+                    func_800E8FC4(obj);
+                } else {
+                    func_800E91CC(obj);
+                    func_80022A50(obj);
+                }
+                if (!(obj->unk2E & 8)) {
+                    obj->unk5 = 1;
+                    obj->unk6 = 0;
+                }
+                break;
+            }
+            if (obj->unkAC >= 2) {
+                obj->unkAC = 0;
+                obj->unk5 = 2;
+                obj->unk6 = 0;
+            } else if (D_1F8001FC & D_1F8003C4) {
+                obj->unkAC = 1;
+                obj->unk2E |= 8;
+            }
+        }
+        break;
+    case 1:
+        D_8009C618 = 1;
+        func_800E9794(obj);
+        func_800E9880(obj);
+        break;
+    case 2:
+        switch (obj->unk6) {
+        case 0:
+            obj->unk2E |= 8;
+            func_800E91CC(obj);
+            obj->unk6++;
+            break;
+        case 1:
+            if (D_8009C377) {
+                func_800E8FC4(obj);
+            } else {
+                func_800E91CC(obj);
+                func_80022A50(obj);
+            }
+            break;
+        }
+        break;
+    case 0x30:
+        func_800E99E4(obj);
+        break;
+    case 99:
+        obj->unkAC = 0;
+        switch (obj->unk6) {
+        case 0:
+            *(u16 *)(D_8009B698 + 0x2C) = obj->unk2E |= 8;
+            func_800E91CC(obj);
+            obj->unk6++;
+            /* fall through */
+        case 1:
+            if (D_8009C377) {
+                func_800E8FC4(obj);
+            } else {
+                func_800E91CC(obj);
+            }
+            break;
+        }
+        if (!D_8009BCDD) {
+            obj->unk4 = 1;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            obj->unk7 = 0;
+            D_8009BCA2 = 1;
+        }
+        break;
+    }
+    func_800ED440(obj, obj->unk40->h.i, obj->y.h.i);
+    if (obj->unk68) {
+        switch (D_8009BCC8) {
+        case 5:
+            area = 0;
+            break;
+        case 11:
+            area = 1;
+            break;
+        case 16:
+            area = 2;
+            break;
+        case 17:
+            area = 3;
+            break;
+        case 19:
+            area = 4;
+            break;
+        }
+        rect = D_800FDC9C[area];
+        i = 0;
+        if (rect->left == 255) {
+            return;
+        }
+        y = &D_800A53AE;
+        base = rect;
+        x = D_800A53D8[1];
+        /* A goto loop keeps the small frame. Unsigned deltas reject points below each minimum. */
+    check:
+        delta = x - rect->left;
+        size = rect->right - rect->left;
+        if (delta <= size) {
+            delta = *y - rect->top;
+            size = rect->bottom - rect->top;
+            if (delta <= size) {
+                goto found;
+            }
+        }
+        rect = &base[++i];
+        if (rect->left == 255) {
+            return;
+        }
+        goto check;
+    found:
+        obj->unk6B = i + 1;
+    } else {
+        obj->unk6B = 0;
+    }
+}
 
 void func_800227A4(Obj *obj, s32 angle, s32 speed);
 
@@ -1398,7 +1547,6 @@ void func_800EA610(Obj *obj) {
    call instead of an inline copy. */
 void *memcpy(void *, const void *, s32);
 void func_800288C4(void);
-void func_800EA1F0(Obj *obj);
 extern u16 D_1F8001FE;
 extern u8 D_8009EB58[];
 
@@ -1460,6 +1608,7 @@ void func_800EA898(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EAA5C);
 
+/* NONMATCHING notes: handwritten GTE projection and packet emission require direct coprocessor operations. */
 INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2", func_800EB490);
 
 extern u16 D_800FDCB8[][6];

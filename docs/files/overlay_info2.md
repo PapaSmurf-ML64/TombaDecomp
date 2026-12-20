@@ -67,6 +67,7 @@ func_800FCE30, func_800FCE60, func_800FDB1C, func_800FDB28.
 
 | Matched function | Behavior |
 |---|---|
+| `func_800EA1F0` | Update movement and animation. When contact is active, store the one-based index of the first area rectangle containing the player. |
 | `func_800E9880` | Move in the controller direction and consume contact or button input. Proposed name: `info2_PadMove`. |
 | `func_800ED05C` | Push an object out of an eight-pixel cell along the selected axis. Proposed name: `info2_PushOutOfCell`. |
 | `func_800ED18C` | Resolve a slope or edge within an eight-pixel cell. Type 9 pushes the object out and retries at the adjusted coordinates. |
@@ -135,6 +136,7 @@ Step 2 puts the player in state 4 and uses two 30-update waits. It increments
 returns the player to state 1 and clears the task's step and sub-state.
 
 ## Not matched
+- `func_800EB490` uses handwritten GTE operations for projection and packet emission. It remains in assembly.
 - `func_800F2F80` remains in assembly. The compiler merges the last two helper calls.
 - `func_800F9670` remains in assembly. Three words differ around allocation, the slot increment and the first actor field.
 - The current split config marks `func_800EA86C` as an internal label
@@ -155,10 +157,6 @@ returns the player to state 1 and clears the task's step and sub-state.
     `func_800EA7A8`: the map texture layer copy.
   - `func_800ED18C` and info `func_800EBAA8`: only register allocation
     differs.
-  - `func_800EA1F0` is close to info3 `func_800E9990`. A `while` rectangle
-    search gives a 0x30 frame instead of 0x20. A `goto` loop with the
-    player x and the y pointer loaded before it fixes the frame, but 27
-    words of loop scheduling and registers still differ.
   - `func_800EAA5C` is the same as info3 `func_800EA094`, which is
     handwritten GTE code.
 
