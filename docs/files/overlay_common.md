@@ -119,6 +119,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EEF64` | Copy the shared animation table to the stack and select the entry indexed by the status block. |
 | `func_800EF6D4` | Apply vertical acceleration until contact or the transition speed is reached. |
 | `func_800EF7B0` | Probably: if flag 0x69 set nudge y down 2 px, then call func_800431CC(o, 0, 0). |
+| `func_800F1C00` | Choose the wind animation, drift, and steer while updating the movement timer. |
 | `func_800F1D3C` | Probably: flag HUD byte 8, stop vertical motion, 10-frame heading state, sub-state 3. |
 | `func_800F2940` | Probably: play sound 0x1C, reset; if flag 0xBE&0x20, play sound 0x3E and spawn two effects at the object. |
 | `func_800F29FC` | Probably: init a 10-frame state (heading by facing) and enter sub-state 3. |
@@ -136,6 +137,7 @@ From the source comments; not yet described in the sections above.
 | `func_800FA6D0` | Probably: set HUD animation 0x31; animation frame from 0x84 when 0xB4 > 0x28, else 15. |
 | `func_800FB464` | Probably: when the counter 0x98 changes, mirror it to the HUD/game state; at <= 0 trigger game over. Proposed name: `common_SyncHealthOrGameOver`. |
 | `func_800FB4EC` | Set the height limit and clamp Y or return 2 when the object passes the margin. |
+| `func_800FDABC` | Start a transition and clear two flags after 180 frames. |
 | `func_800FDBEC` | Probably: (re)activate the object in a 10-frame heading state, state 1/2/3/0. |
 | `func_800FDC58` | Probably: apply wind drift, update 0x1 from frame parity unless HUD busy, then apply velocity. |
 | `func_800FE3D4` | Count two flags unless the current area or mode suppresses them. |
@@ -158,6 +160,7 @@ From the source comments; not yet described in the sections above.
 | `func_801068E0` | Probably: enter state 0x10/2; when flags 0xA6 bits 1-2 set, also stop all motion. |
 | `func_801082B0` | Probably: play sound 0x1C, start animation D_80010F94, set z from 0xF6, sub-state 3. |
 | `func_80108330` | Probably: reset object for a new state (0xF = -8, 0x8C from index table, state 1/0/0). |
+| `func_80108B3C` | Apply horizontal motion while a direction is held and reset on release. |
 | `func_8010A1E4` | Reset movement and accelerate upward until the object crosses the height threshold. |
 | `func_8010A314` | Probably: reset HUD/object state, start animation D_800108A8, next sub-state. |
 | `func_8010A708` | Probably: like func_8010A314 but invalidates the HUD animation id (0x2E = 0xFFFF), sub-state 4. |

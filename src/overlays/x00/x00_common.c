@@ -1215,7 +1215,37 @@ void func_800F198C(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F1A84);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F1C00);
+/* Select the wind animation, apply drift and steer. */
+void func_800F1C00(Obj *o) {
+    /* Keep the call argument in a0 while applying the two drift components. */
+    register Obj *actor asm("a0");
+    if (D_8009BCC8 == 3 && D_8009BCAC != 0) {
+        *(u16 *)(D_8009B698 + 0x2C) = 0x35;
+        if (*(u16 *)(D_8009B698 + 0x2E) != 0x35) {
+            *(u16 *)(D_8009B698 + 0x2C) = 0x35;
+            func_800EEF64(o);
+            func_80022A24(o, 0);
+            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+        }
+    } else {
+        o->unk24 = D_80010C48;
+        func_80022A24(o, 3);
+    }
+    func_80022A50(o);
+    actor = o;
+    do {
+        o->unk40->w += D_8009BCAC * 128;
+    } while (0);
+    o->y.w += D_8009BCAE * 128;
+    func_8011068C(actor);
+    o->unk40->w += o->unk7C * 256;
+    if (--o->unk20 <= 0) {
+        o->unk20 = 0;
+        func_8011070C(o);
+        func_80022924(o);
+    }
+    func_800EDA30(o);
+}
 
 /* Probably: flag HUD byte 8, stop vertical motion, 10-frame heading state, sub-state 3. */
 void func_800F1D3C(Obj *o) {
@@ -1812,7 +1842,38 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FCEDC);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FD49C);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FDABC);
+/* Start a transition and wait 180 frames before clearing the player flags. */
+void func_800FDABC(Obj *o) {
+    switch (o->unk6) {
+    case 0:
+        if (o->unk9E && (o->unk9E == 4 || o->unk9E == 7)) {
+            D_8009E454->unk0 = 1;
+        }
+        if (D_8009BCA0.unk0 != 1) {
+            D_8009BCAA = 1;
+            D_8009BCA0.unk0 = 1;
+            func_80020C00(0);
+            func_80020DDC(3);
+        }
+        o->unk20 = 180;
+        o->unkF = -8;
+        o->unk1 = 1;
+        o->unk6++;
+        break;
+    case 1:
+        if (--o->unk20 == 0) {
+            D_8009C619 = 0;
+            D_8009C26E = 0;
+            if (D_8009BCC8 != 10 || D_8009BCCA != 0) {
+                D_8009BCA0.unk0 = 2;
+            }
+            o->unk6++;
+        }
+        break;
+    case 2:
+        break;
+    }
+}
 
 /* Probably: (re)activate the object in a 10-frame heading state, state 1/2/3/0. */
 void func_800FDBEC(Obj *o) {
@@ -2400,7 +2461,48 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80108388);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801087E4);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80108B3C);
+void func_8010E750(Obj *);
+
+/* Update horizontal motion while a direction is held and reset on release. */
+void func_80108B3C(Obj *o) {
+    volatile u16 *pad = D_8009C9D8;
+    if (*pad & 0xA0) {
+        if ((*(u16 *)&D_1F8001F8 & 15) == 0) {
+            func_80020058(36, 36);
+        }
+        switch (o->unk6) {
+        case 0:
+            o->unkB2 = (o->unk2E & 1) ? -512 : 512;
+            o->unk80 = 0;
+            o->unk82 = 0;
+            o->unk7C = 0;
+            o->unk7E = 0;
+            func_800EDEBC(o, 32);
+            o->padC3 = 1;
+            o->unk6++;
+            /* fall through */
+        case 1:
+            func_80022A50(o);
+            func_800EDD9C(o);
+            func_8010E750(o);
+            func_800EDD2C(o);
+            func_800EDBEC(o);
+            if (!o->unkA6) {
+                o->padC3 = 0;
+                o->unk5 = 1;
+                o->unk6 = 0;
+            }
+            break;
+        }
+    } else {
+        u8 rotation = D_80114638[o->unkB0];
+        o->padC3 = 0;
+        o->unkB2 = 0;
+        o->unk5 = 0;
+        o->unk6 = 0;
+        o->unk8C = rotation;
+    }
+}
 
 /* Probably: state handler; on entry resets motion fields and sets anim 0x1E, then animates. */
 void func_80108C70(Obj *o) {
