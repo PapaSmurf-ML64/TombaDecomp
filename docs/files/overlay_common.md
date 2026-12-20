@@ -234,6 +234,7 @@ From the source comments; not yet described in the sections above.
 | `func_8010B2C0` | Probably: start animation D_80010F0C, flag HUD, play sound 0x1E, set HUD x speed from D_8009E454 0x6E by facing. |
 | `func_8010BB00` | Maintain the offset from the contact object or step away when contact ends. |
 | `func_8010BC24` | Stop horizontal and vertical movement and step sixteen pixels according to input or facing. |
+| `func_8010BD68` | Attach to the target and handle vertical movement, side changes and release. |
 | `func_8010C0F8` | Set the direction and angle from held buttons and select an idle frame after ten ticks. |
 | `func_8010C300` | Set two angles from the low four bits of the frame index. |
 | `func_8010C398` | Select eight-way movement and idle frames from directional input. |

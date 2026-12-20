@@ -4821,7 +4821,105 @@ void func_8010BC24(Obj *o) {
     o->unk6 = 0;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010BD68);
+extern u8 D_800112A8[];
+
+/* Attach to the target and handle climbing, changing sides and release. */
+void func_8010BD68(Obj *o) {
+    Obj *target;
+    u8 *h;
+    /* Keep the initial target in v1 until its width has been read. */
+    register Obj *first asm("v1");
+    volatile u16 *pad;
+
+    D_8009B698[7] = o->unk2E;
+    switch (o->unk6) {
+    case 0:
+        h = D_8009B698;
+        first = D_8009E454;
+        *(s16 *)&o->unkB6 = -0x420;
+        *(u16 *)(h + 14) = 0;
+        *(u16 *)(h + 2) = 16;
+        o->unkB2 = first->unk6E;
+        o->padA8[1] = 1;
+        o->unk2E &= 1;
+        D_8009B698[8] = 0;
+        D_8009B698[9] = 0;
+        target = D_8009E454;
+        *(u16 *)(D_8009B698 + 12) = 0;
+        *(u16 *)(D_8009B698 + 46) = 0xFFFF;
+        *(u16 *)(D_8009B698 + 40) = 0xFFFF;
+        *(u16 *)(D_8009B698 + 42) = 0xFFFF;
+        o->unk80 = target->unk40->h.i - o->unk40->h.i;
+        o->unk82 = target->y.h.i - o->y.h.i;
+        o->unkB0 = 0;
+        o->unk84 = 0;
+        o->unk88 = 0;
+        o->unk8C = 0;
+        o->unk7C = o->unkB8;
+        o->unk40->h.i = target->unk40->h.i + o->unkB8;
+        o->y.h.i = target->y.h.i + o->unkBA + 8;
+        o->unk24 = D_800112A8;
+        func_80022A24(o, 0);
+        o->unk20 = 10;
+        o->unk6++;
+        /* fall through */
+    case 1:
+        func_8010BB00(o);
+        if (!--o->unk20)
+            o->unk6 = 2;
+        break;
+    case 2:
+        if (D_8009E454->unk2 != 53) {
+            pad = D_8009C9D8;
+            if (*pad & 16) {
+                func_800EDEBC(o, 38);
+                func_80022A50(o);
+                if (o->unk9E != 12)
+                    o->y.w -= 0x18000;
+            } else if (*pad & 64) {
+                func_800EDEBC(o, 39);
+                func_80022A50(o);
+                o->y.w += 0x28000;
+            }
+        } else {
+            func_800EDEBC(o, 39);
+            func_80022A50(o);
+            o->y.w += 0x28000;
+        }
+        if (*(u16 *)o->unk24 == 218)
+            o->unkF = 1;
+        else
+            o->unkF = -8;
+        func_8010BB00(o);
+        if (*(s32 *)&D_8009BCC8 != 0x30000) {
+            s32 pressed;
+            pressed = (o->unk2E & 1) ? (D_1F8001FC & 128) : (D_1F8001FC & 32);
+            if (pressed) {
+                func_80020058(30, 8);
+                *(u16 *)(D_8009B698 + 46) = 255;
+                func_800EDEBC(o, 56);
+                o->unk6 = 3;
+            }
+        }
+        break;
+    case 3:
+        if (func_80022A50(o)) {
+            o->unk40->h.i += (o->unk2E & 1) ? -12 : 12;
+            o->unk2E ^= 1;
+            o->unk24 = D_800112A8;
+            func_80022A24(o, 0);
+            o->unk20 = 10;
+            o->unk6 = 1;
+        }
+        break;
+    default:
+        return;
+    }
+    if (D_1F8001FC & D_1F8003C6) {
+        D_8009C618 = 0;
+        func_8010BC24(o);
+    }
+}
 
 /* Select a direction and angle from held buttons, then return to idle after ten ticks. */
 void func_8010C0F8(Obj *o) {
