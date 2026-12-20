@@ -1034,6 +1034,7 @@ void func_8001D668(u16 a, u16 b, u16 c)
     func_80020058(10, 10);
 }
 
+/* NONMATCHING notes: GCC merges menu transitions differently, leaving 278/473 words different. */
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001D6C0);
 
 extern u8 *D_8007716C[];
@@ -1183,6 +1184,7 @@ u8 func_8001E31C(s32 i, s32 arg) {
 /* Lookup byte table D_8009C10C[i]. */
 u8 func_8001E3D8(s32 i) { return D_8009C10C[i]; }
 
+/* NONMATCHING notes: 10/405 words differ in loop setup and the second player Z read. */
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001E3EC);
 
 typedef struct { u32 addr : 24; u32 len : 8; } SpriteLoadTag;
@@ -1240,7 +1242,76 @@ s16 func_8001EA40(s32 item) {
     return slot;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001ECD8);
+extern SVec2 D_80077720[];
+
+/* Create one object per decimal digit, starting with the units digit. */
+void func_8001ECD8(s32 i, s32 mode) {
+    s32 digits[8];
+    s32 value, count, j, n;
+    Obj *obj;
+
+    if (!mode) {
+        value = D_80077520[D_80077540[i]];
+    } else {
+        value = D_80077520[D_80077608[i]];
+    }
+    if (!value) {
+        return;
+    }
+    n = value;
+    digits[0] = n % 10;
+    n /= 10;
+    digits[1] = n % 10;
+    n /= 10;
+    digits[2] = n % 10;
+    n /= 10;
+    digits[3] = n % 10;
+    n /= 10;
+    digits[4] = n % 10;
+    n /= 10;
+    digits[5] = n % 10;
+    n /= 10;
+    digits[6] = n % 10;
+    n /= 10;
+    digits[7] = n % 10;
+
+    if (value < 10) {
+        count = 1;
+    } else if (value < 100) {
+        count = 2;
+    } else if (value < 1000) {
+        count = 3;
+    } else if (value < 10000) {
+        count = 4;
+    } else if (value < 100000) {
+        count = 5;
+    } else if (value < 1000000) {
+        count = 6;
+    } else if (value < 10000000) {
+        count = 7;
+    } else {
+        count = 8;
+    }
+    for (j = 0; j < count; j++) {
+        obj = func_800183E4();
+        if (obj) {
+            obj->unk0 = 1;
+            obj->unk2 = 0x22;
+            obj->unk3 = mode;
+            obj->unkC = digits[j];
+            obj->unkD = 1;
+            obj->unk8 = 0x7D16;
+            obj->unk2E = 1;
+            obj->unkF = 0;
+            obj->x.w = (count * 8 + 160 - j * 16) << 16;
+            obj->y.w = 144 << 16;
+            obj->z.w = 0;
+            obj->unk1C |= 0x80;
+            obj->unkB4 = D_80077720[mode].x;
+            obj->unkB6 = D_80077720[mode].y;
+        }
+    }
+}
 
 typedef struct {
     u8 *input[2];
