@@ -892,7 +892,7 @@ void func_800365DC(u8 *obj) {
     }
 }
 
-/* NONMATCHING notes: GCC still folds the doubled angle margin after a separate assignment or an explicit shift, 1/233 words differ. */
+/* NONMATCHING notes: The second CSE pass folds the doubled margin. A conditional halfword assignment retains the shift but adds an extension. Best 1/233 words differ. */
 INCLUDE_ASM("asm/nonmatchings/main_8003473C", func_80036618);
 
 /* Check whether the player is within both coordinate bounds of the object. */
