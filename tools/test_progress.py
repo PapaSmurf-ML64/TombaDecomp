@@ -4,12 +4,29 @@ import unittest
 from pathlib import Path
 
 if __package__:
-    from .update_readme import count
+    from .update_readme import count, psyq_progress
 else:
-    from update_readme import count
+    from update_readme import count, psyq_progress
 
 
 class ProgressTest(unittest.TestCase):
+    def test_library_objects(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'scus_942.36.yaml').write_text("""
+      - [0x20, c, main]
+      - [0x30, c, psyq/lib/test]
+      - [0x48, asm, gap]
+      - [0x50, asm, psyq/lib/pending]
+      - [0x70, data]
+""")
+            source = root / 'src/psyq/lib/test.c'
+            source.parent.mkdir(parents=True)
+            source.write_text('void test(void) {} /* INCLUDE_ASM() */')
+            self.assertEqual(psyq_progress(root), (1, 2, 24, 56))
+            source.write_text('void test(void) {}\nINCLUDE_ASM("folder", other);')
+            self.assertEqual(psyq_progress(root), (0, 2, 0, 56))
+
     def test_stale_files_and_declarations(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

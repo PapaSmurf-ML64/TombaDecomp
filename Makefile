@@ -15,7 +15,7 @@ MASPSX   := python3 tools/maspsx/maspsx.py --aspsx-version=2.56 --expand-div
 
 # asm/nonmatchings/ is pulled in by INCLUDE_ASM, so it is not assembled directly.
 S_FILES  := $(shell find -L asm -name '*.s' -not -path 'asm/nonmatchings/*' -not -path 'asm/overlays/*')
-C_FILES  := $(wildcard src/*.c)
+C_FILES  := $(wildcard src/*.c src/psyq/*/*.c)
 O_FILES  := $(patsubst %.s,$(BUILD)/%.o,$(S_FILES)) $(patsubst %.c,$(BUILD)/%.o,$(C_FILES))
 
 all: $(BUILD)/SCUS_942.36

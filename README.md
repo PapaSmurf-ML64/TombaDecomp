@@ -13,7 +13,11 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 | **Main executable** | `█████████████████░░░` 85.02% | 240,228 / 282,564 | 703 / 737 |
 | **Overlays** | `███████████████████░` 97.01% | 1,268,440 / 1,307,592 | 2,298 / 2,323 |
 
-Progress measures matched game-code bytes. PsyQ 3.7 library code (~112 KB from 0x8005B38C) is excluded, and shared area-overlay code counts once.
+Game progress counts shared area-overlay code once. Library progress is separate.
+
+| Retail library | C coverage | Bytes in complete C objects | Objects matched |
+|---|---|---:|---:|
+| [PsyQ 3.7](docs/files/psyq.md) | `░░░░░░░░░░░░░░░░░░░░` 0.33% | 328 / 100,616 | 9 / 232 |
 
 All 25 configured overlay images rebuild byte-identically.
 

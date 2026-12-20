@@ -2,6 +2,8 @@
 
 How to turn an `INCLUDE_ASM` function into matching C, from picking it to the report. Toolchain: GCC 2.7.2 `cc1 -O2 -G0`, maspsx `--aspsx-version=2.56`, PsyQ 3.7 libraries. Rules for what may be committed: [RULES.md](RULES.md).
 
+For clean-room matches of identified retail PsyQ objects, also read [PsyQ matching](files/psyq.md). Use the same gate and report library progress separately.
+
 ## 1. What a match is, and the gate
 
 A function is matched when all of these hold, run by you on the current tree:

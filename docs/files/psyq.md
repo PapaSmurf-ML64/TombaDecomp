@@ -1,0 +1,28 @@
+# Retail PsyQ routines
+
+Use the retail executable and local signature identifications to write original C. Keep SDK files, signature contents and disassembly out of the repository. An identified object earns no C credit until the replacement passes the [matching gate](../MATCHING.md).
+
+Lock one complete library object under `src/psyq/<library>/<object>.c`. Preserve the existing symbol names. The coordinator owns segment changes and resplitting. Keep unsupported hardware operations and system calls in the original split. Never synthesize assembly instructions in C.
+
+## Counting and verification
+
+The US split identifies 232 objects covering 100,616 bytes, including a graphics object embedded among game functions. The separate README table counts complete C objects and their segment lengths, including padding. The 15 anonymous ranges in the main library area are outside this denominator. A repeated or cross-version signature alone does not establish object identity.
+
+1. Run `python3 tools/cctest.py src/psyq/<library>/<object>.c <symbol>` for each function, preserving the retail spelling even for names such as `GsSetOrign`.
+2. The coordinator adds each fully matched object to `PSYQ_C` in `tools/gen_segments.py` and regenerates the main configuration with `python3 tools/gen_segments.py`. This step uses a local PsyQ 3.7 signature set at `tools/ext/sigs/370`. Check that only the intended segment types changed.
+3. Follow [the fresh split procedure](../INTEGRATION.md), repeat the function comparisons, then run `tools/mk` and `python3 tools/update_readme.py`. Building the committed split does not require the signature database.
+
+The first nine replacements cover the graphics origin, string length, stream mask and ring setup, sequencer damper and reserved voices, the sound DMA callback, and noise and reverb voice selection. Types and parameter names are inferred from retail use.
+
+## Regional signatures
+
+Use `python3 tools/psyq_match.py EXE tools/ext/sigs --version 370 --coverage`. The scan examines aligned locations after the executable header. It reports signatures with one location separately from repeated signatures and counts overlapping byte ranges once. This is identification coverage only.
+
+| Executable | Single-location signatures | Repeated signatures | Distinct bytes |
+|---|---:|---:|---:|
+| US SCUS_942.36 | 237 | 23 | 100,616 |
+| Japan SLPS_011.44 | 242 | 24 | 101,820 |
+| European boot SCES_013.30 and SCES_013.31, each | 161 | 19 | 82,976 |
+| European MAIN0.EXE through MAIN8.EXE, each | 237 | 23 | 100,616 |
+
+The nine numbered European main executables have the same signature totals as the US executable. Each numbered file is byte-identical to the corresponding file on the other European disc. The boot programs are distinct.

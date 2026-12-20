@@ -24,13 +24,25 @@ GAME_BOUNDARIES = [
 ]
 
 
+# Keep this explicit so regeneration works with src/ moved aside for splat.
+PSYQ_C = {
+    'psyq/libc2/strlen',
+    'psyq/libcd/c_010',
+    'psyq/libcd/cdrom',
+    'psyq/libgs/gs_013',
+    'psyq/libsnd/vm_don',
+    'psyq/libsnd/vs_srv',
+    'psyq/libspu/s_dcb',
+    'psyq/libspu/s_snv',
+    'psyq/libspu/s_srv',
+}
+
+
 def lib_objects():
-    src = open(os.path.join(ROOT, 'tools', 'psyq_match.py')).read().replace('\nmain()\n', '\n')
-    ns = {}
-    exec(compile(src, 'psyq_match.py', 'exec'), ns)
-    body = ns['load'](os.path.join(ROOT, 'expected', 'SCUS_942.36'))
+    from psyq_match import load, scan
+    body = load(os.path.join(ROOT, 'expected', 'SCUS_942.36'))
     objs = []
-    for (lib, obj), (ms, o) in ns['scan'](body, os.path.join(ROOT, 'tools', 'ext', 'sigs', '370')).items():
+    for (lib, obj), (ms, o) in scan(body, os.path.join(ROOT, 'tools', 'ext', 'sigs', '370')).items():
         if len(ms) != 1:
             continue
         start = VRAM + ms[0]
@@ -55,7 +67,7 @@ def main():
         if b < lib_start:
             cuts[b] = ('c', f'main_{b:08X}')
     for s, e, n in libs:
-        cuts[s] = ('asm', n)
+        cuts[s] = ('c' if n in PSYQ_C else 'asm', n)
         if e not in cuts:
             cuts[e] = ('asm', None)
     lines = []

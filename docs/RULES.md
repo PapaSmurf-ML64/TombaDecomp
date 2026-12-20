@@ -9,7 +9,7 @@ Read these before your first commit. Anyone may *read* anything (the disc, splat
 | Game files: the disc image, `SCUS_942.36`, overlay binaries, `expected/`, extracted assets, screenshots | Tools read each person's own copy at build time. |
 | Retail bytes in any form: `asm/`, disassembly listings, hex dumps, objdump or `cctest.py` diff output | Describe the code in words. In reports, paste only status lines (`MATCH`, `35/68 words differ`, `build/SCUS_942.36: OK`). |
 | Raw decompiler output (Ghidra/m2c C pasted as is) | Rewrite it into readable C that matches. |
-| SDK and toolchain files: PsyQ libraries and headers, GCC/maspsx binaries (`tools/gcc/`, `tools/maspsx/`, `tools/ext/`) | Everyone installs them locally. Library code (from 0x8005B38C) is identified by signature, not decompiled. |
+| SDK and toolchain files: PsyQ libraries and headers, GCC/maspsx binaries (`tools/gcc/`, `tools/maspsx/`, `tools/ext/`) | Everyone installs them locally. Signatures may identify library objects. Independently written C derived from the retail executable may be matched under `src/psyq/` and tracked separately. Never copy SDK source, headers, objects or signature contents. |
 | Build output and local state: `build/`, `.venv/`, `.verify-*`, agent scratch files | — |
 | Leaked source | Don't use it for anything in this project. |
 

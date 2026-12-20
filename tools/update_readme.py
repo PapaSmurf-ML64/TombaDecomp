@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Update the status block in README.md with decompilation progress (same logic as progress.py)."""
 import datetime, glob, os, re
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 README = os.path.join(ROOT, 'README.md')
@@ -94,11 +95,33 @@ def progress_table(rows, heading, label):
     return lines
 
 
+def psyq_progress(root):
+    """Count complete identified objects, including their alignment padding."""
+    root = Path(root)
+    config = (root / 'scus_942.36.yaml').read_text()
+    segments = re.findall(r'^\s*- \[(0x[\da-fA-F]+), (\w+)(?:, ([^\]]+))?\]', config, re.M)
+    done = total = size = covered = 0
+    for (offset, kind, name), (end, _, _) in zip(segments, segments[1:]):
+        if not name.startswith('psyq/'):
+            continue
+        length = int(end, 16) - int(offset, 16)
+        total += 1
+        covered += length
+        if kind == 'c':
+            text = (root / 'src' / (name + '.c')).read_text()
+            text = re.sub(r'/\*.*?\*/|//[^\n]*', '', text, flags=re.S)
+            if not re.search(r'\bINCLUDE_ASM\s*\(', text) and '{' in text:
+                done += 1
+                size += length
+    return done, total, size, covered
+
+
 def block(rows, orows):
     main = totals(rows)
     overlays = totals(orows)
     overall = tuple(a + b for a, b in zip(main, overlays))
     matched, functions, done, total = overall
+    lib_done, lib_total, lib_size, lib_bytes = psyq_progress(ROOT)
     out = [
         BEGIN,
         f'![Code matched](https://img.shields.io/badge/code-{pct(done, total):.2f}%25-blue) '
@@ -116,8 +139,12 @@ def block(rows, orows):
         )
     out += [
         '',
-        'Progress measures matched game-code bytes. PsyQ 3.7 library code '
-        '(~112 KB from 0x8005B38C) is excluded, and shared area-overlay code counts once.',
+        'Game progress counts shared area-overlay code once. Library progress is separate.',
+        '',
+        '| Retail library | C coverage | Bytes in complete C objects | Objects matched |',
+        '|---|---|---:|---:|',
+        f'| [PsyQ 3.7](docs/files/psyq.md) | {progress_bar(lib_size, lib_bytes)} | '
+        f'{lib_size:,} / {lib_bytes:,} | {lib_done:,} / {lib_total:,} |',
         '',
         'All 25 configured overlay images rebuild byte-identically.',
         '',
