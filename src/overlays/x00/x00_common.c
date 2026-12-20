@@ -772,7 +772,100 @@ void func_800EEA38(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EEAC0);
+extern u8 D_80010974[];
+extern u8 D_800109E8[];
+extern u8 D_80010A6C[];
+extern u8 D_80011340[];
+
+/* Select an animation and map the current frame to its new sequence. */
+void func_800EEAC0(Obj *o, u16 animation) {
+    s32 frame = 0;
+
+    switch (animation) {
+    case 0:
+        o->unk24 = D_800108A8;
+        func_800229FC(o);
+        break;
+    case 1:
+        switch (*(u16 *)o->unk24) {
+        case 8: case 24: frame = 0; break;
+        case 9: frame = 1; break;
+        case 10: frame = 2; break;
+        case 12: frame = 3; break;
+        case 13: frame = 4; break;
+        case 14: frame = 5; break;
+        case 15: frame = 6; break;
+        case 16: frame = 7; break;
+        case 17: frame = 8; break;
+        case 18: frame = 9; break;
+        case 19: frame = 10; break;
+        case 20: frame = 11; break;
+        case 21: frame = 12; break;
+        case 22: frame = 13; break;
+        }
+        o->unk24 = D_80010974;
+        func_80022A24(o, frame);
+        break;
+    case 2:
+        switch (*(u16 *)o->unk24) {
+        case 17: case 34: frame = 0; break;
+        case 18: case 35: frame = 1; break;
+        case 19: case 36: frame = 2; break;
+        case 20: case 37: frame = 3; break;
+        case 38: frame = 4; break;
+        case 21: case 39: frame = 5; break;
+        case 22: case 40: frame = 6; break;
+        case 24: case 25: frame = 7; break;
+        case 9: case 26: frame = 8; break;
+        case 10: case 27: frame = 9; break;
+        case 12: case 28: frame = 10; break;
+        case 13: case 29: frame = 11; break;
+        case 30: frame = 12; break;
+        case 14: case 31: frame = 13; break;
+        case 15: case 32: frame = 14; break;
+        case 16: case 33: frame = 15; break;
+        }
+        o->unk24 = D_800109E8;
+        func_80022A24(o, frame);
+        break;
+    case 3:
+        switch (*(u16 *)o->unk24) {
+        case 18: case 40: frame = 0; break;
+        case 19: case 25: frame = 1; break;
+        case 20: case 26: frame = 2; break;
+        case 21: case 27: frame = 3; break;
+        case 22: case 28: frame = 4; break;
+        case 23: case 29: frame = 5; break;
+        case 24: case 30: frame = 6; break;
+        case 9: case 31: frame = 7; break;
+        case 10: case 32: frame = 8; break;
+        case 11: case 33: frame = 9; break;
+        case 12: case 34: frame = 10; break;
+        case 13: case 35: frame = 11; break;
+        case 14: case 36: frame = 12; break;
+        case 15: case 37: frame = 13; break;
+        case 16: case 38: frame = 14; break;
+        case 17: case 39: frame = 15; break;
+        }
+        o->unk24 = D_80010A6C;
+        func_80022A24(o, frame);
+        break;
+    case 33:
+        switch (*(u16 *)o->unk24) {
+        case 223: frame = 1; break;
+        case 224: frame = 2; break;
+        case 225: frame = 3; break;
+        case 226: frame = 4; break;
+        case 227: frame = 5; break;
+        case 228: frame = 6; break;
+        case 229: frame = 7; break;
+        case 230: frame = 0; break;
+        }
+        o->unk24 = D_80011340;
+        func_80022A24(o, frame);
+        break;
+    }
+}
 
 void func_800EEAC0(Obj *, u16);
 
@@ -8799,6 +8892,7 @@ void func_8010DCCC(Obj *o) {
     }
 }
 
+/* NONMATCHING: 3/383 words differ in movement table load order and a direction branch. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010DE48);
 
 /* NONMATCHING: 1/88 words differ. The narrow movement index adds a mask before the hold-time test. */

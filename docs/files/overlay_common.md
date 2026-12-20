@@ -150,6 +150,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EE8E8` | Probably: like func_800EEA38 but derives 0x2E from up/left/right input and the old facing bit. |
 | `func_800EE98C` | Probably: variant of func_800EE8E8 (directional flags from pad input and facing). |
 | `func_800EEA38` | Probably: compute 0x2E direction flags from pad input D_8009C9D8 and current facing. Proposed name: `common_DirFlagsFromPad`. |
+| `func_800EEAC0` | Select an animation and map the current frame to its new sequence. |
 | `func_800EEDE0` | Choose an animation from movement speed, input and state and start it when it changes. |
 | `func_800EEF64` | Copy the shared animation table to the stack and select the entry indexed by the status block. |
 | `func_800EEFEC` | Clear contact flags and choose the next action based on contact type and mode. |
