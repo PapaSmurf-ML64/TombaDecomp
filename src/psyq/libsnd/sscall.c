@@ -1,7 +1,6 @@
 #include "common.h"
 #include "retail_sound.h"
 
-void _SsVmFlush(void);
 void func_8006EEF8(s16 seq, s16 sep);
 void _SsSndCrescendo(s16 seq, s16 sep);
 void _SsSndDecrescendo(s16 seq, s16 sep);

@@ -1,7 +1,6 @@
 #include "common.h"
 
 extern u32 D_800A32B8[];
-extern s16 D_800A32B0;
 extern void SpuFree(u32 address);
 
 /* Free the SPU allocation of a loaded bank and release its slot. */

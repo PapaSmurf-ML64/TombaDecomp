@@ -5,7 +5,6 @@ typedef struct {
     u32 group, unkC;
 } Program;
 
-extern s16 D_8009C990;
 extern u8 (*D_8009C900[])[32];
 
 /* Select the active bank tables and the program's tone group. */

@@ -1,7 +1,5 @@
 #include "common.h"
 
-extern s32 D_8009BC64;
-
 /* Select a reverb type, setting the extra mode flag for negative inputs. */
 s16 SsUtSetReverbType(s16 type) {
     s32 flag = 0;

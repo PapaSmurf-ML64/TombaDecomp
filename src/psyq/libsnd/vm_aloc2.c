@@ -1,8 +1,5 @@
 #include "retail_sound.h"
 
-extern u32 D_800A3300[];
-extern u16 D_8009E4BE[], D_8009E4C0[], D_8009E4C2[];
-
 /* Initialize the selected voice's sample address and envelope registers. */
 void _SsVmDoAllocate(void) {
     s32 i;

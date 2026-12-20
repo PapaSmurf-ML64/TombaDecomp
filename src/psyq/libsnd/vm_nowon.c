@@ -1,8 +1,5 @@
 #include "retail_sound.h"
 
-extern u16 D_8009E4B8[];
-extern u16 D_8009B694, D_8009B696;
-
 /* Mix the voice levels, set its pitch and queue the key-on and reverb masks. */
 void _SsVmKeyOnNow(u8 unused, u16 pitch) {
     u32 left, right, baseLeft;

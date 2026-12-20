@@ -135,6 +135,8 @@ PSYQ_C = {
     'psyq/libsnd/vm_aloc1',
     'psyq/libsnd/vm_aloc2',
     'psyq/libsnd/vm_don',
+    'psyq/libsnd/vm_f',
+    'psyq/libsnd/vm_init',
     'psyq/libsnd/vm_n2p',
     'psyq/libsnd/vm_noff',
     'psyq/libsnd/vm_nowof',

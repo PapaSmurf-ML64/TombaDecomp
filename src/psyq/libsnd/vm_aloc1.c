@@ -1,7 +1,5 @@
 #include "retail_sound.h"
 
-u32 SpuSetNoiseVoice(s32 on, u32 voices);
-
 /* Prefer an idle voice, then choose by priority, level and age. */
 u8 _SsVmAlloc(void) {
     u8 voice = 99;

@@ -459,4 +459,8 @@ s32 GsGetWorkBase(void);
 
 void _spu_gcSPU(void);
 
+u32 SpuSetNoiseVoice(s32 on, u32 voices);
+void _SsVmFlush(void);
+void _spu_setInTransfer(s32 active);
+
 #endif

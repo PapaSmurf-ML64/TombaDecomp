@@ -509,4 +509,18 @@ extern u8 (*D_8009C868[])[16], (*D_8009C9E0)[16];
 extern void *D_8009C8B8[], *D_8009C9EC;
 extern u8 D_8009CA00;
 
+extern u16 *D_8009764C;
+extern u16 D_8009B694, D_8009B696;
+extern s16 D_8009B74C[];
+extern s16 D_8009B74E[][26], D_8009B764[][26], D_8009B770[][26];
+extern u8 D_8009B763[][52];
+extern s32 D_8009BC64;
+extern s16 D_8009BC68, D_8009BC6A;
+extern s16 D_8009C990;
+extern u16 D_8009E4B8[];
+extern u16 D_8009E4BE[], D_8009E4C0[], D_8009E4C2[];
+extern u8 D_8009EB50;
+extern s16 D_800A32B0, D_8009E4A2;
+extern u32 D_800A3300[];
+
 #endif
