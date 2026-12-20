@@ -56,6 +56,7 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 | `func_8011C5DC` | Swing adjacent points in opposite directions until they reach their angle limits. |
 | `func_8011C820` | Allocate and link a vertical chain of nineteen objects. |
 | `func_8011CEAC` | Apply contact-driven tilt, deceleration and angle limits. |
+| `func_8012D2D0` | Jump backwards, spin during the bounces and resume movement after recovery. |
 | `func_8012DE20` | Enter from the screen edge, limit the landing slope and advance to the next movement phase. |
 | `func_8012E2FC` | Dispatch object behavior, shake briefly on request and release inactive objects. |
 | `func_8012E780` | Rotate relative to the root object, detach and spawn an indexed item. |
@@ -293,16 +294,16 @@ successful spawn can have a subtype higher than its offset pair index.
 
 ## Bounce recovery
 
-`func_8012D2D0` differs in 1 of 724 words. Reading the phase and facing in
-that order, incrementing a byte phase before reversing the facing, then
-assigning the first frame in a separate block reproduced the initial setup.
-A local motion pointer for each bounce kept the saved state pointer live.
-Binding the state pointer to `s3` and using it to store frame 5 eight
-bytes before the state kept the two landing paths distinct. Save the angle
-in a local before setting the phase and timer, then restore it after the
-frame selection. Only the base pointer for the frame store differs. Using
-the object pointer there makes GCC merge the paths before it fills the
-delay slots, even with separate bitfields or a bound angle temporary.
+`func_8012D2D0` reads the phase before the facing, increments the phase
+byte and reverses the facing. A separate motion pointer for each bounce
+leaves the saved state pointer in `s3` for the angle and remaining count.
+
+All three recovery paths select frame 5 and use `D_8013CE74`. Each path
+repeats the recovery sequence and puts the frame pointer assignment in
+its own `do ... while (0)` block. A shared recovery label makes GCC merge
+the landing paths too early. Keeping the blocks separate lets GCC store
+frame 5 through the object pointer and schedule the angle update in the
+jump delay slot on both interrupted landings.
 
 ## Resolved delay-slot splits
 
