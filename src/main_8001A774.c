@@ -601,8 +601,193 @@ void func_8001B944(void) {
     run_game_frame(2);
 }
 
-/* NONMATCHING notes: shared load label gives the right size, RGB saves and restores differ in 52/285 words. */
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001BB1C);
+extern u8 D_8009B000, D_8009B004, D_8009B008;
+extern s16 *D_80076FAC[];
+void StoreImage(void *, void *);
+void FlushCache(void);
+void func_8001BF90(void);
+
+/* Save two VRAM regions and the background color around a menu overlay. */
+void func_8001BB1C(void) {
+    DrawEnvBuf env;
+    TileRect rect;
+    u16 mode;
+    s32 file;
+
+    switch (D_1F8001D4->unk4E) {
+    case 0: {
+        /* Pair the menu colors with the later task and blue values in the same registers. */
+        register u8 r __asm__("a0");
+        register u8 g __asm__("v1");
+        register u8 b __asm__("v0");
+        register STask *task __asm__("a0");
+        register u8 blue __asm__("v1");
+        register u16 step __asm__("v0");
+        u8 red, green;
+
+        D_1F8001CF = 1;
+        ((u8 *)D_1F8001D4)[0x6A] = 0;
+        /* The two fixed VRAM backups are contiguous and have no retail symbols. */
+        SetDispMask(0);
+        rect.x = 288;
+        rect.y = 480;
+        rect.w = 48;
+        rect.h = 31;
+        StoreImage(&rect, (void *)0x801FB000);
+        rect.x = 128;
+        rect.y = 511;
+        rect.w = 256;
+        rect.h = 1;
+        StoreImage(&rect, (void *)0x801FBBA0);
+        GetDrawEnv(&env);
+        /* Keep the first two reads ahead of the menu color writes. */
+        do {
+            red = env.unk16[3];
+            green = env.unk16[4];
+        } while (0);
+        r = 248;
+        D_8009D6DD = r;
+        D_8009E3ED = r;
+        task = D_1F8001D4;
+        g = 200;
+        D_8009D6DE = g;
+        D_8009E3EE = g;
+        blue = env.unk16[5];
+        b = 192;
+        D_8009D6DF = b;
+        D_8009E3EF = b;
+        step = task->unk4E;
+        D_8009B000 = red;
+        D_8009B004 = green;
+        D_8009B008 = blue;
+        task->unk4E = step + 1;
+        break;
+    }
+    case 1:
+        D_1F8001CE = 0;
+        switch (*(s16 *)&D_800A3952) {
+        case 0:
+        case 1:
+        case 2:
+        case 6:
+            file = 3;
+            goto load;
+        case 4:
+            file = 4;
+            goto load;
+        case 5:
+            file = 5;
+            goto load;
+        case 7:
+            file = 6;
+            goto load;
+        case 3:
+            file = 7;
+            goto load;
+        default:
+            break;
+        }
+        D_1F8001D4->unk4E++;
+        break;
+    case 2:
+        if (D_1F8001CE) {
+            EnterCriticalSection();
+            FlushCache();
+            ExitCriticalSection();
+            mode = *(u16 *)&D_800A3952;
+            func_8001821C();
+            *(u16 *)&D_800A3952 = mode;
+            SetDispMask(1);
+            D_1F8001D4->unk4E++;
+        }
+        break;
+    case 3:
+        func_8001BF90();
+        if (D_1F8001C2 && (D_8009C9D8[0] & 8) && (D_8009C9D8[0] & 0x800)) {
+            D_1F8001D4->unk4E = 6;
+        }
+        break;
+    case 4: {
+        /* Keep the stage lookup in separate registers while restoring the colors. */
+        register s32 stage __asm__("v1");
+        register s32 offset __asm__("a2");
+        register s32 area __asm__("v0");
+        u8 savedR, savedG, savedB;
+
+        SetDispMask(0);
+        rect.x = 288;
+        rect.y = 480;
+        rect.w = 48;
+        rect.h = 31;
+        LoadImage(&rect, (void *)0x801FB000);
+        rect.x = 128;
+        rect.y = 511;
+        rect.w = 256;
+        rect.h = 1;
+        LoadImage(&rect, (void *)0x801FBBA0);
+        /* The single-pass blocks interleave the file lookup with the display writes. */
+        do {
+            savedR = D_8009B000;
+            savedG = D_8009B004;
+            savedB = D_8009B008;
+        } while (0);
+        do {
+            stage = D_8009BCC8;
+            offset = D_8009EBA0;
+            D_1F8001CE = 0;
+        } while (0);
+        do {
+            stage += offset;
+            D_8009D6DD = savedR;
+            D_8009E3ED = savedR;
+        } while (0);
+        do {
+            area = D_8009BCCA;
+            stage <<= 2;
+            D_8009D6DE = savedG;
+            D_8009D6DF = savedB;
+            D_8009E3EE = savedG;
+            D_8009E3EF = savedB;
+        } while (0);
+        file = (*(s16 **)((u8 *)D_80076FAC + stage))[area];
+    }
+load:
+        func_800222B8(file, 1);
+        D_1F8001D4->unk4E++;
+        break;
+    case 5:
+        if (D_1F8001CE) {
+            EnterCriticalSection();
+            FlushCache();
+            ExitCriticalSection();
+            SetDispMask(1);
+            D_1F8001C6 = 0;
+            D_1F8001D4->unk4C = D_1F8003B8;
+            D_1F8001D4->unk4E = D_1F8003BA;
+        }
+        break;
+    case 6:
+        D_1F8001D4->unk4C = 8;
+        D_1F8001D4->unk4E = 0;
+        break;
+    case 7:
+        D_8009BCDC = 0;
+        D_8009BCCF = 0;
+        func_80020C00(0);
+        D_8009D6DD = 0;
+        D_8009D6DE = 0;
+        D_8009D6DF = 0;
+        D_8009E3ED = 0;
+        D_8009E3EE = 0;
+        D_8009E3EF = 0;
+        ((u8 *)D_1F8001D4)[0x68] = 1;
+        *(u16 *)((u8 *)D_1F8001D4 + 0x48) = 1;
+        D_1F8001D4->unk4A = 1;
+        D_1F8001D4->unk4C = 0;
+        D_1F8001D4->unk4E = 0;
+        break;
+    }
+}
 
 s32 func_800EEBBC(void);
 void func_800EEE84(void);
@@ -1212,7 +1397,7 @@ void func_8001D668(u16 a, u16 b, u16 c)
     func_80020058(10, 10);
 }
 
-/* NONMATCHING notes: GCC merges menu transitions differently, leaving 278/473 words different. */
+/* NONMATCHING notes: 2/473 words differ because GCC loads the second sound argument before saving the task mode. */
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001D6C0);
 
 extern u8 *D_8007716C[];
@@ -2420,7 +2605,7 @@ void func_800211A4(void) {
 /* Shut down the sound system. */
 void func_80021310(void) { D_80077FA8 = 0; SsEnd(); func_8006E048(); }
 
-/* NONMATCHING notes: GCC separates decompression calls and changes the bank loops, 189/528 words differ. */
+/* NONMATCHING notes: 1 of 527 words differs in the register used for the first bank header read. */
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80021340);
 
 /* Stub returning 0. */
