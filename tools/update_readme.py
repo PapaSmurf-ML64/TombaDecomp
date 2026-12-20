@@ -35,15 +35,21 @@ def count(c, asmdir):
 
 
 def collect_overlays():
-    """One row per overlay C file. The area overlays' common module is
-    byte-identical in all 17 images, so only x00_common is counted."""
+    """Count the three shared area units once, grouped under x00."""
     rows = []
+    common = []
     for c in sorted(glob.glob(os.path.join(ROOT, 'src', 'overlays', '*', '*.c'))):
-        ovl = os.path.basename(os.path.dirname(c)); seg = os.path.basename(c)[:-2]
+        ovl = os.path.basename(os.path.dirname(c))
+        seg = os.path.basename(c)[:-2]
         if seg.endswith('_common') and ovl != 'x00':
             continue
-        name = 'area common (x00..x19)' if seg == 'x00_common' else seg
-        rows.append((name,) + count(c, os.path.join(ROOT, 'asm', 'overlays', ovl, 'nonmatchings', seg)))
+        counts = count(c, os.path.join(ROOT, 'asm', 'overlays', ovl, 'nonmatchings', seg))
+        if seg.endswith('_common'):
+            common.append(counts)
+        else:
+            rows.append((seg,) + counts)
+    if common:
+        rows.append(('area common (x00..x19)',) + tuple(map(sum, zip(*common))))
     return rows
 
 

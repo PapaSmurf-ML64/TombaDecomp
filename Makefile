@@ -86,8 +86,10 @@ $(foreach o,$(OVERLAYS),$(foreach c,$(filter-out %_common.c,$($(o)_C)),\
     $(eval $(call ASM_DEPS,$(c),asm/overlays/$(o)))))
 
 # Area wrappers include x00's C source, which uses x00's assembly paths.
-COMMON_WRAPPERS := $(wildcard src/overlays/x*/*_common.c)
-$(patsubst %.c,$(BUILD)/%.o,$(COMMON_WRAPPERS)): src/overlays/x00/x00_common.c $(wildcard asm/overlays/x00/nonmatchings/x00_common/*.s)
+define COMMON_DEPS
+$(patsubst %.c,$(BUILD)/%.o,$(wildcard src/overlays/x*/x??_$(1).c)): src/overlays/x00/x00_$(1).c $(wildcard asm/overlays/x00/nonmatchings/x00_$(1)/*.s)
+endef
+$(foreach unit,common effects_common contact_common,$(eval $(call COMMON_DEPS,$(unit))))
 
 $(BUILD)/src/overlays/%.o: src/overlays/%.c $(wildcard include/*.h)
 	@mkdir -p $(dir $@)

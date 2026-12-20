@@ -44,7 +44,7 @@ def reconcile(path, fresh_text, seg_asm):
         open(path, 'w').write(fresh_text)
         return 0, 0, []
     src = open(path).read()
-    if re.search(r'^#include "\.\./x00/x00_common\.c"', src, re.M):
+    if re.search(r'^#include "\.\./x00/x00_(?:(?:effects|contact)_)?common\.c"', src, re.M):
         return 0, 0, []                  # shares x00's common-module source
     removed = 0
 

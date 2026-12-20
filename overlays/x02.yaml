@@ -35,8 +35,12 @@ segments:
     vram: 0x800E7388
     subsegments:
       - [0x0, rodata, header]
-      - [0x4, .rodata, x02_common]
-      - [0x1D98, c, x02_common]
+      - [0x4, .rodata, x02_effects_common]
+      - [0x1C8, .rodata, x02_contact_common]
+      - [0x1EC, .rodata, x02_common]
+      - [0x1D98, c, x02_effects_common]
+      - [0x5BEC, c, x02_contact_common]
+      - [0x6164, c, x02_common]
   - name: x02_data
     type: code
     align: 4

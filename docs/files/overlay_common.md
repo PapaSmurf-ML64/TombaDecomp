@@ -1,13 +1,24 @@
 # Area-overlay common module (x00_common)
 
 All 17 area overlays start with the same engine module (code 0x800E9120-0x80113D98).
-The other 16 area overlays include `src/overlays/x00/x00_common.c` directly.
-The progress table counts this common code once.
+The other 16 areas include the same three C files from `src/overlays/x00/`.
+The progress table counts these files once as a single module.
+
+| Shared source | First function | Contents |
+|---|---|---|
+| `x00_effects_common.c` | `func_800E9120` | Stage callbacks and effects |
+| `x00_contact_common.c` | `func_800ECF74` | Contact offsets, child updates and subtype dispatch |
+| `x00_common.c` | `func_800ED4EC` | Object lifecycle, player movement and animation |
+
+The five-entry table at `jtbl_800E753C` and the nine-entry table at
+`jtbl_800E7550` each end a translation unit. The next table starts immediately
+after each one. Compiling all three units together adds alignment padding
+and moves the following code by eight bytes.
 
 The 90 animation pointers at `D_800E7764` sit between two groups of shared
 jump tables. Keep their `INCLUDE_RODATA` beside `func_800EEF64` so the
 linker preserves that order.
-The tables belong to the corresponding functions in the common C file.
+Keep each jump table with the function that uses it.
 The stage dispatchers call area-specific functions. In other areas those
 addresses can fall inside unrelated code or data, so the linker uses
 `overlays/area_callbacks.ld` for missing callback symbols.
@@ -103,7 +114,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EC384` | Set bounds and orientation and dispatch the selected contact handler. |
 | `func_800ECF74` | Project offsets from the player angle, restore saved offsets and wait ten ticks. |
 | `func_800ED15C` | Copy child visibility and follow the child’s rotation after contact. |
-| `func_800ED2F4` | Blocked on the file split. The nine-entry jump table at `jtbl_800E7550` follows a five-entry table and needs a new rodata base. The code matches in isolation but shifts the linked overlays by eight bytes. |
+| `func_800ED2F4` | Set subtype bounds and wait for contact before advancing the response. |
 | `func_800ED5BC` | Probably: stage-dependent hook (stage 0 / stage 9). Proposed name: `common_StageHook`. |
 | `func_800ED604` | Set the bounds by variant, update animation and release the actor. |
 | `func_800ED734` | Probably: reset HUD block counters/markers and the object's motion state. Proposed name: `common_ResetHudAndMotion`. |
