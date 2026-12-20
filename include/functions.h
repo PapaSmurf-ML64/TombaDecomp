@@ -6,6 +6,7 @@
    these locally. */
 
 void *memset(void *, int, int);
+s32 sprintf(char *, const char *, ...);
 
 /* Object allocators (main_80016A18): return a free slot, or NULL. */
 void func_8001821C(void);
@@ -21,6 +22,7 @@ u8 *func_80018614(void);
 void func_800171D4(s16 arg);
 void func_80017208(void);
 void func_800172C4(int arg);
+void func_800177D8(void);
 void func_80019844(void);
 void func_800E7CDC(void);
 void func_800E7E68(void);

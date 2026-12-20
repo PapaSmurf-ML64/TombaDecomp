@@ -1628,7 +1628,6 @@ void func_8001A51C(void) {
     }
 }
 
-void func_800177D8(void);
 
 /* Clear a VRAM strip, wait one update, then select the next task mode. */
 void func_8001A670(void) {

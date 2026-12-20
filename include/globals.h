@@ -11,6 +11,7 @@ extern PlayerPosition D_8009C61C;
 
 extern s16 D_8007B294[];
 extern u8 D_8009C268, D_8009C26C;
+extern u8 D_8009C284;
 extern SprCell D_800AFF18[];
 extern u8 D_8009C100[], D_8009C101, D_8009C102, D_8009C104[];
 extern u8 D_8009C3F0, D_8009C9E4;
