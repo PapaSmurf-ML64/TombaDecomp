@@ -198,8 +198,8 @@ The second label in each pair falls inside the enclosing routine. Refresh existi
 | `func_80120AB0` | 49/60 | Allocation branch and direction argument scheduling. |
 | `func_80116778` | 4/26 | Binding the child pointer leaves an extra copy. An unused return value conflicts with the caller’s void declaration. |
 | `func_80118D9C` | 5/67 | The two masked angle stores and subtraction use different registers. |
-| `func_8011AB74` | 5/503 | The compiler places the sprite-part pointer 16 bytes higher in the stack frame. |
-| `func_8011B350` | 5/512 | The sprite-part pointer spills 16 bytes higher in the stack frame, as in `func_8011AB74`. |
+| `func_8011AB74` | 5/503 | The part pointer spills 16 bytes too high. Storing a separate cursor on the stack reaches the correct slot but changes the reload register. |
+| `func_8011B350` | 5/512 | As in `func_8011AB74`, the part pointer spills 16 bytes too high. A separate UV cursor leaves the same offset. Removing the frame padding shifts the other spills. |
 | `func_8012225C` | 4/34 | Child pointer copy and allocation branch scheduling. |
 | `func_80123760` | 4/45 | Child pointer copy and allocation branch scheduling. |
 | `func_80123B8C` | 4/53 | Child pointer copy and allocation branch scheduling. |

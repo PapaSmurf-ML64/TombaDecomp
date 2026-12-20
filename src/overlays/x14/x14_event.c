@@ -923,10 +923,10 @@ void func_8011A7C0(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: The sprite-part pointer spills 16 bytes higher in the stack frame (5/503 words differ). */
+/* NONMATCHING notes: The part pointer spills 16 bytes high. A separate stack cursor fixes its slot but shifts the reload register (best 5/503 words). */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011AB74);
 
-/* NONMATCHING notes: The sprite-part pointer spills 16 bytes higher in the stack frame (5/512 words differ). */
+/* NONMATCHING notes: The part pointer spills 16 bytes high even with a separate UV cursor (5/512 words with frame padding). */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011B350);
 
 /* Start the hit reaction and orient the first object toward the second. */
