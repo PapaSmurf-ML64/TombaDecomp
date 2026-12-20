@@ -240,6 +240,7 @@ extern u8 D_8009C343;
 extern u8 D_8009C344[];
 extern s32 D_8009EB4C;
 extern u16 D_8009EB5A;
+extern u8 D_8009BC9B;
 extern u8 D_8009BCC1; /* D_8009BCA0.unk21 */
 extern u8 D_8009C3E8; /* maximum health increment */
 extern u8 *D_8009C974; /* current script bytecode */

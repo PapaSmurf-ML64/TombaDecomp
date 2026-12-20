@@ -211,7 +211,50 @@ void func_800E98A4(src, x, y, z) u8 *src; s16 x; s16 y; s16 z; {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E99DC);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EA16C);
+void func_80113CB8(s32, s32, s32, s32, s32);
+
+/* Spawn a short effect and occasionally a second object within the area limits. */
+void func_800EA16C(s32 x, s32 y, s32 z, s32 suppress) {
+    /* Keep the narrowed coordinates alive across allocation and reuse the stage pointer. */
+    register s16 px asm("s6") = x;
+    register s16 py asm("s7") = y;
+    s16 pz = z;
+    s32 option = suppress;
+    register u16 *stage asm("v1");
+    Obj *p;
+    s32 limit;
+
+    stage = &D_8009BCC8;
+    if (*stage < 2 || *(s32 *)stage == 9) {
+        if (*stage != 1 || !(D_8009C62B & 1)) {
+            p = func_800183E4();
+            if (p != NULL) {
+                p->unk0 = 1;
+                p->unk2 = 12;
+                p->unk3 = 0;
+                p->unk40->w = x << 16;
+                p->y.w = y << 16;
+                p->unk44->w = z << 16;
+                p->unk20 = 4;
+                p->unk22 = func_80022570() & 15;
+            }
+        }
+        if (!(u8)option && !D_8009BC9B && D_8009BCC8 == 1 && D_8009BCCA < 2) {
+            s32 left = D_8009C217;
+            s32 right = D_8009C41C;
+
+            if (right + left >= 30)
+                return;
+            limit = 25 - D_8009C272;
+            if (limit > 0 && D_8009BCC1 < limit && !(func_80022570() & 15)) {
+                /* Keep depth separate from the two coordinates passed in registers. */
+                register s32 depth asm("v0") = pz;
+                /* If allocation was skipped, p is unset. The callee ignores it. */
+                func_80113CB8((s32)p, 0, px, py, depth);
+            }
+        }
+    }
+}
 
 
 /* Probably: in stage 1 areas 0-1 (unless flag D_8009C62B&1), spawn a type-0xC/2 object at (x, y, z) for 8 frames. */
@@ -1851,7 +1894,6 @@ void func_800F1D90(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F1EF8);
 
-void func_800EA16C(s32, s32, s32, s32);
 
 /* Probably: play sound 0x1C, reset; if flag 0xBE&0x20, play sound 0x3E and spawn two effects at the object. */
 void func_800F2940(Obj *o) {
@@ -3162,7 +3204,64 @@ void func_8010664C(Obj *o) {
     o->unk2E = o->unkBE & 1;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80106710);
+/* Increase the turn at high speed and play a stage-specific sound every 32 ticks. */
+void func_80106710(Obj *o) {
+    u8 amount;
+    s32 angle;
+
+    if ((u16)(o->unkB2 + 324) > 648) {
+        *(u16 *)(D_8009B698 + 0x2C) = 17;
+        if (*(u16 *)(D_8009B698 + 0x2E) != 17) {
+            o->unk84 = 0;
+            func_800EEF64(o);
+            func_800229FC(o);
+            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+        }
+        o->unkA4 = 1;
+        amount = o->unk6B;
+        if (amount < 255)
+            amount += 2;
+        o->unk6B = amount;
+        if (o->unk2E & 1)
+            angle = (256 - (o->unk6B >> 2)) & 255;
+        else
+            angle = o->unk6B >> 2;
+        o->unk8C = angle;
+        if (!(*(u16 *)&D_1F8001F8 & 31)) {
+            switch (D_8009BCC8) {
+            case 0:
+                func_80020058(55, 2);
+                break;
+            case 1:
+                switch (D_8009BCCA) {
+                case 0:
+                case 1:
+                    func_80020058(63, 2);
+                    break;
+                case 3:
+                    func_80020058(89, 2);
+                    break;
+                case 5:
+                    func_80020058(144, 2);
+                    break;
+                }
+                break;
+            }
+        }
+    } else {
+        func_800EEDE0((u8 *)o);
+        func_800EE844(o);
+        D_8009B698[8] = 0;
+        o->unk9C = 0;
+        o->unk88 = 0;
+        o->unkA4 = 0;
+        o->unk5 = 1;
+        o->unk6 = 0;
+    }
+    func_80022A50(o);
+    func_800EDD9C(o);
+    o->y.w += 18 << 16;
+}
 
 /* Probably: enter state 0x10/2; when flags 0xA6 bits 1-2 set, also stop all motion. */
 void func_801068E0(Obj *o) {

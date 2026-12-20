@@ -1578,7 +1578,6 @@ typedef union {
     SpriteResources res;
 } SpriteObject;
 
-extern u8 D_8009BC9B;
 void func_8002DEC4(Obj *obj);
 
 /* Acquire sprite resources, update the object, then release its cell and pool slot. */

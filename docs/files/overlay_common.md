@@ -87,6 +87,7 @@ From the source comments; not yet described in the sections above.
 | `func_800E94C8` | Initialize the actor, advance the animation and release the actor in state three. |
 | `func_800E9580` | Reset the actor and select draw priority and animation by subtype. |
 | `func_800E98A4` | Spawn six effects at signed offsets when slots are available and copy the source model. |
+| `func_800EA16C` | Spawn a short effect and occasionally a second object under the area limits. |
 | `func_800EA35C` | Probably: in stage 1 areas 0-1 (unless flag D_8009C62B&1), spawn a type-0xC/2 object at (x, y, z) for 8 frames. |
 | `func_800EA5FC` | Probably: simple sub-type driven actor (0x3): type 1/2 fire event 0xE (arg 4/0) once, then wait for the animation (func_80022A50) before setting 0x4 = 2. |
 | `func_800EA6F4` | Run the subtype animation while visible and release the object after the final state. |
@@ -173,6 +174,7 @@ From the source comments; not yet described in the sections above.
 | `func_80105D68` | Reset movement and dispatch by the linked object type. |
 | `func_801062E8` | Probably: stage-dependent hook (stage 3 / stage 4). |
 | `func_8010664C` | Probably: (re)initialise the player-like object: clear flags, clamp 0xB2 to +-0x144 by facing, sub-state 1. |
+| `func_80106710` | Adjust rotation at high speed and play a stage-specific sound every 32 ticks. |
 | `func_801068E0` | Probably: enter state 0x10/2; when flags 0xA6 bits 1-2 set, also stop all motion. |
 | `func_8010810C` | Step sideways during animation 44, then return to normal movement. |
 | `func_801082B0` | Probably: play sound 0x1C, start animation D_80010F94, set z from 0xF6, sub-state 3. |
