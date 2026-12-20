@@ -283,9 +283,321 @@ void func_800E7E24(void) {
     ExitCriticalSection();
 }
 
-INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800E7ECC);
+typedef struct { u8 bytes[0x988]; } CardData;
+extern u8 D_800E1188[];
+void func_800E954C(s32 slot);
+s32 func_800E9C94(u8 *p, s32 n);
 
 extern char *D_800F55EC[];
+extern char D_800F5D08[], D_800F5D28[], D_800E7468[], D_800E7478[];
+extern u8 D_8009BCDF;
+s32 erase(char *);
+
+#define CARD_INDEX(i) D_800F5D6C[menu->slot][i]
+#define CARD_SELECTION CARD_INDEX(menu->unk16)
+
+/* Center the cursor on the selected file and remember its save number. */
+static inline void cardPosition(CardMenu *menu, CardState *card) {
+    D_800F5D60 = menu->unk16 * 40;
+    D_800F5D64 = D_800F5D60;
+    D_800F5D68 = D_800F5D60 - 40;
+    if (D_800F5D68 < 0) {
+        D_800F5D68 = 0;
+    }
+    D_8009BCDF = card->slots[CARD_SELECTION];
+}
+
+/* Move to the erase step before overwriting a file. */
+static inline void confirmOverwrite(CardMenu *menu) {
+    func_80020058(10, 10);
+    menu->message = 6;
+    menu->prompt++;
+}
+
+/* Show the load message before reading the card. */
+static inline void confirmLoad(CardMenu *menu) {
+    menu->message = 10;
+    menu->timer = 4;
+    func_80020058(10, 10);
+    menu->prompt = 9;
+}
+
+/* Build the filename suffix for a new save. */
+static inline void confirmNewSave(CardMenu *menu, CardState *card) {
+    sprintf(D_800F5D28, D_800E7478, card->slots[CARD_SELECTION]);
+    menu->message = 6;
+    menu->timer = 4;
+    func_80020058(10, 10);
+    menu->prompt = 7;
+}
+
+/* Keep each choice at its switch case so GCC shares the cancellation path. */
+#define CARD_CONFIRM(confirm) \
+    if (D_800F5DB8 == 0) { \
+        if (D_1F8001FC & 0x20) { \
+            D_800F5DB8 = 1; \
+            func_8001FFE8(8); \
+        } else if (D_1F8001FC & 0x2000) { \
+            func_80020058(27, 28); \
+            menu->prompt = 2; \
+        } else if (D_1F8001FC & 0x4000) { \
+            confirm; \
+        } \
+    } else { \
+        if (D_1F8001FC & 0x80) { \
+            D_800F5DB8 = 0; \
+            func_8001FFE8(8); \
+        } else if (D_1F8001FC & 0x6000) { \
+            func_80020058(27, 28); \
+            menu->prompt = 2; \
+        } \
+    }
+
+/* Build the file list, handle selection and confirm save or load operations. */
+s32 func_800E7ECC(CardMenu *menu, CardState *card) {
+    s32 i, j, n;
+    s32 retries;
+
+    switch (menu->prompt) {
+    case 0:
+        if (card->status == 1) {
+            menu->message = 1;
+            menu->timer = 3;
+            menu->prompt++;
+        } else {
+            if (menu->unk16 >= D_800F5DAC[menu->slot]) {
+                menu->unk16 = D_800F5DAC[menu->slot] - 1;
+            }
+            cardPosition(menu, card);
+            menu->prompt = 2;
+        }
+        break;
+    case 1:
+        if (--menu->timer == 0) {
+            card->blocks = func_800E7714(card, menu->slot);
+            card->status = 2;
+            n = 0;
+            if (menu->saving) {
+                for (i = 0; i < 15; i++) {
+                    if ((s8)card->slots[i] >= 0) {
+                        CARD_INDEX(n++) = i;
+                    }
+                }
+            } else {
+                for (i = 0; i < 15; i++) {
+                    if ((s8)card->slots[i] >= 0 && D_800F6088[menu->slot][i].unk2 != -1) {
+                        CARD_INDEX(n++) = i;
+                    }
+                }
+            }
+            D_800F5DAC[menu->slot] = n;
+            for (i = 0; i < D_800F5DAC[menu->slot] - 1; i++) {
+                for (j = i + 1; j < D_800F5DAC[menu->slot]; j++) {
+                    if (card->slots[CARD_INDEX(i)] > card->slots[CARD_INDEX(j)]) {
+                        s32 temp = CARD_INDEX(i);
+                        CARD_INDEX(i) = CARD_INDEX(j);
+                        CARD_INDEX(j) = temp;
+                    }
+                }
+            }
+            {
+                /* Keep the slot address in a1 and the first read in v1.
+                 * Volatile preserves the second read when searching the list. */
+                register u8 *address asm("a1");
+                u8 *last;
+                register u32 selected asm("v1");
+
+                address = &D_8009BCDF;
+                last = address;
+                selected = *(volatile u8 *)last;
+                if (selected == 255) {
+                    if (menu->saving) {
+                        menu->unk16 = 0;
+                        for (i = 0; i < D_800F5DAC[menu->slot]; i++) {
+                            if (D_800F6088[menu->slot][CARD_INDEX(i)].unk2 == -1) {
+                                menu->unk16 = i;
+                                break;
+                            }
+                        }
+                    } else {
+                        menu->unk16 = 0;
+                    }
+                } else {
+                    menu->unk16 = 0;
+                    for (i = 0; i < D_800F5DAC[menu->slot]; i++) {
+                        if (card->slots[CARD_INDEX(i)] == *last) {
+                            menu->unk16 = i;
+                            break;
+                        }
+                    }
+                }
+            }
+            cardPosition(menu, card);
+            menu->prompt++;
+        }
+        break;
+    case 2:
+        if (card->blocks == 15) {
+            if (!card->saves) {
+                menu->message = 5;
+                if (D_1F8001FC & 0x2000) {
+                    func_80020058(27, 28);
+                    return -1;
+                }
+                break;
+            }
+            if (menu->saving) {
+                menu->message = 7;
+            } else {
+                menu->message = 3;
+            }
+        } else {
+            menu->message = 3;
+            if (!menu->saving && !card->saves) {
+                if (D_1F8001FC & 0x2000) {
+                    func_80020058(27, 28);
+                    return -1;
+                }
+                break;
+            }
+        }
+        if (D_1F8001FC & 0x10) {
+            if (menu->unk16 > 0) {
+                menu->unk16--;
+                D_800F5D60 -= 40;
+                func_8001FFE8(8);
+                menu->phase++;
+            }
+        } else if (D_1F8001FC & 0x40) {
+            if (menu->unk16 < D_800F5DAC[menu->slot] - 1) {
+                menu->unk16++;
+                D_800F5D60 += 40;
+                func_8001FFE8(8);
+                menu->phase++;
+            }
+        } else {
+            D_8009BCDF = card->slots[CARD_SELECTION];
+            if (D_1F8001FC & 0x2000) {
+                func_80020058(27, 28);
+                return -1;
+            } else if (D_1F8001FC & 0x4000) {
+                func_80020058(10, 10);
+                D_800F5DB8 = 1;
+                if (menu->saving) {
+                    if (D_800F6088[menu->slot][CARD_SELECTION].unk2 < 0) {
+                        menu->prompt = 14;
+                    } else {
+                        menu->prompt = 4;
+                    }
+                } else {
+                    menu->prompt = 12;
+                }
+            }
+        }
+        break;
+    case 4:
+        menu->message = 9;
+        menu->prompt++;
+        break;
+    case 5:
+        CARD_CONFIRM(confirmOverwrite(menu));
+        break;
+    case 6:
+        strcpy(D_800F5D08, D_800F55EC[menu->slot]);
+        strncat(D_800F5D08, card->names[CARD_SELECTION], 20);
+        strncpy(D_800F5D28, card->names[CARD_SELECTION] + 12, 8);
+        if (erase(D_800F5D08)) {
+            menu->timer = 1;
+            menu->prompt++;
+        } else {
+            card->status = 0;
+            menu->prompt = 1;
+            menu->timer = 1;
+        }
+        break;
+    case 7:
+        if (--menu->timer == 0) {
+            menu->prompt++;
+        }
+        break;
+    case 8:
+        func_800E954C(card->slots[CARD_SELECTION]);
+        strcpy(D_800F5D08, D_800F55EC[menu->slot]);
+        strncat(D_800F5D08, D_800E7468, 12);
+        strncat(D_800F5D08, D_800F5D28, 8);
+        if (!func_800E7594(card, menu->slot)) {
+            if (func_800E7B98(D_800F5D08, D_800E1188, 0xC00, 1)) {
+                menu->message = 0;
+                menu->prompt = 11;
+                break;
+            }
+        }
+        card->status = 0;
+        menu->prompt = 0;
+        menu->pollTimer = 1;
+        menu->timer = 1;
+        break;
+    case 9:
+        if (--menu->timer == 0) {
+            func_800177D8();
+            menu->prompt++;
+        }
+        break;
+    case 10:
+        strcpy(D_800F5D08, D_800F55EC[menu->slot]);
+        strncat(D_800F5D08, card->names[CARD_SELECTION], 20);
+        retries = 3;
+        do {
+            if (!func_800E7ACC(D_800F5D08, D_800E1188, 0, 0xC00) &&
+                (u8)func_800E9C94(D_800E1188 + 0x200, 0xA00)) {
+                *(CardData *)&D_8009BCC8 = *(CardData *)(D_800E1188 + 0x200);
+                {
+                    u8 *state;
+                    /* A single pass keeps the base of all three fields
+                     * outside the retries. Copy D_8009BCD9 to D_8009BCD8. */
+                    do { state = &D_8009C284; } while (0);
+                    *state = D_8009E744;
+                    *(u8 *)((u32)state - 0x5AC) = *(u8 *)((u32)state - 0x5AB);
+                }
+                card->status = 0;
+                menu->prompt = 0;
+                menu->timer = 1;
+                return 1;
+            }
+        } while (--retries > 0);
+        menu->message = 0;
+        menu->prompt = 11;
+        break;
+    case 11:
+        if (D_1F8001FC & 0x6000) {
+            func_80020058(27, 28);
+            card->status = 0;
+            menu->prompt = 1;
+            menu->timer = 1;
+        }
+        break;
+    case 12:
+        menu->message = 14;
+        menu->prompt++;
+        break;
+    case 13:
+        CARD_CONFIRM(confirmLoad(menu));
+        break;
+    case 14:
+        menu->message = 14;
+        menu->prompt++;
+        break;
+    case 15:
+        CARD_CONFIRM(confirmNewSave(menu, card));
+        break;
+    }
+    return 0;
+}
+
+#undef CARD_CONFIRM
+#undef CARD_SELECTION
+#undef CARD_INDEX
+
 s32 format(char *device);
 
 /* Confirm card formatting, retry up to three times and show the result. */
@@ -355,8 +667,6 @@ s32 func_800E8C84(CardMenu *menu, CardState *card) {
     }
     return 0;
 }
-
-s32 func_800E7ECC(CardMenu *, CardState *);
 
 /* Poll both slots, select a card and run its file list or format prompt. */
 s32 func_800E8EB8(void) {
@@ -547,8 +857,98 @@ s32 func_800E9438(void) {
     return result;
 }
 
-/* NONMATCHING: 111/450 words differ, all register choice: save-block pointer vs slot (s0/s1, fixable by binding), glyph loop temporaries and the mfhi temporaries. */
-INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2", func_800E954C);
+extern u8 D_8009BCDA, D_8009BCDB, D_8009BCFA;
+extern u8 D_8009C64C, D_8009C64D, D_8009C64E;
+extern u8 D_800E1189, D_800E118A, D_800E118B, D_800E1388[];
+typedef struct { s8 bytes[2]; } CardGlyph;
+typedef struct { u8 bytes[64]; } CardTitle;
+typedef struct { u8 bytes[32]; } CardPalette;
+typedef struct { u8 bytes[384]; } CardIcons;
+extern CardGlyph *D_800F5424[];
+extern CardTitle D_800E74F4;
+extern CardPalette D_800F55CC;
+extern CardIcons D_800F544C;
+u8 func_800E9C54(u8 *p, s32 n);
+
+/* Prepare a card block with a title, icons and the checksummed save data. */
+void func_800E954C(s32 slot) {
+    /* Preserve the destination in s0 across both memset calls. */
+    register u8 *block asm("s0") = D_800E1188;
+    u8 digits[5];
+    u8 *digit, *base;
+    s32 i;
+    s32 hours, minutes;
+    u8 v, t;
+
+    memset(block, 0, 8192);
+    D_8009C61C = *(PlayerPosition *)&D_800A5398.x;
+    D_8009BCEA = 0;
+    D_8009BCDA = 1;
+    *block = 'S';
+    D_800E1189 = 'C';
+    D_800E118A = 0x13;
+    D_800E118B = 1;
+    D_8009C64E = D_8009E744;
+    D_8009C64C = D_8009C9E4;
+    D_8009C64D = D_8009E450;
+    D_8009BCFA = D_8009C97A;
+    *(CardTitle *)(block + 4) = D_800E74F4;
+
+    /* Advancing the digit pointer preserves the division order.
+     * Reload the base for each loop to keep its own glyph cursor. */
+    digit = digits;
+    *digit++ = slot / 10 % 10;
+    *digit++ = slot % 10;
+    digit = digits;
+    base = block;
+    for (i = 0; i < 2; i++) {
+        *(CardGlyph *)(base + i * 2 + 0x14) = *D_800F5424[*digit++];
+    }
+
+    hours = D_8009BCD0 / 216000 % 1000;
+    minutes = D_8009BCD0 / 3600 % 60;
+    digit = digits;
+    *digit++ = hours / 100 % 10;
+    *digit++ = hours / 10 % 10;
+    *digit++ = hours % 10;
+    *digit++ = minutes / 10 % 10;
+    *digit = minutes % 10;
+    digit = digits;
+    base = block;
+    for (i = 0; i < 6; i++) {
+        if (i != 3) {
+            *(CardGlyph *)(base + i * 2 + 0x1C) = *D_800F5424[*digit++];
+        }
+    }
+
+    v = D_8009BCE8;
+    t = v / 10;
+    digit = digits;
+    *digit++ = t % 10;
+    *digit++ = v % 10;
+    digit = digits;
+    base = block;
+    for (i = 0; i < 2; i++) {
+        *(CardGlyph *)(base + i * 2 + 0x2E) = *D_800F5424[*digit++];
+    }
+
+    v = D_8009BCDB;
+    t = v / 10;
+    digit = digits;
+    *digit++ = t % 10;
+    *digit++ = v % 10;
+    digit = digits;
+    base = block;
+    for (i = 0; i < 2; i++) {
+        *(CardGlyph *)(base + i * 2 + 0x3E) = *D_800F5424[*digit++];
+    }
+
+    memset(block + 0x44, 0, 28);
+    *(CardPalette *)(block + 0x60) = D_800F55CC;
+    *(CardIcons *)(block + 0x80) = D_800F544C;
+    *(CardData *)D_800E1388 = *(CardData *)&D_8009BCC8;
+    func_800E9C54(D_800E1388, 0xA00);
+}
 
 /* Stores the XOR checksum of the first n-1 bytes in the last byte. */
 u8 func_800E9C54(u8 *p, s32 n) {

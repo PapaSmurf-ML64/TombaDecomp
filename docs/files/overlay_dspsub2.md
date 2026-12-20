@@ -28,10 +28,11 @@ remains separate. Run `python3 tools/sync_overlay_src.py dspsub2` to refresh.
 | func_800E7D74 | matched | clear hw events |
 | func_800E7DCC | matched | Clear the four software events. |
 | func_800E7E24 | matched | Close hardware and software events inside a critical section. |
+| func_800E7ECC | matched | Sort and select files, confirm the operation and save or load a card block. |
 | func_800E8C84 | matched | Confirm formatting, retry the operation and display its result. |
 | func_800E8EB8 | matched | Poll the card slots and dispatch the file list or formatting prompt. |
 | func_800E9438 | matched | Apply directional repeat and return the save or load menu result. |
-| func_800E954C | asm | Build the save block. Best attempt 111/450 words; only register choice differs (see "Save block construction"). |
+| func_800E954C | matched | Build the card block with a title, palette, icon frames and save data. |
 | func_800E9C54 | matched | write XOR checksum |
 | func_800E9C94 | matched | verify XOR checksum |
 | func_800EA524 | matched | Draw a menu option from an eight-halfword sprite list. |
@@ -46,7 +47,6 @@ remains separate. Run `python3 tools/sync_overlay_src.py dspsub2` to refresh.
 | func_800EBC44 | matched | Draw two digits with an optional leading zero. |
 | func_800EBF1C | matched | draw message |
 | func_800EBFBC | matched | Submit a 16 by 16 sprite and set its texture page. |
-| func_800E7ECC | asm | Card menu state machine, 16-case switch, 0xDB8 bytes; not attempted. |
 | others | asm | not attempted |
 
 ## Matching notes
@@ -126,24 +126,25 @@ the save data. At offset 512 it copies 0x988 bytes starting at
 `D_8009BCC8`. The checksum covers a 0xA00-byte region including the
 zero padding, with the result stored in the last byte.
 
-Matching notes from the best attempt (2026-12-15, W1, 111/450 words):
-- The save-block header is `D_800E1188`; byte 0x14.. holds the slot
-  digits, 0x1C.. the time (hours three digits, a skipped colon cell at
-  index 3, minutes two digits), 0x2E.. and 0x3E.. the `D_8009BCE8` and
-  `D_8009BCDB` byte values as two digits each.
-- Glyphs are copied as a two-byte struct of signed chars
-  (`*(Glyph *)(q + 0x14) = *(Glyph *)D_800F5424[*d++]`, `q += 2`); this
-  gives the signed byte loads, the base-plus-offset stores and the
-  right instruction count.
-- Hours are `frames / 216000` (unsigned), then `% 1000`; minutes are
-  `frames / 3600 - hours * 60` computed after the hours remainder. The
-  middle hour digit is written `h / 10 - h / 100 * 10`, sharing `h / 100`
-  with the leading digit; `(h / 10) % 10` gives a different multiply.
-- The byte values use a `u8` quotient (`t = v / 10`) for the masked
-  second division.
-- Binding the block pointer to `s0` fixes the s0/s1 swap with the slot
-  argument. What remains is register choice in the glyph loops and the
-  `mfhi` temporaries (the original uses `t8` for them).
+The glyphs are two signed bytes each. Advancing the temporary digit
+pointer on each write preserves the order of the divisions. Binding the
+block to `s0` and reloading a local base before each glyph loop lets GCC
+advance the destination by two bytes while keeping the field offset
+constant. The template supplies the colon between the hours and minutes.
+
+## File selection and confirmation
+
+`func_800E7ECC` builds the visible list in `D_800F5D6C` and sorts it by
+save number. Loading skips empty entries. Saving includes them and can
+select the first empty entry when `D_8009BCDF` is 255. The menu moves
+the cursor in 40-pixel steps. Separate prompts confirm an overwrite, a
+load or a new save. An overwrite preserves the last eight characters of
+the filename before erasing the file. A load tries up to three times and
+copies the save data only after the checksum passes.
+
+The first read of `D_8009BCDF` uses a volatile access so the search loop
+reloads the remembered number. Binding the address to `a1` before
+copying it to a local pointer keeps that reload outside the loop.
 
 ## Card polling and directory scan
 

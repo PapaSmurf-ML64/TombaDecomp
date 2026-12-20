@@ -5,13 +5,13 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 ## Decompilation progress
 
 <!-- STATUS-BEGIN -->
-![Code matched](https://img.shields.io/badge/code-82.21%25-blue) ![Functions matched](https://img.shields.io/badge/functions-2759%2F3060-blue)
+![Code matched](https://img.shields.io/badge/code-82.59%25-blue) ![Functions matched](https://img.shields.io/badge/functions-2762%2F3060-blue)
 
 | Scope | Matched code | Bytes matched | Functions matched |
 |---|---|---:|---:|
-| **Overall** | `████████████████░░░░` 82.21% | 1,307,216 / 1,590,156 | 2,759 / 3,060 |
+| **Overall** | `█████████████████░░░` 82.59% | 1,313,288 / 1,590,156 | 2,762 / 3,060 |
 | **Main executable** | `████████████████░░░░` 79.88% | 225,700 / 282,564 | 684 / 737 |
-| **Overlays** | `█████████████████░░░` 82.71% | 1,081,516 / 1,307,592 | 2,075 / 2,323 |
+| **Overlays** | `█████████████████░░░` 83.17% | 1,087,588 / 1,307,592 | 2,078 / 2,323 |
 
 Progress measures matched game-code bytes. PsyQ 3.7 library code (~112 KB from 0x8005B38C) is excluded, and shared area-overlay code counts once.
 
@@ -57,7 +57,7 @@ All 25 configured overlay images rebuild byte-identically.
 | `dspsub3` | `████████████████████` 100.00% | 28 / 28 | 0 |
 | `x09_motion` | `████████████████████` 100.00% | 32 / 32 | 0 |
 | `x03_8012EFFC` | `████████████████████` 100.00% | 50 / 50 | 0 |
-| `x01_80118AA0` | `███████████████████░` 96.19% | 32 / 33 | 760 |
+| `x01_80118AA0` | `████████████████████` 100.00% | 33 / 33 | 0 |
 | `x00_80119FA8` | `████████████████████` 100.00% | 37 / 37 | 0 |
 | `x10_8012668C` | `██████████████████░░` 88.39% | 14 / 15 | 2,060 |
 | `x00_8012E0A4` | `████████████████████` 100.00% | 29 / 29 | 0 |
@@ -85,7 +85,7 @@ All 25 configured overlay images rebuild byte-identically.
 | `info2_800ED18C` | `████████████████████` 100.00% | 25 / 25 | 0 |
 | `info3_800EB858` | `███████████████████░` 96.85% | 24 / 25 | 320 |
 | `x02_spawn` | `████████████████████` 100.00% | 7 / 7 | 0 |
-| `dspsub2` | `█████████░░░░░░░░░░░` 47.18% | 14 / 16 | 5,312 |
+| `dspsub2` | `████████████████████` 100.00% | 16 / 16 | 0 |
 | `x04_801267AC` | `████████████████████` 100.00% | 19 / 19 | 0 |
 | `dspsub2_display` | `█████████████████░░░` 86.00% | 14 / 15 | 1,316 |
 | `x03_8011B018` | `████████████████████` 100.00% | 14 / 14 | 0 |
