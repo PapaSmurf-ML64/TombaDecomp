@@ -60,19 +60,6 @@ typedef struct {
     u8 r, g, b, code;
     s16 x, y, w, h;
 } TilePrim;
-/* Inlined object box overlap test (same as func_80052624 but returns 0/1). */
-static inline s16 obj_overlap(u8 *a, u8 *b) {
-    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
-        return 0;
-    }
-    if ((u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) + (A16(a, 0x6C) + A16(b, 0x6C))) > S16(a, 0x6E) + S16(b, 0x6E)) {
-        return 0;
-    }
-    if ((u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
-        return 0;
-    }
-    return 1;
-}
 typedef struct {
     s32 pad[2];
     s16 r[4];
@@ -382,24 +369,6 @@ INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80046428);
 
 void func_80046EC0(Obj *);
 
-/* Draw a queued object according to its rendering mode. */
-static inline void draw_queued_object(Obj *obj) {
-    switch (obj->unkA) {
-    case 0:
-        func_80046EC0(obj);
-        break;
-    case 2:
-        func_80049134(obj);
-        break;
-    case 13:
-        func_8004A6A0(obj);
-        break;
-    case 17:
-        func_8004D2A8((u8 *)obj);
-        break;
-    }
-}
-
 /* Save and drain the active queue or draw the saved entries again. */
 void func_80046CDC(void) {
     s32 count;
@@ -412,7 +381,20 @@ void func_80046CDC(void) {
         while (count) {
             obj = *queue++;
             count--;
-            draw_queued_object(obj);
+            switch (obj->unkA) {
+            case 0:
+                func_80046EC0(obj);
+                break;
+            case 2:
+                func_80049134(obj);
+                break;
+            case 13:
+                func_8004A6A0(obj);
+                break;
+            case 17:
+                func_8004D2A8((u8 *)obj);
+                break;
+            }
         }
     } else {
         D_1F80024E = D_1F800244;
@@ -421,7 +403,20 @@ void func_80046CDC(void) {
             obj = *D_1F800218++;
             D_1F800244--;
             if (obj->unk1) {
-                draw_queued_object(obj);
+                switch (obj->unkA) {
+                case 0:
+                    func_80046EC0(obj);
+                    break;
+                case 2:
+                    func_80049134(obj);
+                    break;
+                case 13:
+                    func_8004A6A0(obj);
+                    break;
+                case 17:
+                    func_8004D2A8((u8 *)obj);
+                    break;
+                }
             }
         }
     }
@@ -445,28 +440,6 @@ INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004A6A0);
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004AA70);
 
-/* Select the mode 13 renderer by player type, or use the general object pass. */
-static inline void draw_player_or_object(Obj *obj) {
-    if (obj->unkA == 13) {
-        switch (D_800A539A) {
-        case 0:
-            func_8004A6A0(obj);
-            break;
-        case 1:
-            func_800E9EB8(obj);
-            break;
-        case 2:
-            func_800EB490(obj);
-            break;
-        case 3:
-            func_800EAAC8(obj);
-            break;
-        }
-    } else {
-        func_80045EFC(obj);
-    }
-}
-
 /* Save and drain the queue at D_1F80021C or replay its saved entries. */
 void func_8004AD8C(void) {
     s32 count;
@@ -479,7 +452,24 @@ void func_8004AD8C(void) {
         while (count) {
             obj = *queue++;
             count--;
-            draw_player_or_object(obj);
+            if (obj->unkA == 13) {
+                switch (D_800A539A) {
+                case 0:
+                    func_8004A6A0(obj);
+                    break;
+                case 1:
+                    func_800E9EB8(obj);
+                    break;
+                case 2:
+                    func_800EB490(obj);
+                    break;
+                case 3:
+                    func_800EAAC8(obj);
+                    break;
+                }
+            } else {
+                func_80045EFC(obj);
+            }
         }
     } else {
         D_1F800250 = D_1F800246;
@@ -488,7 +478,24 @@ void func_8004AD8C(void) {
             obj = *D_1F80021C++;
             D_1F800246--;
             if (obj->unk1) {
-                draw_player_or_object(obj);
+                if (obj->unkA == 13) {
+                    switch (D_800A539A) {
+                    case 0:
+                        func_8004A6A0(obj);
+                        break;
+                    case 1:
+                        func_800E9EB8(obj);
+                        break;
+                    case 2:
+                        func_800EB490(obj);
+                        break;
+                    case 3:
+                        func_800EAAC8(obj);
+                        break;
+                    }
+                } else {
+                    func_80045EFC(obj);
+                }
             }
         }
     }
@@ -506,90 +513,6 @@ void func_800EC0E8(Obj *);
 void func_80117D3C(Obj *);
 void func_8011812C(Obj *);
 
-/* Dispatch a queued sprite. Mode 13 adds the mode 14 pass on replay. */
-static inline void draw_sprite_pass(Obj *obj, s32 replay) {
-    switch (func_80045D0C(obj)) {
-    case 0:
-        func_800487A4(obj);
-        break;
-    case 2:
-        func_80049134(obj);
-        break;
-    case 4:
-        func_8004B450(obj);
-        break;
-    case 5:
-        func_80123148(obj);
-        break;
-    case 6:
-        func_8004AA70(obj);
-        break;
-    case 7:
-        func_8004BAF0(obj);
-        break;
-    case 8:
-        func_80047FC8(obj);
-        break;
-    case 1:
-    case 9:
-        func_80048BF0(obj);
-        break;
-    case 10:
-        func_8004BDE4(obj);
-        break;
-    case 3:
-    case 11:
-        func_80049994(obj);
-        break;
-    case 12:
-        func_8004C1E4((u8 *)obj);
-        break;
-    case 13:
-        switch (D_800A539A) {
-        case 0:
-            func_8004A6A0(obj);
-            break;
-        case 1:
-            func_800E9EB8(obj);
-            break;
-        case 2:
-            func_800EB490(obj);
-            break;
-        case 3:
-            func_800EAAC8(obj);
-            break;
-        }
-        if (!replay) {
-            break;
-        }
-        /* fall through */
-    case 14:
-        func_8004CC84(obj);
-        break;
-    case 16:
-        func_8004A300(obj);
-        break;
-    case 17:
-        func_80123AC4(obj);
-        break;
-    case 18:
-        func_8011B350(obj);
-        break;
-    case 19:
-        func_800EC0E8(obj);
-        break;
-    case 20:
-        func_80117D3C(obj);
-        break;
-    case 21:
-        func_8011812C(obj);
-        break;
-    case 22:
-        func_8004D2A8((u8 *)obj);
-        break;
-    }
-}
-
 /* Save and drain the sprite queue or replay its saved entries. */
 void func_8004AFAC(void) {
     s32 count;
@@ -602,7 +525,83 @@ void func_8004AFAC(void) {
         while (count) {
             obj = *queue++;
             count--;
-            draw_sprite_pass(obj, 1);
+            switch (func_80045D0C(obj)) {
+            case 0:
+                func_800487A4(obj);
+                break;
+            case 2:
+                func_80049134(obj);
+                break;
+            case 4:
+                func_8004B450(obj);
+                break;
+            case 5:
+                func_80123148(obj);
+                break;
+            case 6:
+                func_8004AA70(obj);
+                break;
+            case 7:
+                func_8004BAF0(obj);
+                break;
+            case 8:
+                func_80047FC8(obj);
+                break;
+            case 1:
+            case 9:
+                func_80048BF0(obj);
+                break;
+            case 10:
+                func_8004BDE4(obj);
+                break;
+            case 3:
+            case 11:
+                func_80049994(obj);
+                break;
+            case 12:
+                func_8004C1E4((u8 *)obj);
+                break;
+            case 13:
+                switch (D_800A539A) {
+                case 0:
+                    func_8004A6A0(obj);
+                    break;
+                case 1:
+                    func_800E9EB8(obj);
+                    break;
+                case 2:
+                    func_800EB490(obj);
+                    break;
+                case 3:
+                    func_800EAAC8(obj);
+                    break;
+                }
+                /* fall through */
+            case 14:
+                func_8004CC84(obj);
+                break;
+            case 16:
+                func_8004A300(obj);
+                break;
+            case 17:
+                func_80123AC4(obj);
+                break;
+            case 18:
+                func_8011B350(obj);
+                break;
+            case 19:
+                func_800EC0E8(obj);
+                break;
+            case 20:
+                func_80117D3C(obj);
+                break;
+            case 21:
+                func_8011812C(obj);
+                break;
+            case 22:
+                func_8004D2A8((u8 *)obj);
+                break;
+            }
         }
     } else {
         D_1F800252 = D_1F80024A;
@@ -611,7 +610,83 @@ void func_8004AFAC(void) {
             obj = *D_1F800220++;
             D_1F80024A--;
             if (obj->unk1) {
-                draw_sprite_pass(obj, 0);
+                switch (func_80045D0C(obj)) {
+                case 0:
+                    func_800487A4(obj);
+                    break;
+                case 2:
+                    func_80049134(obj);
+                    break;
+                case 4:
+                    func_8004B450(obj);
+                    break;
+                case 5:
+                    func_80123148(obj);
+                    break;
+                case 6:
+                    func_8004AA70(obj);
+                    break;
+                case 7:
+                    func_8004BAF0(obj);
+                    break;
+                case 8:
+                    func_80047FC8(obj);
+                    break;
+                case 1:
+                case 9:
+                    func_80048BF0(obj);
+                    break;
+                case 10:
+                    func_8004BDE4(obj);
+                    break;
+                case 3:
+                case 11:
+                    func_80049994(obj);
+                    break;
+                case 12:
+                    func_8004C1E4((u8 *)obj);
+                    break;
+                case 13:
+                    switch (D_800A539A) {
+                    case 0:
+                        func_8004A6A0(obj);
+                        break;
+                    case 1:
+                        func_800E9EB8(obj);
+                        break;
+                    case 2:
+                        func_800EB490(obj);
+                        break;
+                    case 3:
+                        func_800EAAC8(obj);
+                        break;
+                    }
+                    break;
+                case 14:
+                    func_8004CC84(obj);
+                    break;
+                case 16:
+                    func_8004A300(obj);
+                    break;
+                case 17:
+                    func_80123AC4(obj);
+                    break;
+                case 18:
+                    func_8011B350(obj);
+                    break;
+                case 19:
+                    func_800EC0E8(obj);
+                    break;
+                case 20:
+                    func_80117D3C(obj);
+                    break;
+                case 21:
+                    func_8011812C(obj);
+                    break;
+                case 22:
+                    func_8004D2A8((u8 *)obj);
+                    break;
+                }
             }
         }
     }
@@ -1743,7 +1818,7 @@ void func_8004FB54(s32 shade) {
 /* Builds four 2D points from polar coordinates (func_8002296C/func_8002293C are probably
  * cos/sin-scaled lookups): p[0..1] at angle+0x140, p[2..3] at angle+0xC0 (radius r/2), and
  * p[4..7] = those points offset by the vector (angle, len). Probably a rotated quad. */
-inline void func_8004FD28(s16 *p, s32 angle, s16 r, s16 len) {
+void func_8004FD28(s16 *p, s32 angle, s16 r, s16 len) {
     u32 ang = angle & 0xFF;
     s32 a;
     s32 h;
@@ -1773,72 +1848,237 @@ typedef struct {
     s16 angle[2];
 } TrailQuads;
 
-/* Build the current segment and move its corners to the supplied origin. */
-static inline void update_trail_quad(Obj *obj, s16 x, s16 y, s32 index) {
-    TrailQuads *trail = (TrailQuads *)D_8009B6A0;
-    s16 *p;
-
-    trail->angle[index] = (*(s16 *)&obj->unkAA + 128) & 255;
-    func_8004FD28(trail->points[index], trail->angle[index], 16, trail->length[index]);
-    trail = (TrailQuads *)D_8009B6A0;
-    trail->origin[index].x = x;
-    trail->origin[index].y = y;
-    p = trail->points[index];
-    p[0] += x;
-    p[2] += x;
-    p[4] += x;
-    p[6] += x;
-    p[1] += y;
-    p[3] += y;
-    p[5] += y;
-    p[7] += y;
-}
-
-/* Rebuild the other segment with its saved angle and origin. */
-static inline void restore_trail_quad(s32 index) {
-    TrailQuads *trail = (TrailQuads *)D_8009B6A0;
-    s16 *p;
-
-    func_8004FD28(trail->points[index], trail->angle[index], 16, trail->length[index]);
-    trail = (TrailQuads *)D_8009B6A0;
-    p = trail->points[index];
-    p[0] += trail->origin[index].x;
-    p[2] += trail->origin[index].x;
-    p[4] += trail->origin[index].x;
-    p[6] += trail->origin[index].x;
-    p[1] += trail->origin[index].y;
-    p[3] += trail->origin[index].y;
-    p[5] += trail->origin[index].y;
-    p[7] += trail->origin[index].y;
-}
-
 /* Update one or both trail quads, or clear their corners for other modes. */
 void func_8004FE24(obj, x, y)
     Obj *obj;
     s16 x, y;
 {
-    TrailQuads *trail = (TrailQuads *)D_8009B6A0;
-    s16 *p;
+    TrailQuads *queue = (TrailQuads *)D_8009B6A0;
 
-    switch (trail->mode) {
+    switch (queue->mode) {
     case 1:
-        update_trail_quad(obj, x, y, 0);
+        {
+            TrailQuads *trail = (TrailQuads *)D_8009B6A0;
+            s16 *p;
+
+            trail->angle[0] = (*(s16 *)&obj->unkAA + 128) & 255;
+            {
+                s16 *corners = trail->points[0];
+                s32 angle = trail->angle[0];
+                s16 len = trail->length[0];
+                u32 ang = angle & 0xFF;
+                s32 a;
+                s16 dx, dy;
+
+                a = (ang + 0x140) & 0xFF;
+                corners[0] = func_8002296C(a, 8);
+                corners[1] = func_8002293C(a, 8);
+                a = (ang + 0xC0) & 0xFF;
+                corners[2] = func_8002296C(a, 8);
+                corners[3] = func_8002293C(a, 8);
+                dx = func_8002296C(ang, len);
+                dy = func_8002293C(ang, len);
+                corners[4] = corners[0] + dx;
+                corners[5] = corners[1] + dy;
+                corners[6] = corners[2] + dx;
+                corners[7] = corners[3] + dy;
+            }
+            trail = (TrailQuads *)D_8009B6A0;
+            trail->origin[0].x = x;
+            trail->origin[0].y = y;
+            p = trail->points[0];
+            p[0] += x;
+            p[2] += x;
+            p[4] += x;
+            p[6] += x;
+            p[1] += y;
+            p[3] += y;
+            p[5] += y;
+            p[7] += y;
+        }
         return;
     case 2:
-        update_trail_quad(obj, x, y, 1);
-        restore_trail_quad(0);
+        {
+            TrailQuads *trail = (TrailQuads *)D_8009B6A0;
+            s16 *p;
+
+            trail->angle[1] = (*(s16 *)&obj->unkAA + 128) & 255;
+            {
+                s16 *corners = trail->points[1];
+                s32 angle = trail->angle[1];
+                s16 len = trail->length[1];
+                u32 ang = angle & 0xFF;
+                s32 a;
+                s16 dx, dy;
+
+                a = (ang + 0x140) & 0xFF;
+                corners[0] = func_8002296C(a, 8);
+                corners[1] = func_8002293C(a, 8);
+                a = (ang + 0xC0) & 0xFF;
+                corners[2] = func_8002296C(a, 8);
+                corners[3] = func_8002293C(a, 8);
+                dx = func_8002296C(ang, len);
+                dy = func_8002293C(ang, len);
+                corners[4] = corners[0] + dx;
+                corners[5] = corners[1] + dy;
+                corners[6] = corners[2] + dx;
+                corners[7] = corners[3] + dy;
+            }
+            trail = (TrailQuads *)D_8009B6A0;
+            trail->origin[1].x = x;
+            trail->origin[1].y = y;
+            p = trail->points[1];
+            p[0] += x;
+            p[2] += x;
+            p[4] += x;
+            p[6] += x;
+            p[1] += y;
+            p[3] += y;
+            p[5] += y;
+            p[7] += y;
+        }
+        {
+            TrailQuads *trail = (TrailQuads *)D_8009B6A0;
+            s16 *p;
+
+            {
+                s16 *corners = trail->points[0];
+                s32 angle = trail->angle[0];
+                s16 len = trail->length[0];
+                u32 ang = angle & 0xFF;
+                s32 a;
+                s16 dx, dy;
+
+                a = (ang + 0x140) & 0xFF;
+                corners[0] = func_8002296C(a, 8);
+                corners[1] = func_8002293C(a, 8);
+                a = (ang + 0xC0) & 0xFF;
+                corners[2] = func_8002296C(a, 8);
+                corners[3] = func_8002293C(a, 8);
+                dx = func_8002296C(ang, len);
+                dy = func_8002293C(ang, len);
+                corners[4] = corners[0] + dx;
+                corners[5] = corners[1] + dy;
+                corners[6] = corners[2] + dx;
+                corners[7] = corners[3] + dy;
+            }
+            trail = (TrailQuads *)D_8009B6A0;
+            p = trail->points[0];
+            p[0] += trail->origin[0].x;
+            p[2] += trail->origin[0].x;
+            p[4] += trail->origin[0].x;
+            p[6] += trail->origin[0].x;
+            p[1] += trail->origin[0].y;
+            p[3] += trail->origin[0].y;
+            p[5] += trail->origin[0].y;
+            p[7] += trail->origin[0].y;
+        }
         return;
     case 3:
-        update_trail_quad(obj, x, y, 0);
-        restore_trail_quad(1);
+        {
+            TrailQuads *trail = (TrailQuads *)D_8009B6A0;
+            s16 *p;
+
+            trail->angle[0] = (*(s16 *)&obj->unkAA + 128) & 255;
+            {
+                s16 *corners = trail->points[0];
+                s32 angle = trail->angle[0];
+                s16 len = trail->length[0];
+                u32 ang = angle & 0xFF;
+                s32 a;
+                s16 dx, dy;
+
+                a = (ang + 0x140) & 0xFF;
+                corners[0] = func_8002296C(a, 8);
+                corners[1] = func_8002293C(a, 8);
+                a = (ang + 0xC0) & 0xFF;
+                corners[2] = func_8002296C(a, 8);
+                corners[3] = func_8002293C(a, 8);
+                dx = func_8002296C(ang, len);
+                dy = func_8002293C(ang, len);
+                corners[4] = corners[0] + dx;
+                corners[5] = corners[1] + dy;
+                corners[6] = corners[2] + dx;
+                corners[7] = corners[3] + dy;
+            }
+            trail = (TrailQuads *)D_8009B6A0;
+            trail->origin[0].x = x;
+            trail->origin[0].y = y;
+            p = trail->points[0];
+            p[0] += x;
+            p[2] += x;
+            p[4] += x;
+            p[6] += x;
+            p[1] += y;
+            p[3] += y;
+            p[5] += y;
+            p[7] += y;
+        }
+        {
+            TrailQuads *trail = (TrailQuads *)D_8009B6A0;
+            s16 *p;
+
+            {
+                s16 *corners = trail->points[1];
+                s32 angle = trail->angle[1];
+                s16 len = trail->length[1];
+                u32 ang = angle & 0xFF;
+                s32 a;
+                s16 dx, dy;
+
+                a = (ang + 0x140) & 0xFF;
+                corners[0] = func_8002296C(a, 8);
+                corners[1] = func_8002293C(a, 8);
+                a = (ang + 0xC0) & 0xFF;
+                corners[2] = func_8002296C(a, 8);
+                corners[3] = func_8002293C(a, 8);
+                dx = func_8002296C(ang, len);
+                dy = func_8002293C(ang, len);
+                corners[4] = corners[0] + dx;
+                corners[5] = corners[1] + dy;
+                corners[6] = corners[2] + dx;
+                corners[7] = corners[3] + dy;
+            }
+            trail = (TrailQuads *)D_8009B6A0;
+            p = trail->points[1];
+            p[0] += trail->origin[1].x;
+            p[2] += trail->origin[1].x;
+            p[4] += trail->origin[1].x;
+            p[6] += trail->origin[1].x;
+            p[1] += trail->origin[1].y;
+            p[3] += trail->origin[1].y;
+            p[5] += trail->origin[1].y;
+            p[7] += trail->origin[1].y;
+        }
         return;
     }
     {
         /* Keep the fallback pointer in s2 and the length in s3, opposite the active cases. */
         TrailQuads *clear;
+        s16 *p;
         register TrailQuads *current __asm__("$18") = (TrailQuads *)D_8009B6A0;
         current->angle[0] = (*(s16 *)&obj->unkAA + 128) & 255;
-        func_8004FD28(current->points[0], current->angle[0], 16, current->length[0]);
+        {
+            s16 *corners = current->points[0];
+            s32 angle = current->angle[0];
+            s16 len = current->length[0];
+            u32 ang = angle & 0xFF;
+            s32 a;
+            s16 dx, dy;
+
+            a = (ang + 0x140) & 0xFF;
+            corners[0] = func_8002296C(a, 8);
+            corners[1] = func_8002293C(a, 8);
+            a = (ang + 0xC0) & 0xFF;
+            corners[2] = func_8002296C(a, 8);
+            corners[3] = func_8002293C(a, 8);
+            dx = func_8002296C(ang, len);
+            dy = func_8002293C(ang, len);
+            corners[4] = corners[0] + dx;
+            corners[5] = corners[1] + dy;
+            corners[6] = corners[2] + dx;
+            corners[7] = corners[3] + dy;
+        }
         clear = (TrailQuads *)D_8009B6A0;
         p = clear->points[0];
         p[0] = p[2] = p[4] = p[6] = 0;
@@ -2018,8 +2258,8 @@ u32 func_800505E8(void *source, void *target) {
     return result;
 }
 
-/* Update both objects and return a negative result when kind 13 suppresses the effect. */
-static inline s32 apply_contact_kind(u8 *a, u8 *b) {
+/* Apply a contact response and suppress the effect for kind 13. */
+s32 func_800508E4(u8 *a, u8 *b) {
     s32 result = 1;
 
     b[0x68] = 1;
@@ -2061,12 +2301,6 @@ static inline s32 apply_contact_kind(u8 *a, u8 *b) {
         b[0x9F] = 0;
         break;
     }
-    return result;
-}
-
-/* Apply a contact response and suppress the effect for kind 13. */
-inline s32 func_800508E4(u8 *a, u8 *b) {
-    s32 result = apply_contact_kind(a, b);
 
     if (result < 0) {
         result = 0;
@@ -2124,7 +2358,7 @@ s32 func_800509F4(u8 *a, u8 *b) {
 }
 
 /* Select a contact reaction and skip the effect for kind 13 on type 4. */
-inline s32 func_80050AD0(u8 *a, u8 *b) {
+s32 func_80050AD0(u8 *a, u8 *b) {
     s32 result = 1;
 
     b[0x68] = 1;
@@ -2895,8 +3129,17 @@ void func_80051EE0(Obj *a, Obj *b) {
 
 /* Clears b+0x69, then on overlap: unless b's type (+2) is 0x26 set a+0xA0 = 4; set b+0x69 = 1. */
 void func_80052100(u8 *a, u8 *b) {
+    s16 hit;
+
     b[0x69] = 0;
-    if (obj_overlap(a, b)) {
+    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B ||
+        (u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) + (A16(a, 0x6C) + A16(b, 0x6C))) > S16(a, 0x6E) + S16(b, 0x6E) ||
+        (u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
+        hit = 0;
+    } else {
+        hit = 1;
+    }
+    if (hit) {
         if (b[2] != 0x26) {
             a[0xA0] = 4;
         }
@@ -2909,7 +3152,13 @@ void func_800521E0(u8 *a, u8 *b) {
     s16 hit;
 
     b[0x69] = 0;
-    hit = obj_overlap(a, b);
+    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B ||
+        (u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) + (A16(a, 0x6C) + A16(b, 0x6C))) > S16(a, 0x6E) + S16(b, 0x6E) ||
+        (u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
+        hit = 0;
+    } else {
+        hit = 1;
+    }
     if (hit) {
         a[0xA8] = 3;
         a[0xA0] = 1;
@@ -2938,7 +3187,16 @@ void func_800522D4(u8 *a0, u8 *a1) {
 
 /* Overlap test between a and b (same box test as func_80052624); on hit sets a+0x6A=1 and puts b into state 4/2. Probably: b was hit or collected. */
 void func_80052350(u8 *a, u8 *b) {
-    if (obj_overlap(a, b)) {
+    s16 hit;
+
+    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B ||
+        (u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) + (A16(a, 0x6C) + A16(b, 0x6C))) > S16(a, 0x6E) + S16(b, 0x6E) ||
+        (u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
+        hit = 0;
+    } else {
+        hit = 1;
+    }
+    if (hit) {
         a[0x6A] = 1;
         b[0] = 4;
         b[4] = 2;
@@ -3052,123 +3310,215 @@ void func_800527C8(u8 *a, u8 *b) {
     if ((u16)(A16(a, 0x16) - (A16(b, 0x16) + y) - 4 + (A16(b, 0x70) + A16(a, 0x70))) > S16(a, 0x72) + S16(b, 0x72) - 4) {
         return;
     }
-    func_800508E4(a, b);
-    D_1F80019E = 0;
-}
+    {
+        s32 result = 1;
 
-/* Inline form of func_80052558. The halfword result preserves the side check. */
-static inline s16 contact_side(u8 *a, u8 *b) {
-    s32 dx;
-    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
-        return -1;
-    }
-    dx = A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2);
-    if ((u16)(dx + (A16(b, 0x6C) + A16(a, 0x6C))) > S16(b, 0x6E) + S16(a, 0x6E)) {
-        return -1;
-    }
-    if ((u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
-        return -1;
+        b[0x68] = 1;
+        b[0x9E] = 0;
+        switch (func_800505E8(a, b)) {
+        case 1:
+        case 7:
+            result = 1;
+            break;
+        case 4:
+        case 5:
+        case 10:
+            result = 1;
+            a[0x6A] = 1;
+            a[0] = 2;
+            S16(a, 0xA8) = 0x4FF;
+            break;
+        case 0:
+        case 3:
+        case 9:
+            result = 2;
+            break;
+        case 13:
+            b[0x68] = 0;
+            result = -1;
+            break;
+        case 6:
+        case 11:
+        case 12:
+            result = 2;
+            a[0x6A] = 1;
+            a[0] = 2;
+            S16(a, 0xA8) = 0x4FF;
+            break;
+        case 2:
+        case 8:
+            result = 0;
+            b[0x9E] = 1;
+            b[0x9F] = 0;
+            break;
+        }
+
+        if (result < 0) {
+            result = 0;
+        } else {
+            func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+            func_8001FFE8((b[0x1C] & 0x7F) == 4 ? 6 : 7);
+        }
     }
     D_1F80019E = 0;
-    if ((s16)dx < 0) {
-        return 0;
-    }
-    return 1;
 }
 
 /* Set the target facing and contact byte after a successful side hit. */
 void func_800529A8(u8 *a, u8 *b) {
-    s16 side = contact_side(a, b);
+    s32 result;
+    s32 contact;
+    s16 side;
+    s32 dx;
 
-    if (side >= 0 && func_80050AD0(a, b) && a[2] != 10) {
+    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
+        side = -1;
+    } else {
+        dx = A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2);
+        if ((u16)(dx + (A16(b, 0x6C) + A16(a, 0x6C))) > S16(b, 0x6E) + S16(a, 0x6E) ||
+            (u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
+            side = -1;
+        } else {
+            D_1F80019E = 0;
+            if ((s16)dx < 0) {
+                side = 0;
+            } else {
+                /* Keep the sign branch and its shared side result. */
+                register s32 right __asm__("s3") = 1;
+
+                side = right;
+            }
+        }
+    }
+
+    if (side < 0) {
+        return;
+    }
+    result = 1;
+
+    b[0x68] = 1;
+    b[0x9E] = 0;
+    switch (func_800505E8(a, b)) {
+    case 1:
+    case 4:
+    case 5:
+    case 7:
+    case 10:
+        result = 1;
+        break;
+    case 13:
+        if ((b[0x1C] & 0x7F) == 4) {
+            b[0x68] = 0;
+            contact = result;
+            goto setFacing;
+        }
+        /* fall through */
+    case 0:
+    case 3:
+    case 6:
+    case 9:
+    case 11:
+    case 12:
+        result = 2;
+        break;
+    case 2:
+    case 8:
+        result = 0;
+        b[0x68] = 0;
+        b[0x9E] = 1;
+        b[0x9F] = 0;
+        break;
+    }
+    func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+    func_8001FFE8((b[0x1C] & 0x7F) == 4 ? 6 : 7);
+    contact = result;
+setFacing:
+    if (contact && a[2] != 10) {
         b[0x68] = S16(a, 0x98);
         S16(b, 0x2E) = side & 1;
     }
 }
 
-/* Inline form of func_80052624 with the same halfword result as contact_side. */
-static inline s16 contact_overlap(u8 *a, u8 *b) {
-    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
-        return -1;
-    }
-    if ((u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) + (A16(b, 0x6C) + A16(a, 0x6C))) > S16(b, 0x6E) + S16(a, 0x6E)) {
-        return -1;
-    }
-    if ((u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
-        return -1;
-    }
-    return 1;
-}
-
-/* Allocate a contact effect and place the target beside the source. */
-static inline s32 place_contact_target(Obj *a, Obj *b) {
-    Obj *effect = func_800183E4();
-
-    if (effect) {
-        effect->unk0 = 2;
-        effect->unk2 = 0x5B;
-        effect->unk90 = a;
-        effect->unk94 = b;
-        b->unk0 = 5;
-        b->unk40->h.i = a->unk40->h.i + ((D_1F80019E & 3) << 2);
-        b->y.h.i = a->y.h.i;
-        b->unk44->h.i = a->unk44->h.i;
-        return 1;
-    }
-    return 0;
-}
-
 /* Apply the contact reaction and update the target facing or placement. */
 void func_80052B88(Obj *a, Obj *b) {
-    if (contact_overlap((u8 *)a, (u8 *)b) < 0) {
+    s32 placed;
+    s16 hit;
+
+    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B ||
+        (u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) + (A16(b, 0x6C) + A16(a, 0x6C))) > S16(b, 0x6E) + S16(a, 0x6E) ||
+        (u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
+        hit = -1;
+    } else {
+        hit = 1;
+    }
+    if (hit < 0) {
         return;
     }
     func_80050BBC((u8 *)a, (u8 *)b);
     if (a->unk2 == 10) {
         return;
     }
-    if ((u8)(a->unk2 - 5) >= 3 || !place_contact_target(a, b)) {
-        b->unk68 = 1;
-        if (a->unk2 == 1) {
-            b->unk2E = a->unk2E & 1;
-        } else if (a->unk2E < 6) {
-            b->unk2E = a->unk2E & 1;
+    if ((u8)(a->unk2 - 5) < 3) {
+        Obj *effect = func_800183E4();
+
+        if (effect) {
+            effect->unk0 = 2;
+            effect->unk2 = 0x5B;
+            effect->unk90 = a;
+            effect->unk94 = b;
+            b->unk0 = 5;
+            b->unk40->h.i = a->unk40->h.i + ((D_1F80019E & 3) << 2);
+            b->y.h.i = a->y.h.i;
+            b->unk44->h.i = a->unk44->h.i;
+            placed = 1;
         } else {
-            b->unk2E = 2;
+            placed = 0;
         }
+        if (placed) {
+            D_1F80019E = 0;
+            return;
+        }
+    }
+    b->unk68 = 1;
+    if (a->unk2 == 1) {
+        b->unk2E = a->unk2E & 1;
+    } else if (a->unk2E < 6) {
+        b->unk2E = a->unk2E & 1;
+    } else {
+        b->unk2E = 2;
     }
     D_1F80019E = 0;
 }
 
 void func_8011EDBC(u8 *, u8 *);
 
-/* Halfword inline form of func_800526E4 for the mirrored overlap test. */
-static inline s16 mirrored_contact_overlap(u8 *a, u8 *b) {
-    u16 ox;
-    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
-        return -1;
-    }
-    if (A16(b, 0x2E) & 1) {
-        ox = A16(b, 0x6E) - A16(b, 0x6C);
-    } else {
-        ox = A16(b, 0x6C);
-    }
-    if ((u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) + (ox + A16(a, 0x6C))) > S16(b, 0x6E) + S16(a, 0x6E)) {
-        return -1;
-    }
-    if ((u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(b, 0x70) + A16(a, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
-        return -1;
-    }
-    return 1;
-}
-
 /* Select the target state on contact, with a separate handler for stage 3, ID 4. */
 void func_80052D5C(u8 *a, u8 *b) {
+    s16 hit;
+
     if (D_8009BCC8 == 3 && b[3] == 4) {
         func_8011EDBC(a, b);
         return;
     }
-    if (mirrored_contact_overlap(a, b) != -1) {
+    do {
+        u16 ox;
+
+        if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
+            hit = -1;
+            break;
+        }
+        if (A16(b, 0x2E) & 1) {
+            ox = A16(b, 0x6E) - A16(b, 0x6C);
+        } else {
+            ox = A16(b, 0x6C);
+        }
+        if ((u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) + (ox + A16(a, 0x6C))) > S16(b, 0x6E) + S16(a, 0x6E) ||
+            (u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(b, 0x70) + A16(a, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
+            hit = -1;
+            break;
+        }
+        hit = 1;
+    } while (0);
+    if (hit != -1) {
         S16(b, 0x7A) = A16(a, 0x2E) & 1;
         switch (func_80050C94(a, b)) {
         case 0:
@@ -3194,15 +3544,140 @@ void func_80052D5C(u8 *a, u8 *b) {
 
 /* Apply a contact when the side test finds an overlap. */
 void func_80052F20(u8 *a, u8 *b) {
-    if (contact_side(a, b) >= 0) {
-        func_800508E4(a, b);
+    s16 side;
+    s32 dx;
+
+    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
+        side = -1;
+    } else {
+        dx = A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2);
+        if ((u16)(dx + (A16(b, 0x6C) + A16(a, 0x6C))) > S16(b, 0x6E) + S16(a, 0x6E) ||
+            (u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
+            side = -1;
+        } else {
+            D_1F80019E = 0;
+            if ((s16)dx < 0) {
+                side = 0;
+            } else {
+                /* Keep the sign branch and its shared side result. */
+                register s32 right __asm__("v0") = 1;
+
+                side = right;
+            }
+        }
+    }
+    if (side >= 0) {
+        s32 result = 1;
+
+        b[0x68] = 1;
+        b[0x9E] = 0;
+        switch (func_800505E8(a, b)) {
+        case 1:
+        case 7:
+            result = 1;
+            break;
+        case 4:
+        case 5:
+        case 10:
+            result = 1;
+            a[0x6A] = 1;
+            a[0] = 2;
+            S16(a, 0xA8) = 0x4FF;
+            break;
+        case 0:
+        case 3:
+        case 9:
+            result = 2;
+            break;
+        case 13:
+            b[0x68] = 0;
+            result = -1;
+            break;
+        case 6:
+        case 11:
+        case 12:
+            result = 2;
+            a[0x6A] = 1;
+            a[0] = 2;
+            S16(a, 0xA8) = 0x4FF;
+            break;
+        case 2:
+        case 8:
+            result = 0;
+            b[0x9E] = 1;
+            b[0x9F] = 0;
+            break;
+        }
+
+        if (result < 0) {
+            result = 0;
+        } else {
+            func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+            func_8001FFE8((b[0x1C] & 0x7F) == 4 ? 6 : 7);
+        }
     }
 }
 
 /* Apply a box contact and stop the scan on overlap. */
 void func_800530F0(u8 *a, u8 *b) {
-    if (contact_overlap(a, b) >= 0) {
-        func_800508E4(a, b);
+    s16 hit;
+
+    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B ||
+        (u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) + (A16(b, 0x6C) + A16(a, 0x6C))) > S16(b, 0x6E) + S16(a, 0x6E) ||
+        (u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
+        hit = -1;
+    } else {
+        hit = 1;
+    }
+    if (hit >= 0) {
+        s32 result = 1;
+
+        b[0x68] = 1;
+        b[0x9E] = 0;
+        switch (func_800505E8(a, b)) {
+        case 1:
+        case 7:
+            result = 1;
+            break;
+        case 4:
+        case 5:
+        case 10:
+            result = 1;
+            a[0x6A] = 1;
+            a[0] = 2;
+            S16(a, 0xA8) = 0x4FF;
+            break;
+        case 0:
+        case 3:
+        case 9:
+            result = 2;
+            break;
+        case 13:
+            b[0x68] = 0;
+            result = -1;
+            break;
+        case 6:
+        case 11:
+        case 12:
+            result = 2;
+            a[0x6A] = 1;
+            a[0] = 2;
+            S16(a, 0xA8) = 0x4FF;
+            break;
+        case 2:
+        case 8:
+            result = 0;
+            b[0x9E] = 1;
+            b[0x9F] = 0;
+            break;
+        }
+
+        if (result < 0) {
+            result = 0;
+        } else {
+            func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+            func_8001FFE8((b[0x1C] & 0x7F) == 4 ? 6 : 7);
+        }
         D_1F80019E = 0;
     }
 }
@@ -3213,7 +3688,7 @@ void func_8011EC1C(Obj *, Obj *);
 void func_8011E254(Obj *, Obj *);
 
 /* Forward a contact pair to the current stage handler. */
-inline void func_800532B4(Obj *a, Obj *b) {
+void func_800532B4(Obj *a, Obj *b) {
     switch (D_8009BCC8) {
     case 0:
         func_80124B38(a, b);
@@ -3233,9 +3708,82 @@ inline void func_800532B4(Obj *a, Obj *b) {
 /* Propagate a side hit to the other two members of the linked group. */
 void func_8005334C(u8 *a, u8 *b) {
     u8 *first, *second;
-    s16 side = contact_side(a, b);
+    s32 result;
+    s16 side;
+    s32 dx;
 
-    if (side >= 0 && func_800508E4(a, b)) {
+    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
+        side = -1;
+    } else {
+        dx = A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2);
+        if ((u16)(dx + (A16(b, 0x6C) + A16(a, 0x6C))) > S16(b, 0x6E) + S16(a, 0x6E) ||
+            (u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
+            side = -1;
+        } else {
+            D_1F80019E = 0;
+            if ((s16)dx < 0) {
+                side = 0;
+            } else {
+                /* Keep the sign branch and its shared side result. */
+                register s32 right __asm__("s3") = 1;
+
+                side = right;
+            }
+        }
+    }
+
+    if (side < 0) {
+        return;
+    }
+    result = 1;
+
+    b[0x68] = 1;
+    b[0x9E] = 0;
+    switch (func_800505E8(a, b)) {
+    case 1:
+    case 7:
+        result = 1;
+        break;
+    case 4:
+    case 5:
+    case 10:
+        result = 1;
+        a[0x6A] = 1;
+        a[0] = 2;
+        S16(a, 0xA8) = 0x4FF;
+        break;
+    case 0:
+    case 3:
+    case 9:
+        result = 2;
+        break;
+    case 13:
+        b[0x68] = 0;
+        result = -1;
+        break;
+    case 6:
+    case 11:
+    case 12:
+        result = 2;
+        a[0x6A] = 1;
+        a[0] = 2;
+        S16(a, 0xA8) = 0x4FF;
+        break;
+    case 2:
+    case 8:
+        result = 0;
+        b[0x9E] = 1;
+        b[0x9F] = 0;
+        break;
+    }
+
+    if (result < 0) {
+        result = 0;
+    } else {
+        func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        func_8001FFE8((b[0x1C] & 0x7F) == 4 ? 6 : 7);
+    }
+    if (result) {
         /* The group selector must be 0 or 1. */
         switch (b[3]) {
         case 0:
@@ -3258,7 +3806,7 @@ void func_8011E3E4(Obj *, Obj *);
 void func_8011FC7C(Obj *, Obj *);
 
 /* Forward a contact pair to the current stage handler. */
-inline void func_80053588(Obj *a, Obj *b) {
+void func_80053588(Obj *a, Obj *b) {
     switch (D_8009BCC8) {
     case 0:
         func_801248A0(a, b);
@@ -3273,7 +3821,7 @@ inline void func_80053588(Obj *a, Obj *b) {
 }
 
 /* Collision handler: like func_800522D4 using func_80051090; also clears D_1F80019E on any hit. */
-inline void func_80053608(u8 *a0, u8 *a1) {
+void func_80053608(u8 *a0, u8 *a1) {
     s16 r = func_80051090(a0, a1);
     if (r != 0) {
         if (a0[0xAC] == 1 && r == 1) {
@@ -3292,7 +3840,16 @@ inline void func_80053608(u8 *a0, u8 *a1) {
 /* Advance the second object on overlap or on an eligible contact. */
 void func_8005368C(u8 *a, u8 *b) {
     if (b[0] & 2) {
-        if (obj_overlap(a, b)) {
+        s16 hit;
+
+        if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B ||
+            (u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) + (A16(a, 0x6C) + A16(b, 0x6C))) > S16(a, 0x6E) + S16(b, 0x6E) ||
+            (u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
+            hit = 0;
+        } else {
+            hit = 1;
+        }
+        if (hit) {
             b[0] = 2;
             b[4] = 2;
             b[5] = 7;
@@ -3361,7 +3918,7 @@ void func_801242E8(Obj *, Obj *);
 void func_8011F158(Obj *, Obj *);
 
 /* Forward a contact pair to the current stage handler. */
-inline void func_800539E0(Obj *a, Obj *b) {
+void func_800539E0(Obj *a, Obj *b) {
     if (D_8009BCC8 == 0) {
         func_801242E8(a, b);
     } else {
@@ -3373,7 +3930,7 @@ void func_80124CC8(Obj *, Obj *);
 void func_8011F218(Obj *, Obj *);
 
 /* Forward a contact pair to the current stage handler. */
-inline void func_80053A1C(Obj *a, Obj *b) {
+void func_80053A1C(Obj *a, Obj *b) {
     if (D_8009BCC8 == 0) {
         func_80124CC8(a, b);
     } else {
@@ -3387,7 +3944,7 @@ void func_8011E170(Obj *, Obj *);
 void func_8011F650(Obj *, Obj *);
 
 /* Forward a contact pair to the current stage handler. */
-inline void func_80053A58(Obj *a, Obj *b) {
+void func_80053A58(Obj *a, Obj *b) {
     switch (D_8009BCC8) {
     case 0:
         func_80123D24(a, b);
@@ -3408,7 +3965,7 @@ void func_80123748(Obj *, Obj *);
 void func_8011D178(Obj *, Obj *);
 
 /* Forward a contact pair to the current stage handler. */
-inline void func_80053AF0(Obj *a, Obj *b) {
+void func_80053AF0(Obj *a, Obj *b) {
     if (D_8009BCC8 == 1) {
         func_80123748(a, b);
     } else {
@@ -3417,7 +3974,7 @@ inline void func_80053AF0(Obj *a, Obj *b) {
 }
 
 /* Call func_80051284; on result 1 push a->0x40 position by b->0x80 << 8. */
-inline void func_80053B30(u8 *a0, u8 *a1) {
+void func_80053B30(u8 *a0, u8 *a1) {
     a1[0x69] = 0;
     if (func_80051284(a0, a1) == 1) {
         **(s32 **)(a0 + 0x40) += *(s16 *)(a1 + 0x80) << 8;
@@ -3491,7 +4048,7 @@ s32 func_80053BB4(u8 *a, u8 *b) {
 }
 
 /* Dispatch interaction by b[0xC] type: 3 -> func_80053BB4 (conditional), 4 -> func_80051C98, else func_80051284. */
-inline void func_80053D14(u8 *a0, u8 *a1) {
+void func_80053D14(u8 *a0, u8 *a1) {
     switch (a1[0xC]) {
     case 3:
         if (D_8009BCC8 == 1 || (D_8009C62B & 0x40)) {
@@ -3565,18 +4122,6 @@ void func_801250E8(Obj *, Obj *);
 void func_8012523C(Obj *, Obj *);
 void func_8012533C(Obj *, Obj *);
 
-/* Separate sound calls keep the three inlined contact switches in this scan. */
-static inline void scan_contact_response(u8 *a, u8 *b) {
-    if (contact_side(a, b) >= 0 && apply_contact_kind(a, b) >= 0) {
-        func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
-        if ((b[0x1C] & 0x7F) == 4) {
-            func_8001FFE8(6);
-        } else {
-            func_8001FFE8(7);
-        }
-    }
-}
-
 /* Dispatch active target contacts by type for each enabled source. */
 void func_80053F08(void) {
     s16 count = D_1F800244;
@@ -3615,10 +4160,158 @@ void func_80053F08(void) {
                 func_8011FD70(a, b);
                 break;
             case 11:
-                scan_contact_response((u8 *)a, (u8 *)b);
+                {
+                    s16 side;
+                    s32 dx;
+
+                    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
+                        side = -1;
+                    } else {
+                        dx = A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2);
+                        if ((u16)(dx + (A16(b, 0x6C) + A16(a, 0x6C))) > S16(b, 0x6E) + S16(a, 0x6E) ||
+                            (u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
+                            side = -1;
+                        } else {
+                            D_1F80019E = 0;
+                            if ((s16)dx < 0) {
+                                side = 0;
+                            } else {
+                                /* Keep the sign branch and its shared side result. */
+                                register s32 right __asm__("v0") = 1;
+
+                                side = right;
+                            }
+                        }
+                    }
+                    if (side >= 0) {
+                        s32 result = 1;
+
+                        b->unk68 = 1;
+                        b->unk9E = 0;
+                        switch (func_800505E8(a, b)) {
+                        case 1:
+                        case 7:
+                            result = 1;
+                            break;
+                        case 4:
+                        case 5:
+                        case 10:
+                            result = 1;
+                            a->unk6A = 1;
+                            a->unk0 = 2;
+                            S16(a, 0xA8) = 0x4FF;
+                            break;
+                        case 0:
+                        case 3:
+                        case 9:
+                            result = 2;
+                            break;
+                        case 13:
+                            b->unk68 = 0;
+                            result = -1;
+                            break;
+                        case 6:
+                        case 11:
+                        case 12:
+                            result = 2;
+                            a->unk6A = 1;
+                            a->unk0 = 2;
+                            S16(a, 0xA8) = 0x4FF;
+                            break;
+                        case 2:
+                        case 8:
+                            result = 0;
+                            b->unk9E = 1;
+                            ((u8 *)b)[0x9F] = 0;
+                            break;
+                        }
+                        if (result >= 0) {
+                            func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+                            if ((((u8 *)b)[0x1C] & 0x7F) == 4) {
+                                func_8001FFE8(6);
+                            } else {
+                                func_8001FFE8(7);
+                            }
+                        }
+                    }
+                }
                 break;
             case 4:
-                scan_contact_response((u8 *)a, (u8 *)b);
+                {
+                    s16 side;
+                    s32 dx;
+
+                    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
+                        side = -1;
+                    } else {
+                        dx = A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2);
+                        if ((u16)(dx + (A16(b, 0x6C) + A16(a, 0x6C))) > S16(b, 0x6E) + S16(a, 0x6E) ||
+                            (u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
+                            side = -1;
+                        } else {
+                            D_1F80019E = 0;
+                            if ((s16)dx < 0) {
+                                side = 0;
+                            } else {
+                                /* Keep the sign branch and its shared side result. */
+                                register s32 right __asm__("v0") = 1;
+
+                                side = right;
+                            }
+                        }
+                    }
+                    if (side >= 0) {
+                        s32 result = 1;
+
+                        b->unk68 = 1;
+                        b->unk9E = 0;
+                        switch (func_800505E8(a, b)) {
+                        case 1:
+                        case 7:
+                            result = 1;
+                            break;
+                        case 4:
+                        case 5:
+                        case 10:
+                            result = 1;
+                            a->unk6A = 1;
+                            a->unk0 = 2;
+                            S16(a, 0xA8) = 0x4FF;
+                            break;
+                        case 0:
+                        case 3:
+                        case 9:
+                            result = 2;
+                            break;
+                        case 13:
+                            b->unk68 = 0;
+                            result = -1;
+                            break;
+                        case 6:
+                        case 11:
+                        case 12:
+                            result = 2;
+                            a->unk6A = 1;
+                            a->unk0 = 2;
+                            S16(a, 0xA8) = 0x4FF;
+                            break;
+                        case 2:
+                        case 8:
+                            result = 0;
+                            b->unk9E = 1;
+                            ((u8 *)b)[0x9F] = 0;
+                            break;
+                        }
+                        if (result >= 0) {
+                            func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+                            if ((((u8 *)b)[0x1C] & 0x7F) == 4) {
+                                func_8001FFE8(6);
+                            } else {
+                                func_8001FFE8(7);
+                            }
+                        }
+                    }
+                }
                 break;
             case 14:
                 func_80052F20((u8 *)a, (u8 *)b);
@@ -3641,7 +4334,81 @@ void func_80053F08(void) {
             case 16:
             case 26:
             case 28:
-                scan_contact_response((u8 *)a, (u8 *)b);
+                {
+                    s16 side;
+                    s32 dx;
+
+                    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
+                        side = -1;
+                    } else {
+                        dx = A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2);
+                        if ((u16)(dx + (A16(b, 0x6C) + A16(a, 0x6C))) > S16(b, 0x6E) + S16(a, 0x6E) ||
+                            (u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
+                            side = -1;
+                        } else {
+                            D_1F80019E = 0;
+                            if ((s16)dx < 0) {
+                                side = 0;
+                            } else {
+                                /* Keep the sign branch and its shared side result. */
+                                register s32 right __asm__("v0") = 1;
+
+                                side = right;
+                            }
+                        }
+                    }
+                    if (side >= 0) {
+                        s32 result = 1;
+
+                        b->unk68 = 1;
+                        b->unk9E = 0;
+                        switch (func_800505E8(a, b)) {
+                        case 1:
+                        case 7:
+                            result = 1;
+                            break;
+                        case 4:
+                        case 5:
+                        case 10:
+                            result = 1;
+                            a->unk6A = 1;
+                            a->unk0 = 2;
+                            S16(a, 0xA8) = 0x4FF;
+                            break;
+                        case 0:
+                        case 3:
+                        case 9:
+                            result = 2;
+                            break;
+                        case 13:
+                            b->unk68 = 0;
+                            result = -1;
+                            break;
+                        case 6:
+                        case 11:
+                        case 12:
+                            result = 2;
+                            a->unk6A = 1;
+                            a->unk0 = 2;
+                            S16(a, 0xA8) = 0x4FF;
+                            break;
+                        case 2:
+                        case 8:
+                            result = 0;
+                            b->unk9E = 1;
+                            ((u8 *)b)[0x9F] = 0;
+                            break;
+                        }
+                        if (result >= 0) {
+                            func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+                            if ((((u8 *)b)[0x1C] & 0x7F) == 4) {
+                                func_8001FFE8(6);
+                            } else {
+                                func_8001FFE8(7);
+                            }
+                        }
+                    }
+                }
                 break;
             case 39:
                 func_8011D0E0(a, b);
@@ -3745,7 +4512,11 @@ void func_80054618(void) {
                 func_800527C8((u8 *)a, (u8 *)b);
                 break;
             case 4:
-                func_80053A1C(a, b);
+                if (D_8009BCC8 == 0) {
+                    func_80124CC8(a, b);
+                } else {
+                    func_8011F218(a, b);
+                }
                 break;
             case 5:
                 func_80124E1C(a, b);
@@ -3757,10 +4528,158 @@ void func_80054618(void) {
             case 6:
             case 66:
             case 67:
-                scan_contact_response((u8 *)a, (u8 *)b);
+                {
+                    s16 side;
+                    s32 dx;
+
+                    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
+                        side = -1;
+                    } else {
+                        dx = A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2);
+                        if ((u16)(dx + (A16(b, 0x6C) + A16(a, 0x6C))) > S16(b, 0x6E) + S16(a, 0x6E) ||
+                            (u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
+                            side = -1;
+                        } else {
+                            D_1F80019E = 0;
+                            if ((s16)dx < 0) {
+                                side = 0;
+                            } else {
+                                /* Keep the sign branch and its shared side result. */
+                                register s32 right __asm__("v0") = 1;
+
+                                side = right;
+                            }
+                        }
+                    }
+                    if (side >= 0) {
+                        s32 result = 1;
+
+                        b->unk68 = 1;
+                        b->unk9E = 0;
+                        switch (func_800505E8(a, b)) {
+                        case 1:
+                        case 7:
+                            result = 1;
+                            break;
+                        case 4:
+                        case 5:
+                        case 10:
+                            result = 1;
+                            a->unk6A = 1;
+                            a->unk0 = 2;
+                            S16(a, 0xA8) = 0x4FF;
+                            break;
+                        case 0:
+                        case 3:
+                        case 9:
+                            result = 2;
+                            break;
+                        case 13:
+                            b->unk68 = 0;
+                            result = -1;
+                            break;
+                        case 6:
+                        case 11:
+                        case 12:
+                            result = 2;
+                            a->unk6A = 1;
+                            a->unk0 = 2;
+                            S16(a, 0xA8) = 0x4FF;
+                            break;
+                        case 2:
+                        case 8:
+                            result = 0;
+                            b->unk9E = 1;
+                            ((u8 *)b)[0x9F] = 0;
+                            break;
+                        }
+                        if (result >= 0) {
+                            func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+                            if ((((u8 *)b)[0x1C] & 0x7F) == 4) {
+                                func_8001FFE8(6);
+                            } else {
+                                func_8001FFE8(7);
+                            }
+                        }
+                    }
+                }
                 break;
             case 10:
-                scan_contact_response((u8 *)a, (u8 *)b);
+                {
+                    s16 side;
+                    s32 dx;
+
+                    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
+                        side = -1;
+                    } else {
+                        dx = A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2);
+                        if ((u16)(dx + (A16(b, 0x6C) + A16(a, 0x6C))) > S16(b, 0x6E) + S16(a, 0x6E) ||
+                            (u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
+                            side = -1;
+                        } else {
+                            D_1F80019E = 0;
+                            if ((s16)dx < 0) {
+                                side = 0;
+                            } else {
+                                /* Keep the sign branch and its shared side result. */
+                                register s32 right __asm__("v0") = 1;
+
+                                side = right;
+                            }
+                        }
+                    }
+                    if (side >= 0) {
+                        s32 result = 1;
+
+                        b->unk68 = 1;
+                        b->unk9E = 0;
+                        switch (func_800505E8(a, b)) {
+                        case 1:
+                        case 7:
+                            result = 1;
+                            break;
+                        case 4:
+                        case 5:
+                        case 10:
+                            result = 1;
+                            a->unk6A = 1;
+                            a->unk0 = 2;
+                            S16(a, 0xA8) = 0x4FF;
+                            break;
+                        case 0:
+                        case 3:
+                        case 9:
+                            result = 2;
+                            break;
+                        case 13:
+                            b->unk68 = 0;
+                            result = -1;
+                            break;
+                        case 6:
+                        case 11:
+                        case 12:
+                            result = 2;
+                            a->unk6A = 1;
+                            a->unk0 = 2;
+                            S16(a, 0xA8) = 0x4FF;
+                            break;
+                        case 2:
+                        case 8:
+                            result = 0;
+                            b->unk9E = 1;
+                            ((u8 *)b)[0x9F] = 0;
+                            break;
+                        }
+                        if (result >= 0) {
+                            func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+                            if ((((u8 *)b)[0x1C] & 0x7F) == 4) {
+                                func_8001FFE8(6);
+                            } else {
+                                func_8001FFE8(7);
+                            }
+                        }
+                    }
+                }
                 break;
             case 20:
                 func_80124BA0(a, b);
@@ -3769,7 +4688,81 @@ void func_80054618(void) {
                 func_80124CCC(a, b);
                 break;
             case 15:
-                scan_contact_response((u8 *)a, (u8 *)b);
+                {
+                    s16 side;
+                    s32 dx;
+
+                    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
+                        side = -1;
+                    } else {
+                        dx = A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2);
+                        if ((u16)(dx + (A16(b, 0x6C) + A16(a, 0x6C))) > S16(b, 0x6E) + S16(a, 0x6E) ||
+                            (u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
+                            side = -1;
+                        } else {
+                            D_1F80019E = 0;
+                            if ((s16)dx < 0) {
+                                side = 0;
+                            } else {
+                                /* Keep the sign branch and its shared side result. */
+                                register s32 right __asm__("v0") = 1;
+
+                                side = right;
+                            }
+                        }
+                    }
+                    if (side >= 0) {
+                        s32 result = 1;
+
+                        b->unk68 = 1;
+                        b->unk9E = 0;
+                        switch (func_800505E8(a, b)) {
+                        case 1:
+                        case 7:
+                            result = 1;
+                            break;
+                        case 4:
+                        case 5:
+                        case 10:
+                            result = 1;
+                            a->unk6A = 1;
+                            a->unk0 = 2;
+                            S16(a, 0xA8) = 0x4FF;
+                            break;
+                        case 0:
+                        case 3:
+                        case 9:
+                            result = 2;
+                            break;
+                        case 13:
+                            b->unk68 = 0;
+                            result = -1;
+                            break;
+                        case 6:
+                        case 11:
+                        case 12:
+                            result = 2;
+                            a->unk6A = 1;
+                            a->unk0 = 2;
+                            S16(a, 0xA8) = 0x4FF;
+                            break;
+                        case 2:
+                        case 8:
+                            result = 0;
+                            b->unk9E = 1;
+                            ((u8 *)b)[0x9F] = 0;
+                            break;
+                        }
+                        if (result >= 0) {
+                            func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+                            if ((((u8 *)b)[0x1C] & 0x7F) == 4) {
+                                func_8001FFE8(6);
+                            } else {
+                                func_8001FFE8(7);
+                            }
+                        }
+                    }
+                }
                 break;
             case 28:
                 func_8011FC08(a, b);
@@ -3848,17 +4841,6 @@ void func_801245FC(Obj *, Obj *);
 void func_801246C4(Obj *, Obj *);
 void func_80125FFC(u8 *, u8 *);
 
-/* Clear the previous contact and mark overlapping targets of types 26 and 38. */
-static inline void mark_box_contact(Obj *a, Obj *b) {
-    b->unk69 = 0;
-    if (obj_overlap((u8 *)a, (u8 *)b)) {
-        if (b->unk2 != 38) {
-            ((u8 *)a)[0xA0] = 4;
-        }
-        b->unk69 = 1;
-    }
-}
-
 /* Dispatch player contacts in the target queue at D_1F800224. */
 void func_80054D60(Obj *a) {
     Obj **inner = (Obj **)D_1F800224;
@@ -3885,7 +4867,11 @@ void func_80054D60(Obj *a) {
             func_80051EE0(a, b);
             break;
         case 4:
-            func_800539E0(a, b);
+            if (D_8009BCC8 == 0) {
+                func_801242E8(a, b);
+            } else {
+                func_8011F158(a, b);
+            }
             break;
         case 5:
             func_8012437C(a, b);
@@ -3894,7 +4880,20 @@ void func_80054D60(Obj *a) {
             func_801245FC(a, b);
             break;
         case 7:
-            func_80053A58(a, b);
+            switch (D_8009BCC8) {
+            case 0:
+                func_80123D24(a, b);
+                break;
+            case 3:
+                func_8011EF08(a, b);
+                break;
+            case 4:
+                func_8011E170(a, b);
+                break;
+            case 9:
+                func_8011F650(a, b);
+                break;
+            }
             break;
         case 9:
             func_80124054(a, b);
@@ -3930,7 +4929,25 @@ void func_80054D60(Obj *a) {
             func_80123390((u8 *)a, (u8 *)b);
             break;
         case 26:
-            mark_box_contact(a, b);
+            {
+                s16 hit;
+
+                b->unk69 = 0;
+
+                if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B ||
+                    (u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) + (A16(a, 0x6C) + A16(b, 0x6C))) > S16(a, 0x6E) + S16(b, 0x6E) ||
+                    (u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
+                    hit = 0;
+                } else {
+                    hit = 1;
+                }
+                if (hit) {
+                    if (b->unk2 != 38) {
+                        ((u8 *)a)[0xA0] = 4;
+                    }
+                    b->unk69 = 1;
+                }
+            }
             break;
         case 28:
             func_8011F7C0(a, b);
@@ -3948,19 +4965,48 @@ void func_80054D60(Obj *a) {
             func_8011E868(a, b);
             break;
         case 38:
-            mark_box_contact(a, b);
+            {
+                s16 hit;
+
+                b->unk69 = 0;
+
+                if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B ||
+                    (u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) + (A16(a, 0x6C) + A16(b, 0x6C))) > S16(a, 0x6E) + S16(b, 0x6E) ||
+                    (u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
+                    hit = 0;
+                } else {
+                    hit = 1;
+                }
+                if (hit) {
+                    if (b->unk2 != 38) {
+                        ((u8 *)a)[0xA0] = 4;
+                    }
+                    b->unk69 = 1;
+                }
+            }
             break;
         case 31:
             func_8011E78C(a, b);
             break;
-        case 56:
+        case 56: {
+            s16 hit;
+
             b->unk69 = 0;
-            if (obj_overlap((u8 *)a, (u8 *)b)) {
+
+            if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B ||
+                (u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) + (A16(a, 0x6C) + A16(b, 0x6C))) > S16(a, 0x6E) + S16(b, 0x6E) ||
+                (u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
+                hit = 0;
+            } else {
+                hit = 1;
+            }
+            if (hit) {
                 ((u8 *)a)[0xA8] = 3;
                 ((u8 *)a)[0xA0] = 1;
                 b->unk69 = 1;
             }
             break;
+        }
         case 36:
             func_8011E660(a, b);
             break;
@@ -3987,10 +5033,29 @@ void func_80054D60(Obj *a) {
             break;
         case 50:
         case 68:
-            func_80053B30((u8 *)a, (u8 *)b);
+            {
+                b->unk69 = 0;
+                if (func_80051284((u8 *)a, (u8 *)b) == 1) {
+                    a->unk40->w += b->unk80 << 8;
+                }
+            }
             break;
         case 69:
-            func_80053D14((u8 *)a, (u8 *)b);
+            {
+                switch (b->unkC) {
+                case 3:
+                    if (D_8009BCC8 == 1 || (D_8009C62B & 0x40)) {
+                        func_80053BB4((u8 *)a, (u8 *)b);
+                    }
+                    break;
+                case 4:
+                    func_80051C98((u8 *)a, (u8 *)b);
+                    break;
+                default:
+                    func_80051284((u8 *)a, (u8 *)b);
+                    break;
+                }
+            }
             break;
         case 30:
             func_8011E67C(a, b);
@@ -4063,14 +5128,55 @@ void func_8005548C(Obj *a) {
             func_80125274(a, b);
             break;
         case 2:
-            func_800532B4(a, b);
+            switch (D_8009BCC8) {
+            case 0:
+                func_80124B38(a, b);
+                break;
+            case 1:
+                func_801233E0(a, b);
+                break;
+            case 3:
+                func_8011EC1C(a, b);
+                break;
+            case 4:
+                func_8011E254(a, b);
+                break;
+            }
             break;
         /* Separate cases let GCC hoist the state value shared by both paths. */
         case 4:
-            func_80053608((u8 *)a, (u8 *)b);
+            {
+                s16 r = func_80051090((u8 *)a, (u8 *)b);
+                if (r != 0) {
+                    if (a->unkAC == 1 && r == 1) {
+                        b->unk0 = 2;
+                        b->unk4 = 2;
+                        b->unk5 = 1;
+                        b->unk6 = 0;
+                        b->unk69 = 0;
+                        *(Obj **)((u8 *)a + 0xE4) = b;
+                        a->unkAC = 2;
+                    }
+                    D_1F80019E = 0;
+                }
+            }
             break;
         case 27:
-            func_80053608((u8 *)a, (u8 *)b);
+            {
+                s16 r = func_80051090((u8 *)a, (u8 *)b);
+                if (r != 0) {
+                    if (a->unkAC == 1 && r == 1) {
+                        b->unk0 = 2;
+                        b->unk4 = 2;
+                        b->unk5 = 1;
+                        b->unk6 = 0;
+                        b->unk69 = 0;
+                        *(Obj **)((u8 *)a + 0xE4) = b;
+                        a->unkAC = 2;
+                    }
+                    D_1F80019E = 0;
+                }
+            }
             break;
         case 3:
         case 18:
@@ -4080,13 +5186,27 @@ void func_8005548C(Obj *a) {
             func_80125584(a, b);
             break;
         case 7:
-            func_80053588(a, b);
+            switch (D_8009BCC8) {
+            case 0:
+                func_801248A0(a, b);
+                break;
+            case 4:
+                func_8011E3E4(a, b);
+                break;
+            case 10:
+                func_8011FC7C(a, b);
+                break;
+            }
             break;
         case 8:
             func_801257A8(a, b);
             break;
         case 31:
-            func_80053AF0(a, b);
+            if (D_8009BCC8 == 1) {
+                func_80123748(a, b);
+            } else {
+                func_8011D178(a, b);
+            }
             break;
         case 9:
             func_801259DC(a, b);
@@ -4225,9 +5345,20 @@ void func_80055A44(u8 *obj) {
         D_1F80019E = D_1F800248;
         while (D_1F80019E != 0) {
             u8 *other = *entry++;
+            s16 hit;
 
             --D_1F80019E;
-            if ((other[0] & 3) && obj_overlap(obj, other)) {
+            if (!(other[0] & 3)) {
+                continue;
+            }
+            if ((u16)(A16(PTR(obj, 0x44), 2) - A16(PTR(other, 0x44), 2) + 0x2D) >= 0x5B ||
+                (u16)((A16(PTR(obj, 0x40), 2) - A16(PTR(other, 0x40), 2)) + (A16(obj, 0x6C) + A16(other, 0x6C))) > S16(obj, 0x6E) + S16(other, 0x6E) ||
+                (u16)((A16(obj, 0x16) - A16(other, 0x16)) + (A16(obj, 0x70) + A16(other, 0x70))) > S16(obj, 0x72) + S16(other, 0x72)) {
+                hit = 0;
+            } else {
+                hit = 1;
+            }
+            if (hit) {
                 obj[0x6A] = 1;
                 other[0] = 4;
                 other[4] = 2;
@@ -4246,17 +5377,6 @@ void func_80057188(void);
 void func_80125AB4(Obj *);
 void func_80053DA0(void);
 void func_800574BC(void);
-
-/* Select player state 5/2/3 when Y exceeds the camera threshold. */
-static inline void check_player_height(Obj *player) {
-    if (!D_1F8001A4 && D_1F8001D4->unk4C == 1 && D_8009C618 != 3 &&
-        player->y.h.i > D_800A38EA + 152) {
-        player->unk0 = 5;
-        player->unk4 = 2;
-        player->unk5 = 3;
-        player->unk6 = 0;
-    }
-}
 
 /* Load the player's frame bounds and run the object contact passes. */
 void func_80055BA0(void) {
@@ -4296,14 +5416,26 @@ void func_80055BA0(void) {
         func_80055A44((u8 *)player);
         if (!(D_8009BCAA | D_8009BCA7)) {
             func_8005548C(player);
-            check_player_height(player);
+            if (!D_1F8001A4 && D_1F8001D4->unk4C == 1 && D_8009C618 != 3 &&
+                player->y.h.i > D_800A38EA + 152) {
+                player->unk0 = 5;
+                player->unk4 = 2;
+                player->unk5 = 3;
+                player->unk6 = 0;
+            }
         }
         break;
     case 4:
     case 6:
         func_80055A44((u8 *)player);
         if (!(D_8009BCAA | D_8009BCA7)) {
-            check_player_height(player);
+            if (!D_1F8001A4 && D_1F8001D4->unk4C == 1 && D_8009C618 != 3 &&
+                player->y.h.i > D_800A38EA + 152) {
+                player->unk0 = 5;
+                player->unk4 = 2;
+                player->unk5 = 3;
+                player->unk6 = 0;
+            }
         }
         break;
     }
@@ -4736,7 +5868,7 @@ void func_80125FE8(Obj *, Obj *);
 void func_8011F67C(Obj *, Obj *);
 
 /* Forward the pair to the stage-specific contact handler. */
-inline void func_80056C84(Obj *a, Obj *b) {
+void func_80056C84(Obj *a, Obj *b) {
     switch (D_8009BCC8) {
     case 0:
         func_80125FE8(a, b);
@@ -4751,7 +5883,7 @@ void func_80126048(Obj *, Obj *);
 void func_8011F6DC(Obj *, Obj *);
 
 /* Forward the pair to the stage-specific contact handler. */
-inline void func_80056CD4(Obj *a, Obj *b) {
+void func_80056CD4(Obj *a, Obj *b) {
     switch (D_8009BCC8) {
     case 0:
         func_80126048(a, b);
@@ -4762,23 +5894,18 @@ inline void func_80056CD4(Obj *a, Obj *b) {
     }
 }
 
-/* Box overlap variant where a's extents are (0x6E-0x6C) / (0x72-0x70); probably a one-sided hitbox. */
-static inline s16 obj_overlap_56D24(u8 *a, u8 *b) {
-    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
-        return 0;
-    }
-    if ((u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) + (A16(b, 0x6C) + (A16(a, 0x6E) - A16(a, 0x6C)))) > S16(b, 0x6E) + S16(a, 0x6E)) {
-        return 0;
-    }
-    if ((u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(b, 0x70) + (A16(a, 0x72) - A16(a, 0x70)))) > S16(a, 0x72) + S16(b, 0x72)) {
-        return 0;
-    }
-    return 1;
-}
-
-/* On overlap (see obj_overlap_56D24) sets b+0x68 = 1. */
+/* Set b+0x68 when the one-sided box overlaps. */
 void func_80056D24(u8 *a, u8 *b) {
-    if (obj_overlap_56D24(a, b)) {
+    s16 hit;
+
+    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B ||
+        (u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) + (A16(b, 0x6C) + (A16(a, 0x6E) - A16(a, 0x6C)))) > S16(b, 0x6E) + S16(a, 0x6E) ||
+        (u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(b, 0x70) + (A16(a, 0x72) - A16(a, 0x70)))) > S16(a, 0x72) + S16(b, 0x72)) {
+        hit = 0;
+    } else {
+        hit = 1;
+    }
+    if (hit) {
         b[0x68] = 1;
     }
 }
@@ -4940,7 +6067,14 @@ void func_80057188(void) {
                 func_80125FA4(a, b);
                 break;
             case 4:
-                func_80056C84(a, b);
+                switch (D_8009BCC8) {
+                case 0:
+                    func_80125FE8(a, b);
+                    break;
+                case 3:
+                    func_8011F67C(a, b);
+                    break;
+                }
                 break;
             case 6:
                 func_801260C0(a, b);
@@ -5037,7 +6171,14 @@ void func_800574BC(void) {
                 func_80125FA4(a, b);
                 break;
             case 4:
-                func_80056CD4(a, b);
+                switch (D_8009BCC8) {
+                case 0:
+                    func_80126048(a, b);
+                    break;
+                case 3:
+                    func_8011F6DC(a, b);
+                    break;
+                }
                 break;
             case 6:
                 func_801260C0(a, b);
@@ -5063,11 +6204,21 @@ void func_800574BC(void) {
             case 0x22:
                 func_8011F720(a, b);
                 break;
-            case 0x1B:
-                if (obj_overlap_56D24((u8 *)a, (u8 *)b)) {
+            case 0x1B: {
+                s16 hit;
+
+                if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B ||
+                    (u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) + (A16(b, 0x6C) + (A16(a, 0x6E) - A16(a, 0x6C)))) > S16(b, 0x6E) + S16(a, 0x6E) ||
+                    (u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(b, 0x70) + (A16(a, 0x72) - A16(a, 0x70)))) > S16(a, 0x72) + S16(b, 0x72)) {
+                    hit = 0;
+                } else {
+                    hit = 1;
+                }
+                if (hit) {
                     b->unk68 = 1;
                 }
                 break;
+            }
             case 0x34:
                 func_80120CB4(a, b);
                 break;
