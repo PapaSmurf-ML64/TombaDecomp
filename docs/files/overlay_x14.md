@@ -77,6 +77,9 @@ table shares the start of the module's read-only section with the label
 | `func_8011E55C` | Run a timed area event and restore the animation after it finishes. |
 | `func_80118EA8` | Pull in the linked object, bounce around the screen, change scale and set the area flag. |
 | `func_801197E8` | Move vertically between two limits selected by area. |
+| `func_8011994C` | Orbit a linked object, spin, or move between horizontal or vertical limits according to area. |
+| `func_8011DE4C` | Time the animation changes and set the player’s facing direction. Case 5 reads the player pointer before assigning it, as in the original. |
+| `func_8011E194` | Track a falling object, play the impact effect, then bounce and settle. |
 | `func_8011BCE0` | Check the game state flag before applying the directional hit reaction. |
 | `func_8011BF60` | Select a hit test and reaction by area and subtype. |
 | `func_8011C73C` | Test the horizontal sweep and record the object contacted. |
@@ -195,11 +198,8 @@ The second label in each pair falls inside the enclosing routine. Refresh existi
 | `func_80120AB0` | 49/60 | Allocation branch and direction argument scheduling. |
 | `func_80116778` | 4/26 | Binding the child pointer leaves an extra copy. An unused return value conflicts with the caller’s void declaration. |
 | `func_80118D9C` | 5/67 | The two masked angle stores and subtraction use different registers. |
-| `func_8011994C` | 23/249 | The horizontal limits and state increment in area six are scheduled differently. |
-| `func_8011E194` | 7/242 | The animation pointer and impact coordinates load in a different order. |
 | `func_8011AB74` | 5/503 | The compiler places the sprite-part pointer 16 bytes higher in the stack frame. |
 | `func_8011B350` | 5/512 | The sprite-part pointer spills 16 bytes higher in the stack frame, as in `func_8011AB74`. |
-| `func_8011DE4C` | 5/210 | Case 5 appears to read a pointer before assigning it. The closest draft also schedules the hit setup differently. Initializing the pointer to the player changes the function size. |
 | `func_8012225C` | 4/34 | Child pointer copy and allocation branch scheduling. |
 | `func_80123760` | 4/45 | Child pointer copy and allocation branch scheduling. |
 | `func_80123B8C` | 4/53 | Child pointer copy and allocation branch scheduling. |

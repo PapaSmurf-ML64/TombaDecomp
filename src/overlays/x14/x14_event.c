@@ -383,8 +383,116 @@ void func_801197E8(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: Area-six horizontal limits and state increment are scheduled differently (23/249 words). */
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011994C);
+extern s16 D_80124FB4[], D_80124FC4[];
+extern volatile s16 D_80124FE0, D_80124FE2;
+extern void *D_80129320;
+
+/* Set up the area object and update its orbit, spin or movement between limits. */
+void func_8011994C(Obj *obj) {
+    Obj *other;
+    s32 dx, dy, angle, next;
+    u16 *area;
+
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        area = &D_8009BCCA;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        angle = D_80124FC4[*area];
+        obj->unk8C = angle;
+        obj->unkA = 9;
+        obj->unk1E = 8;
+        obj->unkA6 = 0;
+        obj->unkA5 = 0;
+        obj->unkA7 = 0;
+        obj->unk6A = 0;
+        obj->unkD = 1;
+        obj->unk38 = angle;
+        obj->unk30 = obj->unk8C;
+        obj->unk8 = D_80124FB4[*area] << 6 | 15;
+        obj->unk3C = D_1F8002DC[0];
+        obj->unk24 = D_80129320;
+        func_800229FC(obj);
+        break;
+    case 1:
+        func_80022E44(obj);
+        if (D_8009BCA0.unk0) break;
+        switch (D_8009BCCA) {
+        case 0:
+            other = (Obj *)D_8009BCBC;
+            if (!obj->unk6A && other) {
+                obj->unk8C = ((4096 - other->unk8C) >> 4) & 255;
+                obj->unk40->h.i = other->x.h.i;
+                obj->y.h.i = other->y.h.i;
+            }
+            break;
+        case 2:
+            other = (Obj *)D_8009BCBC;
+            if (!obj->unk6A && other) {
+                obj->unk30 = (obj->unk30 + 1) & 255;
+                dx = D_8007DB88[obj->unk30];
+                dy = D_8007D788[obj->unk30];
+                obj->unk40->w = other->unk40->w + (dx * 7 << 8);
+                obj->y.w = other->y.w + (dy * 7 << 8);
+                obj->unk8C = (obj->unk30 + 128) & 255;
+            }
+            break;
+        case 3:
+            if (!obj->unk6A) obj->unk8C = (obj->unk8C - 1) & 255;
+            break;
+        case 4:
+            if (!obj->unk6A) obj->unk8C = (obj->unk8C + 1) & 255;
+            break;
+        case 5:
+            if (!obj->unk6A) {
+                obj->unk8C = (obj->unk8C + 1) & 255;
+                func_801197E8(obj);
+            }
+            break;
+        case 6:
+            if (obj->unk6A) break;
+            obj->unk8C = (obj->unk8C + 1) & 255;
+            switch (obj->unk7) {
+            case 0:
+                /* Store the first limit before fetching the second. */
+                ((volatile Obj *)obj)->unk74 = D_80124FE0;
+                obj->unk76 = D_80124FE2;
+                obj->unk7++;
+                break;
+            case 1:
+                if (++obj->x.h.i > obj->unk74) {
+                    obj->x.h.i = obj->unk74;
+                    next = obj->unk7 + 1;
+                    goto setDirection;
+                }
+                break;
+            case 2:
+                if (--obj->x.h.i < obj->unk76) {
+                    next = 1;
+                    obj->x.h.i = obj->unk76;
+setDirection:
+                    obj->unk7 = next;
+                }
+                break;
+            }
+            break;
+        case 1:
+        case 7:
+            if (!obj->unk6A) func_801197E8(obj);
+            break;
+        default:
+            return;
+        }
+        func_80118EA8(obj);
+        break;
+    case 2:
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 extern void *D_8012933C;
 
@@ -1760,11 +1868,186 @@ void func_8011DAB0(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: Case 5 reads a pointer before assignment. Even that draft differs in hit setup order (5/210 words). */
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011DE4C);
+/* Time the animation changes, then turn the player toward the object and reset. */
+void func_8011DE4C(Obj *obj) {
+    Obj *player;
 
-/* NONMATCHING notes: Animation and impact position loads differ in order (7/242 words). */
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011E194);
+    switch (obj->unk6) {
+    case 0:
+        obj->unk9C = 0;
+        obj->unk20 = 8;
+        obj->unk6++;
+        func_8011CBD0(obj, 11);
+        break;
+    case 1:
+        if (--obj->unk20 == -1) {
+            func_8011CBD0(obj, 12);
+            obj->unk20 = 8;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8011CBD0(obj, 12);
+        obj->unk20 = 120;
+        obj->unk6++;
+        break;
+    case 4:
+        if (--obj->unk20 == -1) {
+            func_8011CBD0(obj, 12);
+            obj->unk20 = 60;
+            obj->unk6++;
+        }
+        break;
+    case 5:
+        func_80022A50(obj);
+        /* The original tests player before assigning it. */
+        if (!(player->unk0 & 2) && --obj->unk20 == -1) {
+            s32 x, playerX;
+
+            func_8011CBD0(obj, 14);
+            player = &D_800A5398;
+            obj->unk6++;
+            player->unk0 = 2;
+            x = obj->unk40->h.i;
+            playerX = D_800A5398.unk40->h.i;
+            D_800A5398.unk4 = 2;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            D_800A5398.unk2E = playerX < x;
+            func_800505B0((u8 *)player, 1);
+        }
+        break;
+    case 6:
+        if (func_80022A50(obj)) {
+            obj->unk0 = 1;
+            obj->unk68 = 0;
+            obj->unk4 = 1;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            obj->unk7 = 0;
+            obj->unk8C = 0;
+        }
+        break;
+    case 7:
+        break;
+    }
+}
+
+/* Track the falling object, play an impact effect, then bounce and settle. */
+void func_8011E194(Obj *obj) {
+    s32 hit;
+    /* Holding X and the bounds pointer separately keeps the animation
+       pointer load between the two tracking stores. */
+    register s32 startX __asm__("v0");
+    s32 startY;
+    void **animations;
+    register u8 *bounds __asm__("v1");
+
+    switch (obj->unk6) {
+    case 0:
+        D_8009BCA0.unk7 = 1;
+        D_8009BCA0.unk6 = 1;
+        D_8009BCA0.unkA = 1;
+        /* Struct accesses keep the position loads after these stores. */
+        ((struct { u8 mode; } *)&D_800A38BB)->mode = 3;
+        ((Fix32 *)&D_800A38D0)->w = 0;
+        bounds = (u8 *)obj->unk90;
+        startX = obj->unk40->w;
+        startY = obj->y.w;
+        D_1F800190 = startY;
+        animations = *(void ***)obj->padA8;
+        D_1F80018C = startX;
+        obj->unk9C = 0;
+        obj->unk6A = 1;
+        obj->unk6++;
+        bounds += 60;
+        obj->unk6C = *bounds++;
+        obj->unk6E = *bounds++;
+        obj->unk70 = *bounds++;
+        obj->unk72 = *bounds;
+        *(s16 *)&obj->unkAC = 15;
+        obj->unk24 = animations[15];
+        func_800229FC(obj);
+        obj->unk28 = D_8007728C;
+        break;
+    case 1:
+        if (obj->unk2E & 2) {
+            obj->y.w += 0x48000;
+            hit = func_8011CAF4(obj);
+        } else {
+            func_80022684(obj);
+            hit = func_8011CA00(obj);
+        }
+        if (hit) {
+            /* Load all impact coordinates before advancing the state. */
+            register s32 x __asm__("a1") = obj->x.h.i;
+            register s32 y __asm__("a2") = obj->y.h.i;
+            register s32 z __asm__("a3") = obj->z.h.i;
+            obj->unk6A = 0;
+            obj->unk6++;
+            func_800224FC(1, x, y, z);
+            func_8001FFE8(6);
+        }
+        if (obj->unk2E & 1) {
+            obj->unk8C = (obj->unk8C + 20) & 255;
+        } else {
+            obj->unk8C = (obj->unk8C - 20) & 255;
+        }
+        goto track;
+    case 2:
+        if (obj->unk2E & 2) obj->unk7A = obj->unk2E & 1;
+        else obj->unk7A = ~obj->unk2E & 1;
+        func_8001FFE8(7);
+        obj->unk82 = -1024;
+        obj->unk9C = 1;
+        obj->unk6A = 0;
+        obj->unk28 = D_8007722C;
+        obj->unk6++;
+        /* Fall through. */
+    case 3:
+        if (obj->unk7A) {
+            obj->unk8C = (obj->unk8C + 20) & 255;
+        } else {
+            obj->unk8C = (obj->unk8C - 20) & 255;
+        }
+        func_80022618(obj, obj->unk7A);
+        func_8011C948(obj);
+        if ((obj->unk82 += 64) > 1024) obj->unk82 = 1024;
+        obj->y.w += obj->unk82 << 8;
+        if (obj->unk82 > 0) {
+            obj->unk9C = 2;
+            if (func_8011CAF4(obj)) {
+                obj->unk9C = 0;
+                obj->unk8C = 0;
+                obj->unk6++;
+                obj->unk2E &= 1;
+            }
+        }
+track:
+        D_1F80018C = obj->unk40->w;
+        D_1F800190 = obj->y.w;
+        break;
+    case 4:
+        func_8011CBD0(obj, 13);
+        obj->unk20 = 60;
+        obj->unk6++;
+        D_1F80018C = obj->unk40->w;
+        D_1F800190 = obj->y.w;
+        D_800A38BB = 6;
+        func_80115F60(obj);
+        break;
+    case 5:
+        if (--obj->unk20 == -1) {
+            obj->unk8C = 0;
+            obj->unk5 = 2;
+            obj->unk6 = 0;
+            obj->unk7 = 0;
+        }
+        break;
+    }
+}
 
 extern u8 D_8009C273[];
 extern s16 D_80125164[];
@@ -1827,9 +2110,6 @@ void func_8011E55C(Obj *obj) {
         break;
     }
 }
-
-void func_8011DE4C(Obj *obj);
-void func_8011E194(Obj *obj);
 
 /* Initialize the area event and dispatch its active and hit reaction states. */
 void func_8011E824(Obj *obj) {
