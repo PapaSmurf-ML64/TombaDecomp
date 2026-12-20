@@ -1039,8 +1039,86 @@ s16 func_80043AB0(u8 *a0, s16 a1, s16 a2, s32 a3) {
     return func_80043740(a0, a1, a2, (s16)((a3 & 1) | 0xFF00));
 }
 
-/* NONMATCHING: 1 of 124 words differs. Testing the shifted count in v0 removes the final zero assignment. */
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80043B3C);
+/* Raise the object to the first blocking span above the probe. */
+s16 func_80043B3C(p, x, y)
+    void *p;
+    s16 x;
+    s16 y;
+{
+    Obj *obj = p;
+    /* Keep the count in t0 and reuse the probe Y register for span width. */
+    register s16 count asm("t0");
+    register s16 width asm("a2");
+    s16 top, height, lo, column, surface, delta;
+    /* Reuse v0 for the cursor, packed dimensions and shifted count test. */
+    register u32 packed asm("v0");
+    u16 flags;
+    register s32 test asm("v0");
+
+    u8 unused[8]; /* Preserve the eight-byte stack frame. */
+
+    {
+        register u16 *pos asm("v0") = D_1F800278;
+
+        D_1F800278 = pos + 1;
+        test = (s16)*pos;
+    }
+    count = test;
+    if (!test) {
+        return 0;
+    }
+    do {
+        count--;
+        flags = *D_1F800278++;
+        if (!(flags & 2)) {
+            D_1F800278 += 3;
+            goto skip;
+        }
+        if (flags & 16) {
+            D_1F800278 += 3;
+            goto skip;
+        }
+        top = *D_1F800278++;
+        height = *D_1F800278++;
+        packed = *D_1F800278++;
+        lo = packed & 15;
+        packed >>= 4;
+        width = packed & 15;
+        test = (u32)count << 16;
+        if (!width) {
+            continue;
+        }
+        if (y < top - 16) {
+            goto skip;
+        }
+        column = (u8)x & 7;
+        if (column < lo || column > lo + width) {
+            goto skip;
+        }
+        if (!height) {
+            surface = top;
+        } else {
+            surface = top + height * ((x - lo) % width) / width;
+        }
+        delta = surface - y;
+        if (delta > 0) {
+            obj->y.h.i += delta;
+            obj->y.h.frac = 0;
+            D_1F80027E = height;
+            D_1F800280 = top;
+            D_1F800282 = flags;
+            return 1;
+        }
+skip:
+        test = (u32)count << 16;
+    } while (test);
+    {
+        /* A separate halfword result keeps the zero assignment after the count test. */
+        register s16 empty asm("v0") = 0;
+
+        return empty;
+    }
+}
 
 /* Look up collision height at (x, a2) for obj (stores lookup in D_1F800278) and run a probe routine; returns its s16 result. */
 s16 func_80043D2C(a0, a1, a2)
