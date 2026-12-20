@@ -183,6 +183,7 @@ From the source comments; not yet described in the sections above.
 | `func_800F79C0` | Probably: play sound 0x1C, start animation D_80010E00, set 0x8C from index table, next sub-state. |
 | `func_800F7A48` | Update the vertical launch, handle contact and reset after the landing animation. |
 | `func_800F7EDC` | Position the actor around the held object and advance the angle. |
+| `func_800F808C` | Swing with the moving object and handle release or a drop. The original leaves the unused phase argument uninitialized on the first call. |
 | `func_800F88A8` | Position the actor around its origin and set rotation from the low byte of the angle. |
 | `func_800F89E4` | Choose a landing animation or move down nine pixels and forward two. |
 | `func_800F8C08` | Swing about the saved position and check release inputs. The original leaves the unused phase argument uninitialized on the first call. |

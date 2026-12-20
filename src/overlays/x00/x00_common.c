@@ -2755,7 +2755,234 @@ void func_800F7EDC(Obj *obj, s32 unused, s32 rotation) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F808C);
+extern u8 D_80011268[];
+
+/* Swing with the moving object and handle release or a drop. */
+void func_800F808C(Obj *o) {
+    /* The original leaves phase uninitialized. func_800F7EDC ignores this argument.
+       Keep the incoming low half of s2 and prepare the call before updating the HUD. */
+    register s16 phase asm("s2");
+    u8 *h;
+    u8 *start;
+    u8 *state;
+    u8 *swing;
+    /* Reuse the table index register for the selected pair. */
+    register u8 *pair asm("v0");
+    /* Keep the vertical offset in the trig return register. */
+    register s16 heightOffset asm("v0");
+    Obj *held;
+    Obj *target;
+    s32 rotation;
+    register Obj *actor asm("a0");
+    register s32 arg asm("a1");
+    register s32 tilt asm("a2");
+    volatile u16 *pad;
+    volatile u16 *release;
+
+    switch (o->unk6) {
+    case 0:
+        if (o->unkAC >= 2) {
+            D_8009C650 = D_800A547C;
+            D_8009C650->unk4 = 2;
+            D_8009C650->unk5 = 2;
+            D_8009C650->unk6 = 0;
+        }
+        o->unkAC = 0;
+        D_8009BC9C = 0;
+        o->unkC7 = 1;
+        o->unk9D = 0;
+        o->unkC6 = 0;
+        o->unkE3 = 0;
+        D_8009B698[0] = 0;
+        D_8009E454->unk69 = 1;
+        start = D_8009B698;
+        *(s16 *)&o->unkB6 = -0x420;
+        *(u16 *)(start + 2) = 16;
+        *(u16 *)(start + 14) = 0;
+        o->unkB2 = 2;
+        start[8] = 0;
+        D_8009B698[9] = 0;
+        state = D_8009B698;
+        held = D_8009E454;
+        *(u16 *)(state + 12) = 0;
+        *(u16 *)(state + 40) = 65535;
+        *(u16 *)(state + 42) = 65535;
+        o->unk80 = 0;
+        o->unk82 = 0;
+        o->unkB0 = 0;
+        o->unk84 = 0;
+        o->unk88 = 0;
+        o->unk8C = 0;
+        o->unk30 = held->unk40->h.i + o->unkB8;
+        o->unk34 = held->y.h.i + (s16)o->unkBA;
+        func_800200EC(4, 127);
+        o->unkAA = 1;
+        o->unk6++;
+        /* fall through */
+    case 1:
+        swing = D_8009B698;
+        o->unkB6 += *(u16 *)(swing + 14);
+        if (o->unkB6 < 0x800)
+            swing[8] = 1;
+        if ((u32)(o->unkB6 - 0x800) < 0x800)
+            D_8009B698[8] = 0;
+        if ((u16)(o->unkB6 + 0x7FF) < 0x800)
+            D_8009B698[8] = 0;
+        if ((u16)(o->unkB6 + 0xFFF) < 0x800)
+            D_8009B698[8] = 1;
+        if ((s16)o->unkB6 == 0) {
+            swing = D_8009B698;
+            if (*(s16 *)(swing + 14) > 0) {
+                o->unkB2--;
+                pair = &D_80114578[o->unkB2 * 2];
+                *(u16 *)(swing + 14) = pair[0];
+                *(u16 *)(swing + 2) = pair[1];
+            }
+        }
+        actor = o;
+        arg = 0;
+        rotation = (s16)o->unkB6 >> 4;
+        *(u16 *)(D_8009B698 + 46) = 65535;
+        o->unk24 = D_80011268;
+        func_80022A24(actor, arg);
+        actor = o;
+        arg = phase;
+        tilt = rotation;
+        D_8009B698[1] = 16;
+        func_800F7EDC(actor, arg, tilt);
+        if (o->unkB2 < 2)
+            o->unk6++;
+        break;
+    case 2:
+        swing = D_8009B698;
+        o->unkB6 += *(u16 *)(swing + 14);
+        if (o->unkB6 < 0x800)
+            swing[8] = 1;
+        if ((u32)(o->unkB6 - 0x800) < 0x800)
+            D_8009B698[8] = 0;
+        if ((u16)(o->unkB6 + 0x7FF) < 0x800)
+            D_8009B698[8] = 0;
+        if ((u16)(o->unkB6 + 0xFFF) < 0x800)
+            D_8009B698[8] = 1;
+        if ((s16)o->unkB6 == 0) {
+            swing = D_8009B698;
+            if (*(s16 *)(swing + 14) > 0) {
+                o->unkB2--;
+                pair = &D_80114578[o->unkB2 * 2];
+                *(u16 *)(swing + 14) = pair[0];
+                *(u16 *)(swing + 2) = pair[1];
+            } else {
+                swing[9] = 1;
+            }
+        }
+        h = D_8009B698;
+        *(u16 *)(h + 0x2C) = 7;
+        if (*(u16 *)(h + 0x2E) != 7) {
+            *(u16 *)(h + 0x2C) = 7;
+            func_800EEF64(o);
+            func_80022A24(o, 0);
+            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+        }
+        func_80022A50(o);
+        tilt = (s16)o->unkB6 >> 4;
+        func_800F7EDC(o, ((u32)tilt >> 2) & 63, tilt);
+        if (!o->unkB2) {
+            o->unk8C = 0;
+            o->unk6++;
+        }
+        if (!D_8009B698[9])
+            break;
+        release = D_8009C9D8;
+        if (*release & D_1F8003C6) {
+            D_8009B698[9] = 0;
+            o->unk5 = 11;
+            o->unk6 = 0;
+            o->unkAA = 0;
+            D_8009E454->unk69 = 0;
+        }
+        if (*release & 16) {
+            D_8009B698[9] = 0;
+            o->unk5 = 11;
+            o->unk6 = 0;
+            o->unkAA = 0;
+            D_8009E454->unk69 = 0;
+        }
+        if (*release & 64) {
+            D_8009B698[9] = 0;
+            o->unkAC = 1;
+            o->unk9E = 0;
+            o->unkB2 = 0;
+            o->unk80 = 0;
+            o->unk82 = 0;
+            o->unk30 = 0;
+            o->unk34 = 0;
+            o->unk7C = 0;
+            o->unk7E = 0;
+            o->unk20 = 10;
+            o->unk84 = 0;
+            o->unk88 = (o->unk2E & 1) ? 240 : 16;
+            o->unk8C = 0;
+            o->unk40->h.i += (o->unk2E & 1) ? 10 : -10;
+            o->unk5 = 2;
+            o->unk6 = 3;
+            o->unkAA = 0;
+            o->y.h.i += 4;
+            D_8009E454->unk69 = 0;
+        }
+        break;
+    case 3:
+        target = D_8009E454;
+        o->unk30 = target->unk40->h.i + o->unkB8;
+        o->unk34 = target->y.h.i + (s16)o->unkBA;
+        o->unk40->h.i = o->unk30;
+        if (o->unk2E & 1)
+            heightOffset = func_8002299C(((target->unk8C >> 4) + 112) & 255, target->unk6C);
+        else
+            heightOffset = func_8002299C(((target->unk8C >> 4) + 16) & 255, target->unk6C);
+        /* Finish positioning before setting up the animation call. */
+        do {
+            o->y.h.i = heightOffset + o->unk34 + 16;
+        } while (0);
+        func_80022A50(o);
+        pad = D_8009C9D8;
+        if (*pad & D_1F8003C6) {
+            D_8009B698[9] = 0;
+            o->unk5 = 11;
+            o->unk6 = 0;
+            o->unkAA = 0;
+            D_8009E454->unk69 = 0;
+        }
+        if (*pad & 16) {
+            D_8009B698[9] = 0;
+            o->unk5 = 11;
+            o->unk6 = 0;
+            o->unkAA = 0;
+            D_8009E454->unk69 = 0;
+        }
+        if (*pad & 64) {
+            D_8009B698[9] = 0;
+            o->unkAC = 1;
+            o->unk9E = 0;
+            o->unkB2 = 0;
+            o->unk80 = 0;
+            o->unk82 = 0;
+            o->unk30 = 0;
+            o->unk34 = 0;
+            o->unk7C = 0;
+            o->unk7E = 0;
+            o->unk20 = 10;
+            o->unk84 = 0;
+            o->y.h.i += 8;
+            o->unk88 = (o->unk2E & 1) ? 240 : 16;
+            o->unk8C = 0;
+            o->unk5 = 2;
+            o->unk6 = 3;
+            o->unkAA = 0;
+            D_8009E454->unk69 = 0;
+        }
+        break;
+    }
+}
 
 /* Position the object around its origin and advance the signed rotation. */
 void func_800F88A8(Obj *o, s32 phase, s32 angle) {
@@ -2845,8 +3072,6 @@ void func_800F89E4(Obj *o) {
         o->unk6 = 0;
     }
 }
-
-extern u8 D_80011268[];
 
 /* Swing about the saved position, then check the directional release inputs. */
 void func_800F8C08(Obj *o) {
