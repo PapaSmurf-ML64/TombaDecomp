@@ -1,6 +1,5 @@
 #include "common.h"
 
-
 /* Fold a 4096-unit turn into the quarter-wave sine table for cosine. */
 s32 rcos(s32 angle) {
     if (angle < 0)

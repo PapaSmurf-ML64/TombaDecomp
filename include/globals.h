@@ -351,7 +351,6 @@ extern FrameBuffer D_8009CA10[2];
 extern Blk32 D_1F8000F8;
 extern u8 D_8009C377;
 
-
 /* Scratchpad matrices: D_1F800000 scratch/local, D_1F800020 and
    D_1F800090 helpers, D_1F8000C0 the view (camera) matrix followed by
    the camera's 16.16 position/angle halves. */
@@ -504,8 +503,6 @@ extern u32 D_80097CB0[];
 extern u32 D_800A15D0, D_800A15CC, D_8009CA08, D_8009BC7C;
 extern void (*D_8009C85C)(void), (*D_8009C860)(void);
 
-
-
 extern s32 D_80097614, D_80097618;
 
 extern u16 D_800A3344, D_800A3346, D_8009B690, D_8009B692;
@@ -529,10 +526,6 @@ extern u16 D_8009E4BE[], D_8009E4C0[], D_8009E4C2[];
 extern u8 D_8009EB50;
 extern s16 D_800A32B0, D_8009E4A2;
 extern u32 D_800A3300[];
-
-
-
-
 
 extern volatile u32 *D_80097570;
 

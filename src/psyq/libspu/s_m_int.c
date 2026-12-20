@@ -1,6 +1,5 @@
 #include "retail_sound.h"
 
-
 #define BLOCKS ((SoundBlock *)D_80097CAC)
 #define FREE 0x80000000
 #define TAIL 0x40000000

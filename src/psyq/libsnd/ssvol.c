@@ -1,6 +1,5 @@
 #include "common.h"
 
-
 /* Pack the sequence and track numbers for the voice manager. */
 void _SsSndSetVol(s16 id, s16 track, s16 left, s16 right) {
     _SsVmSetSeqVol(id | ((u16)track << 8), left, right, 1);

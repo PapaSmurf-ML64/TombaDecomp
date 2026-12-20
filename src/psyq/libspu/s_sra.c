@@ -1,6 +1,5 @@
 #include "common.h"
 
-
 typedef struct {
     u32 mask;
     u16 values[32];
