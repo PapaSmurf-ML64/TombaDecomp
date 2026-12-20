@@ -19,9 +19,13 @@ extern s32 D_8009BCFC[][8];
 extern s16 D_800B0778;
 extern void func_8002907C(u8 *);
 
-/* Mark an object visible and run the handler selected by its low seven bits. */
-static inline void dispatchVisibleObject(Obj *obj)
+/* Dispatch an active object inside the camera window with the given margin. */
+s32 func_80022C08(Obj *obj, s32 margin)
 {
+    if (!obj->unk0) return 0;
+    obj->unk1 = 0;
+    if ((u16)(obj->unk40->h.i - D_1F800176 + margin) > 320 + (s16)margin * 2) return 0;
+    if ((u16)(D_1F800186 - obj->y.h.i + margin) > 240 + (s16)margin * 2) return 0;
     obj->unk1 = 1;
     switch (obj->unk1C & 0x7F) {
     case 1: func_80018BC8(obj); break;
@@ -32,16 +36,6 @@ static inline void dispatchVisibleObject(Obj *obj)
     case 7: func_80018D40(obj); break;
     case 8: func_80018CC8(obj); break;
     }
-}
-
-/* Dispatch an active object inside the camera window with the given margin. */
-s32 func_80022C08(Obj *obj, s32 margin)
-{
-    if (!obj->unk0) return 0;
-    obj->unk1 = 0;
-    if ((u16)(obj->unk40->h.i - D_1F800176 + margin) > 320 + (s16)margin * 2) return 0;
-    if ((u16)(D_1F800186 - obj->y.h.i + margin) > 240 + (s16)margin * 2) return 0;
-    dispatchVisibleObject(obj);
     return 1;
 }
 
@@ -51,7 +45,16 @@ s32 func_80022D3C(Obj *obj, s32 margin)
     if (!obj->unk0) return 0;
     obj->unk1 = 0;
     if ((u16)(obj->unk40->h.i - D_1F800176 + margin) > 320 + (s16)margin * 2) return 0;
-    dispatchVisibleObject(obj);
+    obj->unk1 = 1;
+    switch (obj->unk1C & 0x7F) {
+    case 1: func_80018BC8(obj); break;
+    case 2: func_80018C04(obj); break;
+    case 3: func_80018C40(obj); break;
+    case 4: func_80018C8C(obj); break;
+    case 5: func_80018D04(obj); break;
+    case 7: func_80018D40(obj); break;
+    case 8: func_80018CC8(obj); break;
+    }
     return 1;
 }
 
@@ -64,7 +67,16 @@ s32 func_80022E44(void *p)
     obj->unk1 = 0;
     if ((u16)(obj->unk40->h.i - D_1F800176 + 64) >= 449) return 0;
     if ((u16)(D_1F800186 - obj->y.h.i + 64) >= 369) return 0;
-    dispatchVisibleObject(obj);
+    obj->unk1 = 1;
+    switch (obj->unk1C & 0x7F) {
+    case 1: func_80018BC8(obj); break;
+    case 2: func_80018C04(obj); break;
+    case 3: func_80018C40(obj); break;
+    case 4: func_80018C8C(obj); break;
+    case 5: func_80018D04(obj); break;
+    case 7: func_80018D40(obj); break;
+    case 8: func_80018CC8(obj); break;
+    }
     return 1;
 }
 
@@ -209,23 +221,6 @@ void func_8002337C(u8 *a)
 
 extern s32 *D_800A38EC, *D_800A38F0;
 
-/* Set movement and depth pointers for each active object in a pool. */
-static inline void setPoolAxes(u8 *entry, s32 stride, s32 count) {
-    for (D_1F80019C = 0; D_1F80019C < count; D_1F80019C++, entry += stride) {
-        Obj *obj = (Obj *)entry;
-
-        if (obj->unk0) {
-            if (!(D_1F8001C8 & 1)) {
-                obj->unk40 = &obj->x;
-                obj->unk44 = &obj->z;
-            } else {
-                obj->unk44 = &obj->x;
-                obj->unk40 = &obj->z;
-            }
-        }
-    }
-}
-
 /* Set movement and depth pointers for the player, camera and three object pools. */
 void func_800233B8(void) {
     Obj *player = &D_800A5398;
@@ -248,34 +243,97 @@ void func_800233B8(void) {
         D_800A38F0 = x;
         D_800A38EC = x + 2;
     }
-    setPoolAxes(D_800B07D8[0], 0xEC, 4);
-    setPoolAxes(D_800A5970[0], 0xD4, 200);
-    setPoolAxes(D_800A3D08, 0x6C, 10);
-}
+    {
+        u8 *entry = D_800B07D8[0];
 
-/* Map the two alternate stages to the stage flag rows they share. */
-static inline s32 stageFlagRow(void) {
-    s32 stage = D_8009BCC8;
+        for (D_1F80019C = 0; D_1F80019C < 4; D_1F80019C++, entry += 0xEC) {
+            Obj *obj = (Obj *)entry;
 
-    if (stage == 16) return 7;
-    if (stage == 17) return 12;
-    return stage;
+            if (obj->unk0) {
+                if (!(D_1F8001C8 & 1)) {
+                    obj->unk40 = &obj->x;
+                    obj->unk44 = &obj->z;
+                } else {
+                    obj->unk44 = &obj->x;
+                    obj->unk40 = &obj->z;
+                }
+            }
+        }
+    }
+    {
+        u8 *entry = D_800A5970[0];
+
+        for (D_1F80019C = 0; D_1F80019C < 200; D_1F80019C++, entry += 0xD4) {
+            Obj *obj = (Obj *)entry;
+
+            if (obj->unk0) {
+                if (!(D_1F8001C8 & 1)) {
+                    obj->unk40 = &obj->x;
+                    obj->unk44 = &obj->z;
+                } else {
+                    obj->unk44 = &obj->x;
+                    obj->unk40 = &obj->z;
+                }
+            }
+        }
+    }
+    {
+        u8 *entry = D_800A3D08;
+
+        for (D_1F80019C = 0; D_1F80019C < 10; D_1F80019C++, entry += 0x6C) {
+            Obj *obj = (Obj *)entry;
+
+            if (obj->unk0) {
+                if (!(D_1F8001C8 & 1)) {
+                    obj->unk40 = &obj->x;
+                    obj->unk44 = &obj->z;
+                } else {
+                    obj->unk44 = &obj->x;
+                    obj->unk40 = &obj->z;
+                }
+            }
+        }
+    }
 }
 
 /* Return the selected bit mask for the current stage. */
 s32 func_80023608(s32 n) {
     s32 word = n / 32;
     s32 bit = n % 32;
+    /* Load the stage into v1 after computing the bit, keeping the row separate. */
+    register s32 stage asm("v1");
+    s32 row;
 
-    return D_8009BCFC[stageFlagRow()][word] & (1U << bit);
+    do {
+        stage = D_8009BCC8;
+    } while (0);
+    row = stage;
+    if (stage == 16) {
+        row = 7;
+    } else if (row == 17) {
+        row = 12;
+    }
+    return D_8009BCFC[row][word] & (1U << bit);
 }
 
 /* Set the selected flag for the current stage. */
 void func_8002367C(s32 n) {
     s32 word = n / 32;
     s32 bit = n % 32;
+    /* Load the stage into v1 after computing the bit, keeping the row separate. */
+    register s32 stage asm("v1");
+    s32 row;
 
-    D_8009BCFC[stageFlagRow()][word] |= 1U << bit;
+    do {
+        stage = D_8009BCC8;
+    } while (0);
+    row = stage;
+    if (stage == 16) {
+        row = 7;
+    } else if (row == 17) {
+        row = 12;
+    }
+    D_8009BCFC[row][word] |= 1U << bit;
 }
 
 /* Test the current area flag after summing the area counts of earlier stages. */
@@ -710,30 +768,6 @@ void func_80024624(u16 *a)
 /* Copy the 4th u16 param for the current stage/area into obj+0x32. */
 void func_8002467C(u16 *a) { Frame8 *p = D_8007B680[D_8009BCC8] + D_8009BCCA; a[0x19] = p->unk6; }
 
-static inline s16 cameraMax(s32 a, s32 b)
-{
-    s16 pos = a;
-    s16 bound = b;
-
-    if (pos < bound) {
-        pos = bound;
-    }
-    return pos;
-}
-
-static inline s16 cameraMin(s16 a, s32 b)
-{
-    /* Keep the clamped value in a0 while GCC widens the input for comparison. */
-    register s16 pos __asm__("a0") = a;
-    s32 y = a;
-    s16 bound = b;
-
-    if (y > bound) {
-        pos = bound;
-    }
-    return pos;
-}
-
 extern s32 D_1F8000E0, D_1F8000E8, D_1F8000EC, D_1F8000F4, D_1F800188;
 
 /* Initialize the camera at the stage entry, clamped to the area bounds. */
@@ -790,15 +824,59 @@ void func_800246B0(void)
         break;
     }
     if (!(D_1F8001C8 & 1)) {
-        D_1F8000EC = cameraMax(*p++, *(s16 *)(cam + 0x2C)) << 16;
-        height = cameraMin(*p++ + bias, *(s16 *)(cam + 0x32)) << 16;
+        {
+            s32 x = *p++;
+            s32 limit = *(s16 *)(cam + 0x2C);
+            s16 pos = x;
+            s16 bound = limit;
+
+            if (x < limit) {
+                pos = bound;
+            }
+            D_1F8000EC = pos << 16;
+        }
+        {
+            s16 input = *p++ + bias;
+            s32 limit = *(s16 *)(cam + 0x32);
+            /* Keep the clamped value in a0 while GCC widens the input for comparison. */
+            register s16 pos __asm__("a0") = input;
+            s32 y = input;
+            s16 bound = limit;
+
+            if (y > limit) {
+                pos = bound;
+            }
+            height = pos << 16;
+        }
         D_1F8000F0 = height;
         D_1F8000F4 = *p << 16;
     } else {
         D_1F8000EC = *p++ << 16;
-        height = cameraMin(*p++ + bias, *(s16 *)(cam + 0x32)) << 16;
+        {
+            s16 input = *p++ + bias;
+            s32 limit = *(s16 *)(cam + 0x32);
+            /* Keep the clamped value in a0 while GCC widens the input for comparison. */
+            register s16 pos __asm__("a0") = input;
+            s32 y = input;
+            s16 bound = limit;
+
+            if (y > limit) {
+                pos = bound;
+            }
+            height = pos << 16;
+        }
         D_1F8000F0 = height;
-        D_1F8000F4 = cameraMax(*p, *(s16 *)(cam + 0x2C)) << 16;
+        {
+            s32 x = *p;
+            s32 limit = *(s16 *)(cam + 0x2C);
+            s16 pos = x;
+            s16 bound = limit;
+
+            if (x < limit) {
+                pos = bound;
+            }
+            D_1F8000F4 = pos << 16;
+        }
     }
     if (D_1F8000F2 < *(s16 *)(cam + 0x30)) {
         D_1F8000F0 = *(s16 *)(cam + 0x30) << 16;
@@ -1161,19 +1239,6 @@ void func_80028CE4(void) {
     }
 }
 
-/* Return the direction bit for an extreme axis sample. */
-static inline s16 extremeDirection(u8 value, s16 low, s16 high) {
-    s16 mask = 0;
-
-    if (value == 0) {
-        mask = low;
-    }
-    if (value == 255) {
-        mask = high;
-    }
-    return mask;
-}
-
 extern u8 D_8009EB59, D_8009EB5E, D_8009EB5F;
 extern u8 D_8009EB7A, D_8009EB7B;
 
@@ -1217,8 +1282,31 @@ s16 func_80028D70(s16 port) {
             pad->y = D_8009EB5F;
             if (!(buttons & 0xF0)) {
                 buttons &= 0xFF0F;
-                buttons |= extremeDirection(pad->x, 0x80, 0x20);
-                buttons |= extremeDirection(pad->y, 0x10, 0x40);
+                {
+                    u8 value = pad->x;
+                    s16 mask = 0;
+
+                    if (value == 0) {
+                        mask = 0x80;
+                    }
+                    if (value == 255) {
+                        mask = 0x20;
+                    }
+                    mask |= buttons;
+                    buttons = mask;
+                }
+                {
+                    u8 value = pad->y;
+                    s16 mask = 0;
+
+                    if (value == 0) {
+                        mask = 0x10;
+                    }
+                    if (value == 255) {
+                        mask = 0x40;
+                    }
+                    buttons |= mask;
+                }
             }
         }
         break;
@@ -2404,44 +2492,84 @@ void func_8002B278(u8 *obj) {
     }
 }
 
-/* Reduce the vertical offset by two toward zero without overshoot. */
-static inline void decayVerticalOffset(void) {
-    s16 v = D_1F8000E6;
-
-    if (!v) {
-        return;
-    }
-    if (v > 0) {
-        D_1F8000E6 = v - 2;
-        if (D_1F8000E6 < 0) {
-            D_1F8000E6 = 0;
-        }
-    } else {
-        D_1F8000E6 = v + 2;
-        if (D_1F8000E6 > 0) {
-            D_1F8000E6 = 0;
-        }
-    }
-}
-
 /* Follow vertical input when allowed or relax the offset toward zero. */
 void func_8002B3E8(u8 *obj, s32 force) {
     if (D_800A5434) {
-        decayVerticalOffset();
+        s16 v = D_1F8000E6;
+
+        if (!v) {
+            return;
+        }
+        if (v > 0) {
+            D_1F8000E6 = v - 2;
+            if (D_1F8000E6 < 0) {
+                D_1F8000E6 = 0;
+            }
+        } else {
+            D_1F8000E6 = v + 2;
+            if (D_1F8000E6 > 0) {
+                D_1F8000E6 = 0;
+            }
+        }
     } else if (D_8009C9D8[0] & 0x10) {
         if (force || *(s32 *)(obj + 0x20) <= -0xA00) {
             func_8002B110(obj);
         } else {
-            decayVerticalOffset();
+            s16 v = D_1F8000E6;
+
+            if (!v) {
+                return;
+            }
+            if (v > 0) {
+                D_1F8000E6 = v - 2;
+                if (D_1F8000E6 < 0) {
+                    D_1F8000E6 = 0;
+                }
+            } else {
+                D_1F8000E6 = v + 2;
+                if (D_1F8000E6 > 0) {
+                    D_1F8000E6 = 0;
+                }
+            }
         }
     } else if (D_8009C9D8[0] & 0x40) {
         if (force || *(s32 *)(obj + 0x20) >= 0xA00) {
             func_8002B278(obj);
         } else {
-            decayVerticalOffset();
+            s16 v = D_1F8000E6;
+
+            if (!v) {
+                return;
+            }
+            if (v > 0) {
+                D_1F8000E6 = v - 2;
+                if (D_1F8000E6 < 0) {
+                    D_1F8000E6 = 0;
+                }
+            } else {
+                D_1F8000E6 = v + 2;
+                if (D_1F8000E6 > 0) {
+                    D_1F8000E6 = 0;
+                }
+            }
         }
     } else {
-        decayVerticalOffset();
+        s16 v = D_1F8000E6;
+
+        if (!v) {
+            return;
+        }
+        if (v > 0) {
+            D_1F8000E6 = v - 2;
+            if (D_1F8000E6 < 0) {
+                D_1F8000E6 = 0;
+            }
+        } else {
+            D_1F8000E6 = v + 2;
+            if (D_1F8000E6 > 0) {
+                D_1F8000E6 = 0;
+            }
+        }
     }
 }
 
