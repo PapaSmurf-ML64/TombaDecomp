@@ -196,6 +196,7 @@ From the source comments; not yet described in the sections above.
 | `func_80103744` | Probably: play sound 9, set animation 0xD, spawn effect 2 at the object, advance sub-state. |
 | `func_801037A4` | Move toward a second actor and advance on arrival or after eleven ticks. |
 | `func_80103D10` | Probably: reset actor state fields; 0x8C from the D_80114638 index table. |
+| `func_80103D54` | Turn toward the facing limit and handle landing, grab and action requests. |
 | `func_801041F0` | Probably: on button press, choose HUD animation 0xF (pad 0x40 held) or 0xE and enter sub-state 7 = 2. |
 | `func_8010427C` | Probably: if a button (mask D_1F8001FC) is pressed/held, set HUD 0x2C = 15 and sub-state 7 = 2. |
 | `func_80104D84` | Probably: reset; if the current object is type 0x1C pick state 0x2A/0x2B by D_8009C619 and set 0xAB bit 7. |
@@ -230,6 +231,7 @@ From the source comments; not yet described in the sections above.
 | `func_8010D094` | Probably: call func_800EDDDC(o, 0x44, 0) and switch to state 0x3E. |
 | `func_8010D0DC` | Rotate during a slowing jump and transition on contact or timeout. |
 | `func_8010D2D4` | Alternate sounds during movement and select an animation from the contact flags. |
+| `func_8010D678` | Handle a button press according to movement mode and held-object state. |
 | `func_8010D934` | Probably: accelerate 0x7E downward (clamped at -0x800); sub-state 2 when 0xCC == 3. |
 | `func_8010D978` | Probably: init 10-frame state (heading by facing), state 2 / sub-state 3. |
 | `func_8010D9BC` | Accelerate upward and switch to the descent pose on contact or downward motion. |

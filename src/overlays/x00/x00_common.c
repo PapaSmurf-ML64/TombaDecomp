@@ -2798,7 +2798,92 @@ void func_80103D10(Obj *o) {
     o->unk6 = 0;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80103D54);
+void func_800EEFEC(Obj *, s32);
+
+/* Turn toward the facing limit, then handle a landing, grab or action request. */
+void func_80103D54(Obj *o) {
+    o->unk40->w += D_8009BCA0.unkC * 256;
+    o->y.w += D_8009BCA0.unkE * 256;
+    func_800EE7F0(o);
+    func_800ED9E0(o);
+    if (o->unkAC == 2) {
+        D_8009C650 = *(Obj **)o->padE4;
+        D_8009B698[8] = 0;
+        *(u16 *)(D_8009B698 + 32) = 0;
+        o->unk8C = 0;
+        o->unkA7 = 0;
+        o->unkA5 = 0;
+        o->unk5 = 14;
+        o->unk6 = 0;
+        return;
+    }
+    if (o->unk69 == 1) {
+        func_800EEF64(o);
+        func_80022A24(o, 0);
+        D_8009B698[8] = 0;
+        goto reset;
+    }
+    if (func_800431CC(o, 0, 0)) {
+        D_8009B698[8] = 0;
+        o->unk84 = 0;
+        D_8009B698[8] = 0;
+    reset:
+        o->unk9C = 0;
+        o->unkA7 = 0;
+        o->unkB2 = 0;
+        o->unk7E = 0;
+        o->unkAC = 0;
+        o->unk8C = D_80114638[o->unkB0];
+        o->unk5 = 0;
+        o->unk6 = 0;
+        return;
+    }
+    if (o->unk2E & 1) {
+        o->unk8C += 16;
+        if (o->unk8C >= 768) {
+            o->unk8C = 768;
+            D_8009B698[8] = 0;
+            o->unkAD = 0;
+            o->unk9C = 2;
+            o->unkB2 = 0;
+            *(u16 *)(D_8009B698 + 32) = 14;
+            if ((D_8009BCEC & 64) && (D_8009C9D8[0] & D_1F8003C4))
+                o->unkA7 = 1;
+            o->unk5 = 2;
+            o->unk6 = 3;
+            func_800ED788(o);
+        }
+    } else {
+        o->unk8C -= 16;
+        if (o->unk8C <= 256) {
+            o->unk8C = 256;
+            D_8009B698[8] = 0;
+            o->unkAD = 0;
+            o->unk9C = 2;
+            o->unkB2 = 0;
+            *(u16 *)(D_8009B698 + 32) = 14;
+            if ((D_8009BCEC & 64) && (D_8009C9D8[0] & D_1F8003C4))
+                o->unkA7 = 1;
+            o->unk5 = 2;
+            o->unk6 = 3;
+            func_800ED788(o);
+        }
+    }
+    if (o->unkAC < 2) {
+        D_8009E454 = (Obj *)func_80059B58(o, 0);
+        if (D_8009E454) {
+            D_8009B698[8] = 0;
+            *(u16 *)(D_8009B698 + 32) = 0;
+            o->unkAC = 0;
+            o->unkA7 = 0;
+            o->unk9C = 0;
+            o->unkB2 = 0;
+            func_800EEFEC(o, (s32)D_8009E454 == 1);
+        }
+    }
+    if (o->unk5 == 15 && !o->unk9E)
+        func_8010D678(o, 1);
+}
 
 
 /* Probably: hold the current object (D_8009C650) on a circle around this one: angle from the animation (mirrored when facing), radius 0x70+16. */
@@ -4129,8 +4214,6 @@ void func_8010CB40(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010CBD8);
 
-void func_800EEFEC(Obj *, s32);
-
 /* Launch upward, switch to a facing-dependent pose on descent and handle contact. */
 void func_8010CE5C(Obj *o) {
     switch (o->unk6) {
@@ -4307,7 +4390,80 @@ void func_8010D2D4(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010D464);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010D678);
+s16 func_8010D464(void);
+
+/* Handle a button press according to movement mode and held-object state. */
+void func_8010D678(Obj *o, s16 mode) {
+    if (!(D_1F8001FC & D_1F8003C8))
+        return;
+    D_8009C618 = 0;
+    o->padCD[0] = 0;
+    o->padCD[1] = 0;
+    switch (D_8009BCF8) {
+    case 1:
+        if (o->unkCC == 1)
+            func_80033488(0);
+        func_8010D464();
+        break;
+    case 2:
+        if (o->unkCC == 1)
+            func_80033488(1);
+        func_8010D464();
+        break;
+    default:
+        o->padC3 = 0;
+        if (o->unkE3 >= D_8007D5D0[D_8009C61A])
+            break;
+        switch (mode) {
+        case 0:
+            switch (D_8009C619) {
+            case 1:
+                o->unk5 = 42;
+                o->unk6 = 0;
+                break;
+            case 2:
+                o->unk5 = 43;
+                o->unk6 = 0;
+                break;
+            default:
+                if (!func_8010D464() && !D_8009B698[0] && !o->padBF[1]) {
+                    o->unk5 = 3;
+                    o->unk6 = 0;
+                }
+                break;
+            }
+            break;
+        case 1:
+            if (D_8009C619 == 1 || D_8009C619 == 2)
+                break;
+            if (!D_8009B698[0] && !o->padBF[1] && o->unkAC != 2) {
+                D_8009B698[7] = o->unk2E;
+                if (o->unkB2 < 0)
+                    o->unkB2 = (o->unk2E & 1) ? o->unkB2 : -o->unkB2;
+                else
+                    o->unkB2 = (o->unk2E & 1) ? -o->unkB2 : o->unkB2;
+                o->unk5 = 4;
+                o->unk6 = 0;
+            }
+            break;
+        case 2:
+            if (D_8009C619 == 1 || D_8009C619 == 2)
+                break;
+            if (!D_8009B698[0] && !o->padBF[1]) {
+                D_8009B698[4] = 0;
+                D_8009E454->unk69 = 4;
+                o->unk80 = 0;
+                o->unk82 = 0;
+                o->unk7C = 0;
+                o->unk7E = 0;
+                o->unk5 = 24;
+                o->unk6 = 0;
+            }
+            break;
+        }
+        break;
+    }
+}
 
 /* Probably: accelerate 0x7E downward (clamped at -0x800); sub-state 2 when 0xCC == 3. */
 void func_8010D934(Obj *o) {
