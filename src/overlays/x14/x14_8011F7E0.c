@@ -77,54 +77,6 @@ s32 func_8011F97C(Obj *obj) {
 s16 func_80044620(u8 *, s16, s16);
 extern void *D_80129344[];
 
-/* Check the camera bounds, optionally allowing entry from above. */
-static inline s16 x14OutsideCamera(Obj *obj, s32 checkTop) {
-    if (obj->unk40->h.i < D_800A38E4 - 160) {
-        return 1;
-    }
-    if (obj->unk40->h.i > D_800A38E6 + 160) {
-        return 1;
-    }
-    if (!checkTop) {
-        return obj->y.h.i > D_800A38EA + 120;
-    }
-    if (obj->y.h.i > D_800A38EA + 120) {
-        return 1;
-    }
-    return obj->y.h.i < D_800A38E8 - 120;
-}
-
-/* Limit the horizontal adjustment to three units per update. */
-static inline s16 x14AdjustX(s16 target, s16 x) {
-    s16 dx;
-
-    if (target != x) {
-        if (target > x) {
-            dx = target - x;
-            if (dx > 3) {
-                return 3;
-            }
-            return dx;
-        }
-        dx = target - x;
-        if (dx < -3) {
-            return -3;
-        }
-        return dx;
-    }
-    return 0;
-}
-
-/* Check player overlap with an extra 64 units of vertical range. */
-static inline s16 x14OverlapsPlayer(Obj *obj, Obj *player) {
-    if ((u16)((player->unk40->h.i - obj->unk40->h.i) + (obj->unk6C + player->unk6C)) >
-            obj->unk6E + player->unk6E) {
-        return 0;
-    }
-    return (u16)((player->y.h.i - obj->y.h.i) + (obj->unk70 + player->unk70)) <=
-           player->unk72 + obj->unk72 + 64;
-}
-
 /* Carry and rotate the player, then release on contact or separation. */
 void func_8011FA04(Obj *obj) {
     Obj *player = &D_800A5398;
@@ -208,12 +160,26 @@ void func_8011FA04(Obj *obj) {
             obj->unk4 = 2;
             obj->unk5 = 0;
             obj->unk6 = 0;
-        } else if (x14OutsideCamera(obj, 1)) {
-            obj->unk0 = 2;
-            obj->unk4 = 3;
+        } else {
+            s16 outside;
+
+            if (obj->unk40->h.i < D_800A38E4 - 160) {
+                outside = 1;
+            } else if (obj->unk40->h.i > D_800A38E6 + 160) {
+                outside = 1;
+            } else if (obj->y.h.i > D_800A38EA + 120) {
+                outside = 1;
+            } else {
+                outside = obj->y.h.i < D_800A38E8 - 120;
+            }
+            if (outside) {
+                obj->unk0 = 2;
+                obj->unk4 = 3;
+            }
         }
         if (obj->unk6A) {
-            s16 dx;
+            s16 dx, target, x, overlap;
+            s32 delta;
 
             player->unk40->w += obj->unk80 << 8;
             player->y.w -= obj->unk82 << 8;
@@ -224,14 +190,46 @@ void func_8011FA04(Obj *obj) {
                 player->unk8C -= 20;
             }
             player->unk8C = *(u8 *)&player->unk8C;
-            dx = x14AdjustX(obj->unk40->h.i, player->unk40->h.i);
+            /* Narrow the difference before testing either limit. */
+            target = obj->unk40->h.i;
+            x = player->unk40->h.i;
+            if (target != x) {
+                if (target > x) {
+                    do {
+                        delta = (s16)(target - x);
+                    } while (0);
+                    if (delta > 3) {
+                        dx = 3;
+                    } else {
+                        dx = delta;
+                    }
+                } else {
+                    do {
+                        delta = (s16)(target - x);
+                    } while (0);
+                    if (delta >= -3) {
+                        dx = delta;
+                    } else {
+                        dx = -3;
+                    }
+                }
+            } else {
+                dx = 0;
+            }
             player->unk40->h.i += dx;
             player->y.h.i += 6;
             if (func_80044620((u8 *)player, player->unk40->h.i, player->y.h.i)) {
                 player->y.h.i -= 6;
                 obj->unk4 = 2;
             }
-            if (!x14OverlapsPlayer(obj, player) || obj->unk4 != 1) {
+            if ((u16)((player->unk40->h.i - obj->unk40->h.i) + (obj->unk6C + player->unk6C)) >
+                    obj->unk6E + player->unk6E) {
+                overlap = 0;
+            } else {
+                overlap = (u16)((player->y.h.i - obj->y.h.i) + (obj->unk70 + player->unk70)) <=
+                          player->unk72 + obj->unk72 + 64;
+            }
+            if (!overlap || obj->unk4 != 1) {
                 player->unk0 = 1;
                 player->unk4 = 1;
                 player->unk5 = 62;
@@ -268,7 +266,7 @@ void func_8011FA04(Obj *obj) {
 extern s16 D_801258F4[];
 
 /* Spawn three objects with the selected facing, offsets and initial speeds. */
-inline void func_8011FF98(Obj *parent, s32 flags) {
+void func_8011FF98(Obj *parent, s32 flags) {
     s32 offset, facing, i;
 
     if ((flags & 3) == 2) {
@@ -323,14 +321,90 @@ s32 func_801200E4(Obj *obj) {
         if (collision && side == collision && !*(s16 *)&D_1F800284) {
             obj->unk38 = (128 - obj->unk38) & 255;
             func_800224FC(1, obj->x.h.i + dx, obj->y.h.i, obj->z.h.i);
-            func_8011FF98(obj, side);
+            {
+                s32 offset, facing, i;
+
+                if ((side & 3) == 2) {
+                    offset = -36;
+                    facing = 1;
+                } else {
+                    offset = 36;
+                    facing = 0;
+                }
+                for (i = 0; i < 3; i++) {
+                    Obj *child = func_80018354();
+
+                    if (child) {
+                        child->unk0 = 2;
+                        child->unk2 = 0x46;
+                        child->unk3 = i + 1;
+                        child->unk2E = facing;
+                        child->unk80 = D_801258F4[i * 2];
+                        if ((side & 3) == 1) {
+                            child->unk80 = -child->unk80;
+                        }
+                        child->unk82 = D_801258F4[i * 2 + 1];
+                        if (!(side & 4)) {
+                            child->x.h.i = obj->x.h.i + offset;
+                            child->unkC = 0;
+                        } else {
+                            child->unk82 -= 512;
+                            child->unkC = 1;
+                            child->x.h.i = obj->x.h.i;
+                        }
+                        child->y.h.i = obj->y.h.i;
+                        child->z.h.i = obj->z.h.i;
+                    }
+                }
+            }
             func_800322A4(0, (s16)(obj->x.h.i + dx), obj->y.h.i, obj->z.h.i);
             obj->unk82 -= obj->unk82 >> 2;
         }
     }
     if (func_80045310(obj, obj->unk40->h.i, (s16)(obj->y.h.i + 36)) && !*(s16 *)&D_1F800284) {
-        func_8011FF98(obj, 5);
-        func_8011FF98(obj, 6);
+        {
+            s32 i, facing = 0;
+
+            for (i = 0; i < 3; i++) {
+                Obj *child = func_80018354();
+
+                if (child) {
+                    child->unk0 = 2;
+                    child->unk2 = 0x46;
+                    child->unk3 = i + 1;
+                    child->unk2E = facing;
+                    child->unk80 = D_801258F4[i * 2];
+                    child->unk80 = -child->unk80;
+                    child->unk82 = D_801258F4[i * 2 + 1];
+                    child->unk82 -= 512;
+                    child->unkC = 1;
+                    child->x.h.i = obj->x.h.i;
+                    child->y.h.i = obj->y.h.i;
+                    child->z.h.i = obj->z.h.i;
+                }
+            }
+        }
+        {
+            s32 i, facing = 1;
+
+            for (i = 0; i < 3; i++) {
+                Obj *child = func_80018354();
+
+                if (child) {
+                    child->unk0 = 2;
+                    child->unk2 = 0x46;
+                    child->unk3 = i + 1;
+                    child->unk2E = facing;
+                    child->unk80 = D_801258F4[i * 2];
+                    child->unk82 = D_801258F4[i * 2 + 1];
+                    child->unk82 -= 512;
+                    child->unkC = 1;
+                    child->x.h.i = obj->x.h.i;
+                    child->y.h.i = obj->y.h.i;
+                    child->z.h.i = obj->z.h.i;
+                }
+            }
+        }
         func_800322A4(2, obj->x.h.i, (s16)(obj->y.h.i + 36), obj->z.h.i);
         return 1;
     }
@@ -540,7 +614,7 @@ s32 func_80120AB0(Obj *obj, u8 index) {
 }
 
 /* Spawn six type 0x47 objects with the parent's appearance and position. */
-inline void func_80120BA0(Obj *parent, u8 subtype) {
+void func_80120BA0(Obj *parent, u8 subtype) {
     s32 i;
 
     for (i = 0; i < 6; i++) {
@@ -564,52 +638,78 @@ inline void func_80120BA0(Obj *parent, u8 subtype) {
     }
 }
 
-/* Place a type 0x43 child at the chosen offset with Z reduced by 90. */
-static inline void x14SpawnChild(Obj *parent, s32 x, s32 y) {
-    Obj *child = func_80018474();
-
-    if (child) {
-        child->unk0 = 1;
-        child->unk2 = 0x43;
-        child->unk3 = 0;
-        child->unk30 = x * 65536;
-        child->unk34 = y * 65536;
-        child->unk38 = -90 * 65536;
-        child->unk40->w = parent->unk40->w + child->unk30;
-        child->y.w = parent->y.w + child->unk34;
-        child->unk44->w = parent->unk44->w + child->unk38;
-        child->unk90 = parent;
-    }
-}
-
 /* Spawn one of two pairs of children at fixed offsets. */
 void func_80120C90(Obj *parent, s32 variant) {
     switch ((s16)variant) {
     case 0:
-        x14SpawnChild(parent, -53, -25);
-        x14SpawnChild(parent, -3, 68);
+        {
+            Obj *child = func_80018474();
+
+            if (child) {
+                child->unk0 = 1;
+                child->unk2 = 0x43;
+                child->unk3 = 0;
+                child->unk30 = -53 * 65536;
+                child->unk34 = -25 * 65536;
+                child->unk38 = -90 * 65536;
+                child->unk40->w = parent->unk40->w + child->unk30;
+                child->y.w = parent->y.w + child->unk34;
+                child->unk44->w = parent->unk44->w + child->unk38;
+                child->unk90 = parent;
+            }
+        }
+        {
+            Obj *child = func_80018474();
+
+            if (child) {
+                child->unk0 = 1;
+                child->unk2 = 0x43;
+                child->unk3 = 0;
+                child->unk30 = -3 * 65536;
+                child->unk34 = 68 * 65536;
+                child->unk38 = -90 * 65536;
+                child->unk40->w = parent->unk40->w + child->unk30;
+                child->y.w = parent->y.w + child->unk34;
+                child->unk44->w = parent->unk44->w + child->unk38;
+                child->unk90 = parent;
+            }
+        }
         break;
     case 1:
-        x14SpawnChild(parent, 19, -43);
-        x14SpawnChild(parent, -18, 42);
+        {
+            Obj *child = func_80018474();
+
+            if (child) {
+                child->unk0 = 1;
+                child->unk2 = 0x43;
+                child->unk3 = 0;
+                child->unk30 = 19 * 65536;
+                child->unk34 = -43 * 65536;
+                child->unk38 = -90 * 65536;
+                child->unk40->w = parent->unk40->w + child->unk30;
+                child->y.w = parent->y.w + child->unk34;
+                child->unk44->w = parent->unk44->w + child->unk38;
+                child->unk90 = parent;
+            }
+        }
+        {
+            Obj *child = func_80018474();
+
+            if (child) {
+                child->unk0 = 1;
+                child->unk2 = 0x43;
+                child->unk3 = 0;
+                child->unk30 = -18 * 65536;
+                child->unk34 = 42 * 65536;
+                child->unk38 = -90 * 65536;
+                child->unk40->w = parent->unk40->w + child->unk30;
+                child->y.w = parent->y.w + child->unk34;
+                child->unk44->w = parent->unk44->w + child->unk38;
+                child->unk90 = parent;
+            }
+        }
         break;
     }
-}
-
-/* Check the requested side, falling back to the ground probe. */
-static inline s16 x14HitSide(Obj *obj, s16 side) {
-    s16 collision = func_80044694(obj, obj->unk40->h.i, obj->y.h.i);
-
-    if (collision) {
-        if (side != collision) {
-            return 0;
-        }
-        return 1;
-    }
-    if (func_80045310(obj, obj->unk40->h.i, obj->y.h.i)) {
-        return 1;
-    }
-    return 0;
 }
 
 /* Move along a fixed angle until contact or leaving the camera bounds. */
@@ -617,6 +717,9 @@ void func_80120E90(Obj *obj) {
     s16 dx;
     s16 dy;
     s16 side;
+    s32 collision;
+    /* Keep the requested side in v0 before reusing it for both probe results. */
+    register s32 hit asm("v0");
 
     switch (obj->unk5) {
     case 0:
@@ -632,16 +735,45 @@ void func_80120E90(Obj *obj) {
         if (((obj->unk38 - 64) & 255) > 128) {
             side = 1;
         }
-        if (x14HitSide(obj, side)) {
+        collision = func_80044694(obj, obj->unk40->h.i, obj->y.h.i);
+        if (collision) {
+            do {
+                hit = side;
+            } while (0);
+            if (hit != collision) {
+                goto miss;
+            }
+            hit = 1;
+            goto checked;
+        }
+        if (func_80045310(obj, obj->unk40->h.i, obj->y.h.i)) {
+            hit = 1;
+            goto checked;
+        }
+miss:
+        hit = 0;
+checked:
+        if (hit) {
             obj->unk0 = 2;
             obj->unk4 = 2;
             obj->unk5 = 0;
             obj->unk6 = 0;
-        } else if (x14OutsideCamera(obj, 0)) {
-            obj->unk0 = 2;
-            obj->unk4 = 3;
-            obj->unk5 = 0;
-            obj->unk6 = 0;
+        } else {
+            s16 outside;
+
+            if (obj->unk40->h.i < D_800A38E4 - 160) {
+                outside = 1;
+            } else if (obj->unk40->h.i > D_800A38E6 + 160) {
+                outside = 1;
+            } else {
+                outside = obj->y.h.i > D_800A38EA + 120;
+            }
+            if (outside) {
+                obj->unk0 = 2;
+                obj->unk4 = 3;
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+            }
         }
         break;
     }
@@ -659,7 +791,28 @@ void func_8012104C(Obj *obj) {
     switch (state) {
     case 0:
         if (!obj->unkC) {
-            func_80120BA0(obj, obj->unk3);
+            u8 subtype = obj->unk3;
+            s32 i;
+
+            for (i = 0; i < 6; i++) {
+                Obj *child = func_80018354();
+
+                if (child) {
+                    child->unk0 = 2;
+                    child->unk2 = 0x47;
+                    child->unk3 = subtype;
+                    child->unkC = i + 1;
+                    child->unk4 = 2;
+                    child->unkA = obj->unkA;
+                    child->unk1E = obj->unk1E;
+                    child->unkD = obj->unkD;
+                    child->unk3C = obj->unk3C;
+                    child->unkF = obj->unkF;
+                    child->x.w = obj->x.h.i << 16;
+                    child->y.w = obj->y.h.i << 16;
+                    child->z.w = obj->z.h.i << 16;
+                }
+            }
             obj->unk4 = 3;
             obj->unk0 = 2;
         } else {
