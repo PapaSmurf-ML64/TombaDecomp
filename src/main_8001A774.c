@@ -1704,8 +1704,210 @@ u8 func_8001E31C(s32 i, s32 arg) {
 /* Lookup byte table D_8009C10C[i]. */
 u8 func_8001E3D8(s32 i) { return D_8009C10C[i]; }
 
-/* NONMATCHING notes: 6/405 words differ. Group the first XYZ and saved XY stores with Y in a0, then reload signed Z into an s32 sum. The Z pointer setup still precedes the active flag and default position. */
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001E3EC);
+extern s16 D_800A38C2;
+extern u8 *D_1F80039C;
+extern u8 *volatile D_1F80033C[];
+extern u8 *D_800776D0[];
+extern SVec2 D_800774F2;
+extern s16 D_800774F8[], D_80077508[][2], D_8007750A[][2];
+extern s8 **D_80139330;
+extern s8 **D_8013CC1C;
+extern s8 **D_80137998;
+extern s8 **D_80132CAC;
+extern s8 **D_80121BE0;
+extern s8 **D_80118018;
+extern s8 **D_8012CB9C;
+extern s8 **D_80130DD8;
+extern s8 **D_8011B4C8;
+extern s8 **D_80118C38;
+extern s8 **D_80119B44;
+extern s8 **D_80128018;
+extern s8 **D_8011A5CC;
+extern s8 **D_8011B2A8;
+extern s8 **D_8011BDC0;
+extern s8 **D_800F077C;
+extern s8 **D_800F00BC;
+extern s8 **D_8011E3A0;
+extern s8 **D_80102000;
+extern s8 **D_80119334;
+extern s8 **D_801177F8;
+
+/* Create the objects listed for this index in the current stage and area. */
+void func_8001E3EC(s32 i, s32 mode, s32 duration, s32 arg) {
+    s16 x, y;
+    u16 *data;
+    /* Keep the masked halfword in v0 while forming the type index. */
+    register s32 entry asm("v0");
+    s32 count, first, special;
+    s8 **table, *p;
+    Obj *o;
+    s32 type;
+
+    if (i == 1) {
+        x = D_800A53AA - D_800A38C2;
+        y = D_800A53AE - D_1F8000F2;
+        duration = 1;
+    }
+    data = (u16 *)D_1F80039C;
+    data = (u16 *)((u8 *)data + data[4]);
+    entry = D_800776D0[D_8009BCC8][i];
+    data = (u16 *)((u8 *)data + *(entry == 255 ? data + 1 : data + entry));
+    count = 0;
+    /* Only stage and area pairs with a table are valid here. */
+    switch (D_8009BCC8) {
+    case 0: table = D_80139330; break;
+    case 1: table = D_8013CC1C; break;
+    case 2:
+        switch (D_8009BCCA) {
+        case 0: table = D_800F00BC; break;
+        case 1: case 2: case 4: case 5: table = D_8011E3A0; break;
+        case 3: table = D_800F077C; break;
+        }
+        break;
+    case 3: table = D_80137998; break;
+    case 4: table = D_80132CAC; break;
+    case 5:
+        switch (D_8009BCCA) {
+        case 0: case 2: table = D_80102000; break;
+        case 1: case 3: table = D_80119334; break;
+        }
+        break;
+    case 6: table = D_80121BE0; break;
+    case 7: table = D_80118018; break;
+    case 8:
+        switch (D_8009BCCA) {
+        case 0: case 2: table = D_80102000; break;
+        case 1: case 3: table = D_801177F8; break;
+        }
+        break;
+    case 9: table = D_8012CB9C; break;
+    case 10: table = D_80130DD8; break;
+    case 11: table = D_8011B4C8; break;
+    case 12: table = D_80118C38; break;
+    case 13: table = D_80119B44; break;
+    case 14: table = D_80128018; break;
+    case 16: table = D_8011A5CC; break;
+    case 17: table = D_8011B2A8; break;
+    case 18: table = D_8011BDC0; break;
+    case 19:
+        switch (D_8009BCCA) {
+        case 0: table = D_800F00BC; break;
+        case 1: table = D_8011E3A0; break;
+        case 2: table = D_80102000; break;
+        }
+        break;
+    }
+    first = 0;
+    special = 0;
+    p = table[i];
+    D_8009BC9B = 1;
+    for (; *p != -1; p += 4) {
+        s16 *depth;
+        u8 *state;
+        SVec2 *pos;
+        s32 one;
+
+        o = (Obj *)func_80018594();
+        /* Group these loop invariants so GCC hoists them in this order.
+           Depth and state refer to player offsets 0x1A and 0x9E. */
+        do {
+            one = 1;
+            pos = &D_800774F2;
+            depth = &D_800A53B2;
+            state = (u8 *)depth + 0x84;
+            break;
+        } while (1);
+        if (o) {
+            /* Separate byte stores from the shared halfword and comparison constant. */
+            register s32 enabled asm("v0") = 1;
+            o->unk0 = enabled;
+            o->unk2 = enabled;
+            o->unk3 = mode;
+            o->unkD = enabled;
+            o->unk8 = 0x7D16;
+            o->unk1E = 0;
+            o->unkF = -90;
+            o->unk2E = one;
+            /* Reuse v1 for flags and the slot address. The volatile slot is
+               read twice, with v0 holding the first pointer across the reload. */
+            {
+                register s32 flags asm("v1") = o->unk1C;
+                flags |= 0x80;
+                o->unk1C = flags;
+            }
+            o->unk20 = duration;
+            {
+                register u8 *volatile *slot asm("v1") = D_1F80033C;
+                register u8 *header asm("v0") = *slot;
+                register u8 *base asm("v1") = *slot;
+                *(u8 **)((u8 *)o + 0xA0) = base + *(s32 *)(header + 4);
+            }
+            if (i == one) {
+                /* Keep Y in a0 across the saved stores. The single pass
+                   keeps GCC from combining the two player depth reads. */
+                register s32 fy asm("a0");
+                s32 z, fx;
+                do {
+                    o->x.w = fx = (x - 160) << 16;
+                    o->y.w = fy = y << 16;
+                    o->z.w = (*depth + 10) << 16;
+                    o->unk30 = fx;
+                    o->unk34 = fy;
+                    break;
+                } while (1);
+                z = *depth + 10;
+                o->unk38 = z << 16;
+            } else {
+                o->x.w = pos->x << 16;
+                o->y.w = pos->y << 16;
+                o->z.w = 0;
+                o->unk30 = pos->x << 16;
+                o->unk34 = pos->y << 16;
+                o->unk38 = 0;
+            }
+            o->unkC = count++;
+            entry = *data++;
+            type = p[3] & 15;
+            *(u16 *)o->padBC = entry & 0xFFF;
+            *(u16 *)((u8 *)o + 0xC0) = D_800774F8[type];
+            o->unkC4 = p[1] * 10;
+            *(u16 *)&o->unkC6 = p[2] * 14;
+            *(u16 *)o->padC8 = D_80077508[type][0];
+            *(u16 *)(o->padC8 + 2) = D_8007750A[type][0];
+            *(u16 *)&o->unkCC = (u8)p[3];
+            *(u16 *)(o->padCD + 1) = 0;
+            if (D_8009C618 != 3 && !first) {
+                if (arg) {
+                    u8 *flag = &D_8009BCA7;
+                    enabled = *flag;
+                    *(u16 *)(o->padCD + 3) = enabled;
+                    enabled = 1;
+                    *flag = enabled;
+                    D_8009BCAA = enabled;
+                    if (arg != 4 && (!state[0] || state[0xE] < 2)) {
+                        ((Obj *)(state - 0x9E))->unk4 = 5;
+                        ((Obj *)(state - 0x9E))->unk5 = 0;
+                        ((Obj *)(state - 0x9E))->unk6 = 0;
+                        ((Obj *)(state - 0x9E))->unk7 = 0;
+                    } else if (!D_8009BCA8) {
+                        enabled = 1;
+                        D_8009BCA6 = enabled;
+                    }
+                    *(u16 *)(o->padCD + 1) = arg;
+                }
+                *(u16 *)(o->padCD + 1) |= 0x8000;
+                first = 1;
+            }
+            if (i == 15 && mode == one && !special) {
+                special = 1;
+                o->unkD2 = 39;
+                *(u16 *)(o->padCD + 1) = 0x8002;
+            } else {
+                o->unkD2 = 0;
+            }
+        }
+    }
+}
 
 typedef struct { u32 addr : 24; u32 len : 8; } SpriteLoadTag;
 
