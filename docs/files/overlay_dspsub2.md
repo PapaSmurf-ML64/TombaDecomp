@@ -203,7 +203,10 @@ Binding the units digit to `v0` adds a word to the conversion.
 Sharing brightness variables across the two loops increases the stack
 frame. Reusing the label X offset for the visible digit count keeps the
 15 differences. Computing the units digit by subtracting ten times the
-quotient reorders the earlier divisions.
+quotient reorders the earlier divisions. A local divisor of ten adds
+instructions to the conversion. Initializing both intensities at the
+top of the label loop matches that loop but changes the digit cursor
+and mask registers, leaving 19 differences.
 
 In `func_800EB87C`, write the first four digits with `*digit++` and the
 last with `*digit`. This keeps the divisions in order. Binding the visible
