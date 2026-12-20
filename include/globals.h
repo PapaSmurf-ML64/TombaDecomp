@@ -98,7 +98,7 @@ extern u8 D_8009C10A;
 extern u8 D_8009C10D, D_8009C10E, D_8009C18C;
 extern void (*D_8007C59C[])(Obj *);
 extern u8 D_8009C111, D_8009C11D;
-extern u8 D_800108A8[], D_80010F0C[];
+extern u8 D_800108A8[], D_80010EC8[], D_80010F0C[];
 extern s8 D_80012014[];
 extern void *D_800123CC;
 extern Obj *D_8009C650;

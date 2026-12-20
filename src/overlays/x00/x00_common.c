@@ -1394,17 +1394,14 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80101470);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80101574);
 
-void func_8012228C(void);
-void func_8011BFF8(void);
-
 /* Probably: stage-dependent hook (stage 1 / stage 10). */
-void func_80101D58(void) {
+void func_80101D58(Obj *obj) {
     switch (D_8009BCA0.unk28) {
     case 1:
-        func_8012228C();
+        func_8012228C(obj);
         break;
     case 10:
-        func_8011BFF8();
+        func_8011BFF8(obj);
         break;
     }
 }
