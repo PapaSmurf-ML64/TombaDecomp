@@ -67,8 +67,51 @@ void func_8011A328(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: 7/70 words differ with reversed camera registers and an in-place state increment. */
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011A328", func_8011A538);
+extern void *D_8013100C;
+
+/* Draw a sprite at half its offset from the camera. */
+void func_8011A538(Obj *p) {
+    /* Keep the object separate from the state across the switch. */
+    register Obj *obj __asm__("a3") = p;
+    register s32 state __asm__("a0") = obj->unk4;
+    s16 x, y;
+
+    switch ((u8)state) {
+    case 0:
+        obj->unkD = 0;
+        obj->unk1E = 8;
+        obj->unk24 = D_8013100C;
+        obj->unk3C = D_1F8002D4[0];
+        obj->unkF = 3;
+        obj->unk30 = obj->unk40->h.i;
+        obj->unk34 = obj->y.h.i;
+        obj->unk4++;
+        break;
+    case 1: {
+        u16 cameraX = D_1F800176;
+        u16 cameraY = D_1F80017A[0];
+
+        obj->unk1 = 1;
+        x = obj->unk30 - cameraX;
+        y = obj->unk34 - cameraY;
+        obj->x.h.i = x >> 1;
+        obj->y.h.i = y >> 1;
+        obj->z.h.i = 0;
+        func_80018D40(obj);
+        break;
+    }
+    case 2: {
+        /* Preserve the original state while computing the next one. */
+        register s32 next __asm__("v0") = state + 1;
+
+        obj->unk4 = next;
+        break;
+    }
+    case 3:
+        func_800188D0(obj);
+        break;
+    }
+}
 
 void func_800EDFA0(Obj *obj);
 void func_8010E750(Obj *obj);

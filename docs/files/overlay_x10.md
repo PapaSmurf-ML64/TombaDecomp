@@ -75,6 +75,7 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 | `func_80119818` | Start a timed area transition on contact and enlarge the sprite. |
 | `func_80119AC8` | Initialize the transition object and draw its two scaled child sprites. |
 | `func_8011A328` | Project the sprite with area-specific parallax and draw it in horizontal range. |
+| `func_8011A538` | Save the sprite position and draw it at half its displacement from the camera. |
 | `func_8011A650` | Start flight, update contact and motion, and handle the action button. |
 | `func_8011AAF4` | Update flight, checking contact, vertical speed and the linked object's flags. |
 | `func_8011ADC0` | Reset the linked state, update the object's flight, and handle its exit conditions. |
@@ -279,8 +280,3 @@ registers and isolating their assignments in single-pass loops left the same
 three differences.
 Sharing a position pointer across both calls and copying through it in
 dialogue 9 also leave the argument order unchanged.
-
-`func_8011A538` differs in 7 of 70 words with the object in a3 and the
-state in a0. GCC reverses the camera registers and increments the state
-in place. Grouping the camera loads fixed their order but delayed the
-object pointer copy and changed the coordinate calculations.
