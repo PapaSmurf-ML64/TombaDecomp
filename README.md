@@ -5,13 +5,13 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 ## Decompilation progress
 
 <!-- STATUS-BEGIN -->
-![Code matched](https://img.shields.io/badge/code-85.59%25-blue) ![Functions matched](https://img.shields.io/badge/functions-2848%2F3060-blue)
+![Code matched](https://img.shields.io/badge/code-85.69%25-blue) ![Functions matched](https://img.shields.io/badge/functions-2852%2F3060-blue)
 
 | Scope | Matched code | Bytes matched | Functions matched |
 |---|---|---:|---:|
-| **Overall** | `█████████████████░░░` 85.59% | 1,361,084 / 1,590,156 | 2,848 / 3,060 |
-| **Main executable** | `█████████████████░░░` 83.09% | 234,792 / 282,564 | 698 / 737 |
-| **Overlays** | `█████████████████░░░` 86.13% | 1,126,292 / 1,307,592 | 2,150 / 2,323 |
+| **Overall** | `█████████████████░░░` 85.69% | 1,362,580 / 1,590,156 | 2,852 / 3,060 |
+| **Main executable** | `█████████████████░░░` 83.27% | 235,288 / 282,564 | 699 / 737 |
+| **Overlays** | `█████████████████░░░` 86.21% | 1,127,292 / 1,307,592 | 2,153 / 2,323 |
 
 Progress measures matched game-code bytes. PsyQ 3.7 library code (~112 KB from 0x8005B38C) is excluded, and shared area-overlay code counts once.
 
@@ -25,7 +25,7 @@ All 25 configured overlay images rebuild byte-identically.
 | `src/main_80022C08.c` | `█████████████░░░░░░░` 65.30% | 80 / 97 | 12,348 |
 | `src/main_8001A774.c` | `██████████████████░░` 89.65% | 118 / 120 | 3,512 |
 | `src/main_8003473C.c` | `███████████████████░` 96.78% | 47 / 48 | 932 |
-| `src/main_8004117C.c` | `████████████████░░░░` 78.43% | 46 / 51 | 4,172 |
+| `src/main_8004117C.c` | `████████████████░░░░` 81.00% | 47 / 51 | 3,676 |
 | `src/main_8002EBC4.c` | `████████████████░░░░` 78.74% | 34 / 35 | 3,344 |
 | `src/main_80016A18.c` | `████████████████████` 100.00% | 78 / 78 | 0 |
 | `src/main_80057C74.c` | `████████████████████` 100.00% | 26 / 26 | 0 |
@@ -44,7 +44,7 @@ All 25 configured overlay images rebuild byte-identically.
 
 | Overlay | Matched code | Functions | Bytes left |
 |---|---|---:|---:|
-| `area common (x00..x19)` | `███░░░░░░░░░░░░░░░░░` 14.02% | 155 / 306 | 150,652 |
+| `area common (x00..x19)` | `███░░░░░░░░░░░░░░░░░` 14.59% | 158 / 306 | 149,652 |
 | `x00_801211A0` | `████████████████████` 100.00% | 95 / 95 | 0 |
 | `x09_event` | `██████████████████░░` 90.18% | 62 / 67 | 3,780 |
 | `dspsub` | `███████████████████░` 95.78% | 39 / 41 | 1,444 |

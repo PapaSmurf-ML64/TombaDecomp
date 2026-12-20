@@ -109,6 +109,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EDF24` | Probably: pick idle animation; a windy variant in stage 3 when D_8009BCAC != 0. |
 | `func_800EE1A0` | Probably: if 0xAC >= 2, make D_800A547C the current object (D_8009C650) and set its state 2/0. |
 | `func_800EE1F0` | Probably: like func_800EE1A0 (hand control to D_800A547C), then clear more state; sets 0xC7. |
+| `func_800EE26C` | Choose a preset effect and spawn it near the player when the scratchpad count permits. |
 | `func_800EE4B0` | Probably: play sound 0x1C, clear HUD byte 8 and the object's state bytes. |
 | `func_800EE6E8` | Probably: release a held/grab state (sound 0x1C, clear grab fields) when flag 0x69 is set, or when the held object (D_8009E454, type 0x14) reports contact. |
 | `func_800EE7F0` | Probably: keep facing bit of 0x2E, then set it from pad input D_8009C9D8 (0x20 / 0x80). Proposed name: `common_SetFacingFromPad`. |
@@ -169,6 +170,7 @@ From the source comments; not yet described in the sections above.
 | `func_8010B208` | Probably: on button press start an action (state 2/0); returns 1 if started. |
 | `func_8010B2C0` | Probably: start animation D_80010F0C, flag HUD, play sound 0x1E, set HUD x speed from D_8009E454 0x6E by facing. |
 | `func_8010BB00` | Maintain the offset from the contact object or step away when contact ends. |
+| `func_8010BC24` | Stop horizontal and vertical movement and step sixteen pixels according to input or facing. |
 | `func_8010C300` | Set two angles from the low four bits of the frame index. |
 | `func_8010CB40` | Set the same two angles as `func_8010C300` for the second handler. |
 | `func_8010D094` | Probably: call func_800EDDDC(o, 0x44, 0) and switch to state 0x3E. |
@@ -195,5 +197,6 @@ From the source comments; not yet described in the sections above.
 | `func_80112AEC` | Thin wrapper around func_80022A50 (animation step). Proposed name: `common_AnimTick`. |
 | `func_80112B0C` | Probably: stop, then sink 4 px/frame snapping to ground for 0x20 frames, then reset state. |
 | `func_80112BD8` | Move for a fixed time and limit horizontal travel in stage two. |
+| `func_80112EBC` | Apply gravity during a jump and reset on contact or landing. |
 | `func_80113BE0` | Probably: area-dependent dispatch (D_8009BCA0.unk28 == 1). |
 | `func_80113D58` | Probably: area-dependent dispatch (D_8009BCA0.unk28 == 3). |

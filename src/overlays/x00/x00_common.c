@@ -870,11 +870,50 @@ void func_800EE1F0(Obj *o) {
     D_8009B698[0] = 0;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EE26C);
-
 extern s16 D_1F800238;
 extern s16 D_80114530[2][8][2];
-s16 func_800EE26C(void);
+
+/* Choose an effect by player preset and spawn it at a frame-dependent offset. */
+s16 func_800EE26C(void) {
+    s32 effect = 0;
+    Obj *p;
+    s16 *d;
+    Fix32 *x;
+
+    switch (D_8009BCF8) {
+    case 1:
+        effect = 5;
+        break;
+    case 2:
+        effect = (*(u16 *)&D_1F8001F8 & 1) + 5;
+        break;
+    case 3:
+        effect = 1;
+        break;
+    }
+    if (effect) {
+        if (D_1F800238 < 6) {
+            return 0;
+        }
+        p = func_800183E4();
+        if (p) {
+            p->unk0 = 1;
+            p->unk2 = 78;
+            /* Load the X pointer first and preserve the order of the three coordinate stores. */
+            x = *(Fix32 *volatile *)&p->unk40;
+            p->unk3 = D_8009BCF8 - 1;
+            p->unkC = effect;
+            d = D_80114530[0][(*(u16 *)&D_1F8001F8 + 2) & 7];
+            *(volatile s16 *)&p->x.h.i = D_800A53AA;
+            *(volatile s16 *)&p->y.h.i = D_800A53AE;
+            *(volatile s16 *)&p->z.h.i = D_800A53B2;
+            x->h.i += d[0];
+            p->y.h.i += d[1];
+            p->unk5 = 1;
+        }
+    }
+    return effect;
+}
 
 /* Probably: spawn a type-0x31 effect at (x, y, z) with a random offset from D_80114530 (bank chosen by flag bit 0). */
 void func_800EE3BC(s32 flag, s16 x, s16 y, s16 z) {
@@ -2796,7 +2835,48 @@ void func_8010BB00(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010BC24);
+/* Stop movement, step sideways and start the next action. */
+void func_8010BC24(Obj *o) {
+    o->unkF = -8;
+    o->padA8[1] = 0;
+    D_8009E454->unk0 = 1;
+    /* Finish the timer and velocity stores before the stage check. */
+    do {
+        o->unk20 = 6;
+    } while (0);
+    o->unk9C = 1;
+    o->unk80 = 0;
+    o->unk82 = 0;
+    o->unk7C = 0;
+    do {
+        o->unk7E = 0;
+    } while (0);
+    if (*(s32 *)&D_8009BCC8 == 0x30000) {
+        Fix32 *p = o->unk40;
+        s32 x = p->h.i;
+        p->h.i = (o->unk2E & 1) ? x + 16 : x - 16;
+    } else {
+        volatile u16 *pad = D_8009C9D8;
+        if (*pad & 0x80) {
+            Fix32 *p = o->unk40;
+            s32 x = p->h.i;
+            p->h.i = x - 16;
+        } else if (*pad & 0x20) {
+            Fix32 *p = o->unk40;
+            s32 x = p->h.i;
+            p->h.i = x + 16;
+        } else {
+            Fix32 *p = o->unk40;
+            s32 x = p->h.i;
+            p->h.i = (o->unk2E & 1) ? x + 16 : x - 16;
+        }
+    }
+    if ((D_8009BCEC & 0x40) && (D_8009C9D8[0] & D_1F8003C4)) {
+        o->unkA7 = 1;
+    }
+    o->unk5 = 2;
+    o->unk6 = 0;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010BD68);
 
@@ -3563,7 +3643,36 @@ void func_80112DDC(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80112EBC);
+/* Follow a jump arc and reset on contact or landing. */
+void func_80112EBC(Obj *o) {
+    switch (o->unk6) {
+    case 0:
+        o->unk69 = 0;
+        o->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(o);
+        o->unk40->w += o->unk7C * 256;
+        o->y.w += o->unk7E * 256;
+        o->unk7E += 32;
+        if (o->unk7E > 0) {
+            o->unk6 = 2;
+        }
+        break;
+    case 2:
+        func_80022A50(o);
+        o->unk40->w += o->unk7C * 256;
+        o->y.w += o->unk7E * 256;
+        o->unk7E += 32;
+        if (o->unk69 || func_800436CC((u8 *)o, o->unk40->h.i, o->y.h.i + (o->unk72 - o->unk70))) {
+            o->unk6A = 0;
+            o->unk5 = 0;
+            o->unk6 = 0;
+            o->unk69 = 0;
+        }
+        break;
+    }
+}
 
 /* Return immediately. */
 void func_80113010(void) {
