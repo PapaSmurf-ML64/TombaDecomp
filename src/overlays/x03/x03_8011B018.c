@@ -854,17 +854,6 @@ extern u8 D_8009C437;
 extern u16 D_80134DF8[];
 extern s16 D_80134E38[];
 
-/* Check the transition bounds while the area is active. */
-static inline s32 x03InRange(Obj *obj) {
-    if (!D_8009BCA2) {
-        return 0;
-    }
-    if ((u16)(obj->unk40->h.i - D_1F800176) > 300) {
-        return 0;
-    }
-    return (u16)(D_1F800186 - (obj->y.h.i + 16)) <= 200;
-}
-
 /* Initialize the transition objects and update either the parent or a scaled child. */
 void func_8011CB9C(Obj *obj) {
     s16 rect[4];
@@ -960,8 +949,23 @@ void func_8011CB9C(Obj *obj) {
             func_80022E44(obj);
             switch (obj->unk5) {
             case 0:
-                if (x03InRange(obj)) {
-                    obj->unk5++;
+                {
+                    s32 inRange;
+                    {
+                        if (!D_8009BCA2) {
+                            inRange = 0;
+                            goto rangeChecked;
+                        }
+                        if ((u16)(obj->unk40->h.i - D_1F800176) > 300) {
+                            inRange = 0;
+                            goto rangeChecked;
+                        }
+                        inRange = (u16)(D_1F800186 - (obj->y.h.i + 16)) <= 200;
+                    }
+                rangeChecked:
+                    if (inRange) {
+                        obj->unk5++;
+                    }
                 }
                 break;
             case 1:

@@ -202,22 +202,6 @@ void func_8012C5D0(Obj *obj) {
     }
 }
 
-/* Check the facing-dependent horizontal limit, inset at high positions. */
-static inline s32 outsideBounds(Obj *obj) {
-    if (obj->unk2E & 1) {
-        if (obj->x.h.i < (s16)obj->unkB6) {
-            return 1;
-        }
-    } else if (obj->y.h.i < -1130) {
-        if (obj->x.h.i > obj->unkB8 - 20) {
-            return 1;
-        }
-    } else if (obj->x.h.i > obj->unkB8) {
-        return 1;
-    }
-    return 0;
-}
-
 /* Test the vertical probes and the horizontal movement limits. */
 s32 func_8012C868(Obj *obj) {
     u32 hit;
@@ -247,7 +231,18 @@ s32 func_8012C868(Obj *obj) {
         return 1;
     }
 bounds:
-    return outsideBounds(obj);
+    if (obj->unk2E & 1) {
+        if (obj->x.h.i < (s16)obj->unkB6) {
+            return 1;
+        }
+    } else if (obj->y.h.i < -1130) {
+        if (obj->x.h.i > obj->unkB8 - 20) {
+            return 1;
+        }
+    } else if (obj->x.h.i > obj->unkB8) {
+        return 1;
+    }
+    return 0;
 }
 
 /* Test facing and probe ahead at the current height and four units above. */
@@ -281,21 +276,25 @@ s32 func_8012C9BC(Obj *obj) {
 
 extern u16 D_80135170[];
 
-static inline s32 nearCamera(Obj *obj) {
-    if ((u16)(obj->x.h.i - D_1F800176 + 100) > 520) {
-        return 0;
-    }
-    return (u16)(D_1F800186 - obj->y.h.i + 128) <= 480;
-}
-
 /* Start a random delay near the camera, then select bounds and spawn an effect. */
 void func_8012CA90(Obj *obj) {
     switch (obj->unk6) {
     case 0:
         if (((D_1F8001F8 + D_1F800198) & 3) == 0) {
-            if (nearCamera(obj)) {
-                obj->unk20 = D_80135170[func_80022570() & 15];
-                obj->unk6++;
+            {
+                s32 inRange;
+                {
+                    if ((u16)(obj->x.h.i - D_1F800176 + 100) > 520) {
+                        inRange = 0;
+                        goto cameraChecked;
+                    }
+                    inRange = (u16)(D_1F800186 - obj->y.h.i + 128) <= 480;
+                }
+            cameraChecked:
+                if (inRange) {
+                    obj->unk20 = D_80135170[func_80022570() & 15];
+                    obj->unk6++;
+                }
             }
         }
         break;
@@ -407,8 +406,31 @@ void func_8012CDB8(Obj *obj) {
         obj->unkA7 += 2;
         obj->y.w += (s16)((u16)D_8007D988[obj->unkA7] * 4);
         func_80022A50(obj);
-        if (func_8012C9BC(obj) || outsideBounds(obj)) {
-            obj->unk2E = 1 - obj->unk2E;
+        {
+            s32 outside;
+            if (func_8012C9BC(obj)) {
+                goto turnAfterDirection;
+            }
+            if (obj->unk2E & 1) {
+                if (obj->x.h.i < (s16)obj->unkB6) {
+                    outside = 1;
+                    goto checkDirectionBounds;
+                }
+            } else if (obj->y.h.i < -1130) {
+                if (obj->x.h.i > obj->unkB8 - 20) {
+                    outside = 1;
+                    goto checkDirectionBounds;
+                }
+            } else if (obj->x.h.i > obj->unkB8) {
+                outside = 1;
+                goto checkDirectionBounds;
+            }
+            outside = 0;
+        checkDirectionBounds:
+            if (outside) {
+            turnAfterDirection:
+                obj->unk2E = 1 - obj->unk2E;
+            }
         }
         break;
     case 3:

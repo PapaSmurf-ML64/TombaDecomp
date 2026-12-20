@@ -18,48 +18,6 @@ extern void *D_8013892C;
 
 s32 func_80124A44(Obj *obj, s16 facing);
 
-/* Turn the object one step toward the ground angle. */
-static inline s32 alignSlope(Obj *obj) {
-    u8 turn;
-
-    if (obj->unk69 == 1) {
-        obj->unk69 = 0;
-        return 1;
-    }
-    if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 14)) {
-        if (ANIM(obj) >= 12) {
-            obj->unk8C = 0;
-        } else {
-            turn = (u16)D_1F80027E * 4 + obj->unk8C;
-            if (turn) {
-                if (turn < 128) {
-                    obj->unk8C--;
-                } else {
-                    obj->unk8C++;
-                }
-                obj->unk8C = *(u8 *)&obj->unk8C;
-            }
-        }
-        return 1;
-    }
-    return 0;
-}
-
-/* Test all three player coordinates against the object's interaction range. */
-static inline s32 playerInRange(Obj *obj, s32 w, s32 above, s32 below) {
-    u16 distance;
-
-    distance = D_1F800172 - obj->unk44->h.i + 45;
-    if (distance > 90) {
-        return 0;
-    }
-    distance = D_1F80016A - obj->unk40->h.i + w;
-    if (distance > w * 2) {
-        return 0;
-    }
-    return (u16)(D_1F80016E - obj->y.h.i + above) <= above + below;
-}
-
 /* Alternate walking and waiting, turning at obstacles or toward the player. */
 void func_80125048(Obj *obj) {
     s16 *state = (s16 *)((u8 *)obj + 0xB4);
@@ -96,10 +54,37 @@ setTimer:
         goto startAnimation;
     case 2:
         if (--obj->unk20 == -1) {
-            if (playerInRange(obj, 96, 64, 64) && (func_80022570() & 1)) {
-                obj->unk7 = 0;
-                obj->unk6++;
-                break;
+            {
+                s32 inRange;
+                {
+                    u16 distance;
+                    s32 horizontal, height;
+                    s32 limit;
+
+                    distance = D_1F800172 - obj->unk44->h.i + 45;
+                    if (distance > 90) {
+                        inRange = 0;
+                        goto rangeChecked;
+                    }
+                    distance = (u16)(D_1F80016A - obj->unk40->h.i + 96);
+                    horizontal = distance;
+                    /* Materialize the doubled width before the signed comparison. */
+                    do {
+                        limit = 96 * 2;
+                    } while (0);
+                    if (horizontal > limit) {
+                        inRange = 0;
+                        goto rangeChecked;
+                    }
+                    height = (u16)(D_1F80016E - obj->y.h.i + 64);
+                    inRange = height <= 64 + 64;
+                }
+            rangeChecked:
+                if (inRange && (func_80022570() & 1)) {
+                    obj->unk7 = 0;
+                    obj->unk6++;
+                    break;
+                }
             }
             obj->unk7 = 5;
             if (state[0]) {
@@ -115,7 +100,27 @@ setTimer:
         }
         func_80022644(obj);
         func_80022A50(obj);
-        alignSlope(obj);
+        {
+            u8 turn;
+
+            if (obj->unk69 == 1) {
+                obj->unk69 = 0;
+            } else if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 14)) {
+                if (ANIM(obj) >= 12) {
+                    obj->unk8C = 0;
+                } else {
+                    turn = (u16)D_1F80027E * 4 + obj->unk8C;
+                    if (turn) {
+                        if (turn < 128) {
+                            obj->unk8C--;
+                        } else {
+                            obj->unk8C++;
+                        }
+                        obj->unk8C = *(u8 *)&obj->unk8C;
+                    }
+                }
+            }
+        }
         if (func_80124A44(obj, (s16)obj->unk2E)) {
             obj->unk7++;
             if (state[0]) {
@@ -156,7 +161,27 @@ setTimer:
         break;
     case 5:
         obj->y.h.i++;
-        alignSlope(obj);
+        {
+            u8 turn;
+
+            if (obj->unk69 == 1) {
+                obj->unk69 = 0;
+            } else if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 14)) {
+                if (ANIM(obj) >= 12) {
+                    obj->unk8C = 0;
+                } else {
+                    turn = (u16)D_1F80027E * 4 + obj->unk8C;
+                    if (turn) {
+                        if (turn < 128) {
+                            obj->unk8C--;
+                        } else {
+                            obj->unk8C++;
+                        }
+                        obj->unk8C = *(u8 *)&obj->unk8C;
+                    }
+                }
+            }
+        }
         if (obj->unk1) {
             if (--obj->unk20 == -1) {
                 if ((func_80022570() & 1) != obj->unk2E) {
@@ -217,7 +242,27 @@ void func_8012567C(Obj *obj) {
         break;
     case 1:
         obj->y.h.i++;
-        alignSlope(obj);
+        {
+            u8 turn;
+
+            if (obj->unk69 == 1) {
+                obj->unk69 = 0;
+            } else if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 14)) {
+                if (ANIM(obj) >= 12) {
+                    obj->unk8C = 0;
+                } else {
+                    turn = (u16)D_1F80027E * 4 + obj->unk8C;
+                    if (turn) {
+                        if (turn < 128) {
+                            obj->unk8C--;
+                        } else {
+                            obj->unk8C++;
+                        }
+                        obj->unk8C = *(u8 *)&obj->unk8C;
+                    }
+                }
+            }
+        }
         if (--obj->unk20 == -1) {
             obj->unk7++;
         }
@@ -269,7 +314,27 @@ void func_8012567C(Obj *obj) {
         if (--obj->unk20 != -1) {
             func_80022644(obj);
             func_80022A50(obj);
-            alignSlope(obj);
+            {
+                u8 turn;
+
+                if (obj->unk69 == 1) {
+                    obj->unk69 = 0;
+                } else if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 14)) {
+                    if (ANIM(obj) >= 12) {
+                        obj->unk8C = 0;
+                    } else {
+                        turn = (u16)D_1F80027E * 4 + obj->unk8C;
+                        if (turn) {
+                            if (turn < 128) {
+                                obj->unk8C--;
+                            } else {
+                                obj->unk8C++;
+                            }
+                            obj->unk8C = *(u8 *)&obj->unk8C;
+                        }
+                    }
+                }
+            }
             if (func_80124A44(obj, (s16)obj->unk2E)) {
                 obj->unk22 = 60;
                 STORE_ANIM(obj, 29);
@@ -349,10 +414,37 @@ void func_8012567C(Obj *obj) {
         }
         break;
     case 8:
-        if (playerInRange(obj, 32, 160, 64)) {
-            obj->unk7 = 0;
-            obj->unk6++;
-            break;
+        {
+            s32 inRange;
+            {
+                u16 distance;
+                s32 horizontal, height;
+                s32 limit;
+
+                distance = D_1F800172 - obj->unk44->h.i + 45;
+                if (distance > 90) {
+                    inRange = 0;
+                    goto rangeChecked;
+                }
+                distance = (u16)(D_1F80016A - obj->unk40->h.i + 32);
+                horizontal = distance;
+                /* Materialize the doubled width before the signed comparison. */
+                do {
+                    limit = 32 * 2;
+                } while (0);
+                if (horizontal > limit) {
+                    inRange = 0;
+                    goto rangeChecked;
+                }
+                height = (u16)(D_1F80016E - obj->y.h.i + 160);
+                inRange = height <= 160 + 64;
+            }
+        rangeChecked:
+            if (inRange) {
+                obj->unk7 = 0;
+                obj->unk6++;
+                break;
+            }
         }
         if (!--obj->unk20) {
             obj->unk7 = 10;
@@ -370,7 +462,27 @@ void func_8012567C(Obj *obj) {
         } else {
             func_80022644(obj);
             func_80022A50(obj);
-            alignSlope(obj);
+            {
+                u8 turn;
+
+                if (obj->unk69 == 1) {
+                    obj->unk69 = 0;
+                } else if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 14)) {
+                    if (ANIM(obj) >= 12) {
+                        obj->unk8C = 0;
+                    } else {
+                        turn = (u16)D_1F80027E * 4 + obj->unk8C;
+                        if (turn) {
+                            if (turn < 128) {
+                                obj->unk8C--;
+                            } else {
+                                obj->unk8C++;
+                            }
+                            obj->unk8C = *(u8 *)&obj->unk8C;
+                        }
+                    }
+                }
+            }
             if (func_80124A44(obj, (s16)obj->unk2E)) {
                 obj->unk22 = 60;
                 obj->unk7++;
@@ -609,12 +721,6 @@ void func_8012659C(Obj *obj) {
 
 extern void *D_801388D4;
 
-/* Check for a wall on the side of the current movement. */
-static inline s16 probeWall(Obj *obj) {
-    s32 offset = (obj->unk7A & 1) ? -24 : 24;
-    return func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i, obj->unk7A);
-}
-
 /* Jump, slide to a stop on landing or spin downward before resuming movement. */
 void func_801267DC(Obj *obj) {
     s16 *state = (s16 *)((u8 *)obj + 0xB4);
@@ -648,7 +754,10 @@ void func_801267DC(Obj *obj) {
     case 1:
         func_80022A50(obj);
         func_80022618(obj, obj->unk7A);
-        probeWall(obj);
+        {
+            s32 offset = (obj->unk7A & 1) ? -24 : 24;
+            func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i, obj->unk7A);
+        }
         obj->unk82 += 64;
         obj->y.w += obj->unk82 * 256;
         if (func_80043D2C((u8 *)obj, obj->unk40->h.i, (s16)(obj->y.h.i - 16))) {
@@ -667,19 +776,78 @@ void func_801267DC(Obj *obj) {
         }
         obj->y.w += obj->unk82 * 256;
         func_80022618(obj, obj->unk7A);
-        probeWall(obj);
-        if (alignSlope(obj)) {
-            obj->unk9C = 0;
-            obj->unk80 = 384;
-            obj->unk6++;
+        {
+            s32 offset = (obj->unk7A & 1) ? -24 : 24;
+            func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i, obj->unk7A);
+        }
+        {
+            s32 aligned;
+            {
+                u8 turn;
+
+                if (obj->unk69 == 1) {
+                    obj->unk69 = 0;
+                    aligned = 1;
+                    goto slopeChecked;
+                }
+                if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 14)) {
+                    if (ANIM(obj) >= 12) {
+                        obj->unk8C = 0;
+                    } else {
+                        turn = (u16)D_1F80027E * 4 + obj->unk8C;
+                        if (turn) {
+                            if (turn < 128) {
+                                obj->unk8C--;
+                            } else {
+                                obj->unk8C++;
+                            }
+                            obj->unk8C = *(u8 *)&obj->unk8C;
+                        }
+                    }
+                    aligned = 1;
+                    goto slopeChecked;
+                }
+                aligned = 0;
+            }
+        slopeChecked:
+            if (aligned) {
+                obj->unk9C = 0;
+                obj->unk80 = 384;
+                obj->unk6++;
+            }
         }
         break;
     case 3:
-        if (probeWall(obj)) {
-            obj->unk80 = 0;
+        {
+            s16 wall;
+            s32 offset = (obj->unk7A & 1) ? -24 : 24;
+            wall = func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i, obj->unk7A);
+            if (wall) {
+                obj->unk80 = 0;
+            }
         }
         func_800226B0(obj);
-        alignSlope(obj);
+        {
+            u8 turn;
+
+            if (obj->unk69 == 1) {
+                obj->unk69 = 0;
+            } else if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 14)) {
+                if (ANIM(obj) >= 12) {
+                    obj->unk8C = 0;
+                } else {
+                    turn = (u16)D_1F80027E * 4 + obj->unk8C;
+                    if (turn) {
+                        if (turn < 128) {
+                            obj->unk8C--;
+                        } else {
+                            obj->unk8C++;
+                        }
+                        obj->unk8C = *(u8 *)&obj->unk8C;
+                    }
+                }
+            }
+        }
         if (obj->unk7A & 1) {
             obj->unk40->w -= obj->unk80 * 256;
         } else {
@@ -788,36 +956,67 @@ void func_801267DC(Obj *obj) {
             obj->unk82 = 1536;
         }
         obj->y.w += obj->unk82 * 256;
-        if (alignSlope(obj)) {
-            obj->unk8C = (-D_1F80027E * 4) & 255;
-            obj->unk0 = 1;
-            obj->unk4 = 1;
-            obj->unk5 = 1;
-            obj->unk6 = 2;
-            obj->unk7 = 0;
+        {
+            s32 aligned;
             {
-                Obj *child;
+                u8 turn;
 
-                state[0] = 1;
-                STORE_ANIM(obj, 8);
-                obj->unk24 = D_801388D4;
-                {
-                    u8 *bounds = D_80135000 + ANIM(obj) * 4;
-                    obj->unk6C = *bounds++;
-                    obj->unk6E = *bounds++;
-                    obj->unk70 = *bounds++;
-                    obj->unk72 = *bounds;
-                    func_800229FC(obj);
+                if (obj->unk69 == 1) {
+                    obj->unk69 = 0;
+                    aligned = 1;
+                    goto slopeCheckedAgain;
                 }
-                child = func_800183E4();
-                if (child) {
-                    child->unk0 = 2;
-                    child->unk2 = 47;
-                    child->unk2E = 1 - obj->unk7A;
-                    child->x.h.i = obj->x.h.i;
-                    child->y.h.i = obj->y.h.i;
-                    child->z.h.i = obj->z.h.i;
-                    child->unk8C = obj->unk8C;
+                if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 14)) {
+                    if (ANIM(obj) >= 12) {
+                        obj->unk8C = 0;
+                    } else {
+                        turn = (u16)D_1F80027E * 4 + obj->unk8C;
+                        if (turn) {
+                            if (turn < 128) {
+                                obj->unk8C--;
+                            } else {
+                                obj->unk8C++;
+                            }
+                            obj->unk8C = *(u8 *)&obj->unk8C;
+                        }
+                    }
+                    aligned = 1;
+                    goto slopeCheckedAgain;
+                }
+                aligned = 0;
+            }
+        slopeCheckedAgain:
+            if (aligned) {
+                obj->unk8C = (-D_1F80027E * 4) & 255;
+                obj->unk0 = 1;
+                obj->unk4 = 1;
+                obj->unk5 = 1;
+                obj->unk6 = 2;
+                obj->unk7 = 0;
+                {
+                    Obj *child;
+
+                    state[0] = 1;
+                    STORE_ANIM(obj, 8);
+                    obj->unk24 = D_801388D4;
+                    {
+                        u8 *bounds = D_80135000 + ANIM(obj) * 4;
+                        obj->unk6C = *bounds++;
+                        obj->unk6E = *bounds++;
+                        obj->unk70 = *bounds++;
+                        obj->unk72 = *bounds;
+                        func_800229FC(obj);
+                    }
+                    child = func_800183E4();
+                    if (child) {
+                        child->unk0 = 2;
+                        child->unk2 = 47;
+                        child->unk2E = 1 - obj->unk7A;
+                        child->x.h.i = obj->x.h.i;
+                        child->y.h.i = obj->y.h.i;
+                        child->z.h.i = obj->z.h.i;
+                        child->unk8C = obj->unk8C;
+                    }
                 }
             }
         }
@@ -869,14 +1068,54 @@ void func_80127098(Obj *obj) {
             obj->unk6 = 0;
         }
         obj->y.h.i++;
-        alignSlope(obj);
+        {
+            u8 turn;
+
+            if (obj->unk69 == 1) {
+                obj->unk69 = 0;
+            } else if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 14)) {
+                if (ANIM(obj) >= 12) {
+                    obj->unk8C = 0;
+                } else {
+                    turn = (u16)D_1F80027E * 4 + obj->unk8C;
+                    if (turn) {
+                        if (turn < 128) {
+                            obj->unk8C--;
+                        } else {
+                            obj->unk8C++;
+                        }
+                        obj->unk8C = *(u8 *)&obj->unk8C;
+                    }
+                }
+            }
+        }
         break;
     case 2:
         if (--obj->unk20 == -1) {
             obj->unk6++;
         }
         obj->y.h.i++;
-        alignSlope(obj);
+        {
+            u8 turn;
+
+            if (obj->unk69 == 1) {
+                obj->unk69 = 0;
+            } else if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 14)) {
+                if (ANIM(obj) >= 12) {
+                    obj->unk8C = 0;
+                } else {
+                    turn = (u16)D_1F80027E * 4 + obj->unk8C;
+                    if (turn) {
+                        if (turn < 128) {
+                            obj->unk8C--;
+                        } else {
+                            obj->unk8C++;
+                        }
+                        obj->unk8C = *(u8 *)&obj->unk8C;
+                    }
+                }
+            }
+        }
         break;
     case 3:
         D_800A539E = 2;
@@ -1050,7 +1289,27 @@ void func_8012754C(Obj *obj) {
                     }
                 }
                 obj->y.h.i += 2;
-                alignSlope(obj);
+                {
+                    u8 turn;
+
+                    if (obj->unk69 == 1) {
+                        obj->unk69 = 0;
+                    } else if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 14)) {
+                        if (ANIM(obj) >= 12) {
+                            obj->unk8C = 0;
+                        } else {
+                            turn = (u16)D_1F80027E * 4 + obj->unk8C;
+                            if (turn) {
+                                if (turn < 128) {
+                                    obj->unk8C--;
+                                } else {
+                                    obj->unk8C++;
+                                }
+                                obj->unk8C = *(u8 *)&obj->unk8C;
+                            }
+                        }
+                    }
+                }
             }
             if (--obj->unk9A == 0) {
                 obj->unk68 = 0;

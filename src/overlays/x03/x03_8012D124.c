@@ -11,22 +11,6 @@ extern u16 D_801351B8[];
 
 s32 func_8012C9BC(Obj *obj);
 
-/* Check the facing-dependent horizontal limit, inset at high positions. */
-static inline s32 outsideBounds(Obj *obj) {
-    if (obj->unk2E & 1) {
-        if (obj->x.h.i < (s16)obj->unkB6) {
-            return 1;
-        }
-    } else if (obj->y.h.i < -1130) {
-        if (obj->x.h.i > obj->unkB8 - 20) {
-            return 1;
-        }
-    } else if (obj->x.h.i > obj->unkB8) {
-        return 1;
-    }
-    return 0;
-}
-
 /* Patrol between limits, turn on contact and alternate between attack choices. */
 void func_8012D124(Obj *obj) {
     switch (obj->unk6) {
@@ -53,11 +37,34 @@ void func_8012D124(Obj *obj) {
             obj->unk6++;
             obj->unk24 = D_80139A4C[4];
             func_800229FC(obj);
-        } else if (func_8012C9BC(obj) || outsideBounds(obj)) {
-            obj->unkA5 = obj->unk6;
-            obj->unkB0 = 1;
-            obj->unk6 = 4;
-            obj->unk7 = 0;
+        } else {
+            s32 outside;
+            if (func_8012C9BC(obj)) {
+                goto turnAfterPause;
+            }
+            if (obj->unk2E & 1) {
+                if (obj->x.h.i < (s16)obj->unkB6) {
+                    outside = 1;
+                    goto checkPauseBounds;
+                }
+            } else if (obj->y.h.i < -1130) {
+                if (obj->x.h.i > obj->unkB8 - 20) {
+                    outside = 1;
+                    goto checkPauseBounds;
+                }
+            } else if (obj->x.h.i > obj->unkB8) {
+                outside = 1;
+                goto checkPauseBounds;
+            }
+            outside = 0;
+        checkPauseBounds:
+            if (outside) {
+            turnAfterPause:
+                obj->unkA5 = obj->unk6;
+                obj->unkB0 = 1;
+                obj->unk6 = 4;
+                obj->unk7 = 0;
+            }
         }
         break;
     case 2:
@@ -68,12 +75,35 @@ void func_8012D124(Obj *obj) {
         }
         obj->unkA7 += 2;
         obj->y.w += (s16)((u16)D_8007D988[obj->unkA7] * 4);
-        if (func_8012C9BC(obj) || outsideBounds(obj)) {
-            obj->unkA5 = obj->unk6;
-            obj->unkB0 = 4;
-            obj->unk6 = 4;
-            obj->unk7 = 0;
-            break;
+        {
+            s32 outside;
+            if (func_8012C9BC(obj)) {
+                goto turnAfterWalk;
+            }
+            if (obj->unk2E & 1) {
+                if (obj->x.h.i < (s16)obj->unkB6) {
+                    outside = 1;
+                    goto checkWalkBounds;
+                }
+            } else if (obj->y.h.i < -1130) {
+                if (obj->x.h.i > obj->unkB8 - 20) {
+                    outside = 1;
+                    goto checkWalkBounds;
+                }
+            } else if (obj->x.h.i > obj->unkB8) {
+                outside = 1;
+                goto checkWalkBounds;
+            }
+            outside = 0;
+        checkWalkBounds:
+            if (outside) {
+            turnAfterWalk:
+                obj->unkA5 = obj->unk6;
+                obj->unkB0 = 4;
+                obj->unk6 = 4;
+                obj->unk7 = 0;
+                break;
+            }
         }
         if (obj->unk20) {
             obj->unk20--;
@@ -110,13 +140,36 @@ void func_8012D124(Obj *obj) {
                 break;
             }
         }
-        if (func_8012C9BC(obj) || outsideBounds(obj)) {
-            obj->unkA5 = obj->unk6;
-            obj->unkB0 = 4;
-            obj->unk6 = 4;
-            obj->unk7 = 0;
-        } else if (obj->unk20) {
-            obj->unk20--;
+        {
+            s32 outside;
+            if (func_8012C9BC(obj)) {
+                goto turnAfterArc;
+            }
+            if (obj->unk2E & 1) {
+                if (obj->x.h.i < (s16)obj->unkB6) {
+                    outside = 1;
+                    goto checkArcBounds;
+                }
+            } else if (obj->y.h.i < -1130) {
+                if (obj->x.h.i > obj->unkB8 - 20) {
+                    outside = 1;
+                    goto checkArcBounds;
+                }
+            } else if (obj->x.h.i > obj->unkB8) {
+                outside = 1;
+                goto checkArcBounds;
+            }
+            outside = 0;
+        checkArcBounds:
+            if (outside) {
+            turnAfterArc:
+                obj->unkA5 = obj->unk6;
+                obj->unkB0 = 4;
+                obj->unk6 = 4;
+                obj->unk7 = 0;
+            } else if (obj->unk20) {
+                obj->unk20--;
+            }
         }
         break;
     case 4:
@@ -386,18 +439,6 @@ void func_8012DA00(Obj *obj) {
     }
 }
 
-static inline s32 landed(Obj *obj) {
-    if (obj->unk69 == 1) {
-        obj->unk69 = 0;
-        return 1;
-    }
-    if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16)) {
-        obj->unk69 = 0;
-        return 1;
-    }
-    return 0;
-}
-
 /* Follow a jump arc, rise from the landing point and hover before resuming. */
 void func_8012DE7C(Obj *obj) {
     /* Keep the phase in v1 so it is incremented before the facing is reversed. */
@@ -448,10 +489,27 @@ void func_8012DE7C(Obj *obj) {
             obj->unk82 += 64;
             obj->y.w += obj->unk82 * 256;
         }
-        if (landed(obj) || obj->unk82 > 1408) {
-            obj->unk9C = 0;
-            obj->unk6++;
-            func_8002E404((u8 *)obj);
+        {
+            s32 onGround;
+            {
+                if (obj->unk69 == 1) {
+                    obj->unk69 = 0;
+                    onGround = 1;
+                    goto landingChecked;
+                }
+                if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16)) {
+                    obj->unk69 = 0;
+                    onGround = 1;
+                    goto landingChecked;
+                }
+                onGround = 0;
+            }
+        landingChecked:
+            if (onGround || obj->unk82 > 1408) {
+                obj->unk9C = 0;
+                obj->unk6++;
+                func_8002E404((u8 *)obj);
+            }
         }
         break;
     case 3:

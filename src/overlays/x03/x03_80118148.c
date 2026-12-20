@@ -1332,23 +1332,6 @@ done:
 
 extern void *D_80138C18[];
 
-static inline s32 inPlayerRange(Obj *obj, s32 width, s32 height) {
-    u16 offset;
-
-    if (D_800A5398.unk0 == 2) {
-        return 0;
-    }
-    offset = D_1F800172 - obj->unk44->h.i + 45;
-    if (offset > 90) {
-        return 0;
-    }
-    offset = D_1F80016A - obj->unk40->h.i + width;
-    if (offset > width * 2) {
-        return 0;
-    }
-    return (u16)(D_1F80016E - obj->y.h.i + height) <= height + 64;
-}
-
 /* Idle and face the player until the player enters range. */
 void func_8011AA44(Obj *obj) {
     switch (obj->unk6) {
@@ -1362,9 +1345,41 @@ void func_8011AA44(Obj *obj) {
         break;
     case 1:
         func_8011A8D8(obj, 1, 0);
-        if (inPlayerRange(obj, 96, 110)) {
-            obj->unk5++;
-            obj->unk6 = 0;
+        {
+            u32 inRange;
+            {
+                u16 offset;
+                s32 horizontal;
+                s32 height;
+                s32 limit;
+
+                if (D_800A5398.unk0 == 2) {
+                    inRange = 0;
+                    goto rangeChecked;
+                }
+                offset = (u16)(D_1F800172 - obj->unk44->h.i + 45);
+                if ((u32)offset > 90) {
+                    inRange = 0;
+                    goto rangeChecked;
+                }
+                offset = (u16)(D_1F80016A - obj->unk40->h.i + 96);
+                horizontal = offset;
+                /* Materialize the doubled width before the signed comparison. */
+                do {
+                    limit = 96 * 2;
+                } while (0);
+                if (horizontal > limit) {
+                    inRange = 0;
+                    goto rangeChecked;
+                }
+                height = (u16)(D_1F80016E - obj->y.h.i + 110);
+                inRange = height <= 110 + 64;
+            }
+        rangeChecked:
+            if (inRange) {
+                obj->unk5++;
+                obj->unk6 = 0;
+            }
         }
         {
             s32 sample;
@@ -1415,9 +1430,41 @@ void func_8011ABC0(Obj *obj) {
             D_800A539E = 0;
             obj->unk5++;
             obj->unk6 = 0;
-        } else if (!inPlayerRange(obj, 100, 120)) {
-            obj->unk5 = 0;
-            obj->unk6 = 0;
+        } else {
+            u32 inRange;
+            {
+                u16 offset;
+                s32 horizontal;
+                s32 height;
+                s32 limit;
+
+                if (D_800A5398.unk0 == 2) {
+                    inRange = 0;
+                    goto rangeChecked;
+                }
+                offset = (u16)(D_1F800172 - obj->unk44->h.i + 45);
+                if ((u32)offset > 90) {
+                    inRange = 0;
+                    goto rangeChecked;
+                }
+                offset = (u16)(D_1F80016A - obj->unk40->h.i + 100);
+                horizontal = offset;
+                /* Materialize the doubled width before the signed comparison. */
+                do {
+                    limit = 100 * 2;
+                } while (0);
+                if (horizontal > limit) {
+                    inRange = 0;
+                    goto rangeChecked;
+                }
+                height = (u16)(D_1F80016E - obj->y.h.i + 120);
+                inRange = height <= 120 + 64;
+            }
+        rangeChecked:
+            if (!inRange) {
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+            }
         }
         break;
     }

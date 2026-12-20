@@ -277,14 +277,6 @@ extern u8 D_8009C26B;
 extern void *D_80138D88;
 extern void *D_80138D8C;
 
-/* Probe below both sides of the actor. */
-static inline s32 touchesGround(Obj *obj) {
-    if (func_800436CC((u8 *)obj, obj->unk40->h.i + 8, obj->y.h.i + 16)) {
-        return 1;
-    }
-    return func_800436CC((u8 *)obj, obj->unk40->h.i - 8, obj->y.h.i + 16) != 0;
-}
-
 /* Use halfword offsets for the timers and velocities so their stores stay
  * ahead of the animation changes. The animation index spans unkAC and unkAD. */
 /* Move the player with the falling actor and wait briefly after landing. */
@@ -328,13 +320,24 @@ void func_8012BCCC(Obj *obj) {
             obj->unk82 = 1280;
         }
         obj->y.w += obj->unk82 * 256;
-        if (touchesGround(obj)) {
-            *(s16 *)((u8 *)obj + 0x20) = 10;
-            obj->unk69 = 0;
-            *(s16 *)((u8 *)obj + 0xAC) = 11;
-            obj->unk6++;
-            obj->unk24 = D_80138D88;
-            func_800229FC(obj);
+        {
+            s32 ground;
+            {
+                if (func_800436CC((u8 *)obj, obj->unk40->h.i + 8, obj->y.h.i + 16)) {
+                    ground = 1;
+                    goto groundChecked;
+                }
+                ground = func_800436CC((u8 *)obj, obj->unk40->h.i - 8, obj->y.h.i + 16) != 0;
+            }
+        groundChecked:
+            if (ground) {
+                *(s16 *)((u8 *)obj + 0x20) = 10;
+                obj->unk69 = 0;
+                *(s16 *)((u8 *)obj + 0xAC) = 11;
+                obj->unk6++;
+                obj->unk24 = D_80138D88;
+                func_800229FC(obj);
+            }
         }
         break;
     case 3:
