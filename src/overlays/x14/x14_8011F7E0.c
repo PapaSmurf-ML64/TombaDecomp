@@ -479,7 +479,7 @@ void func_801208F4(Obj *obj) {
     }
 }
 
-/* NONMATCHING: allocation branch and direction argument scheduling, 49/60 words differ. */
+/* NONMATCHING notes: Signed halfword deltas match the direction setup. Binding the child to s0 leaves a copy and a different allocation branch delay slot (4/60 words). */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_8011F7E0", func_80120AB0);
 
 /* Spawn six type 0x47 objects with the parent's appearance and position. */

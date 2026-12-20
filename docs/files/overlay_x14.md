@@ -196,7 +196,7 @@ The second label in each pair falls inside the enclosing routine. Refresh existi
 | `func_801163EC` | 4/30 | Binding the child pointer changes allocation branch scheduling. An unused return value conflicts with the callers’ void declaration. |
 | `func_8011F97C` | 4/34 | Child pointer copy and allocation branch scheduling. |
 | `func_801204B4` | 4/32 | Child pointer copy and allocation branch scheduling. |
-| `func_80120AB0` | 49/60 | Allocation branch and direction argument scheduling. |
+| `func_80120AB0` | 4/60 | Reading X before storing Z and using signed halfword deltas matches the direction setup. Binding the child to `s0` leaves an extra copy and a different branch delay slot. |
 | `func_80116778` | 4/26 | Binding the child pointer leaves an extra copy. An unused return value conflicts with the caller’s void declaration. |
 | `func_80118D9C` | 5/67 | The two masked angle stores and subtraction use different registers. |
 | `func_8011AB74` | 5/503 | The part pointer spills 16 bytes too high. Storing a separate cursor on the stack reaches the correct slot but changes the reload register. |
