@@ -1293,14 +1293,151 @@ void func_800EC384(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_effects_common", func_800EC5B8);
-
 typedef struct {
     s32 count;
     u8 *work;
     u8 *targets[4];
     s16 weight[4];
 } EffectModel;
+
+extern u8 **D_80113FB4[];
+extern u8 D_8009C3E1;
+
+/* Compress the model under the player, count first activations and rebound on release. */
+void func_800EC5B8(Obj *o) {
+    EffectModel *model;
+    s16 offset;
+    /* Read the offset table and the model base separately before reusing v1. */
+    register u8 *volatile *base asm("v1");
+    register s32 *table asm("v0");
+    register u8 *data asm("v1");
+
+    if (D_8009BCA6)
+        return;
+    model = (EffectModel *)&o->unkB4;
+    switch (o->unk6) {
+    case 0:
+        o->unk20 = 0;
+        o->unk22 = 0;
+        o->unk82 = 0;
+        o->unk7E = 1200;
+        base = D_80113FB4[o->unkC];
+        table = (s32 *)*base;
+        data = *base;
+        model->targets[0] = data + table[1];
+        model->work = D_800E3188 + o->unkC * 0x1600;
+        *(u8 **)o->padA8 = model->work;
+        func_80028638(*(u8 **)((u8 *)o + 0xA0), model->work);
+        o->unk6 = 1;
+        o->unk69 = 0;
+        o->unkA = 18;
+        break;
+    case 1:
+        if (!o->unk1) {
+            o->unk6 = 4;
+            break;
+        }
+        if (o->unk82 < 4096) {
+            func_80028638(*(u8 **)((u8 *)o + 0xA0), model->work);
+            if (o->unk82 < 4096) {
+                model->weight[0] = o->unk82;
+                if (!o->unk20)
+                    *(s16 *)&o->unkAC = func_8001FFE8(23);
+            } else {
+                model->weight[0] = 4096;
+            }
+            offset = ((model->weight[0] * 9) >> 10) - 54;
+            if ((o->unk69 & 1) && !D_800A5434)
+                D_800A53AE += offset + o->unk70;
+            o->unk70 = -offset;
+            o->unk72 = -offset;
+            func_80027A30(model->work, model->targets[0], model->weight[0]);
+            o->unk82 += o->unk7E / ++o->unk20;
+            if (o->unk3 == 0 && o->unk20 == 4)
+                func_800238B0(6, o->x.h.i, o->y.h.i - 10, o->z.h.i);
+        } else {
+            o->unk6 = 2;
+            o->unk6B = 0;
+            if (o->unkE != 1 && (o->unk69 & 1)) {
+                /* Keep the two bit indices distinct so each word has its own update. */
+                register u32 *bits asm("v0");
+                u8 *count;
+                register u32 id asm("a0");
+                register u32 upper asm("v1");
+
+                o->unkE = 1;
+                o->unkD = 32;
+                id = o->unk3;
+                if (id < 32) {
+                    bits = &D_8009BCE0;
+                    *bits |= 1u << id;
+                } else {
+                    upper = id - 32;
+                    bits = &D_8009BCE4;
+                    *bits |= 1u << upper;
+                }
+                count = &D_8009C3E1;
+                if (++*count == 24)
+                    func_8001E31C(63, 0);
+            }
+        }
+        if (!o->unk69) {
+            o->unk6 = 3;
+            o->unk22 = 0;
+            o->unk30 = o->unk20;
+            func_8002059C(*(s16 *)&o->unkAC);
+            *(s16 *)&o->unkAC = func_8001FFE8(27);
+        } else {
+            o->unk69 = 0;
+        }
+        break;
+    case 2:
+        if (o->unk6B < 5)
+            o->unk6B++;
+        else if (!o->unk69) {
+            o->unk6 = 3;
+            o->unk22 = 0;
+            *(s16 *)&o->unkAC = func_8001FFE8(27);
+        } else {
+            o->unk69 = 0;
+            o->unk6B = 0;
+        }
+        break;
+    case 3:
+        if (!o->unk1) {
+            o->unk6 = 4;
+            break;
+        }
+        func_80028638(*(u8 **)((u8 *)o + 0xA0), model->work);
+        model->weight[0] = o->unk82 >= 0 ? o->unk82 : 0;
+        offset = ((model->weight[0] * 9) >> 10) - 54;
+        o->unk70 = -offset;
+        o->unk72 = -offset;
+        func_80027A30(model->work, model->targets[0], model->weight[0]);
+        if (o->unk82 > 0) {
+            o->unk22++;
+            o->unk20 = o->unk20 > 2 ? o->unk20 - 2 : 0;
+            o->unk82 -= o->unk7E / (o->unk22 + 1);
+        } else {
+            o->unk6 = 4;
+        }
+        if (o->unk69) {
+            o->unk6 = 1;
+            o->unk69 = 0;
+            func_8002059C(*(s16 *)&o->unkAC);
+        }
+        break;
+    case 4:
+        o->unk70 = 54;
+        o->unk72 = 54;
+        o->unk5 = 0;
+        o->unk6 = 0;
+        o->unk68 = 0;
+        o->unkA = o->unkA7;
+        break;
+    }
+}
+
 
 typedef struct {
     s16 step[2], amount[2], cycle[2];
