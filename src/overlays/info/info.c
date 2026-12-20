@@ -622,9 +622,7 @@ void func_800E8384(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: 55/189 words differ in the prior draft. Using a local
-   event pointer and case 155 instead of 150 in the default group matches
-   the branch structure but adds three address loads (144/192 differ). */
+/* NONMATCHING notes: 55/189 words differ in the prior draft. Using a local event pointer and case 155 instead of 150 in the default group matches the branch structure but adds three address loads (144/192 differ). */
 INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E84E8);
 
 /* Animate the upward movement and request the task transition after two timers. */

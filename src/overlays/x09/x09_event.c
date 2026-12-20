@@ -865,9 +865,7 @@ void func_8011C9C4(Obj *obj, s32 unused, s32 angle) {
     *(s16 *)(state + 14) = phase;
 }
 
-/* NONMATCHING notes: 1/417 words differ. Even a signed register local for the
-   masked angle gives a logical shift. Case 1 passes the incoming s2 low
-   halfword as the unused second argument of func_8011C9C4. */
+/* NONMATCHING notes: 1/417 words differ. Even a signed register local for the masked angle gives a logical shift. Case 1 passes the incoming s2 low halfword as the unused second argument of func_8011C9C4. */
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011CB24);
 
 void func_800EE50C(Obj *obj);
@@ -954,9 +952,7 @@ void func_8011D3A8(Obj *obj) {
     obj->unk8C = rotation;
 }
 
-/* NONMATCHING notes: In step 3, taking the carrier after updating X and using
-   volatile Y position and velocity updates leaves 7/364 words different in
-   the carrier and X pointer loads and the Y update. */
+/* NONMATCHING notes: In step 3, taking the carrier after updating X and using volatile Y position and velocity updates leaves 7/364 words different in the carrier and X pointer loads and the Y update. */
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011D41C);
 
 s16 func_80120814(void *, s32, s32, s32);
@@ -2648,8 +2644,7 @@ void func_801225D8(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: A single-pass block reading unk6 then unk7A fixes the launch
-   loads, but the rotation reset and facing subtraction swap (2/270 differ). */
+/* NONMATCHING notes: A single-pass block reading unk6 then unk7A fixes the launch loads, but the rotation reset and facing subtraction swap (2/270 differ). */
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_80122734);
 
 extern void *D_8012DDF0, *D_8012DDD0;

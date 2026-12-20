@@ -275,10 +275,7 @@ void func_80116120(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: 21/390 words differ in the two middle camera ranges. An
-   inline range helper and separate signed halfword bounds match the other
-   loops. Binding the unadjusted camera dividend to v1 and quotient to v0
-   fixes the division but leaves index allocation and clamp scheduling. */
+/* NONMATCHING notes: 21/390 words differ in the two middle camera ranges. An inline range helper and separate signed halfword bounds match the other loops. Binding the unadjusted camera dividend to v1 and quotient to v0 fixes the division but leaves index allocation and clamp scheduling. */
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011619C);
 
 void RotMatrix(void *, void *);
