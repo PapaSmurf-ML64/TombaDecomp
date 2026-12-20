@@ -1242,8 +1242,146 @@ void func_8011E46C(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011E584);
+typedef struct {
+    u32 tag, color;
+    s16 x0, y0;
+    u32 uv0;
+    s16 x1, y1;
+    u32 uv1;
+    s16 x2, y2;
+    u16 uv2, pad;
+    s16 x3, y3;
+    u16 uv3, pad2;
+} X09Quad;
 
+typedef struct {
+    u32 uv0, uv1;
+    u16 uv2;
+    u8 width, height;
+    u16 uv3;
+    s8 x, y;
+} X09Part;
+
+/* Shift each product before adding it to the projected origin. */
+#define X09_PROJECT(origin, table, dx, dy, angle, turn) \
+    ((origin) + (((dx) * (table)[angle]) >> 12) + \
+     (((dy) * (table)[((angle) + (turn)) & 255]) >> 12))
+
+/* The first X projection keeps the first product in t1 and the second in v1. */
+#define X09_TOP_X(dst, x, dx, dy, back) { \
+    register s32 coefficient asm("v0") = D_8007DB88[back]; \
+    register s32 first asm("t1") = -(dx) * coefficient; \
+    register s32 second asm("v1"); \
+    coefficient = D_8007DB88[((back) + 192) & 255]; \
+    second = -(dy); \
+    second *= coefficient; \
+    coefficient = first >> 12; \
+    (dst) = (x) + coefficient + (second >> 12); \
+}
+
+/* Reverse those registers and narrow the partial sum for the next four coordinates. */
+#define X09_PROJECT_PAIR(dst, origin, table, dx, dy, angle, turn) { \
+    register s32 coefficient asm("v0") = (table)[angle]; \
+    register s32 first asm("v1") = (dx) * coefficient; \
+    register s16 partial asm("v0"); \
+    register s32 second asm("t1"); \
+    coefficient = (table)[((angle) + (turn)) & 255]; \
+    second = (dy) * coefficient; \
+    partial = (origin) + (first >> 12); \
+    first = second >> 12; \
+    (dst) = partial + first; \
+}
+
+/* Draw the rotated sprite, mirroring the parts by facing. */
+void func_8011E584(Obj *obj) {
+    X09Quad *quad;
+    X09Part *part;
+    /* Keep the frame in a1 and reload its base for the part offset. */
+    register s16 *frame asm("a1");
+    s32 screen;
+    s16 x, y;
+    s16 dx, dy, width, height;
+    u16 back, angle;
+    s32 failed;
+
+    if (!obj->unk24) {
+        return;
+    }
+    func_800459E0(obj, &D_1F800070, &D_1F800074);
+    screen = D_1F800070;
+    x = screen;
+    y = screen >> 16;
+    frame = (s16 *)obj->unk3C;
+    frame += *(u16 *)obj->unk24 * 2;
+    back = (obj->unk8C + 128) & 255;
+    angle = obj->unk8C & 255;
+    part = (X09Part *)(*(volatile s32 *)&obj->unk3C + frame[1]);
+    D_1F800078 = frame[0];
+    do {
+        /* Load both offsets as bytes before extending their signs. */
+        dx = (s8)*(u8 *)&part->x;
+        dy = (s8)*(u8 *)&part->y;
+        quad = (X09Quad *)D_1F800164;
+        width = part->width;
+        height = part->height;
+        if (obj->unk2E & 1) {
+            X09_TOP_X(quad->x0, x, dx, dy, back);
+            X09_PROJECT_PAIR(quad->y0, y, D_8007D988, -dx, -dy, back, 192);
+            X09_PROJECT_PAIR(quad->x1, x, D_8007DB88, dx + width, -dy, angle, 64);
+            X09_PROJECT_PAIR(quad->y1, y, D_8007D988, dx + width, -dy, angle, 64);
+            X09_PROJECT_PAIR(quad->x2, x, D_8007DB88, -dx, dy + height, back, 64);
+            quad->y2 = X09_PROJECT(y, D_8007D988, -dx, dy + height, back, 64);
+            quad->x3 = X09_PROJECT(x, D_8007DB88, dx + width, dy + height, angle, 192);
+            quad->y3 = X09_PROJECT(y, D_8007D988, dx + width, dy + height, angle, 192);
+        } else {
+            dx = -(dx + width);
+            X09_TOP_X(quad->x1, x, dx, dy, back);
+            X09_PROJECT_PAIR(quad->y1, y, D_8007D988, -dx, -dy, back, 192);
+            X09_PROJECT_PAIR(quad->x0, x, D_8007DB88, dx + width, -dy, angle, 64);
+            X09_PROJECT_PAIR(quad->y0, y, D_8007D988, dx + width, -dy, angle, 64);
+            X09_PROJECT_PAIR(quad->x3, x, D_8007DB88, -dx, dy + height, back, 64);
+            quad->y3 = X09_PROJECT(y, D_8007D988, -dx, dy + height, back, 64);
+            quad->x2 = X09_PROJECT(x, D_8007DB88, dx + width, dy + height, angle, 192);
+            quad->y2 = X09_PROJECT(y, D_8007D988, dx + width, dy + height, angle, 192);
+        }
+        if (func_80045AF8((u8 *)quad)) {
+            /* Keep the default command in v1 while testing the transparency flag. */
+            register s32 command asm("v1") = 0x2D;
+
+            ((u8 *)quad)[7] = command;
+            if (obj->unkD >> 7) {
+                ((u8 *)quad)[7] = 0x2F;
+            }
+            quad->uv0 = part->uv0;
+            quad->uv1 = part->uv1;
+            quad->uv2 = part->uv2;
+            quad->uv3 = part->uv3;
+            ((u16 *)&quad->uv1)[1] += obj->unk1E;
+            if (obj->unkD & 1) {
+                ((u16 *)&quad->uv0)[1] = obj->unk8;
+            }
+            ((u8 *)quad)[7] &= ~1;
+            ((u8 *)quad)[4] = obj->unk5C;
+            ((u8 *)quad)[5] = *(s32 *)obj->pad60;
+            ((u8 *)quad)[6] = obj->unk64;
+            if (obj->unkB) {
+                failed = func_80045C00(&quad->tag, D_1F8001E0 + 16, D_1F800074, obj->unkF, 0x9000000);
+            } else {
+                failed = func_80045BA4(&quad->tag, D_1F8001E0 + 16, D_1F800074, obj->unkF, 0x9000000);
+            }
+            if (!failed) {
+                D_1F800164 += sizeof(*quad);
+            }
+        }
+        part++;
+    } while (--D_1F800078);
+}
+
+#undef X09_TOP_X
+#undef X09_PROJECT_PAIR
+#undef X09_PROJECT
+
+/* The following four primitive handlers use direct GTE operations. */
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011ECB0);
 
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011EE90);

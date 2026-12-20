@@ -85,6 +85,8 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_80120884` | Select the collision stream and pass its mode to the probe. | matched |
 | `func_80120C78` | Run the object-pair check for types other than 0x1C. | matched |
 | `func_8011C6BC` | Clear motion, update the linked object rotation, and enter substate 3. | matched |
+| `func_8011E584` | Rotate and mirror the sprite parts, apply object color and submit visible textured quads. | matched |
+| `func_8011ECB0`, `func_8011EE90`, `func_8011F108`, `func_8011F324` | Process primitive groups for `func_8011F5C4` using direct GTE operations. | handwritten assembly |
 | `func_8011F5C4` | Submit the model primitive groups to the ordering table. | matched. Proposed name: `x09_SubmitModelPrims`. |
 | `func_80123870` | Advance the animation while substate 6 is zero. | matched |
 | `func_80127E40` | Select the animation and starting frame. | matched |
