@@ -1276,7 +1276,6 @@ void func_80124280(Obj *obj, Obj *other) {
     }
 }
 
-extern void func_80051804(Obj *obj, Obj *other);
 
 /* Run the object-pair handler when the second object has no child. */
 void func_801242E8(Obj *obj, Obj *other) {
