@@ -4,12 +4,30 @@ import unittest
 from pathlib import Path
 
 if __package__:
-    from .update_readme import count, psyq_progress
+    from .update_readme import count, psyq_progress, regional_progress
 else:
-    from update_readme import count, psyq_progress
+    from update_readme import count, psyq_progress, regional_progress
 
 
 class ProgressTest(unittest.TestCase):
+    def test_regional_maps(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            header = 'us_file,us_offset,status\n'
+            row = 'test,4,exact_unique\n'
+            jp = root / 'SLPS_011.44.csv'
+            jp.write_text(header + row)
+            for serial in ('SCES_013.30', 'SCES_013.31'):
+                for slot in range(9):
+                    path = root / f'{serial}-slot{slot}.csv'
+                    path.write_text(header + (row if slot else 'test,4,candidate_unique\n'))
+            table = regional_progress(root, 1)
+            self.assertIn('1 / 1 | 0 | 24', table)
+            self.assertEqual(table.count('0–1 / 1 | 0–1 | 225'), 2)
+            jp.write_text(header + row + row)
+            with self.assertRaises(ValueError):
+                regional_progress(root, 2)
+
     def test_library_objects(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

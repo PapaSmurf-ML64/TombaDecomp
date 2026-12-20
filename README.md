@@ -21,6 +21,20 @@ Game progress counts shared area-overlay code once. Library progress is separate
 
 All 25 configured overlay images rebuild byte-identically.
 
+<!-- REGIONS-BEGIN -->
+### Japanese and European release progress
+
+Each release is compared with the same US game functions. Exact hits are unique byte sequences. Candidates allow address changes. Regional builds have yet to be verified.
+
+| Release | Boot serial | Unique exact hits | Additional unique candidates | Overlays scanned |
+|---|---|---:|---:|---:|
+| Japan | `SLPS_011.44` | 83 / 3,060 | 992 | 24 |
+| Europe (En, Fr, De, It, Nl) | `SCES_013.30` | 94 / 3,060 | 1,350 | 225 |
+| Europe (En, Es, Pt, Sv, Da) | `SCES_013.31` | 94 / 3,060 | 1,350 | 225 |
+
+European hits are per numbered main executable and its 25 overlays. Each disc has nine sets. [Disc preparation](docs/REGIONS.md) · [Comparison method and results](docs/REGION_FUNCTIONS.md) · [Regional PsyQ coverage](docs/files/psyq.md#regional-signatures)
+<!-- REGIONS-END -->
+
 ### Main executable by file
 
 | File | Matched code | Functions | Bytes left |

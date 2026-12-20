@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Update the status block in README.md with decompilation progress (same logic as progress.py)."""
-import datetime, glob, os, re
+import argparse, csv, datetime, glob, os, re
 from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -116,7 +116,52 @@ def psyq_progress(root):
     return done, total, size, covered
 
 
-def block(rows, orows):
+REGION_START = '<!-- REGIONS-BEGIN -->'
+REGION_STOP = '<!-- REGIONS-END -->'
+
+
+def regional_progress(maps, count):
+    """Require all 19 maps. An EU row gives the range across slots, never a sum."""
+    lines = [
+        REGION_START, '### Japanese and European release progress', '',
+        'Each release is compared with the same US game functions. Exact hits are unique '
+        'byte sequences. Candidates allow address changes. Regional builds have yet to be verified.',
+        '',
+        '| Release | Boot serial | Unique exact hits | Additional unique candidates | Overlays scanned |',
+        '|---|---|---:|---:|---:|',
+    ]
+    for name, serial, overlays in (
+        ('Japan', 'SLPS_011.44', 24),
+        ('Europe (En, Fr, De, It, Nl)', 'SCES_013.30', 225),
+        ('Europe (En, Es, Pt, Sv, Da)', 'SCES_013.31', 225),
+    ):
+        totals = []
+        for suffix in ([''] if overlays == 24 else [f'-slot{i}' for i in range(9)]):
+            path = maps / f'{serial}{suffix}.csv'
+            with path.open(newline='') as file:
+                rows = list(csv.DictReader(file))
+            if len(rows) != count or len({(r['us_file'], r['us_offset']) for r in rows}) != count:
+                raise ValueError(f'{path} does not cover {count} distinct US functions')
+            totals.append(tuple(sum(r['status'] == status for r in rows)
+                                for status in ('exact_unique', 'candidate_unique')))
+        exact, candidates = map(span, zip(*totals))
+        lines.append(f'| {name} | `{serial}` | {exact} / {count:,} | {candidates} | {overlays} |')
+    lines.extend([
+        '', 'European hits are per numbered main executable and its 25 overlays. '
+        'Each disc has nine sets. [Disc preparation](docs/REGIONS.md) · '
+        '[Comparison method and results](docs/REGION_FUNCTIONS.md) · '
+        '[Regional PsyQ coverage](docs/files/psyq.md#regional-signatures)',
+        REGION_STOP,
+    ])
+    return '\n'.join(lines)
+
+
+def span(values):
+    lo, hi = min(values), max(values)
+    return f'{lo:,}' if lo == hi else f'{lo:,}–{hi:,}'
+
+
+def block(rows, orows, regions=''):
     main = totals(rows)
     overlays = totals(orows)
     overall = tuple(a + b for a, b in zip(main, overlays))
@@ -149,6 +194,8 @@ def block(rows, orows):
         'All 25 configured overlay images rebuild byte-identically.',
         '',
     ]
+    if regions:
+        out += [regions, '']
     files = [(f'`src/{name}.c`', *counts) for name, *counts in rows]
     overlay_files = [(f'`{name}`', *counts) for name, *counts in orows]
     out += progress_table(files, 'Main executable by file', 'File')
@@ -160,7 +207,16 @@ def block(rows, orows):
 
 def main():
     text = open(README).read()
-    new = block(collect(), collect_overlays())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--region-maps', type=Path, help='refresh the regional table from all 19 CSV maps')
+    args = parser.parse_args()
+    rows, overlays = collect(), collect_overlays()
+    regions = ''
+    if args.region_maps:
+        regions = regional_progress(args.region_maps, totals(rows)[1] + totals(overlays)[1])
+    elif REGION_START in text:
+        regions = text[text.index(REGION_START):text.index(REGION_STOP) + len(REGION_STOP)]
+    new = block(rows, overlays, regions)
     if BEGIN in text and END in text:
         i = text.index(BEGIN); j = text.index(END) + len(END)
         text = text[:i] + new + text[j:]
