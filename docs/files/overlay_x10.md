@@ -260,19 +260,18 @@ with `python3 tools/sync_overlay_src.py x10`.
 
 ## Remaining register and branch differences
 
-`func_8011BFF8` differs in 94 of 583 words. Keep a separate center
-coordinate before the facing test. In the first upper projection, compute
-the second angle from the masked base before reusing that variable for
-the scaled sine. Narrow the scaled sine to a signed halfword before
-joining the other paths. Use the masked base angle in
-the lower branch of mode 2. Together these keep the projections separate.
-Save the segment before writing the offsets and isolate the final horizontal
-store in a single-pass loop to retain the original instruction count.
-Keep the negated sine product in v0 before the unsigned shift in each
-of the three modes. Load the two final position coordinates as unsigned
-halfwords and bind the sums to v0 for X and v1 for Y. Keep the release
-position pointer in a0. The remaining differences are in the angle shifts
-and the two projection paths.
+`func_8011BFF8` differs in 2 of 583 words. Use v0 first for the
+four-unit horizontal step and then to sign-extend the angle into s4.
+Copy the phase to a0 before scaling the cosine in s0. Keep the sine
+result in v0 until the next phase is ready. For the lower projection,
+use v1 for the opposite angle. Keep the final X sum in v0 and the Y
+sum in an ordinary local. Isolate the release store in a single-pass
+loop with the position pointer in a0.
+
+The first upper projection masks the signed copy in s4 instead of the
+base in s2. The lower projection in mode 2 adds 1024 to s2 instead of
+s4. Both copies agree in the low twelve bits. Selecting the expected
+source directly in either expression makes GCC merge projection paths.
 
 `func_801252D4` differs in 3 of 320 words because GCC sets up the
 position pointer after both dialogue arguments for dialogue 9.

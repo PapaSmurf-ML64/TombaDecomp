@@ -352,7 +352,7 @@ s16 func_8011BD20(Obj *obj) {
     return turned;
 }
 
-/* NONMATCHING notes: 94/583 words differ in angle shifts and projections. The negated sine product in v0, unsigned position loads and release pointer in a0 match the other paths. */
+/* NONMATCHING notes: 2/583 words differ. Masking the signed angle in the upper branch and adding 1024 to the base in mode 2 keeps the paths separate but swaps the source registers. */
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011B1CC", func_8011BFF8);
 
 /* Carry the linked object, play the release animation and spawn its replacement. */
