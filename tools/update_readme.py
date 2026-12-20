@@ -189,10 +189,20 @@ def span(values):
     return f'{lo:,}' if lo == hi else f'{lo:,}–{hi:,}'
 
 
-def block(rows, orows, regions=''):
+def summary_rows(rows, orows):
     main = totals(rows)
     overlays = totals(orows)
     overall = tuple(a + b for a, b in zip(main, overlays))
+    return (
+        ('Game total', overall, 'functions'),
+        ('Main executable', main, 'functions'),
+        ('Overlays', overlays, 'functions'),
+        ('PsyQ 3.7', psyq_progress(ROOT), 'objects'),
+        ('Other library code', psyq_progress(ROOT, extra=True), 'ranges'),
+    )
+
+
+def block(rows, orows, regions=''):
     out = [
         BEGIN, '### US build', '',
         'The executable and all 25 overlays rebuild byte-for-byte. Coverage measures bytes '
@@ -200,13 +210,9 @@ def block(rows, orows, regions=''):
         '| Scope | C coverage | Bytes matched | Completed | Remaining |',
         '|---|---:|---:|---:|---:|',
     ]
-    for label, counts, unit in (
-        ('**Game total**', overall, 'functions'),
-        ('Main executable', main, 'functions'),
-        ('Overlays', overlays, 'functions'),
-        ('[PsyQ 3.7](docs/files/psyq.md)', psyq_progress(ROOT), 'objects'),
-        ('Other library code', psyq_progress(ROOT, extra=True), 'ranges'),
-    ):
+    labels = {'Game total': '**Game total**', 'PsyQ 3.7': '[PsyQ 3.7](docs/files/psyq.md)'}
+    for label, counts, unit in summary_rows(rows, orows):
+        label = labels.get(label, label)
         done, count, size, total = counts
         out.append(
             f'| {label} | {pct(size, total):.2f}% | {size:,} / {total:,} | '

@@ -29,7 +29,7 @@ All run from the repository root.
 | read | `asm/nonmatchings/<file>/<func>.s`, `asm/overlays/<ovl>/nonmatchings/<file>/<func>.s` | Retail assembly. Local only: never copy it anywhere. |
 | find | `grep -rn func_XXXXXXXX src asm` | Callers, callees, and whether they are C yet. |
 | build | `make`, `make overlays` | Whole-image checksums (the gate). |
-| progress | `python3 tools/progress.py` | Matched functions and bytes, main executable. |
+| progress | `python3 tools/progress.py` | US game, executable, overlay and library totals as in the README. Use `--main` for the executable alone. |
 | commit (coordinator) | `tools/commit_verified.sh "message" FILE...` | Builds HEAD plus the files in a private copy, regenerates the README block, commits. See [INTEGRATION.md](INTEGRATION.md). |
 
 ## 3. One function, start to finish

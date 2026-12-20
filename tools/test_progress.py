@@ -5,12 +5,20 @@ from unittest.mock import patch
 from pathlib import Path
 
 if __package__:
-    from .update_readme import count, psyq_progress, regional_progress, collect_overlays
+    from .update_readme import count, psyq_progress, regional_progress, collect_overlays, summary_rows
 else:
-    from update_readme import count, psyq_progress, regional_progress, collect_overlays
+    from update_readme import count, psyq_progress, regional_progress, collect_overlays, summary_rows
 
 
 class ProgressTest(unittest.TestCase):
+    def test_game_total_excludes_both_library_rows(self):
+        with patch(summary_rows.__module__ + '.psyq_progress', side_effect=[
+                (1, 2, 50, 100), (0, 1, 4, 8)]):
+            rows = summary_rows([('main', 1, 2, 10, 20)], [('shared', 2, 3, 20, 40)])
+        self.assertEqual(rows[0], ('Game total', (3, 5, 30, 60), 'functions'))
+        self.assertEqual(rows[3], ('PsyQ 3.7', (1, 2, 50, 100), 'objects'))
+        self.assertEqual(rows[4], ('Other library code', (0, 1, 4, 8), 'ranges'))
+
     def test_regional_maps(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
