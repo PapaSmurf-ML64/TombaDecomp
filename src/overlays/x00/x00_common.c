@@ -472,7 +472,61 @@ void func_800EA86C(s32 type, s16 x, s16 y, s16 z) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EAA0C);
+extern s16 D_80113F2C[][4];
+extern void **D_80114D58[];
+extern void **D_80114C98[];
+
+/* Start a stage-specific animation, then fall and spin with intermittent drawing near expiry. */
+void func_800EAA0C(Obj *o) {
+    s16 *p;
+    s32 angle;
+
+    switch (o->unk4) {
+    case 0:
+        o->unk4++;
+        o->unk20 = 60;
+        o->unk28 = D_800771FC;
+        o->unk8C = 0;
+        o->unkD = 0;
+        o->unk2E = 0;
+        p = D_80113F2C[o->unk3];
+        o->unk22 = *p++;
+        o->unk6B = *p++;
+        /* Reload the stage halfword after the combined stage and area test. */
+        if (*(s32 *)&D_8009BCC8 == 0x30009)
+            o->unk24 = D_80114D58[o->unkC][o->unk6B];
+        else
+            o->unk24 = D_80114C98[*(volatile u16 *)&D_8009BCC8 * 4 + o->unkC][o->unk6B];
+        o->unk82 = *p;
+        func_800229FC(o);
+        break;
+    case 1:
+        o->unk82 += 40;
+        if (o->unk82 > 1024)
+            o->unk82 = 1024;
+        o->y.w += o->unk82 * 256;
+        if (o->unk22 & 1)
+            angle = o->unk8C + 8;
+        else
+            angle = o->unk8C - 8;
+        /* Finish the angle store before preparing the call arguments. */
+        do {
+            o->unk8C = angle & 255;
+        } while (0);
+        func_80022618(o, o->unk22);
+        if (o->unk20 >= 30 || ((D_1F8001F8 + D_1F800198) & 1))
+            func_80022E44(o);
+        if (--o->unk20 == -1)
+            o->unk4 = 2;
+        break;
+    case 2:
+        o->unk4++;
+        break;
+    case 3:
+        func_80018780(o);
+        break;
+    }
+}
 
 extern s16 D_80113F58[];
 
@@ -3364,7 +3418,65 @@ void func_80103744(Obj *o) {
     o->unk6++;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801037A4);
+/* Move toward the other actor and advance on arrival or after eleven ticks. */
+void func_801037A4(Obj *o) {
+    s16 reached;
+
+    if (o->unk6 == 1) {
+        o->unk20++;
+        func_8010DE48(o);
+        o->unk40->w += o->unk7C * 256;
+        o->unk7E += 8;
+        if (o->unk7E > 1664)
+            o->unk7E = 1664;
+        if (o->unk7E < -1664)
+            o->unk7E = -1664;
+        func_80022924(o);
+        reached = 0;
+        o->y.h.i += 8;
+        if (o->y.h.i + D_8009C650->unk70 >= D_8009C650->y.h.i) {
+            o->y.h.i = D_8009C650->y.h.i - D_8009C650->unk70;
+            reached++;
+        }
+        if (o->unk7C < 0) {
+            o->unk40->h.i -= 8;
+            if (o->unk40->h.i <= D_8009C650->unk40->h.i) {
+                o->unk40->h.i = D_8009C650->unk40->h.i;
+                if (reached) {
+                    o->unk20 = 0;
+                    func_8001FFE8(9);
+                    func_800EDEBC(o, 13);
+                    func_800224FC(2, o->x.h.i, o->y.h.i, o->z.h.i);
+                    o->unk6++;
+                }
+            }
+        } else {
+            o->y.h.i += 8;
+            if (o->y.h.i + D_8009C650->unk70 >= D_8009C650->y.h.i) {
+                o->y.h.i = D_8009C650->y.h.i - D_8009C650->unk70;
+                reached++;
+            }
+            o->unk40->h.i += 8;
+            if (o->unk40->h.i >= D_8009C650->unk40->h.i) {
+                o->unk40->h.i = D_8009C650->unk40->h.i;
+                if (reached) {
+                    o->unk20 = 0;
+                    func_8001FFE8(9);
+                    func_800EDEBC(o, 13);
+                    func_800224FC(2, o->x.h.i, o->y.h.i, o->z.h.i);
+                    o->unk6++;
+                }
+            }
+        }
+        if (o->unk20 > 10) {
+            o->unk20 = 0;
+            func_8001FFE8(9);
+            func_800EDEBC(o, 13);
+            func_800224FC(2, o->x.h.i, o->y.h.i, o->z.h.i);
+            o->unk6++;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801039E8);
 
@@ -5401,9 +5513,6 @@ void func_80111F30(void) {
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80111F74);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80112384);
-
-extern void **D_80114D58[];
-extern void **D_80114C98[];
 
 /* Probably: one-time init: pick the animation set from a per-stage table (special case for stage 9 area 3), then play sound 0x18. */
 void func_80112708(Obj *o) {

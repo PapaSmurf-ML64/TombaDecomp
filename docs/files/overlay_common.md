@@ -93,6 +93,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EA5FC` | Probably: simple sub-type driven actor (0x3): type 1/2 fire event 0xE (arg 4/0) once, then wait for the animation (func_80022A50) before setting 0x4 = 2. |
 | `func_800EA6F4` | Run the subtype animation while visible and release the object after the final state. |
 | `func_800EA86C` | Spawn the stage-specific effect and retain variant zero for later updates. |
+| `func_800EAA0C` | Use a stage-specific animation for a falling, spinning effect that blinks near expiry. |
 | `func_800EAD50` | Initialize and update a sprite, then blink it on a countdown before release. |
 | `func_800EAEA8` | Copy the parent position to the child and signal the child when the link ends. |
 | `func_800EB6D8` | Update the subtype and follow the player’s draw order for subtype nine. |
@@ -174,6 +175,7 @@ From the source comments; not yet described in the sections above.
 | `func_8010300C` | Probably: attach to the current object D_8009C650: copy its x, sit 0x70 above it, copy 0x8C. Proposed name: `common_AttachAboveCurrentObj`. |
 | `func_80103390` | Probably: like func_80102204 with effect 2 spawned; carried object sits 0x70 above. |
 | `func_80103744` | Probably: play sound 9, set animation 0xD, spawn effect 2 at the object, advance sub-state. |
+| `func_801037A4` | Move toward a second actor and advance on arrival or after eleven ticks. |
 | `func_80103D10` | Probably: reset actor state fields; 0x8C from the D_80114638 index table. |
 | `func_801041F0` | Probably: on button press, choose HUD animation 0xF (pad 0x40 held) or 0xE and enter sub-state 7 = 2. |
 | `func_8010427C` | Probably: if a button (mask D_1F8001FC) is pressed/held, set HUD 0x2C = 15 and sub-state 7 = 2. |
