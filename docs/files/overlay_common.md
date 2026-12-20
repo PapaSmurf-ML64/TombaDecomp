@@ -96,6 +96,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EAD50` | Initialize and update a sprite, then blink it on a countdown before release. |
 | `func_800EAEA8` | Copy the parent position to the child and signal the child when the link ends. |
 | `func_800EB6D8` | Update the subtype and follow the player’s draw order for subtype nine. |
+| `func_800EB780` | Initialize from the spawn table, skipping initialization for subtype nine, then dispatch updates. |
 | `func_800EBA70` | Spawn children at the parent position for group IDs 0 and 5 through 9. Other IDs leave the count undefined. |
 | `func_800EBBAC` | Spawn eight evenly spaced particles in one of three colors. |
 | `func_800ECF74` | Project offsets from the player angle, restore saved offsets and wait ten ticks. |
@@ -196,6 +197,7 @@ From the source comments; not yet described in the sections above.
 | `func_8010B2C0` | Probably: start animation D_80010F0C, flag HUD, play sound 0x1E, set HUD x speed from D_8009E454 0x6E by facing. |
 | `func_8010BB00` | Maintain the offset from the contact object or step away when contact ends. |
 | `func_8010BC24` | Stop horizontal and vertical movement and step sixteen pixels according to input or facing. |
+| `func_8010C0F8` | Set the direction and angle from held buttons and select an idle frame after ten ticks. |
 | `func_8010C300` | Set two angles from the low four bits of the frame index. |
 | `func_8010CB40` | Set the same two angles as `func_8010C300` for the second handler. |
 | `func_8010D094` | Probably: call func_800EDDDC(o, 0x44, 0) and switch to state 0x3E. |

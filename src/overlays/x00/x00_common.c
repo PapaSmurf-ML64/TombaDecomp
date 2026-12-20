@@ -641,7 +641,58 @@ void func_800EB6D8(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EB780);
+/* Initialize from the spawn table and dispatch animation updates by subtype. */
+void func_800EB780(Obj *o) {
+    u16 f;
+
+    switch (o->unk4) {
+    case 0:
+        if (o->unk3 == 9) {
+            o->unk4++;
+            break;
+        }
+        o->unk1E = 0x13;
+        o->unk3C = D_1F8002C8[D_80113F70[o->unk3].slot];
+        o->unk24 = D_80113F70[o->unk3].anims[o->unkC];
+        func_800229FC(o);
+        f = D_800A53C6;
+        o->unkA = 2;
+        o->unkD = 0x80;
+        o->unkF = -7;
+        o->unk8C = 0;
+        o->unk6B = 0;
+        o->unk2E = f & 1;
+        o->unk1C |= 0x80;
+        o->unk4++;
+        break;
+    case 1:
+        func_80022E44(o);
+        switch (o->unk3) {
+        case 0:
+        case 1:
+        case 2:
+            func_800EB0A0(o);
+            break;
+        case 3:
+        case 4:
+            func_800EB2C8(o);
+            break;
+        case 9:
+            o->unk1 = D_800A5399;
+            o->unkF = D_800A53A7 - 1;
+            if (func_80022A50(o))
+                o->unk4 = 3;
+            break;
+        }
+        break;
+    case 2:
+        o->unk4++;
+        break;
+    case 3:
+        func_80018780(o);
+        break;
+    }
+}
 
 /* Probably: spawn a type-0x5C (id 9) copy of this object offset by (dx, dy, dz), sharing its resources and animation. */
 void func_800EB954(Obj *o, s16 dx, s16 dy, s16 dz) {
@@ -4191,7 +4242,60 @@ void func_8010BC24(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010BD68);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010C0F8);
+/* Select a direction and angle from held buttons, then return to idle after ten ticks. */
+void func_8010C0F8(Obj *o) {
+    volatile u16 *pad;
+
+    if (D_8009C1A5 != 255) {
+        pad = D_8009C9D8;
+        if (*pad & 0x20) {
+            o->unk76 = 0;
+            o->unkB6 = 0;
+        }
+        if (*pad & 0x80) {
+            o->unk76 = 4;
+            o->unkB6 = 128;
+        }
+    } else {
+        pad = D_8009C9D8;
+        if (!(*pad & 0xE0)) {
+            if (o->unk20 && --o->unk20 <= 0) {
+                if (o->unkB6 >= 64 && o->unkB6 < 192)
+                    o->unk76 = 4;
+                else
+                    o->unk76 = 0;
+                o->unk76 |= 8;
+            }
+        } else {
+            o->unk20 = 10;
+            if (*pad & 0x20) {
+                if (*pad & 0x40) {
+                    if (o->unkB6 >= 80 && o->unkB6 <= 112)
+                        o->unkB6 = 224;
+                    o->unk76 = 7;
+                } else {
+                    if (o->unk76 == 4 && (s16)o->unkB6 == 128)
+                        o->unkB6 = 0;
+                    o->unk76 = 0;
+                }
+            } else if (*pad & 0x80) {
+                if (*pad & 0x40) {
+                    if (o->unkB6 >= 16 && o->unkB6 <= 48)
+                        o->unkB6 = 160;
+                    o->unk76 = 5;
+                } else {
+                    if (o->unk76 == 0 && (s16)o->unkB6 == 0)
+                        o->unkB6 = 128;
+                    o->unk76 = 4;
+                }
+            } else if (*pad & 0x40) {
+                if (o->unkB6 >= 48 && o->unkB6 <= 80)
+                    o->unkB6 = 192;
+                o->unk76 = 6;
+            }
+        }
+    }
+}
 
 /* Set the two angles from the low four bits of the frame index. */
 void func_8010C300(Obj *o) {
