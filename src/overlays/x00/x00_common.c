@@ -2548,7 +2548,65 @@ void func_800F88A8(Obj *o, s32 phase, s32 angle) {
     *(s16 *)(h + 14) = next;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F89E4);
+s16 func_800450FC(u8 *, s16, s16);
+
+/* Choose the landing animation or continue moving down and forward. */
+void func_800F89E4(Obj *o) {
+    u8 *h;
+
+    if (o->unk69 || func_800431CC(o, 0, 0)) {
+        if (o->unkBE & 8) {
+            D_8009B698[8] = o->unk2E & 1;
+            o->unk5 = 27;
+            o->unk6 = 0;
+            if ((o->unkBE & 1) != o->unk2E) {
+                h = D_8009B698;
+                *(u16 *)(h + 0x2C) = 8;
+                if (*(u16 *)(h + 0x2E) != 8) {
+                    *(u16 *)(h + 0x2C) = 8;
+                    func_800EEF64(o);
+                    func_80022A24(o, 0);
+                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                }
+                func_80022A24(o, 2);
+            } else {
+                h = D_8009B698;
+                *(u16 *)(h + 0x2C) = 17;
+                if (*(u16 *)(h + 0x2E) != 17) {
+                    *(u16 *)(h + 0x2C) = 17;
+                    func_800EEF64(o);
+                    func_80022A24(o, 0);
+                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                }
+            }
+        } else {
+            o->unkA4 = 0;
+            o->unkAA = 0;
+            o->unk9E = 0;
+            *(u16 *)(D_8009B698 + 0x2E) = 0xFFFF;
+            *(u16 *)(D_8009B698 + 0x28) = 0xFFFF;
+            *(u16 *)(D_8009B698 + 0x2A) = 0xFFFF;
+            o->unk8C = D_80114638[o->unkB0];
+            o->unk5 = 0;
+            o->unk6 = 0;
+        }
+    } else {
+        D_8009B698[9] = 0;
+        o->y.h.i += 9;
+        o->unk40->h.i += (o->unk2E & 1) ? -2 : 2;
+        func_800450FC((u8 *)o, o->unk40->h.i, o->y.h.i);
+        h = D_8009B698;
+        *(u16 *)(h + 0x2C) = 10;
+        if (*(u16 *)(h + 0x2E) != 10) {
+            *(u16 *)(h + 0x2C) = 10;
+            func_800EEF64(o);
+            func_80022A24(o, 0);
+            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+        }
+        o->unk5 = 13;
+        o->unk6 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F8C08);
 
@@ -5115,6 +5173,7 @@ void func_80111C68(Obj *o) {
     }
 }
 
+/* NONMATCHING (36/132 words differ). The stage checks share an address across table loads. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80111D20);
 
 void func_80116814(void);
