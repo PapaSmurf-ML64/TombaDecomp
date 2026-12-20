@@ -213,6 +213,7 @@ From the source comments; not yet described in the sections above.
 | `func_801025E0` | Approach the linked actor, track its position and handle the type 11 release action. |
 | `func_80102978` | Align with the linked actor and select its substate and rotation according to type. |
 | `func_80102AC4` | Probably: stop/reset motion, set 0x8C from the index table and copy it to the current object. |
+| `func_80102B28` | Approach the linked actor, align the pair and handle release by actor type. |
 | `func_8010300C` | Probably: attach to the current object D_8009C650: copy its x, sit 0x70 above it, copy 0x8C. Proposed name: `common_AttachAboveCurrentObj`. |
 | `func_80103090` | Approach the linked actor and follow its position until the release input. |
 | `func_80103390` | Probably: like func_80102204 with effect 2 spawned; carried object sits 0x70 above. |

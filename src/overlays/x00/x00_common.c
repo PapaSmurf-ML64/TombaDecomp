@@ -2851,6 +2851,7 @@ void func_800F937C(Obj *o) {
     func_800EE50C(o);
 }
 
+/* NONMATCHING: 153/368 words differ after GCC merges the repeated angle-adjustment branches. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F96BC);
 
 /* Probably: count direction presses within a time limit and interrupt the action on damage. */
@@ -4634,7 +4635,125 @@ void func_80102AC4(Obj *o) {
     D_8009C650->unk8C = (u8)o->unk8C;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80102B28);
+/* Approach the linked actor, align the pair and handle release by actor type. */
+void func_80102B28(Obj *o) {
+    volatile u16 *pad;
+    volatile u16 *pad2;
+    s16 reached;
+
+    o->unk7E += 8;
+    if (o->unk7E > 1664)
+        o->unk7E = 1664;
+    if (o->unk7E < -1664)
+        o->unk7E = -1664;
+    switch (o->unk6) {
+    case 1:
+        o->unk20++;
+        func_80022924(o);
+        func_8010DE48(o);
+        o->unk40->w += o->unk7C * 256;
+        reached = 0;
+        o->y.h.i += 8;
+        if (o->y.h.i + D_8009C650->unk70 > D_8009C650->y.h.i) {
+            o->y.h.i = D_8009C650->y.h.i - D_8009C650->unk70;
+            reached++;
+        }
+        if (o->unk7C < 0) {
+            o->unk40->h.i -= 8;
+            if (o->unk40->h.i <= D_8009C650->unk40->h.i) {
+                o->unk40->h.i = D_8009C650->unk40->h.i;
+                if (reached)
+                    func_80102978(o);
+            }
+        } else {
+            o->unk40->h.i += 8;
+            if (o->unk40->h.i >= D_8009C650->unk40->h.i) {
+                o->unk40->h.i = D_8009C650->unk40->h.i;
+                if (reached)
+                    func_80102978(o);
+            }
+        }
+        if (o->unk69 || func_800431CC(o, (s16)(D_8009C650->y.h.i - o->y.h.i - o->unk70 +
+                (D_8009C650->unk72 - D_8009C650->unk70)), 1) || o->unk20 > 10)
+            func_80102978(o);
+        break;
+    case 2:
+        switch (D_8009C650->unk2) {
+        case 56:
+            pad = D_8009C9D8;
+            if (*pad & 128)
+                o->unk2E = 1;
+            if (*pad & 32)
+                o->unk2E = 0;
+            o->unk40->h.i = D_8009C650->unk40->h.i;
+            o->y.h.i = D_8009C650->y.h.i - D_8009C650->unk70;
+            break;
+        case 10:
+            o->unk40->h.i = D_8009C650->unk40->h.i;
+            o->y.h.i = D_8009C650->y.h.i - D_8009C650->unk70;
+            o->unk9C = 0;
+            pad2 = D_8009C9D8;
+            if (*pad2 & 128)
+                o->unk2E = 1;
+            if (*pad2 & 32)
+                o->unk2E = 0;
+            break;
+        default:
+            pad = D_8009C9D8;
+            if (*pad & 128)
+                o->unk2E = 1;
+            if (*pad & 32)
+                o->unk2E = 0;
+            D_8009C650->unk2E = o->unk2E & 1;
+            D_8009C650->unk40->h.i = o->unk40->h.i;
+            D_8009C650->y.h.i = o->y.h.i + D_8009C650->unk70;
+            func_80022924(o);
+            if (o->unk69 || func_800431CC(o, (s16)(D_8009C650->y.h.i - o->y.h.i - o->unk70 +
+                (D_8009C650->unk72 - D_8009C650->unk70)), 1)) {
+                o->unk69 = 0;
+                o->unkAC = 3;
+                o->unk9C = 0;
+                o->unk7C = 0;
+                o->unk7E = 0;
+                o->unk80 = 0;
+                o->unk82 = 0;
+                o->unkB2 = 0;
+                func_800ED840(o, 0);
+                D_8009C650->unk8C = (u8)o->unk8C;
+            }
+            break;
+        }
+        if (D_1F8001FC & D_1F8003C6) {
+            o->unk9C = 1;
+            o->unk69 = 0;
+            o->unkB2 = 0;
+            o->unk7C = 0;
+            o->unk7E = 0;
+            switch (D_8009C650->unk2) {
+            case 0: case 19: case 31: case 40:
+            case 58: case 59: case 60: case 61: case 62:
+            case 63: case 64: case 65: case 66:
+                D_8009C650->unk6 = 7;
+                break;
+            case 10:
+                D_8009C650->unk6++;
+                break;
+            case 56:
+                if (D_8009C650->unk3) {
+                    D_8009C650->unk6 = 6;
+                    break;
+                }
+                /* fall through */
+            default:
+                D_8009C650->unk6 = 4;
+                break;
+            }
+            o->unk5 = 15;
+            o->unk6 = 0;
+        }
+        break;
+    }
+}
 
 /* Probably: attach to the current object D_8009C650: copy its x, sit 0x70 above it, copy 0x8C. */
 void func_8010300C(Obj *o) {
