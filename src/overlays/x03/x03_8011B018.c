@@ -332,10 +332,86 @@ void func_8011B728(Obj *obj) {
     }
 }
 
-void func_8011BB4C(Obj *obj);
+/* Bring the player to the swing and resume swinging after the catch. */
+void func_8011BB4C(Obj *obj) {
+    Obj *player = &D_800A5398;
+    s32 dx, dy;
+    s32 y;
 
-/* NONMATCHING: 2/157 words differ in register allocation for the player Y movement product. */
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011B018", func_8011BB4C);
+    switch (obj->unk6) {
+    case 0:
+        if (D_8009C62A == 2) {
+            obj->unk80 = 2048;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            player->unk0 = 5;
+            D_800A539C = 5;
+            D_800A5399 = 0;
+            D_800A539D = 64;
+            obj->unk6++;
+        }
+        break;
+    case 1:
+        /* Finish both movement products before fetching the X pointer in v0
+           for the range test. GCC otherwise reorders the Y update. */
+        do {
+            obj->unkB0 = func_80023168(obj->unk40->h.i - D_800A53D8[1], obj->y.h.i - D_800A53AE) & 255;
+            dx = (obj->unk80 * D_8007DB88[obj->unkB0]) >> 12;
+            dy = (obj->unk80 * D_8007D788[obj->unkB0]) >> 12;
+            *(s32 *)D_800A53D8 += dx * 256;
+            y = D_800A53AC + dy * 256;
+        } while (0);
+        {
+            Fix32 *target;
+            register s16 *x __asm__("v0");
+            do {
+                x = D_800A53D8;
+                D_800A53AC = y;
+            } while (0);
+            target = obj->unk40;
+            dx = x[1] - target->h.i + 16;
+        }
+        if ((u16)dx > 32) {
+            break;
+        }
+        /* Slow down before testing the vertical distance. */
+        *(volatile s16 *)&obj->unk80 = 1024;
+        dx = D_800A53AE - obj->y.h.i + 16;
+        if ((u16)dx > 32) {
+            break;
+        }
+        /* Separate the state and position stores. Binding the source to v0
+           keeps each swing axis load ahead of the player's axis load. */
+        do {
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            player->unk0 = 2;
+        } while (0);
+        do {
+            register Fix32 *src __asm__("v0") = obj->unk40;
+            D_800A53D8[1] = src->h.i;
+            D_800A53AE = obj->y.h.i;
+        } while (0);
+        {
+            register Fix32 *src __asm__("v0") = obj->unk44;
+            D_800A53DC[1] = src->h.i;
+        }
+        obj->unk6++;
+        break;
+    case 2:
+        if (func_80022A50(obj)) {
+            D_8009C62A = 0;
+            obj->unk5 = 3;
+            obj->unk6 = 0;
+            SWING_ANIM(obj) = 3;
+            /* Finish the lift before fetching the animation. */
+            *(volatile s16 *)&obj->y.h.i = obj->y.h.i - 48;
+            obj->unk24 = D_80138C24;
+            func_800229FC(obj);
+        }
+        break;
+    }
+}
 
 extern void *D_80138C2C;
 void func_8011AA44(Obj *obj);

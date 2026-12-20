@@ -6,6 +6,7 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_8011BB4C` | Move the player to the receiving swing and resume swinging after the catch. |
 | `func_8012C330` | Sequence three effects, grant item 20 if absent, then release the player and move left. |
 | `func_80121320` | Alternate timed steps forward and backward while in range, then charge. |
 | `func_80123708` | Track the falling object through two bounces and start event 31. |
