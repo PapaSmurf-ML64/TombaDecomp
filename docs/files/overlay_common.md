@@ -163,6 +163,7 @@ From the source comments; not yet described in the sections above.
 | `func_800FDBEC` | Probably: (re)activate the object in a 10-frame heading state, state 1/2/3/0. |
 | `func_800FDC58` | Probably: apply wind drift, update 0x1 from frame parity unless HUD busy, then apply velocity. |
 | `func_800FE3D4` | Count two flags unless the current area or mode suppresses them. |
+| `func_800FE764` | Select a value by mode and stage, using X position in stage ten. |
 | `func_80100AE0` | Dispatch the substate and skip the final update for two state-five modes. |
 | `func_80100BCC` | Probably: reset state, start animation D_800108A8, invalidate HUD ids, set first-time flag D_8009C617, next sub-state. |
 | `func_80101470` | Dispatch movement, clear temporary flags and check for contact. |
@@ -200,6 +201,7 @@ From the source comments; not yet described in the sections above.
 | `func_8010C0F8` | Set the direction and angle from held buttons and select an idle frame after ten ticks. |
 | `func_8010C300` | Set two angles from the low four bits of the frame index. |
 | `func_8010CB40` | Set the same two angles as `func_8010C300` for the second handler. |
+| `func_8010CE5C` | Launch upward, set the descent pose by facing and handle contact. |
 | `func_8010D094` | Probably: call func_800EDDDC(o, 0x44, 0) and switch to state 0x3E. |
 | `func_8010D0DC` | Rotate during a slowing jump and transition on contact or timeout. |
 | `func_8010D2D4` | Alternate sounds during movement and select an animation from the contact flags. |

@@ -3065,7 +3065,56 @@ s32 func_800FE3D4(void) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FE448);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FE764);
+/* Select a value by mode, stage and horizontal position in stage ten. */
+s16 func_800FE764(Obj *o, s16 value) {
+    switch (D_8009BCF8 & 3) {
+    case 0:
+        value = 1;
+        if (*(s32 *)&D_8009BCC8 == 0x20003)
+            value = 2;
+        if (*(s32 *)&D_8009BCC8 == 10)
+            value = o->unk40->h.i < 3200 ? 2 : 0;
+        if (*(s32 *)&D_8009BCC8 == 0x3000A)
+            value = 2;
+        break;
+    case 1:
+        value = 2;
+        if (*(s32 *)&D_8009BCC8 == 0x20000)
+            value = 1;
+        if (*(s32 *)&D_8009BCC8 == 0x30001)
+            value = 1;
+        if (*(s32 *)&D_8009BCC8 == 0x20003)
+            value = 0;
+        if (*(s32 *)&D_8009BCC8 == 10 && o->unk40->h.i > 3200)
+            value = 0;
+        if (*(s32 *)&D_8009BCC8 == 0x3000A)
+            value = 2;
+        break;
+    case 2:
+        value = 0;
+        if (*(s32 *)&D_8009BCC8 == 0x20000)
+            value = 1;
+        if (*(s32 *)&D_8009BCC8 == 0x30001)
+            value = 1;
+        if (*(s32 *)&D_8009BCC8 == 0x20003)
+            value = 6;
+        if (*(s32 *)&D_8009BCC8 == 10 && o->unk40->h.i < 3200)
+            value = 2;
+        if (*(s32 *)&D_8009BCC8 == 0x3000A)
+            value = 1;
+        break;
+    case 3:
+        value = 2;
+        if (*(s32 *)&D_8009BCC8 == 0x20003)
+            value = 4;
+        if (*(s32 *)&D_8009BCC8 == 10 && o->unk40->h.i < 3200)
+            value = 4;
+        if (*(s32 *)&D_8009BCC8 == 0x3000A)
+            value = 4;
+        break;
+    }
+    return value;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FE970);
 
@@ -4391,7 +4440,67 @@ void func_8010CB40(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010CBD8);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010CE5C);
+void func_800EEFEC(Obj *, s32);
+
+/* Launch upward, switch to a facing-dependent pose on descent and handle contact. */
+void func_8010CE5C(Obj *o) {
+    switch (o->unk6) {
+    case 0:
+        o->unk9E = 0;
+        o->unk69 = 0;
+        o->unk9C = 1;
+        o->padC8[2] = 0;
+        o->unkAC = 0;
+        o->unk7E = -1920;
+        o->unk8C = 0;
+        o->unkB0 = 0;
+        o->unk7C = 0;
+        *(s16 *)(D_8009B698 + 0x20) = 14;
+        func_80020058(2, 4);
+        func_800200EC(14, 127);
+        o->unk6++;
+        break;
+    case 1:
+        o->unk40->w += D_8009BCA0.unkC * 256;
+        o->y.w += D_8009BCA0.unkE * 256;
+        func_80022A50(o);
+        if (o->unkA7)
+            func_800EE3BC(0, o->x.h.i, o->y.h.i, o->z.h.i);
+        func_800ED9E0(o);
+        if (o->unk7E > -900)
+            func_800EDFA0(o);
+        func_80042F20(o);
+        if (o->unk7E > 0) {
+            *(s16 *)(D_8009B698 + 0x2C) = 4;
+            func_800EDDDC(o, 4, 1);
+            o->unkAC = 1;
+            D_8009B698[8] = 1;
+            o->unk7E = 0;
+            o->unk82 = 0;
+            o->unk9C = 2;
+            o->unk20 = 10;
+            o->unk84 = 0;
+            o->unk88 = (o->unk2E & 1) ? 240 : 16;
+            o->unk8C = (o->unk2E & 1) ? 64 : 192;
+            o->unk5 = 2;
+            o->unk6 = 3;
+        }
+        break;
+    }
+    /* The held-object slot stores the hit result here. */
+    D_8009E454 = (Obj *)func_80059B58(o, 0);
+    if (o->unk9E) {
+        D_8009B698[8] = 0;
+        *(s16 *)(D_8009B698 + 0x20) = 0;
+        o->unkAC = 0;
+        o->unk9C = 0;
+        o->unk7C = 0;
+        o->unk7E = 0;
+        o->unkB2 = 0;
+        func_800EEFEC(o, (s32)D_8009E454 == 1);
+    }
+    func_800EE26C();
+}
 
 /* Probably: call func_800EDDDC(o, 0x44, 0) and switch to state 0x3E. */
 void func_8010D094(Obj *o) {
