@@ -702,7 +702,18 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EEAC0);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EEDE0);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EEF64);
+typedef struct {
+    void *animation[90];
+} CommonAnimations;
+
+/* The split names this shared animation table as a function. */
+extern CommonAnimations func_800E7764;
+
+/* Set the animation indexed by the current status entry. */
+void func_800EEF64(Obj *o) {
+    CommonAnimations table = func_800E7764;
+    o->unk24 = table.animation[*(u16 *)(D_8009B698 + 0x2C)];
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EEFEC);
 

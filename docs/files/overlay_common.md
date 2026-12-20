@@ -23,7 +23,7 @@ Session 2 (agent O, 2026-11-28) added ~65 more matches (see `git log`).
 Split leftovers still truncated: func_800E9C34, func_800EB6D8, func_800EB728, func_800EC5B8.
 NONMATCHING (notes in source): func_800EDD9C,
 func_800EDE44, func_800EDCA8, func_800FE3D4, func_8010DC68, func_8011068C,
-func_8011070C, func_800FB4EC. Blocked by local rodata: func_800EEF64.
+func_8011070C, func_800FB4EC.
 
 The overlay resplit converted header jump-table targets to labels where
 there is no independent call, so many former case fragments now appear
@@ -98,6 +98,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EE8E8` | Probably: like func_800EEA38 but derives 0x2E from up/left/right input and the old facing bit. |
 | `func_800EE98C` | Probably: variant of func_800EE8E8 (directional flags from pad input and facing). |
 | `func_800EEA38` | Probably: compute 0x2E direction flags from pad input D_8009C9D8 and current facing. Proposed name: `common_DirFlagsFromPad`. |
+| `func_800EEF64` | Copy the shared animation table to the stack and select the entry indexed by the status block. |
 | `func_800EF7B0` | Probably: if flag 0x69 set nudge y down 2 px, then call func_800431CC(o, 0, 0). |
 | `func_800F1D3C` | Probably: flag HUD byte 8, stop vertical motion, 10-frame heading state, sub-state 3. |
 | `func_800F2940` | Probably: play sound 0x1C, reset; if flag 0xBE&0x20, play sound 0x3E and spawn two effects at the object. |
