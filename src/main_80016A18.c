@@ -34,7 +34,6 @@ extern void func_80017CA0(void), func_80017D70(void), func_80017E44(void), func_
 extern u8 D_800A55C8[][0x3C];
 extern void *D_800B0518[];
 extern short D_1F80024C, D_1F800256, D_1F800248;
-extern void *memset(void *, int, int);
 
 /* Set startup defaults in scratchpad and game-state globals. */
 void func_80016A18(void)

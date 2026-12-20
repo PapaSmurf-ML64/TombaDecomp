@@ -3,6 +3,12 @@
 
 /* Globals used by more than one source file, declared once
    (docs/RULES.md, rule 5). Scratchpad globals are 0x1F800xxx. */
+typedef struct {
+    Fix32 x, y, z;
+} PlayerPosition;
+
+extern PlayerPosition D_8009C61C;
+
 extern s16 D_8007B294[];
 extern u8 D_8009C268, D_8009C26C;
 extern SprCell D_800AFF18[];

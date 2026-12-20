@@ -5,6 +5,8 @@
    One declaration per function (docs/RULES.md, rule 5); don't redeclare
    these locally. */
 
+void *memset(void *, int, int);
+
 /* Object allocators (main_80016A18): return a free slot, or NULL. */
 void func_8001821C(void);
 void *func_80018248(void);

@@ -649,12 +649,6 @@ void func_800242AC(u8 *data)
     }
 }
 
-typedef struct {
-    Fix32 x, y, z;
-} PlayerPosition;
-
-extern PlayerPosition D_8009C61C;
-
 /* Set the player's entry position and facing axes, and flag the current area. */
 void func_800243E8(void) {
     Obj *player = &D_800A5398;
