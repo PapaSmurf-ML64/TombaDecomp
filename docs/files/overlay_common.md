@@ -232,6 +232,7 @@ From the source comments; not yet described in the sections above.
 | `func_80103D54` | Turn toward the facing limit and handle landing, grab and action requests. |
 | `func_801041F0` | Probably: on button press, choose HUD animation 0xF (pad 0x40 held) or 0xE and enter sub-state 7 = 2. |
 | `func_8010427C` | Probably: if a button (mask D_1F8001FC) is pressed/held, set HUD 0x2C = 15 and sub-state 7 = 2. |
+| `func_801042D8` | Carry a held object through a jump and release it according to its type. |
 | `func_801049E4` | Carry a linked actor during a jump and create a new object with its attributes on release. |
 | `func_80104D84` | Probably: reset; if the current object is type 0x1C pick state 0x2A/0x2B by D_8009C619 and set 0xAB bit 7. |
 | `func_80105820` | Move the linked actor and change state when falling or touching ground. |

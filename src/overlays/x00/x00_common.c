@@ -6484,7 +6484,194 @@ void func_8010427C(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801042D8);
+/* Carry a held object through a jump and release it according to its type. */
+void func_801042D8(Obj *o) {
+    Obj *child;
+    /* Preserve the call argument in a0 across the two drift updates. */
+    register Obj *actor asm("a0");
+
+    switch (o->unk7) {
+    case 0:
+        D_8009C650->unk2E = o->unk2E & 1;
+        D_8009C650->unk8C = o->unk88 - 192;
+        func_8010DE48(o);
+        o->unk40->w += o->unk7C * 256;
+        D_8009C650->unk40->h.i = o->unk40->h.i;
+        D_8009C650->y.h.i = o->y.h.i + D_8009C650->unk70;
+        func_800EE7F0(o);
+        func_8010E444(o);
+        func_80022924(o);
+        func_80022A50(o);
+        if (o->unk7E > 0) {
+            o->unk9C = 2;
+            o->unk84 = 0;
+            o->unk7E = 0;
+            o->unk7 = 1;
+        }
+        func_800436CC((u8 *)o, o->unk40->h.i, (s16)(o->y.h.i + 16));
+        if (func_80042F20(o)) {
+            o->unk9C = 2;
+            o->unk84 = 0;
+            o->unk7E = 0;
+            o->unk7 = 1;
+        }
+        if ((D_1F8001FC & D_1F8003C8) || (D_1F8001FC & D_1F8003C6)) {
+            if (D_8009C9D8[0] & 0x40)
+                *(u16 *)(D_8009B698 + 44) = 15;
+            else
+                *(u16 *)(D_8009B698 + 44) = 14;
+            o->unk9C = 0;
+            o->unk7E = 0;
+            o->unk7 = 2;
+        }
+        break;
+    case 1:
+        func_800EE7F0(o);
+        D_8009C650->unk2E = o->unk2E & 1;
+        D_8009C650->unk40->h.i = o->unk40->h.i;
+        D_8009C650->y.h.i = o->y.h.i + D_8009C650->unk70;
+        D_8009C650->unk8C = o->unk88 - 192;
+        actor = o;
+        do {
+            o->unk40->w += D_8009BCAC * 256;
+        } while (0);
+        o->y.w += D_8009BCAE * 256;
+        func_800ED9E0(actor);
+        func_80022A50(o);
+        if (o->unk69 || func_80045310(o, o->unk40->h.i, (s16)(o->y.h.i + 48)) ||
+            (D_1F8001FC & D_1F8003C8) || (D_1F8001FC & D_1F8003C6) || func_800431CC(o, 4, 0)) {
+            if (D_8009C9D8[0] & 0x40)
+                *(u16 *)(D_8009B698 + 44) = 15;
+            else
+                *(u16 *)(D_8009B698 + 44) = 14;
+            o->unk9C = 0;
+            o->unk7E = 0;
+            o->unk7 = 2;
+        }
+        break;
+    case 2:
+        if (*(u16 *)(D_8009B698 + 46) != *(u16 *)(D_8009B698 + 44)) {
+            D_8009C650->unk6 = 7;
+            func_800EEF64(o);
+            func_800229FC(o);
+            *(u16 *)(D_8009B698 + 46) = *(u16 *)(D_8009B698 + 44);
+        }
+        if (func_80022A50(o)) {
+            func_80020058(34, 35);
+            switch (D_8009C650->unk2) {
+            case 33:
+            case 59: case 60: case 61: case 62:
+            case 63: case 64: case 65: case 66:
+                break;
+            default:
+                child = func_80018248();
+                if (child) {
+                    child->unk0 = 1;
+                    child->unk2 = 1;
+                    switch (D_8009C650->unk2) {
+                    case 0:
+                        child->unk3 = 3;
+                        break;
+                    case 2:
+                        switch (D_8009BCC8) {
+                        case 0: case 1: case 2:
+                            child->unk3 = 0;
+                            break;
+                        case 3:
+                            child->unk3 = 8;
+                            break;
+                        }
+                        break;
+                    case 58:
+                        child->unk3 = 12;
+                        break;
+                    case 26:
+                        child->unk2 = 4;
+                        child->unk3 = 0;
+                        break;
+                    case 39:
+                        child->unk3 = 13;
+                        break;
+                    case 8:
+                        child->unk3 = 1;
+                        break;
+                    case 30:
+                        child->unk3 = 9;
+                        break;
+                    case 10:
+                        child->unk3 = 4;
+                        child->unkD = D_8009C650->unkD;
+                        break;
+                    case 19:
+                        child->unk3 = 5;
+                        break;
+                    case 40:
+                        child->unk3 = 7;
+                        break;
+                    case 11:
+                        child->unk3 = D_8009C650->unk3 * 2;
+                        break;
+                    case 56:
+                        child->unk3 = D_8009C650->unk3 + 10;
+                        break;
+                    }
+                    child->unk2E = o->unk2E & 1;
+                    if (D_8009C9D8[0] & 0x40)
+                        child->unk2E |= 2;
+                    child->x.h.i = o->x.h.i;
+                    child->y.h.i = o->y.h.i;
+                    child->z.h.i = o->z.h.i;
+                    child->unk40->h.i += (o->unk2E & 1) ? -16 : 16;
+                }
+                break;
+            }
+            o->unk7E = 0;
+            func_800EDEBC(o, 29);
+            o->unk8C = 512;
+            o->unk7 = 3;
+        } else {
+            func_80104028(o);
+        }
+        break;
+    case 3:
+        switch (D_8009C650->unk2) {
+        case 19: {
+            Obj *link;
+            for (link = D_8009C650->unk90; link; link = link->unk90)
+                link->unk4 = 3;
+            for (link = D_8009C650->unk94; link; link = link->unk94)
+                link->unk4 = 3;
+            break;
+        }
+        case 33:
+            D_8009C650->unk4 = 2;
+            D_8009C650->unk5 = 2;
+            D_8009C650->unk6 = 0;
+            break;
+        case 59: case 60: case 61: case 62:
+        case 63: case 64: case 65: case 66:
+            D_8009C650->unk4 = 2;
+            D_8009C650->unk5 = 3;
+            D_8009C650->unk6 = 0;
+            D_8009C650->unk2E = o->unk2E & 1;
+            if (D_8009C9D8[0] & 0x40)
+                D_8009C650->unk2E |= 2;
+            break;
+        default:
+            D_8009C650->unk4 = 3;
+            break;
+        }
+        o->unkB2 = 256;
+        o->unk9C = 2;
+        o->unkAC = 1;
+        o->unk7E = 0;
+        o->unk7 = 4;
+        break;
+    case 4:
+        func_80103D54(o);
+        break;
+    }
+}
 
 /* Carry the linked actor through a jump and spawn its replacement on release. */
 void func_801049E4(Obj *o) {
