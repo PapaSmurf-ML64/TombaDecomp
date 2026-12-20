@@ -2620,7 +2620,120 @@ s32 func_800FE3D4(void) {
     return count;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FE448);
+/* Set vertical drift when the player crosses a stage-specific height threshold. */
+void func_800FE448(Obj *o) {
+    s32 above;
+    /* Hold the threshold in v1 while v0 reads the player height. */
+    register s32 height asm("v1");
+
+    if ((o->unk5 >= 61 && o->unk5 <= 62) || (o->unk5 >= 66 && o->unk5 <= 67) ||
+        o->unk5 == 68 || (o->unk5 >= 71 && o->unk5 <= 72))
+        return;
+    switch (D_8009BCC8) {
+    case 0:
+        if (D_8009BCCA != 5)
+            return;
+        o->unk56 = -256;
+        if ((u32)((u16)o->unk40->h.i - 236) >= 460)
+            return;
+        above = o->y.h.i <= -256;
+        goto drift;
+    case 1:
+        if (D_8009BCCA != 2)
+            return;
+        o->unk56 = -177;
+        if ((u32)((u16)o->unk40->h.i - 296) >= 1504)
+            return;
+        above = o->y.h.i <= -177;
+        goto drift;
+    case 4:
+    case 12:
+        switch (D_8009BCCA) {
+        case 4:
+            o->unk56 = -19;
+            if ((u32)((u16)o->unk40->h.i - 47) >= 249)
+                return;
+            above = o->y.h.i <= -19;
+            break;
+        case 6:
+            o->unk56 = -57;
+            if ((u32)((u16)o->unk40->h.i - 135) >= 415)
+                return;
+            above = o->y.h.i <= -57;
+            break;
+        case 7:
+            o->unk56 = -29;
+            if ((u32)((u16)o->unk40->h.i - 151) >= 445)
+                return;
+            above = o->y.h.i <= -29;
+            break;
+        case 8:
+            o->unk56 = -163;
+            if ((u16)(o->unk40->h.i + 16) >= 148)
+                return;
+            above = o->y.h.i <= -163;
+            break;
+        case 16:
+            height = -22;
+            o->unk56 = height;
+            above = o->y.h.i <= -22;
+            break;
+        default:
+            return;
+        }
+        goto drift;
+    case 10:
+        switch (D_8009BCCA) {
+        case 1:
+        case 5:
+            /* Store the threshold before loading the area flag. */
+            do {
+                o->unk56 = -228;
+            } while (0);
+            if (D_8009C3E0 == 4) {
+                above = o->y.h.i <= -228;
+            } else {
+                o->pad9F[2] = 0;
+                return;
+            }
+            break;
+        case 3:
+        case 7:
+            if ((u32)((u16)o->unk40->h.i - 113) >= 1830)
+                return;
+            if (D_8009C62B & 64) {
+                height = -140;
+                o->unk56 = height;
+                above = o->y.h.i <= -140;
+            } else {
+                height = -960;
+                o->unk56 = height;
+                above = o->y.h.i <= -960;
+            }
+            break;
+        default:
+            return;
+        }
+    drift:
+        if (above) {
+            D_8009BCAC = 0;
+            D_8009BCAE = 0;
+        } else {
+            D_8009BCAC = 0;
+            D_8009BCAE = -64;
+        }
+        break;
+    case 14:
+        if (D_8009BCCA != 2)
+            return;
+        o->y.h.i = -228;
+        D_8009BCAC = 0;
+        D_8009BCAE = -64;
+        return;
+    default:
+        return;
+    }
+}
 
 /* Select a value by mode, stage and horizontal position in stage ten. */
 s16 func_800FE764(Obj *o, s16 value) {
