@@ -3714,7 +3714,71 @@ void func_80108C70(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80108D08);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801091A0);
+/* Run a timed animation, then snap depth to a lane on contact. */
+void func_801091A0(Obj *o) {
+    s16 left, right, y, z;
+
+    switch (o->unk6) {
+    case 0:
+        o->pad9F[1] = 0;
+        func_800EDEBC(o, 27);
+        o->unkB6 = 0;
+        *(u16 *)(D_8009B698 + 2) = 0;
+        o->unkA2 = 3;
+        o->unkAA = 1;
+        o->unkB0 = 0;
+        o->unkB2 = 0;
+        o->unk80 = 0;
+        o->unk82 = 0;
+        o->unk8C = 0;
+        o->unk20 = 15;
+        func_800200EC(4, 127);
+        o->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(o);
+        if (!--o->unk20) {
+            o->unk20 = 8;
+            func_800EDEBC(o, 23);
+            o->unk6++;
+        }
+        break;
+    case 2:
+        if (!func_80042F20(o))
+            o->y.w -= 0x18000;
+        func_80022A50(o);
+        if (!(D_1F8001F8 & 15))
+            func_80020058(29, 0);
+        left = o->unk40->h.i - 8;
+        right = o->unk40->h.i + 8;
+        y = o->y.h.i - 8;
+        z = o->unk44->h.i / 90;
+        z *= 90;
+        if ((func_80045780(left, y, z) & 2) || (func_80045780(right, y, z) & 2)) {
+            o->unk44->h.i = (s16)(o->unk44->h.i / 90) * 90;
+            o->unk4 = 1;
+            o->unk5 = 22;
+            o->unk6 = 0;
+        }
+        break;
+    case 3:
+        func_80022A50(o);
+        o->y.w += o->unk7E * 256;
+        o->unk7E += 16;
+        left = o->unk40->h.i - 8;
+        right = o->unk40->h.i + 8;
+        y = o->y.h.i - 8;
+        z = o->unk44->h.i / 90;
+        z *= 90;
+        if ((func_80045780(left, y, z) & 2) || (func_80045780(right, y, z) & 2)) {
+            o->unk44->h.i = (s16)(o->unk44->h.i / 90) * 90;
+            o->unk4 = 1;
+            o->unk5 = 22;
+            o->unk6 = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801094B8);
 

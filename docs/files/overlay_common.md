@@ -215,6 +215,7 @@ From the source comments; not yet described in the sections above.
 | `func_801082B0` | Probably: play sound 0x1C, start animation D_80010F94, set z from 0xF6, sub-state 3. |
 | `func_80108330` | Probably: reset object for a new state (0xF = -8, 0x8C from index table, state 1/0/0). |
 | `func_80108B3C` | Apply horizontal motion while a direction is held and reset on release. |
+| `func_801091A0` | Run the timed animation and snap depth to a multiple of 90 when either side makes contact. |
 | `func_80109D44` | Reset movement, descend to a saved height and restore control. |
 | `func_80109FE0` | Move vertically over two timed phases and signal the current task. |
 | `func_8010A1E4` | Reset movement and accelerate upward until the object crosses the height threshold. |
