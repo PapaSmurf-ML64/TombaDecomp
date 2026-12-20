@@ -49,14 +49,6 @@ void func_80115310(Obj *obj) {
 
 extern void *D_8011B5DC[], *D_8011B5E8[];
 
-static inline void set_sprite(Obj *obj, u8 flags, s16 depth, s8 priority, void **anims) {
-    obj->unkD = flags;
-    obj->unk1E = 4;
-    obj->z.h.i = depth;
-    obj->unkF = priority;
-    obj->unk24 = anims[obj->unkC];
-}
-
 /* Configure the sprite by subtype and apply camera offsets except for subtype 1. */
 void func_801154CC(Obj *obj) {
     u8 state = obj->unk4;
@@ -71,16 +63,32 @@ void func_801154CC(Obj *obj) {
         obj->unk34 = obj->y.h.i;
         switch (obj->unk3) {
         case 0:
-            set_sprite(obj, 1, 200, 2, D_8011B5DC);
+            obj->unkD = 1;
+            obj->unk1E = 4;
+            obj->z.h.i = 200;
+            obj->unkF = 2;
+            obj->unk24 = D_8011B5DC[obj->unkC];
             break;
         case 1:
-            set_sprite(obj, 0x81, 100, 10, D_8011B5DC);
+            obj->unkD = 0x81;
+            obj->unk1E = 4;
+            obj->z.h.i = 100;
+            obj->unkF = 10;
+            obj->unk24 = D_8011B5DC[obj->unkC];
             break;
         case 2:
-            set_sprite(obj, 1, 100, 50, D_8011B5DC);
+            obj->unkD = 1;
+            obj->unk1E = 4;
+            obj->z.h.i = 100;
+            obj->unkF = 50;
+            obj->unk24 = D_8011B5DC[obj->unkC];
             break;
         case 3:
-            set_sprite(obj, 1, 100, -10, D_8011B5E8);
+            obj->unkD = 1;
+            obj->unk1E = 4;
+            obj->z.h.i = 100;
+            obj->unkF = -10;
+            obj->unk24 = D_8011B5E8[obj->unkC];
             break;
         }
         obj->unk3C = *(s32 *)0x1F8002D4;

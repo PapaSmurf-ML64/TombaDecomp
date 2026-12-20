@@ -3,50 +3,6 @@
 
 extern SBoxAttr D_80118F0C[];
 
-/* Save the object's facing and start its interaction animation. */
-static inline void x11StartDialogue(Obj *obj, SPos *pos) {
-    D_8009BCAA = 1;
-    D_8009C618 = 2;
-    D_800A5398.unk4 = 5;
-    D_800A5398.unk5 = 0;
-    D_800A5398.unk6 = 0;
-    {
-        u8 facing = obj->unk68;
-        *(s16 *)obj->padBC = obj->unk2E;
-        obj->unk2E = facing & 1;
-    }
-    *pos = *(SPos *)&obj->x;
-    obj->unk24 = D_80118F0C[obj->unk3].anims[2];
-    func_800229FC(obj);
-}
-
-/* Return to the idle animation when the message closes. */
-static inline void x11WaitDialogue(Obj *obj) {
-    if (obj->unk90->unk4 == 2) {
-        obj->unk90->unk4 = 3;
-        obj->unk24 = D_80118F0C[obj->unk3].anims[0];
-        func_800229FC(obj);
-        obj->unk6++;
-    }
-}
-
-/* Restore facing and return control to the player. */
-static inline void x11EndDialogue(Obj *obj) {
-    s16 facing;
-    D_8009BCAA = 0;
-    D_800A5398.unkB2 = 0;
-    /* Keep the facing load and store on opposite sides of the scratchpad clear. */
-    facing = *(volatile s16 *)obj->padBC;
-    D_1F8001C6 = 0;
-    *(volatile s16 *)&obj->unk2E = facing;
-    D_800A5398.unk4 = 1;
-    D_800A5398.unk5 = 0;
-    D_800A5398.unk6 = 0;
-    obj->unk68 = 0;
-    obj->unk5 = 0;
-    obj->unk6 = 0;
-}
-
 /* Start the nearby interaction and run messages 6 through 10. */
 void func_801163DC(Obj *obj) {
     SPos pos;
@@ -143,10 +99,29 @@ void func_801163DC(Obj *obj) {
         }
         break;
     case 8:
-        x11WaitDialogue(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk24 = D_80118F0C[obj->unk3].anims[0];
+            func_800229FC(obj);
+            obj->unk6++;
+        }
         break;
     case 9:
-        x11EndDialogue(obj);
+        {
+            s16 facing;
+            D_8009BCAA = 0;
+            D_800A5398.unkB2 = 0;
+            /* Keep the facing load and store on opposite sides of the scratchpad clear. */
+            facing = *(volatile s16 *)obj->padBC;
+            D_1F8001C6 = 0;
+            *(volatile s16 *)&obj->unk2E = facing;
+            D_800A5398.unk4 = 1;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            obj->unk68 = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
         break;
     }
 }
@@ -186,10 +161,29 @@ void func_801168B0(Obj *obj) {
         }
         break;
     case 1:
-        x11WaitDialogue(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk24 = D_80118F0C[obj->unk3].anims[0];
+            func_800229FC(obj);
+            obj->unk6++;
+        }
         break;
     case 2:
-        x11EndDialogue(obj);
+        {
+            s16 facing;
+            D_8009BCAA = 0;
+            D_800A5398.unkB2 = 0;
+            /* Keep the facing load and store on opposite sides of the scratchpad clear. */
+            facing = *(volatile s16 *)obj->padBC;
+            D_1F8001C6 = 0;
+            *(volatile s16 *)&obj->unk2E = facing;
+            D_800A5398.unk4 = 1;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            obj->unk68 = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
         break;
     }
 }
@@ -352,10 +346,29 @@ void func_80116F84(Obj *obj) {
         }
         break;
     case 4:
-        x11WaitDialogue(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk24 = D_80118F0C[obj->unk3].anims[0];
+            func_800229FC(obj);
+            obj->unk6++;
+        }
         break;
     case 5:
-        x11EndDialogue(obj);
+        {
+            s16 facing;
+            D_8009BCAA = 0;
+            D_800A5398.unkB2 = 0;
+            /* Keep the facing load and store on opposite sides of the scratchpad clear. */
+            facing = *(volatile s16 *)obj->padBC;
+            D_1F8001C6 = 0;
+            *(volatile s16 *)&obj->unk2E = facing;
+            D_800A5398.unk4 = 1;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            obj->unk68 = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
         break;
     }
 }
@@ -391,10 +404,29 @@ void func_801171EC(Obj *obj) {
         }
         break;
     case 2:
-        x11WaitDialogue(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk24 = D_80118F0C[obj->unk3].anims[0];
+            func_800229FC(obj);
+            obj->unk6++;
+        }
         break;
     case 3:
-        x11EndDialogue(obj);
+        {
+            s16 facing;
+            D_8009BCAA = 0;
+            D_800A5398.unkB2 = 0;
+            /* Keep the facing load and store on opposite sides of the scratchpad clear. */
+            facing = *(volatile s16 *)obj->padBC;
+            D_1F8001C6 = 0;
+            *(volatile s16 *)&obj->unk2E = facing;
+            D_800A5398.unk4 = 1;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            obj->unk68 = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
         break;
     }
 }
@@ -407,16 +439,47 @@ void func_8011740C(Obj *obj) {
     switch (state) {
     case 0:
         if (obj->unk68) {
-            x11StartDialogue(obj, &pos);
+            D_8009BCAA = 1;
+            D_8009C618 = 2;
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            {
+                u8 facing = obj->unk68;
+                *(s16 *)obj->padBC = obj->unk2E;
+                obj->unk2E = facing & 1;
+            }
+            pos = *(SPos *)&obj->x;
+            obj->unk24 = D_80118F0C[obj->unk3].anims[2];
+            func_800229FC(obj);
             obj->unk90 = func_800307AC(2, 12, &pos);
             obj->unk6++;
         }
         break;
     case 1:
-        x11WaitDialogue(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk24 = D_80118F0C[obj->unk3].anims[0];
+            func_800229FC(obj);
+            obj->unk6++;
+        }
         break;
     case 2:
-        x11EndDialogue(obj);
+        {
+            s16 facing;
+            D_8009BCAA = 0;
+            D_800A5398.unkB2 = 0;
+            /* Keep the facing load and store on opposite sides of the scratchpad clear. */
+            facing = *(volatile s16 *)obj->padBC;
+            D_1F8001C6 = 0;
+            *(volatile s16 *)&obj->unk2E = facing;
+            D_800A5398.unk4 = 1;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            obj->unk68 = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
         break;
     }
 }
@@ -429,7 +492,19 @@ void func_801175F4(Obj *obj) {
     switch (state) {
     case 0:
         if (obj->unk68) {
-            x11StartDialogue(obj, &pos);
+            D_8009BCAA = 1;
+            D_8009C618 = 2;
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            {
+                u8 facing = obj->unk68;
+                *(s16 *)obj->padBC = obj->unk2E;
+                obj->unk2E = facing & 1;
+            }
+            pos = *(SPos *)&obj->x;
+            obj->unk24 = D_80118F0C[obj->unk3].anims[2];
+            func_800229FC(obj);
             obj->unk90 = func_800307AC(2, 13, &pos);
             obj->unk6++;
         }
@@ -458,10 +533,29 @@ void func_801175F4(Obj *obj) {
         }
         break;
     case 4:
-        x11WaitDialogue(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk24 = D_80118F0C[obj->unk3].anims[0];
+            func_800229FC(obj);
+            obj->unk6++;
+        }
         break;
     case 5:
-        x11EndDialogue(obj);
+        {
+            s16 facing;
+            D_8009BCAA = 0;
+            D_800A5398.unkB2 = 0;
+            /* Keep the facing load and store on opposite sides of the scratchpad clear. */
+            facing = *(volatile s16 *)obj->padBC;
+            D_1F8001C6 = 0;
+            *(volatile s16 *)&obj->unk2E = facing;
+            D_800A5398.unk4 = 1;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            obj->unk68 = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
         break;
     }
 }
@@ -474,16 +568,47 @@ void func_801178B8(Obj *obj) {
     switch (state) {
     case 0:
         if (obj->unk68) {
-            x11StartDialogue(obj, &pos);
+            D_8009BCAA = 1;
+            D_8009C618 = 2;
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            {
+                u8 facing = obj->unk68;
+                *(s16 *)obj->padBC = obj->unk2E;
+                obj->unk2E = facing & 1;
+            }
+            pos = *(SPos *)&obj->x;
+            obj->unk24 = D_80118F0C[obj->unk3].anims[2];
+            func_800229FC(obj);
             obj->unk90 = func_800307AC(2, 15, &pos);
             obj->unk6++;
         }
         break;
     case 1:
-        x11WaitDialogue(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk24 = D_80118F0C[obj->unk3].anims[0];
+            func_800229FC(obj);
+            obj->unk6++;
+        }
         break;
     case 2:
-        x11EndDialogue(obj);
+        {
+            s16 facing;
+            D_8009BCAA = 0;
+            D_800A5398.unkB2 = 0;
+            /* Keep the facing load and store on opposite sides of the scratchpad clear. */
+            facing = *(volatile s16 *)obj->padBC;
+            D_1F8001C6 = 0;
+            *(volatile s16 *)&obj->unk2E = facing;
+            D_800A5398.unk4 = 1;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            obj->unk68 = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
         break;
     }
 }
@@ -504,17 +629,48 @@ void func_80117AA0(Obj *obj) {
                 *pending = 0;
             }
         } else if (obj->unk68) {
-            x11StartDialogue(obj, &pos);
+            D_8009BCAA = 1;
+            D_8009C618 = 2;
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            {
+                u8 facing = obj->unk68;
+                *(s16 *)obj->padBC = obj->unk2E;
+                obj->unk2E = facing & 1;
+            }
+            pos = *(SPos *)&obj->x;
+            obj->unk24 = D_80118F0C[obj->unk3].anims[2];
+            func_800229FC(obj);
             obj->unk90 = func_800307AC(2, 16, &pos);
             obj->unk6++;
         }
         break;
     }
     case 1:
-        x11WaitDialogue(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk24 = D_80118F0C[obj->unk3].anims[0];
+            func_800229FC(obj);
+            obj->unk6++;
+        }
         break;
     case 2:
-        x11EndDialogue(obj);
+        {
+            s16 facing;
+            D_8009BCAA = 0;
+            D_800A5398.unkB2 = 0;
+            /* Keep the facing load and store on opposite sides of the scratchpad clear. */
+            facing = *(volatile s16 *)obj->padBC;
+            D_1F8001C6 = 0;
+            *(volatile s16 *)&obj->unk2E = facing;
+            D_800A5398.unk4 = 1;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            obj->unk68 = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
         break;
     }
 }
@@ -527,16 +683,47 @@ void func_80117CC4(Obj *obj) {
     switch (state) {
     case 0:
         if (obj->unk68) {
-            x11StartDialogue(obj, &pos);
+            D_8009BCAA = 1;
+            D_8009C618 = 2;
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            {
+                u8 facing = obj->unk68;
+                *(s16 *)obj->padBC = obj->unk2E;
+                obj->unk2E = facing & 1;
+            }
+            pos = *(SPos *)&obj->x;
+            obj->unk24 = D_80118F0C[obj->unk3].anims[2];
+            func_800229FC(obj);
             obj->unk90 = func_800307AC(2, 17, &pos);
             obj->unk6++;
         }
         break;
     case 1:
-        x11WaitDialogue(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk24 = D_80118F0C[obj->unk3].anims[0];
+            func_800229FC(obj);
+            obj->unk6++;
+        }
         break;
     case 2:
-        x11EndDialogue(obj);
+        {
+            s16 facing;
+            D_8009BCAA = 0;
+            D_800A5398.unkB2 = 0;
+            /* Keep the facing load and store on opposite sides of the scratchpad clear. */
+            facing = *(volatile s16 *)obj->padBC;
+            D_1F8001C6 = 0;
+            *(volatile s16 *)&obj->unk2E = facing;
+            D_800A5398.unk4 = 1;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            obj->unk68 = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
         break;
     }
 }
@@ -549,16 +736,47 @@ void func_80117EAC(Obj *obj) {
     switch (state) {
     case 0:
         if (obj->unk68) {
-            x11StartDialogue(obj, &pos);
+            D_8009BCAA = 1;
+            D_8009C618 = 2;
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            {
+                u8 facing = obj->unk68;
+                *(s16 *)obj->padBC = obj->unk2E;
+                obj->unk2E = facing & 1;
+            }
+            pos = *(SPos *)&obj->x;
+            obj->unk24 = D_80118F0C[obj->unk3].anims[2];
+            func_800229FC(obj);
             obj->unk90 = func_800307AC(2, 18, &pos);
             obj->unk6++;
         }
         break;
     case 1:
-        x11WaitDialogue(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk24 = D_80118F0C[obj->unk3].anims[0];
+            func_800229FC(obj);
+            obj->unk6++;
+        }
         break;
     case 2:
-        x11EndDialogue(obj);
+        {
+            s16 facing;
+            D_8009BCAA = 0;
+            D_800A5398.unkB2 = 0;
+            /* Keep the facing load and store on opposite sides of the scratchpad clear. */
+            facing = *(volatile s16 *)obj->padBC;
+            D_1F8001C6 = 0;
+            *(volatile s16 *)&obj->unk2E = facing;
+            D_800A5398.unk4 = 1;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            obj->unk68 = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
         break;
     }
 }
@@ -570,7 +788,19 @@ void func_80118094(Obj *obj) {
     switch (obj->unk6) {
     case 0:
         if (obj->unk68) {
-            x11StartDialogue(obj, &pos);
+            D_8009BCAA = 1;
+            D_8009C618 = 2;
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            {
+                u8 facing = obj->unk68;
+                *(s16 *)obj->padBC = obj->unk2E;
+                obj->unk2E = facing & 1;
+            }
+            pos = *(SPos *)&obj->x;
+            obj->unk24 = D_80118F0C[obj->unk3].anims[2];
+            func_800229FC(obj);
             obj->unk90 = func_800307AC(2, 4, &pos);
             obj->unk6++;
         }
@@ -599,7 +829,21 @@ void func_80118094(Obj *obj) {
         }
         break;
     case 4:
-        x11EndDialogue(obj);
+        {
+            s16 facing;
+            D_8009BCAA = 0;
+            D_800A5398.unkB2 = 0;
+            /* Keep the facing load and store on opposite sides of the scratchpad clear. */
+            facing = *(volatile s16 *)obj->padBC;
+            D_1F8001C6 = 0;
+            *(volatile s16 *)&obj->unk2E = facing;
+            D_800A5398.unk4 = 1;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            obj->unk68 = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
         break;
     }
 }
@@ -612,16 +856,47 @@ void func_80118300(Obj *obj) {
     switch (state) {
     case 0:
         if (obj->unk68) {
-            x11StartDialogue(obj, &pos);
+            D_8009BCAA = 1;
+            D_8009C618 = 2;
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            {
+                u8 facing = obj->unk68;
+                *(s16 *)obj->padBC = obj->unk2E;
+                obj->unk2E = facing & 1;
+            }
+            pos = *(SPos *)&obj->x;
+            obj->unk24 = D_80118F0C[obj->unk3].anims[2];
+            func_800229FC(obj);
             obj->unk90 = func_800307AC(2, 5, &pos);
             obj->unk6++;
         }
         break;
     case 1:
-        x11WaitDialogue(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk24 = D_80118F0C[obj->unk3].anims[0];
+            func_800229FC(obj);
+            obj->unk6++;
+        }
         break;
     case 2:
-        x11EndDialogue(obj);
+        {
+            s16 facing;
+            D_8009BCAA = 0;
+            D_800A5398.unkB2 = 0;
+            /* Keep the facing load and store on opposite sides of the scratchpad clear. */
+            facing = *(volatile s16 *)obj->padBC;
+            D_1F8001C6 = 0;
+            *(volatile s16 *)&obj->unk2E = facing;
+            D_800A5398.unk4 = 1;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            obj->unk68 = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
         break;
     }
 }

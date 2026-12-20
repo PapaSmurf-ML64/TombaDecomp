@@ -86,8 +86,8 @@ void func_80115304(Obj *obj) {
     }
 }
 
-/* Copy and clamp player X, then return the player for the Y update. */
-static inline Obj *clamp_player_x(Obj *obj) {
+/* Clamp both copied coordinates to the object's bounds. */
+void func_80115584(Obj *obj) {
     Fix32 *x;
     Obj *player;
 
@@ -99,12 +99,6 @@ static inline Obj *clamp_player_x(Obj *obj) {
     } else if (x->h.i < *(s16 *)&obj->unk2C) {
         x->w = *(s16 *)&obj->unk2C << 16;
     }
-    return player;
-}
-
-/* Clamp both copied coordinates to the object's bounds. */
-void func_80115584(Obj *obj) {
-    Obj *player = clamp_player_x(obj);
 
     /* Volatile stores keep the scratchpad address in one register here. */
     *(volatile s32 *)&D_1F8000F0 = player->y.w;
@@ -120,7 +114,17 @@ void func_80115620(Obj *obj) {
     if (D_8009BCCA == 0) {
         func_80115304(obj);
     } else {
-        Obj *player = clamp_player_x(obj);
+        Fix32 *x;
+        Obj *player;
+
+        ((Fix32 *)obj->unk34)->w = *(s32 *)D_800A53D8;
+        player = &D_800A5398;
+        x = (Fix32 *)obj->unk34;
+        if (x->h.i > *(s16 *)&obj->unk2E) {
+            x->w = *(s16 *)&obj->unk2E << 16;
+        } else if (x->h.i < *(s16 *)&obj->unk2C) {
+            x->w = *(s16 *)&obj->unk2C << 16;
+        }
 
         /* A scalar bound load keeps it after the scratchpad copy. */
         D_1F8000F0 = player->y.w;
@@ -431,14 +435,6 @@ void func_80115A48(Obj *obj) {
 extern u8 D_800B07D0[], D_800B07D4[];
 extern void *D_8013A420, *D_80134090, *D_80131064;
 
-static inline void setup_item(Obj *obj, s16 resource, u16 clut, void **animation) {
-    obj->unkD = 1;
-    obj->unk1E = resource;
-    obj->unk8 = clut;
-    obj->unk24 = *animation;
-    obj->unk3C = D_1F8002C8[3];
-}
-
 /* Set up the item by subtype and update the stage counters on collection. */
 void func_8011602C(Obj *obj) {
     s32 slot;
@@ -462,13 +458,25 @@ void func_8011602C(Obj *obj) {
                     obj->unkA = 0;
                     switch (D_8009BCC8) {
                     case 0:
-                        setup_item(obj, 6, 0x7C0F, &D_8013A420);
+                        obj->unkD = 1;
+                        obj->unk1E = 6;
+                        obj->unk8 = 0x7C0F;
+                        obj->unk24 = D_8013A420;
+                        obj->unk3C = D_1F8002C8[3];
                         break;
                     case 4:
-                        setup_item(obj, 9, 0x7A0E, &D_80134090);
+                        obj->unkD = 1;
+                        obj->unk1E = 9;
+                        obj->unk8 = 0x7A0E;
+                        obj->unk24 = D_80134090;
+                        obj->unk3C = D_1F8002C8[3];
                         break;
                     case 10:
-                        setup_item(obj, 12, 0x7ACC, &D_80131064);
+                        obj->unkD = 1;
+                        obj->unk1E = 12;
+                        obj->unk8 = 0x7ACC;
+                        obj->unk24 = D_80131064;
+                        obj->unk3C = D_1F8002C8[3];
                         break;
                     }
                     func_800229FC(obj);
@@ -490,7 +498,11 @@ void func_8011602C(Obj *obj) {
             obj->unkA = 0;
             obj->unk6E = 16;
             obj->unk72 = 16;
-            setup_item(obj, 6, 0x7C0F, &D_8013A420);
+            obj->unkD = 1;
+            obj->unk1E = 6;
+            obj->unk8 = 0x7C0F;
+            obj->unk24 = D_8013A420;
+            obj->unk3C = D_1F8002C8[3];
             func_800229FC(obj);
             break;
         }
