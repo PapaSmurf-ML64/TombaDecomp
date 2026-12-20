@@ -1238,7 +1238,101 @@ void func_80113018(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_movement_common", func_80113288);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_movement_common", func_80113610);
+/* Wait for the timer, spawn the stage effect and restore the player on contact. */
+void func_80113610(Obj *o) {
+    OvlPos16 pos;
+    u16 *stage;
+
+    switch (o->unk6) {
+    case 0:
+        o->unk20 = 60;
+        o->unk6++;
+        /* fall through */
+    case 1:
+        if (--o->unk20 > 0)
+            break;
+        o->unk20 = 0;
+        pos = *(OvlPos16 *)&o->x;
+        stage = &D_8009BCC8;
+        if (*stage == 2)
+            pos.x -= 80;
+        pos.y -= 32;
+        o->unk68 = 0;
+        o->unk6A = 1;
+        /* The separate stage paths preserve the two effect dispatches. */
+        if (*stage == 2) {
+            switch (D_8009C119) {
+            case 1:
+                o->unk90 = func_800307D4(2, 0, &pos, 120);
+                break;
+            case 2:
+                o->unk90 = func_800307D4(2, 1, &pos, 120);
+                break;
+            case 3:
+                o->unk90 = func_800307D4(2, 1, &pos, 120);
+                break;
+            case 4:
+                o->unk90 = func_800307D4(2, 2, &pos, 120);
+                break;
+            }
+        } else {
+            switch (D_8009C119) {
+            case 1:
+                o->unk90 = func_800307D4(2, 0, &pos, 120);
+                break;
+            case 2:
+                o->unk90 = func_800307D4(2, 1, &pos, 120);
+                break;
+            case 3:
+                o->unk90 = func_800307D4(2, 1, &pos, 120);
+                break;
+            case 4:
+                o->unk90 = func_800307D4(2, 2, &pos, 120);
+                break;
+            }
+        }
+        D_800A539C = 6;
+        D_800A539D = 5;
+        D_800A539E = 0;
+        D_8009B698[9] = 10;
+        if (*(s32 *)&D_8009BCC8 == 0x10002) {
+            D_800A53C6 = 1;
+            D_800A5414 = 192;
+        } else {
+            D_800A53C6 = 0;
+            D_800A5414 = -192;
+        }
+        D_800A5401 = 0;
+        o->unk6++;
+        break;
+    case 2:
+        if (D_8009BCC8 == 1)
+            o->unk40->h.i += 4;
+        else if (D_8009BCC8 == 2)
+            o->unk40->h.i -= 4;
+        o->y.w += 0x80000;
+        func_800436CC((u8 *)o, o->unk40->h.i, (s16)(o->y.h.i + o->unk72 - o->unk70));
+        func_80022A50(o);
+        if (D_800A5401) {
+            if (D_8009BCC8 == 2) {
+                if (D_8009C119 == 4)
+                    func_80031124(8, 3);
+            } else if (D_8009C119 != 255) {
+                func_80031124(D_8009C119 + 7, 2);
+            }
+            /* Finish clearing the slot before restoring the player state. */
+            do {
+                o->unk6A = 0;
+                D_8009E640[o->unkC] = NULL;
+            } while (0);
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            o->unk4 = 3;
+        }
+        break;
+    }
+}
 
 /* Call func_80113610 unless byte 5 is set. */
 void func_801139AC(Obj *o) {
