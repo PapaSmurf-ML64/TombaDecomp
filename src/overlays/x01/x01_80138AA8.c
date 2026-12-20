@@ -1,12 +1,72 @@
 #include "common.h"
 
-/* NONMATCHING notes: signed versus unsigned facing load before message selection, 1/105 words differ. */
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80138AA8", func_80138AA8);
+extern void *D_8013EE44, *D_8013EE30;
 
-extern void *D_8013EE08[], *D_8013EE30;
+/* Select the message by facing and release the player when it closes. */
+void func_80138AA8(Obj *obj) {
+    u8 state = obj->unk6;
+
+    switch (state) {
+    case 0:
+        obj->unk68 = 0;
+        obj->unk6++;
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk68) {
+            /* Keep the signed facing load in v0 after setting the player state. */
+            register s32 facing asm("v0");
+
+            obj->unk6++;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_800A539C = 5;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            do {
+                facing = obj->unk98;
+            } while (0);
+            if (!facing) {
+                obj->unk90 = func_800307AC(2, 126, &obj->x);
+            } else {
+                obj->unk90 = func_800307AC(2, 127, &obj->x);
+            }
+            /* Commit the pose and direction before loading the animation. */
+            do {
+                *(s16 *)&obj->unkAC = 15;
+                obj->unk2E = obj->unk68 & 1;
+            } while (0);
+            obj->unk24 = D_8013EE44;
+            func_800229FC(obj);
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == state) {
+            obj->unk90->unk4 = 3;
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            /* Read the saved facing before restoring the pose. */
+            do {
+                u16 restore = obj->unk98;
+
+                *(s16 *)&obj->unkAC = 10;
+                obj->unk2E = restore;
+            } while (0);
+            obj->unk24 = D_8013EE30;
+            func_800229FC(obj);
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
+
+extern void *D_8013EE08[];
 extern u8 D_8009C127;
 void func_801387A4(Obj *obj);
-void func_80138AA8(Obj *obj);
 
 /* Initialize the variant and select its interaction handler from the progress flag. */
 void func_80138C4C(Obj *obj) {
@@ -70,7 +130,6 @@ typedef struct {
 extern u8 D_8009C1C1, D_8009C246, D_8009C247;
 extern u8 D_8009C11A, D_8009C426;
 void func_80139C04(Obj *obj);
-void func_80139610(Obj *obj);
 void func_801397E8(Obj *obj);
 
 /* Spawn the target of the area trigger while progress permits. */
@@ -395,8 +454,71 @@ done:
     return success;
 }
 
-/* NONMATCHING notes: player and target coordinate loads scheduled after player state stores, 8/115 words differ. */
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80138AA8", func_80139610);
+/* Face the target while the message for the current mode is open. */
+void func_80139610(Obj *obj) {
+    Obj *target = ((X01Trigger *)obj)->target;
+    Obj *message;
+    s16 **animation;
+    s32 playerX, targetX;
+    u8 state = obj->unk5;
+
+    switch (state) {
+    case 0:
+        animation = &D_800A53BC;
+        *animation = (s16 *)D_800108A8;
+        func_800229FC((Obj *)((u8 *)animation - 0x24));
+        switch (D_8009C213) {
+        case 1:
+            D_800A5428 = func_80030734(2, 31, 128, 108);
+            break;
+        case 2:
+            D_800A5428 = func_80030734(2, 32, 128, 108);
+            break;
+        case 3:
+            D_800A5428 = func_80030734(2, 33, 128, 108);
+            break;
+        default:
+            return;
+        }
+        /* Read both coordinates before changing the player state. */
+        do {
+            playerX = D_800A53D8[1];
+            targetX = target->unk40->h.i;
+        } while (0);
+        do {
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_8009BCA6 = 1;
+        } while (0);
+        D_800A53C6 = targetX < playerX;
+        obj->unk5++;
+        break;
+    case 1:
+        message = D_800A5428;
+        if (message->unk4 == 2) {
+            s32 mode = D_8009C213;
+
+            /* The original checks mode 1 separately before checking the range. */
+            if (mode == state || (mode && mode < 4)) {
+                message->unk4 = 3;
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+                D_800A539C = 1;
+                D_800A539D = 0;
+                D_800A539E = 0;
+                obj->unk2C = 0;
+                D_8009BCA7 = 0;
+                D_8009BCA6 = 0;
+                D_8009BCAA = 0;
+                D_800A5458 = 0;
+            }
+        }
+        break;
+    }
+}
 
 /* Set the object state to 3. */
 void func_801397DC(Obj *obj) {
@@ -1092,7 +1214,6 @@ void func_8013ACBC(X01Trigger *trigger) {
     }
 }
 
-void func_80139610(Obj *obj);
 
 /* Initialize the second input trigger, run its armed event or release the task. */
 void func_8013ADE8(Obj *obj) {

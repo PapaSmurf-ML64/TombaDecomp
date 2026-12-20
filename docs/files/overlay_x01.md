@@ -90,8 +90,10 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 | `func_8011AE2C` | Clear the animation index when starting the strip, then track the parent. |
 | `func_8011AFBC` | Rotate the linked pair near the camera and reset when both parts leave view. |
 | `func_8011CDD8` | Initialize bounds and motion for two object widths. |
+| `func_80138AA8` | Select the message by facing and release the player when it closes. |
 | `func_80138C4C` | Initialize the variant and select an interaction handler from progress. |
 | `func_80138F88` | Show the stage message and launch the target toward the player after the second interaction. |
+| `func_80139610` | Face the target while the message for the current mode is open. |
 | `func_801397E8` | Spawn a trigger target at one of two positions, activating the trigger on success. |
 | `func_8013999C` | Check progress and latch player input near the target. |
 | `func_80139C04` | Move the player to the event position and wait for the message to close. |
