@@ -1995,20 +1995,6 @@ void func_801206E8(Obj *obj) {
     }
 }
 
-/* Test the 48-unit camera threshold in the current direction. */
-static inline s32 passedCamera(Obj *obj) {
-    if (obj->unk2E) {
-        if (obj->unk40->h.i < D_1F80016A - 48) {
-            return 1;
-        }
-    } else {
-        if (obj->unk40->h.i > D_1F80016A + 48) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
 /* Accelerate past the camera, slow down and reverse after two timed animations. */
 void func_80120DD8(Obj *obj) {
     typedef struct {
@@ -2084,9 +2070,24 @@ void func_80120DD8(Obj *obj) {
             obj->unk7 = 0;
             break;
         }
-        if (passedCamera(obj)) {
-            obj->unk7 = 3;
-            work->count = 0;
+        {
+            s32 past;
+
+            if (obj->unk2E) {
+                if (obj->unk40->h.i < D_1F80016A - 48) {
+                    past = 1;
+                    goto cameraChecked;
+                }
+            } else if (obj->unk40->h.i > D_1F80016A + 48) {
+                past = 1;
+                goto cameraChecked;
+            }
+            past = 0;
+        cameraChecked:
+            if (past) {
+                obj->unk7 = 3;
+                work->count = 0;
+            }
         }
         if ((obj->unk80 += 16) > 768) {
             obj->unk80 = 768;
@@ -2175,20 +2176,6 @@ void func_80120DD8(Obj *obj) {
 
 extern u8 D_80134E50[];
 
-/* Check the camera range on all three axes. */
-static inline u8 inActionRange(Obj *obj) {
-    if ((u16)(obj->unk44->h.i - D_1F800172 + 45) > 90) {
-        return 0;
-    }
-    if ((u16)(obj->y.h.i - D_1F80016E + 70) > 140) {
-        return 0;
-    }
-    if ((u16)(obj->unk40->h.i - D_1F80016A + 128) > 256) {
-        return 0;
-    }
-    return 1;
-}
-
 /* Alternate timed steps forward and back while within range, then charge. */
 void func_80121320(Obj *obj) {
     typedef struct {
@@ -2227,7 +2214,18 @@ void func_80121320(Obj *obj) {
     case 1:
         func_8011F788(obj);
         if (--obj->unk20 == -1) {
-            if (inActionRange(obj)) {
+            s32 inRange;
+
+            if ((u16)(obj->unk44->h.i - D_1F800172 + 45) > 90 ||
+                (u16)(obj->y.h.i - D_1F80016E + 70) > 140 ||
+                (u16)(obj->unk40->h.i - D_1F80016A + 128) > 256) {
+                inRange = 0;
+            } else {
+                /* Preserve the separate success branch before testing the low byte. */
+                register s32 success asm("v0") = 1;
+                inRange = success;
+            }
+            if ((u8)inRange) {
                 obj->unk20 = 8;
                 obj->unk7++;
                 *(s16 *)&obj->unkAC = 11;
@@ -2278,7 +2276,18 @@ void func_80121320(Obj *obj) {
     case 3:
         func_8011F788(obj);
         if (--obj->unk20 == -1) {
-            if (inActionRange(obj)) {
+            s32 inRange;
+
+            if ((u16)(obj->unk44->h.i - D_1F800172 + 45) > 90 ||
+                (u16)(obj->y.h.i - D_1F80016E + 70) > 140 ||
+                (u16)(obj->unk40->h.i - D_1F80016A + 128) > 256) {
+                inRange = 0;
+            } else {
+                /* Preserve the separate success branch before testing the low byte. */
+                register s32 success asm("v0") = 1;
+                inRange = success;
+            }
+            if ((u8)inRange) {
                 obj->unk7++;
                 work->missed = 0;
                 obj->unk20 = 8;
@@ -2342,13 +2351,26 @@ void func_80121320(Obj *obj) {
         break;
     case 5:
         func_8011F788(obj);
-        if (inActionRange(obj)) {
-            if (--obj->unk20 == -1) {
-                obj->unk7++;
+        {
+            s32 inRange;
+
+            if ((u16)(obj->unk44->h.i - D_1F800172 + 45) > 90 ||
+                (u16)(obj->y.h.i - D_1F80016E + 70) > 140 ||
+                (u16)(obj->unk40->h.i - D_1F80016A + 128) > 256) {
+                inRange = 0;
+            } else {
+                /* Preserve the separate success branch before testing the low byte. */
+                register s32 success asm("v0") = 1;
+                inRange = success;
             }
-        } else {
-            obj->unk6 = 0;
-            obj->unk7 = 0;
+            if ((u8)inRange) {
+                if (--obj->unk20 == -1) {
+                    obj->unk7++;
+                }
+            } else {
+                obj->unk6 = 0;
+                obj->unk7 = 0;
+            }
         }
         obj->y.h.i += 2;
         func_8011FA40(obj);
@@ -2380,23 +2402,6 @@ void func_80121320(Obj *obj) {
 }
 
 extern u8 D_80134E60[], D_80134E70[];
-
-/* Advance the animation and play the sound encoded in a new frame. */
-static inline s32 advanceWithSound(Obj *obj) {
-    s32 result;
-    s16 sound;
-
-    if (obj->unk2C == 1) {
-        result = func_8011F788(obj);
-        sound = ((Frame8 *)obj->unk24)->unk4;
-        if (sound) {
-            func_80020058(sound >> 8, sound & 255);
-        }
-    } else {
-        result = func_8011F788(obj);
-    }
-    return result;
-}
 
 /* Walk, choose an animation or action and turn after meeting an obstacle. */
 void func_801219F0(Obj *obj) {
@@ -2490,9 +2495,21 @@ void func_801219F0(Obj *obj) {
     case 4:
         func_800226B0(obj);
         func_8011FA40(obj);
-        if (advanceWithSound(obj)) {
-            if (!work->variant) {
-                {
+        {
+            s32 result;
+            s16 sound;
+
+            if (obj->unk2C == 1) {
+                result = func_8011F788(obj);
+                sound = ((Frame8 *)obj->unk24)->unk4;
+                if (sound) {
+                    func_80020058(sound >> 8, sound & 255);
+                }
+            } else {
+                result = func_8011F788(obj);
+            }
+            if (result) {
+                if (!work->variant) {
                     u8 action = func_8011FC48(obj);
 
                     if (action != 255) {
@@ -2501,22 +2518,22 @@ void func_801219F0(Obj *obj) {
                     } else {
                         obj->unk7 = 1;
                     }
-                }
-            } else {
-                *(s16 *)&obj->unkAC = 3;
-                obj->unk7++;
-                if (work->variant == 1) {
-                    *(s16 *)&obj->unkAC = 5;
-                }
-                obj->unk24 = D_80137AAC[*(s16 *)&obj->unkAC];
-                {
-                    u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+                } else {
+                    *(s16 *)&obj->unkAC = 3;
+                    obj->unk7++;
+                    if (work->variant == 1) {
+                        *(s16 *)&obj->unkAC = 5;
+                    }
+                    obj->unk24 = D_80137AAC[*(s16 *)&obj->unkAC];
+                    {
+                        u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
 
-                    obj->unk6C = *box++;
-                    obj->unk6E = *box++;
-                    obj->unk70 = *box++;
-                    obj->unk72 = *box;
-                    obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+                        obj->unk6C = *box++;
+                        obj->unk6E = *box++;
+                        obj->unk70 = *box++;
+                        obj->unk72 = *box;
+                        obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+                    }
                 }
             }
         }
@@ -2524,8 +2541,20 @@ void func_801219F0(Obj *obj) {
     case 5:
         func_800226B0(obj);
         func_8011FA40(obj);
-        if (advanceWithSound(obj)) {
-            {
+        {
+            s32 result;
+            s16 sound;
+
+            if (obj->unk2C == 1) {
+                result = func_8011F788(obj);
+                sound = ((Frame8 *)obj->unk24)->unk4;
+                if (sound) {
+                    func_80020058(sound >> 8, sound & 255);
+                }
+            } else {
+                result = func_8011F788(obj);
+            }
+            if (result) {
                 u8 action = func_8011FC48(obj);
 
                 if (action != 255) {
@@ -2585,8 +2614,22 @@ void func_801219F0(Obj *obj) {
         }
         break;
     case 9:
-        if (advanceWithSound(obj)) {
-            obj->unk7++;
+        {
+            s32 result;
+            s16 sound;
+
+            if (obj->unk2C == 1) {
+                result = func_8011F788(obj);
+                sound = ((Frame8 *)obj->unk24)->unk4;
+                if (sound) {
+                    func_80020058(sound >> 8, sound & 255);
+                }
+            } else {
+                result = func_8011F788(obj);
+            }
+            if (result) {
+                obj->unk7++;
+            }
         }
         func_800226B0(obj);
         func_8011FA40(obj);
@@ -4043,16 +4086,6 @@ void func_80124700(Obj *obj) {
     }
 }
 
-static inline s32 inJumpRange(Obj *obj) {
-    if ((u16)(obj->unk44->h.i - D_1F800172 + 45) > 90) {
-        return 0;
-    }
-    if ((s16)(D_1F80016E - obj->y.h.i) < -176) {
-        return 0;
-    }
-    return (u16)(obj->unk40->h.i - D_1F80016A + 16) <= 32;
-}
-
 /* Rock in place until the player enters range, then jump. */
 void func_8012487C(Obj *obj) {
     switch (obj->unk4) {
@@ -4085,14 +4118,23 @@ void func_8012487C(Obj *obj) {
     case 1:
         if (func_80022E44(obj)) {
             switch (obj->unk5) {
-            case 0:
-                if (inJumpRange(obj)) {
+            case 0: {
+                s32 inRange;
+
+                if ((u16)(obj->unk44->h.i - D_1F800172 + 45) > 90 ||
+                    (s16)(D_1F80016E - obj->y.h.i) < -176) {
+                    inRange = 0;
+                } else {
+                    inRange = (u16)(obj->unk40->h.i - D_1F80016A + 16) <= 32;
+                }
+                if (inRange) {
                     obj->unk5 = 1;
                     obj->unk6 = 0;
                 } else {
                     func_801245BC(obj);
                 }
                 break;
+            }
             case 1:
                 func_80124700(obj);
                 break;
