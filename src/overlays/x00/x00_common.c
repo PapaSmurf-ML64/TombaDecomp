@@ -4972,7 +4972,138 @@ void func_80108330(Obj *o) {
     o->unk6 = 0;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80108388);
+/* Jump to the adjacent depth plane and restore control on landing. */
+void func_80108388(Obj *o) {
+    switch (o->unk6) {
+    case 0:
+        o->unk0 = 3;
+        o->unk9C = 1;
+        o->unk8C = 0;
+        o->unk69 = 0;
+        o->unk9E = 0;
+        o->unk69 = 0;
+        o->unkAC = 0;
+        o->unkB0 = 0;
+        o->unkA3 = 2;
+        o->unkB6 = 0;
+        o->unk2E &= 1;
+        o->unk7C = func_8002296C(0, o->unkB2);
+        o->unk7E = -0x570;
+        *(u16 *)(D_8009B698 + 32) = 5;
+        func_800EDEBC(o, 25);
+        if (D_1F8001C8 & 1)
+            o->unkF6 = (o->unk44->h.i + 90) / 90 * 90;
+        else
+            o->unkF6 = (o->unk44->h.i - 90) / 90 * 90;
+        o->unk6 = 1;
+        /* fall through */
+    case 1:
+        func_8010E444(o);
+        func_80022924(o);
+        func_80022A50(o);
+        if (o->unk7E > 0) {
+            o->unk9C = 2;
+            o->unk6 = 2;
+        }
+        if (func_80042F20(o)) {
+            o->unk9C = 2;
+            o->unk7E = 0;
+            o->unk82 = 0;
+            o->unk6 = 2;
+        }
+        if (D_1F8001C8 & 1) {
+            o->unk44->w += 0x28000;
+            if (o->unk44->h.i > o->unkF6) {
+                o->unk44->h.i = o->unkF6;
+            }
+        } else {
+            o->unk44->w -= 0x28000;
+            if (o->unk44->h.i < o->unkF6) {
+                o->unk44->h.i = o->unkF6;
+            }
+        }
+        break;
+    case 2:
+        o->unkB0 = 0;
+        o->unkB6 = 0;
+        func_8010E444(o);
+        if (D_1F8001C8 & 1) {
+            o->unk44->w += 0x28000;
+            if (o->unk44->h.i > o->unkF6) {
+                o->unk44->h.i = o->unkF6;
+                if (!o->unkAC)
+                    o->unkAC = 1;
+            }
+        } else {
+            o->unk44->w -= 0x28000;
+            if (o->unk44->h.i < o->unkF6) {
+                o->unk44->h.i = o->unkF6;
+                if (!o->unkAC)
+                    o->unkAC = 1;
+            }
+        }
+        func_80022924(o);
+        func_80022A50(o);
+        if (o->unkAC == 2) {
+            D_8009C650 = *(Obj **)o->padE4;
+            if (!o->unkE0)
+                o->unk0 = 1;
+            else
+                o->unk0 = 3;
+            o->unkF = -8;
+            o->unk4 = 1;
+            o->unkA3 = 0;
+            o->unk5 = 14;
+            o->unk6 = 0;
+            break;
+        }
+        if (o->unk69 == 1) {
+            o->unkF = -8;
+            func_800200EC(28, 127);
+            o->unkA3 = 1;
+            o->unk24 = D_80010F94;
+            func_80022A24(o, 2);
+            o->unk44->h.i = o->unkF6;
+            o->unk8C = D_80114638[o->unkB0];
+            o->unkAC = 0;
+            o->unk6 = 3;
+        } else if (func_800431CC(o, 0, 0)) {
+            func_800200EC(28, 127);
+            o->unkA3 = 1;
+            o->unk24 = D_80010F94;
+            func_80022A24(o, 2);
+            o->unk44->h.i = o->unkF6;
+            o->unk8C = D_80114638[o->unkB0];
+            o->unkAC = 0;
+            o->unk6 = 3;
+        }
+        break;
+    case 3:
+        func_8010E444(o);
+        func_80022924(o);
+        func_800431CC(o, 0, 0);
+        if (func_80022A50(o)) {
+            if (!o->unkE0)
+                o->unk0 = 1;
+            else
+                o->unk0 = 3;
+            o->unkF = -8;
+            o->unkA5 = 0;
+            o->unkA3 = 0;
+            o->unk9C = 0;
+            o->unkAC = 0;
+            o->unkB2 = 0;
+            o->unk7C = 0;
+            o->unk7E = 0;
+            o->unk8C = D_80114638[o->unkB0];
+            *(u16 *)(D_8009B698 + 32) = 0;
+            o->unk4 = 1;
+            o->unk5 = 0;
+            o->unk6 = 0;
+        }
+        break;
+    }
+}
 
 extern u8 D_8009C481;
 
