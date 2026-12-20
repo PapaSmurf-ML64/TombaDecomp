@@ -274,7 +274,58 @@ void func_800EA35C(s32 x, s32 y, s32 z) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EA428);
+extern u8 D_800771FC[];
+extern u8 D_80113E08[], D_80113E10[];
+extern void **D_80113E18[];
+
+/* Animate a stage effect and release it when finished or outside the camera. */
+void func_800EA428(Obj *o) {
+    /* Load the model and subtype before the initial property stores. */
+    register u32 model asm("a0");
+    register s32 subtype asm("v1");
+
+    switch (o->unk4) {
+    case 0:
+        o->unk4++;
+        model = D_1F8002D0;
+        subtype = o->unk3;
+        o->unk1E = 1;
+        o->unkF = -30;
+        o->unkA = 0;
+        o->unk28 = D_800771FC;
+        o->unk3C = model;
+        if (!subtype) {
+            o->unkC = D_80113E08[D_8009BCC8];
+            o->unk20 = 90;
+            func_8001FFE8(16);
+        } else {
+            o->unkC = D_80113E10[D_8009BCC8];
+            func_8001FFE8(39);
+        }
+        o->unk24 = D_80113E18[D_8009BCC8][o->unkC];
+        func_800229FC(o);
+        break;
+    case 1:
+        if (!o->unk3) {
+            if (func_80022A50(o))
+                o->unk4 = 3;
+            func_80022618(o, 1 - o->unk2E);
+            if (--o->unk20 == -1)
+                o->unk4 = 3;
+        } else if (func_80022A50(o)) {
+            o->unk4 = 3;
+        }
+        if (!func_80022E44(o))
+            o->unk4 = 3;
+        break;
+    case 2:
+        o->unk4++;
+        break;
+    case 3:
+        func_80018780(o);
+        break;
+    }
+}
 
 
 /* Probably: simple sub-type driven actor (0x3): type 1/2 fire event 0xE (arg 4/0)
@@ -4183,7 +4234,64 @@ void func_8011032C(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801104BC);
+extern s16 D_80114864[][58];
+extern u16 D_801148CC[][58], D_801148CE[][58], D_801148D0[][58], D_801148D2[][58];
+
+/* Apply one of four deceleration rates according to speed and movement group. */
+void func_801104BC(Obj *o) {
+    /* Preserve the actor across the narrow base calculation and recompute the wide index for the flag branch. */
+    register Obj *actor asm("a2") = o;
+    register s32 group asm("a1") = actor->unkC1;
+    register s16 base asm("a0") = group << 2;
+    register s32 index asm("v1") = D_8009C61B + base;
+    register s32 raw asm("a1");
+    s32 offset;
+    register s32 high asm("t1");
+    register s32 middle asm("a3");
+    register s32 low asm("t0");
+    register s32 value asm("v0");
+    s32 speed;
+
+    if (D_8009BCF8 & 3) {
+        register s32 last asm("v0") = group << 2;
+        index = last | 3;
+    }
+    if (D_8009C26E)
+        index = 8;
+    if (D_8009C36E)
+        index = 8;
+    raw = (u16)actor->unkB2;
+    if ((u16)(raw + 80) <= 160) {
+        actor->unkB2 = 0;
+        return;
+    }
+    /* Form the row offset in words before reusing the temporary for each speed adjustment. */
+    value = index * (sizeof(D_80114860[0]) / sizeof(s32));
+    offset = value << 2;
+    value = (s16)raw;
+    high = *(s16 *)((u8 *)D_80114864 + offset);
+    speed = value;
+    if (speed > high) {
+        value = raw - *(u16 *)((u8 *)D_801148CC + offset);
+    } else if (speed > (middle = *(s16 *)((u8 *)D_80114862 + offset))) {
+        value = raw - *(u16 *)((u8 *)D_801148CE + offset);
+    } else if (speed > (low = *(s16 *)((u8 *)D_80114860 + offset))) {
+        value = raw - *(u16 *)((u8 *)D_801148D0 + offset);
+    } else if (speed > 0) {
+        value = raw - *(u16 *)((u8 *)D_801148D2 + offset);
+    } else if (speed < (value = -high)) {
+        value = raw + *(u16 *)((u8 *)D_801148CC + offset);
+    } else if (speed < (value = -middle)) {
+        value = raw + *(u16 *)((u8 *)D_801148CE + offset);
+    } else if (speed < (value = -low)) {
+        value = raw + *(u16 *)((u8 *)D_801148D0 + offset);
+    } else if (speed < 0) {
+        value = raw + *(u16 *)((u8 *)D_801148D2 + offset);
+    } else {
+        return;
+    }
+    actor->unkB2 = value;
+}
 
 extern u8 D_8009C980;
 
@@ -4526,7 +4634,6 @@ void func_80111BCC(Obj *o) {
     o->unk8C = 0;
 }
 
-extern u8 D_800771FC[];
 
 /* Probably: init a child object from its parent (0x90): state 2, copy parent x/y into 0xB4/0xB6. */
 void func_80111BE8(Obj *o) {

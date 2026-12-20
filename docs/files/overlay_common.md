@@ -89,6 +89,7 @@ From the source comments; not yet described in the sections above.
 | `func_800E98A4` | Spawn six effects at signed offsets when slots are available and copy the source model. |
 | `func_800EA16C` | Spawn a short effect and occasionally a second object under the area limits. |
 | `func_800EA35C` | Probably: in stage 1 areas 0-1 (unless flag D_8009C62B&1), spawn a type-0xC/2 object at (x, y, z) for 8 frames. |
+| `func_800EA428` | Choose a stage effect and release it after animation, timeout or loss of visibility. |
 | `func_800EA5FC` | Probably: simple sub-type driven actor (0x3): type 1/2 fire event 0xE (arg 4/0) once, then wait for the animation (func_80022A50) before setting 0x4 = 2. |
 | `func_800EA6F4` | Run the subtype animation while visible and release the object after the final state. |
 | `func_800EA86C` | Spawn the stage-specific effect and retain variant zero for later updates. |
@@ -200,6 +201,7 @@ From the source comments; not yet described in the sections above.
 | `func_8010E678` | Set vertical speed from the selected jump parameters and hold time. |
 | `func_8011023C` | Probably: accelerate the 0xB2 speed towards the facing direction (0xBE bit0), with stronger steps when reversing and clamped to +-0x500. Proposed name: `common_AccelerateTowardFacing`. |
 | `func_8011032C` | Apply speed-dependent deceleration from the selected movement group and stop near zero. |
+| `func_801104BC` | Use the three speed thresholds for the current group to select one of four deceleration rates. |
 | `func_8011068C` | Set horizontal speed from the direction buttons and the current speed level. |
 | `func_8011070C` | Adjust and clamp vertical speed according to the down button. |
 | `func_801107AC` | Initialize collision bounds, model and animation from the variant tables. |
