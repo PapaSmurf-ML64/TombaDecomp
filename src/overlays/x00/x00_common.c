@@ -879,7 +879,87 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EBD20);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EC0E8);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EC384);
+extern u32 D_8009BCE0, D_8009BCE4;
+extern void (*D_80113FA8[])(Obj *);
+
+/* Set bounds and orientation, then choose a handler from the contact flags. */
+void func_800EC384(Obj *o) {
+    switch (o->unk4) {
+    case 0:
+        o->unkA4 = 0;
+        o->unk6C = 21;
+        o->unk6E = 42;
+        o->unk68 = 0;
+        o->unk69 = 0;
+        o->unk5 = 0;
+        o->unk6 = 0;
+        o->unk4++;
+        o->unk70 = 54;
+        o->unk72 = 54;
+        o->unk1E = o->unk6B;
+        switch ((s16)D_1F8001C8) {
+        case 0:
+            o->unkA7 = 16;
+            o->unk84 = 0;
+            o->unk88 = 0;
+            o->unk8C = 0;
+            break;
+        case 1:
+            o->unkA7 = 17;
+            o->unk84 = 0;
+            o->unk88 = -1024;
+            o->unk8C = 0;
+            break;
+        case 2:
+            o->unkA7 = 17;
+            o->unk84 = 0;
+            o->unk88 = 2048;
+            o->unk8C = 0;
+            break;
+        case 3:
+            o->unkA7 = 17;
+            o->unk84 = 0;
+            o->unk88 = 1024;
+            o->unk8C = 0;
+            break;
+        }
+        o->unkF = 0;
+        o->unkA = o->unkA7;
+        if (o->unk3 < 32) {
+            if (D_8009BCE0 & (1u << o->unk3)) {
+                o->unkE = 1;
+                o->unkD = 32;
+            } else {
+                o->unkE = 0;
+            }
+        } else {
+            if (D_8009BCE4 & (1u << (o->unk3 - 32))) {
+                o->unkE = 1;
+                o->unkD = 32;
+            } else {
+                o->unkE = 0;
+            }
+        }
+        o->unk98 = 0;
+        break;
+    case 1:
+        if (func_80022E44(o) && !o->unk6) {
+            if (o->unk69)
+                o->unk5 = 1;
+            else if (o->unk68)
+                o->unk5 = 2;
+        }
+        if (o->unk5)
+            D_80113FA8[o->unk5](o);
+        break;
+    case 2:
+        o->unk4++;
+        break;
+    case 3:
+        func_800187D4(o);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EC5B8);
 
@@ -3736,7 +3816,78 @@ void func_80105D68(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80105EA0);
+void func_801104BC(Obj *);
+
+/* Run a timed movement animation for forty or sixty ticks, then restore the angle. */
+void func_80105EA0(Obj *o) {
+    switch (o->unk6) {
+    case 0:
+        o->unkB2 = 0;
+        func_800EDEBC(o, 40);
+        func_8001FFE8(32);
+        if (o->unkAB & 128) {
+            o->unk0 = 3;
+            o->unk20 = 60;
+            o->unk6++;
+        } else {
+            o->unk20 = 40;
+            o->unk6 = 2;
+        }
+        break;
+    case 1:
+        func_800EDD9C(o);
+        if (o->unk7E > 1024) {
+            o->unkAC = 1;
+            D_8009B698[30] = 0;
+            D_8009B698[31] = 0;
+            func_800ED788(o);
+            o->unk5 = 2;
+            o->unk6 = 3;
+        }
+        func_800EDBEC(o);
+        func_801104BC(o);
+        func_800EDD2C(o);
+        func_80022A50(o);
+        if (--o->unk20 <= 0) {
+            o->unk0 = 1;
+            o->unkB2 = 0;
+            o->unkAC = 0;
+            o->unkAB = 0;
+            o->unk8C = D_80114638[o->unkB0];
+            o->unk4 = 1;
+            o->unk5 = 0;
+            o->unk6 = 0;
+        }
+        break;
+    case 2:
+        o->unkAB = 1;
+        o->unk2E = (o->unk2E & 1) | 2;
+        o->unk6++;
+        /* fall through */
+    case 3:
+        func_800EDD9C(o);
+        if (o->unk7E > 1024) {
+            o->unkAC = 1;
+            D_8009B698[30] = 0;
+            D_8009B698[31] = 0;
+            func_800ED788(o);
+            o->unk5 = 2;
+            o->unk6 = 3;
+        }
+        func_800EDBEC(o);
+        func_801104BC(o);
+        func_800EDD2C(o);
+        func_80022A50(o);
+        if (--o->unk20 <= 0) {
+            o->unk8C = D_80114638[o->unkB0];
+            o->unkAB = 0;
+            o->unk4 = 1;
+            o->unk5 = 0;
+            o->unk6 = 0;
+        }
+        break;
+    }
+}
 
 /* Run a timed animation with optional horizontal movement and restore the normal state. */
 void func_80106100(Obj *o) {
