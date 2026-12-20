@@ -6043,7 +6043,81 @@ void func_801094B8(Obj *o) {
     o->unk88 = angles[D_8009B698[11]];
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80109868);
+/* Select one of three facing-relative angle tables for the held direction. */
+void func_80109868(Obj *o) {
+    s16 first[9] = {0, 0, 0, 0, 0, 140, 280, 140, 280};
+    s16 second[9] = {0, 0, 0, 0, 0, 512, 1024, 1360, 1024};
+    s16 third[9] = {0, 0, 0, 0, 0, 512, 1024, 1840, 1024};
+    volatile u16 *pad;
+
+    D_8009B698[11] = 8;
+    if (o->unk2E & 1) {
+        pad = D_8009C9D8;
+        if (*pad & 16) {
+            D_8009B698[11] = 0;
+            if (*pad & 128)
+                D_8009B698[11] = 7;
+            if (*pad & 32)
+                D_8009B698[11] = 1;
+        } else if (*pad & 128) {
+            D_8009B698[11] = 6;
+            if (*pad & 16)
+                D_8009B698[11] = 7;
+            if (*pad & 64)
+                D_8009B698[11] = 5;
+        } else if (*pad & 64) {
+            D_8009B698[11] = 4;
+            if (*pad & 128)
+                D_8009B698[11] = 5;
+            if (*pad & 32)
+                D_8009B698[11] = 3;
+        } else if (*pad & 32) {
+            D_8009B698[11] = 2;
+            if (*pad & 16)
+                D_8009B698[11] = 1;
+            if (*pad & 64)
+                D_8009B698[11] = 3;
+        }
+    } else {
+        pad = D_8009C9D8;
+        if (*pad & 16) {
+            D_8009B698[11] = 0;
+            if (*pad & 128)
+                D_8009B698[11] = 1;
+            if (*pad & 32)
+                D_8009B698[11] = 7;
+        } else if (*pad & 128) {
+            D_8009B698[11] = 2;
+            if (*pad & 16)
+                D_8009B698[11] = 1;
+            if (*pad & 64)
+                D_8009B698[11] = 3;
+        } else if (*pad & 64) {
+            D_8009B698[11] = 4;
+            if (*pad & 128)
+                D_8009B698[11] = 3;
+            if (*pad & 32)
+                D_8009B698[11] = 5;
+        } else if (*pad & 32) {
+            D_8009B698[11] = 6;
+            if (*pad & 16)
+                D_8009B698[11] = 7;
+            if (*pad & 64)
+                D_8009B698[11] = 5;
+        }
+    }
+    switch (o->unkB2) {
+    case 1:
+        o->unk88 = first[D_8009B698[11]];
+        break;
+    case 2:
+        o->unk88 = second[D_8009B698[11]];
+        break;
+    case 3:
+        o->unk88 = third[D_8009B698[11]];
+        break;
+    }
+}
 
 void func_8002F804(Obj *, s16, s32);
 
