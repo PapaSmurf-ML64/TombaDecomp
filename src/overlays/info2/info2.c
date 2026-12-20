@@ -998,22 +998,6 @@ extern u8 D_8009C1BD, D_8009C1BF;
 extern u8 D_8009C255, D_8009C137, D_8009C1B3;
 extern u8 D_8009C32E, D_8009C32F, D_8009C33F;
 
-/* Once flag C255 is at least 2 and C137 is not 0xFF: return 1 and set
-   C32E if the player stands in stage 5 at x 0x90..0xBF, y 0xB6..0xC9.
-   Inlined into func_800E99E4; the s16 result keeps its register copy. */
-static inline s32 playerInStage5Spot(Obj *obj) {
-    s16 hit = 0;
-
-    if (D_8009C255 >= 2 && D_8009C137 != 0xFF && D_8009BCC8 == 5 &&
-        (u16)(obj->unk40->h.i - 0x90) < 0x30) {
-        if ((u16)(obj->y.h.i - 0xB6) < 0x14) {
-            hit = 1;
-            D_8009C32E = 1;
-        }
-    }
-    return hit;
-}
-
 /* Event start, as info3 func_800E8EF8: 0 = reset movement and face the
    current direction, 1 = idle; while D_8009BCA8 is set, run the action for
    event D_8009BCA9. Events 9, 30, 31 and 35 here also check where the
@@ -1059,13 +1043,23 @@ void func_800E99E4(Obj *obj) {
             func_80029944(D_8009BCA9, 1);
             D_8009BCA8 = 0;
             break;
-        case 9:
-            if (!playerInStage5Spot(obj)) {
+        case 9: {
+            s16 hit = 0;
+
+            if (D_8009C255 >= 2 && D_8009C137 != 0xFF && D_8009BCC8 == 5 &&
+                (u16)(obj->unk40->h.i - 0x90) < 0x30) {
+                if ((u16)(obj->y.h.i - 0xB6) < 0x14) {
+                    hit = 1;
+                    D_8009C32E = 1;
+                }
+            }
+            if (!hit) {
                 D_8009C619 = 0;
             }
             func_80029944(D_8009BCA9, 1);
             D_8009BCA8 = 0;
             break;
+        }
         case 30:
         case 31:
             if (*(s32 *)&D_8009BCC8 == 0x20013 &&

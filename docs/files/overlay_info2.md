@@ -17,10 +17,9 @@ and the next table starts a new one. Files and rodata starts:
 `info2_800FA758.c` (0x800E7D44). The rodata boundaries are certain; the text
 boundaries are provisional (each file is cut at its first table's function;
 it may start earlier, after the previous table's function), and files
-without tables may hide further boundaries. Each new file starts with a copy
-of the top-level types and declarations of the code before it, plus the
-`static inline` helpers it calls, so the moved code compiles in the same
-context; unused inline helpers emit no code.
+without tables may hide further boundaries. Each new file carries the types
+and declarations needed by its routines. The walking routines use
+their own animation tables and movement axes directly.
 
 ## Header
 `0x800E7388`: id word followed by `jtbl_800E738C` (switch table used by the

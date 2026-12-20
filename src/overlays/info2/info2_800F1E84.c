@@ -56,19 +56,6 @@ extern SAnimSet32 D_80106458[];
 extern s16 D_800FDD54[][4], D_800FDD56[][4];
 extern s16 D_800FDD58[][4];
 extern void *D_800122FC[];
-typedef enum {
-    WALK_VERTICAL,
-    WALK_HORIZONTAL,
-    WALK_SAME_SIGN,
-    WALK_OPPOSITE_SIGN
-} WalkPath;
-typedef enum {
-    WALK_DD84,
-    WALK_DEC0,
-    WALK_DEFC,
-    WALK_DF6C,
-    WALK_DFFC
-} WalkTable;
 extern SBoxAttr D_800FDD7C[];
 extern STypeAttr D_800FDDC4[];
 extern STypeAttr D_800FDDD0[];
@@ -87,160 +74,12 @@ extern u8 D_8009C149;
 extern u8 D_8009C14A;
 extern u8 D_8009C312;
 
-/* Inline helpers from the code before this file (no code is emitted for
- * the ones not called here). */
-/* Bring both integer coordinates back inside the object's movement bounds. */
-static inline void clampPosition(Obj *obj) {
-    if (obj->unk40->h.i < obj->unk74) {
-        obj->unk40->h.i = obj->unk74;
-    }
-    if (obj->unk40->h.i > obj->unk78) {
-        obj->unk40->h.i = obj->unk78;
-    }
-    if (obj->y.h.i < obj->unk76) {
-        obj->y.h.i = obj->unk76;
-    }
-    if (obj->y.h.i > obj->unk7A) {
-        obj->y.h.i = obj->unk7A;
-    }
-}
-
-/* Select the direction's animation using the table's index and restart rules. */
-static inline void setWalkAnimation(Obj *obj, WalkTable table) {
-    s16 anim = obj->unk2E + 4;
-
-    if (table == WALK_DD84 || table == WALK_DFFC) {
-        if (anim != obj->unkD2) {
-            obj->unk24 = (table == WALK_DFFC ? D_800FDFFC : D_800FDD84)[obj->unk3].anims[anim];
-            func_80022A24(obj, 0);
-            obj->unkD2 = anim;
-        }
-    } else {
-        if (table == WALK_DEC0) {
-            obj->unk24 = D_800FDEC0[obj->unk3].anims[anim];
-        } else if (table == WALK_DEFC) {
-            obj->unk24 = D_800FDEFC[obj->unk3].anims[obj->unk2E + 4];
-        } else {
-            obj->unk24 = D_800FDF6C[obj->unk3].anims[anim];
-        }
-        func_80022A24(obj, 0);
-        if (table == WALK_DF6C) {
-            obj->unkD2 = anim;
-        }
-    }
-}
-
-/* Reverse at the selected boundary and update the walking animation. */
-static inline void walkPath(Obj *obj, WalkPath path, WalkTable table) {
-    switch (obj->unk6) {
-    case 0:
-        if (path == WALK_HORIZONTAL) {
-            obj->unk2E &= 0xE;
-        } else {
-            obj->unk2E |= 1;
-        }
-        if (path == WALK_HORIZONTAL || path == WALK_OPPOSITE_SIGN) {
-            obj->unk7C = obj->unk2E & 2 ? -128 : 128;
-        } else if (path == WALK_SAME_SIGN) {
-            obj->unk7C = obj->unk2E & 2 ? 128 : -128;
-        }
-        if (path != WALK_HORIZONTAL) {
-            obj->unk7E = obj->unk2E & 2 ? 128 : -128;
-        }
-        setWalkAnimation(obj, table);
-        obj->unk6++;
-        /* fall through */
-    case 1:
-        func_80022A50(obj);
-        if (obj->unk69 - 1 != obj->unk2E) {
-            if (path != WALK_VERTICAL) {
-                obj->unk40->w += obj->unk7C * 256;
-            }
-            if (path != WALK_HORIZONTAL) {
-                obj->y.w += obj->unk7E * 256;
-            }
-        }
-        obj->unk69 = 0;
-        if ((path == WALK_HORIZONTAL || path == WALK_OPPOSITE_SIGN)
-                ? (u16)(obj->unk40->h.i - obj->unk74) > obj->unk78 - obj->unk74
-                : (u16)(obj->y.h.i - obj->unk76) > obj->unk7A - obj->unk76) {
-            clampPosition(obj);
-            obj->unk2E ^= 2;
-            if (path != WALK_VERTICAL) {
-                obj->unk7C = -obj->unk7C;
-            }
-            if (path != WALK_HORIZONTAL) {
-                obj->unk7E = -obj->unk7E;
-            }
-            setWalkAnimation(obj, table);
-        }
-        break;
-    }
-}
-
-/* Start the selected animation and hide the character
-   when unkB6 is set. */
-static inline void initCharacterDDD0(Obj *obj) {
-    obj->unk1E = D_800FDDD0[obj->unk3].unk1E;
-    *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDDD0[obj->unk3].idx];
-    obj->unkD = 1;
-    obj->unk24 = D_800FDDD0[obj->unk3].anims[obj->unkB4];
-    func_800229FC(obj);
-    obj->unk8C = 0;
-    if (obj->unkB6 != 0) {
-        obj->unk6B = 0;
-        obj->unk8 = 0x7FC8;
-    } else {
-        obj->unk6B = 0x80;
-        obj->unk8 = 0x7FC8;
-    }
-    *(s8 *)&obj->unkF = -0xC;
-    obj->unk1C |= 0x80;
-    obj->unk4++;
-}
-
-/* Object init from type table D_800FDE04 (see func_800EF658). */
-static inline void initCharacterDE04(Obj *obj) {
-    obj->unk1E = D_800FDE04[obj->unk3].unk1E;
-    *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDE04[obj->unk3].idx];
-    obj->unkD = 1;
-    obj->unk24 = D_800FDE04[obj->unk3].anims[obj->unkB4];
-    func_800229FC(obj);
-    obj->unk8C = 0;
-    if (obj->unkB6 != 0) {
-        obj->unk6B = 0;
-        obj->unk8 = 0x7FC8;
-    } else {
-        obj->unk6B = 0x80;
-        obj->unk8 = 0x7FC8;
-    }
-    *(s8 *)&obj->unkF = -0xC;
-    obj->unk1C |= 0x80;
-    obj->unk4++;
-}
-
 /* Source file of the info2 overlay whose rodata starts at 0x800E7988 (jtbl_800E7988).
  * The text boundary is provisional: the file starts after func_800F1994, at or
  * before func_800F1E84. */
 
 extern u8 D_8009C2C8;
 extern u8 D_800FDF24[][4];
-
-/* Event 8 repeats the helper selection in func_800F1DC4. */
-static inline s16 spawnProgressHelper(Obj *obj) {
-    SPos pos = *(SPos *)&obj->x;
-
-    if (D_8009C14A) {
-        obj->unk90 = func_800307AC(2, 2, &pos);
-        return 1;
-    }
-    if (!D_8009C149) {
-        obj->unk90 = func_800307AC(2, 0, &pos);
-        return 1;
-    }
-    D_8009C312++;
-    return 0;
-}
 
 /* Select the event helper or set the progress flag for events 9 and 10. */
 s16 func_800F1E84(Obj *obj) {
@@ -251,9 +90,30 @@ s16 func_800F1E84(Obj *obj) {
     count = 0;
     *(s16 *)((u8 *)obj + 0xAC) = 0;
     switch (obj->unkBA) {
-    case 8:
-        count = spawnProgressHelper(obj);
+    case 8: {
+        /* Keep the flag in v0 across the copy and share a0/a1 across both cases. */
+        register s32 progress asm("v0") = D_8009C14A;
+        SPos message = *(SPos *)&obj->x;
+        register s32 type asm("a0") = 2;
+        register s32 id asm("a1");
+
+        if (progress) {
+            id = 2;
+        } else {
+            progress = D_8009C149;
+            id = 0;
+            if (progress) {
+                goto bump;
+            }
+        }
+        obj->unk90 = func_800307AC(type, id, &message);
+        count = 1;
         break;
+bump:
+        D_8009C312++;
+        count = 0;
+        break;
+    }
     case 9:
     case 10: {
         u8 *flag = &D_8009C30F;
@@ -354,22 +214,160 @@ void func_800F2058(Obj *obj) {
 
 /* Move vertically and reverse direction on leaving the movement bounds. */
 void func_800F228C(Obj *obj) {
-    walkPath(obj, WALK_VERTICAL, WALK_DEFC);
+    switch (obj->unk6) {
+    case 0:
+        obj->unk2E |= 1;
+        obj->unk7E = obj->unk2E & 2 ? 128 : -128;
+        obj->unk24 = D_800FDEFC[obj->unk3].anims[obj->unk2E + 4];
+        func_80022A24(obj, 0);
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk69 - 1 != obj->unk2E) {
+            obj->y.w += obj->unk7E * 256;
+        }
+        obj->unk69 = 0;
+        if ((u16)(obj->y.h.i - obj->unk76) > obj->unk7A - obj->unk76) {
+            if (obj->unk40->h.i < obj->unk74) {
+                obj->unk40->h.i = obj->unk74;
+            }
+            if (obj->unk40->h.i > obj->unk78) {
+                obj->unk40->h.i = obj->unk78;
+            }
+            if (obj->y.h.i < obj->unk76) {
+                obj->y.h.i = obj->unk76;
+            }
+            if (obj->y.h.i > obj->unk7A) {
+                obj->y.h.i = obj->unk7A;
+            }
+            obj->unk2E ^= 2;
+            obj->unk7E = -obj->unk7E;
+            obj->unk24 = D_800FDEFC[obj->unk3].anims[obj->unk2E + 4];
+            func_80022A24(obj, 0);
+        }
+        break;
+    }
 }
 
 /* Move horizontally and reverse direction on leaving the movement bounds. */
 void func_800F2468(Obj *obj) {
-    walkPath(obj, WALK_HORIZONTAL, WALK_DEFC);
+    switch (obj->unk6) {
+    case 0:
+        obj->unk2E &= 0xE;
+        obj->unk7C = obj->unk2E & 2 ? -128 : 128;
+        obj->unk24 = D_800FDEFC[obj->unk3].anims[obj->unk2E + 4];
+        func_80022A24(obj, 0);
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk69 - 1 != obj->unk2E) {
+            obj->unk40->w += obj->unk7C * 256;
+        }
+        obj->unk69 = 0;
+        if ((u16)(obj->unk40->h.i - obj->unk74) > obj->unk78 - obj->unk74) {
+            if (obj->unk40->h.i < obj->unk74) {
+                obj->unk40->h.i = obj->unk74;
+            }
+            if (obj->unk40->h.i > obj->unk78) {
+                obj->unk40->h.i = obj->unk78;
+            }
+            if (obj->y.h.i < obj->unk76) {
+                obj->y.h.i = obj->unk76;
+            }
+            if (obj->y.h.i > obj->unk7A) {
+                obj->y.h.i = obj->unk7A;
+            }
+            obj->unk2E ^= 2;
+            obj->unk7C = -obj->unk7C;
+            obj->unk24 = D_800FDEFC[obj->unk3].anims[obj->unk2E + 4];
+            func_80022A24(obj, 0);
+        }
+        break;
+    }
 }
 
 /* Move diagonally with matching X and Y signs. */
 void func_800F2640(Obj *obj) {
-    walkPath(obj, WALK_SAME_SIGN, WALK_DEFC);
+    switch (obj->unk6) {
+    case 0:
+        obj->unk2E |= 1;
+        obj->unk7C = obj->unk2E & 2 ? 128 : -128;
+        obj->unk7E = obj->unk2E & 2 ? 128 : -128;
+        obj->unk24 = D_800FDEFC[obj->unk3].anims[obj->unk2E + 4];
+        func_80022A24(obj, 0);
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk69 - 1 != obj->unk2E) {
+            obj->unk40->w += obj->unk7C * 256;
+            obj->y.w += obj->unk7E * 256;
+        }
+        obj->unk69 = 0;
+        if ((u16)(obj->y.h.i - obj->unk76) > obj->unk7A - obj->unk76) {
+            if (obj->unk40->h.i < obj->unk74) {
+                obj->unk40->h.i = obj->unk74;
+            }
+            if (obj->unk40->h.i > obj->unk78) {
+                obj->unk40->h.i = obj->unk78;
+            }
+            if (obj->y.h.i < obj->unk76) {
+                obj->y.h.i = obj->unk76;
+            }
+            if (obj->y.h.i > obj->unk7A) {
+                obj->y.h.i = obj->unk7A;
+            }
+            obj->unk2E ^= 2;
+            obj->unk7C = -obj->unk7C;
+            obj->unk7E = -obj->unk7E;
+            obj->unk24 = D_800FDEFC[obj->unk3].anims[obj->unk2E + 4];
+            func_80022A24(obj, 0);
+        }
+        break;
+    }
 }
 
 /* Move diagonally with opposite X and Y signs. */
 void func_800F2858(Obj *obj) {
-    walkPath(obj, WALK_OPPOSITE_SIGN, WALK_DEFC);
+    switch (obj->unk6) {
+    case 0:
+        obj->unk2E |= 1;
+        obj->unk7C = obj->unk2E & 2 ? -128 : 128;
+        obj->unk7E = obj->unk2E & 2 ? 128 : -128;
+        obj->unk24 = D_800FDEFC[obj->unk3].anims[obj->unk2E + 4];
+        func_80022A24(obj, 0);
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk69 - 1 != obj->unk2E) {
+            obj->unk40->w += obj->unk7C * 256;
+            obj->y.w += obj->unk7E * 256;
+        }
+        obj->unk69 = 0;
+        if ((u16)(obj->unk40->h.i - obj->unk74) > obj->unk78 - obj->unk74) {
+            if (obj->unk40->h.i < obj->unk74) {
+                obj->unk40->h.i = obj->unk74;
+            }
+            if (obj->unk40->h.i > obj->unk78) {
+                obj->unk40->h.i = obj->unk78;
+            }
+            if (obj->y.h.i < obj->unk76) {
+                obj->y.h.i = obj->unk76;
+            }
+            if (obj->y.h.i > obj->unk7A) {
+                obj->y.h.i = obj->unk7A;
+            }
+            obj->unk2E ^= 2;
+            obj->unk7C = -obj->unk7C;
+            obj->unk7E = -obj->unk7E;
+            obj->unk24 = D_800FDEFC[obj->unk3].anims[obj->unk2E + 4];
+            func_80022A24(obj, 0);
+        }
+        break;
+    }
 }
 
 /* Probably: character task by unk5. 0 = act by mode unkB8 (0 = play the
