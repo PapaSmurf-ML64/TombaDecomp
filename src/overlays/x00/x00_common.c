@@ -2962,7 +2962,95 @@ void func_80103390(Obj *o) {
     o->unk6 = 2;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80103420);
+/* Approach the linked actor and take over its positioning until release. */
+void func_80103420(Obj *o) {
+    volatile u16 *pad;
+    s16 reached;
+
+    switch (o->unk6) {
+    case 1:
+        o->unk20++;
+        func_8010DE48(o);
+        o->unk40->w += o->unk7C * 256;
+        o->unk7E += 8;
+        if (o->unk7E > 1664)
+            o->unk7E = 1664;
+        if (o->unk7E < -1664)
+            o->unk7E = -1664;
+        func_80022924(o);
+        reached = 0;
+        o->y.h.i += 8;
+        if (o->y.h.i + D_8009C650->unk70 >= D_8009C650->y.h.i) {
+            o->y.h.i = D_8009C650->y.h.i - D_8009C650->unk70;
+            reached++;
+        }
+        if (o->unk7C < 0) {
+            o->unk40->h.i -= 8;
+            if (o->unk40->h.i <= D_8009C650->unk40->h.i) {
+                o->unk40->h.i = D_8009C650->unk40->h.i;
+                if (reached) {
+                    o->unk20 = 0;
+                    func_800EDEBC(o, 13);
+                    func_800224FC(2, o->x.h.i, o->y.h.i, o->z.h.i);
+                    o->unkAC = 3;
+                    o->unk9C = 0;
+                    o->unk7C = 0;
+                    o->unk7E = 0;
+                    D_8009C650->unk40->h.i = o->unk40->h.i;
+                    D_8009C650->y.h.i = o->y.h.i + D_8009C650->unk70;
+                    o->unk6 = 2;
+                }
+            }
+        } else {
+            o->unk40->h.i += 8;
+            if (o->unk40->h.i >= D_8009C650->unk40->h.i) {
+                o->unk40->h.i = D_8009C650->unk40->h.i;
+                if (reached) {
+                    o->unk20 = 0;
+                    func_800EDEBC(o, 13);
+                    func_800224FC(2, o->x.h.i, o->y.h.i, o->z.h.i);
+                    o->unkAC = 3;
+                    o->unk9C = 0;
+                    o->unk7C = 0;
+                    o->unk7E = 0;
+                    D_8009C650->unk40->h.i = o->unk40->h.i;
+                    D_8009C650->y.h.i = o->y.h.i + D_8009C650->unk70;
+                    o->unk6 = 2;
+                }
+            }
+        }
+        if (o->unk20 > 10) {
+            o->unk20 = 0;
+            func_800EDEBC(o, 13);
+            func_800224FC(2, o->x.h.i, o->y.h.i, o->z.h.i);
+            o->unkAC = 3;
+            o->unk9C = 0;
+            o->unk7C = 0;
+            o->unk7E = 0;
+            D_8009C650->unk40->h.i = o->unk40->h.i;
+            D_8009C650->y.h.i = o->y.h.i + D_8009C650->unk70;
+            o->unk6 = 2;
+        }
+        break;
+    case 2:
+        pad = D_8009C9D8;
+        if (*pad & 128)
+            o->unk2E = 1;
+        if (*pad & 32)
+            o->unk2E = 0;
+        D_8009C650->unk40->h.i = o->unk40->h.i;
+        D_8009C650->y.h.i = o->y.h.i + D_8009C650->unk70;
+        if (D_1F8001FC & D_1F8003C6) {
+            o->unk9C = 1;
+            o->unk69 = 0;
+            o->unkB2 = 0;
+            D_8009C650->unk6 = 4;
+            o->unk5 = 15;
+            o->unk6 = 0;
+        }
+        break;
+    }
+}
 
 /* Probably: play sound 9, set animation 0xD, spawn effect 2 at the object, advance sub-state. */
 void func_80103744(Obj *o) {

@@ -197,6 +197,7 @@ From the source comments; not yet described in the sections above.
 | `func_8010300C` | Probably: attach to the current object D_8009C650: copy its x, sit 0x70 above it, copy 0x8C. Proposed name: `common_AttachAboveCurrentObj`. |
 | `func_80103090` | Approach the linked actor and follow its position until the release input. |
 | `func_80103390` | Probably: like func_80102204 with effect 2 spawned; carried object sits 0x70 above. |
+| `func_80103420` | Approach the linked actor, then set its position until the release input. |
 | `func_80103744` | Probably: play sound 9, set animation 0xD, spawn effect 2 at the object, advance sub-state. |
 | `func_801037A4` | Move toward a second actor and advance on arrival or after eleven ticks. |
 | `func_80103D10` | Probably: reset actor state fields; 0x8C from the D_80114638 index table. |
