@@ -2934,7 +2934,52 @@ void func_8010254C(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801025E0);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80102978);
+/* Align with the linked actor and choose its substate and rotation by type. */
+void func_80102978(Obj *o) {
+    o->unk40->h.i = D_8009C650->unk40->h.i;
+    o->y.h.i = D_8009C650->y.h.i - D_8009C650->unk70;
+    o->unk20 = 0;
+    func_800EDEBC(o, 13);
+    o->unk80 = 0;
+    o->unk82 = 0;
+    o->unkB2 = 0;
+    switch (D_8009C650->unk2) {
+    case 0:
+    case 58:
+        o->unkAC = 3;
+        D_8009C650->unk6 = 2;
+        o->unk6 = 2;
+        break;
+    case 10:
+    case 40:
+        break;
+    case 19:
+        o->unkAC = 3;
+        o->unk6 = 2;
+        break;
+    case 56:
+        o->unk9C = 0;
+        /* fall through */
+    case 66:
+    default:
+        o->unkAC = 3;
+        D_8009C650->unk6 = 3;
+        o->unk6 = 2;
+        break;
+    }
+    switch (D_8009C650->unk2) {
+    case 0:
+    case 8:
+    case 19:
+    case 30:
+    case 31:
+    case 58:
+        D_8009C650->unk8C = 0;
+        break;
+    }
+    o->unk8C = (u8)D_8009C650->unk8C;
+    D_8009C650->unk2E = o->unk2E & 1;
+}
 
 /* Probably: stop/reset motion, set 0x8C from the index table and copy it to the current object. */
 void func_80102AC4(Obj *o) {
