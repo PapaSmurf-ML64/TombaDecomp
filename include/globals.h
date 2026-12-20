@@ -534,4 +534,6 @@ extern u32 D_800A3300[];
 
 
 
+extern volatile u32 *D_80097570;
+
 #endif

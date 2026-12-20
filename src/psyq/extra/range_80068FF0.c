@@ -1,7 +1,6 @@
 #include "common.h"
 
 extern void (*D_80097538)(void);
-extern volatile u32 *D_80097570;
 
 /* Test the mask and status bits and call the optional interrupt callback. */
 s32 func_80068FF0(void) {
