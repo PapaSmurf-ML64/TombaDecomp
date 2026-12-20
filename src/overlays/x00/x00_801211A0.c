@@ -1138,14 +1138,50 @@ void func_80123D24(Obj *obj, Obj *other) {
     }
 }
 
-/* NONMATCHING notes: Width and X displacement take opposite registers and the height test reorders (10/78 words differ). */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_80123DC8);
+/* Land on the slope between the second object's stored endpoints. */
+s32 func_80123DC8(Obj *obj, Obj *other) {
+    s16 run, rise, pos, offset;
+    u16 vertical;
+    u16 horizontal;
 
-/* NONMATCHING notes: The horizontal margin addition and height comparison reorder (4/85 words differ). */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_80123F00);
+    horizontal = obj->unk40->h.i - other->unk40->h.i;
+    run = other->unk40->h.i - other->unk6C;
+    horizontal += run;
+    if (horizontal > run) return 0;
+    vertical = obj->unk70 + (obj->y.h.i - other->y.h.i);
+    rise = other->unk70 - other->y.h.i;
+    if (vertical > rise + obj->unk72) return 0;
+    pos = obj->unk40->h.i - other->unk6C;
+    if (pos <= 0) offset = 0;
+    else offset = pos * rise / run;
+    if (other->unk70 - offset > obj->y.h.i + obj->unk70) return 0;
+    obj->y.h.i = other->unk70 - offset - obj->unk70;
+    obj->y.h.frac = 0;
+    obj->unk7E = 0;
+    obj->unk69 = 1;
+    return 1;
+}
 
-s32 func_80123DC8(Obj *, Obj *);
-s32 func_80123F00(Obj *, Obj *);
+/* Push the object's horizontal edge to the slope at its current height. */
+s32 func_80123F00(Obj *obj, Obj *other) {
+    s16 run, rise, pos, offset;
+    u16 horizontal, vertical;
+
+    horizontal = obj->unk40->h.i - other->unk40->h.i;
+    run = other->unk40->h.i - other->unk6C;
+    horizontal = (u16)(horizontal + 6) + (run + obj->unk6C);
+    if (horizontal > (14 + run) + obj->unk6E) return 0;
+    vertical = obj->unk70 + (obj->y.h.i - other->y.h.i);
+    rise = other->unk70 - other->y.h.i;
+    if (vertical > rise + obj->unk72) return 0;
+    pos = obj->y.h.i + obj->unk70 - other->y.h.i;
+    if (pos <= 0) offset = 0;
+    else offset = pos * run / rise;
+    if (other->unk40->h.i - offset > obj->unk40->h.i + obj->unk6C) return 0;
+    obj->unk40->h.i = other->unk40->h.i - offset - obj->unk6C;
+    obj->unk40->h.frac = 0;
+    return 1;
+}
 
 static inline void x00_ChangeContactState(Obj *obj) {
     if (obj->unk5 != 23) {
@@ -2140,8 +2176,47 @@ void func_8012608C(Obj *obj, Obj *other) {
     }
 }
 
-/* NONMATCHING notes: The object pointers exchange registers and the height test retains an extra copy of the Y delta (72/123 words differ). */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_801260C0);
+/* Resolve subtype-two collisions at the left edge, top and underside. */
+void func_801260C0(Obj *obj, Obj *other) {
+    s16 dx, dy, x, width;
+    u16 test;
+    s16 edge;
+
+    if (other->unk3 != 2) {
+        func_80056804(obj, other);
+        return;
+    }
+    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 45) > 90) return;
+    if (obj->unk2E & 1) edge = obj->unk6C;
+    else edge = obj->unk6E - obj->unk6C;
+    dx = obj->unk40->h.i - other->unk40->h.i;
+    x = other->unk6C + edge;
+    if ((u16)dx > other->unk6E + obj->unk6E) return;
+    dy = obj->y.h.i - other->y.h.i;
+    test = dy + (other->unk70 + (obj->unk72 - obj->unk70));
+    if (test > obj->unk72 + other->unk72) return;
+    if (dx < 0) {
+        width = x;
+        dx = -dx;
+        x = -x;
+        if ((u16)(width - dx) < 4) {
+            if (width != dx) {
+                obj->unk40->h.i = other->unk40->h.i + x;
+                obj->unk9D = 2;
+            }
+            return;
+        }
+    }
+    if (dy <= 0) {
+        if (!(obj->unk9C & 1)) {
+            obj->y.h.i = other->y.h.i - (other->unk70 + (obj->unk72 - obj->unk70));
+            obj->y.h.frac = 0;
+            obj->unk69 = 1;
+        }
+    } else if (obj->unk1C != 2 || *(u16 *)&obj->unk4 != 0x102) {
+        obj->y.h.i = other->y.h.i + (obj->unk70 + (other->unk72 - other->unk70));
+    }
+}
 
 s32 func_80056F94(u8 *, u8 *);
 
@@ -4170,9 +4245,59 @@ void func_8012BC30(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: Proximity check loads scratch coordinates early (59/133 words differ).
- * Volatile reads add a word (57/134 differ). */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_8012BE28);
+/* Land and wait within the camera limits before resuming the movement sequence. */
+void func_8012BE28(Obj *obj) {
+    /* Keep the horizontal offset in v1 through the depth calculation. */
+    register u16 x asm("v1");
+    u16 z, check;
+    Fix32 *depth;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk28 = D_80077214;
+        obj->unk69 = 0;
+        obj->unk6++;
+        x00_SelectFrame(obj, D_80138430[obj->unk3]);
+        break;
+    case 1:
+        func_80126558(obj);
+        func_800226B0(obj);
+        if (func_80126810(obj)) {
+            obj->unk20 = 0;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        func_80126558(obj);
+        /* Group the reads to preserve coordinate load order. */
+        do {
+            x = obj->unk40->h.i;
+        } while (0);
+        do {
+            x = x - D_1F80016A;
+            depth = obj->unk44;
+        } while (0);
+        z = depth->h.i - D_1F800172 + 45;
+        check = x + 96;
+        if (z > 90 || check > 192) {
+            obj->unk20 = 0;
+        } else if (obj->unk20++ >= 70) {
+            obj->unk20 = 10;
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        func_80126558(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk5 = 1;
+            obj->unk6 = 1;
+            obj->unk7 = 2;
+            obj->unk69 = 0;
+            obj->unk68 = 0;
+        }
+        break;
+    }
+}
 
 extern void (*D_8013843C[])(Obj *);
 

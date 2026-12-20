@@ -26,6 +26,10 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 | `func_80124338` | Resolve contact with the top or underside of a slope. |
 | `func_801245FC` | Handle sloped contact and copy the low byte of unk2C on landing for nonzero variants. |
 | `func_801248A0` | Separate the pair or activate the linked group on contact from above. |
+| `func_80123DC8` | Interpolate the slope height and land on it. |
+| `func_80123F00` | Interpolate the slope position at the contact height and push the object sideways. |
+| `func_801260C0` | Resolve subtype-two contact at the left edge, top or underside. |
+| `func_8012BE28` | Wait near the camera after landing and resume movement after a delay. |
 | `func_80124054` | Select the contact check by variant and notify the affected objects. |
 | `func_8012D220` | Initialize the sprite and dispatch motion, animation and removal. |
 | `func_80126928` | Probe along the current incline and return a distinct limit result for subtype nine. |
