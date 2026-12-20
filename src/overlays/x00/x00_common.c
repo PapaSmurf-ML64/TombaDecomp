@@ -2564,7 +2564,83 @@ void func_80102204(Obj *o) {
     o->unk6 = 2;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80102290);
+/* Approach the linked actor, align the pair on contact and wait for action input. */
+void func_80102290(Obj *o) {
+    s32 aligned;
+    /* Preserve the linked pointer and reuse the comparison register for the state and facing copy. */
+    register s32 value asm("v0");
+    register Obj *linked asm("v1");
+    Obj *other;
+
+    switch (o->unk6) {
+    case 1:
+        o->unk20++;
+        linked = D_8009C650;
+        if (linked->unk2 == 3 || linked->unk2 == 31)
+            linked->unk8C = 0;
+        func_800ED9E0(o);
+        aligned = 0;
+        if (o->y.h.i + D_8009C650->unk70 >= D_8009C650->y.h.i) {
+            D_8009C650->y.h.i = o->y.h.i + o->unkBA;
+            aligned = 1;
+        } else {
+            o->y.h.i += 8;
+        }
+        if (o->unk7C < 0) {
+            if (o->unk40->h.i <= D_8009C650->unk40->h.i) {
+                o->unk40->h.i = D_8009C650->unk40->h.i;
+                value = aligned;
+                if (value)
+                    func_800EDEBC(o, 35);
+            } else {
+                o->unk40->h.i -= 8;
+            }
+        } else {
+            if (o->unk40->h.i >= D_8009C650->unk40->h.i) {
+                o->unk40->h.i = D_8009C650->unk40->h.i;
+                value = aligned;
+                if (value)
+                    func_800EDEBC(o, 35);
+            } else {
+                o->unk40->h.i += 8;
+            }
+        }
+        if (D_8009C650->unk69 || o->unk69 || func_800431CC(o, 0, 1) || o->unk20 > 20) {
+            o->unk20 = 0;
+            func_800EDEBC(o, 35);
+            value = 3;
+            o->unkAC = value;
+            value = o->unk2E;
+            o->unk9C = 0;
+            o->unk7C = 0;
+            o->unk7E = 0;
+            other = D_8009C650;
+            other->unk2E = value & 1;
+            o->unk40->h.i = other->unk40->h.i;
+            other->y.h.i = o->y.h.i + o->unkBA;
+            func_800ED840(o, 0);
+            o->unk6 = 2;
+        }
+        break;
+    case 2:
+        if (D_8009C9D8[0] & 128)
+            o->unk2E = 1;
+        if (D_8009C9D8[0] & 32)
+            o->unk2E = 0;
+        other = D_8009C650;
+        o->unk40->h.i = other->unk40->h.i;
+        other->y.h.i = o->y.h.i + o->unkBA;
+        if (D_1F8001FC & D_1F8003C6) {
+            D_8009C618 = 0;
+            o->unk9C = 1;
+            o->unk69 = 0;
+            o->unkB2 = 0;
+            o->unk5 = 15;
+            o->unk6 = 0;
+        }
+        break;
+    }
+}
 
 /* Probably: attach this actor to D_8009C650 (spawns effect 2 at its position, copies y offset). */
 void func_8010254C(Obj *o) {

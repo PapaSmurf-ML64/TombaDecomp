@@ -189,6 +189,7 @@ From the source comments; not yet described in the sections above.
 | `func_80101D58` | Probably: stage-dependent hook (stage 1 / stage 10). |
 | `func_80101DAC` | Probably: set animation 0xD, spawn effect 2 at the object; current object (if type 2) to sub-state 2. |
 | `func_80102204` | Probably: put the current object D_8009C650 on top of this one (copy facing and x, y + 0xBA). |
+| `func_80102290` | Approach and align with the linked actor, then wait for action input. |
 | `func_80102AC4` | Probably: stop/reset motion, set 0x8C from the index table and copy it to the current object. |
 | `func_8010300C` | Probably: attach to the current object D_8009C650: copy its x, sit 0x70 above it, copy 0x8C. Proposed name: `common_AttachAboveCurrentObj`. |
 | `func_80103390` | Probably: like func_80102204 with effect 2 spawned; carried object sits 0x70 above. |
