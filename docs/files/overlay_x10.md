@@ -283,6 +283,8 @@ Sharing the animation tail after a separate subtype read keeps the dialogue
 8 and 9 calls distinct. Binding the pointer and constants to their argument
 registers and isolating their assignments in single-pass loops left the same
 three differences.
+Sharing a position pointer across both calls and copying through it in
+dialogue 9 also leave the argument order unchanged.
 
 `func_8011A538` differs in 7 of 70 words with the object in a3 and the
 state in a0. GCC reverses the camera registers and increments the state
