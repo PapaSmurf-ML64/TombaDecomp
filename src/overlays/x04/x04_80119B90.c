@@ -379,21 +379,6 @@ s32 func_8011A568(Obj *obj) {
 
 extern u8 D_800A38BD;
 
-static inline void moveOut(Obj *obj, s32 step, s32 distance) {
-    obj->unk44->h.i += step;
-    if (++obj->unk38 >= distance) {
-        obj->unk20 = 60 - distance;
-        obj->unk5++;
-    }
-}
-
-static inline void moveBack(Obj *obj, s32 step) {
-    obj->unk44->h.i += step;
-    if (--obj->unk38 <= 0) {
-        obj->unk5++;
-    }
-}
-
 /* Move along the second axis, wait and return when the subtype trigger is active. */
 void func_8011A788(Obj *obj) {
     switch (obj->unk5) {
@@ -411,22 +396,46 @@ void func_8011A788(Obj *obj) {
     case 1:
         switch (obj->unkC) {
         case 0:
-            moveOut(obj, -1, 30);
+            obj->unk44->h.i--;
+            if (++obj->unk38 >= 30) {
+                obj->unk20 = 30;
+                obj->unk5++;
+            }
             break;
         case 1:
-            moveOut(obj, -1, 20);
+            obj->unk44->h.i--;
+            if (++obj->unk38 >= 20) {
+                obj->unk20 = 40;
+                obj->unk5++;
+            }
             break;
         case 2:
-            moveOut(obj, -1, 10);
+            obj->unk44->h.i--;
+            if (++obj->unk38 >= 10) {
+                obj->unk20 = 50;
+                obj->unk5++;
+            }
             break;
         case 6:
-            moveOut(obj, 1, 10);
+            obj->unk44->h.i++;
+            if (++obj->unk38 >= 10) {
+                obj->unk20 = 50;
+                obj->unk5++;
+            }
             break;
         case 5:
-            moveOut(obj, 1, 20);
+            obj->unk44->h.i++;
+            if (++obj->unk38 >= 20) {
+                obj->unk20 = 40;
+                obj->unk5++;
+            }
             break;
         case 4:
-            moveOut(obj, 1, 30);
+            obj->unk44->h.i++;
+            if (++obj->unk38 >= 30) {
+                obj->unk20 = 30;
+                obj->unk5++;
+            }
             break;
         case 3:
         case 7:
@@ -441,18 +450,30 @@ void func_8011A788(Obj *obj) {
     case 3:
         switch (obj->unkC) {
         case 2:
-            moveBack(obj, 1);
+            obj->unk44->h.i++;
+            if (--obj->unk38 <= 0) {
+                obj->unk5++;
+            }
             break;
         case 1:
-            moveBack(obj, 1);
+            obj->unk44->h.i++;
+            if (--obj->unk38 <= 0) {
+                obj->unk5++;
+            }
             break;
         case 0:
-            moveBack(obj, 1);
+            obj->unk44->h.i++;
+            if (--obj->unk38 <= 0) {
+                obj->unk5++;
+            }
             break;
         case 4:
         case 5:
         case 6:
-            moveBack(obj, -1);
+            obj->unk44->h.i--;
+            if (--obj->unk38 <= 0) {
+                obj->unk5++;
+            }
             break;
         case 3:
         case 7:
@@ -477,39 +498,6 @@ void func_8011A788(Obj *obj) {
 }
 
 extern u8 D_8009C136;
-
-/* Move the partner in the opposite direction and follow the parent's phase. */
-static inline void slidePartner(Obj *obj) {
-    switch (obj->unk6) {
-    case 0:
-        obj->unk6 = obj->unk90->unk6;
-        obj->unk30 = 0;
-        if (obj->unk6 == 3) {
-            obj->unk30 = 0;
-            obj->unk40->h.i += 32;
-        }
-        break;
-    case 1:
-        obj->unk40->w += 0x18000;
-        obj->unk30 += 0x18000;
-        if ((obj->unk30 >> 16) >= 32) {
-            obj->unk6++;
-        }
-        break;
-    case 2:
-        break;
-    case 3:
-        obj->unk40->w -= 0x18000;
-        obj->unk30 -= 0x18000;
-        if ((obj->unk30 >> 16) <= -32) {
-            obj->unk6++;
-        }
-        break;
-    case 4:
-        obj->unk6 = obj->unk90->unk6;
-        break;
-    }
-}
 
 /* Update paired objects, play contact sounds and hold control during timed events. */
 void func_8011AB14(Obj *obj) {
@@ -672,7 +660,35 @@ void func_8011AB14(Obj *obj) {
         case 9:
         case 11:
         case 13:
-            slidePartner(obj);
+            switch (obj->unk6) {
+            case 0:
+                obj->unk6 = obj->unk90->unk6;
+                obj->unk30 = 0;
+                if (obj->unk6 == 3) {
+                    obj->unk30 = 0;
+                    obj->unk40->h.i += 32;
+                }
+                break;
+            case 1:
+                obj->unk40->w += 0x18000;
+                obj->unk30 += 0x18000;
+                if ((obj->unk30 >> 16) >= 32) {
+                    obj->unk6++;
+                }
+                break;
+            case 2:
+                break;
+            case 3:
+                obj->unk40->w -= 0x18000;
+                obj->unk30 -= 0x18000;
+                if ((obj->unk30 >> 16) <= -32) {
+                    obj->unk6++;
+                }
+                break;
+            case 4:
+                obj->unk6 = obj->unk90->unk6;
+                break;
+            }
             break;
         case 22:
         case 23:
@@ -1238,17 +1254,6 @@ typedef struct {
 extern u8 D_8009C434, D_8012FF84[];
 extern s16 D_8012FFC4[];
 
-/* Check the transition rectangle when player contact is enabled. */
-static inline s32 x04PlayerNearTransition(Obj *obj) {
-    if (!D_8009BCA2) {
-        return 0;
-    }
-    if ((u16)(obj->unk40->h.i - D_1F800176) > 300) {
-        return 0;
-    }
-    return (u16)(D_1F800186 - (obj->y.h.i + 16)) <= 200;
-}
-
 /* Run the transition on the parent and rotate its two children in opposite directions. */
 void func_8011C210(Obj *obj) {
     X04ImageRect rect;
@@ -1345,11 +1350,21 @@ void func_8011C210(Obj *obj) {
         } else {
             func_80022E44(obj);
             switch (obj->unk5) {
-            case 0:
-                if (x04PlayerNearTransition(obj)) {
+            case 0: {
+                s32 near;
+
+                if (!D_8009BCA2) {
+                    near = 0;
+                } else if ((u16)(obj->unk40->h.i - D_1F800176) > 300) {
+                    near = 0;
+                } else {
+                    near = (u16)(D_1F800186 - (obj->y.h.i + 16)) <= 200;
+                }
+                if (near) {
                     obj->unk5++;
                 }
                 break;
+            }
             case 1:
                 func_8011BDD0(obj);
                 break;
@@ -1568,24 +1583,16 @@ void func_8011CC08(Obj *obj) {
     }
 }
 
-/* Run the two timed animation phases and restore the initial rotation. */
-static inline void runTimedAnimation(Obj *obj, s32 mode) {
+/* Hold the event flag during animation 0x41. */
+void func_8011CCE8(Obj *obj) {
     switch (obj->unk6) {
     case 0:
-        if (mode == 2) {
-            D_8009BCA7 = 1;
-        }
+        D_8009BCA7 = 1;
         obj->unkB2 = 0;
         obj->unkA2 = 1;
-        if (mode == 2) {
-            func_800EDEBC(obj, 0x41);
-            func_80020058(0x25, 40);
-            obj->unkAB = 2;
-        } else {
-            func_800EDEBC(obj, 0x42);
-            func_8001FFE8(0x20);
-            obj->unkAB = 1;
-        }
+        func_800EDEBC(obj, 0x41);
+        func_80020058(0x25, 40);
+        obj->unkAB = 2;
         obj->unk20 = 120;
         obj->unk6++;
         break;
@@ -1600,16 +1607,11 @@ static inline void runTimedAnimation(Obj *obj, s32 mode) {
         func_800EDD9C(obj);
         func_80022A50(obj);
         if (--obj->unk20 <= 0) {
-            if (mode == 2) {
-                D_8009BCA0.unk7 = 0;
-                obj->unk8C = D_80114638[obj->unkB0];
-            }
+            D_8009BCA0.unk7 = 0;
+            obj->unk8C = D_80114638[obj->unkB0];
             obj->unkB2 = 0;
             obj->unkAC = 0;
             obj->unkAB = 0;
-            if (mode == 1) {
-                obj->unk8C = D_80114638[obj->unkB0];
-            }
             obj->unk4 = 1;
             obj->unk5 = 0x20;
             obj->unk6 = 0;
@@ -1618,14 +1620,39 @@ static inline void runTimedAnimation(Obj *obj, s32 mode) {
     }
 }
 
-/* Hold the event flag during animation 0x41. */
-void func_8011CCE8(Obj *obj) {
-    runTimedAnimation(obj, 2);
-}
-
 /* Run animation 0x42 without changing the event flag. */
 void func_8011CE24(Obj *obj) {
-    runTimedAnimation(obj, 1);
+    switch (obj->unk6) {
+    case 0:
+        obj->unkB2 = 0;
+        obj->unkA2 = 1;
+        func_800EDEBC(obj, 0x42);
+        func_8001FFE8(0x20);
+        obj->unkAB = 1;
+        obj->unk20 = 120;
+        obj->unk6++;
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (--obj->unk20 <= 0) {
+            obj->unk20 = 60;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        func_800EDD9C(obj);
+        func_80022A50(obj);
+        if (--obj->unk20 <= 0) {
+            obj->unkB2 = 0;
+            obj->unkAC = 0;
+            obj->unkAB = 0;
+            obj->unk8C = D_80114638[obj->unkB0];
+            obj->unk4 = 1;
+            obj->unk5 = 0x20;
+            obj->unk6 = 0;
+        }
+        break;
+    }
 }
 
 /* Shake the object as it falls, retry if the high nibble is 4, then restore its state. */
@@ -1703,15 +1730,6 @@ void func_8011CF50(Obj *obj) {
 extern u32 *D_8013A44C;
 s16 func_80044620(u8 *, s16, s16);
 
-static inline void spinAndMove(Obj *obj) {
-    if (obj->unk2E & 1) {
-        obj->unk8C = (u8)(obj->unk8C - 20);
-    } else {
-        obj->unk8C = (u8)(obj->unk8C + 20);
-    }
-    obj->y.w += obj->unk7E * 256;
-}
-
 /* Spin and accelerate a dropped object until ground contact. */
 void func_8011D1A4(Obj *obj) {
     switch (obj->unk5) {
@@ -1727,14 +1745,24 @@ void func_8011D1A4(Obj *obj) {
         obj->unk5++;
         /* fall through */
     case 1:
-        spinAndMove(obj);
+        if (obj->unk2E & 1) {
+            obj->unk8C = (u8)(obj->unk8C - 20);
+        } else {
+            obj->unk8C = (u8)(obj->unk8C + 20);
+        }
+        obj->y.w += obj->unk7E * 256;
         obj->unk7E += 80;
         if (obj->unk7E > 0) {
             obj->unk5++;
         }
         break;
     case 2:
-        spinAndMove(obj);
+        if (obj->unk2E & 1) {
+            obj->unk8C = (u8)(obj->unk8C - 20);
+        } else {
+            obj->unk8C = (u8)(obj->unk8C + 20);
+        }
+        obj->y.w += obj->unk7E * 256;
         obj->unk7E += 32;
         if (func_80044620((u8 *)obj, obj->unk40->h.i, obj->y.h.i)) {
             obj->unk4 = 2;
