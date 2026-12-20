@@ -14,21 +14,6 @@ typedef struct {
     s16 index;
 } X10Anim;
 
-static inline void playAnim(Obj *obj, s32 index) {
-    s16 left = D_8012E6F4[index][0];
-    s16 width = D_8012E6F4[index][1];
-    s16 top = D_8012E6F4[index][2];
-    s16 height = D_8012E6F4[index][3];
-
-    ((X10Anim *)obj)->index = index;
-    obj->unk6C = left;
-    obj->unk6E = width;
-    obj->unk70 = top;
-    obj->unk72 = height;
-    obj->unk24 = D_80131694[index];
-    func_800229FC(obj);
-}
-
 /* The event object uses a pointer at 0xA8 for its animation table. */
 typedef struct {
     u8 pad[0xA8];
@@ -36,17 +21,6 @@ typedef struct {
 } X10Event;
 
 void func_801264F8(Obj *, s32);
-
-static inline void awaitDialogue(Obj *obj) {
-    Obj *dialogue;
-
-    func_80022A50(obj);
-    dialogue = obj->unk90;
-    if (dialogue->unk4 == 2) {
-        dialogue->unk4 = 3;
-        obj->unk6++;
-    }
-}
 
 /* Run the two jumps, update the player position and start dialogues 19 through 21. */
 void func_8012668C(Obj *obj) {
@@ -258,7 +232,16 @@ void func_8012668C(Obj *obj) {
     case 12:
     case 14:
     case 18:
-        awaitDialogue(obj);
+        {
+            Obj *dialogue;
+
+            func_80022A50(obj);
+            dialogue = obj->unk90;
+            if (dialogue->unk4 == 2) {
+                dialogue->unk4 = 3;
+                obj->unk6++;
+            }
+        }
         break;
     case 13:
         obj->unk90 = func_800307AC(2, 20, &obj->x);
@@ -298,17 +281,6 @@ void func_8012668C(Obj *obj) {
     }
 }
 
-static inline void startDialogue(Obj *obj, s32 id) {
-    func_80022474(obj);
-    D_800A539C = 5;
-    D_800A539D = 0;
-    D_800A539E = 0;
-    D_800A53C6 = 1 - obj->unk2E;
-    obj->unk90 = func_800307AC(2, id, &obj->x);
-    obj->unk24 = ((X10Event *)obj)->animations[5];
-    func_800229FC(obj);
-}
-
 /* Handle contact and dialogue triggers, then release the player when the dialogue ends. */
 void func_80126E98(Obj *obj) {
     u8 *trigger;
@@ -344,7 +316,14 @@ void func_80126E98(Obj *obj) {
                     obj->unk6++;
                     D_8009BCA7 = 1;
                     D_8009BCAA = 1;
-                    startDialogue(obj, 22);
+                    func_80022474(obj);
+                    D_800A539C = 5;
+                    D_800A539D = 0;
+                    D_800A539E = 0;
+                    D_800A53C6 = 1 - obj->unk2E;
+                    obj->unk90 = func_800307AC(2, 22, &obj->x);
+                    obj->unk24 = ((X10Event *)obj)->animations[5];
+                    func_800229FC(obj);
                 } else if (D_8009BCA9 == 139) {
                     *trigger = 0;
                     func_80029944(139, 1);
@@ -393,7 +372,14 @@ void func_80127128(Obj *obj) {
             obj->unk6++;
             D_8009BCA7 = 1;
             D_8009BCAA = 1;
-            startDialogue(obj, 24);
+            func_80022474(obj);
+            D_800A539C = 5;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            D_800A53C6 = 1 - obj->unk2E;
+            obj->unk90 = func_800307AC(2, 24, &obj->x);
+            obj->unk24 = ((X10Event *)obj)->animations[5];
+            func_800229FC(obj);
             D_8009C3E0 = 3;
         } else {
             trigger = &D_8009BCA8;
@@ -402,7 +388,14 @@ void func_80127128(Obj *obj) {
                 obj->unk6++;
                 D_8009BCA7 = 1;
                 D_8009BCAA = 1;
-                startDialogue(obj, 22);
+                func_80022474(obj);
+                D_800A539C = 5;
+                D_800A539D = 0;
+                D_800A539E = 0;
+                D_800A53C6 = 1 - obj->unk2E;
+                obj->unk90 = func_800307AC(2, 22, &obj->x);
+                obj->unk24 = ((X10Event *)obj)->animations[5];
+                func_800229FC(obj);
             }
         }
         break;
@@ -421,7 +414,14 @@ void func_80127128(Obj *obj) {
         break;
     case 3:
         obj->unk6++;
-        startDialogue(obj, 23);
+        func_80022474(obj);
+        D_800A539C = 5;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        D_800A53C6 = 1 - obj->unk2E;
+        obj->unk90 = func_800307AC(2, 23, &obj->x);
+        obj->unk24 = ((X10Event *)obj)->animations[5];
+        func_800229FC(obj);
         break;
     case 4:
         func_80022A50(obj);
@@ -490,7 +490,16 @@ void func_8012741C(Obj *obj) {
         break;
     case 4:
         func_801264F8(obj, 1);
-        awaitDialogue(obj);
+        {
+            Obj *dialogue;
+
+            func_80022A50(obj);
+            dialogue = obj->unk90;
+            if (dialogue->unk4 == 2) {
+                dialogue->unk4 = 3;
+                obj->unk6++;
+            }
+        }
         break;
     case 5:
         func_801264F8(obj, 1);
@@ -505,7 +514,16 @@ void func_8012741C(Obj *obj) {
         break;
     case 6:
         func_801264F8(obj, 4);
-        awaitDialogue(obj);
+        {
+            Obj *dialogue;
+
+            func_80022A50(obj);
+            dialogue = obj->unk90;
+            if (dialogue->unk4 == 2) {
+                dialogue->unk4 = 3;
+                obj->unk6++;
+            }
+        }
         break;
     case 7:
         func_801264F8(obj, 2);
@@ -514,7 +532,16 @@ void func_8012741C(Obj *obj) {
         break;
     case 8:
         func_801264F8(obj, 2);
-        awaitDialogue(obj);
+        {
+            Obj *dialogue;
+
+            func_80022A50(obj);
+            dialogue = obj->unk90;
+            if (dialogue->unk4 == 2) {
+                dialogue->unk4 = 3;
+                obj->unk6++;
+            }
+        }
         break;
     case 9:
         func_801264F8(obj, 3);
@@ -523,7 +550,16 @@ void func_8012741C(Obj *obj) {
         break;
     case 10:
         func_801264F8(obj, 3);
-        awaitDialogue(obj);
+        {
+            Obj *dialogue;
+
+            func_80022A50(obj);
+            dialogue = obj->unk90;
+            if (dialogue->unk4 == 2) {
+                dialogue->unk4 = 3;
+                obj->unk6++;
+            }
+        }
         break;
     case 11:
         func_801264F8(obj, 2);
@@ -532,7 +568,16 @@ void func_8012741C(Obj *obj) {
         break;
     case 12:
         func_801264F8(obj, 2);
-        awaitDialogue(obj);
+        {
+            Obj *dialogue;
+
+            func_80022A50(obj);
+            dialogue = obj->unk90;
+            if (dialogue->unk4 == 2) {
+                dialogue->unk4 = 3;
+                obj->unk6++;
+            }
+        }
         break;
     case 13:
         func_801264F8(obj, 3);
@@ -632,42 +677,9 @@ void func_8012787C(Obj *obj) {
     }
 }
 
-static inline s32 landed(Obj *obj) {
-    if (obj->unk69 == 1) {
-        obj->unk69 = 0;
-        return 1;
-    }
-    if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 26)) {
-        obj->unk69 = 0;
-        return 1;
-    }
-    return 0;
-}
-
-static inline void moveToTarget(Obj *obj) {
-    obj->unk40->w += obj->unk80 << 8;
-    obj->y.w += obj->unk82 << 8;
-    obj->unk44->w += obj->unk7C << 8;
-}
-
-static inline void restoreAnim(Obj *obj, s16 index) {
-    u8 *bounds = D_8012E6F4[index];
-
-    obj->unk6C = *bounds++;
-    obj->unk6E = *bounds++;
-    obj->unk70 = *bounds++;
-    obj->unk72 = *bounds;
-    ((X10Anim *)obj)->index = index;
-    obj->unk24 = D_80131694[index];
-    func_800229FC(obj);
-}
-
-static inline void playSelectedAnim(Obj *obj) {
-    restoreAnim(obj, ((X10Anim *)obj)->index);
-}
-
 /* Jump toward the target, then bounce in place with periodic sounds. */
 void func_80127A84(Obj *obj) {
+    s32 onGround;
     switch (obj->unk6) {
     case 0:
         func_80022474(obj);
@@ -679,14 +691,58 @@ void func_80127A84(Obj *obj) {
         *(s16 *)((u8 *)obj + 0x7E) = -1536;
         if (obj->unk44->h.i == *(s16 *)0x1F800172) {
             if (D_1F800198 & 1) {
-                playAnim(obj, 11);
+                s16 left = D_8012E6F4[11][0];
+                s16 width = D_8012E6F4[11][1];
+                s16 top = D_8012E6F4[11][2];
+                s16 height = D_8012E6F4[11][3];
+
+                ((X10Anim *)obj)->index = 11;
+                obj->unk6C = left;
+                obj->unk6E = width;
+                obj->unk70 = top;
+                obj->unk72 = height;
+                obj->unk24 = D_80131694[11];
+                func_800229FC(obj);
             } else {
-                playAnim(obj, 17);
+                s16 left = D_8012E6F4[17][0];
+                s16 width = D_8012E6F4[17][1];
+                s16 top = D_8012E6F4[17][2];
+                s16 height = D_8012E6F4[17][3];
+
+                ((X10Anim *)obj)->index = 17;
+                obj->unk6C = left;
+                obj->unk6E = width;
+                obj->unk70 = top;
+                obj->unk72 = height;
+                obj->unk24 = D_80131694[17];
+                func_800229FC(obj);
             }
         } else if (obj->unk44->h.i > *(s16 *)0x1F800172) {
-            playAnim(obj, 13);
+            s16 left = D_8012E6F4[13][0];
+            s16 width = D_8012E6F4[13][1];
+            s16 top = D_8012E6F4[13][2];
+            s16 height = D_8012E6F4[13][3];
+
+            ((X10Anim *)obj)->index = 13;
+            obj->unk6C = left;
+            obj->unk6E = width;
+            obj->unk70 = top;
+            obj->unk72 = height;
+            obj->unk24 = D_80131694[13];
+            func_800229FC(obj);
         } else {
-            playAnim(obj, 9);
+            s16 left = D_8012E6F4[9][0];
+            s16 width = D_8012E6F4[9][1];
+            s16 top = D_8012E6F4[9][2];
+            s16 height = D_8012E6F4[9][3];
+
+            ((X10Anim *)obj)->index = 9;
+            obj->unk6C = left;
+            obj->unk6E = width;
+            obj->unk70 = top;
+            obj->unk72 = height;
+            obj->unk24 = D_80131694[9];
+            func_800229FC(obj);
         }
         /* fall through */
     case 1:
@@ -700,7 +756,9 @@ void func_80127A84(Obj *obj) {
         break;
     case 2:
         func_80022A50(obj);
-        moveToTarget(obj);
+        obj->unk40->w += obj->unk80 << 8;
+        obj->y.w += obj->unk82 << 8;
+        obj->unk44->w += obj->unk7C << 8;
         obj->unk7E += 32;
         obj->y.w += obj->unk7E << 8;
         if (obj->unk7E > 0) {
@@ -709,14 +767,27 @@ void func_80127A84(Obj *obj) {
         obj->unk20--;
         break;
     case 3:
-        moveToTarget(obj);
+        obj->unk40->w += obj->unk80 << 8;
+        obj->y.w += obj->unk82 << 8;
+        obj->unk44->w += obj->unk7C << 8;
         if (obj->unk7E < 1536) {
             obj->unk7E += 32;
             obj->y.w += obj->unk7E << 8;
         }
         if (obj->unk20 <= 0) {
             obj->y.w += obj->unk7E << 8;
-            if (landed(obj)) {
+            {
+                if (obj->unk69 == 1) {
+                    obj->unk69 = 0;
+                    onGround = 1;
+                } else if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 26)) {
+                    obj->unk69 = 0;
+                    onGround = 1;
+                } else {
+                    onGround = 0;
+                }
+            }
+            if (onGround) {
                 obj->unk6++;
             }
         } else {
@@ -742,7 +813,18 @@ void func_80127A84(Obj *obj) {
             ((X10Anim *)obj)->index = 21;
             break;
         }
-        playSelectedAnim(obj);
+        {
+            s16 animation = ((X10Anim *)obj)->index;
+            u8 *bounds = D_8012E6F4[animation];
+
+            obj->unk6C = *bounds++;
+            obj->unk6E = *bounds++;
+            obj->unk70 = *bounds++;
+            obj->unk72 = *bounds;
+            ((X10Anim *)obj)->index = animation;
+            obj->unk24 = D_80131694[animation];
+            func_800229FC(obj);
+        }
         break;
     case 5:
         func_80022A50(obj);
@@ -755,7 +837,7 @@ void func_80127A84(Obj *obj) {
             } while (0);
             obj->unk82 = -1024;
             if (((X10Anim *)obj)->index == 38) {
-                /* playAnim reuses the comparison value instead of reloading 38 in v0. */
+                /* GCC otherwise reuses the comparison value instead of reloading 38 in v0. */
                 register s16 index __asm__("$2") = 38;
                 s16 left = D_8012E6F4[38][0];
                 s16 width = D_8012E6F4[38][1];
@@ -791,62 +873,75 @@ void func_80127A84(Obj *obj) {
     }
 }
 
-static inline void setRiseAnimation(Obj *obj) {
-    if (obj->unkB4) {
-        playAnim(obj, 29);
-    } else {
-        playAnim(obj, 19);
-    }
-}
-
-static inline void riseStep(Obj *obj, s32 advance) {
-    obj->y.h.i -= 2;
-    if (--obj->unk20 == 0) {
-        obj->unk0 = 1;
-        obj->y.h.i += 8;
-        if (obj->unk69 == 1 || func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 26)) {
-            obj->unk69 = 0;
-        }
-        if (advance) {
-            obj->unk5++;
-            obj->unk6 = 0;
-        } else {
-            obj->unk6++;
-        }
-    }
-}
-
-static inline s32 inRiseRange(Obj *obj, s32 radius, s32 height) {
-    u16 offset;
-
-    offset = D_1F800172 - obj->unk44->h.i + 45;
-    if (offset > 90) {
-        return 0;
-    }
-    offset = D_1F80016A - obj->unk40->h.i + radius;
-    if (offset > radius * 2) {
-        return 0;
-    }
-    return (u16)(D_1F80016E - obj->y.h.i + height) <= height * 2;
-}
-
 /* Raise the sprite and check for a nearby target every fourth tick. */
 void func_80128098(Obj *obj) {
+    s32 inRange;
     switch (obj->unk6) {
     case 0:
         func_80022474(obj);
         obj->unk20 = 8;
         obj->unk6++;
-        setRiseAnimation(obj);
+        if (obj->unkB4) {
+            s16 left = D_8012E6F4[29][0];
+            s16 width = D_8012E6F4[29][1];
+            s16 top = D_8012E6F4[29][2];
+            s16 height = D_8012E6F4[29][3];
+
+            ((X10Anim *)obj)->index = 29;
+            obj->unk6C = left;
+            obj->unk6E = width;
+            obj->unk70 = top;
+            obj->unk72 = height;
+            obj->unk24 = D_80131694[29];
+            func_800229FC(obj);
+        } else {
+            s16 left = D_8012E6F4[19][0];
+            s16 width = D_8012E6F4[19][1];
+            s16 top = D_8012E6F4[19][2];
+            s16 height = D_8012E6F4[19][3];
+
+            ((X10Anim *)obj)->index = 19;
+            obj->unk6C = left;
+            obj->unk6E = width;
+            obj->unk70 = top;
+            obj->unk72 = height;
+            obj->unk24 = D_80131694[19];
+            func_800229FC(obj);
+        }
         break;
     case 1:
-        riseStep(obj, 0);
+        obj->y.h.i -= 2;
+        if (--obj->unk20 == 0) {
+            obj->unk0 = 1;
+            obj->y.h.i += 8;
+            if (obj->unk69 == 1 || func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 26)) {
+                obj->unk69 = 0;
+            }
+            obj->unk6++;
+        }
         break;
     case 2:
         func_80022A50(obj);
         if (!((D_1F8001F8 + D_1F800198) & 3)) {
             func_80022474(obj);
-            if (inRiseRange(obj, 96, 96)) {
+            {
+                u16 offset;
+                s32 width = 192;
+
+                offset = D_1F800172 - obj->unk44->h.i + 45;
+                if (offset > 90) {
+                    inRange = 0;
+                } else {
+                    offset = D_1F80016A - obj->unk40->h.i + 96;
+                    if (offset > width) {
+                        inRange = 0;
+                    } else {
+                        offset = D_1F80016E - obj->y.h.i + 96;
+                        inRange = offset <= width;
+                    }
+                }
+            }
+            if (inRange) {
                 obj->unk5++;
                 obj->unk6 = 0;
             }
@@ -855,7 +950,33 @@ void func_80128098(Obj *obj) {
     case 3:
         func_80022474(obj);
         obj->unk6 = 2;
-        setRiseAnimation(obj);
+        if (obj->unkB4) {
+            s16 left = D_8012E6F4[29][0];
+            s16 width = D_8012E6F4[29][1];
+            s16 top = D_8012E6F4[29][2];
+            s16 height = D_8012E6F4[29][3];
+
+            ((X10Anim *)obj)->index = 29;
+            obj->unk6C = left;
+            obj->unk6E = width;
+            obj->unk70 = top;
+            obj->unk72 = height;
+            obj->unk24 = D_80131694[29];
+            func_800229FC(obj);
+        } else {
+            s16 left = D_8012E6F4[19][0];
+            s16 width = D_8012E6F4[19][1];
+            s16 top = D_8012E6F4[19][2];
+            s16 height = D_8012E6F4[19][3];
+
+            ((X10Anim *)obj)->index = 19;
+            obj->unk6C = left;
+            obj->unk6E = width;
+            obj->unk70 = top;
+            obj->unk72 = height;
+            obj->unk24 = D_80131694[19];
+            func_800229FC(obj);
+        }
         break;
     }
 }
@@ -867,45 +988,54 @@ void func_80128368(Obj *obj) {
         func_80022474(obj);
         obj->unk20 = 8;
         obj->unk6++;
-        setRiseAnimation(obj);
+        if (obj->unkB4) {
+            s16 left = D_8012E6F4[29][0];
+            s16 width = D_8012E6F4[29][1];
+            s16 top = D_8012E6F4[29][2];
+            s16 height = D_8012E6F4[29][3];
+
+            ((X10Anim *)obj)->index = 29;
+            obj->unk6C = left;
+            obj->unk6E = width;
+            obj->unk70 = top;
+            obj->unk72 = height;
+            obj->unk24 = D_80131694[29];
+            func_800229FC(obj);
+        } else {
+            s16 left = D_8012E6F4[19][0];
+            s16 width = D_8012E6F4[19][1];
+            s16 top = D_8012E6F4[19][2];
+            s16 height = D_8012E6F4[19][3];
+
+            ((X10Anim *)obj)->index = 19;
+            obj->unk6C = left;
+            obj->unk6E = width;
+            obj->unk70 = top;
+            obj->unk72 = height;
+            obj->unk24 = D_80131694[19];
+            func_800229FC(obj);
+        }
         break;
     case 1:
-        riseStep(obj, 1);
+        obj->y.h.i -= 2;
+        if (--obj->unk20 == 0) {
+            obj->unk0 = 1;
+            obj->y.h.i += 8;
+            if (obj->unk69 == 1 || func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 26)) {
+                obj->unk69 = 0;
+            }
+            obj->unk5++;
+            obj->unk6 = 0;
+        }
         break;
     }
 }
 
 extern u8 D_8012E794[], D_8012E7A4[];
 
-static inline void stepSideways(Obj *obj, s32 left) {
-    if (left) {
-        obj->unk40->w -= 32768;
-    } else {
-        obj->unk40->w += 32768;
-        if (obj->unk40->h.i > 2920) {
-            obj->unk40->h.i = 2920;
-        }
-    }
-}
-
-static inline s32 blocked(Obj *obj, s16 direction) {
-    s16 distance = 16;
-
-    if (direction & 1) {
-        distance = -16;
-    }
-    return func_80043AB0((u8 *)obj, obj->unk40->h.i + distance, obj->y.h.i, direction) != 0;
-}
-
-static inline s32 facingBlocked(Obj *obj) {
-    if ((obj->unk9D & 2) && obj->unk2E == (obj->unk9D & 1)) {
-        return 1;
-    }
-    return blocked(obj, obj->unk2E);
-}
-
 /* Alternate pauses and sideways steps until a nearby target starts the next phase. */
 void func_801284E4(Obj *obj) {
+    s32 inRange;
     switch (obj->unk6) {
     case 0:
         obj->unkA7 = 0;
@@ -917,9 +1047,31 @@ void func_801284E4(Obj *obj) {
         obj->unk7A = obj->unk2E;
         obj->unk20 = D_8012E794[func_80022570() & 7];
         if (obj->unkB4) {
-            playAnim(obj, 1);
+            s16 left = D_8012E6F4[1][0];
+            s16 width = D_8012E6F4[1][1];
+            s16 top = D_8012E6F4[1][2];
+            s16 height = D_8012E6F4[1][3];
+
+            ((X10Anim *)obj)->index = 1;
+            obj->unk6C = left;
+            obj->unk6E = width;
+            obj->unk70 = top;
+            obj->unk72 = height;
+            obj->unk24 = D_80131694[1];
+            func_800229FC(obj);
         } else {
-            playAnim(obj, 22);
+            s16 left = D_8012E6F4[22][0];
+            s16 width = D_8012E6F4[22][1];
+            s16 top = D_8012E6F4[22][2];
+            s16 height = D_8012E6F4[22][3];
+
+            ((X10Anim *)obj)->index = 22;
+            obj->unk6C = left;
+            obj->unk6E = width;
+            obj->unk70 = top;
+            obj->unk72 = height;
+            obj->unk24 = D_80131694[22];
+            func_800229FC(obj);
         }
         break;
     case 2:
@@ -928,17 +1080,61 @@ void func_801284E4(Obj *obj) {
             obj->unk20 = 120;
             if (func_80022570() & 1) {
                 if (obj->unkB4) {
-                    playAnim(obj, 1);
+                    s16 left = D_8012E6F4[1][0];
+                    s16 width = D_8012E6F4[1][1];
+                    s16 top = D_8012E6F4[1][2];
+                    s16 height = D_8012E6F4[1][3];
+
+                    ((X10Anim *)obj)->index = 1;
+                    obj->unk6C = left;
+                    obj->unk6E = width;
+                    obj->unk70 = top;
+                    obj->unk72 = height;
+                    obj->unk24 = D_80131694[1];
+                    func_800229FC(obj);
                 } else {
-                    playAnim(obj, 0);
+                    s16 left = D_8012E6F4[0][0];
+                    s16 width = D_8012E6F4[0][1];
+                    s16 top = D_8012E6F4[0][2];
+                    s16 height = D_8012E6F4[0][3];
+
+                    ((X10Anim *)obj)->index = 0;
+                    obj->unk6C = left;
+                    obj->unk6E = width;
+                    obj->unk70 = top;
+                    obj->unk72 = height;
+                    obj->unk24 = D_80131694[0];
+                    func_800229FC(obj);
                 }
                 obj->unk6 = 3;
             } else {
                 obj->unk7A = 1 - obj->unk2E;
                 if (obj->unkB4) {
-                    playAnim(obj, 37);
+                    s16 left = D_8012E6F4[37][0];
+                    s16 width = D_8012E6F4[37][1];
+                    s16 top = D_8012E6F4[37][2];
+                    s16 height = D_8012E6F4[37][3];
+
+                    ((X10Anim *)obj)->index = 37;
+                    obj->unk6C = left;
+                    obj->unk6E = width;
+                    obj->unk70 = top;
+                    obj->unk72 = height;
+                    obj->unk24 = D_80131694[37];
+                    func_800229FC(obj);
                 } else {
-                    playAnim(obj, 36);
+                    s16 left = D_8012E6F4[36][0];
+                    s16 width = D_8012E6F4[36][1];
+                    s16 top = D_8012E6F4[36][2];
+                    s16 height = D_8012E6F4[36][3];
+
+                    ((X10Anim *)obj)->index = 36;
+                    obj->unk6C = left;
+                    obj->unk6E = width;
+                    obj->unk70 = top;
+                    obj->unk72 = height;
+                    obj->unk24 = D_80131694[36];
+                    func_800229FC(obj);
                 }
                 obj->unk6 = 4;
             }
@@ -947,27 +1143,95 @@ void func_801284E4(Obj *obj) {
     case 3:
         func_80022474(obj);
         func_80022A50(obj);
-        stepSideways(obj, obj->unk2E);
-        if (--obj->unk20 == -1 || facingBlocked(obj)) {
+        if (obj->unk2E) {
+            obj->unk40->w -= 32768;
+        } else {
+            obj->unk40->w += 32768;
+            if (obj->unk40->h.i > 2920) {
+                obj->unk40->h.i = 2920;
+            }
+        }
+        if (--obj->unk20 == -1) {
             obj->unk6 = 1;
+        } else {
+            s32 blocked;
+
+            if ((obj->unk9D & 2) && obj->unk2E == (obj->unk9D & 1)) {
+                blocked = 1;
+            } else {
+                s16 direction = obj->unk2E;
+                s16 distance = 16;
+
+                if (direction & 1) {
+                    distance = -16;
+                }
+                blocked = func_80043AB0((u8 *)obj, obj->unk40->h.i + distance, obj->y.h.i, direction) != 0;
+            }
+            if (blocked) {
+                obj->unk6 = 1;
+            }
         }
         break;
     case 4:
         func_80022474(obj);
         obj->unk7A = 1 - obj->unk2E;
         func_80022A50(obj);
-        stepSideways(obj, obj->unk7A);
-        if (--obj->unk20 == -1 || blocked(obj, obj->unk7A)) {
+        if (obj->unk7A) {
+            obj->unk40->w -= 32768;
+        } else {
+            obj->unk40->w += 32768;
+            if (obj->unk40->h.i > 2920) {
+                obj->unk40->h.i = 2920;
+            }
+        }
+        if (--obj->unk20 == -1) {
             obj->unk6 = 1;
+        } else {
+            s16 direction = obj->unk7A;
+            s16 distance = 16;
+
+            if (direction & 1) {
+                distance = -16;
+            }
+            if (func_80043AB0((u8 *)obj, obj->unk40->h.i + distance, obj->y.h.i, direction)) {
+                obj->unk6 = 1;
+            }
         }
         break;
     }
     obj->y.h.i += 2;
-    landed(obj);
+    if (obj->unk69 == 1 || func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 26)) {
+        obj->unk69 = 0;
+    }
     if (!obj->unkA7) {
-        if (!((D_1F8001F8 + D_1F800198) & 3) && inRiseRange(obj, 72, 128)) {
-            obj->unkA7 = 1;
-            obj->unk22 = D_8012E7A4[func_80022570() & 15];
+        if (!((D_1F8001F8 + D_1F800198) & 3)) {
+            u16 offset;
+            s32 width;
+            s32 height;
+            /* Narrow the X offset in v0 and compare in v1 so the
+               width can reuse v0. */
+            register s32 horizontal asm("v1");
+            register u16 x asm("v0");
+
+            offset = D_1F800172 - obj->unk44->h.i + 45;
+            if (offset > 90) {
+                inRange = 0;
+            } else {
+                x = D_1F80016A - obj->unk40->h.i + 72;
+                horizontal = x;
+                width = 144;
+                if (horizontal > width) {
+                    inRange = 0;
+                } else {
+                    offset = D_1F80016E - obj->y.h.i + 128;
+                    height = 256;
+                    inRange = offset <= height;
+                }
+            }
+            if (inRange) {
+                obj->unkA7 = 1;
+                obj->unk22 = D_8012E7A4[func_80022570() & 15];
+            }
         }
     } else if (--obj->unk22 == -1) {
         obj->unk5++;
@@ -977,48 +1241,42 @@ void func_801284E4(Obj *obj) {
 
 extern u8 D_8012E79C[];
 
-static inline void jumpReady(Obj *obj) {
-    if (obj->unkB4) {
-        playAnim(obj, 15);
-    } else {
-        playAnim(obj, 11);
-    }
-}
-
-static inline void jumpAirborne(Obj *obj) {
-    if (obj->unkB4) {
-        playAnim(obj, 16);
-    } else {
-        playAnim(obj, 12);
-    }
-}
-
-static inline void jumpIdle(Obj *obj) {
-    if (obj->unkB4) {
-        playAnim(obj, 1);
-    } else {
-        playAnim(obj, 22);
-    }
-}
-
-static inline void riseToApex(Obj *obj, s32 acceleration) {
-    obj->unk82 += acceleration;
-    obj->y.w += obj->unk82 << 8;
-    if (obj->unk82 > 0) {
-        obj->unk9C = 2;
-        obj->unk69 = 0;
-        obj->unk6++;
-    }
-}
-
 /* Jump in place and choose a new delay or return to walking after landing. */
 void func_80128AF8(Obj *obj) {
+    s32 inRange;
+    s32 onGround;
     func_80022474(obj);
     switch (obj->unk6) {
     case 0:
         obj->unk9C = 0;
         obj->unk6++;
-        jumpReady(obj);
+        if (obj->unkB4) {
+            s16 left = D_8012E6F4[15][0];
+            s16 width = D_8012E6F4[15][1];
+            s16 top = D_8012E6F4[15][2];
+            s16 height = D_8012E6F4[15][3];
+
+            ((X10Anim *)obj)->index = 15;
+            obj->unk6C = left;
+            obj->unk6E = width;
+            obj->unk70 = top;
+            obj->unk72 = height;
+            obj->unk24 = D_80131694[15];
+            func_800229FC(obj);
+        } else {
+            s16 left = D_8012E6F4[11][0];
+            s16 width = D_8012E6F4[11][1];
+            s16 top = D_8012E6F4[11][2];
+            s16 height = D_8012E6F4[11][3];
+
+            ((X10Anim *)obj)->index = 11;
+            obj->unk6C = left;
+            obj->unk6E = width;
+            obj->unk70 = top;
+            obj->unk72 = height;
+            obj->unk24 = D_80131694[11];
+            func_800229FC(obj);
+        }
         break;
     case 1:
         if (func_80022A50(obj)) {
@@ -1028,11 +1286,43 @@ void func_80128AF8(Obj *obj) {
             obj->unk9C = 1;
             obj->unk82 = -1024;
             obj->unk6++;
-            jumpAirborne(obj);
+            if (obj->unkB4) {
+                s16 left = D_8012E6F4[16][0];
+                s16 width = D_8012E6F4[16][1];
+                s16 top = D_8012E6F4[16][2];
+                s16 height = D_8012E6F4[16][3];
+
+                ((X10Anim *)obj)->index = 16;
+                obj->unk6C = left;
+                obj->unk6E = width;
+                obj->unk70 = top;
+                obj->unk72 = height;
+                obj->unk24 = D_80131694[16];
+                func_800229FC(obj);
+            } else {
+                s16 left = D_8012E6F4[12][0];
+                s16 width = D_8012E6F4[12][1];
+                s16 top = D_8012E6F4[12][2];
+                s16 height = D_8012E6F4[12][3];
+
+                ((X10Anim *)obj)->index = 12;
+                obj->unk6C = left;
+                obj->unk6E = width;
+                obj->unk70 = top;
+                obj->unk72 = height;
+                obj->unk24 = D_80131694[12];
+                func_800229FC(obj);
+            }
         }
         break;
     case 2:
-        riseToApex(obj, 32);
+        obj->unk82 += 32;
+        obj->y.w += obj->unk82 << 8;
+        if (obj->unk82 > 0) {
+            obj->unk9C = 2;
+            obj->unk69 = 0;
+            obj->unk6++;
+        }
         break;
     case 3:
         obj->unk82 += 32;
@@ -1040,15 +1330,75 @@ void func_80128AF8(Obj *obj) {
             obj->unk82 = 1024;
         }
         obj->y.w += obj->unk82 << 8;
-        if (landed(obj)) {
+        {
+            if (obj->unk69 == 1) {
+                obj->unk69 = 0;
+                onGround = 1;
+            } else if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 26)) {
+                obj->unk69 = 0;
+                onGround = 1;
+            } else {
+                onGround = 0;
+            }
+        }
+        if (onGround) {
             obj->unk9C = 0;
             obj->unk6++;
-            jumpReady(obj);
+            if (obj->unkB4) {
+                s16 left = D_8012E6F4[15][0];
+                s16 width = D_8012E6F4[15][1];
+                s16 top = D_8012E6F4[15][2];
+                s16 height = D_8012E6F4[15][3];
+
+                ((X10Anim *)obj)->index = 15;
+                obj->unk6C = left;
+                obj->unk6E = width;
+                obj->unk70 = top;
+                obj->unk72 = height;
+                obj->unk24 = D_80131694[15];
+                func_800229FC(obj);
+            } else {
+                s16 left = D_8012E6F4[11][0];
+                s16 width = D_8012E6F4[11][1];
+                s16 top = D_8012E6F4[11][2];
+                s16 height = D_8012E6F4[11][3];
+
+                ((X10Anim *)obj)->index = 11;
+                obj->unk6C = left;
+                obj->unk6E = width;
+                obj->unk70 = top;
+                obj->unk72 = height;
+                obj->unk24 = D_80131694[11];
+                func_800229FC(obj);
+            }
         }
         break;
     case 4:
         if (func_80022A50(obj)) {
-            if (!inRiseRange(obj, 72, 128)) {
+            u16 offset;
+            s32 width;
+            s32 height;
+            /* Narrow the X offset in v0 and compare in v1 so the
+               width can reuse v0. */
+            register s32 horizontal asm("v1");
+            register u16 x asm("v0");
+
+            offset = D_1F800172 - obj->unk44->h.i + 45;
+            if (offset > 90) {
+                inRange = 0;
+            } else {
+                x = D_1F80016A - obj->unk40->h.i + 72;
+                horizontal = x;
+                width = 144;
+                if (horizontal > width) {
+                    inRange = 0;
+                } else {
+                    offset = D_1F80016E - obj->y.h.i + 128;
+                    height = 256;
+                    inRange = offset <= height;
+                }
+            }
+            if (!inRange) {
                 obj->unk5 = 1;
                 obj->unk6 = 0;
             } else if (func_80022570() & 1) {
@@ -1060,15 +1410,93 @@ void func_80128AF8(Obj *obj) {
                     obj->unk9C = 1;
                     obj->unk6 = 2;
                     obj->unk82 = -1024;
-                    jumpAirborne(obj);
+                    if (obj->unkB4) {
+                        s16 left = D_8012E6F4[16][0];
+                        s16 width = D_8012E6F4[16][1];
+                        s16 top = D_8012E6F4[16][2];
+                        s16 height = D_8012E6F4[16][3];
+
+                        ((X10Anim *)obj)->index = 16;
+                        obj->unk6C = left;
+                        obj->unk6E = width;
+                        obj->unk70 = top;
+                        obj->unk72 = height;
+                        obj->unk24 = D_80131694[16];
+                        func_800229FC(obj);
+                    } else {
+                        s16 left = D_8012E6F4[12][0];
+                        s16 width = D_8012E6F4[12][1];
+                        s16 top = D_8012E6F4[12][2];
+                        s16 height = D_8012E6F4[12][3];
+
+                        ((X10Anim *)obj)->index = 12;
+                        obj->unk6C = left;
+                        obj->unk6E = width;
+                        obj->unk70 = top;
+                        obj->unk72 = height;
+                        obj->unk24 = D_80131694[12];
+                        func_800229FC(obj);
+                    }
                 } else {
                     obj->unk6 = 5;
-                    jumpIdle(obj);
+                    if (obj->unkB4) {
+                        s16 left = D_8012E6F4[1][0];
+                        s16 width = D_8012E6F4[1][1];
+                        s16 top = D_8012E6F4[1][2];
+                        s16 height = D_8012E6F4[1][3];
+
+                        ((X10Anim *)obj)->index = 1;
+                        obj->unk6C = left;
+                        obj->unk6E = width;
+                        obj->unk70 = top;
+                        obj->unk72 = height;
+                        obj->unk24 = D_80131694[1];
+                        func_800229FC(obj);
+                    } else {
+                        s16 left = D_8012E6F4[22][0];
+                        s16 width = D_8012E6F4[22][1];
+                        s16 top = D_8012E6F4[22][2];
+                        s16 height = D_8012E6F4[22][3];
+
+                        ((X10Anim *)obj)->index = 22;
+                        obj->unk6C = left;
+                        obj->unk6E = width;
+                        obj->unk70 = top;
+                        obj->unk72 = height;
+                        obj->unk24 = D_80131694[22];
+                        func_800229FC(obj);
+                    }
                 }
             } else {
                 obj->unk20 = D_8012E794[func_80022570() & 7];
                 obj->unk6 = 6;
-                jumpIdle(obj);
+                if (obj->unkB4) {
+                    s16 left = D_8012E6F4[1][0];
+                    s16 width = D_8012E6F4[1][1];
+                    s16 top = D_8012E6F4[1][2];
+                    s16 height = D_8012E6F4[1][3];
+
+                    ((X10Anim *)obj)->index = 1;
+                    obj->unk6C = left;
+                    obj->unk6E = width;
+                    obj->unk70 = top;
+                    obj->unk72 = height;
+                    obj->unk24 = D_80131694[1];
+                    func_800229FC(obj);
+                } else {
+                    s16 left = D_8012E6F4[22][0];
+                    s16 width = D_8012E6F4[22][1];
+                    s16 top = D_8012E6F4[22][2];
+                    s16 height = D_8012E6F4[22][3];
+
+                    ((X10Anim *)obj)->index = 22;
+                    obj->unk6C = left;
+                    obj->unk6E = width;
+                    obj->unk70 = top;
+                    obj->unk72 = height;
+                    obj->unk24 = D_80131694[22];
+                    func_800229FC(obj);
+                }
             }
         }
         break;
@@ -1076,18 +1504,93 @@ void func_80128AF8(Obj *obj) {
         if (--obj->unk20 == -1) {
             obj->unk9C = 0;
             obj->unk6 = 1;
-            jumpReady(obj);
+            if (obj->unkB4) {
+                s16 left = D_8012E6F4[15][0];
+                s16 width = D_8012E6F4[15][1];
+                s16 top = D_8012E6F4[15][2];
+                s16 height = D_8012E6F4[15][3];
+
+                ((X10Anim *)obj)->index = 15;
+                obj->unk6C = left;
+                obj->unk6E = width;
+                obj->unk70 = top;
+                obj->unk72 = height;
+                obj->unk24 = D_80131694[15];
+                func_800229FC(obj);
+            } else {
+                s16 left = D_8012E6F4[11][0];
+                s16 width = D_8012E6F4[11][1];
+                s16 top = D_8012E6F4[11][2];
+                s16 height = D_8012E6F4[11][3];
+
+                ((X10Anim *)obj)->index = 11;
+                obj->unk6C = left;
+                obj->unk6E = width;
+                obj->unk70 = top;
+                obj->unk72 = height;
+                obj->unk24 = D_80131694[11];
+                func_800229FC(obj);
+            }
         }
         break;
     case 6:
         if (--obj->unk20 == -1) {
-            if (!inRiseRange(obj, 72, 128) || D_8012E79C[func_80022570() & 7] == 1) {
+            u16 offset;
+            s32 width;
+            s32 height;
+            /* Narrow the X offset in v0 and compare in v1 so the
+               width can reuse v0. */
+            register s32 horizontal asm("v1");
+            register u16 x asm("v0");
+
+            offset = D_1F800172 - obj->unk44->h.i + 45;
+            if (offset > 90) {
+                inRange = 0;
+            } else {
+                x = D_1F80016A - obj->unk40->h.i + 72;
+                horizontal = x;
+                width = 144;
+                if (horizontal > width) {
+                    inRange = 0;
+                } else {
+                    offset = D_1F80016E - obj->y.h.i + 128;
+                    height = 256;
+                    inRange = offset <= height;
+                }
+            }
+            if (!inRange || D_8012E79C[func_80022570() & 7] == 1) {
                 obj->unk5 = 1;
                 obj->unk6 = 0;
             } else {
                 obj->unk9C = 0;
                 obj->unk6 = 1;
-                jumpReady(obj);
+                if (obj->unkB4) {
+                    s16 left = D_8012E6F4[15][0];
+                    s16 width = D_8012E6F4[15][1];
+                    s16 top = D_8012E6F4[15][2];
+                    s16 height = D_8012E6F4[15][3];
+
+                    ((X10Anim *)obj)->index = 15;
+                    obj->unk6C = left;
+                    obj->unk6E = width;
+                    obj->unk70 = top;
+                    obj->unk72 = height;
+                    obj->unk24 = D_80131694[15];
+                    func_800229FC(obj);
+                } else {
+                    s16 left = D_8012E6F4[11][0];
+                    s16 width = D_8012E6F4[11][1];
+                    s16 top = D_8012E6F4[11][2];
+                    s16 height = D_8012E6F4[11][3];
+
+                    ((X10Anim *)obj)->index = 11;
+                    obj->unk6C = left;
+                    obj->unk6E = width;
+                    obj->unk70 = top;
+                    obj->unk72 = height;
+                    obj->unk24 = D_80131694[11];
+                    func_800229FC(obj);
+                }
             }
         }
         break;
@@ -1098,12 +1601,40 @@ extern u8 D_8012E7B4[];
 
 /* Choose a high or low jump after landing and check the target range after a low jump. */
 void func_8012929C(Obj *obj) {
+    s32 inRange;
+    s32 onGround;
     func_80022474(obj);
     switch (obj->unk6) {
     case 0:
         obj->unk9C = 0;
         obj->unk6++;
-        jumpReady(obj);
+        if (obj->unkB4) {
+            s16 left = D_8012E6F4[15][0];
+            s16 width = D_8012E6F4[15][1];
+            s16 top = D_8012E6F4[15][2];
+            s16 height = D_8012E6F4[15][3];
+
+            ((X10Anim *)obj)->index = 15;
+            obj->unk6C = left;
+            obj->unk6E = width;
+            obj->unk70 = top;
+            obj->unk72 = height;
+            obj->unk24 = D_80131694[15];
+            func_800229FC(obj);
+        } else {
+            s16 left = D_8012E6F4[11][0];
+            s16 width = D_8012E6F4[11][1];
+            s16 top = D_8012E6F4[11][2];
+            s16 height = D_8012E6F4[11][3];
+
+            ((X10Anim *)obj)->index = 11;
+            obj->unk6C = left;
+            obj->unk6E = width;
+            obj->unk70 = top;
+            obj->unk72 = height;
+            obj->unk24 = D_80131694[11];
+            func_800229FC(obj);
+        }
         break;
     case 1:
         if (func_80022A50(obj)) {
@@ -1113,7 +1644,33 @@ void func_8012929C(Obj *obj) {
             obj->unk9C = 1;
             obj->unk82 = -2304;
             obj->unk6++;
-            jumpAirborne(obj);
+            if (obj->unkB4) {
+                s16 left = D_8012E6F4[16][0];
+                s16 width = D_8012E6F4[16][1];
+                s16 top = D_8012E6F4[16][2];
+                s16 height = D_8012E6F4[16][3];
+
+                ((X10Anim *)obj)->index = 16;
+                obj->unk6C = left;
+                obj->unk6E = width;
+                obj->unk70 = top;
+                obj->unk72 = height;
+                obj->unk24 = D_80131694[16];
+                func_800229FC(obj);
+            } else {
+                s16 left = D_8012E6F4[12][0];
+                s16 width = D_8012E6F4[12][1];
+                s16 top = D_8012E6F4[12][2];
+                s16 height = D_8012E6F4[12][3];
+
+                ((X10Anim *)obj)->index = 12;
+                obj->unk6C = left;
+                obj->unk6E = width;
+                obj->unk70 = top;
+                obj->unk72 = height;
+                obj->unk24 = D_80131694[12];
+                func_800229FC(obj);
+            }
         }
         break;
     case 2:
@@ -1124,7 +1681,13 @@ void func_8012929C(Obj *obj) {
         }
         break;
     case 3:
-        riseToApex(obj, 16);
+        obj->unk82 += 16;
+        obj->y.w += obj->unk82 << 8;
+        if (obj->unk82 > 0) {
+            obj->unk9C = 2;
+            obj->unk69 = 0;
+            obj->unk6++;
+        }
         break;
     case 4:
         obj->unk82 += 16;
@@ -1132,10 +1695,47 @@ void func_8012929C(Obj *obj) {
             obj->unk6++;
         }
         obj->y.w += obj->unk82 << 8;
-        if (landed(obj)) {
+        {
+            if (obj->unk69 == 1) {
+                obj->unk69 = 0;
+                onGround = 1;
+            } else if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 26)) {
+                obj->unk69 = 0;
+                onGround = 1;
+            } else {
+                onGround = 0;
+            }
+        }
+        if (onGround) {
             obj->unk9C = 0;
             obj->unk6 = 6;
-            jumpReady(obj);
+            if (obj->unkB4) {
+                s16 left = D_8012E6F4[15][0];
+                s16 width = D_8012E6F4[15][1];
+                s16 top = D_8012E6F4[15][2];
+                s16 height = D_8012E6F4[15][3];
+
+                ((X10Anim *)obj)->index = 15;
+                obj->unk6C = left;
+                obj->unk6E = width;
+                obj->unk70 = top;
+                obj->unk72 = height;
+                obj->unk24 = D_80131694[15];
+                func_800229FC(obj);
+            } else {
+                s16 left = D_8012E6F4[11][0];
+                s16 width = D_8012E6F4[11][1];
+                s16 top = D_8012E6F4[11][2];
+                s16 height = D_8012E6F4[11][3];
+
+                ((X10Anim *)obj)->index = 11;
+                obj->unk6C = left;
+                obj->unk6E = width;
+                obj->unk70 = top;
+                obj->unk72 = height;
+                obj->unk24 = D_80131694[11];
+                func_800229FC(obj);
+            }
         }
         break;
     case 5:
@@ -1144,10 +1744,47 @@ void func_8012929C(Obj *obj) {
             obj->unk82 = 2304;
         }
         obj->y.w += obj->unk82 << 8;
-        if (landed(obj)) {
+        {
+            if (obj->unk69 == 1) {
+                obj->unk69 = 0;
+                onGround = 1;
+            } else if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 26)) {
+                obj->unk69 = 0;
+                onGround = 1;
+            } else {
+                onGround = 0;
+            }
+        }
+        if (onGround) {
             obj->unk9C = 0;
             obj->unk6++;
-            jumpReady(obj);
+            if (obj->unkB4) {
+                s16 left = D_8012E6F4[15][0];
+                s16 width = D_8012E6F4[15][1];
+                s16 top = D_8012E6F4[15][2];
+                s16 height = D_8012E6F4[15][3];
+
+                ((X10Anim *)obj)->index = 15;
+                obj->unk6C = left;
+                obj->unk6E = width;
+                obj->unk70 = top;
+                obj->unk72 = height;
+                obj->unk24 = D_80131694[15];
+                func_800229FC(obj);
+            } else {
+                s16 left = D_8012E6F4[11][0];
+                s16 width = D_8012E6F4[11][1];
+                s16 top = D_8012E6F4[11][2];
+                s16 height = D_8012E6F4[11][3];
+
+                ((X10Anim *)obj)->index = 11;
+                obj->unk6C = left;
+                obj->unk6E = width;
+                obj->unk70 = top;
+                obj->unk72 = height;
+                obj->unk24 = D_80131694[11];
+                func_800229FC(obj);
+            }
         }
         break;
     case 6:
@@ -1163,11 +1800,43 @@ void func_8012929C(Obj *obj) {
                 func_8001FFE8(164);
             }
             obj->unk9C = 1;
-            jumpAirborne(obj);
+            if (obj->unkB4) {
+                s16 left = D_8012E6F4[16][0];
+                s16 width = D_8012E6F4[16][1];
+                s16 top = D_8012E6F4[16][2];
+                s16 height = D_8012E6F4[16][3];
+
+                ((X10Anim *)obj)->index = 16;
+                obj->unk6C = left;
+                obj->unk6E = width;
+                obj->unk70 = top;
+                obj->unk72 = height;
+                obj->unk24 = D_80131694[16];
+                func_800229FC(obj);
+            } else {
+                s16 left = D_8012E6F4[12][0];
+                s16 width = D_8012E6F4[12][1];
+                s16 top = D_8012E6F4[12][2];
+                s16 height = D_8012E6F4[12][3];
+
+                ((X10Anim *)obj)->index = 12;
+                obj->unk6C = left;
+                obj->unk6E = width;
+                obj->unk70 = top;
+                obj->unk72 = height;
+                obj->unk24 = D_80131694[12];
+                func_800229FC(obj);
+            }
         }
         break;
     case 7:
-        riseToApex(obj, 64);
+        obj->unk82 += 64;
+        obj->y.w += obj->unk82 << 8;
+        if (obj->unk82 > 0) {
+            obj->unk9C = 2;
+            obj->unk69 = 0;
+            obj->unk6++;
+        }
         break;
     case 8:
         obj->unk82 += 64;
@@ -1175,32 +1844,77 @@ void func_8012929C(Obj *obj) {
             obj->unk82 = 1280;
         }
         obj->y.w += obj->unk82 << 8;
-        if (landed(obj)) {
-            if (!inRiseRange(obj, 96, 96)) {
+        {
+            if (obj->unk69 == 1) {
+                obj->unk69 = 0;
+                onGround = 1;
+            } else if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 26)) {
+                obj->unk69 = 0;
+                onGround = 1;
+            } else {
+                onGround = 0;
+            }
+        }
+        if (onGround) {
+            u16 offset;
+            s32 width = 192;
+
+            offset = D_1F800172 - obj->unk44->h.i + 45;
+            if (offset > 90) {
+                inRange = 0;
+            } else {
+                offset = D_1F80016A - obj->unk40->h.i + 96;
+                if (offset > width) {
+                    inRange = 0;
+                } else {
+                    offset = D_1F80016E - obj->y.h.i + 96;
+                    inRange = offset <= width;
+                }
+            }
+            if (!inRange) {
                 obj->unk9C = 0;
                 obj->unk5 = 0;
                 obj->unk6 = 3;
             } else {
                 obj->unk9C = 0;
                 obj->unk6 = 1;
-                jumpReady(obj);
+                if (obj->unkB4) {
+                    s16 left = D_8012E6F4[15][0];
+                    s16 width = D_8012E6F4[15][1];
+                    s16 top = D_8012E6F4[15][2];
+                    s16 height = D_8012E6F4[15][3];
+
+                    ((X10Anim *)obj)->index = 15;
+                    obj->unk6C = left;
+                    obj->unk6E = width;
+                    obj->unk70 = top;
+                    obj->unk72 = height;
+                    obj->unk24 = D_80131694[15];
+                    func_800229FC(obj);
+                } else {
+                    s16 left = D_8012E6F4[11][0];
+                    s16 width = D_8012E6F4[11][1];
+                    s16 top = D_8012E6F4[11][2];
+                    s16 height = D_8012E6F4[11][3];
+
+                    ((X10Anim *)obj)->index = 11;
+                    obj->unk6C = left;
+                    obj->unk6E = width;
+                    obj->unk70 = top;
+                    obj->unk72 = height;
+                    obj->unk24 = D_80131694[11];
+                    func_800229FC(obj);
+                }
             }
         }
         break;
     }
 }
 
-static inline s16 testFront(Obj *obj) {
-    s16 distance = 16;
-
-    if (obj->unk7A & 1) {
-        distance = -16;
-    }
-    return func_80043AB0((u8 *)obj, obj->unk40->h.i + distance, obj->y.h.i, obj->unk7A);
-}
-
 /* Launch the object, slow its slide after landing and restore its active state. */
 void func_80129984(Obj *obj) {
+    s16 frontHit;
+    s32 onGround;
     switch (obj->unk6) {
     case 0:
         if (obj->unk3 == 2) {
@@ -1215,12 +1929,32 @@ void func_80129984(Obj *obj) {
         obj->unk8C = 0;
         obj->unk9C = 1;
         obj->unk6++;
-        playAnim(obj, 6);
+        {
+            s16 left = D_8012E6F4[6][0];
+            s16 width = D_8012E6F4[6][1];
+            s16 top = D_8012E6F4[6][2];
+            s16 height = D_8012E6F4[6][3];
+
+            ((X10Anim *)obj)->index = 6;
+            obj->unk6C = left;
+            obj->unk6E = width;
+            obj->unk70 = top;
+            obj->unk72 = height;
+            obj->unk24 = D_80131694[6];
+            func_800229FC(obj);
+        }
         break;
     case 1:
         func_80022A50(obj);
         func_80022618(obj, obj->unk7A);
-        testFront(obj);
+        {
+            s16 distance = 16;
+
+            if (obj->unk7A & 1) {
+                distance = -16;
+            }
+            func_80043AB0((u8 *)obj, obj->unk40->h.i + distance, obj->y.h.i, obj->unk7A);
+        }
         obj->unk82 += 64;
         obj->y.w += obj->unk82 << 8;
         if (obj->unk82 > 0) {
@@ -1237,8 +1971,26 @@ void func_80129984(Obj *obj) {
         }
         obj->y.w += obj->unk82 << 8;
         func_80022618(obj, obj->unk7A);
-        testFront(obj);
-        if (landed(obj)) {
+        {
+            s16 distance = 16;
+
+            if (obj->unk7A & 1) {
+                distance = -16;
+            }
+            func_80043AB0((u8 *)obj, obj->unk40->h.i + distance, obj->y.h.i, obj->unk7A);
+        }
+        {
+            if (obj->unk69 == 1) {
+                obj->unk69 = 0;
+                onGround = 1;
+            } else if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 26)) {
+                obj->unk69 = 0;
+                onGround = 1;
+            } else {
+                onGround = 0;
+            }
+        }
+        if (onGround) {
             obj->unk9C = 0;
             obj->unk80 = 384;
             obj->unk6++;
@@ -1246,13 +1998,23 @@ void func_80129984(Obj *obj) {
         break;
     case 3:
         func_800226B0(obj);
-        landed(obj);
+        if (obj->unk69 == 1 || func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 26)) {
+            obj->unk69 = 0;
+        }
         if (obj->unk7A & 1) {
             obj->unk40->w -= obj->unk80 << 8;
         } else {
             obj->unk40->w += obj->unk80 << 8;
         }
-        if (testFront(obj)) {
+        {
+            s16 distance = 16;
+
+            if (obj->unk7A & 1) {
+                distance = -16;
+            }
+            frontHit = func_80043AB0((u8 *)obj, obj->unk40->h.i + distance, obj->y.h.i, obj->unk7A);
+        }
+        if (frontHit) {
             obj->unk80 = 0;
         }
         obj->unk80 -= 32;
@@ -1260,14 +2022,40 @@ void func_80129984(Obj *obj) {
             obj->unk80 = 0;
             obj->unk20 = 240;
             obj->unk6++;
-            playAnim(obj, 7);
+            {
+                s16 left = D_8012E6F4[7][0];
+                s16 width = D_8012E6F4[7][1];
+                s16 top = D_8012E6F4[7][2];
+                s16 height = D_8012E6F4[7][3];
+
+                ((X10Anim *)obj)->index = 7;
+                obj->unk6C = left;
+                obj->unk6E = width;
+                obj->unk70 = top;
+                obj->unk72 = height;
+                obj->unk24 = D_80131694[7];
+                func_800229FC(obj);
+            }
         }
         break;
     case 4:
         func_80022A50(obj);
         if (--obj->unk20 == -1) {
             obj->unk6++;
-            playAnim(obj, 8);
+            {
+                s16 left = D_8012E6F4[8][0];
+                s16 width = D_8012E6F4[8][1];
+                s16 top = D_8012E6F4[8][2];
+                s16 height = D_8012E6F4[8][3];
+
+                ((X10Anim *)obj)->index = 8;
+                obj->unk6C = left;
+                obj->unk6E = width;
+                obj->unk70 = top;
+                obj->unk72 = height;
+                obj->unk24 = D_80131694[8];
+                func_800229FC(obj);
+            }
         }
         break;
     case 5:
@@ -1327,60 +2115,9 @@ typedef struct {
     u16 type;
 } X10Spawn;
 
-static inline s32 nearView(Obj *obj) {
-    if ((u16)(obj->x.h.i - D_1F800176 + 224) > 768) {
-        return 0;
-    }
-    return (u16)(D_1F800186 - obj->y.h.i + 120) <= 480;
-}
-
-static inline void changeVariant(Obj *obj) {
-    Obj *child;
-    s16 index;
-
-    obj->unk68 = 0;
-    obj->unkB4 = 1;
-    child = func_800183E4();
-    if (child) {
-        child->unk0 = 2;
-        child->unk2 = 72;
-        child->unk2E = obj->unk7A;
-        if (obj->unk2E) {
-            child->x.h.i = obj->x.h.i - 13;
-        } else {
-            child->x.h.i = obj->x.h.i + 13;
-        }
-        child->y.h.i = obj->y.h.i - 2;
-        child->z.h.i = obj->z.h.i;
-    }
-    switch (((X10Anim *)obj)->index) {
-    case 11:
-        index = 15;
-        break;
-    case 12:
-        index = 16;
-        break;
-    case 19:
-        index = 29;
-        break;
-    case 0:
-    case 22:
-        index = 1;
-        break;
-    case 36:
-        index = 37;
-        break;
-    default:
-        index = -1;
-        break;
-    }
-    if (index >= 0) {
-        restoreAnim(obj, index);
-    }
-}
-
 /* Dispatch four object variants, handle contact and restore the spawn after a delay. */
 void func_80129F68(Obj *obj) {
+    s32 visible;
     X10Spawn *spawn = (X10Spawn *)((u8 *)obj + 0xB4);
 
     switch (obj->unk4) {
@@ -1425,8 +2162,17 @@ void func_80129F68(Obj *obj) {
             case 2:
                 switch (obj->unk6) {
                 case 0:
-                    if (!((D_1F8001F8 + D_1F800198) & 3) && nearView(obj)) {
-                        obj->unk6++;
+                    if (!((D_1F8001F8 + D_1F800198) & 3)) {
+                        {
+                            if ((u16)(obj->x.h.i - D_1F800176 + 224) > 768) {
+                                visible = 0;
+                            } else {
+                                visible = (u16)(D_1F800186 - obj->y.h.i + 120) <= 480;
+                            }
+                        }
+                        if (visible) {
+                            obj->unk6++;
+                        }
                     }
                     break;
                 case 1:
@@ -1515,7 +2261,14 @@ void func_80129F68(Obj *obj) {
                 func_80127A84(obj);
                 break;
             }
-            if (!nearView(obj)) {
+            {
+                if ((u16)(obj->x.h.i - D_1F800176 + 224) > 768) {
+                    visible = 0;
+                } else {
+                    visible = (u16)(D_1F800186 - obj->y.h.i + 120) <= 480;
+                }
+            }
+            if (!visible) {
                 obj->unk4 = 3;
             }
         } else if (obj->unk9E) {
@@ -1534,7 +2287,59 @@ void func_80129F68(Obj *obj) {
                 }
             }
         } else if (!obj->unkB4 && !obj->unk98) {
-            changeVariant(obj);
+            {
+                Obj *child;
+                s16 index;
+
+                obj->unk68 = 0;
+                obj->unkB4 = 1;
+                child = func_800183E4();
+                if (child) {
+                    child->unk0 = 2;
+                    child->unk2 = 72;
+                    child->unk2E = obj->unk7A;
+                    if (obj->unk2E) {
+                        child->x.h.i = obj->x.h.i - 13;
+                    } else {
+                        child->x.h.i = obj->x.h.i + 13;
+                    }
+                    child->y.h.i = obj->y.h.i - 2;
+                    child->z.h.i = obj->z.h.i;
+                }
+                switch (((X10Anim *)obj)->index) {
+                case 11:
+                    index = 15;
+                    break;
+                case 12:
+                    index = 16;
+                    break;
+                case 19:
+                    index = 29;
+                    break;
+                case 0:
+                case 22:
+                    index = 1;
+                    break;
+                case 36:
+                    index = 37;
+                    break;
+                default:
+                    index = -1;
+                    break;
+                }
+                if (index >= 0) {
+                    s16 animation = index;
+                    u8 *bounds = D_8012E6F4[animation];
+
+                    obj->unk6C = *bounds++;
+                    obj->unk6E = *bounds++;
+                    obj->unk70 = *bounds++;
+                    obj->unk72 = *bounds;
+                    ((X10Anim *)obj)->index = animation;
+                    obj->unk24 = D_80131694[animation];
+                    func_800229FC(obj);
+                }
+            }
         } else if (!obj->unk9A) {
             s32 x = obj->unk40->h.i;
             s16 direction = obj->unk7A;
@@ -1568,12 +2373,32 @@ void func_80129F68(Obj *obj) {
 
                 obj->unk40->h.i = x + jitter;
             }
-            testFront(obj);
+            {
+                s16 distance = 16;
+
+                if (obj->unk7A & 1) {
+                    distance = -16;
+                }
+                func_80043AB0((u8 *)obj, obj->unk40->h.i + distance, obj->y.h.i, obj->unk7A);
+            }
             obj->y.h.i += 2;
-            landed(obj);
+            if (obj->unk69 == 1 || func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 26)) {
+                obj->unk69 = 0;
+            }
             if (--obj->unk9A == 0) {
                 obj->unk68 = 0;
-                restoreAnim(obj, obj->unk34);
+                {
+                    s16 animation = obj->unk34;
+                    u8 *bounds = D_8012E6F4[animation];
+
+                    obj->unk6C = *bounds++;
+                    obj->unk6E = *bounds++;
+                    obj->unk70 = *bounds++;
+                    obj->unk72 = *bounds;
+                    ((X10Anim *)obj)->index = animation;
+                    obj->unk24 = D_80131694[animation];
+                    func_800229FC(obj);
+                }
             }
         }
         obj->unk9D = 0;
@@ -1583,7 +2408,14 @@ void func_80129F68(Obj *obj) {
         switch (obj->unk5) {
         case 0:
             func_80129984(obj);
-            if (!nearView(obj)) {
+            {
+                if ((u16)(obj->x.h.i - D_1F800176 + 224) > 768) {
+                    visible = 0;
+                } else {
+                    visible = (u16)(D_1F800186 - obj->y.h.i + 120) <= 480;
+                }
+            }
+            if (!visible) {
                 obj->unk4 = 3;
             }
             break;
@@ -1593,7 +2425,20 @@ void func_80129F68(Obj *obj) {
                 func_8001FFE8(167);
                 obj->unk9C = 0;
                 obj->unk6++;
-                playAnim(obj, 3);
+                {
+                    s16 left = D_8012E6F4[3][0];
+                    s16 width = D_8012E6F4[3][1];
+                    s16 top = D_8012E6F4[3][2];
+                    s16 height = D_8012E6F4[3][3];
+
+                    ((X10Anim *)obj)->index = 3;
+                    obj->unk6C = left;
+                    obj->unk6E = width;
+                    obj->unk70 = top;
+                    obj->unk72 = height;
+                    obj->unk24 = D_80131694[3];
+                    func_800229FC(obj);
+                }
                 obj->unk70 = 12;
                 obj->unk72 = 38;
                 break;
