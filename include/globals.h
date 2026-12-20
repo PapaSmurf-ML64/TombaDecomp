@@ -189,6 +189,7 @@ extern u8 D_1F8001CC, D_1F8001CE, D_1F8001D0, D_1F8001D1;
 extern volatile u16 D_1F8001E8;
 extern u16 D_1F8001EE, D_1F8001F0;
 extern s32 D_1F80029C;
+extern s32 D_1F8002A0;
 extern u8 D_8009BCA1;
 extern s32 D_8009BCD4;
 extern u8 D_8009BCD8, D_8009BCD9;
