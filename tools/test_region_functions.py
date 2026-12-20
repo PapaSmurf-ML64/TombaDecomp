@@ -23,6 +23,18 @@ def pair(reg, high, low, use=9):
 
 
 class SearchTests(unittest.TestCase):
+    def test_ambiguous_call_leads(self):
+        fn = rf.Function("main.c", "test", "C", rf.US, 0x800, 4)
+        key = (fn, "exact_ambiguous")
+        data = bytes(0x800) + words(1, 1, 2)
+        args = data, data, {}
+        evidence = {key: {0x804: {"a", "b"}}}
+        self.assertEqual(rf.call_leads(*args, evidence, []), [("test", 0x804, 2)])
+        self.assertFalse(rf.call_leads(*args, evidence, [(0x800, 8)]))
+        for locations in ({0x804: {"a"}}, {0x808: {"a", "b"}},
+                          {0x804: {"a", "b"}, 0x800: {"c"}}):
+            self.assertFalse(rf.call_leads(*args, {key: locations}, []))
+
     def test_direct_calls_into_mapped_main(self):
         def exe(base):
             data = bytearray(0x810)
@@ -51,11 +63,11 @@ class SearchTests(unittest.TestCase):
                     {main: [0], overlay: [field, 0, field]})
             target = root / "Y.BIN"
             target.write_bytes(words(0, call(0x80020004), 0, 0))
-            self.assertEqual(rf.check_calls(*args), (1, 1, []))
+            self.assertEqual(rf.check_calls(*args), (1, 1, [], []))
             target.write_bytes(words(0, call(0x80020008), 0, 0))
-            self.assertEqual(rf.check_calls(*args), (1, 1, [("X.BIN", "caller", "callee", "unmapped")]))
+            self.assertEqual(rf.check_calls(*args), (1, 1, [("X.BIN", "caller", "callee", "unmapped")], []))
             rows[0] = (None,) * 6 + (rf.JP, "exact_ambiguous", 2, None)
-            self.assertEqual(rf.check_calls(*args), (0, 0, []))
+            self.assertEqual(rf.check_calls(*args), (0, 0, [], []))
 
     def test_relocations_allow_only_marked_bits(self):
         body = words(1, 2, 3, 4, 5, 6, 7, 8)

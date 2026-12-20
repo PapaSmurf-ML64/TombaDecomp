@@ -88,6 +88,20 @@ The behavior below is inferred from the corresponding US code.
 The check reports these findings without changing the CSV maps or README
 counts. Regional function boundaries still need independent verification.
 
+### Narrowing down repeated function bodies
+
+The same command prints `lead` lines for 16 of the 69 ambiguous main
+functions in Japan and 25 of 72 in each European slot. The European
+leads have the same offsets and caller counts in all 18 reports.
+
+A lead requires at least two distinct, uniquely located callers. All
+checked calls to that US function must agree on one regional destination.
+The body at that destination must pass the original exact or relocation
+comparison, and its span must be clear of other leads and unique hits.
+For example, 80 mapped Japanese callers point to the same candidate for
+`func_80018780`. These are leads for manual review. The body still has
+multiple hits, so it stays out of the unique totals.
+
 ## Running the default scan
 
 Use the normal US checkout with a current split, `expected/SCUS_942.36`

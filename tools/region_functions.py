@@ -252,25 +252,55 @@ def exe_base(data):
     return struct.unpack_from("<I", data, 0x18)[0] - 0x800
 
 
+def call_leads(source, target, masks, evidence, occupied):
+    """Keep ambiguous main hits supported by at least two distinct mapped callers."""
+    proposals = []
+    for (fn, status), locations in evidence.items():
+        if len(locations) != 1:
+            continue
+        offset, callers = next(iter(locations.items()))
+        if len(callers) < 2 or offset < 0x800 or offset + fn.size > len(target):
+            continue
+        original = source[fn.offset:fn.offset + fn.size]
+        body = target[offset:offset + fn.size]
+        if status == "exact_ambiguous":
+            valid = original == body
+        else:
+            valid = relocated_hits(original, body, masks[fn]) == (1, 0)
+        if valid:
+            proposals.append((fn, offset, len(callers)))
+    # Discard both sides of a collision, independent of traversal order.
+    coverage = Counter()
+    for start, size in list(occupied) + [(off, fn.size) for fn, off, _ in proposals]:
+        coverage.update(range(start, start + size, 4))
+    return sorted((fn.symbol, off, n) for fn, off, n in proposals
+                  if all(coverage[i] == 1 for i in range(off, off + fn.size, 4)))
+
+
 def check_calls(root, region, functions, rows, masks):
-    """Check direct calls to uniquely located main functions, including from overlays."""
+    """Check mapped calls and collect leads for ambiguous main functions."""
     mapped = [(fn, row[6], row[9]) for fn, row in zip(functions, rows)
               if row[7] in ("exact_unique", "candidate_unique")]
     sources, targets = {}, {}
     expected = root / "expected"
-    for fn, name, _ in mapped:
-        if fn.image not in sources:
+    for fn, row in zip(functions, rows):
+        if (fn.image == US or row[8] == 1) and fn.image not in sources:
+            name = row[6]
             folder = expected if fn.image == US else expected / "overlays"
             sources[fn.image] = (folder / fn.image).read_bytes()
             targets[fn.image] = (region / name).read_bytes()
     if US not in sources:
-        return 0, 0, []
+        return 0, 0, [], []
     # JAL encodes the low 28 address bits in word units.
     us_base, target_base = exe_base(sources[US]), exe_base(targets[US])
     field = (1 << 26) - 1
     callees = {((us_base + fn.offset) >> 2) & field:
                (fn.symbol, ((target_base + offset) >> 2) & field)
                for fn, _, offset in mapped if fn.image == US}
+    ambiguous = {((us_base + fn.offset) >> 2) & field: (fn, row[7])
+                 for fn, row in zip(functions, rows)
+                 if fn.image == US and row[7] in ("exact_ambiguous", "candidate_ambiguous")}
+    evidence = defaultdict(lambda: defaultdict(set))
     by_address = defaultdict(list)
     for symbol, address in callees.values():
         by_address[address].append(symbol)
@@ -280,16 +310,24 @@ def check_calls(root, region, functions, rows, masks):
             if mask != field:
                 continue
             word = struct.unpack_from("<I", sources[fn.image], fn.offset + i * 4)[0]
-            if word >> 26 != 3 or word & field not in callees:
+            if word >> 26 != 3:
                 continue
-            symbol, dest = callees[word & field]
             other = struct.unpack_from("<I", targets[fn.image], offset + i * 4)[0]
+            address = word & field
+            if address in ambiguous and other >> 26 == 3:
+                pos = ((other & field) << 2) - (target_base & 0x0FFFFFFF)
+                evidence[ambiguous[address]][pos].add(fn)
+            if address not in callees:
+                continue
+            symbol, dest = callees[address]
             checked += 1
             callers.add(fn)
             if other >> 26 != 3 or other & field != dest:
                 actual = by_address[other & field] if other >> 26 == 3 else []
                 conflicts.append((fn.image, fn.symbol, symbol, ",".join(actual) or "unmapped"))
-    return checked, len(callers), conflicts
+    occupied = [(off, fn.size) for fn, _, off in mapped if fn.image == US]
+    leads = call_leads(sources[US], targets[US], masks, evidence, occupied)
+    return checked, len(callers), conflicts, leads
 
 
 def report(root, functions, region, serial, output, slots, structural, masks=None, calls=False):
@@ -303,9 +341,11 @@ def report(root, functions, region, serial, output, slots, structural, masks=Non
             rows.extend(map_image(root, group, region, serial, slot, structural, masks))
         if calls:
             ordered = [fn for group in groups.values() for fn in group]
-            checked, callers, conflicts = check_calls(root, region, ordered, rows, masks)
+            checked, callers, conflicts, leads = check_calls(root, region, ordered, rows, masks)
             print(serial if slot is None else f"{serial}-slot{slot}", "direct calls", checked,
-                  "callers", callers, "conflicts", len(conflicts))
+                  "callers", callers, "conflicts", len(conflicts), "leads", len(leads))
+            for symbol, offset, count in leads:
+                print("  lead", symbol, "file offset", offset, "callers", count)
             for image, caller, callee, actual in conflicts:
                 print("  conflict", image, caller, "expected", callee, "found", actual)
         suffix = "" if slot is None else f"-slot{slot}"
