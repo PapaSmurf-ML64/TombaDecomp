@@ -14,13 +14,21 @@ extern u8 D_80010DB0[];
 extern u8 D_800108A8[];
 extern u8 D_80114570[];
 extern u8 D_80114578[];
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E7764);
+INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E9120);
+
+INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E91F8);
+
+INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E92D4);
+
+INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E94C8);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E9580);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E9C34);
+INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E95E4);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E9C48);
+INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E98A4);
+
+INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E99DC);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EA16C);
 
@@ -706,12 +714,12 @@ typedef struct {
     void *animation[90];
 } CommonAnimations;
 
-/* The split names this shared animation table as a function. */
-extern CommonAnimations func_800E7764;
+/* The shared animation table precedes the area jump tables. */
+extern CommonAnimations D_800E7764;
 
 /* Set the animation indexed by the current status entry. */
 void func_800EEF64(Obj *o) {
-    CommonAnimations table = func_800E7764;
+    CommonAnimations table = D_800E7764;
     o->unk24 = table.animation[*(u16 *)(D_8009B698 + 0x2C)];
 }
 

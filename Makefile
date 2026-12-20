@@ -61,13 +61,14 @@ $(BUILD)/main_syms.ld: $(BUILD)/$(TARGET).elf
 	  if ((a < 0x800E7388 || a > 0x801FFFFF) && (a < 0x1F800000 || a > 0x1F800FFF)) printf "%s = 0x%s;\n", $$3, $$1 }' | sort -u > $@
 
 define OVERLAY_RULES
+$(1)_CALLBACKS := $(if $(filter x%,$(1)),overlays/area_callbacks.ld)
 $(1)_S := $$(shell find -L asm/overlays/$(1) -name '*.s' -not -path '*/nonmatchings/*' 2>/dev/null)
 $(1)_C := $$(wildcard src/overlays/$(1)/*.c)
 $(1)_O := $$(patsubst %.s,$(BUILD)/%.o,$$($(1)_S)) $$(patsubst %.c,$(BUILD)/%.o,$$($(1)_C))
 
-$(BUILD)/overlays/$(1).elf: $$($(1)_O) overlays/$(1).ld $(BUILD)/main_syms.ld $(BUILD)/scratchpad_syms.txt
+$(BUILD)/overlays/$(1).elf: $$($(1)_O) overlays/$(1).ld $$($(1)_CALLBACKS) $(BUILD)/main_syms.ld $(BUILD)/scratchpad_syms.txt
 	@mkdir -p $(BUILD)/overlays
-	$(LD) $(OVL_LDFLAGS) -T overlays/$(1).ld -T overlays/$(1)_undefined_funcs_auto.txt \
+	$(LD) $(OVL_LDFLAGS) $$(addprefix -T ,$$($(1)_CALLBACKS)) -T overlays/$(1).ld -T overlays/$(1)_undefined_funcs_auto.txt \
 	      -T overlays/$(1)_undefined_syms_auto.txt -Map $(BUILD)/overlays/$(1).map -o $$@
 
 $(BUILD)/overlays/$(1).bin: $(BUILD)/overlays/$(1).elf

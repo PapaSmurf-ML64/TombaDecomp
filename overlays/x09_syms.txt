@@ -224,5 +224,5 @@ func_80122E44 = 0x80122E44; // function_owner:func_80122B6C
 func_8012302C = 0x8012302C; // type:func size:0x13C
 func_80123038 = 0x80123038; // function_owner:func_8012302C
 func_80115214 = 0x80115214; // function_owner:func_801158F0
-jtbl_80115274 = 0x80115274; // type:jtbl
+jtbl_80115274 = 0x80115274; // type:jtbl function_owner:func_801182CC
 func_801155A8 = 0x801155A8; // function_owner:func_80129240

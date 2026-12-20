@@ -35,7 +35,9 @@ segments:
     vram: 0x800E7388
     subsegments:
       - [0x0, rodata, header]
-      - [0x3DC, c, x17_common]
+      - [0x3DC, rodata, animations]
+      - [0x544, .rodata, x17_common]
+      - [0x1D98, c, x17_common]
   - name: x17_data
     type: code
     align: 4

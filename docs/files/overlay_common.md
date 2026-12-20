@@ -1,8 +1,16 @@
 # Area-overlay common module (x00_common)
 
-All 17 area overlays start with the same engine module (code 0x800E7764-0x80113D98).
+All 17 area overlays start with the same engine module (code 0x800E9120-0x80113D98).
 The other 16 area overlays include `src/overlays/x00/x00_common.c` directly.
 The progress table counts this common code once.
+
+The 90 animation pointers at `D_800E7764` precede the shared jump tables.
+The tables belong to the corresponding functions in the common C file.
+The stage dispatchers call area-specific functions. In other areas those
+addresses can fall inside unrelated code or data, so the linker uses
+`overlays/area_callbacks.ld` for missing callback symbols.
+After pulling the split, refresh all area overlays with
+`tools/worker_setup.sh --no-build` in a clean worker checkout.
 
 ## Structures / globals
 - `Obj` (include/obj.h): actor view. 0x06 sub-state, 0x0A state,
@@ -20,7 +28,7 @@ func_80110DA0, func_800F73FC, func_80113C20, func_80113CB8, func_80108C70,
 func_800EDB40 (plus func_800ECF6C, func_80113010 earlier).
 
 Session 2 (agent O, 2026-11-28) added ~65 more matches (see `git log`).
-Split leftovers still truncated: func_800E9C34, func_800EB6D8, func_800EB728, func_800EC5B8.
+Split leftovers still truncated: func_800EB6D8, func_800EB728, func_800EC5B8.
 NONMATCHING (notes in source): func_800EDD9C,
 func_800EDE44, func_800EDCA8, func_800FE3D4, func_8010DC68, func_8011068C,
 func_8011070C, func_800FB4EC.
