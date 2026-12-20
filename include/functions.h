@@ -225,6 +225,7 @@ void func_8001F6D4(void);
 s32 func_80020434(s32 id);
 s32 func_800204E0(s32 id, s16 note);
 void func_80023020(Obj *obj);
+typedef struct PadState PadState;
 s32 func_80068AA8(s32 port);
 s32 func_80068C60(s32, s32, s32);
 void SsSetStereo(void);
@@ -465,5 +466,8 @@ void _spu_setInTransfer(s32 active);
 
 void putchar(int);
 u32 strlen(const char *);
+
+void func_8006A38C(PadState *pad, u8 index);
+void func_8006A3CC(PadState *pad, u8 index);
 
 #endif
