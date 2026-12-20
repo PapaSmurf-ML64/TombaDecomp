@@ -6542,7 +6542,7 @@ void func_800FCEDC(Obj *o) {
     }
 }
 
-/* NONMATCHING: 129/394 words differ due to velocity scheduling and separate stage and area loads. */
+/* NONMATCHING: 74/392 words differ. Taking the event pointer before copying the animation table restores the length but loads the pointer early. Velocity scheduling also differs. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FD49C);
 
 /* Start a transition and wait 180 frames before clearing the player flags. */
