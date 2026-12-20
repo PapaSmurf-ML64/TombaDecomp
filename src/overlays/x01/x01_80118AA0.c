@@ -119,8 +119,84 @@ s32 func_80118E20(Obj *parent) {
     return 0;
 }
 
-/* NONMATCHING notes: camera reload and sign extension shift the motion code, 110/193 words differ. */
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80118AA0", func_80118F44);
+extern void *D_8013D8B8;
+
+/* Move from the camera toward x = 2910 while spinning and spawning objects. */
+void func_80118F44(Obj *obj) {
+    /* A field access makes GCC reload the camera after the velocity store. */
+    struct CameraX { s16 x; } *camera;
+
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unk1E = 10;
+        obj->unkD = 0;
+        /* Scalar writes keep the model and animation reads in order. */
+        *(s32 *)((u8 *)obj + 0x3C) = D_1F8002D4[0];
+        *(void **)((u8 *)obj + 0x24) = D_8013D8B8;
+        obj->unk30 = obj->unk40->h.i;
+        obj->unk34 = obj->y.h.i;
+        obj->unk38 = obj->unk44->h.i;
+        obj->unkA = 2;
+        obj->unk8C = 0;
+        obj->unkF = -10;
+        break;
+    case 1:
+        switch (obj->unk5) {
+        case 0:
+            if (D_8009BCA8 && D_8009BCA9 == 13) {
+                /* Keep the camera reads interleaved with the coordinate writes. */
+                *(s16 *)((u8 *)obj->unk40 + 2) = D_1F80016A;
+                *(s16 *)((u8 *)obj + 0x16) = D_1F80016E - 32;
+                obj->unk44->h.i = D_1F800172;
+                obj->unk5++;
+            }
+            break;
+        case 1:
+            func_80022E44(obj);
+            obj->unk20 = 60;
+            obj->unk82 = 384;
+            obj->unk5++;
+            camera = (struct CameraX *)&D_1F80016A;
+            obj->unk80 = (s32)((2910U - camera->x) << 8) / 32;
+            if (camera->x < 2910) {
+                obj->unk2E = 0;
+            } else {
+                obj->unk2E = 1;
+            }
+            obj->unk88 = 0;
+            break;
+        case 2:
+            func_80022E44(obj);
+            if (obj->unk88 <= 64) {
+                obj->unk40->w += obj->unk80 * 256;
+                obj->y.w -= (D_8007DB88[obj->unk88 & 255] * obj->unk82) >> 4;
+                obj->unk88 += 2;
+            }
+            if (obj->unk2E) {
+                obj->unk8C += 4;
+            } else {
+                obj->unk8C -= 4;
+            }
+            func_80118E20(obj);
+            if (--obj->unk20 == -1) {
+                obj->unk5++;
+            }
+            break;
+        case 3:
+            D_8009C3E9 = 1;
+            func_80029944(13, 1);
+            obj->unk4 = 3;
+            break;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 extern u8 D_800771FC[];
 extern void *D_8013D88C, *D_8013D894, *D_8013D89C;
