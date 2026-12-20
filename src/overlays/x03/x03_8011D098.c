@@ -420,8 +420,120 @@ void func_8011DE38(Obj *obj) {
     }
 }
 
-/* NONMATCHING: 5/468 words differ in the stack slot for the sprite part pointer. */
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_8011DF10);
+typedef struct {
+    u32 tag, color;
+    s16 x0, y0;
+    u32 uv0;
+    s16 x1, y1;
+    u32 uv1;
+    s16 x2, y2;
+    u16 uv2, pad;
+    s16 x3, y3;
+    u16 uv3, pad2;
+} X03Quad;
+
+typedef struct {
+    u32 uv0, uv1;
+    u16 uv2;
+    u8 width, height;
+    u16 uv3;
+    s8 x, y;
+} X03Part;
+
+/* Round each projection separately and add the origin first. */
+#define X03_PROJECT(origin, table, dx, dy, angle, turn) \
+    ((origin) + (((dx) * (table)[angle]) >> 12) + \
+     (((dy) * (table)[((angle) + (turn)) & 255]) >> 12))
+
+/* Draw the scaled, rotated parts of the current frame, mirrored by facing. */
+void func_8011DF10(Obj *obj) {
+    X03Quad *quad;
+    X03Part *part;
+    /* Keep the frame in a1 while reloading the base for the part offset. */
+    register s16 *frame __asm__("a1");
+    s32 screen;
+    s16 x, y;
+    s16 dx, dy, width, height;
+    u16 back, angle;
+    u32 scale;
+
+    func_800459E0(obj, &D_1F800070, &D_1F800074);
+    screen = D_1F800070;
+    x = screen;
+    y = screen >> 16;
+    frame = (s16 *)obj->unk3C;
+    frame += *(u16 *)obj->unk24 * 2;
+    back = (obj->unk8C + 128) & 255;
+    angle = obj->unk8C & 255;
+    part = (X03Part *)(*(volatile s32 *)&obj->unk3C + frame[1]);
+    D_1F800078 = frame[0];
+    do {
+        quad = (X03Quad *)D_1F800164;
+        /* Signed scale tests followed by unsigned reads preserve the part
+           pointer's stack slot. Unscaled offsets use unsigned loads. */
+        if (*(s8 *)&obj->unkA5) {
+            scale = obj->unkA5;
+            dx = part->x * scale >> 8;
+            width = part->width * scale >> 8;
+        } else {
+            dx = (s8)*(u8 *)&part->x;
+            width = part->width;
+        }
+        if (*(s8 *)&obj->unkA6) {
+            scale = obj->unkA6;
+            dy = part->y * scale >> 8;
+            height = part->height * scale >> 8;
+        } else {
+            dy = (s8)*(u8 *)&part->y;
+            height = part->height;
+        }
+        if (obj->unk2E & 1) {
+            quad->x0 = X03_PROJECT(x, D_8007DB88, -dx, -dy, back, 192);
+            quad->y0 = X03_PROJECT(y, D_8007D988, -dx, -dy, back, 192);
+            quad->x1 = X03_PROJECT(x, D_8007DB88, (dx + width), -dy, angle, 64);
+            quad->y1 = X03_PROJECT(y, D_8007D988, (dx + width), -dy, angle, 64);
+            quad->x2 = X03_PROJECT(x, D_8007DB88, -dx, (dy + height), back, 64);
+            quad->y2 = X03_PROJECT(y, D_8007D988, -dx, (dy + height), back, 64);
+            quad->x3 = X03_PROJECT(x, D_8007DB88, (dx + width), (dy + height), angle, 192);
+            quad->y3 = X03_PROJECT(y, D_8007D988, (dx + width), (dy + height), angle, 192);
+        } else {
+            dx = -(dx + width);
+            quad->x1 = X03_PROJECT(x, D_8007DB88, -dx, -dy, back, 192);
+            quad->y1 = X03_PROJECT(y, D_8007D988, -dx, -dy, back, 192);
+            quad->x0 = X03_PROJECT(x, D_8007DB88, (dx + width), -dy, angle, 64);
+            quad->y0 = X03_PROJECT(y, D_8007D988, (dx + width), -dy, angle, 64);
+            quad->x3 = X03_PROJECT(x, D_8007DB88, -dx, (dy + height), back, 64);
+            quad->y3 = X03_PROJECT(y, D_8007D988, -dx, (dy + height), back, 64);
+            quad->x2 = X03_PROJECT(x, D_8007DB88, (dx + width), (dy + height), angle, 192);
+            quad->y2 = X03_PROJECT(y, D_8007D988, (dx + width), (dy + height), angle, 192);
+        }
+        if (func_80045AF8((u8 *)quad)) {
+            ((u8 *)quad)[7] = 0x2D;
+            if (obj->unkD >> 7) {
+                ((u8 *)quad)[7] |= 2;
+            } else {
+                ((u8 *)quad)[7] &= ~2;
+            }
+            quad->uv0 = part->uv0;
+            quad->uv1 = part->uv1;
+            quad->uv2 = part->uv2;
+            quad->uv3 = part->uv3;
+            ((u16 *)&quad->uv1)[1] += obj->unk1E;
+            if (obj->unkD & 1) {
+                ((u16 *)&quad->uv0)[1] = obj->unk8;
+            }
+            if (obj->unkB) {
+                func_80045C00(&quad->tag, D_1F8001E0 + 16, D_1F800074, obj->unkF, 0x9000000);
+            } else {
+                func_80045BA4(&quad->tag, D_1F8001E0 + 16, D_1F800074, obj->unkF, 0x9000000);
+            }
+            D_1F800164 += sizeof(X03Quad);
+        }
+        part++;
+    } while (--D_1F800078);
+}
+
+#undef X03_PROJECT
 
 
 /* Run the object-pair handler. */
@@ -2949,8 +3061,72 @@ void func_80123EC8(Obj *obj) {
     }
 }
 
-/* NONMATCHING: 4/114 words differ in the frame pointer and bounds lookup registers. */
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_8012434C);
+extern Frame8 *D_80138274[];
+extern u16 D_80134FC8[][4];
+
+/* Play the triggered animation and use the subtype's first frame for idle bounds. */
+void func_8012434C(Obj *obj) {
+    Frame8 *frame;
+    /* Form the byte offset separately and reuse v0 for the first bound.
+       GCC otherwise puts the frame index in v1 instead of the box pointer. */
+    register s32 offset __asm__("v0");
+    register u16 *box __asm__("v1");
+    u8 *table;
+
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unkF = -6;
+        obj->unk1E = 8;
+        obj->unkD = 0;
+        obj->unk69 = 0;
+        obj->unk3C = D_1F8002D4[0];
+        obj->unk24 = 0;
+        break;
+    case 1:
+        if (func_80022E44(obj)) {
+            switch (obj->unk5) {
+            case 0:
+                if (obj->unk69) {
+                    func_8001FFE8(115);
+                    obj->unk0 = 2;
+                    obj->unk5++;
+                    obj->unk24 = D_80138274[obj->unk3];
+                    func_800229FC(obj);
+                }
+                break;
+            case 1:
+                if (func_80022A50(obj)) {
+                    obj->unk0 = 1;
+                    obj->unk69 = 0;
+                    obj->unk24 = 0;
+                    obj->unk5--;
+                }
+                break;
+            }
+            frame = obj->unk24;
+            if (!frame) {
+                frame = D_80138274[obj->unk3];
+            }
+            do {
+                offset = frame->unk2 * sizeof(D_80134FC8[0]);
+                table = (u8 *)D_80134FC8;
+            } while (0);
+            box = (u16 *)(offset + table);
+            offset = *box++;
+            obj->unk6C = offset;
+            obj->unk6E = *box++;
+            obj->unk70 = *box++;
+            obj->unk72 = *box;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 
 /* Set the sprite's bounds and texture before updating its animation. */

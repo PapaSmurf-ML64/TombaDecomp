@@ -6,6 +6,8 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_8011DF10` | Scale, rotate and mirror the parts of a sprite before submitting visible quads. |
+| `func_8012434C` | Play a triggered animation and read idle bounds from the first frame of the subtype. |
 | `func_8011E984` | Link the contacted object and save its facing if the subtype is nonzero. |
 | `func_8011EC1C` | Skip subtype 4 and mark the second object before reacting to contact. |
 | `func_8011F490` | Link the second object for contact result 2 when its variant is nonzero. |
