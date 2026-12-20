@@ -2,7 +2,8 @@
 """Generate the text-section subsegments of scus_942.36.yaml.
 
 - PsyQ 3.7 library objects with a unique signature match become their own
-  `asm` segment (psyq/<LIB>/<OBJ>), using exact object boundaries.
+  segment (psyq/<LIB>/<OBJ>) at the original object boundaries. The
+  `c` type includes partially matched objects with INCLUDE_ASM stubs.
 - Game code is split into `c` segments at GAME_BOUNDARIES (derived from
   which functions reference each rodata chunk; refine as files are learned).
 - Other library ranges retain their start address and are tracked separately.
@@ -81,6 +82,7 @@ PSYQ_C = {
     'psyq/libcd/c_008',
     'psyq/libcd/c_009',
     'psyq/libcd/c_010',
+    'psyq/libcd/c_011',
     'psyq/libcd/cdread',
     'psyq/libcd/cdread2',
     'psyq/libcd/cdrom',
@@ -159,6 +161,7 @@ PSYQ_C = {
     'psyq/libsnd/tempo',
     'psyq/libsnd/ut_gpa',
     'psyq/libsnd/ut_gva',
+    'psyq/libsnd/ut_keyv',
     'psyq/libsnd/ut_rdel',
     'psyq/libsnd/ut_rdep',
     'psyq/libsnd/ut_rev',
@@ -196,6 +199,7 @@ PSYQ_C = {
     'psyq/libspu/s_q',
     'psyq/libspu/s_r',
     'psyq/libspu/s_rrwa',
+    'psyq/libspu/s_sav',
     'psyq/libspu/s_sk',
     'psyq/libspu/s_snv',
     'psyq/libspu/s_sra',

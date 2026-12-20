@@ -19,7 +19,6 @@ extern s32 SpuSetReverbDepth(void *);
 extern u32 SpuSetReverbVoice(s32, u32);
 extern s32 func_8001FF28(s32);
 extern s16 D_800A3030[];
-extern s16 SsUtKeyOffV(s16);
 extern s16 D_800A2790, D_8009B074, D_8009B078;
 extern u8 D_1F8001CF;
 extern void func_8001758C(void);
@@ -2577,7 +2576,6 @@ void func_8001F6D4(void) {
 
 extern s16 D_800A306A[], D_1F8003A8[];
 extern s32 D_8009B070;
-extern s16 SsUtKeyOnV(s16, s16, s16, s16, s32, s32, s32, s32);
 Frame8 *func_8001FCE4(u16 i);
 
 /* Start the queued sound if its priority permits, applying the requested overrides. */
@@ -2622,7 +2620,7 @@ s32 func_8001FD20(u16 v)
 {
     if (D_8009E438[v] != 0) {
         D_8009BC28[v] = 15;
-        return SsUtKeyOffV(v);
+        return (s16)SsUtKeyOffV(v);
     }
     return -1;
 }
@@ -2797,7 +2795,6 @@ s32 func_80020264(s32 id, s32 interval, s32 step, s32 duration) {
 }
 
 extern s16 D_1F8003A8[];
-extern s16 SsUtKeyOnV(s16, s16, s16, s16, s32, s32, s32, s32);
 /* Key on the voice allocated for sound id using its table entry (pitch from D_1F8003A8). */
 s32 func_80020434(s32 id)
 {
@@ -2805,7 +2802,7 @@ s32 func_80020434(s32 id)
     u8 *e;
     id = (id & 0x3FF) * 2;
     e = (u8 *)(D_80077AEC[D_800778E4[id]] + D_800778E5[id]);
-    return SsUtKeyOnV(ch, D_1F8003A8[e[0]], e[1], e[2], e[3], 0, e[4], e[4]);
+    return SsUtKeyOnV((s16)ch, D_1F8003A8[e[0]], e[1], e[2], e[3], 0, e[4], e[4]);
 }
 
 /* Like func_80020434 but with an explicit note. */
@@ -2815,7 +2812,7 @@ s32 func_800204E0(s32 id, s16 note)
     u8 *e;
     id = (id & 0x3FF) * 2;
     e = (u8 *)(D_80077AEC[D_800778E4[id]] + D_800778E5[id]);
-    return SsUtKeyOnV(ch, D_1F8003A8[e[0]], e[1], e[2], note, 0, e[4], e[4]);
+    return SsUtKeyOnV((s16)ch, D_1F8003A8[e[0]], e[1], e[2], note, 0, e[4], e[4]);
 }
 
 /* Send sound command 0x1000|x. */

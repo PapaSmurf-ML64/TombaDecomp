@@ -23,6 +23,8 @@ ReadyCallback CdReadyCallback(ReadyCallback callback);
 void StClearRing(void);
 
 u32 _SpuSetAnyVoice(s32 on, u32 voices, s32 low, s32 high);
+s16 SsUtKeyOnV(s32 voice, s16 bank, s32 program, s32 tone, s32 note, s32 fine, s16 left, s16 right);
+s32 SsUtKeyOffV(s16 voice);
 s32 _SsVmPitchBend(s16 id, s16 bank, s16 program, u16 bend);
 void _SsVmKeyOffNow(u8 unused);
 s32 _SsVmKeyOn(s16 id, s16 bank, s16 program, u16 note, u16 velocity, u16 pan);
