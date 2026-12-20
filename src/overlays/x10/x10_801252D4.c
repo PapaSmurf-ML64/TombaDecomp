@@ -40,9 +40,7 @@ static inline void endDialogue(Obj *obj) {
     obj->unk6 = 0;
 }
 
-/* NONMATCHING notes: 3/320 words differ in argument setup for dialogue 9.
- * A shared animation tail with a separate subtype read matches both call sites
- * except for the position pointer, which GCC schedules after both constants. */
+/* NONMATCHING notes: 3/320 words differ in position pointer setup for dialogue 9. */
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_801252D4", func_801252D4);
 
 void func_801252D4(Obj *obj);

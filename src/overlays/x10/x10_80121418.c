@@ -648,9 +648,7 @@ void func_801227E8(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: 7/388 words differ in the motion table address addition
- * and three timer loads relative to the substate reads. Isolating the timer
- * stores with a saved substate moves the following position reads. */
+/* NONMATCHING notes: 7/388 words differ in motion table addition and timer setup relative to substate reads. */
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_80121418", func_80122A28);
 
 void func_80122A28(Obj *);

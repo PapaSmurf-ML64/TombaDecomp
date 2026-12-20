@@ -667,10 +667,61 @@ void func_8012C1A0(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: 22/124 words differ because GCC keeps the camera X value across three position stores. */
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8012ABE0", func_8012C2EC);
+extern s16 D_8012E7CC[];
 
-void func_8012C2EC(Obj *obj);
+/* Spawn up to eight objects relative to the camera and wait before releasing the controller. */
+void func_8012C2EC(Obj *obj) {
+    /* Read X through a field so GCC reloads it after writing the child position. */
+    struct CameraX { s16 x; } *camera;
+    u8 state = obj->unk4;
+    s32 i;
+    s16 *offset;
+    Obj *child;
+
+    switch (state) {
+    case 0:
+        if (D_8009BCA2) {
+            obj->unk4 = state + 1;
+        }
+        break;
+    case 1:
+        if (D_8009BCA0.unk0 == 1) {
+            obj->unk4 = state + 1;
+            obj->unk8 = 60;
+        }
+        break;
+    case 2:
+        if (--obj->unk8 == 0) {
+            offset = D_8012E7CC;
+            for (i = 0; i < 8; i++) {
+                child = func_80018354();
+                if (child) {
+                    child->unk2 = 0x3A;
+                    child->unk0 = 2;
+                    child->unkC = i;
+                    child->unk3 = 3;
+                    child->unkA = 2;
+                    child->unk8C = 0;
+                    camera = (struct CameraX *)&D_1F80016A;
+                    child->x.h.i = camera->x + offset[0];
+                    child->y.h.i = D_1F80016E + offset[1];
+                    child->z.h.i = D_1F800172 + offset[2];
+                    child->unk74 = D_1F80016A + offset[0] / 2;
+                    offset += 4;
+                }
+            }
+            obj->unk8 = 300;
+            obj->unk4++;
+        }
+        break;
+    case 3:
+        if (--obj->unk8 == -1) {
+            D_8009BCA0.unk0 = 2;
+            func_8001891C((s32 *)obj);
+        }
+        break;
+    }
+}
 
 /* Run the update for subtype 0 in area 0. */
 void func_8012C4DC(Obj *obj) {

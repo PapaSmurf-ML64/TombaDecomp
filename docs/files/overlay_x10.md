@@ -128,6 +128,7 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 | `func_801203D4` | Clear the scratch counter when the object-pair check succeeds. |
 | `func_80121390` | Copy the parent’s low rotation byte into the object. |
 | `func_80121E4C` | Copy the parent’s low rotation byte into the object. |
+| `func_8012C2EC` | Make eight spawn attempts relative to the camera, advancing the offset table on success. |
 | `func_8012C4DC` | Run the update for subtype 0 in area 0. |
 | `func_8012C8E4` | Return immediately. |
 | `func_8012C8EC` | Set the object state to 3. |
@@ -270,9 +271,6 @@ single-pass loop ordered those reads correctly but displaced the following
 position reads. Binding the motion table base did not fix the operand order.
 A future match must also preserve the shared calls to `func_80122B1C` and
 `func_80122E44` inside this routine.
-
-`func_8012C2EC` differs in 22 of 124 words. GCC keeps camera X in a
-register while writing the child position instead of loading it again.
 
 `func_8011687C` differs in 138 of 255 words. GCC assigns different
 registers to the packed texture coordinates in four polygon loops.
