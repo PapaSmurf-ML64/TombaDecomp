@@ -137,7 +137,6 @@ returns the player to state 1 and clears the task's step and sub-state.
 
 ## Not matched
 - `func_800EB490` uses handwritten GTE operations for projection and packet emission. It remains in assembly.
-- `func_800F2F80` remains in assembly. The compiler merges the last two helper calls.
 - The current split config marks `func_800EA86C` as an internal label
   in `func_800EA610` and `func_800EA9B8` as an internal label in
   `func_800EA898`. Both enclosing routines remain in assembly.
@@ -219,6 +218,7 @@ From the source comments; not yet described in the sections above.
 | `func_800F2058` | Face the player and restore the saved direction after the helper finishes. |
 | `func_800F2C28` | Object init from box/type table D_800FDEF4; animation by unk2E, started at frame 0. |
 | `func_800F2EA0` | Spawns the helper object; its kind depends on progress flags C16D-C16F. |
+| `func_800F2F80` | Select a group 3 helper line from progress flags or update progress without spawning a helper. Line 3 can also set `unk6` to 2. |
 | `func_800F3D2C` | Return immediately. |
 | `func_800F3D34` | Return immediately. |
 | `func_800F4134` | Object init from box/type table D_800FDF64: collision box, attributes and animation (by unkB4); brightness 0x7F. |

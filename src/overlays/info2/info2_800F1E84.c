@@ -508,5 +508,71 @@ s32 func_800F2EA0(Obj *obj) {
     return 1;
 }
 
-/* NONMATCHING notes: 25/100 words differ. Sharing group and line arguments recovers the earlier branches but GCC merges the final helper calls. */
-INCLUDE_ASM("asm/overlays/info2/nonmatchings/info2_800F1E84", func_800F2F80);
+extern u8 D_8009C158, D_8009C482;
+
+/* Spawn the type 3 helper or advance the progress flags without starting a message. */
+s16 func_800F2F80(Obj *obj) {
+    SPos pos;
+    u8 progress;
+    s16 result;
+    /* Keep the three helper arguments in their call registers across the flag tests. */
+    register SPos *position __asm__("a2");
+    register s32 group __asm__("a0");
+    register s32 line __asm__("a1");
+
+    pos = *(SPos *)&obj->x;
+    position = &pos;
+    if (D_8009C16D != 255) {
+        group = 3;
+        line = 0;
+        goto spawn;
+    }
+    progress = D_8009C175;
+    if (progress == 255) {
+        group = 3;
+        line = 11;
+        goto spawn;
+    }
+    if (progress == 0) {
+        if (D_8009C172) {
+            /* Store the helper before reading progress again. */
+            *(Obj *volatile *)&obj->unk90 = func_800307AC(3, 3, position);
+            if (D_8009C175) {
+                return D_8009C175;
+            }
+            obj->unk6 = 2;
+            *(s16 *)&obj->unkAC = 0x69;
+            return 1;
+        }
+        if (!D_8009C30E) {
+            D_8009C30E++;
+            return 0;
+        }
+        group = 3;
+        line = 2;
+        goto spawn;
+    }
+    if (progress == 1) {
+        D_8009C175 = progress + 1;
+        return 0;
+    }
+    if (D_8009C158 == 255) {
+        group = 3;
+        if (D_8009C482) {
+            D_8009C313 = 1;
+            return 0;
+        }
+        line = 8;
+spawn:
+        obj->unk90 = func_800307AC(group, line, position);
+        /* The separate return path keeps GCC from merging this call with line 5. */
+        result = 1;
+        goto done;
+    }
+    group = 3;
+    line = 5;
+    obj->unk90 = func_800307AC(group, line, position);
+    return 1;
+done:
+    return result;
+}
