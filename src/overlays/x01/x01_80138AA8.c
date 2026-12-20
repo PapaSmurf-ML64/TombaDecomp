@@ -74,7 +74,7 @@ void func_80139610(Obj *obj);
 void func_801397E8(Obj *obj);
 
 /* Spawn the target of the area trigger while progress permits. */
-inline void func_80138DB8(X01Trigger *trigger) {
+void func_80138DB8(X01Trigger *trigger) {
     Obj *obj;
 
     if (D_8009C11A < 2 && !(D_8009BCEC & 0x100)) {
@@ -127,8 +127,8 @@ s32 func_80138E64(X01Trigger *trigger) {
         if (D_8009C618 != phase) {
             goto done;
         }
-        pressed = *(u16 *)0x1F8001FC;
-        if (pressed & *(u16 *)0x1F8003C4) {
+        pressed = D_1F8001FC;
+        if (pressed & D_1F8003C4) {
             success = 1;
             trigger->armed = 1;
             D_8009BCAA = 1;
@@ -140,42 +140,6 @@ done:
 }
 
 extern u8 D_8009C224;
-
-/* Release the input and player restrictions after the interaction. */
-static inline void releaseTrigger(void) {
-    D_8009BCA6 = 0;
-    D_8009BCAA = 0;
-    D_800A5458 = 0;
-    D_8009BCA7 = 0;
-}
-
-/* Stop the target and mark the interaction complete. */
-static inline void finishTrigger(Obj *obj, Obj *target) {
-    /* Reuse v0 for the state constants and reserve v1 for the linked object.
-       Otherwise GCC loads the progress pointer before clearing the link field. */
-    register Obj *linked asm("v1");
-    register s32 value asm("v0");
-
-    value = 1;
-    D_800A539C = value;
-    D_800A539D = 0;
-    D_800A539E = 0;
-    linked = (Obj *)D_8009B698;
-    value = 0xFFFF;
-    linked->unk2E = value;
-    value = 3;
-    target->unk69 = 0;
-    target->unk80 = 0;
-    target->unk82 = 0;
-    target->unk7C = 0;
-    target->unk7E = 0;
-    target->unk4 = 2;
-    target->unk5 = value;
-    target->unk6 = 0;
-    obj->unk4 = value;
-    obj->unk5 = 0;
-    obj->unk6 = 0;
-}
 
 /* Show the message for this stage and launch the target toward the player on the second visit. */
 void func_80138F88(X01Trigger *trigger) {
@@ -269,14 +233,42 @@ void func_80138F88(X01Trigger *trigger) {
             }
             messageId = 19;
             if (!--obj->unk8) {
-                finishTrigger(obj, target);
+                {
+                    /* Reuse v0 for the state constants and reserve v1 for the linked object.
+                       Otherwise GCC loads the progress pointer before clearing the link field. */
+                    register Obj *linked asm("v1");
+                    register s32 value asm("v0");
+
+                    value = 1;
+                    D_800A539C = value;
+                    D_800A539D = 0;
+                    D_800A539E = 0;
+                    linked = (Obj *)D_8009B698;
+                    value = 0xFFFF;
+                    linked->unk2E = value;
+                    value = 3;
+                    target->unk69 = 0;
+                    target->unk80 = 0;
+                    target->unk82 = 0;
+                    target->unk7C = 0;
+                    target->unk7E = 0;
+                    target->unk4 = 2;
+                    target->unk5 = value;
+                    target->unk6 = 0;
+                    obj->unk4 = value;
+                    obj->unk5 = 0;
+                    obj->unk6 = 0;
+                }
                 flags = &D_8009BCEC;
                 old = *flags;
                 D_8009C11A = 2;
                 *flags = old | 0x100;
                 func_80031124(messageId, 2);
             release:
-                releaseTrigger();
+                D_8009BCA6 = 0;
+                D_8009BCAA = 0;
+                D_800A5458 = 0;
+                D_8009BCA7 = 0;
             }
             break;
         case 2:
@@ -284,7 +276,32 @@ void func_80138F88(X01Trigger *trigger) {
             target->y.w += target->unk7E * 256;
             target->unk7E += 48;
             if (!--obj->unk8) {
-                finishTrigger(obj, target);
+                {
+                    /* Reuse v0 for the state constants and reserve v1 for the linked object.
+                       Otherwise GCC loads the progress pointer before clearing the link field. */
+                    register Obj *linked asm("v1");
+                    register s32 value asm("v0");
+
+                    value = 1;
+                    D_800A539C = value;
+                    D_800A539D = 0;
+                    D_800A539E = 0;
+                    linked = (Obj *)D_8009B698;
+                    value = 0xFFFF;
+                    linked->unk2E = value;
+                    value = 3;
+                    target->unk69 = 0;
+                    target->unk80 = 0;
+                    target->unk82 = 0;
+                    target->unk7C = 0;
+                    target->unk7E = 0;
+                    target->unk4 = 2;
+                    target->unk5 = value;
+                    target->unk6 = 0;
+                    obj->unk4 = value;
+                    obj->unk5 = 0;
+                    obj->unk6 = 0;
+                }
                 flags = &D_8009BCEC;
                 old = *flags;
                 D_8009C11A = 2;
@@ -347,7 +364,7 @@ void func_80139410(X01Trigger *trigger) {
 }
 
 /* Enable the area event when the player is in range and presses the required input. */
-inline s32 func_8013952C(Obj *obj) {
+s32 func_8013952C(Obj *obj) {
     u32 mode = D_8009C213;
     s32 success = 0;
     u16 pressed;
@@ -366,8 +383,8 @@ inline s32 func_8013952C(Obj *obj) {
         goto done;
     }
     if (D_8009C618 == 1) {
-        pressed = *(u16 *)0x1F8001FC;
-        if (pressed & *(u16 *)0x1F8003C4) {
+        pressed = D_1F8001FC;
+        if (pressed & D_1F8003C4) {
             success = 1;
             D_8009BCAA = 1;
             D_800A5458 = 1;
@@ -382,21 +399,8 @@ done:
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80138AA8", func_80139610);
 
 /* Set the object state to 3. */
-inline void func_801397DC(Obj *obj) {
+void func_801397DC(Obj *obj) {
     obj->unk4 = 3;
-}
-
-/* Set the trigger target position for this progress state. */
-static inline void initTriggerTarget(Obj *obj, s16 y, s16 z) {
-    obj->unk0 = 1;
-    obj->unk2 = 13;
-    obj->unk2E = 1;
-    obj->unkA = 2;
-    obj->x.h.i = 4187;
-    obj->y.h.i = y;
-    obj->unk3 = 0;
-    obj->unkC = 0;
-    obj->z.h.i = z;
 }
 
 /* Activate the trigger only if the target could be spawned. */
@@ -413,7 +417,15 @@ void func_801397E8(Obj *obj) {
         if (*progress == 1) {
             child = func_80018354();
             if (child) {
-                initTriggerTarget(child, -376, 618);
+                child->unk0 = 1;
+                child->unk2 = 13;
+                child->unk2E = 1;
+                child->unkA = 2;
+                child->x.h.i = 4187;
+                child->y.h.i = -376;
+                child->unk3 = 0;
+                child->unkC = 0;
+                child->z.h.i = 618;
                 *target = child;
                 D_8009C1C1 = 3;
                 *progress = 0;
@@ -423,7 +435,15 @@ void func_801397E8(Obj *obj) {
         } else {
             child = func_80018354();
             if (child) {
-                initTriggerTarget(child, -376, 618);
+                child->unk0 = 1;
+                child->unk2 = 13;
+                child->unk2E = 1;
+                child->unkA = 2;
+                child->x.h.i = 4187;
+                child->y.h.i = -376;
+                child->unk3 = 0;
+                child->unkC = 0;
+                child->z.h.i = 618;
                 *target = child;
                 obj->unk4 = 1;
             }
@@ -432,7 +452,15 @@ void func_801397E8(Obj *obj) {
     case 2:
         child = func_80018354();
         if (child) {
-            initTriggerTarget(child, -1748, 1340);
+            child->unk0 = 1;
+            child->unk2 = 13;
+            child->unk2E = 1;
+            child->unkA = 2;
+            child->x.h.i = 4187;
+            child->y.h.i = -1748;
+            child->unk3 = 0;
+            child->unkC = 0;
+            child->z.h.i = 1340;
             ((X01Trigger *)obj)->target = child;
             obj->unk4 = 1;
         }
@@ -552,23 +580,6 @@ void func_80139C04(Obj *obj) {
     }
 }
 
-/* Set the player state for the conversation and put the target in its waiting state. */
-static inline void prepareConversation(Obj *target, u8 *phase) {
-    D_800A5398.unk0 = 1;
-    D_800A53C6 = 1;
-    *phase = 5;
-    D_800A539D = 0;
-    D_800A539E = 0;
-    D_800A5436 = 0;
-    D_800A5442 = 0;
-    D_800A543A = 0;
-    D_800A5458 = 0;
-    if (target->unk5 != 5) {
-        target->unk5 = 5;
-        target->unk6 = 0;
-    }
-}
-
 /* Run one of two conversations and restore player control after the final delay. */
 void func_80139DF0(Obj *obj) {
     Obj *target = ((X01Trigger *)obj)->target;
@@ -586,11 +597,35 @@ void func_80139DF0(Obj *obj) {
         if (*phase == 1 && D_800A5401 && (u16)(D_800A53AE + 1750) < 6) {
             progress = &D_8009C247;
             if (!*progress) {
-                prepareConversation(target, phase);
+                D_800A5398.unk0 = 1;
+                D_800A53C6 = 1;
+                *phase = 5;
+                D_800A539D = 0;
+                D_800A539E = 0;
+                D_800A5436 = 0;
+                D_800A5442 = 0;
+                D_800A543A = 0;
+                D_800A5458 = 0;
+                if (target->unk5 != 5) {
+                    target->unk5 = 5;
+                    target->unk6 = 0;
+                }
                 *progress = 1;
                 obj->unk5++;
             } else if (*progress == 254) {
-                prepareConversation(target, phase);
+                D_800A5398.unk0 = 1;
+                D_800A53C6 = 1;
+                *phase = 5;
+                D_800A539D = 0;
+                D_800A539E = 0;
+                D_800A5436 = 0;
+                D_800A5442 = 0;
+                D_800A543A = 0;
+                D_800A5458 = 0;
+                if (target->unk5 != 5) {
+                    target->unk5 = 5;
+                    target->unk6 = 0;
+                }
                 obj->unk5++;
             }
         }
@@ -779,7 +814,7 @@ void func_8013A248(Obj *obj);
 void func_8013A42C(Obj *obj);
 
 /* Select the event handler from the two progress bytes. */
-inline void func_8013A58C(Obj *obj) {
+void func_8013A58C(Obj *obj) {
     switch (D_8009C1C1) {
     case 1:
         switch (D_8009C246) {
@@ -808,26 +843,8 @@ inline void func_8013A58C(Obj *obj) {
 }
 
 /* Set the object state to 3. */
-inline void func_8013A670(Obj *obj) {
+void func_8013A670(Obj *obj) {
     obj->unk4 = 3;
-}
-
-/* Position one half of the pair and select its model from the offset table. */
-static inline void initPairTarget(Obj *obj, s32 variant, u8 *volatile *block) {
-    u8 *table = *block;
-
-    obj->unk0 = 1;
-    obj->unk2 = 6;
-    obj->unk2E = 0;
-    obj->unkA = 16;
-    obj->unk3 = variant;
-    obj->unkC = 0;
-    obj->unkF = 0;
-    *(u8 **)((u8 *)obj + 0xA0) = *block + ((u32 *)table)[variant + 1];
-    obj->x.h.i = 3522;
-    obj->y.h.i = -933;
-    obj->unkA4 = 1;
-    obj->z.h.i = 2176;
 }
 
 /* Link the two targets and spawn at most thirty children according to progress. */
@@ -841,7 +858,23 @@ void func_8013A67C(Obj *obj) {
     }
     first = (Obj *)func_80018594();
     if (first) {
-        initPairTarget(first, 0, &D_1F800338);
+        {
+            /* Keep both reads of the scratchpad table pointer. */
+            u8 *table = *(u8 *volatile *)&D_1F800338;
+
+            first->unk0 = 1;
+            first->unk2 = 6;
+            first->unk2E = 0;
+            first->unkA = 16;
+            first->unk3 = 0;
+            first->unkC = 0;
+            first->unkF = 0;
+            *(u8 **)((u8 *)first + 0xA0) = *(u8 *volatile *)&D_1F800338 + ((u32 *)table)[1];
+            first->x.h.i = 3522;
+            first->y.h.i = -933;
+            first->unkA4 = 1;
+            first->z.h.i = 2176;
+        }
         ((X01Trigger *)obj)->target = first;
         obj->unk4 = 1;
         obj->unk5 = 0;
@@ -849,7 +882,23 @@ void func_8013A67C(Obj *obj) {
     }
     second = (Obj *)func_80018594();
     if (second) {
-        initPairTarget(second, 1, &D_1F800338);
+        {
+            /* Keep both reads of the scratchpad table pointer. */
+            u8 *table = *(u8 *volatile *)&D_1F800338;
+
+            second->unk0 = 1;
+            second->unk2 = 6;
+            second->unk2E = 0;
+            second->unkA = 16;
+            second->unk3 = 1;
+            second->unkC = 0;
+            second->unkF = 0;
+            *(u8 **)((u8 *)second + 0xA0) = *(u8 *volatile *)&D_1F800338 + ((u32 *)table)[2];
+            second->x.h.i = 3522;
+            second->y.h.i = -933;
+            second->unkA4 = 1;
+            second->z.h.i = 2176;
+        }
         obj->unk4 = 1;
         obj->unk5 = 0;
         obj->unk6 = 0;
@@ -868,7 +917,7 @@ void func_8013A67C(Obj *obj) {
 }
 
 /* Test whether the progress flag is below 0xFF. */
-inline s32 func_8013A83C(void) {
+s32 func_8013A83C(void) {
     return D_8009C1BE != 0xFF;
 }
 
@@ -997,7 +1046,7 @@ void func_8013A854(Obj *obj) {
 }
 
 /* Set the object state to 3. */
-inline void func_8013ACB0(Obj *obj) {
+void func_8013ACB0(Obj *obj) {
     obj->unk4 = 3;
 }
 
@@ -1006,7 +1055,28 @@ inline void func_8013ACB0(Obj *obj) {
 void func_8013ACBC(X01Trigger *trigger) {
     switch (trigger->state) {
     case 0:
-        func_80138DB8(trigger);
+        {
+            Obj *obj;
+
+            if (D_8009C11A < 2 && !(D_8009BCEC & 0x100)) {
+                obj = func_80018354();
+                if (obj) {
+                    obj->unk0 = 1;
+                    obj->unk2 = 0x16;
+                    obj->unkA = 2;
+                    obj->x.h.i = 4187;
+                    obj->y.h.i = -1286;
+                    obj->unk2E = 0;
+                    obj->unk3 = 0;
+                    obj->unkC = 0;
+                    obj->z.h.i = 1146;
+                    trigger->target = obj;
+                }
+                trigger->state = 1;
+            } else {
+                trigger->state = 3;
+            }
+        }
         break;
     case 1:
         if ((s16)func_80138E64(trigger)) {
@@ -1031,12 +1101,41 @@ void func_8013ADE8(Obj *obj) {
         func_80139410((X01Trigger *)obj);
         break;
     case 1:
-        if ((s16)func_8013952C(obj)) {
-            func_80139610(obj);
+        {
+            u32 mode = D_8009C213;
+            s32 success = 0;
+            u16 pressed;
+
+            if (mode == 0) {
+                goto done;
+            }
+            if (mode >= 4) {
+                goto done;
+            }
+            if (D_800A5401 == 0 || (u32)((u16)D_800A53D8[1] - 2733) >= 64 || D_800A53AE < -271) {
+                goto done;
+            }
+            if (obj->unk2C != 0) {
+                success = 1;
+                goto done;
+            }
+            if (D_8009C618 == 1) {
+                pressed = D_1F8001FC;
+                if (pressed & D_1F8003C4) {
+                    success = 1;
+                    D_8009BCAA = 1;
+                    D_800A5458 = 1;
+                    obj->unk2C = 1;
+                }
+            }
+        done:
+            if ((s16)success) {
+                func_80139610(obj);
+            }
         }
         break;
     case 2:
-        func_801397DC(obj);
+        obj->unk4 = 3;
         break;
     case 3:
         func_8001891C((s32 *)obj);
@@ -1054,11 +1153,35 @@ void func_8013AF5C(Obj *obj) {
         break;
     case 1:
         if (func_8013999C(obj)) {
-            func_8013A58C(obj);
+            switch (D_8009C1C1) {
+            case 1:
+                switch (D_8009C246) {
+                case 0:
+                    func_80139C04(obj);
+                    break;
+                case 1:
+                    func_80139DF0(obj);
+                    break;
+                }
+                break;
+            case 2:
+                if (D_8009C246 == 0) {
+                    func_8013A248(obj);
+                }
+                break;
+            case 3:
+                if (D_8009C246 == 0) {
+                    func_8013A42C(obj);
+                }
+                break;
+            case 0xFF:
+                func_80139DF0(obj);
+                break;
+            }
         }
         break;
     case 2:
-        func_8013A670(obj);
+        obj->unk4 = 3;
         break;
     case 3:
         func_8001891C((s32 *)obj);
@@ -1069,17 +1192,20 @@ void func_8013AF5C(Obj *obj) {
 
 /* Initialize the task, update while progress is incomplete, or finish and release it. */
 void func_8013B0D8(Obj *obj) {
+    s32 active;
+
     switch (obj->unk4) {
     case 0:
         func_8013A67C(obj);
         break;
     case 1:
-        if (func_8013A83C()) {
+        active = D_8009C1BE != 0xFF;
+        if (active) {
             func_8013A854(obj);
         }
         break;
     case 2:
-        func_8013ACB0(obj);
+        obj->unk4 = 3;
         break;
     case 3:
         func_8001891C((s32 *)obj);
