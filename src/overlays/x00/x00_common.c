@@ -926,7 +926,91 @@ void func_800EEFEC(Obj *o, s32 mode) {
 /* NONMATCHING: 3/100 words differ. GCC computes response one from the flags on both speed branches. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EF27C);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EF40C);
+s32 func_800EF27C(Obj *);
+
+/* Select a response to contact, or accelerate downward while unsupported. */
+void func_800EF40C(Obj *o) {
+    o->unkAD = 0;
+    if (o->unkAB != 2) {
+        switch (func_800EF27C(o)) {
+        case 1:
+            o->padCD[0] = 0;
+            o->padCD[1] = 0;
+            if ((D_8009BCEC & 64) && (D_8009C9D8[0] & D_1F8003C4))
+                o->unkA7 = 1;
+            D_8009B698[8] = o->unk2E & 1;
+            o->unk5 = 16;
+            o->unk6 = 0;
+            break;
+        case 2:
+            o->padCD[0] = 0;
+            o->padCD[1] = 0;
+            D_8009B698[8] = o->unk2E & 1;
+            o->unk5 = 23;
+            o->unk6 = 0;
+            break;
+        case 3:
+            o->padCD[0] = 0;
+            o->padCD[1] = 0;
+            D_8009B698[8] = o->unk2E & 1;
+            o->unk5 = 27;
+            o->unk6 = 0;
+            break;
+        case 4:
+            o->padCD[0] = 0;
+            o->padCD[1] = 0;
+            D_8009B698[8] = o->unk2E & 1;
+            if ((D_8009BCEC & 64) && (D_8009C9D8[0] & D_1F8003C4))
+                o->unkA7 = 1;
+            o->unk5 = 30;
+            o->unk6 = 0;
+            break;
+        case 5:
+            o->padCD[0] = 0;
+            o->padCD[1] = 0;
+            D_8009B698[8] = o->unk2E & 1;
+            o->unk5 = 33;
+            o->unk6 = 0;
+            break;
+        }
+    }
+    func_800431CC(o, 0, 0);
+    if (!(o->unk69 | o->unk9C | o->unk9E | o->pad9F[0] | o->unkBE)) {
+        o->unkAD = 1;
+        o->unk7E += 547;
+        o->y.w += o->unk7E * 256;
+        *(u16 *)(D_8009B698 + 32) = 33;
+        if (o->unk7E > 1094) {
+            o->unkAD = 0;
+            /* Keep the velocity reset ahead of the contact state change. */
+            ((volatile Obj *)o)->unk7E = 0;
+            ((volatile Obj *)o)->unk9C = 2;
+            o->unkAC = 1;
+            o->padC3 = 0;
+            o->padCD[0] = 0;
+            o->padCD[1] = 0;
+            D_8009C618 = 0;
+            if (o->unk5 == 3) {
+                o->unk20 = 10;
+                o->unk84 = 0;
+                o->unk88 = (o->unk2E & 1) ? 240 : 16;
+                o->unk8C = 0;
+                o->unk5 = 4;
+                o->unk6 = 1;
+            } else {
+                o->unk20 = 10;
+                o->unk84 = 0;
+                o->unk88 = (o->unk2E & 1) ? 240 : 16;
+                o->unk8C = 0;
+                o->unk5 = 2;
+                o->unk6 = 3;
+            }
+        }
+    } else {
+        o->unk7E = 0;
+        o->unk9C = 0;
+    }
+}
 
 /* Apply vertical acceleration until contact or the transition speed is reached. */
 s32 func_800EF6D4(Obj *o) {
