@@ -1058,7 +1058,146 @@ void func_80111F30(void) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_movement_common", func_80111F74);
+/* Drop on activation, shake on failure and spawn an effect on contact. */
+void func_80111F74(Obj *o) {
+    s32 enabled;
+
+    func_80022E44(o);
+    switch (o->unk5) {
+    case 0:
+        break;
+    case 1:
+        switch (o->unkC & 127) {
+        case 0:
+            if (D_8009C412) {
+                enabled = 1;
+                break;
+            }
+            goto locked;
+        case 1:
+            if (D_8009C430) {
+                enabled = 1;
+                break;
+            }
+            goto locked;
+        case 2:
+            if (D_8009C438) {
+                enabled = 1;
+                break;
+            }
+            goto locked;
+        case 3:
+            if (D_8009C439) {
+                enabled = 1;
+                break;
+            }
+            goto locked;
+        default:
+        locked:
+            func_80031124(0, 2);
+            enabled = 0;
+            break;
+        }
+        if (!enabled) {
+            func_80020058(24, 18);
+            o->unk5 = 5;
+            o->unk20 = 20;
+            break;
+        }
+        func_80110E90(o);
+        o->unk5 = 3;
+        /* Keep the timer and state stores in order before the stage check. */
+        ((volatile Obj *)o)->unk20 = 10;
+        *(volatile u16 *)&o->unkAC = 1;
+        if (*(s32 *)&D_8009BCC8 == 0x30009)
+            o->unk24 = D_80114D58[o->unkC & 0x7F][1];
+        else
+            o->unk24 = D_80114C98[D_8009BCC8 * 4 + (o->unkC & 0x7F)][1];
+        func_800229FC(o);
+        func_80020058(24, 8);
+        if (o->unk3 == 6)
+            func_8001E31C(25, 0);
+        break;
+    case 2:
+        o->unk5 = 6;
+        break;
+    case 3:
+        if (--o->unk20 == -1)
+            o->unk5++;
+        break;
+    case 4:
+        if ((o->unk82 += 32) > 1024)
+            o->unk82 = 1024;
+        o->y.w += o->unk82 * 256;
+        if (func_800436CC((u8 *)o, o->unk40->h.i, (s16)(o->y.h.i + 16))) {
+            func_800EAC50(o, o->x.h.i, o->y.h.i, o->z.h.i);
+            o->unk4 = 3;
+        } else {
+            func_80023020(o);
+        }
+        break;
+    case 5:
+        if (--o->unk20 == -1)
+            o->unk5++;
+        o->y.h.i = o->unk34 + (D_1F8001F8 & 1);
+        {
+            s32 jitter = func_80022570() & 3;
+            s32 x;
+
+            x = o->unk30 - 2;
+            o->unk40->h.i = x + jitter;
+        }
+        break;
+    case 6:
+        o->unk0 = 1;
+        o->unk4 = 1;
+        o->unk5 = 0;
+        o->y.h.i = o->unk34;
+        o->unk40->h.i = o->unk30;
+        break;
+    case 7:
+        switch (o->unkC & 127) {
+        case 0:
+            if (D_8009C412) {
+                enabled = 1;
+                break;
+            }
+            goto blocked;
+        case 1:
+            if (D_8009C430) {
+                enabled = 1;
+                break;
+            }
+            goto blocked;
+        case 2:
+            if (D_8009C438) {
+                enabled = 1;
+                break;
+            }
+            goto blocked;
+        case 3:
+            if (D_8009C439) {
+                enabled = 1;
+                break;
+            }
+            goto blocked;
+        default:
+        blocked:
+            func_80031124(0, 2);
+            enabled = 0;
+            break;
+        }
+        if (!enabled) {
+            func_80020058(24, 18);
+            o->unk5 = 5;
+            o->unk20 = 20;
+        } else {
+            func_800EAC50(o, o->x.h.i, o->y.h.i, o->z.h.i);
+            o->unk4++;
+        }
+        break;
+    }
+}
 
 /* Check the subtype flag before activation or release and shake on failure. */
 void func_80112384(Obj *o) {

@@ -291,6 +291,7 @@ From the source comments; not yet described in the sections above.
 | `func_80111C68` | Probably: rise 4 px per frame until func_800436CC reports ground; then take angle from D_1F80027E. |
 | `func_80111D20` | Use the stage flags to select an animation, then test for ground and wait for a state change. |
 | `func_80111F30` | Probably: call func_80116814 unless in area 0x21 with BCA2 == 1. |
+| `func_80111F74` | Drop on activation, shake on failure and spawn an effect on contact. |
 | `func_80112384` | Test the subtype flag before activation or release and shake on failure. |
 | `func_801127D4` | Select stage graphics and object dimensions, then dispatch by state and subtype. |
 | `func_80112AA4` | Probably: select animation 0x74 from the per-type table and start it with 0x76. |
