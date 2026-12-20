@@ -23,6 +23,26 @@ def pair(reg, high, low, use=9):
 
 
 class SearchTests(unittest.TestCase):
+    def test_relocations_allow_only_marked_bits(self):
+        body = words(1, 2, 3, 4, 5, 6, 7, 8)
+        fields = [65535, 0, 65535, 0, 0, 0, 0, (1 << 26) - 1]
+        other = words(9, 2, 10, 4, 5, 6, 7, 1 << 25)
+        locate = lambda target: rf.locate(body, target, None, fields)
+        self.assertEqual(locate(other), ("candidate_unique", 1, 0))
+        self.assertEqual(locate(other * 2), ("candidate_ambiguous", 2, None))
+        self.assertEqual(locate(other + body), ("exact_unique", 1, len(body)))
+        self.assertEqual(locate(other[4:]), ("absent", 0, None))
+        self.assertEqual(locate(other[:-4]), ("absent", 0, None))
+        self.assertEqual(locate(other[:-4] + words(1 << 26)), ("absent", 0, None))
+        self.assertEqual(locate(words(1 << 16) + other[4:]), ("absent", 0, None))
+        self.assertEqual(locate(words(9, 3) + other[8:]), ("absent", 0, None))
+
+    def test_relocations_require_context(self):
+        body = words(*range(8))
+        self.assertEqual(rf.relocated_hits(body, body, [65535] * 5 + [0] * 3), (0, None))
+        with self.assertRaises(ValueError):
+            rf.relocated_hits(body, body, [0] * 7)
+
     def test_alignment_and_overlap(self):
         body = words(1, 1)
         self.assertEqual(rf.hits(words(1, 1, 1), body), (2, None))

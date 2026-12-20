@@ -19,13 +19,13 @@ The executable and all 25 overlays rebuild byte-for-byte. Coverage measures byte
 <!-- REGIONS-BEGIN -->
 ### Japan and Europe
 
-These scans locate US function bodies in regional files. Candidates allow changes to addresses. Regional C builds are unverified.
+These scans locate US function bodies in regional files. Candidates differ only in address fields marked by US linker relocations. Regional C builds are unverified.
 
 | Release | Boot serial | Unique exact hits | Unique candidates | Overlays scanned |
 |---|---|---:|---:|---:|
-| Japan | `SLPS_011.44` | 83 / 3,060 | 992 | 24 |
-| Europe (En, Fr, De, It, Nl) | `SCES_013.30` | 94 / 3,060 | 1,350 | 225 |
-| Europe (En, Es, Pt, Sv, Da) | `SCES_013.31` | 94 / 3,060 | 1,350 | 225 |
+| Japan | `SLPS_011.44` | 83 / 3,060 | 1,758 | 24 |
+| Europe (En, Fr, De, It, Nl) | `SCES_013.30` | 94 / 3,060 | 2,488 | 225 |
+| Europe (En, Es, Pt, Sv, Da) | `SCES_013.31` | 94 / 3,060 | 2,488 | 225 |
 
 European function counts apply to each of nine sets per disc. Each set has one main program and 25 overlays.
 

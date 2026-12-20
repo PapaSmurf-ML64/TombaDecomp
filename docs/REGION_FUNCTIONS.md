@@ -6,7 +6,43 @@ an exact hit can be embedded in another routine or in data. This search
 does not compile C, establish target function boundaries or count toward
 decompilation progress.
 
-## Run locally
+## Reproducing the README comparison
+
+After a verified US build, run the following commands from the repository root.
+
+```sh
+tools/mk
+python3 tools/region_functions.py --relocations
+python3 tools/update_readme.py --region-maps disc/regions/relocation-maps
+```
+
+This mode reads symbol offsets and text relocations from the built US objects
+using `mips64-linux-gnu-objdump`. It keeps the original US body and allows
+only the 26-bit target of a relocated jump or call and the 16-bit immediates
+of high and low address relocations to differ. It can follow separated
+address halves. The minimum length and four-word context requirements
+still apply. Exact hits take priority.
+
+The 19 reports go to `disc/regions/relocation-maps/` with a `method` column
+set to `relocations`. The README generator rejects mixed methods. A normal
+README refresh preserves the regional snapshot without requiring discs.
+
+| Map at US revision 587b82d | Unique exact | Ambiguous exact | Unique candidate | Ambiguous candidate | Absent | Unavailable |
+|---|---:|---:|---:|---:|---:|---:|
+| Japan | 83 | 107 | 1,758 | 176 | 929 | 7 |
+| Each European slot | 94 | 107 | 2,488 | 183 | 188 | 0 |
+
+Among 59 US stubs, Japan has 12 unique candidates. Every European set has
+27 unique candidates and one unique exact hit, `func_8011ECB0` in X09.
+The three additional Japanese leads are `func_80036618`, `func_800EFB3C`
+and `func_8010E444`. All three also appear among the 13 new European leads.
+
+A relocation identifies bits the linker can change. This scan cannot
+confirm that a target refers to the same symbol, or that a regional
+function starts and ends at the reported offsets. Even the US stubs
+have relocation records. Keep these findings separate from C progress.
+
+## Running the default scan
 
 Use the normal US checkout with a current split, `expected/SCUS_942.36`
 and `expected/overlays/*.BIN`. Prepare regional extracts in
@@ -85,7 +121,7 @@ before assigning a meaning to them.
   Treat each map independently to avoid counting the same US functions
   nine times.
 
-## Findings at US revision f42dcd9
+## Default scan at US revision f42dcd9
 
 The 3,060 functions include 737 in the main executable and 2,323 in
 overlays. The table gives counts for one map per row. Both PAL releases

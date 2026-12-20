@@ -107,14 +107,8 @@ REGION_STOP = '<!-- REGIONS-END -->'
 
 def regional_progress(maps, count):
     """Require all 19 maps. An EU row gives the range across slots, never a sum."""
-    lines = [
-        REGION_START, '### Japan and Europe', '',
-        'These scans locate US function bodies in regional files. Candidates allow changes to '
-        'addresses. Regional C builds are unverified.',
-        '',
-        '| Release | Boot serial | Unique exact hits | Unique candidates | Overlays scanned |',
-        '|---|---|---:|---:|---:|',
-    ]
+    methods = set()
+    releases = []
     for name, serial, overlays in (
         ('Japan', 'SLPS_011.44', 24),
         ('Europe (En, Fr, De, It, Nl)', 'SCES_013.30', 225),
@@ -127,10 +121,26 @@ def regional_progress(maps, count):
                 rows = list(csv.DictReader(file))
             if len(rows) != count or len({(r['us_file'], r['us_offset']) for r in rows}) != count:
                 raise ValueError(f'{path} does not cover {count} distinct US functions')
+            methods.update(r.get('method', 'default') for r in rows)
             totals.append(tuple(sum(r['status'] == status for r in rows)
                                 for status in ('exact_unique', 'candidate_unique')))
         exact, candidates = map(span, zip(*totals))
-        lines.append(f'| {name} | `{serial}` | {exact} / {count:,} | {candidates} | {overlays} |')
+        releases.append(f'| {name} | `{serial}` | {exact} / {count:,} | {candidates} | {overlays} |')
+    if methods == {'relocations'}:
+        method = 'Candidates differ only in address fields marked by US linker relocations.'
+    elif methods == {'default'}:
+        method = 'Candidates allow changes to addresses.'
+    else:
+        raise ValueError('regional maps must use one consistent comparison method')
+    lines = [
+        REGION_START, '### Japan and Europe', '',
+        f'These scans locate US function bodies in regional files. {method} '
+        'Regional C builds are unverified.',
+        '',
+        '| Release | Boot serial | Unique exact hits | Unique candidates | Overlays scanned |',
+        '|---|---|---:|---:|---:|',
+    ]
+    lines.extend(releases)
     lines.extend([
         '', 'European function counts apply to each of nine sets per disc. Each set has one main program '
         'and 25 overlays.', '', '[Disc preparation](docs/REGIONS.md) · '

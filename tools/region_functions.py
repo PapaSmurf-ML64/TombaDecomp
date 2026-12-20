@@ -2,8 +2,10 @@
 """Locate US game function bodies in regional executables and overlays."""
 import argparse
 import csv
+import os
 import re
 import struct
+import subprocess
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
@@ -126,11 +128,88 @@ def hits(data, body, verify=None):
     return count, offset if count == 1 else None
 
 
-def locate(body, target, masked):
+def text_relocations(listing):
+    """Read the symbol offsets and address fields of a US text object."""
+    symbols, fields = {}, {}
+    in_text = False
+    widths = {"R_MIPS_26": 26, "R_MIPS_HI16": 16, "R_MIPS_LO16": 16}
+    for line in listing.splitlines():
+        if line.startswith("RELOCATION RECORDS FOR "):
+            in_text = line.startswith("RELOCATION RECORDS FOR [.text]:")
+            continue
+        parts = line.split()
+        if len(parts) < 3 or not re.fullmatch(r"[\da-fA-F]+", parts[0]):
+            continue
+        if parts[-3] == ".text":
+            symbols[parts[-1]] = int(parts[0], 16)
+        elif in_text and parts[1] in widths:
+            fields[int(parts[0], 16)] = (1 << widths[parts[1]]) - 1
+    return symbols, fields
+
+
+def relocation_masks(root, functions):
+    """Get one bitmask per function. A set bit can change at link time."""
+    objects = {}
+    bases = {}
+    masks = {}
+    for fn in functions:
+        if fn.source not in objects:
+            obj = (root / "build" / fn.source).with_suffix(".o")
+            listing = subprocess.check_output(
+                ["mips64-linux-gnu-objdump", "-tr", obj], text=True,
+                env={**os.environ, "LC_ALL": "C"})
+            objects[fn.source] = text_relocations(listing)
+        symbols, fields = objects[fn.source]
+        if fn.symbol not in symbols:
+            raise ValueError(f"missing {fn.symbol} in {fn.source} object, rebuild US first")
+        start = symbols[fn.symbol]
+        base = fn.offset - start
+        if bases.setdefault(fn.source, base) != base:
+            raise ValueError(f"inconsistent symbol layout in {fn.source}, rebuild US first")
+        masks[fn] = [fields.get(i, 0) for i in range(start, start + fn.size, 4)]
+    return masks
+
+
+def relocated_hits(body, target, fields):
+    """Anchor on a run of unchanged words, then check all non-relocated bits."""
+    if len(fields) * 4 != len(body):
+        raise ValueError("relocation mask length differs from body")
+    anchors = start = best = length = 0
+    for i, mask in enumerate(fields):
+        if mask:
+            start = i + 1
+        elif body[4 * i:4 * i + 4] != bytes(4):
+            anchors += 1
+            if i + 1 - start > length:
+                best, length = start, i + 1 - start
+    if anchors < 4 or not any(fields):
+        return 0, None
+    offset = 4 * best
+    anchor = body[offset:offset + 4 * length]
+    allowed = int.from_bytes(struct.pack(f"<{len(fields)}I", *fields), "little")
+    original = int.from_bytes(body, "little")
+
+    def verify(pos):
+        begin = pos - offset
+        end = begin + len(body)
+        if begin < 0 or end > len(target):
+            return False
+        diff = original ^ int.from_bytes(target[begin:end], "little")
+        return not (diff & ~allowed)
+
+    count, pos = hits(target, anchor, verify)
+    return count, None if pos is None else pos - offset
+
+
+def locate(body, target, masked, fields=None):
     count, offset = hits(target, body)
     if count:
         return ("exact_unique" if count == 1 else "exact_ambiguous", count, offset)
-    if masked is not None and len(body) >= 32:
+    if len(body) < 32:
+        return "absent", 0, None
+    if fields is not None:
+        count, offset = relocated_hits(body, target, fields)
+    elif masked is not None:
         pattern, anchors = signature(body)
         # Require some context beyond address material and padding.
         if anchors >= 4:
@@ -139,19 +218,18 @@ def locate(body, target, masked):
                 return normalized(target[start:start + len(body)]) == pattern
 
             count, offset = hits(masked, pattern, verify)
-            if count:
-                return ("candidate_unique" if count == 1 else "candidate_ambiguous",
-                        count, offset)
+    if count:
+        return ("candidate_unique" if count == 1 else "candidate_ambiguous", count, offset)
     return "absent", 0, None
 
 
-def map_image(root, functions, region, serial, slot, structural):
+def map_image(root, functions, region, serial, slot, structural, masks=None):
     image = functions[0].image
     expected = root / "expected"
     source = (expected / image if image == US else expected / "overlays" / image).read_bytes()
     name = target_name(image, serial, slot)
     target = (region / name).read_bytes() if name else None
-    masked = normalized(target) if structural and target is not None else None
+    masked = normalized(target) if structural and masks is None and target is not None else None
     rows = []
     for fn in functions:
         body = source[fn.offset:fn.offset + fn.size]
@@ -160,13 +238,14 @@ def map_image(root, functions, region, serial, slot, structural):
         if target is None:
             status, count, offset = "unavailable", 0, None
         else:
-            status, count, offset = locate(body, target, masked)
+            status, count, offset = locate(
+                body, target, masked, masks[fn] if masks is not None else None)
         rows.append((fn.source, fn.symbol, fn.state, image, fn.offset, fn.size,
                      name or "", status, count, offset))
     return rows
 
 
-def report(root, functions, region, serial, output, slots, structural):
+def report(root, functions, region, serial, output, slots, structural, masks=None):
     groups = defaultdict(list)
     for fn in functions:
         groups[fn.image].append(fn)
@@ -174,13 +253,17 @@ def report(root, functions, region, serial, output, slots, structural):
     for slot in ([None] if serial == JP else slots):
         rows = []
         for group in groups.values():
-            rows.extend(map_image(root, group, region, serial, slot, structural))
+            rows.extend(map_image(root, group, region, serial, slot, structural, masks))
         suffix = "" if slot is None else f"-slot{slot}"
         path = output / f"{serial}{suffix}.csv"
         with path.open("w", newline="") as stream:
             writer = csv.writer(stream)
-            writer.writerow(FIELDS)
-            writer.writerows(rows)
+            if masks is None:
+                writer.writerow(FIELDS)
+                writer.writerows(rows)
+            else:
+                writer.writerow((*FIELDS, "method"))
+                writer.writerows((*row, "relocations") for row in rows)
         print(path.name, len(rows), dict(Counter(row[7] for row in rows)))
         print("  stubs", dict(Counter(row[7] for row in rows if row[2] == "stub")))
 
@@ -189,20 +272,24 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--regions", type=Path, default=ROOT / "disc/regions",
                         help="directory containing extracted serial subdirectories")
-    parser.add_argument("--output", type=Path, help="default: REGIONS/maps")
+    parser.add_argument("--output", type=Path, help="override the default map directory")
     parser.add_argument("--serial", choices=SERIALS, action="append",
                         help="select a release (repeatable, default all)")
     parser.add_argument("--slot", type=int, choices=range(9), action="append",
                         help="select a PAL slot (repeatable, default all)")
-    parser.add_argument("--exact-only", action="store_true", help="skip candidate search")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--relocations", action="store_true",
+                      help="use US build object relocations, writing REGIONS/relocation-maps")
+    mode.add_argument("--exact-only", action="store_true", help="skip candidate search")
     args = parser.parse_args()
     try:
         functions = inventory(ROOT)
+        masks = relocation_masks(ROOT, functions) if args.relocations else None
+        output = args.output or args.regions / ("relocation-maps" if args.relocations else "maps")
         for serial in args.serial or SERIALS:
             report(ROOT, functions, args.regions / serial, serial,
-                   args.output or args.regions / "maps", args.slot or range(9),
-                   not args.exact_only)
-    except (OSError, ValueError, struct.error) as error:
+                   output, args.slot or range(9), not args.exact_only, masks)
+    except (OSError, ValueError, struct.error, subprocess.CalledProcessError) as error:
         parser.error(str(error))
 
 
