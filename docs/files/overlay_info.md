@@ -27,8 +27,8 @@ row width D_800A39D8.
 ## Functions
 | func | status | notes |
 |---|---|---|
-| func_800EB180 | matched | Build a 12-by-10 grid of map indices at the current scroll position. |
-| func_800EB328 | matched | Update scroll offsets, upload both map textures and select brightness. |
+| func_800EB180 | matched | Build a 12-by-10 grid of map indices at the current scroll position. Proposed name: `info_MapBuildGrid`. |
+| func_800EB328 | matched | Update scroll offsets, upload both map textures and select brightness. Proposed name: `info_MapScroll`. |
 | func_800EB574 | matched | Resolve player contact and skip flagged interactions with kind `0x25`. |
 | func_800E87DC | matched | Move upward through two timed stages and request the task transition. |
 | func_800E898C | matched | Initialize movement, descend to the target Y and restore control, or spawn a scripted effect. |
@@ -63,13 +63,13 @@ row width D_800A39D8.
 | func_800E8BD0 | matched | Player control by unk5, as info3 func_800E9990 without the map contact and the rectangle test. |
 | func_800E9038 | matched | Player mode dispatcher (same C as info3 func_800E9708). |
 | func_800E92C0 | matched | Player task (same C as info3 func_800E9ED0). |
-| func_800EA3A4 | matched | Two-part map marker sprite with brightness unk6B (info2 func_800EBA58 is the same code). |
-| func_800EA7A8 | matched | Copy one map texture layer into a buffer (info2 func_800EBE5C is the same code). |
+| func_800EA3A4 | matched | Two-part map marker sprite with brightness unk6B (info2 func_800EBA58 is the same code). Proposed name: `info_MapMarker`. |
+| func_800EA7A8 | matched | Copy one map texture layer into a buffer (info2 func_800EBE5C is the same code). Proposed name: `info_MapCopyLayer`. |
 | func_800EC4EC | matched | NPC task by unk5: animate, timed animation, walk, effect, wait for the dialogue, hide. |
 | func_800ECCF0 | matched | Carried item: follow the player's hands by facing and release on the scene or flag. |
 | func_800E84E8 | matched | Reset movement and process the pending event. |
 | func_800EAED4 | matched | Sort eligible objects by descending Y and place their children one layer above them. |
-| func_800EBAA8 | matched | Resolve a slope or edge at a signed map index and retry after a type 9 push. |
+| func_800EBAA8 | matched | Resolve a slope or edge at a signed map index and retry after a type 9 push. Proposed name: `info_MapResolveSlope`. |
 | func_800E9484, func_800E9EB8 | asm | Handwritten GTE code. |
 
 ## Progress interaction

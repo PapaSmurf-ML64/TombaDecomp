@@ -43,11 +43,11 @@ come from [x00_common.c](overlay_common.md).
 | `func_801175FC` | Choose an interaction on contact and run its dialogue handler. |
 | `func_80117884` | Initialize the actor, update its contact dialogue and release it. |
 | `func_80118680` | Assign the subtype timer and update the moving object. |
-| `func_801187FC` | Copy the area color to both buffers and advance the fade in steps of eight. |
+| `func_801187FC` | Copy the area color to both buffers and advance the fade in steps of eight. Proposed name: `x02_AreaFade`. |
 | `func_80118D6C` | Spawn up to three object groups and adjust their heights from progress flags. |
 | `func_8011B0D0` | Sequence four messages, two actor jumps and the player exit when `D_8009C35F` reaches 6. |
 | `func_80115D10` | Select the sprite animation from progress flags and update its camera-relative position. |
-| `func_801179D4` | Run the movement, dialogue, fade and health recovery command list. |
+| `func_801179D4` | Run the movement, dialogue, fade and health recovery command list. Proposed name: `x02_CommandList`. |
 | `func_8011943C` | Spawn orbiting sprites, run the dialogue sequence and restore player control. |
 
 In `func_8011943C`, steps 4 through 7 create three type-0x31 sprites

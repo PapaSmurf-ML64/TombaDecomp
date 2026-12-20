@@ -6,9 +6,9 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 |---|---|---|
 | `func_80118C2C` | Set up the sprite by subtype and animate it relative to the camera. | matched |
 | `func_8011A01C` | Load subtype bounds, save the initial position and update the object's range. | matched |
-| `func_8011B65C` | Wait for the trigger, start or stop the event music by play time, then lock player control for a while. | matched |
+| `func_8011B65C` | Wait for the trigger, start or stop the event music by play time, then lock player control for a while. Proposed name: `x09_EventMusic`. | matched |
 | `func_8011B7E4` | Rotate, rise or wait according to one of six motion modes. | matched |
-| `func_8011B91C` | Event controller: set up unless already done, run the event steps or copy the parent's state, wake six parts, then rotate. | matched |
+| `func_8011B91C` | Event controller: set up unless already done, run the event steps or copy the parent's state, wake six parts, then rotate. Proposed name: `x09_EventController`. | matched |
 | `func_8011BC94` | Run a timed transition and activate two linked objects at full scale. | matched |
 | `func_8011BE24` | Start the stage 14 area 5 transition on player contact. | matched |
 | `func_8011C0D4` | Animate the linked parts and dispatch the main object's transition. | matched |
@@ -72,20 +72,20 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_80118EFC` | Draw a sprite relative to the camera and advance its animation. | matched |
 | `func_80120B3C` | Switch both objects to reaction step 5 on a qualifying overlap. | matched |
 | `func_80120CA8` | Check the limit in the facing direction and correct small overshoots. | matched |
-| `func_80116814` | Rotate a local offset by the parent matrix, add the parent position and record X and Y movement. | matched |
+| `func_80116814` | Rotate a local offset by the parent matrix, add the parent position and record X and Y movement. Proposed name: `x09_ApplyParentMatrix`. | matched |
 | `func_80117CC0` | Load four pairs of coordinates from the current frame. | matched |
 | `func_80117DD0` | Initialize the animated sprite and its linked child. | matched |
 | `func_80117F48` | Initialize the fixed sprite corners and separate palettes for a sprite pair. | matched |
 | `func_80118150` | Count down from 60 and try to spawn two type-0x2C objects. | matched |
 | `func_80118500` | Initialize, update, pause or release the sprite pair. | matched |
-| `func_8011919C` | Set the object and player positions from the active path segment. | matched |
+| `func_8011919C` | Set the object and player positions from the active path segment. Proposed name: `x09_PathPlace`. | matched |
 | `func_801167B4` | Initialize the object matrix and set its rotation. | matched. Proposed name: `x09_InitObjMatrix`. |
 | `func_80117C60` | Spawn a type 0x26 object at its fixed starting position. | matched. Proposed name: `x09_SpawnType26`. |
 | `func_80120814`, `func_80120904`, `func_80120974` | Select the collision stream and run the corresponding probe. | matched |
 | `func_80120884` | Select the collision stream and pass its mode to the probe. | matched |
 | `func_80120C78` | Run the object-pair check for types other than 0x1C. | matched |
 | `func_8011C6BC` | Clear motion, update the linked object rotation, and enter substate 3. | matched |
-| `func_8011E584` | Rotate and mirror the sprite parts, apply object color and submit visible textured quads. | matched |
+| `func_8011E584` | Rotate and mirror the sprite parts, apply object color and submit visible textured quads. Proposed name: `x09_DrawSpriteParts`. | matched |
 | `func_8011ECB0`, `func_8011EE90`, `func_8011F108`, `func_8011F324` | Process primitive groups for `func_8011F5C4` using direct GTE operations. | handwritten assembly |
 | `func_8011F5C4` | Submit the model primitive groups to the ordering table. | matched. Proposed name: `x09_SubmitModelPrims`. |
 | `func_80123870` | Advance the animation while substate 6 is zero. | matched |
@@ -108,18 +108,18 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_8011A268` | Spawn a child at the signed offset selected by the table index. | matched |
 | `func_801217F0` | Pick the next timed action based on camera range and the progress flag. | matched |
 | `func_8011907C` | Advance past completed path segments and calculate the active segment angles. | matched. Proposed name: `x09_PathAdvance`. |
-| `func_801155C8` | Area 0 update: wait for the flag, start the area, then run the subtype handler and the camera-position triggers. | matched |
-| `func_801158F0` | Update for the other areas: run the subtype callback, then per area drive the camera locks, the scroll offsets and the dialogue triggers by camera position. | matched |
+| `func_801155C8` | Area 0 update: wait for the flag, start the area, then run the subtype handler and the camera-position triggers. Proposed name: `x09_Area0Update`. | matched |
+| `func_801158F0` | Update for the other areas: run the subtype callback, then per area drive the camera locks, the scroll offsets and the dialogue triggers by camera position. Proposed name: `x09_AreaUpdate`. | matched |
 | `func_8011619C` | Load a palette and two VRAM copies once in area 0, then append the model parts in range of the camera. | matched |
-| `func_80115F20` | Set the camera offsets once, then rotate the view and set the camera translation (area 6). | matched |
+| `func_80115F20` | Set the camera offsets once, then rotate the view and set the camera translation (area 6). Proposed name: `x09_CameraArea6`. | matched |
 | `func_801168EC` | Link the child chain to this object, then update its motion and rotation while active. | matched |
 | `func_801173FC` | Wait, then animate six tracks of a D_800A3348 entry and run its control record's sequence until it finishes. | matched |
 | `func_801182CC` | Wait for the start flag, set the collision boxes and pose, then hand over to the sprite update (`x09_801182CC.c`). | matched |
-| `func_80117790` | Set up the digits of a popup number in a free display slot (same as x06 `func_801160A0`). Probably: a score popup. | matched |
+| `func_80117790` | Set up the digits of a popup number in a free display slot (same as x06 `func_801160A0`). Probably: a score popup. Proposed name: `x09_ScorePopupInit`. | matched |
 | `func_8011869C` | Switch between three poses as the linked object's mode changes, playing a cue every 240 ticks. | matched |
 | `func_80116120` | Select the object update for area 0, areas 1 through 5 or area 6. | matched |
 | `func_80116B48` | Accumulate rotation and reverse the acceleration at both velocity limits. | matched |
-| `func_801192AC` | Move the object and player along the path by mode, then turn the object and the `D_800A38B8` angles toward the path angles. | matched |
+| `func_801192AC` | Move the object and player along the path by mode, then turn the object and the `D_800A38B8` angles toward the path angles. Proposed name: `x09_PathMove`. | matched |
 | `func_80128EB8` | Initialize the event task, check player conditions, or finish and release the task. | matched |
 | `func_8011C4CC` | Submit a sprite directly or scroll it relative to the camera. | matched |
 | `func_80120278` | Select a contact response by mode and hit direction. | matched |

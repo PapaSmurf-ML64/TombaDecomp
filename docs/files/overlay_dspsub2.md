@@ -18,21 +18,21 @@ remains separate. Run `python3 tools/sync_overlay_src.py dspsub2` to refresh.
 ## Functions
 | func | status | notes |
 |---|---|---|
-| func_800E9CDC | matched | Draw the background sprite list, one ordering table layer and texture page per entry. |
-| func_800E9EF8 | matched | Draw the save/load screen: background, mode label, message prompt and the visible file list. |
-| func_800E7594 | matched | Poll card status and load the selected card when needed. |
-| func_800E7714 | matched | Scan card files and assign unused save numbers. |
+| func_800E9CDC | matched | Draw the background sprite list, one ordering table layer and texture page per entry. Proposed name: `dspsub2_DrawBackground`. |
+| func_800E9EF8 | matched | Draw the save/load screen: background, mode label, message prompt and the visible file list. Proposed name: `dspsub2_DrawSaveScreen`. |
+| func_800E7594 | matched | Poll card status and load the selected card when needed. Proposed name: `dspsub2_CardPoll`. |
+| func_800E7714 | matched | Scan card files and assign unused save numbers. Proposed name: `dspsub2_CardScanFiles`. |
 | func_800E7ACC | matched | read file, 3 retries |
-| func_800E7B98 | matched | Create or write a card file in up to three attempts. |
+| func_800E7B98 | matched | Create or write a card file in up to three attempts. Proposed name: `dspsub2_CardWriteFile`. |
 | func_800E7C6C / 7CF0 | matched | wait for card event |
 | func_800E7D74 | matched | clear hw events |
 | func_800E7DCC | matched | Clear the four software events. |
 | func_800E7E24 | matched | Close hardware and software events inside a critical section. |
-| func_800E7ECC | matched | Sort and select files, confirm the operation and save or load a card block. |
+| func_800E7ECC | matched | Sort and select files, confirm the operation and save or load a card block. Proposed name: `dspsub2_SaveLoadConfirm`. |
 | func_800E8C84 | matched | Confirm formatting, retry the operation and display its result. |
-| func_800E8EB8 | matched | Poll the card slots and dispatch the file list or formatting prompt. |
-| func_800E9438 | matched | Apply directional repeat and return the save or load menu result. |
-| func_800E954C | matched | Build the card block with a title, palette, icon frames and save data. |
+| func_800E8EB8 | matched | Poll the card slots and dispatch the file list or formatting prompt. Proposed name: `dspsub2_CardSlotDispatch`. |
+| func_800E9438 | matched | Apply directional repeat and return the save or load menu result. Proposed name: `dspsub2_SaveLoadInput`. |
+| func_800E954C | matched | Build the card block with a title, palette, icon frames and save data. Proposed name: `dspsub2_BuildSaveBlock`. |
 | func_800E9C54 | matched | write XOR checksum |
 | func_800E9C94 | matched | verify XOR checksum |
 | func_800EA524 | matched | Draw a menu option from an eight-halfword sprite list. |
@@ -40,11 +40,11 @@ remains separate. Run `python3 tools/sync_overlay_src.py dspsub2` to refresh.
 | func_800EA7A4 | matched | Select one of two sprite lists and optionally draw an inset message. |
 | func_800EAA50 | matched | Draw a fixed sprite list at the requested depth. |
 | func_800EAC00 | matched | Stage a sprite from one of two texture rows. |
-| func_800EAD70 | matched | Draw a prompt window with an optional marker and footer. |
-| func_800EB0DC | matched | Draw the text string in `D_800F5D48`; codes -7 to -1 are controls (-6 skips three halfwords, -3 is a line break when enabled). |
+| func_800EAD70 | matched | Draw a prompt window with an optional marker and footer. Proposed name: `dspsub2_DrawPromptWindow`. |
+| func_800EB0DC | matched | Draw the text string in `D_800F5D48`; codes -7 to -1 are controls (-6 skips three halfwords, -3 is a line break when enabled). Proposed name: `dspsub2_DrawString`. |
 | func_800EB358 | asm | Brightness setup, the units digit and the count and mask registers differ in 15 of 329 words. |
-| func_800EB87C | matched | Draw the elapsed hours and minutes, suppressing leading zeroes in the hour field. |
-| func_800EBC44 | matched | Draw two digits with an optional leading zero. |
+| func_800EB87C | matched | Draw the elapsed hours and minutes, suppressing leading zeroes in the hour field. Proposed name: `dspsub2_DrawPlayTime`. |
+| func_800EBC44 | matched | Draw two digits with an optional leading zero. Proposed name: `dspsub2_DrawTwoDigits`. |
 | func_800EBF1C | matched | draw message |
 | func_800EBFBC | matched | Submit a 16 by 16 sprite and set its texture page. |
 | others | asm | not attempted |

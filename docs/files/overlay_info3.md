@@ -80,7 +80,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EC1E0` | Move horizontally and reverse when X leaves its range. |
 | `func_800EC3D4` | Move diagonally and reverse both velocities when Y leaves its range. |
 | `func_800EC608` | Move diagonally and reverse both velocities when X leaves its range. |
-| `func_800EB858` | Resolve a slope or edge at an unsigned map index, sampling again after a type 9 push. |
+| `func_800EB858` | Resolve a slope or edge at an unsigned map index, sampling again after a type 9 push. Proposed name: `info3_MapResolveSlope`. |
 | `func_800EBB6C` | Set the animation and activate the event when its required flag is set. |
 | `func_800EBD20` | Set up the event sprite and update its animation and visibility. |
 | `func_800E7D60` | Like func_800E7EA4, but first waits for progress flag D_8009C18C to become 0xFF. |
@@ -102,10 +102,10 @@ From the source comments; not yet described in the sections above.
 | `func_800E8EF8` | Reset movement and face the current direction, then, while `D_8009BCA8` is set, run the action for event `D_8009BCA9` (flag updates, the descent in state 4, or the timed sequence). |
 | `func_800E9708` | Player mode dispatcher by `unk5`: idle animation, timed pose, timed walk, stand facing, the two scripted sequences, set `unk1`. |
 | `func_800E9990` | Update player facing and movement, then record the one-based index of the first rectangle in `D_800EE014` containing the player during contact. |
-| `func_800E9ED0` | Player task: save the pad state, apply the fallback preset for variants 1 and 2, reset an out-of-range `D_8009C618`, run the state, publish the camera target and restore the pad state. |
+| `func_800E9ED0` | Player task: save the pad state, apply the fallback preset for variants 1 and 2, reset an out-of-range `D_8009C618`, run the state, publish the camera target and restore the pad state. Proposed name: `info3_PlayerTask`. |
 | `func_800EC838` | Spawn the dialogue object for event `unkBA`, choosing the text from progress flags; some texts also set substate 2 with a cue in `unkAC`, or substate 4 or 5. Returns 1 for a known event. |
-| `func_800ECAF4` | Talk sequence: take player control, start the facing animation, spawn the dialogue, wait for it to close, play the follow-up cue or event, then restore control and facing. |
-| `func_800ECE6C` | Moving platform task: animate or follow the path selected by `unkB8` until map contact starts the talk sequence; bright only for the selected character. |
+| `func_800ECAF4` | Talk sequence: take player control, start the facing animation, spawn the dialogue, wait for it to close, play the follow-up cue or event, then restore control and facing. Proposed name: `info3_TalkSequence`. |
+| `func_800ECE6C` | Moving platform task: animate or follow the path selected by `unkB8` until map contact starts the talk sequence; bright only for the selected character. Proposed name: `info3_PlatformTask`. |
 | `func_800E8CE4` | Controller-driven movement like info `func_800E8384`, plus two position triggers for cue `0x91` once `D_8009C19C` is set. |
 
 The scalar store through offset 0x8C in `func_800ED030` keeps GCC from moving it past the subsequent event-flag read.

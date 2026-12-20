@@ -14,7 +14,7 @@ Proposed names for overlay functions. Nothing here has been applied (AGENTS.md h
   * "Copy the parent's low rotation byte" → `<ovl>_CopyParentRot_<addr>`;
   * "Update the subtype-zero object and propagate its substate to both child parts" → `<ovl>_UpdateWithParts_<addr>`.
   The address suffix stays until the callers show what each one is for.
-* Splat split fragments (the `func_` continuations listed in each page's split tables) aren't real functions. They get no name: the fix is to merge the split.
+* Splat split fragments (the `func_` continuations listed in each page's split tables) aren't real functions. They get no name: the fix is to merge the split. Update 2026-12-19: some addresses that were in those tables, such as the score-popup pairs, turned out to be real functions. [2026-12-19-naming-update.md](2026-12-19-naming-update.md) names them. Recheck each remaining entry before treating it as a fragment.
 * The info3, dspsub2, x06 and x17 pages were locked by matching agents (#1028, #1023, #1030, #1033) when this was written. Their proposals are here only, not in their `docs/files` pages.
 
 ## Functions
