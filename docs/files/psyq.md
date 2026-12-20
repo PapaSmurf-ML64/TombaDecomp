@@ -59,6 +59,10 @@ The three missing Japanese signatures are LIBC2 RAND and STRCMP and LIBSND SSLOO
 
 ## Matching notes
 
+- Sequence startup accesses the tick rate, manual mode, vertical blank
+  flag and half-rate state through `TickState`. Shutdown uses the individual
+  field symbols at the same addresses. Switching both routines to the
+  same access pattern changed register allocation in one of them.
 - The GPU clear path calls `_cwc` directly with only the command chain.
   The queue also supplies an unused second argument through its operations
   table. This depends on the retail calling convention. Passing an explicit

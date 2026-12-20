@@ -503,7 +503,15 @@ extern u32 D_80097CB0[];
 extern u32 D_800A15D0, D_800A15CC, D_8009CA08, D_8009BC7C;
 extern void (*D_8009C85C)(void), (*D_8009C860)(void);
 
-extern s32 D_80097614, D_80097618;
+/* Timer setup uses both the sequence state base and individual field symbols. */
+typedef struct {
+    s32 rate, manual;
+    DataCallback tick, old;
+    u8 vblank, half, index;
+} TickState;
+extern TickState D_80097614;
+extern s32 D_80097618;
+extern u8 D_80097624, D_80097625, D_80097626;
 
 extern u16 D_800A3344, D_800A3346, D_8009B690, D_8009B692;
 extern u8 D_8009BC80[];

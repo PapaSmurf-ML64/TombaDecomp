@@ -1,9 +1,5 @@
 #include "common.h"
 
-typedef void (*SeqCallback)(void);
-extern u8 D_80097624, D_80097625, D_80097626;
-SeqCallback VSyncCallback(SeqCallback);
-
 /* Detach the sequence tick callback and mark the timer idle. */
 void SsEnd(void) {
     if (!D_80097618) {

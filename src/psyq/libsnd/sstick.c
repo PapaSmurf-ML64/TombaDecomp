@@ -6,27 +6,27 @@ void SsSetTickMode(s32 mode) {
 
     if (mode & 0x1000) {
         D_80097618 = 1;
-        D_80097614 = mode & 0xFFF;
+        D_80097614.rate = mode & 0xFFF;
     } else {
         D_80097618 = 0;
-        D_80097614 = mode;
+        D_80097614.rate = mode;
     }
-    if (D_80097614 < 6) {
-        switch (D_80097614) {
+    if (D_80097614.rate < 6) {
+        switch (D_80097614.rate) {
         case 4:
             D_800A15C8 = 50;
             if (video == 1) {
-                D_80097614 = 5;
+                D_80097614.rate = 5;
             } else {
-                D_80097614 = 50;
+                D_80097614.rate = 50;
             }
             break;
         case 1:
             D_800A15C8 = 60;
             if (video == 0) {
-                D_80097614 = 5;
+                D_80097614.rate = 5;
             } else {
-                D_80097614 = 60;
+                D_80097614.rate = 60;
             }
             break;
         case 3:
@@ -58,6 +58,6 @@ void SsSetTickMode(s32 mode) {
             break;
         }
     } else {
-        D_800A15C8 = D_80097614;
+        D_800A15C8 = D_80097614.rate;
     }
 }

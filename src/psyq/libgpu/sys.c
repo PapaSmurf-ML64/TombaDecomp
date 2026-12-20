@@ -9,7 +9,8 @@ typedef struct {
     void (*control)(u32);
     int (*draw)(u32 *, int);
     GpuCommand chain, store, load;
-    u32 unk24[2];
+    u32 unk24;
+    int (*getControl)(int);
     int (*clearTable)(u32 *, int);
     u32 unk30;
     int (*reset)(int);
@@ -58,7 +59,24 @@ u32 get_tw(TileRect *);
 /* NONMATCHING notes: 12/97 words differ in queue mode and display limit scheduling. */
 INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", ResetGraph);
 
-INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", SetGraphReverse);
+extern const char D_80015C10[];
+
+/* Change the horizontal display direction and return its previous setting. */
+int SetGraphReverse(int reverse) {
+    u8 *flag = &D_80090C9F;
+    int old = *flag;
+    u32 mode;
+
+    if (D_80090C9E[0] >= 2)
+        D_80090C98(D_80015C10, reverse);
+    *flag = reverse;
+    mode = D_80090C94->getControl(8);
+    mode |= *flag ? 0x08000080 : 0x08000000;
+    D_80090C94->control(mode);
+    if (D_80090C9C == 2)
+        D_80090C94->control(D_80090C9F ? 0x20000501 : 0x20000504);
+    return old;
+}
 
 /* Change the GPU debug level and return its old value. */
 int SetGraphDebug(int level) {

@@ -455,6 +455,7 @@ ReadyCallback CdSyncCallback(ReadyCallback callback);
 void ChangeClearPAD(s32 mode);
 void ChangeClearRCnt(s32 counter, s32 mode);
 DataCallback DMACallback(s32 channel, DataCallback handler);
+DataCallback VSyncCallback(DataCallback callback);
 DataCallback InterruptCallback(s32 index, DataCallback callback);
 void ResetCallback(void);
 void SpuSetCommonAttr(void *);
