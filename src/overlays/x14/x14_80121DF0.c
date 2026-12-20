@@ -175,43 +175,9 @@ s32 func_8012225C(Obj *obj) {
 
 extern void *D_80129344[];
 
-/* Repeat the area sound every 128 updates. */
-static inline void x14UpdateSound(Obj *obj) {
-    if (!(obj->unk22 & 127)) {
-        func_8001FFE8(D_8009BCCA == 7 ? 239 : 202);
-    }
-    obj->unk22++;
-}
-
-/* Clamp the active coordinate to the edge in the direction of travel. */
-static inline s16 x14Clamp(Obj *obj) {
-    if (obj->unk3 & 1) {
-        if (obj->unk40->h.i < D_800A38E4 - 144) {
-            obj->unk40->h.i = D_800A38E4 - 144;
-            return 1;
-        }
-    } else {
-        if (obj->unk40->h.i > D_800A38E6 + 144) {
-            obj->unk40->h.i = D_800A38E6 + 144;
-            return 1;
-        }
-    }
-    return 0;
-}
-
-/* Step one unit toward the target or stop when aligned. */
-static inline s16 x14Step(s16 target, s16 position) {
-    if (target != position) {
-        if (target > position) {
-            return 1;
-        }
-        return -1;
-    }
-    return 0;
-}
-
 /* Draw the player toward the object, spin and lift them, then release. */
 void func_801222E4(Obj *obj) {
+    s16 clamped;
     Obj *player = &D_800A5398;
     u8 state = obj->unk4;
     s16 dx;
@@ -258,7 +224,10 @@ void func_801222E4(Obj *obj) {
         func_80022A50(obj);
         switch (obj->unk5) {
         case 0:
-            x14UpdateSound(obj);
+            if (!(obj->unk22 & 127)) {
+                func_8001FFE8(D_8009BCCA == 7 ? 239 : 202);
+            }
+            obj->unk22++;
             if (obj->unk6A) {
                 obj->unk20 = 300;
                 obj->unk5++;
@@ -280,7 +249,22 @@ void func_801222E4(Obj *obj) {
             dy = (obj->unk80 * D_8007D788[angle]) >> 12;
             obj->unk40->w += dx << 8;
             obj->y.w += dy << 8;
-            if (x14Clamp(obj)) {
+            if (obj->unk3 & 1) {
+                if (obj->unk40->h.i < D_800A38E4 - 144) {
+                    obj->unk40->h.i = D_800A38E4 - 144;
+                    clamped = 1;
+                    goto checked;
+                }
+            } else {
+                if (obj->unk40->h.i > D_800A38E6 + 144) {
+                    obj->unk40->h.i = D_800A38E6 + 144;
+                    clamped = 1;
+                    goto checked;
+                }
+            }
+            clamped = 0;
+checked:
+            if (clamped) {
                 obj->unk0 = 2;
                 obj->unk4++;
             } else {
@@ -288,7 +272,10 @@ void func_801222E4(Obj *obj) {
             }
             break;
         case 1:
-            x14UpdateSound(obj);
+            if (!(obj->unk22 & 127)) {
+                func_8001FFE8(D_8009BCCA == 7 ? 239 : 202);
+            }
+            obj->unk22++;
             obj->unkA5++;
             if (obj->unkA5 >= 240) {
                 *(s8 *)&obj->unkA5 = (s8)240;
@@ -296,9 +283,35 @@ void func_801222E4(Obj *obj) {
             level = obj->unkA5;
             obj->unkA5 = level;
             obj->unkA6 = level;
-            dx = x14Step(obj->unk40->h.i, player->unk40->h.i);
+            {
+                s16 target = obj->unk40->h.i;
+                s16 position = player->unk40->h.i;
+
+                if (target != position) {
+                    if (target <= position) {
+                        dx = -1;
+                    } else {
+                        dx = 1;
+                    }
+                } else {
+                    dx = 0;
+                }
+            }
             player->unk40->h.i += dx;
-            dy = x14Step(obj->y.h.i - 32, player->y.h.i);
+            {
+                s16 target = obj->y.h.i - 32;
+                s16 position = player->y.h.i;
+
+                if (target != position) {
+                    if (target <= position) {
+                        dy = -1;
+                    } else {
+                        dy = 1;
+                    }
+                } else {
+                    dy = 0;
+                }
+            }
             player->y.h.i += dy;
             if (obj->unk3) {
                 player->unk8C += 16;
@@ -314,7 +327,10 @@ void func_801222E4(Obj *obj) {
             }
             break;
         case 2:
-            x14UpdateSound(obj);
+            if (!(obj->unk22 & 127)) {
+                func_8001FFE8(D_8009BCCA == 7 ? 239 : 202);
+            }
+            obj->unk22++;
             player->unk0 = 6;
             if (obj->unk3) {
                 player->unk8C += 20;
@@ -395,77 +411,152 @@ void func_801229DC(Obj *parent) {
     }
 }
 
-/* Spawn three type 0x4B children with consecutive variants and speed indices. */
-static inline void x14LaunchGroup(Obj *parent, s16 speed, u8 variant, u8 index) {
-    s32 i;
-
-    for (i = 0; i < 3; i++) {
-        Obj *child = func_80018354();
-
-        if (child) {
-            child->unk0 = 1;
-            child->unk2 = 0x4B;
-            child->unkF = parent->unkF + 1;
-            child->unk3 = 2;
-            child->unkC = i + variant;
-            child->unkA = 0;
-            child->unk6B = i + index;
-            child->unk80 = speed;
-            child->x.h.i = parent->x.h.i;
-            child->y.h.i = parent->y.h.i;
-            child->z.h.i = parent->z.h.i;
-        }
-    }
-}
-
 /* Aim both groups inward near the edges and split them in the middle. */
 void func_80122A74(Obj *parent) {
     if (parent->x.h.i < 160) {
-        x14LaunchGroup(parent, 176, 2, 0);
-        x14LaunchGroup(parent, 176, 5, 3);
+        {
+            s16 speed = 176;
+            s32 i;
+
+            for (i = 0; i < 3; i++) {
+                Obj *child = func_80018354();
+
+                if (child) {
+                    child->unk0 = 1;
+                    child->unk2 = 0x4B;
+                    child->unkF = parent->unkF + 1;
+                    child->unk3 = 2;
+                    child->unkC = i + 2;
+                    child->unkA = 0;
+                    child->unk6B = i;
+                    child->unk80 = speed;
+                    child->x.h.i = parent->x.h.i;
+                    child->y.h.i = parent->y.h.i;
+                    child->z.h.i = parent->z.h.i;
+                }
+            }
+        }
+        {
+            s16 speed = 176;
+            s32 i;
+
+            for (i = 0; i < 3; i++) {
+                Obj *child = func_80018354();
+
+                if (child) {
+                    child->unk0 = 1;
+                    child->unk2 = 0x4B;
+                    child->unkF = parent->unkF + 1;
+                    child->unk3 = 2;
+                    child->unkC = i + 5;
+                    child->unkA = 0;
+                    child->unk6B = i + 3;
+                    child->unk80 = speed;
+                    child->x.h.i = parent->x.h.i;
+                    child->y.h.i = parent->y.h.i;
+                    child->z.h.i = parent->z.h.i;
+                }
+            }
+        }
     } else if (parent->x.h.i > 540) {
-        x14LaunchGroup(parent, -176, 2, 0);
-        x14LaunchGroup(parent, -176, 5, 3);
+        {
+            s16 speed = -176;
+            s32 i;
+
+            for (i = 0; i < 3; i++) {
+                Obj *child = func_80018354();
+
+                if (child) {
+                    child->unk0 = 1;
+                    child->unk2 = 0x4B;
+                    child->unkF = parent->unkF + 1;
+                    child->unk3 = 2;
+                    child->unkC = i + 2;
+                    child->unkA = 0;
+                    child->unk6B = i;
+                    child->unk80 = speed;
+                    child->x.h.i = parent->x.h.i;
+                    child->y.h.i = parent->y.h.i;
+                    child->z.h.i = parent->z.h.i;
+                }
+            }
+        }
+        {
+            s16 speed = -176;
+            s32 i;
+
+            for (i = 0; i < 3; i++) {
+                Obj *child = func_80018354();
+
+                if (child) {
+                    child->unk0 = 1;
+                    child->unk2 = 0x4B;
+                    child->unkF = parent->unkF + 1;
+                    child->unk3 = 2;
+                    child->unkC = i + 5;
+                    child->unkA = 0;
+                    child->unk6B = i + 3;
+                    child->unk80 = speed;
+                    child->x.h.i = parent->x.h.i;
+                    child->y.h.i = parent->y.h.i;
+                    child->z.h.i = parent->z.h.i;
+                }
+            }
+        }
     } else {
-        x14LaunchGroup(parent, 176, 2, 0);
-        x14LaunchGroup(parent, -176, 5, 0);
+        {
+            s16 speed = 176;
+            s32 i;
+
+            for (i = 0; i < 3; i++) {
+                Obj *child = func_80018354();
+
+                if (child) {
+                    child->unk0 = 1;
+                    child->unk2 = 0x4B;
+                    child->unkF = parent->unkF + 1;
+                    child->unk3 = 2;
+                    child->unkC = i + 2;
+                    child->unkA = 0;
+                    child->unk6B = i;
+                    child->unk80 = speed;
+                    child->x.h.i = parent->x.h.i;
+                    child->y.h.i = parent->y.h.i;
+                    child->z.h.i = parent->z.h.i;
+                }
+            }
+        }
+        {
+            s16 speed = -176;
+            s32 i;
+
+            for (i = 0; i < 3; i++) {
+                Obj *child = func_80018354();
+
+                if (child) {
+                    child->unk0 = 1;
+                    child->unk2 = 0x4B;
+                    child->unkF = parent->unkF + 1;
+                    child->unk3 = 2;
+                    child->unkC = i + 5;
+                    child->unkA = 0;
+                    child->unk6B = i;
+                    child->unk80 = speed;
+                    child->x.h.i = parent->x.h.i;
+                    child->y.h.i = parent->y.h.i;
+                    child->z.h.i = parent->z.h.i;
+                }
+            }
+        }
     }
 }
 
 extern s16 D_80125A18[];
 
-/* Return a side or floor contact code unless the contact is disabled. */
-static inline s32 x14Contact(Obj *obj, s16 side) {
-    s16 hit = func_80044694(obj, obj->unk40->h.i, obj->y.h.i);
-
-    if (hit && side == hit && !*(s16 *)&D_1F800284) {
-        return side + 1;
-    }
-    if (func_80045310(obj, obj->unk40->h.i, obj->y.h.i) && !*(s16 *)&D_1F800284) {
-        return 1;
-    }
-    return 0;
-}
-
-/* Check the camera bounds, allowing entry from above when requested. */
-static inline s16 x14OutOfView(Obj *obj, s32 halfWidth, s32 checkTop) {
-    if (obj->unk40->h.i < D_800A38E4 - halfWidth) {
-        return 1;
-    }
-    if (obj->unk40->h.i > D_800A38E6 + halfWidth) {
-        return 1;
-    }
-    if (!checkTop) {
-        return obj->y.h.i > D_800A38EA + 120;
-    }
-    if (obj->y.h.i > D_800A38EA + 120) {
-        return 1;
-    }
-    return obj->y.h.i < D_800A38E8 - 120;
-}
-
 /* Launch the object and test for contact on the downward part of the arc. */
 void func_80122DF0(Obj *obj) {
+    s16 hit, outside;
+    s32 contact;
     s16 side;
 
     func_80022E44(obj);
@@ -502,13 +593,29 @@ void func_80122DF0(Obj *obj) {
         if (((obj->unk38 - 64) & 255) > 128) {
             side = 1;
         }
-        if (x14Contact(obj, side)) {
+        hit = func_80044694(obj, obj->unk40->h.i, obj->y.h.i);
+
+        if (hit && side == hit && !*(s16 *)&D_1F800284) {
+            contact = side + 1;
+        } else if (func_80045310(obj, obj->unk40->h.i, obj->y.h.i) && !*(s16 *)&D_1F800284) {
+            contact = 1;
+        } else {
+            contact = 0;
+        }
+        if (contact) {
             obj->unk0 = 2;
             obj->unk4++;
         }
         break;
     }
-    if (x14OutOfView(obj, 158, 0)) {
+    if (obj->unk40->h.i < D_800A38E4 - 158) {
+        outside = 1;
+    } else if (obj->unk40->h.i > D_800A38E6 + 158) {
+        outside = 1;
+    } else {
+        outside = obj->y.h.i > D_800A38EA + 120;
+    }
+    if (outside) {
         obj->unk0 = 2;
         obj->unk4 = 3;
     }
@@ -524,6 +631,8 @@ extern s16 D_80125A24[];
 
 /* Relaunch above the camera and move a child along with the object until contact. */
 void func_801230A8(Obj *obj) {
+    s16 hit, outside;
+    s32 contact;
     Obj *child;
     s16 dx;
     s16 dy;
@@ -588,13 +697,35 @@ void func_801230A8(Obj *obj) {
         if (((obj->unk38 - 64) & 255) > 128) {
             side = 1;
         }
-        if ((obj->unk69 = x14Contact(obj, side)) != 0) {
+        hit = func_80044694(obj, obj->unk40->h.i, obj->y.h.i);
+
+        if (hit && side == hit && !*(s16 *)&D_1F800284) {
+            contact = side + 1;
+        } else if (func_80045310(obj, obj->unk40->h.i, obj->y.h.i) && !*(s16 *)&D_1F800284) {
+            contact = 1;
+        } else {
+            contact = 0;
+        }
+        if ((obj->unk69 = contact) != 0) {
             obj->unk0 = 2;
             obj->unk4 = 2;
             obj->unk5 = 0;
             obj->unk6 = 0;
-        } else if (obj->y.h.i > ((X14CameraBounds *)&D_800A38E4)->bottom + 152 ||
-                   x14OutOfView(obj, 158, 0)) {
+        } else {
+            if (obj->y.h.i > ((X14CameraBounds *)&D_800A38E4)->bottom + 152) {
+                goto remove;
+            }
+            if (obj->unk40->h.i < D_800A38E4 - 158) {
+                outside = 1;
+            } else if (obj->unk40->h.i > D_800A38E6 + 158) {
+                outside = 1;
+            } else {
+                outside = obj->y.h.i > D_800A38EA + 120;
+            }
+            if (!outside) {
+                break;
+            }
+remove:
             obj->unk0 = 2;
             obj->unk4 = 3;
             child->unk4 = 3;
@@ -785,9 +916,22 @@ void func_80123814(Obj *obj) {
                 obj->unk4 = 2;
                 obj->unk5 = 0;
                 obj->unk6 = 0;
-            } else if (x14OutOfView(obj, 160, 1)) {
-                obj->unk0 = 2;
-                obj->unk4 = 3;
+            } else {
+                s16 outside;
+
+                if (obj->unk40->h.i < D_800A38E4 - 160) {
+                    outside = 1;
+                } else if (obj->unk40->h.i > D_800A38E6 + 160) {
+                    outside = 1;
+                } else if (obj->y.h.i > D_800A38EA + 120) {
+                    outside = 1;
+                } else {
+                    outside = obj->y.h.i < D_800A38E8 - 120;
+                }
+                if (outside) {
+                    obj->unk0 = 2;
+                    obj->unk4 = 3;
+                }
             }
             break;
         }
@@ -854,48 +998,46 @@ s32 func_80123C60(Obj *obj) {
 
 extern u8 D_80125A3C[], D_80125A4C[];
 
-/* Test a square centered on the camera. */
-static inline s32 inCameraRange(Obj *obj, s32 radius) {
-    s32 width = 2 * radius;
-
-    if ((u16)(obj->unk40->h.i - D_1F80016A + radius) > width) {
-        return 0;
-    }
-    return (u16)(obj->y.h.i - D_1F80016E + radius) <= width;
-}
-
 /* Choose a random entry from the near or far table, or zero outside both. */
-s32 func_80123D14(Obj *obj) {
-    if (inCameraRange(obj, 64)) {
+s32 func_80123D14(Obj *arg) {
+    /* Keep the object in a0 and both widths in a1 across the range tests.
+       Reuse v0 for the second horizontal delta and each test result. */
+    register Obj *obj asm("a0") = arg;
+    register s32 inside asm("v0");
+    register s32 width asm("a1");
+
+    width = 128;
+    if ((u16)(obj->unk40->h.i - D_1F80016A + 64) > width) {
+        inside = 0;
+    } else {
+        inside = (u16)(obj->y.h.i - D_1F80016E + 64) <= width;
+    }
+    if (inside) {
         return D_80125A3C[func_80022570() & 15];
     }
-    if (inCameraRange(obj, 128)) {
+    width = 256;
+    inside = (u16)(obj->unk40->h.i - D_1F80016A + 128);
+    if (inside > width) {
+        inside = 0;
+    } else {
+        inside = (u16)(obj->y.h.i - D_1F80016E + 128) <= width;
+    }
+    {
+        /* A separate final test lets GCC clear v0 on the exit branch. */
+        s32 inOuterRange = inside;
+
+        if (!inOuterRange) {
+            return 0;
+        }
         return D_80125A4C[func_80022570() & 15];
     }
-    return 0;
 }
 
 extern s16 D_80125A5C[][2];
 
-/* Probe below the object, then check both sides if there is no floor. */
-static inline s32 x14ProbeFloor(Obj *obj) {
-    obj->unkB2 = 0;
-    if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 10)) {
-        s16 flags = D_1F800284;
-        s16 slope = D_1F80027E;
-
-        *(s16 *)obj->padAE = flags;
-        obj->unkB2 = slope;
-        return 1;
-    }
-    if (!func_80043AB0((u8 *)obj, obj->unk40->h.i - 8, obj->y.h.i, 1)) {
-        func_80043AB0((u8 *)obj, obj->unk40->h.i + 8, obj->y.h.i, 0);
-    }
-    return 0;
-}
-
 /* Launch the object, roll along slopes and slow it when it leaves the floor. */
 void func_80123E14(Obj *obj) {
+    s32 floorHit;
     s16 *speed;
     /* Keep the table base separate from the selected speed row. */
     register s16 (*table)[2] asm("v1");
@@ -949,7 +1091,21 @@ void func_80123E14(Obj *obj) {
             obj->unk82 = 0x500;
         }
         obj->y.w += obj->unk82 << 8;
-        if (x14ProbeFloor(obj)) {
+        obj->unkB2 = 0;
+        if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 10)) {
+            s16 flags = D_1F800284;
+            s16 slope = D_1F80027E;
+
+            *(s16 *)obj->padAE = flags;
+            obj->unkB2 = slope;
+            floorHit = 1;
+        } else {
+            if (!func_80043AB0((u8 *)obj, obj->unk40->h.i - 8, obj->y.h.i, 1)) {
+                func_80043AB0((u8 *)obj, obj->unk40->h.i + 8, obj->y.h.i, 0);
+            }
+            floorHit = 0;
+        }
+        if (floorHit) {
             if (*(s16 *)obj->padAE != 1 && !func_80123D14(obj) && D_8009BCCA != 7) {
                 obj->unk5 = 3;
                 obj->unk80 = 0;
@@ -964,7 +1120,21 @@ void func_80123E14(Obj *obj) {
         break;
     case 3:
         obj->y.h.i += 3;
-        if (x14ProbeFloor(obj)) {
+        obj->unkB2 = 0;
+        if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 10)) {
+            s16 flags = D_1F800284;
+            s16 slope = D_1F80027E;
+
+            *(s16 *)obj->padAE = flags;
+            obj->unkB2 = slope;
+            floorHit = 1;
+        } else {
+            if (!func_80043AB0((u8 *)obj, obj->unk40->h.i - 8, obj->y.h.i, 1)) {
+                func_80043AB0((u8 *)obj, obj->unk40->h.i + 8, obj->y.h.i, 0);
+            }
+            floorHit = 0;
+        }
+        if (floorHit) {
             if (obj->unkB2 != 0) {
                 if (obj->unkB2 > 0) {
                     obj->unk80 += 56;
@@ -998,19 +1168,6 @@ void func_80123E14(Obj *obj) {
 
 extern s16 D_80125A6C[][4], D_80125A9C[][4];
 
-/* Copy one row of the animation bounds table. */
-static inline void x14LoadBounds(Obj *obj, s16 bounds[][4], u32 index) {
-    /* Reuse v0 for the first bound so v1 can advance through the row. */
-    register u32 offset __asm__("v0") = index * sizeof(*bounds);
-    register s16 *row __asm__("v1") = (s16 *)(offset + (u8 *)bounds);
-    register s16 first __asm__("v0") = *row++;
-
-    obj->unk6C = first;
-    obj->unk6E = *row++;
-    obj->unk70 = *row++;
-    obj->unk72 = *row;
-}
-
 /* Animate the two variants, then expand them for a fixed time before release. */
 void func_8012426C(Obj *obj) {
     u32 level;
@@ -1018,7 +1175,17 @@ void func_8012426C(Obj *obj) {
     switch (obj->unk5) {
     case 0:
         if (obj->unkC) {
-            x14LoadBounds(obj, D_80125A9C, 0);
+            {
+                /* Reuse v0 for the first bound so v1 can advance through the row. */
+                register u32 offset __asm__("v0") = 0;
+                register s16 *row __asm__("v1") = (s16 *)(offset + (u8 *)D_80125A9C);
+                register s16 first __asm__("v0") = *row++;
+
+                obj->unk6C = first;
+                obj->unk6E = *row++;
+                obj->unk70 = *row++;
+                obj->unk72 = *row;
+            }
         }
         func_8001FFE8(D_8009BCCA == 7 ? 244 : 228);
         obj->unk5++;
@@ -1028,7 +1195,17 @@ void func_8012426C(Obj *obj) {
             obj->unk1 = 0;
             obj->y.h.i--;
         } else {
-            x14LoadBounds(obj, D_80125A6C, ((u16 *)obj->unk24)[1]);
+            {
+                /* Reuse v0 for the first bound so v1 can advance through the row. */
+                register u32 offset __asm__("v0") = ((u16 *)obj->unk24)[1] * sizeof(*D_80125A6C);
+                register s16 *row __asm__("v1") = (s16 *)(offset + (u8 *)D_80125A6C);
+                register s16 first __asm__("v0") = *row++;
+
+                obj->unk6C = first;
+                obj->unk6E = *row++;
+                obj->unk70 = *row++;
+                obj->unk72 = *row;
+            }
             obj->unk1 = 1;
         }
         if (func_80022A50(obj)) {
@@ -1047,7 +1224,17 @@ void func_8012426C(Obj *obj) {
             } else {
                 obj->unkA5 = level;
             }
-            x14LoadBounds(obj, D_80125A9C, obj->unkA5 >> 4);
+            {
+                /* Reuse v0 for the first bound so v1 can advance through the row. */
+                register u32 offset __asm__("v0") = (obj->unkA5 >> 4) * sizeof(*D_80125A9C);
+                register s16 *row __asm__("v1") = (s16 *)(offset + (u8 *)D_80125A9C);
+                register s16 first __asm__("v0") = *row++;
+
+                obj->unk6C = first;
+                obj->unk6E = *row++;
+                obj->unk70 = *row++;
+                obj->unk72 = *row;
+            }
         } else {
             obj->unk0 = 2;
             obj->unk1 = 1;
@@ -1073,22 +1260,6 @@ void func_8012426C(Obj *obj) {
 }
 
 extern void *D_801293AC[];
-
-/* Copy the position and facing into a type 0x50 child. */
-static inline void x14SpawnVariant(Obj *parent, u8 subtype, u8 variant) {
-    Obj *child = func_80018354();
-
-    if (child) {
-        child->unk0 = 2;
-        child->unk2 = 0x50;
-        child->unk3 = subtype;
-        child->unkC = variant ? 1 : 0;
-        child->x.w = parent->x.h.i << 16;
-        child->y.w = parent->y.h.i << 16;
-        child->z.w = parent->z.h.i << 16;
-        child->unk2E = parent->unk2E & 1;
-    }
-}
 
 /* Dispatch the type 0x50 animation, rolling object and paired effects. */
 void func_801244F8(Obj *obj) {
@@ -1144,9 +1315,37 @@ void func_801244F8(Obj *obj) {
         case 0:
             if (D_8009BCAA != 1 && func_80022A50(obj)) {
                 obj->y.h.i += 8;
-                x14SpawnVariant(obj, 2, 0);
+                {
+                    u8 subtype = 2;
+                    Obj *child = func_80018354();
+
+                    if (child) {
+                        child->unk0 = 2;
+                        child->unk2 = 0x50;
+                        child->unk3 = subtype;
+                        child->unkC = 0;
+                        child->x.w = obj->x.h.i << 16;
+                        child->y.w = obj->y.h.i << 16;
+                        child->z.w = obj->z.h.i << 16;
+                        child->unk2E = obj->unk2E & 1;
+                    }
+                }
                 next = 3;
-                x14SpawnVariant(obj, 2, 1);
+                {
+                    u8 subtype = 2;
+                    Obj *child = func_80018354();
+
+                    if (child) {
+                        child->unk0 = 2;
+                        child->unk2 = 0x50;
+                        child->unk3 = subtype;
+                        child->unkC = 1;
+                        child->x.w = obj->x.h.i << 16;
+                        child->y.w = obj->y.h.i << 16;
+                        child->z.w = obj->z.h.i << 16;
+                        child->unk2E = obj->unk2E & 1;
+                    }
+                }
                 obj->y.h.i -= 8;
                 obj->unk4 = next;
             }
@@ -1179,7 +1378,21 @@ void func_801244F8(Obj *obj) {
         }
         func_80022E44(obj);
         if (obj->unk3 == 1) {
-            x14SpawnVariant(obj, 0, 0);
+            {
+                u8 subtype = 0;
+                Obj *child = func_80018354();
+
+                if (child) {
+                    child->unk0 = 2;
+                    child->unk2 = 0x50;
+                    child->unk3 = subtype;
+                    child->unkC = 0;
+                    child->x.w = obj->x.h.i << 16;
+                    child->y.w = obj->y.h.i << 16;
+                    child->z.w = obj->z.h.i << 16;
+                    child->unk2E = obj->unk2E & 1;
+                }
+            }
             obj->unk4++;
         }
         break;
