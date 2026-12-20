@@ -67,7 +67,8 @@ void func_8011A328(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: 7/70 words differ in the timing of the camera loads and object pointer copy. */
+/* NONMATCHING notes: 7/70 words differ with the object in a3 and state in a0.
+ * GCC reverses the camera registers and increments the state in place. */
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011A328", func_8011A538);
 
 void func_800EDFA0(Obj *obj);

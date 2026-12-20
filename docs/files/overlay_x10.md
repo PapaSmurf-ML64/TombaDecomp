@@ -284,5 +284,7 @@ Sharing the animation tail after a separate subtype read keeps the dialogue
 registers and isolating their assignments in single-pass loops left the same
 three differences.
 
-`func_8011A538` differs in 7 of 70 words because GCC schedules the
-camera loads and object pointer copy differently.
+`func_8011A538` differs in 7 of 70 words with the object in a3 and the
+state in a0. GCC reverses the camera registers and increments the state
+in place. Grouping the camera loads fixed their order but delayed the
+object pointer copy and changed the coordinate calculations.
