@@ -872,7 +872,76 @@ void func_80112708(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_movement_common", func_801127D4);
+extern u8 D_80114DA4[], D_80114D68[];
+extern void (*D_801150E0[])(Obj *), (*D_801150FC[])(Obj *), (*D_80115118[])(Obj *);
+
+/* Select stage graphics and dimensions, then dispatch by state and subtype. */
+void func_801127D4(Obj *o) {
+    s32 enabled;
+    u16 *stage;
+    switch (o->unk4) {
+    case 0:
+        o->unk9A = 0;
+        if (o->unk2E) {
+            o->unk9A = o->unk2E;
+            o->unk2E = 0;
+            enabled = 0;
+            if (o->unk9A == 1)
+                enabled = D_8009C305 == 2;
+            if (!enabled) {
+                o->unk4 = 3;
+                break;
+            }
+        }
+        stage = &D_8009BCC8;
+        if (*(s32 *)stage == 0x30009) {
+            o->unk1E = 10;
+            o->unk3C = D_1F8002D4[3];
+        } else {
+            if (*stage == 1 && D_8009BCCA < 2)
+                o->unk1E = D_80114DA4[o->unkC & 0x7F];
+            else {
+                /* Keep the subtype in v1 while scaling the stage in v0. */
+                register s32 index asm("v1");
+                index = (o->unkC & 0x7F);
+                o->unk1E = D_80114D68[index + D_8009BCC8 * 4];
+            }
+            o->unk3C = D_1F8002D4[0];
+        }
+        o->unk4++;
+        o->unkD = 0;
+        o->unk6A = o->unkF;
+        o->unk30 = o->unk40->h.i;
+        o->unk34 = o->y.h.i;
+        o->unk6C = 16;
+        o->unk6E = 32;
+        if (o->unkC == 1) {
+            o->unk70 = 17;
+            o->unk72 = 33;
+        } else {
+            o->unk70 = 13;
+            o->unk72 = 29;
+        }
+        o->unkF = -3;
+        *(u16 *)&o->unkAC = 0;
+        if (*(s32 *)&D_8009BCC8 == 0x30009)
+            o->unk24 = D_80114D58[o->unkC & 0x7F][0];
+        else
+            o->unk24 = D_80114C98[D_8009BCC8 * 4 + (o->unkC & 0x7F)][0];
+        func_800229FC(o);
+        D_801150E0[o->unk3](o);
+        break;
+    case 1:
+        D_801150FC[o->unk3](o);
+        break;
+    case 2:
+        D_80115118[o->unk3](o);
+        break;
+    case 3:
+        func_8001872C(o);
+        break;
+    }
+}
 
 extern void **D_80115140[];
 
