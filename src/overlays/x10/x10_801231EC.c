@@ -141,96 +141,49 @@ void func_801234AC(Obj *obj) {
     }
 }
 
-/* Turn by up to two units along the shorter arc. */
-static inline void turnTowardAngle(Obj *obj, s32 target) {
-    s32 heading = obj->unk38;
-    u8 delta = target - heading;
-
-    if (delta) {
-        if (delta <= 128) {
-            if (delta >= 2) {
-                delta = 2;
-            }
-        } else if (delta < 255) {
-            delta = 254;
-        }
-        obj->unk38 = heading + delta;
-        obj->unk38 = *(u8 *)&obj->unk38;
-    }
-}
-
-/* Move along the current heading using the two fixed-point direction tables. */
-static inline void moveAlongHeading(Obj *obj) {
-    s16 dx = obj->unk80 * D_8007DB88[obj->unk38] >> 12;
-    s16 dy = obj->unk80 * D_8007D988[obj->unk38] >> 12;
-
-    obj->unk40->w += dx * 256;
-    obj->y.w += dy * 256;
-}
-
-/* Check the player's distance along all three axes. */
-static inline s32 playerInRange(Obj *obj) {
-    s32 inRange;
-
-    if ((u16)(D_800A53DC[1] - obj->unk44->h.i + 45) > 90) {
-        inRange = 0;
-    } else if ((u16)(D_800A53D8[1] - obj->unk40->h.i + 100) > 200) {
-        inRange = 0;
-    } else {
-        inRange = (u16)(D_800A53AE - obj->y.h.i + 80) <= 160;
-    }
-    return inRange;
-}
-
-/* Select the animation and reset the object to its first frame. */
-static inline void changeMotion(Obj *obj, s16 index) {
-    *(s16 *)&obj->unkAC = index;
-    obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[index];
-    func_800229FC(obj);
-}
-
-/* Move along a random heading and turn subtype zero toward its current target. */
-static inline void drift(Obj *obj) {
-    func_80022A50(obj);
-    moveAlongHeading(obj);
-    if (obj->unk3 == 0 && !((D_1F8001F8 + D_1F800198) & 15)) {
-        turnTowardAngle(obj, obj->unk30);
-    }
-}
-
-/* Enter the hit animation on contact or start tracking a nearby player. */
-static inline void checkDriftContact(Obj *obj) {
-    if (func_801231EC(obj, obj->unk38)) {
-        changeMotion(obj, 2);
-        obj->unk6 = 3;
-    } else if (!obj->unk3 && playerInRange(obj)) {
-        obj->unk5++;
-        obj->unk6 = 0;
-    }
-}
-
-/* Choose a random heading for subtype zero and a horizontal one otherwise. */
-static inline void randomHeading(Obj *obj) {
-    if (!obj->unk3) {
-        obj->unk30 = func_80022570() & 0xFF;
-    } else {
-        obj->unk30 = func_80022570() & 0x80;
-    }
-}
-
 /* Alternate random and horizontal motion, reversing after contact. */
 void func_80123690(Obj *obj) {
     switch (obj->unk6) {
     case 0:
         obj->unk6++;
-        changeMotion(obj, 0);
+        *(s16 *)&obj->unkAC = 0;
+        obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[0];
+        func_800229FC(obj);
         obj->unk80 = 0x80;
         obj->unk20 = func_80022570() & 0x7F;
         obj->unk7C = func_80022570() & 3;
-        randomHeading(obj);
+        if (!obj->unk3) {
+            obj->unk30 = func_80022570() & 0xFF;
+        } else {
+            obj->unk30 = func_80022570() & 0x80;
+        }
         break;
     case 1:
-        drift(obj);
+        func_80022A50(obj);
+        {
+            s16 dx = obj->unk80 * D_8007DB88[obj->unk38] >> 12;
+            s16 dy = obj->unk80 * D_8007D988[obj->unk38] >> 12;
+
+            obj->unk40->w += dx * 256;
+            obj->y.w += dy * 256;
+        }
+        if (obj->unk3 == 0 && !((D_1F8001F8 + D_1F800198) & 15)) {
+            s32 target = obj->unk30;
+            s32 heading = obj->unk38;
+            u8 delta = target - heading;
+
+            if (delta) {
+                if (delta <= 128) {
+                    if (delta >= 2) {
+                        delta = 2;
+                    }
+                } else if (delta < 255) {
+                    delta = 254;
+                }
+                obj->unk38 = heading + delta;
+                obj->unk38 = *(u8 *)&obj->unk38;
+            }
+        }
         if (--obj->unk20 == -1) {
             obj->unk20 = func_80022570() & 0xBF;
             obj->unk6++;
@@ -240,20 +193,86 @@ void func_80123690(Obj *obj) {
                 obj->unk30 = 128;
             }
         }
-        checkDriftContact(obj);
+        if (func_801231EC(obj, obj->unk38)) {
+            *(s16 *)&obj->unkAC = 2;
+            obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[2];
+            func_800229FC(obj);
+            obj->unk6 = 3;
+        } else if (!obj->unk3) {
+            s32 inRange;
+
+            if ((u16)(D_800A53DC[1] - obj->unk44->h.i + 45) > 90) {
+                inRange = 0;
+            } else if ((u16)(D_800A53D8[1] - obj->unk40->h.i + 100) > 200) {
+                inRange = 0;
+            } else {
+                inRange = (u16)(D_800A53AE - obj->y.h.i + 80) <= 160;
+            }
+            if (inRange) {
+                obj->unk5++;
+                obj->unk6 = 0;
+            }
+        }
         if (!((D_1F8001F8 + D_1F800198) & 31)) {
             obj->unk7C = func_80022570() & 3;
         }
         func_801234AC(obj);
         break;
     case 2:
-        drift(obj);
+        func_80022A50(obj);
+        {
+            s16 dx = obj->unk80 * D_8007DB88[obj->unk38] >> 12;
+            s16 dy = obj->unk80 * D_8007D988[obj->unk38] >> 12;
+
+            obj->unk40->w += dx * 256;
+            obj->y.w += dy * 256;
+        }
+        if (obj->unk3 == 0 && !((D_1F8001F8 + D_1F800198) & 15)) {
+            s32 target = obj->unk30;
+            s32 heading = obj->unk38;
+            u8 delta = target - heading;
+
+            if (delta) {
+                if (delta <= 128) {
+                    if (delta >= 2) {
+                        delta = 2;
+                    }
+                } else if (delta < 255) {
+                    delta = 254;
+                }
+                obj->unk38 = heading + delta;
+                obj->unk38 = *(u8 *)&obj->unk38;
+            }
+        }
         if (--obj->unk20 == -1) {
             obj->unk6 = 1;
             obj->unk20 = func_80022570() & 0xBF;
-            randomHeading(obj);
+            if (!obj->unk3) {
+                obj->unk30 = func_80022570() & 0xFF;
+            } else {
+                obj->unk30 = func_80022570() & 0x80;
+            }
         }
-        checkDriftContact(obj);
+        if (func_801231EC(obj, obj->unk38)) {
+            *(s16 *)&obj->unkAC = 2;
+            obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[2];
+            func_800229FC(obj);
+            obj->unk6 = 3;
+        } else if (!obj->unk3) {
+            s32 inRange;
+
+            if ((u16)(D_800A53DC[1] - obj->unk44->h.i + 45) > 90) {
+                inRange = 0;
+            } else if ((u16)(D_800A53D8[1] - obj->unk40->h.i + 100) > 200) {
+                inRange = 0;
+            } else {
+                inRange = (u16)(D_800A53AE - obj->y.h.i + 80) <= 160;
+            }
+            if (inRange) {
+                obj->unk5++;
+                obj->unk6 = 0;
+            }
+        }
         break;
     case 3:
         if (func_80022A50(obj)) {
@@ -261,7 +280,9 @@ void func_80123690(Obj *obj) {
             obj->unk20 = 16;
             obj->unk6++;
             obj->unk38 = (obj->unk38 + 128) & 255;
-            changeMotion(obj, 0);
+            *(s16 *)&obj->unkAC = 0;
+            obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[0];
+            func_800229FC(obj);
         }
         break;
     case 4:
@@ -270,7 +291,13 @@ void func_80123690(Obj *obj) {
             obj->unk6 = 1;
             obj->unk20 = func_80022570() & 0xBF;
         }
-        moveAlongHeading(obj);
+        {
+            s16 dx = obj->unk80 * D_8007DB88[obj->unk38] >> 12;
+            s16 dy = obj->unk80 * D_8007D988[obj->unk38] >> 12;
+
+            obj->unk40->w += dx * 256;
+            obj->y.w += dy * 256;
+        }
         func_801231EC(obj, obj->unk38);
         break;
     }
@@ -283,25 +310,78 @@ void func_80123D20(Obj *obj) {
     switch (state) {
     case 0:
         obj->unk6 = state + 1;
-        changeMotion(obj, 1);
+        *(s16 *)&obj->unkAC = 1;
+        obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[1];
+        func_800229FC(obj);
         /* The byte-offset store keeps the scratchpad loads after this update. */
         *(s16 *)((u8 *)obj + 0x7C) = func_80022570() & 3;
-        turnTowardAngle(obj, func_80023168(D_1F80016A - obj->unk40->h.i,
-                                          D_1F80016E - obj->y.h.i));
+        {
+            s32 target = func_80023168(D_1F80016A - obj->unk40->h.i, D_1F80016E - obj->y.h.i);
+            s32 heading = obj->unk38;
+            u8 delta = target - heading;
+
+            if (delta) {
+                if (delta <= 128) {
+                    if (delta >= 2) {
+                        delta = 2;
+                    }
+                } else if (delta < 255) {
+                    delta = 254;
+                }
+                obj->unk38 = heading + delta;
+                obj->unk38 = *(u8 *)&obj->unk38;
+            }
+        }
         break;
     case 1:
         func_80022A50(obj);
-        moveAlongHeading(obj);
-        turnTowardAngle(obj, func_80023168(D_1F80016A - obj->unk40->h.i,
-                                          D_1F80016E - obj->y.h.i));
+        {
+            s16 dx = obj->unk80 * D_8007DB88[obj->unk38] >> 12;
+            s16 dy = obj->unk80 * D_8007D988[obj->unk38] >> 12;
+
+            obj->unk40->w += dx * 256;
+            obj->y.w += dy * 256;
+        }
+        {
+            s32 target = func_80023168(D_1F80016A - obj->unk40->h.i, D_1F80016E - obj->y.h.i);
+            s32 heading = obj->unk38;
+            u8 delta = target - heading;
+
+            if (delta) {
+                if (delta <= 128) {
+                    if (delta >= 2) {
+                        delta = 2;
+                    }
+                } else if (delta < 255) {
+                    delta = 254;
+                }
+                obj->unk38 = heading + delta;
+                obj->unk38 = *(u8 *)&obj->unk38;
+            }
+        }
         if (func_801231EC(obj, obj->unk38)) {
-            changeMotion(obj, 2);
+            *(s16 *)&obj->unkAC = 2;
+            obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[2];
+            func_800229FC(obj);
             obj->unk6 = 2;
-        } else if (!playerInRange(obj)) {
-            obj->unk5 = 0;
-            obj->unk6 = 1;
-            obj->unk20 = func_80022570() & 0xBF;
-            changeMotion(obj, 0);
+        } else {
+            s32 inRange;
+
+            if ((u16)(D_800A53DC[1] - obj->unk44->h.i + 45) > 90) {
+                inRange = 0;
+            } else if ((u16)(D_800A53D8[1] - obj->unk40->h.i + 100) > 200) {
+                inRange = 0;
+            } else {
+                inRange = (u16)(D_800A53AE - obj->y.h.i + 80) <= 160;
+            }
+            if (!inRange) {
+                obj->unk5 = 0;
+                obj->unk6 = 1;
+                obj->unk20 = func_80022570() & 0xBF;
+                *(s16 *)&obj->unkAC = 0;
+                obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[0];
+                func_800229FC(obj);
+            }
         }
         switch (obj->unk7C & 3) {
         case 0:
@@ -336,7 +416,9 @@ void func_80123D20(Obj *obj) {
             obj->unk20 = 16;
             obj->unk6++;
             obj->unk38 = (obj->unk38 + 128) & 255;
-            changeMotion(obj, 1);
+            *(s16 *)&obj->unkAC = 1;
+            obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[1];
+            func_800229FC(obj);
         }
         break;
     case 3:
@@ -345,7 +427,13 @@ void func_80123D20(Obj *obj) {
             obj->unk6 = 1;
             obj->unk20 = func_80022570() & 0xBF;
         }
-        moveAlongHeading(obj);
+        {
+            s16 dx = obj->unk80 * D_8007DB88[obj->unk38] >> 12;
+            s16 dy = obj->unk80 * D_8007D988[obj->unk38] >> 12;
+
+            obj->unk40->w += dx * 256;
+            obj->y.w += dy * 256;
+        }
         func_801231EC(obj, obj->unk38);
         break;
     }
@@ -421,7 +509,9 @@ void func_80124360(Obj *obj) {
         obj->unkD = 0;
         *(void ***)((u8 *)obj + 0xA8) = anims;
         obj->unk3C = D_1F8002DC[0];
-        changeMotion(obj, 0);
+        *(s16 *)&obj->unkAC = 0;
+        obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[0];
+        func_800229FC(obj);
         break;
     case 1:
         if (D_8009BCAA) {
@@ -458,7 +548,9 @@ void func_80124360(Obj *obj) {
                 obj->unk9C = 0;
                 obj->unkC = obj->unk3;
                 obj->unk6++;
-                changeMotion(obj, 3);
+                *(s16 *)&obj->unkAC = 3;
+                obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[3];
+                func_800229FC(obj);
                 break;
             case 1:
                 break;
@@ -496,7 +588,9 @@ void func_80124360(Obj *obj) {
             obj->unk5 = 0;
             obj->unk6 = 0;
             obj->unk7 = 0;
-            changeMotion(obj, 0);
+            *(s16 *)&obj->unkAC = 0;
+            obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[0];
+            func_800229FC(obj);
         }
         break;
     }

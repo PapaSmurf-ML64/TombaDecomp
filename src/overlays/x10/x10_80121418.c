@@ -5,35 +5,9 @@ extern u8 D_8009BCC1; /* Direct access to D_8009BCA0.unk21 in the dispatcher. */
 extern void *D_8013104C[];
 extern void *D_80131140[];
 
-static inline void resetCorners(GteSVec *tl, GteSVec *tr, GteSVec *bl, GteSVec *br) {
-    tl->x = -4;
-    tl->y = 0;
-    tl->z = 0;
-    tr->x = 4;
-    tr->y = 0;
-    tr->z = 0;
-    bl->x = -4;
-    bl->y = 32;
-    bl->z = 0;
-    br->x = 4;
-    br->y = 32;
-    br->z = 0;
-}
-
-static inline s32 inBounceRange(Obj *obj) {
-    s16 dy;
-    if ((u16)(obj->unk44->h.i - D_1F800172 + 45) > 90) {
-        return 0;
-    }
-    dy = D_1F80016E - obj->y.h.i;
-    if (dy >= -31 || (u16)(dy + 172) > 172) {
-        return 0;
-    }
-    return (u16)(obj->unk40->h.i - D_1F80016A + 16) <= 32;
-}
-
 /* Raise and lower the parent, stretching its lower corners and testing for a bounce. */
 void func_80121418(Obj *obj) {
+    s32 bounce;
     GteSVec *tl = (GteSVec *)((u8 *)obj + 0xB4);
     GteSVec *tr = (GteSVec *)((u8 *)obj + 0xBC);
     GteSVec *bl = (GteSVec *)((u8 *)obj + 0xC4);
@@ -48,7 +22,18 @@ void func_80121418(Obj *obj) {
         obj->unk22 = 0;
         obj->unk82 = -2048;
         obj->unk7E = 128;
-        resetCorners(tl, tr, bl, br);
+        tl->x = -4;
+        tl->y = 0;
+        tl->z = 0;
+        tr->x = 4;
+        tr->y = 0;
+        tr->z = 0;
+        bl->x = -4;
+        bl->y = 32;
+        bl->z = 0;
+        br->x = 4;
+        br->y = 32;
+        br->z = 0;
         obj->unkA = 4;
         obj->unk6++;
         break;
@@ -113,11 +98,35 @@ void func_80121418(Obj *obj) {
         }
         obj->y.w += obj->unk82 << 8;
         obj->unk82 += obj->unk7E;
-        if (inBounceRange(obj)) {
+        {
+            s16 dy;
+            if ((u16)(obj->unk44->h.i - D_1F800172 + 45) > 90) {
+                bounce = 0;
+            } else {
+                dy = D_1F80016E - obj->y.h.i;
+                if (dy >= -31 || (u16)(dy + 172) > 172) {
+                    bounce = 0;
+                } else {
+                    bounce = (u16)(obj->unk40->h.i - D_1F80016A + 16) <= 32;
+                }
+            }
+        }
+        if (bounce) {
             obj->unk82 = -1792;
             obj->unk7E = 128;
             obj->unk6 = 1;
-            resetCorners(tl, tr, bl, br);
+            tl->x = -4;
+            tl->y = 0;
+            tl->z = 0;
+            tr->x = 4;
+            tr->y = 0;
+            tr->z = 0;
+            bl->x = -4;
+            bl->y = 32;
+            bl->z = 0;
+            br->x = 4;
+            br->y = 32;
+            br->z = 0;
         }
         if (obj->y.h.i >= obj->unk34) {
             obj->unk6++;
@@ -136,29 +145,6 @@ void func_80121418(Obj *obj) {
     }
 }
 
-/* Copy the parent timers and rotate in the direction selected by its flags. */
-static inline void rotatePart(Obj *obj, s32 reverse) {
-    if (!reverse) {
-        obj->unk6A = 1;
-        obj->unk70 = 10;
-        obj->unk72 = 10;
-    }
-    obj->unk20 = obj->unk90->unk20;
-    obj->unk22 = reverse ? obj->unk90->unk20 : obj->unk90->unk22;
-    obj->unk2E = obj->unk90->unk2E;
-    if (obj->unk20 < 10) {
-        obj->unk8C = (obj->unk8C + (reverse ? -6 : 6)) & 0xFF;
-    }
-    switch (obj->unk2E) {
-    case 1:
-        obj->unk8C = (obj->unk8C + 8) & 0xFF;
-        break;
-    case 3:
-        obj->unk8C = (obj->unk8C - 8) & 0xFF;
-        break;
-    }
-}
-
 /* Rotate the first child and adjust its vertical bounds. */
 void func_8012184C(Obj *obj) {
     obj->y.w = obj->unk90->y.w;
@@ -172,7 +158,23 @@ void func_8012184C(Obj *obj) {
         obj->unk72 = 10;
         break;
     case 1:
-        rotatePart(obj, 0);
+        obj->unk6A = 1;
+        obj->unk70 = 10;
+        obj->unk72 = 10;
+        obj->unk20 = obj->unk90->unk20;
+        obj->unk22 = obj->unk90->unk22;
+        obj->unk2E = obj->unk90->unk2E;
+        if (obj->unk20 < 10) {
+            obj->unk8C = (obj->unk8C + 6) & 0xFF;
+        }
+        switch (obj->unk2E) {
+        case 1:
+            obj->unk8C = (obj->unk8C + 8) & 0xFF;
+            break;
+        case 3:
+            obj->unk8C = (obj->unk8C - 8) & 0xFF;
+            break;
+        }
         break;
     case 2:
         if (obj->unk8C) {
@@ -206,7 +208,20 @@ void func_801219C8(Obj *obj) {
         obj->unk22 = obj->unk90->unk20;
         break;
     case 1:
-        rotatePart(obj, 1);
+        obj->unk20 = obj->unk90->unk20;
+        obj->unk22 = obj->unk90->unk20;
+        obj->unk2E = obj->unk90->unk2E;
+        if (obj->unk20 < 10) {
+            obj->unk8C = (obj->unk8C - 6) & 0xFF;
+        }
+        switch (obj->unk2E) {
+        case 1:
+            obj->unk8C = (obj->unk8C + 8) & 0xFF;
+            break;
+        case 3:
+            obj->unk8C = (obj->unk8C - 8) & 0xFF;
+            break;
+        }
         break;
     case 2:
         if (obj->unk8C) {
@@ -504,13 +519,6 @@ void func_80122268(Obj *obj) {
     }
 }
 
-static inline s32 inCameraRange(Obj *obj) {
-    if ((u16)(obj->y.h.i - D_1F80016E + 176) > 352) {
-        return 0;
-    }
-    return (u16)(obj->unk40->h.i - D_1F80016A + 300) <= 600;
-}
-
 /* Move along a wave, pause at the end of each run and reverse direction. */
 void func_801223F0(Obj *obj) {
     switch (obj->unk6) {
@@ -547,10 +555,19 @@ void func_801223F0(Obj *obj) {
         }
         break;
     }
-    if (!obj->unk1 && !inCameraRange(obj)) {
-        obj->unk0 = 2;
-        obj->unk4 = 3;
-        D_8009BCA0.unk21--;
+    if (!obj->unk1) {
+        s32 visible;
+
+        if ((u16)(obj->y.h.i - D_1F80016E + 176) > 352) {
+            visible = 0;
+        } else {
+            visible = (u16)(obj->unk40->h.i - D_1F80016A + 300) <= 600;
+        }
+        if (!visible) {
+            obj->unk0 = 2;
+            obj->unk4 = 3;
+            D_8009BCA0.unk21--;
+        }
     }
 }
 
