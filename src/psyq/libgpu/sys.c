@@ -12,12 +12,22 @@ typedef struct {
     u32 unk24[2];
     int (*clearTable)(u32 *, int);
     u32 unk30;
-    void (*reset)(int);
+    int (*reset)(int);
     u32 (*status)(void);
     int (*sync)(int);
 } GpuOps;
 
 extern GpuOps *D_80090C94;
+extern const char D_80015D90[], D_80015DC4[];
+extern volatile u32 D_80090D90;
+extern u32 D_80090D94, D_80090D98;
+/* The queue indices can change during polling. */
+extern volatile int D_80090DA0, D_80090DA4;
+extern u32 D_80090DB0;
+extern u8 D_8009FD88[];
+extern u32 SetIntrMask(u32);
+extern int _exeque(void);
+int _version(int);
 /* The debug byte also serves as a base for the cached environments. */
 extern u8 D_80090C9C, D_80090C9E[], D_80090C9F;
 extern const char D_80015D44[], D_80015D5C[];
@@ -36,7 +46,7 @@ extern u32 D_80090D58;
 extern const char D_80015C54[], D_80015C84[], D_80015CAC[], D_80015CB8[], D_80015CCC[];
 extern const char D_80015D00[], D_80015D18[];
 void set_alarm(void);
-extern int get_alarm(void);
+int get_alarm(void);
 void func_800616FC(u8 *, int, u32);
 extern int _addque2(GpuCommand, void *, int, u32);
 u32 get_mode(int, int, u16);
@@ -45,6 +55,7 @@ u32 get_ce(s16, s16);
 u32 get_ofs(int, int);
 u32 get_tw(TileRect *);
 
+/* NONMATCHING notes: 12/97 words differ in queue mode and display limit scheduling. */
 INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", ResetGraph);
 
 INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", SetGraphReverse);
@@ -415,9 +426,57 @@ INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _addque2);
 
 INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _exeque);
 
-INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _reset);
+/* Reset the command queue and DMA channel, probing the GPU in mode zero. */
+int _reset(int mode) {
+    D_80090DB0 = SetIntrMask(0);
+    D_80090DA0 = D_80090DA4 = 0;
+    switch (mode & 7) {
+    case 0:
+    case 5:
+        *D_80090D7C = 0x401;
+        *D_80090D8C |= 0x800;
+        *D_80090D70 = 0;
+        func_800616FC(D_8009B18C, 0, 256);
+        func_800616FC(D_8009FD88, 0, 0x1800);
+        break;
+    case 1:
+    case 3:
+        *D_80090D7C = 0x401;
+        *D_80090D8C |= 0x800;
+        *D_80090D70 = 0x02000000;
+        *D_80090D70 = 0x01000000;
+        break;
+    }
+    SetIntrMask(D_80090DB0);
+    if (!(mode & 7))
+        return _version(mode);
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _sync);
+/* Wait for queued commands and GPU readiness, or poll the outstanding count. */
+int _sync(int mode) {
+    int count;
+
+    if (!mode) {
+        set_alarm();
+        while (D_80090DA0 != D_80090DA4) {
+            _exeque();
+            if (get_alarm())
+                return -1;
+        }
+        while ((*D_80090D7C & 0x01000000) || !(*D_80090D70 & 0x04000000)) {
+            if (get_alarm())
+                return -1;
+        }
+        return 0;
+    }
+    count = (D_80090DA0 - D_80090DA4) & 63;
+    if (count)
+        _exeque();
+    if ((*D_80090D7C & 0x01000000) || !(*D_80090D70 & 0x04000000))
+        return count ? count : 1;
+    return count;
+}
 
 /* Start a 240-frame timeout and reset its counter. */
 void set_alarm(void) {
@@ -425,7 +484,28 @@ void set_alarm(void) {
     D_80090DB8 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", get_alarm);
+/* Report a timeout, discard queued work and reset command processing. */
+int get_alarm(void) {
+    if (VSync(-1) > D_80090DB4 || D_80090DB8++ > 0xF0000) {
+        (void)*D_80090D70;
+        printf(D_80015D90, (D_80090DA0 - D_80090DA4) & 63,
+               *D_80090D70, *D_80090D7C, *D_80090D74);
+        {
+            /* Keep the first diagnostic read through its own address. */
+            volatile u32 *first = &D_80090D90;
+            printf(D_80015DC4, *first, D_80090D94, D_80090D98);
+        }
+        D_80090DB0 = SetIntrMask(0);
+        D_80090DA0 = D_80090DA4 = 0;
+        *D_80090D7C = 0x401;
+        *D_80090D8C |= 0x800;
+        *D_80090D70 = 0x02000000;
+        *D_80090D70 = 0x01000000;
+        SetIntrMask(D_80090DB0);
+        return -1;
+    }
+    return 0;
+}
 
 /* Select a driver version from the GPU information and draw-mode probes. */
 int _version(int flags) {
