@@ -24,9 +24,6 @@ event lock), func_800EDD58, func_800EDF64.
 ## Not matched
 - The split config marks `func_800ECF74` as an internal label inside
   `func_800ECE6C`; match the enclosing routine.
-- `func_800E9990` (player control by `unk5`, then the `D_800EE014`
-  rectangle test) differs in 43 of 336 words: the frame is 16 bytes too
-  large and the loop's first X-bound read is placed differently.
 - `func_800EC838`, `func_800ECAF4` and `func_800ECE6C` link only since
   `info3_800EB858.c` owns the rodata from 0x800E7758: the later jump tables
   are aligned for a second object. In `func_800EC838` and `func_800ECAF4` a
@@ -101,6 +98,7 @@ From the source comments; not yet described in the sections above.
 | `func_800E8A20` | Set the state-block animation id from `unk2E` (plus 0x10 while the `D_1F8003C4` button is held) and start the matching animation when it changed. |
 | `func_800E8EF8` | Reset movement and face the current direction, then, while `D_8009BCA8` is set, run the action for event `D_8009BCA9` (flag updates, the descent in state 4, or the timed sequence). |
 | `func_800E9708` | Player mode dispatcher by `unk5`: idle animation, timed pose, timed walk, stand facing, the two scripted sequences, set `unk1`. |
+| `func_800E9990` | Update player facing and movement, then record the one-based index of the first rectangle in `D_800EE014` containing the player during contact. |
 | `func_800E9ED0` | Player task: save the pad state, apply the fallback preset for variants 1 and 2, reset an out-of-range `D_8009C618`, run the state, publish the camera target and restore the pad state. |
 | `func_800EC838` | Spawn the dialogue object for event `unkBA`, choosing the text from progress flags; some texts also set substate 2 with a cue in `unkAC`, or substate 4 or 5. Returns 1 for a known event. |
 | `func_800ECAF4` | Talk sequence: take player control, start the facing animation, spawn the dialogue, wait for it to close, play the follow-up cue or event, then restore control and facing. |

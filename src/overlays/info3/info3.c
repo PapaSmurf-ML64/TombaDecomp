@@ -1242,14 +1242,179 @@ void func_800E9708(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: 43/336 words differ (draft kept by W3): the state switch matches, but the stack frame is 16 bytes too large and the rectangle loop reads its first X bound at a different point. */
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3", func_800E9990);
+/* Decode the held direction, retaining the last facing when idle. */
+static inline void update_facing(Obj *obj) {
+    volatile u16 *pad;
+    u16 f;
+
+    pad = D_8009C9D8;
+    f = obj->unk2E & 7;
+    obj->unk2E = f;
+    if (*pad & 0x10) {
+        if (*pad & 0x20) {
+            obj->unk2E = 1;
+        } else if (*pad & 0x80) {
+            obj->unk2E = 3;
+        } else {
+            obj->unk2E = 2;
+        }
+    } else if (*pad & 0x40) {
+        if (*pad & 0x20) {
+            obj->unk2E = 7;
+        } else if (*pad & 0x80) {
+            obj->unk2E = 5;
+        } else {
+            obj->unk2E = 6;
+        }
+    } else if (*pad & 0x80) {
+        obj->unk2E = 4;
+    } else if (*pad & 0x20) {
+        obj->unk2E = 0;
+    } else {
+        obj->unk2E = f | 8;
+    }
+}
+
+typedef struct {
+    s16 left, top, right, bottom;
+} ContactRect;
+
+extern ContactRect D_800EE014[];
+
+/* Update player movement and select the first contact rectangle containing the player. */
+void func_800E9990(Obj *obj) {
+    ContactRect *base, *rect;
+    s16 i;
+    s16 x, *y;
+    u16 delta;
+    s16 size, sentinel;
+
+    obj->unkE2 = 0;
+    switch (obj->unk5) {
+    case 0:
+        D_8009BCA0.unk978 = 1;
+        update_facing(obj);
+        if (D_8009BCA2) {
+            u8 step = obj->unk6;
+
+            obj->unkAC = 0;
+            switch (step) {
+            case 0:
+                obj->unk6 = step + 1;
+                /* fall through */
+            case 1:
+                if (D_8009C377) {
+                    func_800E8560(obj);
+                } else {
+                    func_800E8A20(obj);
+                    func_80022A50(obj);
+                }
+                if (!(obj->unk2E & 8)) {
+                    obj->unk5 = 1;
+                    obj->unk6 = 0;
+                }
+                break;
+            }
+            if (obj->unkAC >= 2) {
+                obj->unkAC = 0;
+                obj->unk5 = 2;
+                obj->unk6 = 0;
+            } else if (D_1F8001FC & D_1F8003C4) {
+                obj->unkAC = 1;
+                obj->unk2E |= 8;
+            }
+        }
+        break;
+    case 1:
+        D_8009BCA0.unk978 = 1;
+        update_facing(obj);
+        func_800E8CE4(obj);
+        break;
+    case 2:
+        switch (obj->unk6) {
+        case 0:
+            obj->unk2E |= 8;
+            func_800E8A20(obj);
+            obj->unk6++;
+            break;
+        case 1:
+            if (D_8009C377) {
+                func_800E8560(obj);
+            } else {
+                func_800E8A20(obj);
+                func_80022A50(obj);
+            }
+            break;
+        }
+        break;
+    case 0x30:
+        func_800E8EF8(obj);
+        break;
+    case 99:
+        obj->unkAC = 0;
+        switch (obj->unk6) {
+        case 0:
+            *(u16 *)(D_8009B698 + 0x2C) = obj->unk2E |= 8;
+            func_800E8A20(obj);
+            obj->unk6++;
+            /* fall through */
+        case 1:
+            if (D_8009C377) {
+                func_800E8560(obj);
+            } else {
+                func_800E8A20(obj);
+            }
+            break;
+        }
+        if (!D_8009BCDD) {
+            obj->unk4 = 1;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            obj->unk7 = 0;
+            D_8009BCA2 = 1;
+        }
+        break;
+    }
+    func_800EBAF8(obj, obj->unk40->h.i, obj->y.h.i);
+    if (obj->unk68) {
+        rect = D_800EE014;
+        i = 0;
+        if (rect->left == 255) {
+            return;
+        }
+        y = &D_800A53AE;
+        base = rect;
+        x = D_800A53D8[1];
+        /* Keep the sentinel in a register across the loop. */
+        sentinel = 255;
+        /* A goto loop keeps the small frame. Unsigned deltas reject points below each minimum. */
+    check:
+        delta = x - rect->left;
+        size = rect->right - rect->left;
+        if (delta <= size) {
+            delta = *y - rect->top;
+            size = rect->bottom - rect->top;
+            if (delta <= size) {
+                goto found;
+            }
+        }
+        /* Integer addition keeps the byte offset before the base in the address calculation. */
+        rect = (ContactRect *)(++i * sizeof(*rect) + (u32)base);
+        if (rect->left != sentinel) {
+            goto check;
+        }
+        return;
+    found:
+        obj->unk6B = i + 1;
+    } else {
+        obj->unk6B = 0;
+    }
+}
 
 /* The signed size makes this a non-builtin declaration, so GCC emits the
    call instead of an inline copy. */
 void *memcpy(void *, const void *, s32);
 void func_800288C4(void);
-void func_800E9990(Obj *obj);
 extern u16 D_1F8001FE;
 extern u8 D_8009EB58[];
 
