@@ -1483,7 +1483,7 @@ check:;
     return 0;
 }
 
-/* NONMATCHING notes: 51/380 words differ in the frame, retry registers and probe load order. */
+/* NONMATCHING notes: 35/380 words differ in input saves, spill offsets and retry registers. */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80044B0C);
 
 /* Look up collision height at (x, a2) for obj (stores lookup in D_1F800278) and run a probe routine; returns its s16 result. */
