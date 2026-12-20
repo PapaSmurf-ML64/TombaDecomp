@@ -510,8 +510,23 @@ void func_80116210(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: Binding the child to v1 leaves 4/30 words different at the allocation branch. A scoped copy removes the extra move but fills the delay slot with the type. A non-void fallthrough conflicts with the caller declaration. */
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_801163EC);
+/* Spawn type 0x23 with the requested variant at the parent's position. */
+s32 func_801163EC(Obj *obj, s32 variant) {
+    Obj *child = func_800183E4();
+    /* The caller ignores the result. Keep the null allocation in v0 across the test. */
+    register s32 z asm("v0") = (s32)child;
+
+    if (child) {
+        child->unk0 = 2;
+        child->unk2 = 0x23;
+        child->unk3 = variant;
+        child->x.w = obj->x.w;
+        child->y.w = obj->y.w;
+        z = obj->z.w;
+        child->z.w = z;
+    }
+    return z;
+}
 
 extern void *D_8012939C[];
 extern s16 D_80124F64[];
@@ -616,8 +631,22 @@ void func_8011662C(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: Binding the child to v1 leaves 4/26 words different at the allocation branch. A scoped copy removes the extra move but fills the delay slot with the type. A non-void fallthrough conflicts with the caller declaration. */
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80116778);
+/* Spawn type 0x4F at the parent's integer coordinates. */
+s32 func_80116778(Obj *obj) {
+    Obj *child = func_800183E4();
+    /* The caller ignores the result. Keep the null allocation in v0 across the test. */
+    register s32 z asm("v0") = (s32)child;
+
+    if (child) {
+        child->unk0 = 2;
+        child->unk2 = 0x4F;
+        child->x.h.i = obj->x.h.i;
+        child->y.h.i = obj->y.h.i;
+        z = (u16)obj->z.h.i;
+        child->z.h.i = z;
+    }
+    return z;
+}
 
 extern void *D_801293BC;
 

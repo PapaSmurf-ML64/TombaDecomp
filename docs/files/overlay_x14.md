@@ -22,7 +22,9 @@ table shares the start of the module's read-only section with the label
 | `func_8011570C` | Dispatch area updates, run the transition sequence and shake the camera in area seven. |
 | `func_80115D60` | Cycle area palettes and select the first model part. |
 | `func_8011606C` | Follow the parent while its substate matches the sprite variant. |
+| `func_801163EC` | Spawn type 0x23 with the requested variant at the parent’s position. |
 | `func_80116464` | Play the first animation once or move the other variants for a random duration. |
+| `func_80116778` | Spawn type 0x4F using the integer parts of the parent’s coordinates. |
 | `func_801167E0` | Animate the sprite for 120 updates before releasing it. |
 | `func_80116C1C` | Spawn twelve triangles at an offset from the parent. |
 | `func_80116DF8` | Follow the parent and spin a triangle as its edge extends and retracts. |
@@ -137,6 +139,14 @@ All other functions in this file are still `INCLUDE_ASM`.
 
 `func_80117D3C` and `func_8011812C` transfer vertices directly to the GTE and read back projected coordinates. Both remain in assembly.
 
+## Spawn results
+
+The callers of `func_801163EC`, `func_80116778` and `func_80121B04` ignore
+the result. Keeping the null allocation result in `v0` through the test
+prevents GCC from setting the active flag value in the branch delay slot.
+The helpers return zero on allocation failure and the value stored for Z
+on success. `func_80116778` returns the zero-extended integer half.
+
 ## Contact reactions
 
 `func_8011C0B0`, `func_8011C384`, and `func_8011C270` require a
@@ -196,11 +206,9 @@ The second label in each pair falls inside the enclosing routine. Refresh existi
 
 | Routine | Words different | Detail |
 |---|---|---|
-| `func_801163EC` | 4/30 | A scoped copy removes the extra move but fills the allocation branch delay slot. Keep the void signature used by callers. |
 | `func_8011F97C` | 4/34 | Child pointer copy and allocation branch scheduling. |
 | `func_801204B4` | 4/32 | Child pointer copy and allocation branch scheduling. |
 | `func_80120AB0` | 4/60 | Reading X before storing Z and using signed halfword deltas matches the direction setup. Binding the child to `s0` leaves an extra copy and a different branch delay slot. |
-| `func_80116778` | 4/26 | A scoped copy removes the extra move but fills the allocation branch delay slot. Keep the void signature used by callers. |
 | `func_80118D9C` | 5/67 | The two masked angle stores and subtraction use different registers. |
 | `func_8012225C` | 4/34 | Binding the child to `v1` leaves an extra copy. Reusing the argument moves the active flag assignment into the delay slot. |
 | `func_80123760` | 4/45 | Binding the child to `a0` leaves an extra copy. Reusing the parent argument also changes the prologue. |
