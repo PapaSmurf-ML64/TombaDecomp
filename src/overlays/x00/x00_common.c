@@ -676,7 +676,7 @@ void func_800EDD2C(Obj *o) {
     func_80022874(o);
 }
 
-/* NONMATCHING notes: original has an empty 8-byte stack frame (unused local?) and v0/v1 copy; not reproduced. */
+/* NONMATCHING notes: An unused two-word array restores the frame, but the sign test and scaling still share a register (5/16 words differ). */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EDD9C);
 
 /* Probably: set HUD animation id (0x2C), call func_800EEF64, start anim, latch 0x2C into 0x2E. */
@@ -982,8 +982,39 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EF27C);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EF40C);
 
-/* NONMATCHING notes: rise step (0x7E += 0x223 until 0x447, returns 1); return value lands in v1 not v0 (13 words off) with r-variable if/else form. */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EF6D4);
+/* Apply vertical acceleration until contact or the transition speed is reached. */
+s32 func_800EF6D4(Obj *o) {
+    /* Keep the completion flag in the return register through the reset. */
+    register s32 done asm("v0");
+
+    o->unkAD = 0;
+    func_800431CC(o, 0, 0);
+    if (!(o->unk69 | o->unk9C | o->unk9E | o->pad9F[0] | o->unkBE)) {
+        o->unkAD = 1;
+        o->unk7E += 0x223;
+        o->y.w += o->unk7E * 256;
+        *(u16 *)(D_8009B698 + 0x20) = 0x21;
+        if (o->unk7E >= 0x447) {
+            done = 1;
+            o->padCD[0] = 0;
+            o->padCD[1] = 0;
+            o->unkAD = 0;
+            o->unk7E = 0;
+            o->unk9C = 2;
+            o->padC3 = 0;
+            o->unk8C = 0;
+        } else {
+            return 0;
+        }
+    } else {
+        o->unk7E = 0;
+        o->unk9C = 0;
+        do {
+            done = 0;
+        } while (0);
+    }
+    return done;
+}
 
 
 /* Probably: if flag 0x69 set nudge y down 2 px, then call func_800431CC(o, 0, 0). */

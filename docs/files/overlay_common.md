@@ -66,7 +66,7 @@ Matched: func_800FB04C, func_800FB38C, func_80112708, func_800EAFC4, func_801041
 func_800F5A44, func_80112D04, func_800ED4EC, func_800EFEBC, func_80104E34,
 func_80112DDC, func_800EE3BC, func_80104028, func_800EAC50, func_800F198C,
 func_8010C5D0, func_800FA5E0, func_800EB954, func_800F6188.
-NONMATCHING: func_800EF6D4 (return value reg), func_8010E5A4 (inlined helper with
+NONMATCHING: func_8010E5A4 (inlined helper with
 empty 0x10 frame).
 - Pad reads can be written `*(volatile u16 *)&D_8009C9D8` inline (re-materialises the
   address after stores instead of hoisting it).
@@ -117,6 +117,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EE98C` | Probably: variant of func_800EE8E8 (directional flags from pad input and facing). |
 | `func_800EEA38` | Probably: compute 0x2E direction flags from pad input D_8009C9D8 and current facing. Proposed name: `common_DirFlagsFromPad`. |
 | `func_800EEF64` | Copy the shared animation table to the stack and select the entry indexed by the status block. |
+| `func_800EF6D4` | Apply vertical acceleration until contact or the transition speed is reached. |
 | `func_800EF7B0` | Probably: if flag 0x69 set nudge y down 2 px, then call func_800431CC(o, 0, 0). |
 | `func_800F1D3C` | Probably: flag HUD byte 8, stop vertical motion, 10-frame heading state, sub-state 3. |
 | `func_800F2940` | Probably: play sound 0x1C, reset; if flag 0xBE&0x20, play sound 0x3E and spawn two effects at the object. |
