@@ -1554,7 +1554,7 @@ void func_8001D668(u16 a, u16 b, u16 c)
     func_80020058(10, 10);
 }
 
-/* NONMATCHING notes: 2/473 words differ because GCC loads the second sound argument before saving the task mode. */
+/* NONMATCHING notes: 2/473 words differ. Even with separate saved mode and step locals, GCC schedules the second sound argument in the task pointer load delay instead of the call delay. */
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001D6C0);
 
 extern u8 *D_8007716C[];
