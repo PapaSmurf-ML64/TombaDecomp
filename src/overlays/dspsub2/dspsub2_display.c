@@ -8,6 +8,7 @@ void func_800EAA50(s32 depth, s32 x, s32 y);
 void func_800EAC00(s32 row, s32 depth, s32 x, s32 y);
 void func_800EAD70(s32 index);
 void func_800EB0DC(s32 depth, s32 newline);
+void func_800EB87C(s32 frames, s32 posX, s32 posY, s32 bright);
 void func_800EBC44(s32 n, s32 x, s32 y, s32 leadingZero);
 void func_800EBF1C(s32 table, s32 idx, s32 x, s32 y);
 void func_800EBFBC(s32 index, s32 x, s32 y);
@@ -619,11 +620,91 @@ void func_800EB0DC(s32 depth, s32 newline) {
     func_8004F24C(D_800F5D48.kind, depth);
 }
 
-/* NONMATCHING notes: 104/329 words differ in argument spills, digit extraction and digit loop registers. */
+/* NONMATCHING notes: 15/329 words differ in brightness setup, the units digit and the count and mask registers. */
 INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2_display", func_800EB358);
 
-/* NONMATCHING notes: digit extraction and brightness setup scheduling differ, 39/242 words. */
-INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2_display", func_800EB87C);
+/* Draw the elapsed hours and minutes, skipping leading zeros. */
+void func_800EB87C(s32 frames, s32 posX, s32 posY, s32 bright) {
+    s16 x, y;
+    s32 selected;
+    u8 digits[5];
+    u8 *digit;
+    s32 i;
+    /* Keep the digit count in s4 and the brightness pair in s6/s5
+     * so the compiler leaves s3 for the ordering table mask. */
+    register s32 shown asm("s4");
+    CardSprite *sprite = CARD_SPRITE;
+    u32 *prim;
+    u32 *ot;
+    FrameBuffer *page;
+    u32 *mode;
+    /* Use a1 for the mode packet mask after the digit loop. */
+    register u32 mask asm("a1");
+    register s32 lit asm("s6");
+    register s32 dim asm("s5");
+    s32 hours = frames / 216000 % 1000;
+    s32 minutes = frames / 3600 % 60;
+
+    selected = bright;
+    x = posX;
+    y = posY;
+    /* Advancing this pointer preserves the order of the divisions. */
+    digit = digits;
+    *digit++ = hours / 100 % 10;
+    *digit++ = hours / 10 % 10;
+    *digit++ = hours % 10;
+    *digit++ = minutes / 10 % 10;
+    *digit = minutes % 10;
+    digit = digits;
+    shown = 0;
+    i = 0;
+    lit = 128;
+    dim = 80;
+    for (; i < 6; i++, digit++) {
+        if (i == 2 || *digit || shown) {
+            sprite->len = 4;
+            sprite->code = 0x64;
+            if (selected) {
+                sprite->r = lit;
+                sprite->g = lit;
+                sprite->b = lit;
+            } else {
+                sprite->r = dim;
+                sprite->g = dim;
+                sprite->b = dim;
+            }
+            sprite->code &= 0xFD;
+            sprite->x = x + i * 8;
+            sprite->y = y;
+            if (i == 3) {
+                digit--;
+                /* The colon U coordinate shares the dim value of 80. */
+                sprite->u = dim;
+                sprite->v = 24;
+            } else {
+                sprite->u = *digit * 8;
+                sprite->v = 24;
+            }
+            sprite->w = 8;
+            sprite->h = 8;
+            sprite->clut = GetClut(368, 496);
+            shown++;
+            prim = (u32 *)D_1F800164;
+            *(CardSprite *)prim = *sprite;
+            ot = (u32 *)D_1F8001E0;
+            ((CardSprite *)prim)->tag = ot[6];
+            ((CardSprite *)&ot[6])->tag = (u32)prim;
+            D_1F800164 += sizeof(CardSprite);
+        }
+    }
+    mode = (u32 *)D_1F800164;
+    SetDrawMode(mode, 0, 0, (u16)GetTPage(0, 0, 320, 256), NULL);
+    mask = 0xFFFFFF;
+    page = (FrameBuffer *)D_1F8001E0;
+    *mode = (*mode & 0xFF000000) | (page->ot[6] & mask);
+    D_1F800164 += 12;
+    page->ot[6] = (page->ot[6] & 0xFF000000) | ((u32)mode & mask);
+}
 
 extern u16 D_800F5954[], D_800F5956[], D_800F5958[], D_800F595A[];
 

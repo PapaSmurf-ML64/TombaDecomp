@@ -41,8 +41,8 @@ remains separate. Run `python3 tools/sync_overlay_src.py dspsub2` to refresh.
 | func_800EAC00 | matched | Stage a sprite from one of two texture rows. |
 | func_800EAD70 | matched | Draw a prompt window with an optional marker and footer. |
 | func_800EB0DC | matched | Draw the text string in `D_800F5D48`; codes -7 to -1 are controls (-6 skips three halfwords, -3 is a line break when enabled). |
-| func_800EB358 | asm | Argument spills, digit extraction and digit loop registers differ in 104 of 329 words. |
-| func_800EB87C | asm | Time digit extraction and brightness setup differ in 39 of 242 words. |
+| func_800EB358 | asm | Brightness setup, the units digit and the count and mask registers differ in 15 of 329 words. |
+| func_800EB87C | matched | Draw the elapsed hours and minutes, suppressing leading zeroes in the hour field. |
 | func_800EBC44 | matched | Draw two digits with an optional leading zero. |
 | func_800EBF1C | matched | draw message |
 | func_800EBFBC | matched | Submit a 16 by 16 sprite and set its texture page. |
@@ -184,14 +184,16 @@ In `func_800E9CDC`, binding only the initial list address to `s5` lets
 GCC derive a separate pointer for the layer while retaining the mask in
 `s4`. Binding the moving cursor prevents this optimization.
 
-For `func_800EB358`, binding the number to `s5` and indexing the label
-coordinates with a byte offset of `i << 2` restores the two label loop
-offsets. The argument spills and digit registers still differ.
+In `func_800EB358`, binding the number to `s5` and the dim label intensity
+to `s6` keeps the label loop offsets separate. Index each label coordinate
+with the byte offset `i << 2`. Write all eight digits from most significant
+to least with `*digit++`, including the last digit. Increment the column
+inside the X expression. This leaves 15 words different.
 
-A later attempt at `func_800EB87C` (W1, 2026-12-15) reached 45/242
-words: a separate pointer for the mode packet after the loop avoids a
-spill, and the brightness, mask and digit-temporary registers still
-differ. The earlier 39/242 attempt is not recorded.
+In `func_800EB87C`, write the first four digits with `*digit++` and the
+last with `*digit`. This keeps the divisions in order. Binding the visible
+count to `s4` and the two intensities to `s6` and `s5` leaves `s3` free for
+the ordering table mask.
 
 The prompt window computes each center offset as a signed halfword before
 subtracting it from the corresponding rectangle coordinate. Narrowing only
