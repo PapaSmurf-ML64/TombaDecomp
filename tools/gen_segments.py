@@ -72,6 +72,7 @@ PSYQ_C = {
     'psyq/libc2/strstr',
     'psyq/libcard/card',
     'psyq/libcard/init',
+    'psyq/libcd/bios',
     'psyq/libcd/c_002',
     'psyq/libcd/c_003',
     'psyq/libcd/c_004',
@@ -92,6 +93,8 @@ PSYQ_C = {
     'psyq/libetc/vsync',
     'psyq/libgpu/ext',
     'psyq/libgpu/prim',
+    'psyq/libgpu/sys',
+    'psyq/libgpu/tmd',
     'psyq/libgs/gs_013',
     'psyq/libgte/cor_05',
     'psyq/libgte/fog_01',
@@ -199,6 +202,7 @@ PSYQ_C = {
     'psyq/libspu/s_srd',
     'psyq/libspu/s_srv',
     'psyq/libspu/s_stsa',
+    'psyq/libspu/spu',
     'psyq/libspu/sr_gaks',
 }
 

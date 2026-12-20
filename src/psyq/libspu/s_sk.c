@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Preserve the order of queued writes and repeated reads of opposing masks. */
-extern volatile u16 D_8009C948[], D_8009C94A;
+extern volatile u16 D_8009C94A;
 extern volatile u16 D_8009C94C, D_8009C94E;
 
 /* Key voices on or off, cancelling opposite queued requests for those voices. */

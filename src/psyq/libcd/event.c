@@ -4,7 +4,6 @@ extern char D_80015F14[];
 
 s32 CdReset(s32 mode);
 ReadyCallback CdReadCallback(ReadyCallback callback);
-void DeliverEvent(u32 event, s32 spec);
 void def_cbsync(u8 status, u8 *result);
 void def_cbready(u8 status, u8 *result);
 void def_cbread(u8 status, u8 *result);

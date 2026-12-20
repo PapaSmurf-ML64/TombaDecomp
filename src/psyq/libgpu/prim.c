@@ -1,6 +1,5 @@
 #include "common.h"
 
-extern int (*D_80090C98)(const char *, ...);
 extern const char D_80015AD8[], D_80015AF0[];
 extern const char D_80015B00[], D_80015B18[], D_80015B28[], D_80015B40[], D_80015B4C[];
 extern const char D_80015B58[], D_80015B74[], D_80015B90[], D_80015B9C[];

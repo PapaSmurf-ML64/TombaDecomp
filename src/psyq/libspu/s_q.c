@@ -1,10 +1,5 @@
 #include "common.h"
 
-typedef void (*DmaHandler)(void);
-
-/* Keep the callback clears ordered before DMA callback removal. */
-extern volatile DmaHandler D_80097C84;
-
 s32 CloseEvent(s32 event);
 s32 DisableEvent(s32 event);
 

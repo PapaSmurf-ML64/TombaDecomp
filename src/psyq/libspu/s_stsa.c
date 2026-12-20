@@ -1,7 +1,5 @@
 #include "common.h"
 
-extern u16 D_80097C60;
-
 u32 _spu_FsetRXXa(s32 reg, u32 address);
 
 /* Keep a valid transfer address in SPU units and return the byte address. */

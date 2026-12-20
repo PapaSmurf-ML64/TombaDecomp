@@ -3,7 +3,7 @@
 extern s32 D_800977F8, D_80097800, D_80097804;
 extern u16 D_8009783E;
 
-void _spu_init(s32 mode);
+s32 _spu_init(s32 mode);
 void _spu_FiDMA(void);
 void _spu_FsetRXX(s32 reg, u32 value, s32 shift);
 void SpuStart(void);

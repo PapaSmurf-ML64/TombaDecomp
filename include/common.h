@@ -28,6 +28,15 @@ typedef struct {
     s16 x, y, w, h;
 } TileRect;
 
+/* Keep each rectangle pointer reload present in the original TIM setup. */
+typedef struct {
+    u32 mode;
+    TileRect *volatile clutRect;
+    void *clutData;
+    TileRect *volatile pixelRect;
+    void *pixelData;
+} TimImage;
+
 typedef struct {
     s32 unk0, unk4, unk8, unkC;
     u8 pad10[0xC];

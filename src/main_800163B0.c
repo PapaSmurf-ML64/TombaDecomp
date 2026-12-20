@@ -14,7 +14,7 @@ void __main(void);
 s32 SetVideoMode(s32);
 void func_80016A18(void);
 void ResetGraph(s32);
-void SetGraphDebug(s32);
+s32 SetGraphDebug(s32);
 void func_8006329C(void);
 s32 CdInit(void);
 void func_80016AF4(void);

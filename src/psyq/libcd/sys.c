@@ -1,18 +1,15 @@
 #include "common.h"
 
-extern u8 D_80095FFC, D_8009600C, D_8009600D, D_80096008[];
+extern u8 D_80096008[];
 extern s32 D_80095FF8, D_80095F64[];
 extern char *D_80096010[], *D_80096090[], D_80015F2C[];
-extern ReadyCallback D_80095FEC, D_80095FF0;
 
 void CD_initintr(void);
 s32 CD_init(void);
 s32 CD_initvol(void);
 void CD_flush(void);
-s32 CD_sync(s32 mode, void *result);
 s32 CD_ready(s32 mode, void *result);
-s32 CD_cw(u8 command, void *param, void *result, s32 mode);
-void CD_vol(void *mix);
+s32 CD_vol(void *mix);
 s32 CD_getsector(void *dest, s32 words);
 s32 CD_datasync(s32 mode);
 

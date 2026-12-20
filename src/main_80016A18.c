@@ -18,7 +18,6 @@ extern int CloseTh(int);
 extern int OpenTh(void *, int, int);
 extern int GetGp(void);
 extern void func_80017418(int *, int);
-typedef struct { short x, y, w, h; } RECT16;
 
 extern void **D_1F80021C;
 extern short D_1F800246;
@@ -357,22 +356,13 @@ void func_80017418(int *slot, int entry)
 /* LoadImage wrapper taking the RECT as four shorts. */
 void func_8001745C(void *p, short x, short y, short w, short h)
 {
-    RECT16 r;
+    TileRect r;
     r.x = x;
     r.y = y;
     r.w = w;
     r.h = h;
     LoadImage(&r, p);
 }
-
-/* Keep each rectangle pointer reload present in the original TIM setup. */
-typedef struct {
-    u32 mode;
-    RECT16 *volatile clutRect;
-    void *clutData;
-    RECT16 *volatile pixelRect;
-    void *pixelData;
-} TimImage;
 
 s32 OpenTIM(void *data);
 s32 ReadTIM(TimImage *image);

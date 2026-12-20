@@ -1,0 +1,395 @@
+#include "common.h"
+
+typedef void (*DrawCallback)(void);
+typedef void (*GpuCommand)(void *, u32);
+typedef struct {
+    u32 unk0[2];
+    int (*queue)(GpuCommand, void *, int, u32);
+    GpuCommand clear;
+    void (*control)(u32);
+    void (*draw)(void *, int);
+    GpuCommand chain, store, load;
+    u32 unk24[2];
+    void (*clearTable)(void *, int);
+    u32 unk30;
+    void (*reset)(int);
+    u32 (*status)(void);
+    int (*sync)(int);
+} GpuOps;
+
+extern GpuOps *D_80090C94;
+/* The debug byte also serves as a base for the cached environments. */
+extern u8 D_80090C9C, D_80090C9E[], D_80090C9F;
+extern const char D_80015D44[], D_80015D5C[];
+extern void SetDrawEnv2(void *, void *);
+extern s16 D_80090CA0, D_80090CA2;
+extern DrawCallback D_80090CA8;
+extern u8 D_80090CAC[], D_80090D08[], D_8009B18C[];
+extern int D_80090DB4, D_80090DB8;
+extern const char D_80015C28[], D_80015C68[], D_80015C98[], D_80015CD0[];
+extern const char D_80015CDC[], D_80015CE8[], D_80015D30[];
+extern u8 D_80090C9D;
+extern u32 D_80090D58;
+extern const char D_80015C54[], D_80015C84[], D_80015CAC[], D_80015CB8[], D_80015CCC[];
+extern const char D_80015D00[], D_80015D18[];
+void func_800616FC(u8 *, int, u32);
+extern int _addque2(GpuCommand, void *, int, u32);
+u32 get_mode(int, int, u16);
+u32 get_cs(s16, s16);
+u32 get_ce(s16, s16);
+u32 get_ofs(int, int);
+u32 get_tw(TileRect *);
+
+INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", ResetGraph);
+
+INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", SetGraphReverse);
+
+/* Change the GPU debug level and return its old value. */
+int SetGraphDebug(int level) {
+    u8 *debug = D_80090C9E;
+    int old = *debug;
+
+    *debug = level;
+    if (*debug)
+        D_80090C98(D_80015C28, *debug, D_80090C9C, D_80090C9F);
+    return old;
+}
+
+/* Reset the driver and remove the DMA callback when changing queue mode. */
+int SetGraphQueue(int mode) {
+    u8 *queue = &D_80090C9D;
+    int old = *queue;
+
+    if (D_80090C9E[0] >= 2)
+        D_80090C98(D_80015C54, mode);
+    if (mode != *queue) {
+        D_80090C94->reset(1);
+        *queue = mode;
+        DMACallback(2, 0);
+    }
+    return old;
+}
+
+/* Return the active GPU type. */
+int GetGraphType(void) {
+    return D_80090C9C;
+}
+
+/* Read the current debug level. */
+int GetGraphDebug(void) {
+    return D_80090C9E[0];
+}
+
+/* Replace the drawing completion callback and return its predecessor. */
+DrawCallback DrawSyncCallback(DrawCallback callback) {
+    DrawCallback old;
+
+    if (D_80090C9E[0] >= 2)
+        D_80090C98(D_80015C68, callback);
+    old = D_80090CA8;
+    D_80090CA8 = callback;
+    return old;
+}
+
+/* Invalidate the cached display settings when switching the display off. */
+void SetDispMask(int enabled) {
+    u8 *debug = D_80090C9E;
+
+    if (*debug >= 2)
+        D_80090C98(D_80015C84, enabled);
+    if (!enabled)
+        func_800616FC(debug + 0x6A, -1, 20);
+    D_80090C94->control(enabled ? 0x03000000 : 0x03000001);
+}
+
+/* Forward the sync mode to the active GPU driver. */
+int DrawSync(int mode) {
+    if (D_80090C9E[0] >= 2)
+        D_80090C98(D_80015C98, mode);
+    return D_80090C94->sync(mode);
+}
+
+/* Report invalid rectangles at level one or all rectangles at level two. */
+void checkRECT(const char *name, TileRect *r) {
+    switch (D_80090C9E[0]) {
+    case 1:
+        if (r->w > D_80090CA0 || r->w + r->x > D_80090CA0 ||
+            r->y > D_80090CA2 || r->y + r->h > D_80090CA2 ||
+            r->w <= 0 || r->x < 0 || r->y < 0 || r->h <= 0) {
+            D_80090C98(D_80015CAC, name);
+            D_80090C98(D_80015CB8, r->x, r->y, r->w, r->h);
+        }
+        break;
+    case 2:
+        D_80090C98(D_80015CCC, name);
+        D_80090C98(D_80015CB8, r->x, r->y, r->w, r->h);
+        break;
+    }
+}
+
+/* Queue a rectangle clear with a packed RGB value. */
+int ClearImage(TileRect *rect, u8 r, u8 g, u8 b) {
+    checkRECT(D_80015CD0, rect);
+    return D_80090C94->queue(D_80090C94->clear, rect, 8, (b << 16) | (g << 8) | r);
+}
+
+/* Queue the alternate clear command with its high flag set. */
+int ClearImage2(TileRect *rect, u8 r, u8 g, u8 b) {
+    checkRECT(D_80015CD0, rect);
+    return D_80090C94->queue(D_80090C94->clear, rect, 8, 0x80000000 | (b << 16) | (g << 8) | r);
+}
+
+/* Queue an upload to video memory. */
+void LoadImage(void *rect, void *data) {
+    checkRECT(D_80015CDC, rect);
+    D_80090C94->queue(D_80090C94->load, rect, 8, (u32)data);
+}
+
+/* Queue a read from video memory. */
+void StoreImage(void *rect, void *data) {
+    checkRECT(D_80015CE8, rect);
+    D_80090C94->queue(D_80090C94->store, rect, 8, (u32)data);
+}
+
+typedef struct {
+    unsigned next : 24;
+    unsigned length : 8;
+} GpuLink;
+
+INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", MoveImage);
+
+/* Link empty packets in ascending order and return the final entry. */
+void *ClearOTag(GpuLink *table, int count) {
+    if (D_80090C9E[0] >= 2)
+        D_80090C98(D_80015D00, table, count);
+    while (--count) {
+        table->length = 0;
+        table->next = (u32)(table + 1);
+        table++;
+    }
+    *(u32 *)table = (u32)&D_80090D58 & 0xFFFFFF;
+    return table;
+}
+
+/* Clear the reverse ordering table and link its first slot to the terminator. */
+void *ClearOTagR(void *table, int count) {
+    if (D_80090C9E[0] >= 2)
+        D_80090C98(D_80015D18, table, count);
+    D_80090C94->clearTable(table, count);
+    *(u32 *)table = (u32)&D_80090D58 & 0xFFFFFF;
+    return table;
+}
+
+/* Wait for the GPU and submit the command words following the packet tag. */
+void DrawPrim(u32 *packet) {
+    int length = ((u8 *)packet)[3];
+    D_80090C94->sync(0);
+    D_80090C94->draw(packet + 1, length);
+}
+
+/* Queue an ordering table for drawing. */
+void DrawOTag(void *table) {
+    if (D_80090C9E[0] >= 2)
+        D_80090C98(D_80015D30, table);
+    D_80090C94->queue(D_80090C94->chain, table, 0, 0);
+}
+
+typedef struct {
+    u32 fields[7];
+    u32 packet[16];
+} GpuDrawEnv;
+
+/* Queue the drawing environment packet and cache the complete environment. */
+void *PutDrawEnv(void *env) {
+    u8 *debug = D_80090C9E;
+    GpuDrawEnv *d = env;
+
+    if (*debug >= 2)
+        D_80090C98(D_80015D44, env);
+    SetDrawEnv2(d->packet, d);
+    d->packet[0] |= 0xFFFFFF;
+    D_80090C94->queue(D_80090C94->chain, d->packet, 64, 0);
+    *(GpuDrawEnv *)(debug + 14) = *d;
+    return d;
+}
+
+/* Prepend drawing settings to an ordering table and cache those settings. */
+void DrawOTagEnv(void *table, GpuDrawEnv *d) {
+    u8 *debug = D_80090C9E;
+
+    if (*debug >= 2)
+        D_80090C98(D_80015D5C, table, d);
+    SetDrawEnv2(d->packet, d);
+    ((GpuLink *)d->packet)->next = (u32)table;
+    D_80090C94->queue(D_80090C94->chain, d->packet, 64, 0);
+    *(GpuDrawEnv *)(debug + 14) = *d;
+}
+
+/* Copy the cached drawing environment. */
+void *GetDrawEnv(void *dest) {
+    /* Keep this fixed-size copy as a call. */
+    void *(*copy)(void *, const void *, u32) = memcpy;
+
+    copy(dest, D_80090CAC, 0x5C);
+    return dest;
+}
+
+INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", PutDispEnv);
+
+/* Copy the cached display environment. */
+void *GetDispEnv(void *dest) {
+    /* Keep this fixed-size copy as a call. */
+    void *(*copy)(void *, const void *, u32) = memcpy;
+
+    copy(dest, D_80090D08, 0x14);
+    return dest;
+}
+
+/* Read the high bit of the driver status. */
+int GetODE(void) {
+    return D_80090C94->status() >> 31;
+}
+
+/* Build the texture window packet. */
+void SetTexWindow(u32 *packet, TileRect *window) {
+    ((u8 *)packet)[3] = 2;
+    packet[1] = get_tw(window);
+    packet[2] = 0;
+}
+
+/* Encode the inclusive upper and lower corners of the drawing area. */
+void SetDrawArea(u32 *packet, TileRect *area) {
+    ((u8 *)packet)[3] = 2;
+    packet[1] = get_cs(area->x, area->y);
+    packet[2] = get_ce(area->x + area->w - 1, area->y + area->h - 1);
+}
+
+/* Build the drawing offset packet. */
+void SetDrawOffset(u32 *packet, s16 *xy) {
+    ((u8 *)packet)[3] = 2;
+    packet[1] = get_ofs(xy[0], xy[1]);
+    packet[2] = 0;
+}
+
+/* Set the two flags of the priority command. */
+void SetPriority(u32 *packet, int check, int set) {
+    u32 command;
+
+    ((u8 *)packet)[3] = 2;
+    command = check ? 0xE6000002 : 0xE6000000;
+    if (set)
+        command |= 1;
+    packet[1] = command;
+    packet[2] = 0;
+}
+
+/* Build a combined drawing mode and texture window packet. */
+void SetDrawMode(void *packet, int draw, int dither, int page, void *window) {
+    ((u8 *)packet)[3] = 2;
+    ((u32 *)packet)[1] = get_mode(draw, dither, page);
+    ((u32 *)packet)[2] = get_tw(window);
+}
+
+INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", SetDrawEnv);
+
+INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", SetDrawEnv2);
+
+/* Pack the page and drawing flags using the active GPU format. */
+u32 get_mode(int draw, int dither, u16 page) {
+    if (D_80090C9C == 1 || D_80090C9C == 2)
+        return (dither ? 0xE1000800 : 0xE1000000) | (draw ? 0x1000 : 0) | (page & 0x27FF);
+    return (dither ? 0xE1000200 : 0xE1000000) | (draw ? 0x400 : 0) | (page & 0x9FF);
+}
+
+/* Clamp and encode the drawing area's first corner. */
+u32 get_cs(s16 x, s16 y) {
+    x = x < 0 ? 0 : x > D_80090CA0 - 1 ? D_80090CA0 - 1 : x;
+    y = y < 0 ? 0 : y > D_80090CA2 - 1 ? D_80090CA2 - 1 : y;
+    if (D_80090C9C == 1 || D_80090C9C == 2)
+        return 0xE3000000 | ((y & 0xFFF) << 12) | (x & 0xFFF);
+    return 0xE3000000 | ((y & 0x3FF) << 10) | (x & 0x3FF);
+}
+
+/* Clamp and encode the drawing area's last corner. */
+u32 get_ce(s16 x, s16 y) {
+    x = x < 0 ? 0 : x > D_80090CA0 - 1 ? D_80090CA0 - 1 : x;
+    y = y < 0 ? 0 : y > D_80090CA2 - 1 ? D_80090CA2 - 1 : y;
+    if (D_80090C9C == 1 || D_80090C9C == 2)
+        return 0xE4000000 | ((y & 0xFFF) << 12) | (x & 0xFFF);
+    return 0xE4000000 | ((y & 0x3FF) << 10) | (x & 0x3FF);
+}
+
+/* Encode the drawing offset in 11 or 12 bits per coordinate. */
+u32 get_ofs(int x, int y) {
+    if (D_80090C9C == 1 || D_80090C9C == 2)
+        return 0xE5000000 | ((y & 0xFFF) << 12) | (x & 0xFFF);
+    return 0xE5000000 | ((y & 0x7FF) << 11) | (x & 0x7FF);
+}
+
+/* Encode a texture window in eight-pixel units. */
+u32 get_tw(TileRect *r) {
+    int fields[4];
+
+    if (r) {
+        fields[0] = (r->x & 255) >> 3;
+        fields[2] = (-r->w & 255) >> 3;
+        fields[1] = (r->y & 255) >> 3;
+        fields[3] = (-r->h & 255) >> 3;
+        return 0xE2000000 | (fields[1] << 15) | (fields[0] << 10) | (fields[3] << 5) | fields[2];
+    }
+    return 0;
+}
+
+INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", get_dx);
+
+INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _status);
+
+INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _otc);
+
+INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _clr);
+
+INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _dws);
+
+INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _drs);
+
+INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _ctl);
+
+/* Return the cached control byte. */
+int _getctl(int index) {
+    return D_8009B18C[index];
+}
+
+INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _cwb);
+
+INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _cwc);
+
+INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _param);
+
+/* Queue a command with no copied argument data. */
+int _addque(GpuCommand command, void *arg, u32 value) {
+    return _addque2(command, arg, 0, value);
+}
+
+INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _addque2);
+
+INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _exeque);
+
+INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _reset);
+
+INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _sync);
+
+/* Start a 240-frame timeout and reset its counter. */
+void set_alarm(void) {
+    D_80090DB4 = VSync(-1) + 240;
+    D_80090DB8 = 0;
+}
+
+INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", get_alarm);
+
+INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _version);
+
+/* Fill the requested number of bytes. */
+void func_800616FC(u8 *out, int value, u32 count) {
+    while (count--)
+        *out++ = value;
+}

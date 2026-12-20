@@ -1,7 +1,5 @@
 #include "retail_sound.h"
 
-extern s32 D_80097C78;
-
 #define BLOCKS ((SoundBlock *)D_80097CAC)
 #define FREE 0x80000000
 #define TAIL 0x40000000

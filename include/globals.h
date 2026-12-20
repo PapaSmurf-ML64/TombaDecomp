@@ -511,6 +511,14 @@ extern s16 D_8009C8FC;
 extern s16 D_8009C964;
 extern u8 (*D_8009C868[])[16], (*D_8009C9E0)[16];
 extern void *D_8009C8B8[], *D_8009C9EC;
+extern int (*D_80090C98)(const char *, ...);
+extern ReadyCallback D_80095FEC, D_80095FF0;
+extern u8 D_80095FFC, D_8009600C, D_8009600D;
+extern u16 D_80097C60;
+extern s32 D_80097C78;
+/* Keep callback clears ordered before DMA callback removal. */
+extern volatile DataCallback D_80097C84;
+extern volatile u16 D_8009C948[];
 extern DataCallback D_80097620;
 extern s16 D_8009E49E[], D_8009B756[];
 extern u8 D_8009CA00;
