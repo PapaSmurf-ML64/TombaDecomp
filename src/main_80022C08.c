@@ -208,7 +208,6 @@ void func_8002337C(u8 *a)
 }
 
 extern s32 *D_800A38EC, *D_800A38F0;
-extern s16 D_1F80019C;
 
 /* Set movement and depth pointers for each active object in a pool. */
 static inline void setPoolAxes(u8 *entry, s32 stride, s32 count) {
@@ -642,7 +641,130 @@ void func_80024624(u16 *a)
 /* Copy the 4th u16 param for the current stage/area into obj+0x32. */
 void func_8002467C(u16 *a) { Frame8 *p = D_8007B680[D_8009BCC8] + D_8009BCCA; a[0x19] = p->unk6; }
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_800246B0);
+static inline s16 cameraMax(s32 a, s32 b)
+{
+    s16 pos = a;
+    s16 bound = b;
+
+    if (pos < bound) {
+        pos = bound;
+    }
+    return pos;
+}
+
+static inline s16 cameraMin(s16 a, s32 b)
+{
+    /* Keep the clamped value in a0 while GCC widens the input for comparison. */
+    register s16 pos __asm__("a0") = a;
+    s32 y = a;
+    s16 bound = b;
+
+    if (y > bound) {
+        pos = bound;
+    }
+    return pos;
+}
+
+extern s32 D_1F8000E0, D_1F8000E8, D_1F8000EC, D_1F8000F4, D_1F800188;
+
+/* Initialize the camera at the stage entry, clamped to the area bounds. */
+void func_800246B0(void)
+{
+    u8 pad[48]; /* Unused space in the original frame. */
+    u8 *cam = D_800A38B8;
+    u16 *stage;
+    u16 *bounds;
+    /* GCC otherwise swaps the position pointer with the clamp result in a0. */
+    register s16 *p __asm__("a1");
+    s16 bias;
+    /* Shift into v0 so the fixed-point height does not overwrite a0. */
+    register s32 height __asm__("v0");
+    s32 *axis;
+
+    *cam = 1;
+    bounds = (u16 *)(D_8007B680[D_8009BCC8] + D_8009BCCA);
+    D_800A38E4 = *bounds++;
+    D_800A38E6 = *bounds++;
+    D_800A38E8 = *bounds++;
+    D_800A38EA = *bounds;
+    if (!(D_1F8001C8 & 1)) {
+        s32 *x = (s32 *)&D_1F8000C0.h[6];
+
+        D_800A38EC = x;
+        D_800A38F0 = x + 2;
+    } else {
+        s32 *x = (s32 *)&D_1F8000C0.h[6];
+
+        D_800A38F0 = x;
+        D_800A38EC = x + 2;
+    }
+    D_1F8000E0 = 0;
+    D_1F8000E4 = 0;
+    stage = &D_8009BCC8;
+    if ((*stage == 4 && D_8009BCCA < 4) || *(u32 *)stage == 0x50000) {
+        D_1F8000E8 = -(576 << 16);
+    } else {
+        D_1F8000E8 = -(544 << 16);
+    }
+    p = D_8007BF78[D_8009BCC8][D_8009BCCA];
+    p += D_8009BCEA * 4;
+    /* Other task states leave bias unset in the original. */
+    switch (D_1F8001D4->unk4C) {
+    case 1:
+    case 2:
+        bias = -56;
+        break;
+    case 4:
+    case 5:
+    case 6:
+        bias = 0;
+        break;
+    }
+    if (!(D_1F8001C8 & 1)) {
+        D_1F8000EC = cameraMax(*p++, *(s16 *)(cam + 0x2C)) << 16;
+        height = cameraMin(*p++ + bias, *(s16 *)(cam + 0x32)) << 16;
+        D_1F8000F0 = height;
+        D_1F8000F4 = *p << 16;
+    } else {
+        D_1F8000EC = *p++ << 16;
+        height = cameraMin(*p++ + bias, *(s16 *)(cam + 0x32)) << 16;
+        D_1F8000F0 = height;
+        D_1F8000F4 = cameraMax(*p, *(s16 *)(cam + 0x2C)) << 16;
+    }
+    if (D_1F8000F2 < *(s16 *)(cam + 0x30)) {
+        D_1F8000F0 = *(s16 *)(cam + 0x30) << 16;
+    } else if (D_1F8000F2 > *(s16 *)(cam + 0x32)) {
+        D_1F8000F0 = *(s16 *)(cam + 0x32) << 16;
+    }
+    axis = *(s32 **)(cam + 0x34);
+    if (((s16 *)axis)[1] > *(s16 *)(cam + 0x2E)) {
+        *axis = *(s16 *)(cam + 0x2E) << 16;
+    } else if (((s16 *)axis)[1] < *(s16 *)(cam + 0x2C)) {
+        *axis = *(s16 *)(cam + 0x2C) << 16;
+    }
+    if (D_8009C10A) {
+        *(s32 *)(cam + 0x20) = 4096;
+        if (D_1F8001C8 & 1) {
+            *(s32 *)(cam + 0x24) = -4096;
+        } else {
+            *(s32 *)(cam + 0x24) = 4096;
+        }
+        *(s32 *)(cam + 0x78) = 0;
+        *(s32 *)(cam + 0x7C) = (s16)D_1F8001C8 * 90 << 8;
+    } else {
+        *(s32 *)(cam + 0x20) = 0;
+        *(s32 *)(cam + 0x24) = 0;
+        *(s32 *)(cam + 0x78) = 0;
+        *(s32 *)(cam + 0x7C) = (s16)D_1F8001C8 * 90 << 8;
+    }
+    func_8002A0A0(cam);
+    D_1F800174 = *(s32 *)(cam + 8);
+    D_1F800178 = *(s32 *)(cam + 0xC);
+    D_1F80017C = *(s32 *)(cam + 0x10);
+    D_1F800180 = *(s32 *)(cam + 8);
+    D_1F800184 = *(s32 *)(cam + 0xC) + D_1F8000E4;
+    D_1F800188 = *(s32 *)(cam + 0x10);
+}
 
 /* Copy a 32-byte block. */
 void func_80024AA8(Blk32 *s, Blk32 *d) { *d = *s; }
