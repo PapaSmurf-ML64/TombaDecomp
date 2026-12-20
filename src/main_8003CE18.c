@@ -159,7 +159,7 @@ void func_8003D0E4(void) {
 }
 
 /* Script op: kill object var0 (and its child unk94), clear its slot. */
-inline void func_8003D1B0(void) {
+void func_8003D1B0(void) {
     ScriptCtx *ctx = D_8009E458;
     Obj **slot = (Obj **)&D_8009E640[ctx->unk1190];
     Obj *obj = *slot;
@@ -174,7 +174,7 @@ inline void func_8003D1B0(void) {
 }
 
 /* Script op: set player position-ish fields (unk40->unk2, unk16, unk44->unk2) from var0..2. */
-inline void func_8003D20C(void) {
+void func_8003D20C(void) {
     ScriptCtx *ctx = D_8009E458;
     D_800A5398.unk40->h.i = ctx->unk1190;
     D_800A5398.y.h.i = ctx->unk1194;
@@ -183,7 +183,7 @@ inline void func_8003D20C(void) {
 }
 
 /* Script op: read player fields (unk40->unk2, unk16, unk44->unk2) into var0..2. */
-inline void func_8003D25C(void) {
+void func_8003D25C(void) {
     ScriptCtx *ctx = D_8009E458;
     ctx->unk1190 = D_800A5398.unk40->h.i;
     ctx->unk1194 = D_800A5398.y.h.i;
@@ -315,7 +315,7 @@ void func_8003D2A8(void) {
 }
 
 /* Script op: var0 = object[var0]->unk6A. */
-inline void func_8003D5F8(void) {
+void func_8003D5F8(void) {
     ScriptCtx *ctx = D_8009E458;
     Obj *obj = D_8009E640[ctx->unk1190];
     if (obj != NULL) {
@@ -325,7 +325,7 @@ inline void func_8003D5F8(void) {
 }
 
 /* Script op: read object[var0] position-ish fields into var0..2. */
-inline void func_8003D648(void) {
+void func_8003D648(void) {
     ScriptCtx *ctx = D_8009E458;
     Obj *obj = D_8009E640[ctx->unk1190];
     if (obj != NULL) {
@@ -337,7 +337,7 @@ inline void func_8003D648(void) {
 }
 
 /* Script op: write object[var0] position-ish fields from var1..3. */
-inline void func_8003D6C0(void) {
+void func_8003D6C0(void) {
     ScriptCtx *ctx = D_8009E458;
     Obj *obj = D_8009E640[ctx->unk1190];
     if (obj != NULL) {
@@ -349,7 +349,7 @@ inline void func_8003D6C0(void) {
 }
 
 /* Script op: object[var0]->unk2E = var1. */
-inline void func_8003D72C(void) {
+void func_8003D72C(void) {
     ScriptCtx *ctx = D_8009E458;
     Obj *obj = D_8009E640[ctx->unk1190];
     if (obj != NULL) {
@@ -359,7 +359,7 @@ inline void func_8003D72C(void) {
 }
 
 /* Script op: var0 = object[var0]->unk2E. */
-inline void func_8003D77C(void) {
+void func_8003D77C(void) {
     ScriptCtx *ctx = D_8009E458;
     Obj *obj = D_8009E640[ctx->unk1190];
     if (obj != NULL) {
@@ -369,7 +369,7 @@ inline void func_8003D77C(void) {
 }
 
 /* Script op: var0 = (object[var0]->state == 2). */
-inline void func_8003D7CC(void) {
+void func_8003D7CC(void) {
     ScriptCtx *ctx = D_8009E458;
     Obj *obj = D_8009E640[ctx->unk1190];
     if (obj != NULL) {
@@ -379,7 +379,7 @@ inline void func_8003D7CC(void) {
 }
 
 /* Script op: object[var0]->unk0 = var1. */
-inline void func_8003D824(void) {
+void func_8003D824(void) {
     ScriptCtx *ctx = D_8009E458;
     Obj *obj = D_8009E640[ctx->unk1190];
     if (obj != NULL) {
@@ -389,7 +389,7 @@ inline void func_8003D824(void) {
 }
 
 /* Script op: call func_80022E44(object[var0]); var0 = object->unk1. */
-inline void func_8003D874(void) {
+void func_8003D874(void) {
     ScriptCtx *ctx = D_8009E458;
     Obj *obj = D_8009E640[ctx->unk1190];
     if (obj != NULL) {
@@ -400,21 +400,21 @@ inline void func_8003D874(void) {
 }
 
 /* Script op: flag table D_8009C10C[var0] = var1. */
-inline void func_8003D8EC(void) {
+void func_8003D8EC(void) {
     ScriptCtx *ctx = D_8009E458;
     D_8009C10C[ctx->unk1190] = ctx->unk1194;
     ctx->pc++;
 }
 
 /* Script op: var0 = flag table D_8009C10C[var0]. */
-inline void func_8003D920(void) {
+void func_8003D920(void) {
     ScriptCtx *ctx = D_8009E458;
     ctx->unk1190 = D_8009C10C[ctx->unk1190];
     ctx->pc++;
 }
 
 /* Script op: var0 = object[var0]->unk68 for object types 0x18/0x19; 0 if no object. */
-inline void func_8003D950(void) {
+void func_8003D950(void) {
     ScriptCtx *ctx = D_8009E458;
     Obj *obj = D_8009E640[ctx->unk1190];
     if (obj != NULL) {
@@ -431,21 +431,21 @@ inline void func_8003D950(void) {
 }
 
 /* Script op: var0 = flag table D_8009C20C[var0]. */
-inline void func_8003D9C4(void) {
+void func_8003D9C4(void) {
     ScriptCtx *ctx = D_8009E458;
     ctx->unk1190 = D_8009C20C[ctx->unk1190];
     ctx->pc++;
 }
 
 /* Script op: flag table D_8009C20C[var0] = var1. */
-inline void func_8003D9F4(void) {
+void func_8003D9F4(void) {
     ScriptCtx *ctx = D_8009E458;
     D_8009C20C[ctx->unk1190] = ctx->unk1194;
     ctx->pc++;
 }
 
 /* Script op: unless D_8009C618 == 3, call func_800EBD5C on the player; var0 = player unk68. */
-inline void func_8003DA28(void) {
+void func_8003DA28(void) {
     ScriptCtx *ctx = D_8009E458;
     if (D_8009C618 != 3) {
         func_800EBD5C(&D_800A5398, D_800A5398.unk40->h.i, D_800A5398.y.h.i);
@@ -455,7 +455,7 @@ inline void func_8003DA28(void) {
 }
 
 /* Script op: unless D_8009C618 == 3, set player unk6B to 0/1/2 from var0. */
-inline void func_8003DA9C(void) {
+void func_8003DA9C(void) {
     ScriptCtx *ctx = D_8009E458;
     if (D_8009C618 != 3) {
         switch (ctx->unk1190) {
@@ -474,7 +474,7 @@ inline void func_8003DA9C(void) {
 }
 
 /* Script op: write var1 to the selected object's byte 0x6B when player mode allows it. */
-inline void func_8003DB04(void) {
+void func_8003DB04(void) {
     ScriptCtx *ctx = D_8009E458;
     Obj *obj = D_8009E640[ctx->unk1190];
 
@@ -490,7 +490,7 @@ inline void func_8003DB04(void) {
 }
 
 /* Script op: set object[var0] unkE/unkF (type-dependent) from var1. */
-inline void func_8003DB70(void) {
+void func_8003DB70(void) {
     ScriptCtx *ctx = D_8009E458;
     Obj *obj = D_8009E640[ctx->unk1190];
     if (obj != NULL) {
@@ -607,14 +607,14 @@ void func_8003DCF0(void) {
 }
 
 /* Script op: player unk2E = var0. */
-inline void func_8003DE90(void) {
+void func_8003DE90(void) {
     ScriptCtx *ctx = D_8009E458;
     D_800A5398.unk2E = ctx->unk1190;
     ctx->pc++;
 }
 
 /* Run the scripted transition with a Boolean flag from var1. */
-inline void func_8003DEBC(void) {
+void func_8003DEBC(void) {
     ScriptCtx *ctx = D_8009E458;
     s32 value = ctx->unk1194;
     s32 index = ctx->unk1190;
@@ -628,42 +628,42 @@ inline void func_8003DEBC(void) {
 }
 
 /* Script op: game state unkA = var0. */
-inline void func_8003DF10(void) {
+void func_8003DF10(void) {
     ScriptCtx *ctx = D_8009E458;
     D_8009BCA0.unkA = ctx->unk1190;
     ctx->pc++;
 }
 
 /* Script op: call func_80020180(var0, var1, var2). */
-inline void func_8003DF3C(void) {
+void func_8003DF3C(void) {
     ScriptCtx *ctx = D_8009E458;
     func_80020180(ctx->unk1190, ctx->unk1194, ctx->unk1198);
     ctx->pc++;
 }
 
 /* Script op: call func_80031124(var0, 2) (probably plays a sound). */
-inline void func_8003DF88(void) {
+void func_8003DF88(void) {
     ScriptCtx *ctx = D_8009E458;
     func_80031124(ctx->unk1190, 2);
     ctx->pc++;
 }
 
 /* Script op: var0 = D_800A5401. */
-inline void func_8003DFCC(void) {
+void func_8003DFCC(void) {
     ScriptCtx *ctx = D_8009E458;
     ctx->unk1190 = D_800A5401;
     ctx->pc++;
 }
 
 /* Script op: var0 = player unk9E. */
-inline void func_8003DFF0(void) {
+void func_8003DFF0(void) {
     ScriptCtx *ctx = D_8009E458;
     ctx->unk1190 = D_800A5398.unk9E;
     ctx->pc++;
 }
 
 /* Script op: detach (var1 == 0) or call func_800ED1D4 on object[var0] of type 0x19. */
-inline void func_8003E014(void) {
+void func_8003E014(void) {
     ScriptCtx *ctx = D_8009E458;
     Obj *obj = D_8009E640[ctx->unk1190];
     s32 arg = ctx->unk1194;
@@ -679,14 +679,14 @@ inline void func_8003E014(void) {
 }
 
 /* Script op: call func_80031124(var0, 2) (duplicate of func_8003DF88). */
-inline void func_8003E0A4(void) {
+void func_8003E0A4(void) {
     ScriptCtx *ctx = D_8009E458;
     func_80031124(ctx->unk1190, 2);
     ctx->pc++;
 }
 
 /* Script op: game state unk3D = 0x10, unk4 = var0, unk3E = var1. */
-inline void func_8003E0E8(void) {
+void func_8003E0E8(void) {
     ScriptCtx *ctx = D_8009E458;
     s32 a = ctx->unk1190;
     s32 b = ctx->unk1194;
@@ -697,7 +697,7 @@ inline void func_8003E0E8(void) {
 }
 
 /* Script op: var0 < 0 -> optional sound + func_80029A84(); else func_80029788(var0, var1, var2). */
-inline void func_8003E12C(void) {
+void func_8003E12C(void) {
     ScriptCtx *ctx = D_8009E458;
     s32 a0 = ctx->unk1190;
     s32 a1 = ctx->unk1194;
@@ -715,7 +715,7 @@ inline void func_8003E12C(void) {
 }
 
 /* Script op: var0 = object[var0]->unk69. */
-inline void func_8003E1A8(void) {
+void func_8003E1A8(void) {
     ScriptCtx *ctx = D_8009E458;
     Obj *obj = D_8009E640[ctx->unk1190];
     if (obj != NULL) {
@@ -725,7 +725,7 @@ inline void func_8003E1A8(void) {
 }
 
 /* Script op: object[var0]->unk69 = var1. */
-inline void func_8003E1F8(void) {
+void func_8003E1F8(void) {
     ScriptCtx *ctx = D_8009E458;
     Obj *obj = D_8009E640[ctx->unk1190];
     if (obj != NULL) {
@@ -735,7 +735,7 @@ inline void func_8003E1F8(void) {
 }
 
 /* Script op: object[var0]->unk9C = var1. */
-inline void func_8003E248(void) {
+void func_8003E248(void) {
     ScriptCtx *ctx = D_8009E458;
     Obj *obj = D_8009E640[ctx->unk1190];
     if (obj != NULL) {
@@ -745,28 +745,28 @@ inline void func_8003E248(void) {
 }
 
 /* Script op: call func_800EDE44(&player, (s16)var0, (s16)var1). */
-inline void func_8003E298(void) {
+void func_8003E298(void) {
     ScriptCtx *ctx = D_8009E458;
     func_800EDE44(&D_800A5398, (s16)ctx->unk1190, (s16)ctx->unk1194);
     ctx->pc++;
 }
 
 /* Script op: var0 = D_8009C619. */
-inline void func_8003E2E8(void) {
+void func_8003E2E8(void) {
     ScriptCtx *ctx = D_8009E458;
     ctx->unk1190 = D_8009C619;
     ctx->pc++;
 }
 
 /* Script op: var0 = D_800A547A. */
-inline void func_8003E30C(void) {
+void func_8003E30C(void) {
     ScriptCtx *ctx = D_8009E458;
     ctx->unk1190 = D_800A547A;
     ctx->pc++;
 }
 
 /* Script op: add var0 to player unk98 clamped to game state unk39 (probably health/max); var0 = 1 if already full. */
-inline void func_8003E330(void) {
+void func_8003E330(void) {
     s16 *p = &D_800A5398.unk98;
     u8 max = D_8009BCA0.unk39;
     ScriptCtx *ctx = D_8009E458;
@@ -787,14 +787,14 @@ inline void func_8003E330(void) {
 }
 
 /* Script op: var0 = game state unk34. */
-inline void func_8003E3C4(void) {
+void func_8003E3C4(void) {
     ScriptCtx *ctx = D_8009E458;
     ctx->unk1190 = D_8009BCA0.unk34;
     ctx->pc++;
 }
 
 /* Script op: no-op (just advance pc). */
-inline void func_8003E3E8(void) {
+void func_8003E3E8(void) {
     D_8009E458->pc++;
 }
 
@@ -803,10 +803,11 @@ s32 func_8003E408(u8 op) {
     s32 result = 0;
 
     switch (op) {
-    case 0xAB:
-        func_8003E3E8();
+    case 0xAB: {
+        D_8009E458->pc++;
         result = 0;
         break;
+    }
     case 0x80:
         func_8003CE18();
         result = 1;
@@ -837,166 +838,431 @@ s32 func_8003E408(u8 op) {
         result = 1;
         break;
     }
-    case 0x82:
-        func_8003D1B0();
+    case 0x82: {
+        ScriptCtx *ctx = D_8009E458;
+        Obj **slot = (Obj **)&D_8009E640[ctx->unk1190];
+        Obj *obj = *slot;
+        if (obj != NULL) {
+            obj->unk4 = 3;
+            if (obj->unk94 != NULL) {
+                obj->unk94->unk4 = 3;
+            }
+            *slot = NULL;
+        }
+        ctx->pc++;
         result = 1;
         break;
-    case 0x83:
-        func_8003D20C();
+    }
+    case 0x83: {
+        ScriptCtx *ctx = D_8009E458;
+        D_800A5398.unk40->h.i = ctx->unk1190;
+        D_800A5398.y.h.i = ctx->unk1194;
+        D_800A5398.unk44->h.i = ctx->unk1198;
+        ctx->pc++;
         result = 1;
         break;
-    case 0x84:
-        func_8003D25C();
+    }
+    case 0x84: {
+        ScriptCtx *ctx = D_8009E458;
+        ctx->unk1190 = D_800A5398.unk40->h.i;
+        ctx->unk1194 = D_800A5398.y.h.i;
+        ctx->unk1198 = D_800A5398.unk44->h.i;
+        ctx->pc++;
         result = 1;
         break;
+    }
     case 0x85:
         func_8003D2A8();
         result = 1;
         break;
-    case 0x86:
-        func_8003D5F8();
+    case 0x86: {
+        ScriptCtx *ctx = D_8009E458;
+        Obj *obj = D_8009E640[ctx->unk1190];
+        if (obj != NULL) {
+            ctx->unk1190 = obj->unk6A;
+        }
+        ctx->pc++;
         result = 1;
         break;
-    case 0x87:
-        func_8003D6C0();
+    }
+    case 0x87: {
+        ScriptCtx *ctx = D_8009E458;
+        Obj *obj = D_8009E640[ctx->unk1190];
+        if (obj != NULL) {
+            obj->unk40->h.i = ctx->unk1194;
+            obj->y.h.i = ctx->unk1198;
+            obj->unk44->h.i = ctx->unk119C;
+        }
+        ctx->pc++;
         result = 1;
         break;
-    case 0x88:
-        func_8003D648();
+    }
+    case 0x88: {
+        ScriptCtx *ctx = D_8009E458;
+        Obj *obj = D_8009E640[ctx->unk1190];
+        if (obj != NULL) {
+            ctx->unk1190 = obj->unk40->h.i;
+            ctx->unk1194 = obj->y.h.i;
+            ctx->unk1198 = obj->unk44->h.i;
+        }
+        ctx->pc++;
         result = 1;
         break;
-    case 0x89:
-        func_8003D72C();
+    }
+    case 0x89: {
+        ScriptCtx *ctx = D_8009E458;
+        Obj *obj = D_8009E640[ctx->unk1190];
+        if (obj != NULL) {
+            obj->unk2E = ctx->unk1194;
+        }
+        ctx->pc++;
         result = 1;
         break;
-    case 0x8A:
-        func_8003D77C();
+    }
+    case 0x8A: {
+        ScriptCtx *ctx = D_8009E458;
+        Obj *obj = D_8009E640[ctx->unk1190];
+        if (obj != NULL) {
+            ctx->unk1190 = obj->unk2E;
+        }
+        ctx->pc++;
         result = 1;
         break;
-    case 0x8B:
-        func_8003D7CC();
+    }
+    case 0x8B: {
+        ScriptCtx *ctx = D_8009E458;
+        Obj *obj = D_8009E640[ctx->unk1190];
+        if (obj != NULL) {
+            ctx->unk1190 = obj->unk4 == 2;
+        }
+        ctx->pc++;
         result = 1;
         break;
-    case 0x8C:
-        func_8003D824();
+    }
+    case 0x8C: {
+        ScriptCtx *ctx = D_8009E458;
+        Obj *obj = D_8009E640[ctx->unk1190];
+        if (obj != NULL) {
+            obj->unk0 = ctx->unk1194;
+        }
+        ctx->pc++;
         result = 1;
         break;
-    case 0x8D:
-        func_8003D874();
+    }
+    case 0x8D: {
+        ScriptCtx *ctx = D_8009E458;
+        Obj *obj = D_8009E640[ctx->unk1190];
+        if (obj != NULL) {
+            func_80022E44(obj);
+            ctx->unk1190 = obj->unk1;
+        }
+        ctx->pc++;
         result = 1;
         break;
-    case 0x8F:
-        func_8003D8EC();
+    }
+    case 0x8F: {
+        ScriptCtx *ctx = D_8009E458;
+        D_8009C10C[ctx->unk1190] = ctx->unk1194;
+        ctx->pc++;
         result = 1;
         break;
-    case 0x8E:
-        func_8003D920();
+    }
+    case 0x8E: {
+        ScriptCtx *ctx = D_8009E458;
+        ctx->unk1190 = D_8009C10C[ctx->unk1190];
+        ctx->pc++;
         result = 1;
         break;
-    case 0x90:
-        func_8003D950();
+    }
+    case 0x90: {
+        ScriptCtx *ctx = D_8009E458;
+        Obj *obj = D_8009E640[ctx->unk1190];
+        if (obj != NULL) {
+            s32 t = obj->unk2 & 0x7F;
+            if (t == 0x18) {
+                ctx->unk1190 = obj->unk68;
+            } else if (t == 0x19) {
+                ctx->unk1190 = obj->unk68;
+            }
+        } else {
+            ctx->unk1190 = 0;
+        }
+        ctx->pc++;
         result = 1;
         break;
-    case 0x91:
-        func_8003D9C4();
+    }
+    case 0x91: {
+        ScriptCtx *ctx = D_8009E458;
+        ctx->unk1190 = D_8009C20C[ctx->unk1190];
+        ctx->pc++;
         result = 1;
         break;
-    case 0x92:
-        func_8003D9F4();
+    }
+    case 0x92: {
+        ScriptCtx *ctx = D_8009E458;
+        D_8009C20C[ctx->unk1190] = ctx->unk1194;
+        ctx->pc++;
         result = 1;
         break;
-    case 0x93:
-        func_8003DA28();
+    }
+    case 0x93: {
+        ScriptCtx *ctx = D_8009E458;
+        if (D_8009C618 != 3) {
+            func_800EBD5C(&D_800A5398, D_800A5398.unk40->h.i, D_800A5398.y.h.i);
+        }
+        ctx->unk1190 = D_800A5398.unk68;
+        ctx->pc++;
         result = 1;
         break;
-    case 0x94:
-        func_8003DB04();
+    }
+    case 0x94: {
+        ScriptCtx *ctx = D_8009E458;
+        Obj *obj = D_8009E640[ctx->unk1190];
+
+        /* Separate writes let GCC share the store with the expected register order. */
+        if (D_8009C618 == 3) {
+            if (D_800A5398.unk6B == 1 && obj != NULL) {
+                obj->unk6B = ctx->unk1194;
+            }
+        } else if (obj != NULL) {
+            obj->unk6B = ctx->unk1194;
+        }
+        ctx->pc++;
         result = 1;
         break;
-    case 0x95:
-        func_8003DB70();
+    }
+    case 0x95: {
+        ScriptCtx *ctx = D_8009E458;
+        Obj *obj = D_8009E640[ctx->unk1190];
+        if (obj != NULL) {
+            switch (obj->unk2 & 0x7F) {
+            case 0x18:
+                obj->unkF = ctx->unk1194;
+                break;
+            case 0x19:
+            case 0x2E:
+                obj->unkE = ctx->unk1194;
+                switch (obj->unkE) {
+                case 1:
+                    obj->unkF = -0xB;
+                    break;
+                case 2:
+                    obj->unkF = 0x10;
+                    break;
+                }
+                break;
+            }
+        }
+        ctx->pc++;
         result = 1;
         break;
-    case 0x96:
-        func_8003DA9C();
+    }
+    case 0x96: {
+        ScriptCtx *ctx = D_8009E458;
+        if (D_8009C618 != 3) {
+            switch (ctx->unk1190) {
+            case 0:
+                D_800A5398.unk6B = 0;
+                break;
+            case 1:
+                D_800A5398.unk6B = 1;
+                break;
+            default:
+                D_800A5398.unk6B = 2;
+                break;
+            }
+        }
+        ctx->pc++;
         result = 1;
         break;
-    case 0x98:
-        func_8003DFF0();
+    }
+    case 0x98: {
+        ScriptCtx *ctx = D_8009E458;
+        ctx->unk1190 = D_800A5398.unk9E;
+        ctx->pc++;
         result = 1;
         break;
-    case 0x99:
-        func_8003DE90();
+    }
+    case 0x99: {
+        ScriptCtx *ctx = D_8009E458;
+        D_800A5398.unk2E = ctx->unk1190;
+        ctx->pc++;
         result = 1;
         break;
-    case 0x9A:
-        func_8003DEBC();
+    }
+    case 0x9A: {
+        ScriptCtx *ctx = D_8009E458;
+        s32 value = ctx->unk1194;
+        s32 index = ctx->unk1190;
+
+        if (value != 0) {
+            func_8001E118(index, 1, 0);
+        } else {
+            func_8001E118(index, 0, 0);
+        }
+        ctx->pc++;
         result = 1;
         break;
-    case 0x9B:
-        func_8003DFCC();
+    }
+    case 0x9B: {
+        ScriptCtx *ctx = D_8009E458;
+        ctx->unk1190 = D_800A5401;
+        ctx->pc++;
         result = 1;
         break;
-    case 0x9C:
-        func_8003DF10();
+    }
+    case 0x9C: {
+        ScriptCtx *ctx = D_8009E458;
+        D_8009BCA0.unkA = ctx->unk1190;
+        ctx->pc++;
         result = 1;
         break;
-    case 0x9D:
-        func_8003DF88();
+    }
+    case 0x9D: {
+        ScriptCtx *ctx = D_8009E458;
+        func_80031124(ctx->unk1190, 2);
+        ctx->pc++;
         result = 1;
         break;
-    case 0x9E:
-        func_8003DF3C();
+    }
+    case 0x9E: {
+        ScriptCtx *ctx = D_8009E458;
+        func_80020180(ctx->unk1190, ctx->unk1194, ctx->unk1198);
+        ctx->pc++;
         result = 1;
         break;
-    case 0x9F:
-        func_8003E014();
+    }
+    case 0x9F: {
+        ScriptCtx *ctx = D_8009E458;
+        Obj *obj = D_8009E640[ctx->unk1190];
+        s32 arg = ctx->unk1194;
+        if (obj != NULL && obj->unk2 == 0x19) {
+            if (arg == 0) {
+                obj->unk94->unk4 = 3;
+                obj->unk94 = NULL;
+            } else {
+                func_800ED1D4(obj, 1);
+            }
+        }
+        ctx->pc++;
         result = 1;
         break;
-    case 0xA0:
-        func_8003E0E8();
+    }
+    case 0xA0: {
+        ScriptCtx *ctx = D_8009E458;
+        s32 a = ctx->unk1190;
+        s32 b = ctx->unk1194;
+        D_8009BCA0.unk3D = 0x10;
+        D_8009BCA0.unk4 = a;
+        D_8009BCA0.unk3E = b;
+        ctx->pc++;
         result = 1;
         break;
-    case 0xA1:
-        func_8003E0A4();
+    }
+    case 0xA1: {
+        ScriptCtx *ctx = D_8009E458;
+        func_80031124(ctx->unk1190, 2);
+        ctx->pc++;
         result = 1;
         break;
-    case 0xA2:
-        func_8003E12C();
+    }
+    case 0xA2: {
+        ScriptCtx *ctx = D_8009E458;
+        s32 a0 = ctx->unk1190;
+        s32 a1 = ctx->unk1194;
+        s32 a2 = ctx->unk1198;
+        if (a0 < 0) {
+            if (a2 != 0) {
+                func_80031124(0x15, 3);
+                func_8001FFE8(10);
+            }
+            func_80029A84();
+        } else {
+            func_80029788(a0, a1, a2);
+        }
+        ctx->pc++;
         result = 1;
         break;
-    case 0xA3:
-        func_8003E1A8();
+    }
+    case 0xA3: {
+        ScriptCtx *ctx = D_8009E458;
+        Obj *obj = D_8009E640[ctx->unk1190];
+        if (obj != NULL) {
+            ctx->unk1190 = obj->unk69;
+        }
+        ctx->pc++;
         result = 1;
         break;
-    case 0xA4:
-        func_8003E1F8();
+    }
+    case 0xA4: {
+        ScriptCtx *ctx = D_8009E458;
+        Obj *obj = D_8009E640[ctx->unk1190];
+        if (obj != NULL) {
+            obj->unk69 = ctx->unk1194;
+        }
+        ctx->pc++;
         result = 1;
         break;
-    case 0xA5:
-        func_8003E248();
+    }
+    case 0xA5: {
+        ScriptCtx *ctx = D_8009E458;
+        Obj *obj = D_8009E640[ctx->unk1190];
+        if (obj != NULL) {
+            obj->unk9C = ctx->unk1194;
+        }
+        ctx->pc++;
         result = 1;
         break;
-    case 0xA6:
-        func_8003E298();
+    }
+    case 0xA6: {
+        ScriptCtx *ctx = D_8009E458;
+        func_800EDE44(&D_800A5398, (s16)ctx->unk1190, (s16)ctx->unk1194);
+        ctx->pc++;
         result = 1;
         break;
-    case 0xA7:
-        func_8003E2E8();
+    }
+    case 0xA7: {
+        ScriptCtx *ctx = D_8009E458;
+        ctx->unk1190 = D_8009C619;
+        ctx->pc++;
         result = 1;
         break;
-    case 0xA8:
-        func_8003E30C();
+    }
+    case 0xA8: {
+        ScriptCtx *ctx = D_8009E458;
+        ctx->unk1190 = D_800A547A;
+        ctx->pc++;
         result = 1;
         break;
-    case 0xA9:
-        func_8003E330();
+    }
+    case 0xA9: {
+        /* Use direct health symbols to avoid caching the player field address. */
+        u8 max = D_8009BCA0.unk39;
+        ScriptCtx *ctx = D_8009E458;
+        s16 v = D_800A5430;
+        s32 add = ctx->unk1190;
+        if (v < max) {
+            D_800A5430 = v + add;
+            if (D_800A5430 > max) {
+                D_800A5430 = max;
+            }
+            D_800A5432 = D_800A5430;
+            D_8009BCA0.unk38 = D_800A5430;
+            ctx->unk1190 = 0;
+        } else {
+            ctx->unk1190 = 1;
+        }
+        ctx->pc++;
         result = 1;
         break;
-    case 0xAA:
-        func_8003E3C4();
+    }
+    case 0xAA: {
+        ScriptCtx *ctx = D_8009E458;
+        ctx->unk1190 = D_8009BCA0.unk34;
+        ctx->pc++;
         result = 1;
         break;
+    }
     case 0x97:
         if (D_8009BCA2) {
             func_8003DCF0();
@@ -1013,19 +1279,12 @@ extern u8 D_8009B0C8;
 extern u16 D_8009B0CC;
 void bcopy(void *src, void *dst, s32 count);
 
-/* Advance the bit index and report when the decoder needs another flag word. */
-static inline s16 nextFlagWord(void) {
-    if (++D_8009B0C8 < 16U) {
-        return 0;
-    }
-    return 1;
-}
-
 /* Decode literal bytes and distance/count pairs, low flag bit first. */
 void func_8003EF50(void *src, void *dst) {
     u8 *out = dst;
     u8 *p = src;
     u8 distance, count;
+    s32 reload;
 
     p += 4;
     /* Both bytes 1 and 3 contribute to bits 8 through 15. */
@@ -1046,7 +1305,14 @@ void func_8003EF50(void *src, void *dst) {
             *out++ = *p++;
             D_1F800074++;
         }
-        if (nextFlagWord()) {
+        if (++D_8009B0C8 < 16U) {
+            reload = 0;
+        } else {
+            /* Keep the reload branch by materializing its result in v0. */
+            register s32 complete asm("v0") = 1;
+            reload = complete;
+        }
+        if (reload) {
             D_8009B0CC = (p[1] << 8) | p[0];
             p += 2;
             D_8009B0C8 = 0;
