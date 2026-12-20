@@ -510,7 +510,7 @@ void func_80116210(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: Binding the child to v1 leaves 4/30 words different around the allocation branch. An s32 function falling through reproduces the scheduling but conflicts with the caller declaration and callers ignore the result. */
+/* NONMATCHING notes: Binding the child to v1 leaves 4/30 words different at the allocation branch. A scoped copy removes the extra move but fills the delay slot with the type. A non-void fallthrough conflicts with the caller declaration. */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_801163EC);
 
 extern void *D_8012939C[];
@@ -616,7 +616,7 @@ void func_8011662C(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: Binding the child pointer to v1 leaves 4/26 words different around the allocation branch. An s32 function falling through reproduces the scheduling but conflicts with the caller declaration and the caller ignores the result. */
+/* NONMATCHING notes: Binding the child to v1 leaves 4/26 words different at the allocation branch. A scoped copy removes the extra move but fills the delay slot with the type. A non-void fallthrough conflicts with the caller declaration. */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14", func_80116778);
 
 extern void *D_801293BC;
