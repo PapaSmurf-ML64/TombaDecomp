@@ -175,8 +175,55 @@ void func_80016DDC(u8 r, u8 g, u8 b) {
     PutDrawEnv(draw);
 }
 
-/* NONMATCHING notes: With previous address in v1 and only the inner link in a1, 3/31 words differ in the first link load, comparison and cursor decrement. */
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80016F5C);
+/* Skip consecutive ordering-table links to the preceding word. */
+void func_80016F5C(void *ot) {
+    s32 count = 0x327;
+    u32 *cursor = (u32 *)((u32)ot & 0xFFFFFF);
+    u32 *start;
+    /* Keep the loaded link in a1 and its expected address in v1 in both scans. */
+    register u32 *link asm("a1");
+    register u32 *prev asm("v1");
+
+    for (;;) {
+next:
+        /* The single pass keeps GCC from merging the two cursor updates. */
+        do {
+            link = (u32 *)*cursor;
+            prev = cursor - 1;
+            if (link != prev) {
+                if (!count--) {
+                    return;
+                }
+                cursor = prev;
+                goto next;
+            }
+        } while (0);
+        start = cursor;
+        if (!count--) {
+            return;
+        }
+        cursor--;
+        for (;;) {
+            register u32 *inner asm("a1");
+
+            inner = (u32 *)*cursor;
+            prev = cursor - 1;
+            if (inner == prev) {
+                if (!count--) {
+                    return;
+                }
+                cursor = inner;
+                continue;
+            }
+            break;
+        }
+        *start = (u32)cursor;
+        if (!count--) {
+            return;
+        }
+        cursor--;
+    }
+}
 
 /* Initialise the 3 thread slots: clear state, assign 2KB stacks from 0x801FE400, and set the BIOS TCB SR (0x40000404) for each. */
 void func_80016FD8(void)
