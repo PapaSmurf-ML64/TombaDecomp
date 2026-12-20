@@ -98,12 +98,15 @@ table shares the start of the module's read-only section with the label
 | `func_8011BC04` | Apply the hit reaction to the object selected by the second object’s subtype. |
 | `func_80121DF0` | Move to the chosen height, spawn paired effects, blink and alternate two palettes. |
 | `func_8012212C` | Initialize the area model and dispatch the effect phases. |
+| `func_8012225C` | Spawn type 0x49 at the parent’s integer coordinates and copy its variant. |
 | `func_801222E4` | Draw the player toward the object, spin and lift them, then release. |
 | `func_80122A74` | Launch two groups of three children inward at the edges or apart in the middle. |
 | `func_80122DF0` | Launch a child and check for contact on the downward part of its arc. |
 | `func_801230A8` | Relaunch above the camera and move a child along with the object until contact. |
 | `func_801234A0` | Initialize and update the type 0x4B object variants. |
+| `func_80123760` | Spawn type 0x4F beside the parent with the supplied angle. |
 | `func_80123814` | Accelerate along the starting angle and emit effects at random intervals. |
+| `func_80123B8C` | Spawn type 0x50 with the supplied mode and index and copy the parent’s facing. |
 | `func_80123E14` | Launch the object, roll along slopes and slow it when it leaves the floor. |
 | `func_8012426C` | Update animation bounds, expand the effect and advance to the release state after the timer expires. |
 | `func_801244F8` | Dispatch the type 0x50 animation, rolling object and paired effects. |
@@ -147,9 +150,10 @@ All other functions in this file are still `INCLUDE_ASM`.
 The callers ignore the results of these helpers. Keeping the null allocation
 result in `v0` through the test prevents GCC from setting the active flag
 value in the branch delay slot. Each returns zero on allocation failure.
-On success, `func_801163EC` and `func_80121B04` return the full Z value
-stored in the child. `func_80116778`, `func_8011F97C` and `func_801204B4`
-return the zero-extended integer half. `func_80120AB0` returns the angle.
+On success, `func_801163EC`, `func_80121B04` and `func_80123760` return
+the full Z value stored in the child. `func_80116778`, `func_8011F97C`,
+`func_801204B4` and `func_8012225C` return the zero-extended integer half.
+`func_80120AB0` returns the angle and `func_80123B8C` returns the facing bit.
 
 ## Contact reactions
 
@@ -211,6 +215,3 @@ The second label in each pair falls inside the enclosing routine. Refresh existi
 | Routine | Words different | Detail |
 |---|---|---|
 | `func_80118D9C` | 5/67 | The two masked angle stores and subtraction use different registers. |
-| `func_8012225C` | 4/34 | Binding the child to `v1` leaves an extra copy. Reusing the argument moves the active flag assignment into the delay slot. |
-| `func_80123760` | 4/45 | Binding the child to `a0` leaves an extra copy. Reusing the parent argument also changes the prologue. |
-| `func_80123B8C` | 4/53 | Binding the child to `v1` leaves an extra copy. Binding the active flag to `v0` moves its assignment into the delay slot. |

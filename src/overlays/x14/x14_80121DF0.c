@@ -153,8 +153,25 @@ void func_8012212C(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: Binding the child to v1 leaves a copy at the allocation branch (4/34 words). Reusing the argument moves the active flag assignment into the delay slot. */
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_80121DF0", func_8012225C);
+/* Spawn type 0x49 at the parent's integer coordinates. */
+s32 func_8012225C(Obj *obj) {
+    Obj *child = func_80018354();
+    /* The caller ignores the result. Keep the null allocation in v0 across the test. */
+    register s32 z asm("v0") = (s32)child;
+
+    if (child) {
+        child->unk0 = 1;
+        child->unk2 = 0x49;
+        child->unkA = 2;
+        child->unk3 = obj->unk2E;
+        child->unkB4 = obj->unkB8;
+        child->x.h.i = obj->x.h.i;
+        child->y.h.i = obj->y.h.i;
+        z = (u16)obj->z.h.i;
+        child->z.h.i = z;
+    }
+    return z;
+}
 
 extern void *D_80129344[];
 
@@ -668,8 +685,29 @@ void func_801234A0(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: Binding the child to a0 leaves 4/45 words different at allocation. Reusing the parent argument changes the prologue and branch delay slot. */
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_80121DF0", func_80123760);
+/* Spawn type 0x4F beside the parent and set its direction. */
+s32 func_80123760(Obj *obj, u8 angle) {
+    Obj *child = func_80018354();
+    /* The caller ignores the result. Keep the null allocation in v0 across the test. */
+    register s32 z asm("v0") = (s32)child;
+
+    if (child) {
+        child->unk0 = 1;
+        child->unk2 = 0x4F;
+        child->unk3 = 0;
+        child->unkC = 0;
+        if (obj->unk2E & 1) {
+            child->x.w = (u32)(obj->x.h.i - 16) << 16;
+        } else {
+            child->x.w = (u32)(obj->x.h.i + 16) << 16;
+        }
+        child->y.w = (u32)(obj->y.h.i - 4) << 16;
+        z = (u32)obj->z.h.i << 16;
+        child->z.w = z;
+        child->unk8C = angle;
+    }
+    return z;
+}
 
 s16 func_80044620(u8 *, s16, s16);
 extern void *D_80129398;
@@ -766,8 +804,30 @@ void func_80123814(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: Binding the child to v1 leaves 4/53 words different at allocation. Binding the active flag instead moves its assignment into the delay slot. */
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_80121DF0", func_80123B8C);
+/* Spawn type 0x50 beside the parent and set its direction. */
+s32 func_80123B8C(Obj *obj, u8 mode, u8 index) {
+    Obj *child = func_80018354();
+    /* The caller ignores the result. Keep the null allocation in v0 across the test. */
+    register s32 facing asm("v0") = (s32)child;
+
+    if (child) {
+        child->unk0 = 1;
+        child->unk2 = 0x50;
+        child->unk3 = mode;
+        child->unkC = 0;
+        child->unkB4 = index;
+        if (obj->unk2E & 1) {
+            child->x.w = (u32)(obj->x.h.i - 32) << 16;
+        } else {
+            child->x.w = (u32)(obj->x.h.i + 32) << 16;
+        }
+        child->y.w = (u32)(obj->y.h.i - 4) << 16;
+        child->z.w = (u32)obj->z.h.i << 16;
+        facing = obj->unk2E & 1;
+        child->unk2E = facing;
+    }
+    return facing;
+}
 
 /* Clamp at the outer bounds or probe eight units in the direction of travel. */
 s32 func_80123C60(Obj *obj) {
