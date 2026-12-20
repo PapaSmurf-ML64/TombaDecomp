@@ -1236,7 +1236,113 @@ void func_80113018(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_movement_common", func_80113288);
+/* Keep the player outside the object and dispatch timed movement and effects. */
+void func_80113288(Obj *o) {
+    Obj *c;
+    s16 *player;
+    s16 edge;
+    OvlPos16 pos;
+
+    if ((o->unk0 & 8) && D_8009BCA2 && (u16)(o->y.h.i - D_800A53AE + 128) < 256) {
+        if (o->unk2E & 1) {
+            player = D_800A53D8;
+            if (o->unk40->h.i - o->unk6C < player[1]) {
+                edge = o->unk40->h.i - o->unk6C;
+                player[1] = edge;
+            }
+        } else {
+            player = D_800A53D8;
+            if (o->unk40->h.i + (o->unk6E - o->unk6C) > player[1]) {
+                edge = o->unk40->h.i + (o->unk6E - o->unk6C);
+                player[1] = edge;
+            }
+        }
+    }
+    switch (o->unk5) {
+    case 0:
+        func_80022A50(o);
+        break;
+    case 1:
+        switch (o->unk6) {
+        case 0:
+            o->unk7C = 0;
+            o->unk7E = 0;
+            o->unk80 = 0;
+            o->unk82 = 0;
+            o->unk6++;
+            /* fall through */
+        case 1:
+            func_80022A50(o);
+            o->y.w += 0x40000;
+            func_800436CC((u8 *)o, o->unk40->h.i, (s16)(o->y.h.i + o->unk72 - o->unk70));
+            if (--o->unk20 == 0) {
+                o->unk6A = 0;
+                o->unk5 = 0;
+                o->unk6 = 0;
+            }
+            break;
+        }
+        break;
+    case 2:
+        func_80112BD8(o);
+        break;
+    case 3:
+        if (!o->unk1)
+            break;
+        switch (o->unk6) {
+        case 0:
+            pos = *(OvlPos16 *)&o->x;
+            pos.y -= 0x40;
+            o->unk90 = func_800307D4(0xD, 2, &pos, o->unk20);
+            o->unk6++;
+            break;
+        case 1:
+            func_80022A50(o);
+            if (--o->unk20 == 0) {
+                o->unk6A = 0;
+                o->unk5 = 0;
+                o->unk6 = 0;
+            }
+            break;
+        }
+        break;
+    case 4:
+        switch (o->unk6) {
+        case 0:
+            o->unk68 = 0;
+            o->unk6++;
+            /* fall through */
+        case 1:
+            func_80022A50(o);
+            c = o->unk90;
+            if (c->unk4 == 2) {
+                c->unk4 = 3;
+                D_800A5398.unk4 = 1;
+                D_1F8001C6 = 0;
+                D_8009BCA0.unkA = 0;
+                D_800A5398.unkB2 = 0;
+                D_800A5398.unk5 = 0;
+                D_800A5398.unk6 = 0;
+                if (D_800A5398.unk5C == 1) {
+                    D_8009BCA0.unk7 = 0;
+                    D_800A5398.unk5C = 0;
+                }
+                o->unk68 = 0;
+                o->unk6A = 0;
+                o->unk5 = 0;
+                o->unk6 = 0;
+            }
+            break;
+        }
+        break;
+    case 5:
+        func_80112EBC(o);
+        break;
+    case 7:
+        func_80113018(o);
+        break;
+    }
+}
 
 /* Wait for the timer, spawn the stage effect and restore the player on contact. */
 void func_80113610(Obj *o) {

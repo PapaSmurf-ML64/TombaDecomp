@@ -290,6 +290,7 @@ From the source comments; not yet described in the sections above.
 | `func_80112BD8` | Move for a fixed time and limit horizontal travel in stage two. |
 | `func_80112EBC` | Apply gravity during a jump and reset on contact or landing. |
 | `func_80113018` | Move toward a multiple of ninety in depth while jumping and stop on landing. |
+| `func_80113288` | Constrain horizontal movement near the object and dispatch its timed movement and effect states. |
 | `func_80113610` | Spawn an effect after a 60-tick delay and restore player control on contact. |
 | `func_801139DC` | Initialize subtype bounds and animation, then dispatch by object state. |
 | `func_80113BE0` | Probably: area-dependent dispatch (D_8009BCA0.unk28 == 1). |
