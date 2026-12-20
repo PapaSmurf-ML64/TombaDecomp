@@ -1102,7 +1102,8 @@ typedef struct SArea {
 } SArea;
 extern SArea D_800EE0FC[];
 
-/* NONMATCHING: 21/80 words differ with chained bounds results in v0 and Y direction first. */
+/* NONMATCHING notes: A signed 32-bit X temporary and chained bounds results in v0
+   match the comparisons. Target and direction writes still differ in 18 of 80 words. */
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3_800EB858", func_800EDC18);
 s32 func_800EDC18(void);
 

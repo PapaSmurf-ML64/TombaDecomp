@@ -30,8 +30,10 @@ event lock), func_800EDD58, func_800EDF64.
   flag address stays in a callee-saved register. A pointer local declared
   inside that case gives the same code; declared at function scope, GCC
   loads the address at entry.
-- `func_800EDC18` still differs in 21 of 80 words. The coordinate
-  comparison and the target writes are scheduled differently.
+- `func_800EDC18` differs in 18 of 80 words. Assigning X to a signed
+  32-bit local before area selection and again before the bounds checks
+  fixes the comparisons with the result bound to v0. Target and direction
+  writes still use a different order.
 - `func_800EA094` and `func_800EAAC8` are handwritten GTE code (splat marks
   them handwritten); they stay as `INCLUDE_ASM`.
 
