@@ -3526,7 +3526,91 @@ void func_8010427C(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801042D8);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801049E4);
+/* Carry the linked actor through a jump and spawn its replacement on release. */
+void func_801049E4(Obj *o) {
+    Obj *child;
+
+    switch (o->unk7) {
+    case 0:
+        D_8009C650->unk8C = o->unk88 - 192;
+        D_8009C650->unk40->h.i = o->unk40->h.i;
+        D_8009C650->y.h.i = o->y.h.i + D_8009C650->unk70;
+        func_800EE7F0(o);
+        func_8010E444(o);
+        func_80022924(o);
+        func_80022A50(o);
+        if (o->unk7E > 0) {
+            o->unk9C = 2;
+            o->unk84 = 0;
+            o->unk7E = 0;
+            o->unk7 = 1;
+        }
+        func_800436CC((u8 *)o, o->unk40->h.i, (s16)(o->y.h.i + 16));
+        if (func_80042F20(o)) {
+            o->unk9C = 2;
+            o->unk84 = 0;
+            o->unk7E = 0;
+            o->unk7 = 1;
+        }
+        if ((D_1F8001FC & D_1F8003C8) || (D_1F8001FC & D_1F8003C6)) {
+            *(u16 *)(D_8009B698 + 44) = 15;
+            o->unk7E = 0;
+            o->unk7 = 2;
+        }
+        break;
+    case 1:
+        func_800EE7F0(o);
+        D_8009C650->unk40->h.i = o->unk40->h.i;
+        D_8009C650->y.h.i = o->y.h.i + D_8009C650->unk70;
+        D_8009C650->unk8C = o->unk88 - 192;
+        func_8010E444(o);
+        func_80022924(o);
+        func_80022A50(o);
+        if (o->unk69 || func_80045310(o, o->unk40->h.i, (s16)(o->y.h.i + 64)) ||
+            (D_1F8001FC & D_1F8003C8) || (D_1F8001FC & D_1F8003C6) || func_800431CC(o, 4, 0)) {
+            o->unk9C = 0;
+            o->unk7E = 0;
+            o->unk7 = 2;
+        }
+        break;
+    case 2:
+        func_800EDEBC(o, 15);
+        if (func_80022A50(o)) {
+            func_80020058(34, 35);
+            child = func_80018248();
+            if (child) {
+                child->unk0 = 1;
+                child->unk2 = 2;
+                child->unk2E = (o->unk2E & 1) | 2;
+                child->x.h.i = o->x.h.i;
+                child->y.h.i = o->y.h.i + D_8009C650->unk70;
+                child->z.h.i = o->z.h.i;
+                child->unk6B = D_8009C650->unk6B;
+                child->unk1D = D_8009C650->unk1D;
+                child->unk3 = D_8009C650->unk3;
+                child->unkC = D_8009C650->unkC;
+            }
+            D_8009C650->unk4 = 3;
+            o->unkAC = 1;
+            o->unk7E = 0;
+            o->unk7 = 3;
+        } else {
+            func_80104028(o);
+        }
+        break;
+    case 3:
+        func_800EDEBC(o, 29);
+        o->unk8C = 512;
+        o->unkB2 = 256;
+        o->unk9C = 2;
+        o->unk7E = 0;
+        o->unk7 = 4;
+        break;
+    case 4:
+        func_80103D54(o);
+        break;
+    }
+}
 
 
 /* Probably: reset; if the current object is type 0x1C pick state 0x2A/0x2B by D_8009C619 and set 0xAB bit 7. */
