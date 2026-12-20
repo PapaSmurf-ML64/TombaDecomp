@@ -96,6 +96,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EB6D8` | Update the subtype and follow the player’s draw order for subtype nine. |
 | `func_800EBA70` | Spawn children at the parent position for group IDs 0 and 5 through 9. Other IDs leave the count undefined. |
 | `func_800EBBAC` | Spawn eight evenly spaced particles in one of three colors. |
+| `func_800ED15C` | Copy child visibility and follow the child’s rotation after contact. |
 | `func_800ED5BC` | Probably: stage-dependent hook (stage 0 / stage 9). Proposed name: `common_StageHook`. |
 | `func_800ED604` | Set the bounds by variant, update animation and release the actor. |
 | `func_800ED734` | Probably: reset HUD block counters/markers and the object's motion state. Proposed name: `common_ResetHudAndMotion`. |
@@ -143,6 +144,7 @@ From the source comments; not yet described in the sections above.
 | `func_800F6D98` | Probably: play sound 0x1C, start animation D_80010DB0, set 0x8C from index table, next sub-state. |
 | `func_800F738C` | Probably: play sound 0x1C, start animation D_80010DB0, set 0x8C from index table, sub-state 5. |
 | `func_800F79C0` | Probably: play sound 0x1C, start animation D_80010E00, set 0x8C from index table, next sub-state. |
+| `func_800F7EDC` | Position the actor around the held object and advance the angle. |
 | `func_800F88A8` | Position the actor around its origin and set rotation from the low byte of the angle. |
 | `func_800FA6D0` | Probably: set HUD animation 0x31; animation frame from 0x84 when 0xB4 > 0x28, else 15. |
 | `func_800FB464` | Probably: when the counter 0x98 changes, mirror it to the HUD/game state; at <= 0 trigger game over. Proposed name: `common_SyncHealthOrGameOver`. |

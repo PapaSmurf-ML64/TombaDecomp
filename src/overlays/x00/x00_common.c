@@ -692,7 +692,70 @@ void func_800ECF6C(void) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ECF74);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ED15C);
+/* Copy the child's visibility and follow its rotation after contact. */
+void func_800ED15C(Obj *obj) {
+    /* Preserve the parent and child separately across visibility checks. */
+    register Obj *o asm("s0") = obj;
+    register Obj *child asm("s1");
+
+    switch (o->unk5) {
+    case 0:
+        child = o->unk94;
+        func_80022E44(child);
+        o->unk1 = child->unk1;
+        if (!o->unk6)
+            o->unk6++;
+        if (o->unk69 & 2) {
+            child = o->unk94;
+            child->unk5 = 1;
+            child->unk6 = 0;
+            o->unk5 = 1;
+            o->unk6 = 0;
+        }
+        break;
+    case 1:
+        child = o->unk94;
+        func_80022E44(child);
+        o->unk1 = child->unk1;
+        switch (o->unk6) {
+        case 0:
+            o->unk7C = o->unk40->h.i;
+            o->unk7E = o->y.h.i;
+            o->unk80 = 0;
+            o->unk8C = 4096;
+            o->unk6++;
+            /* fall through */
+        case 1:
+            {
+                register s32 flags asm("v0") = D_800A53C6;
+                flags &= 1;
+                if (!flags) {
+                    flags = -1;
+                } else {
+                    flags = 1;
+                }
+                /* Complete the direction store before reloading the substate. */
+                do {
+                    o->unk7A = flags;
+                } while (0);
+            }
+            o->unk6++;
+            /* fall through */
+        case 2:
+            child = o->unk94;
+            /* Write the rotation even if the reset below clears it. */
+            *(volatile s32 *)&o->unk8C = ((child->unk84 >> 3) + 4096) & 4095;
+            if (!D_800A5436) {
+                o->unk8C = 0;
+                o->unk69 = 0;
+                o->unk5 = 0;
+                o->unk6 = 0;
+            }
+            break;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ED2F4);
 
@@ -2043,7 +2106,69 @@ void func_800F79C0(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F7A48);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F7EDC);
+/* Position the actor around the held object and advance the rotation angle. */
+void func_800F7EDC(Obj *obj, s32 unused, s32 rotation) {
+    /* Save the angle across the trig calls and keep each base separate from its offset. */
+    register Obj *o asm("s1") = obj;
+    register s32 angle asm("s2");
+    register Obj *held asm("a0") = D_8009E454;
+    register s16 phase asm("s0");
+    register s16 result asm("v0");
+    register u8 *h asm("v1");
+    register s32 current asm("a0");
+
+    angle = rotation;
+    o->unk30 = held->unk40->h.i + o->unkB8;
+    {
+        register s32 y asm("v0") = held->y.h.i;
+        register s32 dy asm("a0") = (s16)o->unkBA;
+        register u32 flags asm("v1") = o->unk2E;
+        o->unk34 = y + dy;
+        if (flags & 1) {
+            phase = (447 - angle) & 255;
+            o->unk40->h.i = func_800229CC(phase, D_8009B698[1]) + o->unk30;
+            phase = func_8002299C(phase, D_8009B698[1]);
+            result = func_8002299C(((D_8009E454->unk8C >> 4) + 112) & 255, D_8009E454->unk6C);
+            {
+                register u32 turn asm("a0") = (u8)angle;
+                register s32 base asm("a1") = o->unk34;
+                phase += base;
+                o->unk84 = 0;
+                o->unk8C = 256 - turn;
+            }
+        } else {
+            phase = (angle + 192) & 255;
+            o->unk40->h.i = func_800229CC(phase, D_8009B698[1]) + o->unk30;
+            phase = func_8002299C(phase, D_8009B698[1]);
+            result = func_8002299C(((D_8009E454->unk8C >> 4) + 16) & 255, D_8009E454->unk6C);
+            {
+                register u32 turn asm("v1") = (u8)angle;
+                register s32 base asm("a0") = o->unk34;
+                phase += base;
+                o->unk84 = 0;
+                o->unk8C = turn;
+            }
+        }
+    }
+    /* Finish the Y store before reading the next angle and its signed step. */
+    do {
+        o->y.h.i = result + phase;
+    } while (0);
+    h = D_8009B698;
+    current = *(s16 *)(h + 14);
+    {
+        register s32 next asm("v0");
+        register s32 step asm("v0");
+        if (h[8]) {
+            step = *(s16 *)(h + 2);
+            next = current - step;
+        } else {
+            step = *(s16 *)(h + 2);
+            next = current + step;
+        }
+        *(s16 *)(h + 14) = next;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F808C);
 
