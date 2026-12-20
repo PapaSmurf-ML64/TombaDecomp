@@ -84,6 +84,8 @@ From the source comments; not yet described in the sections above.
 
 | Function | What it does |
 |---|---|
+| `func_800E9120` | Select the animation index and update according to variant. |
+| `func_800E94C8` | Initialize the actor, advance the animation and release the actor in state three. |
 | `func_800E9580` | Reset the actor and select draw priority and animation by subtype. |
 | `func_800EA35C` | Probably: in stage 1 areas 0-1 (unless flag D_8009C62B&1), spawn a type-0xC/2 object at (x, y, z) for 8 frames. |
 | `func_800EA5FC` | Probably: simple sub-type driven actor (0x3): type 1/2 fire event 0xE (arg 4/0) once, then wait for the animation (func_80022A50) before setting 0x4 = 2. |

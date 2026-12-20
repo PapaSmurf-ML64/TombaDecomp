@@ -14,13 +14,60 @@ extern u8 D_80010DB0[];
 extern u8 D_800108A8[];
 extern u8 D_80114570[];
 extern u8 D_80114578[];
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E9120);
+extern s16 D_80113D98[];
+
+/* Select the variant's animation index and run its update until released. */
+void func_800E9120(Obj *o) {
+    switch (o->unk4) {
+    case 0:
+        o->unk4++;
+        o->unk6C = D_80113D98[o->unkC];
+        if (o->unk2E) {
+            o->unk88 = -0x400;
+            o->unkA = 0x11;
+        }
+        break;
+    case 1:
+        if (!o->unkC)
+            func_80022D3C(o, o->unk6C);
+        else
+            func_80022C08(o, o->unk6C);
+        break;
+    case 2:
+        break;
+    case 3:
+        func_80018828((PoolObj *)o);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E91F8);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E92D4);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E94C8);
+void func_800E9580(Obj *);
+
+/* Initialize the actor, advance its animation and release it at state three. */
+void func_800E94C8(Obj *o) {
+    switch (o->unk4) {
+    case 0:
+        func_800E9580(o);
+        o->unk4++;
+        o->unk2E = 0;
+        /* fall through */
+    case 1:
+        func_80022E44(o);
+        if (o->unk5 == 0)
+            o->unk5++;
+        break;
+    case 2:
+        o->unk4++;
+        break;
+    case 3:
+        func_80018780(o);
+        break;
+    }
+}
 
 extern void *D_8013A458[];
 
