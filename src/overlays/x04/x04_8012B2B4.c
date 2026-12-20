@@ -5,84 +5,72 @@ extern u8 D_8009C295;
 
 extern void *D_80134A54, *D_80134A5C, *D_80134A88, *D_80134A90;
 
-/* Spawn the event helper, copy the contact direction and start the animation. */
-static inline void beginContact(Obj *obj, s32 event, void **active) {
-    obj->unk6++;
-    D_8009BCA7 = 1;
-    D_8009BCAA = 1;
-    D_800A5398.unk4 = 5;
-    D_800A5398.unk5 = 0;
-    D_800A5398.unk6 = 0;
-    /* Store the helper before reloading contact and setting facing. */
-    *(Obj *volatile *)&obj->unk90 = func_800307AC(5, event, &obj->x);
-    {
-        u8 contact = *(volatile u8 *)&obj->unk68;
-        *(u16 *)((u8 *)obj + 0xAC) = 2;
-        *(volatile u16 *)&obj->unk2E = contact & 1;
-    }
-    obj->unk24 = *active;
-    func_800229FC(obj);
-}
-
-/* Release the event helper and reset the player state. */
-static inline void finishContact(Obj *obj) {
-    obj->unk90->unk4 = 3;
-    D_8009BCA7 = 0;
-    D_8009BCAA = 0;
-    D_800A5398.unk4 = 1;
-    D_800A5398.unk5 = 0;
-    D_800A5398.unk6 = 0;
-}
-
-/* Select a contact event by progress and return to the idle animation afterward. */
-static inline void updateContactPair(Obj *obj, s32 firstEvent, void **active, void **idle) {
+/* Select contact event 9 or 10. */
+void func_8012B2B4(Obj *obj) {
     switch (obj->unk6) {
     case 0:
         ((volatile Obj *)obj)->unk2E = 1;
         ((volatile Obj *)obj)->unk68 = 0;
-        if (firstEvent == 9) {
-            if (D_8009C18C && D_8009C18C != 0xFF) {
-                obj->unk6 = 3;
-            } else {
-                obj->unk6++;
-            }
-        } else if (D_8009C18A && D_8009C1A5 != 0xFF) {
+        if (D_8009C18C && D_8009C18C != 0xFF) {
             obj->unk6 = 3;
         } else {
-            obj->unk6 = 1;
+            obj->unk6++;
         }
         break;
     case 1:
         if (obj->unk68) {
-            beginContact(obj, firstEvent, active);
+            obj->unk6++;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            /* Store the helper before reloading contact and setting facing. */
+            *(Obj *volatile *)&obj->unk90 = func_800307AC(5, 9, &obj->x);
+            {
+                u8 contact = *(volatile u8 *)&obj->unk68;
+                *(u16 *)((u8 *)obj + 0xAC) = 2;
+                *(volatile u16 *)&obj->unk2E = contact & 1;
+            }
+            obj->unk24 = D_80134A5C;
+            func_800229FC(obj);
         }
         break;
     case 3:
         if (obj->unk68) {
-            beginContact(obj, firstEvent + 1, active);
+            obj->unk6++;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            /* Store the helper before reloading contact and setting facing. */
+            *(Obj *volatile *)&obj->unk90 = func_800307AC(5, 10, &obj->x);
+            {
+                u8 contact = *(volatile u8 *)&obj->unk68;
+                *(u16 *)((u8 *)obj + 0xAC) = 2;
+                *(volatile u16 *)&obj->unk2E = contact & 1;
+            }
+            obj->unk24 = D_80134A5C;
+            func_800229FC(obj);
         }
         break;
     case 2:
     case 4:
         func_80022A50(obj);
         if (obj->unk90->unk4 == 2) {
-            finishContact(obj);
-            if (firstEvent == 9) {
-                obj->unk6 = 0;
-            }
+            obj->unk90->unk4 = 3;
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_800A5398.unk4 = 1;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            obj->unk6 = 0;
             *(s16 *)&obj->unkAC = 0;
-            obj->unk24 = *idle;
-            if (firstEvent != 9) {
-                obj->unk6 = 0;
-            }
+            obj->unk24 = D_80134A54;
         }
         break;
     }
-}
-
-/* Select contact event 9 or 10. */
-void func_8012B2B4(Obj *obj) {
-    updateContactPair(obj, 9, &D_80134A5C, &D_80134A54);
 }
 
 extern void *D_80134ABC, *D_80134AC4, *D_80134AD8;
@@ -104,13 +92,32 @@ void func_8012B458(Obj *obj) {
     case 1:
         func_80022A50(obj);
         if (obj->unk68) {
-            beginContact(obj, 11, &D_80134AC4);
+            obj->unk6++;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            /* Store the helper before reloading contact and setting facing. */
+            *(Obj *volatile *)&obj->unk90 = func_800307AC(5, 11, &obj->x);
+            {
+                u8 contact = *(volatile u8 *)&obj->unk68;
+                *(u16 *)((u8 *)obj + 0xAC) = 2;
+                *(volatile u16 *)&obj->unk2E = contact & 1;
+            }
+            obj->unk24 = D_80134AC4;
+            func_800229FC(obj);
         }
         break;
     case 2:
         func_80022A50(obj);
         if (obj->unk90->unk4 == 2) {
-            finishContact(obj);
+            obj->unk90->unk4 = 3;
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_800A5398.unk4 = 1;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
             *(s16 *)&obj->unkAC = 7;
             obj->unk24 = D_80134AD8;
             obj->unk6 = 0;
@@ -119,13 +126,32 @@ void func_8012B458(Obj *obj) {
     case 3:
         func_80022A50(obj);
         if (obj->unk68) {
-            beginContact(obj, 12, &D_80134AC4);
+            obj->unk6++;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            /* Store the helper before reloading contact and setting facing. */
+            *(Obj *volatile *)&obj->unk90 = func_800307AC(5, 12, &obj->x);
+            {
+                u8 contact = *(volatile u8 *)&obj->unk68;
+                *(u16 *)((u8 *)obj + 0xAC) = 2;
+                *(volatile u16 *)&obj->unk2E = contact & 1;
+            }
+            obj->unk24 = D_80134AC4;
+            func_800229FC(obj);
         }
         break;
     case 4:
         func_80022A50(obj);
         if (obj->unk90->unk4 == 2) {
-            finishContact(obj);
+            obj->unk90->unk4 = 3;
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_800A5398.unk4 = 1;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
             *(s16 *)&obj->unkAC = 0;
             obj->unk24 = D_80134ABC;
             obj->unk6 = 0;
@@ -136,15 +162,142 @@ void func_8012B458(Obj *obj) {
 
 /* Select contact event 7 or 8. */
 void func_8012B680(Obj *obj) {
-    updateContactPair(obj, 7, &D_80134A5C, &D_80134A54);
+    switch (obj->unk6) {
+    case 0:
+        ((volatile Obj *)obj)->unk2E = 1;
+        ((volatile Obj *)obj)->unk68 = 0;
+        if (D_8009C18A && D_8009C1A5 != 0xFF) {
+            obj->unk6 = 3;
+        } else {
+            obj->unk6 = 1;
+        }
+        break;
+    case 1:
+        if (obj->unk68) {
+            obj->unk6++;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            /* Store the helper before reloading contact and setting facing. */
+            *(Obj *volatile *)&obj->unk90 = func_800307AC(5, 7, &obj->x);
+            {
+                u8 contact = *(volatile u8 *)&obj->unk68;
+                *(u16 *)((u8 *)obj + 0xAC) = 2;
+                *(volatile u16 *)&obj->unk2E = contact & 1;
+            }
+            obj->unk24 = D_80134A5C;
+            func_800229FC(obj);
+        }
+        break;
+    case 3:
+        if (obj->unk68) {
+            obj->unk6++;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            /* Store the helper before reloading contact and setting facing. */
+            *(Obj *volatile *)&obj->unk90 = func_800307AC(5, 8, &obj->x);
+            {
+                u8 contact = *(volatile u8 *)&obj->unk68;
+                *(u16 *)((u8 *)obj + 0xAC) = 2;
+                *(volatile u16 *)&obj->unk2E = contact & 1;
+            }
+            obj->unk24 = D_80134A5C;
+            func_800229FC(obj);
+        }
+        break;
+    case 2:
+    case 4:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_800A5398.unk4 = 1;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            *(s16 *)&obj->unkAC = 0;
+            obj->unk24 = D_80134A54;
+            obj->unk6 = 0;
+        }
+        break;
+    }
 }
 
 /* Select contact event 4 or 5. */
 void func_8012B824(Obj *obj) {
-    updateContactPair(obj, 4, &D_80134A90, &D_80134A88);
+    switch (obj->unk6) {
+    case 0:
+        ((volatile Obj *)obj)->unk2E = 1;
+        ((volatile Obj *)obj)->unk68 = 0;
+        if (D_8009C18A && D_8009C1A5 != 0xFF) {
+            obj->unk6 = 3;
+        } else {
+            obj->unk6 = 1;
+        }
+        break;
+    case 1:
+        if (obj->unk68) {
+            obj->unk6++;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            /* Store the helper before reloading contact and setting facing. */
+            *(Obj *volatile *)&obj->unk90 = func_800307AC(5, 4, &obj->x);
+            {
+                u8 contact = *(volatile u8 *)&obj->unk68;
+                *(u16 *)((u8 *)obj + 0xAC) = 2;
+                *(volatile u16 *)&obj->unk2E = contact & 1;
+            }
+            obj->unk24 = D_80134A90;
+            func_800229FC(obj);
+        }
+        break;
+    case 3:
+        if (obj->unk68) {
+            obj->unk6++;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            /* Store the helper before reloading contact and setting facing. */
+            *(Obj *volatile *)&obj->unk90 = func_800307AC(5, 5, &obj->x);
+            {
+                u8 contact = *(volatile u8 *)&obj->unk68;
+                *(u16 *)((u8 *)obj + 0xAC) = 2;
+                *(volatile u16 *)&obj->unk2E = contact & 1;
+            }
+            obj->unk24 = D_80134A90;
+            func_800229FC(obj);
+        }
+        break;
+    case 2:
+    case 4:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_800A5398.unk4 = 1;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            *(s16 *)&obj->unkAC = 0;
+            obj->unk24 = D_80134A88;
+            obj->unk6 = 0;
+        }
+        break;
+    }
 }
 
-static inline void updateContact(Obj *obj, s32 event, void **active, void **idle) {
+/* Run event 6 on contact and restore the player when the helper finishes. */
+void func_8012B9C8(Obj *obj) {
     u8 substate = obj->unk6;
 
     switch (substate) {
@@ -157,41 +310,87 @@ static inline void updateContact(Obj *obj, s32 event, void **active, void **idle
         if (obj->unk68 == 0) {
             break;
         }
-        beginContact(obj, event, active);
+        obj->unk6++;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        D_800A5398.unk4 = 5;
+        D_800A5398.unk5 = 0;
+        D_800A5398.unk6 = 0;
+        /* Store the helper before reloading contact and setting facing. */
+        *(Obj *volatile *)&obj->unk90 = func_800307AC(5, 6, &obj->x);
+        {
+            u8 contact = *(volatile u8 *)&obj->unk68;
+            *(u16 *)((u8 *)obj + 0xAC) = 2;
+            *(volatile u16 *)&obj->unk2E = contact & 1;
+        }
+        obj->unk24 = D_80134A5C;
+        func_800229FC(obj);
         break;
     case 2:
         func_80022A50(obj);
         if (obj->unk90->unk4 == substate) {
-            finishContact(obj);
+            obj->unk90->unk4 = 3;
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_800A5398.unk4 = 1;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
             *(u16 *)((u8 *)obj + 0xAC) = 0;
-            obj->unk24 = *idle;
+            obj->unk24 = D_80134A54;
             obj->unk6 = 0;
         }
         break;
     }
 }
 
-/* Run event 6 on contact and restore the player when the helper finishes. */
-void func_8012B9C8(Obj *obj) {
-    updateContact(obj, 6, &D_80134A5C, &D_80134A54);
-}
-
 /* Run event 13 on contact and restore the player when the helper finishes. */
 void func_8012BB34(Obj *obj) {
-    updateContact(obj, 13, &D_80134A90, &D_80134A88);
+    u8 substate = obj->unk6;
+
+    switch (substate) {
+    case 0:
+        obj->unk2E = 1;
+        obj->unk68 = 0;
+        obj->unk6++;
+        break;
+    case 1:
+        if (obj->unk68 == 0) {
+            break;
+        }
+        obj->unk6++;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        D_800A5398.unk4 = 5;
+        D_800A5398.unk5 = 0;
+        D_800A5398.unk6 = 0;
+        /* Store the helper before reloading contact and setting facing. */
+        *(Obj *volatile *)&obj->unk90 = func_800307AC(5, 13, &obj->x);
+        {
+            u8 contact = *(volatile u8 *)&obj->unk68;
+            *(u16 *)((u8 *)obj + 0xAC) = 2;
+            *(volatile u16 *)&obj->unk2E = contact & 1;
+        }
+        obj->unk24 = D_80134A90;
+        func_800229FC(obj);
+        break;
+    case 2:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == substate) {
+            obj->unk90->unk4 = 3;
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_800A5398.unk4 = 1;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            *(u16 *)((u8 *)obj + 0xAC) = 0;
+            obj->unk24 = D_80134A88;
+            obj->unk6 = 0;
+        }
+        break;
+    }
 }
 
 extern u8 D_8009C1CA, D_8009C1CB, D_8009C3EE;
-
-/* Start the next part of the contact sequence. */
-static inline void nextContact(Obj *obj, s32 event) {
-    obj->unk6++;
-    /* Scalar stores keep the helper and animation changes in order. */
-    *(Obj **)((u8 *)obj + 0x90) = func_800307AC(3, event, &obj->x);
-    *(u16 *)((u8 *)obj + 0xAC) = 2;
-    obj->unk24 = D_80134A90;
-    func_800229FC(obj);
-}
 
 /* Run the item 0x90 contact sequence, including the rise and exit jump. */
 void func_8012BCA0(Obj *obj) {
@@ -284,7 +483,12 @@ void func_8012BCA0(Obj *obj) {
     case 5:
         func_80022A50(obj);
         if (obj->unk90->unk4 == 2) {
-            finishContact(obj);
+            obj->unk90->unk4 = 3;
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_800A5398.unk4 = 1;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
             *(u16 *)((u8 *)obj + 0xAC) = 0;
             obj->unk24 = D_80134A88;
             obj->unk6 = 0;
@@ -348,7 +552,12 @@ void func_8012BCA0(Obj *obj) {
         }
         break;
     case 10:
-        nextContact(obj, 2);
+        obj->unk6++;
+        /* Scalar stores keep the helper and animation changes in order. */
+        *(Obj **)((u8 *)obj + 0x90) = func_800307AC(3, 2, &obj->x);
+        *(u16 *)((u8 *)obj + 0xAC) = 2;
+        obj->unk24 = D_80134A90;
+        func_800229FC(obj);
         break;
     case 11:
         func_80022A50(obj);
@@ -367,7 +576,12 @@ void func_8012BCA0(Obj *obj) {
         }
         break;
     case 13:
-        nextContact(obj, 3);
+        obj->unk6++;
+        /* Scalar stores keep the helper and animation changes in order. */
+        *(Obj **)((u8 *)obj + 0x90) = func_800307AC(3, 3, &obj->x);
+        *(u16 *)((u8 *)obj + 0xAC) = 2;
+        obj->unk24 = D_80134A90;
+        func_800229FC(obj);
         break;
     case 14:
         func_80022A50(obj);
@@ -388,7 +602,12 @@ void func_8012BCA0(Obj *obj) {
         }
         break;
     case 16:
-        nextContact(obj, 4);
+        obj->unk6++;
+        /* Scalar stores keep the helper and animation changes in order. */
+        *(Obj **)((u8 *)obj + 0x90) = func_800307AC(3, 4, &obj->x);
+        *(u16 *)((u8 *)obj + 0xAC) = 2;
+        obj->unk24 = D_80134A90;
+        func_800229FC(obj);
         break;
     case 17:
         func_80022A50(obj);
@@ -436,21 +655,6 @@ void func_8012BCA0(Obj *obj) {
 extern u8 D_8009C15D;
 extern void *D_80134AE4, *D_80134AE8, *D_80134AEC;
 
-/* Start event 2 or 3 without changing the actor's facing. */
-static inline void startFixedContact(Obj *obj, s32 event) {
-    obj->unk6++;
-    D_8009BCA7 = 1;
-    D_8009BCAA = 1;
-    D_800A5398.unk4 = 5;
-    D_800A5398.unk5 = 0;
-    D_800A5398.unk6 = 0;
-    /* Keep the helper store before the animation load. */
-    *(Obj **)((u8 *)obj + 0x90) = func_800307AC(5, event, &obj->x);
-    *(u16 *)((u8 *)obj + 0xAC) = 2;
-    obj->unk24 = D_80134AEC;
-    func_800229FC(obj);
-}
-
 /* Run contact event 2 or 3 and move the actor left during the second sequence. */
 void func_8012C448(Obj *obj) {
     switch (obj->unk6) {
@@ -470,13 +674,28 @@ void func_8012C448(Obj *obj) {
         break;
     case 1:
         if (obj->unk68) {
-            startFixedContact(obj, 2);
+            obj->unk6++;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            /* Keep the helper store before the animation load. */
+            *(Obj **)((u8 *)obj + 0x90) = func_800307AC(5, 2, &obj->x);
+            *(u16 *)((u8 *)obj + 0xAC) = 2;
+            obj->unk24 = D_80134AEC;
+            func_800229FC(obj);
         }
         break;
     case 2:
         func_80022A50(obj);
         if (obj->unk90->unk4 == 2) {
-            finishContact(obj);
+            obj->unk90->unk4 = 3;
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_800A5398.unk4 = 1;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
             *(u16 *)((u8 *)obj + 0xAC) = 0;
             obj->unk24 = D_80134AE4;
             obj->unk6 = 0;
@@ -484,7 +703,17 @@ void func_8012C448(Obj *obj) {
         break;
     case 3:
         if (obj->unk68) {
-            startFixedContact(obj, 3);
+            obj->unk6++;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            /* Keep the helper store before the animation load. */
+            *(Obj **)((u8 *)obj + 0x90) = func_800307AC(5, 3, &obj->x);
+            *(u16 *)((u8 *)obj + 0xAC) = 2;
+            obj->unk24 = D_80134AEC;
+            func_800229FC(obj);
         }
         break;
     case 4:
@@ -623,26 +852,6 @@ void func_8012C75C(Obj *obj) {
     }
 }
 
-static inline void set_spawn_position(Obj *child, SpawnRecord *entry) {
-    child->unk2E = entry->facing;
-    child->unk3 = entry->subtype;
-    child->unkC = entry->unk1A;
-    child->x.h.i = entry->x;
-    child->y.h.i = entry->y;
-    child->z.h.i = entry->z;
-}
-
-/* Copy the extended record fields. */
-static inline void set_spawn_parameters(Obj *child, SpawnRecord *entry) {
-    child->unkB4 = entry->variant;
-    child->unkB8 = entry->unk10;
-    child->unkBA = entry->unk0E;
-    child->unk74 = entry->unk06;
-    child->unk76 = entry->unk08;
-    child->unk78 = entry->unk0A;
-    child->unk7A = entry->unk0C;
-}
-
 extern SpawnRecord *D_80130668;
 
 /* Spawn the list and close selected children based on progress flags. */
@@ -670,7 +879,12 @@ void func_8012CA38(Obj *parent) {
                 obj->unk2 = 0x1A;
                 obj->unk0 = one;
                 obj->unkA = 0x10;
-                set_spawn_position(obj, entry);
+                obj->unk2E = entry->facing;
+                obj->unk3 = entry->subtype;
+                obj->unkC = entry->unk1A;
+                obj->x.h.i = entry->x;
+                obj->y.h.i = entry->y;
+                obj->z.h.i = entry->z;
             }
         } else {
             obj = func_80018354();
@@ -678,8 +892,19 @@ void func_8012CA38(Obj *parent) {
                 obj->unk0 = 3;
                 obj->unk2 = 0x32;
                 obj->unkA = 0;
-                set_spawn_position(obj, entry);
-                set_spawn_parameters(obj, entry);
+                obj->unk2E = entry->facing;
+                obj->unk3 = entry->subtype;
+                obj->unkC = entry->unk1A;
+                obj->x.h.i = entry->x;
+                obj->y.h.i = entry->y;
+                obj->z.h.i = entry->z;
+                obj->unkB4 = entry->variant;
+                obj->unkB8 = entry->unk10;
+                obj->unkBA = entry->unk0E;
+                obj->unk74 = entry->unk06;
+                obj->unk76 = entry->unk08;
+                obj->unk78 = entry->unk0A;
+                obj->unk7A = entry->unk0C;
                 obj->unk90 = parent;
             }
             /* The original checks the new slot even if allocation failed. */
@@ -724,33 +949,6 @@ void func_8012CC78(Obj *obj) {
 
 extern SpawnRecord *D_801306A4;
 
-/* Create one object from the pool selected by bit 7. */
-static inline void spawn_entry(Obj *obj, SpawnRecord *entry) {
-    Obj *child;
-
-    if (entry->flags & 0x80) {
-        child = func_80018474();
-        if (!child) {
-            return;
-        }
-        child->unk0 = 1;
-        child->unk2 = 0x1A;
-        child->unkA = 0x10;
-        set_spawn_position(child, entry);
-    } else {
-        child = func_80018354();
-        if (!child) {
-            return;
-        }
-        child->unk0 = 3;
-        child->unk2 = 0x32;
-        child->unkA = 0;
-        set_spawn_position(child, entry);
-        set_spawn_parameters(child, entry);
-        child->unk90 = obj;
-    }
-}
-
 /* Spawn the list only when the progress byte equals one. */
 void func_8012CD10(Obj *obj) {
     SpawnRecord *list;
@@ -768,7 +966,47 @@ void func_8012CD10(Obj *obj) {
         if (entry->flags == 0xFF) {
             break;
         }
-        spawn_entry(obj, entry);
+        {
+            Obj *child;
+
+            if (entry->flags & 0x80) {
+                child = func_80018474();
+                if (!child) {
+                    continue;
+                }
+                child->unk0 = 1;
+                child->unk2 = 0x1A;
+                child->unkA = 0x10;
+                child->unk2E = entry->facing;
+                child->unk3 = entry->subtype;
+                child->unkC = entry->unk1A;
+                child->x.h.i = entry->x;
+                child->y.h.i = entry->y;
+                child->z.h.i = entry->z;
+            } else {
+                child = func_80018354();
+                if (!child) {
+                    continue;
+                }
+                child->unk0 = 3;
+                child->unk2 = 0x32;
+                child->unkA = 0;
+                child->unk2E = entry->facing;
+                child->unk3 = entry->subtype;
+                child->unkC = entry->unk1A;
+                child->x.h.i = entry->x;
+                child->y.h.i = entry->y;
+                child->z.h.i = entry->z;
+                child->unkB4 = entry->variant;
+                child->unkB8 = entry->unk10;
+                child->unkBA = entry->unk0E;
+                child->unk74 = entry->unk06;
+                child->unk76 = entry->unk08;
+                child->unk78 = entry->unk0A;
+                child->unk7A = entry->unk0C;
+                child->unk90 = obj;
+            }
+        }
     }
 }
 
@@ -827,7 +1065,12 @@ void func_8012CFA4(Obj *parent) {
                 obj->unk0 = 1;
                 obj->unk2 = 0x1A;
                 obj->unkA = 0x10;
-                set_spawn_position(obj, entry);
+                obj->unk2E = entry->facing;
+                obj->unk3 = entry->subtype;
+                obj->unkC = entry->unk1A;
+                obj->x.h.i = entry->x;
+                obj->y.h.i = entry->y;
+                obj->z.h.i = entry->z;
             }
         } else {
             obj = func_80018354();
@@ -835,8 +1078,19 @@ void func_8012CFA4(Obj *parent) {
                 obj->unk0 = 1;
                 obj->unk2 = 0x32;
                 obj->unkA = 0;
-                set_spawn_position(obj, entry);
-                set_spawn_parameters(obj, entry);
+                obj->unk2E = entry->facing;
+                obj->unk3 = entry->subtype;
+                obj->unkC = entry->unk1A;
+                obj->x.h.i = entry->x;
+                obj->y.h.i = entry->y;
+                obj->z.h.i = entry->z;
+                obj->unkB4 = entry->variant;
+                obj->unkB8 = entry->unk10;
+                obj->unkBA = entry->unk0E;
+                obj->unk74 = entry->unk06;
+                obj->unk76 = entry->unk08;
+                obj->unk78 = entry->unk0A;
+                obj->unk7A = entry->unk0C;
                 obj->unk68 = 0;
                 obj->unk90 = parent;
             }
@@ -879,8 +1133,8 @@ void func_8012D25C(void) {
 extern u8 D_8009C143, D_8009C441, D_8009C13F;
 extern s16 D_800A53B8;
 
-/* Run a position-triggered event and update the player state while the countdown runs. */
-static inline void updatePositionEvent(Obj *obj, s32 event, u8 *progress) {
+/* Run the event for the first trigger. */
+void func_8012D26C(Obj *obj) {
     s16 *timer;
     s16 remaining;
 
@@ -892,7 +1146,7 @@ static inline void updatePositionEvent(Obj *obj, s32 event, u8 *progress) {
         D_8009BCA7 = 1;
         D_8009BCAA = 1;
         D_8009BCA0.unk6 = 1;
-        func_8001E220(event, 0, 0);
+        func_8001E220(0x37, 0, 0);
         obj->unk8 = 200;
         obj->unk6++;
         break;
@@ -911,14 +1165,14 @@ static inline void updatePositionEvent(Obj *obj, s32 event, u8 *progress) {
         break;
     case 3:
         D_8009BCA0.unk6 = 1;
-        if (*progress == 0xFF) {
+        if (D_8009C143 == 0xFF) {
             D_800A539C = 1;
             D_800A539D = 32;
             D_800A539E = 0;
             D_800A53B8 = 1;
             obj->unk6 = 5;
         } else {
-            func_8001E31C(event, 0);
+            func_8001E31C(0x37, 0);
             obj->unk8 = 250;
             obj->unk6++;
         }
@@ -959,18 +1213,88 @@ static inline void updatePositionEvent(Obj *obj, s32 event, u8 *progress) {
     }
 }
 
-/* Run the event for the first trigger. */
-void func_8012D26C(Obj *obj) {
-    updatePositionEvent(obj, 0x37, &D_8009C143);
-}
-
 /* Run the event for the second trigger. */
 void func_8012D4B4(Obj *obj) {
-    updatePositionEvent(obj, 0x33, &D_8009C13F);
+    s16 *timer;
+    s16 remaining;
+
+    switch (obj->unk6) {
+    case 0:
+        D_800A539C = 5;
+        D_800A539D = 100;
+        D_800A539E = 0;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        D_8009BCA0.unk6 = 1;
+        func_8001E220(0x33, 0, 0);
+        obj->unk8 = 200;
+        obj->unk6++;
+        break;
+    case 1:
+        if (--obj->unk8 <= 0) {
+            obj->unk6 = 15;
+        }
+        break;
+    case 2:
+        D_800A539C = 5;
+        D_800A539D = 7;
+        D_800A539E = 0;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        obj->unk6++;
+        break;
+    case 3:
+        D_8009BCA0.unk6 = 1;
+        if (D_8009C13F == 0xFF) {
+            D_800A539C = 1;
+            D_800A539D = 32;
+            D_800A539E = 0;
+            D_800A53B8 = 1;
+            obj->unk6 = 5;
+        } else {
+            func_8001E31C(0x33, 0);
+            obj->unk8 = 250;
+            obj->unk6++;
+        }
+        break;
+    case 4:
+        if (--obj->unk8 <= 0) {
+            D_800A539C = 1;
+            D_800A539D = 32;
+            D_800A539E = 0;
+            D_800A53B8 = 1;
+            obj->unk6++;
+        }
+        break;
+    case 5:
+        /* Keep the timer address live across the flag updates. */
+        do {
+            timer = &D_800A53B8;
+        } while (0);
+        remaining = *timer;
+        D_8009C291 = 1;
+        D_8009BCA7 = 0;
+        D_8009BCAA = 0;
+        D_8009BCA0.unk6 = 0;
+        *timer = remaining - 1;
+        ((volatile Obj *)obj)->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    case 15:
+        D_800A539C = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        D_8009BCA7 = 0;
+        D_8009BCAA = 0;
+        D_8009BCA0.unk6 = 0;
+        ((volatile Obj *)obj)->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
 }
 
 /* Select an event substate from the player position and progress flags. */
-inline void func_8012D6FC(Obj *obj) {
+void func_8012D6FC(Obj *obj) {
     if (D_800A543A != 1) {
         return;
     }
@@ -998,7 +1322,27 @@ inline void func_8012D6FC(Obj *obj) {
 void func_8012D804(Obj *obj) {
     switch (obj->unk5) {
     case 0:
-        func_8012D6FC(obj);
+        if (D_800A543A != 1) {
+            break;
+        }
+        if ((u32)((u16)D_800A53D8[1] - 880) < 40 && D_800A53AE == -470) {
+            if (D_8009C143 == 0) {
+                obj->unk5 = 1;
+                obj->unk6 = 0;
+            } else if (D_8009C441 != 0) {
+                obj->unk5 = 1;
+                obj->unk6 = 2;
+            }
+        }
+        if ((u32)((u16)D_800A53D8[1] - 968) < 40 && D_800A53AE == -740) {
+            if (D_8009C13F == 0) {
+                obj->unk5 = 2;
+                obj->unk6 = 0;
+            } else if (D_8009C442 != 0) {
+                obj->unk5 = 2;
+                obj->unk6 = 2;
+            }
+        }
         break;
     case 1:
         func_8012D26C(obj);
@@ -1196,7 +1540,7 @@ typedef struct {
 extern SpawnData D_80130704[];
 
 /* Spawn at the configured position or start at the player with a target position. */
-inline void func_8012DE28(s16 index, s16 fixed) {
+void func_8012DE28(s16 index, s16 fixed) {
     SpawnData *data = &D_80130704[index];
     Obj *obj = func_80018354();
 
@@ -1245,7 +1589,22 @@ void func_8012DF50(Obj *parent) {
     }
     for (i = 0; i < 5; i++) {
         if (D_8009C28C[i]) {
-            func_8012DE28(i, 1);
+            SpawnData *data = &D_80130704[i];
+            Obj *child = func_80018354();
+
+            if (child != NULL) {
+                child->unk0 = 4;
+                child->unk2 = 0x32;
+                child->unk2E = data->flags;
+                child->unk3 = data->subtype;
+                child->unkC = data->variant;
+                child->unk6B = data->priority;
+                child->unk40->h.i = data->x;
+                child->y.h.i = data->y;
+                child->z.h.i = data->z;
+                child->unk82 = 0;
+                child->unk80 = 0;
+            }
         }
     }
 }
@@ -1265,7 +1624,24 @@ void func_8012E0C4(Obj *obj) {
                 break;
             }
             if ((item & 255) >= 0x2E) {
-                func_8012DE28(index, 0);
+                SpawnData *data = &D_80130704[index];
+                Obj *child = func_80018354();
+
+                if (child != NULL) {
+                    child->unk0 = 4;
+                    child->unk2 = 0x32;
+                    child->unk2E = data->flags;
+                    child->unk3 = data->subtype;
+                    child->unkC = data->variant;
+                    child->unk6B = data->priority;
+                    child->unk7C = data->x;
+                    child->unk7E = data->y;
+                    child->unk40->h.i = D_800A5398.unk40->h.i;
+                    child->y.h.i = D_800A5398.y.h.i;
+                    child->z.h.i = data->z;
+                    child->unk82 = 3;
+                    child->unk80 = 3;
+                }
                 D_8009C28C[index] = 1;
                 func_80029944(index + 0x2E, 1);
                 D_800A5398.unk4 = 5;
@@ -1308,7 +1684,7 @@ void func_8012E0C4(Obj *obj) {
 }
 
 /* Enter substate 2 when all five progress flags are set. */
-inline void func_8012E344(Obj *obj) {
+void func_8012E344(Obj *obj) {
     s16 i;
 
     if (obj->unk6 != 0) {
@@ -1371,13 +1747,30 @@ void func_8012E3BC(Obj *obj) {
 }
 
 /* Dispatch the current substate and check progress in substate 1. */
-inline void func_8012E524(Obj *obj) {
+void func_8012E524(Obj *obj) {
     switch (obj->unk5) {
     case 0:
         func_8012E0C4(obj);
         break;
     case 1:
-        func_8012E344(obj);
+        {
+            s16 i;
+
+            if (obj->unk6 != 0) {
+                return;
+            }
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            if (D_8009C144 == 0xFF) {
+                return;
+            }
+            for (i = 0; i < 5; i++) {
+                if (!D_8009C28C[i]) {
+                    return;
+                }
+            }
+            obj->unk5 = 2;
+        }
         break;
     case 2:
         func_8012E3BC(obj);
@@ -1404,7 +1797,34 @@ void func_8012E60C(Obj *obj) {
         obj->unk4++;
         break;
     case 1:
-        func_8012E524(obj);
+        switch (obj->unk5) {
+        case 0:
+            func_8012E0C4(obj);
+            break;
+        case 1:
+            {
+                s16 i;
+
+                if (obj->unk6 != 0) {
+                    return;
+                }
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+                if (D_8009C144 == 0xFF) {
+                    return;
+                }
+                for (i = 0; i < 5; i++) {
+                    if (!D_8009C28C[i]) {
+                        return;
+                    }
+                }
+                obj->unk5 = 2;
+            }
+            break;
+        case 2:
+            func_8012E3BC(obj);
+            break;
+        }
         break;
     case 2:
         obj->unk4 = 3;
@@ -1472,7 +1892,7 @@ void func_8012E7B8(Obj *obj) {
 }
 
 /* Run the object update while substate 5 is zero. */
-inline void func_8012E910(Obj *obj) {
+void func_8012E910(Obj *obj) {
     if (obj->unk5 == 0) {
         func_8012E7B8(obj);
     }
@@ -1496,7 +1916,9 @@ void func_8012E94C(Obj *obj) {
         }
         break;
     case 1:
-        func_8012E910(obj);
+        if (obj->unk5 == 0) {
+            func_8012E7B8(obj);
+        }
         break;
     case 2:
         obj->unk4 = 3;
