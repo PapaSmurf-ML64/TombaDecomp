@@ -15,8 +15,29 @@ void func_800E7B8C(void) {
     restore_menu_settings();
 }
 
-/* NONMATCHING: 3/1070 words differ in the operand order of preset table address additions. */
-INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800E7CB0);
+extern u8 D_800F596C[], D_800F596D[], D_800FFC80[];
+extern u8 D_800F5A8C[][5];
+
+/* Supply this overlay's item tables and preset functions. */
+#define MENU_SORT_ORDER D_800F5A8C
+#define MENU_CATEGORIES D_800F596C
+#define MENU_ITEM_IDS D_800F596D
+#define MENU_LIST D_800FFC80
+#define MENU_APPLY_PRESET func_800E7A74
+#define MENU_RESTORE_SETTINGS func_800E7B8C
+#include "agentM2_dspsub_menu.h"
+
+/* Apply the selected item's effect and return the menu transition. */
+s32 func_800E7CB0(s32 item) {
+#include "agentM2_dspsub_items.h"
+}
+
+#undef MENU_SORT_ORDER
+#undef MENU_CATEGORIES
+#undef MENU_ITEM_IDS
+#undef MENU_LIST
+#undef MENU_APPLY_PRESET
+#undef MENU_RESTORE_SETTINGS
 
 typedef struct {
     s16 x, y, page, clut;
@@ -367,7 +388,7 @@ void func_800E9858(D3Ctx *ctx) {
 }
 
 extern D3Position D_800FE27C[];
-extern u8 D_800FFC80[], D_800FF530[], D_800FF954[];
+extern u8 D_800FF530[], D_800FF954[];
 void func_800EA9B8(s32 item, s32 selected, s32 marked, s32 row);
 
 /* Draw the current page of item icons and mark active items. */
@@ -1187,11 +1208,331 @@ s32 func_800EB964(D3Ctx *c, s32 count) {
     return 1;
 }
 
-/* NONMATCHING: 1/822 words differ in the branch over the sort counter reset. */
-INCLUDE_ASM("asm/overlays/dspsub3/nonmatchings/dspsub3", func_800EBAD4);
+typedef union {
+    Obj obj;
+    struct {
+        u8 pad[0x94];
+        s16 *commands;
+        u8 pad98[0xB4 - 0x98];
+        u16 delay, unkB6, unkB8;
+        s16 dx, dy;
+        u16 x, y, width, height, unkC6, color, list, unkCC, cursorX, cursorY;
+    } text;
+} D3Text;
+
+extern u8 D_800FFD8C; /* obj.unk4 */
+void func_800EC96C(D3Text *o, s32 bank);
 
 /* Separate symbols preserve independent stores into the menu text object. */
 extern u8 D_800FFD88; /* obj.unk0 */
+extern u8 (*D_800F5944[])[2];
+extern s16 D_800FFBE4[], D_800FFBF4[], D_800FFC0C[];
+extern s32 D_800FFE5C;
+extern u8 D_800FFE60, D_800FFE64;
+void *func_800EC7AC(s32 group, s32 message, s32 bank);
+
+/* Navigate the item menu, use an item or display its description. */
+s32 func_800EBAD4(D3Ctx *ctx) {
+    s32 pages, i, count, active, message;
+    s32 pageCount;
+    s16 selection;
+    u16 *length;
+    D3ItemTest *start, *test;
+    u16 mask;
+    s16 *list;
+    u8 *destination;
+    Obj *obj;
+
+    switch (ctx->pad0[1]) {
+    case 0:
+        ctx->unk16 = 0;
+        ctx->pad14 = 0;
+        copyMenuItems();
+        ctx->pad0[1]++;
+        /* fall through */
+    case 1:
+        if (func_800EB6A8(ctx)) {
+            return 0;
+        }
+        pages = (D_8009BCA0.unk96C + 7) / 8;
+        if (D_1F8001FC & 0x400) {
+            if (ctx->pad14 > 0) {
+                ctx->pad14--;
+                func_8001FFE8(8);
+            }
+        } else if (D_1F8001FC & 0x800) {
+            if (ctx->pad14 < pages - 1) {
+                ctx->pad14++;
+                func_8001FFE8(8);
+            }
+        } else if (D_1F8001FC & 0x2000) {
+            func_80020058(27, 28);
+            return 1;
+        } else if (D_1F8001FC & 0x5008) {
+            switch (ctx->unk16) {
+            case 0:
+                if (D_8009C60C) {
+                    ctx->unk1E = ctx->pad14 * 8;
+                    ctx->pad0[1]++;
+                }
+                break;
+            case 1:
+                if (D_8009C60C) {
+                    ctx->unk1E = ctx->pad14 * 8;
+                    ctx->pad0[1] = 4;
+                }
+                break;
+            case 2:
+                cycleItemOrder();
+                break;
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+                func_80020058(10, 10);
+                return 1;
+            }
+            func_80020058(10, 10);
+        }
+        break;
+    case 2: {
+        if (func_800EB7DC(ctx)) {
+            return 0;
+        }
+        pages = (D_8009BCA0.unk96C + 7) / 8;
+        if (D_1F8001FC & 0x400) {
+            if (ctx->pad14 > 0) {
+                ctx->pad14--;
+                ctx->unk1E -= 8;
+                func_8001FFE8(8);
+            }
+        } else if (D_1F8001FC & 0x800) {
+            if (ctx->pad14 < pages - 1) {
+                ctx->pad14++;
+                selection = ctx->unk1E + 8;
+                /* The scalar store keeps the count reload after the move. */
+                *(s16 *)((u8 *)ctx + 0x1E) = selection;
+                pageCount = D_8009BCA0.unk96C;
+                if (selection >= pageCount) {
+                    ctx->unk1E = pageCount - 1;
+                }
+                func_8001FFE8(8);
+            }
+        } else if (D_1F8001FC & 0x2000) {
+            ctx->unk1E = -1;
+            func_80020058(27, 28);
+            ctx->pad0[1] = 1;
+        } else if (D_1F8001FC & 0x5008) {
+            if (ctx->unk16 == 0) {
+                D_800FFE5C = D_800FFC80[ctx->unk1E];
+                test = start = D_800F5800[D_800F49F0[D_800FFE5C]];
+                for (;;) {
+                    active = D_800F58B8[test->test](test->value, test->arg1, test->arg2);
+                    if (test->next == -1) {
+                        break;
+                    }
+                    if (active) {
+                        test = start + test->next;
+                    } else {
+                        test++;
+                    }
+                }
+                if (active) {
+                    if (D_800FFE5C == 7 || D_800FFE5C == 14) {
+                        D_800FFC10 = 0;
+                        count = 0;
+                        for (i = 0; i < 9; i++) {
+                            if (D_8009C62C[i]) {
+                                D_800FFC20[count++] = i;
+                            }
+                        }
+                        D_800FFC14 = count;
+                        D_800FFC18 = -1;
+                        func_80020058(10, 10);
+                        ctx->pad0[2] = 0;
+                        ctx->pad0[1]++;
+                    } else {
+                        switch (func_800E7CB0(D_800FFE5C)) {
+                        case 1:
+                            func_80031124(D_800FFE5C, 1);
+                            return 1;
+                        case 3:
+                            func_80031124(30, 2);
+                            return 1;
+                        case 4:
+                            func_80031124(31, 2);
+                            return 1;
+                        case 5:
+                            func_80031124(32, 2);
+                            return 1;
+                        case 2:
+                            return 1;
+                        }
+                    }
+                } else {
+                    s32 item = D_800FFE5C;
+                    for (list = D_800FFBE4; *list != -1; list++) {
+                        if (item == *list) {
+                            message = 0;
+                            goto showMessage;
+                        }
+                    }
+                    for (list = D_800FFBF4; *list != -1; list++) {
+                        if (item == *list) {
+                            message = 1;
+                            goto showMessage;
+                        }
+                    }
+                    for (list = D_800FFC0C; *list != -1; list++) {
+                        if (item == *list) {
+                            message = 2;
+                            if (D_8009C44E < 5) {
+                                message = 3;
+                            }
+                            goto showMessage;
+                        }
+                    }
+                    message = 2;
+showMessage:
+                    func_800EC7AC(0, message, 2);
+                    D_800FFD8C = 0;
+                    func_80020058(10, 10);
+                    ctx->pad0[1] = 6;
+                }
+            }
+        }
+        break;
+    }
+    case 3:
+        switch (ctx->pad0[2]) {
+        case 0:
+            D_800FFC18 = -1;
+            ctx->pad0[2]++;
+            /* fall through */
+        case 1:
+            if (D_1F8001FC & 0x10) {
+                if (D_800FFC10 > 0) {
+                    D_800FFC10--;
+                    func_8001FFE8(8);
+                }
+            } else if (D_1F8001FC & 0x40) {
+                if (D_800FFC10 < D_800FFC14 - 1) {
+                    D_800FFC10++;
+                    func_8001FFE8(8);
+                }
+            } else if (D_1F8001FC & 0x2000) {
+                D_800FFC10 = -1;
+                func_80020058(27, 28);
+                ctx->pad0[1]--;
+            } else if (D_1F8001FC & 0x5008) {
+                count = 0;
+                mask = D_8009C62C[D_800FFC20[D_800FFC10]];
+                for (i = 0; i < 9; i++, mask >>= 1) {
+                    if (mask & 1) {
+                        D_800FFC40[count++] = i;
+                    }
+                }
+                D_800FFC1C = count;
+                D_800FFC18 = 0;
+                func_80020058(10, 10);
+                ctx->pad0[2]++;
+            }
+            break;
+        case 2:
+            if (D_1F8001FC & 0x10) {
+                if (D_800FFC18 > 0) {
+                    D_800FFC18--;
+                    func_8001FFE8(8);
+                }
+            } else if (D_1F8001FC & 0x40) {
+                if (D_800FFC18 < D_800FFC1C - 1) {
+                    D_800FFC18++;
+                    func_8001FFE8(8);
+                }
+            } else if (D_1F8001FC & 0x2000) {
+                D_800FFC18 = -1;
+                func_80020058(27, 28);
+                ctx->pad0[2]--;
+            } else if (D_1F8001FC & 0x5008) {
+                /* Preserve the column in a0 and the row in v0 during lookup. */
+                register s32 column __asm__("$4") = D_800FFC20[D_800FFC10];
+                register s32 row __asm__("$2") = D_800FFC40[D_800FFC18];
+                destination = D_800F5944[column][row];
+                D_800FFE60 = destination[0];
+                D_800FFE64 = destination[1];
+                setDestination(D_800FFE60, D_800FFE64);
+                D_8009BCA8 = 1;
+                D_8009BCA9 = D_800FFE5C;
+                if (D_800FFE5C == 14) {
+                    obj = func_80018354();
+                    if (obj) {
+                        obj->unk0 = 1;
+                        obj->unk2 = 84;
+                        obj->unk3 = 1;
+                    }
+                    func_80031124(14, 1);
+                } else {
+                    func_80031124(7, 1);
+                }
+                D_800FFC10 = -1;
+                func_80020058(10, 10);
+                return 1;
+            }
+            break;
+        }
+        break;
+    case 4:
+        length = &D_8009BCA0.unk96C;
+        if (func_800EB964(ctx, *length)) {
+            return 0;
+        }
+        pages = (D_8009BCA0.unk96C + 7) / 8;
+        if (D_1F8001FC & 0x400) {
+            if (ctx->pad14 > 0) {
+                func_8001FFE8(8);
+                ctx->pad14--;
+                ctx->unk1E -= 8;
+            }
+        } else if (D_1F8001FC & 0x800) {
+            if (ctx->pad14 < pages - 1) {
+                func_8001FFE8(8);
+                ctx->pad14++;
+                selection = ctx->unk1E + 8;
+                /* The scalar store keeps the count reload after the move. */
+                *(s16 *)((u8 *)ctx + 0x1E) = selection;
+                pageCount = D_8009BCA0.unk96C;
+                if (selection >= pageCount) {
+                    ctx->unk1E = pageCount - 1;
+                }
+            }
+        } else if (D_1F8001FC & 0x2000) {
+            ctx->unk1E = -1;
+            func_80020058(27, 28);
+            ctx->pad0[1] = 1;
+        } else if (D_1F8001FC & 0x5008) {
+            func_800EC7AC(1, D_800FFC80[ctx->unk1E], 2);
+            D_800FFD8C = 0;
+            func_80020058(10, 10);
+            ctx->pad0[1]++;
+        }
+        break;
+    case 5:
+        func_800EC96C((D3Text *)&D_800FFD88, 2);
+        if (D_800FFD8C == 2) {
+            ctx->pad0[1] = 4;
+        }
+        break;
+    case 6:
+        func_800EC96C((D3Text *)&D_800FFD88, 2);
+        if (D_800FFD8C == 2) {
+            ctx->pad0[1] = 2;
+        }
+        break;
+    }
+    return 0;
+}
+
+/* Separate symbols preserve independent stores into the menu text object. */
 extern u8 D_800FFD8A; /* obj.unk2 */
 extern u8 D_800FFD92; /* obj.unkA */
 extern u8 D_800FFD94; /* obj.unkC */
@@ -1278,18 +1619,6 @@ void *func_800EC7AC(s32 group, s32 message, s32 bank) {
     /* The loop test is false when all four lists are in use. */
     return (void *)available;
 }
-
-typedef union {
-    Obj obj;
-    struct {
-        u8 pad[0x94];
-        s16 *commands;
-        u8 pad98[0xB4 - 0x98];
-        u16 delay, unkB6, unkB8;
-        s16 dx, dy;
-        u16 x, y, width, height, unkC6, color, list, unkCC, cursorX, cursorY;
-    } text;
-} D3Text;
 
 /* Process timed menu text commands and draw the active list. */
 void func_800EC96C(D3Text *o, s32 bank) {
@@ -1442,7 +1771,6 @@ draw:
 }
 
 extern s32 D_800FFD80, D_800FFD84;
-s32 func_800EBAD4(D3Ctx *ctx);
 
 /* Initialize menu graphics, handle held directions and update the menu.
    Other states pass the incoming result through unchanged. */

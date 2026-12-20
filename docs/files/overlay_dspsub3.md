@@ -16,6 +16,7 @@ context `D3Ctx`: unk12 column, unk16 row, unk48[] table pointers).
 | func_800EB6A8 | matched | Handle directional input for the current cursor row. Proposed name: `dspsub3_CursorInput`. |
 | func_800E7A74 | matched | Apply the pending player preset, using entry 4 as a fallback. |
 | func_800E7B8C | matched | Restore saved menu settings and refresh the player preset. |
+| func_800E7CB0 | matched | Apply item effects and return a menu transition. |
 | func_800EB7DC | matched | Move through eight-entry pages using the global count. |
 | func_800EB964 | matched | Move through eight-entry pages using the supplied count. |
 | func_800E8D68 | matched | Draw enabled menu entries in two columns. Proposed name: `dspsub3_DrawMenuEntries`. |
@@ -28,12 +29,22 @@ context `D3Ctx`: unk12 column, unk16 row, unk48[] table pointers).
 | func_800E9600 | matched | Draw eight-entry pages and mark the selected row with a translucent tile. |
 | func_800E9F00 | matched | Draw names and optional two-digit counts. |
 | func_800EA740 | matched | Build textured quads for the current frame. |
+| func_800EBAD4 | matched | Navigate inventory pages, cycle sort order, check item use, select destinations and show messages. |
 | func_800EC7AC | matched | Reserve a text list and find the initial command. |
 | func_800EC96C | matched | Process timed menu text commands and draw the active list. |
 | func_800ECED8 | matched | Initialize the menu, apply directional repeat and update its state. |
 | func_800ED0B8 | matched | Draw page numbers, arrows and background frames. |
-| func_800E7CB0 | asm | Apply item effects and return a menu transition. In cases 98–100 the compiler reverses the addition operands when indexing the second preset column. |
-| func_800EBAD4 | asm | Handle inventory pages, item use, destinations and messages. When the sort order advances without wrapping, the original skips a redundant counter reset. |
+
+## Inventory
+
+`func_800E7CB0` shares the item effects in `agentM2_dspsub_items.h`
+with `dspsub`. The two overlays call their own preset functions and
+use their own sort tables through `agentM2_dspsub_menu.h`.
+
+`func_800EBAD4` accepts the additional 0x1000 button bit for
+confirmation. Rows 4 through 7 leave the mode unchanged here.
+The list and description states play the page sound at different
+points in the cursor update.
 
 ## Menu display
 

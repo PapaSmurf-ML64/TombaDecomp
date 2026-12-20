@@ -1,0 +1,464 @@
+/* Shared body of func_800E7D58 and func_800E7CB0. An inline wrapper
+ * changes the branches on the early returns under GCC 2.7.2. */
+    Obj *obj;
+    u8 *model;
+    s32 offset;
+    /* Reload the model pointer twice. Keep its address in v1 and use
+     * a1 for the count or the health pointer in the healing cases. */
+    register u8 *volatile *modelPtr __asm__("$3");
+    register s32 count __asm__("$5");
+    u8 *base;
+    register s16 *health __asm__("$5");
+
+    /* The first three cases retain the common item-use test. */
+    switch (item) {
+    case 10: {
+        u8 *flag = &D_8009C25F;
+        if (*flag) {
+            *flag = 0;
+        } else {
+            *flag = 1;
+        }
+        func_8001FFE8(25);
+        if (item != 148) {
+            startItemUse();
+        }
+        D_8009BCA8 = 1;
+        D_8009BCA9 = item;
+        return 2;
+    }
+    case 12: {
+        u8 *flag = &D_8009C360;
+        if (*flag) {
+            *flag = 0;
+        } else {
+            *flag = 1;
+        }
+        func_8001FFE8(25);
+        if (item != 148) {
+            startItemUse();
+        }
+        D_8009BCA8 = 1;
+        D_8009BCA9 = item;
+        return 2;
+    }
+    case 20: {
+        u8 *flag;
+        func_8001FFE8(25);
+        if (item != 148) {
+            startItemUse();
+        }
+        flag = &D_8009C260;
+        D_8009BCA8 = 1;
+        D_8009BCA9 = item;
+        if (*flag) {
+            *flag = 0;
+            D_800A5461 = 0;
+            return 3;
+        }
+        *flag = 1;
+        D_800A5461 = 1;
+        return 1;
+    }
+    case 130: {
+        u8 *flag = &D_8009C619;
+        switch (*flag) {
+        case 0:
+            *flag = 1;
+            break;
+        case 1:
+            *flag = 2;
+            break;
+        case 2:
+            *flag = 1;
+            break;
+        }
+        func_8001FFE8(25);
+        return 1;
+    }
+    case 146: {
+        u8 *flag = &D_8009C619;
+        switch (*flag) {
+        case 0:
+            *flag = 0;
+            break;
+        case 1:
+            *flag = 0;
+            break;
+        case 2:
+            *flag = 0;
+            break;
+        }
+        func_8001FFE8(25);
+        return 1;
+    }
+    case 24: {
+        choosePreset(2);
+        func_8001FFE8(25);
+        return 1;
+    }
+    case 28: {
+        choosePreset(3);
+        func_8001FFE8(25);
+        return 1;
+    }
+    case 29: {
+        u8 active;
+        /* Keep the reused 1 in a0 and the flag load after the clear. */
+        register s32 selected __asm__("$4");
+        MENU_APPLY_PRESET();
+        MENU_RESTORE_SETTINGS();
+        do {
+            D_8009C3F1[7] = 255;
+        } while (0);
+        active = D_8009C26E;
+        selected = 1;
+        D_8009C61B = selected;
+        if (active) {
+            D_800A5398.unk8 = D_8007D5BC[4][0];
+            D_800A545C = D_8007D5BC[4][1];
+            D_800A539B = selected;
+        } else {
+            D_800A545C = D_8007D5BE[1][0];
+            D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
+            D_800A5398.unk3 = 0;
+        }
+        func_8001FFE8(25);
+        return 1;
+    }
+    case 32: {
+        choosePreset(0);
+        func_8001FFE8(25);
+        return 1;
+    }
+    case 96: {
+        u8 *flag = &D_8009C36E;
+        if (!*flag) {
+            if (D_8009C3F1[7] == 255) {
+                D_8009BCA0.unk758 = D_8009C61B;
+            }
+            MENU_RESTORE_SETTINGS();
+            D_800A5398.unk8 = D_8007D5BC[4][0];
+            D_800A545C = D_8007D5BC[4][1];
+            D_800A539B = 2;
+            *flag = 1;
+            func_8001FFE8(25);
+            return 1;
+        }
+        MENU_APPLY_PRESET();
+        D_8009C3F1[7] = 255;
+        func_8001FFE8(25);
+        return 4;
+    }
+    case 132: {
+        u8 *flag = &D_8009C363;
+        if (!*flag) {
+            if (D_8009C3F1[7] == 255) {
+                D_8009BCA0.unk758 = D_8009C61B;
+            }
+            D_8009C3F1[0] = D_8009BCA0.unk464[0];
+            D_8009C3F1[1] = D_8009BCA0.unk460[0];
+            D_8009C3F1[2] = D_8009BCA0.unk464[1];
+            D_8009C3F1[3] = D_8009C101;
+            D_8009C3F1[4] = D_8009BCA0.unk464[2];
+            D_8009C3F1[5] = D_8009C102;
+            D_8009C3F1[6] = D_8009BCEC;
+            MENU_APPLY_PRESET();
+            /* Single-pass blocks separate the stores and preset loads.
+             * Reuse v0 and v1 for the new pair after updating the flags. */
+            do {
+                D_8009C100[0] = 9;
+                D_8009C101 = 9;
+                D_8009C102 = 9;
+                D_8009C61B = 3;
+            } while (0);
+            {
+                register u32 flags __asm__("$2") = D_8009BCEC;
+                register s32 max __asm__("$3") = 60;
+                D_8009C104[0] = max;
+                D_8009C104[1] = max;
+                D_8009C104[2] = max;
+                do {
+                    max = D_8009BCF8;
+                    flags |= 0x40;
+                    max <<= 2;
+                    D_8009BCEC = flags;
+                } while (0);
+                do {
+                    max = *(u16 *)((u8 *)D_8007D5BC + max);
+                    flags = D_8007D5BC[3][1];
+                    D_800A545C = flags;
+                } while (0);
+                *flag = 1;
+                D_800A5398.unk8 = max;
+            }
+            func_8001FFE8(25);
+            return 1;
+        }
+        MENU_RESTORE_SETTINGS();
+        D_8009C3F1[7] = 255;
+        *flag = 0;
+        func_8001FFE8(25);
+        return 5;
+    }
+    case 98: {
+        u8 *active = &D_8009BCF8;
+        if (*active == 1) {
+            *active = 0;
+            setItemPreset(0);
+            D_800A5464 = 0;
+            D_800B07CC[0] = 0;
+            return 2;
+        }
+        *active = 1;
+        setItemPreset(1);
+        D_8009C104[3] = 60;
+        D_800B07D0[0] = 6;
+        {
+            u8 *flag = &D_800A5464;
+            *flag |= 1;
+        }
+        D_800B07CC[0] = 0;
+        D_800B07CC[1] = 0;
+        D_800B07CC[2] = 0;
+        startItemUse();
+        D_800A546B = item;
+        func_8001FFE8(25);
+        return 1;
+    }
+    case 99: {
+        /* Keep duration in v0 and the reused enable value in v1. */
+        register s32 enabled __asm__("$3");
+        register s32 duration __asm__("$2");
+        u8 *active = &D_8009BCF8;
+        if (*active == 2) {
+            *active = 0;
+            setItemPreset(0);
+            D_800A5464 = 0;
+            D_800B07CC[2] = 0;
+            return 2;
+        }
+        *active = 2;
+        setItemPreset(2);
+        duration = 60;
+        enabled = 1;
+        D_8009C104[3] = duration;
+        D_800B07D0[2] = 6;
+        D_800A5464 = enabled;
+        D_800B07CC[0] = 0;
+        D_800B07CC[1] = 0;
+        D_800B07CC[2] = 0;
+        D_800A539C = enabled;
+        D_800A539D = 48;
+        D_800A539E = 0;
+        D_800A546B = item;
+        func_8001FFE8(25);
+        return 1;
+    }
+    case 100: {
+        /* Keep duration in v0 and the reused enable value in v1. */
+        register s32 enabled __asm__("$3");
+        register s32 duration __asm__("$2");
+        u8 *active = &D_8009BCF8;
+        if (*active == 3) {
+            *active = 0;
+            setItemPreset(0);
+            D_800A5464 = 0;
+            D_800B07CC[1] = 0;
+            return 2;
+        }
+        *active = 3;
+        setItemPreset(3);
+        duration = 60;
+        enabled = 1;
+        D_8009C104[3] = duration;
+        D_800B07D0[1] = 6;
+        D_800A5464 = enabled;
+        D_800B07CC[0] = 0;
+        D_800B07CC[1] = 0;
+        D_800B07CC[2] = 0;
+        D_800A539C = enabled;
+        D_800A539D = 48;
+        D_800A539E = 0;
+        D_800A546B = item;
+        func_8001FFE8(25);
+        return 1;
+    }
+    case 27: {
+        D_8009C61A = 0;
+        func_8003B26C(0);
+        startItemUse();
+        func_8001FFE8(25);
+        return 1;
+    }
+    case 33: {
+        D_8009C61A = 8;
+        func_8003B26C(1);
+        startItemUse();
+        func_8001FFE8(25);
+        return 1;
+    }
+    case 34: {
+        D_8009C61A = 9;
+        func_8003B26C(2);
+        startItemUse();
+        func_8001FFE8(25);
+        return 1;
+    }
+    case 21: {
+        D_8009C61A = 5;
+        startItemUse();
+        func_8001FFE8(25);
+        return 1;
+    }
+    case 22: {
+        D_8009C61A = 6;
+        startItemUse();
+        func_8001FFE8(25);
+        return 1;
+    }
+    case 23: {
+        D_8009C61A = 7;
+        startItemUse();
+        func_8001FFE8(25);
+        return 1;
+    }
+    case 5: {
+        setDestination(0, 3);
+        D_8009BCA8 = 1;
+        D_8009BCA9 = item;
+        return 1;
+    }
+    case 124: {
+        setDestination(4, 15);
+        D_8009BCA8 = 1;
+        D_8009BCA9 = item;
+        return 1;
+    }
+    case 151: {
+        setDestination(10, 8);
+        D_8009BCA8 = 1;
+        D_8009BCA9 = item;
+        return 1;
+    }
+    case 152: {
+        setDestination(2, 4);
+        D_8009BCA8 = 1;
+        D_8009BCA9 = item;
+        return 1;
+    }
+    case 11: {
+        obj = func_80018474();
+        if (obj) {
+            modelPtr = &D_1F800334;
+            count = 1;
+            model = *modelPtr;
+            base = *modelPtr;
+            offset = *(s32 *)(model + 0x24);
+            obj->unk1C = 4;
+            obj->unk2 = 18;
+            obj->unk3 = 1;
+            obj->unkA4 = 0;
+            obj->unk6B = 0;
+            obj->unk0 = 2;
+            obj->unkC = 0;
+            obj->unk2E = 0;
+            obj->unkA = 17;
+            obj->unkF = 0;
+            *(u8 **)&obj->pad9F[1] = base + offset;
+            func_80029944(11, count);
+            D_8009C122 = 2;
+        }
+        return 1;
+    }
+    case 111: {
+        health = &D_800A5430;
+        *health += 4;
+        if (*health > D_8009BCD9) {
+            *health = D_8009BCD9;
+        }
+        D_800A5432 = *health;
+        D_8009BCD8 = *health;
+        func_80029944(item, 1);
+        return 1;
+    }
+    case 154: {
+        D_8009C27B = 0;
+        D_800A5430 = D_8009BCD9;
+        D_800A5432 = D_800A5430;
+        D_8009BCD8 = D_800A5430;
+        func_80029944(item, 1);
+        return 1;
+    }
+    case 30: {
+        if (D_8009BCC8 == 19) {
+            break;
+        }
+        /* fall through */
+    }
+    case 112: {
+        health = &D_800A5430;
+        *health += 8;
+        if (*health > D_8009BCD9) {
+            *health = D_8009BCD9;
+        }
+        D_800A5432 = *health;
+        D_8009BCD8 = *health;
+        func_80029944(item, 1);
+        return 1;
+    }
+    case 31: {
+        if (D_8009BCC8 == 19) {
+            break;
+        }
+        /* fall through */
+    }
+    case 113: {
+        D_800A5430 = D_8009BCD9;
+        D_800A5432 = D_800A5430;
+        D_8009BCD8 = D_800A5430;
+        func_80029944(item, 1);
+        return 1;
+    }
+    case 63: {
+        D_8009BCF4 = D_8009BCD4 + 100000;
+        func_8001E31C(15, 1);
+        func_80029944(63, 1);
+        D_8009C262 = 1;
+        return 1;
+    }
+    default: {
+        if (item == 3 && !D_8009BCC8) {
+            D_8009BCA7 = 1;
+        }
+        switch (item) {
+        case 156:
+            D_8009C26F = 1;
+            func_80029944(156, 1);
+            break;
+        case 157:
+            D_8009C270 = 1;
+            func_80029944(157, 1);
+            break;
+        case 158:
+            D_8009C271 = 1;
+            func_80029944(158, 1);
+            break;
+        case 60:
+            if (D_8009BCC8 == 17) {
+                func_80029944(60, 1);
+            }
+            break;
+        case 117:
+            func_80029944(117, 1);
+            break;
+        }
+        break;
+    }
+    }
+    if (item != 148) {
+        startItemUse();
+    }
+    D_8009BCA8 = 1;
+    D_8009BCA9 = item;
+    return 1;
