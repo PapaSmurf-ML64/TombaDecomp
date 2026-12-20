@@ -4953,7 +4953,83 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010F604);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010FAB0);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010FFFC);
+extern s16 D_80114860[][58], D_80114862[][58], D_80114864[][58], D_80114866[][58];
+extern u16 D_801148B6[][58], D_801148B8[][58], D_801148BA[][58], D_801148BC[][58];
+
+/* Slow the actor at one of four rates, then clamp speed to the movement group limit. */
+void func_8010FFFC(Obj *o) {
+    s32 unused[4]; /* Preserve the original 16-byte stack frame. */
+    /* Preserve the actor across the narrow base calculation and recompute the wide index for the flag branch. */
+    register Obj *actor asm("a3") = o;
+    register s32 group asm("a1") = actor->unkC1;
+    register s16 base asm("a0") = group << 2;
+    register s32 index asm("v1") = D_8009C61B + base;
+    register s32 raw asm("a2");
+    register s32 saved asm("t3");
+    register s32 offset asm("a1");
+    register s32 limit asm("a0");
+    register s32 high asm("t2");
+    register s32 middle asm("t0");
+    register s32 low asm("t1");
+    register s32 value asm("v0");
+    register s32 speed asm("a0");
+
+    if (D_8009BCF8 & 3) {
+        register s32 last asm("v0") = group << 2;
+        index = last | 3;
+    }
+    if (D_8009C26E)
+        index = 8;
+    if (D_8009C36E)
+        index = 8;
+    saved = index;
+    raw = (u16)actor->unkB2;
+    if ((u16)(raw + 80) <= 160) {
+        actor->unkB2 = 0;
+        goto clamp;
+    }
+    /* Form the row offset in words before reusing the temporary for each speed adjustment. */
+    value = index * (sizeof(D_80114860[0]) / sizeof(s32));
+    offset = value << 2;
+    value = (u32)raw << 16;
+    high = *(s16 *)((u8 *)D_80114864 + offset);
+    speed = value >> 16;
+    if (speed > high) {
+        value = raw - *(u16 *)((u8 *)D_801148B6 + offset);
+    } else if (speed > (middle = *(s16 *)((u8 *)D_80114862 + offset))) {
+        value = raw - *(u16 *)((u8 *)D_801148B8 + offset);
+    } else if (speed > (low = *(s16 *)((u8 *)D_80114860 + offset))) {
+        value = raw - *(u16 *)((u8 *)D_801148BA + offset);
+    } else if (speed > 0) {
+        value = raw - *(u16 *)((u8 *)D_801148BC + offset);
+    } else if (speed < (value = -high)) {
+        value = raw + *(u16 *)((u8 *)D_801148B6 + offset);
+    } else if (speed < (value = -middle)) {
+        value = raw + *(u16 *)((u8 *)D_801148B8 + offset);
+    } else if (speed < (value = -low)) {
+        value = raw + *(u16 *)((u8 *)D_801148BA + offset);
+    } else if (speed < 0) {
+        value = raw + *(u16 *)((u8 *)D_801148BC + offset);
+    } else {
+        goto clamp;
+    }
+    actor->unkB2 = value;
+
+clamp:
+    /* Rebuild the row offset after the speed write and keep each bound in a separate register. */
+    index = saved;
+    value = index * (sizeof(D_80114866[0]) / sizeof(s32));
+    offset = value << 2;
+    limit = index = *(s16 *)((u8 *)D_80114866 + offset);
+    index = -index;
+    if (actor->unkB2 < index)
+        actor->unkB2 = (value = -limit);
+    limit = value = *(s16 *)((u8 *)D_80114866 + offset);
+    index = actor->unkB2;
+    value = value < index;
+    if (value)
+        actor->unkB2 = limit;
+}
 
 /* Probably: accelerate the 0xB2 speed towards the facing direction (0xBE bit0),
    with stronger steps when reversing and clamped to +-0x500. */
@@ -4997,7 +5073,6 @@ void func_8011023C(Obj *o) {
     }
 }
 
-extern s16 D_80114860[][58], D_80114862[][58];
 extern s16 D_801148C6[][58], D_801148C8[][58], D_801148CA[][58];
 
 /* Slow horizontal motion with the selected group's thresholds and stop near zero. */
@@ -5051,7 +5126,6 @@ void func_8011032C(Obj *o) {
     }
 }
 
-extern s16 D_80114864[][58];
 extern u16 D_801148CC[][58], D_801148CE[][58], D_801148D0[][58], D_801148D2[][58];
 
 /* Apply one of four deceleration rates according to speed and movement group. */
