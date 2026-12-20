@@ -5039,8 +5039,216 @@ void func_800F937C(Obj *o) {
     func_800EE50C(o);
 }
 
-/* NONMATCHING: 153/368 words differ after GCC merges the repeated angle-adjustment branches. */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F96BC);
+void func_800FE970(Obj *, s32);
+
+/* Spin during the fall, then turn back to the target angle while recovering. */
+void func_800F96BC(Obj *o) {
+    u8 *h;
+    s32 angle;
+    /* Keep the signed and unsigned tests separate. Store each turn in its
+       branch so GCC retains the angle adjustment in all three states. */
+    register u32 diff asm("v0");
+    s32 distance;
+    register u32 delta asm("a1");
+
+    switch (o->unk7) {
+    case 0:
+        o->unk20 = 20;
+        o->unk7C = 0;
+        o->unk7E = 0;
+        h = D_8009B698;
+        *(u16 *)(h + 0x2C) = 16;
+        if (*(u16 *)(h + 0x2E) != 16) {
+            *(u16 *)(h + 0x2C) = 16;
+            func_800EEF64(o);
+            func_80022A24(o, 0);
+            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+        }
+        o->unk7++;
+        func_800FE970(o, 0);
+        /* fall through */
+    case 1:
+        if (o->unk20)
+            o->unk20--;
+        func_80022A50(o);
+        o->unk8C = (o->unk8C + ((o->unk2E & 1) ? -16 : 16)) & 255;
+        o->unk40->w += o->unk7C * 256;
+        o->y.w += o->unk7E * 256;
+        o->unk7E += 2048;
+        if (o->unk7E > 1664)
+            o->unk7E = 1664;
+        if (o->unkA6) {
+            o->unk8C = 0;
+            h = D_8009B698;
+            *(u16 *)(h + 0x2C) = 47;
+            if (*(u16 *)(h + 0x2E) != 47) {
+                *(u16 *)(h + 0x2C) = 47;
+                func_800EEF64(o);
+                func_80022A24(o, 0);
+                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            }
+            o->unk20 = 30;
+            o->unk7++;
+            break;
+        }
+        if (o->unk69) {
+            o->unk7E = 0;
+            if (o->unk20 <= 0) {
+                o->unk8C = 0;
+                h = D_8009B698;
+                *(u16 *)(h + 0x2C) = 47;
+                if (*(u16 *)(h + 0x2E) != 47) {
+                    *(u16 *)(h + 0x2C) = 47;
+                    func_800EEF64(o);
+                    func_80022A24(o, 0);
+                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                }
+                o->unk20 = 30;
+                o->unk7++;
+                break;
+            }
+        }
+        if (func_800431CC(o, 0, 0)) {
+            o->unk69 = 0;
+            o->unk7E = 0;
+            if (o->unk20 <= 0) {
+                o->unk8C = 0;
+                h = D_8009B698;
+                *(u16 *)(h + 0x2C) = 47;
+                if (*(u16 *)(h + 0x2E) != 47) {
+                    *(u16 *)(h + 0x2C) = 47;
+                    func_800EEF64(o);
+                    func_80022A24(o, 0);
+                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                }
+                o->unk20 = 30;
+                o->unk7++;
+            }
+            func_800FE970(o, 0);
+        }
+        break;
+    case 2:
+        func_80022A50(o);
+        o->y.w += o->unk7E * 256;
+        o->unk7E += 2048;
+        if (o->unk7E > 1664)
+            o->unk7E = 1664;
+        if (o->unk20 && --o->unk20 <= 0)
+            o->unk7++;
+        if (o->unk69 || func_800431CC(o, 0, 0)) {
+            o->unk7E = 0;
+            func_800FE970(o, 0);
+        }
+        angle = o->unk8C;
+        diff = (u8)(D_80114638[o->unkB0] - angle);
+        do { distance = diff; } while (0);
+        delta = diff;
+        if (!distance)
+            return;
+        diff = delta < 128;
+        if (diff) {
+            if ((diff = distance < 4) == 0)
+                o->unk8C = diff = angle + 4;
+            else if ((diff = distance < 2))
+                o->unk8C = diff = angle + 1;
+            else
+                o->unk8C = diff = angle + 2;
+        } else {
+            if (distance < 253)
+                o->unk8C = diff = angle - 4;
+            else if ((diff = distance < 255))
+                o->unk8C = diff = angle - 2;
+            else
+                o->unk8C = diff = angle - 1;
+        }
+        o->unk8C = *(u8 *)&o->unk8C;
+        break;
+    case 3:
+        o->unk69 = 0;
+        o->unkAC = 0;
+        o->unkB2 = 0;
+        o->unk7C = 0;
+        o->unk7E = 0;
+        h = D_8009B698;
+        *(u16 *)(h + 0x2C) = 48;
+        if (*(u16 *)(h + 0x2E) != 48) {
+            *(u16 *)(h + 0x2C) = 48;
+            func_800EEF64(o);
+            func_80022A24(o, 0);
+            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+        }
+        {
+            diff = o->unk7;
+            o->unk7 = diff + 1;
+            distance = o->unkB0;
+            angle = o->unk8C;
+            diff = (u8)(D_80114638[distance] - angle);
+        }
+        do { distance = diff; } while (0);
+        delta = diff;
+        if (!distance)
+            return;
+        diff = delta < 128;
+        if (diff) {
+            if ((diff = distance < 4) == 0)
+                o->unk8C = diff = angle + 4;
+            else if ((diff = distance < 2))
+                o->unk8C = diff = angle + 1;
+            else
+                o->unk8C = diff = angle + 2;
+        } else {
+            if (distance < 253)
+                o->unk8C = diff = angle - 4;
+            else if ((diff = distance < 255))
+                o->unk8C = diff = angle - 2;
+            else
+                o->unk8C = diff = angle - 1;
+        }
+        o->unk8C = *(u8 *)&o->unk8C;
+        break;
+    case 4:
+        o->y.w += o->unk7E * 256;
+        o->unk7E += 2048;
+        if (o->unk7E > 1664)
+            o->unk7E = 1664;
+        if (o->unk69 || func_800431CC(o, 0, 0)) {
+            o->unk7E = 0;
+            func_800FE970(o, 0);
+        }
+        if (func_80022A50(o)) {
+            D_8009B698[8] = 0;
+            o->unk0 = 1;
+            o->unk4 = 1;
+            o->unk5 = 0;
+            o->unk6 = 0;
+            o->unk7 = 0;
+        }
+        angle = o->unk8C;
+        diff = (u8)(D_80114638[o->unkB0] - angle);
+        do { distance = diff; } while (0);
+        delta = diff;
+        if (!distance)
+            return;
+        diff = delta < 128;
+        if (diff) {
+            if ((diff = distance < 4) == 0)
+                o->unk8C = diff = angle + 4;
+            else if ((diff = distance < 2))
+                o->unk8C = diff = angle + 1;
+            else
+                o->unk8C = diff = angle + 2;
+        } else {
+            if (distance < 253)
+                o->unk8C = diff = angle - 4;
+            else if ((diff = distance < 255))
+                o->unk8C = diff = angle - 2;
+            else
+                o->unk8C = diff = angle - 1;
+        }
+        o->unk8C = *(u8 *)&o->unk8C;
+        break;
+    }
+}
 
 /* Probably: count direction presses within a time limit and interrupt the action on damage. */
 void func_800F9C7C(Obj *o) {
@@ -5907,6 +6115,7 @@ s32 func_800FB5A0(Obj *o) {
     return 1;
 }
 
+/* NONMATCHING: 10/977 words differ. GCC folds the event pointer and reorders the stage and area checks at timeout. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FB774);
 
 void func_80033374(s32, s32, s32);
