@@ -185,6 +185,7 @@ From the source comments; not yet described in the sections above.
 | `func_800F7EDC` | Position the actor around the held object and advance the angle. |
 | `func_800F88A8` | Position the actor around its origin and set rotation from the low byte of the angle. |
 | `func_800F89E4` | Choose a landing animation or move down nine pixels and forward two. |
+| `func_800F8C08` | Swing about the saved position and check release inputs. The original leaves the unused phase argument uninitialized on the first call. |
 | `func_800F937C` | Reset movement, then switch animation or drop forward on input outside stage 0 area 3. |
 | `func_800F9C7C` | Probably: count direction presses within a time limit and interrupt the action on damage. |
 | `func_800FA14C` | Reset movement on input or contact and test clearance at three heights. |
