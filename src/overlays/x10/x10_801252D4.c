@@ -4,42 +4,6 @@
 extern u8 D_800A53A7;
 extern SBoxAttr D_8012E6DC[];
 
-/* Set the player state and both event flags. */
-static inline void beginDialogue(void) {
-    D_800A539C = 5;
-    D_800A539D = 0;
-    D_800A539E = 0;
-    D_8009BCA7 = 1;
-    D_8009BCAA = 1;
-}
-
-/* Select the subtype animation and start at its first frame. */
-static inline void setAnimation(Obj *obj, s16 index) {
-    obj->unk24 = D_8012E6DC[obj->unk3].anims[index];
-    func_80022A24(obj, 0);
-}
-
-/* Open a group 5 dialogue at the object and start the talking animation. */
-static inline void openDialogue(Obj *obj, s32 id, SPos *pos) {
-    *pos = *(SPos *)&obj->x;
-    obj->unk90 = func_800307AC(5, id, pos);
-    setAnimation(obj, 2);
-}
-
-/* Release the player and clear the dialogue state. */
-static inline void endDialogue(Obj *obj) {
-    D_800A539C = 1;
-    D_8009BCA7 = 0;
-    D_8009BCAA = 0;
-    D_800A544A = 0;
-    D_800A539D = 0;
-    D_800A539E = 0;
-    obj->unk2E = 1;
-    obj->unk68 = 0;
-    obj->unk5 = 0;
-    obj->unk6 = 0;
-}
-
 /* NONMATCHING notes: 3/320 words differ in position pointer setup for dialogue 9. */
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_801252D4", func_801252D4);
 
@@ -51,7 +15,10 @@ void func_801257D4(Obj *obj) {
 
     switch (obj->unk6) {
     case 2:
-        openDialogue(obj, 10, &pos);
+        pos = *(SPos *)&obj->x;
+        obj->unk90 = func_800307AC(5, 10, &pos);
+        obj->unk24 = D_8012E6DC[obj->unk3].anims[2];
+        func_80022A24(obj, 0);
         obj->unk6++;
         break;
     case 3:
@@ -64,13 +31,23 @@ void func_801257D4(Obj *obj) {
         break;
     case 4:
         if (--obj->unk20 <= 0) {
-            beginDialogue();
-            openDialogue(obj, 11, &pos);
+            D_800A539C = 5;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            pos = *(SPos *)&obj->x;
+            obj->unk90 = func_800307AC(5, 11, &pos);
+            obj->unk24 = D_8012E6DC[obj->unk3].anims[2];
+            func_80022A24(obj, 0);
             obj->unk6 = 15;
         }
         break;
     case 7:
-        openDialogue(obj, 12, &pos);
+        pos = *(SPos *)&obj->x;
+        obj->unk90 = func_800307AC(5, 12, &pos);
+        obj->unk24 = D_8012E6DC[obj->unk3].anims[2];
+        func_80022A24(obj, 0);
         obj->unk6++;
         break;
     case 8:
@@ -89,7 +66,10 @@ void func_801257D4(Obj *obj) {
         break;
     case 9:
         if (--obj->unk20 <= 0) {
-            openDialogue(obj, 13, &pos);
+            pos = *(SPos *)&obj->x;
+            obj->unk90 = func_800307AC(5, 13, &pos);
+            obj->unk24 = D_8012E6DC[obj->unk3].anims[2];
+            func_80022A24(obj, 0);
             obj->unk6++;
         }
         break;
@@ -102,7 +82,11 @@ void func_801257D4(Obj *obj) {
     case 0:
     case 5:
     case 11:
-        beginDialogue();
+        D_800A539C = 5;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
         obj->unk6++;
         break;
     case 1:
@@ -112,14 +96,27 @@ void func_801257D4(Obj *obj) {
         break;
     case 13:
     lastDialogue:
-        openDialogue(obj, 14, &pos);
+        pos = *(SPos *)&obj->x;
+        obj->unk90 = func_800307AC(5, 14, &pos);
+        obj->unk24 = D_8012E6DC[obj->unk3].anims[2];
+        func_80022A24(obj, 0);
         obj->unk6 = 15;
         break;
     case 15:
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
-            setAnimation(obj, 0);
-            endDialogue(obj);
+            obj->unk24 = D_8012E6DC[obj->unk3].anims[0];
+            func_80022A24(obj, 0);
+            D_800A539C = 1;
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_800A544A = 0;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            obj->unk2E = 1;
+            obj->unk68 = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
         }
         break;
     }
@@ -133,7 +130,11 @@ void func_80125BF4(Obj *obj) {
 
     switch (obj->unk6) {
     case 0:
-        beginDialogue();
+        D_800A539C = 5;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
         obj->unk6++;
         break;
     case 1:
@@ -144,13 +145,17 @@ void func_80125BF4(Obj *obj) {
         }
         break;
     case 2:
-        openDialogue(obj, 0, &pos);
+        pos = *(SPos *)&obj->x;
+        obj->unk90 = func_800307AC(5, 0, &pos);
+        obj->unk24 = D_8012E6DC[obj->unk3].anims[2];
+        func_80022A24(obj, 0);
         obj->unk6++;
         break;
     case 3:
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
-            setAnimation(obj, 0);
+            obj->unk24 = D_8012E6DC[obj->unk3].anims[0];
+            func_80022A24(obj, 0);
             func_8001E31C(0x76, 0);
             obj->unk20 = 300;
             obj->unk6++;
@@ -158,14 +163,18 @@ void func_80125BF4(Obj *obj) {
         break;
     case 4:
         if (--obj->unk20 <= 0) {
-            openDialogue(obj, 1, &pos);
+            pos = *(SPos *)&obj->x;
+            obj->unk90 = func_800307AC(5, 1, &pos);
+            obj->unk24 = D_8012E6DC[obj->unk3].anims[2];
+            func_80022A24(obj, 0);
             obj->unk6++;
         }
         break;
     case 5:
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
-            setAnimation(obj, 0);
+            obj->unk24 = D_8012E6DC[obj->unk3].anims[0];
+            func_80022A24(obj, 0);
             func_8001E220(0x7E, 0, 0);
             obj->unk20 = 300;
             obj->unk6++;
@@ -173,37 +182,49 @@ void func_80125BF4(Obj *obj) {
         break;
     case 6:
         if (--obj->unk20 <= 0) {
-            openDialogue(obj, 2, &pos);
+            pos = *(SPos *)&obj->x;
+            obj->unk90 = func_800307AC(5, 2, &pos);
+            obj->unk24 = D_8012E6DC[obj->unk3].anims[2];
+            func_80022A24(obj, 0);
             obj->unk6++;
         }
         break;
     case 7:
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
-            setAnimation(obj, 0);
+            obj->unk24 = D_8012E6DC[obj->unk3].anims[0];
+            func_80022A24(obj, 0);
             obj->unk6++;
         }
         break;
     case 8:
-        openDialogue(obj, 3, &pos);
+        pos = *(SPos *)&obj->x;
+        obj->unk90 = func_800307AC(5, 3, &pos);
+        obj->unk24 = D_8012E6DC[obj->unk3].anims[2];
+        func_80022A24(obj, 0);
         obj->unk6++;
         break;
     case 9:
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
-            setAnimation(obj, 0);
+            obj->unk24 = D_8012E6DC[obj->unk3].anims[0];
+            func_80022A24(obj, 0);
             D_8009C296[0] = 1;
             obj->unk6 = 30;
         }
         break;
     case 15:
-        openDialogue(obj, 4, &pos);
+        pos = *(SPos *)&obj->x;
+        obj->unk90 = func_800307AC(5, 4, &pos);
+        obj->unk24 = D_8012E6DC[obj->unk3].anims[2];
+        func_80022A24(obj, 0);
         obj->unk6++;
         break;
     case 16:
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
-            setAnimation(obj, 0);
+            obj->unk24 = D_8012E6DC[obj->unk3].anims[0];
+            func_80022A24(obj, 0);
             if (!D_8009C180) {
                 func_8001E220(0x74, 0, 0);
                 obj->unk20 = 300;
@@ -215,24 +236,38 @@ void func_80125BF4(Obj *obj) {
         break;
     case 17:
         if (--obj->unk20 <= 0) {
-            setAnimation(obj, 0);
+            obj->unk24 = D_8012E6DC[obj->unk3].anims[0];
+            func_80022A24(obj, 0);
             obj->unk6++;
         }
         break;
     case 18:
-        openDialogue(obj, 5, &pos);
+        pos = *(SPos *)&obj->x;
+        obj->unk90 = func_800307AC(5, 5, &pos);
+        obj->unk24 = D_8012E6DC[obj->unk3].anims[2];
+        func_80022A24(obj, 0);
         obj->unk6++;
         break;
     case 19:
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
-            setAnimation(obj, 0);
+            obj->unk24 = D_8012E6DC[obj->unk3].anims[0];
+            func_80022A24(obj, 0);
             D_8009C296[1] = 1;
             obj->unk6 = 30;
         }
         break;
     case 30:
-        endDialogue(obj);
+        D_800A539C = 1;
+        D_8009BCA7 = 0;
+        D_8009BCAA = 0;
+        D_800A544A = 0;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        obj->unk2E = 1;
+        obj->unk68 = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
         break;
     }
 }
@@ -240,7 +275,7 @@ void func_80125BF4(Obj *obj) {
 void func_80125120(Obj *obj);
 
 /* Dispatch the current substate, then advance the animation. */
-inline void func_801261C0(Obj *obj) {
+void func_801261C0(Obj *obj) {
     switch (obj->unk5) {
     case 0:
         func_80125120(obj);
@@ -290,7 +325,21 @@ void func_801263CC(Obj *obj) {
         break;
     case 1:
         func_80022E44(obj);
-        func_801261C0(obj);
+        switch (obj->unk5) {
+        case 0:
+            func_80125120(obj);
+            break;
+        case 1:
+            func_80125BF4(obj);
+            break;
+        case 2:
+            func_801252D4(obj);
+            break;
+        case 3:
+            func_801257D4(obj);
+            break;
+        }
+        func_80022A50(obj);
         break;
     case 2:
         obj->unk4++;

@@ -463,7 +463,7 @@ reset:
 extern s16 D_800A5410;
 
 /* Clamp the player height against the object and update the player substate. */
-inline void func_8012DC38(Obj *obj) {
+void func_8012DC38(Obj *obj) {
     Obj *player = &D_800A5398;
 
     switch (D_800A539D) {
@@ -495,7 +495,7 @@ inline void func_8012DC38(Obj *obj) {
 }
 
 /* Set the object state to 3. */
-inline void func_8012DCF4(Obj *obj) {
+void func_8012DCF4(Obj *obj) {
     obj->unk4 = 3;
 }
 
@@ -515,10 +515,39 @@ void func_8012DD00(Obj *obj) {
         obj->unk4++;
         break;
     case 1:
-        func_8012DC38(obj);
+        {
+            Obj *player = &D_800A5398;
+
+            switch (D_800A539D) {
+            case 0x3E:
+                if (D_800A53AE < obj->y.w) {
+                    D_800A53AE = obj->y.w;
+                    D_800A539D = 0x3D;
+                    D_800A539E = 0;
+                    D_800A5410 = obj->y.w;
+                }
+                break;
+            case 2:
+            case 13:
+                {
+                    s32 height;
+                    s32 player_y = player->y.h.i;
+                    s32 y = obj->y.w;
+
+                    if (y < player_y) {
+                        player->y.h.i = y;
+                        height = obj->y.w;
+                        player->unk5 = 0x3D;
+                        player->unk6 = 0;
+                        player->unk78 = height;
+                    }
+                }
+                break;
+            }
+        }
         break;
     case 2:
-        func_8012DCF4(obj);
+        obj->unk4 = 3;
         break;
     case 3:
         func_8001891C((s32 *)obj);
@@ -586,7 +615,7 @@ void func_8012DEC0(Obj *obj) {
 }
 
 /* Wait for the progress flag or run the active substate. */
-inline void func_8012DFF8(Obj *obj) {
+void func_8012DFF8(Obj *obj) {
     switch (obj->unk5) {
     case 0:
         if (D_8009C187 == 0) {
@@ -601,7 +630,7 @@ inline void func_8012DFF8(Obj *obj) {
 }
 
 /* Set the object state to 3. */
-inline void func_8012E058(Obj *obj) {
+void func_8012E058(Obj *obj) {
     obj->unk4 = 3;
 }
 
@@ -614,10 +643,20 @@ void func_8012E064(Obj *obj) {
         obj->unk6 = 0;
         break;
     case 1:
-        func_8012DFF8(obj);
+        switch (obj->unk5) {
+        case 0:
+            if (D_8009C187 == 0) {
+                obj->unk5 = 1;
+                obj->unk6 = 0;
+            }
+            break;
+        case 1:
+            func_8012DEC0(obj);
+            break;
+        }
         break;
     case 2:
-        func_8012E058(obj);
+        obj->unk4 = 3;
         break;
     case 3:
         func_8001891C((s32 *)obj);

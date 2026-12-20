@@ -3,11 +3,6 @@
 
 void func_80125120(Obj *obj);
 
-/* Check for the alternate event trigger. */
-static inline s32 hasEventTrigger(void) {
-    return D_8009BCA8 == 1 && D_8009BCA9 == 0x9F;
-}
-
 extern SBoxAttr D_8012E6D0[];
 extern u8 D_8009C4AB;
 
@@ -41,7 +36,7 @@ void func_801246CC(Obj *obj) {
         if (progress == 0xFF) {
             break;
         }
-        trigger = hasEventTrigger();
+        trigger = (D_8009BCA8 == 1 && D_8009BCA9 == 0x9F);
         available = 0;
         if (trigger) {
             /* Read D_8009C15A through the progress table so GCC reloads it. */
@@ -243,9 +238,14 @@ void func_80124F70(Obj *obj) {
         if (obj->unkC == 0x28) {
             switch (obj->unk5) {
             case 0:
-                if (obj->unk68 || hasEventTrigger()) {
-                    obj->unk5++;
+                if (!obj->unk68) {
+                    s32 trigger = D_8009BCA8 == 1 && D_8009BCA9 == 0x9F;
+
+                    if (!trigger) {
+                        break;
+                    }
                 }
+                obj->unk5++;
                 break;
             case 1:
                 func_801246CC(obj);

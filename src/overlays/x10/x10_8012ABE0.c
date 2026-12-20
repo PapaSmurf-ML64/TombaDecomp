@@ -3,29 +3,28 @@
 
 extern u8 D_8009C14B, D_8009C3E2;
 
-/* Copy four palette rows within video memory. */
-static inline void copyPalette(s16 from, s16 to) {
-    TileRect rect;
-
-    rect.x = 288;
-    rect.y = from;
-    rect.w = 16;
-    rect.h = 4;
-    MoveImage(&rect, 288, to);
-}
-
 /* Save the palette and alternate it with the next four rows twelve times. */
 void func_8012ABE0(Obj *obj) {
+    TileRect rect;
+
     switch (obj->unk6B) {
     case 0:
         if (D_8009C14B == 0xFF) {
-            copyPalette(480, 488);
+            rect.x = 288;
+            rect.y = 480;
+            rect.w = 16;
+            rect.h = 4;
+            MoveImage(&rect, 288, 488);
             obj->unkB4 = 0;
             obj->unk6B++;
         }
         break;
     case 1:
-        copyPalette(484, 480);
+        rect.x = 288;
+        rect.y = 484;
+        rect.w = 16;
+        rect.h = 4;
+        MoveImage(&rect, 288, 480);
         if (obj->unkB4 >= 12) {
             obj->unk6B = 5;
         } else {
@@ -38,7 +37,11 @@ void func_8012ABE0(Obj *obj) {
         }
         break;
     case 3:
-        copyPalette(488, 480);
+        rect.x = 288;
+        rect.y = 488;
+        rect.w = 16;
+        rect.h = 4;
+        MoveImage(&rect, 288, 480);
         obj->unkB4++;
         obj->unk6B++;
         break;
@@ -54,49 +57,30 @@ void func_8012ABE0(Obj *obj) {
 
 extern void *D_80131668, *D_8013166C, *D_80131670, *D_80131674, *D_80131678;
 
-/* Pause player control and set the player state for dialogue. */
-static inline void lockDialogue(Obj *obj) {
-    obj->unk6++;
-    func_80022474(obj);
-    D_800A539C = 5;
-    D_8009BCA7 = 1;
-    D_8009BCAA = 1;
-    D_800A539D = 0;
-    D_800A539E = 0;
-}
-
-/* Restore player control after closing the last message. */
-static inline void releaseDialogue(void) {
-    D_8009BCA7 = 0;
-    D_8009BCAA = 0;
-    D_800A539C = 1;
-    D_800A539D = 0;
-    D_800A539E = 0;
-}
-
-/* Finish the current message and start the outward movement. */
-static inline void startWalk(Obj *obj) {
-    func_80022A50(obj);
-    if (obj->unk90->unk4 == 2) {
-        obj->unk90->unk4 = 3;
-        obj->unk20 = 32;
-        obj->unk2E = 0;
-        obj->unk6++;
-    }
-}
-
 /* Run dialogues 4 through 7 and move out and back between messages. */
 void func_8012AD64(Obj *obj) {
     switch (obj->unk6) {
     case 0:
-        lockDialogue(obj);
+        obj->unk6++;
+        func_80022474(obj);
+        D_800A539C = 5;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
         *(s16 *)&obj->unkAC = 3;
         obj->unk24 = D_80131670;
         func_800229FC(obj);
         obj->unk90 = func_800307AC(2, 4, &obj->x);
         /* fall through */
     case 1:
-        startWalk(obj);
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk20 = 32;
+            obj->unk2E = 0;
+            obj->unk6++;
+        }
         break;
     case 2:
         switch (obj->unk7) {
@@ -174,7 +158,11 @@ void func_8012AD64(Obj *obj) {
         func_80022A50(obj);
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
-            releaseDialogue();
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
             obj->unk6++;
             func_8001E220(63, 0, 1);
         }
@@ -187,27 +175,32 @@ void func_8012AD64(Obj *obj) {
     }
 }
 
-/* Lock control, play animation 5 and wait for the dialogue task. */
-static inline void x10Dialogue(Obj *obj, s32 message, s32 advanceFirst) {
+/* Run dialogue 7. */
+void func_8012B104(Obj *obj) {
     switch (obj->unk6) {
     case 0:
-        lockDialogue(obj);
+        obj->unk6++;
+        func_80022474(obj);
+        D_800A539C = 5;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
         *(s16 *)&obj->unkAC = 5;
         obj->unk24 = D_80131678;
         func_800229FC(obj);
-        obj->unk90 = func_800307AC(2, message, &obj->x);
+        obj->unk90 = func_800307AC(2, 7, &obj->x);
         break;
     case 1:
         func_80022A50(obj);
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
-            if (advanceFirst) {
-                obj->unk6++;
-            }
-            releaseDialogue();
-            if (!advanceFirst) {
-                obj->unk6++;
-            }
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            obj->unk6++;
         }
         break;
     case 2:
@@ -217,16 +210,17 @@ static inline void x10Dialogue(Obj *obj, s32 message, s32 advanceFirst) {
     }
 }
 
-/* Run dialogue 7. */
-void func_8012B104(Obj *obj) {
-    x10Dialogue(obj, 7, 0);
-}
-
 /* Run dialogues 8 through 10 and record the second stage of the event. */
 void func_8012B244(Obj *obj) {
     switch (obj->unk6) {
     case 0:
-        lockDialogue(obj);
+        obj->unk6++;
+        func_80022474(obj);
+        D_800A539C = 5;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
         *(s16 *)&obj->unkAC = 5;
         obj->unk24 = D_80131678;
         func_800229FC(obj);
@@ -257,7 +251,11 @@ void func_8012B244(Obj *obj) {
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
             obj->unk6++;
-            releaseDialogue();
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
             func_8001E220(62, 0, 1);
         }
         break;
@@ -271,21 +269,63 @@ void func_8012B244(Obj *obj) {
 
 /* Run dialogue 10. */
 void func_8012B3FC(Obj *obj) {
-    x10Dialogue(obj, 10, 1);
+    switch (obj->unk6) {
+    case 0:
+        obj->unk6++;
+        func_80022474(obj);
+        D_800A539C = 5;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        *(s16 *)&obj->unkAC = 5;
+        obj->unk24 = D_80131678;
+        func_800229FC(obj);
+        obj->unk90 = func_800307AC(2, 10, &obj->x);
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk6++;
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
+        }
+        break;
+    case 2:
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
 }
 
 /* Move between dialogues 38 through 40, then mark the third event stage. */
 void func_8012B540(Obj *obj) {
     switch (obj->unk6) {
     case 0:
-        lockDialogue(obj);
+        obj->unk6++;
+        func_80022474(obj);
+        D_800A539C = 5;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
         *(s16 *)&obj->unkAC = 5;
         obj->unk24 = D_80131678;
         func_800229FC(obj);
         obj->unk90 = func_800307AC(2, 38, &obj->x);
         /* fall through */
     case 1:
-        startWalk(obj);
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk20 = 32;
+            obj->unk2E = 0;
+            obj->unk6++;
+        }
         break;
     case 2:
         switch (obj->unk7) {
@@ -354,7 +394,11 @@ playTurn:
         func_80022A50(obj);
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
-            releaseDialogue();
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
             obj->unk6++;
             func_8001E31C(62, 1);
         }
@@ -369,7 +413,37 @@ playTurn:
 
 /* Run dialogue 40. */
 void func_8012B8CC(Obj *obj) {
-    x10Dialogue(obj, 40, 0);
+    switch (obj->unk6) {
+    case 0:
+        obj->unk6++;
+        func_80022474(obj);
+        D_800A539C = 5;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        *(s16 *)&obj->unkAC = 5;
+        obj->unk24 = D_80131678;
+        func_800229FC(obj);
+        obj->unk90 = func_800307AC(2, 40, &obj->x);
+        break;
+    case 1:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        break;
+    }
 }
 
 /* Apply the player's horizontal velocity and select the next dialogue sequence. */
@@ -437,7 +511,15 @@ void func_8012BBC0(Obj *obj) {
     case 0:
         obj->unk6B = 0;
         if (D_8009C14B == 0xFF) {
-            copyPalette(484, 480);
+            {
+                TileRect rect;
+
+                rect.x = 288;
+                rect.y = 484;
+                rect.w = 16;
+                rect.h = 4;
+                MoveImage(&rect, 288, 480);
+            }
             obj->unk6B = 5;
         }
         obj->unk6C = 4;
