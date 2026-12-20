@@ -1472,7 +1472,277 @@ void func_800F0668(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F07D8);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F10A4);
+void func_8010E750(Obj *);
+
+/* Handle horizontal input, sustained wall contact and direction changes. */
+void func_800F10A4(Obj *o) {
+    s32 padding[2]; /* Preserve the local frame. */
+    u8 *h;
+    u8 mode;
+    s32 limit;
+    /* Hold the call argument through both drift updates. */
+    register Obj *actor asm("a0");
+
+    if (o->unkAC >= 2) {
+        D_8009C650 = D_800A547C;
+        D_8009C650->unk4 = 2;
+        D_8009C650->unk5 = 2;
+        D_8009C650->unk6 = 0;
+    }
+    o->unkAC = 0;
+    if (D_8009C9D8[0] & 160) {
+        switch (o->unk6) {
+        case 0:
+            o->padCD[0] = 0;
+            o->padCD[1] = 0;
+            D_8009B698[8] = 0;
+            o->padC3 = 0;
+            o->unk7C = 0;
+            o->unk6++;
+            /* fall through */
+        case 1:
+            if (D_8009C61B >= 3)
+                o->unk2C = 1;
+            func_80022A50(o);
+            {
+                /* Keep the signed test separate from the scaled turn. */
+                register s32 turn asm("v1") = o->unkB0;
+                s32 angle = turn;
+                if (turn < 0) {
+                    angle = angle * 4 + 256;
+                    goto store;
+                } else if (turn > 0) {
+                    angle *= 4;
+                store:
+                    o->unkB6 = angle & 255;
+                } else {
+                    o->unkB6 = 0;
+                }
+            }
+            func_8010E750(o);
+            func_800EEDE0((u8 *)o);
+            func_800227A4(o, *(s16 *)&o->unkB6, o->unkB2);
+            actor = o;
+            do {
+                o->unk40->w += D_8009BCAC * 256;
+            } while (0);
+            o->y.w += D_8009BCAE * 256;
+            func_80022874(actor);
+            if (!o->unkAD) {
+                if (o->unk3) {
+                    if ((u16)(o->unkB0 + 5) >= 11)
+                        o->y.w += 5 * 65536;
+                    else
+                        o->y.w += 3 * 65536;
+                } else {
+                    if ((u16)(o->unkB0 + 5) >= 11)
+                        o->y.w += 12 * 65536;
+                    else
+                        o->y.w += 8 * 65536;
+                }
+            }
+            switch (o->unkA6) {
+            case 2:
+                if (D_8009C9D8[0] & 32) {
+                    if (o->unkB2 >= 512) {
+                        D_8009B698[8]++;
+                        if (D_8009B698[8] >= 21) {
+                            o->padCD[0] = 0;
+                            o->padCD[1] = 0;
+                            D_8009B698[8] = 0;
+                            o->unk5 = 28;
+                            o->unk6 = 0;
+                        }
+                    } else {
+                        D_8009B698[8] = 0;
+                    }
+                }
+                break;
+            case 3:
+                if (D_8009C9D8[0] & 128) {
+                    if (o->unkB2 <= -512) {
+                        D_8009B698[8]++;
+                        if (D_8009B698[8] >= 21) {
+                            o->padCD[0] = 0;
+                            o->padCD[1] = 0;
+                            D_8009B698[8] = 0;
+                            o->unk5 = 28;
+                            o->unk6 = 0;
+                        }
+                    } else {
+                        D_8009B698[8] = 0;
+                    }
+                }
+                break;
+            case 4: case 5:
+                o->unkB2 = 0;
+                break;
+            default:
+                if (!(*(u16 *)&D_1F8001F8 & 7)) {
+                    if (!(*(u16 *)&D_1F8001F8 & 15))
+                        func_8001FFE8(0);
+                    else
+                        func_8001FFE8(1);
+                }
+                break;
+            }
+            if (D_8009C978 == 7) {
+                if ((!(o->unk2E & 3) && (o->padD4[1] == 3 || o->padD4[2] == 3 ||
+                     o->padD4[3] == 3 || o->padBF[0] == 3)) ||
+                    ((o->unk2E & 3) == 1 && (o->padD4[1] == 2 || o->padD4[2] == 2 ||
+                     o->padD4[3] == 2 || o->padBF[0] == 2))) {
+                    o->padCD[0] = 0;
+                    o->padCD[1] = 0;
+                    if (o->unkA6 & 6) {
+                        o->unkB2 = 0;
+                    } else {
+                        /* Load speed before fetching the animation pointer. */
+                        register u16 speed asm("v0") = *(u16 *)o->padBC;
+                        o->unkB2 = speed;
+                        h = D_8009B698;
+                        *(u16 *)(h + 0x2C) = 26;
+                        if (*(u16 *)(h + 0x2E) != 26) {
+                            *(u16 *)(h + 0x2C) = 26;
+                            func_800EEF64(o);
+                            func_80022A24(o, 0);
+                            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                        }
+                        o->unk5 = 19;
+                        o->unk6 = 0;
+                    }
+                }
+            } else {
+                if ((o->unk2E & 1) ? o->unkB2 > 324 : o->unkB2 < -324) {
+                    o->padCD[0] = 0;
+                    o->padCD[1] = 0;
+                    if (o->unkA6 & 6) {
+                        o->unkB2 = 0;
+                    } else {
+                        h = D_8009B698;
+                        *(u16 *)(h + 0x2C) = 26;
+                        if (*(u16 *)(h + 0x2E) != 26) {
+                            *(u16 *)(h + 0x2C) = 26;
+                            func_800EEF64(o);
+                            func_80022A24(o, 0);
+                            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                        }
+                        o->unk5 = 19;
+                        o->unk6 = 0;
+                    }
+                }
+            }
+            break;
+        }
+        mode = 0;
+        if (D_8009C619 == 1)
+            mode = 1;
+        else if (D_8009C619 == 2)
+            mode = 2;
+        limit = 512;
+        if (D_8009BCEC & 64) {
+            limit = 864;
+            if (!(D_8009C9D8[0] & D_1F8003C4) && (u32)(o->unk3 - 1) >= 2)
+                limit = 512;
+        }
+        if (mode) {
+            if ((u16)(o->unkB2 + limit) >= limit * 2) {
+                s32 speed = limit;
+                if (o->unkB2 < 0)
+                    speed = -speed;
+                o->unkB2 = speed;
+                if (!o->padCD[0]) {
+                    o->padCD[0] = 1;
+                    o->padCD[1] = (rand() % 2) * 45;
+                    if (!o->padCD[1])
+                        o->padCD[1] = 12;
+                } else {
+                    o->padCD[1]--;
+                }
+                if (!o->padCD[1]) {
+                    switch (mode) {
+                    case 1:
+                        o->padCD[0] = 0;
+                        o->padCD[1] = 0;
+                        o->unk5 = 42;
+                        o->unk6 = 0;
+                        break;
+                    case 2:
+                        o->padCD[0] = 0;
+                        o->padCD[1] = 0;
+                        o->unk5 = 43;
+                        o->unk6 = 0;
+                        break;
+                    }
+                }
+            } else {
+                o->padCD[0] = 0;
+                o->padCD[1] = 0;
+            }
+        }
+        if ((D_8009BCEC & 64) && (D_8009C9D8[0] & D_1F8003C4)) {
+            s16 x = o->x.h.i;
+            s16 y = o->y.h.i;
+            s16 z = o->z.h.i;
+            Obj *p;
+            s16 *d;
+
+            if (func_800EE26C() == 0 && D_1F800238 >= 6) {
+                p = func_800183E4();
+                if (p != NULL) {
+                    p->unk0 = 1;
+                    p->unk2 = 0x31;
+                    p->unk3 = 1;
+                    p->x.h.i = x;
+                    p->y.h.i = y;
+                    p->z.h.i = z;
+                    d = D_80114530[0][*(u16 *)&D_1F8001F8 & 7];
+                    p->unk40->h.i += d[0];
+                    p->y.h.i += d[1];
+                }
+            }
+        }
+        if (o->unk3) {
+            s16 x = o->x.h.i;
+            s16 y = o->y.h.i;
+            s16 z = o->z.h.i;
+            Obj *p;
+            s16 *d;
+
+            if (func_800EE26C() == 0 && D_1F800238 >= 6) {
+                p = func_800183E4();
+                if (p != NULL) {
+                    p->unk0 = 1;
+                    p->unk2 = 0x31;
+                    p->unk3 = 1;
+                    p->x.h.i = x;
+                    p->y.h.i = y;
+                    p->z.h.i = z;
+                    d = D_80114530[0][*(u16 *)&D_1F8001F8 & 7];
+                    p->unk40->h.i += d[0];
+                    p->y.h.i += d[1];
+                }
+            }
+        }
+    } else {
+        func_800EEDE0((u8 *)o);
+        if (o->unk2E & 8) {
+            if ((o->unk2E & 2) && (o->pad9F[1] & 2)) {
+                *(u16 *)(D_8009B698 + 46) = 65535;
+                o->unk24 = D_80010F40;
+                o->unkA2 = 1;
+            } else if ((o->unk2E & 4) && (o->pad9F[1] & 16)) {
+                *(u16 *)(D_8009B698 + 46) = 65535;
+                o->unk24 = D_80010F8C;
+                o->unkA3 = 1;
+            }
+        }
+        o->padCD[0] = 0;
+        o->padCD[1] = 0;
+        o->unk5 = 0;
+        o->unk6 = 0;
+    }
+    func_800EE26C();
+}
 
 void func_8010E678(Obj *);
 
@@ -1943,7 +2213,6 @@ void func_800F324C(Obj *o) {
     o->unk6 = 3;
 }
 
-void func_8010E750(Obj *);
 s32 func_80042F20(Obj *);
 
 /* Vary jump height with the held button, then check for contact and descent. */
