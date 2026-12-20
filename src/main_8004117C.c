@@ -217,7 +217,7 @@ void func_80041904(s16 a0, s16 a1, s32 a2) {
     func_80041940(8, a0, a1, a2, 0, 0);
 }
 
-/* NONMATCHING notes: 16/249 words differ in the quotient register for the eight velocity stores. */
+/* NONMATCHING notes: 12/249 words differ in the type copy and parameter flag setup around allocation. */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80041940);
 
 /* Dispatch to a stage-overlay routine depending on D_8009BCC8 (probably current stage/area id). */
@@ -698,8 +698,58 @@ void func_80042FE4(Obj *obj) {
     }
 }
 
-/* NONMATCHING: 2/116 words differ in the order of the saved offset and mode. */
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800431CC);
+/* Try the center and both sides, then apply the ground attributes on a hit. */
+s16 func_800431CC(Obj *obj, s32 yOffset, s32 keepY) {
+    s16 *bounds = D_80114670[((s16 *)obj->unk24)[1]];
+    s16 first, second, hit;
+    s32 mode = keepY;
+    s32 offset = yOffset;
+
+    /* Keep the motion selector in v1 so the saved mode precedes the offset. */
+    register u32 airborne asm("v1");
+
+    obj->unk6C = *bounds++;
+    obj->unk6E = *bounds++;
+    obj->unk70 = *bounds++;
+    airborne = obj->unk9C;
+    obj->unk72 = *bounds++;
+    obj->unk69 = 0;
+    obj->unkB0 = 0;
+    obj->pad9F[1] = 0;
+    obj->unkBE = 0;
+    if (airborne) {
+        if (obj->unk7C >= 0) {
+            first = 8;
+            second = -8;
+        } else {
+            first = -8;
+            second = 8;
+        }
+    } else {
+        if (obj->unk80 >= 0) {
+            first = 8;
+            second = -8;
+        } else {
+            first = -8;
+            second = 8;
+        }
+    }
+    hit = func_800436CC((u8 *)obj, obj->unk40->h.i, offset + (obj->y.h.i + obj->unk70));
+    if (!hit) {
+        hit = func_800436CC((u8 *)obj, obj->unk40->h.i + first, offset + (obj->y.h.i + obj->unk70));
+        if (!hit) {
+            hit = func_800436CC((u8 *)obj, obj->unk40->h.i + second, offset + (obj->y.h.i + obj->unk70));
+            if (!hit) {
+                return 0;
+            }
+        }
+    }
+    if (!mode) {
+        obj->y.h.i += offset;
+    }
+    func_80042FE4(obj);
+    return hit;
+}
 
 extern s16 D_1F800280;
 extern s16 D_8009B0D0, D_8009B0D4, D_8009B0D8, D_8009B0DC;
@@ -838,8 +888,55 @@ s16 func_80043D2C(a0, a1, a2)
     return func_80043B3C(a0, a1, a2);
 }
 
-/* NONMATCHING: 3/93 words differ in the register holding the surface height. */
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80043DA0);
+/* Compare the span height at x with y on the requested side. */
+static inline s32 spanHeight(s32 x, s32 y, s32 upper) {
+    s16 height, lo, width, column;
+    u16 top, packed;
+    /* Reuse a0 for the surface after the last use of x. */
+    register s32 surface asm("a0") = x;
+
+    top = *D_1F800278++;
+    if ((u16)(y - top + 16) > 32) {
+        D_1F800278 += 2;
+        return 0;
+    }
+    height = *D_1F800278++;
+    if (!height) {
+        D_1F800278++;
+        surface = top;
+    } else {
+        /* Keep the shifted x coordinate and the slope offset in v0
+         * so sign extension leaves a0 available for the result. */
+        register s32 offset asm("v0");
+        s32 localX;
+
+        packed = *D_1F800278++;
+        lo = packed & 15;
+        width = (packed >> 4) & 15;
+        if (!width) {
+            return 0;
+        }
+        offset = (u32)surface << 16;
+        localX = offset >> 16;
+        column = localX % 8;
+        if (column < lo || column > lo + width) {
+            return 0;
+        }
+        offset = height * ((localX - lo) % width) / width;
+        surface = top + offset;
+    }
+    {
+        /* Extend the surface in v0 before extending the probe. */
+        register s32 level asm("v0") = (s16)surface;
+        s32 probe = (s16)y;
+        return upper ? level - probe >= 0 : level - probe <= 0;
+    }
+}
+
+/* Accept a surface at or below the probe height. */
+s32 func_80043DA0(s32 x, s32 y) {
+    return spanHeight(x, y, 0);
+}
 
 /* Check the point against the left edge of the sloped span. */
 s32 func_80043F14(x, y) s16 x; s16 y; {
@@ -905,8 +1002,10 @@ s32 func_80044050(x, y) s16 x; s16 y; {
     return delta <= 0;
 }
 
-/* NONMATCHING: 2/94 words differ in the temporary for signed X. */
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80044184);
+/* Accept a surface at or above the probe height. */
+s32 func_80044184(s32 x, s32 y) {
+    return spanHeight(x, y, 1);
+}
 
 /* Reads a 3-halfword record {top, height(neg), x-range nibbles} from the collision stream D_1F800278 (advancing it) and tests whether point (x, y) lies inside it; returns 1 if so. */
 static inline s32 in_range_800442FC(s16 x, s16 lo, s16 hi) {
@@ -934,8 +1033,6 @@ inline s32 func_800442FC(x, y) s16 x; s16 y; {
 }
 
 /* The two vertical span tests receive sign-extended coordinates. */
-s32 func_80043DA0(s32, s32);
-s32 func_80044184(s32, s32);
 
 /* Test each active collision record and cache the first matching attributes. */
 s16 func_800443CC(void *obj, s32 x, s32 y) {
