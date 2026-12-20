@@ -2130,7 +2130,6 @@ void func_80120608(Obj *obj, Obj *other) {
     }
 }
 
-extern u16 *D_1F800278;
 u16 *func_80042610(s16, u8);
 s16 func_80043740(void *, s32, s32, s32);
 

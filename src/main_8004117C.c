@@ -13,7 +13,6 @@ typedef struct {
 #define A16(p, o) (*(u16 *)((u8 *)(p) + (o)))
 #define S16(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define PTR(p, o) (*(u8 **)((u8 *)(p) + (o)))
-extern u16 *D_1F800278; /* collision record stream pointer */
 s32 func_80042654(s32, s32);
 s16 func_8004339C(void *, s32, s32);
 s16 func_80043B3C(void *, s32, s32);

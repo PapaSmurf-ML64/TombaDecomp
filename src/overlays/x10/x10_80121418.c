@@ -1,7 +1,6 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-extern u8 D_8009BCC1; /* Direct access to D_8009BCA0.unk21 in the dispatcher. */
 extern void *D_8013104C[];
 extern void *D_80131140[];
 

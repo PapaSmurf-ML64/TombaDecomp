@@ -1,6 +1,5 @@
 #include "common.h"
 
-extern s32 D_800A53AC; /* D_800A5398.y.w, accessed directly when carrying the player */
 extern s16 D_8013BD24[][3];
 extern void *D_8013DA88[];
 

@@ -204,7 +204,6 @@ void func_8012B35C(Obj *obj) {
 
 #undef NEXT_PHASE
 
-extern u8 D_800A53A7;
 
 /* Initialize the object bounds and choose its animation from the progress flag. */
 void func_8012B9DC(Obj *obj) {

@@ -1,7 +1,6 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-extern u8 D_800A53A7;
 extern SBoxAttr D_8012E6DC[];
 
 /* NONMATCHING notes: 3/320 words differ in position pointer setup for dialogue 9. */

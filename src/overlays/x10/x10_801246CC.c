@@ -200,7 +200,6 @@ void func_801246CC(Obj *obj) {
 
 #undef X10_NEXT_STATE
 
-extern u8 D_800A53A7;
 
 /* Initialize bounds and select the first animation frame. */
 void func_80124E00(Obj *obj) {

@@ -944,7 +944,6 @@ void func_8012C8F8(Obj *obj) {
 void func_8012C990(void) {
 }
 
-extern u8 D_800A53A7;
 
 /* Move the player left, then drop and return control. */
 void func_8012C998(Obj *obj) {

@@ -1314,7 +1314,7 @@ s16 func_80028D70(s16 port) {
     return buttons;
 }
 
-extern u8 D_8009C3E7, D_8009C3E8;
+extern u8 D_8009C3E7;
 extern u8 D_800121A8[], D_800121C8[];
 extern u8 D_8001224C[], D_800127D0[];
 extern u8 D_800B0772, D_800B0773;

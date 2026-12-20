@@ -265,7 +265,6 @@ void func_80040690(Obj *o) {
     ITEM_FINISH(o);
 }
 
-extern u8 D_8009C3E8; /* max-hp increment */
 extern u8 D_8009C3E7;
 extern u8 D_800121C8[];
 

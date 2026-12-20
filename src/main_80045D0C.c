@@ -2,7 +2,6 @@
 #include "agentM4_list.h"
 
 s32 func_80051C98(u8 *, u8 *);
-extern u8 D_800A539A;
 void func_80046428(void *);
 void func_800E9484(void *);
 void func_800EAA5C(void *);

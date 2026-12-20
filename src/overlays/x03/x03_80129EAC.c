@@ -197,7 +197,6 @@ void func_80129EAC(Obj *obj) {
     }
 }
 
-extern u8 D_800A53A7;
 
 /* Initialize bounds and select the starting animation frame. */
 void func_8012A634(Obj *obj) {

@@ -375,7 +375,6 @@ void func_801368D4(Obj *obj) {
     }
 }
 
-extern u8 D_8009BCC1; /* D_8009BCA0.unk21 accessed directly. */
 
 /* Drift in a wave, pause, reverse and retire off camera. */
 void func_80136A4C(Obj *obj) {

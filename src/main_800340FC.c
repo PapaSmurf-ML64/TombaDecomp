@@ -157,7 +157,6 @@ void func_80034420(u8 *o) {
 }
 
 extern u8 D_8009BCA6;
-extern u8 D_800A539A; /* player unk2 (type/variant) */
 extern void func_8003F1D4(void);
 
 /* Per-frame player/object update: pick the player variant (unk2) for the

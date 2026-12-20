@@ -1,7 +1,6 @@
 #include "common.h"
 #include "agentC_script.h"
 
-extern u8 *D_8009C974; /* current script bytecode */
 extern s32 func_8003E408(u8);
 
 /* Script conditional jump (ops 8..0x10): test the last compare result (unk89)

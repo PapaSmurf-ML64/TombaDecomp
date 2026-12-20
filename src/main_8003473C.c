@@ -3,7 +3,6 @@
 #include "agentC_obj.h"
 
 extern s32 D_8007D6A0;
-extern u8 *D_8009C974; /* current script bytecode */
 typedef struct { s16 vx, vy, vz, pad; } AgentC_SVECTOR;
 extern s32 RotTransPers(AgentC_SVECTOR *, s32 *, s32 *, s32 *);
 extern u8 *D_1F800354;
@@ -1693,7 +1692,6 @@ void func_800383AC(u8 *o) {
 }
 
 extern u8 *D_1F800340;
-extern u8 D_800A53A7;
 
 /* Start the animation at the player’s position and reset the motion fields. */
 void func_800384F0(u8 *obj, s32 animation) {

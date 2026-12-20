@@ -1511,7 +1511,6 @@ void func_80119388(Obj *obj) {
 }
 
 extern SBoxAttr D_801198AC[];
-extern u8 D_800A53A7;
 
 /* Initialize subtype collision bounds, animation and layer. */
 void func_80119504(Obj *obj) {
