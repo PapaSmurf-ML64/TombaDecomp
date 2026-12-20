@@ -120,6 +120,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EE8E8` | Probably: like func_800EEA38 but derives 0x2E from up/left/right input and the old facing bit. |
 | `func_800EE98C` | Probably: variant of func_800EE8E8 (directional flags from pad input and facing). |
 | `func_800EEA38` | Probably: compute 0x2E direction flags from pad input D_8009C9D8 and current facing. Proposed name: `common_DirFlagsFromPad`. |
+| `func_800EEDE0` | Choose an animation from movement speed, input and state and start it when it changes. |
 | `func_800EEF64` | Copy the shared animation table to the stack and select the entry indexed by the status block. |
 | `func_800EF6D4` | Apply vertical acceleration until contact or the transition speed is reached. |
 | `func_800EF7B0` | Probably: if flag 0x69 set nudge y down 2 px, then call func_800431CC(o, 0, 0). |
@@ -193,6 +194,7 @@ From the source comments; not yet described in the sections above.
 | `func_80110BD0` | Probably: per-subtype update, then count down lifetime 0x22 (deactivate-ish flag at 0) and refresh it on hit (0x6A). |
 | `func_80110C6C` | Initialize and release a variant actor, pausing updates during player states four and five. |
 | `func_80110E30` | Probably: stage-dependent hook (stages 0 / 4 / 10). |
+| `func_80111118` | Move along the slope on contact, fall otherwise and turn toward the slope. |
 | `func_80111870` | Probably: falling debris: accelerate down (max 0x400) until func_800436CC hits ground, then flag and advance. Proposed name: `common_DebrisFall`. |
 | `func_80111BB4` | Clear state, y velocity and 0x84-0x8C. Proposed name: `common_ClearStateAndVelY`. |
 | `func_80111BCC` | Set state 2, clear y velocity and 0x84-0x8C. |

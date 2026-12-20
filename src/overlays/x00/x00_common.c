@@ -1247,7 +1247,43 @@ void func_800EEA38(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EEAC0);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EEDE0);
+void func_800EEAC0(Obj *, u16);
+
+/* Select a movement animation from speed and input and start it when it changes. */
+void func_800EEDE0(u8 *data) {
+    Obj *o = (Obj *)data;
+    s32 speed;
+
+    if (!o->unkB2) {
+        *(u16 *)(D_8009B698 + 0x2C) = 0;
+    } else {
+        if ((D_8009BCEC & 0x40) && (D_8009C9D8[0] & D_1F8003C4) && o->unk4 == 1) {
+            *(u16 *)(D_8009B698 + 0x2C) = 33;
+        } else {
+            speed = o->unkB2;
+            if (speed < -323) {
+                *(u16 *)(D_8009B698 + 0x2C) = 3;
+            } else if (speed < -132) {
+                *(u16 *)(D_8009B698 + 0x2C) = 2;
+            } else if (speed < 0) {
+                *(u16 *)(D_8009B698 + 0x2C) = 1;
+            } else if (speed >= 324) {
+                *(u16 *)(D_8009B698 + 0x2C) = 3;
+            } else if (speed >= 133) {
+                *(u16 *)(D_8009B698 + 0x2C) = 2;
+            } else if (speed > 0) {
+                *(u16 *)(D_8009B698 + 0x2C) = 1;
+            }
+        }
+        if (o->unk3) {
+            *(u16 *)(D_8009B698 + 0x2C) = 33;
+        }
+    }
+    if (*(u16 *)(D_8009B698 + 0x2E) != *(u16 *)(D_8009B698 + 0x2C)) {
+        func_800EEAC0(o, *(u16 *)(D_8009B698 + 0x2C));
+        *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+    }
+}
 
 typedef struct {
     void *animation[90];
@@ -3666,7 +3702,54 @@ void func_80110E30(void) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80110E90);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80111118);
+extern s16 D_8013BCBC[];
+
+/* Apply slope movement on contact, fall otherwise and turn toward the slope. */
+void func_80111118(Obj *o) {
+    /* Keep the original frame and separate the velocity sum from its signed negation. */
+    s32 unused[2];
+    register s32 value asm("v0");
+    register s32 delta asm("v1");
+    register s32 speed asm("a0");
+    u32 turn;
+
+    if (o->unk69) {
+        o->unk69 = 0;
+        o->unk78 = ((o->unk38 + 2048) & 4095) >> 4;
+        if (o->unk78 > 128)
+            o->unk78 = 128;
+        o->unk7E = 256;
+        value = D_8013BCBC[((u32)(o->unk78 - 64) >> 3) & 15];
+        delta = value;
+        if (!value)
+            delta = o->unk7C < 0 ? 4 : -4;
+        delta = (u16)o->unk7C + delta;
+        do {
+            o->unk7C = delta;
+        } while (0);
+        speed = -delta;
+        speed = (s16)speed;
+        o->unk82 = (speed * D_8007D788[o->unk78]) >> 12;
+        o->unk80 = (speed * D_8007DB88[o->unk78]) >> 12;
+        o->unk40->w += o->unk80 << 8;
+        o->y.w += o->unk82 << 8;
+    } else {
+        o->unk7E += 32;
+        if (o->unk7E > 896)
+            o->unk7E = 896;
+        o->y.w += o->unk7E << 8;
+    }
+    speed = o->unk8C;
+    delta = (u16)o->unk78;
+    value = speed - 128;
+    turn = (value - delta) & 255;
+    if (turn) {
+        value = turn < 128 ? speed - 1 : speed + 1;
+        /* Store the turn before reloading the low byte. */
+        *(volatile s32 *)&o->unk8C = value;
+        o->unk8C = (u8)o->unk8C;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801112A8);
 
