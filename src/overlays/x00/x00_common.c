@@ -3910,6 +3910,7 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80107688);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80107A58);
 
+/* NONMATCHING notes: 8/187 words differ in scheduling the active flags, facing mask and draw priority during initialization. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80107E20);
 
 /* Step sideways during animation 44 and return to normal movement. */
@@ -4965,6 +4966,7 @@ void func_8010D2D4(Obj *o) {
     }
 }
 
+/* NONMATCHING notes: 10/133 words differ in base pointer setup and the facing test with a word return. The caller needs a signed halfword test. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010D464);
 
 s16 func_8010D464(void);
