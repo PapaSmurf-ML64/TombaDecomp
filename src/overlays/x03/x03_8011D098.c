@@ -284,7 +284,6 @@ void func_8011D6A8(Obj *obj) {
     }
 }
 
-void func_80042C20(Obj *);
 void func_800FB774(Obj *);
 
 static inline void startReaction(Obj *obj) {
