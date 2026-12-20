@@ -263,6 +263,7 @@ From the source comments; not yet described in the sections above.
 | `func_80110E90` | Spawn a single object or a list, using random and flag-based choices for special entries. |
 | `func_80111118` | Move along the slope on contact, fall otherwise and turn toward the slope. |
 | `func_801112A8` | Follow the parent until the camera position or parent angle triggers release. |
+| `func_80111554` | Carry the player by the parent’s movement, then spawn the paired effects and fall. |
 | `func_80111870` | Probably: falling debris: accelerate down (max 0x400) until func_800436CC hits ground, then flag and advance. Proposed name: `common_DebrisFall`. |
 | `func_80111938` | Apply gravity, launch two objects and choose a stage animation. |
 | `func_80111BB4` | Clear state, y velocity and 0x84-0x8C. Proposed name: `common_ClearStateAndVelY`. |

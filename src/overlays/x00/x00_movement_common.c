@@ -657,7 +657,88 @@ void func_801112A8(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_movement_common", func_80111554);
+void func_800EAC50(Obj *, s16, s16, s16);
+extern u8 D_80114E4A[];
+
+/* Carry the player with the parent, then spawn two effects and start falling. */
+void func_80111554(Obj *o) {
+    Obj *parent = o->unk90;
+    s16 dy, dx;
+    s16 *playerY;
+    s16 pos[6];
+
+    dx = parent->unk40->h.i - o->unkB4;
+    dy = parent->y.h.i - o->unkB6;
+    o->unk40->h.i += dx;
+    o->y.h.i += dy;
+    o->unkB4 = parent->unk40->h.i;
+    o->unkB6 = parent->y.h.i;
+    func_80022E44(o);
+    switch (o->unk5) {
+    case 0:
+        D_800A53D8[1] += dx;
+        playerY = &D_800A53AE;
+        *playerY += dy;
+        break;
+    case 1:
+        func_80023794(o->unk6B);
+        pos[1] = o->unk40->h.i;
+        pos[3] = o->y.h.i;
+        pos[5] = o->unk44->h.i;
+        func_80042104(D_80114E4A, pos, -64, -1024, (u8 *)o);
+        func_80042104(D_80114E4A, pos, 64, -1024, (u8 *)o);
+        o->unk5 = 3;
+        /* Keep the timer and state stores in order before the stage check. */
+        ((volatile Obj *)o)->unk20 = 10;
+        *(volatile u16 *)&o->unkAC = 1;
+        if (*(s32 *)&D_8009BCC8 == 0x30009)
+            o->unk24 = D_80114D58[o->unkC & 0x7F][1];
+        else
+            o->unk24 = D_80114C98[D_8009BCC8 * 4 + (o->unkC & 0x7F)][1];
+        func_800229FC(o);
+        o->unk69 = 0;
+        o->unk7C = 128;
+        o->unk7E = 256;
+        o->unk78 = ((o->unk38 + 2048) & 4095) >> 4;
+        if (o->unk78 > 128)
+            o->unk78 = 128;
+        o->unk8C = o->unk78 + 128;
+        break;
+    case 2:
+        o->unk0 = 1;
+        o->unk4 = 1;
+        o->unk5 = 0;
+        break;
+    case 3:
+        if (--o->unk20 == -1) {
+            o->unk0 = 3;
+            o->unk5++;
+        }
+        /* fall through */
+    case 4:
+        if (!o->unk1) {
+            o->unk4 = 3;
+            break;
+        }
+        func_80023020(o);
+        func_80111118(o);
+        if (o->y.h.i >= -174) {
+            o->unk20 = 10;
+            o->unk0 = 2;
+            o->unk5 = 7;
+        }
+        break;
+    case 5:
+        func_800EAC50(o, o->x.h.i, o->y.h.i, o->z.h.i);
+        func_80023794(o->unk6B);
+        o->unk4++;
+        break;
+    case 7:
+        func_800EAC50(o, o->x.h.i, o->y.h.i, o->z.h.i);
+        o->unk4++;
+        break;
+    }
+}
 
 /* Probably: falling debris: accelerate down (max 0x400) until func_800436CC hits ground, then flag and advance. */
 void func_80111870(Obj *o) {
@@ -681,7 +762,6 @@ void func_80111870(Obj *o) {
 }
 
 extern u8 D_80115078[][6];
-void func_800EAC50(Obj *, s16, s16, s16);
 
 /* Drop under gravity, launch a pair of objects and switch to the stage animation. */
 void func_80111938(Obj *o) {
