@@ -16,24 +16,6 @@ void func_8012EE80(Obj *);
 void func_8012F1DC(Obj *);
 void func_8012F5E4(Obj *);
 
-static inline s32 x00_NearTarget(Obj *obj) {
-    Obj *target = (Obj *)D_8009BCB0;
-
-    if (!target) return 0;
-    if ((u16)(obj->unk44->h.i - target->unk44->h.i + 45) > 90) return 0;
-    if ((u16)(obj->y.h.i - target->y.h.i + 126) > 252) return 0;
-    return (u16)(obj->unk40->h.i - target->unk40->h.i + 16) <= 32;
-}
-
-static inline s32 x00_NearPlayer(Obj *obj) {
-    s16 dy;
-
-    if ((u16)(obj->unk44->h.i - D_1F800172 + 45) > 90) return 0;
-    dy = D_1F80016E - obj->y.h.i;
-    if (dy >= -31 || (u16)(dy + 172) > 172) return 0;
-    return (u16)(obj->unk40->h.i - D_1F80016A + 16) <= 32;
-}
-
 /* Set up the linked parts and select a movement handler by proximity and contact. */
 void func_8012E0A4(Obj *obj) {
     Fix32 pos[3];
@@ -93,19 +75,43 @@ void func_8012E0A4(Obj *obj) {
         obj->unkF = D_800A5398.unkF + obj->unk7A;
         if (!func_80022E44(obj)) break;
         if (!obj->unk5) {
-            if (obj->unkC == 1 && x00_NearTarget(obj)) {
-                obj->unk5 = 1;
-                obj->unk6 = 0;
-            } else if (x00_NearPlayer(obj)) {
-                if (!(D_8009BCEC & 2) && D_800A5398.unk0 == 1) {
+            if (obj->unkC == 1) {
+                s32 nearTarget;
+                Obj *target = (Obj *)D_8009BCB0;
+
+                if (!target) nearTarget = 0;
+                else if ((u16)(obj->unk44->h.i - target->unk44->h.i + 45) > 90) nearTarget = 0;
+                else if ((u16)(obj->y.h.i - target->y.h.i + 126) > 252) nearTarget = 0;
+                else nearTarget = (u16)(obj->unk40->h.i - target->unk40->h.i + 16) <= 32;
+                if (nearTarget) {
                     obj->unk5 = 1;
                     obj->unk6 = 0;
+                    goto dispatch;
                 }
-            } else if (obj->unk68) {
-                obj->unk5 = 2;
-                obj->unk6 = 0;
+            }
+            {
+                s32 nearPlayer;
+                s16 dy;
+
+                if ((u16)(obj->unk44->h.i - D_1F800172 + 45) > 90) {
+                    nearPlayer = 0;
+                } else {
+                    dy = D_1F80016E - obj->y.h.i;
+                    if (dy >= -31 || (u16)(dy + 172) > 172) nearPlayer = 0;
+                    else nearPlayer = (u16)(obj->unk40->h.i - D_1F80016A + 16) <= 32;
+                }
+                if (nearPlayer) {
+                    if (!(D_8009BCEC & 2) && D_800A5398.unk0 == 1) {
+                        obj->unk5 = 1;
+                        obj->unk6 = 0;
+                    }
+                } else if (obj->unk68) {
+                    obj->unk5 = 2;
+                    obj->unk6 = 0;
+                }
             }
         }
+dispatch:
         switch (obj->unk5) {
         case 0: func_8012E4F8(obj); break;
         case 1: func_8012E6C4(obj); break;
@@ -125,26 +131,22 @@ void func_8012E0A4(Obj *obj) {
     }
 }
 
-static inline void update_child_parts(Obj *obj, void (*update)(Obj *), void (*update_part)(Obj *)) {
-    if (obj->unk3 == 0) {
-        s32 i;
-        Obj *part;
-
-        update(obj);
-        part = obj->unk94;
-        for (i = 1; i < 3; i++, part = part->unk94) {
-            update_part(part);
-            part->unk6 = obj->unk6;
-        }
-    }
-}
-
 void func_8012E56C(Obj *);
 void func_8012E6B0(Obj *);
 
 /* Update the subtype-zero object and propagate its substate to both child parts. */
 void func_8012E4F8(Obj *obj) {
-    update_child_parts(obj, func_8012E56C, func_8012E6B0);
+    if (obj->unk3 == 0) {
+        s32 i;
+        Obj *part;
+
+        func_8012E56C(obj);
+        part = obj->unk94;
+        for (i = 1; i < 3; i++, part = part->unk94) {
+            func_8012E6B0(part);
+            part->unk6 = obj->unk6;
+        }
+    }
 }
 
 /* Slow and reverse the rotation, then accelerate in the opposite direction. */
@@ -206,27 +208,14 @@ void func_8012E6C4(Obj *obj) {
     }
 }
 
-static inline void x00_SetQuad(X00Vertex *a, X00Vertex *b, X00Vertex *c, X00Vertex *d) {
-    a->x = -4;
-    a->y = 0;
-    a->z = 0;
-    b->x = 4;
-    b->y = 0;
-    b->z = 0;
-    c->x = -4;
-    c->y = 32;
-    c->z = 0;
-    d->x = 4;
-    d->y = 32;
-    d->z = 0;
-}
-
 /* Stretch the jumping sprite and bounce again when the player is in range. */
 void func_8012E738(Obj *obj) {
     X00Vertex *a = &VERTICES(obj)[0];
     X00Vertex *b = &VERTICES(obj)[1];
     X00Vertex *c = &VERTICES(obj)[2];
     X00Vertex *d = &VERTICES(obj)[3];
+    s16 dy;
+    s32 nearPlayer;
 
     switch (obj->unk6) {
     case 0:
@@ -236,7 +225,18 @@ void func_8012E738(Obj *obj) {
         obj->unk69 = 0;
         obj->unk20 = 0;
         obj->unk22 = 0;
-        x00_SetQuad(a, b, c, d);
+        a->x = -4;
+        a->y = 0;
+        a->z = 0;
+        b->x = 4;
+        b->y = 0;
+        b->z = 0;
+        c->x = -4;
+        c->y = 32;
+        c->z = 0;
+        d->x = 4;
+        d->y = 32;
+        d->z = 0;
         obj->unkA = 4;
         obj->unk6++;
         break;
@@ -311,11 +311,29 @@ void func_8012E738(Obj *obj) {
         }
         obj->y.w += obj->unk82 << 8;
         obj->unk82 += obj->unk7E;
-        if (x00_NearPlayer(obj)) {
+        if ((u16)(obj->unk44->h.i - D_1F800172 + 45) > 90) {
+            nearPlayer = 0;
+        } else {
+            dy = D_1F80016E - obj->y.h.i;
+            if (dy >= -31 || (u16)(dy + 172) > 172) nearPlayer = 0;
+            else nearPlayer = (u16)(obj->unk40->h.i - D_1F80016A + 16) <= 32;
+        }
+        if (nearPlayer) {
             obj->unk82 = -1792;
             obj->unk7E = 128;
             obj->unk6 = 1;
-            x00_SetQuad(a, b, c, d);
+            a->x = -4;
+            a->y = 0;
+            a->z = 0;
+            b->x = 4;
+            b->y = 0;
+            b->z = 0;
+            c->x = -4;
+            c->y = 32;
+            c->z = 0;
+            d->x = 4;
+            d->y = 32;
+            d->z = 0;
         }
         if (obj->y.h.i >= obj->unk34) {
             Obj *part = obj->unk94;
@@ -331,17 +349,6 @@ void func_8012E738(Obj *obj) {
         obj->unk5 = 0;
         obj->unk6 = 0;
         obj->unkA = 2;
-        break;
-    }
-}
-
-static inline void x00_TurnPart(Obj *obj) {
-    switch (obj->unk2E) {
-    case 1:
-        obj->unk8C = (obj->unk8C + 8) & 255;
-        break;
-    case 3:
-        obj->unk8C = (obj->unk8C - 8) & 255;
         break;
     }
 }
@@ -366,7 +373,14 @@ void func_8012EBA8(Obj *obj) {
         obj->unk22 = obj->unk90->unk22;
         obj->unk2E = obj->unk90->unk2E;
         if (obj->unk20 < 10) obj->unk8C = (obj->unk8C + 6) & 255;
-        x00_TurnPart(obj);
+        switch (obj->unk2E) {
+        case 1:
+            obj->unk8C = (obj->unk8C + 8) & 255;
+            break;
+        case 3:
+            obj->unk8C = (obj->unk8C - 8) & 255;
+            break;
+        }
         break;
     case 2:
         if (obj->unk8C) {
@@ -399,7 +413,14 @@ void func_8012ED24(Obj *obj) {
         obj->unk22 = obj->unk90->unk20;
         obj->unk2E = obj->unk90->unk2E;
         if (obj->unk20 < 10) obj->unk8C = (obj->unk8C - 6) & 255;
-        x00_TurnPart(obj);
+        switch (obj->unk2E) {
+        case 1:
+            obj->unk8C = (obj->unk8C + 8) & 255;
+            break;
+        case 3:
+            obj->unk8C = (obj->unk8C - 8) & 255;
+            break;
+        }
         break;
     case 2:
         if (obj->unk8C) {
@@ -421,7 +442,17 @@ void func_8012F1C8(Obj *);
 
 /* Update the subtype-zero object and propagate its substate to both child parts. */
 void func_8012EE80(Obj *obj) {
-    update_child_parts(obj, func_8012EEF4, func_8012F1C8);
+    if (obj->unk3 == 0) {
+        s32 i;
+        Obj *part;
+
+        func_8012EEF4(obj);
+        part = obj->unk94;
+        for (i = 1; i < 3; i++, part = part->unk94) {
+            func_8012F1C8(part);
+            part->unk6 = obj->unk6;
+        }
+    }
 }
 
 /* Reverse the swing with smaller steps on successive turns. */
@@ -488,7 +519,17 @@ void func_8012F250(Obj *);
 
 /* Update the subtype-zero object and propagate its substate to both child parts. */
 void func_8012F1DC(Obj *obj) {
-    update_child_parts(obj, func_8012F250, func_8012F250);
+    if (obj->unk3 == 0) {
+        s32 i;
+        Obj *part;
+
+        func_8012F250(obj);
+        part = obj->unk94;
+        for (i = 1; i < 3; i++, part = part->unk94) {
+            func_8012F250(part);
+            part->unk6 = obj->unk6;
+        }
+    }
 }
 
 /* Swing the player and object together before lowering the object to its start height. */
@@ -601,7 +642,17 @@ void func_8012F658(Obj *);
 
 /* Update the subtype-zero object and propagate its substate to both child parts. */
 void func_8012F5E4(Obj *obj) {
-    update_child_parts(obj, func_8012F658, func_8012F658);
+    if (obj->unk3 == 0) {
+        s32 i;
+        Obj *part;
+
+        func_8012F658(obj);
+        part = obj->unk94;
+        for (i = 1; i < 3; i++, part = part->unk94) {
+            func_8012F658(part);
+            part->unk6 = obj->unk6;
+        }
+    }
 }
 
 /* Swing the linked parts, lower them, then rotate the side parts and release. */
@@ -736,23 +787,6 @@ void func_8012FA34(s16 index, s32 slot) {
 extern void *D_8013A078;
 extern u16 D_80138584[];
 
-static inline void x00_ChooseAction(Obj *obj) {
-    s32 dx;
-    s32 dy;
-    u16 action = D_80138584[func_80022570() & 15];
-
-    obj->unk7 = 0;
-    obj->unk6 = action;
-    if (obj->unk44->h.i == D_800A53DC[1]) {
-        dy = (u16)D_800A53AE - (u16)obj->y.h.i + 48;
-        dx = (u16)D_800A53D8[1] - (u16)obj->unk40->h.i;
-        if ((u16)(dx + 128) < 256 && (u16)dy < 248) {
-            obj->unk6 = 4;
-            obj->unk7 = 0;
-        }
-    }
-}
-
 /* Choose the next action when the animation timer expires. */
 void func_8012FAE4(Obj *obj) {
     switch (obj->unk7) {
@@ -765,7 +799,22 @@ void func_8012FAE4(Obj *obj) {
         obj->unk7++;
         /* Fall through. */
     case 1:
-        if (--obj->unk20 == 0) x00_ChooseAction(obj);
+        if (--obj->unk20 == 0) {
+            s32 dx;
+            s32 dy;
+            u16 action = D_80138584[func_80022570() & 15];
+
+            obj->unk7 = 0;
+            obj->unk6 = action;
+            if (obj->unk44->h.i == D_800A53DC[1]) {
+                dy = (u16)D_800A53AE - (u16)obj->y.h.i + 48;
+                dx = (u16)D_800A53D8[1] - (u16)obj->unk40->h.i;
+                if ((u16)(dx + 128) < 256 && (u16)dy < 248) {
+                    obj->unk6 = 4;
+                    obj->unk7 = 0;
+                }
+            }
+        }
         break;
     }
     func_80022A50(obj);
@@ -773,7 +822,8 @@ void func_8012FAE4(Obj *obj) {
 
 extern void *D_8013A090, *D_8013A094;
 
-static inline void x00_RepeatAnimation(Obj *obj, s32 action) {
+/* Repeat animation six three times before choosing an action. */
+void func_8012FC1C(Obj *obj) {
     switch (obj->unk7) {
     case 0:
         obj->unk20 = 138;
@@ -783,52 +833,68 @@ static inline void x00_RepeatAnimation(Obj *obj, s32 action) {
         /* fall through */
     case 1:
         if (--obj->unk22 == 0) {
-            if (action == 6) {
-                *(u16 *)&obj->unkAC = 6;
-                obj->unk24 = D_8013A090;
-            } else {
-                *(u16 *)&obj->unkAC = 7;
-                obj->unk24 = D_8013A094;
-            }
+            *(u16 *)&obj->unkAC = 6;
+            obj->unk24 = D_8013A090;
             func_800229FC(obj);
-            if (action == 7 && *(u16 *)((u8 *)obj + 0xCA)) func_8001FFE8(19);
             obj->unk22 = 46;
         }
-        if (--obj->unk20 == 0) x00_ChooseAction(obj);
+        if (--obj->unk20 == 0) {
+            s32 dx;
+            s32 dy;
+            u16 action = D_80138584[func_80022570() & 15];
+
+            obj->unk7 = 0;
+            obj->unk6 = action;
+            if (obj->unk44->h.i == D_800A53DC[1]) {
+                dy = (u16)D_800A53AE - (u16)obj->y.h.i + 48;
+                dx = (u16)D_800A53D8[1] - (u16)obj->unk40->h.i;
+                if ((u16)(dx + 128) < 256 && (u16)dy < 248) {
+                    obj->unk6 = 4;
+                    obj->unk7 = 0;
+                }
+            }
+        }
         break;
     }
     func_80022A50(obj);
 }
 
-/* Repeat animation six three times before choosing an action. */
-void func_8012FC1C(Obj *obj) {
-    x00_RepeatAnimation(obj, 6);
-}
-
 /* Repeat animation seven with an optional sound at each restart. */
 void func_8012FD7C(Obj *obj) {
-    x00_RepeatAnimation(obj, 7);
-}
-
-/* The halfword result keeps the random rolls separate from the final height test. */
-static inline s32 x00_CloseToPlayer(Obj *obj) {
-    s32 selected;
-    s16 close;
-    s32 dy, random;
-
-    if (obj->unk44->h.i != D_800A53DC[1]) {
-        selected = 0;
-    } else {
-        close = 0;
-        if ((u16)(D_800A53D8[1] - obj->unk40->h.i + 64) < 128 && (random = func_80022570() & 15) < 12) {
-            close = 1;
-        } else if ((u16)(D_800A53D8[1] - obj->unk40->h.i + 128) < 256 && (random = func_80022570() & 15) < 6) {
-            close = 1;
+    switch (obj->unk7) {
+    case 0:
+        obj->unk20 = 138;
+        obj->unk22 = 1;
+        obj->unkB4 = 0;
+        obj->unk7++;
+        /* fall through */
+    case 1:
+        if (--obj->unk22 == 0) {
+            *(u16 *)&obj->unkAC = 7;
+            obj->unk24 = D_8013A094;
+            func_800229FC(obj);
+            if (*(u16 *)((u8 *)obj + 0xCA)) func_8001FFE8(19);
+            obj->unk22 = 46;
         }
-        dy = (u16)D_800A53AE - (u16)obj->y.h.i + 48;
-        selected = close == 1 && (u16)dy < 248;
+        if (--obj->unk20 == 0) {
+            s32 dx;
+            s32 dy;
+            u16 action = D_80138584[func_80022570() & 15];
+
+            obj->unk7 = 0;
+            obj->unk6 = action;
+            if (obj->unk44->h.i == D_800A53DC[1]) {
+                dy = (u16)D_800A53AE - (u16)obj->y.h.i + 48;
+                dx = (u16)D_800A53D8[1] - (u16)obj->unk40->h.i;
+                if ((u16)(dx + 128) < 256 && (u16)dy < 248) {
+                    obj->unk6 = 4;
+                    obj->unk7 = 0;
+                }
+            }
+        }
+        break;
     }
-    return selected;
+    func_80022A50(obj);
 }
 
 extern void *D_8013A080, *D_8013A0A4, *D_8013A0B4;
@@ -843,39 +909,21 @@ typedef struct { Fix32 x, y, z; } X00Position;
 #define FLAP_DIR(obj) (*(u16 *)&(obj)->padC8[0])
 #define AUDIBLE(obj) (*(u16 *)&(obj)->padC8[2])
 
-static inline void x00_FlightAnimation(Obj *obj) {
-    *(u16 *)&obj->unkAC = 2;
-    obj->unk24 = D_8013A080;
-    func_800229FC(obj);
-}
-
-static inline void x00_Flap(Obj *obj) {
-    if (--FLAP_TIMER(obj) == 0) {
-        FLAP_TIMER(obj) = 56;
-        if (AUDIBLE(obj)) func_8001FFE8(18);
-    }
-}
-
-static inline void x00_SnapLane(Obj *obj) {
-    s32 dz = (s16)(obj->unk44->h.i % 90);
-
-    if (dz >= 80) obj->unk44->h.i += 90 - dz;
-    if (dz <= 10) obj->unk44->h.i -= dz;
-}
-
 /* Patrol, check for the player and fly back to the starting position. */
 void func_8012FEF4(Obj *obj) {
     SVec2 from, to;
     s16 dx, step;
     s16 *limits;
-    s32 angle, next;
+    s32 angle, next, dz;
 
     switch (obj->unk7) {
     case 0:
         if (obj->unkB4) {
             *(volatile s16 *)&obj->unk22 = 240;
             FLAP_TIMER(obj) = 1;
-            x00_FlightAnimation(obj);
+            *(u16 *)&obj->unkAC = 2;
+            obj->unk24 = D_8013A080;
+            func_800229FC(obj);
             /* Share the state write with the transition out of case 6. */
             next = 4;
             goto advance;
@@ -883,7 +931,9 @@ void func_8012FEF4(Obj *obj) {
             *(volatile s16 *)&obj->unk22 = 56;
             *(volatile u16 *)&obj->unkB4 = 1;
             FLAP_TIMER(obj) = 1;
-            x00_FlightAnimation(obj);
+            *(u16 *)&obj->unkAC = 2;
+            obj->unk24 = D_8013A080;
+            func_800229FC(obj);
             obj->unk28 = D_800771FC;
             obj->unk7++;
         }
@@ -894,30 +944,43 @@ void func_8012FEF4(Obj *obj) {
             FLAP_TIMER(obj) = 1;
             obj->unk7++;
         }
-        x00_Flap(obj);
+        if (--FLAP_TIMER(obj) == 0) {
+            FLAP_TIMER(obj) = 56;
+            if (AUDIBLE(obj)) func_8001FFE8(18);
+        }
         break;
     case 2:
         obj->y.w += obj->unk82 << 8;
         obj->unk82 -= 16;
         if (obj->unk82 <= -512 || func_80044620((u8 *)obj, obj->unk40->h.i, obj->y.h.i - 24)) {
-            x00_FlightAnimation(obj);
+            *(u16 *)&obj->unkAC = 2;
+            obj->unk24 = D_8013A080;
+            func_800229FC(obj);
             FLAP_TIMER(obj) = 1;
             FLAP_DIR(obj) = 0;
             obj->unk7++;
         }
-        x00_Flap(obj);
+        if (--FLAP_TIMER(obj) == 0) {
+            FLAP_TIMER(obj) = 56;
+            if (AUDIBLE(obj)) func_8001FFE8(18);
+        }
         break;
     case 3:
         obj->y.w += obj->unk82 << 8;
         obj->unk82 += 16;
         if (obj->unk82 >= 0 || func_80044620((u8 *)obj, obj->unk40->h.i, obj->y.h.i - 24)) {
-            x00_FlightAnimation(obj);
+            *(u16 *)&obj->unkAC = 2;
+            obj->unk24 = D_8013A080;
+            func_800229FC(obj);
             FLAP_TIMER(obj) = 1;
             FLAP_DIR(obj) = 0;
             obj->unk22 = 240;
             obj->unk7++;
         }
-        x00_Flap(obj);
+        if (--FLAP_TIMER(obj) == 0) {
+            FLAP_TIMER(obj) = 56;
+            if (AUDIBLE(obj)) func_8001FFE8(18);
+        }
         break;
     case 4:
         if (--FLAP_TIMER(obj) == 0) {
@@ -927,11 +990,30 @@ void func_8012FEF4(Obj *obj) {
         }
         if (--obj->unk22 == 0) {
             *(volatile s16 *)&obj->unk20 = 240;
-            x00_FlightAnimation(obj);
+            *(u16 *)&obj->unkAC = 2;
+            obj->unk24 = D_8013A080;
+            func_800229FC(obj);
             obj->unk7 = 9;
         }
         if (obj->unk22 == 180 || obj->unk22 == 60) {
-            if (x00_CloseToPlayer(obj)) {
+            s32 selected;
+            /* The halfword keeps random rolls separate from the final height test. */
+            s16 close;
+            s32 dy, random;
+
+            if (obj->unk44->h.i != D_800A53DC[1]) {
+                selected = 0;
+            } else {
+                close = 0;
+                if ((u16)(D_800A53D8[1] - obj->unk40->h.i + 64) < 128 && (random = func_80022570() & 15) < 12) {
+                    close = 1;
+                } else if ((u16)(D_800A53D8[1] - obj->unk40->h.i + 128) < 256 && (random = func_80022570() & 15) < 6) {
+                    close = 1;
+                }
+                dy = (u16)D_800A53AE - (u16)obj->y.h.i + 48;
+                selected = close == 1 && (u16)dy < 248;
+            }
+            if (selected) {
                 obj->unk5 = 1;
                 obj->unk7 = obj->unk6 = 0;
             } else {
@@ -959,17 +1041,24 @@ void func_8012FEF4(Obj *obj) {
         if (--obj->unk22 == 0 || (u16)dx > obj->unkBA * 2 ||
             func_80044620((u8 *)obj, obj->unk40->h.i + step, obj->y.h.i + 24)) {
             *(volatile s16 *)&obj->unk22 = 60;
-            x00_FlightAnimation(obj);
+            *(u16 *)&obj->unkAC = 2;
+            obj->unk24 = D_8013A080;
+            func_800229FC(obj);
             obj->unk7++;
         } else {
             limits = D_80138578[obj->unk3];
             if (obj->unk40->h.i < limits[0] || obj->unk40->h.i > limits[1]) {
-                x00_FlightAnimation(obj);
+                *(u16 *)&obj->unkAC = 2;
+                obj->unk24 = D_8013A080;
+                func_800229FC(obj);
                 obj->unk7 = 9;
             }
         }
         func_80022618(obj, obj->unk2E);
-        x00_Flap(obj);
+        if (--FLAP_TIMER(obj) == 0) {
+            FLAP_TIMER(obj) = 56;
+            if (AUDIBLE(obj)) func_8001FFE8(18);
+        }
         break;
     case 6:
         if (--obj->unk22 == 0) {
@@ -987,7 +1076,24 @@ advance:
         break;
     case 7:
         if (--obj->unk22 == 0) {
-            if (x00_CloseToPlayer(obj)) {
+            s32 selected;
+            /* The halfword keeps random rolls separate from the final height test. */
+            s16 close;
+            s32 dy, random;
+
+            if (obj->unk44->h.i != D_800A53DC[1]) {
+                selected = 0;
+            } else {
+                close = 0;
+                if ((u16)(D_800A53D8[1] - obj->unk40->h.i + 64) < 128 && (random = func_80022570() & 15) < 12) {
+                    close = 1;
+                } else if ((u16)(D_800A53D8[1] - obj->unk40->h.i + 128) < 256 && (random = func_80022570() & 15) < 6) {
+                    close = 1;
+                }
+                dy = (u16)D_800A53AE - (u16)obj->y.h.i + 48;
+                selected = close == 1 && (u16)dy < 248;
+            }
+            if (selected) {
                 obj->unk5 = 1;
                 obj->unk7 = obj->unk6 = 0;
             } else {
@@ -1014,7 +1120,9 @@ advance:
         dx = ((obj->x.w - obj->unk30) >> 16) + 4;
         if ((u16)dx < 8 || func_80044620((u8 *)obj, obj->unk40->h.i + step, obj->y.h.i + 24)) {
             *(volatile s16 *)&obj->unk22 = 60;
-            x00_FlightAnimation(obj);
+            *(u16 *)&obj->unkAC = 2;
+            obj->unk24 = D_8013A080;
+            func_800229FC(obj);
             obj->unk7++;
         }
         func_80022618(obj, obj->unk2E);
@@ -1029,22 +1137,48 @@ advance:
         angle = (func_8002331C(from, to) + 256) & 248;
         obj->unk40->w += func_8002296C(angle, 512) << 8;
         obj->y.w += func_8002293C(angle, 512) << 8;
-        x00_SnapLane(obj);
+        dz = (s16)(obj->unk44->h.i % 90);
+
+        if (dz >= 80) obj->unk44->h.i += 90 - dz;
+        if (dz <= 10) obj->unk44->h.i -= dz;
         step = START_X(obj) - obj->unk40->h.i + 4;
         if ((u16)step < 8) {
             obj->unk40->h.i = START_X(obj);
             obj->unk20 = 180;
             obj->unk7++;
         }
-        x00_Flap(obj);
+        if (--FLAP_TIMER(obj) == 0) {
+            FLAP_TIMER(obj) = 56;
+            if (AUDIBLE(obj)) func_8001FFE8(18);
+        }
         break;
     case 10:
         obj->y.w += ((START_Y(obj) << 16) - obj->y.w) >> 5;
-        x00_SnapLane(obj);
-        x00_Flap(obj);
+        dz = (s16)(obj->unk44->h.i % 90);
+
+        if (dz >= 80) obj->unk44->h.i += 90 - dz;
+        if (dz <= 10) obj->unk44->h.i -= dz;
+        if (--FLAP_TIMER(obj) == 0) {
+            FLAP_TIMER(obj) = 56;
+            if (AUDIBLE(obj)) func_8001FFE8(18);
+        }
         if ((u16)(START_Y(obj) - obj->y.h.i + 4) < 8) {
+            s32 dx, dy;
+            u16 action;
+
             obj->unkB4 = 0;
-            x00_ChooseAction(obj);
+            action = D_80138584[func_80022570() & 15];
+
+            obj->unk7 = 0;
+            obj->unk6 = action;
+            if (obj->unk44->h.i == D_800A53DC[1]) {
+                dy = (u16)D_800A53AE - (u16)obj->y.h.i + 48;
+                dx = (u16)D_800A53D8[1] - (u16)obj->unk40->h.i;
+                if ((u16)(dx + 128) < 256 && (u16)dy < 248) {
+                    obj->unk6 = 4;
+                    obj->unk7 = 0;
+                }
+            }
         } else if (--obj->unk20 == 0) {
             obj->unk6 = 3;
             obj->unk7 = 0;
@@ -1082,7 +1216,24 @@ void func_80130B28(Obj *obj) {
             obj->unk22 = 84;
         }
         if (--obj->unk20 == 0) {
-            if (x00_CloseToPlayer(obj)) {
+            s32 selected;
+            /* The halfword keeps random rolls separate from the final height test. */
+            s16 close;
+            s32 dy, random;
+
+            if (obj->unk44->h.i != D_800A53DC[1]) {
+                selected = 0;
+            } else {
+                close = 0;
+                if ((u16)(D_800A53D8[1] - obj->unk40->h.i + 64) < 128 && (random = func_80022570() & 15) < 12) {
+                    close = 1;
+                } else if ((u16)(D_800A53D8[1] - obj->unk40->h.i + 128) < 256 && (random = func_80022570() & 15) < 6) {
+                    close = 1;
+                }
+                dy = (u16)D_800A53AE - (u16)obj->y.h.i + 48;
+                selected = close == 1 && (u16)dy < 248;
+            }
+            if (selected) {
                 obj->unk5 = 1;
                 obj->unk6 = 0;
                 obj->unk7 = 0;
@@ -1100,32 +1251,9 @@ void func_80130B28(Obj *obj) {
 extern void *D_8013A0B8, *D_8013A0C0, *D_8013A0C4;
 extern u16 D_801385C4[];
 
-static inline void x00_BreakDive(Obj *obj, s32 next) {
-    obj->unk6A = 0;
-    x00_FlightAnimation(obj);
-    obj->unk82 = -1024;
-    obj->unk20 = 30;
-    obj->unk7 = next;
-}
-
-static inline s32 x00_DiveBlocked(Obj *obj) {
-    if (func_80044620((u8 *)obj, obj->unk40->h.i + 32, obj->y.h.i + 24) ||
-        func_80044620((u8 *)obj, obj->unk40->h.i - 32, obj->y.h.i + 24)) return 1;
-    return 0;
-}
-
-static inline void x00_AimAtPlayer(Obj *obj) {
-    SVec2 from, to;
-
-    from.x = obj->unk40->h.i;
-    from.y = obj->y.h.i;
-    to.x = D_800A53D8[1];
-    to.y = D_800A53AE;
-    *(u16 *)&obj->unkCC = func_8002331C(from, to) + 256;
-}
-
 /* Dive toward the player, carry them after contact, then release and rise. */
 void func_80130D14(Obj *obj) {
+    SVec2 from, to;
     s16 *limits;
     Obj *player;
     s16 dx;
@@ -1147,7 +1275,9 @@ void func_80130D14(Obj *obj) {
             *(volatile s16 *)&obj->unk82 = -1024;
             *(volatile s16 *)&obj->unk22 = 56;
             *(volatile s16 *)&obj->unk80 = 0;
-            x00_FlightAnimation(obj);
+            *(u16 *)&obj->unkAC = 2;
+            obj->unk24 = D_8013A080;
+            func_800229FC(obj);
             obj->unk7++;
         }
         break;
@@ -1161,7 +1291,11 @@ void func_80130D14(Obj *obj) {
         break;
     case 3:
         if (--obj->unk22 == 0) {
-            x00_AimAtPlayer(obj);
+            from.x = obj->unk40->h.i;
+            from.y = obj->y.h.i;
+            to.x = D_800A53D8[1];
+            to.y = D_800A53AE;
+            *(u16 *)&obj->unkCC = func_8002331C(from, to) + 256;
             obj->unkB6 = 0;
             obj->unk22 = 120;
             obj->unk6A = 1;
@@ -1169,7 +1303,11 @@ void func_80130D14(Obj *obj) {
         }
         break;
     case 4:
-        x00_AimAtPlayer(obj);
+        from.x = obj->unk40->h.i;
+        from.y = obj->y.h.i;
+        to.x = D_800A53D8[1];
+        to.y = D_800A53AE;
+        *(u16 *)&obj->unkCC = func_8002331C(from, to) + 256;
         obj->unk40->w += func_8002296C(*(u16 *)&obj->unkCC & 248, obj->unkB6) << 8;
         obj->y.w += func_8002293C(*(u16 *)&obj->unkCC & 248, obj->unkB6) << 8;
         if (obj->unkB6 < 1024) obj->unkB6 += 32;
@@ -1182,12 +1320,39 @@ void func_80130D14(Obj *obj) {
             func_8001FFE8(20);
             obj->unk7++;
         } else if (--obj->unk22 == 0) {
-            x00_BreakDive(obj, 11);
-        } else if (x00_DiveBlocked(obj)) {
-            x00_BreakDive(obj, 11);
+            obj->unk6A = 0;
+            *(u16 *)&obj->unkAC = 2;
+            obj->unk24 = D_8013A080;
+            func_800229FC(obj);
+            obj->unk82 = -1024;
+            obj->unk20 = 30;
+            obj->unk7 = 11;
         } else {
-            limits = D_80138578[obj->unk3];
-            if (obj->unk40->h.i < limits[0] || obj->unk40->h.i > limits[1]) x00_BreakDive(obj, 9);
+            s32 blocked;
+
+            if (func_80044620((u8 *)obj, obj->unk40->h.i + 32, obj->y.h.i + 24) ||
+                func_80044620((u8 *)obj, obj->unk40->h.i - 32, obj->y.h.i + 24)) blocked = 1;
+            else blocked = 0;
+            if (blocked) {
+                obj->unk6A = 0;
+                *(u16 *)&obj->unkAC = 2;
+                obj->unk24 = D_8013A080;
+                func_800229FC(obj);
+                obj->unk82 = -1024;
+                obj->unk20 = 30;
+                obj->unk7 = 11;
+            } else {
+                limits = D_80138578[obj->unk3];
+                if (obj->unk40->h.i < limits[0] || obj->unk40->h.i > limits[1]) {
+                    obj->unk6A = 0;
+                    *(u16 *)&obj->unkAC = 2;
+                    obj->unk24 = D_8013A080;
+                    func_800229FC(obj);
+                    obj->unk82 = -1024;
+                    obj->unk20 = 30;
+                    obj->unk7 = 9;
+                }
+            }
         }
         break;
     case 5:
@@ -1299,26 +1464,6 @@ void func_801313EC(Obj *obj) {
 
 extern void *D_8013A084;
 
-static inline void x00_UploadFrame(s16 index, s32 slot) {
-    TileRect rect;
-    rect.x = 448 + slot * 32;
-    rect.y = 160;
-    rect.w = 32;
-    rect.h = 96;
-    ClearImage(&rect, 0, 0, 0);
-    func_8003A614(D_1F800350, index, D_800D7188, 0xA001C0);
-    func_80017498(D_800D7188, (s16)(449 + slot * 32), 160, 224, 496);
-}
-
-static inline void x00_DrawAction(Obj *obj) {
-    if (func_80022E44(obj)) {
-        func_80022A50(obj);
-        *(u16 *)&obj->padC8[2] = 1;
-    } else {
-        *(u16 *)&obj->padC8[2] = 0;
-    }
-}
-
 /* Dispatch flight and hit reactions, alternating texture buffers on each new frame. */
 void func_801314B8(Obj *obj) {
     s16 step;
@@ -1337,7 +1482,9 @@ void func_801314B8(Obj *obj) {
         *(volatile s32 *)&obj->unk84 = 0;
         *(volatile s32 *)&obj->unk88 = 0;
         *(volatile s32 *)&obj->unk8C = 0;
-        x00_FlightAnimation(obj);
+        *(u16 *)&obj->unkAC = 2;
+        obj->unk24 = D_8013A080;
+        func_800229FC(obj);
         obj->unk3C = D_1F8002DC[0];
         obj->unk28 = D_800771FC;
         obj->unk20 = 1;
@@ -1412,7 +1559,9 @@ void func_801314B8(Obj *obj) {
                 break;
             case 1:
                 if (--obj->unk20 == 0) {
-                    x00_FlightAnimation(obj);
+                    *(u16 *)&obj->unkAC = 2;
+                    obj->unk24 = D_8013A080;
+                    func_800229FC(obj);
                     obj->unk6++;
                 }
                 step = obj->unk2E ? -8 : 8;
@@ -1440,11 +1589,21 @@ void func_801314B8(Obj *obj) {
                 }
                 break;
             }
-            x00_DrawAction(obj);
+            if (func_80022E44(obj)) {
+                func_80022A50(obj);
+                *(u16 *)&obj->padC8[2] = 1;
+            } else {
+                *(u16 *)&obj->padC8[2] = 0;
+            }
             break;
         case 1:
             func_801313EC(obj);
-            x00_DrawAction(obj);
+            if (func_80022E44(obj)) {
+                func_80022A50(obj);
+                *(u16 *)&obj->padC8[2] = 1;
+            } else {
+                *(u16 *)&obj->padC8[2] = 0;
+            }
             break;
         case 2:
             switch (obj->unk6) {
@@ -1479,20 +1638,29 @@ void func_801314B8(Obj *obj) {
     if (*(u16 *)&obj->padC8[2] == 1 && obj->unkC4 != *(u16 *)obj->unk24) {
         obj->unkC4 = *(u16 *)obj->unk24;
         *(u16 *)&obj->unkC6 ^= 1;
-        x00_UploadFrame(obj->unkC4, *(u16 *)&obj->unkC6);
+        {
+            s16 index = obj->unkC4;
+            s32 slot = *(u16 *)&obj->unkC6;
+            TileRect rect;
+            /* Keep the decode destination in the third argument register.
+               GCC otherwise saves its address across the call. */
+            register u8 *pixels asm("a2");
+
+            rect.x = 448 + slot * 32;
+            rect.y = 160;
+            rect.w = 32;
+            rect.h = 96;
+            ClearImage(&rect, 0, 0, 0);
+            pixels = D_800D7188;
+            func_8003A614(D_1F800350, index, pixels, 0xA001C0);
+            func_80017498(D_800D7188, (s16)(449 + slot * 32), 160, 224, 496);
+        }
     }
 }
 
 extern void *D_8013A594[];
 extern void (*D_80138624[])(Obj *);
 extern X00Vertex D_80138630[][4];
-
-static inline void x00_ResetVertices(Obj *obj) {
-    VERTICES(obj)[0] = D_80138630[obj->unkC][0];
-    VERTICES(obj)[1] = D_80138630[obj->unkC][1];
-    VERTICES(obj)[2] = D_80138630[obj->unkC][2];
-    VERTICES(obj)[3] = D_80138630[obj->unkC][3];
-}
 
 /* Initialize a four-vertex sprite and restore its shape after contact. */
 void func_80131BF8(Obj *obj) {
@@ -1513,14 +1681,20 @@ void func_80131BF8(Obj *obj) {
         obj->unk6B = 0;
         obj->unk5 = 0;
         obj->unk4++;
-        x00_ResetVertices(obj);
+        VERTICES(obj)[0] = D_80138630[obj->unkC][0];
+        VERTICES(obj)[1] = D_80138630[obj->unkC][1];
+        VERTICES(obj)[2] = D_80138630[obj->unkC][2];
+        VERTICES(obj)[3] = D_80138630[obj->unkC][3];
         func_800229FC(obj);
         break;
     case 1:
         if (func_80022E44(obj)) {
             D_80138624[obj->unk3](obj);
         } else if (obj->unk5) {
-            x00_ResetVertices(obj);
+            VERTICES(obj)[0] = D_80138630[obj->unkC][0];
+            VERTICES(obj)[1] = D_80138630[obj->unkC][1];
+            VERTICES(obj)[2] = D_80138630[obj->unkC][2];
+            VERTICES(obj)[3] = D_80138630[obj->unkC][3];
             obj->unk5 = 0;
         }
         break;
@@ -1537,8 +1711,9 @@ void func_80131BF8(Obj *obj) {
 void func_80131EF4(void) {
 }
 
-/* Block-local links keep the timer calculation in its original register. */
-static inline void x00_ShiftVertices(Obj *obj, s32 withChild) {
+/* Shift the linked vertices on contact and restore them over time. */
+void func_80131EFC(Obj *obj) {
+    /* Block-local links keep the timer calculation in its original register. */
     switch (obj->unk5) {
     case 0:
         if (obj->unk69) {
@@ -1554,24 +1729,20 @@ static inline void x00_ShiftVertices(Obj *obj, s32 withChild) {
             Obj *child, *parent;
 
             obj->unk20 += 4;
-            if (withChild) child = obj->unk94;
+            child = obj->unk94;
             parent = obj->unk90;
             if (obj->unk69 == 2) {
                 VERTICES(parent)[2].y++;
                 VERTICES(obj)[0].y++;
                 VERTICES(obj)[2].y++;
-                if (withChild) {
-                    VERTICES(child)[0].y++;
-                    VERTICES(child)[2].y++;
-                }
+                VERTICES(child)[0].y++;
+                VERTICES(child)[2].y++;
             } else if (obj->unk69 == 3) {
                 VERTICES(parent)[3].y++;
                 VERTICES(obj)[1].y++;
                 VERTICES(obj)[3].y++;
-                if (withChild) {
-                    VERTICES(child)[1].y++;
-                    VERTICES(child)[3].y++;
-                }
+                VERTICES(child)[1].y++;
+                VERTICES(child)[3].y++;
             }
         }
         break;
@@ -1583,24 +1754,20 @@ static inline void x00_ShiftVertices(Obj *obj, s32 withChild) {
             Obj *child, *parent;
 
             if (--obj->unk20 & 3) break;
-            if (withChild) child = obj->unk94;
+            child = obj->unk94;
             parent = obj->unk90;
             if (obj->unk6B == 2) {
                 VERTICES(parent)[2].y--;
                 VERTICES(obj)[0].y--;
                 VERTICES(obj)[2].y--;
-                if (withChild) {
-                    VERTICES(child)[0].y--;
-                    VERTICES(child)[2].y--;
-                }
+                VERTICES(child)[0].y--;
+                VERTICES(child)[2].y--;
             } else if (obj->unk6B == 3) {
                 VERTICES(parent)[3].y--;
                 VERTICES(obj)[1].y--;
                 VERTICES(obj)[3].y--;
-                if (withChild) {
-                    VERTICES(child)[1].y--;
-                    VERTICES(child)[3].y--;
-                }
+                VERTICES(child)[1].y--;
+                VERTICES(child)[3].y--;
             }
         } else {
             obj->unk5 = 0;
@@ -1609,14 +1776,58 @@ static inline void x00_ShiftVertices(Obj *obj, s32 withChild) {
     }
 }
 
-/* Shift the linked vertices on contact and restore them over time. */
-void func_80131EFC(Obj *obj) {
-    x00_ShiftVertices(obj, 1);
-}
-
 /* Shift vertices like the linked part, omitting the child. */
 void func_80132114(Obj *obj) {
-    x00_ShiftVertices(obj, 0);
+    switch (obj->unk5) {
+    case 0:
+        if (obj->unk69) {
+            obj->unk6B = obj->unk69;
+            obj->unk20 = 0;
+            obj->unk5++;
+        }
+        break;
+    case 1:
+        if (!obj->unk69) {
+            obj->unk5++;
+        } else if (obj->unk20 < 32) {
+            Obj *parent;
+
+            obj->unk20 += 4;
+            parent = obj->unk90;
+            if (obj->unk69 == 2) {
+                VERTICES(parent)[2].y++;
+                VERTICES(obj)[0].y++;
+                VERTICES(obj)[2].y++;
+            } else if (obj->unk69 == 3) {
+                VERTICES(parent)[3].y++;
+                VERTICES(obj)[1].y++;
+                VERTICES(obj)[3].y++;
+            }
+        }
+        break;
+    case 2:
+        obj->unk5++;
+        break;
+    case 3:
+        if (obj->unk20) {
+            Obj *parent;
+
+            if (--obj->unk20 & 3) break;
+            parent = obj->unk90;
+            if (obj->unk6B == 2) {
+                VERTICES(parent)[2].y--;
+                VERTICES(obj)[0].y--;
+                VERTICES(obj)[2].y--;
+            } else if (obj->unk6B == 3) {
+                VERTICES(parent)[3].y--;
+                VERTICES(obj)[1].y--;
+                VERTICES(obj)[3].y--;
+            }
+        } else {
+            obj->unk5 = 0;
+        }
+        break;
+    }
 }
 
 extern void *D_8013A4C4[], *D_8013A4C8, *D_8013A4D4;
