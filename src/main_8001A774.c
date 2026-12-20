@@ -382,18 +382,6 @@ void func_8001B0A4(void) {
     }
 }
 
-/* Clear both draw environment backgrounds and switch the task to mode 8. */
-static inline void exit_game_mode(void) {
-    D_8009D6DD = 0;
-    D_8009D6DE = 0;
-    D_8009D6DF = 0;
-    D_8009E3ED = 0;
-    D_8009E3EE = 0;
-    D_8009E3EF = 0;
-    D_1F8001D4->unk4C = 8;
-    D_1F8001D4->unk4E = 0;
-}
-
 extern u8 D_1F8001BB;
 
 /* Initialize mode 1 and route frame completion to a stage restart or mode 8. */
@@ -471,43 +459,16 @@ save_stage:
         D_8009C614 = D_8009BCEA;
         break;
     case 3:
-        exit_game_mode();
+        D_8009D6DD = 0;
+        D_8009D6DE = 0;
+        D_8009D6DF = 0;
+        D_8009E3ED = 0;
+        D_8009E3EE = 0;
+        D_8009E3EF = 0;
+        D_1F8001D4->unk4C = 8;
+        D_1F8001D4->unk4E = 0;
         break;
     }
-}
-
-/* Update the frame, draw or reset the display pools, then process sound. */
-static inline void run_game_frame(s32 mode) {
-    if (!D_1F8001C6) {
-        D_1F8001F8++;
-        func_80034524();
-        func_80029008();
-        if (!D_1F8001C6) {
-            func_8003C9D4();
-            if (mode == 1) {
-                func_8001DFD4();
-                func_8003438C();
-            } else {
-                func_8003438C();
-                func_8001DFD4();
-            }
-            func_8005A074();
-            func_80055BA0();
-        }
-    }
-    if (D_1F8001C6 != 1) {
-        func_80029C48();
-    }
-    if (!D_1F8001C6) {
-        func_8002DA2C();
-        func_8002DB3C();
-    }
-    if (D_1F8001C6 != 2) {
-        func_80046264();
-    } else {
-        func_80017614();
-    }
-    func_8001F6D4();
 }
 
 /* Process the mode 1 input shortcut before updating the frame. */
@@ -525,7 +486,31 @@ void func_8001B5A8(void) {
         }
     }
     func_8001D6C0();
-    run_game_frame(1);
+    if (!D_1F8001C6) {
+        D_1F8001F8++;
+        func_80034524();
+        func_80029008();
+        if (!D_1F8001C6) {
+            func_8003C9D4();
+            func_8001DFD4();
+            func_8003438C();
+            func_8005A074();
+            func_80055BA0();
+        }
+    }
+    if (D_1F8001C6 != 1) {
+        func_80029C48();
+    }
+    if (!D_1F8001C6) {
+        func_8002DA2C();
+        func_8002DB3C();
+    }
+    if (D_1F8001C6 != 2) {
+        func_80046264();
+    } else {
+        func_80017614();
+    }
+    func_8001F6D4();
 }
 
 /* Initialize mode 2, run each frame and allow the held-button exit. */
@@ -567,7 +552,14 @@ void func_8001B780(void) {
         }
         break;
     case 2:
-        exit_game_mode();
+        D_8009D6DD = 0;
+        D_8009D6DE = 0;
+        D_8009D6DF = 0;
+        D_8009E3ED = 0;
+        D_8009E3EE = 0;
+        D_8009E3EF = 0;
+        D_1F8001D4->unk4C = 8;
+        D_1F8001D4->unk4E = 0;
         break;
     }
 }
@@ -598,7 +590,31 @@ void func_8001B944(void) {
         D_1F8003B8 = mode;
         D_1F8003BA = step;
     }
-    run_game_frame(2);
+    if (!D_1F8001C6) {
+        D_1F8001F8++;
+        func_80034524();
+        func_80029008();
+        if (!D_1F8001C6) {
+            func_8003C9D4();
+            func_8003438C();
+            func_8001DFD4();
+            func_8005A074();
+            func_80055BA0();
+        }
+    }
+    if (D_1F8001C6 != 1) {
+        func_80029C48();
+    }
+    if (!D_1F8001C6) {
+        func_8002DA2C();
+        func_8002DB3C();
+    }
+    if (D_1F8001C6 != 2) {
+        func_80046264();
+    } else {
+        func_80017614();
+    }
+    func_8001F6D4();
 }
 
 extern u8 D_8009B000, D_8009B004, D_8009B008;
@@ -844,8 +860,8 @@ void func_8001C2E8(void);
 void func_8001C618(void);
 void func_8001C940(void);
 
-/* Initialize the overlay actor, run the frame callback and return to mode 8 on exit. */
-static inline void run_info_task(s32 overlay) {
+/* Run the info task with its kind-5 actor. */
+void func_8001C104(void) {
     Obj *obj;
     s32 padding[2]; /* Preserve the original stack frame. */
     /* Keep the frame counter address live across the increment. */
@@ -869,7 +885,7 @@ static inline void run_info_task(s32 overlay) {
         obj = (Obj *)func_80018614();
         if (obj) {
             obj->unk0 = 1;
-            obj->unk2 = overlay == 1 ? 5 : overlay == 2 ? 10 : 13;
+            obj->unk2 = 5;
             obj->unk3 = 0;
             obj->x.h.i = 0;
             obj->y.h.i = 0;
@@ -882,13 +898,7 @@ static inline void run_info_task(s32 overlay) {
     case 1:
         counter = &D_8009BCD0;
         *counter = *counter + 1;
-        if (overlay == 1) {
-            func_8001C2E8();
-        } else if (overlay == 2) {
-            func_8001C618();
-        } else {
-            func_8001C940();
-        }
+        func_8001C2E8();
         if (D_1F8001C2) {
             held = D_8009C9D8;
             if ((*held & 8) && (*held & 0x800)) {
@@ -910,47 +920,27 @@ static inline void run_info_task(s32 overlay) {
     }
 }
 
-/* Run the info task with its kind-5 actor. */
-void func_8001C104(void) {
-    run_info_task(1);
-}
-
-/* Select the primitive buffer and run the frame updates for the loaded info overlay. */
-static inline void run_info_frame(s32 overlay) {
+/* Update one frame with the info overlay. */
+void func_8001C2E8(void) {
     D_1F800164 = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
     func_8001D6C0();
     if (!D_1F8001C6) {
         D_1F8001F8++;
         func_80034524();
         if (!D_1F8001C6) {
-            if (overlay == 1) {
-                func_8003C9D4();
-            }
+            func_8003C9D4();
             func_8001DFD4();
             func_8005A074();
-            if (overlay == 1) {
-                func_800EB804();
-            } else if (overlay == 2) {
-                func_800ECEEC();
-            } else {
-                func_800EB5B8();
-            }
+            func_800EB804();
         }
     }
     if (D_1F8001C6 != 1) {
         func_80029C48();
     }
     if (!D_1F8001C6) {
-        if (overlay == 3) {
-            func_8002DA2C();
-        }
         func_8002DB3C();
         if (!D_1F8001C6) {
-            if (overlay == 1) {
-                func_800EAED4();
-            } else if (overlay == 2) {
-                func_800EC588();
-            }
+            func_800EAED4();
             func_8003438C();
         }
     }
@@ -962,29 +952,186 @@ static inline void run_info_frame(s32 overlay) {
     func_8001F6D4();
 }
 
-/* Update one frame with the info overlay. */
-void func_8001C2E8(void) {
-    run_info_frame(1);
-}
-
 /* Run the info2 task with its kind-10 actor. */
 void func_8001C434(void) {
-    run_info_task(2);
+    Obj *obj;
+    s32 padding[2]; /* Preserve the original stack frame. */
+    /* Keep the frame counter address live across the increment. */
+    register u32 *counter __asm__("$2");
+    volatile u16 *held;
+
+    switch (D_1F8001D4->unk4E) {
+    case 0:
+        func_8001758C();
+        func_80017AE0();
+        func_800243E8();
+        func_800246B0();
+        func_80059F7C();
+        func_80028EF4();
+        D_800B0770[0] = 0;
+        D_1F8001CF = 1;
+        if (D_8009BCCF != 1) {
+            func_8002065C();
+        }
+        D_1F8001D4->unk4E++;
+        obj = (Obj *)func_80018614();
+        if (obj) {
+            obj->unk0 = 1;
+            obj->unk2 = 10;
+            obj->unk3 = 0;
+            obj->x.h.i = 0;
+            obj->y.h.i = 0;
+            obj->z.h.i = 0;
+        }
+        D_8009C9DC = 0;
+        D_8009C9D8[0] = D_8009C9DC;
+        D_1F8001FC = 0;
+        break;
+    case 1:
+        counter = &D_8009BCD0;
+        *counter = *counter + 1;
+        func_8001C618();
+        if (D_1F8001C2) {
+            held = D_8009C9D8;
+            if ((*held & 8) && (*held & 0x800)) {
+                D_1F8001D4->unk4E = 3;
+            }
+        }
+        break;
+    case 2:
+    case 3:
+        D_8009D6DD = 0;
+        D_8009D6DE = 0;
+        D_8009D6DF = 0;
+        D_8009E3ED = 0;
+        D_8009E3EE = 0;
+        D_8009E3EF = 0;
+        D_1F8001D4->unk4C = 8;
+        D_1F8001D4->unk4E = 0;
+        break;
+    }
 }
 
 /* Update one frame with the info2 overlay. */
 void func_8001C618(void) {
-    run_info_frame(2);
+    D_1F800164 = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
+    func_8001D6C0();
+    if (!D_1F8001C6) {
+        D_1F8001F8++;
+        func_80034524();
+        if (!D_1F8001C6) {
+            func_8001DFD4();
+            func_8005A074();
+            func_800ECEEC();
+        }
+    }
+    if (D_1F8001C6 != 1) {
+        func_80029C48();
+    }
+    if (!D_1F8001C6) {
+        func_8002DB3C();
+        if (!D_1F8001C6) {
+            func_800EC588();
+            func_8003438C();
+        }
+    }
+    if (D_1F8001C6 != 2) {
+        func_80046264();
+    } else {
+        func_80017614();
+    }
+    func_8001F6D4();
 }
 
 /* Run the info3 task with its kind-13 actor. */
 void func_8001C75C(void) {
-    run_info_task(3);
+    Obj *obj;
+    s32 padding[2]; /* Preserve the original stack frame. */
+    /* Keep the frame counter address live across the increment. */
+    register u32 *counter __asm__("$2");
+    volatile u16 *held;
+
+    switch (D_1F8001D4->unk4E) {
+    case 0:
+        func_8001758C();
+        func_80017AE0();
+        func_800243E8();
+        func_800246B0();
+        func_80059F7C();
+        func_80028EF4();
+        D_800B0770[0] = 0;
+        D_1F8001CF = 1;
+        if (D_8009BCCF != 1) {
+            func_8002065C();
+        }
+        D_1F8001D4->unk4E++;
+        obj = (Obj *)func_80018614();
+        if (obj) {
+            obj->unk0 = 1;
+            obj->unk2 = 13;
+            obj->unk3 = 0;
+            obj->x.h.i = 0;
+            obj->y.h.i = 0;
+            obj->z.h.i = 0;
+        }
+        D_8009C9DC = 0;
+        D_8009C9D8[0] = D_8009C9DC;
+        D_1F8001FC = 0;
+        break;
+    case 1:
+        counter = &D_8009BCD0;
+        *counter = *counter + 1;
+        func_8001C940();
+        if (D_1F8001C2) {
+            held = D_8009C9D8;
+            if ((*held & 8) && (*held & 0x800)) {
+                D_1F8001D4->unk4E = 3;
+            }
+        }
+        break;
+    case 2:
+    case 3:
+        D_8009D6DD = 0;
+        D_8009D6DE = 0;
+        D_8009D6DF = 0;
+        D_8009E3ED = 0;
+        D_8009E3EE = 0;
+        D_8009E3EF = 0;
+        D_1F8001D4->unk4C = 8;
+        D_1F8001D4->unk4E = 0;
+        break;
+    }
 }
 
 /* Update one frame with the info3 overlay. */
 void func_8001C940(void) {
-    run_info_frame(3);
+    D_1F800164 = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
+    func_8001D6C0();
+    if (!D_1F8001C6) {
+        D_1F8001F8++;
+        func_80034524();
+        if (!D_1F8001C6) {
+            func_8001DFD4();
+            func_8005A074();
+            func_800EB5B8();
+        }
+    }
+    if (D_1F8001C6 != 1) {
+        func_80029C48();
+    }
+    if (!D_1F8001C6) {
+        func_8002DA2C();
+        func_8002DB3C();
+        if (!D_1F8001C6) {
+            func_8003438C();
+        }
+    }
+    if (D_1F8001C6 != 2) {
+        func_80046264();
+    } else {
+        func_80017614();
+    }
+    func_8001F6D4();
 }
 
 void func_80023CE0(s32, s32);
@@ -1293,83 +1440,93 @@ void func_8001D29C(void)
 }
 
 
-/* Load the game-over overlay, run its countdown and switch back to the main task. */
-static inline void run_gover_task(s32 mode) {
+/* Run mode 1 and start sequence playback at the 60-frame mark. */
+void func_8001D2F0(void) {
     STask *task;
     s16 remaining;
 
     switch (D_1F8001D4->unk4C) {
     case 0:
-        if (!mode) {
-            func_80028CE4();
-            func_80020C00(0);
-        }
         *(s16 *)((u8 *)D_1F8001D4 + 0x5C) = 240;
         D_1F8001D4->unk4E = 0;
         D_1F8001D4->unk4C++;
-        if (!mode) {
-            func_80020FAC();
-        }
         D_1F8001CE = 0;
         func_800222B8(0x5D, 1);
         break;
     case 1:
         if (D_1F8001CE) {
-            if (!mode) {
-                SetDispMask(1);
-            }
             D_1F8001D4->unk4C++;
         }
         break;
     case 2:
-        if (mode) {
-            func_800E7E68();
-        } else {
-            func_800E7CDC();
-        }
+        func_800E7E68();
         task = D_1F8001D4;
         remaining = --*(s16 *)((u8 *)task + 0x5C);
         if (remaining == -1) {
             task->unk4C++;
-        } else if (mode) {
+        } else {
             if (remaining > 60 && (D_1F8001FC & 0x6008)) {
                 *(s16 *)((u8 *)task + 0x5C) = 60;
             }
             if (*(s16 *)((u8 *)D_1F8001D4 + 0x5C) == 60) {
                 func_80020C00(1);
             }
-        } else if (remaining < 200 && (D_1F8001FC & 0x6008)) {
-            *(s16 *)((u8 *)task + 0x5C) = 0;
         }
-        if (mode) {
-            func_8001F6D4();
-        }
+        func_8001F6D4();
         break;
     case 3:
-        if (mode) {
-            func_80020FAC();
-            D_1F8001D0 = 0;
-        }
+        func_80020FAC();
+        D_1F8001D0 = 0;
         *(s16 *)((u8 *)D_1F8001D4 + 0x48) = 1;
         D_1F8001D4->unk4A = 0;
         D_1F8001D4->unk4C = 0;
         D_1F8001D4->unk4E = 0;
-        if (!mode) {
-            D_1F8001D0 = 0;
-        }
         func_800172C4((int)func_80019844);
         break;
     }
 }
 
-/* Run mode 1 and start sequence playback at the 60-frame mark. */
-void func_8001D2F0(void) {
-    run_gover_task(1);
-}
-
 /* Run mode 0 and allow input to end the countdown below 200 frames. */
 void func_8001D480(void) {
-    run_gover_task(0);
+    STask *task;
+    s16 remaining;
+
+    switch (D_1F8001D4->unk4C) {
+    case 0:
+        func_80028CE4();
+        func_80020C00(0);
+        *(s16 *)((u8 *)D_1F8001D4 + 0x5C) = 240;
+        D_1F8001D4->unk4E = 0;
+        D_1F8001D4->unk4C++;
+        func_80020FAC();
+        D_1F8001CE = 0;
+        func_800222B8(0x5D, 1);
+        break;
+    case 1:
+        if (D_1F8001CE) {
+            SetDispMask(1);
+            D_1F8001D4->unk4C++;
+        }
+        break;
+    case 2:
+        func_800E7CDC();
+        task = D_1F8001D4;
+        remaining = --*(s16 *)((u8 *)task + 0x5C);
+        if (remaining == -1) {
+            task->unk4C++;
+        } else if (remaining < 200 && (D_1F8001FC & 0x6008)) {
+            *(s16 *)((u8 *)task + 0x5C) = 0;
+        }
+        break;
+    case 3:
+        *(s16 *)((u8 *)D_1F8001D4 + 0x48) = 1;
+        D_1F8001D4->unk4A = 0;
+        D_1F8001D4->unk4C = 0;
+        D_1F8001D4->unk4E = 0;
+        D_1F8001D0 = 0;
+        func_800172C4((int)func_80019844);
+        break;
+    }
 }
 
 /* Save the current task substates and start the mode transition. */
@@ -2275,8 +2432,8 @@ void func_8002065C(void) { func_80020778(-1); }
 /* func_80020778(x). */
 void func_8002067C(s16 x) { func_80020778(x); }
 
-/* Apply the adjustment for the current stage and area. */
-static inline s32 adjustStageVolume(s32 value) {
+/* Apply the stage and area volume adjustments to a supplied value. */
+s32 func_800206A0(s32 value) {
     switch (D_8009BCC8) {
     case 0:
     case 2:
@@ -2315,11 +2472,6 @@ static inline s32 adjustStageVolume(s32 value) {
     return value;
 }
 
-/* Apply the stage and area volume adjustments to a supplied value. */
-s32 func_800206A0(s32 value) {
-    return adjustStageVolume(value);
-}
-
 extern u16 D_80077B5C[];
 s16 SsSeqOpen(void *data, s16 bank);
 void SsSetMVol(s16 left, s16 right);
@@ -2351,11 +2503,81 @@ s32 func_80020778(s16 depth) {
     if (D_80077CE8[*stage][2]) {
         SsSeqSetVol(D_800A2790, 0, 0);
         D_8009B08C = 0;
-        target = adjustStageVolume((s16)D_80077B5C[*stage]);
+        target = (s16)D_80077B5C[*stage];
+        switch (D_8009BCC8) {
+        case 0:
+        case 2:
+            target += 5;
+            break;
+        case 6:
+            switch (D_8009BCCA) {
+            case 0:
+                target -= 5;
+                break;
+            /* Separate equal cases preserve the original three-way dispatch. */
+            case 1:
+                target += 12;
+                break;
+            case 2:
+                target += 12;
+                break;
+            }
+            break;
+        case 9:
+            switch (D_8009BCCA) {
+            case 0:
+                target -= 11;
+                break;
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+                target += 10;
+                break;
+            }
+            break;
+        }
         D_8009B090 = target;
         D_8009B07C = 1;
     } else {
-        adjusted = adjustStageVolume((s16)D_80077B5C[*stage]);
+        adjusted = (s16)D_80077B5C[*stage];
+        switch (D_8009BCC8) {
+        case 0:
+        case 2:
+            adjusted += 5;
+            break;
+        case 6:
+            switch (D_8009BCCA) {
+            case 0:
+                adjusted -= 5;
+                break;
+            /* Separate equal cases preserve the original three-way dispatch. */
+            case 1:
+                adjusted += 12;
+                break;
+            case 2:
+                adjusted += 12;
+                break;
+            }
+            break;
+        case 9:
+            switch (D_8009BCCA) {
+            case 0:
+                adjusted -= 11;
+                break;
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+                adjusted += 10;
+                break;
+            }
+            break;
+        }
         value = adjusted;
         SsSeqSetVol(D_800A2790, value, value);
         D_8009B078 = value;
@@ -2430,7 +2652,42 @@ void func_80020CB0(void) {
         return;
     }
     /* The table lookup and adjustment read the stage independently. */
-    value = adjustStageVolume((s16)D_80077B5C[D_8009BCA0.unk28]);
+    value = (s16)D_80077B5C[D_8009BCA0.unk28];
+    switch (D_8009BCC8) {
+    case 0:
+    case 2:
+        value += 5;
+        break;
+    case 6:
+        switch (D_8009BCCA) {
+        case 0:
+            value -= 5;
+            break;
+        /* Separate equal cases preserve the original three-way dispatch. */
+        case 1:
+            value += 12;
+            break;
+        case 2:
+            value += 12;
+            break;
+        }
+        break;
+    case 9:
+        switch (D_8009BCCA) {
+        case 0:
+            value -= 11;
+            break;
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+            value += 10;
+            break;
+        }
+        break;
+    }
     SsSeqSetVol(D_800A2790, value, value);
     D_8009B074 = 0;
 }
