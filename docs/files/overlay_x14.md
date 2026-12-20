@@ -100,6 +100,7 @@ table shares the start of the module's read-only section with the label
 | `func_801234A0` | Initialize and update the type 0x4B object variants. |
 | `func_80123814` | Accelerate along the starting angle and emit effects at random intervals. |
 | `func_80123E14` | Launch the object, roll along slopes and slow it when it leaves the floor. |
+| `func_8012426C` | Update animation bounds, expand the effect and advance to the release state after the timer expires. |
 | `func_801244F8` | Dispatch the type 0x50 animation, rolling object and paired effects. |
 | `func_801229DC` | Spawn a type-0x4B object eight units to the side of its parent. Proposed name: `x14_SpawnType4BChild`. |
 | `func_80116A60` | Set up the scaled sprite, activate it, or release it. |
@@ -200,7 +201,6 @@ The second label in each pair falls inside the enclosing routine. Refresh existi
 | `func_80118D9C` | 5/67 | The two masked angle stores and subtraction use different registers. |
 | `func_8011AB74` | 5/503 | The part pointer spills 16 bytes too high. Storing a separate cursor on the stack reaches the correct slot but changes the reload register. |
 | `func_8011B350` | 5/512 | As in `func_8011AB74`, the part pointer spills 16 bytes too high. A separate UV cursor leaves the same offset. Removing the frame padding shifts the other spills. |
-| `func_8012225C` | 4/34 | Child pointer copy and allocation branch scheduling. |
-| `func_80123760` | 4/45 | Child pointer copy and allocation branch scheduling. |
-| `func_80123B8C` | 4/53 | Child pointer copy and allocation branch scheduling. |
-| `func_8012426C` | 13/163 | Bounds table pointer registers and the order of the level load. |
+| `func_8012225C` | 4/34 | Binding the child to `v1` leaves an extra copy. Reusing the argument moves the active flag assignment into the delay slot. |
+| `func_80123760` | 4/45 | Binding the child to `a0` leaves an extra copy. Reusing the parent argument also changes the prologue. |
+| `func_80123B8C` | 4/53 | Binding the child to `v1` leaves an extra copy. Binding the active flag to `v0` moves its assignment into the delay slot. |

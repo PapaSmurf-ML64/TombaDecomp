@@ -153,7 +153,7 @@ void func_8012212C(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: Allocation branch scheduling and child pointer copies differ (4/34 words). */
+/* NONMATCHING notes: Binding the child to v1 leaves a copy at the allocation branch (4/34 words). Reusing the argument moves the active flag assignment into the delay slot. */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_80121DF0", func_8012225C);
 
 extern void *D_80129344[];
@@ -668,7 +668,7 @@ void func_801234A0(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: Allocation branch scheduling and child pointer copies differ (4/45 words). */
+/* NONMATCHING notes: Binding the child to a0 leaves 4/45 words different at allocation. Reusing the parent argument changes the prologue and branch delay slot. */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_80121DF0", func_80123760);
 
 s16 func_80044620(u8 *, s16, s16);
@@ -767,7 +767,7 @@ void func_80123814(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: Allocation branch scheduling and child pointer copies differ (4/53 words). */
+/* NONMATCHING notes: Binding the child to v1 leaves 4/53 words different at allocation. Binding the active flag instead moves its assignment into the delay slot. */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_80121DF0", func_80123B8C);
 
 /* Clamp at the outer bounds or probe eight units in the direction of travel. */
@@ -937,10 +937,82 @@ void func_80123E14(Obj *obj) {
     obj->unk8C = *(u8 *)&obj->unk8C;
 }
 
-/* NONMATCHING notes: Bounds pointer registers and level load ordering differ (13/163 words). */
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_80121DF0", func_8012426C);
+extern s16 D_80125A6C[][4], D_80125A9C[][4];
 
-void func_8012426C(Obj *);
+/* Copy one row of the animation bounds table. */
+static inline void x14LoadBounds(Obj *obj, s16 bounds[][4], u32 index) {
+    /* Reuse v0 for the first bound so v1 can advance through the row. */
+    register u32 offset __asm__("v0") = index * sizeof(*bounds);
+    register s16 *row __asm__("v1") = (s16 *)(offset + (u8 *)bounds);
+    register s16 first __asm__("v0") = *row++;
+
+    obj->unk6C = first;
+    obj->unk6E = *row++;
+    obj->unk70 = *row++;
+    obj->unk72 = *row;
+}
+
+/* Animate the two variants, then expand them for a fixed time before release. */
+void func_8012426C(Obj *obj) {
+    u32 level;
+
+    switch (obj->unk5) {
+    case 0:
+        if (obj->unkC) {
+            x14LoadBounds(obj, D_80125A9C, 0);
+        }
+        func_8001FFE8(D_8009BCCA == 7 ? 244 : 228);
+        obj->unk5++;
+        /* Fall through. */
+    case 1:
+        if (obj->unkC) {
+            obj->unk1 = 0;
+            obj->y.h.i--;
+        } else {
+            x14LoadBounds(obj, D_80125A6C, ((u16 *)obj->unk24)[1]);
+            obj->unk1 = 1;
+        }
+        if (func_80022A50(obj)) {
+            obj->unk20 = 60;
+            obj->unk5++;
+        }
+        break;
+    case 2:
+        if (obj->unkC) {
+            level = obj->unkA5 + 4;
+            obj->unk1 = 1;
+            obj->y.h.i--;
+            obj->unk24 = NULL;
+            if (level > 255) {
+                *(s8 *)&obj->unkA5 = -1;
+            } else {
+                obj->unkA5 = level;
+            }
+            x14LoadBounds(obj, D_80125A9C, obj->unkA5 >> 4);
+        } else {
+            obj->unk0 = 2;
+            obj->unk1 = 1;
+            if ((obj->unk7C -= 2) <= 0) {
+                obj->unk7C = 0;
+            }
+            level = obj->unkA5 + 4;
+            if (level > 255) {
+                *(s8 *)&obj->unkA5 = -1;
+            } else {
+                obj->unkA5 = level;
+            }
+            obj->unkA6 = obj->unkA5;
+        }
+        if (--obj->unk20 == -1) {
+            obj->unk0 = 2;
+            obj->unk4 = 3;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
+
 extern void *D_801293AC[];
 
 /* Copy the position and facing into a type 0x50 child. */
