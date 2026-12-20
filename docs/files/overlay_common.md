@@ -162,6 +162,7 @@ From the source comments; not yet described in the sections above.
 | `func_800F2940` | Probably: play sound 0x1C, reset; if flag 0xBE&0x20, play sound 0x3E and spawn two effects at the object. |
 | `func_800F29FC` | Probably: init a 10-frame state (heading by facing) and enter sub-state 3. |
 | `func_800F324C` | Probably: flag HUD block (byte 8 = 1, byte 7 = facing flags) and enter sub-state 4/3. |
+| `func_800F329C` | Vary jump height with the held button, then check for contact and descent. |
 | `func_800F36AC` | Probably: play sound 0x1C, reset, then state 0x1F/1 if flag 0xBE&0x20 else 1/0. |
 | `func_800F3730` | Probably: offset the held object according to the release direction. |
 | `func_800F4230` | Position the actor around its origin and set rotation from the signed phase. |

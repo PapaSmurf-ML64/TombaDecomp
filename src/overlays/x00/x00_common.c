@@ -1474,7 +1474,129 @@ void func_800F324C(Obj *o) {
     o->unk6 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F329C);
+void func_8010E750(Obj *);
+s32 func_80042F20(Obj *);
+
+/* Vary jump height with the held button, then check for contact and descent. */
+void func_800F329C(Obj *o) {
+    u8 *h;
+    s32 angle;
+    /* Keep the movement argument in a0 across both drift updates. */
+    register Obj *actor asm("a0");
+
+    switch (o->unk6) {
+    case 0:
+        o->unk9E = 0;
+        o->unk69 = 0;
+        o->unk9C = 1;
+        o->pad9F[1] = 0;
+        o->unk9E = 0;
+        o->unkAA = 0;
+        o->padC3 = 0;
+        o->unk8C = 0;
+        o->unkB0 = 0;
+        o->unkB6 = 0;
+        o->unk7C = 0;
+        *(u16 *)(D_8009B698 + 32) = 0;
+        D_8009B698[8] = 0;
+        func_8010E678(o);
+        o->y.h.i -= 4;
+        func_80020058(2, 4);
+        o->unk6 = 1;
+        /* fall through */
+    case 1:
+        if (o->unk7E >= 0) {
+            D_8009B698[8] = 1;
+            o->unk6 = 2;
+        }
+        if (D_8009C9D8[0] & D_1F8003C6) {
+            u8 *held = D_8009B698;
+            if (held[8])
+                goto move;
+            if (++*(u16 *)(held + 32) >= 14) {
+                held[8] = 1;
+                o->unk6 = 2;
+            }
+        } else {
+            D_8009B698[8] = 1;
+            if (*(u16 *)(D_8009B698 + 32) >= 5) {
+                o->unk6 = 2;
+                goto move;
+            }
+            (*(u16 *)(D_8009B698 + 32))++;
+        }
+        func_8010E678(o);
+        /* fall through */
+    case 2:
+    move:
+        actor = o;
+        o->unk40->w += D_8009BCA0.unkC * 256;
+        o->y.w += D_8009BCA0.unkE * 256;
+        func_8010E750(actor);
+        func_8010DE48(o);
+        o->unk40->w += o->unk7C * 256;
+        func_8010E444(o);
+        func_80022924(o);
+        if (o->unkAC == 2) {
+            D_8009C650 = *(Obj **)o->padE4;
+            D_8009B698[8] = 0;
+            o->unkA5 = 0;
+            o->unk5 = 14;
+            o->unk6 = 0;
+            break;
+        }
+        func_800436CC((u8 *)o, o->unk40->h.i, (s16)(o->y.h.i + 16));
+        if (func_80042F20(o)) {
+            D_8009B698[8] = 1;
+            D_8009B698[7] = o->unk2E;
+            o->unk9C = 2;
+            o->unk20 = 10;
+            o->unk5 = 4;
+            o->unk7E = 0;
+            o->unkAC = 1;
+            o->unk6 = 3;
+            o->unk7E = 0;
+            o->unk82 = 0;
+        }
+        if (o->unk7E > 0) {
+            D_8009B698[8] = 1;
+            D_8009B698[7] = o->unk2E;
+            o->unk9C = 2;
+            o->unk20 = 10;
+            o->unk5 = 4;
+            o->unk7E = 0;
+            o->unkAC = 1;
+            o->unk6 = 3;
+        } else if (!(h = D_8009B698)[0] && !o->unkC6) {
+            o->unk2E = (s8)h[7];
+            *(u16 *)(h + 0x2C) = 4;
+            if (*(u16 *)(h + 0x2E) != 4) {
+                *(u16 *)(h + 0x2C) = 4;
+                func_800EEF64(o);
+                func_80022A24(o, 0);
+                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            }
+            angle = 16;
+            o->unk9D = 0;
+            o->unk20 = 0;
+            o->unk84 = 0;
+            if (o->unk2E & 1)
+                angle = 240;
+            o->unk88 = angle;
+            o->unk8C = 0;
+            o->unk5 = 2;
+        }
+        if (o->padC8[0]) {
+            D_8009B698[8] = 0;
+            o->unkAC = 0;
+            o->unkA7 = 0;
+            o->unk9C = 0;
+            o->unk5 = 50;
+            o->unk6 = 0;
+        }
+        break;
+    }
+}
 
 /* Probably: play sound 0x1C, reset, then state 0x1F/1 if flag 0xBE&0x20 else 1/0. */
 void func_800F36AC(Obj *o) {
@@ -3686,8 +3808,6 @@ void func_80104028(Obj *o) {
     D_8009C650->unk8C = (o->unk88 - 0xC0) & 0xFF;
 }
 
-s32 func_80042F20(Obj *);
-
 /* Probably: carry the current object (D_8009C650) along with this one, move, and stop vertical motion when it lands or hits ground. */
 void func_80104118(Obj *o) {
     Obj *c = D_8009C650;
@@ -4830,8 +4950,6 @@ void func_801087E4(Obj *o) {
         break;
     }
 }
-
-void func_8010E750(Obj *);
 
 /* Update horizontal motion while a direction is held and reset on release. */
 void func_80108B3C(Obj *o) {
