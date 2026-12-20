@@ -1,12 +1,13 @@
 """Regression checks for progress after moving functions between files."""
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 if __package__:
-    from .update_readme import count, psyq_progress, regional_progress
+    from .update_readme import count, psyq_progress, regional_progress, collect_overlays
 else:
-    from update_readme import count, psyq_progress, regional_progress
+    from update_readme import count, psyq_progress, regional_progress, collect_overlays
 
 
 class ProgressTest(unittest.TestCase):
@@ -27,6 +28,21 @@ class ProgressTest(unittest.TestCase):
             jp.write_text(header + row + row)
             with self.assertRaises(ValueError):
                 regional_progress(root, 2)
+
+    def test_one_row_per_overlay_and_one_for_shared_code(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for area, unit in [('x00', 'x00_common'), ('x01', 'x01_common'),
+                               ('x01', 'x01_a'), ('x01', 'x01_b')]:
+                src = root / 'src/overlays' / area
+                src.mkdir(parents=True, exist_ok=True)
+                (src / (unit + '.c')).write_text('void func_80000000(void) {}')
+                folder = root / 'asm/overlays' / area / 'nonmatchings' / unit
+                folder.mkdir(parents=True)
+                (folder / 'func_80000000.s').write_text('nonmatching func_80000000, 0x8')
+            with patch(collect_overlays.__module__ + '.ROOT', tmp):
+                self.assertEqual(collect_overlays(), [
+                    ('Shared area code', 1, 1, 8, 8), ('x01', 2, 2, 16, 16)])
 
     def test_library_objects(self):
         with tempfile.TemporaryDirectory() as tmp:

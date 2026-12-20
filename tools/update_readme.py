@@ -36,22 +36,17 @@ def count(c, asmdir):
 
 
 def collect_overlays():
-    """Count the shared area units once, grouped under x00."""
-    rows = []
-    common = []
+    """One row per overlay plus one for all shared area code."""
+    groups = {}
     for c in sorted(glob.glob(os.path.join(ROOT, 'src', 'overlays', '*', '*.c'))):
         ovl = os.path.basename(os.path.dirname(c))
         seg = os.path.basename(c)[:-2]
         if seg.endswith('_common') and ovl != 'x00':
             continue
         counts = count(c, os.path.join(ROOT, 'asm', 'overlays', ovl, 'nonmatchings', seg))
-        if seg.endswith('_common'):
-            common.append(counts)
-        else:
-            rows.append((seg,) + counts)
-    if common:
-        rows.append(('area common (x00..x19)',) + tuple(map(sum, zip(*common))))
-    return rows
+        group = 'Shared area code' if seg.endswith('_common') else ovl
+        groups.setdefault(group, []).append((seg, *counts))
+    return [(name, *totals(rows)) for name, rows in groups.items()]
 
 
 def collect():
@@ -71,28 +66,18 @@ def totals(rows):
     return tuple(sum(r[i] for r in rows) for i in range(1, 5))
 
 
-def progress_bar(done, total):
-    width = 20
-    ratio = done / max(total, 1)
-    filled = round(ratio * width)
-    if done < total:
-        filled = min(filled, width - 1)
-    return f'`{"█" * filled}{"░" * (width - filled)}` {pct(done, total):.2f}%'
-
-
 def progress_table(rows, heading, label):
     lines = [
-        f'### {heading}',
-        '',
-        f'| {label} | Matched code | Functions | Bytes left |',
-        '|---|---|---:|---:|',
+        '<details>', f'<summary>{heading}</summary>', '',
+        f'| {label} | C coverage | Functions matched | Bytes left |',
+        '|---|---:|---:|---:|',
     ]
-    for name, matched, functions, done, total in sorted(rows, key=lambda row: -row[4]):
+    for name, matched, functions, done, total in sorted(rows, key=lambda r: (r[3] - r[4], r[0])):
         lines.append(
-            f'| {name} | {progress_bar(done, total)} | '
+            f'| {name} | {pct(done, total):.2f}% | '
             f'{matched:,} / {functions:,} | {total - done:,} |'
         )
-    return lines
+    return lines + ['', '</details>']
 
 
 def psyq_progress(root):
@@ -123,11 +108,11 @@ REGION_STOP = '<!-- REGIONS-END -->'
 def regional_progress(maps, count):
     """Require all 19 maps. An EU row gives the range across slots, never a sum."""
     lines = [
-        REGION_START, '### Japanese and European release progress', '',
-        'Each release is compared with the same US game functions. Exact hits are unique '
-        'byte sequences. Candidates allow address changes. Regional builds have yet to be verified.',
+        REGION_START, '### Japan and Europe', '',
+        'These scans locate US function bodies in regional files. Candidates allow changes to '
+        'addresses. Regional C builds are unverified.',
         '',
-        '| Release | Boot serial | Unique exact hits | Additional unique candidates | Overlays scanned |',
+        '| Release | Boot serial | Unique exact hits | Unique candidates | Overlays scanned |',
         '|---|---|---:|---:|---:|',
     ]
     for name, serial, overlays in (
@@ -147,8 +132,8 @@ def regional_progress(maps, count):
         exact, candidates = map(span, zip(*totals))
         lines.append(f'| {name} | `{serial}` | {exact} / {count:,} | {candidates} | {overlays} |')
     lines.extend([
-        '', 'European hits are per numbered main executable and its 25 overlays. '
-        'Each disc has nine sets. [Disc preparation](docs/REGIONS.md) · '
+        '', 'European function counts apply to each of nine sets per disc. Each set has one main program '
+        'and 25 overlays.', '', '[Disc preparation](docs/REGIONS.md) · '
         '[Comparison method and results](docs/REGION_FUNCTIONS.md) · '
         '[Regional PsyQ coverage](docs/files/psyq.md#regional-signatures)',
         REGION_STOP,
@@ -165,42 +150,32 @@ def block(rows, orows, regions=''):
     main = totals(rows)
     overlays = totals(orows)
     overall = tuple(a + b for a, b in zip(main, overlays))
-    matched, functions, done, total = overall
-    lib_done, lib_total, lib_size, lib_bytes = psyq_progress(ROOT)
     out = [
-        BEGIN,
-        f'![Code matched](https://img.shields.io/badge/code-{pct(done, total):.2f}%25-blue) '
-        f'![Functions matched](https://img.shields.io/badge/functions-{matched}%2F{functions}-blue)',
-        '',
-        '| Scope | Matched code | Bytes matched | Functions matched |',
-        '|---|---|---:|---:|',
+        BEGIN, '### US build', '',
+        'The executable and all 25 overlays rebuild byte-for-byte. Coverage measures bytes '
+        'matched in C. The game total counts shared area code once and excludes PsyQ.', '',
+        '| Scope | C coverage | Bytes matched | Completed | Remaining |',
+        '|---|---:|---:|---:|---:|',
     ]
-    for label, (fn, total_fn, size, total_size) in (
-        ('Overall', overall), ('Main executable', main), ('Overlays', overlays),
+    for label, counts, unit in (
+        ('**Game total**', overall, 'functions'),
+        ('Main executable', main, 'functions'),
+        ('Overlays', overlays, 'functions'),
+        ('[PsyQ 3.7](docs/files/psyq.md)', psyq_progress(ROOT), 'objects'),
     ):
+        done, count, size, total = counts
         out.append(
-            f'| **{label}** | {progress_bar(size, total_size)} | '
-            f'{size:,} / {total_size:,} | {fn:,} / {total_fn:,} |'
+            f'| {label} | {pct(size, total):.2f}% | {size:,} / {total:,} | '
+            f'{done:,} / {count:,} {unit} | {count - done:,} |'
         )
-    out += [
-        '',
-        'Game progress counts shared area-overlay code once. Library progress is separate.',
-        '',
-        '| Retail library | C coverage | Bytes in complete C objects | Objects matched |',
-        '|---|---|---:|---:|',
-        f'| [PsyQ 3.7](docs/files/psyq.md) | {progress_bar(lib_size, lib_bytes)} | '
-        f'{lib_size:,} / {lib_bytes:,} | {lib_done:,} / {lib_total:,} |',
-        '',
-        'All 25 configured overlay images rebuild byte-identically.',
-        '',
-    ]
+    out.append('')
     if regions:
         out += [regions, '']
     files = [(f'`src/{name}.c`', *counts) for name, *counts in rows]
-    overlay_files = [(f'`{name}`', *counts) for name, *counts in orows]
-    out += progress_table(files, 'Main executable by file', 'File')
+    overlay_files = [(name, *counts) for name, *counts in orows]
+    out += progress_table(files, 'US executable by source file', 'Source file')
     out += ['']
-    out += progress_table(overlay_files, 'Progress by overlay', 'Overlay')
+    out += progress_table(overlay_files, 'US overlays and shared code', 'Overlay')
     out += ['', f'_Last updated: {datetime.date.today().isoformat()}_', END]
     return '\n'.join(out)
 
