@@ -228,6 +228,7 @@ void func_8002367C(s32);
 void func_80027A30(u8 *dest, u8 *target, s32 amount);
 s32 func_80023168(s32 dx, s32 dy);
 s32 func_80051804(Obj *obj, Obj *other);
+Obj *func_80059A40(Obj *obj, Obj *unused);
 s32 func_80051A18(Obj *obj, Obj *other);
 s32 func_80045AF8(u8 *p);
 s32 func_80045BA4(u32 *prim, u8 *ot, s32, s32 z, u32 flag);

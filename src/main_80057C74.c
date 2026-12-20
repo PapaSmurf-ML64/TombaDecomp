@@ -873,7 +873,7 @@ s32 func_8005975C(Obj *a, Obj *b) {
 }
 
 /* Scan active candidates until the first accepted hit clears the counter. */
-Obj *func_80059A40(Obj *obj) {
+Obj *func_80059A40(Obj *obj, Obj *unused) {
     Obj **list = (Obj **)D_1F800268;
     Obj *candidate;
 

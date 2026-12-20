@@ -2314,7 +2314,47 @@ void func_8010B2C0(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010B384);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010BB00);
+/* Keep the saved offset from the contact object or move away when contact ends. */
+void func_8010BB00(Obj *o) {
+    /* Keep the candidate in a1 so the offset store follows the argument loads. */
+    register Obj *other asm("a1");
+    register s32 x asm("v1") = o->unk40->h.i;
+
+    register s32 offset asm("v0") = (o->unk2E & 1) ? x - 6 : x + 6;
+    *(s16 *)&o->padE4[4] = offset;
+    other = D_8009E454;
+    offset = (u16)o->y.h.i - 8;
+    *(s16 *)&o->padE4[6] = offset;
+    other = func_80059A40(o, other);
+    if (!other) {
+        register Fix32 *position asm("a1");
+        o->unkF = -8;
+        position = o->unk40;
+        x = position->h.i;
+        offset = (o->unk2E & 1) ? x + 8 : x - 8;
+        position->h.i = offset;
+        o->unk7C = 0;
+        o->unk7E = 0;
+        o->unkB2 = 0;
+        o->unk80 = 0;
+        o->unk82 = 0;
+        o->unk9E = 0;
+        o->unkAA = 0;
+        o->unkAC = 1;
+        func_800ED788(o);
+        o->unk5 = 2;
+        o->unk6 = 3;
+    } else {
+        o->unk40->h.i = other->unk40->h.i + o->unkB8;
+        o->y.h.i = other->y.h.i + o->unkBA + 8;
+        D_8009E454 = other;
+        if (o->unk9E == 11) {
+            o->unkF = -8;
+            o->unk5 = 11;
+            o->unk6 = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010BC24);
 
