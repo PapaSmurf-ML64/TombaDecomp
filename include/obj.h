@@ -14,7 +14,7 @@ typedef union Fix32 {
    layout; field meanings are partly guessed. */
 typedef struct Obj {
     u8 unk0;        /* 0x00: active / class */
-    u8 unk1;        /* 0x01: set to 1 before func_80018C40 */
+    u8 unk1;        /* 0x01: set to 1 when the active object passes the camera bounds check */
     u8 unk2;        /* 0x02: type (bit7 = flag) */
     u8 unk3;        /* 0x03: id / sub-type, indexes animation-set tables */
     u8 unk4;        /* 0x04: state */

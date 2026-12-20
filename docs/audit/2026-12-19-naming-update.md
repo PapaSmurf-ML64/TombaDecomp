@@ -366,7 +366,7 @@ The other `D_800A53xx`/`D_800A54xx` externs (`D_800A539A`, `D_800A53A7`, `D_800A
 
 ## Findings for the coordinator
 
-1. **Duplicate declarations (RULES.md rule 5).** `D_800A53A7` is declared in `include/globals.h` and again in nine source files (x03 ×3, x10 ×2, x18, main_8003473C and others). `D_800A53AC` is declared in globals.h and again in `x01_80137888.c`. `D_8009C974` (main_8003B860, main_8003473C), `D_8009C3E8` (main_8003FC18, main_80022C08), `D_800A539A` (main_800340FC, main_80045D0C), `D_1F800278` (main_8004117C, x09_event) and `D_8009BCC1` (x01, x10) are declared in more than one source file and in no shared header. Removing same-type local copies doesn't change code, but several of these files are under matching locks, so this is left to the coordinator.
+1. **Duplicate declarations (RULES.md rule 5).** `D_800A53A7` is declared in `include/globals.h` and again in eight source files (x03 ×3, x10 ×3, x18 and main_8003473C). `D_800A53AC` is declared in globals.h and again in `x01_80137888.c`. `D_8009C974` (main_8003B860, main_8003473C), `D_8009C3E8` (main_8003FC18, main_80022C08), `D_800A539A` (main_800340FC, main_80045D0C), `D_1F800278` (main_8004117C, x09_event) and `D_8009BCC1` (x01, x10) are declared in more than one source file and in no shared header. Removing same-type local copies doesn't change code, but several of these files are under matching locks, so this is left to the coordinator.
 2. **Stale `Obj` 0x01 comment.** `include/obj.h` still describes 0x01 as "set to 1 before func_80018C40". The C now shows the visibility dispatch sets it for every list (see the struct proposal's `inView`). Comment fix in a shared header, for the coordinator.
 
 ## Applying
