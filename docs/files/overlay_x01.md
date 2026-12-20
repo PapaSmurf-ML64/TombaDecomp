@@ -19,6 +19,7 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 | `func_8012416C` | Resolve contact with a slope and limit horizontal push to eight. |
 | `func_80125630` | Link the contacted object or react according to the contact side. |
 | `func_8012589C` | Propagate contact and release in both directions along the linked pieces. |
+| `func_80126064` | Snap a contacting object to the facing edge of the vertical profile. |
 | `func_801263AC` | Test attachment to a rotating segment and save the offsets on contact. |
 | `func_80126A38` | Snap the object to the slope and copy its angle on landing. |
 | `func_80126BF8` | Align an object with a rotating segment and update its contact angle. |
@@ -289,6 +290,16 @@ and the supplied Z as 16.16 values.
 A failed allocation still advances the attempt index. It leaves
 the offset pointer at the next unused pair, so the subsequent
 successful spawn can have a subtype higher than its offset pair index.
+
+## Bounce recovery
+
+`func_8012D2D0` differs in 3 of 724 words. Reading the phase and facing in
+that order, incrementing a byte phase before reversing the facing, then
+assigning the first frame in a separate block reproduced the initial setup.
+A local motion pointer for each bounce kept the saved state pointer live.
+Separating the frame selection in the first recovery path prevented GCC
+from combining the two landings, but it stored the angle before selecting
+frame 5. Moving the angle store past that block merged the paths again.
 
 ## Resolved delay-slot splits
 
