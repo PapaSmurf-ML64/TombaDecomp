@@ -48,8 +48,255 @@ static inline void awaitDialogue(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: 44/515 words differ in the two jump velocity calculations and state updates. */
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8012668C", func_8012668C);
+/* Run the two jumps, update the player position and start dialogues 19 through 21. */
+void func_8012668C(Obj *obj) {
+    s16 *playerX;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unkF = 2;
+        obj->unk24 = ((X10Event *)obj)->animations[0];
+        func_800229FC(obj);
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        if (D_1F80016A > 3200 && D_1F80016E >= -39) {
+            obj->unkF = -7;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_800A5398.unk0 = 5;
+            D_800A539C = 5;
+            D_800A539D = 100;
+            D_800A539E = 0;
+            func_800EDDDC(&D_800A5398, 30, 0);
+            D_800A53AE = -30;
+            obj->unk34 = -30 * 65536;
+            obj->unk20 = 60;
+            obj->unk6++;
+            func_8001FFE8(14);
+        }
+        break;
+    case 2:
+        if (*(u16 *)D_800A53BC == 61) {
+            func_80028A74(0, 0, 255, 4);
+        }
+        if (--obj->unk20 == -1) {
+            s32 speed;
+            s32 target;
+            /* Save the phase in v1, then reuse it for the vertical delta. */
+            register s32 phase asm("v1");
+            register s32 delta asm("v1");
+
+            target = D_1F800168;
+            phase = obj->unk6;
+            speed = (target - obj->unk40->w) >> 15;
+            obj->unk80 = speed;
+            /* A field read keeps the camera Y load after the X speed store. */
+            target = ((Fix32 *)&D_1F80016C)->w;
+            obj->unk6 = phase + 1;
+            delta = target - obj->y.w;
+            speed = delta >> 15;
+            obj->unk82 = speed;
+            obj->unk7E = -768;
+            obj->unk20 = 128;
+            obj->unkF = -9;
+            func_80022474(obj);
+            obj->unk24 = ((X10Event *)obj)->animations[7];
+            func_800229FC(obj);
+        } else if (obj->unk20 < 30) {
+            func_801264F8(obj, 1);
+        }
+        break;
+    case 3:
+        func_801264F8(obj, 1);
+        func_80022A50(obj);
+        obj->unk40->w += obj->unk80 << 8;
+        obj->y.w += obj->unk82 << 8;
+        obj->unk7E += 16;
+        obj->y.w += obj->unk7E << 8;
+        if (obj->unk7E > 0) {
+            obj->unk6++;
+            obj->unk24 = ((X10Event *)obj)->animations[8];
+            func_800229FC(obj);
+        }
+        obj->unk20--;
+        break;
+    case 4:
+        func_801264F8(obj, 1);
+        func_80022A50(obj);
+        obj->unk40->w += obj->unk80 << 8;
+        obj->y.w += obj->unk82 << 8;
+        if (obj->unk7E < 768) {
+            obj->unk7E += 16;
+            obj->y.w += obj->unk7E << 8;
+        }
+        if (obj->unk20 <= 0) {
+            obj->unk6++;
+            /* Write X before reading camera Y. */
+            *(s16 *)((u8 *)obj + 0x12) = D_1F80016A + 8;
+            obj->y.h.i = D_1F80016E;
+            obj->unk20 = 8;
+        } else {
+            obj->unk20--;
+        }
+        break;
+    case 5:
+        func_801264F8(obj, 1);
+        if (--obj->unk20 == -1) {
+            s32 targetY;
+            /* Reuse v0 for the first phase increment and the launch values.
+             * The second increment stays separate from the horizontal shift. */
+            register s32 phase asm("v0");
+            s32 delta;
+            Fix32 *position;
+            s32 startX;
+            register s32 value asm("v0");
+            s32 next;
+
+            targetY = -120 * 65536;
+            phase = obj->unk6;
+            delta = obj->y.w;
+            position = obj->unk40;
+            phase++;
+            delta = targetY - delta;
+            obj->unk6 = phase;
+            startX = position->w;
+            value = delta >> 15;
+            obj->unk82 = value;
+            value = -1280;
+            obj->unk7E = value;
+            value = 128;
+            obj->unk20 = value;
+            value = 1;
+            obj->unk2E = value;
+            value = 3150 * 65536;
+            next = obj->unk6;
+            value -= startX;
+            next++;
+            value >>= 15;
+            obj->unk80 = value;
+            obj->unk6 = next;
+            obj->unk24 = ((X10Event *)obj)->animations[7];
+            func_800229FC(obj);
+        }
+        break;
+    case 6:
+        func_80022A50(obj);
+        obj->unk40->w += obj->unk80 << 8;
+        obj->y.w += obj->unk82 << 8;
+        obj->unk7E += 24;
+        obj->y.w += obj->unk7E << 8;
+        D_800A5398.x.h.i = obj->x.h.i - 8;
+        D_800A5398.y.h.i = obj->y.h.i;
+        if (obj->unk7E > 0) {
+            obj->unk6++;
+            obj->unk24 = ((X10Event *)obj)->animations[8];
+            func_800229FC(obj);
+        }
+        obj->unk20--;
+        break;
+    case 7:
+        func_80022A50(obj);
+        obj->unk40->w += obj->unk80 << 8;
+        obj->y.w += obj->unk82 << 8;
+        obj->unk7E += 24;
+        obj->y.w += obj->unk7E << 8;
+        D_800A5398.x.h.i = obj->x.h.i - 8;
+        D_800A5398.y.h.i = obj->y.h.i;
+        if (obj->unk7E > 1024) {
+            obj->unk6++;
+        }
+        break;
+    case 8:
+        func_80022A50(obj);
+        obj->unk40->w += obj->unk80 << 8;
+        obj->y.w += obj->unk7E << 8;
+        playerX = &D_800A53AA;
+        *playerX = obj->x.h.i - 8;
+        D_800A5398.y.h.i = obj->y.h.i;
+        if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16)) {
+            obj->unk6++;
+            obj->unk24 = ((X10Event *)obj)->animations[9];
+            func_800229FC(obj);
+            obj->unk20 = 10;
+            D_800A53C6 = 0;
+            *playerX -= 4;
+            D_800A539C = 5;
+            D_800A539D = 0;
+            D_800A539E = 0;
+        }
+        break;
+    case 9:
+        if (--obj->unk20 == -1) {
+            s16 *x = &D_800A53AA;
+            *x -= 4;
+            obj->unk6++;
+            func_80022474(obj);
+            obj->unk24 = ((X10Event *)obj)->animations[4];
+            func_800229FC(obj);
+        }
+        break;
+    case 10:
+        if (func_80022A50(obj)) {
+            s16 *x = &D_800A53AA;
+            *x -= 2;
+            obj->unkF = -7;
+            obj->unk6++;
+        }
+        break;
+    case 11:
+        obj->unk24 = ((X10Event *)obj)->animations[5];
+        func_800229FC(obj);
+        {
+            s16 *x = &D_800A53AA;
+            *x -= 2;
+        }
+        func_80022474(obj);
+        obj->unk6++;
+        obj->unk90 = func_800307AC(2, 19, &obj->x);
+        break;
+    case 12:
+    case 14:
+    case 18:
+        awaitDialogue(obj);
+        break;
+    case 13:
+        obj->unk90 = func_800307AC(2, 20, &obj->x);
+        obj->unk6++;
+        break;
+    case 15:
+        func_8001E220(64, 0, 0);
+        obj->unk20 = 360;
+        obj->unk6++;
+        break;
+    case 17:
+        obj->unk90 = func_800307AC(2, 21, &obj->x);
+        obj->unk6++;
+        break;
+    case 19:
+        func_80029788(159, 1, 1);
+        obj->unk20 = 80;
+        obj->unk6++;
+        break;
+    case 16:
+    case 20:
+        if (--obj->unk20 == -1) {
+            obj->unk6++;
+        }
+        break;
+    case 21:
+        D_8009C3E0 = 1;
+        D_8009BCA7 = 0;
+        D_8009BCAA = 0;
+        D_800A5398.unk0 = 1;
+        D_800A539C = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        obj->unk5++;
+        obj->unk6 = 0;
+        break;
+    }
+}
 
 static inline void startDialogue(Obj *obj, s32 id) {
     func_80022474(obj);
@@ -319,7 +566,6 @@ void func_8012741C(Obj *obj) {
 }
 
 extern void *D_80131C18[];
-void func_8012668C(Obj *);
 
 /* Initialize the event object and dispatch its four phases. */
 void func_8012787C(Obj *obj) {

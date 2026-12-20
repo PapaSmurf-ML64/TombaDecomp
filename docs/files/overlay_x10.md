@@ -16,6 +16,7 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 | `func_8012929C` | Choose a high or low jump after landing and check the target range after a low jump. |
 | `func_80127A84` | Jump toward the target, then bounce in place with periodic sounds. |
 | `func_801284E4` | Alternate pauses and sideways steps until a nearby target starts the next phase. |
+| `func_8012668C` | Run two jumps, move the player and open dialogues 19 through 21. |
 | `func_80126E98` | Handle contact and dialogue triggers, then release the player when the dialogue ends. |
 | `func_80127128` | Start dialogue on contact or set a timer between dialogues 23 and 24. |
 | `func_8012741C` | Move the player through the dialogue sequence and request a stage transition. |
@@ -262,8 +263,6 @@ offsets differently. Using a local center coordinate before the facing
 test matched the initial placement. Binding the horizontal offset and
 using a signed halfword angle for the first cosine improved register selection
 but left the projection branches merged.
-
-`func_8012668C` differs in 44/515 words across the two jump setups. The compiler schedules the horizontal and vertical velocity calculations around the phase increments differently.
 
 `func_80122A28` differs in 7 of 388 words. Using inline helpers for the upper and lower bounds and separating the direction and speed setup from the timer stores with single-pass loops left one reversed motion-table address addition and three substate reads scheduled after their timer constants.
 Saving the substate before each timer write and isolating the stores with a
