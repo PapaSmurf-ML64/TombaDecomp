@@ -566,6 +566,7 @@ void func_800ED9E0(Obj *o) {
 
 /* Steer one step toward the held direction and add a periodic rotation. */
 void func_800EDA30(Obj *o) {
+    /* Copy the masked delta before reusing its register for the unsigned comparison. */
     volatile u16 *pad = D_8009C9D8;
     s32 amplitude = 10;
     register u32 raw asm("v0");
@@ -641,8 +642,29 @@ void func_800EDC80(Obj *o) {
 
 extern s16 D_8007D5D0[];
 
-/* NONMATCHING notes: spawn-child helper; frame/ordering of the child field stores and an extra a1 copy of 0xE3 not reproduced. */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EDCA8);
+/* Spawn another object while the type-specific count is below its limit. */
+void func_800EDCA8(Obj *o, s32 mode) {
+    /* Reserve the unused local space below the saved registers. */
+    s32 unused[2];
+    /* Preserve the type pointer and mode, then reuse the count for the limit test. */
+    register u8 *type asm("s1") = &D_8009C61A;
+    register s32 saved asm("s0") = mode;
+    register s32 count asm("v1") = o->unkE3;
+    register s32 previous asm("a1") = count;
+    Obj *child;
+
+    if ((count = count < D_8007D5D0[*type])) {
+        register s32 next asm("v0") = previous + 1;
+        o->unkE3 = next;
+        child = func_80018248();
+        if (child) {
+            child->unk0 = 1;
+            child->unk2 = *type;
+            child->unk5 = saved;
+            child->unk6 = 0;
+        }
+    }
+}
 
 void func_800227A4(Obj *, s32, s32);
 
@@ -667,6 +689,7 @@ void func_800EDDDC(Obj *o, s16 id, s16 arg) {
 
 /* Start the requested animation at the given frame when its id changes. */
 void func_800EDE44(void *o, s32 id, s32 frame) {
+    /* Keep the status pointer separate from the third argument until the frame is saved. */
     register u8 *h asm("a3") = D_8009B698;
 
     *(u16 *)(h + 0x2C) = id;
@@ -1609,6 +1632,7 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FDCEC);
 
 /* Count two flags unless the current area or mode suppresses them. */
 s32 func_800FE3D4(void) {
+    /* Keep the first flag in a separate register while accumulating the result. */
     register s32 count asm("a0");
     s32 first = D_8009C363 != 0;
 
@@ -1640,6 +1664,7 @@ void func_800FDCEC(Obj *);
 
 /* Dispatch the substate and skip the final update for two state-five modes. */
 void func_80100AE0(Obj *o) {
+    /* Keep the first comparison separate from the final skip count. */
     register s32 skip asm("a0");
 
     switch (o->unk5) {
@@ -2388,6 +2413,7 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010D9BC);
 
 /* Select a four-entry group and override the index when either flag is set. */
 s32 func_8010DC68(Obj *o) {
+    /* A narrow base keeps GCC from reusing the scaled index in the flag branch. */
     register s32 group asm("a1") = o->unkC1;
     register s16 base asm("a0") = group << 2;
     register s32 index asm("v1") = D_8009C61B + base;
@@ -2422,6 +2448,7 @@ extern OvlJumpParm D_801147B8[];
 
 /* Choose the vertical jump velocity for the current hold time. */
 void func_8010E678(Obj *o) {
+    /* Preserve the actor across the narrow base calculation and recompute the wide index for the flag branch. */
     register Obj *actor asm("a2") = o;
     register s32 group asm("a1") = actor->unkC1;
     register s16 base asm("a0") = group << 2;
@@ -2507,6 +2534,7 @@ extern u8 D_8009C980;
 
 /* Set horizontal speed from the direction buttons and the current speed level. */
 void func_8011068C(Obj *o) {
+    /* Keep distinct actor copies for the moving and idle stores and widen the speed only for the shift. */
     register Obj *actor asm("a1") = o;
     register s16 speed asm("a0") = 0x200;
     register Obj *idle asm("a2") = actor;
@@ -2530,6 +2558,7 @@ extern u8 D_8009C981;
 
 /* Adjust vertical speed with the down button and clamp it to the movement range. */
 void func_8011070C(Obj *o) {
+    /* The narrow acceleration and wide shift operand reuse the same argument register. */
     register Obj *actor asm("a1") = o;
     register s16 accel asm("a0") = 0x20;
 

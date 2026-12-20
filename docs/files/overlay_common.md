@@ -32,7 +32,6 @@ func_800EDB40 (plus func_800ECF6C, func_80113010 earlier).
 Session 2 (agent O, 2026-11-28) added ~65 more matches (see `git log`).
 Split leftovers still truncated: func_800EB6D8, func_800EB728, func_800EC5B8.
 NONMATCHING (notes in source): func_800EDD9C,
-func_800EDCA8,
 func_800FB4EC.
 
 The overlay resplit converted header jump-table targets to labels where
@@ -104,6 +103,7 @@ From the source comments; not yet described in the sections above.
 | `func_800ED9E0` | Probably: move x by velocity 0x7C between two helper calls, then finish. |
 | `func_800EDA30` | Steer one step toward the held direction and add a periodic rotation. |
 | `func_800EDBEC` | Probably: lift y by an amount depending on sub-type (0x3) and whether abs(index 0xB0) <= 5. |
+| `func_800EDCA8` | Spawn an object if its type-specific count is below the limit. |
 | `func_800EDD2C` | Probably: move by (0xB6, 0xB2), drift with the wind/scroll vector, then commit position. |
 | `func_800EDE44` | Start the requested animation at the given frame when the animation id changes. |
 | `func_800EDF24` | Probably: pick idle animation; a windy variant in stage 3 when D_8009BCAC != 0. |
