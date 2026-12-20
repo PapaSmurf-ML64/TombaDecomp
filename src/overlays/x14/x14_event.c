@@ -119,46 +119,6 @@ extern void *D_80129324, *D_80129328, *D_80129334;
 s32 func_80118D9C(Obj *obj, Obj *other);
 void func_80116C1C(Obj *parent, s16 x, s16 y, s16 z);
 
-/* Turn at most two steps toward the requested angle. */
-static inline void x14Turn(Obj *obj, u8 *target) {
-    s32 angle = obj->unk8C;
-    u32 delta = (*target - angle) & 255;
-
-    if (delta) {
-        if (delta <= 128) {
-            if (delta < 2) {
-                obj->unk8C++;
-            } else {
-                obj->unk8C += 2;
-            }
-        } else if (delta < 255) {
-            obj->unk8C -= 2;
-        } else {
-            obj->unk8C--;
-        }
-        obj->unk8C = *(u8 *)&obj->unk8C;
-    }
-}
-
-/* Switch the player to state five if the flag is set. */
-static inline void x14ResetPlayer(void) {
-    if (D_800A5436) {
-        D_800A5436 = 0;
-        D_800A539C = 5;
-        D_800A539D = 0;
-        D_800A539E = 0;
-    }
-}
-
-/* Advance the model in its current direction. */
-static inline void x14Advance(Obj *obj) {
-    func_80022A50(obj);
-    obj->unk7E = obj->unk80 * D_8007D788[obj->unkB0] >> 12;
-    obj->unk7C = obj->unk80 * D_8007DB88[obj->unkB0] >> 12;
-    obj->unk40->w += obj->unk7C << 8;
-    obj->y.w += obj->unk7E << 8;
-}
-
 /* Pull in the linked object, bounce around the screen and set the area flag. */
 void func_80118EA8(Obj *obj) {
     Obj *other = (Obj *)D_8009BCB0;
@@ -184,13 +144,36 @@ void func_80118EA8(Obj *obj) {
         }
         break;
     case 1:
-        x14Turn(obj, (u8 *)&obj->unk38);
+        {
+            s32 angle = obj->unk8C;
+            u32 delta = (*(u8 *)&obj->unk38 - angle) & 255;
+
+            if (delta) {
+                if (delta <= 128) {
+                    if (delta < 2) {
+                        obj->unk8C++;
+                    } else {
+                        obj->unk8C += 2;
+                    }
+                } else if (delta < 255) {
+                    obj->unk8C -= 2;
+                } else {
+                    obj->unk8C--;
+                }
+                obj->unk8C = *(u8 *)&obj->unk8C;
+            }
+        }
         if (func_80118C64(obj, other)) {
             obj->unkB = 1;
             obj->unkF = 4;
             obj->unk6++;
             D_8009BCA6 = 0;
-            x14ResetPlayer();
+            if (D_800A5436) {
+                D_800A5436 = 0;
+                D_800A539C = 5;
+                D_800A539D = 0;
+                D_800A539E = 0;
+            }
             other->unk4 = 2;
             other->unk1 = 0;
             other->unk5 = 4;
@@ -211,7 +194,25 @@ void func_80118EA8(Obj *obj) {
         } else {
             obj->unkA5 = enlarged;
         }
-        x14Turn(obj, (u8 *)&obj->unk38);
+        {
+            s32 angle = obj->unk8C;
+            u32 delta = (*(u8 *)&obj->unk38 - angle) & 255;
+
+            if (delta) {
+                if (delta <= 128) {
+                    if (delta < 2) {
+                        obj->unk8C++;
+                    } else {
+                        obj->unk8C += 2;
+                    }
+                } else if (delta < 255) {
+                    obj->unk8C -= 2;
+                } else {
+                    obj->unk8C--;
+                }
+                obj->unk8C = *(u8 *)&obj->unk8C;
+            }
+        }
         if (func_80022A50(obj)) {
             obj->unk80 = 1280;
             *(s8 *)&obj->unkA5 = -128;
@@ -222,17 +223,31 @@ void func_80118EA8(Obj *obj) {
                 func_800229FC(obj);
             } while (0);
         }
-        x14ResetPlayer();
+        if (D_800A5436) {
+            D_800A5436 = 0;
+            D_800A539C = 5;
+            D_800A539D = 0;
+            D_800A539E = 0;
+        }
         break;
     case 3:
-        x14ResetPlayer();
+        if (D_800A5436) {
+            D_800A5436 = 0;
+            D_800A539C = 5;
+            D_800A539D = 0;
+            D_800A539E = 0;
+        }
         enlarged = obj->unkA5 + 2;
         if (enlarged > 255) {
             *(s8 *)&obj->unkA5 = -1;
         } else {
             obj->unkA5 = enlarged;
         }
-        x14Advance(obj);
+        func_80022A50(obj);
+        obj->unk7E = obj->unk80 * D_8007D788[obj->unkB0] >> 12;
+        obj->unk7C = obj->unk80 * D_8007DB88[obj->unkB0] >> 12;
+        obj->unk40->w += obj->unk7C << 8;
+        obj->y.w += obj->unk7E << 8;
         if ((obj->unk80 += 64) > 5376) {
             obj->unk80 = 5376;
             obj->unk20 = 90;
@@ -242,7 +257,11 @@ void func_80118EA8(Obj *obj) {
         obj->unkB0 = func_801189F4(obj, (u16)obj->unkB0 >> 4) << 4;
         break;
     case 4:
-        x14Advance(obj);
+        func_80022A50(obj);
+        obj->unk7E = obj->unk80 * D_8007D788[obj->unkB0] >> 12;
+        obj->unk7C = obj->unk80 * D_8007DB88[obj->unkB0] >> 12;
+        obj->unk40->w += obj->unk7C << 8;
+        obj->y.w += obj->unk7E << 8;
         obj->unkB0 = func_801189F4(obj, (u16)obj->unkB0 >> 4) << 4;
         if (--obj->unk20 == -1) {
             obj->unk6++;
@@ -255,7 +274,11 @@ void func_80118EA8(Obj *obj) {
         } else {
             obj->unkA5 = scale;
         }
-        x14Advance(obj);
+        func_80022A50(obj);
+        obj->unk7E = obj->unk80 * D_8007D788[obj->unkB0] >> 12;
+        obj->unk7C = obj->unk80 * D_8007DB88[obj->unkB0] >> 12;
+        obj->unk40->w += obj->unk7C << 8;
+        obj->y.w += obj->unk7E << 8;
         obj->unkB0 = func_801189F4(obj, (u16)obj->unkB0 >> 4) << 4;
         if ((obj->unk80 -= 64) < 1024) {
             obj->unk6++;
@@ -284,7 +307,25 @@ void func_80118EA8(Obj *obj) {
         } else {
             obj->unkA5 = scale;
         }
-        x14Turn(obj, (u8 *)&obj->unkB0);
+        {
+            s32 angle = obj->unk8C;
+            u32 delta = (*(u8 *)&obj->unkB0 - angle) & 255;
+
+            if (delta) {
+                if (delta <= 128) {
+                    if (delta < 2) {
+                        obj->unk8C++;
+                    } else {
+                        obj->unk8C += 2;
+                    }
+                } else if (delta < 255) {
+                    obj->unk8C -= 2;
+                } else {
+                    obj->unk8C--;
+                }
+                obj->unk8C = *(u8 *)&obj->unk8C;
+            }
+        }
         func_80022A50(obj);
         obj->unk40->w += obj->unk80 << 8;
         obj->y.w += obj->unk82 << 8;
@@ -307,7 +348,25 @@ void func_80118EA8(Obj *obj) {
             obj->unkA5 = enlarged;
         }
         obj->unkA6 = obj->unkA5;
-        x14Turn(obj, (u8 *)&obj->unkB0);
+        {
+            s32 angle = obj->unk8C;
+            u32 delta = (*(u8 *)&obj->unkB0 - angle) & 255;
+
+            if (delta) {
+                if (delta <= 128) {
+                    if (delta < 2) {
+                        obj->unk8C++;
+                    } else {
+                        obj->unk8C += 2;
+                    }
+                } else if (delta < 255) {
+                    obj->unk8C -= 2;
+                } else {
+                    obj->unk8C--;
+                }
+                obj->unk8C = *(u8 *)&obj->unk8C;
+            }
+        }
         func_80022A50(obj);
         if (--obj->unk20 == 0) {
             func_8001FFE8(D_80124F94[D_8009BCCA]);
@@ -608,27 +667,6 @@ void func_80119FEC(Obj *obj) {
     }
 }
 
-/* Rotate the local offset and add the parent's position. */
-static inline void x14UpdateOffset(Obj *obj) {
-    Obj *parent = obj->unk90;
-    GteSVec offset;
-    GteMatrix *matrix = (GteMatrix *)obj->pad48;
-
-    func_80024AEC(&D_1F800000);
-    offset.x = obj->unk30 >> 16;
-    offset.y = obj->unk34 >> 16;
-    offset.z = obj->unk38 >> 16;
-    MulMatrix0(parent->pad48, &D_1F800000, matrix);
-    ApplyRotMatrix(&offset, matrix->t);
-    matrix->t[0] += parent->x.h.i;
-    matrix->t[1] += parent->y.h.i;
-    matrix->t[2] += parent->z.h.i;
-    obj->x.h.i = matrix->t[0];
-    obj->y.h.i = matrix->t[1];
-    obj->z.h.i = matrix->t[2];
-    func_80022E44(obj);
-}
-
 /* Set the smaller bounds and follow the parent at a rotated offset. */
 void func_8011A0C8(Obj *obj) {
     switch (obj->unk4) {
@@ -645,7 +683,31 @@ void func_8011A0C8(Obj *obj) {
         obj->unk72 = 12;
         break;
     case 1:
-        x14UpdateOffset(obj);
+        {
+            Obj *parent = obj->unk90;
+            GteSVec offset;
+            /* Pass the scratch matrix in a0 and a1 separately so GCC reloads
+               its address for the product instead of saving it across the call. */
+            register GteMatrix *init asm("a0");
+            register GteMatrix *scratch asm("a1");
+            GteMatrix *matrix = (GteMatrix *)obj->pad48;
+
+            init = &D_1F800000;
+            func_80024AEC(init);
+            offset.x = obj->unk30 >> 16;
+            offset.y = obj->unk34 >> 16;
+            offset.z = obj->unk38 >> 16;
+            scratch = &D_1F800000;
+            MulMatrix0(parent->pad48, scratch, matrix);
+            ApplyRotMatrix(&offset, matrix->t);
+            matrix->t[0] += parent->x.h.i;
+            matrix->t[1] += parent->y.h.i;
+            matrix->t[2] += parent->z.h.i;
+            obj->x.h.i = matrix->t[0];
+            obj->y.h.i = matrix->t[1];
+            obj->z.h.i = matrix->t[2];
+            func_80022E44(obj);
+        }
         break;
     case 2:
         break;
@@ -671,7 +733,31 @@ void func_8011A22C(Obj *obj) {
         obj->unk72 = 20;
         break;
     case 1:
-        x14UpdateOffset(obj);
+        {
+            Obj *parent = obj->unk90;
+            GteSVec offset;
+            /* Pass the scratch matrix in a0 and a1 separately so GCC reloads
+               its address for the product instead of saving it across the call. */
+            register GteMatrix *init asm("a0");
+            register GteMatrix *scratch asm("a1");
+            GteMatrix *matrix = (GteMatrix *)obj->pad48;
+
+            init = &D_1F800000;
+            func_80024AEC(init);
+            offset.x = obj->unk30 >> 16;
+            offset.y = obj->unk34 >> 16;
+            offset.z = obj->unk38 >> 16;
+            scratch = &D_1F800000;
+            MulMatrix0(parent->pad48, scratch, matrix);
+            ApplyRotMatrix(&offset, matrix->t);
+            matrix->t[0] += parent->x.h.i;
+            matrix->t[1] += parent->y.h.i;
+            matrix->t[2] += parent->z.h.i;
+            obj->x.h.i = matrix->t[0];
+            obj->y.h.i = matrix->t[1];
+            obj->z.h.i = matrix->t[2];
+            func_80022E44(obj);
+        }
         break;
     case 2:
         break;
@@ -949,8 +1035,108 @@ typedef struct {
     ((origin) + (((dx) * (table)[angle]) >> 12) + \
      (((dy) * (table)[((angle) + (turn)) & 255]) >> 12))
 
-/* Scale each part, mirror it by facing and submit its visible textured quad. */
-static inline void x14DrawParts(Obj *obj, s32 tinted) {
+/* Draw the rotated sprite using the raw texture colors. */
+void func_8011AB74(Obj *obj) {
+    X14Quad *quad;
+    X14Part *part;
+    /* Keep the frame in a1 and reload the base for the part offset. */
+    register s16 *frame __asm__("a1");
+    s32 screen;
+    s16 x, y, width, height;
+    s16 screenX, screenY;
+    u16 angle, back;
+    u32 scale;
+
+    if (!obj->unk24) return;
+    func_800459E0(obj, &D_1F800070, &D_1F800074);
+    screen = D_1F800070;
+    screenX = screen;
+    screenY = screen >> 16;
+    frame = (s16 *)obj->unk3C;
+    frame += *(u16 *)obj->unk24 * 2;
+    back = (obj->unk8C + 128) & 255;
+    angle = obj->unk8C & 255;
+    part = (X14Part *)(*(volatile s32 *)&obj->unk3C + frame[1]);
+    D_1F800078 = frame[0];
+    do {
+        quad = (X14Quad *)D_1F800164;
+        /* The signed tests and separate unsigned bytes keep the part pointer
+           in its original stack slot and delay widening until the scale update. */
+        if (*(s8 *)&obj->unkA5) {
+            u8 amount = obj->unkA5;
+
+            if (obj->unkA7) {
+                scale = 256 - amount;
+                if (!scale) continue;
+            } else {
+                scale = amount + 256;
+            }
+            x = part->x * scale >> 8;
+            width = part->width * scale >> 8;
+        } else {
+            x = (s8)*(u8 *)&part->x;
+            width = part->width;
+        }
+        if (*(s8 *)&obj->unkA6) {
+            u8 amount = obj->unkA6;
+
+            if (obj->unkA7) {
+                scale = 256 - amount;
+                if (!scale) continue;
+            } else {
+                scale = amount + 256;
+            }
+            y = part->y * scale >> 8;
+            height = part->height * scale >> 8;
+        } else {
+            y = (s8)*(u8 *)&part->y;
+            height = part->height;
+        }
+        if (obj->unk2E & 1) {
+            quad->x0 = X14_PROJECT(screenX, D_8007DB88, -x, -y, back, 192);
+            quad->y0 = X14_PROJECT(screenY, D_8007D988, -x, -y, back, 192);
+            quad->x1 = X14_PROJECT(screenX, D_8007DB88, (x + width), -y, angle, 64);
+            quad->y1 = X14_PROJECT(screenY, D_8007D988, (x + width), -y, angle, 64);
+            quad->x2 = X14_PROJECT(screenX, D_8007DB88, -x, (y + height), back, 64);
+            quad->y2 = X14_PROJECT(screenY, D_8007D988, -x, (y + height), back, 64);
+            quad->x3 = X14_PROJECT(screenX, D_8007DB88, (x + width), (y + height), angle, 192);
+            quad->y3 = X14_PROJECT(screenY, D_8007D988, (x + width), (y + height), angle, 192);
+        } else {
+            x = -(x + width);
+            quad->x1 = X14_PROJECT(screenX, D_8007DB88, -x, -y, back, 192);
+            quad->y1 = X14_PROJECT(screenY, D_8007D988, -x, -y, back, 192);
+            quad->x0 = X14_PROJECT(screenX, D_8007DB88, (x + width), -y, angle, 64);
+            quad->y0 = X14_PROJECT(screenY, D_8007D988, (x + width), -y, angle, 64);
+            quad->x3 = X14_PROJECT(screenX, D_8007DB88, -x, (y + height), back, 64);
+            quad->y3 = X14_PROJECT(screenY, D_8007D988, -x, (y + height), back, 64);
+            quad->x2 = X14_PROJECT(screenX, D_8007DB88, (x + width), (y + height), angle, 192);
+            quad->y2 = X14_PROJECT(screenY, D_8007D988, (x + width), (y + height), angle, 192);
+        }
+        if (func_80045AF8((u8 *)quad)) {
+            quad->code = 0x2D;
+            if (obj->unkD >> 7) {
+                quad->code |= 2;
+            } else {
+                quad->code &= ~2;
+            }
+            quad->uv0 = part->uv0;
+            quad->uv1 = part->uv1;
+            quad->uv2 = part->uv2;
+            quad->uv3 = part->uv3;
+            ((u16 *)&quad->uv1)[1] += obj->unk1E;
+            if (obj->unkD & 1) ((u16 *)&quad->uv0)[1] = obj->unk8;
+            if (obj->unkB) {
+                func_80045C00(&quad->tag, D_1F8001E0 + 16, D_1F800074, obj->unkF, 0x09000000);
+            } else {
+                func_80045BA4(&quad->tag, D_1F8001E0 + 16, D_1F800074, obj->unkF, 0x09000000);
+            }
+            D_1F800164 += sizeof(*quad);
+        }
+    } while (part++, --D_1F800078);
+}
+
+/* Double the scale adjustments and tint the texture with the object intensity. */
+void func_8011B350(Obj *obj) {
     X14Quad *quad;
     X14Part *part;
     /* Keep the frame in a1 and reload the base for the part offset. */
@@ -981,10 +1167,10 @@ static inline void x14DrawParts(Obj *obj, s32 tinted) {
             u8 amount = obj->unkA5;
 
             if (obj->unkA7) {
-                scale = 256 - amount * (tinted ? 2 : 1);
+                scale = 256 - amount * 2;
                 if (!scale) continue;
             } else {
-                scale = amount * (tinted ? 2 : 1) + 256;
+                scale = amount * 2 + 256;
             }
             x = part->x * scale >> 8;
             width = part->width * scale >> 8;
@@ -996,10 +1182,10 @@ static inline void x14DrawParts(Obj *obj, s32 tinted) {
             u8 amount = obj->unkA6;
 
             if (obj->unkA7) {
-                scale = 256 - amount * (tinted ? 2 : 1);
+                scale = 256 - amount * 2;
                 if (!scale) continue;
             } else {
-                scale = amount * (tinted ? 2 : 1) + 256;
+                scale = amount * 2 + 256;
             }
             y = part->y * scale >> 8;
             height = part->height * scale >> 8;
@@ -1028,7 +1214,7 @@ static inline void x14DrawParts(Obj *obj, s32 tinted) {
             quad->y2 = X14_PROJECT(screenY, D_8007D988, (x + width), (y + height), angle, 192);
         }
         if (func_80045AF8((u8 *)quad)) {
-            quad->code = tinted ? 0x2C : 0x2D;
+            quad->code = 0x2C;
             if (obj->unkD >> 7) {
                 quad->code |= 2;
             } else {
@@ -1040,33 +1226,21 @@ static inline void x14DrawParts(Obj *obj, s32 tinted) {
             quad->uv3 = part->uv3;
             ((u16 *)&quad->uv1)[1] += obj->unk1E;
             if (obj->unkD & 1) ((u16 *)&quad->uv0)[1] = obj->unk8;
-            if (tinted) {
-                quad->r = quad->g = quad->b = *(u8 *)&obj->unk7C;
-            }
+            quad->r = quad->g = quad->b = *(u8 *)&obj->unk7C;
             if (obj->unkB) {
                 failed = func_80045C00(&quad->tag, D_1F8001E0 + 16, D_1F800074, obj->unkF, 0x09000000);
             } else {
                 failed = func_80045BA4(&quad->tag, D_1F8001E0 + 16, D_1F800074, obj->unkF, 0x09000000);
             }
-            if (!tinted || !failed) D_1F800164 += sizeof(*quad);
+            if (!failed) D_1F800164 += sizeof(*quad);
         }
     } while (part++, --D_1F800078);
 }
 
 #undef X14_PROJECT
 
-/* Draw the rotated sprite using the raw texture colors. */
-void func_8011AB74(Obj *obj) {
-    x14DrawParts(obj, 0);
-}
-
-/* Double the scale adjustments and tint the texture with the object intensity. */
-void func_8011B350(Obj *obj) {
-    x14DrawParts(obj, 1);
-}
-
 /* Start the hit reaction and orient the first object toward the second. */
-inline void func_8011BB50(Obj *obj, Obj *other) {
+void func_8011BB50(Obj *obj, Obj *other) {
     if (obj->unkAC != 2 && !(obj->unk0 & 2) &&
         (s16)func_80050FE0((u8 *)obj, (u8 *)other) && D_1F8001A4 == 0) {
         s32 otherX, x;
@@ -1111,7 +1285,20 @@ void func_8011BC04(Obj *obj, Obj *other) {
 /* Gate the directional hit response on the game state flag. */
 void func_8011BCE0(Obj *obj, Obj *other) {
     if (!D_8009BCA7) {
-        func_8011BB50(obj, other);
+        if (obj->unkAC != 2 && !(obj->unk0 & 2) &&
+            (s16)func_80050FE0((u8 *)obj, (u8 *)other) && D_1F8001A4 == 0) {
+            s32 otherX, x;
+
+            obj->unk0 = 2;
+            otherX = other->unk40->h.i;
+            x = obj->unk40->h.i;
+            obj->unk4 = 2;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            obj->unk2E = x < otherX;
+            func_800505B0((u8 *)obj, 2);
+            D_1F80019E = 0;
+        }
     }
 }
 
@@ -1514,7 +1701,7 @@ s32 func_8011CAF4(Obj *obj) {
 }
 
 /* Load the selected animation and its four bounding values. */
-inline void func_8011CBD0(Obj *obj, s16 index) {
+void func_8011CBD0(Obj *obj, s16 index) {
     u8 *bounds = (u8 *)obj->unk90;
 
     bounds += index * 4;
@@ -1529,7 +1716,7 @@ inline void func_8011CBD0(Obj *obj, s16 index) {
 
 
 /* Check whether the point is inside the camera bounds. */
-inline s32 func_8011CC3C(s16 *point) {
+s32 func_8011CC3C(s16 *point) {
     s32 visible = (u16)(point[0] - D_1F8000EE + 0xA0) < 0x141;
 
     if (visible) {
@@ -1614,22 +1801,9 @@ void func_8011CD14(Obj *obj) {
 
 extern u8 D_801250C4[];
 
-/* Select a random action when within 64 units of the camera in area seven. */
-static inline s32 x14SelectNearbyAction(Obj *obj) {
-    if (D_8009BCCA != 7) return 0;
-    *(s16 *)&obj->unkC6 = 0;
-    if ((u16)(obj->unk40->h.i - D_1F80016A + 64) > 128) return 0;
-    if ((u16)(obj->y.h.i - D_1F80016E + 64) > 128) return 0;
-    if (!D_801250C4[func_80022570() & 15]) {
-        *(s16 *)&obj->unkC6 = 2;
-    } else {
-        *(s16 *)&obj->unkC6 = 1;
-    }
-    return 1;
-}
-
 /* Count down the current animation and switch to a nearby action if available. */
 void func_8011CE54(Obj *obj) {
+    s32 selected;
     X14Timing *table;
     s32 index;
 
@@ -1649,7 +1823,27 @@ void func_8011CE54(Obj *obj) {
             obj->unk6 = 0;
             obj->unk7 = 0;
         }
-        if (x14SelectNearbyAction(obj)) {
+        if (D_8009BCCA != 7) {
+            selected = 0;
+            goto checkAction;
+        }
+        *(s16 *)&obj->unkC6 = 0;
+        if ((u16)(obj->unk40->h.i - D_1F80016A + 64) > 128) {
+            selected = 0;
+            goto checkAction;
+        }
+        if ((u16)(obj->y.h.i - D_1F80016E + 64) > 128) {
+            selected = 0;
+            goto checkAction;
+        }
+        if (!D_801250C4[func_80022570() & 15]) {
+            *(s16 *)&obj->unkC6 = 2;
+        } else {
+            *(s16 *)&obj->unkC6 = 1;
+        }
+        selected = 1;
+checkAction:
+        if (selected) {
             obj->unk5 = 1;
             obj->unk6 = 0;
             obj->unk7 = 0;
@@ -1660,20 +1854,12 @@ void func_8011CE54(Obj *obj) {
 
 void func_80116FA0(s16 subtype, s16 x, s16 y, s16 z);
 
-/* Check the screen bounds with a sixteen-pixel margin. */
-static inline s32 x14InView(Obj *obj) {
-    if ((u16)(obj->unk40->h.i - D_1F800176 + 16) > 352) {
-        return 0;
-    }
-    return (u16)(D_1F800186 - obj->y.h.i + 16) <= 256;
-}
-
 /* Choose a visible destination and play the departure and arrival animations. */
 void func_8011CFA0(Obj *obj) {
     /* Keep the work pointer in s0 and the destination index in a0. */
     register u16 *work asm("s0") = &obj->unkB4;
     s16 *point;
-    s32 found, count;
+    s32 found, count, visible;
     s32 i;
     register s32 index asm("a0");
 
@@ -1684,7 +1870,11 @@ void func_8011CFA0(Obj *obj) {
         obj->unk8C = 0;
         obj->unkB0 = 0;
         for (index = 0; index < 16; index++) {
-            found = func_8011CC3C(point);
+            if ((u16)(point[0] - D_1F8000EE + 0xA0) < 0x141) {
+                found = (u16)(point[1] - D_1F8000F2 + 0x6E) < 0xDD;
+            } else {
+                found = 0;
+            }
             count += found;
             point += 4;
             /* A scalar write keeps the camera reads inside the visibility loop. */
@@ -1716,7 +1906,18 @@ void func_8011CFA0(Obj *obj) {
         func_80116FA0(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
         break;
     case 1:
-        func_8011CBD0(obj, 3);
+        {
+            u8 *bounds = (u8 *)obj->unk90;
+
+            bounds += 12;
+            obj->unk6C = *bounds++;
+            obj->unk6E = *bounds++;
+            obj->unk70 = *bounds++;
+            obj->unk72 = *bounds;
+            *(s16 *)&obj->unkAC = 3;
+            obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[3];
+            func_800229FC(obj);
+        }
         obj->unk0 = 2;
         obj->unk20 = 30;
         obj->unk6++;
@@ -1729,7 +1930,18 @@ void func_8011CFA0(Obj *obj) {
     case 2:
         func_80022A50(obj);
         if (--obj->unk20 == -1) {
-            func_8011CBD0(obj, 4);
+            {
+                u8 *bounds = (u8 *)obj->unk90;
+
+                bounds += 16;
+                obj->unk6C = *bounds++;
+                obj->unk6E = *bounds++;
+                obj->unk70 = *bounds++;
+                obj->unk72 = *bounds;
+                *(s16 *)&obj->unkAC = 4;
+                obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[4];
+                func_800229FC(obj);
+            }
             obj->unk82 = -1024;
             obj->unk20 = 30;
             obj->unk6++;
@@ -1760,7 +1972,18 @@ void func_8011CFA0(Obj *obj) {
             obj->y.h.i = point[1];
             obj->unk3 = point[3];
             obj->unk6++;
-            func_8011CBD0(obj, 4);
+            {
+                u8 *bounds = (u8 *)obj->unk90;
+
+                bounds += 16;
+                obj->unk6C = *bounds++;
+                obj->unk6E = *bounds++;
+                obj->unk70 = *bounds++;
+                obj->unk72 = *bounds;
+                *(s16 *)&obj->unkAC = 4;
+                obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[4];
+                func_800229FC(obj);
+            }
             func_80116FA0(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
             obj->unk20 = 60;
             func_80022474(obj);
@@ -1773,11 +1996,37 @@ void func_8011CFA0(Obj *obj) {
         }
         if (--obj->unk20 == -1) {
             if (obj->unk3 == 1) {
-                func_8011CBD0(obj, 0);
+                {
+                    u8 *bounds = (u8 *)obj->unk90;
+
+                    obj->unk6C = *bounds++;
+                    obj->unk6E = *bounds++;
+                    obj->unk70 = *bounds++;
+                    obj->unk72 = *bounds;
+                    *(s16 *)&obj->unkAC = 0;
+                    obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[0];
+                    func_800229FC(obj);
+                }
             } else {
-                func_8011CBD0(obj, 2);
+                {
+                    u8 *bounds = (u8 *)obj->unk90;
+
+                    bounds += 8;
+                    obj->unk6C = *bounds++;
+                    obj->unk6E = *bounds++;
+                    obj->unk70 = *bounds++;
+                    obj->unk72 = *bounds;
+                    *(s16 *)&obj->unkAC = 2;
+                    obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[2];
+                    func_800229FC(obj);
+                }
             }
-            if (!x14InView(obj)) {
+            if ((u16)(obj->unk40->h.i - D_1F800176 + 16) > 352) {
+                visible = 0;
+            } else {
+                visible = (u16)(D_1F800186 - obj->y.h.i + 16) <= 256;
+            }
+            if (!visible) {
                 obj->unk6 = 0;
                 obj->unk1 = 0;
             } else {
@@ -1800,6 +2049,7 @@ extern u16 D_80125154[];
 
 /* Face the camera and cycle the area-seven actions or wait for the next choice. */
 void func_8011D534(Obj *obj) {
+    s32 selected;
     u16 *work = &obj->unkB4;
     u8 *table;
     s32 direction;
@@ -1850,7 +2100,28 @@ void func_8011D534(Obj *obj) {
     case 1:
         if (D_8009C618 == 3) break;
         D_8012501C[work[1]](obj);
-        if (work[1] != 7 && *(s16 *)&obj->unkAC == 18 && x14SelectNearbyAction(obj)) {
+        if (work[1] == 7 || *(s16 *)&obj->unkAC != 18) break;
+        if (D_8009BCCA != 7) {
+            selected = 0;
+            goto checkAction;
+        }
+        *(s16 *)&obj->unkC6 = 0;
+        if ((u16)(obj->unk40->h.i - D_1F80016A + 64) > 128) {
+            selected = 0;
+            goto checkAction;
+        }
+        if ((u16)(obj->y.h.i - D_1F80016E + 64) > 128) {
+            selected = 0;
+            goto checkAction;
+        }
+        if (!D_801250C4[func_80022570() & 15]) {
+            *(s16 *)&obj->unkC6 = 2;
+        } else {
+            *(s16 *)&obj->unkC6 = 1;
+        }
+        selected = 1;
+checkAction:
+        if (selected) {
             obj->unk5 = 1;
             obj->unk6 = 0;
             obj->unk7 = 0;
@@ -1934,7 +2205,18 @@ void func_8011DAB0(Obj *obj) {
         obj->unk8C = 0;
         obj->unk9C = 1;
         obj->unk6++;
-        func_8011CBD0(obj, 16);
+        {
+            u8 *bounds = (u8 *)obj->unk90;
+
+            bounds += 64;
+            obj->unk6C = *bounds++;
+            obj->unk6E = *bounds++;
+            obj->unk70 = *bounds++;
+            obj->unk72 = *bounds;
+            *(s16 *)&obj->unkAC = 16;
+            obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[16];
+            func_800229FC(obj);
+        }
         break;
     case 1:
         func_80022A50(obj);
@@ -1961,7 +2243,18 @@ void func_8011DAB0(Obj *obj) {
             obj->unk82 = -512;
             obj->unk80 = 384;
             obj->unk6++;
-            func_8011CBD0(obj, 15);
+            {
+                u8 *bounds = (u8 *)obj->unk90;
+
+                bounds += 60;
+                obj->unk6C = *bounds++;
+                obj->unk6E = *bounds++;
+                obj->unk70 = *bounds++;
+                obj->unk72 = *bounds;
+                *(s16 *)&obj->unkAC = 15;
+                obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[15];
+                func_800229FC(obj);
+            }
         }
         break;
     case 3:
@@ -1988,7 +2281,18 @@ void func_8011DAB0(Obj *obj) {
                 obj->unk80 = 0;
                 obj->unk2E &= 1;
                 obj->unk6++;
-                func_8011CBD0(obj, 13);
+                {
+                    u8 *bounds = (u8 *)obj->unk90;
+
+                    bounds += 52;
+                    obj->unk6C = *bounds++;
+                    obj->unk6E = *bounds++;
+                    obj->unk70 = *bounds++;
+                    obj->unk72 = *bounds;
+                    *(s16 *)&obj->unkAC = 13;
+                    obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[13];
+                    func_800229FC(obj);
+                }
                 func_80115F60(obj);
             }
         }
@@ -2013,11 +2317,33 @@ void func_8011DE4C(Obj *obj) {
         obj->unk9C = 0;
         obj->unk20 = 8;
         obj->unk6++;
-        func_8011CBD0(obj, 11);
+        {
+            u8 *bounds = (u8 *)obj->unk90;
+
+            bounds += 44;
+            obj->unk6C = *bounds++;
+            obj->unk6E = *bounds++;
+            obj->unk70 = *bounds++;
+            obj->unk72 = *bounds;
+            *(s16 *)&obj->unkAC = 11;
+            obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[11];
+            func_800229FC(obj);
+        }
         break;
     case 1:
         if (--obj->unk20 == -1) {
-            func_8011CBD0(obj, 12);
+            {
+                u8 *bounds = (u8 *)obj->unk90;
+
+                bounds += 48;
+                obj->unk6C = *bounds++;
+                obj->unk6E = *bounds++;
+                obj->unk70 = *bounds++;
+                obj->unk72 = *bounds;
+                *(s16 *)&obj->unkAC = 12;
+                obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[12];
+                func_800229FC(obj);
+            }
             obj->unk20 = 8;
             obj->unk6++;
         }
@@ -2025,13 +2351,35 @@ void func_8011DE4C(Obj *obj) {
     case 2:
         break;
     case 3:
-        func_8011CBD0(obj, 12);
+        {
+            u8 *bounds = (u8 *)obj->unk90;
+
+            bounds += 48;
+            obj->unk6C = *bounds++;
+            obj->unk6E = *bounds++;
+            obj->unk70 = *bounds++;
+            obj->unk72 = *bounds;
+            *(s16 *)&obj->unkAC = 12;
+            obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[12];
+            func_800229FC(obj);
+        }
         obj->unk20 = 120;
         obj->unk6++;
         break;
     case 4:
         if (--obj->unk20 == -1) {
-            func_8011CBD0(obj, 12);
+            {
+                u8 *bounds = (u8 *)obj->unk90;
+
+                bounds += 48;
+                obj->unk6C = *bounds++;
+                obj->unk6E = *bounds++;
+                obj->unk70 = *bounds++;
+                obj->unk72 = *bounds;
+                *(s16 *)&obj->unkAC = 12;
+                obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[12];
+                func_800229FC(obj);
+            }
             obj->unk20 = 60;
             obj->unk6++;
         }
@@ -2042,7 +2390,18 @@ void func_8011DE4C(Obj *obj) {
         if (!(player->unk0 & 2) && --obj->unk20 == -1) {
             s32 x, playerX;
 
-            func_8011CBD0(obj, 14);
+            {
+                u8 *bounds = (u8 *)obj->unk90;
+
+                bounds += 56;
+                obj->unk6C = *bounds++;
+                obj->unk6E = *bounds++;
+                obj->unk70 = *bounds++;
+                obj->unk72 = *bounds;
+                *(s16 *)&obj->unkAC = 14;
+                obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[14];
+                func_800229FC(obj);
+            }
             player = &D_800A5398;
             obj->unk6++;
             player->unk0 = 2;
@@ -2166,7 +2525,18 @@ track:
         D_1F800190 = obj->y.w;
         break;
     case 4:
-        func_8011CBD0(obj, 13);
+        {
+            u8 *bounds = (u8 *)obj->unk90;
+
+            bounds += 52;
+            obj->unk6C = *bounds++;
+            obj->unk6E = *bounds++;
+            obj->unk70 = *bounds++;
+            obj->unk72 = *bounds;
+            *(s16 *)&obj->unkAC = 13;
+            obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[13];
+            func_800229FC(obj);
+        }
         obj->unk20 = 60;
         obj->unk6++;
         D_1F80018C = obj->unk40->w;
@@ -2214,7 +2584,18 @@ void func_8011E55C(Obj *obj) {
     case 1:
         if (--obj->unk20 == -1) {
             obj->unk6++;
-            func_8011CBD0(obj, 19);
+            {
+                u8 *bounds = (u8 *)obj->unk90;
+
+                bounds += 76;
+                obj->unk6C = *bounds++;
+                obj->unk6E = *bounds++;
+                obj->unk70 = *bounds++;
+                obj->unk72 = *bounds;
+                *(s16 *)&obj->unkAC = 19;
+                obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[19];
+                func_800229FC(obj);
+            }
             D_8009C377 = 0;
         }
         break;
@@ -2238,9 +2619,30 @@ void func_8011E55C(Obj *obj) {
             obj->unk5 = 0;
             obj->unk6 = 0;
             if (!obj->unk3) {
-                func_8011CBD0(obj, 0);
+                {
+                    u8 *bounds = (u8 *)obj->unk90;
+
+                    obj->unk6C = *bounds++;
+                    obj->unk6E = *bounds++;
+                    obj->unk70 = *bounds++;
+                    obj->unk72 = *bounds;
+                    *(s16 *)&obj->unkAC = 0;
+                    obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[0];
+                    func_800229FC(obj);
+                }
             } else {
-                func_8011CBD0(obj, 2);
+                {
+                    u8 *bounds = (u8 *)obj->unk90;
+
+                    bounds += 8;
+                    obj->unk6C = *bounds++;
+                    obj->unk6E = *bounds++;
+                    obj->unk70 = *bounds++;
+                    obj->unk72 = *bounds;
+                    *(s16 *)&obj->unkAC = 2;
+                    obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[2];
+                    func_800229FC(obj);
+                }
             }
         }
         break;
@@ -2256,9 +2658,30 @@ void func_8011E824(Obj *obj) {
             func_80022474(obj);
             func_8011CD14(obj);
             if (!obj->unk3) {
-                func_8011CBD0(obj, 0);
+                {
+                    u8 *bounds = (u8 *)obj->unk90;
+
+                    obj->unk6C = *bounds++;
+                    obj->unk6E = *bounds++;
+                    obj->unk70 = *bounds++;
+                    obj->unk72 = *bounds;
+                    *(s16 *)&obj->unkAC = 0;
+                    obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[0];
+                    func_800229FC(obj);
+                }
             } else {
-                func_8011CBD0(obj, 2);
+                {
+                    u8 *bounds = (u8 *)obj->unk90;
+
+                    bounds += 8;
+                    obj->unk6C = *bounds++;
+                    obj->unk6E = *bounds++;
+                    obj->unk70 = *bounds++;
+                    obj->unk72 = *bounds;
+                    *(s16 *)&obj->unkAC = 2;
+                    obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[2];
+                    func_800229FC(obj);
+                }
             }
             D_8009BCB0 = (u32)obj;
             obj->unk5++;
@@ -2305,7 +2728,18 @@ void func_8011E824(Obj *obj) {
                 func_80115F60(obj);
                 obj->unk8C = 0;
                 obj->unk6++;
-                func_8011CBD0(obj, 14);
+                {
+                    u8 *bounds = (u8 *)obj->unk90;
+
+                    bounds += 56;
+                    obj->unk6C = *bounds++;
+                    obj->unk6E = *bounds++;
+                    obj->unk70 = *bounds++;
+                    obj->unk72 = *bounds;
+                    *(s16 *)&obj->unkAC = 14;
+                    obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[14];
+                    func_800229FC(obj);
+                }
                 break;
             case 1:
                 if (func_80022A50(obj)) {
