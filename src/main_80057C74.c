@@ -14,24 +14,7 @@ extern void (*D_8007F988[])(u8 *);
 /* These sprites keep the animation table pointer at offset 0xA8. */
 #define AREA_ANIMS(obj) (*(void ***)&(obj)->padA8)
 
-/* Select a placed sprite animation and restart it. */
-static inline void SetAreaAnimation(Obj *obj, s32 index) {
-    *(s16 *)&obj->unkAC = index;
-    obj->unk24 = AREA_ANIMS(obj)[index];
-    func_800229FC(obj);
-}
-
 extern u8 D_8009BCA4, D_8009BCDD;
-
-/* Accelerate the sprite and player upward together. */
-static inline void RaiseAreaPair(Obj *obj, Obj *player) {
-    obj->unk82 += 0x20;
-    if (obj->unk82 > 0x600) {
-        obj->unk82 = 0x600;
-    }
-    obj->y.w -= obj->unk82 << 8;
-    player->y.w -= obj->unk82 << 8;
-}
 
 /* Walk the player to the sprite and raise both until the stage transition. */
 void func_80057C74(Obj *obj) {
@@ -74,7 +57,9 @@ void func_80057C74(Obj *obj) {
         if (--obj->unk20 == -1) {
             obj->unk20 = 40;
             obj->unk6++;
-            SetAreaAnimation(obj, 0);
+            *(s16 *)&obj->unkAC = 0;
+            obj->unk24 = AREA_ANIMS(obj)[0];
+            func_800229FC(obj);
             obj->unkF = player->unkF - 2;
         }
         break;
@@ -105,7 +90,9 @@ void func_80057C74(Obj *obj) {
         player->y.w -= 0x8000;
         break;
     case 7:
-        SetAreaAnimation(obj, 1);
+        *(s16 *)&obj->unkAC = 1;
+        obj->unk24 = AREA_ANIMS(obj)[1];
+        func_800229FC(obj);
         obj->unk20 = 70;
         obj->unk82 = 0;
         obj->unk6++;
@@ -116,10 +103,20 @@ void func_80057C74(Obj *obj) {
             D_8009BCA4 = 0;
             D_8009BCDD = 3;
         }
-        RaiseAreaPair(obj, player);
+        obj->unk82 += 0x20;
+        if (obj->unk82 > 0x600) {
+            obj->unk82 = 0x600;
+        }
+        obj->y.w -= obj->unk82 << 8;
+        player->y.w -= obj->unk82 << 8;
         break;
     case 9:
-        RaiseAreaPair(obj, player);
+        obj->unk82 += 0x20;
+        if (obj->unk82 > 0x600) {
+            obj->unk82 = 0x600;
+        }
+        obj->y.w -= obj->unk82 << 8;
+        player->y.w -= obj->unk82 << 8;
         if (D_8009BCDD == 1) {
             D_8009C361 = 1;
             if (*(u32 *)&D_8009BCC8 == 0x7000E && D_8009C62B == 0xFF) {
@@ -152,7 +149,9 @@ void func_800580BC(Obj *obj) {
             player->unk5 = 65;
             player->unk6 = 0;
             func_800EDDDC(player, 44, 0);
-            SetAreaAnimation(obj, 1);
+            *(s16 *)&obj->unkAC = 1;
+            obj->unk24 = AREA_ANIMS(obj)[1];
+            func_800229FC(obj);
             obj->unk82 = 0x500;
             obj->unk6++;
         }
@@ -168,7 +167,9 @@ void func_800580BC(Obj *obj) {
             func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16)) {
             obj->unk20 = 30;
             obj->unk6++;
-            SetAreaAnimation(obj, 0);
+            *(s16 *)&obj->unkAC = 0;
+            obj->unk24 = AREA_ANIMS(obj)[0];
+            func_800229FC(obj);
         }
         break;
     case 2:
@@ -180,7 +181,9 @@ void func_800580BC(Obj *obj) {
         player->y.w += 0x8000;
         if (func_800436CC((u8 *)player, player->unk40->h.i, player->y.h.i + 20)) {
             obj->unk6++;
-            SetAreaAnimation(obj, 0);
+            *(s16 *)&obj->unkAC = 0;
+            obj->unk24 = AREA_ANIMS(obj)[0];
+            func_800229FC(obj);
         }
         break;
     case 4:
@@ -204,7 +207,9 @@ void func_800580BC(Obj *obj) {
             obj->unk6++;
             obj->unkF = player->unkF + 1;
             obj->unk2E = 0;
-            SetAreaAnimation(obj, 3);
+            *(s16 *)&obj->unkAC = 3;
+            obj->unk24 = AREA_ANIMS(obj)[3];
+            func_800229FC(obj);
         }
         break;
     case 7:
@@ -226,21 +231,6 @@ void func_800580BC(Obj *obj) {
 void func_800E7DF8(Obj *, s32, s32);
 void func_800E8A30(Obj *, s32, s32);
 void func_800E8758(Obj *, s32, s32);
-
-/* Dispatch the player animation request for the sprite subtype. */
-static inline void SetAreaPlayerAnimation(Obj *obj, s32 animation, s32 state) {
-    switch (obj->unk6A - 1) {
-    case 0:
-        func_800E7DF8(&D_800A5398, animation, state);
-        break;
-    case 1:
-        func_800E8A30(&D_800A5398, animation, state);
-        break;
-    case 2:
-        func_800E8758(&D_800A5398, animation, state);
-        break;
-    }
-}
 
 /* Raise the sprite and player using the subtype's animation handler. */
 void func_80058464(Obj *obj) {
@@ -264,7 +254,17 @@ void func_80058464(Obj *obj) {
             obj->unk6++;
             obj->unk20 = 16;
             player->unk5 = 6;
-            SetAreaPlayerAnimation(obj, 0, 6);
+            switch (obj->unk6A - 1) {
+            case 0:
+                func_800E7DF8(&D_800A5398, 0, 6);
+                break;
+            case 1:
+                func_800E8A30(&D_800A5398, 0, 6);
+                break;
+            case 2:
+                func_800E8758(&D_800A5398, 0, 6);
+                break;
+            }
         }
         break;
     case 2:
@@ -276,7 +276,9 @@ void func_80058464(Obj *obj) {
         if (--obj->unk20 == -1) {
             obj->unk20 = 40;
             obj->unk6++;
-            SetAreaAnimation(obj, 0);
+            *(s16 *)&obj->unkAC = 0;
+            obj->unk24 = AREA_ANIMS(obj)[0];
+            func_800229FC(obj);
             obj->unkF = player->unkF - 2;
         }
         break;
@@ -287,7 +289,17 @@ void func_80058464(Obj *obj) {
         break;
     case 4:
         player->unk2E = 0;
-        SetAreaPlayerAnimation(obj, 1, 0);
+        switch (obj->unk6A - 1) {
+        case 0:
+            func_800E7DF8(&D_800A5398, 1, 0);
+            break;
+        case 1:
+            func_800E8A30(&D_800A5398, 1, 0);
+            break;
+        case 2:
+            func_800E8758(&D_800A5398, 1, 0);
+            break;
+        }
         obj->unk6++;
         break;
     case 5:
@@ -297,7 +309,17 @@ void func_80058464(Obj *obj) {
             player->unk40->h.i = obj->unk40->h.i;
             obj->unk20 = 30;
             obj->unk6++;
-            SetAreaPlayerAnimation(obj, 0, 6);
+            switch (obj->unk6A - 1) {
+            case 0:
+                func_800E7DF8(&D_800A5398, 0, 6);
+                break;
+            case 1:
+                func_800E8A30(&D_800A5398, 0, 6);
+                break;
+            case 2:
+                func_800E8758(&D_800A5398, 0, 6);
+                break;
+            }
         }
         break;
     case 6:
@@ -307,7 +329,9 @@ void func_80058464(Obj *obj) {
         player->y.w -= 0x8000;
         break;
     case 7:
-        SetAreaAnimation(obj, 1);
+        *(s16 *)&obj->unkAC = 1;
+        obj->unk24 = AREA_ANIMS(obj)[1];
+        func_800229FC(obj);
         obj->unk20 = 70;
         obj->unk82 = 0;
         obj->unk6++;
@@ -318,10 +342,20 @@ void func_80058464(Obj *obj) {
             D_8009BCA4 = 0;
             D_8009BCDD = 3;
         }
-        RaiseAreaPair(obj, player);
+        obj->unk82 += 0x20;
+        if (obj->unk82 > 0x600) {
+            obj->unk82 = 0x600;
+        }
+        obj->y.w -= obj->unk82 << 8;
+        player->y.w -= obj->unk82 << 8;
         break;
     case 9:
-        RaiseAreaPair(obj, player);
+        obj->unk82 += 0x20;
+        if (obj->unk82 > 0x600) {
+            obj->unk82 = 0x600;
+        }
+        obj->y.w -= obj->unk82 << 8;
+        player->y.w -= obj->unk82 << 8;
         if (D_8009BCDD == 1) {
             D_8009C361 = 1;
             D_1F8001D4->unk4C = 7;
@@ -344,8 +378,20 @@ void func_80058960(Obj *obj) {
             player->unk4 = 4;
             player->unk5 = 6;
             player->unk6 = 0;
-            SetAreaPlayerAnimation(obj, 0, 6);
-            SetAreaAnimation(obj, 1);
+            switch (obj->unk6A - 1) {
+            case 0:
+                func_800E7DF8(&D_800A5398, 0, 6);
+                break;
+            case 1:
+                func_800E8A30(&D_800A5398, 0, 6);
+                break;
+            case 2:
+                func_800E8758(&D_800A5398, 0, 6);
+                break;
+            }
+            *(s16 *)&obj->unkAC = 1;
+            obj->unk24 = AREA_ANIMS(obj)[1];
+            func_800229FC(obj);
             obj->unk82 = 0x100;
             obj->unk6++;
             obj->unkF = player->unkF - 1;
@@ -359,7 +405,9 @@ void func_80058960(Obj *obj) {
             obj->y.h.i = obj->unk34;
             obj->unk20 = 30;
             obj->unk6++;
-            SetAreaAnimation(obj, 0);
+            *(s16 *)&obj->unkAC = 0;
+            obj->unk24 = AREA_ANIMS(obj)[0];
+            func_800229FC(obj);
         }
         break;
     case 2:
@@ -371,13 +419,25 @@ void func_80058960(Obj *obj) {
         player->y.w += 0x8000;
         if (player->y.h.i > obj->unk34) {
             obj->unk6++;
-            SetAreaAnimation(obj, 0);
+            *(s16 *)&obj->unkAC = 0;
+            obj->unk24 = AREA_ANIMS(obj)[0];
+            func_800229FC(obj);
         }
         break;
     case 4:
         obj->unk20 = 16;
         player->unk2E = 0;
-        SetAreaPlayerAnimation(obj, 1, 4);
+        switch (obj->unk6A - 1) {
+        case 0:
+            func_800E7DF8(&D_800A5398, 1, 4);
+            break;
+        case 1:
+            func_800E8A30(&D_800A5398, 1, 4);
+            break;
+        case 2:
+            func_800E8758(&D_800A5398, 1, 4);
+            break;
+        }
         obj->unk6++;
         break;
     case 5:
@@ -387,14 +447,26 @@ void func_80058960(Obj *obj) {
             obj->unk6++;
             obj->unk20 = 30;
             player->unk2E = 0;
-            SetAreaPlayerAnimation(obj, 0, 6);
+            switch (obj->unk6A - 1) {
+            case 0:
+                func_800E7DF8(&D_800A5398, 0, 6);
+                break;
+            case 1:
+                func_800E8A30(&D_800A5398, 0, 6);
+                break;
+            case 2:
+                func_800E8758(&D_800A5398, 0, 6);
+                break;
+            }
         }
         break;
     case 6:
         if (--obj->unk20 == -1) {
             obj->unk2E = 0;
             obj->unk6++;
-            SetAreaAnimation(obj, 3);
+            *(s16 *)&obj->unkAC = 3;
+            obj->unk24 = AREA_ANIMS(obj)[3];
+            func_800229FC(obj);
         }
         break;
     case 7:
@@ -642,7 +714,9 @@ void func_80058E14(Obj *obj) {
         /* Byte addressing keeps the CLUT store ahead of the texture load. */
         *(u16 *)((u8 *)obj + 8) = GetClut(128, 505);
         obj->unk3C = D_1F800304;
-        SetAreaAnimation(obj, 3);
+        *(s16 *)&obj->unkAC = 3;
+        obj->unk24 = AREA_ANIMS(obj)[3];
+        func_800229FC(obj);
         if (obj->unk3 == 1) {
             obj->x.h.i = player->x.h.i;
             obj->y.h.i = player->y.h.i;
@@ -738,7 +812,7 @@ void func_800593EC(Obj *a, Obj *b) {
 }
 
 /* Check the contact point against the box and save the horizontal push-out on a hit. */
-inline s32 func_80059514(u8 *point, u8 *box) {
+s32 func_80059514(u8 *point, u8 *box) {
     Obj *a = (Obj *)point;
     Obj *b = (Obj *)box;
     s16 dx, x, y, distance;
@@ -777,7 +851,40 @@ inline s32 func_80059514(u8 *point, u8 *box) {
 
 /* Second entry point for the same point-versus-box test. */
 s32 func_80059638(u8 *point, u8 *box) {
-    return func_80059514(point, box);
+    Obj *a = (Obj *)point;
+    Obj *b = (Obj *)box;
+    s16 dx, x, y, distance;
+
+    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) > 90) {
+        goto miss;
+    }
+    dx = *(s16 *)&a->padE4[4] - a->unk40->h.i;
+    distance = dx;
+    if (dx < 0) {
+        distance = -dx;
+    }
+    x = *(s16 *)&a->padE4[4] - b->unk40->h.i;
+    if (a->unk2E & 1) {
+        x += b->unk6C + distance;
+    } else {
+        x += b->unk6C;
+    }
+    if ((u16)x > b->unk6E + distance) {
+        goto miss;
+    }
+    y = *(s16 *)&a->padE4[6] - b->y.h.i;
+    /* Reuse the displacement temporary for the vertical test to preserve register allocation. */
+    distance = b->unk70 + y;
+    if ((u16)distance > b->unk72) {
+    miss:
+        return 0;
+    }
+    if (!(a->unk2E & 1)) {
+        D_1F8003BC = -b->unk6C;
+    } else {
+        D_1F8003BC = b->unk6E - b->unk6C;
+    }
+    return 1;
 }
 
 /* Set the contact response and horizontal offset for an overlapping candidate. */
@@ -900,7 +1007,7 @@ Obj *func_80059A40(Obj *obj, Obj *unused) {
 }
 
 /* Forward both objects to the stage contact handler. */
-inline void func_80059B1C(Obj *obj, Obj *other) {
+void func_80059B1C(Obj *obj, Obj *other) {
     if (D_8009BCC8 == 0) {
         func_80125C84(obj, other);
     } else {
@@ -1001,7 +1108,11 @@ s32 func_80059B58(Obj *obj, u8 low) {
                 func_800593EC(obj, other);
                 break;
             case 0x4:
-                func_80059B1C(obj, other);
+                if (D_8009BCC8 == 0) {
+                    func_80125C84(obj, other);
+                } else {
+                    func_8011F188(obj, other);
+                }
                 break;
             case 0x5:
                 func_8012631C(obj, other);
@@ -1342,33 +1453,6 @@ extern Obj *D_8009B100, *D_8009B104;
 extern u8 *D_1F800338;
 u8 *func_80018594(void);
 
-/* Bind the index and table separately and keep both scratchpad loads. */
-static inline void SetPlacedModel(u8 *p, u8 *volatile *block) {
-    register s32 offset asm("v0") = p[14] * 4;
-    register u8 *table asm("a0") = *block;
-    u8 *base = *block;
-
-    *(u8 **)((u8 *)D_8009B100 + 0xA0) = base + *(u32 *)(table + offset + 4);
-    D_8009B100->unkA4 = 1;
-}
-
-/* Set the absolute position from the three signed coordinates. */
-static inline void SetPlacedPosition(u8 *p) {
-    D_8009B100->x.w = *(s16 *)(p + 6) << 16;
-    D_8009B100->y.w = *(s16 *)(p + 8) << 16;
-    D_8009B100->z.w = *(s16 *)(p + 10) << 16;
-}
-
-/* Offset the saved parent's position and retain the relative coordinates. */
-static inline void SetPlacedOffset(u8 *p) {
-    D_8009B100->x.w = D_8009B104->x.w + (*(s16 *)(p + 6) << 16);
-    D_8009B100->y.w = D_8009B104->y.w + (*(s16 *)(p + 8) << 16);
-    D_8009B100->z.w = D_8009B104->z.w + (*(s16 *)(p + 10) << 16);
-    D_8009B100->unk30 = *(s16 *)(p + 6) << 16;
-    D_8009B100->unk34 = *(s16 *)(p + 8) << 16;
-    D_8009B100->unk38 = *(s16 *)(p + 10) << 16;
-}
-
 /* Allocate a placed object, set its model and position, and link it to the saved parent. */
 void func_8005AA98(u8 *p, s32 flag) {
     u8 type = p[1] & 0x7F;
@@ -1380,7 +1464,16 @@ void func_8005AA98(u8 *p, s32 flag) {
             return;
         }
         if (p[12] & 0x10) {
-            SetPlacedModel(p, &D_1F800334);
+            {
+                /* Preserve both scratchpad loads and the model index register. */
+                u8 *volatile *block = &D_1F800334;
+                register s32 offset asm("v0") = p[14] * 4;
+                register u8 *table asm("a0") = *block;
+                u8 *base = *block;
+
+                *(u8 **)((u8 *)D_8009B100 + 0xA0) = base + *(u32 *)(table + offset + 4);
+                D_8009B100->unkA4 = 1;
+            }
         }
         break;
     case 3:
@@ -1397,7 +1490,16 @@ void func_8005AA98(u8 *p, s32 flag) {
         if (p[14] == 0xFF) {
             *(u8 **)((u8 *)D_8009B100 + 0xA0) = NULL;
         } else if (p[12] & 0x10) {
-            SetPlacedModel(p, &D_1F800334);
+            {
+                /* Preserve both scratchpad loads and the model index register. */
+                u8 *volatile *block = &D_1F800334;
+                register s32 offset asm("v0") = p[14] * 4;
+                register u8 *table asm("a0") = *block;
+                u8 *base = *block;
+
+                *(u8 **)((u8 *)D_8009B100 + 0xA0) = base + *(u32 *)(table + offset + 4);
+                D_8009B100->unkA4 = 1;
+            }
         }
         break;
     case 5:
@@ -1412,7 +1514,16 @@ void func_8005AA98(u8 *p, s32 flag) {
             return;
         }
         {
-            SetPlacedModel(p, &D_1F800338);
+            {
+                /* Preserve both scratchpad loads and the model index register. */
+                u8 *volatile *block = &D_1F800338;
+                register s32 offset asm("v0") = p[14] * 4;
+                register u8 *table asm("a0") = *block;
+                u8 *base = *block;
+
+                *(u8 **)((u8 *)D_8009B100 + 0xA0) = base + *(u32 *)(table + offset + 4);
+                D_8009B100->unkA4 = 1;
+            }
         }
         break;
     case 7:
@@ -1436,7 +1547,9 @@ void func_8005AA98(u8 *p, s32 flag) {
     D_8009B100->unkA = p[12];
     D_8009B100->unk2E = p[5];
     D_8009B100->unkF = p[13];
-    SetPlacedPosition(p);
+    D_8009B100->x.w = *(s16 *)(p + 6) << 16;
+    D_8009B100->y.w = *(s16 *)(p + 8) << 16;
+    D_8009B100->z.w = *(s16 *)(p + 10) << 16;
     if (type == 3 && (p[2] == 0x18 || p[2] == 0x19 || p[2] == 0x24 || p[2] == 0x33)) {
         D_8009B100->unk6C = p[14];
     }
@@ -1445,25 +1558,39 @@ void func_8005AA98(u8 *p, s32 flag) {
     }
     switch (p[15] & 3) {
     case 0:
-        SetPlacedPosition(p);
+        D_8009B100->x.w = *(s16 *)(p + 6) << 16;
+        D_8009B100->y.w = *(s16 *)(p + 8) << 16;
+        D_8009B100->z.w = *(s16 *)(p + 10) << 16;
         D_8009B100->unk90 = NULL;
         D_8009B100->unk94 = NULL;
         break;
     case 1:
-        SetPlacedPosition(p);
+        D_8009B100->x.w = *(s16 *)(p + 6) << 16;
+        D_8009B100->y.w = *(s16 *)(p + 8) << 16;
+        D_8009B100->z.w = *(s16 *)(p + 10) << 16;
         D_8009B104 = D_8009B100;
         D_8009B100->unk90 = NULL;
         break;
     case 2: {
         Obj *parent = D_8009B104;
-        SetPlacedOffset(p);
+        D_8009B100->x.w = D_8009B104->x.w + (*(s16 *)(p + 6) << 16);
+        D_8009B100->y.w = D_8009B104->y.w + (*(s16 *)(p + 8) << 16);
+        D_8009B100->z.w = D_8009B104->z.w + (*(s16 *)(p + 10) << 16);
+        D_8009B100->unk30 = *(s16 *)(p + 6) << 16;
+        D_8009B100->unk34 = *(s16 *)(p + 8) << 16;
+        D_8009B100->unk38 = *(s16 *)(p + 10) << 16;
         D_8009B104 = D_8009B100;
         D_8009B100->unk90 = parent;
         parent->unk94 = D_8009B100;
         break;
     }
     case 3:
-        SetPlacedOffset(p);
+        D_8009B100->x.w = D_8009B104->x.w + (*(s16 *)(p + 6) << 16);
+        D_8009B100->y.w = D_8009B104->y.w + (*(s16 *)(p + 8) << 16);
+        D_8009B100->z.w = D_8009B104->z.w + (*(s16 *)(p + 10) << 16);
+        D_8009B100->unk30 = *(s16 *)(p + 6) << 16;
+        D_8009B100->unk34 = *(s16 *)(p + 8) << 16;
+        D_8009B100->unk38 = *(s16 *)(p + 10) << 16;
         D_8009B100->unk90 = D_8009B104;
         D_8009B104->unk94 = D_8009B100;
         D_8009B100->unk94 = NULL;
