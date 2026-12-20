@@ -1,10 +1,11 @@
 #include "common.h"
+#include "agentC_script.h"
 
 extern s32 D_8007912C[];
 extern u8 D_80077FA8;
 s32 func_80020778(s16);
 extern s32 func_80020EEC(s32, s32);
-extern void func_80021D70(s32);
+s32 func_80021D70(s32);
 extern void func_80021340(void);
 extern void func_8006E048(void);
 extern void SsEnd(void);
@@ -236,7 +237,91 @@ void func_8001AC00(void) {
 /* Advance context sub-state, reset all pools, clear D_1F8001CF. */
 void func_8001AD1C(void) { D_1F8001D4->unk4E++; func_8001758C(); D_1F8001CF = 0; }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001AD58);
+extern s8 D_8009B6A8;
+extern u16 D_8007B290;
+extern u8 D_800A1588[];
+s32 sprintf(char *, const char *, ...);
+void func_8001CF7C(void);
+
+/* Display the stage and area selector, then continue or load the selected location. */
+void func_8001AD58(void) {
+    u16 *stage;
+    u8 *loaded;
+    s16 request;
+    /* Keep the table index in v0 while updating the selected area. */
+    register u16 stageIndex __asm__("$2");
+
+    if (!((u8 *)D_1F8001D4)[0x68] && D_1F8001B4) {
+        if (D_1F8001FC & 0x10) {
+            D_8009B6A8 = (D_8009B6A8 - 1) & 1;
+        }
+        if (D_1F8001FC & 0x40) {
+            D_8009B6A8 = (D_8009B6A8 + 1) & 1;
+        }
+        if (D_8009B6A8) {
+            if (D_1F8001FC & 0x80) {
+                u16 *value = &D_8009BCCA;
+                if ((s16)--*value <= 0) {
+                    *value = 0;
+                }
+            } else if (D_1F8001FC & 0x20) {
+                u16 *value = &D_8009BCCA;
+                stageIndex = D_8009BCC8;
+                if (++*value > (u16)D_8007B294[stageIndex] - 1) {
+                    *value = D_8007B294[stageIndex] - 1;
+                }
+            }
+        } else {
+            if (D_1F8001FC & 0x80) {
+                u16 *value = &D_8009BCC8;
+                if ((s16)--*value <= 0) {
+                    *value = 0;
+                }
+            } else if (D_1F8001FC & 0x20) {
+                /* Load the maximum into v1 before storing the increment through a0. */
+                register u16 *value __asm__("$4") = &D_8009BCC8;
+                register u16 maximum __asm__("$3") = D_8007B290;
+                if (maximum < ++*value) {
+                    *value = maximum;
+                }
+            }
+        }
+        stage = &D_8009BCC8;
+        sprintf((char *)D_800A1588, "AREA SELECT = %02d", *stage);
+        func_80023AA4(32, 96, 0, D_800A1588);
+        sprintf((char *)D_800A1588, "SECTION SELECT = %02d", D_8009BCCA);
+        func_80023AA4(32, 104, 0, D_800A1588);
+        sprintf((char *)D_800A1588, "*");
+        func_80023AA4(24, (D_8009B6A8 + 12) * 8, (D_1F8001F6 & 12) >> 2, D_800A1588);
+        D_8009C0FC = *stage;
+        D_8009C0FE = D_8009BCCA;
+        D_8009C108 = D_8009BCEA;
+        if (!(D_1F8001FC & 0x2008)) {
+            return;
+        }
+        if (*stage < 2 && D_8009BCCA != 0) {
+            ((u8 *)&D_8009BCA0)[0x49] = 1;
+        }
+        if (*(s32 *)&D_8009BCC8) {
+            D_8009C10E = 255;
+            D_8009C617 = 1;
+        }
+    }
+    loaded = &D_8009BCDC;
+    request = 1;
+    if (!*loaded) {
+        *loaded = 1;
+    } else if (D_8009BCC8 == D_8009C610) {
+        if (D_8009BCCA == D_8009C612) {
+            func_8001CF7C();
+            return;
+        }
+        request = 0;
+    }
+    func_8001CE80(request);
+    D_8009EB4C = 0;
+    D_1F8001D4->unk4E++;
+}
 
 /* NONMATCHING: the compiler moves the first-load path after stage comparison (41/132 words differ). */
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001B0A4);
@@ -2160,6 +2245,7 @@ void func_800211A4(void) {
 /* Shut down the sound system. */
 void func_80021310(void) { D_80077FA8 = 0; SsEnd(); func_8006E048(); }
 
+/* NONMATCHING notes: GCC separates decompression calls and changes the bank loops, 189/528 words differ. */
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80021340);
 
 /* Stub returning 0. */
@@ -2194,7 +2280,7 @@ void func_80021C24(s32 i)
 
 /* Sound bank table: per bank, [0] header entry, [1..] sub-bank entries. */
 extern s32 *D_80079150[];
-extern s32 D_1F8002A4, D_1F8002B0;
+extern s32 D_1F8002A4[], D_1F8002B0;
 /* Load sound bank a header (or key off all voices when c == 0) and its sub-bank b; remember load addresses. */
 void func_80021CC8(s32 a, s32 b, s32 c)
 {
@@ -2204,14 +2290,128 @@ void func_80021CC8(s32 a, s32 b, s32 c)
     } else {
         t = D_80079150[a];
         func_80021D70(*t);
-        D_1F8002A4 = D_1F800298;
+        D_1F8002A4[0] = D_1F800298;
     }
     t = D_80079150[a];
     func_80021D70(t[b + 1]);
     D_1F8002B0 = D_1F800298;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_80021D70);
+extern s32 D_8009C658[], D_8009C758[];
+extern u8 D_800E7388[], D_80097FA8[];
+
+typedef struct {
+    s16 id;
+    u8 slot;
+    u8 tag;
+    s32 dest;
+    s32 size;
+    s32 offset;
+    s32 flags;
+} Resource;
+
+/* Each scalar scratchpad symbol names the first slot in a table. */
+typedef u8 *ResourcePointers[];
+typedef s32 ResourceAddresses[];
+typedef ScriptHeader *ScriptPointers[];
+
+/* Queue individual and grouped resources and save the next aligned load address. */
+s32 func_80021D70(s32 address) {
+    Resource *desc = (Resource *)address;
+    s32 dest, saved;
+    s32 redirected = 0;
+    s32 index;
+
+    /* The first descriptor must supply a destination or restore a saved slot. */
+    while (desc->id != -1) {
+        if ((desc->tag & 0xD0) != 0xD0 && desc->tag != 0x55 && redirected == 1) {
+            dest = saved;
+            redirected = 0;
+        }
+        if (desc->dest) {
+            dest = desc->dest;
+        }
+        if (desc->slot != 255) {
+            if (desc->slot < 128) {
+                D_1F8002A4[desc->slot] = dest;
+            } else {
+                dest = D_1F8002A4[desc->slot & 127];
+            }
+        }
+        if (desc->tag == 0xF0) {
+            saved = dest;
+            dest = (s32)D_800E7388;
+            redirected = 1;
+        } else if (desc->tag == 0xF8) {
+            redirected = 1;
+            saved = dest;
+            dest = (s32)D_80097FA8;
+        }
+        D_8009E748[D_1F80029C].a = (s32)desc;
+        D_8009E748[D_1F80029C].b = dest;
+        D_1F80029C = (D_1F80029C + 1) & 127;
+        /* Separate ignored tags preserve the two switch layouts. */
+        if ((desc->flags & 15) < 3) {
+            index = desc->tag & 15;
+            switch (desc->tag & 0xF0) {
+            case 0: break;
+            case 0x10: break;
+            case 0x20: break;
+            case 0x30: D_1F8002C8[index] = dest; break;
+            case 0x40: (*(ResourcePointers *)&D_1F800310)[index] = (u8 *)dest; break;
+            case 0x50: (*(ResourceAddresses *)&D_1F800330)[index] = dest; break;
+            case 0x60: (*(ResourcePointers *)&D_1F800348)[index] = (u8 *)dest; break;
+            case 0x70: D_1F800308[index] = (u8 *)dest; break;
+            case 0x80: D_1F800358[index] = dest; break;
+            case 0x90: break;
+            case 0xA0: break;
+            case 0xB0: D_8009C998[index] = (void *)dest; break;
+            case 0xC0: (*(ScriptPointers *)&D_1F8002B8)[index] = (ScriptHeader *)dest; break;
+            case 0xD0: D_1F800398[index] = dest; break;
+            }
+            if ((desc->tag & 0xF0) != 0x10) {
+                dest += desc->size;
+            }
+            desc++;
+        } else {
+            do {
+                index = desc->tag & 15;
+                switch (desc->tag & 0xF0) {
+                case 0: break;
+                case 0x10: break;
+                case 0x20: break;
+                case 0x30: D_1F8002C8[index] = dest; break;
+                case 0x40: (*(ResourcePointers *)&D_1F800310)[index] = (u8 *)dest; break;
+                case 0x50: (*(ResourceAddresses *)&D_1F800330)[index] = dest; break;
+                case 0x60: (*(ResourcePointers *)&D_1F800348)[index] = (u8 *)dest; break;
+                case 0x70: D_1F800308[index] = (u8 *)dest; break;
+                case 0x80: D_1F800358[index] = dest; break;
+                case 0x90: D_8009C658[index] = dest; break;
+                case 0xA0: D_8009C758[index] = dest; break;
+                case 0xB0: D_8009C998[index] = (void *)dest; break;
+                case 0xC0: (*(ScriptPointers *)&D_1F8002B8)[index] = (ScriptHeader *)dest; break;
+                case 0xD0: D_1F800398[index] = dest; break;
+                }
+                if ((desc->tag & 0xF0) != 0x10) {
+                    dest += desc->size;
+                }
+                desc++;
+            } while (desc->flags == -1);
+        }
+        /* Fall through to round up to the next word. */
+        switch (dest & 3) {
+        case 1: dest++;
+        case 2: dest++;
+        case 3: dest++;
+        }
+    }
+    if (redirected == 1) {
+        D_1F800298 = saved;
+    } else {
+        D_1F800298 = dest;
+    }
+    return 0;
+}
 
 extern s32 D_800782F4;
 extern s32 D_80099C44[];
