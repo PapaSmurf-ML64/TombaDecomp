@@ -800,8 +800,48 @@ void func_80111C68(Obj *o) {
     }
 }
 
-/* NONMATCHING (36/132 words differ). The stage checks share an address across table loads. */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_movement_common", func_80111D20);
+extern u8 D_8009BCA3;
+
+/* Set the stage animation, check for ground and wait for a state change. */
+void func_80111D20(Obj *o) {
+    switch (o->unk5) {
+    case 0:
+        /* Finish the position update before testing the stage. */
+        do {
+            o->y.h.i += 4;
+            o->unk0 = 4;
+        } while (0);
+        /* The struct view keeps the stage checks separate from the table index loads. */
+        if (!D_8009BCA0.unk28 && D_8009C412) {
+            *(s16 *)((u8 *)o + 0xAC) = 1;
+            if (*(s32 *)&D_8009BCC8 == 0x30009) {
+                o->unk24 = D_80114D58[o->unkC & 0x7F][1];
+            } else {
+                o->unk24 = D_80114C98[D_8009BCC8 * 4 + (o->unkC & 0x7F)][1];
+            }
+            func_800229FC(o);
+        }
+        if ((D_8009BCA0.unk28 == 4 || D_8009BCA0.unk28 == 12) && D_8009C430) {
+            *(s16 *)((u8 *)o + 0xAC) = 1;
+            if (*(s32 *)&D_8009BCC8 == 0x30009) {
+                o->unk24 = D_80114D58[o->unkC & 0x7F][1];
+            } else {
+                o->unk24 = D_80114C98[D_8009BCC8 * 4 + (o->unkC & 0x7F)][1];
+            }
+            func_800229FC(o);
+        }
+        if (func_800436CC((u8 *)o, o->unk40->h.i, o->y.h.i + 16))
+            o->unk5++;
+        /* fall through */
+    case 1:
+        if (D_8009BCA3) {
+            o->unk4 = 2;
+            o->unk5 = 0;
+        }
+        func_80022E44(o);
+        break;
+    }
+}
 
 void func_80116814(void);
 

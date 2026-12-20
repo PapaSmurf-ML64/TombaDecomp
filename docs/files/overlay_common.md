@@ -258,6 +258,7 @@ From the source comments; not yet described in the sections above.
 | `func_80111BE8` | Probably: init a child object from its parent (0x90): state 2, copy parent x/y into 0xB4/0xB6. |
 | `func_80111C48` | Thin wrapper around func_80022E44. Proposed name: `common_DispatchIfVisible`. |
 | `func_80111C68` | Probably: rise 4 px per frame until func_800436CC reports ground; then take angle from D_1F80027E. |
+| `func_80111D20` | Use the stage flags to select an animation, then test for ground and wait for a state change. |
 | `func_80111F30` | Probably: call func_80116814 unless in area 0x21 with BCA2 == 1. |
 | `func_80112AA4` | Probably: select animation 0x74 from the per-type table and start it with 0x76. |
 | `func_80112AEC` | Thin wrapper around func_80022A50 (animation step). Proposed name: `common_AnimTick`. |
