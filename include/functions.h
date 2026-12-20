@@ -319,6 +319,7 @@ void func_800EA16C(s32, s32, s32, s32);
 void func_800EA86C(s32, s16, s16, s16);
 void func_800ED788(Obj *);
 void func_800ED9E0(Obj *);
+void func_800EBAF8(Obj *obj, s16 x, s16 y);
 void func_800ED440(Obj *obj, s16 x, s16 y);
 void func_800EDBE8(Obj *obj, u16 anim, s16 frame);
 void func_800F1D50(Obj *obj, s16 anim, s16 frame);
