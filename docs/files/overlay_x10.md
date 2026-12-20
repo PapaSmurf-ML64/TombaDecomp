@@ -274,6 +274,10 @@ registers to the packed texture coordinates in four polygon loops.
 
 `func_801252D4` differs in 3 of 320 words because GCC sets up the
 position pointer after both dialogue arguments for dialogue 9.
+Sharing the animation tail after a separate subtype read keeps the dialogue
+8 and 9 calls distinct. Binding the pointer and constants to their argument
+registers and isolating their assignments in single-pass loops left the same
+three differences.
 
 `func_8011A538` differs in 7 of 70 words because GCC schedules the
 camera loads and object pointer copy differently.
