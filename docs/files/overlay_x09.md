@@ -120,7 +120,7 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_801192AC` | Move the object and player along the path by mode, then turn the object and the `D_800A38B8` angles toward the path angles. | matched |
 | `func_80128EB8` | Initialize the event task, check player conditions, or finish and release the task. | matched |
 | `func_8011C4CC` | Submit a sprite directly or scroll it relative to the camera. | matched |
-| `func_80120278` | Select a contact response by mode and hit direction. | 3/147 words differ in the hit result and mode 2 comparisons |
+| `func_80120278` | Select a contact response by mode and hit direction. | matched |
 | `func_80123A14` | Initialize, animate and release the item, dispatching its spin when collected. | matched |
 | `func_8011C730` | Move the linked object with the carrier and release it after the animation. | matched |
 | `func_8011FFAC` | Set the contact side, link an object or start its reaction. | matched |
@@ -133,7 +133,7 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_80123C18` | Pass the selected type to linked objects, then reset or remove the object. | matched |
 | `func_80124148` | Fly toward a point above the nearer screen edge and check for contact. | matched |
 | `func_8011F7C0` | Probe both sides of a platform and follow its horizontal motion on landing. | matched |
-| `func_80122734` | Jump backward, slide after landing and resume the selected action. | 2/270 words differ in launch state and facing load order |
+| `func_80122734` | Jump backward, slide after landing and resume the selected action. | 2/270 words differ in launch scheduling |
 | `func_8011AE5C` | Carry the player left on a bobbing platform and release them into a jump. | 2/307 words differ in the sine sample register |
 | `func_80122B6C` | Set the player state after a short delay, then walk or fall according to contact. | matched |
 | `func_8011D41C` | Jump from the carrier and test for contact during the return arc. | 10/364 words differ in X load and Y update scheduling |
@@ -146,6 +146,12 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 All other functions remain in assembly.
 
 ## Contact and carrier matching notes
+
+- `func_80120278` uses the same full-width probe result binding as
+  `func_8011FFAC`. Comparing the other object’s contact state with the saved
+  mode in case 2 keeps the mode register live.
+- `func_80122734` reads `unk6` before `unk7A` in a single-pass block. This
+  fixes the load order but swaps the rotation reset and facing subtraction.
 
 - `func_80124D7C` loads 16 before 32 in substate 8 when the assignment
   of 16 is in a single-pass `do` block. Volatile stores keep the two

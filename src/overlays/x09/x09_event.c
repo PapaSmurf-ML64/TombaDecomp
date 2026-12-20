@@ -1439,8 +1439,69 @@ void func_8011FFAC(Obj *obj, Obj *other) {
     }
 }
 
-/* NONMATCHING notes: Hit result extension and mode 2 comparisons use different registers, 3/147 words differ. */
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_80120278);
+/* Select a contact response from the mode and the side of the hit. */
+void func_80120278(Obj *obj, Obj *other) {
+    /* Keep the full result in a1 before testing the low halfword. */
+    register s32 result asm("a1");
+    s16 hit;
+    u8 mode;
+
+    if (obj->unk9E) {
+        return;
+    }
+    result = func_80051488(obj, other);
+    hit = result;
+    if (hit == -1) {
+        return;
+    }
+    mode = obj->unkAC;
+    switch (mode) {
+    case 1:
+        if (hit == 3) {
+            other->unk0 = 2;
+            other->unk4 = 2;
+            other->unk5 = 1;
+            other->unk6 = 0;
+            other->unk6A = 0;
+            *(Obj **)obj->padE4 = other;
+            obj->unkAC = 2;
+            func_800224FC(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+            break;
+        }
+        /* fall through */
+    case 0:
+    case 3:
+        if (!(other->unk0 & 2) && !D_1F8001A4 && !(obj->unk0 & 2)) {
+            if (hit == 2 && other->unk6A == 1) {
+                if (obj->unkAC == 1) {
+                    obj->unkAC = 0;
+                }
+                other->unk0 = 4;
+                other->unk6A = 2;
+                obj->unk0 = 2;
+                obj->unk4 = 2;
+                obj->unk5 = 1;
+                obj->unk6 = 0;
+                obj->unk7 = 0;
+                func_800505B0((u8 *)obj, 1);
+            } else if (!obj->unk9C || hit != (obj->unk2E & 1)) {
+                react_to_contact(obj, other);
+            }
+        }
+        break;
+    case 2:
+        if (other->unk0 != 3 && other->unk6A != mode) {
+            other->unk0 = 3;
+            other->unk6A = 0;
+            other->unk4 = 2;
+            other->unk2E = obj->unk40->h.i > other->unk40->h.i;
+            other->unk5 = 0;
+            other->unk6 = 0;
+        }
+        break;
+    }
+    D_1F80019E = 0;
+}
 
 /* Select the contact reaction and clear the scratchpad contact flag. */
 void func_801204C4(Obj *obj, Obj *other) {
@@ -2293,7 +2354,8 @@ void func_801225D8(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: Launch state and facing loads are reversed, 2/270 words differ. */
+/* NONMATCHING notes: A single-pass block reading unk6 then unk7A fixes the launch
+   loads, but the rotation reset and facing subtraction swap (2/270 differ). */
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_80122734);
 
 extern void *D_8012DDF0, *D_8012DDD0;
