@@ -576,7 +576,52 @@ void func_800EB954(Obj *o, s16 dx, s16 dy, s16 dz) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EBA70);
+/* Spawn the requested group of children at their parent's position. */
+void func_800EBA70(s16 kind, Obj *parent) {
+    s16 subtype, count, i;
+    Obj *child;
+
+    /* Only the six group IDs below define a subtype and count. */
+    switch (kind) {
+    case 0:
+        subtype = 0;
+        count = 1;
+        break;
+    case 8:
+        subtype = 1;
+        count = 1;
+        break;
+    case 9:
+        subtype = 2;
+        count = 1;
+        break;
+    case 5:
+        subtype = 0;
+        count = 0;
+        break;
+    case 6:
+        subtype = 3;
+        count = 2;
+        break;
+    case 7:
+        subtype = 4;
+        count = 4;
+        break;
+    }
+    for (i = 0; i < count; i++) {
+        child = func_800183E4();
+        if (child) {
+            child->unk0 = 1;
+            child->unk2 = 92;
+            child->unk3 = subtype;
+            child->unkC = i;
+            child->x.w = parent->x.w;
+            child->y.w = parent->y.w;
+            child->z.w = parent->z.w;
+            child->unk90 = parent;
+        }
+    }
+}
 
 /* Spawn eight evenly spaced particles in one of three colors. */
 void func_800EBBAC(s32 color) {
@@ -2858,6 +2903,7 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80106928);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80106F50);
 
+/* NONMATCHING: 5/103 words differ. GCC sets the animation argument before storing the activity flags. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010731C);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801074B8);

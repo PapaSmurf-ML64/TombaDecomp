@@ -94,6 +94,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EAD50` | Initialize and update a sprite, then blink it on a countdown before release. |
 | `func_800EAEA8` | Copy the parent position to the child and signal the child when the link ends. |
 | `func_800EB6D8` | Update the subtype and follow the player’s draw order for subtype nine. |
+| `func_800EBA70` | Spawn children at the parent position for group IDs 0 and 5 through 9. Other IDs leave the count undefined. |
 | `func_800EBBAC` | Spawn eight evenly spaced particles in one of three colors. |
 | `func_800ED5BC` | Probably: stage-dependent hook (stage 0 / stage 9). Proposed name: `common_StageHook`. |
 | `func_800ED604` | Set the bounds by variant, update animation and release the actor. |
