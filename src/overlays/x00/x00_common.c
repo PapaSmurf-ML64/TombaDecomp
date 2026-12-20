@@ -1069,7 +1069,34 @@ void func_800F36AC(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F3730);
+/* Probably: offset the held object according to the release direction. */
+void func_800F3730(Obj *o) {
+    switch ((s8)D_8009B698[7]) {
+    case 0:
+    case 2:
+        o->unk40->h.i += 16;
+        o->y.h.i += 4;
+        break;
+    case 1:
+    case 3:
+        o->unk40->h.i -= 16;
+        o->y.h.i += 4;
+        break;
+    case 4:
+        o->unk40->h.i -= 12;
+        o->y.h.i -= 12;
+        break;
+    case 5:
+        o->unk40->h.i -= 12;
+        o->y.h.i -= 12;
+        break;
+    case 6:
+    case 7:
+        o->y.h.i -= 16;
+        break;
+    }
+    o->unk69 = 0;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F3810);
 
@@ -1518,7 +1545,45 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FF224);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FFAE8);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80100AE0);
+void func_800FC6B8(Obj *);
+void func_800FCEDC(Obj *);
+void func_800FD49C(Obj *);
+void func_800FDABC(Obj *);
+void func_800FDCEC(Obj *);
+
+/* Dispatch the substate and skip the final update for two state-five modes. */
+void func_80100AE0(Obj *o) {
+    register s32 skip asm("a0");
+
+    switch (o->unk5) {
+    case 0:
+        func_800FC6B8(o);
+        break;
+    case 1:
+        func_800FCEDC(o);
+        break;
+    case 2:
+        func_800FD49C(o);
+        break;
+    case 3:
+        func_800FDABC(o);
+        break;
+    case 4:
+        func_800FDCEC(o);
+        break;
+    }
+    skip = 0;
+    o->padA8[0] = 0;
+    o->unkA6 = 0;
+    if (!o->unk9E && o->unk4 == 5) {
+        s32 first = o->unk5 == 0x40;
+        skip = first;
+        if (o->unk5 == 0x65)
+            skip = first + 1;
+    }
+    if (!skip)
+        func_80042C20(o);
+}
 
 
 /* Probably: reset state, start animation D_800108A8, invalidate HUD ids, set first-time flag D_8009C617, next sub-state. */
