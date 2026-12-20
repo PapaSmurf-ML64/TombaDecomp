@@ -279,7 +279,48 @@ void func_800EA5FC(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EA6F4);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EA86C);
+extern s16 D_80113E34[][6], D_80113E36[][6];
+extern void **D_80113E38[][3];
+
+/* Spawn a stage-specific effect and retain the first variant for later updates. */
+void func_800EA86C(s32 type, s16 x, s16 y, s16 z) {
+    s32 depth;
+    /* Keep the variant separate from the signed index and reload the stage for each table. */
+    register s32 pos asm("s0");
+    register s16 variant asm("s2") = type;
+    register volatile u16 *stage asm("a0");
+    Obj *p = func_800183E4();
+
+    if (p != NULL) {
+        p->unk0 = 1;
+        p->unk2 = 27;
+        p->x.w = x << 16;
+        p->y.w = y << 16;
+        depth = z << 16;
+        /* Form the stage pointer between the depth calculation and the subtype store. */
+        do {
+            stage = &D_8009BCC8;
+        } while (0);
+        p->unk3 = variant;
+        p->z.w = depth;
+        p->unk1E = D_80113E34[*stage][0];
+        p->unk3C = D_1F8002C8[D_80113E36[*stage][0]];
+        if ((s16)type == 2 && *(s32 *)stage == 0x50000) {
+            variant = 3;
+        }
+        pos = (s16)variant;
+        p->unk24 = D_80113E38[D_8009BCC8][0][pos];
+        func_800229FC(p);
+        p->unkD = 0;
+        p->unkA = 2;
+        p->unk68 = 0;
+        p->unk1C |= 128;
+        p->unkF = D_800A53A7 - 1;
+        if (!pos) {
+            D_800A547C = p;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EAA0C);
 
@@ -481,7 +522,58 @@ void func_800EB954(Obj *o, s16 dx, s16 dy, s16 dz) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EBA70);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EBBAC);
+/* Spawn eight evenly spaced particles in one of three colors. */
+void func_800EBBAC(s32 color) {
+    s32 i;
+    u8 r, g, b;
+    Obj *p;
+
+    /* The caller maps three consecutive values to color indices 0 through 2. */
+    switch (color) {
+    case 0:
+        r = 255;
+        g = 48;
+        b = 48;
+        break;
+    case 1:
+        r = 48;
+        g = 48;
+        b = 255;
+        break;
+    case 2:
+        r = 48;
+        g = 255;
+        b = 48;
+        break;
+    }
+    for (i = 0; i < 8; i++) {
+        p = func_800183E4();
+        if (p != NULL) {
+            p->unk0 = 1;
+            p->unk2 = 0x5F;
+            p->unk3 = color;
+            p->unkA = 19;
+            p->unkC = i;
+            p->unk20 = 90;
+            p->unk6B = 0;
+            p->unkA5 = 12;
+            p->unk2E = i << 5;
+            p->unk84 = 176;
+            switch (D_1F8001C8 & 1) {
+            case 0:
+                p->unk88 = ((p->unk2E - 64) & 255) << 4;
+                break;
+            case 1:
+                p->unk88 = ((p->unk2E - 128) & 255) << 4;
+                break;
+            }
+            p->unk30 = r;
+            p->unk34 = g;
+            p->unk8C = 0;
+            p->unk38 = b;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EBD20);
 
