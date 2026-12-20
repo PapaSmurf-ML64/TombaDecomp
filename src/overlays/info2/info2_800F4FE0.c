@@ -163,23 +163,6 @@ s16 func_800F4FE0(Obj *obj) {
     return count;
 }
 
-static inline void setInteractionAnim(Obj *obj, s16 anim) {
-    if (anim != obj->unkD2) {
-        obj->unk24 = D_800FDFFC[obj->unk3].anims[anim];
-        func_80022A24(obj, 0);
-        obj->unkD2 = anim;
-    }
-}
-
-static inline void releasePlayer(void) {
-    D_8009BCAA = 0;
-    D_8009BCA7 = 0;
-    D_800A5444 = 0;
-    D_800A539C = 1;
-    D_800A539D = 0;
-    D_800A539E = 0;
-}
-
 /* Face the player, run the selected interaction and restore control after its last step. */
 void func_800F51D4(Obj *obj) {
     SPos pos;
@@ -196,15 +179,36 @@ void func_800F51D4(Obj *obj) {
         *flags |= 8;
         obj->unkB0 = obj->unk2E;
         obj->unk2E = obj->unk69 - 1;
-        setInteractionAnim(obj, obj->unk2E + 8);
+        {
+            s16 anim = obj->unk2E + 8;
+
+            if (anim != obj->unkD2) {
+                obj->unk24 = D_800FDFFC[obj->unk3].anims[anim];
+                func_80022A24(obj, 0);
+                obj->unkD2 = anim;
+            }
+        }
         if (obj->unkBA == 14) {
-            setInteractionAnim(obj, obj->unk2E + 12);
+            {
+                s16 anim = obj->unk2E + 12;
+
+                if (anim != obj->unkD2) {
+                    obj->unk24 = D_800FDFFC[obj->unk3].anims[anim];
+                    func_80022A24(obj, 0);
+                    obj->unkD2 = anim;
+                }
+            }
         }
         pos = *(SPos *)&obj->x;
         obj->unk68 = 2;
         obj->unk6++;
         if (!func_800F4FE0(obj)) {
-            releasePlayer();
+            D_8009BCAA = 0;
+            D_8009BCA7 = 0;
+            D_800A5444 = 0;
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
             obj->unk4 = 1;
             obj->unk5 = 0;
             obj->unk6 = 0;
@@ -234,7 +238,12 @@ void func_800F51D4(Obj *obj) {
     case 3:
         if (--obj->unk20 <= 0) {
         finish:
-            releasePlayer();
+            D_8009BCAA = 0;
+            D_8009BCA7 = 0;
+            D_800A5444 = 0;
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
             obj->unk68 = 0;
             obj->unk6A = 0;
             obj->unk5 = 0;
@@ -256,7 +265,15 @@ void func_800F51D4(Obj *obj) {
     case 5:
         if (--obj->unk20 <= 0) {
             pos = *(SPos *)&obj->x;
-            setInteractionAnim(obj, obj->unk2E + 8);
+            {
+                s16 anim = obj->unk2E + 8;
+
+                if (anim != obj->unkD2) {
+                    obj->unk24 = D_800FDFFC[obj->unk3].anims[anim];
+                    func_80022A24(obj, 0);
+                    obj->unkD2 = anim;
+                }
+            }
             obj->unk90 = func_800307AC(3, 4, &pos);
             obj->unk6++;
         }
@@ -275,7 +292,15 @@ void func_800F51D4(Obj *obj) {
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
             pos = *(SPos *)&obj->x;
-            setInteractionAnim(obj, obj->unk2E + 8);
+            {
+                s16 anim = obj->unk2E + 8;
+
+                if (anim != obj->unkD2) {
+                    obj->unk24 = D_800FDFFC[obj->unk3].anims[anim];
+                    func_80022A24(obj, 0);
+                    obj->unkD2 = anim;
+                }
+            }
             obj->unk90 = func_800307AC(3, 6, &pos);
             obj->unk6++;
         }
@@ -542,32 +567,6 @@ typedef struct {
 extern Info2Spawn *D_800FED7C[];
 extern Info2Prop D_800FE06C[];
 
-static inline void initActor(Obj *obj, Info2Spawn *p, Obj *parent, s16 i,
-                             s32 kind, s32 mask, s32 adjust, u8 *flags, void **slots, s32 group) {
-    obj->unk2 = kind;
-    obj->unkA = group;
-    obj->unk2E = p->base;
-    obj->unk3 = p->subtype;
-    if (adjust && (*flags & 0x10)) {
-        obj->unk3 += 3;
-    }
-    obj->unkC = p->variant;
-    obj->unkE = mask == 63 ? p->id & 63 : p->id;
-    obj->x.h.i = p->x;
-    obj->y.h.i = p->y;
-    obj->z.h.i = 0;
-    obj->unkB4 = p->animation;
-    obj->unkB6 = p->character & mask;
-    obj->unkB8 = p->field12;
-    obj->unkBA = p->field10;
-    obj->unk74 = p->param[0];
-    obj->unk76 = p->param[1];
-    obj->unk78 = p->param[2];
-    obj->unk7A = p->param[3];
-    slots[i] = obj;
-    obj->unk90 = parent;
-}
-
 /* Populate the area from its actor and prop lists, adjusting individual slots for progress. */
 void func_800F5F20(Obj *parent) {
     Info2Spawn *list, *p;
@@ -598,13 +597,88 @@ void func_800F5F20(Obj *parent) {
         }
         obj->unk0 = 1;
         if (p->character == end) {
-            initActor(obj, p, parent, i, 0x30, -1, 0, flags, slots, group);
+            obj->unk2 = 0x30;
+            obj->unkA = group;
+            obj->unk2E = p->base;
+            obj->unk3 = p->subtype;
+            obj->unkC = p->variant;
+            obj->unkE = p->id;
+            obj->x.h.i = p->x;
+            obj->y.h.i = p->y;
+            obj->z.h.i = 0;
+            obj->unkB4 = p->animation;
+            obj->unkB6 = p->character;
+            obj->unkB8 = p->field12;
+            obj->unkBA = p->field10;
+            obj->unk74 = p->param[0];
+            obj->unk76 = p->param[1];
+            obj->unk78 = p->param[2];
+            obj->unk7A = p->param[3];
+            slots[i] = obj;
+            obj->unk90 = parent;
         } else if (p->character & 0x80) {
-            initActor(obj, p, parent, i, 0x2E, 127, 0, flags, slots, group);
+            obj->unk2 = 0x2E;
+            obj->unkA = group;
+            obj->unk2E = p->base;
+            obj->unk3 = p->subtype;
+            obj->unkC = p->variant;
+            obj->unkE = p->id;
+            obj->x.h.i = p->x;
+            obj->y.h.i = p->y;
+            obj->z.h.i = 0;
+            obj->unkB4 = p->animation;
+            obj->unkB6 = p->character & 127;
+            obj->unkB8 = p->field12;
+            obj->unkBA = p->field10;
+            obj->unk74 = p->param[0];
+            obj->unk76 = p->param[1];
+            obj->unk78 = p->param[2];
+            obj->unk7A = p->param[3];
+            slots[i] = obj;
+            obj->unk90 = parent;
         } else if (p->character & 0x40) {
-            initActor(obj, p, parent, i, 0x2D, 63, 0, flags, slots, group);
+            obj->unk2 = 0x2D;
+            obj->unkA = group;
+            obj->unk2E = p->base;
+            obj->unk3 = p->subtype;
+            obj->unkC = p->variant;
+            obj->unkE = p->id & 63;
+            obj->x.h.i = p->x;
+            obj->y.h.i = p->y;
+            obj->z.h.i = 0;
+            obj->unkB4 = p->animation;
+            obj->unkB6 = p->character & 63;
+            obj->unkB8 = p->field12;
+            obj->unkBA = p->field10;
+            obj->unk74 = p->param[0];
+            obj->unk76 = p->param[1];
+            obj->unk78 = p->param[2];
+            obj->unk7A = p->param[3];
+            slots[i] = obj;
+            obj->unk90 = parent;
         } else {
-            initActor(obj, p, parent, i, 0x30, -1, 1, flags, slots, group);
+            obj->unk2 = 0x30;
+            obj->unkA = group;
+            obj->unk2E = p->base;
+            obj->unk3 = p->subtype;
+            if (*flags & 0x10) {
+                obj->unk3 += 3;
+            }
+            obj->unkC = p->variant;
+            obj->unkE = p->id;
+            obj->x.h.i = p->x;
+            obj->y.h.i = p->y;
+            obj->z.h.i = 0;
+            obj->unkB4 = p->animation;
+            obj->unkB6 = p->character;
+            obj->unkB8 = p->field12;
+            obj->unkBA = p->field10;
+            obj->unk74 = p->param[0];
+            obj->unk76 = p->param[1];
+            obj->unk78 = p->param[2];
+            obj->unk7A = p->param[3];
+            slots[i] = obj;
+            obj->unk90 = parent;
             if (obj->unkBA == 21) {
                 if (flags[-0x482] != 1) {
                     obj->unk4 = 2;

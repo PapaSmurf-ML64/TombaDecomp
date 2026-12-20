@@ -102,20 +102,6 @@ extern STypeAttr D_800FE054[];
 
 extern u8 D_8009C292, D_8009C24F, D_8009BCA6;
 
-static inline void exchangeLine(Obj *first, Obj *second, SPos *pos, s32 line) {
-    s32 secondSpeaks = line < 13 ? (line & 1) : !(line & 1);
-    Obj *speaker = secondSpeaks ? second : first;
-
-    /* The second speaker's line 14 uses the first speaker's position. */
-    *pos = *(SPos *)(line == 14 ? &first->x : &speaker->x);
-    if (line == 4 || line == 5 || line == 7 || line == 9 || line == 13) {
-        speaker->unk2E = 3;
-    }
-    speaker->unk90 = func_800307AC(2, line, pos);
-    func_800EDBE8(first, secondSpeaks ? 3 : 11, 0);
-    func_800EDBE8(second, secondSpeaks ? 11 : 3, 0);
-}
-
 /* Run the two-speaker conversation from the progress-dependent starting line. */
 void func_800F6600(Obj *obj) {
     Obj *first = D_8009E640[0];
@@ -139,7 +125,10 @@ void func_800F6600(Obj *obj) {
         func_800EDBE8(first, 3, 0);
         func_800EDBE8(second, 3, 0);
         if (*progress == 255) {
-            exchangeLine(first, second, &pos, 18);
+            pos = *(SPos *)&second->x;
+            second->unk90 = func_800307AC(2, 18, &pos);
+            func_800EDBE8(first, 3, 0);
+            func_800EDBE8(second, 11, 0);
             obj->unk6 = 19;
         }
         if (*progress == 1) {
@@ -156,42 +145,64 @@ void func_800F6600(Obj *obj) {
     }
     case 1:
         if (--obj->unk8 <= 0) {
-            exchangeLine(first, second, &pos, 4);
+            pos = *(SPos *)&first->x;
+            first->unk2E = 3;
+            first->unk90 = func_800307AC(2, 4, &pos);
+            func_800EDBE8(first, 11, 0);
+            func_800EDBE8(second, 3, 0);
             obj->unk6++;
         }
         break;
     case 2:
         if (first->unk90->unk4 == 2) {
             first->unk90->unk4 = 3;
-            exchangeLine(first, second, &pos, 5);
+            pos = *(SPos *)&second->x;
+            second->unk2E = 3;
+            second->unk90 = func_800307AC(2, 5, &pos);
+            func_800EDBE8(first, 3, 0);
+            func_800EDBE8(second, 11, 0);
             obj->unk6++;
         }
         break;
     case 3:
         if (second->unk90->unk4 == 2) {
             second->unk90->unk4 = 3;
-            exchangeLine(first, second, &pos, 6);
+            pos = *(SPos *)&first->x;
+            first->unk90 = func_800307AC(2, 6, &pos);
+            func_800EDBE8(first, 11, 0);
+            func_800EDBE8(second, 3, 0);
             obj->unk6++;
         }
         break;
     case 4:
         if (first->unk90->unk4 == 2) {
             first->unk90->unk4 = 3;
-            exchangeLine(first, second, &pos, 7);
+            pos = *(SPos *)&second->x;
+            second->unk2E = 3;
+            second->unk90 = func_800307AC(2, 7, &pos);
+            func_800EDBE8(first, 3, 0);
+            func_800EDBE8(second, 11, 0);
             obj->unk6++;
         }
         break;
     case 5:
         if (second->unk90->unk4 == 2) {
             second->unk90->unk4 = 3;
-            exchangeLine(first, second, &pos, 8);
+            pos = *(SPos *)&first->x;
+            first->unk90 = func_800307AC(2, 8, &pos);
+            func_800EDBE8(first, 11, 0);
+            func_800EDBE8(second, 3, 0);
             obj->unk6++;
         }
         break;
     case 6:
         if (first->unk90->unk4 == 2) {
             first->unk90->unk4 = 3;
-            exchangeLine(first, second, &pos, 9);
+            pos = *(SPos *)&second->x;
+            second->unk2E = 3;
+            second->unk90 = func_800307AC(2, 9, &pos);
+            func_800EDBE8(first, 3, 0);
+            func_800EDBE8(second, 11, 0);
             obj->unk6++;
         }
         break;
@@ -207,7 +218,10 @@ void func_800F6600(Obj *obj) {
         break;
     case 8:
         if (--obj->unk8 <= 0) {
-            exchangeLine(first, second, &pos, 10);
+            pos = *(SPos *)&first->x;
+            first->unk90 = func_800307AC(2, 10, &pos);
+            func_800EDBE8(first, 11, 0);
+            func_800EDBE8(second, 3, 0);
             obj->unk6++;
         }
         break;
@@ -223,14 +237,20 @@ void func_800F6600(Obj *obj) {
         break;
     case 10:
         if (--obj->unk8 <= 0) {
-            exchangeLine(first, second, &pos, 11);
+            pos = *(SPos *)&second->x;
+            second->unk90 = func_800307AC(2, 11, &pos);
+            func_800EDBE8(first, 3, 0);
+            func_800EDBE8(second, 11, 0);
             obj->unk6++;
         }
         break;
     case 11:
         if (second->unk90->unk4 == 2) {
             second->unk90->unk4 = 3;
-            exchangeLine(first, second, &pos, 12);
+            pos = *(SPos *)&first->x;
+            first->unk90 = func_800307AC(2, 12, &pos);
+            func_800EDBE8(first, 11, 0);
+            func_800EDBE8(second, 3, 0);
             obj->unk6++;
         }
         break;
@@ -244,28 +264,41 @@ void func_800F6600(Obj *obj) {
         break;
     case 13:
         if (--obj->unk8 <= 0) {
-            exchangeLine(first, second, &pos, 13);
+            pos = *(SPos *)&first->x;
+            first->unk2E = 3;
+            first->unk90 = func_800307AC(2, 13, &pos);
+            func_800EDBE8(first, 11, 0);
+            func_800EDBE8(second, 3, 0);
             obj->unk6++;
         }
         break;
     case 14:
         if (first->unk90->unk4 == 2) {
             first->unk90->unk4 = 3;
-            exchangeLine(first, second, &pos, 14);
+            pos = *(SPos *)&first->x;
+            second->unk90 = func_800307AC(2, 14, &pos);
+            func_800EDBE8(first, 3, 0);
+            func_800EDBE8(second, 11, 0);
             obj->unk6++;
         }
         break;
     case 15:
         if (second->unk90->unk4 == 2) {
             second->unk90->unk4 = 3;
-            exchangeLine(first, second, &pos, 15);
+            pos = *(SPos *)&first->x;
+            first->unk90 = func_800307AC(2, 15, &pos);
+            func_800EDBE8(first, 11, 0);
+            func_800EDBE8(second, 3, 0);
             obj->unk6++;
         }
         break;
     case 16:
         if (first->unk90->unk4 == 2) {
             first->unk90->unk4 = 3;
-            exchangeLine(first, second, &pos, 16);
+            pos = *(SPos *)&second->x;
+            second->unk90 = func_800307AC(2, 16, &pos);
+            func_800EDBE8(first, 3, 0);
+            func_800EDBE8(second, 11, 0);
             func_80029788(7, 1, 1);
             obj->unk6++;
         }
@@ -273,7 +306,10 @@ void func_800F6600(Obj *obj) {
     case 17:
         if (second->unk90->unk4 == 2) {
             second->unk90->unk4 = 3;
-            exchangeLine(first, second, &pos, 17);
+            pos = *(SPos *)&first->x;
+            first->unk90 = func_800307AC(2, 17, &pos);
+            func_800EDBE8(first, 11, 0);
+            func_800EDBE8(second, 3, 0);
             func_80029A84();
             func_80031124(0x15, 3);
             obj->unk6++;
@@ -282,7 +318,10 @@ void func_800F6600(Obj *obj) {
     case 18:
         if (first->unk90->unk4 == 2) {
             first->unk90->unk4 = 3;
-            exchangeLine(first, second, &pos, 18);
+            pos = *(SPos *)&second->x;
+            second->unk90 = func_800307AC(2, 18, &pos);
+            func_800EDBE8(first, 3, 0);
+            func_800EDBE8(second, 11, 0);
             D_8009C292 = 1;
             obj->unk6++;
         }
@@ -319,12 +358,6 @@ void func_800F6600(Obj *obj) {
 extern u8 D_8009C13B, D_8009C374, D_8009C443;
 extern u8 D_8009C253;
 
-static inline void offsetMessage(SPos *pos, Obj *speaker) {
-    *pos = *(SPos *)&speaker->x;
-    pos->x -= 80;
-    pos->y += 160;
-}
-
 /* Select the conversation by progress, exchange items and release the player after a delay. */
 void func_800F70D8(Obj *obj) {
     Obj *speaker = D_8009E640[2];
@@ -353,7 +386,9 @@ void func_800F70D8(Obj *obj) {
             speaker->unk2E = speaker->unk69 - 1;
             obj->unk6 = 5;
         } else if (D_8009C62B & 0x10) {
-            offsetMessage(&pos, speaker);
+            pos = *(SPos *)&speaker->x;
+            pos.x -= 80;
+            pos.y += 160;
             speaker->unk2E = 3;
             speaker->unk90 = func_800307AC(2, 0x2C, &pos);
             func_800EDBE8(speaker, 11, 0);
@@ -365,7 +400,9 @@ void func_800F70D8(Obj *obj) {
     case 1:
         func_80022A50(obj);
         if (--obj->unk8 <= 0) {
-            offsetMessage(&pos, speaker);
+            pos = *(SPos *)&speaker->x;
+            pos.x -= 80;
+            pos.y += 160;
             speaker->unk90 = func_800307AC(2, 0x2A, &pos);
             func_800EDBE8(speaker, 11, 0);
             obj->unk6++;
@@ -375,7 +412,9 @@ void func_800F70D8(Obj *obj) {
         func_80022A50(obj);
         if (speaker->unk90->unk4 == 2) {
             speaker->unk90->unk4 = 3;
-            offsetMessage(&pos, speaker);
+            pos = *(SPos *)&speaker->x;
+            pos.x -= 80;
+            pos.y += 160;
             speaker->unk2E = 3;
             speaker->unk90 = func_800307AC(2, 0x2B, &pos);
             func_800EDBE8(speaker, 11, 0);
@@ -386,7 +425,9 @@ void func_800F70D8(Obj *obj) {
         func_80022A50(obj);
         if (speaker->unk90->unk4 == 2) {
             speaker->unk90->unk4 = 3;
-            offsetMessage(&pos, speaker);
+            pos = *(SPos *)&speaker->x;
+            pos.x -= 80;
+            pos.y += 160;
             speaker->unk90 = func_800307AC(2, 0x2C, &pos);
             speaker->unk2E = 3;
             func_800EDBE8(speaker, 11, 0);
@@ -403,7 +444,9 @@ void func_800F70D8(Obj *obj) {
         }
         break;
     case 5:
-        offsetMessage(&pos, speaker);
+        pos = *(SPos *)&speaker->x;
+        pos.x -= 80;
+        pos.y += 160;
         speaker->unk90 = func_800307AC(2, 0x2D, &pos);
         speaker->unk2E = speaker->unk69 - 1;
         func_800EDBE8(speaker, speaker->unk2E + 8, 0);
@@ -413,7 +456,9 @@ void func_800F70D8(Obj *obj) {
         func_80022A50(obj);
         if (speaker->unk90->unk4 == 2) {
             speaker->unk90->unk4 = 3;
-            offsetMessage(&pos, speaker);
+            pos = *(SPos *)&speaker->x;
+            pos.x -= 80;
+            pos.y += 160;
             switch (D_8009C374) {
             case 0:
                 if (D_8009C443 < 10) {
@@ -1122,18 +1167,6 @@ void func_800F8974(Obj *obj) {
 
 extern u8 D_8009C294;
 
-static inline void startLine(Obj *first, Obj *second, SPos *pos, s32 line) {
-    Obj *speaker = (line & 1) ? first : second;
-
-    *pos = *(SPos *)&speaker->x;
-    if (line == 19 || !(line & 1)) {
-        speaker->unk2E = 3;
-    }
-    speaker->unk90 = func_800307AC(2, line, pos);
-    func_800EDBE8(first, (line & 1) ? 11 : 3, 0);
-    func_800EDBE8(second, (line & 1) ? 3 : 11, 0);
-}
-
 /* Alternate two speakers, skipping the opening exchange on repeat visits. */
 void func_800F8BDC(Obj *obj) {
     Obj *first = D_8009E640[0];
@@ -1165,48 +1198,73 @@ void func_800F8BDC(Obj *obj) {
         break;
     }
     case 2:
-        startLine(first, second, &pos, 19);
+        pos = *(SPos *)&first->x;
+        first->unk2E = 3;
+        first->unk90 = func_800307AC(2, 19, &pos);
+        func_800EDBE8(first, 11, 0);
+        func_800EDBE8(second, 3, 0);
         obj->unk6++;
         break;
     case 3:
         if (first->unk90->unk4 == 2) {
             first->unk90->unk4 = 3;
-            startLine(first, second, &pos, 20);
+            pos = *(SPos *)&second->x;
+            second->unk2E = 3;
+            second->unk90 = func_800307AC(2, 20, &pos);
+            func_800EDBE8(first, 3, 0);
+            func_800EDBE8(second, 11, 0);
             obj->unk6++;
         }
         break;
     case 4:
         if (second->unk90->unk4 == 2) {
             second->unk90->unk4 = 3;
-            startLine(first, second, &pos, 21);
+            pos = *(SPos *)&first->x;
+            first->unk90 = func_800307AC(2, 21, &pos);
+            func_800EDBE8(first, 11, 0);
+            func_800EDBE8(second, 3, 0);
             obj->unk6++;
         }
         break;
     case 5:
         if (first->unk90->unk4 == 2) {
             first->unk90->unk4 = 3;
-            startLine(first, second, &pos, 22);
+            pos = *(SPos *)&second->x;
+            second->unk2E = 3;
+            second->unk90 = func_800307AC(2, 22, &pos);
+            func_800EDBE8(first, 3, 0);
+            func_800EDBE8(second, 11, 0);
             obj->unk6++;
         }
         break;
     case 6:
         if (second->unk90->unk4 == 2) {
             second->unk90->unk4 = 3;
-            startLine(first, second, &pos, 23);
+            pos = *(SPos *)&first->x;
+            first->unk90 = func_800307AC(2, 23, &pos);
+            func_800EDBE8(first, 11, 0);
+            func_800EDBE8(second, 3, 0);
             obj->unk6++;
         }
         break;
     case 7:
         if (first->unk90->unk4 == 2) {
             first->unk90->unk4 = 3;
-            startLine(first, second, &pos, 24);
+            pos = *(SPos *)&second->x;
+            second->unk2E = 3;
+            second->unk90 = func_800307AC(2, 24, &pos);
+            func_800EDBE8(first, 3, 0);
+            func_800EDBE8(second, 11, 0);
             obj->unk6++;
         }
         break;
     case 8:
         if (second->unk90->unk4 == 2) {
             second->unk90->unk4 = 3;
-            startLine(first, second, &pos, 25);
+            pos = *(SPos *)&first->x;
+            first->unk90 = func_800307AC(2, 25, &pos);
+            func_800EDBE8(first, 11, 0);
+            func_800EDBE8(second, 3, 0);
             obj->unk6++;
         }
         break;
@@ -1229,13 +1287,20 @@ void func_800F8BDC(Obj *obj) {
         }
         break;
     case 11:
-        startLine(first, second, &pos, 26);
+        pos = *(SPos *)&second->x;
+        second->unk2E = 3;
+        second->unk90 = func_800307AC(2, 26, &pos);
+        func_800EDBE8(first, 3, 0);
+        func_800EDBE8(second, 11, 0);
         obj->unk6++;
         break;
     case 12:
         if (second->unk90->unk4 == 2) {
             second->unk90->unk4 = 3;
-            startLine(first, second, &pos, 27);
+            pos = *(SPos *)&first->x;
+            first->unk90 = func_800307AC(2, 27, &pos);
+            func_800EDBE8(first, 11, 0);
+            func_800EDBE8(second, 3, 0);
             obj->unk6++;
         }
         break;
