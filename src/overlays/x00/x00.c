@@ -36,21 +36,6 @@ typedef struct {
     u8 flags[4];
 } X00Pan;
 
-static inline void x00_MovePan(X00Pan *pan) {
-    pan->position->w += pan->step;
-    if (pan->step > 0) {
-        if (pan->position->h.i > pan->high) {
-            pan->position->w = pan->high << 16;
-            pan->step = 0;
-        }
-    } else {
-        if (pan->position->h.i < pan->low) {
-            pan->position->w = pan->low << 16;
-            pan->step = 0;
-        }
-    }
-}
-
 /* Trigger the area-zero event and pan out and back in timed phases. */
 void func_80115B68(X00Pan *pan) {
     Obj *player = &D_800A5398;
@@ -110,7 +95,18 @@ void func_80115B68(X00Pan *pan) {
             pan->delay--;
             break;
         }
-        x00_MovePan(pan);
+        pan->position->w += pan->step;
+        if (pan->step > 0) {
+            if (pan->position->h.i > pan->high) {
+                pan->position->w = pan->high << 16;
+                pan->step = 0;
+            }
+        } else {
+            if (pan->position->h.i < pan->low) {
+                pan->position->w = pan->low << 16;
+                pan->step = 0;
+            }
+        }
         func_8002BB9C((u8 *)pan);
         if (!pan->step) {
             if (!pan->returning) {
@@ -135,7 +131,20 @@ void func_80115B68(X00Pan *pan) {
         break;
     case 4:
         if (pan->delay) {
-            if (--pan->delay < 80) x00_MovePan(pan);
+            if (--pan->delay < 80) {
+                pan->position->w += pan->step;
+                if (pan->step > 0) {
+                    if (pan->position->h.i > pan->high) {
+                        pan->position->w = pan->high << 16;
+                        pan->step = 0;
+                    }
+                } else {
+                    if (pan->position->h.i < pan->low) {
+                        pan->position->w = pan->low << 16;
+                        pan->step = 0;
+                    }
+                }
+            }
             if (pan->delay == 60) {
                 D_8009BCDD = 3;
                 D_8009BCA4 = 1;
@@ -739,13 +748,6 @@ void func_80117788(Obj *obj) {
     }
 }
 
-/* Multiplication preserves the signed load when reversing the step. */
-static inline void x00_Drift(Obj *obj) {
-    obj->unk40->w += obj->unk80 << 8;
-    obj->unk80 += obj->unk7C;
-    if (obj->unk80 < -128 || obj->unk80 > 128) obj->unk7C = obj->unk7C * -1;
-}
-
 /* Alternate the vertex offsets and reverse horizontal acceleration at the speed limits. */
 void func_80117988(Obj *obj) {
     switch (obj->unk5) {
@@ -769,7 +771,10 @@ void func_80117988(Obj *obj) {
                     VERTICES(obj)[2].x++;
                     VERTICES(obj)[3].x++;
                 }
-                x00_Drift(obj);
+                /* Multiplication preserves the signed load when reversing the step. */
+                obj->unk40->w += obj->unk80 << 8;
+                obj->unk80 += obj->unk7C;
+                if (obj->unk80 < -128 || obj->unk80 > 128) obj->unk7C = obj->unk7C * -1;
             }
         }
         break;
@@ -785,7 +790,9 @@ void func_80117988(Obj *obj) {
                     VERTICES(obj)[2].x--;
                     VERTICES(obj)[3].x--;
                 }
-                x00_Drift(obj);
+                obj->unk40->w += obj->unk80 << 8;
+                obj->unk80 += obj->unk7C;
+                if (obj->unk80 < -128 || obj->unk80 > 128) obj->unk7C = obj->unk7C * -1;
             }
         }
         break;

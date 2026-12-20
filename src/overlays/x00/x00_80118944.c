@@ -21,16 +21,6 @@ typedef struct {
 void func_80118BB4(Obj *obj);
 void func_80118CD8(Obj *obj);
 
-/* Keep each radius read after its reset when saving the initial values. */
-static inline void x00_ResetRadii(Obj *obj) {
-    MOTION(obj)->radius[0] = 0;
-    MOTION(obj)->initial[0] = *(volatile u16 *)&MOTION(obj)->radius[0];
-    MOTION(obj)->radius[1] = 0;
-    MOTION(obj)->initial[1] = *(volatile u16 *)&MOTION(obj)->radius[1];
-    MOTION(obj)->radius[2] = 0;
-    MOTION(obj)->initial[2] = *(volatile u16 *)&MOTION(obj)->radius[2];
-}
-
 /* Initialize and draw the type-9 group until the event ends. */
 void func_80118944(Obj *obj) {
     switch (obj->unk4) {
@@ -56,7 +46,13 @@ void func_80118944(Obj *obj) {
             break;
         case 2:
         case 3:
-            x00_ResetRadii(obj);
+            /* Keep each radius read after its reset when saving the initial values. */
+            MOTION(obj)->radius[0] = 0;
+            MOTION(obj)->initial[0] = *(volatile u16 *)&MOTION(obj)->radius[0];
+            MOTION(obj)->radius[1] = 0;
+            MOTION(obj)->initial[1] = *(volatile u16 *)&MOTION(obj)->radius[1];
+            MOTION(obj)->radius[2] = 0;
+            MOTION(obj)->initial[2] = *(volatile u16 *)&MOTION(obj)->radius[2];
             obj->unkD = 128;
             obj->unk5 = 7;
             break;
@@ -67,7 +63,12 @@ void func_80118944(Obj *obj) {
             D_8009BC98[0] = 2;
             /* fall through */
         case 7:
-            x00_ResetRadii(obj);
+            MOTION(obj)->radius[0] = 0;
+            MOTION(obj)->initial[0] = *(volatile u16 *)&MOTION(obj)->radius[0];
+            MOTION(obj)->radius[1] = 0;
+            MOTION(obj)->initial[1] = *(volatile u16 *)&MOTION(obj)->radius[1];
+            MOTION(obj)->radius[2] = 0;
+            MOTION(obj)->initial[2] = *(volatile u16 *)&MOTION(obj)->radius[2];
             obj->unkD = 128;
             obj->unk5 = 5;
             break;
@@ -365,20 +366,24 @@ void func_80119648(Obj *parent, s32 subtype) {
 
 extern void *D_8013A55C[];
 
-static inline s32 x00_InSpawnRange(Obj *obj) {
-    if ((u16)(obj->unk44->h.i - D_1F800172 + 45) > 90) return 0;
-    return (u16)(obj->unk40->h.i - D_1F80016A + 96) <= 192;
-}
-
 /* Animate in range, attempt a type-2 spawn, then wait before the next attempt. */
 void func_80119768(Obj *obj) {
     Obj *child;
 
     switch (obj->unk5) {
     case 0:
-        if (obj->unk9A == 0 && !(D_1F8001F8 & 3) && x00_InSpawnRange(obj)) {
-            obj->unk20 = 41;
-            obj->unk5++;
+        if (obj->unk9A == 0 && !(D_1F8001F8 & 3)) {
+            s32 inRange;
+
+            if ((u16)(obj->unk44->h.i - D_1F800172 + 45) > 90) {
+                inRange = 0;
+            } else {
+                inRange = (u16)(obj->unk40->h.i - D_1F80016A + 96) <= 192;
+            }
+            if (inRange) {
+                obj->unk20 = 41;
+                obj->unk5++;
+            }
         }
         break;
     case 1:
