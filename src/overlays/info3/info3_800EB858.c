@@ -1159,9 +1159,67 @@ typedef struct SArea {
 } SArea;
 extern SArea D_800EE0FC[];
 
-/* NONMATCHING notes: Sign extensions and direction stores after the bounds checks still reorder (13/80 words differ). */
-INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3_800EB858", func_800EDC18);
-s32 func_800EDC18(void);
+/* Select the player's trigger area and set the target coordinates and directions. */
+s32 func_800EDC18(void) {
+    s16 px, py, targetY;
+    s32 coord, index;
+    SArea *area;
+    /* Keep the comparison result in the return register and separate the
+     * target X and player coordinates so the two direction stores stay ordered. */
+    register s32 inside asm("v0");
+    register s32 targetX asm("a0");
+    register s16 *x asm("a1");
+    register s32 y asm("a2");
+
+    if (D_8009C618 == 3) {
+        return 0;
+    }
+    py = D_800A53AE;
+    px = D_800A53D8[1];
+    if ((u16)(py + 1200) > 300) {
+        return 0;
+    }
+    coord = px;
+    if (coord < 450) {
+        index = 0;
+    } else if (coord < 640) {
+        index = 1;
+    } else if (coord < 920) {
+        index = 2;
+    } else {
+        index = 3;
+    }
+    area = &D_800EE0FC[index];
+    coord = px;
+    inside = area->x0 < coord;
+    if (!inside) {
+        return inside;
+    }
+    inside = coord < area->x1;
+    if (!inside) {
+        return inside;
+    }
+    coord = py;
+    inside = area->y0 < coord;
+    if (!inside) {
+        return inside;
+    }
+    inside = coord < area->y1;
+    if (inside) {
+        inside = 1;
+        targetX = (u16)area->a;
+        y = D_800A53AE;
+        D_800A5486 = targetX;
+        targetX = (s16)targetX;
+        targetY = *(u16 *)&area->b;
+        x = D_800A53D8;
+        D_800A548A = targetY;
+        D_800A5416 = targetY < y;
+        D_800A5414 = targetX < x[1];
+        return inside;
+    }
+    return inside;
+}
 
 /* Picks the next sub-state from func_800EDC18 and two progress flags. */
 void func_800EDD58(Obj *obj) {

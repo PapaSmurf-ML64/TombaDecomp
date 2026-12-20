@@ -19,7 +19,8 @@ timer, unk8 s16 timer.
 func_800E7EA4 (type-5 spin), func_800E80F0 (decoration task),
 func_800E8208, func_800E82BC, func_800EBAF8 (map cell flag),
 func_800EBED4, func_800EBF48, func_800ED1C4, func_800ED8F0 (200-frame
-event lock), func_800EDD58, func_800EDF64.
+event lock), func_800EDC18 (trigger bounds and target directions),
+func_800EDD58, func_800EDF64.
 
 ## Not matched
 - The split config marks `func_800ECF74` as an internal label inside
@@ -30,14 +31,14 @@ event lock), func_800EDD58, func_800EDF64.
   flag address stays in a callee-saved register. A pointer local declared
   inside that case gives the same code; declared at function scope, GCC
   loads the address at entry.
-- `func_800EDC18` differs in 13 of 80 words. Use signed 32-bit X for
-  area selection and bounds, with each comparison result in v0. Binding the
-  target X to a0, the player X pointer to a1 and player Y to a2 preserves
-  the first target store. Sign extensions and direction stores still reorder.
 - `func_800EA094` and `func_800EAAC8` are handwritten GTE code (splat marks
   them handwritten); they stay as `INCLUDE_ASM`.
 
 ## Matching notes
+- In `func_800EDC18`, keep the unsigned target X in a 32-bit local until
+  after its store, then sign-extend it for the comparison. Load target Y
+  through an unsigned halfword into a signed 16-bit local. This keeps the
+  direction stores in Y then X order.
 - Switch on {0,1} with case-tree `beq 1; slti 2; beqz; bnez` needs an empty
   `case 2: break;` (func_800E7EA4).
 - Store-to-u8 after a table load: read into a local first, then store,
