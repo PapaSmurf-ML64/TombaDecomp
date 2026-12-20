@@ -457,4 +457,6 @@ void func_80070C80(void);
 
 s32 GsGetWorkBase(void);
 
+void _spu_gcSPU(void);
+
 #endif

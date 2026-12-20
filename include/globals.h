@@ -14,8 +14,9 @@ typedef void (*EventHandler)(s16, s16, u8);
 typedef void (*TrackHandler)(s16, s16);
 extern void (*D_8009B6B0)(s16, s16, u8, u8);
 extern EventHandler D_8009B6B4;
-extern TrackHandler D_8009B6B8;
-extern TrackHandler D_8009B6BC;
+/* Array access keeps the pitch callback load after the cursor update. */
+extern TrackHandler D_8009B6B8[];
+extern EventHandler D_8009B6BC;
 extern EventHandler D_8009B6C0;
 extern EventHandler D_8009B6C4;
 extern EventHandler D_8009B6C8;
@@ -499,5 +500,13 @@ extern void (*D_8009C85C)(void), (*D_8009C860)(void);
 
 
 extern s32 D_80097614, D_80097618;
+
+extern u16 D_800A3344, D_800A3346, D_8009B690, D_8009B692;
+extern u8 D_8009BC80[];
+extern s16 D_8009C8FC;
+extern s16 D_8009C964;
+extern u8 (*D_8009C868[])[16], (*D_8009C9E0)[16];
+extern void *D_8009C8B8[], *D_8009C9EC;
+extern u8 D_8009CA00;
 
 #endif

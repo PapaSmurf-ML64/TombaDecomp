@@ -30,7 +30,7 @@ extern ToneHandler D_8009B740;
 void _SsNoteOn(s16, s16, u8, u8);
 void _SsSetProgramChange(s16, s16, u8);
 void _SsSetPitchBend(s16, s16);
-void _SsGetMetaEvent(s16, s16);
+void _SsGetMetaEvent(s16, s16, u8);
 void _SsSetControlChange(s16, s16, u8);
 void _SsContBankChange(s16, s16, u8);
 void _SsContDataEntry(s16, s16, u8);
@@ -89,7 +89,7 @@ s16 SsSeqOpen(void *data, s16 bank) {
     D_8009B6B0 = _SsNoteOn;
     D_8009B6B4 = _SsSetProgramChange;
     D_8009B6BC = _SsGetMetaEvent;
-    D_8009B6B8 = _SsSetPitchBend;
+    D_8009B6B8[0] = _SsSetPitchBend;
     D_8009B6C0 = _SsSetControlChange;
     D_8009B6C4 = _SsContBankChange;
     D_8009B6CC = _SsContMainVol;

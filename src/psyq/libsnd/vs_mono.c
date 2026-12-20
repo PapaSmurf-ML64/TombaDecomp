@@ -1,7 +1,5 @@
 #include "common.h"
 
-extern s16 D_8009C964;
-
 /* Enable mono mixing. */
 void SsSetMono(void) {
     D_8009C964 = 1;

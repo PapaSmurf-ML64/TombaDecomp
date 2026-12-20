@@ -1,7 +1,5 @@
 #include "common.h"
 
-extern u8 (*D_8009C9E0)[16];
-
 /* Copy the active program attributes, leaving the reserved fields alone. */
 s16 SsUtGetProgAtr(s16 bank, s16 program, void *attributes) {
     u8 *out = attributes;

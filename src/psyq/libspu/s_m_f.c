@@ -1,15 +1,12 @@
-#include "common.h"
-
-void _spu_gcSPU(void);
+#include "retail_sound.h"
 
 /* Mark a matching allocation free, then run the sound RAM collector. */
 void SpuFree(u32 address) {
-    typedef struct { u32 address, size; } Block;
-    Block *entry;
+    SoundBlock *entry;
     s32 i;
 
     for (i = 0; i < D_80097CA4; i++) {
-        entry = &((Block *)D_80097CAC)[i];
+        entry = &((SoundBlock *)D_80097CAC)[i];
         if (entry->address & 0x40000000) {
             break;
         }

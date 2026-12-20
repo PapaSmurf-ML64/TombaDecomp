@@ -1,7 +1,7 @@
 #include "retail_sound.h"
 
 /* Decode a three-byte tempo, update track timing and read the next event delay. */
-void _SsGetMetaEvent(s16 seq, s16 sep) {
+void _SsGetMetaEvent(s16 seq, s16 sep, u8 event) {
     SeqTrack *track = &D_800A2798[seq][sep];
     s32 high = *track->cursor++;
     s32 middle = *track->cursor++;

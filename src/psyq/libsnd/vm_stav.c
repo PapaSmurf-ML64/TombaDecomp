@@ -1,13 +1,4 @@
-#include "common.h"
-
-typedef struct {
-    u8 count;
-    u8 unk1;
-    u8 note;
-    u8 unk3[4];
-    u8 program;
-} VoiceSelection;
-extern VoiceSelection D_8009E488;
+#include "retail_sound.h"
 
 /* Collect the tones and sample numbers whose note ranges include this note. */
 u8 _SsVmSelectToneAndVag(u8 *tones, u8 *samples) {
@@ -15,7 +6,7 @@ u8 _SsVmSelectToneAndVag(u8 *tones, u8 *samples) {
     u8 i;
 
     for (i = 0; i < D_8009E488.count; i++) {
-        s32 offset = (D_8009E488.program * 16 + i) * 32;
+        s32 offset = (D_8009E488.group * 16 + i) * 32;
         /* Integer addition keeps the offset before the table base. */
         u8 *tone = (u8 *)(offset + (u32)D_8009C9F4);
 

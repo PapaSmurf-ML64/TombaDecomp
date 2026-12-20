@@ -34,4 +34,31 @@ typedef struct SeqTrack {
     s32 unkA8;
 } SeqTrack;
 
+/* Sound RAM allocations use a pair of words per block. */
+typedef struct {
+    u32 address, size;
+} SoundBlock;
+
+/* Tone selection and the 52-byte record for each voice. */
+typedef struct {
+    u8 count, bank, note, unk3, volume, pan, program, group;
+    u8 unk8[2], programVolume, programPan, tone, toneVolume, tonePan, priority;
+    u8 unk10[4], mode, unk15;
+    s16 track;
+    s16 sample, voice, offset, index;
+} VoiceSelection;
+
+extern VoiceSelection D_8009E488;
+
+typedef struct {
+    s16 unk0, age, pitch;
+    u16 level;
+    u8 unk8[16];
+    s16 priority;
+    u8 unk1A, state;
+    u8 unk1C[24];
+} SoundVoice;
+
+extern SoundVoice D_8009B748[];
+
 #endif
