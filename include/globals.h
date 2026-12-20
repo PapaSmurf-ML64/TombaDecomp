@@ -233,6 +233,8 @@ extern u8 D_8009C260;
 extern u8 D_8009C360;
 extern u8 D_8009C361;
 extern u8 *D_800AFF10;
+extern u16 D_8009C60E;
+extern u8 D_8009BCDA, D_8009BCDB, D_8009BCDF;
 extern u8 D_8009C61A;
 extern u8 D_8009C343;
 extern u8 D_8009C344[];
