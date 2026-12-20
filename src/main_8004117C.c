@@ -1560,7 +1560,7 @@ check:;
     return 0;
 }
 
-/* NONMATCHING notes: 12/380 words differ in coordinate arithmetic and two load sequences. A local stack record, table index in v0 and position pointer in a0 preserve the frame and both retry paths. */
+/* NONMATCHING notes: 6/380 words differ. GCC reuses the saved X register for both corrections and reloads Y before copying the left span width. */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80044B0C);
 
 /* Look up collision height at (x, a2) for obj (stores lookup in D_1F800278) and run a probe routine; returns its s16 result. */
