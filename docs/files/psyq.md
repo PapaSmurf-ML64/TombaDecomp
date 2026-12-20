@@ -26,3 +26,22 @@ Use `python3 tools/psyq_match.py EXE tools/ext/sigs --version 370 --coverage`. T
 | European MAIN0.EXE through MAIN8.EXE, each | 237 | 23 | 100,616 |
 
 The nine numbered European main executables have the same signature totals as the US executable. Each numbered file is byte-identical to the corresponding file on the other European disc. The boot programs are distinct.
+
+### Comparing retail objects
+
+After preparing the local discs, run this command from the repository root for any regional executable.
+
+```sh
+python3 tools/psyq_match.py disc/regions/SLPS_011.44/SLPS_011.44 tools/ext/sigs --version 370 --us-map > disc/regions/japan-psyq.csv
+```
+
+Each row describes one US object. File offsets include the executable header. An exact result requires a single signature location and identical contents. A signature-only result may differ in relocated references. An absent result means the scanner did not find that signature. Ambiguous locations have no target offset.
+
+| Target | Exact | Signature only | Absent |
+|---|---:|---:|---:|
+| US control | 232 | 0 | 0 |
+| Japan | 63 | 166 | 3 |
+| Each European boot program | 23 | 129 | 80 |
+| Each numbered European main program | 63 | 169 | 0 |
+
+The three missing Japanese signatures are LIBC2 RAND and STRCMP and LIBSND SSLOOP. The scan cannot establish whether these functions were omitted or implemented differently.
