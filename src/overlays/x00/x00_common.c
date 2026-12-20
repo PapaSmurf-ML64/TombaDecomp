@@ -1253,7 +1253,61 @@ void func_800EE4B0(Obj *o) {
     o->unk6 = 0;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EE50C);
+/* Reset movement on contact and choose a release animation by facing direction. */
+void func_800EE50C(Obj *o) {
+    Obj *e;
+    u8 *h;
+
+    if (o->unk69) {
+        o->unkAA = 0;
+        o->unk9E = 0;
+        o->unkA7 = 0;
+        o->unkAC = 0;
+        o->unk9C = 0;
+        o->unk8C = D_80114638[o->unkB0];
+        if (o->unkBE & 8) {
+            D_8009B698[8] = *(u8 *)&o->unk2E & 1;
+            if ((o->unkBE & 1) != o->unk2E) {
+                h = D_8009B698;
+                *(u16 *)(h + 0x2C) = 8;
+                if (*(u16 *)(h + 0x2E) != 8) {
+                    *(u16 *)(h + 0x2C) = 8;
+                    func_800EEF64(o);
+                    func_80022A24(o, 0);
+                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                }
+                func_80022A24(o, 2);
+            } else {
+                h = D_8009B698;
+                *(u16 *)(h + 0x2C) = 17;
+                if (*(u16 *)(h + 0x2E) != 17) {
+                    *(u16 *)(h + 0x2C) = 17;
+                    func_800EEF64(o);
+                    func_80022A24(o, 0);
+                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                }
+            }
+            o->unk5 = 27;
+        } else {
+            func_800200EC(28, 127);
+            D_8009B698[8] = 0;
+            o->unk5 = 0;
+        }
+        o->unk6 = 0;
+    }
+    e = D_8009E454;
+    if (e != NULL && e->unk2 == 0x14 && func_800431CC(o, 0, 0)) {
+        func_800200EC(0x1C, 0x7F);
+        D_8009B698[8] = 0;
+        o->unkA7 = 0;
+        o->unkAC = 0;
+        o->unk9C = 0;
+        o->unk9E = 0;
+        o->unkAA = 0;
+        o->unk5 = 0;
+        o->unk6 = 0;
+    }
+}
 
 
 /* Probably: release a held/grab state (sound 0x1C, clear grab fields) when flag 0x69
@@ -3383,7 +3437,47 @@ void func_8010A708(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010A794);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010AAD4);
+/* Set the held object's activity by type and activate the last child in a chain. */
+void func_8010AAD4(void) {
+    Obj *child;
+
+    switch (D_8009E454->unk2) {
+    case 11:
+        if (!D_8009E454->unk94) {
+            D_8009E454->unk0 = 1;
+        } else {
+            D_8009E454->unk0 = 3;
+        }
+        /* fall through */
+    case 21:
+        if (D_8009E454->unk94) {
+            D_8009E454->unk0 = 3;
+            child = D_8009E454->unk94;
+            if (!child->unk94) {
+                child->unk0 = 1;
+            } else {
+                do {
+                    /* Keep the activity value in the same register as the child test. */
+                    register s32 active asm("v0") = 3;
+                    child->unk0 = active;
+                    child = child->unk94;
+                } while (child->unk94);
+                child->unk0 = 1;
+            }
+        } else {
+            D_8009E454->unk0 = 1;
+        }
+        break;
+    case 29:
+    case 49:
+        D_8009E454->unk0 = 1;
+        break;
+    case 20:
+    default:
+        D_8009E454->unk0 = 3;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010ABD0);
 

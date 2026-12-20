@@ -117,6 +117,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EE1F0` | Probably: like func_800EE1A0 (hand control to D_800A547C), then clear more state; sets 0xC7. |
 | `func_800EE26C` | Choose a preset effect and spawn it near the player when the scratchpad count permits. |
 | `func_800EE4B0` | Probably: play sound 0x1C, clear HUD byte 8 and the object's state bytes. |
+| `func_800EE50C` | Reset movement on contact and choose the release animation by facing direction. |
 | `func_800EE6E8` | Probably: release a held/grab state (sound 0x1C, clear grab fields) when flag 0x69 is set, or when the held object (D_8009E454, type 0x14) reports contact. |
 | `func_800EE7F0` | Probably: keep facing bit of 0x2E, then set it from pad input D_8009C9D8 (0x20 / 0x80). Proposed name: `common_SetFacingFromPad`. |
 | `func_800EE844` | Probably: func_800EE7F0 plus flags 8 (pad 0x10) and 4 (pad 0x40). |
@@ -180,6 +181,7 @@ From the source comments; not yet described in the sections above.
 | `func_8010A1E4` | Reset movement and accelerate upward until the object crosses the height threshold. |
 | `func_8010A314` | Probably: reset HUD/object state, start animation D_800108A8, next sub-state. |
 | `func_8010A708` | Probably: like func_8010A314 but invalidates the HUD animation id (0x2E = 0xFFFF), sub-state 4. |
+| `func_8010AAD4` | Set the held object’s activity by type and activate the last object in a chain. |
 | `func_8010B208` | Probably: on button press start an action (state 2/0); returns 1 if started. |
 | `func_8010B2C0` | Probably: start animation D_80010F0C, flag HUD, play sound 0x1E, set HUD x speed from D_8009E454 0x6E by facing. |
 | `func_8010BB00` | Maintain the offset from the contact object or step away when contact ends. |
