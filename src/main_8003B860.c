@@ -60,7 +60,7 @@ void func_8003B968(void) {
 }
 
 /* Script op CALL label: push return pc (pc + 2) and jump to labels[operand] (- 1, the dispatcher adds it back). */
-inline void func_8003BA00(void) {
+void func_8003BA00(void) {
     ScriptCtx *ctx = D_8009E458;
     u32 ret = ctx->pc + 2;
     (&ctx->stack[0] + ctx->sp)->w = ret;
@@ -69,7 +69,7 @@ inline void func_8003BA00(void) {
 }
 
 /* Script op: return from subroutine (pop pc from the context call stack). */
-inline void func_8003BA60(void) {
+void func_8003BA60(void) {
     ScriptCtx *ctx;
     ctx = D_8009E458;
     ctx->sp = ctx->sp - 1;
@@ -77,7 +77,7 @@ inline void func_8003BA60(void) {
 }
 
 /* Script op: push all 64 local vars onto the stack. */
-inline void func_8003BA94(void) {
+void func_8003BA94(void) {
     ScriptCtx *ctx = D_8009E458;
     ScriptCtx *s = ctx;
     ScriptCtx *v = ctx;
@@ -92,7 +92,7 @@ inline void func_8003BA94(void) {
 }
 
 /* Script op: pop all 64 local vars from the stack. */
-inline void func_8003BAF0(void) {
+void func_8003BAF0(void) {
     ScriptCtx *ctx = D_8009E458;
     ScriptCtx *s = ctx;
     s32 i;
@@ -255,7 +255,7 @@ void func_8003BD28(u8 op) {
 }
 
 /* Script op WAIT n: start a wait of n (operand byte) ticks; unk88 = 2 (waiting). */
-inline void func_8003BF18(void) {
+void func_8003BF18(void) {
     ScriptCtx *ctx = D_8009E458;
     u8 n = D_8009C974[ctx->pc + 1];
     ctx->unk11D0 = 0;
@@ -420,19 +420,51 @@ s32 func_8003C124(u8 op) {
         break;
     }
     case 0x12:
-        func_8003BA00();
+        {
+            ScriptCtx *ctx = D_8009E458;
+            u32 ret = ctx->pc + 2;
+            (&ctx->stack[0] + ctx->sp)->w = ret;
+            ctx->sp++;
+            ctx->pc = ctx->labels[D_8009C974[ctx->pc + 1]] - 1;
+        }
         result = 1;
         break;
     case 0x13:
-        func_8003BA60();
+        {
+            ScriptCtx *ctx;
+            ctx = D_8009E458;
+            ctx->sp = ctx->sp - 1;
+            ctx->pc = (&ctx->stack[0] + ctx->sp)->pc;
+        }
         result = 1;
         break;
     case 0x14:
-        func_8003BA94();
+        {
+            ScriptCtx *ctx = D_8009E458;
+            ScriptCtx *s = ctx;
+            ScriptCtx *v = ctx;
+            s32 i;
+            for (i = 0; i < 0x40; i++) {
+                s32 t = v->vars[0];
+                (&s->stack[0] + s->sp)->w = t;
+                s->sp++;
+                v = (ScriptCtx *)((s32 *)v + 1);
+            }
+            ctx->pc++;
+        }
         result = 1;
         break;
     case 0x15:
-        func_8003BAF0();
+        {
+            ScriptCtx *ctx = D_8009E458;
+            ScriptCtx *s = ctx;
+            s32 i;
+            for (i = 0x3F; i >= 0; i--) {
+                s->sp--;
+                ctx->vars[i] = (&s->stack[0] + s->sp)->w;
+            }
+            ctx->pc++;
+        }
         result = 1;
         break;
     case 0x16:
@@ -455,7 +487,14 @@ s32 func_8003C124(u8 op) {
         result = 1;
         break;
     case 0x2C:
-        func_8003BF18();
+        {
+            ScriptCtx *ctx = D_8009E458;
+            u8 n = D_8009C974[ctx->pc + 1];
+            ctx->unk11D0 = 0;
+            ctx->unk88 = 2;
+            ctx->pc += 2;
+            ctx->unk11D4 = n;
+        }
         result = 0;
         break;
     default: {
@@ -634,39 +673,9 @@ void func_8003C78C(void) {
 
 extern u32 D_8009C858;
 
-static inline u8 tick_entry_script(void) {
-    ScriptCtx *ctx;
-    u8 *code = *(u8 **)((u8 *)&D_8009EBA8 + 0x84);
-
-    D_8009E458 = &D_8009EBA8;
-    D_8009C974 = code;
-    ctx = &D_8009EBA8;
-    if (ctx->unk88 == 2 && ++ctx->unk11D0 >= ctx->unk11D4) {
-        ctx->unk88 = 1;
-    }
-    if (ctx->unk88 != 1) {
-        return ctx->unk88;
-    }
-    {
-        s32 result;
-
-        do {
-            ScriptCtx *current = D_8009E458;
-            u8 *script = D_8009C974;
-            u8 op = script[current->pc];
-
-            if (op < 0x80) {
-                result = func_8003C124(op);
-            } else {
-                result = func_8003E408(op);
-            }
-        } while (result != 0);
-    }
-    return ctx->unk88;
-}
-
 /* Tick the stage-entry script in the areas that support it. */
 void func_8003C9D4(void) {
+    /* The first two cases share a status store in v0, the last two in v1. */
     if (D_8009CA04 == 0 || *(u16 *)&D_800A539C == 0x505) {
         return;
     }
@@ -677,7 +686,36 @@ void func_8003C9D4(void) {
         case 0:
         case 1:
         case 2:
-            D_8009C858 = tick_entry_script();
+            {
+                ScriptCtx *ctx;
+                register s32 status __asm__("v0");
+
+                D_8009E458 = &D_8009EBA8;
+                D_8009C974 = *(u8 **)((u8 *)&D_8009EBA8 + 0x84);
+                ctx = &D_8009EBA8;
+                if (ctx->unk88 == 2 && ++ctx->unk11D0 >= ctx->unk11D4) {
+                    ctx->unk88 = 1;
+                }
+                if (ctx->unk88 != 1) {
+                    status = ctx->unk88;
+                } else {
+                    s32 result;
+
+                    do {
+                        ScriptCtx *current = D_8009E458;
+                        u8 *script = D_8009C974;
+                        u8 op = script[current->pc];
+
+                        if (op < 0x80) {
+                            result = func_8003C124(op);
+                        } else {
+                            result = func_8003E408(op);
+                        }
+                    } while (result != 0);
+                    status = ctx->unk88;
+                }
+                D_8009C858 = status;
+            }
             break;
         }
         break;
@@ -688,7 +726,36 @@ void func_8003C9D4(void) {
         case 2:
         case 3:
         case 4:
-            D_8009C858 = tick_entry_script();
+            {
+                ScriptCtx *ctx;
+                register s32 status __asm__("v0");
+
+                D_8009E458 = &D_8009EBA8;
+                D_8009C974 = *(u8 **)((u8 *)&D_8009EBA8 + 0x84);
+                ctx = &D_8009EBA8;
+                if (ctx->unk88 == 2 && ++ctx->unk11D0 >= ctx->unk11D4) {
+                    ctx->unk88 = 1;
+                }
+                if (ctx->unk88 != 1) {
+                    status = ctx->unk88;
+                } else {
+                    s32 result;
+
+                    do {
+                        ScriptCtx *current = D_8009E458;
+                        u8 *script = D_8009C974;
+                        u8 op = script[current->pc];
+
+                        if (op < 0x80) {
+                            result = func_8003C124(op);
+                        } else {
+                            result = func_8003E408(op);
+                        }
+                    } while (result != 0);
+                    status = ctx->unk88;
+                }
+                D_8009C858 = status;
+            }
             break;
         }
         break;
@@ -697,7 +764,36 @@ void func_8003C9D4(void) {
         case 0:
         case 1:
         case 2:
-            D_8009C858 = tick_entry_script();
+            {
+                ScriptCtx *ctx;
+                register s32 status __asm__("v1");
+
+                D_8009E458 = &D_8009EBA8;
+                D_8009C974 = *(u8 **)((u8 *)&D_8009EBA8 + 0x84);
+                ctx = &D_8009EBA8;
+                if (ctx->unk88 == 2 && ++ctx->unk11D0 >= ctx->unk11D4) {
+                    ctx->unk88 = 1;
+                }
+                if (ctx->unk88 != 1) {
+                    status = ctx->unk88;
+                } else {
+                    s32 result;
+
+                    do {
+                        ScriptCtx *current = D_8009E458;
+                        u8 *script = D_8009C974;
+                        u8 op = script[current->pc];
+
+                        if (op < 0x80) {
+                            result = func_8003C124(op);
+                        } else {
+                            result = func_8003E408(op);
+                        }
+                    } while (result != 0);
+                    status = ctx->unk88;
+                }
+                D_8009C858 = status;
+            }
             break;
         }
         break;
@@ -705,7 +801,36 @@ void func_8003C9D4(void) {
         switch (D_8009BCCA) {
         case 0:
         case 1:
-            D_8009C858 = tick_entry_script();
+            {
+                ScriptCtx *ctx;
+                register s32 status __asm__("v1");
+
+                D_8009E458 = &D_8009EBA8;
+                D_8009C974 = *(u8 **)((u8 *)&D_8009EBA8 + 0x84);
+                ctx = &D_8009EBA8;
+                if (ctx->unk88 == 2 && ++ctx->unk11D0 >= ctx->unk11D4) {
+                    ctx->unk88 = 1;
+                }
+                if (ctx->unk88 != 1) {
+                    status = ctx->unk88;
+                } else {
+                    s32 result;
+
+                    do {
+                        ScriptCtx *current = D_8009E458;
+                        u8 *script = D_8009C974;
+                        u8 op = script[current->pc];
+
+                        if (op < 0x80) {
+                            result = func_8003C124(op);
+                        } else {
+                            result = func_8003E408(op);
+                        }
+                    } while (result != 0);
+                    status = ctx->unk88;
+                }
+                D_8009C858 = status;
+            }
             break;
         }
         break;

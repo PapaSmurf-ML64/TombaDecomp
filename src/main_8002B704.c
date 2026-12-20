@@ -24,48 +24,22 @@ extern void func_800E7E70(void);
 extern void func_80115234(void);
 extern void func_800E7FE0(void);
 
-/* Return true once the speed starts a tick at zero. */
-static inline s32 stopMovement(u8 *o)
-{
-    s32 v = *(s32 *)(o + 0x24);
-
-    if (v != 0) {
-        if (v > 0) *(s32 *)(o + 0x24) = v - 0x80;
-        else *(s32 *)(o + 0x24) = v + 0x80;
-        return 0;
-    }
-    o[0x71] = 0;
-    o[0x72] = 0;
-    o[0x73] = 0;
-    return 1;
-}
-
-/* Approach the signed target in the selected direction. */
-static inline s32 approachSpeed(u8 *o)
-{
-    s32 *v = (s32 *)(o + 0x24);
-    switch ((s8)o[0x71]) {
-    case 0:
-        if (((s8)o[0x73] << 8) < *v) {
-            *v -= 0x80;
-            return 0;
-        }
-        return 1;
-    case 1:
-        if (*v >= ((s8)o[0x73] << 8)) return 1;
-        *v += 0x80;
-        return 0;
-    }
-    return 0;
-}
-
 /* Update the camera speed from the player's state and facing. */
 void func_8002B704(u8 *o)
 {
     Obj *player;
 
     if (D_8009BCA7) {
-        stopMovement(o);
+        s32 v = *(s32 *)(o + 0x24);
+
+        if (v != 0) {
+            if (v > 0) *(s32 *)(o + 0x24) = v - 0x80;
+            else *(s32 *)(o + 0x24) = v + 0x80;
+        } else {
+            o[0x71] = 0;
+            o[0x72] = 0;
+            o[0x73] = 0;
+        }
         return;
     }
     player = &D_800A5398;
@@ -105,7 +79,32 @@ void func_8002B704(u8 *o)
             o[0x71] = player->unk2E & 1;
             o[0x73] = -o[0x73];
         }
-        if (approachSpeed(o)) o[0x70] = 2;
+        {
+            s32 *v = (s32 *)(o + 0x24);
+            s32 reached;
+            switch ((s8)o[0x71]) {
+            case 0:
+                if (((s8)o[0x73] << 8) < *v) {
+                    *v -= 0x80;
+                    reached = 0;
+                } else {
+                    reached = 1;
+                }
+                break;
+            case 1:
+                if (*v >= ((s8)o[0x73] << 8)) {
+                    reached = 1;
+                } else {
+                    *v += 0x80;
+                    reached = 0;
+                }
+                break;
+            default:
+                reached = 0;
+                break;
+            }
+            if (reached) o[0x70] = 2;
+        }
         /* fall through */
     case 2:
         switch (player->unk9E) {
@@ -134,19 +133,99 @@ void func_8002B704(u8 *o)
         }
         break;
     case 3:
-        if (stopMovement(o)) o[0x70] = 0;
+        {
+            s32 v = *(s32 *)(o + 0x24);
+            s32 stopped;
+
+            if (v != 0) {
+                if (v > 0) *(s32 *)(o + 0x24) = v - 0x80;
+                else *(s32 *)(o + 0x24) = v + 0x80;
+                stopped = 0;
+            } else {
+                o[0x71] = 0;
+                o[0x72] = 0;
+                o[0x73] = 0;
+                stopped = 1;
+            }
+            if (stopped) o[0x70] = 0;
+        }
         break;
     case 4:
-        if (approachSpeed(o)) o[0x70] = 0;
+        {
+            s32 *v = (s32 *)(o + 0x24);
+            s32 reached;
+            switch ((s8)o[0x71]) {
+            case 0:
+                if (((s8)o[0x73] << 8) < *v) {
+                    *v -= 0x80;
+                    reached = 0;
+                } else {
+                    reached = 1;
+                }
+                break;
+            case 1:
+                if (*v >= ((s8)o[0x73] << 8)) {
+                    reached = 1;
+                } else {
+                    *v += 0x80;
+                    reached = 0;
+                }
+                break;
+            default:
+                reached = 0;
+                break;
+            }
+            if (reached) o[0x70] = 0;
+        }
         break;
     case 5:
-        if (approachSpeed(o)) o[0x70]++;
+        {
+            s32 *v = (s32 *)(o + 0x24);
+            s32 reached;
+            switch ((s8)o[0x71]) {
+            case 0:
+                if (((s8)o[0x73] << 8) < *v) {
+                    *v -= 0x80;
+                    reached = 0;
+                } else {
+                    reached = 1;
+                }
+                break;
+            case 1:
+                if (*v >= ((s8)o[0x73] << 8)) {
+                    reached = 1;
+                } else {
+                    *v += 0x80;
+                    reached = 0;
+                }
+                break;
+            default:
+                reached = 0;
+                break;
+            }
+            if (reached) o[0x70]++;
+        }
         /* fall through */
     case 6:
         if (!player->unkA4) o[0x70]++;
         break;
     case 7:
-        if (stopMovement(o)) o[0x70] = 0;
+        {
+            s32 v = *(s32 *)(o + 0x24);
+            s32 stopped;
+
+            if (v != 0) {
+                if (v > 0) *(s32 *)(o + 0x24) = v - 0x80;
+                else *(s32 *)(o + 0x24) = v + 0x80;
+                stopped = 0;
+            } else {
+                o[0x71] = 0;
+                o[0x72] = 0;
+                o[0x73] = 0;
+                stopped = 1;
+            }
+            if (stopped) o[0x70] = 0;
+        }
         break;
     }
 }
@@ -187,146 +266,6 @@ s32 func_8002BAB8(TurnA *o) {
 
 extern u8 D_8009BCCC, D_8009BCCD;
 extern void func_8002B3E8(u8 *, s32);
-
-/* Approach the turn speed in steps of one fixed-point unit. */
-static inline s32 approachTurnSpeed(u8 *o) {
-    s32 *v = (s32 *)(o + 0x20);
-    switch ((s8)o[0x6D]) {
-    case 0:
-        if (((s8)o[0x6F] << 8) < *v) {
-            *v -= 0x100;
-            return 0;
-        }
-        return 1;
-    case 1:
-        if (*v >= ((s8)o[0x6F] << 8)) {
-            return 1;
-        }
-        *v += 0x100;
-        return 0;
-    }
-    return 0;
-}
-
-/* Decay the camera offset and report whether it started nonzero. */
-static inline s32 decayOffset(void) {
-    if (D_1F8000E6 != 0) {
-        if (D_1F8000E6 > 0) {
-            D_1F8000E6 -= 2;
-            if (D_1F8000E6 < 0) {
-                D_1F8000E6 = 0;
-            }
-        } else {
-            D_1F8000E6 += 2;
-            if (D_1F8000E6 > 0) {
-                D_1F8000E6 = 0;
-            }
-        }
-        return 1;
-    }
-    return 0;
-}
-
-/* Adjust the offset when the combined camera coordinate exceeds its bounds. */
-static inline void clampOffset(u8 *o) {
-    s16 base = D_1F8000F2;
-    s32 sum = base + D_1F8000E6;
-    /* Separate signed bounds avoid reloading each one for subtraction. */
-    s16 low = *(s16 *)(o + 0x30);
-
-    if (sum < low) {
-        D_1F8000E6 = low - base;
-    } else {
-        s16 high = *(s16 *)(o + 0x32);
-
-        if (sum > high) {
-            D_1F8000E6 = high - base;
-        }
-    }
-}
-
-/* Stop both components before resetting the turn controls. */
-static inline s32 stopTurn(u8 *o) {
-    s32 v = *(s32 *)(o + 0x20);
-    s32 moving;
-
-    if (v) {
-        if (v > 0) {
-            v -= 0x100;
-        } else {
-            v += 0x100;
-        }
-        *(s32 *)(o + 0x20) = v;
-        moving = 1;
-    } else {
-        moving = 0;
-    }
-    /* Always update both components, even while turning. */
-    if (moving | decayOffset()) {
-        return 0;
-    }
-    o[0x6E] = 0;
-    o[0x6F] = 0;
-    return 1;
-}
-
-/* Allow a turn in only one direction, otherwise stop an existing turn. */
-static inline s32 restrictedTurn(TurnA *o, s32 allowLeft) {
-    if ((D_1F8001FC & 0x10) && D_800A5438 != 4) {
-        if (allowLeft) {
-            if (o->unk6E == 1) {
-                return 1;
-            }
-            if (!o->unk6E) {
-                o->unk6C = 7;
-                o->unk6E = 1;
-                o->unk6D = 0;
-                o->unk6F = -10;
-            } else {
-                o->unk6C = 7;
-                o->unk6D = 0;
-                o->unk6E = 0;
-                o->unk6F = 0;
-            }
-        } else {
-            if (!o->unk6E) {
-                return 1;
-            }
-            o->unk6C = 7;
-            o->unk6D = 0;
-            o->unk6E = 0;
-            o->unk6F = 0;
-        }
-        return 0;
-    } else if (D_1F8001FC & 0x40) {
-        if (!allowLeft) {
-            if (o->unk6E == 2) {
-                return 1;
-            }
-            if (!o->unk6E) {
-                o->unk6C = 7;
-                o->unk6D = 1;
-                o->unk6E = 2;
-                o->unk6F = 10;
-            } else {
-                o->unk6C = 7;
-                o->unk6D = 1;
-                o->unk6E = 0;
-                o->unk6F = 0;
-            }
-        } else {
-            if (!o->unk6E) {
-                return 1;
-            }
-            o->unk6C = 7;
-            o->unk6D = 1;
-            o->unk6E = 0;
-            o->unk6F = 0;
-        }
-        return 0;
-    }
-    return 1;
-}
 
 /* Update turn movement and apply the current stage's camera limits. */
 void func_8002BB9C(u8 *o) {
@@ -378,25 +317,147 @@ void func_8002BB9C(u8 *o) {
                     func_8002B3E8(o, 0);
                 } else if (player[0xA0] == 0x12) {
                     if (func_8002BAB8((TurnA *)o)) {
-                        decayOffset();
+                        if (D_1F8000E6 != 0) {
+                            if (D_1F8000E6 > 0) {
+                                D_1F8000E6 -= 2;
+                                if (D_1F8000E6 < 0) {
+                                    D_1F8000E6 = 0;
+                                }
+                            } else {
+                                D_1F8000E6 += 2;
+                                if (D_1F8000E6 > 0) {
+                                    D_1F8000E6 = 0;
+                                }
+                            }
+                        }
                     }
                 } else if (player[0xA0] & 0x10) {
-                    if (restrictedTurn((TurnA *)o, 0)) {
-                        decayOffset();
+                    {
+                        s32 unchanged;
+
+                        do {
+                            if ((D_1F8001FC & 0x10) && D_800A5438 != 4) {
+                                if (!((TurnA *)o)->unk6E) {
+                                    unchanged = 1;
+                                    break;
+                                }
+                                ((TurnA *)o)->unk6C = 7;
+                                ((TurnA *)o)->unk6D = 0;
+                                ((TurnA *)o)->unk6E = 0;
+                                ((TurnA *)o)->unk6F = 0;
+                                unchanged = 0;
+                                break;
+                            } else if (D_1F8001FC & 0x40) {
+                                if (((TurnA *)o)->unk6E == 2) {
+                                    unchanged = 1;
+                                    break;
+                                }
+                                if (!((TurnA *)o)->unk6E) {
+                                    ((TurnA *)o)->unk6C = 7;
+                                    ((TurnA *)o)->unk6D = 1;
+                                    ((TurnA *)o)->unk6E = 2;
+                                    ((TurnA *)o)->unk6F = 10;
+                                } else {
+                                    ((TurnA *)o)->unk6C = 7;
+                                    ((TurnA *)o)->unk6D = 1;
+                                    ((TurnA *)o)->unk6E = 0;
+                                    ((TurnA *)o)->unk6F = 0;
+                                }
+                                unchanged = 0;
+                                break;
+                            }
+                            unchanged = 1;
+                        } while (0);
+                        if (unchanged) {
+                            if (D_1F8000E6 != 0) {
+                                if (D_1F8000E6 > 0) {
+                                    D_1F8000E6 -= 2;
+                                    if (D_1F8000E6 < 0) {
+                                        D_1F8000E6 = 0;
+                                    }
+                                } else {
+                                    D_1F8000E6 += 2;
+                                    if (D_1F8000E6 > 0) {
+                                        D_1F8000E6 = 0;
+                                    }
+                                }
+                            }
+                        }
                     }
                 } else if (player[0xA0] & 2) {
                     if (player[0xA0] & 1) {
                         break;
                     }
-                    if (restrictedTurn((TurnA *)o, 1)) {
-                        decayOffset();
+                    {
+                        s32 unchanged;
+
+                        do {
+                            if ((D_1F8001FC & 0x10) && D_800A5438 != 4) {
+                                if (((TurnA *)o)->unk6E == 1) {
+                                    unchanged = 1;
+                                    break;
+                                }
+                                if (!((TurnA *)o)->unk6E) {
+                                    ((TurnA *)o)->unk6C = 7;
+                                    ((TurnA *)o)->unk6E = 1;
+                                    ((TurnA *)o)->unk6D = 0;
+                                    ((TurnA *)o)->unk6F = -10;
+                                } else {
+                                    ((TurnA *)o)->unk6C = 7;
+                                    ((TurnA *)o)->unk6D = 0;
+                                    ((TurnA *)o)->unk6E = 0;
+                                    ((TurnA *)o)->unk6F = 0;
+                                }
+                                unchanged = 0;
+                                break;
+                            } else if (D_1F8001FC & 0x40) {
+                                if (!((TurnA *)o)->unk6E) {
+                                    unchanged = 1;
+                                    break;
+                                }
+                                ((TurnA *)o)->unk6C = 7;
+                                ((TurnA *)o)->unk6D = 1;
+                                ((TurnA *)o)->unk6E = 0;
+                                ((TurnA *)o)->unk6F = 0;
+                                unchanged = 0;
+                                break;
+                            }
+                            unchanged = 1;
+                        } while (0);
+                        if (unchanged) {
+                            if (D_1F8000E6 != 0) {
+                                if (D_1F8000E6 > 0) {
+                                    D_1F8000E6 -= 2;
+                                    if (D_1F8000E6 < 0) {
+                                        D_1F8000E6 = 0;
+                                    }
+                                } else {
+                                    D_1F8000E6 += 2;
+                                    if (D_1F8000E6 > 0) {
+                                        D_1F8000E6 = 0;
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             } else if (D_8009C9D8[0] & 0xC00) {
                 func_8002BAB8((TurnA *)o);
                 func_8002B3E8(o, 0);
             } else {
-                decayOffset();
+                if (D_1F8000E6 != 0) {
+                    if (D_1F8000E6 > 0) {
+                        D_1F8000E6 -= 2;
+                        if (D_1F8000E6 < 0) {
+                            D_1F8000E6 = 0;
+                        }
+                    } else {
+                        D_1F8000E6 += 2;
+                        if (D_1F8000E6 > 0) {
+                            D_1F8000E6 = 0;
+                        }
+                    }
+                }
             }
             break;
         case 2:
@@ -421,14 +482,51 @@ void func_8002BB9C(u8 *o) {
             if ((player[0xA0] & 0x12) || (D_8009C9D8[0] & 0xC00)) {
                 func_8002B3E8(o, 1);
             } else {
-                decayOffset();
+                if (D_1F8000E6 != 0) {
+                    if (D_1F8000E6 > 0) {
+                        D_1F8000E6 -= 2;
+                        if (D_1F8000E6 < 0) {
+                            D_1F8000E6 = 0;
+                        }
+                    } else {
+                        D_1F8000E6 += 2;
+                        if (D_1F8000E6 > 0) {
+                            D_1F8000E6 = 0;
+                        }
+                    }
+                }
             }
             break;
         }
         break;
     case 1:
-        if (approachTurnSpeed(o)) {
-            o[0x6C] = 2;
+        {
+            s32 *v = (s32 *)(o + 0x20);
+            s32 reached;
+            switch ((s8)o[0x6D]) {
+            case 0:
+                if (((s8)o[0x6F] << 8) < *v) {
+                    *v -= 0x100;
+                    reached = 0;
+                } else {
+                    reached = 1;
+                }
+                break;
+            case 1:
+                if (*v >= ((s8)o[0x6F] << 8)) {
+                    reached = 1;
+                } else {
+                    *v += 0x100;
+                    reached = 0;
+                }
+                break;
+            default:
+                reached = 0;
+                break;
+            }
+            if (reached) {
+                o[0x6C] = 2;
+            }
         }
         /* fall through */
     case 2:
@@ -440,23 +538,130 @@ void func_8002BB9C(u8 *o) {
                 o[0x6D] = 0;
             }
         }
-        decayOffset();
+        if (D_1F8000E6 != 0) {
+            if (D_1F8000E6 > 0) {
+                D_1F8000E6 -= 2;
+                if (D_1F8000E6 < 0) {
+                    D_1F8000E6 = 0;
+                }
+            } else {
+                D_1F8000E6 += 2;
+                if (D_1F8000E6 > 0) {
+                    D_1F8000E6 = 0;
+                }
+            }
+        }
         break;
     case 3:
-        moving = decayOffset();
-        if (approachTurnSpeed(o) && !moving) {
-            o[0x6C] = 0;
-            o[0x6E] = o[0x76];
+        if (D_1F8000E6 != 0) {
+            if (D_1F8000E6 > 0) {
+                D_1F8000E6 -= 2;
+                if (D_1F8000E6 < 0) {
+                    D_1F8000E6 = 0;
+                }
+            } else {
+                D_1F8000E6 += 2;
+                if (D_1F8000E6 > 0) {
+                    D_1F8000E6 = 0;
+                }
+            }
+            moving = 1;
+        } else {
+            moving = 0;
+        }
+        {
+            s32 *v = (s32 *)(o + 0x20);
+            s32 reached;
+            switch ((s8)o[0x6D]) {
+            case 0:
+                if (((s8)o[0x6F] << 8) < *v) {
+                    *v -= 0x100;
+                    reached = 0;
+                } else {
+                    reached = 1;
+                }
+                break;
+            case 1:
+                if (*v >= ((s8)o[0x6F] << 8)) {
+                    reached = 1;
+                } else {
+                    *v += 0x100;
+                    reached = 0;
+                }
+                break;
+            default:
+                reached = 0;
+                break;
+            }
+            if (reached && !moving) {
+                o[0x6C] = 0;
+                o[0x6E] = o[0x76];
+            }
         }
         break;
     case 4:
-        if (approachTurnSpeed(o)) {
-            o[0x6C]++;
+        {
+            s32 *v = (s32 *)(o + 0x20);
+            s32 reached;
+            switch ((s8)o[0x6D]) {
+            case 0:
+                if (((s8)o[0x6F] << 8) < *v) {
+                    *v -= 0x100;
+                    reached = 0;
+                } else {
+                    reached = 1;
+                }
+                break;
+            case 1:
+                if (*v >= ((s8)o[0x6F] << 8)) {
+                    reached = 1;
+                } else {
+                    *v += 0x100;
+                    reached = 0;
+                }
+                break;
+            default:
+                reached = 0;
+                break;
+            }
+            if (reached) {
+                o[0x6C]++;
+            }
         }
-        clampOffset(o);
+        {
+            s16 base = D_1F8000F2;
+            s32 sum = base + D_1F8000E6;
+            /* Separate signed bounds avoid reloading each one for subtraction. */
+            s16 low = *(s16 *)(o + 0x30);
+
+            if (sum < low) {
+                D_1F8000E6 = low - base;
+            } else {
+                s16 high = *(s16 *)(o + 0x32);
+
+                if (sum > high) {
+                    D_1F8000E6 = high - base;
+                }
+            }
+        }
         break;
     case 5:
-        clampOffset(o);
+        {
+            s16 base = D_1F8000F2;
+            s32 sum = base + D_1F8000E6;
+            /* Separate signed bounds avoid reloading each one for subtraction. */
+            s16 low = *(s16 *)(o + 0x30);
+
+            if (sum < low) {
+                D_1F8000E6 = low - base;
+            } else {
+                s16 high = *(s16 *)(o + 0x32);
+
+                if (sum > high) {
+                    D_1F8000E6 = high - base;
+                }
+            }
+        }
         if (!player[0xA3]) {
             if (((player[0xA0] & 0x10) && (D_8009C9D8[0] & 0x40)) ||
                 D_8009BCCC > D_8009BCCD) {
@@ -470,21 +675,126 @@ void func_8002BB9C(u8 *o) {
         }
         break;
     case 6:
-        if (stopTurn(o)) {
-            o[0x6C] = 10;
+        {
+            s32 v = *(s32 *)(o + 0x20);
+            s32 moving, offsetMoving, stopped;
+
+            if (v) {
+                if (v > 0) {
+                    v -= 0x100;
+                } else {
+                    v += 0x100;
+                }
+                *(s32 *)(o + 0x20) = v;
+                moving = 1;
+            } else {
+                moving = 0;
+            }
+            /* Always update both components, even while turning. */
+            if (D_1F8000E6 != 0) {
+                if (D_1F8000E6 > 0) {
+                    D_1F8000E6 -= 2;
+                    if (D_1F8000E6 < 0) {
+                        D_1F8000E6 = 0;
+                    }
+                } else {
+                    D_1F8000E6 += 2;
+                    if (D_1F8000E6 > 0) {
+                        D_1F8000E6 = 0;
+                    }
+                }
+                offsetMoving = 1;
+            } else {
+                offsetMoving = 0;
+            }
+            if (moving | offsetMoving) {
+                stopped = 0;
+            } else {
+                o[0x6E] = 0;
+                o[0x6F] = 0;
+                stopped = 1;
+            }
+            if (stopped) {
+                o[0x6C] = 10;
+            }
         }
         break;
     case 7:
         func_8002B3E8(o, 0);
-        if (approachTurnSpeed(o)) {
-            o[0x6C] = 0;
+        {
+            s32 *v = (s32 *)(o + 0x20);
+            s32 reached;
+            switch ((s8)o[0x6D]) {
+            case 0:
+                if (((s8)o[0x6F] << 8) < *v) {
+                    *v -= 0x100;
+                    reached = 0;
+                } else {
+                    reached = 1;
+                }
+                break;
+            case 1:
+                if (*v >= ((s8)o[0x6F] << 8)) {
+                    reached = 1;
+                } else {
+                    *v += 0x100;
+                    reached = 0;
+                }
+                break;
+            default:
+                reached = 0;
+                break;
+            }
+            if (reached) {
+                o[0x6C] = 0;
+            }
         }
         break;
     case 8:
-        if (approachTurnSpeed(o)) {
-            o[0x6C]++;
+        {
+            s32 *v = (s32 *)(o + 0x20);
+            s32 reached;
+            switch ((s8)o[0x6D]) {
+            case 0:
+                if (((s8)o[0x6F] << 8) < *v) {
+                    *v -= 0x100;
+                    reached = 0;
+                } else {
+                    reached = 1;
+                }
+                break;
+            case 1:
+                if (*v >= ((s8)o[0x6F] << 8)) {
+                    reached = 1;
+                } else {
+                    *v += 0x100;
+                    reached = 0;
+                }
+                break;
+            default:
+                reached = 0;
+                break;
+            }
+            if (reached) {
+                o[0x6C]++;
+            }
         }
-        clampOffset(o);
+        {
+            s16 base = D_1F8000F2;
+            s32 sum = base + D_1F8000E6;
+            /* Separate signed bounds avoid reloading each one for subtraction. */
+            s16 low = *(s16 *)(o + 0x30);
+
+            if (sum < low) {
+                D_1F8000E6 = low - base;
+            } else {
+                s16 high = *(s16 *)(o + 0x32);
+
+                if (sum > high) {
+                    D_1F8000E6 = high - base;
+                }
+            }
+        }
         break;
     case 9:
         if (!player[0xA2]) {
@@ -514,8 +824,33 @@ void func_8002BB9C(u8 *o) {
         }
         break;
     case 11:
-        if (approachTurnSpeed(o)) {
-            o[0x6C] = 0;
+        {
+            s32 *v = (s32 *)(o + 0x20);
+            s32 reached;
+            switch ((s8)o[0x6D]) {
+            case 0:
+                if (((s8)o[0x6F] << 8) < *v) {
+                    *v -= 0x100;
+                    reached = 0;
+                } else {
+                    reached = 1;
+                }
+                break;
+            case 1:
+                if (*v >= ((s8)o[0x6F] << 8)) {
+                    reached = 1;
+                } else {
+                    *v += 0x100;
+                    reached = 0;
+                }
+                break;
+            default:
+                reached = 0;
+                break;
+            }
+            if (reached) {
+                o[0x6C] = 0;
+            }
         }
         break;
     }
@@ -798,65 +1133,6 @@ typedef struct {
 extern AreaTransition **D_8007C54C[];
 extern s32 func_80029CDC(Obj *);
 
-/* Wait for all three movement components to settle before changing areas. */
-static inline s32 transitionReady(u8 *o)
-{
-    s32 v = *(s32 *)(o + 0x24);
-    s32 stopped = 1;
-    s32 a;
-    s32 b;
-    s32 idle;
-
-    if (v) {
-        if (v > 0) v -= 0x80;
-        else v += 0x80;
-        *(s32 *)(o + 0x24) = v;
-        stopped = 0;
-    } else {
-        o[0x71] = 0;
-        o[0x72] = 0;
-        o[0x73] = 0;
-    }
-    v = *(s32 *)(o + 0x20);
-    if (v) {
-        if (v > 0) v -= 0x100;
-        else v += 0x100;
-        *(s32 *)(o + 0x20) = v;
-        a = 1;
-    } else {
-        a = 0;
-    }
-    if (D_1F8000E6 != 0) {
-        if (D_1F8000E6 > 0) {
-            D_1F8000E6 -= 2;
-            if (D_1F8000E6 < 0) D_1F8000E6 = 0;
-        } else {
-            D_1F8000E6 += 2;
-            if (D_1F8000E6 > 0) D_1F8000E6 = 0;
-        }
-        b = 1;
-    } else {
-        b = 0;
-    }
-    if (a | b) {
-        idle = 0;
-    } else {
-        o[0x6E] = 0;
-        o[0x6F] = 0;
-        idle = 1;
-    }
-    return stopped & idle;
-}
-
-/* Select the player state used by a normal area transition. */
-static inline void startAreaChange(Obj *player)
-{
-    player->unk4 = 5;
-    player->unk1 = 0;
-    player->unk5 = 0x40;
-    player->unk6 = 0;
-}
-
 /* Keep each access based on the object so GCC reloads the pointer after stores. */
 #define AREA_RECORD(obj) (*(AreaTransition **)((u8 *)(obj) + 0x68))
 
@@ -872,7 +1148,53 @@ void func_8002CFF4(Obj *obj)
     }
     switch (obj->unk6) {
     case 0:
-        if (transitionReady((u8 *)obj)) obj->unk6++;
+        {
+            s32 v = *(s32 *)((u8 *)obj + 0x24);
+            s32 stopped = 1;
+            s32 turnMoving;
+            s32 offsetMoving;
+            s32 idle;
+
+            if (v) {
+                if (v > 0) v -= 0x80;
+                else v += 0x80;
+                *(s32 *)((u8 *)obj + 0x24) = v;
+                stopped = 0;
+            } else {
+                ((u8 *)obj)[0x71] = 0;
+                ((u8 *)obj)[0x72] = 0;
+                ((u8 *)obj)[0x73] = 0;
+            }
+            v = *(s32 *)((u8 *)obj + 0x20);
+            if (v) {
+                if (v > 0) v -= 0x100;
+                else v += 0x100;
+                *(s32 *)((u8 *)obj + 0x20) = v;
+                turnMoving = 1;
+            } else {
+                turnMoving = 0;
+            }
+            if (D_1F8000E6 != 0) {
+                if (D_1F8000E6 > 0) {
+                    D_1F8000E6 -= 2;
+                    if (D_1F8000E6 < 0) D_1F8000E6 = 0;
+                } else {
+                    D_1F8000E6 += 2;
+                    if (D_1F8000E6 > 0) D_1F8000E6 = 0;
+                }
+                offsetMoving = 1;
+            } else {
+                offsetMoving = 0;
+            }
+            if (turnMoving | offsetMoving) {
+                idle = 0;
+            } else {
+                ((u8 *)obj)[0x6E] = 0;
+                ((u8 *)obj)[0x6F] = 0;
+                idle = 1;
+            }
+            if (stopped & idle) obj->unk6++;
+        }
         break;
     case 1:
         AREA_RECORD(obj) = &D_8007C54C[D_8009BCC8][D_8009BCCA][D_8009BCEA];
@@ -907,25 +1229,58 @@ void func_8002CFF4(Obj *obj)
                     player->unk6 = 0;
                     player->unk20 = 30;
                     player->unk2E = 0;
-                } else startAreaChange(player);
+                } else {
+                    player->unk4 = 5;
+                    player->unk1 = 0;
+                    player->unk5 = 0x40;
+                    player->unk6 = 0;
+                }
                 break;
             case 4:
-                if (D_8009C0FE != 2) startAreaChange(player);
+                if (D_8009C0FE != 2) {
+                    player->unk4 = 5;
+                    player->unk1 = 0;
+                    player->unk5 = 0x40;
+                    player->unk6 = 0;
+                }
                 break;
             default:
-                startAreaChange(player);
+                player->unk4 = 5;
+                player->unk1 = 0;
+                player->unk5 = 0x40;
+                player->unk6 = 0;
                 break;
             }
             break;
         case 9:
             if (D_8009BCCA == 0) {
-                if (*stage != 1) startAreaChange(player);
-            } else startAreaChange(player);
+                if (*stage != 1) {
+                    player->unk4 = 5;
+                    player->unk1 = 0;
+                    player->unk5 = 0x40;
+                    player->unk6 = 0;
+                }
+            } else {
+                player->unk4 = 5;
+                player->unk1 = 0;
+                player->unk5 = 0x40;
+                player->unk6 = 0;
+            }
             break;
         case 3:
             if (D_8009BCCA == 0 || D_8009BCCA == 4) {
-                if (*stage != 9) startAreaChange(player);
-            } else startAreaChange(player);
+                if (*stage != 9) {
+                    player->unk4 = 5;
+                    player->unk1 = 0;
+                    player->unk5 = 0x40;
+                    player->unk6 = 0;
+                }
+            } else {
+                player->unk4 = 5;
+                player->unk1 = 0;
+                player->unk5 = 0x40;
+                player->unk6 = 0;
+            }
             break;
         case 4:
             if (!player->unkA2) {
