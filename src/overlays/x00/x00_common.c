@@ -665,8 +665,18 @@ void func_800EDDDC(Obj *o, s16 id, s16 arg) {
     *(s16 *)(D_8009B698 + 0x2E) = *(s16 *)(D_8009B698 + 0x2C);
 }
 
-/* NONMATCHING notes: same shape as func_800EDEBC but original keeps D_8009B698 in a3 (we get a2); tried K&R, s32 arg, 4th param. */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EDE44);
+/* Start the requested animation at the given frame when its id changes. */
+void func_800EDE44(void *o, s32 id, s32 frame) {
+    register u8 *h asm("a3") = D_8009B698;
+
+    *(u16 *)(h + 0x2C) = id;
+    if (*(u16 *)(h + 0x2E) != (u16)id) {
+        *(u16 *)(h + 0x2C) = id;
+        func_800EEF64(o);
+        func_80022A24(o, frame);
+        *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+    }
+}
 
 /* Probably: set HUD animation id (0x2C); if it differs from the current one (0x2E), restart the
    animation (inlined func_800EDDDC body, hence the second store). */
@@ -1597,8 +1607,20 @@ void func_800FDC58(Obj *o) {
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FDCEC);
 
 
-/* NONMATCHING notes: only register swap left (n/a in a1/a0 vs a0/a1); if/else form with s32 n, a is 2 words off. */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FE3D4);
+/* Count two flags unless the current area or mode suppresses them. */
+s32 func_800FE3D4(void) {
+    register s32 count asm("a0");
+    s32 first = D_8009C363 != 0;
+
+    count = first;
+    if (D_8009C114 == 0xFF)
+        count = first + 1;
+    if (D_8009BCC8 == 0 && D_8009BCCA < 2)
+        count = 0;
+    if (D_8009BCF8 == 1)
+        count = 0;
+    return count;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FE448);
 
@@ -2445,13 +2467,47 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801104BC);
 
 extern u8 D_8009C980;
 
-/* NONMATCHING notes: original copies o into a1 and a2 and keeps speed in a0 (looks like an inlined helper); not reproduced. */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8011068C);
+/* Set horizontal speed from the direction buttons and the current speed level. */
+void func_8011068C(Obj *o) {
+    register Obj *actor asm("a1") = o;
+    register s16 speed asm("a0") = 0x200;
+    register Obj *idle asm("a2") = actor;
+    volatile u16 *pad;
+
+    if (D_8009C978 == 7) {
+        register s32 base asm("a0") = 0x200;
+        speed = base >> (3 - D_8009C980);
+    }
+    pad = D_8009C9D8;
+    if (*pad & 0x80) {
+        register s16 left asm("v0") = -speed;
+        actor->unk7C = left;
+    } else if (*pad & 0x20)
+        actor->unk7C = speed;
+    else
+        idle->unk7C = 0;
+}
 
 extern u8 D_8009C981;
 
-/* NONMATCHING notes: like func_8011068C, original moves o to a1 and keeps the acceleration in a0; not reproduced. */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8011070C);
+/* Adjust vertical speed with the down button and clamp it to the movement range. */
+void func_8011070C(Obj *o) {
+    register Obj *actor asm("a1") = o;
+    register s16 accel asm("a0") = 0x20;
+
+    if (D_8009C978 == 7) {
+        register s32 base asm("a0") = 0x20;
+        accel = base >> (3 - D_8009C981);
+    }
+    if (D_8009C9D8[0] & 0x40)
+        actor->unk7E += accel;
+    else
+        actor->unk7E -= accel;
+    if (actor->unk7E > 0x300)
+        actor->unk7E = 0x300;
+    if (actor->unk7E < 0xC0)
+        actor->unk7E = 0xC0;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801107AC);
 

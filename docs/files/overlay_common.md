@@ -32,8 +32,8 @@ func_800EDB40 (plus func_800ECF6C, func_80113010 earlier).
 Session 2 (agent O, 2026-11-28) added ~65 more matches (see `git log`).
 Split leftovers still truncated: func_800EB6D8, func_800EB728, func_800EC5B8.
 NONMATCHING (notes in source): func_800EDD9C,
-func_800EDE44, func_800EDCA8, func_800FE3D4, func_8010DC68, func_8011068C,
-func_8011070C, func_800FB4EC.
+func_800EDCA8, func_8010DC68,
+func_800FB4EC.
 
 The overlay resplit converted header jump-table targets to labels where
 there is no independent call, so many former case fragments now appear
@@ -105,6 +105,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EDA30` | Steer one step toward the held direction and add a periodic rotation. |
 | `func_800EDBEC` | Probably: lift y by an amount depending on sub-type (0x3) and whether abs(index 0xB0) <= 5. |
 | `func_800EDD2C` | Probably: move by (0xB6, 0xB2), drift with the wind/scroll vector, then commit position. |
+| `func_800EDE44` | Start the requested animation at the given frame when the animation id changes. |
 | `func_800EDF24` | Probably: pick idle animation; a windy variant in stage 3 when D_8009BCAC != 0. |
 | `func_800EE1A0` | Probably: if 0xAC >= 2, make D_800A547C the current object (D_8009C650) and set its state 2/0. |
 | `func_800EE1F0` | Probably: like func_800EE1A0 (hand control to D_800A547C), then clear more state; sets 0xC7. |
@@ -133,6 +134,7 @@ From the source comments; not yet described in the sections above.
 | `func_800FB464` | Probably: when the counter 0x98 changes, mirror it to the HUD/game state; at <= 0 trigger game over. Proposed name: `common_SyncHealthOrGameOver`. |
 | `func_800FDBEC` | Probably: (re)activate the object in a 10-frame heading state, state 1/2/3/0. |
 | `func_800FDC58` | Probably: apply wind drift, update 0x1 from frame parity unless HUD busy, then apply velocity. |
+| `func_800FE3D4` | Count two flags unless the current area or mode suppresses them. |
 | `func_80100AE0` | Dispatch the substate and skip the final update for two state-five modes. |
 | `func_80100BCC` | Probably: reset state, start animation D_800108A8, invalidate HUD ids, set first-time flag D_8009C617, next sub-state. |
 | `func_80101D58` | Probably: stage-dependent hook (stage 1 / stage 10). |
@@ -161,6 +163,8 @@ From the source comments; not yet described in the sections above.
 | `func_8010D934` | Probably: accelerate 0x7E downward (clamped at -0x800); sub-state 2 when 0xCC == 3. |
 | `func_8010D978` | Probably: init 10-frame state (heading by facing), state 2 / sub-state 3. |
 | `func_8011023C` | Probably: accelerate the 0xB2 speed towards the facing direction (0xBE bit0), with stronger steps when reversing and clamped to +-0x500. Proposed name: `common_AccelerateTowardFacing`. |
+| `func_8011068C` | Set horizontal speed from the direction buttons and the current speed level. |
+| `func_8011070C` | Adjust and clamp vertical speed according to the down button. |
 | `func_80110BD0` | Probably: per-subtype update, then count down lifetime 0x22 (deactivate-ish flag at 0) and refresh it on hit (0x6A). |
 | `func_80110E30` | Probably: stage-dependent hook (stages 0 / 4 / 10). |
 | `func_80111870` | Probably: falling debris: accelerate down (max 0x400) until func_800436CC hits ground, then flag and advance. Proposed name: `common_DebrisFall`. |
