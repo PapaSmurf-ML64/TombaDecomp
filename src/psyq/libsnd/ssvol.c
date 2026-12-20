@@ -1,6 +1,5 @@
 #include "common.h"
 
-void _SsVmGetSeqVol(s16 id, s16 *left, s16 *right);
 
 /* Pack the sequence and track numbers for the voice manager. */
 void _SsSndSetVol(s16 id, s16 track, s16 left, s16 right) {
@@ -18,6 +17,6 @@ void SsSepSetVol(s16 id, s16 track, s16 left, s16 right) {
 }
 
 /* Read the current channel volumes for a track. */
-void SsSeqGetVol(s16 id, s16 track, s16 *left, s16 *right) {
+void SsSeqGetVol(s16 id, s16 track, u16 *left, u16 *right) {
     _SsVmGetSeqVol(id | ((u16)track << 8), left, right);
 }

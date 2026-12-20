@@ -10,6 +10,7 @@ void *memset(void *, int, int);
 s32 sprintf(char *, const char *, ...);
 
 /* Shared retail library calls. */
+void _SsVmGetSeqVol(s16 id, u16 *left, u16 *right);
 void _SsVmSetSeqVol(s16 id, u16 left, u16 right, s32 apply);
 void _SsVmSeqKeyOff(s16 id);
 s32 _SsReadDeltaValue(s16 seq, s16 sep);

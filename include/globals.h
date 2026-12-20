@@ -10,10 +10,30 @@ typedef struct {
 extern PlayerPosition D_8009C61C;
 
 /* Shared retail library state. */
+typedef void (*EventHandler)(s16, s16, u8);
+typedef void (*TrackHandler)(s16, s16);
+extern void (*D_8009B6B0)(s16, s16, u8, u8);
+extern EventHandler D_8009B6B4;
+extern TrackHandler D_8009B6B8;
+extern TrackHandler D_8009B6BC;
+extern EventHandler D_8009B6C0;
+extern EventHandler D_8009B6C4;
+extern EventHandler D_8009B6C8;
+extern EventHandler D_8009B6CC;
+extern EventHandler D_8009B6D0;
+extern EventHandler D_8009B6D4;
+extern EventHandler D_8009B6D8;
+extern EventHandler D_8009B6DC;
+extern EventHandler D_8009B6E0;
+extern EventHandler D_8009B6E4;
+extern EventHandler D_8009B6E8;
+extern TrackHandler D_8009B6EC;
+
 extern void (*D_800A2820[32][16])(s16, s16, u8);
 extern struct SeqTrack *D_800A2798[];
 extern s16 D_800A3022, D_800A3024;
-extern s32 D_800A15C8, D_8009E46C, D_8009C970;
+extern s32 D_800A15C8, D_8009C970;
+extern u32 D_8009E46C;
 extern s32 D_80097C70, D_80097C7C, D_80097CA4;
 extern void (*volatile D_80097C80)(void);
 extern u32 *D_80097CAC;

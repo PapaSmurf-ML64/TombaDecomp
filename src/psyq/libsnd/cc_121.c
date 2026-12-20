@@ -2,7 +2,7 @@
 #include "retail_sound.h"
 
 /* Reset the channel program, volume, pan and registered parameter bytes. */
-void _SsContResetAll(s16 seq, s16 sep, u8 unused) {
+void _SsContResetAll(s16 seq, s16 sep) {
     SeqTrack *track = &D_800A2798[seq][sep];
 
     func_80070864();

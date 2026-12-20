@@ -36,8 +36,8 @@ void _SsSndStop(s16 id, s16 track) {
         s->pan[i] = 64;
         s->volume[i] = 127;
     }
-    s->unk78 = 127;
-    s->unk7A = 127;
+    s->currentLeft = 127;
+    s->currentRight = 127;
 }
 
 /* Stop a single-track sequence. */

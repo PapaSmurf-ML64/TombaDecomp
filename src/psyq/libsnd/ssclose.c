@@ -12,11 +12,11 @@ void _SsClose(s16 id) {
         D_800A2798[id][i].flags = 0;
         D_800A2798[id][i].unk3C = 255;
         D_800A2798[id][i].unk0 = 0;
-        D_800A2798[id][i].unk3E = 0;
-        D_800A2798[id][i].unk40 = 0;
-        D_800A2798[id][i].unk94 = 0;
-        D_800A2798[id][i].unk98 = 0;
-        D_800A2798[id][i].unk42 = 0;
+        D_800A2798[id][i].fadeAmount = 0;
+        D_800A2798[id][i].fadeRemaining = 0;
+        D_800A2798[id][i].fadeDuration = 0;
+        D_800A2798[id][i].fadeTicks = 0;
+        D_800A2798[id][i].fadeStep = 0;
         D_800A2798[id][i].target = 0;
         D_800A2798[id][i].ticks = 0;
         D_800A2798[id][i].unk9C = 0;
