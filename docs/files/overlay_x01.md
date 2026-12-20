@@ -124,7 +124,9 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 | `func_8011FD7C` | Initialize the transition object and update its two scaled child sprites. |
 | `func_80136554` | Initialize two subtypes and choose the sound level from player height. |
 | `func_801368D4` | Initialize sprites and save the parent offset for attached subtypes. |
+| `func_80136A4C` | Drift in a wave, pause and reverse until off camera. |
 | `func_80136CA0` | Align the player with the sprite and hold the control flags for 250 ticks. |
+| `func_80136E34` | Accelerate within the parent bounds and stop at the upper edge. |
 | `func_801376D4` | Dispatch movement and update the stage counter when the interaction completes. |
 | `func_80120708` | Update a linked object and spawn type 1 subtype 5 at the end of the animation. |
 | `func_80120AC8` | Select the falling animation and update vertical speed and rotation. |

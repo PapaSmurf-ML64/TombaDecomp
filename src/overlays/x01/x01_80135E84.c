@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* NONMATCHING notes: player coordinate reads and release flag stores differ in order, 87/436 words differ. */
+/* NONMATCHING notes: GCC masks the wrapped angle again when copying it across the projection calls, 1/436 words differ. */
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80135E84", func_80135E84);
 
 extern void *D_8013D8E8, *D_8013DA78;
@@ -169,8 +169,59 @@ void func_801368D4(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: camera visibility result uses a different register, 3/149 words differ. */
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80135E84", func_80136A4C);
+extern u8 D_8009BCC1; /* D_8009BCA0.unk21 accessed directly. */
+
+/* Drift in a wave, pause, reverse and retire off camera. */
+void func_80136A4C(Obj *obj) {
+    s32 visible;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk20 = 4;
+        if (obj->unk2E) {
+            obj->unk80 = -256;
+        } else {
+            obj->unk80 = 256;
+        }
+        obj->unk7E = 0;
+        obj->unk7C = 0;
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(obj);
+        obj->unk40->w += obj->unk80 << 8;
+        obj->y.w = obj->y.w + ((D_8007D988[obj->unk84] * obj->unk80) >> 4) - 0x8000;
+        obj->unk84 = (obj->unk84 + 2) & 255;
+        func_80043AB0((u8 *)obj, obj->unk40->h.i, obj->y.h.i, (s16)obj->unk2E);
+        func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 8);
+        if (!obj->unk84 && --obj->unk20 == -1) {
+            obj->unk20 = 8;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk6 = 0;
+            obj->unk80 = -obj->unk80;
+            obj->unk2E = 1 - obj->unk2E;
+        }
+        break;
+    }
+    if (!obj->unk1) {
+        if ((u16)(obj->y.h.i - D_1F80016E + 176) > 352) {
+            visible = 0;
+        } else {
+            visible = (u16)(obj->unk40->h.i - D_1F80016A + 300) <= 600;
+        }
+        if (!visible) {
+            obj->unk0 = 2;
+            obj->unk4 = 3;
+            /* Reuse the counter address across the read and write. */
+            *(volatile u8 *)&D_8009BCC1 = *(volatile u8 *)&D_8009BCC1 - 1;
+        }
+    }
+}
 
 extern void *D_8013DA54;
 extern u8 D_8009C41C;
@@ -212,16 +263,80 @@ void func_80136CA0(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: horizontal bounds check allocates different registers, 6/164 words differ. */
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80135E84", func_80136E34);
+/* Accelerate between the parent bounds until reaching its upper edge. */
+void func_80136E34(Obj *obj) {
+    Obj *parent = obj->unk90;
+    s16 edge;
+    Fix32 *x;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk2E = D_800A53C6 & 1;
+        edge = parent->unk40->h.i - parent->unk6C;
+        if (obj->unk40->h.i < edge) {
+            obj->unk40->h.i = edge;
+            obj->unk2E = 0;
+        }
+        edge = parent->unk40->h.i + parent->unk6C;
+        if (obj->unk40->h.i > edge) {
+            obj->unk40->h.i = edge;
+            obj->unk2E = 1;
+        }
+        obj->unk80 = func_80022570() & 15;
+        if (obj->unk2E & 1) {
+            obj->unk80 = -obj->unk80;
+        }
+        obj->unk7C = 0;
+        obj->unk7E = 0;
+        func_80029944(16, 1);
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(obj);
+        edge = obj->unk40->h.i - (parent->unk40->h.i - parent->unk6C);
+        if ((u16)edge > parent->unk6E) {
+            obj->unk80 = -obj->unk80;
+        }
+        obj->unk40->w += obj->unk7C << 8;
+        obj->y.w += obj->unk7E << 8;
+        obj->unk7C += obj->unk80;
+        obj->unk7E -= 16;
+        edge = parent->unk40->h.i - parent->unk6C;
+        if (obj->unk40->h.i < edge) {
+            obj->unk40->h.i = edge;
+        } else {
+            edge = parent->unk40->h.i + parent->unk6C;
+            if (obj->unk40->h.i > edge) {
+                obj->unk40->h.i = edge;
+            }
+        }
+        obj->unk84 = (obj->unk84 + 2) & 255;
+        edge = parent->y.h.i - parent->unk70;
+        if (obj->y.h.i < edge) {
+            /* Keep both writes to the control flag ahead of the offset updates. */
+            do {
+                D_8009C618 = 0;
+                *(volatile u8 *)&D_8009BCAA = 0;
+                D_8009BCA7 = 0;
+                *(volatile u8 *)&D_8009BCAA = 0;
+            } while (0);
+            do {
+                x = obj->unk40;
+                obj->y.h.i = edge;
+            } while (0);
+            obj->unk30 = x->w - parent->unk40->w;
+            obj->unk34 = obj->y.w - parent->y.w;
+            obj->unk5 = 4;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
 
 /* NONMATCHING notes: amplitude table pointer addition operands reversed, 1/388 words differ. */
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80135E84", func_801370C4);
 
-extern u8 D_8009BCC1; /* D_8009BCA0.unk21 accessed directly. */
 extern u8 D_8009C272, D_8009C330;
-void func_80136A4C(Obj *);
-void func_80136E34(Obj *);
 void func_801370C4(Obj *);
 
 /* Dispatch sprite movement and count completed interactions by stage. */
