@@ -4121,7 +4121,122 @@ void func_801068E0(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80106928);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80106F50);
+/* Update facing and animation while descending, then handle contact or release. */
+void func_80106F50(Obj *o) {
+    volatile u16 *pad;
+
+    switch (o->unk6) {
+    case 0:
+        D_8009B698[11] = o->unk2E;
+        o->unk2E &= 1;
+        /* Preserve the facing test and speed correction before the reset. */
+        if (o->unk2E & 1) {
+            if (o->unkB2 > 0)
+                o->unkB2 = -o->unkB2;
+        } else if (o->unkB2 < 0) {
+            o->unkB2 = -o->unkB2;
+        }
+        o->unkAC = 0;
+        o->unk9C = 0;
+        o->unk6B = 0;
+        o->unkC7 = 1;
+        o->unk9D = 0;
+        o->unkC6 = 0;
+        o->unkE3 = 0;
+        o->unk8C = 0;
+        o->unk7C = 0;
+        o->unk7E = 0;
+        o->unkB2 = 0;
+        D_8009B698[0] = 0;
+        o->unkA4 = 1;
+        func_800EDD9C(o);
+        o->unk6++;
+        /* fall through */
+    case 1:
+        pad = D_8009C9D8;
+        if (*pad & 160) {
+            if (*pad & 128)
+                o->unk2E = 1;
+            if (*pad & 32)
+                o->unk2E = 0;
+        }
+        if (o->unkBE & 1) {
+            if (!(o->unk2E & 1)) {
+                func_800EDDDC(o, 8, 2);
+                o->unk8C = 224;
+            } else {
+                func_800EDDDC(o, 17, 0);
+                o->unk8C = 0;
+            }
+        } else if (o->unk2E & 1) {
+            func_800EDDDC(o, 8, 2);
+            o->unk8C = 32;
+        } else {
+            func_800EDDDC(o, 17, 0);
+            o->unk8C = 0;
+        }
+        o->y.w += 0x80000;
+        func_8011023C(o);
+        func_800EDD2C(o);
+        if (o->unkBE & 2) {
+            o->unk5 = 19;
+            o->unk6 = 0;
+            o->unk7 = 0;
+        }
+        if (!o->unkBE) {
+            if (*(u16 *)(D_8009B698 + 44) == 8 && o->unkAC < 2) {
+                D_8009E454 = (Obj *)func_80059B58(o, 1);
+                if (D_8009E454) {
+                    D_8009B698[8] = 0;
+                    *(u16 *)(D_8009B698 + 32) = 0;
+                    o->unkAC = 0;
+                    o->unk9C = 0;
+                    o->unkB2 = 0;
+                    func_800EEFEC(o, (s32)D_8009E454 == 1);
+                }
+            }
+            if (o->unk2E != (o->unkBE & 1))
+                o->unkB2 = 0;
+            o->unkA4 = 0;
+            o->unkB6 = 0;
+            func_800EDEBC(o, 4);
+            if (!D_8009B698[0]) {
+                o->unk7C = 0;
+                o->unk7E = 0;
+                o->unkAC = 1;
+                o->y.h.i -= 4;
+                func_800ED788(o);
+                pad = D_8009C9D8;
+                if (*pad & 128)
+                    o->unk2E = 1;
+                if (*pad & 32)
+                    o->unk2E = 0;
+                o->unk24 = D_80010C48;
+                func_80022A24(o, 3);
+                o->unk5 = 2;
+                o->unk6 = 3;
+                o->unk7 = 0;
+                break;
+            } else {
+                o->unk7C = 0;
+                o->unk7E = 0;
+                func_800ED788(o);
+                pad = D_8009C9D8;
+                if (*pad & 128)
+                    o->unk2E = 1;
+                if (*pad & 32)
+                    o->unk2E = 0;
+                o->unk5 = 4;
+                o->unk6 = 3;
+                o->unk7 = 0;
+            }
+        }
+        o->unk7C = 0;
+        o->unk7E = 0;
+        func_800EF40C(o);
+        break;
+    }
+}
 
 /* NONMATCHING: 5/103 words differ. GCC sets the animation argument before storing the activity flags. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010731C);
