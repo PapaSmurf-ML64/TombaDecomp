@@ -275,7 +275,10 @@ void func_80116120(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: three camera-ranged part loops; best C (separate first/last locals per range, plain loops for the fixed and last ranges, an inline range helper for the other two) is 35/390 words off: in the middle two ranges the original keeps the start and loop index in separate registers and the no-offset camera branch swaps dividend and constant registers. */
+/* NONMATCHING notes: 21/390 words differ in the two middle camera ranges. An
+   inline range helper and separate signed halfword bounds match the other
+   loops. Binding the unadjusted camera dividend to v1 and quotient to v0
+   fixes the division but leaves index allocation and clamp scheduling. */
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09", func_8011619C);
 
 void RotMatrix(void *, void *);
