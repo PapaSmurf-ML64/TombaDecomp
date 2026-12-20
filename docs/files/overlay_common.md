@@ -169,6 +169,7 @@ From the source comments; not yet described in the sections above.
 | `func_800F7EDC` | Position the actor around the held object and advance the angle. |
 | `func_800F88A8` | Position the actor around its origin and set rotation from the low byte of the angle. |
 | `func_800F89E4` | Choose a landing animation or move down nine pixels and forward two. |
+| `func_800FA14C` | Reset movement on input or contact and test clearance at three heights. |
 | `func_800FA420` | Adjust a fixed-point setting with held input and clamp the result to 40 through 120. |
 | `func_800FA6D0` | Probably: set HUD animation 0x31; animation frame from 0x84 when 0xB4 > 0x28, else 15. |
 | `func_800FB114` | Choose launch speeds from facing and directional input after the angle lookup. |
@@ -246,6 +247,7 @@ From the source comments; not yet described in the sections above.
 | `func_80110E30` | Probably: stage-dependent hook (stages 0 / 4 / 10). |
 | `func_80110E90` | Spawn a single object or a list, using random and flag-based choices for special entries. |
 | `func_80111118` | Move along the slope on contact, fall otherwise and turn toward the slope. |
+| `func_801112A8` | Follow the parent until the camera position or parent angle triggers release. |
 | `func_80111870` | Probably: falling debris: accelerate down (max 0x400) until func_800436CC hits ground, then flag and advance. Proposed name: `common_DebrisFall`. |
 | `func_80111BB4` | Clear state, y velocity and 0x84-0x8C. Proposed name: `common_ClearStateAndVelY`. |
 | `func_80111BCC` | Set state 2, clear y velocity and 0x84-0x8C. |

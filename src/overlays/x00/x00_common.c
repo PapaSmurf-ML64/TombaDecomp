@@ -1700,7 +1700,91 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F96BC);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F9C7C);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FA14C);
+/* Reset movement on input or contact and test overhead clearance at three heights. */
+void func_800FA14C(Obj *o) {
+    u8 *h;
+    s16 hits;
+    s32 up;
+
+    if (D_1F8001FC & (D_1F8003C6 | D_1F8003C8)) {
+        D_8009BC9C = 0;
+        o->unkC7 = 1;
+        o->unkA4 = 0;
+        o->unkAC = 0;
+        o->unk69 = 0;
+        o->unk9C = 0;
+        o->unk9D = 0;
+        o->padC8[0] = 0;
+        o->unkA7 = 0;
+        o->unk80 = 0;
+        o->unk82 = 0;
+        o->unk7C = 0;
+        o->unk7E = 0;
+        o->unk84 = 0;
+        o->unk88 = 0;
+        D_8009B698[8] = 0;
+        h = D_8009B698;
+        *(u16 *)(h + 32) = 0;
+        *(u16 *)(h + 34) = 0;
+        up = 0;
+        if ((s16)o->unkB4 <= 40)
+            up = (D_8009C9D8[0] & 16) != 0;
+        if ((s16)up) {
+            o->unk40->h.i = o->unk30;
+            o->y.h.i = o->unk34 + 20;
+            hits = 0;
+            if (func_80044620((u8 *)o, o->unk40->h.i, o->y.h.i - 64))
+                hits++;
+            if (func_80044620((u8 *)o, o->unk40->h.i, o->y.h.i - 80))
+                hits++;
+            if (func_80044620((u8 *)o, o->unk40->h.i, o->y.h.i - 96))
+                hits++;
+            if (!hits) {
+                o->unkF = -20;
+                o->unkAA = 1;
+                o->unk5 = 73;
+            } else {
+                o->unk5 = 2;
+            }
+        } else {
+            o->unk5 = 55;
+        }
+        o->unk6 = 0;
+    } else if (o->unk69 == 1) {
+        /* Preserve the table index separately from the activity flag. */
+        register s32 index asm("v1");
+        h = D_8009B698;
+        *(u16 *)(h + 32) = 0;
+        *(u16 *)(h + 34) = 0;
+        h[8] = 0;
+        D_8009BC9C = 0;
+        func_800200EC(28, 127);
+        index = o->unkB0;
+        o->unkC7 = 1;
+        o->unk9C = 0;
+        o->unkAC = 0;
+        o->unk9D = 0;
+        o->padC8[0] = 0;
+        o->unk8C = D_80114638[index];
+        o->unk5 = 0;
+        o->unk6 = 0;
+    } else if (func_800431CC(o, 0, 0)) {
+        h = D_8009B698;
+        *(u16 *)(h + 32) = 0;
+        *(u16 *)(h + 34) = 0;
+        h[8] = 0;
+        D_8009BC9C = 0;
+        func_800200EC(28, 127);
+        o->unkC7 = 1;
+        o->unk9C = 0;
+        o->unkAC = 0;
+        o->unk9D = 0;
+        o->padC8[0] = 0;
+        o->unk8C = D_80114638[o->unkB0];
+        o->unk5 = 1;
+        o->unk6 = 0;
+    }
+}
 
 /* Set 0x84 from 0x7A, mirrored (0x100 - x) when facing bit is set. */
 void func_800FA3F4(Obj *o) {
@@ -4859,7 +4943,73 @@ void func_80111118(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801112A8);
+/* Follow the parent until the camera or parent angle triggers release, then fall. */
+void func_801112A8(Obj *o) {
+    Obj *parent = o->unk90;
+    s16 speed;
+    u32 turn;
+    /* Keep the current angle and offset separate through the turn test. */
+    register s32 angle asm("a0");
+    register s32 delta asm("v1");
+    register s32 value asm("v0");
+
+    o->unk40->h.i += parent->unk40->h.i - o->unkB4;
+    o->y.h.i += parent->y.h.i - o->unkB6;
+    o->unkB4 = parent->unk40->h.i;
+    o->unkB6 = parent->y.h.i;
+    if (func_80022E44(o)) {
+        switch (o->unk5) {
+        case 0:
+            if (o->unk1)
+                o->unk5++;
+            break;
+        case 1:
+            o->unk40->h.i = parent->unk40->h.i + 24;
+            /* Store the height before reloading X for the camera test. */
+            do {
+                o->y.h.i = parent->y.h.i - 16;
+            } while (0);
+            if (o->unk40->h.i < D_1F80016A)
+                o->unk5++;
+            break;
+        case 2:
+            o->unk40->h.i = parent->unk40->h.i + 24;
+            o->y.h.i = parent->y.h.i - 16;
+            if (o->unk40->h.i + 24 > D_1F80016A && parent->unk8C > 336)
+                break;
+            o->unk7E = 256;
+            o->unk69 = 0;
+            o->unk7C = 128;
+            o->unk5++;
+            o->unk78 = ((o->unk38 + 2048) & 4095) >> 4;
+            if (o->unk78 > 128)
+                o->unk78 = 128;
+            angle = o->unk8C;
+            delta = (u16)o->unk78;
+            value = angle - 128;
+            turn = (value - delta) & 255;
+            if (turn) {
+                /* Store the turn before reloading the low byte. */
+                value = turn < 128 ? angle - 1 : angle + 1;
+                *(volatile s32 *)&o->unk8C = value;
+                o->unk8C = (u8)o->unk8C;
+            }
+            speed = -o->unk7C;
+            o->unk82 = (speed * D_8007D788[o->unk78]) >> 12;
+            o->unk80 = (speed * D_8007DB88[o->unk78]) >> 12;
+            /* fall through */
+        case 3:
+            func_80111118(o);
+            if (o->y.h.i >= -174) {
+                o->unk20 = 10;
+                o->unk0 = 2;
+                o->unk4 = 2;
+                o->unk5 = 7;
+            }
+            break;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80111554);
 
