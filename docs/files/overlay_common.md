@@ -174,6 +174,7 @@ From the source comments; not yet described in the sections above.
 | `func_800F7EDC` | Position the actor around the held object and advance the angle. |
 | `func_800F88A8` | Position the actor around its origin and set rotation from the low byte of the angle. |
 | `func_800F89E4` | Choose a landing animation or move down nine pixels and forward two. |
+| `func_800F937C` | Reset movement, then switch animation or drop forward on input outside stage 0 area 3. |
 | `func_800FA14C` | Reset movement on input or contact and test clearance at three heights. |
 | `func_800FA420` | Adjust a fixed-point setting with held input and clamp the result to 40 through 120. |
 | `func_800FA6D0` | Probably: set HUD animation 0x31; animation frame from 0x84 when 0xB4 > 0x28, else 15. |

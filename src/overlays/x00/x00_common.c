@@ -1959,7 +1959,102 @@ void func_800F89E4(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F8C08);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F937C);
+/* Reset motion and switch animations or drop forward in response to input. */
+void func_800F937C(Obj *o) {
+    u8 *h;
+    u8 *state;
+    u8 *next;
+
+    switch (o->unk6) {
+    case 0:
+        o->unkB6 = 0;
+        state = D_8009B698;
+        state[8] = 0;
+        /* Reload the pointer after the byte store, before clearing both halfwords. */
+        next = D_8009B698;
+        *(u16 *)(state + 14) = 0;
+        *(u16 *)(state + 2) = 0;
+        next[9] = 0;
+        *(u16 *)(D_8009B698 + 12) = 0;
+        *(u16 *)(D_8009B698 + 40) = 0xFFFF;
+        *(u16 *)(D_8009B698 + 42) = 0xFFFF;
+        o->unk80 = 0;
+        o->unk82 = 0;
+        o->unkB0 = 0;
+        o->unk84 = 0;
+        o->unk88 = 0;
+        o->unk8C = 0;
+        /* Preserve the original X read and write with a zero offset. */
+        o->unk40->h.i += 0;
+        o->y.h.i += 4;
+        if (o->unkAC >= 2) {
+            D_8009C650 = D_800A547C;
+            D_8009C650->unk4 = 2;
+            D_8009C650->unk5 = 2;
+            D_8009C650->unk6 = 0;
+        }
+        o->unkAC = 0;
+        D_8009BC9C = 0;
+        o->unkC7 = 1;
+        o->unk9D = 0;
+        o->unkC6 = 0;
+        o->unkE3 = 0;
+        D_8009B698[0] = 0;
+        h = D_8009B698;
+        *(u16 *)(h + 0x2C) = 7;
+        if (*(u16 *)(h + 0x2E) != 7) {
+            *(u16 *)(h + 0x2C) = 7;
+            func_800EEF64(o);
+            func_80022A24(o, 0);
+            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+        }
+        func_800200EC(4, 127);
+        o->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(o);
+        if (*(s32 *)&D_8009BCC8 == 0x30000)
+            break;
+        if (D_1F8001FC & D_1F8003C6) {
+            D_8009B698[9] = 0;
+            h = D_8009B698;
+            *(u16 *)(h + 0x2C) = 9;
+            if (*(u16 *)(h + 0x2E) != 9) {
+                *(u16 *)(h + 0x2C) = 9;
+                func_800EEF64(o);
+                func_80022A24(o, 0);
+                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            }
+            o->unk4 = 1;
+            o->unk5 = 11;
+            o->unk6 = 0;
+        }
+        if (D_1F8001FC & 16) {
+            D_8009B698[9] = 0;
+            h = D_8009B698;
+            *(u16 *)(h + 0x2C) = 9;
+            if (*(u16 *)(h + 0x2E) != 9) {
+                *(u16 *)(h + 0x2C) = 9;
+                func_800EEF64(o);
+                func_80022A24(o, 0);
+                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            }
+            o->unk4 = 1;
+            o->unk5 = 11;
+            o->unk6 = 0;
+        }
+        if (D_1F8001FC & 64) {
+            D_8009B698[9] = 0;
+            o->y.h.i += 9;
+            o->unk40->h.i += (o->unk2E & 1) ? -4 : 4;
+            func_800450FC((u8 *)o, o->unk40->h.i, o->y.h.i);
+            o->unk5 = 13;
+            o->unk6 = 0;
+        }
+        break;
+    }
+    func_800EE50C(o);
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F96BC);
 
