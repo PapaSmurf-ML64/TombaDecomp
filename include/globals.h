@@ -395,6 +395,7 @@ extern u8 D_800A53A7; /* player draw priority */
 extern s16 D_800A5412;
 typedef struct { s8 frame, layer, angle, distance; } PlayerFrameOffset;
 extern PlayerFrameOffset D_80011F38[];
+extern void *D_80138D70; /* x03 */
 extern u8 D_800A5399;
 extern u8 D_800A539C, D_800A539D, D_800A539E; /* player offsets 4 through 6 */
 extern u8 D_800A5444, D_800A5458;

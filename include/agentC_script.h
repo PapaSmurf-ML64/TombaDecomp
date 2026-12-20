@@ -49,6 +49,7 @@ typedef struct {
     u16 labels[64];
 } ScriptHeader;
 
+extern ScriptHeader *D_1F8002B8;
 extern ScriptCtx *D_8009E458;
 extern ScriptCtx D_8009EBA8;
 extern s32 D_8009CA04; /* Set to 1 or 2 when a stage-entry event starts. */
