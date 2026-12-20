@@ -210,6 +210,8 @@ void func_8002467C(u16 *);
 void func_80115AA8(u8 *);
 void func_80115910(u8 *);
 void func_801162C4(u8 *);
+s32 func_801163EC(Obj *obj, s32 variant);
+s32 func_80116778(Obj *obj);
 void func_80023E44(s16);
 s32 func_800ECED8(s32);
 void func_800ED0B8(void);

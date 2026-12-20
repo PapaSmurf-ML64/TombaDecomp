@@ -672,7 +672,6 @@ void func_801234A0(Obj *obj) {
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_80121DF0", func_80123760);
 
 s16 func_80044620(u8 *, s16, s16);
-void func_801163EC(Obj *, s32);
 extern void *D_80129398;
 
 /* Accelerate along the starting angle and emit effects at random intervals. */

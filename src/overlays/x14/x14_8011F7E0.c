@@ -1,7 +1,6 @@
 #include "agentM5_x14.h"
 
 extern u8 D_8009BCA6;
-void func_80116778(Obj *obj);
 
 /* Spawn type 0x4F and reset the animation state when the timer expires. */
 void func_8011F7E0(Obj *obj) {
