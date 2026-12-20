@@ -93,6 +93,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EAEA8` | Copy the parent position to the child and signal the child when the link ends. |
 | `func_800EB6D8` | Update the subtype and follow the player’s draw order for subtype nine. |
 | `func_800ED5BC` | Probably: stage-dependent hook (stage 0 / stage 9). Proposed name: `common_StageHook`. |
+| `func_800ED604` | Set the bounds by variant, update animation and release the actor. |
 | `func_800ED734` | Probably: reset HUD block counters/markers and the object's motion state. Proposed name: `common_ResetHudAndMotion`. |
 | `func_800ED7B4` | Approach the indexed angle in steps of four, two or one and keep the low byte. |
 | `func_800ED840` | Probably: set 0x8C from one of two per-index byte tables, chosen by flag. |
@@ -137,6 +138,7 @@ From the source comments; not yet described in the sections above.
 | `func_800FE3D4` | Count two flags unless the current area or mode suppresses them. |
 | `func_80100AE0` | Dispatch the substate and skip the final update for two state-five modes. |
 | `func_80100BCC` | Probably: reset state, start animation D_800108A8, invalidate HUD ids, set first-time flag D_8009C617, next sub-state. |
+| `func_80101470` | Dispatch movement, clear temporary flags and check for contact. |
 | `func_80101D58` | Probably: stage-dependent hook (stage 1 / stage 10). |
 | `func_80101DAC` | Probably: set animation 0xD, spawn effect 2 at the object; current object (if type 2) to sub-state 2. |
 | `func_80102204` | Probably: put the current object D_8009C650 on top of this one (copy facing and x, y + 0xBA). |
@@ -181,5 +183,6 @@ From the source comments; not yet described in the sections above.
 | `func_80112AA4` | Probably: select animation 0x74 from the per-type table and start it with 0x76. |
 | `func_80112AEC` | Thin wrapper around func_80022A50 (animation step). Proposed name: `common_AnimTick`. |
 | `func_80112B0C` | Probably: stop, then sink 4 px/frame snapping to ground for 0x20 frames, then reset state. |
+| `func_80112BD8` | Move for a fixed time and limit horizontal travel in stage two. |
 | `func_80113BE0` | Probably: area-dependent dispatch (D_8009BCA0.unk28 == 1). |
 | `func_80113D58` | Probably: area-dependent dispatch (D_8009BCA0.unk28 == 3). |

@@ -465,7 +465,45 @@ void func_800ED5BC(void) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ED604);
+/* Initialize the variant's bounds, update the animation and release the actor. */
+void func_800ED604(Obj *o) {
+    switch (o->unk4) {
+    case 0:
+        o->unk4++;
+        if (o->unkC == 0) {
+            o->unk6C = 4;
+            o->unk6E = 8;
+            o->unk70 = 170;
+            o->unk72 = 340;
+            o->unk3 = 1;
+        } else if (o->unkC == 1) {
+            o->unk6C = 6;
+            o->unk6E = 8;
+            o->unk70 = 170;
+            o->unk72 = 340;
+        } else if (o->unkC == 2) {
+            o->unk6C = 6;
+            o->unk6E = 8;
+            o->unk70 = 40;
+            o->unk72 = 180;
+        } else if (o->unkC == 3) {
+            o->unk6C = 6;
+            o->unk6E = 8;
+            o->unk70 = 100;
+            o->unk72 = 200;
+        }
+        *(s32 *)((u8 *)o + 0xA0) = 0;
+        break;
+    case 1:
+        func_80022D3C(o, 0x40);
+        break;
+    case 2:
+        break;
+    case 3:
+        func_800187D4(o);
+        break;
+    }
+}
 
 /* Probably: reset HUD block counters/markers and the object's motion state. */
 void func_800ED734(Obj *o) {
@@ -1782,7 +1820,49 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80100C98);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801010D4);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80101470);
+void func_800F7490(Obj *);
+void func_800F937C(Obj *);
+void func_80108C70(Obj *);
+void func_8010A3A0(Obj *);
+void func_8010A794(Obj *);
+
+/* Dispatch movement, clear the temporary flags and probe for contact. */
+void func_80101470(Obj *o) {
+    switch (o->unk5) {
+    case 0:
+        func_800F937C(o);
+        break;
+    case 3:
+        o->unk2E &= 1;
+        func_80108C70(o);
+        break;
+    case 4:
+        o->unk2E &= 1;
+        func_8010A794(o);
+        break;
+    case 5:
+        o->unk2E &= 1;
+        func_8010A3A0(o);
+        o->unk8C = 0;
+        break;
+    case 6:
+        func_800F7490(o);
+        break;
+    case 7:
+        o->unk8C = 0;
+        func_8010A3A0(o);
+        if (o->unk69) {
+            o->unk4 = 1;
+            o->unk5 = 0;
+            o->unk6 = 0;
+        }
+        break;
+    }
+    o->padA8[0] = 0;
+    o->unkA6 = 0;
+    if (!o->unk9E)
+        func_80042C20(o);
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80101574);
 
@@ -2954,7 +3034,34 @@ void func_80112B0C(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80112BD8);
+/* Move for a fixed time, restricting horizontal travel in stage two. */
+void func_80112BD8(Obj *o) {
+    switch (o->unk6) {
+    case 0:
+        o->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(o);
+        o->unk40->w += o->unk7C * 256;
+        /* Complete the Y update before loading the stage number. */
+        do {
+            o->y.w += 4 << 16;
+        } while (0);
+        if (D_8009BCC8 == 2) {
+            if (o->unk40->h.i < 43)
+                o->unk40->h.i = 43;
+            if (o->unk40->h.i > 304)
+                o->unk40->h.i = 304;
+        }
+        func_800436CC((u8 *)o, o->unk40->h.i, o->y.h.i + o->unk72 - o->unk70);
+        if (--o->unk20 == 0) {
+            o->unk6A = 0;
+            o->unk5 = 0;
+            o->unk6 = 0;
+        }
+        break;
+    }
+}
 
 /* Position triple viewed as halfword pairs (2-byte aligned -> lwl/lwr copies). */
 typedef struct OvlPos16 {
