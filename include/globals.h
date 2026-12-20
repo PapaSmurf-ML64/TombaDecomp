@@ -30,6 +30,7 @@ extern u16 *D_80012260[], D_80012650;
 extern u8 D_800123F8[];
 extern s32 D_800122B0[];
 extern u8 D_8009C174, D_8009C15B, D_8009C172, D_8009C175;
+extern s32 D_1F8002B4;
 extern u32 D_1F8002E8;
 extern s32 D_1F8002EC[];
 extern u32 D_1F8002F8[];
