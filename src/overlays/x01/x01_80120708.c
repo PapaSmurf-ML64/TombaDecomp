@@ -166,18 +166,6 @@ void func_80120AC8(Obj *obj) {
     }
 }
 
-/* Keep the position store before the held-button test. */
-static inline void x01Launch(Obj *obj) {
-    obj->unk9C = 1;
-    obj->unk4 = 1;
-    *(volatile s16 *)&obj->y.h.i = obj->y.h.i - 8;
-    if ((D_8009BCEC & 0x40) && (D_8009C9D8[0] & D_1F8003C4)) {
-        obj->unkA7 = 1;
-    }
-    obj->unk5 = 2;
-    obj->unk6 = 0;
-}
-
 /* Reset the current action when inactive and launch on a button press. */
 void func_80120D48(Obj *obj) {
     if (!D_8009B698[0] && !obj->unkC6) {
@@ -196,7 +184,15 @@ void func_80120D48(Obj *obj) {
         func_8001FFE8(62);
         func_800EA16C(obj->unk40->h.i, obj->y.h.i, obj->unk44->h.i, 0);
         func_800EA16C(obj->unk40->h.i, obj->y.h.i, obj->unk44->h.i, 0);
-        x01Launch(obj);
+        obj->unk9C = 1;
+        obj->unk4 = 1;
+        /* Keep the position store before the held-button test. */
+        *(volatile s16 *)&obj->y.h.i = obj->y.h.i - 8;
+        if ((D_8009BCEC & 0x40) && (D_8009C9D8[0] & D_1F8003C4)) {
+            obj->unkA7 = 1;
+        }
+        obj->unk5 = 2;
+        obj->unk6 = 0;
     }
 }
 
@@ -252,7 +248,15 @@ void func_80120E90(Obj *obj) {
             D_8009C618 = 0;
             func_8001FFE8(62);
             func_800EA16C(obj->unk40->h.i, obj->y.h.i, obj->unk44->h.i, 0);
-            x01Launch(obj);
+            obj->unk9C = 1;
+            obj->unk4 = 1;
+            /* Keep the position store before the held-button test. */
+            *(volatile s16 *)&obj->y.h.i = obj->y.h.i - 8;
+            if ((D_8009BCEC & 0x40) && (D_8009C9D8[0] & D_1F8003C4)) {
+                obj->unkA7 = 1;
+            }
+            obj->unk5 = 2;
+            obj->unk6 = 0;
         }
         break;
     }

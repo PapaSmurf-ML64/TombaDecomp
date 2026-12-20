@@ -2,16 +2,15 @@
 
 extern void *D_8013EE08[];
 
-/* Turn, accelerate and rise during one of the two event animations.
-   Passing an offset keeps the initial animation load inside case 0. */
-static inline void run_event_animation(Obj *obj, s32 offset) {
+/* Start the first event variant with animation 16. */
+void func_801381B4(Obj *obj) {
     switch (obj->unk6) {
     case 0:
         obj->unkF = -6;
-        *(s16 *)&obj->unkAC = offset + 13;
+        *(s16 *)&obj->unkAC = 16;
         obj->unk6++;
         obj->unk2E = 1 - obj->unk2E;
-        obj->unk24 = D_8013EE08[offset + 13];
+        obj->unk24 = D_8013EE08[16];
         func_800229FC(obj);
         break;
     case 1:
@@ -94,14 +93,95 @@ static inline void run_event_animation(Obj *obj, s32 offset) {
     }
 }
 
-/* Start the first event variant with animation 16. */
-void func_801381B4(Obj *obj) {
-    run_event_animation(obj, 3);
-}
-
 /* Start the second event variant with animation 13. */
 void func_801384AC(Obj *obj) {
-    run_event_animation(obj, 0);
+    switch (obj->unk6) {
+    case 0:
+        obj->unkF = -6;
+        *(s16 *)&obj->unkAC = 13;
+        obj->unk6++;
+        obj->unk2E = 1 - obj->unk2E;
+        obj->unk24 = D_8013EE08[13];
+        func_800229FC(obj);
+        break;
+    case 1:
+        if (func_80022A50(obj)) {
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        obj->unkF = -6;
+        *(s16 *)&obj->unkAC = 8;
+        obj->unk6++;
+        obj->unk2E = 1 - obj->unk2E;
+        obj->unk24 = D_8013EE08[8];
+        func_800229FC(obj);
+        break;
+    case 3:
+        if (func_80022A50(obj)) {
+            obj->unk6++;
+        }
+        if (!obj->unk2E) {
+            obj->unk40->w += 0x4000;
+        } else {
+            obj->unk40->w -= 0x4000;
+        }
+        break;
+    case 4:
+        *(s16 *)&obj->unkAC = 14;
+        obj->unk6++;
+        obj->unk24 = D_8013EE08[14];
+        func_800229FC(obj);
+        break;
+    case 5:
+        if (func_80022A50(obj)) {
+            obj->unk6++;
+        }
+        if (!obj->unk2E) {
+            obj->unk40->w += 0x8000;
+        } else {
+            obj->unk40->w -= 0x8000;
+        }
+        break;
+    case 6:
+        *(s16 *)&obj->unkAC = 9;
+        obj->unk6++;
+        obj->unk24 = D_8013EE08[9];
+        func_800229FC(obj);
+        break;
+    case 7:
+        if (func_80022A50(obj)) {
+            obj->unk6++;
+        } else if (!obj->unk2E) {
+            obj->unk40->w += 0x10000;
+        } else {
+            obj->unk40->w -= 0x10000;
+        }
+        break;
+    case 8:
+        *(s16 *)&obj->unkAC = 12;
+        obj->unk6++;
+        obj->unk24 = D_8013EE08[12];
+        func_800229FC(obj);
+        break;
+    case 9:
+        func_80022A50(obj);
+        if (!obj->unk1) {
+            obj->unk6++;
+        } else {
+            if (!obj->unk2E) {
+                obj->unk40->w += 0x10000;
+            } else {
+                obj->unk40->w -= 0x10000;
+            }
+            obj->y.w -= 0x28000;
+        }
+        break;
+    case 10:
+        obj->unk6 = 0;
+        obj->unk5++;
+        break;
+    }
 }
 
 /* Alternate animation frames, time the event and dispatch its two variants. */

@@ -183,7 +183,7 @@ void func_80116F24(Obj *obj) {
 }
 
 /* Reset vertical speed or apply upward acceleration up to the speed limit. */
-inline void func_8011702C(Obj *obj) {
+void func_8011702C(Obj *obj) {
     switch (obj->unk5) {
     case 0:
         obj->unk7E = 0;
@@ -202,7 +202,7 @@ inline void func_8011702C(Obj *obj) {
 }
 
 /* Position the object relative to its parent. */
-inline void func_801170C0(Obj *obj) {
+void func_801170C0(Obj *obj) {
     Obj *parent = obj->unk90;
 
     obj->unk40->h.i = parent->unk40->h.i - 30;
@@ -211,7 +211,7 @@ inline void func_801170C0(Obj *obj) {
 }
 
 /* Set the object's two pairs of bounds. */
-inline void func_8011710C(Obj *obj) {
+void func_8011710C(Obj *obj) {
     obj->unk6C = 0x33;
     obj->unk6E = 0x66;
     obj->unk70 = 0x1A;
@@ -222,17 +222,40 @@ inline void func_8011710C(Obj *obj) {
 void func_80117130(Obj *obj) {
     switch (obj->unk4) {
     case 0:
-        func_8011710C(obj);
+        obj->unk6C = 0x33;
+        obj->unk6E = 0x66;
+        obj->unk70 = 0x1A;
+        obj->unk72 = 0x34;
         obj->unk4++;
         break;
     case 1:
         func_80022C08(obj, 0x60);
         switch (obj->unk3) {
         case 0:
-            func_8011702C(obj);
+            switch (obj->unk5) {
+            case 0:
+                obj->unk7E = 0;
+                obj->unk5++;
+                break;
+            case 1:
+                break;
+            case 2:
+                obj->y.w += obj->unk7E * 256;
+                obj->unk7E -= 48;
+                if (obj->unk7E < -1920) {
+                    obj->unk7E = -1920;
+                }
+                break;
+            }
             break;
         case 1:
-            func_801170C0(obj);
+            {
+                Obj *parent = obj->unk90;
+
+                obj->unk40->h.i = parent->unk40->h.i - 30;
+                obj->y.h.i = parent->y.h.i - 10;
+                obj->unk44->h.i = parent->unk44->h.i - 50;
+            }
             break;
         }
         break;

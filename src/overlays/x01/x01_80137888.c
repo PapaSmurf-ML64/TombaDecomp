@@ -183,7 +183,7 @@ void func_80137888(Obj *obj) {
 }
 
 /* Initialize the sprite and advance its state when the animation ends. */
-inline void func_80137F84(u8 *obj) {
+void func_80137F84(u8 *obj) {
     u8 state = obj[4];
 
     switch (state) {
@@ -221,8 +221,37 @@ void func_80138084(Obj *obj) {
     case 0:
         func_80137888(obj);
         break;
-    case 1:
-        func_80137F84((u8 *)obj);
+    case 1: {
+        u8 state = obj->unk4;
+
+        switch (state) {
+        case 0:
+            obj->unk0 = 2;
+            obj->unk1E = 7;
+            obj->unkF = -9;
+            obj->unk84 = 0;
+            obj->unk88 = 0;
+            obj->unk8C = 0;
+            obj->unkD = 128;
+            obj->unk3C = D_1F8002D4[0];
+            obj->unk24 = D_8013DA88[7];
+            func_800229FC(obj);
+            goto advance;
+        case 1:
+            func_80022E44(obj);
+            if (func_80022A50(obj)) {
+            advance:
+                obj->unk4++;
+            }
+            break;
+        case 2:
+            obj->unk4 = state + 1;
+            break;
+        case 3:
+            func_8001872C(obj);
+            break;
+        }
         break;
+    }
     }
 }
