@@ -110,7 +110,7 @@ s32 func_80118C64(Obj *obj, Obj *other) {
     return 0;
 }
 
-/* NONMATCHING notes: Binding the raw angle to v0, its copy to a2 and the rotation to a0 leaves 5/67 words different in the two masked angle stores and the subtraction. */
+/* NONMATCHING notes: 1/67 differs. Separate v1 scopes for (u8)angle and angle & 255 match both writes. Holding obj in a0 for the facing check leaves only the wrong rotation load base. */
 INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_80118D9C);
 
 extern s16 D_80124F84[], D_80124F94[];

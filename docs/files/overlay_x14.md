@@ -214,4 +214,4 @@ The second label in each pair falls inside the enclosing routine. Refresh existi
 
 | Routine | Words different | Detail |
 |---|---|---|
-| `func_80118D9C` | 5/67 | The two masked angle stores and subtraction use different registers. |
+| `func_80118D9C` | 1/67 | Separate `v1` scopes for the byte cast and mask match both angle writes. Holding a copy of the object in `a0` leaves the first rotation load using that copy instead of the saved pointer. Binding the facing directly to `a2` instead leaves a different low-bit inversion. |
