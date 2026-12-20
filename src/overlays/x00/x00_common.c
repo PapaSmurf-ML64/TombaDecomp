@@ -22,7 +22,22 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E92D4);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E94C8);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E9580);
+extern void *D_8013A458[];
+
+/* Reset the actor and select its draw priority and animation by subtype. */
+void func_800E9580(Obj *o) {
+    s32 priority = -10;
+
+    o->unk1E = 10;
+    o->unkD = 0;
+    o->unkA = 0;
+    if (o->unk3 == 0)
+        priority = 1;
+    o->unkF = priority;
+    o->unk3C = D_1F8002D4[0];
+    o->unk24 = D_8013A458[o->unk3];
+    func_800229FC(o);
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E95E4);
 
@@ -1938,7 +1953,39 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010BD68);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010C0F8);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010C300);
+/* Set the two angles from the low four bits of the frame index. */
+void func_8010C300(Obj *o) {
+    switch (o->unk76 & 7) {
+    case 0:
+        o->unk7A = 0;
+        break;
+    case 1:
+        o->unk7A = 32;
+        break;
+    case 2:
+        o->unk7A = 64;
+        break;
+    case 3:
+        o->unk7A = 96;
+        break;
+    case 4:
+        o->unk7A = 128;
+        break;
+    case 5:
+        o->unk7A = 160;
+        break;
+    case 6:
+        o->unk7A = 192;
+        break;
+    case 7:
+        o->unk7A = 224;
+        break;
+    }
+    if (o->unk76 & 8)
+        o->unk74 = 0;
+    else
+        o->unk74 = 0x200;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010C398);
 
@@ -1964,7 +2011,39 @@ void func_8010C5D0(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010C6E0);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010CB40);
+/* Set the two angles from the low four bits of the frame index. */
+void func_8010CB40(Obj *o) {
+    switch (o->unk76 & 7) {
+    case 0:
+        o->unk7A = 0;
+        break;
+    case 1:
+        o->unk7A = 32;
+        break;
+    case 2:
+        o->unk7A = 64;
+        break;
+    case 3:
+        o->unk7A = 96;
+        break;
+    case 4:
+        o->unk7A = 128;
+        break;
+    case 5:
+        o->unk7A = 160;
+        break;
+    case 6:
+        o->unk7A = 192;
+        break;
+    case 7:
+        o->unk7A = 224;
+        break;
+    }
+    if (o->unk76 & 8)
+        o->unk74 = 0;
+    else
+        o->unk74 = 0x200;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010CBD8);
 
