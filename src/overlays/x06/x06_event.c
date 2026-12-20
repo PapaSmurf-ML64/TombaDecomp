@@ -3,14 +3,6 @@
 
 extern void *D_80121FA0[];
 
-/* Apply the palette and animation for an event sprite. */
-static inline void x06EventSprite(Obj *obj, s16 x, s16 y, s16 page) {
-    obj->unkD = 1;
-    obj->unk8 = GetClut(x, y);
-    obj->unk1E = page;
-    obj->unk24 = D_80121FA0[obj->unkC];
-}
-
 /* Set the subtype palette and draw the animation relative to the camera. */
 void func_801167B8(Obj *obj) {
     switch (obj->unk4) {
@@ -22,25 +14,46 @@ void func_801167B8(Obj *obj) {
         obj->unk34 = obj->y.h.i;
         switch (obj->unk3) {
         case 0:
-            x06EventSprite(obj, 128, 511, 2);
+            obj->unkD = 1;
+            obj->unk8 = GetClut(128, 511);
+            obj->unk1E = 2;
+            obj->unk24 = D_80121FA0[obj->unkC];
             break;
         case 1:
-            x06EventSprite(obj, 128, 511, 4);
+            obj->unkD = 1;
+            obj->unk8 = GetClut(128, 511);
+            obj->unk1E = 4;
+            obj->unk24 = D_80121FA0[obj->unkC];
             break;
         case 2:
-            x06EventSprite(obj, 128, 511, 4);
+            obj->unkD = 1;
+            obj->unk8 = GetClut(128, 511);
+            obj->unk1E = 4;
+            obj->unk24 = D_80121FA0[obj->unkC];
             break;
         case 3:
-            x06EventSprite(obj, 128, 511, 4);
+            obj->unkD = 1;
+            obj->unk8 = GetClut(128, 511);
+            obj->unk1E = 4;
+            obj->unk24 = D_80121FA0[obj->unkC];
             break;
         case 4:
-            x06EventSprite(obj, 128, 511, 6);
+            obj->unkD = 1;
+            obj->unk8 = GetClut(128, 511);
+            obj->unk1E = 6;
+            obj->unk24 = D_80121FA0[obj->unkC];
             break;
         case 5:
-            x06EventSprite(obj, 144, 480, 8);
+            obj->unkD = 1;
+            obj->unk8 = GetClut(144, 480);
+            obj->unk1E = 8;
+            obj->unk24 = D_80121FA0[obj->unkC];
             break;
         case 6:
-            x06EventSprite(obj, 128, 510, 16);
+            obj->unkD = 1;
+            obj->unk8 = GetClut(128, 510);
+            obj->unk1E = 16;
+            obj->unk24 = D_80121FA0[obj->unkC];
             break;
         }
         obj->unk3C = D_1F8002C8[3];

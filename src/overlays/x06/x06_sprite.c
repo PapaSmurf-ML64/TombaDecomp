@@ -642,132 +642,65 @@ extern Obj *D_8009BCB8;
 extern X06Point D_8011E73C[], D_8011F1E4[];
 extern void *D_80121D50[], *D_80121D78[];
 
-
-static inline void selectPath(Obj *obj) {
-    X06Path *path = (X06Path *)&obj->unkB4;
-
-    switch (path->unk14) {
-    case 0:
-        if (obj->unk2C < 64) {
-            if (obj->unk2C >= 62 && (D_8009C9D8[0] & 0x10)) {
-                *(X06Point **)obj->padA8 = D_8011F1E4;
-                obj->unk2C -= 62;
-                path->unk14 = 2;
-            }
-        } else {
-            path->unk14 = 1;
-        }
-        break;
-    case 1:
-        if ((u32)(obj->unk2C - 114) < 18) {
-            path->unk18 = 1;
-        } else {
-            path->unk18 = 0;
-        }
-        break;
-    case 2:
-        if ((u32)(obj->unk2C - 53) < 25) {
-            path->unk18 = 1;
-        } else {
-            path->unk18 = 0;
-        }
-        if (obj->unk2C == 119) {
-            *(X06Point **)obj->padA8 = D_8011E73C;
-            obj->unk2C = 170;
-            path->unk14 = 1;
-        }
-        break;
-    }
-}
-
-static inline void positionOnPath(Obj *obj) {
-    X06Path *path = (X06Path *)&obj->unkB4;
-    X06Point *point = *(X06Point **)obj->padA8;
-
-    point += obj->unk2C;
-    if (path->length > 0) {
-        obj->unk34 = path->progress * obj->unk76 / path->length;
-        obj->unk34 = obj->unk34 + point->y - 32;
-    } else {
-        obj->unk34 = point->y - 32;
-    }
-    obj->unk38 = (rsin(path->heading) * path->progress) >> 20;
-    obj->unk30 = (rcos(path->heading) * path->progress) >> 20;
-    obj->x.h.i = point->x + obj->unk30;
-    obj->z.h.i = point->z + obj->unk38;
-}
-
-static inline s32 landOnPath(Obj *obj) {
-    s32 mode = obj->unk7A & 3;
-    u16 oldY = obj->y.h.i;
-    X06Path *path = (X06Path *)&obj->unkB4;
-    s32 limit;
-    /* Keep the landing flag separate from the height calculation. */
-    register s32 landed asm("a0");
-
-    switch (mode) {
-    case 0:
-        obj->unk74 = 0;
-        break;
-    case 1:
-        obj->unk74 = func_80022570() & 3;
-        if (path->speed == 0) {
-            obj->unk74 = 2;
-        }
-        break;
-    case 2:
-        obj->unk74 = (func_80022570() & 3) + 2;
-        if (path->speed != 0) {
-            break;
-        }
-        /* Fall through. */
-    case 3:
-        obj->unk74 = 4;
-        break;
-    }
-
-    landed = 0;
-    {
-        s32 base = obj->unk34;
-        u16 step = obj->unk74;
-        limit = step + base;
-    }
-    if ((s16)limit <= (s16)oldY) {
-        landed = 1;
-        obj->unk69 = 1;
-        obj->y.h.i += limit - oldY;
-    } else {
-        obj->unk69 = 0;
-    }
-    return landed;
-}
-
-static inline void applyJumpGravity(Obj *obj) {
-    obj->unk7C -= 16;
-    if (obj->unk7C < 0) {
-        obj->unk7C = 0;
-    }
-    obj->unk82 += 64;
-}
-
-static inline void clampJumpHeight(Obj *obj) {
-    s16 height;
-
-    obj->y.w += obj->unk82 * 256;
-    height = obj->y.h.i;
-    if (height >= obj->unk34) {
-        obj->y.h.i += obj->unk34 - height;
-    }
-}
-
 /* Follow the path during a jump and restore the linked animation on landing. */
 void func_80117FBC(Obj *obj) {
+    s32 onPath;
     Obj *linked = D_8009BCB8;
 
     func_80117B60(obj);
-    selectPath(obj);
+    {
+        X06Path *path = (X06Path *)&obj->unkB4;
+
+        switch (path->unk14) {
+        case 0:
+            if (obj->unk2C < 64) {
+                if (obj->unk2C >= 62 && (D_8009C9D8[0] & 0x10)) {
+                    *(X06Point **)obj->padA8 = D_8011F1E4;
+                    obj->unk2C -= 62;
+                    path->unk14 = 2;
+                }
+            } else {
+                path->unk14 = 1;
+            }
+            break;
+        case 1:
+            if ((u32)(obj->unk2C - 114) < 18) {
+                path->unk18 = 1;
+            } else {
+                path->unk18 = 0;
+            }
+            break;
+        case 2:
+            if ((u32)(obj->unk2C - 53) < 25) {
+                path->unk18 = 1;
+            } else {
+                path->unk18 = 0;
+            }
+            if (obj->unk2C == 119) {
+                *(X06Point **)obj->padA8 = D_8011E73C;
+                obj->unk2C = 170;
+                path->unk14 = 1;
+            }
+            break;
+        }
+    }
     func_80117840(obj);
-    positionOnPath(obj);
+    {
+        X06Path *path = (X06Path *)&obj->unkB4;
+        X06Point *point = *(X06Point **)obj->padA8;
+
+        point += obj->unk2C;
+        if (path->length > 0) {
+            obj->unk34 = path->progress * obj->unk76 / path->length;
+            obj->unk34 = obj->unk34 + point->y - 32;
+        } else {
+            obj->unk34 = point->y - 32;
+        }
+        obj->unk38 = (rsin(path->heading) * path->progress) >> 20;
+        obj->unk30 = (rcos(path->heading) * path->progress) >> 20;
+        obj->x.h.i = point->x + obj->unk30;
+        obj->z.h.i = point->z + obj->unk38;
+    }
     switch (obj->unk6) {
     case 0:
         obj->unk6++;
@@ -775,7 +708,11 @@ void func_80117FBC(Obj *obj) {
         break;
     case 1:
         obj->unk9C = 1;
-        applyJumpGravity(obj);
+        obj->unk7C -= 16;
+        if (obj->unk7C < 0) {
+            obj->unk7C = 0;
+        }
+        obj->unk82 += 64;
         if (obj->unk82 > 0) {
             obj->unk82 = 0;
             obj->unk9C = 2;
@@ -783,15 +720,71 @@ void func_80117FBC(Obj *obj) {
             linked->unk24 = D_80121D78[0];
             func_800229FC(linked);
         }
-        clampJumpHeight(obj);
+        {
+            s16 height;
+
+            obj->y.w += obj->unk82 * 256;
+            height = obj->y.h.i;
+            if (height >= obj->unk34) {
+                obj->y.h.i += obj->unk34 - height;
+            }
+        }
         break;
     case 2:
-        applyJumpGravity(obj);
+        obj->unk7C -= 16;
+        if (obj->unk7C < 0) {
+            obj->unk7C = 0;
+        }
+        obj->unk82 += 64;
         if (obj->unk82 > 0x600) {
             obj->unk82 = 0x600;
         }
         obj->y.w += obj->unk82 * 256;
-        if (landOnPath(obj)) {
+        {
+            s32 mode = obj->unk7A & 3;
+            u16 oldY = obj->y.h.i;
+            X06Path *path = (X06Path *)&obj->unkB4;
+            s32 limit;
+            /* Keep the landing flag separate from the height calculation. */
+            register s32 landed asm("a0");
+
+            switch (mode) {
+            case 0:
+                obj->unk74 = 0;
+                break;
+            case 1:
+                obj->unk74 = func_80022570() & 3;
+                if (path->speed == 0) {
+                    obj->unk74 = 2;
+                }
+                break;
+            case 2:
+                obj->unk74 = (func_80022570() & 3) + 2;
+                if (path->speed != 0) {
+                    break;
+                }
+                /* Fall through. */
+            case 3:
+                obj->unk74 = 4;
+                break;
+            }
+
+            landed = 0;
+            {
+                s32 base = obj->unk34;
+                u16 step = obj->unk74;
+                limit = step + base;
+            }
+            if ((s16)limit <= (s16)oldY) {
+                landed = 1;
+                obj->unk69 = 1;
+                obj->y.h.i += limit - oldY;
+            } else {
+                obj->unk69 = 0;
+            }
+            onPath = landed;
+        }
+        if (onPath) {
             func_80028A74(0, 0, 128, 5);
             linked->unk24 = D_80121D50[0];
             func_800229FC(linked);
@@ -807,12 +800,63 @@ extern void *D_80121D7C[], *D_80121D80[];
 
 /* Follow the jump path, then delay restoring the linked animation. */
 void func_80118470(Obj *obj) {
+    s32 onPath;
     X06Path *path = (X06Path *)&obj->unkB4;
     Obj *linked = D_8009BCB8;
 
-    selectPath(obj);
+    {
+        X06Path *path = (X06Path *)&obj->unkB4;
+
+        switch (path->unk14) {
+        case 0:
+            if (obj->unk2C < 64) {
+                if (obj->unk2C >= 62 && (D_8009C9D8[0] & 0x10)) {
+                    *(X06Point **)obj->padA8 = D_8011F1E4;
+                    obj->unk2C -= 62;
+                    path->unk14 = 2;
+                }
+            } else {
+                path->unk14 = 1;
+            }
+            break;
+        case 1:
+            if ((u32)(obj->unk2C - 114) < 18) {
+                path->unk18 = 1;
+            } else {
+                path->unk18 = 0;
+            }
+            break;
+        case 2:
+            if ((u32)(obj->unk2C - 53) < 25) {
+                path->unk18 = 1;
+            } else {
+                path->unk18 = 0;
+            }
+            if (obj->unk2C == 119) {
+                *(X06Point **)obj->padA8 = D_8011E73C;
+                obj->unk2C = 170;
+                path->unk14 = 1;
+            }
+            break;
+        }
+    }
     func_80117840(obj);
-    positionOnPath(obj);
+    {
+        X06Path *path = (X06Path *)&obj->unkB4;
+        X06Point *point = *(X06Point **)obj->padA8;
+
+        point += obj->unk2C;
+        if (path->length > 0) {
+            obj->unk34 = path->progress * obj->unk76 / path->length;
+            obj->unk34 = obj->unk34 + point->y - 32;
+        } else {
+            obj->unk34 = point->y - 32;
+        }
+        obj->unk38 = (rsin(path->heading) * path->progress) >> 20;
+        obj->unk30 = (rcos(path->heading) * path->progress) >> 20;
+        obj->x.h.i = point->x + obj->unk30;
+        obj->z.h.i = point->z + obj->unk38;
+    }
     switch (obj->unk6) {
     case 0:
         func_80028A74(0, 1, 80, 60);
@@ -828,21 +872,81 @@ void func_80118470(Obj *obj) {
         func_800229FC(linked);
         break;
     case 1:
-        applyJumpGravity(obj);
+        obj->unk7C -= 16;
+        if (obj->unk7C < 0) {
+            obj->unk7C = 0;
+        }
+        obj->unk82 += 64;
         if (obj->unk82 > 0) {
             obj->unk82 = 0;
             obj->unk9C = 2;
             obj->unk6++;
         }
-        clampJumpHeight(obj);
+        {
+            s16 height;
+
+            obj->y.w += obj->unk82 * 256;
+            height = obj->y.h.i;
+            if (height >= obj->unk34) {
+                obj->y.h.i += obj->unk34 - height;
+            }
+        }
         break;
     case 2:
-        applyJumpGravity(obj);
+        obj->unk7C -= 16;
+        if (obj->unk7C < 0) {
+            obj->unk7C = 0;
+        }
+        obj->unk82 += 64;
         if (obj->unk82 > 0x600) {
             obj->unk82 = 0x600;
         }
         obj->y.w += obj->unk82 * 256;
-        if (landOnPath(obj)) {
+        {
+            s32 mode = obj->unk7A & 3;
+            u16 oldY = obj->y.h.i;
+            X06Path *path = (X06Path *)&obj->unkB4;
+            s32 limit;
+            /* Keep the landing flag separate from the height calculation. */
+            register s32 landed asm("a0");
+
+            switch (mode) {
+            case 0:
+                obj->unk74 = 0;
+                break;
+            case 1:
+                obj->unk74 = func_80022570() & 3;
+                if (path->speed == 0) {
+                    obj->unk74 = 2;
+                }
+                break;
+            case 2:
+                obj->unk74 = (func_80022570() & 3) + 2;
+                if (path->speed != 0) {
+                    break;
+                }
+                /* Fall through. */
+            case 3:
+                obj->unk74 = 4;
+                break;
+            }
+
+            landed = 0;
+            {
+                s32 base = obj->unk34;
+                u16 step = obj->unk74;
+                limit = step + base;
+            }
+            if ((s16)limit <= (s16)oldY) {
+                landed = 1;
+                obj->unk69 = 1;
+                obj->y.h.i += limit - oldY;
+            } else {
+                obj->unk69 = 0;
+            }
+            onPath = landed;
+        }
+        if (onPath) {
             func_80028A74(0, 0, 160, 5);
             obj->unk6++;
             linked->unk24 = D_80121D80[0];
@@ -915,37 +1019,9 @@ void func_80118A4C(Obj *obj) {
 extern void *D_80121D74, *D_80121D88;
 extern s16 D_8011E72C[];
 
-/* Turn toward a path angle in steps of 40 or 24, wrapping at 4096. */
-static inline s32 turnToPath(s32 current, s32 target) {
-    s32 delta = (target - current) & 0xFFF;
-    s16 diff = delta;
-    s32 next;
-
-    if (!diff) {
-        return current & 0xFFF;
-    }
-    if ((u16)diff < 2048) {
-        if (diff >= 40) {
-            next = current + 40;
-        } else if (diff >= 24) {
-            next = current + 24;
-        } else {
-            next = current + delta;
-        }
-    } else {
-        if (diff <= 4096 - 40) {
-            next = current - 40;
-        } else if (diff <= 4096 - 24) {
-            next = current - 24;
-        } else {
-            next = current + delta;
-        }
-    }
-    return next & 0xFFF;
-}
-
 /* Follow the course, handle jumps and update the player and camera angles. */
 void func_80118C40(Obj *obj) {
+    s32 onPath;
     s32 *camera = (s32 *)D_800A38B8;
     Obj *linked = D_8009BCB8;
     X06Path *path = (X06Path *)&obj->unkB4;
@@ -997,9 +1073,59 @@ void func_80118C40(Obj *obj) {
         break;
     case 1:
         func_80117B60(obj);
-        selectPath(obj);
+        {
+            X06Path *path = (X06Path *)&obj->unkB4;
+
+            switch (path->unk14) {
+            case 0:
+                if (obj->unk2C < 64) {
+                    if (obj->unk2C >= 62 && (D_8009C9D8[0] & 0x10)) {
+                        *(X06Point **)obj->padA8 = D_8011F1E4;
+                        obj->unk2C -= 62;
+                        path->unk14 = 2;
+                    }
+                } else {
+                    path->unk14 = 1;
+                }
+                break;
+            case 1:
+                if ((u32)(obj->unk2C - 114) < 18) {
+                    path->unk18 = 1;
+                } else {
+                    path->unk18 = 0;
+                }
+                break;
+            case 2:
+                if ((u32)(obj->unk2C - 53) < 25) {
+                    path->unk18 = 1;
+                } else {
+                    path->unk18 = 0;
+                }
+                if (obj->unk2C == 119) {
+                    *(X06Point **)obj->padA8 = D_8011E73C;
+                    obj->unk2C = 170;
+                    path->unk14 = 1;
+                }
+                break;
+            }
+        }
         func_80117840(obj);
-        positionOnPath(obj);
+        {
+            X06Path *path = (X06Path *)&obj->unkB4;
+            X06Point *point = *(X06Point **)obj->padA8;
+
+            point += obj->unk2C;
+            if (path->length > 0) {
+                obj->unk34 = path->progress * obj->unk76 / path->length;
+                obj->unk34 = obj->unk34 + point->y - 32;
+            } else {
+                obj->unk34 = point->y - 32;
+            }
+            obj->unk38 = (rsin(path->heading) * path->progress) >> 20;
+            obj->unk30 = (rcos(path->heading) * path->progress) >> 20;
+            obj->x.h.i = point->x + obj->unk30;
+            obj->z.h.i = point->z + obj->unk38;
+        }
         func_801179BC(obj);
         if (obj->unk69) {
             if (!D_8009BCA6 && !path->unk18 && (D_1F8001FC & D_1F8003C6)) {
@@ -1031,28 +1157,188 @@ void func_80118C40(Obj *obj) {
         break;
     case 2:
         func_80117B60(obj);
-        selectPath(obj);
+        {
+            X06Path *path = (X06Path *)&obj->unkB4;
+
+            switch (path->unk14) {
+            case 0:
+                if (obj->unk2C < 64) {
+                    if (obj->unk2C >= 62 && (D_8009C9D8[0] & 0x10)) {
+                        *(X06Point **)obj->padA8 = D_8011F1E4;
+                        obj->unk2C -= 62;
+                        path->unk14 = 2;
+                    }
+                } else {
+                    path->unk14 = 1;
+                }
+                break;
+            case 1:
+                if ((u32)(obj->unk2C - 114) < 18) {
+                    path->unk18 = 1;
+                } else {
+                    path->unk18 = 0;
+                }
+                break;
+            case 2:
+                if ((u32)(obj->unk2C - 53) < 25) {
+                    path->unk18 = 1;
+                } else {
+                    path->unk18 = 0;
+                }
+                if (obj->unk2C == 119) {
+                    *(X06Point **)obj->padA8 = D_8011E73C;
+                    obj->unk2C = 170;
+                    path->unk14 = 1;
+                }
+                break;
+            }
+        }
         func_80117840(obj);
-        positionOnPath(obj);
-        applyJumpGravity(obj);
+        {
+            X06Path *path = (X06Path *)&obj->unkB4;
+            X06Point *point = *(X06Point **)obj->padA8;
+
+            point += obj->unk2C;
+            if (path->length > 0) {
+                obj->unk34 = path->progress * obj->unk76 / path->length;
+                obj->unk34 = obj->unk34 + point->y - 32;
+            } else {
+                obj->unk34 = point->y - 32;
+            }
+            obj->unk38 = (rsin(path->heading) * path->progress) >> 20;
+            obj->unk30 = (rcos(path->heading) * path->progress) >> 20;
+            obj->x.h.i = point->x + obj->unk30;
+            obj->z.h.i = point->z + obj->unk38;
+        }
+        obj->unk7C -= 16;
+        if (obj->unk7C < 0) {
+            obj->unk7C = 0;
+        }
+        obj->unk82 += 64;
         if (obj->unk82 > 0) {
             obj->unk82 = 0;
             obj->unk9C = 2;
             obj->unk5++;
         }
-        clampJumpHeight(obj);
+        {
+            s16 height;
+
+            obj->y.w += obj->unk82 * 256;
+            height = obj->y.h.i;
+            if (height >= obj->unk34) {
+                obj->y.h.i += obj->unk34 - height;
+            }
+        }
         break;
     case 3:
         func_80117B60(obj);
-        selectPath(obj);
+        {
+            X06Path *path = (X06Path *)&obj->unkB4;
+
+            switch (path->unk14) {
+            case 0:
+                if (obj->unk2C < 64) {
+                    if (obj->unk2C >= 62 && (D_8009C9D8[0] & 0x10)) {
+                        *(X06Point **)obj->padA8 = D_8011F1E4;
+                        obj->unk2C -= 62;
+                        path->unk14 = 2;
+                    }
+                } else {
+                    path->unk14 = 1;
+                }
+                break;
+            case 1:
+                if ((u32)(obj->unk2C - 114) < 18) {
+                    path->unk18 = 1;
+                } else {
+                    path->unk18 = 0;
+                }
+                break;
+            case 2:
+                if ((u32)(obj->unk2C - 53) < 25) {
+                    path->unk18 = 1;
+                } else {
+                    path->unk18 = 0;
+                }
+                if (obj->unk2C == 119) {
+                    *(X06Point **)obj->padA8 = D_8011E73C;
+                    obj->unk2C = 170;
+                    path->unk14 = 1;
+                }
+                break;
+            }
+        }
         func_80117840(obj);
-        positionOnPath(obj);
-        applyJumpGravity(obj);
+        {
+            X06Path *path = (X06Path *)&obj->unkB4;
+            X06Point *point = *(X06Point **)obj->padA8;
+
+            point += obj->unk2C;
+            if (path->length > 0) {
+                obj->unk34 = path->progress * obj->unk76 / path->length;
+                obj->unk34 = obj->unk34 + point->y - 32;
+            } else {
+                obj->unk34 = point->y - 32;
+            }
+            obj->unk38 = (rsin(path->heading) * path->progress) >> 20;
+            obj->unk30 = (rcos(path->heading) * path->progress) >> 20;
+            obj->x.h.i = point->x + obj->unk30;
+            obj->z.h.i = point->z + obj->unk38;
+        }
+        obj->unk7C -= 16;
+        if (obj->unk7C < 0) {
+            obj->unk7C = 0;
+        }
+        obj->unk82 += 64;
         if (obj->unk82 > 2048) {
             obj->unk82 = 2048;
         }
         obj->y.w += obj->unk82 * 256;
-        if (landOnPath(obj)) {
+        {
+            s32 mode = obj->unk7A & 3;
+            u16 oldY = obj->y.h.i;
+            X06Path *path = (X06Path *)&obj->unkB4;
+            s32 limit;
+            /* Keep the landing flag separate from the height calculation. */
+            register s32 landed asm("a0");
+
+            switch (mode) {
+            case 0:
+                obj->unk74 = 0;
+                break;
+            case 1:
+                obj->unk74 = func_80022570() & 3;
+                if (path->speed == 0) {
+                    obj->unk74 = 2;
+                }
+                break;
+            case 2:
+                obj->unk74 = (func_80022570() & 3) + 2;
+                if (path->speed != 0) {
+                    break;
+                }
+                /* Fall through. */
+            case 3:
+                obj->unk74 = 4;
+                break;
+            }
+
+            landed = 0;
+            {
+                s32 base = obj->unk34;
+                u16 step = obj->unk74;
+                limit = step + base;
+            }
+            if ((s16)limit <= (s16)oldY) {
+                landed = 1;
+                obj->unk69 = 1;
+                obj->y.h.i += limit - oldY;
+            } else {
+                obj->unk69 = 0;
+            }
+            onPath = landed;
+        }
+        if (onPath) {
             func_80028A74(0, 0, 224, 5);
             linked->unk24 = D_80121D50[0];
             func_800229FC(linked);
@@ -1103,11 +1389,74 @@ void func_80118C40(Obj *obj) {
         value = obj->z.w;
         *(s32 *)&D_1F8000C0.h[10] = value;
     }
+    /* Turn toward the path slope and heading in steps of 40 or 24. */
     if (obj->unk69) {
         s32 angle = obj->unk8C;
-        obj->unk8C = turnToPath(angle, (u16)path->slope);
+        {
+            s32 current = angle;
+            s32 target = (u16)path->slope;
+            s32 delta = (target - current) & 0xFFF;
+            s16 diff = delta;
+            s32 next;
+
+            if (!diff) {
+                next = current & 0xFFF;
+                goto storeSlope;
+            }
+            if ((u16)diff < 2048) {
+                if (diff >= 40) {
+                    next = current + 40;
+                } else if (diff >= 24) {
+                    next = current + 24;
+                } else {
+                    next = current + delta;
+                }
+            } else {
+                if (diff <= 4096 - 40) {
+                    next = current - 40;
+                } else if (diff <= 4096 - 24) {
+                    next = current - 24;
+                } else {
+                    next = current + delta;
+                }
+            }
+            next &= 0xFFF;
+storeSlope:
+            obj->unk8C = next;
+        }
     }
-    obj->unk88 = turnToPath(obj->unk88, 4096 - (u16)path->heading);
+    {
+        s32 current = obj->unk88;
+        s32 target = 4096 - (u16)path->heading;
+        s32 delta = (target - current) & 0xFFF;
+        s16 diff = delta;
+        s32 next, heading;
+
+        if (!diff) {
+            heading = current & 0xFFF;
+            goto storeHeading;
+        }
+        if ((u16)diff < 2048) {
+            if (diff >= 40) {
+                next = current + 40;
+            } else if (diff >= 24) {
+                next = current + 24;
+            } else {
+                next = current + delta;
+            }
+        } else {
+            if (diff <= 4096 - 40) {
+                next = current - 40;
+            } else if (diff <= 4096 - 24) {
+                next = current - 24;
+            } else {
+                next = current + delta;
+            }
+        }
+        heading = next & 0xFFF;
+storeHeading:
+        obj->unk88 = heading;
+    }
     if (obj->unk2C <= 192) {
         D_8009BCB0 = path->total >> 8;
         diff = (((4096 - obj->unk88) & 0xFFF) - camera[9]) & 0xFFF;
@@ -1176,47 +1525,6 @@ void func_80119A8C(Obj *obj) {
 extern void *D_80121D4C[];
 void func_8011A2D4(Obj *obj);
 
-/* Each subtype applies a fixed subset of the parent's rotations.
-   Reload the scratch matrix into the argument registers for each call. */
-static inline void positionChild(Obj *obj, Obj *parent, GteSVec *angles, s32 axes) {
-    GteMatrix *matrix = (GteMatrix *)obj->pad48;
-    register GteMatrix *work asm("a0");
-    register GteMatrix *rotation asm("a1");
-
-    work = &D_1F800000;
-    func_80024AEC(work);
-    if (axes >= 1) {
-        rotation = &D_1F800000;
-        RotMatrixZ(parent->unk80, rotation);
-    }
-    if (axes == 2) {
-        rotation = &D_1F800000;
-        RotMatrixY(parent->unkB4, rotation);
-    }
-    angles->x = obj->unk30 >> 16;
-    angles->y = obj->unk34 >> 16;
-    angles->z = obj->unk38 >> 16;
-    rotation = &D_1F800000;
-    MulMatrix0(parent->pad48, rotation, matrix);
-    ApplyRotMatrix(angles, matrix->t);
-    matrix->t[0] += parent->x.h.i;
-    matrix->t[1] += parent->y.h.i;
-    matrix->t[2] += parent->z.h.i;
-    obj->x.h.i = matrix->t[0];
-    obj->y.h.i = matrix->t[1];
-    obj->z.h.i = matrix->t[2];
-}
-
-static inline void setRootRotation(Obj *obj, GteSVec *angles) {
-    GteMatrix *matrix = (GteMatrix *)obj->pad48;
-
-    func_80024AEC(matrix);
-    angles->x = obj->unk84;
-    angles->y = obj->unk88;
-    angles->z = obj->unk8C;
-    RotMatrix(angles, matrix);
-}
-
 /* Initialize or update a linked model and its child transforms. */
 void func_80119BCC(Obj *obj) {
     Obj *child;
@@ -1245,7 +1553,15 @@ void func_80119BCC(Obj *obj) {
             }
             obj->unkA = 21;
             *(s32 *)((u8 *)obj + 0xA0) = 0;
-            setRootRotation(obj, &angles);
+            {
+                GteMatrix *matrix = (GteMatrix *)obj->pad48;
+
+                func_80024AEC(matrix);
+                angles.x = obj->unk84;
+                angles.y = obj->unk88;
+                angles.z = obj->unk8C;
+                RotMatrix(&angles, matrix);
+            }
             if (!D_8009BCCA) {
                 Obj *camera = func_800183E4();
                 if (camera) {
@@ -1264,19 +1580,85 @@ void func_80119BCC(Obj *obj) {
             parent = obj->unk90;
             obj->unkA = 21;
             obj->unkA4 = 0;
-            positionChild(obj, parent, &angles, 0);
+            {
+                GteMatrix *matrix = (GteMatrix *)obj->pad48;
+                /* Reload the scratch address in a0 and a1 for each matrix call. */
+                register GteMatrix *work asm("a0");
+                register GteMatrix *rotation asm("a1");
+
+                work = &D_1F800000;
+                func_80024AEC(work);
+                angles.x = obj->unk30 >> 16;
+                angles.y = obj->unk34 >> 16;
+                angles.z = obj->unk38 >> 16;
+                rotation = &D_1F800000;
+                MulMatrix0(parent->pad48, rotation, matrix);
+                ApplyRotMatrix(&angles, matrix->t);
+                matrix->t[0] += parent->x.h.i;
+                matrix->t[1] += parent->y.h.i;
+                matrix->t[2] += parent->z.h.i;
+                obj->x.h.i = matrix->t[0];
+                obj->y.h.i = matrix->t[1];
+                obj->z.h.i = matrix->t[2];
+            }
             break;
         case 2:
         case 3:
             parent = obj->unk90;
             obj->unkA = 21;
-            positionChild(obj, parent, &angles, 2);
+            {
+                GteMatrix *matrix = (GteMatrix *)obj->pad48;
+                /* Reload the scratch address in a0 and a1 for each matrix call. */
+                register GteMatrix *work asm("a0");
+                register GteMatrix *rotation asm("a1");
+
+                work = &D_1F800000;
+                func_80024AEC(work);
+                rotation = &D_1F800000;
+                RotMatrixZ(parent->unk80, rotation);
+                rotation = &D_1F800000;
+                RotMatrixY(parent->unkB4, rotation);
+                angles.x = obj->unk30 >> 16;
+                angles.y = obj->unk34 >> 16;
+                angles.z = obj->unk38 >> 16;
+                rotation = &D_1F800000;
+                MulMatrix0(parent->pad48, rotation, matrix);
+                ApplyRotMatrix(&angles, matrix->t);
+                matrix->t[0] += parent->x.h.i;
+                matrix->t[1] += parent->y.h.i;
+                matrix->t[2] += parent->z.h.i;
+                obj->x.h.i = matrix->t[0];
+                obj->y.h.i = matrix->t[1];
+                obj->z.h.i = matrix->t[2];
+            }
             break;
         case 4:
         case 5:
             parent = obj->unk90;
             obj->unkA = 21;
-            positionChild(obj, parent, &angles, 1);
+            {
+                GteMatrix *matrix = (GteMatrix *)obj->pad48;
+                /* Reload the scratch address in a0 and a1 for each matrix call. */
+                register GteMatrix *work asm("a0");
+                register GteMatrix *rotation asm("a1");
+
+                work = &D_1F800000;
+                func_80024AEC(work);
+                rotation = &D_1F800000;
+                RotMatrixZ(parent->unk80, rotation);
+                angles.x = obj->unk30 >> 16;
+                angles.y = obj->unk34 >> 16;
+                angles.z = obj->unk38 >> 16;
+                rotation = &D_1F800000;
+                MulMatrix0(parent->pad48, rotation, matrix);
+                ApplyRotMatrix(&angles, matrix->t);
+                matrix->t[0] += parent->x.h.i;
+                matrix->t[1] += parent->y.h.i;
+                matrix->t[2] += parent->z.h.i;
+                obj->x.h.i = matrix->t[0];
+                obj->y.h.i = matrix->t[1];
+                obj->z.h.i = matrix->t[2];
+            }
             break;
         }
         break;
@@ -1309,7 +1691,15 @@ void func_80119BCC(Obj *obj) {
                 }
                 obj->unk80 += obj->unk7C;
             }
-            setRootRotation(obj, &angles);
+            {
+                GteMatrix *matrix = (GteMatrix *)obj->pad48;
+
+                func_80024AEC(matrix);
+                angles.x = obj->unk84;
+                angles.y = obj->unk88;
+                angles.z = obj->unk8C;
+                RotMatrix(&angles, matrix);
+            }
             break;
         case 1:
             if (!D_8009BCCA) {
@@ -1341,17 +1731,83 @@ void func_80119BCC(Obj *obj) {
                 }
             }
             parent = obj->unk90;
-            positionChild(obj, parent, &angles, 0);
+            {
+                GteMatrix *matrix = (GteMatrix *)obj->pad48;
+                /* Reload the scratch address in a0 and a1 for each matrix call. */
+                register GteMatrix *work asm("a0");
+                register GteMatrix *rotation asm("a1");
+
+                work = &D_1F800000;
+                func_80024AEC(work);
+                angles.x = obj->unk30 >> 16;
+                angles.y = obj->unk34 >> 16;
+                angles.z = obj->unk38 >> 16;
+                rotation = &D_1F800000;
+                MulMatrix0(parent->pad48, rotation, matrix);
+                ApplyRotMatrix(&angles, matrix->t);
+                matrix->t[0] += parent->x.h.i;
+                matrix->t[1] += parent->y.h.i;
+                matrix->t[2] += parent->z.h.i;
+                obj->x.h.i = matrix->t[0];
+                obj->y.h.i = matrix->t[1];
+                obj->z.h.i = matrix->t[2];
+            }
             break;
         case 2:
         case 3:
             parent = obj->unk90;
-            positionChild(obj, parent, &angles, 2);
+            {
+                GteMatrix *matrix = (GteMatrix *)obj->pad48;
+                /* Reload the scratch address in a0 and a1 for each matrix call. */
+                register GteMatrix *work asm("a0");
+                register GteMatrix *rotation asm("a1");
+
+                work = &D_1F800000;
+                func_80024AEC(work);
+                rotation = &D_1F800000;
+                RotMatrixZ(parent->unk80, rotation);
+                rotation = &D_1F800000;
+                RotMatrixY(parent->unkB4, rotation);
+                angles.x = obj->unk30 >> 16;
+                angles.y = obj->unk34 >> 16;
+                angles.z = obj->unk38 >> 16;
+                rotation = &D_1F800000;
+                MulMatrix0(parent->pad48, rotation, matrix);
+                ApplyRotMatrix(&angles, matrix->t);
+                matrix->t[0] += parent->x.h.i;
+                matrix->t[1] += parent->y.h.i;
+                matrix->t[2] += parent->z.h.i;
+                obj->x.h.i = matrix->t[0];
+                obj->y.h.i = matrix->t[1];
+                obj->z.h.i = matrix->t[2];
+            }
             break;
         case 4:
         case 5:
             parent = obj->unk90;
-            positionChild(obj, parent, &angles, 1);
+            {
+                GteMatrix *matrix = (GteMatrix *)obj->pad48;
+                /* Reload the scratch address in a0 and a1 for each matrix call. */
+                register GteMatrix *work asm("a0");
+                register GteMatrix *rotation asm("a1");
+
+                work = &D_1F800000;
+                func_80024AEC(work);
+                rotation = &D_1F800000;
+                RotMatrixZ(parent->unk80, rotation);
+                angles.x = obj->unk30 >> 16;
+                angles.y = obj->unk34 >> 16;
+                angles.z = obj->unk38 >> 16;
+                rotation = &D_1F800000;
+                MulMatrix0(parent->pad48, rotation, matrix);
+                ApplyRotMatrix(&angles, matrix->t);
+                matrix->t[0] += parent->x.h.i;
+                matrix->t[1] += parent->y.h.i;
+                matrix->t[2] += parent->z.h.i;
+                obj->x.h.i = matrix->t[0];
+                obj->y.h.i = matrix->t[1];
+                obj->z.h.i = matrix->t[2];
+            }
             break;
         }
         break;
@@ -1435,19 +1891,11 @@ typedef struct {
 
 extern u8 *D_1F80031C;
 
-/* Copy the source into the work buffer before blending toward the target. */
-static inline void blendModel(Obj *obj) {
-    X06Model *m = (X06Model *)obj;
-
-    m->amount = obj->unk76;
-    func_80028638(m->source, m->work);
-    func_80027A30(m->work, m->target, m->amount);
-}
-
 /* Blend the model and move the four linked objects apart and back. */
 s32 func_8011A304(Obj *obj) {
     Obj *child;
     /* Preserve both model base reads before calculating the target. */
+    /* Keep the target base in v1 while reading the file header. */
     register u8 *target asm("v1");
     u8 *header;
 
@@ -1505,7 +1953,13 @@ s32 func_8011A304(Obj *obj) {
             obj->unk7++;
         }
     blend:
-        blendModel(obj);
+        {
+            X06Model *m = (X06Model *)obj;
+
+            m->amount = obj->unk76;
+            func_80028638(m->source, m->work);
+            func_80027A30(m->work, m->target, m->amount);
+        }
         break;
     case 4:
         obj->unkA = 21;
@@ -1513,21 +1967,6 @@ s32 func_8011A304(Obj *obj) {
         return 1;
     }
     return 0;
-}
-
-
-static inline void advanceBlendCamera(Obj *obj, Obj *camera) {
-    /* Keep the amount update before the area check. */
-    do {
-        obj->unk76 -= obj->unk74;
-    } while (0);
-    if (!D_8009BCCA) {
-        obj->unk7A += 16;
-        camera->unk34 += obj->unk7A >> 8;
-        if (camera->unk34 > 0) {
-            camera->unk34 = 0;
-        }
-    }
 }
 
 /* The caller keeps the header and the separately loaded target base live
@@ -1545,24 +1984,10 @@ static inline void advanceBlendCamera(Obj *obj, Obj *camera) {
     func_80028638(((X06Model *)obj)->source, ((X06Model *)obj)->work); \
 }
 
-static inline void finishModelBlend(Obj *obj, s32 index, s32 amount) {
-    X06Model *m = (X06Model *)obj;
-
-    obj->unk76 = amount;
-    if (index == 0) {
-        /* Keep the reset before the model table reads. */
-        *(volatile s16 *)&m->index = 0;
-    } else {
-        m->index = index;
-    }
-    m->source = ((s32 *)D_1F800334)[index + 1] + (u8 *)D_1F8002F8[15];
-    obj->unkA = 21;
-    obj->unk7 = 0;
-}
-
 /* Blend to the next model in the sequence and adjust the camera offset. */
 s32 func_8011A588(Obj *obj) {
     Obj *camera = D_8009BCB8;
+    /* Keep the target base in v1 while reading the file header. */
     register u8 *target asm("v1");
     u8 *header;
 
@@ -1583,32 +2008,94 @@ s32 func_8011A588(Obj *obj) {
     case 2:
         obj->unk76 -= obj->unk74;
         if (obj->unk76 < -4096) {
-            finishModelBlend(obj, 1, -4096);
+            {
+                X06Model *m = (X06Model *)obj;
+
+                obj->unk76 = -4096;
+                m->index = 1;
+                m->source = ((s32 *)D_1F800334)[2] + (u8 *)D_1F8002F8[15];
+                obj->unkA = 21;
+                obj->unk7 = 0;
+            }
             return 1;
         }
-        blendModel(obj);
+        {
+            X06Model *m = (X06Model *)obj;
+
+            m->amount = obj->unk76;
+            func_80028638(m->source, m->work);
+            func_80027A30(m->work, m->target, m->amount);
+        }
         break;
     case 3:
         BEGIN_MODEL_BLEND(obj, D_1F800314, 7, 128);
         break;
     case 4:
-        advanceBlendCamera(obj, camera);
+        /* Keep the amount update before the area check. */
+        do {
+            obj->unk76 -= obj->unk74;
+        } while (0);
+        if (!D_8009BCCA) {
+            obj->unk7A += 16;
+            camera->unk34 += obj->unk7A >> 8;
+            if (camera->unk34 > 0) {
+                camera->unk34 = 0;
+            }
+        }
         if (obj->unk76 < -4096) {
-            finishModelBlend(obj, 2, -4096);
+            {
+                X06Model *m = (X06Model *)obj;
+
+                obj->unk76 = -4096;
+                m->index = 2;
+                m->source = ((s32 *)D_1F800334)[3] + (u8 *)D_1F8002F8[15];
+                obj->unkA = 21;
+                obj->unk7 = 0;
+            }
             return 1;
         }
-        blendModel(obj);
+        {
+            X06Model *m = (X06Model *)obj;
+
+            m->amount = obj->unk76;
+            func_80028638(m->source, m->work);
+            func_80027A30(m->work, m->target, m->amount);
+        }
         break;
     case 5:
         BEGIN_MODEL_BLEND(obj, D_1F800318, 8, 128);
         break;
     case 6:
-        advanceBlendCamera(obj, camera);
+        /* Keep the amount update before the area check. */
+        do {
+            obj->unk76 -= obj->unk74;
+        } while (0);
+        if (!D_8009BCCA) {
+            obj->unk7A += 16;
+            camera->unk34 += obj->unk7A >> 8;
+            if (camera->unk34 > 0) {
+                camera->unk34 = 0;
+            }
+        }
         if (obj->unk76 < -4096) {
-            finishModelBlend(obj, 3, -4096);
+            {
+                X06Model *m = (X06Model *)obj;
+
+                obj->unk76 = -4096;
+                m->index = 3;
+                m->source = ((s32 *)D_1F800334)[4] + (u8 *)D_1F8002F8[15];
+                obj->unkA = 21;
+                obj->unk7 = 0;
+            }
             return 2;
         }
-        blendModel(obj);
+        {
+            X06Model *m = (X06Model *)obj;
+
+            m->amount = obj->unk76;
+            func_80028638(m->source, m->work);
+            func_80027A30(m->work, m->target, m->amount);
+        }
         break;
     }
     return 0;
@@ -1616,6 +2103,7 @@ s32 func_8011A588(Obj *obj) {
 
 /* Blend in reverse order and bounce once before settling on model zero. */
 s32 func_8011A8B0(Obj *obj) {
+    /* Keep the target base in v1 while reading the file header. */
     register u8 *target asm("v1");
     u8 *header;
 
@@ -1635,10 +2123,24 @@ s32 func_8011A8B0(Obj *obj) {
     case 2:
         obj->unk76 += obj->unk74;
         if (obj->unk76 > 4096) {
-            finishModelBlend(obj, 2, 4096);
+            {
+                X06Model *m = (X06Model *)obj;
+
+                obj->unk76 = 4096;
+                m->index = 2;
+                m->source = ((s32 *)D_1F800334)[3] + (u8 *)D_1F8002F8[15];
+                obj->unkA = 21;
+                obj->unk7 = 0;
+            }
             return 1;
         }
-        blendModel(obj);
+        {
+            X06Model *m = (X06Model *)obj;
+
+            m->amount = obj->unk76;
+            func_80028638(m->source, m->work);
+            func_80027A30(m->work, m->target, m->amount);
+        }
         break;
     case 3:
         BEGIN_MODEL_BLEND(obj, D_1F800314, 7, 256);
@@ -1646,10 +2148,24 @@ s32 func_8011A8B0(Obj *obj) {
     case 4:
         obj->unk76 += obj->unk74;
         if (obj->unk76 > 4096) {
-            finishModelBlend(obj, 1, 4096);
+            {
+                X06Model *m = (X06Model *)obj;
+
+                obj->unk76 = 4096;
+                m->index = 1;
+                m->source = ((s32 *)D_1F800334)[2] + (u8 *)D_1F8002F8[15];
+                obj->unkA = 21;
+                obj->unk7 = 0;
+            }
             return 1;
         }
-        blendModel(obj);
+        {
+            X06Model *m = (X06Model *)obj;
+
+            m->amount = obj->unk76;
+            func_80028638(m->source, m->work);
+            func_80027A30(m->work, m->target, m->amount);
+        }
         break;
     case 5:
         BEGIN_MODEL_BLEND(obj, D_1F800310, 6, 512);
@@ -1660,7 +2176,13 @@ s32 func_8011A8B0(Obj *obj) {
             obj->unk74 = -640;
             obj->unk7++;
         }
-        blendModel(obj);
+        {
+            X06Model *m = (X06Model *)obj;
+
+            m->amount = obj->unk76;
+            func_80028638(m->source, m->work);
+            func_80027A30(m->work, m->target, m->amount);
+        }
         break;
     case 7:
         obj->unk76 += obj->unk74;
@@ -1668,15 +2190,36 @@ s32 func_8011A8B0(Obj *obj) {
             obj->unk74 = 640;
             obj->unk7++;
         }
-        blendModel(obj);
+        {
+            X06Model *m = (X06Model *)obj;
+
+            m->amount = obj->unk76;
+            func_80028638(m->source, m->work);
+            func_80027A30(m->work, m->target, m->amount);
+        }
         break;
     case 8:
         obj->unk76 += obj->unk74;
         if (obj->unk76 > 4096) {
-            finishModelBlend(obj, 0, 4096);
+            {
+                X06Model *m = (X06Model *)obj;
+
+                obj->unk76 = 4096;
+                /* Keep the reset before the model table reads. */
+                *(volatile s16 *)&m->index = 0;
+                m->source = ((s32 *)D_1F800334)[1] + (u8 *)D_1F8002F8[15];
+                obj->unkA = 21;
+                obj->unk7 = 0;
+            }
             return 1;
         }
-        blendModel(obj);
+        {
+            X06Model *m = (X06Model *)obj;
+
+            m->amount = obj->unk76;
+            func_80028638(m->source, m->work);
+            func_80027A30(m->work, m->target, m->amount);
+        }
         break;
     }
     return 0;
@@ -1766,7 +2309,7 @@ typedef struct {
 void SetSprt8(void *);
 
 /* Allocate and submit an eight-pixel sprite using the selected palette. */
-inline void func_8011AE68(s16 x, s16 y, u8 u, u8 v, s32 palette) {
+void func_8011AE68(s16 x, s16 y, u8 u, u8 v, s32 palette) {
     X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
 
     SetSprt8(sprite);
@@ -1826,40 +2369,210 @@ void func_8011AFF0(u8 *context) {
     func_8011C0BC(context, 24, 208);
 }
 
-/* Compute both digits before either sprite is submitted. */
-static inline void drawTimePair(s16 x, s16 y, s16 value) {
-    s16 tens = value / 10;
-    s16 units;
-
-    tens %= 10;
-    units = value % 10;
-    func_8011AE68(x, y, tens * 8, 24, 0);
-    func_8011AE68(x + 8, y, units * 8, 24, 0);
-}
-
 /* Draw the live time label, separators and five digits. */
 void func_8011B084(u8 *context, s16 x, s16 y) {
     s16 frames = D_8009C34A;
     s16 value, digit;
 
-    func_8011AE68(x, y, 32, 40, 0);
-    func_8011AE68(x + 8, y, 72, 32, 0);
-    func_8011AE68(x + 16, y, 104, 32, 0);
-    func_8011AE68(x + 24, y, 40, 32, 0);
-    func_8011AE68(x + 48, y, 56, 16, 0);
-    func_8011AE68(x + 72, y, 16, 16, 0);
+    /* Stage each glyph's X and U before allocating the sprite. */
+    {
+        u8 u = 32;
+        X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+
+        SetSprt8(sprite);
+        sprite->code |= 1;
+        SetSemiTrans(sprite, 0);
+        sprite->x = x;
+        sprite->y = y;
+        sprite->u = u;
+        sprite->v = 40;
+        sprite->clut = GetClut(0x170, 0x1F0);
+        AddPrim(D_1F8001E0 + 4, sprite);
+        D_1F800164 += sizeof(*sprite);
+    }
+    {
+        s16 px = x + 8;
+        u8 u = 72;
+        X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+
+        SetSprt8(sprite);
+        sprite->code |= 1;
+        SetSemiTrans(sprite, 0);
+        sprite->x = px;
+        sprite->y = y;
+        sprite->u = u;
+        sprite->v = 32;
+        sprite->clut = GetClut(0x170, 0x1F0);
+        AddPrim(D_1F8001E0 + 4, sprite);
+        D_1F800164 += sizeof(*sprite);
+    }
+    {
+        s16 px = x + 16;
+        u8 u = 104;
+        X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+
+        SetSprt8(sprite);
+        sprite->code |= 1;
+        SetSemiTrans(sprite, 0);
+        sprite->x = px;
+        sprite->y = y;
+        sprite->u = u;
+        sprite->v = 32;
+        sprite->clut = GetClut(0x170, 0x1F0);
+        AddPrim(D_1F8001E0 + 4, sprite);
+        D_1F800164 += sizeof(*sprite);
+    }
+    {
+        s16 px = x + 24;
+        u8 u = 40;
+        X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+
+        SetSprt8(sprite);
+        sprite->code |= 1;
+        SetSemiTrans(sprite, 0);
+        sprite->x = px;
+        sprite->y = y;
+        sprite->u = u;
+        sprite->v = 32;
+        sprite->clut = GetClut(0x170, 0x1F0);
+        AddPrim(D_1F8001E0 + 4, sprite);
+        D_1F800164 += sizeof(*sprite);
+    }
+    {
+        s16 px = x + 48;
+        u8 u = 56;
+        X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+
+        SetSprt8(sprite);
+        sprite->code |= 1;
+        SetSemiTrans(sprite, 0);
+        sprite->x = px;
+        sprite->y = y;
+        sprite->u = u;
+        sprite->v = 16;
+        sprite->clut = GetClut(0x170, 0x1F0);
+        AddPrim(D_1F8001E0 + 4, sprite);
+        D_1F800164 += sizeof(*sprite);
+    }
+    {
+        s16 px = x + 72;
+        u8 u = 16;
+        X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+
+        SetSprt8(sprite);
+        sprite->code |= 1;
+        SetSemiTrans(sprite, 0);
+        sprite->x = px;
+        sprite->y = y;
+        sprite->u = u;
+        sprite->v = 16;
+        sprite->clut = GetClut(0x170, 0x1F0);
+        AddPrim(D_1F8001E0 + 4, sprite);
+        D_1F800164 += sizeof(*sprite);
+    }
 
     value = frames / 3600;
     digit = value % 10;
-    func_8011AE68(x + 40, y, digit * 8, 24, 0);
+    {
+        s16 px = x + 40;
+        u8 u = digit * 8;
+        X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+
+        SetSprt8(sprite);
+        sprite->code |= 1;
+        SetSemiTrans(sprite, 0);
+        sprite->x = px;
+        sprite->y = y;
+        sprite->u = u;
+        sprite->v = 24;
+        sprite->clut = GetClut(0x170, 0x1F0);
+        AddPrim(D_1F8001E0 + 4, sprite);
+        D_1F800164 += sizeof(*sprite);
+    }
 
     value = frames / 60;
     value %= 60;
-    drawTimePair(x + 56, y, value);
+    {
+        s16 tens = value / 10;
+        s16 units;
+
+        tens %= 10;
+        units = value % 10;
+        {
+            s16 px = x + 56;
+            u8 u = tens * 8;
+            X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+
+            SetSprt8(sprite);
+            sprite->code |= 1;
+            SetSemiTrans(sprite, 0);
+            sprite->x = px;
+            sprite->y = y;
+            sprite->u = u;
+            sprite->v = 24;
+            sprite->clut = GetClut(0x170, 0x1F0);
+            AddPrim(D_1F8001E0 + 4, sprite);
+            D_1F800164 += sizeof(*sprite);
+        }
+        {
+            s16 px = x + 64;
+            u8 u = units * 8;
+            X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+
+            SetSprt8(sprite);
+            sprite->code |= 1;
+            SetSemiTrans(sprite, 0);
+            sprite->x = px;
+            sprite->y = y;
+            sprite->u = u;
+            sprite->v = 24;
+            sprite->clut = GetClut(0x170, 0x1F0);
+            AddPrim(D_1F8001E0 + 4, sprite);
+            D_1F800164 += sizeof(*sprite);
+        }
+    }
 
     value = frames % 60;
     value = value * 100 / 60;
-    drawTimePair(x + 80, y, value);
+    {
+        s16 tens = value / 10;
+        s16 units;
+
+        tens %= 10;
+        units = value % 10;
+        {
+            s16 px = x + 80;
+            u8 u = tens * 8;
+            X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+
+            SetSprt8(sprite);
+            sprite->code |= 1;
+            SetSemiTrans(sprite, 0);
+            sprite->x = px;
+            sprite->y = y;
+            sprite->u = u;
+            sprite->v = 24;
+            sprite->clut = GetClut(0x170, 0x1F0);
+            AddPrim(D_1F8001E0 + 4, sprite);
+            D_1F800164 += sizeof(*sprite);
+        }
+        {
+            s16 px = x + 88;
+            u8 u = units * 8;
+            X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+
+            SetSprt8(sprite);
+            sprite->code |= 1;
+            SetSemiTrans(sprite, 0);
+            sprite->x = px;
+            sprite->y = y;
+            sprite->u = u;
+            sprite->v = 24;
+            sprite->clut = GetClut(0x170, 0x1F0);
+            AddPrim(D_1F8001E0 + 4, sprite);
+            D_1F800164 += sizeof(*sprite);
+        }
+    }
     func_8004F24C(21, 1);
 }
 
@@ -1867,24 +2580,205 @@ void func_8011B084(u8 *context, s16 x, s16 y) {
 void func_8011B7F0(u8 *context, s16 x, s16 y) {
     s16 value, digit;
 
-    func_8011AE68(x, y, 16, 32, 0);
-    func_8011AE68(x + 8, y, 40, 32, 0);
-    func_8011AE68(x + 16, y, 24, 40, 0);
-    func_8011AE68(x + 24, y, 32, 40, 0);
-    func_8011AE68(x + 48, y, 56, 16, 0);
-    func_8011AE68(x + 72, y, 16, 16, 0);
+    /* Stage each glyph's X and U before allocating the sprite. */
+    {
+        u8 u = 16;
+        X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+
+        SetSprt8(sprite);
+        sprite->code |= 1;
+        SetSemiTrans(sprite, 0);
+        sprite->x = x;
+        sprite->y = y;
+        sprite->u = u;
+        sprite->v = 32;
+        sprite->clut = GetClut(0x170, 0x1F0);
+        AddPrim(D_1F8001E0 + 4, sprite);
+        D_1F800164 += sizeof(*sprite);
+    }
+    {
+        s16 px = x + 8;
+        u8 u = 40;
+        X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+
+        SetSprt8(sprite);
+        sprite->code |= 1;
+        SetSemiTrans(sprite, 0);
+        sprite->x = px;
+        sprite->y = y;
+        sprite->u = u;
+        sprite->v = 32;
+        sprite->clut = GetClut(0x170, 0x1F0);
+        AddPrim(D_1F8001E0 + 4, sprite);
+        D_1F800164 += sizeof(*sprite);
+    }
+    {
+        s16 px = x + 16;
+        u8 u = 24;
+        X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+
+        SetSprt8(sprite);
+        sprite->code |= 1;
+        SetSemiTrans(sprite, 0);
+        sprite->x = px;
+        sprite->y = y;
+        sprite->u = u;
+        sprite->v = 40;
+        sprite->clut = GetClut(0x170, 0x1F0);
+        AddPrim(D_1F8001E0 + 4, sprite);
+        D_1F800164 += sizeof(*sprite);
+    }
+    {
+        s16 px = x + 24;
+        u8 u = 32;
+        X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+
+        SetSprt8(sprite);
+        sprite->code |= 1;
+        SetSemiTrans(sprite, 0);
+        sprite->x = px;
+        sprite->y = y;
+        sprite->u = u;
+        sprite->v = 40;
+        sprite->clut = GetClut(0x170, 0x1F0);
+        AddPrim(D_1F8001E0 + 4, sprite);
+        D_1F800164 += sizeof(*sprite);
+    }
+    {
+        s16 px = x + 48;
+        u8 u = 56;
+        X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+
+        SetSprt8(sprite);
+        sprite->code |= 1;
+        SetSemiTrans(sprite, 0);
+        sprite->x = px;
+        sprite->y = y;
+        sprite->u = u;
+        sprite->v = 16;
+        sprite->clut = GetClut(0x170, 0x1F0);
+        AddPrim(D_1F8001E0 + 4, sprite);
+        D_1F800164 += sizeof(*sprite);
+    }
+    {
+        s16 px = x + 72;
+        u8 u = 16;
+        X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+
+        SetSprt8(sprite);
+        sprite->code |= 1;
+        SetSemiTrans(sprite, 0);
+        sprite->x = px;
+        sprite->y = y;
+        sprite->u = u;
+        sprite->v = 16;
+        sprite->clut = GetClut(0x170, 0x1F0);
+        AddPrim(D_1F8001E0 + 4, sprite);
+        D_1F800164 += sizeof(*sprite);
+    }
 
     value = D_8009C338 / 3600;
     digit = value % 10;
-    func_8011AE68(x + 40, y, digit * 8, 24, 0);
+    {
+        s16 px = x + 40;
+        u8 u = digit * 8;
+        X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+
+        SetSprt8(sprite);
+        sprite->code |= 1;
+        SetSemiTrans(sprite, 0);
+        sprite->x = px;
+        sprite->y = y;
+        sprite->u = u;
+        sprite->v = 24;
+        sprite->clut = GetClut(0x170, 0x1F0);
+        AddPrim(D_1F8001E0 + 4, sprite);
+        D_1F800164 += sizeof(*sprite);
+    }
 
     value = D_8009C338 / 60;
     value %= 60;
-    drawTimePair(x + 56, y, value);
+    {
+        s16 tens = value / 10;
+        s16 units;
+
+        tens %= 10;
+        units = value % 10;
+        {
+            s16 px = x + 56;
+            u8 u = tens * 8;
+            X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+
+            SetSprt8(sprite);
+            sprite->code |= 1;
+            SetSemiTrans(sprite, 0);
+            sprite->x = px;
+            sprite->y = y;
+            sprite->u = u;
+            sprite->v = 24;
+            sprite->clut = GetClut(0x170, 0x1F0);
+            AddPrim(D_1F8001E0 + 4, sprite);
+            D_1F800164 += sizeof(*sprite);
+        }
+        {
+            s16 px = x + 64;
+            u8 u = units * 8;
+            X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+
+            SetSprt8(sprite);
+            sprite->code |= 1;
+            SetSemiTrans(sprite, 0);
+            sprite->x = px;
+            sprite->y = y;
+            sprite->u = u;
+            sprite->v = 24;
+            sprite->clut = GetClut(0x170, 0x1F0);
+            AddPrim(D_1F8001E0 + 4, sprite);
+            D_1F800164 += sizeof(*sprite);
+        }
+    }
 
     value = D_8009C338 % 60;
     value = value * 100 / 60;
-    drawTimePair(x + 80, y, value);
+    {
+        s16 tens = value / 10;
+        s16 units;
+
+        tens %= 10;
+        units = value % 10;
+        {
+            s16 px = x + 80;
+            u8 u = tens * 8;
+            X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+
+            SetSprt8(sprite);
+            sprite->code |= 1;
+            SetSemiTrans(sprite, 0);
+            sprite->x = px;
+            sprite->y = y;
+            sprite->u = u;
+            sprite->v = 24;
+            sprite->clut = GetClut(0x170, 0x1F0);
+            AddPrim(D_1F8001E0 + 4, sprite);
+            D_1F800164 += sizeof(*sprite);
+        }
+        {
+            s16 px = x + 88;
+            u8 u = units * 8;
+            X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+
+            SetSprt8(sprite);
+            sprite->code |= 1;
+            SetSemiTrans(sprite, 0);
+            sprite->x = px;
+            sprite->y = y;
+            sprite->u = u;
+            sprite->v = 24;
+            sprite->clut = GetClut(0x170, 0x1F0);
+            AddPrim(D_1F8001E0 + 4, sprite);
+            D_1F800164 += sizeof(*sprite);
+        }
+    }
     func_8004F24C(21, 1);
 }
 
@@ -1962,56 +2856,6 @@ typedef struct {
     s8 x, y;
 } X06Part;
 
-/* Insert a textured quad into the frame ordering table when its depth fits. */
-static inline s32 x06Submit(X06Quad *quad, u8 *ot, s32 depth, u32 flag) {
-    s32 offset = depth * 4;
-    /* Keep the table base in v0 for the offset-first addition. */
-    register u32 start asm("v0") = (u32)ot;
-    u32 *entry;
-    u32 previous;
-
-    if (offset < 0) {
-        offset = 0;
-    }
-    entry = (u32 *)(offset + start);
-    if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
-        return 1;
-    }
-    previous = *entry;
-    *entry = (u32)quad;
-    quad->tag = previous | flag;
-    return 0;
-}
-
-/* Set texture coordinates, palette and depth for a visible sprite part. */
-static inline void x06DrawPart(Obj *obj, X06Quad *quad, X06Part *part) {
-    s32 failed;
-    /* Load depth before the signed layer. */
-    register s32 z asm("v1");
-
-    if (func_80045AF8((u8 *)quad)) {
-        ((u8 *)quad)[7] = 0x2D;
-        SetSemiTrans(quad, obj->unkD >> 7);
-        quad->uv0 = part->uv0;
-        quad->uv1 = part->uv1;
-        quad->uv2 = part->uv2;
-        quad->uv3 = part->uv3;
-        ((u16 *)&quad->uv1)[1] += obj->unk1E;
-        if (obj->unkD & 1) {
-            ((u16 *)&quad->uv0)[1] = obj->unk8;
-        }
-        if (obj->unkB) {
-            failed = x06Submit(quad, D_1F8001E0 + 16, obj->unkF, 0x09000000);
-        } else {
-            z = D_1F800074;
-            failed = x06Submit(quad, D_1F8001E0 + 16, obj->unkF + z, 0x09000000);
-        }
-        if (!failed) {
-            D_1F800164 += sizeof(*quad);
-        }
-    }
-}
-
 /* Draw visible sprite parts at their original size with optional mirroring. */
 void func_8011C234(Obj *obj) {
     X06Quad *quad;
@@ -2055,7 +2899,71 @@ void func_8011C234(Obj *obj) {
         quad->y2 = quad->y0 + part->height;
         quad->x3 = quad->x1;
         *(volatile s16 *)&quad->y3 = quad->y2;
-        x06DrawPart(obj, quad, part);
+        {
+            s32 failed;
+            /* Load depth before the signed layer. */
+            register s32 z asm("v1");
+
+            if (func_80045AF8((u8 *)quad)) {
+                ((u8 *)quad)[7] = 0x2D;
+                SetSemiTrans(quad, obj->unkD >> 7);
+                quad->uv0 = part->uv0;
+                quad->uv1 = part->uv1;
+                quad->uv2 = part->uv2;
+                quad->uv3 = part->uv3;
+                ((u16 *)&quad->uv1)[1] += obj->unk1E;
+                if (obj->unkD & 1) {
+                    ((u16 *)&quad->uv0)[1] = obj->unk8;
+                }
+                if (obj->unkB) {
+                    u32 flag = 0x09000000;
+                    s32 offset = obj->unkF * 4;
+                    /* Keep the table base in v0 for the offset-first addition. */
+                    register u32 start asm("v0") = (u32)(D_1F8001E0 + 16);
+                    u32 *entry;
+                    u32 previous;
+
+                    if (offset < 0) {
+                        offset = 0;
+                    }
+                    entry = (u32 *)(offset + start);
+                    if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                        failed = 1;
+                    } else {
+                        previous = *entry;
+                        *entry = (u32)quad;
+                        quad->tag = previous | flag;
+                        failed = 0;
+                    }
+                } else {
+                    z = D_1F800074;
+                    {
+                        u32 flag = 0x09000000;
+                        s32 offset = (obj->unkF + z) * 4;
+                        /* Keep the table base in v0 for the offset-first addition. */
+                        register u32 start asm("v0") = (u32)(D_1F8001E0 + 16);
+                        u32 *entry;
+                        u32 previous;
+
+                        if (offset < 0) {
+                            offset = 0;
+                        }
+                        entry = (u32 *)(offset + start);
+                        if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                            failed = 1;
+                        } else {
+                            previous = *entry;
+                            *entry = (u32)quad;
+                            quad->tag = previous | flag;
+                            failed = 0;
+                        }
+                    }
+                }
+                if (!failed) {
+                    D_1F800164 += sizeof(*quad);
+                }
+            }
+        }
         part++;
     } while (--count);
 }
@@ -2101,7 +3009,71 @@ void func_8011C500(Obj *obj) {
         quad->x3 = quad->x1;
         /* Finish the last vertex before passing the quad for clipping. */
         *(volatile s16 *)&quad->y3 = quad->y2;
-        x06DrawPart(obj, quad, part);
+        {
+            s32 failed;
+            /* Load depth before the signed layer. */
+            register s32 z asm("v1");
+
+            if (func_80045AF8((u8 *)quad)) {
+                ((u8 *)quad)[7] = 0x2D;
+                SetSemiTrans(quad, obj->unkD >> 7);
+                quad->uv0 = part->uv0;
+                quad->uv1 = part->uv1;
+                quad->uv2 = part->uv2;
+                quad->uv3 = part->uv3;
+                ((u16 *)&quad->uv1)[1] += obj->unk1E;
+                if (obj->unkD & 1) {
+                    ((u16 *)&quad->uv0)[1] = obj->unk8;
+                }
+                if (obj->unkB) {
+                    u32 flag = 0x09000000;
+                    s32 offset = obj->unkF * 4;
+                    /* Keep the table base in v0 for the offset-first addition. */
+                    register u32 start asm("v0") = (u32)(D_1F8001E0 + 16);
+                    u32 *entry;
+                    u32 previous;
+
+                    if (offset < 0) {
+                        offset = 0;
+                    }
+                    entry = (u32 *)(offset + start);
+                    if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                        failed = 1;
+                    } else {
+                        previous = *entry;
+                        *entry = (u32)quad;
+                        quad->tag = previous | flag;
+                        failed = 0;
+                    }
+                } else {
+                    z = D_1F800074;
+                    {
+                        u32 flag = 0x09000000;
+                        s32 offset = (obj->unkF + z) * 4;
+                        /* Keep the table base in v0 for the offset-first addition. */
+                        register u32 start asm("v0") = (u32)(D_1F8001E0 + 16);
+                        u32 *entry;
+                        u32 previous;
+
+                        if (offset < 0) {
+                            offset = 0;
+                        }
+                        entry = (u32 *)(offset + start);
+                        if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                            failed = 1;
+                        } else {
+                            previous = *entry;
+                            *entry = (u32)quad;
+                            quad->tag = previous | flag;
+                            failed = 0;
+                        }
+                    }
+                }
+                if (!failed) {
+                    D_1F800164 += sizeof(*quad);
+                }
+            }
+        }
         part++;
     } while (--count);
 }
@@ -2192,7 +3164,71 @@ void func_8011C824(Obj *obj) {
             quad->x2 = X06_PROJECT(x, D_8007DB88, dx + width, dy + height, angle, 192);
             quad->y2 = X06_PROJECT(y, D_8007D988, dx + width, dy + height, angle, 192);
         }
-        x06DrawPart(obj, quad, part);
+        {
+            s32 failed;
+            /* Load depth before the signed layer. */
+            register s32 z asm("v1");
+
+            if (func_80045AF8((u8 *)quad)) {
+                ((u8 *)quad)[7] = 0x2D;
+                SetSemiTrans(quad, obj->unkD >> 7);
+                quad->uv0 = part->uv0;
+                quad->uv1 = part->uv1;
+                quad->uv2 = part->uv2;
+                quad->uv3 = part->uv3;
+                ((u16 *)&quad->uv1)[1] += obj->unk1E;
+                if (obj->unkD & 1) {
+                    ((u16 *)&quad->uv0)[1] = obj->unk8;
+                }
+                if (obj->unkB) {
+                    u32 flag = 0x09000000;
+                    s32 offset = obj->unkF * 4;
+                    /* Keep the table base in v0 for the offset-first addition. */
+                    register u32 start asm("v0") = (u32)(D_1F8001E0 + 16);
+                    u32 *entry;
+                    u32 previous;
+
+                    if (offset < 0) {
+                        offset = 0;
+                    }
+                    entry = (u32 *)(offset + start);
+                    if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                        failed = 1;
+                    } else {
+                        previous = *entry;
+                        *entry = (u32)quad;
+                        quad->tag = previous | flag;
+                        failed = 0;
+                    }
+                } else {
+                    z = D_1F800074;
+                    {
+                        u32 flag = 0x09000000;
+                        s32 offset = (obj->unkF + z) * 4;
+                        /* Keep the table base in v0 for the offset-first addition. */
+                        register u32 start asm("v0") = (u32)(D_1F8001E0 + 16);
+                        u32 *entry;
+                        u32 previous;
+
+                        if (offset < 0) {
+                            offset = 0;
+                        }
+                        entry = (u32 *)(offset + start);
+                        if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                            failed = 1;
+                        } else {
+                            previous = *entry;
+                            *entry = (u32)quad;
+                            quad->tag = previous | flag;
+                            failed = 0;
+                        }
+                    }
+                }
+                if (!failed) {
+                    D_1F800164 += sizeof(*quad);
+                }
+            }
+        }
         part++;
     } while (--D_1F800078);
 }
@@ -2263,7 +3299,71 @@ void func_8011CF38(Obj *obj) {
             quad->x2 = X06_PROJECT(x, D_8007DB88, dx + width, dy + height, angle, 192);
             quad->y2 = X06_PROJECT(y, D_8007D988, dx + width, dy + height, angle, 192);
         }
-        x06DrawPart(obj, quad, part);
+        {
+            s32 failed;
+            /* Load depth before the signed layer. */
+            register s32 z asm("v1");
+
+            if (func_80045AF8((u8 *)quad)) {
+                ((u8 *)quad)[7] = 0x2D;
+                SetSemiTrans(quad, obj->unkD >> 7);
+                quad->uv0 = part->uv0;
+                quad->uv1 = part->uv1;
+                quad->uv2 = part->uv2;
+                quad->uv3 = part->uv3;
+                ((u16 *)&quad->uv1)[1] += obj->unk1E;
+                if (obj->unkD & 1) {
+                    ((u16 *)&quad->uv0)[1] = obj->unk8;
+                }
+                if (obj->unkB) {
+                    u32 flag = 0x09000000;
+                    s32 offset = obj->unkF * 4;
+                    /* Keep the table base in v0 for the offset-first addition. */
+                    register u32 start asm("v0") = (u32)(D_1F8001E0 + 16);
+                    u32 *entry;
+                    u32 previous;
+
+                    if (offset < 0) {
+                        offset = 0;
+                    }
+                    entry = (u32 *)(offset + start);
+                    if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                        failed = 1;
+                    } else {
+                        previous = *entry;
+                        *entry = (u32)quad;
+                        quad->tag = previous | flag;
+                        failed = 0;
+                    }
+                } else {
+                    z = D_1F800074;
+                    {
+                        u32 flag = 0x09000000;
+                        s32 offset = (obj->unkF + z) * 4;
+                        /* Keep the table base in v0 for the offset-first addition. */
+                        register u32 start asm("v0") = (u32)(D_1F8001E0 + 16);
+                        u32 *entry;
+                        u32 previous;
+
+                        if (offset < 0) {
+                            offset = 0;
+                        }
+                        entry = (u32 *)(offset + start);
+                        if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                            failed = 1;
+                        } else {
+                            previous = *entry;
+                            *entry = (u32)quad;
+                            quad->tag = previous | flag;
+                            failed = 0;
+                        }
+                    }
+                }
+                if (!failed) {
+                    D_1F800164 += sizeof(*quad);
+                }
+            }
+        }
         part++;
     } while (--D_1F800078);
 }
@@ -2286,20 +3386,25 @@ s32 func_8011D6A8(void) {
     return result;
 }
 
-
-static inline s32 x06_overlap(Obj *obj, Obj *other) {
-    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 0x14) >= 0x29) {
-        return 0;
-    }
-    if ((u16)((obj->unk40->h.i - other->unk40->h.i) + (obj->unk6C + other->unk6C)) > obj->unk6E + other->unk6E) {
-        return 0;
-    }
-    return (u16)((obj->y.h.i - other->y.h.i) + (obj->unk70 + other->unk70)) <= obj->unk72 + other->unk72;
-}
-
 /* Trigger the contact reaction and decrement the linked task counter. */
 void func_8011D6F8(Obj *obj, Obj *other) {
-    if (D_8009BCA2 && x06_overlap(obj, other) && D_1F8001A4 == 0) {
+    /* Keep the combined result in v0 for the final contact check. */
+    register s32 overlap asm("v0");
+
+    if (!D_8009BCA2) {
+        return;
+    }
+    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 0x14) >= 0x29) {
+        overlap = 0;
+        goto checked;
+    }
+    if ((u16)((obj->unk40->h.i - other->unk40->h.i) + (obj->unk6C + other->unk6C)) > obj->unk6E + other->unk6E) {
+        overlap = 0;
+        goto checked;
+    }
+    overlap = (u16)((obj->y.h.i - other->y.h.i) + (obj->unk70 + other->unk70)) <= obj->unk72 + other->unk72;
+checked:
+    if (overlap && D_1F8001A4 == 0) {
         Obj *task;
         Fix32 *otherX = other->unk40;
         Fix32 *x;
