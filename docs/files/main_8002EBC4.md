@@ -19,17 +19,17 @@ Functions are listed in address order.
 | 8002F56C | Initialize and update the timed rising sprite. | matched |
 | 8002F7C8 | Call the handler in D_8007C848 selected by state byte [3]. | matched |
 | 8002F804 | Spawns a type-0x13 child sprite of `src` at its position; mode a1 == 0 uses clut (0x80,0x1F0) and texture D_1F8002CC, otherwise frame 0x14 with texture D_1F8002D8 one layer in front of the player. | matched |
-| 8002F948 | Clears D_8009C377 and runs the player's per-type routine (overlay code) selected by player type +2. | matched |
-| 8002FA24 | Process the timed text command stream and pause inputs. | asm |
+| 8002F948 | Clears D_8009C377 and runs the player's per-type routine (overlay code) selected by player type +2. Proposed name: `Player_RunTypeRoutine`. | matched |
+| 8002FA24 | Process the timed text command stream and pause inputs. Proposed name: `Text_ProcessCommands`. | asm |
 | 80030734 | Build the position list and return the text object allocated by func_80030800. | matched |
 | 8003076C | Like func_80030734 but with a caller-supplied last argument. | matched |
 | 800307AC | Wrapper: func_80030800(a0, a1, a2, 1, -1). | matched |
 | 800307D4 | Wrapper: func_80030800(a0, a1, a2, 1, a3). | matched |
-| 80030800 | Shared worker behind the 80030734/8003076C/800307AC/800307D4 wrappers. | matched |
-| 80030A54 | Find or allocate a shared image slot and queue uploads on a miss. | matched |
-| 80030E30 | Releases list a0: clears bit a0 in the owner mask of every slot it references (freeing slots whose mask drops to 0) and marks the list empty (-1). | matched |
+| 80030800 | Shared worker behind the 80030734/8003076C/800307AC/800307D4 wrappers. Proposed name: `Text_Create`. | matched |
+| 80030A54 | Find or allocate a shared image slot and queue uploads on a miss. Proposed name: `ImageSlot_Acquire`. | matched |
+| 80030E30 | Releases list a0: clears bit a0 in the owner mask of every slot it references (freeing slots whose mask drops to 0) and marks the list empty (-1). Proposed name: `ImageSlot_ReleaseList`. | matched |
 | 80030EF8 | Position the text list, expire it, and release its slot ownership. | matched |
-| 80031124 | Allocate and initialize the type-0x1C text object and list. | matched |
+| 80031124 | Allocate and initialize the type-0x1C text object and list. Proposed name: `Text_AllocObject`. | matched |
 | 80031628 | Walks the halfword command list a1 of the table at scratchpad D_1F800398 and calls func_800316EC for each entry; -1/-2 end, -3/-7 are skipped, -6 skips two more words. | matched |
 | 800316EC | Appends command v to list o+0xCA: allocates a slot via func_80030A54(list, v & 0xFFF) and records it with a position (type 0x4000: o+0xC2/0xC4 - 16, else the cursor o+0xCE/0xD0); except for type 0x6000 the cursor x advances by the slot's width. | matched |
 | 80031868 | Pass the object to the stage-specific handler in info2. | matched |

@@ -8,15 +8,15 @@ context `D3Ctx`: unk12 column, unk16 row, unk48[] table pointers).
 |---|---|---|
 | func_800E9410 | matched | Choose icon palettes and draw completed entries on the current page. |
 | func_800E9B64 | matched | Select item icons and mark active items according to the game state. |
-| func_800EAEC8 | matched | Render the menu glyph stream and handle optional line breaks. |
+| func_800EAEC8 | matched | Render the menu glyph stream and handle optional line breaks. Proposed name: `dspsub3_DrawGlyphStream`. |
 | func_800EA9B8 | matched | Draws the icon and optional marker. On row zero the item tests determine the highlight brightness. |
-| func_800EB144 | matched | Draw both active columns and highlight each selected row. |
-| func_800EB5A0 | matched | Upload the menu image, install eight table pointers and reset the cursor. |
+| func_800EB144 | matched | Draw both active columns and highlight each selected row. Proposed name: `dspsub3_DrawColumns`. |
+| func_800EB5A0 | matched | Upload the menu image, install eight table pointers and reset the cursor. Proposed name: `dspsub3_MenuInit`. |
 | func_800EB674 | matched | cursor row 3 -> 2 |
 | func_800EB6A8 | matched | Handle directional input for the current cursor row. Proposed name: `dspsub3_CursorInput`. |
 | func_800E7A74 | matched | Apply the pending player preset, using entry 4 as a fallback. |
-| func_800E7B8C | matched | Restore saved menu settings and refresh the player preset. |
-| func_800E7CB0 | matched | Apply item effects and return a menu transition. |
+| func_800E7B8C | matched | Restore saved menu settings and refresh the player preset. Proposed name: `dspsub3_RestoreSettings`. |
+| func_800E7CB0 | matched | Apply item effects and return a menu transition. Proposed name: `dspsub3_ApplyItemEffect`. |
 | func_800EB7DC | matched | Move through eight-entry pages using the global count. |
 | func_800EB964 | matched | Move through eight-entry pages using the supplied count. |
 | func_800E8D68 | matched | Draw enabled menu entries in two columns. Proposed name: `dspsub3_DrawMenuEntries`. |
@@ -29,10 +29,10 @@ context `D3Ctx`: unk12 column, unk16 row, unk48[] table pointers).
 | func_800E9600 | matched | Draw eight-entry pages and mark the selected row with a translucent tile. |
 | func_800E9F00 | matched | Draw names and optional two-digit counts. |
 | func_800EA740 | matched | Build textured quads for the current frame. |
-| func_800EBAD4 | matched | Navigate inventory pages, cycle sort order, check item use, select destinations and show messages. |
+| func_800EBAD4 | matched | Navigate inventory pages, cycle sort order, check item use, select destinations and show messages. Proposed name: `dspsub3_InventoryUpdate`. |
 | func_800EC7AC | matched | Reserve a text list and find the initial command. |
-| func_800EC96C | matched | Process timed menu text commands and draw the active list. |
-| func_800ECED8 | matched | Initialize the menu, apply directional repeat and update its state. |
+| func_800EC96C | matched | Process timed menu text commands and draw the active list. Proposed name: `dspsub3_TextUpdate`. |
+| func_800ECED8 | matched | Initialize the menu, apply directional repeat and update its state. Proposed name: `dspsub3_MenuUpdate`. |
 | func_800ED0B8 | matched | Draw page numbers, arrows and background frames. |
 
 ## Inventory

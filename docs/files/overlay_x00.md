@@ -41,7 +41,7 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 | `func_8012B60C` | Wait in camera range after landing and select a timed animation sequence by depth. |
 | `func_8012CD40` | Choose a delay, a short walk around the saved X coordinate or a jump. |
 | `func_801266C4` | Advance the animation and mirror the frame's horizontal offset according to the facing flag. |
-| `func_8012FEF4` | Patrol, check for the player and return to the starting position while snapping to nearby depth lanes. |
+| `func_8012FEF4` | Patrol, check for the player and return to the starting position while snapping to nearby depth lanes. Proposed name: `x00_PatrolEnemy`. |
 | `func_80130B28` | Repeat animation thirteen and use player distance and random rolls to choose the next action. |
 | `func_80135728` | Coordinate player movement, dialogue and animation changes with the linked actor. |
 | `func_80136024` | Select the type-0x14 dialogue from progress flags and wait between messages. |
@@ -58,7 +58,7 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 | `func_80120054` | Initialize the linked parts and apply the parent's matrix and subtype rotations. |
 | `func_8011F7E4` | Blend three model pairs with a final overshoot, then restore the first model. |
 | `func_8011FBE0` | Guide the player into position and update the linked parts' phases. |
-| `func_801205CC` | Cycle four vertex colors per primitive using a grouped palette table. |
+| `func_801205CC` | Cycle four vertex colors per primitive using a grouped palette table. Proposed name: `x00_CycleVertexColors`. |
 | `func_80120E78` | Spawn a six-part row along Z and trigger the parts on contact changes. |
 | `func_80121468` | Synchronize linked object states and start six motion sequences. |
 | `func_80121810` | Draw with camera offsets and cycle the palette every 15 frames. |
@@ -66,11 +66,11 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 | `func_801211A0` | Check the score threshold, trigger the event and clear the wait flags after the timer expires. |
 | `func_801216BC` | Save the initial position and draw with camera-relative parallax. |
 | `func_80121A74` | Wrap the horizontal offset for variant zero of the distant layer. |
-| `func_80116064` | Select area callbacks and update camera, event and exit states. |
-| `func_80117390` | Allocate a display slot, split the value into digits and stagger their animation delays. |
+| `func_80116064` | Select area callbacks and update camera, event and exit states. Proposed name: `x00_AreaUpdate`. |
+| `func_80117390` | Allocate a display slot, split the value into digits and stagger their animation delays. Proposed name: `x00_ScorePopupInit`. |
 | `func_80115B68` | Trigger the area-zero event, pan toward two limits and restore the previous camera range. |
-| `func_80116A28` | Append visible model columns. In areas four and five the all-parts path leaves the append range unset. |
-| `func_80116FFC` | Animate six digits and the trailing display element, then release the display slot. |
+| `func_80116A28` | Append visible model columns. In areas four and five the all-parts path leaves the append range unset. Proposed name: `x00_AppendModelColumns`. |
+| `func_80116FFC` | Animate six digits and the trailing display element, then release the display slot. Proposed name: `x00_ScorePopupUpdate`. |
 | `func_80121330` | Advance the rotation or timer phase selected by the variant. |
 | `func_80122538` | Spawn four objects near the source on frame 0xBD. |
 | `func_80125274` | Reduce the magnitude of values outside the signed 256-unit range on contact. |
@@ -84,7 +84,7 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 | `func_80125E94` | Transfer facing and a pending hit to a linked target. |
 | `func_801299E8` | Accelerate downward and rotate according to facing. |
 | `func_80129B64` | Fall, spawn an effect and follow the ground through a sequence of poses. |
-| `func_80123314` | Draw scaled, rotated sprite parts and mirror them according to facing. |
+| `func_80123314` | Draw scaled, rotated sprite parts and mirror them according to facing. Proposed name: `x00_DrawSpriteParts`. |
 | `func_8012A160` | Rebound, wait on the ground and return to the active state. |
 | `func_8012ADD8` | Follow a linked object through three tilt cycles, detach and bounce twice. |
 | `func_8012C03C` | Dispatch subtype and movement handlers, shake on request and spawn the next object. |
@@ -100,9 +100,9 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 | `func_8011D65C` | Rotate the visible object according to its subtype and trigger state. |
 | `func_8011DB88` | Store link offsets and rotate the chain from the parent in response to contact. |
 | `func_8011AC10` | Swing successive links through table angles and restart the motion on contact. |
-| `func_8011B2B8` | Start a two-axis swing on tip contact and reduce the amplitudes as the links rotate. |
+| `func_8011B2B8` | Start a two-axis swing on tip contact and reduce the amplitudes as the links rotate. Proposed name: `x00_ChainSwing`. |
 | `func_8011BB54` | Select rotation tables from tip contact and apply each link’s transform. |
-| `func_8011DFB8` | Rotate linked objects from pitch and roll sequences and set the event flag after contact. |
+| `func_8011DFB8` | Rotate linked objects from pitch and roll sequences and set the event flag after contact. Proposed name: `x00_ChainRotate`. |
 | `func_8011E520` | Select the twelfth model when the event flag is set, then update or release it. |
 | `func_8011E5D8` | Lower the sprite over 240 updates and restore the player’s movement state. |
 | `func_8011A424` | Animate the enlarged sprite until its timer expires or it leaves view. |
@@ -164,11 +164,11 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 | `func_801350F4` | Run two vertical motion cycles, wait, then reverse direction. |
 | `func_8011F4B4` | Dispatch the paired event, then move left with a vertical oscillation. |
 | `func_8011F5F4` | Create the companion sprite and advance the event while visible. |
-| `func_801341A0` | Run the interaction script for movement, dialogue, fades and health recovery. |
+| `func_801341A0` | Run the interaction script for movement, dialogue, fades and health recovery. Proposed name: `x00_InteractionScript`. |
 | `func_80134E50` | Steer toward the camera and return toward a fixed point after leaving the bounds. |
 | `func_80118500` | Spawn both type 3 variants at the same coordinates. |
 | `func_80122EA8` | Spawn a type 0xC object using the supplied integer coordinates and current area. |
-| `func_8012FA34` | Clear a VRAM slot and upload the selected texture and palette. |
+| `func_8012FA34` | Clear a VRAM slot and upload the selected texture and palette. Proposed name: `x00_UploadTexture`. |
 | `func_801187B8` | Initialize the sprite, advance its animation and release it when finished. |
 | `func_80119D80` | Attempt three type-0xB spawns along a diagonal with random variants and timers. |
 | `func_8013364C` | Launch the sprite and accelerate it downward until inactive. |

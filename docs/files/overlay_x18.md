@@ -35,7 +35,7 @@ Area overlay. Its own code is in `src/overlays/x18/x18.c` and `x18_event.c`; the
 | `func_80116F88` | Run messages 2 and 3, then wait before restoring the interaction. |
 | `func_801172FC` | Select message 3 or 4 and run a timed event after message 4. |
 | `func_8011852C` | Run message 12, trigger a timed event and restore facing and control. |
-| `func_80118A8C` | Record six event flags and choose a message for the first missing one. |
+| `func_80118A8C` | Record six event flags and choose a message for the first missing one. Proposed name: `x18_PickMissingFlagMsg`. |
 | `func_8011967C` | Initialize the object and dispatch interactions by substate. |
 
 All local routines now match. In state 99 of `func_801178DC`, the cleanup

@@ -4,27 +4,27 @@ The local code begins at `func_8011545C`, which `func_80115708` calls twice. Its
 
 | Function | What it does | Status |
 |---|---|---|
-| `func_8011545C` | Move the camera vertically and clamp its speed outside the tracking band. | matched |
-| `func_801155A4` | Rotate the view and update the camera translation. | matched |
+| `func_8011545C` | Move the camera vertically and clamp its speed outside the tracking band. Proposed name: `x06_CameraMoveY`. | matched |
+| `func_801155A4` | Rotate the view and update the camera translation. Proposed name: `x06_CameraRotate`. | matched |
 | `func_80115708` | Track the camera, spawn a group and update the task after a delay. | matched |
 | `func_8011590C` | Update the NPC and select dialogue by area and player position. | matched |
 | `func_80115AB4` | Dispatch the object update by area. | matched |
 | `func_80115AF0` | Append fixed and position-dependent model parts in area zero. | matched |
-| `func_80115D0C` | Animate six score digits and their trailing element, then release the slot. | matched |
-| `func_801160A0` | Reserve a score display slot and lay out the digits and trailing element. | matched |
+| `func_80115D0C` | Animate six score digits and their trailing element, then release the slot. Proposed name: `x06_ScorePopupUpdate`. | matched |
+| `func_801160A0` | Reserve a score display slot and lay out the digits and trailing element. Proposed name: `x06_ScorePopupInit`. | matched |
 | `func_80116498` | Animate an offset from the parent and copy the position to the player and camera. | matched |
 | `func_801167B8` | Set a subtype palette and draw the animation relative to the camera. | matched |
-| `func_80116A00` | Run the countdown, display the finish time or handle retry and exit. | matched |
-| `func_8011712C` | Display a timed glyph or a clock digit and release it after the countdown. | matched |
+| `func_80116A00` | Run the countdown, display the finish time or handle retry and exit. Proposed name: `x06_RaceCountdown`. | matched |
+| `func_8011712C` | Display a timed glyph or a clock digit and release it after the countdown. Proposed name: `x06_ClockDigit`. | matched |
 | `func_80117654` | Spawn type 0x56 objects from a list of position offsets. | matched |
-| `func_80117740` | Advance past empty or spent segments and update the path angles and height difference. | matched |
-| `func_80117840` | Add signed speed to path progress and handle segment crossings in either direction. | matched |
+| `func_80117740` | Advance past empty or spent segments and update the path angles and height difference. Proposed name: `x06_PathAdvanceSegment`. | matched |
+| `func_80117840` | Add signed speed to path progress and handle segment crossings in either direction. Proposed name: `x06_PathAddSpeed`. | matched |
 | `func_801179BC` | Select the motion offset and apply falling or oscillating motion. | matched |
-| `func_80117B60` | Apply the path speed command or adjust speed and rotation from held buttons. | matched |
+| `func_80117B60` | Apply the path speed command or adjust speed and rotation from held buttons. Proposed name: `x06_PathSpeedInput`. | matched |
 | `func_80117FBC` | Follow the path through a jump and restore the linked animation at landing. | matched |
 | `func_80118470` | Follow a jump and delay the animation change after landing. | matched |
 | `func_80118A4C` | Adjust speed from the angle difference and set the vertical velocity. | matched |
-| `func_80118C40` | Follow the course, handle jumps and update the player and camera angles. | matched |
+| `func_80118C40` | Follow the course, handle jumps and update the player and camera angles. Proposed name: `x06_CourseFollow`. | matched |
 | `func_80119A8C` | Trigger model transitions from the parent state and oscillate while unpaused. | matched |
 | `func_80119BCC` | Initialize and update a linked model and its child transforms. | matched |
 | `func_8011A238` | Initialize the task, advance its animation, or release it. | matched |
@@ -38,19 +38,19 @@ The local code begins at `func_8011545C`, which `func_80115708` calls twice. Its
 | `func_8011AF40` | Reset event counters and arm the update. | matched |
 | `func_8011AF78` | Reset the countdown while paused and draw when the event is ready. | matched |
 | `func_8011AFF0` | Draw the event HUD with separate gauge and counter sprite banks. | matched |
-| `func_8011B084` | Draw the live time label, separators and five digits. | matched |
-| `func_8011B7F0` | Draw the threshold time label, separators and five digits. | matched |
+| `func_8011B084` | Draw the live time label, separators and five digits. Proposed name: `x06_DrawLiveTime`. | matched |
+| `func_8011B7F0` | Draw the threshold time label, separators and five digits. Proposed name: `x06_DrawTargetTime`. | matched |
 | `func_8011BF5C` | Animate the icon at zero and draw a gauge from the linked task counter. | matched |
 | `func_8011C0BC` | Draw one or two counter digits with an icon. | matched |
-| `func_8011C234` | Draw visible sprite parts at their original size with optional mirroring. | matched |
+| `func_8011C234` | Draw visible sprite parts at their original size with optional mirroring. Proposed name: `x06_DrawSpriteParts`. | matched |
 | `func_8011C500` | Scale and optionally mirror the visible parts of a sprite frame. | matched |
-| `func_8011C824` | Rotate each visible sprite part and mirror the corners according to facing. | matched |
-| `func_8011CF38` | Scale the part offsets and dimensions before rotating each corner. | matched |
+| `func_8011C824` | Rotate each visible sprite part and mirror the corners according to facing. Proposed name: `x06_DrawSpritePartsRotated`. | matched |
+| `func_8011CF38` | Scale the part offsets and dimensions before rotating each corner. Proposed name: `x06_DrawSpritePartsScaled`. | matched |
 | `func_8011D6A8` | Classify the current value against three thresholds. | matched |
 | `func_8011D858` | Run both player update routines. | matched |
 | `func_8011D6F8` | Trigger the contact reaction and decrement the linked task counter. | matched |
 | `func_8011D890` | Choose the result script and advance its dialogue and player-control commands. | matched |
-| `func_8011DF14` | Test camera-relative bounds and submit visible objects by draw type. | matched |
+| `func_8011DF14` | Test camera-relative bounds and submit visible objects by draw type. Proposed name: `x06_SubmitVisible`. | matched |
 | `func_8011E068` | Animate the object, then spin through an arc and release it offscreen. | matched |
 
 ## Path indexing

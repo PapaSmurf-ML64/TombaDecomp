@@ -17,9 +17,9 @@ Refresh existing generated files with `python3 tools/sync_overlay_src.py x17`.
 
 | Function | What it does |
 |---|---|
-| `func_8011546C` | Check area exits and scroll the camera through a scripted transition. |
-| `func_801158DC` | Animate the score digits and release the display slot. |
-| `func_80115C70` | Reserve a display slot and prepare six decimal digits. |
+| `func_8011546C` | Check area exits and scroll the camera through a scripted transition. Proposed name: `x17_AreaExits`. |
+| `func_801158DC` | Animate the score digits and release the display slot. Proposed name: `x17_ScorePopupUpdate`. |
+| `func_80115C70` | Reserve a display slot and prepare six decimal digits. Proposed name: `x17_ScorePopupInit`. |
 | `func_80116068` | Select sprite settings for 14 subtypes and position the sprite relative to the camera. |
 | `func_80116520` | Select the object's animation and starting frame. |
 | `func_80116574` | Start an interaction on contact or process the pending event. |
@@ -36,7 +36,7 @@ Refresh existing generated files with `python3 tools/sync_overlay_src.py x17`.
 | `func_801176D8` | Initialize the second actor type and choose its starting substate. |
 | `func_8011784C` | Dispatch the second actor type through its lifecycle. |
 | `func_8011792C` | Return immediately. |
-| `func_80117934` | Shake the camera, switch player animations and move the player right. |
+| `func_80117934` | Shake the camera, switch player animations and move the player right. Proposed name: `x17_CameraShake`. |
 | `func_80117BC4` | Set the object's state to 3. |
 | `func_80117BD0` | Run the task update in state 1 and release in state 3. |
 | `func_80117C5C` | Spawn actors and check whether linked actors should be released. |

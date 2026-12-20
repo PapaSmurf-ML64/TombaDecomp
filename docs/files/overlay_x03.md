@@ -6,7 +6,7 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 
 | Function | What it does |
 |---|---|
-| `func_8011DF10` | Scale, rotate and mirror the parts of a sprite before submitting visible quads. |
+| `func_8011DF10` | Scale, rotate and mirror the parts of a sprite before submitting visible quads. Proposed name: `x03_DrawSpriteParts`. |
 | `func_8012434C` | Play a triggered animation and read idle bounds from the first frame of the subtype. |
 | `func_8011E984` | Link the contacted object and save its facing if the subtype is nonzero. |
 | `func_8011EC1C` | Skip subtype 4 and mark the second object before reacting to contact. |
@@ -53,10 +53,10 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 | `func_8011F2B4` | Select the hit reaction by variant and reverse facing on launch. |
 | `func_8011F8F4` | Advance the frame and apply its signed horizontal step and vertical offset. |
 | `func_8011FA40` | Limit ground tilt to eight units and save the contact index. |
-| `func_80118148` | Choose the sprite path, starting height and depth. |
+| `func_80118148` | Choose the sprite path, starting height and depth. Proposed name: `x03_PathSelect`. |
 | `func_80118514` | Drift quickly across the view and restart from the left edge. |
 | `func_80118720` | Drift more slowly and choose the starting height by area. |
-| `func_8011828C` | Move along the chosen path and restart the sprite out of view. |
+| `func_8011828C` | Move along the chosen path and restart the sprite out of view. Proposed name: `x03_PathMove`. |
 | `func_80118A48` | Set the palette and depth, then select a drift pattern. |
 | `func_80118C7C` | Animate a sprite or pulse its scale and height on separate timers. |
 | `func_80119A14` | Signal the nearby player state and slide left and back. |
@@ -95,15 +95,15 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 | `func_8011C3CC` | Select a child frame and rock the parent about its starting position. |
 | `func_8011C8EC` | Hold the player on contact, grow the object and start the stage transition. |
 | `func_8011CB9C` | Initialize the transition objects and update the parent or a scaled child. |
-| `func_8012D124` | Patrol within horizontal limits, turn on contact and alternate action choices. |
+| `func_8012D124` | Patrol within horizontal limits, turn on contact and alternate action choices. Proposed name: `x03_Patrol`. |
 | `func_8012D6C8` | Turn toward the player and accelerate diagonally until blocked or timed out. |
 | `func_8012DA00` | Rotate toward a random heading and back while spawning two types of children. |
 | `func_8012DE7C` | Follow a jump arc, rise after landing and hover before resuming. |
 | `func_8012E28C` | Reverse vertical movement and follow the player's facing while hovering. |
 | `func_8012E874` | Dispatch the patrol variants and restore the original position after a delay. |
 | `func_80117134` | Select visible model columns and update area-specific graphics. |
-| `func_801162C4` | Interpolate the vertical limit along each area's horizontal profile. |
-| `func_801167E4` | Run area callbacks and manage exits and player transitions. |
+| `func_801162C4` | Interpolate the vertical limit along each area's horizontal profile. Proposed name: `x03_HeightProfile`. |
+| `func_801167E4` | Run area callbacks and manage exits and player transitions. Proposed name: `x03_AreaUpdate`. |
 | `func_8012B35C` | Choose dialogue for trigger 41 and run its movement and player release sequence. |
 | `func_8012BCCC` | Move the player with the falling actor and pause after landing. |
 | `func_8012BF60` | Face the player on contact and wait for message 5 to finish. |
@@ -124,9 +124,9 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 | `func_8012897C` | Show message 15 on interaction and restore the player when it finishes. |
 | `func_80128BB8` | Dispatch the five actor variants and restrict player movement for variant 4. |
 | `func_80128D7C` | Set subtype bounds, model and animation and apply the area 2 override. |
-| `func_801175D4` | Advance seven independent palette sequences every eight ticks. |
-| `func_801178B8` | Animate six digits and the trailing display element, then release the slot. |
-| `func_80117C4C` | Set up visible score digits in a free display slot. |
+| `func_801175D4` | Advance seven independent palette sequences every eight ticks. Proposed name: `x03_CyclePalettes`. |
+| `func_801178B8` | Animate six digits and the trailing display element, then release the slot. Proposed name: `x03_ScorePopupUpdate`. |
+| `func_80117C4C` | Set up visible score digits in a free display slot. Proposed name: `x03_ScorePopupInit`. |
 | `func_80129BE0` | Start the progress event and prepare the transition to stage 10. |
 | `func_8011D4F4` | Run animation 0x42 for two timed phases, then restore rotation from the table. |
 | `func_8011F788` | Advance the frame or follow a frame pointer, reload collision bounds, and report flagged transitions. |

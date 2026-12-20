@@ -19,7 +19,7 @@ table shares the start of the module's read-only section with the label
 | Function | What it does |
 |---|---|
 | `func_80115524` | Update movement according to player state and check held buttons. |
-| `func_8011570C` | Dispatch area updates, run the transition sequence and shake the camera in area seven. |
+| `func_8011570C` | Dispatch area updates, run the transition sequence and shake the camera in area seven. Proposed name: `x14_AreaUpdate`. |
 | `func_80115D60` | Cycle area palettes and select the first model part. |
 | `func_8011606C` | Follow the parent while its substate matches the sprite variant. |
 | `func_801163EC` | Spawn type 0x23 with the requested variant at the parent’s position. |
@@ -60,7 +60,7 @@ table shares the start of the module's read-only section with the label
 | `func_80116210` | Initialize and animate the sprite at its parent-relative offset. |
 | `func_8011CC3C` | Check whether the point is inside the camera bounds. Proposed name: `x14_IsInCameraBounds`. |
 | `func_80115BF0` | Run the object update. |
-| `func_80115C50` | Upload a 16-color palette to one of four VRAM rows. |
+| `func_80115C50` | Upload a 16-color palette to one of four VRAM rows. Proposed name: `x14_UploadPalette`. |
 | `func_8011EB94` | Play the sound selected by the current area. Proposed name: `x14_PlayAreaSound`. |
 | `func_8011EBCC` | Play the sound selected by the current area using the second table. Proposed name: `x14_PlayAreaSound2`. |
 | `func_8011C334` | Run the hit reaction and clear the scratch counter on overlap. |
@@ -73,7 +73,7 @@ table shares the start of the module's read-only section with the label
 | `func_80119D30` | Turn the model and calculate an offset from the player’s distance and angle. |
 | `func_8011A4B4` | Reverse facing and launch the player, then apply the area offsets until landing. |
 | `func_8011A7C0` | Align the player with the linked object and release it on a button press. |
-| `func_8011AB74` | Scale and rotate the parts of a sprite, mirror by facing and draw with the original texture colors. |
+| `func_8011AB74` | Scale and rotate the parts of a sprite, mirror by facing and draw with the original texture colors. Proposed name: `x14_DrawSpriteParts`. |
 | `func_8011B350` | Double the scale adjustments, tint the sprite and advance the primitive buffer only when submission succeeds. |
 | `func_8011DAB0` | Bounce twice, spin on the second bounce and wait after landing. |
 | `func_8011CFA0` | Choose one of sixteen destinations in view and play the departure and arrival animations. |
@@ -131,7 +131,7 @@ table shares the start of the module's read-only section with the label
 | `func_801208F4` | Select the model and bounds for the falling object or its fragments. |
 | `func_80120C90` | Spawn one of two pairs of type 0x43 children at fixed offsets. |
 | `func_80120E90` | Move along a fixed angle until contact or leaving the camera bounds. |
-| `func_8012104C` | Split into six children and move each one with intermittent drawing. |
+| `func_8012104C` | Split into six children and move each one with intermittent drawing. Proposed name: `x14_SplitInSix`. |
 | `func_8011FF98` | Spawn three type 0x46 objects using the paired speed table and direction flags. |
 | `func_80120738` | Move and spin a fragment, then blink during the final 40 updates. |
 | `func_80120AB0` | Spawn type 0x47 beside the parent and compute its direction. |

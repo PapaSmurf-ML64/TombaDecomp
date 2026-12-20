@@ -12,16 +12,16 @@ The local code starts at `func_80115AB4`. The next routine starts at `func_80115
 | `func_80115C84` | Wait for both motion updates and the turn, then switch axes and restore the area. |
 | `func_80115E30` | Select transition 7 at the boundary or transition 8 on input. |
 | `func_80115F5C` | Select transition 0 at the boundary or transition 2 on input. |
-| `func_8011608C` | Select area exits, align turns and move the player between levels. |
-| `func_80117A70` | Build four view-plane corners relative to the camera. |
+| `func_8011608C` | Select area exits, align turns and move the player between levels. Proposed name: `x04_AreaExits`. |
+| `func_80117A70` | Build four view-plane corners relative to the camera. Proposed name: `x04_ViewCorners`. |
 | `func_80117C40` | Test depth and horizontal bounds against the two planes with a 45-unit margin. |
-| `func_80117F4C` | Append visible entries in camera order up to the 88-pointer limit. |
-| `func_80118464` | Draw models according to area and camera position and select their texture updates. |
+| `func_80117F4C` | Append visible entries in camera order up to the 88-pointer limit. Proposed name: `x04_AppendVisible`. |
+| `func_80118464` | Draw models according to area and camera position and select their texture updates. Proposed name: `x04_DrawModels`. |
 | `func_8011877C` | Alternate vertical texture offsets every ten ticks until the first horizontal shift. |
-| `func_80118998` | Scroll two groups of textured quads and undo the first group’s offset in state 2. |
-| `func_80118D54` | Scroll four groups of triangles and quads every five ticks and restore their U coordinates. |
-| `func_80119404` | Animate the six digits and trailing element, then release the slot. |
-| `func_80119798` | Allocate a display slot, choose its palette and set up the visible digits. |
+| `func_80118998` | Scroll two groups of textured quads and undo the first group’s offset in state 2. Proposed name: `x04_ScrollQuads`. |
+| `func_80118D54` | Scroll four groups of triangles and quads every five ticks and restore their U coordinates. Proposed name: `x04_ScrollPolys`. |
+| `func_80119404` | Animate the six digits and trailing element, then release the slot. Proposed name: `x04_ScorePopupUpdate`. |
+| `func_80119798` | Allocate a display slot, choose its palette and set up the visible digits. Proposed name: `x04_ScorePopupInit`. |
 | `func_80119B90` | Move the effect through three rising phases, resetting its scale at each transition. |
 | `func_80119D8C` | Spawn the rising effect every 64 ticks or update and release an existing effect. |
 | `func_80119EF0` | Set up the effect, optionally play the area sound and delay its animation. |
@@ -117,7 +117,7 @@ The local code starts at `func_80115AB4`. The next routine starts at `func_80115
 | `func_801275B4` | Consume item 0x94 and run events 1, 2 and 3 with two 300-tick delays. |
 | `func_80128900` | Count the first contact, run event 1 and restore facing. |
 | `func_801267AC` | Hide collected objects, set progress bits and cycle the subtype-22 palette while the count differs from 22. |
-| `func_8012791C` | Run events 4 through 9, controlling the player’s position and rotation between events. |
+| `func_8012791C` | Run events 4 through 9, controlling the player’s position and rotation between events. Proposed name: `x04_EventSequence`. |
 | `func_80127370` | Select the animation and starting frame for the object subtype. |
 | `func_80128E14` | Select the animation and starting frame from the second table. |
 | `func_8012951C` | Select the animation and starting frame from the third table. |
@@ -166,14 +166,14 @@ The local code starts at `func_80115AB4`. The next routine starts at `func_80115
 | `func_8012DC00` | Spawn a type-0x32 object when the progress flag is clear and advance the spawner. |
 | `func_80128444` | Select an event substate from progress and contact. |
 | `func_8011CB48` | Advance the timed image sequence and upload its next frame. Proposed name: `x04_ImageSequence`. |
-| `func_8011DCE0` | Check depth from −180 through 450, scale the camera bounds and submit visible objects by draw type. |
+| `func_8011DCE0` | Check depth from −180 through 450, scale the camera bounds and submit visible objects by draw type. Proposed name: `x04_SubmitVisible`. |
 | `func_8011DF28` | Use the same camera checks with a depth range of −90 through 540. |
 | `func_8011E3E4` | Separate overlapping objects or activate the linked objects on contact from above. |
 | `func_8011E978` | Select a hit reaction by mode and spawn effect 2 when the objects link. |
 | `func_8011EAF4` | Apply the hit reaction, subtracting two health points for a type-6 hit. |
 | `func_8011EDCC` | Update frame bounds and duration, following the next pointer on a flagged transition. |
 | `func_8011EF38` | Apply frame movement, reversing the horizontal offset when the facing bit is set. |
-| `func_8011F084` | Probe the ground, clamp the signed slope and update the surface and rotation fields. |
+| `func_8011F084` | Probe the ground, clamp the signed slope and update the surface and rotation fields. Proposed name: `x04_ProbeGround`. |
 | `func_8011E170` | Select a contact reaction for an overlapping subtype. |
 | `func_8011F28C` | Pick a random entry from a table based on distance from the camera. Proposed name: `x04_RandomByCameraDist`. |
 | `func_8012D6FC` | Select an event substate from the player position and progress flags. |
