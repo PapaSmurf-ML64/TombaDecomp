@@ -1,6 +1,5 @@
 #include "agentM5_x14.h"
 
-void func_80121B04(Obj *obj);
 
 /* Spawn type 0x48 at the start of the animation sequence. */
 void func_8011F674(Obj *obj) {

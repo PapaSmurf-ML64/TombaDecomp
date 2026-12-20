@@ -148,6 +148,7 @@ void func_80119D80(s16 x, s16 y, s16 z);
 void func_8011AF40(void);
 void func_8011B07C(Obj *obj);
 void func_8011781C(void); /* x14 */
+s32 func_80121B04(Obj *obj);
 void func_80121B24(Obj *);
 void func_80121E60(Obj *);
 s16 func_8011BD20(Obj *);
