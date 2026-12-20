@@ -7,35 +7,6 @@ typedef struct {
 extern LinkSteps D_80115388;
 extern u8 D_80010EC8[];
 
-/* Apply the rotated offset without changing the attachment state. */
-static inline Obj *positionOnLink(Obj *obj, Obj *link) {
-    s32 angle = ((u32)link->unk8C + 1024) & 4095;
-    s32 x = (rcos(angle) * (s16)obj->unkBA) >> 12;
-    s32 sine = rsin(angle);
-    s32 y = sine * (s16)obj->unkBA;
-    Obj *reference = D_8009E454;
-
-    obj->unk40->h.i = (u16)reference->unk40->h.i + x + (u16)obj->unkB8 + reference->unk30;
-    obj->y.h.i = (u16)reference->y.h.i + (y >> 12);
-    return reference;
-}
-
-/* Start the twelve-frame move to the opposite side of the link. */
-static inline void turnOnLink(Obj *obj, s32 opposite) {
-    obj->unk20 = 0;
-    obj->unk24 = D_80010F0C;
-    func_80022A24(obj, 0);
-    D_8009B698[4] = 1;
-    D_8009E454->unk69 = 4;
-    func_80020058(30, 8);
-    if (opposite) {
-        *(s16 *)(D_8009B698 + 0x10) = -((D_8009E454->unk6E << 8) / 24);
-    } else {
-        *(s16 *)(D_8009B698 + 0x10) = (D_8009E454->unk6E << 8) / 24;
-    }
-    obj->unk6++;
-}
-
 /* Follow a rotating link, move up or down and switch sides on input. */
 void func_8011B1CC(Obj *obj) {
     LinkSteps steps = D_80115388;
@@ -84,7 +55,16 @@ void func_8011B1CC(Obj *obj) {
         obj->unk6++;
         /* fall through */
     case 2:
-        positionOnLink(obj, D_8009E454);
+        {
+            s32 angle = ((u32)D_8009E454->unk8C + 1024) & 4095;
+            s32 x = (rcos(angle) * (s16)obj->unkBA) >> 12;
+            s32 sine = rsin(angle);
+            s32 y = sine * (s16)obj->unkBA;
+            Obj *reference = D_8009E454;
+
+            obj->unk40->h.i = (u16)reference->unk40->h.i + x + (u16)obj->unkB8 + reference->unk30;
+            obj->y.h.i = (u16)reference->y.h.i + (y >> 12);
+        }
         if (--obj->unk20 == 0) {
             obj->unk6++;
         }
@@ -110,10 +90,24 @@ void func_8011B1CC(Obj *obj) {
             obj->unk7E = 0;
             if (obj->unk2E & 1) {
                 if (D_1F8001FC & 0x80) {
-                    turnOnLink(obj, 1);
+                    obj->unk20 = 0;
+                    obj->unk24 = D_80010F0C;
+                    func_80022A24(obj, 0);
+                    D_8009B698[4] = 1;
+                    D_8009E454->unk69 = 4;
+                    func_80020058(30, 8);
+                    *(s16 *)(D_8009B698 + 0x10) = -((D_8009E454->unk6E << 8) / 24);
+                    obj->unk6++;
                 }
             } else if (D_1F8001FC & 0x20) {
-                turnOnLink(obj, 0);
+                obj->unk20 = 0;
+                obj->unk24 = D_80010F0C;
+                func_80022A24(obj, 0);
+                D_8009B698[4] = 1;
+                D_8009E454->unk69 = 4;
+                func_80020058(30, 8);
+                *(s16 *)(D_8009B698 + 0x10) = (D_8009E454->unk6E << 8) / 24;
+                obj->unk6++;
             }
         } else {
             if (!(D_1F8001F8 & 15)) {
@@ -164,14 +158,33 @@ checkChild:
             break;
         }
         D_8009E454 = other;
-        positionOnLink(obj, D_8009E454);
+        {
+            s32 angle = ((u32)D_8009E454->unk8C + 1024) & 4095;
+            s32 x = (rcos(angle) * (s16)obj->unkBA) >> 12;
+            s32 sine = rsin(angle);
+            s32 y = sine * (s16)obj->unkBA;
+            Obj *reference = D_8009E454;
+
+            obj->unk40->h.i = (u16)reference->unk40->h.i + x + (u16)obj->unkB8 + reference->unk30;
+            obj->y.h.i = (u16)reference->y.h.i + (y >> 12);
+        }
         obj->unk88 = 0;
         func_8010D678(obj, 2);
         func_8011B07C(obj);
         break;
     case 4:
         func_80022A50(obj);
-        link = positionOnLink(obj, D_8009E454);
+        {
+            s32 angle = ((u32)D_8009E454->unk8C + 1024) & 4095;
+            s32 x = (rcos(angle) * (s16)obj->unkBA) >> 12;
+            s32 sine = rsin(angle);
+            s32 y = sine * (s16)obj->unkBA;
+            Obj *reference = D_8009E454;
+
+            obj->unk40->h.i = (u16)reference->unk40->h.i + x + (u16)obj->unkB8 + reference->unk30;
+            obj->y.h.i = (u16)reference->y.h.i + (y >> 12);
+            link = reference;
+        }
         obj->unkB8 += (*(s16 *)(D_8009B698 + 0x10) * steps.value[obj->unk88 % 12]) >> 8;
         if (++obj->unk88 >= 12) {
             obj->unk2E ^= 1;
@@ -182,7 +195,14 @@ checkChild:
             }
             /* Finish the position stores before setting up the animation. */
             do {
-                positionOnLink(obj, link);
+                s32 angle = ((u32)link->unk8C + 1024) & 4095;
+                s32 x = (rcos(angle) * (s16)obj->unkBA) >> 12;
+                s32 sine = rsin(angle);
+                s32 y = sine * (s16)obj->unkBA;
+                Obj *reference = D_8009E454;
+
+                obj->unk40->h.i = (u16)reference->unk40->h.i + x + (u16)obj->unkB8 + reference->unk30;
+                obj->y.h.i = (u16)reference->y.h.i + (y >> 12);
             } while (0);
             {
                 /* Set both arguments before loading the animation address. */
@@ -203,35 +223,6 @@ checkChild:
 
 void func_80102978(Obj *obj);
 void func_8010300C(Obj *obj);
-
-/* Advance the appropriate contact sequence once the heights agree. */
-static inline void alignLink(Obj *obj, s16 aligned, s32 carry) {
-    if (aligned) {
-        if (carry) {
-            func_80102978(obj);
-            func_80102AC4(obj);
-        } else {
-            func_800EDEBC(obj, 13);
-        }
-    }
-}
-
-/* Approach the linked object from either side and react when both axes line up. */
-static inline void approachLink(Obj *obj, s16 aligned, s32 carry) {
-    if (obj->unk7C < 0) {
-        obj->unk40->h.i -= 8;
-        if (obj->unk40->h.i <= D_8009C650->unk40->h.i) {
-            obj->unk40->h.i = D_8009C650->unk40->h.i;
-            alignLink(obj, aligned, carry);
-        }
-    } else {
-        obj->unk40->h.i += 8;
-        if (obj->unk40->h.i >= D_8009C650->unk40->h.i) {
-            obj->unk40->h.i = D_8009C650->unk40->h.i;
-            alignLink(obj, aligned, carry);
-        }
-    }
-}
 
 /* Move toward the linked object and keep following it until a button press. */
 void func_8011BA78(Obj *obj) {
@@ -256,7 +247,23 @@ void func_8011BA78(Obj *obj) {
             obj->y.h.i = D_8009C650->y.h.i - D_8009C650->unk70;
             aligned = 1;
         }
-        approachLink(obj, aligned, 0);
+        if (obj->unk7C < 0) {
+            obj->unk40->h.i -= 8;
+            if (obj->unk40->h.i <= D_8009C650->unk40->h.i) {
+                obj->unk40->h.i = D_8009C650->unk40->h.i;
+                if (aligned) {
+                    func_800EDEBC(obj, 13);
+                }
+            }
+        } else {
+            obj->unk40->h.i += 8;
+            if (obj->unk40->h.i >= D_8009C650->unk40->h.i) {
+                obj->unk40->h.i = D_8009C650->unk40->h.i;
+                if (aligned) {
+                    func_800EDEBC(obj, 13);
+                }
+            }
+        }
         if (obj->unk69 || func_800431CC(obj, (s16)(D_8009C650->y.h.i - obj->y.h.i - obj->unk70), 1)
             || obj->unk20 > 10) {
             func_8010300C(obj);
@@ -284,12 +291,6 @@ void func_8011BA78(Obj *obj) {
     }
 }
 
-/* Project the link radius along the selected angle. */
-static inline void setLinkOffset(Obj *obj, s32 angle) {
-    obj->unkB8 = (rcos(angle) * (D_8009E454->unk6C - 12)) >> 12;
-    obj->unkBA = -(rsin(angle) * (D_8009E454->unk6C - 12)) >> 12;
-}
-
 /* Set the rotated link offset and flag a turn beyond the angle limit. */
 s16 func_8011BD20(Obj *obj) {
     s32 angle = D_8009E454->unk30;
@@ -306,7 +307,8 @@ s16 func_8011BD20(Obj *obj) {
     case 0:
         if (obj->unk2E & 1) {
             angle &= 4095;
-            setLinkOffset(obj, angle);
+            obj->unkB8 = (rcos(angle) * (D_8009E454->unk6C - 12)) >> 12;
+            obj->unkBA = -(rsin(angle) * (D_8009E454->unk6C - 12)) >> 12;
             if (opposite < 1536) {
                 obj->unk69 = 1;
                 turned = 1;
@@ -317,7 +319,8 @@ s16 func_8011BD20(Obj *obj) {
             do {
                 oppositeAngle = opposite;
             } while (0);
-            setLinkOffset(obj, oppositeAngle);
+            obj->unkB8 = (rcos(oppositeAngle) * (D_8009E454->unk6C - 12)) >> 12;
+            obj->unkBA = -(rsin(oppositeAngle) * (D_8009E454->unk6C - 12)) >> 12;
             if (oppositeAngle > 2560) {
                 obj->unk69 = 1;
                 turned = 1;
@@ -326,12 +329,14 @@ s16 func_8011BD20(Obj *obj) {
         break;
     case 1:
         angle &= 4095;
-        setLinkOffset(obj, angle);
+        obj->unkB8 = (rcos(angle) * (D_8009E454->unk6C - 12)) >> 12;
+        obj->unkBA = -(rsin(angle) * (D_8009E454->unk6C - 12)) >> 12;
         break;
     case 2:
         selected = D_8009E454->unk3 == 3 ? angle & 4095 : (angle + 1024) & 4095;
         angle = selected;
-        setLinkOffset(obj, angle);
+        obj->unkB8 = (rcos(angle) * (D_8009E454->unk6C - 12)) >> 12;
+        obj->unkBA = -(rsin(angle) * (D_8009E454->unk6C - 12)) >> 12;
         if (D_8009E454->unk3 == 3) {
             selected = check <= 2560;
         } else {
@@ -364,7 +369,25 @@ void func_8011C914(Obj *obj) {
             obj->y.h.i = D_8009C650->y.h.i - D_8009C650->unk70;
             aligned = 1;
         }
-        approachLink(obj, aligned, 1);
+        if (obj->unk7C < 0) {
+            obj->unk40->h.i -= 8;
+            if (obj->unk40->h.i <= D_8009C650->unk40->h.i) {
+                obj->unk40->h.i = D_8009C650->unk40->h.i;
+                if (aligned) {
+                    func_80102978(obj);
+                    func_80102AC4(obj);
+                }
+            }
+        } else {
+            obj->unk40->h.i += 8;
+            if (obj->unk40->h.i >= D_8009C650->unk40->h.i) {
+                obj->unk40->h.i = D_8009C650->unk40->h.i;
+                if (aligned) {
+                    func_80102978(obj);
+                    func_80102AC4(obj);
+                }
+            }
+        }
         if (obj->unk20 > 10) {
             func_80102978(obj);
             func_80102AC4(obj);
