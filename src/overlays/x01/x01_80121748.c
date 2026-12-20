@@ -55,9 +55,180 @@ s16 func_80121FF4(Obj *obj) {
 
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80121748", func_8012228C);
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80121748", func_80122B1C);
+/* Check for a launch input, then return to movement as speed falls or contact changes. */
+void func_80122B1C(Obj *obj) {
+    u16 pressed;
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80121748", func_80122E68);
+    switch (obj->unk6) {
+    case 0:
+        func_8010664C(obj);
+        /* fall through */
+    case 1:
+        func_80106710(obj);
+        func_8010FAB0(obj);
+        func_800EDD2C(obj);
+        if (!obj->unkBE) {
+            if (D_8009B698[8] == obj->unk2E) {
+                obj->unk9C = 1;
+                obj->unk88 = -512;
+                obj->unk5 = 30;
+                obj->unkA4 = 0;
+                obj->unk6 = 2;
+            } else {
+                D_8009B698[8] = 0;
+                obj->unk9C = 0;
+                obj->unk88 = 0;
+                obj->unkA4 = 0;
+                obj->unk5 = 1;
+                obj->unk6 = 0;
+            }
+        } else if (obj->unkA6 >= 2) {
+            obj->unk9C = 1;
+            obj->unk88 = -256;
+            obj->unkA4 = 0;
+            if (obj->unkA6 & 6) {
+                obj->unkB2 = 0;
+                obj->unk80 = 0;
+                obj->unk82 = 0;
+                obj->unk7C = 0;
+                obj->unk7E = 0;
+            }
+            obj->unk5 = 30;
+            obj->unk6 = 2;
+        }
+        func_800EF40C(obj);
+        pressed = D_1F8001FC;
+        if (pressed & D_1F8003C6) {
+            /* Finish the input reset before checking the speed limits. */
+            do {
+                D_8009C618 = 0;
+            } while (0);
+            if (obj->unkB2 > 512) {
+                obj->unkB2 = 512;
+            }
+            if (obj->unkB2 < -512) {
+                obj->unkB2 = -512;
+            }
+            obj->unkA4 = 0;
+            obj->unk9C = 1;
+            if ((D_8009BCEC & 64) && (D_8009C9D8[0] & D_1F8003C4)) {
+                obj->unkA7 = 1;
+            }
+            obj->unk5 = 2;
+            obj->unk6 = 0;
+        }
+        if (((Obj *)D_8009B698)->unk2C < 4) {
+            obj->unk8C = (-obj->unkB0 * 4) & 255;
+        }
+        if (obj->unkA4) {
+            if (!(D_1F8001F8 & 3)) {
+                func_80028A74(0, 0, 255, 2);
+            }
+            if (!(D_1F8001F8 & 7)) {
+                func_800EA16C(obj->unk40->h.i, obj->y.h.i, obj->unk44->h.i, 0);
+            }
+        }
+        break;
+    case 2:
+        func_8010DCCC(obj);
+        func_800227A4(obj, (s16)obj->unkB6, obj->unkB2);
+        func_80022874(obj);
+        if (!obj->unkB2) {
+            D_8009B698[8] = 0;
+            obj->unk9C = 0;
+            obj->unk88 = 0;
+            obj->unkA4 = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        if (obj->unkBE) {
+            obj->unk28 = D_80077214;
+            obj->unk5 = 30;
+            obj->unkAC = 0;
+            obj->unk84 = 0;
+            obj->unk88 = 0;
+            obj->unk8C = 0;
+            obj->unk7C = 0;
+            obj->unk7E = 0;
+            obj->unk6B = 0;
+            obj->unk6 = 1;
+        }
+        func_800EF40C(obj);
+        break;
+    }
+    func_800ED840(obj, 1);
+}
+
+/* Follow the falling item with the camera and scatter effects until landing. */
+void func_80122E68(Obj *obj) {
+    Obj *effect;
+
+    switch (obj->unk4) {
+    case 0:
+        func_8003FDD4(obj);
+        obj->unk82 = 0;
+        if (obj->unk80) {
+            obj->unk5 = 2;
+        } else {
+            obj->unk5 = 0;
+        }
+        obj->unk4++;
+        break;
+    case 1:
+        func_80022E44(obj);
+        switch (obj->unk5) {
+        case 0:
+            obj->unk82 += 16;
+            if (obj->unk82 > 1024) {
+                obj->unk82 = 1024;
+            }
+            obj->y.w += obj->unk82 * 256;
+            D_1F80018C = obj->unk40->w;
+            D_1F800190 = obj->y.w;
+            if (obj->unk69 || func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 8)) {
+                obj->unk20 = 30;
+                obj->unk5++;
+            } else {
+                effect = func_800183E4();
+                if (effect) {
+                    effect->unk0 = 1;
+                    effect->unk2 = 49;
+                    effect->unk3 = 1;
+                    effect->unkC = ((u8)D_1F8001F8 + D_1F800198) & 3;
+                    effect->unk40->w = obj->unk40->w;
+                    effect->y.w = obj->y.w;
+                    effect->unk44->w = obj->unk44->w;
+                    if (D_1F8001F8 & 1) {
+                        effect->unk40->w += (func_80022570() & 15) << 16;
+                    } else {
+                        effect->unk40->w -= (func_80022570() & 15) << 16;
+                    }
+                }
+            }
+            break;
+        case 1:
+            if (!--obj->unk20) {
+                D_800A38BB = 4;
+                obj->unk5++;
+            }
+            break;
+        case 2:
+            if (obj->unk1) {
+                obj->y.h.i += 2;
+                func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 8);
+            }
+            break;
+        }
+        break;
+    case 2:
+        func_80023794(obj->unk6B);
+        D_8007DE28[D_8007DD88[obj->unk3]](obj);
+        break;
+    case 3:
+        func_8001887C(obj);
+        break;
+    }
+}
 
 /* Spawn item 19 at the supplied integer coordinates with the requested X velocity. */
 void func_80123188(Fix32 *position, u8 variant, s16 velocity) {
@@ -465,9 +636,166 @@ void func_801246C4(Obj *obj, Obj *other) {
     func_8012416C(obj, other);
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80121748", func_801246E4);
+extern u8 D_8013BAE8[];
 
-s32 func_801246E4(Obj *, Obj *, s32, s32);
+/* Test contact against a rotated segment and set the direction and strength of its response. */
+s32 func_801246E4(Obj *a, Obj *b, s32 subtype, s32 angle) {
+    /* Keep the angle in s3 and subtype in s6 across the two trig calls. */
+    register s32 theta asm("s3") = angle;
+    register s32 kind asm("s6") = subtype;
+    s16 dx, dy;
+    s16 x, y, width, height, distance;
+    s32 base;
+    /* Use v0 for the angle shift and subtype mask so the saved values stay intact. */
+    register s32 scaled asm("v0");
+    s16 offset;
+    s16 axis;
+    s32 result;
+    u16 direction;
+
+    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) > 90) {
+        return 0;
+    }
+    dx = a->unk40->h.i - b->unk40->h.i;
+    width = b->unk6C + dx;
+    if ((u16)width > b->unk6E) {
+        return 0;
+    }
+    dy = a->y.h.i - b->y.h.i;
+    height = b->unk6C + dy;
+    if ((u16)height > b->unk6E) {
+        return 0;
+    }
+    /* Only subtypes 0 through 2 initialize the projected coordinates. */
+    switch ((u8)kind) {
+    case 1:
+    case 2:
+        /* Reuse width for the quadrant to preserve the register used by the bounds tests. */
+        base = dy < 0 ? 3072 : 0;
+        width = base;
+        if (dx > 0) {
+            width = base - 1024;
+            if (!base) {
+                width = 1024;
+            }
+        }
+        if ((u32)(((u16)(theta - width) & 4095) - 1536) > 1792) {
+            return 0;
+        }
+        /* fall through */
+    case 0:
+        x = rcos(theta) * b->unk6C >> 12;
+        y = rsin(theta) * b->unk6C >> 12;
+        break;
+    }
+    width = x;
+    height = y;
+    if (width < 0) {
+        width = -width;
+    }
+    if (height < 0) {
+        height = -height;
+    }
+    axis = width < height;
+    if (width == 0) {
+        axis = 3;
+    } else if (height == 0) {
+        axis = 2;
+    }
+    switch (axis) {
+    case 0:
+        distance = dx;
+        if (distance < 0) {
+            distance = -distance;
+        }
+        if (distance > width) {
+            return 0;
+        }
+        offset = b->y.h.i - dx * y / x;
+        offset = a->y.h.i - offset + 6;
+        height = a->unk70 + offset;
+        if ((u16)height > a->unk72 + 12) {
+            return 0;
+        }
+        break;
+    case 1:
+        distance = dy;
+        if (distance < 0) {
+            distance = -distance;
+        }
+        if (distance > height) {
+            return 0;
+        }
+        offset = b->unk40->h.i - dy * x / y;
+        offset = a->unk40->h.i - offset + 6;
+        width = a->unk6C + offset;
+        if ((u16)width > a->unk6E + 12) {
+            return 0;
+        }
+        break;
+    case 2:
+        offset = a->y.h.i - b->y.h.i + 6;
+        height = a->unk70 + offset;
+        if ((u16)height > a->unk72 + 12) {
+            return 0;
+        }
+        break;
+    case 3:
+        offset = a->unk40->h.i - b->unk40->h.i + 6;
+        width = a->unk6C + offset;
+        if ((u16)width > a->unk6E + 12) {
+            return 0;
+        }
+        break;
+    }
+    scaled = theta >> 4;
+    direction = scaled & 255;
+    scaled = (u8)kind;
+    if (!scaled) {
+        if (axis & 1) {
+            if (y <= 0) {
+                if (dy < 0) {
+                    direction = (direction + 128) & 255;
+                }
+            } else if (dy > 0) {
+                direction = (direction + 128) & 255;
+            }
+        } else {
+            if (x > 0) {
+                if (dx < 0) {
+                    direction = (direction + 128) & 255;
+                }
+            } else if (dx > 0) {
+                direction = (direction + 128) & 255;
+            }
+        }
+    }
+    if ((u8)(D_8013BAE8[a->unk2E & 7] - direction) < 128) {
+        b->unk80 = 1536;
+    } else {
+        b->unk80 = -1536;
+    }
+    result = func_800509F4((u8 *)a, (u8 *)b);
+    if (result) {
+        if (result >= 4) {
+            if (b->unk80 > 0) {
+                b->unk80 += 1024;
+            } else {
+                b->unk80 -= 1024;
+            }
+        } else if (result >= 2) {
+            if (b->unk80 > 0) {
+                b->unk80 += 512;
+            } else {
+                b->unk80 -= 512;
+            }
+        }
+        func_8001FFE8(5);
+        func_800224FC(1, a->x.h.i, a->y.h.i, a->z.h.i);
+    }
+    D_1F80019E = 0;
+    return 1;
+}
 
 /* Retry a failed check at a perpendicular angle for nonzero subtypes. */
 void func_80124BA0(Obj *first, Obj *second) {
@@ -520,9 +848,102 @@ void func_80124E1C(Obj *obj, Obj *other) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80121748", func_80124EC0);
-
 s32 func_80052624(u8 *, u8 *);
+
+/* Put a linked piece in its hit state facing the direction of the attack. */
+static inline void setPieceHit(Obj *obj, Obj *piece) {
+    piece->unk2E = (obj->unk2E & 1) + 2;
+    piece->unk4 = 2;
+    piece->unk5 = 0;
+    piece->unk6 = 0;
+}
+
+/* Propagate the hit response along the linked pieces in both directions. */
+void func_80124EC0(Obj *obj, Obj *other) {
+    Obj *piece;
+    s32 result;
+
+    if ((s16)func_80052624((u8 *)obj, (u8 *)other) < 0) {
+        return;
+    }
+    if (!other->unkC) {
+        result = func_80050C94((u8 *)obj, (u8 *)other);
+        if (result) {
+            if (result == 2) {
+                func_800E92D4(500, other->x.h.i, other->y.h.i, other->z.h.i);
+            }
+            if (other->unk0 != 3) {
+                if (result == 2) {
+                    other->unk0 = 2;
+                } else {
+                    other->unk0 = 3;
+                    if (other->unk4 != 2) {
+                        func_8002E404((u8 *)other);
+                    }
+                }
+                setPieceHit(obj, other);
+                for (piece = other->unk94; piece; piece = piece->unk94) {
+                    if (result == 2) {
+                        piece->unk0 = 2;
+                    } else {
+                        piece->unk0 = 3;
+                    }
+                    setPieceHit(obj, piece);
+                }
+            }
+        }
+    } else {
+        switch (func_80050BBC((u8 *)obj, (u8 *)other)) {
+        case 0:
+            piece = *(Obj **)other->padA8;
+            piece->unk68 = 0;
+            piece->unk9E = 1;
+            piece->pad9F[0] = 0;
+            break;
+        case 2:
+            if (!(other->unk0 & 2)) {
+                func_800E92D4(500, other->x.h.i, other->y.h.i, other->z.h.i);
+                other->unk0 = 2;
+                piece = *(Obj **)other->padA8;
+                piece->unk98 = 0;
+                setPieceHit(obj, other);
+                for (piece = other->unk90; piece; piece = piece->unk90) {
+                    piece->unk0 = 2;
+                    setPieceHit(obj, piece);
+                }
+                for (piece = other->unk94; piece; piece = piece->unk94) {
+                    piece->unk0 = 2;
+                    setPieceHit(obj, piece);
+                }
+            }
+            break;
+        case 1:
+            if (!(other->unk0 & 2)) {
+                other->unk0 = 3;
+                piece = *(Obj **)other->padA8;
+                piece->unk68 = 1;
+                piece->unk9E = 0;
+                setPieceHit(obj, other);
+                for (piece = other->unk90; piece; piece = piece->unk90) {
+                    piece->unk0 = other->unk0;
+                    piece->unk2E = (obj->unk2E & 1) + 2;
+                    if (!piece->unkC && piece->unk4 != 2) {
+                        func_8002E404((u8 *)piece);
+                    }
+                    piece->unk4 = 2;
+                    piece->unk5 = 0;
+                    piece->unk6 = 0;
+                }
+                for (piece = other->unk94; piece; piece = piece->unk94) {
+                    piece->unk0 = other->unk0;
+                    setPieceHit(obj, piece);
+                }
+            }
+            break;
+        }
+    }
+    D_1F80019E = 0;
+}
 
 /* Reset script control on contact and advance the affected object on a hit. */
 void func_8012523C(Obj *obj, Obj *other) {
@@ -1171,4 +1592,127 @@ void func_80127608(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80121748", func_8012791C);
+extern u8 D_8013BB10[];
+extern void *D_8013EFEC;
+void func_80127448(Obj *obj);
+
+/* Test for a contact flag or a wall sixteen units ahead. */
+static inline s32 checkWall(Obj *obj) {
+    s16 *data = (s16 *)&obj->unkB4;
+    s32 facing;
+    s16 offset;
+
+    if ((obj->unk9D & 2) && obj->unk2E == (obj->unk9D & 1)) {
+        data[3] = 1;
+        return 1;
+    }
+    facing = obj->unk2E & 1;
+    offset = 16;
+    if ((u16)facing) {
+        offset = -16;
+    }
+    if (func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i, facing)) {
+        data[3] = 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* Follow the slope or record a flagged landing. */
+static inline s32 checkGround(Obj *obj) {
+    if (obj->unk69 == 1) {
+        *(s16 *)obj->padAE = -1;
+        obj->unkB2 = 0;
+        obj->unk69 = 0;
+        obj->unkBA = 1;
+        return 1;
+    }
+    if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16)) {
+        obj->unk69 = 0;
+        obj->unkB2 = D_1F80027E;
+        *(s16 *)obj->padAE = D_1F800284;
+        obj->unkBA = 0;
+        obj->unk8C = (-D_1F80027E * 4) & 255;
+        return 1;
+    }
+    return 0;
+}
+
+/* Select the turn at a wall or a gap. */
+static inline void startTurn(Obj *obj, s16 *data, s16 gap) {
+    data[4] = 0;
+    obj->unk5 = 2;
+    obj->unk6 = 0;
+    obj->unkB0 = gap;
+}
+
+/* Follow the ground until a wall, gap or timeout changes the movement mode. */
+void func_8012791C(Obj *obj) {
+    s16 *data = (s16 *)&obj->unkB4;
+    u16 angle;
+    s16 speed;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk9C = 0;
+        if (D_8013BB00[func_80022570() & 15]) {
+            obj->unk28 = D_80077208;
+        } else {
+            obj->unk28 = D_80077214;
+        }
+        if (D_8013BB10[func_80022570() & 7]) {
+            obj->unk20 = 300;
+            obj->unkA7 = 0;
+        } else {
+            obj->unk20 = 200;
+            obj->unkA7 = 1;
+        }
+        *(s16 *)&obj->unkAC = 1;
+        obj->unk24 = D_8013EFEC;
+        func_800229FC(obj);
+        obj->unk6++;
+        data[4] = 0;
+        break;
+    case 1:
+        if (--obj->unk20 == -1) {
+            obj->unk20 = 128;
+            obj->unk6++;
+            break;
+        }
+        func_80022A50(obj);
+        if (obj->unk1 && !((D_1F8001F8 + D_1F800198) & 15)) {
+            func_8001FFE8(94);
+        }
+        if (data[3]) {
+            angle = obj->unk8C;
+            speed = *(s16 *)obj->unk28;
+            if (obj->unk2E) {
+                angle += 128;
+            }
+            angle &= 255;
+            obj->unk40->w += (D_8007DB88[angle] * speed) >> 4;
+            obj->y.w += (D_8007D788[angle] * speed) >> 4;
+            obj->y.h.i += 2;
+            if (checkWall(obj) && !data[3]) {
+                startTurn(obj, data, 0);
+                break;
+            }
+        } else {
+            obj->unk9C = 1;
+            func_80022644(obj);
+            if (checkWall(obj)) {
+                startTurn(obj, data, 0);
+                break;
+            }
+        }
+        if (!checkGround(obj)) {
+            startTurn(obj, data, 1);
+        }
+        break;
+    case 2:
+        func_80127448(obj);
+        obj->unk6 = 0;
+        obj->unkA7 = 0;
+        break;
+    }
+}

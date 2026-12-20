@@ -7,11 +7,16 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 | Function | What it does |
 |---|---|
 | `func_80121FF4` | Project the held object's radius onto the offset fields and report contact. |
+| `func_80122B1C` | Check the launch input and change movement on loss of speed or contact. |
+| `func_80122E68` | Track the falling item with the camera and spawn effects until landing. |
+| `func_801246E4` | Test contact against a rotated segment and set the hit direction and strength. |
+| `func_80124EC0` | Apply the hit response to linked pieces in both directions. |
 | `func_80123F58` | Look up a profile by height and resolve side or top contact. |
 | `func_8012416C` | Resolve contact with a slope and limit horizontal push to eight. |
 | `func_80125630` | Link the contacted object or react according to the contact side. |
 | `func_8012589C` | Propagate contact and release in both directions along the linked pieces. |
 | `func_80127608` | Follow the ground, turn after a delay and choose the next action. |
+| `func_8012791C` | Follow the ground and turn at a wall, a gap or the end of the timer. |
 | `func_80119510` | Initialize linked parts and select motion from contact flags. |
 | `func_8011CA8C` | Start an interaction and track whether the selected event has run. |
 | `func_8011923C` | Select one of six animations and bob variant 3 vertically. |
