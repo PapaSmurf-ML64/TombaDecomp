@@ -161,6 +161,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EFF88` | Select an action by request and event flags, returning 255 for unavailable requests. |
 | `func_800F01DC` | Select an action and animation from the direction flags and packed action codes. |
 | `func_800F0668` | Select an animation by mode and occasionally restart animation 76 in mode one. |
+| `func_800F07D8` | Handle standing actions, starting movement and button-triggered transitions. |
 | `func_800F10A4` | Handle horizontal input, sustained wall contact and direction changes. |
 | `func_800F1A84` | Start animation four, spawn a trailing effect when enabled and advance movement. |
 | `func_800F1C00` | Choose the wind animation, drift, and steer while updating the movement timer. |

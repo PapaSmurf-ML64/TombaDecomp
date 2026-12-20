@@ -1470,9 +1470,280 @@ void func_800F0668(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F07D8);
-
+extern u8 D_8001096C[], D_8001152C[], D_8009C36C;
+s32 func_8010D464(void);
 void func_8010E750(Obj *);
+
+/* Handle standing actions, starting movement and button-triggered transitions. */
+void func_800F07D8(Obj *o) {
+    s32 padding[2]; /* Preserve the local frame. */
+    u8 *h;
+    u8 action;
+    /* Preserve the call argument across both drift updates. */
+    register Obj *actor asm("a0");
+
+    o->unkA2 = 0;
+    o->unkA3 = 0;
+    if (o->unkAC >= 2) {
+        D_8009C650 = D_800A547C;
+        D_8009C650->unk4 = 2;
+        D_8009C650->unk5 = 2;
+        D_8009C650->unk6 = 0;
+    }
+    o->unkAC = 0;
+    action = 0;
+    if (D_8009C9D8[0] & 160) {
+        if (!o->unkB2) {
+            if ((u32)(*(u16 *)o->unk24 - 269) >= 7)
+                o->unk24 = D_8001096C;
+            else
+                o->unk24 = D_8001152C;
+            func_800229FC(o);
+            h = D_8009B698;
+            *(u16 *)(h + 44) = 999;
+            *(u16 *)(h + 46) = 65535;
+            *(u16 *)(h + 40) = 65535;
+            *(u16 *)(h + 42) = 65535;
+            if (o->unk2E & 1)
+                o->unk40->w -= 65536;
+            else
+                o->unk40->w += 65536;
+        } else {
+            func_800EEDE0((u8 *)o);
+        }
+        if (!o->unkAD) {
+            if (o->unk3) {
+                if ((u16)(o->unkB0 + 5) >= 11)
+                    o->y.w += 5 * 65536;
+                else
+                    o->y.w += 3 * 65536;
+            } else {
+                if ((u16)(o->unkB0 + 5) >= 11)
+                    o->y.w += 12 * 65536;
+                else
+                    o->y.w += 8 * 65536;
+            }
+        }
+        D_8009B698[30] = 0;
+        D_8009B698[31] = 0;
+        o->unk7C = 0;
+        o->unk5 = 1;
+        o->unk6 = 0;
+        o->unk7 = 0;
+    } else {
+        switch (o->unk6) {
+        case 0:
+            o->padC3 = 0;
+            o->unk7C = 0;
+            h = D_8009B698;
+            *(u16 *)(h + 44) = 0;
+            *(u16 *)(h + 46) = 65535;
+            o->unk7 = 0;
+            o->unk6++;
+            /* fall through */
+        case 1:
+            if (D_8009C377) {
+                func_800F0668(o);
+            } else {
+                action = func_800F01DC(o);
+                if (!action)
+                    func_800EEDE0((u8 *)o);
+                if (*(u16 *)o->unk24 || (!D_8009BCA7 && !D_1F8003CE))
+                    func_80022A50(o);
+            }
+            {
+                /* Keep the signed test separate from the scaled turn. */
+                register s32 turn asm("v1") = o->unkB0;
+                s32 angle = turn;
+                if (turn < 0) {
+                    angle = angle * 4 + 256;
+                    goto store;
+                } else if (turn > 0) {
+                    angle *= 4;
+                store:
+                    o->unkB6 = angle & 255;
+                } else {
+                    o->unkB6 = 0;
+                }
+            }
+            func_8010E750(o);
+            if (o->unk7E > 1024) {
+                s32 heading = 16;
+                o->unkAC = 1;
+                D_8009B698[30] = 0;
+                D_8009B698[31] = 0;
+                o->unk20 = 10;
+                o->unk84 = 0;
+                if (o->unk2E & 1)
+                    heading = 240;
+                /* Schedule both heading stores before the substate change. */
+                ((volatile Obj *)o)->unk88 = heading;
+                ((volatile Obj *)o)->unk8C = 0;
+                D_8009C618 = 0;
+                ((volatile Obj *)o)->unk5 = 2;
+                o->unk6 = 3;
+                o->unk7 = 0;
+            }
+            if (!o->unkAD) {
+                if (o->unk3) {
+                    if ((u16)(o->unkB0 + 5) >= 11)
+                        o->y.w += 5 * 65536;
+                    else
+                        o->y.w += 3 * 65536;
+                } else {
+                    if ((u16)(o->unkB0 + 5) >= 11)
+                        o->y.w += 12 * 65536;
+                    else
+                        o->y.w += 8 * 65536;
+                }
+            }
+            if (!((D_1F8003C6 | D_1F8003C8) & D_1F8001FC)) {
+                func_800227A4(o, *(s16 *)&o->unkB6, o->unkB2);
+                actor = o;
+                do {
+                    o->unk40->w += D_8009BCAC * 256;
+                } while (0);
+                o->y.w += D_8009BCAE * 256;
+                func_80022874(actor);
+            }
+            break;
+        }
+    }
+    switch (action) {
+    case 4:
+        if (D_1F8001FC & D_1F8003C4) {
+            o->unk4 = 5;
+            o->unk5 = 97;
+            o->unk6 = 0;
+            o->unk7 = 0;
+            o->unkB2 = 0;
+            D_8009BCA7 = 1;
+            D_8009C618 = 2;
+            D_8009BCAA = 1;
+            /* Finish the state change before reloading the counter pointer. */
+            do {
+                o->unk1 = 1;
+            } while (0);
+            D_8009B698[30] = 0;
+            D_8009B698[31] = 0;
+            D_800A5458 = 1;
+        }
+        break;
+    case 9:
+        if (D_1F8001FC & D_1F8003C8) {
+            o->unk4 = 1;
+            o->unk5 = 59;
+            o->unk6 = 0;
+            o->unk7 = 0;
+        }
+        break;
+    case 10:
+        if (D_1F8001FC & D_1F8003C8) {
+            o->unk4 = 1;
+            o->unk5 = 60;
+            o->unk6 = 0;
+            o->unk7 = 0;
+        }
+        break;
+    case 12:
+        if (D_1F8001FC & D_1F8003C8) {
+            o->unk4 = 5;
+            o->unk5 = 11;
+            o->unk6 = 6;
+            o->unk7 = 0;
+        }
+        break;
+    default:
+        if (!func_8010D464())
+            func_8010D678(o, 0);
+        break;
+    }
+    if (D_1F8001FC & D_1F8003C6) {
+        o->unkA4 = 0;
+        D_8009B698[30] = 0;
+        D_8009B698[31] = 0;
+        D_8009C618 = 0;
+        o->unk7 = 0;
+        switch (action) {
+        case 0:
+            o->unk9C = 1;
+            if ((D_8009BCEC & 64) && (D_8009C9D8[0] & D_1F8003C4))
+                o->unkA7 = 1;
+            o->unk4 = 1;
+            o->unk5 = 2;
+            o->unk6 = 0;
+            break;
+        case 1:
+            o->unk4 = 1;
+            o->unk5 = 17;
+            o->unk6 = 0;
+            break;
+        case 2:
+            {
+                u16 x = o->unk40->h.i;
+                u16 y = o->y.h.i;
+                u16 dir = D_1F8001C8;
+                *(u16 *)&o->padE4[10] = x;
+                *(u16 *)&o->padE4[14] = y;
+                if (dir & 1)
+                    o->unkF6 = (o->unk44->h.i + 1) / 90 * 90;
+                else
+                    o->unkF6 = (o->unk44->h.i - 1) / 90 * 90;
+            }
+            o->unk4 = 1;
+            o->unk5 = 18;
+            o->unk6 = 0;
+            break;
+        case 5:
+            o->unk4 = 1;
+            o->unk5 = 40;
+            o->unk6 = 0;
+            break;
+        case 6:
+            o->unk4 = 1;
+            o->unk5 = 41;
+            o->unk6 = 0;
+            break;
+        case 8:
+            o->unk4 = 1;
+            o->unk5 = 58;
+            o->unk6 = 0;
+            break;
+        case 13:
+            o->unk4 = 5;
+            o->unk5 = 101;
+            o->unk6 = 0;
+            D_8009C36C = 1;
+            break;
+        }
+    } else if (D_8009B698[30] >= 31) {
+        switch (action) {
+        case 3:
+            D_8009B698[30] = 0;
+            D_8009B698[31] = 0;
+            o->unk4 = 1;
+            o->unk5 = 32;
+            o->unk6 = 0;
+            break;
+        case 11:
+            D_8009B698[30] = 0;
+            D_8009B698[31] = 0;
+            o->unk4 = 5;
+            o->unk5 = 11;
+            o->unk6 = 0;
+            break;
+        }
+    } else if (D_8009B698[31] >= 31) {
+        o->unk7 = 0;
+        if (action == 7) {
+            D_8009B698[30] = 0;
+            D_8009B698[31] = 0;
+            o->unk4 = 1;
+            o->unk5 = 49;
+            o->unk6 = 0;
+        }
+    }
+}
 
 /* Handle horizontal input, sustained wall contact and direction changes. */
 void func_800F10A4(Obj *o) {
@@ -10728,10 +10999,8 @@ void func_8010D2D4(Obj *o) {
     }
 }
 
-/* NONMATCHING notes: 10/133 words differ in base pointer setup and the facing test with a word return. The caller needs a signed halfword test. */
+/* NONMATCHING notes: 10/133 words differ in base pointer setup and the facing test with a word return. func_8010D678 tests the low halfword and func_800F07D8 tests the full word. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010D464);
-
-s16 func_8010D464(void);
 
 /* Handle a button press according to movement mode and held-object state. */
 void func_8010D678(Obj *o, s16 mode) {
@@ -10767,7 +11036,7 @@ void func_8010D678(Obj *o, s16 mode) {
                 o->unk6 = 0;
                 break;
             default:
-                if (!func_8010D464() && !D_8009B698[0] && !o->padBF[1]) {
+                if (!(s16)func_8010D464() && !D_8009B698[0] && !o->padBF[1]) {
                     o->unk5 = 3;
                     o->unk6 = 0;
                 }
