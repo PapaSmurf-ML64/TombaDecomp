@@ -85,14 +85,19 @@ def progress_table(rows, heading, label):
     return lines + ['', '</details>']
 
 
+def main_segments(root):
+    config = (root / 'scus_942.36.yaml').read_text()
+    segments = re.findall(r'^\s*- \[(0x[\da-fA-F]+), (\w+)(?:, ([^\]]+))?\]', config, re.M)
+    for (offset, kind, name), (end, _, _) in zip(segments, segments[1:]):
+        yield kind, name, int(end, 16) - int(offset, 16)
+
+
 def psyq_progress(root, extra=False):
     """Count identified objects or the remaining ranges in the library area."""
     root = Path(root)
-    config = (root / 'scus_942.36.yaml').read_text()
-    segments = re.findall(r'^\s*- \[(0x[\da-fA-F]+), (\w+)(?:, ([^\]]+))?\]', config, re.M)
     groups = []
     contiguous = False
-    for (offset, kind, name), (end, _, _) in zip(segments, segments[1:]):
+    for kind, name, length in main_segments(root):
         is_extra = name.startswith('psyq/extra/') or bool(re.fullmatch(r'asm_[0-9A-F]{8}', name))
         if (kind not in ('asm', 'c') or extra != is_extra
                 or (not extra and not name.startswith('psyq/'))):
@@ -102,7 +107,6 @@ def psyq_progress(root, extra=False):
         if not contiguous:
             groups.append([0, 0])
         contiguous = extra
-        length = int(end, 16) - int(offset, 16)
         groups[-1][1] += length
         if kind == 'c':
             source = root / 'src' / (name + '.c')
