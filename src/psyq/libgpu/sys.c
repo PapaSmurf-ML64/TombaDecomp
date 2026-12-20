@@ -7,10 +7,10 @@ typedef struct {
     int (*queue)(GpuCommand, void *, int, u32);
     GpuCommand clear;
     void (*control)(u32);
-    void (*draw)(void *, int);
+    int (*draw)(u32 *, int);
     GpuCommand chain, store, load;
     u32 unk24[2];
-    void (*clearTable)(void *, int);
+    int (*clearTable)(u32 *, int);
     u32 unk30;
     void (*reset)(int);
     u32 (*status)(void);
@@ -25,6 +25,9 @@ extern void SetDrawEnv2(void *, void *);
 extern s16 D_80090CA0, D_80090CA2;
 extern DrawCallback D_80090CA8;
 extern u8 D_80090CAC[], D_80090D08[], D_8009B18C[];
+extern volatile u32 *D_80090D6C, *D_80090D70;
+extern volatile u32 *D_80090D74, *D_80090D78, *D_80090D7C;
+extern volatile u32 *D_80090D80, *D_80090D84, *D_80090D88, *D_80090D8C;
 extern int D_80090DB4, D_80090DB8;
 extern const char D_80015C28[], D_80015C68[], D_80015C98[], D_80015CD0[];
 extern const char D_80015CDC[], D_80015CE8[], D_80015D30[];
@@ -32,6 +35,8 @@ extern u8 D_80090C9D;
 extern u32 D_80090D58;
 extern const char D_80015C54[], D_80015C84[], D_80015CAC[], D_80015CB8[], D_80015CCC[];
 extern const char D_80015D00[], D_80015D18[];
+void set_alarm(void);
+extern int get_alarm(void);
 void func_800616FC(u8 *, int, u32);
 extern int _addque2(GpuCommand, void *, int, u32);
 u32 get_mode(int, int, u16);
@@ -342,9 +347,25 @@ u32 get_tw(TileRect *r) {
 
 INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", get_dx);
 
-INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _status);
+/* Read the GPU status register. */
+u32 _status(void) {
+    return *D_80090D70;
+}
 
-INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _otc);
+/* Clear an ordering table using reverse DMA and report a timeout as -1. */
+int _otc(u32 *table, int count) {
+    *D_80090D8C |= 0x08000000;
+    *D_80090D88 = 0;
+    *D_80090D80 = (u32)&table[count - 1];
+    *D_80090D84 = count;
+    *D_80090D88 = 0x11000002;
+    set_alarm();
+    while (*D_80090D88 & 0x01000000) {
+        if (get_alarm())
+            return -1;
+    }
+    return count;
+}
 
 INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _clr);
 
@@ -352,18 +373,38 @@ INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _dws);
 
 INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _drs);
 
-INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _ctl);
+/* Send a control command and cache its low byte by command number. */
+void _ctl(u32 command) {
+    *D_80090D70 = command;
+    D_8009B18C[command >> 24] = command;
+}
 
 /* Return the cached control byte. */
 int _getctl(int index) {
     return D_8009B18C[index];
 }
 
-INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _cwb);
+/* Disable GPU DMA and send command words directly. */
+int _cwb(u32 *words, int count) {
+    *D_80090D70 = 0x04000000;
+    while (count--)
+        *D_80090D6C = *words++;
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _cwc);
+/* Start linked-list DMA at the supplied command chain. */
+void _cwc(void *chain, u32 unused) {
+    *D_80090D70 = 0x04000002;
+    *D_80090D74 = (u32)chain;
+    *D_80090D78 = 0;
+    *D_80090D7C = 0x01000401;
+}
 
-INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _param);
+/* Request a GPU parameter and return the low 24 bits of the response. */
+u32 _param(u32 index) {
+    *D_80090D70 = 0x10000000 | index;
+    return *D_80090D6C & 0xFFFFFF;
+}
 
 /* Queue a command with no copied argument data. */
 int _addque(GpuCommand command, void *arg, u32 value) {
@@ -386,7 +427,24 @@ void set_alarm(void) {
 
 INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", get_alarm);
 
-INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _version);
+/* Select a driver version from the GPU information and draw-mode probes. */
+int _version(int flags) {
+    *D_80090D70 = 0x10000007;
+    if ((*D_80090D6C & 0xFFFFFF) != 2) {
+        *D_80090D6C = 0xE1001000 | (*D_80090D70 & 0x3FFF);
+        (void)*D_80090D6C;
+        if (!(*D_80090D70 & 0x1000))
+            return 0;
+        if (!(flags & 8))
+            return 1;
+        *D_80090D70 = 0x20000504;
+        return 2;
+    }
+    if (!(flags & 8))
+        return 3;
+    *D_80090D70 = 0x09000001;
+    return 4;
+}
 
 /* Fill the requested number of bytes. */
 void func_800616FC(u8 *out, int value, u32 count) {
