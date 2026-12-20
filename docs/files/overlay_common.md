@@ -155,6 +155,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EF6D4` | Apply vertical acceleration until contact or the transition speed is reached. |
 | `func_800EF7B0` | Probably: if flag 0x69 set nudge y down 2 px, then call func_800431CC(o, 0, 0). |
 | `func_800EFF88` | Select an action by request and event flags, returning 255 for unavailable requests. |
+| `func_800F01DC` | Select an action and animation from the direction flags and packed action codes. |
 | `func_800F0668` | Select an animation by mode and occasionally restart animation 76 in mode one. |
 | `func_800F1A84` | Start animation four, spawn a trailing effect when enabled and advance movement. |
 | `func_800F1C00` | Choose the wind animation, drift, and steer while updating the movement timer. |

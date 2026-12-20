@@ -1185,7 +1185,127 @@ s32 func_800EFF88(Obj *o) {
     return action;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F01DC);
+extern u8 D_8009C11A;
+
+/* Select an action and animation from the direction flags and packed action codes. */
+s16 func_800F01DC(Obj *o) {
+    s16 action = 0;
+    u8 *h;
+
+    if (o->unk2E & 2) {
+        if (o->unk2E & 8) {
+            D_8009B698[0x1F] = 0;
+            switch (o->pad9F[1] & 15) {
+            case 1:
+                o->unkA2 = 1;
+                if (func_800EFEBC()) {
+                    *(u16 *)(D_8009B698 + 0x2C) = 73;
+                    func_800EEF64(o);
+                    func_80022A24(o, 0);
+                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                    if (o->padA8[0])
+                        action = func_800EFF88(o);
+                    else {
+                        action = 3;
+                        D_8009B698[0x1E]++;
+                    }
+                }
+                break;
+            case 2:
+                if (D_8009BCCA == 1 && (D_8009BCC8 == 2 || D_8009BCC8 == 19)) {
+                    if (D_8009C11A != 255 || D_8009C11D != 255)
+                        break;
+                }
+                *(u16 *)(D_8009B698 + 0x2C) = 20;
+                func_800EEF64(o);
+                func_80022A24(o, 0);
+                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                action = 1;
+                o->unkA2 = 1;
+                break;
+            case 3:
+                h = D_8009B698;
+                *(u16 *)(h + 0x2C) = 36;
+                if (*(u16 *)(h + 0x2E) != 36) {
+                    *(u16 *)(h + 0x2C) = 36;
+                    func_800EEF64(o);
+                    func_80022A24(o, 0);
+                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                }
+                action = 5;
+                break;
+            case 4:
+                h = D_8009B698;
+                *(u16 *)(h + 0x2C) = 36;
+                if (*(u16 *)(h + 0x2E) != 36) {
+                    *(u16 *)(h + 0x2C) = 36;
+                    func_800EEF64(o);
+                    func_80022A24(o, 0);
+                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                }
+                o->unkA2 = 1;
+                action = 4;
+                break;
+            case 5:
+                h = D_8009B698;
+                *(u16 *)(h + 0x2C) = 36;
+                if (*(u16 *)(h + 0x2E) != 36) {
+                    *(u16 *)(h + 0x2C) = 36;
+                    func_800EEF64(o);
+                    func_80022A24(o, 0);
+                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                }
+                o->unkA2 = 1;
+                action = 117;
+                break;
+            }
+        } else if (o->unk2E & 4) {
+            D_8009B698[0x1E] = 0;
+            switch (o->pad9F[1] >> 4) {
+            case 1:
+                *(u16 *)(D_8009B698 + 0x2C) = 24;
+                func_800EEF64(o);
+                func_80022A24(o, 0);
+                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                action = 2;
+                o->unkA3 = 1;
+                break;
+            case 2:
+                *(u16 *)(D_8009B698 + 0x2C) = 72;
+                func_800EEF64(o);
+                func_80022A24(o, 0);
+                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                action = 7;
+                D_8009B698[0x1F]++;
+                break;
+            case 3:
+                h = D_8009B698;
+                *(u16 *)(h + 0x2C) = 36;
+                if (*(u16 *)(h + 0x2E) != 36) {
+                    *(u16 *)(h + 0x2C) = 36;
+                    func_800EEF64(o);
+                    func_80022A24(o, 0);
+                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                }
+                action = 6;
+                break;
+            case 4:
+                *(u16 *)(D_8009B698 + 0x2C) = 24;
+                func_800EEF64(o);
+                func_80022A24(o, 0);
+                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                o->unkA3 = 1;
+                D_8009B698[0x1F]++;
+                action = 8;
+                break;
+            }
+        } else {
+            D_8009B698[0x1E] = 0;
+            D_8009B698[0x1F] = 0;
+        }
+    }
+    return action;
+}
 
 int rand(void);
 
