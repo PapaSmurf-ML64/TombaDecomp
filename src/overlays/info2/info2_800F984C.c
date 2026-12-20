@@ -104,29 +104,6 @@ extern u8 D_8009BCA6;
 
 extern u8 D_8009C26A, D_8009C331;
 
-static inline void resetSpeaker(Obj *actor) {
-    actor->unk68 = 0;
-    actor->unk6A = 0;
-    actor->unk5 = 0;
-    actor->unk6 = 0;
-}
-
-static inline void endContact(void) {
-    D_8009BCA7 = 0;
-    D_8009BCA6 = 0;
-    D_8009BCAA = 0;
-    D_800A539C = 1;
-    D_800A539D = 0;
-}
-
-static inline void startContact(SPos *pos) {
-    *pos = *(SPos *)&D_800A5398.x;
-    D_800A539D = 4;
-    D_8009BCA7 = 1;
-    D_8009BCAA = 1;
-    D_800A539E = 0;
-}
-
 /* Handle three speakers and move the first with the player after both flags are set. */
 void func_800F984C(Obj *obj) {
     Obj *first = D_8009E640[0];
@@ -163,16 +140,33 @@ void func_800F984C(Obj *obj) {
             D_800A5428->unk4 = 3;
             func_8001E31C(0x32, 0);
             obj->unk8 = 2;
-            resetSpeaker(first);
-            resetSpeaker(second);
-            resetSpeaker(third);
-            endContact();
+            first->unk68 = 0;
+            first->unk6A = 0;
+            first->unk5 = 0;
+            first->unk6 = 0;
+            second->unk68 = 0;
+            second->unk6A = 0;
+            second->unk5 = 0;
+            second->unk6 = 0;
+            third->unk68 = 0;
+            third->unk6A = 0;
+            third->unk5 = 0;
+            third->unk6 = 0;
+            D_8009BCA7 = 0;
+            D_8009BCA6 = 0;
+            D_8009BCAA = 0;
+            D_800A539C = 1;
+            D_800A539D = 0;
             obj->unk6++;
         }
         break;
     case 3:
         if (first->unk68) {
-            startContact(&pos);
+            pos = *(SPos *)&D_800A5398.x;
+            D_800A539D = 4;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_800A539E = 0;
             if (D_8009C268 && D_8009C26C) {
                 D_800A5428 = func_800307AC(2, 2, &pos);
                 obj->unk6 = 10;
@@ -181,7 +175,11 @@ void func_800F984C(Obj *obj) {
                 obj->unk6 = 6;
             }
         } else if (second->unk68) {
-            startContact(&pos);
+            pos = *(SPos *)&D_800A5398.x;
+            D_800A539D = 4;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_800A539E = 0;
             if (D_8009C268 && D_8009C26C) {
                 D_800A5428 = func_800307AC(0, 0xCD, &pos);
             } else if (D_8009C269) {
@@ -197,7 +195,11 @@ void func_800F984C(Obj *obj) {
         } else if (third->unk68) {
             u8 *seen;
 
-            startContact(&pos);
+            pos = *(SPos *)&D_800A5398.x;
+            D_800A539D = 4;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_800A539E = 0;
             if (D_8009C268 && D_8009C26C) {
                 D_800A5428 = func_800307AC(0, 0xCD, &pos);
             } else {
@@ -223,7 +225,11 @@ void func_800F984C(Obj *obj) {
             obj->unk8 = 2;
             obj->unk6 = 9;
             second->unk68 = 0;
-            endContact();
+            D_8009BCA7 = 0;
+            D_8009BCA6 = 0;
+            D_8009BCAA = 0;
+            D_800A539C = 1;
+            D_800A539D = 0;
             obj->unk8 = 2;
             obj->unk6 = 3;
         }
@@ -233,7 +239,11 @@ void func_800F984C(Obj *obj) {
             D_800A5428->unk4 = 3;
             obj->unk8 = 2;
             third->unk68 = 0;
-            endContact();
+            D_8009BCA7 = 0;
+            D_8009BCA6 = 0;
+            D_8009BCAA = 0;
+            D_800A539C = 1;
+            D_800A539D = 0;
             obj->unk8 = 2;
             obj->unk6 = 3;
         }
@@ -336,66 +346,6 @@ typedef struct {
     s16 field10, field12, x, y, subtype, variant;
 } Info2Spawn;
 
-/* Populate a successful allocation and retain its original list index. */
-static inline void initSpawn(Obj *obj, Info2Spawn *p, Obj *parent, s32 i, s32 kind, s32 relative, void **slots) {
-    obj->unk0 = 1;
-    obj->unk2 = kind;
-    obj->unkA = 13;
-    obj->unk2E = p->base;
-    obj->unk3 = p->subtype;
-    obj->unkC = p->variant;
-    obj->unkE = p->id;
-    obj->x.h.i = p->x;
-    obj->y.h.i = p->y;
-    obj->z.h.i = 0;
-    obj->unkB4 = p->animation;
-    obj->unkB6 = p->character;
-    obj->unkB8 = p->field12;
-    obj->unkBA = p->field10;
-    if (relative) {
-        obj->unk74 = p->x + p->param[0];
-        obj->unk76 = p->y + p->param[1];
-        obj->unk78 = p->x + p->param[2];
-        obj->unk7A = p->y + p->param[3];
-    } else {
-        obj->unk74 = p->param[0];
-        obj->unk76 = p->param[1];
-        obj->unk78 = p->param[2];
-        obj->unk7A = p->param[3];
-    }
-    slots[(s16)i] = obj;
-    obj->unk90 = parent;
-}
-
-/* Keep the list across allocation calls and read the next ID before advancing i. */
-static inline void spawnActors(Obj *parent, Info2Spawn *entries) {
-    Info2Spawn *list = entries;
-    Info2Spawn *p;
-    Obj *obj;
-    s32 i, next;
-    register s32 id __asm__("v0");
-    s32 end;
-    s32 kind;
-
-    i = 0;
-    p = list;
-    if (p->id == 255) {
-        return;
-    }
-    end = 255;
-    kind = 0x30;
-    do {
-        obj = func_80018354();
-        next = i + 1;
-        if (obj) {
-            initSpawn(obj, p, parent, i, kind, 0, D_8009E640);
-        }
-        p = &list[(s16)next];
-        id = p->id;
-        i = next;
-    } while (id != end);
-}
-
 typedef struct {
     s16 id, character, base, animation;
     s16 x, y, subtype, variant;
@@ -405,37 +355,6 @@ extern Info2Spawn *D_800FF080;
 extern Info2Prop D_800FEE24[];
 
 extern Info2Prop *D_800FF1D4, *D_800FF1D8;
-
-static inline void spawnProps(Info2Prop *p, s32 alternate) {
-    s16 i;
-
-    if (alternate && D_8009C310 == 4) {
-        p = D_800FF1D8;
-    }
-    i = 0;
-    for (; p->id != 255; p++) {
-        Obj *obj = func_800183E4();
-
-        if (obj) {
-            obj->unk0 = 1;
-            obj->unk2 = 0x1D;
-            obj->unkA = 13;
-            obj->unk2E = 0;
-            obj->unk3 = p->subtype;
-            obj->unkC = p->variant;
-            obj->unkE = p->id;
-            obj->x.h.i = p->x;
-            obj->y.h.i = p->y;
-            obj->z.h.i = 0;
-            obj->unkB4 = p->animation;
-            if (i == 15) {
-                obj->unkB4 += D_8009C309;
-            }
-            obj->unkB6 = p->character;
-            obj->unkB8 = i++;
-        }
-    }
-}
 
 /* Set the stage variant, spawn the actors and move slot 1 offscreen before the props. */
 void func_800FA054(Obj *parent) {
@@ -450,11 +369,83 @@ void func_800FA054(Obj *parent) {
     }
     /* Storing D_8009C30D through the game state keeps it before the first ID read. */
     ((u8 *)&D_8009BCA0)[0x66D] = stage;
-    spawnActors(owner, D_800FF080);
+    {
+        Info2Spawn *list = D_800FF080;
+        Info2Spawn *p;
+        Obj *obj;
+        s32 i, next;
+        /* Read the next ID before advancing i. */
+        register s32 id __asm__("v0");
+        s32 end;
+        s32 kind;
+
+        i = 0;
+        p = list;
+        if (p->id != 255) {
+            end = 255;
+            kind = 0x30;
+            do {
+                obj = func_80018354();
+                next = i + 1;
+                if (obj) {
+                    obj->unk0 = 1;
+                    obj->unk2 = kind;
+                    obj->unkA = 13;
+                    obj->unk2E = p->base;
+                    obj->unk3 = p->subtype;
+                    obj->unkC = p->variant;
+                    obj->unkE = p->id;
+                    obj->x.h.i = p->x;
+                    obj->y.h.i = p->y;
+                    obj->z.h.i = 0;
+                    obj->unkB4 = p->animation;
+                    obj->unkB6 = p->character;
+                    obj->unkB8 = p->field12;
+                    obj->unkBA = p->field10;
+                    obj->unk74 = p->param[0];
+                    obj->unk76 = p->param[1];
+                    obj->unk78 = p->param[2];
+                    obj->unk7A = p->param[3];
+                    D_8009E640[(s16)i] = obj;
+                    obj->unk90 = owner;
+                }
+                p = &list[(s16)next];
+                id = p->id;
+                i = next;
+            } while (id != end);
+        }
+    }
     if (!D_8009C159) {
         ((Obj *)D_8009E640[1])->x.h.i = -200;
     }
-    spawnProps(D_800FEE24, 0);
+    {
+        Info2Prop *p = D_800FEE24;
+        s16 i;
+
+        i = 0;
+        for (; p->id != 255; p++) {
+            Obj *obj = func_800183E4();
+
+            if (obj) {
+                obj->unk0 = 1;
+                obj->unk2 = 0x1D;
+                obj->unkA = 13;
+                obj->unk2E = 0;
+                obj->unk3 = p->subtype;
+                obj->unkC = p->variant;
+                obj->unkE = p->id;
+                obj->x.h.i = p->x;
+                obj->y.h.i = p->y;
+                obj->z.h.i = 0;
+                obj->unkB4 = p->animation;
+                if (i == 15) {
+                    obj->unkB4 += D_8009C309;
+                }
+                obj->unkB6 = p->character;
+                obj->unkB8 = i++;
+            }
+        }
+    }
 }
 
 /* Return immediately. */
@@ -545,9 +536,58 @@ void func_800FA3C4(Obj *parent) {
         obj = func_80018354();
 
         if (obj) {
-            initSpawn(obj, p, owner, i, 0x30, 1, slots);
+            obj->unk0 = 1;
+            obj->unk2 = 0x30;
+            obj->unkA = 13;
+            obj->unk2E = p->base;
+            obj->unk3 = p->subtype;
+            obj->unkC = p->variant;
+            obj->unkE = p->id;
+            obj->x.h.i = p->x;
+            obj->y.h.i = p->y;
+            obj->z.h.i = 0;
+            obj->unkB4 = p->animation;
+            obj->unkB6 = p->character;
+            obj->unkB8 = p->field12;
+            obj->unkBA = p->field10;
+            obj->unk74 = p->x + p->param[0];
+            obj->unk76 = p->y + p->param[1];
+            obj->unk78 = p->x + p->param[2];
+            obj->unk7A = p->y + p->param[3];
+            slots[(s16)i] = obj;
+            obj->unk90 = owner;
         }
     }
 propsOnly:
-    spawnProps(D_800FF1D4, 1);
+    {
+        Info2Prop *p = D_800FF1D4;
+        s16 i;
+
+        if (D_8009C310 == 4) {
+            p = D_800FF1D8;
+        }
+        i = 0;
+        for (; p->id != 255; p++) {
+            Obj *obj = func_800183E4();
+
+            if (obj) {
+                obj->unk0 = 1;
+                obj->unk2 = 0x1D;
+                obj->unkA = 13;
+                obj->unk2E = 0;
+                obj->unk3 = p->subtype;
+                obj->unkC = p->variant;
+                obj->unkE = p->id;
+                obj->x.h.i = p->x;
+                obj->y.h.i = p->y;
+                obj->z.h.i = 0;
+                obj->unkB4 = p->animation;
+                if (i == 15) {
+                    obj->unkB4 += D_8009C309;
+                }
+                obj->unkB6 = p->character;
+                obj->unkB8 = i++;
+            }
+        }
+    }
 }

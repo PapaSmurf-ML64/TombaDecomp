@@ -331,7 +331,9 @@ extern u8 D_8009C312;
 void func_800FAC34(Obj *obj);
 void func_800FAD6C(Obj *obj);
 
-static inline void dispatch_progress_step(Obj *obj) {
+/* Sub-state dispatcher: 0 = pick the next step from progress flags (same as
+   func_800FABCC), 1-3 = run that step. */
+void func_800FAF5C(Obj *obj) {
     u8 next;
 
     switch (obj->unk5) {
@@ -362,12 +364,6 @@ static inline void dispatch_progress_step(Obj *obj) {
     }
 }
 
-/* Sub-state dispatcher: 0 = pick the next step from progress flags (same as
-   func_800FABCC), 1-3 = run that step. */
-void func_800FAF5C(Obj *obj) {
-    dispatch_progress_step(obj);
-}
-
 /* Probably a menu-task step: set the task state byte to 3. */
 void func_800FB044(u8 *task) {
     task[4] = 3;
@@ -383,7 +379,36 @@ void func_800FB050(Obj *obj) {
         obj->unk4++;
         break;
     case 1:
-        dispatch_progress_step(obj);
+        {
+            u8 next;
+
+            switch (obj->unk5) {
+            case 0:
+                if (D_8009C310 == 1) {
+                    next = 2;
+                } else if (D_8009C30F == 1) {
+                    D_8009C30F++;
+                    next = 1;
+                } else if (D_8009C312 == 1) {
+                    D_8009C312++;
+                    next = 3;
+                } else {
+                    break;
+                }
+                obj->unk5 = next;
+                obj->unk6 = 0;
+                break;
+            case 1:
+                func_800FA758(obj);
+                break;
+            case 2:
+                func_800FAC34(obj);
+                break;
+            case 3:
+                func_800FAD6C(obj);
+                break;
+            }
+        }
         break;
     case 2:
         obj->unk4 = 3;
@@ -399,59 +424,6 @@ typedef struct {
     s16 param[4];
     s16 field10, field12, x, y, subtype, variant;
 } Info2Spawn;
-
-/* Populate a successful allocation and retain its original list index. */
-static inline void initSpawn(Obj *obj, Info2Spawn *p, Obj *parent, s32 i, s32 kind) {
-    obj->unk0 = 1;
-    obj->unk2 = kind;
-    obj->unkA = 13;
-    obj->unk2E = p->base;
-    obj->unk3 = p->subtype;
-    obj->unkC = p->variant;
-    obj->unkE = p->id;
-    obj->x.h.i = p->x;
-    obj->y.h.i = p->y;
-    obj->z.h.i = 0;
-    obj->unkB4 = p->animation;
-    obj->unkB6 = p->character;
-    obj->unkB8 = p->field12;
-    obj->unkBA = p->field10;
-    obj->unk74 = p->param[0];
-    obj->unk76 = p->param[1];
-    obj->unk78 = p->param[2];
-    obj->unk7A = p->param[3];
-    D_8009E640[(s16)i] = obj;
-    obj->unk90 = parent;
-}
-
-/* Keep the list across allocation calls and read the next ID before advancing i. */
-static inline void spawnActors(Obj *parent, Info2Spawn *entries) {
-    Info2Spawn *list = entries;
-    Info2Spawn *p;
-    Obj *obj;
-    s32 i, next;
-    register s32 id __asm__("v0");
-    s32 end;
-    s32 kind;
-
-    i = 0;
-    p = list;
-    if (p->id == 255) {
-        return;
-    }
-    end = 255;
-    kind = 0x30;
-    do {
-        obj = func_80018354();
-        next = i + 1;
-        if (obj) {
-            initSpawn(obj, p, parent, i, kind);
-        }
-        p = &list[(s16)next];
-        id = p->id;
-        i = next;
-    } while (id != end);
-}
 
 typedef struct {
     s16 id, character, base, animation;
@@ -476,7 +448,52 @@ void func_800FB1C0(Obj *parent) {
     }
     /* Storing D_8009C30D through the game state keeps it before the first ID read. */
     ((u8 *)&D_8009BCA0)[0x66D] = stage;
-    spawnActors(owner, D_800FF784);
+    {
+        Info2Spawn *list = D_800FF784;
+        Info2Spawn *p;
+        Obj *obj;
+        s32 i, next;
+        /* Read the next ID before advancing i. */
+        register s32 id __asm__("v0");
+        s32 end;
+        s32 kind;
+
+        i = 0;
+        p = list;
+        if (p->id != 255) {
+            end = 255;
+            kind = 0x30;
+            do {
+                obj = func_80018354();
+                next = i + 1;
+                if (obj) {
+                    obj->unk0 = 1;
+                    obj->unk2 = kind;
+                    obj->unkA = 13;
+                    obj->unk2E = p->base;
+                    obj->unk3 = p->subtype;
+                    obj->unkC = p->variant;
+                    obj->unkE = p->id;
+                    obj->x.h.i = p->x;
+                    obj->y.h.i = p->y;
+                    obj->z.h.i = 0;
+                    obj->unkB4 = p->animation;
+                    obj->unkB6 = p->character;
+                    obj->unkB8 = p->field12;
+                    obj->unkBA = p->field10;
+                    obj->unk74 = p->param[0];
+                    obj->unk76 = p->param[1];
+                    obj->unk78 = p->param[2];
+                    obj->unk7A = p->param[3];
+                    D_8009E640[(s16)i] = obj;
+                    obj->unk90 = owner;
+                }
+                p = &list[(s16)next];
+                id = p->id;
+                i = next;
+            } while (id != end);
+        }
+    }
     i = 0;
     for (p = D_800FF368; p->id != 255; p++) {
         Obj *obj = func_800183E4();
@@ -1314,8 +1331,7 @@ extern Info2Spawn *D_800FF8D8;
 
 /* Populate the object slots from the spawn list, retaining each entry's index. */
 void func_800FCCA4(Obj *parent) {
-    /* Keep the list across allocation calls and read the next ID before advancing i. */
-    register Info2Spawn *list __asm__("s3") = D_800FF8D8;
+        register Info2Spawn *list __asm__("s3") = D_800FF8D8;
     Info2Spawn *p;
     Obj *obj;
     s32 i, next;
@@ -1334,7 +1350,26 @@ void func_800FCCA4(Obj *parent) {
         obj = func_80018354();
         next = i + 1;
         if (obj) {
-            initSpawn(obj, p, parent, i, kind);
+            obj->unk0 = 1;
+            obj->unk2 = kind;
+            obj->unkA = 13;
+            obj->unk2E = p->base;
+            obj->unk3 = p->subtype;
+            obj->unkC = p->variant;
+            obj->unkE = p->id;
+            obj->x.h.i = p->x;
+            obj->y.h.i = p->y;
+            obj->z.h.i = 0;
+            obj->unkB4 = p->animation;
+            obj->unkB6 = p->character;
+            obj->unkB8 = p->field12;
+            obj->unkBA = p->field10;
+            obj->unk74 = p->param[0];
+            obj->unk76 = p->param[1];
+            obj->unk78 = p->param[2];
+            obj->unk7A = p->param[3];
+            D_8009E640[(s16)i] = obj;
+            obj->unk90 = parent;
         }
         p = &list[(s16)next];
         id = p->id;
@@ -1379,29 +1414,6 @@ void func_800FCE6C(Obj *obj) {
 extern Info2Spawn *D_800FFB00;
 extern Info2Prop D_800FF8DC[];
 
-static inline void initSceneActor(Obj *obj, Info2Spawn *p, Obj *parent, s16 i,
-                                  s32 kind, s32 mask, void **slots, s32 group) {
-    obj->unk2 = kind;
-    obj->unkA = group;
-    obj->unk2E = p->base;
-    obj->unk3 = p->subtype;
-    obj->unkC = p->variant;
-    obj->unkE = mask == 63 ? p->id & 63 : p->id;
-    obj->x.h.i = p->x;
-    obj->y.h.i = p->y;
-    obj->z.h.i = 0;
-    obj->unkB4 = p->animation;
-    obj->unkB6 = p->character & mask;
-    obj->unkB8 = p->field12;
-    obj->unkBA = p->field10;
-    obj->unk74 = p->param[0];
-    obj->unk76 = p->param[1];
-    obj->unk78 = p->param[2];
-    obj->unk7A = p->param[3];
-    slots[i] = obj;
-    obj->unk90 = parent;
-}
-
 /* Populate actors and props, filtering slots 5 and 7 through 9 by progress. */
 void func_800FCF24(Obj *parent) {
     Info2Spawn *list = D_800FFB00;
@@ -1443,13 +1455,85 @@ void func_800FCF24(Obj *parent) {
         }
         obj->unk0 = 1;
         if (p->character == end) {
-            initSceneActor(obj, p, parent, i, 0x30, -1, slots, group);
+            obj->unk2 = 0x30;
+            obj->unkA = group;
+            obj->unk2E = p->base;
+            obj->unk3 = p->subtype;
+            obj->unkC = p->variant;
+            obj->unkE = p->id;
+            obj->x.h.i = p->x;
+            obj->y.h.i = p->y;
+            obj->z.h.i = 0;
+            obj->unkB4 = p->animation;
+            obj->unkB6 = p->character;
+            obj->unkB8 = p->field12;
+            obj->unkBA = p->field10;
+            obj->unk74 = p->param[0];
+            obj->unk76 = p->param[1];
+            obj->unk78 = p->param[2];
+            obj->unk7A = p->param[3];
+            slots[i] = obj;
+            obj->unk90 = parent;
         } else if (p->character & 0x80) {
-            initSceneActor(obj, p, parent, i, 0x2E, 127, slots, group);
+            obj->unk2 = 0x2E;
+            obj->unkA = group;
+            obj->unk2E = p->base;
+            obj->unk3 = p->subtype;
+            obj->unkC = p->variant;
+            obj->unkE = p->id;
+            obj->x.h.i = p->x;
+            obj->y.h.i = p->y;
+            obj->z.h.i = 0;
+            obj->unkB4 = p->animation;
+            obj->unkB6 = p->character & 127;
+            obj->unkB8 = p->field12;
+            obj->unkBA = p->field10;
+            obj->unk74 = p->param[0];
+            obj->unk76 = p->param[1];
+            obj->unk78 = p->param[2];
+            obj->unk7A = p->param[3];
+            slots[i] = obj;
+            obj->unk90 = parent;
         } else if (p->character & 0x40) {
-            initSceneActor(obj, p, parent, i, 0x2D, 63, slots, group);
+            obj->unk2 = 0x2D;
+            obj->unkA = group;
+            obj->unk2E = p->base;
+            obj->unk3 = p->subtype;
+            obj->unkC = p->variant;
+            obj->unkE = p->id & 63;
+            obj->x.h.i = p->x;
+            obj->y.h.i = p->y;
+            obj->z.h.i = 0;
+            obj->unkB4 = p->animation;
+            obj->unkB6 = p->character & 63;
+            obj->unkB8 = p->field12;
+            obj->unkBA = p->field10;
+            obj->unk74 = p->param[0];
+            obj->unk76 = p->param[1];
+            obj->unk78 = p->param[2];
+            obj->unk7A = p->param[3];
+            slots[i] = obj;
+            obj->unk90 = parent;
         } else {
-            initSceneActor(obj, p, parent, i, 0x30, -1, slots, group);
+            obj->unk2 = 0x30;
+            obj->unkA = group;
+            obj->unk2E = p->base;
+            obj->unk3 = p->subtype;
+            obj->unkC = p->variant;
+            obj->unkE = p->id;
+            obj->x.h.i = p->x;
+            obj->y.h.i = p->y;
+            obj->z.h.i = 0;
+            obj->unkB4 = p->animation;
+            obj->unkB6 = p->character;
+            obj->unkB8 = p->field12;
+            obj->unkBA = p->field10;
+            obj->unk74 = p->param[0];
+            obj->unk76 = p->param[1];
+            obj->unk78 = p->param[2];
+            obj->unk7A = p->param[3];
+            slots[i] = obj;
+            obj->unk90 = parent;
             if (i >= 10) {
                 continue;
             }
