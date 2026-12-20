@@ -1001,7 +1001,87 @@ void func_800EBBAC(s32 color) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_effects_common", func_800EBD20);
+/* Probably: orbit the camera, expand the radius and fade the three channels by subtype. */
+void func_800EBD20(Obj *o) {
+    s16 *left = (s16 *)&o->unkB4;
+    s16 *right = (s16 *)o->padBC;
+
+    s16 offset;
+    switch (o->unk4) {
+    case 0:
+        o->unk4++;
+        left[0] = -4;
+        left[1] = 0;
+        left[2] = 0;
+        right[0] = 4;
+        right[1] = 0;
+        right[2] = 0;
+        *(s16 *)&o->unkC4 = -4;
+        *(s16 *)&o->unkC6 = 0;
+        *(s16 *)o->padC8 = 0;
+        *(s16 *)&o->unkCC = 4;
+        *(s16 *)(o->padCD + 1) = 0;
+        *(s16 *)(o->padCD + 3) = 0;
+        break;
+    case 1:
+        switch (D_1F8001C8 & 1) {
+        case 0:
+            o->unk2E = (o->unk2E + 3) & 255;
+            o->unk88 = ((o->unk2E - 64) & 255) << 4;
+            offset = ((D_8007D988[(u8)o->unk2E] * 3) >> 11) - 16;
+            o->y.h.i = D_1F80016E - offset;
+            break;
+        case 1:
+            o->unk2E = (o->unk2E - 3) & 255;
+            o->unk88 = ((o->unk2E - 128) & 255) << 4;
+            offset = ((D_8007D988[(u8)o->unk2E] * 3) >> 11) + 16;
+            o->y.h.i = D_1F80016E + offset;
+            break;
+        }
+        o->unk40->h.i = D_1F80016A + ((D_8007DB88[(u8)o->unk2E] * (s8)o->unkA5) >> 12);
+        o->unk44->h.i = D_1F800172 + ((D_8007D988[(u8)o->unk2E] * (s8)o->unkA5) >> 12);
+        o->unkF = D_800A53A7 - 1;
+        if (o->unk20 >= 50) {
+            if (!(s16)(o->unk20 % 7))
+                o->unkA5++;
+            left[1] -= 2;
+            right[1] -= 2;
+        } else {
+            switch (o->unk3) {
+            case 0:
+                o->unk30 -= 6;
+                o->unk34--;
+                o->unk38--;
+                break;
+            case 1:
+                o->unk30--;
+                o->unk34--;
+                o->unk38 -= 6;
+                break;
+            case 2:
+                o->unk30--;
+                o->unk34 -= 6;
+                o->unk38--;
+                break;
+            }
+            if (o->unk30 < 0)
+                o->unk30 = 0;
+            if (o->unk34 < 0)
+                o->unk34 = 0;
+            if (o->unk38 < 0)
+                o->unk38 = 0;
+        }
+        func_80022E44(o);
+        if (--o->unk20 == -1)
+            o->unk4 = 3;
+        break;
+    case 2:
+        break;
+    case 3:
+        func_80018780(o);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_effects_common", func_800EC0E8);
 

@@ -114,6 +114,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EB780` | Initialize from the spawn table, skipping initialization for subtype nine, then dispatch updates. |
 | `func_800EBA70` | Spawn children at the parent position for group IDs 0 and 5 through 9. Other IDs leave the count undefined. |
 | `func_800EBBAC` | Spawn eight evenly spaced particles in one of three colors. |
+| `func_800EBD20` | Move around the camera position and reduce three channel values at subtype-dependent rates. |
 | `func_800EC384` | Set bounds and orientation and dispatch the selected contact handler. |
 | `func_800ECF74` | Project offsets from the player angle, restore saved offsets and wait ten ticks. |
 | `func_800ED15C` | Copy child visibility and follow the child’s rotation after contact. |
