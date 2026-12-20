@@ -1704,7 +1704,7 @@ u8 func_8001E31C(s32 i, s32 arg) {
 /* Lookup byte table D_8009C10C[i]. */
 u8 func_8001E3D8(s32 i) { return D_8009C10C[i]; }
 
-/* NONMATCHING notes: 7/405 words differ in loop constant order and the signedness of the second player Z read after staging the sum in s16. */
+/* NONMATCHING notes: 6/405 words differ. Group the first XYZ and saved XY stores with Y in a0, then reload signed Z into an s32 sum. The Z pointer setup still precedes the active flag and default position. */
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001E3EC);
 
 typedef struct { u32 addr : 24; u32 len : 8; } SpriteLoadTag;
