@@ -127,6 +127,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EEF64` | Copy the shared animation table to the stack and select the entry indexed by the status block. |
 | `func_800EF6D4` | Apply vertical acceleration until contact or the transition speed is reached. |
 | `func_800EF7B0` | Probably: if flag 0x69 set nudge y down 2 px, then call func_800431CC(o, 0, 0). |
+| `func_800F0668` | Select an animation by mode and occasionally restart animation 76 in mode one. |
 | `func_800F1A84` | Start animation four, spawn a trailing effect when enabled and advance movement. |
 | `func_800F1C00` | Choose the wind animation, drift, and steer while updating the movement timer. |
 | `func_800F1D3C` | Probably: flag HUD byte 8, stop vertical motion, 10-frame heading state, sub-state 3. |
@@ -189,6 +190,7 @@ From the source comments; not yet described in the sections above.
 | `func_8010D934` | Probably: accelerate 0x7E downward (clamped at -0x800); sub-state 2 when 0xCC == 3. |
 | `func_8010D978` | Probably: init 10-frame state (heading by facing), state 2 / sub-state 3. |
 | `func_8010DC68` | Choose the jump table index by speed group and active flags. |
+| `func_8010DCCC` | Reduce speed in four bands for each movement type and stop within eight units of zero. |
 | `func_8010E5A4` | Apply gravity according to jump hold time and clamp vertical speed in both directions. |
 | `func_8010E678` | Set vertical speed from the selected jump parameters and hold time. |
 | `func_8011023C` | Probably: accelerate the 0xB2 speed towards the facing direction (0xBE bit0), with stronger steps when reversing and clamped to +-0x500. Proposed name: `common_AccelerateTowardFacing`. |

@@ -1555,7 +1555,74 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EFF88);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F01DC);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F0668);
+int rand(void);
+
+/* Update the selected animation, occasionally restarting animation 76 in mode one. */
+void func_800F0668(Obj *o) {
+    u8 *h;
+
+    switch (D_8009C377) {
+    case 1:
+        if (!(rand() & 63)) {
+            h = D_8009B698;
+            *(u16 *)(h + 0x2C) = 76;
+            if (*(u16 *)(h + 0x2E) != 76) {
+                *(u16 *)(h + 0x2C) = 76;
+                func_800EEF64(o);
+                func_80022A24(o, 0);
+                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            }
+        }
+        if (func_80022A50(o)) {
+            *(u16 *)(D_8009B698 + 0x2E) = 255;
+        }
+        break;
+    case 2:
+        h = D_8009B698;
+        *(u16 *)(h + 0x2C) = 77;
+        if (*(u16 *)(h + 0x2E) != 77) {
+            *(u16 *)(h + 0x2C) = 77;
+            func_800EEF64(o);
+            func_80022A24(o, 0);
+            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+        }
+        func_80022A50(o);
+        break;
+    case 3:
+        h = D_8009B698;
+        *(u16 *)(h + 0x2C) = 78;
+        if (*(u16 *)(h + 0x2E) != 78) {
+            *(u16 *)(h + 0x2C) = 78;
+            func_800EEF64(o);
+            func_80022A24(o, 0);
+            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+        }
+        func_80022A50(o);
+        break;
+    case 4:
+        h = D_8009B698;
+        *(u16 *)(h + 0x2C) = 79;
+        if (*(u16 *)(h + 0x2E) != 79) {
+            *(u16 *)(h + 0x2C) = 79;
+            func_800EEF64(o);
+            func_80022A24(o, 0);
+            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+        }
+        func_80022A50(o);
+        break;
+    case 5:
+        h = D_8009B698;
+        *(u16 *)(h + 0x2C) = 75;
+        if (*(u16 *)(h + 0x2E) != 75) {
+            *(u16 *)(h + 0x2C) = 75;
+            func_800EEF64(o);
+            func_80022A24(o, 0);
+            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+        }
+        func_80022A50(o);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F07D8);
 
@@ -3617,7 +3684,71 @@ s32 func_8010DC68(Obj *o) {
     return index;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010DCCC);
+/* Reduce horizontal speed in four bands and stop within eight units of zero. */
+void func_8010DCCC(Obj *o) {
+    /* Keep the last store separate so GCC does not merge the exits for different speed bands. */
+    register Obj *actor asm("a3") = o;
+
+    if (o->unkC1 & 1) {
+        if ((u16)(o->unkB2 + 8) <= 16) {
+            o->unkB2 = 0;
+            return;
+        } else if (o->unkB2 > 512) {
+            o->unkB2 -= 32;
+            return;
+        } else if (o->unkB2 > 324) {
+            o->unkB2 -= 16;
+            return;
+        } else if (o->unkB2 > 132) {
+            o->unkB2 -= 12;
+            return;
+        } else if (o->unkB2 > 0) {
+            o->unkB2 -= 8;
+            return;
+        } else if (o->unkB2 < -512) {
+            o->unkB2 += 32;
+            return;
+        } else if (o->unkB2 < -324) {
+            o->unkB2 += 16;
+            return;
+        } else if (o->unkB2 < -132) {
+            o->unkB2 += 12;
+            return;
+        } else if (o->unkB2 < 0) {
+            o->unkB2 += 8;
+            return;
+        }
+    } else {
+        if ((u16)(o->unkB2 + 8) <= 16) {
+            o->unkB2 = 0;
+            return;
+        } else if (o->unkB2 > 512) {
+            o->unkB2 -= 8;
+            return;
+        } else if (o->unkB2 > 324) {
+            o->unkB2 -= 4;
+            return;
+        } else if (o->unkB2 > 132) {
+            o->unkB2 -= 6;
+            return;
+        } else if (o->unkB2 > 0) {
+            o->unkB2 -= 7;
+            return;
+        } else if (o->unkB2 < -512) {
+            o->unkB2 += 8;
+            return;
+        } else if (o->unkB2 < -324) {
+            o->unkB2 += 4;
+            return;
+        } else if (o->unkB2 < -132) {
+            o->unkB2 += 6;
+            return;
+        } else if (o->unkB2 < 0) {
+            actor->unkB2 += 7;
+            return;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010DE48);
 
