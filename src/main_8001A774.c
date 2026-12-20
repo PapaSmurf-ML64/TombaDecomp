@@ -1362,7 +1362,7 @@ u8 func_8001E31C(s32 i, s32 arg) {
 /* Lookup byte table D_8009C10C[i]. */
 u8 func_8001E3D8(s32 i) { return D_8009C10C[i]; }
 
-/* NONMATCHING notes: 10/405 words differ in loop setup and the second player Z read. */
+/* NONMATCHING notes: 10/405 words differ in loop constant order and the shift after the second player Z read. */
 INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001E3EC);
 
 typedef struct { u32 addr : 24; u32 len : 8; } SpriteLoadTag;
@@ -1561,17 +1561,99 @@ void func_8001F158(s16 i)
         CdControlF(0x15, 0);
 }
 
-/* NONMATCHING: 10/197 words differ in saved register setup and the output buffer index addition. */
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001F1C0);
-
 extern TileRect D_8009B028[], D_8009B03C;
 extern s32 D_8009B044;
 /* Publish the buffer swap before reading the display index. */
 extern volatile s32 D_8009B024, D_8009B038;
 extern s16 D_8009B040, D_8009B042;
 void DecDCTout(void *buffer, s32 words);
-
+extern MovieBuffer D_8009B010;
+extern s32 D_8009B018;
+void func_8001F5D0(MovieBuffer *, s16, s16, s16, s32);
+void func_8001F634(void *location);
 void DecDCToutCallback(void (*callback)(void));
+void DecDCTin(void *buffer, s32 mode);
+void StUnSetRing(void);
+void StClearRing(void);
+s32 CdControlB(u8 command, void *param, void *result);
+
+/* Stream and decode movie frames, then stop the CD and end the task. */
+void func_8001F1C0(void) {
+    /* Keep the three state constants in saved registers before loading b. */
+    register s32 play __asm__("s1") = 1;
+    register s32 run __asm__("s2") = 2;
+    register s32 stop __asm__("s3") = 3;
+    MovieBuffer *b = &D_8009B010;
+    s32 display, state;
+    STask *task = D_1F8001D4;
+
+    D_1F8001CC = 1;
+    *(u16 *)((u8 *)task + 0x48) = 0;
+    task->unk4E = 0;
+    *((u8 *)task + 0x68) = 0;
+    for (;;) {
+        if (D_1F8001D3 == play) {
+            *(u16 *)((u8 *)D_1F8001D4 + 0x48) = stop;
+            CdMix(D_80077758);
+        }
+        state = *(u16 *)((u8 *)D_1F8001D4 + 0x48);
+        if (state == play) goto begin;
+        if (state >= 2) goto upper;
+        if (state == 0) goto init;
+        goto yield;
+
+upper:
+        if (state == run) goto decode;
+        if (state == stop) goto finish;
+        goto yield;
+
+init:
+        func_8001F5D0(&D_8009B010, 384, 256, 704, 256);
+        func_8001F634(D_800791A0[D_80078F80[D_8007775C[D_1F8001CD]]]);
+        (*(u16 *)((u8 *)D_1F8001D4 + 0x48))++;
+        while (!func_8001EFE8(&D_8009B010)) {}
+        goto yield;
+
+begin:
+        D_1F8001CC = run;
+        *(u16 *)((u8 *)D_1F8001D4 + 0x48) = run;
+
+decode:
+        while (!D_1F8001D4->unk4E) {
+            func_8001EFE8(&D_8009B010);
+        }
+        DecDCTin(b->input[D_8009B018], 2);
+        display = D_1F8001F4;
+        b->displayIndex = display;
+        b->strip.x = D_8009B028[display].x;
+        b->strip.y = D_8009B028[display].y;
+        /* Index from the descriptor first to preserve the address addition order. */
+        DecDCTout(((MovieBuffer *)((u32)b + (D_8009B024 << 2)))->output[0],
+                  b->strip.w * b->strip.h / 2);
+        D_1F8001D4->unk4E = 0;
+        while (!func_8001EFE8(b) && D_8009B044 != play) {}
+        if (!D_8009B044) {
+            do {} while (!b->complete);
+        }
+        SetDispMask(1);
+        D_8009B044 = 0;
+        D_1F8001CC = 3;
+        D_1F8001E8 = 0;
+        goto yield;
+
+finish:
+        DecDCToutCallback(0);
+        StUnSetRing();
+        StClearRing();
+        CdControlB(9, 0, 0);
+        D_1F8001CC = 0;
+        D_1F8001D3 = 0;
+        func_80017208();
+
+yield:
+        func_800171D4(1);
+    }
+}
 
 /* Upload one movie strip, then request another or mark the frame complete. */
 void func_8001F4D4(void) {
