@@ -4,26 +4,51 @@
 Usage: iso_extract.py IMAGE list
        iso_extract.py IMAGE extract OUTDIR [PATTERN...]   (fnmatch on full path)
 """
-import fnmatch, os, struct, sys
+import argparse
+import fnmatch
+from pathlib import Path
+import struct
+import sys
+
 
 def open_image(path):
     f = open(path, 'rb')
     head = f.read(2352 * 17)
-    if head[16 * 2048:16 * 2048 + 6] == b'\x01CD001':
-        return f, 2048, 0
-    if head[16 * 2352 + 24:16 * 2352 + 30] == b'\x01CD001':
-        return f, 2352, 24
-    sys.exit('no ISO9660 PVD found')
+    for raw, off in ((2048, 0), (2352, 24), (2352, 16)):
+        start = 16 * raw + off
+        if head[start:start + 6] == b'\x01CD001':
+            return f, raw, off
+    f.close()
+    raise ValueError('no ISO9660 PVD found')
+
 
 def read(f, raw, off, lba, size):
     out = bytearray()
     while len(out) < size:
         f.seek(lba * raw + off)
-        out += f.read(2048)
+        sector = f.read(2048)
+        if len(sector) != 2048:
+            raise ValueError(f'truncated image at sector {lba} reading {size} bytes')
+        out += sector
         lba += 1
     return bytes(out[:size])
 
-def walk(f, raw, off, lba, size, prefix=''):
+
+def extent(record):
+    return struct.unpack_from('<I', record, 2)[0], struct.unpack_from('<I', record, 10)[0]
+
+
+def files(f, raw, off):
+    pvd = read(f, raw, off, 16, 2048)
+    yield from walk(f, raw, off, *extent(pvd[156:190]))
+
+
+def walk(f, raw, off, lba, size, prefix='', seen=None):
+    if seen is None:
+        seen = set()
+    if lba in seen:
+        raise ValueError(f'repeated directory at sector {lba}')
+    seen.add(lba)
     data = read(f, raw, off, lba, size)
     i = 0
     while i < len(data):
@@ -32,36 +57,56 @@ def walk(f, raw, off, lba, size, prefix=''):
             i = (i // 2048 + 1) * 2048
             continue
         rec = data[i:i + n]
-        elba, esize = struct.unpack_from('<I', rec, 2)[0], struct.unpack_from('<I', rec, 10)[0]
+        if len(rec) < 34 or len(rec) != n or 33 + rec[32] > n:
+            raise ValueError(f'invalid directory record at sector {lba}, offset {i}')
+        elba, esize = extent(rec)
         flags, nlen = rec[25], rec[32]
         name = rec[33:33 + nlen]
         i += n
         if name in (b'\x00', b'\x01'):
             continue
-        name = name.decode('ascii', 'replace').split(';')[0]
+        name = name.decode('ascii').split(';')[0]
+        if name in ('', '.', '..') or any(c in name for c in '/\\:\x00'):
+            raise ValueError(f'unsafe ISO name {name!r}')
         path = prefix + name
         if flags & 2:
-            yield from walk(f, raw, off, elba, esize, path + '/')
+            yield from walk(f, raw, off, elba, esize, path + '/', seen)
         else:
             yield path, elba, esize
 
-def main():
-    img, cmd = sys.argv[1], sys.argv[2]
-    f, raw, off = open_image(img)
-    pvd = read(f, raw, off, 16, 2048)
-    root = pvd[156:156 + 34]
-    rlba, rsize = struct.unpack_from('<I', root, 2)[0], struct.unpack_from('<I', root, 10)[0]
-    files = list(walk(f, raw, off, rlba, rsize))
-    if cmd == 'list':
-        for p, l, s in files:
-            print(f'{l:7d} {s:9d} {p}')
-    elif cmd == 'extract':
-        out, pats = sys.argv[3], sys.argv[4:] or ['*']
-        for p, l, s in files:
-            if any(fnmatch.fnmatch(p, pat) for pat in pats):
-                dst = os.path.join(out, p)
-                os.makedirs(os.path.dirname(dst), exist_ok=True)
-                open(dst, 'wb').write(read(f, raw, off, l, s))
-                print('extracted', p)
 
-main()
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument('image')
+    commands = parser.add_subparsers(dest='cmd', required=True)
+    commands.add_parser('list')
+    extract = commands.add_parser('extract')
+    extract.add_argument('out', type=Path)
+    extract.add_argument('patterns', nargs='*', default=['*'])
+    args = parser.parse_args()
+    f, raw, off = open_image(args.image)
+    with f:
+        entries = list(files(f, raw, off))
+        if args.cmd == 'list':
+            for name, lba, size in entries:
+                print(f'{lba:7d} {size:9d} {name}')
+            return
+        for name, lba, size in entries:
+            if not any(fnmatch.fnmatch(name, pattern) for pattern in args.patterns):
+                continue
+            dest = args.out
+            for part in name.split('/'):
+                dest /= part
+                if dest.is_symlink():
+                    raise ValueError(f'refusing symlink {dest}')
+            data = read(f, raw, off, lba, size)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(data)
+            print('extracted', name)
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (OSError, ValueError) as exc:
+        sys.exit(str(exc))
