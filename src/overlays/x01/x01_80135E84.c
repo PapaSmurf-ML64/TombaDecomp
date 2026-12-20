@@ -538,11 +538,176 @@ void func_80136E34(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: 1/388 words differ. The amplitude table addition keeps reversed operands with a typed row pointer, a separate index declared before the table, or integer address arithmetic. */
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80135E84", func_801370C4);
+extern s16 D_8013BD14[][2];
+
+/* Alternate between waving, waiting and sliding within the parent bounds. */
+void func_801370C4(Obj *obj) {
+    u8 unused[8]; /* Preserve the original frame size. */
+    s16 (*waves)[2];
+    Obj *parent = obj->unk90;
+    s32 x = parent->unk40->w;
+    s32 y = parent->y.w;
+
+    switch (obj->unk6) {
+    case 0:
+        switch (func_80022570() & 3) {
+        case 0:
+            obj->unk6 = 1;
+            break;
+        case 1:
+            obj->unk6 = 1;
+            break;
+        case 2:
+            obj->unk6 = 5;
+            break;
+        case 3:
+            obj->unk6 = 7;
+            break;
+        }
+        if (obj->y.h.i < parent->y.h.i - parent->unk70) {
+            obj->y.h.i = parent->y.h.i - parent->unk70;
+            obj->unk34 = obj->y.w - parent->y.w;
+        }
+        if (obj->y.h.i > parent->y.h.i + parent->unk70) {
+            obj->y.h.i = parent->y.h.i + parent->unk70;
+            obj->unk34 = obj->y.w - parent->y.w;
+        }
+        break;
+    case 1:
+        obj->unk2E = func_80022570() & 1;
+        obj->unk74 = func_80022570() & 3;
+        obj->unk7C = D_8013BD14[obj->unk74][0];
+        waves = D_8013BD14;
+        if (obj->unk2E & 1) {
+            obj->unk7C = -obj->unk7C;
+        }
+        /* Subtracting a negative product indexes waves[unk74][1] while
+         * keeping the table base first in GCC's address calculation. */
+        obj->unk7E = (*(waves - (obj->unk74 * -1)))[1];
+        obj->unk20 = 200;
+        obj->unk84 = 0;
+        obj->unk8C = 0;
+        obj->unk6++;
+        /* fall through */
+    case 2:
+        func_80022A50(obj);
+        if ((u16)(obj->unk40->h.i - (parent->unk40->h.i - parent->unk6C)) > parent->unk6E) {
+            obj->unk2E ^= 1;
+            obj->unk7C = -obj->unk7C;
+        }
+        obj->unk30 += obj->unk7C * 256;
+        obj->unk40->w = obj->unk30 + x;
+        obj->unk84 = (obj->unk84 + 2) & 255;
+        obj->y.w = obj->unk34 + y + (func_8002293C(obj->unk84, obj->unk7E) * 256);
+        if (obj->y.h.i < parent->y.h.i - parent->unk70) {
+            obj->y.h.i = parent->y.h.i - parent->unk70;
+            obj->unk34 = obj->y.w - parent->y.w;
+        }
+        if (obj->y.h.i > parent->y.h.i + parent->unk70) {
+            obj->y.h.i = parent->y.h.i + parent->unk70;
+            obj->unk34 = obj->y.w - parent->y.w;
+        }
+        if (--obj->unk20 <= 0) {
+            obj->unk6 = 0;
+        }
+        break;
+    case 3:
+        obj->unk2E = func_80022570() & 1;
+        obj->unk7C = 0;
+        obj->unk7E = 0;
+        obj->unk80 = 0;
+        obj->unk82 = 0;
+        obj->unk20 = 60;
+        obj->unk6++;
+        obj->unk40->w = obj->unk30 + x;
+        obj->y.w = obj->unk34 + y;
+        break;
+    case 4:
+        func_80022A50(obj);
+        obj->unk40->w = obj->unk30 + x;
+        obj->y.w = obj->unk34 + y;
+        if (--obj->unk20 <= 0) {
+            obj->unk6 = 0;
+        }
+        break;
+    case 5:
+        obj->unk2E = func_80022570() & 1;
+        obj->unk7C = 0;
+        obj->unk7E = 0x300;
+        obj->unk80 = 0;
+        obj->unk82 = 0;
+        obj->unk20 = 40;
+        obj->unk6++;
+        obj->unk40->w = obj->unk30 + x;
+        obj->y.w = obj->unk34 + y;
+        if (obj->y.h.i < parent->y.h.i - parent->unk70) {
+            obj->y.h.i = parent->y.h.i - parent->unk70;
+            obj->unk34 = obj->y.w - parent->y.w;
+        }
+        if (obj->y.h.i > parent->y.h.i + parent->unk70) {
+            obj->y.h.i = parent->y.h.i + parent->unk70;
+            obj->unk34 = obj->y.w - parent->y.w;
+            obj->unk6 = 0;
+        }
+        break;
+    case 6:
+        func_80022A50(obj);
+        obj->unk34 += obj->unk7E * 256;
+        obj->unk7E -= 32;
+        obj->unk40->w = obj->unk30 + x;
+        obj->y.w = obj->unk34 + y;
+        if (obj->unk7E < 0) {
+            obj->unk7E = 0;
+        }
+        if (obj->y.h.i > parent->y.h.i + parent->unk70) {
+            obj->y.h.i = parent->y.h.i + parent->unk70;
+            obj->unk34 = obj->y.w - parent->y.w;
+        }
+        if (--obj->unk20 <= 0) {
+            obj->unk6 = 0;
+        }
+        break;
+    case 7:
+        obj->unk2E = func_80022570() & 1;
+        obj->unk7C = 0;
+        obj->unk7E = -0x300;
+        obj->unk80 = 0;
+        obj->unk82 = 0;
+        obj->unk20 = 40;
+        obj->unk6++;
+        if (obj->y.h.i > parent->y.h.i + parent->unk70) {
+            obj->y.h.i = parent->y.h.i + parent->unk70;
+            obj->unk34 = obj->y.w - parent->y.w;
+        }
+        if (obj->y.h.i < parent->y.h.i - parent->unk70) {
+            obj->y.h.i = parent->y.h.i - parent->unk70;
+            obj->unk34 = obj->y.w - parent->y.w;
+            obj->unk6 = 0;
+        }
+        obj->unk40->w = obj->unk30 + x;
+        obj->y.w = obj->unk34 + y;
+        break;
+    case 8:
+        func_80022A50(obj);
+        obj->unk34 += obj->unk7E * 256;
+        obj->unk7E += 32;
+        obj->unk40->w = obj->unk30 + x;
+        obj->y.w = obj->unk34 + y;
+        if (obj->unk7E > 0) {
+            obj->unk7E = 0;
+        }
+        if (obj->y.h.i < parent->y.h.i - parent->unk70) {
+            obj->y.h.i = parent->y.h.i - parent->unk70;
+            obj->unk34 = obj->y.w - parent->y.w;
+        }
+        if (--obj->unk20 <= 0) {
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
 
 extern u8 D_8009C272, D_8009C330;
-void func_801370C4(Obj *);
 
 /* Dispatch sprite movement and count completed interactions by stage. */
 void func_801376D4(Obj *obj) {

@@ -136,6 +136,7 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 | `func_80136A4C` | Drift in a wave, pause and reverse until off camera. |
 | `func_80136CA0` | Align the player with the sprite and hold the control flags for 250 ticks. |
 | `func_80136E34` | Accelerate within the parent bounds and stop at the upper edge. |
+| `func_801370C4` | Alternate between wave motion, pauses and vertical slides within the parent bounds. |
 | `func_801376D4` | Dispatch movement and update the stage counter when the interaction completes. |
 | `func_80120708` | Update a linked object and spawn type 1 subtype 5 at the end of the animation. |
 | `func_80120AC8` | Select the falling animation and update vertical speed and rotation. |
@@ -291,6 +292,14 @@ and the supplied Z as 16.16 values.
 A failed allocation still advances the attempt index. It leaves
 the offset pointer at the next unused pair, so the subsequent
 successful spawn can have a subtype higher than its offset pair index.
+
+## Wave motion
+
+`func_801370C4` selects one of four rows in `D_8013BD14`. The first
+halfword gives the horizontal speed and the second gives the vertical
+amplitude. Subtracting `obj->unk74 * -1` from the row pointer keeps the
+table base first in GCC 2.7.2's address calculation. Ordinary indexing
+and unary negation both reverse the operands.
 
 ## Bounce recovery
 
