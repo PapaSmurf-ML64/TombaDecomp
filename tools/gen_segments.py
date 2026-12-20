@@ -196,6 +196,7 @@ PSYQ_C = {
     'psyq/libspu/s_m_init',
     'psyq/libspu/s_m_int',
     'psyq/libspu/s_m_m',
+    'psyq/libspu/s_m_util',
     'psyq/libspu/s_q',
     'psyq/libspu/s_r',
     'psyq/libspu/s_rrwa',

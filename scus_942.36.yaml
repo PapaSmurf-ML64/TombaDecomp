@@ -366,7 +366,7 @@ segments:
       - [0x65D44, c, psyq/libspu/s_snv]
       - [0x65D68, c, psyq/libspu/s_sav]
       - [0x65F70, asm, psyq/libspu/s_sr]
-      - [0x66040, asm, psyq/libspu/s_m_util]
+      - [0x66040, c, psyq/libspu/s_m_util]
       - [0x6614C, asm, psyq/libspu/s_srmp]
       - [0x66644, c, psyq/libspu/s_sra]
       - [0x66B14, c, psyq/libspu/s_rrwa]
