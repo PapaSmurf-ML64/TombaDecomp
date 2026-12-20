@@ -77,10 +77,15 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 | `func_8011AFBC` | Rotate the linked pair near the camera and reset when both parts leave view. |
 | `func_8011CDD8` | Initialize bounds and motion for two object widths. |
 | `func_80138C4C` | Initialize the variant and select an interaction handler from progress. |
+| `func_80138F88` | Show the stage message and launch the target toward the player after the second interaction. |
 | `func_801397E8` | Spawn a trigger target at one of two positions, activating the trigger on success. |
+| `func_8013999C` | Check progress and latch player input near the target. |
 | `func_80139C04` | Move the player to the event position and wait for the message to close. |
+| `func_80139DF0` | Run one of two conversations and restore control after the final delay. |
 | `func_8013A248` | Turn the player and target toward each other and request an area reload after the message. |
 | `func_8013A42C` | Open a message and reset the target when the message closes. |
+| `func_8013A67C` | Link two targets and spawn up to thirty children according to progress. |
+| `func_8013A854` | Shake the target and raise it with the player and partner before changing areas. |
 | `func_8013B180` | Arm a spawn delay at 32-unit intervals and track up to two children. |
 | `func_8013B360` | Spawn up to two objects with randomized delays and positions. |
 | `func_8012B424` | Jump, slide along the slope and pause before restarting. |

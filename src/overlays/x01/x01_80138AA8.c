@@ -72,8 +72,6 @@ extern u8 D_8009C11A, D_8009C426;
 void func_80139C04(Obj *obj);
 void func_80139610(Obj *obj);
 void func_801397E8(Obj *obj);
-s16 func_8013999C(Obj *obj);
-void func_80138F88(X01Trigger *trigger);
 
 /* Spawn the target of the area trigger while progress permits. */
 inline void func_80138DB8(X01Trigger *trigger) {
@@ -141,7 +139,166 @@ done:
     return success;
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80138AA8", func_80138F88);
+extern u8 D_8009C224;
+
+/* Release the input and player restrictions after the interaction. */
+static inline void releaseTrigger(void) {
+    D_8009BCA6 = 0;
+    D_8009BCAA = 0;
+    D_800A5458 = 0;
+    D_8009BCA7 = 0;
+}
+
+/* Stop the target and mark the interaction complete. */
+static inline void finishTrigger(Obj *obj, Obj *target) {
+    /* Reuse v0 for the state constants and reserve v1 for the linked object.
+       Otherwise GCC loads the progress pointer before clearing the link field. */
+    register Obj *linked asm("v1");
+    register s32 value asm("v0");
+
+    value = 1;
+    D_800A539C = value;
+    D_800A539D = 0;
+    D_800A539E = 0;
+    linked = (Obj *)D_8009B698;
+    value = 0xFFFF;
+    linked->unk2E = value;
+    value = 3;
+    target->unk69 = 0;
+    target->unk80 = 0;
+    target->unk82 = 0;
+    target->unk7C = 0;
+    target->unk7E = 0;
+    target->unk4 = 2;
+    target->unk5 = value;
+    target->unk6 = 0;
+    obj->unk4 = value;
+    obj->unk5 = 0;
+    obj->unk6 = 0;
+}
+
+/* Show the message for this stage and launch the target toward the player on the second visit. */
+void func_80138F88(X01Trigger *trigger) {
+    Obj *obj = (Obj *)trigger;
+    Obj *target = trigger->target;
+    Obj *message;
+    s16 **animation;
+    u8 *progress;
+    /* Reuse v1 after finishTrigger and set up a0 before testing the timer. */
+    register u32 *flags asm("v1");
+    u32 old;
+    register s32 messageId asm("a0");
+
+    switch (obj->unk5) {
+    case 0:
+        D_8009BCA7 = 1;
+        D_8009BCA6 = 1;
+        D_8009BCAA = 1;
+        /* Recover the player base from its animation field at offset 0x24. */
+        animation = &D_800A53BC;
+        *animation = (s16 *)D_800108A8;
+        func_800229FC((Obj *)((u8 *)animation - 0x24));
+        target->unk5 = 1;
+        target->unk6 = 0;
+        switch (D_8009C224) {
+        case 0:
+            D_800A5428 = func_80030734(2, 10, 128, 108);
+            obj->unk5++;
+            break;
+        case 1:
+            D_800A5428 = func_80030734(2, 11, 128, 108);
+            obj->unk5++;
+            break;
+        }
+        break;
+    case 1:
+        message = D_800A5428;
+        if (message->unk4 == 2) {
+            progress = &D_8009C224;
+            switch (*progress) {
+            case 0:
+                message->unk4 = 3;
+                *progress = 1;
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+                D_800A539C = 1;
+                D_800A539D = 0;
+                D_800A539E = 0;
+                target->unk5 = 0;
+                target->unk6 = 1;
+                target->unk2E = target->unk6B;
+                trigger->armed = 0;
+                ((Obj *)D_8009B698)->unk2E = 0xFFFF;
+                goto release;
+            case 1:
+                message->unk4 = 3;
+                D_800A53C6 = 0;
+                D_800A539C = 1;
+                D_800A539D = 0;
+                D_800A539E = 0;
+                obj->unk5 = 2;
+                obj->unk6 = 0;
+                ((Obj *)D_8009B698)->unk2E = 0xFFFF;
+                *progress = 2;
+                /* Keep the trigger write before clearing the player flag. */
+                *(volatile u16 *)&trigger->armed = 1;
+                D_800A5458 = 0;
+                break;
+            }
+        }
+        break;
+    case 2:
+        switch (obj->unk6) {
+        case 0:
+            obj->unk8 = 32;
+            /* Clear rotation and velocity before calculating X and then Y. */
+            *(volatile s32 *)&target->unk8C = 0;
+            target->unk69 = 0;
+            target->unk7E = -768;
+            *(volatile s16 *)&target->unk82 = 0;
+            *(volatile s16 *)&target->unk80 = (D_800A53D8[1] - target->unk40->h.i) * 8;
+            target->unk82 = (D_800A53AE - target->y.h.i) * 8;
+            obj->unk6 = 1;
+            break;
+        case 1:
+            func_80022874(target);
+            target->y.w += target->unk7E * 256;
+            target->unk7E += 48;
+            if (target->unk7E > 0) {
+                obj->unk6 = 2;
+            }
+            messageId = 19;
+            if (!--obj->unk8) {
+                finishTrigger(obj, target);
+                flags = &D_8009BCEC;
+                old = *flags;
+                D_8009C11A = 2;
+                *flags = old | 0x100;
+                func_80031124(messageId, 2);
+            release:
+                releaseTrigger();
+            }
+            break;
+        case 2:
+            func_80022874(target);
+            target->y.w += target->unk7E * 256;
+            target->unk7E += 48;
+            if (!--obj->unk8) {
+                finishTrigger(obj, target);
+                flags = &D_8009BCEC;
+                old = *flags;
+                D_8009C11A = 2;
+                D_8009BCAA = 0;
+                D_800A5458 = 0;
+                D_8009BCA7 = 0;
+                D_8009BCA6 = 0;
+                *flags = old | 0x100;
+            }
+            break;
+        }
+        break;
+    }
+}
 
 /* Set the object state to 3. */
 void func_80139404(Obj *obj) {
@@ -283,7 +440,68 @@ void func_801397E8(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80138AA8", func_8013999C);
+/* Check the progress-specific trigger and latch the input while the player is in range. */
+s16 func_8013999C(Obj *obj) {
+    X01Trigger *trigger = (X01Trigger *)obj;
+    Obj *target = trigger->target;
+    s32 success = 0;
+    u16 pressed;
+
+    switch (D_8009C1C1) {
+    case 1:
+        switch (D_8009C246) {
+        case 0:
+            if (D_800A53D8[1] >= 411) {
+                success = 1;
+            }
+            break;
+        case 1:
+            success = 1;
+            break;
+        case 2:
+            success = 1;
+            break;
+        }
+        break;
+    case 2:
+        if (D_800A5401 && (u16)(D_800A53D8[1] - target->unk40->h.i + 32) < 64 &&
+            (u16)(D_800A53AE + 1748) < 4) {
+            if (trigger->armed) {
+                success = 1;
+            } else if (D_8009C618 == 1) {
+                pressed = D_1F8001FC;
+                if (pressed & D_1F8003C4) {
+                    success = 1;
+                    D_8009BCAA = 1;
+                    D_800A5458 = 1;
+                    trigger->armed = 1;
+                }
+            }
+        }
+        break;
+    case 3:
+        if (D_800A539C == 1 && D_800A5401 &&
+            (u16)(D_800A53D8[1] - target->unk40->h.i + 32) < 64 && D_800A53AE >= -380) {
+            if (trigger->armed) {
+                success = 1;
+            } else if (D_8009C618 == 1) {
+                pressed = D_1F8001FC;
+                if (pressed & D_1F8003C4) {
+                    success = 1;
+                    D_8009BCAA = 1;
+                    D_800A5458 = 1;
+                    D_8009BCA7 = 1;
+                    trigger->armed = 1;
+                }
+            }
+        }
+        break;
+    case 255:
+        success = 1;
+        break;
+    }
+    return success;
+}
 
 /* Move the player to the event position and wait for the message to close. */
 void func_80139C04(Obj *obj) {
@@ -334,7 +552,139 @@ void func_80139C04(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80138AA8", func_80139DF0);
+/* Set the player state for the conversation and put the target in its waiting state. */
+static inline void prepareConversation(Obj *target, u8 *phase) {
+    D_800A5398.unk0 = 1;
+    D_800A53C6 = 1;
+    *phase = 5;
+    D_800A539D = 0;
+    D_800A539E = 0;
+    D_800A5436 = 0;
+    D_800A5442 = 0;
+    D_800A543A = 0;
+    D_800A5458 = 0;
+    if (target->unk5 != 5) {
+        target->unk5 = 5;
+        target->unk6 = 0;
+    }
+}
+
+/* Run one of two conversations and restore player control after the final delay. */
+void func_80139DF0(Obj *obj) {
+    Obj *target = ((X01Trigger *)obj)->target;
+    /* Separate message and progress pointers preserve the register choices in each phase. */
+    Obj *message, *finalMessage;
+    u8 *phase, *progress, *result;
+
+    switch (obj->unk5) {
+    case 0:
+        D_8009C247 = 0;
+        obj->unk5++;
+        break;
+    case 1:
+        phase = &D_800A539C;
+        if (*phase == 1 && D_800A5401 && (u16)(D_800A53AE + 1750) < 6) {
+            progress = &D_8009C247;
+            if (!*progress) {
+                prepareConversation(target, phase);
+                *progress = 1;
+                obj->unk5++;
+            } else if (*progress == 254) {
+                prepareConversation(target, phase);
+                obj->unk5++;
+            }
+        }
+        break;
+    case 2:
+        switch (D_8009C247) {
+        case 254:
+            D_800A5428 = func_80030734(2, 28, 128, 108);
+            obj->unk5++;
+            break;
+        case 255:
+            D_800A5428 = func_80030734(2, 26, 128, 108);
+            obj->unk5++;
+            break;
+        }
+        break;
+    case 3:
+        switch (D_8009C247) {
+        case 254:
+            message = D_800A5428;
+            if (message->unk4 == 2) {
+                message->unk4 = 3;
+                D_800A5428 = func_80030734(2, 29, 128, 108);
+                obj->unk5++;
+            }
+            break;
+        case 255:
+            message = D_800A5428;
+            if (message->unk4 == 2) {
+                message->unk4 = 3;
+                D_800A5428 = func_80030734(2, 27, 128, 108);
+                obj->unk5++;
+            }
+            break;
+        }
+        break;
+    case 4:
+        finalMessage = D_800A5428;
+        if (finalMessage->unk4 == 2) {
+            finalMessage->unk4 = 3;
+            target->unk3 = 0;
+            switch (D_8009C247) {
+            case 254:
+                target->unk5 = 1;
+                target->unk6 = 0;
+                obj->unk8 = 4;
+                obj->unk5 = 6;
+                break;
+            case 255:
+                target->unk2E = 0;
+                target->unk5 = 3;
+                target->unk6 = 0;
+                func_80029788(102, 1, 1);
+                func_8001E31C(181, 0);
+                obj->unk8 = 180;
+                obj->unk5 = 5;
+                break;
+            }
+        }
+        break;
+    case 5:
+        if (--obj->unk8 <= 0) {
+            obj->unk8 = 120;
+            obj->unk5++;
+        }
+        break;
+    case 6:
+        if (--obj->unk8 <= 0) {
+            result = &D_8009C247;
+            D_8009BCA7 = 0;
+            D_8009BCA6 = 0;
+            D_8009BCAA = 0;
+            D_800A5458 = 0;
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            ((X01Trigger *)obj)->armed = 0;
+            switch (*result) {
+            case 254:
+                D_8009C246 = 0;
+                *result = 0;
+                D_8009C1C1 = 2;
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+                break;
+            case 255:
+                *result = 0;
+                obj->unk4 = 3;
+                break;
+            }
+        }
+        break;
+    }
+}
 
 /* Turn the player and target toward each other, show a message and reload the area. */
 void func_8013A248(Obj *obj) {
@@ -425,7 +775,6 @@ void func_8013A42C(Obj *obj) {
     }
 }
 
-void func_80139DF0(Obj *obj);
 void func_8013A248(Obj *obj);
 void func_8013A42C(Obj *obj);
 
@@ -463,14 +812,189 @@ inline void func_8013A670(Obj *obj) {
     obj->unk4 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80138AA8", func_8013A67C);
+/* Position one half of the pair and select its model from the offset table. */
+static inline void initPairTarget(Obj *obj, s32 variant, u8 *volatile *block) {
+    u8 *table = *block;
+
+    obj->unk0 = 1;
+    obj->unk2 = 6;
+    obj->unk2E = 0;
+    obj->unkA = 16;
+    obj->unk3 = variant;
+    obj->unkC = 0;
+    obj->unkF = 0;
+    *(u8 **)((u8 *)obj + 0xA0) = *block + ((u32 *)table)[variant + 1];
+    obj->x.h.i = 3522;
+    obj->y.h.i = -933;
+    obj->unkA4 = 1;
+    obj->z.h.i = 2176;
+}
+
+/* Link the two targets and spawn at most thirty children according to progress. */
+void func_8013A67C(Obj *obj) {
+    Obj *first, *second;
+    s16 count, i;
+
+    obj->unk4 = 3;
+    if (D_8009C1BE == 255) {
+        return;
+    }
+    first = (Obj *)func_80018594();
+    if (first) {
+        initPairTarget(first, 0, &D_1F800338);
+        ((X01Trigger *)obj)->target = first;
+        obj->unk4 = 1;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+    }
+    second = (Obj *)func_80018594();
+    if (second) {
+        initPairTarget(second, 1, &D_1F800338);
+        obj->unk4 = 1;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+    }
+    /* The original links the pair unconditionally, assuming both allocations succeed. */
+    first->unk94 = second;
+    /* Finish linking the objects before reading the child count. */
+    *(Obj *volatile *)&second->unk90 = first;
+    count = D_8009C217;
+    if (count > 30) {
+        count = 30;
+    }
+    for (i = 0; i < count; i++) {
+        func_80113C20((s32)first, 2, first->x.h.i, first->y.h.i, 2172);
+    }
+}
 
 /* Test whether the progress flag is below 0xFF. */
 inline s32 func_8013A83C(void) {
     return D_8009C1BE != 0xFF;
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80138AA8", func_8013A854);
+extern u8 D_8009C249, D_8009C24A;
+extern Obj *D_8009E654;
+
+typedef struct X01Lift {
+    u8 pad0[5];
+    u8 phase;
+    u8 pad6[2];
+    s16 timer;
+    s16 delay;
+    u8 padC[4];
+    s32 x, y;
+    u8 pad18[4];
+    Obj *target;
+    u8 pad20[20];
+    s16 playerX, playerY, partnerX, partnerY;
+} X01Lift;
+
+/* Shake the target, then raise it with the player and partner before the area change. */
+void func_8013A854(Obj *obj) {
+    X01Lift *lift = (X01Lift *)obj;
+    Obj *target = lift->target;
+    Obj *partner;
+    struct {
+        s16 x, padX, y, padY, z;
+    } *position;
+    s16 **animation;
+    s16 count, i, dx, dy;
+
+    switch (lift->phase) {
+    case 0:
+        lift->phase++;
+        /* fall through */
+    case 1:
+        if (D_8009C24A) {
+            count = D_8009C41C;
+            if (count > 30) {
+                count = 30;
+            }
+            i = 0;
+            if (count > 0) {
+                /* Start at the integer half of the player X coordinate. */
+                position = (void *)&D_800A53AA;
+                do {
+                    dx = func_80022570() & 3;
+                    dy = func_80022570() & 3;
+                    func_80113C20((s32)target, 1, (s16)(position->x + dx), (s16)(position->y - dy),
+                                  (s16)(position->z - 16));
+                } while (++i < count);
+            }
+            D_8009C249 = 1;
+            D_8009C24A = 0;
+        }
+        if (D_8009C1BE == 2) {
+            D_8009BCA7 = 1;
+            D_8009BCA6 = 1;
+            D_8009BCAA = 1;
+            /* The animation field at player offset 0x24 supplies the base for both accesses. */
+            animation = &D_800A53BC;
+            *animation = (s16 *)D_800108A8;
+            func_800229FC((Obj *)((u8 *)animation - 0x24));
+            lift->x = target->unk40->w;
+            lift->y = target->y.w;
+            lift->phase++;
+            lift->timer = 60;
+        }
+        break;
+    case 2:
+        target->unk40->w = lift->x + ((func_80022570() & 3) * 256 - 384) * 256;
+        target->y.w = lift->y + ((func_80022570() & 7) * 256 - 896) * 256;
+        if (lift->timer && --lift->timer <= 0) {
+            D_8009C1BE = 3;
+        }
+        if (D_8009C1BE == 4) {
+            target->unk40->w = lift->x;
+            target->y.w = lift->y;
+            /* Clear the vertical speed before loading the player position. */
+            *(volatile s32 *)&lift->y = 0;
+            dx = D_800A53D8[1] - target->unk40->h.i;
+            partner = D_8009E654;
+            /* Keep the partner lookup ahead of the player offset stores. */
+            *(volatile s16 *)&lift->playerX = dx;
+            lift->playerY = D_800A53AE - target->y.h.i;
+            lift->partnerX = partner->unk40->h.i - target->unk40->h.i;
+            lift->partnerY = partner->y.h.i - target->y.h.i;
+            lift->delay = 0;
+            lift->phase++;
+        }
+        break;
+    case 3:
+        if (--lift->delay <= 0) {
+            lift->delay = 60;
+            lift->phase++;
+        }
+        break;
+    case 4:
+        lift->timer = (lift->timer + 2) & 255;
+        target->unk40->w = lift->x + func_8002293C(lift->timer, 64) * 256;
+        target->y.w += lift->y * 256;
+        D_800A53D8[1] = target->unk40->h.i + lift->playerX;
+        D_800A53AE = target->y.h.i + lift->playerY;
+        partner = D_8009E654;
+        /* Reload the target position pointer after moving the player. */
+        partner->unk40->h.i = (*(Fix32 *volatile *)&target->unk40)->h.i + lift->partnerX;
+        partner->y.h.i = target->y.h.i + lift->partnerY;
+        lift->y -= 8;
+        if (--lift->delay <= 0) {
+            D_8009C337 = 1;
+            D_8009BCA0.unk3D = 3;
+            lift->phase++;
+        }
+        break;
+    case 5:
+        if (D_8009BCA0.unk3D == 1) {
+            D_8009C0FC = 19;
+            D_8009C0FE = 2;
+            D_8009C108 = 1;
+            D_1F8001D4->unk4C = 7;
+            D_1F8001D4->unk4E = 0;
+            lift->phase++;
+        }
+        break;
+    }
+}
 
 /* Set the object state to 3. */
 inline void func_8013ACB0(Obj *obj) {
@@ -521,7 +1045,6 @@ void func_8013ADE8(Obj *obj) {
 }
 
 void func_801397E8(Obj *obj);
-s16 func_8013999C(Obj *obj);
 
 /* Initialize, dispatch the selected event when ready, or release the task. */
 void func_8013AF5C(Obj *obj) {
@@ -543,8 +1066,6 @@ void func_8013AF5C(Obj *obj) {
     }
 }
 
-void func_8013A67C(Obj *obj);
-void func_8013A854(Obj *obj);
 
 /* Initialize the task, update while progress is incomplete, or finish and release it. */
 void func_8013B0D8(Obj *obj) {
