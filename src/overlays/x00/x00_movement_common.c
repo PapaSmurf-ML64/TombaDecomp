@@ -137,7 +137,139 @@ void func_8010F1C0(Obj *o) {
     actor->unkB2 = value;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_movement_common", func_8010F604);
+extern u16 D_80114898[][58], D_8011489A[][58], D_8011489C[][58], D_8011489E[][58];
+extern u16 D_801148A0[][58], D_801148A2[][58], D_801148A4[][58], D_801148A6[][58];
+extern u16 D_801148A8[][58], D_801148AA[][58], D_801148AC[][58];
+
+/* Adjust speed using the movement group and the two direction flags. */
+void func_8010F604(Obj *o) {
+    s32 unused[16]; /* Preserve the 64-byte frame. */
+    /* Keep the signed speed and the stored result separate across the four direction paths. */
+    register Obj *actor asm("a1") = o;
+    register s32 group asm("a2") = actor->unkC1;
+    register s16 base asm("a0") = group << 2;
+    register s32 index asm("v1") = D_8009C61B + base;
+    register s32 speed asm("a0");
+    register s32 value asm("v0");
+    register s32 limit asm("t0");
+
+    if (D_8009BCF8 & 3) {
+        register s32 last asm("v0") = group << 2;
+        index = last | 3;
+    }
+    if (D_8009C26E)
+        index = 8;
+    if (D_8009C36E)
+        index = 8;
+    switch (actor->unkBE & 1) {
+    case 0:
+        if (actor->unk2E & 1) {
+            register s32 bound asm("a2");
+            register s32 saved asm("a3");
+
+            value = index * (sizeof(D_80114860[0]) / sizeof(s32));
+            index = value << 2;
+            speed = actor->unkB2;
+            bound = *(s16 *)((u8 *)D_80114862 + index);
+            saved = speed;
+            limit = bound;
+            if (speed > bound)
+                actor->unkB2 = value = saved - *(u16 *)((u8 *)D_80114898 + index);
+            else if (speed > *(s16 *)((u8 *)D_80114860 + index))
+                actor->unkB2 = value = saved - *(u16 *)((u8 *)D_8011489A + index);
+            else if (speed > 0)
+                actor->unkB2 = value = saved - *(u16 *)((u8 *)D_8011489C + index);
+            else if (speed == 0)
+                actor->unkB2 = -*(u16 *)((u8 *)D_8011489E + index);
+            else if ((value = speed > (bound = -bound)))
+                actor->unkB2 = value = saved - *(u16 *)((u8 *)D_801148A0 + index);
+            else if ((value = speed < bound))
+                actor->unkB2 = value = -limit;
+        } else {
+            register s32 bound asm("a2");
+            register s32 saved asm("a3");
+
+            value = index * (sizeof(D_80114860[0]) / sizeof(s32));
+            index = value << 2;
+            speed = actor->unkB2;
+            bound = *(s16 *)((u8 *)D_80114862 + index);
+            saved = speed;
+            if (speed < -bound)
+                actor->unkB2 = value = saved + *(u16 *)((u8 *)D_801148A2 + index);
+            else if (speed < -*(s16 *)((u8 *)D_80114860 + index))
+                actor->unkB2 = value = saved + *(u16 *)((u8 *)D_801148A4 + index);
+            else if (speed < 0)
+                actor->unkB2 = value = saved + *(u16 *)((u8 *)D_801148A6 + index);
+            else if (speed == 0)
+                actor->unkB2 = *(u16 *)((u8 *)D_801148A8 + index);
+            else if ((value = speed < bound))
+                actor->unkB2 = value = saved + *(u16 *)((u8 *)D_801148AA + index);
+            else {
+                bound = value = *(s16 *)((u8 *)D_80114866 + index);
+                if ((value = speed < value))
+                    actor->unkB2 = value = saved + *(u16 *)((u8 *)D_801148AC + index);
+                else
+                    actor->unkB2 = bound;
+            }
+        }
+        break;
+    case 1:
+        if (actor->unk2E & 1) {
+            register s32 bound asm("a2");
+            register s32 saved asm("a3");
+
+            value = index * (sizeof(D_80114860[0]) / sizeof(s32));
+            index = value << 2;
+            speed = actor->unkB2;
+            bound = *(s16 *)((u8 *)D_80114862 + index);
+            saved = speed;
+            if (speed > bound)
+                actor->unkB2 = value = saved - *(u16 *)((u8 *)D_801148A2 + index);
+            else if (speed > *(s16 *)((u8 *)D_80114860 + index))
+                actor->unkB2 = value = saved - *(u16 *)((u8 *)D_801148A4 + index);
+            else if (speed > 0)
+                actor->unkB2 = value = saved - *(u16 *)((u8 *)D_801148A6 + index);
+            else if (speed == 0)
+                actor->unkB2 = -*(u16 *)((u8 *)D_801148A8 + index);
+            else if ((value = speed > -bound))
+                actor->unkB2 = value = saved - *(u16 *)((u8 *)D_801148AA + index);
+            else {
+                bound = value = *(s16 *)((u8 *)D_80114866 + index);
+                /* Keep the positive bound for the clamp. */
+                do {
+                    value = -value;
+                } while (0);
+                if ((value = speed > value))
+                    actor->unkB2 = value = saved - *(u16 *)((u8 *)D_801148AC + index);
+                else
+                    actor->unkB2 = value = -bound;
+            }
+        } else {
+            register s32 bound asm("a3");
+            register s32 saved asm("a2");
+
+            value = index * (sizeof(D_80114860[0]) / sizeof(s32));
+            index = value << 2;
+            speed = actor->unkB2;
+            bound = *(s16 *)((u8 *)D_80114862 + index);
+            saved = speed;
+            limit = bound;
+            if (speed < -bound)
+                actor->unkB2 = value = saved + *(u16 *)((u8 *)D_80114898 + index);
+            else if (speed < -*(s16 *)((u8 *)D_80114860 + index))
+                actor->unkB2 = value = saved + *(u16 *)((u8 *)D_8011489A + index);
+            else if (speed < 0)
+                actor->unkB2 = value = saved + *(u16 *)((u8 *)D_8011489C + index);
+            else if (speed == 0)
+                actor->unkB2 = *(u16 *)((u8 *)D_8011489E + index);
+            else if ((value = speed < bound))
+                actor->unkB2 = value = saved + *(u16 *)((u8 *)D_801148A0 + index);
+            else if ((value = speed > bound))
+                actor->unkB2 = limit;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_movement_common", func_8010FAB0);
 
