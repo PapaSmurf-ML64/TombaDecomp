@@ -16,7 +16,8 @@ class SignatureTest(unittest.TestCase):
     def test_us_object_map(self):
         config = """
       - [0x800, c, psyq/lib/item]
-      - [0x810, data]
+      - [0x810, c, psyq/extra/range_80010010]
+      - [0x820, data]
 """
         ref = bytes(0x800) + b'x' * 16
         for positions, data, status, target in [

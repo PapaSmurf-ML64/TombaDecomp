@@ -7,7 +7,7 @@ Byte-matching C decompilation of *Tomba!* (USA, SCUS-94236) for PlayStation, wit
 <!-- STATUS-BEGIN -->
 ### US build
 
-The executable and all 25 overlays rebuild byte-for-byte. Coverage measures bytes matched in C. The game total counts shared area code once and excludes PsyQ.
+The executable and all 25 overlays rebuild byte-for-byte. Coverage measures bytes matched in C. The game total counts shared area code once and excludes both library rows.
 
 | Scope | C coverage | Bytes matched | Completed | Remaining |
 |---|---:|---:|---:|---:|
@@ -15,6 +15,7 @@ The executable and all 25 overlays rebuild byte-for-byte. Coverage measures byte
 | Main executable | 85.02% | 240,228 / 282,564 | 703 / 737 functions | 34 |
 | Overlays | 97.01% | 1,268,440 / 1,307,592 | 2,298 / 2,323 functions | 25 |
 | [PsyQ 3.7](docs/files/psyq.md) | 45.40% | 45,684 / 100,616 | 142 / 232 objects | 90 |
+| Other library code | 3.11% | 396 / 12,732 | 9 / 15 ranges | 6 |
 
 <!-- REGIONS-BEGIN -->
 ### Japan and Europe

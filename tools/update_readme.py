@@ -80,14 +80,19 @@ def progress_table(rows, heading, label):
     return lines + ['', '</details>']
 
 
-def psyq_progress(root):
-    """Count complete identified objects, including their alignment padding."""
+def psyq_progress(root, extra=False):
+    """Count identified objects or the remaining ranges in the library area."""
     root = Path(root)
     config = (root / 'scus_942.36.yaml').read_text()
     segments = re.findall(r'^\s*- \[(0x[\da-fA-F]+), (\w+)(?:, ([^\]]+))?\]', config, re.M)
     done = total = size = covered = 0
     for (offset, kind, name), (end, _, _) in zip(segments, segments[1:]):
-        if not name.startswith('psyq/'):
+        if kind not in ('asm', 'c'):
+            continue
+        if extra:
+            if not (name.startswith('psyq/extra/') or re.fullmatch(r'asm_[0-9A-F]{8}', name)):
+                continue
+        elif not name.startswith('psyq/') or name.startswith('psyq/extra/'):
             continue
         length = int(end, 16) - int(offset, 16)
         total += 1
@@ -163,7 +168,7 @@ def block(rows, orows, regions=''):
     out = [
         BEGIN, '### US build', '',
         'The executable and all 25 overlays rebuild byte-for-byte. Coverage measures bytes '
-        'matched in C. The game total counts shared area code once and excludes PsyQ.', '',
+        'matched in C. The game total counts shared area code once and excludes both library rows.', '',
         '| Scope | C coverage | Bytes matched | Completed | Remaining |',
         '|---|---:|---:|---:|---:|',
     ]
@@ -172,6 +177,7 @@ def block(rows, orows, regions=''):
         ('Main executable', main, 'functions'),
         ('Overlays', overlays, 'functions'),
         ('[PsyQ 3.7](docs/files/psyq.md)', psyq_progress(ROOT), 'objects'),
+        ('Other library code', psyq_progress(ROOT, extra=True), 'ranges'),
     ):
         done, count, size, total = counts
         out.append(

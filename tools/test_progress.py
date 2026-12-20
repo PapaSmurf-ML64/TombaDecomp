@@ -56,13 +56,18 @@ class ProgressTest(unittest.TestCase):
             (root / 'scus_942.36.yaml').write_text("""
       - [0x20, c, main]
       - [0x30, c, psyq/lib/test]
-      - [0x48, asm, gap]
+      - [0x48, asm, asm_80000100]
+      - [0x4C, c, psyq/extra/range_80000104]
       - [0x50, asm, psyq/lib/pending]
       - [0x70, data]
 """)
             source = root / 'src/psyq/lib/test.c'
             source.parent.mkdir(parents=True)
             source.write_text('void test(void) {} /* INCLUDE_ASM() */')
+            extra = root / 'src/psyq/extra/range_80000104.c'
+            extra.parent.mkdir()
+            extra.write_text('void func_80000104(void) {}')
+            self.assertEqual(psyq_progress(root, extra=True), (1, 2, 4, 8))
             self.assertEqual(psyq_progress(root), (1, 2, 24, 56))
             source.write_text('void test(void) {}\nINCLUDE_ASM("folder", other);')
             self.assertEqual(psyq_progress(root), (0, 2, 0, 56))

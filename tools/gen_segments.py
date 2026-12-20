@@ -5,7 +5,7 @@
   `asm` segment (psyq/<LIB>/<OBJ>), using exact object boundaries.
 - Game code is split into `c` segments at GAME_BOUNDARIES (derived from
   which functions reference each rodata chunk; refine as files are learned).
-- Anything else becomes an `asm` segment named by address.
+- Other library ranges retain their start address and are tracked separately.
 
 Usage: gen_segments.py  (rewrites the block between the GEN markers)
 """
@@ -26,6 +26,15 @@ GAME_BOUNDARIES = [
 
 # Keep this explicit so regeneration works with src/ moved aside for splat.
 PSYQ_C = {
+    'psyq/extra/range_8006BA8C',
+    'psyq/extra/range_8006D520',
+    'psyq/extra/range_8006D56C',
+    'psyq/extra/range_8006E048',
+    'psyq/extra/range_8006EEF8',
+    'psyq/extra/range_80070864',
+    'psyq/extra/range_80070C80',
+    'psyq/extra/range_80073AF0',
+    'psyq/extra/range_800740B4',
     'psyq/libc/memmove',
     'psyq/libc2/bcopy',
     'psyq/libc2/bzero',
@@ -213,7 +222,11 @@ def main():
                 # a lib object embedded in game code: resume game code as C
                 kind, name = 'c', f'main_{a:08X}'
             else:
-                name = f'asm_{a:08X}'
+                extra = f'psyq/extra/range_{a:08X}'
+                if extra in PSYQ_C:
+                    kind, name = 'c', extra
+                else:
+                    name = f'asm_{a:08X}'
         lines.append(f'      - [0x{a - VRAM + ROM:X}, {kind}, {name}]')
     y = open(os.path.join(ROOT, 'scus_942.36.yaml')).read()
     new = '      # GEN-TEXT-BEGIN\n' + '\n'.join(lines) + '\n      # GEN-TEXT-END\n'

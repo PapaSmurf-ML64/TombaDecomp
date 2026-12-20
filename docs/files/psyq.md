@@ -6,13 +6,17 @@ Lock one complete library object under `src/psyq/<library>/<object>.c`. Preserve
 
 ## Counting and verification
 
-The US split identifies 232 objects covering 100,616 bytes, including a graphics object embedded among game functions. The separate README table counts complete C objects and their segment lengths, including padding. The 15 anonymous ranges in the main library area are outside this denominator. A repeated or cross-version signature alone does not establish object identity.
+The US split identifies 232 objects covering 100,616 bytes, including a graphics object embedded among game functions. The separate README table counts complete C objects and their segment lengths, including padding. The second library row tracks the other 15 ranges in the main library area separately. A repeated or cross-version signature alone does not establish object identity.
 
 1. Run `python3 tools/cctest.py src/psyq/<library>/<object>.c <symbol>` for each function, preserving the retail spelling even for names such as `GsSetOrign`.
 2. The coordinator adds each fully matched object to `PSYQ_C` in `tools/gen_segments.py` and regenerates the main configuration with `python3 tools/gen_segments.py`. This step uses a local PsyQ 3.7 signature set at `tools/ext/sigs/370`. Check that only the intended segment types changed.
 3. Follow [the fresh split procedure](../INTEGRATION.md), repeat the function comparisons, then run `tools/mk` and `python3 tools/update_readme.py`. Building the committed split does not require the signature database.
 
-The first nine replacements cover the graphics origin, string length, stream mask and ring setup, sequencer damper and reserved voices, the sound DMA callback, and noise and reverb voice selection. Types and parameter names are inferred from retail use.
+### Other library code
+
+The 15 ranges between identified objects cover 12,732 bytes. Some contain multiple functions or repeated signatures. The C sources in `src/psyq/extra/` retain the original address names. Match every function in a range before switching it to C. These ranges stay out of the 232-object regional signature reports.
+
+The nine small sound ranges cover initialization and shutdown, sequence playback, reverb controllers, damper release and automatic key-off. Their callers and callback slots help distinguish routines with the same signature. Types and parameter names are inferred from retail use.
 
 ## Regional signatures
 

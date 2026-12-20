@@ -60,7 +60,7 @@ def object_rows(config, reference, body, hits):
         by_name[key] = locations, len(obj['sig'].split())
     parts = re.findall(r'^\s*- \[(0x[\da-fA-F]+), (\w+)(?:, ([^\]]+))?\]', config, re.M)
     for (offset, kind, name), (end, _, _) in zip(parts, parts[1:]):
-        if not name.startswith('psyq/'):
+        if not name.startswith('psyq/') or name.startswith('psyq/extra/'):
             continue
         start = int(offset, 16)
         size = int(end, 16) - start
