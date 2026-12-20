@@ -2221,10 +2221,24 @@ s32 func_801266C4(Obj *obj) {
 }
 
 /* Limit the ground tilt to eight units and save the contact index. */
-s32 func_80126810(Obj *obj) {
-    struct { u8 pad[0xAE]; u16 contact; } *state = (void *)obj;
+static inline void x00_SaveGroundTilt(Obj *obj) {
+    typedef struct { u8 pad[0xAE]; u16 contact; } State;
     s16 angle;
 
+    angle = D_1F80027E;
+    if (angle < 0) angle = -angle;
+    if (angle > 8) angle = 8;
+    if (D_1F80027E < 0) angle = -angle;
+    obj->unk8C = -angle & 255;
+    obj->unkB2 = angle;
+    obj->unkB6 = (u8)((u16)-angle << 2);
+    ((State *)obj)->contact = D_1F800284;
+    obj->unk9C = 0;
+    if ((D_1F800282 >> 5) & 8) obj->unk98 = 0;
+}
+
+/* Check ground contact and update the tilt, or reset it on request. */
+s32 func_80126810(Obj *obj) {
     if (obj->unk69 == 1) {
         obj->unk8C = 0;
         obj->unkB2 = 0;
@@ -2235,16 +2249,7 @@ s32 func_80126810(Obj *obj) {
     }
     if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16)) {
         obj->unk69 = 0;
-        angle = D_1F80027E;
-        if (angle < 0) angle = -angle;
-        if (angle > 8) angle = 8;
-        if (D_1F80027E < 0) angle = -angle;
-        obj->unk8C = -angle & 255;
-        obj->unkB2 = angle;
-        obj->unkB6 = (u8)((u16)-angle << 2);
-        state->contact = D_1F800284;
-        obj->unk9C = 0;
-        if ((D_1F800282 >> 5) & 8) obj->unk98 = 0;
+        x00_SaveGroundTilt(obj);
         return 1;
     }
     return 0;
@@ -2795,7 +2800,105 @@ void func_801299E8(Obj *obj) {
     else obj->unk8C = (obj->unk8C - 20) & 255;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_80129B64);
+/* Probe below both sides of the object. */
+static inline void x00_ProbeSides(Obj *obj) {
+    func_80043AB0((u8 *)obj, obj->unk40->h.i + 8, obj->y.h.i + 8, 0);
+    func_80043AB0((u8 *)obj, obj->unk40->h.i - 8, obj->y.h.i + 8, 1);
+}
+
+/* Move and refresh contact at both sides and the center. */
+static inline void x00_MoveAndProbe(Obj *obj) {
+    func_800226B0(obj);
+    x00_ProbeSides(obj);
+    func_80126810(obj);
+}
+
+/* Fall, spawn an effect and follow the ground through a sequence of poses. */
+void func_80129B64(Obj *obj) {
+    Obj *effect;
+    s32 dx;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk9C = 0;
+        obj->unk1C |= 0x80;
+        if ((u32)(obj->unk3 - 9) < 2) {
+            func_8002367C(obj->unk6B);
+        }
+        func_80029734(0, 6);
+        obj->unk28 = D_80077214;
+        obj->unkF = -7;
+        obj->unk68 = 0;
+        obj->unk8C = 0;
+        obj->unk82 = 0;
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        obj->unk82 += 64;
+        if (obj->unk82 > 1280) obj->unk82 = 1280;
+        x00_ProbeSides(obj);
+        obj->y.w += obj->unk82 * 256;
+        if (func_80126810(obj)) obj->unk82 = 0;
+        break;
+    case 2:
+        D_800A539E = 2;
+        obj->unk20 = 4;
+        obj->unk6++;
+        x00_SelectFrame(obj, 35);
+        x00_MoveAndProbe(obj);
+        break;
+    case 3:
+        if (--obj->unk20 == -1) {
+            obj->unk20 = 8;
+            obj->unk6++;
+            x00_SelectFrame(obj, 36);
+            effect = func_800183E4();
+            if (effect) {
+                effect->unk0 = 1;
+                effect->unk2 = 16;
+                effect->unk3 = 0;
+                dx = (obj->unk2E & 1) ? 16 : -16;
+                effect->x.h.i = obj->x.h.i + dx;
+                effect->y.h.i = obj->y.h.i;
+                effect->z.h.i = obj->z.h.i;
+                effect->unk2E = obj->unk2E & 1;
+            }
+        }
+        x00_MoveAndProbe(obj);
+        break;
+    case 4:
+        if (--obj->unk20 == -1) {
+            x00_SelectFrame(obj, 37);
+            obj->unk6++;
+            obj->unk20 = 14;
+        }
+        x00_MoveAndProbe(obj);
+        break;
+    case 5:
+        func_80022684(obj);
+        obj->y.h.i += 3;
+        x00_ProbeSides(obj);
+        if (func_80126810(obj)) {
+            x00_SaveGroundTilt(obj);
+        }
+        if (--obj->unk20 == -1) {
+            D_800A5444 = 3;
+            x00_SelectFrame(obj, 35);
+            obj->unk6++;
+        }
+        break;
+    case 6:
+        x00_SelectFrame(obj, 35);
+        x00_MoveAndProbe(obj);
+        break;
+    case 7:
+        x00_SelectFrame(obj, 38);
+        obj->unk6++;
+        break;
+    case 8:
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_8012A160);
 
@@ -3102,9 +3205,324 @@ void func_8012BC30(Obj *obj) {
  * Volatile reads add a word (57/134 differ). */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_8012BE28);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_8012C03C);
+extern void (*D_8013843C[])(Obj *);
+extern void func_801292F8(Obj *);
+extern void func_80127BFC(Obj *);
+extern void func_801274D4(Obj *);
+extern void func_80126B64(Obj *);
+extern void func_8012A160(Obj *);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_8012C5D8);
+/* Switch to the launch sequence when the counter reaches zero. */
+static inline void x00_StartLaunch(Obj *obj) {
+    obj->unk0 = 2;
+    obj->unk4 = 2;
+    obj->unk5 = 2;
+    obj->unk6 = 0;
+}
+
+/* Dispatch subtype and movement handlers, shake on request and spawn the next object. */
+void func_8012C03C(Obj *obj) {
+    u8 *saved = (u8 *)&obj->unkB4;
+    Obj *next;
+    s32 jitter;
+    s16 base;
+    s32 x;
+    s32 px, py, pz;
+
+    switch (obj->unk4) {
+    case 0:
+        switch (obj->unk5) {
+        case 0:
+            obj->unk6C = 10;
+            obj->unk6E = 20;
+            obj->unk70 = 16;
+            obj->unk72 = 32;
+            obj->unk2E &= 1;
+            if (obj->unk2E) obj->unkB8 = -16;
+            else obj->unkB8 = 16;
+            obj->unk3C = D_1F8002D0;
+            obj->unk1E = 1;
+            obj->unkA = 2;
+            obj->unkD = 0;
+            obj->unk69 = 0;
+            obj->unk68 = 0;
+            obj->unkF = -9;
+            saved[1] = 0;
+            obj->unk8C = 0;
+            obj->unk98 = 3;
+            obj->unk24 = NULL;
+            obj->unk5++;
+            break;
+        case 1:
+            if (func_80022F6C(obj)) {
+                obj->unk5 = 0;
+                obj->unk4++;
+            }
+            break;
+        }
+        break;
+    case 1:
+        if (obj->unk5 == 1 && D_8009BCAA) {
+            func_80022E44(obj);
+            break;
+        }
+        func_80022E44(obj);
+        if (!obj->unk9E) {
+            switch (obj->unk5) {
+            case 0:
+                if (obj->unk6 && D_8009BCAA) {
+                    func_80022E44(obj);
+                    break;
+                }
+                if (!obj->unk98) {
+                    x00_StartLaunch(obj);
+                    break;
+                }
+                if (obj->unk1) D_8013843C[obj->unk3](obj);
+                break;
+            case 1:
+                if (!obj->unk1) break;
+                switch (obj->unk6) {
+                case 0: func_801292F8(obj); break;
+                case 1: func_80128EF4(obj); break;
+                case 2: func_80128840(obj); break;
+                case 3: func_801282F0(obj); break;
+                case 4: func_80127BFC(obj); break;
+                case 5: func_801274D4(obj); break;
+                case 6: func_801271F4(obj); break;
+                case 7: func_80126B64(obj); break;
+                case 8:
+                case 9:
+                    break;
+                }
+                if (!obj->unk98) x00_StartLaunch(obj);
+                break;
+            }
+        } else if (!obj->pad9F[0]) {
+            obj->unkD2 = obj->unk40->h.i;
+            obj->pad9F[0] = 15;
+        } else {
+            jitter = func_80022570() & 3;
+            base = obj->unkD2;
+            base -= 2;
+            obj->unk40->h.i = base + jitter;
+            if (--obj->pad9F[0] == 0) {
+                obj->unk9E = 0;
+                obj->unk40->h.i = obj->unkD2;
+            }
+        }
+        obj->unk9D = 0;
+        break;
+    case 2:
+        switch (obj->unk5) {
+        case 0:
+            if (D_8009BCAA) {
+                func_80022E44(obj);
+                break;
+            }
+            func_8012A160(obj);
+            func_80022E44(obj);
+            if (!obj->unk98) x00_StartLaunch(obj);
+            break;
+        case 1:
+            func_80129B64(obj);
+            func_80022E44(obj);
+            break;
+        case 2:
+            func_801299E8(obj);
+            if (!func_80022E44(obj)) obj->unk4 = 3;
+            break;
+        case 3:
+            func_80022E44(obj);
+            switch (obj->unk6) {
+            case 0:
+                /* Keep coordinate reads after the event flag stores. */
+                do {
+                    D_8009BCA7 = 1;
+                    D_8009BCAA = 1;
+                    D_800A38BB = 3;
+                    D_800A38D0 = 0;
+                } while (0);
+                px = obj->x.h.i;
+                py = obj->y.h.i;
+                pz = obj->z.h.i;
+                x = obj->unk40->w;
+                D_1F800190 = obj->y.w;
+                D_1F80018C = x;
+                func_800322A4(1, px, py, pz);
+                func_800322A4(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+                next = func_80018354();
+                if (next) {
+                    next->unk0 = 1;
+                    next->unk2 = 0x2B;
+                    next->unk6B = obj->unk6B;
+                    next->unk1D = obj->unk1D;
+                    next->x.h.i = obj->x.h.i;
+                    next->y.h.i = obj->y.h.i;
+                    next->z.h.i = obj->z.h.i;
+                }
+                obj->unk20 = 10;
+                obj->unk6++;
+                /* fall through */
+            case 1:
+                func_80022A50(obj);
+                if (--obj->unk20 == -1) obj->unk4 = 3;
+                break;
+            }
+            break;
+        }
+        break;
+    case 3:
+        if (obj->unk3 == 5) (*(u16 *)obj->unk94)--;
+        func_8001872C(obj);
+        break;
+    }
+}
+
+extern Frame8 *D_80139F00[];
+
+/* Start a movement pattern with a fresh animation. */
+static inline void x00_StartPattern(Obj *obj, u8 step, void *motion, s16 timer, u16 frame) {
+    obj->unk6 = step;
+    obj->unk28 = motion;
+    obj->unk20 = timer;
+    *(u16 *)&obj->unkAC = frame;
+    obj->unk24 = D_80139F00[frame];
+    func_800229FC(obj);
+}
+
+/* Fall onto the ground, cycle through random movements and update event flags on completion. */
+void func_8012C5D8(Obj *obj) {
+    s16 dx;
+
+    switch (obj->unk4) {
+    case 0:
+        /* Scalar stores keep all four bounds before the scratchpad load. */
+        *(s16 *)((u8 *)obj + 0x6C) = 8;
+        *(s16 *)((u8 *)obj + 0x6E) = 16;
+        *(s16 *)((u8 *)obj + 0x70) = 8;
+        *(s16 *)((u8 *)obj + 0x72) = 16;
+        obj->unk3C = D_1F8002D0;
+        obj->unk1E = 1;
+        obj->unkD = 0;
+        obj->unkA = 0;
+        obj->unk69 = 0;
+        obj->unk68 = 0;
+        obj->unkF = 2;
+        obj->unk8C = 0;
+        obj->unk4++;
+        *(u16 *)&obj->unkAC = 0;
+        obj->unk24 = D_80139F00[0];
+        func_800229FC(obj);
+        break;
+    case 1:
+        func_80022E44(obj);
+        switch (obj->unk5) {
+        case 0:
+            obj->unk5++;
+            obj->unk20 = 30;
+            obj->unk82 = -1024;
+            break;
+        case 1:
+            D_1F80018C = obj->unk40->w;
+            D_1F800190 = obj->y.w;
+            if (!obj->unk20) {
+                obj->y.w += obj->unk82 * 256;
+                obj->unk82 += 32;
+                if (obj->unk82 > 1024) obj->unk82 = 1024;
+                if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 8)) {
+                    obj->unk6 = 3;
+                    obj->unk28 = D_80077244;
+                    obj->unk20 = 30;
+                    obj->unk5++;
+                    D_800A38BB = 6;
+                }
+            } else {
+                obj->unk20--;
+            }
+            break;
+        case 2:
+            if (D_8009BCA7) break;
+            switch (obj->unk6) {
+            case 0:
+                switch (func_80022570() & 3) {
+                case 0:
+                    x00_StartPattern(obj, 2, D_80077244, 120, 1);
+                    func_80022474(obj);
+                    break;
+                case 1:
+                    x00_StartPattern(obj, 1, D_800771FC, 100, 1);
+                    break;
+                case 2:
+                    x00_StartPattern(obj, 2, D_80077214, 50, 1);
+                    obj->unk2E = func_80022570() & 1;
+                    break;
+                case 3:
+                    x00_StartPattern(obj, 3, D_80077244, 150, 2);
+                    break;
+                }
+                break;
+            case 2:
+                func_80022A50(obj);
+                if (obj->unk20 == 1) {
+                    obj->unk6 = 1;
+                    obj->unk28 = D_800771FC;
+                    obj->unk20 = 40;
+                }
+                /* fall through */
+            case 1:
+                func_80022A50(obj);
+                func_80022644(obj);
+                dx = obj->x.h.i - 83;
+                if ((u16)dx > 1037) {
+                    if (dx < 0) obj->unk2E = 0;
+                    else obj->unk2E = 1;
+                } else {
+                    dx = obj->x.h.i - D_1F800176;
+                    if ((u16)dx > 320) {
+                        if (dx < 0) obj->unk2E = 0;
+                        else obj->unk2E = 1;
+                    }
+                }
+                goto ground;
+            case 3:
+                func_80022A50(obj);
+                func_800226B0(obj);
+            ground:
+                if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 8)) {
+                    obj->unk8C = (-D_1F80027E * 4) & 255;
+                }
+                if (--obj->unk20 == -1) obj->unk6 = 0;
+                break;
+            }
+            break;
+        }
+        break;
+    case 2:
+        func_80022E44(obj);
+        switch (obj->unk5) {
+        case 0:
+            obj->unk5++;
+            *(u16 *)&obj->unkAC = 0;
+            obj->unk24 = D_80139F00[0];
+            func_800229FC(obj);
+            break;
+        case 1:
+            func_80022A50(obj);
+            break;
+        case 2:
+            func_8001E220(0xA7, 0, 1);
+            func_80029788(35, 1, 1);
+            func_8002367C(obj->unk6B);
+            obj->unk4 = 3;
+            break;
+        }
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 extern Frame8 *D_8013955C[];
 

@@ -73,6 +73,9 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 | `func_801250E8` | Apply a hit effect to an eligible pair of objects. |
 | `func_80125E94` | Transfer facing and a pending hit to a linked target. |
 | `func_801299E8` | Accelerate downward and rotate according to facing. |
+| `func_80129B64` | Fall, spawn an effect and follow the ground through a sequence of poses. |
+| `func_8012C03C` | Dispatch subtype and movement handlers, shake on request and spawn the next object. |
+| `func_8012C5D8` | Fall, choose random movement patterns and update event flags on completion. |
 | `func_8012CB40` | Track a linked object's position and counter its rotation. |
 | `func_8012CC5C` | Animate and update ground tilt. |
 | `func_8012D3FC` | Spawn an object with random facing one priority below the player. |

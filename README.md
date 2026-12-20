@@ -5,13 +5,13 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 ## Decompilation progress
 
 <!-- STATUS-BEGIN -->
-![Code matched](https://img.shields.io/badge/code-74.74%25-blue) ![Functions matched](https://img.shields.io/badge/functions-2656%2F3055-blue)
+![Code matched](https://img.shields.io/badge/code-75.67%25-blue) ![Functions matched](https://img.shields.io/badge/functions-2664%2F3055-blue)
 
 | Scope | Matched code | Bytes matched | Functions matched |
 |---|---|---:|---:|
-| **Overall** | `███████████████░░░░░` 74.74% | 1,187,664 / 1,589,036 | 2,656 / 3,055 |
+| **Overall** | `███████████████░░░░░` 75.67% | 1,202,388 / 1,589,036 | 2,664 / 3,055 |
 | **Main executable** | `███████████████░░░░░` 75.67% | 213,820 / 282,564 | 672 / 737 |
-| **Overlays** | `███████████████░░░░░` 74.54% | 973,844 / 1,306,472 | 1,984 / 2,318 |
+| **Overlays** | `███████████████░░░░░` 75.67% | 988,568 / 1,306,472 | 1,992 / 2,318 |
 
 Progress measures matched game-code bytes. PsyQ 3.7 library code (~112 KB from 0x8005B38C) is excluded, and shared area-overlay code counts once.
 
@@ -45,7 +45,7 @@ All 25 configured overlay images rebuild byte-identically.
 | Overlay | Matched code | Functions | Bytes left |
 |---|---|---:|---:|
 | `area common (x00..x19)` | `██░░░░░░░░░░░░░░░░░░` 8.77% | 114 / 301 | 158,832 |
-| `x00_801211A0` | `█████████████░░░░░░░` 63.89% | 81 / 95 | 19,136 |
+| `x00_801211A0` | `██████████████░░░░░░` 72.10% | 84 / 95 | 14,784 |
 | `x09_event` | `██████████████░░░░░░` 71.69% | 56 / 67 | 10,896 |
 | `dspsub` | `█████████████████░░░` 85.64% | 37 / 41 | 4,916 |
 | `x03_8011D098` | `██████████████████░░` 88.97% | 55 / 60 | 3,604 |
@@ -53,8 +53,8 @@ All 25 configured overlay images rebuild byte-identically.
 | `x04_8011DCE0` | `████████████████████` 100.00% | 52 / 52 | 0 |
 | `x01_80121748` | `████████░░░░░░░░░░░░` 37.80% | 40 / 55 | 16,260 |
 | `x01_8012F908` | `███████████████████░` 97.15% | 35 / 36 | 740 |
-| `x14_event` | `██████████████░░░░░░` 71.59% | 43 / 49 | 7,132 |
-| `dspsub3` | `█████████████░░░░░░░` 66.55% | 26 / 28 | 7,568 |
+| `x14_event` | `█████████████████░░░` 82.76% | 46 / 49 | 4,328 |
+| `dspsub3` | `████████████████████` 100.00% | 28 / 28 | 0 |
 | `x09_motion` | `██████████████████░░` 92.38% | 31 / 32 | 1,684 |
 | `x03_8012EFFC` | `███████████████████░` 95.24% | 48 / 50 | 1,008 |
 | `x01_80118AA0` | `███████████████████░` 96.19% | 32 / 33 | 760 |
