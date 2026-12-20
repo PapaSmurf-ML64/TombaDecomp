@@ -11124,11 +11124,107 @@ void func_80106F50(Obj *o) {
     }
 }
 
-/* NONMATCHING: 5/103 words differ. GCC sets the animation argument before storing the activity flags. */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010731C);
+/* Wait for the transition flag to clear, then move 120 units in depth. */
+void func_8010731C(Obj *o) {
+    switch (o->unk6) {
+    case 0:
+        D_8009B698[8] = o->unk0;
+        o->unk7C = 120;
+        o->unk0 = 2;
+        o->unk8C = 0;
+        o->unk7E = 0;
+        o->unk9C = 0;
+        o->unk9D = 0;
+        o->unk9E = 0;
+        o->pad9F[0] = 0;
+        o->unkAD = 0;
+        o->unk69 = 0;
+        o->unkF = -20;
+        o->unkA2 = 2;
+        o->unk2E &= 1;
+        func_800EDEBC(o, 43);
+        o->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(o);
+        if (!D_8009C10A)
+            o->unk6++;
+        break;
+    case 2:
+        func_80022A50(o);
+        if (D_1F8001C8 & 1)
+            o->unk44->h.i -= 5;
+        else
+            o->unk44->h.i += 5;
+        o->unk7C -= 5;
+        if (o->unk7C == 0) {
+            o->unkF = -8;
+            o->unk0 = D_8009B698[8];
+            o->unk9C = 0;
+            o->unkB2 = 0;
+            o->unk7C = 0;
+            o->unk7E = 0;
+            *(u16 *)(D_8009B698 + 32) = 0;
+        }
+        break;
+    }
+}
 
-/* NONMATCHING: 5/116 words differ. The animation argument moves ahead of the two activity flag stores. */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801074B8);
+/* Wait for the transition flag to clear, then move 90 units in depth. */
+void func_801074B8(Obj *o) {
+    s32 *stage = (s32 *)&D_8009BCC8;
+
+    switch (o->unk6) {
+    case 0:
+        D_8009B698[8] = o->unk0;
+        o->unk7C = 90;
+        o->unk0 = 2;
+        o->unk8C = 0;
+        o->unk7E = 0;
+        o->unk9C = 0;
+        o->unk9D = 0;
+        o->unk9E = 0;
+        o->pad9F[0] = 0;
+        o->unkAD = 0;
+        o->unk69 = 0;
+        o->unkF = -20;
+        o->unkA2 = 2;
+        o->unk2E &= 1;
+        func_800EDEBC(o, 43);
+        o->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(o);
+        if (!D_8009C10A)
+            o->unk6++;
+        break;
+    case 2:
+        func_80022A50(o);
+        o->unk44->h.i += 5;
+        o->unk7C -= 5;
+        if (*stage == 0x40001) {
+            o->y.w -= 0x60000;
+            if (o->y.h.i < -527)
+                o->y.h.i = -527;
+        }
+        if (o->unk7C == 0) {
+            o->unkF = -8;
+            o->unk0 = D_8009B698[8];
+            o->unk9C = 0;
+            o->unkB2 = 0;
+            o->unk7C = 0;
+            o->unk7E = 0;
+            *(u16 *)(D_8009B698 + 32) = 0;
+            o->unk4 = 1;
+            o->unk5 = 0;
+            o->unk6 = 0;
+            o->unk7 = 0;
+            o->unk20 = 0;
+            D_8009BCA2 = 1;
+        }
+        break;
+    }
+}
 
 /* Launch in selected stages, apply gravity and return control on landing. */
 void func_80107688(Obj *o) {

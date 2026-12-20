@@ -259,6 +259,8 @@ From the source comments; not yet described in the sections above.
 | `func_801068E0` | Probably: enter state 0x10/2; when flags 0xA6 bits 1-2 set, also stop all motion. |
 | `func_80106928` | Limit horizontal speed, turn through the fall and check for a jump on landing. |
 | `func_80106F50` | Select the facing animation during descent and handle contact or release. |
+| `func_8010731C` | Move 120 units in depth after the transition flag clears. |
+| `func_801074B8` | Move 90 units in depth and adjust height in stage 1, area 4. |
 | `func_80107688` | Select launch velocity by stage and area, apply gravity and return control on landing. |
 | `func_80107A58` | Move between depth lanes during a jump and check for contact before the next step. |
 | `func_8010810C` | Step sideways during animation 44, then return to normal movement. |
