@@ -363,11 +363,94 @@ void func_80117654(s16 index, s16 x, s16 y) {
     }
 }
 
-/* NONMATCHING: separate indexed path expressions still share a point base, 8/64 words differ. */
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_80117740);
+typedef struct {
+    s16 x, y, z, mode;
+} X06Point;
 
-/* NONMATCHING: backward path shares a base even with independent indexing, 8/95 words differ. */
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_80117840);
+typedef struct {
+    s16 state, speed, heading, slope;
+    s32 progress, length, total;
+    s16 unk14, unk16, unk18, unk1A, active, elapsed;
+} X06Path;
+
+/* Skip spent or zero-length segments, then compute slope and heading. */
+void func_80117740(Obj *obj) {
+    X06Path *path = (X06Path *)&obj->unkB4;
+    s32 dx, dy, dz, distance;
+
+    for (;;) {
+        /* Keep the table in v1 and both indexed addresses in a0 and a1.
+           The byte offset mask spans all u16 indices and prevents folding. */
+        register X06Point *ahead asm("a0");
+        register X06Point *point asm("a1");
+        register X06Point *base asm("v1") = *(X06Point **)obj->padA8;
+        s32 index = obj->unk2C;
+
+        ahead = base + index;
+        point = (X06Point *)((u8 *)base + ((index << 3) & 0x7FFFF));
+        dx = ahead[1].x - point->x;
+        dz = ahead[1].z - point->z;
+        dy = ahead[1].y - point->y;
+        distance = SquareRoot0(dx * dx + dz * dz);
+        if (distance) {
+            path->length = distance << 8;
+            if (path->progress < path->length) break;
+            path->progress -= path->length;
+        }
+        obj->unk2C++;
+    }
+    path->slope = ratan2(dy, distance);
+    obj->unk76 = dy;
+    path->heading = ratan2(dz, dx);
+}
+
+/* Advance the path and search backward for the previous nonempty segment on reversal. */
+void func_80117840(Obj *obj) {
+    X06Path *path = (X06Path *)&obj->unkB4;
+    s32 dx, dy, dz, distance;
+
+    path->progress += path->speed;
+    if ((u32)path->progress <= (u32)path->length) return;
+    if (path->progress < 0) {
+        X06Path *segment = path;
+
+        if (!obj->unk2C) {
+            path->progress = 0;
+            return;
+        }
+        segment->total -= path->length;
+        /* Reload the index after adjusting the cumulative distance. */
+        obj->unk2C = *(volatile u16 *)&obj->unk2C - 1;
+        for (;;) {
+            /* Keep the table in v1 and both indexed addresses in a0 and a1.
+               The byte offset mask spans all u16 indices and prevents folding. */
+            register X06Point *ahead asm("a0");
+            register X06Point *point asm("a1");
+            register X06Point *base asm("v1") = *(X06Point **)obj->padA8;
+            s32 index = obj->unk2C;
+
+            ahead = base + index;
+            point = (X06Point *)((u8 *)base + ((index << 3) & 0x7FFFF));
+            dx = ahead[1].x - point->x;
+            dz = ahead[1].z - point->z;
+            dy = ahead[1].y - point->y;
+            distance = SquareRoot0(dx * dx + dz * dz);
+            if (distance) {
+                segment->length = distance << 8;
+                segment->progress += segment->length;
+                if (segment->progress >= 0) break;
+            }
+            obj->unk2C--;
+        }
+        segment->slope = ratan2(dy, distance);
+        segment->heading = ratan2(dz, dx);
+    } else {
+        path->progress -= path->length;
+        obj->unk2C++;
+        func_80117740(obj);
+        path->total += path->length;
+    }
+}
 
 /* Select the motion offset, then apply falling or oscillating motion. */
 void func_801179BC(Obj *obj) {
@@ -422,16 +505,6 @@ void func_801179BC(Obj *obj) {
         obj->unk82 = 0;
     }
 }
-
-typedef struct {
-    s16 x, y, z, mode;
-} X06Point;
-
-typedef struct {
-    s16 state, speed, heading, slope;
-    s32 progress, length, total;
-    s16 unk14, unk16, unk18, unk1A, active, elapsed;
-} X06Path;
 
 /* Apply the path speed command or adjust speed and rotation from held buttons. */
 void func_80117B60(Obj *obj) {
@@ -569,7 +642,6 @@ extern Obj *D_8009BCB8;
 extern X06Point D_8011E73C[], D_8011F1E4[];
 extern void *D_80121D50[], *D_80121D78[];
 
-void func_80117840(Obj *obj);
 
 static inline void selectPath(Obj *obj) {
     X06Path *path = (X06Path *)&obj->unkB4;
@@ -842,7 +914,6 @@ void func_80118A4C(Obj *obj) {
 
 extern void *D_80121D74, *D_80121D88;
 extern s16 D_8011E72C[];
-void func_80117740(Obj *obj);
 
 /* Turn toward a path angle in steps of 40 or 24, wrapping at 4096. */
 static inline s32 turnToPath(s32 current, s32 target) {

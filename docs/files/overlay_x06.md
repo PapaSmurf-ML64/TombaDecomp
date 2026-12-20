@@ -17,6 +17,8 @@ The local code begins at `func_8011545C`, which `func_80115708` calls twice. Its
 | `func_80116A00` | Run the countdown, display the finish time or handle retry and exit. | matched |
 | `func_8011712C` | Display a timed glyph or a clock digit and release it after the countdown. | matched |
 | `func_80117654` | Spawn type 0x56 objects from a list of position offsets. | matched |
+| `func_80117740` | Advance past empty or spent segments and update the path angles and height difference. | matched |
+| `func_80117840` | Add signed speed to path progress and handle segment crossings in either direction. | matched |
 | `func_801179BC` | Select the motion offset and apply falling or oscillating motion. | matched |
 | `func_80117B60` | Apply the path speed command or adjust speed and rotation from held buttons. | matched |
 | `func_80117FBC` | Follow the path through a jump and restore the linked animation at landing. | matched |
@@ -51,12 +53,12 @@ The local code begins at `func_8011545C`, which `func_80115708` calls twice. Its
 | `func_8011DF14` | Test camera-relative bounds and submit visible objects by draw type. | matched |
 | `func_8011E068` | Animate the object, then spin through an arc and release it offscreen. | matched |
 
-All other functions remain in assembly. Two attempts still differ.
+## Path indexing
 
-| Function | Words different | Remaining issue |
-|---|---|---|
-| `func_80117740` | 8/64 | Separate indexed expressions still share a base for both path points. |
-| `func_80117840` | 8/95 | Independent indexing in the backward update also leaves a shared point base. |
+Both segment searches use eight-byte points and a 16-bit index. Masking
+the byte offset to 19 bits leaves every valid index unchanged and keeps
+GCC 2.7.2 from merging the two point addresses. The backward search
+reloads the index after subtracting the segment length from the total.
 
 ## Vertical camera
 
