@@ -89,6 +89,7 @@ From the source comments; not yet described in the sections above.
 | `func_800E98A4` | Spawn six effects at signed offsets when slots are available and copy the source model. |
 | `func_800EA35C` | Probably: in stage 1 areas 0-1 (unless flag D_8009C62B&1), spawn a type-0xC/2 object at (x, y, z) for 8 frames. |
 | `func_800EA5FC` | Probably: simple sub-type driven actor (0x3): type 1/2 fire event 0xE (arg 4/0) once, then wait for the animation (func_80022A50) before setting 0x4 = 2. |
+| `func_800EAD50` | Initialize and update a sprite, then blink it on a countdown before release. |
 | `func_800EAEA8` | Copy the parent position to the child and signal the child when the link ends. |
 | `func_800EB6D8` | Update the subtype and follow the player’s draw order for subtype nine. |
 | `func_800ED5BC` | Probably: stage-dependent hook (stage 0 / stage 9). Proposed name: `common_StageHook`. |
@@ -122,6 +123,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EF7B0` | Probably: if flag 0x69 set nudge y down 2 px, then call func_800431CC(o, 0, 0). |
 | `func_800F1C00` | Choose the wind animation, drift, and steer while updating the movement timer. |
 | `func_800F1D3C` | Probably: flag HUD byte 8, stop vertical motion, 10-frame heading state, sub-state 3. |
+| `func_800F1D90` | Slow horizontal movement, save the remaining speed and reset the held state. |
 | `func_800F2940` | Probably: play sound 0x1C, reset; if flag 0xBE&0x20, play sound 0x3E and spawn two effects at the object. |
 | `func_800F29FC` | Probably: init a 10-frame state (heading by facing) and enter sub-state 3. |
 | `func_800F324C` | Probably: flag HUD block (byte 8 = 1, byte 7 = facing flags) and enter sub-state 4/3. |

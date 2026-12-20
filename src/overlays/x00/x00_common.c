@@ -309,7 +309,56 @@ void func_800EAC50(Obj *o, s16 x, s16 y, s16 z) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EAD50);
+/* Initialize the sprite, update it, then blink for thirty ticks before release. */
+void func_800EAD50(Obj *o) {
+    /* Separate the state load and its increment across the dispatch. */
+    register s32 state asm("a0") = o->unk4;
+    s32 index;
+    /* Keep the table index live while loading the sprite attributes. */
+    register u32 texture asm("v1");
+
+    switch ((u8)state) {
+    case 0:
+        {
+            register s32 next asm("v0") = state + 1;
+            o->unk4 = next;
+        }
+        o->unk1E = 20;
+        o->unkF = -20;
+        do {
+            o->unk2E = 1;
+        } while (0);
+        index = o->unkC;
+        o->unkD = 0;
+        texture = D_1F8002D8;
+        o->unk3C = texture;
+        o->unk24 = (void *)D_800122B0[index];
+        func_800229FC(o);
+        break;
+    case 1:
+        func_80022E44(o);
+        break;
+    case 2:
+        switch (o->unk5) {
+        case 0:
+            o->unk20 = 30;
+            o->unk5++;
+            break;
+        case 1:
+            if ((*(u16 *)&D_1F8001F8 >> 2) & 1) {
+                func_80022E44(o);
+            }
+            if (--o->unk20 == -1) {
+                o->unk4 = 3;
+            }
+            break;
+        }
+        break;
+    case 3:
+        func_80018780(o);
+        break;
+    }
+}
 
 /* Follow the parent with the child, then signal the child and release the link. */
 void func_800EAEA8(Obj *o) {
@@ -1303,7 +1352,48 @@ void func_800F1D3C(Obj *o) {
     o->unk6 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F1D90);
+extern u8 D_8009C1C9;
+
+/* Slow the horizontal movement, save the remaining speed and clear the held state. */
+void func_800F1D90(Obj *o) {
+    if (o->padC8[1]) {
+        *(u16 *)(D_8009B698 + 0x2E) = 255;
+    }
+    o->unkA7 = 0;
+    D_8009B698[8] = 0;
+    func_800200EC(28, 127);
+    o->unk9C = 0;
+    if (o->unkAC >= 2) {
+        D_8009C650 = D_800A547C;
+        D_8009C650->unk4 = 2;
+        D_8009C650->unk5 = 2;
+        D_8009C650->unk6 = 0;
+    }
+    o->unkAC = 0;
+    if (o->unk7C > 0) {
+        o->unk7C -= 208;
+        if (o->unk7C < 0) {
+            o->unk7C = 0;
+        }
+    } else {
+        o->unk7C += 208;
+        if (o->unk7C > 0) {
+            o->unk7C = 0;
+        }
+    }
+    o->unkB2 = o->unk7C;
+    o->unk7C = 0;
+    o->unk7E = 0;
+    o->unk8C = D_80114638[o->unkB0];
+    o->unkA5 = 0;
+    *(u16 *)(D_8009B698 + 0x20) = 0;
+    if (D_8009C26E && o->unk3 != 1) {
+        o->unk3 = 1;
+        if (D_8009C1C9 != 255) {
+            func_8001E31C(189, 1);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F1EF8);
 
