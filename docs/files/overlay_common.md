@@ -89,6 +89,7 @@ From the source comments; not yet described in the sections above.
 | `func_800E98A4` | Spawn six effects at signed offsets when slots are available and copy the source model. |
 | `func_800EA35C` | Probably: in stage 1 areas 0-1 (unless flag D_8009C62B&1), spawn a type-0xC/2 object at (x, y, z) for 8 frames. |
 | `func_800EA5FC` | Probably: simple sub-type driven actor (0x3): type 1/2 fire event 0xE (arg 4/0) once, then wait for the animation (func_80022A50) before setting 0x4 = 2. |
+| `func_800EA6F4` | Run the subtype animation while visible and release the object after the final state. |
 | `func_800EA86C` | Spawn the stage-specific effect and retain variant zero for later updates. |
 | `func_800EAD50` | Initialize and update a sprite, then blink it on a countdown before release. |
 | `func_800EAEA8` | Copy the parent position to the child and signal the child when the link ends. |
@@ -180,6 +181,7 @@ From the source comments; not yet described in the sections above.
 | `func_8010C300` | Set two angles from the low four bits of the frame index. |
 | `func_8010CB40` | Set the same two angles as `func_8010C300` for the second handler. |
 | `func_8010D094` | Probably: call func_800EDDDC(o, 0x44, 0) and switch to state 0x3E. |
+| `func_8010D2D4` | Alternate sounds during movement and select an animation from the contact flags. |
 | `func_8010D934` | Probably: accelerate 0x7E downward (clamped at -0x800); sub-state 2 when 0xCC == 3. |
 | `func_8010D978` | Probably: init 10-frame state (heading by facing), state 2 / sub-state 3. |
 | `func_8010DC68` | Choose the jump table index by speed group and active flags. |

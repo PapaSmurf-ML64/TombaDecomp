@@ -277,7 +277,63 @@ void func_800EA5FC(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EA6F4);
+/* Run the subtype animation while visible, then advance and release the object. */
+void func_800EA6F4(Obj *o) {
+    switch (o->unk4) {
+    case 0:
+        o->unk4++;
+        break;
+    case 1:
+        func_80022E44(o);
+        if (o->unk1) {
+            switch (o->unk3) {
+            case 0:
+                switch (o->unk6) {
+                case 0:
+                    o->unk6++;
+                    break;
+                case 1:
+                    func_80022A50(o);
+                    break;
+                }
+                break;
+            case 1:
+                switch (o->unk6) {
+                case 0:
+                    func_80020058(0xE, 4);
+                    o->unk6++;
+                    break;
+                case 1:
+                    if (func_80022A50(o)) {
+                        o->unk4 = 2;
+                    }
+                    break;
+                }
+                break;
+            case 2:
+                switch (o->unk6) {
+                case 0:
+                    func_80020058(0xE, 0);
+                    o->unk6++;
+                    break;
+                case 1:
+                    if (func_80022A50(o)) {
+                        o->unk4 = 2;
+                    }
+                    break;
+                }
+                break;
+            }
+        }
+        break;
+    case 2:
+        o->unk4++;
+        break;
+    case 3:
+        func_80018780(o);
+        break;
+    }
+}
 
 extern s16 D_80113E34[][6], D_80113E36[][6];
 extern void **D_80113E38[][3];
@@ -1301,6 +1357,7 @@ void func_800EEF64(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EEFEC);
 
+/* NONMATCHING: 3/100 words differ. GCC computes response one from the flags on both speed branches. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EF27C);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EF40C);
@@ -3246,7 +3303,49 @@ void func_8010D094(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010D0DC);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010D2D4);
+extern Frame8 D_80010F40[], D_80010F8C[];
+
+/* Probably: alternate footstep sounds during movement and switch animations on side contact. */
+void func_8010D2D4(Obj *o) {
+    o->unkAC = 0;
+    if (o->unk2E < 2) {
+        switch (o->unk6) {
+        case 0:
+            o->unk8C = 0;
+            D_8009B698[8] = 0;
+            o->unk6++;
+            /* fall through */
+        case 1:
+            func_80022A50(o);
+            func_800EDD9C(o);
+            func_800EEDE0((u8 *)o);
+            func_800EDD2C(o);
+            func_800EDBEC(o);
+            if (!(*(u16 *)&D_1F8001F8 & 7)) {
+                if (!(*(u16 *)&D_1F8001F8 & 15)) {
+                    func_8001FFE8(0);
+                } else {
+                    func_8001FFE8(1);
+                }
+            }
+            break;
+        }
+    } else {
+        if ((*(u32 *)&o->unk2C & 0xA0000) == 0xA0000 && (o->pad9F[1] & 2)) {
+            *(u16 *)(D_8009B698 + 0x2E) = 0xFFFF;
+            o->unk24 = D_80010F40;
+            o->unkA2 = 1;
+        } else if ((*(u32 *)&o->unk2C & 0xC0000) == 0xC0000 && (o->pad9F[1] & 1)) {
+            *(u16 *)(D_8009B698 + 0x2E) = 0xFFFF;
+            o->unk24 = D_80010F8C;
+            o->unkA3 = 1;
+        } else {
+            func_800EEDE0((u8 *)o);
+        }
+        o->unk5 = 0;
+        o->unk6 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010D464);
 
