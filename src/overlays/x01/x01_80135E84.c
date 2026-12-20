@@ -1,11 +1,218 @@
 #include "common.h"
 
-/* NONMATCHING notes: GCC masks the wrapped angle again when copying it across the projection calls, 1/436 words differ. */
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80135E84", func_80135E84);
+extern PlayerFrameOffset D_80011F64[];
+extern void *D_8013D8E0[];
+
+/* Follow the player frame, then hop away and reset when off camera. */
+void func_80135E84(Obj *obj) {
+    PlayerFrameOffset *offset;
+    /* Mask once in v0 and copy the halfword to s0 for both projections. */
+    register s16 angle asm("s0");
+    register s32 wrapped asm("v0");
+    s16 value;
+    u8 flags;
+    s16 *playerY;
+    u8 visible;
+    /* Keep the signed frame delta in v1 while loading the angle base. */
+    register s32 delta asm("v1");
+    s32 base;
+    s16 dx, dy;
+    s32 state;
+
+    switch (obj->unk5) {
+    case 0:
+        obj->unk5 = 1;
+        break;
+    case 1:
+        func_80022A50(obj);
+        break;
+    case 2:
+        D_8009C213 = 2;
+        obj->unk5 = 5;
+        obj->unk6 = 0;
+        break;
+    case 3:
+        visible = D_800A5399;
+        D_8009C213 = 3;
+        obj->unk0 = 2;
+        /* A separate block keeps the facing read between the two flag writes. */
+        do {
+            flags = obj->unk1C;
+            obj->unk1 = visible;
+            delta = D_800A53C6;
+            obj->unk1C = flags | 0x80;
+            obj->unkF = -7;
+            obj->unk2E = delta & 1;
+        } while (0);
+        offset = D_80011F64 + D_80012014[*(u16 *)D_800A53BC];
+        obj->unk24 = D_8013D8E0[offset->frame];
+        if (offset->frame == 6) {
+            obj->unk2E ^= 1;
+        }
+        /* Load the angle byte before extending its sign for the projection. */
+        if (obj->unk2E & 1) {
+            delta = *(volatile u8 *)&offset->angle;
+            base = D_800A5424;
+            delta = (s8)delta;
+            base += 128;
+            value = base - delta;
+        } else {
+            base = *(volatile u8 *)&offset->angle;
+            value = (s8)base + D_800A5424;
+        }
+        angle = wrapped = value & 255;
+        dx = func_8002296C(angle, offset->distance);
+        dy = func_8002293C(angle, offset->distance);
+        /* Scalar accesses preserve the coordinate load order. */
+        *(s16 *)((u8 *)obj->unk40 + 2) = D_800A53D8[1] + dx;
+        playerY = &D_800A53AE;
+        *(s16 *)((u8 *)obj + 0x16) = *playerY + dy;
+        *(s16 *)((u8 *)obj->unk44 + 2) = D_800A53DC[1];
+        *(s32 *)((u8 *)obj + 0x8C) = D_800A5424;
+        obj->unkF = D_800A53A7 + offset->layer;
+        if (D_800A5398.unk64) {
+            base = 1;
+            state = 2;
+            D_8009BCAA = base;
+            D_8009BCA7 = base;
+            D_8009BCA6 = base;
+            obj->unk2E = 0;
+            D_8009C213 = state;
+            obj->unk20 = 60;
+            goto released;
+        }
+        if (D_800A53D8[1] < 881) {
+            D_8009BCAA = 1;
+            D_8009BCA7 = 1;
+            D_8009BCA6 = 1;
+            /* Keep facing and timer writes separate from the release stores. */
+            *(volatile u16 *)&obj->unk2E = 0;
+            D_8009C213 = 2;
+            *(volatile u16 *)&obj->unk20 = 60;
+            obj->unk4 = 2;
+            obj->unk5 = 5;
+            obj->unk6 = 0;
+        }
+        if ((u32)((u16)D_800A53D8[1] - 2927) < 80 && *playerY >= -280) {
+            obj->unk2E = 1;
+            D_8009BCAA = 1;
+            D_8009BCA7 = 1;
+            D_8009BCA6 = 1;
+            D_8009C213 = 2;
+            *(volatile u16 *)&obj->unk20 = 60;
+            obj->unk4 = 2;
+            obj->unk5 = 5;
+            obj->unk6 = 0;
+        }
+        if (D_800A53DC[1] > 0) {
+            base = 1;
+            state = 2;
+            D_8009BCAA = base;
+            D_8009BCA7 = base;
+            D_8009BCA6 = base;
+            D_8009C213 = state;
+            *(volatile u16 *)&obj->unk2E = 1;
+released:
+            obj->unk4 = state;
+            obj->unk5 = 5;
+            obj->unk6 = 0;
+        }
+        break;
+    case 5:
+        switch (obj->unk6) {
+        case 0:
+            obj->unk0 = 2;
+            D_8009C213 = 2;
+            obj->unk24 = D_8013D8E0[0];
+            func_800229FC(obj);
+            obj->unk28 = D_8007725C;
+            obj->unk7E = -0x400;
+            func_80031124(17, 2);
+            obj->unk6++;
+            /* fall through */
+        case 1:
+            func_80022684(obj);
+            func_80022A50(obj);
+            obj->y.w += obj->unk7E << 8;
+            obj->unk7E += 32;
+            if (obj->unk7E > 0) {
+                obj->unk6++;
+            }
+            break;
+        case 2:
+            func_80022684(obj);
+            func_80022A50(obj);
+            obj->y.w += obj->unk7E << 8;
+            obj->unk7E += 32;
+            if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 32)) {
+                obj->unk24 = D_8013D8E0[0];
+                func_800229FC(obj);
+                obj->unk6++;
+            }
+            break;
+        case 3:
+            func_80022684(obj);
+            func_80022A50(obj);
+            obj->y.w += obj->unk7E << 8;
+            obj->unk7E += 32;
+            if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16)) {
+                obj->unk6++;
+            }
+            break;
+        case 4:
+            if (func_80022A50(obj)) {
+                obj->unk6++;
+            }
+            break;
+        case 5:
+            obj->unk24 = D_8013D8E0[0];
+            func_800229FC(obj);
+            obj->unk28 = D_8007725C;
+            obj->unk7E = -0x300;
+            obj->unk2E = D_800A53D8[1] >= obj->unk40->h.i;
+            func_80023020(obj);
+            obj->unk6++;
+            break;
+        case 6:
+            func_80022684(obj);
+            func_80022A50(obj);
+            obj->y.w += obj->unk7E << 8;
+            obj->unk7E += 32;
+            if (obj->unk7E > 0) {
+                obj->unk6++;
+            }
+            break;
+        case 7:
+            func_80022684(obj);
+            func_80022A50(obj);
+            obj->y.w += obj->unk7E << 8;
+            obj->unk7E += 32;
+            if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16)) {
+                obj->unk24 = D_8013D8E0[0];
+                func_800229FC(obj);
+                obj->unk6 = 5;
+            }
+            break;
+        }
+        if (!obj->unk1) {
+            obj->unk4 = 1;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            obj->unk40->h.i = 2472;
+            obj->y.h.i = -512;
+            obj->unk44->h.i = 0;
+            obj->unk0 = 1;
+            obj->unk2E = 0;
+            D_8009BCAA = 0;
+            D_8009BCA7 = 0;
+            D_8009BCA6 = 0;
+        }
+        break;
+    }
+}
 
 extern void *D_8013D8E8, *D_8013DA78;
 extern u8 D_8009C215;
-void func_80135E84(Obj *);
 
 /* Set up the two subtypes and choose a sound level from the player height. */
 void func_80136554(Obj *obj) {
@@ -89,8 +296,6 @@ void func_80136554(Obj *obj) {
     }
 }
 
-extern void *D_8013D8E0;
-
 /* Spawn a type 0x17 object in state 2 with the player facing bit. */
 void func_801367F8(u8 subtype, s32 x, s32 y, s32 z) {
     Obj *obj = func_80018354();
@@ -107,7 +312,8 @@ void func_801367F8(u8 subtype, s32 x, s32 y, s32 z) {
         obj->unk1E = 10;
         obj->unkD = 0;
         obj->unk3C = D_1F8002D4[0];
-        obj->unk24 = D_8013D8E0;
+        /* A scalar view keeps the first frame load before the scratchpad read. */
+        obj->unk24 = *(void **)&D_8013D8E0;
         obj->unkA = 2;
         func_800229FC(obj);
         obj->unk4 = 2;
@@ -333,7 +539,7 @@ void func_80136E34(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: amplitude table pointer addition operands reversed, 1/388 words differ. */
+/* NONMATCHING notes: The amplitude table addition still has reversed operands with a separate byte offset or a typed row pointer, 1/388 words differ. */
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80135E84", func_801370C4);
 
 extern u8 D_8009C272, D_8009C330;
