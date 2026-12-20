@@ -52,11 +52,11 @@ extern X02AnimSet D_8011BA04[];
 extern void **D_8011BA4C;
 
 /* Select the subtype animation and set the layer for subtype 1. */
-inline void func_80115C78(Obj *obj, s16 animation, s16 frame) {
+void func_80115C78(Obj *obj, s16 animation, s16 frame) {
     /* Separate calls let GCC merge the frame setup with each table lookup. */
     if (obj->unk3 == 1) {
         if ((u16)animation == 4) {
-            /* Preserve the layer store before the inlined animation lookup. */
+            /* Preserve the layer store before the animation lookup. */
             *(s16 *)((u8 *)obj + 0x1E) = 5;
             obj->unk24 = D_8011BA4C[0];
             func_80022A24(obj, frame);
@@ -78,14 +78,6 @@ typedef struct {
 
 extern X02Sprite D_8011BA00[];
 
-static inline void selectSpriteAnimation(Obj *obj, s32 active) {
-    if (active) {
-        func_80115C78(obj, 0, 0);
-    } else {
-        func_80115C78(obj, 2, 0);
-    }
-}
-
 /* Choose the sprite animation from progress flags and track the camera. */
 void func_80115D10(Obj *obj) {
     u8 state = obj->unk4;
@@ -102,58 +94,319 @@ void func_80115D10(Obj *obj) {
         obj->unk3C = D_1F8002C8[D_8011BA00[obj->unk3].texture];
         if (obj->unk3 == 1) {
             if (!D_8009C1A9) {
-                func_80115C78(obj, 4, 0);
+                /* Preserve the layer store before the animation lookup. */
+                *(s16 *)((u8 *)obj + 0x1E) = 5;
+                obj->unk24 = D_8011BA4C[0];
+                func_80022A24(obj, 0);
             } else if (D_8009C1A9 == 0xFF) {
-                func_80115C78(obj, 2, 0);
+                obj->unk1E = 2;
+                obj->unk24 = D_8011BA04[1].anims[2];
+                func_80022A24(obj, 0);
             } else {
-                func_80115C78(obj, 0, 0);
+                obj->unk1E = 2;
+                obj->unk24 = D_8011BA04[1].anims[0];
+                func_80022A24(obj, 0);
             }
         } else if (!D_8009C1A9) {
+            /* Both subtype switches repeat the layer test for each animation.
+             * Sharing a test would merge distinct branches in the original. */
             switch (obj->unk3) {
             case 2:
-                selectSpriteAnimation(obj, D_8009C62B & 0x2);
+                if (D_8009C62B & 0x2) {
+                    if (obj->unk3 == 1) {
+                        obj->unk1E = 2;
+                        obj->unk24 = D_8011BA04[1].anims[0];
+                        func_80022A24(obj, 0);
+                    } else {
+                        obj->unk24 = D_8011BA04[obj->unk3].anims[0];
+                        func_80022A24(obj, 0);
+                    }
+                } else {
+                    if (obj->unk3 == 1) {
+                        obj->unk1E = 2;
+                        obj->unk24 = D_8011BA04[1].anims[2];
+                        func_80022A24(obj, 0);
+                    } else {
+                        obj->unk24 = D_8011BA04[obj->unk3].anims[2];
+                        func_80022A24(obj, 0);
+                    }
+                }
                 break;
             case 3:
-                selectSpriteAnimation(obj, D_8009C62B & 0x10);
+                if (D_8009C62B & 0x10) {
+                    if (obj->unk3 == 1) {
+                        obj->unk1E = 2;
+                        obj->unk24 = D_8011BA04[1].anims[0];
+                        func_80022A24(obj, 0);
+                    } else {
+                        obj->unk24 = D_8011BA04[obj->unk3].anims[0];
+                        func_80022A24(obj, 0);
+                    }
+                } else {
+                    if (obj->unk3 == 1) {
+                        obj->unk1E = 2;
+                        obj->unk24 = D_8011BA04[1].anims[2];
+                        func_80022A24(obj, 0);
+                    } else {
+                        obj->unk24 = D_8011BA04[obj->unk3].anims[2];
+                        func_80022A24(obj, 0);
+                    }
+                }
                 break;
             case 4:
-                selectSpriteAnimation(obj, D_8009C62B & 0x40);
+                if (D_8009C62B & 0x40) {
+                    if (obj->unk3 == 1) {
+                        obj->unk1E = 2;
+                        obj->unk24 = D_8011BA04[1].anims[0];
+                        func_80022A24(obj, 0);
+                    } else {
+                        obj->unk24 = D_8011BA04[obj->unk3].anims[0];
+                        func_80022A24(obj, 0);
+                    }
+                } else {
+                    if (obj->unk3 == 1) {
+                        obj->unk1E = 2;
+                        obj->unk24 = D_8011BA04[1].anims[2];
+                        func_80022A24(obj, 0);
+                    } else {
+                        obj->unk24 = D_8011BA04[obj->unk3].anims[2];
+                        func_80022A24(obj, 0);
+                    }
+                }
                 break;
             case 5:
-                selectSpriteAnimation(obj, D_8009C62B & 0x4);
+                if (D_8009C62B & 0x4) {
+                    if (obj->unk3 == 1) {
+                        obj->unk1E = 2;
+                        obj->unk24 = D_8011BA04[1].anims[0];
+                        func_80022A24(obj, 0);
+                    } else {
+                        obj->unk24 = D_8011BA04[obj->unk3].anims[0];
+                        func_80022A24(obj, 0);
+                    }
+                } else {
+                    if (obj->unk3 == 1) {
+                        obj->unk1E = 2;
+                        obj->unk24 = D_8011BA04[1].anims[2];
+                        func_80022A24(obj, 0);
+                    } else {
+                        obj->unk24 = D_8011BA04[obj->unk3].anims[2];
+                        func_80022A24(obj, 0);
+                    }
+                }
                 break;
             case 6:
-                selectSpriteAnimation(obj, D_8009C62B & 0x1);
+                if (D_8009C62B & 0x1) {
+                    if (obj->unk3 == 1) {
+                        obj->unk1E = 2;
+                        obj->unk24 = D_8011BA04[1].anims[0];
+                        func_80022A24(obj, 0);
+                    } else {
+                        obj->unk24 = D_8011BA04[obj->unk3].anims[0];
+                        func_80022A24(obj, 0);
+                    }
+                } else {
+                    if (obj->unk3 == 1) {
+                        obj->unk1E = 2;
+                        obj->unk24 = D_8011BA04[1].anims[2];
+                        func_80022A24(obj, 0);
+                    } else {
+                        obj->unk24 = D_8011BA04[obj->unk3].anims[2];
+                        func_80022A24(obj, 0);
+                    }
+                }
                 break;
             case 7:
-                selectSpriteAnimation(obj, D_8009C62B & 0x20);
+                if (D_8009C62B & 0x20) {
+                    if (obj->unk3 == 1) {
+                        obj->unk1E = 2;
+                        obj->unk24 = D_8011BA04[1].anims[0];
+                        func_80022A24(obj, 0);
+                    } else {
+                        obj->unk24 = D_8011BA04[obj->unk3].anims[0];
+                        func_80022A24(obj, 0);
+                    }
+                } else {
+                    if (obj->unk3 == 1) {
+                        obj->unk1E = 2;
+                        obj->unk24 = D_8011BA04[1].anims[2];
+                        func_80022A24(obj, 0);
+                    } else {
+                        obj->unk24 = D_8011BA04[obj->unk3].anims[2];
+                        func_80022A24(obj, 0);
+                    }
+                }
                 break;
             case 8:
-                selectSpriteAnimation(obj, D_8009C62B & 0x8);
+                if (D_8009C62B & 0x8) {
+                    if (obj->unk3 == 1) {
+                        obj->unk1E = 2;
+                        obj->unk24 = D_8011BA04[1].anims[0];
+                        func_80022A24(obj, 0);
+                    } else {
+                        obj->unk24 = D_8011BA04[obj->unk3].anims[0];
+                        func_80022A24(obj, 0);
+                    }
+                } else {
+                    if (obj->unk3 == 1) {
+                        obj->unk1E = 2;
+                        obj->unk24 = D_8011BA04[1].anims[2];
+                        func_80022A24(obj, 0);
+                    } else {
+                        obj->unk24 = D_8011BA04[obj->unk3].anims[2];
+                        func_80022A24(obj, 0);
+                    }
+                }
                 break;
             }
         } else {
             switch (obj->unk3) {
             case 2:
-                selectSpriteAnimation(obj, D_8009C343);
+                if (D_8009C343) {
+                    if (obj->unk3 == 1) {
+                        obj->unk1E = 2;
+                        obj->unk24 = D_8011BA04[1].anims[0];
+                        func_80022A24(obj, 0);
+                    } else {
+                        obj->unk24 = D_8011BA04[obj->unk3].anims[0];
+                        func_80022A24(obj, 0);
+                    }
+                } else {
+                    if (obj->unk3 == 1) {
+                        obj->unk1E = 2;
+                        obj->unk24 = D_8011BA04[1].anims[2];
+                        func_80022A24(obj, 0);
+                    } else {
+                        obj->unk24 = D_8011BA04[obj->unk3].anims[2];
+                        func_80022A24(obj, 0);
+                    }
+                }
                 break;
             case 3:
-                selectSpriteAnimation(obj, D_8009C344[0]);
+                if (D_8009C344[0]) {
+                    if (obj->unk3 == 1) {
+                        obj->unk1E = 2;
+                        obj->unk24 = D_8011BA04[1].anims[0];
+                        func_80022A24(obj, 0);
+                    } else {
+                        obj->unk24 = D_8011BA04[obj->unk3].anims[0];
+                        func_80022A24(obj, 0);
+                    }
+                } else {
+                    if (obj->unk3 == 1) {
+                        obj->unk1E = 2;
+                        obj->unk24 = D_8011BA04[1].anims[2];
+                        func_80022A24(obj, 0);
+                    } else {
+                        obj->unk24 = D_8011BA04[obj->unk3].anims[2];
+                        func_80022A24(obj, 0);
+                    }
+                }
                 break;
             case 4:
-                selectSpriteAnimation(obj, D_8009C344[1]);
+                if (D_8009C344[1]) {
+                    if (obj->unk3 == 1) {
+                        obj->unk1E = 2;
+                        obj->unk24 = D_8011BA04[1].anims[0];
+                        func_80022A24(obj, 0);
+                    } else {
+                        obj->unk24 = D_8011BA04[obj->unk3].anims[0];
+                        func_80022A24(obj, 0);
+                    }
+                } else {
+                    if (obj->unk3 == 1) {
+                        obj->unk1E = 2;
+                        obj->unk24 = D_8011BA04[1].anims[2];
+                        func_80022A24(obj, 0);
+                    } else {
+                        obj->unk24 = D_8011BA04[obj->unk3].anims[2];
+                        func_80022A24(obj, 0);
+                    }
+                }
                 break;
             case 5:
-                selectSpriteAnimation(obj, D_8009C344[2]);
+                if (D_8009C344[2]) {
+                    if (obj->unk3 == 1) {
+                        obj->unk1E = 2;
+                        obj->unk24 = D_8011BA04[1].anims[0];
+                        func_80022A24(obj, 0);
+                    } else {
+                        obj->unk24 = D_8011BA04[obj->unk3].anims[0];
+                        func_80022A24(obj, 0);
+                    }
+                } else {
+                    if (obj->unk3 == 1) {
+                        obj->unk1E = 2;
+                        obj->unk24 = D_8011BA04[1].anims[2];
+                        func_80022A24(obj, 0);
+                    } else {
+                        obj->unk24 = D_8011BA04[obj->unk3].anims[2];
+                        func_80022A24(obj, 0);
+                    }
+                }
                 break;
             case 6:
-                selectSpriteAnimation(obj, D_8009C344[3]);
+                if (D_8009C344[3]) {
+                    if (obj->unk3 == 1) {
+                        obj->unk1E = 2;
+                        obj->unk24 = D_8011BA04[1].anims[0];
+                        func_80022A24(obj, 0);
+                    } else {
+                        obj->unk24 = D_8011BA04[obj->unk3].anims[0];
+                        func_80022A24(obj, 0);
+                    }
+                } else {
+                    if (obj->unk3 == 1) {
+                        obj->unk1E = 2;
+                        obj->unk24 = D_8011BA04[1].anims[2];
+                        func_80022A24(obj, 0);
+                    } else {
+                        obj->unk24 = D_8011BA04[obj->unk3].anims[2];
+                        func_80022A24(obj, 0);
+                    }
+                }
                 break;
             case 7:
-                selectSpriteAnimation(obj, D_8009C344[4]);
+                if (D_8009C344[4]) {
+                    if (obj->unk3 == 1) {
+                        obj->unk1E = 2;
+                        obj->unk24 = D_8011BA04[1].anims[0];
+                        func_80022A24(obj, 0);
+                    } else {
+                        obj->unk24 = D_8011BA04[obj->unk3].anims[0];
+                        func_80022A24(obj, 0);
+                    }
+                } else {
+                    if (obj->unk3 == 1) {
+                        obj->unk1E = 2;
+                        obj->unk24 = D_8011BA04[1].anims[2];
+                        func_80022A24(obj, 0);
+                    } else {
+                        obj->unk24 = D_8011BA04[obj->unk3].anims[2];
+                        func_80022A24(obj, 0);
+                    }
+                }
                 break;
             case 8:
-                selectSpriteAnimation(obj, D_8009C344[5]);
+                if (D_8009C344[5]) {
+                    if (obj->unk3 == 1) {
+                        obj->unk1E = 2;
+                        obj->unk24 = D_8011BA04[1].anims[0];
+                        func_80022A24(obj, 0);
+                    } else {
+                        obj->unk24 = D_8011BA04[obj->unk3].anims[0];
+                        func_80022A24(obj, 0);
+                    }
+                } else {
+                    if (obj->unk3 == 1) {
+                        obj->unk1E = 2;
+                        obj->unk24 = D_8011BA04[1].anims[2];
+                        func_80022A24(obj, 0);
+                    } else {
+                        obj->unk24 = D_8011BA04[obj->unk3].anims[2];
+                        func_80022A24(obj, 0);
+                    }
+                }
                 break;
             }
         }
@@ -347,17 +600,6 @@ extern u8 D_8009C435;
 extern u16 D_8011BA50[];
 extern s16 D_8011BA90[];
 
-/* Check the transition bounds while the area is active. */
-static inline s32 x02InRange(Obj *obj) {
-    if (!D_8009BCA2) {
-        return 0;
-    }
-    if ((u16)(obj->unk40->h.i - D_1F800176) > 300) {
-        return 0;
-    }
-    return (u16)(D_1F800186 - (obj->y.h.i + 16)) <= 200;
-}
-
 /* Initialize the transition objects and update either the parent or a scaled child. */
 void func_80116C44(Obj *obj) {
     s16 rect[4];
@@ -452,11 +694,18 @@ void func_80116C44(Obj *obj) {
         } else {
             func_80022E44(obj);
             switch (obj->unk5) {
-            case 0:
-                if (x02InRange(obj)) {
+            case 0: {
+                s32 inRange;
+                if (!D_8009BCA2 || (u16)(obj->unk40->h.i - D_1F800176) > 300) {
+                    inRange = 0;
+                } else {
+                    inRange = (u16)(D_1F800186 - (obj->y.h.i + 16)) <= 200;
+                }
+                if (inRange) {
                     obj->unk5++;
                 }
                 break;
+            }
             case 1:
                 func_80116804(obj);
                 break;
@@ -475,8 +724,8 @@ void func_80116C44(Obj *obj) {
 }
 
 /* Change the starting frame when the requested animation changes. */
-inline void func_8011703C(Obj *obj, s16 animation, s16 frame) {
-    /* Keep the inlined animation check after the player state stores. */
+void func_8011703C(Obj *obj, s16 animation, s16 frame) {
+    /* Keep the animation check after the player state stores. */
     if (animation != *(volatile u16 *)&obj->unkD2) {
         obj->unk24 = D_8011BAA0[obj->unk3].anims[animation];
         func_80022A24(obj, frame);
@@ -486,36 +735,6 @@ inline void func_8011703C(Obj *obj, s16 animation, s16 frame) {
 
 extern u8 D_8009C1AC;
 
-/* Save the position and lock player control for the interaction. */
-static inline void x02BeginInteraction(Obj *obj, SPos *pos) {
-    *pos = *(SPos *)&obj->x;
-    D_8009BCAA = 1;
-    D_8009BCA7 = 1;
-    D_8009C618 = 2;
-    D_800A539C = 5;
-    D_800A539D = 0;
-    D_800A539E = 0;
-    func_8011703C(obj, 0, 0);
-}
-
-/* Restore facing before resetting player and object states. */
-static inline void x02EndInteraction(Obj *obj) {
-    D_8009BCAA = 0;
-    D_8009BCA7 = 0;
-    D_800A544A = 0;
-    {
-        s16 facing = *(s16 *)obj->padBC;
-        D_1F8001C6 = 0;
-        *(volatile u16 *)&obj->unk2E = facing;
-    }
-    D_800A539C = 1;
-    D_800A539D = 0;
-    D_800A539E = 0;
-    obj->unk68 = 0;
-    obj->unk5 = 0;
-    obj->unk6 = 0;
-}
-
 /* Choose the interaction by progress and trigger event 0xA0 when enabled. */
 void func_801170C0(Obj *obj) {
     SPos pos;
@@ -523,7 +742,19 @@ void func_801170C0(Obj *obj) {
     switch (obj->unk6) {
     case 0:
         if (obj->unk68) {
-            x02BeginInteraction(obj, &pos);
+            pos = *(SPos *)&obj->x;
+            D_8009BCAA = 1;
+            D_8009BCA7 = 1;
+            D_8009C618 = 2;
+            D_800A539C = 5;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            /* Keep the animation check after the player state stores. */
+            if (0 != *(volatile u16 *)&obj->unkD2) {
+                obj->unk24 = D_8011BAA0[obj->unk3].anims[0];
+                func_80022A24(obj, 0);
+                obj->unkD2 = 0;
+            }
             {
                 u8 facing = obj->unk68;
                 *(s16 *)obj->padBC = obj->unk2E;
@@ -542,7 +773,12 @@ void func_801170C0(Obj *obj) {
         func_80022A50(obj);
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
-            func_8011703C(obj, 0, 0);
+            /* Keep the animation check after the player state stores. */
+            if (0 != *(volatile u16 *)&obj->unkD2) {
+                obj->unk24 = D_8011BAA0[obj->unk3].anims[0];
+                func_80022A24(obj, 0);
+                obj->unkD2 = 0;
+            }
             D_800A544A = 0;
             /* Keep the timer write after clearing D_800A544A. */
             *(volatile s16 *)&obj->unk20 = 4;
@@ -560,7 +796,20 @@ void func_801170C0(Obj *obj) {
         }
         break;
     case 9:
-        x02EndInteraction(obj);
+        D_8009BCAA = 0;
+        D_8009BCA7 = 0;
+        D_800A544A = 0;
+        {
+            s16 facing = *(s16 *)obj->padBC;
+            D_1F8001C6 = 0;
+            *(volatile u16 *)&obj->unk2E = facing;
+        }
+        D_800A539C = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        obj->unk68 = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
         break;
     }
 }
@@ -572,7 +821,19 @@ void func_80117378(Obj *obj) {
     switch (obj->unk6) {
     case 0:
         if (obj->unk68) {
-            x02BeginInteraction(obj, &pos);
+            pos = *(SPos *)&obj->x;
+            D_8009BCAA = 1;
+            D_8009BCA7 = 1;
+            D_8009C618 = 2;
+            D_800A539C = 5;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            /* Keep the animation check after the player state stores. */
+            if (0 != *(volatile u16 *)&obj->unkD2) {
+                obj->unk24 = D_8011BAA0[obj->unk3].anims[0];
+                func_80022A24(obj, 0);
+                obj->unkD2 = 0;
+            }
             {
                 u8 facing = obj->unk68;
                 *(s16 *)obj->padBC = obj->unk2E;
@@ -597,7 +858,12 @@ void func_80117378(Obj *obj) {
         func_80022A50(obj);
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
-            func_8011703C(obj, 0, 0);
+            /* Keep the animation check after the player state stores. */
+            if (0 != *(volatile u16 *)&obj->unkD2) {
+                obj->unk24 = D_8011BAA0[obj->unk3].anims[0];
+                func_80022A24(obj, 0);
+                obj->unkD2 = 0;
+            }
             D_800A544A = 0;
             /* Keep the timer write after clearing D_800A544A. */
             *(volatile s16 *)&obj->unk20 = 4;
@@ -605,7 +871,20 @@ void func_80117378(Obj *obj) {
         }
         break;
     case 9:
-        x02EndInteraction(obj);
+        D_8009BCAA = 0;
+        D_8009BCA7 = 0;
+        D_800A544A = 0;
+        {
+            s16 facing = *(s16 *)obj->padBC;
+            D_1F8001C6 = 0;
+            *(volatile u16 *)&obj->unk2E = facing;
+        }
+        D_800A539C = 1;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        obj->unk68 = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
         break;
     }
 }

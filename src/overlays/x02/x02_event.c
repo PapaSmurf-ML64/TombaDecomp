@@ -82,7 +82,8 @@ void func_801187FC(Obj *obj) {
 extern u8 D_8009C34C;
 extern void func_80041754(s16, s16, s32);
 
-static inline void spawn_progress_object(void) {
+/* Spawn object 0x5F when the progress and event flags allow it. */
+void func_80118A60(void) {
     SPos pos;
 
     if ((u32)D_8009BCA0.unk34 >= D_8009BCF4 && D_8009C133 && !D_8009C34C) {
@@ -91,11 +92,6 @@ static inline void spawn_progress_object(void) {
         pos.z = 0;
         func_80041754(0x5F, 0, (s32)&pos);
     }
-}
-
-/* Spawn object 0x5F when the progress and event flags allow it. */
-void func_80118A60(void) {
-    spawn_progress_object();
 }
 
 
@@ -157,7 +153,16 @@ void func_80118C58(Obj *obj) {
 void func_80118C64(Obj *obj) {
     switch (obj->unk4) {
     case 0:
-        spawn_progress_object();
+        {
+            SPos pos;
+
+            if ((u32)D_8009BCA0.unk34 >= D_8009BCF4 && D_8009C133 && !D_8009C34C) {
+                pos.x = 0xB0;
+                pos.y = -0x38;
+                pos.z = 0;
+                func_80041754(0x5F, 0, (s32)&pos);
+            }
+        }
         obj->unk4++;
         break;
     case 1:
@@ -179,24 +184,6 @@ typedef struct {
 extern SpawnRecord D_8011BCAC[], D_8011BDC4[];
 extern X02SpriteRecord D_8011BC64[];
 
-/* Apply position, facing and animation parameters from a spawn record. */
-static inline void x02SpawnParameters(Obj *obj, SpawnRecord *entry) {
-    obj->unkA = 0;
-    obj->unk2E = entry->facing;
-    obj->unk3 = entry->subtype;
-    obj->unkC = entry->unk1A;
-    obj->x.h.i = entry->x;
-    obj->y.h.i = entry->y;
-    obj->z.h.i = entry->z;
-    obj->unkB4 = entry->variant;
-    obj->unkB8 = entry->unk10;
-    obj->unkBA = entry->unk0E;
-    obj->unk74 = entry->unk06;
-    obj->unk76 = entry->unk08;
-    obj->unk78 = entry->unk0A;
-    obj->unk7A = entry->unk0C;
-}
-
 /* Spawn three object groups and adjust their heights according to progress. */
 void func_80118D6C(Obj *parent) {
     SpawnRecord *entry;
@@ -213,7 +200,20 @@ void func_80118D6C(Obj *parent) {
                 obj->unk0 = 2;
             }
             obj->unk2 = 0x32;
-            x02SpawnParameters(obj, entry);
+            obj->unkA = 0;
+            obj->unk2E = entry->facing;
+            obj->unk3 = entry->subtype;
+            obj->unkC = entry->unk1A;
+            obj->x.h.i = entry->x;
+            obj->y.h.i = entry->y;
+            obj->z.h.i = entry->z;
+            obj->unkB4 = entry->variant;
+            obj->unkB8 = entry->unk10;
+            obj->unkBA = entry->unk0E;
+            obj->unk74 = entry->unk06;
+            obj->unk76 = entry->unk08;
+            obj->unk78 = entry->unk0A;
+            obj->unk7A = entry->unk0C;
             obj->unk68 = 0;
             D_8009E640[i] = obj;
             obj->unk90 = parent;
@@ -241,7 +241,20 @@ void func_80118D6C(Obj *parent) {
             if (obj) {
                 obj->unk0 = 2;
                 obj->unk2 = 0x52;
-                x02SpawnParameters(obj, entry);
+                obj->unkA = 0;
+                obj->unk2E = entry->facing;
+                obj->unk3 = entry->subtype;
+                obj->unkC = entry->unk1A;
+                obj->x.h.i = entry->x;
+                obj->y.h.i = entry->y;
+                obj->z.h.i = entry->z;
+                obj->unkB4 = entry->variant;
+                obj->unkB8 = entry->unk10;
+                obj->unkBA = entry->unk0E;
+                obj->unk74 = entry->unk06;
+                obj->unk76 = entry->unk08;
+                obj->unk78 = entry->unk0A;
+                obj->unk7A = entry->unk0C;
                 D_8009E640[i + 40] = obj;
                 obj->unk90 = parent;
                 switch (i) {

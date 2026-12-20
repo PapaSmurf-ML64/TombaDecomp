@@ -9,37 +9,25 @@ typedef struct {
 
 extern X02SpawnOffsets D_80115344;
 
-/* The standalone routine takes full words. The inline calls use halfwords
- * so the compiler can load the coordinates without sign extension. */
-#define X02_SPAWN_OFFSET(group, xCoord, yCoord, zCoord) { \
-    X02SpawnOffsets table = D_80115344; \
-    Obj *obj = func_800183E4(); \
-    if (obj != NULL) { \
-        s16 *offset; \
-        Fix32 *xPos; \
-        obj->unk0 = 1; \
-        obj->unk2 = 0x31; \
-        obj->unk3 = 1; \
-        xPos = obj->unk40; \
-        obj->x.h.i = xCoord; \
-        obj->y.h.i = yCoord; \
-        obj->z.h.i = zCoord; \
-        offset = table.offset[(group) & 1][D_1F8001F8 & 7]; \
-        xPos->h.i += offset[0]; \
-        obj->y.h.i += offset[1]; \
-    } \
-}
-
 /* Spawn a subtype-one object and offset its position using the frame counter. */
 void func_80119268(s32 group, s32 x, s32 y, s32 z) {
-    X02_SPAWN_OFFSET(group, x, y, z);
+    X02SpawnOffsets table = D_80115344;
+    Obj *obj = func_800183E4();
+    if (obj != NULL) {
+        s16 *offset;
+        Fix32 *xPos;
+        obj->unk0 = 1;
+        obj->unk2 = 0x31;
+        obj->unk3 = 1;
+        xPos = obj->unk40;
+        obj->x.h.i = x;
+        obj->y.h.i = y;
+        obj->z.h.i = z;
+        offset = table.offset[group & 1][D_1F8001F8 & 7];
+        xPos->h.i += offset[0];
+        obj->y.h.i += offset[1];
+    }
 }
-
-static inline void x02SpawnEffect(s32 group, s16 x, s16 y, s16 z) {
-    X02_SPAWN_OFFSET(group, x, y, z);
-}
-
-#undef X02_SPAWN_OFFSET
 
 /* Select the substate from progress flags and reset its step. */
 void func_801193D0(Obj *obj) {
@@ -59,22 +47,6 @@ void func_8011703C(Obj *obj, s16 animation, s16 frame);
 void func_8004FB54(s32);
 extern u8 D_800A5401, D_8009BCA4, D_8009C352, D_8009C17D, D_8009C123, D_8009C41A;
 
-/* Expanding the three spawns together keeps the offset table on the stack
- * without reserving a register across all three calls. */
-#define X02_SPAWN_ORBIT(obj) { \
-    s16 x, y; \
-    (obj)->x.w = ((obj)->x.w + 4) & 255; \
-    x = func_8002296C(255 - (obj)->x.w, 64) + 160; \
-    y = -(func_8002293C(255 - (obj)->x.w, 64) + 96); \
-    x02SpawnEffect(0, x, y, 300); \
-    x = func_8002296C((obj)->x.w, 32) + 160; \
-    y = -(func_8002293C((obj)->x.w, 64) + 96); \
-    x02SpawnEffect(0, x, y, 300); \
-    x = func_8002296C((obj)->x.w, 64) + 160; \
-    y = -(func_8002293C((obj)->x.w, 32) + 96); \
-    x02SpawnEffect(0, x, y, 300); \
-}
-
 /* Run the progress sequence with orbiting sprites and timed dialogue. */
 void func_8011943C(Obj *obj) {
     SPos pos;
@@ -83,9 +55,33 @@ void func_8011943C(Obj *obj) {
     Obj *falling = D_8009E640[8];
     Obj *sprite = D_8009E640[20];
 
+    /* In steps 0–2, load both position pointers in v1 and a0 before saving Y
+     * in s2. Each orbit spawn in steps 4–7 saves depth in s3 across allocation. */
     switch (obj->unk6) {
     case 0:
-        x02SpawnEffect(0, D_800A53D8[1], D_800A53AE, D_800A53DC[1]);
+        {
+            register s16 *px asm("v1") = D_800A53D8;
+            register s16 *pz asm("a0") = D_800A53DC;
+            register s16 y asm("s2") = D_800A53AE;
+            s16 x = px[1];
+            s16 z = pz[1];
+            X02SpawnOffsets table = D_80115344;
+            Obj *child = func_800183E4();
+            if (child != NULL) {
+                s16 *offset;
+                Fix32 *xPos;
+                child->unk0 = 1;
+                child->unk2 = 0x31;
+                child->unk3 = 1;
+                xPos = child->unk40;
+                child->x.h.i = x;
+                child->y.h.i = y;
+                child->z.h.i = z;
+                offset = table.offset[0][D_1F8001F8 & 7];
+                xPos->h.i += offset[0];
+                child->y.h.i += offset[1];
+            }
+        }
         if (D_8009BCA2) {
             D_8009BCAA = 1;
             D_8009BCA7 = 1;
@@ -94,13 +90,57 @@ void func_8011943C(Obj *obj) {
         }
         break;
     case 1:
-        x02SpawnEffect(0, D_800A53D8[1], D_800A53AE, D_800A53DC[1]);
+        {
+            register s16 *px asm("v1") = D_800A53D8;
+            register s16 *pz asm("a0") = D_800A53DC;
+            register s16 y asm("s2") = D_800A53AE;
+            s16 x = px[1];
+            s16 z = pz[1];
+            X02SpawnOffsets table = D_80115344;
+            Obj *child = func_800183E4();
+            if (child != NULL) {
+                s16 *offset;
+                Fix32 *xPos;
+                child->unk0 = 1;
+                child->unk2 = 0x31;
+                child->unk3 = 1;
+                xPos = child->unk40;
+                child->x.h.i = x;
+                child->y.h.i = y;
+                child->z.h.i = z;
+                offset = table.offset[0][D_1F8001F8 & 7];
+                xPos->h.i += offset[0];
+                child->y.h.i += offset[1];
+            }
+        }
         if (D_800A5401) {
             obj->unk6++;
         }
         break;
     case 2:
-        x02SpawnEffect(0, falling->unk40->h.i, falling->y.h.i, falling->unk44->h.i);
+        {
+            register Fix32 *px asm("v1") = falling->unk40;
+            register Fix32 *pz asm("a0") = falling->unk44;
+            register s16 y asm("s2") = falling->y.h.i;
+            s16 x = px->h.i;
+            s16 z = pz->h.i;
+            X02SpawnOffsets table = D_80115344;
+            Obj *child = func_800183E4();
+            if (child != NULL) {
+                s16 *offset;
+                Fix32 *xPos;
+                child->unk0 = 1;
+                child->unk2 = 0x31;
+                child->unk3 = 1;
+                xPos = child->unk40;
+                child->x.h.i = x;
+                child->y.h.i = y;
+                child->z.h.i = z;
+                offset = table.offset[0][D_1F8001F8 & 7];
+                xPos->h.i += offset[0];
+                child->y.h.i += offset[1];
+            }
+        }
         if (++falling->y.h.i > D_800A5398.y.h.i - 32) {
             falling->unk4 = 3;
             func_8001E31C(0x9F, 0);
@@ -116,13 +156,145 @@ void func_8011943C(Obj *obj) {
         }
         break;
     case 4:
-        X02_SPAWN_ORBIT(obj);
+        {
+            s16 x, y;
+            obj->x.w = (obj->x.w + 4) & 255;
+            x = func_8002296C(255 - obj->x.w, 64) + 160;
+            y = -(func_8002293C(255 - obj->x.w, 64) + 96);
+            {
+                register s16 z asm("s3") = 300;
+                X02SpawnOffsets table = D_80115344;
+                Obj *child = func_800183E4();
+                if (child != NULL) {
+                    s16 *offset;
+                    Fix32 *xPos;
+                    child->unk0 = 1;
+                    child->unk2 = 0x31;
+                    child->unk3 = 1;
+                    xPos = child->unk40;
+                    child->x.h.i = x;
+                    child->y.h.i = y;
+                    child->z.h.i = z;
+                    offset = table.offset[0][D_1F8001F8 & 7];
+                    xPos->h.i += offset[0];
+                    child->y.h.i += offset[1];
+                }
+            }
+            x = func_8002296C(obj->x.w, 32) + 160;
+            y = -(func_8002293C(obj->x.w, 64) + 96);
+            {
+                register s16 z asm("s3") = 300;
+                X02SpawnOffsets table = D_80115344;
+                Obj *child = func_800183E4();
+                if (child != NULL) {
+                    s16 *offset;
+                    Fix32 *xPos;
+                    child->unk0 = 1;
+                    child->unk2 = 0x31;
+                    child->unk3 = 1;
+                    xPos = child->unk40;
+                    child->x.h.i = x;
+                    child->y.h.i = y;
+                    child->z.h.i = z;
+                    offset = table.offset[0][D_1F8001F8 & 7];
+                    xPos->h.i += offset[0];
+                    child->y.h.i += offset[1];
+                }
+            }
+            x = func_8002296C(obj->x.w, 64) + 160;
+            y = -(func_8002293C(obj->x.w, 32) + 96);
+            {
+                register s16 z asm("s3") = 300;
+                X02SpawnOffsets table = D_80115344;
+                Obj *child = func_800183E4();
+                if (child != NULL) {
+                    s16 *offset;
+                    Fix32 *xPos;
+                    child->unk0 = 1;
+                    child->unk2 = 0x31;
+                    child->unk3 = 1;
+                    xPos = child->unk40;
+                    child->x.h.i = x;
+                    child->y.h.i = y;
+                    child->z.h.i = z;
+                    offset = table.offset[0][D_1F8001F8 & 7];
+                    xPos->h.i += offset[0];
+                    child->y.h.i += offset[1];
+                }
+            }
+        }
         if (--obj->unk8 <= 0) {
             obj->unk6++;
         }
         break;
     case 5:
-        X02_SPAWN_ORBIT(obj);
+        {
+            s16 x, y;
+            obj->x.w = (obj->x.w + 4) & 255;
+            x = func_8002296C(255 - obj->x.w, 64) + 160;
+            y = -(func_8002293C(255 - obj->x.w, 64) + 96);
+            {
+                register s16 z asm("s3") = 300;
+                X02SpawnOffsets table = D_80115344;
+                Obj *child = func_800183E4();
+                if (child != NULL) {
+                    s16 *offset;
+                    Fix32 *xPos;
+                    child->unk0 = 1;
+                    child->unk2 = 0x31;
+                    child->unk3 = 1;
+                    xPos = child->unk40;
+                    child->x.h.i = x;
+                    child->y.h.i = y;
+                    child->z.h.i = z;
+                    offset = table.offset[0][D_1F8001F8 & 7];
+                    xPos->h.i += offset[0];
+                    child->y.h.i += offset[1];
+                }
+            }
+            x = func_8002296C(obj->x.w, 32) + 160;
+            y = -(func_8002293C(obj->x.w, 64) + 96);
+            {
+                register s16 z asm("s3") = 300;
+                X02SpawnOffsets table = D_80115344;
+                Obj *child = func_800183E4();
+                if (child != NULL) {
+                    s16 *offset;
+                    Fix32 *xPos;
+                    child->unk0 = 1;
+                    child->unk2 = 0x31;
+                    child->unk3 = 1;
+                    xPos = child->unk40;
+                    child->x.h.i = x;
+                    child->y.h.i = y;
+                    child->z.h.i = z;
+                    offset = table.offset[0][D_1F8001F8 & 7];
+                    xPos->h.i += offset[0];
+                    child->y.h.i += offset[1];
+                }
+            }
+            x = func_8002296C(obj->x.w, 64) + 160;
+            y = -(func_8002293C(obj->x.w, 32) + 96);
+            {
+                register s16 z asm("s3") = 300;
+                X02SpawnOffsets table = D_80115344;
+                Obj *child = func_800183E4();
+                if (child != NULL) {
+                    s16 *offset;
+                    Fix32 *xPos;
+                    child->unk0 = 1;
+                    child->unk2 = 0x31;
+                    child->unk3 = 1;
+                    xPos = child->unk40;
+                    child->x.h.i = x;
+                    child->y.h.i = y;
+                    child->z.h.i = z;
+                    offset = table.offset[0][D_1F8001F8 & 7];
+                    xPos->h.i += offset[0];
+                    child->y.h.i += offset[1];
+                }
+            }
+        }
         if (D_8009BCA0.unk3D == 0) {
             D_8009BCA4 = 1;
             func_80115C78(sprite, 0, 0);
@@ -131,7 +303,73 @@ void func_8011943C(Obj *obj) {
         }
         break;
     case 6:
-        X02_SPAWN_ORBIT(obj);
+        {
+            s16 x, y;
+            obj->x.w = (obj->x.w + 4) & 255;
+            x = func_8002296C(255 - obj->x.w, 64) + 160;
+            y = -(func_8002293C(255 - obj->x.w, 64) + 96);
+            {
+                register s16 z asm("s3") = 300;
+                X02SpawnOffsets table = D_80115344;
+                Obj *child = func_800183E4();
+                if (child != NULL) {
+                    s16 *offset;
+                    Fix32 *xPos;
+                    child->unk0 = 1;
+                    child->unk2 = 0x31;
+                    child->unk3 = 1;
+                    xPos = child->unk40;
+                    child->x.h.i = x;
+                    child->y.h.i = y;
+                    child->z.h.i = z;
+                    offset = table.offset[0][D_1F8001F8 & 7];
+                    xPos->h.i += offset[0];
+                    child->y.h.i += offset[1];
+                }
+            }
+            x = func_8002296C(obj->x.w, 32) + 160;
+            y = -(func_8002293C(obj->x.w, 64) + 96);
+            {
+                register s16 z asm("s3") = 300;
+                X02SpawnOffsets table = D_80115344;
+                Obj *child = func_800183E4();
+                if (child != NULL) {
+                    s16 *offset;
+                    Fix32 *xPos;
+                    child->unk0 = 1;
+                    child->unk2 = 0x31;
+                    child->unk3 = 1;
+                    xPos = child->unk40;
+                    child->x.h.i = x;
+                    child->y.h.i = y;
+                    child->z.h.i = z;
+                    offset = table.offset[0][D_1F8001F8 & 7];
+                    xPos->h.i += offset[0];
+                    child->y.h.i += offset[1];
+                }
+            }
+            x = func_8002296C(obj->x.w, 64) + 160;
+            y = -(func_8002293C(obj->x.w, 32) + 96);
+            {
+                register s16 z asm("s3") = 300;
+                X02SpawnOffsets table = D_80115344;
+                Obj *child = func_800183E4();
+                if (child != NULL) {
+                    s16 *offset;
+                    Fix32 *xPos;
+                    child->unk0 = 1;
+                    child->unk2 = 0x31;
+                    child->unk3 = 1;
+                    xPos = child->unk40;
+                    child->x.h.i = x;
+                    child->y.h.i = y;
+                    child->z.h.i = z;
+                    offset = table.offset[0][D_1F8001F8 & 7];
+                    xPos->h.i += offset[0];
+                    child->y.h.i += offset[1];
+                }
+            }
+        }
         obj->unk8 = (obj->unk8 + 8) & 255;
         func_8004FB54((s16)(func_8002296C(obj->unk8, 64) + 64));
         if (--*(s16 *)&obj->unkA <= 0) {
@@ -140,7 +378,73 @@ void func_8011943C(Obj *obj) {
         }
         break;
     case 7:
-        X02_SPAWN_ORBIT(obj);
+        {
+            s16 x, y;
+            obj->x.w = (obj->x.w + 4) & 255;
+            x = func_8002296C(255 - obj->x.w, 64) + 160;
+            y = -(func_8002293C(255 - obj->x.w, 64) + 96);
+            {
+                register s16 z asm("s3") = 300;
+                X02SpawnOffsets table = D_80115344;
+                Obj *child = func_800183E4();
+                if (child != NULL) {
+                    s16 *offset;
+                    Fix32 *xPos;
+                    child->unk0 = 1;
+                    child->unk2 = 0x31;
+                    child->unk3 = 1;
+                    xPos = child->unk40;
+                    child->x.h.i = x;
+                    child->y.h.i = y;
+                    child->z.h.i = z;
+                    offset = table.offset[0][D_1F8001F8 & 7];
+                    xPos->h.i += offset[0];
+                    child->y.h.i += offset[1];
+                }
+            }
+            x = func_8002296C(obj->x.w, 32) + 160;
+            y = -(func_8002293C(obj->x.w, 64) + 96);
+            {
+                register s16 z asm("s3") = 300;
+                X02SpawnOffsets table = D_80115344;
+                Obj *child = func_800183E4();
+                if (child != NULL) {
+                    s16 *offset;
+                    Fix32 *xPos;
+                    child->unk0 = 1;
+                    child->unk2 = 0x31;
+                    child->unk3 = 1;
+                    xPos = child->unk40;
+                    child->x.h.i = x;
+                    child->y.h.i = y;
+                    child->z.h.i = z;
+                    offset = table.offset[0][D_1F8001F8 & 7];
+                    xPos->h.i += offset[0];
+                    child->y.h.i += offset[1];
+                }
+            }
+            x = func_8002296C(obj->x.w, 64) + 160;
+            y = -(func_8002293C(obj->x.w, 32) + 96);
+            {
+                register s16 z asm("s3") = 300;
+                X02SpawnOffsets table = D_80115344;
+                Obj *child = func_800183E4();
+                if (child != NULL) {
+                    s16 *offset;
+                    Fix32 *xPos;
+                    child->unk0 = 1;
+                    child->unk2 = 0x31;
+                    child->unk3 = 1;
+                    xPos = child->unk40;
+                    child->x.h.i = x;
+                    child->y.h.i = y;
+                    child->z.h.i = z;
+                    offset = table.offset[0][D_1F8001F8 & 7];
+                    xPos->h.i += offset[0];
+                    child->y.h.i += offset[1];
+                }
+            }
+        }
         obj->unk8 -= 16;
         func_8004FB54(obj->unk8);
         if (obj->unk8 <= 0) {
@@ -340,8 +644,6 @@ void func_8011943C(Obj *obj) {
         break;
     }
 }
-
-#undef X02_SPAWN_ORBIT
 
 /* Sequence four messages, two actor jumps and the player's exit movement. */
 void func_8011B0D0(Obj *obj) {
