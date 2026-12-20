@@ -161,7 +161,9 @@ upper bound in v1 preserves the order of the clamp and index copy.
   v0 and the displacement to a0, multiplication by two merges the registers.
 - `func_8011D41C` saves the X pointer before resetting rotation and reloads it
   after the step 3 X update. Volatile Y and vertical speed updates leave
-  four differences in the X pointer reload and Y store.
+  four differences in the X pointer reload and Y store. Separating the
+  vertical position and speed into local variables or changing the pointer
+  access to a scalar load still schedules the X reload too late.
 
 - `func_80120278` uses the same full-width probe result binding as
   `func_8011FFAC`. Comparing the other object’s contact state with the saved
