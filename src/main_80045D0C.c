@@ -694,8 +694,135 @@ void func_8004AFAC(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004B450);
 
-/* NONMATCHING notes: Prior best 10/189. Separate vertex stores and volatile clip reads match through clipping, but GCC hoists the packet length into the palette branch delay slot, shifting the tail (43/189). */
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004BAF0);
+typedef struct {
+    u32 tag;
+    u8 r, g, b, code;
+    s16 x0, y0;
+    u32 uv0;
+    s16 x1, y1;
+    u32 uv1;
+    s16 x2, y2;
+    u16 uv2, pad;
+    s16 x3, y3;
+    u16 uv3, pad2;
+} ScreenQuad;
+
+typedef struct {
+    u32 uv0, uv1;
+    u16 uv2;
+    u8 width, height;
+    u16 uv3;
+    u8 x, y;
+} ScreenPart;
+
+/* Draw visible animation parts as screen-space quads, mirroring by facing. */
+void func_8004BAF0(Obj *obj) {
+    s16 *frame = (s16 *)obj->unk3C + *(u16 *)obj->unk24 * 2;
+    /* Reload the frame base before adding the part offset. */
+    ScreenPart *part = (ScreenPart *)(*(volatile s32 *)&obj->unk3C + frame[1]);
+    s32 count = frame[0];
+    ScreenQuad *q;
+    s32 visible, failed;
+
+    do {
+        q = (ScreenQuad *)D_1F800164;
+        /* Both orientations reload the first vertex around the width read.
+           Reusing v0 for X keeps the second read after the X2 store. */
+        if (obj->unk2E & 1) {
+            q->x0 = obj->x.h.i + (s8)part->x;
+            q->y0 = obj->y.h.i + (s8)part->y;
+            {
+                register u32 x asm("v0") = *(volatile u16 *)&q->x0;
+                u32 width = part->width;
+                u32 y = *(volatile u16 *)&q->y0;
+
+                q->x2 = x;
+                x = (u16)q->x0;
+                q->y1 = y;
+                q->x1 = x + width;
+            }
+        } else {
+            q->x0 = obj->x.h.i - (s8)part->x;
+            q->y0 = obj->y.h.i + (s8)part->y;
+            {
+                register u32 x asm("v0") = *(volatile u16 *)&q->x0;
+                u32 width = part->width;
+                u32 y = *(volatile u16 *)&q->y0;
+
+                q->x2 = x;
+                x = (u16)q->x0;
+                q->y1 = y;
+                q->x1 = x - width;
+            }
+        }
+        /* Finish the bottom edge in order before reloading the clip coordinates. */
+        do {
+            u32 height = part->height;
+            q->y2 = q->y0 + height;
+        } while (0);
+        do {
+            q->x3 = q->x1;
+            q->y3 = q->y2;
+        } while (0);
+        if (*(volatile u16 *)&q->y0 < 224 || *(volatile u16 *)&q->y1 < 224 ||
+            *(volatile u16 *)&q->y2 < 224 || *(volatile u16 *)&q->y3 < 224) {
+            if (*(volatile u16 *)&q->x0 < 320 || *(volatile u16 *)&q->x1 < 320 ||
+                *(volatile u16 *)&q->x2 < 320 || *(volatile u16 *)&q->x3 < 320) {
+                visible = 1;
+            } else {
+                visible = 0;
+            }
+        } else {
+            visible = 0;
+        }
+        if (visible) {
+            q->code = 0x2D;
+            SetSemiTrans(q, obj->unkD >> 7);
+            q->uv0 = part->uv0;
+            q->uv1 = part->uv1;
+            q->uv2 = part->uv2;
+            q->uv3 = part->uv3;
+            ((u16 *)&q->uv1)[1] += obj->unk1E;
+            if (obj->unkD & 1) {
+                ((u16 *)&q->uv0)[1] = obj->unk8;
+            }
+            {
+                s32 z;
+                u32 flag;
+                s32 offset;
+                /* Keep the table base in v0 so the offset is added first. */
+                register u32 start asm("v0");
+                u32 *entry;
+                u32 previous;
+
+                /* Read depth before loading the packet length. Otherwise GCC
+                   moves the length into the palette branch delay slot. */
+                do {
+                    z = obj->z.h.i;
+                } while (0);
+                flag = 0x09000000;
+                offset = (obj->unkF + z) * 4;
+                start = (u32)(D_1F8001E0 + 16);
+                if (offset < 0) {
+                    offset = 0;
+                }
+                entry = (u32 *)(offset + start);
+                if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                    failed = 1;
+                } else {
+                    previous = *entry;
+                    *entry = (u32)q;
+                    q->tag = previous | flag;
+                    failed = 0;
+                }
+            }
+            if (!failed) {
+                D_1F800164 += sizeof(*q);
+            }
+        }
+        part++;
+    } while (--count);
+}
 
 /* Draw the object's text list with per-entry palettes, then pass on its rectangle. */
 void func_8004BDE4(void *p) {
