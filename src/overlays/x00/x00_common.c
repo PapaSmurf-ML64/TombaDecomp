@@ -2055,7 +2055,143 @@ void func_800F79C0(Obj *o) {
     o->unk6++;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F7A48);
+/* Update the vertical launch, handle contact and reset after the landing animation. */
+void func_800F7A48(Obj *o) {
+    u8 *h, *flag;
+
+    switch (o->unk6) {
+    case 0:
+        o->pad9F[1] = 0;
+        o->unk0 = 4;
+        o->unk9E = 0;
+        o->unk8C = 0;
+        o->unkB6 = 0;
+        h = D_8009B698;
+        *(u16 *)(h + 0x2C) = 31;
+        if (*(u16 *)(h + 0x2E) != 31) {
+            *(u16 *)(h + 0x2C) = 31;
+            func_800EEF64(o);
+            func_80022A24(o, 0);
+            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+        }
+        *(u16 *)(D_8009B698 + 2) = 0;
+        o->unk7E = -0x340;
+        o->unkB2 = 0;
+        o->unk7C = 0;
+        if (o->unk5 == 0x49)
+            o->unk7E = -0x580;
+        o->unkF6 = o->unk44->h.i;
+        o->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(o);
+        o->y.w += o->unk7E * 256;
+        if (o->unk5 == 0x49)
+            o->unk7E += 64;
+        else
+            o->unk7E += 32;
+        if (o->unk5 != 0x49 && func_80042F20(o)) {
+            o->unk0 = 3;
+            o->unkAC = 1;
+            o->unk9C = 2;
+            o->unk7E = 0;
+            o->unk82 = 0;
+            o->unk6 = 2;
+            if (o->unk5 == 0x49) {
+                o->unkA2 = 0;
+                o->unkF = -8;
+                if (o->unkE0)
+                    o->unk0 = 3;
+                else
+                    o->unk0 = 1;
+                o->unk5 = 2;
+                o->unk6 = 3;
+            }
+        }
+        if (o->unk7E > 0) {
+            o->unk0 = 3;
+            o->unkAC = 1;
+            o->unk9C = 2;
+            o->unk6 = 2;
+        }
+        break;
+    case 2:
+        func_80022A50(o);
+        o->y.w += o->unk7E * 256;
+        o->unk7E += 32;
+        if (o->unkAC == 2) {
+            if (!o->unkE0)
+                o->unk0 = 1;
+            else
+                o->unk0 = 3;
+            flag = &D_8009BCAA;
+            if (*flag)
+                *flag = 0;
+            if (D_8009BCA7)
+                D_8009BCA7 = 0;
+            D_8009C650 = *(Obj **)o->padE4;
+            o->unkF = -8;
+            D_8009B698[8] = 0;
+            *(u16 *)(D_8009B698 + 32) = 0;
+            o->unkA5 = 0;
+            *(u16 *)(D_8009B698 + 2) = 0;
+            o->unk9E = 0;
+            o->unkA2 = 0;
+            o->unk7C = 0;
+            o->unk7E = 0;
+            o->unkAA = 0;
+            o->unk5 = 14;
+            o->unk6 = 0;
+            break;
+        }
+        if (o->unk69 == 1 || func_800431CC(o, 0, 0)) {
+            if (o->unk5 != 0x49)
+                o->unkA2 = 1;
+            o->unkAC = 0;
+            func_800200EC(28, 127);
+            o->unkF = -8;
+            o->unk24 = D_80010E00;
+            func_80022A24(o, 4);
+            o->unk8C = D_80114638[o->unkB0];
+            o->unk6++;
+        } else if (o->unk5 == 0x49 && o->unk7E > 512) {
+            o->unkAA = 0;
+            o->unkA2 = 0;
+            o->unkF = -8;
+            if (o->unkE0)
+                o->unk0 = 3;
+            else
+                o->unk0 = 1;
+            o->unk5 = 2;
+            o->unk6 = 3;
+        }
+        break;
+    case 3:
+        if (func_80022A50(o)) {
+            flag = &D_8009BCAA;
+            if (*flag)
+                *flag = 0;
+            if (D_8009BCA7)
+                D_8009BCA7 = 0;
+            o->unkF = -8;
+            if (o->unkE0)
+                o->unk0 = 3;
+            else
+                o->unk0 = 1;
+            o->unkAC = 0;
+            *(u16 *)(D_8009B698 + 2) = 0;
+            o->unk9E = 0;
+            o->unkAA = 0;
+            o->unkA2 = 0;
+            o->unk7C = 0;
+            o->unk7E = 0;
+            o->unk8C = D_80114638[o->unkB0];
+            o->unk5 = 0;
+            o->unk6 = 0;
+        }
+        break;
+    }
+}
 
 /* Position the actor around the held object and advance the rotation angle. */
 void func_800F7EDC(Obj *obj, s32 unused, s32 rotation) {
