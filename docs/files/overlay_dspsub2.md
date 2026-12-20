@@ -200,6 +200,10 @@ ordering table mask into `s6`. Binding the digit count to `s4` moves
 the first loop's mask to `s3` and changes both label offsets. An explicit
 mask in either loop also changes the order of the loop increments.
 Binding the units digit to `v0` adds a word to the conversion.
+Sharing brightness variables across the two loops increases the stack
+frame. Reusing the label X offset for the visible digit count keeps the
+15 differences. Computing the units digit by subtracting ten times the
+quotient reorders the earlier divisions.
 
 In `func_800EB87C`, write the first four digits with `*digit++` and the
 last with `*digit`. This keeps the divisions in order. Binding the visible
