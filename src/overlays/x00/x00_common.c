@@ -3001,7 +3001,292 @@ void func_800F6298(Obj *o, s32 a) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F63BC);
+extern u8 D_80011268[];
+
+/* Swing around a moving target and release when contact is detected. */
+void func_800F63BC(Obj *o) {
+    s32 padding[2]; /* Preserve the local frame. */
+    u8 *h, *start, *state, *swing;
+    /* Reuse the index register for the pair of swing parameters. */
+    register u8 *pair asm("v0");
+    Obj *held;
+    s32 rotation;
+    s32 a;
+    s16 hit;
+
+    switch (o->unk6) {
+    case 0:
+        if (o->unkAC >= 2) {
+            D_8009C650 = D_800A547C;
+            D_8009C650->unk4 = 2;
+            D_8009C650->unk5 = 2;
+            D_8009C650->unk6 = 0;
+        }
+        o->unkAC = 0;
+        D_8009BC9C = 0;
+        o->unkC7 = 1;
+        o->unk9D = 0;
+        o->unkC6 = 0;
+        o->unkE3 = 0;
+        D_8009B698[0] = 0;
+        D_8009E454->unk69 = 1;
+        start = D_8009B698;
+        *(s16 *)&o->unkB6 = -0x420;
+        *(u16 *)(start + 2) = 16;
+        *(u16 *)(start + 14) = 0;
+        o->unkB2 = 2;
+        start[8] = 0;
+        D_8009B698[9] = 0;
+        state = D_8009B698;
+        held = D_8009E454;
+        *(u16 *)(state + 12) = 0;
+        *(u16 *)(state + 40) = 65535;
+        *(u16 *)(state + 42) = 65535;
+        o->unk80 = 0;
+        o->unk82 = 0;
+        o->unkB0 = 0;
+        o->unk84 = 0;
+        o->unk88 = 0;
+        o->unk8C = 0;
+        o->unk30 = held->unk40->h.i;
+        o->unk34 = held->y.h.i;
+        o->unkAC = 0;
+        if (o->unk2E & 1) {
+            o->unk8C = 256;
+            o->unkB8 -= 6;
+        } else {
+            o->unk8C = 0;
+            o->unkB8 += 6;
+        }
+        o->unkBA -= 16;
+        func_800200EC(4, 127);
+        o->unk6++;
+        /* fall through */
+    case 1:
+        swing = D_8009B698;
+        o->unkB6 += *(u16 *)(swing + 14);
+        if (o->unkB6 < 0x800)
+            swing[8] = 1;
+        if ((u32)(o->unkB6 - 0x800) < 0x800)
+            D_8009B698[8] = 0;
+        if ((u16)(o->unkB6 + 0x7FF) < 0x800)
+            D_8009B698[8] = 0;
+        if ((u16)(o->unkB6 + 0xFFF) < 0x800)
+            D_8009B698[8] = 1;
+        if ((s16)o->unkB6 == 0) {
+            swing = D_8009B698;
+            if (*(s16 *)(swing + 14) > 0) {
+                o->unkB2--;
+                pair = &D_80114578[o->unkB2 * 2];
+                *(u16 *)(swing + 14) = pair[0];
+                *(u16 *)(swing + 2) = pair[1];
+            }
+        }
+        rotation = (s16)o->unkB6 >> 4;
+        *(u16 *)(D_8009B698 + 46) = 65535;
+        o->unk24 = D_80011268;
+        func_80022A24(o, 0);
+        D_8009B698[1] = 24;
+        hit = func_800F6188(o);
+        func_800F6298(o, rotation);
+        {
+            u8 *status = D_8009B698;
+            s32 speed = *(s16 *)(status + 14);
+            s32 next;
+            if (status[8])
+                next = speed - *(s16 *)(status + 2);
+            else
+                next = speed + *(s16 *)(status + 2);
+            *(s16 *)(status + 14) = next;
+        }
+        if (o->unkB2 < 2)
+            o->unk6++;
+        if (o->unk69) {
+            s32 a = 0x10;
+            D_8009B698[9] = 0;
+            o->unkAC = 1;
+            o->unk9E = 0;
+            o->unkB2 = 0;
+            o->unk80 = 0;
+            o->unk82 = 0;
+            o->unk30 = 0;
+            o->unk34 = 0;
+            o->unk7C = 0;
+            o->unk7E = 0;
+            o->unk20 = 10;
+            o->unk84 = 0;
+            if (o->unk2E & 1) {
+                a = 0xF0;
+            }
+            o->unk88 = a;
+            o->unk8C = D_80114638[o->unkB0];
+            {
+                Fix32 *p = o->unk40;
+                s32 x = p->h.i;
+                p->h.i = (o->unk2E & 1) ? x + 14 : x - 14;
+            }
+            D_8009E454->unk69 = 0;
+            if (hit) {
+                o->unk5 = 2;
+                o->unk6 = 3;
+                o->unk7 = 0;
+            } else {
+                o->unk5 = 0;
+                o->unk6 = 0;
+                o->unk7 = 0;
+            }
+        }
+        break;
+    case 2:
+        swing = D_8009B698;
+        o->unkB6 += *(u16 *)(swing + 14);
+        if (o->unkB6 < 0x800)
+            swing[8] = 1;
+        if ((u32)(o->unkB6 - 0x800) < 0x800)
+            D_8009B698[8] = 0;
+        if ((u16)(o->unkB6 + 0x7FF) < 0x800)
+            D_8009B698[8] = 0;
+        if ((u16)(o->unkB6 + 0xFFF) < 0x800)
+            D_8009B698[8] = 1;
+        if ((s16)o->unkB6 == 0) {
+            swing = D_8009B698;
+            if (*(s16 *)(swing + 14) > 0) {
+                o->unkB2--;
+                pair = &D_80114578[o->unkB2 * 2];
+                *(u16 *)(swing + 14) = pair[0];
+                *(u16 *)(swing + 2) = pair[1];
+            } else {
+                swing[9] = 1;
+            }
+        }
+        h = D_8009B698;
+        *(u16 *)(h + 0x2C) = 6;
+        if (*(u16 *)(h + 0x2E) != 6) {
+            *(u16 *)(h + 0x2C) = 6;
+            func_800EEF64(o);
+            func_80022A24(o, 0);
+            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+        }
+        func_80022A50(o);
+        a = (s16)o->unkB6 >> 4;
+        hit = func_800F6188(o);
+        func_800F6298(o, a);
+        {
+            s32 ang;
+            s32 phase = (u8)a;
+
+            if (o->unk2E & 1) {
+                ang = (0x1BF - a) & 0xFF;
+                o->unk40->h.i = func_800229CC(ang, D_8009B698[1]) + (o->unkB8 + o->unk30);
+                o->y.h.i = func_8002299C(ang, D_8009B698[1]) + (o->unkBA + o->unk34);
+                o->unk84 = 0;
+                o->unk8C = 0x100 - phase;
+            } else {
+                ang = (a + 0xC0) & 0xFF;
+                o->unk40->h.i = func_800229CC(ang, D_8009B698[1]) + (o->unkB8 + o->unk30);
+                o->y.h.i = func_8002299C(ang, D_8009B698[1]) + (o->unkBA + o->unk34);
+                o->unk84 = 0;
+                o->unk8C = phase;
+            }
+        }
+        {
+            u8 *status = D_8009B698;
+            s32 speed = *(s16 *)(status + 14);
+            s32 next;
+            if (status[8])
+                next = speed - *(s16 *)(status + 2);
+            else
+                next = speed + *(s16 *)(status + 2);
+            *(s16 *)(status + 14) = next;
+        }
+        if (!o->unkB2) {
+            o->unk8C = 0;
+            o->unk6++;
+        }
+        if (!D_8009B698[9])
+            break;
+        if (o->unk69 || func_800431CC(o, 0, 0)) {
+            s32 a = 0x10;
+            D_8009B698[9] = 0;
+            o->unkAC = 1;
+            o->unk9E = 0;
+            o->unkB2 = 0;
+            o->unk80 = 0;
+            o->unk82 = 0;
+            o->unk30 = 0;
+            o->unk34 = 0;
+            o->unk7C = 0;
+            o->unk7E = 0;
+            o->unk20 = 10;
+            o->unk84 = 0;
+            if (o->unk2E & 1) {
+                a = 0xF0;
+            }
+            o->unk88 = a;
+            o->unk8C = D_80114638[o->unkB0];
+            {
+                Fix32 *p = o->unk40;
+                s32 x = p->h.i;
+                p->h.i = (o->unk2E & 1) ? x + 14 : x - 14;
+            }
+            D_8009E454->unk69 = 0;
+            if (hit) {
+                o->unk5 = 2;
+                o->unk6 = 3;
+                o->unk7 = 0;
+            } else {
+                o->unk5 = 0;
+                o->unk6 = 0;
+                o->unk7 = 0;
+            }
+        }
+        func_800F5F94(o);
+        break;
+    case 3:
+        hit = func_800F6188(o);
+        o->unk40->h.i = func_800229CC(192, D_8009B698[1]) + (o->unkB8 + o->unk30);
+        o->y.h.i = func_8002299C(192, D_8009B698[1]) + (o->unkBA + o->unk34);
+        func_80022A50(o);
+        if (o->unk69) {
+            s32 a = 0x10;
+            D_8009B698[9] = 0;
+            o->unkAC = 1;
+            o->unk9E = 0;
+            o->unkB2 = 0;
+            o->unk80 = 0;
+            o->unk82 = 0;
+            o->unk30 = 0;
+            o->unk34 = 0;
+            o->unk7C = 0;
+            o->unk7E = 0;
+            o->unk20 = 10;
+            o->unk84 = 0;
+            if (o->unk2E & 1) {
+                a = 0xF0;
+            }
+            o->unk88 = a;
+            o->unk8C = D_80114638[o->unkB0];
+            {
+                Fix32 *p = o->unk40;
+                s32 x = p->h.i;
+                p->h.i = (o->unk2E & 1) ? x + 14 : x - 14;
+            }
+            D_8009E454->unk69 = 0;
+            if (hit) {
+                o->unk5 = 2;
+                o->unk6 = 3;
+                o->unk7 = 0;
+            } else {
+                o->unk5 = 0;
+                o->unk6 = 0;
+                o->unk7 = 0;
+            }
+        }
+        func_800F5F94(o);
+        break;
+    }
+    func_800EE50C(o);
+}
 
 /* Probably: play sound 0x1C, start animation D_80010DB0, set 0x8C from index table, next sub-state. */
 void func_800F6D98(Obj *o) {
@@ -3550,7 +3835,6 @@ void func_800F7EDC(Obj *obj, s32 unused, s32 rotation) {
     }
 }
 
-extern u8 D_80011268[];
 
 /* Swing with the moving object and handle release or a drop. */
 void func_800F808C(Obj *o) {
