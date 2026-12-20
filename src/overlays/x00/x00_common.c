@@ -2466,9 +2466,6 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010DE48);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010E444);
 
-/* NONMATCHING notes: gravity + clamp on 0x7E; original looks like an inlined helper (empty 0x10 frame, constant-0 index kept in a2/a3); static inline attempts got the frame but not the scheduling. */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010E5A4);
-
 typedef struct OvlJumpParm {
     s16 unk0;
     s16 unk2;   /* initial y velocity when HUD timer is 13 */
@@ -2476,6 +2473,63 @@ typedef struct OvlJumpParm {
     s16 pad6[7];
 } OvlJumpParm;
 extern OvlJumpParm D_801147B8[];
+
+extern s16 D_801147B6[];
+
+/* Apply gravity based on jump hold time and clamp vertical speed. */
+void func_8010E5A4(Obj *o) {
+    /* Keep the original frame and separate the speed and limit temporaries. */
+    s32 unused[4];
+    register Obj *actor asm("a1") = o;
+    register u8 *h asm("v1");
+    register s32 value asm("v1");
+    register s32 signedSpeed asm("v0");
+    register s32 speed asm("a0");
+    register s32 velocity asm("v0");
+    register s32 index asm("a3");
+    register s32 slot asm("a2");
+    register u16 limit asm("a0");
+
+    do {
+        h = D_8009B698;
+    } while (0);
+    signedSpeed = actor->unkB2;
+    speed = signedSpeed;
+    value = *(u16 *)(h + 0x20);
+    if (signedSpeed < 0)
+        speed = -speed;
+    index = 0;
+    if (value >= 13)
+        goto falling;
+    if (value >= 0) {
+        velocity = (u16)actor->unk7E;
+        value = (u16)D_801147B8[index].unk0;
+        velocity += value;
+    } else {
+    falling:
+        value = (s16)speed >> 7;
+        velocity = (u16)actor->unk7E - 8;
+        speed = (u16)D_801147B8[index].unk0 - value;
+        velocity += speed;
+    }
+    do {
+        /* Force the signed speed reload before applying the limit. */
+        *(volatile s16 *)&actor->unk7E = velocity;
+    } while (0);
+    slot = index * 2;
+    limit = *(u16 *)((u8 *)D_801147B6 + slot);
+    value = actor->unk7E;
+    if ((s16)limit < value) {
+        actor->unk7E = limit;
+        limit = *(u16 *)((u8 *)D_801147B6 + slot);
+        value = actor->unk7E;
+    }
+    value = value < -(s16)limit;
+    if (value) {
+        register s16 lower asm("v0") = -limit;
+        actor->unk7E = lower;
+    }
+}
 
 /* Choose the vertical jump velocity for the current hold time. */
 void func_8010E678(Obj *o) {

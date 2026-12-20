@@ -66,8 +66,6 @@ Matched: func_800FB04C, func_800FB38C, func_80112708, func_800EAFC4, func_801041
 func_800F5A44, func_80112D04, func_800ED4EC, func_800EFEBC, func_80104E34,
 func_80112DDC, func_800EE3BC, func_80104028, func_800EAC50, func_800F198C,
 func_8010C5D0, func_800FA5E0, func_800EB954, func_800F6188.
-NONMATCHING: func_8010E5A4 (inlined helper with
-empty 0x10 frame).
 - Pad reads can be written `*(volatile u16 *)&D_8009C9D8` inline (re-materialises the
   address after stores instead of hoisting it).
 - `lhu` + `bltz` on a u16 field = `switch` (GCC keeps the sign test); 0-12/13 tables.
@@ -164,6 +162,7 @@ From the source comments; not yet described in the sections above.
 | `func_8010D934` | Probably: accelerate 0x7E downward (clamped at -0x800); sub-state 2 when 0xCC == 3. |
 | `func_8010D978` | Probably: init 10-frame state (heading by facing), state 2 / sub-state 3. |
 | `func_8010DC68` | Choose the jump table index by speed group and active flags. |
+| `func_8010E5A4` | Apply gravity according to jump hold time and clamp vertical speed in both directions. |
 | `func_8010E678` | Set vertical speed from the selected jump parameters and hold time. |
 | `func_8011023C` | Probably: accelerate the 0xB2 speed towards the facing direction (0xBE bit0), with stronger steps when reversing and clamped to +-0x500. Proposed name: `common_AccelerateTowardFacing`. |
 | `func_8011068C` | Set horizontal speed from the direction buttons and the current speed level. |
