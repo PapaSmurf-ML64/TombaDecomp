@@ -47,6 +47,7 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 | `func_80123038` | Dispatch the wave movement, player event and parent-relative motion states. |
 | `func_8011B1CC` | Follow a rotating link, climb or descend and move to the opposite side over twelve frames. |
 | `func_8011BA78` | Move toward the linked object and keep following it until a button press. |
+| `func_8011BD20` | Project the link offset and flag a turn when the opposite angle passes the active limit. |
 | `func_8011C914` | Carry the linked object, play the release animation and spawn its replacement. |
 | `func_8012ABE0` | Save the palette and alternate it with the next four rows twelve times. |
 | `func_8012AD64` | Run dialogues 4 through 7 and move out and back between messages. |
@@ -152,6 +153,8 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 | `func_80121E60` | Run the same update on the object and both child parts. |
 | `func_8012CB78` | Advance, run, close, or release the event object. |
 | `func_8012C8F8` | Initialize and advance the object, or close and release it. |
+| `func_8011CD70` | Start the animation for item 0x7E, oscillate in depth and trigger event 0x77. |
+| `func_8011CF54` | Link the second object on a close hit or start the reaction for either object. |
 | `func_8011D0E0` | Start the hit reaction and set the second object’s facing opposite the first. |
 | `func_80119574` | Check player overlap while the event is active and the player can interact. |
 | `func_80124E00` | Initialize bounds and select the first animation frame. |
@@ -160,6 +163,7 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 | `func_8011A270` | Initialize the object’s position and rotation, update it, or release it. |
 | `func_80117DC8` | Set collision bounds, save the initial position and run the object update. |
 | `func_8011E2B8` | Check progress bit 0x40 and retry the subtype check at a quarter turn for subtypes 1 and 2. |
+| `func_8011E37C` | Check contact against a rotated segment and adjust the response direction and strength. |
 | `func_8011E838` | Run the subtype check and retry at a quarter turn if the first check fails for subtype 1 or 2. |
 | `func_801233D8` | Check below the object and probe the sides while within the height limit. |
 | `func_801261C0` | Dispatch substates 0 through 3 and advance the animation. |
@@ -249,10 +253,12 @@ with `python3 tools/sync_overlay_src.py x10`.
 
 ## Remaining register and branch differences
 
-`func_8011BFF8` differs in 275 of 583 words. GCC combines the two
+`func_8011BFF8` differs in 271 of 583 words. GCC combines the two
 projections for the upper half of the angle range and allocates the
 offsets differently. Using a local center coordinate before the facing
-test matched the initial placement.
+test matched the initial placement. Binding the horizontal offset and
+using a signed halfword angle for the first cosine improved register selection
+but left the projection branches merged.
 
 `func_8012668C` differs in 44/515 words across the two jump setups. The compiler schedules the horizontal and vertical velocity calculations around the phase increments differently.
 
@@ -264,12 +270,6 @@ single-pass loop ordered those reads correctly but displaced the following
 position reads. Binding the motion table base did not fix the operand order.
 A future match must also preserve the shared calls to `func_80122B1C` and
 `func_80122E44` inside this routine.
-
-`func_8011BD20` differs in 173 of 182 words. GCC folds the opposite angle
-copy and saves fewer registers. The other differences affect the initial
-bounds and sprite flags in `func_8011CD70` (6 of 121), the second object's
-state comparison in `func_8011CF54` (2 of 99), and the absolute distances
-in `func_8011E37C` (4 of 303).
 
 `func_8012C2EC` differs in 22 of 124 words. GCC keeps camera X in a
 register while writing the child position instead of loading it again.

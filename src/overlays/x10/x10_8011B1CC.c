@@ -284,10 +284,70 @@ void func_8011BA78(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: 173/182 words differ because GCC folds the copy of the opposite angle and saves fewer registers. */
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011B1CC", func_8011BD20);
+/* Project the link radius along the selected angle. */
+static inline void setLinkOffset(Obj *obj, s32 angle) {
+    obj->unkB8 = (rcos(angle) * (D_8009E454->unk6C - 12)) >> 12;
+    obj->unkBA = -(rsin(angle) * (D_8009E454->unk6C - 12)) >> 12;
+}
 
-/* NONMATCHING notes: 275/583 words differ. GCC merges two rotation projections and assigns different registers to the offsets. */
+/* Set the rotated link offset and flag a turn beyond the angle limit. */
+s16 func_8011BD20(Obj *obj) {
+    s32 angle = D_8009E454->unk30;
+    s32 opposite;
+    /* Keep the selected angle and its limit test in v0. */
+    register s32 selected asm("v0");
+    /* Keep the turn result and the narrow comparison angle across trig calls. */
+    register s16 turned asm("s3") = 0;
+    register s16 check asm("s4");
+
+    opposite = (angle + 2048) & 4095;
+    check = opposite;
+    switch (D_8009E454->unk7A) {
+    case 0:
+        if (obj->unk2E & 1) {
+            angle &= 4095;
+            setLinkOffset(obj, angle);
+            if (opposite < 1536) {
+                obj->unk69 = 1;
+                turned = 1;
+            }
+        } else {
+            /* Copy the angle into s0 before the two projections. */
+            register s32 oppositeAngle asm("s0");
+            do {
+                oppositeAngle = opposite;
+            } while (0);
+            setLinkOffset(obj, oppositeAngle);
+            if (oppositeAngle > 2560) {
+                obj->unk69 = 1;
+                turned = 1;
+            }
+        }
+        break;
+    case 1:
+        angle &= 4095;
+        setLinkOffset(obj, angle);
+        break;
+    case 2:
+        selected = D_8009E454->unk3 == 3 ? angle & 4095 : (angle + 1024) & 4095;
+        angle = selected;
+        setLinkOffset(obj, angle);
+        if (D_8009E454->unk3 == 3) {
+            selected = check <= 2560;
+        } else {
+            selected = check <= 3584;
+        }
+        if (!selected) {
+            obj->unk69 = 1;
+            turned++;
+        }
+        break;
+    }
+    D_8009E454->unk69 = 1;
+    return turned;
+}
+
+/* NONMATCHING notes: 271/583 words differ. GCC merges two rotation projections and assigns different registers to the offsets. */
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011B1CC", func_8011BFF8);
 
 /* Carry the linked object, play the release animation and spawn its replacement. */
@@ -388,13 +448,125 @@ void func_8011C914(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: 6/121 words differ in the register for initial bounds and sprite flags. */
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011B1CC", func_8011CD70);
+extern void *D_80131064;
+extern u8 D_800B07D6, D_800B07D2; /* Slot 2 of D_800B07D4 and D_800B07D0. */
+
+/* Start the item 0x7E animation, oscillate in depth, then start event 0x77. */
+void func_8011CD70(Obj *obj) {
+    u8 *trigger;
+
+    switch (obj->unk4) {
+    case 0:
+        trigger = &D_8009BCA8;
+        if (*trigger) {
+            if (D_8009BCA9 == 0x7E) {
+                /* Keep the bounds and flags in separate registers, then reuse them
+                 * for the initial depth and the scratchpad value. */
+                register s32 depth asm("v0");
+                register s32 value asm("v1");
+
+                *trigger = 0;
+                value = 8;
+                obj->unk6C = value;
+                obj->unk70 = value;
+                value = 1;
+                obj->unk0 = value;
+                obj->unk69 = 0;
+                obj->unkA = 0;
+                obj->unkD = value;
+                depth = 16;
+                obj->unk6E = depth;
+                obj->unk72 = depth;
+                depth = 12;
+                obj->unk1E = depth;
+                depth = 0x7ACC;
+                obj->unk8 = depth;
+                obj->unk24 = D_80131064;
+                depth = obj->z.h.i;
+                value = D_1F8002D4[0];
+                obj->unk38 = depth;
+                obj->unk3C = value;
+                obj->unk22 = 0;
+                func_800229FC(obj);
+                obj->unk4++;
+            }
+        } else {
+            obj->unk0 = 2;
+        }
+        break;
+    case 1:
+        if (func_80022E44(obj)) {
+            func_80022A50(obj);
+        }
+        obj->z.h.i = obj->unk38 + (rcos(obj->unk22 & 4095) >> 7);
+        if ((obj->unk22 & 4095) > 2048) {
+            obj->unk2E = 0;
+        } else {
+            obj->unk2E = 1;
+        }
+        obj->unk22 += 16;
+        break;
+    case 2:
+        func_8001E31C(0x77, 0);
+        func_80031124(50, 2);
+        D_8009C102 = 9;
+        D_8009C104[2] = 60;
+        D_800B07CC[2] = 60;
+        D_800B07D6 = 1;
+        D_800B07D2 = 30;
+        obj->unk4++;
+        break;
+    case 3:
+        func_8001887C(obj);
+        break;
+    }
+}
 
 s32 func_80052624(u8 *, u8 *);
 
-/* NONMATCHING notes: 2/99 words differ in register choice for the second object's state comparison. */
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011B1CC", func_8011CF54);
+/* Link the second object on a close hit or start the reaction for either object. */
+void func_8011CF54(Obj *obj, Obj *other) {
+    s32 hit = (s16)func_80051604(obj, other);
+    if (hit == -1) {
+        return;
+    }
+    switch (obj->unkAC) {
+    case 1:
+        if (hit < 3) {
+            other->unk0 = 4;
+            other->unk4 = 2;
+            other->unk5 = 1;
+            other->unk6 = 0;
+            other->unk69 = 0;
+            other->unk2E = obj->unk2E & 1;
+            *(Obj **)obj->padE4 = other;
+            obj->unkAC = 2;
+            break;
+        }
+        /* fall through */
+    case 0:
+    case 3:
+        if (!(other->unk0 & 2) && !D_1F8001A4 && !(obj->unk0 & 2)) {
+            obj->unk2E = other->unk40->h.i > obj->unk40->h.i;
+            obj->unk0 = 2;
+            obj->unk4 = 2;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            func_800505B0((u8 *)obj, 1);
+        }
+        break;
+    case 2:
+        if (other->unk0 != 3) {
+            other->unk2E = obj->unk40->h.i > other->unk40->h.i;
+            other->unk0 = 3;
+            other->unk4 = 2;
+            other->unk5 = 0;
+            other->unk6 = 0;
+            other->unk69 = 0;
+        }
+        break;
+    }
+}
 
 /* On a hit, start the reaction and face the second object away from the first. */
 void func_8011D0E0(Obj *obj, Obj *other) {
@@ -1024,10 +1196,166 @@ s32 func_8011E2B8(Obj *first, Obj *second) {
     }
 }
 
-/* NONMATCHING notes: 4/303 words differ in the registers used for absolute horizontal and vertical distance. */
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011B1CC", func_8011E37C);
+extern u8 D_8012E610[];
 
-s32 func_8011E37C(Obj *first, Obj *second, s32 mode, s32 angle);
+/* Test contact against a rotated segment and set the direction and strength of its response. */
+s32 func_8011E37C(Obj *a, Obj *b, s32 subtype, s32 angle) {
+    /* Keep the angle in s3 and subtype in s6 across the two trig calls. */
+    register s32 theta asm("s3") = angle;
+    register s32 kind asm("s6") = subtype;
+    s16 dx, dy;
+    s16 x, y, width, height, distance;
+    s32 base;
+    /* Use v0 for the angle shift and subtype mask so the saved values stay intact. */
+    register s32 scaled asm("v0");
+    s16 offset;
+    s16 axis;
+    s32 result;
+    u16 direction;
+
+    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) > 90) {
+        return 0;
+    }
+    dx = a->unk40->h.i - b->unk40->h.i;
+    width = b->unk6C + dx;
+    if ((u16)width > b->unk6E) {
+        return 0;
+    }
+    dy = a->y.h.i - b->y.h.i;
+    height = b->unk6C + dy;
+    if ((u16)height > b->unk6E) {
+        return 0;
+    }
+    /* Only subtypes 0 through 2 initialize the projected coordinates. */
+    switch ((u8)kind) {
+    case 1:
+    case 2:
+        /* Reuse width for the quadrant to preserve the register used by the bounds tests. */
+        base = dy < 0 ? 3072 : 0;
+        width = base;
+        if (dx > 0) {
+            width = base - 1024;
+            if (!base) {
+                width = 1024;
+            }
+        }
+        if ((u32)(((u16)(theta - width) & 4095) - 1536) > 1792) {
+            return 0;
+        }
+        /* fall through */
+    case 0:
+        x = rcos(theta) * b->unk6C >> 12;
+        y = rsin(theta) * b->unk6C >> 12;
+        break;
+    }
+    width = x;
+    height = y;
+    if (width < 0) {
+        width = -width;
+    }
+    if (height < 0) {
+        height = -height;
+    }
+    axis = width < height;
+    if (width == 0) {
+        axis = 3;
+    } else if (height == 0) {
+        axis = 2;
+    }
+    switch (axis) {
+    case 0:
+        distance = dx;
+        if (distance < 0) {
+            distance = -distance;
+        }
+        if (distance > width) {
+            return 0;
+        }
+        offset = b->y.h.i - dx * y / x;
+        offset = a->y.h.i - offset + 6;
+        height = a->unk70 + offset;
+        if ((u16)height > a->unk72 + 12) {
+            return 0;
+        }
+        break;
+    case 1:
+        distance = dy;
+        if (distance < 0) {
+            distance = -distance;
+        }
+        if (distance > height) {
+            return 0;
+        }
+        offset = b->unk40->h.i - dy * x / y;
+        offset = a->unk40->h.i - offset + 6;
+        width = a->unk6C + offset;
+        if ((u16)width > a->unk6E + 12) {
+            return 0;
+        }
+        break;
+    case 2:
+        offset = a->y.h.i - b->y.h.i + 6;
+        height = a->unk70 + offset;
+        if ((u16)height > a->unk72 + 12) {
+            return 0;
+        }
+        break;
+    case 3:
+        offset = a->unk40->h.i - b->unk40->h.i + 6;
+        width = a->unk6C + offset;
+        if ((u16)width > a->unk6E + 12) {
+            return 0;
+        }
+        break;
+    }
+    scaled = theta >> 4;
+    direction = scaled & 255;
+    scaled = (u8)kind;
+    if (!scaled) {
+        if (axis & 1) {
+            if (y <= 0) {
+                if (dy < 0) {
+                    direction = (direction + 128) & 255;
+                }
+            } else if (dy > 0) {
+                direction = (direction + 128) & 255;
+            }
+        } else {
+            if (x > 0) {
+                if (dx < 0) {
+                    direction = (direction + 128) & 255;
+                }
+            } else if (dx > 0) {
+                direction = (direction + 128) & 255;
+            }
+        }
+    }
+    if ((u8)(D_8012E610[a->unk2E & 7] - direction) < 128) {
+        b->unk80 = 1536;
+    } else {
+        b->unk80 = -1536;
+    }
+    result = func_800509F4((u8 *)a, (u8 *)b);
+    if (result) {
+        if (result >= 4) {
+            if (b->unk80 > 0) {
+                b->unk80 += 1024;
+            } else {
+                b->unk80 -= 1024;
+            }
+        } else if (result >= 2) {
+            if (b->unk80 > 0) {
+                b->unk80 += 512;
+            } else {
+                b->unk80 -= 512;
+            }
+        }
+        func_8001FFE8(5);
+        func_800224FC(1, a->x.h.i, a->y.h.i, a->z.h.i);
+    }
+    D_1F80019E = 0;
+    return 1;
+}
 
 /* Try the quarter-turn check only when the first check returns zero. */
 void func_8011E838(Obj *first, Obj *second) {
