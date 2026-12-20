@@ -217,14 +217,6 @@ void func_8002F138(void) {
 
 extern u8 D_80014CB4[];
 
-/* Select the lower height beyond the player's coordinate thresholds. */
-static inline s16 playerSpriteHeight(void) {
-    if (D_800A5398.y.h.i < -241 && D_800A5398.unk40->h.i >= 243) {
-        return -240;
-    }
-    return -40;
-}
-
 /* Track the player's position and choose the sprite height. */
 void func_8002F220(Obj *obj) {
     switch (obj->unk4) {
@@ -237,7 +229,11 @@ void func_8002F220(Obj *obj) {
             if (*(u16 *)&D_800A5398.unk4 == 0x405) {
                 obj->y.h.i = -36;
             } else {
-                obj->y.h.i = playerSpriteHeight();
+                if (D_800A5398.y.h.i < -241 && D_800A5398.unk40->h.i >= 243) {
+                    obj->y.h.i = -240;
+                } else {
+                    obj->y.h.i = -40;
+                }
             }
             obj->z.h.i = D_800A5398.z.h.i;
             obj->unk4 = 1;
@@ -252,7 +248,11 @@ void func_8002F220(Obj *obj) {
             /* fall through */
         case 1:
             obj->unk40->h.i = D_800A5398.unk40->h.i;
-            obj->y.h.i = playerSpriteHeight();
+            if (D_800A5398.y.h.i < -241 && D_800A5398.unk40->h.i >= 243) {
+                obj->y.h.i = -240;
+            } else {
+                obj->y.h.i = -40;
+            }
             obj->unk44->h.i = D_800A5398.unk44->h.i;
             obj->unk2E = D_800A5398.unk2E & 1;
             break;
@@ -1073,20 +1073,6 @@ void func_80031B18(Obj *o) {
 
 extern void *D_80012364;
 
-/* Initialize the active sprite and select its palette from the variant. */
-static inline void setup_sprite31(Obj *obj) {
-    obj->unk4 = 1;
-    obj->unk0 = 1;
-    obj->unk2 = 0x31;
-    obj->unk2E = 1;
-    obj->unkA = 0;
-    obj->unkB = 0;
-    obj->unkF = 0;
-    obj->unk1E = 0x14;
-    obj->unkD = 1;
-    obj->unk8 = ((obj->unkC + 0x1FC) << 6) | 0x17;
-}
-
 /* Spawn sprites at random offsets on alternating frames, then animate or release them. */
 void func_80031C90(Obj *obj) {
     Obj *child;
@@ -1115,7 +1101,16 @@ void func_80031C90(Obj *obj) {
                         child->unk44->w = obj->unk44->w;
                         child->unk40->w += (D_8007DB88[angle] * radius) >> 4;
                         child->y.w += (D_8007D988[angle] * radius) >> 4;
-                        setup_sprite31(child);
+                        child->unk4 = 1;
+                        child->unk0 = 1;
+                        child->unk2 = 0x31;
+                        child->unk2E = 1;
+                        child->unkA = 0;
+                        child->unkB = 0;
+                        child->unkF = 0;
+                        child->unk1E = 0x14;
+                        child->unkD = 1;
+                        child->unk8 = ((child->unkC + 0x1FC) << 6) | 0x17;
                         /* Group the model and animation loads after the position writes. */
                         do {
                             model = D_1F8002D8;
@@ -1128,7 +1123,16 @@ void func_80031C90(Obj *obj) {
             }
             break;
         case 1:
-            setup_sprite31(obj);
+            obj->unk4 = 1;
+            obj->unk0 = 1;
+            obj->unk2 = 0x31;
+            obj->unk2E = 1;
+            obj->unkA = 0;
+            obj->unkB = 0;
+            obj->unkF = 0;
+            obj->unk1E = 0x14;
+            obj->unkD = 1;
+            obj->unk8 = ((obj->unkC + 0x1FC) << 6) | 0x17;
             do {
                 model = D_1F8002D8;
                 anim = D_80012364;

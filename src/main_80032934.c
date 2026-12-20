@@ -178,7 +178,7 @@ void func_80032DB4(Obj *o) {
 }
 
 /* Object state dispatch on +3 (0,1,2,9); outside state 9 plays sound 3 every 4th frame (D_1F8001F8 frame counter). */
-inline void func_8003301C(u8 *o) {
+void func_8003301C(u8 *o) {
     switch (o[3]) {
     case 0:
         func_800325C0(o);
@@ -203,7 +203,23 @@ void func_800330EC(Obj *o) {
     func_80022E44(o);
     switch (o->unk5) {
     case 0:
-        func_8003301C((u8 *)o);
+        switch (o->unk3) {
+        case 0:
+            func_800325C0((u8 *)o);
+            break;
+        case 1:
+            func_80032934(o);
+            break;
+        case 2:
+            func_80032DB4(o);
+            break;
+        case 9:
+            func_800327D8((u8 *)o);
+            break;
+        }
+        if (o->unk3 != 9 && !(D_1F8001F8 & 3)) {
+            func_80020058(3, 0xC);
+        }
         break;
     case 1:
         switch (o->unk6) {
@@ -255,21 +271,6 @@ void func_800332CC(u8 *o) {
     }
 }
 
-/* Initialize one type-0x4E actor at the player position. */
-static inline void spawn_actor(u8 id, s32 param) {
-    Obj *o = (Obj *)func_800183E4();
-    if (o != NULL) {
-        o->unk0 = 1;
-        o->unk2 = 0x4E;
-        o->unk3 = id;
-        o->unkC = param;
-        o->x.w = D_800A5398.x.w;
-        o->y.w = D_800A5398.y.w;
-        o->z.w = D_800A5398.z.w;
-        o->unk5 = 0;
-    }
-}
-
 /* Like func_80033404 but with the mode byte (+5) given by the caller. */
 void func_80033374(s32 id, s32 param, s32 mode) {
     u8 *o = func_800183E4();
@@ -303,29 +304,151 @@ void func_80033404(s32 id, s32 param) {
 /* Spawn the selected group of type-0x4E actors at the player. */
 void func_80033488(s16 selector) {
     u8 id = selector;
+    Obj *last;
+    /* Keep the next variant across allocation and share the final setup in cases 1 and 2. */
+    register s32 variant __asm__("s1");
 
     if (selector != 2) {
         D_800A5398.unk0 = 7;
     }
-    D_800A5398.unkCC = 2;
+    variant = 2;
+    D_800A5398.unkCC = variant;
     switch (selector) {
     case 0:
         func_80110DA0(0, 0, 0);
-        spawn_actor(id, 1);
+        {
+            Obj *o = (Obj *)func_800183E4();
+            if (o != NULL) {
+                o->unk0 = 1;
+                o->unk2 = 0x4E;
+                o->unk3 = id;
+                o->unkC = 1;
+                o->x.w = D_800A5398.x.w;
+                o->y.w = D_800A5398.y.w;
+                o->z.w = D_800A5398.z.w;
+                o->unk5 = 0;
+            }
+        }
         break;
     case 1:
         func_80110DA0(1, 0, 0);
-        spawn_actor(id, 5);
-        spawn_actor(id, 6);
-        spawn_actor(id, 7);
-        spawn_actor(id, 8);
-        spawn_actor(id, 9);
-        spawn_actor(id, 10);
-        break;
+        {
+            Obj *o;
+            variant = 5;
+            o = (Obj *)func_800183E4();
+            if (o != NULL) {
+                o->unk0 = 1;
+                o->unk2 = 0x4E;
+                o->unk3 = id;
+                o->unkC = variant;
+                o->x.w = D_800A5398.x.w;
+                o->y.w = D_800A5398.y.w;
+                o->z.w = D_800A5398.z.w;
+                o->unk5 = 0;
+            }
+        }
+        {
+            Obj *o;
+            variant = 6;
+            o = (Obj *)func_800183E4();
+            if (o != NULL) {
+                o->unk0 = 1;
+                o->unk2 = 0x4E;
+                o->unk3 = id;
+                o->unkC = variant;
+                o->x.w = D_800A5398.x.w;
+                o->y.w = D_800A5398.y.w;
+                o->z.w = D_800A5398.z.w;
+                o->unk5 = 0;
+            }
+        }
+        {
+            Obj *o;
+            variant = 7;
+            o = (Obj *)func_800183E4();
+            if (o != NULL) {
+                o->unk0 = 1;
+                o->unk2 = 0x4E;
+                o->unk3 = id;
+                o->unkC = variant;
+                o->x.w = D_800A5398.x.w;
+                o->y.w = D_800A5398.y.w;
+                o->z.w = D_800A5398.z.w;
+                o->unk5 = 0;
+            }
+        }
+        {
+            Obj *o;
+            variant = 8;
+            o = (Obj *)func_800183E4();
+            if (o != NULL) {
+                o->unk0 = 1;
+                o->unk2 = 0x4E;
+                o->unk3 = id;
+                o->unkC = variant;
+                o->x.w = D_800A5398.x.w;
+                o->y.w = D_800A5398.y.w;
+                o->z.w = D_800A5398.z.w;
+                o->unk5 = 0;
+            }
+        }
+        {
+            Obj *o;
+            variant = 9;
+            o = (Obj *)func_800183E4();
+            if (o != NULL) {
+                o->unk0 = 1;
+                o->unk2 = 0x4E;
+                o->unk3 = id;
+                o->unkC = variant;
+                o->x.w = D_800A5398.x.w;
+                o->y.w = D_800A5398.y.w;
+                o->z.w = D_800A5398.z.w;
+                o->unk5 = 0;
+            }
+        }
+        last = func_800183E4();
+        variant = 10;
+        goto finish;
     case 2:
-        spawn_actor(id, 0);
-        spawn_actor(id, 1);
-        spawn_actor(id, 2);
+        {
+            Obj *o = (Obj *)func_800183E4();
+            if (o != NULL) {
+                o->unk0 = 1;
+                o->unk2 = 0x4E;
+                o->unk3 = id;
+                o->unkC = 0;
+                o->x.w = D_800A5398.x.w;
+                o->y.w = D_800A5398.y.w;
+                o->z.w = D_800A5398.z.w;
+                o->unk5 = 0;
+            }
+        }
+        {
+            Obj *o = (Obj *)func_800183E4();
+            if (o != NULL) {
+                o->unk0 = 1;
+                o->unk2 = 0x4E;
+                o->unk3 = id;
+                o->unkC = 1;
+                o->x.w = D_800A5398.x.w;
+                o->y.w = D_800A5398.y.w;
+                o->z.w = D_800A5398.z.w;
+                o->unk5 = 0;
+            }
+        }
+        last = func_800183E4();
+finish:
+        if (last != NULL) {
+            last->unk0 = 1;
+            last->unk2 = 0x4E;
+            last->unk3 = id;
+            last->unkC = variant;
+            last->x.w = D_800A5398.x.w;
+            last->y.w = D_800A5398.y.w;
+            last->z.w = D_800A5398.z.w;
+            last->unk5 = 0;
+        }
         break;
     }
 }

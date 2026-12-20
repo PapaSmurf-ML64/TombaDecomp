@@ -112,19 +112,6 @@ extern u8 D_8009D6DA, D_8009D6DB, D_8009D6DC;
 extern u8 D_8009E3EA, D_8009E3EB, D_8009E3EC;
 void SetDefDrawEnv(void *env, s32 x, s32 y, s32 w, s32 h);
 
-/* Apply the same draw flags and background color to both buffers. */
-static inline void setDrawFlags(u8 dfe, u8 r, u8 g, u8 b) {
-    D_8009D6DC = D_8009E3EC = 1;
-    D_8009D6DA = D_8009E3EA = 1;
-    D_8009D6DB = D_8009E3EB = dfe;
-    D_8009D6DD = r;
-    D_8009D6DE = g;
-    D_8009D6DF = b;
-    D_8009E3ED = r;
-    D_8009E3EE = g;
-    D_8009E3EF = b;
-}
-
 /* Configure alternating 320 by 224 draw and display regions. */
 void func_80016C4C(u8 r, u8 g, u8 b) {
     u8 *draw = D_8009D6C4;
@@ -143,7 +130,15 @@ void func_80016C4C(u8 r, u8 g, u8 b) {
     }
     D_8009D6BE = 224;
     D_8009E3CE = 224;
-    setDrawFlags(0, r, g, b);
+    D_8009D6DC = D_8009E3EC = 1;
+    D_8009D6DA = D_8009E3EA = 1;
+    D_8009D6DB = D_8009E3EB = 0;
+    D_8009D6DD = r;
+    D_8009D6DE = g;
+    D_8009D6DF = b;
+    D_8009E3ED = r;
+    D_8009E3EE = g;
+    D_8009E3EF = b;
     D_8009D6B8 = D_8009C864;
     D_8009D6BA = D_8009C866;
     D_8009E3C8 = D_8009C864;
@@ -170,7 +165,15 @@ void func_80016DDC(u8 r, u8 g, u8 b) {
     D_8009E3CA = 0;
     D_8009E3CC = 256;
     D_8009E3CE = 240;
-    setDrawFlags(1, r, g, b);
+    D_8009D6DC = D_8009E3EC = 1;
+    D_8009D6DA = D_8009E3EA = 1;
+    D_8009D6DB = D_8009E3EB = 1;
+    D_8009D6DD = r;
+    D_8009D6DE = g;
+    D_8009D6DF = b;
+    D_8009E3ED = r;
+    D_8009E3EE = g;
+    D_8009E3EF = b;
     PutDispEnv(disp);
     PutDrawEnv(draw);
 }
@@ -913,7 +916,7 @@ void *func_80018694(void)
 }
 
 /* Free object back to pool 0x1F800204. */
-inline void func_800186E0(PoolObj *p)
+void func_800186E0(PoolObj *p)
 {
     p->unk0 = 0;
     p->unk4 = 0;
@@ -924,10 +927,10 @@ inline void func_800186E0(PoolObj *p)
     *--D_1F800204 = p;
 }
 
-/* Clear the actor before exposing it on the free stack. Volatile stores
- * preserve the retail ordering of the clears and scratchpad reads. */
-static __inline__ void release_actor(void *obj) {
-    volatile PoolObj *p = obj;
+/* Clear the actor and return it to the free stack. */
+void func_8001872C(Obj *obj) {
+    /* Volatile stores preserve the order of the clears and pool reads. */
+    volatile PoolObj *p = (PoolObj *)obj;
     s16 count;
     void **stack;
 
@@ -948,22 +951,53 @@ static __inline__ void release_actor(void *obj) {
 }
 
 /* Clear the actor and return it to the free stack. */
-void func_8001872C(Obj *obj) {
-    release_actor(obj);
-}
-
-/* Clear the actor and return it to the free stack. */
 void func_80018780(void *obj) {
-    release_actor(obj);
+    /* Volatile stores preserve the order of the clears and pool reads. */
+    volatile PoolObj *p = (PoolObj *)obj;
+    s16 count;
+    void **stack;
+
+    p->unk0 = 0;
+    p->unk4 = 0;
+    p->unk8 = 0;
+    p->unkC = 0;
+    p->unk1C = 0;
+    p->unk9C = 0;
+    p->unk9D = 0;
+    p->unk9E = 0;
+    p->unk9F = 0;
+    count = D_1F800238;
+    stack = D_1F800208;
+    D_1F800238 = count + 1;
+    D_1F800208 = stack - 1;
+    stack[-1] = obj;
 }
 
 /* Clear the actor and return it to the free stack. */
 void func_800187D4(Obj *obj) {
-    release_actor(obj);
+    /* Volatile stores preserve the order of the clears and pool reads. */
+    volatile PoolObj *p = (PoolObj *)obj;
+    s16 count;
+    void **stack;
+
+    p->unk0 = 0;
+    p->unk4 = 0;
+    p->unk8 = 0;
+    p->unkC = 0;
+    p->unk1C = 0;
+    p->unk9C = 0;
+    p->unk9D = 0;
+    p->unk9E = 0;
+    p->unk9F = 0;
+    count = D_1F800238;
+    stack = D_1F800208;
+    D_1F800238 = count + 1;
+    D_1F800208 = stack - 1;
+    stack[-1] = obj;
 }
 
 /* Free object back to pool 0x1F80020C. */
-inline void func_80018828(PoolObj *p)
+void func_80018828(PoolObj *p)
 {
     p->unk0 = 0;
     p->unk4 = 0;
@@ -978,11 +1012,29 @@ inline void func_80018828(PoolObj *p)
 
 /* Clear the actor and return it to the free stack. */
 void func_8001887C(void *obj) {
-    release_actor(obj);
+    /* Volatile stores preserve the order of the clears and pool reads. */
+    volatile PoolObj *p = (PoolObj *)obj;
+    s16 count;
+    void **stack;
+
+    p->unk0 = 0;
+    p->unk4 = 0;
+    p->unk8 = 0;
+    p->unkC = 0;
+    p->unk1C = 0;
+    p->unk9C = 0;
+    p->unk9D = 0;
+    p->unk9E = 0;
+    p->unk9F = 0;
+    count = D_1F800238;
+    stack = D_1F800208;
+    D_1F800238 = count + 1;
+    D_1F800208 = stack - 1;
+    stack[-1] = obj;
 }
 
 /* Free object back to pool 0x1F800214. */
-inline void func_800188D0(void *obj)
+void func_800188D0(void *obj)
 {
     PoolObj *p = obj;
     p->unk0 = 0;
@@ -1007,25 +1059,125 @@ void func_8001891C(s32 *p)
 void func_80018954(PoolObj *obj) {
     switch (obj->unk1C & 0x7F) {
     case 1:
-        func_800186E0(obj);
+        obj->unk0 = 0;
+        obj->unk4 = 0;
+        obj->unk8 = 0;
+        obj->unkC = 0;
+        obj->unk1C &= 0x7F;
+        D_1F800236++;
+        *--D_1F800204 = obj;
         break;
     case 2:
-        release_actor(obj);
+        {
+            /* Clear the slot before publishing it on the free stack. */
+            volatile PoolObj *p = (PoolObj *)obj;
+            s16 count;
+            void **stack;
+
+            p->unk0 = 0;
+            p->unk4 = 0;
+            p->unk8 = 0;
+            p->unkC = 0;
+            p->unk1C = 0;
+            p->unk9C = 0;
+            p->unk9D = 0;
+            p->unk9E = 0;
+            p->unk9F = 0;
+            count = D_1F800238;
+            stack = D_1F800208;
+            D_1F800238 = count + 1;
+            D_1F800208 = stack - 1;
+            stack[-1] = obj;
+        }
         break;
     case 3:
-        release_actor(obj);
+        {
+            /* Clear the slot before publishing it on the free stack. */
+            volatile PoolObj *p = (PoolObj *)obj;
+            s16 count;
+            void **stack;
+
+            p->unk0 = 0;
+            p->unk4 = 0;
+            p->unk8 = 0;
+            p->unkC = 0;
+            p->unk1C = 0;
+            p->unk9C = 0;
+            p->unk9D = 0;
+            p->unk9E = 0;
+            p->unk9F = 0;
+            count = D_1F800238;
+            stack = D_1F800208;
+            D_1F800238 = count + 1;
+            D_1F800208 = stack - 1;
+            stack[-1] = obj;
+        }
         break;
     case 4:
-        release_actor(obj);
+        {
+            /* Clear the slot before publishing it on the free stack. */
+            volatile PoolObj *p = (PoolObj *)obj;
+            s16 count;
+            void **stack;
+
+            p->unk0 = 0;
+            p->unk4 = 0;
+            p->unk8 = 0;
+            p->unkC = 0;
+            p->unk1C = 0;
+            p->unk9C = 0;
+            p->unk9D = 0;
+            p->unk9E = 0;
+            p->unk9F = 0;
+            count = D_1F800238;
+            stack = D_1F800208;
+            D_1F800238 = count + 1;
+            D_1F800208 = stack - 1;
+            stack[-1] = obj;
+        }
         break;
     case 5:
-        release_actor(obj);
+        {
+            /* Clear the slot before publishing it on the free stack. */
+            volatile PoolObj *p = (PoolObj *)obj;
+            s16 count;
+            void **stack;
+
+            p->unk0 = 0;
+            p->unk4 = 0;
+            p->unk8 = 0;
+            p->unkC = 0;
+            p->unk1C = 0;
+            p->unk9C = 0;
+            p->unk9D = 0;
+            p->unk9E = 0;
+            p->unk9F = 0;
+            count = D_1F800238;
+            stack = D_1F800208;
+            D_1F800238 = count + 1;
+            D_1F800208 = stack - 1;
+            stack[-1] = obj;
+        }
         break;
     case 7:
-        func_800188D0(obj);
+        obj->unk0 = 0;
+        obj->unk4 = 0;
+        obj->unk8 = 0;
+        obj->unkC = 0;
+        obj->unk1C &= 0x7F;
+        D_1F80023C++;
+        *--D_1F800214 = obj;
         break;
     case 8:
-        func_80018828(obj);
+        obj->unk0 = 0;
+        obj->unk4 = 0;
+        obj->unk8 = 0;
+        obj->unkC = 0;
+        obj->unk9C = 0;
+        obj->unk9D = 0;
+        obj->unk1C &= 0x7F;
+        D_1F80023A++;
+        *--D_1F80020C = obj;
         break;
     }
 }
@@ -1133,12 +1285,6 @@ void func_80018E58(void)
 
 extern ScriptHeader *D_1F8002B8, *D_1F8002BC;
 
-/* Install an entry script and start at label zero. */
-static inline void startEntryScript(ScriptHeader *file) {
-    func_8003B2C8(file, &D_8009EBA8);
-    func_8003B410(&D_8009EBA8, 0);
-}
-
 /* Reset the active stage-entry context and reload supported area scripts. */
 void func_80018F04(void) {
     if (D_8009CA04) {
@@ -1149,7 +1295,8 @@ void func_80018F04(void) {
             case 0:
             case 1:
             case 2:
-                startEntryScript(D_1F8002B8);
+                func_8003B2C8(D_1F8002B8, &D_8009EBA8);
+                func_8003B410(&D_8009EBA8, 0);
                 break;
             }
             break;
@@ -1160,18 +1307,21 @@ void func_80018F04(void) {
             case 2:
             case 3:
             case 4:
-                startEntryScript(D_1F8002B8);
+                func_8003B2C8(D_1F8002B8, &D_8009EBA8);
+                func_8003B410(&D_8009EBA8, 0);
                 break;
             }
             break;
         case 2:
             switch (D_8009BCCA) {
             case 0:
-                startEntryScript(D_1F8002BC);
+                func_8003B2C8(D_1F8002BC, &D_8009EBA8);
+                func_8003B410(&D_8009EBA8, 0);
                 break;
             case 1:
             case 2:
-                startEntryScript(D_1F8002B8);
+                func_8003B2C8(D_1F8002B8, &D_8009EBA8);
+                func_8003B410(&D_8009EBA8, 0);
                 break;
             }
             break;
