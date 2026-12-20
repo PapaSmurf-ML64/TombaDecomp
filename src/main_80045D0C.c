@@ -1,7 +1,6 @@
 #include "common.h"
 #include "agentM4_list.h"
 
-void func_80053BB4(void *, void *);
 s32 func_80051C98(u8 *, u8 *);
 extern u8 D_800A539A;
 void func_80046428(void *);
@@ -620,7 +619,7 @@ void func_8004AFAC(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004B450);
 
-/* NONMATCHING: 10/189 words differ in vertex load order, height register choice and packet length scheduling. */
+/* NONMATCHING notes: Prior best 10/189. Separate vertex stores and volatile clip reads match through clipping, but GCC hoists the packet length into the palette branch delay slot, shifting the tail (43/189). */
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004BAF0);
 
 /* Draw the object's text list with per-entry palettes, then pass on its rectangle. */
@@ -704,7 +703,7 @@ void func_8004C1E4(u8 *a0) {
     func_8004C258(&s, 0, *(s16 *)(a0 + 0x1E));
 }
 
-/* NONMATCHING notes: 25/651 words differ in saved input order, pointer selection and UV load scheduling. */
+/* NONMATCHING notes: 12/651 words differ in pointer UV scheduling. Bind the widened selector to a1 and shift into a0 before scratchpad setup, then use a separate u8 texture width and reuse the height local. */
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004C258);
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004CC84);
@@ -2595,8 +2594,81 @@ s32 func_80051604(Obj *a, Obj *b) {
     return x >= 0;
 }
 
-/* NONMATCHING: 5/133 words differ, the upper-edge Y calculation swaps target Y and source height registers. */
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80051804);
+/* Prioritize shallow upper-edge contacts before checking the sides. */
+s32 func_80051804(Obj *a, Obj *b) {
+    s16 dx, dy, x, top;
+    s16 bx, ax, bw, aw;
+    s16 width, height;
+    u16 test;
+
+    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) >= 91) {
+        return 0;
+    }
+    dx = a->unk40->h.i - b->unk40->h.i;
+    bx = b->unk6C;
+    ax = a->unk6C;
+    width = bx + ax;
+    bw = b->unk6E;
+    aw = a->unk6E;
+    if ((u16)(dx + width) > bw + aw) {
+        return 0;
+    }
+    dy = a->y.h.i - b->y.h.i;
+    height = b->unk70 + a->unk70;
+    test = dy + height;
+    if (test > a->unk72 + b->unk72) {
+        return 0;
+    }
+    /* Keep this shallow contact test separate from the full overlap test. */
+    if ((u16)(height - (s16)-dy) < 12) {
+        if (a->unk9C & 1) {
+            return 0;
+        }
+        a->unkB0 = 0;
+        goto upperEdge;
+    }
+    x = width;
+    if (dx < 0) {
+        dx = -dx;
+        width = -width;
+    } else {
+        width = (bw - bx) + (aw - ax);
+        x = width;
+    }
+    if ((u16)(x - dx) < 4) {
+        a->unk40->h.i = b->unk40->h.i + width;
+        a->unkA6 = width < 0 ? 2 : 3;
+        return 2;
+    }
+    if (dy <= 0) {
+        if (a->unk9C & 1) {
+            return 0;
+        }
+        a->unkB0 = 0;
+upperEdge:
+        /* Bind all three loads so the source height stays after the contact reset. */
+        {
+            register u32 targetHeight __asm__("v0") = (u16)b->unk70;
+            register u32 targetY __asm__("v1") = (u16)b->y.h.i;
+            register u32 sourceHeight __asm__("a0") = (u16)a->unk70;
+            top = targetY - (targetHeight + sourceHeight);
+        }
+        a->y.h.frac = 0;
+        a->unk69 = 1;
+        a->unk7E = 0;
+        a->y.h.i = top;
+        b->unk69 = 3;
+        if (a->unk9C & 2) {
+            b->unk69 = 1;
+        }
+        return 1;
+    }
+    a->y.h.i = b->y.h.i + ((b->unk72 - b->unk70) + (a->unk72 - a->unk70));
+    if (a->unk7E < 0) {
+        a->unk7E = 0;
+    }
+    return 3;
+}
 
 /* Separate side contacts and choose a horizontal impulse on upper-edge hits. */
 s32 func_80051A18(Obj *a, Obj *b) {
@@ -3357,8 +3429,66 @@ void func_80053B94(void *a0, void *a1) {
     func_80051284(a0, a1);
 }
 
-/* NONMATCHING notes: signed Y difference and second height use opposite registers, 5/88 words differ. */
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80053BB4);
+/* Resolve vertical overlap, allowing up to eight units before a lower-edge correction. */
+s32 func_80053BB4(u8 *a, u8 *b) {
+    s32 pad[1]; /* Preserve the collision handler's stack frame. */
+    s32 delta;
+    /* Keep the Y difference separate from the second height across the overlap test. */
+    register u32 dy __asm__("a1");
+    u16 top, bd, ad, by;
+    s16 be, ae;
+
+    if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
+        return 0;
+    }
+    if ((u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) +
+              (A16(b, 0x6C) + A16(a, 0x6C))) > S16(b, 0x6E) + S16(a, 0x6E)) {
+        return 0;
+    }
+    {
+        register u32 y __asm__("v0") = A16(a, 0x16);
+        dy = y - A16(b, 0x16);
+    }
+    by = A16(b, 0x16);
+    bd = A16(b, 0x70);
+    ad = A16(a, 0x70);
+    be = S16(b, 0x72);
+    ae = S16(a, 0x72);
+    {
+        register s32 test __asm__("v1") = bd + ad;
+        if ((u16)(dy + test) > ae + be) {
+            return 0;
+        }
+    }
+    {
+        register s32 shifted __asm__("v0") = dy << 16;
+        delta = shifted >> 16;
+    }
+    if (delta <= 0) {
+        if (a[0x9C] & 1) {
+            return 0;
+        }
+        S16(a, 0xB0) = 0;
+        top = A16(b, 0x16) - (A16(b, 0x70) + A16(a, 0x70));
+        S16(a, 0x14) = 0;
+        a[0x69] = 1;
+        S16(a, 0x7E) = 0;
+        A16(a, 0x16) = top;
+        b[0x69] = 1;
+        return 1;
+    }
+    if (!a[0x9C]) {
+        return 0;
+    }
+    if (delta < 9) {
+        return 3;
+    }
+    A16(a, 0x16) = by + ((be - bd) + (ae - ad));
+    if (S16(a, 0x7E) < 0) {
+        S16(a, 0x7E) = 0;
+    }
+    return 3;
+}
 
 /* Dispatch interaction by b[0xC] type: 3 -> func_80053BB4 (conditional), 4 -> func_80051C98, else func_80051284. */
 inline void func_80053D14(u8 *a0, u8 *a1) {
