@@ -67,7 +67,7 @@ row width D_800A39D8.
 | func_800EA7A8 | matched | Copy one map texture layer into a buffer (info2 func_800EBE5C is the same code). |
 | func_800EC4EC | matched | NPC task by unk5: animate, timed animation, walk, effect, wait for the dialogue, hide. |
 | func_800ECCF0 | matched | Carried item: follow the player's hands by facing and release on the scene or flag. |
-| func_800E84E8 | partial | Event start, as info3 func_800E8EF8 plus an outer case 2; 55/189 words differ in the event compare tree. |
+| func_800E84E8 | partial | Reset movement and process the pending event. The best count remains 55 of 189 words different. |
 | func_800EAED4 | matched | Sort eligible objects by descending Y and place their children one layer above them. |
 | func_800EBAA8 | matched | Resolve a slope or edge at a signed map index and retry after a type 9 push. |
 | func_800E9484, func_800E9EB8 | asm | Handwritten GTE code. |
@@ -106,6 +106,11 @@ handler. State 2 advances to state 3, which calls `func_8001872C`.
   to 1, and resets the dialogue sub-state.
 
 ## Matching notes
+- `func_800E84E8` uses an empty outer case 2. Grouping events 3, 10, 16,
+  18 and 155 with the default reproduces the comparison tree. A local
+  pointer to `D_8009BCA8` keeps the flag address live across calls, but GCC
+  reloads the address for three event ID reads. That draft differs in 144
+  of 192 words after the shift.
 - The subtype 1 path in `func_800ED068` inlines the parent-following
   behavior also compiled as `func_800ECC64`.
 - For `func_800ED6DC`, indexing the model and animation tables at zero
