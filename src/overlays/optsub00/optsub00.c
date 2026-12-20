@@ -563,7 +563,7 @@ void func_800E8814(void) {
 }
 
 /* Draws text entry `idx` (kind 6) at (x, y). */
-inline void func_800E889C(s16 x, s16 y, s32 idx) {
+void func_800E889C(s16 x, s16 y, s32 idx) {
     OptText t;
 
     t.x = x;
@@ -737,6 +737,7 @@ void func_800E8E78(s32 start, s32 mode) {
     u8 *palette = D_800E9CF4[2];
     s16 index = -1;
     s16 coord = start;
+    OptText t;
 
     while (*glyph != -3) {
         if (((coord + 32) & 0xFF) < 64 && index == -1) {
@@ -758,14 +759,38 @@ void func_800E8E78(s32 start, s32 mode) {
     if (D_1F8001D4->unk4C == 0) {
         switch (mode) {
         case 0:
-            func_800E889C(204, 166, 4);
+            t.x = 204;
+            t.y = 166;
+            t.kind = 6;
+            t.data = D_800E9C90[4];
+            t.font = D_800E9348;
+            t.extra = D_800E9CF4[4];
+            func_800E8B6C(&t, 0, 1, 1);
             break;
         case 1:
-            func_800E889C(100, 166, 3);
-            func_800E889C(208, 166, 4);
+            t.x = 100;
+            t.y = 166;
+            t.kind = 6;
+            t.data = D_800E9C90[3];
+            t.font = D_800E9348;
+            t.extra = D_800E9CF4[3];
+            func_800E8B6C(&t, 0, 1, 1);
+            t.x = 208;
+            t.y = 166;
+            t.kind = 6;
+            t.data = D_800E9C90[4];
+            t.font = D_800E9348;
+            t.extra = D_800E9CF4[4];
+            func_800E8B6C(&t, 0, 1, 1);
             break;
         case 2:
-            func_800E889C(112, 166, 3);
+            t.x = 112;
+            t.y = 166;
+            t.kind = 6;
+            t.data = D_800E9C90[3];
+            t.font = D_800E9348;
+            t.extra = D_800E9CF4[3];
+            func_800E8B6C(&t, 0, 1, 1);
             break;
         }
     }
