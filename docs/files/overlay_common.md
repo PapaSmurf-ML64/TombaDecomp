@@ -21,7 +21,7 @@ func_800EDB40 (plus func_800ECF6C, func_80113010 earlier).
 
 Session 2 (agent O, 2026-11-28) added ~65 more matches (see `git log`).
 Split leftovers still truncated: func_800E9C34, func_800EB6D8, func_800EB728, func_800EC5B8.
-NONMATCHING (notes in source): func_800ED87C, func_800ED7B4, func_800EDD9C,
+NONMATCHING (notes in source): func_800EDD9C,
 func_800EDE44, func_800EDCA8, func_800FE3D4, func_8010DC68, func_8011068C,
 func_8011070C, func_800FB4EC. Blocked by local rodata: func_800EEF64.
 
@@ -80,7 +80,9 @@ From the source comments; not yet described in the sections above.
 | `func_800EA5FC` | Probably: simple sub-type driven actor (0x3): type 1/2 fire event 0xE (arg 4/0) once, then wait for the animation (func_80022A50) before setting 0x4 = 2. |
 | `func_800ED5BC` | Probably: stage-dependent hook (stage 0 / stage 9). Proposed name: `common_StageHook`. |
 | `func_800ED734` | Probably: reset HUD block counters/markers and the object's motion state. Proposed name: `common_ResetHudAndMotion`. |
+| `func_800ED7B4` | Approach the indexed angle in steps of four, two or one and keep the low byte. |
 | `func_800ED840` | Probably: set 0x8C from one of two per-index byte tables, chosen by flag. |
+| `func_800ED87C` | Adjust the angle one step according to the wrapped difference from the second table. |
 | `func_800ED8C0` | Probably: play sound 0x1C, start animation D_80010DB0, reset and enter sub-state 5. |
 | `func_800ED928` | Probably: advance angle 0xB6 by HUD 0xE and toggle HUD byte 8 when crossing quadrant ranges. |
 | `func_800ED9E0` | Probably: move x by velocity 0x7C between two helper calls, then finish. |

@@ -276,8 +276,32 @@ void func_800ED788(Obj *o) {
     o->unk8C = 0;
 }
 
-/* NONMATCHING notes: same issue as func_800ED87C (byte diff copied into v1 and a2 for signed/unsigned compares); logic otherwise matches. */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ED7B4);
+/* Approach the target angle with steps of four, two or one. */
+void func_800ED7B4(Obj *o) {
+    register s32 angle __asm__("a1") = o->unk8C;
+    /* Test the signed distance and its unsigned copy in separate registers. */
+    register u32 diff __asm__("v0") = (u8)(D_80114638[o->unkB0] - angle);
+    register s32 distance __asm__("v1");
+    register u32 delta __asm__("a2");
+    do {
+        distance = diff;
+    } while (0);
+    delta = diff;
+    if (distance) {
+        diff = delta < 128;
+        if (diff) {
+            if (distance >= 4) diff = angle + 4;
+            else if ((diff = distance < 2)) diff = angle + 1;
+            else diff = angle + 2;
+        } else {
+            if (distance < 253) diff = angle - 4;
+            else if ((diff = distance < 255)) diff = angle - 2;
+            else diff = angle - 1;
+        }
+        o->unk8C = diff;
+        o->unk8C = *(u8 *)&o->unk8C;
+    }
+}
 
 extern u8 D_8011465C[];
 
@@ -290,8 +314,17 @@ void func_800ED840(Obj *o, s16 flag) {
     }
 }
 
-/* NONMATCHING notes: needs extra move of the byte diff into a1 (beqz v0 / sltiu a1); tried u8/u32 locals, param reuse. */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ED87C);
+/* Step the angle using the wrapped difference from the table entry. */
+void func_800ED87C(Obj *o) {
+    s32 angle = o->unk8C;
+    /* Keep the low byte in v0 for the zero test, then compare the copy in a1. */
+    register u32 diff __asm__("v0") = (u8)(D_8011465C[o->unkB0] - angle);
+    register u32 delta __asm__("a1") = diff;
+    if (diff) {
+        diff = delta <= 128;
+        o->unk8C = !diff ? angle + 1 : angle - 1;
+    }
+}
 
 /* Probably: play sound 0x1C, start animation D_80010DB0, reset and enter sub-state 5. */
 void func_800ED8C0(Obj *o) {
