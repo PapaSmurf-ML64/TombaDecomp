@@ -5,13 +5,13 @@ Work-in-progress matching decompilation of Tomba! (USA, SCUS-94236).
 ## Decompilation progress
 
 <!-- STATUS-BEGIN -->
-![Code matched](https://img.shields.io/badge/code-85.24%25-blue) ![Functions matched](https://img.shields.io/badge/functions-2833%2F3060-blue)
+![Code matched](https://img.shields.io/badge/code-85.39%25-blue) ![Functions matched](https://img.shields.io/badge/functions-2838%2F3060-blue)
 
 | Scope | Matched code | Bytes matched | Functions matched |
 |---|---|---:|---:|
-| **Overall** | `█████████████████░░░` 85.24% | 1,355,392 / 1,590,156 | 2,833 / 3,060 |
+| **Overall** | `█████████████████░░░` 85.39% | 1,357,900 / 1,590,156 | 2,838 / 3,060 |
 | **Main executable** | `█████████████████░░░` 83.09% | 234,792 / 282,564 | 698 / 737 |
-| **Overlays** | `█████████████████░░░` 85.70% | 1,120,600 / 1,307,592 | 2,135 / 2,323 |
+| **Overlays** | `█████████████████░░░` 85.89% | 1,123,108 / 1,307,592 | 2,140 / 2,323 |
 
 Progress measures matched game-code bytes. PsyQ 3.7 library code (~112 KB from 0x8005B38C) is excluded, and shared area-overlay code counts once.
 
@@ -51,7 +51,7 @@ All 25 configured overlay images rebuild byte-identically.
 | `x03_8011D098` | `████████████████████` 100.00% | 60 / 60 | 0 |
 | `x06_sprite` | `████████████████████` 100.00% | 35 / 35 | 0 |
 | `x04_8011DCE0` | `████████████████████` 100.00% | 52 / 52 | 0 |
-| `x01_80121748` | `█████████████████░░░` 84.58% | 49 / 55 | 4,032 |
+| `x01_80121748` | `██████████████████░░` 90.27% | 53 / 55 | 2,544 |
 | `x01_8012F908` | `████████████████████` 100.00% | 36 / 36 | 0 |
 | `x14_event` | `███████████████████░` 98.93% | 48 / 49 | 268 |
 | `dspsub3` | `████████████████████` 100.00% | 28 / 28 | 0 |
@@ -101,7 +101,7 @@ All 25 configured overlay images rebuild byte-identically.
 | `x04_80124AC8` | `████████████████████` 100.00% | 8 / 8 | 0 |
 | `x00_80132598` | `████████████████████` 100.00% | 9 / 9 | 0 |
 | `x17_event` | `████████████████████` 100.00% | 19 / 19 | 0 |
-| `x10_80115E58` | `█████████████████░░░` 85.69% | 8 / 9 | 1,020 |
+| `x10_80115E58` | `████████████████████` 100.00% | 9 / 9 | 0 |
 | `x14_8011F7E0` | `████████████████████` 100.00% | 14 / 14 | 0 |
 | `x02_sprite` | `████████████████████` 100.00% | 10 / 10 | 0 |
 | `x01_80135E84` | `███████████████░░░░░` 76.70% | 8 / 9 | 1,552 |

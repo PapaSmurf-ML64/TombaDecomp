@@ -1030,7 +1030,7 @@ s16 func_800436CC(u8 *a0, s16 a1, s16 a2) {
     return func_8004339C(a0, a1, a2);
 }
 
-/* NONMATCHING notes: 85/220 words differ in input saves, column adjustments and retry scheduling. */
+/* NONMATCHING notes: 31/220 words differ in input saves, column arithmetic and retry scheduling. */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80043740);
 
 /* Look up collision height at (x, a2) for obj (stores lookup in D_1F800278) and run a probe routine; returns its s16 result. */
@@ -1039,7 +1039,7 @@ s16 func_80043AB0(u8 *a0, s16 a1, s16 a2, s32 a3) {
     return func_80043740(a0, a1, a2, (s16)((a3 & 1) | 0xFF00));
 }
 
-/* NONMATCHING: 65/125 words differ after GCC moves the success return and shifts the scan loop. */
+/* NONMATCHING: 1 of 124 words differs. Testing the shifted count in v0 removes the final zero assignment. */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80043B3C);
 
 /* Look up collision height at (x, a2) for obj (stores lookup in D_1F800278) and run a probe routine; returns its s16 result. */
