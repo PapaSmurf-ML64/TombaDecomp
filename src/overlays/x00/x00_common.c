@@ -4864,7 +4864,69 @@ void func_801091A0(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801094B8);
+/* Map held directions to a facing-relative index and angle. */
+void func_801094B8(Obj *o) {
+    s16 angles[9] = {2048, 2048, 2048, 0, 0, 512, 1024, 1536, 1024};
+    volatile u16 *pad;
+
+    D_8009B698[11] = 8;
+    if (o->unk2E & 1) {
+        pad = D_8009C9D8;
+        if (*pad & 16) {
+            D_8009B698[11] = 0;
+            if (*pad & 128)
+                D_8009B698[11] = 7;
+            if (*pad & 32)
+                D_8009B698[11] = 1;
+        } else if (*pad & 128) {
+            D_8009B698[11] = 6;
+            if (*pad & 16)
+                D_8009B698[11] = 7;
+            if (*pad & 64)
+                D_8009B698[11] = 5;
+        } else if (*pad & 64) {
+            D_8009B698[11] = 4;
+            if (*pad & 128)
+                D_8009B698[11] = 5;
+            if (*pad & 32)
+                D_8009B698[11] = 3;
+        } else if (*pad & 32) {
+            D_8009B698[11] = 2;
+            if (*pad & 16)
+                D_8009B698[11] = 1;
+            if (*pad & 64)
+                D_8009B698[11] = 3;
+        }
+    } else {
+        pad = D_8009C9D8;
+        if (*pad & 16) {
+            D_8009B698[11] = 0;
+            if (*pad & 128)
+                D_8009B698[11] = 1;
+            if (*pad & 32)
+                D_8009B698[11] = 7;
+        } else if (*pad & 128) {
+            D_8009B698[11] = 2;
+            if (*pad & 16)
+                D_8009B698[11] = 1;
+            if (*pad & 64)
+                D_8009B698[11] = 3;
+        } else if (*pad & 64) {
+            D_8009B698[11] = 4;
+            if (*pad & 128)
+                D_8009B698[11] = 3;
+            if (*pad & 32)
+                D_8009B698[11] = 5;
+        } else if (*pad & 32) {
+            D_8009B698[11] = 6;
+            if (*pad & 16)
+                D_8009B698[11] = 7;
+            if (*pad & 64)
+                D_8009B698[11] = 5;
+        }
+    }
+    o->unk88 = angles[D_8009B698[11]];
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80109868);
 
