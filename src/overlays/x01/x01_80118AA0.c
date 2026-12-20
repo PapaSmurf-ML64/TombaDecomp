@@ -1,33 +1,30 @@
 #include "common.h"
 
-/* Spawn a type 0x31 object at a random offset from the parent. */
-static inline void spawnOffsetObject(Obj *parent) {
-    Obj *obj;
-    u16 random;
-    s32 angle;
-    s32 radius;
-
-    obj = func_800183E4();
-    if (obj != NULL) {
-        obj->unk0 = 1;
-        obj->unk2 = 0x31;
-        obj->unk3 = 1;
-        obj->unkC = 0;
-        random = func_80022570();
-        obj->unk40->w = parent->unk40->w;
-        obj->y.w = parent->y.w;
-        obj->unk44->w = parent->unk44->w;
-        radius = ((random & 1) << 11) + 0x800;
-        angle = random & 0xF0;
-        obj->unk40->w += (D_8007DB88[angle] * radius) >> 4;
-        obj->y.w += (D_8007D988[angle] * radius) >> 4;
-    }
-}
-
 /* Try spawning on alternate ticks and report 90 attempts. */
 s32 func_80118AA0(Obj *parent) {
     if ((D_1F8001F8 + D_1F800198) & 1) {
-        spawnOffsetObject(parent);
+        {
+            Obj *obj;
+            u16 random;
+            s32 angle;
+            s32 radius;
+
+            obj = func_800183E4();
+            if (obj != NULL) {
+                obj->unk0 = 1;
+                obj->unk2 = 0x31;
+                obj->unk3 = 1;
+                obj->unkC = 0;
+                random = func_80022570();
+                obj->unk40->w = parent->unk40->w;
+                obj->y.w = parent->y.w;
+                obj->unk44->w = parent->unk44->w;
+                radius = ((random & 1) << 11) + 0x800;
+                angle = random & 0xF0;
+                obj->unk40->w += (D_8007DB88[angle] * radius) >> 4;
+                obj->y.w += (D_8007D988[angle] * radius) >> 4;
+            }
+        }
         return ++parent->unk20 >= 90;
     }
     return 0;
@@ -113,7 +110,28 @@ void func_80118BC4(Obj *obj) {
 /* Try spawning on alternate ticks and report 120 attempts. */
 s32 func_80118E20(Obj *parent) {
     if ((D_1F8001F8 + D_1F800198) & 1) {
-        spawnOffsetObject(parent);
+        {
+            Obj *obj;
+            u16 random;
+            s32 angle;
+            s32 radius;
+
+            obj = func_800183E4();
+            if (obj != NULL) {
+                obj->unk0 = 1;
+                obj->unk2 = 0x31;
+                obj->unk3 = 1;
+                obj->unkC = 0;
+                random = func_80022570();
+                obj->unk40->w = parent->unk40->w;
+                obj->y.w = parent->y.w;
+                obj->unk44->w = parent->unk44->w;
+                radius = ((random & 1) << 11) + 0x800;
+                angle = random & 0xF0;
+                obj->unk40->w += (D_8007DB88[angle] * radius) >> 4;
+                obj->y.w += (D_8007D988[angle] * radius) >> 4;
+            }
+        }
         return ++parent->unk20 >= 120;
     }
     return 0;
@@ -297,47 +315,6 @@ void func_8011923C(Obj *obj) {
 
 extern void *D_8013D934[];
 
-/* Set the four corners of the strip joining this part to its parent. */
-static inline void initStrip(Obj *obj, s32 setAnimation) {
-    GteSVec *v = (GteSVec *)&obj->unkB4;
-    Obj *parent;
-    s16 dx, dy;
-
-    if (setAnimation) {
-        obj->unk24 = D_8013D934[0];
-    }
-    parent = obj->unk90;
-    dy = parent->y.h.i - obj->y.h.i;
-    dx = parent->unk40->h.i - obj->unk40->h.i;
-    if (D_1F8001C8 & 1) {
-        v[0].y = 0;
-        v[0].x = 0;
-        v[1].y = 0;
-        v[1].x = 0;
-        v[2].y = dy;
-        v[2].x = 0;
-        v[3].y = dy;
-        v[3].x = 0;
-        v[0].z = dx - obj->unk6C;
-        v[1].z = dx + obj->unk6E;
-        v[2].z = dx - obj->unk6C;
-        v[3].z = dx + obj->unk6E;
-    } else {
-        v[0].y = 0;
-        v[0].z = 0;
-        v[1].y = 0;
-        v[1].z = 0;
-        v[2].y = dy;
-        v[2].z = 0;
-        v[3].y = dy;
-        v[3].z = 0;
-        v[0].x = dx - obj->unk6C;
-        v[1].x = dx + obj->unk6E;
-        v[2].x = dx - obj->unk6C;
-        v[3].x = dx + obj->unk6E;
-    }
-}
-
 extern void *D_8013D924;
 extern u8 D_8013B7B4[];
 void func_80119878(Obj *obj);
@@ -386,7 +363,42 @@ void func_80119510(Obj *obj) {
             obj->unk6C = 4;
             obj->unk6E = 4;
             obj->unk70 = 0;
-            initStrip(obj, 0);
+            {
+                GteSVec *v = (GteSVec *)&obj->unkB4;
+                Obj *parent;
+                s16 dx, dy;
+
+                parent = obj->unk90;
+                dy = parent->y.h.i - obj->y.h.i;
+                dx = parent->unk40->h.i - obj->unk40->h.i;
+                if (D_1F8001C8 & 1) {
+                    v[0].y = 0;
+                    v[0].x = 0;
+                    v[1].y = 0;
+                    v[1].x = 0;
+                    v[2].y = dy;
+                    v[2].x = 0;
+                    v[3].y = dy;
+                    v[3].x = 0;
+                    v[0].z = dx - obj->unk6C;
+                    v[1].z = dx + obj->unk6E;
+                    v[2].z = dx - obj->unk6C;
+                    v[3].z = dx + obj->unk6E;
+                } else {
+                    v[0].y = 0;
+                    v[0].z = 0;
+                    v[1].y = 0;
+                    v[1].z = 0;
+                    v[2].y = dy;
+                    v[2].z = 0;
+                    v[3].y = dy;
+                    v[3].z = 0;
+                    v[0].x = dx - obj->unk6C;
+                    v[1].x = dx + obj->unk6E;
+                    v[2].x = dx - obj->unk6C;
+                    v[3].x = dx + obj->unk6E;
+                }
+            }
             break;
         }
         break;
@@ -450,25 +462,56 @@ void func_80119878(Obj *obj) {
     }
 }
 
-/* Restore the saved position and clear both movement axes. */
-static inline void resetMotion(Obj *obj) {
-    obj->y.w = obj->unk34;
-    obj->unk40->w = obj->unk30;
-    obj->unk80 = 0;
-    obj->unk82 = 0;
-    obj->unk7C = 0;
-    obj->unk7E = 0;
-    obj->unk84 = 0;
-    obj->unk88 = 0;
-    obj->unk74 = 0;
-}
-
 /* Restore the starting position and initialize the strip on the linked part. */
 void func_8011992C(Obj *obj) {
     if (!obj->unk6) {
-        resetMotion(obj);
+        obj->y.w = obj->unk34;
+        obj->unk40->w = obj->unk30;
+        obj->unk80 = 0;
+        obj->unk82 = 0;
+        obj->unk7C = 0;
+        obj->unk7E = 0;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk74 = 0;
         if (obj->unk3) {
-            initStrip(obj, 1);
+            {
+                GteSVec *v = (GteSVec *)&obj->unkB4;
+                Obj *parent;
+                s16 dx, dy;
+
+                obj->unk24 = D_8013D934[0];
+                parent = obj->unk90;
+                dy = parent->y.h.i - obj->y.h.i;
+                dx = parent->unk40->h.i - obj->unk40->h.i;
+                if (D_1F8001C8 & 1) {
+                    v[0].y = 0;
+                    v[0].x = 0;
+                    v[1].y = 0;
+                    v[1].x = 0;
+                    v[2].y = dy;
+                    v[2].x = 0;
+                    v[3].y = dy;
+                    v[3].x = 0;
+                    v[0].z = dx - obj->unk6C;
+                    v[1].z = dx + obj->unk6E;
+                    v[2].z = dx - obj->unk6C;
+                    v[3].z = dx + obj->unk6E;
+                } else {
+                    v[0].y = 0;
+                    v[0].z = 0;
+                    v[1].y = 0;
+                    v[1].z = 0;
+                    v[2].y = dy;
+                    v[2].z = 0;
+                    v[3].y = dy;
+                    v[3].z = 0;
+                    v[0].x = dx - obj->unk6C;
+                    v[1].x = dx + obj->unk6E;
+                    v[2].x = dx - obj->unk6C;
+                    v[3].x = dx + obj->unk6E;
+                }
+            }
         }
         obj->unk6++;
     }
@@ -502,17 +545,6 @@ extern u8 D_8013B7AC[];
 void func_80118534(s32 x, s32 y, s32 z);
 Obj *func_80135A94(s16 flags, s16 value, s16 number, s16 x, s16 y, s16 z);
 
-/* Trigger the effect and sound once on the return stroke. */
-static inline void triggerReturnEffect(Obj *obj) {
-    func_80118534(obj->unk40->h.i, obj->y.h.i, obj->unk44->h.i);
-    obj->unk6B = 1;
-    if (!D_8009BCCA) {
-        func_8001FFE8(68);
-    } else {
-        func_8001FFE8(73);
-    }
-}
-
 /* Oscillate, spawn the selected object on the return stroke, then settle. */
 void func_80119BAC(Obj *obj) {
     Obj *part;
@@ -520,7 +552,15 @@ void func_80119BAC(Obj *obj) {
 
     switch (obj->unk6) {
     case 0:
-        resetMotion(obj);
+        obj->y.w = obj->unk34;
+        obj->unk40->w = obj->unk30;
+        obj->unk80 = 0;
+        obj->unk82 = 0;
+        obj->unk7C = 0;
+        obj->unk7E = 0;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk74 = 0;
         obj->unk82 = 0x340;
         /* Use scalar stores to keep each flag load after the position reset. */
         if (!obj->unk74) {
@@ -606,7 +646,13 @@ void func_80119BAC(Obj *obj) {
                     part->y.w = obj->y.w;
                     part->unk44->w = obj->unk44->w;
                     obj->unk98 = 1;
-                    triggerReturnEffect(obj);
+                    func_80118534(obj->unk40->h.i, obj->y.h.i, obj->unk44->h.i);
+                    obj->unk6B = 1;
+                    if (!D_8009BCCA) {
+                        func_8001FFE8(68);
+                    } else {
+                        func_8001FFE8(73);
+                    }
                 }
                 break;
             case 0:
@@ -617,7 +663,13 @@ void func_80119BAC(Obj *obj) {
                     obj->unk90 = func_80135A94(0, 0, obj->unkC, obj->x.h.i, obj->y.h.i, obj->z.h.i);
                     obj->unk98 = 1;
                     if (obj->unk90) {
-                        triggerReturnEffect(obj);
+                        func_80118534(obj->unk40->h.i, obj->y.h.i, obj->unk44->h.i);
+                        obj->unk6B = 1;
+                        if (!D_8009BCCA) {
+                            func_8001FFE8(68);
+                        } else {
+                            func_8001FFE8(73);
+                        }
                     }
                 }
                 break;
@@ -625,7 +677,13 @@ void func_80119BAC(Obj *obj) {
         }
         if (((obj->unk88 >> 8) & 255) > 64) {
             if (!obj->unk6B) {
-                triggerReturnEffect(obj);
+                func_80118534(obj->unk40->h.i, obj->y.h.i, obj->unk44->h.i);
+                obj->unk6B = 1;
+                if (!D_8009BCCA) {
+                    func_8001FFE8(68);
+                } else {
+                    func_8001FFE8(73);
+                }
             }
             obj->unk0 = 1;
             obj->unk80 = 0;
@@ -635,7 +693,15 @@ void func_80119BAC(Obj *obj) {
             obj->unk40->w = obj->unk30;
             if (obj->y.w >= obj->unk34) {
                 obj->unk6++;
-                resetMotion(obj);
+                obj->y.w = obj->unk34;
+                obj->unk40->w = obj->unk30;
+                obj->unk80 = 0;
+                obj->unk82 = 0;
+                obj->unk7C = 0;
+                obj->unk7E = 0;
+                obj->unk84 = 0;
+                obj->unk88 = 0;
+                obj->unk74 = 0;
                 obj->unk82 = 512;
             }
         }
@@ -655,31 +721,19 @@ void func_80119BAC(Obj *obj) {
         }
         break;
     case 5:
-        resetMotion(obj);
+        obj->y.w = obj->unk34;
+        obj->unk40->w = obj->unk30;
+        obj->unk80 = 0;
+        obj->unk82 = 0;
+        obj->unk7C = 0;
+        obj->unk7E = 0;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk74 = 0;
         obj->unk5 = 0;
         obj->unk6 = 0;
         obj->unk68 = 0;
         break;
-    }
-}
-
-/* Move the far end of the strip as the parent moves. */
-static inline void updateStrip(Obj *obj) {
-    GteSVec *v = (GteSVec *)&obj->unkB4;
-    Obj *parent = obj->unk90;
-    s16 dy = parent->y.h.i - obj->y.h.i;
-    s16 dx = parent->unk40->h.i - obj->unk40->h.i;
-
-    if (D_1F8001C8 & 1) {
-        v[2].y = dy;
-        v[3].y = dy;
-        v[2].z = dx - obj->unk6C;
-        v[3].z = dx + obj->unk6E;
-    } else {
-        v[2].y = dy;
-        v[3].y = dy;
-        v[2].x = dx - obj->unk6C;
-        v[3].x = dx + obj->unk6E;
     }
 }
 
@@ -691,7 +745,42 @@ void func_8011A24C(Obj *obj) {
     case 0:
         *(s16 *)&obj->unkAC = 0;
         obj->unk6++;
-        initStrip(obj, 0);
+        {
+            GteSVec *v = (GteSVec *)&obj->unkB4;
+            Obj *parent;
+            s16 dx, dy;
+
+            parent = obj->unk90;
+            dy = parent->y.h.i - obj->y.h.i;
+            dx = parent->unk40->h.i - obj->unk40->h.i;
+            if (D_1F8001C8 & 1) {
+                v[0].y = 0;
+                v[0].x = 0;
+                v[1].y = 0;
+                v[1].x = 0;
+                v[2].y = dy;
+                v[2].x = 0;
+                v[3].y = dy;
+                v[3].x = 0;
+                v[0].z = dx - obj->unk6C;
+                v[1].z = dx + obj->unk6E;
+                v[2].z = dx - obj->unk6C;
+                v[3].z = dx + obj->unk6E;
+            } else {
+                v[0].y = 0;
+                v[0].z = 0;
+                v[1].y = 0;
+                v[1].z = 0;
+                v[2].y = dy;
+                v[2].z = 0;
+                v[3].y = dy;
+                v[3].z = 0;
+                v[0].x = dx - obj->unk6C;
+                v[1].x = dx + obj->unk6E;
+                v[2].x = dx - obj->unk6C;
+                v[3].x = dx + obj->unk6E;
+            }
+        }
         break;
     case 1:
         obj->unk88 = obj->unk90->unk88;
@@ -709,16 +798,67 @@ void func_8011A24C(Obj *obj) {
         /* fall through */
     case 2:
         *(s16 *)&obj->unkAC = 0;
-        updateStrip(obj);
+        {
+            GteSVec *v = (GteSVec *)&obj->unkB4;
+            Obj *parent = obj->unk90;
+            s16 dy = parent->y.h.i - obj->y.h.i;
+            s16 dx = parent->unk40->h.i - obj->unk40->h.i;
+
+            if (D_1F8001C8 & 1) {
+                v[2].y = dy;
+                v[3].y = dy;
+                v[2].z = dx - obj->unk6C;
+                v[3].z = dx + obj->unk6E;
+            } else {
+                v[2].y = dy;
+                v[3].y = dy;
+                v[2].x = dx - obj->unk6C;
+                v[3].x = dx + obj->unk6E;
+            }
+        }
         break;
     case 3:
         obj->unk6C = 4;
         obj->unk6E = 4;
         *(s16 *)&obj->unkAC = 3;
-        updateStrip(obj);
+        {
+            GteSVec *v = (GteSVec *)&obj->unkB4;
+            Obj *parent = obj->unk90;
+            s16 dy = parent->y.h.i - obj->y.h.i;
+            s16 dx = parent->unk40->h.i - obj->unk40->h.i;
+
+            if (D_1F8001C8 & 1) {
+                v[2].y = dy;
+                v[3].y = dy;
+                v[2].z = dx - obj->unk6C;
+                v[3].z = dx + obj->unk6E;
+            } else {
+                v[2].y = dy;
+                v[3].y = dy;
+                v[2].x = dx - obj->unk6C;
+                v[3].x = dx + obj->unk6E;
+            }
+        }
         break;
     case 4:
-        updateStrip(obj);
+        {
+            GteSVec *v = (GteSVec *)&obj->unkB4;
+            Obj *parent = obj->unk90;
+            s16 dy = parent->y.h.i - obj->y.h.i;
+            s16 dx = parent->unk40->h.i - obj->unk40->h.i;
+
+            if (D_1F8001C8 & 1) {
+                v[2].y = dy;
+                v[3].y = dy;
+                v[2].z = dx - obj->unk6C;
+                v[3].z = dx + obj->unk6E;
+            } else {
+                v[2].y = dy;
+                v[3].y = dy;
+                v[2].x = dx - obj->unk6C;
+                v[3].x = dx + obj->unk6E;
+            }
+        }
         break;
     case 5:
         *(s16 *)&obj->unkAC = 0;
@@ -731,7 +871,15 @@ void func_8011A24C(Obj *obj) {
 void func_8011A4B4(Obj *obj) {
     switch (obj->unk6) {
     case 0:
-        resetMotion(obj);
+        obj->y.w = obj->unk34;
+        obj->unk40->w = obj->unk30;
+        obj->unk80 = 0;
+        obj->unk82 = 0;
+        obj->unk7C = 0;
+        obj->unk7E = 0;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk74 = 0;
         if (obj->unk9A) {
             if ((obj->unk2E >> 1) & 1) {
                 obj->unk74 = 768;
@@ -797,7 +945,15 @@ void func_8011A4B4(Obj *obj) {
     case 2:
         obj->unk5 = 0;
         obj->unk6 = 0;
-        resetMotion(obj);
+        obj->y.w = obj->unk34;
+        obj->unk40->w = obj->unk30;
+        obj->unk80 = 0;
+        obj->unk82 = 0;
+        obj->unk7C = 0;
+        obj->unk7E = 0;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk74 = 0;
         break;
     }
 }
@@ -809,10 +965,63 @@ void func_8011A7E8(Obj *obj) {
     switch (state) {
     case 0:
         obj->unk6 = state + 1;
-        initStrip(obj, 1);
+        {
+            GteSVec *v = (GteSVec *)&obj->unkB4;
+            Obj *parent;
+            s16 dx, dy;
+
+            obj->unk24 = D_8013D934[0];
+            parent = obj->unk90;
+            dy = parent->y.h.i - obj->y.h.i;
+            dx = parent->unk40->h.i - obj->unk40->h.i;
+            if (D_1F8001C8 & 1) {
+                v[0].y = 0;
+                v[0].x = 0;
+                v[1].y = 0;
+                v[1].x = 0;
+                v[2].y = dy;
+                v[2].x = 0;
+                v[3].y = dy;
+                v[3].x = 0;
+                v[0].z = dx - obj->unk6C;
+                v[1].z = dx + obj->unk6E;
+                v[2].z = dx - obj->unk6C;
+                v[3].z = dx + obj->unk6E;
+            } else {
+                v[0].y = 0;
+                v[0].z = 0;
+                v[1].y = 0;
+                v[1].z = 0;
+                v[2].y = dy;
+                v[2].z = 0;
+                v[3].y = dy;
+                v[3].z = 0;
+                v[0].x = dx - obj->unk6C;
+                v[1].x = dx + obj->unk6E;
+                v[2].x = dx - obj->unk6C;
+                v[3].x = dx + obj->unk6E;
+            }
+        }
         break;
     case 1:
-        updateStrip(obj);
+        {
+            GteSVec *v = (GteSVec *)&obj->unkB4;
+            Obj *parent = obj->unk90;
+            s16 dy = parent->y.h.i - obj->y.h.i;
+            s16 dx = parent->unk40->h.i - obj->unk40->h.i;
+
+            if (D_1F8001C8 & 1) {
+                v[2].y = dy;
+                v[3].y = dy;
+                v[2].z = dx - obj->unk6C;
+                v[3].z = dx + obj->unk6E;
+            } else {
+                v[2].y = dy;
+                v[3].y = dy;
+                v[2].x = dx - obj->unk6C;
+                v[3].x = dx + obj->unk6E;
+            }
+        }
         break;
     case 2:
         break;
@@ -826,7 +1035,15 @@ void func_8011A974(Obj *obj) {
     switch (state) {
     case 0:
         obj->unk6 = state + 1;
-        resetMotion(obj);
+        obj->y.w = obj->unk34;
+        obj->unk40->w = obj->unk30;
+        obj->unk80 = 0;
+        obj->unk82 = 0;
+        obj->unk7C = 0;
+        obj->unk7E = 0;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk74 = 0;
         obj->unk82 = 512;
         break;
     case 1:
@@ -840,7 +1057,15 @@ void func_8011A974(Obj *obj) {
     case 2:
         obj->unk5 = 0;
         obj->unk6 = 0;
-        resetMotion(obj);
+        obj->y.w = obj->unk34;
+        obj->unk40->w = obj->unk30;
+        obj->unk80 = 0;
+        obj->unk82 = 0;
+        obj->unk7C = 0;
+        obj->unk7E = 0;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk74 = 0;
         break;
     }
 }
@@ -851,15 +1076,84 @@ void func_8011AA9C(Obj *obj) {
     case 0:
         *(s16 *)&obj->unkAC = 3;
         obj->unk6++;
-        initStrip(obj, 0);
+        {
+            GteSVec *v = (GteSVec *)&obj->unkB4;
+            Obj *parent;
+            s16 dx, dy;
+
+            parent = obj->unk90;
+            dy = parent->y.h.i - obj->y.h.i;
+            dx = parent->unk40->h.i - obj->unk40->h.i;
+            if (D_1F8001C8 & 1) {
+                v[0].y = 0;
+                v[0].x = 0;
+                v[1].y = 0;
+                v[1].x = 0;
+                v[2].y = dy;
+                v[2].x = 0;
+                v[3].y = dy;
+                v[3].x = 0;
+                v[0].z = dx - obj->unk6C;
+                v[1].z = dx + obj->unk6E;
+                v[2].z = dx - obj->unk6C;
+                v[3].z = dx + obj->unk6E;
+            } else {
+                v[0].y = 0;
+                v[0].z = 0;
+                v[1].y = 0;
+                v[1].z = 0;
+                v[2].y = dy;
+                v[2].z = 0;
+                v[3].y = dy;
+                v[3].z = 0;
+                v[0].x = dx - obj->unk6C;
+                v[1].x = dx + obj->unk6E;
+                v[2].x = dx - obj->unk6C;
+                v[3].x = dx + obj->unk6E;
+            }
+        }
         break;
     case 1:
         *(s16 *)&obj->unkAC = 3;
-        updateStrip(obj);
+        {
+            GteSVec *v = (GteSVec *)&obj->unkB4;
+            Obj *parent = obj->unk90;
+            s16 dy = parent->y.h.i - obj->y.h.i;
+            s16 dx = parent->unk40->h.i - obj->unk40->h.i;
+
+            if (D_1F8001C8 & 1) {
+                v[2].y = dy;
+                v[3].y = dy;
+                v[2].z = dx - obj->unk6C;
+                v[3].z = dx + obj->unk6E;
+            } else {
+                v[2].y = dy;
+                v[3].y = dy;
+                v[2].x = dx - obj->unk6C;
+                v[3].x = dx + obj->unk6E;
+            }
+        }
         break;
     case 2:
         *(s16 *)&obj->unkAC = 0;
-        updateStrip(obj);
+        {
+            GteSVec *v = (GteSVec *)&obj->unkB4;
+            Obj *parent = obj->unk90;
+            s16 dy = parent->y.h.i - obj->y.h.i;
+            s16 dx = parent->unk40->h.i - obj->unk40->h.i;
+
+            if (D_1F8001C8 & 1) {
+                v[2].y = dy;
+                v[3].y = dy;
+                v[2].z = dx - obj->unk6C;
+                v[3].z = dx + obj->unk6E;
+            } else {
+                v[2].y = dy;
+                v[3].y = dy;
+                v[2].x = dx - obj->unk6C;
+                v[3].x = dx + obj->unk6E;
+            }
+        }
         break;
     }
     obj->unk24 = D_8013D934[*(s16 *)&obj->unkAC];
@@ -869,7 +1163,15 @@ void func_8011AA9C(Obj *obj) {
 void func_8011ACA8(Obj *obj) {
     switch (obj->unk6) {
     case 0:
-        resetMotion(obj);
+        obj->y.w = obj->unk34;
+        obj->unk40->w = obj->unk30;
+        obj->unk80 = 0;
+        obj->unk82 = 0;
+        obj->unk7C = 0;
+        obj->unk7E = 0;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk74 = 0;
         obj->unk82 = 512;
         obj->unk7E = -128;
         obj->unk20 = 0;
@@ -892,7 +1194,15 @@ void func_8011ACA8(Obj *obj) {
         }
         break;
     case 2:
-        resetMotion(obj);
+        obj->y.w = obj->unk34;
+        obj->unk40->w = obj->unk30;
+        obj->unk80 = 0;
+        obj->unk82 = 0;
+        obj->unk7C = 0;
+        obj->unk7E = 0;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk74 = 0;
         obj->unk20 = 0;
         obj->unk5 = 0;
         obj->unk6 = 0;
@@ -908,10 +1218,63 @@ void func_8011AE2C(Obj *obj) {
     case 0:
         obj->unk6 = state + 1;
         *(s16 *)&obj->unkAC = 0;
-        initStrip(obj, 1);
+        {
+            GteSVec *v = (GteSVec *)&obj->unkB4;
+            Obj *parent;
+            s16 dx, dy;
+
+            obj->unk24 = D_8013D934[0];
+            parent = obj->unk90;
+            dy = parent->y.h.i - obj->y.h.i;
+            dx = parent->unk40->h.i - obj->unk40->h.i;
+            if (D_1F8001C8 & 1) {
+                v[0].y = 0;
+                v[0].x = 0;
+                v[1].y = 0;
+                v[1].x = 0;
+                v[2].y = dy;
+                v[2].x = 0;
+                v[3].y = dy;
+                v[3].x = 0;
+                v[0].z = dx - obj->unk6C;
+                v[1].z = dx + obj->unk6E;
+                v[2].z = dx - obj->unk6C;
+                v[3].z = dx + obj->unk6E;
+            } else {
+                v[0].y = 0;
+                v[0].z = 0;
+                v[1].y = 0;
+                v[1].z = 0;
+                v[2].y = dy;
+                v[2].z = 0;
+                v[3].y = dy;
+                v[3].z = 0;
+                v[0].x = dx - obj->unk6C;
+                v[1].x = dx + obj->unk6E;
+                v[2].x = dx - obj->unk6C;
+                v[3].x = dx + obj->unk6E;
+            }
+        }
         break;
     case 1:
-        updateStrip(obj);
+        {
+            GteSVec *v = (GteSVec *)&obj->unkB4;
+            Obj *parent = obj->unk90;
+            s16 dy = parent->y.h.i - obj->y.h.i;
+            s16 dx = parent->unk40->h.i - obj->unk40->h.i;
+
+            if (D_1F8001C8 & 1) {
+                v[2].y = dy;
+                v[3].y = dy;
+                v[2].z = dx - obj->unk6C;
+                v[3].z = dx + obj->unk6E;
+            } else {
+                v[2].y = dy;
+                v[3].y = dy;
+                v[2].x = dx - obj->unk6C;
+                v[3].x = dx + obj->unk6E;
+            }
+        }
         break;
     case 2:
         break;
@@ -1504,34 +1867,34 @@ s32 func_8011C5B4(s32 index) {
     return -D_800A37F2[index][0] & 0xFFF;
 }
 
-/* Accelerate the two adjacent points in opposite directions along their arcs. */
-static inline void swingPoint(SwingPoint *point, s32 direction) {
-    if (point->speed == 1) {
-        func_8001FFE8(direction > 0 ? 75 : 76);
-    }
-    if (point->speed < 32) {
-        point->speed++;
-    }
-    if (direction > 0) {
-        point->angle += point->speed >> 2;
-    } else {
-        point->angle -= point->speed >> 2;
-    }
-    point->y = point->centerY - rcos(point->angle) * point->radius / 4096;
-    point->x = point->centerX + rsin(point->angle) * point->radius / 4096;
-    point->tilt = (point->angle - 4096) / 2 + 100;
-}
-
 /* Advance each point while its angle remains within the corresponding limit. */
 void func_8011C5DC(Obj *obj) {
     SwingPoint *point = &D_800A37D8[obj->unk3];
 
     if (point->angle < point->maxAngle) {
-        swingPoint(point, 1);
+        if (point->speed == 1) {
+            func_8001FFE8(75);
+        }
+        if (point->speed < 32) {
+            point->speed++;
+        }
+        point->angle += point->speed >> 2;
+        point->y = point->centerY - rcos(point->angle) * point->radius / 4096;
+        point->x = point->centerX + rsin(point->angle) * point->radius / 4096;
+        point->tilt = (point->angle - 4096) / 2 + 100;
     }
     point = &D_800A37FA[obj->unk3];
     if (point->angle > point->minAngle) {
-        swingPoint(point, -1);
+        if (point->speed == 1) {
+            func_8001FFE8(76);
+        }
+        if (point->speed < 32) {
+            point->speed++;
+        }
+        point->angle -= point->speed >> 2;
+        point->y = point->centerY - rcos(point->angle) * point->radius / 4096;
+        point->x = point->centerX + rsin(point->angle) * point->radius / 4096;
+        point->tilt = (point->angle - 4096) / 2 + 100;
     }
 }
 
@@ -1727,36 +2090,43 @@ void func_8011CA8C(Obj *obj) {
     }
 }
 
-/* Initialize the bounds and scale the original facing value into the motion field. */
-static inline void initWideObject(Obj *obj, s32 width, s32 byteFacing) {
-    obj->unk6C = 118;
-    obj->unk6E = width;
-    obj->unk70 = 4;
-    obj->unk72 = 8;
-    obj->unkA = 17;
-    obj->unk84 = 0;
-    obj->unk88 = 0;
-    obj->unk8C = 0;
-    if (byteFacing) {
-        obj->unk7A = 0;
-    }
-    obj->unk80 = 0;
-    obj->unk82 = 0;
-    obj->unk7C = 0;
-    obj->unk38 = (byteFacing ? (s8)obj->unk2E : obj->unk2E) * 4096;
-    obj->unk2E = 2;
-    obj->unk69 = 0;
-    obj->unk4++;
-}
-
 /* The wider variant uses only the signed low byte of the initial facing. */
 void func_8011CDD8(Obj *obj) {
     switch (obj->unk3) {
     case 0:
-        initWideObject(obj, 238, 1);
+        obj->unk6C = 118;
+        obj->unk6E = 238;
+        obj->unk70 = 4;
+        obj->unk72 = 8;
+        obj->unkA = 17;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        obj->unk7A = 0;
+        obj->unk80 = 0;
+        obj->unk82 = 0;
+        obj->unk7C = 0;
+        obj->unk38 = (s8)obj->unk2E * 4096;
+        obj->unk2E = 2;
+        obj->unk69 = 0;
+        obj->unk4++;
         break;
     case 1:
-        initWideObject(obj, 236, 0);
+        obj->unk6C = 118;
+        obj->unk6E = 236;
+        obj->unk70 = 4;
+        obj->unk72 = 8;
+        obj->unkA = 17;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        obj->unk80 = 0;
+        obj->unk82 = 0;
+        obj->unk7C = 0;
+        obj->unk38 = obj->unk2E * 4096;
+        obj->unk2E = 2;
+        obj->unk69 = 0;
+        obj->unk4++;
         break;
     }
 }
@@ -1854,10 +2224,39 @@ void func_8011D0E4(Obj *obj) {
     case 0:
         switch (obj->unk3) {
         case 0:
-            initWideObject(obj, 238, 1);
+            obj->unk6C = 118;
+            obj->unk6E = 238;
+            obj->unk70 = 4;
+            obj->unk72 = 8;
+            obj->unkA = 17;
+            obj->unk84 = 0;
+            obj->unk88 = 0;
+            obj->unk8C = 0;
+            obj->unk7A = 0;
+            obj->unk80 = 0;
+            obj->unk82 = 0;
+            obj->unk7C = 0;
+            obj->unk38 = (s8)obj->unk2E * 4096;
+            obj->unk2E = 2;
+            obj->unk69 = 0;
+            obj->unk4++;
             break;
         case 1:
-            initWideObject(obj, 236, 0);
+            obj->unk6C = 118;
+            obj->unk6E = 236;
+            obj->unk70 = 4;
+            obj->unk72 = 8;
+            obj->unkA = 17;
+            obj->unk84 = 0;
+            obj->unk88 = 0;
+            obj->unk8C = 0;
+            obj->unk80 = 0;
+            obj->unk82 = 0;
+            obj->unk7C = 0;
+            obj->unk38 = obj->unk2E * 4096;
+            obj->unk2E = 2;
+            obj->unk69 = 0;
+            obj->unk4++;
             break;
         }
         if (obj->unkC && D_8009BCA0.unk576 == 4) {

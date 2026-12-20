@@ -16,22 +16,6 @@ typedef struct {
 
 void func_8011E210(Obj *obj);
 
-/* Lower all four corners by the current whole-pixel step. */
-static inline void lowerStripQuad(Obj *obj, StripQuad *quad) {
-    quad->topLeft += obj->unk82 >> 8;
-    quad->topRight += obj->unk82 >> 8;
-    quad->bottomLeft += obj->unk82 >> 8;
-    quad->bottomRight += obj->unk82 >> 8;
-}
-
-/* Raise all four corners by the current whole-pixel step. */
-static inline void raiseStripQuad(Obj *obj, StripQuad *quad) {
-    quad->topLeft -= obj->unk82 >> 8;
-    quad->topRight -= obj->unk82 >> 8;
-    quad->bottomLeft -= obj->unk82 >> 8;
-    quad->bottomRight -= obj->unk82 >> 8;
-}
-
 /* Bend the strip at the contact point and damp the oscillation after impact. */
 void func_8011D874(Obj *obj, s16 offset) {
     /* Reuse a3 for the header and first quad to keep one advancing pointer. */
@@ -115,7 +99,10 @@ void func_8011D874(Obj *obj, s16 offset) {
         flags += obj->unk6B;
         switch (*flags) {
         case 0:
-            lowerStripQuad(obj, quad);
+            quad->topLeft += obj->unk82 >> 8;
+            quad->topRight += obj->unk82 >> 8;
+            quad->bottomLeft += obj->unk82 >> 8;
+            quad->bottomRight += obj->unk82 >> 8;
             break;
         case 1:
             quad->topLeft = quad->topRight;
@@ -139,7 +126,10 @@ void func_8011D874(Obj *obj, s16 offset) {
         /* Finish the four height updates before reading the player state. */
         do {
             quad = base + obj->unk6B;
-            raiseStripQuad(obj, quad);
+            quad->topLeft -= obj->unk82 >> 8;
+            quad->topRight -= obj->unk82 >> 8;
+            quad->bottomLeft -= obj->unk82 >> 8;
+            quad->bottomRight -= obj->unk82 >> 8;
         } while (0);
         if (!D_800A5434) {
             D_800A53AE -= obj->unk82 >> 8;
@@ -176,7 +166,10 @@ void func_8011D874(Obj *obj, s16 offset) {
         /* fall through */
     case 5:
         quad = base + obj->unk6B;
-        lowerStripQuad(obj, quad);
+        quad->topLeft += obj->unk82 >> 8;
+        quad->topRight += obj->unk82 >> 8;
+        quad->bottomLeft += obj->unk82 >> 8;
+        quad->bottomRight += obj->unk82 >> 8;
         if (quad->topLeft >= obj->unk34) {
             obj->unk5++;
         }
@@ -191,7 +184,10 @@ void func_8011D874(Obj *obj, s16 offset) {
         break;
     case 6:
         quad = base + obj->unk6B;
-        raiseStripQuad(obj, quad);
+        quad->topLeft -= obj->unk82 >> 8;
+        quad->topRight -= obj->unk82 >> 8;
+        quad->bottomLeft -= obj->unk82 >> 8;
+        quad->bottomRight -= obj->unk82 >> 8;
         if (quad->topLeft <= 0) {
             obj->unk5 -= 2;
         }
@@ -228,7 +224,10 @@ void func_8011D874(Obj *obj, s16 offset) {
         /* fall through */
     case 9:
         quad = base + obj->unk6B;
-        lowerStripQuad(obj, quad);
+        quad->topLeft += obj->unk82 >> 8;
+        quad->topRight += obj->unk82 >> 8;
+        quad->bottomLeft += obj->unk82 >> 8;
+        quad->bottomRight += obj->unk82 >> 8;
         if (quad->topLeft >= obj->unk34) {
             obj->unk5++;
         }
@@ -239,7 +238,10 @@ void func_8011D874(Obj *obj, s16 offset) {
         break;
     case 10:
         quad = base + obj->unk6B;
-        raiseStripQuad(obj, quad);
+        quad->topLeft -= obj->unk82 >> 8;
+        quad->topRight -= obj->unk82 >> 8;
+        quad->bottomLeft -= obj->unk82 >> 8;
+        quad->bottomRight -= obj->unk82 >> 8;
         if (quad->topLeft <= 0) {
             obj->unk5 -= 2;
         }
@@ -378,20 +380,6 @@ void func_8011E4F8(u8 *obj) {
 extern u8 D_80011F90[][4];
 extern void *D_8013DA80, *D_8013DA84;
 
-/* Preserve the signed frame offset and wrap the angle to a byte. */
-static inline u8 x01_Back(u32 a, s8 o) {
-    s16 t = a + 0x80 - o;
-
-    return t;
-}
-
-/* Byte angle o past the player's angle a. */
-static inline u8 x01_Fwd(s8 o, u32 a) {
-    s16 t = o + a;
-
-    return t;
-}
-
 /* Attach to the player at the offset of its current animation frame; release on the listed events. */
 void func_8011E600(Obj *obj) {
     u8 *entry;
@@ -430,10 +418,20 @@ void func_8011E600(Obj *obj) {
         } else {
             obj->unk24 = D_8013DA80;
         }
+        /* Load an unsigned byte, then sign-extend it in the facing-specific
+           register before wrapping the result. */
         if (obj->unk2E & 1) {
-            angle = x01_Back(D_800A5398.unk8C, entry[2]);
+            register s32 delta asm("v1") = *(volatile u8 *)&entry[2];
+            register s32 base asm("v0") = D_800A5398.unk8C;
+
+            delta = (s8)delta;
+            base += 128;
+            angle = (u8)(base - delta);
         } else {
-            angle = x01_Fwd(entry[2], D_800A5398.unk8C);
+            register s32 delta asm("v0") = *(volatile u8 *)&entry[2];
+
+            delta = (s8)delta;
+            angle = (u8)(delta + D_800A5398.unk8C);
         }
         dx = func_8002296C(angle, (s8)entry[3]);
         angle = func_8002293C(angle, (s8)entry[3]);
@@ -449,10 +447,20 @@ void func_8011E600(Obj *obj) {
         break;
     case 1:
         entry = D_80011F90[D_80012014[*(u16 *)D_800A5398.unk24]];
+        /* Load an unsigned byte, then sign-extend it in the facing-specific
+           register before wrapping the result. */
         if (obj->unk2E & 1) {
-            angle = x01_Back(D_800A5398.unk8C, entry[2]);
+            register s32 delta asm("v1") = *(volatile u8 *)&entry[2];
+            register s32 base asm("v0") = D_800A5398.unk8C;
+
+            delta = (s8)delta;
+            base += 128;
+            angle = (u8)(base - delta);
         } else {
-            angle = x01_Fwd(entry[2], D_800A5398.unk8C);
+            register s32 delta asm("v0") = *(volatile u8 *)&entry[2];
+
+            delta = (s8)delta;
+            angle = (u8)(delta + D_800A5398.unk8C);
         }
         obj->unk40->h.i = D_800A5398.unk40->h.i + func_8002296C(angle, (s8)entry[3]);
         obj->y.h.i = D_800A5398.y.h.i + func_8002293C(angle, (s8)entry[3]);
@@ -1051,17 +1059,6 @@ extern u8 D_8009C431;
 extern u16 D_8013BAA0[];
 extern s16 D_8013BAE0[];
 
-/* Test the active camera window in horizontal then vertical order. */
-static inline s32 inView(Obj *obj) {
-    if (!D_8009BCA2) {
-        return 0;
-    }
-    if ((u16)(obj->unk40->h.i - D_1F800176) > 300) {
-        return 0;
-    }
-    return (u16)(D_1F800186 - (obj->y.h.i + 16)) <= 200;
-}
-
 /* Initialize the transition object and draw its two scaled child sprites. */
 void func_8011FD7C(Obj *obj) {
     s16 rect[4];
@@ -1166,7 +1163,16 @@ void func_8011FD7C(Obj *obj) {
             func_80022E44(obj);
             switch (obj->unk5) {
             case 0: {
-                if (inView(obj)) {
+                s32 visible;
+
+                if (!D_8009BCA2) {
+                    visible = 0;
+                } else if ((u16)(obj->unk40->h.i - D_1F800176) > 300) {
+                    visible = 0;
+                } else {
+                    visible = (u16)(D_1F800186 - (obj->y.h.i + 16)) <= 200;
+                }
+                if (visible) {
                     obj->unk5++;
                 }
                 break;
