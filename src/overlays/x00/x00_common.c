@@ -2126,7 +2126,155 @@ void func_800F6D98(Obj *o) {
     o->unk6++;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F6E0C);
+/* Rotate through a jump and switch to a fall if the landing timer expires. */
+void func_800F6E0C(Obj *o) {
+    u8 *h;
+    s32 mode;
+
+    switch (o->unk6) {
+    case 0:
+        o->unk8C = 0;
+        h = D_8009B698;
+        *(u16 *)(h + 0x2C) = 9;
+        if (*(u16 *)(h + 0x2E) != 9) {
+            *(u16 *)(h + 0x2C) = 9;
+            func_800EEF64(o);
+            func_80022A24(o, 0);
+            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+        }
+        o->unkAA = 0;
+        o->unkB6 = 0;
+        *(u16 *)(D_8009B698 + 2) = 0;
+        o->unkB2 = 0;
+        mode = o->unk9E;
+        if (!mode || (mode >= 3 && mode != 11))
+            o->unk40->h.i += (o->unk2E & 1) ? 8 : -8;
+        o->unk30 = o->unk40->h.i;
+        o->unk34 = o->y.h.i;
+        o->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(o);
+        if (*(u16 *)o->unk24 == 97) {
+            o->unk7C = (o->unk2E & 1) ? -448 : 448;
+            o->unk7E = -768;
+            o->unk88 = 256;
+            o->unk9E = 0;
+            o->unk6 = 2;
+        } else {
+            o->unk40->h.i = o->unk30;
+            o->y.h.i = o->unk34 + ((s16 *)o->unk24)[2];
+        }
+        break;
+    case 2:
+        if (o->unk2E & 1) {
+            o->unk88 += 16;
+            if (o->unk88 > 368)
+                o->unk88 = 368;
+        } else {
+            o->unk88 -= 16;
+            if (o->unk88 < 176)
+                o->unk88 = 176;
+        }
+        o->unk8C = o->unk88 & 255;
+        o->unk40->w += o->unk7C * 256;
+        o->y.w += o->unk7E * 256;
+        o->unk7E += 128;
+        if (o->unk7E > 0) {
+            o->unk7C = (o->unk2E & 1) ? -256 : 256;
+            o->unk9C = 2;
+            o->unk9E = 0;
+            o->unk6 = 3;
+        }
+        break;
+    case 3:
+        if (o->unk2E & 1) {
+            o->unk88 += 32;
+            if (o->unk88 > 352) {
+                o->unk24 = D_80010DB0;
+                func_80022A24(o, 3);
+                o->unk88 = 256;
+                o->unk20 = 12;
+                o->unk6++;
+            }
+        } else {
+            o->unk88 -= 32;
+            if (o->unk88 < 160) {
+                o->unk24 = D_80010DB0;
+                func_80022A24(o, 3);
+                o->unk88 = 256;
+                o->unk20 = 12;
+                o->unk6++;
+            }
+        }
+        o->unk8C = o->unk88 & 255;
+        o->unk40->w += o->unk7C * 256;
+        o->y.w += o->unk7E * 256;
+        o->unk7E += 128;
+        if (o->unk69 || func_800431CC(o, 0, 0)) {
+            func_800200EC(28, 127);
+            o->unk9C = 0;
+            o->unk24 = D_80010DB0;
+            func_80022A24(o, 4);
+            o->unk30 = 0;
+            o->unk34 = 0;
+            o->unk88 = 0;
+            o->unk8C = 0;
+            o->unkAA = 0;
+            o->unk6 = 5;
+        }
+        break;
+    case 4:
+        if (o->unk2E & 1) {
+            o->unk88 += 16;
+            if (o->unk88 > 304)
+                o->unk88 = 304;
+        } else {
+            o->unk88 -= 16;
+            if (o->unk88 < 208)
+                o->unk88 = 208;
+        }
+        o->unk8C = o->unk88 & 255;
+        o->unk40->w += o->unk7C * 256;
+        o->y.w += o->unk7E * 256;
+        o->unk7E += 128;
+        if (o->unk7E > 1664)
+            o->unk7E = 1664;
+        if (o->unk69 || func_800431CC(o, 0, 0)) {
+            func_800200EC(28, 127);
+            o->unk9C = 0;
+            o->unkAA = 0;
+            o->unk24 = D_80010DB0;
+            func_80022A24(o, 4);
+            o->unk88 = 0;
+            o->unk8C = D_80114638[o->unkB0];
+            o->unk6++;
+        } else if (--o->unk20 <= 0) {
+            o->unkAC = 1;
+            o->unk20 = 10;
+            o->unk84 = 0;
+            o->unk88 = (o->unk2E & 1) ? 240 : 16;
+            o->unk8C = 0;
+            o->unk5 = 2;
+            o->unk6 = 3;
+        }
+        break;
+    case 5:
+        if (func_80022A50(o)) {
+            o->unkF = -8;
+            *(u16 *)(D_8009B698 + 2) = 0;
+            o->unkAA = 0;
+            o->unk7C = 0;
+            o->unk7E = 0;
+            o->unk8C = D_80114638[o->unkB0];
+            o->unk24 = D_800108A8;
+            func_800229FC(o);
+            o->unk5 = 0;
+            o->unk6 = 0;
+        }
+        break;
+    }
+}
 
 /* Probably: play sound 0x1C, start animation D_80010DB0, set 0x8C from index table, sub-state 5. */
 void func_800F738C(Obj *o) {

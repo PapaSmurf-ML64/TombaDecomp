@@ -176,6 +176,7 @@ From the source comments; not yet described in the sections above.
 | `func_800F60E0` | Probably: enter a 10-frame heading state, stop all motion, and step x 14 px in the facing direction. |
 | `func_800F6298` | Probably: place the actor on a circle around its origin (0x30/0x34 + 0xB8/0xBA) at angle `a` (mirrored when facing left), radius from the HUD block byte 1. Proposed name: `common_PlaceOnCircle`. |
 | `func_800F6D98` | Probably: play sound 0x1C, start animation D_80010DB0, set 0x8C from index table, next sub-state. |
+| `func_800F6E0C` | Rotate through a jump and change movement state if the landing timer expires. |
 | `func_800F738C` | Probably: play sound 0x1C, start animation D_80010DB0, set 0x8C from index table, sub-state 5. |
 | `func_800F7490` | Rotate through a jump, then play the landing animation and reset movement. |
 | `func_800F79C0` | Probably: play sound 0x1C, start animation D_80010E00, set 0x8C from index table, next sub-state. |
