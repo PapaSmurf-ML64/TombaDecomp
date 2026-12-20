@@ -196,7 +196,10 @@ matches the units calculation but moves the input to a different register.
 Copying the bound input into a separate units variable still lets GCC
 reuse `s5` for the remainder. Binding only the second loop’s dim intensity
 to `s5` with literal label colors preserves the label loop but moves the
-ordering table mask into `s6`.
+ordering table mask into `s6`. Binding the digit count to `s4` moves
+the first loop's mask to `s3` and changes both label offsets. An explicit
+mask in either loop also changes the order of the loop increments.
+Binding the units digit to `v0` adds a word to the conversion.
 
 In `func_800EB87C`, write the first four digits with `*digit++` and the
 last with `*digit`. This keeps the divisions in order. Binding the visible
