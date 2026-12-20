@@ -1,8 +1,83 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-/* NONMATCHING: Even a separate acceleration block shares its store with the speed clamp, 16/82 words differ. */
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011545C);
+/* Move the vertical camera toward the target outside its tracking band. */
+void func_8011545C(Obj *obj) {
+    typedef union {
+        Fix32 fixed;
+        float copy;
+    } Speed;
+    /* Keep the displacement in v1 across the two band adjustments in v0 and a0. */
+    u8 above;
+    register s32 delta __asm__("$3");
+    register s32 shift __asm__("$2");
+    Speed speed;
+    register s32 offset __asm__("$4");
+
+    above = 0;
+    shift = -(120 << 16);
+    delta = D_1F800190;
+    delta += shift;
+    delta -= D_1F8000F0;
+    offset = 80 << 16;
+    delta += offset;
+    shift = 52 << 16;
+    if (delta < 0) {
+        delta += shift;
+        above = 1;
+        if (delta >= 0) {
+            obj->z.w = 0;
+            return;
+        }
+    }
+    if (!above) {
+        if (delta > 0x10000) {
+            if (delta < obj->z.w) {
+                if (delta >= 0x40000) {
+                    obj->z.w = 0x40000;
+                } else {
+                    obj->z.w = delta;
+                }
+            } else {
+                if (obj->z.w < 0) {
+                    obj->z.w = 0;
+                }
+                /* Keep the speed reload separate from the reset above. */
+                do {
+                    shift = obj->z.w;
+                    speed.fixed.w = shift + 0x8000;
+                } while (0);
+                goto accelerate;
+            }
+        } else {
+            D_1F8000F0 = D_1F800190 + offset - (120 << 16);
+            return;
+        }
+    } else if (delta < -0x40000) {
+        if (obj->z.w < delta) {
+            /* The original repeats this limit test even though delta is already below it. */
+            if (delta > -0x40000) {
+                obj->z.w = delta;
+            } else {
+                obj->z.w = -0x40000;
+            }
+        } else {
+            if (obj->z.w > 0) {
+                obj->z.w = 0;
+            }
+            speed.fixed.w = obj->z.w - 0x4000;
+accelerate:
+            /* Bit copy only. An integer store merges with the positive speed cap. */
+            ((Speed *)&obj->z)->copy = speed.copy;
+        }
+    } else {
+        obj->z.w = delta;
+    }
+    {
+        s32 *camera = &D_1F8000F0;
+        *camera += obj->z.w;
+    }
+}
 
 /* Rotate the view and set the camera translation from its position and offset. */
 void func_801155A4(u8 *obj) {
@@ -26,7 +101,6 @@ void func_801155A4(u8 *obj) {
     D_1F8000C0.mat.t[2] += D_1F800068.z;
 }
 
-void func_8011545C(Obj *obj);
 void func_80117654(s16 index, s16 x, s16 y);
 
 /* Track the camera, spawn a group and update the task after a delay. */

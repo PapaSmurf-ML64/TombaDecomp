@@ -4,6 +4,7 @@ The local code begins at `func_8011545C`, which `func_80115708` calls twice. Its
 
 | Function | What it does | Status |
 |---|---|---|
+| `func_8011545C` | Move the camera vertically and clamp its speed outside the tracking band. | matched |
 | `func_801155A4` | Rotate the view and update the camera translation. | matched |
 | `func_80115708` | Track the camera, spawn a group and update the task after a delay. | matched |
 | `func_8011590C` | Update the NPC and select dialogue by area and player position. | matched |
@@ -50,13 +51,18 @@ The local code begins at `func_8011545C`, which `func_80115708` calls twice. Its
 | `func_8011DF14` | Test camera-relative bounds and submit visible objects by draw type. | matched |
 | `func_8011E068` | Animate the object, then spin through an arc and release it offscreen. | matched |
 
-All other functions remain in assembly. Three attempts still differ.
+All other functions remain in assembly. Two attempts still differ.
 
 | Function | Words different | Remaining issue |
 |---|---|---|
-| `func_8011545C` | 16/82 | The acceleration store still merges with the speed clamp inside a single-pass block. |
 | `func_80117740` | 8/64 | Separate indexed expressions still share a base for both path points. |
 | `func_80117840` | 8/95 | Independent indexing in the backward update also leaves a shared point base. |
+
+## Vertical camera
+
+`func_8011545C` uses fixed-point arithmetic throughout. A union copies the
+accelerated speed through a `float` field without converting the value. This
+keeps GCC 2.7.2 from using the positive speed cap store for both paths.
 
 ## Rotated sprites
 
