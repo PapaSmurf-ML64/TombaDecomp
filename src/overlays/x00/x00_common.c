@@ -2569,7 +2569,143 @@ void func_800F937C(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F96BC);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F9C7C);
+/* Probably: count direction presses within a time limit and interrupt the action on damage. */
+void func_800F9C7C(Obj *o) {
+    u8 *h;
+    /* Load health before fetching the animation table. */
+    register u16 health asm("v0");
+
+    switch (o->unk6) {
+    case 0:
+        o->unkB2 = 0;
+        o->unk7C = 0;
+        o->unk7E = 0;
+        o->unk69 = 0;
+        o->pad9F[0] = 0;
+        o->unk2E &= 1;
+        if (o->unk9E) {
+            if (o->unk9E == 4 || o->unk9E == 7)
+                D_8009E454->unk0 = 1;
+            if (D_8009E454->unk2 == 33)
+                D_8009E454->unkA7 = 0;
+            else
+                D_8009E454->unk6A = 0;
+        }
+        o->unk9E = 0;
+        o->unkBE = 0;
+        o->unkAA = 0;
+        o->unkA4 = 0;
+        o->unk9D = 0;
+        o->unk8C = 0;
+        o->unkB0 = 0;
+        D_8009B698[8] = 0;
+        D_8009B698[9] = 0;
+        D_8009B698[10] = 0;
+        o->unk82 = 0;
+        h = D_8009B698;
+        *(u16 *)(h + 0x2C) = 30;
+        if (*(u16 *)(h + 0x2E) != 30) {
+            *(u16 *)(h + 0x2C) = 30;
+            func_800EEF64(o);
+            func_80022A24(o, 0);
+            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+        }
+        D_8009B698[10] = 0;
+        D_8009B698[9] = 255;
+        o->unk7 = 0;
+        o->unk6++;
+        if (o->unkAC >= 2) {
+            D_8009C650 = D_800A547C;
+            D_8009C650->unk4 = 2;
+            D_8009C650->unk5 = 2;
+            D_8009C650->unk6 = 0;
+        }
+        o->unkAC = 0;
+        D_8009BC9C = 0;
+        o->unkC7 = 1;
+        o->unk9D = 0;
+        o->unkC6 = 0;
+        o->unkE3 = 0;
+        D_8009B698[0] = 0;
+        /* fall through */
+    case 1:
+        o->unkB0 = 0;
+        o->unkB6 = 0;
+        func_80022A50(o);
+        if (--D_8009B698[9]) {
+            u16 pressed = D_1F8001FC;
+            if (pressed) {
+                if (pressed & 128)
+                    o->unk2E = 1;
+                if (D_1F8001FC & 32)
+                    o->unk2E = 0;
+                if (D_1F8001FC & 240)
+                    D_8009B698[10]++;
+                if (D_8009B698[10] > 10) {
+                    o->unk9C = 2;
+                    func_80020058(2, 4);
+                    D_8009B698[10] = 0;
+                    D_8009B698[9] = 0;
+                    o->unk6 = 3;
+                    o->unk20 = 0;
+                    o->unk7 = 1;
+                }
+            }
+        } else {
+            D_8009B698[10] = 0;
+            D_8009B698[9] = 255;
+            o->unk20 = 0;
+        }
+        if (o->unk98 != o->unk9A) {
+            /* Publish the change before rechecking health. */
+            do {
+                D_8009BCD8 = o->unk98;
+            } while (0);
+            if (o->unk98 <= 0) {
+                o->unk4 = 2;
+                o->unk5 = 3;
+                o->unk6 = 0;
+            } else {
+                o->unk6 = 2;
+            }
+            health = o->unk98;
+            o->unk9A = health;
+            h = D_8009B698;
+            *(u16 *)(h + 0x2C) = 16;
+            if (*(u16 *)(h + 0x2E) != 16) {
+                *(u16 *)(h + 0x2C) = 16;
+                func_800EEF64(o);
+                func_80022A24(o, 0);
+                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            }
+            D_8009B698[10] = 0;
+            D_8009B698[9] = 255;
+            func_80020058(35, 36);
+            func_80028A74(0, 129, 129, 60);
+            o->unk20 = 60;
+        }
+        break;
+    case 2:
+        func_80022A50(o);
+        if (!--o->unk20) {
+            u8 *idle = D_8009B698;
+            *(u16 *)(idle + 0x2C) = 0;
+            if (*(u16 *)(idle + 0x2E) != 0) {
+                *(u16 *)(idle + 0x2C) = 0;
+                func_800EEF64(o);
+                func_80022A24(o, 0);
+                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            }
+            D_8009B698[10] = 0;
+            D_8009B698[9] = 0;
+            o->unk6 = 1;
+        }
+        break;
+    case 3:
+        func_80022A50(o);
+        break;
+    }
+}
 
 /* Reset movement on input or contact and test overhead clearance at three heights. */
 void func_800FA14C(Obj *o) {
