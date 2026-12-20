@@ -19,7 +19,168 @@ s16 func_8004339C(void *, s32, s32);
 s16 func_80043B3C(void *, s32, s32);
 s16 func_800443CC(void *, s32, s32);
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_8004117C);
+extern s16 D_8007E8F4[][2], D_8007E8F6[][2];
+
+/* Check item availability, move and bounce active items, then dispatch or release them. */
+void func_8004117C(Obj *obj) {
+    s32 offset;
+
+    switch (obj->unk4) {
+    case 0:
+        obj->unk22 = 0;
+        if (obj->unk3 == 0x3F && D_8009C132 != 255) {
+            obj->unk4 = 3;
+            break;
+        }
+        if (obj->unk3 == 0x9E && D_8009C10C[0x57] != 255) {
+            obj->unk4 = 3;
+            break;
+        }
+        if (obj->unk3 == 0x90 && D_8009C3EF < 4) {
+            break;
+        }
+        if (obj->unk3 == 0x3C && (!D_8009C175 || D_8009C175 == 255)) {
+            obj->unk4 = 3;
+            break;
+        }
+        if (obj->unk3 == 3 && obj->unkC == 1 && (D_8009C114 != 255 || D_8009C371)) {
+            obj->unk4 = 3;
+            break;
+        }
+        func_8003FDD4(obj);
+        switch (obj->unk2) {
+        case 1:
+            obj->unk20 = 60;
+            break;
+        case 2:
+            obj->unkB4 = 1;
+            break;
+        case 3:
+            obj->unk0 = 4;
+            obj->unkB4 = 1;
+            obj->unk20 = 30;
+            break;
+        case 4:
+            obj->unkB4 = 0;
+            break;
+        case 5:
+        case 8:
+            obj->unk7E = -0x500;
+            obj->unk20 = 60;
+            obj->unk34 = obj->y.h.i << 16;
+            break;
+        case 10:
+            if (obj->unk82) {
+                obj->unkB4 = 1;
+            } else {
+                obj->unkB4 = 0;
+            }
+            obj->unk20 = 30;
+            break;
+        }
+        obj->unk4++;
+        break;
+    case 1:
+        offset = 8;
+        if (obj->unk3 == 2 && obj->unkC >= 4) {
+            offset = 28;
+        }
+        switch (obj->unk2) {
+        case 1:
+        case 3:
+        case 10:
+            if (obj->unk20 && !--obj->unk20) {
+                obj->unk0 = 1;
+            }
+            break;
+        }
+        switch (obj->unk2) {
+        case 2:
+        case 3:
+        case 4:
+        case 10:
+            if (obj->unk68 & 1) {
+                obj->unk68 = 0;
+                obj->unkB4 = 1;
+                obj->unk80 = D_8007E8F4[obj->unk2E][0];
+                obj->unk82 = D_8007E8F6[obj->unk2E][0];
+            } else if (obj->unk69 & 1) {
+                obj->unk69 = 0;
+                if (obj->unk82 <= 0x100) {
+                    if (obj->unk2 == 4) {
+                        obj->unk80 = 0;
+                        obj->unk82 = 0;
+                    }
+                    obj->unkB4 = 0;
+                    obj->unk0 = 2;
+                } else {
+                    obj->unk82 = -obj->unk82 / 4;
+                }
+            } else if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + offset)) {
+                if (obj->unk82 <= 0x100) {
+                    if (obj->unk2 == 4) {
+                        obj->unk80 = 0;
+                        obj->unk82 = 0;
+                    }
+                    obj->unkB4 = 0;
+                    obj->unk0 = 2;
+                } else {
+                    obj->unk82 = -obj->unk82 / 4;
+                }
+            } else if (func_80043AB0((u8 *)obj, obj->unk40->h.i + 8, obj->y.h.i, 0) ||
+                       func_80043AB0((u8 *)obj, obj->unk40->h.i - 8, obj->y.h.i, 1)) {
+                obj->unk80 = -obj->unk80;
+            }
+            if (obj->unkB4) {
+                if (obj->unk2 == 10) {
+                    func_80022874(obj);
+                    if (obj->unk82 < 0x800) {
+                        obj->unk82 += 32;
+                    }
+                    if (obj->y.h.i - (obj->unk34 >> 16) >= -7) {
+                        obj->unkB4 = 0;
+                        obj->unk82 = 0;
+                    }
+                } else {
+                    func_80022874(obj);
+                    obj->unk82 += 32;
+                }
+            }
+            break;
+        case 5:
+        case 8:
+            obj->unk30 += obj->unk80 << 8;
+            obj->unk34 += obj->unk82 << 8;
+            obj->unk34 += obj->unk7E << 8;
+            obj->unk40->w = obj->unk30;
+            obj->y.w = obj->unk34;
+            obj->unk44->w = obj->unk38;
+            if (obj->unk7E < 0x800) {
+                obj->unk7E += 40;
+            }
+            if (obj->unk7E > 0) {
+                obj->unk0 = 1;
+            }
+            if (!--obj->unk20) {
+                obj->unk4++;
+            }
+            break;
+        }
+        if (obj->unk22) {
+            obj->unk22--;
+        }
+        if (func_80022E44(obj)) {
+            func_80022A50(obj);
+        }
+        break;
+    case 2:
+        D_8007DE28[D_8007DD88[obj->unk3]](obj);
+        break;
+    case 3:
+        func_8001887C(obj);
+        break;
+    }
+}
 
 /* Thin wrapper: func_80041940 with mode 0 and zeroed extra args. */
 void func_80041754(s16 a0, s16 a1, s32 a2) {
@@ -56,6 +217,7 @@ void func_80041904(s16 a0, s16 a1, s32 a2) {
     func_80041940(8, a0, a1, a2, 0, 0);
 }
 
+/* NONMATCHING notes: 16/249 words differ in the quotient register for the eight velocity stores. */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80041940);
 
 /* Dispatch to a stage-overlay routine depending on D_8009BCC8 (probably current stage/area id). */
@@ -76,7 +238,85 @@ void func_80041D6C(Obj *parent, s16 *position, s32 variant) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80041DB4);
+extern s16 D_8007E90C[][2], D_8007E90E[][2];
+
+/* Move and bounce a launched object, then run its type callback or release it. */
+void func_80041DB4(Obj *obj) {
+    s32 offset;
+
+    switch (obj->unk4) {
+    case 0:
+        func_8003FDD4(obj);
+        obj->unk20 = 30;
+        obj->unk5 = 0;
+        obj->unk4++;
+        break;
+    case 1:
+        offset = 8;
+        if (obj->unk3 == 2 && obj->unkC >= 4) {
+            offset = 28;
+        }
+        if (!func_80022E44(obj)) {
+            break;
+        }
+        switch (obj->unk5) {
+        case 0:
+            func_80022874(obj);
+            if (obj->unk82 <= 0x800) {
+                obj->unk82 += 32;
+            }
+            if (obj->unk68 & 1) {
+                obj->unk68 = 0;
+                obj->unk80 = D_8007E90C[obj->unk2E][0];
+                obj->unk82 = D_8007E90E[obj->unk2E][0];
+            } else if (obj->unk69 & 1) {
+                obj->unk69 = 0;
+                if (obj->unk82 <= 0x100) {
+                    obj->unk0 = 2;
+                    obj->unk5++;
+                } else {
+                    obj->unk82 = -obj->unk82 / 4;
+                }
+            } else if (obj->unk82 >= 0 && func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + offset)) {
+                if (obj->unk82 <= 0x100) {
+                    obj->unk0 = 2;
+                    obj->unk5++;
+                } else {
+                    obj->unk82 = -obj->unk82 / 4;
+                }
+            }
+            if (obj->unk3 == 0x94 && D_8009BCCA == 3 && obj->y.h.i > -960) {
+                obj->y.h.i = -960;
+                obj->unk0 = 2;
+                obj->unk5++;
+            }
+            break;
+        case 1:
+            if (obj->unk68 & 1) {
+                obj->unk68 = 0;
+                obj->unk80 = D_8007E90C[obj->unk2E][0];
+                obj->unk82 = D_8007E90E[obj->unk2E][0];
+                obj->unk5 = 0;
+            }
+            break;
+        }
+        func_80022A50(obj);
+        if (obj->unk20 && !--obj->unk20) {
+            obj->unk0 = 1;
+        }
+        break;
+    case 2:
+        if (obj->unkC & 0x80) {
+            func_80023794(obj->unk6B);
+            obj->unkC &= 0x7F;
+        }
+        D_8007DE28[D_8007DD88[obj->unk3]](obj);
+        break;
+    case 3:
+        func_8001887C(obj);
+        break;
+    }
+}
 
 /* Spawns an object (func_80018504) of class 4, kind 9 from spawn record src (+1 type, +2 param),
  * placing it at pos (x/z/y halves at +2/+6/+0xA as 16.16) and copying +0x6B from parent. */
@@ -756,6 +996,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80044694);
 /* NONMATCHING: 114/142 words differ in saved coordinates, column masking and signed slope comparisons. */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800448D4);
 
+/* NONMATCHING notes: 358/380 words differ with merged strip retries and different saved registers. */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80044B0C);
 
 /* Look up collision height at (x, a2) for obj (stores lookup in D_1F800278) and run a probe routine; returns its s16 result. */
