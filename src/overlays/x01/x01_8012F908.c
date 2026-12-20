@@ -371,8 +371,118 @@ void func_801303D4(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: state byte load scheduled after initial halfword writes, 4/185 words differ. */
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_8012F908", func_80130630);
+void func_8012F284(Obj *);
+void func_8012F44C(Obj *);
+void func_8012F5D0(Obj *);
+void func_8012F758(Obj *);
+
+/* Set up the object and dispatch the movement mode for its subtype. */
+void func_80130630(Obj *obj) {
+    /* Keep the state in a0 and the active flag in s1 across setup.
+       Reuse v0 for the three constants so their stores stay interleaved. */
+    register u32 state asm("a0");
+    register u32 active asm("s1");
+    register s32 value asm("v0");
+    s32 model;
+    u8 priority;
+
+    switch (obj->unk4) {
+    case 0:
+        /* Reload the state independently of the switch. The two blocks
+           keep the field stores between that read and the increment. */
+        do {
+            value = 18;
+            model = D_1F8002D4[0];
+            state = *(volatile u8 *)&obj->unk4;
+            active = 1;
+        } while (0);
+        do {
+            obj->unk1E = value;
+            value = 0x7813;
+            obj->unk8 = value;
+            value = 48;
+            obj->unkD = active;
+        } while (0);
+        state++;
+        obj->unk3C = model;
+        priority = D_800A5398.unkF;
+        obj->unk68 = 0;
+        /* Scalar stores keep the resets and bounds ahead of the state write. */
+        *(s16 *)((u8 *)obj + 0xB6) = 0;
+        *(s16 *)((u8 *)obj + 0xB4) = 0;
+        *(s32 *)((u8 *)obj + 0x8C) = 0;
+        *(s32 *)((u8 *)obj + 0x84) = 0;
+        *(s16 *)((u8 *)obj + 0x6C) = 24;
+        *(s16 *)((u8 *)obj + 0x6E) = value;
+        *(s16 *)((u8 *)obj + 0x70) = 24;
+        *(s16 *)((u8 *)obj + 0x72) = value;
+        obj->unk4 = state;
+        *(s16 *)&obj->unkAC = 0;
+        obj->unkF = priority + 1;
+        obj->unk24 = D_8013DAB8;
+        func_800229FC(obj);
+        switch (D_8009C1C1) {
+        case 1:
+        case 3:
+            obj->unk5 = 0;
+            break;
+        case 2:
+            obj->unk5 = active;
+            break;
+        }
+        break;
+    case 1:
+        if (obj->unk3) {
+            func_80022E44(obj);
+            switch (obj->unk5) {
+            case 0:
+                func_8012F5D0(obj);
+                break;
+            case 1:
+                func_8012F758(obj);
+                break;
+            case 2:
+                func_8012F908(obj);
+                break;
+            case 3:
+                func_801300FC(obj);
+                break;
+            case 4:
+                func_80130284(obj);
+                break;
+            case 5:
+                func_801303D4(obj);
+                break;
+            }
+        } else {
+            func_80022E44(obj);
+            switch (obj->unk5) {
+            case 0:
+                if (!obj->unk6) {
+                    obj->unk24 = D_8013DAB8;
+                    func_800229FC(obj);
+                    obj->y.h.i += 4;
+                    checkSlope(obj);
+                    obj->unk6++;
+                }
+                break;
+            case 1:
+                func_8012F284(obj);
+                break;
+            case 3:
+                func_8012F44C(obj);
+                break;
+            }
+        }
+        break;
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 extern void **D_8013BCB4[];
 extern void *D_8013D9EC, *D_8013D9F8;

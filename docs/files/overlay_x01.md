@@ -34,6 +34,7 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 | `func_8012A4BC` | Launch and spin the sprite while applying gravity. |
 | `func_80134220` | Allocate and link four or six pieces with a common head. |
 | `func_801303D4` | Wait, climb into position and follow the slope to the stopping point. |
+| `func_80130630` | Initialize the object and dispatch movement by subtype and mode. |
 | `func_80131A98` | Spin and fall at the selected velocity, then blink before release. |
 | `func_80134B88` | Alternate timed movement with a turn or face the player. |
 | `func_80118BC4` | Advance the event through animation, a task change and the final delay. |
