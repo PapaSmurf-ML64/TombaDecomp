@@ -318,7 +318,8 @@ void func_8011A800(Obj *obj) {
 
 extern s16 D_801379EC[];
 
-static inline void x00_ShowMessage(Obj *obj, s32 first) {
+/* Display the indexed message on the side away from the player. */
+void func_8011A92C(Obj *obj) {
     switch (obj->unk5) {
     case 0:
         obj->unk5++;
@@ -326,7 +327,7 @@ static inline void x00_ShowMessage(Obj *obj, s32 first) {
         else obj->x.h.i = 240;
         if (D_1F80016E > D_1F80017A[0] - 120) obj->y.h.i = 120;
         else obj->y.h.i = 216;
-        obj->unk90 = func_80030734(9, first ? 0 : D_801379EC[D_8009E744], obj->x.h.i, obj->y.h.i);
+        obj->unk90 = func_80030734(9, D_801379EC[D_8009E744], obj->x.h.i, obj->y.h.i);
         break;
     case 1:
         if (obj->unk90->unk4 == 2) {
@@ -339,15 +340,30 @@ static inline void x00_ShowMessage(Obj *obj, s32 first) {
     }
 }
 
-/* Display the indexed message on the side away from the player. */
-void func_8011A92C(Obj *obj) {
-    x00_ShowMessage(obj, 0);
-}
-
 /* Use message zero for the first event stage, otherwise use the indexed message. */
 void func_8011AA30(Obj *obj) {
-    if (D_8009C36D == 1) x00_ShowMessage(obj, 1);
-    else func_8011A92C(obj);
+    if (D_8009C36D == 1) {
+        switch (obj->unk5) {
+        case 0:
+            obj->unk5++;
+            if (D_1F80016A > D_1F800176 + 160) obj->x.h.i = 80;
+            else obj->x.h.i = 240;
+            if (D_1F80016E > D_1F80017A[0] - 120) obj->y.h.i = 120;
+            else obj->y.h.i = 216;
+            obj->unk90 = func_80030734(9, 0, obj->x.h.i, obj->y.h.i);
+            break;
+        case 1:
+            if (obj->unk90->unk4 == 2) {
+                obj->unk90->unk4 = 3;
+                D_8009BCA7 = 0;
+                D_8009BCA6 = 0;
+                func_80018780(obj);
+            }
+            break;
+        }
+    } else {
+        func_8011A92C(obj);
+    }
 }
 
 extern void *D_8013A4B0[];
@@ -570,26 +586,6 @@ typedef struct {
 
 #define SWAY(part) ((X00Sway *)((u8 *)(part) + 0xC0))
 
-/* Translate the tip direction to a swing pattern for either contact type. */
-static inline void x00_SwayDirection(Obj *obj) {
-    switch (obj->unk2E) {
-    case 0: obj->unkB4 = 1; break;
-    case 1: obj->unkB4 = 5; break;
-    case 2: obj->unkB4 = 2; break;
-    case 3: obj->unkB4 = 6; break;
-    }
-}
-
-/* Select the next divisor tables and set the growth rates and amplitude limits. */
-static inline void x00_SetSway(Obj *obj, X00Sway *sway, s16 pitchStep, u16 pitchMax, u16 rollMax) {
-    sway->pitchDiv = D_80137B7C + D_80137B70[obj->unk3];
-    sway->rollDiv = D_80137B84 + D_80137B70[obj->unk3];
-    obj->unkB8 = pitchStep;
-    obj->unkBA = 9;
-    *(u16 *)obj->padBC = pitchMax;
-    *(u16 *)&obj->unkBE = rollMax;
-}
-
 /* Start a two-axis swing from tip contact and damp it while rotating the links. */
 void func_8011B2B8(Obj *obj) {
     GteMatrix matrix;
@@ -667,7 +663,12 @@ void func_8011B2B8(Obj *obj) {
                     case 1:
                         if (!obj->unkB6) {
                             update = 1;
-                            x00_SwayDirection(obj);
+                            switch (obj->unk2E) {
+                            case 0: obj->unkB4 = 1; break;
+                            case 1: obj->unkB4 = 5; break;
+                            case 2: obj->unkB4 = 2; break;
+                            case 3: obj->unkB4 = 6; break;
+                            }
                             obj->unkB6 = 4;
                         }
                         part->unk69 = 0;
@@ -695,7 +696,12 @@ void func_8011B2B8(Obj *obj) {
                     case 2:
                         if (SWAY(obj)->contact != 4 && D_800A5436 == 4) {
                             update = 2;
-                            x00_SwayDirection(obj);
+                            switch (obj->unk2E) {
+                            case 0: obj->unkB4 = 1; break;
+                            case 1: obj->unkB4 = 5; break;
+                            case 2: obj->unkB4 = 2; break;
+                            case 3: obj->unkB4 = 6; break;
+                            }
                         }
                         part->unk68 = 0;
                         break;
@@ -720,20 +726,35 @@ void func_8011B2B8(Obj *obj) {
                     SWAY(obj)->roll = (128 - SWAY(obj)->roll) & 255;
                     /* fall through */
                 case 1:
-                    x00_SetSway(obj, sway, 9, 128, 128);
+                    sway->pitchDiv = D_80137B7C + D_80137B70[obj->unk3];
+                    sway->rollDiv = D_80137B84 + D_80137B70[obj->unk3];
+                    obj->unkB8 = 9;
+                    obj->unkBA = 9;
+                    *(u16 *)obj->padBC = 128;
+                    *(u16 *)&obj->unkBE = 128;
                     break;
                 case 6:
                     SWAY(obj)->roll = (128 - SWAY(obj)->roll) & 255;
                     /* fall through */
                 case 2:
-                    x00_SetSway(obj, sway, 17, 128, 64);
+                    sway->pitchDiv = D_80137B7C + D_80137B70[obj->unk3];
+                    sway->rollDiv = D_80137B84 + D_80137B70[obj->unk3];
+                    obj->unkB8 = 17;
+                    obj->unkBA = 9;
+                    *(u16 *)obj->padBC = 128;
+                    *(u16 *)&obj->unkBE = 64;
                     SWAY(obj)->pitch = (128 - SWAY(obj)->pitch) & 255;
                     break;
                 case 3:
                     SWAY(obj)->roll = (128 - SWAY(obj)->roll) & 255;
                     /* fall through */
                 case 4:
-                    x00_SetSway(obj, sway, 9, 32, 32);
+                    sway->pitchDiv = D_80137B7C + D_80137B70[obj->unk3];
+                    sway->rollDiv = D_80137B84 + D_80137B70[obj->unk3];
+                    obj->unkB8 = 9;
+                    obj->unkBA = 9;
+                    *(u16 *)obj->padBC = 32;
+                    *(u16 *)&obj->unkBE = 32;
                     break;
                 }
             }
@@ -1082,10 +1103,8 @@ void func_8011C360(Obj *obj) {
     }
 }
 
-/* Direct stores in the angle helpers keep GCC from merging the separate
-   contact cases when it inlines them. */
 /* Move the flags value one step toward 0x80. */
-inline void func_8011C554(Obj *obj) {
+void func_8011C554(Obj *obj) {
     u16 value = obj->unk2E;
 
     if (value != 0x80) {
@@ -1107,7 +1126,7 @@ void func_8011C580(Obj *obj) {
 }
 
 /* Move the flags value one step toward 0x87. */
-inline void func_8011C5A0(Obj *obj) {
+void func_8011C5A0(Obj *obj) {
     u16 value = obj->unk2E;
 
     if (value != 0x87) {
@@ -1120,7 +1139,7 @@ inline void func_8011C5A0(Obj *obj) {
 }
 
 /* Move the flags value one step toward 0x83. */
-inline void func_8011C5CC(Obj *obj) {
+void func_8011C5CC(Obj *obj) {
     u16 value = obj->unk2E;
 
     if (value != 0x83) {
@@ -1133,14 +1152,14 @@ inline void func_8011C5CC(Obj *obj) {
 }
 
 /* Increase the flags value by two, capped at 0x8F. */
-inline void func_8011C5F8(Obj *obj) {
+void func_8011C5F8(Obj *obj) {
     if ((obj->unk2E += 2) > 0x8F) {
         obj->unk2E = 0x8F;
     }
 }
 
 /* Increase the flags value by two, capped at 0x87. */
-inline void func_8011C624(Obj *obj) {
+void func_8011C624(Obj *obj) {
     if ((obj->unk2E += 2) > 0x87) {
         obj->unk2E = 0x87;
     }
@@ -1148,8 +1167,10 @@ inline void func_8011C624(Obj *obj) {
 
 /* Adjust three angles starting at the second child according to contact and time. */
 void func_8011C650(Obj *obj) {
+    /* Direct angle stores keep GCC from merging separate contact cases. */
     Obj *first, *child, *tip;
     u8 contacts;
+    u16 value;
 
     switch (obj->unk5) {
     case 0:
@@ -1165,40 +1186,106 @@ void func_8011C650(Obj *obj) {
         switch (contacts) {
         case 0:
             obj->unk20 = 0;
-            func_8011C554(first);
-            func_8011C554(child);
-            func_8011C554(tip);
+            value = first->unk2E;
+            if (value != 0x80) {
+                if (value <= 0x80) first->unk2E = value + 1;
+                else first->unk2E = value - 1;
+            }
+            value = child->unk2E;
+            if (value != 0x80) {
+                if (value <= 0x80) child->unk2E = value + 1;
+                else child->unk2E = value - 1;
+            }
+            value = tip->unk2E;
+            if (value != 0x80) {
+                if (value <= 0x80) tip->unk2E = value + 1;
+                else tip->unk2E = value - 1;
+            }
             break;
         case 1:
             obj->unk20 = 0;
-            func_8011C5A0(first);
-            func_8011C554(child);
-            func_8011C554(tip);
+            value = first->unk2E;
+            if (value != 0x87) {
+                if (value < 0x87) first->unk2E = value + 1;
+                else first->unk2E = value - 1;
+            }
+            value = child->unk2E;
+            if (value != 0x80) {
+                if (value <= 0x80) child->unk2E = value + 1;
+                else child->unk2E = value - 1;
+            }
+            value = tip->unk2E;
+            if (value != 0x80) {
+                if (value <= 0x80) tip->unk2E = value + 1;
+                else tip->unk2E = value - 1;
+            }
             break;
         case 2:
             obj->unk20++;
-            func_8011C5A0(first);
-            func_8011C554(child);
-            func_8011C554(tip);
+            value = first->unk2E;
+            if (value != 0x87) {
+                if (value < 0x87) first->unk2E = value + 1;
+                else first->unk2E = value - 1;
+            }
+            value = child->unk2E;
+            if (value != 0x80) {
+                if (value <= 0x80) child->unk2E = value + 1;
+                else child->unk2E = value - 1;
+            }
+            value = tip->unk2E;
+            if (value != 0x80) {
+                if (value <= 0x80) tip->unk2E = value + 1;
+                else tip->unk2E = value - 1;
+            }
             break;
         case 3:
             obj->unk20++;
-            func_8011C5A0(first);
-            func_8011C554(child);
-            func_8011C554(tip);
+            value = first->unk2E;
+            if (value != 0x87) {
+                if (value < 0x87) first->unk2E = value + 1;
+                else first->unk2E = value - 1;
+            }
+            value = child->unk2E;
+            if (value != 0x80) {
+                if (value <= 0x80) child->unk2E = value + 1;
+                else child->unk2E = value - 1;
+            }
+            value = tip->unk2E;
+            if (value != 0x80) {
+                if (value <= 0x80) tip->unk2E = value + 1;
+                else tip->unk2E = value - 1;
+            }
             break;
         case 4:
         case 5:
         case 6:
         case 7:
             if (obj->unk20++ < 10) {
-                func_8011C5F8(first);
-                func_8011C5F8(child);
-                func_8011C5F8(tip);
+                if ((first->unk2E += 2) > 0x8F) {
+                    first->unk2E = 0x8F;
+                }
+                if ((child->unk2E += 2) > 0x8F) {
+                    child->unk2E = 0x8F;
+                }
+                if ((tip->unk2E += 2) > 0x8F) {
+                    tip->unk2E = 0x8F;
+                }
             } else {
-                func_8011C5A0(first);
-                func_8011C5A0(child);
-                func_8011C5A0(tip);
+                value = first->unk2E;
+                if (value != 0x87) {
+                    if (value < 0x87) first->unk2E = value + 1;
+                    else first->unk2E = value - 1;
+                }
+                value = child->unk2E;
+                if (value != 0x87) {
+                    if (value < 0x87) child->unk2E = value + 1;
+                    else child->unk2E = value - 1;
+                }
+                value = tip->unk2E;
+                if (value != 0x87) {
+                    if (value < 0x87) tip->unk2E = value + 1;
+                    else tip->unk2E = value - 1;
+                }
             }
             break;
         }
@@ -1210,6 +1297,7 @@ void func_8011C650(Obj *obj) {
 void func_8011C9C0(Obj *obj) {
     Obj *first, *child, *tip;
     u8 contacts;
+    u16 value;
 
     switch (obj->unk5) {
     case 0:
@@ -1225,40 +1313,106 @@ void func_8011C9C0(Obj *obj) {
         switch (contacts) {
         case 0:
             obj->unk20 = 0;
-            func_8011C554(first);
-            func_8011C554(child);
-            func_8011C554(tip);
+            value = first->unk2E;
+            if (value != 0x80) {
+                if (value <= 0x80) first->unk2E = value + 1;
+                else first->unk2E = value - 1;
+            }
+            value = child->unk2E;
+            if (value != 0x80) {
+                if (value <= 0x80) child->unk2E = value + 1;
+                else child->unk2E = value - 1;
+            }
+            value = tip->unk2E;
+            if (value != 0x80) {
+                if (value <= 0x80) tip->unk2E = value + 1;
+                else tip->unk2E = value - 1;
+            }
             break;
         case 1:
             obj->unk20 = 0;
-            func_8011C5CC(first);
-            func_8011C554(child);
-            func_8011C554(tip);
+            value = first->unk2E;
+            if (value != 0x83) {
+                if (value < 0x83) first->unk2E = value + 1;
+                else first->unk2E = value - 1;
+            }
+            value = child->unk2E;
+            if (value != 0x80) {
+                if (value <= 0x80) child->unk2E = value + 1;
+                else child->unk2E = value - 1;
+            }
+            value = tip->unk2E;
+            if (value != 0x80) {
+                if (value <= 0x80) tip->unk2E = value + 1;
+                else tip->unk2E = value - 1;
+            }
             break;
         case 2:
         case 6:
             obj->unk20++;
-            func_8011C5CC(first);
-            func_8011C5CC(child);
-            func_8011C554(tip);
+            value = first->unk2E;
+            if (value != 0x83) {
+                if (value < 0x83) first->unk2E = value + 1;
+                else first->unk2E = value - 1;
+            }
+            value = child->unk2E;
+            if (value != 0x83) {
+                if (value < 0x83) child->unk2E = value + 1;
+                else child->unk2E = value - 1;
+            }
+            value = tip->unk2E;
+            if (value != 0x80) {
+                if (value <= 0x80) tip->unk2E = value + 1;
+                else tip->unk2E = value - 1;
+            }
             break;
         case 3:
             obj->unk20++;
-            func_8011C5CC(first);
-            func_8011C5CC(child);
-            func_8011C554(tip);
+            value = first->unk2E;
+            if (value != 0x83) {
+                if (value < 0x83) first->unk2E = value + 1;
+                else first->unk2E = value - 1;
+            }
+            value = child->unk2E;
+            if (value != 0x83) {
+                if (value < 0x83) child->unk2E = value + 1;
+                else child->unk2E = value - 1;
+            }
+            value = tip->unk2E;
+            if (value != 0x80) {
+                if (value <= 0x80) tip->unk2E = value + 1;
+                else tip->unk2E = value - 1;
+            }
             break;
         case 4:
         case 5:
         case 7:
             if (obj->unk20++ < 10) {
-                func_8011C624(first);
-                func_8011C624(child);
-                func_8011C624(tip);
+                if ((first->unk2E += 2) > 0x87) {
+                    first->unk2E = 0x87;
+                }
+                if ((child->unk2E += 2) > 0x87) {
+                    child->unk2E = 0x87;
+                }
+                if ((tip->unk2E += 2) > 0x87) {
+                    tip->unk2E = 0x87;
+                }
             } else {
-                func_8011C5CC(first);
-                func_8011C5CC(child);
-                func_8011C5CC(tip);
+                value = first->unk2E;
+                if (value != 0x83) {
+                    if (value < 0x83) first->unk2E = value + 1;
+                    else first->unk2E = value - 1;
+                }
+                value = child->unk2E;
+                if (value != 0x83) {
+                    if (value < 0x83) child->unk2E = value + 1;
+                    else child->unk2E = value - 1;
+                }
+                value = tip->unk2E;
+                if (value != 0x83) {
+                    if (value < 0x83) tip->unk2E = value + 1;
+                    else tip->unk2E = value - 1;
+                }
             }
             break;
         }
@@ -1270,6 +1424,7 @@ void func_8011C9C0(Obj *obj) {
 void func_8011CD28(Obj *obj) {
     Obj *child, *tip;
     u8 contacts;
+    u16 value;
 
     switch (obj->unk5) {
     case 0:
@@ -1284,40 +1439,106 @@ void func_8011CD28(Obj *obj) {
         switch (contacts) {
         case 0:
             obj->unk20 = 0;
-            func_8011C554(obj);
-            func_8011C554(child);
-            func_8011C554(tip);
+            value = obj->unk2E;
+            if (value != 0x80) {
+                if (value <= 0x80) obj->unk2E = value + 1;
+                else obj->unk2E = value - 1;
+            }
+            value = child->unk2E;
+            if (value != 0x80) {
+                if (value <= 0x80) child->unk2E = value + 1;
+                else child->unk2E = value - 1;
+            }
+            value = tip->unk2E;
+            if (value != 0x80) {
+                if (value <= 0x80) tip->unk2E = value + 1;
+                else tip->unk2E = value - 1;
+            }
             break;
         case 1:
             obj->unk20 = 0;
-            func_8011C554(obj);
-            func_8011C554(child);
-            func_8011C554(tip);
+            value = obj->unk2E;
+            if (value != 0x80) {
+                if (value <= 0x80) obj->unk2E = value + 1;
+                else obj->unk2E = value - 1;
+            }
+            value = child->unk2E;
+            if (value != 0x80) {
+                if (value <= 0x80) child->unk2E = value + 1;
+                else child->unk2E = value - 1;
+            }
+            value = tip->unk2E;
+            if (value != 0x80) {
+                if (value <= 0x80) tip->unk2E = value + 1;
+                else tip->unk2E = value - 1;
+            }
             break;
         case 2:
             obj->unk20++;
-            func_8011C5A0(obj);
-            func_8011C5A0(child);
-            func_8011C554(tip);
+            value = obj->unk2E;
+            if (value != 0x87) {
+                if (value < 0x87) obj->unk2E = value + 1;
+                else obj->unk2E = value - 1;
+            }
+            value = child->unk2E;
+            if (value != 0x87) {
+                if (value < 0x87) child->unk2E = value + 1;
+                else child->unk2E = value - 1;
+            }
+            value = tip->unk2E;
+            if (value != 0x80) {
+                if (value <= 0x80) tip->unk2E = value + 1;
+                else tip->unk2E = value - 1;
+            }
             break;
         case 3:
             obj->unk20++;
-            func_8011C5A0(obj);
-            func_8011C5A0(child);
-            func_8011C554(tip);
+            value = obj->unk2E;
+            if (value != 0x87) {
+                if (value < 0x87) obj->unk2E = value + 1;
+                else obj->unk2E = value - 1;
+            }
+            value = child->unk2E;
+            if (value != 0x87) {
+                if (value < 0x87) child->unk2E = value + 1;
+                else child->unk2E = value - 1;
+            }
+            value = tip->unk2E;
+            if (value != 0x80) {
+                if (value <= 0x80) tip->unk2E = value + 1;
+                else tip->unk2E = value - 1;
+            }
             break;
         case 4:
         case 5:
         case 6:
         case 7:
             if (obj->unk20++ < 10) {
-                func_8011C5F8(obj);
-                func_8011C5F8(child);
-                func_8011C5F8(tip);
+                if ((obj->unk2E += 2) > 0x8F) {
+                    obj->unk2E = 0x8F;
+                }
+                if ((child->unk2E += 2) > 0x8F) {
+                    child->unk2E = 0x8F;
+                }
+                if ((tip->unk2E += 2) > 0x8F) {
+                    tip->unk2E = 0x8F;
+                }
             } else {
-                func_8011C5A0(obj);
-                func_8011C5A0(child);
-                func_8011C5A0(tip);
+                value = obj->unk2E;
+                if (value != 0x87) {
+                    if (value < 0x87) obj->unk2E = value + 1;
+                    else obj->unk2E = value - 1;
+                }
+                value = child->unk2E;
+                if (value != 0x87) {
+                    if (value < 0x87) child->unk2E = value + 1;
+                    else child->unk2E = value - 1;
+                }
+                value = tip->unk2E;
+                if (value != 0x87) {
+                    if (value < 0x87) tip->unk2E = value + 1;
+                    else tip->unk2E = value - 1;
+                }
             }
             break;
         }
@@ -1325,15 +1546,9 @@ void func_8011CD28(Obj *obj) {
     }
 }
 
-/* Separate signed shifts and the repeated store preserve the extent calculation. */
-static inline void x00_ProjectionBounds(Obj *obj, s32 x, s32 y) {
-    obj->unk6E = x < 0 ? -x >> 16 : x >> 16;
-    obj->unk6C = obj->unk6E = obj->unk6E;
-    obj->unk72 = obj->unk7C + (y < 0 ? -y >> 16 : y >> 16);
-}
 
-/* Place the child along the rotation and update the bounds. */
-static inline void x00_PositionChild(Obj *obj) {
+/* Position the child before dispatching the subtype update. */
+void func_8011D080(Obj *obj) {
     Obj *child;
     s32 x, y;
     s8 distance;
@@ -1347,13 +1562,10 @@ static inline void x00_PositionChild(Obj *obj) {
     obj->unk34 = child->y.h.i;
     child->x.w = obj->x.w + x;
     obj->unk30 = child->x.h.i;
-    x00_ProjectionBounds(obj, x, y);
-}
-
-
-/* Position the child before dispatching the subtype update. */
-void func_8011D080(Obj *obj) {
-    x00_PositionChild(obj);
+    /* Separate signed shifts and the repeated store preserve the extents. */
+    obj->unk6E = x < 0 ? -x >> 16 : x >> 16;
+    obj->unk6C = obj->unk6E = obj->unk6E;
+    obj->unk72 = obj->unk7C + (y < 0 ? -y >> 16 : y >> 16);
     switch (obj->unk3) {
     case 0:
         func_8011CD28(obj);
@@ -1369,7 +1581,22 @@ void func_8011D080(Obj *obj) {
 
 /* Position the child and update the bounds. */
 void func_8011D1D4(Obj *obj) {
-    x00_PositionChild(obj);
+    Obj *child;
+    s32 x, y;
+    s8 distance;
+
+    obj->unk8C = (128 - obj->unk2E) << 4;
+    distance = obj->unkA5;
+    y = (distance * D_8007D788[obj->unk2E]) << 4;
+    x = (distance * D_8007DB88[obj->unk2E]) << 4;
+    child = obj->unk94;
+    child->y.w = obj->y.w + y + (obj->unk7E << 16);
+    obj->unk34 = child->y.h.i;
+    child->x.w = obj->x.w + x;
+    obj->unk30 = child->x.h.i;
+    obj->unk6E = x < 0 ? -x >> 16 : x >> 16;
+    obj->unk6C = obj->unk6E = obj->unk6E;
+    obj->unk72 = obj->unk7C + (y < 0 ? -y >> 16 : y >> 16);
 }
 
 /* Apply the horizontal offset and vertical oscillation to the child. */
@@ -1387,7 +1614,9 @@ void func_8011D2B0(Obj *obj) {
     obj->unk34 = child->y.h.i;
     child->x.w = obj->x.w + x;
     obj->unk30 = child->x.h.i;
-    x00_ProjectionBounds(obj, x, y);
+    obj->unk6E = x < 0 ? -x >> 16 : x >> 16;
+    obj->unk6C = obj->unk6E = obj->unk6E;
+    obj->unk72 = obj->unk7C + (y < 0 ? -y >> 16 : y >> 16);
 }
 
 /* Project the signed distance two steps ahead of the rotation and update the bounds. */
@@ -1401,7 +1630,9 @@ void func_8011D378(Obj *obj) {
     x = (distance * D_8007DB88[obj->unk2E + 2]) << 4;
     obj->unk34 = (obj->y.w + y) >> 16;
     obj->unk30 = (obj->x.w + x) >> 16;
-    x00_ProjectionBounds(obj, x, y);
+    obj->unk6E = x < 0 ? -x >> 16 : x >> 16;
+    obj->unk6C = obj->unk6E = obj->unk6E;
+    obj->unk72 = obj->unk7C + (y < 0 ? -y >> 16 : y >> 16);
 }
 
 /* Project the signed distance along the rotation and update the bounds. */
@@ -1415,7 +1646,9 @@ void func_8011D43C(Obj *obj) {
     x = (distance * D_8007DB88[obj->unk2E]) << 4;
     obj->unk34 = (obj->y.w + y) >> 16;
     obj->unk30 = (obj->x.w + x) >> 16;
-    x00_ProjectionBounds(obj, x, y);
+    obj->unk6E = x < 0 ? -x >> 16 : x >> 16;
+    obj->unk6C = obj->unk6E = obj->unk6E;
+    obj->unk72 = obj->unk7C + (y < 0 ? -y >> 16 : y >> 16);
 }
 
 /* Turn within the trigger region and reset once the event flag is set. */
@@ -1446,26 +1679,6 @@ void func_8011D500(Obj *obj) {
         break;
     case 4:
         if (D_8009BCA2) obj->unk6 = 0;
-        break;
-    }
-}
-
-/* Keep separate subtype dispatch entries for the same parent-driven rotation. */
-static inline void x00_FollowParentTurn(Obj *obj) {
-    switch (obj->unk6) {
-    case 0:
-        obj->unk6 = obj->unk90->unk6;
-        if (obj->unk6 == 3) obj->unk88 = 0x600;
-        break;
-    case 1:
-        obj->unk88 = (obj->unk88 + 32) & 0xFFF;
-        if (obj->unk88 >= 0x600) obj->unk6++;
-        break;
-    case 2:
-        break;
-    case 3:
-        obj->unk88 = (obj->unk88 - 32) & 0xFFF;
-        if (!obj->unk88) obj->unk6 = 0;
         break;
     }
 }
@@ -1506,7 +1719,22 @@ void func_8011D65C(Obj *obj) {
             }
             break;
         case 2:
-            x00_FollowParentTurn(obj);
+            switch (obj->unk6) {
+            case 0:
+                obj->unk6 = obj->unk90->unk6;
+                if (obj->unk6 == 3) obj->unk88 = 0x600;
+                break;
+            case 1:
+                obj->unk88 = (obj->unk88 + 32) & 0xFFF;
+                if (obj->unk88 >= 0x600) obj->unk6++;
+                break;
+            case 2:
+                break;
+            case 3:
+                obj->unk88 = (obj->unk88 - 32) & 0xFFF;
+                if (!obj->unk88) obj->unk6 = 0;
+                break;
+            }
             break;
         case 3:
             if (D_8009C355 == 1) {
@@ -1591,7 +1819,22 @@ void func_8011D65C(Obj *obj) {
             }
             break;
         case 7:
-            x00_FollowParentTurn(obj);
+            switch (obj->unk6) {
+            case 0:
+                obj->unk6 = obj->unk90->unk6;
+                if (obj->unk6 == 3) obj->unk88 = 0x600;
+                break;
+            case 1:
+                obj->unk88 = (obj->unk88 + 32) & 0xFFF;
+                if (obj->unk88 >= 0x600) obj->unk6++;
+                break;
+            case 2:
+                break;
+            case 3:
+                obj->unk88 = (obj->unk88 - 32) & 0xFFF;
+                if (!obj->unk88) obj->unk6 = 0;
+                break;
+            }
             break;
         }
         break;
@@ -2060,7 +2303,7 @@ void func_8011E5D8(Obj *obj) {
 
 
 /* Set subtype-zero bounds and align the sprite with the player. */
-inline void func_8011E850(Obj *obj) {
+void func_8011E850(Obj *obj) {
     u8 layer;
 
     if (obj->unk3 != 0) return;
@@ -2080,7 +2323,7 @@ inline void func_8011E850(Obj *obj) {
 }
 
 /* Start a 128-tick rotation and descent when the player enters substate 5. */
-inline void func_8011E8D0(Obj *obj) {
+void func_8011E8D0(Obj *obj) {
     switch (obj->unk5) {
     case 0:
         if (D_800A5398.unk5 == 5) {
@@ -2101,13 +2344,43 @@ inline void func_8011E8D0(Obj *obj) {
 
 /* Initialize the sprite, then rotate and lower it before release. */
 void func_8011E958(Obj *obj) {
+    u8 layer;
+
     switch (obj->unk4) {
     case 0:
-        func_8011E850(obj);
+        if (obj->unk3 != 0) break;
+        /* Scalar bounds and volatile clears preserve the player layer load order. */
+        *(s16 *)((u8 *)obj + 0x6C) = 88;
+        *(s16 *)((u8 *)obj + 0x6E) = 96;
+        *(s16 *)((u8 *)obj + 0x70) = 4;
+        *(s16 *)((u8 *)obj + 0x72) = 8;
+        *(u8 *)((u8 *)obj + 0xA) = 17;
+        layer = D_800A53A7;
+        *(volatile s32 *)&obj->unk84 = 0;
+        *(volatile s32 *)&obj->unk88 = 0;
+        *(volatile s32 *)&obj->unk8C = 0;
+        *(s8 *)((u8 *)obj + 0xF) = layer + 1;
+        obj->unk44->h.i = D_800A53DC[1];
+        obj->unk4++;
         break;
     case 1:
         func_80022C08(obj, 90);
-        func_8011E8D0(obj);
+        switch (obj->unk5) {
+        case 0:
+            if (D_800A5398.unk5 == 5) {
+                obj->unk20 = 128;
+                obj->unk5++;
+            }
+            break;
+        case 1:
+            obj->unk8C += 32;
+            obj->y.h.i += 2;
+            if (--obj->unk20 == 0) {
+                obj->unk4 = 2;
+                obj->unk5 = 0;
+            }
+            break;
+        }
         break;
     case 2:
         obj->unk4++;
