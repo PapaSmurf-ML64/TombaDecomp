@@ -271,9 +271,172 @@ void func_8010F604(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_movement_common", func_8010FAB0);
-
+extern u16 D_801148AE[][58], D_801148B0[][58], D_801148B2[][58], D_801148B4[][58];
 extern u16 D_801148B6[][58], D_801148B8[][58], D_801148BA[][58], D_801148BC[][58];
+extern u16 D_801148BE[][58], D_801148C0[][58], D_801148C2[][58], D_801148C4[][58];
+
+/* Apply one of three speed adjustments and clamp to the movement group limit. */
+void func_8010FAB0(Obj *o) {
+    s32 unused[6]; /* Preserve the original 24-byte stack frame. */
+    /* Preserve the actor across the narrow base calculation and recompute the wide index for the flag branch. */
+    register Obj *actor asm("a2") = o;
+    register s32 group asm("a1") = actor->unkC1;
+    register s16 base asm("a0") = group << 2;
+    register s32 index asm("v1") = D_8009C61B + base;
+    register s32 flags asm("a1");
+    register s32 mode asm("a0");
+    register s32 limit asm("a0");
+    register s32 row asm("a1");
+    register s32 raw asm("a1");
+    register s32 signedSpeed asm("v1");
+    register s32 saved asm("t2");
+    register s32 offset asm("a0");
+    register s32 high asm("t1");
+    register s32 middle asm("a3");
+    register s32 low asm("t0");
+    register s32 value asm("v0");
+    register s32 speed asm("a0");
+
+    if (D_8009BCF8 & 3) {
+        register s32 last asm("v0") = group << 2;
+        index = last | 3;
+    }
+    if (D_8009C26E)
+        index = 8;
+    if (D_8009C36E)
+        index = 8;
+    saved = index;
+    mode = 0;
+    flags = actor->unkBE;
+    if (flags) {
+        value = actor->unk2E;
+        index = flags & 1;
+        mode = (value & 1) == index ? 2 : 1;
+    }
+    /* Each movement row is 29 words. Isolate the first shift so GCC uses the
+       working copy of the index and saves the original for the final clamp. */
+    switch (mode) {
+    case 0:
+        raw = (u16)actor->unkB2;
+        if ((u16)(raw + 80) <= 160) {
+            actor->unkB2 = 0;
+            goto clamp;
+        }
+        index = saved;
+        do {
+            value = index << 3;
+        } while (0);
+        value = ((value - index) << 2) + index;
+        offset = value << 2;
+        value = (u32)raw << 16;
+        high = *(s16 *)((u8 *)D_80114864 + offset);
+        signedSpeed = value >> 16;
+        if (signedSpeed > high) {
+            value = raw - *(u16 *)((u8 *)D_801148AE + offset);
+        } else if (signedSpeed > (middle = *(s16 *)((u8 *)D_80114862 + offset))) {
+            value = raw - *(u16 *)((u8 *)D_801148B0 + offset);
+        } else if (signedSpeed > (low = *(s16 *)((u8 *)D_80114860 + offset))) {
+            value = raw - *(u16 *)((u8 *)D_801148B2 + offset);
+        } else if (signedSpeed > 0) {
+            value = raw - *(u16 *)((u8 *)D_801148B4 + offset);
+        } else if (signedSpeed < (value = -high)) {
+            value = raw + *(u16 *)((u8 *)D_801148AE + offset);
+        } else if (signedSpeed < (value = -middle)) {
+            value = raw + *(u16 *)((u8 *)D_801148B0 + offset);
+        } else if (signedSpeed < (value = -low)) {
+            value = raw + *(u16 *)((u8 *)D_801148B2 + offset);
+        } else if (signedSpeed < 0) {
+            value = raw + *(u16 *)((u8 *)D_801148B4 + offset);
+        } else {
+            goto clamp;
+        }
+        break;
+    case 1:
+        raw = (u16)actor->unkB2;
+        if ((u16)(raw + 80) <= 160) {
+            actor->unkB2 = 0;
+            goto clamp;
+        }
+        index = saved;
+        do {
+            value = index << 3;
+        } while (0);
+        value = ((value - index) << 2) + index;
+        offset = value << 2;
+        value = (u32)raw << 16;
+        high = *(s16 *)((u8 *)D_80114864 + offset);
+        signedSpeed = value >> 16;
+        if (signedSpeed > high) {
+            value = raw - *(u16 *)((u8 *)D_801148B6 + offset);
+        } else if (signedSpeed > (middle = *(s16 *)((u8 *)D_80114862 + offset))) {
+            value = raw - *(u16 *)((u8 *)D_801148B8 + offset);
+        } else if (signedSpeed > (low = *(s16 *)((u8 *)D_80114860 + offset))) {
+            value = raw - *(u16 *)((u8 *)D_801148BA + offset);
+        } else if (signedSpeed > 0) {
+            value = raw - *(u16 *)((u8 *)D_801148BC + offset);
+        } else if (signedSpeed < (value = -high)) {
+            value = raw + *(u16 *)((u8 *)D_801148B6 + offset);
+        } else if (signedSpeed < (value = -middle)) {
+            value = raw + *(u16 *)((u8 *)D_801148B8 + offset);
+        } else if (signedSpeed < (value = -low)) {
+            value = raw + *(u16 *)((u8 *)D_801148BA + offset);
+        } else if (signedSpeed < 0) {
+            value = raw + *(u16 *)((u8 *)D_801148BC + offset);
+        } else {
+            goto clamp;
+        }
+        break;
+    case 2:
+        value = saved;
+        do {
+            index = value << 3;
+        } while (0);
+        index = ((index - value) << 2) + value;
+        index <<= 2;
+        speed = actor->unkB2;
+        high = *(s16 *)((u8 *)D_80114864 + index);
+        raw = speed;
+        if (speed > high) {
+            value = raw + *(u16 *)((u8 *)D_801148BE + index);
+        } else if (speed > (middle = *(s16 *)((u8 *)D_80114862 + index))) {
+            value = raw + *(u16 *)((u8 *)D_801148C0 + index);
+        } else if (speed > (low = *(s16 *)((u8 *)D_80114860 + index))) {
+            value = raw + *(u16 *)((u8 *)D_801148C2 + index);
+        } else if (speed > 0) {
+            value = raw + *(u16 *)((u8 *)D_801148C4 + index);
+        } else if (speed < (value = -high)) {
+            value = raw - *(u16 *)((u8 *)D_801148BE + index);
+        } else if (speed < (value = -middle)) {
+            value = raw - *(u16 *)((u8 *)D_801148C0 + index);
+        } else if (speed < (value = -low)) {
+            value = raw - *(u16 *)((u8 *)D_801148C2 + index);
+        } else if (speed < 0) {
+            value = raw - *(u16 *)((u8 *)D_801148C4 + index);
+        } else {
+            goto clamp;
+        }
+        break;
+    default:
+        goto clamp;
+    }
+    actor->unkB2 = value;
+
+clamp:
+    /* Rebuild the row row after the speed write and keep each bound in a separate register. */
+    index = saved;
+    value = index * (sizeof(D_80114866[0]) / sizeof(s32));
+    row = value << 2;
+    limit = index = *(s16 *)((u8 *)D_80114866 + row);
+    index = -index;
+    if (actor->unkB2 < index)
+        actor->unkB2 = (value = -limit);
+    limit = value = *(s16 *)((u8 *)D_80114866 + row);
+    index = actor->unkB2;
+    value = value < index;
+    if (value)
+        actor->unkB2 = limit;
+}
+
 
 /* Slow the actor at one of four rates, then clamp speed to the movement group limit. */
 void func_8010FFFC(Obj *o) {
