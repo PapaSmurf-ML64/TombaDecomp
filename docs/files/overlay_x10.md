@@ -278,3 +278,6 @@ registers and isolating their assignments in single-pass loops left the same
 three differences.
 Sharing a position pointer across both calls and copying through it in
 dialogue 9 also leave the argument order unchanged.
+Passing the address of the first position field, or copying the record
+inside the argument expression, leaves the same three differences. A
+second local position record changes the stack frame.
