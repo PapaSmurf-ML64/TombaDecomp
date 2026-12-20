@@ -10,7 +10,7 @@ void *memset(void *, int, int);
 s32 sprintf(char *, const char *, ...);
 
 /* Shared retail library calls. */
-void _SsVmGetSeqVol(s16 id, u16 *left, u16 *right);
+s16 _SsVmGetSeqVol(s16 id, u16 *left, u16 *right);
 void _SsVmSetSeqVol(s16 id, u16 left, u16 right, s32 apply);
 void _SsVmSeqKeyOff(s16 id);
 s32 _SsReadDeltaValue(s16 seq, s16 sep);
@@ -23,6 +23,10 @@ ReadyCallback CdReadyCallback(ReadyCallback callback);
 void StClearRing(void);
 
 u32 _SpuSetAnyVoice(s32 on, u32 voices, s32 low, s32 high);
+s32 _SsVmPitchBend(s16 id, s16 bank, s16 program, u16 bend);
+void _SsVmKeyOffNow(u8 unused);
+s32 _SsVmKeyOn(s16 id, s16 bank, s16 program, u16 note, u16 velocity, u16 pan);
+s32 _SsVmKeyOff(s16 id, s16 bank, s16 program, u16 note);
 s32 _SsVmVSetUp(s16, s16);
 void SpuSetReverbModeParam(void *);
 void SpuSetReverb(s32);

@@ -72,6 +72,12 @@ class ProgressTest(unittest.TestCase):
             source.write_text('void test(void) {}\nINCLUDE_ASM("folder", other);')
             self.assertEqual(psyq_progress(root), (0, 2, 0, 56))
 
+            folder = root / 'asm/nonmatchings/psyq/lib/test'
+            folder.mkdir(parents=True)
+            for symbol in ('test', 'other', 'stale'):
+                (folder / (symbol + '.s')).write_text(f'nonmatching {symbol}, 0xC')
+            self.assertEqual(psyq_progress(root), (0, 2, 12, 56))
+
     def test_stale_files_and_declarations(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

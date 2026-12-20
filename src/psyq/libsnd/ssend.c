@@ -1,7 +1,6 @@
 #include "common.h"
 
 typedef void (*SeqCallback)(void);
-extern SeqCallback D_80097620;
 extern u8 D_80097624, D_80097625, D_80097626;
 SeqCallback VSyncCallback(SeqCallback);
 

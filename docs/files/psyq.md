@@ -6,10 +6,10 @@ Lock one complete library object under `src/psyq/<library>/<object>.c`. Preserve
 
 ## Counting and verification
 
-The US split identifies 232 objects covering 100,616 bytes, including a graphics object embedded among game functions. The separate README table counts complete C objects and their segment lengths, including padding. The second library row tracks the other 15 ranges in the main library area separately. A repeated or cross-version signature alone does not establish object identity.
+The US split identifies 232 objects covering 100,616 bytes, including a graphics object embedded among game functions. The README counts the full segment length, including padding, for complete C objects. For mixed objects it counts only the split sizes of verified C functions. Each remaining function keeps its original position via `INCLUDE_ASM` and the object stays open. The second library row tracks the other 15 ranges in the main library area separately. A repeated or cross-version signature alone does not establish object identity.
 
 1. Run `python3 tools/cctest.py src/psyq/<library>/<object>.c <symbol>` for each function, preserving the retail spelling even for names such as `GsSetOrign`.
-2. The coordinator adds each fully matched object to `PSYQ_C` in `tools/gen_segments.py` and regenerates the main configuration with `python3 tools/gen_segments.py`. This step uses a local PsyQ 3.7 signature set at `tools/ext/sigs/370`. Check that only the intended segment types changed.
+2. The coordinator adds each object containing verified C to `PSYQ_C` in `tools/gen_segments.py` and regenerates the main configuration with `python3 tools/gen_segments.py`. This step uses a local PsyQ 3.7 signature set at `tools/ext/sigs/370`. Check that only the intended segment types changed.
 3. Follow [the fresh split procedure](../INTEGRATION.md), repeat the function comparisons, then run `tools/mk` and `python3 tools/update_readme.py`. Building the committed split does not require the signature database.
 
 ### Other library code

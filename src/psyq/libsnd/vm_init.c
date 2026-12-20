@@ -1,11 +1,10 @@
 #include "retail_sound.h"
 
 extern s32 SpuInitMalloc(s32 entries, u32 *table);
-extern void _SsVmKeyOffNow(u8);
 extern u32 D_8009B588[];
 
 extern s16 D_8009B74A[][26], D_8009B750[];
-extern s16 D_8009B756[], D_8009B758[], D_8009B75A[], D_8009B75C[];
+extern s16 D_8009B758[], D_8009B75A[], D_8009B75C[];
 extern u8 D_8009B752[];
 extern s16 D_8009B766[], D_8009B768[], D_8009B76A[], D_8009B76C[];
 extern s16 D_8009B772[], D_8009B774[], D_8009B776[], D_8009B778[];

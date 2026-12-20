@@ -17,10 +17,15 @@ DEFINITION = re.compile(
     r'(?:(?:[^;{}()]+;\s*)*\{|[A-Z_]\w*\([^;{}()]*\)\s*$)', re.M)
 
 
-def count(c, asmdir):
+LIBRARY_DEFINITION = re.compile(
+    r'^\w[\w \t*]*?\b([A-Za-z_]\w*)\s*\('
+    r'(?:[^(){};]|\([^(){};]*\))*\)\s*\{', re.M)
+
+
+def count(c, asmdir, definition=DEFINITION):
     with open(c) as source:
         src = re.sub(r'/\*.*?\*/|//[^\n]*', '', source.read(), flags=re.S)
-    defined = set(DEFINITION.findall(src))
+    defined = set(definition.findall(src))
     pending = set(re.findall(r'INCLUDE_ASM\("[^"]+",\s*(\w+)\)', src))
     tn = tb = dn = db = 0
     for s in glob.glob(os.path.join(asmdir, '*.s')):
@@ -100,9 +105,17 @@ def psyq_progress(root, extra=False):
         length = int(end, 16) - int(offset, 16)
         groups[-1][1] += length
         if kind == 'c':
-            text = (root / 'src' / (name + '.c')).read_text()
+            source = root / 'src' / (name + '.c')
+            text = source.read_text()
             text = re.sub(r'/\*.*?\*/|//[^\n]*', '', text, flags=re.S)
-            if not re.search(r'\bINCLUDE_ASM\s*\(', text) and '{' in text:
+            if re.search(r'\bINCLUDE_ASM\s*\(', text):
+                # Only named C definitions earn credit in a mixed object.
+                folder = root / 'asm/nonmatchings' / name
+                _, _, matched, _ = count(source, folder, LIBRARY_DEFINITION)
+                if matched >= length:
+                    raise ValueError(f'Check mixed object sizes for {name}')
+                groups[-1][0] += matched
+            elif '{' in text:
                 groups[-1][0] += length
     done = sum(matched == length for matched, length in groups)
     total = len(groups)

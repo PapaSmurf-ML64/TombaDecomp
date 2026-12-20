@@ -511,6 +511,8 @@ extern s16 D_8009C8FC;
 extern s16 D_8009C964;
 extern u8 (*D_8009C868[])[16], (*D_8009C9E0)[16];
 extern void *D_8009C8B8[], *D_8009C9EC;
+extern DataCallback D_80097620;
+extern s16 D_8009E49E[], D_8009B756[];
 extern u8 D_8009CA00;
 
 extern u16 *D_8009764C;

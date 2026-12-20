@@ -53,7 +53,9 @@ extern VoiceSelection D_8009E488;
 typedef struct {
     s16 unk0, age, pitch;
     u16 level;
-    u8 unk8[16];
+    s16 velocity;
+    u8 pan, unkB;
+    s16 note, track, group, program, tone, bank;
     s16 priority;
     u8 unk1A, state;
     u8 unk1C[24];
