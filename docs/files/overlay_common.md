@@ -258,6 +258,7 @@ From the source comments; not yet described in the sections above.
 | `func_8010C0F8` | Set the direction and angle from held buttons and select an idle frame after ten ticks. |
 | `func_8010C300` | Set two angles from the low four bits of the frame index. |
 | `func_8010C398` | Select eight-way movement and idle frames from directional input. |
+| `func_8010C6E0` | Steer toward the selected direction, boost on input and check the vertical limits. |
 | `func_8010CB40` | Set the same two angles as `func_8010C300` for the second handler. |
 | `func_8010CE5C` | Launch upward, set the descent pose by facing and handle contact. |
 | `func_8010D094` | Probably: call func_800EDDDC(o, 0x44, 0) and switch to state 0x3E. |

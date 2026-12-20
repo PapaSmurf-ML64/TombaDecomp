@@ -6950,7 +6950,147 @@ void func_8010C5D0(Obj *o) {
     func_80043AB0((u8 *)o, o->unk40->h.i, o->y.h.i, (s16)o->unk2E);
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010C6E0);
+/* Steer toward the selected direction, boost on input and check the vertical limits. */
+void func_8010C6E0(Obj *o) {
+    s16 delta, special;
+    u8 *h;
+
+    func_8010C0F8(o);
+    switch (o->unk6) {
+    case 0:
+        o->unk9E = 0;
+        o->unkAA = 0;
+        o->unkA7 = 0;
+        o->padC3 = 0;
+        o->unk8C = 0;
+        o->unkB0 = 0;
+        D_8009B698[8] = 0;
+        o->padC8[2] = 1;
+        o->unk20 = 10;
+        func_800EE1F0(o);
+        o->unkA4 = 0;
+        o->unk69 = 0;
+        if (o->unk2E & 1) {
+            o->unk76 = 4;
+            o->unkB6 = 128;
+        } else {
+            o->unk76 = 0;
+            o->unkB6 = 0;
+        }
+        o->unkB2 = 0;
+        func_800EDEBC(o, 67);
+        o->unk6++;
+        /* fall through */
+    case 1:
+        if (func_80022A50(o)) {
+            h = D_8009B698;
+            *(u16 *)(h + 44) = 71;
+            if (*(u16 *)(h + 46) != 71)
+                func_800EDEBC(o, 71);
+        }
+        switch (o->unk76 & 7) {
+        case 0:
+            o->unk7A = 0;
+            break;
+        case 1:
+            o->unk7A = 32;
+            break;
+        case 2:
+            o->unk7A = 64;
+            break;
+        case 3:
+            o->unk7A = 96;
+            break;
+        case 4:
+            o->unk7A = 128;
+            break;
+        case 5:
+            o->unk7A = 160;
+            break;
+        case 6:
+            o->unk7A = 192;
+            break;
+        case 7:
+            o->unk7A = 224;
+            break;
+        }
+        if (o->unk76 & 8)
+            o->unk74 = 0;
+        else
+            o->unk74 = 512;
+        delta = o->unk7A - o->unkB6;
+        delta &= 255;
+        if (delta) {
+            if ((u32)delta < 128)
+                o->unkB6 += 4;
+            else
+                o->unkB6 -= 4;
+        }
+        o->unkB6 &= 255;
+        if (((o->unkB6 - 64) & 255) < 128) {
+            o->unk2E = 1;
+            o->unk8C = ((s16)o->unkB6 + 128) & 255;
+        } else {
+            o->unk2E = 0;
+            o->unk8C = (s16)o->unkB6;
+        }
+        if ((s16)(o->unk74 - o->unkB2) > 0)
+            o->unkB2 += 8;
+        else
+            o->unkB2 -= 8;
+        if (D_1F8001FC & D_1F8003C4) {
+            h = D_8009B698;
+            *(u16 *)(h + 44) = 67;
+            if (*(u16 *)(h + 46) != 67) {
+                func_800EDEBC(o, 67);
+                o->unkB2 = 1024;
+            }
+        }
+        func_8010C5D0(o);
+        if (o->y.h.i < o->unk56)
+            o->y.h.i = o->unk56;
+        if (o->y.h.i > o->unk56 + 16) {
+            if (D_8009C1A5 == 255 || D_8009C363) {
+                special = 0;
+                if (D_8009BCC8 == 10 && (D_8009BCCA == 1 || D_8009BCCA == 5)) {
+                    o->y.h.i = o->unk56 + 16;
+                    special = 1;
+                }
+                if (!special) {
+                    func_800EDDDC(o, 68, 0);
+                    o->unk5 = 62;
+                    o->unk6 = 0;
+                }
+            } else {
+                o->y.h.i = o->unk56 + 16;
+            }
+        }
+        if (D_1F8001FC & D_1F8003C6) {
+            o->padC8[2] = 0;
+            special = 0;
+            if ((D_8009C9D8[0] & 16) && D_8009BCC8 == 10 &&
+                (D_8009BCCA == 1 || D_8009BCCA == 5) &&
+                !o->unk44->h.i && o->y.h.i < -227) {
+                u16 x = o->unk40->h.i;
+                if ((u32)(x - 461) < 32)
+                    special++;
+                if ((u32)(x - 831) < 32)
+                    special++;
+            }
+            if (special) {
+                o->pad9F[2] = 0;
+                o->unk5 = 17;
+                o->unk6 = 0;
+            } else {
+                func_800EDDDC(o, 4, 0);
+                *(u16 *)(D_8009B698 + 46) = 255;
+                o->unk5 = 67;
+                o->unk6 = 0;
+            }
+        }
+        break;
+    }
+}
 
 /* Set the two angles from the low four bits of the frame index. */
 void func_8010CB40(Obj *o) {
