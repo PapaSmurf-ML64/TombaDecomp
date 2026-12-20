@@ -148,6 +148,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EEA38` | Probably: compute 0x2E direction flags from pad input D_8009C9D8 and current facing. Proposed name: `common_DirFlagsFromPad`. |
 | `func_800EEDE0` | Choose an animation from movement speed, input and state and start it when it changes. |
 | `func_800EEF64` | Copy the shared animation table to the stack and select the entry indexed by the status block. |
+| `func_800EEFEC` | Clear contact flags and choose the next action based on contact type and mode. |
 | `func_800EF6D4` | Apply vertical acceleration until contact or the transition speed is reached. |
 | `func_800EF7B0` | Probably: if flag 0x69 set nudge y down 2 px, then call func_800431CC(o, 0, 0). |
 | `func_800EFF88` | Select an action by request and event flags, returning 255 for unavailable requests. |

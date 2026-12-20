@@ -826,7 +826,102 @@ void func_800EEF64(Obj *o) {
     o->unk24 = table.animation[*(u16 *)(D_8009B698 + 0x2C)];
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EEFEC);
+extern u8 D_80010D6C[];
+
+/* Reset contact flags and select the next action from the contact type. */
+void func_800EEFEC(Obj *o, s32 mode) {
+    if (o->unkAC >= 2) {
+        D_8009C650 = D_800A547C;
+        D_8009C650->unk4 = 2;
+        D_8009C650->unk5 = 2;
+        D_8009C650->unk6 = 0;
+    }
+    o->unkAC = 0;
+    D_8009BC9C = 0;
+    o->unkC7 = 1;
+    o->unk9D = 0;
+    o->unkC6 = 0;
+    o->unkE3 = 0;
+    D_8009B698[0] = 0;
+    switch (o->unk9E) {
+    case 1:
+        o->unk7C = 0;
+        o->unk7E = 0;
+        o->unk5 = 7;
+        o->unk6 = 0;
+        break;
+    case 2:
+        o->unk7C = 0;
+        o->unk7E = 0;
+        o->unk5 = 6;
+        o->unk6 = 0;
+        break;
+    case 3:
+        if ((u16)(o->unk7C + 448) > 896)
+            D_8009B698[5] = 1;
+        o->unk24 = D_80010D6C;
+        func_800229FC(o);
+        o->unkF = 0;
+        o->unk30 = D_8009E454->unk40->h.i + o->unkB8 + 4;
+        o->unk34 = D_8009E454->y.h.i + (s16)o->unkBA - 4;
+        o->unk40->h.i = o->unk30;
+        o->y.h.i = o->unk34 + 12;
+        o->unk5 = 5;
+        o->unk6 = 0;
+        break;
+    case 4:
+        if ((D_8009E454->unk1C & 127) == 2) {
+            func_80020058(30, 28);
+            o->unk5 = 8;
+            o->unk6 = 0;
+        } else {
+            if (D_8009E454->unk2 == 2)
+                D_8009E454->unk69 = 1;
+            func_80020058(30, 28);
+            o->unk5 = 8;
+            o->unk6 = 0;
+        }
+        break;
+    case 5:
+        o->unk7C = 0;
+        o->unk7E = 0;
+        o->unk74 = o->unk40->h.i;
+        o->unk76 = o->y.h.i;
+        o->unk5 = (s16)mode ? 12 : 36;
+        o->unk6 = 0;
+        break;
+    case 6:
+        o->unk7C = 0;
+        o->unk7E = 0;
+        func_800200EC(4, 127);
+        o->unk5 = (s16)mode ? 13 : 37;
+        o->unk6 = 0;
+        break;
+    case 7:
+        if (D_8009BCC8 == 10)
+            o->unk5 = 70;
+        else
+            o->unk5 = 34;
+        o->unk6 = 0;
+        break;
+    case 8:
+        o->unk5 = 46;
+        o->unk6 = 0;
+        break;
+    case 9:
+        o->unk7C = 0;
+        o->unk7E = 0;
+        o->unk5 = 6;
+        o->unk6 = 0;
+        break;
+    case 10:
+    case 11:
+    case 12:
+        o->unk5 = 47;
+        o->unk6 = 0;
+        break;
+    }
+}
 
 /* NONMATCHING: 3/100 words differ. GCC computes response one from the flags on both speed branches. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EF27C);
@@ -2797,8 +2892,6 @@ void func_80103D10(Obj *o) {
     o->unk5 = 0;
     o->unk6 = 0;
 }
-
-void func_800EEFEC(Obj *, s32);
 
 /* Turn toward the facing limit, then handle a landing, grab or action request. */
 void func_80103D54(Obj *o) {
