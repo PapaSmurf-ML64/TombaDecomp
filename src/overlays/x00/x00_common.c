@@ -4047,7 +4047,90 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801074B8);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80107688);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80107A58);
+s32 func_800458B0(s32, s32, s32);
+
+/* Jump across depth, check the next step for contact and align to a depth lane. */
+void func_80107A58(Obj *o) {
+    s16 contact;
+
+    switch (o->unk6) {
+    case 0:
+        D_8009B698[8] = o->unk0;
+        o->unk7C = 90;
+        o->unk7E = -512;
+        o->unk0 = 2;
+        o->unk8C = 0;
+        o->unk9C = 0;
+        o->unkAC = 0;
+        o->unk9D = 0;
+        o->unk9E = 0;
+        o->pad9F[0] = 0;
+        o->unkAD = 0;
+        o->unk69 = 0;
+        o->unkF = -20;
+        o->unkA2 = 2;
+        o->unk2E &= 1;
+        func_800EDEBC(o, 21);
+        o->unk6++;
+        if (D_8009BCC8 == 10 && (D_8009BCCA == 1 || D_8009BCCA == 5)) {
+            o->unk7E = -768;
+            o->unk6 = 2;
+        }
+        /* fall through */
+    case 1:
+        func_80022A50(o);
+        if (D_1F8001C8 & 1)
+            o->unk44->h.i -= 5;
+        else
+            o->unk44->h.i += 5;
+        o->y.w += o->unk7E * 256;
+        o->unk7C -= 5;
+        o->unk7E += 16;
+        if (!o->unk7C) {
+            o->unkF = -8;
+            func_800EDEBC(o, 22);
+            o->unk44->h.i = (s16)(o->unk44->h.i / 90) * 90;
+            if (o->unkE0)
+                o->unk0 = 3;
+            else
+                o->unk0 = 1;
+            o->unk9C = 2;
+            o->unkB2 = 0;
+            *(u16 *)(D_8009B698 + 32) = 0;
+            func_800ED788(o);
+            o->unk4 = 1;
+            o->unkA2 = 0;
+            o->unk5 = 2;
+            o->unk6 = 3;
+        } else {
+            contact = func_800458B0(o->unk40->h.i, o->y.h.i,
+                                    (s16)(o->unk44->h.i + ((D_1F8001C8 & 1) ? -5 : 5)));
+            if (contact) {
+                o->unkAA = 1;
+                if (contact == 1) {
+                    o->unk44->h.i += (D_1F8001C8 & 1) ? -5 : 5;
+                    o->unk44->h.i = (s16)(o->unk44->h.i / 90) * 90;
+                    o->unkA2 = 3;
+                    o->unkB2 = 0;
+                    o->unk5 = 21;
+                    o->unk6 = 0;
+                }
+            }
+        }
+        break;
+    case 2:
+        func_80022A50(o);
+        if (D_1F8001C8 & 1)
+            o->unk44->h.i -= 5;
+        else
+            o->unk44->h.i += 5;
+        o->y.w += o->unk7E * 256;
+        o->unk7E += 16;
+        if (o->unk7E > 1664)
+            o->unk7E = 1664;
+        break;
+    }
+}
 
 /* NONMATCHING notes: 8/187 words differ in scheduling the active flags, facing mask and draw priority during initialization. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80107E20);
