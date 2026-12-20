@@ -6,6 +6,8 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_80131194` | Stop the player at X 440, start both actors and wait for their arrival. |
+| `func_80133724` | Spawn type-0x32 actors and adjust the subtype of unflagged entries in area 1. |
 | `func_8012567C` | Alternate timed movement and turns, advancing when the player enters range. |
 | `func_80127B48` | Start a spinning object and accelerate it downward as it moves. |
 | `func_8011BB4C` | Move the player to the receiving swing and resume swinging after the catch. |
@@ -230,6 +232,10 @@ In `func_80133468` the per-entry selector is the result of comparing
 the slot with 40. The next check compares that result with 40, so it
 cannot skip a record. The initial check of `D_8009C130` still gates the
 whole list.
+
+`func_80133724` also compares the boolean slot test with 40 and 41, so
+neither check can skip an entry. In area 1 it increments the subtype
+of each unflagged entry.
 
 ## Paired movement
 

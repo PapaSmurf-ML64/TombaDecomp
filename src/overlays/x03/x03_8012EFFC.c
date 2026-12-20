@@ -3,7 +3,6 @@
 
 extern u8 D_8009BCA6, D_8009C276;
 
-extern u8 D_8009C3EF;
 extern void *D_8013837C[], *D_8013838C[];
 
 /* Keep the helper store, contact read and facing write in that order. */
@@ -789,8 +788,54 @@ void func_80130C34(Obj *parent) {
 
 void func_80127D18(Obj *obj, s16 anim, s16 frame);
 
-/* NONMATCHING: 3/106 words differ in the phase 2 flag comparison registers. */
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8012EFFC", func_80131194);
+/* Stop the player at the trigger, start both actors and wait for their arrival. */
+void func_80131194(Obj *obj) {
+    Obj *first = D_8009E640[0];
+    Obj *second = D_8009E640[1];
+
+    switch (obj->unk6) {
+    case 0:
+        if (D_8009BCA2 && D_800A53D8[1] > 440) {
+            s32 x;
+            /* Prepare X here but clear the flag before writing the position. */
+            do {
+                D_8009BCA7 = 1;
+                D_8009BCAA = 1;
+                D_800A5398.unk0 = 1;
+                x = 440;
+                D_8009C618 = 0;
+            } while (0);
+            D_800A53D8[1] = x;
+            D_800A53C6 = 0;
+            D_800A539C = 5;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            obj->unk6++;
+        }
+        break;
+    case 1:
+        if (D_800A5401) {
+            D_8009C257 = 1;
+            func_80127D18(first, 0, 0);
+            func_80127D18(second, 0, 0);
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        if (D_8009C257 == 3) {
+            obj->unk8 = 60;
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        if (--obj->unk8 <= 0) {
+            D_8009C257 = 4;
+            obj->unk5 = 1;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
 
 /* Pause the player, run the third actor's timed dialogue, then release both. */
 void func_8013133C(Obj *obj) {
@@ -1253,8 +1298,6 @@ void func_801320D0(Obj *obj) {
         break;
     }
 }
-
-void func_80131194(Obj *obj);
 
 /* Dispatch the event update by area and substate. */
 static inline void dispatchEvent(Obj *obj) {
@@ -1721,8 +1764,84 @@ void func_8013368C(Obj *obj) {
     run_idle_task(obj, func_80133468);
 }
 
-/* NONMATCHING: 83/147 words differ after GCC hoists the object type into a saved register. */
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8012EFFC", func_80133724);
+extern SpawnRecord *D_8013548C;
+
+/* Spawn type-0x32 actors and attach the unflagged entries to the parent task. */
+void func_80133724(Obj *parent) {
+    SpawnRecord *list = D_8013548C;
+    SpawnRecord *entry;
+    Obj *obj;
+    s16 i;
+
+    for (i = 0, entry = list; entry->flags != 0xFF; entry = &list[++i]) {
+        /* The original compares the boolean slot test against both 40 and 41. */
+        s32 selector = (s16)entry->unk1A == 40;
+
+        switch (selector) {
+        case 40:
+            if (D_8009C1C5 == 0xFF) {
+                continue;
+            }
+            break;
+        case 41:
+            if (D_8009C12D == 0xFF) {
+                continue;
+            }
+            break;
+        }
+        /* Reload the flags after the sentinel check. Reuse v0 for each pool's
+           initial fields so GCC does not hoist the type into a saved register. */
+        if (*(volatile u16 *)&entry->flags & 0x80) {
+            Obj *effect = func_80018474();
+            if (effect) {
+                register s32 value __asm__("v0");
+                value = 1;
+                effect->unk0 = value;
+                value = 0x32;
+                effect->unk2 = value;
+                value = 0x10;
+                effect->unkA = value;
+                effect->unk2E = entry->facing;
+                effect->unk3 = entry->subtype;
+                effect->unkC = entry->unk1A;
+                effect->x.h.i = entry->x;
+                effect->y.h.i = entry->y;
+                effect->z.h.i = entry->z;
+            }
+        } else {
+            obj = func_80018354();
+            if (obj) {
+                register s32 value __asm__("v0");
+                value = 3;
+                obj->unk0 = value;
+                value = 0x32;
+                obj->unk2 = value;
+                obj->unkA = 0;
+                /* Keep the facing write ahead of the area check. */
+                do {
+                    obj->unk2E = entry->facing;
+                } while (0);
+                if (D_8009BCCA == 1) {
+                    obj->unk3 = entry->subtype + 1;
+                } else {
+                    obj->unk3 = entry->subtype;
+                }
+                obj->unkC = entry->unk1A;
+                obj->x.h.i = entry->x;
+                obj->y.h.i = entry->y;
+                obj->z.h.i = entry->z;
+                obj->unkB4 = entry->variant;
+                obj->unkB8 = entry->unk10;
+                obj->unkBA = entry->unk0E;
+                obj->unk74 = entry->unk06;
+                obj->unk76 = entry->unk08;
+                obj->unk78 = entry->unk0A;
+                obj->unk7A = entry->unk0C;
+                obj->unk90 = parent;
+            }
+        }
+    }
+}
 
 /* Return immediately. */
 void func_8013396C(void) {
@@ -1732,8 +1851,6 @@ void func_8013396C(void) {
 void func_80133974(Obj *obj) {
     obj->unk4 = 3;
 }
-
-void func_80133724(Obj *);
 
 /* Initialize, advance, or release the object according to its state. */
 void func_80133980(Obj *obj) {
