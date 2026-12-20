@@ -3767,7 +3767,143 @@ void func_80100C98(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801010D4);
+void func_801074B8(Obj *);
+void func_80107688(Obj *);
+void func_8010810C(Obj *);
+void func_801087E4(Obj *);
+void func_80109D44(Obj *);
+void func_80109FE0(Obj *);
+void func_8010A1E4(Obj *);
+void func_8010D2D4(Obj *);
+void func_8011D098(Obj *);
+void func_80122538(Obj *);
+
+/* Dispatch the scripted player action and skip the contact check for excluded states. */
+void func_801010D4(Obj *o) {
+    s16 skip;
+
+    switch (o->unk5) {
+    case 1:
+        if (--o->unk20 > 0)
+            goto move;
+        if (*(s32 *)&D_8009BCC8 == 0x40000)
+            o->unkF = 8;
+        else if (*(s32 *)&D_8009BCC8 == 0x50000)
+            o->unkF = -5;
+        else
+            o->unkF = -8;
+        o->unk8C = D_80114638[o->unkB0];
+        o->unk4 = 1;
+        o->unk5 = 0;
+        o->unk6 = 0;
+        o->unk7 = 0;
+        o->unk20 = 0;
+        /* Finish the state reset before enabling control. */
+        do {
+            D_8009BCA2 = 1;
+        } while (0);
+        break;
+    case 2:
+        func_801087E4(o);
+        break;
+    case 3:
+        func_80122538(o);
+        break;
+    case 4:
+        func_80109D44(o);
+        break;
+    case 5:
+        func_80109FE0(o);
+        break;
+    case 0:
+    case 6:
+        func_80100C98(o);
+        break;
+    case 7:
+        func_801074B8(o);
+        break;
+    case 8:
+        func_80107688(o);
+        break;
+    case 9:
+        func_8010810C(o);
+        break;
+    case 10:
+        if (--o->unk20 <= 0) {
+            func_80022A50(o);
+            break;
+        }
+    move:
+        o->unk2E &= 1;
+        if (o->unkAC >= 2) {
+            D_8009C650 = D_800A547C;
+            D_8009C650->unk4 = 2;
+            D_8009C650->unk5 = 2;
+            D_8009C650->unk6 = 0;
+        }
+        o->unkAC = 0;
+        D_8009BC9C = 0;
+        o->unkC7 = 1;
+        o->unk9D = 0;
+        o->unkC6 = 0;
+        o->unkE3 = 0;
+        D_8009B698[0] = 0;
+        o->unkB2 = (o->unk2E & 1) ? -296 : 296;
+        func_8010D2D4(o);
+        if (o->unk69)
+            o->y.h.i += 2;
+        func_800431CC(o, 0, 0);
+        o->unk8C = D_80114638[o->unkB0];
+        break;
+    case 11:
+        func_8011D098(o);
+        break;
+    case 12:
+        func_8010A1E4(o);
+        break;
+    case 64:
+        o->unk1 = 0;
+        break;
+    case 97:
+        o->unkA2 = 0;
+        o->unkA3 = 0;
+        func_80022A50(o);
+        o->unk8C = 0;
+        break;
+    case 98:
+        o->unk24 = D_800108A8;
+        func_800229FC(o);
+        o->unk5++;
+        /* fall through */
+    case 99:
+        o->unk24 = D_800108A8;
+        func_800229FC(o);
+        o->unk8C = 0;
+        break;
+    case 100:
+        o->unk8C = 0;
+        /* fall through */
+    case 101:
+        if (D_8009C377)
+            func_800F0668(o);
+        else if (!D_1F8003CE || *(u16 *)o->unk24)
+            func_80022A50(o);
+        break;
+    }
+    o->padA8[0] = 0;
+    o->unkA6 = 0;
+    skip = 0;
+    if (!o->unk9E && o->unk4 == 5) {
+        if (o->unk5 == 64)
+            skip++;
+        if (o->unk5 == 65)
+            skip++;
+        if (o->unk5 == 101)
+            skip++;
+    }
+    if (!skip)
+        func_80042C20(o);
+}
 
 void func_800F937C(Obj *);
 void func_80108C70(Obj *);
