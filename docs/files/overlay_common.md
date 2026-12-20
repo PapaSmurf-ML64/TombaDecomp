@@ -185,6 +185,7 @@ From the source comments; not yet described in the sections above.
 | `func_801082B0` | Probably: play sound 0x1C, start animation D_80010F94, set z from 0xF6, sub-state 3. |
 | `func_80108330` | Probably: reset object for a new state (0xF = -8, 0x8C from index table, state 1/0/0). |
 | `func_80108B3C` | Apply horizontal motion while a direction is held and reset on release. |
+| `func_80109FE0` | Move vertically over two timed phases and signal the current task. |
 | `func_8010A1E4` | Reset movement and accelerate upward until the object crosses the height threshold. |
 | `func_8010A314` | Probably: reset HUD/object state, start animation D_800108A8, next sub-state. |
 | `func_8010A708` | Probably: like func_8010A314 but invalidates the HUD animation id (0x2E = 0xFFFF), sub-state 4. |
@@ -196,6 +197,7 @@ From the source comments; not yet described in the sections above.
 | `func_8010C300` | Set two angles from the low four bits of the frame index. |
 | `func_8010CB40` | Set the same two angles as `func_8010C300` for the second handler. |
 | `func_8010D094` | Probably: call func_800EDDDC(o, 0x44, 0) and switch to state 0x3E. |
+| `func_8010D0DC` | Rotate during a slowing jump and transition on contact or timeout. |
 | `func_8010D2D4` | Alternate sounds during movement and select an animation from the contact flags. |
 | `func_8010D934` | Probably: accelerate 0x7E downward (clamped at -0x800); sub-state 2 when 0xCC == 3. |
 | `func_8010D978` | Probably: init 10-frame state (heading by facing), state 2 / sub-state 3. |

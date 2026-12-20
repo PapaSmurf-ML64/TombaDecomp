@@ -3776,7 +3776,58 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80109868);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80109D44);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80109FE0);
+/* Move vertically through two timed phases and signal the current task on completion. */
+void func_80109FE0(Obj *o) {
+    switch (o->unk6) {
+    case 0:
+        o->unkA4 = 0;
+        o->unkA5 = 0;
+        o->unk9C = 1;
+        o->unk1 = 1;
+        o->unkA7 = 0;
+        o->unk0 = 4;
+        o->unkB2 = 0;
+        o->unk7C = 0;
+        o->unk7E = 0;
+        *(u16 *)(D_8009B698 + 32) = 0;
+        o->unk8C = 0;
+        o->unk20 = 30;
+        o->unk22 = 0;
+        func_800EE1F0(o);
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        D_8009C618 = 3;
+        o->unk8C = 0;
+        o->unk6++;
+        break;
+    case 1:
+        if (o->unk7 && !(*(u16 *)&D_1F8001F8 & 3))
+            func_8001FFE8(22);
+        func_80022A50(o);
+        func_800EDFA0(o);
+        o->y.w += o->unk7E << 8;
+        o->unk7E -= 48;
+        func_800EDEBC(o, 4);
+        if (--o->unk20 <= 0) {
+            o->unk20 = 60;
+            D_8009BCA0.unk3D = 3;
+            D_8009BCA4 = 0;
+            o->unk6++;
+        }
+        break;
+    case 2:
+        func_80022A50(o);
+        func_800EDFA0(o);
+        o->y.w += o->unk7E << 8;
+        o->unk7E -= 48;
+        func_800EDEBC(o, 4);
+        if (o->unk20 && --o->unk20 <= 0) {
+            D_1F8001D4->unk4C = 7;
+            D_1F8001D4->unk4E = 0;
+        }
+        break;
+    }
+}
 
 /* Reset movement and accelerate upward until the height threshold is crossed. */
 void func_8010A1E4(Obj *o) {
@@ -4139,7 +4190,67 @@ void func_8010D094(Obj *o) {
     o->unk6 = 0;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010D0DC);
+/* Rotate through a slowing jump, then switch to a linked object or the next animation. */
+void func_8010D0DC(Obj *o) {
+    switch (o->unk6) {
+    case 0:
+        o->unk7E = 768;
+        o->unk9C = 2;
+        o->unkAC = 1;
+        o->unk69 = 0;
+        o->unkB2 = 512;
+        o->padC8[2] = 0;
+        func_800EDEBC(o, 29);
+        o->unk20 = 120;
+        o->unk6++;
+        /* fall through */
+    case 1:
+        {
+            s32 angle = o->unk8C;
+            o->unk8C = (o->unk2E & 1) ? angle + 16 : angle - 16;
+        }
+        o->unk80 = func_800229CC((s16)o->unkB6, o->unkB2);
+        o->unk40->w += o->unk80 << 8;
+        o->y.w += o->unk7E << 8;
+        o->unkB2 -= 16;
+        if (o->unkB2 < 0)
+            o->unkB2 = 0;
+        {
+            /* Keep the timer and velocity in separate registers and reload speed for the contact test. */
+            register s32 timer asm("v1") = (u16)o->unk20;
+            register s32 velocity asm("v0") = (u16)o->unk7E;
+            o->unk20 = timer - 1;
+            *(volatile s16 *)&o->unk7E = velocity - 16;
+        }
+        if (o->unkAC == 2) {
+            D_8009C650 = *(Obj **)o->padE4;
+            D_8009B698[8] = 0;
+            o->unkA7 = 0;
+            o->unkA5 = 0;
+            o->unk5 = 72;
+            o->unk6 = 0;
+            o->unk7 = 0;
+            o->unkAB &= 127;
+        } else if (o->unk7E < 0) {
+            goto finish;
+        } else if (o->unk69) {
+            o->unk7E -= 16;
+            o->unk69 = 0;
+        } else if (func_800431CC(o, 0, 0)) {
+            o->unk7E -= 16;
+            o->unk69 = 0;
+        } else if (o->unk20 <= 0) {
+        finish:
+            func_800EDDDC(o, 68, 0);
+            o->unk69 = 0;
+            o->unk9C = 0;
+            o->unkAC = 0;
+            o->unk5 = 62;
+            o->unk6 = 0;
+        }
+        break;
+    }
+}
 
 extern Frame8 D_80010F40[], D_80010F8C[];
 
