@@ -175,6 +175,7 @@ From the source comments; not yet described in the sections above.
 | `func_800F329C` | Vary jump height with the held button, then check for contact and descent. |
 | `func_800F36AC` | Probably: play sound 0x1C, reset, then state 0x1F/1 if flag 0xBE&0x20 else 1/0. |
 | `func_800F3730` | Probably: offset the held object according to the release direction. |
+| `func_800F3810` | Select a directional action and handle movement, release offsets and landing. |
 | `func_800F4230` | Position the actor around its origin and set rotation from the signed phase. |
 | `func_800F4374` | Probably: start a fade, play sound 3 with arg, copy a byte of D_8009E454 into the HUD block. |
 | `func_800F5B1C` | Select launch speeds, switch animation on descent, and check for a grab. |
