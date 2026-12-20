@@ -293,13 +293,16 @@ successful spawn can have a subtype higher than its offset pair index.
 
 ## Bounce recovery
 
-`func_8012D2D0` differs in 3 of 724 words. Reading the phase and facing in
+`func_8012D2D0` differs in 1 of 724 words. Reading the phase and facing in
 that order, incrementing a byte phase before reversing the facing, then
 assigning the first frame in a separate block reproduced the initial setup.
 A local motion pointer for each bounce kept the saved state pointer live.
-Separating the frame selection in the first recovery path prevented GCC
-from combining the two landings, but it stored the angle before selecting
-frame 5. Moving the angle store past that block merged the paths again.
+Binding the state pointer to `s3` and using it to store frame 5 eight
+bytes before the state kept the two landing paths distinct. Save the angle
+in a local before setting the phase and timer, then restore it after the
+frame selection. Only the base pointer for the frame store differs. Using
+the object pointer there makes GCC merge the paths before it fills the
+delay slots, even with separate bitfields or a bound angle temporary.
 
 ## Resolved delay-slot splits
 

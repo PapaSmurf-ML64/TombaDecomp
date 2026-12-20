@@ -995,7 +995,7 @@ void func_8012C7E4(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: 3/724 words differ. A separate scope for the first recovery frame keeps the two landing paths distinct but stores the angle early. */
+/* NONMATCHING notes: 1/724 words differ. Writing frame 5 through the saved state pointer keeps both recovery paths distinct, but the original uses the object pointer. */
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_8012B424", func_8012D2D0);
 
 /* Enter from the screen edge, land and switch to the next movement phase. */
