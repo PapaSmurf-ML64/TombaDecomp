@@ -1,7 +1,6 @@
 #include "agentM5_x14.h"
 
 extern u8 D_80125624[];
-void func_80120AB0(Obj *obj, u8 index);
 
 /* Repeat the animation with successive indices for a random number of cycles. */
 void func_8011F2C4(Obj *obj) {

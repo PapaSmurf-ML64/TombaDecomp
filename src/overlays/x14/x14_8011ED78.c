@@ -1,6 +1,5 @@
 #include "agentM5_x14.h"
 
-void func_801204B4(Obj *obj);
 
 /* Spawn type 0x46 after the second animation and advance on timeout. */
 void func_8011ED78(Obj *obj) {
