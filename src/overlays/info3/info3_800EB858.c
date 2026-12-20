@@ -1102,8 +1102,7 @@ typedef struct SArea {
 } SArea;
 extern SArea D_800EE0FC[];
 
-/* NONMATCHING notes: Bound target X and player coordinates reduce the differences to
-   13/80 words in the sign extensions and direction stores after the bounds checks. */
+/* NONMATCHING notes: Sign extensions and direction stores after the bounds checks still reorder (13/80 words differ). */
 INCLUDE_ASM("asm/overlays/info3/nonmatchings/info3_800EB858", func_800EDC18);
 s32 func_800EDC18(void);
 
