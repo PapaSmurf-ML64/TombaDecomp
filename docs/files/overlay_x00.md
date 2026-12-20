@@ -134,11 +134,13 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 | `func_80117CEC` | Slide the sprite left during the event and return to the saved position. |
 | `func_80117F10` | Initialize the subtype motion and animation, then fall until ground contact. |
 | `func_801180DC` | Spawn six horizontally spaced type-2 sprites, alternating their height. |
+| `func_801181C0` | Check the first type-2 subtype-1 sprite against the contact bounds in stage zero and trigger state 2 on overlap. |
 | `func_801182E0` | Initialize the type-3 sprite, adjust its counters and check for contact in variant one. |
 | `func_80135F04` | Check player position against the current type-0x14 target and latch the interaction. |
 | `func_8013679C` | Count available triggers and record the active type-0x15 target. |
 | `func_8013755C` | Trigger two delayed type-0x59 spawns and release the event task. |
 | `func_80132598` | Launch the sprite and change its animation on ground contact and landing. |
+| `func_801327B8` | Position the sprite relative to the player and handle area-specific jumps, landings and release. |
 | `func_80133408` | Create a type-0x12 sprite facing the same way as the player. |
 | `func_80133748` | Cycle the sprite animation, handle its launch sequence and release it. |
 | `func_801334D4` | Choose a random animation and run it for 32 or 64 updates. |

@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern void *D_8013A4C4, *D_8013A4CC, *D_8013A4D0;
+extern void *D_8013A4C4[], *D_8013A4CC, *D_8013A4D0;
 
 /* Launch the sprite, change its animation on contact and wait for landing. */
 void func_80132598(Obj *obj) {
@@ -56,7 +56,7 @@ void func_80132598(Obj *obj) {
         break;
     case 4:
         if (func_80022A50(obj)) {
-            obj->unk24 = D_8013A4C4;
+            obj->unk24 = D_8013A4C4[0];
             func_800229FC(obj);
             obj->unk5 = 1;
             obj->unk6 = 0;
@@ -65,8 +65,367 @@ void func_80132598(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: The facing-dependent angle is masked separately in each branch and lacks the shared sign extension (18/788 words differ). */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80132598", func_801327B8);
+extern u8 D_8009C10F;
+extern s32 D_800A53FC;
+extern s8 D_80011F0C[][4];
+extern void *D_8013A4D4;
+
+typedef struct {
+    u8 data[12];
+} X00Position;
+
+/* Follow the player using frame offsets, then launch or release the sprite by area. */
+void func_801327B8(Obj *obj) {
+    X00Position pos;
+    s8 *frame;
+    u8 *player;
+    s16 *playerY;
+    s16 angle;
+    void *anim;
+    u8 visible;
+    u16 facing;
+    s16 direction, dy;
+    /* Binding the masked result to v0 keeps one sign extension for both facings. */
+    register u16 wrapped asm("v0");
+
+    switch (obj->unk4) {
+    case 0:
+        switch (obj->unk5) {
+        case 0:
+            if (D_8009BCEC & 6) {
+                obj->unk4 = 3;
+                break;
+            }
+            obj->unk6C = 8;
+            obj->unk6E = 16;
+            obj->unk70 = 24;
+            obj->unk72 = 32;
+            obj->unk8C = 0;
+            obj->unk1E = 11;
+            obj->unkD = 0;
+            /* Scalar stores preserve the order of the model and animation loads. */
+            *(s32 *)((u8 *)obj + 0x3C) = D_1F8002D4[0];
+            anim = D_8013A4CC;
+            obj->unkA = 2;
+            obj->unk24 = anim;
+            func_800229FC(obj);
+            obj->unk5++;
+            break;
+        case 1:
+            obj->unk1 = 0;
+            func_80018C04(obj);
+            break;
+        }
+        break;
+    case 1:
+        if (func_80022E44(obj)) {
+            switch (obj->unk5) {
+            case 0:
+                func_80132598(obj);
+                break;
+            case 1:
+                func_801322C4(obj);
+                break;
+            }
+        }
+        break;
+    case 2:
+        func_80022E44(obj);
+        switch (obj->unk5) {
+        case 0:
+            switch (obj->unk6) {
+            case 0:
+                player = &D_800A5399;
+                *player = 1;
+                D_800A5424 = 0;
+                {
+                    u32 *flags = &D_8009BCEC;
+
+                    *flags |= 2;
+                }
+                func_800EDDDC((Obj *)(player - 1), 13, 0);
+                /* Keep the timer store ahead of the flag load. */
+                do {
+                    obj->unk20 = 2;
+                } while (0);
+                if (!D_8009C10F) {
+                    obj->unk78 = 1;
+                    obj->unk40->h.i = D_800A53D8[1];
+                    D_800A53AE = obj->y.h.i - obj->unk70;
+                    func_8001E220(3, 0, 0);
+                    obj->unk20 = 300;
+                    D_8009BCAA = 1;
+                    D_8009BCA7 = 1;
+                }
+                func_80029788(1, 1, 1);
+                obj->unk6++;
+                /* fall through */
+            case 1:
+                if (--obj->unk20 <= 0) {
+                    D_8009BCAA = 0;
+                    D_8009BCA7 = 0;
+                    obj->unk5 = 1;
+                }
+                break;
+            }
+            break;
+        case 1:
+            func_80022A50(obj);
+            break;
+        case 2:
+            if (obj->unk78) {
+                D_8009BCAA = 0;
+                D_8009BCA7 = 0;
+            }
+            {
+                u32 *flags = &D_8009BCEC;
+
+                *flags &= ~2;
+            }
+            obj->unk5 = 5;
+            obj->unk6 = 0;
+            break;
+        case 3:
+            visible = D_800A5399;
+            obj->unk0 = 2;
+            obj->unk1 = visible;
+            facing = D_800A53C6;
+            obj->unk1C |= 0x80;
+            /* Scalar stores keep the frame and position reads in order. */
+            *(u16 *)((u8 *)obj + 0x2E) = facing & 1;
+            frame = D_80011F0C[D_80012014[(u16)*D_800A53BC]];
+            obj->unk24 = D_8013A4C4[frame[0]];
+            if (obj->unk2E & 1) {
+                angle = D_800A5424 + 128;
+                angle -= frame[2];
+                wrapped = angle & 255;
+            } else {
+                angle = frame[2] + D_800A5424;
+                wrapped = angle & 255;
+            }
+            direction = (s16)wrapped;
+            obj->unk40->h.i = D_800A53D8[1] + func_8002296C(direction, frame[3]);
+            dy = func_8002293C(direction, frame[3]);
+            playerY = &D_800A53AE;
+            *(s16 *)((u8 *)obj + 0x16) = *playerY + dy;
+            *(s16 *)((u8 *)obj->unk44 + 2) = D_800A53DC[1];
+            obj->unk8C = D_800A5424;
+            obj->unkF = D_800A53A7 + frame[1];
+            if (D_800A539C == 2) {
+                {
+                    u32 *flags = &D_8009BCEC;
+
+                    *flags &= ~2;
+                }
+                obj->unk4 = 2;
+                obj->unk5 = 5;
+                obj->unk6 = 0;
+            }
+            if (D_8009BCC8) break;
+            if (!D_8009BCCA && D_800A539D == 32 && D_800A53DC[1] > 0 &&
+                *playerY >= -47 && (u16)D_800A53D8[1] - 1024U < 24) {
+                D_8009BCEC &= ~2;
+                obj->unk4 = 2;
+                obj->unk5 = 5;
+                obj->unk6 = 0;
+            }
+            if (D_8009BCEC & 4) break;
+            if (D_8009BCEC & 2) {
+                if (D_800A53FC) {
+                    obj->unk4 = 2;
+                    obj->unk5 = 5;
+                    obj->unk6 = 0;
+                } else {
+                    switch (D_8009BCCA) {
+                    case 2:
+                        if (D_800A53D8[1] > 2656) obj->unk5 = 6;
+                        break;
+                    case 5:
+                        if (D_800A53D8[1] > 188 && !D_800A543A) {
+                            obj->unk5 = 4;
+                            D_8009BCAA = 1;
+                            D_8009BCA7 = 1;
+                        }
+                        break;
+                    }
+                }
+            }
+            break;
+        case 4:
+            switch (obj->unk6) {
+            case 0:
+                obj->unk0 = 2;
+                obj->unk2E = 0;
+                /* Keep the rotation reset before the animation load. */
+                *(s32 *)((u8 *)obj + 0x8C) = 0;
+                func_80029944(1, 1);
+                obj->unk24 = D_8013A4D4;
+                func_800229FC(obj);
+                obj->unk28 = D_80077250;
+                obj->unk7E = -640;
+                func_80030734(5, 0, 256, 156);
+                D_800A53C6 = 0;
+                obj->unk6++;
+                break;
+            case 1:
+                func_80022A50(obj);
+                func_80022684(obj);
+                obj->y.w += obj->unk7E << 8;
+                obj->unk7E += 32;
+                if (obj->unk7E > 0) obj->unk6++;
+                break;
+            case 2:
+                func_80022A50(obj);
+                func_80022684(obj);
+                obj->y.w += obj->unk7E << 8;
+                obj->unk7E += 32;
+                if (obj->y.h.i >= -239) {
+                    D_800A5399 = 1;
+                    pos = *(X00Position *)&obj->x;
+                    func_800418C8(16, 0, (s32)&pos);
+                    func_800418C8(16, 0, (s32)&pos);
+                    func_8001E31C(3, 0);
+                    func_800EA86C(1, obj->x.h.i, obj->y.h.i - 32, obj->z.h.i);
+                    {
+                        u32 *flags = &D_8009BCEC;
+
+                        *flags |= 4;
+                        *flags &= ~2;
+                    }
+                    obj->unk20 = 300;
+                    obj->unk6++;
+                }
+                break;
+            case 3:
+                if (--obj->unk20 <= 0) {
+                    D_8009BCAA = 0;
+                    D_8009BCA7 = 0;
+                    obj->unk4 = 3;
+                }
+                break;
+            }
+            break;
+        case 5:
+            if (!obj->unk1) obj->unk4 = 3;
+            switch (obj->unk6) {
+            case 0:
+                *(s32 *)((u8 *)obj + 0x8C) = 0;
+                obj->unk0 = 2;
+                obj->unk24 = D_8013A4D4;
+                func_800229FC(obj);
+                func_80029944(1, 1);
+                obj->unk28 = D_8007725C;
+                obj->unk2E = D_800A53D8[1] >= obj->unk40->h.i;
+                obj->unk7E = -1024;
+                {
+                    u32 *flags = &D_8009BCEC;
+
+                    *flags &= ~2;
+                }
+                func_80031124(16, 2);
+                obj->unk6++;
+                /* fall through */
+            case 1:
+                func_80022684(obj);
+                func_80022A50(obj);
+                obj->y.w += obj->unk7E << 8;
+                obj->unk7E += 32;
+                if (obj->unk7E > 0) obj->unk6++;
+                break;
+            case 2:
+                func_80022684(obj);
+                func_80022A50(obj);
+                obj->y.w += obj->unk7E << 8;
+                obj->unk7E += 32;
+                if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 8)) {
+                    obj->unk24 = D_8013A4D0;
+                    func_800229FC(obj);
+                    obj->unk6++;
+                }
+                break;
+            case 3:
+                func_80022684(obj);
+                func_80022A50(obj);
+                obj->y.w += obj->unk7E << 8;
+                obj->unk7E += 32;
+                if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 8)) {
+                    obj->unk6++;
+                }
+                break;
+            case 4:
+                if (func_80022A50(obj)) obj->unk6++;
+                break;
+            case 5:
+                obj->unk24 = D_8013A4C4[0];
+                func_800229FC(obj);
+                obj->unk28 = D_8007725C;
+                obj->unk7E = -768;
+                obj->unk2E = D_800A53D8[1] >= obj->unk40->h.i;
+                func_80023020(obj);
+                obj->unk6++;
+                break;
+            case 6:
+                func_80022684(obj);
+                func_80022A50(obj);
+                obj->y.w += obj->unk7E << 8;
+                obj->unk7E += 32;
+                if (obj->unk7E > 0) obj->unk6++;
+                break;
+            case 7:
+                func_80022684(obj);
+                func_80022A50(obj);
+                obj->y.w += obj->unk7E << 8;
+                obj->unk7E += 32;
+                if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 8)) {
+                    obj->unk24 = D_8013A4C4[0];
+                    func_800229FC(obj);
+                    obj->unk6 = 5;
+                }
+                break;
+            }
+            break;
+        case 6:
+            switch (obj->unk6) {
+            case 0:
+                obj->unk0 = 2;
+                /* Keep the facing reset before the animation load. */
+                *(s16 *)((u8 *)obj + 0x2E) = 0;
+                obj->unk24 = D_8013A4D4;
+                func_800229FC(obj);
+                obj->unk28 = D_80077238;
+                obj->unk7E = -512;
+                func_80029944(1, 1);
+                {
+                    u32 *flags = &D_8009BCEC;
+
+                    *flags &= ~2;
+                }
+                func_80030734(5, 1, 256, 156);
+                obj->unk6++;
+                break;
+            case 1:
+                func_80022A50(obj);
+                func_80022684(obj);
+                obj->y.w += obj->unk7E << 8;
+                obj->unk7E += 32;
+                if (obj->unk7E > 0) obj->unk6++;
+                break;
+            case 2:
+                func_80022A50(obj);
+                func_80022684(obj);
+                obj->y.w += obj->unk7E << 8;
+                obj->unk7E += 32;
+                if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i)) obj->unk4 = 3;
+                break;
+            }
+            break;
+        }
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 /* Spawn a type-0x12 sprite facing the same way as the player. */
 void func_80133408(s32 x, s32 y, s32 z) {

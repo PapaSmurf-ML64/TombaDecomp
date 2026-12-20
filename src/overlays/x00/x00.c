@@ -964,11 +964,43 @@ void func_801180DC(Obj *parent, s16 x, s16 y, s16 z) {
     }
 }
 
-/* NONMATCHING notes: Type scan with a signed scratch counter and explicit back edge swaps list and count registers (7/72 words differ). */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00", func_801181C0);
+/* In stage zero, switch the first type-2 subtype-1 object to state 2 if nearby. */
+void func_801181C0(Obj *obj) {
+    Obj *other;
+    s16 count;
+    /* Keep the list in a3 so the remaining count stays in a2. */
+    register void **cursor asm("a3");
+    u16 test;
+    s32 state;
+    u32 type;
+
+    if (D_8009BCC8) return;
+    cursor = D_1F800260;
+    D_1F80019C = D_1F800250;
+    if (!D_1F80019C) return;
+    state = 2;
+scan:
+    other = *cursor++;
+    type = *(u32 *)other;
+    count = --D_1F80019C;
+    if ((type & 0xFFFF0000) == 0x1020000) {
+        if (!(other->unk0 & 1) || other->unk4 != 1) return;
+        test = other->x.h.i;
+        test = other->unk6C + (obj->x.h.i - test + 64);
+        if (test > other->unk6E + 96) return;
+        test = other->y.h.i;
+        test = other->unk70 + (obj->y.h.i - test + 44);
+        if (test > other->unk72 + 24) return;
+        other->unk0 = state;
+        other->unk4 = state;
+        other->unk5 = 3;
+        other->unk6 = 0;
+        return;
+    }
+    if (count) goto scan;
+}
 
 extern void *D_8013A450[];
-void func_801181C0(Obj *obj);
 
 /* Initialize the type-3 sprite, adjust its counters and check variant-one contact. */
 void func_801182E0(Obj *obj) {
