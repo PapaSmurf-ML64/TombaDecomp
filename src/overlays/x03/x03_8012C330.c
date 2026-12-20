@@ -1,18 +1,113 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-/* NONMATCHING: 7/168 words differ in scheduling the phase 8 effect call. */
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8012C330", func_8012C330);
+extern void *D_80138D70, *D_80138D74, *D_80138D78;
+
+/* Sequence three effects, award item 20 if missing, then release the player and move left. */
+void func_8012C330(Obj *obj) {
+    SPos pos = *(SPos *)&obj->x;
+
+    switch (obj->unk6) {
+    case 0:
+        func_80022474(obj);
+        *(s16 *)&obj->unkAC = 5;
+        obj->unk24 = D_80138D70;
+        func_800229FC(obj);
+        obj->unk90 = func_800307AC(6, 7, &pos);
+        obj->unk6++;
+        break;
+    case 1:
+    case 5:
+    case 9:
+        func_80022A50(obj);
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        func_8001E31C(173, 0);
+        obj->unk20 = 300;
+        obj->unk6++;
+        break;
+    case 3:
+    case 7:
+        if (!--obj->unk20) {
+            obj->unk6++;
+        }
+        break;
+    case 4:
+        obj->unk90 = func_800307AC(6, 8, &pos);
+        obj->unk6++;
+        break;
+    case 6:
+        obj->unk6++;
+        if (!D_8009C40C[20]) {
+            func_80029788(20, 1, 1);
+            obj->unk20 = 80;
+            obj->unk22 = 1;
+        } else {
+            obj->unk20 = 1;
+            obj->unk22 = 0;
+        }
+        break;
+    case 8:
+        *(s16 *)&obj->unkAC = 6;
+        obj->unk24 = D_80138D74;
+        func_800229FC(obj);
+        /* Keep the phase change ahead of the effect arguments. */
+        do {
+            obj->unk6++;
+        } while (0);
+        obj->unk90 = func_800307AC(6, 9, &pos);
+        break;
+    case 10: {
+        /* Separate player and actor writes. GCC otherwise reorders the stores
+           and puts the reused value in v1 instead of v0. */
+        register s32 value __asm__("v0");
+        do {
+            value = 1;
+            D_800A539C = value;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            value = -512;
+        } while (0);
+        do {
+            obj->unk82 = value;
+            value = 1;
+            obj->unk2E = value;
+            value = obj->unk6;
+            *(s16 *)&obj->unkAC = 7;
+            obj->unk6 = value + 1;
+        } while (0);
+        obj->unk24 = D_80138D78;
+        func_800229FC(obj);
+    }
+        /* fall through */
+    case 11:
+        func_80022A50(obj);
+        obj->x.h.i -= 4;
+        obj->unk82 += 16;
+        if (obj->unk82 > 768) {
+            obj->unk82 = 768;
+        }
+        obj->y.w += obj->unk82 << 8;
+        if (!obj->unk1) {
+            obj->unk4 = 3;
+        }
+        break;
+    }
+}
 
 extern u8 D_8009C1B9;
 extern u8 D_8009C26B;
-extern void *D_80138D70;
 extern void *volatile D_80138D7C;
 
 void func_8012BCCC(Obj *);
 void func_8012C110(Obj *);
 void func_8012BF60(Obj *);
-void func_8012C330(Obj *);
 
 static inline void updateEffect(Obj *obj) {
     SPos pos = *(SPos *)&obj->x;
