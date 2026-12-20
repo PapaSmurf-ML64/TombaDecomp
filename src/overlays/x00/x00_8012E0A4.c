@@ -604,8 +604,121 @@ void func_8012F5E4(Obj *obj) {
     update_child_parts(obj, func_8012F658, func_8012F658);
 }
 
-/* NONMATCHING notes: The phase and direction loads swap registers during setup (5/247 words differ). */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_8012E0A4", func_8012F658);
+/* Swing the linked parts, lower them, then rotate the side parts and release. */
+void func_8012F658(Obj *obj) {
+    Fix32 pos[3];
+    u8 phase;
+    void *anim;
+    /* Keep the direction in a0 and the phase in v1 through the setup stores. */
+    register u8 direction asm("a0");
+
+    switch (obj->unk6) {
+    case 0:
+        switch (obj->unk3) {
+        case 0:
+            obj->unk88 = 0;
+            D_8009C3E3 = 1;
+            break;
+        case 1:
+            /* Reset the base angle before loading the target. */
+            *(s32 *)((u8 *)obj + 0x88) = 0;
+            ((Obj *)D_8009BCB0)->unk4 = 3;
+            break;
+        case 2:
+            obj->unk88 = 0;
+            break;
+        }
+        /* Preserve the phase read before clearing and reloading the direction. */
+        phase = *(volatile u8 *)&obj->unk6;
+        obj->unk6B = 0;
+        direction = *(volatile u8 *)&obj->unk6B;
+        *(s16 *)((u8 *)obj + 0x80) = 1024;
+        *(s16 *)((u8 *)obj + 0x7C) = 64;
+        obj->unk6A = 0;
+        obj->unk69 = 0;
+        obj->unk22 = 0;
+        obj->unk7E = 0;
+        phase++;
+        obj->unk20 = 1 - direction;
+        obj->unk6 = phase;
+        break;
+    case 1:
+        /* Keep the speed tests after the rotation stores. */
+        obj->unk80 -= obj->unk7C;
+        if (obj->unk20) obj->unk7E -= obj->unk80;
+        else obj->unk7E += obj->unk80;
+        *(s32 *)((u8 *)obj + 0x8C) = ((obj->unk7E >> 8) + obj->unk88) & 255;
+        if (*(s16 *)((u8 *)obj + 0x80) <= 0) {
+            obj->unk80 = 0;
+            obj->unk6++;
+            if (obj->unk20) obj->unk22++;
+        }
+        if (obj->unk22 >= 3) obj->unk6 = 3;
+        break;
+    case 2:
+        obj->unk80 += obj->unk7C;
+        if (obj->unk20) obj->unk7E += obj->unk80;
+        else obj->unk7E -= obj->unk80;
+        *(s32 *)((u8 *)obj + 0x8C) = ((obj->unk7E >> 8) + obj->unk88) & 255;
+        if (*(s16 *)((u8 *)obj + 0x80) >= 1024) {
+            obj->unk80 = 1024;
+            obj->unk6--;
+            obj->unk20 = 1 - obj->unk20;
+            if (!obj->unk20) obj->unk22++;
+        }
+        if (obj->unk22 >= 3) obj->unk6 = 3;
+        break;
+    case 3:
+        switch (obj->unk3) {
+        case 0:
+            anim = D_8013A56C[0];
+            obj->unk8C = 0;
+            obj->unkA = 2;
+            obj->unk24 = anim;
+            break;
+        case 1:
+            obj->unk8C = 0;
+            obj->unk6A = 0;
+            obj->unk70 = 32;
+            obj->unk72 = 32;
+            break;
+        case 2:
+            obj->unk8C = 0;
+            break;
+        }
+        obj->unk6++;
+        break;
+    case 4:
+        obj->y.h.i += 2;
+        if (obj->y.h.i >= obj->unk34 - 8) {
+            obj->y.w = (obj->unk34 - 8) << 16;
+            obj->unk20 = 20;
+            obj->unk6++;
+            if (obj->unk3 == 1) {
+                pos[0].h.i = obj->unk40->h.i;
+                pos[1].h.i = obj->y.h.i - 16;
+                pos[2].h.i = obj->unk44->h.i;
+                func_80122EA8(pos);
+            }
+        }
+        break;
+    case 5:
+        switch (obj->unk3) {
+        case 0:
+            if (--obj->unk20 == -1) obj->unk4 = 3;
+            break;
+        case 1:
+            obj->unk8C = (obj->unk8C + 4) & 255;
+            if (--obj->unk20 == -1) obj->unk4 = 3;
+            break;
+        case 2:
+            obj->unk8C = (obj->unk8C - 4) & 255;
+            if (--obj->unk20 == -1) obj->unk4 = 3;
+            break;
+        }
+        break;
+    }
+}
 
 /* Clear a VRAM slot and upload the selected texture and palette. */
 void func_8012FA34(s16 index, s32 slot) {
@@ -1506,5 +1619,82 @@ void func_80132114(Obj *obj) {
     x00_ShiftVertices(obj, 0);
 }
 
-/* NONMATCHING notes: Both jump probes sign-extend X through a different temporary (4/181 words differ). */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_8012E0A4", func_801322C4);
+extern void *D_8013A4C4[], *D_8013A4C8, *D_8013A4D4;
+
+/* Face the player, wait or hop, and release past the area-zero boundary. */
+void func_801322C4(Obj *obj) {
+    s16 near;
+    s16 x;
+    s32 origin;
+    /* Copy each branch result before extending the probe coordinate into a1. */
+    register s16 side asm("v0");
+    /* Keep the proximity test in v1 alongside the timer decrement. */
+    register s32 close asm("v1");
+
+    near = (u16)(D_800A53D8[1] - obj->unk40->h.i + 64) < 128;
+    switch (obj->unk6) {
+    case 0:
+        obj->unk2E = obj->unk40->h.i < D_800A53D8[1];
+        if (func_80022570() & 1) {
+            obj->unk24 = D_8013A4D4;
+            func_80022A24(obj, 1);
+            obj->unk28 = D_80077214;
+            obj->unk7E = -512;
+            obj->unk6 = 2;
+        } else {
+            obj->unk24 = D_8013A4C8;
+            func_800229FC(obj);
+            obj->unk20 = 64 >> (near * 5);
+            obj->unk6 = 1;
+        }
+        break;
+    case 1:
+        func_80022A50(obj);
+        close = near;
+        if (!--obj->unk20 || close) obj->unk6 = 0;
+        break;
+    case 2:
+        func_80022A50(obj);
+        origin = obj->unk40->h.i;
+        if (obj->unk2E & 1) {
+            side = origin - 8;
+            x = side;
+        } else {
+            side = origin + 8;
+            x = side;
+        }
+        if (!func_80043AB0((u8 *)obj, x, obj->y.h.i, 0)) func_80022684(obj);
+        obj->y.w += obj->unk7E << 8;
+        obj->unk7E += 32;
+        if (obj->unk7E > 0) {
+            obj->unk24 = D_8013A4D4;
+            func_80022A24(obj, 4);
+            obj->unk6 = 3;
+        }
+        goto boundary;
+    case 3:
+        origin = obj->unk40->h.i;
+        if (obj->unk2E & 1) {
+            side = origin - 8;
+            x = side;
+        } else {
+            side = origin + 8;
+            x = side;
+        }
+        if (!func_80043AB0((u8 *)obj, x, obj->y.h.i, 0)) func_80022684(obj);
+        obj->y.w += obj->unk7E << 8;
+        obj->unk7E += 32;
+        if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 8)) {
+            obj->unk24 = D_8013A4C4[0];
+            func_800229FC(obj);
+            obj->unk6 = 0;
+        }
+boundary:
+        if (!obj->unk68 && obj->unk40->h.i >= 1183) {
+            obj->unk4 = 3;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}

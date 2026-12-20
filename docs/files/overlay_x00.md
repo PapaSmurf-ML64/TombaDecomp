@@ -47,6 +47,8 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 | `func_80136024` | Select the type-0x14 dialogue from progress flags and wait between messages. |
 | `func_80136AFC` | Update the type-0x15 event and choose the dialogue and actor animations. |
 | `func_8012E0A4` | Initialize three linked parts and dispatch motion based on proximity and contact. |
+| `func_8012F658` | Swing the linked parts and lower them to the target height before the final spin and release. |
+| `func_801322C4` | Face the player, choose whether to wait or hop, and release past the boundary in area zero. |
 | `func_8012E738` | Stretch and rotate the jumping sprite, bouncing again when the player is close. |
 | `func_8012EEF4` | Reduce the swing speed at each reversal. |
 | `func_8012F250` | Move the object and player through a shared swing before lowering the object. |
