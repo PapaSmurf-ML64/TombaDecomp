@@ -8348,7 +8348,179 @@ void func_8010B2C0(Obj *o) {
     o->unk6++;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010B384);
+/* Track a held object, then swing to its other side over twelve frames. */
+void func_8010B384(Obj *o) {
+    s16 weights[12] = {1, 1, 2, 2, 3, 3, 3, 3, 2, 2, 1, 1};
+    /* Keep the held object in a1 while the two HUD reads use a0 and v0. */
+    register Obj *held asm("a1");
+    register u8 *h asm("a0");
+    s32 speed;
+    s32 jump;
+    s32 direction;
+    Fix32 *x;
+    s32 pos;
+    s16 next;
+    register u8 *state asm("v0");
+
+    D_8009B698[7] = o->unk2E;
+    switch (o->unk6) {
+    case 0:
+        h = D_8009B698;
+        held = D_8009E454;
+        *(s16 *)&o->unkB6 = -0x420;
+        *(u16 *)(h + 14) = 0;
+        *(u16 *)(h + 2) = 16;
+        o->unkB2 = held->unk6E;
+        o->unk2E &= 1;
+        h[6] = held->unk0;
+        D_8009B698[9] = 0;
+        state = D_8009B698;
+        held = D_8009E454;
+        *(u16 *)(state + 12) = 0;
+        *(u16 *)(state + 40) = 65535;
+        *(u16 *)(state + 42) = 65535;
+        o->unk40->h.i = o->unkB8 + (held->unk40->h.i + held->unk30);
+        o->y.h.i = held->y.h.i + o->unkBA;
+        o->unk80 = 0;
+        o->unk82 = 0;
+        o->unkB0 = 0;
+        o->unkA4 = 0;
+        o->unk84 = 0;
+        o->unk88 = 0;
+        o->unk8C = 0;
+        {
+            /* Reuse v0 so the offset loads before the held object is read again. */
+            register u16 offset asm("v0") = o->unkB8;
+            o->unk7C = offset;
+        }
+        held = D_8009E454;
+        *(s16 *)(D_8009B698 + 16) = held->unk40->h.i + o->unkB8;
+        *(s16 *)(D_8009B698 + 18) = held->y.h.i + o->unkBA;
+        o->unk24 = D_80010EC8;
+        func_80022A24(o, 0);
+        o->unk20 = 10;
+        o->unk6++;
+        /* fall through */
+    case 1:
+        held = D_8009E454;
+        o->unk40->h.i = held->unk40->h.i + o->unkB8;
+        if (held->unk2 == 36)
+            o->y.h.i = held->y.h.i + o->unkBA + 16;
+        else
+            o->y.h.i = held->y.h.i + o->unkBA;
+        if (!--o->unk20)
+            o->unk6++;
+        goto checkJump;
+    case 2:
+        held = D_8009E454;
+        o->unk40->h.i = held->unk40->h.i + o->unkB8;
+        switch (held->unk2) {
+        case 36:
+            o->y.h.i = held->y.h.i + o->unkBA + 16;
+            break;
+        case 29:
+            o->y.h.i = held->y.h.i + o->unkBA;
+            if (held->unk5 == 3) {
+                held->unk6A = 0;
+                D_8009B698[4] = 0;
+                o->unk20 = 6;
+                o->unk9C = 2;
+                o->unk80 = 0;
+                o->unk82 = 0;
+                o->unk7C = 0;
+                o->unk7E = 0;
+                direction = o->unk2E & 1;
+                x = o->unk40;
+                pos = x->h.i;
+                if (direction)
+                    next = pos + 16;
+                else
+                    next = pos - 16;
+                x->h.i = next;
+                o->unk5 = 2;
+                o->unk6 = 3;
+            }
+            break;
+        case 33:
+            o->y.h.i = held->y.h.i + o->unkBA;
+            if (!held->unk98 || *(u16 *)&held->unk4 == 0x502) {
+                func_8010B058(o);
+                o->unk9C = 2;
+                o->unk5 = 2;
+                o->unk6 = 3;
+            }
+            break;
+        default:
+            o->y.h.i = D_8009E454->y.h.i + o->unkBA;
+            break;
+        }
+        func_80022A50(o);
+        direction = (o->unk2E & 1) ? D_1F8001FC & 128 : D_1F8001FC & 32;
+        if (direction) {
+            o->unk24 = D_80010F0C;
+            func_80022A24(o, 0);
+            D_8009B698[4] = 1;
+            D_8009E454->unk69 = 4;
+            func_80020058(30, 8);
+            speed = D_8009E454->unk6E * 256 / 24;
+            *(s16 *)(D_8009B698 + 16) = (o->unk2E & 1) ? -speed : speed;
+            o->unk88 = 0;
+            o->unk6++;
+        }
+    checkJump:
+        jump = 0;
+        if (D_1F8001FC & D_1F8003C6) {
+            D_8009C618 = 0;
+            func_8010B058(o);
+            if ((D_8009BCEC & 64) && (D_8009C9D8[0] & D_1F8003C4))
+                o->unkA7 = 1;
+            jump++;
+            o->unk9C = 1;
+            o->unk5 = 2;
+            o->unk6 = 0;
+        }
+        if (!(s16)jump)
+            func_8010D678(o, 2);
+        break;
+    case 3:
+        func_80022A50(o);
+        held = D_8009E454;
+        o->unk40->h.i = held->unk40->h.i + o->unkB8;
+        if (held->unk2 == 36)
+            o->y.h.i = held->y.h.i + o->unkBA + 16;
+        else
+            o->y.h.i = held->y.h.i + o->unkBA;
+        o->unkB8 += (*(s16 *)(D_8009B698 + 16) * weights[o->unk88 % 12]) >> 8;
+        if (++o->unk88 >= 12) {
+            o->unk2E ^= 1;
+            if (o->unk2E & 1) {
+                o->unkB8 = o->unk7C + o->unkB2;
+                held = D_8009E454;
+                o->unk40->h.i = held->unk40->h.i + o->unkB8;
+                if (held->unk2 == 36)
+                    o->y.h.i = held->y.h.i + o->unkBA + 16;
+                else
+                    o->y.h.i = held->y.h.i + o->unkBA;
+            } else {
+                o->unkB8 = o->unk7C - o->unkB2;
+                held = D_8009E454;
+                o->unk40->h.i = held->unk40->h.i + o->unkB8;
+                if (held->unk2 == 36)
+                    o->y.h.i = held->y.h.i + o->unkBA + 16;
+                else
+                    o->y.h.i = held->y.h.i + o->unkBA;
+            }
+            o->unk24 = D_80010EC8;
+            func_80022A24(o, 0);
+            o->unk7E = 0;
+            o->unk84 = 0;
+            o->unk88 = 0;
+            D_8009B698[4] = 0;
+            o->unk6 = 0;
+        }
+        break;
+    }
+}
 
 /* Keep the saved offset from the contact object or move away when contact ends. */
 void func_8010BB00(Obj *o) {
