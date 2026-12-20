@@ -1560,7 +1560,7 @@ check:;
     return 0;
 }
 
-/* NONMATCHING notes: 35/380 words differ in input saves, spill offsets and retry registers. */
+/* NONMATCHING notes: 27/380 words differ in input saves, spill offsets and the left retry count reload. Keep the table entry in v0 and the offset in v1 on the right and a1 on the left. */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80044B0C);
 
 /* Look up collision height at (x, a2) for obj (stores lookup in D_1F800278) and run a probe routine; returns its s16 result. */
