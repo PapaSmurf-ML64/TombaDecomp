@@ -147,6 +147,7 @@ From the source comments; not yet described in the sections above.
 | `func_800F79C0` | Probably: play sound 0x1C, start animation D_80010E00, set 0x8C from index table, next sub-state. |
 | `func_800F7EDC` | Position the actor around the held object and advance the angle. |
 | `func_800F88A8` | Position the actor around its origin and set rotation from the low byte of the angle. |
+| `func_800FA420` | Adjust a fixed-point setting with held input and clamp the result to 40 through 120. |
 | `func_800FA6D0` | Probably: set HUD animation 0x31; animation frame from 0x84 when 0xB4 > 0x28, else 15. |
 | `func_800FB464` | Probably: when the counter 0x98 changes, mirror it to the HUD/game state; at <= 0 trigger game over. Proposed name: `common_SyncHealthOrGameOver`. |
 | `func_800FB4EC` | Set the height limit and clamp Y or return 2 when the object passes the margin. |

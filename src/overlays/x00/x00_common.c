@@ -2289,7 +2289,42 @@ void func_800FA3F4(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FA420);
+/* Accelerate the vertical adjustment with held input and limit the setting to 40 through 120. */
+void func_800FA420(Obj *o) {
+    u8 *h;
+    s32 value;
+
+    if (!(D_8009C9D8[0] & 16))
+        *(u16 *)(D_8009B698 + 32) = 0;
+    if (!(D_8009C9D8[0] & 64))
+        *(u16 *)(D_8009B698 + 34) = 0;
+    if (!D_8009B698[10]) {
+        if ((D_8009C9D8[0] & 16) && !func_80042F20(o)) {
+            h = D_8009B698;
+            o->unk38 -= *(u16 *)(h + 32) << 8;
+            *(u16 *)(h + 32) += 8;
+            if (*(u16 *)(h + 32) > 512)
+                *(u16 *)(h + 32) = 512;
+            if (o->unk38 < (40 << 16))
+                o->unk38 = 40 << 16;
+        }
+        if (D_8009C9D8[0] & 64) {
+            h = D_8009B698;
+            o->unk38 += *(u16 *)(h + 34) << 8;
+            *(u16 *)(h + 34) += 8;
+            if (*(u16 *)(h + 34) > 512)
+                *(u16 *)(h + 34) = 512;
+            if (o->unk38 > (120 << 16))
+                o->unk38 = 120 << 16;
+        }
+    }
+    value = *((s16 *)&o->unk38 + 1);
+    o->unkB4 = value;
+    if (value < 40)
+        o->unkB4 = 40;
+    if (*(s16 *)&o->unkB4 > 120)
+        o->unkB4 = 120;
+}
 
 /* Probably: classify the player's current hold/charge level (0xB2 mode, 0xB4 amount) into 0/2/3, or 4 when HUD byte 0xA is set. */
 s32 func_800FA5E0(void) {
@@ -3098,6 +3133,7 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80106F50);
 /* NONMATCHING: 5/103 words differ. GCC sets the animation argument before storing the activity flags. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010731C);
 
+/* NONMATCHING: 5/116 words differ. The animation argument moves ahead of the two activity flag stores. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801074B8);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80107688);
