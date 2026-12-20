@@ -430,7 +430,7 @@ typedef struct {
 typedef struct {
     s16 state, speed, heading, slope;
     s32 progress, length, total;
-    s16 unk14, unk16, unk18, unk1A, active;
+    s16 unk14, unk16, unk18, unk1A, active, elapsed;
 } X06Path;
 
 /* Apply the path speed command or adjust speed and rotation from held buttons. */
@@ -840,8 +840,223 @@ void func_80118A4C(Obj *obj) {
     obj->unk82 = -obj->unk82;
 }
 
-/* NONMATCHING notes: Jump and camera scheduling plus turn limit branches, 138/916 words differ. */
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_80118C40);
+extern void *D_80121D74, *D_80121D88;
+extern s16 D_8011E72C[];
+void func_80117740(Obj *obj);
+
+/* Turn toward a path angle in steps of 40 or 24, wrapping at 4096. */
+static inline s32 turnToPath(s32 current, s32 target) {
+    s32 delta = (target - current) & 0xFFF;
+    s16 diff = delta;
+    s32 next;
+
+    if (!diff) {
+        return current & 0xFFF;
+    }
+    if ((u16)diff < 2048) {
+        if (diff >= 40) {
+            next = current + 40;
+        } else if (diff >= 24) {
+            next = current + 24;
+        } else {
+            next = current + delta;
+        }
+    } else {
+        if (diff <= 4096 - 40) {
+            next = current - 40;
+        } else if (diff <= 4096 - 24) {
+            next = current - 24;
+        } else {
+            next = current + delta;
+        }
+    }
+    return next & 0xFFF;
+}
+
+/* Follow the course, handle jumps and update the player and camera angles. */
+void func_80118C40(Obj *obj) {
+    s32 *camera = (s32 *)D_800A38B8;
+    Obj *linked = D_8009BCB8;
+    X06Path *path = (X06Path *)&obj->unkB4;
+    s16 diff;
+
+    switch (obj->unk5) {
+    case 0:
+        obj->unk5++;
+        obj->unk9C = 0;
+        obj->unk6 = 0;
+        D_1F8000E6 = -30;
+        D_1F8000E2 = 80;
+        camera[8] = 128;
+        camera[31] = -3840;
+        D_1F8000EA = -680;
+        obj->unk69 = 1;
+        path->speed = 0;
+        path->state = 0;
+        path->progress = 0;
+        path->total = 0;
+        path->unk14 = 0;
+        obj->unk2C = 0;
+        obj->unk80 = 0;
+        *(X06Point **)obj->padA8 = D_8011E73C;
+        obj->x.h.i = D_8011E73C[obj->unk2C].x;
+        obj->y.h.i = D_8011E73C[obj->unk2C].y - 32;
+        {
+            /* Keep z in v0 and store it before copying x to the camera.
+             * Single passes keep the y and z reads with their stores. */
+            register u16 z asm("v0") = D_8011E73C[obj->unk2C].z;
+            *(volatile s16 *)&obj->z.h.i = z;
+            D_1F80016A = obj->x.h.i;
+            do { D_1F80016E = obj->y.h.i; } while (0);
+            do { D_1F800172 = obj->z.h.i; } while (0);
+        }
+        D_8009BCA0.unk2C = 0;
+        func_80117740(obj);
+        path->total += path->length;
+        path->active = 128;
+        path->unk1A = 30;
+        path->elapsed = 0;
+        path->unk18 = 0;
+        path->unk16 = 0;
+        D_8009C34A = 0;
+        D_8009BCA0.unk2 = 1;
+        linked->unk24 = D_80121D50[0];
+        func_800229FC(linked);
+        obj->unk7A = 0;
+        break;
+    case 1:
+        func_80117B60(obj);
+        selectPath(obj);
+        func_80117840(obj);
+        positionOnPath(obj);
+        func_801179BC(obj);
+        if (obj->unk69) {
+            if (!D_8009BCA6 && !path->unk18 && (D_1F8001FC & D_1F8003C6)) {
+                linked->unk24 = D_80121D74;
+                func_800229FC(linked);
+                {
+                    u8 state = obj->unk5;
+                    /* Keep the base jump in a0 across the speed adjustment. */
+                    register s32 jump asm("a0") = -768;
+                    obj->unk5 = state + 1;
+                    obj->unk69 = 0;
+                    obj->unk82 = jump;
+                    obj->unk82 = jump - (path->speed >> 1);
+                    obj->unk9C = 1;
+                }
+            }
+            obj->unk7C = path->speed >> 1;
+        } else {
+            obj->unk7C -= 16;
+            if (obj->unk7C < 0) {
+                obj->unk7C = 0;
+            } else if (obj->unk82 > 512) {
+                obj->unk5 = 3;
+                obj->unk9C = 2;
+                linked->unk24 = D_80121D88;
+                func_800229FC(linked);
+            }
+        }
+        break;
+    case 2:
+        func_80117B60(obj);
+        selectPath(obj);
+        func_80117840(obj);
+        positionOnPath(obj);
+        applyJumpGravity(obj);
+        if (obj->unk82 > 0) {
+            obj->unk82 = 0;
+            obj->unk9C = 2;
+            obj->unk5++;
+        }
+        clampJumpHeight(obj);
+        break;
+    case 3:
+        func_80117B60(obj);
+        selectPath(obj);
+        func_80117840(obj);
+        positionOnPath(obj);
+        applyJumpGravity(obj);
+        if (obj->unk82 > 2048) {
+            obj->unk82 = 2048;
+        }
+        obj->y.w += obj->unk82 * 256;
+        if (landOnPath(obj)) {
+            func_80028A74(0, 0, 224, 5);
+            linked->unk24 = D_80121D50[0];
+            func_800229FC(linked);
+            obj->unk9C = 0;
+            func_80118A4C(obj);
+        }
+        break;
+    case 4:
+        func_80118470(obj);
+        break;
+    case 5:
+        func_80117FBC(obj);
+        break;
+    }
+
+    if (path->unk16 && obj->unk2C <= 192) {
+        D_8009C34A = ++path->elapsed;
+        if (!path->active || path->elapsed > 10800) {
+            path->speed -= 14;
+            if (path->speed < 0) {
+                /* Finish the speed reset before setting the end flags. */
+                do { path->speed = 0; } while (0);
+                D_8009BCA7 = 1;
+                D_8009BCAA = 1;
+                obj->unk4 = 2;
+                obj->unk5 = 0;
+            }
+        } else if (--path->unk1A == 0) {
+            s16 count = 1280 - path->speed;
+            if (count < 0) {
+                count = 0;
+            } else {
+                count >>= 8;
+            }
+            path->unk1A = D_8011E72C[count];
+            if (--path->active <= 0) {
+                path->active = 0;
+            }
+        }
+    }
+    /* Schedule the accumulation before the camera check. */
+    do { obj->unk80 += obj->unk7C; } while (0);
+    if (D_1F8000EE < D_800A38E6) {
+        /* Reuse v0 for x and z so the z read follows the x store. */
+        register s32 value asm("v0") = obj->x.w;
+        *(s32 *)&D_1F8000C0.h[6] = value;
+        D_1F800190 = obj->y.w;
+        value = obj->z.w;
+        *(s32 *)&D_1F8000C0.h[10] = value;
+    }
+    if (obj->unk69) {
+        s32 angle = obj->unk8C;
+        obj->unk8C = turnToPath(angle, (u16)path->slope);
+    }
+    obj->unk88 = turnToPath(obj->unk88, 4096 - (u16)path->heading);
+    if (obj->unk2C <= 192) {
+        D_8009BCB0 = path->total >> 8;
+        diff = (((4096 - obj->unk88) & 0xFFF) - camera[9]) & 0xFFF;
+        if (diff) {
+            if ((u16)diff < 2048) {
+                if (diff < 4) {
+                    camera[9] += diff;
+                } else {
+                    camera[9] += 4;
+                }
+            } else if (diff <= 4096 - 4) {
+                camera[9] -= 4;
+            } else {
+                camera[9] += diff;
+            }
+            camera[9] &= 0xFFF;
+        }
+        camera[9] &= 0xFFF;
+    }
+}
 
 s32 func_8011A304(Obj *obj);
 s32 func_8011A588(Obj *obj);
@@ -888,7 +1103,6 @@ void func_80119A8C(Obj *obj) {
 }
 
 extern void *D_80121D4C[];
-void func_80118C40(Obj *obj);
 void func_8011A2D4(Obj *obj);
 
 /* Each subtype applies a fixed subset of the parent's rotations.

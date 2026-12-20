@@ -21,6 +21,7 @@ The local code begins at `func_8011545C`, which `func_80115708` calls twice. Its
 | `func_80117FBC` | Follow the path through a jump and restore the linked animation at landing. | matched |
 | `func_80118470` | Follow a jump and delay the animation change after landing. | matched |
 | `func_80118A4C` | Adjust speed from the angle difference and set the vertical velocity. | matched |
+| `func_80118C40` | Follow the course, handle jumps and update the player and camera angles. | matched |
 | `func_80119A8C` | Trigger model transitions from the parent state and oscillate while unpaused. | matched |
 | `func_80119BCC` | Initialize and update a linked model and its child transforms. | matched |
 | `func_8011A238` | Initialize the task, advance its animation, or release it. | matched |
@@ -49,14 +50,13 @@ The local code begins at `func_8011545C`, which `func_80115708` calls twice. Its
 | `func_8011DF14` | Test camera-relative bounds and submit visible objects by draw type. | matched |
 | `func_8011E068` | Animate the object, then spin through an arc and release it offscreen. | matched |
 
-All other functions remain in assembly. Four attempts still differ.
+All other functions remain in assembly. Three attempts still differ.
 
 | Function | Words different | Remaining issue |
 |---|---|---|
 | `func_8011545C` | 16/82 | The acceleration store still merges with the speed clamp inside a single-pass block. |
 | `func_80117740` | 8/64 | Separate indexed expressions still share a base for both path points. |
 | `func_80117840` | 8/95 | Independent indexing in the backward update also leaves a shared point base. |
-| `func_80118C40` | 138/916 | Jump launch, camera loads and stores, and the branches that limit the turn angle |
 
 ## Rotated sprites
 
