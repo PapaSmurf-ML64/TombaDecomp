@@ -1159,8 +1159,83 @@ s16 func_800287F8(u8 *axis, s16 vertical) {
     return result;
 }
 
-/* NONMATCHING notes: 1/108 words differ. A shared direction branch with narrowed horizontal offsets in a1 and a0 fixes both subtractions. GCC copies the horizontal sample instead of masking it to a byte. */
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_800288C4);
+extern u16 D_800A5474;
+
+/* Convert both analog samples to magnitudes and update button transitions. */
+void func_800288C4(void) {
+    u8 *pad = (u8 *)&D_8009C978;
+    u16 buttons;
+    u8 x, y;
+    s32 direction, negative;
+    s16 mask;
+    /* Keep the signed subtraction separate from the dead-zone test
+       and both unsigned range offsets to preserve the byte masks. */
+    register s16 delta __asm__("v1");
+    register u32 center __asm__("v0");
+    register u32 middle __asm__("a1");
+    register u32 outer __asm__("a0");
+
+    D_8009C9DC = D_800A5474;
+    buttons = D_8009C9D8[0] & 0xFF0F;
+    x = D_8009C980;
+    D_8009C980 = 0;
+    delta = (s16)x - 80;
+    center = (u32)delta < 96;
+    if (center) {
+        mask = 0;
+    } else {
+        delta = (s16)x - 48;
+        middle = (u16)delta;
+        if (middle < 160) {
+            D_8009C980 = 1;
+            direction = 0x20;
+            negative = middle < 80;
+        } else if ((outer = (u16)(delta = (s16)x - 16)) < 224) {
+            D_8009C980 = 2;
+            direction = 0x20;
+            negative = outer < 112;
+        } else {
+            D_8009C980 = 3;
+            direction = 0x20;
+            negative = x < 128;
+        }
+        if (negative) {
+            direction = 0x80;
+        }
+        mask = direction;
+    }
+    buttons |= mask;
+
+    y = pad[9];
+    pad[9] = 0;
+    if ((u32)((s16)y - 80) < 96) {
+        mask = 0;
+    } else {
+        if ((u16)((s16)y - 48) < 160) {
+            pad[9] = 1;
+            direction = 0x40;
+            negative = (u16)((s16)y - 48) < 80;
+        } else if ((u16)((s16)y - 16) < 224) {
+            pad[9] = 2;
+            direction = 0x40;
+            negative = (u16)((s16)y - 16) < 112;
+        } else {
+            pad[9] = 3;
+            direction = 0x40;
+            negative = y < 128;
+        }
+        if (negative) {
+            direction = 0x10;
+        }
+        mask = direction;
+    }
+    buttons |= mask;
+
+    D_8009C9D8[0] = buttons;
+    D_1F8001FC = ~D_8009C9DC & D_8009C9D8[0];
+    D_1F8001FE = ~D_8009C9D8[0] & D_8009C9DC;
+    D_800A5474 = D_8009C9D8[0];
+}
 
 typedef struct {
     s8 bytes[6];
