@@ -164,7 +164,62 @@ void func_800E9580(Obj *o) {
     func_800229FC(o);
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_effects_common", func_800E95E4);
+extern void *D_8013A434[], *func_80134000[];
+extern s16 D_80113DB8[][2], D_80113DBA[][2];
+
+/* Spin a falling object and retire it on contact. */
+void func_800E95E4(Obj *o) {
+    s32 unused[2]; /* Keep the eight unused bytes in the original frame. */
+    s16 *velocity = (s16 *)&o->unkB4;
+
+    switch (o->unk4) {
+    case 0:
+        if (!D_8009BCC8)
+            o->unk24 = D_8013A434[o->unk3];
+        else
+            o->unk24 = func_80134000[o->unk3];
+        velocity[1] = -1024;
+        func_800229FC(o);
+        o->unk4++;
+        break;
+    case 1:
+        if (!func_80022E44(o))
+            func_80023020(o);
+        switch (o->unk5) {
+        case 0:
+            o->unkB4 = D_80113DB8[o->unkB8][0];
+            o->unkB6 = D_80113DBA[o->unkB8][0];
+            o->unk5++;
+            /* fall through */
+        case 1:
+            o->unk40->w += velocity[0] * 256;
+            o->y.w += velocity[1] * 256;
+            velocity[1] += 32;
+            o->unk8C = ((o->unk2E & 1) ? o->unk8C - 4 : o->unk8C + 8) & 0xFFF;
+            if (velocity[1] > 0)
+                o->unk5++;
+            break;
+        case 2:
+            o->unk40->w += (s16)o->unkB4 * 256;
+            o->y.w += (s16)o->unkB6 * 256;
+            o->unkB6 += 32;
+            /* Keep the rotation store ahead of the collision coordinate loads. */
+            ((volatile Obj *)o)->unk8C = ((o->unk2E & 1) ? o->unk8C - 4 : o->unk8C + 8) & 0xFFF;
+            if (func_80044620((u8 *)o, ((volatile Obj *)o)->unk40->h.i, o->y.h.i)) {
+                o->unk4 = 2;
+                o->unk5 = 0;
+            }
+            break;
+        }
+        break;
+    case 2:
+        o->unk4++;
+        break;
+    case 3:
+        func_80018780(o);
+        break;
+    }
+}
 
 extern s8 D_80113DD0[][4];
 
