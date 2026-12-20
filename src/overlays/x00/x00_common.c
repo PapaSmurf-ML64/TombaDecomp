@@ -1,4 +1,5 @@
 #include "common.h"
+#include "agentS_obj.h"
 
 /* Scratchpad words without a linker symbol are indexed from the base. */
 extern u16 D_1F8003C8;
@@ -41,7 +42,53 @@ void func_800E9120(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E91F8);
+
+void func_80116FFC(ScoreDisplay *);
+void func_801172E8(ScoreDisplay *);
+void func_801178B8(ScoreDisplay *);
+void func_80119404(ScoreDisplay *);
+void func_80115D0C(ScoreDisplay *);
+void func_80115214(ScoreDisplay *);
+void func_801173FC(Obj *);
+void func_80116C78(ScoreDisplay *);
+void func_80115274(ScoreDisplay *);
+void func_801158DC(ScoreDisplay *);
+
+/* Dispatch the display update to the current stage. */
+void func_800E91F8(ScoreDisplay *o) {
+    switch (D_8009BCC8) {
+    case 0:
+        func_80116FFC(o);
+        break;
+    case 1:
+        func_801172E8(o);
+        break;
+    case 3:
+        func_801178B8(o);
+        break;
+    case 4:
+        func_80119404(o);
+        break;
+    case 6:
+        func_80115D0C(o);
+        break;
+    case 7:
+        func_80115214(o);
+        break;
+    case 9:
+        func_801173FC(&o->obj);
+        break;
+    case 10:
+        func_80116C78(o);
+        break;
+    case 12:
+        func_80115274(o);
+        break;
+    case 17:
+        func_801158DC(o);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E92D4);
 

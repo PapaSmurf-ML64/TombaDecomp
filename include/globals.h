@@ -385,6 +385,7 @@ extern SGameState D_8009BCA0;
 extern u32 D_8009BCB0;
 extern s32 D_8009BCBC;
 extern u16 D_8009BCC8; /* stage number (D_8009BCA0.unk28); *(s32 *)&D_8009BCC8 compares stage and area (D_8009BCCA) together */
+extern u8 D_8009BCCC;
 extern u16 D_8009BCCA; /* area within stage */
 extern u16 D_8009C62C[];
 
