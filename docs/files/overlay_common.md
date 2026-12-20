@@ -194,6 +194,7 @@ From the source comments; not yet described in the sections above.
 | `func_800FA14C` | Reset movement on input or contact and test clearance at three heights. |
 | `func_800FA420` | Adjust a fixed-point setting with held input and clamp the result to 40 through 120. |
 | `func_800FA6D0` | Probably: set HUD animation 0x31; animation frame from 0x84 when 0xB4 > 0x28, else 15. |
+| `func_800FA780` | Adjust swing speed, trace the arc and stop or reverse on contact. |
 | `func_800FB114` | Choose launch speeds from facing and directional input after the angle lookup. |
 | `func_800FB464` | Probably: when the counter 0x98 changes, mirror it to the HUD/game state; at <= 0 trigger game over. Proposed name: `common_SyncHealthOrGameOver`. |
 | `func_800FB4EC` | Set the height limit and clamp Y or return 2 when the object passes the margin. |
