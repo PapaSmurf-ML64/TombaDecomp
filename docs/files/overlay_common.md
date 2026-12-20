@@ -186,6 +186,8 @@ From the source comments; not yet described in the sections above.
 | `func_8011068C` | Set horizontal speed from the direction buttons and the current speed level. |
 | `func_8011070C` | Adjust and clamp vertical speed according to the down button. |
 | `func_801107AC` | Initialize collision bounds, model and animation from the variant tables. |
+| `func_801108E0` | Fade an effect beside the player and copy the player’s visibility flag. |
+| `func_80110A64` | Fade an effect above the player and draw it one priority lower. |
 | `func_80110BD0` | Probably: per-subtype update, then count down lifetime 0x22 (deactivate-ish flag at 0) and refresh it on hit (0x6A). |
 | `func_80110C6C` | Initialize and release a variant actor, pausing updates during player states four and five. |
 | `func_80110E30` | Probably: stage-dependent hook (stages 0 / 4 / 10). |

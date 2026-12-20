@@ -3415,12 +3415,73 @@ void func_801107AC(Obj *o) {
     o->unk4++;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801108E0);
+/* Fade an offset effect in and out while following the player's position. */
+void func_801108E0(Obj *o) {
+    switch (o->unk6) {
+    case 0:
+        o->unk24 = D_80114C7C[o->unk3][0][o->unkC];
+        func_800229FC(o);
+        o->unk20 = 180;
+        o->unkA5 = 1;
+        o->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(o);
+        o->unk20--;
+        o->unk1 = D_800A5399;
+        if (o->unk20 > 60) {
+            o->unk6B = o->unk6B < 127 ? o->unk6B + 8 : o->unk6B;
+        } else if (o->unk20 < 0) {
+            o->unk6B = 0;
+            o->unk4 = 3;
+        } else {
+            o->unk6B = o->unk6B ? o->unk6B - 2 : 0;
+        }
+        {
+            /* Keep the flags separate from the loaded player coordinate. */
+            register s32 flags asm("v0") = D_800A53C6;
+            s32 x = D_800A53D8[1];
+            o->unk40->h.i = (flags & 1) ? x + 2 : x - 2;
+        }
+        /* Keep position and draw priority stores in order. */
+        *(volatile s16 *)&o->y.h.i = D_800A53AE - 8;
+        *(volatile s16 *)&o->unk44->h.i = D_800A53DC[1];
+        *(volatile u8 *)&o->unkF = D_800A53A7 + 1;
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80110A64);
-
-void func_801108E0(Obj *);
-void func_80110A64(Obj *);
+/* Fade a player effect in and out while following the player's position. */
+void func_80110A64(Obj *o) {
+    switch (o->unk6) {
+    case 0:
+        o->unk24 = D_80114C7C[o->unk3][0][o->unkC];
+        func_800229FC(o);
+        o->unkA5 = 1;
+        o->unk88 = 0;
+        o->unk20 = 180;
+        o->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(o);
+        o->unk20--;
+        o->unk1 = 0;
+        if (o->unk20 > 60) {
+            o->unk6B = o->unk6B < 127 ? o->unk6B + 8 : o->unk6B;
+        } else if (o->unk20 < 0) {
+            o->unk6B = 0;
+            o->unk4 = 3;
+        } else {
+            o->unk6B = o->unk6B ? o->unk6B - 2 : 0;
+        }
+        /* Keep position and draw priority stores in order. */
+        *(volatile s16 *)&o->unk40->h.i = D_800A53D8[1];
+        *(volatile s16 *)&o->y.h.i = D_800A53AE - 8;
+        *(volatile s16 *)&o->unk44->h.i = D_800A53DC[1];
+        *(volatile u8 *)&o->unkF = D_800A53A7 - 1;
+        break;
+    }
+}
 
 /* Probably: per-subtype update, then count down lifetime 0x22 (deactivate-ish flag at 0) and refresh it on hit (0x6A). */
 void func_80110BD0(Obj *o) {
