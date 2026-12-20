@@ -32,7 +32,7 @@ func_800EDB40 (plus func_800ECF6C, func_80113010 earlier).
 Session 2 (agent O, 2026-11-28) added ~65 more matches (see `git log`).
 Split leftovers still truncated: func_800EB6D8, func_800EB728, func_800EC5B8.
 NONMATCHING (notes in source): func_800EDD9C,
-func_800EDCA8, func_8010DC68,
+func_800EDCA8,
 func_800FB4EC.
 
 The overlay resplit converted header jump-table targets to labels where
@@ -68,7 +68,7 @@ func_800F5A44, func_80112D04, func_800ED4EC, func_800EFEBC, func_80104E34,
 func_80112DDC, func_800EE3BC, func_80104028, func_800EAC50, func_800F198C,
 func_8010C5D0, func_800FA5E0, func_800EB954, func_800F6188.
 NONMATCHING: func_800EF6D4 (return value reg), func_8010E5A4 (inlined helper with
-empty 0x10 frame), func_8010E678 (unkC1*4 recomputed in original).
+empty 0x10 frame).
 - Pad reads can be written `*(volatile u16 *)&D_8009C9D8` inline (re-materialises the
   address after stores instead of hoisting it).
 - `lhu` + `bltz` on a u16 field = `switch` (GCC keeps the sign test); 0-12/13 tables.
@@ -162,6 +162,8 @@ From the source comments; not yet described in the sections above.
 | `func_8010D094` | Probably: call func_800EDDDC(o, 0x44, 0) and switch to state 0x3E. |
 | `func_8010D934` | Probably: accelerate 0x7E downward (clamped at -0x800); sub-state 2 when 0xCC == 3. |
 | `func_8010D978` | Probably: init 10-frame state (heading by facing), state 2 / sub-state 3. |
+| `func_8010DC68` | Choose the jump table index by speed group and active flags. |
+| `func_8010E678` | Set vertical speed from the selected jump parameters and hold time. |
 | `func_8011023C` | Probably: accelerate the 0xB2 speed towards the facing direction (0xBE bit0), with stronger steps when reversing and clamped to +-0x500. Proposed name: `common_AccelerateTowardFacing`. |
 | `func_8011068C` | Set horizontal speed from the direction buttons and the current speed level. |
 | `func_8011070C` | Adjust and clamp vertical speed according to the down button. |

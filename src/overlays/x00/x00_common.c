@@ -1556,7 +1556,7 @@ void func_800FB464(Obj *o) {
 }
 
 
-/* NONMATCHING notes: ceiling clamp; structure right but r/lim registers swapped and one fewer nop. */
+/* NONMATCHING notes: A single-pass result assignment preserves both height reads. The limit store and result assignment swap in each branch (4/45 words differ). */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FB4EC);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FB5A0);
@@ -2386,8 +2386,22 @@ void func_8010D978(Obj *o) {
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010D9BC);
 
 
-/* NONMATCHING notes: original recomputes (0xC1 << 2) in the BCF8&3 branch; GCC CSEs it. */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010DC68);
+/* Select a four-entry group and override the index when either flag is set. */
+s32 func_8010DC68(Obj *o) {
+    register s32 group asm("a1") = o->unkC1;
+    register s16 base asm("a0") = group << 2;
+    register s32 index asm("v1") = D_8009C61B + base;
+
+    if (D_8009BCF8 & 3) {
+        register s32 last asm("v0") = group << 2;
+        index = last | 3;
+    }
+    if (D_8009C26E)
+        index = 8;
+    if (D_8009C36E)
+        index = 8;
+    return index;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010DCCC);
 
@@ -2406,8 +2420,32 @@ typedef struct OvlJumpParm {
 } OvlJumpParm;
 extern OvlJumpParm D_801147B8[];
 
-/* NONMATCHING notes: picks jump velocity 0x7E from D_801147B8[] (stride 20, switch on HUD 0x20: 0-12 -> +4, 13 -> +2); original copies o to a2 and recomputes unkC1*4 in the flag branch, we CSE it (1 word short). */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010E678);
+/* Choose the vertical jump velocity for the current hold time. */
+void func_8010E678(Obj *o) {
+    register Obj *actor asm("a2") = o;
+    register s32 group asm("a1") = actor->unkC1;
+    register s16 base asm("a0") = group << 2;
+    register s32 index asm("v1") = D_8009C61B + base;
+    s32 time;
+
+    if (D_8009BCF8 & 3) {
+        register s32 last asm("v0") = group << 2;
+        index = last | 3;
+    }
+    if (D_8009C26E)
+        index = 8;
+    if (D_8009C36E)
+        index = 8;
+    time = *(u16 *)(D_8009B698 + 0x20);
+    switch (time) {
+    case 0 ... 12:
+        actor->unk7E = D_801147B8[index].unk4;
+        break;
+    case 13:
+        actor->unk7E = D_801147B8[index].unk2;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010E750);
 
