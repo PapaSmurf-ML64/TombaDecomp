@@ -648,8 +648,208 @@ void func_801227E8(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: 7/388 words differ in motion table addition and timer setup relative to substate reads. */
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_80121418", func_80122A28);
+extern s16 D_8012E6B8[][2];
+
+/* Select a motion pattern and constrain it to the parent bounds. */
+void func_80122A28(Obj *obj) {
+    u8 pad[8]; /* Preserve the 0xD0-byte stack frame. */
+    /* Keep the substate and table offset separate while advancing both. */
+    register u8 step __asm__("v1");
+    register s32 offset __asm__("v0");
+    s16 *field;
+    /* The timer paths reuse v0 and v1 for position reads after advancing the state. */
+    register s32 delta __asm__("v0");
+    register Fix32 *coord __asm__("v1");
+    register s32 currentY __asm__("v1");
+    register u8 substate __asm__("v0");
+    Obj *parent = obj->unk90;
+    s32 x = parent->unk40->w;
+    s32 y = parent->y.w;
+    register s16 (*motion)[2] __asm__("a0");
+
+    switch (obj->unk6) {
+    case 0:
+        switch (func_80022570() & 3) {
+        case 0: obj->unk6 = 1; break;
+        case 1: obj->unk6 = 1; break;
+        case 2: obj->unk6 = 5; break;
+        case 3: obj->unk6 = 7; break;
+        }
+        if (obj->y.h.i < parent->y.h.i - parent->unk70) {
+            obj->y.h.i = parent->y.h.i - parent->unk70;
+            obj->unk34 = obj->y.w - parent->y.w;
+        }
+        if (obj->y.h.i > parent->y.h.i + parent->unk70) {
+            obj->y.h.i = parent->y.h.i + parent->unk70;
+            obj->unk34 = obj->y.w - parent->y.w;
+        }
+        break;
+    case 1:
+        obj->unk2E = func_80022570() & 1;
+        obj->unk74 = func_80022570() & 3;
+        obj->unk7C = D_8012E6B8[obj->unk74][0];
+        motion = D_8012E6B8;
+        if (obj->unk2E & 1) {
+            obj->unk7C = -obj->unk7C;
+        }
+        do {
+            step = obj->unk6;
+            offset = obj->unk74;
+            step++;
+            offset *= 4;
+        } while (0);
+        /* Advance to the second halfword before adding the row offset. */
+        field = (s16 *)motion;
+        field++;
+        obj->unk7E = *(s16 *)((u32)field + offset);
+        obj->unk20 = 200;
+        obj->unk84 = 0;
+        obj->unk8C = 0;
+        obj->unk6 = step;
+        /* fall through */
+    case 2:
+        func_80022A50(obj);
+        if ((u16)(obj->unk40->h.i - (parent->unk40->h.i - parent->unk6C)) > parent->unk6E) {
+            obj->unk2E ^= 1;
+            obj->unk7C = -obj->unk7C;
+        }
+        obj->unk30 += obj->unk7C << 8;
+        obj->unk40->w = obj->unk30 + x;
+        obj->unk84 = (obj->unk84 + 2) & 255;
+        obj->y.w = obj->unk34 + y + (func_8002293C(obj->unk84, obj->unk7E) << 8);
+        if (obj->y.h.i < parent->y.h.i - parent->unk70) {
+            obj->y.h.i = parent->y.h.i - parent->unk70;
+            obj->unk34 = obj->y.w - parent->y.w;
+        }
+        if (obj->y.h.i > parent->y.h.i + parent->unk70) {
+            obj->y.h.i = parent->y.h.i + parent->unk70;
+            obj->unk34 = obj->y.w - parent->y.w;
+        }
+        if (--obj->unk20 <= 0) {
+            obj->unk6 = 0;
+        }
+        break;
+    case 3:
+        /* In cases 3, 5 and 7, isolate the substate read from the timer store
+         * to keep the following position loads in order. */
+        do {
+            obj->unk2E = func_80022570() & 1;
+        } while (0);
+        do { substate = obj->unk6; } while (0);
+        do { obj->unk20 = 60; } while (0);
+        do {
+            coord = obj->unk40;
+            obj->unk6 = substate + 1;
+        } while (0);
+        do {
+            delta = obj->unk30;
+            obj->unk7C = 0;
+            obj->unk7E = 0;
+            obj->unk80 = 0;
+            obj->unk82 = 0;
+        } while (0);
+        coord->w = delta + x;
+        obj->y.w = obj->unk34 + y;
+        break;
+    case 4:
+        func_80022A50(obj);
+        obj->unk40->w = obj->unk30 + x;
+        obj->y.w = obj->unk34 + y;
+        if (--obj->unk20 <= 0) {
+            obj->unk6 = 0;
+        }
+        break;
+    case 5:
+        do {
+            obj->unk2E = func_80022570() & 1;
+            obj->unk7E = 768;
+        } while (0);
+        do { substate = obj->unk6; } while (0);
+        do { obj->unk20 = 40; } while (0);
+        do {
+            coord = obj->unk40;
+            obj->unk6 = substate + 1;
+        } while (0);
+        do {
+            delta = obj->unk30;
+            obj->unk7C = 0;
+            obj->unk80 = 0;
+            obj->unk82 = 0;
+        } while (0);
+        coord->w = delta + x;
+        obj->y.w = obj->unk34 + y;
+        if (obj->y.h.i < parent->y.h.i - parent->unk70) {
+            obj->y.h.i = parent->y.h.i - parent->unk70;
+            obj->unk34 = obj->y.w - parent->y.w;
+        }
+        if (obj->y.h.i > parent->y.h.i + parent->unk70) {
+            obj->y.h.i = parent->y.h.i + parent->unk70;
+            obj->unk34 = obj->y.w - parent->y.w;
+            obj->unk6 = 0;
+        }
+        break;
+    case 6:
+        func_80022A50(obj);
+        obj->unk34 += obj->unk7E << 8;
+        obj->unk7E -= 32;
+        obj->unk40->w = obj->unk30 + x;
+        obj->y.w = obj->unk34 + y;
+        if (obj->unk7E < 0) {
+            obj->unk7E = 0;
+        }
+        if (obj->y.h.i > parent->y.h.i + parent->unk70) {
+            obj->y.h.i = parent->y.h.i + parent->unk70;
+            obj->unk34 = obj->y.w - parent->y.w;
+        }
+        if (--obj->unk20 <= 0) {
+            obj->unk6 = 0;
+        }
+        break;
+    case 7:
+        do {
+            obj->unk2E = func_80022570() & 1;
+            obj->unk7E = -768;
+        } while (0);
+        do { substate = obj->unk6; } while (0);
+        do { obj->unk20 = 40; } while (0);
+        do {
+            currentY = obj->y.h.i;
+            obj->unk7C = 0;
+            obj->unk80 = 0;
+            obj->unk82 = 0;
+        } while (0);
+        obj->unk6 = substate + 1;
+        if (currentY > parent->y.h.i + parent->unk70) {
+            obj->y.h.i = parent->y.h.i + parent->unk70;
+            obj->unk34 = obj->y.w - parent->y.w;
+        }
+        if (obj->y.h.i < parent->y.h.i - parent->unk70) {
+            obj->y.h.i = parent->y.h.i - parent->unk70;
+            obj->unk34 = obj->y.w - parent->y.w;
+            obj->unk6 = 0;
+        }
+        obj->unk40->w = obj->unk30 + x;
+        obj->y.w = obj->unk34 + y;
+        break;
+    case 8:
+        func_80022A50(obj);
+        obj->unk34 += obj->unk7E << 8;
+        obj->unk7E += 32;
+        obj->unk40->w = obj->unk30 + x;
+        obj->y.w = obj->unk34 + y;
+        if (obj->unk7E > 0) {
+            obj->unk7E = 0;
+        }
+        if (obj->y.h.i < parent->y.h.i - parent->unk70) {
+            obj->y.h.i = parent->y.h.i - parent->unk70;
+            obj->unk34 = obj->y.w - parent->y.w;
+        }
+        if (--obj->unk20 <= 0) {
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
 
 void func_80122A28(Obj *);
 

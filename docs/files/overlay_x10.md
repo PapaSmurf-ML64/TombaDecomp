@@ -38,6 +38,7 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 | `func_80120ECC` | Initialize the linked parts and select the motion handler by proximity or contact. |
 | `func_8012124C` | Alternate the direction of the swing as its speed returns to the starting value. |
 | `func_80121418` | Raise and lower the parent, stretching its lower corners and testing for a bounce. |
+| `func_80122A28` | Choose a motion pattern, update the position relative to the parent and clamp the vertical movement. |
 | `func_8012184C` | Rotate the first child and adjust its vertical bounds. |
 | `func_801219C8` | Rotate the second child and play sound 174 when it returns to zero. |
 | `func_80121B98` | Swing back and forth with progressively smaller speed and acceleration. |
@@ -263,13 +264,6 @@ offsets differently. Using a local center coordinate before the facing
 test matched the initial placement. Binding the horizontal offset and
 using a signed halfword angle for the first cosine improved register selection
 but left the projection branches merged.
-
-`func_80122A28` differs in 7 of 388 words. Using inline helpers for the upper and lower bounds and separating the direction and speed setup from the timer stores with single-pass loops left one reversed motion-table address addition and three substate reads scheduled after their timer constants.
-Saving the substate before each timer write and isolating the stores with a
-single-pass loop ordered those reads correctly but displaced the following
-position reads. Binding the motion table base did not fix the operand order.
-A future match must also preserve the shared calls to `func_80122B1C` and
-`func_80122E44` inside this routine.
 
 `func_8011687C` differs in 26 of 255 words. Separate signed halfword
 temporaries for packed coordinates, extracted V values and adjusted V
