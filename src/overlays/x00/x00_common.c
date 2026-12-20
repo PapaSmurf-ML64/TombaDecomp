@@ -7126,8 +7126,93 @@ void func_8010CB40(Obj *o) {
         o->unk74 = 0x200;
 }
 
-/* NONMATCHING notes: 6/161 words differ. A signed halfword delta masked after subtraction keeps the copy, but GCC swaps the current angle and masked delta registers. */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010CBD8);
+/* Steer toward the frame direction and adjust speed for boost and exit inputs. */
+void func_8010CBD8(Obj *o) {
+    /* Keep the current angle separate while copying the masked difference for the turn test. */
+    register s32 value asm("v0");
+    register s32 current asm("a0");
+    register s32 delta asm("v1");
+
+    switch (o->unk6) {
+    case 0:
+        func_800EDDDC(o, 68, 0);
+        o->unk20 = 10;
+        o->padC8[2] = 1;
+        *(u16 *)(D_8009B698 + 46) = 255;
+        o->unk6++;
+        /* fall through */
+    case 1:
+        if (func_80022A50(o) && (u32)(*(u16 *)o->unk24 - 310) >= 4)
+            func_800EDEBC(o, 68);
+        switch (o->unk76 & 7) {
+        case 0:
+            o->unk7A = 0;
+            break;
+        case 1:
+            o->unk7A = 32;
+            break;
+        case 2:
+            o->unk7A = 64;
+            break;
+        case 3:
+            o->unk7A = 96;
+            break;
+        case 4:
+            o->unk7A = 128;
+            break;
+        case 5:
+            o->unk7A = 160;
+            break;
+        case 6:
+            o->unk7A = 192;
+            break;
+        case 7:
+            o->unk7A = 224;
+            break;
+        }
+        if (o->unk76 & 8)
+            o->unk74 = 0;
+        else
+            o->unk74 = 512;
+        value = (u16)o->unk7A;
+        current = o->unkB6;
+        value -= current;
+        value &= 255;
+        delta = value;
+        if (value) {
+            value = (u32)delta < 128;
+            value = value ? current + 4 : current - 4;
+            o->unkB6 = value;
+        }
+        o->unkB6 &= 255;
+        if (((o->unkB6 - 64) & 255) < 128) {
+            o->unk2E = 1;
+            o->unk8C = ((s16)o->unkB6 + 128) & 255;
+        } else {
+            o->unk2E = 0;
+            o->unk8C = (s16)o->unkB6;
+        }
+        if ((s16)(o->unk74 - o->unkB2) > 0)
+            o->unkB2 += 8;
+        else
+            o->unkB2 -= 8;
+        if ((D_1F8001FC & D_1F8003C4) && (u32)(*(u16 *)o->unk24 - 310) < 4) {
+            func_800EDEBC(o, 69);
+            o->unkB2 = 1024;
+        }
+        func_8010C5D0(o);
+        if (D_1F8001FC & D_1F8003C6) {
+            o->padC8[2] = 0;
+            o->unk5 = 68;
+            o->unk6 = 0;
+        }
+        if (o->y.h.i < o->unk56 + 8) {
+            o->unk5 = 61;
+            o->unk6 = 0;
+        }
+        break;
+    }
+}
 
 /* Launch upward, switch to a facing-dependent pose on descent and handle contact. */
 void func_8010CE5C(Obj *o) {

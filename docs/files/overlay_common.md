@@ -260,6 +260,7 @@ From the source comments; not yet described in the sections above.
 | `func_8010C398` | Select eight-way movement and idle frames from directional input. |
 | `func_8010C6E0` | Steer toward the selected direction, boost on input and check the vertical limits. |
 | `func_8010CB40` | Set the same two angles as `func_8010C300` for the second handler. |
+| `func_8010CBD8` | Steer toward the frame direction and adjust speed for boost and exit inputs. |
 | `func_8010CE5C` | Launch upward, set the descent pose by facing and handle contact. |
 | `func_8010D094` | Probably: call func_800EDDDC(o, 0x44, 0) and switch to state 0x3E. |
 | `func_8010D0DC` | Rotate during a slowing jump and transition on contact or timeout. |
