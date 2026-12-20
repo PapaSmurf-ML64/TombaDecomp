@@ -18,10 +18,28 @@ static inline void loadFrameBounds(Obj *obj) {
 extern u8 D_80077250[];
 extern Frame8 *D_8013CE60[];
 
-/* Probe the floor and limit the slope used for the landing rotation. */
-static inline s32 probeLanding(Obj *obj, u16 *data) {
+/* Limit the slope and turn the object to follow it. */
+static inline void applySlope(Obj *obj, u16 *data) {
     s16 slope;
 
+    slope = D_1F80027E;
+    if (slope < 0) {
+        slope = -slope;
+    }
+    if (slope > 8) {
+        slope = 8;
+    }
+    if (D_1F80027E < 0) {
+        slope = -slope;
+    }
+    obj->unk8C = (-slope) & 255;
+    obj->unkB2 = slope;
+    *(s16 *)obj->padAE = D_1F800284;
+    data[1] = (u8)((u16)(-slope) << 2);
+}
+
+/* Probe the floor and limit the slope used for the landing rotation. */
+static inline s32 probeLanding(Obj *obj, u16 *data) {
     if (obj->unk69 == 1) {
         obj->unk8C = 0;
         obj->unkB2 = 0;
@@ -33,20 +51,7 @@ static inline s32 probeLanding(Obj *obj, u16 *data) {
         if (!func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16)) {
             return 0;
         }
-        slope = D_1F80027E;
-        if (slope < 0) {
-            slope = -slope;
-        }
-        if (slope > 8) {
-            slope = 8;
-        }
-        if (D_1F80027E < 0) {
-            slope = -slope;
-        }
-        obj->unk8C = (-slope) & 255;
-        obj->unkB2 = slope;
-        *(s16 *)obj->padAE = D_1F800284;
-        data[1] = (u8)((u16)(-slope) << 2);
+        applySlope(obj, data);
     }
     obj->unk9C = 0;
     return 1;
@@ -285,11 +290,33 @@ static inline void probeSides(Obj *obj) {
     func_80043AB0((u8 *)obj, obj->unk40->h.i - 16, obj->y.h.i + 8, 1);
 }
 
+/* Spawn the facing-dependent companion, optionally resetting its subtype. */
+static inline void spawnCompanion(Obj *obj, s32 clearSubtype) {
+    Obj *child;
+    s16 offset;
+
+    child = func_800183E4();
+    if (child) {
+        child->unk0 = 1;
+        child->unk2 = 16;
+        if (clearSubtype) {
+            child->unk3 = 0;
+        }
+        if (obj->unk2E & 1) {
+            offset = 16;
+        } else {
+            offset = -16;
+        }
+        child->x.h.i = obj->x.h.i + offset;
+        child->y.h.i = obj->y.h.i;
+        child->z.h.i = obj->z.h.i;
+        child->unk2E = obj->unk2E & 1;
+    }
+}
+
 /* Spawn a companion object, slide in the saved direction and stop on contact. */
 void func_8012BEB0(Obj *obj) {
     s16 *data = (s16 *)&obj->unkB4;
-    Obj *child;
-    s16 offset;
 
     switch (obj->unk6) {
     case 0:
@@ -304,20 +331,7 @@ void func_8012BEB0(Obj *obj) {
         obj->unk24 = D_8013CE7C;
         loadFrameBounds(obj);
         probeSides(obj);
-        child = func_800183E4();
-        if (child) {
-            child->unk0 = 1;
-            child->unk2 = 16;
-            if (obj->unk2E & 1) {
-                offset = 16;
-            } else {
-                offset = -16;
-            }
-            child->x.h.i = obj->x.h.i + offset;
-            child->y.h.i = obj->y.h.i;
-            child->z.h.i = obj->z.h.i;
-            child->unk2E = obj->unk2E & 1;
-        }
+        spawnCompanion(obj, 0);
         break;
     case 1:
         D_800A539E = 2;
@@ -398,8 +412,121 @@ void func_8012BEB0(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_8012B424", func_8012C7E4);
+/* Fall, advance the timed animations and switch to sliding on a downhill slope. */
+void func_8012C7E4(Obj *obj) {
+    s16 *data = (s16 *)&obj->unkB4;
 
+    switch (obj->unk6) {
+    case 0:
+        obj->unk9C = 0;
+        func_80029734(0, 6);
+        obj->unk28 = D_80077214;
+        obj->unkF = -7;
+        obj->unk68 = 0;
+        obj->unk8C = 0;
+        obj->unk82 = 0;
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        obj->unk82 += 64;
+        if (obj->unk82 > 1280) {
+            obj->unk82 = 1280;
+        }
+        obj->y.w += obj->unk82 * 256;
+        probeSides(obj);
+        if (probeLanding(obj, &obj->unkB4)) {
+            obj->unk82 = 0;
+        }
+        break;
+    case 2:
+        D_800A539E = 2;
+        /* Set the delay before advancing the state. */
+        *(volatile s16 *)&obj->unk20 = 4;
+        *(s16 *)&obj->unkAC = 6;
+        obj->unk6++;
+        obj->unk24 = D_8013CE78;
+        loadFrameBounds(obj);
+        func_800226B0(obj);
+        probeSides(obj);
+        probeLanding(obj, &obj->unkB4);
+        break;
+    case 3:
+        if (--obj->unk20 == -1) {
+            /* Set the delay before advancing the state. */
+            *(volatile s16 *)&obj->unk20 = 8;
+            *(s16 *)&obj->unkAC = 7;
+            obj->unk6++;
+            obj->unk24 = D_8013CE7C;
+            loadFrameBounds(obj);
+            spawnCompanion(obj, 1);
+        }
+        func_800226B0(obj);
+        probeSides(obj);
+        probeLanding(obj, &obj->unkB4);
+        break;
+    case 4:
+        if (--obj->unk20 == -1) {
+            *(s16 *)&obj->unkAC = 8;
+            obj->unk24 = D_8013CE80;
+            loadFrameBounds(obj);
+            obj->unk6++;
+            obj->unk20 = 14;
+        }
+        func_800226B0(obj);
+        probeSides(obj);
+        probeLanding(obj, &obj->unkB4);
+        break;
+    case 5:
+        func_80022684(obj);
+        obj->y.h.i += 3;
+        probeSides(obj);
+        if (probeLanding(obj, &obj->unkB4)) {
+            applySlope(obj, &obj->unkB4);
+            obj->unk9C = 0;
+            if (obj->unk2E) {
+                if (obj->unkB2 < 0) {
+                    obj->unk80 = 512;
+                    obj->unk5 = 3;
+                    obj->unk6 = 1;
+                    data[8] = 1;
+                    break;
+                }
+            } else if (obj->unkB2 >= 2) {
+                obj->unk80 = 512;
+                obj->unk5 = 3;
+                obj->unk6 = 1;
+                data[8] = 0;
+                break;
+            }
+        }
+        if (--obj->unk20 == -1) {
+            D_800A5444 = 3;
+            *(s16 *)&obj->unkAC = 6;
+            obj->unk24 = D_8013CE78;
+            loadFrameBounds(obj);
+            obj->unk6++;
+        }
+        break;
+    case 6:
+        *(s16 *)&obj->unkAC = 6;
+        obj->unk24 = D_8013CE78;
+        loadFrameBounds(obj);
+        func_800226B0(obj);
+        probeSides(obj);
+        probeLanding(obj, &obj->unkB4);
+        break;
+    case 7:
+        *(s16 *)&obj->unkAC = 9;
+        obj->unk24 = D_8013CE84;
+        loadFrameBounds(obj);
+        obj->unk6++;
+        break;
+    case 8:
+        break;
+    }
+}
+
+/* NONMATCHING notes: facing setup and shared recovery tail shift the following code, 335/726 words differ. */
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_8012B424", func_8012D2D0);
 
 /* Enter from the screen edge, land and switch to the next movement phase. */
@@ -495,7 +622,6 @@ void func_8012DE20(Obj *obj) {
 extern void (*D_8013BC34[])(Obj *);
 void func_8012B0A4(Obj *);
 void func_8012D2D0(Obj *);
-void func_8012C7E4(Obj *);
 
 /* Check for objects below the screen once every sixteen ticks. */
 static inline void checkBelowScreen(Obj *obj) {
