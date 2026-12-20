@@ -1045,32 +1045,6 @@ void func_80117CC0(Obj *obj) {
 
 extern void *D_8012DD68[];
 
-/* Copy the parent's position, link the child and reset its transform. */
-static inline void attachChild(Obj *obj, Obj *child, s16 flags) {
-    child->unk0 = 1;
-    child->unk1D = obj->unk1D;
-    child->unk1C = obj->unk1C;
-    child->unk2 = obj->unk2;
-    child->unk3 = obj->unk3;
-    child->unk30 = 0;
-    child->unk34 = 0;
-    child->unk38 = 0;
-    child->unk90 = obj;
-    *child->unk40 = *obj->unk40;
-    child->y = obj->y;
-    *child->unk44 = *obj->unk44;
-    child->unkA = obj->unkA;
-    child->unk2E = flags;
-    child->unkF = 0;
-    child->unk84 = 0;
-    child->unk88 = 0;
-    child->unk8C = 0;
-    child->unk5C = child->x.h.i;
-    *(s32 *)child->pad60 = child->y.h.i;
-    child->unk64 = child->z.h.i;
-    child->unk4++;
-}
-
 /* Set up the animated object and allocate a child with the other frame. */
 void func_80117DD0(Obj *obj) {
     Obj *child;
@@ -1089,7 +1063,28 @@ void func_80117DD0(Obj *obj) {
 
     child = func_800183E4();
     if (child != NULL) {
-        attachChild(obj, child, 1);
+        child->unk0 = 1;
+        child->unk1D = obj->unk1D;
+        child->unk1C = obj->unk1C;
+        child->unk2 = obj->unk2;
+        child->unk3 = obj->unk3;
+        child->unk30 = 0;
+        child->unk34 = 0;
+        child->unk38 = 0;
+        child->unk90 = obj;
+        *child->unk40 = *obj->unk40;
+        child->y = obj->y;
+        *child->unk44 = *obj->unk44;
+        child->unkA = obj->unkA;
+        child->unk2E = 1;
+        child->unkF = 0;
+        child->unk84 = 0;
+        child->unk88 = 0;
+        child->unk8C = 0;
+        child->unk5C = child->x.h.i;
+        *(s32 *)child->pad60 = child->y.h.i;
+        child->unk64 = child->z.h.i;
+        child->unk4++;
         child->unk1E = 1;
         child->unkD = 0;
         child->unkE = 0;
@@ -1103,30 +1098,27 @@ void func_80117DD0(Obj *obj) {
 
 extern void *D_8012DD90[];
 
-/* Set the four sprite corners at a common depth. */
-static inline void setCorners(Obj *obj, s16 left, s16 top, s16 right, s16 bottom) {
-    s16 *coords = (s16 *)&obj->unkB4;
-
-    coords[0] = left;
-    coords[1] = top;
-    coords[2] = 0;
-    coords[4] = right;
-    coords[5] = top;
-    coords[6] = 0;
-    coords[8] = left;
-    coords[9] = bottom;
-    coords[10] = 0;
-    coords[12] = right;
-    coords[13] = bottom;
-    coords[14] = 0;
-}
-
 /* Set up two sprites with separate palettes and fixed corner coordinates. */
 void func_80117F48(Obj *obj) {
     Obj *child;
     u32 *model = &D_1F8002E8;
 
-    setCorners(obj, -32, -36, 16, 12);
+    {
+        s16 *coords = (s16 *)&obj->unkB4;
+
+        coords[0] = -32;
+        coords[1] = -36;
+        coords[2] = 0;
+        coords[4] = 16;
+        coords[5] = -36;
+        coords[6] = 0;
+        coords[8] = -32;
+        coords[9] = 12;
+        coords[10] = 0;
+        coords[12] = 16;
+        coords[13] = 12;
+        coords[14] = 0;
+    }
     obj->unk1E = 11;
     obj->unkD = 1;
     obj->unk8 = GetClut(288, 481);
@@ -1140,7 +1132,28 @@ void func_80117F48(Obj *obj) {
         u32 childModel;
         void *frame;
 
-        attachChild(obj, child, 0x81);
+        child->unk0 = 1;
+        child->unk1D = obj->unk1D;
+        child->unk1C = obj->unk1C;
+        child->unk2 = obj->unk2;
+        child->unk3 = obj->unk3;
+        child->unk30 = 0;
+        child->unk34 = 0;
+        child->unk38 = 0;
+        child->unk90 = obj;
+        *child->unk40 = *obj->unk40;
+        child->y = obj->y;
+        *child->unk44 = *obj->unk44;
+        child->unkA = obj->unkA;
+        child->unk2E = 0x81;
+        child->unkF = 0;
+        child->unk84 = 0;
+        child->unk88 = 0;
+        child->unk8C = 0;
+        child->unk5C = child->x.h.i;
+        *(s32 *)child->pad60 = child->y.h.i;
+        child->unk64 = child->z.h.i;
+        child->unk4++;
         child->unk1E = 11;
         child->unkD = 1;
         child->unk8 = GetClut(288, 494);
@@ -1148,7 +1161,22 @@ void func_80117F48(Obj *obj) {
         childModel = *model;
         child->unk3 = 0;
         frame = D_8012DD90[0];
-        setCorners(child, -43, -76, 30, 12);
+        {
+            s16 *coords = (s16 *)&child->unkB4;
+
+            coords[0] = -43;
+            coords[1] = -76;
+            coords[2] = 0;
+            coords[4] = 30;
+            coords[5] = -76;
+            coords[6] = 0;
+            coords[8] = -43;
+            coords[9] = 12;
+            coords[10] = 0;
+            coords[12] = 30;
+            coords[13] = 12;
+            coords[14] = 0;
+        }
         child->unk3C = childModel;
         child->unk24 = frame;
     }

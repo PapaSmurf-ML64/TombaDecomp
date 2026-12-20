@@ -57,22 +57,6 @@ extern s8 D_80012014[];
 extern u8 D_80011FBC[][4];
 extern void *D_8012D3D0;
 
-/* Byte angle facing away from the player's angle a by o. The inline
-   parameter and s16 temporaries give the original's byte and halfword
-   sign extensions. */
-static inline u8 x09_Back(u32 a, s8 o) {
-    s16 t = a + 0x80 - o;
-
-    return t;
-}
-
-/* Byte angle o past the player's angle a. */
-static inline u8 x09_Fwd(s8 o, u32 a) {
-    s16 t = o + a;
-
-    return t;
-}
-
 /* Attach to the player at the offset of its current animation frame; release on the listed events. */
 void func_8011A36C(Obj *obj) {
     u8 *entry;
@@ -107,9 +91,13 @@ void func_8011A36C(Obj *obj) {
         }
         obj->unk24 = D_8012D3D0;
         if (obj->unk2E & 1) {
-            angle = x09_Back(D_800A5398.unk8C, entry[2]);
+            s16 back = (u32)D_800A5398.unk8C + 128 - (s8)entry[2];
+
+            angle = (u8)back;
         } else {
-            angle = x09_Fwd(entry[2], D_800A5398.unk8C);
+            s16 forward = (s8)entry[2] + (u32)D_800A5398.unk8C;
+
+            angle = (u8)forward;
         }
         dx = func_8002296C(angle, (s8)entry[3]);
         angle = func_8002293C(angle, (s8)entry[3]);
@@ -126,9 +114,13 @@ void func_8011A36C(Obj *obj) {
     case 1:
         entry = D_80011FBC[D_80012014[*(u16 *)D_800A5398.unk24]];
         if (obj->unk2E & 1) {
-            angle = x09_Back(D_800A5398.unk8C, entry[2]);
+            s16 back = (u32)D_800A5398.unk8C + 128 - (s8)entry[2];
+
+            angle = (u8)back;
         } else {
-            angle = x09_Fwd(entry[2], D_800A5398.unk8C);
+            s16 forward = (s8)entry[2] + (u32)D_800A5398.unk8C;
+
+            angle = (u8)forward;
         }
         obj->unk40->h.i = D_800A5398.unk40->h.i + func_8002296C(angle, (s8)entry[3]);
         obj->y.h.i = D_800A5398.y.h.i + func_8002293C(angle, (s8)entry[3]);
@@ -146,7 +138,7 @@ void func_8011A36C(Obj *obj) {
 }
 
 /* Copy the player position and set the velocity for a 20-tick move. */
-static inline void x09_StartMove(Obj *obj) {
+void func_8011A6F8(Obj *obj) {
     s32 unused[4]; /* Preserve the original stack frame. */
     s32 dx, dy;
     s32 ticks; /* Keep the second division in a register. */
@@ -175,11 +167,6 @@ static inline void x09_StartMove(Obj *obj) {
     }
 }
 
-/* Start the move from the player position. */
-void func_8011A6F8(Obj *obj) {
-    x09_StartMove(obj);
-}
-
 /* Follow the player or start moving away while active. */
 void func_8011A858(Obj *obj) {
     if (obj->unk1) {
@@ -190,7 +177,34 @@ void func_8011A858(Obj *obj) {
             func_8011A36C(obj);
             break;
         case 2:
-            x09_StartMove(obj);
+            {
+                s32 unused[4]; /* Preserve the original stack frame. */
+                s32 dx, dy;
+                s32 ticks; /* Keep the second division in a register. */
+
+                if (obj->unk6 == 0) {
+                    obj->unk1 = D_800A5398.unk1;
+                    obj->unk2E = D_800A5398.unk2E & 1;
+                    obj->unk24 = D_8012D3D0;
+                    obj->unk40->h.i = D_800A5398.unk40->h.i;
+                    obj->y.h.i = D_800A5398.y.h.i;
+                    obj->unk44->h.i = D_800A5398.unk44->h.i;
+                    /* The original reloads the timer for the first division. */
+                    *(volatile s16 *)&obj->unk20 = 20;
+                    dy = (-0x6C00 - (obj->y.h.i * 256)) / obj->unk20;
+                    obj->unk8C = 0;
+                    obj->unk30 = 32;
+                    obj->unk34 = -960;
+                    dx = 0x79B00 - (obj->unk40->h.i * 256);
+                    ticks = 20;
+                    dx /= ticks;
+                    obj->unk1C |= 0x80;
+                    obj->unk7E = dy;
+                    obj->unk7C = dx;
+                    obj->unkF = D_800A5398.unkF - 1;
+                    obj->unk6++;
+                }
+            }
             break;
         }
     }
