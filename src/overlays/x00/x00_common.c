@@ -918,7 +918,97 @@ s16 func_800EFEBC(void) {
     return r;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EFF88);
+extern Frame8 D_80010F40[], D_80010F8C[];
+extern u8 D_8009C130;
+
+/* Select an action by request and event flags, returning 255 for unavailable requests. */
+s32 func_800EFF88(Obj *o) {
+    s32 action = 0;
+
+    switch (o->padA8[0]) {
+    case 1:
+        if (D_8009C619 == 1) {
+            if (D_8009BCC8 == 3) {
+                action = 12;
+                o->unk7A = 7;
+            } else {
+                action = 10;
+            }
+        } else {
+            action = 255;
+        }
+        break;
+    case 2:
+        action = D_8009C619 == 2 ? 9 : 255;
+        break;
+    case 4:
+        if (D_8009C173)
+            goto count;
+        *(u16 *)(D_8009B698 + 46) = 0xFFFF;
+        o->unk24 = D_80010F40;
+        func_800229FC(o);
+        action = 1;
+        break;
+    case 5:
+        if (D_8009C442)
+            goto count;
+        action = 255;
+        break;
+    case 6:
+        if (D_8009C441)
+            goto count;
+        action = 255;
+        break;
+    case 7:
+        if (!(D_8009C62B & 2))
+            goto unavailable;
+        D_8009B698[30]++;
+        action = 11;
+        o->unk7A = 8;
+        break;
+    case 8:
+    count:
+        D_8009B698[30]++;
+        action = 3;
+        break;
+    case 9:
+        *(u16 *)(D_8009B698 + 46) = 0xFFFF;
+        o->unk24 = D_80010F40;
+        func_800229FC(o);
+        action = 13;
+        break;
+    case 10:
+        if (D_8009C130 == 255) {
+            D_8009B698[30]++;
+            action = 11;
+            o->unk7A = 9;
+        } else {
+            action = 255;
+        }
+        break;
+    case 11:
+        if (!D_8009C441)
+            goto unavailable;
+        D_8009B698[30]++;
+        action = 11;
+        o->unk7A = 37;
+        break;
+    case 12:
+        if (D_8009C12D == 255) {
+            D_8009B698[30]++;
+            action = 11;
+            o->unk7A = 55;
+        } else {
+            action = 255;
+        }
+        break;
+    case 3:
+    unavailable:
+        action = 255;
+        break;
+    }
+    return action;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F01DC);
 
@@ -4100,8 +4190,6 @@ void func_8010D0DC(Obj *o) {
         break;
     }
 }
-
-extern Frame8 D_80010F40[], D_80010F8C[];
 
 /* Probably: alternate footstep sounds during movement and switch animations on side contact. */
 void func_8010D2D4(Obj *o) {
