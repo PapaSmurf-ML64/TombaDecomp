@@ -284,7 +284,40 @@ void func_800EAC50(Obj *o, s16 x, s16 y, s16 z) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EAD50);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EAEA8);
+/* Follow the parent with the child, then signal the child and release the link. */
+void func_800EAEA8(Obj *o) {
+    Obj *parent = o->unk90;
+    Obj *child = o->unk94;
+    s32 step;
+
+    switch (o->unk4) {
+    case 0:
+        if ((parent->unk0 && parent->unk4 == 1) || parent->unk4 == 2) {
+            child->x.h.i = parent->x.h.i;
+            child->y.h.i = parent->y.h.i;
+            child->z.h.i = parent->z.h.i;
+            step = parent->unk6;
+            if (step >= 7)
+                goto release;
+            if (step >= 2) {
+                if (child->unk0 || child->unk4 == 1)
+                    break;
+                o->unk4++;
+                break;
+            }
+        }
+    release:
+        if (child->unk0 && child->unk4 == 1) {
+            child->unk68 = 1;
+            child->unk2E = 2;
+        }
+        o->unk4++;
+        break;
+    case 1:
+        func_80018780(o);
+        break;
+    }
+}
 
 typedef struct OvlSpawnDef {
     s16 slot;    /* index into the scratchpad pointer table D_1F8002C8 */
@@ -531,8 +564,40 @@ void func_800ED9E0(Obj *o) {
     func_80022924(o);
 }
 
-/* NONMATCHING notes: steer a swinging/hanging actor from the pad: target angle 0x76 (left/right bits 0x80/0x20 = 0xF0/0x10, else 0), down (0x40) lowers the wobble amplitude from 0xA to 8; ease 0x88 towards the target, then add a sine wobble (phase 0x84) into the final angle 0x8C. C attempt was 35/68 words off. */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EDA30);
+/* Steer one step toward the held direction and add a periodic rotation. */
+void func_800EDA30(Obj *o) {
+    volatile u16 *pad = D_8009C9D8;
+    s32 amplitude = 10;
+    register u32 raw asm("v0");
+    register u32 delta asm("a0");
+
+    s32 current;
+    s16 wave;
+
+    if (!(*pad & 0xA0))
+        o->unk76 = 0;
+    if (*pad & 0x40)
+        amplitude = 8;
+    if (*pad & 0x80)
+        o->unk76 = 0xF0;
+    if (*pad & 0x20)
+        o->unk76 = 0x10;
+    current = o->unk88;
+    raw = ((u16)o->unk76 - current) & 0xFF;
+    delta = raw;
+    if (raw) {
+        if ((raw = delta < 128))
+            o->unk88 = current + 1;
+        else
+            o->unk88 = current - 1;
+    }
+    if (D_8009BCC8 == 3)
+        o->unk84 += 6;
+    else
+        o->unk84 += 4;
+    wave = func_800229CC((u8)o->unk84, amplitude);
+    o->unk8C = (o->unk88 + wave) & 0xFF;
+}
 
 /* Probably: animate, drift by D_8009BCAC/AE and x velocity 0x7C; on timer expiry finish. */
 void func_800EDB40(Obj *o) {

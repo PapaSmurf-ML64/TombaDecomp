@@ -93,6 +93,7 @@ From the source comments; not yet described in the sections above.
 | `func_800E9580` | Reset the actor and select draw priority and animation by subtype. |
 | `func_800EA35C` | Probably: in stage 1 areas 0-1 (unless flag D_8009C62B&1), spawn a type-0xC/2 object at (x, y, z) for 8 frames. |
 | `func_800EA5FC` | Probably: simple sub-type driven actor (0x3): type 1/2 fire event 0xE (arg 4/0) once, then wait for the animation (func_80022A50) before setting 0x4 = 2. |
+| `func_800EAEA8` | Copy the parent position to the child and signal the child when the link ends. |
 | `func_800ED5BC` | Probably: stage-dependent hook (stage 0 / stage 9). Proposed name: `common_StageHook`. |
 | `func_800ED734` | Probably: reset HUD block counters/markers and the object's motion state. Proposed name: `common_ResetHudAndMotion`. |
 | `func_800ED7B4` | Approach the indexed angle in steps of four, two or one and keep the low byte. |
@@ -101,6 +102,7 @@ From the source comments; not yet described in the sections above.
 | `func_800ED8C0` | Probably: play sound 0x1C, start animation D_80010DB0, reset and enter sub-state 5. |
 | `func_800ED928` | Probably: advance angle 0xB6 by HUD 0xE and toggle HUD byte 8 when crossing quadrant ranges. |
 | `func_800ED9E0` | Probably: move x by velocity 0x7C between two helper calls, then finish. |
+| `func_800EDA30` | Steer one step toward the held direction and add a periodic rotation. |
 | `func_800EDBEC` | Probably: lift y by an amount depending on sub-type (0x3) and whether abs(index 0xB0) <= 5. |
 | `func_800EDD2C` | Probably: move by (0xB6, 0xB2), drift with the wind/scroll vector, then commit position. |
 | `func_800EDF24` | Probably: pick idle animation; a windy variant in stage 3 when D_8009BCAC != 0. |
