@@ -6979,7 +6979,155 @@ void func_8010AAD4(void) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010ABD0);
+extern u8 D_80011070[], D_80011090[], D_800110B0[];
+
+/* Follow the held object, then restore its child chain and select a release action. */
+void func_8010ABD0(Obj *o) {
+    Obj *child, *vertical;
+    /* Keep the horizontal lookup separate from the later vertical lookup. */
+    register Obj *held asm("v1");
+    /* Preserve the first child test and keep the activity value across loop iterations. */
+    register Obj *first asm("v0");
+    register s32 inactive asm("a0");
+    u8 *h;
+    Obj *initial;
+
+    if (!o->unk9D)
+        func_800EEA38(o);
+    switch (o->unk6) {
+    case 0:
+        o->unk9D = 1;
+        o->padC8[0] = 0;
+        o->unk8C = 0;
+        D_8009B698[0] = 2;
+        h = D_8009B698;
+        initial = D_8009E454;
+        *(u16 *)(h + 46) = 0xFFFF;
+        *(u16 *)(h + 40) = 0xFFFF;
+        *(u16 *)(h + 42) = 0xFFFF;
+        h[6] = initial->unk0;
+        switch (o->unk2E) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+            o->unk24 = D_80011070;
+            break;
+        case 4:
+        case 5:
+            o->unk24 = D_80011090;
+            break;
+        case 6:
+        case 7:
+            o->unk24 = D_800110B0;
+            break;
+        }
+        func_800229FC(o);
+        func_800EDCA8(o, 1);
+        held = D_8009E454;
+        if (held->unk2 == 21 || held->unk2 == 49)
+            o->unk40->h.i = o->unkB8 + (held->unk40->h.i + held->unk30);
+        else
+            o->unk40->h.i = held->unk40->h.i + o->unkB8;
+        vertical = D_8009E454;
+        if (vertical->unk2 == 36)
+            o->y.h.i = vertical->y.h.i + o->unkBA + 16;
+        else
+            o->y.h.i = vertical->y.h.i + o->unkBA;
+        switch (D_8009E454->unk2) {
+        case 11:
+        case 21:
+            first = D_8009E454->unk94;
+            child = first;
+            if (first) {
+                if (!child->unk94) {
+                    child->unk0 = 2;
+                } else {
+                    do {
+                        inactive = 2;
+                        child->unk0 = inactive;
+                        child = child->unk94;
+                    } while (child->unk94);
+                    child->unk0 = inactive;
+                }
+            }
+            break;
+        case 29:
+            D_8009E454->unk0 = 3;
+            break;
+        case 49:
+            D_8009E454->unk0 = 5;
+            break;
+        }
+        o->unk6 = 1;
+        break;
+    case 1:
+        held = D_8009E454;
+        if (held->unk2 == 21 || held->unk2 == 49)
+            o->unk40->h.i = o->unkB8 + (held->unk40->h.i + held->unk30);
+        else
+            o->unk40->h.i = held->unk40->h.i + o->unkB8;
+        vertical = D_8009E454;
+        if (vertical->unk2 == 36)
+            o->y.h.i = vertical->y.h.i + o->unkBA + 16;
+        else
+            o->y.h.i = vertical->y.h.i + o->unkBA;
+        if (!D_8009B698[0] && !o->unkC6) {
+            switch (D_8009E454->unk2) {
+            case 11:
+                if (!D_8009E454->unk94) {
+                    D_8009E454->unk0 = 1;
+                } else {
+                    D_8009E454->unk0 = 3;
+                }
+                /* fall through */
+            case 21:
+                if (D_8009E454->unk94) {
+                    D_8009E454->unk0 = 3;
+                    child = D_8009E454->unk94;
+                    if (!child->unk94) {
+                        child->unk0 = 1;
+                    } else {
+                        do {
+                            /* Keep the activity value in the same register as the child test. */
+                            register s32 active asm("v0") = 3;
+                            child->unk0 = active;
+                            child = child->unk94;
+                        } while (child->unk94);
+                        child->unk0 = 1;
+                    }
+                } else {
+                    D_8009E454->unk0 = 1;
+                }
+                break;
+            case 29:
+            case 49:
+                D_8009E454->unk0 = 1;
+                break;
+            case 20:
+            default:
+                D_8009E454->unk0 = 3;
+                break;
+            }
+            o->unk24 = D_80010EC8;
+            func_80022A24(o, 0);
+            o->unk9D = 0;
+            switch (D_8009E454->unk2) {
+            case 21:
+                o->unk5 = 34;
+                break;
+            case 49:
+                o->unk5 = 70;
+                break;
+            default:
+                o->unk5 = 8;
+                break;
+            }
+            o->unk6 = 0;
+        }
+        break;
+    }
+}
 
 /* Stop movement, restore the held object's activity and shift the actor by sixteen pixels. */
 void func_8010B058(Obj *o) {
