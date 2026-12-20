@@ -243,7 +243,7 @@ extern s16 D_1F800176;
 extern s16 D_1F8001F4;
 extern s16 D_800A53AE; /* player y */
 extern s16 D_800A53B2; /* player z */
-extern u8 D_8007722C[];
+extern u8 D_8007722C[], D_80077238[];
 extern s8 D_8009C618;
 extern u32 D_8009BCEC;
 extern s32 D_1F8002C8[];
