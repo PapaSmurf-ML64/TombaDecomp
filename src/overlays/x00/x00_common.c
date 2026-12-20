@@ -90,7 +90,52 @@ void func_800E91F8(ScoreDisplay *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800E92D4);
+void func_80117390(s32, s16, s16, s16, s16);
+void func_8011767C(s32, s16, s16, s16, s16);
+void func_80117C4C(s32, s16, s16, s16, s16);
+void func_80119798(s32, s16, s16, s16, s16);
+void func_801160A0(s32, s16, s16, s16, s16);
+void func_801155A8(s32, s16, s16, s16, s16);
+void func_80117790(s32, s16, s16, s16, s16);
+void func_8011700C(s32, s16, s16, s16, s16);
+void func_80115608(s32, s16, s16, s16, s16);
+void func_80115C70(s32, s16, s16, s16, s16);
+
+/* Spawn the current stage's score display at the given position. */
+void func_800E92D4(s32 value, s32 x, s32 y, s32 z) {
+    switch (D_8009BCC8) {
+    case 0:
+        func_80117390(value, x, y, z, 1);
+        break;
+    case 1:
+        func_8011767C(value, x, y, z, 1);
+        break;
+    case 3:
+        func_80117C4C(value, x, y, z, 1);
+        break;
+    case 4:
+        func_80119798(value, x, y, z, 1);
+        break;
+    case 6:
+        func_801160A0(value, x, y, z, 1);
+        break;
+    case 7:
+        func_801155A8(value, x, y, z, 1);
+        break;
+    case 9:
+        func_80117790(value, x, y, z, 1);
+        break;
+    case 10:
+        func_8011700C(value, x, y, z, 1);
+        break;
+    case 12:
+        func_80115608(value, x, y, z, 1);
+        break;
+    case 17:
+        func_80115C70(value, x, y, z, 1);
+        break;
+    }
+}
 
 void func_800E9580(Obj *);
 
@@ -1119,8 +1164,6 @@ void func_800F60E0(Obj *o) {
     D_8009E454->unk69 = 0;
 }
 
-s16 func_8011BD20(void);
-
 /* Probably: record the grabbed/target object (D_8009E454) position and test per-type whether it can be held; returns 1 if so. */
 s16 func_800F6188(Obj *o) {
     Obj *e = D_8009E454;
@@ -1137,7 +1180,7 @@ s16 func_800F6188(Obj *o) {
         r = func_80121FF4(o);
         break;
     case 0x34:
-        r = func_8011BD20();
+        r = func_8011BD20(o);
         break;
     case 0x1F:
         if (e->unk6A && (e->unk2E & 1) == (o->unk2E & 1)) {
