@@ -216,8 +216,151 @@ void func_80041904(s16 a0, s16 a1, s32 a2) {
     func_80041940(8, a0, a1, a2, 0, 0);
 }
 
-/* NONMATCHING notes: 12/249 words differ in the type copy and parameter flag setup around allocation. */
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80041940);
+extern u8 D_8007E900[];
+
+/* Spawn at the supplied position and set the launch velocity for the selected mode. */
+void func_80041940(mode, type, param, p, vx, vy)
+    s32 mode, p;
+    s16 type;
+    s32 param;
+    s16 vx, vy;
+{
+    /* Save the position, parameter and byte ID separately across allocation. */
+    register s16 *src asm("s0") = (s16 *)p;
+    register s32 flag asm("s4");
+    register u8 id asm("s2") = type;
+    Obj *o;
+    /* Reuse the two coordinate registers for the difference and scaled velocity. */
+    register s32 a asm("v0");
+    register s32 b asm("v1");
+    register s32 *coord asm("v0");
+
+    flag = param;
+    /* Keep the ID copy before allocation and the flag computation after it. */
+    do {
+        o = (Obj *)func_80018504();
+    } while (0);
+    if (!o) {
+        return;
+    }
+    o->unk0 = D_8007E900[mode];
+    a = flag | 128;
+    o->unkC = a;
+    o->unk2 = mode;
+    o->unk3 = id;
+    o->unkF = D_8007E6E4[D_8007E61C[type]][3];
+    o->unk2E = 0;
+    o->unk40->w = (u32)src[1] << 16;
+    o->y.w = (u32)src[3] << 16;
+    o->unk44->w = (u32)src[5] << 16;
+    o->unk80 = vx;
+    o->unk82 = vy;
+
+    /* Single-pass blocks finish each velocity store before the next coordinate load. */
+    switch (mode) {
+    case 5:
+        if (!(D_1F8001C8 & 1)) {
+            do {
+                a = D_800A53D8[1];
+                b = src[1];
+                a -= b;
+                b = a * 256;
+                b /= 60;
+                o->unk80 = b;
+            } while (0);
+            a = D_800A53AE;
+            b = src[3];
+            a -= b;
+            b = a * 256;
+            b /= 60;
+            do {
+                o->unk82 = b;
+            } while (0);
+            o->unk30 = (u32)src[1] << 16;
+            o->unk34 = (u32)src[3] << 16;
+            o->unk38 = (u32)src[5] << 16;
+        } else {
+            do {
+                a = D_800A53D8[1];
+                b = src[5];
+                a -= b;
+                b = a * 256;
+                b /= 60;
+                o->unk80 = b;
+            } while (0);
+            a = D_800A53AE;
+            b = src[3];
+            a -= b;
+            b = a * 256;
+            b /= 60;
+            do {
+                o->unk82 = b;
+            } while (0);
+            o->unk38 = (u32)src[1] << 16;
+            o->unk34 = (u32)src[3] << 16;
+            o->unk30 = (u32)src[5] << 16;
+        }
+        break;
+    case 8:
+        /* Reuse each coordinate register for its player pointer to preserve reloads. */
+        if (!(D_1F8001C8 & 1)) {
+            do {
+                register s16 *player asm("v1");
+                a = src[1];
+                player = D_800A53D8;
+                b = player[1];
+                a -= b;
+                b = a * 256;
+                b /= 60;
+                o->unk80 = b;
+            } while (0);
+            a = src[3];
+            b = D_800A53AE;
+            a -= b;
+            b = a * 256;
+            b /= 60;
+            do {
+                o->unk82 = b;
+            } while (0);
+            coord = (s32 *)D_800A53D8;
+            a = *coord;
+            o->unk30 = a;
+            a = D_800A53AC;
+            o->unk34 = a;
+            coord = (s32 *)D_800A53DC;
+            a = *coord;
+            o->unk38 = a;
+        } else {
+            do {
+                register s16 *player asm("v1");
+                a = src[5];
+                player = D_800A53D8;
+                b = player[1];
+                a -= b;
+                b = a * 256;
+                b /= 60;
+                o->unk80 = b;
+            } while (0);
+            a = src[3];
+            b = D_800A53AE;
+            a -= b;
+            b = a * 256;
+            b /= 60;
+            do {
+                o->unk82 = b;
+            } while (0);
+            coord = (s32 *)D_800A53D8;
+            a = *coord;
+            o->unk38 = a;
+            a = D_800A53AC;
+            o->unk34 = a;
+            coord = (s32 *)D_800A53DC;
+            a = *coord;
+            o->unk30 = a;
+        }
+        break;
+    }
+}
 
 /* Dispatch to a stage-overlay routine depending on D_8009BCC8 (probably current stage/area id). */
 void func_80041D24(void) {
