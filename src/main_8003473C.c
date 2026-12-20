@@ -241,30 +241,6 @@ typedef struct {
 #define THROW_GOAL(o) (*(u16 *)&(o)->unkAC)
 #define THROW_TIME (*(u16 *)(D_8009B698 + 0x22))
 
-/* Reuse v1 for the projection parameters and index. The single pass below
-   keeps GCC from fetching the next angle before storing the projection angle. */
-static inline void advance_charge(Obj *obj, u16 flags, s32 size, s32 scale) {
-    s16 index;
-    {
-        register s32 value __asm__("$3") = size;
-        D_8009C968 = value;
-        value = scale;
-        D_8009C96A = value;
-        value = flags << 1;
-        index = flags + value;
-    }
-    D_8009C96C = D_8007D608[index];
-    do {
-        THROW_ANGLE(obj) += D_8007D60A[index];
-    } while (0);
-    if (THROW_ANGLE(obj) >= 256) {
-        THROW_ANGLE(obj) -= 256;
-    }
-    if (THROW_ANGLE(obj) < 0) {
-        THROW_ANGLE(obj) += 256;
-    }
-}
-
 /* Expand at each use to keep separate direction tables. */
 #define SET_THROW_ORIGIN(obj, work, shift) { \
     s16 index, result; \
@@ -357,31 +333,6 @@ typedef struct {
         obj->unk7C = result; \
     } \
     obj->unk7E = func_8002293C(angle, distance) + D_800A53AE; \
-}
-
-/* Finish the return or start another charge in the current direction. */
-static inline void finish_swing(Obj *obj, s32 turn) {
-    if (D_800A5436 == 4 || D_800A5436 == 7) {
-        obj->unk94->unk0 = D_8009B698[6];
-    }
-    if (!(D_8009C9D8[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C ||
-        D_800A5444 >= 2 || D_8009BCA7) {
-        u8 *end = D_8009B6A0;
-        D_800A5435 = 0;
-        end[12] = 0;
-        D_8009B698[0] = 0;
-        obj->unk4 = 2;
-        obj->unk5 = 0;
-        obj->unk6 = 0;
-    } else {
-        u8 *end;
-        func_800EBA70(D_8009C61A, obj);
-        end = D_8009B6A0;
-        D_800A5435 = 0;
-        TRAIL_ANGLE(end) = 0;
-        THROW_ANGLE(obj) += turn;
-        obj->unk6++;
-    }
 }
 
 /* Swing the object, apply terrain effects on impact and finish the arc back at the player. */
@@ -693,11 +644,51 @@ void func_80034C14(u8 *raw) {
         TRAIL_ANGLE(trail) += D_8007D60A[index];
         if (obj->unk2E & 1) {
             if (TRAIL_ANGLE(trail) < -64) {
-                finish_swing(obj, -64);
+                if (D_800A5436 == 4 || D_800A5436 == 7) {
+                    obj->unk94->unk0 = D_8009B698[6];
+                }
+                if (!(D_8009C9D8[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C ||
+                    D_800A5444 >= 2 || D_8009BCA7) {
+                    u8 *end = D_8009B6A0;
+                    D_800A5435 = 0;
+                    end[12] = 0;
+                    D_8009B698[0] = 0;
+                    obj->unk4 = 2;
+                    obj->unk5 = 0;
+                    obj->unk6 = 0;
+                } else {
+                    u8 *end;
+                    func_800EBA70(D_8009C61A, obj);
+                    end = D_8009B6A0;
+                    D_800A5435 = 0;
+                    TRAIL_ANGLE(end) = 0;
+                    THROW_ANGLE(obj) -= 64;
+                    obj->unk6++;
+                }
             }
         } else {
             if (TRAIL_ANGLE(trail) > 64) {
-                finish_swing(obj, 64);
+                if (D_800A5436 == 4 || D_800A5436 == 7) {
+                    obj->unk94->unk0 = D_8009B698[6];
+                }
+                if (!(D_8009C9D8[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C ||
+                    D_800A5444 >= 2 || D_8009BCA7) {
+                    u8 *end = D_8009B6A0;
+                    D_800A5435 = 0;
+                    end[12] = 0;
+                    D_8009B698[0] = 0;
+                    obj->unk4 = 2;
+                    obj->unk5 = 0;
+                    obj->unk6 = 0;
+                } else {
+                    u8 *end;
+                    func_800EBA70(D_8009C61A, obj);
+                    end = D_8009B6A0;
+                    D_800A5435 = 0;
+                    TRAIL_ANGLE(end) = 0;
+                    THROW_ANGLE(obj) += 64;
+                    obj->unk6++;
+                }
             }
         }
         obj->unk40->h.i = obj->unk7C + func_8002296C((THROW_ANGLE(obj) + TRAIL_ANGLE(D_8009B6A0)) & 255, 12);
@@ -717,7 +708,29 @@ void func_80034C14(u8 *raw) {
             func_8001FFE8(3);
         }
         func_80022A24(player, (THROW_TIME / 4U) & 3);
-        advance_charge(obj, obj->unk2E, 10, 2);
+        {
+            u16 flags = obj->unk2E;
+            s16 index;
+            /* Reuse v1 for both charge parameters and the doubled direction. */
+            {
+                register s32 value __asm__("$3") = 10;
+                D_8009C968 = value;
+                value = 2;
+                D_8009C96A = value;
+                value = flags << 1;
+                index = flags + value;
+            }
+            D_8009C96C = D_8007D608[index];
+            do {
+                THROW_ANGLE(obj) += D_8007D60A[index];
+            } while (0);
+            if (THROW_ANGLE(obj) >= 256) {
+                THROW_ANGLE(obj) -= 256;
+            }
+            if (THROW_ANGLE(obj) < 0) {
+                THROW_ANGLE(obj) += 256;
+            }
+        }
         SET_THROW_ORIGIN(obj, work, 0);
         func_800349DC(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
         obj->unk40->h.i = obj->unk7C + work.offset.x;
@@ -752,7 +765,29 @@ void func_80034C14(u8 *raw) {
         playerFlags = *direction;
         /* Write the refreshed direction before setting the charge parameters. */
         *(volatile u16 *)&obj->unk2E = playerFlags;
-        advance_charge(obj, playerFlags, 16, 4);
+        {
+            u16 flags = playerFlags;
+            s16 index;
+            /* Reuse v1 for both charge parameters and the doubled direction. */
+            {
+                register s32 value __asm__("$3") = 16;
+                D_8009C968 = value;
+                value = 4;
+                D_8009C96A = value;
+                value = flags << 1;
+                index = flags + value;
+            }
+            D_8009C96C = D_8007D608[index];
+            do {
+                THROW_ANGLE(obj) += D_8007D60A[index];
+            } while (0);
+            if (THROW_ANGLE(obj) >= 256) {
+                THROW_ANGLE(obj) -= 256;
+            }
+            if (THROW_ANGLE(obj) < 0) {
+                THROW_ANGLE(obj) += 256;
+            }
+        }
         SET_THROW_ORIGIN(obj, work, 0);
         func_800349DC(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
         obj->unk40->h.i = obj->unk7C + work.offset.x;
@@ -857,7 +892,7 @@ void func_800365DC(u8 *obj) {
     }
 }
 
-/* NONMATCHING: 1/233 words differ because GCC folds the doubled angle margin. */
+/* NONMATCHING notes: GCC still folds the doubled angle margin after a separate assignment or an explicit shift, 1/233 words differ. */
 INCLUDE_ASM("asm/nonmatchings/main_8003473C", func_80036618);
 
 /* Check whether the player is within both coordinate bounds of the object. */
@@ -926,7 +961,7 @@ s32 func_80036A8C(Obj *obj) {
 extern s16 func_80036618(u8 *);
 
 /* Set the timer after target selection and return 1 for a target with greater Y. */
-inline s32 func_80036C14(u8 *obj) {
+s32 func_80036C14(u8 *obj) {
     s32 r = 0;
     switch (func_80036618(obj)) {
     case 0:
@@ -973,7 +1008,20 @@ void func_80036C88(Obj *obj) {
     }
     obj->unk7A = 2;
     D_800A5424 = 0;
-    result = func_80036C14((u8 *)obj);
+    {
+        s32 r = 0;
+        switch (func_80036618((u8 *)obj)) {
+        case 0:
+        case 1:
+            obj->unk20 = 5;
+            break;
+        case 2:
+            obj->unk20 = 5;
+            r = 1;
+            break;
+        }
+        result = r;
+    }
     if (!result) {
         obj->unk6 = 2;
     } else {
@@ -982,7 +1030,7 @@ void func_80036C88(Obj *obj) {
 }
 
 /* Test whether the player's mode blocks the transition in func_80036DF8. */
-inline s16 func_80036DB0(void) {
+s16 func_80036DB0(void) {
     s16 result = 0;
 
     switch (D_800A539D) {
@@ -1045,62 +1093,84 @@ void func_80036DF8(Obj *obj) {
             D_800A539E = 1;
             return;
         }
-    } else if (!func_80036DB0()) {
-        obj->unk5 = 0;
-        D_800A545E = 1;
-        D_8009B698[0] = 2;
-        switch (D_800A5434) {
-        case 0:
-            D_800A539D = 3;
-            D_800A539E = 1;
-            break;
-        case 1:
-            D_800A5424 = 0;
-            D_800A539D = 4;
-            if (D_8009B698[8]) {
-                D_800A539E = 2;
-            } else {
-                D_800A539E = 1;
-            }
-            break;
-        case 2:
-            D_800A539D = 4;
-            D_800A5424 = 0;
-            D_800A539E = 3;
+    } else {
+        s16 result = 0;
+
+        switch (D_800A539D) {
+        case 5:
+        case 6:
+        case 7:
+        case 11:
+        case 12:
+        case 13:
+        case 14:
+        case 15:
+        case 16:
+        case 17:
+        case 18:
+        case 21:
+        case 22:
+        case 23:
+        case 27:
+        case 29:
+        case 30:
+        case 32:
+        case 33:
+        case 35:
+        case 36:
+        case 37:
+        case 38:
+        case 39:
+        case 40:
+        case 41:
+        case 42:
+        case 43:
+        case 46:
+        case 47:
+        case 48:
+        case 51:
+        case 52:
+        case 53:
+        case 54:
+        case 56:
+        case 57:
+        case 58:
+        case 59:
+        case 60:
+        case 69:
+            result++;
             break;
         }
-        return;
+        if (!result) {
+            obj->unk5 = 0;
+            D_800A545E = 1;
+            D_8009B698[0] = 2;
+            switch (D_800A5434) {
+            case 0:
+                D_800A539D = 3;
+                D_800A539E = 1;
+                break;
+            case 1:
+                D_800A5424 = 0;
+                D_800A539D = 4;
+                if (D_8009B698[8]) {
+                    D_800A539E = 2;
+                } else {
+                    D_800A539E = 1;
+                }
+                break;
+            case 2:
+                D_800A539D = 4;
+                D_800A5424 = 0;
+                D_800A539E = 3;
+                break;
+            }
+            return;
+        }
     }
     obj->unk4 = 2;
     obj->unk5 = 0;
     obj->unk6 = 0;
-}
-
-/* Halfword form of func_800369BC with two explicit early exits. */
-static inline s16 in_throw_range(Obj *obj, s16 rx, s16 ry) {
-    if ((u16)(D_800A53D8[1] - obj->unk40->h.i + rx) > rx * 2) {
-        return 0;
-    }
-    if ((u16)(D_800A53AE - obj->y.h.i + ry) > ry * 2) {
-        return 0;
-    }
-    return 1;
-}
-
-static inline void spin_throw(Obj *obj) {
-    if (obj->unk2E & 1) {
-        obj->unk88 = (obj->unk88 + 0x300) & 0xFFF;
-    } else {
-        obj->unk88 = (obj->unk88 - 0x300) & 0xFFF;
-    }
-}
-
-static inline s16 throw_direction(Obj *obj, ThrowWork *work) {
-    work->origin.x = obj->unk40->h.i;
-    work->origin.y = obj->y.h.i;
-    work->target.x = D_800A53D8[1];
-    work->target.y = D_800A53AE;
-    return func_8002331C(work->origin, work->target);
 }
 
 /* Advance the throw, flight, return and charge phases. */
@@ -1199,7 +1269,11 @@ void func_80036F98(u8 *raw) {
         func_800EBA70(D_8009C61A, obj);
         break;
     case 1:
-        spin_throw(obj);
+        if (obj->unk2E & 1) {
+            obj->unk88 = (obj->unk88 + 0x300) & 0xFFF;
+        } else {
+            obj->unk88 = (obj->unk88 - 0x300) & 0xFFF;
+        }
         obj->unk84 = 0x100;
         obj->unk8C = 0;
         func_80022A50(&D_800A5398);
@@ -1220,7 +1294,11 @@ void func_80036F98(u8 *raw) {
         if (obj->unk7A > 0 && --obj->unk7A <= 0) {
             obj->unk0 = 1;
         }
-        spin_throw(obj);
+        if (obj->unk2E & 1) {
+            obj->unk88 = (obj->unk88 + 0x300) & 0xFFF;
+        } else {
+            obj->unk88 = (obj->unk88 - 0x300) & 0xFFF;
+        }
         obj->unk84 = (obj->unk84 - 0x80) & 0xFFF;
         if (obj->unk2E & 1) {
             THROW_ANGLE(obj) = (THROW_ANGLE(obj) - 2) & 0xFF;
@@ -1235,7 +1313,20 @@ void func_80036F98(u8 *raw) {
         }
         if (--obj->unk20 <= 0) {
             obj->unk20 = 5;
-            result = func_80036C14((u8 *)obj);
+            {
+                s32 r = 0;
+                switch (func_80036618((u8 *)obj)) {
+                case 0:
+                case 1:
+                    obj->unk20 = 5;
+                    break;
+                case 2:
+                    obj->unk20 = 5;
+                    r = 1;
+                    break;
+                }
+                result = r;
+            }
             if (!result) {
                 obj->unk6 = 2;
             } else {
@@ -1257,7 +1348,11 @@ void func_80036F98(u8 *raw) {
         if (obj->unk7A > 0 && --obj->unk7A <= 0) {
             obj->unk0 = 1;
         }
-        spin_throw(obj);
+        if (obj->unk2E & 1) {
+            obj->unk88 = (obj->unk88 + 0x300) & 0xFFF;
+        } else {
+            obj->unk88 = (obj->unk88 - 0x300) & 0xFFF;
+        }
         obj->unk84 = (obj->unk84 - 0x80) & 0xFFF;
         if (obj->unk2E & 1) {
             THROW_ANGLE(obj) = (THROW_ANGLE(obj) + 2) & 0xFF;
@@ -1272,7 +1367,20 @@ void func_80036F98(u8 *raw) {
         }
         if (--obj->unk20 <= 0) {
             obj->unk20 = 5;
-            result = func_80036C14((u8 *)obj);
+            {
+                s32 r = 0;
+                switch (func_80036618((u8 *)obj)) {
+                case 0:
+                case 1:
+                    obj->unk20 = 5;
+                    break;
+                case 2:
+                    obj->unk20 = 5;
+                    r = 1;
+                    break;
+                }
+                result = r;
+            }
             if (!result) {
                 obj->unk6 = 2;
             } else {
@@ -1291,13 +1399,21 @@ void func_80036F98(u8 *raw) {
         }
         break;
     case 4:
-        spin_throw(obj);
+        if (obj->unk2E & 1) {
+            obj->unk88 = (obj->unk88 + 0x300) & 0xFFF;
+        } else {
+            obj->unk88 = (obj->unk88 - 0x300) & 0xFFF;
+        }
         obj->unk84 = (obj->unk84 - 0x80) & 0xFFF;
         if (--obj->unk20 <= 0) {
             /* Sign-extend the new direction in v0 while v1 goes from the
                timer value to the old angle. */
             register s32 aim __asm__("$2");
-            result = throw_direction(obj, &work);
+            work.origin.x = obj->unk40->h.i;
+            work.origin.y = obj->y.h.i;
+            work.target.x = D_800A53D8[1];
+            work.target.y = D_800A53AE;
+            result = func_8002331C(work.origin, work.target);
             {
                 register s32 value __asm__("$3") = 2;
                 obj->unk20 = value;
@@ -1318,20 +1434,52 @@ void func_80036F98(u8 *raw) {
         obj->unk80 = func_8002296C(THROW_ANGLE(obj), THROW_SPEED(obj));
         obj->unk82 = func_8002293C(THROW_ANGLE(obj), THROW_SPEED(obj));
         func_80022874(obj);
-        if (in_throw_range(obj, 32, 32)) {
-            THROW_SPEED(obj) = 0x1A00;
-            obj->unk6 = 6;
+        {
+            s16 hit;
+            /* Keep the shared range limit in a0 and the second test in v0. */
+            register s32 outside __asm__("v0");
+            register s32 limit __asm__("a0") = 32 * 2;
+            if ((u16)(D_800A53D8[1] - obj->unk40->h.i + 32) > limit ||
+                (outside = (u16)(D_800A53AE - obj->y.h.i + 32) > limit)) {
+                hit = 0;
+            } else {
+                hit = 1;
+            }
+            if (hit) {
+                THROW_SPEED(obj) = 0x1A00;
+                obj->unk6 = 6;
+            }
         }
         break;
     case 6:
-        THROW_ANGLE(obj) = throw_direction(obj, &work);
-        spin_throw(obj);
+        work.origin.x = obj->unk40->h.i;
+        work.origin.y = obj->y.h.i;
+        work.target.x = D_800A53D8[1];
+        work.target.y = D_800A53AE;
+        THROW_ANGLE(obj) = func_8002331C(work.origin, work.target);
+        if (obj->unk2E & 1) {
+            obj->unk88 = (obj->unk88 + 0x300) & 0xFFF;
+        } else {
+            obj->unk88 = (obj->unk88 - 0x300) & 0xFFF;
+        }
         obj->unk84 = (obj->unk84 - 0x80) & 0xFFF;
         obj->unk80 = func_8002296C(obj->unkAA, THROW_SPEED(obj));
         obj->unk82 = func_8002293C(obj->unkAA, THROW_SPEED(obj));
         func_80022874(obj);
-        if (!in_throw_range(obj, 16, 16)) {
-            break;
+        {
+            s16 hit;
+            /* Keep the shared range limit in a0 and the second test in v0. */
+            register s32 outside __asm__("v0");
+            register s32 limit __asm__("a0") = 16 * 2;
+            if ((u16)(D_800A53D8[1] - obj->unk40->h.i + 16) > limit ||
+                (outside = (u16)(D_800A53AE - obj->y.h.i + 16) > limit)) {
+                hit = 0;
+            } else {
+                hit = 1;
+            }
+            if (!hit) {
+                break;
+            }
         }
         obj->unkA5 = 0;
         D_800A5435 = 0;
@@ -1360,7 +1508,11 @@ void func_80036F98(u8 *raw) {
         /* Reuse s0 for the player base once the direction field is read. */
         register Obj *player __asm__("$16");
         u16 *direction;
-        spin_throw(obj);
+        if (obj->unk2E & 1) {
+            obj->unk88 = (obj->unk88 + 0x300) & 0xFFF;
+        } else {
+            obj->unk88 = (obj->unk88 - 0x300) & 0xFFF;
+        }
         obj->unk8C = 0;
         obj->unk84 = 0x200;
         direction = &D_800A53C6; /* D_800A5398.unk2E */
@@ -1373,7 +1525,29 @@ void func_80036F98(u8 *raw) {
             func_8001FFE8(3);
         }
         func_80022A24(player, (THROW_TIME / 4U) & 3);
-        advance_charge(obj, obj->unk2E, 10, 2);
+        {
+            u16 flags = obj->unk2E;
+            s16 index;
+            /* Reuse v1 for both charge parameters and the doubled direction. */
+            {
+                register s32 value __asm__("$3") = 10;
+                D_8009C968 = value;
+                value = 2;
+                D_8009C96A = value;
+                value = flags << 1;
+                index = flags + value;
+            }
+            D_8009C96C = D_8007D608[index];
+            do {
+                THROW_ANGLE(obj) += D_8007D60A[index];
+            } while (0);
+            if (THROW_ANGLE(obj) >= 256) {
+                THROW_ANGLE(obj) -= 256;
+            }
+            if (THROW_ANGLE(obj) < 0) {
+                THROW_ANGLE(obj) += 256;
+            }
+        }
         SET_THROW_ORIGIN(obj, work, 0);
         func_800349DC(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
         obj->unk40->h.i = obj->unk7C + work.offset.x;
@@ -1396,7 +1570,11 @@ void func_80036F98(u8 *raw) {
         /* Keep the player in s2 because the direction in s0 is needed again. */
         register Obj *player __asm__("$18");
         u16 *direction;
-        spin_throw(obj);
+        if (obj->unk2E & 1) {
+            obj->unk88 = (obj->unk88 + 0x300) & 0xFFF;
+        } else {
+            obj->unk88 = (obj->unk88 - 0x300) & 0xFFF;
+        }
         obj->unk8C = 0;
         obj->unk84 = 0x200;
         direction = &D_800A53C6; /* D_800A5398.unk2E */
@@ -1412,7 +1590,29 @@ void func_80036F98(u8 *raw) {
         playerFlags = *direction;
         /* Write the refreshed direction before setting the charge parameters. */
         *(volatile u16 *)&obj->unk2E = playerFlags;
-        advance_charge(obj, playerFlags, 16, 4);
+        {
+            u16 flags = playerFlags;
+            s16 index;
+            /* Reuse v1 for both charge parameters and the doubled direction. */
+            {
+                register s32 value __asm__("$3") = 16;
+                D_8009C968 = value;
+                value = 4;
+                D_8009C96A = value;
+                value = flags << 1;
+                index = flags + value;
+            }
+            D_8009C96C = D_8007D608[index];
+            do {
+                THROW_ANGLE(obj) += D_8007D60A[index];
+            } while (0);
+            if (THROW_ANGLE(obj) >= 256) {
+                THROW_ANGLE(obj) -= 256;
+            }
+            if (THROW_ANGLE(obj) < 0) {
+                THROW_ANGLE(obj) += 256;
+            }
+        }
         SET_THROW_ORIGIN(obj, work, 0);
         func_800349DC(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
         obj->unk40->h.i = obj->unk7C + work.offset.x;
@@ -1524,7 +1724,7 @@ extern s32 csqrt(s32);
 extern s32 abs(s32);
 
 /* Calculate the distance to the player in the horizontal and vertical plane. */
-inline s16 func_80038570(Obj *obj) {
+s16 func_80038570(Obj *obj) {
     s32 dx = obj->unk40->h.i - D_800A53D8[1];
     s32 dy;
     s32 horizontal;
@@ -1582,7 +1782,17 @@ void func_80038748(Obj *obj) {
     D_800A5398.padC8[0] = 1; /* D_800A5460 */
     D_800A5398.unk30 = obj->unk40->h.i;
     D_800A5398.unk34 = obj->y.h.i + 4;
-    D_800A544C = func_80038570(obj);
+    {
+        s32 dx = obj->unk40->h.i - D_800A53D8[1];
+        s32 dy;
+        s32 horizontal;
+
+        dx = abs(dx);
+        horizontal = dx * dx;
+        dy = obj->y.h.i - D_800A53AE;
+        dy = abs(dy);
+        D_800A544C = (s16)(csqrt((horizontal + dy * dy) * 4096) >> 12);
+    }
     if (!D_800A5434) {
         D_800A544C -= 16;
     }
@@ -1982,7 +2192,29 @@ void func_80038AC0(u8 *raw) {
             func_8001FFE8(3);
         }
         func_80022A24(player, (THROW_TIME / 4U) & 3);
-        advance_charge(obj, obj->unk2E, 10, 2);
+        {
+            u16 flags = obj->unk2E;
+            s16 index;
+            /* Reuse v1 for both charge parameters and the doubled direction. */
+            {
+                register s32 value __asm__("$3") = 10;
+                D_8009C968 = value;
+                value = 2;
+                D_8009C96A = value;
+                value = flags << 1;
+                index = flags + value;
+            }
+            D_8009C96C = D_8007D608[index];
+            do {
+                THROW_ANGLE(obj) += D_8007D60A[index];
+            } while (0);
+            if (THROW_ANGLE(obj) >= 256) {
+                THROW_ANGLE(obj) -= 256;
+            }
+            if (THROW_ANGLE(obj) < 0) {
+                THROW_ANGLE(obj) += 256;
+            }
+        }
         if (obj->unk2E & 1) {
             obj->unk8C = (THROW_ANGLE(obj) + 128) & 0xFF;
         } else {
@@ -2022,7 +2254,29 @@ void func_80038AC0(u8 *raw) {
         playerFlags = *direction;
         /* Write the refreshed direction before setting the charge parameters. */
         *(volatile u16 *)&obj->unk2E = playerFlags;
-        advance_charge(obj, playerFlags, 16, 4);
+        {
+            u16 flags = playerFlags;
+            s16 index;
+            /* Reuse v1 for both charge parameters and the doubled direction. */
+            {
+                register s32 value __asm__("$3") = 16;
+                D_8009C968 = value;
+                value = 4;
+                D_8009C96A = value;
+                value = flags << 1;
+                index = flags + value;
+            }
+            D_8009C96C = D_8007D608[index];
+            do {
+                THROW_ANGLE(obj) += D_8007D60A[index];
+            } while (0);
+            if (THROW_ANGLE(obj) >= 256) {
+                THROW_ANGLE(obj) -= 256;
+            }
+            if (THROW_ANGLE(obj) < 0) {
+                THROW_ANGLE(obj) += 256;
+            }
+        }
         if (obj->unk2E & 1) {
             obj->unk8C = (THROW_ANGLE(obj) + 128) & 0xFF;
         } else {
@@ -2149,7 +2403,7 @@ void func_8003A10C(u8 *o) {
 }
 
 /* Set rotation from the direction outside phases 6 and 7. */
-inline void func_8003A310(Obj *obj) {
+void func_8003A310(Obj *obj) {
     if ((u32)(obj->unk6 - 6) < 2) {
         return;
     }
@@ -2180,15 +2434,81 @@ void func_8003A384(u8 *obj) {
     switch (obj[5]) {
     case 0:
         func_80038AC0(obj);
-        func_8003A310((Obj *)obj);
+        if ((u32)(((Obj *)obj)->unk6 - 6) < 2) {
+            break;
+        }
+        switch (((Obj *)obj)->unk2E) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+            ((Obj *)obj)->unk8C = 0;
+            break;
+        case 4:
+            ((Obj *)obj)->unk8C = 0x20;
+            break;
+        case 5:
+            ((Obj *)obj)->unk8C = 0xE0;
+            break;
+        case 6:
+            ((Obj *)obj)->unk8C = 0x40;
+            break;
+        case 7:
+            ((Obj *)obj)->unk8C = 0xC0;
+            break;
+        }
         break;
     case 1:
         func_80038AC0(obj);
-        func_8003A310((Obj *)obj);
+        if ((u32)(((Obj *)obj)->unk6 - 6) < 2) {
+            break;
+        }
+        switch (((Obj *)obj)->unk2E) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+            ((Obj *)obj)->unk8C = 0;
+            break;
+        case 4:
+            ((Obj *)obj)->unk8C = 0x20;
+            break;
+        case 5:
+            ((Obj *)obj)->unk8C = 0xE0;
+            break;
+        case 6:
+            ((Obj *)obj)->unk8C = 0x40;
+            break;
+        case 7:
+            ((Obj *)obj)->unk8C = 0xC0;
+            break;
+        }
         break;
     case 2:
         func_80038AC0(obj);
-        func_8003A310((Obj *)obj);
+        if ((u32)(((Obj *)obj)->unk6 - 6) < 2) {
+            break;
+        }
+        switch (((Obj *)obj)->unk2E) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+            ((Obj *)obj)->unk8C = 0;
+            break;
+        case 4:
+            ((Obj *)obj)->unk8C = 0x20;
+            break;
+        case 5:
+            ((Obj *)obj)->unk8C = 0xE0;
+            break;
+        case 6:
+            ((Obj *)obj)->unk8C = 0x40;
+            break;
+        case 7:
+            ((Obj *)obj)->unk8C = 0xC0;
+            break;
+        }
         break;
     case 3:
     case 4:
@@ -2562,8 +2882,38 @@ void func_8003B5A4(void) {
     }
 }
 
-/* NONMATCHING notes: variable assignment, GCC folds the source index into the opcode address, 1/45 words differ. */
-INCLUDE_ASM("asm/nonmatchings/main_8003473C", func_8003B5D8);
+/* Assign a script variable from another slot or an immediate word. */
+void func_8003B5D8(u8 immediate) {
+    ScriptCtx *ctx = D_8009E458;
+    u8 *code = D_8009C974;
+    u8 *op = (u8 *)(ctx->pc + (u32)code);
+    s32 slot = op[1];
+    u8 *source;
+    s32 value, tmp;
+
+    /* Increment the copy separately so both operand types use the same pointer. */
+    source = op;
+    source += 2;
+    if (!immediate) {
+        value = ctx->vars[*source];
+    } else {
+        u8 *p;
+        u8 *out = (u8 *)&tmp;
+        /* Copy the unaligned word until the destination reaches its end. */
+        p = source;
+
+        do {
+            *out++ = *p++;
+        } while ((s32)out < (s32)(&tmp + 1));
+        value = tmp;
+    }
+    ctx->vars[slot] = value;
+    if (!immediate) {
+        ctx->pc += 3;
+    } else {
+        ctx->pc += 6;
+    }
+}
 
 /* Swap the two indexed script variables and advance past both operands. */
 void func_8003B68C(void) {
