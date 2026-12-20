@@ -186,3 +186,5 @@ From the source comments; not yet described in the sections above.
 | `func_80112BD8` | Move for a fixed time and limit horizontal travel in stage two. |
 | `func_80113BE0` | Probably: area-dependent dispatch (D_8009BCA0.unk28 == 1). |
 | `func_80113D58` | Probably: area-dependent dispatch (D_8009BCA0.unk28 == 3). |
+
+- `func_8010A1E4` resets movement and accelerates upward until the object crosses the height threshold.

@@ -2306,7 +2306,47 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80109D44);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80109FE0);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010A1E4);
+void func_800EDFA0(Obj *);
+
+/* Reset movement and accelerate upward until the height threshold is crossed. */
+void func_8010A1E4(Obj *o) {
+    switch (o->unk6) {
+    case 0:
+        o->unk9C = 1;
+        o->unk1 = 1;
+        o->unkA4 = 0;
+        o->unkA5 = 0;
+        o->unkA7 = 0;
+        o->unk0 = 4;
+        o->unkB2 = 0;
+        o->unk7C = 0;
+        o->unk7E = 0;
+        *(u16 *)(D_8009B698 + 0x20) = 0;
+        o->unk8C = 0;
+        o->unk20 = 30;
+        o->unk22 = 0;
+        func_800EE1F0(o);
+        o->unk8C = 0;
+        o->unk6++;
+        break;
+    case 1:
+        func_80022A50(o);
+        func_800EDFA0(o);
+        o->y.w += o->unk7E * 256;
+        o->unk7E -= 0x30;
+        if (o->unk7E < -0x570)
+            o->unk7E = -0x570;
+        func_800EDEBC(o, 4);
+        if (o->y.h.i < -524) {
+            func_8001E31C(0xA4, 0);
+            o->unk4 = 5;
+            o->unkF6 = 0;
+            o->unk5 = 2;
+            o->unk6 = 0;
+        }
+        break;
+    }
+}
 
 
 /* Probably: reset HUD/object state, start animation D_800108A8, next sub-state. */
