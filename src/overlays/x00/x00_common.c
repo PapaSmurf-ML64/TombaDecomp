@@ -6991,7 +6991,296 @@ void func_800FE970(Obj *o, s32 damage) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FF224);
+extern u8 D_8009C134, D_8009C24A, D_8009C26B;
+void func_800EBBAC(s32 color);
+void func_8002F138(void);
+
+/* Reset player movement and select the next action from the pending event. */
+void func_800FF224(Obj *o) {
+    u8 *h;
+
+    switch (o->unk6) {
+    case 0:
+        o->padCD[0] = 0;
+        o->padCD[1] = 0;
+        o->unkA4 = 0;
+        o->unkA5 = 0;
+        o->unkA7 = 0;
+        o->unkB2 = 0;
+        o->unk7C = 0;
+        o->unk7E = 0;
+        *(u16 *)(D_8009B698 + 32) = 0;
+        o->unk22 = 0;
+        if (o->unkAC >= 2) {
+            D_8009C650 = D_800A547C;
+            D_8009C650->unk4 = 2;
+            D_8009C650->unk5 = 2;
+            D_8009C650->unk6 = 0;
+        }
+        o->unkAC = 0;
+        D_8009BC9C = 0;
+        o->unkC7 = 1;
+        o->unk9D = 0;
+        o->unkC6 = 0;
+        o->unkE3 = 0;
+        D_8009B698[0] = 0;
+        D_8009B698[8] = 0;
+        o->unk9C = 0;
+        o->unk1 = 1;
+        o->unkC7 = 1;
+        o->unk9D = 0;
+        o->unkC6 = 0;
+        o->unkE3 = 0;
+        D_8009B698[0] = 0;
+        if ((*(u32 *)&D_8009BCC8 & 0x3FFFF) != 0x3000A) {
+            o->unk24 = D_800108A8;
+            func_80022A24(o, 0);
+            *(u16 *)(D_8009B698 + 46) = 65535;
+            *(u16 *)(D_8009B698 + 40) = 65535;
+            *(u16 *)(D_8009B698 + 42) = 65535;
+        }
+        o->unk6++;
+        /* fall through */
+    case 1: {
+        u32 *stage;
+        s32 color;
+        if (!o->unkE0)
+            o->unk0 = 1;
+        o->unk4 = 1;
+        o->unk5 = 0;
+        o->unk6 = 0;
+        if ((*(u32 *)&D_8009BCC8 & 0x3FFFF) == 0x3000A) {
+            s16 height = -960;
+            if (D_8009C62B & 64)
+                height = -140;
+            if (o->y.h.i > height) {
+                o->unk4 = 1;
+                o->unk5 = 62;
+                o->unk6 = 0;
+            }
+        }
+        stage = (u32 *)&D_8009BCC8;
+        if (*stage == 0x2000E) {
+            o->unk4 = 1;
+            o->unk5 = 62;
+            o->unk6 = 0;
+        }
+        o->unk8C = D_80114638[o->unkB0];
+        color = ((u8 *)o)[0xD3];
+        if (color <= 100) {
+            if (color >= 98) {
+                func_800EBBAC(color - 98);
+                ((u8 *)o)[0xD3] = 0;
+                if (o->pad9F[2] == 2) {
+                    o->pad9F[2] = 0;
+                } else if (*stage != 0x2000E) {
+                    D_8009BCA7 = 1;
+                    D_8009BCAA = 1;
+                    o->unk4 = 1;
+                    o->unk5 = 48;
+                    o->unk6 = 3;
+                    o->unk20 = 80;
+                }
+            }
+        }
+        o->pad9F[2] = 0;
+        if (!D_8009BCA8)
+            break;
+        o->unkE2 = D_8009BCA9;
+        switch (D_8009BCA9) {
+        case 4:
+            D_8009BCA8 = 0;
+            D_8009BC98[0] = 3;
+            h = D_8009B698;
+            goto idle;
+        case 125:
+            func_80029944(D_8009BCA9, 1);
+            break;
+        case 117:
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            func_80029944(D_8009BCA9, 1);
+            break;
+        case 3:
+            if (D_8009BCC8)
+                break;
+            h = D_8009B698;
+        idle:
+            *(u16 *)(h + 0x2C) = 0;
+            if (*(u16 *)(h + 0x2E) != 0) {
+                *(u16 *)(h + 0x2C) = 0;
+                func_800EEF64(o);
+                func_80022A24(o, 0);
+                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            }
+            goto freeze;
+        case 9:
+            D_8009BCA8 = 0;
+            D_8009C619 = 0;
+            func_80029944(D_8009BCA9, 1);
+            break;
+        case 10:
+            D_8009BCA8 = 0;
+            if (*(u32 *)&D_8009BCC8 == 0x30001 && D_8009C1BD < 3)
+                func_80033FF0(1, o->x.h.i, o->y.h.i, o->z.h.i);
+            break;
+        case 18:
+            D_8009BCA8 = 0;
+            if (*(u32 *)&D_8009BCC8 == 1 && D_8009C1BD < 2 &&
+                (u32)((u16)o->unk40->h.i - 1867) < 240) {
+                func_80033FF0(2, o->x.h.i, o->y.h.i, o->z.h.i);
+                goto freeze;
+            }
+            break;
+        case 5: case 124: case 151: case 152: {
+            u8 one;
+
+            /* Keep the byte flag live across the action change. */
+            do { one = 1; } while (0);
+            D_8009C618 = 3;
+            D_8009BCA7 = one;
+            D_8009BCAA = one;
+            o->unk4 = 5;
+            o->unk5 = 5;
+            o->unk6 = 0;
+            o->unk7 = one;
+            o->unk64 = 1;
+            break;
+        }
+        case 7:
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_8009C618 = 3;
+            o->unk4 = 5;
+            o->unk5 = 5;
+            o->unk6 = 0;
+            o->unk7 = 0;
+            func_80029944(D_8009BCA9, 1);
+            o->unk64 = 1;
+            break;
+        case 16:
+            D_8009BCA8 = 0;
+            if (D_8009C1BE != 255) {
+                D_8009BCAA = 1;
+                D_8009BCA7 = 1;
+                D_8009C24A = 1;
+            }
+            break;
+        case 130:
+            o->unkAB |= 128;
+            switch (D_8009C619) {
+            case 1:
+                o->unk5 = 42;
+                break;
+            case 2:
+                o->unk5 = 43;
+                break;
+            }
+            o->unk6 = 0;
+            break;
+        case 60:
+            h = D_8009B698;
+            *(u16 *)(h + 0x2C) = 0;
+            if (*(u16 *)(h + 0x2E) != 0) {
+                *(u16 *)(h + 0x2C) = 0;
+                func_800EEF64(o);
+                func_80022A24(o, 0);
+                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            }
+            break;
+        case 17:
+            D_8009C1BF = 4;
+            func_80029944(D_8009BCA9, 1);
+            D_8009BCA8 = 0;
+            break;
+            D_8009BCA8 = 0;
+            break;
+        case 20:
+            func_8002F138();
+            /* fall through */
+        case 63: case 154:
+            D_8009BCA8 = 0;
+            break;
+        case 141:
+            D_8009BCA8 = 0;
+            func_80029944(D_8009BCA9, 1);
+            D_8009C26B = 3;
+            break;
+        case 13: case 138:
+        freeze:
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            D_8009BCA6 = 1;
+            break;
+        case 92:
+            h = D_8009B698;
+            *(u16 *)(h + 0x2C) = 0;
+            if (*(u16 *)(h + 0x2E) != 0) {
+                *(u16 *)(h + 0x2C) = 0;
+                func_800EEF64(o);
+                func_80022A24(o, 0);
+                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            }
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            break;
+        case 12:
+            D_8009BCA8 = 0;
+            if (*(u32 *)&D_8009BCC8 == 9 && D_8009C134 != 255)
+                func_80033FF0(0, o->x.h.i, o->y.h.i, o->z.h.i);
+            break;
+        case 14:
+            o->unkA4 = 0;
+            o->unkA5 = 0;
+            o->unk9C = 1;
+            o->unk1 = 1;
+            o->unkA7 = 0;
+            o->unk0 = 4;
+            o->unk64 = 1;
+            o->unkB2 = 0;
+            o->unk7C = 0;
+            o->unk7E = 0;
+            *(u16 *)(D_8009B698 + 32) = 0;
+            o->unk8C = 0;
+            o->unk20 = 30;
+            o->unk22 = 0;
+            if (o->unkAC >= 2) {
+                D_8009C650 = D_800A547C;
+                D_8009C650->unk4 = 2;
+                D_8009C650->unk5 = 2;
+                D_8009C650->unk6 = 0;
+            }
+            o->unkAC = 0;
+            D_8009BC9C = 0;
+            o->unkC7 = 1;
+            o->unk9D = 0;
+            o->unkC6 = 0;
+            o->unkE3 = 0;
+            D_8009B698[0] = 0;
+            D_8009C618 = 3;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            o->unk5 = 48;
+            o->unk8C = 0;
+            o->unk4 = 1;
+            o->unk6 = 2;
+            break;
+        }
+        break;
+    }
+    case 2:
+        break;
+    case 3:
+        if (--o->unk20 <= 0) {
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            o->unk4 = 1;
+            o->unk5 = 0;
+            o->unk6 = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FFAE8);
 
