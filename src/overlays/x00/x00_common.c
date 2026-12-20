@@ -5779,7 +5779,8 @@ void func_800FE448(Obj *o) {
 }
 
 /* Select a value by mode, stage and horizontal position in stage ten. */
-s16 func_800FE764(Obj *o, s16 value) {
+s16 func_800FE764(Obj *o) {
+    s16 value;
     switch (D_8009BCF8 & 3) {
     case 0:
         value = 1;
@@ -5829,7 +5830,270 @@ s16 func_800FE764(Obj *o, s16 value) {
     return value;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FE970);
+/* Select a recovery point by stage and area and apply the damage or drift state. */
+void func_800FE970(Obj *o, s32 damage) {
+    s16 drift = 0;
+
+    if (!(o->unk0 & 1))
+        return;
+    func_800FE448(o);
+    if (!o->pad9F[2])
+        return;
+    switch (o->pad9F[2]) {
+    case 1:
+        switch (D_8009BCC8) {
+        case 0:
+            if (o->unk44->h.i == 90) {
+                if (o->unk40->h.i > 1600) {
+                    *(s16 *)&o->padE4[10] = 2597;
+                    *(s16 *)&o->padE4[14] = -513;
+                }
+            } else if (o->unk40->h.i >= 2911) {
+                *(s16 *)&o->padE4[10] = 2914;
+                *(s16 *)&o->padE4[14] = -444;
+            } else if (o->unk40->h.i >= 2791) {
+                *(s16 *)&o->padE4[10] = 2792;
+                *(s16 *)&o->padE4[14] = -408;
+            } else if (o->unk40->h.i >= 2651) {
+                *(s16 *)&o->padE4[10] = 2643;
+                *(s16 *)&o->padE4[14] = -416;
+            }
+            break;
+        case 1:
+            if (D_8009BCCA == 3) {
+                *(s16 *)&o->padE4[10] = 1223;
+                *(s16 *)&o->padE4[14] = -528;
+            }
+            break;
+        case 3:
+            o->padCD[0] = 0;
+            o->padCD[1] = 0;
+            if (o->unk0 == 1) {
+                o->unk2E = 0;
+                func_800505B0((u8 *)o, func_800FE764(o));
+                o->unk0 = 2;
+                o->unk4 = 2;
+                o->unk5 = 0;
+                o->unk6 = 0;
+            }
+            o->pad9F[2] = 0;
+            return;
+        case 9:
+            if (!D_8009BCCA) {
+                *(s16 *)&o->padE4[10] = 3796;
+                *(s16 *)&o->padE4[14] = -507;
+            }
+            break;
+        case 10:
+            switch (D_8009BCCA) {
+            case 0: case 4:
+                if (D_8009BCEA == 3) {
+                    if (o->unk44->h.i == 90) {
+                        if (o->unk40->h.i >= 2781) {
+                            *(s16 *)&o->padE4[10] = 2810;
+                            *(s16 *)&o->padE4[14] = -200;
+                        } else {
+                            *(s16 *)&o->padE4[10] = 2596;
+                            *(s16 *)&o->padE4[14] = -88;
+                        }
+                    } else {
+                        *(s16 *)&o->padE4[10] = 2534;
+                        *(s16 *)&o->padE4[14] = -300;
+                    }
+                } else {
+                    if (o->unk44->h.i == 90) {
+                        if (o->unk40->h.i >= 2781) {
+                            *(s16 *)&o->padE4[10] = 2600;
+                            *(s16 *)&o->padE4[14] = -92;
+                        } else {
+                            *(s16 *)&o->padE4[10] = 1746;
+                            *(s16 *)&o->padE4[14] = -192;
+                        }
+                    } else {
+                        *(s16 *)&o->padE4[10] = 1740;
+                        *(s16 *)&o->padE4[14] = -82;
+                    }
+                }
+                break;
+            case 3: case 7:
+                if (!(D_8009C62B & 64))
+                    goto hit;
+                if (o->unk40->h.i < 770) {
+                    *(s16 *)&o->padE4[10] = 716;
+                    *(s16 *)&o->padE4[14] = -1056;
+                } else if (o->unk40->h.i < 1150) {
+                    *(s16 *)&o->padE4[10] = 1112;
+                    *(s16 *)&o->padE4[14] = -940;
+                } else if (o->unk40->h.i < 1620) {
+                    *(s16 *)&o->padE4[10] = 1425;
+                    *(s16 *)&o->padE4[14] = -1076;
+                } else {
+                    *(s16 *)&o->padE4[10] = 1931;
+                    *(s16 *)&o->padE4[14] = -948;
+                }
+                break;
+            }
+            break;
+        case 14:
+            if (D_8009BCCA == 2)
+                break;
+            if (D_8009BCA7)
+                return;
+        hit:
+            o->padCD[0] = 0;
+            o->padCD[1] = 0;
+            if (o->unk0 == 1) {
+                func_800505B0((u8 *)o, 2);
+                o->unk0 = 2;
+                o->unk4 = 2;
+                o->unk5 = 0;
+                o->unk6 = 0;
+            }
+            o->pad9F[2] = 0;
+            return;
+        }
+        break;
+    case 2: {
+        /* Keep the flag sum in a0 and copy it to v0 before the halfword test. */
+        register s32 count asm("a0");
+        register s32 result asm("v0");
+        s32 first = D_8009C363 != 0;
+
+        count = first;
+        if (D_8009C114 == 255)
+            count = first + 1;
+        if (!D_8009BCC8 && D_8009BCCA < 2)
+            count = 0;
+        if (D_8009BCF8 == 1)
+            count = 0;
+        result = count;
+        drift = result;
+        if (result)
+            goto check;
+        o->unkD1 = 2;
+        switch (D_8009BCC8) {
+        case 0:
+            if (D_8009BCCA == 5) {
+                *(s16 *)&o->padE4[10] = 210;
+                *(s16 *)&o->padE4[14] = -303;
+            } else if (o->unk44->h.i == 90) {
+                if (o->unk40->h.i <= 1600) {
+                    *(s16 *)&o->padE4[10] = 1202;
+                    *(s16 *)&o->padE4[14] = -276;
+                }
+            } else {
+                *(s16 *)&o->padE4[10] = 1202;
+                *(s16 *)&o->padE4[14] = -235;
+            }
+            break;
+        case 1:
+            if (D_8009BCCA == 2) {
+                *(s16 *)&o->padE4[10] = 1394;
+                *(s16 *)&o->padE4[14] = -272;
+            }
+            break;
+        case 4:
+            switch (D_8009BCCA) {
+            case 6:
+                *(s16 *)&o->padE4[10] = 111;
+                *(s16 *)&o->padE4[14] = -116;
+                break;
+            case 7:
+                *(s16 *)&o->padE4[10] = 136;
+                *(s16 *)&o->padE4[14] = -84;
+                break;
+            case 8:
+                *(s16 *)&o->padE4[10] = 143;
+                *(s16 *)&o->padE4[14] = -188;
+                break;
+            case 16:
+                *(s16 *)&o->padE4[10] = 45;
+                *(s16 *)&o->padE4[14] = -72;
+                break;
+            case 14:
+                return;
+            }
+            break;
+        case 10:
+            switch (D_8009BCCA) {
+            case 3: case 7:
+                *(s16 *)&o->padE4[10] = 95;
+                *(s16 *)&o->padE4[14] = -1036;
+                break;
+            case 1: case 5:
+                *(s16 *)&o->padE4[10] = 180;
+                *(s16 *)&o->padE4[14] = -232;
+                break;
+            }
+            break;
+        }
+        break;
+    }
+    case 3:
+        switch (D_8009BCC8) {
+        case 4:
+            break;
+        case 14:
+            return;
+        }
+        break;
+    }
+    if (drift) {
+    check:
+        if (o->unk4 == 2)
+            return;
+        if ((o->unk5 >= 61 && o->unk5 <= 62) || (o->unk5 >= 66 && o->unk5 <= 67) ||
+            o->unk5 == 68 || (o->unk5 >= 71 && o->unk5 <= 72))
+            return;
+        o->unk4 = 1;
+        o->unk5 = 61;
+        o->padCD[0] = 0;
+        o->padCD[1] = 0;
+        o->unk6 = 0;
+        D_8009BCAC = 0;
+        D_8009BCAE = -64;
+        o->pad9F[2] = 0;
+        func_800200EC(14, 127);
+        return;
+    }
+    if (o->unk0 == 1 && damage) {
+        func_800505B0((u8 *)o, func_800FE764(o));
+        if (!D_1F8001A4 && o->unk9A != o->unk98) {
+            o->unk9A = o->unk98;
+            D_8009B698[8] = 1;
+            /* Publish health before testing the updated value. */
+            do {
+                D_8009BCD8 = o->unk98;
+            } while (0);
+            if (o->unk98 <= 0) {
+                D_8009BCAA = 1;
+                D_8009BCA0.unk0 = 1;
+                func_80020C00(0);
+                func_80020DDC(3);
+            }
+        }
+    }
+    func_80028A74(0, 129, 129, 60);
+    o->unk0 = 3;
+    o->unkC7 = 1;
+    o->padCD[0] = 0;
+    o->padCD[1] = 0;
+    o->pad9F[2] = 0;
+    o->unk4 = 2;
+    o->unk5 = 2;
+    o->unk6 = 0;
+    o->unk7 = 0;
+    if (D_8009BCA0.unk0) {
+        o->unk20 = 180;
+        *(u16 *)(D_8009B698 + 44) = 47;
+        {
+            CommonAnimations table = D_800E7764;
+            o->unk24 = table.animation[*(u16 *)(D_8009B698 + 44)];
+        }
+        func_80022A24(o, 1);
+        o->unk6 = 2;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FF224);
 

@@ -210,6 +210,7 @@ From the source comments; not yet described in the sections above.
 | `func_800FE3D4` | Count two flags unless the current area or mode suppresses them. |
 | `func_800FE448` | Set vertical drift from player height, stage and area, skipping selected actions. |
 | `func_800FE764` | Select a value by mode and stage, using X position in stage ten. |
+| `func_800FE970` | Select a recovery point by stage and area and apply the damage or drift state. |
 | `func_80100AE0` | Dispatch the substate and skip the final update for two state-five modes. |
 | `func_80100BCC` | Probably: reset state, start animation D_800108A8, invalidate HUD ids, set first-time flag D_8009C617, next sub-state. |
 | `func_80100C98` | Clear held actor flags and reset the animation on contact. |
