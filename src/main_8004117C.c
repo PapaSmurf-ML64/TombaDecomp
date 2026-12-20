@@ -1030,7 +1030,7 @@ s16 func_800436CC(u8 *a0, s16 a1, s16 a2) {
     return func_8004339C(a0, a1, a2);
 }
 
-/* NONMATCHING notes: 31/220 words differ in input saves, column arithmetic and retry scheduling. */
+/* NONMATCHING notes: 6/220 words differ in signed column extraction and the register used for the two side flag tests. */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80043740);
 
 /* Look up collision height at (x, a2) for obj (stores lookup in D_1F800278) and run a probe routine; returns its s16 result. */
