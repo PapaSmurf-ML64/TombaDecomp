@@ -6,6 +6,7 @@ extern u8 D_800771FC[];
 extern void **D_80114D58[];
 extern void **D_80114C98[];
 
+/* NONMATCHING: 433/668 words differ. Three negative-speed cases hoist the row shift and shorten the function by one word each. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_movement_common", func_8010E750);
 
 extern s16 D_80114860[][58], D_80114862[][58], D_80114864[][58], D_80114866[][58];
