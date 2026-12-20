@@ -70,6 +70,8 @@ table shares the start of the module's read-only section with the label
 | `func_80119D30` | Turn the model and calculate an offset from the player’s distance and angle. |
 | `func_8011A4B4` | Reverse facing and launch the player, then apply the area offsets until landing. |
 | `func_8011A7C0` | Align the player with the linked object and release it on a button press. |
+| `func_8011AB74` | Scale and rotate the parts of a sprite, mirror by facing and draw with the original texture colors. |
+| `func_8011B350` | Double the scale adjustments, tint the sprite and advance the primitive buffer only when submission succeeds. |
 | `func_8011DAB0` | Bounce twice, spin on the second bounce and wait after landing. |
 | `func_8011CFA0` | Choose one of sixteen destinations in view and play the departure and arrival animations. |
 | `func_8011D894` | Select an action by elapsed time, face the camera and dispatch the area handler. |
@@ -199,8 +201,6 @@ The second label in each pair falls inside the enclosing routine. Refresh existi
 | `func_80120AB0` | 4/60 | Reading X before storing Z and using signed halfword deltas matches the direction setup. Binding the child to `s0` leaves an extra copy and a different branch delay slot. |
 | `func_80116778` | 4/26 | Binding the child pointer leaves an extra copy. An unused return value conflicts with the caller’s void declaration. |
 | `func_80118D9C` | 5/67 | The two masked angle stores and subtraction use different registers. |
-| `func_8011AB74` | 5/503 | The part pointer spills 16 bytes too high. Storing a separate cursor on the stack reaches the correct slot but changes the reload register. The x06 frame binding and inline draw helper leave the five differences unchanged. |
-| `func_8011B350` | 5/512 | As in `func_8011AB74`, the part pointer spills 16 bytes too high. A separate UV cursor leaves the same offset. Removing the frame padding shifts the other spills. The x06 frame binding also leaves five differences. Capturing the frame and index together as in x00 changes load order in both routines. |
 | `func_8012225C` | 4/34 | Binding the child to `v1` leaves an extra copy. Reusing the argument moves the active flag assignment into the delay slot. |
 | `func_80123760` | 4/45 | Binding the child to `a0` leaves an extra copy. Reusing the parent argument also changes the prologue. |
 | `func_80123B8C` | 4/53 | Binding the child to `v1` leaves an extra copy. Binding the active flag to `v0` moves its assignment into the delay slot. |

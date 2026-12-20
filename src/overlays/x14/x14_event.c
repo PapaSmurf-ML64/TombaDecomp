@@ -923,11 +923,147 @@ void func_8011A7C0(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: The part pointer spills 16 bytes high. A separate stack cursor fixes its slot but shifts the reload register (best 5/503 words). */
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011AB74);
+typedef struct {
+    u32 tag;
+    u8 r, g, b, code;
+    s16 x0, y0;
+    u32 uv0;
+    s16 x1, y1;
+    u32 uv1;
+    s16 x2, y2;
+    u16 uv2, pad;
+    s16 x3, y3;
+    u16 uv3, pad2;
+} X14Quad;
 
-/* NONMATCHING notes: The part pointer spills 16 bytes high even with a separate UV cursor (5/512 words with frame padding). */
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_event", func_8011B350);
+typedef struct {
+    u32 uv0, uv1;
+    u16 uv2;
+    u8 width, height;
+    u16 uv3;
+    s8 x, y;
+} X14Part;
+
+/* Shift the two products separately before adding them to the screen origin. */
+#define X14_PROJECT(origin, table, dx, dy, angle, turn) \
+    ((origin) + (((dx) * (table)[angle]) >> 12) + \
+     (((dy) * (table)[((angle) + (turn)) & 255]) >> 12))
+
+/* Scale each part, mirror it by facing and submit its visible textured quad. */
+static inline void x14DrawParts(Obj *obj, s32 tinted) {
+    X14Quad *quad;
+    X14Part *part;
+    /* Keep the frame in a1 and reload the base for the part offset. */
+    register s16 *frame __asm__("a1");
+    s32 screen;
+    s16 x, y, width, height;
+    s16 screenX, screenY;
+    u16 angle, back;
+    u32 scale;
+    s32 failed;
+
+    if (!obj->unk24) return;
+    func_800459E0(obj, &D_1F800070, &D_1F800074);
+    screen = D_1F800070;
+    screenX = screen;
+    screenY = screen >> 16;
+    frame = (s16 *)obj->unk3C;
+    frame += *(u16 *)obj->unk24 * 2;
+    back = (obj->unk8C + 128) & 255;
+    angle = obj->unk8C & 255;
+    part = (X14Part *)(*(volatile s32 *)&obj->unk3C + frame[1]);
+    D_1F800078 = frame[0];
+    do {
+        quad = (X14Quad *)D_1F800164;
+        /* The signed tests and separate unsigned bytes keep the part pointer
+           in its original stack slot and delay widening until the scale update. */
+        if (*(s8 *)&obj->unkA5) {
+            u8 amount = obj->unkA5;
+
+            if (obj->unkA7) {
+                scale = 256 - amount * (tinted ? 2 : 1);
+                if (!scale) continue;
+            } else {
+                scale = amount * (tinted ? 2 : 1) + 256;
+            }
+            x = part->x * scale >> 8;
+            width = part->width * scale >> 8;
+        } else {
+            x = (s8)*(u8 *)&part->x;
+            width = part->width;
+        }
+        if (*(s8 *)&obj->unkA6) {
+            u8 amount = obj->unkA6;
+
+            if (obj->unkA7) {
+                scale = 256 - amount * (tinted ? 2 : 1);
+                if (!scale) continue;
+            } else {
+                scale = amount * (tinted ? 2 : 1) + 256;
+            }
+            y = part->y * scale >> 8;
+            height = part->height * scale >> 8;
+        } else {
+            y = (s8)*(u8 *)&part->y;
+            height = part->height;
+        }
+        if (obj->unk2E & 1) {
+            quad->x0 = X14_PROJECT(screenX, D_8007DB88, -x, -y, back, 192);
+            quad->y0 = X14_PROJECT(screenY, D_8007D988, -x, -y, back, 192);
+            quad->x1 = X14_PROJECT(screenX, D_8007DB88, (x + width), -y, angle, 64);
+            quad->y1 = X14_PROJECT(screenY, D_8007D988, (x + width), -y, angle, 64);
+            quad->x2 = X14_PROJECT(screenX, D_8007DB88, -x, (y + height), back, 64);
+            quad->y2 = X14_PROJECT(screenY, D_8007D988, -x, (y + height), back, 64);
+            quad->x3 = X14_PROJECT(screenX, D_8007DB88, (x + width), (y + height), angle, 192);
+            quad->y3 = X14_PROJECT(screenY, D_8007D988, (x + width), (y + height), angle, 192);
+        } else {
+            x = -(x + width);
+            quad->x1 = X14_PROJECT(screenX, D_8007DB88, -x, -y, back, 192);
+            quad->y1 = X14_PROJECT(screenY, D_8007D988, -x, -y, back, 192);
+            quad->x0 = X14_PROJECT(screenX, D_8007DB88, (x + width), -y, angle, 64);
+            quad->y0 = X14_PROJECT(screenY, D_8007D988, (x + width), -y, angle, 64);
+            quad->x3 = X14_PROJECT(screenX, D_8007DB88, -x, (y + height), back, 64);
+            quad->y3 = X14_PROJECT(screenY, D_8007D988, -x, (y + height), back, 64);
+            quad->x2 = X14_PROJECT(screenX, D_8007DB88, (x + width), (y + height), angle, 192);
+            quad->y2 = X14_PROJECT(screenY, D_8007D988, (x + width), (y + height), angle, 192);
+        }
+        if (func_80045AF8((u8 *)quad)) {
+            quad->code = tinted ? 0x2C : 0x2D;
+            if (obj->unkD >> 7) {
+                quad->code |= 2;
+            } else {
+                quad->code &= ~2;
+            }
+            quad->uv0 = part->uv0;
+            quad->uv1 = part->uv1;
+            quad->uv2 = part->uv2;
+            quad->uv3 = part->uv3;
+            ((u16 *)&quad->uv1)[1] += obj->unk1E;
+            if (obj->unkD & 1) ((u16 *)&quad->uv0)[1] = obj->unk8;
+            if (tinted) {
+                quad->r = quad->g = quad->b = *(u8 *)&obj->unk7C;
+            }
+            if (obj->unkB) {
+                failed = func_80045C00(&quad->tag, D_1F8001E0 + 16, D_1F800074, obj->unkF, 0x09000000);
+            } else {
+                failed = func_80045BA4(&quad->tag, D_1F8001E0 + 16, D_1F800074, obj->unkF, 0x09000000);
+            }
+            if (!tinted || !failed) D_1F800164 += sizeof(*quad);
+        }
+    } while (part++, --D_1F800078);
+}
+
+#undef X14_PROJECT
+
+/* Draw the rotated sprite using the raw texture colors. */
+void func_8011AB74(Obj *obj) {
+    x14DrawParts(obj, 0);
+}
+
+/* Double the scale adjustments and tint the texture with the object intensity. */
+void func_8011B350(Obj *obj) {
+    x14DrawParts(obj, 1);
+}
 
 /* Start the hit reaction and orient the first object toward the second. */
 inline void func_8011BB50(Obj *obj, Obj *other) {
