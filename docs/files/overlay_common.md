@@ -217,6 +217,7 @@ From the source comments; not yet described in the sections above.
 | `func_80103420` | Approach the linked actor, then set its position until the release input. |
 | `func_80103744` | Probably: play sound 9, set animation 0xD, spawn effect 2 at the object, advance sub-state. |
 | `func_801037A4` | Move toward a second actor and advance on arrival or after eleven ticks. |
+| `func_801039E8` | Align the player with the linked object and dispatch its type-specific action. |
 | `func_80103D10` | Probably: reset actor state fields; 0x8C from the D_80114638 index table. |
 | `func_80103D54` | Turn toward the facing limit and handle landing, grab and action requests. |
 | `func_801041F0` | Probably: on button press, choose HUD animation 0xF (pad 0x40 held) or 0xE and enter sub-state 7 = 2. |

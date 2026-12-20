@@ -4606,7 +4606,141 @@ void func_801037A4(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801039E8);
+void func_80102B28(Obj *);
+void func_80121D5C(Obj *);
+
+/* Align the player with the linked object and dispatch its type-specific action. */
+void func_801039E8(Obj *o) {
+    if (!o->unk6) {
+        *(u16 *)(D_8009B698 + 46) = 255;
+        *(u16 *)(D_8009B698 + 32) = 0;
+        o->unkC7 = 1;
+        o->unk9D = 0;
+        o->unkC6 = 0;
+        o->unkE3 = 0;
+        o->unk20 = 0;
+        o->unkB2 = 0;
+        o->unkB6 = 0;
+        o->unkB0 = 0;
+        o->unk8C = 0;
+        o->unk2E &= 1;
+        D_8009B698[0] = 0;
+        switch (D_8009C650->unk2) {
+        case 31:
+            o->unk8C = 0;
+            D_8009C650->unk8C = 0;
+            o->y.h.i = D_8009C650->y.h.i - D_8009C650->unk70;
+            func_80042F20(o);
+            D_8009C650->y.h.i = o->y.h.i + D_8009C650->unk70;
+            break;
+        case 3:
+        case 18:
+        case 43:
+            o->unkBA = 0;
+            o->unk8C = 0;
+            D_8009C650->unk8C = 0;
+            o->unk69 = 0;
+            D_8009C650->unkF = o->unkF + 1;
+            func_800224FC(2, o->x.h.i, o->y.h.i, o->z.h.i);
+            break;
+        case 4:
+        case 41:
+            o->unk8C = 0;
+            D_8009C650->unkF = o->unkF + 1;
+            D_8009C650->unk2E = 1;
+            o->unk40->h.i = D_8009C650->unk40->h.i;
+            o->y.h.i = D_8009C650->y.h.i - D_8009C650->unk70;
+            break;
+        case 8:
+        case 30:
+            o->unk8C = 0;
+            D_8009C650->unk6 = 2;
+            /* fall through */
+        case 0:
+        case 10:
+            o->y.h.i = D_8009C650->y.h.i - D_8009C650->unk70;
+            func_80042F20(o);
+            D_8009C650->y.h.i = o->y.h.i + D_8009C650->unk70;
+            /* fall through */
+        case 40:
+            D_8009C650->unkF = o->unkF + 1;
+            o->unk7E = 256;
+            break;
+        case 14:
+            func_800EDEBC(o, 13);
+            break;
+        case 56:
+        case 58:
+        case 59:
+        case 60:
+        case 61:
+        case 62:
+        case 63:
+        case 64:
+        case 65:
+        case 66:
+            break;
+        }
+        func_800EDEBC(o, 13);
+        o->unk7 = 0;
+        func_80028A74(0, 0, 255, 4);
+        o->unk6++;
+    } else {
+        switch (D_8009C650->unk2) {
+        case 2:
+        case 33:
+            func_80101E10(o);
+            break;
+        case 3:
+        case 18:
+        case 43:
+            func_80102290(o);
+            break;
+        case 41:
+            if (D_8009C650->unk6A == 1)
+                goto alternate;
+            /* fall through */
+        case 4:
+            func_80103420(o);
+            break;
+        case 0:
+        case 8:
+        case 10:
+        case 19:
+        case 26:
+        case 30:
+        case 31:
+        case 39:
+        case 40:
+        case 56:
+        case 58:
+        case 59:
+        case 60:
+        case 61:
+        case 62:
+        case 63:
+        case 64:
+        case 65:
+        case 66:
+            func_80102B28(o);
+            break;
+        case 11:
+        case 28:
+            func_801025E0(o);
+            break;
+        case 14:
+        alternate:
+            func_80103090(o);
+            break;
+        case 21:
+            func_80121D5C(o);
+            break;
+        case 24:
+            func_801037A4(o);
+            break;
+        }
+    }
+}
 
 /* Probably: reset actor state fields; 0x8C from the D_80114638 index table. */
 void func_80103D10(Obj *o) {
