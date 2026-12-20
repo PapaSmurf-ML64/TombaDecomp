@@ -38,9 +38,11 @@ segments:
       - [0x4, .rodata, x13_effects_common]
       - [0x1C8, .rodata, x13_contact_common]
       - [0x1EC, .rodata, x13_common]
+      - [0x1C98, .rodata, x13_movement_common]
       - [0x1D98, c, x13_effects_common]
       - [0x5BEC, c, x13_contact_common]
       - [0x6164, c, x13_common]
+      - [0x273C8, c, x13_movement_common]
   - name: x13_data
     type: code
     align: 4

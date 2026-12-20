@@ -89,7 +89,7 @@ $(foreach o,$(OVERLAYS),$(foreach c,$(filter-out %_common.c,$($(o)_C)),\
 define COMMON_DEPS
 $(patsubst %.c,$(BUILD)/%.o,$(wildcard src/overlays/x*/x??_$(1).c)): src/overlays/x00/x00_$(1).c $(wildcard asm/overlays/x00/nonmatchings/x00_$(1)/*.s)
 endef
-$(foreach unit,common effects_common contact_common,$(eval $(call COMMON_DEPS,$(unit))))
+$(foreach unit,common effects_common contact_common movement_common,$(eval $(call COMMON_DEPS,$(unit))))
 
 $(BUILD)/src/overlays/%.o: src/overlays/%.c $(wildcard include/*.h)
 	@mkdir -p $(dir $@)

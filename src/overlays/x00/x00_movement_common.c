@@ -1,0 +1,1161 @@
+#include "common.h"
+#include "agentS_obj.h"
+
+void func_80113610(Obj *);
+extern u8 D_800771FC[];
+extern void **D_80114D58[];
+extern void **D_80114C98[];
+
+INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_movement_common", func_8010E750);
+
+INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_movement_common", func_8010F1C0);
+
+INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_movement_common", func_8010F604);
+
+INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_movement_common", func_8010FAB0);
+
+extern s16 D_80114860[][58], D_80114862[][58], D_80114864[][58], D_80114866[][58];
+extern u16 D_801148B6[][58], D_801148B8[][58], D_801148BA[][58], D_801148BC[][58];
+
+/* Slow the actor at one of four rates, then clamp speed to the movement group limit. */
+void func_8010FFFC(Obj *o) {
+    s32 unused[4]; /* Preserve the original 16-byte stack frame. */
+    /* Preserve the actor across the narrow base calculation and recompute the wide index for the flag branch. */
+    register Obj *actor asm("a3") = o;
+    register s32 group asm("a1") = actor->unkC1;
+    register s16 base asm("a0") = group << 2;
+    register s32 index asm("v1") = D_8009C61B + base;
+    register s32 raw asm("a2");
+    register s32 saved asm("t3");
+    register s32 offset asm("a1");
+    register s32 limit asm("a0");
+    register s32 high asm("t2");
+    register s32 middle asm("t0");
+    register s32 low asm("t1");
+    register s32 value asm("v0");
+    register s32 speed asm("a0");
+
+    if (D_8009BCF8 & 3) {
+        register s32 last asm("v0") = group << 2;
+        index = last | 3;
+    }
+    if (D_8009C26E)
+        index = 8;
+    if (D_8009C36E)
+        index = 8;
+    saved = index;
+    raw = (u16)actor->unkB2;
+    if ((u16)(raw + 80) <= 160) {
+        actor->unkB2 = 0;
+        goto clamp;
+    }
+    /* Form the row offset in words before reusing the temporary for each speed adjustment. */
+    value = index * (sizeof(D_80114860[0]) / sizeof(s32));
+    offset = value << 2;
+    value = (u32)raw << 16;
+    high = *(s16 *)((u8 *)D_80114864 + offset);
+    speed = value >> 16;
+    if (speed > high) {
+        value = raw - *(u16 *)((u8 *)D_801148B6 + offset);
+    } else if (speed > (middle = *(s16 *)((u8 *)D_80114862 + offset))) {
+        value = raw - *(u16 *)((u8 *)D_801148B8 + offset);
+    } else if (speed > (low = *(s16 *)((u8 *)D_80114860 + offset))) {
+        value = raw - *(u16 *)((u8 *)D_801148BA + offset);
+    } else if (speed > 0) {
+        value = raw - *(u16 *)((u8 *)D_801148BC + offset);
+    } else if (speed < (value = -high)) {
+        value = raw + *(u16 *)((u8 *)D_801148B6 + offset);
+    } else if (speed < (value = -middle)) {
+        value = raw + *(u16 *)((u8 *)D_801148B8 + offset);
+    } else if (speed < (value = -low)) {
+        value = raw + *(u16 *)((u8 *)D_801148BA + offset);
+    } else if (speed < 0) {
+        value = raw + *(u16 *)((u8 *)D_801148BC + offset);
+    } else {
+        goto clamp;
+    }
+    actor->unkB2 = value;
+
+clamp:
+    /* Rebuild the row offset after the speed write and keep each bound in a separate register. */
+    index = saved;
+    value = index * (sizeof(D_80114866[0]) / sizeof(s32));
+    offset = value << 2;
+    limit = index = *(s16 *)((u8 *)D_80114866 + offset);
+    index = -index;
+    if (actor->unkB2 < index)
+        actor->unkB2 = (value = -limit);
+    limit = value = *(s16 *)((u8 *)D_80114866 + offset);
+    index = actor->unkB2;
+    value = value < index;
+    if (value)
+        actor->unkB2 = limit;
+}
+
+/* Probably: accelerate the 0xB2 speed towards the facing direction (0xBE bit0),
+   with stronger steps when reversing and clamped to +-0x500. */
+void func_8011023C(Obj *o) {
+
+    switch (o->unkBE & 1) {
+    case 0:
+        if (o->unkB2 < -0x144) {
+            o->unkB2 += 0x20;
+        } else if (o->unkB2 < -0x84) {
+            o->unkB2 += 0x22;
+        } else if (o->unkB2 < 0) {
+            o->unkB2 += 0x26;
+        } else if (o->unkB2 == 0) {
+            o->unkB2 = 0x88;
+        } else if (o->unkB2 < 0x144) {
+            o->unkB2 += 0x10;
+        } else if (o->unkB2 < 0x500) {
+            o->unkB2 += 0x20;
+        } else {
+            o->unkB2 = 0x500;
+        }
+        break;
+    case 1:
+        if (o->unkB2 > 0x144) {
+            o->unkB2 -= 0x20;
+        } else if (o->unkB2 > 0x84) {
+            o->unkB2 -= 0x22;
+        } else if (o->unkB2 > 0) {
+            o->unkB2 -= 0x26;
+        } else if (o->unkB2 == 0) {
+            o->unkB2 = -0x88;
+        } else if (o->unkB2 > -0x144) {
+            o->unkB2 -= 0x10;
+        } else if (o->unkB2 > -0x500) {
+            o->unkB2 -= 0x20;
+        } else {
+            o->unkB2 = -0x500;
+        }
+        break;
+    }
+}
+
+extern s16 D_801148C6[][58], D_801148C8[][58], D_801148CA[][58];
+
+/* Slow horizontal motion with the selected group's thresholds and stop near zero. */
+void func_8011032C(Obj *o) {
+    /* Preserve the actor while reusing the group and index registers for speed and table offsets. */
+    register s32 group asm("a1") = o->unkC1;
+    register s16 base asm("v0") = group << 2;
+    register s32 index asm("v1") = D_8009C61B + base;
+    register Obj *actor asm("t1") = o;
+    register u16 raw asm("a2");
+    s32 speed;
+    register s32 high asm("t0");
+    register s32 value asm("v0");
+    register s32 low asm("a3");
+
+    if (D_8009BCF8 & 3) {
+        register s32 last asm("v0") = group << 2;
+        index = last | 3;
+    }
+    if (D_8009C26E)
+        index = 8;
+    if (D_8009C36E)
+        index = 8;
+    raw = o->unkB2;
+    if ((u16)(raw + 80) <= 160) {
+        o->unkB2 = 0;
+        return;
+    }
+    index *= sizeof(D_80114860[0]);
+    value = (s16)raw;
+    high = *(s16 *)((u8 *)D_80114862 + index);
+    speed = value;
+    if (speed > high) {
+        value = raw - *(u16 *)((u8 *)D_801148C6 + index);
+        o->unkB2 = value;
+    } else if (speed > (low = *(s16 *)((u8 *)D_80114860 + index))) {
+        value = raw - *(u16 *)((u8 *)D_801148C8 + index);
+        o->unkB2 = value;
+    } else if (speed > 0) {
+        value = raw - *(u16 *)((u8 *)D_801148CA + index);
+        o->unkB2 = value;
+    } else if (speed < (value = -high)) {
+        value = raw + *(u16 *)((u8 *)D_801148C6 + index);
+        o->unkB2 = value;
+    } else if (speed < (value = -low)) {
+        value = raw + *(u16 *)((u8 *)D_801148C8 + index);
+        o->unkB2 = value;
+    } else if (speed < 0) {
+        value = raw + *(u16 *)((u8 *)D_801148CA + index);
+        actor->unkB2 = value;
+    }
+}
+
+extern u16 D_801148CC[][58], D_801148CE[][58], D_801148D0[][58], D_801148D2[][58];
+
+/* Apply one of four deceleration rates according to speed and movement group. */
+void func_801104BC(Obj *o) {
+    /* Preserve the actor across the narrow base calculation and recompute the wide index for the flag branch. */
+    register Obj *actor asm("a2") = o;
+    register s32 group asm("a1") = actor->unkC1;
+    register s16 base asm("a0") = group << 2;
+    register s32 index asm("v1") = D_8009C61B + base;
+    register s32 raw asm("a1");
+    s32 offset;
+    register s32 high asm("t1");
+    register s32 middle asm("a3");
+    register s32 low asm("t0");
+    register s32 value asm("v0");
+    s32 speed;
+
+    if (D_8009BCF8 & 3) {
+        register s32 last asm("v0") = group << 2;
+        index = last | 3;
+    }
+    if (D_8009C26E)
+        index = 8;
+    if (D_8009C36E)
+        index = 8;
+    raw = (u16)actor->unkB2;
+    if ((u16)(raw + 80) <= 160) {
+        actor->unkB2 = 0;
+        return;
+    }
+    /* Form the row offset in words before reusing the temporary for each speed adjustment. */
+    value = index * (sizeof(D_80114860[0]) / sizeof(s32));
+    offset = value << 2;
+    value = (s16)raw;
+    high = *(s16 *)((u8 *)D_80114864 + offset);
+    speed = value;
+    if (speed > high) {
+        value = raw - *(u16 *)((u8 *)D_801148CC + offset);
+    } else if (speed > (middle = *(s16 *)((u8 *)D_80114862 + offset))) {
+        value = raw - *(u16 *)((u8 *)D_801148CE + offset);
+    } else if (speed > (low = *(s16 *)((u8 *)D_80114860 + offset))) {
+        value = raw - *(u16 *)((u8 *)D_801148D0 + offset);
+    } else if (speed > 0) {
+        value = raw - *(u16 *)((u8 *)D_801148D2 + offset);
+    } else if (speed < (value = -high)) {
+        value = raw + *(u16 *)((u8 *)D_801148CC + offset);
+    } else if (speed < (value = -middle)) {
+        value = raw + *(u16 *)((u8 *)D_801148CE + offset);
+    } else if (speed < (value = -low)) {
+        value = raw + *(u16 *)((u8 *)D_801148D0 + offset);
+    } else if (speed < 0) {
+        value = raw + *(u16 *)((u8 *)D_801148D2 + offset);
+    } else {
+        return;
+    }
+    actor->unkB2 = value;
+}
+
+extern u8 D_8009C980;
+
+/* Set horizontal speed from the direction buttons and the current speed level. */
+void func_8011068C(Obj *o) {
+    /* Keep distinct actor copies for the moving and idle stores and widen the speed only for the shift. */
+    register Obj *actor asm("a1") = o;
+    register s16 speed asm("a0") = 0x200;
+    register Obj *idle asm("a2") = actor;
+    volatile u16 *pad;
+
+    if (D_8009C978 == 7) {
+        register s32 base asm("a0") = 0x200;
+        speed = base >> (3 - D_8009C980);
+    }
+    pad = D_8009C9D8;
+    if (*pad & 0x80) {
+        register s16 left asm("v0") = -speed;
+        actor->unk7C = left;
+    } else if (*pad & 0x20)
+        actor->unk7C = speed;
+    else
+        idle->unk7C = 0;
+}
+
+extern u8 D_8009C981;
+
+/* Adjust vertical speed with the down button and clamp it to the movement range. */
+void func_8011070C(Obj *o) {
+    /* The narrow acceleration and wide shift operand reuse the same argument register. */
+    register Obj *actor asm("a1") = o;
+    register s16 accel asm("a0") = 0x20;
+
+    if (D_8009C978 == 7) {
+        register s32 base asm("a0") = 0x20;
+        accel = base >> (3 - D_8009C981);
+    }
+    if (D_8009C9D8[0] & 0x40)
+        actor->unk7E += accel;
+    else
+        actor->unk7E -= accel;
+    if (actor->unk7E > 0x300)
+        actor->unk7E = 0x300;
+    if (actor->unk7E < 0xC0)
+        actor->unk7E = 0xC0;
+}
+
+extern u16 D_80114C74[][6];
+extern s16 D_80114C78[][6];
+extern void **D_80114C7C[][3];
+
+/* Initialize collision bounds, model, animation and variant state. */
+void func_801107AC(Obj *o) {
+    /* Keep the flags and variant in separate registers across the ordered stores. */
+    register u32 flags asm("v0");
+    register s32 variant asm("v1");
+
+    o->unk6C = 32;
+    o->unk6E = 64;
+    o->unk70 = 30;
+    o->unk72 = 60;
+    o->unk1E = D_80114C74[o->unk3][0];
+    o->unk3C = D_1F8002C8[D_80114C78[o->unk3][0]];
+    o->unk24 = D_80114C7C[o->unk3][0][o->unkC];
+    func_800229FC(o);
+    o->unkA = 13;
+    do {
+        o->unkD = 128;
+    } while (0);
+    flags = o->unk1C;
+    do {
+        o->unkF = -7;
+    } while (0);
+    variant = o->unk3;
+    o->unk8C = 0;
+    do {
+        o->unk6B = 0;
+    } while (0);
+    o->unk1C = flags | 0x80;
+    if (variant == 2) {
+        o->unkA5 = 0;
+        o->unk0 = 2;
+    } else {
+        o->unkA5 = 1;
+        o->unk98 = 2;
+    }
+    o->unk4++;
+}
+
+/* Fade an offset effect in and out while following the player's position. */
+void func_801108E0(Obj *o) {
+    switch (o->unk6) {
+    case 0:
+        o->unk24 = D_80114C7C[o->unk3][0][o->unkC];
+        func_800229FC(o);
+        o->unk20 = 180;
+        o->unkA5 = 1;
+        o->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(o);
+        o->unk20--;
+        o->unk1 = D_800A5399;
+        if (o->unk20 > 60) {
+            o->unk6B = o->unk6B < 127 ? o->unk6B + 8 : o->unk6B;
+        } else if (o->unk20 < 0) {
+            o->unk6B = 0;
+            o->unk4 = 3;
+        } else {
+            o->unk6B = o->unk6B ? o->unk6B - 2 : 0;
+        }
+        {
+            /* Keep the flags separate from the loaded player coordinate. */
+            register s32 flags asm("v0") = D_800A53C6;
+            s32 x = D_800A53D8[1];
+            o->unk40->h.i = (flags & 1) ? x + 2 : x - 2;
+        }
+        /* Keep position and draw priority stores in order. */
+        *(volatile s16 *)&o->y.h.i = D_800A53AE - 8;
+        *(volatile s16 *)&o->unk44->h.i = D_800A53DC[1];
+        *(volatile u8 *)&o->unkF = D_800A53A7 + 1;
+        break;
+    }
+}
+
+/* Fade a player effect in and out while following the player's position. */
+void func_80110A64(Obj *o) {
+    switch (o->unk6) {
+    case 0:
+        o->unk24 = D_80114C7C[o->unk3][0][o->unkC];
+        func_800229FC(o);
+        o->unkA5 = 1;
+        o->unk88 = 0;
+        o->unk20 = 180;
+        o->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(o);
+        o->unk20--;
+        o->unk1 = 0;
+        if (o->unk20 > 60) {
+            o->unk6B = o->unk6B < 127 ? o->unk6B + 8 : o->unk6B;
+        } else if (o->unk20 < 0) {
+            o->unk6B = 0;
+            o->unk4 = 3;
+        } else {
+            o->unk6B = o->unk6B ? o->unk6B - 2 : 0;
+        }
+        /* Keep position and draw priority stores in order. */
+        *(volatile s16 *)&o->unk40->h.i = D_800A53D8[1];
+        *(volatile s16 *)&o->y.h.i = D_800A53AE - 8;
+        *(volatile s16 *)&o->unk44->h.i = D_800A53DC[1];
+        *(volatile u8 *)&o->unkF = D_800A53A7 - 1;
+        break;
+    }
+}
+
+/* Probably: per-subtype update, then count down lifetime 0x22 (deactivate-ish flag at 0) and refresh it on hit (0x6A). */
+void func_80110BD0(Obj *o) {
+    switch (o->unk3) {
+    case 0:
+        func_801108E0(o);
+        break;
+    case 1:
+        func_80110A64(o);
+        break;
+    }
+    if (o->unk22 != 0) {
+        if (--o->unk22 <= 0) {
+            o->unk0 = 1;
+        }
+    }
+    if (o->unk6A) {
+        o->unk6A = 0;
+        o->unk22 = 3;
+    }
+}
+
+void func_800186E0(PoolObj *);
+
+/* Initialize, update or release the actor, pausing during player states four and five. */
+void func_80110C6C(Obj *o) {
+    switch (o->unk4) {
+    case 0:
+        func_801107AC(o);
+        break;
+    case 1:
+        if ((u32)(D_800A5398.unk0 - 4) < 2) {
+            break;
+        }
+        func_80022E44(o);
+        switch (o->unk3) {
+        case 0:
+            func_801108E0(o);
+            break;
+        case 1:
+            func_80110A64(o);
+            break;
+        }
+        if (o->unk22 && --o->unk22 <= 0) {
+            o->unk0 = 1;
+        }
+        if (o->unk6A) {
+            o->unk6A = 0;
+            o->unk22 = 3;
+        }
+        break;
+    case 2:
+        o->unk4 = 3;
+        break;
+    case 3:
+        func_800186E0((PoolObj *)o);
+        break;
+    }
+}
+
+/* Spawn a type-0xA object at the player position (D_800A53A8..B0). */
+void func_80110DA0(s32 a0, s32 a1, s32 a2) {
+    Obj *p;
+    if ((p = func_80018248()) != NULL) {
+        p->unk0 = 1;
+        p->unk2 = 0xA;
+        p->unk3 = a0;
+        p->unkC = a1;
+        p->x.w = D_800A5398.x.w;
+        p->y.w = D_800A5398.y.w;
+        p->z.w = D_800A5398.z.w;
+        p->unk5 = a2;
+    }
+}
+
+void func_8012E0A4(void);
+void func_80122E44(void);
+void func_80120ECC(void);
+
+/* Probably: stage-dependent hook (stages 0 / 4 / 10). */
+void func_80110E30(void) {
+    if (D_8009BCA0.unk28 == 0) {
+        func_8012E0A4();
+    } else if (D_8009BCA0.unk28 == 4) {
+        func_80122E44();
+    } else if (D_8009BCA0.unk28 == 10) {
+        func_80120ECC();
+    }
+}
+
+extern u8 D_80114DA8[][6];
+extern u8 *D_8011508C[];
+extern s16 D_801150C0[][2], D_801150C2[][2];
+extern u8 D_8009C420;
+
+/* Spawn one object or a list at the actor position, choosing special entries by chance or flags. */
+void func_80110E90(Obj *o) {
+    s16 pos[6];
+    u8 *entry;
+    u8 *list;
+    s32 i;
+
+    pos[1] = o->unk40->h.i;
+    pos[3] = o->y.h.i;
+    pos[5] = o->unk44->h.i;
+    entry = D_80114DA8[o->unk6A];
+    if (*entry == 255) {
+        list = D_8011508C[entry[1]];
+        for (i = 0; *list != 255; i++, list += 6)
+            func_80042104(list, pos, D_801150C0[i][0], D_801150C2[i][0], (u8 *)o);
+    } else if (*entry == 254) {
+        switch (entry[1]) {
+        case 0:
+            /* Keep the comparison signed after masking the random roll. */
+            if ((s16)(func_80022570() & 7) < 4) {
+                func_80042104(D_8011508C[1], pos, 0, -1024, (u8 *)o);
+            } else {
+                list = D_8011508C[0];
+                for (i = 0; *list != 255; i++, list += 6)
+                    func_80042104(list, pos, D_801150C0[i][0], D_801150C2[i][0], (u8 *)o);
+            }
+            break;
+        case 1:
+            if (D_8009C1B2 == 255)
+                func_80042104(D_8011508C[8], pos, 0, -1024, (u8 *)o);
+            else
+                func_80042104(D_8011508C[7], pos, 0, -1024, (u8 *)o);
+            break;
+        case 2:
+            if (!D_8009C420)
+                func_80042104(D_8011508C[9], pos, 0, -1024, (u8 *)o);
+            else
+                func_80042104(D_8011508C[10], pos, 0, -1024, (u8 *)o);
+            break;
+        }
+    } else {
+        func_80042104(entry, pos, 0, -1024, (u8 *)o);
+    }
+}
+
+extern s16 D_8013BCBC[];
+
+/* Apply slope movement on contact, fall otherwise and turn toward the slope. */
+void func_80111118(Obj *o) {
+    /* Keep the original frame and separate the velocity sum from its signed negation. */
+    s32 unused[2];
+    register s32 value asm("v0");
+    register s32 delta asm("v1");
+    register s32 speed asm("a0");
+    u32 turn;
+
+    if (o->unk69) {
+        o->unk69 = 0;
+        o->unk78 = ((o->unk38 + 2048) & 4095) >> 4;
+        if (o->unk78 > 128)
+            o->unk78 = 128;
+        o->unk7E = 256;
+        value = D_8013BCBC[((u32)(o->unk78 - 64) >> 3) & 15];
+        delta = value;
+        if (!value)
+            delta = o->unk7C < 0 ? 4 : -4;
+        delta = (u16)o->unk7C + delta;
+        do {
+            o->unk7C = delta;
+        } while (0);
+        speed = -delta;
+        speed = (s16)speed;
+        o->unk82 = (speed * D_8007D788[o->unk78]) >> 12;
+        o->unk80 = (speed * D_8007DB88[o->unk78]) >> 12;
+        o->unk40->w += o->unk80 << 8;
+        o->y.w += o->unk82 << 8;
+    } else {
+        o->unk7E += 32;
+        if (o->unk7E > 896)
+            o->unk7E = 896;
+        o->y.w += o->unk7E << 8;
+    }
+    speed = o->unk8C;
+    delta = (u16)o->unk78;
+    value = speed - 128;
+    turn = (value - delta) & 255;
+    if (turn) {
+        value = turn < 128 ? speed - 1 : speed + 1;
+        /* Store the turn before reloading the low byte. */
+        *(volatile s32 *)&o->unk8C = value;
+        o->unk8C = (u8)o->unk8C;
+    }
+}
+
+/* Follow the parent until the camera or parent angle triggers release, then fall. */
+void func_801112A8(Obj *o) {
+    Obj *parent = o->unk90;
+    s16 speed;
+    u32 turn;
+    /* Keep the current angle and offset separate through the turn test. */
+    register s32 angle asm("a0");
+    register s32 delta asm("v1");
+    register s32 value asm("v0");
+
+    o->unk40->h.i += parent->unk40->h.i - o->unkB4;
+    o->y.h.i += parent->y.h.i - o->unkB6;
+    o->unkB4 = parent->unk40->h.i;
+    o->unkB6 = parent->y.h.i;
+    if (func_80022E44(o)) {
+        switch (o->unk5) {
+        case 0:
+            if (o->unk1)
+                o->unk5++;
+            break;
+        case 1:
+            o->unk40->h.i = parent->unk40->h.i + 24;
+            /* Store the height before reloading X for the camera test. */
+            do {
+                o->y.h.i = parent->y.h.i - 16;
+            } while (0);
+            if (o->unk40->h.i < D_1F80016A)
+                o->unk5++;
+            break;
+        case 2:
+            o->unk40->h.i = parent->unk40->h.i + 24;
+            o->y.h.i = parent->y.h.i - 16;
+            if (o->unk40->h.i + 24 > D_1F80016A && parent->unk8C > 336)
+                break;
+            o->unk7E = 256;
+            o->unk69 = 0;
+            o->unk7C = 128;
+            o->unk5++;
+            o->unk78 = ((o->unk38 + 2048) & 4095) >> 4;
+            if (o->unk78 > 128)
+                o->unk78 = 128;
+            angle = o->unk8C;
+            delta = (u16)o->unk78;
+            value = angle - 128;
+            turn = (value - delta) & 255;
+            if (turn) {
+                /* Store the turn before reloading the low byte. */
+                value = turn < 128 ? angle - 1 : angle + 1;
+                *(volatile s32 *)&o->unk8C = value;
+                o->unk8C = (u8)o->unk8C;
+            }
+            speed = -o->unk7C;
+            o->unk82 = (speed * D_8007D788[o->unk78]) >> 12;
+            o->unk80 = (speed * D_8007DB88[o->unk78]) >> 12;
+            /* fall through */
+        case 3:
+            func_80111118(o);
+            if (o->y.h.i >= -174) {
+                o->unk20 = 10;
+                o->unk0 = 2;
+                o->unk4 = 2;
+                o->unk5 = 7;
+            }
+            break;
+        }
+    }
+}
+
+INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_movement_common", func_80111554);
+
+/* Probably: falling debris: accelerate down (max 0x400) until func_800436CC hits ground, then flag and advance. */
+void func_80111870(Obj *o) {
+    func_80022E44(o);
+    switch (o->unk5) {
+    case 0:
+        o->unk82 += 0x20;
+        if (o->unk82 > 0x400) {
+            o->unk82 = 0x400;
+        }
+        o->y.w += o->unk82 << 8;
+        if (func_800436CC((u8 *)o, o->unk40->h.i, (s16)(o->y.h.i + 0x10))) {
+            o->unk0 = 1;
+            o->unk5++;
+        }
+        break;
+    case 1:
+        o->unk82 = 0x100;
+        break;
+    }
+}
+
+extern u8 D_80115078[][6];
+void func_800EAC50(Obj *, s16, s16, s16);
+
+/* Drop under gravity, launch a pair of objects and switch to the stage animation. */
+void func_80111938(Obj *o) {
+    func_80022E44(o);
+    switch (o->unk5) {
+    case 0:
+        o->unk82 += 32;
+        if (o->unk82 > 1024)
+            o->unk82 = 1024;
+        o->y.w += o->unk82 * 256;
+        func_800436CC((u8 *)o, o->unk40->h.i, o->y.h.i + 16);
+        break;
+    case 1:
+        func_80042104(D_80115078[0], (s16 *)&o->x, -64, -1024, (u8 *)o);
+        func_80042104(D_80115078[1], (s16 *)&o->x, 64, -1024, (u8 *)o);
+        o->unk5 = 3;
+        /* Keep the timer store ahead of the stage lookup. */
+        *(s16 *)((u8 *)o + 32) = 10;
+        *(s16 *)&o->unkAC = 1;
+        if (*(s32 *)&D_8009BCC8 == 0x30009) {
+            o->unk24 = D_80114D58[o->unkC & 0x7F][1];
+        } else {
+            o->unk24 = D_80114C98[D_8009BCC8 * 4 + (o->unkC & 0x7F)][1];
+        }
+        func_800229FC(o);
+        break;
+    case 2:
+        o->unk0 = 1;
+        o->unk4 = 1;
+        o->unk5 = 0;
+        break;
+    case 3:
+        if (--o->unk20 == -1) {
+            o->unk0 = 3;
+            o->unk82 = 0;
+            o->unk5++;
+        }
+        break;
+    case 4:
+        o->unk82 += 32;
+        if (o->unk82 > 1024)
+            o->unk82 = 1024;
+        o->y.w += o->unk82 * 256;
+        func_800436CC((u8 *)o, o->unk40->h.i, o->y.h.i + 16);
+        func_80023020(o);
+        break;
+    case 7:
+        func_800EAC50(o, o->x.h.i, o->y.h.i, o->z.h.i);
+        o->unk4++;
+        break;
+    }
+}
+
+/* Clear state, y velocity and 0x84-0x8C. */
+void func_80111BB4(Obj *o) {
+    o->unkA = 0;
+    o->unk82 = 0;
+    o->unk84 = 0;
+    o->unk88 = 0;
+    o->unk8C = 0;
+}
+
+/* Set state 2, clear y velocity and 0x84-0x8C. */
+void func_80111BCC(Obj *o) {
+    o->unkA = 2;
+    o->unk82 = 0;
+    o->unk84 = 0;
+    o->unk88 = 0;
+    o->unk8C = 0;
+}
+
+
+/* Probably: init a child object from its parent (0x90): state 2, copy parent x/y into 0xB4/0xB6. */
+void func_80111BE8(Obj *o) {
+    Obj *p = o->unk90;
+    o->unkA = 2;
+    o->unk28 = D_800771FC;
+    o->unk38 = 0xD20;
+    o->unk84 = 0;
+    o->unk88 = 0;
+    o->unk8C = 0;
+    o->unk7C = 0;
+    o->unk7E = 0x200;
+    o->unkB4 = p->unk40->h.i;
+    o->unkB6 = p->y.h.i;
+}
+
+/* Clear the actor state byte. */
+void func_80111C40(Obj *o) {
+    o->unkA = 0;
+}
+
+
+/* Thin wrapper around func_80022E44. */
+void func_80111C48(Obj *o) {
+    func_80022E44(o);
+}
+
+
+/* Probably: rise 4 px per frame until func_800436CC reports ground; then take angle from D_1F80027E. */
+void func_80111C68(Obj *o) {
+    switch (o->unk5) {
+    case 0: {
+        u16 y = o->y.h.i;
+        o->y.h.i = y + 4;
+        if (func_800436CC((u8 *)o, o->unk40->h.i, (s16)(y + 0x14))) {
+            o->unk8C = (u8)(-*(s16 *)((u8 *)&D_1F800000 + 0x27E) * 4);
+            o->unk5++;
+        }
+        o->unk30 = o->unk40->h.i;
+        o->unk34 = o->y.h.i;
+    }
+    case 1:
+        func_80022E44(o);
+        break;
+    }
+}
+
+/* NONMATCHING (36/132 words differ). The stage checks share an address across table loads. */
+INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_movement_common", func_80111D20);
+
+void func_80116814(void);
+
+/* Probably: call func_80116814 unless in area 0x21 with BCA2 == 1. */
+void func_80111F30(void) {
+    if (D_8009BCA0.unk2C != 0x21 || D_8009BCA0.unk2 != 1) {
+        func_80116814();
+    }
+}
+
+INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_movement_common", func_80111F74);
+
+INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_movement_common", func_80112384);
+
+/* Probably: one-time init: pick the animation set from a per-stage table (special case for stage 9 area 3), then play sound 0x18. */
+void func_80112708(Obj *o) {
+    func_80022E44(o);
+    if (o->unk5 == 0) {
+        o->unk5++;
+        *(s16 *)&o->unkAC = 1;
+        if (*(s32 *)&D_8009BCC8 == 0x30009) {
+            o->unk24 = D_80114D58[o->unkC & 0x7F][1];
+        } else {
+            o->unk24 = D_80114C98[D_8009BCC8 * 4 + (o->unkC & 0x7F)][1];
+        }
+        func_800229FC(o);
+        func_80020058(0x18, 8);
+    }
+}
+
+INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_movement_common", func_801127D4);
+
+extern void **D_80115140[];
+
+/* Probably: select animation 0x74 from the per-type table and start it with 0x76. */
+void func_80112AA4(Obj *o) {
+    o->unk24 = D_80115140[o->unk3 * 4][o->unk74];
+    func_80022A24(o, o->unk76);
+}
+
+/* Thin wrapper around func_80022A50 (animation step). */
+void func_80112AEC(Obj *o) {
+    func_80022A50(o);
+}
+
+/* Probably: stop, then sink 4 px/frame snapping to ground for 0x20 frames, then reset state. */
+void func_80112B0C(Obj *o) {
+    switch (o->unk6) {
+    case 0:
+        o->unk7C = 0;
+        o->unk7E = 0;
+        o->unk80 = 0;
+        o->unk82 = 0;
+        o->unk6++;
+    case 1:
+        func_80022A50(o);
+        o->y.w += 0x40000;
+        func_800436CC((u8 *)o, o->unk40->h.i, (s16)(o->y.h.i + o->unk72 - o->unk70));
+        if (--o->unk20 == 0) {
+            o->unk6A = 0;
+            o->unk5 = 0;
+            o->unk6 = 0;
+        }
+        break;
+    }
+}
+
+/* Move for a fixed time, restricting horizontal travel in stage two. */
+void func_80112BD8(Obj *o) {
+    switch (o->unk6) {
+    case 0:
+        o->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(o);
+        o->unk40->w += o->unk7C * 256;
+        /* Complete the Y update before loading the stage number. */
+        do {
+            o->y.w += 4 << 16;
+        } while (0);
+        if (D_8009BCC8 == 2) {
+            if (o->unk40->h.i < 43)
+                o->unk40->h.i = 43;
+            if (o->unk40->h.i > 304)
+                o->unk40->h.i = 304;
+        }
+        func_800436CC((u8 *)o, o->unk40->h.i, o->y.h.i + o->unk72 - o->unk70);
+        if (--o->unk20 == 0) {
+            o->unk6A = 0;
+            o->unk5 = 0;
+            o->unk6 = 0;
+        }
+        break;
+    }
+}
+
+/* Position triple viewed as halfword pairs (2-byte aligned -> lwl/lwr copies). */
+typedef struct OvlPos16 {
+    u16 xf;
+    s16 x;
+    u16 yf;
+    s16 y;
+    u16 zf;
+    s16 z;
+} OvlPos16;
+
+/* Probably: sub-state 0 spawns effect 0xD 64px above the object (child in 0x90); sub-state 1 counts timer 0x20 down then deactivates. */
+void func_80112D04(Obj *o) {
+    OvlPos16 pos;
+    switch (o->unk6) {
+    case 0:
+        pos = *(OvlPos16 *)&o->x;
+        pos.y -= 0x40;
+        o->unk90 = func_800307D4(0xD, 2, &pos, o->unk20);
+        o->unk6++;
+        break;
+    case 1:
+        func_80022A50(o);
+        if (--o->unk20 == 0) {
+            o->unk6A = 0;
+            o->unk5 = 0;
+            o->unk6 = 0;
+        }
+        break;
+    }
+}
+
+
+/* Probably: wait for child object 0x90 to reach state 2, then advance it and restart the player (clearing area/lock flags). */
+void func_80112DDC(Obj *o) {
+    Obj *c;
+    s32 unused[4];
+    switch (o->unk6) {
+    case 0:
+        o->unk68 = 0;
+        o->unk6++;
+    case 1:
+        func_80022A50(o);
+        c = o->unk90;
+        if (c->unk4 == 2) {
+            c->unk4 = 3;
+            D_800A5398.unk4 = 1;
+            D_1F8001C6 = 0;
+            D_8009BCA0.unkA = 0;
+            D_800A5398.unkB2 = 0;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            if (D_800A5398.unk5C == 1) {
+                D_8009BCA0.unk7 = 0;
+                D_800A5398.unk5C = 0;
+            }
+            o->unk68 = 0;
+            o->unk6A = 0;
+            o->unk5 = 0;
+            o->unk6 = 0;
+        }
+        break;
+    }
+}
+
+/* Follow a jump arc and reset on contact or landing. */
+void func_80112EBC(Obj *o) {
+    switch (o->unk6) {
+    case 0:
+        o->unk69 = 0;
+        o->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(o);
+        o->unk40->w += o->unk7C * 256;
+        o->y.w += o->unk7E * 256;
+        o->unk7E += 32;
+        if (o->unk7E > 0) {
+            o->unk6 = 2;
+        }
+        break;
+    case 2:
+        func_80022A50(o);
+        o->unk40->w += o->unk7C * 256;
+        o->y.w += o->unk7E * 256;
+        o->unk7E += 32;
+        if (o->unk69 || func_800436CC((u8 *)o, o->unk40->h.i, o->y.h.i + (o->unk72 - o->unk70))) {
+            o->unk6A = 0;
+            o->unk5 = 0;
+            o->unk6 = 0;
+            o->unk69 = 0;
+        }
+        break;
+    }
+}
+
+/* Return immediately. */
+void func_80113010(void) {
+}
+
+/* Move in an arc toward a multiple of ninety on the depth axis and stop on landing. */
+void func_80113018(Obj *o) {
+    switch (o->unk6) {
+    case 0:
+        if (o->unk78 > 0)
+            o->unk7A = (o->unk44->h.i + 90) / 90 * 90;
+        else
+            o->unk7A = (o->unk44->h.i - 90) / 90 * 90;
+        o->unk69 = 0;
+        o->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(o);
+        o->unk40->w += o->unk7C * 256;
+        o->unk44->w += o->unk78 * 256;
+        if (o->unk78 > 0) {
+            if (o->unk44->h.i > o->unk7A)
+                o->unk44->h.i = o->unk7A;
+        } else {
+            if (o->unk44->h.i < o->unk7A)
+                o->unk44->h.i = o->unk7A;
+        }
+        o->y.w += o->unk7E * 256;
+        o->unk7E += 32;
+        if (o->unk7E > 0)
+            o->unk6 = 2;
+        break;
+    case 2:
+        func_80022A50(o);
+        o->unk40->w += o->unk7C * 256;
+        o->unk44->w += o->unk78 * 256;
+        if (o->unk78 > 0) {
+            if (o->unk44->h.i > o->unk7A)
+                o->unk44->h.i = o->unk7A;
+        } else {
+            if (o->unk44->h.i < o->unk7A)
+                o->unk44->h.i = o->unk7A;
+        }
+        o->y.w += o->unk7E * 256;
+        o->unk7E += 32;
+        if (func_800436CC((u8 *)o, o->unk40->h.i, o->y.h.i + (o->unk72 - o->unk70))) {
+            o->unk6A = 0;
+            o->unk5 = 0;
+            o->unk6 = 0;
+            o->unk69 = 0;
+        }
+        break;
+    }
+}
+
+INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_movement_common", func_80113288);
+
+INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_movement_common", func_80113610);
+
+/* Call func_80113610 unless byte 5 is set. */
+void func_801139AC(Obj *o) {
+    if (o->unk5 == 0) {
+        func_80113610(o);
+    }
+}
+
+extern s16 D_80115134[][8], D_80115136[][8], D_80115138[][8];
+extern s16 D_8011513A[][8], D_8011513C[][8], D_8011513E[][8];
+void func_80113288(Obj *);
+
+/* Load the subtype bounds and animation, then dispatch updates by state. */
+void func_801139DC(Obj *o) {
+    s32 unused[4]; /* Preserve the original 40-byte stack frame. */
+
+    switch (o->unk4) {
+    case 0:
+        o->unk6C = D_80115134[o->unk3][0];
+        o->unk6E = D_80115136[o->unk3][0];
+        o->unk70 = D_80115138[o->unk3][0];
+        o->unk72 = D_8011513A[o->unk3][0];
+        o->unk1E = D_8011513C[o->unk3][0];
+        o->unk3C = D_1F8002C8[D_8011513E[o->unk3][0]];
+        o->unk24 = D_80115140[o->unk3 * 4][o->unk74];
+        func_80022A24(o, o->unk76);
+        o->unkA = 2;
+        o->unk8C = 0;
+        o->unkD = 0;
+        switch (o->unk3) {
+        case 9:
+            o->unkD = 1;
+            o->unk8 = 0x7FC8;
+            o->unkA = 0;
+            break;
+        case 10:
+            o->unkD = 1;
+            o->unk8 = 0x7809;
+            break;
+        }
+        o->unk1C |= 128;
+        o->unk4++;
+        break;
+    case 1:
+        func_80022E44(o);
+        func_80113288(o);
+        break;
+    case 2:
+        func_80022E44(o);
+        if (!o->unk5)
+            func_80113610(o);
+        break;
+    case 3:
+        func_8001872C(o);
+        break;
+    }
+}
+
+void func_801376D4(void);
+void func_80123038(void);
+
+/* Probably: area-dependent dispatch (D_8009BCA0.unk28 == 1). */
+void func_80113BE0(void) {
+    if (D_8009BCA0.unk28 == 1) {
+        func_801376D4();
+    } else {
+        func_80123038();
+    }
+}
+
+/* Spawn a type-0x1F object at (x, y, z) with parent a0. */
+void func_80113C20(a0, id, x, y, z) s32 a0; u8 id; s32 x; s32 y; s16 z; {
+    Obj *p = func_80018354();
+    if (p != NULL) {
+        p->unk0 = 1;
+        p->unk2 = 0x1F;
+        p->unk3 = id;
+        p->unk40->w = x << 16;
+        p->y.w = y << 16;
+        p->unk44->w = z << 16;
+        p->unk90 = (Obj *)a0;
+    }
+}
+
+/* Spawn a type-0x1F object at (x, y, z) and count it in D_8009BCC1. */
+void func_80113CB8(a0, id, x, y, z) s32 a0; u8 id; s32 x; s32 y; s16 z; {
+    Obj *p = func_80018354();
+    if (p != NULL) {
+        p->unk0 = 1;
+        p->unk2 = 0x1F;
+        p->unk3 = id;
+        p->unk40->w = x << 16;
+        p->y.w = y << 16;
+        p->unk44->w = z << 16;
+        D_8009BCA0.unk21++;
+    }
+}
+
+void func_8012F400(void);
+void func_8012C75C(void);
+
+/* Probably: area-dependent dispatch (D_8009BCA0.unk28 == 3). */
+void func_80113D58(void) {
+    if (D_8009BCA0.unk28 == 3) {
+        func_8012F400();
+    } else {
+        func_8012C75C();
+    }
+}

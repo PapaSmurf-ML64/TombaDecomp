@@ -1,19 +1,20 @@
 # Area-overlay common module (x00_common)
 
 All 17 area overlays start with the same engine module (code 0x800E9120-0x80113D98).
-The other 16 areas include the same three C files from `src/overlays/x00/`.
+The other 16 areas include the same four C files from `src/overlays/x00/`.
 The progress table counts these files once as a single module.
 
 | Shared source | First function | Contents |
 |---|---|---|
 | `x00_effects_common.c` | `func_800E9120` | Stage callbacks and effects |
 | `x00_contact_common.c` | `func_800ECF74` | Contact offsets, child updates and subtype dispatch |
-| `x00_common.c` | `func_800ED4EC` | Object lifecycle, player movement and animation |
+| `x00_common.c` | `func_800ED4EC` | Object lifecycle, player actions and animation |
+| `x00_movement_common.c` | `func_8010E750` | Movement, collision and object updates |
 
-The five-entry table at `jtbl_800E753C` and the nine-entry table at
-`jtbl_800E7550` each end a translation unit. The next table starts immediately
-after each one. Compiling all three units together adds alignment padding
-and moves the following code by eight bytes.
+Three jump tables end translation units. They are `jtbl_800E753C` (five entries),
+`jtbl_800E7550` (nine entries) and `jtbl_800E8F14` (67 entries). Each is
+immediately followed by the next table. Compiling across these boundaries
+can add alignment padding and shift the following code.
 
 The 90 animation pointers at `D_800E7764` sit between two groups of shared
 jump tables. Keep their `INCLUDE_RODATA` beside `func_800EEF64` so the
@@ -251,6 +252,7 @@ From the source comments; not yet described in the sections above.
 | `func_80111118` | Move along the slope on contact, fall otherwise and turn toward the slope. |
 | `func_801112A8` | Follow the parent until the camera position or parent angle triggers release. |
 | `func_80111870` | Probably: falling debris: accelerate down (max 0x400) until func_800436CC hits ground, then flag and advance. Proposed name: `common_DebrisFall`. |
+| `func_80111938` | Apply gravity, launch two objects and choose a stage animation. |
 | `func_80111BB4` | Clear state, y velocity and 0x84-0x8C. Proposed name: `common_ClearStateAndVelY`. |
 | `func_80111BCC` | Set state 2, clear y velocity and 0x84-0x8C. |
 | `func_80111BE8` | Probably: init a child object from its parent (0x90): state 2, copy parent x/y into 0xB4/0xB6. |

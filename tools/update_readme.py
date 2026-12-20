@@ -35,7 +35,7 @@ def count(c, asmdir):
 
 
 def collect_overlays():
-    """Count the three shared area units once, grouped under x00."""
+    """Count the shared area units once, grouped under x00."""
     rows = []
     common = []
     for c in sorted(glob.glob(os.path.join(ROOT, 'src', 'overlays', '*', '*.c'))):
