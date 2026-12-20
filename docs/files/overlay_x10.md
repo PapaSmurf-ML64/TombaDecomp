@@ -260,9 +260,11 @@ with `python3 tools/sync_overlay_src.py x10`.
 
 ## Remaining register and branch differences
 
-`func_8011BFF8` differs in 109 of 583 words. Keep a separate center
-coordinate before the facing test. In the first upper projection, scale
-the sine before joining the other paths. Use the masked base angle in
+`func_8011BFF8` differs in 108 of 583 words. Keep a separate center
+coordinate before the facing test. In the first upper projection, compute
+the second angle from the masked base before reusing that variable for
+the scaled sine. Narrow the scaled sine to a signed halfword before
+joining the other paths. Use the masked base angle in
 the lower branch of mode 2. Together these keep the projections separate.
 Save the segment before writing the offsets and isolate the final horizontal
 store in a single-pass loop to retain the original instruction count.

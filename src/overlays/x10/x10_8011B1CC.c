@@ -352,7 +352,7 @@ s16 func_8011BD20(Obj *obj) {
     return turned;
 }
 
-/* NONMATCHING notes: 109/583 words differ after separating the upper projections. The angle shifts, offset registers and release stores still differ. */
+/* NONMATCHING notes: 108/583 words differ after preserving the second angle and narrowing the first sine offset. The angle shifts, offset registers and release stores still differ. */
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011B1CC", func_8011BFF8);
 
 /* Carry the linked object, play the release animation and spawn its replacement. */
