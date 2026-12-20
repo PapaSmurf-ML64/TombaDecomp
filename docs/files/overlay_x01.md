@@ -27,11 +27,14 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 | `func_8011D424` | Set contact bounds from a pair and damp the swing over 48 ticks. |
 | `func_8011A4B4` | Damp the swing around the saved position and switch motion on contact. |
 | `func_8011D0E4` | Initialize the wide object, spawn an event object and step the rotation. |
+| `func_80127D64` | Follow a wall, turn at corners and resume floor or ceiling movement. |
 | `func_801288C0` | Jump toward a ceiling, slow sideways motion and rotate to align with the ceiling. |
 | `func_801290E4` | Travel toward a target and turn onto a wall or ceiling. |
 | `func_801295C8` | Raise the player and release them near the top of a jump. |
 | `func_80129ACC` | Track a ceiling until wall contact, a gap or a timeout. |
+| `func_80129E9C` | Launch the object, slow its slide on landing and wait for recovery. |
 | `func_8012A4BC` | Launch and spin the sprite while applying gravity. |
+| `func_8012A60C` | Dispatch movement and hit reactions, reset offscreen and follow a scripted jump. |
 | `func_80134220` | Allocate and link four or six pieces with a common head. |
 | `func_801303D4` | Wait, climb into position and follow the slope to the stopping point. |
 | `func_80130630` | Initialize the object and dispatch movement by subtype and mode. |
