@@ -462,7 +462,7 @@ typedef struct {
     s16 w, h;
 } MenuSprite;
 
-extern void func_80024008(s32, s32, s32, s32, s32);
+extern void func_80024008(s16, s16, s16, s16, s16);
 void func_80023ED0(s16 x, s16 y, s16 index);
 
 /* Draw a seven-by-six checkerboard of alternating sprites. */
@@ -530,8 +530,83 @@ void func_80023ED0(s16 x, s16 y, s16 index)
     D_8009C8A8 += sizeof(MenuSprite);
 }
 
-/* NONMATCHING: sine lookup extension and vertex coordinate registers differ, 90/147 words. */
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80024008);
+/* Vertices use the full dimensions and UVs use only their low bytes. */
+typedef union {
+    u16 full;
+    u8 lo;
+} MenuSize;
+
+extern u16 D_8007B30C[], D_8007B30E[];
+extern MenuSize D_8007B310[][6];
+extern s16 D_8007B314[], D_8007B316[];
+
+/* Expand a menu texture about its center and prepend it to the ordering table. */
+void func_80024008(s16 x, s16 y, s16 index, s16 page, s16 angle) {
+    typedef struct {
+        MenuTag header;
+        u8 r, g, b, code;
+        s16 x0, y0;
+        u8 u0, v0;
+        u16 clut;
+        s16 x1, y1;
+        u8 u1, v1;
+        u16 page;
+        s16 x2, y2;
+        u8 u2, v2;
+        u16 pad2;
+        s16 x3, y3;
+        u8 u3, v3;
+        u16 pad3;
+    } MenuQuad;
+    MenuQuad *quad;
+    MenuTag *ot;
+    s16 size;
+    s32 sample;
+    s32 i;
+
+    if (!index) {
+        sample = D_8007D988[angle];
+        size = (u32)sample >> 11;
+    } else {
+        sample = D_8007D988[angle];
+        sample = (sample * 4) >> 12;
+        size = sample + 4;
+    }
+
+    quad = (MenuQuad *)D_8009C8A8;
+    quad->header.len = 9;
+    quad->code = 0x2C;
+    quad->r = 128;
+    quad->g = 128;
+    quad->b = 128;
+    quad->code &= ~2;
+
+    i = index;
+    quad->x0 = x - size;
+    quad->y0 = y - size;
+    quad->x1 = size + (x + D_8007B310[i][0].full);
+    quad->y1 = y - size;
+    quad->x2 = x - size;
+    quad->y2 = size + (y + D_8007B310[i][1].full);
+    quad->x3 = size + (x + D_8007B310[i][0].full);
+    quad->y3 = size + (y + D_8007B310[i][1].full);
+
+    quad->u0 = D_8007B30C[i * 6];
+    quad->v0 = D_8007B30E[i * 6];
+    quad->u1 = quad->u0 + D_8007B310[i][0].lo - 1;
+    quad->v1 = quad->v0;
+    quad->u2 = quad->u0;
+    quad->v2 = quad->v0 + D_8007B310[i][1].lo - 1;
+    quad->u3 = quad->u1;
+    quad->v3 = quad->v2;
+    quad->clut = GetClut(D_8007B314[i * 6], D_8007B316[i * 6]);
+    quad->page = page;
+
+    ot = (MenuTag *)D_1F8001E0;
+    quad->header.tag = ot->tag;
+    ot->tag = (u32)quad;
+    D_8009C8A8 += sizeof(MenuQuad);
+}
 
 /* Set the stage/area flag bit given by the current stage/area table. */
 void func_80024254(void)
@@ -1012,7 +1087,7 @@ s16 func_800287F8(u8 *axis, s16 vertical) {
     return result;
 }
 
-/* NONMATCHING notes: 14/108 words differ in the horizontal axis range-test registers with the controller base kept in t0. Both axes inline func_800287F8. */
+/* NONMATCHING notes: 4/108 words differ. Keeping the horizontal dead-zone subtraction in v1 and its test in v0 fixes the first range. The other two subtractions use v0 instead of v1. */
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_800288C4);
 
 typedef struct {
@@ -1688,7 +1763,7 @@ void func_8002A008(u8 *o)
     }
 }
 
-/* NONMATCHING notes: 18/104 words differ in translation setup and the final Y/Z register order. Keeping the Y base in s1 and rederiving the matrix pointer after rotation preserves the frame. */
+/* NONMATCHING notes: 3/104 words differ. Rederive SViewCam from the Y base in a single-pass loop and keep the final two sums together. The input vector address precedes the matrix argument. */
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002A0A0);
 
 /* Clamp the player’s x and y relative to the supplied reference object. */
@@ -2423,6 +2498,43 @@ s32 func_8002B664(u8 *a)
     return 1;
 }
 
-/* NONMATCHING: clamp D_1F8000F2 + D_1F8000E6 to signed bounds at 0x30 and
-   0x32 by adjusting the offset. Local s16 limits produced redundant loads. */
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002B6A8);
+/* Clamp the vertical offset so the adjusted height stays within both limits. */
+void func_8002B6A8(u8 *obj) {
+    u8 pad[24]; /* Preserve the original frame size. */
+    /* Keep the bounds pointer separate while a0 becomes the adjusted Y.
+       The scoped copies preserve each limit in v1 as v0 takes the test. */
+    register u8 *bounds __asm__("a2") = obj;
+    s16 *base = &D_1F8000F2;
+    s16 *offset;
+    register s32 y __asm__("a0");
+    register s32 start __asm__("a1");
+    register s32 test __asm__("v0");
+    register s32 limit __asm__("v1");
+
+    y = *base;
+    /* Access D_1F8000E6 from the same scratchpad base. */
+    offset = base - 6;
+    limit = *offset;
+    start = y;
+    y += limit;
+
+    test = *(s16 *)(bounds + 0x30);
+    do {
+        limit = test;
+    } while (0);
+    test = y < test;
+    if (test) goto clamp;
+
+    test = *(s16 *)(bounds + 0x32);
+    do {
+        limit = test;
+    } while (0);
+    test = test < y;
+    if (!test) return;
+
+clamp:
+    {
+        register s32 delta __asm__("v0") = limit - start;
+        *offset = delta;
+    }
+}
