@@ -4045,7 +4045,111 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010731C);
 /* NONMATCHING: 5/116 words differ. The animation argument moves ahead of the two activity flag stores. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801074B8);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80107688);
+/* Launch in selected stages, apply gravity and return control on landing. */
+void func_80107688(Obj *o) {
+    switch (o->unk6) {
+    case 0:
+        o->unk0 = 4;
+        o->unk80 = 0;
+        o->unk82 = 0;
+        if ((D_8009BCA0.unk28 == 2 || D_8009BCA0.unk28 == 19) && D_8009BCA0.unk2A == 1) {
+            o->unk7C = (o->unk2E & 1) ? -256 : 256;
+            o->unk7E = -2560;
+        } else if (D_8009BCA0.unk28 != 4) {
+            o->unk0 = 1;
+            o->unk7C = 0;
+            o->unk7E = 0;
+            D_8009B698[8] = 0;
+            o->unkA5 = 0;
+            o->unk9C = 0;
+            o->unkAC = 0;
+            o->unkF = -8;
+            o->unkB2 = 0;
+            *(u16 *)(D_8009B698 + 32) = 0;
+            o->unk4 = 1;
+            o->unk5 = 2;
+            o->unk6 = 3;
+            o->unk7 = 0;
+            o->unk20 = 0;
+            D_8009C618 = 0;
+            D_8009BCA2 = 1;
+            break;
+        } else {
+            o->unk7C = 0;
+            o->unk7E = 0;
+        }
+        o->unk69 = 0;
+        o->unk9E = 0;
+        o->unk9C = 1;
+        o->unkB2 = 0;
+        o->unk8C = 0;
+        o->unkB0 = 0;
+        o->unkB6 = 0;
+        D_8009B698[8] = 0;
+        *(u16 *)(D_8009B698 + 32) = 0;
+        o->unkAC = 0;
+        func_800EDEBC(o, 4);
+        func_80020058(2, 4);
+        o->unk6 = 1;
+        /* fall through */
+    case 1:
+        func_800EDFA0(o);
+        func_80022A50(o);
+        o->unk40->w += D_8009BCA0.unkC * 256;
+        o->y.w += D_8009BCA0.unkE * 256;
+        o->unk40->w += o->unk7C * 256;
+        o->y.w += o->unk7E * 256;
+        o->unk7E += 64;
+        if (o->unk7E > 0) {
+            o->unk0 = 3;
+            o->unk9C = 2;
+            o->unk6++;
+        }
+        func_800436CC((u8 *)o, o->unk40->h.i, (s16)(o->y.h.i + 16));
+        if (func_80042F20(o)) {
+            o->unk0 = 3;
+            o->unk9C = 2;
+            o->unk7E = 0;
+            o->unk82 = 0;
+            o->unk6 = 2;
+        }
+        o->unk69 = 0;
+        break;
+    case 2:
+        func_800EDFA0(o);
+        func_80022A50(o);
+        o->unk9E = 0;
+        o->unkB0 = 0;
+        o->unkB6 = 0;
+        o->unk40->w += D_8009BCA0.unkC * 256;
+        o->y.w += D_8009BCA0.unkE * 256;
+        o->unk40->w += o->unk7C * 256;
+        o->y.w += o->unk7E * 256;
+        o->unk7E += 64;
+        if (o->unk7E > 1664)
+            o->unk7E = 1664;
+        if (o->unk69 || func_800431CC(o, 0, 0)) {
+            o->unk0 = 1;
+            D_8009B698[8] = 0;
+            o->unkA5 = 0;
+            o->unk9C = 0;
+            o->unkAC = 0;
+            o->unkB2 = 0;
+            o->unk7C = 0;
+            o->unk7E = 0;
+            *(u16 *)(D_8009B698 + 32) = 0;
+            o->unkF = -8;
+            *(u16 *)(D_8009B698 + 32) = 0;
+            o->unk4 = 1;
+            o->unk5 = 0;
+            o->unk6 = 0;
+            o->unk7 = 0;
+            o->unk20 = 0;
+            D_8009BCA2 = 1;
+        }
+        break;
+    }
+}
 
 s32 func_800458B0(s32, s32, s32);
 

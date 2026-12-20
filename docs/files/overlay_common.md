@@ -217,6 +217,7 @@ From the source comments; not yet described in the sections above.
 | `func_8010664C` | Probably: (re)initialise the player-like object: clear flags, clamp 0xB2 to +-0x144 by facing, sub-state 1. |
 | `func_80106710` | Adjust rotation at high speed and play a stage-specific sound every 32 ticks. |
 | `func_801068E0` | Probably: enter state 0x10/2; when flags 0xA6 bits 1-2 set, also stop all motion. |
+| `func_80107688` | Select launch velocity by stage and area, apply gravity and return control on landing. |
 | `func_80107A58` | Move between depth lanes during a jump and check for contact before the next step. |
 | `func_8010810C` | Step sideways during animation 44, then return to normal movement. |
 | `func_801082B0` | Probably: play sound 0x1C, start animation D_80010F94, set z from 0xF6, sub-state 3. |
