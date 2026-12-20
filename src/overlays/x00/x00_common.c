@@ -4871,7 +4871,55 @@ void func_80112EBC(Obj *o) {
 void func_80113010(void) {
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80113018);
+/* Move in an arc toward a multiple of ninety on the depth axis and stop on landing. */
+void func_80113018(Obj *o) {
+    switch (o->unk6) {
+    case 0:
+        if (o->unk78 > 0)
+            o->unk7A = (o->unk44->h.i + 90) / 90 * 90;
+        else
+            o->unk7A = (o->unk44->h.i - 90) / 90 * 90;
+        o->unk69 = 0;
+        o->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(o);
+        o->unk40->w += o->unk7C * 256;
+        o->unk44->w += o->unk78 * 256;
+        if (o->unk78 > 0) {
+            if (o->unk44->h.i > o->unk7A)
+                o->unk44->h.i = o->unk7A;
+        } else {
+            if (o->unk44->h.i < o->unk7A)
+                o->unk44->h.i = o->unk7A;
+        }
+        o->y.w += o->unk7E * 256;
+        o->unk7E += 32;
+        if (o->unk7E > 0)
+            o->unk6 = 2;
+        break;
+    case 2:
+        func_80022A50(o);
+        o->unk40->w += o->unk7C * 256;
+        o->unk44->w += o->unk78 * 256;
+        if (o->unk78 > 0) {
+            if (o->unk44->h.i > o->unk7A)
+                o->unk44->h.i = o->unk7A;
+        } else {
+            if (o->unk44->h.i < o->unk7A)
+                o->unk44->h.i = o->unk7A;
+        }
+        o->y.w += o->unk7E * 256;
+        o->unk7E += 32;
+        if (func_800436CC((u8 *)o, o->unk40->h.i, o->y.h.i + (o->unk72 - o->unk70))) {
+            o->unk6A = 0;
+            o->unk5 = 0;
+            o->unk6 = 0;
+            o->unk69 = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80113288);
 

@@ -652,11 +652,96 @@ void func_800EAFC4(Obj *o) {
     o->unk4++;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_effects_common", func_800EB0A0);
+/* Follow the player at a facing-dependent offset until the parent changes state. */
+void func_800EB0A0(Obj *o) {
+    s16 dx, dy;
+    Obj *parent;
+    s32 x;
+    Fix32 *target;
+    /* Keep the signed offset calculation full-width until the position store. */
+    register s32 pos asm("v0");
+    /* Facing is read separately for the flag copy and the position. */
+    volatile u16 *flags;
+
+    switch (o->unk6) {
+    case 0:
+        o->unk24 = D_80113F70[o->unk3].anims[0];
+        func_800229FC(o);
+        o->unk1 = D_800A5399;
+        o->unkF = D_800A53A7 - 1;
+        o->unk6++;
+        /* fall through */
+    case 1:
+        parent = o->unk90;
+        /* Only the eight player directions define offsets. */
+        switch (D_800A53C6) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+            dx = -22;
+            dy = -4;
+            break;
+        case 4:
+        case 5:
+            dx = -24;
+            dy = 0;
+            break;
+        case 6:
+        case 7:
+            dx = -22;
+            dy = 6;
+            break;
+        }
+        func_80022A50(o);
+        flags = &D_800A53C6;
+        target = o->unk40;
+        o->unk2E = *flags & 1;
+        x = D_800A53D8[1];
+        pos = (*flags & 1) ? x - dx : x + dx;
+        /* Finish X before reading the player Y coordinate. */
+        do {
+            target->h.i = pos;
+        } while (0);
+        o->y.h.i = D_800A53AE + dy;
+        o->unk44->h.i = D_800A53DC[1];
+        switch (o->unk3) {
+        case 0:
+            switch (parent->unk6) {
+            case 7:
+                break;
+            case 8:
+                o->unk2C = 1;
+                break;
+            default:
+                o->unk4 = 2;
+                break;
+            }
+            break;
+        case 1:
+        case 2:
+            switch (parent->unk6) {
+            case 6:
+                break;
+            case 7:
+                o->unk2C = 1;
+                break;
+            default:
+                o->unk4 = 2;
+                break;
+            }
+            break;
+        }
+        if (parent->unk5 >= 2)
+            o->unk4 = 2;
+        if (parent->unk4 != 1)
+            o->unk4 = 2;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_effects_common", func_800EB2C8);
 
-void func_800EB0A0(Obj *);
 void func_800EB2C8(Obj *);
 
 /* Update the subtype and follow the player's draw order for subtype nine. */

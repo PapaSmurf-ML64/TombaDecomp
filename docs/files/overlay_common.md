@@ -107,6 +107,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EAA0C` | Use a stage-specific animation for a falling, spinning effect that blinks near expiry. |
 | `func_800EAD50` | Initialize and update a sprite, then blink it on a countdown before release. |
 | `func_800EAEA8` | Copy the parent position to the child and signal the child when the link ends. |
+| `func_800EB0A0` | Follow the player at a direction-dependent offset and track the parent state. |
 | `func_800EB6D8` | Update the subtype and follow the player’s draw order for subtype nine. |
 | `func_800EB780` | Initialize from the spawn table, skipping initialization for subtype nine, then dispatch updates. |
 | `func_800EBA70` | Spawn children at the parent position for group IDs 0 and 5 through 9. Other IDs leave the count undefined. |
@@ -253,6 +254,7 @@ From the source comments; not yet described in the sections above.
 | `func_80112B0C` | Probably: stop, then sink 4 px/frame snapping to ground for 0x20 frames, then reset state. |
 | `func_80112BD8` | Move for a fixed time and limit horizontal travel in stage two. |
 | `func_80112EBC` | Apply gravity during a jump and reset on contact or landing. |
+| `func_80113018` | Move toward a multiple of ninety in depth while jumping and stop on landing. |
 | `func_801139DC` | Initialize subtype bounds and animation, then dispatch by object state. |
 | `func_80113BE0` | Probably: area-dependent dispatch (D_8009BCA0.unk28 == 1). |
 | `func_80113D58` | Probably: area-dependent dispatch (D_8009BCA0.unk28 == 3). |
