@@ -193,6 +193,7 @@ From the source comments; not yet described in the sections above.
 | `func_800FB464` | Probably: when the counter 0x98 changes, mirror it to the HUD/game state; at <= 0 trigger game over. Proposed name: `common_SyncHealthOrGameOver`. |
 | `func_800FB4EC` | Set the height limit and clamp Y or return 2 when the object passes the margin. |
 | `func_800FB5A0` | Select a fast-fall response from vertical speed, area and height limits. |
+| `func_800FCEDC` | Update health and play the knockback, fall and landing sequence. |
 | `func_800FDABC` | Start a transition and clear two flags after 180 frames. |
 | `func_800FDBEC` | Probably: (re)activate the object in a 10-frame heading state, state 1/2/3/0. |
 | `func_800FDC58` | Probably: apply wind drift, update 0x1 from frame parity unless HUD busy, then apply velocity. |
