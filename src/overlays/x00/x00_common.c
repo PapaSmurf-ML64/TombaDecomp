@@ -5115,7 +5115,103 @@ void func_80105820(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80105A14);
+extern void func_8011C730(Obj *);
+extern void func_80120708(Obj *);
+
+/* Position the held object and dispatch its action by type. */
+void func_80105A14(Obj *o) {
+    switch (o->unk6) {
+    case 0:
+        switch (D_8009C650->unk2) {
+        case 19:
+            ((Obj *)D_8009B698)->unk20 = 0;
+            D_8009C650->unk84 = 0;
+            func_8010E678(o);
+            break;
+        case 0: case 2: case 8: case 10: case 11:
+        case 30: case 33: case 40: case 56:
+        case 58: case 59: case 60: case 61: case 62:
+        case 63: case 64: case 65: case 66:
+        case 18:
+            D_8009C650->unk2E = o->unk2E & 1;
+            /* fall through */
+        case 4: case 26:
+            ((Obj *)D_8009B698)->unk20 = 0;
+            D_8009C650->unk40->h.i = o->unk40->h.i + ((o->unk2E & 1) ? 8 : -8);
+            goto lift;
+        case 3: case 28: case 31: case 43:
+            ((Obj *)D_8009B698)->unk20 = 0;
+            D_8009C650->unk2E = o->unk2E & 1;
+            D_8009C650->unk40->h.i = o->unk40->h.i + ((o->unk2E & 1) ? 8 : -8);
+            goto lift;
+        case 41:
+            if (D_8009C650->unk6A != 1)
+                goto offset;
+            /* fall through */
+        case 14:
+            ((Obj *)D_8009B698)->unk20 = 13;
+            o->unk7E = -1536;
+            break;
+        offset:
+            ((Obj *)D_8009B698)->unk20 = 0;
+            D_8009C650->unk40->h.i = o->unk40->h.i + ((o->unk2E & 1) ? 8 : -8);
+        lift:
+            D_8009C650->y.h.i = o->y.h.i + 8;
+            D_8009C650->unk8C = o->unk88 - 192;
+            func_8010E678(o);
+            break;
+        }
+        func_800EE7F0(o);
+        o->unk88 = 448;
+        o->unk8C = 0;
+        o->unkB0 = o->unkB2 = 0;
+        D_8009B698[9] = D_8009C650->unk2;
+        o->unk69 = 0;
+        o->unk82 = 0;
+        func_800EDEBC(o, 13);
+        if ((D_8009BCEC & 0x40) && (D_8009C9D8[0] & D_1F8003C4))
+            o->unkA7 = 1;
+        else
+            o->unkA7 = 0;
+        o->unk6 = 1;
+        o->unk7 = 0;
+        /* fall through */
+    case 1:
+        if (D_8009B698[9] != 14)
+            func_800F198C(o);
+        /* fall through */
+    case 2:
+        switch (D_8009B698[9]) {
+        case 0: case 2: case 8: case 10: case 11:
+        case 30: case 33: case 40: case 56:
+        case 58: case 59: case 60: case 61: case 62:
+        case 63: case 64: case 65: case 66:
+            func_801042D8(o);
+            break;
+        case 3: case 18: case 28: case 31: case 43:
+            func_80104F1C(o);
+            break;
+        case 41:
+            if (D_8009C650->unk6A == 1)
+                goto scripted;
+            /* fall through */
+        case 4:
+            func_801049E4(o);
+            break;
+        case 14:
+        scripted:
+            func_80105820(o);
+            break;
+        case 26:
+            func_8011C730(o);
+            break;
+        case 19:
+            func_80120708(o);
+            break;
+        }
+        break;
+    }
+}
 
 void func_8011BA78(Obj *);
 void func_8011C914(Obj *);

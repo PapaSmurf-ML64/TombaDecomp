@@ -225,6 +225,7 @@ From the source comments; not yet described in the sections above.
 | `func_801049E4` | Carry a linked actor during a jump and create a new object with its attributes on release. |
 | `func_80104D84` | Probably: reset; if the current object is type 0x1C pick state 0x2A/0x2B by D_8009C619 and set 0xAB bit 7. |
 | `func_80105820` | Move the linked actor and change state when falling or touching ground. |
+| `func_80105A14` | Position the held object and dispatch its action by type. |
 | `func_80105D68` | Reset movement and dispatch by the linked object type. |
 | `func_80105EA0` | Choose a forty- or sixty-tick movement sequence and restore the angle when it ends. |
 | `func_80106100` | Run a timed animation and apply a facing-dependent launch speed for the moving variant. |
