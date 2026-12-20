@@ -1732,7 +1732,140 @@ void func_800F5A44(Obj *o) {
     o->unk6 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F5B1C);
+extern s16 D_80114710[], D_80114718[], D_80114724[];
+void func_8010E5A4(Obj *);
+
+/* Select launch speeds, switch animation on descent, and check for a grab. */
+void func_800F5B1C(Obj *o) {
+    /* Keep the movement argument in a0 across both drift updates. */
+    register Obj *actor asm("a0");
+    s32 row;
+    s16 i;
+    s16 launchX;
+    u8 *h;
+
+    switch (o->unk6) {
+    case 0:
+        o->unk9E = 0;
+        o->unk69 = 0;
+        o->unk9C = 1;
+        o->unkAC = 0;
+        o->unk8C = 0;
+        o->unkB0 = 0;
+        D_8009B698[5] = o->unkB2 >= 9 ? 2 : 1;
+        i = row = D_8009B698[11] * 7;
+        if (o->unkB2 < 4) {
+            if (o->unk2E & 1)
+                o->unk7C = -D_80114718[row] / 3;
+            else
+                o->unk7C = D_80114718[row] / 3;
+            o->unk7E = D_80114724[i] >> 1;
+        } else {
+            launchX = D_80114710[row + o->unkB2];
+            if (o->unk2E & 1)
+                launchX = -launchX;
+            o->unk7C = launchX;
+            o->unk7E = D_80114710[row + 10];
+        }
+        h = D_8009B698;
+        *(u16 *)(h + 32) = 14;
+        o->unkB2 = 0;
+        o->unkB6 = 0;
+        *(u16 *)(h + 0x2C) = 8;
+        if (*(u16 *)(h + 0x2E) != 8) {
+            *(u16 *)(h + 0x2C) = 8;
+            func_800EEF64(o);
+            func_80022A24(o, 0);
+            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+        }
+        func_80020058(2, 4);
+        o->unk6++;
+        /* fall through */
+    case 1:
+        actor = o;
+        o->unk40->w += D_8009BCA0.unkC * 256;
+        o->y.w += D_8009BCA0.unkE * 256;
+        func_8010E5A4(actor);
+        func_800228D8(o);
+        func_80022A50(o);
+        if (func_80042F20(o)) {
+            s32 vx;
+            s32 vy;
+            u8 *h = D_8009B698;
+            *(u16 *)(h + 0x2C) = 4;
+            if (*(u16 *)(h + 0x2E) != 4) {
+                *(u16 *)(h + 0x2C) = 4;
+                func_800EEF64(o);
+                func_80022A24(o, 1);
+                *(s16 *)(D_8009B698 + 0x2E) = *(s16 *)(D_8009B698 + 0x2C);
+            }
+            o->unkAC = 1;
+            o->unk9C = 2;
+            o->unk20 = 10;
+            D_8009B698[8] = 1;
+            o->unk7E = 0;
+            o->unk82 = 0;
+            o->unk84 = 0;
+            vx = 0x10;
+            if (o->unk2E & 1) {
+                vx = 0xF0;
+            }
+            o->unk88 = vx;
+            vy = 0xE8;
+            if (o->unk2E & 1) {
+                vy = 0x18;
+            }
+            o->unk8C = vy;
+            o->unk5 = 2;
+            o->unk6 = 3;
+        }
+        if (o->unk7E > 0) {
+            s32 vx;
+            s32 vy;
+            u8 *h = D_8009B698;
+            *(u16 *)(h + 0x2C) = 4;
+            if (*(u16 *)(h + 0x2E) != 4) {
+                *(u16 *)(h + 0x2C) = 4;
+                func_800EEF64(o);
+                func_80022A24(o, 1);
+                *(s16 *)(D_8009B698 + 0x2E) = *(s16 *)(D_8009B698 + 0x2C);
+            }
+            o->unkAC = 1;
+            o->unk9C = 2;
+            o->unk20 = 10;
+            D_8009B698[8] = 1;
+            o->unk7E = 0;
+            o->unk82 = 0;
+            o->unk84 = 0;
+            vx = 0x10;
+            if (o->unk2E & 1) {
+                vx = 0xF0;
+            }
+            o->unk88 = vx;
+            vy = 0xE8;
+            if (o->unk2E & 1) {
+                vy = 0x18;
+            }
+            o->unk8C = vy;
+            o->unk5 = 2;
+            o->unk6 = 3;
+        }
+        break;
+    }
+    D_8009E454 = (Obj *)func_80059B58(o, 0);
+    if (o->unk9E) {
+        D_8009B698[8] = 0;
+        *(u16 *)(D_8009B698 + 32) = 0;
+        o->unkAC = 0;
+        o->unk9C = 0;
+        o->unk7C = 0;
+        o->unk7E = 0;
+        o->unkB2 = 0;
+        func_800EEFEC(o, (s32)D_8009E454 == 1);
+    }
+    if (o->unkAC != 2 && o->unk5 == 9 && !o->unk9E)
+        func_8010D678(o, 1);
+}
 
 /* Release the held object and select the next state from the direction buttons. */
 void func_800F5F94(Obj *o) {

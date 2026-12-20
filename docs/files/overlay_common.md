@@ -167,6 +167,7 @@ From the source comments; not yet described in the sections above.
 | `func_800F3730` | Probably: offset the held object according to the release direction. |
 | `func_800F4230` | Position the actor around its origin and set rotation from the signed phase. |
 | `func_800F4374` | Probably: start a fade, play sound 3 with arg, copy a byte of D_8009E454 into the HUD block. |
+| `func_800F5B1C` | Select launch speeds, switch animation on descent, and check for a grab. |
 | `func_800F5F94` | Release the held object and choose the next state from directional input. |
 | `func_800F60E0` | Probably: enter a 10-frame heading state, stop all motion, and step x 14 px in the facing direction. |
 | `func_800F6298` | Probably: place the actor on a circle around its origin (0x30/0x34 + 0xB8/0xBA) at angle `a` (mirrored when facing left), radius from the HUD block byte 1. Proposed name: `common_PlaceOnCircle`. |
