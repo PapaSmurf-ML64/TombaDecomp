@@ -123,7 +123,7 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_80120278` | Select a contact response by mode and hit direction. | 3/147 words differ in the hit result and mode 2 comparisons |
 | `func_80123A14` | Initialize, animate and release the item, dispatching its spin when collected. | matched |
 | `func_8011C730` | Move the linked object with the carrier and release it after the animation. | matched |
-| `func_8011FFAC` | Set the contact side, link an object or start its reaction. | 1/179 words differ in the mode 2 comparison |
+| `func_8011FFAC` | Set the contact side, link an object or start its reaction. | matched |
 | `func_80120D9C` | Place the object at its saved offset and change animation after rising 48 pixels. | matched |
 | `func_8011E194` | Spin while falling, play the impact animation and mark the slot as used. | matched |
 | `func_8011B328` | Spawn a row of six event parts and release them when the trigger clears. | matched |
@@ -144,6 +144,16 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_801211A0` | Wait for the camera or a subtype timer and check for a fall while active. | matched |
 
 All other functions remain in assembly.
+
+## Contact and carrier matching notes
+
+- `func_8011FFAC` keeps the full result of `func_80051604` in a1 before
+  assigning it to a signed halfword. In mode 2 comparing against 3 and
+  immediately setting the new state to 3 preserves the comparison.
+- `func_8011CB24` passes an unused argument from the incoming s2 in step 1.
+  In step 2 GCC shifts the masked angle logically even with a signed
+  register local. Binding the second carrier probe X read to v1 matches
+  the three inlined probes.
 
 ## Dialogue interaction
 

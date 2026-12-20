@@ -711,7 +711,9 @@ void func_8011C9C4(Obj *obj, s32 unused, s32 angle) {
     *(s16 *)(state + 14) = phase;
 }
 
-/* NONMATCHING notes: The frame calculation shifts the masked angle logically instead of arithmetically, 1/417 words differ. */
+/* NONMATCHING notes: 1/417 words differ. Even a signed register local for the
+   masked angle gives a logical shift. Case 1 passes the incoming s2 low
+   halfword as the unused second argument of func_8011C9C4. */
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011CB24);
 
 void func_800EE50C(Obj *obj);
@@ -1350,8 +1352,92 @@ void func_8011FEE4(Obj *obj, Obj *other) {
     }
 }
 
-/* NONMATCHING notes: Mode 2 comparison reloads the constant, 1/179 words differ. */
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011FFAC);
+static inline void set_contact_side(Obj *obj, Obj *other) {
+    if (obj->unk40->h.i > other->unk40->h.i) {
+        obj->unkBE = 8;
+        obj->unkB0 = 1;
+    } else {
+        obj->unkBE = 9;
+        obj->unkB0 = -1;
+    }
+}
+
+static inline void react_to_contact(Obj *obj, Obj *other) {
+    obj->unk0 = 2;
+    obj->unk2E = other->unk40->h.i > obj->unk40->h.i;
+    obj->unk4 = 2;
+    obj->unk5 = 0;
+    obj->unk6 = 0;
+    func_800505B0((u8 *)obj, 1);
+}
+
+/* Set the contact side, attach the other object or start a reaction. */
+void func_8011FFAC(Obj *obj, Obj *other) {
+    s16 hit;
+
+    if (other->unk6A) {
+        hit = func_80051284(obj, other);
+        if (!hit) {
+            return;
+        }
+        other->unk69 = 0;
+        if (D_1F8001A4) {
+            return;
+        }
+        if ((obj->unk0 & 2) || (other->unk0 & 2) || other->unk0 == 7) {
+            if (hit == 1) {
+                set_contact_side(obj, other);
+            }
+        } else if (hit == 1) {
+            if (obj->unkAC == 1) {
+                obj->unkAC = 0;
+            }
+            react_to_contact(obj, other);
+        }
+    } else {
+        /* Keep the full probe result in a1 before sign-extending the low halfword. */
+        register s32 result asm("a1") = func_80051604(obj, other);
+
+        hit = result;
+        if (hit == -1) {
+            return;
+        }
+        switch (obj->unkAC) {
+        case 1:
+            if (hit < 3) {
+                other->unk0 = 4;
+                other->unk4 = 2;
+                other->unk5 = 1;
+                other->unk6 = 0;
+                other->unk2E = obj->unk2E & 1;
+                *(Obj **)obj->padE4 = other;
+                obj->unkAC = 2;
+                func_800224FC(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+                break;
+            }
+            /* fall through */
+        case 0:
+        case 3:
+            if (other->unk0 & 2) {
+                if (hit == 1) {
+                    set_contact_side(obj, other);
+                }
+            } else if (!D_1F8001A4 && !(obj->unk0 & 2)) {
+                react_to_contact(obj, other);
+            }
+            break;
+        case 2:
+            if (other->unk0 != 3) {
+                other->unk0 = 3;
+                other->unk7A = obj->unk40->h.i > other->unk40->h.i;
+                other->unk4 = 2;
+                other->unk5 = 0;
+                other->unk6 = 0;
+            }
+            break;
+        }
+    }
+}
 
 /* NONMATCHING notes: Hit result extension and mode 2 comparisons use different registers, 3/147 words differ. */
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_80120278);
