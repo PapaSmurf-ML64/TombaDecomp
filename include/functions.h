@@ -11,7 +11,7 @@ s32 sprintf(char *, const char *, ...);
 
 /* Shared retail library calls. */
 s16 _SsVmGetSeqVol(s16 id, u16 *left, u16 *right);
-void _SsVmSetSeqVol(s16 id, u16 left, u16 right, s32 apply);
+s16 _SsVmSetSeqVol(s16 id, u16 left, u16 right, s16 apply);
 void _SsVmSeqKeyOff(s16 id);
 s32 _SsReadDeltaValue(s16 seq, s16 sep);
 void Snd_SetPlayMode(s16 id, s16 track, u8 mode, s16 repeat);
