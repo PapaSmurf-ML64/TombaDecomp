@@ -3614,7 +3614,88 @@ void func_801062E8(void) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010633C);
+void func_8010F1C0(Obj *);
+
+/* Select the starting animation and respond to facing, input and ground contact. */
+void func_8010633C(Obj *o) {
+    switch (o->unk6) {
+    case 0:
+        o->padD4[1] = 0;
+        o->padD4[2] = 0;
+        o->padD4[3] = 0;
+        o->padBF[0] = 0;
+        o->unk7C = 0;
+        o->unk7E = 0;
+        *(u16 *)(D_8009B698 + 44) = 26;
+        if ((D_8009BCEC & 64) && (D_8009C9D8[0] & D_1F8003C4))
+            *(u16 *)(D_8009B698 + 44) = 42;
+        if (*(u16 *)(D_8009B698 + 46) != *(u16 *)(D_8009B698 + 44)) {
+            func_800EEF64(o);
+            func_800229FC(o);
+            *(u16 *)(D_8009B698 + 46) = *(u16 *)(D_8009B698 + 44);
+        }
+        o->unk6++;
+        /* fall through */
+    case 1:
+        func_800EE844(o);
+        func_800EDD9C(o);
+        func_8010F1C0(o);
+        if (o->unk69 & 2) {
+            func_80022A50(o);
+            func_8010F1C0(o);
+            o->unk69 = 1;
+        }
+        func_800EDD2C(o);
+        func_800EDBEC(o);
+        func_800EF40C(o);
+        if (func_80022A50(o)) {
+            o->unk9C = 0;
+            o->unk7C = 0;
+            o->unk7E = 0;
+            o->unk5 = 0;
+            o->unk6 = 0;
+            break;
+        }
+        if ((o->unk2E & 1) && o->unkB2 < 0) {
+            o->unk5 = 1;
+            o->unk6 = 0;
+        }
+        if (!(o->unk2E & 1) && o->unkB2 > 0) {
+            o->unk5 = 1;
+            o->unk6 = 0;
+        }
+        if ((o->unk2E & 2) && o->unk2E < 4) {
+            *(u16 *)(D_8009B698 + 46) = 0xFFFF;
+            o->unk5 = 0;
+            o->unk6 = 0;
+        }
+        if (D_1F8001FC & D_1F8003C6) {
+            D_8009C618 = 0;
+            o->unk9C = 1;
+            if ((D_8009BCEC & 64) && (D_8009C9D8[0] & D_1F8003C4))
+                o->unkA7 = 1;
+            o->unk5 = 2;
+            o->unk6 = 0;
+        }
+        func_8010D678(o, 0);
+        break;
+    case 2:
+        func_80022A50(o);
+        func_800EDD9C(o);
+        func_80022924(o);
+        o->unk7E += 48;
+        if (o->unk7E > 0)
+            o->unk9C = 2;
+        if (!o->unk69 && func_800431CC(o, 0, 0)) {
+            o->unk9C = 0;
+            o->unk7C = 0;
+            o->unk7E = 0;
+            o->unk5 = 0;
+            o->unk6 = 0;
+        }
+        break;
+    }
+}
 
 
 /* Probably: (re)initialise the player-like object: clear flags, clamp 0xB2 to +-0x144 by facing, sub-state 1. */

@@ -210,6 +210,7 @@ From the source comments; not yet described in the sections above.
 | `func_80105EA0` | Choose a forty- or sixty-tick movement sequence and restore the angle when it ends. |
 | `func_80106100` | Run a timed animation and apply a facing-dependent launch speed for the moving variant. |
 | `func_801062E8` | Probably: stage-dependent hook (stage 3 / stage 4). |
+| `func_8010633C` | Select the initial animation and handle facing changes, action buttons and ground contact. |
 | `func_8010664C` | Probably: (re)initialise the player-like object: clear flags, clamp 0xB2 to +-0x144 by facing, sub-state 1. |
 | `func_80106710` | Adjust rotation at high speed and play a stage-specific sound every 32 ticks. |
 | `func_801068E0` | Probably: enter state 0x10/2; when flags 0xA6 bits 1-2 set, also stop all motion. |
