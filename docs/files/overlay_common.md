@@ -264,6 +264,7 @@ From the source comments; not yet described in the sections above.
 | `func_8010DCCC` | Reduce speed in four bands for each movement type and stop within eight units of zero. |
 | `func_8010E5A4` | Apply gravity according to jump hold time and clamp vertical speed in both directions. |
 | `func_8010E678` | Set vertical speed from the selected jump parameters and hold time. |
+| `func_8010F1C0` | Use movement group thresholds to accelerate toward the facing direction or slow to a stop. |
 | `func_8010FFFC` | Slow horizontal motion using four rate bands and clamp to the group speed limit. |
 | `func_8011023C` | Probably: accelerate the 0xB2 speed towards the facing direction (0xBE bit0), with stronger steps when reversing and clamped to +-0x500. Proposed name: `common_AccelerateTowardFacing`. |
 | `func_8011032C` | Apply speed-dependent deceleration from the selected movement group and stop near zero. |

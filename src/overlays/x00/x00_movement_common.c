@@ -8,13 +8,139 @@ extern void **D_80114C98[];
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_movement_common", func_8010E750);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_movement_common", func_8010F1C0);
+extern s16 D_80114860[][58], D_80114862[][58], D_80114864[][58], D_80114866[][58];
+extern u16 D_80114884[][58], D_80114886[][58], D_80114888[][58], D_8011488A[][58];
+extern u16 D_8011488C[][58], D_8011488E[][58], D_80114890[][58], D_80114892[][58];
+extern u16 D_80114894[][58], D_80114896[][58];
+
+/* Accelerate toward the facing direction or slow to a stop using the movement group. */
+void func_8010F1C0(Obj *o) {
+    s32 unused[8]; /* Preserve the original 32-byte stack frame. */
+    /* Preserve the actor across the narrow base calculation and recompute the wide index for the flag branch. */
+    register Obj *actor asm("a2") = o;
+    register s32 group asm("a1") = actor->unkC1;
+    register s16 base asm("a0") = group << 2;
+    register s32 index asm("v1") = D_8009C61B + base;
+    register s32 bound asm("a1");
+    register s32 raw asm("a1");
+    register s32 signedSpeed asm("v1");
+    register s32 saved asm("a3");
+    register s32 offset asm("a0");
+    register s32 high asm("t1");
+    register s32 middle asm("a3");
+    register s32 low asm("t0");
+    register s32 value asm("v0");
+    register s32 speed asm("a0");
+
+    if (D_8009BCF8 & 3) {
+        register s32 last asm("v0") = group << 2;
+        index = last | 3;
+    }
+    if (D_8009C26E)
+        index = 8;
+    if (D_8009C36E)
+        index = 8;
+    saved = index;
+    switch (actor->unk2E & 3) {
+    case 0:
+        value = index * (sizeof(D_80114860[0]) / sizeof(s32));
+        index = value << 2;
+        speed = actor->unkB2;
+        bound = *(s16 *)((u8 *)D_80114862 + index);
+        saved = speed;
+        if (speed < -bound)
+            value = saved + *(u16 *)((u8 *)D_80114884 + index);
+        else if (speed < -*(s16 *)((u8 *)D_80114860 + index))
+            value = saved + *(u16 *)((u8 *)D_80114886 + index);
+        else if (speed < 0)
+            value = saved + *(u16 *)((u8 *)D_80114888 + index);
+        else if (speed == 0) {
+            actor->unkB2 = value = *(u16 *)((u8 *)D_8011488A + index);
+            return;
+        } else if ((value = speed < bound))
+            value = saved + *(u16 *)((u8 *)D_8011488C + index);
+        else {
+            bound = value = *(s16 *)((u8 *)D_80114864 + index);
+            if ((value = speed < value))
+                value = saved + *(u16 *)((u8 *)D_8011488E + index);
+            else {
+                actor->unkB2 = bound;
+                return;
+            }
+        }
+        break;
+    case 1:
+        value = index * (sizeof(D_80114860[0]) / sizeof(s32));
+        index = value << 2;
+        speed = actor->unkB2;
+        bound = *(s16 *)((u8 *)D_80114862 + index);
+        saved = speed;
+        if (speed > bound)
+            value = saved - *(u16 *)((u8 *)D_80114884 + index);
+        else if (speed > *(s16 *)((u8 *)D_80114860 + index))
+            value = saved - *(u16 *)((u8 *)D_80114886 + index);
+        else if (speed > 0)
+            value = saved - *(u16 *)((u8 *)D_80114888 + index);
+        else if (speed == 0)
+            value = -*(u16 *)((u8 *)D_8011488A + index);
+        else if ((value = speed > -bound))
+            value = saved - *(u16 *)((u8 *)D_8011488C + index);
+        else {
+            bound = value = *(s16 *)((u8 *)D_80114864 + index);
+            /* Negate the temporary while retaining the positive bound. */
+            do {
+                value = -value;
+            } while (0);
+            if ((value = speed > value))
+                value = saved - *(u16 *)((u8 *)D_8011488E + index);
+            else
+                value = -bound;
+        }
+        break;
+    case 2:
+    case 3:
+        raw = (u16)actor->unkB2;
+        if ((u16)(raw + 80) <= 160) {
+            actor->unkB2 = 0;
+            return;
+        }
+        index = saved;
+        /* Form the row offset in words before reusing the temporary for each speed adjustment. */
+        value = index * (sizeof(D_80114860[0]) / sizeof(s32));
+        offset = value << 2;
+        value = (u32)raw << 16;
+        high = *(s16 *)((u8 *)D_80114864 + offset);
+        signedSpeed = value >> 16;
+        if (signedSpeed > high) {
+            value = raw - *(u16 *)((u8 *)D_80114890 + offset);
+        } else if (signedSpeed > (middle = *(s16 *)((u8 *)D_80114862 + offset))) {
+            value = raw - *(u16 *)((u8 *)D_80114892 + offset);
+        } else if (signedSpeed > (low = *(s16 *)((u8 *)D_80114860 + offset))) {
+            value = raw - *(u16 *)((u8 *)D_80114894 + offset);
+        } else if (signedSpeed > 0) {
+            value = raw - *(u16 *)((u8 *)D_80114896 + offset);
+        } else if (signedSpeed < (value = -high)) {
+            value = raw + *(u16 *)((u8 *)D_80114890 + offset);
+        } else if (signedSpeed < (value = -middle)) {
+            value = raw + *(u16 *)((u8 *)D_80114892 + offset);
+        } else if (signedSpeed < (value = -low)) {
+            value = raw + *(u16 *)((u8 *)D_80114894 + offset);
+        } else if (signedSpeed < 0) {
+            value = raw + *(u16 *)((u8 *)D_80114896 + offset);
+        } else {
+            return;
+        }
+        break;
+    default:
+        return;
+    }
+    actor->unkB2 = value;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_movement_common", func_8010F604);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_movement_common", func_8010FAB0);
 
-extern s16 D_80114860[][58], D_80114862[][58], D_80114864[][58], D_80114866[][58];
 extern u16 D_801148B6[][58], D_801148B8[][58], D_801148BA[][58], D_801148BC[][58];
 
 /* Slow the actor at one of four rates, then clamp speed to the movement group limit. */
