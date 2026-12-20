@@ -3704,6 +3704,7 @@ void func_800FCEDC(Obj *o) {
     }
 }
 
+/* NONMATCHING: 129/394 words differ due to velocity scheduling and separate stage and area loads. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FD49C);
 
 /* Start a transition and wait 180 frames before clearing the player flags. */
@@ -6104,7 +6105,158 @@ void func_801068E0(Obj *o) {
     o->unk6 = 2;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80106928);
+void func_8010F604(Obj *);
+
+/* Limit horizontal speed, turn through the fall and check for a jump on landing. */
+void func_80106928(Obj *o) {
+    switch (o->unk6) {
+    case 0:
+        o->unkC7 = 1;
+        o->unk9D = 0;
+        o->unkC6 = 0;
+        o->unkE3 = 0;
+        D_8009B698[0] = 0;
+        o->unk28 = D_8007722C;
+        o->unkAC = 0;
+        o->unk6B = 0;
+        o->unkA4 = 0;
+        o->unk84 = 0;
+        o->unk88 = 0;
+        o->unk8C = 0;
+        D_8009B698[8] = o->unkBE & 1;
+        if (D_8009B698[8] == 0) {
+            if (o->unkB2 < -0x144) {
+                o->unkB2 = -0x144;
+            }
+        } else {
+            if (o->unkB2 > 0x144) {
+                o->unkB2 = 0x144;
+            }
+        }
+        o->unk6 = 1;
+        o->unk2E = o->unkBE & 1;
+        /* fall through */
+    case 1:
+        func_80106710(o);
+        func_8010F604(o);
+        func_800EDD2C(o);
+        if (!o->unkBE) {
+            if (D_8009B698[8] == o->unk2E)
+                goto fall;
+            D_8009B698[8] = 0;
+            o->unk9C = 0;
+            o->unk88 = 0;
+            o->unk8C = D_80114638[o->unkB0];
+            o->unkA4 = 0;
+            o->unk5 = 1;
+            o->unk6 = 0;
+        } else if (o->unkA6 >= 2) {
+        fall:
+            o->unk9C = 1;
+            o->unk88 = -256;
+            o->unkA4 = 0;
+            if (o->unkA6 & 6) {
+                o->unkB2 = 0;
+                o->unk80 = 0;
+                o->unk82 = 0;
+                o->unk7C = 0;
+                o->unk7E = 0;
+            }
+            o->unk5 = 16;
+            o->unk6 = 2;
+        }
+        func_800EF40C(o);
+        if (D_1F8001FC & D_1F8003C6) {
+            /* Clear the flag before loading horizontal speed. */
+            do {
+                D_8009C618 = 0;
+            } while (0);
+            if (o->unkB2 > 512)
+                o->unkB2 = 512;
+            if (o->unkB2 < -512)
+                o->unkB2 = -512;
+            o->unkA4 = 0;
+            o->unk9C = 1;
+            if ((D_8009BCEC & 64) && (D_8009C9D8[0] & D_1F8003C4))
+                o->unkA7 = 1;
+            o->unk5 = 2;
+            o->unk6 = 0;
+        }
+        if (*(u16 *)(D_8009B698 + 44) < 4)
+            o->unk8C = (-o->unkB0 * 4) & 255;
+        if (o->unkA4) {
+            if (!(*(u16 *)&D_1F8001F8 & 3))
+                func_80028A74(0, 0, 255, 2);
+            if (!(*(u16 *)&D_1F8001F8 & 15))
+                func_800EA16C(o->unk40->h.i, o->y.h.i, o->unk44->h.i, 0);
+        }
+        break;
+    case 2:
+        if (o->unk6B + 32 > 255)
+            o->unk6B = 255;
+        else
+            o->unk6B += 32;
+        o->unk40->w += D_8009BCA0.unkC * 256;
+        o->y.w += D_8009BCA0.unkE * 256;
+        func_80022684(o);
+        func_80022A50(o);
+        o->unk8C = (o->unk2E & 1) ? 256 - (o->unk6B >> 2) : o->unk6B >> 2;
+        o->y.w += o->unk88 * 256;
+        o->unk88 += 32;
+        if (o->unk88 > 0) {
+            o->unk20 = 4;
+            o->unk6 = 3;
+        }
+        break;
+    case 3:
+        if (!--o->unk20) {
+            o->unk9C = 2;
+            func_800EDEBC(o, 18);
+            o->unk6++;
+        }
+        break;
+    case 4:
+        if (o->unk6B - 32 < 0)
+            o->unk6B = 0;
+        else
+            o->unk6B -= 32;
+        func_80022684(o);
+        o->unk8C = (o->unk2E & 1) ? 256 - (o->unk6B >> 2) : o->unk6B >> 2;
+        o->y.w += o->unk88 * 256;
+        o->unk88 += 32;
+        if (!func_800431CC(o, 0, 0))
+            break;
+        if (func_80022A50(o)) {
+            o->unkA7 = 0;
+            D_8009B698[8] = 0;
+            o->unk9C = 0;
+            o->unk88 = 0;
+            o->unk8C = D_80114638[o->unkB0];
+            o->unkA4 = 0;
+            if (!((o->unk2E & 1) ? D_8009C9D8[0] & 128 : D_8009C9D8[0] & 32))
+                o->unkB2 = 0;
+            o->unk5 = 0;
+            o->unk6 = 0;
+        }
+        if (D_1F8001FC & D_1F8003C6) {
+            /* Clear the flag before loading horizontal speed. */
+            do {
+                D_8009C618 = 0;
+            } while (0);
+            if (o->unkB2 > 512)
+                o->unkB2 = 512;
+            if (o->unkB2 < -512)
+                o->unkB2 = -512;
+            o->unk9C = 1;
+            o->unkA4 = 0;
+            if ((D_8009BCEC & 64) && (D_8009C9D8[0] & D_1F8003C4))
+                o->unkA7 = 1;
+            o->unk5 = 2;
+            o->unk6 = 0;
+        }
+        break;
+    }
+}
 
 /* Update facing and animation while descending, then handle contact or release. */
 void func_80106F50(Obj *o) {
