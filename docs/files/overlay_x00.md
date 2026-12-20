@@ -97,6 +97,7 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 | `func_8011B2B8` | Start a two-axis swing on tip contact and reduce the amplitudes as the links rotate. |
 | `func_8011BB54` | Select rotation tables from tip contact and apply each link’s transform. |
 | `func_8011DFB8` | Rotate linked objects from pitch and roll sequences and set the event flag after contact. |
+| `func_8011E520` | Select the twelfth model when the event flag is set, then update or release it. |
 | `func_8011E5D8` | Lower the sprite over 240 updates and restore the player’s movement state. |
 | `func_8011A424` | Animate the enlarged sprite until its timer expires or it leaves view. |
 | `func_8011A638` | Read the palette by subtype and decode the scale and angle from one byte. |

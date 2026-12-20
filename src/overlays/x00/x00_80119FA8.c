@@ -1947,8 +1947,35 @@ void func_8011DFB8(Obj *obj) {
 
 #undef CHAIN
 
-/* NONMATCHING notes: The repeated model table loads and offset use different registers (7/46 words differ). */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_80119FA8", func_8011E520);
+/* Select the twelfth model when the event flag is set, then update or release it. */
+void func_8011E520(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unk0 = 2;
+        if (D_8009C114 == 0xFF) {
+            /* Preserve both scratchpad reads. Without v1, GCC swaps the
+               table pointer and offset registers. */
+            register u8 *volatile *source asm("v1") = &D_1F800334;
+            s32 *offsets;
+            u8 *base;
+
+            offsets = (s32 *)*source;
+            base = *source;
+            base += offsets[12];
+            *(u8 **)((u8 *)obj + 0xA0) = base;
+        }
+        break;
+    case 1:
+        obj->unk1 = 1;
+        func_80018C8C(obj);
+        break;
+    case 2:
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
 
 
 /* Lower the sprite over 240 updates and restore the player's movement state. */
