@@ -1,7 +1,7 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-/* NONMATCHING: GCC shares the acceleration store with the speed clamp, 16/82 words differ. */
+/* NONMATCHING: Even a separate acceleration block shares its store with the speed clamp, 16/82 words differ. */
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06", func_8011545C);
 
 /* Rotate the view and set the camera translation from its position and offset. */

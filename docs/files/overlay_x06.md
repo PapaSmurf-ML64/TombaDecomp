@@ -40,6 +40,8 @@ The local code begins at `func_8011545C`, which `func_80115708` calls twice. Its
 | `func_8011C0BC` | Draw one or two counter digits with an icon. | matched |
 | `func_8011C234` | Draw visible sprite parts at their original size with optional mirroring. | matched |
 | `func_8011C500` | Scale and optionally mirror the visible parts of a sprite frame. | matched |
+| `func_8011C824` | Rotate each visible sprite part and mirror the corners according to facing. | matched |
+| `func_8011CF38` | Scale the part offsets and dimensions before rotating each corner. | matched |
 | `func_8011D6A8` | Classify the current value against three thresholds. | matched |
 | `func_8011D858` | Run both player update routines. | matched |
 | `func_8011D6F8` | Trigger the contact reaction and decrement the linked task counter. | matched |
@@ -47,16 +49,27 @@ The local code begins at `func_8011545C`, which `func_80115708` calls twice. Its
 | `func_8011DF14` | Test camera-relative bounds and submit visible objects by draw type. | matched |
 | `func_8011E068` | Animate the object, then spin through an arc and release it offscreen. | matched |
 
-All other functions remain in assembly. Six attempts still differ.
+All other functions remain in assembly. Four attempts still differ.
 
 | Function | Words different | Remaining issue |
 |---|---|---|
-| `func_8011545C` | 16/82 | The acceleration store merges with the speed clamp |
-| `func_80117740` | 8/64 | The compiler uses one base for both path points |
-| `func_80117840` | 8/95 | The backward path update also shares the point base |
+| `func_8011545C` | 16/82 | The acceleration store still merges with the speed clamp inside a single-pass block. |
+| `func_80117740` | 8/64 | Separate indexed expressions still share a base for both path points. |
+| `func_80117840` | 8/95 | Independent indexing in the backward update also leaves a shared point base. |
 | `func_80118C40` | 138/916 | Jump launch, camera loads and stores, and the branches that limit the turn angle |
-| `func_8011C824` | 4/453 | First corner projection product register in both orientations. The draft also needs the scratchpad count symbol `D_1F800078`. |
-| `func_8011CF38` | 4/476 | Lower corner projection product register in both orientations after scaling. Also needs `D_1F800078`. |
+
+## Rotated sprites
+
+`func_8011C824` and `func_8011CF38` keep the remaining part count in
+`D_1F800078`. Each coordinate adds two separately shifted products
+to the projected origin. The scaled version first adjusts both
+offsets and dimensions by the scale derived from `obj->unk64`.
+
+The horizontal calculation at the unscaled top corner and the
+scaled lower corner needs the second product in v1. Multiplying
+the bound offset in place keeps that register in both orientations.
+The other two unscaled top projections narrow the partial sum to
+a halfword before the final addition.
 
 ## Clock glyphs
 

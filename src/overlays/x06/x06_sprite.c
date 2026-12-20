@@ -363,10 +363,10 @@ void func_80117654(s16 index, s16 x, s16 y) {
     }
 }
 
-/* NONMATCHING: GCC shares a base for two path points, 8/64 words differ. */
+/* NONMATCHING: separate indexed path expressions still share a point base, 8/64 words differ. */
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_80117740);
 
-/* NONMATCHING: backward path update shares a point base, 8/95 words differ. */
+/* NONMATCHING: backward path shares a base even with independent indexing, 8/95 words differ. */
 INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_80117840);
 
 /* Select the motion offset, then apply falling or oscillating motion. */
@@ -1821,11 +1821,170 @@ void func_8011C500(Obj *obj) {
     } while (--count);
 }
 
-/* NONMATCHING notes: Rotated horizontal projection uses a different product register, 4/453 words differ. */
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_8011C824);
+extern s32 D_1F800078;
 
-/* NONMATCHING notes: Scaled lower corner projection uses a different product register, 4/476 words differ. */
-INCLUDE_ASM("asm/overlays/x06/nonmatchings/x06_sprite", func_8011CF38);
+/* Shift each product before adding it to the projected origin. */
+#define X06_PROJECT(origin, table, dx, dy, angle, turn) \
+    ((origin) + (((dx) * (table)[angle]) >> 12) + \
+     (((dy) * (table)[((angle) + (turn)) & 255]) >> 12))
+
+/* GCC assigns a different temporary to the first product at two corners.
+ * Keep it in t1 for the unscaled top corner and a0 for the scaled lower
+ * corner, with the table coefficient in v0 and the second product in v1.
+ * Single-pass loops here change the allocation of the table addresses. */
+#define X06_TOP_X(dst, x, dx, dy, back) { \
+    register s32 coefficient asm("v0") = D_8007DB88[back]; \
+    register s32 first asm("t1") = -(dx) * coefficient; \
+    register s32 second asm("v1"); \
+    coefficient = D_8007DB88[((back) + 192) & 255]; \
+    second = -(dy); \
+    second *= coefficient; \
+    coefficient = first >> 12; \
+    (dst) = (x) + coefficient + (second >> 12); \
+}
+
+/* Reverse the product registers and narrow the partial sum on the
+ * other two top projections. */
+#define X06_TOP(dst, origin, table, dx, dy, angle, turn) { \
+    register s32 coefficient asm("v0") = (table)[angle]; \
+    register s32 first asm("v1") = (dx) * coefficient; \
+    register s16 partial asm("v0"); \
+    register s32 second asm("t1"); \
+    coefficient = (table)[((angle) + (turn)) & 255]; \
+    second = -(dy) * coefficient; \
+    partial = (origin) + (first >> 12); \
+    first = second >> 12; \
+    (dst) = partial + first; \
+}
+
+/* Draw the rotated sprite, mirroring the parts by facing. */
+void func_8011C824(Obj *obj) {
+    X06Quad *quad;
+    X06Part *part;
+    /* Keep the frame in a1 and reload its base for the part offset. */
+    register s16 *frame asm("a1");
+    s32 screen;
+    s16 x, y;
+    s16 dx, dy, width, height;
+    u16 back, angle;
+
+    if (!obj->unk24) {
+        return;
+    }
+    func_800459E0(obj, &D_1F800070, &D_1F800074);
+    screen = D_1F800070;
+    x = screen;
+    y = screen >> 16;
+    frame = (s16 *)obj->unk3C;
+    frame += *(u16 *)obj->unk24 * 2;
+    back = (obj->unk8C + 128) & 255;
+    angle = obj->unk8C & 255;
+    part = (X06Part *)(*(volatile s32 *)&obj->unk3C + frame[1]);
+    D_1F800078 = frame[0];
+    do {
+        dx = part->x;
+        dy = part->y;
+        quad = (X06Quad *)D_1F800164;
+        width = part->width;
+        height = part->height;
+        if (obj->unk2E & 1) {
+            X06_TOP_X(quad->x0, x, dx, dy, back);
+            X06_TOP(quad->y0, y, D_8007D988, -dx, dy, back, 192);
+            X06_TOP(quad->x1, x, D_8007DB88, dx + width, dy, angle, 64);
+            quad->y1 = X06_PROJECT(y, D_8007D988, dx + width, -dy, angle, 64);
+            quad->x2 = X06_PROJECT(x, D_8007DB88, -dx, dy + height, back, 64);
+            quad->y2 = X06_PROJECT(y, D_8007D988, -dx, dy + height, back, 64);
+            quad->x3 = X06_PROJECT(x, D_8007DB88, dx + width, dy + height, angle, 192);
+            quad->y3 = X06_PROJECT(y, D_8007D988, dx + width, dy + height, angle, 192);
+        } else {
+            dx = -(dx + width);
+            X06_TOP_X(quad->x1, x, dx, dy, back);
+            X06_TOP(quad->y1, y, D_8007D988, -dx, dy, back, 192);
+            X06_TOP(quad->x0, x, D_8007DB88, dx + width, dy, angle, 64);
+            quad->y0 = X06_PROJECT(y, D_8007D988, dx + width, -dy, angle, 64);
+            quad->x3 = X06_PROJECT(x, D_8007DB88, -dx, dy + height, back, 64);
+            quad->y3 = X06_PROJECT(y, D_8007D988, -dx, dy + height, back, 64);
+            quad->x2 = X06_PROJECT(x, D_8007DB88, dx + width, dy + height, angle, 192);
+            quad->y2 = X06_PROJECT(y, D_8007D988, dx + width, dy + height, angle, 192);
+        }
+        x06DrawPart(obj, quad, part);
+        part++;
+    } while (--D_1F800078);
+}
+
+#undef X06_TOP_X
+#undef X06_TOP
+
+#define X06_SCALED_LOWER_X(dst, x, dx, dy, back) { \
+    register s32 coefficient asm("v0") = D_8007DB88[back]; \
+    register s32 first asm("a0") = -(dx) * coefficient; \
+    register s32 second asm("v1"); \
+    coefficient = D_8007DB88[((back) + 64) & 255]; \
+    second = (dy); \
+    second *= coefficient; \
+    coefficient = first >> 12; \
+    (dst) = (x) + coefficient + (second >> 12); \
+}
+
+/* Draw the scaled and rotated sprite, mirroring the parts by facing. */
+void func_8011CF38(Obj *obj) {
+    X06Quad *quad;
+    X06Part *part;
+    /* Keep the frame in a1 and reload its base for the part offset. */
+    register s16 *frame asm("a1");
+    s32 screen;
+    s16 x, y;
+    s16 dx, dy, width, height;
+    u16 back, angle;
+    u32 scale;
+
+    if (!obj->unk24) {
+        return;
+    }
+    func_800459E0(obj, &D_1F800070, &D_1F800074);
+    screen = D_1F800070;
+    x = screen;
+    y = screen >> 16;
+    frame = (s16 *)obj->unk3C;
+    frame += *(u16 *)obj->unk24 * 2;
+    scale = obj->unk64 >> 4;
+    back = (obj->unk8C + 128) & 255;
+    angle = obj->unk8C & 255;
+    part = (X06Part *)(*(volatile s32 *)&obj->unk3C + frame[1]);
+    D_1F800078 = frame[0];
+    do {
+        dx = (part->x * scale) >> 8;
+        dy = (part->y * scale) >> 8;
+        width = (part->width * scale) >> 8;
+        height = (part->height * scale) >> 8;
+        quad = (X06Quad *)D_1F800164;
+        if (obj->unk2E & 1) {
+            quad->x0 = X06_PROJECT(x, D_8007DB88, -dx, -dy, back, 192);
+            quad->y0 = X06_PROJECT(y, D_8007D988, -dx, -dy, back, 192);
+            quad->x1 = X06_PROJECT(x, D_8007DB88, dx + width, -dy, angle, 64);
+            quad->y1 = X06_PROJECT(y, D_8007D988, dx + width, -dy, angle, 64);
+            X06_SCALED_LOWER_X(quad->x2, x, dx, dy + height, back);
+            quad->y2 = X06_PROJECT(y, D_8007D988, -dx, dy + height, back, 64);
+            quad->x3 = X06_PROJECT(x, D_8007DB88, dx + width, dy + height, angle, 192);
+            quad->y3 = X06_PROJECT(y, D_8007D988, dx + width, dy + height, angle, 192);
+        } else {
+            dx = -(dx + width);
+            quad->x1 = X06_PROJECT(x, D_8007DB88, -dx, -dy, back, 192);
+            quad->y1 = X06_PROJECT(y, D_8007D988, -dx, -dy, back, 192);
+            quad->x0 = X06_PROJECT(x, D_8007DB88, dx + width, -dy, angle, 64);
+            quad->y0 = X06_PROJECT(y, D_8007D988, dx + width, -dy, angle, 64);
+            X06_SCALED_LOWER_X(quad->x3, x, dx, dy + height, back);
+            quad->y3 = X06_PROJECT(y, D_8007D988, -dx, dy + height, back, 64);
+            quad->x2 = X06_PROJECT(x, D_8007DB88, dx + width, dy + height, angle, 192);
+            quad->y2 = X06_PROJECT(y, D_8007D988, dx + width, dy + height, angle, 192);
+        }
+        x06DrawPart(obj, quad, part);
+        part++;
+    } while (--D_1F800078);
+}
+
+#undef X06_SCALED_LOWER_X
+#undef X06_PROJECT
 
 /* Classify the current value against the three thresholds. */
 s32 func_8011D6A8(void) {
