@@ -4213,9 +4213,233 @@ s32 func_800FB5A0(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FB774);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FC6B8);
-
+void func_80033374(s32, s32, s32);
 void func_800FB774(Obj *);
+
+/* Apply knockback, choose the damage animation and transition to landing. */
+void func_800FC6B8(Obj *o) {
+    u8 *h;
+
+    switch (o->unk6) {
+    case 0:
+        o->unk7E = -1280;
+        o->unk2E = ~o->unk2E & 1;
+        o->unk6++;
+        /* fall through */
+    case 1:
+        o->unk8C = 0;
+        if (o->unk9E) {
+            if (o->unk9E == 4 || o->unk9E == 7)
+                D_8009E454->unk0 = 1;
+            if (D_8009E454->unk2 == 33)
+                D_8009E454->unkA7 = 0;
+            else
+                D_8009E454->unk6A = 0;
+        }
+        o->unk9E = 0;
+        o->unkAA = 0;
+        o->unkA7 = 0;
+        o->padC3 = 0;
+        o->unkA2 = 0;
+        o->unkA3 = 0;
+        o->unkB0 = 0;
+        D_8009B698[8] = 0;
+        if (o->unkAC >= 2) {
+            D_8009C650 = D_800A547C;
+            D_8009C650->unk4 = 2;
+            D_8009C650->unk5 = 2;
+            D_8009C650->unk6 = 0;
+        }
+        o->unkAC = 0;
+        D_8009BC9C = 0;
+        o->unkC7 = 1;
+        o->unk9D = 0;
+        o->unkC6 = 0;
+        o->unkE3 = 0;
+        D_8009B698[0] = 0;
+        o->pad9F[2] = 0;
+        o->unkF = -8;
+        if (!D_1F8001A4 && o->unk9A != o->unk98) {
+            o->unk9A = o->unk98;
+            D_8009B698[8] = 1;
+            do {
+                D_8009BCD8 = o->unk98;
+            } while (0);
+            if (o->unk98 <= 0) {
+                D_8009BCAA = 1;
+                D_8009BCA0.unk0 = 1;
+                func_80020C00(0);
+                func_80020DDC(3);
+            }
+        }
+        D_8009B698[8] = D_8009BCA0.unk0;
+        o->unkA4 = 0;
+        o->unk69 = 0;
+        o->unk28 = D_80077244;
+        o->unk82 = 0;
+        o->unk20 = 0;
+        h = D_8009B698;
+        *(u16 *)(h + 0x2E) = 255;
+        switch (o->unkD1) {
+        case 1:
+            *(u16 *)(h + 0x2C) = 83;
+            if (*(u16 *)(h + 0x2E) != 83) {
+                *(u16 *)(h + 0x2C) = 83;
+                func_800EEF64(o);
+                func_80022A24(o, 0);
+                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            }
+            func_80033374(9, 0, 0);
+            break;
+        case 3:
+            *(u16 *)(h + 0x2C) = 80;
+            if (*(u16 *)(h + 0x2E) != 80) {
+                *(u16 *)(h + 0x2C) = 80;
+                func_800EEF64(o);
+                func_80022A24(o, 0);
+                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            }
+            o->unk20 = 60;
+            break;
+        default:
+            h = D_8009B698;
+            *(u16 *)(h + 0x2C) = 57;
+            if (*(u16 *)(h + 0x2E) != 57) {
+                *(u16 *)(h + 0x2C) = 57;
+                func_800EEF64(o);
+                func_80022A24(o, 0);
+                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            }
+            break;
+        }
+        o->y.w += o->unk7E * 256;
+        if (o->unk0 != 1)
+            func_800224FC(3, o->x.h.i, o->y.h.i, o->z.h.i);
+        func_80020058(35, 36);
+        func_8001FFE8(31);
+        func_80028A74(0, 129, 129, 60);
+        o->unk1 = 1;
+        o->unk6++;
+        /* fall through */
+    case 2:
+        if (o->unkD1 == 3) {
+            func_80022A50(o);
+            if (--o->unk20 > 0)
+                break;
+            h = D_8009B698;
+            *(u16 *)(h + 0x2C) = 57;
+            if (*(u16 *)(h + 0x2E) != 57) {
+                *(u16 *)(h + 0x2C) = 57;
+                func_800EEF64(o);
+                func_80022A24(o, 0);
+                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            }
+        }
+        o->unk6++;
+        break;
+    case 3:
+        if (!o->unkD1 && !D_8009B698[8])
+            o->unk1 = D_1F8001F8 & 1;
+        func_80022A50(o);
+        if (!o->unk69 && !(o->unk2E & 2))
+            func_80022618(o, o->unk2E ^ 1);
+        o->unk40->w += D_8009BCAC * 256;
+        o->y.w += D_8009BCA0.unkE * 256;
+        o->unk7E += 64;
+        o->y.w += o->unk7E * 256;
+        if (o->unk7E > 0) {
+            if (o->unkD1 == 1) {
+                h = D_8009B698;
+                *(u16 *)(h + 0x2C) = 84;
+                if (*(u16 *)(h + 0x2E) != 84) {
+                    *(u16 *)(h + 0x2C) = 84;
+                    func_800EEF64(o);
+                    func_80022A24(o, 0);
+                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                }
+            } else {
+                h = D_8009B698;
+                *(u16 *)(h + 0x2C) = 58;
+                if (*(u16 *)(h + 0x2E) != 58) {
+                    *(u16 *)(h + 0x2C) = 58;
+                    func_800EEF64(o);
+                    func_80022A24(o, 0);
+                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                }
+            }
+            o->unk9C = 2;
+            o->unk6++;
+        }
+        if (func_80042F20(o)) {
+            if (o->unkD1 == 1) {
+                h = D_8009B698;
+                *(u16 *)(h + 0x2C) = 84;
+                if (*(u16 *)(h + 0x2E) != 84) {
+                    *(u16 *)(h + 0x2C) = 84;
+                    func_800EEF64(o);
+                    func_80022A24(o, 0);
+                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                }
+            } else {
+                h = D_8009B698;
+                *(u16 *)(h + 0x2C) = 58;
+                if (*(u16 *)(h + 0x2E) != 58) {
+                    *(u16 *)(h + 0x2C) = 58;
+                    func_800EEF64(o);
+                    func_80022A24(o, 0);
+                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                }
+            }
+            o->unk9C = 2;
+            o->unk7E = 0;
+            o->unk6 = 4;
+        }
+        break;
+    case 4:
+        if (!o->unkD1 && !D_8009B698[8])
+            o->unk1 = D_1F8001F8 & 1;
+        func_80022A50(o);
+        if (!o->unk69 && !(o->unk2E & 2))
+            func_80022618(o, o->unk2E ^ 1);
+        o->unk40->w += D_8009BCAC * 256;
+        o->y.w += D_8009BCA0.unkE * 256;
+        o->y.w += o->unk7E * 256;
+        o->unk7E += 64;
+        if ((s16)func_800FB5A0(o))
+            break;
+        if (o->unk69 == 1 || func_800431CC(o, 0, 0)) {
+            if (o->unkD1 == 1) {
+                h = D_8009B698;
+                *(u16 *)(h + 0x2C) = 85;
+                if (*(u16 *)(h + 0x2E) != 85) {
+                    *(u16 *)(h + 0x2C) = 85;
+                    func_800EEF64(o);
+                    func_80022A24(o, 0);
+                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                }
+            } else {
+                h = D_8009B698;
+                *(u16 *)(h + 0x2C) = 59;
+                if (*(u16 *)(h + 0x2E) != 59) {
+                    *(u16 *)(h + 0x2C) = 59;
+                    func_800EEF64(o);
+                    func_80022A24(o, 0);
+                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                }
+            }
+            o->unk4 = 2;
+            o->unk5 = 0;
+            o->unk6 = 5;
+            o->unk7 = 0;
+        }
+        break;
+    case 5:
+        if (!o->unkD1 && !D_8009B698[8])
+            o->unk1 = D_1F8001F8 & 1;
+        func_800FB774(o);
+        break;
+    }
+}
 
 /* Update health and play the knockback, fall and landing sequence. */
 void func_800FCEDC(Obj *o) {
@@ -4811,7 +5035,6 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FF224);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FFAE8);
 
-void func_800FC6B8(Obj *);
 void func_800FCEDC(Obj *);
 void func_800FD49C(Obj *);
 void func_800FDABC(Obj *);
