@@ -1554,8 +1554,222 @@ void func_8001D668(u16 a, u16 b, u16 c)
     func_80020058(10, 10);
 }
 
-/* NONMATCHING notes: 2/473 words differ. Even with separate saved mode and step locals, GCC schedules the second sound argument in the task pointer load delay instead of the call delay. */
-INCLUDE_ASM("asm/nonmatchings/main_8001A774", func_8001D6C0);
+extern u8 D_8009BCDD, D_800A5462, D_1F8001B8;
+void func_80021180(s32 unused);
+
+/* Handle pause menu input, submenu transitions and confirmation dialogs. */
+void func_8001D6C0(void) {
+    s16 mask;
+    STask *task;
+    u16 mode, step;
+    u16 *saved;
+    volatile STask *ctx;
+    u16 savedMode, savedStep;
+    /* Keep the selection in a2 for the submenu dispatch and case 3 store. */
+    register s32 choice asm("a2");
+    s32 one;
+
+    if (D_1F8003CE | D_1F8001CC) {
+        return;
+    }
+    switch (D_1F8001C6) {
+    case 0:
+        if (D_8009BCDD != 0 && D_8009BCDD != 16) {
+            return;
+        }
+        if ((D_1F8001FC & 8) || D_8009EB58[0]) {
+            D_1F8001C6 = 1;
+            D_8009C10B[0] = 0;
+            D_1F8003CD = 1;
+            func_80021180(0);
+            func_8001FFE8(41);
+        } else if (!D_8009C10A && D_8009BCA2 && D_8009C618 == 1 && !D_8009BCA7 &&
+                   (D_800A5462 == 1 || (D_800A539C == 1 && D_800A539D < 32))) {
+            if (D_1F8001FC & 1) {
+                D_1F8001C6 = 1;
+                D_8009C10B[0] = 0;
+                D_1F8003CD = 0;
+                func_80021180(0);
+                func_8001FFE8(41);
+            } else if (!D_1F8001B8 && (D_1F8001FC & D_1F8003CA)) {
+                D_1F8001C6 = 1;
+                D_8009C10B[0] = 4;
+                D_1F8003CD = 0;
+                func_80021180(0);
+                task = D_1F8001D4;
+                /* A halfword cursor and plain menu writes keep the mode and
+                   step loads together and the second sound argument late. */
+                saved = &task->unk4C;
+                mode = *saved++;
+                step = *saved;
+                *(u16 *)&D_800A3952 = 7;
+                *(u16 *)&D_800A3956 = 4;
+                D_800A3954 = 0;
+                D_800A3940[0] = 0;
+                task->unk4C = 3;
+                task->unk4E = 0;
+                D_1F8003B8 = mode;
+                D_1F8003BA = step;
+                func_80020058(10, 10);
+            }
+        }
+        break;
+    case 1:
+        switch (D_1F8003CD) {
+        case 0:
+            mask = 0x2001;
+            break;
+        case 1:
+            mask = 0x2000;
+            break;
+        }
+        if (D_1F8003CD < 2 && (D_1F8001FC & mask)) {
+            D_1F8001FC = 0;
+            D_1F8001C6 = 0;
+            D_8009C10B[0] = 0;
+            return;
+        }
+        /* Reuse the switch constant for the case 0 menu ID. */
+        one = 1;
+        switch (D_1F8003CD) {
+        case 0:
+            if (D_1F8001FC & 8) {
+                D_1F8001C6 = 1;
+                D_8009C10B[0] = 0;
+                D_1F8003CD = 1;
+                func_8001FFE8(41);
+            } else if (D_1F8001FC & 0x4000) {
+                D_1F8003B8 = D_1F8001D4->unk4C;
+                D_1F8003BA = D_1F8001D4->unk4E;
+                choice = D_8009C10B[0];
+                /* Plain writes to the menu ID in cases 0 and 2 let GCC
+                   share the transition code across all four cases. */
+                switch (choice) {
+                case 0:
+                    D_800A3956 = 4;
+                    *(u16 *)&D_800A3952 = one;
+                    D_800A3954 = 0;
+                    D_800A3940[0] = 0;
+                    D_1F8001D4->unk4C = 3;
+                    D_1F8001D4->unk4E = 0;
+                    func_80020058(10, 10);
+                    break;
+                case 1:
+                    D_800A3952 = 2;
+                    D_800A3956 = 5;
+                    D_800A3954 = 0;
+                    D_800A3940[0] = 0;
+                    D_1F8001D4->unk4C = 3;
+                    D_1F8001D4->unk4E = 0;
+                    func_80020058(10, 10);
+                    break;
+                case 2:
+                    D_800A3956 = 6;
+                    *(u16 *)&D_800A3952 = 0;
+                    D_800A3954 = 0;
+                    D_800A3940[0] = 0;
+                    D_1F8001D4->unk4C = 3;
+                    D_1F8001D4->unk4E = 0;
+                    func_80020058(10, 10);
+                    break;
+                case 3:
+                    D_800A3956 = 7;
+                    D_800A3952 = choice;
+                    D_800A3954 = 0;
+                    D_800A3940[0] = 0;
+                    D_1F8001D4->unk4C = 3;
+                    D_1F8001D4->unk4E = 0;
+                    func_80020058(10, 10);
+                    break;
+                }
+            } else if ((D_1F8001FC & 0x10) && D_8009C10B[0] > 0) {
+                D_8009C10B[0]--;
+                func_8001FFE8(8);
+            } else if ((D_1F8001FC & 0x40) && D_8009C10B[0] < 3) {
+                D_8009C10B[0]++;
+                func_8001FFE8(8);
+            }
+            break;
+        case 1:
+            if (D_1F8001FC & 0x4008) {
+                switch (D_8009C10B[0]) {
+                case 0:
+                    D_1F8001FC = 0;
+                    D_1F8001C6 = 0;
+                    D_8009C10B[0] = 0;
+                    break;
+                case 1:
+                    func_80020058(10, 10);
+                    D_1F8003CD = 2;
+                    D_8009C10B[0] = 1;
+                    break;
+                case 2:
+                    func_80020058(10, 10);
+                    D_1F8003CD = 3;
+                    D_8009C10B[0] = 1;
+                    break;
+                }
+            } else if ((D_1F8001FC & 0x10) && D_8009C10B[0] > 0) {
+                D_8009C10B[0]--;
+                func_8001FFE8(8);
+            } else if ((D_1F8001FC & 0x40) && D_8009C10B[0] < 2) {
+                D_8009C10B[0]++;
+                func_8001FFE8(8);
+            }
+            break;
+        case 2:
+        case 3:
+            if (D_1F8001FC & 0x4008) {
+                if (D_8009C10B[0] == 0) {
+                    if (D_1F8003CD == 2) {
+                        SetDispMask(0);
+                        func_80020FAC();
+                        *(s16 *)((u8 *)D_1F8001D4 + 0x48) = 1;
+                        D_1F8001D4->unk4A = 3;
+                        D_1F8001D4->unk4C = 3;
+                    } else {
+                        func_80020058(10, 10);
+                        /* Keep both task reads ahead of the menu writes. */
+                        ctx = D_1F8001D4;
+                        savedMode = ctx->unk4C;
+                        savedStep = ctx->unk4E;
+                        D_800A3952 = 5;
+                        D_800A3940[0] = 0;
+                        D_800A3941 = 0;
+                        D_800A3956 = 0;
+                        ctx->unk4C = 3;
+                        ctx->unk4E = 0;
+                        D_1F8003B8 = savedMode;
+                        D_1F8003BA = savedStep;
+                    }
+                    return;
+                }
+                if (D_8009C10B[0] == 1) {
+                    goto cancel;
+                }
+            }
+            if (D_1F8001FC & 0x2000) {
+            cancel:
+                if (D_1F8003CD == 2) {
+                    D_8009C10B[0] = 1;
+                } else {
+                    D_8009C10B[0] = 2;
+                }
+                D_1F8003CD = 1;
+            } else if ((D_1F8001FC & 0x20) && D_8009C10B[0] == 0) {
+                D_8009C10B[0]++;
+                func_8001FFE8(8);
+            } else if ((D_1F8001FC & 0x80) && D_8009C10B[0] == 1) {
+                D_8009C10B[0]--;
+                func_8001FFE8(8);
+            }
+            break;
+        }
+        break;
+    case 2:
+        break;
+    }
+}
 
 extern u8 *D_8007716C[];
 extern u8 D_800771BC[], D_800771C4[], D_800771D0[];
