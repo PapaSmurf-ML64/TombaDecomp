@@ -1295,7 +1295,131 @@ void func_800EC384(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_effects_common", func_800EC5B8);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_effects_common", func_800ECAB0);
+typedef struct {
+    s32 count;
+    u8 *work;
+    u8 *targets[4];
+    s16 weight[4];
+} EffectModel;
+
+typedef struct {
+    s16 step[2], amount[2], cycle[2];
+} EffectPulse;
+
+extern u8 **D_80113FC0[];
+extern u8 D_80113FCC[][6];
+
+/* Pulse the two model weights with a staggered start and spawn the subtype effect. */
+void func_800ECAB0(Obj *o) {
+    EffectModel *model = (EffectModel *)&o->unkB4;
+    EffectPulse *pulse = (EffectPulse *)o->pad48;
+    u8 **base;
+    s32 *offsets;
+    s16 i, speed;
+    Fix32 pos[3];
+
+    switch (o->unk6) {
+    case 0:
+        if (o->unk2E == 0) {
+            o->unk20 = -10;
+            o->unk22 = 0;
+        } else if (o->unk2E == 1) {
+            o->unk20 = 0;
+            o->unk22 = -10;
+        }
+        pulse->amount[0] = 2048;
+        pulse->amount[1] = 2048;
+        pulse->step[0] = 512;
+        pulse->step[1] = 512;
+        pulse->cycle[0] = 1;
+        pulse->cycle[1] = 1;
+        base = D_80113FC0[o->unkC];
+        offsets = (s32 *)*base;
+        model->count = *offsets++;
+        for (i = 0; i < model->count; i++)
+            model->targets[i] = *base + offsets[i];
+        model->work = D_800E3188 + o->unkC * 0x1600;
+        *(u8 **)o->padA8 = model->work;
+        func_80028638(*(u8 **)((u8 *)o + 0xA0), model->work);
+        o->unk6 = 1;
+        if (o->unk68 == 2)
+            o->unk98 = 1;
+        o->unk68 = 0;
+        o->unkA = 18;
+        break;
+    case 1:
+        if (o->unk98 == 1) {
+            speed = o->unk2E ? -256 : 256;
+            if (o->unk3 == 8)
+                speed /= 2;
+            pos[0].h.i = o->unk40->h.i;
+            pos[1].h.i = o->y.h.i - 80;
+            pos[2].h.i = o->unk44->h.i;
+            func_8003FC18((struct SpawnDesc *)D_80113FCC[o->unk3], (s32)pos, speed, -512, 1);
+            o->unk98 = 0;
+        }
+        if (!o->unk1) {
+            o->unk6 = 2;
+            break;
+        }
+        if (o->unk69) {
+            o->unk6 = 2;
+        } else if (o->unk68) {
+            o->unk68 = 0;
+            if (o->unk2E == 0) {
+                o->unk20 = -10;
+                o->unk22 = 0;
+            } else if (o->unk2E == 1) {
+                o->unk20 = 0;
+                o->unk22 = -10;
+            }
+            pulse->amount[0] = 2048;
+            pulse->amount[1] = 2048;
+            pulse->step[0] = 512;
+            pulse->step[1] = 512;
+            pulse->cycle[0] = 1;
+            pulse->cycle[1] = 1;
+        }
+        func_80028638(*(u8 **)((u8 *)o + 0xA0), model->work);
+        for (i = 0; i < model->count; i++) {
+            if (((s16 *)((u8 *)o + 0x20))[i] >= 0) {
+                if (pulse->cycle[i] < 4) {
+                    s32 limit;
+                    model->weight[i] = pulse->amount[i];
+                    pulse->amount[i] += pulse->step[i] / pulse->cycle[i];
+                    limit = 4096 / pulse->cycle[i];
+                    /* Separate signed temporaries keep both reversals full-width. */
+                    if (pulse->amount[i] > limit) {
+                        pulse->amount[i] = limit;
+                        {
+                            s32 step = pulse->step[i];
+                            pulse->step[i] = -step;
+                        }
+                    } else if (pulse->amount[i] < 0) {
+                        pulse->amount[i] = 0;
+                        {
+                            s32 step = pulse->step[i];
+                            pulse->step[i] = -step;
+                        }
+                        pulse->cycle[i]++;
+                    }
+                }
+            } else {
+                model->weight[i] = 0;
+            }
+            ((s16 *)((u8 *)o + 0x20))[i]++;
+            func_80027A30(model->work, model->targets[i], model->weight[i]);
+        }
+        if (pulse->cycle[0] >= 4 && pulse->cycle[1] >= 4)
+            o->unk6 = 2;
+        break;
+    case 2:
+        o->unk5 = 0;
+        o->unk6 = 0;
+        o->unkA = o->unkA7;
+        break;
+    }
+}
 
 /* Return immediately. */
 void func_800ECF6C(void) {
