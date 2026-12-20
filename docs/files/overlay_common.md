@@ -171,6 +171,7 @@ From the source comments; not yet described in the sections above.
 | `func_801062E8` | Probably: stage-dependent hook (stage 3 / stage 4). |
 | `func_8010664C` | Probably: (re)initialise the player-like object: clear flags, clamp 0xB2 to +-0x144 by facing, sub-state 1. |
 | `func_801068E0` | Probably: enter state 0x10/2; when flags 0xA6 bits 1-2 set, also stop all motion. |
+| `func_8010810C` | Step sideways during animation 44, then return to normal movement. |
 | `func_801082B0` | Probably: play sound 0x1C, start animation D_80010F94, set z from 0xF6, sub-state 3. |
 | `func_80108330` | Probably: reset object for a new state (0xF = -8, 0x8C from index table, state 1/0/0). |
 | `func_80108B3C` | Apply horizontal motion while a direction is held and reset on release. |
@@ -191,6 +192,7 @@ From the source comments; not yet described in the sections above.
 | `func_8010E5A4` | Apply gravity according to jump hold time and clamp vertical speed in both directions. |
 | `func_8010E678` | Set vertical speed from the selected jump parameters and hold time. |
 | `func_8011023C` | Probably: accelerate the 0xB2 speed towards the facing direction (0xBE bit0), with stronger steps when reversing and clamped to +-0x500. Proposed name: `common_AccelerateTowardFacing`. |
+| `func_8011032C` | Apply speed-dependent deceleration from the selected movement group and stop near zero. |
 | `func_8011068C` | Set horizontal speed from the direction buttons and the current speed level. |
 | `func_8011070C` | Adjust and clamp vertical speed according to the down button. |
 | `func_801107AC` | Initialize collision bounds, model and animation from the variant tables. |

@@ -3039,7 +3039,55 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80107A58);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80107E20);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010810C);
+/* Step sideways during animation 44 and return to normal movement. */
+void func_8010810C(Obj *o) {
+    switch (o->unk6) {
+    case 0:
+        D_8009B698[8] = o->unk0;
+        D_8009B698[9] = 0;
+        o->unk7C = 90;
+        o->unk0 = 3;
+        o->unkA3 = 2;
+        o->unk8C = 0;
+        o->unk7E = 0;
+        o->unk9C = 0;
+        o->unk9D = 0;
+        o->unk9E = 0;
+        o->pad9F[0] = 0;
+        o->unkAD = 0;
+        o->unk69 = 0;
+        o->unk6++;
+        o->unk2E &= 1;
+        func_800EDEBC(o, 44);
+        /* fall through */
+    case 1:
+        func_80022A50(o);
+        if (D_1F8001C8 & 1)
+            o->unk44->h.i += 2;
+        else
+            o->unk44->h.i -= 2;
+        o->unk7C -= 2;
+        if (o->unk7C == 0)
+            o->unk6 = 9;
+        break;
+    case 9:
+        D_8009BCA2 = 1;
+        o->unkF = -8;
+        o->unkA5 = 0;
+        o->unk9C = 0;
+        o->unkAC = 0;
+        o->unkB2 = 0;
+        o->unk7C = 0;
+        o->unk7E = 0;
+        *(u16 *)(D_8009B698 + 0x20) = 0;
+        o->unk0 = 1;
+        o->unk8C = D_80114638[o->unkB0];
+        o->unk4 = 1;
+        o->unk5 = 0;
+        o->unk6 = 0;
+        break;
+    }
+}
 
 extern u8 D_80010F94[];
 
@@ -3721,7 +3769,59 @@ void func_8011023C(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8011032C);
+extern s16 D_80114860[][58], D_80114862[][58];
+extern s16 D_801148C6[][58], D_801148C8[][58], D_801148CA[][58];
+
+/* Slow horizontal motion with the selected group's thresholds and stop near zero. */
+void func_8011032C(Obj *o) {
+    /* Preserve the actor while reusing the group and index registers for speed and table offsets. */
+    register s32 group asm("a1") = o->unkC1;
+    register s16 base asm("v0") = group << 2;
+    register s32 index asm("v1") = D_8009C61B + base;
+    register Obj *actor asm("t1") = o;
+    register u16 raw asm("a2");
+    s32 speed;
+    register s32 high asm("t0");
+    register s32 value asm("v0");
+    register s32 low asm("a3");
+
+    if (D_8009BCF8 & 3) {
+        register s32 last asm("v0") = group << 2;
+        index = last | 3;
+    }
+    if (D_8009C26E)
+        index = 8;
+    if (D_8009C36E)
+        index = 8;
+    raw = o->unkB2;
+    if ((u16)(raw + 80) <= 160) {
+        o->unkB2 = 0;
+        return;
+    }
+    index *= sizeof(D_80114860[0]);
+    value = (s16)raw;
+    high = *(s16 *)((u8 *)D_80114862 + index);
+    speed = value;
+    if (speed > high) {
+        value = raw - *(u16 *)((u8 *)D_801148C6 + index);
+        o->unkB2 = value;
+    } else if (speed > (low = *(s16 *)((u8 *)D_80114860 + index))) {
+        value = raw - *(u16 *)((u8 *)D_801148C8 + index);
+        o->unkB2 = value;
+    } else if (speed > 0) {
+        value = raw - *(u16 *)((u8 *)D_801148CA + index);
+        o->unkB2 = value;
+    } else if (speed < (value = -high)) {
+        value = raw + *(u16 *)((u8 *)D_801148C6 + index);
+        o->unkB2 = value;
+    } else if (speed < (value = -low)) {
+        value = raw + *(u16 *)((u8 *)D_801148C8 + index);
+        o->unkB2 = value;
+    } else if (speed < 0) {
+        value = raw + *(u16 *)((u8 *)D_801148CA + index);
+        actor->unkB2 = value;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801104BC);
 
