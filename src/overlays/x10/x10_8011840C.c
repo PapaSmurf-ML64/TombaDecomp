@@ -167,49 +167,98 @@ void func_80118830(Obj *obj) {
     }
 }
 
-/* Stop at the directional limit or, for variant zero, at the starting angle. */
-static inline void rotateToLimit(Obj *obj) {
-    if (obj->unk80 > 0) {
-        obj->unk38 += obj->unk80;
-        if (obj->unk38 > *(s32 *)&obj->unkB4) {
-            obj->unk38 = *(s32 *)&obj->unkB4;
-            obj->unk80 = 0;
-        } else if (!obj->unkC && obj->unk38 > obj->unk34) {
-            obj->unk38 = obj->unk34;
-            obj->unk80 = 0;
-        }
-    } else {
-        obj->unk38 += obj->unk80;
-        if (obj->unk38 < *(s32 *)&obj->unkB8) {
-            obj->unk38 = *(s32 *)&obj->unkB8;
-            obj->unk80 = 0;
-        } else if (!obj->unkC && obj->unk38 < obj->unk34) {
-            obj->unk38 = obj->unk34;
-            obj->unk80 = 0;
-        }
-    }
-}
-
 /* Rotate the object about the base angle for its subtype. */
 void func_80118998(Obj *obj) {
     switch (obj->unk3) {
     case 0:
-        rotateToLimit(obj);
+        if (obj->unk80 > 0) {
+            obj->unk38 += obj->unk80;
+            if (obj->unk38 > *(s32 *)&obj->unkB4) {
+                obj->unk38 = *(s32 *)&obj->unkB4;
+                obj->unk80 = 0;
+            } else if (!obj->unkC && obj->unk38 > obj->unk34) {
+                obj->unk38 = obj->unk34;
+                obj->unk80 = 0;
+            }
+        } else {
+            obj->unk38 += obj->unk80;
+            if (obj->unk38 < *(s32 *)&obj->unkB8) {
+                obj->unk38 = *(s32 *)&obj->unkB8;
+                obj->unk80 = 0;
+            } else if (!obj->unkC && obj->unk38 < obj->unk34) {
+                obj->unk38 = obj->unk34;
+                obj->unk80 = 0;
+            }
+        }
         obj->unk30 = (obj->unk38 >> 8) & 0xFFF;
         obj->unk8C = (0x1000 - obj->unk30) & 0xFFF;
         break;
     case 1:
-        rotateToLimit(obj);
+        if (obj->unk80 > 0) {
+            obj->unk38 += obj->unk80;
+            if (obj->unk38 > *(s32 *)&obj->unkB4) {
+                obj->unk38 = *(s32 *)&obj->unkB4;
+                obj->unk80 = 0;
+            } else if (!obj->unkC && obj->unk38 > obj->unk34) {
+                obj->unk38 = obj->unk34;
+                obj->unk80 = 0;
+            }
+        } else {
+            obj->unk38 += obj->unk80;
+            if (obj->unk38 < *(s32 *)&obj->unkB8) {
+                obj->unk38 = *(s32 *)&obj->unkB8;
+                obj->unk80 = 0;
+            } else if (!obj->unkC && obj->unk38 < obj->unk34) {
+                obj->unk38 = obj->unk34;
+                obj->unk80 = 0;
+            }
+        }
         obj->unk30 = (obj->unk38 >> 8) & 0xFFF;
         obj->unk8C = (0x1800 - obj->unk30) & 0xFFF;
         break;
     case 2:
-        rotateToLimit(obj);
+        if (obj->unk80 > 0) {
+            obj->unk38 += obj->unk80;
+            if (obj->unk38 > *(s32 *)&obj->unkB4) {
+                obj->unk38 = *(s32 *)&obj->unkB4;
+                obj->unk80 = 0;
+            } else if (!obj->unkC && obj->unk38 > obj->unk34) {
+                obj->unk38 = obj->unk34;
+                obj->unk80 = 0;
+            }
+        } else {
+            obj->unk38 += obj->unk80;
+            if (obj->unk38 < *(s32 *)&obj->unkB8) {
+                obj->unk38 = *(s32 *)&obj->unkB8;
+                obj->unk80 = 0;
+            } else if (!obj->unkC && obj->unk38 < obj->unk34) {
+                obj->unk38 = obj->unk34;
+                obj->unk80 = 0;
+            }
+        }
         obj->unk30 = (obj->unk38 >> 8) & 0xFFF;
         obj->unk8C = (0x1800 - obj->unk30) & 0xFFF;
         break;
     case 3:
-        rotateToLimit(obj);
+        if (obj->unk80 > 0) {
+            obj->unk38 += obj->unk80;
+            if (obj->unk38 > *(s32 *)&obj->unkB4) {
+                obj->unk38 = *(s32 *)&obj->unkB4;
+                obj->unk80 = 0;
+            } else if (!obj->unkC && obj->unk38 > obj->unk34) {
+                obj->unk38 = obj->unk34;
+                obj->unk80 = 0;
+            }
+        } else {
+            obj->unk38 += obj->unk80;
+            if (obj->unk38 < *(s32 *)&obj->unkB8) {
+                obj->unk38 = *(s32 *)&obj->unkB8;
+                obj->unk80 = 0;
+            } else if (!obj->unkC && obj->unk38 < obj->unk34) {
+                obj->unk38 = obj->unk34;
+                obj->unk80 = 0;
+            }
+        }
         obj->unk30 = (obj->unk38 >> 8) & 0xFFF;
         obj->unk8C = (0x1400 - obj->unk30) & 0xFFF;
         break;

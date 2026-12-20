@@ -73,39 +73,6 @@ INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011A328", func_8011A538);
 void func_800EDFA0(Obj *obj);
 void func_8010E750(Obj *obj);
 
-/* Apply the two camera offsets in sequence. */
-static inline void applyCameraOffset(Obj *obj) {
-    /* The raw store keeps the vertical offset load after updating X. */
-    *(s32 *)obj->unk40 += D_8009BCAC * 256;
-    obj->y.w += D_8009BCAE * 256;
-}
-
-/* Move by the current velocity and apply downward acceleration. */
-static inline void advanceFlight(Obj *obj) {
-    obj->unk40->w += obj->unk7C * 256;
-    obj->y.w += obj->unk7E * 256;
-    obj->unk7E += 64;
-}
-
-/* Restore the saved object and switch to substate 14. */
-static inline void restoreLink(Obj *obj) {
-    D_8009C650 = *(Obj **)obj->padE4;
-    D_8009B698[8] = 0;
-    obj->unkA5 = 0;
-    obj->unk5 = 14;
-    obj->unk6 = 0;
-}
-
-/* Reset the linked flags and enter substate 50. */
-static inline void clearLink(Obj *obj) {
-    D_8009B698[8] = 0;
-    obj->unkAC = 0;
-    obj->unkA7 = 0;
-    obj->unk9C = 0;
-    obj->unk5 = 50;
-    obj->unk6 = 0;
-}
-
 /* Start flight, update contact and motion, and handle the action button. */
 void func_8011A650(Obj *obj) {
     Obj *child;
@@ -161,9 +128,13 @@ void func_8011A650(Obj *obj) {
         obj->unk6++;
         /* fall through */
     case 1:
-        applyCameraOffset(obj);
+        /* The raw store keeps the vertical offset load after updating X. */
+        *(s32 *)obj->unk40 += D_8009BCAC * 256;
+        obj->y.w += D_8009BCAE * 256;
         func_80022A50(obj);
-        advanceFlight(obj);
+        obj->unk40->w += obj->unk7C * 256;
+        obj->y.w += obj->unk7E * 256;
+        obj->unk7E += 64;
         func_8010E750(obj);
         if (obj->unk7E >= -899) {
             func_800EDFA0(obj);
@@ -247,12 +218,20 @@ void func_8011AAF4(Obj *obj) {
         obj->unk6++;
         /* fall through */
     case 2:
-        applyCameraOffset(obj);
+        /* The raw store keeps the vertical offset load after updating X. */
+        *(s32 *)obj->unk40 += D_8009BCAC * 256;
+        obj->y.w += D_8009BCAE * 256;
         func_80022A50(obj);
-        advanceFlight(obj);
+        obj->unk40->w += obj->unk7C * 256;
+        obj->y.w += obj->unk7E * 256;
+        obj->unk7E += 64;
         func_8010E750(obj);
         if (obj->unkAC == 2) {
-            restoreLink(obj);
+            D_8009C650 = *(Obj **)obj->padE4;
+            D_8009B698[8] = 0;
+            obj->unkA5 = 0;
+            obj->unk5 = 14;
+            obj->unk6 = 0;
             break;
         }
         func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16);
@@ -284,7 +263,12 @@ void func_8011AAF4(Obj *obj) {
                 obj->unk5 = 2;
             }
         } else if (obj->padC8[0]) {
-            clearLink(obj);
+            D_8009B698[8] = 0;
+            obj->unkAC = 0;
+            obj->unkA7 = 0;
+            obj->unk9C = 0;
+            obj->unk5 = 50;
+            obj->unk6 = 0;
         }
         break;
     }
@@ -310,11 +294,19 @@ void func_8011ADC0(Obj *obj) {
         obj->unk6 = 2;
         break;
     case 2:
-        applyCameraOffset(obj);
+        /* The raw store keeps the vertical offset load after updating X. */
+        *(s32 *)obj->unk40 += D_8009BCAC * 256;
+        obj->y.w += D_8009BCAE * 256;
         func_8011032C(obj);
-        advanceFlight(obj);
+        obj->unk40->w += obj->unk7C * 256;
+        obj->y.w += obj->unk7E * 256;
+        obj->unk7E += 64;
         if (obj->unkAC == 2) {
-            restoreLink(obj);
+            D_8009C650 = *(Obj **)obj->padE4;
+            D_8009B698[8] = 0;
+            obj->unkA5 = 0;
+            obj->unk5 = 14;
+            obj->unk6 = 0;
             break;
         }
         if (obj->unk7E > 0) {
@@ -337,7 +329,12 @@ void func_8011ADC0(Obj *obj) {
                 obj->unk6 = 2;
             }
         } else if (obj->padC8[0]) {
-            clearLink(obj);
+            D_8009B698[8] = 0;
+            obj->unkAC = 0;
+            obj->unkA7 = 0;
+            obj->unk9C = 0;
+            obj->unk5 = 50;
+            obj->unk6 = 0;
         }
         break;
     }

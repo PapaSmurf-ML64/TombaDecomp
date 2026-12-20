@@ -4,18 +4,6 @@
 void func_80118998(Obj *obj);
 void func_80118C48(Obj *obj);
 
-/* Set rotation limits and the starting angle for a subtype. */
-static inline void setRotation(Obj *obj, s32 *limits, s32 high, s32 low,
-                               s32 angle, u8 subtype, s32 base) {
-    limits[0] = high;
-    limits[1] = low;
-    obj->unk38 = angle;
-    obj->unk3 = subtype;
-    obj->unk34 = 0;
-    obj->unk30 = (obj->unk38 >> 8) & 0xFFF;
-    obj->unk8C = (base - obj->unk30) & 0xFFF;
-}
-
 /* Initialize the rotation range and turn on contact or under continuous drive. */
 void func_80118DBC(Obj *obj) {
     s32 *limits = (s32 *)((u8 *)obj + 0xB4);
@@ -61,32 +49,86 @@ void func_80118DBC(Obj *obj) {
         case 0:
         case 13:
         case 15:
-            setRotation(obj, limits, 0x80000, -0x40000, 0x80000, 1, 0x1800);
+            limits[0] = 0x80000;
+            limits[1] = -0x40000;
+            obj->unk38 = 0x80000;
+            obj->unk3 = 1;
+            obj->unk34 = 0;
+            obj->unk30 = (obj->unk38 >> 8) & 0xFFF;
+            obj->unk8C = (0x1800 - obj->unk30) & 0xFFF;
             break;
         case 1:
         case 7:
-            setRotation(obj, limits, 0xC0000, -0x40000, 0xC0000, 2, 0x1800);
+            limits[0] = 0xC0000;
+            limits[1] = -0x40000;
+            obj->unk38 = 0xC0000;
+            obj->unk3 = 2;
+            obj->unk34 = 0;
+            obj->unk30 = (obj->unk38 >> 8) & 0xFFF;
+            obj->unk8C = (0x1800 - obj->unk30) & 0xFFF;
             break;
         case 2:
-            setRotation(obj, limits, 0x80000, 0x40000, 0x40000, 3, 0x1400);
+            limits[0] = 0x80000;
+            limits[1] = 0x40000;
+            obj->unk38 = 0x40000;
+            obj->unk3 = 3;
+            obj->unk34 = 0;
+            obj->unk30 = (obj->unk38 >> 8) & 0xFFF;
+            obj->unk8C = (0x1400 - obj->unk30) & 0xFFF;
             break;
         case 12:
-            setRotation(obj, limits, 0x40000, 0, 0, 3, 0x1400);
+            limits[0] = 0x40000;
+            limits[1] = 0;
+            obj->unk38 = 0;
+            obj->unk3 = 3;
+            obj->unk34 = 0;
+            obj->unk30 = (obj->unk38 >> 8) & 0xFFF;
+            obj->unk8C = (0x1400 - obj->unk30) & 0xFFF;
             break;
         case 5:
-            setRotation(obj, limits, 0, -0x40000, 0, 3, 0x1400);
+            limits[0] = 0;
+            limits[1] = -0x40000;
+            obj->unk38 = 0;
+            obj->unk3 = 3;
+            obj->unk34 = 0;
+            obj->unk30 = (obj->unk38 >> 8) & 0xFFF;
+            obj->unk8C = (0x1400 - obj->unk30) & 0xFFF;
             break;
         case 9:
-            setRotation(obj, limits, 0xC0000, 0x80000, 0x80000, 3, 0x1400);
+            limits[0] = 0xC0000;
+            limits[1] = 0x80000;
+            obj->unk38 = 0x80000;
+            obj->unk3 = 3;
+            obj->unk34 = 0;
+            obj->unk30 = (obj->unk38 >> 8) & 0xFFF;
+            obj->unk8C = (0x1400 - obj->unk30) & 0xFFF;
             break;
         case 8:
-            setRotation(obj, limits, 0x40000, 0, 0x40000, 3, 0x1400);
+            limits[0] = 0x40000;
+            limits[1] = 0;
+            obj->unk38 = 0x40000;
+            obj->unk3 = 3;
+            obj->unk34 = 0;
+            obj->unk30 = (obj->unk38 >> 8) & 0xFFF;
+            obj->unk8C = (0x1400 - obj->unk30) & 0xFFF;
             break;
         case 14:
-            setRotation(obj, limits, 0, -0x40000, -0x40000, 3, 0x1400);
+            limits[0] = 0;
+            limits[1] = -0x40000;
+            obj->unk38 = -0x40000;
+            obj->unk3 = 3;
+            obj->unk34 = 0;
+            obj->unk30 = (obj->unk38 >> 8) & 0xFFF;
+            obj->unk8C = (0x1400 - obj->unk30) & 0xFFF;
             break;
         case 10:
-            setRotation(obj, limits, 0xC0000, 0x80000, 0xC0000, 3, 0x1400);
+            limits[0] = 0xC0000;
+            limits[1] = 0x80000;
+            obj->unk38 = 0xC0000;
+            obj->unk3 = 3;
+            obj->unk34 = 0;
+            obj->unk30 = (obj->unk38 >> 8) & 0xFFF;
+            obj->unk8C = (0x1400 - obj->unk30) & 0xFFF;
             break;
         }
         break;
@@ -193,19 +235,6 @@ void func_80119124(Obj *obj) {
     }
 }
 
-/* Set up a strip between two points with a width of twelve units. */
-static inline void setStrip(GteSVec *a, GteSVec *b, GteSVec *c, GteSVec *d,
-                            s16 x0, s16 y0, s16 x1, s16 y1) {
-    a->x = x0;
-    a->y = y0;
-    b->x = x0 + 12;
-    b->y = y0;
-    c->x = x1;
-    c->y = y1;
-    d->x = x1 + 12;
-    d->y = y1;
-}
-
 /* Initialize four vertices for the selected strip. */
 void func_801192A8(Obj *obj) {
     GteSVec *a = (GteSVec *)((u8 *)obj + 0xB4);
@@ -218,19 +247,54 @@ void func_801192A8(Obj *obj) {
         obj->unk0 = 2;
         switch (obj->unkF) {
         case 0:
-            setStrip(a, b, c, d, 1892, -326, 2136, -80);
+            a->x = 1892;
+            a->y = -326;
+            b->x = 1892 + 12;
+            b->y = -326;
+            c->x = 2136;
+            c->y = -80;
+            d->x = 2136 + 12;
+            d->y = -80;
             break;
         case 1:
-            setStrip(a, b, c, d, 2064, -306, 2354, -80);
+            a->x = 2064;
+            a->y = -306;
+            b->x = 2064 + 12;
+            b->y = -306;
+            c->x = 2354;
+            c->y = -80;
+            d->x = 2354 + 12;
+            d->y = -80;
             break;
         case 2:
-            setStrip(a, b, c, d, 2258, -300, 2480, -80);
+            a->x = 2258;
+            a->y = -300;
+            b->x = 2258 + 12;
+            b->y = -300;
+            c->x = 2480;
+            c->y = -80;
+            d->x = 2480 + 12;
+            d->y = -80;
             break;
         case 3:
-            setStrip(a, b, c, d, 2366, -316, 2510, -198);
+            a->x = 2366;
+            a->y = -316;
+            b->x = 2366 + 12;
+            b->y = -316;
+            c->x = 2510;
+            c->y = -198;
+            d->x = 2510 + 12;
+            d->y = -198;
             break;
         case 4:
-            setStrip(a, b, c, d, 2510, -198, 2839, -80);
+            a->x = 2510;
+            a->y = -198;
+            b->x = 2510 + 12;
+            b->y = -198;
+            c->x = 2839;
+            c->y = -80;
+            d->x = 2839 + 12;
+            d->y = -80;
             break;
         }
         a->z = 0;
@@ -305,24 +369,20 @@ s32 func_80119574(Obj *obj) {
 
 extern u8 D_8009C274, D_8009C432;
 
-/* Read the position pointer after setting the camera mode. */
-static inline void focusCamera(Obj *obj) {
-    D_8009BCA7 = 1;
-    D_8009BCA6 = 1;
-    D_8009BCAA = 1;
-    D_800A38BB = 3;
-    D_800A38D0 = 0;
-    D_1F80018C = (*(Fix32 *volatile *)&obj->unk40)->w;
-    D_1F800190 = obj->y.w;
-}
-
 /* Focus the camera and scale up the object before activating its children. */
 void func_80119688(Obj *obj) {
     Obj *child;
 
     switch (obj->unk6) {
     case 0:
-        focusCamera(obj);
+        /* Read the position pointer after setting the camera mode. */
+        D_8009BCA7 = 1;
+        D_8009BCA6 = 1;
+        D_8009BCAA = 1;
+        D_800A38BB = 3;
+        D_800A38D0 = 0;
+        D_1F80018C = (*(Fix32 *volatile *)&obj->unk40)->w;
+        D_1F800190 = obj->y.w;
         obj->unk20 = 60;
         obj->unk6++;
         break;
@@ -364,7 +424,14 @@ void func_80119818(Obj *obj) {
         if (obj->unk1 && func_80119574(obj)) {
             obj->unk6++;
             D_800A5398.unk0 = 2;
-            focusCamera(obj);
+            /* Read the position pointer after setting the camera mode. */
+            D_8009BCA7 = 1;
+            D_8009BCA6 = 1;
+            D_8009BCAA = 1;
+            D_800A38BB = 3;
+            D_800A38D0 = 0;
+            D_1F80018C = (*(Fix32 *volatile *)&obj->unk40)->w;
+            D_1F800190 = obj->y.w;
             obj->unk20 = 10;
         }
         break;
@@ -423,17 +490,6 @@ void func_80119818(Obj *obj) {
 
 extern u16 D_8012E5C8[];
 extern s16 D_8012E608[];
-
-/* Test the active camera window in horizontal then vertical order. */
-static inline s32 inView(Obj *obj) {
-    if (!D_8009BCA2) {
-        return 0;
-    }
-    if ((u16)(obj->unk40->h.i - D_1F800176) > 300) {
-        return 0;
-    }
-    return (u16)(D_1F800186 - (obj->y.h.i + 16)) <= 200;
-}
 
 /* Initialize the transition object and draw its two scaled child sprites. */
 void func_80119AC8(Obj *obj) {
@@ -539,7 +595,13 @@ void func_80119AC8(Obj *obj) {
             func_80022E44(obj);
             switch (obj->unk5) {
             case 0: {
-                if (inView(obj)) {
+                s32 visible;
+                if (!D_8009BCA2 || (u16)(obj->unk40->h.i - D_1F800176) > 300) {
+                    visible = 0;
+                } else {
+                    visible = (u16)(D_1F800186 - (obj->y.h.i + 16)) <= 200;
+                }
+                if (visible) {
                     obj->unk5++;
                 }
                 break;
