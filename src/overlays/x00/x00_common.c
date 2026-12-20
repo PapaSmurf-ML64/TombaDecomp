@@ -2982,7 +2982,129 @@ void func_80100BCC(Obj *o) {
     o->unk6++;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80100C98);
+/* Release the held actor, then switch animations when contact resumes. */
+void func_80100C98(Obj *o) {
+    Obj *held;
+    u8 *h;
+
+    switch (o->unk6) {
+    case 0:
+        o->unkA4 = 0;
+        o->unkA5 = 0;
+        o->unk9C = 2;
+        o->unkA7 = 0;
+        o->unkB2 = 0;
+        o->unk7C = 0;
+        o->unk7E = 0;
+        *(u16 *)(D_8009B698 + 0x20) = 0;
+        o->unk1 = 1;
+        if (o->unk0 == 2)
+            o->unkE0 = 140;
+        o->unk22 = 0;
+        if (o->unkAC >= 2) {
+            D_8009C650 = D_800A547C;
+            D_8009C650->unk4 = 2;
+            D_8009C650->unk5 = 2;
+            D_8009C650->unk6 = 0;
+        }
+        o->unkAC = 0;
+        D_8009BC9C = 0;
+        o->unkC7 = 1;
+        o->unk9D = 0;
+        o->unkC6 = 0;
+        o->unkE3 = 0;
+        D_8009B698[0] = 0;
+        held = D_8009E454;
+        if (held && (s32)held != 1) {
+            switch (held->unk2) {
+            case 5:
+                held->unk6A = 0;
+                break;
+            case 33:
+                held->unk68 = 0;
+                break;
+            }
+        }
+        o->unk6++;
+        if (o->unk69 != 1 && !func_800431CC(o, 4, 0))
+            break;
+        D_8009B698[8] = 0;
+        o->unkA4 = 0;
+        o->unkA5 = 0;
+        o->unk9C = 0;
+        o->unkAC = 0;
+        o->unkB2 = 0;
+        o->unk7C = 0;
+        o->unk7E = 0;
+        o->unk8C = D_80114638[o->unkB0];
+        *(u16 *)(D_8009B698 + 0x20) = 0;
+        o->unk24 = D_800108A8;
+        func_80022A24(o, 0);
+        *(u16 *)(D_8009B698 + 0x2E) = 0xFFFF;
+        *(u16 *)(D_8009B698 + 0x28) = 0xFFFF;
+        *(u16 *)(D_8009B698 + 0x2A) = 0xFFFF;
+        if (!D_8009C617) {
+            D_8009C617 = 1;
+            D_8009BCA2 = 1;
+        }
+        o->unk6 = 2;
+        break;
+    case 1:
+        func_800EDFA0(o);
+        func_80022A50(o);
+        D_8009B698[8] = 1;
+        o->unk9E = 0;
+        o->unkB0 = 0;
+        o->unkB6 = 0;
+        func_8010E444(o);
+        func_80022924(o);
+        func_80022A50(o);
+        h = D_8009B698;
+        *(u16 *)(h + 0x2C) = 4;
+        if (*(u16 *)(h + 0x2E) != 4) {
+            *(u16 *)(h + 0x2C) = 4;
+            func_800EEF64(o);
+            func_80022A24(o, 0);
+            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+        }
+        if (o->unk69 != 1 && !func_800431CC(o, 4, 0))
+            break;
+        func_800200EC(28, 127);
+        D_8009B698[8] = 0;
+        o->unkA4 = 0;
+        o->unkA5 = 0;
+        o->unk9C = 0;
+        o->unkAC = 0;
+        o->unkB2 = 0;
+        o->unk7C = 0;
+        o->unk7E = 0;
+        o->unk8C = D_80114638[o->unkB0];
+        *(u16 *)(D_8009B698 + 0x20) = 0;
+        o->unk24 = D_800108A8;
+        func_80022A24(o, 0);
+        *(u16 *)(D_8009B698 + 0x2E) = 0xFFFF;
+        *(u16 *)(D_8009B698 + 0x28) = 0xFFFF;
+        *(u16 *)(D_8009B698 + 0x2A) = 0xFFFF;
+        if (!D_8009C617) {
+            D_8009C617 = 1;
+            D_8009BCA2 = 1;
+        }
+        o->unk6++;
+        break;
+    case 2:
+        if (D_8009C377) {
+            func_800F0668(o);
+        } else {
+            *(u16 *)(D_8009B698 + 0x2C) = 0;
+            o->unk24 = D_800108A8;
+            func_80022A24(o, 0);
+        }
+        if (o->unk69)
+            o->y.h.i += 2;
+        func_800431CC(o, 0, 0);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801010D4);
 
