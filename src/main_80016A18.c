@@ -175,8 +175,7 @@ void func_80016DDC(u8 r, u8 g, u8 b) {
     PutDrawEnv(draw);
 }
 
-/* NONMATCHING: binding the previous entry address to v1 leaves 4/31 words
-   different in the inner link load and cursor updates. */
+/* NONMATCHING notes: With previous address in v1 and only the inner link in a1, 3/31 words differ in the first link load, comparison and cursor decrement. */
 INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_80016F5C);
 
 /* Initialise the 3 thread slots: clear state, assign 2KB stacks from 0x801FE400, and set the BIOS TCB SR (0x40000404) for each. */
@@ -433,8 +432,108 @@ void func_80017734(void)
     D_8009EBA0 = 0;
 }
 
-/* NONMATCHING: 18/194 words differ in the order of the camera and game-state resets. */
-INCLUDE_ASM("asm/nonmatchings/main_80016A18", func_800177D8);
+extern u8 D_1F8001AB, D_1F8001B3;
+extern u8 D_8009C3F8, D_8009C411, D_8009C420, D_8009C421, D_8009C422, D_8009C423;
+extern u8 D_8009C427, D_8009C42C, D_8009C42D, D_8009C42E;
+
+/* Initialize the camera, stage defaults and starting item list. */
+void func_800177D8(void) {
+    u16 *stage = &D_8009BCC8;
+    /* Reuse the seed and sentinel registers for the two defaults loaded next.
+       The separate blocks keep the scratchpad reads after the camera stores. */
+    register s32 value __asm__("v0");
+    register u32 state __asm__("v1");
+    u32 skipList;
+    s32 enabled;
+
+    memset(stage, 0, 0x988);
+    memset(D_8009BC98, 0, 0x2C);
+    func_80024AEC(&D_1F8000C0.mat);
+    D_1F8000C0.h[5] = -544;
+    D_1F8000C0.h[7] = 160;
+    D_1F8000C0.h[9] = -120;
+
+    do {
+        value = 0x45;
+        state = 0xFF;
+        D_1F800200 = value;
+        value = 3;
+        D_1F8000C0.h[1] = 0;
+        D_1F8000C0.h[3] = 0;
+        D_1F8000C0.h[11] = 0;
+        D_1F8003D2 = state;
+        D_1F8003D3 = state;
+        D_8009BCD4 = 0;
+        *stage = 0;
+        D_8009BCDF = state;
+        D_8009C3F8 = state;
+    } while (0);
+    do {
+        state = (u16)D_8009E744;
+        skipList = D_1F8001B3;
+        enabled = 1;
+    } while (0);
+
+    D_8009BCE8 = value;
+    D_8009BCDA = 9;
+    D_8009BCD9 = 4;
+    D_8009BCD8 = 4;
+    D_1F8003CE = 0;
+    D_1F8001C8 = 0;
+    D_1F8003D1 = 0;
+    D_8009EBA0 = 0;
+    D_8009BCCA = 0;
+    D_8009C10B[0] = 0;
+    D_8009BCDB = enabled;
+    D_8009C217 = enabled;
+    D_8009C10C[0] = enabled;
+    D_8009C338 = 0x5DA;
+    D_8009C33A = 0x639;
+    D_8009C33C = 0x691;
+    D_8009C284 = state;
+
+    if (!skipList) {
+        if (D_1F8001AB) {
+            D_8009C50C[0] = 27;
+            D_8009C50C[1] = 33;
+            D_8009C50C[2] = 34;
+            D_8009C50C[3] = 21;
+            D_8009C50C[4] = 22;
+            D_8009C50C[5] = 23;
+            D_8009C50C[6] = 32;
+            D_8009C50C[7] = 29;
+            D_8009C50C[8] = 24;
+            D_8009C50C[9] = 28;
+            D_8009C50C[10] = 5;
+            D_8009C50C[11] = 6;
+            D_8009C50C[12] = 36;
+            D_8009C50C[13] = 20;
+            D_8009C60C = 14;
+            D_8009C427 = enabled;
+            D_8009C42D = enabled;
+            D_8009C42E = enabled;
+            D_8009C421 = enabled;
+            D_8009C422 = enabled;
+            D_8009C423 = enabled;
+            D_8009C424 = enabled;
+            D_8009C42C = enabled;
+            D_8009C429 = enabled;
+            D_8009C428 = enabled;
+            D_8009C411 = enabled;
+            D_8009C412 = enabled;
+            D_8009C430 = enabled;
+            D_8009C420 = enabled;
+            D_8009C60E = 0x8000;
+        } else {
+            D_8009C50C[0] = 27;
+            D_8009C50C[1] = 32;
+            D_8009C60C = 2;
+            D_8009C427 = enabled;
+            D_8009C42C = enabled;
+            D_8009C60E = 0x8000;
+        }
+    }
+}
 
 extern u8 D_8009BC98[], D_1F8003D0, D_800B07AC[];
 void func_80018F04(void);
