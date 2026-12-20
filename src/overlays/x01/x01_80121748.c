@@ -466,8 +466,50 @@ void func_80123188(Fix32 *position, u8 variant, s16 velocity) {
     }
 }
 
-/* NONMATCHING: 7/77 differ in model table and bounds register allocation. */
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80121748", func_8012325C);
+/* Set up the model and bounds, then play the sound and add item 11 on activation. */
+void func_8012325C(Obj *obj) {
+    /* Read the model pointer twice and keep its base and offset apart from
+       the bounds constants until the final pointer store. */
+    register u8 *table asm("v0");
+    u8 *volatile *model;
+    u8 *base;
+    s32 offset;
+
+    switch (obj->unk4) {
+    case 0:
+        if (!D_8009C122) {
+            model = (u8 *volatile *)&D_1F800334;
+            table = *model;
+            base = *model;
+            offset = ((s32 *)table)[9];
+            obj->unkA4 = 0;
+            obj->unk6C = 8;
+            obj->unk6E = 16;
+            obj->unk70 = 8;
+            obj->unk72 = 16;
+            obj->unk0 = 1;
+            obj->unk69 = 0;
+            obj->unk4++;
+            *(u8 **)((u8 *)obj + 0xA0) = base + offset;
+        } else {
+            obj->unk4 = 3;
+        }
+        break;
+    case 1:
+        func_80022E44(obj);
+        break;
+    case 2:
+        if (!D_8009C122) {
+            func_8001E220(22, 0, 0);
+            func_80029788(11, 1, 1);
+        }
+        obj->unk4++;
+        break;
+    case 3:
+        func_8001887C(obj);
+        break;
+    }
+}
 
 /* Set the first object's state and the second object's flag when the pair check succeeds. */
 void func_80123390(u8 *a, u8 *b) {
@@ -1266,8 +1308,39 @@ void func_80124C74(u8 *a, u8 *b) {
     }
 }
 
-/* NONMATCHING notes: vertical bounds and profile lookup registers, 16/84 words differ. */
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80121748", func_80124CCC);
+/* Check a height-dependent contact profile and copy the facing on a hit. */
+void func_80124CCC(Obj *a, Obj *b) {
+    s16 dy, dx, index, offset, width;
+    s16 *table;
+
+    if (b->unk0 & 4) {
+        return;
+    }
+    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) > 90) {
+        return;
+    }
+    dy = a->y.h.i - b->y.h.i;
+    /* Keep the height test and profile lookup in the same register. */
+    offset = dy + (b->unk70 + a->unk70);
+    if ((u16)offset > a->unk72 + b->unk72) {
+        return;
+    }
+    index = -dy - 24;
+    table = D_8013B9DC[b->unk3];
+    if (index < 0) {
+        index = 0;
+    }
+    offset = table[index >> 3];
+    dx = a->unk40->h.i - (b->unk40->h.i + offset);
+    width = b->unk6C + a->unk6C;
+    if ((u16)(dx + width) > b->unk6E + a->unk6E) {
+        return;
+    }
+    if (func_800508E4((u8 *)a, (u8 *)b)) {
+        b->unk2E = a->unk2E & 1;
+    }
+    D_1F80019E = 0;
+}
 
 /* Record the reaction strength and choose the affected object's facing. */
 void func_80124E1C(Obj *obj, Obj *other) {
@@ -1822,7 +1895,7 @@ void func_80125FFC(u8 *a, u8 *b) {
     }
 }
 
-/* NONMATCHING notes: local frame, contact profile and facing branch allocation, best 60/88 words differ. */
+/* NONMATCHING notes: GCC negates the vertical delta before scaling the subtype for the profile lookup, 2/88 words differ. */
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80121748", func_80126064);
 
 /* Record the contact and relative offsets for a subtype-six object. */
@@ -2123,8 +2196,47 @@ s32 func_801269B4(Obj *first, Obj *second) {
     return func_801263AC(first, second, 2, ((u32)second->unk8C + 0x400) & 0xFFF);
 }
 
-/* NONMATCHING notes: vertical overlap and slope calculation registers, 24/99 words differ. */
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80121748", func_80126A38);
+/* Snap the object to a sloped surface and carry over its angle. */
+s32 func_80126A38(Obj *obj, Obj *other) {
+    s16 x, left, y, extent;
+    s16 bottom, dx, dy, width, rise;
+    s16 base, top;
+
+    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 45) > 90) {
+        return 0;
+    }
+    x = obj->unk40->h.i;
+    left = other->unk40->h.i;
+    extent = other->unk6C;
+    if ((u16)(extent + (x - left)) > other->unk6E) {
+        return 0;
+    }
+    top = obj->y.h.i;
+    y = other->y.h.i;
+    dy = top - y;
+    bottom = obj->unk72 - obj->unk70;
+    dy += bottom + other->unk70;
+    if ((u16)dy > obj->unk72 + other->unk72 + 64) {
+        return 0;
+    }
+    width = other->unk30 - left;
+    rise = other->unk34 - y;
+    dx = x - (left - extent);
+    if (dx <= 0) {
+        width = 0;
+    } else {
+        width = (dx * rise) / width;
+    }
+    base = other->y.h.i;
+    if (base + width > obj->y.h.i + bottom) {
+        return 0;
+    }
+    obj->y.h.i = base + width - bottom;
+    obj->y.h.frac = 0;
+    obj->unk69 = 1;
+    obj->unk38 = other->unk8C;
+    return 1;
+}
 
 extern s32 func_80055ED4(Obj *obj, Obj *other);
 
@@ -2363,8 +2475,6 @@ void func_8012738C(Obj *obj, Obj *other) {
     }
 }
 
-s32 func_80126A38(Obj *obj, Obj *other);
-
 /* Clear the scratch counter on a successful object-pair check. */
 void func_80127414(Obj *obj, Obj *other) {
     if ((s16)func_80126A38(obj, other)) {
@@ -2372,8 +2482,52 @@ void func_80127414(Obj *obj, Obj *other) {
     }
 }
 
-/* NONMATCHING notes: camera x and object position load order, 4/112 words differ. */
-INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80121748", func_80127448);
+extern u8 D_8013BB18[], D_8013BB28[];
+
+/* Turn toward the saved position outside its bounds, or choose a nearby action. */
+void func_80127448(Obj *obj) {
+    s16 *data = (s16 *)&obj->unkB4;
+    s32 outside;
+
+    if ((u16)(obj->y.h.i - data[1] + 200) > 400) {
+        outside = 2;
+    } else {
+        outside = (u16)(obj->unk40->h.i - data[0] + 240) > 480;
+    }
+    if (outside) {
+        obj->unk22 = 1;
+        obj->unk2E = obj->unk40->h.i > data[0];
+        obj->unk5 = 1;
+        if (outside == 2) {
+            if (obj->y.h.i > data[1] || data[4] == 1) {
+                obj->unk5 = 3;
+            } else {
+                obj->unk22 = 2;
+            }
+        }
+    } else {
+        /* Keep the axis in v1 and finish the state writes before loading camera X. */
+        register Fix32 *axis asm("v1");
+
+        do {
+            axis = obj->unk40;
+            obj->unk22 = 0;
+            obj->unk5 = 0;
+        } while (0);
+        if ((u16)(D_1F80016A - axis->h.i + 240) <= 480 &&
+            (u16)(D_1F80016E - obj->y.h.i + 160) <= 320) {
+            if (obj->unkA7) {
+                obj->unk5 = D_8013BB18[func_80022570() & 15];
+            } else {
+                obj->unk5 = D_8013BB28[func_80022570() & 15];
+            }
+            if (!obj->unk5) {
+                obj->unk5++;
+            }
+            obj->unk2E = D_1F80016A < obj->unk40->h.i;
+        }
+    }
+}
 
 extern u8 D_8013BAF0[], D_8013BB00[];
 extern void *D_8013F028, *D_8013F030;
@@ -2473,7 +2627,6 @@ void func_80127608(Obj *obj) {
 
 extern u8 D_8013BB10[];
 extern void *D_8013EFEC;
-void func_80127448(Obj *obj);
 
 /* Follow the ground until a wall, gap or timeout changes the movement mode. */
 void func_8012791C(Obj *obj) {
