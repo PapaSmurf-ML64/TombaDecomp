@@ -4,7 +4,9 @@ All 17 area overlays start with the same engine module (code 0x800E9120-0x80113D
 The other 16 area overlays include `src/overlays/x00/x00_common.c` directly.
 The progress table counts this common code once.
 
-The 90 animation pointers at `D_800E7764` precede the shared jump tables.
+The 90 animation pointers at `D_800E7764` sit between two groups of shared
+jump tables. Keep their `INCLUDE_RODATA` beside `func_800EEF64` so the
+linker preserves that order.
 The tables belong to the corresponding functions in the common C file.
 The stage dispatchers call area-specific functions. In other areas those
 addresses can fall inside unrelated code or data, so the linker uses

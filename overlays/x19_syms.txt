@@ -135,3 +135,4 @@ func_8012D3D8 = 0x8012D3D8; // type:func
 func_80134000 = 0x80134000; // type:func
 func_8013A4EC = 0x8013A4EC; // type:func
 func_801151F8 = 0x801151F8; // type:func size:0x15C
+D_800E7764 = 0x800E7764; // size:0x168 force_not_migration:True

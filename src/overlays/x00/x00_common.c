@@ -778,6 +778,7 @@ typedef struct {
 
 /* The shared animation table precedes the area jump tables. */
 extern CommonAnimations D_800E7764;
+INCLUDE_RODATA("asm/overlays/x00/nonmatchings/x00_common", D_800E7764);
 
 /* Set the animation indexed by the current status entry. */
 void func_800EEF64(Obj *o) {

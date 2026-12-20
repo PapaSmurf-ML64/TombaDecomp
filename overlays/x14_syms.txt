@@ -243,3 +243,4 @@ func_80122E44 = 0x80122E44; // function_owner:func_80122DF0
 func_80123038 = 0x80123038; // function_owner:func_80122DF0
 func_80115214 = 0x80115214; // function_owner:func_80115524
 jtbl_80115274 = 0x80115274; // type:jtbl function_owner:func_80116DF8
+D_800E7764 = 0x800E7764; // size:0x168 force_not_migration:True

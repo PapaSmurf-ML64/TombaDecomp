@@ -57,6 +57,9 @@ def reconcile(path, fresh_text, seg_asm):
     src = re.sub(r'(/\* NONMATCHING[^\n]*\*/\n)?INCLUDE_ASM\("[^"]+", (\w+)\);\n\n?', drop, src)
     present = set(re.findall(r'INCLUDE_ASM\("[^"]+", (\w+)\)', src)) | set(FUNC_DEF.findall(src))
     orphans = [f for f in FUNC_DEF.findall(src) if f not in have]
+    # Standalone rodata belongs at a specific point in the C file. Its
+    # address is unrelated to where an INCLUDE_ASM stub would go.
+    present.update(re.findall(r'INCLUDE_RODATA\("[^"]+", (\w+)\)', src))
     missing = sorted(have - present)
     asm_dir = re.search(r'INCLUDE_ASM\("([^"]+)"', fresh_text).group(1)
     stub_re = re.compile(r'^INCLUDE_ASM\("[^"]+", (func_[0-9A-F]{8})\);\n\n?', re.M)

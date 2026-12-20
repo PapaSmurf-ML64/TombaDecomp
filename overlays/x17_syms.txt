@@ -150,3 +150,4 @@ func_80117BD0 = 0x80117BD0; // type:func size:0x8C
 func_80117C5C = 0x80117C5C; // type:func size:0x224
 func_80115214 = 0x80115214; // function_owner:func_8011546C
 func_80115274 = 0x80115274; // function_owner:func_80116068
+D_800E7764 = 0x800E7764; // size:0x168 force_not_migration:True

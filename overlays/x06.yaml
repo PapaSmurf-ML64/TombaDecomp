@@ -35,8 +35,7 @@ segments:
     vram: 0x800E7388
     subsegments:
       - [0x0, rodata, header]
-      - [0x3DC, rodata, animations]
-      - [0x544, .rodata, x06_common]
+      - [0x4, .rodata, x06_common]
       - [0x1D98, c, x06_common]
   - name: x06_data
     type: code
