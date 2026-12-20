@@ -207,6 +207,12 @@ quotient reorders the earlier divisions. A local divisor of ten adds
 instructions to the conversion. Initializing both intensities at the
 top of the label loop matches that loop but changes the digit cursor
 and mask registers, leaving 19 differences.
+Use `x + (i - 2) * 8` for the label position to keep the X offset
+independent of the starting X. After resetting the digit pointer, use
+`if (digits[0] || digits[1])` to set the column to zero, otherwise one.
+Assigning `!digits[0] && !digits[1]` directly moves the pointer setup
+into the divisions and leaves 213 differences. Storing the units before
+the tens changes the earlier divisions and leaves 69 differences.
 
 In `func_800EB87C`, write the first four digits with `*digit++` and the
 last with `*digit`. This keeps the divisions in order. Binding the visible
