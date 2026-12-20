@@ -63,6 +63,7 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 | `func_8012C998` | Move the player left, then drop and return control. |
 | `func_80115E58` | Append visible model parts and cycle the palette in areas one and five. |
 | `func_801166B4` | Select the active subtypes and finish the texture animation on its even frame. |
+| `func_8011687C` | Alternate polygon V coordinates by 96 texels. The first three adjusted coordinates are shared across all four loops, while packed UV and extracted V values stay local to each loop. |
 | `func_80116C78` | Animate the six digits and the trailing display element, then release the slot. |
 | `func_8011700C` | Set up the visible digits in a free display slot. Probably: a score popup. |
 | `func_801174D8` | Choose the sprite palette and oscillate subtype two horizontally. |
@@ -265,12 +266,6 @@ offsets differently. Using a local center coordinate before the facing
 test matched the initial placement. Binding the horizontal offset and
 using a signed halfword angle for the first cosine improved register selection
 but left the projection branches merged.
-
-`func_8011687C` differs in 26 of 255 words. Separate signed halfword
-temporaries for packed coordinates, extracted V values and adjusted V
-values let GCC share the same packet traversal across all four groups.
-Binding the first three adjusted values to v1, t0 and t1 leaves differences
-in the second triangle coordinate and the shifts used to repack each group.
 
 `func_801252D4` differs in 3 of 320 words because GCC sets up the
 position pointer after both dialogue arguments for dialogue 9.

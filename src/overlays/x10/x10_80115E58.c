@@ -290,8 +290,164 @@ void func_801166B4(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: 26/255 words differ in triangle V extraction and the shifts used to repack adjusted coordinates. */
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_80115E58", func_8011687C);
+/* Alternate the V coordinates of four polygon groups by 96 texels. */
+void func_8011687C(Obj *obj) {
+    u8 state = obj->unk6;
+    s16 count;
+    s16 nextV0, nextV1, nextV2;
+    u16 *offset;
+
+    switch (state) {
+    case 0:
+        obj->unk6 = state + 1;
+        obj->unk20 = 6;
+        obj->unk22 = 0;
+        break;
+    case 1:
+        if (--obj->unk20 != 0) {
+            break;
+        }
+        offset = *(u16 **)((u8 *)obj + 0xA0);
+        obj->unk20 = 10;
+        obj->unk22++;
+
+        count = *(s32 *)offset;
+        offset += 2;
+        while (count) {
+            s16 uv0, uv1, uv2;
+            s16 v0, v1, v2;
+
+            uv0 = offset[7];
+            uv1 = offset[11];
+            uv2 = offset[15];
+            offset[7] = uv0 & 255;
+            offset[11] = uv1 & 255;
+            offset[15] = uv2 & 255;
+            v0 = uv0 >> 8;
+            v1 = uv1 >> 8;
+            v2 = uv2 >> 8;
+            if (obj->unk22 & 1) {
+                nextV0 = v0 + 96;
+                nextV1 = v1 + 96;
+                nextV2 = v2 + 96;
+            } else {
+                nextV0 = v0 - 96;
+                nextV1 = v1 - 96;
+                nextV2 = v2 - 96;
+            }
+            offset[7] |= (u16)nextV0 << 8;
+            offset[11] |= (u16)nextV1 << 8;
+            offset[15] |= (u16)nextV2 << 8;
+            offset += 16;
+            count--;
+        }
+        count = *(s32 *)offset;
+        offset += 2;
+        while (count) {
+            s16 uv0, uv1, uv2, uv3;
+            s16 v0, v1, v2, v3;
+            s16 nextV3;
+
+            uv0 = offset[7];
+            uv1 = offset[11];
+            uv2 = offset[15];
+            uv3 = offset[19];
+            offset[7] = uv0 & 255;
+            offset[11] = uv1 & 255;
+            offset[15] = uv2 & 255;
+            offset[19] = uv3 & 255;
+            v0 = uv0 >> 8;
+            v1 = uv1 >> 8;
+            v2 = uv2 >> 8;
+            v3 = uv3 >> 8;
+            if (obj->unk22 & 1) {
+                nextV0 = v0 + 96;
+                nextV1 = v1 + 96;
+                nextV2 = v2 + 96;
+                nextV3 = v3 + 96;
+            } else {
+                nextV0 = v0 - 96;
+                nextV1 = v1 - 96;
+                nextV2 = v2 - 96;
+                nextV3 = v3 - 96;
+            }
+            offset[7] |= (u16)nextV0 << 8;
+            offset[11] |= (u16)nextV1 << 8;
+            offset[15] |= (u16)nextV2 << 8;
+            offset[19] |= (u16)nextV3 << 8;
+            offset += 20;
+            count--;
+        }
+        count = *(s32 *)offset;
+        offset += 2;
+        while (count) {
+            s16 uv0, uv1, uv2;
+            s16 v0, v1, v2;
+
+            uv0 = offset[11];
+            uv1 = offset[15];
+            uv2 = offset[19];
+            offset[11] = uv0 & 255;
+            offset[15] = uv1 & 255;
+            offset[19] = uv2 & 255;
+            v0 = uv0 >> 8;
+            v1 = uv1 >> 8;
+            v2 = uv2 >> 8;
+            if (obj->unk22 & 1) {
+                nextV0 = v0 + 96;
+                nextV1 = v1 + 96;
+                nextV2 = v2 + 96;
+            } else {
+                nextV0 = v0 - 96;
+                nextV1 = v1 - 96;
+                nextV2 = v2 - 96;
+            }
+            offset[11] |= (u16)nextV0 << 8;
+            offset[15] |= (u16)nextV1 << 8;
+            offset[19] |= (u16)nextV2 << 8;
+            offset += 20;
+            count--;
+        }
+        count = *(s32 *)offset;
+        offset += 2;
+        while (count) {
+            s16 uv0, uv1, uv2, uv3;
+            s16 v0, v1, v2, v3;
+            s16 nextV3;
+
+            uv0 = offset[13];
+            uv1 = offset[17];
+            uv2 = offset[21];
+            uv3 = offset[25];
+            offset[13] = uv0 & 255;
+            offset[17] = uv1 & 255;
+            offset[21] = uv2 & 255;
+            offset[25] = uv3 & 255;
+            v0 = uv0 >> 8;
+            v1 = uv1 >> 8;
+            v2 = uv2 >> 8;
+            v3 = uv3 >> 8;
+            if (obj->unk22 & 1) {
+                nextV0 = v0 + 96;
+                nextV1 = v1 + 96;
+                nextV2 = v2 + 96;
+                nextV3 = v3 + 96;
+            } else {
+                nextV0 = v0 - 96;
+                nextV1 = v1 - 96;
+                nextV2 = v2 - 96;
+                nextV3 = v3 - 96;
+            }
+            offset[13] |= (u16)nextV0 << 8;
+            offset[17] |= (u16)nextV1 << 8;
+            offset[21] |= (u16)nextV2 << 8;
+            offset[25] |= (u16)nextV3 << 8;
+            offset += 26;
+            count--;
+        }
+        break;
+    }
+}
 
 extern s16 D_8012E416[][9];
 extern s16 *D_8012E590[];
