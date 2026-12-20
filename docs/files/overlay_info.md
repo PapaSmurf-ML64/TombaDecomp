@@ -110,8 +110,8 @@ handler. State 2 advances to state 3, which calls `func_8001872C`.
   18 and 155 with the default reproduces the comparison tree. Advancing a
   fresh pointer from `D_8009BCA8` for each ID read keeps the saved flag
   address as the base for all three loads.
-- The subtype 1 path in `func_800ED068` inlines the parent-following
-  behavior also compiled as `func_800ECC64`.
+- The subtype 1 path in `func_800ED068` uses the same parent-following
+  behavior as `func_800ECC64`.
 - For `func_800ED6DC`, indexing the model and animation tables at zero
   keeps the animation argument setup after the model store.
 - func_800EC134 needs an unused 16-byte local (frame 0x28).

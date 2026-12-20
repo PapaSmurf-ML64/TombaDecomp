@@ -17,11 +17,6 @@ void func_800E8BD0(Obj *obj);
 extern u16 LoadClut(void *clut, s32 x, s32 y);
 extern Obj **D_1F80021C;
 
-static inline u8 mapCell(s16 x, s32 row, u16 *width) {
-    s16 index = ((x + 0x80) >> 3) + row * *width;
-    return D_800EDAE4[index] & 0x7F;
-}
-
 /* Resolve a map cell, retrying type 9 at the neighboring sample. */
 s32 func_800EBAA8(Obj *obj, s32 x, s32 y, s32 angle) {
     s16 px = x, py = y;
@@ -40,7 +35,10 @@ s32 func_800EBAA8(Obj *obj, s32 x, s32 y, s32 angle) {
     }
     row = (py - 0x30) >> 3;
     width = &D_800A39D0.w;
-    initial = mapCell(x, row, width);
+    {
+        s16 index = (((s16)x + 0x80) >> 3) + row * *width;
+        initial = D_800EDAE4[index] & 0x7F;
+    }
     type = initial;
     if (!type) {
         return 0;
@@ -297,13 +295,6 @@ void func_800EC314(Obj *obj) {
     obj->unk1 = 0;
 }
 
-/* End the movement substate after reaching a position limit. */
-static inline void finishMove(Obj *obj) {
-    obj->unk6A = 0;
-    obj->unk5 = 0;
-    obj->unk6 = 0;
-}
-
 /* Move along the current direction and stop at the selected axis limit. */
 void func_800EC31C(Obj *obj) {
     u16 direction;
@@ -328,25 +319,33 @@ void func_800EC31C(Obj *obj) {
             case 0:
                 if (obj->unk40->h.i > obj->unk84) {
                     obj->unk40->h.i = obj->unk84;
-                    finishMove(obj);
+                    obj->unk6A = 0;
+                    obj->unk5 = 0;
+                    obj->unk6 = 0;
                 }
                 break;
             case 1:
                 if (obj->y.h.i < obj->unk88) {
                     obj->y.h.i = obj->unk88;
-                    finishMove(obj);
+                    obj->unk6A = 0;
+                    obj->unk5 = 0;
+                    obj->unk6 = 0;
                 }
                 break;
             case 2:
                 if (obj->unk40->h.i < obj->unk84) {
                     obj->unk40->h.i = obj->unk84;
-                    finishMove(obj);
+                    obj->unk6A = 0;
+                    obj->unk5 = 0;
+                    obj->unk6 = 0;
                 }
                 break;
             case 3:
                 if (obj->y.h.i > obj->unk88) {
                     obj->y.h.i = obj->unk88;
-                    finishMove(obj);
+                    obj->unk6A = 0;
+                    obj->unk5 = 0;
+                    obj->unk6 = 0;
                 }
                 break;
             }
@@ -528,8 +527,8 @@ void func_800ECB2C(Obj *obj) {
 }
 
 
-/* Child-object update: animate and follow the parent's position. */
-static inline void followParent(Obj *obj) {
+/* Follow the parent for a single update. */
+void func_800ECC64(Obj *obj) {
     Obj *p;
 
     func_80022E44(obj);
@@ -545,11 +544,6 @@ static inline void followParent(Obj *obj) {
         obj->unk1 = p->unk1;
     }
     obj->unkF = 0x10;
-}
-
-/* Follow the parent for a single update. */
-void func_800ECC64(Obj *obj) {
-    followParent(obj);
 }
 
 extern u8 D_8009C213, D_8009C243;
@@ -657,7 +651,23 @@ void func_800ED068(Obj *obj) {
     case 1:
         switch (obj->unk3) {
         case 1:
-            followParent(obj);
+            {
+                Obj *p;
+
+                func_80022E44(obj);
+                p = obj->unk90;
+                obj->x = p->x;
+                if (D_8009BCA0.unk978 != 3) {
+                    obj->y = p->y;
+                }
+                obj->z = p->z;
+                if (p->unk1C == 0) {
+                    obj->unk1 = 1;
+                } else {
+                    obj->unk1 = p->unk1;
+                }
+                obj->unkF = 0x10;
+            }
             break;
         case 3:
             func_800ECCF0(obj);

@@ -14,13 +14,6 @@ void func_800227A4(Obj *obj, s32 angle, s32 speed);
 void func_800E9990(Obj *obj);
 extern Obj **D_1F80021C;
 
-static inline u8 mapCell(s16 x, s32 row, u16 *width) {
-    /* Keep the column in v0 until the sum goes into v1, before loading the map. */
-    register s32 column __asm__("v0") = x >> 3;
-    register u16 index __asm__("v1") = column + row * *width;
-    return D_800EE044[index] & 0x7F;
-}
-
 /* Resolve a map cell, retrying type 9 at the neighboring sample. */
 s32 func_800EB858(Obj *obj, s32 x, s32 y, s32 angle) {
     s16 px = x, py = y;
@@ -39,7 +32,12 @@ s32 func_800EB858(Obj *obj, s32 x, s32 y, s32 angle) {
     }
     row = (py + 0x540) >> 3;
     width = &D_800A39D0.w;
-    initial = mapCell(x, row, width);
+    {
+        /* Keep the column in v0 until the sum goes into v1, before loading the map. */
+        register s32 column __asm__("v0") = (s16)x >> 3;
+        register u16 index __asm__("v1") = column + row * *width;
+        initial = D_800EE044[index] & 0x7F;
+    }
     type = initial;
     if (!type) {
         return 0;
@@ -284,38 +282,19 @@ void func_800EBF48(Obj *obj) {
     }
 }
 
-/* Start the directional animation and remember its index. */
-static inline void start_directional_animation(Obj *obj) {
-    s16 i = obj->unk2E + 8;
-
-    obj->unk24 = D_800EE0B0[obj->unk3].anims[i];
-    func_80022A24(obj, 0);
-    obj->unkD2 = i;
-}
-
-/* Clamp the integer position to the object's movement bounds. */
-static inline void clamp_position(Obj *obj) {
-    if (obj->unk40->h.i < obj->unk74) {
-        obj->unk40->h.i = obj->unk74;
-    }
-    if (obj->unk40->h.i > obj->unk78) {
-        obj->unk40->h.i = obj->unk78;
-    }
-    if (obj->y.h.i < obj->unk76) {
-        obj->y.h.i = obj->unk76;
-    }
-    if (obj->y.h.i > obj->unk7A) {
-        obj->y.h.i = obj->unk7A;
-    }
-}
-
 /* Move vertically and reverse direction on leaving the Y range. */
 void func_800EBFE8(Obj *obj) {
     switch (obj->unk6) {
     case 0:
         obj->unk2E |= 1;
         obj->unk7E = (obj->unk2E & 2) ? 128 : -128;
-        start_directional_animation(obj);
+        {
+            s16 i = obj->unk2E + 8;
+
+            obj->unk24 = D_800EE0B0[obj->unk3].anims[i];
+            func_80022A24(obj, 0);
+            obj->unkD2 = i;
+        }
         obj->unk6++;
         /* fall through */
     case 1:
@@ -325,10 +304,27 @@ void func_800EBFE8(Obj *obj) {
         }
         obj->unk69 = 0;
         if ((u16)(obj->y.h.i - obj->unk76) > obj->unk7A - obj->unk76) {
-            clamp_position(obj);
+            if (obj->unk40->h.i < obj->unk74) {
+                obj->unk40->h.i = obj->unk74;
+            }
+            if (obj->unk40->h.i > obj->unk78) {
+                obj->unk40->h.i = obj->unk78;
+            }
+            if (obj->y.h.i < obj->unk76) {
+                obj->y.h.i = obj->unk76;
+            }
+            if (obj->y.h.i > obj->unk7A) {
+                obj->y.h.i = obj->unk7A;
+            }
             obj->unk2E ^= 2;
             obj->unk7E = -obj->unk7E;
-            start_directional_animation(obj);
+            {
+                s16 i = obj->unk2E + 8;
+
+                obj->unk24 = D_800EE0B0[obj->unk3].anims[i];
+                func_80022A24(obj, 0);
+                obj->unkD2 = i;
+            }
         }
         break;
     }
@@ -340,7 +336,13 @@ void func_800EC1E0(Obj *obj) {
     case 0:
         obj->unk2E &= 0xE;
         obj->unk7C = (obj->unk2E & 2) ? -128 : 128;
-        start_directional_animation(obj);
+        {
+            s16 i = obj->unk2E + 8;
+
+            obj->unk24 = D_800EE0B0[obj->unk3].anims[i];
+            func_80022A24(obj, 0);
+            obj->unkD2 = i;
+        }
         obj->unk6++;
         /* fall through */
     case 1:
@@ -350,10 +352,27 @@ void func_800EC1E0(Obj *obj) {
         }
         obj->unk69 = 0;
         if ((u16)(obj->unk40->h.i - obj->unk74) > obj->unk78 - obj->unk74) {
-            clamp_position(obj);
+            if (obj->unk40->h.i < obj->unk74) {
+                obj->unk40->h.i = obj->unk74;
+            }
+            if (obj->unk40->h.i > obj->unk78) {
+                obj->unk40->h.i = obj->unk78;
+            }
+            if (obj->y.h.i < obj->unk76) {
+                obj->y.h.i = obj->unk76;
+            }
+            if (obj->y.h.i > obj->unk7A) {
+                obj->y.h.i = obj->unk7A;
+            }
             obj->unk2E ^= 2;
             obj->unk7C = -obj->unk7C;
-            start_directional_animation(obj);
+            {
+                s16 i = obj->unk2E + 8;
+
+                obj->unk24 = D_800EE0B0[obj->unk3].anims[i];
+                func_80022A24(obj, 0);
+                obj->unkD2 = i;
+            }
         }
         break;
     }
@@ -366,7 +385,13 @@ void func_800EC3D4(Obj *obj) {
         obj->unk2E |= 1;
         obj->unk7C = (obj->unk2E & 2) ? 128 : -128;
         obj->unk7E = (obj->unk2E & 2) ? 128 : -128;
-        start_directional_animation(obj);
+        {
+            s16 i = obj->unk2E + 8;
+
+            obj->unk24 = D_800EE0B0[obj->unk3].anims[i];
+            func_80022A24(obj, 0);
+            obj->unkD2 = i;
+        }
         obj->unk6++;
         /* fall through */
     case 1:
@@ -377,11 +402,28 @@ void func_800EC3D4(Obj *obj) {
         }
         obj->unk69 = 0;
         if ((u16)(obj->y.h.i - obj->unk76) > obj->unk7A - obj->unk76) {
-            clamp_position(obj);
+            if (obj->unk40->h.i < obj->unk74) {
+                obj->unk40->h.i = obj->unk74;
+            }
+            if (obj->unk40->h.i > obj->unk78) {
+                obj->unk40->h.i = obj->unk78;
+            }
+            if (obj->y.h.i < obj->unk76) {
+                obj->y.h.i = obj->unk76;
+            }
+            if (obj->y.h.i > obj->unk7A) {
+                obj->y.h.i = obj->unk7A;
+            }
             obj->unk2E ^= 2;
             obj->unk7C = -obj->unk7C;
             obj->unk7E = -obj->unk7E;
-            start_directional_animation(obj);
+            {
+                s16 i = obj->unk2E + 8;
+
+                obj->unk24 = D_800EE0B0[obj->unk3].anims[i];
+                func_80022A24(obj, 0);
+                obj->unkD2 = i;
+            }
         }
         break;
     }
@@ -394,7 +436,13 @@ void func_800EC608(Obj *obj) {
         obj->unk2E |= 1;
         obj->unk7C = (obj->unk2E & 2) ? -128 : 128;
         obj->unk7E = (obj->unk2E & 2) ? 128 : -128;
-        start_directional_animation(obj);
+        {
+            s16 i = obj->unk2E + 8;
+
+            obj->unk24 = D_800EE0B0[obj->unk3].anims[i];
+            func_80022A24(obj, 0);
+            obj->unkD2 = i;
+        }
         obj->unk6++;
         /* fall through */
     case 1:
@@ -405,11 +453,28 @@ void func_800EC608(Obj *obj) {
         }
         obj->unk69 = 0;
         if ((u16)(obj->unk40->h.i - obj->unk74) > obj->unk78 - obj->unk74) {
-            clamp_position(obj);
+            if (obj->unk40->h.i < obj->unk74) {
+                obj->unk40->h.i = obj->unk74;
+            }
+            if (obj->unk40->h.i > obj->unk78) {
+                obj->unk40->h.i = obj->unk78;
+            }
+            if (obj->y.h.i < obj->unk76) {
+                obj->y.h.i = obj->unk76;
+            }
+            if (obj->y.h.i > obj->unk7A) {
+                obj->y.h.i = obj->unk7A;
+            }
             obj->unk2E ^= 2;
             obj->unk7C = -obj->unk7C;
             obj->unk7E = -obj->unk7E;
-            start_directional_animation(obj);
+            {
+                s16 i = obj->unk2E + 8;
+
+                obj->unk24 = D_800EE0B0[obj->unk3].anims[i];
+                func_80022A24(obj, 0);
+                obj->unkD2 = i;
+            }
         }
         break;
     }
@@ -932,19 +997,11 @@ advance:
     } while (id != end);
 }
 
-/* Check whether interaction 0x95 is pending. */
-static inline s16 pending_menu_event(u8 *pending) {
-    s16 active = 0;
-    if (*pending) {
-        active = D_8009BCA9 == 0x95;
-    }
-    return active;
-}
-
 /* Handle interaction 0x95 and wait 200 frames before restoring control. */
 void func_800ED760(Obj *obj) {
     SPos pos;
     u8 *pending;
+    s16 active;
     /* Keep the request pointer in a2 while setting the preceding control flag. */
     register u8 *request __asm__("$6");
     Obj *text;
@@ -952,7 +1009,11 @@ void func_800ED760(Obj *obj) {
     switch (obj->unk6) {
     case 0:
         pending = (u8 *)&D_8009BCA0 + 8;
-        if (pending_menu_event(pending)) {
+        active = 0;
+        if (*pending) {
+            active = D_8009BCA9 == 0x95;
+        }
+        if (active) {
             pos.x = 144;
             pos.y = 64;
             D_800A539D = 2;
@@ -996,7 +1057,7 @@ void func_800ED760(Obj *obj) {
 /* Event sub-state: once game-state byte 2 is set, lock the game for 200
    frames (probably a cutscene) with func_8001E31C(0x4F, 0); then unlock and
    restore the player. */
-static inline void run_timed_menu_event(Obj *obj) {
+void func_800ED8F0(Obj *obj) {
     switch (obj->unk6) {
     case 0:
         if (D_8009BCA0.unk2 != 0) {
@@ -1022,10 +1083,6 @@ static inline void run_timed_menu_event(Obj *obj) {
         }
         break;
     }
-}
-
-void func_800ED8F0(Obj *obj) {
-    run_timed_menu_event(obj);
 }
 
 extern s16 D_800A5414;
@@ -1148,7 +1205,31 @@ void func_800EDDBC(Obj *obj) {
         func_800ED760(obj);
         break;
     case 2:
-        run_timed_menu_event(obj);
+        switch (obj->unk6) {
+        case 0:
+            if (D_8009BCA0.unk2 != 0) {
+                D_800A5398.unk5 = 2;
+                D_8009BCA0.unk7 = 1;
+                D_8009BCA0.unkA = 1;
+                D_800A5398.unk6 = 0;
+                obj->unk8 = 200;
+                func_8001E31C(0x4F, 0);
+                obj->unk6++;
+            }
+            break;
+        case 1:
+            if (--obj->unk8 <= 0) {
+                D_8009BCA0.unkA = 0;
+                D_8009BCA0.unk7 = 0;
+                D_800A5398.unkAC = 0;
+                D_800A5398.unk4 = 1;
+                D_800A5398.unk5 = 0;
+                D_800A5398.unk6 = 0;
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+            }
+            break;
+        }
         break;
     case 3:
         func_800ED9E8(obj);

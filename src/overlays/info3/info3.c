@@ -1242,39 +1242,6 @@ void func_800E9708(Obj *obj) {
     }
 }
 
-/* Decode the held direction, retaining the last facing when idle. */
-static inline void update_facing(Obj *obj) {
-    volatile u16 *pad;
-    u16 f;
-
-    pad = D_8009C9D8;
-    f = obj->unk2E & 7;
-    obj->unk2E = f;
-    if (*pad & 0x10) {
-        if (*pad & 0x20) {
-            obj->unk2E = 1;
-        } else if (*pad & 0x80) {
-            obj->unk2E = 3;
-        } else {
-            obj->unk2E = 2;
-        }
-    } else if (*pad & 0x40) {
-        if (*pad & 0x20) {
-            obj->unk2E = 7;
-        } else if (*pad & 0x80) {
-            obj->unk2E = 5;
-        } else {
-            obj->unk2E = 6;
-        }
-    } else if (*pad & 0x80) {
-        obj->unk2E = 4;
-    } else if (*pad & 0x20) {
-        obj->unk2E = 0;
-    } else {
-        obj->unk2E = f | 8;
-    }
-}
-
 typedef struct {
     s16 left, top, right, bottom;
 } ContactRect;
@@ -1293,7 +1260,37 @@ void func_800E9990(Obj *obj) {
     switch (obj->unk5) {
     case 0:
         D_8009BCA0.unk978 = 1;
-        update_facing(obj);
+        {
+            volatile u16 *pad;
+            u16 f;
+
+            pad = D_8009C9D8;
+            f = obj->unk2E & 7;
+            obj->unk2E = f;
+            if (*pad & 0x10) {
+                if (*pad & 0x20) {
+                    obj->unk2E = 1;
+                } else if (*pad & 0x80) {
+                    obj->unk2E = 3;
+                } else {
+                    obj->unk2E = 2;
+                }
+            } else if (*pad & 0x40) {
+                if (*pad & 0x20) {
+                    obj->unk2E = 7;
+                } else if (*pad & 0x80) {
+                    obj->unk2E = 5;
+                } else {
+                    obj->unk2E = 6;
+                }
+            } else if (*pad & 0x80) {
+                obj->unk2E = 4;
+            } else if (*pad & 0x20) {
+                obj->unk2E = 0;
+            } else {
+                obj->unk2E = f | 8;
+            }
+        }
         if (D_8009BCA2) {
             u8 step = obj->unk6;
 
@@ -1327,7 +1324,37 @@ void func_800E9990(Obj *obj) {
         break;
     case 1:
         D_8009BCA0.unk978 = 1;
-        update_facing(obj);
+        {
+            volatile u16 *pad;
+            u16 f;
+
+            pad = D_8009C9D8;
+            f = obj->unk2E & 7;
+            obj->unk2E = f;
+            if (*pad & 0x10) {
+                if (*pad & 0x20) {
+                    obj->unk2E = 1;
+                } else if (*pad & 0x80) {
+                    obj->unk2E = 3;
+                } else {
+                    obj->unk2E = 2;
+                }
+            } else if (*pad & 0x40) {
+                if (*pad & 0x20) {
+                    obj->unk2E = 7;
+                } else if (*pad & 0x80) {
+                    obj->unk2E = 5;
+                } else {
+                    obj->unk2E = 6;
+                }
+            } else if (*pad & 0x80) {
+                obj->unk2E = 4;
+            } else if (*pad & 0x20) {
+                obj->unk2E = 0;
+            } else {
+                obj->unk2E = f | 8;
+            }
+        }
         func_800E8CE4(obj);
         break;
     case 2:
