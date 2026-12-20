@@ -16,16 +16,6 @@ extern void *D_8013892C;
 /* Preserve the animation store before setBounds reloads the index. */
 #define STORE_ANIM(obj, n) (*(volatile s16 *)((u8 *)(obj) + 0xAC) = (n))
 
-/* Each animation supplies four bytes of collision bounds. */
-static inline void setBounds(Obj *obj) {
-    u8 *bounds = D_80135000 + ANIM(obj) * 4;
-    obj->unk6C = *bounds++;
-    obj->unk6E = *bounds++;
-    obj->unk70 = *bounds++;
-    obj->unk72 = *bounds;
-    func_800229FC(obj);
-}
-
 s32 func_80124A44(Obj *obj, s16 facing);
 
 /* Turn the object one step toward the ground angle. */
@@ -53,11 +43,6 @@ static inline s32 alignSlope(Obj *obj) {
         return 1;
     }
     return 0;
-}
-
-static inline void alignGround(Obj *obj) {
-    obj->y.h.i++;
-    alignSlope(obj);
 }
 
 /* Test all three player coordinates against the object's interaction range. */
@@ -170,7 +155,8 @@ setTimer:
         }
         break;
     case 5:
-        alignGround(obj);
+        obj->y.h.i++;
+        alignSlope(obj);
         if (obj->unk1) {
             if (--obj->unk20 == -1) {
                 if ((func_80022570() & 1) != obj->unk2E) {
@@ -182,7 +168,14 @@ setTimer:
                     }
 startAnimation:
                     obj->unk24 = D_801388B4[ANIM(obj)];
-                    setBounds(obj);
+                    {
+                        u8 *bounds = D_80135000 + ANIM(obj) * 4;
+                        obj->unk6C = *bounds++;
+                        obj->unk6E = *bounds++;
+                        obj->unk70 = *bounds++;
+                        obj->unk72 = *bounds;
+                        func_800229FC(obj);
+                    }
                 } else {
                     obj->unk7 = 1;
                 }
@@ -213,10 +206,18 @@ void func_8012567C(Obj *obj) {
             ANIM(obj) = 30;
         }
         obj->unk24 = D_801388B4[ANIM(obj)];
-        setBounds(obj);
+        {
+            u8 *bounds = D_80135000 + ANIM(obj) * 4;
+            obj->unk6C = *bounds++;
+            obj->unk6E = *bounds++;
+            obj->unk70 = *bounds++;
+            obj->unk72 = *bounds;
+            func_800229FC(obj);
+        }
         break;
     case 1:
-        alignGround(obj);
+        obj->y.h.i++;
+        alignSlope(obj);
         if (--obj->unk20 == -1) {
             obj->unk7++;
         }
@@ -232,7 +233,14 @@ void func_8012567C(Obj *obj) {
             obj->unk7++;
         }
         obj->unk24 = D_801388B4[ANIM(obj)];
-        setBounds(obj);
+        {
+            u8 *bounds = D_80135000 + ANIM(obj) * 4;
+            obj->unk6C = *bounds++;
+            obj->unk6E = *bounds++;
+            obj->unk70 = *bounds++;
+            obj->unk72 = *bounds;
+            func_800229FC(obj);
+        }
         break;
     case 3:
         if (func_80022A50(obj)) {
@@ -247,7 +255,14 @@ void func_8012567C(Obj *obj) {
                 obj->unk7++;
             }
             obj->unk24 = D_801388B4[ANIM(obj)];
-            setBounds(obj);
+            {
+                u8 *bounds = D_80135000 + ANIM(obj) * 4;
+                obj->unk6C = *bounds++;
+                obj->unk6E = *bounds++;
+                obj->unk70 = *bounds++;
+                obj->unk72 = *bounds;
+                func_800229FC(obj);
+            }
         }
         break;
     case 4:
@@ -260,14 +275,28 @@ void func_8012567C(Obj *obj) {
                 STORE_ANIM(obj, 29);
                 obj->unk7++;
                 obj->unk24 = D_801388B4[29];
-                setBounds(obj);
+                {
+                    u8 *bounds = D_80135000 + ANIM(obj) * 4;
+                    obj->unk6C = *bounds++;
+                    obj->unk6E = *bounds++;
+                    obj->unk70 = *bounds++;
+                    obj->unk72 = *bounds;
+                    func_800229FC(obj);
+                }
             } else if (!((D_1F8001F8 + D_1F800198) & 63) &&
                        (s16)func_800224B0(obj) != obj->unk2E) {
                 obj->unk22 = 30;
                 STORE_ANIM(obj, 29);
                 obj->unk7++;
                 obj->unk24 = D_801388B4[29];
-                setBounds(obj);
+                {
+                    u8 *bounds = D_80135000 + ANIM(obj) * 4;
+                    obj->unk6C = *bounds++;
+                    obj->unk6E = *bounds++;
+                    obj->unk70 = *bounds++;
+                    obj->unk72 = *bounds;
+                    func_800229FC(obj);
+                }
             }
         } else {
             obj->unk6 = 1;
@@ -280,7 +309,14 @@ void func_8012567C(Obj *obj) {
             obj->unk7++;
             obj->unk2E = 1 - obj->unk2E;
             obj->unk24 = D_801388B4[3];
-            setBounds(obj);
+            {
+                u8 *bounds = D_80135000 + ANIM(obj) * 4;
+                obj->unk6C = *bounds++;
+                obj->unk6E = *bounds++;
+                obj->unk70 = *bounds++;
+                obj->unk72 = *bounds;
+                func_800229FC(obj);
+            }
         }
         break;
     case 6:
@@ -296,7 +332,14 @@ void func_8012567C(Obj *obj) {
             obj->unk28 = D_800771FC;
             STORE_ANIM(obj, 12);
             obj->unk24 = D_801388B4[12];
-            setBounds(obj);
+            {
+                u8 *bounds = D_80135000 + ANIM(obj) * 4;
+                obj->unk6C = *bounds++;
+                obj->unk6E = *bounds++;
+                obj->unk70 = *bounds++;
+                obj->unk72 = *bounds;
+                func_800229FC(obj);
+            }
             if ((s16)func_800224B0(obj) != obj->unk2E) {
                 obj->unk7 = 9;
                 obj->unk22 = 20;
@@ -316,7 +359,14 @@ void func_8012567C(Obj *obj) {
             state[1] = 0;
             STORE_ANIM(obj, 14);
             obj->unk24 = D_801388B4[14];
-            setBounds(obj);
+            {
+                u8 *bounds = D_80135000 + ANIM(obj) * 4;
+                obj->unk6C = *bounds++;
+                obj->unk6E = *bounds++;
+                obj->unk70 = *bounds++;
+                obj->unk72 = *bounds;
+                func_800229FC(obj);
+            }
         } else {
             func_80022644(obj);
             func_80022A50(obj);
@@ -357,7 +407,14 @@ void func_80125EB8(Obj *obj) {
         obj->unk7++;
         ANIM(obj) = D_801350AB[(s16)obj->unkB6];
         obj->unk24 = D_801388B4[ANIM(obj)];
-        setBounds(obj);
+        {
+            u8 *bounds = D_80135000 + ANIM(obj) * 4;
+            obj->unk6C = *bounds++;
+            obj->unk6E = *bounds++;
+            obj->unk70 = *bounds++;
+            obj->unk72 = *bounds;
+            func_800229FC(obj);
+        }
         break;
     case 1:
         func_80022474(obj);
@@ -367,7 +424,14 @@ void func_80125EB8(Obj *obj) {
             ANIM(obj) = D_801350B3[(s16)obj->unkB6];
             obj->unkB6 = 0;
             obj->unk24 = D_801388B4[ANIM(obj)];
-            setBounds(obj);
+            {
+                u8 *bounds = D_80135000 + ANIM(obj) * 4;
+                obj->unk6C = *bounds++;
+                obj->unk6E = *bounds++;
+                obj->unk70 = *bounds++;
+                obj->unk72 = *bounds;
+                func_800229FC(obj);
+            }
         }
         break;
     case 2:
@@ -386,7 +450,14 @@ void func_80126068(Obj *obj) {
         obj->unk6++;
         STORE_ANIM(obj, 30);
         obj->unk24 = D_8013892C;
-        setBounds(obj);
+        {
+            u8 *bounds = D_80135000 + ANIM(obj) * 4;
+            obj->unk6C = *bounds++;
+            obj->unk6E = *bounds++;
+            obj->unk70 = *bounds++;
+            obj->unk72 = *bounds;
+            func_800229FC(obj);
+        }
         break;
     case 1:
         obj->y.h.i -= 4;
@@ -408,7 +479,14 @@ void func_80126174(Obj *obj) {
         STORE_ANIM(obj, 30);
         obj->unk6++;
         obj->unk24 = D_8013892C;
-        setBounds(obj);
+        {
+            u8 *bounds = D_80135000 + ANIM(obj) * 4;
+            obj->unk6C = *bounds++;
+            obj->unk6E = *bounds++;
+            obj->unk70 = *bounds++;
+            obj->unk72 = *bounds;
+            func_800229FC(obj);
+        }
         /* fall through */
     case 1:
         func_800226B0(obj);
@@ -418,13 +496,6 @@ void func_80126174(Obj *obj) {
             obj->unk5++;
         }
         break;
-    }
-}
-
-/* Play the periodic movement sound while the object is visible. */
-static inline void movementSound(Obj *obj) {
-    if (obj->unk1 && !((D_1F8001F8 + D_1F800198) & 31)) {
-        func_8001FFE8(118);
     }
 }
 
@@ -442,10 +513,19 @@ void func_80126288(Obj *obj) {
         obj->unk8C = 0;
         obj->unk6++;
         obj->unk24 = D_801388C4;
-        setBounds(obj);
+        {
+            u8 *bounds = D_80135000 + ANIM(obj) * 4;
+            obj->unk6C = *bounds++;
+            obj->unk6E = *bounds++;
+            obj->unk70 = *bounds++;
+            obj->unk72 = *bounds;
+            func_800229FC(obj);
+        }
         /* fall through */
     case 1:
-        movementSound(obj);
+        if (obj->unk1 && !((D_1F8001F8 + D_1F800198) & 31)) {
+            func_8001FFE8(118);
+        }
         func_80022A50(obj);
         func_80022684(obj);
         offset = (obj->unk2E & 1) ? -24 : 24;
@@ -457,7 +537,9 @@ void func_80126288(Obj *obj) {
         }
         break;
     case 2:
-        movementSound(obj);
+        if (obj->unk1 && !((D_1F8001F8 + D_1F800198) & 31)) {
+            func_8001FFE8(118);
+        }
         func_80022A50(obj);
         obj->y.h.i++;
         offset = (obj->unk2E & 1) ? -24 : 24;
@@ -488,11 +570,20 @@ void func_8012659C(Obj *obj) {
         obj->unk8C = 0;
         obj->unk6++;
         obj->unk24 = D_801388C4;
-        setBounds(obj);
+        {
+            u8 *bounds = D_80135000 + ANIM(obj) * 4;
+            obj->unk6C = *bounds++;
+            obj->unk6E = *bounds++;
+            obj->unk70 = *bounds++;
+            obj->unk72 = *bounds;
+            func_800229FC(obj);
+        }
         /* fall through */
     case 1:
         func_80022A50(obj);
-        movementSound(obj);
+        if (obj->unk1 && !((D_1F8001F8 + D_1F800198) & 31)) {
+            func_8001FFE8(118);
+        }
         func_80022684(obj);
         if (func_80043AB0((u8 *)obj, obj->unk40->h.i + 24, obj->y.h.i, 0)) {
             obj->unk9C = 2;
@@ -500,7 +591,9 @@ void func_8012659C(Obj *obj) {
         }
         break;
     case 2:
-        movementSound(obj);
+        if (obj->unk1 && !((D_1F8001F8 + D_1F800198) & 31)) {
+            func_8001FFE8(118);
+        }
         func_80022A50(obj);
         obj->y.h.i++;
         func_80043AB0((u8 *)obj, obj->unk40->h.i + 24, obj->y.h.i, 0);
@@ -520,35 +613,6 @@ extern void *D_801388D4;
 static inline s16 probeWall(Obj *obj) {
     s32 offset = (obj->unk7A & 1) ? -24 : 24;
     return func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i, obj->unk7A);
-}
-
-static inline void startJump(Obj *obj) {
-    obj->unk82 = -1024;
-    obj->unk28 = D_80077214;
-    obj->unk8C = 0;
-    obj->unk9C = 1;
-    /* Keep this increment even when the caller immediately resets the phase. */
-    *(volatile u8 *)&obj->unk6 = obj->unk6 + 1;
-}
-
-/* Start animation 8 and spawn a spinning sprite at the object's position. */
-static inline void spawnSpinner(Obj *obj, s16 *state) {
-    Obj *child;
-
-    state[0] = 1;
-    STORE_ANIM(obj, 8);
-    obj->unk24 = D_801388D4;
-    setBounds(obj);
-    child = func_800183E4();
-    if (child) {
-        child->unk0 = 2;
-        child->unk2 = 47;
-        child->unk2E = 1 - obj->unk7A;
-        child->x.h.i = obj->x.h.i;
-        child->y.h.i = obj->y.h.i;
-        child->z.h.i = obj->z.h.i;
-        child->unk8C = obj->unk8C;
-    }
 }
 
 /* Jump, slide to a stop on landing or spin downward before resuming movement. */
@@ -573,7 +637,12 @@ void func_801267DC(Obj *obj) {
             obj->unk6 = 4;
             obj->unk7 = 0;
         } else {
-            startJump(obj);
+            obj->unk82 = -1024;
+            obj->unk28 = D_80077214;
+            obj->unk8C = 0;
+            obj->unk9C = 1;
+            /* Keep this increment even when the caller immediately resets the phase. */
+            *(volatile u8 *)&obj->unk6 = obj->unk6 + 1;
         }
         break;
     case 1:
@@ -627,8 +696,37 @@ void func_801267DC(Obj *obj) {
         break;
     case 4:
         if (obj->unk3 == 2 && obj->unk9C) {
-            spawnSpinner(obj, state);
-            startJump(obj);
+            {
+                Obj *child;
+
+                state[0] = 1;
+                STORE_ANIM(obj, 8);
+                obj->unk24 = D_801388D4;
+                {
+                    u8 *bounds = D_80135000 + ANIM(obj) * 4;
+                    obj->unk6C = *bounds++;
+                    obj->unk6E = *bounds++;
+                    obj->unk70 = *bounds++;
+                    obj->unk72 = *bounds;
+                    func_800229FC(obj);
+                }
+                child = func_800183E4();
+                if (child) {
+                    child->unk0 = 2;
+                    child->unk2 = 47;
+                    child->unk2E = 1 - obj->unk7A;
+                    child->x.h.i = obj->x.h.i;
+                    child->y.h.i = obj->y.h.i;
+                    child->z.h.i = obj->z.h.i;
+                    child->unk8C = obj->unk8C;
+                }
+            }
+            obj->unk82 = -1024;
+            obj->unk28 = D_80077214;
+            obj->unk8C = 0;
+            obj->unk9C = 1;
+            /* Keep this increment even when the caller immediately resets the phase. */
+            *(volatile u8 *)&obj->unk6 = obj->unk6 + 1;
             obj->unk6 = 1;
             func_8001FFE8(119);
         } else if ((u8)(obj->unk8C - 112) <= 32) {
@@ -641,7 +739,31 @@ void func_801267DC(Obj *obj) {
             obj->unk5 = 1;
             obj->unk6 = 1;
             obj->unk7 = 0;
-            spawnSpinner(obj, state);
+            {
+                Obj *child;
+
+                state[0] = 1;
+                STORE_ANIM(obj, 8);
+                obj->unk24 = D_801388D4;
+                {
+                    u8 *bounds = D_80135000 + ANIM(obj) * 4;
+                    obj->unk6C = *bounds++;
+                    obj->unk6E = *bounds++;
+                    obj->unk70 = *bounds++;
+                    obj->unk72 = *bounds;
+                    func_800229FC(obj);
+                }
+                child = func_800183E4();
+                if (child) {
+                    child->unk0 = 2;
+                    child->unk2 = 47;
+                    child->unk2E = 1 - obj->unk7A;
+                    child->x.h.i = obj->x.h.i;
+                    child->y.h.i = obj->y.h.i;
+                    child->z.h.i = obj->z.h.i;
+                    child->unk8C = obj->unk8C;
+                }
+            }
         }
         break;
     case 5:
@@ -673,7 +795,31 @@ void func_801267DC(Obj *obj) {
             obj->unk5 = 1;
             obj->unk6 = 2;
             obj->unk7 = 0;
-            spawnSpinner(obj, state);
+            {
+                Obj *child;
+
+                state[0] = 1;
+                STORE_ANIM(obj, 8);
+                obj->unk24 = D_801388D4;
+                {
+                    u8 *bounds = D_80135000 + ANIM(obj) * 4;
+                    obj->unk6C = *bounds++;
+                    obj->unk6E = *bounds++;
+                    obj->unk70 = *bounds++;
+                    obj->unk72 = *bounds;
+                    func_800229FC(obj);
+                }
+                child = func_800183E4();
+                if (child) {
+                    child->unk0 = 2;
+                    child->unk2 = 47;
+                    child->unk2E = 1 - obj->unk7A;
+                    child->x.h.i = obj->x.h.i;
+                    child->y.h.i = obj->y.h.i;
+                    child->z.h.i = obj->z.h.i;
+                    child->unk8C = obj->unk8C;
+                }
+            }
         }
         break;
     }
@@ -694,27 +840,43 @@ void func_80127098(Obj *obj) {
             obj->unk20 = 2;
             STORE_ANIM(obj, 9);
             obj->unk24 = D_801388D8;
-            setBounds(obj);
+            {
+                u8 *bounds = D_80135000 + ANIM(obj) * 4;
+                obj->unk6C = *bounds++;
+                obj->unk6E = *bounds++;
+                obj->unk70 = *bounds++;
+                obj->unk72 = *bounds;
+                func_800229FC(obj);
+            }
         } else {
             obj->unk20 = 7;
             obj->unk6++;
             state[1]++;
             ANIM(obj) = D_801350AB[state[1]];
             obj->unk24 = D_801388B4[ANIM(obj)];
-            setBounds(obj);
+            {
+                u8 *bounds = D_80135000 + ANIM(obj) * 4;
+                obj->unk6C = *bounds++;
+                obj->unk6E = *bounds++;
+                obj->unk70 = *bounds++;
+                obj->unk72 = *bounds;
+                func_800229FC(obj);
+            }
         }
         break;
     case 1:
         if (--obj->unk20 == -1) {
             obj->unk6 = 0;
         }
-        alignGround(obj);
+        obj->y.h.i++;
+        alignSlope(obj);
         break;
     case 2:
         if (--obj->unk20 == -1) {
             obj->unk6++;
         }
-        alignGround(obj);
+        obj->y.h.i++;
+        alignSlope(obj);
         break;
     case 3:
         D_800A539E = 2;
@@ -722,7 +884,14 @@ void func_80127098(Obj *obj) {
         obj->unk6++;
         STORE_ANIM(obj, 10);
         obj->unk24 = D_801388DC;
-        setBounds(obj);
+        {
+            u8 *bounds = D_80135000 + ANIM(obj) * 4;
+            obj->unk6C = *bounds++;
+            obj->unk6E = *bounds++;
+            obj->unk70 = *bounds++;
+            obj->unk72 = *bounds;
+            func_800229FC(obj);
+        }
         break;
     case 4:
         break;
@@ -756,7 +925,14 @@ void func_801273B0(Obj *obj) {
             ANIM(obj) = 10;
         }
         obj->unk24 = D_801388B4[ANIM(obj)];
-        setBounds(obj);
+        {
+            u8 *bounds = D_80135000 + ANIM(obj) * 4;
+            obj->unk6C = *bounds++;
+            obj->unk6E = *bounds++;
+            obj->unk70 = *bounds++;
+            obj->unk72 = *bounds;
+            func_800229FC(obj);
+        }
         break;
     case 1:
         func_80022618(obj, 1 - obj->unk2E);

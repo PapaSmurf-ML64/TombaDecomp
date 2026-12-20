@@ -7,21 +7,6 @@ extern u8 D_8009C12F;
 /* The continuation phase occupies two bytes in this actor. */
 #define NEXT_PHASE(obj) (*(u16 *)((u8 *)(obj) + 0xC2))
 
-static inline void alignPlayer(Obj *obj) {
-    D_800A5398.unk40->h.i = obj->unk40->h.i;
-    D_800A5398.y.h.i = obj->y.h.i - 16;
-}
-
-static inline void startAnimation(Obj *obj, s32 index) {
-    obj->unk24 = D_80135108[obj->unk3].anims[index];
-    func_80022A24(obj, 0);
-}
-
-static inline void moveActor(Obj *obj) {
-    obj->unk40->w += obj->unk7C * 256;
-    obj->y.w += obj->unk7E * 256;
-}
-
 /* Move the player onto the actor and run the departure sequence. */
 void func_80129010(Obj *obj) {
     /* Preserve the unused stack space in this event handler. */
@@ -71,7 +56,8 @@ void func_80129010(Obj *obj) {
         D_800A5398.unk7E += 32;
         if (--obj->unk20 <= 0) {
             func_800EDDDC(&D_800A5398, 13, 0);
-            alignPlayer(obj);
+            D_800A5398.unk40->h.i = obj->unk40->h.i;
+            D_800A5398.y.h.i = obj->y.h.i - 16;
             D_800A5398.unk7E = 0;
             obj->unk6++;
         }
@@ -104,9 +90,11 @@ void func_80129010(Obj *obj) {
         obj->unk69 = 0;
         if (D_8009C12F != 0xFF) {
             obj->unk6 = 71;
-            startAnimation(obj, 1);
+            obj->unk24 = D_80135108[obj->unk3].anims[1];
+            func_80022A24(obj, 0);
         } else {
-            startAnimation(obj, 2);
+            obj->unk24 = D_80135108[obj->unk3].anims[2];
+            func_80022A24(obj, 0);
             obj->unk20 = 60;
             obj->unk6 = 75;
         }
@@ -118,41 +106,47 @@ void func_80129010(Obj *obj) {
         obj->unk6++;
         break;
     case 73:
-        startAnimation(obj, 0);
+        obj->unk24 = D_80135108[obj->unk3].anims[0];
+        func_80022A24(obj, 0);
         obj->unk20 = 100;
         obj->unk6++;
         break;
     case 74:
         if (--obj->unk20 == 0) {
-            startAnimation(obj, 2);
+            obj->unk24 = D_80135108[obj->unk3].anims[2];
+            func_80022A24(obj, 0);
             obj->unk20 = 60;
             obj->unk6++;
         }
         break;
     case 75:
         if (--obj->unk20 == 0) {
-            startAnimation(obj, 3);
+            obj->unk24 = D_80135108[obj->unk3].anims[3];
+            func_80022A24(obj, 0);
             obj->unk20 = 60;
             obj->unk6++;
         }
         break;
     case 76:
         if (--obj->unk20 == 0) {
-            startAnimation(obj, 3);
+            obj->unk24 = D_80135108[obj->unk3].anims[3];
+            func_80022A24(obj, 0);
             obj->unk20 = 30;
             obj->unk6++;
         }
         break;
     case 77:
         if (--obj->unk20 == 0) {
-            startAnimation(obj, 3);
+            obj->unk24 = D_80135108[obj->unk3].anims[3];
+            func_80022A24(obj, 0);
             obj->unk20 = 30;
             obj->unk6++;
         }
         break;
     case 78:
         if (--obj->unk20 == 0) {
-            startAnimation(obj, 4);
+            obj->unk24 = D_80135108[obj->unk3].anims[4];
+            func_80022A24(obj, 0);
             obj->unk6++;
         }
         break;
@@ -161,29 +155,35 @@ void func_80129010(Obj *obj) {
         obj->unk6++;
         /* fall through */
     case 80:
-        alignPlayer(obj);
+        D_800A5398.unk40->h.i = obj->unk40->h.i;
+        D_800A5398.y.h.i = obj->y.h.i - 16;
         if (--obj->unk20 == 0) {
             obj->unk7E = -512;
-            startAnimation(obj, 5);
+            obj->unk24 = D_80135108[obj->unk3].anims[5];
+            func_80022A24(obj, 0);
             obj->unk20 = 60;
             obj->unk6++;
         }
         break;
     case 81:
-        alignPlayer(obj);
+        D_800A5398.unk40->h.i = obj->unk40->h.i;
+        D_800A5398.y.h.i = obj->y.h.i - 16;
         if (--obj->unk20 == 0) {
             obj->unk2E = 0;
-            startAnimation(obj, 5);
+            obj->unk24 = D_80135108[obj->unk3].anims[5];
+            func_80022A24(obj, 0);
             obj->unk20 = 60;
             obj->unk7C = -80;
             obj->unk6++;
             obj->unk7C = (obj->unk2E & 1) ? -160 : 160;
         } else {
-            moveActor(obj);
+            obj->unk40->w += obj->unk7C * 256;
+            obj->y.w += obj->unk7E * 256;
         }
         break;
     case 82:
-        alignPlayer(obj);
+        D_800A5398.unk40->h.i = obj->unk40->h.i;
+        D_800A5398.y.h.i = obj->y.h.i - 16;
         if (!obj->unk1) {
             if (D_8009C12F != 0xFF) {
                 D_800A5398.unk1 = 0;
@@ -196,17 +196,20 @@ void func_80129010(Obj *obj) {
             obj->unk6 = 120;
             NEXT_PHASE(obj) = 254;
         } else {
-            moveActor(obj);
+            obj->unk40->w += obj->unk7C * 256;
+            obj->y.w += obj->unk7E * 256;
         }
         break;
     case 90:
-        startAnimation(obj, 1);
+        obj->unk24 = D_80135108[obj->unk3].anims[1];
+        func_80022A24(obj, 0);
         obj->unk6 = 91;
         break;
     case 91:
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
-            startAnimation(obj, 1);
+            obj->unk24 = D_80135108[obj->unk3].anims[1];
+            func_80022A24(obj, 0);
             obj->unk6 = NEXT_PHASE(obj);
         }
         break;
@@ -330,10 +333,6 @@ void func_80129A28(Obj *obj) {
 
 extern u8 D_8009C36C, D_8009C3FC;
 
-static inline s32 x03_EventActive(void) {
-    return D_8009BCA8 == 1 && D_8009BCA9 == 0x42;
-}
-
 /* Start the progress event and prepare the transition to stage 10. */
 void func_80129BE0(Obj *obj) {
     u8 step;
@@ -347,8 +346,11 @@ void func_80129BE0(Obj *obj) {
         if (obj->unk3 != 0) break;
         switch (obj->unk5) {
         case 0:
-            if ((D_8009C36C && D_8009C12F == 0xFF) ||
-                x03_EventActive()) {
+            if (!(D_8009C36C && D_8009C12F == 0xFF)) {
+                s32 active = D_8009BCA8 == 1 && D_8009BCA9 == 0x42;
+                if (!active) break;
+            }
+            {
                 D_8009C36C = 0;
                 if (D_8009C12F != 0xFF) func_80029944(0x42, 5);
                 obj->unk5++;

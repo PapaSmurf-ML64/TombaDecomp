@@ -7,18 +7,6 @@ extern u8 D_8009C130, D_8009C36B;
 /* The trigger stores a halfword continuation across unkC2 and padC3. */
 #define NEXT_PHASE(obj) (*(u16 *)((u8 *)(obj) + 0xC2))
 
-static inline void advanceJump(Obj *obj) {
-    obj->unk40->w += obj->unk7C * 256;
-    obj->y.w += obj->unk7E * 256;
-    obj->unk7E += 64;
-    func_80043AB0((u8 *)obj, obj->unk40->h.i, obj->y.h.i, (s16)obj->unk2E);
-}
-
-static inline void setEventAnimation(Obj *obj, s32 index) {
-    obj->unk24 = D_80135114[obj->unk3].anims[index];
-    func_80022A24(obj, 0);
-}
-
 /* Face the player, run the dialogue and jump sequence, then restore control. */
 void func_80129EAC(Obj *obj) {
     SPos pos;
@@ -83,16 +71,23 @@ void func_80129EAC(Obj *obj) {
         obj->unk7E = -1536;
         obj->unk69 = 0;
         obj->unk6 = 71;
-        setEventAnimation(obj, 1);
+        obj->unk24 = D_80135114[obj->unk3].anims[1];
+        func_80022A24(obj, 0);
         break;
     case 71:
-        advanceJump(obj);
+        obj->unk40->w += obj->unk7C * 256;
+        obj->y.w += obj->unk7E * 256;
+        obj->unk7E += 64;
+        func_80043AB0((u8 *)obj, obj->unk40->h.i, obj->y.h.i, (s16)obj->unk2E);
         if (obj->unk7E > 0) {
             obj->unk6 = 72;
         }
         break;
     case 72:
-        advanceJump(obj);
+        obj->unk40->w += obj->unk7C * 256;
+        obj->y.w += obj->unk7E * 256;
+        obj->unk7E += 64;
+        func_80043AB0((u8 *)obj, obj->unk40->h.i, obj->y.h.i, (s16)obj->unk2E);
         if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i) || obj->unk7E > 1536) {
             obj->unk6 = 73;
         }
@@ -100,18 +95,21 @@ void func_80129EAC(Obj *obj) {
     case 73:
         func_8001E31C(36, 0);
         obj->unk2E ^= 1;
-        setEventAnimation(obj, 4);
+        obj->unk24 = D_80135114[obj->unk3].anims[4];
+        func_80022A24(obj, 0);
         obj->unk6 = 120;
         NEXT_PHASE(obj) = 251;
         break;
     case 90:
-        setEventAnimation(obj, 5);
+        obj->unk24 = D_80135114[obj->unk3].anims[5];
+        func_80022A24(obj, 0);
         obj->unk6 = 91;
         break;
     case 91:
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
-            setEventAnimation(obj, 4);
+            obj->unk24 = D_80135114[obj->unk3].anims[4];
+            func_80022A24(obj, 0);
             obj->unk6 = NEXT_PHASE(obj);
         }
         break;
@@ -226,11 +224,6 @@ void func_8012A634(Obj *obj) {
     obj->unkF = layer + 1;
 }
 
-/* Test the alternate trigger for event 0x7D. */
-static inline s32 has_event_7d(void) {
-    return D_8009BCA8 == 1 && D_8009BCA9 == 0x7D;
-}
-
 /* Start the interaction on contact or event 0x7D and animate the active sprite. */
 void func_8012A7A4(Obj *obj) {
     switch (obj->unk4) {
@@ -244,7 +237,9 @@ void func_8012A7A4(Obj *obj) {
             case 0:
                 if (obj->unk68) {
                     obj->unk5++;
-                } else if (has_event_7d()) {
+                } else {
+                    s32 active = D_8009BCA8 == 1 && D_8009BCA9 == 0x7D;
+                    if (!active) break;
                     D_8009BCA8 = 0;
                     if (!D_8009C36B) {
                         D_8009C36B = 1;
@@ -273,7 +268,7 @@ void func_8012A7A4(Obj *obj) {
 extern u8 D_8009C1C5;
 
 /* Advance on contact or initialize the active substate when progress is complete. */
-inline void func_8012A92C(Obj *obj) {
+void func_8012A92C(Obj *obj) {
     if (obj->unk68) {
         obj->unk5++;
     }
@@ -293,11 +288,6 @@ s16 func_8012A98C(void) {
 }
 
 extern SBoxAttr D_80135120[];
-
-static inline void setTriggerAnimation(Obj *obj, s32 index) {
-    obj->unk24 = D_80135120[obj->unk3].anims[index];
-    func_80022A24(obj, 0);
-}
 
 /* Handle interaction, dialogue, jumping and player release for trigger 40. */
 void func_8012A9BC(Obj *obj) {
@@ -362,7 +352,8 @@ void func_8012A9BC(Obj *obj) {
     case 51:
         break;
     case 70:
-        setTriggerAnimation(obj, 2);
+        obj->unk24 = D_80135120[obj->unk3].anims[2];
+        func_80022A24(obj, 0);
         obj->unk7C = 256;
         obj->unk7E = -1024;
         obj->unk2E = 0;
@@ -370,7 +361,10 @@ void func_8012A9BC(Obj *obj) {
         obj->unk6 = 71;
         break;
     case 71:
-        advanceJump(obj);
+        obj->unk40->w += obj->unk7C * 256;
+        obj->y.w += obj->unk7E * 256;
+        obj->unk7E += 64;
+        func_80043AB0((u8 *)obj, obj->unk40->h.i, obj->y.h.i, (s16)obj->unk2E);
         if (obj->unk7E > 0) {
             obj->unk6 = 72;
         }
@@ -379,7 +373,10 @@ void func_8012A9BC(Obj *obj) {
         }
         break;
     case 72:
-        advanceJump(obj);
+        obj->unk40->w += obj->unk7C * 256;
+        obj->y.w += obj->unk7E * 256;
+        obj->unk7E += 64;
+        func_80043AB0((u8 *)obj, obj->unk40->h.i, obj->y.h.i, (s16)obj->unk2E);
         if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i)) {
             obj->unk6 = 70;
         }
@@ -393,13 +390,15 @@ void func_8012A9BC(Obj *obj) {
         NEXT_PHASE(obj) = 250;
         break;
     case 90:
-        setTriggerAnimation(obj, 1);
+        obj->unk24 = D_80135120[obj->unk3].anims[1];
+        func_80022A24(obj, 0);
         obj->unk6 = 91;
         break;
     case 91:
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
-            setTriggerAnimation(obj, 0);
+            obj->unk24 = D_80135120[obj->unk3].anims[0];
+            func_80022A24(obj, 0);
             obj->unk6 = NEXT_PHASE(obj);
         }
         break;
@@ -460,11 +459,18 @@ void func_8012A9BC(Obj *obj) {
 #undef NEXT_PHASE
 
 /* Advance the trigger and run its active substate for index 40. */
-inline void func_8012B008(Obj *obj) {
+void func_8012B008(Obj *obj) {
     if (obj->unkC == 40) {
         switch (obj->unk5) {
         case 0:
-            func_8012A92C(obj);
+            if (obj->unk68) {
+                obj->unk5++;
+            }
+            if (D_8009C1C5 == 0xFF && obj->unk5 == 0) {
+                obj->unk88 = 1;
+                obj->unk5 = 1;
+                obj->unk6 = 0x46;
+            }
             break;
         case 1:
             func_8012A9BC(obj);
@@ -510,7 +516,23 @@ void func_8012B22C(Obj *obj) {
         break;
     case 1:
         func_80022E44(obj);
-        func_8012B008(obj);
+        if (obj->unkC == 40) {
+            switch (obj->unk5) {
+            case 0:
+                if (obj->unk68) {
+                    obj->unk5++;
+                }
+                if (D_8009C1C5 == 0xFF && obj->unk5 == 0) {
+                    obj->unk88 = 1;
+                    obj->unk5 = 1;
+                    obj->unk6 = 0x46;
+                }
+                break;
+            case 1:
+                func_8012A9BC(obj);
+                break;
+            }
+        }
         break;
     case 2:
         obj->unk4++;

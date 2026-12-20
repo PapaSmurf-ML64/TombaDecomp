@@ -109,31 +109,6 @@ void func_8012BCCC(Obj *);
 void func_8012C110(Obj *);
 void func_8012BF60(Obj *);
 
-static inline void updateEffect(Obj *obj) {
-    SPos pos = *(SPos *)&obj->x;
-
-    switch (obj->unk6) {
-    case 0:
-        func_80022474(obj);
-        *(s16 *)&obj->unkAC = 5;
-        obj->unk6++;
-        obj->unk24 = D_80138D70;
-        func_800229FC(obj);
-        D_8009C26B = 2;
-        obj->unk90 = func_800307AC(6, 4, &pos);
-        break;
-    case 1:
-        func_80022A50(obj);
-        if (obj->unk90->unk4 == 2) {
-            obj->unk90->unk4 = 3;
-            obj->unk6 = 1;
-            obj->unk68 = 1;
-            obj->unk5++;
-        }
-        break;
-    }
-}
-
 /* Initialize the actor and dispatch its current event phase. */
 void func_8012C5D0(Obj *obj) {
     /* Preserve initialization order across the scratchpad model read. */
@@ -180,7 +155,34 @@ void func_8012C5D0(Obj *obj) {
             func_8012BCCC(obj);
             break;
         case 1:
-            updateEffect(obj);
+            {
+                SPos pos;
+                /* Finish the copy before taking its address for the effect. */
+                do {
+                    pos = *(SPos *)&obj->x;
+                } while (0);
+
+                switch (obj->unk6) {
+                case 0:
+                    func_80022474(obj);
+                    *(s16 *)&obj->unkAC = 5;
+                    obj->unk6++;
+                    obj->unk24 = D_80138D70;
+                    func_800229FC(obj);
+                    D_8009C26B = 2;
+                    obj->unk90 = func_800307AC(6, 4, &pos);
+                    break;
+                case 1:
+                    func_80022A50(obj);
+                    if (obj->unk90->unk4 == 2) {
+                        obj->unk90->unk4 = 3;
+                        obj->unk6 = 1;
+                        obj->unk68 = 1;
+                        obj->unk5++;
+                    }
+                    break;
+                }
+            }
             break;
         case 2:
             func_8012C110(obj);

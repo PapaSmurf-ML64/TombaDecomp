@@ -191,8 +191,8 @@ void func_8011D4F4(Obj *obj) {
 s32 func_80042F20(Obj *obj);
 void func_800ED788(Obj *obj);
 
-/* Run the reaction for a successful check and for a positive vertical velocity. */
-static inline void checkReaction(Obj *obj) {
+/* Check the airborne reaction triggers. */
+void func_8011D620(Obj *obj) {
     if (func_80042F20(obj) != 0) {
         obj->unk9C = 2;
         obj->unkAC = 1;
@@ -207,11 +207,6 @@ static inline void checkReaction(Obj *obj) {
         obj->unk5 = 2;
         obj->unk6 = 3;
     }
-}
-
-/* Check the airborne reaction triggers. */
-void func_8011D620(Obj *obj) {
-    checkReaction(obj);
 }
 
 extern void func_800FB38C(Obj *);
@@ -244,7 +239,20 @@ void func_8011D6A8(Obj *obj) {
         obj->unk40->w += obj->unk7C * 256;
         obj->y.w += obj->unk7E * 256;
         obj->unk7E += 64;
-        checkReaction(obj);
+        if (func_80042F20(obj) != 0) {
+            obj->unk9C = 2;
+            obj->unkAC = 1;
+            func_800ED788(obj);
+            obj->unk5 = 2;
+            obj->unk6 = 3;
+        }
+        if (obj->unk7E > 0) {
+            obj->unk9C = 2;
+            obj->unkAC = 1;
+            func_800ED788(obj);
+            obj->unk5 = 2;
+            obj->unk6 = 3;
+        }
         if (func_80022A50(obj)) {
             func_800EDEBC(obj, 0x10);
             obj->unk6 = 3;
@@ -264,7 +272,20 @@ void func_8011D6A8(Obj *obj) {
         func_80022A50(obj);
         obj->unk40->w += obj->unk7C * 256;
         obj->y.w += (obj->unk7E += 64) * 256;
-        checkReaction(obj);
+        if (func_80042F20(obj) != 0) {
+            obj->unk9C = 2;
+            obj->unkAC = 1;
+            func_800ED788(obj);
+            obj->unk5 = 2;
+            obj->unk6 = 3;
+        }
+        if (obj->unk7E > 0) {
+            obj->unk9C = 2;
+            obj->unkAC = 1;
+            func_800ED788(obj);
+            obj->unk5 = 2;
+            obj->unk6 = 3;
+        }
         break;
     }
     if (--obj->unk20 <= 0) {
@@ -285,17 +306,6 @@ void func_8011D6A8(Obj *obj) {
 }
 
 void func_800FB774(Obj *);
-
-static inline void startReaction(Obj *obj) {
-    D_8009B698[8] = 0;
-    obj->unk9C = 2;
-    obj->unkAC = 1;
-    obj->unk4 = 1;
-    func_800ED788(obj);
-    obj->unk5 = 2;
-    obj->unk6 = 3;
-    obj->unk7 = 0;
-}
 
 /* Launch sideways, rotate for twenty ticks, then fall and reverse on contact. */
 void func_8011DA00(Obj *obj) {
@@ -348,10 +358,24 @@ void func_8011DA00(Obj *obj) {
         }
         if (!D_8009B698[8]) {
             if (obj->unk7E > 0) {
-                startReaction(obj);
+                D_8009B698[8] = 0;
+                obj->unk9C = 2;
+                obj->unkAC = 1;
+                obj->unk4 = 1;
+                func_800ED788(obj);
+                obj->unk5 = 2;
+                obj->unk6 = 3;
+                obj->unk7 = 0;
             }
             if (func_80042F20(obj)) {
-                startReaction(obj);
+                D_8009B698[8] = 0;
+                obj->unk9C = 2;
+                obj->unkAC = 1;
+                obj->unk4 = 1;
+                func_800ED788(obj);
+                obj->unk5 = 2;
+                obj->unk6 = 3;
+                obj->unk7 = 0;
             }
         }
         break;
@@ -373,10 +397,24 @@ void func_8011DA00(Obj *obj) {
         }
         if (!D_8009B698[8]) {
             if (func_80042F20(obj)) {
-                startReaction(obj);
+                D_8009B698[8] = 0;
+                obj->unk9C = 2;
+                obj->unkAC = 1;
+                obj->unk4 = 1;
+                func_800ED788(obj);
+                obj->unk5 = 2;
+                obj->unk6 = 3;
+                obj->unk7 = 0;
             }
             if (obj->unk7E > 0) {
-                startReaction(obj);
+                D_8009B698[8] = 0;
+                obj->unk9C = 2;
+                obj->unkAC = 1;
+                obj->unk4 = 1;
+                func_800ED788(obj);
+                obj->unk5 = 2;
+                obj->unk6 = 3;
+                obj->unk7 = 0;
             }
         }
         break;
@@ -540,7 +578,8 @@ void func_8011E660(Obj *obj, Obj *other) {
     func_80051A18(obj, other);
 }
 
-static inline void run_hit_and_copy_facing(Obj *obj, Obj *other) {
+/* Run the hit reaction, clear the scratch counter, and copy the facing flag. */
+void func_8011E680(Obj *obj, Obj *other) {
     if ((s16)func_80052624((u8 *)obj, (u8 *)other) >= 0) {
         u16 facing;
         func_800508E4((u8 *)obj, (u8 *)other);
@@ -548,11 +587,6 @@ static inline void run_hit_and_copy_facing(Obj *obj, Obj *other) {
         D_1F80019E = 0;
         other->unk2E = facing & 1;
     }
-}
-
-/* Run the hit reaction, clear the scratch counter, and copy the facing flag. */
-void func_8011E680(Obj *obj, Obj *other) {
-    run_hit_and_copy_facing(obj, other);
 }
 
 
@@ -578,7 +612,13 @@ void func_8011E748(Obj *obj, Obj *other) {
 
 /* Run the hit reaction, clear the scratch counter, and copy the facing flag. */
 void func_8011E768(Obj *obj, Obj *other) {
-    run_hit_and_copy_facing(obj, other);
+    if ((s16)func_80052624((u8 *)obj, (u8 *)other) >= 0) {
+        u16 facing;
+        func_800508E4((u8 *)obj, (u8 *)other);
+        facing = obj->unk2E;
+        D_1F80019E = 0;
+        other->unk2E = facing & 1;
+    }
 }
 
 
@@ -643,21 +683,6 @@ void func_8011E858(Obj *obj, Obj *other) {
     }
 }
 
-/* Face the contacting object and start the hit reaction if enabled. */
-static inline void reactToContact(Obj *obj, Obj *other) {
-    if (!D_1F8001A4 && !(obj->unk0 & 2)) {
-        s32 otherX, x;
-        obj->unk0 = 2;
-        otherX = other->unk40->h.i;
-        x = obj->unk40->h.i;
-        obj->unk4 = 2;
-        obj->unk5 = 0;
-        obj->unk6 = 0;
-        obj->unk2E = x < otherX;
-        func_800505B0((u8 *)obj, 1);
-    }
-}
-
 /* Link the other object on contact and preserve its facing for nonzero subtypes. */
 void func_8011E984(Obj *obj, Obj *other) {
     s32 hit = (s16)func_80051604(obj, other);
@@ -688,7 +713,17 @@ void func_8011E984(Obj *obj, Obj *other) {
     case 0:
     case 3:
         if (!(other->unk0 & 2)) {
-            reactToContact(obj, other);
+            if (!D_1F8001A4 && !(obj->unk0 & 2)) {
+                s32 otherX, x;
+                obj->unk0 = 2;
+                otherX = other->unk40->h.i;
+                x = obj->unk40->h.i;
+                obj->unk4 = 2;
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+                obj->unk2E = x < otherX;
+                func_800505B0((u8 *)obj, 1);
+            }
         }
         break;
     case 2:
@@ -769,7 +804,17 @@ void func_8011EC1C(Obj *obj, Obj *other) {
     case 3:
         if (!(other->unk0 & 2)) {
             other->unk69 = 8;
-            reactToContact(obj, other);
+            if (!D_1F8001A4 && !(obj->unk0 & 2)) {
+                s32 otherX, x;
+                obj->unk0 = 2;
+                otherX = other->unk40->h.i;
+                x = obj->unk40->h.i;
+                obj->unk4 = 2;
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+                obj->unk2E = x < otherX;
+                func_800505B0((u8 *)obj, 1);
+            }
         }
         break;
     case 2:
@@ -1039,7 +1084,17 @@ void func_8011F490(Obj *obj, Obj *other) {
     case 3:
 contact:
         if (!(other->unk0 & 2)) {
-            reactToContact(obj, other);
+            if (!D_1F8001A4 && !(obj->unk0 & 2)) {
+                s32 otherX, x;
+                obj->unk0 = 2;
+                otherX = other->unk40->h.i;
+                x = obj->unk40->h.i;
+                obj->unk4 = 2;
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+                obj->unk2E = x < otherX;
+                func_800505B0((u8 *)obj, 1);
+            }
         }
         break;
     case 2:
@@ -1102,17 +1157,6 @@ void func_8011F754(Obj *obj, Obj *other) {
 
 extern u8 D_80134E80[][4];
 
-/* Read the current animation frame bounds and reset its duration. */
-static inline void loadFrameBounds(Obj *obj) {
-    u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
-
-    obj->unk6C = *box++;
-    obj->unk6E = *box++;
-    obj->unk70 = *box++;
-    obj->unk72 = *box;
-    obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
-}
-
 /* Advance the animation and report a repeat or a flagged frame transition. */
 s32 func_8011F788(Obj *obj) {
     Frame8 *frame;
@@ -1122,12 +1166,28 @@ s32 func_8011F788(Obj *obj) {
         switch (frame->unk6 & 0xC000) {
         case 0:
             obj->unk24 = frame + 1;
-            loadFrameBounds(obj);
+            {
+                u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                obj->unk6C = *box++;
+                obj->unk6E = *box++;
+                obj->unk70 = *box++;
+                obj->unk72 = *box;
+                obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+            }
             break;
         case 0x4000:
             obj->unk24 = frame + 1;
             obj->unk24 = *(Frame8 **)obj->unk24;
-            loadFrameBounds(obj);
+            {
+                u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                obj->unk6C = *box++;
+                obj->unk6E = *box++;
+                obj->unk70 = *box++;
+                obj->unk72 = *box;
+                obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+            }
             break;
         case 0x8000:
             obj->unk2C = frame->unk6 & 0x3FFF;
@@ -1135,30 +1195,19 @@ s32 func_8011F788(Obj *obj) {
         case 0xC000:
             obj->unk24 = frame + 1;
             obj->unk24 = *(Frame8 **)obj->unk24;
-            loadFrameBounds(obj);
+            {
+                u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                obj->unk6C = *box++;
+                obj->unk6E = *box++;
+                obj->unk70 = *box++;
+                obj->unk72 = *box;
+                obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+            }
             return 1;
         }
     }
     return 0;
-}
-
-static inline void applyFrameOffset(Obj *obj) {
-    /* Keep the signed step in a1 and the unsigned magnitude in a2. */
-    register s16 dx __asm__("a1");
-    s16 dy;
-    s32 amount;
-    u16 offset;
-
-    loadFrameBounds(obj);
-    offset = ((Frame8 *)obj->unk24)->unk4;
-    amount = offset & 255;
-    dx = amount;
-    dy = offset >> 8;
-    if (obj->unk2E & 1) {
-        dx = -amount;
-    }
-    obj->unk40->h.i += dx;
-    obj->y.h.i += dy;
 }
 
 /* Step the frame and apply its offset, mirroring the horizontal component. */
@@ -1172,12 +1221,62 @@ s32 func_8011F8F4(Obj *obj) {
         switch (flags & 0xC000) {
         case 0:
             obj->unk24 = frame + 1;
-            applyFrameOffset(obj);
+            {
+                /* Keep the signed step in a1 and the unsigned magnitude in a2. */
+                register s16 dx __asm__("a1");
+                s16 dy;
+                s32 amount;
+                u16 offset;
+
+                {
+                    u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                    obj->unk6C = *box++;
+                    obj->unk6E = *box++;
+                    obj->unk70 = *box++;
+                    obj->unk72 = *box;
+                    obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+                }
+                offset = ((Frame8 *)obj->unk24)->unk4;
+                amount = offset & 255;
+                dx = amount;
+                dy = offset >> 8;
+                if (obj->unk2E & 1) {
+                    dx = -amount;
+                }
+                obj->unk40->h.i += dx;
+                obj->y.h.i += dy;
+            }
             break;
         case 0x4000:
             obj->unk24 = frame + 1;
             obj->unk24 = *(Frame8 **)obj->unk24;
-            applyFrameOffset(obj);
+            {
+                /* Keep the signed step in a1 and the unsigned magnitude in a2. */
+                register s16 dx __asm__("a1");
+                s16 dy;
+                s32 amount;
+                u16 offset;
+
+                {
+                    u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                    obj->unk6C = *box++;
+                    obj->unk6E = *box++;
+                    obj->unk70 = *box++;
+                    obj->unk72 = *box;
+                    obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+                }
+                offset = ((Frame8 *)obj->unk24)->unk4;
+                amount = offset & 255;
+                dx = amount;
+                dy = offset >> 8;
+                if (obj->unk2E & 1) {
+                    dx = -amount;
+                }
+                obj->unk40->h.i += dx;
+                obj->y.h.i += dy;
+            }
             break;
         case 0x8000:
         case 0xC000:
@@ -1288,33 +1387,6 @@ s32 func_8011FC48(Obj *obj) {
 extern Frame8 *D_80137AAC[];
 extern u8 D_800771FC[];
 
-/* Move the falling object and limit its vertical speed. */
-static inline void fallStep(Obj *obj, s16 acceleration) {
-    func_80022684(obj);
-    func_8011FB5C(obj);
-    if ((obj->unk82 += acceleration) > 1280) {
-        obj->unk82 = 1280;
-    }
-    obj->y.w += obj->unk82 * 256;
-}
-
-/* Spawn a landing effect unless the contact flags suppress it. */
-static inline void landingEffect(Obj *obj) {
-    Obj *effect;
-
-    if (!(obj->unk69 & 8)) {
-        effect = func_800183E4();
-        if (effect) {
-            effect->unk0 = 1;
-            effect->unk2 = 16;
-            effect->unk3 = 1;
-            effect->x.h.i = obj->x.h.i;
-            effect->y.h.i = obj->y.h.i + 16;
-            effect->z.h.i = obj->z.h.i;
-        }
-    }
-}
-
 /* Rotate during a fall, bounce twice and resume the saved action. */
 void func_8011FD48(Obj *obj) {
     typedef struct {
@@ -1337,23 +1409,55 @@ void func_8011FD48(Obj *obj) {
         }
         break;
     case 1:
-        fallStep(obj, 32);
+        func_80022684(obj);
+        func_8011FB5C(obj);
+        if ((obj->unk82 += 32) > 1280) {
+            obj->unk82 = 1280;
+        }
+        obj->y.w += obj->unk82 * 256;
         if ((work->angle += 8) > 50) {
             obj->unk69 = 0;
             obj->unk7++;
             work->angle = 192;
             *(s16 *)&obj->unkAC = 23;
             obj->unk24 = D_80137AAC[23];
-            loadFrameBounds(obj);
+            {
+                u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                obj->unk6C = *box++;
+                obj->unk6E = *box++;
+                obj->unk70 = *box++;
+                obj->unk72 = *box;
+                obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+            }
         }
         break;
     case 2:
-        fallStep(obj, 32);
+        func_80022684(obj);
+        func_8011FB5C(obj);
+        if ((obj->unk82 += 32) > 1280) {
+            obj->unk82 = 1280;
+        }
+        obj->y.w += obj->unk82 * 256;
         if ((work->angle += 5) >= 256) {
             work->angle = 256;
         }
         if (func_8011FA40(obj)) {
-            landingEffect(obj);
+            {
+                Obj *effect;
+
+                if (!(obj->unk69 & 8)) {
+                    effect = func_800183E4();
+                    if (effect) {
+                        effect->unk0 = 1;
+                        effect->unk2 = 16;
+                        effect->unk3 = 1;
+                        effect->x.h.i = obj->x.h.i;
+                        effect->y.h.i = obj->y.h.i + 16;
+                        effect->z.h.i = obj->z.h.i;
+                    }
+                }
+            }
             obj->unk69 = 0;
             work->angle = 256;
             obj->unk28 = D_800771FC;
@@ -1361,7 +1465,15 @@ void func_8011FD48(Obj *obj) {
             obj->unk7++;
             *(s16 *)&obj->unkAC = 22;
             obj->unk24 = D_80137AAC[22];
-            loadFrameBounds(obj);
+            {
+                u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                obj->unk6C = *box++;
+                obj->unk6E = *box++;
+                obj->unk70 = *box++;
+                obj->unk72 = *box;
+                obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+            }
         }
         break;
     case 3:
@@ -1374,20 +1486,55 @@ void func_8011FD48(Obj *obj) {
             obj->unk7++;
             *(s16 *)&obj->unkAC = 23;
             obj->unk24 = D_80137AAC[23];
-            loadFrameBounds(obj);
+            {
+                u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                obj->unk6C = *box++;
+                obj->unk6E = *box++;
+                obj->unk70 = *box++;
+                obj->unk72 = *box;
+                obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+            }
         }
         break;
     case 4:
-        fallStep(obj, 64);
+        func_80022684(obj);
+        func_8011FB5C(obj);
+        if ((obj->unk82 += 64) > 1280) {
+            obj->unk82 = 1280;
+        }
+        obj->y.w += obj->unk82 * 256;
         if (obj->unk82 > 0) {
             obj->unk9C = 2;
             if (func_8011FA40(obj)) {
-                landingEffect(obj);
+                {
+                    Obj *effect;
+
+                    if (!(obj->unk69 & 8)) {
+                        effect = func_800183E4();
+                        if (effect) {
+                            effect->unk0 = 1;
+                            effect->unk2 = 16;
+                            effect->unk3 = 1;
+                            effect->x.h.i = obj->x.h.i;
+                            effect->y.h.i = obj->y.h.i + 16;
+                            effect->z.h.i = obj->z.h.i;
+                        }
+                    }
+                }
                 obj->unk20 = 2;
                 obj->unk7++;
                 *(s16 *)&obj->unkAC = 22;
                 obj->unk24 = D_80137AAC[22];
-                loadFrameBounds(obj);
+                {
+                    u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                    obj->unk6C = *box++;
+                    obj->unk6E = *box++;
+                    obj->unk70 = *box++;
+                    obj->unk72 = *box;
+                    obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+                }
             }
         }
         break;
@@ -1401,18 +1548,39 @@ void func_8011FD48(Obj *obj) {
             obj->unk7++;
             *(s16 *)&obj->unkAC = 23;
             obj->unk24 = D_80137AAC[23];
-            loadFrameBounds(obj);
+            {
+                u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                obj->unk6C = *box++;
+                obj->unk6E = *box++;
+                obj->unk70 = *box++;
+                obj->unk72 = *box;
+                obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+            }
         }
         break;
     case 6:
-        fallStep(obj, 64);
+        func_80022684(obj);
+        func_8011FB5C(obj);
+        if ((obj->unk82 += 64) > 1280) {
+            obj->unk82 = 1280;
+        }
+        obj->y.w += obj->unk82 * 256;
         if (!obj->unk20) {
             if ((work->angle += 2) >= 22) {
                 work->angle = 224;
                 obj->unk20 = 1;
                 *(s16 *)&obj->unkAC = 24;
                 obj->unk24 = D_80137AAC[24];
-                loadFrameBounds(obj);
+                {
+                    u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                    obj->unk6C = *box++;
+                    obj->unk6E = *box++;
+                    obj->unk70 = *box++;
+                    obj->unk72 = *box;
+                    obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+                }
             }
         } else if ((work->angle += 4) >= 256) {
             work->angle = 256;
@@ -1420,14 +1588,36 @@ void func_8011FD48(Obj *obj) {
         if (obj->unk82 > 0) {
             obj->unk9C = 2;
             if (func_8011FA40(obj)) {
-                landingEffect(obj);
+                {
+                    Obj *effect;
+
+                    if (!(obj->unk69 & 8)) {
+                        effect = func_800183E4();
+                        if (effect) {
+                            effect->unk0 = 1;
+                            effect->unk2 = 16;
+                            effect->unk3 = 1;
+                            effect->x.h.i = obj->x.h.i;
+                            effect->y.h.i = obj->y.h.i + 16;
+                            effect->z.h.i = obj->z.h.i;
+                        }
+                    }
+                }
                 obj->unk69 = 0;
                 work->angle = 0;
                 obj->unk20 = 20;
                 obj->unk7++;
                 *(s16 *)&obj->unkAC = 16;
                 obj->unk24 = D_80137AAC[16];
-                loadFrameBounds(obj);
+                {
+                    u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                    obj->unk6C = *box++;
+                    obj->unk6E = *box++;
+                    obj->unk70 = *box++;
+                    obj->unk72 = *box;
+                    obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+                }
             }
         }
         break;
@@ -1472,7 +1662,15 @@ void func_801203F8(Obj *obj) {
         obj->unk7++;
         *(s16 *)((u8 *)obj + 0xAC) = 15;
         obj->unk24 = D_80137AAC[15];
-        loadFrameBounds(obj);
+        {
+            u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+            obj->unk6C = *box++;
+            obj->unk6E = *box++;
+            obj->unk70 = *box++;
+            obj->unk72 = *box;
+            obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+        }
         break;
     case 2:
         func_80022684(obj);
@@ -1519,7 +1717,15 @@ void func_801203F8(Obj *obj) {
         obj->unk7++;
         *(s16 *)((u8 *)obj + 0xAC) = 16;
         obj->unk24 = D_80137AAC[16];
-        loadFrameBounds(obj);
+        {
+            u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+            obj->unk6C = *box++;
+            obj->unk6E = *box++;
+            obj->unk70 = *box++;
+            obj->unk72 = *box;
+            obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+        }
         break;
     case 5:
         func_8011F788(obj);
@@ -1538,27 +1744,6 @@ typedef struct {
     s16 offset;
 } Rebound;
 
-/* Stop moving backward when the rear probe hits a wall. */
-static inline void stepBack(Obj *obj) {
-    Rebound *work = (Rebound *)&obj->unkB4;
-
-    if (obj->unk28) {
-        func_80022618(obj, 1 - obj->unk2E);
-    }
-    if ((obj->unk9D & 2) && obj->unk2E != (obj->unk9D & 1)) {
-        obj->unk28 = 0;
-    }
-    if (obj->unk2E == 1) {
-        work->offset = 16;
-    } else {
-        work->offset = -16;
-    }
-    if (func_80043AB0((u8 *)obj, obj->unk40->h.i + work->offset,
-                       obj->y.h.i, (s16)(1 - obj->unk2E))) {
-        obj->unk28 = 0;
-    }
-}
-
 /* Jump backward, spin on the rebound and pause before resuming movement. */
 void func_801206E8(Obj *obj) {
     Rebound *work = (Rebound *)&obj->unkB4;
@@ -1572,12 +1757,38 @@ void func_801206E8(Obj *obj) {
         obj->unk7++;
         *(s16 *)&obj->unkAC = 25;
         obj->unk24 = D_80137AAC[25];
-        loadFrameBounds(obj);
+        {
+            u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+            obj->unk6C = *box++;
+            obj->unk6E = *box++;
+            obj->unk70 = *box++;
+            obj->unk72 = *box;
+            obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+        }
         obj->unk9C = 1;
         /* fall through */
     case 1:
         func_8011F788(obj);
-        stepBack(obj);
+        {
+            Rebound *work = (Rebound *)&obj->unkB4;
+
+            if (obj->unk28) {
+                func_80022618(obj, 1 - obj->unk2E);
+            }
+            if ((obj->unk9D & 2) && obj->unk2E != (obj->unk9D & 1)) {
+                obj->unk28 = 0;
+            }
+            if (obj->unk2E == 1) {
+                work->offset = 16;
+            } else {
+                work->offset = -16;
+            }
+            if (func_80043AB0((u8 *)obj, obj->unk40->h.i + work->offset,
+                               obj->y.h.i, (s16)(1 - obj->unk2E))) {
+                obj->unk28 = 0;
+            }
+        }
         obj->y.w += (obj->unk82 += 64) * 256;
         if (obj->unk82 > 0) {
             obj->unk9C = 2;
@@ -1586,7 +1797,25 @@ void func_801206E8(Obj *obj) {
         break;
     case 2:
         func_8011F788(obj);
-        stepBack(obj);
+        {
+            Rebound *work = (Rebound *)&obj->unkB4;
+
+            if (obj->unk28) {
+                func_80022618(obj, 1 - obj->unk2E);
+            }
+            if ((obj->unk9D & 2) && obj->unk2E != (obj->unk9D & 1)) {
+                obj->unk28 = 0;
+            }
+            if (obj->unk2E == 1) {
+                work->offset = 16;
+            } else {
+                work->offset = -16;
+            }
+            if (func_80043AB0((u8 *)obj, obj->unk40->h.i + work->offset,
+                               obj->y.h.i, (s16)(1 - obj->unk2E))) {
+                obj->unk28 = 0;
+            }
+        }
         obj->y.w += (obj->unk82 += 64) * 256;
         if (func_8011FA40(obj)) {
             if (!obj->unk28) {
@@ -1595,7 +1824,15 @@ void func_801206E8(Obj *obj) {
                 obj->unk20 = 30;
                 *(s16 *)&obj->unkAC = 27;
                 obj->unk24 = D_80137AAC[27];
-                loadFrameBounds(obj);
+                {
+                    u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                    obj->unk6C = *box++;
+                    obj->unk6E = *box++;
+                    obj->unk70 = *box++;
+                    obj->unk72 = *box;
+                    obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+                }
             } else {
                 obj->unk9C = 1;
                 obj->unk82 = -640;
@@ -1605,7 +1842,15 @@ void func_801206E8(Obj *obj) {
                 work->count = 1;
                 *(s16 *)&obj->unkAC = 26;
                 obj->unk24 = D_80137AAC[26];
-                loadFrameBounds(obj);
+                {
+                    u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                    obj->unk6C = *box++;
+                    obj->unk6E = *box++;
+                    obj->unk70 = *box++;
+                    obj->unk72 = *box;
+                    obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+                }
             }
         }
         break;
@@ -1615,7 +1860,25 @@ void func_801206E8(Obj *obj) {
         } else {
             obj->unk8C = (obj->unk8C + 20) & 255;
         }
-        stepBack(obj);
+        {
+            Rebound *work = (Rebound *)&obj->unkB4;
+
+            if (obj->unk28) {
+                func_80022618(obj, 1 - obj->unk2E);
+            }
+            if ((obj->unk9D & 2) && obj->unk2E != (obj->unk9D & 1)) {
+                obj->unk28 = 0;
+            }
+            if (obj->unk2E == 1) {
+                work->offset = 16;
+            } else {
+                work->offset = -16;
+            }
+            if (func_80043AB0((u8 *)obj, obj->unk40->h.i + work->offset,
+                               obj->y.h.i, (s16)(1 - obj->unk2E))) {
+                obj->unk28 = 0;
+            }
+        }
         obj->y.w += (obj->unk82 += 48) * 256;
         if (obj->unk82 > 0) {
             obj->unk9C = 2;
@@ -1626,7 +1889,15 @@ void func_801206E8(Obj *obj) {
                     obj->unk20 = 30;
                     *(s16 *)&obj->unkAC = 27;
                     obj->unk24 = D_80137AAC[27];
-                    loadFrameBounds(obj);
+                    {
+                        u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                        obj->unk6C = *box++;
+                        obj->unk6E = *box++;
+                        obj->unk70 = *box++;
+                        obj->unk72 = *box;
+                        obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+                    }
                 } else if (work->count--) {
                     obj->unk82 = ~(obj->unk82 - 128) + 1;
                     if (obj->unk82 < 0) {
@@ -1639,7 +1910,15 @@ void func_801206E8(Obj *obj) {
                     obj->unk7++;
                     *(s16 *)&obj->unkAC = 27;
                     obj->unk24 = D_80137AAC[27];
-                    loadFrameBounds(obj);
+                    {
+                        u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                        obj->unk6C = *box++;
+                        obj->unk6E = *box++;
+                        obj->unk70 = *box++;
+                        obj->unk72 = *box;
+                        obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+                    }
                 }
             }
         }
@@ -1649,7 +1928,15 @@ void func_801206E8(Obj *obj) {
             obj->unk7++;
             *(s16 *)&obj->unkAC = 34;
             obj->unk24 = D_80137AAC[34];
-            loadFrameBounds(obj);
+            {
+                u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                obj->unk6C = *box++;
+                obj->unk6E = *box++;
+                obj->unk70 = *box++;
+                obj->unk72 = *box;
+                obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+            }
         }
         obj->y.h.i += 2;
         func_8011FA40(obj);
@@ -1660,7 +1947,15 @@ void func_801206E8(Obj *obj) {
             obj->unk7++;
             *(s16 *)&obj->unkAC = 35;
             obj->unk24 = D_80137AAC[35];
-            loadFrameBounds(obj);
+            {
+                u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                obj->unk6C = *box++;
+                obj->unk6E = *box++;
+                obj->unk70 = *box++;
+                obj->unk72 = *box;
+                obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+            }
         }
         obj->y.h.i += 2;
         func_8011FA40(obj);
@@ -1672,7 +1967,15 @@ void func_801206E8(Obj *obj) {
             obj->unk7++;
             *(s16 *)&obj->unkAC = 36;
             obj->unk24 = D_80137AAC[36];
-            loadFrameBounds(obj);
+            {
+                u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                obj->unk6C = *box++;
+                obj->unk6E = *box++;
+                obj->unk70 = *box++;
+                obj->unk72 = *box;
+                obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+            }
         }
         obj->y.h.i += 2;
         func_8011FA40(obj);
@@ -1726,7 +2029,15 @@ void func_80120DD8(Obj *obj) {
         obj->unk20 = 40;
         *(s16 *)&obj->unkAC = 8;
         obj->unk24 = D_80137AAC[8];
-        loadFrameBounds(obj);
+        {
+            u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+            obj->unk6C = *box++;
+            obj->unk6E = *box++;
+            obj->unk70 = *box++;
+            obj->unk72 = *box;
+            obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+        }
         func_8011FA40(obj);
         break;
     case 1:
@@ -1739,7 +2050,15 @@ void func_80120DD8(Obj *obj) {
             obj->unk7++;
             *(s16 *)&obj->unkAC = 12;
             obj->unk24 = D_80137AAC[12];
-            loadFrameBounds(obj);
+            {
+                u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                obj->unk6C = *box++;
+                obj->unk6E = *box++;
+                obj->unk70 = *box++;
+                obj->unk72 = *box;
+                obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+            }
             break;
         }
         obj->y.h.i += 2;
@@ -1779,7 +2098,15 @@ void func_80120DD8(Obj *obj) {
         obj->unk7++;
         *(s16 *)&obj->unkAC = 13;
         obj->unk24 = D_80137AAC[13];
-        loadFrameBounds(obj);
+        {
+            u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+            obj->unk6C = *box++;
+            obj->unk6E = *box++;
+            obj->unk70 = *box++;
+            obj->unk72 = *box;
+            obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+        }
         /* fall through */
     case 4:
         func_8011F788(obj);
@@ -1802,7 +2129,15 @@ void func_80120DD8(Obj *obj) {
             obj->unk7++;
             *(s16 *)&obj->unkAC = 14;
             obj->unk24 = D_80137AAC[14];
-            loadFrameBounds(obj);
+            {
+                u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                obj->unk6C = *box++;
+                obj->unk6E = *box++;
+                obj->unk70 = *box++;
+                obj->unk72 = *box;
+                obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+            }
         }
         break;
     case 5:
@@ -1812,7 +2147,15 @@ void func_80120DD8(Obj *obj) {
             obj->unk7++;
             *(s16 *)&obj->unkAC = 32;
             obj->unk24 = D_80137AAC[32];
-            loadFrameBounds(obj);
+            {
+                u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                obj->unk6C = *box++;
+                obj->unk6E = *box++;
+                obj->unk70 = *box++;
+                obj->unk72 = *box;
+                obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+            }
         }
         obj->y.h.i += 2;
         func_8011FA40(obj);
@@ -1871,7 +2214,15 @@ void func_80121320(Obj *obj) {
         obj->unk28 = D_80077214;
         *(s16 *)&obj->unkAC = 10;
         obj->unk24 = D_80137AAC[10];
-        loadFrameBounds(obj);
+        {
+            u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+            obj->unk6C = *box++;
+            obj->unk6E = *box++;
+            obj->unk70 = *box++;
+            obj->unk72 = *box;
+            obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+        }
         /* fall through */
     case 1:
         func_8011F788(obj);
@@ -1881,7 +2232,15 @@ void func_80121320(Obj *obj) {
                 obj->unk7++;
                 *(s16 *)&obj->unkAC = 11;
                 obj->unk24 = D_80137AAC[11];
-                loadFrameBounds(obj);
+                {
+                    u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                    obj->unk6C = *box++;
+                    obj->unk6E = *box++;
+                    obj->unk70 = *box++;
+                    obj->unk72 = *box;
+                    obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+                }
             } else {
                 obj->unk6 = 0;
                 obj->unk7 = 0;
@@ -1905,7 +2264,15 @@ void func_80121320(Obj *obj) {
             obj->unk7++;
             *(s16 *)&obj->unkAC = 10;
             obj->unk24 = D_80137AAC[10];
-            loadFrameBounds(obj);
+            {
+                u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                obj->unk6C = *box++;
+                obj->unk6E = *box++;
+                obj->unk70 = *box++;
+                obj->unk72 = *box;
+                obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+            }
         }
         break;
     case 3:
@@ -1917,7 +2284,15 @@ void func_80121320(Obj *obj) {
                 obj->unk20 = 8;
                 *(s16 *)&obj->unkAC = 11;
                 obj->unk24 = D_80137AAC[11];
-                loadFrameBounds(obj);
+                {
+                    u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                    obj->unk6C = *box++;
+                    obj->unk6E = *box++;
+                    obj->unk70 = *box++;
+                    obj->unk72 = *box;
+                    obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+                }
             } else {
                 obj->unk6 = 0;
                 obj->unk7 = 0;
@@ -1954,7 +2329,15 @@ void func_80121320(Obj *obj) {
             obj->unk20 = 60;
             *(s16 *)&obj->unkAC = 10;
             obj->unk24 = D_80137AAC[10];
-            loadFrameBounds(obj);
+            {
+                u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                obj->unk6C = *box++;
+                obj->unk6E = *box++;
+                obj->unk70 = *box++;
+                obj->unk72 = *box;
+                obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+            }
         }
         break;
     case 5:
@@ -1982,7 +2365,15 @@ void func_80121320(Obj *obj) {
             obj->unk20 = 8;
             *(s16 *)&obj->unkAC = 11;
             obj->unk24 = D_80137AAC[11];
-            loadFrameBounds(obj);
+            {
+                u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                obj->unk6C = *box++;
+                obj->unk6E = *box++;
+                obj->unk70 = *box++;
+                obj->unk72 = *box;
+                obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+            }
         }
         break;
     }
@@ -2005,18 +2396,6 @@ static inline s32 advanceWithSound(Obj *obj) {
         result = func_8011F788(obj);
     }
     return result;
-}
-
-/* Choose the next action from the camera distance or restart the delay. */
-static inline void selectAction(Obj *obj) {
-    u8 action = func_8011FC48(obj);
-
-    if (action != 255) {
-        obj->unk6 = action;
-        obj->unk7 = 0;
-    } else {
-        obj->unk7 = 1;
-    }
 }
 
 /* Walk, choose an animation or action and turn after meeting an obstacle. */
@@ -2054,7 +2433,15 @@ void func_801219F0(Obj *obj) {
         }
         *(s16 *)&obj->unkAC = 7;
         obj->unk24 = D_80137AAC[7];
-        loadFrameBounds(obj);
+        {
+            u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+            obj->unk6C = *box++;
+            obj->unk6E = *box++;
+            obj->unk70 = *box++;
+            obj->unk72 = *box;
+            obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+        }
         break;
     case 2:
         if (--obj->unk20 == -1) {
@@ -2090,14 +2477,31 @@ void func_801219F0(Obj *obj) {
         anim = D_80134E70[func_80022570() & 15];
         *(s16 *)&obj->unkAC = anim;
         obj->unk24 = D_80137AAC[anim];
-        loadFrameBounds(obj);
+        {
+            u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+            obj->unk6C = *box++;
+            obj->unk6E = *box++;
+            obj->unk70 = *box++;
+            obj->unk72 = *box;
+            obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+        }
         break;
     case 4:
         func_800226B0(obj);
         func_8011FA40(obj);
         if (advanceWithSound(obj)) {
             if (!work->variant) {
-                selectAction(obj);
+                {
+                    u8 action = func_8011FC48(obj);
+
+                    if (action != 255) {
+                        obj->unk6 = action;
+                        obj->unk7 = 0;
+                    } else {
+                        obj->unk7 = 1;
+                    }
+                }
             } else {
                 *(s16 *)&obj->unkAC = 3;
                 obj->unk7++;
@@ -2105,7 +2509,15 @@ void func_801219F0(Obj *obj) {
                     *(s16 *)&obj->unkAC = 5;
                 }
                 obj->unk24 = D_80137AAC[*(s16 *)&obj->unkAC];
-                loadFrameBounds(obj);
+                {
+                    u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                    obj->unk6C = *box++;
+                    obj->unk6E = *box++;
+                    obj->unk70 = *box++;
+                    obj->unk72 = *box;
+                    obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+                }
             }
         }
         break;
@@ -2113,7 +2525,16 @@ void func_801219F0(Obj *obj) {
         func_800226B0(obj);
         func_8011FA40(obj);
         if (advanceWithSound(obj)) {
-            selectAction(obj);
+            {
+                u8 action = func_8011FC48(obj);
+
+                if (action != 255) {
+                    obj->unk6 = action;
+                    obj->unk7 = 0;
+                } else {
+                    obj->unk7 = 1;
+                }
+            }
         }
         break;
     case 6:
@@ -2124,7 +2545,15 @@ void func_801219F0(Obj *obj) {
         obj->unk7++;
         *(s16 *)&obj->unkAC = 9;
         obj->unk24 = D_80137AAC[9];
-        loadFrameBounds(obj);
+        {
+            u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+            obj->unk6C = *box++;
+            obj->unk6E = *box++;
+            obj->unk70 = *box++;
+            obj->unk72 = *box;
+            obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+        }
         break;
     case 7:
         if (--obj->unk20 == -1) {
@@ -2145,7 +2574,15 @@ void func_801219F0(Obj *obj) {
         obj->unk7++;
         *(s16 *)&obj->unkAC = 6;
         obj->unk24 = D_80137AAC[6];
-        loadFrameBounds(obj);
+        {
+            u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+            obj->unk6C = *box++;
+            obj->unk6E = *box++;
+            obj->unk70 = *box++;
+            obj->unk72 = *box;
+            obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+        }
         break;
     case 9:
         if (advanceWithSound(obj)) {
@@ -2160,7 +2597,15 @@ void func_801219F0(Obj *obj) {
         obj->unk7++;
         *(s16 *)&obj->unkAC = 9;
         obj->unk24 = D_80137AAC[9];
-        loadFrameBounds(obj);
+        {
+            u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+            obj->unk6C = *box++;
+            obj->unk6E = *box++;
+            obj->unk70 = *box++;
+            obj->unk72 = *box;
+            obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+        }
         break;
     case 11:
         if (--obj->unk20 == -1) {
@@ -2191,7 +2636,15 @@ void func_80121F94(Obj *obj) {
         *(s16 *)((u8 *)obj + 0xAC) = 31;
         obj->unk6++;
         obj->unk24 = D_80137AAC[31];
-        loadFrameBounds(obj);
+        {
+            u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+            obj->unk6C = *box++;
+            obj->unk6E = *box++;
+            obj->unk70 = *box++;
+            obj->unk72 = *box;
+            obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+        }
         break;
     case 1:
         func_80022618(obj, 1 - obj->unk2E);
@@ -2206,12 +2659,6 @@ void func_80121F94(Obj *obj) {
     } else {
         obj->unk8C = (obj->unk8C - 20) & 255;
     }
-}
-
-/* Probe both sides eight units below the object's center. */
-static inline void probeSides(Obj *obj) {
-    func_80043AB0((u8 *)obj, obj->unk40->h.i + 8, obj->y.h.i + 8, 0);
-    func_80043AB0((u8 *)obj, obj->unk40->h.i - 8, obj->y.h.i + 8, 1);
 }
 
 /* Drop to the ground and run the timed impact sequence with the player. */
@@ -2237,7 +2684,8 @@ void func_80122104(Obj *obj) {
             obj->unk82 = 1280;
         }
         obj->y.w += obj->unk82 * 256;
-        probeSides(obj);
+        func_80043AB0((u8 *)obj, obj->unk40->h.i + 8, obj->y.h.i + 8, 0);
+        func_80043AB0((u8 *)obj, obj->unk40->h.i - 8, obj->y.h.i + 8, 1);
         if (func_8011FA40(obj)) {
             obj->unk82 = 0;
         }
@@ -2248,9 +2696,18 @@ void func_80122104(Obj *obj) {
         obj->unk6++;
         *(s16 *)&obj->unkAC = 28;
         obj->unk24 = D_80137AAC[28];
-        loadFrameBounds(obj);
+        {
+            u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+            obj->unk6C = *box++;
+            obj->unk6E = *box++;
+            obj->unk70 = *box++;
+            obj->unk72 = *box;
+            obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+        }
         func_800226B0(obj);
-        probeSides(obj);
+        func_80043AB0((u8 *)obj, obj->unk40->h.i + 8, obj->y.h.i + 8, 0);
+        func_80043AB0((u8 *)obj, obj->unk40->h.i - 8, obj->y.h.i + 8, 1);
         func_8011FA40(obj);
         break;
     case 3:
@@ -2259,7 +2716,15 @@ void func_80122104(Obj *obj) {
             obj->unk6++;
             *(s16 *)&obj->unkAC = 29;
             obj->unk24 = D_80137AAC[29];
-            loadFrameBounds(obj);
+            {
+                u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                obj->unk6C = *box++;
+                obj->unk6E = *box++;
+                obj->unk70 = *box++;
+                obj->unk72 = *box;
+                obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+            }
             effect = func_800183E4();
             if (effect) {
                 effect->unk0 = 1;
@@ -2276,25 +2741,36 @@ void func_80122104(Obj *obj) {
             }
         }
         func_800226B0(obj);
-        probeSides(obj);
+        func_80043AB0((u8 *)obj, obj->unk40->h.i + 8, obj->y.h.i + 8, 0);
+        func_80043AB0((u8 *)obj, obj->unk40->h.i - 8, obj->y.h.i + 8, 1);
         func_8011FA40(obj);
         break;
     case 4:
         if (--obj->unk20 == -1) {
             *(s16 *)&obj->unkAC = 30;
             obj->unk24 = D_80137AAC[30];
-            loadFrameBounds(obj);
+            {
+                u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                obj->unk6C = *box++;
+                obj->unk6E = *box++;
+                obj->unk70 = *box++;
+                obj->unk72 = *box;
+                obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+            }
             obj->unk6++;
             obj->unk20 = 14;
         }
         func_800226B0(obj);
-        probeSides(obj);
+        func_80043AB0((u8 *)obj, obj->unk40->h.i + 8, obj->y.h.i + 8, 0);
+        func_80043AB0((u8 *)obj, obj->unk40->h.i - 8, obj->y.h.i + 8, 1);
         func_8011FA40(obj);
         break;
     case 5:
         func_80022684(obj);
         obj->y.h.i += 3;
-        probeSides(obj);
+        func_80043AB0((u8 *)obj, obj->unk40->h.i + 8, obj->y.h.i + 8, 0);
+        func_80043AB0((u8 *)obj, obj->unk40->h.i - 8, obj->y.h.i + 8, 1);
         if (func_8011FA40(obj)) {
             angle = D_1F80027E;
             if (angle < 0) {
@@ -2320,22 +2796,47 @@ void func_80122104(Obj *obj) {
             D_800A5444 = 3;
             *(s16 *)&obj->unkAC = 28;
             obj->unk24 = D_80137AAC[28];
-            loadFrameBounds(obj);
+            {
+                u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                obj->unk6C = *box++;
+                obj->unk6E = *box++;
+                obj->unk70 = *box++;
+                obj->unk72 = *box;
+                obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+            }
             obj->unk6++;
         }
         break;
     case 6:
         *(s16 *)&obj->unkAC = 28;
         obj->unk24 = D_80137AAC[28];
-        loadFrameBounds(obj);
+        {
+            u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+            obj->unk6C = *box++;
+            obj->unk6E = *box++;
+            obj->unk70 = *box++;
+            obj->unk72 = *box;
+            obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+        }
         func_800226B0(obj);
-        probeSides(obj);
+        func_80043AB0((u8 *)obj, obj->unk40->h.i + 8, obj->y.h.i + 8, 0);
+        func_80043AB0((u8 *)obj, obj->unk40->h.i - 8, obj->y.h.i + 8, 1);
         func_8011FA40(obj);
         break;
     case 7:
         *(s16 *)&obj->unkAC = 31;
         obj->unk24 = D_80137AAC[31];
-        loadFrameBounds(obj);
+        {
+            u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+            obj->unk6C = *box++;
+            obj->unk6E = *box++;
+            obj->unk70 = *box++;
+            obj->unk72 = *box;
+            obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+        }
         obj->unk6++;
         break;
     case 8:
@@ -2359,10 +2860,36 @@ void func_801226DC(Obj *obj) {
         obj->unk6++;
         *(s16 *)&obj->unkAC = 33;
         obj->unk24 = D_80137AAC[33];
-        loadFrameBounds(obj);
+        {
+            u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+            obj->unk6C = *box++;
+            obj->unk6E = *box++;
+            obj->unk70 = *box++;
+            obj->unk72 = *box;
+            obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+        }
         /* fall through */
     case 1:
-        stepBack(obj);
+        {
+            Rebound *work = (Rebound *)&obj->unkB4;
+
+            if (obj->unk28) {
+                func_80022618(obj, 1 - obj->unk2E);
+            }
+            if ((obj->unk9D & 2) && obj->unk2E != (obj->unk9D & 1)) {
+                obj->unk28 = 0;
+            }
+            if (obj->unk2E == 1) {
+                work->offset = 16;
+            } else {
+                work->offset = -16;
+            }
+            if (func_80043AB0((u8 *)obj, obj->unk40->h.i + work->offset,
+                               obj->y.h.i, (s16)(1 - obj->unk2E))) {
+                obj->unk28 = 0;
+            }
+        }
         obj->y.w += (obj->unk82 += 64) * 256;
         if (obj->unk82 > 0) {
             obj->unk9C = 2;
@@ -2371,7 +2898,25 @@ void func_801226DC(Obj *obj) {
         }
         break;
     case 2:
-        stepBack(obj);
+        {
+            Rebound *work = (Rebound *)&obj->unkB4;
+
+            if (obj->unk28) {
+                func_80022618(obj, 1 - obj->unk2E);
+            }
+            if ((obj->unk9D & 2) && obj->unk2E != (obj->unk9D & 1)) {
+                obj->unk28 = 0;
+            }
+            if (obj->unk2E == 1) {
+                work->offset = 16;
+            } else {
+                work->offset = -16;
+            }
+            if (func_80043AB0((u8 *)obj, obj->unk40->h.i + work->offset,
+                               obj->y.h.i, (s16)(1 - obj->unk2E))) {
+                obj->unk28 = 0;
+            }
+        }
         obj->y.w += (obj->unk82 += 64) * 256;
         if (func_8011FA40(obj)) {
             if (!obj->unk28) {
@@ -2380,7 +2925,15 @@ void func_801226DC(Obj *obj) {
                 obj->unk20 = 360;
                 *(s16 *)&obj->unkAC = 27;
                 obj->unk24 = D_80137AAC[27];
-                loadFrameBounds(obj);
+                {
+                    u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                    obj->unk6C = *box++;
+                    obj->unk6E = *box++;
+                    obj->unk70 = *box++;
+                    obj->unk72 = *box;
+                    obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+                }
                 func_8002E404((u8 *)obj);
             } else {
                 obj->unk9C = 1;
@@ -2393,7 +2946,15 @@ void func_801226DC(Obj *obj) {
                 obj->unk69 = 0;
                 *(s16 *)&obj->unkAC = 26;
                 obj->unk24 = D_80137AAC[26];
-                loadFrameBounds(obj);
+                {
+                    u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                    obj->unk6C = *box++;
+                    obj->unk6E = *box++;
+                    obj->unk70 = *box++;
+                    obj->unk72 = *box;
+                    obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+                }
             }
         }
         break;
@@ -2403,7 +2964,25 @@ void func_801226DC(Obj *obj) {
         } else {
             obj->unk8C = (obj->unk8C + 20) & 255;
         }
-        stepBack(obj);
+        {
+            Rebound *work = (Rebound *)&obj->unkB4;
+
+            if (obj->unk28) {
+                func_80022618(obj, 1 - obj->unk2E);
+            }
+            if ((obj->unk9D & 2) && obj->unk2E != (obj->unk9D & 1)) {
+                obj->unk28 = 0;
+            }
+            if (obj->unk2E == 1) {
+                work->offset = 16;
+            } else {
+                work->offset = -16;
+            }
+            if (func_80043AB0((u8 *)obj, obj->unk40->h.i + work->offset,
+                               obj->y.h.i, (s16)(1 - obj->unk2E))) {
+                obj->unk28 = 0;
+            }
+        }
         obj->y.w += (obj->unk82 += 48) * 256;
         if (obj->unk82 > 0) {
             obj->unk9C = 2;
@@ -2414,7 +2993,15 @@ void func_801226DC(Obj *obj) {
                     obj->unk20 = 360;
                     *(s16 *)&obj->unkAC = 27;
                     obj->unk24 = D_80137AAC[27];
-                    loadFrameBounds(obj);
+                    {
+                        u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                        obj->unk6C = *box++;
+                        obj->unk6E = *box++;
+                        obj->unk70 = *box++;
+                        obj->unk72 = *box;
+                        obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+                    }
                     func_8002E404((u8 *)obj);
                 } else if (work->count--) {
                     obj->unk82 = ~(obj->unk82 - 128) + 1;
@@ -2431,7 +3018,15 @@ void func_801226DC(Obj *obj) {
                     obj->unk6++;
                     *(s16 *)&obj->unkAC = 27;
                     obj->unk24 = D_80137AAC[27];
-                    loadFrameBounds(obj);
+                    {
+                        u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                        obj->unk6C = *box++;
+                        obj->unk6E = *box++;
+                        obj->unk70 = *box++;
+                        obj->unk72 = *box;
+                        obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+                    }
                     func_8002E404((u8 *)obj);
                 }
             }
@@ -2442,7 +3037,15 @@ void func_801226DC(Obj *obj) {
             obj->unk6++;
             *(s16 *)&obj->unkAC = 34;
             obj->unk24 = D_80137AAC[34];
-            loadFrameBounds(obj);
+            {
+                u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                obj->unk6C = *box++;
+                obj->unk6E = *box++;
+                obj->unk70 = *box++;
+                obj->unk72 = *box;
+                obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+            }
         }
         obj->y.h.i += 2;
         func_8011FA40(obj);
@@ -2453,7 +3056,15 @@ void func_801226DC(Obj *obj) {
             obj->unk6++;
             *(s16 *)&obj->unkAC = 35;
             obj->unk24 = D_80137AAC[35];
-            loadFrameBounds(obj);
+            {
+                u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                obj->unk6C = *box++;
+                obj->unk6E = *box++;
+                obj->unk70 = *box++;
+                obj->unk72 = *box;
+                obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+            }
         }
         obj->y.h.i += 2;
         func_8011FA40(obj);
@@ -2465,7 +3076,15 @@ void func_801226DC(Obj *obj) {
             obj->unk6++;
             *(s16 *)&obj->unkAC = 36;
             obj->unk24 = D_80137AAC[36];
-            loadFrameBounds(obj);
+            {
+                u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                obj->unk6C = *box++;
+                obj->unk6E = *box++;
+                obj->unk70 = *box++;
+                obj->unk72 = *box;
+                obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+            }
         }
         obj->y.h.i += 2;
         func_8011FA40(obj);
@@ -2504,7 +3123,15 @@ void func_80122E70(Obj *obj) {
         anim = D_80134FAC[obj->unkC];
         *(s16 *)&obj->unkAC = anim;
         obj->unk24 = D_80137AAC[anim];
-        loadFrameBounds(obj);
+        {
+            u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+            obj->unk6C = *box++;
+            obj->unk6E = *box++;
+            obj->unk70 = *box++;
+            obj->unk72 = *box;
+            obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+        }
         break;
     case 1:
         func_8011F788(obj);
@@ -2534,7 +3161,15 @@ void func_80122FB0(Obj *obj) {
         obj->unk6++;
         *(s16 *)((u8 *)obj + 0xAC) = 37;
         obj->unk24 = D_80137AAC[37];
-        loadFrameBounds(obj);
+        {
+            u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+            obj->unk6C = *box++;
+            obj->unk6E = *box++;
+            obj->unk70 = *box++;
+            obj->unk72 = *box;
+            obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+        }
         break;
     case 1:
         func_8011F788(obj);
@@ -2560,7 +3195,15 @@ void func_80122FB0(Obj *obj) {
         obj->unk6++;
         *(s16 *)((u8 *)obj + 0xAC) = 38;
         obj->unk24 = D_80137AAC[38];
-        loadFrameBounds(obj);
+        {
+            u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+            obj->unk6C = *box++;
+            obj->unk6E = *box++;
+            obj->unk70 = *box++;
+            obj->unk72 = *box;
+            obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+        }
         break;
     case 4:
         func_8011F788(obj);
@@ -2568,7 +3211,15 @@ void func_80122FB0(Obj *obj) {
             obj->unk6++;
             *(s16 *)((u8 *)obj + 0xAC) = 43;
             obj->unk24 = D_80137AAC[43];
-            loadFrameBounds(obj);
+            {
+                u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                obj->unk6C = *box++;
+                obj->unk6E = *box++;
+                obj->unk70 = *box++;
+                obj->unk72 = *box;
+                obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+            }
         }
         break;
     case 5:
@@ -2591,7 +3242,15 @@ void func_801231F8(Obj *obj) {
         anim = D_80134FAC[obj->unkC];
         *(s16 *)((u8 *)obj + 0xAC) = anim;
         obj->unk24 = D_80137AAC[anim];
-        loadFrameBounds(obj);
+        {
+            u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+            obj->unk6C = *box++;
+            obj->unk6E = *box++;
+            obj->unk70 = *box++;
+            obj->unk72 = *box;
+            obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+        }
         break;
     case 1:
         if (func_8011F788(obj)) {
@@ -2606,7 +3265,15 @@ void func_801231F8(Obj *obj) {
         obj->unk6++;
         *(s16 *)((u8 *)obj + 0xAC) = 17;
         obj->unk24 = D_80137AAC[17];
-        loadFrameBounds(obj);
+        {
+            u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+            obj->unk6C = *box++;
+            obj->unk6E = *box++;
+            obj->unk70 = *box++;
+            obj->unk72 = *box;
+            obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+        }
         break;
     case 3:
         if (obj->unk44->h.i && (obj->unk44->h.i -= 8) < 0) {
@@ -2647,7 +3314,15 @@ void func_801231F8(Obj *obj) {
         obj->unk6++;
         *(s16 *)((u8 *)obj + 0xAC) = 19;
         obj->unk24 = D_80137AAC[19];
-        loadFrameBounds(obj);
+        {
+            u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+            obj->unk6C = *box++;
+            obj->unk6E = *box++;
+            obj->unk70 = *box++;
+            obj->unk72 = *box;
+            obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+        }
         break;
     case 8:
         obj->unk9C = 1;
@@ -2655,7 +3330,15 @@ void func_801231F8(Obj *obj) {
         obj->unk6++;
         *(s16 *)((u8 *)obj + 0xAC) = 21;
         obj->unk24 = D_80137AAC[21];
-        loadFrameBounds(obj);
+        {
+            u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+            obj->unk6C = *box++;
+            obj->unk6E = *box++;
+            obj->unk70 = *box++;
+            obj->unk72 = *box;
+            obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+        }
         break;
     case 9:
         func_8011F788(obj);
@@ -2682,7 +3365,15 @@ void func_80123510(Obj *obj) {
         obj->unk6++;
         *(s16 *)((u8 *)obj + 0xAC) = 39;
         obj->unk24 = D_80137AAC[39];
-        loadFrameBounds(obj);
+        {
+            u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+            obj->unk6C = *box++;
+            obj->unk6E = *box++;
+            obj->unk70 = *box++;
+            obj->unk72 = *box;
+            obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+        }
         break;
     case 1:
         func_8011F788(obj);
@@ -2749,7 +3440,15 @@ void func_80123708(Obj *obj) {
         obj->unk24 = D_80137AAC[23];
         /* Keep frame setup, player state stores and coordinate loads in order under GCC 2.7. */
         do {
-            loadFrameBounds(obj);
+            {
+                u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                obj->unk6C = *box++;
+                obj->unk6E = *box++;
+                obj->unk70 = *box++;
+                obj->unk72 = *box;
+                obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+            }
         } while (0);
         do {
             D_8009BCA7 = 1;
@@ -2773,7 +3472,21 @@ void func_80123708(Obj *obj) {
         }
         obj->y.w += obj->unk82 * 256;
         if (func_8011FA40(obj)) {
-            landingEffect(obj);
+            {
+                Obj *effect;
+
+                if (!(obj->unk69 & 8)) {
+                    effect = func_800183E4();
+                    if (effect) {
+                        effect->unk0 = 1;
+                        effect->unk2 = 16;
+                        effect->unk3 = 1;
+                        effect->x.h.i = obj->x.h.i;
+                        effect->y.h.i = obj->y.h.i + 16;
+                        effect->z.h.i = obj->z.h.i;
+                    }
+                }
+            }
             obj->unk69 = 0;
             work->angle = 256;
             obj->unk28 = D_800771FC;
@@ -2781,7 +3494,15 @@ void func_80123708(Obj *obj) {
             obj->unk6++;
             *(s16 *)&obj->unkAC = 22;
             obj->unk24 = D_80137AAC[22];
-            loadFrameBounds(obj);
+            {
+                u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                obj->unk6C = *box++;
+                obj->unk6E = *box++;
+                obj->unk70 = *box++;
+                obj->unk72 = *box;
+                obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+            }
         }
         D_1F80018C = obj->unk40->w;
         D_1F800190 = obj->y.w;
@@ -2796,7 +3517,15 @@ void func_80123708(Obj *obj) {
             obj->unk6++;
             *(s16 *)&obj->unkAC = 23;
             obj->unk24 = D_80137AAC[23];
-            loadFrameBounds(obj);
+            {
+                u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                obj->unk6C = *box++;
+                obj->unk6E = *box++;
+                obj->unk70 = *box++;
+                obj->unk72 = *box;
+                obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+            }
         }
         D_1F80018C = obj->unk40->w;
         D_1F800190 = obj->y.w;
@@ -2809,12 +3538,34 @@ void func_80123708(Obj *obj) {
         if (obj->unk82 > 0) {
             obj->unk9C = 2;
             if (func_8011FA40(obj)) {
-                landingEffect(obj);
+                {
+                    Obj *effect;
+
+                    if (!(obj->unk69 & 8)) {
+                        effect = func_800183E4();
+                        if (effect) {
+                            effect->unk0 = 1;
+                            effect->unk2 = 16;
+                            effect->unk3 = 1;
+                            effect->x.h.i = obj->x.h.i;
+                            effect->y.h.i = obj->y.h.i + 16;
+                            effect->z.h.i = obj->z.h.i;
+                        }
+                    }
+                }
                 obj->unk20 = 2;
                 obj->unk6++;
                 *(s16 *)&obj->unkAC = 22;
                 obj->unk24 = D_80137AAC[22];
-                loadFrameBounds(obj);
+                {
+                    u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                    obj->unk6C = *box++;
+                    obj->unk6E = *box++;
+                    obj->unk70 = *box++;
+                    obj->unk72 = *box;
+                    obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+                }
             }
         }
         D_1F80018C = obj->unk40->w;
@@ -2830,7 +3581,15 @@ void func_80123708(Obj *obj) {
             obj->unk6++;
             *(s16 *)&obj->unkAC = 23;
             obj->unk24 = D_80137AAC[23];
-            loadFrameBounds(obj);
+            {
+                u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                obj->unk6C = *box++;
+                obj->unk6E = *box++;
+                obj->unk70 = *box++;
+                obj->unk72 = *box;
+                obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+            }
         }
         D_1F80018C = obj->unk40->w;
         D_1F800190 = obj->y.w;
@@ -2846,7 +3605,15 @@ void func_80123708(Obj *obj) {
                 obj->unk20 = 1;
                 *(s16 *)&obj->unkAC = 24;
                 obj->unk24 = D_80137AAC[24];
-                loadFrameBounds(obj);
+                {
+                    u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                    obj->unk6C = *box++;
+                    obj->unk6E = *box++;
+                    obj->unk70 = *box++;
+                    obj->unk72 = *box;
+                    obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+                }
             }
         } else if ((work->angle += 4) >= 256) {
             work->angle = 256;
@@ -2854,7 +3621,21 @@ void func_80123708(Obj *obj) {
         if (obj->unk82 > 0) {
             obj->unk9C = 2;
             if (func_8011FA40(obj)) {
-                landingEffect(obj);
+                {
+                    Obj *effect;
+
+                    if (!(obj->unk69 & 8)) {
+                        effect = func_800183E4();
+                        if (effect) {
+                            effect->unk0 = 1;
+                            effect->unk2 = 16;
+                            effect->unk3 = 1;
+                            effect->x.h.i = obj->x.h.i;
+                            effect->y.h.i = obj->y.h.i + 16;
+                            effect->z.h.i = obj->z.h.i;
+                        }
+                    }
+                }
                 D_8009BCA7 = 0;
                 D_8009BCAA = 0;
                 func_8001E220(31, 0, 1);
@@ -2864,7 +3645,15 @@ void func_80123708(Obj *obj) {
                 obj->unk6++;
                 *(s16 *)&obj->unkAC = 16;
                 obj->unk24 = D_80137AAC[16];
-                loadFrameBounds(obj);
+                {
+                    u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                    obj->unk6C = *box++;
+                    obj->unk6E = *box++;
+                    obj->unk70 = *box++;
+                    obj->unk72 = *box;
+                    obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+                }
             }
         }
         D_1F80018C = obj->unk40->w;
@@ -2877,7 +3666,15 @@ void func_80123708(Obj *obj) {
             D_800A38BB = 6;
             *(s16 *)&obj->unkAC = 9;
             obj->unk24 = D_80137AAC[9];
-            loadFrameBounds(obj);
+            {
+                u8 *box = D_80134E80[((Frame8 *)obj->unk24)->unk2];
+
+                obj->unk6C = *box++;
+                obj->unk6E = *box++;
+                obj->unk70 = *box++;
+                obj->unk72 = *box;
+                obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
+            }
         }
         break;
     case 9:
@@ -2904,23 +3701,6 @@ void func_80123708(Obj *obj) {
 }
 
 extern void (*D_80134FB4[])(Obj *);
-
-/* Enter the spinning exit state when the counter reaches zero. */
-static inline void checkCounter(Obj *obj) {
-    if (!obj->unk98) {
-        obj->unk0 = 2;
-        obj->unk4 = 2;
-        obj->unk5 = 2;
-        obj->unk6 = 0;
-    }
-}
-
-/* Check the lower height limit once every sixteen ticks. */
-static inline void checkHeight(Obj *obj) {
-    if (!((D_1F8001F8 + D_1F800198) & 15) && D_800A38EA + 152 < obj->y.h.i) {
-        obj->unk4 = 3;
-    }
-}
 
 /* Initialize the object, dispatch movement or hit reactions and release it. */
 void func_80123EC8(Obj *obj) {
@@ -2971,7 +3751,12 @@ void func_80123EC8(Obj *obj) {
             case 0:
                 if (func_80022E44(obj)) {
                     D_80134FB4[obj->unk3](obj);
-                    checkCounter(obj);
+                    if (!obj->unk98) {
+                        obj->unk0 = 2;
+                        obj->unk4 = 2;
+                        obj->unk5 = 2;
+                        obj->unk6 = 0;
+                    }
                 }
                 break;
             case 1:
@@ -3001,11 +3786,18 @@ void func_80123EC8(Obj *obj) {
                     case 9:
                         break;
                     }
-                    checkCounter(obj);
+                    if (!obj->unk98) {
+                        obj->unk0 = 2;
+                        obj->unk4 = 2;
+                        obj->unk5 = 2;
+                        obj->unk6 = 0;
+                    }
                 }
                 break;
             }
-            checkHeight(obj);
+            if (!((D_1F8001F8 + D_1F800198) & 15) && D_800A38EA + 152 < obj->y.h.i) {
+                obj->unk4 = 3;
+            }
         } else {
             func_80022E44(obj);
             if (!obj->pad9F[0]) {
@@ -3033,8 +3825,15 @@ void func_80123EC8(Obj *obj) {
             }
             func_801226DC(obj);
             func_80022E44(obj);
-            checkCounter(obj);
-            checkHeight(obj);
+            if (!obj->unk98) {
+                obj->unk0 = 2;
+                obj->unk4 = 2;
+                obj->unk5 = 2;
+                obj->unk6 = 0;
+            }
+            if (!((D_1F8001F8 + D_1F800198) & 15) && D_800A38EA + 152 < obj->y.h.i) {
+                obj->unk4 = 3;
+            }
             break;
         case 1:
             func_80122104(obj);
@@ -3333,36 +4132,6 @@ s32 func_80124A44(Obj *obj, s16 facing) {
 extern u8 D_80135000[][4];
 extern void *D_8013892C[];
 
-static inline void setVariantBounds(Obj *obj) {
-    s16 variant = *(s16 *)((u8 *)obj + 0xAC);
-    u8 *box = D_80135000[variant];
-
-    obj->unk6C = *box++;
-    obj->unk6E = *box++;
-    obj->unk70 = *box++;
-    obj->unk72 = *box;
-    func_800229FC(obj);
-}
-
-static inline void dropAndTilt(Obj *obj) {
-    u8 angle;
-
-    obj->y.h.i++;
-    if (obj->unk69 == 1) {
-        obj->unk69 = 0;
-    } else if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 14)) {
-        if (*(s16 *)((u8 *)obj + 0xAC) >= 12) {
-            obj->unk8C = 0;
-        } else {
-            angle = (u16)D_1F80027E * 4 + obj->unk8C;
-            if (angle) {
-                obj->unk8C += angle < 128 ? -1 : 1;
-                obj->unk8C = (u8)obj->unk8C;
-            }
-        }
-    }
-}
-
 /* Initialize the sprite and adjust its tilt while it drops into view. */
 void func_80124B84(Obj *obj) {
     switch (obj->unk7) {
@@ -3373,10 +4142,36 @@ void func_80124B84(Obj *obj) {
         obj->unkB6 = 0;
         obj->unk7++;
         obj->unk24 = D_8013892C[0];
-        setVariantBounds(obj);
+        {
+            s16 variant = *(s16 *)((u8 *)obj + 0xAC);
+            u8 *box = D_80135000[variant];
+
+            obj->unk6C = *box++;
+            obj->unk6E = *box++;
+            obj->unk70 = *box++;
+            obj->unk72 = *box;
+            func_800229FC(obj);
+        }
         break;
     case 1:
-        dropAndTilt(obj);
+        {
+            u8 angle;
+
+            obj->y.h.i++;
+            if (obj->unk69 == 1) {
+                obj->unk69 = 0;
+            } else if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 14)) {
+                if (*(s16 *)((u8 *)obj + 0xAC) >= 12) {
+                    obj->unk8C = 0;
+                } else {
+                    angle = (u16)D_1F80027E * 4 + obj->unk8C;
+                    if (angle) {
+                        obj->unk8C += angle < 128 ? -1 : 1;
+                        obj->unk8C = (u8)obj->unk8C;
+                    }
+                }
+            }
+        }
         if (obj->unk1) {
             obj->unk6 = 2;
             obj->unk7 = 0;
@@ -3402,10 +4197,36 @@ void func_80124CFC(Obj *obj) {
             *(s16 *)((u8 *)obj + 0xAC) = 30;
         }
         obj->unk24 = D_801388B4[*(s16 *)((u8 *)obj + 0xAC)];
-        setVariantBounds(obj);
+        {
+            s16 variant = *(s16 *)((u8 *)obj + 0xAC);
+            u8 *box = D_80135000[variant];
+
+            obj->unk6C = *box++;
+            obj->unk6E = *box++;
+            obj->unk70 = *box++;
+            obj->unk72 = *box;
+            func_800229FC(obj);
+        }
         break;
     case 1:
-        dropAndTilt(obj);
+        {
+            u8 angle;
+
+            obj->y.h.i++;
+            if (obj->unk69 == 1) {
+                obj->unk69 = 0;
+            } else if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 14)) {
+                if (*(s16 *)((u8 *)obj + 0xAC) >= 12) {
+                    obj->unk8C = 0;
+                } else {
+                    angle = (u16)D_1F80027E * 4 + obj->unk8C;
+                    if (angle) {
+                        obj->unk8C += angle < 128 ? -1 : 1;
+                        obj->unk8C = (u8)obj->unk8C;
+                    }
+                }
+            }
+        }
         if (obj->unk1) {
             if (--obj->unk20 == -1) {
                 obj->unk6 = 2;
@@ -3421,13 +4242,39 @@ void func_80124CFC(Obj *obj) {
         obj->unk7++;
         *(s16 *)((u8 *)obj + 0xAC) = 28;
         obj->unk24 = D_80138924[0];
-        setVariantBounds(obj);
+        {
+            s16 variant = *(s16 *)((u8 *)obj + 0xAC);
+            u8 *box = D_80135000[variant];
+
+            obj->unk6C = *box++;
+            obj->unk6E = *box++;
+            obj->unk70 = *box++;
+            obj->unk72 = *box;
+            func_800229FC(obj);
+        }
         break;
     case 3:
         if (func_80022A50(obj)) {
             obj->unk7 = 0;
         }
-        dropAndTilt(obj);
+        {
+            u8 angle;
+
+            obj->y.h.i++;
+            if (obj->unk69 == 1) {
+                obj->unk69 = 0;
+            } else if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 14)) {
+                if (*(s16 *)((u8 *)obj + 0xAC) >= 12) {
+                    obj->unk8C = 0;
+                } else {
+                    angle = (u16)D_1F80027E * 4 + obj->unk8C;
+                    if (angle) {
+                        obj->unk8C += angle < 128 ? -1 : 1;
+                        obj->unk8C = (u8)obj->unk8C;
+                    }
+                }
+            }
+        }
         break;
     }
 }

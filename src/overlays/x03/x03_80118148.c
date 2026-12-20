@@ -137,44 +137,6 @@ typedef struct {
 
 extern s16 D_80134BEC[];
 
-static inline void initCorners(Obj *obj) {
-    SpriteVertex *vertices = (SpriteVertex *)((u8 *)obj + 0xB4);
-    s16 y;
-
-    vertices[0].x = D_80134BEC[0];
-    vertices[0].y = D_80134BEC[1];
-    vertices[0].z = 0;
-    vertices[1].x = D_80134BEC[2];
-    vertices[1].y = D_80134BEC[3];
-    vertices[1].z = 0;
-    vertices[2].x = D_80134BEC[4];
-    vertices[2].y = D_80134BEC[5];
-    vertices[2].z = 0;
-    vertices[3].x = D_80134BEC[6];
-    /* Keep the last depth store between the y load and store. */
-    y = D_80134BEC[7];
-    *(volatile s16 *)&vertices[3].z = 0;
-    *(volatile s16 *)&vertices[3].y = y;
-}
-
-static inline void advanceCorners(Obj *obj, s32 dx, s32 dy, s32 limit) {
-    SpriteVertex *vertices = (SpriteVertex *)((u8 *)obj + 0xB4);
-
-    obj->unk40->w = obj->unk40->w + dx + obj->unk80 * 256;
-    obj->y.w += dy;
-    if (obj->unk20) {
-        /* Reload the timer, then read the speed separately for each vertex. */
-        u16 timer = *(volatile u16 *)&obj->unk20 - 1;
-
-        vertices[0].x += *(volatile s16 *)&obj->unk7C >> 8;
-        vertices[1].x += *(volatile s16 *)&obj->unk7C >> 8;
-        obj->unk20 = timer;
-    }
-    if (obj->unk40->h.i + vertices[2].x > D_1F800176 + limit) {
-        obj->unk5 = 1;
-    }
-}
-
 /* Drift quickly across the view and restart from the left edge. */
 void func_80118514(Obj *obj) {
     s32 offset;
@@ -188,14 +150,55 @@ void func_80118514(Obj *obj) {
         obj->unk5++;
         obj->unk7C = 768;
         obj->unk20 = 120;
-        initCorners(obj);
+        {
+            SpriteVertex *vertices = (SpriteVertex *)((u8 *)obj + 0xB4);
+            s16 y;
+
+            vertices[0].x = D_80134BEC[0];
+            vertices[0].y = D_80134BEC[1];
+            vertices[0].z = 0;
+            vertices[1].x = D_80134BEC[2];
+            vertices[1].y = D_80134BEC[3];
+            vertices[1].z = 0;
+            vertices[2].x = D_80134BEC[4];
+            vertices[2].y = D_80134BEC[5];
+            vertices[2].z = 0;
+            vertices[3].x = D_80134BEC[6];
+            /* Keep the last depth store between the y load and store. */
+            y = D_80134BEC[7];
+            *(volatile s16 *)&vertices[3].z = 0;
+            *(volatile s16 *)&vertices[3].y = y;
+        }
         obj->x.w = (D_1F800176 - 160) * 65536;
         offset = (func_80022570() & 7) * 24 + 16;
         obj->y.w = (*(s16 *)&D_1F800186 - offset) * 65536;
         obj->unk80 = obj->unk3 * 128;
         break;
     case 2:
-        advanceCorners(obj, 6 * 65536, -32768, 360);
+        {
+            SpriteVertex *vertices = (SpriteVertex *)((u8 *)obj + 0xB4);
+
+            Fix32 *x = obj->unk40;
+            /* Keep speed in v0 and finish the position load before scaling it. */
+            register s32 speed asm("v0") = obj->unk80;
+            s32 pos;
+            do { pos = x->w; } while (0);
+            speed *= 256;
+            pos += (6 * 65536);
+            x->w = pos + speed;
+            obj->y.w += -32768;
+            if (obj->unk20) {
+                /* Reload the timer, then read the speed separately for each vertex. */
+                u16 timer = *(volatile u16 *)&obj->unk20 - 1;
+
+                vertices[0].x += *(volatile s16 *)&obj->unk7C >> 8;
+                vertices[1].x += *(volatile s16 *)&obj->unk7C >> 8;
+                obj->unk20 = timer;
+            }
+            if (obj->unk40->h.i + vertices[2].x > D_1F800176 + 360) {
+                obj->unk5 = 1;
+            }
+        }
         break;
     }
 }
@@ -209,7 +212,25 @@ void func_80118720(Obj *obj) {
         obj->unk5 = 2;
         obj->unk7C = 256;
         obj->unk20 = 360;
-        initCorners(obj);
+        {
+            SpriteVertex *vertices = (SpriteVertex *)((u8 *)obj + 0xB4);
+            s16 y;
+
+            vertices[0].x = D_80134BEC[0];
+            vertices[0].y = D_80134BEC[1];
+            vertices[0].z = 0;
+            vertices[1].x = D_80134BEC[2];
+            vertices[1].y = D_80134BEC[3];
+            vertices[1].z = 0;
+            vertices[2].x = D_80134BEC[4];
+            vertices[2].y = D_80134BEC[5];
+            vertices[2].z = 0;
+            vertices[3].x = D_80134BEC[6];
+            /* Keep the last depth store between the y load and store. */
+            y = D_80134BEC[7];
+            *(volatile s16 *)&vertices[3].z = 0;
+            *(volatile s16 *)&vertices[3].y = y;
+        }
         obj->x.w = (D_1F800176 + obj->unk3 * 52) * 65536;
         if (D_8009BCCA == 3) {
             obj->y.w = (-626 - (func_80022570() & 15) * 42) * 65536;
@@ -223,7 +244,25 @@ void func_80118720(Obj *obj) {
         obj->unk5++;
         obj->unk7C = 256;
         obj->unk20 = 360;
-        initCorners(obj);
+        {
+            SpriteVertex *vertices = (SpriteVertex *)((u8 *)obj + 0xB4);
+            s16 y;
+
+            vertices[0].x = D_80134BEC[0];
+            vertices[0].y = D_80134BEC[1];
+            vertices[0].z = 0;
+            vertices[1].x = D_80134BEC[2];
+            vertices[1].y = D_80134BEC[3];
+            vertices[1].z = 0;
+            vertices[2].x = D_80134BEC[4];
+            vertices[2].y = D_80134BEC[5];
+            vertices[2].z = 0;
+            vertices[3].x = D_80134BEC[6];
+            /* Keep the last depth store between the y load and store. */
+            y = D_80134BEC[7];
+            *(volatile s16 *)&vertices[3].z = 0;
+            *(volatile s16 *)&vertices[3].y = y;
+        }
         obj->x.w = (D_1F800176 - 160) * 65536;
         if (D_8009BCA0.unk2A == 3) {
             obj->y.w = (-626 - (func_80022570() & 15) * 42) * 65536;
@@ -234,7 +273,30 @@ void func_80118720(Obj *obj) {
         obj->unk80 = obj->unk3 * 24;
         break;
     case 2:
-        advanceCorners(obj, 65536, -4096, 620);
+        {
+            SpriteVertex *vertices = (SpriteVertex *)((u8 *)obj + 0xB4);
+
+            Fix32 *x = obj->unk40;
+            /* Keep speed in v0 and finish the position load before scaling it. */
+            register s32 speed asm("v0") = obj->unk80;
+            s32 pos;
+            do { pos = x->w; } while (0);
+            speed *= 256;
+            pos += 65536;
+            x->w = pos + speed;
+            obj->y.w += -4096;
+            if (obj->unk20) {
+                /* Reload the timer, then read the speed separately for each vertex. */
+                u16 timer = *(volatile u16 *)&obj->unk20 - 1;
+
+                vertices[0].x += *(volatile s16 *)&obj->unk7C >> 8;
+                vertices[1].x += *(volatile s16 *)&obj->unk7C >> 8;
+                obj->unk20 = timer;
+            }
+            if (obj->unk40->h.i + vertices[2].x > D_1F800176 + 620) {
+                obj->unk5 = 1;
+            }
+        }
         break;
     }
 }
@@ -403,7 +465,7 @@ void func_80118C7C(Obj *obj) {
 }
 
 /* Reset motion and record the object’s position relative to its parent. */
-inline void func_80118F9C(Obj *obj) {
+void func_80118F9C(Obj *obj) {
     u8 unused[0x48]; /* Preserve the original stack frame. */
     Obj *parent = obj->unk90;
 
@@ -686,7 +748,28 @@ void func_80119894(Obj *obj) {
         switch (D_8009BCCA) {
         case 0:
         case 1:
-            func_80118F9C(obj);
+            {
+                u8 unused[0x48]; /* Preserve the original stack frame. */
+                Obj *parent = obj->unk90;
+
+                obj->unk0 = 2;
+                obj->unk84 = 0;
+                obj->unk88 = 0;
+                obj->unk8C = 0;
+                obj->unk7C = 0;
+                if (parent != NULL) {
+                    obj->unk30 = (s32)((u32)obj->x.w - (u32)parent->x.w);
+                    obj->unk34 = (s32)((u32)obj->y.w - (u32)parent->y.w);
+                    obj->unk38 = (s32)((u32)obj->z.w - (u32)parent->z.w);
+                    if (obj->unk94 == NULL) {
+                        obj->unk6C = 20;
+                        obj->unk6E = 40;
+                        obj->unk70 = 15;
+                        obj->unk72 = 30;
+                        obj->unk0 = 1;
+                    }
+                }
+            }
             break;
         case 2:
             func_80119038(obj);
@@ -772,37 +855,6 @@ s32 func_80119A14(Obj *obj) {
 
 extern u8 D_8009C135, D_800A5443;
 
-static inline void slidePartner(Obj *obj) {
-    switch (obj->unk6) {
-    case 0:
-        obj->unk6 = obj->unk90->unk6;
-        obj->unk30 = 0;
-        if (obj->unk6 == 3) {
-            obj->unk30 = 0;
-            obj->unk40->h.i += 32;
-        }
-        break;
-    case 1:
-        obj->unk40->w += 98304;
-        obj->unk30 += 98304;
-        if ((obj->unk30 >> 16) >= 32) {
-            obj->unk6++;
-        }
-        break;
-    case 2:
-    case 3:
-        obj->unk6 = obj->unk90->unk6;
-        break;
-    case 4:
-        obj->unk40->w -= 98304;
-        obj->unk30 -= 98304;
-        if ((obj->unk30 >> 16) <= 0) {
-            obj->unk6 = 0;
-        }
-        break;
-    }
-}
-
 /* Coordinate paired objects and pause the player during timed events. */
 void func_80119BC4(Obj *obj) {
     s32 state;
@@ -832,7 +884,34 @@ void func_80119BC4(Obj *obj) {
             }
             break;
         case 1:
-            slidePartner(obj);
+            switch (obj->unk6) {
+            case 0:
+                obj->unk6 = obj->unk90->unk6;
+                obj->unk30 = 0;
+                if (obj->unk6 == 3) {
+                    obj->unk30 = 0;
+                    obj->unk40->h.i += 32;
+                }
+                break;
+            case 1:
+                obj->unk40->w += 98304;
+                obj->unk30 += 98304;
+                if ((obj->unk30 >> 16) >= 32) {
+                    obj->unk6++;
+                }
+                break;
+            case 2:
+            case 3:
+                obj->unk6 = obj->unk90->unk6;
+                break;
+            case 4:
+                obj->unk40->w -= 98304;
+                obj->unk30 -= 98304;
+                if ((obj->unk30 >> 16) <= 0) {
+                    obj->unk6 = 0;
+                }
+                break;
+            }
             break;
         case 2:
             switch (obj->unk6) {
@@ -880,7 +959,34 @@ void func_80119BC4(Obj *obj) {
             }
             break;
         case 5:
-            slidePartner(obj);
+            switch (obj->unk6) {
+            case 0:
+                obj->unk6 = obj->unk90->unk6;
+                obj->unk30 = 0;
+                if (obj->unk6 == 3) {
+                    obj->unk30 = 0;
+                    obj->unk40->h.i += 32;
+                }
+                break;
+            case 1:
+                obj->unk40->w += 98304;
+                obj->unk30 += 98304;
+                if ((obj->unk30 >> 16) >= 32) {
+                    obj->unk6++;
+                }
+                break;
+            case 2:
+            case 3:
+                obj->unk6 = obj->unk90->unk6;
+                break;
+            case 4:
+                obj->unk40->w -= 98304;
+                obj->unk30 -= 98304;
+                if ((obj->unk30 >> 16) <= 0) {
+                    obj->unk6 = 0;
+                }
+                break;
+            }
             break;
         case 8:
             state = func_80119A14(obj);
@@ -895,7 +1001,34 @@ void func_80119BC4(Obj *obj) {
             }
             break;
         case 9:
-            slidePartner(obj);
+            switch (obj->unk6) {
+            case 0:
+                obj->unk6 = obj->unk90->unk6;
+                obj->unk30 = 0;
+                if (obj->unk6 == 3) {
+                    obj->unk30 = 0;
+                    obj->unk40->h.i += 32;
+                }
+                break;
+            case 1:
+                obj->unk40->w += 98304;
+                obj->unk30 += 98304;
+                if ((obj->unk30 >> 16) >= 32) {
+                    obj->unk6++;
+                }
+                break;
+            case 2:
+            case 3:
+                obj->unk6 = obj->unk90->unk6;
+                break;
+            case 4:
+                obj->unk40->w -= 98304;
+                obj->unk30 -= 98304;
+                if ((obj->unk30 >> 16) <= 0) {
+                    obj->unk6 = 0;
+                }
+                break;
+            }
             break;
         }
         /* Keep the idle entry at index zero of the event table. */
@@ -1216,19 +1349,6 @@ static inline s32 inPlayerRange(Obj *obj, s32 width, s32 height) {
     return (u16)(D_1F80016E - obj->y.h.i + height) <= height + 64;
 }
 
-static inline void updateOscillation(Obj *obj) {
-    s32 sample;
-
-    if ((obj->unkA7 += 2) > 128) {
-        obj->unkA7 = 0;
-    }
-    /* Keep the unsigned load and sign extension separate before shifting. */
-    sample = (u16)D_8007D788[obj->unkA7];
-    sample = (s16)sample;
-    sample >>= 6;
-    obj->unkA6 = sample;
-}
-
 /* Idle and face the player until the player enters range. */
 void func_8011AA44(Obj *obj) {
     switch (obj->unk6) {
@@ -1246,7 +1366,18 @@ void func_8011AA44(Obj *obj) {
             obj->unk5++;
             obj->unk6 = 0;
         }
-        updateOscillation(obj);
+        {
+            s32 sample;
+
+            if ((obj->unkA7 += 2) > 128) {
+                obj->unkA7 = 0;
+            }
+            /* Keep the unsigned load and sign extension separate before shifting. */
+            sample = (u16)D_8007D788[obj->unkA7];
+            sample = (s16)sample;
+            sample >>= 6;
+            obj->unkA6 = sample;
+        }
         break;
     }
 }
@@ -1261,7 +1392,18 @@ void func_8011ABC0(Obj *obj) {
         func_800229FC(obj);
         break;
     case 1:
-        updateOscillation(obj);
+        {
+            s32 sample;
+
+            if ((obj->unkA7 += 2) > 128) {
+                obj->unkA7 = 0;
+            }
+            /* Keep the unsigned load and sign extension separate before shifting. */
+            sample = (u16)D_8007D788[obj->unkA7];
+            sample = (s16)sample;
+            sample >>= 6;
+            obj->unkA6 = sample;
+        }
         func_8011A8D8(obj, 0, 0);
         if (func_8011A7B0(obj)) {
             obj->unkA = 2;
@@ -1283,17 +1425,6 @@ void func_8011ABC0(Obj *obj) {
 
 extern void *D_80138C20[];
 
-static inline void moveAtAngle(Obj *obj) {
-    obj->unk7E = obj->unk82 * D_8007D788[*(u8 *)&obj->unk8C] >> 12;
-    obj->unk7C = obj->unk82 * D_8007DB88[*(u8 *)&obj->unk8C] >> 12;
-    if (!obj->unk2E) {
-        obj->unk7C = -obj->unk7C;
-        obj->unk7E = -obj->unk7E;
-    }
-    obj->unk40->w += obj->unk7C * 256;
-    obj->y.w += obj->unk7E * 256;
-}
-
 /* Pull the player in, then move forward and reverse to the stored position. */
 void func_8011AD84(Obj *obj) {
     switch (obj->unk6) {
@@ -1309,7 +1440,14 @@ void func_8011AD84(Obj *obj) {
             obj->unk24 = D_80138C20[0];
             func_800229FC(obj);
             obj->unk82 = 3584;
-            moveAtAngle(obj);
+            obj->unk7E = obj->unk82 * D_8007D788[*(u8 *)&obj->unk8C] >> 12;
+            obj->unk7C = obj->unk82 * D_8007DB88[*(u8 *)&obj->unk8C] >> 12;
+            if (!obj->unk2E) {
+                obj->unk7C = -obj->unk7C;
+                obj->unk7E = -obj->unk7E;
+            }
+            obj->unk40->w += obj->unk7C * 256;
+            obj->y.w += obj->unk7E * 256;
         }
         break;
     case 1:
@@ -1318,7 +1456,14 @@ void func_8011AD84(Obj *obj) {
         obj->unk6++;
         /* fall through */
     case 2:
-        moveAtAngle(obj);
+        obj->unk7E = obj->unk82 * D_8007D788[*(u8 *)&obj->unk8C] >> 12;
+        obj->unk7C = obj->unk82 * D_8007DB88[*(u8 *)&obj->unk8C] >> 12;
+        if (!obj->unk2E) {
+            obj->unk7C = -obj->unk7C;
+            obj->unk7E = -obj->unk7E;
+        }
+        obj->unk40->w += obj->unk7C * 256;
+        obj->y.w += obj->unk7E * 256;
         if (obj->unk82 < 0) {
             if ((obj->unk82 -= 80) < -1024) {
                 obj->unk82 = -1024;

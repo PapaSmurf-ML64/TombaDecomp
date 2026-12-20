@@ -7,11 +7,6 @@ extern u8 D_8009C12D;
 /* The continuation field spans unkC2 and padC3. */
 #define NEXT_PHASE(obj) (*(u16 *)((u8 *)(obj) + 0xC2))
 
-static inline void setEventAnimation(Obj *obj, s32 index) {
-    obj->unk24 = D_80135138[obj->unk3].anims[index];
-    func_80022A24(obj, 0);
-}
-
 /* Run trigger 41's dialogue and movement sequence and restore control. */
 void func_8012B35C(Obj *obj) {
     SPos pos;
@@ -85,7 +80,8 @@ void func_8012B35C(Obj *obj) {
         obj->unk7C = -160;
         obj->unk69 = 0;
         obj->unk6 = 71;
-        setEventAnimation(obj, 6);
+        obj->unk24 = D_80135138[obj->unk3].anims[6];
+        func_80022A24(obj, 0);
         break;
     case 71:
         obj->unk40->w += obj->unk7C * 256;
@@ -95,23 +91,27 @@ void func_8012B35C(Obj *obj) {
         break;
     case 72:
         func_8001E31C(33, 0);
-        setEventAnimation(obj, 4);
+        obj->unk24 = D_80135138[obj->unk3].anims[4];
+        func_80022A24(obj, 0);
         /* fall through */
     case 52:
         obj->unk6 = 122;
         NEXT_PHASE(obj) = 251;
         break;
     case 90:
-        setEventAnimation(obj, 1);
+        obj->unk24 = D_80135138[obj->unk3].anims[1];
+        func_80022A24(obj, 0);
         obj->unk6 = 91;
         break;
     case 91:
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
             if (D_8009C12D != 0xFF) {
-                setEventAnimation(obj, 5);
+                obj->unk24 = D_80135138[obj->unk3].anims[5];
+                func_80022A24(obj, 0);
             } else {
-                setEventAnimation(obj, 4);
+                obj->unk24 = D_80135138[obj->unk3].anims[4];
+                func_80022A24(obj, 0);
             }
             obj->unk6 = NEXT_PHASE(obj);
         }
@@ -393,14 +393,6 @@ void func_8012BF60(Obj *obj) {
     }
 }
 
-static inline void holdPlayer(void) {
-    D_800A5398.unk4 = 5;
-    D_800A5398.unk5 = 0;
-    D_800A5398.unk6 = 0;
-    D_8009BCA0.unk7 = 1;
-    D_8009BCA0.unkA = 1;
-}
-
 /* Advance on event state 3 or show message 6 and release the player. */
 void func_8012C110(Obj *obj) {
     SPos pos = *(SPos *)&obj->x;
@@ -418,9 +410,17 @@ void func_8012C110(Obj *obj) {
         if (D_8009C26B == 3) {
             obj->unk5++;
             obj->unk6 = 0;
-            holdPlayer();
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            D_8009BCA0.unk7 = 1;
+            D_8009BCA0.unkA = 1;
         } else if (obj->unk68) {
-            holdPlayer();
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            D_8009BCA0.unk7 = 1;
+            D_8009BCA0.unkA = 1;
             /* Keep the message pointer store ahead of the animation change. */
             *(Obj **)((u8 *)obj + 0x90) = func_800307AC(6, 6, &pos);
             *(s16 *)((u8 *)obj + 0xAC) = 5;
