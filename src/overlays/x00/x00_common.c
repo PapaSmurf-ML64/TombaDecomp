@@ -1317,7 +1317,60 @@ void func_800EDF24(Obj *o) {
     o->unk8C = 0;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EDFA0);
+/* Tilt according to the current frame and facing, then restore the idle animation. */
+void func_800EDFA0(Obj *o) {
+    switch (*(u16 *)o->unk24) {
+    case 71:
+        o->unk8C = 0;
+        break;
+    case 250 ... 252:
+        if (o->unk2E & 1) {
+            if (o->unk8C > 0)
+                o->unk8C = -o->unk8C;
+            o->unk8C -= 4;
+            if (o->unk8C < -32)
+                o->unk8C = -32;
+        } else {
+            if (o->unk8C < 0)
+                o->unk8C = -o->unk8C;
+            o->unk8C += 4;
+            if (o->unk8C > 32)
+                o->unk8C = 32;
+        }
+        break;
+    default:
+        if (o->unk2E & 1) {
+            if (o->unk8C > 128)
+                o->unk8C = (256 - o->unk8C) & 255;
+            o->unk8C = (o->unk8C + 4) & 255;
+            if (o->unk8C > 64) {
+                if (D_8009BCC8 == 3 && D_8009BCAC) {
+                    o->unk24 = D_80011440;
+                    func_800229FC(o);
+                } else {
+                    o->unk24 = D_80010C48;
+                    func_80022A24(o, 3);
+                }
+                o->unk8C = 0;
+            }
+        } else {
+            if (o->unk8C < 128)
+                o->unk8C = (256 - o->unk8C) & 255;
+            o->unk8C = (o->unk8C - 4) & 255;
+            if (o->unk8C < 192) {
+                if (D_8009BCC8 == 3 && D_8009BCAC) {
+                    o->unk24 = D_80011440;
+                    func_800229FC(o);
+                } else {
+                    o->unk24 = D_80010C48;
+                    func_80022A24(o, 3);
+                }
+                o->unk8C = 0;
+            }
+        }
+        break;
+    }
+}
 
 extern Obj *D_800A547C;
 
@@ -1890,8 +1943,6 @@ void func_800F198C(Obj *o) {
     }
     func_8010E678(o);
 }
-
-void func_800EDFA0(Obj *);
 
 /* Start animation four, optionally spawn a trailing effect and advance movement. */
 void func_800F1A84(Obj *o) {
@@ -5276,7 +5327,55 @@ void func_801139AC(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801139DC);
+extern s16 D_80115134[][8], D_80115136[][8], D_80115138[][8];
+extern s16 D_8011513A[][8], D_8011513C[][8], D_8011513E[][8];
+void func_80113288(Obj *);
+
+/* Load the subtype bounds and animation, then dispatch updates by state. */
+void func_801139DC(Obj *o) {
+    s32 unused[4]; /* Preserve the original 40-byte stack frame. */
+
+    switch (o->unk4) {
+    case 0:
+        o->unk6C = D_80115134[o->unk3][0];
+        o->unk6E = D_80115136[o->unk3][0];
+        o->unk70 = D_80115138[o->unk3][0];
+        o->unk72 = D_8011513A[o->unk3][0];
+        o->unk1E = D_8011513C[o->unk3][0];
+        o->unk3C = D_1F8002C8[D_8011513E[o->unk3][0]];
+        o->unk24 = D_80115140[o->unk3 * 4][o->unk74];
+        func_80022A24(o, o->unk76);
+        o->unkA = 2;
+        o->unk8C = 0;
+        o->unkD = 0;
+        switch (o->unk3) {
+        case 9:
+            o->unkD = 1;
+            o->unk8 = 0x7FC8;
+            o->unkA = 0;
+            break;
+        case 10:
+            o->unkD = 1;
+            o->unk8 = 0x7809;
+            break;
+        }
+        o->unk1C |= 128;
+        o->unk4++;
+        break;
+    case 1:
+        func_80022E44(o);
+        func_80113288(o);
+        break;
+    case 2:
+        func_80022E44(o);
+        if (!o->unk5)
+            func_80113610(o);
+        break;
+    case 3:
+        func_8001872C(o);
+        break;
+    }
+}
 
 void func_801376D4(void);
 void func_80123038(void);

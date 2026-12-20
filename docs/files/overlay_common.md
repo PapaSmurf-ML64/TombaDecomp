@@ -116,6 +116,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EDD9C` | Scale a signed turn by four and wrap it to a byte angle. |
 | `func_800EDE44` | Start the requested animation at the given frame when the animation id changes. |
 | `func_800EDF24` | Probably: pick idle animation; a windy variant in stage 3 when D_8009BCAC != 0. |
+| `func_800EDFA0` | Adjust tilt by frame and facing, restoring the idle animation at the turn limit. |
 | `func_800EE1A0` | Probably: if 0xAC >= 2, make D_800A547C the current object (D_8009C650) and set its state 2/0. |
 | `func_800EE1F0` | Probably: like func_800EE1A0 (hand control to D_800A547C), then clear more state; sets 0xC7. |
 | `func_800EE26C` | Choose a preset effect and spawn it near the player when the scratchpad count permits. |
@@ -229,5 +230,6 @@ From the source comments; not yet described in the sections above.
 | `func_80112B0C` | Probably: stop, then sink 4 px/frame snapping to ground for 0x20 frames, then reset state. |
 | `func_80112BD8` | Move for a fixed time and limit horizontal travel in stage two. |
 | `func_80112EBC` | Apply gravity during a jump and reset on contact or landing. |
+| `func_801139DC` | Initialize subtype bounds and animation, then dispatch by object state. |
 | `func_80113BE0` | Probably: area-dependent dispatch (D_8009BCA0.unk28 == 1). |
 | `func_80113D58` | Probably: area-dependent dispatch (D_8009BCA0.unk28 == 3). |
