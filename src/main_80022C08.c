@@ -1159,7 +1159,7 @@ s16 func_800287F8(u8 *axis, s16 vertical) {
     return result;
 }
 
-/* NONMATCHING notes: 4/108 words differ. Keeping the horizontal dead-zone subtraction in v1 and its test in v0 fixes the first range. The other two subtractions use v0 instead of v1. */
+/* NONMATCHING notes: 1/108 words differ. A shared direction branch with narrowed horizontal offsets in a1 and a0 fixes both subtractions. GCC copies the horizontal sample instead of masking it to a byte. */
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_800288C4);
 
 typedef struct {
