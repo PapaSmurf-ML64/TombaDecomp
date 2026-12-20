@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Test whether the player reached the position threshold. */
-inline s32 func_80135708(void) {
+s32 func_80135708(void) {
     return D_800A53D8[1] >= 0xD9;
 }
 
@@ -178,7 +178,7 @@ void func_80135728(Obj *obj) {
 }
 
 /* Set the object state to 3. */
-inline void func_80135DD0(Obj *obj) {
+void func_80135DD0(Obj *obj) {
     obj->unk4 = 3;
 }
 
@@ -263,25 +263,6 @@ s16 func_80135F04(Obj *obj) {
 
 extern u8 D_8009C226;
 
-static inline void x00_MessageThree(Obj *obj) {
-    D_8009C226 = 3;
-    D_800A5428 = func_80030734(6, D_8009C226, 224, 108);
-    obj->unk5 = 2;
-    *(u16 *)&obj->unk1C = 1;
-}
-
-static inline void x00_ResumePlayer(void) {
-    D_800A539C = 1;
-    D_800A539D = 0;
-    D_800A539E = 0;
-}
-
-static inline void x00_Unlock(void) {
-    D_8009BCA6 = 0;
-    D_8009BCA7 = 0;
-    D_8009BCAA = 0;
-}
-
 /* Run the type-0x14 dialogue and select follow-ups from the progress flags. */
 void func_80136024(Obj *obj) {
     u16 *facing;
@@ -342,8 +323,12 @@ void func_80136024(Obj *obj) {
             break;
         case 2:
             D_800A5428->unk4 = 3;
-            if (D_8009BCEC & 24) x00_MessageThree(obj);
-            else {
+            if (D_8009BCEC & 24) {
+                D_8009C226 = 3;
+                D_800A5428 = func_80030734(6, D_8009C226, 224, 108);
+                obj->unk5 = 2;
+                *(u16 *)&obj->unk1C = 1;
+            } else {
                 obj->unk8 = 4;
                 obj->unk5 = 3;
                 *(u16 *)&obj->unk1C = 1;
@@ -363,22 +348,36 @@ void func_80136024(Obj *obj) {
             break;
         case 4:
             D_800A5428->unk4 = 3;
-            if (D_8009BCEC & 16) x00_MessageThree(obj);
-            else {
-                x00_ResumePlayer();
+            if (D_8009BCEC & 16) {
+                D_8009C226 = 3;
+                D_800A5428 = func_80030734(6, D_8009C226, 224, 108);
+                obj->unk5 = 2;
+                *(u16 *)&obj->unk1C = 1;
+            } else {
+                D_800A539C = 1;
+                D_800A539D = 0;
+                D_800A539E = 0;
                 D_800A5458 = 0;
                 obj->unk4 = 0;
                 obj->unk5 = 0;
                 obj->unk6 = 0;
-                x00_Unlock();
+                D_8009BCA6 = 0;
+                D_8009BCA7 = 0;
+                D_8009BCAA = 0;
                 *(u16 *)&obj->unk1C = 0;
             }
             break;
         case 5:
             D_800A5428->unk4 = 3;
-            if (D_8009BCEC & 8) x00_MessageThree(obj);
-            else {
-                x00_ResumePlayer();
+            if (D_8009BCEC & 8) {
+                D_8009C226 = 3;
+                D_800A5428 = func_80030734(6, D_8009C226, 224, 108);
+                obj->unk5 = 2;
+                *(u16 *)&obj->unk1C = 1;
+            } else {
+                D_800A539C = 1;
+                D_800A539D = 0;
+                D_800A539E = 0;
                 D_800A5458 = 0;
                 obj->unk4 = 1;
                 obj->unk5 = 0;
@@ -414,14 +413,18 @@ void func_80136024(Obj *obj) {
         case 9:
             D_800A5428->unk4 = 3;
             D_8009C226 = 11;
-            x00_ResumePlayer();
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
             target->unk4 = 2;
             target->unk5 = 2;
             target->unk6 = 0;
             obj->unk4 = 2;
             obj->unk5 = 0;
             obj->unk6 = 0;
-            x00_Unlock();
+            D_8009BCA6 = 0;
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
             *(u16 *)&obj->unk1C = 0;
             D_800A5458 = 0;
             break;
@@ -443,7 +446,9 @@ void func_80136024(Obj *obj) {
             obj->unk5 = 0;
             *(u16 *)&obj->unk1C = 0;
             D_800A5458 = 0;
-            x00_Unlock();
+            D_8009BCA6 = 0;
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
             *flags |= 128;
         }
         break;
@@ -466,14 +471,14 @@ void func_80136024(Obj *obj) {
 }
 
 /* Set the object state to 3. */
-inline void func_801366B0(Obj *obj) {
+void func_801366B0(Obj *obj) {
     obj->unk4 = 3;
 }
 
 extern u8 D_8009C225;
 
 /* Spawn the selected type-0x15 target while the progress count is below six. */
-inline void func_801366BC(Obj *obj) {
+void func_801366BC(Obj *obj) {
     Obj **target = (Obj **)&obj->unk1C;
     Obj *child;
 
@@ -579,25 +584,11 @@ s16 func_8013679C(Obj *obj) {
 extern struct SpawnDesc D_80138A0E;
 extern void *D_80139F5C, *D_80139F60, *D_80139F68, *D_80139F6C, *D_80139F74;
 
-static inline s16 x00_AlternateIntro(void) {
-    s16 active = 0;
-
-    if (D_8009C40C[3] && D_8009BCA8) active = D_8009BCA9 == 3;
-    return active;
-}
-
-static inline void x00_ClearEvent(Obj *obj) {
-    *(u16 *)&obj->unk24 = 0;
-    D_800A5458 = 0;
-    D_8009BCA7 = 0;
-    D_8009BCAA = 0;
-    D_8009BCA6 = 0;
-}
-
 /* Run the type-0x15 event, including the progress-dependent dialogue and actor animations. */
 void func_80136AFC(Obj *obj) {
     Obj *actor = *(Obj **)&obj->unk1C;
     Fix32 pos[3];
+    s16 active;
 
     switch (obj->unk5) {
     case 0:
@@ -608,11 +599,15 @@ void func_80136AFC(Obj *obj) {
             obj->unk5 = 3;
             break;
         }
-        if (x00_AlternateIntro()) {
+        active = 0;
+        if (D_8009C40C[3] && D_8009BCA8) active = D_8009BCA9 == 3;
+        if (active) {
             D_800A53C6 = 1;
             D_8009C225 = 2;
             D_8009BCA6 = 1;
-            x00_ResumePlayer();
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
             D_8009C618 = 0;
             D_800A5428 = func_80030734(4, D_8009C225, 128, 108);
             actor->unk24 = D_80139F68;
@@ -665,14 +660,20 @@ void func_80136AFC(Obj *obj) {
             } else {
                 D_8009C225 = 0;
                 D_800A53C6 = 1;
-                x00_ResumePlayer();
+                D_800A539C = 1;
+                D_800A539D = 0;
+                D_800A539E = 0;
                 D_800A5414 = 0;
                 D_800A5416 = 0;
                 D_800A5401 = 1;
                 D_8009B698[9] = 0;
                 obj->unk5 = 0;
                 obj->unk6 = 0;
-                x00_ClearEvent(obj);
+                *(u16 *)&obj->unk24 = 0;
+                D_800A5458 = 0;
+                D_8009BCA7 = 0;
+                D_8009BCAA = 0;
+                D_8009BCA6 = 0;
             }
             break;
         case 2:
@@ -763,7 +764,9 @@ void func_80136AFC(Obj *obj) {
             u8 *message = &D_8009C225;
 
             D_8009C375 = 0;
-            x00_ResumePlayer();
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
             D_8009BCAA = 0;
             D_800A5458 = 0;
             D_8009BCA6 = 0;
@@ -777,14 +780,20 @@ void func_80136AFC(Obj *obj) {
     case 6:
         if (--obj->unk8 <= 0) {
             D_800A53C6 = 1;
-            x00_ResumePlayer();
+            D_800A539C = 1;
+            D_800A539D = 0;
+            D_800A539E = 0;
             D_800A5414 = 0;
             D_800A5416 = 0;
             D_800A5401 = 1;
             obj->unk5 = 0;
             obj->unk6 = 0;
             D_8009C225 = 0;
-            x00_ClearEvent(obj);
+            *(u16 *)&obj->unk24 = 0;
+            D_800A5458 = 0;
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_8009BCA6 = 0;
         }
         break;
     case 7:
@@ -798,7 +807,7 @@ void func_80136AFC(Obj *obj) {
 }
 
 /* Set the object state to 3. */
-inline void func_8013728C(Obj *obj) {
+void func_8013728C(Obj *obj) {
     obj->unk4 = 3;
 }
 
@@ -806,17 +815,20 @@ void func_80135528(Obj *obj);
 
 /* Initialize the task and run its update once the player reaches the X threshold. */
 void func_80137298(Obj *obj) {
+    s16 ready;
+
     switch (obj->unk4) {
     case 0:
         func_80135528(obj);
         break;
     case 1:
-        if ((s16)func_80135708()) {
+        ready = D_800A53D8[1] >= 0xD9;
+        if (ready) {
             func_80135728(obj);
         }
         break;
     case 2:
-        func_80135DD0(obj);
+        obj->unk4 = 3;
         break;
     case 3:
         func_8001891C((s32 *)obj);
@@ -836,7 +848,7 @@ void func_8013734C(Obj *obj) {
         }
         break;
     case 2:
-        func_801366B0(obj);
+        obj->unk4 = 3;
         break;
     case 3:
         func_8001891C((s32 *)obj);
@@ -848,7 +860,38 @@ void func_8013734C(Obj *obj) {
 void func_801373FC(Obj *obj) {
     switch (obj->unk4) {
     case 0:
-        func_801366BC(obj);
+        {
+            Obj **target = (Obj **)&obj->unk1C;
+            Obj *child;
+
+            if (D_8009C1B2 == 255) {
+                obj->unk4 = 3;
+            }
+            if (D_8009C225 < 6) {
+                child = func_80018354();
+                if (child) {
+                    child->unk0 = 1;
+                    child->unk2 = 0x15;
+                    if (D_8009C376 == 0) {
+                        child->unk2E = 1;
+                        child->x.h.i = 320;
+                        child->y.h.i = -50;
+                        child->z.h.i = 0;
+                        child->unk3 = 99;
+                    } else {
+                        child->unk2E = 0;
+                        child->x.h.i = 312;
+                        child->y.h.i = -284;
+                        child->z.h.i = 0;
+                        child->unk3 = 0;
+                    }
+                    *target = child;
+                }
+                obj->unk4 = 1;
+            } else {
+                obj->unk4 = 3;
+            }
+        }
         break;
     case 1:
         if (func_8013679C(obj)) {
@@ -856,7 +899,7 @@ void func_801373FC(Obj *obj) {
         }
         break;
     case 2:
-        func_8013728C(obj);
+        obj->unk4 = 3;
         break;
     case 3:
         func_8001891C((s32 *)obj);

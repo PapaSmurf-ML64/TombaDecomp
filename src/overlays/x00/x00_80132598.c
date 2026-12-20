@@ -456,18 +456,6 @@ void func_80133408(s32 x, s32 y, s32 z) {
 
 extern void *D_8013A5B8, *D_8013A5BC;
 
-static inline void x00_StartTimedAnimation(Obj *obj, void *anim, s16 timer, u8 state) {
-    obj->unk24 = anim;
-    func_800229FC(obj);
-    obj->unk20 = timer;
-    obj->unk6 = state;
-}
-
-static inline void x00_AdvanceTimedAnimation(Obj *obj) {
-    func_80022A50(obj);
-    if (--obj->unk20 == 0) obj->unk6 = 0;
-}
-
 /* Separate identical cases keep the original switch comparisons. */
 /* Choose a random animation and play it for 32 or 64 updates. */
 void func_801334D4(Obj *obj) {
@@ -476,16 +464,24 @@ void func_801334D4(Obj *obj) {
         switch (obj->unk6) {
         case 0:
             if (func_80022570() & 1) {
-                x00_StartTimedAnimation(obj, D_8013A5B8, 64, 2);
+                obj->unk24 = D_8013A5B8;
+                func_800229FC(obj);
+                obj->unk20 = 64;
+                obj->unk6 = 2;
             } else {
-                x00_StartTimedAnimation(obj, D_8013A5BC, 32, 1);
+                obj->unk24 = D_8013A5BC;
+                func_800229FC(obj);
+                obj->unk20 = 32;
+                obj->unk6 = 1;
             }
             break;
         case 1:
-            x00_AdvanceTimedAnimation(obj);
+            func_80022A50(obj);
+            if (--obj->unk20 == 0) obj->unk6 = 0;
             break;
         case 2:
-            x00_AdvanceTimedAnimation(obj);
+            func_80022A50(obj);
+            if (--obj->unk20 == 0) obj->unk6 = 0;
             break;
         }
         break;
@@ -495,26 +491,36 @@ void func_801334D4(Obj *obj) {
             switch (func_80022570() & 3) {
             case 0:
             case 1:
-                x00_StartTimedAnimation(obj, D_8013A5B8, 64, 1);
+                obj->unk24 = D_8013A5B8;
+                func_800229FC(obj);
+                obj->unk20 = 64;
+                obj->unk6 = 1;
                 break;
             case 2:
-                x00_StartTimedAnimation(obj, D_8013A5BC, 32, 1);
+                obj->unk24 = D_8013A5BC;
+                func_800229FC(obj);
+                obj->unk20 = 32;
+                obj->unk6 = 1;
                 break;
             case 3:
-                x00_StartTimedAnimation(obj, D_8013A5BC, 32, 1);
+                obj->unk24 = D_8013A5BC;
+                func_800229FC(obj);
+                obj->unk20 = 32;
+                obj->unk6 = 1;
                 break;
             }
             break;
         case 1:
-            x00_AdvanceTimedAnimation(obj);
+            func_80022A50(obj);
+            if (--obj->unk20 == 0) obj->unk6 = 0;
             break;
         }
         break;
     }
 }
 
-/* Launch the sprite and accelerate it downward until it becomes inactive. */
-static inline void x00_LaunchSprite(Obj *obj) {
+/* Run the launch sequence independently of the event controller. */
+void func_8013364C(Obj *obj) {
     switch (obj->unk6) {
     case 0:
         obj->unk24 = D_8013A5B8;
@@ -540,11 +546,6 @@ static inline void x00_LaunchSprite(Obj *obj) {
         }
         break;
     }
-}
-
-/* Run the launch sequence independently of the event controller. */
-void func_8013364C(Obj *obj) {
-    x00_LaunchSprite(obj);
 }
 
 /* Set up the sprite, cycle its animation and launch it on command. */
@@ -588,7 +589,31 @@ void func_80133748(Obj *obj) {
         case 1:
             break;
         case 2:
-            x00_LaunchSprite(obj);
+            switch (obj->unk6) {
+            case 0:
+                obj->unk24 = D_8013A5B8;
+                func_800229FC(obj);
+                obj->unk2E = 0;
+                obj->unk7C = 0x200;
+                obj->unk7E = -0x400;
+                obj->unk8 = GetClut(256, 496);
+                obj->unk6++;
+                /* fall through */
+            case 1:
+                func_80022A50(obj);
+                obj->unk40->w += obj->unk7C << 8;
+                obj->y.w += obj->unk7E << 8;
+                obj->unk7E += 0x40;
+                if (obj->unk7E > 0x780) {
+                    obj->unk7E = 0x780;
+                }
+                if (!obj->unk1) {
+                    obj->unk4 = 3;
+                    obj->unk5 = 0;
+                    obj->unk6 = 0;
+                }
+                break;
+            }
             break;
         }
         break;
@@ -599,17 +624,6 @@ void func_80133748(Obj *obj) {
 }
 
 extern void *D_80139F74, *D_80139F78;
-
-static inline void x00_StepJump(Obj *obj) {
-    func_80022A50(obj);
-    obj->unk40->w += obj->unk7C << 8;
-    obj->y.w += obj->unk7E << 8;
-    obj->unk7E += 32;
-}
-
-static inline s16 x00_CheckLanding(Obj *obj) {
-    return func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + (obj->unk72 - obj->unk70));
-}
 
 /* Start with a short jump, then repeat longer jumps after each landing. */
 void func_80133A04(Obj *obj) {
@@ -625,12 +639,18 @@ void func_80133A04(Obj *obj) {
         obj->unk6++;
         /* fall through */
     case 1:
-        x00_StepJump(obj);
+        func_80022A50(obj);
+        obj->unk40->w += obj->unk7C << 8;
+        obj->y.w += obj->unk7E << 8;
+        obj->unk7E += 32;
         if (obj->unk7E > 0) obj->unk6++;
         break;
     case 2:
-        x00_StepJump(obj);
-        hit = x00_CheckLanding(obj);
+        func_80022A50(obj);
+        obj->unk40->w += obj->unk7C << 8;
+        obj->y.w += obj->unk7E << 8;
+        obj->unk7E += 32;
+        hit = func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + (obj->unk72 - obj->unk70));
         if (obj->unk69 | hit) {
             obj->unk0 = 4;
             obj->unk24 = D_80139F78;
@@ -648,12 +668,18 @@ void func_80133A04(Obj *obj) {
         }
         break;
     case 4:
-        x00_StepJump(obj);
+        func_80022A50(obj);
+        obj->unk40->w += obj->unk7C << 8;
+        obj->y.w += obj->unk7E << 8;
+        obj->unk7E += 32;
         if (obj->unk7E > 0) obj->unk6++;
         break;
     case 5:
-        x00_StepJump(obj);
-        if (x00_CheckLanding(obj)) obj->unk6 = 3;
+        func_80022A50(obj);
+        obj->unk40->w += obj->unk7C << 8;
+        obj->y.w += obj->unk7E << 8;
+        obj->unk7E += 32;
+        if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + (obj->unk72 - obj->unk70))) obj->unk6 = 3;
         break;
     }
     if (!obj->unk1) {
@@ -689,7 +715,10 @@ void func_80133CC4(Obj *obj) {
         obj->unk6++;
         /* fall through */
     case 2:
-        x00_StepJump(obj);
+        func_80022A50(obj);
+        obj->unk40->w += obj->unk7C << 8;
+        obj->y.w += obj->unk7E << 8;
+        obj->unk7E += 32;
         if (obj->unk7E > 0) {
             obj->unk24 = D_80139F74;
             func_800229FC(obj);

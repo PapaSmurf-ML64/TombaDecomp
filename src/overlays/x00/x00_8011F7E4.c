@@ -231,53 +231,15 @@ void func_8011FF1C(Obj *obj) {
     obj->unk80 -= obj->unk7C;
 }
 
-/* Each subtype applies a fixed subset of the parent's rotations. */
-static inline void positionChild(Obj *obj, Obj *parent, GteSVec *angles, s32 axes) {
-    GteMatrix *matrix = (GteMatrix *)obj->pad48;
-    GteMatrix *work;
-    /* Keep the scratch matrix in the second argument register so GCC
-       reloads it for each call instead of saving it across calls. */
-    register GteMatrix *rotation asm("a1");
-
-    work = &D_1F800000;
-    func_80024AEC(work);
-    if (axes >= 1) {
-        rotation = &D_1F800000;
-        RotMatrixX(parent->unk80, rotation);
-    }
-    if (axes == 2) {
-        rotation = &D_1F800000;
-        RotMatrixY(parent->unkB4, rotation);
-    }
-    angles->x = obj->unk30 >> 16;
-    angles->y = obj->unk34 >> 16;
-    angles->z = obj->unk38 >> 16;
-    rotation = &D_1F800000;
-    MulMatrix0(parent->pad48, rotation, matrix);
-    ApplyRotMatrix(angles, matrix->t);
-    matrix->t[0] += parent->x.h.i;
-    matrix->t[1] += parent->y.h.i;
-    matrix->t[2] += parent->z.h.i;
-    obj->x.h.i = matrix->t[0];
-    obj->y.h.i = matrix->t[1];
-    obj->z.h.i = matrix->t[2];
-}
-
-static inline void setRootRotation(Obj *obj, GteSVec *angles) {
-    GteMatrix *matrix = (GteMatrix *)obj->pad48;
-
-    func_80024AEC(matrix);
-    angles->x = obj->unk84;
-    angles->y = obj->unk88;
-    angles->z = obj->unk8C;
-    RotMatrix(angles, matrix);
-}
-
 /* Initialize or update a linked model and its child transforms. */
 void func_80120054(Obj *obj) {
     Obj *child;
-    Obj *parent;
     GteSVec angles;
+    GteMatrix *matrix;
+    /* Each subtype keeps its own parent local so the task stays in s1.
+       Keep the scratch matrix in the second argument register so GCC
+       reloads it for each call instead of saving it across calls. */
+    register GteMatrix *rotation asm("a1");
     u8 state = obj->unk4;
 
     switch (state) {
@@ -302,26 +264,85 @@ void func_80120054(Obj *obj) {
             }
             obj->unkA = 21;
             *(s32 *)((u8 *)obj + 0xA0) = 0;
-            setRootRotation(obj, &angles);
+            matrix = (GteMatrix *)obj->pad48;
+            func_80024AEC(matrix);
+            angles.x = obj->unk84;
+            angles.y = obj->unk88;
+            angles.z = obj->unk8C;
+            RotMatrix(&angles, matrix);
             break;
-        case 1:
-            parent = obj->unk90;
+        case 1: {
+            Obj *parent = obj->unk90;
+
             obj->unkA = 21;
             obj->unkA4 = 0;
-            positionChild(obj, parent, &angles, 0);
+            rotation = &D_1F800000;
+            func_80024AEC(rotation);
+            angles.x = obj->unk30 >> 16;
+            angles.y = obj->unk34 >> 16;
+            angles.z = obj->unk38 >> 16;
+            matrix = (GteMatrix *)obj->pad48;
+            rotation = &D_1F800000;
+            MulMatrix0(parent->pad48, rotation, matrix);
+            ApplyRotMatrix(&angles, matrix->t);
+            matrix->t[0] += parent->x.h.i;
+            matrix->t[1] += parent->y.h.i;
+            matrix->t[2] += parent->z.h.i;
+            obj->x.h.i = matrix->t[0];
+            obj->y.h.i = matrix->t[1];
+            obj->z.h.i = matrix->t[2];
             break;
+        }
         case 2:
-        case 3:
-            parent = obj->unk90;
+        case 3: {
+            Obj *parent = obj->unk90;
+
             obj->unkA = 21;
-            positionChild(obj, parent, &angles, 2);
+            rotation = &D_1F800000;
+            func_80024AEC(rotation);
+            rotation = &D_1F800000;
+            RotMatrixX(parent->unk80, rotation);
+            rotation = &D_1F800000;
+            RotMatrixY(parent->unkB4, rotation);
+            angles.x = obj->unk30 >> 16;
+            angles.y = obj->unk34 >> 16;
+            angles.z = obj->unk38 >> 16;
+            matrix = (GteMatrix *)obj->pad48;
+            rotation = &D_1F800000;
+            MulMatrix0(parent->pad48, rotation, matrix);
+            ApplyRotMatrix(&angles, matrix->t);
+            matrix->t[0] += parent->x.h.i;
+            matrix->t[1] += parent->y.h.i;
+            matrix->t[2] += parent->z.h.i;
+            obj->x.h.i = matrix->t[0];
+            obj->y.h.i = matrix->t[1];
+            obj->z.h.i = matrix->t[2];
             break;
+        }
         case 4:
-        case 5:
-            parent = obj->unk90;
+        case 5: {
+            Obj *parent = obj->unk90;
+
             obj->unkA = 21;
-            positionChild(obj, parent, &angles, 1);
+            rotation = &D_1F800000;
+            func_80024AEC(rotation);
+            rotation = &D_1F800000;
+            RotMatrixX(parent->unk80, rotation);
+            angles.x = obj->unk30 >> 16;
+            angles.y = obj->unk34 >> 16;
+            angles.z = obj->unk38 >> 16;
+            matrix = (GteMatrix *)obj->pad48;
+            rotation = &D_1F800000;
+            MulMatrix0(parent->pad48, rotation, matrix);
+            ApplyRotMatrix(&angles, matrix->t);
+            matrix->t[0] += parent->x.h.i;
+            matrix->t[1] += parent->y.h.i;
+            matrix->t[2] += parent->z.h.i;
+            obj->x.h.i = matrix->t[0];
+            obj->y.h.i = matrix->t[1];
+            obj->z.h.i = matrix->t[2];
             break;
+        }
         }
         break;
     case 1:
@@ -339,22 +360,81 @@ void func_80120054(Obj *obj) {
             switch (obj->unkC) {
             case 0:
                 func_8011FF1C(obj);
-                setRootRotation(obj, &angles);
+                matrix = (GteMatrix *)obj->pad48;
+                func_80024AEC(matrix);
+                angles.x = obj->unk84;
+                angles.y = obj->unk88;
+                angles.z = obj->unk8C;
+                RotMatrix(&angles, matrix);
                 break;
-            case 1:
-                parent = obj->unk90;
-                positionChild(obj, parent, &angles, 0);
+            case 1: {
+                Obj *parent = obj->unk90;
+
+                rotation = &D_1F800000;
+                func_80024AEC(rotation);
+                angles.x = obj->unk30 >> 16;
+                angles.y = obj->unk34 >> 16;
+                angles.z = obj->unk38 >> 16;
+                matrix = (GteMatrix *)obj->pad48;
+                rotation = &D_1F800000;
+                MulMatrix0(parent->pad48, rotation, matrix);
+                ApplyRotMatrix(&angles, matrix->t);
+                matrix->t[0] += parent->x.h.i;
+                matrix->t[1] += parent->y.h.i;
+                matrix->t[2] += parent->z.h.i;
+                obj->x.h.i = matrix->t[0];
+                obj->y.h.i = matrix->t[1];
+                obj->z.h.i = matrix->t[2];
                 break;
+            }
             case 2:
-            case 3:
-                parent = obj->unk90;
-                positionChild(obj, parent, &angles, 2);
+            case 3: {
+                Obj *parent = obj->unk90;
+
+                rotation = &D_1F800000;
+                func_80024AEC(rotation);
+                rotation = &D_1F800000;
+                RotMatrixX(parent->unk80, rotation);
+                rotation = &D_1F800000;
+                RotMatrixY(parent->unkB4, rotation);
+                angles.x = obj->unk30 >> 16;
+                angles.y = obj->unk34 >> 16;
+                angles.z = obj->unk38 >> 16;
+                matrix = (GteMatrix *)obj->pad48;
+                rotation = &D_1F800000;
+                MulMatrix0(parent->pad48, rotation, matrix);
+                ApplyRotMatrix(&angles, matrix->t);
+                matrix->t[0] += parent->x.h.i;
+                matrix->t[1] += parent->y.h.i;
+                matrix->t[2] += parent->z.h.i;
+                obj->x.h.i = matrix->t[0];
+                obj->y.h.i = matrix->t[1];
+                obj->z.h.i = matrix->t[2];
                 break;
+            }
             case 4:
-            case 5:
-                parent = obj->unk90;
-                positionChild(obj, parent, &angles, 1);
+            case 5: {
+                Obj *parent = obj->unk90;
+
+                rotation = &D_1F800000;
+                func_80024AEC(rotation);
+                rotation = &D_1F800000;
+                RotMatrixX(parent->unk80, rotation);
+                angles.x = obj->unk30 >> 16;
+                angles.y = obj->unk34 >> 16;
+                angles.z = obj->unk38 >> 16;
+                matrix = (GteMatrix *)obj->pad48;
+                rotation = &D_1F800000;
+                MulMatrix0(parent->pad48, rotation, matrix);
+                ApplyRotMatrix(&angles, matrix->t);
+                matrix->t[0] += parent->x.h.i;
+                matrix->t[1] += parent->y.h.i;
+                matrix->t[2] += parent->z.h.i;
+                obj->x.h.i = matrix->t[0];
+                obj->y.h.i = matrix->t[1];
+                obj->z.h.i = matrix->t[2];
                 break;
+            }
             }
             break;
         }
@@ -589,7 +669,7 @@ void func_80120BC0(Obj *obj) {
 }
 
 /* Spawn a type 0x44 object at the supplied integer coordinates. */
-static inline Obj *x00_SpawnPart(u8 variant, s32 x, s32 y, s32 z) {
+Obj *func_80120DAC(u8 variant, s32 x, s32 y, s32 z) {
     Obj *obj = func_800183E4();
 
     if (obj != NULL) {
@@ -603,12 +683,8 @@ static inline Obj *x00_SpawnPart(u8 variant, s32 x, s32 y, s32 z) {
     return obj;
 }
 
-Obj *func_80120DAC(u8 variant, s32 x, s32 y, s32 z) {
-    return x00_SpawnPart(variant, x, y, z);
-}
-
 /* Enter state 2 on the six objects referenced by the controller. */
-static inline void x00_TriggerParts(X00PartController *controller) {
+void func_80120E30(X00PartController *controller) {
     controller->parts[0]->unk4 = 2;
     controller->parts[1]->unk4 = 2;
     controller->parts[2]->unk4 = 2;
@@ -617,34 +693,98 @@ static inline void x00_TriggerParts(X00PartController *controller) {
     controller->parts[5]->unk4 = 2;
 }
 
-void func_80120E30(X00PartController *controller) {
-    x00_TriggerParts(controller);
-}
-
 /* Spawn six parts along Z and trigger them when the contact changes. */
 void func_80120E78(Obj *obj) {
+    Obj *part;
+    /* Keep the common byte value live across all six allocations. */
+    u8 active;
     X00PartController *controller = (X00PartController *)obj;
 
     switch (obj->unk6) {
     case 0:
         if (obj->unk69 == 1 && D_800A543A == 1) {
-            controller->parts[0] = x00_SpawnPart(1, 2620, -350, 158);
-            controller->parts[1] = x00_SpawnPart(0, 2620, -350, 174);
-            controller->parts[2] = x00_SpawnPart(0, 2620, -350, 190);
-            controller->parts[3] = x00_SpawnPart(0, 2620, -350, 206);
-            controller->parts[4] = x00_SpawnPart(0, 2620, -350, 222);
-            controller->parts[5] = x00_SpawnPart(0, 2620, -350, 238);
+            part = func_800183E4();
+            active = 1;
+            if (part != NULL) {
+                part->unk0 = active;
+                part->unkC = active;
+                part->unk2 = 0x44;
+                part->x.w = 2620 << 16;
+                part->y.w = (u32)-350 << 16;
+                part->z.w = 158 << 16;
+            }
+            controller->parts[0] = part;
+            part = func_800183E4();
+            if (part != NULL) {
+                part->unk0 = active;
+                part->unkC = 0;
+                part->unk2 = 0x44;
+                part->x.w = 2620 << 16;
+                part->y.w = (u32)-350 << 16;
+                part->z.w = 174 << 16;
+            }
+            controller->parts[1] = part;
+            part = func_800183E4();
+            if (part != NULL) {
+                part->unk0 = active;
+                part->unkC = 0;
+                part->unk2 = 0x44;
+                part->x.w = 2620 << 16;
+                part->y.w = (u32)-350 << 16;
+                part->z.w = 190 << 16;
+            }
+            controller->parts[2] = part;
+            part = func_800183E4();
+            if (part != NULL) {
+                part->unk0 = active;
+                part->unkC = 0;
+                part->unk2 = 0x44;
+                part->x.w = 2620 << 16;
+                part->y.w = (u32)-350 << 16;
+                part->z.w = 206 << 16;
+            }
+            controller->parts[3] = part;
+            part = func_800183E4();
+            if (part != NULL) {
+                part->unk0 = active;
+                part->unkC = 0;
+                part->unk2 = 0x44;
+                part->x.w = 2620 << 16;
+                part->y.w = (u32)-350 << 16;
+                part->z.w = 222 << 16;
+            }
+            controller->parts[4] = part;
+            part = func_800183E4();
+            if (part != NULL) {
+                part->unk0 = active;
+                part->unkC = 0;
+                part->unk2 = 0x44;
+                part->x.w = 2620 << 16;
+                part->y.w = (u32)-350 << 16;
+                part->z.w = 238 << 16;
+            }
+            controller->parts[5] = part;
             obj->unk6++;
         }
         break;
     case 1:
         if (obj->unk69 == 1) {
             if (D_800A543A == 1) break;
-            x00_TriggerParts(controller);
+            controller->parts[0]->unk4 = 2;
+            controller->parts[1]->unk4 = 2;
+            controller->parts[2]->unk4 = 2;
+            controller->parts[3]->unk4 = 2;
+            controller->parts[4]->unk4 = 2;
+            controller->parts[5]->unk4 = 2;
             obj->unk22 = 30;
             obj->unk6++;
         }
-        x00_TriggerParts(controller);
+        controller->parts[0]->unk4 = 2;
+        controller->parts[1]->unk4 = 2;
+        controller->parts[2]->unk4 = 2;
+        controller->parts[3]->unk4 = 2;
+        controller->parts[4]->unk4 = 2;
+        controller->parts[5]->unk4 = 2;
         obj->unk22 = 30;
         obj->unk6++;
         break;
