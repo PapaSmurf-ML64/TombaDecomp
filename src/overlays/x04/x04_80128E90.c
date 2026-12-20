@@ -96,7 +96,7 @@ void func_801290C4(Obj *obj) {
 }
 
 /* Dispatch the subtype update, waiting for the trigger in subtype zero. */
-inline void func_801291C0(Obj *obj) {
+void func_801291C0(Obj *obj) {
     switch (obj->unk3) {
     case 0:
         switch (obj->unk5) {
@@ -147,7 +147,26 @@ void func_801293D4(Obj *obj) {
         break;
     case 1:
         func_80022E44(obj);
-        func_801291C0(obj);
+        switch (obj->unk3) {
+        case 0:
+            switch (obj->unk5) {
+            case 0:
+                if (obj->unk68) {
+                    obj->unk5++;
+                }
+                break;
+            case 1:
+                func_80128E90(obj);
+                break;
+            case 3:
+                func_80022A50(obj);
+                break;
+            }
+            break;
+        case 1:
+            func_801290C4(obj);
+            break;
+        }
         break;
     case 2:
         obj->unk4++;
@@ -161,7 +180,7 @@ void func_801293D4(Obj *obj) {
 extern SAnimSet D_80130478[];
 
 /* Select the animation and starting frame from the third table. */
-inline void func_8012951C(Obj *obj, s16 anim, s16 frame) {
+void func_8012951C(Obj *obj, s16 anim, s16 frame) {
     obj->unk24 = D_80130478[obj->unk3].anims[anim];
     func_80022A24(obj, frame);
 }
@@ -170,7 +189,7 @@ extern u8 D_8009C295;
 extern s16 D_1F800246;
 
 /* Advance the substate or clear the trigger when the scratch count is too high. */
-inline void func_80129570(Obj *obj) {
+void func_80129570(Obj *obj) {
     if (D_8009C295 == 0 && obj->unk68 != 0) {
         if (D_1F800246 < 2) {
             obj->unk5++;
@@ -197,7 +216,8 @@ void func_801295CC(Obj *obj) {
     case 1:
         pos = *(SPos *)&obj->x;
         obj->unk90 = func_800307AC(2, 0, &pos);
-        func_8012951C(obj, 3, 0);
+        obj->unk24 = D_80130478[obj->unk3].anims[3];
+        func_80022A24(obj, 0);
         obj->unk6++;
         break;
     case 2:
@@ -207,7 +227,8 @@ void func_801295CC(Obj *obj) {
             obj->unk2E = 1;
             obj->unk80 = 1;
             obj->unk6B = 0;
-            func_8012951C(obj, 2, 0);
+            obj->unk24 = D_80130478[obj->unk3].anims[2];
+            func_80022A24(obj, 0);
             obj->unk6++;
         }
         break;
@@ -264,11 +285,18 @@ void func_801295CC(Obj *obj) {
 }
 
 /* Advance animation and handle the trigger or active substate. */
-inline void func_80129920(Obj *obj) {
+void func_80129920(Obj *obj) {
     func_80022A50(obj);
     switch (obj->unk5) {
     case 0:
-        func_80129570(obj);
+        if (D_8009C295 == 0 && obj->unk68 != 0) {
+            if (D_1F800246 < 2) {
+                obj->unk5++;
+                obj->unk6 = 0;
+            } else {
+                obj->unk68 = 0;
+            }
+        }
         break;
     case 1:
         func_801295CC(obj);
@@ -316,7 +344,25 @@ void func_80129B68(Obj *obj) {
         break;
     case 1:
         func_80022E44(obj);
-        func_80129920(obj);
+        func_80022A50(obj);
+        switch (obj->unk5) {
+        case 0:
+            if (D_8009C295 == 0 && obj->unk68 != 0) {
+                if (D_1F800246 < 2) {
+                    obj->unk5++;
+                    obj->unk6 = 0;
+                } else {
+                    obj->unk68 = 0;
+                }
+            }
+            break;
+        case 1:
+            func_801295CC(obj);
+            break;
+        case 3:
+            func_80022A50(obj);
+            break;
+        }
         break;
     case 2:
         obj->unk4++;
@@ -329,36 +375,11 @@ void func_80129B68(Obj *obj) {
 
 extern void *D_80133FEC;
 
-/* Start the boundary event when player state is 1. */
-static inline void startBoundaryEvent(Obj *obj) {
-    if (D_800A5398.unk4 == 1) {
-        D_8009BCA0.unkA = 1;
-        D_800A5398.unk4 = 5;
-        D_800A5398.unk5 = 0;
-        D_800A5398.unk6 = 0;
-        obj->unk6 = 1;
-    }
-}
-
-/* Separate the frame and table loads to keep their order and register allocation. */
-static inline PlayerFrameOffset *playerFrameOffset(void) {
-    register s32 frame asm("v0");
-    register s32 index asm("v1");
-    register PlayerFrameOffset *base asm("a0");
-
-    do {
-        frame = *(u16 *)D_800A5398.unk24;
-    } while (0);
-    do {
-        base = D_80011F38;
-    } while (0);
-    index = D_80012014[frame];
-    index *= sizeof(PlayerFrameOffset);
-    return (PlayerFrameOffset *)((u8 *)base + index);
-}
-
 /* Follow the player, constrain movement at the area boundaries and run event 10. */
 void func_80129CC0(Obj *obj) {
+    /* Share the table and index but keep each frame load local. */
+    s32 index;
+    PlayerFrameOffset *base;
     PlayerFrameOffset *offset;
     s16 angle, dx, dy;
 
@@ -394,45 +415,143 @@ void func_80129CC0(Obj *obj) {
         if (D_800A5398.unk44->h.i == 360) {
             if (D_800A5398.unk40->h.i < 684) {
                 D_800A5398.unk40->h.i = 684;
-                startBoundaryEvent(obj);
+                {
+                    Obj *player = &D_800A5398;
+
+                    if (player->unk4 == 1) {
+                        D_8009BCA0.unkA = 1;
+                        player->unk4 = 5;
+                        player->unk5 = 0;
+                        player->unk6 = 0;
+                        obj->unk6 = 1;
+                    }
+                }
             } else if (D_800A5398.unkA2 && D_800A5398.unk40->h.i < 1500 &&
                        (u16)(D_800A5398.unk40->h.i - 688) > 64) {
-                startBoundaryEvent(obj);
+                Obj *player = &D_800A5398;
+
+                if (player->unk4 == 1) {
+                    D_8009BCA0.unkA = 1;
+                    player->unk4 = 5;
+                    player->unk5 = 0;
+                    player->unk6 = 0;
+                    obj->unk6 = 1;
+                }
             }
         } else if (D_800A5398.unk44->h.i == 450) {
             if (D_800A5398.unk40->h.i < 684) {
                 D_800A5398.unk40->h.i = 684;
-                startBoundaryEvent(obj);
+                {
+                    Obj *player = &D_800A5398;
+
+                    if (player->unk4 == 1) {
+                        D_8009BCA0.unkA = 1;
+                        player->unk4 = 5;
+                        player->unk5 = 0;
+                        player->unk6 = 0;
+                        obj->unk6 = 1;
+                    }
+                }
             }
             if (D_800A5398.unk40->h.i > 752) {
                 D_800A5398.unk40->h.i = 752;
-                startBoundaryEvent(obj);
+                {
+                    Obj *player = &D_800A5398;
+
+                    if (player->unk4 == 1) {
+                        D_8009BCA0.unkA = 1;
+                        player->unk4 = 5;
+                        player->unk5 = 0;
+                        player->unk6 = 0;
+                        obj->unk6 = 1;
+                    }
+                }
             }
         } else if (D_800A5398.unk44->h.i == 540) {
             if (D_800A5398.unkA2 == 1 && D_800A5398.unk5 != 22) {
-                startBoundaryEvent(obj);
-            } else if (D_800A5398.unk5 == 12 || D_800A5398.unk5 == 13 || D_800A5398.unk5 == 29) {
-                D_800A5398.unk40->h.i = 752;
-                startBoundaryEvent(obj);
-            } else if (D_800A5398.unk40->h.i > 752) {
-                D_800A5398.unk40->h.i = 752;
-                startBoundaryEvent(obj);
+                Obj *player = &D_800A5398;
+
+                if (player->unk4 == 1) {
+                    D_8009BCA0.unkA = 1;
+                    player->unk4 = 5;
+                    player->unk5 = 0;
+                    player->unk6 = 0;
+                    obj->unk6 = 1;
+                }
+            } else {
+                Obj *actor = &D_800A5398;
+
+                if (actor->unk5 == 12 || actor->unk5 == 13 || actor->unk5 == 29) {
+                    D_800A5398.unk40->h.i = 752;
+                    {
+                        Obj *player = &D_800A5398;
+
+                        if (player->unk4 == 1) {
+                            D_8009BCA0.unkA = 1;
+                            player->unk4 = 5;
+                            player->unk5 = 0;
+                            player->unk6 = 0;
+                            obj->unk6 = 1;
+                        }
+                    }
+                } else if (D_800A5398.unk40->h.i > 752) {
+                    D_800A5398.unk40->h.i = 752;
+                    {
+                        Obj *player = &D_800A5398;
+
+                        if (player->unk4 == 1) {
+                            D_8009BCA0.unkA = 1;
+                            player->unk4 = 5;
+                            player->unk5 = 0;
+                            player->unk6 = 0;
+                            obj->unk6 = 1;
+                        }
+                    }
+                }
             }
         } else if (D_800A5398.unk44->h.i == 1260) {
             if (D_800A5398.unk40->h.i > 1096) {
                 D_800A5398.unk40->h.i = 1096;
             }
             if (D_800A5398.unkA2 == 1 && D_800A5398.unk5 != 22) {
-                startBoundaryEvent(obj);
+                Obj *player = &D_800A5398;
+
+                if (player->unk4 == 1) {
+                    D_8009BCA0.unkA = 1;
+                    player->unk4 = 5;
+                    player->unk5 = 0;
+                    player->unk6 = 0;
+                    obj->unk6 = 1;
+                }
             }
         } else if (D_800A5398.unk44->h.i == 1350) {
             if (D_800A5398.unkA2 == 1 && (u16)(D_800A5398.unk40->h.i - 560) < 200) {
-                startBoundaryEvent(obj);
+                Obj *player = &D_800A5398;
+
+                if (player->unk4 == 1) {
+                    D_8009BCA0.unkA = 1;
+                    player->unk4 = 5;
+                    player->unk5 = 0;
+                    player->unk6 = 0;
+                    obj->unk6 = 1;
+                }
             }
         }
         break;
     case 1:
-        offset = playerFrameOffset();
+        {
+            s32 frame;
+
+            do {
+                frame = *(u16 *)D_800A5398.unk24;
+            } while (0);
+            do {
+                base = D_80011F38;
+            } while (0);
+            index = D_80012014[frame];
+            index *= sizeof(PlayerFrameOffset);
+            offset = (PlayerFrameOffset *)((u8 *)base + index);
+        }
         if (offset->frame < 2 && !(func_80022570() & 3)) {
             offset->frame = func_80022570() & 1;
         }
@@ -459,7 +578,19 @@ void func_80129CC0(Obj *obj) {
         }
         break;
     case 2:
-        offset = playerFrameOffset();
+        {
+            s32 frame;
+
+            do {
+                frame = *(u16 *)D_800A5398.unk24;
+            } while (0);
+            do {
+                base = D_80011F38;
+            } while (0);
+            index = D_80012014[frame];
+            index *= sizeof(PlayerFrameOffset);
+            offset = (PlayerFrameOffset *)((u8 *)base + index);
+        }
         if (offset->frame < 2 && !(func_80022570() & 3)) {
             offset->frame = func_80022570() & 1;
         }
