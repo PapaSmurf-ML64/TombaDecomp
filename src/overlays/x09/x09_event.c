@@ -1211,11 +1211,182 @@ void func_8011D3A8(Obj *obj) {
     obj->unk8C = rotation;
 }
 
-/* NONMATCHING notes: Saving the X pointer before the rotation and reloading it after the X update leaves 4/364 words different in the reload and Y store order. */
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011D41C);
-
 s16 func_80120814(void *, s32, s32, s32);
 s16 func_80120904(void *, s32, s32, s32);
+
+/* Jump off the carrier and check for contact on the return arc. */
+void func_8011D41C(Obj *obj) {
+    Obj *other;
+    Fix32 *xp;
+    s16 x, y;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk8C = 0;
+        func_800EDEBC(obj, 9);
+        obj->unkB6 = 0;
+        *(s16 *)(D_8009B698 + 2) = 0;
+        obj->unkB2 = 0;
+        obj->unk30 = obj->unk40->h.i;
+        obj->unk34 = obj->y.h.i;
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(obj);
+        if (*(u16 *)obj->unk24 == 0x61) {
+            obj->unk7C = obj->unk2E & 1 ? -448 : 448;
+            obj->unk7E = -704;
+            obj->unk88 = 256;
+            obj->unk6 = 2;
+        } else {
+            Obj *carrier = D_8009E454;
+            obj->unk40->h.i = carrier->unk7C + obj->unk30;
+            obj->y.h.i = carrier->unk7E + (((s16 *)obj->unk24)[2] + obj->unk34);
+        }
+        break;
+    case 2:
+        if (obj->unk2E & 1) {
+            obj->unk88 += 16;
+            if (obj->unk88 > 368) {
+                obj->unk88 = 368;
+            }
+        } else {
+            obj->unk88 -= 16;
+            if (obj->unk88 < 176) {
+                obj->unk88 = 176;
+            }
+        }
+        obj->unk8C = *(u8 *)&obj->unk88;
+        obj->unk40->w += obj->unk7C * 256;
+        obj->y.w += obj->unk7E * 256;
+        obj->unk7E += 128;
+        if (obj->unk7E > 0) {
+            obj->unk7C = obj->unk2E & 1 ? -256 : 256;
+            obj->unk9C = 2;
+            obj->unk9E = 0;
+            obj->unk6 = 3;
+        }
+        break;
+    case 3:
+        if (obj->unk2E & 1) {
+            obj->unk88 += 32;
+            if (obj->unk88 <= 352) {
+                goto move;
+            }
+            goto turn;
+        } else {
+            obj->unk88 -= 32;
+            if (obj->unk88 < 160) {
+            turn:
+                obj->unk24 = D_80010DB0;
+                func_80022A24(obj, 3);
+                obj->unk88 = 256;
+                obj->unk20 = 12;
+                obj->unk6++;
+            }
+        }
+    move:
+        xp = obj->unk40;
+        obj->unk8C = *(u8 *)&obj->unk88;
+        xp->w += obj->unk7C * 256;
+        other = D_8009E454;
+        {
+            /* Keep the signed step in v0. Separate the loads so the X pointer
+             * reload precedes scaling and the speed is read again before storing Y. */
+            register s32 dy asm("v0");
+            s32 pos;
+            u16 speed;
+            do {
+                dy = obj->unk7E;
+            } while (0);
+            do {
+                pos = obj->y.w;
+                xp = *(Fix32 *volatile *)&obj->unk40;
+            } while (0);
+            dy *= 256;
+            pos += dy;
+            do {
+                speed = *(volatile u16 *)&obj->unk7E;
+            } while (0);
+            obj->y.w = pos;
+            obj->unk7E = speed + 128;
+        }
+        {
+            /* Keep the width in v1 while loading the carrier X coordinate. */
+            register u16 width asm("v1") = other->unk6C;
+            x = xp->h.i - (other->unk40->h.i - width);
+        }
+        y = obj->y.h.i - (other->y.h.i + (other->unk72 - other->unk70));
+        if ((u16)x < other->unk6E && (obj->unk69 || func_80120904(obj, x, y, other->unk3))) {
+            func_800ED8C0(obj);
+        }
+        break;
+    case 4:
+        if (obj->unk2E & 1) {
+            obj->unk88 += 16;
+            if (obj->unk88 > 304) {
+                obj->unk88 = 304;
+            }
+        } else {
+            obj->unk88 -= 16;
+            if (obj->unk88 < 208) {
+                obj->unk88 = 208;
+            }
+        }
+        obj->unk8C = *(u8 *)&obj->unk88;
+        obj->unk40->w += obj->unk7C * 256;
+        obj->y.w += obj->unk7E * 256;
+        obj->unk7E += 128;
+        if (obj->unk7E > 1664) {
+            obj->unk7E = 1664;
+        }
+        other = D_8009E454;
+        x = obj->unk40->h.i - (other->unk40->h.i - other->unk6C);
+        y = obj->y.h.i - (other->y.h.i + (other->unk72 - other->unk70));
+        if ((u16)x < other->unk6E) {
+            if (obj->unk69 || func_80120904(obj, x, y, other->unk3)) {
+                s32 index;
+                u8 state;
+                u8 rotation;
+
+                func_800200EC(0x1C, 0x7F);
+                obj->unk9C = 0;
+                obj->unk24 = D_80010DB0;
+                func_80022A24(obj, 4);
+                index = obj->unkB0;
+                state = obj->unk6;
+                obj->unkAA = 0;
+                obj->unk88 = 0;
+                rotation = D_80114638[index];
+                obj->unk6 = state + 1;
+                obj->unk8C = rotation;
+            } else if (--obj->unk20 <= 0) {
+                obj->unkAC = 1;
+                func_800ED788(obj);
+                obj->unk5 = 2;
+                obj->unk6 = 3;
+            }
+        }
+        break;
+    case 5:
+        obj->unk40->h.i += D_8009E454->unk7C;
+        obj->y.h.i += D_8009E454->unk7E;
+        if (func_80022A50(obj)) {
+            obj->unkF = -8;
+            *(s16 *)(D_8009B698 + 2) = 0;
+            obj->unk9E = 0;
+            obj->unk7C = 0;
+            obj->unk7E = 0;
+            obj->unkAA = 0;
+            obj->unk24 = D_800108A8;
+            func_800229FC(obj);
+            obj->unk8C = D_80114638[obj->unkB0];
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
 
 /* Move along the carrier, probing above, below and ahead for contact. */
 void func_8011D9CC(Obj *obj) {

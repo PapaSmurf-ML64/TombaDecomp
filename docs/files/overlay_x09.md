@@ -138,7 +138,7 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_80122734` | Jump backward, slide after landing and resume the selected action. | matched |
 | `func_8011AE5C` | Carry the player left on a bobbing platform and release them into a jump. | matched |
 | `func_80122B6C` | Set the player state after a short delay, then walk or fall according to contact. | matched |
-| `func_8011D41C` | Jump from the carrier and test for contact during the return arc. | 4/364 words differ in the X pointer reload and Y store |
+| `func_8011D41C` | Jump from the carrier and test for contact during the return arc. | matched |
 | `func_80121CF0` | Jump toward the target and choose a new action after landing. | matched |
 | `func_8011CB24` | Rotate around the carrier and handle input during and after the turn. | matched |
 | `func_8011D9CC` | Move along the carrier and check for contact above, below and ahead. | matched |
@@ -160,10 +160,10 @@ upper bound in v1 preserves the order of the clamp and index copy.
 - `func_8011AE5C` adds the sine sample to itself. With the sample bound to
   v0 and the displacement to a0, multiplication by two merges the registers.
 - `func_8011D41C` saves the X pointer before resetting rotation and reloads it
-  after the step 3 X update. Volatile Y and vertical speed updates leave
-  four differences in the X pointer reload and Y store. Separating the
-  vertical position and speed into local variables or changing the pointer
-  access to a scalar load still schedules the X reload too late.
+  after the step 3 X update. Separate single-pass blocks keep the signed
+  vertical speed load ahead of the Y and X pointer loads. Scaling the speed
+  in place in v0 and keeping the carrier width in v1 preserves the order
+  of the position update and contact check.
 
 - `func_80120278` uses the same full-width probe result binding as
   `func_8011FFAC`. Comparing the other object’s contact state with the saved
