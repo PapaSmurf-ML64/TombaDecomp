@@ -25,6 +25,12 @@ class ProgressTest(unittest.TestCase):
             table = regional_progress(root, 1)
             self.assertIn('1 / 1 | 0 | 24', table)
             self.assertEqual(table.count('0–1 / 1 | 0–1 | 225'), 2)
+            jp.write_text(header + 'test,8,exact_unique\n')
+            with self.assertRaisesRegex(ValueError, 'different set'):
+                regional_progress(root, 1)
+            jp.write_text(header + 'test,4,unknown\n')
+            with self.assertRaisesRegex(ValueError, 'unknown comparison'):
+                regional_progress(root, 1)
             for path in root.glob("*.csv"):
                 path.write_text("us_file,us_offset,status,method\ntest,4,exact_unique,relocations\n")
             self.assertIn("US linker relocations", regional_progress(root, 1))

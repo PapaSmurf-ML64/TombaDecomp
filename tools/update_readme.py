@@ -131,6 +131,9 @@ REGION_STOP = '<!-- REGIONS-END -->'
 def regional_progress(maps, count):
     """Require all 19 maps. An EU row gives the range across slots, never a sum."""
     methods = set()
+    reference = None
+    statuses = {'exact_unique', 'exact_ambiguous', 'candidate_unique',
+                'candidate_ambiguous', 'absent', 'unavailable'}
     releases = []
     for name, serial, overlays in (
         ('Japan', 'SLPS_011.44', 24),
@@ -142,8 +145,15 @@ def regional_progress(maps, count):
             path = maps / f'{serial}{suffix}.csv'
             with path.open(newline='') as file:
                 rows = list(csv.DictReader(file))
-            if len(rows) != count or len({(r['us_file'], r['us_offset']) for r in rows}) != count:
+            functions = {(r['us_file'], int(r['us_offset'])) for r in rows}
+            if len(rows) != count or len(functions) != count:
                 raise ValueError(f'{path} does not cover {count} distinct US functions')
+            if reference is None:
+                reference = functions
+            elif functions != reference:
+                raise ValueError(f'{path} covers a different set of US functions')
+            if any(r['status'] not in statuses for r in rows):
+                raise ValueError(f'{path} has an unknown comparison status')
             methods.update(r.get('method', 'default') for r in rows)
             totals.append(tuple(sum(r['status'] == status for r in rows)
                                 for status in ('exact_unique', 'candidate_unique')))
