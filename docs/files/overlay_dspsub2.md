@@ -190,6 +190,9 @@ to `s6` keeps the label loop offsets separate. Index each label coordinate
 with the byte offset `i << 2`. Write all eight digits from most significant
 to least with `*digit++`, including the last digit. Increment the column
 inside the X expression. This leaves 15 words different.
+Using literal intensities for both labels matches the first loop but
+changes the digit cursor and mask registers. Removing the number binding
+matches the units calculation but moves the input to a different register.
 
 In `func_800EB87C`, write the first four digits with `*digit++` and the
 last with `*digit`. This keeps the divisions in order. Binding the visible
