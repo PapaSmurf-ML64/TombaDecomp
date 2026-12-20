@@ -3,16 +3,52 @@
 #include "agentS_obj.h"
 #include "agentM4_list.h"
 #include "dspsub_ctx.h"
-#include "dspsub_settings.h"
 
 /* Apply the requested player preset. */
 void func_800E7B1C(void) {
-    apply_player_preset();
+    s32 padding[4]; /* Preserve the original stack frame. */
+
+    if (D_8009C36E == 1) {
+        D_8009C61B = D_8009C3F1[7];
+        if (!D_8009C26E) {
+            D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
+            /* A separate view of the second column keeps both lookup paths. */
+            D_800A545C = D_8007D5BE[D_8009C61B][0];
+            D_800A539B = 0;
+        } else if (D_8009BCF8 == 1 || D_8009BCF8 == 2 || D_8009BCF8 == 3) {
+            D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
+            D_800A545C = D_8007D5BC[D_8009C61B][1];
+            D_800A539B = 0;
+        } else {
+            D_800A5398.unk8 = D_8007D5BC[4][0];
+            D_800A545C = D_8007D5BC[4][1];
+            D_800A539B = 1;
+        }
+        D_8009C36E = 0;
+    }
 }
 
 /* Restore the saved counters and player settings. */
 void func_800E7C34(void) {
-    restore_menu_settings();
+    s32 padding[2]; /* Preserve the original stack frame. */
+
+    if (D_8009C363 == 1) {
+        D_8009C104[0] = D_8009C3F1[0];
+        D_8009C100[0] = D_8009C3F1[1];
+        D_8009C104[1] = D_8009C3F1[2];
+        D_8009C100[1] = D_8009C3F1[3];
+        D_8009C104[2] = D_8009C3F1[4];
+        D_8009C100[2] = D_8009C3F1[5];
+        D_8009BCEC = D_8009C3F1[6];
+        D_8009C61B = D_8009C3F1[7];
+        if (D_8009C3FE || D_8009C1B2 == 255) {
+            D_8009BCEC |= 0x40;
+        }
+        D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
+        D_800A545C = D_8007D5BC[D_8009C61B][1];
+        D_800A539B = 0;
+        D_8009C363 = 0;
+    }
 }
 
 extern u8 D_800FED10[], D_800FED11[], D_80109298[];
@@ -25,17 +61,12 @@ extern u8 D_800FEE30[][5];
 #define MENU_LIST D_80109298
 #define MENU_APPLY_PRESET func_800E7B1C
 #define MENU_RESTORE_SETTINGS func_800E7C34
-#include "agentM2_dspsub_menu.h"
 
 /* Apply the selected item's effect and return the menu transition. */
 s32 func_800E7D58(s32 item) {
 #include "agentM2_dspsub_items.h"
 }
 
-#undef MENU_SORT_ORDER
-#undef MENU_CATEGORIES
-#undef MENU_ITEM_IDS
-#undef MENU_LIST
 #undef MENU_APPLY_PRESET
 #undef MENU_RESTORE_SETTINGS
 
@@ -315,32 +346,9 @@ void func_800E96A8(D3Ctx *ctx) {
 
 /* Use the individual draw fields to keep the stores in the original order. */
 
-static inline void drawTotal(D3Ctx *ctx, s32 count, s32 x) {
-    s32 i;
-    s16 y = 200;
-    struct { s16 y, page, clut; } *row;
-    u8 digits[3], *d;
-    /* Keep the tens digit live until after storing the units. */
-    s16 tens;
-    digits[0] = count / 100 % 10;
-    tens = count / 10 % 10;
-    digits[2] = count % 10;
-    digits[1] = tens;
-    d = digits;
-    i = 0;
-    row = (void *)&D_8011030C.y;
-    for (; i < 3; i++) {
-        D_8011030C.x = x + i * 10;
-        row->y = y;
-        D_80110310 = ctx->unk10;
-        row->clut = 0x7C15;
-        D_80110314 = ((void **)ctx->unk48[5])[*d++];
-        func_800EA5F4(1);
-    }
-}
-
 /* Count full and nonempty entries, excluding index 18. */
 void func_800E9900(D3Ctx *ctx) {
+    u8 digits[3];
     s32 i, count;
 
     count = 0;
@@ -349,7 +357,29 @@ void func_800E9900(D3Ctx *ctx) {
             count++;
         }
     }
-    drawTotal(ctx, count, 8);
+    {
+        s32 i;
+        s16 y = 200;
+        struct { s16 y, page, clut; } *row;
+        u8 *d;
+        /* Keep the tens digit live until after storing the units. */
+        s16 tens;
+        digits[0] = count / 100 % 10;
+        tens = count / 10 % 10;
+        digits[2] = count % 10;
+        digits[1] = tens;
+        d = digits;
+        i = 0;
+        row = (void *)&D_8011030C.y;
+        for (; i < 3; i++) {
+            D_8011030C.x = 8 + i * 10;
+            row->y = y;
+            D_80110310 = ctx->unk10;
+            row->clut = 0x7C15;
+            D_80110314 = ((void **)ctx->unk48[5])[*d++];
+            func_800EA5F4(1);
+        }
+    }
     D_8011030C.x = 32;
     D_8011030E = 200;
     /* Read the raw halfword after writing the separator position. */
@@ -364,7 +394,29 @@ void func_800E9900(D3Ctx *ctx) {
             count++;
         }
     }
-    drawTotal(ctx, count, 40);
+    {
+        s32 i;
+        s16 y = 200;
+        struct { s16 y, page, clut; } *row;
+        u8 *d;
+        /* Keep the tens digit live until after storing the units. */
+        s16 tens;
+        digits[0] = count / 100 % 10;
+        tens = count / 10 % 10;
+        digits[2] = count % 10;
+        digits[1] = tens;
+        d = digits;
+        i = 0;
+        row = (void *)&D_8011030C.y;
+        for (; i < 3; i++) {
+            D_8011030C.x = 40 + i * 10;
+            row->y = y;
+            D_80110310 = ctx->unk10;
+            row->clut = 0x7C15;
+            D_80110314 = ((void **)ctx->unk48[5])[*d++];
+            func_800EA5F4(1);
+        }
+    }
 }
 
 extern DPosition D_801075F0[];
@@ -1014,36 +1066,34 @@ extern u8 D_800FDD20[];
 extern u8 D_800FDA20[];
 extern void *D_1F8003A4;
 
-/* Load the menu image, install the data tables and reset the cursor context. */
-static inline void initMenu(D3Ctx *ctx) {
-    DRect r;
-
-    r.x = 0x120;
-    r.y = 0x1E0;
-    r.w = 48;
-    r.h = 31;
-    LoadImage(&r, D_800F09B4);
-    D_1F8003A0 = D_800F15B4;
-    D_1F8003A4 = D_800F6C48;
-    ctx->unk48[0] = D_800FD950;
-    ctx->unk48[1] = D_800FD990;
-    ctx->unk48[2] = D_800FD984;
-    /* These views of the contiguous pointer tables repeat D_800FD984 and
-       D_800FD990 without GCC reusing their earlier address loads. */
-    ctx->unk48[3] = &D_800FD97C[2];
-    ctx->unk48[4] = &D_800FD948[18];
-    ctx->unk48[5] = D_800FD9F4;
-    ctx->unk48[6] = D_800FDD20;
-    ctx->unk48[7] = D_800FDA20;
-    ctx->unk10 = 1;
-    ctx->unk1E = -1;
-}
-
 void func_800EB648(D3Ctx *ctx) {
-    initMenu(ctx);
+    {
+        DRect r;
+
+        r.x = 0x120;
+        r.y = 0x1E0;
+        r.w = 48;
+        r.h = 31;
+        LoadImage(&r, D_800F09B4);
+        D_1F8003A0 = D_800F15B4;
+        D_1F8003A4 = D_800F6C48;
+        ctx->unk48[0] = D_800FD950;
+        ctx->unk48[1] = D_800FD990;
+        ctx->unk48[2] = D_800FD984;
+        /* These views of the contiguous pointer tables repeat D_800FD984 and
+           D_800FD990 without GCC reusing their earlier address loads. */
+        ctx->unk48[3] = &D_800FD97C[2];
+        ctx->unk48[4] = &D_800FD948[18];
+        ctx->unk48[5] = D_800FD9F4;
+        ctx->unk48[6] = D_800FDD20;
+        ctx->unk48[7] = D_800FDA20;
+        ctx->unk10 = 1;
+        ctx->unk1E = -1;
+    }
 }
 
-static inline s32 adjustMenuRow(D3Ctx *ctx) {
+/* Move the cursor to the opposite row for the current column. */
+s32 func_800EB72C(D3Ctx *ctx) {
     if (ctx->unk16 < 4) {
         switch ((s32)ctx->unk12) {
         case 0:
@@ -1073,11 +1123,6 @@ static inline s32 adjustMenuRow(D3Ctx *ctx) {
     return 0;
 }
 
-/* Move the cursor to the opposite row for the current column. */
-s32 func_800EB72C(D3Ctx *ctx) {
-    return adjustMenuRow(ctx);
-}
-
 /* Move between the menu rows and columns, optionally sounding a cursor tone. */
 s32 func_800EB7BC(D3Ctx *ctx, s32 mode) {
     if (ctx->unk16 < 4) {
@@ -1094,14 +1139,69 @@ s32 func_800EB7BC(D3Ctx *ctx, s32 mode) {
                 case 3: ctx->unk16 = 7; break;
                 }
             } else {
-                adjustMenuRow(ctx);
+                if (ctx->unk16 < 4) {
+                    switch ((s32)ctx->unk12) {
+                    case 0:
+                        ctx->unk16 += 4;
+                        break;
+                    case 1:
+                        if (ctx->unk16 >= 3) {
+                            ctx->unk16 = 2;
+                        }
+                        break;
+                    /* Keep these cases separate so GCC emits the same switch in each caller. */
+                    case 2:
+                        if (ctx->unk16 > 0) {
+                            ctx->unk16 = 0;
+                        }
+                        break;
+                    case 3:
+                        if (ctx->unk16 > 0) {
+                            ctx->unk16 = 0;
+                        }
+                        break;
+                    }
+                }
             }
             return 1;
         }
         if (D_1F8001FC & 0x40) {
             if ((u32)ctx->unk16 < 3 || (u16)(ctx->unk16 - 4) < 3) {
+                s32 changed;
                 ctx->unk16++;
-                if (!adjustMenuRow(ctx) && mode) {
+                if (ctx->unk16 < 4) {
+                    switch ((s32)ctx->unk12) {
+                    case 0:
+                        ctx->unk16 += 4;
+                        changed = 1;
+                        goto rowAdjusted;
+                    case 1:
+                        if (ctx->unk16 >= 3) {
+                            ctx->unk16 = 2;
+                            changed = 1;
+                            goto rowAdjusted;
+                        }
+                        break;
+                    /* Keep these cases separate so GCC emits the same switch in each caller. */
+                    case 2:
+                        if (ctx->unk16 > 0) {
+                            ctx->unk16 = 0;
+                            changed = 1;
+                            goto rowAdjusted;
+                        }
+                        break;
+                    case 3:
+                        if (ctx->unk16 > 0) {
+                            ctx->unk16 = 0;
+                            changed = 1;
+                            goto rowAdjusted;
+                        }
+                        break;
+                    }
+                }
+                changed = 0;
+            rowAdjusted:
+                if (!changed && mode) {
                     func_8001FFE8(8);
                 }
             }
@@ -1114,7 +1214,29 @@ s32 func_800EB7BC(D3Ctx *ctx, s32 mode) {
             case 2: ctx->unk16 = 4; break;
             case 3: ctx->unk16 = 6; break;
             }
-            adjustMenuRow(ctx);
+            if (ctx->unk16 < 4) {
+                switch ((s32)ctx->unk12) {
+                case 0:
+                    ctx->unk16 += 4;
+                    break;
+                case 1:
+                    if (ctx->unk16 >= 3) {
+                        ctx->unk16 = 2;
+                    }
+                    break;
+                /* Keep these cases separate so GCC emits the same switch in each caller. */
+                case 2:
+                    if (ctx->unk16 > 0) {
+                        ctx->unk16 = 0;
+                    }
+                    break;
+                case 3:
+                    if (ctx->unk16 > 0) {
+                        ctx->unk16 = 0;
+                    }
+                    break;
+                }
+            }
             if (ctx->unk12 == 1) {
                 return 0;
             }
@@ -1127,7 +1249,29 @@ s32 func_800EB7BC(D3Ctx *ctx, s32 mode) {
             case 1: ctx->unk16 = 5; break;
             case 2: ctx->unk16 = 6; break;
             }
-            adjustMenuRow(ctx);
+            if (ctx->unk16 < 4) {
+                switch ((s32)ctx->unk12) {
+                case 0:
+                    ctx->unk16 += 4;
+                    break;
+                case 1:
+                    if (ctx->unk16 >= 3) {
+                        ctx->unk16 = 2;
+                    }
+                    break;
+                /* Keep these cases separate so GCC emits the same switch in each caller. */
+                case 2:
+                    if (ctx->unk16 > 0) {
+                        ctx->unk16 = 0;
+                    }
+                    break;
+                case 3:
+                    if (ctx->unk16 > 0) {
+                        ctx->unk16 = 0;
+                    }
+                    break;
+                }
+            }
             if (ctx->unk12 == 3) {
                 return 0;
             }
@@ -1182,8 +1326,8 @@ s32 func_800EB7BC(D3Ctx *ctx, s32 mode) {
     return 0;
 }
 
-/* Handle directional input within a list of eight-entry pages. */
-static inline s32 moveCursor(D3Ctx *c, s32 count, s32 useGlobal) {
+/* Navigate the list whose length is stored in D_8009C60C. */
+s32 func_800EBCE0(D3Ctx *c) {
     /* Keep the signed index and the rounded quotient in separate registers. */
     register s32 index __asm__("$3");
     u16 buttons = D_1F8001FC;
@@ -1195,25 +1339,20 @@ static inline s32 moveCursor(D3Ctx *c, s32 count, s32 useGlobal) {
             func_8001FFE8(8);
         }
     } else if (buttons & 0x40) {
-        if ((s16)(c->unk1E % 8) < 7 && c->unk1E < (useGlobal ? D_8009C60C : count) - 1) {
+        if ((s16)(c->unk1E % 8) < 7 && c->unk1E < D_8009C60C - 1) {
             c->unk1E++;
             func_8001FFE8(8);
         }
     } else {
         if (buttons & 0x80) {
             if (c->unk1E >= 8) {
-                if (useGlobal) {
-                    func_8001FFE8(8);
-                    c->unk1E -= 8;
-                } else {
-                    c->unk1E -= 8;
-                    func_8001FFE8(8);
-                }
+                func_8001FFE8(8);
+                c->unk1E -= 8;
             }
         } else if (buttons & 0x20) {
             /* The scalar store keeps the global count load after the update. */
             *(s16 *)((u8 *)c + 0x1E) += 8;
-            if (c->unk1E >= (useGlobal ? D_8009C60C : count)) {
+            if (c->unk1E >= D_8009C60C) {
                 c->unk1E -= 8;
             } else {
                 func_8001FFE8(8);
@@ -1234,14 +1373,51 @@ static inline s32 moveCursor(D3Ctx *c, s32 count, s32 useGlobal) {
     return 1;
 }
 
-/* Navigate the list whose length is stored in D_8009C60C. */
-s32 func_800EBCE0(D3Ctx *c) {
-    return moveCursor(c, 0, 1);
-}
-
 /* Navigate a list of the supplied length. */
 s32 func_800EBE68(D3Ctx *c, s32 count) {
-    return moveCursor(c, count, 0);
+    /* Keep the signed index and the rounded quotient in separate registers. */
+    register s32 index __asm__("$3");
+    u16 buttons = D_1F8001FC;
+    register s32 page __asm__("$4");
+
+    if (buttons & 0x10) {
+        if ((s16)(c->unk1E % 8) > 0) {
+            c->unk1E--;
+            func_8001FFE8(8);
+        }
+    } else if (buttons & 0x40) {
+        if ((s16)(c->unk1E % 8) < 7 && c->unk1E < count - 1) {
+            c->unk1E++;
+            func_8001FFE8(8);
+        }
+    } else {
+        if (buttons & 0x80) {
+            if (c->unk1E >= 8) {
+                c->unk1E -= 8;
+                func_8001FFE8(8);
+            }
+        } else if (buttons & 0x20) {
+            /* The scalar store keeps the global count load after the update. */
+            *(s16 *)((u8 *)c + 0x1E) += 8;
+            if (c->unk1E >= count) {
+                c->unk1E -= 8;
+            } else {
+                func_8001FFE8(8);
+            }
+        } else {
+            return 0;
+        }
+        index = c->unk1E;
+        page = index;
+        if (index < 0) {
+            page = index + 7;
+        }
+        page >>= 3;
+        if (page != c->pad14) {
+            c->pad14 = page;
+        }
+    }
+    return 1;
 }
 
 s32 func_800EEE28(void);
@@ -1249,7 +1425,49 @@ s32 func_800EEE28(void);
 /* Navigate the progress list, including unused slots on the last page. */
 s32 func_800EBFC8(D3Ctx *c) {
     s32 count = (func_800EEE28() + 7) / 8 * 8;
-    return moveCursor(c, count, 0);
+    /* Keep the signed index and the rounded quotient in separate registers. */
+    register s32 index __asm__("$3");
+    u16 buttons = D_1F8001FC;
+    register s32 page __asm__("$4");
+
+    if (buttons & 0x10) {
+        if ((s16)(c->unk1E % 8) > 0) {
+            c->unk1E--;
+            func_8001FFE8(8);
+        }
+    } else if (buttons & 0x40) {
+        if ((s16)(c->unk1E % 8) < 7 && c->unk1E < count - 1) {
+            c->unk1E++;
+            func_8001FFE8(8);
+        }
+    } else {
+        if (buttons & 0x80) {
+            if (c->unk1E >= 8) {
+                c->unk1E -= 8;
+                func_8001FFE8(8);
+            }
+        } else if (buttons & 0x20) {
+            /* The scalar store keeps the global count load after the update. */
+            *(s16 *)((u8 *)c + 0x1E) += 8;
+            if (c->unk1E >= count) {
+                c->unk1E -= 8;
+            } else {
+                func_8001FFE8(8);
+            }
+        } else {
+            return 0;
+        }
+        index = c->unk1E;
+        page = index;
+        if (index < 0) {
+            page = index + 7;
+        }
+        page >>= 3;
+        if (page != c->pad14) {
+            c->pad14 = page;
+        }
+    }
+    return 1;
 }
 
 /* Navigate from row six and dispatch the selected submenu or exit. */
@@ -1348,7 +1566,13 @@ s32 func_800EC284(D3Ctx *ctx) {
     case 0:
         ctx->unk16 = 0;
         ctx->pad14 = 0;
-        copyMenuItems();
+        {
+            s32 i;
+            u16 *count = &D_8009C60C;
+            for (i = 0; i < *count; i++) {
+                D_80109298[i] = D_8009C50C[i];
+            }
+        }
         ctx->pad0[1]++;
         /* fall through */
     case 1:
@@ -1384,7 +1608,11 @@ s32 func_800EC284(D3Ctx *ctx) {
                 }
                 break;
             case 2:
-                cycleItemOrder();
+#include "agentM2_dspsub_menu.h"
+#undef MENU_SORT_ORDER
+#undef MENU_CATEGORIES
+#undef MENU_ITEM_IDS
+#undef MENU_LIST
                 break;
             case 3:
                 break;
@@ -1584,7 +1812,14 @@ showMessage:
                 destination = D_800FECE8[column][row];
                 D_80110304 = destination[0];
                 D_80110308 = destination[1];
-                setDestination(D_80110304, D_80110308);
+                D_8009C0FC = D_80110304;
+                D_8009C0FE = D_80110308;
+                D_8009C108 = 0;
+                D_8009C618 = 3;
+                D_800A539C = 1;
+                D_800A539D = 48;
+                D_800A539E = 0;
+                D_800A5398.unk0 = 3;
                 D_8009BCA8 = 1;
                 D_8009BCA9 = D_801102F8;
                 if (D_801102F8 == 14) {
@@ -1741,25 +1976,6 @@ void *func_800ECF9C(s32 group, s32 message, s32 bank) {
     return NULL;
 }
 
-static inline void previousProgressPage(D3Ctx *ctx) {
-    if (ctx->pad14 > 0) {
-        func_8001FFE8(8);
-        ctx->pad14--;
-        ctx->unk1E -= 8;
-    }
-}
-
-static inline void nextProgressPage(D3Ctx *ctx, s32 pages) {
-    if (ctx->pad14 < pages - 1) {
-        func_8001FFE8(8);
-        ctx->pad14++;
-        ctx->unk1E += 8;
-        if (ctx->unk1E >= pages * 8) {
-            ctx->unk1E = pages * 8;
-        }
-    }
-}
-
 /* Navigate progress pages and open the selected entry's text. */
 s32 func_800ED160(D3Ctx *ctx) {
     s32 pages;
@@ -1777,9 +1993,20 @@ s32 func_800ED160(D3Ctx *ctx) {
         }
         pages = (func_800EEE28() + 7) / 8;
         if (D_1F8001FC & 0x400) {
-            previousProgressPage(ctx);
+            if (ctx->pad14 > 0) {
+                func_8001FFE8(8);
+                ctx->pad14--;
+                ctx->unk1E -= 8;
+            }
         } else if (D_1F8001FC & 0x800) {
-            nextProgressPage(ctx, pages);
+            if (ctx->pad14 < pages - 1) {
+                func_8001FFE8(8);
+                ctx->pad14++;
+                ctx->unk1E += 8;
+                if (ctx->unk1E >= pages * 8) {
+                    ctx->unk1E = pages * 8;
+                }
+            }
         } else if (D_1F8001FC & 0x2000) {
             func_80020058(27, 28);
             return 1;
@@ -1830,9 +2057,20 @@ s32 func_800ED160(D3Ctx *ctx) {
         }
         pages = (func_800EEE28() + 7) / 8;
         if (D_1F8001FC & 0x400) {
-            previousProgressPage(ctx);
+            if (ctx->pad14 > 0) {
+                func_8001FFE8(8);
+                ctx->pad14--;
+                ctx->unk1E -= 8;
+            }
         } else if (D_1F8001FC & 0x800) {
-            nextProgressPage(ctx, pages);
+            if (ctx->pad14 < pages - 1) {
+                func_8001FFE8(8);
+                ctx->pad14++;
+                ctx->unk1E += 8;
+                if (ctx->unk1E >= pages * 8) {
+                    ctx->unk1E = pages * 8;
+                }
+            }
         } else if (D_1F8001FC & 0x2000) {
             ctx->unk1E = -1;
             func_80020058(27, 28);
@@ -2414,7 +2652,29 @@ s32 func_800EEBBC(void) {
 
     switch (*state) {
     case 0:
-        initMenu(ctx);
+        {
+            DRect r;
+
+            r.x = 0x120;
+            r.y = 0x1E0;
+            r.w = 48;
+            r.h = 31;
+            LoadImage(&r, D_800F09B4);
+            D_1F8003A0 = D_800F15B4;
+            D_1F8003A4 = D_800F6C48;
+            ctx->unk48[0] = D_800FD950;
+            ctx->unk48[1] = D_800FD990;
+            ctx->unk48[2] = D_800FD984;
+            /* These views of the contiguous pointer tables repeat D_800FD984 and
+               D_800FD990 without GCC reusing their earlier address loads. */
+            ctx->unk48[3] = &D_800FD97C[2];
+            ctx->unk48[4] = &D_800FD948[18];
+            ctx->unk48[5] = D_800FD9F4;
+            ctx->unk48[6] = D_800FDD20;
+            ctx->unk48[7] = D_800FDA20;
+            ctx->unk10 = 1;
+            ctx->unk1E = -1;
+        }
         D_80109228 = -1;
         D_801102FC = 0;
         D_80110300 = 0;
@@ -2478,41 +2738,6 @@ extern u8 D_801083F8[];
 void func_800EFB3C(void);
 void func_800EFEEC(D3Ctx *ctx, s32 index, s32 unused);
 void func_800EFFF8(D3Ctx *ctx, s32 category, s32 index);
-
-/* Draw the page numbers and only arrows leading to another page. */
-static inline void drawPageArrows(D3Ctx *ctx, s32 pages) {
-    DPosition *p;
-    if (pages >= 2) {
-        func_800EA228(ctx, pages);
-        p = D_80108DC8;
-        while (p->x != -1) {
-            if ((p->index == 22 && ctx->pad14 == 0) ||
-                (p->index == 23 && ctx->pad14 >= pages - 1)) {
-                p++;
-                continue;
-            }
-            D_8011030C.x = p->x;
-            D_8011030E = *(u16 *)&p->y;
-            D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
-            D_80110312 = 0x7C15;
-            D_80110314 = ((void **)ctx->unk48[4])[(s16)*(u16 *)&p->index];
-            func_800EA5F4(1);
-            p++;
-        }
-    }
-}
-
-/* Draw the fixed background icons. */
-static inline void drawMenuBackground(D3Ctx *ctx, DPosition *p) {
-    D_80110312 = 0x7812;
-    for (; p->x != -1; p++) {
-        D_8011030C.x = p->x;
-        D_8011030E = *(u16 *)&p->y;
-        D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
-        D_80110314 = D_800FD948[(s16)*(u16 *)&p->index];
-        func_800EA5F4(3);
-    }
-}
 
 /* Draw the selected menu mode, including the map objects when active. */
 void func_800EEE84(void) {
@@ -2593,7 +2818,17 @@ void func_800EEE84(void) {
             D_80110314 = ((void **)ctx->unk48[0])[(s16)*(u16 *)&p->index];
             func_800EA5F4(1);
         }
-        drawMenuBackground(ctx, D_80108E40);
+        {
+            DPosition *p = D_80108E40;
+            D_80110312 = 0x7812;
+            for (; p->x != -1; p++) {
+                D_8011030C.x = p->x;
+                D_8011030E = *(u16 *)&p->y;
+                D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
+                D_80110314 = D_800FD948[(s16)*(u16 *)&p->index];
+                func_800EA5F4(3);
+            }
+        }
         break;
     case 1:
         func_800E91F0(ctx);
@@ -2603,8 +2838,38 @@ void func_800EEE84(void) {
         pages = (D_8009C60C + 7) / 8;
         func_800E9C0C(ctx);
         func_800E9FA8(ctx);
-        drawPageArrows(ctx, pages);
-        drawMenuBackground(ctx, D_80108E28);
+        {
+            DPosition *p;
+            if (pages >= 2) {
+                func_800EA228(ctx, pages);
+                p = D_80108DC8;
+                while (p->x != -1) {
+                    if ((p->index == 22 && ctx->pad14 == 0) ||
+                        (p->index == 23 && ctx->pad14 >= pages - 1)) {
+                        p++;
+                        continue;
+                    }
+                    D_8011030C.x = p->x;
+                    D_8011030E = *(u16 *)&p->y;
+                    D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
+                    D_80110312 = 0x7C15;
+                    D_80110314 = ((void **)ctx->unk48[4])[(s16)*(u16 *)&p->index];
+                    func_800EA5F4(1);
+                    p++;
+                }
+            }
+        }
+        {
+            DPosition *p = D_80108E28;
+            D_80110312 = 0x7812;
+            for (; p->x != -1; p++) {
+                D_8011030C.x = p->x;
+                D_8011030E = *(u16 *)&p->y;
+                D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
+                D_80110314 = D_800FD948[(s16)*(u16 *)&p->index];
+                func_800EA5F4(3);
+            }
+        }
         break;
     case 2:
         func_800E91F0(ctx);
@@ -2619,12 +2884,52 @@ void func_800EEE84(void) {
         func_800E94B8(ctx);
         func_800E96A8(ctx);
         func_800E9900(ctx);
-        drawPageArrows(ctx, pages);
-        drawMenuBackground(ctx, D_80108E28);
+        {
+            DPosition *p;
+            if (pages >= 2) {
+                func_800EA228(ctx, pages);
+                p = D_80108DC8;
+                while (p->x != -1) {
+                    if ((p->index == 22 && ctx->pad14 == 0) ||
+                        (p->index == 23 && ctx->pad14 >= pages - 1)) {
+                        p++;
+                        continue;
+                    }
+                    D_8011030C.x = p->x;
+                    D_8011030E = *(u16 *)&p->y;
+                    D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
+                    D_80110312 = 0x7C15;
+                    D_80110314 = ((void **)ctx->unk48[4])[(s16)*(u16 *)&p->index];
+                    func_800EA5F4(1);
+                    p++;
+                }
+            }
+        }
+        {
+            DPosition *p = D_80108E28;
+            D_80110312 = 0x7812;
+            for (; p->x != -1; p++) {
+                D_8011030C.x = p->x;
+                D_8011030E = *(u16 *)&p->y;
+                D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
+                D_80110314 = D_800FD948[(s16)*(u16 *)&p->index];
+                func_800EA5F4(3);
+            }
+        }
         break;
     case 3:
         func_800E91F0(ctx);
-        drawMenuBackground(ctx, D_80108E40);
+        {
+            DPosition *p = D_80108E40;
+            D_80110312 = 0x7812;
+            for (; p->x != -1; p++) {
+                D_8011030C.x = p->x;
+                D_8011030E = *(u16 *)&p->y;
+                D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
+                D_80110314 = D_800FD948[(s16)*(u16 *)&p->index];
+                func_800EA5F4(3);
+            }
+        }
         if (D_8010955E) {
             func_800EFEEC(ctx, D_8010955A, D_8010955C);
             func_800EFFF8(ctx, D_8010955A, D_8010955C);

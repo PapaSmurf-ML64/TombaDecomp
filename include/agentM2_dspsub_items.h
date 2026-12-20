@@ -1,5 +1,4 @@
-/* Shared body of func_800E7D58 and func_800E7CB0. An inline wrapper
- * changes the branches on the early returns under GCC 2.7.2. */
+/* Shared item switch for func_800E7D58 and func_800E7CB0. */
     Obj *obj;
     u8 *model;
     s32 offset;
@@ -21,7 +20,9 @@
         }
         func_8001FFE8(25);
         if (item != 148) {
-            startItemUse();
+            D_800A539C = 1;
+            D_800A539D = 48;
+            D_800A539E = 0;
         }
         D_8009BCA8 = 1;
         D_8009BCA9 = item;
@@ -36,7 +37,9 @@
         }
         func_8001FFE8(25);
         if (item != 148) {
-            startItemUse();
+            D_800A539C = 1;
+            D_800A539D = 48;
+            D_800A539E = 0;
         }
         D_8009BCA8 = 1;
         D_8009BCA9 = item;
@@ -46,7 +49,9 @@
         u8 *flag;
         func_8001FFE8(25);
         if (item != 148) {
-            startItemUse();
+            D_800A539C = 1;
+            D_800A539D = 48;
+            D_800A539E = 0;
         }
         flag = &D_8009C260;
         D_8009BCA8 = 1;
@@ -93,12 +98,36 @@
         return 1;
     }
     case 24: {
-        choosePreset(2);
+        MENU_APPLY_PRESET();
+        MENU_RESTORE_SETTINGS();
+        D_8009C3F1[7] = 255;
+        D_8009C61B = 2;
+        if (D_8009C26E) {
+            D_800A5398.unk8 = D_8007D5BC[4][0];
+            D_800A545C = D_8007D5BC[4][1];
+            D_800A539B = 1;
+        } else {
+            D_800A545C = D_8007D5BE[2][0];
+            D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
+            D_800A5398.unk3 = 0;
+        }
         func_8001FFE8(25);
         return 1;
     }
     case 28: {
-        choosePreset(3);
+        MENU_APPLY_PRESET();
+        MENU_RESTORE_SETTINGS();
+        D_8009C3F1[7] = 255;
+        D_8009C61B = 3;
+        if (D_8009C26E) {
+            D_800A5398.unk8 = D_8007D5BC[4][0];
+            D_800A545C = D_8007D5BC[4][1];
+            D_800A539B = 1;
+        } else {
+            D_800A545C = D_8007D5BE[3][0];
+            D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
+            D_800A5398.unk3 = 0;
+        }
         func_8001FFE8(25);
         return 1;
     }
@@ -127,7 +156,19 @@
         return 1;
     }
     case 32: {
-        choosePreset(0);
+        MENU_APPLY_PRESET();
+        MENU_RESTORE_SETTINGS();
+        D_8009C3F1[7] = 255;
+        D_8009C61B = 0;
+        if (D_8009C26E) {
+            D_800A5398.unk8 = D_8007D5BC[4][0];
+            D_800A545C = D_8007D5BC[4][1];
+            D_800A539B = 1;
+        } else {
+            D_800A545C = D_8007D5BE[0][0];
+            D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
+            D_800A5398.unk3 = 0;
+        }
         func_8001FFE8(25);
         return 1;
     }
@@ -205,13 +246,30 @@
         u8 *active = &D_8009BCF8;
         if (*active == 1) {
             *active = 0;
-            setItemPreset(0);
+            if (D_8009C26E || D_8009C36E) {
+                D_800A5398.unk8 = D_8007D5BC[4][0];
+                D_800A545C = D_8007D5BC[4][1];
+            } else {
+                /* Keep the base in v1 and the first value in a0. Indexing from
+                 * column two keeps the base first in the address addition. */
+                register u16 (*table)[2] __asm__("$3") = D_8007D5BC;
+                register u16 value __asm__("$4") = table[0][0];
+                u16 *col = (u16 *)table + 1;
+                D_800A5398.unk8 = value;
+                D_800A545C = col[D_8009C61B * 2];
+            }
             D_800A5464 = 0;
             D_800B07CC[0] = 0;
             return 2;
         }
         *active = 1;
-        setItemPreset(1);
+        if (D_8009C26E || D_8009C36E) {
+            D_800A5398.unk8 = D_8007D5BC[4][0];
+            D_800A545C = D_8007D5BC[4][1];
+        } else {
+            D_800A5398.unk8 = D_8007D5BC[1][0];
+            D_800A545C = D_8007D5BE[D_8009C61B][0];
+        }
         D_8009C104[3] = 60;
         D_800B07D0[0] = 6;
         {
@@ -221,7 +279,9 @@
         D_800B07CC[0] = 0;
         D_800B07CC[1] = 0;
         D_800B07CC[2] = 0;
-        startItemUse();
+        D_800A539C = 1;
+        D_800A539D = 48;
+        D_800A539E = 0;
         D_800A546B = item;
         func_8001FFE8(25);
         return 1;
@@ -233,13 +293,30 @@
         u8 *active = &D_8009BCF8;
         if (*active == 2) {
             *active = 0;
-            setItemPreset(0);
+            if (D_8009C26E || D_8009C36E) {
+                D_800A5398.unk8 = D_8007D5BC[4][0];
+                D_800A545C = D_8007D5BC[4][1];
+            } else {
+                /* Keep the base in v1 and the first value in a0. Indexing from
+                 * column two keeps the base first in the address addition. */
+                register u16 (*table)[2] __asm__("$3") = D_8007D5BC;
+                register u16 value __asm__("$4") = table[0][0];
+                u16 *col = (u16 *)table + 1;
+                D_800A5398.unk8 = value;
+                D_800A545C = col[D_8009C61B * 2];
+            }
             D_800A5464 = 0;
             D_800B07CC[2] = 0;
             return 2;
         }
         *active = 2;
-        setItemPreset(2);
+        if (D_8009C26E || D_8009C36E) {
+            D_800A5398.unk8 = D_8007D5BC[4][0];
+            D_800A545C = D_8007D5BC[4][1];
+        } else {
+            D_800A5398.unk8 = D_8007D5BC[2][0];
+            D_800A545C = D_8007D5BE[D_8009C61B][0];
+        }
         duration = 60;
         enabled = 1;
         D_8009C104[3] = duration;
@@ -262,13 +339,30 @@
         u8 *active = &D_8009BCF8;
         if (*active == 3) {
             *active = 0;
-            setItemPreset(0);
+            if (D_8009C26E || D_8009C36E) {
+                D_800A5398.unk8 = D_8007D5BC[4][0];
+                D_800A545C = D_8007D5BC[4][1];
+            } else {
+                /* Keep the base in v1 and the first value in a0. Indexing from
+                 * column two keeps the base first in the address addition. */
+                register u16 (*table)[2] __asm__("$3") = D_8007D5BC;
+                register u16 value __asm__("$4") = table[0][0];
+                u16 *col = (u16 *)table + 1;
+                D_800A5398.unk8 = value;
+                D_800A545C = col[D_8009C61B * 2];
+            }
             D_800A5464 = 0;
             D_800B07CC[1] = 0;
             return 2;
         }
         *active = 3;
-        setItemPreset(3);
+        if (D_8009C26E || D_8009C36E) {
+            D_800A5398.unk8 = D_8007D5BC[4][0];
+            D_800A545C = D_8007D5BC[4][1];
+        } else {
+            D_800A5398.unk8 = D_8007D5BC[3][0];
+            D_800A545C = D_8007D5BE[D_8009C61B][0];
+        }
         duration = 60;
         enabled = 1;
         D_8009C104[3] = duration;
@@ -287,62 +381,102 @@
     case 27: {
         D_8009C61A = 0;
         func_8003B26C(0);
-        startItemUse();
+        D_800A539C = 1;
+        D_800A539D = 48;
+        D_800A539E = 0;
         func_8001FFE8(25);
         return 1;
     }
     case 33: {
         D_8009C61A = 8;
         func_8003B26C(1);
-        startItemUse();
+        D_800A539C = 1;
+        D_800A539D = 48;
+        D_800A539E = 0;
         func_8001FFE8(25);
         return 1;
     }
     case 34: {
         D_8009C61A = 9;
         func_8003B26C(2);
-        startItemUse();
+        D_800A539C = 1;
+        D_800A539D = 48;
+        D_800A539E = 0;
         func_8001FFE8(25);
         return 1;
     }
     case 21: {
         D_8009C61A = 5;
-        startItemUse();
+        D_800A539C = 1;
+        D_800A539D = 48;
+        D_800A539E = 0;
         func_8001FFE8(25);
         return 1;
     }
     case 22: {
         D_8009C61A = 6;
-        startItemUse();
+        D_800A539C = 1;
+        D_800A539D = 48;
+        D_800A539E = 0;
         func_8001FFE8(25);
         return 1;
     }
     case 23: {
         D_8009C61A = 7;
-        startItemUse();
+        D_800A539C = 1;
+        D_800A539D = 48;
+        D_800A539E = 0;
         func_8001FFE8(25);
         return 1;
     }
     case 5: {
-        setDestination(0, 3);
+        D_8009C0FC = 0;
+        D_8009C0FE = 3;
+        D_8009C108 = 0;
+        D_8009C618 = 3;
+        D_800A539C = 1;
+        D_800A539D = 48;
+        D_800A539E = 0;
+        D_800A5398.unk0 = 3;
         D_8009BCA8 = 1;
         D_8009BCA9 = item;
         return 1;
     }
     case 124: {
-        setDestination(4, 15);
+        D_8009C0FC = 4;
+        D_8009C0FE = 15;
+        D_8009C108 = 0;
+        D_8009C618 = 3;
+        D_800A539C = 1;
+        D_800A539D = 48;
+        D_800A539E = 0;
+        D_800A5398.unk0 = 3;
         D_8009BCA8 = 1;
         D_8009BCA9 = item;
         return 1;
     }
     case 151: {
-        setDestination(10, 8);
+        D_8009C0FC = 10;
+        D_8009C0FE = 8;
+        D_8009C108 = 0;
+        D_8009C618 = 3;
+        D_800A539C = 1;
+        D_800A539D = 48;
+        D_800A539E = 0;
+        D_800A5398.unk0 = 3;
         D_8009BCA8 = 1;
         D_8009BCA9 = item;
         return 1;
     }
     case 152: {
-        setDestination(2, 4);
+        D_8009C0FC = 2;
+        D_8009C0FE = 4;
+        D_8009C108 = 0;
+        D_8009C618 = 3;
+        D_800A539C = 1;
+        D_800A539D = 48;
+        D_800A539E = 0;
+        D_800A5398.unk0 = 3;
         D_8009BCA8 = 1;
         D_8009BCA9 = item;
         return 1;
@@ -457,7 +591,9 @@
     }
     }
     if (item != 148) {
-        startItemUse();
+        D_800A539C = 1;
+        D_800A539D = 48;
+        D_800A539E = 0;
     }
     D_8009BCA8 = 1;
     D_8009BCA9 = item;

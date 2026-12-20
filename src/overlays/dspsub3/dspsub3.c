@@ -3,16 +3,52 @@
 #include "dspsub_ctx.h"
 #include "agentS_obj.h"
 #include "agentM4_list.h"
-#include "dspsub_settings.h"
 
 /* Apply the requested player preset. */
 void func_800E7A74(void) {
-    apply_player_preset();
+    s32 padding[4]; /* Preserve the original stack frame. */
+
+    if (D_8009C36E == 1) {
+        D_8009C61B = D_8009C3F1[7];
+        if (!D_8009C26E) {
+            D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
+            /* A separate view of the second column keeps both lookup paths. */
+            D_800A545C = D_8007D5BE[D_8009C61B][0];
+            D_800A539B = 0;
+        } else if (D_8009BCF8 == 1 || D_8009BCF8 == 2 || D_8009BCF8 == 3) {
+            D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
+            D_800A545C = D_8007D5BC[D_8009C61B][1];
+            D_800A539B = 0;
+        } else {
+            D_800A5398.unk8 = D_8007D5BC[4][0];
+            D_800A545C = D_8007D5BC[4][1];
+            D_800A539B = 1;
+        }
+        D_8009C36E = 0;
+    }
 }
 
 /* Restore the saved counters and player settings. */
 void func_800E7B8C(void) {
-    restore_menu_settings();
+    s32 padding[2]; /* Preserve the original stack frame. */
+
+    if (D_8009C363 == 1) {
+        D_8009C104[0] = D_8009C3F1[0];
+        D_8009C100[0] = D_8009C3F1[1];
+        D_8009C104[1] = D_8009C3F1[2];
+        D_8009C100[1] = D_8009C3F1[3];
+        D_8009C104[2] = D_8009C3F1[4];
+        D_8009C100[2] = D_8009C3F1[5];
+        D_8009BCEC = D_8009C3F1[6];
+        D_8009C61B = D_8009C3F1[7];
+        if (D_8009C3FE || D_8009C1B2 == 255) {
+            D_8009BCEC |= 0x40;
+        }
+        D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
+        D_800A545C = D_8007D5BC[D_8009C61B][1];
+        D_800A539B = 0;
+        D_8009C363 = 0;
+    }
 }
 
 extern u8 D_800F596C[], D_800F596D[], D_800FFC80[];
@@ -25,17 +61,12 @@ extern u8 D_800F5A8C[][5];
 #define MENU_LIST D_800FFC80
 #define MENU_APPLY_PRESET func_800E7A74
 #define MENU_RESTORE_SETTINGS func_800E7B8C
-#include "agentM2_dspsub_menu.h"
 
 /* Apply the selected item's effect and return the menu transition. */
 s32 func_800E7CB0(s32 item) {
 #include "agentM2_dspsub_items.h"
 }
 
-#undef MENU_SORT_ORDER
-#undef MENU_CATEGORIES
-#undef MENU_ITEM_IDS
-#undef MENU_LIST
 #undef MENU_APPLY_PRESET
 #undef MENU_RESTORE_SETTINGS
 
@@ -335,32 +366,9 @@ void func_800E9600(D3Ctx *ctx) {
     }
 }
 
-/* Draw a total as three digits, including the leading zeros. */
-static inline void drawTotal(D3Ctx *ctx, s32 count, s32 x) {
-    s32 i;
-    s16 y = 200;
-    struct { s16 y, page, clut; } *row;
-    u8 digits[3], *d;
-    s16 tens;
-    digits[0] = count / 100 % 10;
-    tens = count / 10 % 10;
-    digits[2] = count % 10;
-    digits[1] = tens;
-    d = digits;
-    i = 0;
-    row = (void *)&D_800FFE68.y;
-    for (; i < 3; i++) {
-        D_800FFE68.x = x + i * 10;
-        row->y = y;
-        D_800FFE6C = ctx->unk10;
-        row->clut = 0x7C15;
-        D_800FFE70 = ((void **)ctx->unk48[5])[*d++];
-        func_800EA54C(1);
-    }
-}
-
 /* Count full and nonempty entries, excluding index 18. */
 void func_800E9858(D3Ctx *ctx) {
+    u8 digits[3];
     s32 i, count;
 
     count = 0;
@@ -369,7 +377,28 @@ void func_800E9858(D3Ctx *ctx) {
             count++;
         }
     }
-    drawTotal(ctx, count, 8);
+    {
+        s32 i;
+        s16 y = 200;
+        struct { s16 y, page, clut; } *row;
+        u8 *d;
+        s16 tens;
+        digits[0] = count / 100 % 10;
+        tens = count / 10 % 10;
+        digits[2] = count % 10;
+        digits[1] = tens;
+        d = digits;
+        i = 0;
+        row = (void *)&D_800FFE68.y;
+        for (; i < 3; i++) {
+            D_800FFE68.x = 8 + i * 10;
+            row->y = y;
+            D_800FFE6C = ctx->unk10;
+            row->clut = 0x7C15;
+            D_800FFE70 = ((void **)ctx->unk48[5])[*d++];
+            func_800EA54C(1);
+        }
+    }
     D_800FFE68.x = 32;
     D_800FFE6A = 200;
     /* Read the raw halfword after writing the separator position. */
@@ -384,7 +413,28 @@ void func_800E9858(D3Ctx *ctx) {
             count++;
         }
     }
-    drawTotal(ctx, count, 40);
+    {
+        s32 i;
+        s16 y = 200;
+        struct { s16 y, page, clut; } *row;
+        u8 *d;
+        s16 tens;
+        digits[0] = count / 100 % 10;
+        tens = count / 10 % 10;
+        digits[2] = count % 10;
+        digits[1] = tens;
+        d = digits;
+        i = 0;
+        row = (void *)&D_800FFE68.y;
+        for (; i < 3; i++) {
+            D_800FFE68.x = 40 + i * 10;
+            row->y = y;
+            D_800FFE6C = ctx->unk10;
+            row->clut = 0x7C15;
+            D_800FFE70 = ((void **)ctx->unk48[5])[*d++];
+            func_800EA54C(1);
+        }
+    }
 }
 
 extern D3Position D_800FE27C[];
@@ -1247,7 +1297,13 @@ s32 func_800EBAD4(D3Ctx *ctx) {
     case 0:
         ctx->unk16 = 0;
         ctx->pad14 = 0;
-        copyMenuItems();
+        {
+            s32 i;
+            u16 *count = &D_8009C60C;
+            for (i = 0; i < *count; i++) {
+                D_800FFC80[i] = D_8009C50C[i];
+            }
+        }
         ctx->pad0[1]++;
         /* fall through */
     case 1:
@@ -1283,7 +1339,11 @@ s32 func_800EBAD4(D3Ctx *ctx) {
                 }
                 break;
             case 2:
-                cycleItemOrder();
+#include "agentM2_dspsub_menu.h"
+#undef MENU_SORT_ORDER
+#undef MENU_CATEGORIES
+#undef MENU_ITEM_IDS
+#undef MENU_LIST
                 break;
             case 8:
             case 9:
@@ -1460,7 +1520,14 @@ showMessage:
                 destination = D_800F5944[column][row];
                 D_800FFE60 = destination[0];
                 D_800FFE64 = destination[1];
-                setDestination(D_800FFE60, D_800FFE64);
+                D_8009C0FC = D_800FFE60;
+                D_8009C0FE = D_800FFE64;
+                D_8009C108 = 0;
+                D_8009C618 = 3;
+                D_800A539C = 1;
+                D_800A539D = 48;
+                D_800A539E = 0;
+                D_800A5398.unk0 = 3;
                 D_8009BCA8 = 1;
                 D_8009BCA9 = D_800FFE5C;
                 if (D_800FFE5C == 14) {

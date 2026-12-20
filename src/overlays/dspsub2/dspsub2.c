@@ -296,63 +296,6 @@ s32 erase(char *);
 #define CARD_INDEX(i) D_800F5D6C[menu->slot][i]
 #define CARD_SELECTION CARD_INDEX(menu->unk16)
 
-/* Center the cursor on the selected file and remember its save number. */
-static inline void cardPosition(CardMenu *menu, CardState *card) {
-    D_800F5D60 = menu->unk16 * 40;
-    D_800F5D64 = D_800F5D60;
-    D_800F5D68 = D_800F5D60 - 40;
-    if (D_800F5D68 < 0) {
-        D_800F5D68 = 0;
-    }
-    D_8009BCDF = card->slots[CARD_SELECTION];
-}
-
-/* Move to the erase step before overwriting a file. */
-static inline void confirmOverwrite(CardMenu *menu) {
-    func_80020058(10, 10);
-    menu->message = 6;
-    menu->prompt++;
-}
-
-/* Show the load message before reading the card. */
-static inline void confirmLoad(CardMenu *menu) {
-    menu->message = 10;
-    menu->timer = 4;
-    func_80020058(10, 10);
-    menu->prompt = 9;
-}
-
-/* Build the filename suffix for a new save. */
-static inline void confirmNewSave(CardMenu *menu, CardState *card) {
-    sprintf(D_800F5D28, D_800E7478, card->slots[CARD_SELECTION]);
-    menu->message = 6;
-    menu->timer = 4;
-    func_80020058(10, 10);
-    menu->prompt = 7;
-}
-
-/* Keep each choice at its switch case so GCC shares the cancellation path. */
-#define CARD_CONFIRM(confirm) \
-    if (D_800F5DB8 == 0) { \
-        if (D_1F8001FC & 0x20) { \
-            D_800F5DB8 = 1; \
-            func_8001FFE8(8); \
-        } else if (D_1F8001FC & 0x2000) { \
-            func_80020058(27, 28); \
-            menu->prompt = 2; \
-        } else if (D_1F8001FC & 0x4000) { \
-            confirm; \
-        } \
-    } else { \
-        if (D_1F8001FC & 0x80) { \
-            D_800F5DB8 = 0; \
-            func_8001FFE8(8); \
-        } else if (D_1F8001FC & 0x6000) { \
-            func_80020058(27, 28); \
-            menu->prompt = 2; \
-        } \
-    }
-
 /* Build the file list, handle selection and confirm save or load operations. */
 s32 func_800E7ECC(CardMenu *menu, CardState *card) {
     s32 i, j, n;
@@ -368,7 +311,13 @@ s32 func_800E7ECC(CardMenu *menu, CardState *card) {
             if (menu->unk16 >= D_800F5DAC[menu->slot]) {
                 menu->unk16 = D_800F5DAC[menu->slot] - 1;
             }
-            cardPosition(menu, card);
+            D_800F5D60 = menu->unk16 * 40;
+            D_800F5D64 = D_800F5D60;
+            D_800F5D68 = D_800F5D60 - 40;
+            if (D_800F5D68 < 0) {
+                D_800F5D68 = 0;
+            }
+            D_8009BCDF = card->slots[CARD_SELECTION];
             menu->prompt = 2;
         }
         break;
@@ -432,7 +381,13 @@ s32 func_800E7ECC(CardMenu *menu, CardState *card) {
                     }
                 }
             }
-            cardPosition(menu, card);
+            D_800F5D60 = menu->unk16 * 40;
+            D_800F5D64 = D_800F5D60;
+            D_800F5D68 = D_800F5D60 - 40;
+            if (D_800F5D68 < 0) {
+                D_800F5D68 = 0;
+            }
+            D_8009BCDF = card->slots[CARD_SELECTION];
             menu->prompt++;
         }
         break;
@@ -500,7 +455,27 @@ s32 func_800E7ECC(CardMenu *menu, CardState *card) {
         menu->prompt++;
         break;
     case 5:
-        CARD_CONFIRM(confirmOverwrite(menu));
+        if (D_800F5DB8 == 0) {
+            if (D_1F8001FC & 0x20) {
+                D_800F5DB8 = 1;
+                func_8001FFE8(8);
+            } else if (D_1F8001FC & 0x2000) {
+                func_80020058(27, 28);
+                menu->prompt = 2;
+            } else if (D_1F8001FC & 0x4000) {
+                func_80020058(10, 10);
+                menu->message = 6;
+                menu->prompt++;
+            }
+        } else {
+            if (D_1F8001FC & 0x80) {
+                D_800F5DB8 = 0;
+                func_8001FFE8(8);
+            } else if (D_1F8001FC & 0x6000) {
+                func_80020058(27, 28);
+                menu->prompt = 2;
+            }
+        }
         break;
     case 6:
         strcpy(D_800F5D08, D_800F55EC[menu->slot]);
@@ -581,20 +556,62 @@ s32 func_800E7ECC(CardMenu *menu, CardState *card) {
         menu->prompt++;
         break;
     case 13:
-        CARD_CONFIRM(confirmLoad(menu));
+        if (D_800F5DB8 == 0) {
+            if (D_1F8001FC & 0x20) {
+                D_800F5DB8 = 1;
+                func_8001FFE8(8);
+            } else if (D_1F8001FC & 0x2000) {
+                func_80020058(27, 28);
+                menu->prompt = 2;
+            } else if (D_1F8001FC & 0x4000) {
+                menu->message = 10;
+                menu->timer = 4;
+                func_80020058(10, 10);
+                menu->prompt = 9;
+            }
+        } else {
+            if (D_1F8001FC & 0x80) {
+                D_800F5DB8 = 0;
+                func_8001FFE8(8);
+            } else if (D_1F8001FC & 0x6000) {
+                func_80020058(27, 28);
+                menu->prompt = 2;
+            }
+        }
         break;
     case 14:
         menu->message = 14;
         menu->prompt++;
         break;
     case 15:
-        CARD_CONFIRM(confirmNewSave(menu, card));
+        if (D_800F5DB8 == 0) {
+            if (D_1F8001FC & 0x20) {
+                D_800F5DB8 = 1;
+                func_8001FFE8(8);
+            } else if (D_1F8001FC & 0x2000) {
+                func_80020058(27, 28);
+                menu->prompt = 2;
+            } else if (D_1F8001FC & 0x4000) {
+                sprintf(D_800F5D28, D_800E7478, card->slots[CARD_SELECTION]);
+                menu->message = 6;
+                menu->timer = 4;
+                func_80020058(10, 10);
+                menu->prompt = 7;
+            }
+        } else {
+            if (D_1F8001FC & 0x80) {
+                D_800F5DB8 = 0;
+                func_8001FFE8(8);
+            } else if (D_1F8001FC & 0x6000) {
+                func_80020058(27, 28);
+                menu->prompt = 2;
+            }
+        }
         break;
     }
     return 0;
 }
 
-#undef CARD_CONFIRM
 #undef CARD_SELECTION
 #undef CARD_INDEX
 

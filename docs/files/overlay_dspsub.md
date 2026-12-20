@@ -97,9 +97,8 @@ return 1, as does the back button.
 
 ## Player settings
 
-The first two routines share their implementations with
-`func_800E7A74` and `func_800E7B8C` in `dspsub3` through
-`include/dspsub_settings.h`. Each consumes a separate request flag.
+The first two routines handle the same requests as `func_800E7A74` and
+`func_800E7B8C` in `dspsub3`. Each consumes a separate request flag.
 
 - `func_800E7B1C` uses preset 4 when `D_8009C26E` is nonzero and
   `D_8009BCF8` is outside 1 through 3. Otherwise it takes the two
