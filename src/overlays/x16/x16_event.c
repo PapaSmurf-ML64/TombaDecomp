@@ -1,7 +1,6 @@
 #include "common.h"
 #include "agentS_obj.h"
 
-
 /* Advance the object's state and clear both substates. */
 void func_801167F0(Obj *obj) {
     u8 state = obj->unk4;
@@ -108,7 +107,7 @@ void func_801169CC(Obj *obj) {
 extern u8 D_8009C497;
 
 /* Advance the event when the player is in range and a trigger is active. */
-static inline void check_event_trigger(Obj *obj) {
+void func_80116B00(Obj *obj) {
     u8 state;
 
     if (D_8009C16D == 0xFF || (u32)((u16)D_800A53D8[1] - 0x82) >= 0x28 || D_800A53AE != -0x3D) {
@@ -127,16 +126,28 @@ static inline void check_event_trigger(Obj *obj) {
     obj->unk6 = 0;
 }
 
-void func_80116B00(Obj *obj) {
-    check_event_trigger(obj);
-}
-
-
 /* Check the player range or run the active event step. */
 void func_80116BC0(Obj *obj) {
     switch (obj->unk5) {
     case 0:
-        check_event_trigger(obj);
+        {
+            u8 state;
+
+            if (D_8009C16D == 0xFF || (u32)((u16)D_800A53D8[1] - 0x82) >= 0x28 || D_800A53AE != -0x3D) {
+                break;
+            }
+            if (D_8009BCA8 && D_8009BCA9 == 0x3E) {
+                state = 2;
+            } else {
+                if (!(D_8009C9D8[0] & 0x10) || !(D_1F8001FC & 0x2000)) {
+                    break;
+                }
+                D_8009BCA0.unk6 = 1;
+                state = 1;
+            }
+            obj->unk5 = state;
+            obj->unk6 = 0;
+        }
         break;
     case 1:
         func_80116808(obj);
@@ -165,7 +176,24 @@ void func_80116CF4(Obj *obj) {
     case 1:
         switch (obj->unk5) {
         case 0:
-            check_event_trigger(obj);
+            {
+                u8 state;
+
+                if (D_8009C16D == 0xFF || (u32)((u16)D_800A53D8[1] - 0x82) >= 0x28 || D_800A53AE != -0x3D) {
+                    break;
+                }
+                if (D_8009BCA8 && D_8009BCA9 == 0x3E) {
+                    state = 2;
+                } else {
+                    if (!(D_8009C9D8[0] & 0x10) || !(D_1F8001FC & 0x2000)) {
+                        break;
+                    }
+                    D_8009BCA0.unk6 = 1;
+                    state = 1;
+                }
+                obj->unk5 = state;
+                obj->unk6 = 0;
+            }
             break;
         case 1:
             func_80116808(obj);
@@ -235,7 +263,11 @@ void func_80116E90(Obj *obj) {
     }
 }
 
-static inline void clamp_player_and_check_trigger(Obj *obj) {
+/* Limit the player value and activate the object's substate when triggered. */
+void func_80117084(Obj *obj) {
+    /* Preserve the retail leaf function's stack frame. */
+    u8 frame[1];
+
     s16 bound = obj->unk40->h.i;
     s16 *value = D_800A53D8;
 
@@ -248,19 +280,22 @@ static inline void clamp_player_and_check_trigger(Obj *obj) {
     }
 }
 
-/* Limit the player value and activate the object's substate when triggered. */
-void func_80117084(Obj *obj) {
-    /* Preserve the retail leaf function's stack frame. */
-    u8 frame[1];
-
-    clamp_player_and_check_trigger(obj);
-}
-
 /* Check the trigger or run the active substate. */
 void func_801170D0(Obj *obj) {
     switch (obj->unk5) {
     case 0:
-        clamp_player_and_check_trigger(obj);
+        {
+            s16 bound = obj->unk40->h.i;
+            s16 *value = D_800A53D8;
+
+            if (bound < value[1]) {
+                value[1] = bound;
+            }
+            if (obj->unk68) {
+                obj->unk5 = 1;
+                obj->unk6 = 0;
+            }
+        }
         break;
     case 1:
         func_80116E90(obj);
@@ -304,7 +339,18 @@ void func_801172B0(Obj *obj) {
         func_80022E44(obj);
         switch (obj->unk5) {
         case 0:
-            clamp_player_and_check_trigger(obj);
+            {
+                s16 bound = obj->unk40->h.i;
+                s16 *value = D_800A53D8;
+
+                if (bound < value[1]) {
+                    value[1] = bound;
+                }
+                if (obj->unk68) {
+                    obj->unk5 = 1;
+                    obj->unk6 = 0;
+                }
+            }
             break;
         case 1:
             func_80116E90(obj);
@@ -323,7 +369,7 @@ void func_801172B0(Obj *obj) {
 extern SBoxAttr D_8011807C[];
 
 /* Start the selected directional animation only when its index changes. */
-inline void func_801173C4(Obj *obj, s16 anim, s16 frame) {
+void func_801173C4(Obj *obj, s16 anim, s16 frame) {
     u16 index = obj->unk2E + anim;
 
     if ((s16)index != obj->unkD2) {
@@ -438,7 +484,15 @@ void func_801177A8(Obj *obj) {
         D_800A5398.unk5 = 0;
         D_800A5398.unk6 = 0;
         obj->unk90 = func_800307AC(2, 0x11, &pos);
-        func_801173C4(obj, 2, 0);
+        {
+            u16 index = obj->unk2E + 2;
+
+            if ((s16)index != obj->unkD2) {
+                obj->unk24 = D_8011807C[obj->unk3].anims[(s16)index];
+                func_80022A24(obj, 0);
+                obj->unkD2 = index;
+            }
+        }
         facing = obj->unk68 & 1;
         flags = obj->unk2E;
         obj->unk6 = 1;
@@ -507,7 +561,7 @@ void func_801177A8(Obj *obj) {
 }
 
 /* Consume the event flag or respond to the object contact flag. */
-static inline void update_event_trigger(Obj *obj) {
+void func_80117B74(Obj *obj) {
     if (D_8009BCA8) {
         if (D_8009BCA9 == 3 && D_8009C497 == 0) {
             obj->unk5 = 2;
@@ -520,16 +574,20 @@ static inline void update_event_trigger(Obj *obj) {
     }
 }
 
-void func_80117B74(Obj *obj) {
-    update_event_trigger(obj);
-}
-
-
 /* Check event and contact flags or run the selected event step. */
 void func_80117BE8(Obj *obj) {
     switch (obj->unk5) {
     case 0:
-        update_event_trigger(obj);
+        if (D_8009BCA8) {
+            if (D_8009BCA9 == 3 && D_8009C497 == 0) {
+                obj->unk5 = 2;
+                obj->unk6 = 0;
+            }
+            D_8009BCA8 = 0;
+        } else if (obj->unk68) {
+            obj->unk5 = 1;
+            obj->unk6 = 0;
+        }
         break;
     case 1:
         func_8011744C(obj);
@@ -578,7 +636,16 @@ void func_80117E38(Obj *obj) {
         func_80022E44(obj);
         switch (obj->unk5) {
         case 0:
-            update_event_trigger(obj);
+            if (D_8009BCA8) {
+                if (D_8009BCA9 == 3 && D_8009C497 == 0) {
+                    obj->unk5 = 2;
+                    obj->unk6 = 0;
+                }
+                D_8009BCA8 = 0;
+            } else if (obj->unk68) {
+                obj->unk5 = 1;
+                obj->unk6 = 0;
+            }
             break;
         case 1:
             func_8011744C(obj);

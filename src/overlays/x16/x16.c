@@ -332,17 +332,6 @@ extern u8 D_8009C433;
 extern u16 D_80117FA4[];
 extern s16 D_80117FE4[];
 
-/* Test the active camera window. */
-static inline s32 in_view(Obj *obj) {
-    if (!D_8009BCA2) {
-        return 0;
-    }
-    if ((u16)(obj->unk40->h.i - D_1F800176) > 300) {
-        return 0;
-    }
-    return (u16)(D_1F800186 - (obj->y.h.i + 16)) <= 200;
-}
-
 /* Animate the linked parts and dispatch the main object's transition. */
 void func_80115DB0(Obj *obj) {
     s16 rect[4];
@@ -437,11 +426,18 @@ void func_80115DB0(Obj *obj) {
         } else {
             func_80022E44(obj);
             switch (obj->unk5) {
-            case 0:
-                if (in_view(obj)) {
+            case 0: {
+                s32 inView;
+                if (!D_8009BCA2 || (u16)(obj->unk40->h.i - D_1F800176) > 300) {
+                    inView = 0;
+                } else {
+                    inView = (u16)(D_1F800186 - (obj->y.h.i + 16)) <= 200;
+                }
+                if (inView) {
                     obj->unk5++;
                 }
                 break;
+            }
             case 1:
                 func_80115970(obj);
                 break;
@@ -508,54 +504,6 @@ void func_8011624C(Obj *obj) {
 
 extern SpawnRecord *D_80118024, *D_80118060;
 
-/* Copy the facing, subtype and integer coordinates from a spawn record. */
-static inline void set_spawn_position(Obj *child, SpawnRecord *entry) {
-    child->unk2E = entry->facing;
-    child->unk3 = entry->subtype;
-    child->unkC = entry->unk1A;
-    child->x.h.i = entry->x;
-    child->y.h.i = entry->y;
-    child->z.h.i = entry->z;
-}
-
-/* Copy the extended record fields and link the child to its parent. */
-static inline void set_spawn_parameters(Obj *child, SpawnRecord *entry, Obj *obj) {
-    child->unkB4 = entry->variant;
-    child->unkB8 = entry->unk10;
-    child->unkBA = entry->unk0E;
-    child->unk74 = entry->unk06;
-    child->unk76 = entry->unk08;
-    child->unk78 = entry->unk0A;
-    child->unk7A = entry->unk0C;
-    child->unk90 = obj;
-}
-
-/* Create one object from the pool selected by bit 7. */
-static inline void spawn_entry(Obj *obj, SpawnRecord *entry) {
-    Obj *child;
-
-    if (entry->flags & 0x80) {
-        child = func_80018474();
-        if (!child) {
-            return;
-        }
-        child->unk0 = 1;
-        child->unk2 = 0x1A;
-        child->unkA = 0x10;
-        set_spawn_position(child, entry);
-    } else {
-        child = func_80018354();
-        if (!child) {
-            return;
-        }
-        child->unk0 = 3;
-        child->unk2 = 0x32;
-        child->unkA = 0;
-        set_spawn_position(child, entry);
-        set_spawn_parameters(child, entry, obj);
-    }
-}
-
 /* Spawn the first list only when the progress flag is set. */
 void func_801162D8(Obj *obj) {
     SpawnRecord *list;
@@ -573,7 +521,48 @@ void func_801162D8(Obj *obj) {
         if (entry->flags == 0xFF) {
             break;
         }
-        spawn_entry(obj, entry);
+        /* Scoping the child after the sentinel check keeps the pool flag reload. */
+        {
+            Obj *child;
+
+            if (entry->flags & 0x80) {
+                child = func_80018474();
+                if (!child) {
+                    continue;
+                }
+                child->unk0 = 1;
+                child->unk2 = 0x1A;
+                child->unkA = 0x10;
+                child->unk2E = entry->facing;
+                child->unk3 = entry->subtype;
+                child->unkC = entry->unk1A;
+                child->x.h.i = entry->x;
+                child->y.h.i = entry->y;
+                child->z.h.i = entry->z;
+            } else {
+                child = func_80018354();
+                if (!child) {
+                    continue;
+                }
+                child->unk0 = 3;
+                child->unk2 = 0x32;
+                child->unkA = 0;
+                child->unk2E = entry->facing;
+                child->unk3 = entry->subtype;
+                child->unkC = entry->unk1A;
+                child->x.h.i = entry->x;
+                child->y.h.i = entry->y;
+                child->z.h.i = entry->z;
+                child->unkB4 = entry->variant;
+                child->unkB8 = entry->unk10;
+                child->unkBA = entry->unk0E;
+                child->unk74 = entry->unk06;
+                child->unk76 = entry->unk08;
+                child->unk78 = entry->unk0A;
+                child->unk7A = entry->unk0C;
+                child->unk90 = obj;
+            }
+        }
     }
 }
 
@@ -614,7 +603,48 @@ void func_80116578(Obj *obj) {
         if (entry->flags == 0xFF) {
             break;
         }
-        spawn_entry(obj, entry);
+        /* Scoping the child after the sentinel check keeps the pool flag reload. */
+        {
+            Obj *child;
+
+            if (entry->flags & 0x80) {
+                child = func_80018474();
+                if (!child) {
+                    continue;
+                }
+                child->unk0 = 1;
+                child->unk2 = 0x1A;
+                child->unkA = 0x10;
+                child->unk2E = entry->facing;
+                child->unk3 = entry->subtype;
+                child->unkC = entry->unk1A;
+                child->x.h.i = entry->x;
+                child->y.h.i = entry->y;
+                child->z.h.i = entry->z;
+            } else {
+                child = func_80018354();
+                if (!child) {
+                    continue;
+                }
+                child->unk0 = 3;
+                child->unk2 = 0x32;
+                child->unkA = 0;
+                child->unk2E = entry->facing;
+                child->unk3 = entry->subtype;
+                child->unkC = entry->unk1A;
+                child->x.h.i = entry->x;
+                child->y.h.i = entry->y;
+                child->z.h.i = entry->z;
+                child->unkB4 = entry->variant;
+                child->unkB8 = entry->unk10;
+                child->unkBA = entry->unk0E;
+                child->unk74 = entry->unk06;
+                child->unk76 = entry->unk08;
+                child->unk78 = entry->unk0A;
+                child->unk7A = entry->unk0C;
+                child->unk90 = obj;
+            }
+        }
     }
 }
 

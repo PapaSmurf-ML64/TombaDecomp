@@ -23,14 +23,6 @@ extern void *D_8011B528;
 extern void *D_8011B52C;
 extern void *D_8011B530;
 
-/* Scalar halfword stores keep the layer and depth before the priority. */
-static inline void setSpriteDepth(Obj *obj, s16 layer, s16 depth, s8 priority) {
-    obj->unkD = 1;
-    *(s16 *)((u8 *)obj + 0x1E) = layer;
-    *(s16 *)((u8 *)obj + 0x1A) = depth;
-    obj->unkF = priority;
-}
-
 /* Set up a scenery sprite by subtype and update its camera-relative position. */
 void func_80116068(Obj *obj) {
     u8 state = obj->unk4;
@@ -46,7 +38,11 @@ void func_80116068(Obj *obj) {
         obj->unk34 = obj->y.h.i;
         switch (obj->unk3) {
         case 0:
-            setSpriteDepth(obj, 6, 200, 2);
+            obj->unkD = 1;
+            /* Scalar stores keep layer and depth before priority in each case. */
+            *(s16 *)((u8 *)obj + 0x1E) = 6;
+            *(s16 *)((u8 *)obj + 0x1A) = 200;
+            obj->unkF = 2;
             if (D_8009C33E) {
                 obj->unk24 = D_8011B4E8;
             } else {
@@ -54,15 +50,24 @@ void func_80116068(Obj *obj) {
             }
             break;
         case 1:
-            setSpriteDepth(obj, 6, 200, 2);
+            obj->unkD = 1;
+            *(s16 *)((u8 *)obj + 0x1E) = 6;
+            *(s16 *)((u8 *)obj + 0x1A) = 200;
+            obj->unkF = 2;
             obj->unk24 = D_8011B4EC;
             break;
         case 2:
-            setSpriteDepth(obj, 8, 200, 2);
+            obj->unkD = 1;
+            *(s16 *)((u8 *)obj + 0x1E) = 8;
+            *(s16 *)((u8 *)obj + 0x1A) = 200;
+            obj->unkF = 2;
             obj->unk24 = D_8011B4F0;
             break;
         case 3:
-            setSpriteDepth(obj, 2, 200, 2);
+            obj->unkD = 1;
+            *(s16 *)((u8 *)obj + 0x1E) = 2;
+            *(s16 *)((u8 *)obj + 0x1A) = 200;
+            obj->unkF = 2;
             obj->unk24 = D_8011B4F4[obj->unkC];
             break;
         case 4:
@@ -80,11 +85,17 @@ void func_80116068(Obj *obj) {
             obj->unk24 = D_8011B500;
             break;
         case 6:
-            setSpriteDepth(obj, 4, 200, 2);
+            obj->unkD = 1;
+            *(s16 *)((u8 *)obj + 0x1E) = 4;
+            *(s16 *)((u8 *)obj + 0x1A) = 200;
+            obj->unkF = 2;
             obj->unk24 = D_8011B504[obj->unkC];
             break;
         case 7:
-            setSpriteDepth(obj, 4, 200, 2);
+            obj->unkD = 1;
+            *(s16 *)((u8 *)obj + 0x1E) = 4;
+            *(s16 *)((u8 *)obj + 0x1A) = 200;
+            obj->unkF = 2;
             obj->unk24 = D_8011B50C[obj->unkC];
             break;
         case 8:
@@ -95,11 +106,17 @@ void func_80116068(Obj *obj) {
             obj->unk24 = D_8011B514;
             break;
         case 9:
-            setSpriteDepth(obj, 6, 100, -10);
+            obj->unkD = 1;
+            *(s16 *)((u8 *)obj + 0x1E) = 6;
+            *(s16 *)((u8 *)obj + 0x1A) = 100;
+            obj->unkF = -10;
             obj->unk24 = D_8011B518;
             break;
         case 10:
-            setSpriteDepth(obj, 6, 200, 2);
+            obj->unkD = 1;
+            *(s16 *)((u8 *)obj + 0x1E) = 6;
+            *(s16 *)((u8 *)obj + 0x1A) = 200;
+            obj->unkF = 2;
             obj->unk24 = D_8011B51C[obj->unkC];
             break;
         case 11:
@@ -168,7 +185,7 @@ void func_80116068(Obj *obj) {
 }
 
 /* Select the object's animation and set its starting frame. */
-inline void func_80116520(Obj *obj, u16 animation, s16 frame) {
+void func_80116520(Obj *obj, u16 animation, s16 frame) {
     obj->unk24 = D_80118CE0[obj->unk3].anims[animation];
     func_80022A24(obj, frame);
 }
@@ -188,7 +205,8 @@ void func_80116574(Obj *obj) {
             D_800A5398.unk6 = 0;
             *(u16 *)obj->padBC = obj->unk2E;
             obj->unk2E = obj->unk68 & 1;
-            func_80116520(obj, 2, 0);
+            obj->unk24 = D_80118CE0[obj->unk3].anims[2];
+            func_80022A24(obj, 0);
             obj->unk90 = func_800307AC(2, 0x2C, &pos);
             obj->unk6++;
         } else if (D_8009BCA0.unk8) {
@@ -203,7 +221,8 @@ void func_80116574(Obj *obj) {
         func_80022A50(obj);
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
-            func_80116520(obj, 0, 0);
+            obj->unk24 = D_80118CE0[obj->unk3].anims[0];
+            func_80022A24(obj, 0);
             D_8009BCA0.unkA = 0;
             D_800A5398.unkB2 = 0;
             /* Keep the initial timer store before the flag check. */
@@ -227,7 +246,8 @@ void func_80116574(Obj *obj) {
         D_800A5398.unkB2 = 0;
         obj->unk2E = *(u16 *)obj->padBC;
         D_1F8001C6 = 0;
-        func_80116520(obj, 0, 0);
+        obj->unk24 = D_80118CE0[obj->unk3].anims[0];
+        func_80022A24(obj, 0);
         D_800A5398.unk4 = 1;
         D_800A5398.unk5 = 0;
         D_800A5398.unk6 = 0;
@@ -252,7 +272,8 @@ void func_8011685C(Obj *obj) {
             D_800A5398.unk4 = 5;
             D_800A5398.unk5 = 0;
             D_800A5398.unk6 = 0;
-            func_80116520(obj, 2, 0);
+            obj->unk24 = D_80118CE0[obj->unk3].anims[2];
+            func_80022A24(obj, 0);
             *(u16 *)obj->padBC = obj->unk2E;
             /* Keep the facing store before the interaction flag check. */
             *(volatile u16 *)&obj->unk2E = obj->unk68 & 1;
@@ -274,7 +295,8 @@ void func_8011685C(Obj *obj) {
             D_8009BCA0.unkA = 0;
             D_800A5398.unkB2 = 0;
             obj->unk20 = 4;
-            func_80116520(obj, 0, 0);
+            obj->unk24 = D_80118CE0[obj->unk3].anims[0];
+            func_80022A24(obj, 0);
             obj->unk6 = 2;
         }
         break;
@@ -293,7 +315,8 @@ void func_8011685C(Obj *obj) {
             D_8009BCA0.unk7 = 0;
             D_800A5398.unkB2 = 0;
             obj->unk20 = 4;
-            func_80116520(obj, 0, 0);
+            obj->unk24 = D_80118CE0[obj->unk3].anims[0];
+            func_80022A24(obj, 0);
             if (!D_8009C4A7) {
                 func_80029788(0x9B, 1, 1);
                 obj->unk20 = 200;
@@ -307,7 +330,8 @@ void func_8011685C(Obj *obj) {
         D_800A5398.unkB2 = 0;
         obj->unk2E = *(u16 *)obj->padBC;
         D_1F8001C6 = 0;
-        func_80116520(obj, 0, 0);
+        obj->unk24 = D_80118CE0[obj->unk3].anims[0];
+        func_80022A24(obj, 0);
         D_800A5398.unk4 = 1;
         D_800A5398.unk5 = 0;
         D_800A5398.unk6 = 0;
@@ -328,7 +352,8 @@ void func_80116BB4(Obj *obj) {
         D_800A5398.unk4 = 5;
         D_800A5398.unk5 = 0;
         D_800A5398.unk6 = 0;
-        func_80116520(obj, 1, 0);
+        obj->unk24 = D_80118CE0[obj->unk3].anims[1];
+        func_80022A24(obj, 0);
         obj->unk2E = 1;
         obj->unk20 = 60;
         obj->unk6++;
@@ -368,7 +393,8 @@ void func_80116D3C(Obj *obj) {
             D_800A5398.unk6 = 0;
             *(u16 *)obj->padBC = obj->unk2E;
             obj->unk2E = obj->unk68 & 1;
-            func_80116520(obj, 2, 0);
+            obj->unk24 = D_80118CE0[obj->unk3].anims[2];
+            func_80022A24(obj, 0);
             /* Keep the pointer store before the flag check. */
             *(Obj *volatile *)&obj->unk90 = func_800307AC(2, 0x30, &pos);
             if (!D_8009C349) {
@@ -383,7 +409,8 @@ void func_80116D3C(Obj *obj) {
         func_80022A50(obj);
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
-            func_80116520(obj, 0, 0);
+            obj->unk24 = D_80118CE0[obj->unk3].anims[0];
+            func_80022A24(obj, 0);
             obj->unk6 = 2;
         }
         break;
@@ -398,7 +425,8 @@ void func_80116D3C(Obj *obj) {
         D_800A5398.unkB2 = 0;
         obj->unk2E = *(u16 *)obj->padBC;
         D_1F8001C6 = 0;
-        func_80116520(obj, 0, 0);
+        obj->unk24 = D_80118CE0[obj->unk3].anims[0];
+        func_80022A24(obj, 0);
         D_800A5398.unk4 = 1;
         D_800A5398.unk5 = 0;
         D_800A5398.unk6 = 0;
@@ -525,7 +553,7 @@ void func_80117364(Obj *obj) {
 }
 
 /* Select the object's animation from the second table and set its starting frame. */
-inline void func_8011740C(Obj *obj, u16 animation, s16 frame) {
+void func_8011740C(Obj *obj, u16 animation, s16 frame) {
     obj->unk24 = D_80118CEC[obj->unk3].anims[animation];
     func_80022A24(obj, frame);
 }
@@ -543,7 +571,8 @@ void func_80117460(Obj *obj) {
             D_800A5398.unk4 = 5;
             D_800A5398.unk5 = 0;
             D_800A5398.unk6 = 0;
-            func_8011740C(obj, 2, 0);
+            obj->unk24 = D_80118CEC[obj->unk3].anims[2];
+            func_80022A24(obj, 0);
             *(u16 *)obj->padBC = obj->unk2E;
             obj->unk2E = obj->unk68 & 1;
             switch (obj->unk3) {
@@ -568,7 +597,8 @@ void func_80117460(Obj *obj) {
         D_1F8001C6 = 0;
         D_8009BCA0.unkA = 0;
         D_800A5398.unkB2 = 0;
-        func_8011740C(obj, 0, 0);
+        obj->unk24 = D_80118CEC[obj->unk3].anims[0];
+        func_80022A24(obj, 0);
         obj->unk2E = *(u16 *)obj->padBC;
         D_800A5398.unk4 = 1;
         D_800A5398.unk5 = 0;
@@ -585,7 +615,7 @@ void func_80117680(void) {
 }
 
 /* Advance the animation or run the secondary state handler. */
-inline void func_80117688(Obj *obj) {
+void func_80117688(Obj *obj) {
     switch (obj->unk5) {
     case 0:
         func_80022A50(obj);
@@ -629,7 +659,14 @@ void func_8011784C(Obj *obj) {
         break;
     case 1:
         func_80022E44(obj);
-        func_80117688(obj);
+        switch (obj->unk5) {
+        case 0:
+            func_80022A50(obj);
+            break;
+        case 1:
+            func_80117460(obj);
+            break;
+        }
         break;
     case 2:
         obj->unk4++;

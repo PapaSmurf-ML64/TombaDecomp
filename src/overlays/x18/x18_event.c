@@ -6,7 +6,7 @@ void func_801162CC(Obj *obj);
 void func_801164FC(Obj *obj);
 
 /* Update the starting frame when the requested animation changes. */
-inline void func_80115EA8(Obj *obj, s16 animation, s16 frame) {
+void func_80115EA8(Obj *obj, s16 animation, s16 frame) {
     if (animation != obj->unkD2) {
         obj->unk24 = D_80119808[obj->unk3].anims[animation];
         func_80022A24(obj, frame);
@@ -18,6 +18,7 @@ extern u8 D_8009C348;
 
 /* In the interaction handlers, volatile keeps the timer write after the player
  * reset and the saved facing read before the scratchpad reset. */
+/* The local animation index stays in a saved register across the frame call. */
 /* Trigger dialogue by variant and restore player control and facing afterward. */
 void func_80115F2C(Obj *obj) {
     SPos pos;
@@ -31,7 +32,14 @@ void func_80115F2C(Obj *obj) {
             D_800A5398.unk4 = 5;
             D_800A5398.unk5 = 0;
             D_800A5398.unk6 = 0;
-            func_80115EA8(obj, 2, 0);
+            {
+                s16 requested = 2;
+                if (requested != obj->unkD2) {
+                    obj->unk24 = D_80119808[obj->unk3].anims[requested];
+                    func_80022A24(obj, 0);
+                    obj->unkD2 = requested;
+                }
+            }
             *(s16 *)obj->padBC = obj->unk2E;
             obj->unk2E = obj->unk68 & 1;
             if (!obj->unkBA) {
@@ -53,7 +61,11 @@ void func_80115F2C(Obj *obj) {
         func_80022A50(obj);
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
-            func_80115EA8(obj, 0, 0);
+            if (obj->unkD2 != 0) {
+                obj->unk24 = D_80119808[obj->unk3].anims[0];
+                func_80022A24(obj, 0);
+                obj->unkD2 = 0;
+            }
             D_800A544A = 0;
             *(volatile s16 *)&obj->unk20 = 4;
             if (!D_8009C173) {
@@ -73,7 +85,11 @@ void func_80115F2C(Obj *obj) {
         func_80022A50(obj);
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
-            func_80115EA8(obj, 0, 0);
+            if (obj->unkD2 != 0) {
+                obj->unk24 = D_80119808[obj->unk3].anims[0];
+                func_80022A24(obj, 0);
+                obj->unkD2 = 0;
+            }
             D_800A544A = 0;
             obj->unk6 = 9;
         }
@@ -155,26 +171,6 @@ void func_80116444(Obj *obj) {
     }
 }
 
-static inline void set_spawn_position(Obj *child, SpawnRecord *entry) {
-    child->unk2E = entry->facing;
-    child->unk3 = entry->subtype;
-    child->unkC = entry->unk1A;
-    child->x.h.i = entry->x;
-    child->y.h.i = entry->y;
-    child->z.h.i = entry->z;
-}
-
-/* Copy the extended record fields. */
-static inline void set_spawn_parameters(Obj *child, SpawnRecord *entry) {
-    child->unkB4 = entry->variant;
-    child->unkB8 = entry->unk10;
-    child->unkBA = entry->unk0E;
-    child->unk74 = entry->unk06;
-    child->unk76 = entry->unk08;
-    child->unk78 = entry->unk0A;
-    child->unk7A = entry->unk0C;
-}
-
 extern SpawnRecord *D_8011986C;
 
 /* Spawn the list and close selected children based on progress flags. */
@@ -202,7 +198,12 @@ void func_801164FC(Obj *parent) {
                 obj->unk2 = 0x1A;
                 obj->unk0 = one;
                 obj->unkA = 0x10;
-                set_spawn_position(obj, entry);
+                obj->unk2E = entry->facing;
+                obj->unk3 = entry->subtype;
+                obj->unkC = entry->unk1A;
+                obj->x.h.i = entry->x;
+                obj->y.h.i = entry->y;
+                obj->z.h.i = entry->z;
             }
         } else {
             obj = func_80018354();
@@ -210,8 +211,19 @@ void func_801164FC(Obj *parent) {
                 obj->unk0 = 3;
                 obj->unk2 = 0x32;
                 obj->unkA = 0;
-                set_spawn_position(obj, entry);
-                set_spawn_parameters(obj, entry);
+                obj->unk2E = entry->facing;
+                obj->unk3 = entry->subtype;
+                obj->unkC = entry->unk1A;
+                obj->x.h.i = entry->x;
+                obj->y.h.i = entry->y;
+                obj->z.h.i = entry->z;
+                obj->unkB4 = entry->variant;
+                obj->unkB8 = entry->unk10;
+                obj->unkBA = entry->unk0E;
+                obj->unk74 = entry->unk06;
+                obj->unk76 = entry->unk08;
+                obj->unk78 = entry->unk0A;
+                obj->unk7A = entry->unk0C;
                 obj->unk90 = parent;
             }
             /* The original checks the new slot even if allocation failed. */
@@ -271,7 +283,12 @@ void func_801167D4(Obj *parent) {
                 obj->unk0 = 1;
                 obj->unk2 = 0x32;
                 obj->unkA = 0x10;
-                set_spawn_position(obj, entry);
+                obj->unk2E = entry->facing;
+                obj->unk3 = entry->subtype;
+                obj->unkC = entry->unk1A;
+                obj->x.h.i = entry->x;
+                obj->y.h.i = entry->y;
+                obj->z.h.i = entry->z;
             }
         } else {
             obj = func_80018354();
@@ -279,8 +296,19 @@ void func_801167D4(Obj *parent) {
                 obj->unk0 = 3;
                 obj->unk2 = 0x32;
                 obj->unkA = 0;
-                set_spawn_position(obj, entry);
-                set_spawn_parameters(obj, entry);
+                obj->unk2E = entry->facing;
+                obj->unk3 = entry->subtype;
+                obj->unkC = entry->unk1A;
+                obj->x.h.i = entry->x;
+                obj->y.h.i = entry->y;
+                obj->z.h.i = entry->z;
+                obj->unkB4 = entry->variant;
+                obj->unkB8 = entry->unk10;
+                obj->unkBA = entry->unk0E;
+                obj->unk74 = entry->unk06;
+                obj->unk76 = entry->unk08;
+                obj->unk78 = entry->unk0A;
+                obj->unk7A = entry->unk0C;
                 obj->unk90 = parent;
             }
         }
@@ -327,14 +355,6 @@ void func_80116A9C(Obj *obj, s16 animation, s16 frame) {
     }
 }
 
-static inline void x18InteractionAnimation(Obj *obj, s16 animation) {
-    if (animation != obj->unkD2) {
-        obj->unk24 = D_801198B4[obj->unk3].anims[animation];
-        func_80022A24(obj, 0);
-        obj->unkD2 = animation;
-    }
-}
-
 extern u8 D_8009C184;
 
 /* Run messages 0 and 14 with a delay after each completed message. */
@@ -357,7 +377,14 @@ void func_80116B20(Obj *obj) {
                 *(s16 *)obj->padBC = obj->unk2E;
                 obj->unk2E = facing & 1;
             }
-            x18InteractionAnimation(obj, 4);
+            {
+                s16 requested = 4;
+                if (requested != obj->unkD2) {
+                    obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                    func_80022A24(obj, 0);
+                    obj->unkD2 = requested;
+                }
+            }
             pos = *(SPos *)&obj->x;
             obj->unk90 = func_800307AC(3, 0, &pos);
             obj->unk6++;
@@ -367,7 +394,14 @@ void func_80116B20(Obj *obj) {
         func_80022A50(obj);
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
-            x18InteractionAnimation(obj, 1);
+            {
+                s16 requested = 1;
+                if (requested != obj->unkD2) {
+                    obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                    func_80022A24(obj, 0);
+                    obj->unkD2 = requested;
+                }
+            }
             D_800A544A = 0;
             *(volatile s16 *)&obj->unk20 = 4;
             if (D_8009C173 != 0xFF) {
@@ -380,7 +414,14 @@ void func_80116B20(Obj *obj) {
     case 2:
         func_80022A50(obj);
         if (--obj->unk20 <= 0) {
-            x18InteractionAnimation(obj, 4);
+            {
+                s16 requested = 4;
+                if (requested != obj->unkD2) {
+                    obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                    func_80022A24(obj, 0);
+                    obj->unkD2 = requested;
+                }
+            }
             pos = *(SPos *)&obj->x;
             obj->unk90 = func_800307AC(3, 14, &pos);
             obj->unk6 = 3;
@@ -390,7 +431,14 @@ void func_80116B20(Obj *obj) {
         func_80022A50(obj);
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
-            x18InteractionAnimation(obj, 1);
+            {
+                s16 requested = 1;
+                if (requested != obj->unkD2) {
+                    obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                    func_80022A24(obj, 0);
+                    obj->unkD2 = requested;
+                }
+            }
             D_800A544A = 0;
             *(volatile s16 *)&obj->unk20 = 4;
             if (!D_8009C184) {
@@ -415,7 +463,14 @@ void func_80116B20(Obj *obj) {
             D_1F8001C6 = 0;
             obj->unk2E = facing;
         }
-        x18InteractionAnimation(obj, 1);
+        {
+            s16 requested = 1;
+            if (requested != obj->unkD2) {
+                obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                func_80022A24(obj, 0);
+                obj->unkD2 = requested;
+            }
+        }
         D_800A539C = 1;
         D_800A539D = 0;
         D_800A539E = 0;
@@ -446,7 +501,14 @@ void func_80116F88(Obj *obj) {
                 *(s16 *)obj->padBC = obj->unk2E;
                 obj->unk2E = facing & 1;
             }
-            x18InteractionAnimation(obj, 4);
+            {
+                s16 requested = 4;
+                if (requested != obj->unkD2) {
+                    obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                    func_80022A24(obj, 0);
+                    obj->unkD2 = requested;
+                }
+            }
             pos = *(SPos *)&obj->x;
             obj->unk90 = func_800307AC(3, 2, &pos);
             obj->unk6++;
@@ -465,7 +527,14 @@ void func_80116F88(Obj *obj) {
         func_80022A50(obj);
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
-            x18InteractionAnimation(obj, 1);
+            {
+                s16 requested = 1;
+                if (requested != obj->unkD2) {
+                    obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                    func_80022A24(obj, 0);
+                    obj->unkD2 = requested;
+                }
+            }
             D_800A544A = 0;
             *(volatile s16 *)&obj->unk20 = 4;
             if (!D_8009C17E) {
@@ -490,7 +559,14 @@ void func_80116F88(Obj *obj) {
             D_1F8001C6 = 0;
             obj->unk2E = facing;
         }
-        x18InteractionAnimation(obj, 1);
+        {
+            s16 requested = 1;
+            if (requested != obj->unkD2) {
+                obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                func_80022A24(obj, 0);
+                obj->unkD2 = requested;
+            }
+        }
         D_800A539C = 1;
         D_800A539D = 0;
         D_800A539E = 0;
@@ -523,7 +599,14 @@ void func_801172FC(Obj *obj) {
                 *(s16 *)obj->padBC = obj->unk2E;
                 obj->unk2E = facing & 1;
             }
-            x18InteractionAnimation(obj, 4);
+            {
+                s16 requested = 4;
+                if (requested != obj->unkD2) {
+                    obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                    func_80022A24(obj, 0);
+                    obj->unkD2 = requested;
+                }
+            }
             if (D_8009C49A && D_8009C41F) {
                 pos = *(SPos *)&obj->x;
                 obj->unk90 = func_800307AC(3, 4, &pos);
@@ -569,7 +652,14 @@ void func_801172FC(Obj *obj) {
             D_1F8001C6 = 0;
             obj->unk2E = facing;
         }
-        x18InteractionAnimation(obj, 1);
+        {
+            s16 requested = 1;
+            if (requested != obj->unkD2) {
+                obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                func_80022A24(obj, 0);
+                obj->unkD2 = requested;
+            }
+        }
         D_800A539C = 1;
         D_800A539D = 0;
         D_800A539E = 0;
@@ -600,7 +690,14 @@ void func_8011764C(Obj *obj) {
                 *(s16 *)obj->padBC = obj->unk2E;
                 obj->unk2E = facing & 1;
             }
-            x18InteractionAnimation(obj, 4);
+            {
+                s16 requested = 4;
+                if (requested != obj->unkD2) {
+                    obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                    func_80022A24(obj, 0);
+                    obj->unkD2 = requested;
+                }
+            }
             pos = *(SPos *)&obj->x;
             obj->unk90 = func_800307AC(3, 5, &pos);
             obj->unk6++;
@@ -626,7 +723,14 @@ void func_8011764C(Obj *obj) {
         /* Keep the player reset before the animation check and the facing restore before the state reset. */
         D_800A5398.unkB2 = 0;
         D_1F8001C6 = 0;
-        x18InteractionAnimation(obj, 1);
+        {
+            s16 requested = 1;
+            if (requested != obj->unkD2) {
+                obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                func_80022A24(obj, 0);
+                obj->unkD2 = requested;
+            }
+        }
         *(volatile u16 *)&obj->unk2E = *(u16 *)obj->padBC;
         D_800A539C = 1;
         D_800A539D = 0;
@@ -635,19 +739,6 @@ void func_8011764C(Obj *obj) {
         obj->unk5 = 0;
         obj->unk6 = 0;
         break;
-    }
-}
-
-/* Read the animation after the interaction flags clear and before resetting
-   the scratchpad halfword. A scalar load preserves that order. */
-static inline void x18RestoreAnimation(Obj *obj, s16 animation) {
-    u16 previous = *(u16 *)((u8 *)obj + 0xD2);
-
-    D_1F8001C6 = 0;
-    if (animation != previous) {
-        obj->unk24 = D_801198B4[obj->unk3].anims[animation];
-        func_80022A24(obj, 0);
-        obj->unkD2 = animation;
     }
 }
 
@@ -671,7 +762,14 @@ void func_801178DC(Obj *obj) {
                 *(s16 *)obj->padBC = obj->unk2E;
                 obj->unk2E = facing & 1;
             }
-            x18InteractionAnimation(obj, 4);
+            {
+                s16 requested = 4;
+                if (requested != obj->unkD2) {
+                    obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                    func_80022A24(obj, 0);
+                    obj->unkD2 = requested;
+                }
+            }
             pos = *(SPos *)&obj->x;
             obj->unk90 = func_800307AC(3, 6, &pos);
             obj->unk6++;
@@ -681,7 +779,14 @@ void func_801178DC(Obj *obj) {
         func_80022A50(obj);
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
-            x18InteractionAnimation(obj, 1);
+            {
+                s16 requested = 1;
+                if (requested != obj->unkD2) {
+                    obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                    func_80022A24(obj, 0);
+                    obj->unkD2 = requested;
+                }
+            }
             func_80029788(0x38, 1, 1);
             func_8001E31C(0xB6, 0);
             obj->unk20 = 200;
@@ -692,7 +797,14 @@ void func_801178DC(Obj *obj) {
         if (--obj->unk20 <= 0) {
             pos = *(SPos *)&obj->x;
             obj->unk90 = func_800307AC(3, 8, &pos);
-            x18InteractionAnimation(obj, 4);
+            {
+                s16 requested = 4;
+                if (requested != obj->unkD2) {
+                    obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                    func_80022A24(obj, 0);
+                    obj->unkD2 = requested;
+                }
+            }
             obj->unk6++;
         }
         break;
@@ -700,7 +812,14 @@ void func_801178DC(Obj *obj) {
         func_80022A50(obj);
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
-            x18InteractionAnimation(obj, 2);
+            {
+                s16 requested = 2;
+                if (requested != obj->unkD2) {
+                    obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                    func_80022A24(obj, 0);
+                    obj->unkD2 = requested;
+                }
+            }
             obj->unk20 = 60;
             obj->unk6++;
         }
@@ -710,7 +829,14 @@ void func_801178DC(Obj *obj) {
         if (--obj->unk20 <= 0) {
             obj->unk20 = 30;
             obj->unk2E ^= 1;
-            x18InteractionAnimation(obj, 1);
+            {
+                s16 requested = 1;
+                if (requested != obj->unkD2) {
+                    obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                    func_80022A24(obj, 0);
+                    obj->unkD2 = requested;
+                }
+            }
             obj->unk6++;
         }
         break;
@@ -719,7 +845,14 @@ void func_801178DC(Obj *obj) {
             obj->unk2E ^= 1;
             pos = *(SPos *)&obj->x;
             obj->unk90 = func_800307AC(3, 9, &pos);
-            x18InteractionAnimation(obj, 4);
+            {
+                s16 requested = 4;
+                if (requested != obj->unkD2) {
+                    obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                    func_80022A24(obj, 0);
+                    obj->unkD2 = requested;
+                }
+            }
             obj->unk6++;
         }
         break;
@@ -736,20 +869,41 @@ void func_801178DC(Obj *obj) {
         func_80022A50(obj);
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
-            x18InteractionAnimation(obj, 8);
+            {
+                s16 requested = 8;
+                if (requested != obj->unkD2) {
+                    obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                    func_80022A24(obj, 0);
+                    obj->unkD2 = requested;
+                }
+            }
             func_8001E31C(0x74, 0);
             obj->unk6++;
         }
         break;
     case 8:
         if (func_80022A50(obj)) {
-            x18InteractionAnimation(obj, 7);
+            {
+                s16 requested = 7;
+                if (requested != obj->unkD2) {
+                    obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                    func_80022A24(obj, 0);
+                    obj->unkD2 = requested;
+                }
+            }
             obj->unk6++;
         }
         break;
     case 9:
         if (func_80022A50(obj)) {
-            x18InteractionAnimation(obj, 1);
+            {
+                s16 requested = 1;
+                if (requested != obj->unkD2) {
+                    obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                    func_80022A24(obj, 0);
+                    obj->unkD2 = requested;
+                }
+            }
             func_80029788(0x22, 1, 1);
             obj->unk20 = 200;
             obj->unk6 = 98;
@@ -764,7 +918,20 @@ void func_801178DC(Obj *obj) {
         D_8009BCA7 = 0;
         D_8009BCAA = 0;
         D_800A544A = 0;
-        x18RestoreAnimation(obj, 1);
+        {
+            /* Read the animation before clearing the scratchpad halfword. */
+            u16 previous = *(u16 *)((u8 *)obj + 0xD2);
+
+            D_1F8001C6 = 0;
+            {
+                s16 requested = 1;
+                if (requested != previous) {
+                    obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                    func_80022A24(obj, 0);
+                    obj->unkD2 = requested;
+                }
+            }
+        }
         *(volatile u16 *)&obj->unk2E = *(u16 *)obj->padBC;
         D_800A539C = 1;
         D_800A539D = 0;
@@ -796,7 +963,14 @@ void func_80117FD4(Obj *obj) {
                 *(s16 *)obj->padBC = obj->unk2E;
                 obj->unk2E = facing & 1;
             }
-            x18InteractionAnimation(obj, 4);
+            {
+                s16 requested = 4;
+                if (requested != obj->unkD2) {
+                    obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                    func_80022A24(obj, 0);
+                    obj->unkD2 = requested;
+                }
+            }
             pos = *(SPos *)&obj->x;
             obj->unk90 = func_800307AC(3, 10, &pos);
             obj->unk6++;
@@ -806,7 +980,14 @@ void func_80117FD4(Obj *obj) {
         func_80022A50(obj);
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
-            x18InteractionAnimation(obj, 1);
+            {
+                s16 requested = 1;
+                if (requested != obj->unkD2) {
+                    obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                    func_80022A24(obj, 0);
+                    obj->unkD2 = requested;
+                }
+            }
             goto finish;
         }
         break;
@@ -858,7 +1039,14 @@ void func_80118264(Obj *obj) {
                 *(s16 *)obj->padBC = obj->unk2E;
                 obj->unk2E = facing & 1;
             }
-            x18InteractionAnimation(obj, 4);
+            {
+                s16 requested = 4;
+                if (requested != obj->unkD2) {
+                    obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                    func_80022A24(obj, 0);
+                    obj->unkD2 = requested;
+                }
+            }
             pos = *(SPos *)&obj->x;
             obj->unk90 = func_800307AC(3, 11, &pos);
             obj->unk6++;
@@ -874,7 +1062,14 @@ void func_80118264(Obj *obj) {
                 obj->unk20 = 200;
             }
             obj->unk6 = 8;
-            x18InteractionAnimation(obj, 1);
+            {
+                s16 requested = 1;
+                if (requested != obj->unkD2) {
+                    obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                    func_80022A24(obj, 0);
+                    obj->unkD2 = requested;
+                }
+            }
         }
         break;
     case 8:
@@ -918,7 +1113,14 @@ void func_8011852C(Obj *obj) {
         /* Save facing before loading the two coordinates. */
         *(s16 *)obj->padBC = *(volatile u16 *)&obj->unk2E;
         obj->unk2E = D_800A53D8[1] < obj->unk40->h.i;
-        x18InteractionAnimation(obj, 4);
+        {
+            s16 requested = 4;
+            if (requested != obj->unkD2) {
+                obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                func_80022A24(obj, 0);
+                obj->unkD2 = requested;
+            }
+        }
         pos = *(SPos *)&obj->x;
         obj->unk90 = func_800307AC(3, 12, &pos);
         obj->unk6++;
@@ -928,7 +1130,14 @@ void func_8011852C(Obj *obj) {
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
             obj->unk20 = 200;
-            x18InteractionAnimation(obj, 1);
+            {
+                s16 requested = 1;
+                if (requested != obj->unkD2) {
+                    obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                    func_80022A24(obj, 0);
+                    obj->unkD2 = requested;
+                }
+            }
             obj->unk6++;
         }
         break;
@@ -989,7 +1198,14 @@ void func_80118824(Obj *obj) {
                 *(s16 *)obj->padBC = obj->unk2E;
                 obj->unk2E = facing & 1;
             }
-            x18InteractionAnimation(obj, 4);
+            {
+                s16 requested = 4;
+                if (requested != obj->unkD2) {
+                    obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                    func_80022A24(obj, 0);
+                    obj->unkD2 = requested;
+                }
+            }
             pos = *(SPos *)&obj->x;
             obj->unk90 = func_800307AC(3, 13, &pos);
             obj->unk6++;
@@ -999,7 +1215,14 @@ void func_80118824(Obj *obj) {
         func_80022A50(obj);
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
-            x18InteractionAnimation(obj, 1);
+            {
+                s16 requested = 1;
+                if (requested != obj->unkD2) {
+                    obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                    func_80022A24(obj, 0);
+                    obj->unkD2 = requested;
+                }
+            }
             obj->unk6 = 9;
         }
         break;
@@ -1043,7 +1266,14 @@ void func_80118A8C(Obj *obj) {
         /* Save facing before loading the two coordinates. */
         *(s16 *)obj->padBC = *(volatile u16 *)&obj->unk2E;
         obj->unk2E = D_800A53D8[1] < obj->unk40->h.i;
-        x18InteractionAnimation(obj, 4);
+        {
+            s16 requested = 4;
+            if (requested != obj->unkD2) {
+                obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                func_80022A24(obj, 0);
+                obj->unkD2 = requested;
+            }
+        }
         pos = *(SPos *)&obj->x;
         switch (D_8009BCA9) {
         case 8:
@@ -1138,7 +1368,14 @@ void func_80118A8C(Obj *obj) {
         pos = *(SPos *)&obj->x;
         obj->unk90 = func_800307AC(3, 22, &pos);
         obj->unk2E = D_800A53D8[1] < obj->unk40->h.i;
-        x18InteractionAnimation(obj, 4);
+        {
+            s16 requested = 4;
+            if (requested != obj->unkD2) {
+                obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                func_80022A24(obj, 0);
+                obj->unkD2 = requested;
+            }
+        }
         obj->unk6 = 1;
         break;
     case 9:
@@ -1167,7 +1404,14 @@ void func_80118A8C(Obj *obj) {
             }
             if (i != 6) {
                 pos = *(SPos *)&obj->x;
-                x18InteractionAnimation(obj, 4);
+                {
+                    s16 requested = 4;
+                    if (requested != obj->unkD2) {
+                        obj->unk24 = D_801198B4[obj->unk3].anims[requested];
+                        func_80022A24(obj, 0);
+                        obj->unkD2 = requested;
+                    }
+                }
                 obj->unk20 = 0;
                 obj->unk6 = i + 2;
             }
@@ -1179,7 +1423,11 @@ void func_80118A8C(Obj *obj) {
         }
         break;
     case 99:
-        x18InteractionAnimation(obj, 0);
+        if (obj->unkD2 != 0) {
+            obj->unk24 = D_801198B4[obj->unk3].anims[0];
+            func_80022A24(obj, 0);
+            obj->unkD2 = 0;
+        }
         D_8009BCA8 = 0;
         D_8009BCA0.unk6 = 0;
         D_8009BCA7 = 0;
