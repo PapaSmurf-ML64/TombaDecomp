@@ -51,6 +51,7 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 | `func_8011B1CC` | Follow a rotating link, climb or descend and move to the opposite side over twelve frames. |
 | `func_8011BA78` | Move toward the linked object and keep following it until a button press. |
 | `func_8011BD20` | Project the link offset and flag a turn when the opposite angle passes the active limit. |
+| `func_8011BFF8` | Climb a rotating segment and release on contact loss or a button press. |
 | `func_8011C914` | Carry the linked object, play the release animation and spawn its replacement. |
 | `func_8012ABE0` | Save the palette and alternate it with the next four rows twelve times. |
 | `func_8012AD64` | Run dialogues 4 through 7 and move out and back between messages. |
@@ -258,20 +259,21 @@ The former split at `func_8012E0A4` interrupted the state dispatch in
 `func_8012E064`. The cases share a single return. Refresh older checkouts
 with `python3 tools/sync_overlay_src.py x10`.
 
+## Climbing a rotating segment
+
+`func_8011BFF8` uses the angle in `unk30` to set the climb limit and
+project a contact point. In mode 2 it adds a quarter turn except for
+subtype 3. That subtype also skips the call to `func_8011D320`.
+`func_8011E2B8` tests the point before the player follows the segment.
+
+As in [x01](overlay_x01.md#climbing-a-rotating-segment), repeating the
+upper projection within each facing branch lets GCC 2.7.2 preserve both
+angle calculations. The lower paths join after the side angle is masked
+and reversed. The scaled sine reuses `s2` once the projection no longer
+needs the base angle. Keeping that offset in a separate variable also
+preserves the player pointer in `s3`.
+
 ## Remaining register and branch differences
-
-`func_8011BFF8` differs in 2 of 583 words. Use v0 first for the
-four-unit horizontal step and then to sign-extend the angle into s4.
-Copy the phase to a0 before scaling the cosine in s0. Keep the sine
-result in v0 until the next phase is ready. For the lower projection,
-use v1 for the opposite angle. Keep the final X sum in v0 and the Y
-sum in an ordinary local. Isolate the release store in a single-pass
-loop with the position pointer in a0.
-
-The first upper projection masks the signed copy in s4 instead of the
-base in s2. The lower projection in mode 2 adds 1024 to s2 instead of
-s4. Both copies agree in the low twelve bits. Selecting the expected
-source directly in either expression makes GCC merge projection paths.
 
 `func_801252D4` differs in 3 of 320 words because GCC sets up the
 position pointer after both dialogue arguments for dialogue 9.

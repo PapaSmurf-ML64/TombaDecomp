@@ -352,8 +352,315 @@ s16 func_8011BD20(Obj *obj) {
     return turned;
 }
 
-/* NONMATCHING notes: 2/583 words differ. Masking the signed angle in the upper branch and adding 1024 to the base in mode 2 keeps the paths separate but swaps the source registers. */
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011B1CC", func_8011BFF8);
+s32 func_8011D320(Obj *obj, Obj *segment, u8 mode, s32 angle);
+s32 func_8011E2B8(Obj *first, Obj *second);
+
+/* Climb a rotating segment and release on contact loss or a button press. */
+void func_8011BFF8(Obj *player) {
+    /* Keep the object in s3 and the signed segment angle in s4.
+     * The segment modes 0 through 2 initialize both projected coordinates. */
+    register Obj *start asm("s3") = player;
+    Obj *obj = start;
+    register s32 raw asm("s4");
+    register s32 angle asm("s0");
+    s32 base;
+    /* The scaled sine can reuse the base register after the phase is set. */
+    register s32 offset asm("s2");
+    s16 limit;
+    s32 secondAngle;
+    /* Keep the pending sine result live until the next projection. */
+    register s32 sine asm("v0");
+    /* Preserve the sine input when the horizontal offset replaces the angle. */
+    register s32 phase asm("a0");
+    s32 cosine;
+    s32 center;
+
+    switch (obj->unk6) {
+    case 0:
+        func_800EDEBC(obj, 10);
+        obj->unk8C = 0;
+        obj->unkB6 = 0;
+        *(s16 *)(D_8009B698 + 2) = 0;
+        obj->unkAA = 1;
+        obj->unkB2 = 0;
+        obj->unk80 = 0;
+        obj->unk82 = 0;
+        center = D_8009E454->unk40->h.i + obj->unkB8;
+        obj->unk40->h.i = (obj->unk2E & 1) ? center + 8 : center - 8;
+        obj->y.h.i = D_8009E454->y.h.i + obj->unkBA + 8;
+        func_800200EC(4, 127);
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(obj);
+        switch (D_8009E454->unk7A) {
+        case 0:
+            center = D_8009E454->unk30;
+            if ((s16)center < 2048) {
+                angle = (u32)(rsin(center & 4095) * (D_8009E454->unk6C - 36)) >> 12;
+            } else {
+                register s32 product asm("v0");
+                product = -(rsin(center & 4095) * (D_8009E454->unk6C - 36));
+                angle = (u32)product >> 12;
+            }
+            break;
+        case 1:
+            center = D_8009E454->unk30;
+            if ((s16)center < 2048) {
+                angle = (u32)(rsin(center & 4095) * (D_8009E454->unk6C - 36)) >> 12;
+            } else {
+                register s32 product asm("v0");
+                product = -(rsin(center & 4095) * (D_8009E454->unk6C - 36));
+                angle = (u32)product >> 12;
+            }
+            break;
+        case 2:
+            if (D_8009E454->unk3 == 3) {
+                base = D_8009E454->unk30 & 4095;
+            } else {
+                base = (D_8009E454->unk30 + 1024) & 4095;
+            }
+            if (base < 2048) {
+                angle = (u32)(rsin(base) * (D_8009E454->unk6C - 36)) >> 12;
+            } else {
+                register s32 product asm("v0");
+                product = -(rsin(base) * (D_8009E454->unk6C - 36));
+                angle = (u32)product >> 12;
+            }
+            break;
+        }
+        if (*(s16 *)(D_8009B698 + 2)) {
+            obj->y.w += 0x10000;
+        }
+        *(s16 *)(D_8009B698 + 2) = 1;
+        if (!(D_8009C9D8[0] & 0x50)) {
+            func_800EDEBC(obj, 12);
+        } else if (D_8009C9D8[0] & 0x10) {
+            func_800EDEBC(obj, 45);
+            obj->y.w -= 0x18000;
+            func_80043D2C((u8 *)obj, (s16)(obj->unk40->h.i + ((obj->unk2E & 1) ? -4 : 4)),
+                          (s16)(obj->y.h.i - 21));
+            if (!(D_1F8001F8 & 15)) {
+                func_80020058(29, 0);
+            }
+        } else if (D_8009C9D8[0] & 0x40) {
+            func_800EDEBC(obj, 12);
+            if (!(D_1F8001F8 & 15)) {
+                func_80020058(29, 0);
+            }
+            obj->y.w += 0x18000;
+        }
+        if (D_8009E454->unk3 != 3) {
+            switch (D_8009E454->unk7A) {
+            case 1:
+                func_8011D320(obj, D_8009E454, 2, (D_8009E454->unk30 + 1024) & 4095);
+                break;
+            case 2:
+                func_8011D320(obj, D_8009E454, 1, D_8009E454->unk30);
+                break;
+            }
+        }
+        if (obj->unk69 || func_800436CC((u8 *)obj, obj->unk40->h.i + ((obj->unk2E & 1) ? 9 : -9),
+                                       obj->y.h.i + 16)) {
+            obj->unk8C = D_80114638[obj->unkB0];
+            *(s16 *)(D_8009B698 + 2) = 0;
+            obj->unkAA = 0;
+            obj->unk9E = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            break;
+        }
+        limit = D_8009E454->y.h.i - angle;
+        if (obj->y.h.i <= limit) {
+            obj->y.h.i = limit;
+        }
+        /* Repeat the upper projections and join the lower paths only after
+         * reversing the side angle. Earlier joins merge the facing checks. */
+        switch (D_8009E454->unk7A) {
+        case 0:
+        case 1:
+            base = D_8009E454->unk30;
+            if (obj->unk2E & 1) {
+                {
+                    /* Keep the shifted angle separate from the sign-extended offset. */
+                    register s32 turn asm("v0");
+                    turn = (u16)obj->unk40->h.i;
+                    turn -= 4;
+                    obj->unk40->h.i = turn;
+                    turn = (u32)base << 16;
+                    raw = turn >> 16;
+                }
+                if (raw >= 2048) {
+                    obj->unk8C = ((raw + 1024) >> 4) & 255;
+                    angle = raw + 3072;
+                    angle &= 4095;
+                    angle = 4096 - angle;
+                    cosine = rcos(angle);
+                    phase = angle;
+                    angle = cosine * 8;
+                    angle >>= 12;
+                    sine = rsin(phase);
+                    {
+                        register s32 masked asm("v1") = base & 4095;
+                        secondAngle = 4096 - masked;
+                    }
+                    phase = secondAngle;
+                    offset = sine * 8;
+                    offset >>= 12;
+                    raw = angle + ((rcos(phase) * -8) >> 12);
+                    angle = offset + ((rsin(secondAngle) * -8) >> 12);
+                    break;
+                }
+                obj->unk8C = ((raw + 3072) >> 4) & 255;
+                angle = raw + 1024;
+                angle &= 4095;
+                secondAngle = 4096;
+                angle = secondAngle - angle;
+                goto projectLower;
+            }
+            {
+                register s32 turn asm("v0");
+                turn = (u16)obj->unk40->h.i;
+                turn += 4;
+                obj->unk40->h.i = turn;
+                turn = (u32)base << 16;
+                raw = turn >> 16;
+            }
+            if (raw <= 2048) {
+                goto leftSide;
+            }
+            angle = raw + 1024;
+            obj->unk8C = (angle >> 4) & 255;
+            angle = 4096 - (angle & 4095);
+            cosine = rcos(angle);
+            phase = angle;
+            angle = cosine * 8;
+            angle >>= 12;
+            sine = rsin(phase);
+            secondAngle = 4096 - (base & 4095);
+            phase = secondAngle;
+            offset = sine * 8;
+            offset >>= 12;
+            raw = angle + ((rcos(phase) * -8) >> 12);
+            angle = offset + ((rsin(secondAngle) * -8) >> 12);
+            break;
+        case 2:
+            if (D_8009E454->unk3 == 3) {
+                base = D_8009E454->unk30 & 4095;
+            } else {
+                base = (D_8009E454->unk30 + 1024) & 4095;
+            }
+            raw = base;
+            if (obj->unk2E & 1) {
+                obj->unk40->h.i -= 4;
+                if (raw >= 2048) {
+                    obj->unk8C = ((raw + 1024) >> 4) & 255;
+                    angle = raw + 3072;
+                    goto projectUpper;
+                }
+                obj->unk8C = ((raw + 3072) >> 4) & 255;
+                angle = raw + 1024;
+                angle &= 4095;
+                secondAngle = 4096;
+                angle = secondAngle - angle;
+                goto projectLower;
+            }
+            obj->unk40->h.i += 4;
+            if (raw <= 2048) {
+leftSide:
+                angle = raw + 3072;
+                obj->unk8C = (angle >> 4) & 255;
+                angle &= 4095;
+                secondAngle = 4096;
+                angle = secondAngle - angle;
+projectLower:
+                cosine = rcos(angle);
+                phase = angle;
+                base = cosine * 8;
+                base >>= 12;
+                sine = rsin(phase);
+                {
+                    register s32 opposite asm("v1") = raw + 2048;
+                    opposite &= 4095;
+                    secondAngle -= opposite;
+                }
+                phase = secondAngle;
+                angle = sine * 8;
+                angle >>= 12;
+                raw = base + ((rcos(phase) * -8) >> 12);
+                angle += (rsin(secondAngle) * -8) >> 12;
+                break;
+            }
+            angle = raw + 1024;
+            obj->unk8C = (angle >> 4) & 255;
+projectUpper:
+            angle = 4096 - (angle & 4095);
+            cosine = rcos(angle);
+            phase = angle;
+            angle = cosine * 8;
+            angle >>= 12;
+            sine = rsin(phase);
+            secondAngle = 4096 - base;
+            phase = secondAngle;
+            offset = sine * 8;
+            offset >>= 12;
+            raw = angle + ((rcos(phase) * -8) >> 12);
+            angle = offset + ((rsin(secondAngle) * -8) >> 12);
+            break;
+        }
+        {
+            Obj *actor = obj;
+            Obj *segment = D_8009E454;
+            register s32 ox asm("v0") = (u16)obj->unk40->h.i + raw;
+            s32 oy = (u16)obj->y.h.i + angle;
+            *(s16 *)&obj->padE4[4] = ox;
+            *(s16 *)&obj->padE4[6] = oy;
+            base = func_8011E2B8(actor, segment);
+        }
+        if (!base) {
+            obj->unk40->h.i = obj->unk40->h.i + ((obj->unk2E & 1) ? 4 : -4);
+            obj->unk9E = 0;
+            obj->unk7C = 0;
+            obj->unk7E = 0;
+            obj->unkB2 = 0;
+            obj->unk80 = 0;
+            obj->unk82 = 0;
+            *(s16 *)(D_8009B698 + 2) = 0;
+            obj->unkAA = 0;
+            obj->unkAC = 1;
+            func_800ED788(obj);
+            obj->unk5 = 2;
+            obj->unk6 = 3;
+        } else {
+            obj->unk40->h.i = D_8009E454->unk40->h.i + obj->unkB8 - raw;
+            obj->y.h.i = D_8009E454->y.h.i + obj->unkBA - angle;
+        }
+        break;
+    }
+    if (D_1F8001FC & D_1F8003C6) {
+        D_8009C618 = 0;
+        obj->unkAA = 0;
+        obj->unk9C = 1;
+        obj->unk9E = 0;
+        *(s16 *)(D_8009B698 + 2) = 0;
+        {
+            register Fix32 *p asm("a0") = obj->unk40;
+            s32 x = p->h.i;
+            s32 dest = x + ((obj->unk2E & 1) ? 16 : -16);
+            /* Store the release position before testing the other buttons. */
+            do {
+                p->h.i = dest;
+            } while (0);
+        }
+        if (D_8009BCEC & 0x40) {
+            if (D_8009C9D8[0] & D_1F8003C4) {
+                obj->unkA7 = 1;
+            }
+        }
+        obj->unk5 = 2;
+        obj->unk6 = 0;
+    }
+}
 
 /* Carry the linked object, play the release animation and spawn its replacement. */
 void func_8011C914(Obj *obj) {
