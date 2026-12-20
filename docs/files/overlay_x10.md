@@ -259,6 +259,11 @@ test matched the initial placement.
 `func_8011FA14` differs in the last state test. Ordinary locals swap two registers (2/154 words), and binding the case constant causes a reload (1/154). Loading the center height separately and preserving the side calculation in a single-pass loop reduced `func_801205F4` to 14/71 differing words in the signed offset and contact side.
 
 `func_80122A28` differs in 7 of 388 words. Using inline helpers for the upper and lower bounds and separating the direction and speed setup from the timer stores with single-pass loops left one reversed motion-table address addition and three substate reads scheduled after their timer constants.
+Saving the substate before each timer write and isolating the stores with a
+single-pass loop ordered those reads correctly but displaced the following
+position reads. Binding the motion table base did not fix the operand order.
+A future match must also preserve the shared calls to `func_80122B1C` and
+`func_80122E44` inside this routine.
 
 `func_8011BD20` differs in 173 of 182 words. GCC folds the opposite angle
 copy and saves fewer registers. The other differences affect the initial
