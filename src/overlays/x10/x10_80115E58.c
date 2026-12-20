@@ -290,7 +290,7 @@ void func_801166B4(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: 138/255 words differ in register allocation for packed texture coordinates. */
+/* NONMATCHING notes: 26/255 words differ in triangle V extraction and the shifts used to repack adjusted coordinates. */
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_80115E58", func_8011687C);
 
 extern s16 D_8012E416[][9];

@@ -271,8 +271,11 @@ position reads. Binding the motion table base did not fix the operand order.
 A future match must also preserve the shared calls to `func_80122B1C` and
 `func_80122E44` inside this routine.
 
-`func_8011687C` differs in 138 of 255 words. GCC assigns different
-registers to the packed texture coordinates in four polygon loops.
+`func_8011687C` differs in 26 of 255 words. Separate signed halfword
+temporaries for packed coordinates, extracted V values and adjusted V
+values let GCC share the same packet traversal across all four groups.
+Binding the first three adjusted values to v1, t0 and t1 leaves differences
+in the second triangle coordinate and the shifts used to repack each group.
 
 `func_801252D4` differs in 3 of 320 words because GCC sets up the
 position pointer after both dialogue arguments for dialogue 9.
