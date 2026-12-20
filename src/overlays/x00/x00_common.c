@@ -349,7 +349,30 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EB0A0);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EB2C8);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EB6D8);
+void func_800EB0A0(Obj *);
+void func_800EB2C8(Obj *);
+
+/* Update the subtype and follow the player's draw order for subtype nine. */
+void func_800EB6D8(Obj *o) {
+    func_80022E44(o);
+    switch (o->unk3) {
+    case 0:
+    case 1:
+    case 2:
+        func_800EB0A0(o);
+        break;
+    case 3:
+    case 4:
+        func_800EB2C8(o);
+        break;
+    case 9:
+        o->unk1 = D_800A5399;
+        o->unkF = D_800A53A7 - 1;
+        if (func_80022A50(o))
+            o->unk4 = 3;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EB780);
 

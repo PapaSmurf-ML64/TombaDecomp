@@ -30,7 +30,7 @@ func_80110DA0, func_800F73FC, func_80113C20, func_80113CB8, func_80108C70,
 func_800EDB40 (plus func_800ECF6C, func_80113010 earlier).
 
 Session 2 (agent O, 2026-11-28) added ~65 more matches (see `git log`).
-Split leftovers still truncated: func_800EB6D8, func_800EB728, func_800EC5B8.
+The area table split restored the subtype switch in `func_800EB6D8`, including the case previously labeled `func_800EB728`.
 NONMATCHING (notes in source): func_800EDD9C,
 func_800FB4EC.
 
@@ -91,6 +91,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EA35C` | Probably: in stage 1 areas 0-1 (unless flag D_8009C62B&1), spawn a type-0xC/2 object at (x, y, z) for 8 frames. |
 | `func_800EA5FC` | Probably: simple sub-type driven actor (0x3): type 1/2 fire event 0xE (arg 4/0) once, then wait for the animation (func_80022A50) before setting 0x4 = 2. |
 | `func_800EAEA8` | Copy the parent position to the child and signal the child when the link ends. |
+| `func_800EB6D8` | Update the subtype and follow the player’s draw order for subtype nine. |
 | `func_800ED5BC` | Probably: stage-dependent hook (stage 0 / stage 9). Proposed name: `common_StageHook`. |
 | `func_800ED734` | Probably: reset HUD block counters/markers and the object's motion state. Proposed name: `common_ResetHudAndMotion`. |
 | `func_800ED7B4` | Approach the indexed angle in steps of four, two or one and keep the low byte. |
