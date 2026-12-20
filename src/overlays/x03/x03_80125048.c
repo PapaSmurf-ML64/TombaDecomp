@@ -199,10 +199,153 @@ checkView:
     }
 }
 
-void func_8012567C(Obj *obj);
+/* Alternate timed movement and turns, advancing when the player is in range. */
+void func_8012567C(Obj *obj) {
+    s16 *state = (s16 *)((u8 *)obj + 0xB4);
 
-/* NONMATCHING: 10/527 words differ in case 5 turn animation register allocation and scheduling. */
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_80125048", func_8012567C);
+    switch (obj->unk7) {
+    case 0:
+        obj->unk7++;
+        obj->unk20 = D_801350A4[func_80022570() & 7];
+        if (state[0]) {
+            ANIM(obj) = 7;
+        } else {
+            ANIM(obj) = 30;
+        }
+        obj->unk24 = D_801388B4[ANIM(obj)];
+        setBounds(obj);
+        break;
+    case 1:
+        alignGround(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk7++;
+        }
+        break;
+    case 2:
+        if (state[0]) {
+            state[1] = 1;
+            obj->unk7 = 7;
+            ANIM(obj) = 13;
+            obj->unk8C = 0;
+        } else {
+            ANIM(obj) = 27;
+            obj->unk7++;
+        }
+        obj->unk24 = D_801388B4[ANIM(obj)];
+        setBounds(obj);
+        break;
+    case 3:
+        if (func_80022A50(obj)) {
+            obj->unk28 = D_80077214;
+            obj->unk20 = D_8013509C[func_80022570() & 7];
+            if ((s16)func_800224B0(obj) != obj->unk2E) {
+                obj->unk22 = 30;
+                obj->unk7 = 5;
+                ANIM(obj) = 29;
+            } else {
+                ANIM(obj) = 3;
+                obj->unk7++;
+            }
+            obj->unk24 = D_801388B4[ANIM(obj)];
+            setBounds(obj);
+        }
+        break;
+    case 4:
+        if (--obj->unk20 != -1) {
+            func_80022644(obj);
+            func_80022A50(obj);
+            alignSlope(obj);
+            if (func_80124A44(obj, (s16)obj->unk2E)) {
+                obj->unk22 = 60;
+                STORE_ANIM(obj, 29);
+                obj->unk7++;
+                obj->unk24 = D_801388B4[29];
+                setBounds(obj);
+            } else if (!((D_1F8001F8 + D_1F800198) & 63) &&
+                       (s16)func_800224B0(obj) != obj->unk2E) {
+                obj->unk22 = 30;
+                STORE_ANIM(obj, 29);
+                obj->unk7++;
+                obj->unk24 = D_801388B4[29];
+                setBounds(obj);
+            }
+        } else {
+            obj->unk6 = 1;
+            obj->unk7 = 2;
+        }
+        break;
+    case 5:
+        if (func_80022A50(obj)) {
+            STORE_ANIM(obj, 3);
+            obj->unk7++;
+            obj->unk2E = 1 - obj->unk2E;
+            obj->unk24 = D_801388B4[3];
+            setBounds(obj);
+        }
+        break;
+    case 6:
+        func_80022A50(obj);
+        if (--obj->unk22 == -1) {
+            obj->unk7 = 4;
+        }
+        break;
+    case 7:
+        if (func_80022A50(obj)) {
+            obj->unk20 = D_8013507C[func_80022570() & 7];
+            state[1] = 1;
+            obj->unk28 = D_800771FC;
+            STORE_ANIM(obj, 12);
+            obj->unk24 = D_801388B4[12];
+            setBounds(obj);
+            if ((s16)func_800224B0(obj) != obj->unk2E) {
+                obj->unk7 = 9;
+                obj->unk22 = 20;
+            } else {
+                obj->unk7++;
+            }
+        }
+        break;
+    case 8:
+        if (playerInRange(obj, 32, 160, 64)) {
+            obj->unk7 = 0;
+            obj->unk6++;
+            break;
+        }
+        if (!--obj->unk20) {
+            obj->unk7 = 10;
+            state[1] = 0;
+            STORE_ANIM(obj, 14);
+            obj->unk24 = D_801388B4[14];
+            setBounds(obj);
+        } else {
+            func_80022644(obj);
+            func_80022A50(obj);
+            alignSlope(obj);
+            if (func_80124A44(obj, (s16)obj->unk2E)) {
+                obj->unk22 = 60;
+                obj->unk7++;
+            } else if (!((D_1F8001F8 + D_1F800198) & 63) &&
+                       (s16)func_800224B0(obj) != obj->unk2E) {
+                obj->unk22 = 30;
+                obj->unk7++;
+            }
+        }
+        break;
+    case 9:
+        func_80022A50(obj);
+        if (--obj->unk22 == -1) {
+            obj->unk7--;
+            obj->unk2E = 1 - obj->unk2E;
+        }
+        break;
+    case 10:
+        if (func_80022A50(obj)) {
+            obj->unk6 = 1;
+            obj->unk7 = 0;
+        }
+        break;
+    }
+}
 
 /* Hold a variant-specific animation for a random interval, then play its exit. */
 void func_80125EB8(Obj *obj) {
@@ -790,8 +933,57 @@ void func_8012754C(Obj *obj) {
     }
 }
 
-/* NONMATCHING: 11/116 words differ in movement table and animation store scheduling. */
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_80125048", func_80127B48);
+/* Start the spinning object and accelerate downward as it moves. */
+void func_80127B48(Obj *obj) {
+    switch (obj->unk4) {
+    case 0:
+        obj->unk4++;
+        obj->unk1E = 11;
+        obj->unkA = 2;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk3C = D_1F8002DC[0];
+        ANIM(obj) = 5;
+        obj->unk24 = D_801388B4[5];
+        func_800229FC(obj);
+        break;
+    case 1:
+        if (func_80022E44(obj)) {
+            switch (obj->unk5) {
+            case 0:
+                obj->unkB = 1;
+                obj->unkF = 4;
+                obj->unk82 = -1024;
+                obj->unk28 = D_8007722C;
+                ANIM(obj) = 5;
+                obj->unk5++;
+                obj->unk24 = D_801388B4[5];
+                func_800229FC(obj);
+                break;
+            case 1:
+                func_80022618(obj, 1 - obj->unk2E);
+                obj->unk82 += 64;
+                if (obj->unk82 > 1024) {
+                    obj->unk82 = 1024;
+                }
+                obj->y.w += obj->unk82 << 8;
+                break;
+            }
+            if (obj->unk2E & 1) {
+                obj->unk8C = (obj->unk8C + 20) & 255;
+            } else {
+                obj->unk8C = (obj->unk8C - 20) & 255;
+            }
+        } else {
+            obj->unk4 = 3;
+        }
+        break;
+    case 2:
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
 
 #undef STORE_ANIM
 #undef ANIM
