@@ -2,63 +2,9 @@
 
 extern u8 D_8009C11A, D_8009C213, D_8009C426;
 
-/* Probe the wall on the side selected by the surface and facing. */
-static inline s16 probeSide(Obj *obj) {
-    s16 offset, side;
-
-    if (*(s16 *)&obj->unkB6) {
-        if (!obj->unkB0) {
-            if (obj->unk2E & 1) {
-                offset = -16;
-                side = 1;
-            } else {
-                offset = 16;
-                side = 0;
-            }
-        } else {
-            if (obj->unk2E & 1) {
-                offset = 16;
-                side = 0;
-            } else {
-                offset = -16;
-                side = 1;
-            }
-        }
-    } else if (obj->unk8C & 128) {
-        offset = -16;
-        side = 1;
-    } else {
-        offset = 16;
-        side = 0;
-    }
-    return func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i, side);
-}
-
-/* Turn toward the ceiling until aligned or the delay expires. */
-static inline void alignWithCeiling(Obj *obj) {
-    if (obj->unk2E & 1) {
-        obj->unk8C -= 4;
-    } else {
-        obj->unk8C += 4;
-    }
-    obj->unk8C &= 255;
-    if (obj->unk20) {
-        obj->unk20--;
-    }
-    if (func_80043D2C((u8 *)obj, obj->unk40->h.i, (s16)(obj->y.h.i - 16))) {
-        obj->unk84 = (-D_1F80027E * 4 + 128) & 255;
-        if (!obj->unk20 || obj->unk8C == obj->unk84) {
-            obj->unk5 = 3;
-            obj->unk6 = 0;
-        }
-    } else if (!obj->unk20) {
-        obj->unk5 = 3;
-        obj->unk6 = 0;
-    }
-}
-
 /* Turn onto a wall and switch to floor or ceiling movement at its end. */
 void func_8012F908(Obj *obj) {
+    s16 wallHit;
     s16 *data;
     s32 dx, dy, hit, target, angle;
 
@@ -115,7 +61,37 @@ void func_8012F908(Obj *obj) {
         }
         obj->y.w += dy << 8;
         obj->unk40->w += dx << 8;
-        if (!probeSide(obj)) {
+        {
+            s16 offset, side;
+
+            if (*(s16 *)&obj->unkB6) {
+                if (!obj->unkB0) {
+                    if (obj->unk2E & 1) {
+                        offset = -16;
+                        side = 1;
+                    } else {
+                        offset = 16;
+                        side = 0;
+                    }
+                } else {
+                    if (obj->unk2E & 1) {
+                        offset = 16;
+                        side = 0;
+                    } else {
+                        offset = -16;
+                        side = 1;
+                    }
+                }
+            } else if (obj->unk8C & 128) {
+                offset = -16;
+                side = 1;
+            } else {
+                offset = 16;
+                side = 0;
+            }
+            wallHit = func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i, side);
+        }
+        if (!wallHit) {
             if (obj->unkB0 & 1) {
                 obj->unk20 = 16;
                 obj->unk6 = 6;
@@ -160,7 +136,25 @@ void func_8012F908(Obj *obj) {
             obj->unk28 = D_80077208;
             func_80022618(obj, 1 - obj->unk2E);
             obj->y.w -= 0x10000;
-            alignWithCeiling(obj);
+            if (obj->unk2E & 1) {
+                obj->unk8C -= 4;
+            } else {
+                obj->unk8C += 4;
+            }
+            obj->unk8C &= 255;
+            if (obj->unk20) {
+                obj->unk20--;
+            }
+            if (func_80043D2C((u8 *)obj, obj->unk40->h.i, (s16)(obj->y.h.i - 16))) {
+                obj->unk84 = (-D_1F80027E * 4 + 128) & 255;
+                if (!obj->unk20 || obj->unk8C == obj->unk84) {
+                    obj->unk5 = 3;
+                    obj->unk6 = 0;
+                }
+            } else if (!obj->unk20) {
+                obj->unk5 = 3;
+                obj->unk6 = 0;
+            }
         } else {
             func_80022714(obj, D_80077214);
             obj->y.w += 0xC000;
@@ -197,7 +191,37 @@ void func_8012F908(Obj *obj) {
             func_80022714(obj, D_80077214);
             obj->y.h.i++;
         }
-        if (probeSide(obj)) {
+        {
+            s16 offset, side;
+
+            if (*(s16 *)&obj->unkB6) {
+                if (!obj->unkB0) {
+                    if (obj->unk2E & 1) {
+                        offset = -16;
+                        side = 1;
+                    } else {
+                        offset = 16;
+                        side = 0;
+                    }
+                } else {
+                    if (obj->unk2E & 1) {
+                        offset = 16;
+                        side = 0;
+                    } else {
+                        offset = -16;
+                        side = 1;
+                    }
+                }
+            } else if (obj->unk8C & 128) {
+                offset = -16;
+                side = 1;
+            } else {
+                offset = 16;
+                side = 0;
+            }
+            wallHit = func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i, side);
+        }
+        if (wallHit) {
             obj->unk6 = 2;
             if (data[1]) {
                 data[1] = 0;
@@ -217,7 +241,25 @@ void func_8012F908(Obj *obj) {
         obj->unk28 = D_80077208;
         func_80022618(obj, 1 - obj->unk2E);
         obj->y.w += 0xC000;
-        alignWithCeiling(obj);
+        if (obj->unk2E & 1) {
+            obj->unk8C -= 4;
+        } else {
+            obj->unk8C += 4;
+        }
+        obj->unk8C &= 255;
+        if (obj->unk20) {
+            obj->unk20--;
+        }
+        if (func_80043D2C((u8 *)obj, obj->unk40->h.i, (s16)(obj->y.h.i - 16))) {
+            obj->unk84 = (-D_1F80027E * 4 + 128) & 255;
+            if (!obj->unk20 || obj->unk8C == obj->unk84) {
+                obj->unk5 = 3;
+                obj->unk6 = 0;
+            }
+        } else if (!obj->unk20) {
+            obj->unk5 = 3;
+            obj->unk6 = 0;
+        }
         break;
     }
 }
@@ -304,13 +346,6 @@ void func_80130284(Obj *obj) {
 
 extern void *D_8013DAB8, *D_8013DAC4, *D_8013DAC8;
 
-/* Read the slope beneath the object and convert it to a rotation. */
-static inline void checkSlope(Obj *obj) {
-    if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16)) {
-        obj->unk84 = (-D_1F80027E * 4) & 255;
-    }
-}
-
 /* Wait, climb into position and follow the slope to the stopping point. */
 void func_801303D4(Obj *obj) {
     switch (obj->unk6) {
@@ -347,7 +382,9 @@ void func_801303D4(Obj *obj) {
     case 3:
         func_80022A50(obj);
         func_80022644(obj);
-        checkSlope(obj);
+        if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16)) {
+            obj->unk84 = (-D_1F80027E * 4) & 255;
+        }
         if (obj->unk40->h.i < 1278) {
             obj->unk6++;
         }
@@ -355,7 +392,9 @@ void func_801303D4(Obj *obj) {
     case 4:
         obj->unk2E = 0;
         obj->y.h.i += 4;
-        checkSlope(obj);
+        if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16)) {
+            obj->unk84 = (-D_1F80027E * 4) & 255;
+        }
         *(s32 *)((u8 *)obj + 0x8C) = obj->unk84;
         *(s16 *)&obj->unkAC = 0;
         obj->unk6++;
@@ -462,7 +501,9 @@ void func_80130630(Obj *obj) {
                     obj->unk24 = D_8013DAB8;
                     func_800229FC(obj);
                     obj->y.h.i += 4;
-                    checkSlope(obj);
+                    if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16)) {
+                        obj->unk84 = (-D_1F80027E * 4) & 255;
+                    }
                     obj->unk6++;
                 }
                 break;
@@ -487,16 +528,6 @@ void func_80130630(Obj *obj) {
 extern void **D_8013BCB4[];
 extern void *D_8013D9EC, *D_8013D9F8;
 
-/* Set up the current animation and collision bounds. */
-static inline void setPartBounds(Obj *obj) {
-    obj->unk24 = *D_8013BCB4[obj->unk3];
-    obj->unk3C = D_1F8002D4[0];
-    obj->unk6C = 11;
-    obj->unk6E = 22;
-    obj->unk70 = 16;
-    obj->unk72 = 32;
-}
-
 /* Spawn the second part on progress step two, then play each part's final animation. */
 void func_80130914(Obj *obj) {
     Obj *part;
@@ -509,7 +540,12 @@ void func_80130914(Obj *obj) {
         obj->unk4++;
         obj->unk1E = 8;
         obj->unkD = 128;
-        setPartBounds(obj);
+        obj->unk24 = *D_8013BCB4[obj->unk3];
+        obj->unk3C = D_1F8002D4[0];
+        obj->unk6C = 11;
+        obj->unk6E = 22;
+        obj->unk70 = 16;
+        obj->unk72 = 32;
         func_800229FC(obj);
         progress = &D_8009C1BD;
         if (*progress >= 3) {
@@ -542,7 +578,12 @@ void func_80130914(Obj *obj) {
                     part->z.w = obj->z.w;
                     part->unk1E = 7;
                     part->unkD = 0;
-                    setPartBounds(part);
+                    part->unk24 = *D_8013BCB4[part->unk3];
+                    part->unk3C = D_1F8002D4[0];
+                    part->unk6C = 11;
+                    part->unk6E = 22;
+                    part->unk70 = 16;
+                    part->unk72 = 32;
                     part->unk4 = 2;
                     part->unk5 = 0;
                     part->unk6 = 0;
@@ -717,29 +758,9 @@ typedef struct X01RollState {
     s32 nextSound;
 } X01RollState;
 
-/* Reset the rolling object to its starting position when the camera leaves the route. */
-static inline void resetRoll(Obj *obj) {
-    if ((u16)(D_1F800176 - 320) > 760) {
-        obj->unk4 = 1;
-        obj->unk5 = 0;
-        obj->x.h.i = obj->unkB4;
-        obj->y.h.i = obj->unkB6;
-        obj->z.h.i = obj->unkB8;
-    }
-}
-
-static inline int nearRoll(Obj *obj) {
-    /* GCC otherwise swaps the axis pointer and player X registers. */
-    register Fix32 *axis asm("v1") = obj->unk40;
-    s16 dx = D_1F80016A - axis->h.i;
-    if ((u16)(dx + 100) >= 201) {
-        return 0;
-    }
-    return (u16)(D_1F80016E - obj->y.h.i + 80) < 121;
-}
-
 /* Follow the slope, bounce at the edge and advance the event when the object settles. */
 void func_80130FDC(Obj *obj) {
+    s32 nearby;
     X01RollState *state = (X01RollState *)&obj->unkB4;
     Obj *child;
     Fix32 position[3];
@@ -813,13 +834,25 @@ void func_80130FDC(Obj *obj) {
             } else {
                 obj->y.h.i += 5;
                 if (obj->y.h.i > D_1F80017A[0]) {
-                    resetRoll(obj);
+                    if ((u16)(D_1F800176 - 320) > 760) {
+                        obj->unk4 = 1;
+                        obj->unk5 = 0;
+                        obj->x.h.i = obj->unkB4;
+                        obj->y.h.i = obj->unkB6;
+                        obj->z.h.i = obj->unkB8;
+                    }
                 }
             }
             break;
         case 2:
             if (!obj->unk1) {
-                resetRoll(obj);
+                if ((u16)(D_1F800176 - 320) > 760) {
+                    obj->unk4 = 1;
+                    obj->unk5 = 0;
+                    obj->x.h.i = obj->unkB4;
+                    obj->y.h.i = obj->unkB6;
+                    obj->z.h.i = obj->unkB8;
+                }
             } else {
                 obj->y.h.i += 5;
                 if ((u16)(D_1F80016A - obj->unk40->h.i + 120) < 185) {
@@ -831,7 +864,13 @@ void func_80130FDC(Obj *obj) {
         case 3:
             if (!obj->unk1) {
                 if (obj->unk40->h.i < 1428) {
-                    resetRoll(obj);
+                    if ((u16)(D_1F800176 - 320) > 760) {
+                        obj->unk4 = 1;
+                        obj->unk5 = 0;
+                        obj->x.h.i = obj->unkB4;
+                        obj->y.h.i = obj->unkB6;
+                        obj->z.h.i = obj->unkB8;
+                    }
                 } else {
                     obj->unk40->h.i = 1600;
                     obj->y.h.i = -178;
@@ -924,7 +963,13 @@ void func_80130FDC(Obj *obj) {
             break;
         case 4:
             if (!obj->unk1) {
-                resetRoll(obj);
+                if ((u16)(D_1F800176 - 320) > 760) {
+                    obj->unk4 = 1;
+                    obj->unk5 = 0;
+                    obj->x.h.i = obj->unkB4;
+                    obj->y.h.i = obj->unkB6;
+                    obj->z.h.i = obj->unkB8;
+                }
             } else {
                 func_80022618(obj, 0);
                 obj->unk7E += 48;
@@ -939,7 +984,13 @@ void func_80130FDC(Obj *obj) {
             break;
         case 5:
             if (!obj->unk1) {
-                resetRoll(obj);
+                if ((u16)(D_1F800176 - 320) > 760) {
+                    obj->unk4 = 1;
+                    obj->unk5 = 0;
+                    obj->x.h.i = obj->unkB4;
+                    obj->y.h.i = obj->unkB6;
+                    obj->z.h.i = obj->unkB8;
+                }
             } else if (obj->unk69) {
                 obj->unk5 = 3;
                 obj->unk7C = 512;
@@ -1006,7 +1057,17 @@ void func_80130FDC(Obj *obj) {
             }
             break;
         case 4:
-            if (nearRoll(obj)) {
+            {
+                /* GCC otherwise swaps the axis pointer and player X registers. */
+                register Fix32 *axis asm("v1") = obj->unk40;
+                s16 dx = D_1F80016A - axis->h.i;
+                if ((u16)(dx + 100) >= 201) {
+                    nearby = 0;
+                } else {
+                    nearby = (u16)(D_1F80016E - obj->y.h.i + 80) < 121;
+                }
+            }
+            if (nearby) {
                 D_8009C218 = 2;
                 func_8001E31C(180, 0);
                 obj->unk5++;
@@ -1165,118 +1226,85 @@ void func_80131D74(Obj *obj) {
 
 extern void *D_8013E3AC[], *D_8013E3EC[], *D_8013E3DC;
 
-/* Step along the current heading and use its nearest animation. */
-static inline void moveChainHead(Obj *obj) {
-    obj->unk40->w += D_8007DB88[obj->unk88 & 255] * obj->unk80 >> 4;
-    obj->y.w += D_8007D988[obj->unk88 & 255] * obj->unk80 >> 4;
-    *(s16 *)&obj->unkAC = ((obj->unk88 + 8) & 255) >> 4;
-    obj->unk24 = D_8013E3AC[*(s16 *)&obj->unkAC];
-}
-
-/* Turn one step in the requested direction until the target heading is reached. */
-static inline void turnChainHead(Obj *obj, s32 delta) {
-    switch (obj->unk7) {
-    case 0:
-        if (obj->unk30 != obj->unk88) {
-            obj->unk7++;
-        } else {
-            obj->unk7 = 2;
-        }
-        break;
-    case 1:
-        obj->unk88 = (obj->unk88 + delta) & 255;
-        if (obj->unk88 == obj->unk30) {
-            obj->unk7 = 2;
-        }
-        break;
-    case 2:
-        obj->unk7 = 0;
-        obj->unk6++;
-        break;
-    }
-    obj->unk84 = obj->unk88;
-    moveChainHead(obj);
-}
-
-/* Initialize the chain with a common heading and a delay for the head. */
-static inline void initChainHead(Obj *obj, s16 duration) {
-    Obj *part;
-
-    /* Use scalar stores to finish setup before loading the animation. */
-    *(u8 *)obj = 1;
-    *(s16 *)((u8 *)obj + 0x7A) = 16;
-    *(s16 *)((u8 *)obj + 0x74) = 32;
-    *(s32 *)((u8 *)obj + 0x84) = 192;
-    *(s32 *)((u8 *)obj + 0x88) = 192;
-    *(s16 *)((u8 *)obj + 0x20) = duration;
-    *(s16 *)((u8 *)obj + 0x80) = 256;
-    obj->unk7 = 0;
-    *(s32 *)((u8 *)obj + 0x8C) = 0;
-    *(s16 *)((u8 *)obj + 0xAC) = 12;
-    obj->unk6++;
-    obj->unk24 = D_8013E3DC;
-    func_800229FC(obj);
-    for (part = obj->unk94; part; part = part->unk94) {
-        part->unk84 = 192;
-        part->unk20 = 16;
-        part->unk0 = 1;
-    }
-}
-
-/* Take the shorter turn to the target and move one step. */
-static inline void steerChainHead(Obj *obj) {
-    u8 delta;
-
-    switch (obj->unk7) {
-    case 0:
-        delta = obj->unk30 - obj->unk88;
-        if (!delta) {
-            obj->unk7 = 3;
-        } else if (delta < 128u) {
-            obj->unk7++;
-        } else {
-            obj->unk7 = 2;
-        }
-        break;
-    case 1:
-        obj->unk88 = (obj->unk88 + 1) & 255;
-        if (obj->unk88 == obj->unk30) {
-            obj->unk7 = 3;
-        }
-        break;
-    case 2:
-        obj->unk88 = (obj->unk88 - 1) & 255;
-        if (obj->unk88 == obj->unk30) {
-            obj->unk7 = 3;
-        }
-        break;
-    case 3:
-        obj->unk7 = 0;
-        obj->unk6++;
-        break;
-    }
-    obj->unk84 = obj->unk88;
-    moveChainHead(obj);
-}
-
 /* Steer the moving chain around contacts and reverse at the two X limits. */
 void func_80131E9C(Obj *obj) {
     s32 contact;
 
     switch (obj->unk6) {
     case 0:
-        initChainHead(obj, 110);
+        {
+            Obj *part;
+
+            /* Use scalar stores to finish setup before loading the animation. */
+            *(u8 *)obj = 1;
+            *(s16 *)((u8 *)obj + 0x7A) = 16;
+            *(s16 *)((u8 *)obj + 0x74) = 32;
+            *(s32 *)((u8 *)obj + 0x84) = 192;
+            *(s32 *)((u8 *)obj + 0x88) = 192;
+            *(s16 *)((u8 *)obj + 0x20) = 110;
+            *(s16 *)((u8 *)obj + 0x80) = 256;
+            obj->unk7 = 0;
+            *(s32 *)((u8 *)obj + 0x8C) = 0;
+            *(s16 *)((u8 *)obj + 0xAC) = 12;
+            obj->unk6++;
+            obj->unk24 = D_8013E3DC;
+            func_800229FC(obj);
+            for (part = obj->unk94; part; part = part->unk94) {
+                part->unk84 = 192;
+                part->unk20 = 16;
+                part->unk0 = 1;
+            }
+        }
         break;
     case 1:
         func_80131D74(obj);
-        moveChainHead(obj);
+        obj->unk40->w += D_8007DB88[obj->unk88 & 255] * obj->unk80 >> 4;
+        obj->y.w += D_8007D988[obj->unk88 & 255] * obj->unk80 >> 4;
+        *(s16 *)&obj->unkAC = ((obj->unk88 + 8) & 255) >> 4;
+        obj->unk24 = D_8013E3AC[*(s16 *)&obj->unkAC];
         break;
     case 2:
         obj->unk30 = 0;
         obj->unk6++;
         /* fall through */
     case 3:
-        steerChainHead(obj);
+        {
+            u8 delta;
+
+            switch (obj->unk7) {
+            case 0:
+                delta = obj->unk30 - obj->unk88;
+                if (!delta) {
+                    obj->unk7 = 3;
+                } else if (delta < 128u) {
+                    obj->unk7++;
+                } else {
+                    obj->unk7 = 2;
+                }
+                break;
+            case 1:
+                obj->unk88 = (obj->unk88 + 1) & 255;
+                if (obj->unk88 == obj->unk30) {
+                    obj->unk7 = 3;
+                }
+                break;
+            case 2:
+                obj->unk88 = (obj->unk88 - 1) & 255;
+                if (obj->unk88 == obj->unk30) {
+                    obj->unk7 = 3;
+                }
+                break;
+            case 3:
+                obj->unk7 = 0;
+                obj->unk6++;
+                break;
+            }
+            obj->unk84 = obj->unk88;
+            obj->unk40->w += D_8007DB88[obj->unk88 & 255] * obj->unk80 >> 4;
+            obj->y.w += D_8007D988[obj->unk88 & 255] * obj->unk80 >> 4;
+            *(s16 *)&obj->unkAC = ((obj->unk88 + 8) & 255) >> 4;
+            obj->unk24 = D_8013E3AC[*(s16 *)&obj->unkAC];
+        }
         break;
     case 4:
         obj->unk20 = -4096;
@@ -1284,7 +1312,10 @@ void func_80131E9C(Obj *obj) {
         /* fall through */
     case 5:
         func_80131D74(obj);
-        moveChainHead(obj);
+        obj->unk40->w += D_8007DB88[obj->unk88 & 255] * obj->unk80 >> 4;
+        obj->y.w += D_8007D988[obj->unk88 & 255] * obj->unk80 >> 4;
+        *(s16 *)&obj->unkAC = ((obj->unk88 + 8) & 255) >> 4;
+        obj->unk24 = D_8013E3AC[*(s16 *)&obj->unkAC];
         if (obj->unk40->h.i > 1360) {
             if (obj->y.h.i >= -320) {
                 obj->unk6 = 27;
@@ -1311,7 +1342,43 @@ void func_80131E9C(Obj *obj) {
         obj->unk6++;
         /* fall through */
     case 7:
-        steerChainHead(obj);
+        {
+            u8 delta;
+
+            switch (obj->unk7) {
+            case 0:
+                delta = obj->unk30 - obj->unk88;
+                if (!delta) {
+                    obj->unk7 = 3;
+                } else if (delta < 128u) {
+                    obj->unk7++;
+                } else {
+                    obj->unk7 = 2;
+                }
+                break;
+            case 1:
+                obj->unk88 = (obj->unk88 + 1) & 255;
+                if (obj->unk88 == obj->unk30) {
+                    obj->unk7 = 3;
+                }
+                break;
+            case 2:
+                obj->unk88 = (obj->unk88 - 1) & 255;
+                if (obj->unk88 == obj->unk30) {
+                    obj->unk7 = 3;
+                }
+                break;
+            case 3:
+                obj->unk7 = 0;
+                obj->unk6++;
+                break;
+            }
+            obj->unk84 = obj->unk88;
+            obj->unk40->w += D_8007DB88[obj->unk88 & 255] * obj->unk80 >> 4;
+            obj->y.w += D_8007D988[obj->unk88 & 255] * obj->unk80 >> 4;
+            *(s16 *)&obj->unkAC = ((obj->unk88 + 8) & 255) >> 4;
+            obj->unk24 = D_8013E3AC[*(s16 *)&obj->unkAC];
+        }
         break;
     case 8:
         obj->unk20 = -4096;
@@ -1319,7 +1386,10 @@ void func_80131E9C(Obj *obj) {
         /* fall through */
     case 9:
         func_80131D74(obj);
-        moveChainHead(obj);
+        obj->unk40->w += D_8007DB88[obj->unk88 & 255] * obj->unk80 >> 4;
+        obj->y.w += D_8007D988[obj->unk88 & 255] * obj->unk80 >> 4;
+        *(s16 *)&obj->unkAC = ((obj->unk88 + 8) & 255) >> 4;
+        obj->unk24 = D_8013E3AC[*(s16 *)&obj->unkAC];
         if (obj->y.h.i < -320) {
             obj->unk6 = 18;
             obj->unk7 = 0;
@@ -1330,7 +1400,43 @@ void func_80131E9C(Obj *obj) {
         obj->unk6++;
         /* fall through */
     case 11:
-        steerChainHead(obj);
+        {
+            u8 delta;
+
+            switch (obj->unk7) {
+            case 0:
+                delta = obj->unk30 - obj->unk88;
+                if (!delta) {
+                    obj->unk7 = 3;
+                } else if (delta < 128u) {
+                    obj->unk7++;
+                } else {
+                    obj->unk7 = 2;
+                }
+                break;
+            case 1:
+                obj->unk88 = (obj->unk88 + 1) & 255;
+                if (obj->unk88 == obj->unk30) {
+                    obj->unk7 = 3;
+                }
+                break;
+            case 2:
+                obj->unk88 = (obj->unk88 - 1) & 255;
+                if (obj->unk88 == obj->unk30) {
+                    obj->unk7 = 3;
+                }
+                break;
+            case 3:
+                obj->unk7 = 0;
+                obj->unk6++;
+                break;
+            }
+            obj->unk84 = obj->unk88;
+            obj->unk40->w += D_8007DB88[obj->unk88 & 255] * obj->unk80 >> 4;
+            obj->y.w += D_8007D988[obj->unk88 & 255] * obj->unk80 >> 4;
+            *(s16 *)&obj->unkAC = ((obj->unk88 + 8) & 255) >> 4;
+            obj->unk24 = D_8013E3AC[*(s16 *)&obj->unkAC];
+        }
         break;
     case 12:
         obj->unk20 = -4096;
@@ -1338,7 +1444,10 @@ void func_80131E9C(Obj *obj) {
         /* fall through */
     case 13:
         func_80131D74(obj);
-        moveChainHead(obj);
+        obj->unk40->w += D_8007DB88[obj->unk88 & 255] * obj->unk80 >> 4;
+        obj->y.w += D_8007D988[obj->unk88 & 255] * obj->unk80 >> 4;
+        *(s16 *)&obj->unkAC = ((obj->unk88 + 8) & 255) >> 4;
+        obj->unk24 = D_8013E3AC[*(s16 *)&obj->unkAC];
         if (obj->y.h.i < -320) {
             obj->unk6++;
             obj->unk7 = 0;
@@ -1349,7 +1458,43 @@ void func_80131E9C(Obj *obj) {
         obj->unk6++;
         /* fall through */
     case 15:
-        steerChainHead(obj);
+        {
+            u8 delta;
+
+            switch (obj->unk7) {
+            case 0:
+                delta = obj->unk30 - obj->unk88;
+                if (!delta) {
+                    obj->unk7 = 3;
+                } else if (delta < 128u) {
+                    obj->unk7++;
+                } else {
+                    obj->unk7 = 2;
+                }
+                break;
+            case 1:
+                obj->unk88 = (obj->unk88 + 1) & 255;
+                if (obj->unk88 == obj->unk30) {
+                    obj->unk7 = 3;
+                }
+                break;
+            case 2:
+                obj->unk88 = (obj->unk88 - 1) & 255;
+                if (obj->unk88 == obj->unk30) {
+                    obj->unk7 = 3;
+                }
+                break;
+            case 3:
+                obj->unk7 = 0;
+                obj->unk6++;
+                break;
+            }
+            obj->unk84 = obj->unk88;
+            obj->unk40->w += D_8007DB88[obj->unk88 & 255] * obj->unk80 >> 4;
+            obj->y.w += D_8007D988[obj->unk88 & 255] * obj->unk80 >> 4;
+            *(s16 *)&obj->unkAC = ((obj->unk88 + 8) & 255) >> 4;
+            obj->unk24 = D_8013E3AC[*(s16 *)&obj->unkAC];
+        }
         break;
     case 16:
         obj->unk20 = -4096;
@@ -1357,7 +1502,10 @@ void func_80131E9C(Obj *obj) {
         /* fall through */
     case 17:
         func_80131D74(obj);
-        moveChainHead(obj);
+        obj->unk40->w += D_8007DB88[obj->unk88 & 255] * obj->unk80 >> 4;
+        obj->y.w += D_8007D988[obj->unk88 & 255] * obj->unk80 >> 4;
+        *(s16 *)&obj->unkAC = ((obj->unk88 + 8) & 255) >> 4;
+        obj->unk24 = D_8013E3AC[*(s16 *)&obj->unkAC];
         if (obj->unk40->h.i < 280) {
             if (obj->y.h.i >= -320) {
                 obj->unk6 = 18;
@@ -1384,7 +1532,30 @@ void func_80131E9C(Obj *obj) {
         obj->unk6++;
         /* fall through */
     case 19:
-        turnChainHead(obj, -1);
+        switch (obj->unk7) {
+        case 0:
+            if (obj->unk30 != obj->unk88) {
+                obj->unk7++;
+            } else {
+                obj->unk7 = 2;
+            }
+            break;
+        case 1:
+            obj->unk88 = (obj->unk88 - 1) & 255;
+            if (obj->unk88 == obj->unk30) {
+                obj->unk7 = 2;
+            }
+            break;
+        case 2:
+            obj->unk7 = 0;
+            obj->unk6++;
+            break;
+        }
+        obj->unk84 = obj->unk88;
+        obj->unk40->w += D_8007DB88[obj->unk88 & 255] * obj->unk80 >> 4;
+        obj->y.w += D_8007D988[obj->unk88 & 255] * obj->unk80 >> 4;
+        *(s16 *)&obj->unkAC = ((obj->unk88 + 8) & 255) >> 4;
+        obj->unk24 = D_8013E3AC[*(s16 *)&obj->unkAC];
         break;
     case 20:
         obj->unk6 = 4;
@@ -1395,14 +1566,60 @@ void func_80131E9C(Obj *obj) {
         obj->unk6++;
         /* fall through */
     case 22:
-        turnChainHead(obj, -1);
+        switch (obj->unk7) {
+        case 0:
+            if (obj->unk30 != obj->unk88) {
+                obj->unk7++;
+            } else {
+                obj->unk7 = 2;
+            }
+            break;
+        case 1:
+            obj->unk88 = (obj->unk88 - 1) & 255;
+            if (obj->unk88 == obj->unk30) {
+                obj->unk7 = 2;
+            }
+            break;
+        case 2:
+            obj->unk7 = 0;
+            obj->unk6++;
+            break;
+        }
+        obj->unk84 = obj->unk88;
+        obj->unk40->w += D_8007DB88[obj->unk88 & 255] * obj->unk80 >> 4;
+        obj->y.w += D_8007D988[obj->unk88 & 255] * obj->unk80 >> 4;
+        *(s16 *)&obj->unkAC = ((obj->unk88 + 8) & 255) >> 4;
+        obj->unk24 = D_8013E3AC[*(s16 *)&obj->unkAC];
         break;
     case 24:
         obj->unk30 = 0;
         obj->unk6++;
         /* fall through */
     case 25:
-        turnChainHead(obj, 1);
+        switch (obj->unk7) {
+        case 0:
+            if (obj->unk30 != obj->unk88) {
+                obj->unk7++;
+            } else {
+                obj->unk7 = 2;
+            }
+            break;
+        case 1:
+            obj->unk88 = (obj->unk88 + 1) & 255;
+            if (obj->unk88 == obj->unk30) {
+                obj->unk7 = 2;
+            }
+            break;
+        case 2:
+            obj->unk7 = 0;
+            obj->unk6++;
+            break;
+        }
+        obj->unk84 = obj->unk88;
+        obj->unk40->w += D_8007DB88[obj->unk88 & 255] * obj->unk80 >> 4;
+        obj->y.w += D_8007D988[obj->unk88 & 255] * obj->unk80 >> 4;
+        *(s16 *)&obj->unkAC = ((obj->unk88 + 8) & 255) >> 4;
+        obj->unk24 = D_8013E3AC[*(s16 *)&obj->unkAC];
         break;
     case 26:
         obj->unk6 = 4;
@@ -1413,7 +1630,30 @@ void func_80131E9C(Obj *obj) {
         obj->unk6++;
         /* fall through */
     case 28:
-        turnChainHead(obj, 1);
+        switch (obj->unk7) {
+        case 0:
+            if (obj->unk30 != obj->unk88) {
+                obj->unk7++;
+            } else {
+                obj->unk7 = 2;
+            }
+            break;
+        case 1:
+            obj->unk88 = (obj->unk88 + 1) & 255;
+            if (obj->unk88 == obj->unk30) {
+                obj->unk7 = 2;
+            }
+            break;
+        case 2:
+            obj->unk7 = 0;
+            obj->unk6++;
+            break;
+        }
+        obj->unk84 = obj->unk88;
+        obj->unk40->w += D_8007DB88[obj->unk88 & 255] * obj->unk80 >> 4;
+        obj->y.w += D_8007D988[obj->unk88 & 255] * obj->unk80 >> 4;
+        *(s16 *)&obj->unkAC = ((obj->unk88 + 8) & 255) >> 4;
+        obj->unk24 = D_8013E3AC[*(s16 *)&obj->unkAC];
         break;
     case 23:
     case 29:
@@ -1427,18 +1667,79 @@ void func_80131E9C(Obj *obj) {
 void func_80132814(Obj *obj) {
     switch (obj->unk6) {
     case 0:
-        initChainHead(obj, 60);
+        {
+            Obj *part;
+
+            /* Use scalar stores to finish setup before loading the animation. */
+            *(u8 *)obj = 1;
+            *(s16 *)((u8 *)obj + 0x7A) = 16;
+            *(s16 *)((u8 *)obj + 0x74) = 32;
+            *(s32 *)((u8 *)obj + 0x84) = 192;
+            *(s32 *)((u8 *)obj + 0x88) = 192;
+            *(s16 *)((u8 *)obj + 0x20) = 60;
+            *(s16 *)((u8 *)obj + 0x80) = 256;
+            obj->unk7 = 0;
+            *(s32 *)((u8 *)obj + 0x8C) = 0;
+            *(s16 *)((u8 *)obj + 0xAC) = 12;
+            obj->unk6++;
+            obj->unk24 = D_8013E3DC;
+            func_800229FC(obj);
+            for (part = obj->unk94; part; part = part->unk94) {
+                part->unk84 = 192;
+                part->unk20 = 16;
+                part->unk0 = 1;
+            }
+        }
         break;
     case 1:
         func_80131D74(obj);
-        moveChainHead(obj);
+        obj->unk40->w += D_8007DB88[obj->unk88 & 255] * obj->unk80 >> 4;
+        obj->y.w += D_8007D988[obj->unk88 & 255] * obj->unk80 >> 4;
+        *(s16 *)&obj->unkAC = ((obj->unk88 + 8) & 255) >> 4;
+        obj->unk24 = D_8013E3AC[*(s16 *)&obj->unkAC];
         break;
     case 2:
         obj->unk30 = 0;
         obj->unk6++;
         /* fall through */
     case 3:
-        steerChainHead(obj);
+        {
+            u8 delta;
+
+            switch (obj->unk7) {
+            case 0:
+                delta = obj->unk30 - obj->unk88;
+                if (!delta) {
+                    obj->unk7 = 3;
+                } else if (delta < 128u) {
+                    obj->unk7++;
+                } else {
+                    obj->unk7 = 2;
+                }
+                break;
+            case 1:
+                obj->unk88 = (obj->unk88 + 1) & 255;
+                if (obj->unk88 == obj->unk30) {
+                    obj->unk7 = 3;
+                }
+                break;
+            case 2:
+                obj->unk88 = (obj->unk88 - 1) & 255;
+                if (obj->unk88 == obj->unk30) {
+                    obj->unk7 = 3;
+                }
+                break;
+            case 3:
+                obj->unk7 = 0;
+                obj->unk6++;
+                break;
+            }
+            obj->unk84 = obj->unk88;
+            obj->unk40->w += D_8007DB88[obj->unk88 & 255] * obj->unk80 >> 4;
+            obj->y.w += D_8007D988[obj->unk88 & 255] * obj->unk80 >> 4;
+            *(s16 *)&obj->unkAC = ((obj->unk88 + 8) & 255) >> 4;
+            obj->unk24 = D_8013E3AC[*(s16 *)&obj->unkAC];
+        }
         break;
     case 4:
         obj->unk20 = -4096;
@@ -1446,7 +1747,10 @@ void func_80132814(Obj *obj) {
         /* fall through */
     case 5:
         func_80131D74(obj);
-        moveChainHead(obj);
+        obj->unk40->w += D_8007DB88[obj->unk88 & 255] * obj->unk80 >> 4;
+        obj->y.w += D_8007D988[obj->unk88 & 255] * obj->unk80 >> 4;
+        *(s16 *)&obj->unkAC = ((obj->unk88 + 8) & 255) >> 4;
+        obj->unk24 = D_8013E3AC[*(s16 *)&obj->unkAC];
         if (obj->unk40->h.i > 1360) {
             obj->unk7 = 0;
             obj->unk6++;
@@ -1457,14 +1761,60 @@ void func_80132814(Obj *obj) {
         obj->unk6++;
         /* fall through */
     case 7:
-        turnChainHead(obj, -1);
+        switch (obj->unk7) {
+        case 0:
+            if (obj->unk30 != obj->unk88) {
+                obj->unk7++;
+            } else {
+                obj->unk7 = 2;
+            }
+            break;
+        case 1:
+            obj->unk88 = (obj->unk88 - 1) & 255;
+            if (obj->unk88 == obj->unk30) {
+                obj->unk7 = 2;
+            }
+            break;
+        case 2:
+            obj->unk7 = 0;
+            obj->unk6++;
+            break;
+        }
+        obj->unk84 = obj->unk88;
+        obj->unk40->w += D_8007DB88[obj->unk88 & 255] * obj->unk80 >> 4;
+        obj->y.w += D_8007D988[obj->unk88 & 255] * obj->unk80 >> 4;
+        *(s16 *)&obj->unkAC = ((obj->unk88 + 8) & 255) >> 4;
+        obj->unk24 = D_8013E3AC[*(s16 *)&obj->unkAC];
         break;
     case 8:
         obj->unk30 = 128;
         obj->unk6++;
         /* fall through */
     case 9:
-        turnChainHead(obj, 1);
+        switch (obj->unk7) {
+        case 0:
+            if (obj->unk30 != obj->unk88) {
+                obj->unk7++;
+            } else {
+                obj->unk7 = 2;
+            }
+            break;
+        case 1:
+            obj->unk88 = (obj->unk88 + 1) & 255;
+            if (obj->unk88 == obj->unk30) {
+                obj->unk7 = 2;
+            }
+            break;
+        case 2:
+            obj->unk7 = 0;
+            obj->unk6++;
+            break;
+        }
+        obj->unk84 = obj->unk88;
+        obj->unk40->w += D_8007DB88[obj->unk88 & 255] * obj->unk80 >> 4;
+        obj->y.w += D_8007D988[obj->unk88 & 255] * obj->unk80 >> 4;
+        *(s16 *)&obj->unkAC = ((obj->unk88 + 8) & 255) >> 4;
+        obj->unk24 = D_8013E3AC[*(s16 *)&obj->unkAC];
         break;
     case 10:
         obj->unk20 = -4096;
@@ -1472,7 +1822,10 @@ void func_80132814(Obj *obj) {
         /* fall through */
     case 11:
         func_80131D74(obj);
-        moveChainHead(obj);
+        obj->unk40->w += D_8007DB88[obj->unk88 & 255] * obj->unk80 >> 4;
+        obj->y.w += D_8007D988[obj->unk88 & 255] * obj->unk80 >> 4;
+        *(s16 *)&obj->unkAC = ((obj->unk88 + 8) & 255) >> 4;
+        obj->unk24 = D_8013E3AC[*(s16 *)&obj->unkAC];
         if (obj->unk40->h.i < 280) {
             obj->unk7 = 0;
             obj->unk6++;
@@ -1483,7 +1836,30 @@ void func_80132814(Obj *obj) {
         obj->unk6++;
         /* fall through */
     case 13:
-        turnChainHead(obj, -1);
+        switch (obj->unk7) {
+        case 0:
+            if (obj->unk30 != obj->unk88) {
+                obj->unk7++;
+            } else {
+                obj->unk7 = 2;
+            }
+            break;
+        case 1:
+            obj->unk88 = (obj->unk88 - 1) & 255;
+            if (obj->unk88 == obj->unk30) {
+                obj->unk7 = 2;
+            }
+            break;
+        case 2:
+            obj->unk7 = 0;
+            obj->unk6++;
+            break;
+        }
+        obj->unk84 = obj->unk88;
+        obj->unk40->w += D_8007DB88[obj->unk88 & 255] * obj->unk80 >> 4;
+        obj->y.w += D_8007D988[obj->unk88 & 255] * obj->unk80 >> 4;
+        *(s16 *)&obj->unkAC = ((obj->unk88 + 8) & 255) >> 4;
+        obj->unk24 = D_8013E3AC[*(s16 *)&obj->unkAC];
         break;
     }
 }
@@ -2104,21 +2480,6 @@ void func_80134220(Obj *obj) {
 
 extern void *D_8013D170[], *D_8013D1C4[];
 
-/* Isolate the base load and keep the lookup index in v1 instead of reusing the frame register. */
-static inline PlayerFrameOffset *playerFrameOffset(void) {
-    s32 frame;
-    register s32 index asm("v1");
-    PlayerFrameOffset *base;
-
-    frame = *(u16 *)D_800A53BC;
-    do {
-        base = D_80011F38;
-    } while (0);
-    index = D_80012014[frame];
-    index *= sizeof(PlayerFrameOffset);
-    return (PlayerFrameOffset *)((u8 *)base + index);
-}
-
 /* Follow the player and run event 12 at the limits in areas one and three. */
 void func_8013449C(Obj *obj) {
     PlayerFrameOffset *offset;
@@ -2181,7 +2542,20 @@ void func_8013449C(Obj *obj) {
         }
         break;
     case 1:
-        offset = playerFrameOffset();
+        {
+            /* Keep the base load separate and the lookup index in v1. */
+            s32 frame;
+            register s32 index asm("v1");
+            PlayerFrameOffset *base;
+
+            frame = *(u16 *)D_800A53BC;
+            do {
+                base = D_80011F38;
+            } while (0);
+            index = D_80012014[frame];
+            index *= sizeof(PlayerFrameOffset);
+            offset = (PlayerFrameOffset *)((u8 *)base + index);
+        }
         if (offset->frame < 2 && !(func_80022570() & 3)) {
             offset->frame = func_80022570() & 1;
         }
