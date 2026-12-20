@@ -269,7 +269,7 @@ s16 func_80121FF4(Obj *obj) {
     return contact;
 }
 
-/* NONMATCHING notes: Scaling the sine at the shared projection step and isolating the release store leaves 148/548 differences in the facing branches and offset registers. */
+/* NONMATCHING notes: 126/548 words differ in the projection branches. Binding the pivot to v1, the projected position pointer to v0 and the release position pointer to a0 matches the contact and release code. */
 INCLUDE_ASM("asm/overlays/x01/nonmatchings/x01_80121748", func_8012228C);
 
 /* Check for a launch input, then return to movement as speed falls or contact changes. */
