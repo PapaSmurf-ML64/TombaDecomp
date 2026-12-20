@@ -198,6 +198,7 @@ From the source comments; not yet described in the sections above.
 | `func_800FDABC` | Start a transition and clear two flags after 180 frames. |
 | `func_800FDBEC` | Probably: (re)activate the object in a 10-frame heading state, state 1/2/3/0. |
 | `func_800FDC58` | Probably: apply wind drift, update 0x1 from frame parity unless HUD busy, then apply velocity. |
+| `func_800FDCEC` | Apply horizontal knockback, spin for a timed interval and recover on contact. |
 | `func_800FE3D4` | Count two flags unless the current area or mode suppresses them. |
 | `func_800FE448` | Set vertical drift from player height, stage and area, skipping selected actions. |
 | `func_800FE764` | Select a value by mode and stage, using X position in stage ten. |

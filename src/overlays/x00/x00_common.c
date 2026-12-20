@@ -3773,7 +3773,195 @@ void func_800FDC58(Obj *o) {
     o->y.w += o->unk7E << 8;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FDCEC);
+/* Apply horizontal knockback, spin for a timed interval and recover on contact. */
+void func_800FDCEC(Obj *o) {
+    u8 *h;
+    /* Reuse the vertical position register for rotation while keeping facing separate. */
+    register s32 facing asm("a0");
+    register s32 value asm("v0");
+
+    switch (o->unk6) {
+    case 0:
+        o->unk7C = (o->unk2E & 1) ? -512 : 512;
+        o->unk9C = 1;
+        o->unk7E = 0;
+        o->padC3 = 0;
+        o->unk20 = 20;
+        o->unk6++;
+        /* fall through */
+    case 1:
+        o->unk1 = 1;
+        h = D_8009B698;
+        *(u16 *)(h + 0x2C) = 46;
+        if (*(u16 *)(h + 0x2E) != 46) {
+            *(u16 *)(h + 0x2C) = 46;
+            func_800EEF64(o);
+            func_80022A24(o, 0);
+            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+        }
+        func_80020058(35, 36);
+        func_8001FFE8(31);
+        o->unk9C = 1;
+        if (o->unkAC >= 2) {
+            D_8009C650 = D_800A547C;
+            D_8009C650->unk4 = 2;
+            D_8009C650->unk5 = 2;
+            D_8009C650->unk6 = 0;
+        }
+        o->unkAC = 0;
+        D_8009BC9C = 0;
+        o->unkC7 = 1;
+        o->unk9D = 0;
+        o->unkC6 = 0;
+        o->unkE3 = 0;
+        D_8009B698[0] = 0;
+        o->unk8C = 0;
+        if (o->unk9E)
+            D_8009E454->unk6A = 0;
+        o->unk9E = 0;
+        o->unkAA = 0;
+        o->unkA7 = 0;
+        o->unkB0 = 0;
+        D_8009B698[8] = 0;
+        o->unkF = -8;
+        o->unkA4 = 0;
+        o->unk69 = 0;
+        /* A scalar store keeps the health check after the velocity reset. */
+        *(s16 *)((u8 *)o + 0x82) = 0;
+        o->unk6++;
+        if (!D_1F8001A4 && o->unk9A != o->unk98) {
+            o->unk9A = o->unk98;
+            D_8009B698[8] = 1;
+            /* Publish health before reading it back for the state change. */
+            do {
+                D_8009BCD8 = o->unk98;
+            } while (0);
+            if (o->unk98 <= 0) {
+                D_8009BCAA = 1;
+                D_8009BCA0.unk0 = 1;
+                func_80020C00(0);
+                func_80020DDC(3);
+            }
+        }
+        D_8009B698[8] = D_8009BCA0.unk0;
+        func_800224FC(3, o->x.h.i, o->y.h.i, o->z.h.i);
+        func_80028A74(0, 129, 129, 60);
+        break;
+    case 2:
+        o->unk40->w += D_8009BCA0.unkC * 256;
+        o->y.w += D_8009BCA0.unkE * 256;
+        if (!D_8009B698[8])
+            o->unk1 = D_1F8001F8 & 1;
+        o->unk40->w += o->unk7C * 256;
+        o->y.w += o->unk7E * 256;
+        if (func_80022A50(o)) {
+            h = D_8009B698;
+            *(u16 *)(h + 0x2C) = 16;
+            if (*(u16 *)(h + 0x2E) != 16) {
+                *(u16 *)(h + 0x2C) = 16;
+                func_800EEF64(o);
+                func_80022A24(o, 0);
+                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            }
+            o->unk6 = 3;
+        }
+        break;
+    case 3:
+        o->unk40->w += D_8009BCA0.unkC * 256;
+        o->y.w += D_8009BCA0.unkE * 256;
+        if (!D_8009B698[8])
+            o->unk1 = D_1F8001F8 & 1;
+        o->unk40->w += o->unk7C * 256;
+        value = o->y.w;
+        value += o->unk7E * 256;
+        facing = o->unk2E & 1;
+        o->y.w = value;
+        value = o->unk8C;
+        if (facing)
+            value += 16;
+        else
+            value -= 16;
+        value &= 255;
+        o->unk8C = value;
+        func_80022A50(o);
+        if (--o->unk20 <= 0)
+            o->unk6++;
+        if (!D_8009B698[8]) {
+            if (o->unk7E > 0) {
+                D_8009B698[8] = 0;
+                o->unk0 = 3;
+                o->unkE0 = 140;
+                o->unk9C = 2;
+                o->unkAC = 1;
+                o->unkD1 = 0;
+                o->unk20 = 10;
+                o->unk84 = 0;
+                o->unk88 = (o->unk2E & 1) ? 240 : 16;
+                o->unk8C = 0;
+                o->unk4 = 1;
+                o->unk5 = 2;
+                o->unk6 = 3;
+                o->unk7 = 0;
+            }
+            if (func_80042F20(o)) {
+                D_8009B698[8] = 0;
+                o->unk0 = 3;
+                o->unkE0 = 140;
+                o->unk9C = 2;
+                o->unkAC = 1;
+                o->unkD1 = 0;
+                o->unk20 = 10;
+                o->unk84 = 0;
+                o->unk88 = (o->unk2E & 1) ? 240 : 16;
+                o->unk8C = 0;
+                o->unk4 = 1;
+                o->unk5 = 2;
+                o->unk6 = 3;
+                o->unk7 = 0;
+            }
+        }
+        break;
+    case 4:
+        o->unk40->w += D_8009BCA0.unkC * 256;
+        o->y.w += D_8009BCA0.unkE * 256;
+        if (!D_8009B698[8])
+            o->unk1 = D_1F8001F8 & 1;
+        o->unk40->w += o->unk7C * 256;
+        o->y.w += o->unk7E * 256;
+        func_80022A50(o);
+        o->unk7E += 64;
+        if (o->unk7E > 1664)
+            o->unk7E = 1664;
+        if (o->unk69 || func_800431CC(o, 0, 0)) {
+            o->unk9C = 0;
+            o->unk2E ^= 1;
+            o->unk6++;
+            o->unk7 = 0;
+        }
+        if (!D_8009B698[8] && o->unk7E > 0) {
+            D_8009B698[8] = 0;
+            o->unk0 = 3;
+            o->unkE0 = 140;
+            o->unk9C = 2;
+            o->unkAC = 1;
+            o->unkD1 = 0;
+            o->unk20 = 10;
+            o->unk84 = 0;
+            o->unk88 = (o->unk2E & 1) ? 240 : 16;
+            o->unk8C = 0;
+            o->unk4 = 1;
+            o->unk5 = 2;
+            o->unk6 = 3;
+            o->unk7 = 0;
+        }
+        break;
+    case 5:
+        if (!D_8009B698[8])
+            o->unk1 = D_1F8001F8 & 1;
+        func_800FB774(o);
+        break;
+    }
+}
 
 
 /* Count two flags unless the current area or mode suppresses them. */
