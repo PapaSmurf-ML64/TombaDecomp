@@ -532,8 +532,69 @@ void func_8011E858(Obj *obj, Obj *other) {
     }
 }
 
-/* NONMATCHING: 2/110 words differ in the state 2 comparison registers. */
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_8011E984);
+/* Face the contacting object and start the hit reaction if enabled. */
+static inline void reactToContact(Obj *obj, Obj *other) {
+    if (!D_1F8001A4 && !(obj->unk0 & 2)) {
+        s32 otherX, x;
+        obj->unk0 = 2;
+        otherX = other->unk40->h.i;
+        x = obj->unk40->h.i;
+        obj->unk4 = 2;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        obj->unk2E = x < otherX;
+        func_800505B0((u8 *)obj, 1);
+    }
+}
+
+/* Link the other object on contact and preserve its facing for nonzero subtypes. */
+void func_8011E984(Obj *obj, Obj *other) {
+    s32 hit = (s16)func_80051604(obj, other);
+
+    if (hit == -1) {
+        return;
+    }
+    switch (obj->unkAC) {
+    case 1:
+        if (hit < 3) {
+            u8 subtype = other->unk3;
+
+            other->unk0 = 4;
+            other->unk4 = 2;
+            other->unk5 = 1;
+            other->unk6 = 0;
+            other->unk69 = 0;
+            if (subtype) {
+                other->unk7A = other->unk2E;
+            }
+            other->unk2E = obj->unk2E & 1;
+            *(Obj **)((u8 *)obj + 0xE4) = other;
+            obj->unkAC = 2;
+            func_800224FC(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+            break;
+        }
+        /* fall through */
+    case 0:
+    case 3:
+        if (!(other->unk0 & 2)) {
+            reactToContact(obj, other);
+        }
+        break;
+    case 2:
+        if (other->unk0 != 3) {
+            s32 x = obj->unk40->h.i;
+            s32 otherX = other->unk40->h.i;
+
+            other->unk0 = 3;
+            other->unk4 = 2;
+            other->unk5 = 0;
+            other->unk6 = 0;
+            other->unk69 = 0;
+            other->unk7A = otherX < x;
+        }
+        break;
+    }
+}
 
 /* Select the hit state and facing for the second object on contact. */
 void func_8011EB3C(Obj *obj, Obj *other) {
@@ -567,8 +628,54 @@ void func_8011EB3C(Obj *obj, Obj *other) {
     }
 }
 
-/* NONMATCHING: 2/104 words differ in the state 2 comparison registers. */
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_8011EC1C);
+/* Skip subtype 4 and mark the other object before a contact reaction. */
+void func_8011EC1C(Obj *obj, Obj *other) {
+    s32 hit;
+
+    if (other->unk3 == 4) {
+        return;
+    }
+    hit = (s16)func_80051604(obj, other);
+
+    if (hit == -1) {
+        return;
+    }
+    switch (obj->unkAC) {
+    case 1:
+        if (hit < 3) {
+            other->unk0 = 4;
+            other->unk4 = 2;
+            other->unk5 = 1;
+            other->unk6 = 0;
+            other->unk69 = 0;
+            other->unk2E = obj->unk2E & 1;
+            *(Obj **)((u8 *)obj + 0xE4) = other;
+            obj->unkAC = 2;
+            break;
+        }
+        /* fall through */
+    case 0:
+    case 3:
+        if (!(other->unk0 & 2)) {
+            other->unk69 = 8;
+            reactToContact(obj, other);
+        }
+        break;
+    case 2:
+        if (other->unk0 != 3) {
+            s32 x = obj->unk40->h.i;
+            s32 otherX = other->unk40->h.i;
+
+            other->unk0 = 3;
+            other->unk4 = 2;
+            other->unk5 = 0;
+            other->unk6 = 0;
+            other->unk69 = 0;
+            other->unk7A = otherX < x;
+        }
+        break;
+    }
+}
 
 extern u8 D_8009C12B;
 
@@ -794,8 +901,52 @@ void func_8011F2B4(Obj *obj, Obj *other) {
     D_1F80019E = 0;
 }
 
-/* NONMATCHING: 2/105 words differ in the state 2 comparison registers. */
-INCLUDE_ASM("asm/overlays/x03/nonmatchings/x03_8011D098", func_8011F490);
+/* Link the second object only for contact result 2 and a nonzero variant. */
+void func_8011F490(Obj *obj, Obj *other) {
+    s32 hit = (s16)func_80051604(obj, other);
+
+    if (hit == -1) {
+        return;
+    }
+    if (!other->unkB4) {
+        goto contact;
+    }
+    switch (obj->unkAC) {
+    case 1:
+        if (hit == 2) {
+            other->unk0 = 2;
+            other->unk4 = 2;
+            other->unk5 = 1;
+            other->unk6 = 0;
+            other->unk2E = obj->unk2E & 1;
+            *(Obj **)((u8 *)obj + 0xE4) = other;
+            obj->unkAC = 2;
+            func_800224FC(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+            break;
+        }
+        /* fall through */
+    case 0:
+    case 3:
+contact:
+        if (!(other->unk0 & 2)) {
+            reactToContact(obj, other);
+        }
+        break;
+    case 2:
+        if (other->unk0 != 3) {
+            s32 x, otherX;
+
+            other->unk0 = 3;
+            x = obj->unk40->h.i;
+            otherX = other->unk40->h.i;
+            other->unk4 = 2;
+            other->unk5 = 0;
+            other->unk6 = 0;
+            other->unk7A = otherX < x;
+        }
+        break;
+    }
+}
 
 /* Run the hit reaction when the object-pair check succeeds. */
 void func_8011F634(u8 *a, u8 *b) {

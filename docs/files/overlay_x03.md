@@ -6,6 +6,9 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 
 | Function | What it does |
 |---|---|
+| `func_8011E984` | Link the contacted object and save its facing if the subtype is nonzero. |
+| `func_8011EC1C` | Skip subtype 4 and mark the second object before reacting to contact. |
+| `func_8011F490` | Link the second object for contact result 2 when its variant is nonzero. |
 | `func_80131194` | Stop the player at X 440, start both actors and wait for their arrival. |
 | `func_80133724` | Spawn type-0x32 actors and adjust the subtype of unflagged entries in area 1. |
 | `func_8012567C` | Alternate timed movement and turns, advancing when the player enters range. |
