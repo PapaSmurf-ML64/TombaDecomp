@@ -1,6 +1,5 @@
 #include "agentM5_x14.h"
 
-void func_80123B8C(Obj *obj, u8 mode, u8 index);
 
 /* Repeat the animation once, advancing the random index modulo four. */
 void func_8011F4A4(Obj *obj) {

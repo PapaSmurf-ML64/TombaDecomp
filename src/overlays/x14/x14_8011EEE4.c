@@ -1,7 +1,6 @@
 #include "agentM5_x14.h"
 
 extern u8 D_80125454[];
-void func_80123760(Obj *obj, u8 angle);
 
 /* Select a single spawn or three spawns at different angles. */
 void func_8011EEE4(Obj *obj) {

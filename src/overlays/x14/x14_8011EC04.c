@@ -1,6 +1,5 @@
 #include "agentM5_x14.h"
 
-void func_8012225C(Obj *obj);
 
 /* Spawn the effect after the second animation and clear the event flag. */
 void func_8011EC04(Obj *obj) {
