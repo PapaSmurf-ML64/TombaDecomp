@@ -959,7 +959,105 @@ void func_80123148(Obj *obj) {
     D_1F800164 += sizeof(X00Quad);
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_80123314);
+/* Round each projection separately and add the origin first. An inline
+   function changes how the compiler saves the table addresses. */
+#define X00_PROJECT(origin, table, dx, dy, angle, turn) \
+    ((origin) + (((dx) * (table)[angle]) >> 12) + \
+     (((dy) * (table)[((angle) + (turn)) & 255]) >> 12))
+
+/* Draw the scaled, rotated parts of the current frame, mirrored by facing. */
+void func_80123314(Obj *obj) {
+    X00Quad *quad;
+    s32 screen, count;
+    s16 x, y;
+    s16 dx, dy, width, height;
+    u16 back, angle;
+    u32 scale;
+    Pair16 *frame;
+    u16 *index;
+    typedef struct {
+        u8 pad[10];
+        u8 width, height;
+        u16 uv;
+        s8 dx, dy;
+    } Part;
+    Part *part;
+
+    if (func_800459E0(obj, &D_1F800070, &D_1F800074)) return;
+    /* Load both frame pointers before the projected screen coordinates. */
+    do {
+        frame = (Pair16 *)obj->unk3C;
+        index = obj->unk24;
+    } while (0);
+    screen = D_1F800070;
+    x = screen;
+    y = screen >> 16;
+    frame += *index;
+    count = frame->unk0;
+    part = (Part *)(obj->unk3C + frame->unk2);
+    /* The scale is defined only for the two camera axes. */
+    switch ((s16)D_1F8001C8) {
+    case 0:
+        scale = (D_1F8000F6 - obj->z.h.i) * 7 + 4096;
+        break;
+    case 1:
+        scale = (obj->x.h.i - D_1F8000EE) * 7 + 4096;
+        break;
+    }
+    back = (obj->unk8C + 128) & 255;
+    angle = obj->unk8C & 255;
+    do {
+        dx = (part->dx * scale - 0x1800) >> 12;
+        dy = (part->dy * scale - 0x1800) >> 12;
+        width = (part->width * scale + 0x1800) >> 12;
+        height = (part->height * scale + 0x1800) >> 12;
+        quad = (X00Quad *)D_1F800164;
+        if (obj->unk2E & 1) {
+            quad->x0 = X00_PROJECT(x, D_8007DB88, -dx, -dy, back, 192);
+            quad->y0 = X00_PROJECT(y, D_8007D988, -dx, -dy, back, 192);
+            quad->x1 = X00_PROJECT(x, D_8007DB88, (dx + width), -dy, angle, 64);
+            quad->y1 = X00_PROJECT(y, D_8007D988, (dx + width), -dy, angle, 64);
+            quad->x2 = X00_PROJECT(x, D_8007DB88, -dx, (dy + height), back, 64);
+            quad->y2 = X00_PROJECT(y, D_8007D988, -dx, (dy + height), back, 64);
+            quad->x3 = X00_PROJECT(x, D_8007DB88, (dx + width), (dy + height), angle, 192);
+            quad->y3 = X00_PROJECT(y, D_8007D988, (dx + width), (dy + height), angle, 192);
+        } else {
+            dx = -(dx + width);
+            quad->x1 = X00_PROJECT(x, D_8007DB88, -dx, -dy, back, 192);
+            quad->y1 = X00_PROJECT(y, D_8007D988, -dx, -dy, back, 192);
+            quad->x0 = X00_PROJECT(x, D_8007DB88, (dx + width), -dy, angle, 64);
+            quad->y0 = X00_PROJECT(y, D_8007D988, (dx + width), -dy, angle, 64);
+            quad->x3 = X00_PROJECT(x, D_8007DB88, -dx, (dy + height), back, 64);
+            quad->y3 = X00_PROJECT(y, D_8007D988, -dx, (dy + height), back, 64);
+            quad->x2 = X00_PROJECT(x, D_8007DB88, (dx + width), (dy + height), angle, 192);
+            quad->y2 = X00_PROJECT(y, D_8007D988, (dx + width), (dy + height), angle, 192);
+        }
+        if (func_80045AF8((u8 *)quad)) {
+            quad->code = 0x2D;
+            if (obj->unkD >> 7) quad->code |= 2;
+            else quad->code &= ~2;
+            ((u8 *)&quad->uv0)[0] = obj->unkC6 << 7;
+            ((u8 *)&quad->uv0)[1] = 160;
+            ((u8 *)&quad->uv1)[0] = (obj->unkC6 << 7) + part->width;
+            ((u8 *)&quad->uv1)[1] = 160;
+            ((u8 *)&quad->uv2)[0] = obj->unkC6 << 7;
+            ((u8 *)&quad->uv2)[1] = 160 + part->height;
+            ((u8 *)&quad->uv3)[0] = (obj->unkC6 << 7) + part->width;
+            ((u8 *)&quad->uv3)[1] = 160 + part->height;
+            quad->tpage = obj->unk1E;
+            quad->clut = obj->unk8;
+            if (obj->unkB) {
+                func_80045C00(&quad->tag, D_1F8001E0 + 16, D_1F800074, obj->unkF, 0x9000000);
+            } else {
+                func_80045BA4(&quad->tag, D_1F8001E0 + 16, D_1F800074, obj->unkF, 0x9000000);
+            }
+            D_1F800164 += sizeof(X00Quad);
+        }
+        part++;
+    } while (--count);
+}
+
+#undef X00_PROJECT
 
 typedef struct {
     u32 tag;
@@ -2342,11 +2440,11 @@ static inline s32 x00_AtMargin(Obj *obj, s32 margin) {
     return 0;
 }
 
-/* Spawn an effect below the object unless the contact flags suppress it. */
-static inline void x00_LandingEffect(Obj *obj) {
+/* Spawn an effect below the object, optionally ignoring contact flags. */
+static inline void x00_LandingEffect(Obj *obj, s32 force) {
     Obj *effect;
 
-    if (!(obj->unk69 & 8)) {
+    if (force || !(obj->unk69 & 8)) {
         effect = func_800183E4();
         if (effect) {
             effect->unk0 = 1;
@@ -2396,7 +2494,7 @@ void func_80126B64(Obj *obj) {
         saved->rotation += 5;
         if (saved->rotation > 255) saved->rotation = 256;
         if (func_80126810(obj)) {
-            x00_LandingEffect(obj);
+            x00_LandingEffect(obj, 0);
             obj->unk69 = 0;
             saved->rotation = 256;
             obj->unk28 = D_800771FC;
@@ -2421,7 +2519,7 @@ void func_80126B64(Obj *obj) {
         if (obj->unk82 > 0) {
             obj->unk9C = 2;
             if (func_80126810(obj)) {
-                x00_LandingEffect(obj);
+                x00_LandingEffect(obj, 0);
                 obj->unk20 = 2;
                 obj->unk7++;
                 x00_SelectFrame(obj, 29);
@@ -2455,7 +2553,7 @@ void func_80126B64(Obj *obj) {
         if (obj->unk82 > 0) {
             obj->unk9C = 2;
             if (func_80126810(obj)) {
-                x00_LandingEffect(obj);
+                x00_LandingEffect(obj, 0);
                 obj->unk69 = 0;
                 saved->rotation = 0;
                 obj->unk20 = 20;
@@ -2521,7 +2619,7 @@ void func_801271F4(Obj *obj) {
         }
         obj->y.w += obj->unk82 * 256;
         if (func_80126810(obj)) {
-            x00_LandingEffect(obj);
+            x00_LandingEffect(obj, 0);
             obj->unk7++;
         } else if (obj->unk20++ > 52) {
             obj->unk6 = 7;
@@ -3519,7 +3617,130 @@ void func_80129B64(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_8012A160);
+/* Rebound from a hit, wait on the ground and return to the active state. */
+void func_8012A160(Obj *obj) {
+    X00Spin *spin = (X00Spin *)&obj->unkB4;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk1C |= 0x80;
+        func_8001FFE8(15);
+        obj->unk82 = -1024;
+        obj->unk28 = D_8007722C;
+        obj->unk9C = 1;
+        obj->unk69 = 0;
+        obj->unk8C = 0;
+        obj->unk2E = (1 - obj->unk7A) & 1;
+        obj->unk6++;
+        x00_SelectFrame(obj, 41);
+        /* fall through */
+    case 1:
+        x00_MoveSpin(obj, 64);
+        if (obj->unk82 > 0) {
+            obj->unk9C = 2;
+            obj->unk69 = 0;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        x00_MoveSpin(obj, 64);
+        if (func_80126810(obj)) {
+            if (!obj->unk28) {
+                obj->unk8C = spin->rotation;
+                obj->unk6 = 4;
+                obj->unk20 = 360;
+                x00_SelectFrame(obj, 34);
+                func_8002E404((u8 *)obj);
+                break;
+            }
+            obj->unk9C = 1;
+            obj->unk0 = 3;
+            obj->unk82 = -640;
+            obj->unk8C = 0;
+            obj->unk28 = D_80077214;
+            obj->unk6++;
+            spin->bounces = 1;
+            obj->unk69 = 0;
+            x00_SelectFrame(obj, 33);
+        }
+        break;
+    case 3:
+        if (obj->unk2E) obj->unk8C = (obj->unk8C - 20) & 255;
+        else obj->unk8C = (obj->unk8C + 20) & 255;
+        x00_MoveSpin(obj, 48);
+        if (obj->unk82 > 0) {
+            obj->unk9C = 2;
+            if (func_80126810(obj)) {
+                if (!obj->unk28) {
+                    obj->unk8C = spin->rotation;
+                    obj->unk6 = 4;
+                    obj->unk20 = 360;
+                    x00_SelectFrame(obj, 34);
+                    func_8002E404((u8 *)obj);
+                    break;
+                }
+                if (spin->bounces--) {
+                    /* Keep the rebound as complement plus one. */
+                    obj->unk82 = ~(obj->unk82 - 128) + 1;
+                    if (obj->unk82 < 0) obj->unk9C = 1;
+                    obj->unk28 = D_800771FC;
+                } else {
+                    obj->unk8C = spin->rotation;
+                    obj->unk20 = 360;
+                    obj->unk6++;
+                    x00_SelectFrame(obj, 34);
+                    func_8002E404((u8 *)obj);
+                }
+            }
+        }
+        break;
+    case 4:
+        if (--obj->unk20 == -1) {
+            obj->unk6++;
+            x00_SelectFrame(obj, 42);
+        }
+        obj->y.h.i += 2;
+        func_80126810(obj);
+        break;
+    case 5:
+        if (func_80126558(obj)) {
+            obj->unk20 = 120;
+            obj->unk6++;
+            x00_SelectFrame(obj, 43);
+        }
+        obj->y.h.i += 2;
+        func_80126810(obj);
+        break;
+    case 6:
+        func_80126558(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk20 = 60;
+            obj->unk6++;
+            x00_SelectFrame(obj, 44);
+        }
+        obj->y.h.i += 2;
+        func_80126810(obj);
+        break;
+    case 7:
+        func_80126558(obj);
+        if (--obj->unk20 == -1) {
+            obj->unkF = -9;
+            obj->unk1C &= 0x7F;
+            obj->unk0 = 1;
+            obj->unk4 = 1;
+            if (obj->unk3 == 8) obj->unk5 = 3;
+            else obj->unk5 = 1;
+            obj->unk6 = 1;
+            obj->unk7 = 2;
+            obj->unk69 = 0;
+            obj->unk68 = 0;
+            obj->unk9C = 0;
+        }
+        obj->y.h.i += 2;
+        func_80126810(obj);
+        break;
+    }
+}
 
 extern u8 D_80138430[], D_80138438[];
 
@@ -3619,7 +3840,136 @@ void func_8012A914(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_8012ADD8);
+/* Follow the linked object's tilt and move two units left after each cycle. */
+static inline void x00_TrackTilt(Obj *obj) {
+    Obj *link = obj->unk94;
+
+    obj->unk40->h.i = (s16)(link->unk40->h.i - 14) - (u16)obj->unk22 * 2;
+    obj->y.h.i = link->y.h.i - 23;
+    obj->unk8C = -(link->unk8C >> 4) & 255;
+}
+
+/* Check the ground attribute, spawn a landing effect and set the next pose. */
+static inline void x00_EndBounce(Obj *obj, s32 phase) {
+    if (((D_1F800282 >> 5) & 15) == 15) obj->unk98 = 0;
+    x00_LandingEffect(obj, phase == 2);
+    if (phase == 0) obj->unk0 = 1;
+    obj->unk20 = phase == 2 ? 20 : 2;
+    obj->unk69 = 0;
+    obj->unk9C = 0;
+    if (phase == 2) obj->unk8C = 0;
+    obj->unk6++;
+    x00_SelectFrame(obj, phase == 2 ? 23 : 29);
+}
+
+/* Detach after three tilt cycles and bounce twice before returning to movement. */
+void func_8012ADD8(Obj *obj) {
+    switch (obj->unk6) {
+    case 0:
+        obj->unk0 = 5;
+        obj->unk28 = D_800771FC;
+        obj->unk20 = 0;
+        obj->unk22 = 0;
+        obj->unk69 = 0;
+        obj->unk6++;
+        x00_SelectFrame(obj, D_80138430[obj->unk3]);
+        break;
+    case 1:
+        func_80126558(obj);
+        x00_TrackTilt(obj);
+        if (!obj->unk20) {
+            if (obj->unk8C) obj->unk20 = 1;
+        } else if (!obj->unk8C) {
+            obj->unk20 = 0;
+            if (++obj->unk22 == 3) obj->unk6++;
+        }
+        break;
+    case 2:
+        x00_TrackTilt(obj);
+        if (obj->unk8C >= 4) {
+            obj->unk82 = 0;
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        x00_BounceStep(obj, 64);
+        obj->unk8C += 5;
+        if (obj->unk8C > 50) {
+            obj->unk9C = 2;
+            obj->unk8C = 192;
+            obj->unk69 = 0;
+            obj->unk6++;
+            x00_SelectFrame(obj, 30);
+        }
+        break;
+    case 4:
+        x00_BounceStep(obj, 64);
+        obj->unk8C += 5;
+        if (obj->unk8C > 255) obj->unk8C = 256;
+        if (obj->unk69 == 1 || (obj->unk69 & 8) ||
+            func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16)) {
+            x00_EndBounce(obj, 0);
+        }
+        break;
+    case 5:
+        if (--obj->unk20 == -1) {
+            obj->unk9C = 1;
+            obj->unk82 = -768;
+            obj->unk20 = 0;
+            obj->unk69 = 0;
+            obj->unk8C = 0;
+            obj->unk6++;
+            x00_SelectFrame(obj, 30);
+        }
+        break;
+    case 6:
+        x00_BounceStep(obj, 64);
+        if (obj->unk82 > 0) obj->unk9C = 2;
+        if (obj->unk69 == 1 || (obj->unk69 & 8) ||
+            func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16)) {
+            x00_EndBounce(obj, 1);
+        }
+        break;
+    case 7:
+        if (--obj->unk20 == -1) {
+            obj->unk9C = 1;
+            obj->unk82 = -512;
+            obj->unk20 = 0;
+            obj->unk8C = 0;
+            obj->unk6++;
+            x00_SelectFrame(obj, 30);
+        }
+        break;
+    case 8:
+        x00_BounceStep(obj, 64);
+        if (obj->unk82 > 0) obj->unk9C = 2;
+        if (!obj->unk20) {
+            obj->unk8C += 2;
+            if (obj->unk8C > 21) {
+                obj->unk8C = 224;
+                obj->unk20 = 1;
+                x00_SelectFrame(obj, 31);
+            }
+        } else {
+            obj->unk8C += 4;
+            if (obj->unk8C > 255) obj->unk8C = 256;
+        }
+        if (obj->unk69 == 1 || func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16)) {
+            x00_EndBounce(obj, 2);
+        }
+        break;
+    case 9:
+        func_80126558(obj);
+        if (--obj->unk20 == -1) {
+            obj->unk5 = 1;
+            obj->unk6 = 1;
+            obj->unk7 = 2;
+            obj->unk69 = 0;
+            obj->unk68 = 0;
+        }
+        break;
+    }
+}
 
 /* Wait in camera range after landing, then select a timed animation sequence by depth. */
 void func_8012B60C(Obj *obj) {
@@ -3825,7 +4175,6 @@ void func_8012BC30(Obj *obj) {
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_801211A0", func_8012BE28);
 
 extern void (*D_8013843C[])(Obj *);
-extern void func_8012A160(Obj *);
 
 /* Switch to the launch sequence when the counter reaches zero. */
 static inline void x00_StartLaunch(Obj *obj) {
