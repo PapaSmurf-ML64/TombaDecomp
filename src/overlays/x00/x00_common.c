@@ -2932,7 +2932,105 @@ void func_80101DAC(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80101E10);
+/* Approach a linked actor, share its facing and rotation, and release on input. */
+void func_80101E10(Obj *o) {
+    volatile u16 *pad;
+    s16 reached;
+
+    switch (o->unk6) {
+    case 1:
+        o->unk20++;
+        func_800ED9E0(o);
+        D_8009C650->unk2E = o->unk2E & 1;
+        reached = 0;
+        o->y.h.i += 8;
+        if (o->y.h.i + 8 > D_8009C650->y.h.i) {
+            o->y.h.i = D_8009C650->y.h.i - 8;
+            reached++;
+        }
+        if (o->unk7C < 0) {
+            o->unk40->h.i -= 8;
+            if (o->unk40->h.i <= D_8009C650->unk40->h.i) {
+                o->unk40->h.i = D_8009C650->unk40->h.i;
+                if (reached) {
+                    o->unk20 = 0;
+                    func_800EDEBC(o, 13);
+                    func_800224FC(2, o->x.h.i, o->y.h.i, o->z.h.i);
+                    if (D_8009C650->unk2 == 2)
+                        D_8009C650->unk6 = 2;
+                }
+            }
+        } else {
+            o->unk40->h.i += 8;
+            if (o->unk40->h.i >= D_8009C650->unk40->h.i) {
+                o->unk40->h.i = D_8009C650->unk40->h.i;
+                if (reached) {
+                    o->unk20 = 0;
+                    func_800EDEBC(o, 13);
+                    func_800224FC(2, o->x.h.i, o->y.h.i, o->z.h.i);
+                    if (D_8009C650->unk2 == 2)
+                        D_8009C650->unk6 = 2;
+                }
+            }
+        }
+        if (D_8009C650->unk2 == 33) {
+            D_8009C650->unk40->h.i = o->unk40->h.i;
+            D_8009C650->y.h.i = o->y.h.i + 8;
+            func_800EDEBC(o, 13);
+            func_800224FC(2, o->x.h.i, o->y.h.i, o->z.h.i);
+            o->unk6 = 2;
+        } else if (o->unk69 || func_800431CC(o, 0, 1)) {
+            D_8009C650->unk40->h.i = o->unk40->h.i;
+            D_8009C650->y.h.i = o->y.h.i + 8;
+            func_800EDEBC(o, 13);
+            func_800224FC(2, o->x.h.i, o->y.h.i, o->z.h.i);
+            if (D_8009C650->unk2 == 2)
+                D_8009C650->unk6 = 2;
+            o->unk6 = 2;
+        } else if (o->unk20 > 10) {
+            D_8009C650->unk40->h.i = o->unk40->h.i;
+            D_8009C650->y.h.i = o->y.h.i + 8;
+            o->unk20 = 0;
+            func_800EDEBC(o, 13);
+            func_800224FC(2, o->x.h.i, o->y.h.i, o->z.h.i);
+            if (D_8009C650->unk2 == 2)
+                D_8009C650->unk6 = 2;
+            o->unk6 = 2;
+        }
+        break;
+    case 2:
+        func_800EDEBC(o, 13);
+        o->unk9C = 0;
+        o->unk7C = 0;
+        o->unk7E = 0;
+        o->unk6++;
+        /* fall through */
+    case 3:
+        pad = D_8009C9D8;
+        if (*pad & 128)
+            o->unk2E = 1;
+        if (*pad & 32)
+            o->unk2E = 0;
+        D_8009C650->unk2E = o->unk2E & 1;
+        o->unk40->h.i = D_8009C650->unk40->h.i;
+        o->y.h.i = D_8009C650->y.h.i - D_8009C650->unk70;
+        o->unk8C = D_8009C650->unk8C;
+        if (D_1F8001FC & D_1F8003C6) {
+            D_8009C618 = 0;
+            o->unk9C = 1;
+            o->unk69 = 0;
+            o->unkAC = 3;
+            o->unkB2 = 0;
+            if (D_8009C650->unk2 == 2) {
+                D_8009C650->unk0 = 2;
+                D_8009C650->unk6 = 6;
+            }
+            o->unk5 = 15;
+            o->unk6 = 0;
+        }
+        break;
+    }
+}
 
 /* Probably: put the current object D_8009C650 on top of this one (copy facing and x, y + 0xBA). */
 void func_80102204(Obj *o) {

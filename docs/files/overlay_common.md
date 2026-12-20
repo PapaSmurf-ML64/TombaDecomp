@@ -194,6 +194,7 @@ From the source comments; not yet described in the sections above.
 | `func_80101470` | Dispatch movement, clear temporary flags and check for contact. |
 | `func_80101D58` | Probably: stage-dependent hook (stage 1 / stage 10). |
 | `func_80101DAC` | Probably: set animation 0xD, spawn effect 2 at the object; current object (if type 2) to sub-state 2. |
+| `func_80101E10` | Approach a linked actor, synchronize facing and rotation, then release on input. |
 | `func_80102204` | Probably: put the current object D_8009C650 on top of this one (copy facing and x, y + 0xBA). |
 | `func_80102290` | Approach and align with the linked actor, then wait for action input. |
 | `func_801025E0` | Approach the linked actor, track its position and handle the type 11 release action. |
