@@ -207,6 +207,7 @@ From the source comments; not yet described in the sections above.
 | `func_801082B0` | Probably: play sound 0x1C, start animation D_80010F94, set z from 0xF6, sub-state 3. |
 | `func_80108330` | Probably: reset object for a new state (0xF = -8, 0x8C from index table, state 1/0/0). |
 | `func_80108B3C` | Apply horizontal motion while a direction is held and reset on release. |
+| `func_80109D44` | Reset movement, descend to a saved height and restore control. |
 | `func_80109FE0` | Move vertically over two timed phases and signal the current task. |
 | `func_8010A1E4` | Reset movement and accelerate upward until the object crosses the height threshold. |
 | `func_8010A314` | Probably: reset HUD/object state, start animation D_800108A8, next sub-state. |
@@ -243,6 +244,7 @@ From the source comments; not yet described in the sections above.
 | `func_80110BD0` | Probably: per-subtype update, then count down lifetime 0x22 (deactivate-ish flag at 0) and refresh it on hit (0x6A). |
 | `func_80110C6C` | Initialize and release a variant actor, pausing updates during player states four and five. |
 | `func_80110E30` | Probably: stage-dependent hook (stages 0 / 4 / 10). |
+| `func_80110E90` | Spawn a single object or a list, using random and flag-based choices for special entries. |
 | `func_80111118` | Move along the slope on contact, fall otherwise and turn toward the slope. |
 | `func_80111870` | Probably: falling debris: accelerate down (max 0x400) until func_800436CC hits ground, then flag and advance. Proposed name: `common_DebrisFall`. |
 | `func_80111BB4` | Clear state, y velocity and 0x84-0x8C. Proposed name: `common_ClearStateAndVelY`. |

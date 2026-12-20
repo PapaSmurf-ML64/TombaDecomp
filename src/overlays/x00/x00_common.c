@@ -3225,7 +3225,97 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801094B8);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80109868);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80109D44);
+void func_8002F804(Obj *, s16, s32);
+
+/* Reset movement and animation, descend to the saved height and restore control. */
+void func_80109D44(Obj *o) {
+    Obj *effect;
+    u8 *h;
+    /* Keep the first status pointer live across the reload for the animation IDs. */
+    register u8 *status asm("v0");
+
+    switch (o->unk6) {
+    case 0:
+        o->unk0 = 5;
+        o->unk8C = 0;
+        status = D_8009B698;
+        status[8] = 0;
+        h = D_8009B698;
+        *(u16 *)(status + 32) = 0;
+        *(u16 *)(h + 46) = 0xFFFF;
+        *(u16 *)(h + 40) = 0xFFFF;
+        *(u16 *)(h + 42) = 0xFFFF;
+        o->unkA4 = 0;
+        o->unkA5 = 0;
+        o->unk9C = 2;
+        o->unkAC = 0;
+        o->unkA7 = 0;
+        o->unkB2 = 0;
+        o->unk7C = 0;
+        o->unk7E = 4096;
+        *(u16 *)(D_8009B698 + 32) = 0;
+        o->unkB2 = 0;
+        o->unk7C = 0;
+        o->unk8C = 0;
+        o->unk1 = 1;
+        o->unk22 = 0;
+        func_800EE1F0(o);
+        o->unk24 = D_80010C48;
+        func_80022A24(o, 3);
+        D_8009BCAA = 1;
+        D_8009BCA7 = 1;
+        if (*(s32 *)&D_8009BCC8 == 0x30000)
+            func_8002F804(o, 0, 0);
+        o->unk6++;
+        if (D_8009C361) {
+            effect = func_80018354();
+            if (effect) {
+                effect->unk0 = 2;
+                effect->unk2 = 84;
+                effect->unk3 = 1;
+            }
+            o->unk6 = 3;
+        }
+        break;
+    case 1:
+        func_80022A50(o);
+        D_8009B698[8] = 1;
+        o->unk9E = 0;
+        o->unkB0 = 0;
+        o->unkB6 = 0;
+        o->unk7E -= 12288;
+        if (o->unk7E < 512)
+            o->unk7E = 512;
+        func_80022924(o);
+        if (o->y.h.i >= *(s16 *)&o->padE4[14]) {
+            o->y.h.i = *(s16 *)&o->padE4[14];
+            o->unk7C = 0;
+            o->unk7E = 0;
+            o->unk0 = 4;
+            func_800431CC(o, 4, 0);
+            o->unk24 = D_800108A8;
+            func_80022A24(o, 0);
+            func_800200EC(28, 127);
+            o->unk6++;
+        }
+        break;
+    case 2:
+        /* Finish restoring the angle before updating the global flags. */
+        do {
+            o->unk8C = 0;
+            o->unk0 = 1;
+            o->unk4 = 1;
+            o->unk5 = 0;
+            o->unk6 = 0;
+            o->unk8C = D_80114638[o->unkB0];
+        } while (0);
+        D_8009BCA2 = 1;
+        D_8009C618 = 0;
+        D_8009BCAA = 0;
+        D_8009BCA7 = 0;
+        break;
+    }
+}
 
 /* Move vertically through two timed phases and signal the current task on completion. */
 void func_80109FE0(Obj *o) {
@@ -4670,7 +4760,55 @@ void func_80110E30(void) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80110E90);
+extern u8 D_80114DA8[][6];
+extern u8 *D_8011508C[];
+extern s16 D_801150C0[][2], D_801150C2[][2];
+extern u8 D_8009C420;
+
+/* Spawn one object or a list at the actor position, choosing special entries by chance or flags. */
+void func_80110E90(Obj *o) {
+    s16 pos[6];
+    u8 *entry;
+    u8 *list;
+    s32 i;
+
+    pos[1] = o->unk40->h.i;
+    pos[3] = o->y.h.i;
+    pos[5] = o->unk44->h.i;
+    entry = D_80114DA8[o->unk6A];
+    if (*entry == 255) {
+        list = D_8011508C[entry[1]];
+        for (i = 0; *list != 255; i++, list += 6)
+            func_80042104(list, pos, D_801150C0[i][0], D_801150C2[i][0], (u8 *)o);
+    } else if (*entry == 254) {
+        switch (entry[1]) {
+        case 0:
+            /* Keep the comparison signed after masking the random roll. */
+            if ((s16)(func_80022570() & 7) < 4) {
+                func_80042104(D_8011508C[1], pos, 0, -1024, (u8 *)o);
+            } else {
+                list = D_8011508C[0];
+                for (i = 0; *list != 255; i++, list += 6)
+                    func_80042104(list, pos, D_801150C0[i][0], D_801150C2[i][0], (u8 *)o);
+            }
+            break;
+        case 1:
+            if (D_8009C1B2 == 255)
+                func_80042104(D_8011508C[8], pos, 0, -1024, (u8 *)o);
+            else
+                func_80042104(D_8011508C[7], pos, 0, -1024, (u8 *)o);
+            break;
+        case 2:
+            if (!D_8009C420)
+                func_80042104(D_8011508C[9], pos, 0, -1024, (u8 *)o);
+            else
+                func_80042104(D_8011508C[10], pos, 0, -1024, (u8 *)o);
+            break;
+        }
+    } else {
+        func_80042104(entry, pos, 0, -1024, (u8 *)o);
+    }
+}
 
 extern s16 D_8013BCBC[];
 
