@@ -1016,10 +1016,59 @@ void func_800EEFEC(Obj *o, s32 mode) {
     }
 }
 
-/* NONMATCHING: 3/100 words differ. GCC computes response one from the flags on both speed branches. */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EF27C);
+/* Resolve contact flags and trigger the alternate action when available. */
+s32 func_800EF27C(Obj *o) {
+    s32 result = 0;
+    /* Keep the action intact through the byte tests and the range check. */
+    register s32 range asm("v0");
+    register s32 action asm("a2");
+    s32 flags;
 
-s32 func_800EF27C(Obj *);
+    if (o->unkBE) {
+        action = o->unk5;
+        o->unk7E = 0;
+        o->unk9C = 0;
+        if ((u8)action != 16 && (u8)action != 23 && (u8)action != 27 &&
+            (u32)(range = action - 30) >= 2) {
+            flags = o->unkBE;
+            /* A narrow response in a1 keeps GCC from folding the speed test
+               into the result or reusing the low bit of the contact flags. */
+            if (flags & 2) {
+                if (flags & 1) {
+                    if (o->unkB2 < -324) {
+                        register u16 response asm("a1") = 1;
+                        result = response;
+                    }
+                } else if (o->unkB2 > 324) {
+                    register u16 response asm("a1") = 1;
+                    result = response;
+                }
+            } else if (flags & 4) {
+                result = 2;
+            } else if (flags & 8) {
+                result = 3;
+            } else if (flags & 16) {
+                if (flags & 1) {
+                    if (o->unkB2 < -324)
+                        result = 4;
+                } else if (o->unkB2 > 324) {
+                    result = 4;
+                }
+            } else if (flags & 64) {
+                result = 5;
+            }
+        }
+        if (o->unkBE & 32 && o->unk5 != 31) {
+            if (!D_8009B698[0] && !o->unkC6) {
+                D_8009B698[8] = *(u8 *)&o->unk2E & 1;
+                o->unk5 = 31;
+                o->unk6 = 0;
+            }
+            result = 0;
+        }
+    }
+    return result;
+}
 
 /* Select a response to contact, or accelerate downward while unsupported. */
 void func_800EF40C(Obj *o) {

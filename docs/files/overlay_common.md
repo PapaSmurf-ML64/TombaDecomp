@@ -155,6 +155,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EEDE0` | Choose an animation from movement speed, input and state and start it when it changes. |
 | `func_800EEF64` | Copy the shared animation table to the stack and select the entry indexed by the status block. |
 | `func_800EEFEC` | Clear contact flags and choose the next action based on contact type and mode. |
+| `func_800EF27C` | Choose a contact response by direction and speed, or switch to action 31. |
 | `func_800EF40C` | Select a contact response and accelerate downward when unsupported. |
 | `func_800EF6D4` | Apply vertical acceleration until contact or the transition speed is reached. |
 | `func_800EF7B0` | Probably: if flag 0x69 set nudge y down 2 px, then call func_800431CC(o, 0, 0). |
