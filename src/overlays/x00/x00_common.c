@@ -4175,7 +4175,91 @@ void func_8010D978(Obj *o) {
     o->unk6 = 3;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010D9BC);
+/* Accelerate upward until the phase changes, then set the descent pose on contact or downward motion. */
+void func_8010D9BC(Obj *o) {
+    u8 *h;
+    u8 *status;
+    /* Reuse the flag register for the timer while keeping the next state separate. */
+    register s32 value asm("v0");
+    register s32 state asm("v1");
+
+    switch (o->unk6) {
+    case 0:
+        o->unk20 = 49;
+        o->unk84 = 0;
+        o->unk88 = 0;
+        o->unk8C = 0;
+        o->unk69 = 0;
+        o->unk9E = 0;
+        o->padC3 = 0;
+        o->unk69 = 0;
+        o->unk9C = 1;
+        o->unkB0 = 0;
+        o->pad9F[1] = 0;
+        o->pad9F[2] = 0;
+        o->unkB6 = 0;
+        o->unk7C = func_8002296C(0, o->unkB2);
+        o->unk7E = -10;
+        D_8009B698[8] = 0;
+        h = D_8009B698;
+        h[5] = 0;
+        status = D_8009B698;
+        *(u16 *)(h + 44) = 4;
+        *(u16 *)(h + 32) = 0;
+        status[29] = 0;
+        o->unkAC = 0;
+        func_800EEF64(o);
+        func_800229FC(o);
+        *(u16 *)(D_8009B698 + 46) = *(u16 *)(D_8009B698 + 44);
+        func_80020058(2, 4);
+        func_80033488(2);
+        o->unk6 = 1;
+        /* fall through */
+    case 1:
+        o->unk40->w += D_8009BCA0.unkC * 256;
+        o->y.w += D_8009BCA0.unkE * 256;
+        func_80022A50(o);
+        func_8010E750(o);
+        func_8010DE48(o);
+        o->unk40->w += o->unk7C * 256;
+        o->unk7E -= 16;
+        if (o->unk7E < -2048)
+            o->unk7E = -2048;
+        if (o->unkCC == 3)
+            o->unk6 = 2;
+        func_80022924(o);
+        goto contact;
+    case 2:
+        o->unk40->w += D_8009BCA0.unkC * 256;
+        o->y.w += D_8009BCA0.unkE * 256;
+        func_80022A50(o);
+        func_8010E750(o);
+        func_800ED9E0(o);
+    contact:
+        func_800431CC(o, 0, 0);
+        if (o->unk7E > -900)
+            func_800EDFA0(o);
+        if (func_80042F20(o) || o->unk7E > 0) {
+            s32 pose;
+            o->unk84 = 0;
+            pose = (o->unk2E & 1) ? 240 : 16;
+            value = 1;
+            o->unk88 = pose;
+            /* Finish storing the pose before updating the flags. */
+            do {
+                state = 2;
+            } while (0);
+            o->unkAC = value;
+            value = 10;
+            o->unk20 = value;
+            o->unk9C = state;
+            o->unk5 = state;
+            o->unk6 = 3;
+        }
+        o->unk69 = 0;
+        break;
+    }
+}
 
 
 /* Select a four-entry group and override the index when either flag is set. */

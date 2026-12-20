@@ -229,6 +229,7 @@ From the source comments; not yet described in the sections above.
 | `func_8010D2D4` | Alternate sounds during movement and select an animation from the contact flags. |
 | `func_8010D934` | Probably: accelerate 0x7E downward (clamped at -0x800); sub-state 2 when 0xCC == 3. |
 | `func_8010D978` | Probably: init 10-frame state (heading by facing), state 2 / sub-state 3. |
+| `func_8010D9BC` | Accelerate upward and switch to the descent pose on contact or downward motion. |
 | `func_8010DC68` | Choose the jump table index by speed group and active flags. |
 | `func_8010DCCC` | Reduce speed in four bands for each movement type and stop within eight units of zero. |
 | `func_8010E5A4` | Apply gravity according to jump hold time and clamp vertical speed in both directions. |
