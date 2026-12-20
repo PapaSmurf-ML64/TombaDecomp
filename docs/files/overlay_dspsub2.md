@@ -193,6 +193,10 @@ inside the X expression. This leaves 15 words different.
 Using literal intensities for both labels matches the first loop but
 changes the digit cursor and mask registers. Removing the number binding
 matches the units calculation but moves the input to a different register.
+Copying the bound input into a separate units variable still lets GCC
+reuse `s5` for the remainder. Binding only the second loop’s dim intensity
+to `s5` with literal label colors preserves the label loop but moves the
+ordering table mask into `s6`.
 
 In `func_800EB87C`, write the first four digits with `*digit++` and the
 last with `*digit`. This keeps the divisions in order. Binding the visible
