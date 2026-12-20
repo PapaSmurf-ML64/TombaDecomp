@@ -1887,11 +1887,68 @@ typedef struct DText {
     void *font; /* 0x14 */
 } DText;
 extern DText D_801102F4;
-Obj *func_800ED494(void);
 void func_800ED8D0(Obj *obj);
 
-/* NONMATCHING: area midpoint, position copy and point loads scheduled differently, 112/131 words differ. */
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800ED494);
+extern void *D_800FDD90;
+extern s16 *D_800FD110[];
+
+/* Center the marker between the two endpoints of the current area link. */
+Obj *func_800ED494(void) {
+    s16 *index;
+    DspAreaLink *link;
+    s16 x1, y1, z1, x2, y2, z2;
+    Obj *marker = &D_801094A4;
+
+    /* Keep the halfword flag in t1 across the position copy. Separate
+     * bindings for the byte state, table inputs and indices preserve
+     * the startup load order in the single-pass blocks below. */
+    register s32 enabled __asm__("$9");
+    register s32 state __asm__("$4");
+    register void *anim __asm__("$5");
+    register s32 model __asm__("$6");
+    register s32 stage __asm__("$3");
+    register s32 area __asm__("$2");
+
+    do {
+        enabled = 1;
+    } while (0);
+    do {
+        anim = D_800FDD90;
+        model = D_1F8002EC[0];
+        stage = D_8009BCC8;
+    } while (0);
+    do {
+        marker->unk8 = 0x78D2;
+        marker->unkF = -30;
+        area = D_8009BCCA;
+        state = 1;
+        marker->unk1E = enabled;
+        marker->unkD = state;
+        marker->unkA = state;
+    } while (0);
+    marker->unk2E = enabled;
+    marker->unk24 = anim;
+    marker->unk3C = model;
+    index = &D_800FD110[stage][area];
+    link = &D_800FCB80[*index];
+    x1 = D_800FC4E4[link->from].x + 8;
+    y1 = D_800FC4E4[link->from].y + 2;
+    z1 = D_800FC4E4[link->from].z;
+    x2 = D_800FC4E4[link->to].x + 8;
+    y2 = D_800FC4E4[link->to].y + 2;
+    z2 = D_800FC4E4[link->to].z;
+    marker->x.w = ((x1 + x2) / 2) << 16;
+    marker->y.w = ((y1 + y2) / 2) << 16;
+    marker->z.w = ((z1 + z2) / 2) << 16;
+    *(DspPosition *)&marker->unk30 = *(DspPosition *)&marker->x;
+    D_801102F4.mode = *index;
+    marker->unkB4 = 0;
+    marker->unkB6 = link->unk2;
+    /* Keep the link field store before the final flag update. */
+    ((volatile Obj *)marker)->unkB8 = link->unk3;
+    ((volatile Obj *)marker)->unkBA = enabled;
+    return marker;
+}
 
 typedef struct {
     s16 x, y, z, anim;
@@ -2408,7 +2465,207 @@ s32 func_800EEE28(void) {
     return last + 1;
 }
 
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EEE84);
+/* Read the marker link fields and the object list fields separately so
+ * the compiler does not keep the object bases live across calls. */
+extern u16 D_8010955A, D_8010955C, D_8010955E;
+extern u8 D_8010973A[];
+extern u8 D_8010972A[];
+extern DPosition D_801083FC[], D_801083D8[], D_801083A0[];
+extern DPosition D_80108DC8[], D_80108E28[], D_80108E40[];
+extern void *D_80108394[], **D_80107EB8[], **D_801081A8[];
+extern u8 D_801083F8[];
+
+void func_800EFB3C(void);
+void func_800EFEEC(D3Ctx *ctx, s32 index, s32 unused);
+void func_800EFFF8(D3Ctx *ctx, s32 category, s32 index);
+
+/* Draw the page numbers and only arrows leading to another page. */
+static inline void drawPageArrows(D3Ctx *ctx, s32 pages) {
+    DPosition *p;
+    if (pages >= 2) {
+        func_800EA228(ctx, pages);
+        p = D_80108DC8;
+        while (p->x != -1) {
+            if ((p->index == 22 && ctx->pad14 == 0) ||
+                (p->index == 23 && ctx->pad14 >= pages - 1)) {
+                p++;
+                continue;
+            }
+            D_8011030C.x = p->x;
+            D_8011030E = *(u16 *)&p->y;
+            D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
+            D_80110312 = 0x7C15;
+            D_80110314 = ((void **)ctx->unk48[4])[(s16)*(u16 *)&p->index];
+            func_800EA5F4(1);
+            p++;
+        }
+    }
+}
+
+/* Draw the fixed background icons. */
+static inline void drawMenuBackground(D3Ctx *ctx, DPosition *p) {
+    D_80110312 = 0x7812;
+    for (; p->x != -1; p++) {
+        D_8011030C.x = p->x;
+        D_8011030E = *(u16 *)&p->y;
+        D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
+        D_80110314 = D_800FD948[(s16)*(u16 *)&p->index];
+        func_800EA5F4(3);
+    }
+}
+
+/* Draw the selected menu mode, including the map objects when active. */
+void func_800EEE84(void) {
+    D3Ctx *ctx = (D3Ctx *)D_800A3940;
+    DPosition *p, *icon;
+    DPosition *label;
+    s16 *x;
+    /* Keep the common left edge in s0 and the palette in s1 for both labels. */
+    register s32 left __asm__("$16");
+    s32 pages, last, i, j;
+    s32 offset;
+    register s32 palette __asm__("$17");
+    s32 k;
+
+    switch (*(s16 *)&D_800A3952) {
+    case 0:
+        *(s16 *)(D_800B0770 + 0x48) = 1;
+        func_800E91F0(ctx);
+        func_8004E900(D_800B0770, 192, 96, D_8009BCD8);
+        D_800B07D4[0] = 0;
+        D_800B07D5 = 0;
+        D_800B07D4[2] = 0;
+        func_8004EB10(D_800B0770, 0, 14, 78, 1);
+        func_8004EB10(D_800B0770, 1, 14, 94, 1);
+        func_8004EB10(D_800B0770, 2, 14, 110, 1);
+        func_800EA448(ctx, 0);
+        func_800EA448(ctx, 1);
+        func_800EA448(ctx, 2);
+        func_800E8E10(ctx);
+        /* The text object overlaps the draw fields. Using the text view
+         * for the font and palette lets the loop share their base. */
+        for (label = D_801083FC; label->x != -1; label++) {
+            D_8011030C.x = label->x;
+            D_8011030E = *(u16 *)&label->y;
+            D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&label->page;
+            D_801102F4.unk6 = 0x7C15;
+            D_8011031C = D_80108394[(s16)*(u16 *)&label->index];
+            D_801102F4.font = D_800FEE44;
+            func_800EAF70(5, 1);
+        }
+        x = &D_8011030C.x;
+        *x = 232;
+        D_8011030E = 86;
+        icon = &D_801083D8[D_8009C619];
+        D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&icon->page;
+        D_80110312 = 0x7892;
+        D_80110314 = ((void **)ctx->unk48[3])[D_801083F8[D_8009C619]];
+        func_800EA5F4(1);
+        D_801102F4.x = icon->x;
+        D_8011030E = *(u16 *)&icon->y;
+        D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&icon->page;
+        palette = 0x7C15;
+        D_80110312 = palette;
+        D_80110314 = ((void **)ctx->unk48[4])[(s16)*(u16 *)&icon->index];
+        func_800EA5F4(1);
+        func_800E9004(D_800B0770, 306, 64);
+        func_8004E590(D_800B0770, 288, 90);
+        left = 16;
+        *x = left;
+        D_8011030E = 184;
+        D_801102F4.unk4 = ctx->unk10;
+        D_801102F4.unk6 = palette;
+        D_8011031C = D_80107EB8[D_8009BCC8][D_8009BCCA];
+        D_801102F4.font = D_800FEE44;
+        func_800EAF70(5, 0);
+        *x = left;
+        D_801102F4.y = 200;
+        D_801102F4.unk4 = ctx->unk10;
+        D_801102F4.unk6 = palette;
+        D_8011031C = D_801081A8[D_8009BCC8][D_8009BCCA];
+        D_801102F4.font = D_800FEE44;
+        func_800EAF70(5, 0);
+        for (p = D_801083A0; p->x != -1; p++) {
+            D_8011030C.x = p->x;
+            D_8011030E = *(u16 *)&p->y;
+            D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
+            D_80110312 = 0x79D2;
+            D_80110314 = ((void **)ctx->unk48[0])[(s16)*(u16 *)&p->index];
+            func_800EA5F4(1);
+        }
+        drawMenuBackground(ctx, D_80108E40);
+        break;
+    case 1:
+        func_800E91F0(ctx);
+        if (D_80109228 >= 0) {
+            func_800EB1EC(ctx);
+        }
+        pages = (D_8009C60C + 7) / 8;
+        func_800E9C0C(ctx);
+        func_800E9FA8(ctx);
+        drawPageArrows(ctx, pages);
+        drawMenuBackground(ctx, D_80108E28);
+        break;
+    case 2:
+        func_800E91F0(ctx);
+        last = 0;
+        /* Keep the loop count separate from the last active index. */
+        for (k = 0, j = 0; k < 256; k++, j++) {
+            if (D_801074A8[j] != 255 && D_8009C10B[D_801074A8[j]]) {
+                last = j;
+            }
+        }
+        pages = (last + 8) / 8;
+        func_800E94B8(ctx);
+        func_800E96A8(ctx);
+        func_800E9900(ctx);
+        drawPageArrows(ctx, pages);
+        drawMenuBackground(ctx, D_80108E28);
+        break;
+    case 3:
+        func_800E91F0(ctx);
+        drawMenuBackground(ctx, D_80108E40);
+        if (D_8010955E) {
+            func_800EFEEC(ctx, D_8010955A, D_8010955C);
+            func_800EFFF8(ctx, D_8010955A, D_8010955C);
+        }
+        if (ctx->pad0[1]) {
+            func_80024AEC(&D_1F8000C0);
+            RotMatrixZ(D_801102D0, &D_1F8000C0);
+            /* Start the count and byte offset separately to keep their
+             * initializations alongside the two setup calls. */
+            i = 0;
+            RotMatrixX(D_801102C8, &D_1F8000C0);
+            D_1F8000C0.mat.t[0] = 0;
+            D_1F8000C0.mat.t[1] = D_801102D4;
+            D_1F8000C0.mat.t[2] = D_801102D8 + 1000;
+            D_1F800060.x = 0;
+            D_1F800060.y = 0;
+            D_1F800060.z = 0;
+            ApplyMatrixSV(&D_1F8000C0, &D_1F800060, &D_1F800068);
+            D_1F8000C0.mat.t[0] += D_1F800068.x;
+            D_1F8000C0.mat.t[1] += D_1F800068.y;
+            D_1F8000C0.mat.t[2] += D_1F800068.z;
+            D_80109578.x.h.i = 0;
+            D_80109578.y.h.i = -1000;
+            D_80109578.z.h.i = 0;
+            offset = 0;
+            func_8004D2A8((u8 *)&D_80109578);
+            func_800487A4(&D_8010964C);
+            func_800487A4(&D_801094A4);
+            for (; i < 128; i++, offset += sizeof(D_80109720[0])) {
+                s32 sine = rsin(D_801102C8 - 426);
+                /* Keep the list base in a0 until the final address addition. */
+                register u8 *base __asm__("$4") = (u8 *)D_80109720;
+                D_1F8002B4 = 4096 + (sine - *(s16 *)&D_8010973A[offset]) * 3;
+                D_8010972A[offset] = 0;
+                func_80048BF0((Obj *)(offset + base));
+            }
+            func_800EFB3C();
+        }
+        break;
+    }
+}
 
 typedef struct {
     u32 tag;
@@ -2470,7 +2727,7 @@ extern void *D_80107F08[], *D_80107F28[];
 extern void *D_80107D8C, *D_80107DA0;
 
 /* Select the message for the stage and mode, then open the text window. */
-void func_800EFEEC(D3Ctx *ctx, s32 index) {
+void func_800EFEEC(D3Ctx *ctx, s32 index, s32 unused) {
     s32 stage = D_8009BCC8;
     void *message;
     s16 y;

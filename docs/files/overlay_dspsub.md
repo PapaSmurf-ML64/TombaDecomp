@@ -38,7 +38,7 @@ padding after the last table belongs to `menu_data`, starting at offset
 | func_800EC284 | matched | Navigate the item list, cycle its sort order, check use conditions, select destinations and display descriptions. |
 | func_800ECF9C | matched | Reserve a menu text list and resolve its first command. |
 | func_800ED160 | matched | Navigate progress pages and open a flagged entry's text. |
-| func_800ED494 | nonmatching | Place the menu object at the midpoint of two area points. |
+| func_800ED494 | matched | Initialize the map marker at the adjusted midpoint of the current link and record both message indices. |
 | func_800ED698 | matched | Create menu objects from the eight placement lists whose corresponding flags are zero. |
 | func_800ED7CC | matched | Move the menu position with a modifier or return the pressed direction. |
 | func_800ED8D0 | asm | Project an object, then adjust and clamp the menu view. Requires inline GTE projection. |
@@ -46,10 +46,24 @@ padding after the last table belongs to `menu_data`, starting at offset
 | func_800EE650 | matched | Process timed text commands and draw the active menu list. |
 | func_800EEBBC | matched | Initialize the menu, repeat held directions and dispatch to the current mode. |
 | func_800EEE28 | matched | Scan all 256 entries and return the last qualifying index plus one, with a minimum of 1. |
+| func_800EEE84 | matched | Draw the status, item, progress or map screen according to the active mode. |
 | func_800EFA10 | matched | Draw an 8-by-8 textured square centered at the packed position. Proposed name: `dspsub_DrawSquare8`. |
+| func_800EFB3C | asm | Requires inline GTE instructions. |
 | func_800EFEEC | matched | Select the message for the stage and mode, then open the text window. Proposed name: `dspsub_OpenStageMessage`. |
 | func_800EFFF8 | matched | Select the indexed message and open its text window. Proposed name: `dspsub_OpenIndexedMessage`. |
-| others | asm | not attempted |
+
+## Drawing the active menu
+
+`func_800EEE84` draws modes 0 through 3. The item and progress
+screens share the page arrows. Both omit the left arrow on the
+first page and the right arrow on the last. The map draws its
+two messages when the marker flag is set. The first message
+function ignores the third argument.
+
+`func_800ED494` adds 8 to each endpoint's X coordinate and 2 to
+each Y coordinate, narrowing each adjusted coordinate to a signed
+halfword before averaging. It copies all three position components
+to the marker's movement fields.
 
 ## Inventory
 
