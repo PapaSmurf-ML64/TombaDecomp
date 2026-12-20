@@ -540,7 +540,7 @@ s32 func_80042654(x, z)
 }
 
 /* Probably reads floor/terrain attribute bits from D_1F800282 and caches a type code (1..3) in obj+0xA1; returns 0 if flags 0x3000 set. */
-inline u8 func_80042978(u8 *a0) {
+u8 func_80042978(u8 *a0) {
     u16 v = D_1F800282;
     s32 idx = (v >> 5) & 0xF;
     if (!(v & 0x3000)) {
@@ -567,29 +567,79 @@ s32 func_800429EC(arg, offset)
 {
     Obj *obj = arg;
     obj->pad9F[2] = 0;
-    if (func_80044620((u8 *)obj, obj->unk40->h.i + 8, offset + (obj->y.h.i + obj->unk70)) &&
-        func_80042978((u8 *)obj)) {
-        return 1;
-    }
-    if (func_80044620((u8 *)obj, obj->unk40->h.i - 8, offset + (obj->y.h.i + obj->unk70)) &&
-        func_80042978((u8 *)obj)) {
-        return 1;
-    }
-    if (func_80044620((u8 *)obj, obj->unk40->h.i, obj->y.h.i) && func_80042978((u8 *)obj)) {
-        return 1;
-    }
-    return 0;
-}
-
-/* Record contact when a probe hits on the side the object faces. */
-static inline void facingContact(Obj *obj, s32 side) {
-    if (side == (obj->unk2E & 1)) {
-        if (!side) {
-            obj->unkA6 = 2;
+    if (func_80044620((u8 *)obj, obj->unk40->h.i + 8, offset + (obj->y.h.i + obj->unk70))) {
+        s32 type;
+        u16 v = D_1F800282;
+        s32 idx = (v >> 5) & 0xF;
+        if (!(v & 0x3000)) {
+            switch (idx) {
+            case 14:
+                obj->pad9F[2] = 2;
+                break;
+            case 13:
+                obj->pad9F[2] = 3;
+                break;
+            case 15:
+                obj->pad9F[2] = 1;
+                break;
+            }
+            type = obj->pad9F[2];
         } else {
-            obj->unkA6 = 3;
+            type = 0;
+        }
+        if (type) {
+            return 1;
         }
     }
+    if (func_80044620((u8 *)obj, obj->unk40->h.i - 8, offset + (obj->y.h.i + obj->unk70))) {
+        s32 type;
+        u16 v = D_1F800282;
+        s32 idx = (v >> 5) & 0xF;
+        if (!(v & 0x3000)) {
+            switch (idx) {
+            case 14:
+                obj->pad9F[2] = 2;
+                break;
+            case 13:
+                obj->pad9F[2] = 3;
+                break;
+            case 15:
+                obj->pad9F[2] = 1;
+                break;
+            }
+            type = obj->pad9F[2];
+        } else {
+            type = 0;
+        }
+        if (type) {
+            return 1;
+        }
+    }
+    if (func_80044620((u8 *)obj, obj->unk40->h.i, obj->y.h.i)) {
+        s32 type;
+        u16 v = D_1F800282;
+        s32 idx = (v >> 5) & 0xF;
+        if (!(v & 0x3000)) {
+            switch (idx) {
+            case 14:
+                obj->pad9F[2] = 2;
+                break;
+            case 13:
+                obj->pad9F[2] = 3;
+                break;
+            case 15:
+                obj->pad9F[2] = 1;
+                break;
+            }
+            type = obj->pad9F[2];
+        } else {
+            type = 0;
+        }
+        if (type) {
+            return 1;
+        }
+    }
+    return 0;
 }
 
 /* Probe the side facing away from the camera center, then the opposite side. */
@@ -646,24 +696,54 @@ s16 func_80042C20(Obj *obj) {
     side = initial;
     hit = func_80043AB0(target, obj->unk40->h.i + first, obj->y.h.i - near, initial);
     if (hit) {
-        facingContact(obj, side);
+        if (side == (obj->unk2E & 1)) {
+            if (!side) {
+                obj->unkA6 = 2;
+            } else {
+                obj->unkA6 = 3;
+            }
+        }
     } else {
         hit = func_80043AB0((u8 *)obj, obj->unk40->h.i + first, obj->y.h.i + far, side);
         if (hit) {
-            facingContact(obj, side);
+            if (side == (obj->unk2E & 1)) {
+                if (!side) {
+                    obj->unkA6 = 2;
+                } else {
+                    obj->unkA6 = 3;
+                }
+            }
         } else {
             hit = func_80043AB0((u8 *)obj, obj->unk40->h.i + first, obj->y.h.i + near, side);
             if (hit) {
-                facingContact(obj, side);
+                if (side == (obj->unk2E & 1)) {
+                    if (!side) {
+                        obj->unkA6 = 2;
+                    } else {
+                        obj->unkA6 = 3;
+                    }
+                }
             }
         }
     }
     target = (u8 *)obj;
     side = other;
     if (func_80043AB0(target, obj->unk40->h.i + second, obj->y.h.i + far, side)) {
-        facingContact(obj, side);
+        if (side == (obj->unk2E & 1)) {
+            if (!side) {
+                obj->unkA6 = 2;
+            } else {
+                obj->unkA6 = 3;
+            }
+        }
     } else if (func_80043AB0((u8 *)obj, obj->unk40->h.i + second, obj->y.h.i + near, side)) {
-        facingContact(obj, side);
+        if (side == (obj->unk2E & 1)) {
+            if (!side) {
+                obj->unkA6 = 2;
+            } else {
+                obj->unkA6 = 3;
+            }
+        }
     }
     return hit;
 }
@@ -972,8 +1052,8 @@ s16 func_80043D2C(a0, a1, a2)
     return func_80043B3C(a0, a1, a2);
 }
 
-/* Compare the span height at x with y on the requested side. */
-static inline s32 spanHeight(s32 x, s32 y, s32 upper) {
+/* Accept a surface at or below the probe height. */
+s32 func_80043DA0(s32 x, s32 y) {
     s16 height, lo, width, column;
     u16 top, packed;
     /* Reuse a0 for the surface after the last use of x. */
@@ -1013,13 +1093,8 @@ static inline s32 spanHeight(s32 x, s32 y, s32 upper) {
         /* Extend the surface in v0 before extending the probe. */
         register s32 level asm("v0") = (s16)surface;
         s32 probe = (s16)y;
-        return upper ? level - probe >= 0 : level - probe <= 0;
+        return level - probe <= 0;
     }
-}
-
-/* Accept a surface at or below the probe height. */
-s32 func_80043DA0(s32 x, s32 y) {
-    return spanHeight(x, y, 0);
 }
 
 /* Check the point against the left edge of the sloped span. */
@@ -1088,20 +1163,51 @@ s32 func_80044050(x, y) s16 x; s16 y; {
 
 /* Accept a surface at or above the probe height. */
 s32 func_80044184(s32 x, s32 y) {
-    return spanHeight(x, y, 1);
-}
+    s16 height, lo, width, column;
+    u16 top, packed;
+    /* Reuse a0 for the surface after the last use of x. */
+    register s32 surface asm("a0") = x;
 
-/* Reads a 3-halfword record {top, height(neg), x-range nibbles} from the collision stream D_1F800278 (advancing it) and tests whether point (x, y) lies inside it; returns 1 if so. */
-static inline s32 in_range_800442FC(s16 x, s16 lo, s16 hi) {
-    x = x % 8;
-    if (x < lo || lo + hi < x) {
+    top = *D_1F800278++;
+    if ((u16)(y - top + 16) > 32) {
+        D_1F800278 += 2;
         return 0;
     }
-    return 1;
+    height = *D_1F800278++;
+    if (!height) {
+        D_1F800278++;
+        surface = top;
+    } else {
+        /* Keep the shifted x coordinate and the slope offset in v0
+         * so sign extension leaves a0 available for the result. */
+        register s32 offset asm("v0");
+        s32 localX;
+
+        packed = *D_1F800278++;
+        lo = packed & 15;
+        width = (packed >> 4) & 15;
+        if (!width) {
+            return 0;
+        }
+        offset = (u32)surface << 16;
+        localX = offset >> 16;
+        column = localX % 8;
+        if (column < lo || column > lo + width) {
+            return 0;
+        }
+        offset = height * ((localX - lo) % width) / width;
+        surface = top + offset;
+    }
+    {
+        /* Extend the surface in v0 before extending the probe. */
+        register s32 level asm("v0") = (s16)surface;
+        s32 probe = (s16)y;
+        return level - probe >= 0;
+    }
 }
 
-/* Read one span record (top, height, packed lo/hi nibbles) from the D_1F800278 stream; if y lies between top and top + height, return in_range_800442FC(x, lo, hi), else 0. */
-inline s32 func_800442FC(x, y) s16 x; s16 y; {
+/* Check whether the point lies inside the next descending span. */
+s32 func_800442FC(x, y) s16 x; s16 y; {
     u16 h, w, top;
     s16 lo, hi, bot;
     top = *D_1F800278++;
@@ -1111,7 +1217,11 @@ inline s32 func_800442FC(x, y) s16 x; s16 y; {
     hi = (w >> 4) & 0xF;
     bot = top + h;
     if ((s16)top >= y && y >= bot) {
-        return in_range_800442FC(x, lo, hi);
+        x = x % 8;
+        if (x < lo || lo + hi < x) {
+            return 0;
+        }
+        return 1;
     }
     return 0;
 }
@@ -1122,7 +1232,7 @@ inline s32 func_800442FC(x, y) s16 x; s16 y; {
 s16 func_800443CC(void *obj, s32 x, s32 y) {
     s16 count;
     u16 flags;
-    /* Share a0 between the inline point test and the four directional results. */
+    /* Share a0 between the point test and the four directional results. */
     register s32 hit __asm__("$4");
 
     count = *D_1F800278++;
@@ -1139,7 +1249,28 @@ s16 func_800443CC(void *obj, s32 x, s32 y) {
         hit = 0;
         if (flags & 0x10) {
             D_1F800284 = (flags & 0xE00) >> 9;
-            hit = func_800442FC((s16)x, (s16)y);
+            {
+                s32 inside;
+                u16 h, w, top;
+                s16 lo, hi, bot;
+                top = *D_1F800278++;
+                h = *D_1F800278++;
+                w = *D_1F800278++;
+                lo = w & 0xF;
+                hi = (w >> 4) & 0xF;
+                bot = top + h;
+                if ((s16)top >= (s16)y && (s16)y >= bot) {
+                    s16 column = (s16)x % 8;
+                    if (column < lo || column > lo + hi) {
+                        inside = 0;
+                    } else {
+                        inside = 1;
+                    }
+                } else {
+                    inside = 0;
+                }
+                hit = inside;
+            }
         } else {
             D_1F800284 = (flags & 0xE00) >> 9;
             switch (flags & 15) {
@@ -1171,8 +1302,11 @@ s16 func_80044620(u8 *a0, s16 a1, s16 a2) {
     return func_800443CC(a0, a1, a2);
 }
 
-/* Check side flags and compare the probe column against sloped edges. */
-static inline s16 sideContact(s16 x, s16 y, s32 slopesOnly) {
+/* Classify side contact and cache the terrain type. */
+s16 func_80044694(Obj *obj, s16 x, s16 y) {
+    u8 unused[8]; /* Preserve the original frame size. */
+    /* Load the depth pointer into v1 so X can pass through v0. */
+    register Fix32 *depth asm("v1") = obj->unk44;
     /* Keep the remaining count in t2 across the slope division. */
     register s16 count asm("t2");
     s16 top, height, lo, width, delta, gap;
@@ -1184,8 +1318,10 @@ static inline s16 sideContact(s16 x, s16 y, s32 slopesOnly) {
     s32 test;
     s32 py;
     /* Keep the low half of Y in s2 for the wrapping subtraction. */
-    register s16 probe asm("s2") = y;
+    register s16 probe asm("s2");
 
+    D_1F800278 = (u16 *)func_80042654(x, depth->h.i);
+    probe = y;
     test = (s16)*D_1F800278++;
     count = test;
     if (!test) {
@@ -1196,7 +1332,7 @@ static inline s16 sideContact(s16 x, s16 y, s32 slopesOnly) {
     do {
         count--;
         flags = *D_1F800278++;
-        if (!(flags & 12) || (slopesOnly && (flags & 16))) {
+        if (!(flags & 12)) {
             D_1F800278 += 3;
             seen++;
             goto skip;
@@ -1234,9 +1370,7 @@ static inline s16 sideContact(s16 x, s16 y, s32 slopesOnly) {
                 goto check;
             }
         }
-        if (!slopesOnly) {
-            D_1F800284 = (flags & 0xE00) >> 9;
-        }
+        D_1F800284 = (flags & 0xE00) >> 9;
         if (flags & 16) {
             if (flags & 4) {
                 return 1;
@@ -1259,24 +1393,94 @@ check:;
     return 0;
 }
 
-/* Classify side contact and cache the terrain type. */
-s16 func_80044694(Obj *obj, s16 x, s16 y) {
-    u8 unused[8]; /* Preserve the original frame size. */
-    /* Load the depth pointer into v1 so X can pass through v0. */
-    register Fix32 *depth asm("v1") = obj->unk44;
-
-    D_1F800278 = (u16 *)func_80042654(x, depth->h.i);
-    return sideContact(x, y, 0);
-}
-
 /* Classify side contact while skipping flagged edges. */
 s16 func_800448D4(Obj *obj, s16 x, s16 y) {
     u8 unused[8]; /* Preserve the original frame size. */
     /* Load the depth pointer into v1 so X can pass through v0. */
     register Fix32 *depth asm("v1") = obj->unk44;
+    /* Keep the remaining count in t2 across the slope division. */
+    register s16 count asm("t2");
+    s16 top, height, lo, width, delta, gap;
+    u16 flags, packed;
+    s32 seen;
+    s32 column;
+    /* Keep the signed height in a1 for the downward span check. */
+    register s32 h asm("a1");
+    s32 test;
+    s32 py;
+    /* Keep the low half of Y in s2 for the wrapping subtraction. */
+    register s16 probe asm("s2");
 
     D_1F800278 = (u16 *)func_80042654(x, depth->h.i);
-    return sideContact(x, y, 1);
+    probe = y;
+    test = (s16)*D_1F800278++;
+    count = test;
+    if (!test) {
+        return 0;
+    }
+    seen = 0;
+    py = y;
+    do {
+        count--;
+        flags = *D_1F800278++;
+        if (!(flags & 12) || (flags & 16)) {
+            D_1F800278 += 3;
+            seen++;
+            goto skip;
+        }
+        top = *D_1F800278++;
+        height = *D_1F800278++;
+        packed = *D_1F800278++;
+        if (!height) {
+            goto skip;
+        }
+        lo = packed & 15;
+        width = (packed >> 4) & 15;
+        if (seen && py > top + 16) {
+            break;
+        }
+        seen++;
+        h = height;
+        delta = probe - top;
+        if (h < 0) {
+            /* Reserve v0 for the comparison so delta stays in a0. */
+            register s32 below asm("v0") = delta < h;
+            if (below) {
+                goto skip;
+            }
+            if (delta > 0) {
+                return 0;
+            }
+        } else {
+            if (delta > height) {
+                break;
+            }
+            /* Form the loop test here to fill the negative-delta branch delay slot. */
+            test = (u32)count << 16;
+            if (delta < 0) {
+                goto check;
+            }
+        }
+        if (flags & 16) {
+            if (flags & 4) {
+                return 1;
+            }
+            return (flags & 8) ? 2 : 0;
+        }
+        /* The byte cast lets GCC move the column mask outside the loop. */
+        column = (u8)x & 7;
+        gap = column - lo - width * (py - top) / height;
+        if (flags & 4) {
+            return gap >= 0;
+        }
+        if (flags & 8) {
+            return gap <= 0 ? 2 : 0;
+        }
+skip:
+        test = (u32)count << 16;
+check:;
+    } while (test);
+    return 0;
 }
 
 /* NONMATCHING notes: 51/380 words differ in the frame, retry registers and probe load order. */
@@ -1482,10 +1686,10 @@ s16 func_80045570(obj, x, y)
     return 0;
 }
 
-/* Classify the point against flagged vertical spans, including the eight-unit margin. */
-static inline s32 classify_collision_spans(s32 x, s32 y, s32 z) {
+/* Check the vertical collision spans at the given position. */
+s32 func_80045780(s32 x, s32 y, s32 z) {
     s32 count, test;
-    /* Keep both inlined copies in the return register. */
+    /* Keep the classification in the return register on all exits. */
     register s32 result __asm__("$2");
     u8 unused[8]; /* Preserve the original stack frame. */
     u16 flags;
@@ -1538,14 +1742,60 @@ done:
     return result;
 }
 
-/* Check the vertical collision spans at the given position. */
-s32 func_80045780(s32 x, s32 y, s32 z) {
-    return classify_collision_spans(x, y, z);
-}
-
 /* Second entry point for the same span classification. */
 s32 func_800458B0(s32 x, s32 y, s32 z) {
-    return classify_collision_spans(x, y, z);
+    s32 count, test;
+    /* Keep the classification in the return register on all exits. */
+    register s32 result __asm__("$2");
+    u8 unused[8]; /* Preserve the original stack frame. */
+    u16 flags;
+    s16 top;
+    s16 height;
+    s16 delta;
+
+    D_1F800278 = (u16 *)func_80042654((s16)x, (s16)z);
+    /* Test the signed record count directly on entry. */
+    test = (s16)*D_1F800278++;
+    count = test;
+    goto check;
+    do {
+        flags = *D_1F800278++;
+        count--;
+        if (!(flags & 0x4000)) {
+            D_1F800278 += 3;
+            goto next;
+        }
+        if (!(flags & 0x10)) {
+            D_1F800278 += 3;
+            goto next;
+        }
+        top = *D_1F800278++;
+        height = *D_1F800278++;
+        D_1F800278++;
+        delta = y - top - height;
+        if ((u16)(delta - 1) > -height) {
+            if (delta > 0) {
+                result = 0;
+                goto done;
+            }
+        } else {
+            top += 8;
+            if ((u16)(y - top - height - 1) > -height) {
+                result = 2;
+                goto done;
+            }
+            result = 1;
+            goto done;
+        }
+next:
+        /* Later checks use only the remaining count's low halfword. */
+        test = (u32)count << 16;
+check:
+        ;
+    } while (test != 0);
+    result = 0;
+done:
+    return result;
 }
 
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800459E0);
