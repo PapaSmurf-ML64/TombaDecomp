@@ -10,6 +10,13 @@ typedef struct {
 extern PlayerPosition D_8009C61C;
 
 /* Shared retail library state. */
+typedef struct {
+    u16 count, pad2, mode, pad6, target, padA[3];
+} RootCounter;
+
+extern RootCounter *D_80097630;
+extern u32 *D_8009762C;
+
 typedef void (*EventHandler)(s16, s16, u8);
 typedef void (*TrackHandler)(s16, s16);
 extern void (*D_8009B6B0)(s16, s16, u8, u8);

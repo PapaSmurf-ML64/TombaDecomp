@@ -14,7 +14,7 @@ The US split identifies 232 objects covering 100,616 bytes, including a graphics
 
 ### Other library code
 
-The 15 ranges between identified objects cover 12,732 bytes. Some contain multiple functions or repeated signatures. The C sources in `src/psyq/extra/` retain the original address names. Match every function in a range before switching it to C. These ranges stay out of the 232-object regional signature reports.
+The 15 ranges between identified objects cover 12,732 bytes. Some contain multiple functions or repeated signatures. The C sources in `src/psyq/extra/` retain the original address names. A contiguous run of complete functions can be split out at its original boundaries. Add its exclusive end to `EXTRA_ENDS` for a partial range. The byte count includes such runs, and a range is complete only when the whole interval links from C. These ranges stay out of the 232-object regional signature reports.
 
 The nine small sound ranges cover initialization and shutdown, sequence playback, reverb controllers, damper release and automatic key-off. Their callers and callback slots help distinguish routines with the same signature. Types and parameter names are inferred from retail use.
 

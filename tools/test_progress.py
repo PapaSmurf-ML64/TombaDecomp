@@ -67,7 +67,7 @@ class ProgressTest(unittest.TestCase):
             extra = root / 'src/psyq/extra/range_80000104.c'
             extra.parent.mkdir()
             extra.write_text('void func_80000104(void) {}')
-            self.assertEqual(psyq_progress(root, extra=True), (1, 2, 4, 8))
+            self.assertEqual(psyq_progress(root, extra=True), (0, 1, 4, 8))
             self.assertEqual(psyq_progress(root), (1, 2, 24, 56))
             source.write_text('void test(void) {}\nINCLUDE_ASM("folder", other);')
             self.assertEqual(psyq_progress(root), (0, 2, 0, 56))

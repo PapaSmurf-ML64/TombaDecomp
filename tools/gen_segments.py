@@ -30,6 +30,8 @@ PSYQ_C = {
     'psyq/extra/range_8006D520',
     'psyq/extra/range_8006D56C',
     'psyq/extra/range_8006E048',
+    'psyq/extra/range_8006E4F0',
+    'psyq/extra/range_8006E628',
     'psyq/extra/range_8006EEF8',
     'psyq/extra/range_80070864',
     'psyq/extra/range_80070C80',
@@ -180,6 +182,26 @@ PSYQ_C = {
 }
 
 
+# Exclusive ends for C runs that cover only part of an unnamed range.
+# A trailing gap, including any alignment padding, stays in the original split.
+EXTRA_ENDS = {
+    0x8006E4F0: 0x8006E5F4,
+    0x8006E628: 0x8006E65C,
+}
+
+
+def add_extra_cuts(cuts, lib_start):
+    for start, end in sorted(EXTRA_ENDS.items()):
+        name = f'psyq/extra/range_{start:08X}'
+        base = max(addr for addr in cuts if addr <= start)
+        limit = min(addr for addr in cuts if addr > start)
+        if (name not in PSYQ_C or start < lib_start or cuts[base][1] is not None
+                or not start < end <= limit or (start | end) % 4):
+            raise ValueError(f'invalid extra library range {name}')
+        cuts[start] = ('c', name)
+        cuts.setdefault(end, ('asm', None))
+
+
 def lib_objects():
     from psyq_match import load, scan
     body = load(os.path.join(ROOT, 'expected', 'SCUS_942.36'))
@@ -212,6 +234,7 @@ def main():
         cuts[s] = ('c' if n in PSYQ_C else 'asm', n)
         if e not in cuts:
             cuts[e] = ('asm', None)
+    add_extra_cuts(cuts, lib_start)
     lines = []
     for a in sorted(cuts):
         if a >= TEXT_END:

@@ -85,24 +85,29 @@ def psyq_progress(root, extra=False):
     root = Path(root)
     config = (root / 'scus_942.36.yaml').read_text()
     segments = re.findall(r'^\s*- \[(0x[\da-fA-F]+), (\w+)(?:, ([^\]]+))?\]', config, re.M)
-    done = total = size = covered = 0
+    groups = []
+    contiguous = False
     for (offset, kind, name), (end, _, _) in zip(segments, segments[1:]):
-        if kind not in ('asm', 'c'):
+        is_extra = name.startswith('psyq/extra/') or bool(re.fullmatch(r'asm_[0-9A-F]{8}', name))
+        if (kind not in ('asm', 'c') or extra != is_extra
+                or (not extra and not name.startswith('psyq/'))):
+            contiguous = False
             continue
-        if extra:
-            if not (name.startswith('psyq/extra/') or re.fullmatch(r'asm_[0-9A-F]{8}', name)):
-                continue
-        elif not name.startswith('psyq/') or name.startswith('psyq/extra/'):
-            continue
+        # Adjacent C and assembly runs inside a gap form one original range.
+        if not contiguous:
+            groups.append([0, 0])
+        contiguous = extra
         length = int(end, 16) - int(offset, 16)
-        total += 1
-        covered += length
+        groups[-1][1] += length
         if kind == 'c':
             text = (root / 'src' / (name + '.c')).read_text()
             text = re.sub(r'/\*.*?\*/|//[^\n]*', '', text, flags=re.S)
             if not re.search(r'\bINCLUDE_ASM\s*\(', text) and '{' in text:
-                done += 1
-                size += length
+                groups[-1][0] += length
+    done = sum(matched == length for matched, length in groups)
+    total = len(groups)
+    size = sum(matched for matched, _ in groups)
+    covered = sum(length for _, length in groups)
     return done, total, size, covered
 
 
