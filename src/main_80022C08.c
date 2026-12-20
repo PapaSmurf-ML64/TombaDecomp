@@ -875,7 +875,47 @@ void func_800279E8(u8 *a, s32 b, s32 c)
     func_80025C14(r + 0x14, r + 0x18, (void *)b);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80027A30);
+/* Subtract a scaled delta from each vertex in eight counted polygon groups. */
+void func_80027A30(u8 *dest, u8 *target, s32 amount)
+{
+    s32 count;
+    s16 *d;
+    s16 *s;
+
+#define APPLY_VERTEX(i) \
+    d[(i) * 4] -= s[(i) * 4] * amount >> 12; \
+    d[(i) * 4 + 1] -= s[(i) * 4 + 1] * amount >> 12; \
+    d[(i) * 4 + 2] -= s[(i) * 4 + 2] * amount >> 12
+
+#define APPLY_GROUP(offset, stride, deltaStride, vertices) \
+    count = *(s32 *)target; \
+    target += 4; \
+    while (count) { \
+        d = (s16 *)(dest + (offset)); \
+        s = (s16 *)target; \
+        APPLY_VERTEX(0); \
+        APPLY_VERTEX(1); \
+        APPLY_VERTEX(2); \
+        if ((vertices) == 4) { \
+            APPLY_VERTEX(3); \
+        } \
+        dest += (stride); \
+        target += (deltaStride); \
+        count--; \
+    }
+
+    APPLY_GROUP(8, 0x20, 0x20, 3);
+    APPLY_GROUP(8, 0x28, 0x28, 4);
+    APPLY_GROUP(0x10, 0x28, 0x30, 3);
+    APPLY_GROUP(0x14, 0x34, 0x40, 4);
+    APPLY_GROUP(4, 0x28, 0x20, 3);
+    APPLY_GROUP(4, 0x30, 0x28, 4);
+    APPLY_GROUP(0xC, 0x40, 0x30, 3);
+    APPLY_GROUP(0x10, 0x54, 0x40, 4);
+
+#undef APPLY_GROUP
+#undef APPLY_VERTEX
+}
 
 void *memcpy(void *, const void *, u32);
 
@@ -1173,7 +1213,154 @@ void func_80029008(void)
 
 INCLUDE_RODATA("asm/nonmatchings/main_80022C08", D_80010368);
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002907C);
+extern s16 D_8007C280[], D_8007C288[];
+
+/* Animate changes in health and update the three item gauges. */
+void func_8002907C(u8 *p)
+{
+    s32 i;
+
+    switch (p[4]) {
+    case 0:
+        *(s16 *)(p + 8) = 0;
+        p[4]++;
+        break;
+    case 1:
+        if (*(s16 *)(p + 8)) {
+            (*(s16 *)(p + 8))--;
+        }
+        if (D_8009BCD4 != *(s32 *)(p + 0x44)) {
+            *(s32 *)(p + 0x44) = D_8009BCD4;
+        }
+        if (D_8009BCD8 != *(s16 *)(p + 0x50)) {
+            *(s16 *)(p + 0x50) = D_8009BCD8;
+            *(s16 *)(p + 0x4E) = 6;
+            if (!*(s16 *)(p + 0x4A)) {
+                (*(s16 *)(p + 0x4A))++;
+            }
+        }
+        /* Alternate the previous and current values before hiding full health. */
+        *(s16 *)(p + 0x48) = 1;
+        switch (*(s16 *)(p + 0x4A)) {
+        case 0:
+            if (--*(s16 *)(p + 0x4C) <= 0) {
+                *(s16 *)(p + 0x4C) = 0;
+                if (D_8009BCD9 - 1 < D_8009BCD8) {
+                    *(s16 *)(p + 0x48) = 0;
+                }
+            }
+            break;
+        case 1:
+            *(s16 *)(p + 0x4C) = 6;
+            *(s16 *)(p + 0x52) = *(s16 *)(p + 0x54);
+            (*(s16 *)(p + 0x4A))++;
+            break;
+        case 2:
+            if (--*(s16 *)(p + 0x4C) <= 0) {
+                (*(s16 *)(p + 0x4A))++;
+            }
+            break;
+        case 3:
+            *(s16 *)(p + 0x4C) = 6;
+            *(s16 *)(p + 0x52) = *(s16 *)(p + 0x50);
+            (*(s16 *)(p + 0x4A))++;
+            break;
+        case 4:
+            if (--*(s16 *)(p + 0x4C) <= 0) {
+                if (--*(s16 *)(p + 0x4E) <= 0) {
+                    *(s16 *)(p + 0x4C) = 180;
+                    *(s16 *)(p + 0x4A) = 0;
+                    *(s16 *)(p + 0x54) = *(s16 *)(p + 0x50);
+                } else {
+                    *(s16 *)(p + 0x4A) = 1;
+                }
+            }
+            break;
+        }
+        /* Keep each gauge array separate so GCC advances its own pointer. */
+#define CHARGE (D_800B07C8 + 4)
+#define FLASH_TIME (D_800B07C8 + 8)
+#define FLASH_FRAME (D_800B07C8 + 12)
+#define ITEM_COUNT (&D_8009BCF8 + 0x408)
+#define ITEM_GAUGE (&D_8009BCF8 + 0x40C)
+        for (i = 0; i < 3; i++) {
+            u8 *item = &D_8009BCF8;
+            u8 *mode = &D_800A5464;
+
+            if (D_8009C40C[D_8007C280[i]] && *item == D_8007C288[i]) {
+                switch (*mode) {
+                case 0:
+                    if (!--CHARGE[i]) {
+                        CHARGE[i] = 3;
+                        if (++(&D_8009BCF8)[0x40F] >= 60) {
+                            *mode = 1;
+                            (&D_8009BCF8)[0x40F] = 60;
+                            CHARGE[i] = 0;
+                            FLASH_FRAME[i] = 1;
+                            FLASH_TIME[i] = 6;
+                        }
+                    }
+                    break;
+                case 1:
+                    break;
+                case 2:
+                    CHARGE[i] = 120;
+                    FLASH_TIME[i] = 0;
+                    FLASH_FRAME[i] = 0;
+                    (&D_8009BCF8)[0x40F] = 0;
+                    break;
+                case 3:
+                    FLASH_TIME[i] = 0;
+                    if (!--CHARGE[i]) {
+                        *mode = 0;
+                        CHARGE[i] = 1;
+                    }
+                    break;
+                }
+                if (FLASH_TIME[i] && !--FLASH_TIME[i]) {
+                    if (++FLASH_FRAME[i] >= 4) {
+                        FLASH_FRAME[i] = 0;
+                    }
+                    FLASH_TIME[i] = 6;
+                }
+            } else {
+                if (CHARGE[i]) {
+                    D_800B07C8[i] = 120;
+                    CHARGE[i]--;
+                    if (++ITEM_GAUGE[i] >= 60) {
+                        if (ITEM_COUNT[i] == 9) {
+                            ITEM_GAUGE[i] = 60;
+                            CHARGE[i] = 0;
+                        } else {
+                            ITEM_COUNT[i]++;
+                            ITEM_GAUGE[i] -= 60;
+                            FLASH_FRAME[i] = 1;
+                            FLASH_TIME[i] = 6;
+                        }
+                    }
+                }
+                if (D_800B07C8[i]) {
+                    D_800B07C8[i]--;
+                }
+                if ((p + i)[0x64] && !--(p + i)[0x60]) {
+                    if (++(p + i)[0x64] >= 4) {
+                        (p + i)[0x64] = 0;
+                    }
+                    (p + i)[0x60] = 6;
+                }
+            }
+        }
+#undef ITEM_GAUGE
+#undef ITEM_COUNT
+#undef FLASH_FRAME
+#undef FLASH_TIME
+#undef CHARGE
+        break;
+    case 2:
+        p[4]++;
+        break;
+    }
+}
 
 extern u32 D_8007C290[];
 
