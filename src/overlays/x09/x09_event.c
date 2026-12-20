@@ -865,10 +865,161 @@ void func_8011C9C4(Obj *obj, s32 unused, s32 angle) {
     *(s16 *)(state + 14) = phase;
 }
 
-/* NONMATCHING notes: 1/417 words differ. Even a signed register local for the masked angle gives a logical shift. Case 1 passes the incoming s2 low halfword as the unused second argument of func_8011C9C4. */
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011CB24);
-
+extern u8 D_80011268[];
 void func_800EE50C(Obj *obj);
+s16 func_80120884(void *, s32, s32, s32);
+
+static inline void probe_carrier(Obj *obj, s32 distance) {
+    s16 x, y;
+    Fix32 *xp = obj->unk40;
+    s32 pos;
+    /* Keep the second X read in v1 across each inlined probe. */
+    register s32 next asm("v1");
+    Obj *carrier;
+
+    pos = xp->h.i;
+    xp->h.i = (obj->unk2E & 1) ? pos - 4 : pos + 4;
+    next = obj->unk40->h.i;
+    x = (obj->unk2E & 1) ? next - distance : next + distance;
+    y = obj->y.h.i - 16;
+    carrier = D_8009E454;
+    x -= carrier->unk40->h.i - carrier->unk6C;
+    y -= carrier->y.h.i + (carrier->unk72 - carrier->unk70);
+    if ((u16)x < carrier->unk6E) {
+        func_80120884(obj, x, y, carrier->unk3);
+    }
+}
+
+/* Rotate around the carrier and respond to input during and after the turn. */
+void func_8011CB24(Obj *obj) {
+    u8 *state;
+    s16 angle;
+    s32 pos;
+    u8 unused[8]; /* Keep the original stack frame size. */
+    Fix32 *xp;
+    /* Deliberately unset in case 1. The original passes the incoming low half
+       of s2 to func_8011C9C4, which ignores its second argument. */
+    s16 frame;
+    volatile u16 *pad; /* Read the current buttons again at each check. */
+
+    switch (obj->unk6) {
+    case 0:
+        state = D_8009B698;
+        *(s16 *)&obj->unkB6 = -0x420;
+        *(s16 *)(state + 2) = 16;
+        *(s16 *)(state + 14) = 0;
+        obj->unkB2 = 2;
+        state[8] = 0;
+        D_8009B698[9] = 0;
+        *(s16 *)(D_8009B698 + 12) = 0;
+        *(u16 *)(D_8009B698 + 40) = 0xFFFF;
+        *(u16 *)(D_8009B698 + 42) = 0xFFFF;
+        obj->unkAA = 1;
+        obj->unk80 = 0;
+        obj->unk82 = 0;
+        obj->unkB0 = 0;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        func_800EE1F0(obj);
+        obj->unkAA = 0;
+        obj->unk24 = D_80011268;
+        func_80022A24(obj, 0);
+        obj->unk30 = obj->unk40->h.i;
+        obj->unk34 = obj->y.h.i - 4;
+        func_800200EC(4, 0x7F);
+        obj->unk6++;
+        /* fall through */
+    case 1:
+        func_800ED928(obj);
+        if (!*(s16 *)&obj->unkB6 && *(s16 *)(D_8009B698 + 14) > 0) {
+            obj->unkB2--;
+            func_800F41FC(obj);
+        }
+        angle = (s16)obj->unkB6 >> 4;
+        *(u16 *)(D_8009B698 + 46) = 0xFFFF;
+        D_8009B698[1] = 18;
+        func_8011C9C4(obj, frame, angle);
+        if (obj->unkB2 < 2) {
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        func_800ED928(obj);
+        if (!*(s16 *)&obj->unkB6) {
+            if (*(s16 *)(D_8009B698 + 14) > 0) {
+                obj->unkB2--;
+                func_800F41FC(obj);
+            } else {
+                D_8009B698[9] = 1;
+            }
+        }
+        func_800EDEBC(obj, 7);
+        func_80022A50(obj);
+        angle = (s16)obj->unkB6 >> 4;
+        /* Extract the low byte before the signed shift. A mask gives a logical shift. */
+        frame = (s32)((u32)angle << 24 >> 24) >> 2;
+        func_8011C9C4(obj, frame, angle);
+        if (!obj->unkB2) {
+            obj->unk8C = 0;
+            xp = obj->unk40;
+            pos = obj->unk74;
+            xp->h.i = (obj->unk2E & 1) ? pos - 8 : pos + 8;
+            obj->y.h.i = obj->unk76 + 12;
+            obj->unk6++;
+        }
+        if (D_8009B698[9]) {
+            func_8011C9C4(obj, frame, angle);
+            pad = D_8009C9D8;
+            if (*pad & D_1F8003C6) {
+                D_8009B698[9] = 0;
+                obj->unk5 = 0x27;
+                obj->unk6 = 0;
+            }
+            if (*pad & 0x10) {
+                D_8009B698[9] = 0;
+                probe_carrier(obj, 4);
+                obj->unk5 = 0x27;
+                obj->unk6 = 0;
+            }
+            if (D_8009C9D8[0] & 0x40) {
+                probe_carrier(obj, 8);
+                D_8009B698[9] = 0;
+                obj->unk9E = 6;
+                obj->unk5 = 13;
+                obj->unk6 = 0;
+                obj->y.h.i += 9;
+            }
+        }
+        break;
+    case 3:
+        obj->unk40->h.i += D_8009E454->unk7C;
+        obj->y.h.i += D_8009E454->unk7E;
+        func_80022A50(obj);
+        pad = D_8009C9D8;
+        if (*pad & D_1F8003C6) {
+            D_8009B698[9] = 0;
+            obj->unk5 = 0x27;
+            obj->unk6 = 0;
+        }
+        if (*pad & 0x10) {
+            D_8009B698[9] = 0;
+            obj->unk5 = 0x27;
+            obj->unk6 = 0;
+        }
+        if (*pad & 0x40) {
+            obj->y.h.i += 9;
+            probe_carrier(obj, 8);
+            D_8009B698[9] = 0;
+            obj->unk9E = 6;
+            obj->unk5 = 0x25;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+    func_800EE50C(obj);
+}
+
 
 /* Ride along with the carrier object: on entry reset the ride state, then leave on button presses. */
 void func_8011D1A8(Obj *obj) {
@@ -952,12 +1103,11 @@ void func_8011D3A8(Obj *obj) {
     obj->unk8C = rotation;
 }
 
-/* NONMATCHING notes: In step 3, taking the carrier after updating X and using volatile Y position and velocity updates leaves 7/364 words different in the carrier and X pointer loads and the Y update. */
+/* NONMATCHING notes: Saving the X pointer before the rotation and reloading it after the X update leaves 4/364 words different in the reload and Y store order. */
 INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011D41C);
 
 s16 func_80120814(void *, s32, s32, s32);
 s16 func_80120904(void *, s32, s32, s32);
-s16 func_80120884(void *, s32, s32, s32);
 
 /* Move along the carrier, probing above, below and ahead for contact. */
 void func_8011D9CC(Obj *obj) {
@@ -2644,8 +2794,119 @@ void func_801225D8(Obj *obj) {
     }
 }
 
-/* NONMATCHING notes: A single-pass block reading unk6 then unk7A fixes the launch loads, but the rotation reset and facing subtraction swap (2/270 differ). */
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_80122734);
+extern u8 D_800771FC[];
+
+static inline s16 probe_slide(Obj *obj) {
+    s16 facing = obj->unk7A;
+    s16 offset = (facing & 1) ? -16 : 16;
+
+    return func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i, facing);
+}
+
+/* Jump backward, slide after landing and resume the selected action. */
+void func_80122734(Obj *obj) {
+    s16 *kind = (s16 *)&obj->unkB4;
+    u8 state;
+    u16 facing;
+    s32 one;
+
+    switch (obj->unk6) {
+    case 0:
+        if (obj->unk6A) {
+            obj->unk5 = 3;
+            break;
+        }
+        /* Keep the state read ahead of the facing read. */
+        do {
+            state = obj->unk6;
+            facing = obj->unk7A;
+        } while (0);
+        obj->unk82 = -1024;
+        obj->unk28 = D_800771FC;
+        obj->unk9C = 1;
+        do {
+            /* Prepare the constant with the rotation reset, before advancing the state. */
+            one = 1;
+            obj->unk8C = 0;
+        } while (0);
+        state++;
+        obj->unk2E = one - facing;
+        obj->unk6 = state;
+        break;
+    case 1:
+        func_80022A50(obj);
+        func_80022618(obj, obj->unk7A);
+        probe_slide(obj);
+        obj->unk82 += 64;
+        obj->y.w += obj->unk82 * 256;
+        if (obj->unk82 > 0) {
+            obj->unk69 = 0;
+            obj->unk9C = 2;
+            obj->unk6++;
+        }
+        break;
+    case 2:
+        func_80022A50(obj);
+        obj->unk82 += 64;
+        if (obj->unk82 > 1024) {
+            obj->unk82 = 1024;
+        }
+        obj->y.w += obj->unk82 * 256;
+        func_80022618(obj, obj->unk7A);
+        probe_slide(obj);
+        if (x09_CheckStep(obj)) {
+            obj->unk9C = 0;
+            obj->unk80 = 384;
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        if (probe_slide(obj)) {
+            obj->unk80 = 0;
+        }
+        func_800226B0(obj);
+        x09_CheckStep(obj);
+        if (obj->unk7A & 1) {
+            obj->unk40->w -= obj->unk80 * 256;
+        } else {
+            obj->unk40->w += obj->unk80 * 256;
+        }
+        obj->unk80 -= 32;
+        if (obj->unk80 < 0) {
+            obj->unk80 = 0;
+            obj->unk9C = 0;
+            if (obj->unk3 & 0x80) {
+                obj->unk6A = 1;
+                *kind = 3;
+                *(s16 *)&obj->unkAC = 18;
+                obj->unk6++;
+                obj->unk24 = D_8012DDEC[0];
+                func_800229FC(obj);
+            } else if (*kind == 2) {
+                obj->unk0 = 1;
+                obj->unk4 = 1;
+                obj->unk5 = 6;
+                obj->unk6 = 4;
+            } else {
+                obj->unk0 = 1;
+                obj->unk4 = 1;
+                obj->unk5 = *kind + 4;
+                obj->unk6 = 0;
+            }
+        }
+        break;
+    case 4:
+        if (func_80022A50(obj)) {
+            obj->unk0 = 1;
+            obj->unk4 = 1;
+            obj->unk5 = 2;
+            obj->unk6 = 0;
+        }
+        func_800226B0(obj);
+        x09_CheckStep(obj);
+        break;
+    }
+}
 
 extern void *D_8012DDF0, *D_8012DDD0;
 
@@ -2787,7 +3048,6 @@ void func_8012302C(Obj *obj) {
 }
 
 extern void *D_8012DDA8;
-void func_80122734(Obj *obj);
 
 /* Dispatch movement and hit reactions, then respawn at the saved position. */
 void func_80123168(Obj *obj) {

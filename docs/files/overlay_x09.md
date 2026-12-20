@@ -135,12 +135,12 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_80123C18` | Pass the selected type to linked objects, then reset or remove the object. | matched |
 | `func_80124148` | Fly toward a point above the nearer screen edge and check for contact. | matched |
 | `func_8011F7C0` | Probe both sides of a platform and follow its horizontal motion on landing. | matched |
-| `func_80122734` | Jump backward, slide after landing and resume the selected action. | 2/270 words differ in launch scheduling |
+| `func_80122734` | Jump backward, slide after landing and resume the selected action. | matched |
 | `func_8011AE5C` | Carry the player left on a bobbing platform and release them into a jump. | matched |
 | `func_80122B6C` | Set the player state after a short delay, then walk or fall according to contact. | matched |
-| `func_8011D41C` | Jump from the carrier and test for contact during the return arc. | 7/364 words differ in pointer loads and Y update scheduling |
+| `func_8011D41C` | Jump from the carrier and test for contact during the return arc. | 4/364 words differ in the X pointer reload and Y store |
 | `func_80121CF0` | Jump toward the target and choose a new action after landing. | matched |
-| `func_8011CB24` | Rotate around the carrier and handle input during and after the turn. | 1/417 words differ in shift signedness for the masked angle |
+| `func_8011CB24` | Rotate around the carrier and handle input during and after the turn. | matched |
 | `func_8011D9CC` | Move along the carrier and check for contact above, below and ahead. | matched |
 | `func_80123168` | Dispatch movement and hit reactions, then respawn at the saved position. | matched |
 | `func_801211A0` | Wait for the camera or a subtype timer and check for a fall while active. | matched |
@@ -160,15 +160,16 @@ check differently.
 
 - `func_8011AE5C` adds the sine sample to itself. With the sample bound to
   v0 and the displacement to a0, multiplication by two merges the registers.
-- `func_8011D41C` reads the carrier after the step 3 X update and accesses
-  Y and vertical velocity through volatile pointers. This leaves seven
-  differences in the pointer loads and Y update.
+- `func_8011D41C` saves the X pointer before resetting rotation and reloads it
+  after the step 3 X update. Volatile Y and vertical speed updates leave
+  four differences in the X pointer reload and Y store.
 
 - `func_80120278` uses the same full-width probe result binding as
   `func_8011FFAC`. Comparing the other object’s contact state with the saved
   mode in case 2 keeps the mode register live.
-- `func_80122734` reads `unk6` before `unk7A` in a single-pass block. This
-  fixes the load order but swaps the rotation reset and facing subtraction.
+- `func_80122734` groups the state and facing reads, then prepares 1
+  alongside the rotation reset. Incrementing the state before subtracting
+  the facing value keeps those operations in order.
 
 - `func_80124D7C` loads 16 before 32 in substate 8 when the assignment
   of 16 is in a single-pass `do` block. Volatile stores keep the two
@@ -177,10 +178,11 @@ check differently.
 - `func_8011FFAC` keeps the full result of `func_80051604` in a1 before
   assigning it to a signed halfword. In mode 2 comparing against 3 and
   immediately setting the new state to 3 preserves the comparison.
-- `func_8011CB24` passes an unused argument from the incoming s2 in step 1.
-  In step 2 GCC shifts the masked angle logically even with a signed
-  register local. Binding the second carrier probe X read to v1 matches
-  the three inlined probes.
+- `func_8011CB24` deliberately leaves the frame unset in step 1. The
+  original passes the low half of s2 to `func_8011C9C4`, which ignores
+  that argument. In step 2, extracting the low byte with unsigned shifts
+  before casting to a signed word keeps the final right shift arithmetic.
+  The second carrier probe X read stays in v1.
 
 ## Dialogue interaction
 
