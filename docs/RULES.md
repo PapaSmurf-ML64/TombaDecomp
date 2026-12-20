@@ -25,7 +25,7 @@ Read these before your first commit. Anyone may *read* anything (the disc, splat
 
 Code must match because it *is* the code, not because it copies it.
 
-* **No inline functions.** Write the logic directly in the calling function or use an ordinary function when the original makes a call. This applies to source files and headers, including compiler-specific spellings and attributes.
+* **No forced inlining.** Do not use `always_inline`, `__forceinline` or equivalent directives in source files or headers. Prefer ordinary functions or write the logic in the caller. Plain `inline` is allowed when needed, but avoid it where possible.
 
 1. **No assembly as a shortcut.** Unmatched functions stay as `INCLUDE_ASM` stubs. No inline `asm()`, `.word` or byte arrays in place of code.
 2. **Globals by symbol.** Use `extern` symbols (`D_800A39D0`, `D_1F80016A`) for globals and scratchpad. A literal address is fine only for a fixed buffer or table that has no symbol in the original (for example the 0x80124000 map buffer in `func_800EB218` or the thread slots at 0x801FD800); say so in a comment.

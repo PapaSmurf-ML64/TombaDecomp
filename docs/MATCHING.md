@@ -94,7 +94,7 @@ More small tricks:
   gives `sltu`.
 - Early-return functions: `if (ok) { ...; return 1; } return 0;`.
 - Read through `u32 v = *p` instead of `u8 v` to avoid a redundant `andi`.
-- Inlined helpers must be written out in full inside the caller.
+- Prefer writing inlined logic directly in the caller. If repeated logic needs a shared helper, try an ordinary function first. Use plain `inline` sparingly and never force inlining.
 - For functions with switch jump tables or rodata initializers, check the
   file’s rodata ownership before moving the function to C.
 

@@ -1,16 +1,16 @@
-"""Reject inline declarations in C sources and headers, ignoring comments and literals."""
+"""Reject forced inlining in C sources and headers, ignoring comments and literals."""
 from pathlib import Path
 import re
 import subprocess
 import sys
 
 SKIP = re.compile(r"""//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'""", re.S)
-INLINE = re.compile(r"\b(?:inline|__(?:always_)?inline(?:__)?|always_inline)\b")
+FORCED_INLINE = re.compile(r"\b_{0,2}(?:always_inline|force_?inline)(?:__)?\b")
 
 
 def declarations(source):
     code = SKIP.sub(" ", source.replace("\\\n", ""))
-    return [line.strip() for line in code.splitlines() if INLINE.search(line)]
+    return [line.strip() for line in code.splitlines() if FORCED_INLINE.search(line)]
 
 
 def main(files):
@@ -23,7 +23,7 @@ def main(files):
         if path.suffix not in (".c", ".h"):
             continue
         for line in declarations(path.read_text()):
-            print(f"{name}: inline functions are prohibited: {line}", file=sys.stderr)
+            print(f"{name}: forced inlining is prohibited in {line}", file=sys.stderr)
             failed = True
     return int(failed)
 

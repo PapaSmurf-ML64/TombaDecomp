@@ -73,7 +73,7 @@ for c in "${commits[@]}"; do
 done
 
 mapfile -t changed < <(git diff --name-only "$base" HEAD)
-python3 tools/check_no_inline.py || fail "inline function check failed"
+python3 tools/check_no_inline.py || fail "forced inlining check failed"
 if [ "${COORDINATOR:-0}" != 1 ]; then
     for f in "${changed[@]}"; do
         case "$f" in
