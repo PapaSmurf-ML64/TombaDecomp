@@ -581,8 +581,92 @@ s32 func_800429EC(arg, offset)
     return 0;
 }
 
-/* NONMATCHING: 47/192 words differ in probe offsets, side selection and contact stores. */
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80042C20);
+/* Record contact when a probe hits on the side the object faces. */
+static inline void facingContact(Obj *obj, s32 side) {
+    if (side == (obj->unk2E & 1)) {
+        if (!side) {
+            obj->unkA6 = 2;
+        } else {
+            obj->unkA6 = 3;
+        }
+    }
+}
+
+/* Probe the side facing away from the camera center, then the opposite side. */
+s16 func_80042C20(Obj *obj) {
+    s16 distance, first, second, other, hit;
+    s32 initial;
+    /* Load a0 before saving the side for each group of probes. */
+    register u8 *target asm("a0");
+    s32 side;
+    s16 near, far;
+    u8 unused[8]; /* Preserve the original frame size. */
+    s32 height;
+    /* Preserve both offsets in v1 until each gets its own limit. */
+    register s16 size asm("v1");
+
+    if (obj->unkAA || obj->unk0 == 5) {
+        return 0;
+    }
+    distance = obj->unk40->h.i - D_1F80016A;
+    if (!distance) {
+        if (!(obj->unk2E & 1)) {
+            first = 8;
+            second = -8;
+            initial = 0;
+            other = 1;
+        } else {
+            first = -8;
+            second = 8;
+            initial = 1;
+            other = 0;
+        }
+    } else if (distance >= 0) {
+        first = 8;
+        second = -8;
+        initial = 0;
+        other = 1;
+    } else {
+        first = -8;
+        second = 8;
+        initial = 1;
+        other = 0;
+    }
+    height = obj->unk70;
+    size = height;
+    near = size;
+    if (height >= 8) {
+        near = 8;
+    }
+    far = size;
+    if (height >= 14) {
+        far = 14;
+    }
+    target = (u8 *)obj;
+    side = initial;
+    hit = func_80043AB0(target, obj->unk40->h.i + first, obj->y.h.i - near, initial);
+    if (hit) {
+        facingContact(obj, side);
+    } else {
+        hit = func_80043AB0((u8 *)obj, obj->unk40->h.i + first, obj->y.h.i + far, side);
+        if (hit) {
+            facingContact(obj, side);
+        } else {
+            hit = func_80043AB0((u8 *)obj, obj->unk40->h.i + first, obj->y.h.i + near, side);
+            if (hit) {
+                facingContact(obj, side);
+            }
+        }
+    }
+    target = (u8 *)obj;
+    side = other;
+    if (func_80043AB0(target, obj->unk40->h.i + second, obj->y.h.i + far, side)) {
+        facingContact(obj, side);
+    } else if (func_80043AB0((u8 *)obj, obj->unk40->h.i + second, obj->y.h.i + near, side)) {
+        facingContact(obj, side);
+    }
+    return hit;
+}
 
 s16 func_80043D2C();
 
@@ -866,7 +950,7 @@ s16 func_800436CC(u8 *a0, s16 a1, s16 a2) {
     return func_8004339C(a0, a1, a2);
 }
 
-/* NONMATCHING notes: 126/220 words differ in saved inputs, signed column adjustments and the retry loop. */
+/* NONMATCHING notes: 85/220 words differ in input saves, column adjustments and retry scheduling. */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80043740);
 
 /* Look up collision height at (x, a2) for obj (stores lookup in D_1F800278) and run a probe routine; returns its s16 result. */
@@ -1093,7 +1177,7 @@ INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80044694);
 /* NONMATCHING: 114/142 words differ in saved coordinates, column masking and signed slope comparisons. */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800448D4);
 
-/* NONMATCHING notes: 358/380 words differ with merged strip retries and different saved registers. */
+/* NONMATCHING notes: 51/380 words differ in the frame, retry registers and probe load order. */
 INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80044B0C);
 
 /* Look up collision height at (x, a2) for obj (stores lookup in D_1F800278) and run a probe routine; returns its s16 result. */
