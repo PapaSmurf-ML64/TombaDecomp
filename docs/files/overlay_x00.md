@@ -30,6 +30,10 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 | `func_8012D220` | Initialize the sprite and dispatch motion, animation and removal. |
 | `func_80126928` | Probe along the current incline and return a distinct limit result for subtype nine. |
 | `func_801271F4` | Jump, optionally spawn a landing effect and restore the saved action after a delay. |
+| `func_80126B64` | Rotate through a fall and two bounces, then resume the saved action. |
+| `func_801274D4` | Run into a jump, slide to a stop and choose a new action after a rest. |
+| `func_80127BFC` | Jump backward, spin on the rebound and recover through three poses. |
+| `func_801292F8` | Walk, pause for random animations and choose a new action or jump in range. |
 | `func_8012B60C` | Wait in camera range after landing and select a timed animation sequence by depth. |
 | `func_8012CD40` | Choose a delay, a short walk around the saved X coordinate or a jump. |
 | `func_801266C4` | Advance the animation and mirror the frame's horizontal offset according to the facing flag. |
