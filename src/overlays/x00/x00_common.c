@@ -2157,7 +2157,143 @@ void func_800F73FC(Obj *o) {
     o->unk6++;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F7490);
+/* Rotate through a jump, then play the landing animation and reset movement. */
+void func_800F7490(Obj *o) {
+    switch (o->unk6) {
+    case 0:
+        o->unk8C = 0;
+        *(u16 *)(D_8009B698 + 44) = 9;
+        o->unkB6 = 0;
+        *(u16 *)(D_8009B698 + 2) = 0;
+        o->unkB2 = 0;
+        o->unk40->h.i += (o->unk2E & 1) ? 8 : -8;
+        o->unk30 = o->unk40->h.i;
+        o->unk34 = o->y.h.i;
+        o->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(o);
+        if (*(u16 *)o->unk24 == 135) {
+            o->unk7C = (o->unk2E & 1) ? -512 : 512;
+            o->unk7E = -768;
+            o->unk88 = 256;
+            o->unk9E = 0;
+            o->unk6 = 2;
+        } else {
+            o->unk40->h.i = o->unk30;
+            o->y.h.i = o->unk34 + ((s16 *)o->unk24)[2];
+        }
+        break;
+    case 2:
+        if (o->unk2E & 1) {
+            o->unk88 += 16;
+            if (o->unk88 > 336)
+                o->unk88 = 336;
+        } else {
+            o->unk88 -= 16;
+            if (o->unk88 < 176)
+                o->unk88 = 176;
+        }
+        o->unk8C = o->unk88 & 255;
+        o->unk40->w += o->unk7C * 256;
+        o->y.w += o->unk7E * 256;
+        o->unk7E += 128;
+        if (o->unk7E > 0) {
+            o->unk9C = 2;
+            o->unk9E = 0;
+            o->unk6 = 3;
+        }
+        break;
+    case 3:
+        if (o->unk2E & 1) {
+            o->unk88 += 32;
+            if (o->unk88 > 352) {
+                o->unk24 = D_80010DB0;
+                func_80022A24(o, 0);
+                o->unk88 = 256;
+                o->unk6++;
+            }
+        } else {
+            o->unk88 -= 32;
+            if (o->unk88 < 160) {
+                o->unk24 = D_80010DB0;
+                func_80022A24(o, 0);
+                o->unk88 = 256;
+                o->unk6++;
+            }
+        }
+        o->unk8C = o->unk88 & 255;
+        o->unk40->w += o->unk7C * 256;
+        o->y.w += o->unk7E * 256;
+        o->unk7E += 128;
+        if (o->unk69 || func_800431CC(o, 0, 0)) {
+            func_800200EC(28, 127);
+            o->unk9C = 0;
+            o->unkAA = 0;
+            o->unk24 = D_80010DB0;
+            func_80022A24(o, 1);
+            o->unk88 = 0;
+            o->unk8C = D_80114638[o->unkB0];
+            o->unk6 = 5;
+        }
+        break;
+    case 4:
+        if (o->unk2E & 1) {
+            o->unk88 += 16;
+            if (o->unk88 > 288)
+                o->unk88 = 288;
+        } else {
+            o->unk88 -= 16;
+            if (o->unk88 < 224)
+                o->unk88 = 224;
+        }
+        o->unk8C = o->unk88 & 255;
+        o->unk40->w += o->unk7C * 256;
+        o->y.w += o->unk7E * 256;
+        o->unk7E += 128;
+        if (o->unk69) {
+            func_800200EC(28, 127);
+            o->unk9C = 0;
+            o->unkAA = 0;
+            o->unk24 = D_80010DB0;
+            func_80022A24(o, 1);
+            o->unk40->h.i += (o->unk2E & 1) ? -12 : 12;
+            o->unk88 = 0;
+            o->unk8C = D_80114638[o->unkB0];
+            o->unk6++;
+        } else if (func_800431CC(o, 0, 0)) {
+            func_800200EC(28, 127);
+            o->unk9C = 0;
+            o->unkAA = 0;
+            o->unk24 = D_80010DB0;
+            func_80022A24(o, 1);
+            o->unk40->h.i += (o->unk2E & 1) ? -12 : 12;
+            o->unk88 = 0;
+            o->unk8C = D_80114638[o->unkB0];
+            o->unk6++;
+        }
+        break;
+    case 5:
+        if (func_80022A50(o)) {
+            o->unkF = -8;
+            *(u16 *)(D_8009B698 + 2) = 0;
+            o->unk9E = 0;
+            o->unkAA = 0;
+            o->unk7C = 0;
+            o->unk7E = 0;
+            o->unk2E = 0;
+            o->unk20 = 70;
+            o->unk8C = D_80114638[o->unkB0];
+            o->unk40->h.i += (o->unk2E & 1) ? 10 : -10;
+            o->unk24 = D_800108A8;
+            func_800229FC(o);
+            o->unk4 = 5;
+            o->unk5 = 1;
+            o->unk6 = 0;
+        }
+        break;
+    }
+}
 
 extern u8 D_80010E00[];
 
@@ -3633,7 +3769,6 @@ void func_80100C98(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801010D4);
 
-void func_800F7490(Obj *);
 void func_800F937C(Obj *);
 void func_80108C70(Obj *);
 void func_8010A3A0(Obj *);
