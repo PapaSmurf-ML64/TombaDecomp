@@ -59,6 +59,10 @@ The three missing Japanese signatures are LIBC2 RAND and STRCMP and LIBSND SSLOO
 
 ## Matching notes
 
+- The GPU clear path calls `_cwc` directly with only the command chain.
+  The queue also supplies an unused second argument through its operations
+  table. This depends on the retail calling convention. Passing an explicit
+  zero in the direct call changes one word in `_clr`.
 - The controller passes a 32-byte tone record by value. The original attribute handlers numbered 11 through 14 skip the envelope decode step and pass partly or wholly uninitialized fields to the rebuild routine. The C preserves this compiler-dependent behavior. See `include/retail_sound.h` for the inferred layout.
 - A signed length in a local `memcpy` declaration avoided the compiler builtin but conflicted with its type. The info overlays now call through a scoped function pointer with the shared unsigned-size prototype. The library implementation tests the count as a signed value.
 - The variadic print wrapper, `_SsVmPBVoice` and `_SsVmKeyOn` remain in assembly. Their unresolved differences concern argument order, scheduling, and tone and voice state loads.

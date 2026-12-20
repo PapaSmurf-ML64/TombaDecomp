@@ -306,9 +306,83 @@ void SetDrawMode(void *packet, int draw, int dither, int page, void *window) {
     ((u32 *)packet)[2] = get_tw(window);
 }
 
-INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", SetDrawEnv);
+typedef struct {
+    TileRect clip;
+    s16 x, y;
+    TileRect window;
+    u16 page;
+    u8 dither, draw, clear, r, g, b;
+} DrawSettings;
 
-INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", SetDrawEnv2);
+/* Build the environment commands and an optional background tile. */
+void SetDrawEnv(void *packet, void *env) {
+    DrawSettings *d = env;
+    u32 *p = packet;
+    TileRect r;
+    int n;
+
+    p[1] = get_cs(d->clip.x, d->clip.y);
+    p[2] = get_ce(d->clip.w + d->clip.x - 1, d->clip.y + d->clip.h - 1);
+    p[3] = get_ofs(d->x, d->y);
+    p[4] = get_mode(d->draw, d->dither, d->page);
+    p[5] = get_tw(&d->window);
+    p[6] = 0xE6000000;
+    n = 7;
+    if (d->clear) {
+        r.x = d->clip.x;
+        r.y = d->clip.y;
+        r.w = d->clip.w;
+        r.h = d->clip.h;
+        r.w = r.w < 0 ? 0 : r.w > D_80090CA0 - 1 ? D_80090CA0 - 1 : r.w;
+        r.h = r.h < 0 ? 0 : r.h > D_80090CA2 - 1 ? D_80090CA2 - 1 : r.h;
+        r.x -= d->x;
+        r.y -= d->y;
+        p[n++] = 0x60000000 | (d->b << 16) | (d->g << 8) | d->r;
+        p[n++] = ((u32 *)&r)[0];
+        p[n++] = ((u32 *)&r)[1];
+        r.x += d->x;
+        r.y += d->y;
+    }
+    ((u8 *)p)[3] = n - 1;
+}
+
+/* Build the environment commands and an optional aligned fill or background tile. */
+void SetDrawEnv2(void *packet, void *env) {
+    DrawSettings *d = env;
+    u32 *p = packet;
+    TileRect r;
+    int n;
+
+    p[1] = get_cs(d->clip.x, d->clip.y);
+    p[2] = get_ce(d->clip.w + d->clip.x - 1, d->clip.y + d->clip.h - 1);
+    p[3] = get_ofs(d->x, d->y);
+    p[4] = get_mode(d->draw, d->dither, d->page);
+    p[5] = get_tw(&d->window);
+    p[6] = 0xE6000000;
+    n = 7;
+    if (d->clear) {
+        r.x = d->clip.x;
+        r.y = d->clip.y;
+        r.w = d->clip.w;
+        r.h = d->clip.h;
+        r.w = r.w < 0 ? 0 : r.w > D_80090CA0 - 1 ? D_80090CA0 - 1 : r.w;
+        r.h = r.h < 0 ? 0 : r.h > D_80090CA2 - 1 ? D_80090CA2 - 1 : r.h;
+        if ((r.x & 63) || (r.w & 63)) {
+            r.x -= d->x;
+            r.y -= d->y;
+            p[n++] = 0x60000000 | (d->b << 16) | (d->g << 8) | d->r;
+            p[n++] = ((u32 *)&r)[0];
+            p[n++] = ((u32 *)&r)[1];
+            r.x += d->x;
+            r.y += d->y;
+        } else {
+            p[n++] = 0x02000000 | (d->b << 16) | (d->g << 8) | d->r;
+            p[n++] = ((u32 *)&r)[0];
+            p[n++] = ((u32 *)&r)[1];
+        }
+    }
+    ((u8 *)p)[3] = n - 1;
+}
 
 /* Pack the page and drawing flags using the active GPU format. */
 u32 get_mode(int draw, int dither, u16 page) {
@@ -378,7 +452,39 @@ int _otc(u32 *table, int count) {
     return count;
 }
 
-INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _clr);
+extern u32 D_8009B148[], D_8009B16C[];
+void _cwc(void *chain);
+u32 _param(u32 index);
+
+/* Clear an aligned rectangle directly or draw a tile and restore the drawing area. */
+int _clr(TileRect *r, u32 color) {
+    r->w = r->w < 0 ? 0 : r->w > D_80090CA0 - 1 ? D_80090CA0 - 1 : r->w;
+    r->h = r->h < 0 ? 0 : r->h > D_80090CA2 - 1 ? D_80090CA2 - 1 : r->h;
+    if ((r->x & 63) || (r->w & 63)) {
+        D_8009B148[0] = 0x08000000 | ((u32)D_8009B16C & 0xFFFFFF);
+        D_8009B148[1] = 0xE3000000;
+        D_8009B148[2] = 0xE4FFFFFF;
+        D_8009B148[3] = 0xE5000000;
+        D_8009B148[4] = 0xE6000000;
+        D_8009B148[5] = 0xE1000000 | (*D_80090D70 & 0x7FF) | ((color >> 31) << 10);
+        D_8009B148[6] = 0x60000000 | (color & 0xFFFFFF);
+        D_8009B148[7] = ((u32 *)r)[0];
+        D_8009B148[8] = ((u32 *)r)[1];
+        D_8009B16C[0] = 0x03FFFFFF;
+        D_8009B16C[1] = _param(3) | 0xE3000000;
+        D_8009B16C[2] = _param(4) | 0xE4000000;
+        D_8009B16C[3] = _param(5) | 0xE5000000;
+    } else {
+        D_8009B148[0] = 0x05FFFFFF;
+        D_8009B148[1] = 0xE6000000;
+        D_8009B148[2] = 0xE1000000 | (*D_80090D70 & 0x7FF) | ((color >> 31) << 10);
+        D_8009B148[3] = 0x02000000 | (color & 0xFFFFFF);
+        D_8009B148[4] = ((u32 *)r)[0];
+        D_8009B148[5] = ((u32 *)r)[1];
+    }
+    _cwc(D_8009B148);
+    return 0;
+}
 
 /* Upload the leading words directly and start DMA for the full blocks. */
 int _dws(TileRect *r, u32 *data) {
@@ -476,7 +582,7 @@ int _cwb(u32 *words, int count) {
 }
 
 /* Start linked-list DMA at the supplied command chain. */
-void _cwc(void *chain, u32 unused) {
+void _cwc(void *chain) {
     *D_80090D70 = 0x04000002;
     *D_80090D74 = (u32)chain;
     *D_80090D78 = 0;
