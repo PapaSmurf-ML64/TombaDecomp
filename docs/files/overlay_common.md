@@ -128,6 +128,7 @@ From the source comments; not yet described in the sections above.
 | `func_800F3730` | Probably: offset the held object according to the release direction. |
 | `func_800F4230` | Position the actor around its origin and set rotation from the signed phase. |
 | `func_800F4374` | Probably: start a fade, play sound 3 with arg, copy a byte of D_8009E454 into the HUD block. |
+| `func_800F5F94` | Release the held object and choose the next state from directional input. |
 | `func_800F60E0` | Probably: enter a 10-frame heading state, stop all motion, and step x 14 px in the facing direction. |
 | `func_800F6298` | Probably: place the actor on a circle around its origin (0x30/0x34 + 0xB8/0xBA) at angle `a` (mirrored when facing left), radius from the HUD block byte 1. Proposed name: `common_PlaceOnCircle`. |
 | `func_800F6D98` | Probably: play sound 0x1C, start animation D_80010DB0, set 0x8C from index table, next sub-state. |
@@ -155,6 +156,7 @@ From the source comments; not yet described in the sections above.
 | `func_801041F0` | Probably: on button press, choose HUD animation 0xF (pad 0x40 held) or 0xE and enter sub-state 7 = 2. |
 | `func_8010427C` | Probably: if a button (mask D_1F8001FC) is pressed/held, set HUD 0x2C = 15 and sub-state 7 = 2. |
 | `func_80104D84` | Probably: reset; if the current object is type 0x1C pick state 0x2A/0x2B by D_8009C619 and set 0xAB bit 7. |
+| `func_80105D68` | Reset movement and dispatch by the linked object type. |
 | `func_801062E8` | Probably: stage-dependent hook (stage 3 / stage 4). |
 | `func_8010664C` | Probably: (re)initialise the player-like object: clear flags, clamp 0xB2 to +-0x144 by facing, sub-state 1. |
 | `func_801068E0` | Probably: enter state 0x10/2; when flags 0xA6 bits 1-2 set, also stop all motion. |
@@ -180,6 +182,7 @@ From the source comments; not yet described in the sections above.
 | `func_8011070C` | Adjust and clamp vertical speed according to the down button. |
 | `func_801107AC` | Initialize collision bounds, model and animation from the variant tables. |
 | `func_80110BD0` | Probably: per-subtype update, then count down lifetime 0x22 (deactivate-ish flag at 0) and refresh it on hit (0x6A). |
+| `func_80110C6C` | Initialize and release a variant actor, pausing updates during player states four and five. |
 | `func_80110E30` | Probably: stage-dependent hook (stages 0 / 4 / 10). |
 | `func_80111870` | Probably: falling debris: accelerate down (max 0x400) until func_800436CC hits ground, then flag and advance. Proposed name: `common_DebrisFall`. |
 | `func_80111BB4` | Clear state, y velocity and 0x84-0x8C. Proposed name: `common_ClearStateAndVelY`. |

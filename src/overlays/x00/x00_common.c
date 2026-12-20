@@ -1454,7 +1454,53 @@ void func_800F5A44(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F5B1C);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F5F94);
+/* Release the held object and select the next state from the direction buttons. */
+void func_800F5F94(Obj *o) {
+    volatile u16 *pad = D_8009C9D8;
+    if (*pad & D_1F8003C6) {
+        D_8009C618 = 0;
+        D_8009B698[9] = 0;
+        o->unk5 = 11;
+        o->unk6 = 0;
+        D_8009E454->unk69 = 0;
+    }
+    if (*pad & 0x10) {
+        D_8009B698[9] = 0;
+        o->unk5 = 11;
+        o->unk6 = 0;
+        D_8009E454->unk69 = 0;
+    }
+    if (*pad & 0x40) {
+        s32 angle;
+        Fix32 *p;
+        s32 x;
+
+        D_8009B698[9] = 0;
+        o->unkAC = 1;
+        o->unk9E = 0;
+        o->unkB2 = 0;
+        o->unk80 = 0;
+        o->unk82 = 0;
+        o->unk30 = 0;
+        o->unk34 = 0;
+        o->unk7C = 0;
+        o->unk7E = 0;
+        p = o->unk40;
+        x = p->h.i;
+        p->h.i = o->unk2E & 1 ? x + 14 : x - 14;
+        angle = 16;
+        o->unk20 = 10;
+        o->unk84 = 0;
+        if (o->unk2E & 1) {
+            angle = 240;
+        }
+        o->unk5 = 2;
+        o->unk6 = 3;
+        o->unk88 = angle;
+        o->unk8C = 0;
+        D_8009E454->unk69 = 0;
+    }
+}
 
 /* Probably: enter a 10-frame heading state, stop all motion, and step x 14 px in the facing direction. */
 void func_800F60E0(Obj *o) {
@@ -2340,7 +2386,51 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80105820);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80105A14);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80105D68);
+void func_8011BA78(Obj *);
+void func_8011C914(Obj *);
+void func_8011A7C0(Obj *);
+
+/* Reset movement, then dispatch by the linked object's type. */
+void func_80105D68(Obj *o) {
+    if (o->unk6 == 0) {
+        *(s16 *)(D_8009B698 + 0x20) = 0;
+        o->unkC7 = 1;
+        o->unk9D = 0;
+        o->unkC6 = 0;
+        o->unkE3 = 0;
+        o->unk20 = 0;
+        o->unkB2 = 0;
+        o->unkB6 = 0;
+        o->unkB0 = 0;
+        o->unk8C = 0;
+        o->unk2E &= 1;
+        D_8009B698[0] = 0;
+        func_800EDEBC(o, 13);
+        o->unk7 = 0;
+        o->unk6++;
+    } else {
+        switch (D_8009C650->unk2) {
+        case 14:
+            func_8011BA78(o);
+            break;
+        case 39:
+            func_8011C914(o);
+            break;
+        case 61:
+            func_8011A7C0(o);
+            break;
+        default:
+            func_800EE1F0(o);
+            o->unk9C = 0;
+            o->unk69 = 0;
+            o->unkAC = 0;
+            o->unkB2 = 0;
+            o->unk5 = 62;
+            o->unk6 = 0;
+            break;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80105EA0);
 
@@ -3144,7 +3234,43 @@ void func_80110BD0(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80110C6C);
+void func_800186E0(PoolObj *);
+
+/* Initialize, update or release the actor, pausing during player states four and five. */
+void func_80110C6C(Obj *o) {
+    switch (o->unk4) {
+    case 0:
+        func_801107AC(o);
+        break;
+    case 1:
+        if ((u32)(D_800A5398.unk0 - 4) < 2) {
+            break;
+        }
+        func_80022E44(o);
+        switch (o->unk3) {
+        case 0:
+            func_801108E0(o);
+            break;
+        case 1:
+            func_80110A64(o);
+            break;
+        }
+        if (o->unk22 && --o->unk22 <= 0) {
+            o->unk0 = 1;
+        }
+        if (o->unk6A) {
+            o->unk6A = 0;
+            o->unk22 = 3;
+        }
+        break;
+    case 2:
+        o->unk4 = 3;
+        break;
+    case 3:
+        func_800186E0((PoolObj *)o);
+        break;
+    }
+}
 
 /* Spawn a type-0xA object at the player position (D_800A53A8..B0). */
 void func_80110DA0(s32 a0, s32 a1, s32 a2) {
