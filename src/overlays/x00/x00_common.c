@@ -2651,7 +2651,82 @@ s32 func_800FB4EC(Obj *o) {
     return result;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FB5A0);
+/* Start the fast fall response and select a substate from the area and height limit. */
+s32 func_800FB5A0(Obj *o) {
+
+    if (D_8009BCA0.unk0)
+        return 0;
+    if (o->unk7E < 1664)
+        return 0;
+    D_8009B698[8] = 0;
+    o->unkD1 = 0;
+    o->unk0 = 3;
+    /* Finish these state writes in order before testing the area. */
+    *(volatile s16 *)&o->unkE0 = 140;
+    *(volatile s16 *)&o->unkB2 = 0;
+    *(volatile u8 *)&o->unk4 = 1;
+    if (*(s32 *)&D_8009BCC8 == 0x2000E) {
+        o->unk5 = 62;
+        o->unk6 = 0;
+        o->unk7 = 0;
+    } else if ((*(s32 *)&D_8009BCC8 & 0x3FFFF) == 0x3000A) {
+        /* Keep the height result and the switch operand separate. */
+        register s32 result asm("a1") = 0;
+        register s32 mode asm("v1");
+        if (D_8009C62B & 0x40) {
+            if (o->y.h.i > -140) {
+                result = 1;
+                o->unk56 = -140;
+                if (o->y.h.i > -124) {
+                    if (D_8009C1A5 == 255) {
+                        result = 2;
+                    } else {
+                        o->y.h.i = -140;
+                    }
+                }
+            }
+        } else {
+            if (o->y.h.i > -960) {
+                result = 1;
+                o->unk56 = -960;
+                if (o->y.h.i > -944) {
+                    if (D_8009C1A5 == 255) {
+                        result = 2;
+                    } else {
+                        o->y.h.i = -960;
+                    }
+                }
+            }
+        }
+        mode = result;
+        switch (mode) {
+        case 0:
+            o->unk9C = 2;
+            o->unkAC = 1;
+            o->unk5 = 2;
+            o->unk6 = 3;
+            o->unk7 = 0;
+            break;
+        case 1:
+            o->unk5 = 61;
+            o->unk6 = 0;
+            o->unk7 = 0;
+            break;
+        case 2:
+            o->unk5 = 62;
+            o->unk6 = 0;
+            o->unk7 = 0;
+            break;
+        }
+    } else {
+        o->unk9C = 2;
+        o->unkAC = 1;
+        o->unk5 = 2;
+        o->unk6 = 3;
+        o->unk7 = 0;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FB774);
 
@@ -3207,7 +3282,69 @@ void func_80105D68(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80105EA0);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80106100);
+/* Run a timed animation with optional horizontal movement and restore the normal state. */
+void func_80106100(Obj *o) {
+    /* Separate the facing mask from the signed launch speed. */
+    register u16 flags asm("v0");
+    register s32 speed asm("a0");
+
+    switch (o->unk6) {
+    case 0:
+        o->unkB2 = 0;
+        func_800EDEBC(o, 41);
+        func_80020058(37, 40);
+        if (o->unkAB & 128) {
+            o->unk0 = 3;
+            o->unk20 = 60;
+            o->unk6++;
+        } else {
+            o->unk20 = 30;
+            o->unk6 = 2;
+            func_800EDEBC(o, 54);
+        }
+        break;
+    case 1:
+        func_800EDD9C(o);
+        func_800EDBEC(o);
+        func_800EDD2C(o);
+        func_80022A50(o);
+        if (--o->unk20 <= 0) {
+            o->unk0 = 1;
+            o->unk8C = D_80114638[o->unkB0];
+            o->unkB2 = 0;
+            o->unkAC = 0;
+            o->unkAB = 0;
+            o->unk4 = 1;
+            o->unk5 = 0;
+            o->unk6 = 0;
+        }
+        break;
+    case 2:
+        o->unkAB = 2;
+        o->unkAC = 2;
+        flags = o->unk2E & 1;
+        o->unk2E = flags;
+        speed = flags ? -640 : 640;
+        o->unkB2 = speed;
+        o->unk6++;
+        /* fall through */
+    case 3:
+        func_800EDD9C(o);
+        func_800EDBEC(o);
+        func_800EDD2C(o);
+        func_80022A50(o);
+        if (--o->unk20 <= 0) {
+            o->unk8C = D_80114638[o->unkB0];
+            o->unkB2 = 0;
+            o->unkAC = 0;
+            o->unkAB = 0;
+            o->unk4 = 1;
+            o->unk5 = 0;
+            o->unk6 = 0;
+        }
+        break;
+    }
+}
 
 void func_8011D4F4(void);
 void func_8011CE24(void);

@@ -154,6 +154,7 @@ From the source comments; not yet described in the sections above.
 | `func_800FA6D0` | Probably: set HUD animation 0x31; animation frame from 0x84 when 0xB4 > 0x28, else 15. |
 | `func_800FB464` | Probably: when the counter 0x98 changes, mirror it to the HUD/game state; at <= 0 trigger game over. Proposed name: `common_SyncHealthOrGameOver`. |
 | `func_800FB4EC` | Set the height limit and clamp Y or return 2 when the object passes the margin. |
+| `func_800FB5A0` | Select a fast-fall response from vertical speed, area and height limits. |
 | `func_800FDABC` | Start a transition and clear two flags after 180 frames. |
 | `func_800FDBEC` | Probably: (re)activate the object in a 10-frame heading state, state 1/2/3/0. |
 | `func_800FDC58` | Probably: apply wind drift, update 0x1 from frame parity unless HUD busy, then apply velocity. |
@@ -173,6 +174,7 @@ From the source comments; not yet described in the sections above.
 | `func_8010427C` | Probably: if a button (mask D_1F8001FC) is pressed/held, set HUD 0x2C = 15 and sub-state 7 = 2. |
 | `func_80104D84` | Probably: reset; if the current object is type 0x1C pick state 0x2A/0x2B by D_8009C619 and set 0xAB bit 7. |
 | `func_80105D68` | Reset movement and dispatch by the linked object type. |
+| `func_80106100` | Run a timed animation and apply a facing-dependent launch speed for the moving variant. |
 | `func_801062E8` | Probably: stage-dependent hook (stage 3 / stage 4). |
 | `func_8010664C` | Probably: (re)initialise the player-like object: clear flags, clamp 0xB2 to +-0x144 by facing, sub-state 1. |
 | `func_80106710` | Adjust rotation at high speed and play a stage-specific sound every 32 ticks. |
