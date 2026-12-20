@@ -737,8 +737,27 @@ void func_800EDD2C(Obj *o) {
     func_80022874(o);
 }
 
-/* NONMATCHING notes: An unused two-word array restores the frame, but the sign test and scaling still share a register (5/16 words differ). */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EDD9C);
+/* Convert a signed turn to a wrapped byte angle. */
+void func_800EDD9C(Obj *o) {
+    s32 padding[2]; /* Preserve the local frame. */
+    /* Keep the signed test separate from the scaled angle. */
+    register s32 turn asm("v1");
+    s32 angle;
+
+    turn = o->unkB0;
+    angle = turn;
+    if (turn < 0) {
+        angle = angle * 4 + 256;
+        goto store;
+    } else if (turn > 0) {
+        angle *= 4;
+    store:
+        o->unkB6 = angle & 255;
+    } else {
+        o->unkB6 = 0;
+        return;
+    }
+}
 
 /* Probably: set HUD animation id (0x2C), call func_800EEF64, start anim, latch 0x2C into 0x2E. */
 void func_800EDDDC(Obj *o, s16 id, s16 arg) {
@@ -1671,8 +1690,36 @@ void func_800FB464(Obj *o) {
 }
 
 
-/* NONMATCHING notes: A single-pass result assignment preserves both height reads. The limit store and result assignment swap in each branch (4/45 words differ). */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FB4EC);
+/* Record the height limit and clamp Y or report a crossing beyond the margin. */
+s32 func_800FB4EC(Obj *o) {
+    s32 result = 0;
+    if (D_8009C62B & 0x40) {
+        if (o->y.h.i > -140) {
+            result = 1;
+            o->unk56 = -140;
+            if (o->y.h.i > -124) {
+                if (D_8009C1A5 == 255) {
+                    result = 2;
+                } else {
+                    o->y.h.i = -140;
+                }
+            }
+        }
+    } else {
+        if (o->y.h.i > -960) {
+            result = 1;
+            o->unk56 = -960;
+            if (o->y.h.i > -944) {
+                if (D_8009C1A5 == 255) {
+                    result = 2;
+                } else {
+                    o->y.h.i = -960;
+                }
+            }
+        }
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FB5A0);
 
@@ -2844,7 +2891,47 @@ void func_8011070C(Obj *o) {
         actor->unk7E = 0xC0;
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801107AC);
+extern u16 D_80114C74[][6];
+extern s16 D_80114C78[][6];
+extern void **D_80114C7C[][3];
+
+/* Initialize collision bounds, model, animation and variant state. */
+void func_801107AC(Obj *o) {
+    /* Keep the flags and variant in separate registers across the ordered stores. */
+    register u32 flags asm("v0");
+    register s32 variant asm("v1");
+
+    o->unk6C = 32;
+    o->unk6E = 64;
+    o->unk70 = 30;
+    o->unk72 = 60;
+    o->unk1E = D_80114C74[o->unk3][0];
+    o->unk3C = D_1F8002C8[D_80114C78[o->unk3][0]];
+    o->unk24 = D_80114C7C[o->unk3][0][o->unkC];
+    func_800229FC(o);
+    o->unkA = 13;
+    do {
+        o->unkD = 128;
+    } while (0);
+    flags = o->unk1C;
+    do {
+        o->unkF = -7;
+    } while (0);
+    variant = o->unk3;
+    o->unk8C = 0;
+    do {
+        o->unk6B = 0;
+    } while (0);
+    o->unk1C = flags | 0x80;
+    if (variant == 2) {
+        o->unkA5 = 0;
+        o->unk0 = 2;
+    } else {
+        o->unkA5 = 1;
+        o->unk98 = 2;
+    }
+    o->unk4++;
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_801108E0);
 

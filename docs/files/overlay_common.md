@@ -31,8 +31,6 @@ func_800EDB40 (plus func_800ECF6C, func_80113010 earlier).
 
 Session 2 (agent O, 2026-11-28) added ~65 more matches (see `git log`).
 The area table split restored the subtype switch in `func_800EB6D8`, including the case previously labeled `func_800EB728`.
-NONMATCHING (notes in source): func_800EDD9C,
-func_800FB4EC.
 
 The overlay resplit converted header jump-table targets to labels where
 there is no independent call, so many former case fragments now appear
@@ -105,6 +103,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EDBEC` | Probably: lift y by an amount depending on sub-type (0x3) and whether abs(index 0xB0) <= 5. |
 | `func_800EDCA8` | Spawn an object if its type-specific count is below the limit. |
 | `func_800EDD2C` | Probably: move by (0xB6, 0xB2), drift with the wind/scroll vector, then commit position. |
+| `func_800EDD9C` | Scale a signed turn by four and wrap it to a byte angle. |
 | `func_800EDE44` | Start the requested animation at the given frame when the animation id changes. |
 | `func_800EDF24` | Probably: pick idle animation; a windy variant in stage 3 when D_8009BCAC != 0. |
 | `func_800EE1A0` | Probably: if 0xAC >= 2, make D_800A547C the current object (D_8009C650) and set its state 2/0. |
@@ -133,6 +132,7 @@ From the source comments; not yet described in the sections above.
 | `func_800F79C0` | Probably: play sound 0x1C, start animation D_80010E00, set 0x8C from index table, next sub-state. |
 | `func_800FA6D0` | Probably: set HUD animation 0x31; animation frame from 0x84 when 0xB4 > 0x28, else 15. |
 | `func_800FB464` | Probably: when the counter 0x98 changes, mirror it to the HUD/game state; at <= 0 trigger game over. Proposed name: `common_SyncHealthOrGameOver`. |
+| `func_800FB4EC` | Set the height limit and clamp Y or return 2 when the object passes the margin. |
 | `func_800FDBEC` | Probably: (re)activate the object in a 10-frame heading state, state 1/2/3/0. |
 | `func_800FDC58` | Probably: apply wind drift, update 0x1 from frame parity unless HUD busy, then apply velocity. |
 | `func_800FE3D4` | Count two flags unless the current area or mode suppresses them. |
@@ -155,6 +155,7 @@ From the source comments; not yet described in the sections above.
 | `func_801068E0` | Probably: enter state 0x10/2; when flags 0xA6 bits 1-2 set, also stop all motion. |
 | `func_801082B0` | Probably: play sound 0x1C, start animation D_80010F94, set z from 0xF6, sub-state 3. |
 | `func_80108330` | Probably: reset object for a new state (0xF = -8, 0x8C from index table, state 1/0/0). |
+| `func_8010A1E4` | Reset movement and accelerate upward until the object crosses the height threshold. |
 | `func_8010A314` | Probably: reset HUD/object state, start animation D_800108A8, next sub-state. |
 | `func_8010A708` | Probably: like func_8010A314 but invalidates the HUD animation id (0x2E = 0xFFFF), sub-state 4. |
 | `func_8010B208` | Probably: on button press start an action (state 2/0); returns 1 if started. |
@@ -171,6 +172,7 @@ From the source comments; not yet described in the sections above.
 | `func_8011023C` | Probably: accelerate the 0xB2 speed towards the facing direction (0xBE bit0), with stronger steps when reversing and clamped to +-0x500. Proposed name: `common_AccelerateTowardFacing`. |
 | `func_8011068C` | Set horizontal speed from the direction buttons and the current speed level. |
 | `func_8011070C` | Adjust and clamp vertical speed according to the down button. |
+| `func_801107AC` | Initialize collision bounds, model and animation from the variant tables. |
 | `func_80110BD0` | Probably: per-subtype update, then count down lifetime 0x22 (deactivate-ish flag at 0) and refresh it on hit (0x6A). |
 | `func_80110E30` | Probably: stage-dependent hook (stages 0 / 4 / 10). |
 | `func_80111870` | Probably: falling debris: accelerate down (max 0x400) until func_800436CC hits ground, then flag and advance. Proposed name: `common_DebrisFall`. |
@@ -186,5 +188,3 @@ From the source comments; not yet described in the sections above.
 | `func_80112BD8` | Move for a fixed time and limit horizontal travel in stage two. |
 | `func_80113BE0` | Probably: area-dependent dispatch (D_8009BCA0.unk28 == 1). |
 | `func_80113D58` | Probably: area-dependent dispatch (D_8009BCA0.unk28 == 3). |
-
-- `func_8010A1E4` resets movement and accelerates upward until the object crosses the height threshold.
