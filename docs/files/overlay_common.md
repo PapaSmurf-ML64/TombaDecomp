@@ -98,6 +98,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EB6D8` | Update the subtype and follow the player’s draw order for subtype nine. |
 | `func_800EBA70` | Spawn children at the parent position for group IDs 0 and 5 through 9. Other IDs leave the count undefined. |
 | `func_800EBBAC` | Spawn eight evenly spaced particles in one of three colors. |
+| `func_800ECF74` | Project offsets from the player angle, restore saved offsets and wait ten ticks. |
 | `func_800ED15C` | Copy child visibility and follow the child’s rotation after contact. |
 | `func_800ED5BC` | Probably: stage-dependent hook (stage 0 / stage 9). Proposed name: `common_StageHook`. |
 | `func_800ED604` | Set the bounds by variant, update animation and release the actor. |
@@ -173,6 +174,7 @@ From the source comments; not yet described in the sections above.
 | `func_801041F0` | Probably: on button press, choose HUD animation 0xF (pad 0x40 held) or 0xE and enter sub-state 7 = 2. |
 | `func_8010427C` | Probably: if a button (mask D_1F8001FC) is pressed/held, set HUD 0x2C = 15 and sub-state 7 = 2. |
 | `func_80104D84` | Probably: reset; if the current object is type 0x1C pick state 0x2A/0x2B by D_8009C619 and set 0xAB bit 7. |
+| `func_80105820` | Move the linked actor and change state when falling or touching ground. |
 | `func_80105D68` | Reset movement and dispatch by the linked object type. |
 | `func_80106100` | Run a timed animation and apply a facing-dependent launch speed for the moving variant. |
 | `func_801062E8` | Probably: stage-dependent hook (stage 3 / stage 4). |

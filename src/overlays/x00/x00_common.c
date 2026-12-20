@@ -784,7 +784,89 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ECAB0);
 void func_800ECF6C(void) {
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800ECF74);
+extern u16 D_800A544E;
+
+/* Project offsets from the player angle, then restore the saved offsets and wait ten ticks. */
+void func_800ECF74(Obj *o) {
+    /* Keep the angle across both projections and finish saving X after the other coordinates. */
+    s32 length;
+    register s32 angle asm("s0");
+
+    switch (o->unk6) {
+    case 0:
+        {
+            register Fix32 *p asm("v0");
+            register s32 x asm("a1");
+            register s32 y asm("v1");
+            register s32 dy asm("a0");
+
+            p = o->unk40;
+            x = (u16)p->h.i;
+            y = (u16)o->y.h.i;
+            dy = o->unk88;
+            o->unk7E = y;
+            y = o->unk84;
+            o->unk80 = 1;
+            o->unk76 = dy;
+            o->unk84 = 0;
+            o->unk88 = 0;
+            o->unk74 = y;
+            do {
+                o->unk7C = x;
+            } while (0);
+        }
+        if (D_800A53C6 & 1)
+            o->unk6 = 2;
+        else
+            o->unk6 = 1;
+        break;
+    case 1:
+        angle = D_800A544E >> 4;
+        length = o->unk80;
+        goto project;
+    case 2:
+        angle = 256;
+        angle -= (s16)D_800A544E >> 4;
+        length = o->unk80;
+    project:
+        angle &= 255;
+        o->unk84 = func_8002296C(angle, length) << 4;
+        /* Store the projected offset before the optional reset. */
+        *(volatile s32 *)&o->unk88 = func_8002293C(angle, o->unk80) << 4;
+        if (!D_800A5436) {
+            o->unk0 = 2;
+            o->unk20 = 10;
+            o->unk69 = 0;
+            o->unk6 = 3;
+            o->unk84 = o->unk74;
+            o->unk88 = o->unk76;
+        }
+        break;
+    case 3:
+        if (--o->unk20 <= 0) {
+            o->unk0 = 1;
+            o->unk20 = 0;
+            o->unk69 = 0;
+            o->unk5 = 0;
+            o->unk6 = 0;
+        }
+        break;
+    }
+    switch ((s16)D_800A544A) {
+    case 0:
+        o->unk80 = 1;
+        break;
+    case 1:
+        o->unk80 = 2;
+        break;
+    case 2:
+        o->unk80 = 3;
+        break;
+    default:
+        o->unk80 = 4;
+        break;
+    }
+}
 
 /* Copy the child's visibility and follow its rotation after contact. */
 void func_800ED15C(Obj *obj) {
@@ -3230,7 +3312,60 @@ void func_80104E34(Obj *o) {
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80104F1C);
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80105820);
+/* Update the linked actor, apply drift and change state when falling or touching ground. */
+void func_80105820(Obj *o) {
+    /* Prepare the actor argument before the separate X and Y movement updates. */
+    register Obj *actor asm("a0");
+
+    switch (o->unk7) {
+    case 0:
+        o->unk7C = 0;
+        if (D_8009C650->unk2 == 41) {
+            D_8009C650->unk5 = 3;
+        } else {
+            D_8009C650->unk5 = 1;
+            o->unkAC = 0;
+        }
+        func_80020058(34, 35);
+        o->unk7++;
+        /* fall through */
+    case 1:
+        actor = o;
+        do {
+            o->unk40->w += D_8009BCAC << 8;
+        } while (0);
+        o->y.w += D_8009BCAE << 8;
+        func_800ED9E0(actor);
+        func_80022A50(o);
+        /* Both paths finish the motion resets before checking input. */
+        if (o->unk7E > 0) {
+            *(volatile s32 *)&o->unk84 = 0;
+            o->unk9C = 2;
+            *(volatile s16 *)&o->unk7E = 0;
+            o->unkAC = 1;
+            if ((D_8009BCEC & 0x40) && (D_8009C9D8[0] & D_1F8003C4))
+                o->unkA7 = 1;
+            func_800ED788(o);
+            o->unk5 = 2;
+            o->unk6 = 3;
+            o->unk7 = 0;
+        }
+        func_800436CC((u8 *)o, o->unk40->h.i, (s16)(o->y.h.i + 16));
+        if (func_80042F20(o)) {
+            *(volatile s32 *)&o->unk84 = 0;
+            o->unk9C = 2;
+            o->unkAC = 1;
+            *(volatile s16 *)&o->unk7E = 0;
+            if ((D_8009BCEC & 0x40) && (D_8009C9D8[0] & D_1F8003C4))
+                o->unkA7 = 1;
+            func_800ED788(o);
+            o->unk5 = 2;
+            o->unk6 = 3;
+            o->unk7 = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80105A14);
 
