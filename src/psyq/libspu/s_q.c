@@ -2,12 +2,9 @@
 
 typedef void (*DmaHandler)(void);
 
-extern s32 D_800977DC;
-extern s32 D_80097C44;
 /* Keep the callback clears ordered before DMA callback removal. */
 extern volatile DmaHandler D_80097C84;
 
-DmaHandler _SpuDataCallback(DmaHandler handler);
 s32 CloseEvent(s32 event);
 s32 DisableEvent(s32 event);
 

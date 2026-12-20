@@ -10,6 +10,11 @@ void *memset(void *, int, int);
 s32 sprintf(char *, const char *, ...);
 
 /* Shared retail library calls. */
+void _SsVmSetSeqVol(s16 id, u16 left, u16 right, s32 apply);
+void _SsVmSeqKeyOff(s16 id);
+s32 _SsReadDeltaValue(s16 seq, s16 sep);
+void Snd_SetPlayMode(s16 id, s16 track, u8 mode, s16 repeat);
+
 typedef void (*DataCallback)(void);
 typedef void (*ReadyCallback)(u8 status, u8 *result);
 DataCallback CdDataCallback(DataCallback callback);
@@ -302,7 +307,7 @@ s32 OpenEvent(u32 event, s32 spec, s32 mode, void (*callback)(void));
 s32 EnableEvent(s32 event);
 s32 DrawSync(s32 mode);
 void SetDispMask(s32);
-s32 CdControl(s32, void *, void *);
+s32 CdControl(u8, void *, void *);
 void DecDCTReset(s32 mode);
 s32 ClearImage(TileRect *, s32, s32, s32);
 s32 MoveImage(TileRect *, s32, s32);
@@ -429,5 +434,24 @@ void MulMatrix0(void *, void *, void *);
 void ApplyRotMatrix(void *, void *);
 void SetRotMatrix(void *);
 void SetTransMatrix(void *);
+
+s32 CdControlB(u8 command, void *param, void *result);
+s32 CdControlF(u8 command, void *param);
+s32 CdPosToInt(u8 *pos);
+ReadyCallback CdSyncCallback(ReadyCallback callback);
+void ChangeClearPAD(s32 mode);
+void ChangeClearRCnt(s32 counter, s32 mode);
+DataCallback DMACallback(s32 channel, DataCallback handler);
+DataCallback InterruptCallback(s32 index, DataCallback callback);
+void ResetCallback(void);
+void SpuSetCommonAttr(void *);
+s32 VSync(s32 mode);
+DataCallback _SpuDataCallback(DataCallback handler);
+s32 _SpuIsInAllocateArea_(u32 address);
+s32 printf(const char *, ...);
+void puts(const u8 *s);
+
+s32 _SsVmSetVol(s16 id, s16 bank, s16 program, u16 volume, u16 pan);
+void func_80070C80(void);
 
 #endif

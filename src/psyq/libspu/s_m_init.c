@@ -1,7 +1,5 @@
 #include "common.h"
 
-extern s32 D_80097CA8;
-
 /* Initialize the allocation table with one entry for unused sound RAM. */
 s32 SpuInitMalloc(s32 entries, u32 *table) {
     if (entries > 0) {

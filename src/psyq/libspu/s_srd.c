@@ -1,8 +1,5 @@
 #include "common.h"
 
-extern volatile u16 *D_80097C48;
-extern s16 D_800977FC, D_800977FE;
-
 /* Write selected left and right reverb depths. A zero mask selects both. */
 s32 SpuSetReverbDepth(void *settings) {
     typedef struct {

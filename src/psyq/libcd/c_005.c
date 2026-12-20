@@ -1,7 +1,6 @@
 #include "common.h"
 
 extern u32 D_800A3028, D_8009BC78, D_8009C9FC, D_8009C95C;
-extern void (*D_8009C85C)(void), (*D_8009C860)(void);
 
 void StSetMask(u32 a, u32 b, u32 c);
 

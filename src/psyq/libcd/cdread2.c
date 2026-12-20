@@ -1,6 +1,5 @@
 #include "common.h"
 
-extern u32 D_8009BC7C;
 void func_80066D80(void);
 void StCdInterrupt(void);
 void StCdInterrupt2(u8 status, u8 *result);

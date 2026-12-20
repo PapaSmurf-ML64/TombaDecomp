@@ -10,6 +10,10 @@ typedef struct {
 extern PlayerPosition D_8009C61C;
 
 /* Shared retail library state. */
+extern void (*D_800A2820[32][16])(s16, s16, u8);
+extern struct SeqTrack *D_800A2798[];
+extern s16 D_800A3022, D_800A3024;
+extern s32 D_800A15C8, D_8009E46C, D_8009C970;
 extern s32 D_80097C70, D_80097C7C, D_80097CA4;
 extern void (*volatile D_80097C80)(void);
 extern u32 *D_80097CAC;
@@ -452,10 +456,26 @@ extern u8 D_80077244[], D_80077250[], D_8007725C[], D_8007728C[];
 extern u8 D_80077274[];
 extern u16 D_8009C610, D_8009C612, D_8009C614;
 extern u8 D_8009C616;
+extern s16 D_80090DBC[];
+extern volatile u32 D_800974D4;
 extern s32 D_8009BC9C;
 extern s32 D_800A38D8;
 extern s16 D_800A38E8;
 extern u8 D_800E3188[];
 extern u8 *D_1F800310, *D_1F800314, *D_1F800318;
+
+extern u16 D_1F8001EA, D_1F8001EC;
+extern u8 D_8007FA71[];
+extern s32 D_800977DC, D_800977E4, D_800977E8, D_800977EC;
+extern u32 D_800977E0, D_800977F0;
+extern s16 D_800977FC, D_800977FE;
+extern volatile u32 D_80097808, D_8009780C;
+extern s32 D_80097C40, D_80097C44, D_80097C64, D_80097CA8;
+extern volatile u16 *D_80097C48;
+extern u32 D_80097CB0[];
+extern u32 D_800A15D0, D_800A15CC, D_8009CA08, D_8009BC7C;
+extern void (*D_8009C85C)(void), (*D_8009C860)(void);
+
+
 
 #endif

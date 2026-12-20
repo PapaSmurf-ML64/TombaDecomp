@@ -157,7 +157,6 @@ void func_800348FC(Obj *obj) {
     }
 }
 
-
 /* Probably projects a point: (func_8002296C/293C of (r, c[0])) plus
    (func_800229CC/299C of (2*c[2] - r, c[1])) into *ox / *oy. */
 void func_800349DC(s16 *c, s32 r, s16 *ox, s16 *oy) {
@@ -1716,7 +1715,6 @@ void func_800384F0(u8 *obj, s32 animation) {
     *(s32 *)(obj + 0x8C) = 0;
 }
 
-
 extern s32 csqrt(s32);
 
 extern s32 abs(s32);
@@ -2773,7 +2771,6 @@ void func_8003B26C(s32 index) {
 }
 
 extern char D_80013798[]; /* "Not Script File" */
-extern s32 printf(const char *, ...);
 
 /* Attach script file `file` to context ctx: check the magic, copy the 64
    labels, set the file (0x80) and code (0x84) pointers and clear unk88.

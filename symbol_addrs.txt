@@ -961,3 +961,5 @@ SpuRGetAllKeysStatus = 0x80076CE0; // type:func // psyq37 LIBSPU.LIB/SR_GAKS.OBJ
 SpuGetAllKeysStatus = 0x80076DB0; // type:func // psyq37 LIBSPU.LIB/SR_GAKS.OBJ
 D_8007EC5C = 0x8007EC5C; // size:0xC
 D_800A39D0 = 0x800A39D0; // size:0x18
+D_8009C94E = 0x8009C94E; // size:0x2
+D_80096418 = 0x80096418; // size:0x1068

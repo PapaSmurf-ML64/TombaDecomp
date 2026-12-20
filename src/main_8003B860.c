@@ -264,7 +264,6 @@ void func_8003BF18(void) {
 }
 
 extern char D_80013798[]; /* "Not Script File" */
-extern s32 printf(const char *, ...);
 
 /* Script op LOAD name: copy the (unused) length-prefixed name operand, reset
    the context (func_8003B478 inlined) and re-enter the script file at

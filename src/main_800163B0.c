@@ -1,6 +1,5 @@
 #include "common.h"
 
-
 extern FrameBuffer *D_1F8001E4;   /* buffer being drawn this frame */
 
 void func_80016F5C(void *);
@@ -8,18 +7,16 @@ void DrawOTag(void *);
 
 extern s32 D_1F8002A0, D_1F8001D8;
 extern u8 D_1F8001BD, D_1F8001BE, D_1F8001BF;
-extern u16 D_1F8001EA, D_1F8001EC;
 extern s16 D_8009AFE8[];
 extern u8 D_800A1890[];
 
 void __main(void);
-void SetVideoMode(s32);
-void ResetCallback(void);
+s32 SetVideoMode(s32);
 void func_80016A18(void);
 void ResetGraph(s32);
 void SetGraphDebug(s32);
 void func_8006329C(void);
-void CdInit(void);
+s32 CdInit(void);
 void func_80016AF4(void);
 void GsSetOrign(s32, s32);
 void func_800211A4(void);
@@ -30,7 +27,6 @@ void func_800170F8(s32, void (*)(void));
 void func_800191E0(void);
 void func_80017374(void);
 void func_80017024(void);
-void VSync(s32);
 void func_80016940(void);
 void func_800173B0(void);
 

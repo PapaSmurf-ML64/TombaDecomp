@@ -11,7 +11,6 @@ extern void func_8006E048(void);
 extern void SsEnd(void);
 extern void SpuSetKey(s32, s32);
 extern void SsSeqSetVol(s16, s16, s16);
-extern s32 CdControlF(s32, void *);
 extern u8 D_8007775C[];
 extern s16 D_80078F80[];
 extern u8 D_800791A0[][8];
@@ -2329,7 +2328,6 @@ void func_8001F634(void *location);
 void DecDCToutCallback(void (*callback)(void));
 void DecDCTin(void *buffer, s32 mode);
 void StUnSetRing(void);
-s32 CdControlB(u8 command, void *param, void *result);
 
 /* Stream and decode movie frames, then stop the CD and end the task. */
 void func_8001F1C0(void) {
@@ -3222,7 +3220,6 @@ extern void func_80073AF0(s32);
 extern void SsSetTableSize(void *, s16, s16);
 extern void SsSetTickMode(s32);
 extern u8 SsSetReservedVoice(u8);
-extern void SpuSetCommonAttr(void *);
 extern void SsStart(void);
 void func_80021310(void);
 
