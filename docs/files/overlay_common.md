@@ -233,6 +233,7 @@ From the source comments; not yet described in the sections above.
 | `func_80108388` | Jump to the adjacent depth plane and restore control after landing. |
 | `func_801087E4` | Launch toward the target depth and restore control after the landing animation. |
 | `func_80108B3C` | Apply horizontal motion while a direction is held and reset on release. |
+| `func_80108D08` | Probably: climb up or down, check for a ledge and allow jumping away. |
 | `func_801091A0` | Run the timed animation and snap depth to a multiple of 90 when either side makes contact. |
 | `func_801094B8` | Map held directions to a facing-relative direction index and angle. |
 | `func_80109D44` | Reset movement, descend to a saved height and restore control. |

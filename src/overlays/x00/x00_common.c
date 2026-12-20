@@ -5398,7 +5398,128 @@ void func_80108C70(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80108D08);
+/* Probably: climb up or down, check for a ledge and allow jumping away. */
+void func_80108D08(Obj *o) {
+    volatile u16 *pad;
+    s16 probe;
+    s16 y;
+
+
+    switch (o->unk6) {
+    case 0:
+        func_800EDEBC(o, 10);
+        o->pad9F[1] = 0;
+        o->unkBE = 0;
+        o->unk9E = 6;
+        o->unk8C = 0;
+        o->unkB6 = 0;
+        *(u16 *)(D_8009B698 + 2) = 0;
+        o->unkB2 = 0;
+        o->unk80 = 0;
+        o->unk82 = 0;
+        o->unkAA = 1;
+        o->unk6++;
+        /* fall through */
+    case 1:
+        func_80022A50(o);
+        pad = D_8009C9D8;
+        if (!(*pad & 0x50)) {
+            func_800EDEBC(o, 10);
+        } else if (*pad & 0x10) {
+            func_800EDEBC(o, 11);
+            if (!(D_1F8001F8 & 15))
+                func_80020058(29, 0);
+            o->y.w -= 0x18000;
+            func_80043D2C((u8 *)o, (s16)(o->unk40->h.i + ((o->unk2E & 1) ? -4 : 4)), (s16)(o->y.h.i - 21));
+        } else if (*pad & 0x40) {
+            func_800EDEBC(o, 12);
+            if (!(D_1F8001F8 & 15))
+                func_80020058(29, 0);
+            o->y.w += 0x28000;
+            if (o->unk69) {
+                o->unkAA = 0;
+                o->unk9E = 0;
+                if (o->unkBE & 8) {
+                    D_8009B698[8] = o->unk2E & 1;
+                    if ((o->unkBE & 1) != o->unk2E) {
+                        func_800EDEBC(o, 8);
+                        func_80022A24(o, 2);
+                    } else {
+                        func_800EDEBC(o, 17);
+                    }
+                    o->unk5 = 27;
+                    o->unk6 = 0;
+                } else {
+                    o->unk8C = D_80114638[o->unkB0];
+                    o->unk5 = 0;
+                    o->unk6 = 0;
+                }
+                break;
+            }
+            if (func_800436CC((u8 *)o, o->unk40->h.i + ((o->unk2E & 1) ? 2 : -2), o->y.h.i + 16) > 0) {
+                func_80042FE4(o);
+                o->unkAA = 0;
+                o->unk9E = 0;
+                if (o->unkBE & 8) {
+                    D_8009B698[8] = o->unk2E & 1;
+                    if ((o->unkBE & 1) != o->unk2E) {
+                        func_800EDEBC(o, 8);
+                        func_80022A24(o, 2);
+                    } else {
+                        func_800EDEBC(o, 17);
+                    }
+                    o->unk5 = 27;
+                    o->unk6 = 0;
+                } else {
+                    o->unk8C = D_80114638[o->unkB0];
+                    o->unk5 = 0;
+                    o->unk6 = 0;
+                }
+                break;
+            }
+        }
+        o->unk40->h.i += ((o->unk2E & 1) ? -2 : 2);
+        probe = o->unk40->h.i + ((o->unk2E & 1) ? -8 : 8);
+        y = o->y.h.i;
+        switch (func_800450FC((u8 *)o, probe, y - 16)) {
+        case 0:
+            o->unk40->h.i += ((o->unk2E & 1) ? 4 : -4);
+            o->unkAA = 0;
+            o->unkAC = 1;
+            o->unk7C = 0;
+            o->unk7E = 0;
+            o->unkB2 = 0;
+            o->unk80 = 0;
+            o->unk82 = 0;
+            D_8009B698[8] = 1;
+            func_800ED788(o);
+            o->unk5 = 2;
+            o->unk6 = 3;
+            break;
+        case 2:
+            o->unk9E = 5;
+            o->unk5 = 29;
+            o->unk6 = 0;
+            break;
+        }
+        break;
+    }
+    if (D_1F8001FC & D_1F8003C6) {
+        D_8009C618 = 0;
+        /* Finish the jump offset before checking the held buttons. */
+        do {
+            o->unk9C = 1;
+            o->unkAA = 0;
+            o->unk9E = 0;
+            o->unk40->h.i += ((o->unk2E & 1) ? 16 : -16);
+        } while (0);
+        if ((D_8009BCEC & 0x40) && (D_8009C9D8[0] & D_1F8003C4))
+            o->unkA7 = 1;
+        o->unk5 = 2;
+        o->unk6 = 0;
+    }
+    func_800EE50C(o);
+}
 
 /* Run a timed animation, then snap depth to a lane on contact. */
 void func_801091A0(Obj *o) {
