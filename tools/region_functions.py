@@ -245,7 +245,54 @@ def map_image(root, functions, region, serial, slot, structural, masks=None):
     return rows
 
 
-def report(root, functions, region, serial, output, slots, structural, masks=None):
+def exe_base(data):
+    """Convert a PS-X EXE file offset to a RAM address by adding this base."""
+    if not data.startswith(b"PS-X EXE") or len(data) < 0x800:
+        raise ValueError("expected a PS-X EXE header for the call check")
+    return struct.unpack_from("<I", data, 0x18)[0] - 0x800
+
+
+def check_calls(root, region, functions, rows, masks):
+    """Check direct calls to uniquely located main functions, including from overlays."""
+    mapped = [(fn, row[6], row[9]) for fn, row in zip(functions, rows)
+              if row[7] in ("exact_unique", "candidate_unique")]
+    sources, targets = {}, {}
+    expected = root / "expected"
+    for fn, name, _ in mapped:
+        if fn.image not in sources:
+            folder = expected if fn.image == US else expected / "overlays"
+            sources[fn.image] = (folder / fn.image).read_bytes()
+            targets[fn.image] = (region / name).read_bytes()
+    if US not in sources:
+        return 0, 0, []
+    # JAL encodes the low 28 address bits in word units.
+    us_base, target_base = exe_base(sources[US]), exe_base(targets[US])
+    field = (1 << 26) - 1
+    callees = {((us_base + fn.offset) >> 2) & field:
+               (fn.symbol, ((target_base + offset) >> 2) & field)
+               for fn, _, offset in mapped if fn.image == US}
+    by_address = defaultdict(list)
+    for symbol, address in callees.values():
+        by_address[address].append(symbol)
+    checked, callers, conflicts = 0, set(), []
+    for fn, _, offset in mapped:
+        for i, mask in enumerate(masks[fn]):
+            if mask != field:
+                continue
+            word = struct.unpack_from("<I", sources[fn.image], fn.offset + i * 4)[0]
+            if word >> 26 != 3 or word & field not in callees:
+                continue
+            symbol, dest = callees[word & field]
+            other = struct.unpack_from("<I", targets[fn.image], offset + i * 4)[0]
+            checked += 1
+            callers.add(fn)
+            if other >> 26 != 3 or other & field != dest:
+                actual = by_address[other & field] if other >> 26 == 3 else []
+                conflicts.append((fn.image, fn.symbol, symbol, ",".join(actual) or "unmapped"))
+    return checked, len(callers), conflicts
+
+
+def report(root, functions, region, serial, output, slots, structural, masks=None, calls=False):
     groups = defaultdict(list)
     for fn in functions:
         groups[fn.image].append(fn)
@@ -254,6 +301,13 @@ def report(root, functions, region, serial, output, slots, structural, masks=Non
         rows = []
         for group in groups.values():
             rows.extend(map_image(root, group, region, serial, slot, structural, masks))
+        if calls:
+            ordered = [fn for group in groups.values() for fn in group]
+            checked, callers, conflicts = check_calls(root, region, ordered, rows, masks)
+            print(serial if slot is None else f"{serial}-slot{slot}", "direct calls", checked,
+                  "callers", callers, "conflicts", len(conflicts))
+            for image, caller, callee, actual in conflicts:
+                print("  conflict", image, caller, "expected", callee, "found", actual)
         suffix = "" if slot is None else f"-slot{slot}"
         path = output / f"{serial}{suffix}.csv"
         with path.open("w", newline="") as stream:
@@ -281,14 +335,18 @@ def main():
     mode.add_argument("--relocations", action="store_true",
                       help="use US build object relocations, writing REGIONS/relocation-maps")
     mode.add_argument("--exact-only", action="store_true", help="skip candidate search")
+    parser.add_argument("--check-calls", action="store_true",
+                        help="check direct calls to mapped main functions with --relocations")
     args = parser.parse_args()
+    if args.check_calls and not args.relocations:
+        parser.error("--check-calls requires --relocations")
     try:
         functions = inventory(ROOT)
         masks = relocation_masks(ROOT, functions) if args.relocations else None
         output = args.output or args.regions / ("relocation-maps" if args.relocations else "maps")
         for serial in args.serial or SERIALS:
             report(ROOT, functions, args.regions / serial, serial,
-                   output, args.slot or range(9), not args.exact_only, masks)
+                   output, args.slot or range(9), not args.exact_only, masks, args.check_calls)
     except (OSError, ValueError, struct.error, subprocess.CalledProcessError) as error:
         parser.error(str(error))
 

@@ -23,6 +23,40 @@ def pair(reg, high, low, use=9):
 
 
 class SearchTests(unittest.TestCase):
+    def test_direct_calls_into_mapped_main(self):
+        def exe(base):
+            data = bytearray(0x810)
+            data[:8] = b"PS-X EXE"
+            struct.pack_into("<I", data, 0x18, base)
+            return data
+
+        def call(address):
+            return (3 << 26) | ((address >> 2) & ((1 << 26) - 1))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            expected = root / "expected"
+            (expected / "overlays").mkdir(parents=True)
+            (expected / rf.US).write_bytes(exe(0x80010000))
+            (root / rf.JP).write_bytes(exe(0x80020000))
+            main = rf.Function("main.c", "callee", "C", rf.US, 0x800, 4)
+            overlay = rf.Function("ov.c", "caller", "C", "X.BIN", 0, 12)
+            source_call = call(0x80010000)
+            (expected / "overlays/X.BIN").write_bytes(
+                words(source_call, source_call, call(0x80010004)))
+            rows = [(None,) * 6 + (rf.JP, "exact_unique", 1, 0x804),
+                    (None,) * 6 + ("Y.BIN", "candidate_unique", 1, 4)]
+            field = (1 << 26) - 1
+            args = (root, root, [main, overlay], rows,
+                    {main: [0], overlay: [field, 0, field]})
+            target = root / "Y.BIN"
+            target.write_bytes(words(0, call(0x80020004), 0, 0))
+            self.assertEqual(rf.check_calls(*args), (1, 1, []))
+            target.write_bytes(words(0, call(0x80020008), 0, 0))
+            self.assertEqual(rf.check_calls(*args), (1, 1, [("X.BIN", "caller", "callee", "unmapped")]))
+            rows[0] = (None,) * 6 + (rf.JP, "exact_ambiguous", 2, None)
+            self.assertEqual(rf.check_calls(*args), (0, 0, []))
+
     def test_relocations_allow_only_marked_bits(self):
         body = words(1, 2, 3, 4, 5, 6, 7, 8)
         fields = [65535, 0, 65535, 0, 0, 0, 0, (1 << 26) - 1]

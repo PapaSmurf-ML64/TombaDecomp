@@ -42,6 +42,33 @@ confirm that a target refers to the same symbol, or that a regional
 function starts and ends at the reported offsets. Even the US stubs
 have relocation records. Keep these findings separate from C progress.
 
+## Checking call destinations
+
+Run `python3 tools/region_functions.py --relocations --check-calls` to
+check direct calls from uniquely located functions in the main program
+and overlays. The check uses US call relocations and the load address in
+each executable header. It compares destinations only when the US callee
+is a main function with a unique regional hit. Indirect calls, calls into
+libraries and calls into overlays are outside this check.
+
+| Release | Callers checked | Call sites | Conflicting destinations |
+|---|---:|---:|---:|
+| Japan | 1,147 | 3,467 | 3 |
+| Each European slot on both discs | 1,744 | 6,514 | 0 |
+
+Three Japanese overlay candidates call a different mapped function.
+The last column names the US function whose Japanese hit is at the
+observed destination.
+
+| Overlay | US caller | US callee | Japanese destination by US symbol |
+|---|---|---|---|
+| X00 | `func_80124200` | `func_80051090` | `func_80051284` |
+| X04 | `func_8011ED98` | `func_800566E4` | `func_80055ED4` |
+| X09 | `func_80118ABC` | `func_80022D3C` | `func_80022C08` |
+
+These differences could reflect a changed call or an incorrect candidate.
+The check reports them without changing the CSV maps or README counts.
+
 ## Running the default scan
 
 Use the normal US checkout with a current split, `expected/SCUS_942.36`
