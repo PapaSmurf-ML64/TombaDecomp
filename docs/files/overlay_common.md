@@ -240,6 +240,7 @@ From the source comments; not yet described in the sections above.
 | `func_801042D8` | Carry a held object through a jump and release it according to its type. |
 | `func_801049E4` | Carry a linked actor during a jump and create a new object with its attributes on release. |
 | `func_80104D84` | Probably: reset; if the current object is type 0x1C pick state 0x2A/0x2B by D_8009C619 and set 0xAB bit 7. |
+| `func_80104F1C` | Carry and release the linked actor, then test for landing or another grab. |
 | `func_80105820` | Move the linked actor and change state when falling or touching ground. |
 | `func_80105A14` | Position the held object and dispatch its action by type. |
 | `func_80105D68` | Reset movement and dispatch by the linked object type. |
