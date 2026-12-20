@@ -1301,7 +1301,47 @@ void func_800F198C(Obj *o) {
     func_8010E678(o);
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F1A84);
+void func_800EDFA0(Obj *);
+
+/* Start animation four, optionally spawn a trailing effect and advance movement. */
+void func_800F1A84(Obj *o) {
+    u8 *h = D_8009B698;
+
+    *(u16 *)(h + 0x2C) = 4;
+    if (*(u16 *)(h + 0x2E) != 4) {
+        *(u16 *)(h + 0x2C) = 4;
+        func_800EEF64(o);
+        func_80022A24(o, 0);
+        *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+    }
+    if (o->unkA7) {
+        s16 x = o->x.h.i;
+        s16 y = o->y.h.i;
+        s16 z = o->z.h.i;
+        Obj *p;
+        s16 *d;
+
+        if (func_800EE26C() == 0 && D_1F800238 >= 6) {
+            p = func_800183E4();
+            if (p != NULL) {
+                p->unk0 = 1;
+                p->unk2 = 0x31;
+                p->unk3 = 1;
+                p->x.h.i = x;
+                p->y.h.i = y;
+                p->z.h.i = z;
+                d = D_80114530[0][*(u16 *)&D_1F8001F8 & 7];
+                p->unk40->h.i += d[0];
+                p->y.h.i += d[1];
+            }
+        }
+    }
+    func_800EDFA0(o);
+    func_8010DE48(o);
+    o->unk40->w += o->unk7C << 8;
+    func_8010E444(o);
+    func_80022924(o);
+}
 
 /* Select the wind animation, apply drift and steer. */
 void func_800F1C00(Obj *o) {
@@ -2755,8 +2795,6 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80109D44);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80109FE0);
 
-void func_800EDFA0(Obj *);
-
 /* Reset movement and accelerate upward until the height threshold is crossed. */
 void func_8010A1E4(Obj *o) {
     switch (o->unk6) {
@@ -3137,6 +3175,7 @@ INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010DCCC);
 
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010DE48);
 
+/* NONMATCHING: 1/88 words differ. The narrow movement index adds a mask before the hold-time test. */
 INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010E444);
 
 typedef struct OvlJumpParm {

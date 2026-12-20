@@ -121,6 +121,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EEF64` | Copy the shared animation table to the stack and select the entry indexed by the status block. |
 | `func_800EF6D4` | Apply vertical acceleration until contact or the transition speed is reached. |
 | `func_800EF7B0` | Probably: if flag 0x69 set nudge y down 2 px, then call func_800431CC(o, 0, 0). |
+| `func_800F1A84` | Start animation four, spawn a trailing effect when enabled and advance movement. |
 | `func_800F1C00` | Choose the wind animation, drift, and steer while updating the movement timer. |
 | `func_800F1D3C` | Probably: flag HUD byte 8, stop vertical motion, 10-frame heading state, sub-state 3. |
 | `func_800F1D90` | Slow horizontal movement, save the remaining speed and reset the held state. |
