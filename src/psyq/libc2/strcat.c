@@ -1,7 +1,5 @@
 #include "common.h"
 
-extern u32 strlen(const char *);
-
 /* Append a string unless either pointer is null or the strings share a terminator. */
 char *strcat(char *dest, const char *src) {
     char *start;

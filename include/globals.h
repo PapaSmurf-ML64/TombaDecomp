@@ -523,4 +523,6 @@ extern u8 D_8009EB50;
 extern s16 D_800A32B0, D_8009E4A2;
 extern u32 D_800A3300[];
 
+
+
 #endif

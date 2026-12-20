@@ -463,4 +463,7 @@ u32 SpuSetNoiseVoice(s32 on, u32 voices);
 void _SsVmFlush(void);
 void _spu_setInTransfer(s32 active);
 
+void putchar(int);
+u32 strlen(const char *);
+
 #endif
