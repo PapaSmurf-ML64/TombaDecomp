@@ -661,7 +661,7 @@ void func_80120404(Obj *obj, Obj *other) {
     }
 }
 
-/* NONMATCHING notes: 28/71 words differ in height-offset sign extension, frame size and side selection. */
+/* NONMATCHING notes: 14/71 words differ in offset sign extension and side selection with a separate center height. */
 INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011E964", func_801205F4);
 
 /* Check the height-dependent contact bounds and copy the facing bit on a hit. */
@@ -871,8 +871,99 @@ void func_80120D60(Obj *obj, Obj *other) {
     }
 }
 
-/* NONMATCHING notes: 2/195 words differ. The state loads before the initial height in case zero. */
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_8011E964", func_80120ECC);
+extern s16 D_8012E698[][4];
+void func_801211D8(Obj *);
+void func_801213A4(Obj *);
+
+static inline s32 inBounceRange(Obj *obj) {
+    s16 dy;
+    if ((u16)(obj->unk44->h.i - D_1F800172 + 45) > 90) {
+        return 0;
+    }
+    dy = D_1F80016E - obj->y.h.i;
+    if (dy >= -31 || (u16)(dy + 172) > 172) {
+        return 0;
+    }
+    return (u16)(obj->unk40->h.i - D_1F80016A + 16) <= 32;
+}
+
+/* Set up the three linked parts, then choose their motion on proximity or contact. */
+void func_80120ECC(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0: {
+        s16 *bounds;
+        s32 height;
+        obj->unk1E = 12;
+        obj->unk2E = 1;
+        obj->unkD = 0;
+        obj->unkA = 2;
+        obj->unk24 = D_8013104C[obj->unk3];
+        obj->unk3C = D_1F8002D4[0];
+        /* Fetch the bounds index independently of the animation and subtype switch. */
+        bounds = D_8012E698[*(volatile u8 *)&obj->unk3];
+        obj->unk6C = *bounds++;
+        obj->unk6E = *bounds++;
+        obj->unk70 = *bounds++;
+        obj->unk72 = *bounds++;
+        height = obj->y.h.i;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        obj->unk6B = 0;
+        obj->unk6A = 0;
+        obj->unk69 = 0;
+        obj->unk68 = 0;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        obj->unk34 = height;
+        obj->unk4++;
+        switch (obj->unk3) {
+        case 0:
+            obj->unk7A = 2;
+            break;
+        case 1:
+            obj->unk7A = -2;
+            break;
+        case 2:
+            obj->unk7A = -1;
+            obj->unk0 = 2;
+            break;
+        }
+        break;
+    }
+    case 1:
+        obj->unkF = D_800A53A7 + obj->unk7A;
+        func_80022E44(obj);
+        if (!obj->unk5) {
+            if (inBounceRange(obj)) {
+                if (D_800A5398.unk0 == 1) {
+                    obj->unk5 = 1;
+                    obj->unk6 = 0;
+                }
+            } else if (obj->unk68) {
+                obj->unk5 = 2;
+                obj->unk6 = 0;
+            }
+        }
+        switch (obj->unk5) {
+        case 0: func_801211D8(obj); break;
+        case 1: func_801213A4(obj); break;
+        case 2: func_80121B24(obj); break;
+        case 3: func_80121E60(obj); break;
+        }
+        obj->unk68 = 0;
+        obj->unk69 = 0;
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_8001872C(obj);
+        break;
+    }
+}
 
 void func_8012124C(Obj *);
 void func_80121390(Obj *);

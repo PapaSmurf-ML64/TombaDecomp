@@ -33,6 +33,7 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 | `func_80120854` | Test the rotating segment and separate objects along its narrower axis. |
 | `func_80120CB4` | Test the rotating segment at the current angle and also at a quarter turn for subtypes one and two. |
 | `func_80120D60` | Push the object out to the other object's radius and flag contact. |
+| `func_80120ECC` | Initialize the linked parts and select the motion handler by proximity or contact. |
 | `func_8012124C` | Alternate the direction of the swing as its speed returns to the starting value. |
 | `func_80121418` | Raise and lower the parent, stretching its lower corners and testing for a bounce. |
 | `func_8012184C` | Rotate the first child and adjust its vertical bounds. |
@@ -194,6 +195,8 @@ clears the secondary substate, and records the clamped height.
 
 ## Linked-part update order
 
+In `func_80120ECC`, the bounds lookup reads the subtype independently. Switching directly on the subtype then schedules the initial height read before the state read.
+
 These four entry points run only for a parent with subtype zero.
 They call the parent's handler first, follow `unk94` twice to find
 the two parts, and copy the parent's `unk6` into each part after
@@ -201,7 +204,8 @@ calling that part's handler.
 
 | Entry point | Parent handler | First part | Second part |
 |---|---|---|---|
-| `func_801211D8` | `func_8012124C` | `func_80121390` | `func_80121390` |
+| `func_801211D8` | `func_80120ECC` | Initialize the linked parts and select the motion handler by proximity or contact. |
+| `func_8012124C` | `func_80121390` | `func_80121390` |
 | `func_801213A4` | `func_80121418` | `func_8012184C` | `func_801219C8` |
 | `func_80121B24` | `func_80121B98` | `func_80121E4C` | `func_80121E4C` |
 | `func_80121E60` | `func_80121ED4` | `func_80121ED4` | `func_80121ED4` |
@@ -252,7 +256,7 @@ test matched the initial placement.
 
 `func_8012668C` differs in 44/515 words across the two jump setups. The compiler schedules the horizontal and vertical velocity calculations around the phase increments differently.
 
-`func_8011FA14` differs in the last state test. Ordinary locals swap two registers (2/154 words), and binding the case constant causes a reload (1/154). `func_801205F4` differs in the frame size, table value extension and selection of the contact side (28/71). `func_80120ECC` reads the state before the starting height (2/195).
+`func_8011FA14` differs in the last state test. Ordinary locals swap two registers (2/154 words), and binding the case constant causes a reload (1/154). Loading the center height separately and preserving the side calculation in a single-pass loop reduced `func_801205F4` to 14/71 differing words in the signed offset and contact side.
 
 `func_80122A28` differs in 7 of 388 words. Using inline helpers for the upper and lower bounds and separating the direction and speed setup from the timer stores with single-pass loops left one reversed motion-table address addition and three substate reads scheduled after their timer constants.
 
