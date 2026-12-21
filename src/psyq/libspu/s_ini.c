@@ -1,6 +1,4 @@
 #include "common.h"
-
-extern s32 D_800977F8, D_80097800, D_80097804;
 extern u16 D_8009783E;
 
 s32 _spu_init(s32 mode);

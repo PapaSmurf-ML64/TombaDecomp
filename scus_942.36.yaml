@@ -88,6 +88,7 @@ segments:
       - [0x622C, rodata]
       - [0x6B10, .rodata, psyq/libsnd/sstick]
       - [0x6B28, rodata]
+      - [0x6B70, .rodata, psyq/libspu/s_sca]
       # GEN-TEXT-BEGIN
       - [0x6BB0, c, main_800163B0]
       - [0x7200, c, psyq/libgs/gs_013]
@@ -367,9 +368,9 @@ segments:
       - [0x65CC8, c, psyq/libspu/s_m_f]
       - [0x65D44, c, psyq/libspu/s_snv]
       - [0x65D68, c, psyq/libspu/s_sav]
-      - [0x65F70, asm, psyq/libspu/s_sr]
+      - [0x65F70, c, psyq/libspu/s_sr]
       - [0x66040, c, psyq/libspu/s_m_util]
-      - [0x6614C, asm, psyq/libspu/s_srmp]
+      - [0x6614C, c, psyq/libspu/s_srmp]
       - [0x66644, c, psyq/libspu/s_sra]
       - [0x66B14, c, psyq/libspu/s_rrwa]
       - [0x66B64, c, psyq/libspu/s_srd]
@@ -381,7 +382,7 @@ segments:
       - [0x67008, c, psyq/libspu/s_stsa]
       - [0x67060, c, psyq/libspu/s_itc]
       - [0x67108, c, psyq/libspu/s_it]
-      - [0x6714C, asm, psyq/libspu/s_sca]
+      - [0x6714C, c, psyq/libspu/s_sca]
       - [0x674E0, c, psyq/libspu/sr_gaks]
       # GEN-TEXT-END
       - [0x67638, data]
