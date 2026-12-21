@@ -352,7 +352,7 @@ void func_8004F2CC(u8 *o, s32 x, s32 y, u16 idx);
 void func_8004F3DC(u8 *o, s16 x, s16 y, u16 idx);
 void func_8004F510(TileRect *rect, u8 r, u8 g, u8 b);
 void func_8004F24C(s32 tpage, s32 z);
-void func_80025C14(void *a0, void *a1, void *a2);
+void *func_80025C14(void *a0, void *a1, void *a2);
 void func_80024AEC(void *dst);
 
 void func_80029548(s32 value);
