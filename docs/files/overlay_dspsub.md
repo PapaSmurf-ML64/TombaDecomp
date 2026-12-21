@@ -41,14 +41,14 @@ padding after the last table belongs to `menu_data`, starting at offset
 | func_800ED494 | matched | Initialize the map marker at the adjusted midpoint of the current link and record both message indices. Proposed name: `dspsub_MapMarkerInit`. |
 | func_800ED698 | matched | Create menu objects from the eight placement lists whose corresponding flags are zero. |
 | func_800ED7CC | matched | Move the menu position with a modifier or return the pressed direction. |
-| func_800ED8D0 | asm | Project an object, then adjust and clamp the menu view. Requires inline GTE projection. Proposed name: `dspsub_MapViewClamp`. |
+| func_800ED8D0 | matched | Project an object with the GTE, scroll the menu view near screen edges, and clamp view angles. Proposed name: `dspsub_MapViewClamp`. |
 | func_800EDAC4 | matched | Map mode: save the view, set up the map objects, then step the marker between linked area points with the pad. Proposed name: `dspsub_MapMode`. |
 | func_800EE650 | matched | Process timed text commands and draw the active menu list. Proposed name: `dspsub_TextUpdate`. |
 | func_800EEBBC | matched | Initialize the menu, repeat held directions and dispatch to the current mode. Proposed name: `dspsub_MenuUpdate`. |
 | func_800EEE28 | matched | Scan all 256 entries and return the last qualifying index plus one, with a minimum of 1. |
 | func_800EEE84 | matched | Draw the status, item, progress or map screen according to the active mode. Proposed name: `dspsub_DrawScreen`. |
 | func_800EFA10 | matched | Draw an 8-by-8 textured square centered at the packed position. Proposed name: `dspsub_DrawSquare8`. |
-| func_800EFB3C | asm | Requires inline GTE instructions. |
+| func_800EFB3C | matched | Project unlocked map nodes and route connectors with the GTE and emit squares and flat quads. |
 | func_800EFEEC | matched | Select the message for the stage and mode, then open the text window. Proposed name: `dspsub_OpenStageMessage`. |
 | func_800EFFF8 | matched | Select the indexed message and open its text window. Proposed name: `dspsub_OpenIndexedMessage`. |
 

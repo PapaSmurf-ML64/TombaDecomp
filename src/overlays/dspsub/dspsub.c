@@ -1,4 +1,5 @@
 #include "common.h"
+#include "gte_macros.h"
 
 #include "agentS_obj.h"
 #include "agentM4_list.h"
@@ -2262,7 +2263,63 @@ s32 func_800ED7CC(void) {
     return -1;
 }
 
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800ED8D0);
+typedef struct {
+    s16 minC8;
+    s16 maxC8;
+    s16 minD0;
+    s16 maxD0;
+    s16 unk8;
+    s16 unkA;
+} DspViewBounds;
+extern DspViewBounds D_800FBF9C[];
+
+/* Project the map marker with the GTE, scroll the view when near screen edges, and clamp view angles. */
+void func_800ED8D0(Obj *obj) {
+    GteSVec v;
+    s32 sxy;
+    s16 x, y;
+    s16 i, last;
+
+    v.x = obj->x.h.i;
+    v.y = obj->y.h.i;
+    v.z = obj->z.h.i;
+    gte_ldv0(&v);
+    gte_rtps();
+    gte_stsxy(&sxy);
+
+    x = (s16)sxy;
+    y = (s16)((u32)sxy >> 16);
+    if (x < 0x30) {
+        D_801102D0 += 2;
+    } else if (x > 0x110) {
+        D_801102D0 -= 2;
+    }
+    if (y < 0x50) {
+        D_801102C8 += 2;
+    } else if (y > 0xB0) {
+        D_801102C8 -= 2;
+    }
+
+    last = 0;
+    for (i = 0; i < 8; i++) {
+        if (D_8009C62C[i] != 0) {
+            last = i;
+        }
+    }
+
+    if (D_801102D0 > D_800FBF9C[last].maxD0) {
+        D_801102D0 = D_800FBF9C[last].maxD0;
+    }
+    if (D_801102D0 < D_800FBF9C[last].minD0) {
+        D_801102D0 = D_800FBF9C[last].minD0;
+    }
+    if (D_801102C8 > D_800FBF9C[last].maxC8) {
+        D_801102C8 = D_800FBF9C[last].maxC8;
+    }
+    if (D_801102C8 < D_800FBF9C[last].minC8) {
+        D_801102C8 = D_800FBF9C[last].minC8;
+    }
+}
 
 
 /* Probably: the menu's map mode. State 0 saves the view and sets up the map objects;
@@ -3023,7 +3080,112 @@ void func_800EFA10(s32 pos, s32 depth) {
     ot[-5] = (ot[-5] & 0xFF000000) | ((u32)p & 0xFFFFFF);
 }
 
-INCLUDE_ASM("asm/overlays/dspsub/nonmatchings/dspsub", func_800EFB3C);
+typedef struct {
+    s16 type;
+    s16 p0;
+    s16 p1;
+    s16 dir;
+} DspMapRoute;
+
+typedef struct {
+    OptTag tag;
+    u8 r, g, b, code;
+    s16 x0, y0;
+    s16 x1, y1;
+    s16 x2, y2;
+    s16 x3, y3;
+} DspPolyF4;
+
+extern DspMapRoute *D_800FCB3C[];
+extern s16 D_800FD160[][8];
+
+/* Project unlocked map nodes and route connectors with the GTE and emit squares and flat quads. */
+void func_800EFB3C(void) {
+    GteSVec v;
+    s32 sxy0;
+    s32 sxy1;
+    s32 otz;
+    s32 i;
+    DspMapRoute *entry;
+    s32 p0;
+    s32 p1;
+    s32 dir;
+
+    for (i = 0; i < 12; i++) {
+        if (D_8009C62C[i] != 0) {
+            entry = D_800FCB3C[i];
+            while (entry->type != -1) {
+                p1 = entry->p1;
+                v.x = D_800FC4E4[p1].x;
+                v.y = D_800FC4E4[p1].y;
+                v.z = D_800FC4E4[p1].z;
+                gte_ldv0(&v);
+                gte_rtps();
+                gte_stsxy(&sxy0);
+
+                switch (entry->type) {
+                case 0:
+                    p0 = entry->p0;
+                    v.x = D_800FC4E4[p0].x;
+                    v.y = D_800FC4E4[p0].y;
+                    v.z = D_800FC4E4[p0].z;
+                    gte_ldv0(&v);
+                    gte_rtps();
+                    gte_stsxy(&sxy1);
+                    gte_stszotz(&otz);
+                    func_800EFA10(sxy1, otz - 10);
+                    break;
+                case 1: {
+                    s16 *off;
+                    DspPolyF4 *prim;
+                    OptTag *ot;
+
+                    p0 = entry->p0;
+                    dir = entry->dir;
+                    p1 = entry->p1;
+                    v.x = D_800FC4E4[p0].x;
+                    v.y = D_800FC4E4[p0].y;
+                    v.z = D_800FC4E4[p0].z;
+                    off = D_800FD160[dir];
+                    gte_ldv0(&v);
+                    gte_rtps();
+                    gte_stsxy(&sxy1);
+                    gte_stszotz(&otz);
+
+                    v.x = D_800FC4E4[p1].x;
+                    v.y = D_800FC4E4[p1].y;
+                    v.z = D_800FC4E4[p1].z;
+                    gte_ldv0(&v);
+                    gte_rtps();
+                    gte_stsxy(&sxy0);
+
+                    prim = (DspPolyF4 *)D_1F800164;
+                    prim->tag.len = 5;
+                    prim->code = 0x28;
+                    prim->r = 255;
+                    prim->g = 255;
+                    prim->b = 255;
+                    prim->x0 = off[0] + sxy1;
+                    prim->y0 = off[4] + (sxy1 >> 16);
+                    prim->x1 = off[1] + sxy0;
+                    prim->y1 = off[5] + (sxy0 >> 16);
+                    prim->x2 = off[2] + sxy1;
+                    prim->y2 = off[6] + (sxy1 >> 16);
+                    prim->x3 = off[3] + sxy0;
+                    prim->y3 = off[7] + (sxy0 >> 16);
+
+                    ot = (OptTag *)((otz * 4) + (u32)D_1F8001E0);
+                    prim->tag.addr = ot->addr;
+                    ot->addr = (u32)prim;
+                    D_1F800164 += sizeof(*prim);
+                    break;
+                }
+                }
+                entry++;
+            }
+        }
+    }
+}
 
 extern void *D_80108124[];
 extern void **D_801082D8[];
