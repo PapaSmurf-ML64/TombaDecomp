@@ -1,5 +1,10 @@
 #include "common.h"
 #include "agentM4_list.h"
+#include "gte_macros.h"
+
+extern s16 D_800B0778;
+extern u8 D_1F8001BA;
+void func_8001D610(s32);
 extern s32 D_80012354[];
 extern u8 D_80014C94[], D_80014C8C[];
 /* Per-type sprite setup table (12-byte entries). */
@@ -459,7 +464,314 @@ void func_8002F948(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8002EBC4", func_8002FA24);
+typedef union {
+    Obj obj;
+    struct {
+        u8 pad0[0x94];
+        s16 *commands;
+        u8 pad98[0xB4 - 0x98];
+        u16 delay, unkB6, unkB8, dx, dy, x, y;
+        u16 width, height;
+        u16 unkC6, index, list, unkCC, cursorX, cursorY, unkD2;
+    } text;
+} TextCmdObj;
+
+#define TEXT_RESET_PLAYER() \
+    { \
+        s32 ptype = D_800A539A; \
+        D_8009C377 = 0; \
+        switch (ptype) { \
+        case 0: \
+            if (D_8009BCC8 == 9) { \
+                func_800EDDDC(&D_800A5398, 0, 0); \
+            } \
+            break; \
+        case 1: \
+            func_800E7DF8(&D_800A5398, 0, (s16)D_800A53C6); \
+            break; \
+        case 2: \
+            func_800E8A30(&D_800A5398, 0, (s16)D_800A53C6); \
+            break; \
+        case 3: \
+            func_800E8758(&D_800A5398, 0, (s16)D_800A53C6); \
+            break; \
+        } \
+    }
+
+/* Process the timed text command stream, pause inputs, world-anchor GTE projection, and expiry. */
+void func_8002FA24(Obj *obj) {
+    TextCmdObj *t = (TextCmdObj *)obj;
+    /* Scratchpad buffers accessed as literal pointers in the original. */
+    GteMatrix *m00 = (GteMatrix *)0x1F800000;
+    GteMatrix *m20 = (GteMatrix *)0x1F800020;
+    GteSVec *v40 = (GteSVec *)0x1F800040;
+    GteSVec *v48 = (GteSVec *)0x1F800048;
+    s32 *sxy = (s32 *)0x1F800050;
+
+    switch (t->obj.unk4) {
+    case 0:
+        t->text.index = 0;
+        t->obj.unk5 = 0;
+        t->obj.unk4++;
+        break;
+    case 1:
+        if (++t->obj.unk22 >= 60) {
+            t->obj.unk22 = 0;
+        }
+        if ((s16)t->text.unkC6 != -1) {
+            if (D_8009BCC8 == 6) {
+                D_800B0778 = 4;
+            } else {
+                D_800B0778 = 120;
+            }
+        }
+        switch (t->obj.unk5) {
+        case 0:
+            if (D_1F8001FC & D_1F8003C6) {
+                t->obj.unk20 = 1;
+            }
+            while (1) {
+                s16 cmd;
+
+                if (--t->obj.unk20 != 0) {
+                    break;
+                }
+                t->obj.unk20 = t->text.delay;
+                cmd = *t->text.commands++;
+                switch (cmd) {
+                case -1:
+                    t->text.delay = 0;
+                    t->obj.unk20 = 2;
+                    func_80030E30(t->text.list);
+                    TEXT_RESET_PLAYER();
+                    t->obj.unk4 = 2;
+                    break;
+                case -2:
+                    t->text.delay = 1;
+                    t->obj.unk20 = 2;
+                    func_80030E30(t->text.list);
+                    TEXT_RESET_PLAYER();
+                    t->obj.unk4 = 3;
+                    break;
+                case -13:
+                    *(s16 **)((u8 *)t + 0x94) -= 1;
+                    TEXT_RESET_PLAYER();
+                    t->obj.unk20 = 2;
+                    break;
+                case -14:
+                    D_8009C377 = *t->text.commands++;
+                    *(s16 *)((u8 *)t + 0x20) = 1;
+                    break;
+                case -3:
+                    t->text.cursorX = 8;
+                    t->text.cursorY += 13;
+                    t->obj.unk20 = 1;
+                    break;
+                case -11:
+                    t->text.unkB8 = 1;
+                    t->obj.unk20 = 1;
+                    break;
+                case -4:
+                    if (t->text.delay == 2) {
+                        t->obj.unk20 = 180;
+                    }
+                    t->obj.unk5 = 1;
+                    break;
+                case -5:
+                    func_80030E30(t->text.list);
+                    D_800A39B0[t->text.list].count = 0;
+                    t->text.cursorX = 8;
+                    t->text.cursorY = 6;
+                    t->obj.unk20 = 1;
+                    break;
+                case -6: {
+                    u16 ox = t->text.x + (t->text.width >> 1);
+                    u16 oy = t->text.y + t->text.height + 48;
+
+                    t->text.width = *t->text.commands++;
+                    t->text.height = *t->text.commands++;
+                    t->text.dx = -(t->text.width >> 1);
+                    t->text.dy = -t->text.height - 48;
+                    t->text.x = ox + t->text.dx;
+                    t->text.y = oy + t->text.dy;
+                    t->text.cursorX = 8;
+                    t->text.cursorY = 6;
+                    t->obj.unk20 = 1;
+                    break;
+                }
+                case -10: {
+                    s32 dx = *t->text.commands++;
+                    s32 dy = *t->text.commands++;
+
+                    t->text.x += dx;
+                    t->text.y += dy;
+                    t->obj.unk20 = 1;
+                    break;
+                }
+                case -7:
+                    t->obj.unk20 = *t->text.commands++;
+                    break;
+                case -8:
+                    t->text.unkC6 = *t->text.commands++;
+                    t->text.unkB6 = *t->text.commands++;
+                    if (t->text.unkB6 == 8) {
+                        t->text.unkB6 = 0xFFFF;
+                    }
+                    D_8009C377 = 1;
+                    t->obj.unk20 = 1;
+                    break;
+                case -9:
+                    t->text.index = *t->text.commands++;
+                    t->obj.unk20 = 1;
+                    break;
+                default: {
+                    s16 n = D_800A39B0[t->text.list].count++;
+                    s32 slot = func_80030A54(t->text.list, cmd & 0xFFF, 0);
+
+                    if ((cmd & 0x7000) == 0x4000) {
+                        D_800A4140[t->text.list][n].id = slot | 0xC000;
+                        D_800A4140[t->text.list][n].x = t->text.width - 16;
+                        D_800A4140[t->text.list][n].y = t->text.height - 16;
+                        D_800A4140[t->text.list][n].clut = GetClut(0x150, t->text.index + 0x1F0);
+                    } else {
+                        D_800A4140[t->text.list][n].id = slot | 0x8000;
+                        D_800A4140[t->text.list][n].x = t->text.cursorX;
+                        D_800A4140[t->text.list][n].y = t->text.cursorY;
+                        D_800A4140[t->text.list][n].clut = GetClut(0x150, t->text.index + 0x1F0);
+                    }
+                    switch (cmd & 0x7000) {
+                    case 0x5000:
+                        t->text.cursorX += D_800A5140[(s16)slot].advance;
+                        t->obj.unk20 = 1;
+                        break;
+                    case 0x6000:
+                        break;
+                    default:
+                        t->text.cursorX += D_800A5140[(s16)slot].advance;
+                        break;
+                    }
+                    if (D_1F8001FC & D_1F8003C6) {
+                        t->obj.unk20 = 1;
+                    }
+                    if ((s16)t->text.unkC6 != -1) {
+                        if (--t->text.unkCC == 0) {
+                            func_80020058(11, t->text.unkC6);
+                            t->text.unkCC = 3;
+                        }
+                    }
+                    break;
+                }
+                }
+            }
+            break;
+        case 1:
+            if (t->text.unkB8 == 0) {
+                switch (t->text.delay) {
+                case 3:
+                case 6:
+                    if (D_1F8001FC & D_1F8003C6) {
+                        t->obj.unk5 = 0;
+                    }
+                    break;
+                case 2:
+                    if (--t->obj.unk20 == 0 || (D_1F8001FC & D_1F8003C6)) {
+                        t->obj.unk20 = 1;
+                        t->obj.unk5 = 0;
+                    }
+                    break;
+                }
+            } else {
+                if (D_1F8001BA == 0 && (D_1F8001FC & 0x4000)) {
+                    func_80020058(10, 10);
+                    func_8001D610(4);
+                    t->text.delay = 0;
+                    t->obj.unk20 = 2;
+                    func_80030E30(t->text.list);
+                    t->obj.unk4 = 2;
+                    t->obj.unk5 = 0;
+                }
+                if (D_1F8001FC & 0x2000) {
+                    func_80020058(27, 28);
+                    t->obj.unk20 = 1;
+                    t->obj.unk5 = 0;
+                }
+            }
+            break;
+        }
+        if (t->obj.unk2E != 0) {
+            func_80024AEC(m20);
+            v40->x = t->obj.unk30;
+            v40->y = t->obj.unk34;
+            v40->z = t->obj.unk38;
+            MulMatrix0(&D_1F8000C0.mat, m20, m00);
+            ApplyRotMatrix(v40, m00->t);
+            m00->t[0] += D_1F8000C0.mat.t[0];
+            m00->t[1] += D_1F8000C0.mat.t[1];
+            m00->t[2] += D_1F8000C0.mat.t[2];
+            SetRotMatrix(m00);
+            SetTransMatrix(m00);
+            v48->x = 0;
+            v48->y = 0;
+            v48->z = 0;
+            gte_ldv0(v48);
+            gte_rtps();
+            {
+                s32 xy;
+                s32 sy;
+                s32 nx, ny;
+
+                gte_stsxy(sxy);
+                xy = *sxy;
+                t->obj.x.h.i = xy;
+                sy = *sxy >> 16;
+                nx = xy + t->text.dx;
+                t->text.x = nx;
+                t->obj.z.h.i = 0;
+                ny = (xy >> 16) + t->text.dy;
+                t->text.y = ny;
+                t->obj.y.h.i = sy;
+            }
+        }
+        if ((s16)t->text.x < 8) {
+            t->text.x = 8;
+        }
+        if ((s16)t->text.y < 8) {
+            t->text.y = 8;
+        }
+        {
+            s16 margin;
+
+            margin = 312 - (t->text.x + t->text.width);
+            if (margin < 0) {
+                t->text.x += margin;
+            }
+            margin = 216 - (t->text.y + t->text.height);
+            if (margin < 0) {
+                t->text.y += margin;
+            }
+        }
+        D_800A39B0[t->text.list].x = t->text.x;
+        D_800A39B0[t->text.list].y = t->text.y;
+        if (D_800A39B0[t->text.list].count != -1) {
+            t->obj.unk1 = 1;
+            func_80018C40(&t->obj);
+        }
+        if ((s16)t->text.unkD2 != -1) {
+            if (--t->text.unkD2 == 0) {
+                func_80030E30(t->text.list);
+                TEXT_RESET_PLAYER();
+                t->obj.unk4 = 3;
+            }
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_80018780(&t->obj);
+        break;
+    }
+}
+#undef TEXT_RESET_PLAYER
 
 /* Build the position list and return the text object allocated by func_80030800. */
 void *func_80030734(s32 a0, s32 a1, s16 a2, s16 a3) {

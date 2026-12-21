@@ -20,7 +20,7 @@ Functions are listed in address order.
 | 8002F7C8 | Call the handler in D_8007C848 selected by state byte [3]. | matched |
 | 8002F804 | Spawns a type-0x13 child sprite of `src` at its position; mode a1 == 0 uses clut (0x80,0x1F0) and texture D_1F8002CC, otherwise frame 0x14 with texture D_1F8002D8 one layer in front of the player. | matched |
 | 8002F948 | Clears D_8009C377 and runs the player's per-type routine (overlay code) selected by player type +2. Proposed name: `Player_RunTypeRoutine`. | matched |
-| 8002FA24 | Process the timed text command stream and pause inputs. Proposed name: `Text_ProcessCommands`. | asm |
+| 8002FA24 | Process the timed text command stream and pause inputs. Proposed name: `Text_ProcessCommands`. | matched |
 | 80030734 | Build the position list and return the text object allocated by func_80030800. | matched |
 | 8003076C | Like func_80030734 but with a caller-supplied last argument. | matched |
 | 800307AC | Wrapper: func_80030800(a0, a1, a2, 1, -1). | matched |
@@ -302,14 +302,15 @@ same update when they set the delay to 1.
 | −14 | One halfword | Copy its low byte to `D_8009C377`. |
 | −11 | None | Set halfword `0xB8` to 1. |
 | −10 | Two signed halfwords | Add them to the coordinates at `0xBE` and `0xC0` respectively. |
-| −9 | One halfword | Use it as the next delay instead of forcing a one-tick delay. |
+| −9 | One halfword | Store it in `0xC8` (the palette/text index) and set the delay to 1. |
 | −8 | Two halfwords | Store them at `0xC6` and `0xB6`, replacing 8 with `0xFFFF` for the latter. Set `D_8009C377` to 1. |
+| −7 | One halfword | Use it as the next delay instead of forcing a one-tick delay. |
 | −6 | Two unsigned halfwords | Replace the dimensions at `0xC2` and `0xC4`, reset cursor halfwords to 8 and 6, and adjust the origin as described below. |
 | −5 | None | Release the text list indexed by `0xCA` through `func_80030E30`, reset its count to 0, and reset cursor halfwords `0xCE` and `0xD0` to 8 and 6. |
 | −4 | None | Select substate 1. If the delay reload at `0xB4` is 2, assign 180 to the active delay. |
 | −3 | None | Set cursor X to 8 and add 13 to cursor Y. |
 
-All listed commands except −9 and −4 set the delay to 1.
+All listed commands except −7 and −4 set the delay to 1.
 Command −4 uses the existing active delay when `0xB4` differs
 from 2. It returns to the common decrement on the command's
 current update.
@@ -371,7 +372,8 @@ At the end of the active update, `func_8002FA24` projects a
 world-space anchor when object halfword `0x2E` is nonzero.
 It takes the low halfwords of position words `0x30`, `0x34`,
 and `0x38`, rotates them with the camera matrix, and adds
-the camera translation. The inline GTE perspective transform still needs a C equivalent.
+the camera translation. The GTE perspective transform uses
+`gte_ldv0`, `gte_rtps`, and `gte_stsxy` from `include/gte_macros.h`.
 The projected X and Y become the
 object's integer X and Y, with integer Z cleared. It adds
 offsets `0xBA` and `0xBC` to the projected X and Y to obtain
