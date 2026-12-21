@@ -84,6 +84,8 @@ segments:
       - [0x59E0, rodata]
       - [0x5F6C, .rodata, psyq/libc2/prnt]
       - [0x6150, rodata]
+      - [0x6178, .rodata, psyq/libc/sprintf]
+      - [0x622C, rodata]
       - [0x6B10, .rodata, psyq/libsnd/sstick]
       - [0x6B28, rodata]
       # GEN-TEXT-BEGIN
@@ -145,7 +147,7 @@ segments:
       - [0x4CA28, c, psyq/libc2/ctype]
       - [0x4CA88, c, psyq/libc2/memchr]
       - [0x4CAD8, c, psyq/libc2/putchar]
-      - [0x4CB8C, asm, psyq/libc/sprintf]
+      - [0x4CB8C, c, psyq/libc/sprintf]
       - [0x4D3E8, c, psyq/libc/memmove]
       - [0x4D454, asm, psyq/libcard/c171]
       - [0x4D464, asm, psyq/libcard/c172]

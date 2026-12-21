@@ -54,6 +54,7 @@ PSYQ_C = {
     'psyq/extra/range_80073AF0',
     'psyq/extra/range_800740B4',
     'psyq/libc/memmove',
+    'psyq/libc/sprintf',
     'psyq/libc2/bcopy',
     'psyq/libc2/bzero',
     'psyq/libc2/ctype',
