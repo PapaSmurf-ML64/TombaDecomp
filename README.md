@@ -15,7 +15,7 @@ The executable and all 25 overlays rebuild byte-for-byte. Coverage measures byte
 | Main executable | 91.43% | 258,360 / 282,564 | 724 / 737 functions | 13 |
 | Overlays | 100.00% | 1,307,592 / 1,307,592 | 2,323 / 2,323 functions | 0 |
 | [PsyQ 3.7](docs/files/psyq.md) | 92.93% | 93,504 / 100,616 | 164 / 232 objects | 68 |
-| Other library code | 39.84% | 5,072 / 12,732 | 9 / 15 ranges | 6 |
+| Other library code | 73.99% | 9,420 / 12,732 | 9 / 15 ranges | 6 |
 
 <!-- REGIONS-BEGIN -->
 ### Japan and Europe

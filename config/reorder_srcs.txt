@@ -2,6 +2,15 @@
 # (bypassing maspsx --aspsx-version=2.56; see docs/RULES.md Rule 4).
 # Paths are relative to the repository root, one per line.
 src/psyq/extra/range_8005B4CC.c
+src/psyq/extra/range_80068B68.c
+src/psyq/extra/range_80068EAC.c
+src/psyq/extra/range_80069058.c
+src/psyq/extra/range_800692E8.c
+src/psyq/extra/range_80069A60.c
+src/psyq/extra/range_80069B4C.c
+src/psyq/extra/range_80069CD0.c
+src/psyq/extra/range_8006A0C0.c
+src/psyq/extra/range_8006A20C.c
 src/psyq/extra/range_8006A40C.c
 src/psyq/extra/range_8006B04C.c
 src/psyq/extra/range_8006B3B8.c
