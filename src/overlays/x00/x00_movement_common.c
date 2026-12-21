@@ -6,13 +6,227 @@ extern u8 D_800771FC[];
 extern void **D_80114D58[];
 extern void **D_80114C98[];
 
-/* NONMATCHING: 433/668 words differ. Three negative-speed cases hoist the row shift and shorten the function by one word each. */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_movement_common", func_8010E750);
-
+extern u8 D_8009C980;
 extern s16 D_80114860[][58], D_80114862[][58], D_80114864[][58], D_80114866[][58];
+extern u16 D_80114868[][58], D_8011486A[][58], D_8011486C[][58], D_8011486E[][58];
+extern u16 D_80114870[][58], D_80114872[][58], D_80114874[][58], D_80114876[][58];
+extern u16 D_80114878[][58], D_8011487A[][58], D_8011487C[][58], D_8011487E[][58];
+extern u16 D_80114880[][58], D_80114882[][58];
 extern u16 D_80114884[][58], D_80114886[][58], D_80114888[][58], D_8011488A[][58];
 extern u16 D_8011488C[][58], D_8011488E[][58], D_80114890[][58], D_80114892[][58];
 extern u16 D_80114894[][58], D_80114896[][58];
+
+/* Update horizontal speed from the movement group, controller mode and facing flags. */
+void func_8010E750(Obj *o) {
+    /* Preserve the actor across the narrow base calculation and recompute the wide index for the flag branch. */
+    register Obj *actor asm("a1") = o;
+    register s32 group asm("a2") = actor->unkC1;
+    register s16 base asm("a0") = group << 2;
+    s16 tmp = D_8009C61B + base;
+    s16 idx;
+    s16 mag;
+
+    if (D_8009BCF8 & 3) {
+        register s32 last asm("v0") = group << 2;
+        tmp = last | 3;
+    }
+    if (D_8009C26E)
+        tmp = 8;
+    if (D_8009C36E)
+        tmp = 8;
+    idx = tmp;
+
+    if (D_8009C978 == 7) {
+        mag = D_8009C980;
+        switch (actor->unk2E) {
+        case 0:
+        case 4:
+        case 8:
+            if (actor->unkB2 >= D_80114862[idx][0]) {
+                actor->padBF[0] = 2;
+                *(s16 *)actor->padBC = actor->unkB2;
+            }
+            switch (mag) {
+            case 1:
+                if (actor->unkB2 < 0 && (actor->unkA6 & 2)) {
+                    actor->unkB2 = 0;
+                    break;
+                }
+                if (actor->unkB2 == 0) {
+                    actor->unkB2 = D_8011486E[idx][0];
+                } else {
+                    actor->unkB2 = D_80114860[idx][0];
+                }
+                break;
+            case 2:
+                if (actor->unkB2 < 0 && (actor->unkA6 & 2)) {
+                    actor->unkB2 = 0;
+                    break;
+                }
+                if (actor->unkB2 == 0) {
+                    actor->unkB2 = D_8011486E[idx][0];
+                } else {
+                    actor->unkB2 = D_80114862[idx][0];
+                }
+                break;
+            case 3:
+                if (actor->unkB2 < 0 && (actor->unkA6 & 2)) {
+                    actor->unkB2 = 0;
+                    break;
+                }
+                if (actor->unkB2 == 0) {
+                    actor->unkB2 = D_8011486E[idx][0];
+                } else {
+                    actor->unkB2 = D_80114864[idx][0];
+                }
+                break;
+            }
+            break;
+        case 1:
+        case 5:
+        case 9:
+            if (actor->unkB2 <= -D_80114862[idx][0]) {
+                actor->padBF[0] = 3;
+                *(s16 *)actor->padBC = actor->unkB2;
+            }
+            switch (mag) {
+            case 1:
+                if (actor->unkB2 > 0 && (actor->unkA6 & 2)) {
+                    actor->unkB2 = 0;
+                    break;
+                }
+                if (actor->unkB2 == 0) {
+                    actor->unkB2 = -D_8011486E[idx][0];
+                } else {
+                    actor->unkB2 = -D_80114860[idx][0];
+                }
+                break;
+            case 2:
+                if (actor->unkB2 > 0 && (actor->unkA6 & 2)) {
+                    actor->unkB2 = 0;
+                    break;
+                }
+                if (actor->unkB2 == 0) {
+                    actor->unkB2 = -D_8011486E[idx][0];
+                } else {
+                    actor->unkB2 = -D_80114862[idx][0];
+                }
+                break;
+            case 3:
+                if (actor->unkB2 > 0 && (actor->unkA6 & 2)) {
+                    actor->unkB2 = 0;
+                    break;
+                }
+                if (actor->unkB2 == 0) {
+                    actor->unkB2 = -D_8011486E[idx][0];
+                } else {
+                    actor->unkB2 = -D_80114864[idx][0];
+                }
+                break;
+            }
+            break;
+        case 2:
+        case 3:
+        case 6:
+        case 7:
+        case 10:
+        case 11:
+            actor->unkB2 = 0;
+            break;
+        }
+    } else {
+        switch (actor->unk2E) {
+        case 0:
+        case 4:
+        case 8:
+            if (actor->unkB2 < 0 && (actor->unkA6 & 2))
+                actor->unkB2 = 0;
+            if (actor->unkB2 < -D_80114862[idx][0])
+                actor->unkB2 += D_80114868[idx][0];
+            else if (actor->unkB2 < -D_80114860[idx][0])
+                actor->unkB2 += D_8011486A[idx][0];
+            else if (actor->unkB2 < 0)
+                actor->unkB2 += D_8011486C[idx][0];
+            else if (actor->unkB2 == 0)
+                actor->unkB2 = D_8011486E[idx][0];
+            else if (actor->unkB2 < D_80114862[idx][0])
+                actor->unkB2 += D_80114870[idx][0];
+            else if (actor->unkB2 < D_80114864[idx][0])
+                actor->unkB2 += D_80114872[idx][0];
+            else
+                actor->unkB2 = D_80114864[idx][0];
+            break;
+        case 1:
+        case 5:
+        case 9:
+            if (actor->unkB2 > 0 && (actor->unkA6 & 2))
+                actor->unkB2 = 0;
+            if (actor->unkB2 > D_80114862[idx][0])
+                actor->unkB2 -= D_80114868[idx][0];
+            else if (actor->unkB2 > D_80114860[idx][0])
+                actor->unkB2 -= D_8011486A[idx][0];
+            else if (actor->unkB2 > 0)
+                actor->unkB2 -= D_8011486C[idx][0];
+            else if (actor->unkB2 == 0)
+                actor->unkB2 = -D_8011486E[idx][0];
+            else if (actor->unkB2 > -D_80114862[idx][0])
+                actor->unkB2 -= D_80114870[idx][0];
+            else if (actor->unkB2 > -D_80114864[idx][0])
+                actor->unkB2 -= D_80114872[idx][0];
+            else
+                actor->unkB2 = -D_80114864[idx][0];
+            break;
+        case 2:
+        case 3:
+        case 6:
+        case 7:
+        case 10:
+        case 11:
+            if (actor->unkA6 & 2) {
+                if (actor->unkB2 >= -80 && actor->unkB2 <= 80) {
+                    actor->unkB2 = 0;
+                } else if (actor->unkB2 > D_80114864[idx][0]) {
+                    actor->unkB2 -= D_80114874[idx][0];
+                } else if (actor->unkB2 > D_80114862[idx][0]) {
+                    actor->unkB2 -= D_80114876[idx][0];
+                } else if (actor->unkB2 > D_80114860[idx][0]) {
+                    actor->unkB2 -= D_80114878[idx][0];
+                } else if (actor->unkB2 > 0) {
+                    actor->unkB2 -= D_8011487A[idx][0];
+                } else if (actor->unkB2 < -D_80114864[idx][0]) {
+                    actor->unkB2 += D_80114874[idx][0];
+                } else if (actor->unkB2 < -D_80114862[idx][0]) {
+                    actor->unkB2 += D_80114876[idx][0];
+                } else if (actor->unkB2 < -D_80114860[idx][0]) {
+                    actor->unkB2 += D_80114878[idx][0];
+                } else if (actor->unkB2 < 0) {
+                    actor->unkB2 += D_8011487A[idx][0];
+                }
+            } else {
+                if (actor->unkB2 >= -80 && actor->unkB2 <= 80) {
+                    actor->unkB2 = 0;
+                } else if (actor->unkB2 > D_80114864[idx][0]) {
+                    actor->unkB2 -= D_8011487C[idx][0];
+                } else if (actor->unkB2 > D_80114862[idx][0]) {
+                    actor->unkB2 -= D_8011487E[idx][0];
+                } else if (actor->unkB2 > D_80114860[idx][0]) {
+                    actor->unkB2 -= D_80114880[idx][0];
+                } else if (actor->unkB2 > 0) {
+                    actor->unkB2 -= D_80114882[idx][0];
+                } else if (actor->unkB2 < -D_80114864[idx][0]) {
+                    actor->unkB2 += D_8011487C[idx][0];
+                } else if (actor->unkB2 < -D_80114862[idx][0]) {
+                    actor->unkB2 += D_8011487E[idx][0];
+                } else if (actor->unkB2 < -D_80114860[idx][0]) {
+                    actor->unkB2 += D_80114880[idx][0];
+                } else if (actor->unkB2 < 0) {
+                    actor->unkB2 += D_80114882[idx][0];
+                }
+            }
+            break;
+        }
+    }
+}
 
 /* Accelerate toward the facing direction or slow to a stop using the movement group. */
 void func_8010F1C0(Obj *o) {

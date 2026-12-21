@@ -309,6 +309,7 @@ From the source comments; not yet described in the sections above.
 | `func_8010DE48` | Adjust horizontal air speed by direction, movement group and vertical speed. |
 | `func_8010E5A4` | Apply gravity according to jump hold time and clamp vertical speed in both directions. |
 | `func_8010E678` | Set vertical speed from the selected jump parameters and hold time. |
+| `func_8010E750` | Update horizontal speed from the movement group, controller mode and facing flags. |
 | `func_8010F1C0` | Use movement group thresholds to accelerate toward the facing direction or slow to a stop. |
 | `func_8010F604` | Adjust speed using the movement group and the two direction flags. |
 | `func_8010FAB0` | Apply one of three speed adjustments and clamp to the movement group limit. |
