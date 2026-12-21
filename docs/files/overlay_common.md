@@ -159,6 +159,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EF40C` | Select a contact response and accelerate downward when unsupported. |
 | `func_800EF6D4` | Apply vertical acceleration until contact or the transition speed is reached. |
 | `func_800EF7B0` | Probably: if flag 0x69 set nudge y down 2 px, then call func_800431CC(o, 0, 0). |
+| `func_800EF7F0` | Probably: initialize player object, HUD block, stage callback and area entry state. |
 | `func_800EFF88` | Select an action by request and event flags, returning 255 for unavailable requests. |
 | `func_800F01DC` | Select an action and animation from the direction flags and packed action codes. |
 | `func_800F0668` | Select an animation by mode and occasionally restart animation 76 in mode one. |
@@ -179,6 +180,7 @@ From the source comments; not yet described in the sections above.
 | `func_800F3810` | Select a directional action and handle movement, release offsets and landing. |
 | `func_800F4230` | Position the actor around its origin and set rotation from the signed phase. |
 | `func_800F4374` | Probably: start a fade, play sound 3 with arg, copy a byte of D_8009E454 into the HUD block. |
+| `func_800F43D8` | Probably: climb/swing around a held object with directional spin, release and landing states. |
 | `func_800F5B1C` | Select launch speeds, switch animation on descent, and check for a grab. |
 | `func_800F5F94` | Release the held object and choose the next state from directional input. |
 | `func_800F60E0` | Probably: enter a 10-frame heading state, stop all motion, and step x 14 px in the facing direction. |
@@ -206,8 +208,10 @@ From the source comments; not yet described in the sections above.
 | `func_800FB464` | Probably: when the counter 0x98 changes, mirror it to the HUD/game state; at <= 0 trigger game over. Proposed name: `common_SyncHealthOrGameOver`. |
 | `func_800FB4EC` | Set the height limit and clamp Y or return 2 when the object passes the margin. |
 | `func_800FB5A0` | Select a fast-fall response from vertical speed, area and height limits. |
+| `func_800FB774` | Probably: player defeat, drowning and respawn state machine across water, pit and knockback transitions. |
 | `func_800FC6B8` | Apply knockback, choose the damage animation and transition to landing. |
 | `func_800FCEDC` | Update health and play the knockback, fall and landing sequence. |
+| `func_800FD49C` | Probably: player fall, recovery and respawn sequence (cases 0..9). |
 | `func_800FDABC` | Start a transition and clear two flags after 180 frames. |
 | `func_800FDBEC` | Probably: (re)activate the object in a 10-frame heading state, state 1/2/3/0. |
 | `func_800FDC58` | Probably: apply wind drift, update 0x1 from frame parity unless HUD busy, then apply velocity. |
@@ -223,6 +227,7 @@ From the source comments; not yet described in the sections above.
 | `func_80100C98` | Clear held actor flags and reset the animation on contact. |
 | `func_801010D4` | Dispatch the scripted player action and skip the contact check for excluded states. |
 | `func_80101470` | Dispatch movement, clear temporary flags and check for contact. |
+| `func_80101574` | Probably: handle scripted depth/lane jumps, snap depth to multiples of 90 and restore control on landing. |
 | `func_80101D58` | Probably: stage-dependent hook (stage 1 / stage 10). |
 | `func_80101DAC` | Probably: set animation 0xD, spawn effect 2 at the object; current object (if type 2) to sub-state 2. |
 | `func_80101E10` | Approach a linked actor, synchronize facing and rotation, then release on input. |
@@ -300,6 +305,7 @@ From the source comments; not yet described in the sections above.
 | `func_8010D094` | Probably: call func_800EDDDC(o, 0x44, 0) and switch to state 0x3E. |
 | `func_8010D0DC` | Rotate during a slowing jump and transition on contact or timeout. |
 | `func_8010D2D4` | Alternate sounds during movement and select an animation from the contact flags. |
+| `func_8010D464` | Probably: dispatch player state-5 sub-modes via jump table `jtbl_800E8F14`. |
 | `func_8010D678` | Handle a button press according to movement mode and held-object state. |
 | `func_8010D934` | Probably: accelerate 0x7E downward (clamped at -0x800); sub-state 2 when 0xCC == 3. |
 | `func_8010D978` | Probably: init 10-frame state (heading by facing), state 2 / sub-state 3. |
@@ -307,6 +313,7 @@ From the source comments; not yet described in the sections above.
 | `func_8010DC68` | Choose the jump table index by speed group and active flags. |
 | `func_8010DCCC` | Reduce speed in four bands for each movement type and stop within eight units of zero. |
 | `func_8010DE48` | Adjust horizontal air speed by direction, movement group and vertical speed. |
+| `func_8010E444` | Probably: select movement jump parameters from player flags and speed group and apply vertical speed. |
 | `func_8010E5A4` | Apply gravity according to jump hold time and clamp vertical speed in both directions. |
 | `func_8010E678` | Set vertical speed from the selected jump parameters and hold time. |
 | `func_8010E750` | Update horizontal speed from the movement group, controller mode and facing flags. |

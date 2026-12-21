@@ -1197,8 +1197,257 @@ void func_800EF7B0(Obj *o) {
     func_800431CC(o, 0, 0);
 }
 
-/* NONMATCHING: 19/435 words differ in player parameter loads, health setup and an entry mode mask. */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800EF7F0);
+void func_8002F138(void);
+void func_8002F804(Obj *, s16, s32);
+void func_80121C00(Obj *);
+void func_801205D8(Obj *);
+void func_8011CF9C(Obj *);
+void func_8011CC08(Obj *);
+void func_8011C678(Obj *);
+void func_80121CD4(Obj *);
+void func_80117C60(void);
+extern u8 **D_801144E0[];
+
+typedef struct {
+    u8 pad[0xEE];
+    s16 unkEE;
+    s16 padF0;
+    s16 unkF2;
+} ObjPosSave;
+
+/* Probably: initialize player object, HUD block, stage callback and area entry state. */
+void func_800EF7F0(Obj *o) {
+    u8 pad[0xE0];
+    u8 *hud;
+    u8 *hud2;
+    u8 *entry;
+    s16 mode;
+    s32 arg;
+
+    D_8009B698 = (u8 *)o + 0xF8;
+    switch (o->unk5) {
+    case 0:
+        hud = D_8009B698;
+        if (GetGraphType() != 1) {
+            GetGraphType();
+        }
+        *(s16 *)(hud + 0x14) = 0;
+        o->unk1E = 0;
+        switch (D_8009BCA0.unk97A) {
+        case 8:
+            arg = 1;
+            break;
+        case 9:
+            arg = 2;
+            break;
+        case 0:
+        default:
+            arg = 0;
+            break;
+        }
+        func_8003B26C(arg);
+        hud2 = D_8009B698;
+        hud2[0] = 0;
+        *(u16 *)(hud2 + 0x28) = 0xFFFF;
+        *(u16 *)(hud2 + 0x2A) = 0xFFFF;
+        *(u16 *)(hud2 + 0x2E) = 0xFFFF;
+        {
+            /* GCC allocates D_8009B698 reload to v0 instead of a0 here. */
+            register u8 *hud3 asm("a0") = D_8009B698;
+            hud3[4] = 0;
+        }
+        o->unk1 = 1;
+        o->unkF = -8;
+        o->unkA = 0;
+        o->unkA5 = 0;
+        o->unkB0 = 0;
+        o->unk80 = 0;
+        o->unk82 = 0;
+        o->unkB2 = 0;
+        o->unk9D = 0;
+        o->unk3 = 0;
+        D_8009BCA0.unk6C0 = 0;
+        if (D_8009BCA0.unk6CE) {
+            o->unk3 = 2;
+        }
+        if (D_8009C26E) {
+            o->unk3 = 1;
+        } else {
+            D_8009BCA0.unk97B &= 3;
+        }
+        D_800A5398.unkC2 = D_8009BCA0.unk97B;
+        D_800A5398.unk8 = D_8007D5BC[D_8009BCA0.unk58][0];
+        D_800A5398.unkC4 = D_8007D5BE[D_8009BCA0.unk97B][0];
+        o->unk9A = D_8009BCA0.unk38;
+        o->unk98 = D_8009BCA0.unk38;
+        o->unk3C = D_1F8002C8[0];
+        o->unk24 = D_800108A8;
+        func_800229FC(o);
+        o->unk5++;
+        if (D_8009BCA0.unk5C0) {
+            o->padC8[1] = 1;
+            func_8002F138();
+        }
+        switch (D_8009BCA0.unk28) {
+        case 0:
+            func_80121C00(o);
+            break;
+        case 1:
+        case 7:
+            func_801205D8(o);
+            break;
+        case 3:
+            func_8011CF9C(o);
+            break;
+        case 4:
+        case 12:
+            func_8011CC08(o);
+            break;
+        case 9:
+            func_8011C678(o);
+            break;
+        }
+        switch (D_8009BCA0.unk978) {
+        case 3:
+            entry = (u8 *)D_801144E0[D_8009BCA0.unk28];
+            entry = ((u8 **)entry)[D_8009BCA0.unk2A];
+            entry += D_8009BCA0.unk4A * 4;
+            o->unk2E = entry[2];
+            o->unk4 = 5;
+            o->unk5 = 4;
+            o->unk6 = 0;
+            o->unk7 = 0;
+            break;
+        case 4:
+            entry = (u8 *)D_801144E0[D_8009BCA0.unk28];
+            entry = ((u8 **)entry)[D_8009BCA0.unk2A];
+            entry += D_8009BCA0.unk4A * 4;
+            o->unk0 = 1;
+            o->unk2E = entry[2];
+            o->unk4 = 1;
+            o->unk5 = 0x63;
+            o->unk6 = 0;
+            break;
+        }
+        if (*(s32 *)&D_8009BCA0.unk28 == 0x2000E) {
+            o->unk4 = 1;
+            o->unk5 = 0x3E;
+            o->unk6 = 0;
+            o->unk0 = 1;
+            o->unk2E = 0;
+            o->unk22 = 0;
+            o->unk56 = -2000;
+            D_8009BCA0.unk2 = 1;
+        }
+        break;
+    case 1:
+        entry = (u8 *)D_801144E0[D_8009BCA0.unk28];
+        entry = ((u8 **)entry)[D_8009BCA0.unk2A];
+        entry += D_8009BCA0.unk4A * 4;
+        mode = *entry;
+        entry += 2;
+        o->unk2E = entry[0];
+        o->unk20 = entry[1];
+        {
+            /* Retail emits a fresh move from s1 for each mode comparison block;
+               otherwise GCC 2.7.2 CSEs the first s16 sign-extend across func_8002F804. */
+            register s16 m asm("v1") = mode;
+            if (m == 0x63) {
+                o->unk4 = 5;
+                o->unk5 = 0xC;
+                o->unk6 = 0;
+                break;
+            }
+            if (m == 0x62) {
+                if (!D_8009C1A9) {
+                    o->unk4 = 5;
+                    o->unk5 = 4;
+                    o->unk6 = 0;
+                }
+                break;
+            }
+        }
+        if (o->unk2E & 0x80) {
+            func_8002F804(o, 0, 0);
+        }
+        if (o->unk2E & 0x40) {
+            o->unk22 = 60;
+            {
+                register s16 m asm("v1") = mode;
+                if (m == 7 || m == 9) {
+                    o->unk22 = 1;
+                }
+            }
+        }
+        o->unk4 = 5;
+        o->unk2E &= 0xF;
+        if (mode == 2) {
+            D_8009BCA0.unk2 = 1;
+            o->unk0 = 1;
+        }
+        o->unk5 = mode;
+        o->unk6 = 0;
+        o->unk7 = 0;
+        if (D_8009BCA0.unk28 == 0) {
+            func_80121CD4(o);
+        }
+        switch (o->unk5) {
+        case 2:
+            ((ObjPosSave *)o)->unkEE = o->unk40->h.i;
+            ((ObjPosSave *)o)->unkF2 = o->y.h.i;
+            o->unkF6 = 0;
+            o->unk0 = 3;
+            o->unk22 = 60;
+            o->unk4 = 0;
+            o->unk5 = 3;
+            o->unk6 = 0;
+            o->unk7 = 0;
+            D_8009BCA0.unk2 = 1;
+            break;
+        case 3:
+            func_80117C60();
+            ((ObjPosSave *)o)->unkEE = o->unk40->h.i;
+            ((ObjPosSave *)o)->unkF2 = o->y.h.i;
+            {
+                s16 z = ((o->unk44->h.i - 90) / 90) * 90;
+                o->unk0 = 3;
+                o->unk20 = 60;
+                o->unk22 = 60;
+                o->unk4 = 0;
+                o->unk5 = 4;
+                o->unk6 = 0;
+                o->unk7 = 0;
+                o->unkF6 = z;
+            }
+            break;
+        }
+        break;
+    case 2:
+        o->unk0 = 3;
+        entry = (u8 *)D_801144E0[D_8009BCA0.unk28];
+        entry = ((u8 **)entry)[D_8009BCA0.unk2A];
+        entry += D_8009BCA0.unk4A * 4;
+        mode = *entry;
+        o->unk22 = 60;
+        o->unk2E = entry[2] & 0xF;
+        o->unk4 = 1;
+        o->unk6 = 0;
+        o->unk7 = 0;
+        o->unk5 = mode;
+        D_8009BCA0.unk2 = 1;
+        break;
+    case 3:
+        break;
+    case 4:
+        if (--o->unk20 <= 0) {
+            o->unk4 = 5;
+            o->unk5 = 2;
+            o->unk6 = 0;
+            o->unk7 = 0;
+        }
+        break;
+    }
+}
 
 extern u8 D_8009C11D;
 extern u8 D_8009C436;
@@ -3367,8 +3616,614 @@ void func_800F4374(s16 a) {
     D_8009B698[0xA] = D_8009E454->unkC;
 }
 
-/* NONMATCHING: 10/1435 words differ. GCC masks two wrap flags and reuses the phase register for the last two animations. */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800F43D8);
+extern u8 D_80011268[];
+extern u8 D_801146D8[];
+void func_801094B8(Obj *);
+void func_80109868(Obj *);
+
+/* Drive the swing-and-spin grab state machine across its six sub-states. */
+void func_800F43D8(Obj *o) {
+    u8 *h;
+    s16 angle;
+    u32 phase;
+    /* Keep the animation phase in s1 for the final two swing states while s2 holds the call phase. */
+    register u32 animPhase asm("s1");
+    s32 wrapped;
+
+    D_8009B698[0xA] = 0xFF;
+    switch (o->unk6) {
+    case 0: {
+        s8 prev;
+        o->unkB6 = 0;
+        prev = D_8009B698[5];
+        o->unkAC = 2;
+        o->unkB2 = prev + 1;
+        D_8009B698[5] = 0;
+        D_8009B698[0xA] = D_8009E454->unkC;
+        *(s16 *)(D_8009B698 + 0x2) = 0;
+        *(s16 *)(D_8009B698 + 0xE) = 0;
+        o->unkA4 = 0;
+        D_8009B698[8] = 0;
+        D_8009B698[9] = 0;
+        *(u16 *)(D_8009B698 + 0xC) = 0;
+        *(u16 *)(D_8009B698 + 0x28) = 0xFFFF;
+        *(u16 *)(D_8009B698 + 0x2A) = 0xFFFF;
+        o->unk80 = 0;
+        o->unk82 = 0;
+        o->unkB0 = 0;
+        o->unk84 = 0;
+        o->unk88 = 0;
+        o->unk8C = 0;
+        func_800200EC(4, 0x7F);
+        {
+            u8 *base = D_80114578;
+            s32 idx = o->unkB2;
+            u8 *p = D_8009B698;
+            u8 *e = base + idx * 2;
+            *(u16 *)(p + 0xE) = e[0];
+            *(u16 *)(p + 0x2) = e[1];
+        }
+        o->unk6 = 1;
+    }
+        /* fall through */
+    case 1:
+        o->unkB6 += *(s16 *)(D_8009B698 + 0xE);
+        if ((s16)o->unkB6 >= 0 && (s16)o->unkB6 < 0x800)
+            D_8009B698[8] = 1;
+        if ((s16)o->unkB6 >= 0x800 && (s16)o->unkB6 < 0x1000)
+            D_8009B698[8] = 0;
+        if ((s16)o->unkB6 >= -0x7FF && (s16)o->unkB6 <= 0)
+            D_8009B698[8] = 0;
+        if ((s16)o->unkB6 >= -0xFFF && (s16)o->unkB6 <= -0x800)
+            D_8009B698[8] = 1;
+        if ((s16)o->unkB6 == 0) {
+            if (o->unk2E & 1) {
+                if (*(s16 *)(D_8009B698 + 0xE) > 0) {
+                    D_8009B698[0xA] = D_8009E454->unkC;
+                    if (D_8009C9D8[0] & 0x80)
+                        o->unkB2 += o->unkB2 < 9 ? 1 : 0;
+                    if (D_8009C9D8[0] & 0x20) {
+                        o->unk2E = 0;
+                        D_8009E454->unk6 = 0;
+                    }
+                    {
+                        u8 *base = D_80114578;
+                        s32 idx = o->unkB2;
+                        u8 *p = D_8009B698;
+                        u8 *e = base + idx * 2;
+                        *(u16 *)(p + 0xE) = e[0];
+                        *(u16 *)(p + 0x2) = e[1];
+                    }
+                }
+            } else {
+                if (*(s16 *)(D_8009B698 + 0xE) > 0) {
+                    D_8009B698[0xA] = D_8009E454->unkC;
+                    if (D_8009C9D8[0] & 0x20)
+                        o->unkB2 += o->unkB2 < 9 ? 1 : 0;
+                    if (D_8009C9D8[0] & 0x80) {
+                        o->unk2E = 1;
+                        D_8009E454->unk6 = 0;
+                    }
+                    {
+                        u8 *base = D_80114578;
+                        s32 idx = o->unkB2;
+                        u8 *p = D_8009B698;
+                        u8 *e = base + idx * 2;
+                        *(u16 *)(p + 0xE) = e[0];
+                        *(u16 *)(p + 0x2) = e[1];
+                    }
+                }
+            }
+        }
+        h = D_8009B698;
+        *(u16 *)(h + 0x2C) = 6;
+        if (*(u16 *)(h + 0x2E) != 6) {
+            *(u16 *)(h + 0x2C) = 6;
+            func_800EEF64(o);
+            func_80022A24(o, 0);
+            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+        }
+        func_80022A50(o);
+        D_8009B698[1] = 0x20;
+        {
+            u32 raw = (s16)o->unkB6 >> 4;
+            angle = raw;
+            phase = (raw >> 2) & 0x3F;
+        }
+        switch (D_8009E454->unk2) {
+        case 0xE: {
+            s32 dx = (o->unk2E & 1) * 6 - 4;
+            o->unk30 = D_8009E454->unk30 + dx;
+            o->unk34 = D_8009E454->unk34 + 6;
+            break;
+        }
+        case 0x42:
+            o->unk30 = D_8009E454->unk40->h.i;
+            o->unk34 = D_8009E454->y.h.i;
+            break;
+        }
+        func_800F4230(o, phase, angle);
+        if (D_1F8001FC & D_1F8003C6) {
+            D_8009C618 = 0;
+            o->unk9C = 1;
+            o->unkAC = 0;
+            func_801094B8(o);
+            o->unk40->h.i += (o->unk2E & 1) ? 16 : -16;
+            o->unkF = -8;
+            o->unkB0 = 0;
+            D_8009B698[1] = 0;
+            o->unk20 = 6;
+            o->unk30 = 0;
+            o->unk34 = 0;
+            o->unk7C = 0;
+            o->unk7E = 0;
+            o->unkB0 = 0;
+            o->unk9E = 0;
+            o->unk5 = 9;
+            o->unk6 = 0;
+            break;
+        }
+        if (o->unkB2 >= 2)
+            o->unk6 = 2;
+        break;
+    case 2:
+        o->unkB6 += *(s16 *)(D_8009B698 + 0xE);
+        if ((s16)o->unkB6 >= 0 && (s16)o->unkB6 < 0x800)
+            D_8009B698[8] = 1;
+        if ((s16)o->unkB6 >= 0x800 && (s16)o->unkB6 < 0x1000)
+            D_8009B698[8] = 0;
+        if ((s16)o->unkB6 >= -0x7FF && (s16)o->unkB6 <= 0)
+            D_8009B698[8] = 0;
+        if ((s16)o->unkB6 >= -0xFFF && (s16)o->unkB6 <= -0x800)
+            D_8009B698[8] = 1;
+        if ((s16)o->unkB6 == 0) {
+            if (o->unk2E & 1) {
+                if (*(s16 *)(D_8009B698 + 0xE) > 0) {
+                    func_80028A74(0, 0, 0xFF, 2);
+                    func_80020058(3, 0);
+                    D_8009B698[0xA] = D_8009E454->unkC;
+                    if (D_8009C9D8[0] & 0x80)
+                        o->unkB2 += o->unkB2 < 9 ? 1 : 0;
+                    if (D_8009C9D8[0] & 0x20)
+                        o->unkB2 -= o->unkB2 > 0 ? 1 : 0;
+                    {
+                        u8 *base = D_80114578;
+                        s32 idx = o->unkB2;
+                        u8 *p = D_8009B698;
+                        u8 *e = base + idx * 2;
+                        *(u16 *)(p + 0xE) = e[0];
+                        *(u16 *)(p + 0x2) = e[1];
+                    }
+                } else {
+                    func_80028A74(0, 0, 0xFF, 2);
+                    func_80020058(3, 0);
+                    D_8009B698[0xA] = D_8009E454->unkC;
+                    if (D_8009C9D8[0] & 0x80)
+                        o->unkB2 += o->unkB2 < 3 ? 1 : 0;
+                    if (D_8009C9D8[0] & 0x20)
+                        o->unkB2 -= o->unkB2 > 0 ? 1 : 0;
+                    {
+                        u8 *base = D_80114578;
+                        s32 idx = o->unkB2;
+                        u8 *p = D_8009B698;
+                        u8 *e = base + idx * 2;
+                        *(u16 *)(p + 0xE) = e[0];
+                        *(u16 *)(p + 0x2) = e[1];
+                        *(s16 *)(p + 0xE) = -*(s16 *)(p + 0xE);
+                    }
+                }
+            } else {
+                if (*(s16 *)(D_8009B698 + 0xE) > 0) {
+                    func_80028A74(0, 0, 0xFF, 2);
+                    func_80020058(3, 0);
+                    D_8009B698[0xA] = D_8009E454->unkC;
+                    if (D_8009C9D8[0] & 0x20)
+                        o->unkB2 += o->unkB2 < 9 ? 1 : 0;
+                    if (D_8009C9D8[0] & 0x80)
+                        o->unkB2 -= o->unkB2 > 0 ? 1 : 0;
+                    {
+                        u8 *base = D_80114578;
+                        s32 idx = o->unkB2;
+                        u8 *p = D_8009B698;
+                        u8 *e = base + idx * 2;
+                        *(u16 *)(p + 0xE) = e[0];
+                        *(u16 *)(p + 0x2) = e[1];
+                    }
+                } else {
+                    func_80028A74(0, 0, 0xFF, 2);
+                    func_80020058(3, 0);
+                    D_8009B698[0xA] = D_8009E454->unkC;
+                    if (D_8009C9D8[0] & 0x20)
+                        o->unkB2 += o->unkB2 < 3 ? 1 : 0;
+                    if (D_8009C9D8[0] & 0x80)
+                        o->unkB2 -= o->unkB2 > 0 ? 1 : 0;
+                    {
+                        u8 *base = D_80114578;
+                        s32 idx = o->unkB2;
+                        u8 *p = D_8009B698;
+                        u8 *e = base + idx * 2;
+                        *(u16 *)(p + 0xE) = e[0];
+                        *(u16 *)(p + 0x2) = e[1];
+                        *(s16 *)(p + 0xE) = -*(s16 *)(p + 0xE);
+                    }
+                }
+            }
+        }
+        {
+            /* Keep arg0 in a0, sentinel in v1, and shift/mask in v0 to match retail scheduling. */
+            register Obj *arg0 asm("a0") = o;
+            register u32 ff asm("v1") = 0xFFFF;
+            u8 *hud = D_8009B698;
+            register u32 raw asm("v0") = (s16)o->unkB6 >> 4;
+            angle = raw;
+            ((Obj *)hud)->unk2E = ff;
+            {
+                register u8 *tbl asm("v1") = D_80011268;
+                o->unk24 = tbl;
+            }
+            raw = (raw >> 2) & 0x3F;
+            phase = raw;
+            func_80022A24(arg0, D_801146D8[raw]);
+        }
+        D_8009B698[1] = 0x20;
+        switch (D_8009E454->unk2) {
+        case 0xE: {
+            s32 dx = (o->unk2E & 1) * 6 - 4;
+            o->unk30 = D_8009E454->unk30 + dx;
+            o->unk34 = D_8009E454->unk34 + 6;
+            break;
+        }
+        case 0x42:
+            o->unk30 = D_8009E454->unk40->h.i;
+            o->unk34 = D_8009E454->y.h.i;
+            break;
+        }
+        func_800F4230(o, phase, angle);
+        if (D_1F8001FC & D_1F8003C6) {
+            D_8009C618 = 0;
+            func_80109868(o);
+            if ((s16)o->unkB6 > o->unk88)
+                D_8009B698[9] = 1;
+            else
+                D_8009B698[9] = 0;
+            o->unk6 = 3;
+            break;
+        }
+        if (o->unkB2 >= 4)
+            o->unk6 = 4;
+        if (o->unkB2 < 2)
+            o->unk6 = 1;
+        break;
+    case 3:
+        o->unkB6 += *(s16 *)(D_8009B698 + 0xE);
+        if ((s16)o->unkB6 >= 0 && (s16)o->unkB6 < 0x800)
+            D_8009B698[8] = 1;
+        if ((s16)o->unkB6 >= 0x800 && (s16)o->unkB6 < 0x1000)
+            D_8009B698[8] = 0;
+        if ((s16)o->unkB6 >= -0x7FF && (s16)o->unkB6 <= 0)
+            D_8009B698[8] = 0;
+        if ((s16)o->unkB6 >= -0xFFF && (s16)o->unkB6 <= -0x800)
+            D_8009B698[8] = 1;
+        if ((s16)o->unkB6 == 0) {
+            if (o->unk2E & 1) {
+                if (*(s16 *)(D_8009B698 + 0xE) > 0) {
+                    func_80028A74(0, 0, 0xFF, 2);
+                    func_80020058(3, 2);
+                    D_8009B698[0xA] = D_8009E454->unkC;
+                    D_8009B698[9] = 0;
+                    {
+                        u8 *base = D_80114578;
+                        s32 idx = o->unkB2;
+                        u8 *p = D_8009B698;
+                        u8 *e = base + idx * 2;
+                        *(u16 *)(p + 0xE) = e[0];
+                        *(u16 *)(p + 0x2) = e[1];
+                    }
+                } else {
+                    func_80028A74(0, 0, 0xFF, 2);
+                    func_80020058(3, 2);
+                    D_8009B698[0xA] = D_8009E454->unkC;
+                }
+            } else {
+                if (*(s16 *)(D_8009B698 + 0xE) > 0) {
+                    func_80028A74(0, 0, 0xFF, 2);
+                    func_80020058(3, 2);
+                    D_8009B698[0xA] = D_8009E454->unkC;
+                    D_8009B698[9] = 0;
+                    {
+                        u8 *base = D_80114578;
+                        s32 idx = o->unkB2;
+                        u8 *p = D_8009B698;
+                        u8 *e = base + idx * 2;
+                        *(u16 *)(p + 0xE) = e[0];
+                        *(u16 *)(p + 0x2) = e[1];
+                    }
+                } else {
+                    func_80028A74(0, 0, 0xFF, 2);
+                    func_80020058(3, 2);
+                    D_8009B698[0xA] = D_8009E454->unkC;
+                }
+            }
+        }
+        {
+            /* Keep arg0 in a0, sentinel in v1, and shift/mask in v0 to match retail scheduling. */
+            register Obj *arg0 asm("a0") = o;
+            register u32 ff asm("v1") = 0xFFFF;
+            u8 *hud = D_8009B698;
+            register u32 raw asm("v0") = (s16)o->unkB6 >> 4;
+            angle = raw;
+            ((Obj *)hud)->unk2E = ff;
+            {
+                register u8 *tbl asm("v1") = D_80011268;
+                o->unk24 = tbl;
+            }
+            raw = (raw >> 2) & 0x3F;
+            phase = raw;
+            func_80022A24(arg0, D_801146D8[raw]);
+        }
+        switch (D_8009E454->unk2) {
+        case 0xE: {
+            s32 dx = (o->unk2E & 1) * 6 - 4;
+            o->unk30 = D_8009E454->unk30 + dx;
+            o->unk34 = D_8009E454->unk34 + 6;
+            break;
+        }
+        case 0x42:
+            o->unk30 = D_8009E454->unk40->h.i;
+            o->unk34 = D_8009E454->y.h.i;
+            break;
+        }
+        func_800F4230(o, phase, angle);
+        if (!D_8009B698[9] && (s16)o->unkB6 > o->unk88) {
+            o->unkAC = 0;
+            o->unkF = -8;
+            o->unkB0 = 0;
+            D_8009B698[1] = 0;
+            o->unk20 = 6;
+            o->unk9E = 4;
+            o->unk30 = 0;
+            o->unk34 = 0;
+            o->unk7C = 0;
+            o->unk7E = 0;
+            o->unkB0 = 0;
+            o->unk5 = 9;
+            o->unk6 = 0;
+        }
+        break;
+    case 4:
+        {
+            /* Keep the first HUD pointer in v1 so the reload takes a0 while v0 holds 0xFFFF. */
+            register u8 *h1 asm("v1") = D_8009B698;
+            u8 *h2;
+            h1[9] = 0;
+            h2 = D_8009B698;
+            *(u16 *)(h1 + 0x2E) = 0xFFFF;
+            h2[0xA] = 0;
+        }
+        o->unkB6 += *(s16 *)(D_8009B698 + 0xE);
+        wrapped = 0;
+        if ((s16)o->unkB6 >= 0 && (s16)o->unkB6 < 0x800)
+            D_8009B698[8] = 1;
+        if ((s16)o->unkB6 >= 0x800 && (s16)o->unkB6 < 0x1000)
+            D_8009B698[8] = 0;
+        if ((s16)o->unkB6 >= -0x7FF && (s16)o->unkB6 <= 0)
+            D_8009B698[8] = 0;
+        if ((s16)o->unkB6 >= -0xFFF && (s16)o->unkB6 <= -0x800)
+            D_8009B698[8] = 1;
+        if ((s16)o->unkB6 < -0xFFE) {
+            u8 *base = D_80114578;
+            s32 idx = o->unkB2;
+            u8 *p = D_8009B698;
+            u8 *e = base + idx * 2;
+            *(u16 *)(p + 0xE) = e[0];
+            *(u16 *)(p + 0x2) = e[1];
+            wrapped = 1;
+        }
+        if ((s16)o->unkB6 >= 0xFFF) {
+            u8 *base = D_80114578;
+            s32 idx = o->unkB2;
+            u8 *p = D_8009B698;
+            u8 *e = base + idx * 2;
+            *(u16 *)(p + 0xE) = e[0];
+            *(u16 *)(p + 0x2) = e[1];
+            wrapped = 1;
+        }
+        if ((s32)(s8)wrapped) {
+            o->unkB6 = 0;
+            if (o->unk2E & 1) {
+                func_80028A74(0, 0, 0xFF, 2);
+                func_80020058(3, 2);
+                D_8009B698[0xA] = D_8009E454->unkC;
+                if (D_8009C9D8[0] & 0x80)
+                    o->unkB2 += o->unkB2 < 9 ? 1 : 0;
+                if (D_8009C9D8[0] & 0x20)
+                    o->unkB2 -= o->unkB2 > 0 ? 1 : 0;
+            } else {
+                func_80028A74(0, 0, 0xFF, 2);
+                func_80020058(3, 2);
+                D_8009B698[0xA] = D_8009E454->unkC;
+                if (D_8009C9D8[0] & 0x20)
+                    o->unkB2 += o->unkB2 < 9 ? 1 : 0;
+                if (D_8009C9D8[0] & 0x80)
+                    o->unkB2 -= o->unkB2 > 0 ? 1 : 0;
+            }
+            if ((D_1F8001FC & D_1F8003C6) && o->unkB2 < 4)
+                o->unkB2 = 4;
+            {
+                u8 *base = D_80114578;
+                s32 idx = o->unkB2;
+                u8 *p = D_8009B698;
+                u8 *e = base + idx * 2;
+                *(u16 *)(p + 0xE) = e[0];
+                *(u16 *)(p + 0x2) = e[1];
+            }
+        }
+        {
+            u32 raw = (s16)o->unkB6 >> 4;
+            angle = raw;
+            phase = (raw >> 2) & 0x3F;
+        }
+        switch (D_8009E454->unk2) {
+        case 0xE: {
+            s32 dx = (o->unk2E & 1) * 6 - 4;
+            o->unk30 = D_8009E454->unk30 + dx;
+            o->unk34 = D_8009E454->unk34 + 6;
+            break;
+        }
+        case 0x42:
+            o->unk30 = D_8009E454->unk40->h.i;
+            o->unk34 = D_8009E454->y.h.i;
+            break;
+        }
+        {
+            /* Load arg0 before copying s2 -> s1 so switch exits fill delay slots with a0. */
+            register Obj *arg0 asm("a0") = o;
+            animPhase = phase;
+            func_800F4230(arg0, animPhase, angle);
+        }
+        o->unk24 = D_80011268;
+        if (o->unk2E & 1) {
+            /* Keep the shifted phase in v1 so s1 is not clobbered and both stores cross-jump. */
+            register s32 step asm("v1");
+            func_80022A24(o, D_801146D8[animPhase]);
+            step = animPhase << 2;
+            o->unk8C = 0x100 - step;
+        } else {
+            register s32 rot asm("v0");
+            func_80022A24(o, D_801146D8[animPhase]);
+            rot = animPhase << 2;
+            o->unk8C = rot;
+        }
+        if (D_1F8001FC & D_1F8003C6) {
+            func_801094B8(o);
+            if ((s16)o->unkB6 > o->unk88)
+                D_8009B698[9] = 1;
+            else
+                D_8009B698[9] = 0;
+            o->unk6 = 5;
+            break;
+        }
+        if (o->unkB2 < 4)
+            o->unk6 = 2;
+        break;
+    case 5:
+        *(u16 *)(D_8009B698 + 0x2E) = 0xFFFF;
+        o->unkB6 += *(s16 *)(D_8009B698 + 0xE);
+        wrapped = 0;
+        if ((s16)o->unkB6 >= 0 && (s16)o->unkB6 < 0x800)
+            D_8009B698[8] = 1;
+        if ((s16)o->unkB6 >= 0x800 && (s16)o->unkB6 < 0x1000)
+            D_8009B698[8] = 0;
+        if ((s16)o->unkB6 >= -0x7FF && (s16)o->unkB6 <= 0)
+            D_8009B698[8] = 0;
+        if ((s16)o->unkB6 >= -0xFFF && (s16)o->unkB6 <= -0x800)
+            D_8009B698[8] = 1;
+        if ((s16)o->unkB6 < -0xFFF) {
+            u8 *base = D_80114578;
+            s32 idx = o->unkB2;
+            u8 *p = D_8009B698;
+            u8 *e = base + idx * 2;
+            *(u16 *)(p + 0xE) = e[0];
+            *(u16 *)(p + 0x2) = e[1];
+            wrapped = 1;
+        }
+        if ((s16)o->unkB6 >= 0x1000) {
+            u8 *base = D_80114578;
+            s32 idx = o->unkB2;
+            u8 *p = D_8009B698;
+            u8 *e = base + idx * 2;
+            *(u16 *)(p + 0xE) = e[0];
+            *(u16 *)(p + 0x2) = e[1];
+            wrapped = 1;
+        }
+        if ((s32)(s8)wrapped) {
+            o->unkB6 = 0;
+            if (*(s16 *)(D_8009B698 + 0xE) > 0) {
+                func_80028A74(0, 0, 0xFF, 2);
+                func_80020058(3, 2);
+                D_8009B698[0xA] = D_8009E454->unkC;
+                D_8009B698[9] = 0;
+                {
+                    u8 *base = D_80114578;
+                    s32 idx = o->unkB2;
+                    u8 *p = D_8009B698;
+                    u8 *e = base + idx * 2;
+                    *(u16 *)(p + 0xE) = e[0];
+                    *(u16 *)(p + 0x2) = e[1];
+                }
+            } else {
+                func_80028A74(0, 0, 0xFF, 2);
+                func_80020058(3, 2);
+                D_8009B698[0xA] = D_8009E454->unkC;
+            }
+        }
+        {
+            u32 raw = (s16)o->unkB6 >> 4;
+            angle = raw;
+            phase = (raw >> 2) & 0x3F;
+        }
+        switch (D_8009E454->unk2) {
+        case 0xE: {
+            s32 dx = (o->unk2E & 1) * 6 - 4;
+            o->unk30 = D_8009E454->unk30 + dx;
+            o->unk34 = D_8009E454->unk34 + 6;
+            break;
+        }
+        case 0x42:
+            o->unk30 = D_8009E454->unk40->h.i;
+            o->unk34 = D_8009E454->y.h.i;
+            break;
+        }
+        {
+            /* Load arg0 before copying s2 -> s1 so switch exits fill delay slots with a0. */
+            register Obj *arg0 asm("a0") = o;
+            animPhase = phase;
+            func_800F4230(arg0, animPhase, angle);
+        }
+        o->unk24 = D_80011268;
+        if (o->unk2E & 1) {
+            /* Keep the shifted phase in v1 so s1 is not clobbered and both stores cross-jump. */
+            register s32 step asm("v1");
+            func_80022A24(o, D_801146D8[animPhase]);
+            step = animPhase << 2;
+            o->unk8C = 0x100 - step;
+        } else {
+            register s32 rot asm("v0");
+            func_80022A24(o, D_801146D8[animPhase]);
+            rot = animPhase << 2;
+            o->unk8C = rot;
+        }
+        if (!D_8009B698[9]) {
+            s32 cur = (s16)o->unkB6;
+            s32 target = o->unk88;
+            if (cur > target) {
+                u8 *p;
+                u8 *p2;
+                o->unkB6 = target;
+                func_800F4230(o, phase, (s16)target >> 4);
+                p = D_8009B698;
+                p[8] = 0;
+                p2 = D_8009B698;
+                *(u16 *)(p + 0xE) = 0;
+                *(u16 *)(p2 + 0x2) = 0;
+                o->unkAC = 0;
+                o->unkF = -8;
+                o->unkB0 = 0;
+                D_8009B698[1] = 0;
+                o->unk20 = 6;
+                o->unk9E = 4;
+                o->unk30 = 0;
+                o->unk34 = 0;
+                o->unk7C = 0;
+                o->unk7E = 0;
+                o->unkB0 = 0;
+                o->unk5 = 9;
+                o->unk6 = 0;
+            }
+        }
+        break;
+    }
+}
 
 /* Probably: start a hurt/knockback: HUD anim 4, timer 10, push away from facing (0x88/0x8C), sub-state 2/3. */
 void func_800F5A44(Obj *o) {
@@ -6165,8 +7020,566 @@ s32 func_800FB5A0(Obj *o) {
     return 1;
 }
 
-/* NONMATCHING: 10/977 words differ. GCC folds the event pointer and reorders the stage and area checks at timeout. */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FB774);
+/* Run the air-spin, recovery and timeout state machine for knockback and falls. */
+void func_800FB774(Obj *o) {
+    u8 *h;
+    s32 angle;
+    /* Keep the signed and unsigned tests separate across the four angle-step blocks. */
+    register u32 diff asm("v0");
+    s32 distance;
+    register u32 delta asm("a1");
+
+    switch (o->unk7) {
+    case 0:
+        o->unk28 = D_80077214;
+        o->unk20 = 25;
+        o->unk8C = 0;
+        o->unk7C = 0;
+        o->unk7E = 0;
+        if (o->unkD1 == 1) {
+            h = D_8009B698;
+            *(u16 *)(h + 0x2C) = 87;
+            if (*(u16 *)(h + 0x2E) != 87) {
+                *(u16 *)(h + 0x2C) = 87;
+                func_800EEF64(o);
+                func_80022A24(o, 0);
+                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            }
+        } else {
+            h = D_8009B698;
+            *(u16 *)(h + 0x2C) = 16;
+            if (*(u16 *)(h + 0x2E) != 16) {
+                *(u16 *)(h + 0x2C) = 16;
+                func_800EEF64(o);
+                func_80022A24(o, 0);
+                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            }
+        }
+        o->unk7++;
+        /* fall through */
+    case 1:
+        if (o->unk20)
+            o->unk20--;
+        func_80022A50(o);
+        func_80022618(o, (o->unk2E & 1) ^ 1);
+        o->unk8C = (o->unk8C + ((o->unk2E & 1) ? -16 : 16)) & 255;
+        if (o->unkA6) {
+            o->unk8C = 0;
+            if (o->unkD1 == 1) {
+                h = D_8009B698;
+                *(u16 *)(h + 0x2C) = 85;
+                if (*(u16 *)(h + 0x2E) != 85) {
+                    *(u16 *)(h + 0x2C) = 85;
+                    func_800EEF64(o);
+                    func_80022A24(o, 0);
+                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                }
+            } else {
+                h = D_8009B698;
+                *(u16 *)(h + 0x2C) = 59;
+                if (*(u16 *)(h + 0x2E) != 59) {
+                    *(u16 *)(h + 0x2C) = 59;
+                    func_800EEF64(o);
+                    func_80022A24(o, 0);
+                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                }
+            }
+            o->unk20 = 10;
+            o->unk7++;
+            break;
+        }
+        if (!o->unk69) {
+            func_8010E444(o);
+            func_80022924(o);
+            if (!o->unk20) {
+                o->unk8C = 0;
+                if (o->unkD1 == 1) {
+                    h = D_8009B698;
+                    *(u16 *)(h + 0x2C) = 85;
+                    if (*(u16 *)(h + 0x2E) != 85) {
+                        *(u16 *)(h + 0x2C) = 85;
+                        func_800EEF64(o);
+                        func_80022A24(o, 0);
+                        *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                    }
+                } else {
+                    h = D_8009B698;
+                    *(u16 *)(h + 0x2C) = 59;
+                    if (*(u16 *)(h + 0x2E) != 59) {
+                        *(u16 *)(h + 0x2C) = 59;
+                        func_800EEF64(o);
+                        func_80022A24(o, 0);
+                        *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                    }
+                }
+                o->unk20 = 10;
+                o->unk7++;
+            }
+            if ((s16)func_800FB5A0(o))
+                break;
+            if (func_800436CC((u8 *)o, o->unk40->h.i, o->y.h.i)) {
+                o->unk69 = 1;
+                o->unk7E = 0;
+                o->unk9C = 0;
+            }
+        } else {
+            if (!o->unkAD)
+                o->y.w += 0x7C000;
+            if (!o->unk20) {
+                o->unk8C = 0;
+                if (o->unkD1 == 1) {
+                    h = D_8009B698;
+                    *(u16 *)(h + 0x2C) = 85;
+                    if (*(u16 *)(h + 0x2E) != 85) {
+                        *(u16 *)(h + 0x2C) = 85;
+                        func_800EEF64(o);
+                        func_80022A24(o, 0);
+                        *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                    }
+                } else {
+                    h = D_8009B698;
+                    *(u16 *)(h + 0x2C) = 59;
+                    if (*(u16 *)(h + 0x2E) != 59) {
+                        *(u16 *)(h + 0x2C) = 59;
+                        func_800EEF64(o);
+                        func_80022A24(o, 0);
+                        *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                    }
+                }
+                o->unk20 = 10;
+                o->unk7++;
+            } else {
+                func_800FE970(o, 0);
+            }
+            o->unkAD = 0;
+            func_800431CC(o, 0, 0);
+            if (!(o->unk69 | o->unk9C | o->unk9E | o->pad9F[0] | o->unkBE)) {
+                o->unkAD = 1;
+                o->unk7E += 0x223;
+                o->y.w += o->unk7E * 256;
+                *(u16 *)(D_8009B698 + 0x20) = 0x21;
+                if (o->unk7E >= 0x447) {
+                    o->padCD[0] = 0;
+                    o->padCD[1] = 0;
+                    o->unkAD = 0;
+                    o->unk7E = 0;
+                    o->unk9C = 2;
+                    o->padC3 = 0;
+                    o->unk8C = 0;
+                }
+            } else {
+                o->unk7E = 0;
+                o->unk9C = 0;
+            }
+        }
+        break;
+    case 2:
+        func_80022A50(o);
+        if (o->unk20 && --o->unk20 <= 0)
+            o->unk7++;
+        if (!o->unk69) {
+            func_8010E444(o);
+            func_80022924(o);
+            if ((s16)func_800FB5A0(o))
+                break;
+            if (func_800436CC((u8 *)o, o->unk40->h.i, o->y.h.i)) {
+                o->unk69 = 1;
+                o->unk7E = 0;
+                o->unk9C = 0;
+            }
+        } else {
+            if (!o->unkAD)
+                o->y.w += 0x7C000;
+            o->unkAD = 0;
+            func_800431CC(o, 0, 0);
+            if (!(o->unk69 | o->unk9C | o->unk9E | o->pad9F[0] | o->unkBE)) {
+                o->unkAD = 1;
+                o->unk7E += 0x223;
+                o->y.w += o->unk7E * 256;
+                *(u16 *)(D_8009B698 + 0x20) = 0x21;
+                if (o->unk7E >= 0x447) {
+                    o->padCD[0] = 0;
+                    o->padCD[1] = 0;
+                    o->unkAD = 0;
+                    o->unk7E = 0;
+                    o->unk9C = 2;
+                    o->padC3 = 0;
+                    o->unk8C = 0;
+                }
+            } else {
+                o->unk7E = 0;
+                o->unk9C = 0;
+            }
+        }
+        angle = o->unk8C;
+        diff = (u8)(D_80114638[o->unkB0] - angle);
+        do { distance = diff; } while (0);
+        delta = diff;
+        if (!distance)
+            return;
+        diff = delta < 128;
+        if (diff) {
+            if ((diff = distance < 4) == 0)
+                o->unk8C = diff = angle + 4;
+            else if ((diff = distance < 2))
+                o->unk8C = diff = angle + 1;
+            else
+                o->unk8C = diff = angle + 2;
+        } else {
+            if (distance < 253)
+                o->unk8C = diff = angle - 4;
+            else if ((diff = distance < 255))
+                o->unk8C = diff = angle - 2;
+            else
+                o->unk8C = diff = angle - 1;
+        }
+        o->unk8C = *(u8 *)&o->unk8C;
+        break;
+    case 3:
+        if (!o->unk69) {
+            func_8010E444(o);
+            func_80022924(o);
+            if ((s16)func_800FB5A0(o))
+                break;
+            if (func_800436CC((u8 *)o, o->unk40->h.i, o->y.h.i)) {
+                o->unk69 = 1;
+                o->unk7E = 0;
+                o->unk9C = 0;
+            }
+        } else {
+            if (!o->unkAD)
+                o->y.w += 0x7C000;
+            o->unkAD = 0;
+            func_800431CC(o, 0, 0);
+            if (!(o->unk69 | o->unk9C | o->unk9E | o->pad9F[0] | o->unkBE)) {
+                o->unkAD = 1;
+                o->unk7E += 0x223;
+                o->y.w += o->unk7E * 256;
+                *(u16 *)(D_8009B698 + 0x20) = 0x21;
+                if (o->unk7E >= 0x447) {
+                    o->padCD[0] = 0;
+                    o->padCD[1] = 0;
+                    o->unkAD = 0;
+                    o->unk7E = 0;
+                    o->unk9C = 2;
+                    o->padC3 = 0;
+                    o->unk8C = 0;
+                }
+            } else {
+                o->unk7E = 0;
+                o->unk9C = 0;
+            }
+        }
+        if (!D_8009BCA0.unk0) {
+            o->unkAC = 0;
+            o->unkB2 = 0;
+            o->unk7C = 0;
+            o->unk7E = 0;
+            h = D_8009B698;
+            *(u16 *)(h + 0x2C) = 61;
+            if (*(u16 *)(h + 0x2E) != 61) {
+                *(u16 *)(h + 0x2C) = 61;
+                func_800EEF64(o);
+                func_80022A24(o, 0);
+                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            }
+            o->unk7++;
+        } else {
+            if (o->unkD1 == 1) {
+                h = D_8009B698;
+                *(u16 *)(h + 0x2C) = 86;
+                if (*(u16 *)(h + 0x2E) != 86) {
+                    *(u16 *)(h + 0x2C) = 86;
+                    func_800EEF64(o);
+                    func_80022A24(o, 0);
+                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                }
+            } else {
+                h = D_8009B698;
+                *(u16 *)(h + 0x2C) = 60;
+                if (*(u16 *)(h + 0x2E) != 60) {
+                    *(u16 *)(h + 0x2C) = 60;
+                    func_800EEF64(o);
+                    func_80022A24(o, 0);
+                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                }
+            }
+            o->unk20 = 180;
+            o->unk7 = 5;
+        }
+        angle = o->unk8C;
+        diff = (u8)(D_80114638[o->unkB0] - angle);
+        do { distance = diff; } while (0);
+        delta = diff;
+        if (!distance)
+            return;
+        diff = delta < 128;
+        if (diff) {
+            if ((diff = distance < 4) == 0)
+                o->unk8C = diff = angle + 4;
+            else if ((diff = distance < 2))
+                o->unk8C = diff = angle + 1;
+            else
+                o->unk8C = diff = angle + 2;
+        } else {
+            if (distance < 253)
+                o->unk8C = diff = angle - 4;
+            else if ((diff = distance < 255))
+                o->unk8C = diff = angle - 2;
+            else
+                o->unk8C = diff = angle - 1;
+        }
+        o->unk8C = *(u8 *)&o->unk8C;
+        break;
+    case 4:
+        if (!o->unk69) {
+            func_8010E444(o);
+            func_80022924(o);
+            if ((s16)func_800FB5A0(o))
+                break;
+            if (func_800436CC((u8 *)o, o->unk40->h.i, o->y.h.i)) {
+                o->unk69 = 1;
+                o->unk7E = 0;
+                o->unk9C = 0;
+            }
+        } else {
+            if (!o->unkAD)
+                o->y.w += 0x7C000;
+            func_8010E444(o);
+            if (func_800431CC(o, 0, 0)) {
+                o->unk69 = 1;
+                o->unk7E = 0;
+            }
+            if ((s16)func_800FB5A0(o))
+                break;
+            if (func_80022A50(o)) {
+                D_8009B698[8] = 0;
+                o->unk0 = 3;
+                *(volatile s16 *)&o->unkE0 = 140;
+                o->unkD1 = 0;
+                *(volatile s16 *)&o->unkB2 = 0;
+                *(volatile u8 *)&o->unk4 = 1;
+                if (*(s32 *)&D_8009BCC8 == 0x2000E) {
+                    o->unk5 = 62;
+                    o->unk6 = 0;
+                    o->unk7 = 0;
+                } else if ((*(s32 *)&D_8009BCC8 & 0x3FFFF) == 0x3000A) {
+                    register s32 result asm("a0") = 0;
+                    register s32 mode asm("v1");
+                    if (D_8009C62B & 0x40) {
+                        if (o->y.h.i > -140) {
+                            result = 1;
+                            o->unk56 = -140;
+                            if (o->y.h.i > -124) {
+                                if (D_8009C1A5 == 255) {
+                                    result = 2;
+                                } else {
+                                    o->y.h.i = -140;
+                                }
+                            }
+                        }
+                    } else {
+                        if (o->y.h.i > -960) {
+                            result = 1;
+                            o->unk56 = -960;
+                            if (o->y.h.i > -944) {
+                                if (D_8009C1A5 == 255) {
+                                    result = 2;
+                                } else {
+                                    o->y.h.i = -960;
+                                }
+                            }
+                        }
+                    }
+                    mode = result;
+                    switch (mode) {
+                    case 0:
+                        o->unk24 = D_800108A8;
+                        func_800229FC(o);
+                        o->unk5 = 0;
+                        o->unk6 = 0;
+                        o->unk7 = 0;
+                        break;
+                    case 1:
+                        o->unk5 = 61;
+                        o->unk6 = 0;
+                        o->unk7 = 0;
+                        break;
+                    case 2:
+                        o->unk5 = 62;
+                        o->unk6 = 0;
+                        o->unk7 = 0;
+                        break;
+                    }
+                } else {
+                    o->unk24 = D_800108A8;
+                    func_800229FC(o);
+                    o->unk5 = 0;
+                    o->unk6 = 0;
+                    o->unk7 = 0;
+                }
+            }
+            o->unkAD = 0;
+            func_800431CC(o, 0, 0);
+            if (!(o->unk69 | o->unk9C | o->unk9E | o->pad9F[0] | o->unkBE)) {
+                o->unkAD = 1;
+                o->unk7E += 0x223;
+                o->y.w += o->unk7E * 256;
+                *(u16 *)(D_8009B698 + 0x20) = 0x21;
+                if (o->unk7E >= 0x447) {
+                    o->padCD[0] = 0;
+                    o->padCD[1] = 0;
+                    o->unkAD = 0;
+                    o->unk7E = 0;
+                    o->unk9C = 2;
+                    o->padC3 = 0;
+                    o->unk8C = 0;
+                }
+            } else {
+                o->unk7E = 0;
+                o->unk9C = 0;
+            }
+        }
+        angle = o->unk8C;
+        diff = (u8)(D_80114638[o->unkB0] - angle);
+        do { distance = diff; } while (0);
+        delta = diff;
+        if (!distance)
+            return;
+        diff = delta < 128;
+        if (diff) {
+            if ((diff = distance < 4) == 0)
+                o->unk8C = diff = angle + 4;
+            else if ((diff = distance < 2))
+                o->unk8C = diff = angle + 1;
+            else
+                o->unk8C = diff = angle + 2;
+        } else {
+            if (distance < 253)
+                o->unk8C = diff = angle - 4;
+            else if ((diff = distance < 255))
+                o->unk8C = diff = angle - 2;
+            else
+                o->unk8C = diff = angle - 1;
+        }
+        o->unk8C = *(u8 *)&o->unk8C;
+        break;
+    case 5:
+        o->unk1 = 1;
+        func_80022A50(o);
+        if (!o->unk69) {
+            func_8010E444(o);
+            func_80022924(o);
+            if ((s16)func_800FB5A0(o))
+                break;
+            if (func_800436CC((u8 *)o, o->unk40->h.i, o->y.h.i)) {
+                o->unk69 = 1;
+                o->unk7E = 0;
+                o->unk9C = 0;
+            }
+        } else {
+            func_8010E444(o);
+            if (func_800431CC(o, 0, 0)) {
+                o->unk69 = 1;
+                o->unk7E = 0;
+            }
+            if ((s16)func_800FB5A0(o))
+                break;
+            if (!o->unkAD)
+                o->y.w += 0x7C000;
+            o->unkAD = 0;
+            func_800431CC(o, 0, 0);
+            if (!(o->unk69 | o->unk9C | o->unk9E | o->pad9F[0] | o->unkBE)) {
+                o->unkAD = 1;
+                o->unk7E += 0x223;
+                o->y.w += o->unk7E * 256;
+                *(u16 *)(D_8009B698 + 0x20) = 0x21;
+                if (o->unk7E >= 0x447) {
+                    o->padCD[0] = 0;
+                    o->padCD[1] = 0;
+                    o->unkAD = 0;
+                    o->unk7E = 0;
+                    o->unk9C = 2;
+                    o->padC3 = 0;
+                    o->unk8C = 0;
+                }
+            } else {
+                o->unk7E = 0;
+                o->unk9C = 0;
+            }
+        }
+        if (--o->unk20 == 0) {
+            u8 *p;
+            /* Keep the D_8009C619 address in a0 and use scalar pointer loads so D_8009C26E stays ordered first. */
+            do { p = &D_8009BCA8 + 0x971; } while (0);
+            *p = 0;
+            D_8009C26E = 0;
+            if (*(u16 *)(&D_8009BCA8 + 0x20) != 10 || *(u16 *)(&D_8009BCA8 + 0x22) != 0)
+                D_8009BCA0.unk0 = 2;
+            o->unk7++;
+        }
+        angle = o->unk8C;
+        diff = (u8)(D_80114638[o->unkB0] - angle);
+        do { distance = diff; } while (0);
+        delta = diff;
+        if (!distance)
+            return;
+        diff = delta < 128;
+        if (diff) {
+            if ((diff = distance < 4) == 0)
+                o->unk8C = diff = angle + 4;
+            else if ((diff = distance < 2))
+                o->unk8C = diff = angle + 1;
+            else
+                o->unk8C = diff = angle + 2;
+        } else {
+            if (distance < 253)
+                o->unk8C = diff = angle - 4;
+            else if ((diff = distance < 255))
+                o->unk8C = diff = angle - 2;
+            else
+                o->unk8C = diff = angle - 1;
+        }
+        o->unk8C = *(u8 *)&o->unk8C;
+        break;
+    case 6:
+        if (!o->unk69) {
+            func_8010E444(o);
+            func_80022924(o);
+            if ((s16)func_800FB5A0(o))
+                break;
+            if (func_800436CC((u8 *)o, o->unk40->h.i, o->y.h.i)) {
+                o->unk69 = 1;
+                o->unk7E = 0;
+                o->unk9C = 0;
+            }
+        } else {
+            if (!o->unkAD)
+                o->y.w += 0x7C000;
+            o->unkAD = 0;
+            func_800431CC(o, 0, 0);
+            if (!(o->unk69 | o->unk9C | o->unk9E | o->pad9F[0] | o->unkBE)) {
+                o->unkAD = 1;
+                o->unk7E += 0x223;
+                o->y.w += o->unk7E * 256;
+                *(u16 *)(D_8009B698 + 0x20) = 0x21;
+                if (o->unk7E >= 0x447) {
+                    o->padCD[0] = 0;
+                    o->padCD[1] = 0;
+                    o->unkAD = 0;
+                    o->unk7E = 0;
+                    o->unk9C = 2;
+                    o->padC3 = 0;
+                    o->unk8C = 0;
+                }
+            } else {
+                o->unk7E = 0;
+                o->unk9C = 0;
+            }
+        }
+        break;
+    }
+}
 
 void func_80033374(s32, s32, s32);
 void func_800FB774(Obj *);
@@ -6542,8 +7955,201 @@ void func_800FCEDC(Obj *o) {
     }
 }
 
-/* NONMATCHING: 74/392 words differ. Taking the event pointer before copying the animation table restores the length but loads the pointer early. Velocity scheduling also differs. */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_800FD49C);
+typedef struct {
+    u8 pad[0xEC];
+    s32 unkEC;
+    s32 unkF0;
+} ObjPosSave32;
+
+extern u8 D_80010B64[];
+extern u8 D_80011818[];
+
+/* Probably: player fall/recovery/respawn sequence (cases 0..9). */
+void func_800FD49C(Obj *o) {
+    CommonAnimations table;
+    u8 *hud;
+    u8 *p;
+
+    switch (o->unk6) {
+    case 0:
+        o->unk20 = 0x40;
+        o->unkF = -8;
+        *(s16 *)(D_8009B698 + 0xE) = (o->unk2E & 1) ? 0x10 : -0x10;
+        o->unk88 = 0x400;
+        o->unk8C = 0;
+        if (o->unk9E) {
+            if (o->unk9E == 4 || o->unk9E == 7) {
+                D_8009E454->unk0 = 1;
+            }
+            if (D_8009E454->unk2 == 0x21) {
+                D_8009E454->unkA7 = 0;
+            } else {
+                D_8009E454->unk6A = 0;
+            }
+        }
+        o->unkAA = 0;
+        o->unkA7 = 0;
+        o->unk9E = 0;
+        o->unkA4 = 0;
+        o->unkB0 = 0;
+        if (o->unkAC >= 2) {
+            D_8009C650 = D_800A547C;
+            D_8009C650->unk4 = 2;
+            D_8009C650->unk5 = 2;
+            D_8009C650->unk6 = 0;
+        }
+        o->unkAC = 0;
+        D_8009BC9C = 0;
+        o->unkC7 = 1;
+        o->unk9D = 0;
+        o->unkC6 = 0;
+        o->unkE3 = 0;
+        D_8009B698[0] = 0;
+        o->unk0 = 4;
+        o->unk7E = -0x800;
+        o->unk9D = 0;
+        o->padC3 = 0;
+        o->unk1 = 1;
+        o->unk69 = 0;
+        o->unk82 = 0;
+        {
+            /* GCC allocates unk2E/unkEE/unk40->h.i/y.h.i/vy to different caller-saved regs,
+               reordering the velocity loads and hoisting D_8009B698. */
+            register u16 flags asm("v1") = o->unk2E;
+            flags &= 1;
+            o->unk2E = flags;
+        }
+        {
+            register s32 vx asm("v1") = ((ObjPosSave *)o)->unkEE;
+            register s32 px asm("a2") = o->unk40->h.i;
+            vx = (vx - px) * 4;
+            o->unk80 = vx;
+        }
+        o->unkE0 = 0x8C;
+        o->pad9F[2] = 0;
+        o->unkAC = 0;
+        {
+            register s32 py asm("a2") = o->y.h.i;
+            register s32 vy asm("v1") = (((ObjPosSave *)o)->unkF2 - py) * 4;
+            o->unk82 = vy;
+        }
+        *(u16 *)(D_8009B698 + 0x2C) = 0x10;
+        *(u16 *)(D_8009B698 + 0x2E) = 0x10;
+        o->unk24 = D_80010B64;
+        func_80022A24(o, 0);
+        func_800224FC(3, o->x.h.i, o->y.h.i, o->z.h.i);
+        func_80020058(0x23, 0x24);
+        func_80028A74(0, 0x81, 0x81, 0x3C);
+        o->unk6 = 1;
+        break;
+    case 1:
+        o->unk8C = *(u8 *)&o->unk88;
+        o->unk88 += *(s16 *)(D_8009B698 + 0xE);
+        func_80022874(o);
+        o->y.w += o->unk7E * 256;
+        o->unk7E += 0x40;
+        if (o->unk7E > 0x680) {
+            o->unk7E = 0x680;
+        }
+        func_80042F20(o);
+        if (--o->unk20 < 0x10) {
+            o->unk24 = D_80010B64;
+            func_80022A24(o, 0);
+        }
+        if (o->unk20 == 0) {
+            hud = D_8009B698;
+            *(s16 *)(hud + 0xE) = 0;
+            o->unk40->w = ((ObjPosSave32 *)o)->unkEC;
+            o->y.w = ((ObjPosSave32 *)o)->unkF0;
+            if (hud[8]) {
+                o->unkE0 = 0x8C;
+                o->unk0 = 3;
+            }
+            if (o->unkE0 == 0) {
+                o->unkE0 = 0x8C;
+            }
+            o->unk0 = 3;
+            if (D_8009BCA0.unk0) {
+                D_8009B698[8] = 0;
+                o->unk20 = 0xB4;
+                o->unk6 = 2;
+            } else if (o->unkD1 == 2) {
+                o->unk40->h.i = ((ObjPosSave *)o)->unkEE;
+                o->y.h.i = ((ObjPosSave *)o)->unkF2;
+                o->unk20 = 10;
+                o->unk6 = 4;
+            } else {
+                o->unk6 = 9;
+            }
+            o->unk69 = 0;
+            o->unkB2 = 0;
+            o->unk80 = 0;
+            o->unk82 = 0;
+            o->unk7C = 0;
+            o->unk7E = 0;
+        }
+        break;
+    case 2:
+        o->unkC7 = 1;
+        *(u16 *)(D_8009B698 + 0x2C) = 0x3C;
+        table = D_800E7764;
+        o->unk24 = table.animation[*(u16 *)(D_8009B698 + 0x2C)];
+        func_80022A24(o, 1);
+        if (--o->unk20 == 0) {
+            do {
+                p = &D_8009BCA8 + 0x5C6;
+            } while (0);
+            o->unk6 = 3;
+            *p = 0;
+            D_8009C619 = 0;
+            if (*(u16 *)(&D_8009BCA8 + 0x20) != 10 || *(u16 *)(&D_8009BCA8 + 0x22) != 0) {
+                D_8009BCA0.unk0 = 2;
+            }
+        }
+        break;
+    case 3:
+    case 7:
+    case 8:
+        break;
+    case 4:
+        o->unk8C = *(u8 *)&o->unk88;
+        o->unk88 += *(s16 *)(D_8009B698 + 0xE);
+        o->y.w += 0x50000;
+        if (o->unk69 || (s16)func_800431CC(o, 0, 0)) {
+            o->unk8C = 0;
+            o->unk6++;
+        }
+        if (--o->unk20 <= 0) {
+            o->unk8C = 0;
+            o->unk6 = 9;
+        }
+        func_800FE970(o, 0);
+        break;
+    case 5:
+        o->unk24 = D_80011818;
+        func_80022A24(o, 0);
+        o->unk6++;
+    case 6:
+        o->y.w += 0x50000;
+        if (func_80022A50(o)) {
+            o->unk6 = 9;
+        }
+        func_800431CC(o, 0, 0);
+        func_800FE970(o, 0);
+        break;
+    case 9:
+        o->unkD1 = 0;
+        D_8009B698[8] = 0;
+        {
+            u8 ang = D_80114638[o->unkB0];
+            o->unk4 = 1;
+            o->unk5 = 2;
+            o->unk6 = 3;
+            o->unk8C = ang;
+        }
+        break;
+    }
+}
 
 /* Start a transition and wait 180 frames before clearing the player flags. */
 void func_800FDABC(Obj *o) {
@@ -8608,8 +10214,259 @@ void func_80101470(Obj *o) {
         func_80042C20(o);
 }
 
-/* NONMATCHING: 2/505 words differ. GCC swaps the source pointer and size setup for the final input copy. */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_80101574);
+/* Save pad input, dispatch the main player state machine and restore pad input. */
+void func_80101574(Obj *o) {
+    u16 savedPad[4];
+    CommonAnimations table;
+    u16 saved1FC;
+    u16 saved1FE;
+    s8 *mode;
+    s32 skip;
+
+    /* Keep the short copy as a call when GCC recognizes memcpy. */
+    {
+        void *(*copy)(void *, const void *, u32) = memcpy;
+        copy(savedPad, (void *)D_8009C9D8, 8);
+    }
+    saved1FC = D_1F8001FC;
+    saved1FE = D_1F8001FE;
+    o->unkE2 = 0;
+    if (D_8009BCA6) {
+        o->unk1 = 1;
+        return;
+    }
+    if (!D_8009EB58[0] && D_8009C978 == 7) {
+        u8 d6, d5, bf;
+        func_800288C4();
+        d6 = o->padD4[2];
+        d5 = o->padD4[1];
+        bf = o->padBF[0];
+        o->padBF[0] = 0;
+        o->padD4[3] = d6;
+        o->padD4[2] = d5;
+        o->padD4[1] = bf;
+    }
+    if (D_8009BCA7) {
+        D_8009C9D8[0] = 0;
+        D_1F8001FC = 0;
+        D_8009C9DC = 0;
+        D_1F8001FE = 0;
+        *(s16 *)&o->padD4[8] = 0;
+        *(s16 *)&o->padD4[10] = 0;
+    }
+    D_1F8001D2 = 0;
+    o->unkC7 = 0;
+    switch (o->unk3) {
+    case 0:
+        if ((D_8009BCEC & 0x40) && (D_8009C9D8[0] & D_1F8003C4) && o->unk5 == 1)
+            o->unkC1 = 1;
+        else
+            o->unkC1 = o->unkA7;
+        break;
+    case 1:
+        o->unkC1 = 1;
+        o->unkA7 = 1;
+        D_800A5398.unk8 = D_8007D5BC[4][0];
+        D_800A545C = D_8007D5BC[4][1];
+        break;
+    case 2:
+        o->unkC1 = 1;
+        o->unkA7 = 1;
+        D_800A5398.unk8 = D_8007D5BC[4][0];
+        D_800A545C = D_8007D5BC[4][1];
+        break;
+    }
+    mode = &D_8009C618;
+    if (*mode >= 5)
+        *mode = 0;
+    else if (*mode < 3)
+        *mode = 0;
+    switch (o->unk4) {
+    case 0:
+        func_800EF7F0(o);
+        break;
+    case 1:
+        if (D_8009BCA0.unk0) {
+            void **anims = table.animation;
+            o->unk0 = 3;
+            o->pad9F[2] = 0;
+            o->unk4 = 2;
+            o->unk5 = 2;
+            o->unk6 = 2;
+            o->unk7 = 0;
+            o->unk20 = 120;
+            *(u16 *)(D_8009B698 + 0x2C) = 47;
+            table = D_800E7764;
+            o->unk24 = anims[*(u16 *)(D_8009B698 + 0x2C)];
+            func_80022A24(o, 1);
+            break;
+        }
+        if (o->unk5 != 48 && o->unkE0 > 0) {
+            if (o->unkA3 & 2) {
+                o->unk1 ^= 1;
+            } else if (o->unkA2 & 2) {
+                o->unk1 ^= 1;
+            } else {
+                o->unkE0--;
+                o->unk1 = o->unkE0 & 1;
+                if (o->unkE0 <= 0) {
+                    o->unk0 = 1;
+                    o->unkE0 = 0;
+                    o->unk1 = 1;
+                }
+            }
+        }
+        if (o->unk22 > 0) {
+            if (--o->unk22 <= 0) {
+                o->unk0 = 1;
+                o->unk1 = 1;
+            }
+        }
+        func_800FFAE8(o);
+        break;
+    case 2:
+        if (o->unkE0 > 0) {
+            o->unkE0--;
+            if (!o->unkD1)
+                o->unk1 = o->unkE0 & 1;
+            if (o->unkE0 <= 0) {
+                o->unk0 = 1;
+                o->unkE0 = 0;
+                o->unk1 = 1;
+            }
+        }
+        switch (o->unk5) {
+        case 0:
+            func_800FC6B8(o);
+            break;
+        case 1:
+            func_800FCEDC(o);
+            break;
+        case 2:
+            func_800FD49C(o);
+            break;
+        case 3:
+            func_800FDABC(o);
+            break;
+        case 4:
+            func_800FDCEC(o);
+            break;
+        }
+        o->padA8[0] = 0;
+        o->unkA6 = 0;
+        skip = 0;
+        if (!o->unk9E && o->unk4 == 5) {
+            s16 s = 0;
+            if (o->unk5 == 64)
+                s++;
+            if (o->unk5 == 101)
+                s++;
+            skip = s;
+        }
+        if (!skip)
+            func_80042C20(o);
+        break;
+    case 3:
+        o->unk4 = 1;
+        break;
+    case 4:
+        break;
+    case 5:
+        if (D_8009BCA0.unk0) {
+            void **anims = table.animation;
+            o->unk0 = 3;
+            o->pad9F[2] = 0;
+            o->unk4 = 2;
+            o->unk5 = 2;
+            o->unk6 = 2;
+            o->unk7 = 0;
+            o->unk20 = 120;
+            *(u16 *)(D_8009B698 + 0x2C) = 47;
+            table = D_800E7764;
+            o->unk24 = anims[*(u16 *)(D_8009B698 + 0x2C)];
+            func_80022A24(o, 1);
+            break;
+        }
+        if (o->unk22 > 0) {
+            if (--o->unk22 <= 0) {
+                o->unk0 = 1;
+                o->unk22 = 0;
+                o->unk1 = 1;
+            }
+        }
+        func_801010D4(o);
+        break;
+    case 6:
+        if (D_8009BCA0.unk0) {
+            void **anims = table.animation;
+            o->unk0 = 3;
+            o->pad9F[2] = 0;
+            o->unk4 = 2;
+            o->unk5 = 2;
+            o->unk6 = 2;
+            o->unk7 = 0;
+            o->unk20 = 120;
+            *(u16 *)(D_8009B698 + 0x2C) = 47;
+            table = D_800E7764;
+            o->unk24 = anims[*(u16 *)(D_8009B698 + 0x2C)];
+            func_80022A24(o, 1);
+            break;
+        }
+        if (o->unk22 > 0) {
+            if (--o->unk22 <= 0) {
+                o->unk0 = 1;
+                o->unk22 = 0;
+                o->unk1 = 1;
+            }
+        }
+        switch (o->unk5) {
+        case 0:
+            func_800F937C(o);
+            break;
+        case 3:
+            o->unk2E &= 1;
+            func_80108C70(o);
+            break;
+        case 4:
+            o->unk2E &= 1;
+            func_8010A794(o);
+            break;
+        case 5:
+            o->unk2E &= 1;
+            func_8010A3A0(o);
+            o->unk8C = 0;
+            break;
+        case 6:
+            func_800F7490(o);
+            break;
+        case 7:
+            o->unk8C = 0;
+            func_8010A3A0(o);
+            if (o->unk69) {
+                o->unk4 = 1;
+                o->unk5 = 0;
+                o->unk6 = 0;
+            }
+            break;
+        }
+        o->padA8[0] = 0;
+        o->unkA6 = 0;
+        if (!o->unk9E)
+            func_80042C20(o);
+        break;
+    }
+    /* Keep each coordinate load paired with its scratchpad store and reload unk44 for the division. */
+    D_1F80016A = (*(Fix32 *volatile *)&o->unk40)->h.i;
+    D_1F80016E = *(volatile s16 *)&o->y.h.i;
+    D_1F800172 = (*(Fix32 *volatile *)&o->unk44)->h.i;
+    D_8009BCCC = (*(Fix32 *volatile *)&o->unk44)->h.i / 90;
+    {
+        void *(*copy)(void *, const void *, u32) = memcpy;
+        copy((void *)D_8009C9D8, savedPad, 8);
+    }
+    D_1F8001FC = saved1FC;
+    D_1F8001FE = saved1FE;
+}
 
 /* Probably: stage-dependent hook (stage 1 / stage 10). */
 void func_80101D58(Obj *obj) {
@@ -13872,8 +15729,80 @@ void func_8010D2D4(Obj *o) {
     }
 }
 
-/* NONMATCHING notes: 6/133 words differ. The jump table address follows the two base pointers. The facing test matches with an explicit inverted bit. */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010D464);
+extern s32 D_800A53F4;
+
+/* Scan active interactable objects in front of the player when the action button is pressed. */
+s32 func_8010D464(void) {
+    Obj **list = (Obj **)D_1F800260;
+    u16 pressed = D_1F8001FC;
+    u16 mask = D_1F8003C4;
+    s32 count = (u16)D_1F800250;
+    /* Keep the result in a3 instead of t0 so the early return clears it in the branch delay slot. */
+    register s32 found asm("a3");
+
+    D_1F80019E = count;
+    found = 0;
+    if (!(pressed & mask)) {
+        return 0;
+    } else {
+        if (count != 0) {
+            do {
+                Obj *o = *list++;
+                D_1F80019E--;
+                if (!(o->unk0 & 2))
+                    continue;
+                switch (o->unk2) {
+                case 0x18:
+                case 0x23:
+                case 0x32:
+                case 0x37:
+                case 0x4D:
+                case 0x55:
+                case 0x58:
+                case 0x59:
+                case 0x5A:
+                    if (o->unk68)
+                        break;
+                    if (!D_8009BCA0.unk2 || D_8009BCA0.unkA ||
+                        o->unk44->h.i != D_800A53DC[1]) {
+                        o->unk68 = found;
+                        break;
+                    }
+                    {
+                        s16 dy = o->unk72 + 10;
+                        u16 diffY = dy + (D_800A5398.y.h.i - o->y.h.i);
+                        s16 dx = o->unk6E + 10;
+                        if (diffY < dy * 2) {
+                            s16 diffX = dx + (D_800A53D8[1] - o->unk40->h.i);
+                            if ((u16)diffX < dx * 2) {
+                                u32 facing = D_800A5398.unk2E & 1;
+                                if (diffX > dx) {
+                                    u32 inv = facing ^ 1;
+                                    if (inv)
+                                        goto finish;
+                                } else {
+                                    if (facing)
+                                        goto finish;
+                                }
+                                if (diffX < dx)
+                                    found = 5;
+                                else
+                                    found = 4;
+                            }
+                        }
+                    }
+                finish:
+                    D_800A53F4 = 1;
+                    o->unk68 = found;
+                    if (found)
+                        D_1F80019E = 0;
+                    break;
+                }
+            } while (D_1F80019E != 0);
+        }
+        return found;
+    }
+}
 
 /* Handle a button press according to movement mode and held-object state. */
 void func_8010D678(Obj *o, s16 mode) {
@@ -14392,9 +16321,6 @@ void func_8010DE48(Obj *o) {
     }
 }
 
-/* NONMATCHING: 1/88 words differ. The narrow movement index adds a mask before the hold-time test. */
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_common", func_8010E444);
-
 typedef struct OvlJumpParm {
     s16 unk0;
     s16 unk2;   /* initial y velocity when HUD timer is 13 */
@@ -14404,6 +16330,62 @@ typedef struct OvlJumpParm {
 extern OvlJumpParm D_801147B8[];
 
 extern s16 D_801147B6[];
+
+/* Apply movement-group gravity based on jump hold time and clamp vertical speed. */
+void func_8010E444(Obj *o) {
+    /* Unused local keeps the 16-byte stack frame; bindings match the original register layout. */
+    s32 unused;
+    register Obj *actor asm("a1") = o;
+    s32 rawSpeed = actor->unkB2;
+    u8 group = actor->unkC1;
+    register s32 index asm("v1");
+    register s32 speed asm("a3") = rawSpeed;
+    register s32 savedIndex asm("a2");
+    s32 time;
+
+    do {
+        index = D_8009C61B;
+    } while (0);
+    if (rawSpeed < 0)
+        speed = -speed;
+    {
+        register s16 base asm("a0") = group << 2;
+        index += base;
+    }
+    if (D_8009BCF8 & 3) {
+        register s32 last asm("v0") = group << 2;
+        index = last | 3;
+    }
+    if (D_8009C26E)
+        index = 8;
+    if (D_8009C36E)
+        index = 8;
+    time = *(u16 *)(D_8009B698 + 0x20);
+    savedIndex = index;
+    switch (time) {
+    case 0 ... 12:
+        actor->unk7E = (u16)actor->unk7E + (u16)D_801147B8[index].unk0;
+        break;
+    default:
+        {
+            register s32 off0 asm("v0") = savedIndex * 20;
+            register s32 delta asm("v1") = (s16)speed >> 7;
+            register s32 vel asm("a0") = (u16)actor->unk7E;
+            s32 grav = *(u16 *)((u8 *)D_801147B8 + off0);
+            vel -= 8;
+            vel += grav - delta;
+            actor->unk7E = vel;
+        }
+        break;
+    }
+    {
+        register s32 off asm("a2") = savedIndex * 20;
+        if (actor->unk7E > *(s16 *)((u8 *)D_801147B6 + off))
+            actor->unk7E = *(s16 *)((u8 *)D_801147B6 + off);
+        if (actor->unk7E < -*(s16 *)((u8 *)D_801147B6 + off))
+            actor->unk7E = -*(s16 *)((u8 *)D_801147B6 + off);
+    }
+}
 
 /* Apply gravity based on jump hold time and clamp vertical speed. */
 void func_8010E5A4(Obj *o) {
