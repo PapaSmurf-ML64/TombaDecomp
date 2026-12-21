@@ -27,6 +27,7 @@ GAME_BOUNDARIES = [
 
 # Keep this explicit so regeneration works with src/ moved aside for splat.
 PSYQ_C = {
+    'psyq/extra/range_8005B4CC',
     'psyq/extra/range_800689FC',
     'psyq/extra/range_80068FF0',
     'psyq/extra/range_800692A4',
@@ -37,16 +38,21 @@ PSYQ_C = {
     'psyq/extra/range_80069E4C',
     'psyq/extra/range_8006A128',
     'psyq/extra/range_8006A2A4',
+    'psyq/extra/range_8006A40C',
     'psyq/extra/range_8006AB4C',
     'psyq/extra/range_8006ACA8',
     'psyq/extra/range_8006AFF0',
+    'psyq/extra/range_8006B04C',
+    'psyq/extra/range_8006B3B8',
     'psyq/extra/range_8006B494',
+    'psyq/extra/range_8006B4CC',
     'psyq/extra/range_8006B4EC',
     'psyq/extra/range_8006BA8C',
     'psyq/extra/range_8006D520',
     'psyq/extra/range_8006D56C',
     'psyq/extra/range_8006E048',
     'psyq/extra/range_8006E4F0',
+    'psyq/extra/range_8006E5F4',
     'psyq/extra/range_8006E628',
     'psyq/extra/range_8006EEF8',
     'psyq/extra/range_80070864',
@@ -223,6 +229,7 @@ PSYQ_C = {
 # Exclusive ends for C runs that cover only part of an unnamed range.
 # A trailing gap, including any alignment padding, stays in the original split.
 EXTRA_ENDS = {
+    0x8005B4CC: 0x8005B768,
     0x800689FC: 0x80068B68,
     0x80068FF0: 0x80069058,
     0x800692A4: 0x800692E8,
@@ -233,12 +240,17 @@ EXTRA_ENDS = {
     0x80069E4C: 0x8006A0C0,
     0x8006A128: 0x8006A20C,
     0x8006A2A4: 0x8006A400,
+    0x8006A40C: 0x8006A5E4,
     0x8006AB4C: 0x8006ABB4,
     0x8006ACA8: 0x8006AD74,
     0x8006AFF0: 0x8006B048,
+    0x8006B04C: 0x8006B080,
+    0x8006B3B8: 0x8006B494,
     0x8006B494: 0x8006B4C0,
+    0x8006B4CC: 0x8006B4EC,
     0x8006B4EC: 0x8006B58C,
     0x8006E4F0: 0x8006E5F4,
+    0x8006E5F4: 0x8006E628,
     0x8006E628: 0x8006E65C,
 }
 
