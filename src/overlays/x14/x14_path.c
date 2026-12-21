@@ -1,4 +1,5 @@
 #include "common.h"
+#include "gte_macros.h"
 
 void func_80116DF8(Obj *);
 void func_801170E4(Obj *);
@@ -87,9 +88,223 @@ void func_80117AB0(Obj *obj) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_path", func_80117D3C);
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u8 r1, g1, b1, pad1;
+    s16 x1, y1;
+    u8 r2, g2, b2, pad2;
+    s16 x2, y2;
+} X14PolyG3;
 
-INCLUDE_ASM("asm/overlays/x14/nonmatchings/x14_path", func_8011812C);
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u8 r1, g1, b1, pad1;
+    s16 x1, y1;
+    u8 r2, g2, b2, pad2;
+    s16 x2, y2;
+    u8 r3, g3, b3, pad3;
+    s16 x3, y3;
+} X14PolyG4;
+
+/* Transform and submit a semi-transparent Gouraud triangle and its draw mode. */
+void func_80117D3C(Obj *obj) {
+    GteMatrix *rotMat;
+    GteMatrix *mat;
+    GteSVec *pos;
+    X14PolyG3 *poly;
+    void *mode;
+
+    rotMat = &D_1F800020;
+    func_80024AEC(rotMat);
+    RotMatrixZ(obj->unk8C, rotMat);
+    RotMatrixX(obj->unk84, rotMat);
+    RotMatrixY(obj->unk88, rotMat);
+    pos = &D_1F800068;
+    pos->x = obj->x.h.i;
+    D_1F800068.y = obj->y.h.i;
+    D_1F800068.z = obj->z.h.i;
+    mat = &D_1F800000;
+    MulMatrix0(&D_1F8000C0.mat, rotMat, mat);
+    ApplyRotMatrix(pos, mat->t);
+    mat->t[0] += D_1F8000C0.mat.t[0];
+    D_1F800000.t[1] += D_1F8000C0.mat.t[1];
+    D_1F800000.t[2] += D_1F8000C0.mat.t[2];
+    SetRotMatrix(mat);
+    SetTransMatrix(mat);
+
+    poly = (X14PolyG3 *)D_1F800164;
+    poly->code = 0x33;
+    if (obj->unk3 == 0) {
+        u8 c;
+
+        poly->b0 = 0;
+        poly->g0 = 0;
+        poly->r0 = 0;
+        poly->b1 = 0;
+        poly->g1 = 0;
+        poly->r1 = 0;
+        c = *(u8 *)&obj->unk30;
+        poly->b2 = c;
+        poly->g2 = c;
+        poly->r2 = c;
+    } else if (obj->unk3 == 4) {
+        switch (*(s16 *)&obj->unkAC) {
+        case 0: {
+            u16 c0 = obj->unk74;
+            u16 c1;
+            u16 c2;
+            u8 q;
+
+            poly->b0 = c0;
+            q = (u8)c0 / 3U;
+            poly->g0 = q;
+            poly->r0 = q;
+            c1 = obj->unk76;
+            poly->b1 = c1;
+            q = (u8)c1 / 3U;
+            poly->g1 = q;
+            poly->r1 = q;
+            c2 = obj->unk78;
+            poly->b2 = c2;
+            q = (u8)c2 / 3U;
+            poly->g2 = q;
+            poly->r2 = q;
+            break;
+        }
+        case 1: {
+            u16 c0 = obj->unk74;
+            u16 c1;
+            u16 c2;
+
+            poly->b0 = c0;
+            poly->g0 = c0;
+            poly->r0 = c0;
+            c1 = obj->unk76;
+            poly->b1 = c1;
+            poly->g1 = c1;
+            poly->r1 = c1;
+            c2 = obj->unk78;
+            poly->b2 = c2;
+            poly->g2 = c2;
+            poly->r2 = c2;
+            break;
+        }
+        case 2: {
+            u8 c0 = *(u8 *)&obj->unk74;
+            u8 c1;
+            u8 c2;
+
+            poly->b0 = 0;
+            poly->g0 = c0;
+            poly->r0 = c0;
+            c1 = *(u8 *)&obj->unk76;
+            poly->b1 = 0;
+            poly->g1 = c1;
+            poly->r1 = c1;
+            c2 = *(u8 *)&obj->unk78;
+            poly->b2 = 0;
+            poly->g2 = c2;
+            poly->r2 = c2;
+            break;
+        }
+        }
+    }
+
+    gte_ldv3(&obj->unkB4, obj->padBC, &obj->unkC4);
+    gte_rtpt();
+    gte_stsxy3_m(*(u32 *)&poly->x0, *(u32 *)&poly->x1, *(u32 *)&poly->x2);
+    gte_avsz3();
+    gte_stotz(&D_1F800070);
+
+    if (obj->unkB != 0) {
+        func_80045C00(&poly->tag, D_1F8001E0 + 0x10, D_1F800070, obj->unkF, 0x06000000);
+    } else {
+        func_80045BA4(&poly->tag, D_1F8001E0 + 0x10, D_1F800070, obj->unkF, 0x06000000);
+    }
+    D_1F800164 += sizeof(*poly);
+    mode = D_1F800164;
+    SetDrawMode(mode, 0, 0, (GetGraphType() == 1 || GetGraphType() == 2) ? 0x80 : 0x20, NULL);
+    if (obj->unkB != 0) {
+        AddPrim(D_1F8001E0 + (obj->unkF * 4 + 0x10), mode);
+    } else {
+        AddPrim(D_1F8001E0 + (D_1F800070 * 4 + 0x10) + obj->unkF * 4, mode);
+    }
+    D_1F800164 += 0xC;
+}
+
+/* Transform and submit a semi-transparent Gouraud quad and its draw mode. */
+void func_8011812C(Obj *obj) {
+    GteMatrix *rotMat;
+    GteMatrix *mat;
+    GteSVec *pos;
+    X14PolyG4 *poly;
+    void *mode;
+    u16 c0, c1, c2, c3;
+    u8 q;
+    void *v3;
+
+    rotMat = &D_1F800020;
+    func_80024AEC(rotMat);
+    RotMatrixZ(obj->unk8C, rotMat);
+    RotMatrixX(obj->unk84, rotMat);
+    RotMatrixY(obj->unk88, rotMat);
+    pos = &D_1F800068;
+    pos->x = obj->x.h.i;
+    D_1F800068.y = obj->y.h.i;
+    D_1F800068.z = obj->z.h.i;
+    mat = &D_1F800000;
+    MulMatrix0(&D_1F8000C0.mat, rotMat, mat);
+    ApplyRotMatrix(pos, mat->t);
+    mat->t[0] += D_1F8000C0.mat.t[0];
+    D_1F800000.t[1] += D_1F8000C0.mat.t[1];
+    D_1F800000.t[2] += D_1F8000C0.mat.t[2];
+    SetRotMatrix(mat);
+    SetTransMatrix(mat);
+
+    poly = (X14PolyG4 *)D_1F800164;
+    poly->code = 0x3B;
+    c0 = obj->unk74;
+    poly->b0 = c0;
+    q = (u8)c0 / 3U;
+    poly->g0 = q;
+    poly->r0 = q;
+    c1 = obj->unk76;
+    poly->b1 = c1;
+    q = (u8)c1 / 3U;
+    poly->g1 = q;
+    poly->r1 = q;
+    c2 = obj->unk78;
+    poly->b2 = c2;
+    q = (u8)c2 / 3U;
+    poly->g2 = q;
+    poly->r2 = q;
+    c3 = obj->unk7A;
+    poly->b3 = c3;
+    q = (u8)c3 / 3U;
+    poly->g3 = q;
+    poly->r3 = q;
+
+    v3 = &obj->unkCC;
+    gte_ldv3(&obj->unkB4, obj->padBC, &obj->unkC4);
+    gte_rtpt();
+    gte_stsxy3_m(*(u32 *)&poly->x0, *(u32 *)&poly->x1, *(u32 *)&poly->x2);
+    gte_ldv0(v3);
+    gte_rtps();
+    gte_avsz4();
+    gte_stotz(&D_1F800070);
+    gte_stsxy(&poly->x3);
+
+    func_80045BA4(&poly->tag, D_1F8001E0 + 0x10, D_1F800070, obj->unkF, 0x08000000);
+    D_1F800164 += sizeof(*poly);
+    mode = D_1F800164;
+    SetDrawMode(mode, 0, 0, (GetGraphType() == 1 || GetGraphType() == 2) ? 0x80 : 0x20, NULL);
+    AddPrim(D_1F8001E0 + (D_1F800070 * 4 + 0x10) + obj->unkF * 4, mode);
+    D_1F800164 += 0xC;
+}
 
 extern s32 D_8009BCBC;
 

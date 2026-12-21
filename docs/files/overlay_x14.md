@@ -141,10 +141,10 @@ table shares the start of the module's read-only section with the label
 | `func_8011C47C` | Link the second object or select the contact reaction by mode and relative X. |
 | `func_8011CE54` | Load the animation delay and check for a nearby action in area seven. |
 | `func_8011D534` | Face the camera and cycle the area-seven actions or wait for the next choice. |
+| `func_80117D3C` | Transform and submit a semi-transparent Gouraud triangle (`POLY_G3`) and its draw mode using GTE macros. |
+| `func_8011812C` | Transform and submit a semi-transparent Gouraud quad (`POLY_G4`) and its draw mode using GTE macros. |
 
-All other functions in this file are still `INCLUDE_ASM`.
-
-`func_80117D3C` and `func_8011812C` transfer vertices directly to the GTE and read back projected coordinates. Both remain in assembly.
+All local functions in `x14` are matched.
 
 ## Spawn results
 
