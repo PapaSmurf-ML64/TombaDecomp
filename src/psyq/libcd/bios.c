@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern s32 D_80095FF8, D_80096000, D_80096294;
+extern s32 D_80095FF8, D_80096000, D_80096004, D_80096294;
 extern u8 D_80096008[];
 extern volatile u8 *D_800962B0, *D_800962B4, *D_800962B8, *D_800962BC;
 extern volatile u32 *D_800962C0;
@@ -13,9 +13,11 @@ void callback(void);
 
 extern u8 D_80016160[];
 extern char D_8001616C[], D_800962CC[];
-extern char D_80016070[], D_80016080[], D_800160F8[], D_80016100[];
+extern char D_80016070[], D_80016080[], D_8001609C[], D_800160A8[];
+extern char D_800160C4[], D_800160D8[], D_800160F8[], D_80016100[];
 extern char D_8001610C[], D_80016114[], D_80016124[], D_80016178[];
 extern char *D_80096010[], *D_80096090[];
+extern s32 D_800960B0[], D_800961B0[];
 extern s32 D_80096130[][32];
 extern s32 D_8009B2C0, D_8009B2C4;
 extern char *D_8009B2C8;
@@ -65,8 +67,91 @@ static inline void poll_callback(void) {
     *D_800962B0 = bank;
 }
 
-/* NONMATCHING notes: blocked on rodata ownership — switch jump table jtbl_800160E4 lives in asm/data/6150.rodata.s referencing local jlabels inside getintr.s. */
-INCLUDE_ASM("asm/nonmatchings/psyq/libcd/bios", getintr);
+/* Read and acknowledge the pending CD interrupt, update state buffers, and return event flags. */
+s32 getintr(void) {
+    volatile u8 intr;
+    u8 result[8];
+    s32 i;
+    s32 j;
+    s32 err;
+
+    *D_800962B0 = 1;
+    intr = *D_800962BC & 7;
+    if (intr == 0) {
+        return 0;
+    }
+    err = 0;
+    while (intr != (*D_800962BC & 7)) {
+        intr = *D_800962BC & 7;
+    }
+    for (i = 0; i < 8 && (*D_800962B0 & 0x20); i++) {
+        result[i] = *D_800962B4;
+    }
+    for (j = i; j < 8; j++) {
+        result[j] = 0;
+    }
+    *D_800962B0 = 1;
+    *D_800962BC = 7;
+    *D_800962B8 = 7;
+
+    if (intr != 3 || D_800961B0[D_8009600D] != 0) {
+        if ((*(u32 *)&D_80095FFC & 0x10) == 0 && (result[0] & 0x10)) {
+            D_80096004++;
+        }
+        *(u32 *)&D_80095FFC = *(volatile u8 *)&result[0];
+        D_80096000 = result[1];
+        err = *(u32 *)&D_80095FFC & 0x1D;
+    }
+    if (intr == 5 && D_80095FF8 > 0) {
+        printf(D_8001609C);
+        if (D_80095FF8 > 0) {
+            printf(D_800160A8, D_80096010[D_8009600D], *(u32 *)&D_80095FFC, D_80096000);
+        }
+    }
+    switch (intr) {
+    case 3:
+        if (err) {
+            D_800962C8[0] = 5;
+            copy_result(D_8009B2A8, result);
+            return 2;
+        }
+        if (D_800960B0[D_8009600D]) {
+            D_800962C8[0] = 3;
+            copy_result(D_8009B2A8, result);
+            return 1;
+        }
+        D_800962C8[0] = 2;
+        copy_result(D_8009B2A8, result);
+        return 2;
+    case 2:
+        D_800962C8[0] = err ? 5 : 2;
+        copy_result(D_8009B2A8, result);
+        return 2;
+    case 1:
+        if (err && i == 1) {
+            err = 0;
+        }
+        D_800962C9 = err ? 5 : 1;
+        copy_result(D_8009B2B0, result);
+        *D_800962B0 = 0;
+        *D_800962BC = 0;
+        return 4;
+    case 4:
+        D_800962C9 = D_800962CA = 4;
+        copy_result(D_8009B2B8, result);
+        copy_result(D_8009B2B0, result);
+        return 4;
+    case 5:
+        D_800962C8[0] = D_800962C9 = 5;
+        copy_result(D_8009B2A8, result);
+        copy_result(D_8009B2B0, result);
+        return 6;
+    default:
+        puts(D_800160C4);
+        printf(D_800160D8, intr);
+        return 0;
+    }
+}
 
 /* Wait for the current CD command to complete, or poll its status when mode is nonzero. */
 s32 CD_sync(s32 mode, void *result) {
