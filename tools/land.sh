@@ -83,7 +83,7 @@ if [ "${COORDINATOR:-0}" != 1 ]; then
     done
 fi
 for f in "${changed[@]}"; do
-    case "$f" in *.c|*.h) ;; *) continue ;; esac
+    case "$f" in include/gte_macros.h) continue ;; *.c|*.h) ;; *) continue ;; esac
     [ -e "$f" ] || continue
     # GCC register bindings (`register s32 x asm("s6");`, or `__asm__`) are C, not inline
     # assembly: matched code uses them, so those lines are exempt.

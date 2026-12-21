@@ -12,6 +12,9 @@ CC1      := tools/gcc/2.7.2/cc1
 CFLAGS   := -O2 -G0 -quiet
 CPPFLAGS := -P -undef -nostdinc -Iinclude -D_LANGUAGE_C -Dmips -D__GNUC__=2
 MASPSX   := python3 tools/maspsx/maspsx.py --aspsx-version=2.56 --expand-div
+REORDER  := python3 tools/as_reorder.py
+REORDER_C := $(shell grep -v '^[[:space:]]*\(\#\|$$\)' config/reorder_srcs.txt 2>/dev/null)
+REORDER_O := $(patsubst %.c,$(BUILD)/%.o,$(REORDER_C))
 
 # asm/nonmatchings/ is pulled in by INCLUDE_ASM, so it is not assembled directly.
 S_FILES  := $(shell find -L asm -name '*.s' -not -path 'asm/nonmatchings/*' -not -path 'asm/overlays/*')
@@ -24,6 +27,10 @@ all: $(BUILD)/SCUS_942.36
 $(BUILD)/%.o: %.s
 	@mkdir -p $(dir $@)
 	$(AS) $(ASFLAGS) -o $@ $<
+
+$(REORDER_O): $(BUILD)/%.o: %.c $(wildcard include/*.h) config/reorder_srcs.txt
+	@mkdir -p $(dir $@)
+	cpp $(CPPFLAGS) $< | $(CC1) $(CFLAGS) | $(REORDER) | $(AS) $(ASFLAGS) -o $@
 
 $(BUILD)/src/%.o: src/%.c $(wildcard include/*.h)
 	@mkdir -p $(dir $@)

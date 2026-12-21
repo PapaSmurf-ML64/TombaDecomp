@@ -83,7 +83,19 @@ def require_definition(lines, func):
         sys.exit(f'{func}: no compiler definition. Check for an INCLUDE_ASM stub or a wrong source file.')
 
 
-def compile_c(cfile, func, gcc, aspsx, cflags, verbose):
+def is_reorder_src(cfile):
+    cfg = os.path.join(ROOT, 'config', 'reorder_srcs.txt')
+    if not os.path.exists(cfg):
+        return False
+    rel = os.path.relpath(os.path.abspath(cfile), ROOT)
+    for line in open(cfg):
+        s = line.strip()
+        if s and not s.startswith('#') and s == rel:
+            return True
+    return False
+
+
+def compile_c(cfile, func, gcc, aspsx, cflags, verbose, reorder=False):
     gdir = os.path.join(ROOT, 'tools', 'gcc', gcc)
     with tempfile.TemporaryDirectory() as td:
         i, s, ms, o = (os.path.join(td, n) for n in ('a.i', 'a.s', 'b.s', 'a.o'))
@@ -91,8 +103,12 @@ def compile_c(cfile, func, gcc, aspsx, cflags, verbose):
                         '-D_LANGUAGE_C', '-Dmips', '-D__GNUC__=2', cfile, '-o', i], check=True)
         subprocess.run([os.path.join(gdir, 'cc1'), '-quiet', *cflags.split(), i, '-o', s], check=True)
         with open(s) as fi, open(ms, 'w') as fo:
-            subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'maspsx', 'maspsx.py'),
-                            f'--aspsx-version={aspsx}', '--expand-div'], stdin=fi, stdout=fo, check=True)
+            if reorder:
+                subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'as_reorder.py')],
+                               stdin=fi, stdout=fo, check=True)
+            else:
+                subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'maspsx', 'maspsx.py'),
+                                f'--aspsx-version={aspsx}', '--expand-div'], stdin=fi, stdout=fo, check=True)
         with open(ms) as output:
             require_definition(output, func)
             if verbose:
@@ -177,12 +193,14 @@ def main():
     ap.add_argument('--gcc', default='2.7.2')
     ap.add_argument('--aspsx', default='2.56')
     ap.add_argument('--cflags', default='-O2 -G0')
+    ap.add_argument('--reorder', action='store_true')
     ap.add_argument('-v', action='store_true')
     a = ap.parse_args()
+    reorder = a.reorder or is_reorder_src(a.cfile)
     ow, om, ot = original(a.func, a.cfile)
     while ow and ow[-1] == 0 and len(ow) > 2 and ow[-2] != 0x03E00008:
         ow.pop(); om.pop(); ot.pop()
-    cw, cm, ct = parse_dump(compile_c(a.cfile, a.func, a.gcc, a.aspsx, a.cflags, a.v), a.func)
+    cw, cm, ct = parse_dump(compile_c(a.cfile, a.func, a.gcc, a.aspsx, a.cflags, a.v, reorder=reorder), a.func)
     n = max(len(ow), len(cw))
     bad = 0
     for k in range(n):

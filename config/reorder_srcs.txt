@@ -1,0 +1,3 @@
+# Source files in src/psyq/extra/ originally assembled in MIPS reorder mode
+# (bypassing maspsx --aspsx-version=2.56; see docs/RULES.md Rule 4).
+# Paths are relative to the repository root, one per line.
