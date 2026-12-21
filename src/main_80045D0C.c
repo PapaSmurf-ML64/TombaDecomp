@@ -904,7 +904,7 @@ void func_8004C1E4(u8 *a0) {
     func_8004C258(&s, 0, *(s16 *)(a0 + 0x1E));
 }
 
-/* NONMATCHING notes: 12/651 words differ in pointer UV scheduling. Bind the widened selector to a1 and shift into a0 before scratchpad setup, then use a separate u8 texture width and reuse the height local. */
+/* NONMATCHING notes: 2/651 (u8 v1 in v1: u3 copy uses a2 instead of v1) or 3/651 (u32 v1 reused for v1 and u3: all registers match, palette add schedules 2 slots early) words differ in pointer UV block. K&R s16 palette/tpage + s1/a1/a0 binds + volatile v0 read and u1 store match the rest. */
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004C258);
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004CC84);
