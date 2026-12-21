@@ -1,5 +1,6 @@
 #include "common.h"
 #include "agentS_obj.h"
+#include "gte_macros.h"
 
 extern s16 D_8012A5B4[], D_8012A5B6[], D_8012A5B8[];
 extern void *D_8012CF40[];
@@ -1806,19 +1807,377 @@ void func_8011E584(Obj *obj) {
 #undef X09_PROJECT_PAIR
 #undef X09_PROJECT
 
-/* The following four primitive handlers use direct GTE operations. */
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011ECB0);
+typedef struct {
+    s16 x, y, z;
+    u16 uv;
+} X09Vert;
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011EE90);
+typedef struct {
+    u16 clut;
+    u16 tpage;
+    u32 rgb;
+    X09Vert v0, v1, v2;
+} X09SrcFT3;
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011F108);
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    u16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
+    u16 x1, y1;
+    u8 u1, v1;
+    u16 tpage;
+    u16 x2, y2;
+    u8 u2, v2;
+    u16 pad;
+} X09PolyFT3;
 
-INCLUDE_ASM("asm/overlays/x09/nonmatchings/x09_event", func_8011F324);
+/* Project and submit a group of flat-textured triangles to the ordering table. */
+u8 *func_8011ECB0(void *model, void *ot) {
+    u32 count = *(u32 *)model;
+    u32 *otEntry;
 
-u8 *func_8011ECB0(void *, void *);
-u8 *func_8011EE90(void *, void *);
-u8 *func_8011F108(void *, void *);
-u8 *func_8011F324(void *, void *);
+    model = (u8 *)model + 4;
+    if (count != 0) {
+        u32 tagLen = 0x07000000;
+
+        do {
+            X09PolyFT3 *poly;
+
+            gte_ldv3c(&((X09SrcFT3 *)model)->v0);
+            gte_rtpt();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 < 0) {
+                goto next;
+            }
+            gte_nclip();
+            gte_stopz(&D_1F800070);
+            if (D_1F800070 <= 0) {
+                goto next;
+            }
+            gte_avsz3();
+            gte_stotz_m(otEntry);
+            poly = (X09PolyFT3 *)D_1F800164;
+            gte_stsxy3_m(*(u32 *)&poly->x0, *(u32 *)&poly->x1, *(u32 *)&poly->x2);
+            if (poly->y0 > 240 && poly->y1 > 240 && poly->y2 > 240) {
+                goto next;
+            }
+            if (poly->x0 > 320 && poly->x1 > 320 && poly->x2 > 320) {
+                goto next;
+            }
+            *(u32 *)&poly->r0 = ((X09SrcFT3 *)model)->rgb;
+            poly->clut = ((X09SrcFT3 *)model)->clut;
+            poly->tpage = ((X09SrcFT3 *)model)->tpage;
+            *(u16 *)&poly->u0 = ((X09SrcFT3 *)model)->v0.uv;
+            *(u16 *)&poly->u1 = ((X09SrcFT3 *)model)->v1.uv;
+            *(u16 *)&poly->u2 = ((X09SrcFT3 *)model)->v2.uv;
+            otEntry = (u32 *)(((s32)otEntry << 2) + (u32)ot);
+            if ((u32)((u8 *)otEntry - D_1F8001E0) < 0xCA0) {
+                u32 prev = *otEntry;
+
+                *otEntry = (u32)poly;
+                poly->tag = prev | tagLen;
+                D_1F800164 += sizeof(*poly);
+            }
+        next:
+            model = (u8 *)model + sizeof(X09SrcFT3);
+        } while (--count != 0);
+    }
+    return (u8 *)model;
+}
+
+typedef struct {
+    u16 clut;
+    u16 tpage;
+    u32 rgb;
+    X09Vert v0, v1, v2, v3;
+} X09SrcFT4;
+
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    u16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
+    u16 x1, y1;
+    u8 u1, v1;
+    u16 tpage;
+    u16 x2, y2;
+    u8 u2, v2;
+    u16 pad2;
+    u16 x3, y3;
+    u8 u3, v3;
+    u16 pad3;
+} X09PolyFT4;
+
+typedef struct {
+    u16 clut;
+    u16 tpage;
+    u32 rgb0;
+    u32 rgb1;
+    u32 rgb2;
+    X09Vert v0, v1, v2;
+} X09SrcGT3;
+
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    u16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
+    u8 r1, g1, b1, pad1;
+    u16 x1, y1;
+    u8 u1, v1;
+    u16 tpage;
+    u8 r2, g2, b2, pad2;
+    u16 x2, y2;
+    u8 u2, v2;
+    u16 pad3;
+} X09PolyGT3;
+
+typedef struct {
+    u16 clut;
+    u16 tpage;
+    u32 rgb0;
+    u32 rgb1;
+    u32 rgb2;
+    u32 rgb3;
+    X09Vert v0, v1, v2, v3;
+} X09SrcGT4;
+
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    u16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
+    u8 r1, g1, b1, pad1;
+    u16 x1, y1;
+    u8 u1, v1;
+    u16 tpage;
+    u8 r2, g2, b2, pad2;
+    u16 x2, y2;
+    u8 u2, v2;
+    u16 pad3;
+    u8 r3, g3, b3, pad4;
+    u16 x3, y3;
+    u8 u3, v3;
+    u16 pad5;
+} X09PolyGT4;
+
+/* Project and submit a group of flat-textured quads to the ordering table. */
+u8 *func_8011EE90(void *model, void *ot) {
+    u32 count = *(u32 *)model;
+    u32 *otEntry;
+
+    model = (u8 *)model + 4;
+    if (count != 0) {
+        u32 tagLen = 0x09000000;
+
+        do {
+            X09PolyFT4 *poly;
+            u8 *fb;
+            u32 diff;
+
+            gte_ldv3c(&((X09SrcFT4 *)model)->v0);
+            gte_rtpt();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 < 0) {
+                goto next;
+            }
+            gte_nclip();
+            gte_stopz(&D_1F800070);
+            if (D_1F800070 <= 0) {
+                goto next;
+            }
+            poly = (X09PolyFT4 *)D_1F800164;
+            gte_stsxy3_m(*(u32 *)&poly->x0, *(u32 *)&poly->x1, *(u32 *)&poly->x2);
+            gte_ldv0(&((X09SrcFT4 *)model)->v3);
+            gte_rtps();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 & 0x7F810000) {
+                goto next;
+            }
+            gte_avsz4();
+            gte_stotz_m(otEntry);
+            gte_stsxy(&poly->x3);
+            if (poly->y0 > 240 && poly->y1 > 240 && poly->y2 > 240 && poly->y3 > 240) {
+                goto next;
+            }
+            if (poly->x0 > 320 && poly->x1 > 320 && poly->x2 > 320 && poly->x3 > 320) {
+                goto next;
+            }
+            *(u32 *)&poly->r0 = ((X09SrcFT4 *)model)->rgb;
+            poly->clut = ((X09SrcFT4 *)model)->clut;
+            poly->tpage = ((X09SrcFT4 *)model)->tpage;
+            *(u16 *)&poly->u0 = ((X09SrcFT4 *)model)->v0.uv;
+            *(u16 *)&poly->u1 = ((X09SrcFT4 *)model)->v1.uv;
+            *(u16 *)&poly->u2 = ((X09SrcFT4 *)model)->v2.uv;
+            *(u16 *)&poly->u3 = ((X09SrcFT4 *)model)->v3.uv;
+            otEntry = (u32 *)(((s32)otEntry << 2) + (u32)ot);
+            fb = D_1F8001E0;
+            diff = (u8 *)otEntry - fb;
+            if (diff < 4) {
+                otEntry = (u32 *)(fb + 0x10);
+            } else if (diff >= 0xCA0) {
+                goto next;
+            }
+            {
+                u32 prev = *otEntry;
+
+                *otEntry = (u32)poly;
+                poly->tag = prev | tagLen;
+                D_1F800164 += sizeof(*poly);
+            }
+        next:
+            model = (u8 *)model + sizeof(X09SrcFT4);
+        } while (--count != 0);
+    }
+    return (u8 *)model;
+}
+
+/* Project and submit a group of Gouraud-textured triangles to the ordering table. */
+u8 *func_8011F108(void *model, void *ot) {
+    u32 count = *(u32 *)model;
+    u32 *otEntry;
+
+    model = (u8 *)model + 4;
+    if (count != 0) {
+        u32 tagLen = 0x09000000;
+
+        do {
+            X09PolyGT3 *poly;
+            u8 *fb;
+            u32 diff;
+
+            gte_ldv3c(&((X09SrcGT3 *)model)->v0);
+            gte_rtpt();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 < 0) {
+                goto next;
+            }
+            gte_nclip();
+            gte_stopz(&D_1F800070);
+            if (D_1F800070 <= 0) {
+                goto next;
+            }
+            gte_avsz3();
+            gte_stotz_m(otEntry);
+            poly = (X09PolyGT3 *)D_1F800164;
+            gte_stsxy3_m(*(u32 *)&poly->x0, *(u32 *)&poly->x1, *(u32 *)&poly->x2);
+            if (poly->y0 > 240 && poly->y1 > 240 && poly->y2 > 240) {
+                goto next;
+            }
+            if (poly->x0 > 320 && poly->x1 > 320 && poly->x2 > 320) {
+                goto next;
+            }
+            *(u32 *)&poly->r0 = ((X09SrcGT3 *)model)->rgb0;
+            *(u32 *)&poly->r1 = ((X09SrcGT3 *)model)->rgb1;
+            *(u32 *)&poly->r2 = ((X09SrcGT3 *)model)->rgb2;
+            poly->clut = ((X09SrcGT3 *)model)->clut;
+            poly->tpage = ((X09SrcGT3 *)model)->tpage;
+            *(u16 *)&poly->u0 = ((X09SrcGT3 *)model)->v0.uv;
+            *(u16 *)&poly->u1 = ((X09SrcGT3 *)model)->v1.uv;
+            *(u16 *)&poly->u2 = ((X09SrcGT3 *)model)->v2.uv;
+            poly->code = 0x34;
+            otEntry = (u32 *)(((s32)otEntry << 2) + (u32)ot);
+            fb = D_1F8001E0;
+            diff = (u8 *)otEntry - fb;
+            if (diff < 4) {
+                otEntry = (u32 *)(fb + 0x10);
+            } else if (diff >= 0xCA0) {
+                goto next;
+            }
+            {
+                u32 prev = *otEntry;
+
+                *otEntry = (u32)poly;
+                poly->tag = prev | tagLen;
+                D_1F800164 += sizeof(*poly);
+            }
+        next:
+            model = (u8 *)model + sizeof(X09SrcGT3);
+        } while (--count != 0);
+    }
+    return (u8 *)model;
+}
+
+/* Project and submit a group of Gouraud-textured quads to the ordering table. */
+u8 *func_8011F324(void *model, void *ot) {
+    u32 count = *(u32 *)model;
+    u32 *otEntry;
+
+    model = (u8 *)model + 4;
+    if (count != 0) {
+        u32 tagLen = 0x0C000000;
+
+        do {
+            X09PolyGT4 *poly;
+            u8 *fb;
+            u32 diff;
+
+            gte_ldv3c(&((X09SrcGT4 *)model)->v0);
+            gte_rtpt();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 < 0) {
+                goto next;
+            }
+            gte_nclip();
+            gte_stopz(&D_1F800070);
+            if (D_1F800070 <= 0) {
+                goto next;
+            }
+            poly = (X09PolyGT4 *)D_1F800164;
+            gte_stsxy3_m(*(u32 *)&poly->x0, *(u32 *)&poly->x1, *(u32 *)&poly->x2);
+            gte_ldv0(&((X09SrcGT4 *)model)->v3);
+            gte_rtps();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 & 0x7F810000) {
+                goto next;
+            }
+            gte_avsz4();
+            gte_stotz_m(otEntry);
+            gte_stsxy(&poly->x3);
+            if (poly->y0 > 240 && poly->y1 > 240 && poly->y2 > 240 && poly->y3 > 240) {
+                goto next;
+            }
+            if (poly->x0 > 320 && poly->x1 > 320 && poly->x2 > 320 && poly->x3 > 320) {
+                goto next;
+            }
+            *(u32 *)&poly->r0 = ((X09SrcGT4 *)model)->rgb0;
+            *(u32 *)&poly->r1 = ((X09SrcGT4 *)model)->rgb1;
+            *(u32 *)&poly->r2 = ((X09SrcGT4 *)model)->rgb2;
+            *(u32 *)&poly->r3 = ((X09SrcGT4 *)model)->rgb3;
+            poly->clut = ((X09SrcGT4 *)model)->clut;
+            poly->tpage = ((X09SrcGT4 *)model)->tpage;
+            *(u16 *)&poly->u0 = ((X09SrcGT4 *)model)->v0.uv;
+            *(u16 *)&poly->u1 = ((X09SrcGT4 *)model)->v1.uv;
+            *(u16 *)&poly->u2 = ((X09SrcGT4 *)model)->v2.uv;
+            *(u16 *)&poly->u3 = ((X09SrcGT4 *)model)->v3.uv;
+            poly->code = 0x3C;
+            otEntry = (u32 *)(((s32)otEntry << 2) + (u32)ot);
+            fb = D_1F8001E0;
+            diff = (u8 *)otEntry - fb;
+            if (diff < 4) {
+                otEntry = (u32 *)(fb + 0x10);
+            } else if (diff >= 0xCA0) {
+                goto next;
+            }
+            {
+                u32 prev = *otEntry;
+
+                *otEntry = (u32)poly;
+                poly->tag = prev | tagLen;
+                D_1F800164 += sizeof(*poly);
+            }
+        next:
+            model = (u8 *)model + sizeof(X09SrcGT4);
+        } while (--count != 0);
+    }
+    return (u8 *)model;
+}
+
 u8 *func_8002564C(void *, void *, void *);
 u8 *func_80025810(void *, void *, void *);
 u8 *func_80025A38(void *, void *, void *);

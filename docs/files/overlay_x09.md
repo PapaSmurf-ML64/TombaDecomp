@@ -86,7 +86,10 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_80120C78` | Run the object-pair check for types other than 0x1C. | matched |
 | `func_8011C6BC` | Clear motion, update the linked object rotation, and enter substate 3. | matched |
 | `func_8011E584` | Rotate and mirror the sprite parts, apply object color and submit visible textured quads. Proposed name: `x09_DrawSpriteParts`. | matched |
-| `func_8011ECB0`, `func_8011EE90`, `func_8011F108`, `func_8011F324` | Process primitive groups for `func_8011F5C4` using direct GTE operations. | handwritten assembly |
+| `func_8011ECB0` | Project and submit a group of flat-textured triangles (`POLY_FT3`) to the ordering table using GTE macros. | matched |
+| `func_8011EE90` | Project and submit a group of flat-textured quads (`POLY_FT4`) to the ordering table using GTE macros. | matched |
+| `func_8011F108` | Project and submit a group of Gouraud-textured triangles (`POLY_GT3`) to the ordering table using GTE macros. | matched |
+| `func_8011F324` | Project and submit a group of Gouraud-textured quads (`POLY_GT4`) to the ordering table using GTE macros. | matched |
 | `func_8011F5C4` | Submit the model primitive groups to the ordering table. | matched. Proposed name: `x09_SubmitModelPrims`. |
 | `func_80123870` | Advance the animation while substate 6 is zero. | matched |
 | `func_80127E40` | Select the animation and starting frame. | matched |
@@ -145,7 +148,7 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `func_80123168` | Dispatch movement and hit reactions, then respawn at the saved position. | matched |
 | `func_801211A0` | Wait for the camera or a subtype timer and check for a fall while active. | matched |
 
-All other functions remain in assembly.
+All local functions in `x09` are matched.
 
 ## Camera ranges
 
