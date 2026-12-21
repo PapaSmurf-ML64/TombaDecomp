@@ -325,7 +325,7 @@ void DeliverEvent(u32 event, s32 spec);
 s32 ClearImage(TileRect *, u8, u8, u8);
 s32 MoveImage(TileRect *, s32, s32);
 void SetDrawLoad(void *packet, TileRect *rect);
-void PutDispEnv(void *);
+void *PutDispEnv(void *);
 void *PutDrawEnv(void *);
 void *SetDefDispEnv(void *, s32, s32, s32, s32);
 void func_8003EF50(void *, void *);
