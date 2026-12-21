@@ -145,7 +145,7 @@ segments:
       - [0x4C204, c, psyq/libc2/strncat]
       - [0x4C278, c, psyq/libc2/strncpy]
       - [0x4C2F0, c, psyq/libc2/strstr]
-      - [0x4C364, asm, psyq/libc2/printf]
+      - [0x4C364, c, psyq/libc2/printf]
       - [0x4C3A0, c, psyq/libc2/prnt]
       - [0x4CA28, c, psyq/libc2/ctype]
       - [0x4CA88, c, psyq/libc2/memchr]

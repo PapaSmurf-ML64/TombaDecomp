@@ -61,6 +61,7 @@ PSYQ_C = {
     'psyq/libc2/memchr',
     'psyq/libc2/memcpy',
     'psyq/libc2/memset',
+    'psyq/libc2/printf',
     'psyq/libc2/prnt',
     'psyq/libc2/putchar',
     'psyq/libc2/puts',
