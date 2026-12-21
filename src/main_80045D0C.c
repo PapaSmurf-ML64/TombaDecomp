@@ -1,5 +1,47 @@
 #include "common.h"
+#include "gte_macros.h"
 #include "agentM4_list.h"
+
+extern s32 D_1F80008C;
+void SetShadeTex(void *, s32);
+
+typedef struct {
+    u32 tag;
+    u8 r, g, b, code;
+    s16 x0, y0;
+    u32 uv0;
+    s16 x1, y1;
+    u32 uv1;
+    s16 x2, y2;
+    u16 uv2, pad;
+    s16 x3, y3;
+    u16 uv3, pad2;
+} ScreenQuad;
+
+typedef struct {
+    u32 uv0, uv1;
+    u16 uv2;
+    u8 width, height;
+    u16 uv3;
+    u8 x, y;
+} ScreenPart;
+
+typedef struct {
+    u32 tag;
+    u8 r, g, b, code;
+    s16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
+    s16 x1, y1;
+    u8 u1, v1;
+    u16 tpage;
+    s16 x2, y2;
+    u8 u2, v2;
+    u16 pad1;
+    s16 x3, y3;
+    u8 u3, v3;
+    u16 pad2;
+} WinPolyFT4;
 
 s32 func_80051C98(u8 *, u8 *);
 void func_80046428(void *);
@@ -423,21 +465,724 @@ void func_80046CDC(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80046EC0);
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80047FC8);
+#define ROT_PROJECT(origin, table, dx, dy, angle, turn) \
+    ((origin) + (((dx) * (table)[angle]) >> 12) + \
+     (((dy) * (table)[((angle) + (turn)) & 255]) >> 12))
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_800487A4);
+/* Project object origin with GTE and draw rotated tinted quads for each animation part. */
+void func_80047FC8(Obj *obj_arg) {
+    /* Keep obj in s2 so part pointer takes s1 and stack slots match retail. */
+    register Obj *obj asm("s2") = obj_arg;
+    s32 clipped;
+    s32 screen;
+    u16 x, y;
+    u16 back, angle;
+    s16 *frame;
+    s32 count;
+    ScreenPart *part;
+    ScreenQuad *q;
+    s32 failed;
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80048BF0);
+    D_1F800060.x = obj->x.h.i;
+    D_1F800060.y = obj->y.h.i;
+    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+        D_1F800060.z = obj->z.h.i >> 2;
+    } else {
+        D_1F800060.z = obj->z.h.i;
+    }
+    /* Identical-arm branch collapses in jump2 after preventing CSE of &D_1F8000C0 across SetRotMatrix. */
+    if (obj) {
+        SetRotMatrix(&D_1F8000C0.mat);
+    } else {
+        SetRotMatrix(&D_1F8000C0.mat);
+    }
+    SetTransMatrix(&D_1F8000C0.mat);
+    gte_ldv0(&D_1F800060);
+    gte_rtps();
+    gte_stflg(&D_1F80008C);
+    if (D_1F80008C < 0) {
+        clipped = 1;
+    } else {
+        gte_stsxy(&D_1F800070);
+        gte_stszotz(&D_1F800074);
+        clipped = 0;
+    }
+    if (clipped) {
+        return;
+    }
+    screen = D_1F800070;
+    frame = (s16 *)obj->unk3C;
+    x = screen;
+    y = (u32)screen >> 16;
+    back = (obj->unk8C + 128) & 255;
+    angle = obj->unk8C & 255;
+    frame += *(u16 *)obj->unk24 * 2;
+    count = frame[0];
+    part = (ScreenPart *)(*(volatile s32 *)&obj->unk3C + frame[1]);
+    do {
+        s16 dx = (s8)part->x;
+        s16 dy = (s8)part->y;
+        s16 width, height;
+
+        q = (ScreenQuad *)D_1F800164;
+        width = part->width;
+        height = part->height;
+        if (!(obj->unk2E & 1)) {
+            q->x0 = ROT_PROJECT(x, D_8007DB88, -dx, -dy, back, 192);
+            q->y0 = ROT_PROJECT(y, D_8007D988, -dx, -dy, back, 192);
+            q->x1 = ROT_PROJECT(x, D_8007DB88, (width + dx), -dy, angle, 64);
+            q->y1 = ROT_PROJECT(y, D_8007D988, (width + dx), -dy, angle, 64);
+            q->x2 = ROT_PROJECT(x, D_8007DB88, -dx, (height + dy), back, 64);
+            q->y2 = ROT_PROJECT(y, D_8007D988, -dx, (height + dy), back, 64);
+            q->x3 = ROT_PROJECT(x, D_8007DB88, (width + dx), (height + dy), angle, 192);
+            q->y3 = ROT_PROJECT(y, D_8007D988, (width + dx), (height + dy), angle, 192);
+        } else {
+            dx = -(dx + width);
+            q->x1 = ROT_PROJECT(x, D_8007DB88, -dx, -dy, back, 192);
+            q->y1 = ROT_PROJECT(y, D_8007D988, -dx, -dy, back, 192);
+            q->x0 = ROT_PROJECT(x, D_8007DB88, (width + dx), -dy, angle, 64);
+            q->y0 = ROT_PROJECT(y, D_8007D988, (width + dx), -dy, angle, 64);
+            q->x3 = ROT_PROJECT(x, D_8007DB88, -dx, (height + dy), back, 64);
+            q->y3 = ROT_PROJECT(y, D_8007D988, -dx, (height + dy), back, 64);
+            q->x2 = ROT_PROJECT(x, D_8007DB88, (width + dx), (height + dy), angle, 192);
+            q->y2 = ROT_PROJECT(y, D_8007D988, (width + dx), (height + dy), angle, 192);
+        }
+        q->code = 0x2C;
+        if (obj->unk3 == 0) {
+            SetSemiTrans(q, 1);
+        } else {
+            SetSemiTrans(q, 0);
+        }
+        ((u16 *)&q->uv1)[1] = obj->unk1E;
+        ((u16 *)&q->uv0)[1] = obj->unk8;
+        if (obj->unk3 == 0) {
+            if (obj->unkD & 0x40) {
+                q->r = 0x20;
+                q->g = 0x20;
+                q->b = 0x20;
+            } else {
+                q->r = 0x40;
+                q->g = 0x40;
+                q->b = 0x40;
+            }
+        } else {
+            q->r = 0x80;
+            q->g = 0x80;
+            q->b = 0x80;
+        }
+        ((u16 *)&q->uv0)[0] = ((u16 *)&part->uv0)[0] + 0x80;
+        ((u16 *)&q->uv1)[0] = ((u16 *)&part->uv1)[0] + 0x80;
+        *(volatile u16 *)&q->uv2 = part->uv2 + 0x80;
+        /* Raw pointer store prevents D_1F800074 load from hoisting above uv3 store. */
+        *(u16 *)((u8 *)q + 0x24) = part->uv3 + 0x80;
+        {
+            s32 z;
+            u32 flag;
+            s32 offset;
+            register u32 start asm("v0");
+            u32 *entry;
+            u32 previous;
+
+            flag = 0x09000000;
+            z = D_1F800074;
+            offset = (obj->unkF + z) * 4;
+            start = (u32)(D_1F8001E0 + 16);
+            if (offset < 0) {
+                offset = 0;
+            }
+            entry = (u32 *)(offset + start);
+            if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                failed = 1;
+            } else {
+                previous = *entry;
+                *entry = (u32)q;
+                q->tag = previous | flag;
+                failed = 0;
+            }
+        }
+        if (!failed) {
+            D_1F800164 += sizeof(*q);
+        }
+        part++;
+    } while (--count);
+}
+
+/* Project object origin with GTE and draw visible billboard quads mirrored by facing. */
+void func_800487A4(Obj *obj) {
+    s32 clipped;
+    s16 *frame;
+    ScreenPart *part;
+    s32 count;
+    ScreenQuad *q;
+    s32 visible, failed;
+
+    if (!obj->unk24) {
+        return;
+    }
+    D_1F800060.x = obj->x.h.i;
+    D_1F800060.y = obj->y.h.i;
+    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+        D_1F800060.z = obj->z.h.i >> 2;
+    } else {
+        D_1F800060.z = obj->z.h.i;
+    }
+    /* Identical-arm branch collapses in jump2 after preventing CSE of &D_1F8000C0 across SetRotMatrix. */
+    if (obj) {
+        SetRotMatrix(&D_1F8000C0.mat);
+    } else {
+        SetRotMatrix(&D_1F8000C0.mat);
+    }
+    SetTransMatrix(&D_1F8000C0.mat);
+    gte_ldv0(&D_1F800060);
+    gte_rtps();
+    gte_stflg(&D_1F80008C);
+    if (D_1F80008C < 0) {
+        clipped = 1;
+    } else {
+        gte_stsxy(&D_1F800070);
+        gte_stszotz(&D_1F800074);
+        clipped = 0;
+    }
+    if (clipped) {
+        return;
+    }
+    frame = (s16 *)obj->unk3C + *(s16 *)obj->unk24 * 2;
+    part = (ScreenPart *)(*(volatile s32 *)&obj->unk3C + frame[1]);
+    count = frame[0];
+    do {
+        q = (ScreenQuad *)D_1F800164;
+        if (obj->unk2E & 1) {
+            s32 xy = D_1F800070;
+            q->x0 = (s8)part->x + xy;
+            q->y0 = (s8)part->y + (xy >> 16);
+            {
+                register u32 x asm("v0") = *(volatile u16 *)&q->x0;
+                u32 width = part->width;
+                u32 y = *(volatile u16 *)&q->y0;
+
+                q->x2 = x;
+                x = (u16)q->x0;
+                q->y1 = y;
+                q->x1 = x + width;
+            }
+        } else {
+            s32 xy = D_1F800070;
+            q->x0 = xy - (s8)part->x;
+            q->y0 = (s8)part->y + (xy >> 16);
+            {
+                register u32 x asm("v0") = *(volatile u16 *)&q->x0;
+                u32 width = part->width;
+                u32 y = *(volatile u16 *)&q->y0;
+
+                q->x2 = x;
+                x = (u16)q->x0;
+                q->y1 = y;
+                q->x1 = x - width;
+            }
+        }
+        do {
+            u32 height = part->height;
+            q->y2 = q->y0 + height;
+        } while (0);
+        do {
+            q->x3 = q->x1;
+            q->y3 = q->y2;
+        } while (0);
+        if (*(volatile u16 *)&q->y0 < 224 || *(volatile u16 *)&q->y1 < 224 ||
+            *(volatile u16 *)&q->y2 < 224 || *(volatile u16 *)&q->y3 < 224) {
+            if (*(volatile u16 *)&q->x0 < 320 || *(volatile u16 *)&q->x1 < 320 ||
+                *(volatile u16 *)&q->x2 < 320 || *(volatile u16 *)&q->x3 < 320) {
+                visible = 1;
+            } else {
+                visible = 0;
+            }
+        } else {
+            visible = 0;
+        }
+        if (visible) {
+            q->code = 0x2D;
+            SetSemiTrans(q, obj->unkD >> 7);
+            q->uv0 = part->uv0;
+            q->uv1 = part->uv1;
+            q->uv2 = part->uv2;
+            q->uv3 = part->uv3;
+            ((u16 *)&q->uv1)[1] += obj->unk1E;
+            if (obj->unkD & 1) {
+                ((u16 *)&q->uv0)[1] = obj->unk8;
+            }
+            {
+                u32 flag = 0x09000000;
+                s32 offset;
+                register u32 start asm("v0");
+                u32 *entry;
+                u32 previous;
+
+                if (obj->unkB) {
+                    offset = obj->unkF * 4;
+                    start = (u32)(D_1F8001E0 + 16);
+                    if (offset < 0) {
+                        offset = 0;
+                    }
+                    entry = (u32 *)(offset + start);
+                    if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                        failed = 1;
+                    } else {
+                        previous = *entry;
+                        *entry = (u32)q;
+                        q->tag = previous | flag;
+                        failed = 0;
+                    }
+                } else {
+                    s32 z = D_1F800074;
+                    offset = (obj->unkF + z) * 4;
+                    start = (u32)(D_1F8001E0 + 16);
+                    if (offset < 0) {
+                        offset = 0;
+                    }
+                    entry = (u32 *)(offset + start);
+                    if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                        failed = 1;
+                    } else {
+                        previous = *entry;
+                        *entry = (u32)q;
+                        q->tag = previous | flag;
+                        failed = 0;
+                    }
+                }
+            }
+            if (!failed) {
+                D_1F800164 += sizeof(*q);
+            }
+        }
+        part++;
+    } while (--count);
+}
+
+/* Project object origin with GTE and draw scaled billboard quads mirrored by facing. */
+void func_80048BF0(Obj *obj) {
+    s32 clipped;
+    s16 *frame;
+    ScreenPart *part;
+    s32 count;
+    s32 scale;
+    ScreenQuad *q;
+    s32 visible, failed;
+
+    if (!obj->unk24) {
+        return;
+    }
+    D_1F800060.x = obj->x.h.i;
+    D_1F800060.y = obj->y.h.i;
+    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+        D_1F800060.z = obj->z.h.i >> 2;
+    } else {
+        D_1F800060.z = obj->z.h.i;
+    }
+    /* Identical-arm branch collapses in jump2 after preventing CSE of &D_1F8000C0 across SetRotMatrix. */
+    if (obj) {
+        SetRotMatrix(&D_1F8000C0.mat);
+    } else {
+        SetRotMatrix(&D_1F8000C0.mat);
+    }
+    SetTransMatrix(&D_1F8000C0.mat);
+    gte_ldv0(&D_1F800060);
+    gte_rtps();
+    gte_stflg(&D_1F80008C);
+    if (D_1F80008C < 0) {
+        clipped = 1;
+    } else {
+        gte_stsxy(&D_1F800070);
+        gte_stszotz(&D_1F800074);
+        clipped = 0;
+    }
+    if (clipped) {
+        return;
+    }
+    frame = (s16 *)obj->unk3C + *(s16 *)obj->unk24 * 2;
+    part = (ScreenPart *)(*(volatile s32 *)&obj->unk3C + frame[1]);
+    count = frame[0];
+    if (obj->unkA == 1) {
+        switch (D_1F8001C8 & 1) {
+        case 0:
+            scale = (obj->unk64 * ((D_1F8000F6 - obj->z.h.i) * 7 + 0x1000)) >> 12;
+            break;
+        case 1:
+            scale = (obj->unk64 * ((obj->x.h.i - D_1F8000EE) * 7 + 0x1000)) >> 12;
+            break;
+        }
+    } else {
+        scale = D_1F8002B4;
+    }
+    do {
+        q = (ScreenQuad *)D_1F800164;
+        if (obj->unk2E & 1) {
+            s32 xy;
+            s32 px = *(s8 *)&part->x * scale;
+            xy = D_1F800070;
+            q->x0 = xy + ((u32)(px - 0x1000) >> 12);
+            q->y0 = (xy >> 16) + ((u32)(*(s8 *)&part->y * scale - 0x1000) >> 12);
+            {
+                u32 w = (u32)(part->width * scale + 0x1000) >> 12;
+                /* Reload y0 into v1 and x0 into v0 around the multiply. */
+                register u16 y0 asm("v1") = *(volatile u16 *)&q->y0;
+                register u16 x0 asm("v0") = *(volatile u16 *)&q->x0;
+
+                q->y1 = y0;
+                q->x2 = x0;
+                q->x1 = *(volatile u16 *)&q->x0 + w;
+            }
+        } else {
+            s32 xy;
+            s32 px = *(s8 *)&part->x * scale;
+            xy = D_1F800070;
+            q->x0 = xy - ((u32)(px - 0x1000) >> 12);
+            q->y0 = (xy >> 16) + ((u32)(*(s8 *)&part->y * scale - 0x1000) >> 12);
+            {
+                u32 w = (u32)(part->width * scale + 0x1000) >> 12;
+                /* Reload y0 into v1 and x0 into v0 around the multiply. */
+                register u16 y0 asm("v1") = *(volatile u16 *)&q->y0;
+                register u16 x0 asm("v0") = *(volatile u16 *)&q->x0;
+
+                q->y1 = y0;
+                q->x2 = x0;
+                q->x1 = *(volatile u16 *)&q->x0 - w;
+            }
+        }
+        {
+            u32 h = (u32)(part->height * scale + 0x1000) >> 12;
+            u16 y2 = (u16)q->y0 + h;
+            /* Identical-arm branch collapses in jump2 after keeping the x1 load before the y2 store. */
+            if (scale) {
+                register u16 x1 asm("v0") = *(volatile u16 *)&q->x1;
+                q->y2 = y2;
+                q->x3 = x1;
+                q->y3 = q->y2;
+            } else {
+                register u16 x1 asm("v0") = *(volatile u16 *)&q->x1;
+                q->y2 = y2;
+                q->x3 = x1;
+                q->y3 = q->y2;
+            }
+        }
+        if (*(volatile u16 *)&q->y0 < 224 || *(volatile u16 *)&q->y1 < 224 ||
+            *(volatile u16 *)&q->y2 < 224 || *(volatile u16 *)&q->y3 < 224) {
+            if (*(volatile u16 *)&q->x0 < 320 || *(volatile u16 *)&q->x1 < 320 ||
+                *(volatile u16 *)&q->x2 < 320 || *(volatile u16 *)&q->x3 < 320) {
+                visible = 1;
+            } else {
+                visible = 0;
+            }
+        } else {
+            visible = 0;
+        }
+        if (visible) {
+            q->code = 0x2D;
+            SetSemiTrans(q, obj->unkD >> 7);
+            q->uv0 = part->uv0;
+            q->uv1 = part->uv1;
+            q->uv2 = part->uv2;
+            q->uv3 = part->uv3;
+            ((u16 *)&q->uv1)[1] += obj->unk1E;
+            if (obj->unkD & 1) {
+                ((u16 *)&q->uv0)[1] = obj->unk8;
+            }
+            {
+                u32 flag = 0x09000000;
+                s32 offset;
+                register u32 start asm("v0");
+                u32 *entry;
+                u32 previous;
+
+                if (obj->unkB) {
+                    offset = obj->unkF * 4;
+                    start = (u32)(D_1F8001E0 + 16);
+                    if (offset < 0) {
+                        offset = 0;
+                    }
+                    entry = (u32 *)(offset + start);
+                    if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                        failed = 1;
+                    } else {
+                        previous = *entry;
+                        *entry = (u32)q;
+                        q->tag = previous | flag;
+                        failed = 0;
+                    }
+                } else {
+                    s32 z = D_1F800074;
+                    offset = (obj->unkF + z) * 4;
+                    start = (u32)(D_1F8001E0 + 16);
+                    if (offset < 0) {
+                        offset = 0;
+                    }
+                    entry = (u32 *)(offset + start);
+                    if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                        failed = 1;
+                    } else {
+                        previous = *entry;
+                        *entry = (u32)q;
+                        q->tag = previous | flag;
+                        failed = 0;
+                    }
+                }
+            }
+            if (!failed) {
+                D_1F800164 += sizeof(*q);
+            }
+        }
+        part++;
+    } while (--count);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80049134);
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80049994);
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004A300);
+/* Project object origin with GTE and draw visible multipart sprites with draw modes. */
+void func_8004A300(Obj *obj) {
+    s32 clipped;
+    u8 *mode;
+    SprFrameRef *t;
+    u8 *f;
+    s32 n;
+    s16 tpage;
+    SprtPrim *p;
+    s32 xy;
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004A6A0);
+    D_1F800060.x = obj->x.h.i;
+    D_1F800060.y = obj->y.h.i;
+    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+        D_1F800060.z = obj->z.h.i >> 2;
+    } else {
+        D_1F800060.z = obj->z.h.i;
+    }
+    /* Identical-arm branch collapses in jump2 after preventing CSE of &D_1F8000C0 across SetRotMatrix. */
+    if (obj) {
+        SetRotMatrix(&D_1F8000C0.mat);
+    } else {
+        SetRotMatrix(&D_1F8000C0.mat);
+    }
+    SetTransMatrix(&D_1F8000C0.mat);
+    gte_ldv0(&D_1F800060);
+    gte_rtps();
+    gte_stflg(&D_1F80008C);
+    if (D_1F80008C < 0) {
+        clipped = 1;
+    } else {
+        gte_stsxy(&D_1F800070);
+        gte_stszotz(&D_1F800074);
+        clipped = 0;
+    }
+    if (clipped) {
+        return;
+    }
+    t = (SprFrameRef *)obj->unk3C;
+    t += *(u16 *)obj->unk24;
+    mode = D_1F800164;
+    f = PTR(obj, 0x3C) + t->off;
+    n = t->unk0;
+    tpage = A16(f, 6);
+    SetDrawMode(mode, 0, 0, 0, 0);
+    AddPrim(D_1F8001E0 + D_1F800074 * 4 + (obj->unkF * 4 + 0x10), mode);
+    D_1F800164 += 12;
+    do {
+        p = (SprtPrim *)D_1F800164;
+        p->w = f[0xA];
+        p->h = f[0xB];
+        xy = D_1F800070;
+        p->x = (s8)f[0xE] + xy;
+        p->y = (s8)f[0xF] + (xy >> 16);
+        if (((u16)p->y <= 240 || (u16)(p->y + p->h) <= 240) &&
+            ((u16)p->x <= 320 || (u16)(p->x + p->w) <= 320)) {
+            SetSprt(p);
+            SetSemiTrans(p, obj->unkD >> 7);
+            p->code |= 1;
+            *(u32 *)&p->u = *(u32 *)f;
+            if (obj->unkD & 1) {
+                p->clut = obj->unk8;
+            }
+            AddPrim(D_1F8001E0 + D_1F800074 * 4 + (obj->unkF * 4 + 0x10), p);
+            D_1F800164 += sizeof(SprtPrim);
+        }
+        f += 16;
+        n--;
+    } while (n);
+    mode = D_1F800164;
+    SetDrawMode(mode, 0, 0, obj->unk1E + tpage, 0);
+    AddPrim(D_1F8001E0 + D_1F800074 * 4 + (obj->unkF * 4 + 0x10), mode);
+    D_1F800164 += 12;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004AA70);
+/* Project object origin with GTE and draw shaded multipart sprites using unk6B brightness. */
+void func_8004A6A0(Obj *obj) {
+    s32 clipped;
+    u8 *mode;
+    SprFrameRef *t;
+    u8 *f;
+    s32 n;
+    s16 tpage;
+    SprtPrim *p;
+    s32 xy;
+
+    D_1F800060.x = obj->x.h.i;
+    D_1F800060.y = obj->y.h.i;
+    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+        D_1F800060.z = obj->z.h.i >> 2;
+    } else {
+        D_1F800060.z = obj->z.h.i;
+    }
+    /* Identical-arm branch collapses in jump2 after preventing CSE of &D_1F8000C0 across SetRotMatrix. */
+    if (obj) {
+        SetRotMatrix(&D_1F8000C0.mat);
+    } else {
+        SetRotMatrix(&D_1F8000C0.mat);
+    }
+    SetTransMatrix(&D_1F8000C0.mat);
+    gte_ldv0(&D_1F800060);
+    gte_rtps();
+    gte_stflg(&D_1F80008C);
+    if (D_1F80008C < 0) {
+        clipped = 1;
+    } else {
+        gte_stsxy(&D_1F800070);
+        gte_stszotz(&D_1F800074);
+        clipped = 0;
+    }
+    if (clipped) {
+        return;
+    }
+    t = (SprFrameRef *)obj->unk3C;
+    t += *(u16 *)obj->unk24;
+    mode = D_1F800164;
+    f = PTR(obj, 0x3C) + t->off;
+    n = t->unk0;
+    tpage = A16(f, 6);
+    SetDrawMode(mode, 0, 0, 0, 0);
+    AddPrim(D_1F8001E0 + D_1F800074 * 4 + (obj->unkF * 4 + 0x10), mode);
+    D_1F800164 += 12;
+    do {
+        p = (SprtPrim *)D_1F800164;
+        p->w = f[0xA];
+        p->h = f[0xB];
+        xy = D_1F800070;
+        p->x = (s8)f[0xE] + xy;
+        p->y = (s8)f[0xF] + (xy >> 16);
+        if (((u16)p->y <= 240 || (u16)(p->y + p->h) <= 240) &&
+            ((u16)p->x <= 320 || (u16)(p->x + p->w) <= 320)) {
+            SetSprt(p);
+            SetSemiTrans(p, obj->unkD >> 7);
+            p->code |= 1;
+            *(u32 *)&p->u = *(u32 *)f;
+            if (obj->unkD & 1) {
+                p->clut = obj->unk8;
+            }
+            SetShadeTex(p, 0);
+            p->r = obj->unk6B;
+            p->g = obj->unk6B;
+            p->b = obj->unk6B;
+            AddPrim(D_1F8001E0 + D_1F800074 * 4 + (obj->unkF * 4 + 0x10), p);
+            D_1F800164 += sizeof(SprtPrim);
+        }
+        f += 16;
+        n--;
+    } while (n);
+    mode = D_1F800164;
+    SetDrawMode(mode, 0, 0, obj->unk1E + tpage, 0);
+    AddPrim(D_1F8001E0 + D_1F800074 * 4 + (obj->unkF * 4 + 0x10), mode);
+    D_1F800164 += 12;
+}
+
+/* Project an object's 4 local vertices via GTE and submit a textured quad if visible. */
+void func_8004AA70(Obj *obj) {
+    GteMatrix *m = &D_1F800000;
+    GteSVec *v;
+    ScreenQuad *q;
+    s32 visible, failed;
+
+    func_80024AEC(m);
+    v = &D_1F800060;
+    v->x = obj->x.h.i;
+    D_1F800060.y = obj->y.h.i;
+    D_1F800060.z = obj->z.h.i;
+    SetRotMatrix(&D_1F8000C0.mat);
+    ApplyRotMatrix(v, m->t);
+    m->t[0] += D_1F8000C0.mat.t[0];
+    D_1F800000.t[1] += D_1F8000C0.mat.t[1];
+    D_1F800000.t[2] += D_1F8000C0.mat.t[2];
+    SetTransMatrix(m);
+    {
+        u8 *p0 = (u8 *)obj + 0xB4;
+        u8 *p1 = (u8 *)obj + 0xBC;
+        u8 *p2 = (u8 *)obj + 0xC4;
+        u8 *p3 = (u8 *)obj + 0xCC;
+
+        q = (ScreenQuad *)D_1F800164;
+        gte_ldv3(p0, p1, p2);
+        gte_rtpt();
+        gte_stsxy3_m(q->x0, q->x1, q->x2);
+        gte_ldv0(p3);
+    }
+    gte_rtps();
+    gte_avsz4();
+    gte_stotz(&D_1F800070);
+    gte_stsxy(&q->x3);
+    if (*(volatile u16 *)&q->y0 < 224 || *(volatile u16 *)&q->y1 < 224 ||
+        *(volatile u16 *)&q->y2 < 224 || *(volatile u16 *)&q->y3 < 224) {
+        if (*(volatile u16 *)&q->x0 < 320 || *(volatile u16 *)&q->x1 < 320 ||
+            *(volatile u16 *)&q->x2 < 320 || *(volatile u16 *)&q->x3 < 320) {
+            visible = 1;
+        } else {
+            visible = 0;
+        }
+    } else {
+        visible = 0;
+    }
+    if (visible) {
+        s16 *frame = (s16 *)obj->unk3C + *(u16 *)obj->unk24 * 2;
+        ScreenPart *part = (ScreenPart *)(*(volatile s32 *)&obj->unk3C + frame[1]);
+
+        q->code = 0x2D;
+        SetSemiTrans(q, obj->unkD >> 7);
+        q->uv0 = part->uv0;
+        q->uv1 = part->uv1;
+        q->uv2 = part->uv2;
+        q->uv3 = part->uv3;
+        ((u16 *)&q->uv1)[1] += obj->unk1E;
+        if (obj->unkD & 1) {
+            ((u16 *)&q->uv0)[1] = obj->unk8;
+        }
+        {
+            s32 z;
+            u32 flag;
+            s32 offset;
+            register u32 start asm("v0");
+            u32 *entry;
+            u32 previous;
+
+            do {
+                z = D_1F800070;
+            } while (0);
+            flag = 0x09000000;
+            offset = (obj->unkF + z) * 4;
+            start = (u32)(D_1F8001E0 + 16);
+            if (offset < 0) {
+                offset = 0;
+            }
+            entry = (u32 *)(offset + start);
+            if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                failed = 1;
+            } else {
+                previous = *entry;
+                *entry = (u32)q;
+                q->tag = previous | flag;
+                failed = 0;
+            }
+        }
+        if (!failed) {
+            D_1F800164 += sizeof(*q);
+        }
+    }
+}
 
 /* Save and drain the queue at D_1F80021C or replay its saved entries. */
 void func_8004AD8C(void) {
@@ -693,27 +1438,6 @@ void func_8004AFAC(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004B450);
 
-typedef struct {
-    u32 tag;
-    u8 r, g, b, code;
-    s16 x0, y0;
-    u32 uv0;
-    s16 x1, y1;
-    u32 uv1;
-    s16 x2, y2;
-    u16 uv2, pad;
-    s16 x3, y3;
-    u16 uv3, pad2;
-} ScreenQuad;
-
-typedef struct {
-    u32 uv0, uv1;
-    u16 uv2;
-    u8 width, height;
-    u16 uv3;
-    u8 x, y;
-} ScreenPart;
-
 /* Draw visible animation parts as screen-space quads, mirroring by facing. */
 void func_8004BAF0(Obj *obj) {
     s16 *frame = (s16 *)obj->unk3C + *(u16 *)obj->unk24 * 2;
@@ -903,23 +1627,6 @@ void func_8004C1E4(u8 *a0) {
     s.r[3] = *(u16 *)(a0 + 0xC4);
     func_8004C258(&s, 0, *(s16 *)(a0 + 0x1E));
 }
-
-typedef struct {
-    u32 tag;
-    u8 r, g, b, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad1;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 pad2;
-} WinPolyFT4;
 
 typedef struct {
     u32 tag;
@@ -1220,7 +1927,168 @@ s16 tpage;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004CC84);
+/* Project object origin with GTE and draw a scaled shaded semitransparent quad. */
+void func_8004CC84(Obj *obj_arg) {
+    /* Pin callee-saved locals to preserve retail register assignment across jump2 barriers. */
+    register Obj *obj asm("s3") = obj_arg;
+    s32 clipped;
+    register s32 xy asm("s1");
+    register WinPolyFT4 *q asm("s2");
+    register u8 *part asm("s0");
+    u8 w, h;
+    s32 failed;
+
+    D_1F800060.x = obj->x.h.i;
+    D_1F800060.y = obj->y.h.i;
+    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+        D_1F800060.z = obj->z.h.i >> 2;
+    } else {
+        D_1F800060.z = obj->z.h.i;
+    }
+    /* Identical-arm branch collapses in jump2 after preventing CSE of &D_1F8000C0 across SetRotMatrix. */
+    if (obj) {
+        SetRotMatrix(&D_1F8000C0.mat);
+    } else {
+        SetRotMatrix(&D_1F8000C0.mat);
+    }
+    SetTransMatrix(&D_1F8000C0.mat);
+    gte_ldv0(&D_1F800060);
+    gte_rtps();
+    gte_stflg(&D_1F80008C);
+    if (D_1F80008C < 0) {
+        clipped = 1;
+    } else {
+        gte_stsxy(&D_1F800070);
+        gte_stszotz(&D_1F800074);
+        clipped = 0;
+    }
+    if (clipped) {
+        return;
+    }
+    {
+        register u16 *anim asm("v0");
+        register s16 *base asm("v1");
+        s32 part_off;
+        register WinPolyFT4 *q_arg asm("a0");
+        register u16 b asm("v0");
+
+        anim = *(u16 * volatile *)&obj->unk24;
+        base = *(s16 * volatile *)&obj->unk3C;
+        xy = D_1F800070;
+        /* Identical-arm branch collapses in jump2 after keeping base and xy loads before part and q. */
+        if (base) {
+            part = (u8 *)(*(volatile s32 *)&obj->unk3C);
+            q = (WinPolyFT4 *)D_1F800164;
+        } else {
+            part = (u8 *)(*(volatile s32 *)&obj->unk3C);
+            q = (WinPolyFT4 *)D_1F800164;
+        }
+        {
+            u32 idx = *anim;
+            q_arg = q;
+            base += idx * 2;
+        }
+        part_off = base[1];
+        /* Identical-arm branch collapses in jump2 after keeping a0 copy before q->r/g/b
+           and loading b before part += part_off. */
+        if (xy) {
+            q->code = 0x2C;
+            q->r = obj->unkB4;
+            q->g = obj->unkB4;
+            b = obj->unkB4;
+        } else {
+            q->code = 0x2C;
+            q->r = obj->unkB4;
+            q->g = obj->unkB4;
+            b = obj->unkB4;
+        }
+        part += part_off;
+        q->b = b;
+        SetSemiTrans(q_arg, 1);
+    }
+    q->tpage = obj->unk1E;
+    {
+        /* Keep u in v0 and v in v1 across the jump2 barrier. */
+        register u32 u asm("v0");
+        register u32 v_reg asm("v1");
+
+        u = *(volatile u8 *)(part + 0);
+        v_reg = *(volatile u8 *)(part + 1);
+        w = part[0xA];
+        h = part[0xB];
+        *(volatile u8 *)&q->u0 = u;
+        /* Identical-arm branch collapses in jump2 after keeping q->u0 store before w + u. */
+        if (obj) {
+            *(volatile u8 *)&q->v0 = v_reg;
+            *(volatile u8 *)&q->v1 = v_reg;
+            *(volatile u8 *)&q->u1 = w + u;
+            *(volatile u8 *)&q->u2 = u;
+            *(volatile u8 *)&q->v2 = v_reg + h;
+            *(volatile u8 *)&q->u3 = w + u;
+            *(volatile u8 *)&q->v3 = v_reg + h;
+        } else {
+            *(volatile u8 *)&q->v0 = v_reg;
+            *(volatile u8 *)&q->v1 = v_reg;
+            *(volatile u8 *)&q->u1 = w + u;
+            *(volatile u8 *)&q->u2 = u;
+            *(volatile u8 *)&q->v2 = v_reg + h;
+            *(volatile u8 *)&q->u3 = w + u;
+            *(volatile u8 *)&q->v3 = v_reg + h;
+        }
+        q->x0 = (s16)xy + ((s8)part[0xE] * (u16)obj->unkB8) / 200;
+        q->y0 = (xy >> 16) + ((s8)part[0xF] * (u16)obj->unkB8) / 200;
+        {
+            s32 dx = (s32)(w * (u16)obj->unkB8) / 100;
+            /* Reload y0 into v1 and x0 into v0 around the multiply-divide. */
+            register u16 y0 asm("v1") = *(volatile u16 *)&q->y0;
+            register u16 x0 asm("v0") = *(volatile u16 *)&q->x0;
+
+            q->y1 = y0;
+            q->x2 = x0;
+            q->x1 = *(volatile u16 *)&q->x0 + dx - 1;
+        }
+        q->y2 = q->y0 + ((s32)(h * (u16)obj->unkB8) / 100) - 1;
+    }
+    q->x3 = q->x1;
+    q->y3 = q->y2;
+    {
+        s32 z;
+        u32 flag;
+        s32 offset;
+        register u32 start asm("v0");
+        u32 *entry;
+        u32 previous;
+        u16 clut;
+
+        clut = obj->unk8;
+        z = D_1F800074;
+        /* Identical-arm branch collapses in jump2 after keeping flag load right before clut store. */
+        if (obj) {
+            flag = 0x09000000;
+            *(u16 *)((u8 *)q + 0xE) = clut;
+        } else {
+            flag = 0x09000000;
+            *(u16 *)((u8 *)q + 0xE) = clut;
+        }
+        offset = (obj->unkF + z) * 4;
+        start = (u32)(D_1F8001E0 + 16);
+        if (offset < 0) {
+            offset = 0;
+        }
+        entry = (u32 *)(offset + start);
+        if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+            failed = 1;
+        } else {
+            previous = *entry;
+            *entry = (u32)q;
+            q->tag = previous | flag;
+            failed = 0;
+        }
+    }
+    if (!failed) {
+        D_1F800164 += sizeof(*q);
+    }
+}
 
 /* Runs func_80045EFC over a queue of pointers. First pass (D_1F8001C6 == 0) drains the queue at
  * D_1F800228/D_1F800248 while recording its start/count in D_1F80026C/D_1F800256; later passes replay
