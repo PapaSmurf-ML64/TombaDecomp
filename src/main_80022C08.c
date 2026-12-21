@@ -998,20 +998,6 @@ typedef struct {
 } MdlFT3;
 
 typedef struct {
-    u32 tag;
-    u32 rgb0;
-    u16 x0, y0;
-    u16 uv0;
-    u16 clut;
-    u16 x1, y1;
-    u16 uv1;
-    u16 tpage;
-    u16 x2, y2;
-    u16 uv2;
-    u16 pad;
-} PolyFT3;
-
-typedef struct {
     u16 clut;
     u16 tpage;
     u32 rgb0;
@@ -1024,23 +1010,6 @@ typedef struct {
     s16 v3[3];
     u16 uv3;
 } MdlFT4;
-
-typedef struct {
-    u32 tag;
-    u32 rgb0;
-    u16 x0, y0;
-    u16 uv0;
-    u16 clut;
-    u16 x1, y1;
-    u16 uv1;
-    u16 tpage;
-    u16 x2, y2;
-    u16 uv2;
-    u16 pad2;
-    u16 x3, y3;
-    u16 uv3;
-    u16 pad3;
-} PolyFT4;
 
 typedef struct {
     u32 tag;
@@ -1304,7 +1273,7 @@ void *func_800253C8(u8 *src, u8 *verts, u32 *ot) {
 }
 
 /* Project, light, cull, and submit counted flat triangles (POLY_F3) to the ordering table. */
-void *func_8002564C(u8 *src, u8 *verts, u32 *ot) {
+inline void *func_8002564C(u8 *src, u8 *verts, u32 *ot) {
     s32 count;
     u32 *ot_slot;
 
@@ -1325,7 +1294,7 @@ void *func_8002564C(u8 *src, u8 *verts, u32 *ot) {
                     if (*(u16 *)(p + 0xA) < 224 || *(u16 *)(p + 0xE) < 224 || *(u16 *)(p + 0x12) < 224) {
                         if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0xC) < 320 || *(u16 *)(p + 0x10) < 320) {
                             gte_avsz3();
-                            gte_stotz_m(ot_slot);
+                            gte_stotz(&ot_slot);
                             ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
                             if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
                                 u32 tag = *ot_slot;
@@ -1404,7 +1373,7 @@ void *func_80025810(u8 *src, u8 *verts, u32 *ot) {
 }
 
 /* Project, light, cull, and submit counted Gouraud triangles (POLY_G3) to the ordering table. */
-void *func_80025A38(u8 *src, u8 *verts, u32 *ot) {
+inline void *func_80025A38(u8 *src, u8 *verts, u32 *ot) {
     s32 count;
     u32 *ot_slot;
 
@@ -1425,7 +1394,7 @@ void *func_80025A38(u8 *src, u8 *verts, u32 *ot) {
                     if (*(u16 *)(p + 0xA) < 224 || *(u16 *)(p + 0x12) < 224 || *(u16 *)(p + 0x1A) < 224) {
                         if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0x10) < 320 || *(u16 *)(p + 0x18) < 320) {
                             gte_avsz3();
-                            gte_stotz_m(ot_slot);
+                            gte_stotz(&ot_slot);
                             ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
                             if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
                                 u32 tag = *ot_slot;
@@ -1450,7 +1419,64 @@ void *func_80025A38(u8 *src, u8 *verts, u32 *ot) {
     return src;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80025C14);
+/* Project, light, cull, and submit counted Gouraud quads (POLY_G4) to the ordering table. */
+void *func_80025C14(void *a0, void *a1, void *a2) {
+    u8 *src = a0;
+    u8 *verts = a1;
+    u32 *ot = a2;
+    s32 count;
+    u32 *ot_slot;
+
+    count = *(s32 *)src;
+    src += 4;
+    if (count != 0) {
+        u32 prim_len = 0x08000000;
+        do {
+            gte_ldv3c(verts + 0x10);
+            gte_rtpt();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 >= 0) {
+                gte_nclip();
+                gte_stopz(&D_1F800070);
+                if (D_1F800070 > 0) {
+                    u8 *p = D_1F800164;
+                    gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
+                    gte_ldv0(verts + 0x28);
+                    gte_rtps();
+                    gte_stflg(&D_1F800070);
+                    if (D_1F800070 >= 0) {
+                        gte_stsxy(p + 0x20);
+                        if (*(u16 *)(p + 0xA) < 224 || *(u16 *)(p + 0x12) < 224 || *(u16 *)(p + 0x1A) < 224 || *(u16 *)(p + 0x22) < 224) {
+                            if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0x10) < 320 || *(u16 *)(p + 0x18) < 320 || *(u16 *)(p + 0x20) < 320) {
+                                gte_avsz4();
+                                gte_stotz_m(ot_slot);
+                                ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
+                                if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                    u32 tag = *ot_slot;
+                                    *ot_slot = (u32)p;
+                                    ((PrimTag *)p)->tag = tag | prim_len;
+                                    gte_ldrgb(src + 0x50);
+                                    gte_ldv0(src + 0x48);
+                                    gte_nccs();
+                                    gte_strgb(p + 0x1C);
+                                    gte_ldv3c(src + 0x30);
+                                    gte_ncct();
+                                    gte_strgb3_m(*(u32 *)(p + 4), *(u32 *)(p + 0xC), *(u32 *)(p + 0x14));
+                                    D_1F800164 += 0x24;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            src += 0x54;
+            verts += 0x54;
+            count--;
+        } while (count != 0);
+    }
+    D_1F80008C = verts;
+    return src;
+}
 
 typedef struct {
     u32 rgb0;
@@ -1477,7 +1503,7 @@ typedef struct {
 extern ColorQuad D_8007C160[];
 
 /* Project, cull, and submit counted unlit flat triangles (POLY_F3) to the ordering table. */
-void *func_80025E74(u8 *src, u8 *verts, u32 *ot) {
+inline void *func_80025E74(u8 *src, u8 *verts, u32 *ot) {
     s32 count;
     u32 *ot_slot;
 
@@ -1498,7 +1524,7 @@ void *func_80025E74(u8 *src, u8 *verts, u32 *ot) {
                     if (*(u16 *)(p + 0xA) < 224 || *(u16 *)(p + 0xE) < 224 || *(u16 *)(p + 0x12) < 224) {
                         if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0xC) < 320 || *(u16 *)(p + 0x10) < 320) {
                             gte_avsz3();
-                            gte_stotz_m(ot_slot);
+                            gte_stotz(&ot_slot);
                             ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
                             if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
                                 u32 tag = *ot_slot;
@@ -1571,7 +1597,7 @@ void *func_8002601C(u8 *src, u8 *verts, u32 *ot) {
 }
 
 /* Project, cull, and submit counted unlit Gouraud triangles (POLY_G3) to the ordering table. */
-void *func_80026228(u8 *src, u8 *verts, u32 *ot) {
+inline void *func_80026228(u8 *src, u8 *verts, u32 *ot) {
     s32 count;
     u32 *ot_slot;
 
@@ -1592,7 +1618,7 @@ void *func_80026228(u8 *src, u8 *verts, u32 *ot) {
                     if (*(u16 *)(p + 0xA) < 224 || *(u16 *)(p + 0x12) < 224 || *(u16 *)(p + 0x1A) < 224) {
                         if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0x10) < 320 || *(u16 *)(p + 0x18) < 320) {
                             gte_avsz3();
-                            gte_stotz_m(ot_slot);
+                            gte_stotz(&ot_slot);
                             ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
                             if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
                                 u32 tag = *ot_slot;
@@ -1677,11 +1703,56 @@ void *func_800263F0(u8 *obj, u8 *src, u8 *verts, u32 *ot) {
     return src;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80026694);
+/* Render all eight polygon groups of a static model (lit when lit is nonzero, else unlit). */
+void func_80026694(u8 *model, u32 *ot, u8 *obj, u8 lit) {
+    model = func_80024CFC(model, model + 4, ot);
+    model = func_80024EEC(obj, model, model + 4, ot);
+    model = func_800251C0(model, model + 4, ot);
+    model = func_800253C8(model, model + 4, ot);
+    if (lit != 0) {
+        model = func_8002564C(model, model + 4, ot);
+        model = func_80025810(model, model + 4, ot);
+        model = func_80025A38(model, model + 4, ot);
+        func_80025C14(model, model + 4, ot);
+    } else {
+        model = func_80025E74(model, model + 4, ot);
+        model = func_8002601C(model, model + 4, ot);
+        model = func_80026228(model, model + 4, ot);
+        func_800263F0(obj, model, model + 4, ot);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80026E48);
+/* Render all eight polygon groups of an animated model using a separate vertex buffer. */
+void func_80026E48(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
+    /* Cast via u32 to keep &D_1F80008C CSE'd in a base register while preserving alias ordering. */
+    model = func_80024CFC(model, verts, ot);
+    model = func_80024EEC(obj, model, *(u8 **)((u32)&D_1F80008C), ot);
+    model = func_800251C0(model, *(u8 **)((u32)&D_1F80008C), ot);
+    model = func_800253C8(model, *(u8 **)((u32)&D_1F80008C), ot);
+    if (lit != 0) {
+        model = func_8002564C(model, *(u8 **)((u32)&D_1F80008C), ot);
+        model = func_80025810(model, *(u8 **)((u32)&D_1F80008C), ot);
+        model = func_80025A38(model, *(u8 **)((u32)&D_1F80008C), ot);
+        func_80025C14(model, *(u8 **)((u32)&D_1F80008C), ot);
+    } else {
+        model = func_80025E74(model, *(u8 **)((u32)&D_1F80008C), ot);
+        model = func_8002601C(model, *(u8 **)((u32)&D_1F80008C), ot);
+        model = func_80026228(model, *(u8 **)((u32)&D_1F80008C), ot);
+        func_800263F0(obj, model, *(u8 **)((u32)&D_1F80008C), ot);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80027600);
+/* Render all eight polygon groups of an unlit static model with no object overrides. */
+void func_80027600(u8 *model, u32 *ot) {
+    model = func_80024CFC(model, model + 4, ot);
+    model = func_80024EEC(NULL, model, model + 4, ot);
+    model = func_800251C0(model, model + 4, ot);
+    model = func_800253C8(model, model + 4, ot);
+    model = func_80025E74(model, model + 4, ot);
+    model = func_8002601C(model, model + 4, ot);
+    model = func_80026228(model, model + 4, ot);
+    func_800263F0(NULL, model, model + 4, ot);
+}
 
 /* Helper: call func_80024EEC on the object fields then func_80025C14 on the result. */
 void func_800279E8(u8 *a, s32 b, s32 c)
