@@ -11,8 +11,8 @@ The executable and all 25 overlays rebuild byte-for-byte. Coverage measures byte
 
 | Scope | C coverage | Bytes matched | Completed | Remaining |
 |---|---:|---:|---:|---:|
-| **Game total** | 96.54% | 1,535,216 / 1,590,156 | 3,015 / 3,060 functions | 45 |
-| Main executable | 86.94% | 245,648 / 282,564 | 707 / 737 functions | 30 |
+| **Game total** | 96.60% | 1,536,148 / 1,590,156 | 3,016 / 3,060 functions | 44 |
+| Main executable | 87.27% | 246,580 / 282,564 | 708 / 737 functions | 29 |
 | Overlays | 98.62% | 1,289,568 / 1,307,592 | 2,308 / 2,323 functions | 15 |
 | [PsyQ 3.7](docs/files/psyq.md) | 91.87% | 92,432 / 100,616 | 163 / 232 objects | 69 |
 | Other library code | 28.09% | 3,576 / 12,732 | 9 / 15 ranges | 6 |
@@ -41,7 +41,6 @@ European function counts apply to each of nine sets per disc. Each set has one m
 | `src/main_80045D0C.c` | 71.26% | 114 / 126 | 20,860 |
 | `src/main_80022C08.c` | 67.68% | 82 / 97 | 11,500 |
 | `src/main_8002EBC4.c` | 78.74% | 34 / 35 | 3,344 |
-| `src/main_8003473C.c` | 96.78% | 47 / 48 | 932 |
 | `src/main_8004117C.c` | 98.55% | 50 / 51 | 280 |
 | `src/main_800163B0.c` | 100.00% | 2 / 2 | 0 |
 | `src/main_80016A18.c` | 100.00% | 78 / 78 | 0 |
@@ -51,6 +50,7 @@ European function counts apply to each of nine sets per disc. Each set has one m
 | `src/main_800338A8.c` | 100.00% | 1 / 1 | 0 |
 | `src/main_80033964.c` | 100.00% | 4 / 4 | 0 |
 | `src/main_800340FC.c` | 100.00% | 6 / 6 | 0 |
+| `src/main_8003473C.c` | 100.00% | 48 / 48 | 0 |
 | `src/main_8003B860.c` | 100.00% | 17 / 17 | 0 |
 | `src/main_8003CE18.c` | 100.00% | 54 / 54 | 0 |
 | `src/main_8003FC18.c` | 100.00% | 26 / 26 | 0 |

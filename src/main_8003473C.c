@@ -890,8 +890,128 @@ void func_800365DC(u8 *obj) {
     }
 }
 
-/* NONMATCHING notes: The second CSE pass folds the doubled margin. A conditional halfword assignment retains the shift but adds an extension. Best 1/233 words differ. */
-INCLUDE_ASM("asm/nonmatchings/main_8003473C", func_80036618);
+extern u8 D_8007D638[];
+
+/* Local stack layout keeping target, origin and the 64-slot candidate list at their retail offsets. */
+typedef struct {
+    SVec2 target;   /* 0x00 */
+    s32 pad4;       /* 0x04 */
+    SVec2 origin;   /* 0x08 */
+    s32 padC;       /* 0x0C */
+    Obj *list[64];  /* 0x10 */
+} SelectWork;
+
+/* Sort nearby active objects by descending Y and select the first within the angle window. */
+s16 func_80036618(u8 *arg) {
+    Obj *obj = (Obj *)arg;
+    SelectWork work;
+    Obj *cand;
+    Obj *tmp;
+    Obj **queue;
+    s16 i;
+    s16 v;
+    s16 count;
+    s16 bestIdx;
+    s16 bestY;
+    s16 y;
+    s16 hits;
+
+    queue = (Obj **)D_1F800260;
+    D_1F80019E = D_1F800250;
+    for (i = 0; i < 64; i++) {
+        work.list[i] = NULL;
+    }
+
+    count = 0;
+    while (D_1F80019E != 0) {
+        /* Assigned at the head of the loop so GCC hoists both bounds together. */
+        s32 limitX = 0x80;
+        s32 limitY = 0x90;
+        cand = *queue++;
+        D_1F80019E--;
+        if (cand->unk0 & 1) {
+            if (D_8007D638[cand->unk2] != 0) {
+                hits = 0;
+                v = obj->unk44->h.i - cand->unk44->h.i + 0x2D;
+                if ((u16)v < 0x5A) {
+                    hits++;
+                }
+                if (obj->unk2E & 1) {
+                    v = obj->unk40->h.i - cand->unk40->h.i;
+                } else {
+                    v = cand->unk40->h.i - obj->unk40->h.i;
+                }
+                if ((u16)v < limitX) {
+                    hits++;
+                }
+                v = obj->y.h.i - cand->y.h.i + 0x20;
+                if ((u16)v < limitY) {
+                    hits++;
+                }
+                if (hits == 3) {
+                    work.list[count] = cand;
+                    count++;
+                }
+            }
+        }
+    }
+
+    for (v = 0; v < count; v++) {
+        bestIdx = v;
+        bestY = work.list[v]->y.h.i;
+        for (i = v; i < count; i++) {
+            y = work.list[i]->y.h.i;
+            if (bestY < y) {
+                bestIdx = i;
+                bestY = y;
+            }
+        }
+        tmp = work.list[v];
+        work.list[v] = work.list[bestIdx];
+        work.list[bestIdx] = tmp;
+    }
+
+    if (count == 0) {
+        return 0;
+    }
+
+    /* Prevent cse2 from folding the hoisted doubled margin to 40: cse1 removes
+       the contradictory inner checks, cse2 stops at the merge label before
+       folding the shift, and post-cse2 jump optimization removes the dead
+       branch so combine simplifies the sign-extended shift to a single shift. */
+    {
+        s32 b = 0;
+        if (count == 1) {
+            if (count != 1) {
+                b = 1;
+            }
+        } else {
+            if (count == 1) {
+                b = 1;
+            }
+        }
+        v = 20;
+        if (b) {
+            v = 1;
+        }
+    }
+
+    work.origin.x = obj->unk40->h.i;
+    work.origin.y = obj->y.h.i;
+    for (i = 0; work.list[i] != NULL; i++) {
+        work.target.x = work.list[i]->unk40->h.i;
+        work.target.y = work.list[i]->y.h.i;
+        y = func_8002331C(work.origin, work.target);
+        if (((u16)(v + (y - *(u16 *)&obj->unkAA)) & 0xFF) < (v << 1)) {
+            *(s16 *)&obj->unkAC = y;
+            if (obj->y.h.i < work.target.y) {
+                return 2;
+            }
+            return 1;
+        }
+    }
+    return 0;
+}
 
 /* Check whether the player is within both coordinate bounds of the object. */
 s32 func_800369BC(Obj *obj, s16 rx, s16 ry) {
