@@ -1,4 +1,5 @@
 #include "common.h"
+#include "gte_macros.h"
 #include "agentS_obj.h"
 #include "agentW3_info.h"
 
@@ -1189,9 +1190,245 @@ void func_800E92C0(Obj *obj) {
     D_1F8001FE = released;
 }
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E9484);
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
+    s16 x1, y1;
+    u8 u1, v1;
+    u16 tpage;
+    s16 x2, y2;
+    u8 u2, v2;
+    u16 pad2;
+    s16 x3, y3;
+    u8 u3, v3;
+    u16 pad3;
+} InfoPolyFT4;
 
-INCLUDE_ASM("asm/overlays/info/nonmatchings/info", func_800E9EB8);
+typedef struct {
+    u8 u0, v0;
+    u16 clut;
+    u16 uv1;
+    u16 tpage;
+    u16 uv2;
+    u8 w, h;
+    u16 uv3;
+    u8 x, y;
+} InfoSprPart;
+
+#define INFO_ROT_PROJECT(origin, table, dx, dy, angle, turn) \
+    ((origin) + (((dx) * (table)[angle]) >> 12) + \
+     (((dy) * (table)[((angle) + (turn)) & 255]) >> 12))
+
+/* Project the rotated sprite parts via GTE, refresh VRAM portrait if needed, and emit POLY_FT4 primitives. */
+void func_800E9484(Obj *obj) {
+    /* Scratchpad staging addresses match the original local layout. */
+    GteSVec *sv = (GteSVec *)0x1F800028;
+    s32 *sxy = (s32 *)0x1F800030;
+    s16 *px = (s16 *)0x1F80003C;
+    s16 *py = (s16 *)0x1F80003E;
+    s16 *pZero = (s16 *)0x1F800040;
+    s16 *screenX = (s16 *)0x1F800042;
+    s16 *screenY = (s16 *)0x1F800044;
+    u16 *frameIdx = (u16 *)0x1F800046;
+    u16 *angle = (u16 *)0x1F800048;
+    u16 *back = (u16 *)0x1F80004A;
+    u16 *count = (u16 *)0x1F80004C;
+    InfoPolyFT4 *poly = (InfoPolyFT4 *)0x1F800000;
+    s32 otz;
+    s32 xy;
+    s16 *frame;
+    InfoSprPart *part;
+
+    gte_SetRotMatrix(&D_1F8000C0.mat);
+    gte_SetTransMatrix(&D_1F8000C0.mat);
+    sv->x = obj->x.h.i;
+    sv->y = obj->y.h.i;
+    sv->z = obj->z.h.i;
+    gte_ldv0(sv);
+    gte_rtps();
+    gte_stsxy(sxy);
+    gte_stszotz(&otz);
+
+    xy = *sxy;
+    *screenX = xy;
+    *screenY = xy >> 16;
+
+    *frameIdx = *(u16 *)obj->unk24;
+    frame = (s16 *)obj->unk3C + (*frameIdx * 2);
+    /* Volatile read reloads obj->unk3C for the part pointer calculation. */
+    part = (InfoSprPart *)(*(volatile s32 *)&obj->unk3C + frame[1]);
+    *count = frame[0];
+    if (((u16 *)(D_8009B698 + 0x28))[D_1F8001F4] != *frameIdx) {
+        func_8003B0D4((u8 *)obj);
+    }
+
+    *angle = (u8)obj->unk8C;
+    *back = (obj->unk8C + 0x80) & 0xFF;
+
+    do {
+        InfoPolyFT4 *dst;
+
+        *px = (s8)part->x;
+        *py = (s8)part->y;
+        poly->code = 0x2D;
+        poly->u0 = part->u0 + (D_1F8001F4 << 6) + 4;
+        poly->v0 = part->v0 + 4;
+        poly->u1 = poly->u0 + part->w;
+        poly->v1 = poly->v0;
+        poly->u2 = poly->u0;
+        poly->v2 = poly->v0 + part->h;
+        poly->u3 = poly->u0 + part->w;
+        poly->v3 = poly->v0 + part->h;
+        *pZero = 0;
+        *(s16 *)(D_8009B698 + 0x18) = *screenX;
+        *(s16 *)(D_8009B698 + 0x1A) = *screenY;
+        poly->tpage = obj->unk1E;
+        if (*count & 2) {
+            poly->clut = obj->unk8;
+        } else {
+            poly->clut = obj->unkC4;
+        }
+        if ((obj->unk2E & 7) >= 3 && (obj->unk2E & 7) <= 5) {
+            *px = -(*px + part->w);
+            poly->x1 = INFO_ROT_PROJECT(*screenX, D_8007DB88, -*px, -*py, *back, 192);
+            poly->y1 = INFO_ROT_PROJECT(*screenY, D_8007D988, -*px, -*py, *back, 192);
+            poly->x0 = INFO_ROT_PROJECT(*screenX, D_8007DB88, (*px + part->w), -*py, *angle, 64);
+            poly->y0 = INFO_ROT_PROJECT(*screenY, D_8007D988, (*px + part->w), -*py, *angle, 64);
+            poly->x3 = INFO_ROT_PROJECT(*screenX, D_8007DB88, -*px, (*py + part->h), *back, 64);
+            poly->y3 = INFO_ROT_PROJECT(*screenY, D_8007D988, -*px, (*py + part->h), *back, 64);
+            poly->x2 = INFO_ROT_PROJECT(*screenX, D_8007DB88, (*px + part->w), (*py + part->h), *angle, 192);
+            poly->y2 = INFO_ROT_PROJECT(*screenY, D_8007D988, (*px + part->w), (*py + part->h), *angle, 192);
+        } else {
+            poly->x0 = INFO_ROT_PROJECT(*screenX, D_8007DB88, -*px, -*py, *back, 192);
+            poly->y0 = INFO_ROT_PROJECT(*screenY, D_8007D988, -*px, -*py, *back, 192);
+            poly->x1 = INFO_ROT_PROJECT(*screenX, D_8007DB88, (*px + part->w), -*py, *angle, 64);
+            poly->y1 = INFO_ROT_PROJECT(*screenY, D_8007D988, (*px + part->w), -*py, *angle, 64);
+            poly->x2 = INFO_ROT_PROJECT(*screenX, D_8007DB88, -*px, (*py + part->h), *back, 64);
+            poly->y2 = INFO_ROT_PROJECT(*screenY, D_8007D988, -*px, (*py + part->h), *back, 64);
+            poly->x3 = INFO_ROT_PROJECT(*screenX, D_8007DB88, (*px + part->w), (*py + part->h), *angle, 192);
+            poly->y3 = INFO_ROT_PROJECT(*screenY, D_8007D988, (*px + part->w), (*py + part->h), *angle, 192);
+        }
+        dst = (InfoPolyFT4 *)D_1F800164;
+        *dst = *poly;
+        func_80045BA4(&dst->tag, D_1F8001E0 + 0x10, otz, obj->unkF, 0x09000000);
+        D_1F800164 += sizeof(InfoPolyFT4);
+        part++;
+    } while (--*count != 0);
+}
+
+#undef INFO_ROT_PROJECT
+
+/* Project the object's sprite parts via GTE and emit POLY_FT4 primitives. */
+void func_800E9EB8(Obj *obj) {
+    /* Scratchpad staging addresses match the original local layout. */
+    GteSVec *sv = (GteSVec *)0x1F800048;
+    InfoPolyFT4 *poly = (InfoPolyFT4 *)0x1F800050;
+    s32 *count = (s32 *)0x1F800078;
+    s32 *sxy = (s32 *)0x1F80007C;
+    u32 *otTmp = (u32 *)0x1F800080;
+    s32 *otz = (s32 *)0x1F800084;
+    u32 *primLen = (u32 *)0x1F800088;
+    u16 *frameIdx = (u16 *)0x1F80008C;
+    s16 *frame;
+    InfoSprPart *part;
+    u8 col;
+
+    if (obj->unk6B == 0) {
+        return;
+    }
+
+    gte_SetRotMatrix(&D_1F8000C0.mat);
+    gte_SetTransMatrix(&D_1F8000C0.mat);
+    sv->x = obj->x.h.i;
+    sv->y = obj->y.h.i;
+    sv->z = obj->z.h.i;
+    gte_ldv0(sv);
+    gte_rtps();
+    gte_stsxy(sxy);
+    gte_stszotz(otz);
+
+    *frameIdx = *(u16 *)obj->unk24;
+    frame = (s16 *)obj->unk3C + (*frameIdx * 2);
+    /* Volatile read reloads obj->unk3C for the part pointer calculation. */
+    part = (InfoSprPart *)(*(volatile s32 *)&obj->unk3C + frame[1]);
+    *count = frame[0];
+    *primLen = 0x09000000;
+    col = obj->unk6B;
+
+    do {
+        poly->code = 0x2D;
+        poly->r0 = col;
+        poly->g0 = col;
+        poly->b0 = col;
+        poly->code &= 0xFC;
+        *(u32 *)&poly->u0 = *(u32 *)&part->u0;
+        *(u32 *)&poly->u1 = *(u32 *)&part->uv1;
+        *(u16 *)&poly->u2 = part->uv2;
+        *(u16 *)&poly->u3 = part->uv3;
+
+        switch (obj->unk1C & 0x7F) {
+        case 2:
+        case 9:
+            if (obj->unk2E == 2) {
+                poly->x0 = (s8)part->x + *sxy;
+                poly->y0 = (s8)part->y + (*sxy >> 16);
+                poly->x1 = poly->x0 + part->w;
+                poly->y1 = poly->y0;
+                poly->x2 = poly->x0;
+            } else {
+                poly->x0 = *sxy - (s8)part->x;
+                poly->y0 = (s8)part->y + (*sxy >> 16);
+                poly->x1 = poly->x0 - part->w;
+                poly->y1 = poly->y0;
+                poly->x2 = poly->x0;
+            }
+            poly->y2 = poly->y0 + part->h;
+            poly->x3 = poly->x1;
+            poly->y3 = poly->y2;
+            poly->tpage = obj->unk1E + part->tpage;
+            break;
+        case 3:
+            poly->x0 = (s8)part->x + *sxy;
+            poly->y0 = (s8)part->y + (*sxy >> 16);
+            poly->x1 = poly->x0 + part->w;
+            poly->y1 = poly->y0;
+            poly->x2 = poly->x0;
+            poly->y2 = poly->y0 + part->h;
+            poly->x3 = poly->x1;
+            poly->y3 = poly->y2;
+            poly->tpage = obj->unk1E + part->tpage;
+            poly->clut = obj->unk8;
+            poly->code |= 2;
+            if (obj->unk3 & 1) {
+                poly->r0 = 0x30;
+                poly->g0 = 0x30;
+                poly->b0 = 0x30;
+            }
+            break;
+        }
+
+        if (((u16)poly->y0 <= 240 || (u16)poly->y1 <= 240 ||
+             (u16)poly->y2 <= 240 || (u16)poly->y3 <= 240) &&
+            ((u16)poly->x0 <= 320 || (u16)poly->x1 <= 320 ||
+             (u16)poly->x2 <= 320 || (u16)poly->x3 <= 320)) {
+            InfoPolyFT4 *dst = (InfoPolyFT4 *)D_1F800164;
+            u32 *ot;
+
+            *dst = *poly;
+            /* Keep *otz << 2 on the left so GCC preserves the original OT add order. */
+            ot = (u32 *)((*otz << 2) + (u32)((u32 *)(D_1F8001E0 + 0x10) + obj->unkF));
+            *otTmp = *ot;
+            *ot = (u32)dst;
+            *otTmp |= *primLen;
+            dst->tag = *otTmp;
+            D_1F800164 += sizeof(InfoPolyFT4);
+        }
+        part++;
+    } while (--*count != 0);
+}
 
 extern u16 D_800EDAEC[][6];
 

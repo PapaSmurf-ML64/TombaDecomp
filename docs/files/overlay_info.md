@@ -70,7 +70,8 @@ row width D_800A39D8.
 | func_800E84E8 | matched | Reset movement and process the pending event. |
 | func_800EAED4 | matched | Sort eligible objects by descending Y and place their children one layer above them. |
 | func_800EBAA8 | matched | Resolve a slope or edge at a signed map index and retry after a type 9 push. Proposed name: `info_MapResolveSlope`. |
-| func_800E9484, func_800E9EB8 | asm | Handwritten GTE code. |
+| func_800E9484 | matched | Project rotated sprite parts via GTE, refresh VRAM portrait if needed, and emit POLY_FT4 primitives. |
+| func_800E9EB8 | matched | Project sprite parts via GTE and emit clipped POLY_FT4 primitives into the ordering table. |
 
 ## Progress interaction
 
