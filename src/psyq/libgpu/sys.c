@@ -20,22 +20,34 @@ typedef struct {
 
 extern GpuOps *D_80090C94;
 extern const char D_80015D90[], D_80015DC4[];
-extern volatile u32 D_80090D90;
-extern u32 D_80090D94, D_80090D98;
+typedef struct {
+    GpuCommand func;
+    void *arg;
+    u32 value;
+} GpuLastCmd;
+extern volatile GpuLastCmd D_80090D90;
 /* The queue indices can change during polling. */
 extern volatile int D_80090DA0, D_80090DA4;
-extern u32 D_80090DB0;
-extern u8 D_8009FD88[];
+typedef struct {
+    GpuCommand func;
+    void *arg;
+    u32 value;
+    u32 data[21];
+} GpuQueueEntry;
+
+extern u32 D_80090DA8, D_80090DAC, D_80090DB0;
+extern int D_80090CA4;
+extern volatile GpuQueueEntry D_8009FD88[64];
 extern u32 SetIntrMask(u32);
 extern int _exeque(void);
 int _version(int);
 /* The debug byte also serves as a base for the cached environments. */
 extern u8 D_80090C9C, D_80090C9E[], D_80090C9F;
-extern const char D_80015D44[], D_80015D5C[];
+extern const char D_80015D44[], D_80015D5C[], D_80015D78[];
 extern void SetDrawEnv2(void *, void *);
 extern s16 D_80090CA0, D_80090CA2;
 extern DrawCallback D_80090CA8;
-extern u8 D_80090CAC[], D_80090D08[], D_8009B18C[];
+extern u8 D_80090CAC[], D_8009B18C[];
 extern volatile u32 *D_80090D6C, *D_80090D70;
 extern volatile u32 *D_80090D74, *D_80090D78, *D_80090D7C;
 extern volatile u32 *D_80090D80, *D_80090D84, *D_80090D88, *D_80090D8C;
@@ -55,9 +67,50 @@ u32 get_cs(s16, s16);
 u32 get_ce(s16, s16);
 u32 get_ofs(int, int);
 u32 get_tw(TileRect *);
+int get_dx(TileRect *);
 
-/* NONMATCHING notes: 12/97 words differ in queue mode and display limit scheduling. */
-INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", ResetGraph);
+extern const char D_80015BDC[], D_80015BFC[];
+extern GpuOps D_80090C54;
+extern int D_80090D1C[], D_80090D30[];
+void GPU_cw(u32);
+int _reset(int);
+
+typedef struct {
+    u8 type;
+    u8 queue;
+    u8 debug;
+    u8 reverse;
+    s16 max_x;
+    s16 max_y;
+    int pending;
+    DrawCallback callback;
+    u8 drawenv[0x5C];
+    u8 dispenv[0x14];
+} GpuSys;
+
+/* Initialize or reset the GPU driver state, limits, and cached environments. */
+int ResetGraph(int mode) {
+    switch (mode & 7) {
+    case 0:
+    case 3:
+        printf(D_80015BDC, &D_80090C54, &D_80090C9C);
+    case 5:
+        func_800616FC(&D_80090C9C, 0, sizeof(GpuSys));
+        ResetCallback();
+        GPU_cw((u32)D_80090C94 & 0xFFFFFF);
+        ((GpuSys *)&D_80090C9C)->type = _reset(mode);
+        ((GpuSys *)&D_80090C9C)->queue = 1;
+        ((GpuSys *)&D_80090C9C)->max_x = D_80090D1C[((GpuSys *)&D_80090C9C)->type];
+        ((GpuSys *)&D_80090C9C)->max_y = D_80090D30[((GpuSys *)&D_80090C9C)->type];
+        func_800616FC(((GpuSys *)&D_80090C9C)->drawenv, -1, 0x5C);
+        func_800616FC(((GpuSys *)&D_80090C9C)->dispenv, -1, 0x14);
+        return ((GpuSys *)&D_80090C9C)->type;
+    default:
+        if (D_80090C9E[0] >= 2)
+            D_80090C98(D_80015BFC, mode);
+        return D_80090C94->reset(1);
+    }
+}
 
 extern const char D_80015C10[];
 
@@ -190,7 +243,31 @@ typedef struct {
     unsigned length : 8;
 } GpuLink;
 
-INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", MoveImage);
+extern const char D_80015CF4[];
+typedef struct {
+    u32 src;
+    u32 dst;
+    u32 wh;
+} MovePktBody;
+extern MovePktBody D_80090D4C;
+
+/* Queue a video-memory rectangle copy if both dimensions are nonzero. */
+int MoveImage(TileRect *r, int x, int y) {
+    MovePktBody *pkt;
+    /* Keep the packed destination word live while loading the source coordinates. */
+    u32 dst;
+
+    checkRECT(D_80015CF4, r);
+    if (!r->w || !r->h)
+        return -1;
+    dst = (y << 16) | (x & 0xFFFF);
+    /* Start from the payload symbol so the packet base is formed as pkt - 2. */
+    pkt = &D_80090D4C;
+    pkt->src = ((u32 *)r)[0];
+    D_80090D4C.dst = dst;
+    D_80090D4C.wh = ((u32 *)r)[1];
+    return D_80090C94->queue(D_80090C94->chain, (u32 *)pkt - 2, 0x14, 0);
+}
 
 /* Link empty packets in ascending order and return the final entry. */
 void *ClearOTag(GpuLink *table, int count) {
@@ -268,14 +345,87 @@ void *GetDrawEnv(void *dest) {
     return dest;
 }
 
-INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", PutDispEnv);
+typedef struct {
+    TileRect disp;
+    TileRect screen;
+    u8 isinter;
+    u8 isrgb24;
+    u8 pad0;
+    u8 pad1;
+} GpuDispEnv;
+
+extern volatile GpuDispEnv D_80090D08;
+
+/* Apply changed display start, screen range, and mode settings, then cache them. */
+void *PutDispEnv(void *env) {
+    GpuDispEnv *d = env;
+    u32 mode = 0x08000000;
+    u32 cmd;
+    int x0, x1, y0, y1;
+    /* Keep this fixed-size copy as a call. */
+    void *(*copy)(void *, const void *, u32) = memcpy;
+
+    if (D_80090C9E[0] >= 2)
+        D_80090C98(D_80015D78, d);
+    if (D_80090C9C == 1 || D_80090C9C == 2)
+        cmd = ((d->disp.y & 0xFFF) << 12) | (get_dx(&d->disp) & 0xFFF) | 0x05000000;
+    else
+        cmd = ((d->disp.y & 0x3FF) << 10) | (d->disp.x & 0x3FF) | 0x05000000;
+    D_80090C94->control(cmd);
+    if (D_80090D08.screen.x != d->screen.x || D_80090D08.screen.y != d->screen.y ||
+        D_80090D08.screen.w != d->screen.w || D_80090D08.screen.h != d->screen.h) {
+        d->pad0 = GsGetWorkBase();
+        x0 = d->screen.x * 10 + 0x260;
+        y0 = d->screen.y + (d->pad0 ? 19 : 16);
+        x1 = x0 + (d->screen.w ? d->screen.w * 10 : 0xA00);
+        y1 = y0 + (d->screen.h ? d->screen.h : 0xF0);
+        x0 = x0 < 500 ? 500 : x0 > 3290 ? 3290 : x0;
+        x1 = x1 < x0 + 80 ? x0 + 80 : x1 > 3290 ? 3290 : x1;
+        y0 = y0 < 16 ? 16 : y0 > (d->pad0 ? 310 : 256) ? (d->pad0 ? 310 : 256) : y0;
+        y1 = y1 < y0 + 2 ? y0 + 2 : y1 > (d->pad0 ? 312 : 258) ? (d->pad0 ? 312 : 258) : y1;
+        D_80090C94->control(0x06000000 | ((x1 & 0xFFF) << 12) | (x0 & 0xFFF));
+        D_80090C94->control(0x07000000 | ((y1 & 0x3FF) << 10) | (y0 & 0x3FF));
+    }
+    if (*(u32 *)&D_80090D08.isinter != *(u32 *)&d->isinter ||
+        D_80090D08.disp.x != d->disp.x || D_80090D08.disp.y != d->disp.y ||
+        D_80090D08.disp.w != d->disp.w || D_80090D08.disp.h != d->disp.h) {
+        d->pad0 = GsGetWorkBase();
+        if (d->pad0 == 1)
+            mode |= 0x08;
+        if (d->isrgb24)
+            mode |= 0x10;
+        if (d->isinter)
+            mode |= 0x20;
+        if (D_80090C9F)
+            mode |= 0x80;
+        if (d->disp.w <= 280)
+            ;
+        else if (d->disp.w <= 352)
+            mode |= 0x01;
+        else if (d->disp.w <= 400)
+            mode |= 0x40;
+        else if (d->disp.w <= 560)
+            mode |= 0x02;
+        else
+            mode |= 0x03;
+        {
+            /* Keep the height-limit test materialized into one comparison result. */
+            int fit = d->disp.h <= (d->pad0 ? 288 : 256);
+            if (!fit)
+                mode |= 0x24;
+        }
+        D_80090C94->control(mode);
+    }
+    copy((void *)&D_80090D08, d, 0x14);
+    return d;
+}
 
 /* Copy the cached display environment. */
 void *GetDispEnv(void *dest) {
     /* Keep this fixed-size copy as a call. */
     void *(*copy)(void *, const void *, u32) = memcpy;
 
-    copy(dest, D_80090D08, 0x14);
+    copy(dest, (const void *)&D_80090D08, 0x14);
     return dest;
 }
 
@@ -448,7 +598,17 @@ u32 get_tw(TileRect *r) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", get_dx);
+/* Compute the horizontal display start adjusted for GPU type and reversal. */
+int get_dx(TileRect *r) {
+    switch (D_80090C9C) {
+    case 1:
+        return D_80090C9F ? 1024 - r->x - r->w : r->x;
+    case 2:
+        return D_80090C9F ? 1024 - r->x - r->w / 2 : r->x / 2;
+    default:
+        return r->x;
+    }
+}
 
 /* Read the GPU status register. */
 u32 _status(void) {
@@ -618,9 +778,71 @@ int _addque(GpuCommand command, void *arg, u32 value) {
     return _addque2(command, arg, 0, value);
 }
 
-INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _addque2);
+/* Execute immediately when unqueued and idle, or append to the GPU command queue. */
+int _addque2(GpuCommand func, void *arg, int size, u32 value) {
+    int i;
 
-INCLUDE_ASM("asm/nonmatchings/psyq/libgpu/sys", _exeque);
+    set_alarm();
+    while (((D_80090DA0 + 1) & 63) == D_80090DA4) {
+        if (get_alarm())
+            return -1;
+        _exeque();
+    }
+    D_80090DA8 = SetIntrMask(0);
+    D_80090CA4 = 1;
+    if (!D_80090C9D || (D_80090DA0 == D_80090DA4 && !(*D_80090D7C & 0x01000000) && !D_80090CA8)) {
+        do {
+        } while (!(*D_80090D70 & 0x04000000));
+        func(arg, value);
+        D_80090D90.func = func;
+        D_80090D90.arg = arg;
+        D_80090D90.value = value;
+        SetIntrMask(D_80090DA8);
+        return 0;
+    }
+    DMACallback(2, (DataCallback)_exeque);
+    if (size) {
+        for (i = 0; i < size / 4; i++)
+            D_8009FD88[D_80090DA0].data[i] = ((u32 *)arg)[i];
+        D_8009FD88[D_80090DA0].arg = (void *)D_8009FD88[D_80090DA0].data;
+    } else {
+        D_8009FD88[D_80090DA0].arg = arg;
+    }
+    D_8009FD88[D_80090DA0].value = value;
+    D_8009FD88[D_80090DA0].func = func;
+    D_80090DA0 = (D_80090DA0 + 1) & 63;
+    SetIntrMask(D_80090DA8);
+    _exeque();
+    return (D_80090DA0 - D_80090DA4) & 63;
+}
+
+/* Drain queued GPU commands while DMA is idle and fire the draw callback when empty. */
+int _exeque(void) {
+    if (*D_80090D7C & 0x01000000)
+        return 1;
+    D_80090DAC = SetIntrMask(0);
+    while (D_80090DA0 != D_80090DA4 && !(*D_80090D7C & 0x01000000)) {
+        if (((D_80090DA4 + 1) & 63) == D_80090DA0 && !D_80090CA8)
+            DMACallback(2, 0);
+        while (!(*D_80090D70 & 0x04000000))
+            ;
+        D_8009FD88[D_80090DA4].func(D_8009FD88[D_80090DA4].arg, D_8009FD88[D_80090DA4].value);
+        D_80090D90.func = D_8009FD88[D_80090DA4].func;
+        D_80090D90.arg = D_8009FD88[D_80090DA4].arg;
+        D_80090D90.value = D_8009FD88[D_80090DA4].value;
+        D_80090DA4 = (D_80090DA4 + 1) & 63;
+    }
+    SetIntrMask(D_80090DAC);
+    if (D_80090DA0 == D_80090DA4 && !(*D_80090D7C & 0x01000000)) {
+        /* Keep the pending flag address in a register and clear it before the call. */
+        volatile int *pending = &D_80090CA4;
+        if (*pending && D_80090CA8) {
+            *pending = 0;
+            D_80090CA8();
+        }
+    }
+    return (D_80090DA0 - D_80090DA4) & 63;
+}
 
 /* Reset the command queue and DMA channel, probing the GPU in mode zero. */
 int _reset(int mode) {
@@ -633,7 +855,7 @@ int _reset(int mode) {
         *D_80090D8C |= 0x800;
         *D_80090D70 = 0;
         func_800616FC(D_8009B18C, 0, 256);
-        func_800616FC(D_8009FD88, 0, 0x1800);
+        func_800616FC((u8 *)D_8009FD88, 0, 0x1800);
         break;
     case 1:
     case 3:
@@ -686,11 +908,7 @@ int get_alarm(void) {
         (void)*D_80090D70;
         printf(D_80015D90, (D_80090DA0 - D_80090DA4) & 63,
                *D_80090D70, *D_80090D7C, *D_80090D74);
-        {
-            /* Keep the first diagnostic read through its own address. */
-            volatile u32 *first = &D_80090D90;
-            printf(D_80015DC4, *first, D_80090D94, D_80090D98);
-        }
+        printf(D_80015DC4, D_80090D90.func, D_80090D90.arg, D_80090D90.value);
         D_80090DB0 = SetIntrMask(0);
         D_80090DA0 = D_80090DA4 = 0;
         *D_80090D7C = 0x401;
