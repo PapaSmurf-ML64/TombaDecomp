@@ -5,7 +5,8 @@ typedef struct {
 } StPosition;
 
 extern volatile u8 *D_800963B0, *D_800963B8, *D_800963BC;
-extern volatile u32 *D_800963C0, *D_800963C4, *D_800963D0, *D_800963E0;
+extern volatile u32 *D_800963C0, *D_800963C4, *D_800963C8, *D_800963CC, *D_800963D0, *D_800963E0;
+extern char D_800161D0[];
 extern u32 D_800963F8;
 extern u16 *D_8009B2D8;
 extern u32 D_8009BC78, D_8009C8AC, D_8009C95C, D_8009C960, D_8009C9FC, D_8009EB48;
@@ -209,5 +210,54 @@ void mem2mem(u32 *dst, const u32 *src, u32 count, u32 unused) {
         *dst++ = *src++;
 }
 
-/* NONMATCHING notes: best C variant 33/111 words differ (17 in the DPCR/DMA/BCR setup block). Putting dummy = *D_800963CC in both intr arms lets cross-jumping merge the DICR store and dummy read cleanly, and binding the DMA pointer to a1 matches the post-wait loop and epilogue; in the DPCR/DMA/BCR setup, GCC 2.7.2 sched1 splits the DMA base constant before priority calculation (beating the DPCR bit shift) and schedules the DPCR pointer load ahead of the DPCR bit shift instead of interleaving the block-count/size word. */
-INCLUDE_ASM("asm/nonmatchings/psyq/libcd/c_011", dma_execute);
+/* Wait for a DMA channel to become idle, configure its interrupt and priority bits, and start a transfer. */
+void dma_execute(u32 channel, u32 addr, u32 block_count, u32 block_size, u32 chcr, u8 intr,
+                 u32 unused) {
+    u32 i;
+    volatile u32 dummy;
+    volatile u32 *dma;
+
+    /* Retail indexes the fixed hardware DMA channel block directly at 0x1F801080/0x1F801088. */
+    for (i = 0; (*(volatile u32 *)(0x1F801088 + (channel << 4))) & 0x1000000; i++) {
+        if (i == 0x10000) {
+            printf(D_800161D0, *(volatile u32 *)(0x1F801088 + (channel << 4)));
+            break;
+        }
+    }
+    /* Keep the channel mask in $v0 and DICR pointer in $v1 with a non-volatile byte read so
+     * reorg hoists the shared shift into the branch delay slot and jump2 merges the store and
+     * dummy DICR read. */
+    if (intr == 1) {
+        register u32 mask __asm__("v0") = 1 << channel;
+        register u8 *p __asm__("v1") = (u8 *)D_800963CC;
+        ((volatile u8 *)p)[2] = p[2] | mask;
+        dummy = *D_800963CC;
+    } else {
+        register u32 mask __asm__("v0") = 1 << channel;
+        register u8 *p __asm__("v1") = (u8 *)D_800963CC;
+        ((volatile u8 *)p)[2] = p[2] & ~mask;
+        dummy = *D_800963CC;
+    }
+    /* Keep the DPCR bit in $v1 and shift/DPCR value in $a2 so sched1 schedules the DPCR bit
+     * shift ahead of the DMA base setup and interleaves the block-count/size word into the
+     * DPCR load delay slots without folding the +3 add into an ori. */
+    {
+        register u32 dpcr_bit __asm__("v1");
+        register u32 val __asm__("a2");
+
+        val = channel * 4;
+        dpcr_bit = 1 << (val + 3);
+        dma = (volatile u32 *)(0x1F801080 + (channel << 4));
+        val = *D_800963C8;
+        val |= dpcr_bit;
+        *D_800963C8 = val;
+        *dma = addr;
+        dma++;
+        *dma = (block_count << 16) | block_size;
+        dma++;
+    }
+    while (!(*D_800963B0 & 0x40)) {
+    }
+    *dma = chcr;
+    dummy = *dma;
+}
