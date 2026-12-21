@@ -350,7 +350,7 @@ segments:
       - [0x6321C, c, psyq/libsnd/vm_pb]
       - [0x6350C, c, psyq/libsnd/vm_seq]
       - [0x63BF4, c, psyq/libsnd/vm_stav]
-      - [0x63CA8, asm, psyq/libsnd/vm_vol]
+      - [0x63CA8, c, psyq/libsnd/vm_vol]
       - [0x6422C, c, psyq/libsnd/vm_vsu]
       - [0x642F0, c, psyq/extra/range_80073AF0]
       - [0x64300, c, psyq/libsnd/vs_mono]

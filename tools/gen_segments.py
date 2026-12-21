@@ -184,6 +184,7 @@ PSYQ_C = {
     'psyq/libsnd/vm_pb',
     'psyq/libsnd/vm_seq',
     'psyq/libsnd/vm_stav',
+    'psyq/libsnd/vm_vol',
     'psyq/libsnd/vm_vsu',
     'psyq/libsnd/vs_mono',
     'psyq/libsnd/vs_srv',
