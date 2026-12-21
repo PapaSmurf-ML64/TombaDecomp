@@ -182,9 +182,10 @@ The return path of `func_801192A8` ends just before `func_80119410`. Refresh exi
 | `func_8012C1A0` | Initialize the contact object and dispatch its randomly selected sequence. |
 | `func_8012D7B4` | Initialize the task, update it while the area is active and release it. |
 | `func_8012DD00` | Set the entrance height and camera offsets, then clamp the player until release. |
+| `func_801252D4` | Run dialogues 6 through 9, restore player health, and handle events 0x7E and 0x9C. |
 | `func_8012E064` | Initialize the event task, wait for the progress flag to clear, and run the active substate before release. |
 
-All other functions in this file are still `INCLUDE_ASM`.
+All local functions in this overlay are matched.
 
 ## Entrance height and player clamp
 
@@ -273,16 +274,14 @@ and reversed. The scaled sine reuses `s2` once the projection no longer
 needs the base angle. Keeping that offset in a separate variable also
 preserves the player pointer in `s3`.
 
-## Remaining register and branch differences
+## Dialogue 9 position pointer setup
 
-`func_801252D4` differs in 3 of 320 words because GCC sets up the
-position pointer after both dialogue arguments for dialogue 9.
-Sharing the animation tail after a separate subtype read keeps the dialogue
-8 and 9 calls distinct. Binding the pointer and constants to their argument
-registers and isolating their assignments in single-pass loops left the same
-three differences.
-Sharing a position pointer across both calls and copying through it in
-dialogue 9 also leave the argument order unchanged.
-Passing the address of the first position field, or copying the record
-inside the argument expression, leaves the same three differences. A
-second local position record changes the stack frame.
+In `func_801252D4`, assigning the local position pointer on both sides of
+an identical branch (`if (obj) posPtr = &pos; else posPtr = &pos;`) keeps
+`combine` from folding the stack address into the third argument setup
+after the two constant dialogue arguments; `jump2` then collapses the
+redundant branch and leaves the address materialization ahead of both
+constants. Wrapping the dialogue 9 call in a single-pass loop keeps the
+dialogue handle store ahead of the subtype load, and sharing the animation
+tail after the separate subtype read keeps the dialogue 8 and 9 calls
+distinct.

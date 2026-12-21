@@ -3,10 +3,134 @@
 
 extern SBoxAttr D_8012E6DC[];
 
-/* NONMATCHING notes: 3/320 words differ in position pointer setup for dialogue 9. */
-INCLUDE_ASM("asm/overlays/x10/nonmatchings/x10_801252D4", func_801252D4);
+/* Run dialogues 6 through 9, restore player health, and handle events 0x7E and 0x9C. */
+void func_801252D4(Obj *obj) {
+    SPos pos;
+    s16 i;
+    u8 subtype;
 
-void func_801252D4(Obj *obj);
+    switch (obj->unk6) {
+    case 0:
+        D_800A539C = 5;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        obj->unk6++;
+        break;
+    case 1:
+        func_8001E31C(0x7E, 0);
+        obj->unk20 = 300;
+        obj->unk6++;
+        break;
+    case 2:
+        if (--obj->unk20 <= 0) {
+            pos = *(SPos *)&obj->x;
+            obj->unk90 = func_800307AC(5, 6, &pos);
+            obj->unk24 = D_8012E6DC[obj->unk3].anims[2];
+            func_80022A24(obj, 0);
+            for (i = 0; i < 10; i++) {
+                func_80029944(i + 0x43, D_8009C44F[i]);
+            }
+            obj->unk6++;
+        }
+        break;
+    case 3:
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            func_80029788(0x2C, 1, 1);
+            pos = *(SPos *)&obj->x;
+            obj->unk90 = func_800307AC(5, 7, &pos);
+            obj->unk6++;
+        }
+        break;
+    case 4:
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            obj->unk24 = D_8012E6DC[obj->unk3].anims[0];
+            func_80022A24(obj, 0);
+            obj->unk20 = 60;
+            obj->unk6++;
+        }
+        break;
+    case 5:
+        if (--obj->unk20 <= 0) {
+            pos = *(SPos *)&obj->x;
+            obj->unk90 = func_800307AC(5, 8, &pos);
+            subtype = obj->unk3;
+            goto talkAnim;
+        }
+        break;
+    case 6:
+        if (obj->unk90->unk4 == 2) {
+            obj->unk90->unk4 = 3;
+            func_80029788(0x95, 1, 1);
+            obj->unk24 = D_8012E6DC[obj->unk3].anims[0];
+            func_80022A24(obj, 0);
+            func_8001E220(0x9C, 0, 0);
+            obj->unk20 = 300;
+            obj->unk6++;
+        }
+        break;
+    case 7:
+        if (--obj->unk20 <= 0) {
+            obj->unk6++;
+        }
+        break;
+    case 8:
+        {
+            SPos *posPtr;
+
+            D_800A539C = 5;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            pos = *(SPos *)&obj->x;
+            /* Keep the address setup across combine so GCC materializes it before both constants. */
+            if (obj) {
+                posPtr = &pos;
+            } else {
+                posPtr = &pos;
+            }
+            /* Single-pass loop keeps the dialogue handle store ahead of the subtype load. */
+            do {
+                obj->unk90 = func_800307AC(5, 9, posPtr);
+            } while (0);
+            subtype = obj->unk3;
+        }
+    talkAnim:
+        obj->unk24 = D_8012E6DC[subtype].anims[2];
+        func_80022A24(obj, 0);
+        obj->unk6++;
+        break;
+    case 9:
+        if (obj->unk90->unk4 == 2) {
+            u8 *hp = &D_8009BCD8;
+            obj->unk90->unk4 = 3;
+            if (*hp < D_8009BCD9) {
+                s16 max = D_8009BCD9;
+                D_800A5430 = max;
+                D_800A5432 = max;
+                *hp = max;
+                func_8001FFE8(10);
+            }
+            obj->unk24 = D_8012E6DC[obj->unk3].anims[0];
+            func_80022A24(obj, 0);
+            D_800A539C = 1;
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_800A544A = 0;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            obj->unk2E = 1;
+            obj->unk68 = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+        }
+        break;
+    }
+}
 
 /* Run dialogues 10 through 14 and handle the two stages of event 0x7F. */
 void func_801257D4(Obj *obj) {
