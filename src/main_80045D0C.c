@@ -904,8 +904,321 @@ void func_8004C1E4(u8 *a0) {
     func_8004C258(&s, 0, *(s16 *)(a0 + 0x1E));
 }
 
-/* NONMATCHING notes: 2/651 (u8 v1 in v1: u3 copy uses a2 instead of v1) or 3/651 (u32 v1 reused for v1 and u3: all registers match, palette add schedules 2 slots early) words differ in pointer UV block. K&R s16 palette/tpage + s1/a1/a0 binds + volatile v0 read and u1 store match the rest. */
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004C258);
+typedef struct {
+    u32 tag;
+    u8 r, g, b, code;
+    s16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
+    s16 x1, y1;
+    u8 u1, v1;
+    u16 tpage;
+    s16 x2, y2;
+    u8 u2, v2;
+    u16 pad1;
+    s16 x3, y3;
+    u8 u3, v3;
+    u16 pad2;
+} WinPolyFT4;
+
+typedef struct {
+    u32 tag;
+    u8 r, g, b, code;
+    s16 x, y;
+    u8 u, v;
+    u16 clut;
+    s16 w, h;
+} WinSprt;
+
+typedef struct {
+    u32 tag;
+    u8 r, g, b, code;
+    s16 x, y, w, h;
+} WinTile;
+
+typedef struct {
+    u8 u, v;
+} WinCornerUV;
+
+typedef struct {
+    u8 u0, v0, u1, v1, u2, v2, u3, v3;
+} WinEdgeUV;
+
+typedef struct {
+    u16 u, v, w, h;
+} WinPtrUV;
+
+extern WinCornerUV D_8007EB84[4];
+extern WinEdgeUV D_8007EB8C[4];
+extern WinPtrUV D_8007EBAC[8];
+
+/* Draw a window with an optional pointer, textured borders and a solid interior. */
+void func_8004C258(arg0, palette, tpage)
+void *arg0;
+s16 palette;
+s16 tpage;
+{
+    /* Keep the window descriptor in s1 and selector shifts in a1/a0 to match the prologue. */
+    register LocalC258 *p asm("s1") = (LocalC258 *)arg0;
+    u8 unused[0x60];
+    s16 pts[4][8];
+    WinSprt *spr;
+    WinPolyFT4 *ft4;
+    WinTile *tile;
+    s32 i;
+    register u32 sel asm("a1");
+    register s32 ssel asm("a0");
+
+    sel = *(u16 *)&p->m;
+    ssel = sel << 16;
+    ft4 = (WinPolyFT4 *)0x1F800014;
+    spr = (WinSprt *)0x1F800000;
+    tile = (WinTile *)0x1F80003C;
+
+    if ((ssel >> 16) != -1) {
+        s32 dir = ssel >> 28;
+        if ((u32)dir < 8) {
+            /* Keep pointer width in a2 so pointer height stays in a3 across the UV block. */
+            s16 px, py;
+            register s16 pw asm("a2");
+            s16 ph;
+            ((u8 *)0x1F800014)[3] = 9;
+            ((WinPolyFT4 *)0x1F800014)->code = 0x2C;
+            ((WinPolyFT4 *)0x1F800014)->r = 0x80;
+            ((WinPolyFT4 *)0x1F800014)->g = 0x80;
+            ((WinPolyFT4 *)0x1F800014)->b = 0x80;
+            switch (dir) {
+            case 0:
+                pw = 8;
+                ph = 16;
+                px = p->r[0] + (s16)p->r[2] / 2 - 4;
+                py = p->r[1] + p->r[3] - 6;
+                break;
+            case 1:
+                pw = 16;
+                ph = 16;
+                px = p->r[0] + 8;
+                py = p->r[1] + p->r[3] - 8;
+                break;
+            case 2:
+                pw = 16;
+                ph = 8;
+                px = p->r[0] - 9;
+                py = p->r[1] + (s16)p->r[3] / 2 - 6;
+                break;
+            case 3:
+                pw = 16;
+                ph = 16;
+                px = p->r[0] + 8;
+                py = p->r[1] - 9;
+                break;
+            case 4:
+                pw = 8;
+                ph = 16;
+                px = p->r[0] + (s16)p->r[2] / 2 - 4;
+                py = p->r[1] - 10;
+                break;
+            case 5:
+                pw = 16;
+                ph = 16;
+                px = p->r[0] + p->r[2] - 24;
+                py = p->r[1] - 9;
+                break;
+            case 6:
+                pw = 16;
+                ph = 8;
+                px = p->r[0] + p->r[2] - 4;
+                py = p->r[1] + (s16)p->r[3] / 2 - 6;
+                break;
+            case 7:
+                pw = 16;
+                ph = 16;
+                px = p->r[0] + p->r[2] - 24;
+                py = p->r[1] + p->r[3] - 8;
+                break;
+            }
+            {
+                /* Hold px + pw in v0 so py stays in v1 instead of swapping to v0. */
+                register s16 x1 asm("v0") = px + pw;
+                ft4->x1 = x1;
+                ft4->x3 = x1;
+                ft4->y0 = py;
+                ft4->y1 = py;
+                ft4->x0 = px;
+                ft4->x2 = px;
+                ft4->y2 = py + ph;
+                ft4->y3 = py + ph;
+            }
+            {
+                u8 tw;
+                u8 v1;
+                u8 v2;
+                u8 u0b;
+                u8 u1v;
+                /* Keep GetClut's X argument in a0 across the scheduling-boundary folds below. */
+                register s32 cx asm("a0");
+                s32 pal;
+                ft4->u0 = D_8007EBAC[dir].u;
+                ft4->v0 = D_8007EBAC[dir].v;
+                cx = 0x160;
+                ph = D_8007EBAC[dir].h;
+                tw = D_8007EBAC[dir].w;
+                ft4->u2 = ft4->u0;
+                v1 = ft4->v0;
+                pal = palette;
+                u0b = ft4->u0;
+                /* Identical arms collapse in jump2 after sched2, keeping the palette add and v1 store in order. */
+                if (p) {
+                    pal = pal + 0x1E3;
+                } else {
+                    pal = pal + 0x1E3;
+                }
+                ft4->v1 = v1;
+                if (p) {
+                    u1v = u0b + tw;
+                } else {
+                    u1v = u0b + tw;
+                }
+                ft4->u1 = u1v;
+                v2 = ph + ft4->v0;
+                ft4->v2 = v2;
+                ft4->v3 = v2;
+                ft4->u3 = ft4->u1;
+                ft4->clut = GetClut(cx, pal);
+            }
+            ft4->tpage = tpage;
+            {
+                WinPolyFT4 *dst = (WinPolyFT4 *)D_1F800164;
+                *dst = *ft4;
+                AddPrim(D_1F8001E0 + 8, dst);
+                D_1F800164 += sizeof(WinPolyFT4);
+            }
+        }
+    }
+
+    pts[0][0] = p->r[0];
+    pts[0][1] = p->r[1];
+    pts[1][0] = p->r[0] + p->r[2] - 8;
+    pts[1][1] = p->r[1];
+    pts[2][0] = p->r[0];
+    pts[2][1] = p->r[1] + p->r[3] - 8;
+    pts[3][0] = p->r[0] + p->r[2] - 8;
+    pts[3][1] = p->r[1] + p->r[3] - 8;
+
+    for (i = 0; i < 4; i++) {
+        WinSprt *dst;
+        SetSprt(spr);
+        spr->r = 0x80;
+        spr->g = 0x80;
+        spr->b = 0x80;
+        spr->x = pts[i][0];
+        spr->y = pts[i][1];
+        spr->u = D_8007EB84[i].u;
+        spr->v = D_8007EB84[i].v;
+        spr->w = 8;
+        spr->h = 8;
+        spr->clut = GetClut(0x160, palette + 0x1E3);
+        dst = (WinSprt *)D_1F800164;
+        *dst = *spr;
+        AddPrim(D_1F8001E0 + 8, dst);
+        D_1F800164 += sizeof(WinSprt);
+    }
+
+    pts[0][0] = p->r[0] + 8;
+    pts[0][1] = p->r[1];
+    pts[0][2] = p->r[0] + p->r[2] - 8;
+    pts[0][3] = p->r[1];
+    pts[0][4] = p->r[0] + 8;
+    pts[0][5] = p->r[1] + 8;
+    pts[0][6] = p->r[0] + p->r[2] - 8;
+    pts[0][7] = p->r[1] + 8;
+
+    pts[1][0] = p->r[0] + 8;
+    pts[1][1] = p->r[1] + p->r[3] - 8;
+    pts[1][2] = p->r[0] + p->r[2] - 8;
+    pts[1][3] = p->r[1] + p->r[3] - 8;
+    pts[1][4] = p->r[0] + 8;
+    pts[1][5] = p->r[1] + p->r[3];
+    pts[1][6] = p->r[0] + p->r[2] - 8;
+    pts[1][7] = p->r[1] + p->r[3];
+
+    pts[2][0] = p->r[0];
+    pts[2][1] = p->r[1] + 8;
+    pts[2][2] = p->r[0] + 8;
+    pts[2][3] = p->r[1] + 8;
+    pts[2][4] = p->r[0];
+    pts[2][5] = p->r[1] + p->r[3] - 8;
+    pts[2][6] = p->r[0] + 8;
+    pts[2][7] = p->r[1] + p->r[3] - 8;
+
+    pts[3][0] = p->r[0] + p->r[2] - 8;
+    pts[3][1] = p->r[1] + 8;
+    pts[3][2] = p->r[0] + p->r[2];
+    pts[3][3] = p->r[1] + 8;
+    pts[3][4] = p->r[0] + p->r[2] - 8;
+    pts[3][5] = p->r[1] + p->r[3] - 8;
+    pts[3][6] = p->r[0] + p->r[2];
+    pts[3][7] = p->r[1] + p->r[3] - 8;
+
+    for (i = 0; i < 4; i++) {
+        WinPolyFT4 *dst;
+        ((u8 *)ft4)[3] = 9;
+        ft4->code = 0x2C;
+        ft4->r = 0x80;
+        ft4->g = 0x80;
+        ft4->b = 0x80;
+        ft4->x0 = pts[i][0];
+        ft4->y0 = pts[i][1];
+        ft4->x1 = pts[i][2];
+        ft4->y1 = pts[i][3];
+        ft4->x2 = pts[i][4];
+        ft4->y2 = pts[i][5];
+        ft4->x3 = pts[i][6];
+        ft4->y3 = pts[i][7];
+        ft4->u0 = D_8007EB8C[i].u0;
+        ft4->v0 = D_8007EB8C[i].v0;
+        ft4->u1 = D_8007EB8C[i].u1;
+        ft4->v1 = D_8007EB8C[i].v1;
+        ft4->u2 = D_8007EB8C[i].u2;
+        ft4->v2 = D_8007EB8C[i].v2;
+        ft4->u3 = D_8007EB8C[i].u3;
+        ft4->v3 = D_8007EB8C[i].v3;
+        ft4->clut = GetClut(0x160, palette + 0x1E3);
+        ft4->tpage = tpage;
+        dst = (WinPolyFT4 *)D_1F800164;
+        *dst = *ft4;
+        AddPrim(D_1F8001E0 + 8, dst);
+        D_1F800164 += sizeof(WinPolyFT4);
+    }
+
+    ((u8 *)tile)[3] = 3;
+    tile->code = 0x60;
+    if (palette != 0) {
+        tile->r = 0;
+        tile->g = 0x50;
+        tile->b = 0;
+    } else {
+        tile->r = 0xF8;
+        tile->g = 0xE8;
+        tile->b = 0xD8;
+    }
+    tile->x = p->r[0] + 8;
+    tile->y = p->r[1] + 8;
+    tile->w = p->r[2] - 16;
+    tile->h = p->r[3] - 16;
+    {
+        WinTile *dst = (WinTile *)D_1F800164;
+        *dst = *tile;
+        AddPrim(D_1F8001E0 + 8, dst);
+        D_1F800164 += sizeof(WinTile);
+    }
+    {
+        u8 *mode = D_1F800164;
+        SetDrawMode(mode, 0, 0, tpage, NULL);
+        AddPrim(D_1F8001E0 + 8, mode);
+        D_1F800164 += 12;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004CC84);
 
