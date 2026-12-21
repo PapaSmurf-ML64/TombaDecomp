@@ -5,7 +5,7 @@ void func_8011D79C(Obj *, s16 *, s32);
 extern u8 *D_8007EB44[];
 void func_80041940(s32, s32, s32, s32, s32, s32);
 s16 func_80044B0C(void *, s32, s32, s32);
-s16 func_80043740(void *, s32, s32, s32);
+s32 func_80043740(void *, s32, s32, s32);
 extern s16 D_800A38E8;
 typedef struct {
     s32 x, y, z;
@@ -1172,8 +1172,133 @@ s16 func_800436CC(u8 *a0, s16 a1, s16 a2) {
     return func_8004339C(a0, a1, a2);
 }
 
-/* NONMATCHING notes: 6/220 words differ in signed column extraction and the register used for the two side flag tests. */
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80043740);
+/* Resolve side contact with sloped spans and retry in neighbouring strips. */
+s32 func_80043740(p, x, y, mode)
+    void *p;
+    s16 x;
+    s16 y;
+    s32 mode;
+{
+    s16 count;
+    /* Keep mode in s6 and the pending side result in s0 to match prologue saves. */
+    register s32 m asm("s6") = mode;
+    register s32 result asm("s0");
+    s16 retries;
+    s32 dir;
+    s32 py;
+    u16 flags, top, packed;
+    s16 height;
+    s32 h;
+    s16 dy;
+    s32 lo, width;
+    s16 delta;
+    s8 col;
+
+    if (!(count = (s16)*D_1F800278++)) {
+        return 0;
+    }
+    retries = 0;
+    result = 0;
+    py = y;
+    dir = mode & 1;
+    while (count) {
+loop_top:
+        flags = *D_1F800278++;
+        count--;
+        if (!(flags & 12)) {
+            D_1F800278 += 3;
+            continue;
+        }
+        top = *D_1F800278++;
+        height = *D_1F800278++;
+        packed = *D_1F800278++;
+        h = height;
+        if (!h) {
+            continue;
+        }
+        dy = y - top;
+        if (h < 0) {
+            if (dy < h) {
+                continue;
+            }
+            if (dy > 0) {
+                return result;
+            }
+        } else {
+            if (dy > h) {
+                break;
+            }
+            if (dy < 0) {
+                continue;
+            }
+        }
+        width = (packed >> 4) & 15;
+        lo = packed & 15;
+        col = x & 7;
+        delta = col - lo - width * (py - (s16)top) / height;
+        if (flags & 16) {
+            if (!dir && (flags & 4)) {
+                x -= col + 1;
+                ((Obj *)p)->unk40->h.i -= col + 1;
+                result = 1;
+            } else if (flags & 8) {
+                x += 8 - col;
+                ((Obj *)p)->unk40->h.i += 8 - col;
+                result = 2;
+            }
+            D_1F800284 = (flags & 0xE00) >> 9;
+            retries++;
+            if (retries >= 8) {
+                break;
+            }
+            {
+                /* Keep the masked table byte in v1/a1 and the column offset in v1 so the strip pointer lands in v0. */
+                register u32 tbl asm("v1") = m & 0xFF00;
+                if (tbl != 0xFF00) {
+                    register u32 keep asm("a1") = tbl;
+                    u8 *base = D_8007EB44[(u8)keep];
+                    u16 *offp;
+                    register u32 off asm("v1");
+                    register u16 *res asm("v0");
+                    base += *(u16 *)(base + 8);
+                    offp = (u16 *)base + (x / 8);
+                    off = *offp;
+                    res = (u16 *)(base + off);
+                    D_1F800278 = res;
+                } else {
+                    D_1F800278 = (u16 *)func_80042654(x, ((Obj *)p)->unk44->h.i);
+                }
+            }
+            if ((count = (s16)*D_1F800278++)) {
+                goto loop_top;
+            }
+            break;
+        } else {
+            if (!dir) {
+                if (flags & 4) {
+                    if (delta >= 0) {
+                        D_1F800284 = (flags & 0xE00) >> 9;
+                        D_1F800282 = flags;
+                        ((Obj *)p)->unk40->h.i -= delta;
+                        return 1;
+                    }
+                    return result;
+                }
+            } else {
+                if (flags & 8) {
+                    if (delta <= 0) {
+                        D_1F800284 = (flags & 0xE00) >> 9;
+                        D_1F800282 = flags;
+                        ((Obj *)p)->unk40->h.i -= delta;
+                        return 2;
+                    }
+                    return result;
+                }
+            }
+        }
+    }
+    return result;
+}
 
 /* Look up collision height at (x, a2) for obj (stores lookup in D_1F800278) and run a probe routine; returns its s16 result. */
 s16 func_80043AB0(u8 *a0, s16 a1, s16 a2, s32 a3) {
@@ -1703,16 +1828,287 @@ check:;
     return 0;
 }
 
-/* NONMATCHING notes: 6/380 words differ. GCC reuses the saved X register for both corrections and reloads Y before copying the left span width. */
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_80044B0C);
+extern s16 D_1F80027C;
+
+/* Resolve side collisions with sloped spans and follow adjacent terrain strips. */
+s16 func_80044B0C(p, xArg, yArg, modeArg)
+    void *p;
+    s32 xArg;
+    s16 yArg;
+    s32 modeArg;
+{
+    u16 savedY;
+    u16 startX;
+    s32 x;
+    s16 count;
+    s16 retries;
+    u16 flags, packed;
+    u32 top;
+    u16 height;
+    s32 h;
+    s32 lo;
+    s32 width;
+    s16 dy;
+    s32 col;
+    /* Keep the adjusted column in s3 and share s1 between retries and the post-call delta. */
+    register s32 col2 asm("s3");
+    register s32 delta asm("s1");
+
+    x = xArg;
+    {
+        /* Copy modeArg into v1 before the count branch so D_8007EB44 indexing stays in v0/v1. */
+        register s32 m asm("v1") = modeArg;
+        savedY = yArg;
+        if ((count = (s16)*D_1F800278++)) {
+            s32 savedMode;
+            u8 **savedTable;
+            retries = 0;
+            {
+                register s32 mv asm("v0") = (s16)modeArg;
+                savedMode = mv;
+            }
+            {
+                register u32 idx asm("v0") = m & 0xFF;
+                register u8 **base asm("v1") = D_8007EB44;
+                register u8 **tbl asm("v0") = (u8 **)((u8 *)base + (idx << 2));
+                startX = x;
+                savedTable = tbl;
+            }
+            while (count) {
+loop_top:
+                flags = *D_1F800278++;
+                top = *D_1F800278++;
+                height = *D_1F800278++;
+                packed = *D_1F800278++;
+                h = (s16)height;
+                count--;
+                if (!h) {
+                    continue;
+                }
+                lo = packed & 15;
+                width = (packed >> 4) & 15;
+                dy = savedY - top;
+                if (h < 0) {
+                    if (dy < h) {
+                        continue;
+                    }
+                    if (dy > 0) {
+                        return 0;
+                    }
+                } else {
+                    if (dy > h) {
+                        break;
+                    }
+                    if (dy < 0) {
+                        continue;
+                    }
+                }
+                col = x & 7;
+                col2 = col;
+                if (((Obj *)p)->unk2E & 1) {
+                    if ((flags & 0x18) == 0x18) {
+                        /* Keep the horizontal step in v0 and next X in a0 across the retry check. */
+                        register s32 step asm("v0") = lo + width - col;
+                        register s32 nx asm("a0") = x + step;
+                        retries++;
+                        x = nx;
+                        if (retries >= 8) {
+                            break;
+                        }
+                        {
+                            s32 rm = savedMode;
+                            if (rm != -1) {
+                                /* Shift nx into v0 to fill the mode-check delay slot and keep base/off/entry in a1/v1/v0. */
+                                register s32 nx16 asm("v0") = (u32)nx << 16;
+                                u8 **tp = savedTable;
+                                register u8 *base asm("a1") = *tp;
+                                register u32 off asm("v1") = *(u16 *)(base + 8);
+                                register u16 *entry asm("v0");
+                                base += off;
+                                entry = (u16 *)base + ((nx16 >> 16) / 8);
+                                off = *entry;
+                                entry = (u16 *)(base + off);
+                                D_1F800278 = entry;
+                            } else {
+                                D_1F800278 = (u16 *)func_80042654((s16)nx, ((Obj *)p)->unk44->h.i);
+                            }
+                        }
+                        if ((count = (s16)*D_1F800278++)) {
+                            goto loop_top;
+                        }
+                        break;
+                    } else if ((flags & 0x4008) == 0x4008) {
+                        /* Load width into a0 before the range check so it stays ready for func_80023168. */
+                        register s32 w asm("a0") = width;
+                        if (lo + w < col) {
+                            continue;
+                        }
+                        {
+                            /* Keep the signed Y difference and resulting delta in v1 and top/col-lo in v0. */
+                            register s32 ydiff asm("v1") = (s16)savedY;
+                            register s32 t asm("v0") = (s16)top;
+                            s32 q;
+                            register s32 cl asm("v0");
+                            register s32 d asm("v1");
+                            ydiff -= t;
+                            q = w * ydiff / (s16)height;
+                            cl = col - lo;
+                            d = cl - q;
+                            delta = d;
+                            if ((s16)d > 0) {
+                                break;
+                            }
+                            x -= d;
+                        }
+                        {
+                            s16 ang = func_80023168(w, (s16)height);
+                            D_1F80027C = ang;
+                            if (ang < 64) {
+                                D_1F80027C = ang + 192;
+                            } else if (ang > 192) {
+                                D_1F80027C = ang - 192;
+                            }
+                        }
+                        {
+                            Fix32 *pos = ((Obj *)p)->unk40;
+                            s16 diff = startX - x;
+                            pos->h.i -= diff;
+                        }
+                        col2 -= delta;
+                        if (packed & 0xFF00) {
+                            u16 dz;
+                            if ((s16)height <= 0) {
+                                u16 t = savedY - top;
+                                dz = t - height;
+                            } else {
+                                dz = savedY - top;
+                            }
+                            if (dz >= 9) {
+                                return 1;
+                            }
+                            ((Obj *)p)->y.h.i -= dz;
+                            if (width) {
+                                if ((s16)height <= 0) {
+                                    ((Obj *)p)->unk40->h.i += lo + width - col2;
+                                } else {
+                                    /* Keep pos in v0 and lo-col2 in a0 to match the shared positive-height tail. */
+                                    register Fix32 *pos asm("v0") = ((Obj *)p)->unk40;
+                                    register s32 adj asm("a0") = lo - col2;
+                                    pos->h.i += adj;
+                                }
+                            }
+                            return 2;
+                        }
+                        return 1;
+                    }
+                } else {
+                    if ((flags & 0x14) == 0x14) {
+                        /* Keep the left-step next X in v1 across the retry check. */
+                        register s32 nx asm("v1") = x - 1;
+                        nx -= col - lo;
+                        retries++;
+                        x = nx;
+                        if (retries >= 8) {
+                            break;
+                        }
+                        {
+                            s32 rm = savedMode;
+                            if (rm != -1) {
+                                /* Keep base/off/entry in a2/a1/v0 on the left retry so it stays distinct from the right retry. */
+                                register s32 nx16 asm("v0") = (u32)nx << 16;
+                                u8 **tp = savedTable;
+                                register u8 *base asm("a2") = *tp;
+                                register u32 off asm("a1") = *(u16 *)(base + 8);
+                                register u16 *entry asm("v0");
+                                base += off;
+                                entry = (u16 *)base + ((nx16 >> 16) / 8);
+                                off = *entry;
+                                entry = (u16 *)(base + off);
+                                D_1F800278 = entry;
+                            } else {
+                                register s32 argX asm("a0") = (u32)nx << 16;
+                                D_1F800278 = (u16 *)func_80042654(argX >> 16, ((Obj *)p)->unk44->h.i);
+                            }
+                        }
+                        if ((count = (s16)*D_1F800278++)) {
+                            goto loop_top;
+                        }
+                        break;
+                    } else if ((flags & 0x4004) == 0x4004) {
+                        register s32 w asm("a0");
+                        if (col < lo) {
+                            continue;
+                        }
+                        /* Copy width into a0 after the range check so it precedes the savedY reload. */
+                        w = width;
+                        {
+                            register s32 ydiff asm("v1") = (s16)savedY;
+                            register s32 t asm("v0") = (s16)top;
+                            s32 q;
+                            register s32 cl asm("v0");
+                            register s32 d asm("v1");
+                            ydiff -= t;
+                            q = w * ydiff / (s16)height;
+                            cl = col - lo;
+                            d = cl - q;
+                            delta = d;
+                            if ((s16)d < 0) {
+                                break;
+                            }
+                            x -= d;
+                        }
+                        {
+                            s16 ang = func_80023168(w, (s16)height);
+                            D_1F80027C = ang;
+                            if (ang < 64) {
+                                D_1F80027C = ang + 192;
+                            } else if (ang > 192) {
+                                D_1F80027C = ang - 192;
+                            }
+                        }
+                        {
+                            Fix32 *pos = ((Obj *)p)->unk40;
+                            s16 diff = startX - x;
+                            pos->h.i -= diff;
+                        }
+                        col2 -= delta;
+                        if (packed & 0xFF00) {
+                            u16 dz;
+                            if ((s16)height <= 0) {
+                                u16 t = savedY - top;
+                                dz = t - height;
+                            } else {
+                                dz = savedY - top;
+                            }
+                            if (dz >= 9) {
+                                return 1;
+                            }
+                            ((Obj *)p)->y.h.i -= dz;
+                            if (width) {
+                                if ((s16)height <= 0) {
+                                    ((Obj *)p)->unk40->h.i += lo + width - col2;
+                                } else {
+                                    register Fix32 *pos asm("v0") = ((Obj *)p)->unk40;
+                                    register s32 adj asm("a0") = lo - col2;
+                                    pos->h.i += adj;
+                                }
+                            }
+                            return 2;
+                        }
+                        return 1;
+                    }
+                }
+            }
+        }
+    }
+    return 0;
+}
 
 /* Look up collision height at (x, a2) for obj (stores lookup in D_1F800278) and run a probe routine; returns its s16 result. */
 s16 func_800450FC(u8 *a0, s16 a1, s16 a2) {
     D_1F800278 = (u16 *)func_80042654(a1, *(s16 *)(*(u8 **)(a0 + 0x44) + 2));
     return func_80044B0C(a0, a1, a2, -1);
 }
-
-extern s16 D_1F80027C;
 
 /* Report contact with a sloped span and store its adjusted direction. */
 s32 func_80045174(Obj *obj, s32 x, s32 y) {
