@@ -1919,8 +1919,25 @@ void func_8002A008(u8 *o)
     }
 }
 
-/* NONMATCHING notes: 3/104 words differ. Rederive SViewCam from the Y base in a single-pass loop and keep the final two sums together. The input vector address precedes the matrix argument. */
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002A0A0);
+/* Set up the camera matrix and translation. */
+void func_8002A0A0(u8 *cam) {
+    *(s32 *)(cam + 8) = **(s32 **)(cam + 0x34) - (160 << 16);
+    *(s32 *)(cam + 0xC) = *(s32 *)&D_1F8000C0.h[8] + (120 << 16);
+    *(s32 *)(cam + 0x10) = **(s32 **)(cam + 0x38);
+    func_80024AEC(&D_1F8000C0);
+    RotMatrixY((((*(s32 *)(cam + 0x24) >> 8) + (*(s32 *)(cam + 0x7C) >> 8)) << 12) / 360, &D_1F8000C0);
+    RotMatrixX((((*(s32 *)(cam + 0x20) >> 8) + (*(s32 *)(cam + 0x78) >> 8)) << 12) / 360, &D_1F8000C0);
+    D_1F8000C0.mat.t[0] = -D_1F8000C0.h[1];
+    D_1F8000C0.mat.t[1] = -D_1F8000C0.h[3];
+    D_1F8000C0.mat.t[2] = -D_1F8000C0.h[5];
+    D_1F800060.x = -D_1F8000C0.h[7];
+    D_1F800060.y = -D_1F8000C0.h[9];
+    D_1F800060.z = -D_1F8000C0.h[11];
+    ApplyMatrixSV(&D_1F8000C0, &D_1F800060, &D_1F800068);
+    D_1F8000C0.mat.t[0] += D_1F800068.x;
+    D_1F8000C0.mat.t[1] += D_1F800068.y;
+    D_1F8000C0.mat.t[2] += D_1F800068.z;
+}
 
 /* Clamp the player’s x and y relative to the supplied reference object. */
 void func_8002A240(u8 *o) {
