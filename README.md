@@ -14,7 +14,7 @@ The executable and all 25 overlays rebuild byte-for-byte. Coverage measures byte
 | **Game total** | 95.15% | 1,513,072 / 1,590,156 | 3,004 / 3,060 functions | 56 |
 | Main executable | 85.16% | 240,644 / 282,564 | 704 / 737 functions | 33 |
 | Overlays | 97.31% | 1,272,428 / 1,307,592 | 2,300 / 2,323 functions | 23 |
-| [PsyQ 3.7](docs/files/psyq.md) | 90.92% | 91,476 / 100,616 | 161 / 232 objects | 71 |
+| [PsyQ 3.7](docs/files/psyq.md) | 91.42% | 91,988 / 100,616 | 162 / 232 objects | 70 |
 | Other library code | 28.09% | 3,576 / 12,732 | 9 / 15 ranges | 6 |
 
 <!-- REGIONS-BEGIN -->
