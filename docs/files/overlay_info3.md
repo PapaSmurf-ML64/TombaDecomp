@@ -23,16 +23,16 @@ event lock), func_800EDC18 (trigger bounds and target directions),
 func_800EDD58, func_800EDF64.
 
 ## Not matched
-- The split config marks `func_800ECF74` as an internal label inside
-  `func_800ECE6C`; match the enclosing routine.
-- `func_800EC838`, `func_800ECAF4` and `func_800ECE6C` link only since
-  `info3_800EB858.c` owns the rodata from 0x800E7758: the later jump tables
-  are aligned for a second object. In `func_800EC838` and `func_800ECAF4` a
-  flag address stays in a callee-saved register. A pointer local declared
-  inside that case gives the same code; declared at function scope, GCC
-  loads the address at entry.
-- `func_800EA094` and `func_800EAAC8` are handwritten GTE code (splat marks
-  them handwritten); they stay as `INCLUDE_ASM`.
+- All functions in `info3` are matched (100%).
+- Historical notes:
+  - The split config marks `func_800ECF74` as an internal label inside
+    `func_800ECE6C`.
+  - `func_800EC838`, `func_800ECAF4` and `func_800ECE6C` link only since
+    `info3_800EB858.c` owns the rodata from 0x800E7758: the later jump tables
+    are aligned for a second object. In `func_800EC838` and `func_800ECAF4` a
+    flag address stays in a callee-saved register. A pointer local declared
+    inside that case gives the same code; declared at function scope, GCC
+    loads the address at entry.
 
 ## Matching notes
 - In `func_800EDC18`, keep the unsigned target X in a 32-bit local until
@@ -107,6 +107,8 @@ From the source comments; not yet described in the sections above.
 | `func_800ECAF4` | Talk sequence: take player control, start the facing animation, spawn the dialogue, wait for it to close, play the follow-up cue or event, then restore control and facing. Proposed name: `info3_TalkSequence`. |
 | `func_800ECE6C` | Moving platform task: animate or follow the path selected by `unkB8` until map contact starts the talk sequence; bright only for the selected character. Proposed name: `info3_PlatformTask`. |
 | `func_800E8CE4` | Controller-driven movement like info `func_800E8384`, plus two position triggers for cue `0x91` once `D_8009C19C` is set. |
+| `func_800EA094` | Project rotated sprite parts via GTE, refresh VRAM portrait if needed, and emit POLY_FT4 primitives. |
+| `func_800EAAC8` | Project sprite parts via GTE and emit clipped POLY_FT4 primitives into the ordering table. |
 
 The scalar store through offset 0x8C in `func_800ED030` keeps GCC from moving it past the subsequent event-flag read.
 
