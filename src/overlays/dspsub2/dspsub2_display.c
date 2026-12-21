@@ -8,6 +8,7 @@ void func_800EAA50(s32 depth, s32 x, s32 y);
 void func_800EAC00(s32 row, s32 depth, s32 x, s32 y);
 void func_800EAD70(s32 index);
 void func_800EB0DC(s32 depth, s32 newline);
+void func_800EB358(s32 value, s32 posX, s32 posY, s32 bright);
 void func_800EB87C(s32 frames, s32 posX, s32 posY, s32 bright);
 void func_800EBC44(s32 n, s32 x, s32 y, s32 leadingZero);
 void func_800EBF1C(s32 table, s32 idx, s32 x, s32 y);
@@ -620,8 +621,138 @@ void func_800EB0DC(s32 depth, s32 newline) {
     func_8004F24C(D_800F5D48.kind, depth);
 }
 
-/* NONMATCHING notes: 15/329 words differ in brightness setup, the units digit and the count and mask registers. */
-INCLUDE_ASM("asm/overlays/dspsub2/nonmatchings/dspsub2_display", func_800EB358);
+extern u8 D_800F5938[], D_800F593A[];
+
+/* Struct-aliased tag word preserves GCC's bitfield scheduling while binding the mask register. */
+typedef struct {
+    u32 w;
+} TagWord;
+
+/* Draw a two-character label and up to eight decimal digits, suppressing leading zeros. */
+void func_800EB358(s32 value, s32 posX, s32 posY, s32 bright) {
+    s16 x, y;
+    s32 selected;
+    u8 digits[8];
+    u8 *digit;
+    s32 i;
+    /* Keep loop invariants, cursors, counters and OT masks in the original registers
+     * without binding value so GCC keeps the units remainder in v0. */
+    register s32 column asm("s2");
+    register u8 *dp asm("s6");
+    register s32 shown asm("s4");
+    register s32 lit2 asm("s7");
+    register s32 dim2 asm("s5");
+    register s32 lit1 asm("s7");
+    register s32 dim1 asm("s6");
+    register u32 m1 asm("s4");
+    register u32 m2 asm("s3");
+    /* Reuse v0 for the U load and 8x8 size so loop.c does not hoist 8 out of loop 1. */
+    register s32 sz asm("v0");
+    CardSprite *sprite = CARD_SPRITE;
+    u32 *prim;
+    u32 *ot;
+    FrameBuffer *page;
+    u32 *mode;
+    /* Use a1 for the mode packet mask after the digit loop. */
+    register u32 mask asm("a1");
+
+    selected = bright;
+    x = posX;
+    y = posY;
+    i = 0;
+    lit1 = 128;
+    dim1 = 80;
+    m1 = 0xFFFFFF;
+    for (; i < 2; i++) {
+        sprite->len = 4;
+        sprite->code = 0x64;
+        if (selected) {
+            sprite->r = lit1;
+            sprite->g = lit1;
+            sprite->b = lit1;
+        } else {
+            sprite->r = dim1;
+            sprite->g = dim1;
+            sprite->b = dim1;
+        }
+        sprite->code &= 0xFD;
+        sprite->x = x + (i - 2) * 8;
+        sprite->y = y;
+        sz = *(u16 *)(D_800F5938 + (i << 2));
+        sprite->u = sz;
+        sprite->v = *(u16 *)(D_800F593A + (i << 2));
+        sz = 8;
+        sprite->w = sz;
+        sprite->h = sz;
+        sprite->clut = GetClut(368, 496);
+        prim = (u32 *)D_1F800164;
+        *(CardSprite *)prim = *sprite;
+        ot = (u32 *)D_1F8001E0;
+        ((TagWord *)prim)->w = (((TagWord *)prim)->w & 0xFF000000) | (((TagWord *)&ot[6])->w & m1);
+        D_1F800164 += sizeof(CardSprite);
+        ((TagWord *)&ot[6])->w = (((TagWord *)&ot[6])->w & 0xFF000000) | ((u32)prim & m1);
+    }
+
+    digit = digits;
+    *digit++ = value / 10000000 % 10;
+    *digit++ = value / 1000000 % 10;
+    *digit++ = value / 100000 % 10;
+    *digit++ = value / 10000 % 10;
+    *digit++ = value / 1000 % 10;
+    *digit++ = value / 100 % 10;
+    *digit++ = value / 10 % 10;
+    *digit++ = value % 10;
+
+    dp = digits;
+    if (digits[0] || digits[1]) {
+        column = 0;
+    } else {
+        column = 1;
+    }
+    shown = 0;
+    i = 0;
+    lit2 = 128;
+    dim2 = 80;
+    m2 = 0xFFFFFF;
+    for (; i < 8; i++, dp++) {
+        if (i == 7 || *dp || shown) {
+            sprite->len = 4;
+            sprite->code = 0x64;
+            if (selected) {
+                sprite->r = lit2;
+                sprite->g = lit2;
+                sprite->b = lit2;
+            } else {
+                sprite->r = dim2;
+                sprite->g = dim2;
+                sprite->b = dim2;
+            }
+            sprite->code &= 0xFD;
+            sprite->x = x + column++ * 8;
+            sprite->y = y;
+            sprite->u = *dp * 8;
+            sprite->v = 24;
+            sprite->w = 8;
+            sprite->h = 8;
+            sprite->clut = GetClut(368, 496);
+            shown++;
+            prim = (u32 *)D_1F800164;
+            *(CardSprite *)prim = *sprite;
+            ot = (u32 *)D_1F8001E0;
+            ((TagWord *)prim)->w = (((TagWord *)prim)->w & 0xFF000000) | (((TagWord *)&ot[6])->w & m2);
+            D_1F800164 += sizeof(CardSprite);
+            ((TagWord *)&ot[6])->w = (((TagWord *)&ot[6])->w & 0xFF000000) | ((u32)prim & m2);
+        }
+    }
+
+    mode = (u32 *)D_1F800164;
+    SetDrawMode(mode, 0, 0, (u16)GetTPage(0, 0, 320, 256), NULL);
+    mask = 0xFFFFFF;
+    page = (FrameBuffer *)D_1F8001E0;
+    *mode = (*mode & 0xFF000000) | (page->ot[6] & mask);
+    D_1F800164 += 12;
+    page->ot[6] = (page->ot[6] & 0xFF000000) | ((u32)mode & mask);
+}
 
 /* Draw the elapsed hours and minutes, skipping leading zeros. */
 void func_800EB87C(s32 frames, s32 posX, s32 posY, s32 bright) {

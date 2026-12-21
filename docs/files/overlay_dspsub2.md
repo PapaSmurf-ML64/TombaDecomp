@@ -42,7 +42,7 @@ remains separate. Run `python3 tools/sync_overlay_src.py dspsub2` to refresh.
 | func_800EAC00 | matched | Stage a sprite from one of two texture rows. |
 | func_800EAD70 | matched | Draw a prompt window with an optional marker and footer. Proposed name: `dspsub2_DrawPromptWindow`. |
 | func_800EB0DC | matched | Draw the text string in `D_800F5D48`; codes -7 to -1 are controls (-6 skips three halfwords, -3 is a line break when enabled). Proposed name: `dspsub2_DrawString`. |
-| func_800EB358 | asm | Brightness setup, the units digit and the count and mask registers differ in 15 of 329 words. |
+| func_800EB358 | matched | Draw a two-character label and up to eight decimal digits, suppressing leading zeros. |
 | func_800EB87C | matched | Draw the elapsed hours and minutes, suppressing leading zeroes in the hour field. Proposed name: `dspsub2_DrawPlayTime`. |
 | func_800EBC44 | matched | Draw two digits with an optional leading zero. Proposed name: `dspsub2_DrawTwoDigits`. |
 | func_800EBF1C | matched | draw message |
@@ -185,34 +185,13 @@ In `func_800E9CDC`, binding only the initial list address to `s5` lets
 GCC derive a separate pointer for the layer while retaining the mask in
 `s4`. Binding the moving cursor prevents this optimization.
 
-In `func_800EB358`, binding the number to `s5` and the dim label intensity
-to `s6` keeps the label loop offsets separate. Index each label coordinate
-with the byte offset `i << 2`. Write all eight digits from most significant
-to least with `*digit++`, including the last digit. Increment the column
-inside the X expression. This leaves 15 words different.
-Using literal intensities for both labels matches the first loop but
-changes the digit cursor and mask registers. Removing the number binding
-matches the units calculation but moves the input to a different register.
-Copying the bound input into a separate units variable still lets GCC
-reuse `s5` for the remainder. Binding only the second loop’s dim intensity
-to `s5` with literal label colors preserves the label loop but moves the
-ordering table mask into `s6`. Binding the digit count to `s4` moves
-the first loop's mask to `s3` and changes both label offsets. An explicit
-mask in either loop also changes the order of the loop increments.
-Binding the units digit to `v0` adds a word to the conversion.
-Sharing brightness variables across the two loops increases the stack
-frame. Reusing the label X offset for the visible digit count keeps the
-15 differences. Computing the units digit by subtracting ten times the
-quotient reorders the earlier divisions. A local divisor of ten adds
-instructions to the conversion. Initializing both intensities at the
-top of the label loop matches that loop but changes the digit cursor
-and mask registers, leaving 19 differences.
-Use `x + (i - 2) * 8` for the label position to keep the X offset
-independent of the starting X. After resetting the digit pointer, use
-`if (digits[0] || digits[1])` to set the column to zero, otherwise one.
-Assigning `!digits[0] && !digits[1]` directly moves the pointer setup
-into the divisions and leaves 213 differences. Storing the units before
-the tens changes the earlier divisions and leaves 69 differences.
+In `func_800EB358`, keep `value` unbound so the units remainder stays in `v0`,
+and bind the loop-1 and loop-2 invariants, counters and ordering-table masks
+(`s2`–`s7`) with a struct-aliased tag word (`TagWord`) to preserve the original
+bitfield scheduling. Binding the label U load and 8x8 size to `v0` prevents
+`loop.c` from hoisting the constant 8 out of the label loop. Use `x + (i - 2) * 8`
+and byte offsets `i << 2` for the label loop, write all eight digits with `*digit++`
+and `% 10`, and set the starting column with `if (digits[0] || digits[1])`.
 
 In `func_800EB87C`, write the first four digits with `*digit++` and the
 last with `*digit`. This keeps the divisions in order. Binding the visible
