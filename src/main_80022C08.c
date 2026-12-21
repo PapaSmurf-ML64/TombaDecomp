@@ -1,10 +1,12 @@
 #include "common.h"
+#include "gte_macros.h"
+
+extern u8 *D_1F80008C;
 
 typedef struct { u16 unk0; u16 unk2; } Unk53DC;
 extern Frame8 *D_8007B680[];
 extern u8 D_800A38B8[];
 extern void func_8002D784(u8 *);
-extern s32 func_80024EEC();
 extern u8 *D_8007C110[];
 extern s16 D_1F8000E6;
 typedef struct { u16 a, b, c, d; } Quad16;
@@ -983,19 +985,470 @@ void func_80024CEC(void) {
 void func_80024CF4(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80024CFC);
+typedef struct {
+    u16 clut;
+    u16 tpage;
+    u32 rgb0;
+    s16 v0[3];
+    u16 uv0;
+    s16 v1[3];
+    u16 uv1;
+    s16 v2[3];
+    u16 uv2;
+} MdlFT3;
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80024EEC);
+typedef struct {
+    u32 tag;
+    u32 rgb0;
+    u16 x0, y0;
+    u16 uv0;
+    u16 clut;
+    u16 x1, y1;
+    u16 uv1;
+    u16 tpage;
+    u16 x2, y2;
+    u16 uv2;
+    u16 pad;
+} PolyFT3;
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_800251C0);
+typedef struct {
+    u16 clut;
+    u16 tpage;
+    u32 rgb0;
+    s16 v0[3];
+    u16 uv0;
+    s16 v1[3];
+    u16 uv1;
+    s16 v2[3];
+    u16 uv2;
+    s16 v3[3];
+    u16 uv3;
+} MdlFT4;
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_800253C8);
+typedef struct {
+    u32 tag;
+    u32 rgb0;
+    u16 x0, y0;
+    u16 uv0;
+    u16 clut;
+    u16 x1, y1;
+    u16 uv1;
+    u16 tpage;
+    u16 x2, y2;
+    u16 uv2;
+    u16 pad2;
+    u16 x3, y3;
+    u16 uv3;
+    u16 pad3;
+} PolyFT4;
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_8002564C);
+typedef struct {
+    u32 tag;
+} PrimTag;
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80025810);
+/* Project, cull, and submit counted flat-textured triangles (POLY_FT3) to the ordering table. */
+void *func_80024CFC(u8 *src, u8 *verts, u32 *ot) {
+    s32 count;
+    u32 *ot_slot;
 
-INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80025A38);
+    count = *(s32 *)src;
+    src += 4;
+    if (count != 0) {
+        u32 prim_len = 0x07000000;
+        do {
+            gte_ldv3c(verts + 8);
+            gte_rtpt();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 >= 0) {
+                gte_nclip();
+                gte_stopz(&D_1F800070);
+                if (D_1F800070 > 0) {
+                    u8 *p = D_1F800164;
+                    gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
+                    if (*(u16 *)(p + 0xA) < 224 || *(u16 *)(p + 0x12) < 224 || *(u16 *)(p + 0x1A) < 224) {
+                        if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0x10) < 320 || *(u16 *)(p + 0x18) < 320) {
+                            gte_avsz3();
+                            gte_stotz_m(ot_slot);
+                            ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
+                            if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                u32 tag = *ot_slot;
+                                *ot_slot = (u32)p;
+                                ((PrimTag *)p)->tag = tag | prim_len;
+                                *(u32 *)(p + 4) = ((MdlFT3 *)src)->rgb0;
+                                *(u16 *)(p + 0xE) = ((MdlFT3 *)src)->clut;
+                                *(u16 *)(p + 0x16) = ((MdlFT3 *)src)->tpage;
+                                *(u16 *)(p + 0xC) = ((MdlFT3 *)src)->uv0;
+                                *(u16 *)(p + 0x14) = ((MdlFT3 *)src)->uv1;
+                                *(u16 *)(p + 0x1C) = ((MdlFT3 *)src)->uv2;
+                                D_1F800164 += 0x20;
+                            }
+                        }
+                    }
+                }
+            }
+            src += sizeof(MdlFT3);
+            verts += sizeof(MdlFT3);
+            count--;
+        } while (count != 0);
+    }
+    D_1F80008C = verts;
+    return src;
+}
+
+/* Project, cull, and submit counted flat-textured quads (POLY_FT4) to the ordering table. */
+void *func_80024EEC(u8 *obj, u8 *src, u8 *verts, u32 *ot) {
+    s32 count;
+    u32 *ot_slot;
+
+    count = *(s32 *)src;
+    src += 4;
+    if (count != 0) {
+        u32 prim_len = 0x09000000;
+        do {
+            gte_ldv3c(verts + 8);
+            gte_rtpt();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 >= 0) {
+                gte_nclip();
+                gte_stopz(&D_1F800070);
+                if (D_1F800070 > 0) {
+                    u8 *p = D_1F800164;
+                    gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
+                    gte_ldv0(verts + 0x20);
+                    gte_rtps();
+                    gte_stflg(&D_1F800070);
+                    if (D_1F800070 >= 0) {
+                        gte_stsxy(p + 0x20);
+                        if (*(u16 *)(p + 0xA) < 224 || *(u16 *)(p + 0x12) < 224 || *(u16 *)(p + 0x1A) < 224 || *(u16 *)(p + 0x22) < 224) {
+                            if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0x10) < 320 || *(u16 *)(p + 0x18) < 320 || *(u16 *)(p + 0x20) < 320) {
+                                u32 tag;
+                                gte_avsz4();
+                                gte_stotz_m(ot_slot);
+                                *(u32 *)(p + 4) = ((MdlFT4 *)src)->rgb0;
+                                *(u16 *)(p + 0xE) = ((MdlFT4 *)src)->clut;
+                                *(u16 *)(p + 0x16) = ((MdlFT4 *)src)->tpage;
+                                if (obj != NULL && (obj[0x1C] & 0xF) == 8 && obj[2] == 1) {
+                                    *(u16 *)(p + 0xC) = *(u16 *)(obj + 0x6C);
+                                    *(u16 *)(p + 0x14) = *(u16 *)(obj + 0x6E);
+                                    *(u16 *)(p + 0x1C) = *(u16 *)(obj + 0x70);
+                                    *(u16 *)(p + 0x24) = *(u16 *)(obj + 0x72);
+                                    ot_slot = (u32 *)(D_1F8001E0 + 0xC);
+                                } else {
+                                    ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
+                                    if ((u32)((u8 *)ot_slot - D_1F8001E0) >= 0xCA0) {
+                                        goto next;
+                                    }
+                                    *(u16 *)(p + 0xC) = ((MdlFT4 *)src)->uv0;
+                                    *(u16 *)(p + 0x14) = ((MdlFT4 *)src)->uv1;
+                                    *(u16 *)(p + 0x1C) = ((MdlFT4 *)src)->uv2;
+                                    *(u16 *)(p + 0x24) = ((MdlFT4 *)src)->uv3;
+                                }
+                                tag = *ot_slot;
+                                *ot_slot = (u32)p;
+                                ((PrimTag *)p)->tag = tag | prim_len;
+                                D_1F800164 += 0x28;
+                            }
+                        }
+                    }
+                }
+            }
+        next:
+            src += sizeof(MdlFT4);
+            verts += sizeof(MdlFT4);
+            count--;
+        } while (count != 0);
+    }
+    D_1F80008C = verts;
+    return src;
+}
+
+typedef struct {
+    u16 clut;
+    u16 tpage;
+    u32 rgb0;
+    u32 rgb1;
+    u32 rgb2;
+    s16 v0[3];
+    u16 uv0;
+    s16 v1[3];
+    u16 uv1;
+    s16 v2[3];
+    u16 uv2;
+} MdlGT3;
+
+typedef struct {
+    u16 clut;
+    u16 tpage;
+    u32 rgb0;
+    u32 rgb1;
+    u32 rgb2;
+    u32 rgb3;
+    s16 v0[3];
+    u16 uv0;
+    s16 v1[3];
+    u16 uv1;
+    s16 v2[3];
+    u16 uv2;
+    s16 v3[3];
+    u16 uv3;
+} MdlGT4;
+
+/* Project, cull, and submit counted Gouraud-textured triangles (POLY_GT3) to the ordering table. */
+void *func_800251C0(u8 *src, u8 *verts, u32 *ot) {
+    s32 count;
+    u32 *ot_slot;
+
+    count = *(s32 *)src;
+    src += 4;
+    if (count != 0) {
+        u32 prim_len = 0x09000000;
+        do {
+            gte_ldv3c(verts + 0x10);
+            gte_rtpt();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 >= 0) {
+                gte_nclip();
+                gte_stopz(&D_1F800070);
+                if (D_1F800070 > 0) {
+                    u8 *p = D_1F800164;
+                    gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x14), *(u32 *)(p + 0x20));
+                    if (*(u16 *)(p + 0xA) < 224 || *(u16 *)(p + 0x16) < 224 || *(u16 *)(p + 0x22) < 224) {
+                        if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0x14) < 320 || *(u16 *)(p + 0x20) < 320) {
+                            gte_avsz3();
+                            gte_stotz_m(ot_slot);
+                            ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
+                            if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                u32 tag = *ot_slot;
+                                *ot_slot = (u32)p;
+                                ((PrimTag *)p)->tag = tag | prim_len;
+                                *(u32 *)(p + 4) = ((MdlGT3 *)src)->rgb0;
+                                *(u32 *)(p + 0x10) = ((MdlGT3 *)src)->rgb1;
+                                *(u32 *)(p + 0x1C) = ((MdlGT3 *)src)->rgb2;
+                                *(u16 *)(p + 0xE) = ((MdlGT3 *)src)->clut;
+                                *(u16 *)(p + 0x1A) = ((MdlGT3 *)src)->tpage;
+                                *(u16 *)(p + 0xC) = ((MdlGT3 *)src)->uv0;
+                                *(u16 *)(p + 0x18) = ((MdlGT3 *)src)->uv1;
+                                *(u16 *)(p + 0x24) = ((MdlGT3 *)src)->uv2;
+                                D_1F800164 += 0x28;
+                            }
+                        }
+                    }
+                }
+            }
+            src += sizeof(MdlGT3);
+            verts += sizeof(MdlGT3);
+            count--;
+        } while (count != 0);
+    }
+    D_1F80008C = verts;
+    return src;
+}
+
+/* Project, cull, and submit counted Gouraud-textured quads (POLY_GT4) to the ordering table. */
+void *func_800253C8(u8 *src, u8 *verts, u32 *ot) {
+    s32 count;
+    u32 *ot_slot;
+
+    count = *(s32 *)src;
+    src += 4;
+    if (count != 0) {
+        u32 prim_len = 0x0C000000;
+        do {
+            gte_ldv3c(verts + 0x14);
+            gte_rtpt();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 >= 0) {
+                gte_nclip();
+                gte_stopz(&D_1F800070);
+                if (D_1F800070 > 0) {
+                    u8 *p = D_1F800164;
+                    gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x14), *(u32 *)(p + 0x20));
+                    gte_ldv0(verts + 0x2C);
+                    gte_rtps();
+                    gte_stflg(&D_1F800070);
+                    if (D_1F800070 >= 0) {
+                        gte_stsxy(p + 0x2C);
+                        if (*(u16 *)(p + 0xA) < 224 || *(u16 *)(p + 0x16) < 224 || *(u16 *)(p + 0x22) < 224 || *(u16 *)(p + 0x2E) < 224) {
+                            if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0x14) < 320 || *(u16 *)(p + 0x20) < 320 || *(u16 *)(p + 0x2C) < 320) {
+                                gte_avsz4();
+                                gte_stotz_m(ot_slot);
+                                ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
+                                if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                    u32 tag = *ot_slot;
+                                    *ot_slot = (u32)p;
+                                    ((PrimTag *)p)->tag = tag | prim_len;
+                                    *(u32 *)(p + 4) = ((MdlGT4 *)src)->rgb0;
+                                    *(u32 *)(p + 0x10) = ((MdlGT4 *)src)->rgb1;
+                                    *(u32 *)(p + 0x1C) = ((MdlGT4 *)src)->rgb2;
+                                    *(u32 *)(p + 0x28) = ((MdlGT4 *)src)->rgb3;
+                                    *(u16 *)(p + 0xE) = ((MdlGT4 *)src)->clut;
+                                    *(u16 *)(p + 0x1A) = ((MdlGT4 *)src)->tpage;
+                                    *(u16 *)(p + 0xC) = ((MdlGT4 *)src)->uv0;
+                                    *(u16 *)(p + 0x18) = ((MdlGT4 *)src)->uv1;
+                                    *(u16 *)(p + 0x24) = ((MdlGT4 *)src)->uv2;
+                                    *(u16 *)(p + 0x30) = ((MdlGT4 *)src)->uv3;
+                                    D_1F800164 += 0x34;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            src += sizeof(MdlGT4);
+            verts += sizeof(MdlGT4);
+            count--;
+        } while (count != 0);
+    }
+    D_1F80008C = verts;
+    return src;
+}
+
+/* Project, light, cull, and submit counted flat triangles (POLY_F3) to the ordering table. */
+void *func_8002564C(u8 *src, u8 *verts, u32 *ot) {
+    s32 count;
+    u32 *ot_slot;
+
+    count = *(s32 *)src;
+    src += 4;
+    if (count != 0) {
+        u32 prim_len = 0x04000000;
+        do {
+            u8 *p = D_1F800164;
+            gte_ldv3c(verts + 4);
+            gte_rtpt();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 >= 0) {
+                gte_nclip();
+                gte_stopz(&D_1F800070);
+                if (D_1F800070 > 0) {
+                    gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0xC), *(u32 *)(p + 0x10));
+                    if (*(u16 *)(p + 0xA) < 224 || *(u16 *)(p + 0xE) < 224 || *(u16 *)(p + 0x12) < 224) {
+                        if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0xC) < 320 || *(u16 *)(p + 0x10) < 320) {
+                            gte_avsz3();
+                            gte_stotz_m(ot_slot);
+                            ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
+                            if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                u32 tag = *ot_slot;
+                                *ot_slot = (u32)p;
+                                ((PrimTag *)p)->tag = tag | prim_len;
+                                gte_ldrgb(src + 0x24);
+                                gte_ldv0(src + 0x1C);
+                                gte_nccs();
+                                gte_strgb(p + 4);
+                                D_1F800164 += 0x14;
+                            }
+                        }
+                    }
+                }
+            }
+            src += 0x28;
+            verts += 0x28;
+            count--;
+        } while (count != 0);
+    }
+    D_1F80008C = verts;
+    return src;
+}
+
+/* Project, light, cull, and submit counted flat quads (POLY_F4) to the ordering table. */
+void *func_80025810(u8 *src, u8 *verts, u32 *ot) {
+    s32 count;
+    u32 *ot_slot;
+
+    count = *(s32 *)src;
+    src += 4;
+    if (count != 0) {
+        u32 prim_len = 0x05000000;
+        do {
+            u8 *p = D_1F800164;
+            gte_ldv3c(verts + 4);
+            gte_rtpt();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 >= 0) {
+                gte_nclip();
+                gte_stopz(&D_1F800070);
+                if (D_1F800070 > 0) {
+                    gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0xC), *(u32 *)(p + 0x10));
+                    gte_ldv0(verts + 0x1C);
+                    gte_rtps();
+                    gte_stflg(&D_1F800070);
+                    if (D_1F800070 >= 0) {
+                        gte_stsxy(p + 0x14);
+                        if (*(u16 *)(p + 0xA) < 224 || *(u16 *)(p + 0xE) < 224 || *(u16 *)(p + 0x12) < 224 || *(u16 *)(p + 0x16) < 224) {
+                            if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0xC) < 320 || *(u16 *)(p + 0x10) < 320 || *(u16 *)(p + 0x14) < 320) {
+                                gte_avsz4();
+                                gte_stotz_m(ot_slot);
+                                ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
+                                if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                    u32 tag = *ot_slot;
+                                    *ot_slot = (u32)p;
+                                    ((PrimTag *)p)->tag = tag | prim_len;
+                                    gte_ldrgb(src + 0x2C);
+                                    gte_ldv0(src + 0x24);
+                                    gte_nccs();
+                                    gte_strgb(p + 4);
+                                    D_1F800164 += 0x18;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            src += 0x30;
+            verts += 0x30;
+            count--;
+        } while (count != 0);
+    }
+    D_1F80008C = verts;
+    return src;
+}
+
+/* Project, light, cull, and submit counted Gouraud triangles (POLY_G3) to the ordering table. */
+void *func_80025A38(u8 *src, u8 *verts, u32 *ot) {
+    s32 count;
+    u32 *ot_slot;
+
+    count = *(s32 *)src;
+    src += 4;
+    if (count != 0) {
+        u32 prim_len = 0x06000000;
+        do {
+            gte_ldv3c(verts + 0xC);
+            gte_rtpt();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 >= 0) {
+                gte_nclip();
+                gte_stopz(&D_1F800070);
+                if (D_1F800070 > 0) {
+                    u8 *p = D_1F800164;
+                    gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
+                    if (*(u16 *)(p + 0xA) < 224 || *(u16 *)(p + 0x12) < 224 || *(u16 *)(p + 0x1A) < 224) {
+                        if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0x10) < 320 || *(u16 *)(p + 0x18) < 320) {
+                            gte_avsz3();
+                            gte_stotz_m(ot_slot);
+                            ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
+                            if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                u32 tag = *ot_slot;
+                                *ot_slot = (u32)p;
+                                ((PrimTag *)p)->tag = tag | prim_len;
+                                gte_ldrgb(src + 0x3C);
+                                gte_ldv3c(src + 0x24);
+                                gte_ncct();
+                                gte_strgb3_m(*(u32 *)(p + 4), *(u32 *)(p + 0xC), *(u32 *)(p + 0x14));
+                                D_1F800164 += 0x1C;
+                            }
+                        }
+                    }
+                }
+            }
+            src += 0x40;
+            verts += 0x40;
+            count--;
+        } while (count != 0);
+    }
+    D_1F80008C = verts;
+    return src;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main_80022C08", func_80025C14);
 
