@@ -1,4 +1,7 @@
 #include "common.h"
+#include "gte_macros.h"
+
+extern s32 D_1F80008C;
 
 void func_8012298C(Obj *, s16 *, s32);
 void func_8011D79C(Obj *, s16 *, s32);
@@ -2414,7 +2417,27 @@ done:
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_8004117C", func_800459E0);
+/* Project an object position with the GTE and output its screen coordinates and depth. */
+s32 func_800459E0(Obj *obj, s32 *screen, s32 *depth) {
+    D_1F800060.x = obj->x.h.i;
+    D_1F800060.y = obj->y.h.i;
+    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+        D_1F800060.z = obj->z.h.i >> 2;
+    } else {
+        D_1F800060.z = obj->z.h.i;
+    }
+    SetRotMatrix(&D_1F8000C0);
+    SetTransMatrix(&D_1F8000C0);
+    gte_ldv0(&D_1F800060);
+    gte_rtps();
+    gte_stflg(&D_1F80008C);
+    if (D_1F80008C < 0) {
+        return 1;
+    }
+    gte_stsxy(screen);
+    gte_stszotz(depth);
+    return 0;
+}
 
 /* Returns 1 if a 4-vertex primitive is (probably) on screen: some y < 224 and some x < 320. */
 s32 func_80045AF8(u8 *p) {
