@@ -232,6 +232,29 @@ affected callers and the complete build. The attempt limit still applies.
   `func_8011B7F0`, computing both digits into `s16` locals before either
   sprite call avoided spills. See `drawTimePair` in `x06_sprite.c`.
 
+### Basic-block merge barriers and `jump2` collapse (C2, M8–M12, 2026-12-21)
+
+- **Identical-arm `if/else` barriers.** In GCC 2.7.2 (`-O2`), `jump2` runs
+  after `cse2`, `combine`, `global`, and `sched2`, and collapses redundant
+  identical-arm branches (`if (cond) { x = expr; } else { x = expr; }`) to zero
+  extra instructions. Putting an identical-arm branch around a stack-address
+  setup (`x10` `func_801252D4`) stops `combine` from folding `&local` into a
+  later call argument; placing them around UV/palette updates (`main_80045D0C`
+  `func_8004C258`) gives a `sched2` barrier without `volatile` or phantom
+  zero-extend insns; adding an identical-arm test of a live variable
+  (`psyq/libsnd/cc_6` `_SsContDataEntry`) bumps its `global.c` `n_refs` priority
+  to fix callee-saved register order.
+- **Blocking `cse2` constant folding without blocking `combine`.** Guarding a
+  contradictory override behind a flag cleared in `cse1` and folded in `cse2`
+  stops `cse2` at the merge label before folding a loop-hoisted `s16` shift to
+  a constant; post-`cse2` `jump_optimize` then deletes the dead branch and
+  label before `combine` runs, so `combine` still drops the halfword
+  sign-extension (`main_8003473C` `func_80036618`).
+- **Non-volatile read for `reorg` delay-slot hoisting.** Reading a hardware
+  register through a non-volatile pointer while keeping the store volatile lets
+  `reorg` hoist and deduplicate a branch-arm shift into the branch delay slot
+  (`psyq/libcd/c_011` `dma_execute`).
+
 ## 6. When to stop
 
 | Situation | Do |

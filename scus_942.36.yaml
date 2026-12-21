@@ -267,7 +267,7 @@ segments:
       - [0x5C2BC, c, psyq/libsnd/ssloop]
       - [0x5C34C, c, psyq/libsnd/ssopenq]
       - [0x5C65C, c, psyq/libsnd/cc_0]
-      - [0x5C6DC, asm, psyq/libsnd/cc_6]
+      - [0x5C6DC, c, psyq/libsnd/cc_6]
       - [0x5CB0C, c, psyq/libsnd/cc_7]
       - [0x5CBE4, c, psyq/libsnd/cc_10]
       - [0x5CCB4, c, psyq/libsnd/cc_64]

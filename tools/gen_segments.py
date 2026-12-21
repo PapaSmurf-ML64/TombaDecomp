@@ -111,6 +111,7 @@ PSYQ_C = {
     'psyq/libsnd/cc_100',
     'psyq/libsnd/cc_101',
     'psyq/libsnd/cc_121',
+    'psyq/libsnd/cc_6',
     'psyq/libsnd/cc_64',
     'psyq/libsnd/cc_7',
     'psyq/libsnd/cc_91',
