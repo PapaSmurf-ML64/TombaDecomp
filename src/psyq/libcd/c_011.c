@@ -209,5 +209,5 @@ void mem2mem(u32 *dst, const u32 *src, u32 count, u32 unused) {
         *dst++ = *src++;
 }
 
-/* NONMATCHING notes: best C variant 48/111 words differ; busy-wait prologue and post-wait epilogue match, but the interrupt-mask branch fails to share the shift and store, and GCC schedules DMA address setup ahead of the dummy DICR read. */
+/* NONMATCHING notes: best C variant 33/111 words differ (17 in the DPCR/DMA/BCR setup block). Putting dummy = *D_800963CC in both intr arms lets cross-jumping merge the DICR store and dummy read cleanly, and binding the DMA pointer to a1 matches the post-wait loop and epilogue; in the DPCR/DMA/BCR setup, GCC 2.7.2 sched1 splits the DMA base constant before priority calculation (beating the DPCR bit shift) and schedules the DPCR pointer load ahead of the DPCR bit shift instead of interleaving the block-count/size word. */
 INCLUDE_ASM("asm/nonmatchings/psyq/libcd/c_011", dma_execute);
