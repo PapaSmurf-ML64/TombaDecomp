@@ -135,11 +135,7 @@ Step 2 puts the player in state 4 and uses two 30-update waits. It increments
 returns the player to state 1 and clears the task's step and sub-state.
 
 ## Not matched
-- `func_800EB490` uses handwritten GTE operations for projection and packet emission. It remains in assembly.
-- The current split config marks `func_800EA86C` as an internal label
-  in `func_800EA610` and `func_800EA9B8` as an internal label in
-  `func_800EA898`. Both enclosing routines remain in assembly.
-- Everything with jump tables / large bodies: not attempted yet.
+- All functions in `info2` are matched (100%).
 - Look-alikes in the info and info3 overlays (same code apart from
   addresses, so their C is a starting point):
   - Matched from info3: `func_800E8A30` (`func_800E8758`), `func_800E8FC4`
@@ -148,14 +144,14 @@ returns the player to state 1 and clears the task's step and sub-state.
     changes), `func_800EA610` (`func_800E9708`), `func_800EA898`
     (`func_800E9ED0`) and `func_800F3F70` (`func_800ECE6C`, two more empty
     cases).
-  - Matched from info: `func_800E8CF8` (a `func_800E79A4` variant) and
+  - Matched from info: `func_800E8CF8` (a `func_800E79A4` variant),
+    `func_800EAA5C` (`func_800E9484`, rotated GTE sprite emitter),
+    `func_800EB490` (`func_800E9EB8`, clipped GTE sprite emitter), and
     `func_800EBA58` (`func_800EA3A4`, the two-part map marker sprite).
   - `func_800EBE5C` (matched, in `info2_800EBE5C.c`) and info
     `func_800EA7A8`: the map texture layer copy.
   - `func_800ED18C` and info `func_800EBAA8`: only register allocation
     differs.
-  - `func_800EAA5C` is the same as info3 `func_800EA094`, which is
-    handwritten GTE code.
 
 ## Matching notes
 - Neighbouring game-state/player globals must be struct fields
@@ -258,6 +254,8 @@ From the source comments; not yet described in the sections above.
 | `func_800ECEEC` | Refresh area bounds and check the player against qualifying active objects. Proposed name: `info2_CheckPlayerContacts`. |
 | `func_800E9DE8` | Advance the timed scene and request the task transition. |
 | `func_800E9FA8` | Initialize the descent and restore draw priority and control after landing, or spawn a scripted effect. |
+| `func_800EAA5C` | Project rotated sprite parts via GTE, refresh VRAM portrait if needed, and emit POLY_FT4 primitives. |
+| `func_800EB490` | Project sprite parts via GTE and emit clipped POLY_FT4 primitives into the ordering table. |
 
 ## Area bounds and contact pass
 
