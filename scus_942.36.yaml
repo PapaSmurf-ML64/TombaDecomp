@@ -86,6 +86,8 @@ segments:
       - [0x6150, rodata]
       - [0x6178, .rodata, psyq/libc/sprintf]
       - [0x622C, rodata]
+      - [0x68E4, .rodata, psyq/libcd/bios]
+      - [0x68F8, rodata]
       - [0x6B10, .rodata, psyq/libsnd/sstick]
       - [0x6B28, rodata]
       - [0x6B70, .rodata, psyq/libspu/s_sca]
