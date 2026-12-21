@@ -1,5 +1,6 @@
 #include "common.h"
 #include "agentS_obj.h"
+#include "gte_macros.h"
 
 extern s16 D_80113D98[];
 
@@ -1402,7 +1403,78 @@ void func_800EBD20(Obj *o) {
     }
 }
 
-INCLUDE_ASM("asm/overlays/x00/nonmatchings/x00_effects_common", func_800EC0E8);
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    u32 xy0;
+    u8 r1, g1, b1, pad1;
+    u32 xy1;
+    u8 r2, g2, b2, pad2;
+    u32 xy2;
+    u8 r3, g3, b3, pad3;
+    u32 xy3;
+} EffectPolyG4;
+
+/* Transform the four local vertices stored in the object, emit a semi-transparent POLY_G4 and DR_MODE. */
+void func_800EC0E8(Obj *o) {
+    GteMatrix *m20 = &D_1F800020;
+    GteSVec *pos;
+    GteMatrix *m00;
+    EffectPolyG4 *p;
+    u8 *mode;
+
+    func_80024AEC(m20);
+    RotMatrixZ(o->unk8C, m20);
+    RotMatrixX(o->unk84, m20);
+    RotMatrixY(o->unk88, m20);
+    pos = &D_1F800068;
+    pos->x = o->x.h.i;
+    m00 = &D_1F800000;
+    D_1F800068.y = o->y.h.i;
+    D_1F800068.z = o->z.h.i;
+    MulMatrix0(&D_1F8000C0.mat, m20, m00);
+    ApplyRotMatrix(pos, m00->t);
+    m00->t[0] += D_1F8000C0.mat.t[0];
+    D_1F800000.t[1] += D_1F8000C0.mat.t[1];
+    D_1F800000.t[2] += D_1F8000C0.mat.t[2];
+    SetRotMatrix(m00);
+    SetTransMatrix(m00);
+
+    p = (EffectPolyG4 *)D_1F800164;
+    p->code = 0x3B;
+    p->r0 = 0;
+    p->g0 = 0;
+    p->b0 = 0;
+    p->r1 = 0;
+    p->g1 = 0;
+    p->b1 = 0;
+    p->r2 = p->r3 = o->unk30;
+    p->g2 = p->g3 = o->unk34;
+    p->b2 = p->b3 = o->unk38;
+
+    {
+        u8 *v0 = (u8 *)o + 0xB4;
+        u8 *v1 = (u8 *)o + 0xBC;
+        u8 *v2 = (u8 *)o + 0xC4;
+        u8 *v3 = (u8 *)o + 0xCC;
+
+        gte_ldv3(v0, v1, v2);
+        gte_rtpt();
+        gte_stsxy3_m(p->xy0, p->xy1, p->xy2);
+        gte_ldv0(v3);
+        gte_rtps();
+        gte_avsz4();
+        gte_stotz(&D_1F800070);
+        gte_stsxy(&p->xy3);
+    }
+
+    func_80045BA4((u32 *)p, D_1F8001E0 + 0x10, D_1F800070, o->unkF, 0x08000000);
+    D_1F800164 += sizeof(EffectPolyG4);
+    mode = D_1F800164;
+    SetDrawMode(mode, 0, 0, (GetGraphType() == 1 || GetGraphType() == 2) ? 0x80 : 0x20, 0);
+    AddPrim(D_1F8001E0 + 0x10 + D_1F800070 * 4 + o->unkF * 4, mode);
+    D_1F800164 += 0xC;
+}
 
 extern u32 D_8009BCE0, D_8009BCE4;
 extern void (*D_80113FA8[])(Obj *);

@@ -117,6 +117,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EBA70` | Spawn children at the parent position for group IDs 0 and 5 through 9. Other IDs leave the count undefined. |
 | `func_800EBBAC` | Spawn eight evenly spaced particles in one of three colors. |
 | `func_800EBD20` | Move around the camera position and reduce three channel values at subtype-dependent rates. |
+| `func_800EC0E8` | Build the object transform matrix, project four local vertices with the GTE, and emit a semi-transparent POLY_G4 and draw-mode primitive. |
 | `func_800EC384` | Set bounds and orientation and dispatch the selected contact handler. |
 | `func_800EC5B8` | Compress the model under the player, count first activations and rebound on release. |
 | `func_800ECAB0` | Pulse two model weights with a staggered start and spawn the subtype effect. |
