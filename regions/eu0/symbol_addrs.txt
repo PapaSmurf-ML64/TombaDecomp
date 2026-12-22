@@ -2285,3 +2285,4 @@ D_80132CAC = 0x8013345C; // absolute:True
 D_80137998 = 0x801380A0; // absolute:True
 D_80139330 = 0x80139AD8; // absolute:True
 D_8013CC1C = 0x8013D360; // absolute:True
+func_800693B8 = 0x800693B8; // type:func

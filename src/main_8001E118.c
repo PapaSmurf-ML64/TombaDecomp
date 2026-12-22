@@ -371,8 +371,21 @@ void func_8001E3EC(s32 i, s32 mode, s32 duration, s32 arg) {
         }
     }
 #ifdef VERSION_EU
-    if (num < 6 && mode == 1) {
-        for (; num < 6; num++) {
+#if defined(VERSION_EU_SLOT_1)
+#define EU_EXTRA_ICONS 8
+#elif defined(VERSION_EU_SLOT_2)
+#define EU_EXTRA_ICONS 10
+#elif defined(VERSION_EU_SLOT_3) || defined(VERSION_EU_SLOT_4) || defined(VERSION_EU_SLOT_6)
+#define EU_EXTRA_ICONS 9
+#elif defined(VERSION_EU_SLOT_5)
+#define EU_EXTRA_ICONS 11
+#elif defined(VERSION_EU_SLOT_7)
+#define EU_EXTRA_ICONS 5
+#else
+#define EU_EXTRA_ICONS 6
+#endif
+    if (num < EU_EXTRA_ICONS && mode == 1) {
+        for (; num < EU_EXTRA_ICONS; num++) {
             s16 *depth;
             u8 *state;
             SVec2 *pos;

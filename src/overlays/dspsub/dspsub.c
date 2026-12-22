@@ -96,11 +96,20 @@ void func_800E8E10(D3Ctx *ctx) {
     s32 index;
 
     if (D_8009BCEC & 0x40) {
+#ifdef VERSION_EU_SLOT_2
+        D_8011030C.x = 80;
+        D_8011030C.y = 168;
+        D_8011030C.page = ctx->unk10 + 1;
+#elif defined(VERSION_EU_SLOT_4)
+        D_8011030C.x = 112;
+        D_8011030C.y = 152;
+        D_8011030C.page = ctx->unk10 + 1;
+#elif defined(VERSION_EU)
         D_8011030C.x = 96;
-#ifdef VERSION_EU
         D_8011030C.y = 152;
         D_8011030C.page = ctx->unk10 + 1;
 #else
+        D_8011030C.x = 96;
         D_8011030C.y = 136;
         D_8011030C.page = ctx->unk10;
 #endif
@@ -111,11 +120,20 @@ void func_800E8E10(D3Ctx *ctx) {
     }
     index = D_8009C119;
     if (index >= 2) {
+#ifdef VERSION_EU_SLOT_2
+        D_8011030C.x = 112;
+        D_8011030C.y = 152;
+        D_8011030C.page = ctx->unk10 + 1;
+#elif defined(VERSION_EU_SLOT_4)
+        D_8011030C.x = 112;
+        D_8011030C.y = 168;
+        D_8011030C.page = ctx->unk10 + 1;
+#elif defined(VERSION_EU)
         D_8011030C.x = 96;
-#ifdef VERSION_EU
         D_8011030C.y = 168;
         D_8011030C.page = ctx->unk10 + 1;
 #else
+        D_8011030C.x = 96;
         D_8011030C.y = 152;
         D_8011030C.page = ctx->unk10;
 #endif
@@ -128,11 +146,16 @@ void func_800E8E10(D3Ctx *ctx) {
         func_800EAF70(5, 1);
     }
     if (D_8009C114 == 255) {
+#ifdef VERSION_EU_SLOT_2
+        D_8011030C.x = 232;
+        D_8011030C.y = 168;
+        D_8011030C.page = ctx->unk10 + 1;
+#elif defined(VERSION_EU)
         D_8011030C.x = 240;
-#ifdef VERSION_EU
         D_8011030C.y = 152;
         D_8011030C.page = ctx->unk10 + 1;
 #else
+        D_8011030C.x = 240;
         D_8011030C.y = 136;
         D_8011030C.page = ctx->unk10;
 #endif
@@ -142,11 +165,16 @@ void func_800E8E10(D3Ctx *ctx) {
         func_800EAF70(5, 1);
     }
     if (D_8009C1A5 == 255) {
+#ifdef VERSION_EU_SLOT_2
+        D_8011030C.x = 232;
+        D_8011030C.y = 152;
+        D_8011030C.page = ctx->unk10 + 1;
+#elif defined(VERSION_EU)
         D_8011030C.x = 240;
-#ifdef VERSION_EU
         D_8011030C.y = 168;
         D_8011030C.page = ctx->unk10 + 1;
 #else
+        D_8011030C.x = 240;
         D_8011030C.y = 152;
         D_8011030C.page = ctx->unk10;
 #endif

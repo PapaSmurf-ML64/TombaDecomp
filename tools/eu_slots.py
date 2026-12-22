@@ -84,12 +84,11 @@ def extract_slot_syms_from_relocs(relocs_by_fn, fn_offsets_eu0, eu0_bin, slot_bi
         if fn not in fn_offsets_eu0:
             continue
         off0 = fn_offsets_eu0[fn]
-        offs = offset_adjust(off0) if offset_adjust else off0
         hi_pending = {}
         for rel_off, kind, sym, _ in relocs:
             p0 = off0 + rel_off
-            ps = offs + rel_off
-            if p0 + 4 > len(eu0_bin) or ps + 4 > len(slot_bin):
+            ps = offset_adjust(p0) if offset_adjust else p0
+            if ps is None or p0 + 4 > len(eu0_bin) or ps + 4 > len(slot_bin):
                 continue
             w0 = struct.unpack_from("<I", eu0_bin, p0)[0]
             ws = struct.unpack_from("<I", slot_bin, ps)[0]
@@ -133,8 +132,11 @@ def best_vote(votes):
 
 
 def apply_main_offset_shift(off, slot):
-    if slot in (4, 5) and off >= 0x3E100:
-        return off - 0x18
+    if slot in (4, 5):
+        if 0x3E078 <= off < 0x3E0DC:
+            return None
+        if off >= 0x3E0DC:
+            return off - 0x18
     return off
 
 
@@ -208,9 +210,9 @@ def generate_slot_main_cfg(slot):
                 used_in_file_addrs[addr_s] = sym
         out_sym_lines.append(f"{sym} = 0x{addr_s:08X};{rest}")
 
-    # Prevent splat from auto-naming BSS addresses that collide with aliased US D_XXXXXXXX names
+    # Prevent splat from auto-naming in-file data or BSS addresses that collide with aliased US D_XXXXXXXX names
     all_target_addrs = set()
-    aliased_us_bss = []
+    aliased_us_addrs = []
     for l in out_sym_lines:
         m = re.match(r"^(\S+)\s*=\s*0x([0-9A-Fa-f]+);", l.strip())
         if not m:
@@ -220,14 +222,17 @@ def generate_slot_main_cfg(slot):
         dm = re.fullmatch(r"D_([0-9A-F]{8})", sym)
         if dm:
             us_addr = int(dm.group(1), 16)
-            if bss_start <= us_addr < 0x800E7000 and us_addr != addr_s:
-                aliased_us_bss.append(us_addr)
+            if 0x80010000 <= us_addr < 0x800E7000 and us_addr != addr_s:
+                aliased_us_addrs.append(us_addr)
     guards = []
-    for a in sorted(set(aliased_us_bss)):
+    for a in sorted(set(aliased_us_addrs)):
         if a not in all_target_addrs:
-            guards.append(f"D_{reg}_{a:08X} = 0x{a:08X}; // absolute:True")
+            if a >= bss_start:
+                guards.append(f"D_{reg}_{a:08X} = 0x{a:08X}; // absolute:True")
+            else:
+                guards.append(f"D_{reg}_{a:08X} = 0x{a:08X};")
     if guards:
-        out_sym_lines.append("// Guard BSS addresses against auto-label collisions with aliased US names")
+        out_sym_lines.append("// Guard data/BSS addresses against auto-label collisions with aliased US names")
         out_sym_lines.extend(guards)
 
     sym_out = cfg_dir / "symbol_addrs.txt"
@@ -312,6 +317,7 @@ def generate_slot_overlay_cfg(slot, ovl):
                 main_syms[m.group(1)] = int(m.group(2), 16)
 
     used_ovl_addrs = {}
+    all_ovl_addrs = set()
     for l in eu0_sym_lines:
         m = re.match(r"^(\S+)\s*=\s*0x([0-9A-Fa-f]+);(.*)$", l)
         if not m:
@@ -334,6 +340,7 @@ def generate_slot_overlay_cfg(slot, ovl):
             addr_s = addr0 + ovl_delta
         else:
             addr_s = addr0
+        all_ovl_addrs.add(addr_s)
         if "absolute:True" not in rest and addr_s >= EU_OVL_VRAMS[slot]:
             if addr_s in used_ovl_addrs:
                 rest = rest + (" absolute:True" if "//" in rest else " // absolute:True")
@@ -351,13 +358,13 @@ def generate_slot_overlay_cfg(slot, ovl):
             m = re.match(r"^PROVIDE\(((?:func|D)_([0-9A-F]{8}))\s*=", l.strip())
             if m:
                 cb_us_addr = int(m.group(2), 16)
-                if cb_us_addr >= ovl_start and cb_us_addr not in used_ovl_addrs:
+                if cb_us_addr >= ovl_start and cb_us_addr not in all_ovl_addrs:
                     guard_name = f"D_{reg}_{ovl}_cb_{cb_us_addr:08X}"
                     if cb_us_addr < ovl_end:
                         cb_guards.append(f"{guard_name} = 0x{cb_us_addr:08X};")
                     else:
                         cb_guards.append(f"{guard_name} = 0x{cb_us_addr:08X}; // absolute:True")
-                    used_ovl_addrs[cb_us_addr] = guard_name
+                    all_ovl_addrs.add(cb_us_addr)
         if cb_guards:
             out_sym_lines.append("// Guard area_callbacks.ld US-named symbols against splat auto-labels")
             out_sym_lines.extend(cb_guards)

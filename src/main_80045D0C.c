@@ -4271,7 +4271,11 @@ void func_8004F5A4(void) {
     switch (D_1F8003CD) {
     case 0:
         line = D_8007ED70;
+#if defined(VERSION_EU_SLOT_2) || defined(VERSION_EU_SLOT_3) || defined(VERSION_EU_SLOT_4) || defined(VERSION_EU_SLOT_8)
+        layout = 3;
+#else
         layout = 1;
+#endif
         break;
     case 1:
         line = D_8007ED10;
@@ -4279,10 +4283,18 @@ void func_8004F5A4(void) {
         break;
     case 2:
         line = D_8007ED30;
+#if defined(VERSION_EU_SLOT_2) || defined(VERSION_EU_SLOT_3) || defined(VERSION_EU_SLOT_4) || defined(VERSION_EU_SLOT_5) || defined(VERSION_EU_SLOT_8)
+        layout = 4;
+#else
         layout = 2;
+#endif
         break;
     case 3:
+#if defined(VERSION_EU_SLOT_2) || defined(VERSION_EU_SLOT_3) || defined(VERSION_EU_SLOT_4) || defined(VERSION_EU_SLOT_5) || defined(VERSION_EU_SLOT_6) || defined(VERSION_EU_SLOT_8)
+        layout = 4;
+#else
         layout = 2;
+#endif
         line = D_8007ED50;
         break;
     }

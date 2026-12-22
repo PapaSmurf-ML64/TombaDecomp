@@ -212,6 +212,10 @@ u8 *func_80031124(s32 id, s32 mode) {
 #endif
             break;
 #if defined(VERSION_EU_SLOT_4) || defined(VERSION_EU_SLOT_5)
+        case 2:
+        case 3:
+            t->text.width = D_8007D1AC[id] + 16;
+            break;
         case 1:
         case 4:
             t->text.width = D_8007D05C[id] + 88;
@@ -230,12 +234,11 @@ u8 *func_80031124(s32 id, s32 mode) {
             t->text.width = D_8007D05C[id] + 120;
 #endif
             break;
-#endif
         case 2:
         case 3:
             t->text.width = D_8007D1AC[id] + 16;
             break;
-#if defined(VERSION_EU) && !defined(VERSION_EU_SLOT_4) && !defined(VERSION_EU_SLOT_5)
+#ifdef VERSION_EU
         case 4:
 #if defined(VERSION_EU_SLOT_1) || defined(VERSION_EU_SLOT_6) || defined(VERSION_EU_SLOT_7) || defined(VERSION_EU_SLOT_8)
             t->text.width = D_8007D05C[id] + 96;
@@ -245,6 +248,7 @@ u8 *func_80031124(s32 id, s32 mode) {
             t->text.width = D_8007D05C[id] + 120;
 #endif
             break;
+#endif
 #endif
         }
 
