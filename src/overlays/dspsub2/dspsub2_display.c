@@ -85,6 +85,11 @@ void func_800E9CDC(CardMenu *menu, s32 unused) {
 
 extern s16 D_800F5700[];
 extern s16 D_800F5760[];
+#ifdef VERSION_EU
+extern s16 D_800F665C[];
+extern s16 D_1F8003D4;
+extern s16 D_1F8003D6;
+#endif
 extern void func_800EA524(s16 *text, s16 x, s16 y);
 extern void func_800EA6B8(s16 x, s16 y);
 
@@ -113,7 +118,11 @@ void func_800E9EF8(void) {
     /* The original passes this pointer before it is set. */
     func_800E9CDC(menu, 0);
     D_800F5D48.kind = 1;
+#ifdef VERSION_EU
+    func_800EAC00(((CardMenu *)D_800A3940)->saving, 2, 16, 32);
+#else
     func_800EAC00(((CardMenu *)D_800A3940)->saving, 2, 16, 16);
+#endif
     menu = (CardMenu *)D_800A3940;
     switch (((CardMenu *)D_800A3940)->phase) {
     case 0: /* keeps the signed range test before cases 2 to 4 */
@@ -191,20 +200,38 @@ void func_800E9EF8(void) {
         case 14:
             func_800EAD70(0x10);
             break;
+#ifdef VERSION_EU
+        case 15:
+            if (!menu->saving) {
+                func_800EAD70(0x15);
+            } else {
+                func_800EAD70(0x14);
+            }
+            break;
+#endif
         }
         /* Three separate tests on the poll result, as in the original. */
         if (card->poll != -1 && card->poll >= 0 && card->poll == 0 && card->status == 2) {
             if (D_800F5DAC[menu->slot] != 0) {
+#ifdef VERSION_EU
+                D_800F5D48.kind = 1;
+                func_800EAA50(2, D_800F55F4[menu->unk16][0], (s16)(D_800F5D64 - (s16)(D_800F5D68 - 0x58)));
+#else
                 top = D_800F5D68 - 0x48;
                 D_800F5D48.kind = 1;
                 func_800EAA50(2, D_800F55F4[menu->unk16][0], D_800F5D64 - top);
+#endif
             }
             for (i = 0; i < D_800F5DAC[menu->slot]; i++) {
                 entry = &D_800F6088[menu->slot][D_800F5D6C[menu->slot][i]];
                 if (entry->unk2 == -1) {
                     if (menu->saving) {
                         D_800F5D48.x = D_800F55F4[i][0];
+#ifdef VERSION_EU
+                        row = D_800F5D68 - 0x58;
+#else
                         row = D_800F5D68 - 0x48;
+#endif
                         D_800F5D48.y = D_800F55F4[i][1] - row;
                         D_800F5D48.kind = 1;
                         D_800F5D48.unk8 = D_800ECD2C;
@@ -212,25 +239,46 @@ void func_800E9EF8(void) {
                     }
                 } else {
                     D_800F5D48.x = D_800F55F4[i][0];
+#ifdef VERSION_EU
+                    row = D_800F5D68 - 0x58;
+#else
                     row = D_800F5D68 - 0x48;
+#endif
                     D_800F5D48.y = D_800F55F4[i][1] - row;
                     D_800F5D48.kind = 1;
                     D_800F5D48.unk8 = D_800ECD2C;
                     sel = i == menu->unk16;
                     func_800EA7A4(0, 3, entry->slot, sel);
+#ifdef VERSION_EU
+                    func_800EB358(entry->unk8, (s16)(D_800F5D48.x + 0xC0), (s16)(D_800F5D48.y + 3), sel);
+                    func_800EB87C(entry->unkC, (s16)(D_800F5D48.x + 0x7C), (s16)(D_800F5D48.y + 3), sel);
+                    func_800EBC44(entry->unk6, (s16)(D_800F5D48.x + 0x38), (s16)(D_800F5D48.y + 2), 0);
+                    func_800EBC44(entry->slot + 1, (s16)(D_800F5D48.x + 10), (s16)(D_800F5D48.y + 6), 1);
+                    func_800EBC44(entry->unk12, (s16)(D_800F5D48.x + 0x68), (s16)(D_800F5D48.y + 2), 0);
+                    func_800EBF1C(entry->unk2, entry->unk4, (s16)(D_800F5D48.x + 0x20), (s16)(D_800F5D48.y + 0x14));
+#else
                     func_800EB358(entry->unk8, D_800F5D48.x + 0xC0, D_800F5D48.y + 3, sel);
                     func_800EB87C(entry->unkC, D_800F5D48.x + 0x7C, D_800F5D48.y + 3, sel);
                     func_800EBC44(entry->unk6, D_800F5D48.x + 0x38, D_800F5D48.y + 2, 0);
                     func_800EBC44(entry->slot + 1, D_800F5D48.x + 10, D_800F5D48.y + 6, 1);
                     func_800EBC44(entry->unk12, D_800F5D48.x + 0x68, D_800F5D48.y + 2, 0);
                     func_800EBF1C(entry->unk2, entry->unk4, D_800F5D48.x + 0x20, D_800F5D48.y + 0x14);
+#endif
                 }
             }
             if (D_800F5D68 > 0) {
+#ifdef VERSION_EU
+                func_800EBFBC(0, 8, 0x48);
+#else
                 func_800EBFBC(0, 8, 0x38);
+#endif
             }
             if (D_800F5D68 < (D_800F5DAC[menu->slot] - 3) * 40) {
+#ifdef VERSION_EU
+                func_800EBFBC(1, 8, 0xC8);
+#else
                 func_800EBFBC(1, 8, 0xB8);
+#endif
             }
         }
         break;
@@ -243,6 +291,27 @@ void func_800EA448(s32 opt1, s32 opt2, s32 sel) {
     DspWin w;
 
     if (sel != 0) {
+#ifdef VERSION_EU
+        func_800EA524(D_800F665C, 0x74, 0x70);
+        if (opt1 != 0) {
+            func_800EA524(D_800F5700, 0x68, 0x88);
+        }
+        if (opt2 != 0) {
+            func_800EA524(D_800F5760, 0xA8, 0x88);
+        }
+        if (sel == 1) {
+            func_800EA6B8(0x68, 0x80);
+        } else if (sel == 2) {
+            func_800EA6B8(0xA8, 0x80);
+        }
+        D_800F5D48.kind = 1;
+        func_8004F24C(1, 1);
+        w.unk10 = -1;
+        w.x = 0x60;
+        w.y = 0x60;
+        w.w = 0x80;
+        w.h = 0x38;
+#else
         if (opt1 != 0) {
             func_800EA524(D_800F5700, 0x68, 0x78);
         }
@@ -261,12 +330,43 @@ void func_800EA448(s32 opt1, s32 opt2, s32 sel) {
         w.y = 0x68;
         w.w = 0x80;
         w.h = 0x20;
+#endif
         func_8004C258(&w, 0, 0x14);
     }
 }
 
 /* Draw the sprite list for a menu option. */
 void func_800EA524(s16 *p, s16 x, s16 y) {
+#ifdef VERSION_EU
+    register u8 *cursor asm("v0");
+    s32 next;
+    CardSprite *prim;
+    u32 *ot;
+
+    do {
+        prim = (CardSprite *)D_1F800164;
+        prim->len = 4;
+        prim->code = 0x64;
+        prim->r = 128;
+        prim->g = 128;
+        prim->b = 128;
+        prim->code &= ~2;
+        prim->x = x + p[0];
+        prim->y = y + p[1];
+        prim->u = p[2];
+        prim->v = p[3];
+        prim->w = p[4];
+        prim->h = p[5];
+        prim->clut = GetClut(p[6], p[7]);
+        ot = (u32 *)D_1F8001E0;
+        prim->tag = ot[1];
+        ot[1] = (ot[1] & 0xFF000000) | ((u32)prim & 0xFFFFFF);
+        cursor = D_1F800164;
+        p += 8;
+        next = *p;
+        D_1F800164 = cursor + sizeof(CardSprite);
+    } while (next != -1);
+#else
     register u8 *cursor asm("v0");
     s32 next;
     u32 *prim;
@@ -297,6 +397,7 @@ void func_800EA524(s16 *p, s16 x, s16 y) {
         next = *p;
         D_1F800164 = cursor + sizeof(CardSprite);
     } while (next != -1);
+#endif
 }
 
 /* Draws a 0x30 x 0x10 green tile at (x, y) (probably a cursor). */
@@ -475,16 +576,26 @@ void func_800EAC00(s32 row, s32 depth, s32 x, s32 y) {
 }
 
 extern s16 D_800F5880[][4];
+#ifdef VERSION_EU
+extern s16 D_800F5920[][4], D_800F5928[][4], D_800F5930[][4];
+#else
 extern s16 D_800F5920[][2], D_800F5928[][2], D_800F5930[][2];
+#endif
 extern void *D_800F5630[], *D_800F5678;
 
 /* Draw the card prompt, its optional selection marker and the footer. */
 void func_800EAD70(s32 index) {
     DspWin w;
     s16 *rect = D_800F5880[index];
+#ifdef VERSION_EU
+    s16 y = rect[1] - (s16)(rect[3] / 2 - 128);
+    STile *tile = SCR;
+    s16 x = 0x40;
+#else
     s16 x = rect[0] - (s16)(rect[2] / 2 - 160);
     s16 y = rect[1] - (s16)(rect[3] / 2 - 112);
     STile *tile = SCR;
+#endif
     STile *prim;
 
     D_800F5D48.x = x + 8;
@@ -505,18 +616,32 @@ void func_800EAD70(s32 index) {
         case 7:
             tile->x0 = x + D_800F5920[D_800F5DB8][0];
             tile->y0 = y + D_800F5920[D_800F5DB8][1];
+#ifdef VERSION_EU
+            tile->w = D_800F5920[D_800F5DB8][2];
+            tile->h = D_800F5920[D_800F5DB8][3];
+#endif
             break;
         case 12:
             tile->x0 = x + D_800F5928[D_800F5DB8][0];
             tile->y0 = y + D_800F5928[D_800F5DB8][1];
+#ifdef VERSION_EU
+            tile->w = D_800F5928[D_800F5DB8][2];
+            tile->h = D_800F5928[D_800F5DB8][3];
+#endif
             break;
         case 16:
             tile->x0 = x + D_800F5930[D_800F5DB8][0];
             tile->y0 = y + D_800F5930[D_800F5DB8][1];
+#ifdef VERSION_EU
+            tile->w = D_800F5930[D_800F5DB8][2];
+            tile->h = D_800F5930[D_800F5DB8][3];
+#endif
             break;
         }
+#ifndef VERSION_EU
         tile->w = 24;
         tile->h = 12;
+#endif
         prim = (STile *)D_1F800164;
         *prim = *tile;
         prim->addr = ((STile *)(D_1F8001E0 + 4))->addr;
@@ -526,6 +651,18 @@ void func_800EAD70(s32 index) {
     w.unk10 = -1;
     w.x = x;
     w.y = y;
+#ifdef VERSION_EU
+    w.w = D_1F8003D4 + 16;
+    w.h = D_1F8003D6 + 16;
+    func_8004C258(&w, 0, 20);
+    D_800F5D48.x = 0x50;
+    D_800F5D48.y = 0xD4;
+    D_800F5D48.kind = 4;
+    D_800F5D48.clut = GetClut(336, 496);
+    D_800F5D48.data = D_800F5678;
+    D_800F5D48.font = D_800ECD90;
+    func_800EB0DC(1, 2);
+#else
     w.w = rect[2];
     w.h = rect[3];
     func_8004C258(&w, 0, 20);
@@ -536,6 +673,7 @@ void func_800EAD70(s32 index) {
     D_800F5D48.data = D_800F5678;
     D_800F5D48.font = D_800ECD90;
     func_800EB0DC(1, 1);
+#endif
 }
 
 /* Font glyph record: texture position, size and a flag for glyphs drawn
@@ -551,9 +689,18 @@ void func_800EB0DC(s32 depth, s32 newline) {
     DrawEnvBuf env;
     u8 glyph[5];
     CardSprite *sprite = CARD_SPRITE;
+#ifdef VERSION_EU
+    /* Keep the text cursor and Y coordinate in t0/t1 so global-alloc leaves a3 for x. */
+    register s16 *s asm("t0");
+    s16 c;
+    u16 x;
+    register u16 y asm("t1");
+    s16 lineW;
+#else
     s16 *s;
     s16 c;
     u16 x, y;
+#endif
     DspGlyph *font;
     u32 *prim;
     u32 *ot;
@@ -564,7 +711,20 @@ void func_800EB0DC(s32 depth, s32 newline) {
     x = D_800F5D48.x;
     y = D_800F5D48.y;
     font = D_800F5D48.font;
+#ifdef VERSION_EU
+    lineW = 0;
+    D_1F8003D4 = 0;
+    D_1F8003D6 = 0;
+#endif
     while ((c = *s++) != -1) {
+#ifdef VERSION_EU
+        if (newline == 2 && c == 0xA8) {
+            D_800F5D48.x = 0x50;
+            D_800F5D48.y += 16;
+            x = D_800F5D48.x;
+            y = D_800F5D48.y;
+        }
+#endif
         switch (c) {
         case -7:
         case -5:
@@ -575,8 +735,18 @@ void func_800EB0DC(s32 depth, s32 newline) {
             break;
         case -3:
             if (newline) {
+#ifdef VERSION_EU
+                D_1F8003D6 += 8;
                 y += 9;
                 x = D_800F5D48.x;
+                if (D_1F8003D4 < lineW) {
+                    D_1F8003D4 = lineW;
+                }
+                lineW = 0;
+#else
+                y += 9;
+                x = D_800F5D48.x;
+#endif
             }
             break;
         default:
@@ -584,6 +754,9 @@ void func_800EB0DC(s32 depth, s32 newline) {
             glyph[1] = font[c].v;
             glyph[2] = font[c].w;
             glyph[3] = font[c].h;
+#ifdef VERSION_EU
+            lineW += 8;
+#endif
             glyph[4] = font[c].overlay;
             sprite->len = 4;
             sprite->code = 0x64;
@@ -612,12 +785,22 @@ void func_800EB0DC(s32 depth, s32 newline) {
             prim = (u32 *)D_1F800164;
             *(CardSprite *)prim = *sprite;
             ot = (u32 *)D_1F8001E0;
+#ifdef VERSION_EU
+            ((CardSprite *)prim)->tag = ((CardSprite *)&ot[depth])->tag;
+            ((CardSprite *)&ot[depth])->tag = (u32)prim;
+#else
             ((CardSprite *)prim)->tag = ot[depth];
             ot[depth] = (ot[depth] & 0xFF000000) | ((u32)prim & 0xFFFFFF);
+#endif
             D_1F800164 += sizeof(CardSprite);
             break;
         }
     }
+#ifdef VERSION_EU
+    if (lineW > D_1F8003D4) {
+        D_1F8003D4 = lineW;
+    }
+#endif
     func_8004F24C(D_800F5D48.kind, depth);
 }
 
@@ -773,8 +956,14 @@ void func_800EB87C(s32 frames, s32 posX, s32 posY, s32 bright) {
     register u32 mask asm("a1");
     register s32 lit asm("s6");
     register s32 dim asm("s5");
+#ifdef VERSION_EU
+    s32 totalHours = frames / 180000;
+    s32 hours = totalHours % 1000;
+    s32 minutes = frames / 3000 - totalHours * 60;
+#else
     s32 hours = frames / 216000 % 1000;
     s32 minutes = frames / 3600 % 60;
+#endif
 
     selected = bright;
     x = posX;
