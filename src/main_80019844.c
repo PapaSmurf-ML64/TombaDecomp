@@ -117,10 +117,18 @@ void func_800199B8(s32 *unused) {
         D_1F8001D4->unk4A++;
         break;
     case 2:
+#ifdef VERSION_EU
+        D_1F8001D4->unk4A++;
+        func_80016C4C(255, 255, 255);
+        D_1F8001CC = 1;
+        D_1F8001CD = 21;
+        func_80017154(1, func_8001F1C0);
+#else
         D_1F8001CC = 1;
         D_1F8001CD = 21;
         D_1F8001D4->unk4A++;
         func_80017154(1, func_8001F1C0);
+#endif
         break;
     case 3:
         if (!D_1F8001CC) {
@@ -129,7 +137,11 @@ void func_800199B8(s32 *unused) {
         break;
     case 4:
         SetDispMask(0);
+#ifdef VERSION_EU
+        func_80016DDC(255, 255, 255, 12);
+#else
         func_80016DDC(240, 240, 240);
+#endif
         SetDispMask(1);
         D_1F800164 = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
         func_800E7D74();
@@ -190,8 +202,38 @@ void func_80019CA4(void) {
 
 /* Start the movie thread, wait for completion and transition to mode 4. */
 void func_80019D78(void) {
+#ifdef VERSION_EU
+    TileRect r;
+#endif
     switch (D_1F8001D4->unk4A) {
     case 0:
+#ifdef VERSION_EU
+        SetDispMask(0);
+        func_80016C4C(0, 0, 0);
+        D_1F8001D4->unk4A++;
+        r.x = 0x180;
+        r.y = 0x100;
+        r.w = 0x280;
+        r.h = 0x100;
+        ClearImage(&r, 0, 0, 0);
+        break;
+    case 1:
+        D_1F8001CC = 1;
+        D_1F8001CD = 0;
+        func_80017154(1, func_8001F1C0);
+        D_1F8001D4->unk4A++;
+        break;
+    case 2:
+        if (D_1F8001CC == 0) {
+            D_1F8001D4->unk4A++;
+        }
+        break;
+    case 3:
+        func_80020C00(0);
+        STARTUP_STATE(D_1F8001D4) = 4;
+        D_1F8001D4->unk4A = 0;
+        break;
+#else
         SetDispMask(0);
         func_80016C4C(0, 0, 0);
         D_1F8001CC = 1;
@@ -209,6 +251,7 @@ void func_80019D78(void) {
         STARTUP_STATE(D_1F8001D4) = 4;
         D_1F8001D4->unk4A = 0;
         break;
+#endif
     }
 }
 
@@ -240,7 +283,12 @@ void func_80019E68(s32 *paused) {
         func_800E7DA4();
         SetDispMask(1);
         func_80020AF0(0);
+#ifdef VERSION_EU
+        D_1F800164 = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
+        func_800E889C(48, 208, 1);
+#else
         func_800E889C(48, 192, 1);
+#endif
         TITLE_SELECTION = 0;
         TITLE_POSITION = D_80076E80[TITLE_SELECTION];
         TITLE_TARGET = D_80076E80[TITLE_SELECTION];
@@ -302,10 +350,17 @@ void func_80019E68(s32 *paused) {
             }
             break;
         }
+#ifdef VERSION_EU
+        func_800E889C(48, 208, 1);
+        if (D_1F8001F8 & 32) {
+            func_800E889C(56, 160, 0);
+        }
+#else
         func_800E889C(48, 192, 1);
         if (D_1F8001F8 & 32) {
             func_800E889C(56, 144, 0);
         }
+#endif
         func_800E8E78(TITLE_POSITION, TITLE_SELECTION);
         func_8001F6D4();
         break;

@@ -65,6 +65,61 @@ typedef struct {
     u16 width, height;
 } MovieFrameHeader;
 
+#ifdef VERSION_EU
+extern s16 D_80077728[];
+s32 StGetNext(u32 **data, MovieFrameHeader **header);
+s32 CdMix(void *mix);
+s32 DecDCTvlc(void *data, void *dest);
+s32 StFreeRing(void *data);
+s32 func_80020AF0(s32 i);
+
+/* Poll for a streamed movie frame with retries and submit it to the decoder. */
+s32 func_8001D4B0(MovieBuffer *buf) {
+    /* Keep the descriptor in s1 while s0 holds poll count / frame pointer. */
+    register MovieBuffer *b __asm__("s1") = buf;
+    u32 *data;
+    MovieFrameHeader *header;
+    s32 tries = 2000;
+    u32 *frame;
+
+    tries = 2000;
+retry_loop:
+    {
+        s32 poll = 2000;
+
+        while (StGetNext(&data, &header)) {
+            if (--poll == 0) {
+                frame = 0;
+                goto check_frame;
+            }
+        }
+        if (header->frame >= D_80077728[D_1F8001CD] - 3) {
+            *(s16 *)((u8 *)D_1F8001D4 + 0x48) = 3;
+            CdMix(D_80077758);
+        }
+        if (D_1F8001CD == 21 && !*((u8 *)D_1F8001D4 + 0x68) && header->frame >= 15) {
+            func_80020AF0(0);
+            *((u8 *)D_1F8001D4 + 0x68) = 1;
+        }
+        frame = data;
+        b->display[0].w = b->display[1].w = header->width;
+        b->display[0].h = b->display[1].h = header->height;
+        b->strip.h = header->height;
+check_frame:
+        if (frame) {
+            b->inputIndex = 1 - b->inputIndex;
+            DecDCTvlc(frame, b->input[b->inputIndex]);
+            StFreeRing(frame);
+            goto done;
+        }
+        if (--tries != 0) {
+            goto retry_loop;
+        }
+        return -1;
+    }
+done:;
+}
+#endif
 
 /* Set the indexed movie location and issue CD command 0x15 on success. */
 void func_8001F158(s16 i)
@@ -83,12 +138,97 @@ extern MovieBuffer D_8009B010;
 extern s32 D_8009B018;
 void func_8001F5D0(MovieBuffer *, s16, s16, s16, s32);
 void func_8001F634(void *location);
+#ifdef VERSION_EU
+void DecDCTinCallback(void (*callback)(void));
+#endif
 void DecDCToutCallback(void (*callback)(void));
 void DecDCTin(void *buffer, s32 mode);
 void StUnSetRing(void);
 
 /* Stream and decode movie frames, then stop the CD and end the task. */
 void func_8001F1C0(void) {
+#ifdef VERSION_EU
+    /* Keep the state constants and buffer pointers in EU0 saved registers. */
+    register s32 play __asm__("s2") = 1;
+    register s32 run __asm__("s4") = 2;
+    register s32 stop __asm__("s5") = 3;
+    register s32 fail __asm__("s3") = -1;
+    register MovieBuffer *b __asm__("s0") = &D_8009B010;
+    register s32 *complete __asm__("s1") = &b->complete;
+    s32 display, state;
+    STask *task = D_1F8001D4;
+
+    D_1F8001CC = 1;
+    *(u16 *)((u8 *)task + 0x48) = 0;
+    *((u8 *)task + 0x68) = 0;
+    for (;;) {
+        if (D_1F8001D3 == play) {
+            *(u16 *)((u8 *)D_1F8001D4 + 0x48) = stop;
+            CdMix(D_80077758);
+        }
+        state = *(u16 *)((u8 *)D_1F8001D4 + 0x48);
+        if (state == play) goto begin;
+        if (state >= 2) goto upper;
+        if (state == 0) goto init;
+        goto yield;
+
+upper:
+        if (state == run) goto decode;
+        if (state == stop) goto finish;
+        goto yield;
+
+init:
+        func_8001F5D0(&D_8009B010, 384, 272, 704, 272);
+        func_8001F634(D_800791A0[D_80078F80[D_8007775C[D_1F8001CD]]]);
+        (*(u16 *)((u8 *)D_1F8001D4 + 0x48))++;
+        while (func_8001D4B0(&D_8009B010) == fail) {}
+
+begin:
+        D_1F8001CC = run;
+        *(u16 *)((u8 *)D_1F8001D4 + 0x48) = run;
+
+decode:
+        DecDCTin(b->input[D_8009B018], 2);
+        display = D_1F8001F4;
+        b->displayIndex = display;
+        b->strip.x = D_8009B028[display].x;
+        b->strip.y = D_8009B028[display].y;
+        /* Index from the descriptor first to preserve the address addition order. */
+        DecDCTout(((MovieBuffer *)((u32)b + (D_8009B024 << 2)))->output[0],
+                  b->strip.w * b->strip.h / 2);
+        while (func_8001D4B0(&D_8009B010) == fail) {}
+        if (!*complete) {
+            s32 timeout = 0x800000;
+            s32 d = D_1F8001F4;
+            do {
+                if (--timeout == 0) {
+                    *complete = play;
+                    complete[-3] = d;
+                    ((s16 *)complete)[-4] = D_8009B028[d].x;
+                    ((s16 *)complete)[-3] = D_8009B028[d].y;
+                }
+            } while (!D_8009B044);
+        }
+        SetDispMask(1);
+        D_8009B044 = 0;
+        D_1F8001CC = 3;
+        D_1F8001E8 = 0;
+        goto yield;
+
+finish:
+        DecDCTinCallback(0);
+        DecDCToutCallback(0);
+        StUnSetRing();
+        StClearRing();
+        while (!CdControlB(9, 0, 0)) {}
+        D_1F8001CC = 0;
+        D_1F8001D3 = 0;
+        func_80017208();
+
+yield:
+        func_800171D4(1);
+    }
+#else
     /* Keep the three state constants in saved registers before loading b. */
     register s32 play __asm__("s1") = 1;
     register s32 run __asm__("s2") = 2;
@@ -163,6 +303,7 @@ finish:
 yield:
         func_800171D4(1);
     }
+#endif
 }
 
 /* Upload one movie strip, then request another or mark the frame complete. */
@@ -220,11 +361,19 @@ void func_8001F634(void *location) {
     CdMix(D_80077754);
     StSetRing(D_800D7188, 0x20);
     StSetStream(0, 1, -1, 0, 0);
+#ifdef VERSION_EU
+    read_mode = 0x1C0;
+    do {
+        while (!CdControl(2, location, 0)) {
+        }
+    } while (!CdRead2(read_mode));
+#else
     while (!CdControl(2, location, 0)) {
     }
     read_mode = 0x1C0;
     while (!CdRead2(read_mode)) {
     }
+#endif
 }
 
 typedef struct {
@@ -777,8 +926,17 @@ s32 func_80020AF0(s32 i) {
         volume = table + i;
     }
     SsSeqSetVol(D_800A2790, *volume, *volume);
+#ifdef VERSION_EU
+    {
+        s16 v = *volume;
+        D_8009B074 = 0;
+        D_8009B07C = 0;
+        D_8009B078 = v;
+    }
+#else
     D_8009B078 = *volume;
     D_8009B07C = 0;
+#endif
     SsSeqPlay(D_800A2790, 1, 1);
     return 0;
 }

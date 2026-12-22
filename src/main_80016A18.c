@@ -34,6 +34,10 @@ extern u8 D_800A55C8[][0x3C];
 extern void *D_800B0518[];
 extern short D_1F80024C, D_1F800256, D_1F800248;
 
+#ifdef VERSION_EU
+extern u16 D_1F8003D8;
+#endif
+
 /* Set startup defaults in scratchpad and game-state globals. */
 void func_80016A18(void)
 {
@@ -41,6 +45,9 @@ void func_80016A18(void)
     D_8009EB7C = 0xFFFF;
     D_1F8003D3 = 0xFF;
     D_1F8003D2 = 0xFF;
+#ifdef VERSION_EU
+    D_8009C864 = 4;
+#endif
     D_1F8001F0 = 0;
     D_1F8001F2 = 0;
     D_1F8001EE = 0;
@@ -60,8 +67,13 @@ void func_80016A18(void)
     D_8009C9DE = 0;
     D_8009C940 = 0;
     D_8009EB52 = 0;
+#ifdef VERSION_EU
+    D_8009C866 = 12;
+    D_1F8003D8 &= 1;
+#else
     D_8009C864 = 0;
     D_8009C866 = 8;
+#endif
 }
 
 extern short D_1F8000EA, D_1F8000E2, D_1F8000E6, D_1F8000F6;
@@ -73,7 +85,11 @@ void func_80016AF4(void) {
     GteMatrix *m = (GteMatrix *)&D_1F8000F8;
     TileRect rect;
 
+#ifdef VERSION_EU
+    SetGeomOffset(160, 128);
+#else
     SetGeomOffset(160, 112);
+#endif
     SetGeomScreen(544);
     m->m[0][0] = 0x1000;
     m->m[0][1] = 0;
@@ -111,11 +127,22 @@ extern u8 D_8009D6DA, D_8009D6DB, D_8009D6DC;
 extern u8 D_8009E3EA, D_8009E3EB, D_8009E3EC;
 void *SetDefDrawEnv(void *env, s32 x, s32 y, s32 w, s32 h);
 
-/* Configure alternating 320 by 224 draw and display regions. */
+/* Configure alternating 320 by 224 (256 in PAL) draw and display regions. */
 void func_80016C4C(u8 r, u8 g, u8 b) {
     u8 *draw = D_8009D6C4;
     u8 *disp;
 
+#ifdef VERSION_EU
+    SetDefDrawEnv(draw, 384, 256, 320, 256);
+    disp = draw - 0x14;
+    SetDefDispEnv(disp, 704, 256, 320, 256);
+    SetDefDrawEnv(draw + 0xD10, 704, 256, 320, 256);
+    SetDefDispEnv(draw + 0xCFC, 384, 256, 320, 256);
+    D_8009D6BC = 256;
+    D_8009D6BE = 256;
+    D_8009E3CC = 256;
+    D_8009E3CE = 256;
+#else
     SetDefDrawEnv(draw, 384, 256, 320, 224);
     disp = draw - 0x14;
     SetDefDispEnv(disp, 704, 256, 320, 224);
@@ -129,6 +156,7 @@ void func_80016C4C(u8 r, u8 g, u8 b) {
     }
     D_8009D6BE = 224;
     D_8009E3CE = 224;
+#endif
     D_8009D6DC = D_8009E3EC = 1;
     D_8009D6DA = D_8009E3EA = 1;
     D_8009D6DB = D_8009E3EB = 0;
@@ -146,11 +174,30 @@ void func_80016C4C(u8 r, u8 g, u8 b) {
     PutDrawEnv(draw);
 }
 
-/* Configure both buffers to use the same 640 by 480 region. */
+/* Configure both buffers to use the same 640 by 480 (512 in PAL) region. */
+#ifdef VERSION_EU
+void func_80016DDC(u8 r, u8 g, u8 b, u8 y) {
+#else
 void func_80016DDC(u8 r, u8 g, u8 b) {
+#endif
     u8 *draw = D_8009D6C4;
     u8 *disp;
 
+#ifdef VERSION_EU
+    SetDefDrawEnv(draw, 384, 0, 640, 512);
+    disp = draw - 0x14;
+    SetDefDispEnv(disp, 384, 0, 640, 512);
+    SetDefDrawEnv(draw + 0xD10, 384, 0, 640, 512);
+    SetDefDispEnv(draw + 0xCFC, 384, 0, 640, 512);
+    D_8009D6B8 = 0;
+    D_8009D6BA = y;
+    D_8009D6BC = 256;
+    D_8009D6BE = 256;
+    D_8009E3C8 = 0;
+    D_8009E3CA = y;
+    D_8009E3CC = 256;
+    D_8009E3CE = 256;
+#else
     SetDefDrawEnv(draw, 384, 0, 640, 480);
     disp = draw - 0x14;
     SetDefDispEnv(disp, 384, 0, 640, 480);
@@ -164,6 +211,7 @@ void func_80016DDC(u8 r, u8 g, u8 b) {
     D_8009E3CA = 0;
     D_8009E3CC = 256;
     D_8009E3CE = 240;
+#endif
     D_8009D6DC = D_8009E3EC = 1;
     D_8009D6DA = D_8009E3EA = 1;
     D_8009D6DB = D_8009E3EB = 1;
@@ -459,7 +507,11 @@ void func_80017734(void)
     func_80024AEC(&D_1F8000C0.mat);
     D_1F8000EA = -0x220;
     D_1F8000EE = 0xA0;
+#ifdef VERSION_EU
+    D_1F8000F2 = -0x80;
+#else
     D_1F8000F2 = -0x78;
+#endif
     D_1F800200 = 0x45;
     D_1F8000E2 = 0;
     D_1F8000E6 = 0;
@@ -491,7 +543,11 @@ void func_800177D8(void) {
     func_80024AEC(&D_1F8000C0.mat);
     D_1F8000C0.h[5] = -544;
     D_1F8000C0.h[7] = 160;
+#ifdef VERSION_EU
+    D_1F8000C0.h[9] = -128;
+#else
     D_1F8000C0.h[9] = -120;
+#endif
 
     do {
         value = 0x45;
@@ -1372,6 +1428,10 @@ void func_8001964C(u8 color, s32 flag);
 #define TITLE_POSITION (D_1F8001D4->pad50[0x1A])
 #define TITLE_TARGET (D_1F8001D4->pad50[0x1B])
 
+#ifdef VERSION_EU
+extern void func_80025B4C(void);
+#endif
+
 /* Fade the startup sprites in and out, then hand off to the movie and menu task. */
 void func_800191E0(void) {
     STask *task;
@@ -1439,7 +1499,11 @@ void func_800191E0(void) {
         case 10:
             if (D_1F8001CE) {
                 SetDispMask(0);
+#ifdef VERSION_EU
+                func_80016DDC(0, 0, 0, 0);
+#else
                 func_80016DDC(0, 0, 0);
+#endif
                 SetDispMask(1);
                 STARTUP_TIMER(D_1F8001D4) = 240;
                 STARTUP_STATE(D_1F8001D4) = 11;
@@ -1463,6 +1527,9 @@ void func_800191E0(void) {
             case 2:
                 if (--STARTUP_TIMER(task) == -1) {
                     task->unk4A++;
+#ifdef VERSION_EU
+                    func_80025B4C();
+#endif
                 }
                 break;
             case 3:

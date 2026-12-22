@@ -153,6 +153,9 @@ void func_8001E3EC(s32 i, s32 mode, s32 duration, s32 arg) {
     /* Keep the masked halfword in v0 while forming the type index. */
     register s32 entry asm("v0");
     s32 count, first, special;
+#ifdef VERSION_EU
+    s16 num;
+#endif
     s8 **table, *p;
     Obj *o;
     s32 type;
@@ -215,6 +218,9 @@ void func_8001E3EC(s32 i, s32 mode, s32 duration, s32 arg) {
     special = 0;
     p = table[i];
     D_8009BC9B = 1;
+#ifdef VERSION_EU
+    num = 0;
+#endif
     for (; *p != -1; p += 4) {
         s16 *depth;
         u8 *state;
@@ -242,6 +248,48 @@ void func_8001E3EC(s32 i, s32 mode, s32 duration, s32 arg) {
             o->unk1E = 0;
             o->unkF = -90;
             o->unk2E = one;
+#ifdef VERSION_EU
+            o->unk1C |= 0x80;
+            o->unk20 = duration;
+            {
+                u8 *volatile *slot = D_1F80033C;
+                *(u8 **)((u8 *)o + 0xA0) = *slot + *(s32 *)(*slot + 4);
+            }
+            num++;
+            if (i == one) {
+                s32 fy;
+                s32 z, fx;
+                do {
+                    o->x.w = fx = (x - 160) << 16;
+                    o->y.w = fy = y << 16;
+                    o->z.w = (*depth + 10) << 16;
+                    o->unk30 = fx;
+                    o->unk34 = fy;
+                    break;
+                } while (1);
+                z = *depth + 10;
+                o->unk38 = z << 16;
+            } else {
+                o->x.w = pos->x << 16;
+                o->y.w = pos->y << 16;
+                o->z.w = 0;
+                o->unk30 = pos->x << 16;
+                o->unk34 = pos->y << 16;
+                o->unk38 = 0;
+            }
+            o->unkC = count++;
+            entry = *data++;
+            {
+                /* Keep type in a0 so EU0 avoids extra nop before sll by 2. */
+                register s32 t asm("a0") = p[3] & 15;
+                *(u16 *)o->padBC = entry & 0xFFF;
+                *(u16 *)((u8 *)o + 0xC0) = D_800774F8[t];
+                o->unkC4 = p[1] * 10;
+                *(u16 *)&o->unkC6 = p[2] * 14;
+                *(u16 *)o->padC8 = D_80077508[t][0];
+                *(u16 *)(o->padC8 + 2) = D_8007750A[t][0];
+            }
+#else
             /* Reuse v1 for flags and the slot address. The volatile slot is
                read twice, with v0 holding the first pointer across the reload. */
             {
@@ -288,6 +336,7 @@ void func_8001E3EC(s32 i, s32 mode, s32 duration, s32 arg) {
             *(u16 *)&o->unkC6 = p[2] * 14;
             *(u16 *)o->padC8 = D_80077508[type][0];
             *(u16 *)(o->padC8 + 2) = D_8007750A[type][0];
+#endif
             *(u16 *)&o->unkCC = (u8)p[3];
             *(u16 *)(o->padCD + 1) = 0;
             if (D_8009C618 != 3 && !first) {
@@ -321,6 +370,103 @@ void func_8001E3EC(s32 i, s32 mode, s32 duration, s32 arg) {
             }
         }
     }
+#ifdef VERSION_EU
+    if (num < 6 && mode == 1) {
+        for (; num < 6; num++) {
+            s16 *depth;
+            u8 *state;
+            SVec2 *pos;
+            s32 one;
+
+            o = (Obj *)func_80018594();
+            do {
+                one = 1;
+                pos = &D_800774F2;
+                depth = &D_800A53B2;
+                state = (u8 *)depth + 0x84;
+                break;
+            } while (1);
+            if (o) {
+                /* Separate byte stores from the shared halfword and comparison constant. */
+                register s32 enabled asm("v0") = 2;
+                o->unk0 = enabled;
+                enabled = 1;
+                o->unk2 = enabled;
+                o->unk3 = mode;
+                o->unkD = enabled;
+                o->unk8 = 0x7D16;
+                o->unk1E = 0;
+                o->unkF = -90;
+                o->unk2E = one;
+                o->unk1C |= 0x80;
+                o->unk20 = duration;
+                {
+                    u8 *volatile *slot = D_1F80033C;
+                    *(u8 **)((u8 *)o + 0xA0) = *slot + *(s32 *)(*slot + 4);
+                }
+                if (i == one) {
+                    s32 fy;
+                    s32 z, fx;
+                    do {
+                        o->x.w = fx = (x - 160) << 16;
+                        o->y.w = fy = y << 16;
+                        o->z.w = (*depth + 10) << 16;
+                        o->unk30 = fx;
+                        o->unk34 = fy;
+                        break;
+                    } while (1);
+                    z = *depth + 10;
+                    o->unk38 = z << 16;
+                } else {
+                    o->x.w = pos->x << 16;
+                    o->y.w = pos->y << 16;
+                    o->z.w = 0;
+                    o->unk30 = pos->x << 16;
+                    o->unk34 = pos->y << 16;
+                    o->unk38 = 0;
+                }
+                o->unkC = count++;
+                type = num & 15;
+                *(u16 *)((u8 *)o + 0xC0) = D_800774F8[type];
+                o->unkC4 = 0;
+                *(u16 *)&o->unkC6 = 0;
+                *(u16 *)o->padC8 = D_80077508[type][0];
+                *(u16 *)(o->padC8 + 2) = D_8007750A[type][0];
+                *(u16 *)&o->unkCC = num | 0x80;
+                *(u16 *)(o->padCD + 1) = 0;
+                if (D_8009C618 != 3 && !first) {
+                    if (arg) {
+                        u8 *flag = &D_8009BCA7;
+                        enabled = *flag;
+                        *(u16 *)(o->padCD + 3) = enabled;
+                        enabled = 1;
+                        *flag = enabled;
+                        D_8009BCAA = enabled;
+                        if (arg != 4 && (!state[0] || state[0xE] < 2)) {
+                            ((Obj *)(state - 0x9E))->unk4 = 5;
+                            ((Obj *)(state - 0x9E))->unk5 = 0;
+                            ((Obj *)(state - 0x9E))->unk6 = 0;
+                            ((Obj *)(state - 0x9E))->unk7 = 0;
+                        } else if (!D_8009BCA8) {
+                            enabled = 1;
+                            D_8009BCA6 = enabled;
+                        }
+                        *(u16 *)(o->padCD + 1) = arg;
+                    }
+                    *(u16 *)(o->padCD + 1) |= 0x8000;
+                    first = 1;
+                }
+                if (i == 15 && mode == one && !special) {
+                    special = 1;
+                    o->unkD2 = 39;
+                    *(u16 *)(o->padCD + 1) = 0x8002;
+                } else {
+                    o->unkD2 = 0;
+                }
+            }
+        }
+    }
+#endif
 }
 
 typedef struct { u32 addr : 24; u32 len : 8; } SpriteLoadTag;
@@ -440,7 +586,11 @@ void func_8001ECD8(s32 i, s32 mode) {
             obj->unk2E = 1;
             obj->unkF = 0;
             obj->x.w = (count * 8 + 160 - j * 16) << 16;
+#ifdef VERSION_EU
+            obj->y.w = 160 << 16;
+#else
             obj->y.w = 144 << 16;
+#endif
             obj->z.w = 0;
             obj->unk1C |= 0x80;
             obj->unkB4 = D_80077720[mode].x;
@@ -449,6 +599,7 @@ void func_8001ECD8(s32 i, s32 mode) {
     }
 }
 
+#ifndef VERSION_EU
 typedef struct {
     u8 *input[2];
     s32 inputIndex;
@@ -511,4 +662,5 @@ s32 func_8001EFE8(MovieBuffer *buf) {
     D_1F8001D4->unk4E = 1;
     return 1;
 }
+#endif
 
