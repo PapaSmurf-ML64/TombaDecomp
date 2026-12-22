@@ -1862,6 +1862,20 @@ void func_80028638(u8 *source, u8 *dest) {
     } while (i < 8);
 }
 
+#ifdef VERSION_EU
+extern u16 D_1F8003DA;
+s32 func_80068B68(s32, s32, s32);
+void func_800693B8(s32, s32, s32);
+
+/* Switch port 0 controller to analog mode when the EU analog pad is ready. */
+void func_80025B4C(void)
+{
+    if (!D_8009EB58[0] && func_80068B68(0, 2, 0) && D_1F8003DA == 7) {
+        func_800693B8(0, 1, 0);
+    }
+}
+#endif
+
 /* Reset some event flags and re-init. */
 void func_80028728(void)
 {

@@ -573,7 +573,11 @@ void func_801175F4(Obj *obj) {
 }
 
 /* Run the interaction for message 15. */
+#ifdef VERSION_EU
+void func_eu0_x11_801180A8(Obj *obj) {
+#else
 void func_801178B8(Obj *obj) {
+#endif
     SPos pos;
     s32 state = obj->unk6;
 
@@ -1063,7 +1067,11 @@ void func_80118764(Obj *obj) {
             func_801175F4(obj);
             break;
         case 3:
+#ifdef VERSION_EU
+            func_eu0_x11_801180A8(obj);
+#else
             func_801178B8(obj);
+#endif
             break;
         case 4:
             func_80117AA0(obj);

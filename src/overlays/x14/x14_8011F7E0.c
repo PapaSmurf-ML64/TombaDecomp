@@ -721,7 +721,11 @@ void func_80120C90(Obj *parent, s32 variant) {
 }
 
 /* Move along a fixed angle until contact or leaving the camera bounds. */
+#ifdef VERSION_EU
+void func_eu0_x14_801215B0(Obj *obj) {
+#else
 void func_80120E90(Obj *obj) {
+#endif
     s16 dx;
     s16 dy;
     s16 side;

@@ -9,7 +9,12 @@ typedef struct {
 extern X06Command *D_8011F6C0[];
 extern void *D_80121FBC[];
 extern u8 D_800771FC[];
+#ifdef VERSION_EU
+s32 func_eu0_x06_8011DE20(void);
+#define func_8011D6A8 func_eu0_x06_8011DE20
+#else
 s32 func_8011D6A8(void);
+#endif
 
 /* Choose the result script and advance its dialogue and player-control commands. */
 void func_8011D890(Obj *obj) {

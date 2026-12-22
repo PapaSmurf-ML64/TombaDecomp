@@ -131,7 +131,12 @@ extern void *D_80129374[][3];
 
 void RotMatrix(void *, void *);
 void func_80120C90(Obj *, s32);
+#ifdef VERSION_EU
+void func_eu0_x14_801215B0(Obj *);
+#define func_80120E90 func_eu0_x14_801215B0
+#else
 void func_80120E90(Obj *);
+#endif
 void func_8012104C(Obj *);
 
 /* Initialize and update the sprite and rolling model variants. */
