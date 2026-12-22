@@ -35,6 +35,8 @@ segments:
     vram: 0x800E9AF8
     subsegments:
       - [0x0, rodata, header]
-      - [0x7B4, asm, dspsub_text]
-      - [0x94B8, data, tail]
+      - [0x4, .rodata, dspsub]
+      - [0x718, rodata, menu_data]
+      - [0x7C4, c, dspsub]
+      - [0x8BE4, data, tail]
   - [0x27928]

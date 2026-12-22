@@ -40,8 +40,13 @@ extern s16 D_8009BC28[];
 extern u8 D_800B3188[], D_800C3188[], D_800D3188[], D_800D5188[];
 
 extern u8 D_8009BCDC, D_8009BCCF;
+#ifdef VERSION_JP
+extern u8 D_80071694[];
+void func_800222B8(s32);
+#else
 void func_800223A0(s32);
 void func_800222B8(s32, s32);
+#endif
 void func_80020FAC(void);
 s32 func_800E9438(void);
 void func_800E9EF8(void);
@@ -53,10 +58,15 @@ void func_8001A774(void) {
     switch (D_1F8001D4->unk4A) {
     case 0:
         SetDispMask(0);
+#ifndef VERSION_JP
         func_80028CE4();
         D_1F8001CE = 0;
         func_800223A0(3);
         func_800222B8(5, 1);
+#else
+        D_1F8001CE = 0;
+        func_800222B8(5);
+#endif
         D_1F8001D4->unk4A++;
         break;
     case 1:
@@ -125,6 +135,44 @@ void func_8001A9F0(void) {
     u8 *flag;
 
     switch (D_1F8001D4->unk4C) {
+#ifdef VERSION_JP
+    case 0:
+        if (D_1F8001B4) {
+            D_1F8001D4->unk4C = 5;
+        } else {
+            D_8009EB4C = 0;
+            D_1F8001CE = 0;
+            func_8001CE80(1);
+            D_1F8001D4->unk4C++;
+        }
+        break;
+    case 1:
+        func_8001CA84();
+        if (D_1F8001CE) {
+            D_1F8001D4->unk4C++;
+        }
+        break;
+    case 2:
+        D_1F8001CC = 1;
+        D_1F8001CD = 1;
+        func_80017154(1, func_8001F1C0);
+        D_1F8001D4->unk4C++;
+        break;
+    case 3:
+        if (!D_1F8001CC) {
+            D_1F8001D4->unk4C = 5;
+        } else if (D_1F8001FC & 0x800) {
+            D_1F8001D3 = 1;
+            D_1F8001D4->unk4C = 4;
+        }
+        break;
+    case 4:
+        if (!D_1F8001CC) {
+            D_1F8001D4->unk4C = 5;
+        }
+        break;
+    case 5:
+#else
     case 0:
         func_800222B8(9, 1);
         D_1F8001D4->unk4C++;
@@ -171,6 +219,7 @@ void func_8001A9F0(void) {
         }
         break;
     case 7:
+#endif
         flag = &D_8009BCDC;
         *flag = 1;
         /* Keep the initial mode store ahead of the startup flag check. */
@@ -248,6 +297,42 @@ void func_8001AD58(void) {
     register u16 stageIndex __asm__("$2");
 
     if (!((u8 *)D_1F8001D4)[0x68] && D_1F8001B4) {
+#ifdef VERSION_JP
+        if (D_1F8001FC & 0x1000) {
+            D_8009B6A8 = (D_8009B6A8 - 1) & 1;
+        }
+        if (D_1F8001FC & 0x4000) {
+            D_8009B6A8 = (D_8009B6A8 + 1) & 1;
+        }
+        if (D_8009B6A8) {
+            if (D_1F8001FC & 0x8000) {
+                u16 *value = &D_8009BCCA;
+                if ((s16)--*value <= 0) {
+                    *value = 0;
+                }
+            } else if (D_1F8001FC & 0x2000) {
+                u16 *value = &D_8009BCCA;
+                stageIndex = D_8009BCC8;
+                if (++*value > (u16)D_8007B294[stageIndex] - 1) {
+                    *value = D_8007B294[stageIndex] - 1;
+                }
+            }
+        } else {
+            if (D_1F8001FC & 0x8000) {
+                u16 *value = &D_8009BCC8;
+                if ((s16)--*value <= 0) {
+                    *value = 0;
+                }
+            } else if (D_1F8001FC & 0x2000) {
+                /* Load the maximum into v1 before storing the increment through a0. */
+                register u16 *value __asm__("$4") = &D_8009BCC8;
+                register u16 maximum __asm__("$3") = D_8007B290;
+                if (maximum < ++*value) {
+                    *value = maximum;
+                }
+            }
+        }
+#else
         if (D_1F8001FC & 0x10) {
             D_8009B6A8 = (D_8009B6A8 - 1) & 1;
         }
@@ -282,6 +367,7 @@ void func_8001AD58(void) {
                 }
             }
         }
+#endif
         stage = &D_8009BCC8;
         sprintf((char *)D_800A1588, "AREA SELECT = %02d", *stage);
         func_80023AA4(32, 96, 0, D_800A1588);
@@ -292,9 +378,15 @@ void func_8001AD58(void) {
         D_8009C0FC = *stage;
         D_8009C0FE = D_8009BCCA;
         D_8009C108 = D_8009BCEA;
+#ifdef VERSION_JP
+        if (!(D_1F8001FC & 0x820)) {
+            return;
+        }
+#else
         if (!(D_1F8001FC & 0x2008)) {
             return;
         }
+#endif
         if (*stage < 2 && D_8009BCCA != 0) {
             ((u8 *)&D_8009BCA0)[0x49] = 1;
         }
@@ -325,6 +417,47 @@ void func_8001B0A4(void) {
     s16 request;
 
     switch (D_1F8001D4->unk4E) {
+#ifdef VERSION_JP
+    case 0:
+        D_1F8001D4->unk4E++;
+        func_8001758C();
+        D_1F8001CF = 0;
+        break;
+    case 1:
+        func_8001AD58();
+        break;
+    case 3:
+        func_80020FAC();
+        D_1F8001D4->unk4E++;
+        func_8001758C();
+        D_1F8001CF = 0;
+        *(s16 *)&D_1F8001D4->pad50[0xE] = 120;
+        break;
+    case 4:
+        func_80023AA4(0x60, 0x60, 0, "TRY AGAIN...");
+        if (--*(s16 *)&D_1F8001D4->pad50[0xE] != 0) {
+            break;
+        }
+        loaded = &D_8009BCDC;
+        request = 1;
+        if (!*loaded) {
+            *loaded = 1;
+        } else if (D_8009BCC8 == D_8009C610) {
+            if (D_8009BCCA == D_8009C612) {
+                func_8001CF7C();
+                break;
+            }
+            request = 0;
+        }
+        func_8001CE80(request);
+        D_8009EB4C = 0;
+        D_1F8001D4->unk4E++;
+        break;
+    case 2:
+    case 5:
+        func_8001CA84();
+        break;
+#else
     case 0:
         func_800222B8(9, 1);
         D_1F8001D4->unk4E++;
@@ -375,6 +508,7 @@ void func_8001B0A4(void) {
     case 7:
         func_8001CA84();
         break;
+#endif
     }
 }
 
@@ -395,11 +529,19 @@ void func_8001B2B4(void) {
         D_1F8001D4->unk4E++;
         func_800243E8();
         func_800246B0();
+#ifdef VERSION_JP
+        if (D_8009BCC8 == 6 && D_8009BCCA < 2) {
+            func_8011AF40();
+        } else {
+            func_80028EF4();
+        }
+#else
         if (*(s32 *)&D_8009BCC8 == 6) {
             func_8011AF40();
         } else {
             func_80028EF4();
         }
+#endif
         func_80059F7C();
         if (D_8009BCCF != 1) {
             func_8002065C();
@@ -419,7 +561,11 @@ void func_8001B2B4(void) {
         }
         if (D_1F8001C2) {
             held = D_8009C9D8;
+#ifdef VERSION_JP
+            if ((*held & 0x800) && (*held & 8)) {
+#else
             if ((*held & 8) && (*held & 0x800)) {
+#endif
                 D_1F8001D4->unk4E = 3;
             }
         }
@@ -435,7 +581,11 @@ void func_8001B2B4(void) {
         /* Finish both task stores before loading the replacement count. */
         do {
             ctx->unk4C = 0;
+#ifdef VERSION_JP
+            ctx->unk4E = 3;
+#else
             ctx->unk4E = 5;
+#endif
         } while (0);
         D_8009BCD8 = D_8009BCD9;
         D_8009BCEA = 0;
@@ -473,12 +623,14 @@ void func_8001B5A8(void) {
     if (D_1F8001C6 == 2) {
         if (!D_1F8001CC) {
             D_1F8001C6 = 0;
+#ifndef VERSION_JP
         } else if (D_1F8003D0 == 1) {
             if ((D_1F8001CD == 5 || D_1F8001CD == 7 || D_1F8001CD == 8) &&
                 (D_1F8001FC & 0x4008)) {
                 D_1F8001D3 = 1;
                 D_1F8003D0 = 0;
             }
+#endif
         }
     }
     func_8001D6C0();
@@ -489,6 +641,9 @@ void func_8001B5A8(void) {
         if (!D_1F8001C6) {
             func_8003C9D4();
             func_8001DFD4();
+#ifdef VERSION_JP
+            func_8002DA2C();
+#endif
             func_8003438C();
             func_8005A074();
             func_80055BA0();
@@ -498,7 +653,9 @@ void func_8001B5A8(void) {
         func_80029C48();
     }
     if (!D_1F8001C6) {
+#ifndef VERSION_JP
         func_8002DA2C();
+#endif
         func_8002DB3C();
     }
     if (D_1F8001C6 != 2) {
@@ -524,6 +681,13 @@ void func_8001B780(void) {
         func_800246B0();
         func_80059F7C();
         func_80028EF4();
+#ifdef VERSION_JP
+        D_800B0770[0] = 0;
+        if (D_8009BCCF != 1 || *(s32 *)&D_8009BCC8 == 0x30000) {
+            func_8002065C();
+        }
+        D_1F8001D4->unk4E++;
+#else
         D_800B0770[0] = 2;
         if (D_8009BCCF != 1 || *(s32 *)&D_8009BCC8 == 0x30000) {
             func_8002065C();
@@ -535,6 +699,7 @@ void func_8001B780(void) {
         } while (0);
         D_8009C9DC = 0;
         D_8009C9D8[0] = D_8009C9DC;
+#endif
         break;
     case 1:
         counter = &D_8009BCD0;
@@ -542,7 +707,11 @@ void func_8001B780(void) {
         func_8001B944();
         if (D_1F8001C2) {
             held = D_8009C9D8;
+#ifdef VERSION_JP
+            if ((*held & 0x800) && (*held & 8)) {
+#else
             if ((*held & 8) && (*held & 0x800)) {
+#endif
                 D_1F8001D4->unk4E = 2;
             }
         }
@@ -594,6 +763,10 @@ void func_8001B944(void) {
             func_8003C9D4();
             func_8003438C();
             func_8001DFD4();
+#ifdef VERSION_JP
+            func_8002DA2C();
+            func_8002DB3C();
+#endif
             func_8005A074();
             func_80055BA0();
         }
@@ -601,10 +774,12 @@ void func_8001B944(void) {
     if (D_1F8001C6 != 1) {
         func_80029C48();
     }
+#ifndef VERSION_JP
     if (!D_1F8001C6) {
         func_8002DA2C();
         func_8002DB3C();
     }
+#endif
     if (D_1F8001C6 != 2) {
         func_80046264();
     } else {
@@ -628,6 +803,26 @@ void func_8001BB1C(void) {
 
     switch (D_1F8001D4->unk4E) {
     case 0: {
+#ifdef VERSION_JP
+        D_1F8001CF = 1;
+        ((u8 *)D_1F8001D4)[0x6A] = 0;
+        SetDispMask(0);
+        rect.x = 288;
+        rect.y = 480;
+        rect.w = 48;
+        rect.h = 31;
+        StoreImage(&rect, (void *)0x801FB000);
+        rect.x = 128;
+        rect.y = 511;
+        rect.w = 256;
+        rect.h = 1;
+        StoreImage(&rect, (void *)0x801FBBA0);
+        GetDrawEnv(&env);
+        D_8009B000 = env.unk16[3];
+        D_8009B004 = env.unk16[4];
+        D_8009B008 = env.unk16[5];
+        D_1F8001D4->unk4E++;
+#else
         /* Pair the menu colors with the later task and blue values in the same registers. */
         register u8 r __asm__("a0");
         register u8 g __asm__("v1");
@@ -673,6 +868,7 @@ void func_8001BB1C(void) {
         D_8009B004 = green;
         D_8009B008 = blue;
         task->unk4E = step + 1;
+#endif
         break;
     }
     case 1:
@@ -685,11 +881,17 @@ void func_8001BB1C(void) {
             file = 3;
             goto load;
         case 4:
+#ifdef VERSION_JP
+        case 5:
+            file = 4;
+            goto load;
+#else
             file = 4;
             goto load;
         case 5:
             file = 5;
             goto load;
+#endif
         case 7:
             file = 6;
             goto load;
@@ -703,9 +905,11 @@ void func_8001BB1C(void) {
         break;
     case 2:
         if (D_1F8001CE) {
+#ifndef VERSION_JP
             EnterCriticalSection();
             FlushCache();
             ExitCriticalSection();
+#endif
             mode = *(u16 *)&D_800A3952;
             func_8001821C();
             *(u16 *)&D_800A3952 = mode;
@@ -715,7 +919,11 @@ void func_8001BB1C(void) {
         break;
     case 3:
         func_8001BF90();
+#ifdef VERSION_JP
+        if (D_1F8001C2 && (D_8009C9D8[0] & 0x800) && (D_8009C9D8[0] & 8)) {
+#else
         if (D_1F8001C2 && (D_8009C9D8[0] & 8) && (D_8009C9D8[0] & 0x800)) {
+#endif
             D_1F8001D4->unk4E = 6;
         }
         break;
@@ -724,7 +932,13 @@ void func_8001BB1C(void) {
         register s32 stage __asm__("v1");
         register s32 offset __asm__("a2");
         register s32 area __asm__("v0");
+#ifdef VERSION_JP
+        /* Keep green in a0 so blue stays in a1 across the interleaved stage lookup. */
+        register u8 savedG __asm__("a0");
+        u8 savedR, savedB;
+#else
         u8 savedR, savedG, savedB;
+#endif
 
         SetDispMask(0);
         rect.x = 288;
@@ -737,6 +951,34 @@ void func_8001BB1C(void) {
         rect.w = 256;
         rect.h = 1;
         LoadImage(&rect, (void *)0x801FBBA0);
+#ifdef VERSION_JP
+        do {
+            savedR = D_8009B000;
+            savedG = D_8009B004;
+        } while (0);
+        do {
+            stage = D_8009BCC8;
+            offset = D_8009EBA0;
+            savedB = D_8009B008;
+        } while (0);
+        do {
+            stage += offset;
+            D_8009D6DD = savedR;
+            D_8009E3ED = savedR;
+        } while (0);
+        do {
+            area = D_8009BCCA;
+            stage <<= 2;
+            D_8009D6DE = savedG;
+            D_8009D6DF = savedB;
+            D_8009E3EE = savedG;
+            D_8009E3EF = savedB;
+        } while (0);
+        do {
+            file = (*(s16 **)((u8 *)D_80076FAC + stage))[area];
+        } while (0);
+        D_1F8001CE = 0;
+#else
         /* The single-pass blocks interleave the file lookup with the display writes. */
         do {
             savedR = D_8009B000;
@@ -762,16 +1004,23 @@ void func_8001BB1C(void) {
             D_8009E3EF = savedB;
         } while (0);
         file = (*(s16 **)((u8 *)D_80076FAC + stage))[area];
+#endif
     }
 load:
+#ifdef VERSION_JP
+        func_800222B8(file);
+#else
         func_800222B8(file, 1);
+#endif
         D_1F8001D4->unk4E++;
         break;
     case 5:
         if (D_1F8001CE) {
+#ifndef VERSION_JP
             EnterCriticalSection();
             FlushCache();
             ExitCriticalSection();
+#endif
             SetDispMask(1);
             D_1F8001C6 = 0;
             D_1F8001D4->unk4C = D_1F8003B8;
@@ -782,6 +1031,7 @@ load:
         D_1F8001D4->unk4C = 8;
         D_1F8001D4->unk4E = 0;
         break;
+#ifndef VERSION_JP
     case 7:
         D_8009BCDC = 0;
         D_8009BCCF = 0;
@@ -798,6 +1048,7 @@ load:
         D_1F8001D4->unk4C = 0;
         D_1F8001D4->unk4E = 0;
         break;
+#endif
     }
 }
 
@@ -807,7 +1058,9 @@ void func_800EEE84(void);
 /* Run the active menu overlay, draw it while active, and advance the exit step. */
 void func_8001BF90(void) {
     s32 result;
+#ifndef VERSION_JP
     s16 mode;
+#endif
     /* Keep the primitive address mask in the first argument register for mode 7. */
     register u32 mask __asm__("$4") = 0xFFFFFF;
 
@@ -821,24 +1074,45 @@ void func_8001BF90(void) {
     case 3:
     case 6:
         result = func_800EEBBC();
+#ifdef VERSION_JP
+        func_800EEE84();
+#else
         if (!result) {
             func_800EEE84();
         }
+#endif
         break;
     case 4:
     case 5:
         result = func_800E9438();
+#ifdef VERSION_JP
+        func_800E9EF8();
+#else
         if (!result) {
             func_800E9EF8();
         }
+#endif
         break;
     case 7:
+#ifdef VERSION_JP
+        result = func_800ECED8(mask);
+        func_800ED0B8();
+#else
         result = func_800ECED8(mask);
         if (!result) {
             func_800ED0B8();
         }
+#endif
         break;
     }
+#ifdef VERSION_JP
+    if (result == 2) {
+        SetDispMask(0);
+        D_1F8001D4->unk4E = 1;
+    } else if (result) {
+        D_1F8001D4->unk4E++;
+    }
+#else
     mode = *(s16 *)&D_800A3952;
     if (mode == 5 && result == 1) {
         D_1F8001D4->unk4E = 7;
@@ -848,6 +1122,7 @@ void func_8001BF90(void) {
     } else if (result) {
         D_1F8001D4->unk4E++;
     }
+#endif
     func_8001F6D4();
 }
 
@@ -887,9 +1162,11 @@ void func_8001C104(void) {
             obj->y.h.i = 0;
             obj->z.h.i = 0;
         }
+#ifndef VERSION_JP
         D_8009C9DC = 0;
         D_8009C9D8[0] = D_8009C9DC;
         D_1F8001FC = 0;
+#endif
         break;
     case 1:
         counter = &D_8009BCD0;
@@ -897,7 +1174,11 @@ void func_8001C104(void) {
         func_8001C2E8();
         if (D_1F8001C2) {
             held = D_8009C9D8;
+#ifdef VERSION_JP
+            if ((*held & 0x800) && (*held & 8)) {
+#else
             if ((*held & 8) && (*held & 0x800)) {
+#endif
                 D_1F8001D4->unk4E = 3;
             }
         }
@@ -926,6 +1207,9 @@ void func_8001C2E8(void) {
         if (!D_1F8001C6) {
             func_8003C9D4();
             func_8001DFD4();
+#ifdef VERSION_JP
+            func_8002DB3C();
+#endif
             func_8005A074();
             func_800EB804();
         }
@@ -934,11 +1218,16 @@ void func_8001C2E8(void) {
         func_80029C48();
     }
     if (!D_1F8001C6) {
+#ifdef VERSION_JP
+        func_800EAED4();
+        func_8003438C();
+#else
         func_8002DB3C();
         if (!D_1F8001C6) {
             func_800EAED4();
             func_8003438C();
         }
+#endif
     }
     if (D_1F8001C6 != 2) {
         func_80046264();
@@ -979,9 +1268,11 @@ void func_8001C434(void) {
             obj->y.h.i = 0;
             obj->z.h.i = 0;
         }
+#ifndef VERSION_JP
         D_8009C9DC = 0;
         D_8009C9D8[0] = D_8009C9DC;
         D_1F8001FC = 0;
+#endif
         break;
     case 1:
         counter = &D_8009BCD0;
@@ -989,7 +1280,11 @@ void func_8001C434(void) {
         func_8001C618();
         if (D_1F8001C2) {
             held = D_8009C9D8;
+#ifdef VERSION_JP
+            if ((*held & 0x800) && (*held & 8)) {
+#else
             if ((*held & 8) && (*held & 0x800)) {
+#endif
                 D_1F8001D4->unk4E = 3;
             }
         }
@@ -1017,6 +1312,9 @@ void func_8001C618(void) {
         func_80034524();
         if (!D_1F8001C6) {
             func_8001DFD4();
+#ifdef VERSION_JP
+            func_8002DB3C();
+#endif
             func_8005A074();
             func_800ECEEC();
         }
@@ -1025,11 +1323,16 @@ void func_8001C618(void) {
         func_80029C48();
     }
     if (!D_1F8001C6) {
+#ifdef VERSION_JP
+        func_800EC588();
+        func_8003438C();
+#else
         func_8002DB3C();
         if (!D_1F8001C6) {
             func_800EC588();
             func_8003438C();
         }
+#endif
     }
     if (D_1F8001C6 != 2) {
         func_80046264();
@@ -1070,9 +1373,11 @@ void func_8001C75C(void) {
             obj->y.h.i = 0;
             obj->z.h.i = 0;
         }
+#ifndef VERSION_JP
         D_8009C9DC = 0;
         D_8009C9D8[0] = D_8009C9DC;
         D_1F8001FC = 0;
+#endif
         break;
     case 1:
         counter = &D_8009BCD0;
@@ -1080,7 +1385,11 @@ void func_8001C75C(void) {
         func_8001C940();
         if (D_1F8001C2) {
             held = D_8009C9D8;
+#ifdef VERSION_JP
+            if ((*held & 0x800) && (*held & 8)) {
+#else
             if ((*held & 8) && (*held & 0x800)) {
+#endif
                 D_1F8001D4->unk4E = 3;
             }
         }
@@ -1108,6 +1417,10 @@ void func_8001C940(void) {
         func_80034524();
         if (!D_1F8001C6) {
             func_8001DFD4();
+#ifdef VERSION_JP
+            func_8002DA2C();
+            func_8002DB3C();
+#endif
             func_8005A074();
             func_800EB5B8();
         }
@@ -1116,11 +1429,15 @@ void func_8001C940(void) {
         func_80029C48();
     }
     if (!D_1F8001C6) {
+#ifdef VERSION_JP
+        func_8003438C();
+#else
         func_8002DA2C();
         func_8002DB3C();
         if (!D_1F8001C6) {
             func_8003438C();
         }
+#endif
     }
     if (D_1F8001C6 != 2) {
         func_80046264();
@@ -1134,6 +1451,39 @@ void func_80023CE0(s32, s32);
 
 /* Initialize and tick the alternating display sequence. */
 void func_8001CA84(void) {
+#ifdef VERSION_JP
+    switch (D_8009EB4C) {
+    case 0: {
+        s16 *sequence = (s16 *)((u8 *)D_1F8001D4 + 0x60);
+
+        sequence[1] = 4;
+        sequence[2] = 0x60;
+        sequence[0] = 0;
+        sequence[3] = 0x1E;
+        func_80023AA4(0x60, 0x60, 0, "NOW LOADING");
+        D_8009EB4C++;
+        break;
+    }
+    case 1: {
+        s16 *sequence = (s16 *)((u8 *)D_1F8001D4 + 0x60);
+
+        func_80023AA4(sequence[2], 0x60, sequence[0], "NOW LOADING");
+        if (--*(s16 *)((u8 *)D_1F8001D4 + 0x62) == 0) {
+            *(s16 *)((u8 *)D_1F8001D4 + 0x62) = 4;
+            *(s16 *)((u8 *)D_1F8001D4 + 0x60) = (*(s16 *)((u8 *)D_1F8001D4 + 0x60) + 2) & 2;
+        }
+        if (*(s16 *)((u8 *)D_1F8001D4 + 0x66) == 0) {
+            *(s16 *)((u8 *)D_1F8001D4 + 0x64) -= 2;
+            if (*(s16 *)((u8 *)D_1F8001D4 + 0x64) < -0x58) {
+                *(s16 *)((u8 *)D_1F8001D4 + 0x64) = 0x168;
+            }
+        } else {
+            *(s16 *)((u8 *)D_1F8001D4 + 0x66) -= 1;
+        }
+        break;
+    }
+    }
+#else
     switch (D_8009EB4C) {
     case 0: {
         s16 *sequence = (s16 *)((u8 *)D_1F8001D4 + 0x60);
@@ -1165,6 +1515,7 @@ void func_8001CA84(void) {
         break;
     }
     }
+#endif
 }
 
 /* Remap special stages and areas and report a change to the stage offset. */
@@ -1295,6 +1646,16 @@ void func_80021BF4(void);
 
 /* Save the destination, queue its resources and select the stage-entry script. */
 void func_8001CE80(s16 flags) {
+#ifdef VERSION_JP
+    flags |= func_8001CB54() & 255;
+    D_1F8001DC = D_80077084[D_8009BCC8 + D_8009EBA0][D_8009BCCA];
+    D_1F8001DE = 0;
+    D_8009C610 = D_8009BCC8;
+    D_8009C612 = D_8009BCCA;
+    D_8009C614 = D_8009BCEA;
+    func_80021CC8(D_8009BCC8 + D_8009EBA0, D_8009BCCA, flags);
+    func_8003C78C();
+#else
     /* Keep the stage pair in s0 across calls and the change flag in s1.
        Walking the pair prevents a separate area address. The area and
        mode otherwise swap registers during the table lookup. */
@@ -1331,6 +1692,7 @@ void func_8001CE80(s16 flags) {
     }
     func_8003C78C();
     func_80021BF4();
+#endif
 }
 
 /* Probably: look up a byte from the stage table and set it as the context sub-mode. */
@@ -1356,6 +1718,57 @@ void func_8001CFCC(void) {
     s32 changed, remapped;
 
     switch (D_1F8001D4->unk4E) {
+#ifdef VERSION_JP
+    case 0:
+        D_1F8001D4->unk4E++;
+        D_8009BCCF = 1;
+        ((u8 *)&D_8009BCA0)[0x49] = 1;
+        break;
+    case 1:
+        location = (struct StageTransition *)&D_8009BCC8;
+        changed = location->stage != D_8009C0FC;
+        D_1F8001D4->unk4E = 2;
+        if (changed) {
+            D_8009BCCF = 2;
+            func_80020FAC();
+            do {
+                D_1F8001D4->unk4E = 3;
+            } while (0);
+            if (D_8009C0FC == 0) {
+                if (D_8009C0FE == 1 || D_8009C0FE == 2) {
+                    ((u8 *)&D_8009BCA0)[0x49] = 1;
+                }
+            } else if (D_8009C0FC == 1) {
+                if (D_8009C0FE == 1) {
+                    ((u8 *)&D_8009BCA0)[0x49] = 1;
+                }
+            } else {
+                ((u8 *)&D_8009BCA0)[0x49] = 0;
+            }
+        } else if (D_80071694[location->stage]) {
+            D_8009BCCF = 2;
+            func_80020FAC();
+        }
+        location->stage = location->nextStage;
+        location->area = location->nextArea;
+        location->entry = location->nextEntry;
+        remapped = func_8001CB54() & 255;
+        D_1F8001DC = D_80077084[D_8009BCC8 + D_8009EBA0][D_8009BCCA];
+        D_1F8001DE = 0;
+        D_8009C610 = D_8009BCC8;
+        D_8009C612 = D_8009BCCA;
+        D_8009C614 = D_8009BCEA;
+        func_80021CC8(D_8009BCC8 + D_8009EBA0, D_8009BCCA, remapped | changed);
+        func_8003C78C();
+        D_8009EB4C = 0;
+        break;
+    case 2:
+        func_8001CA84();
+        break;
+    case 3:
+        func_8001CA84();
+        break;
+#else
     case 0:
         func_800222B8(9, 1);
         D_1F8001D4->unk4E++;
@@ -1422,17 +1835,37 @@ void func_8001CFCC(void) {
     case 5:
         func_8001CA84();
         break;
+#endif
     }
 }
 
 /* Reset some flags and switch context mode to 3. */
 void func_8001D29C(void)
 {
+#ifdef VERSION_JP
+    switch (D_1F8001D4->unk4E) {
+    case 0:
+        D_1F8001CF = 1;
+        *(s16 *)((u8 *)D_1F8001D4 + 0x5E) = 1;
+        D_1F8001D4->unk4E++;
+        break;
+    case 1:
+        if (--*(s16 *)((u8 *)D_1F8001D4 + 0x5E) <= 0) {
+            D_1F8001D4->unk4E++;
+        }
+        break;
+    case 2:
+        D_1F8001D4->unk4A = 3;
+        D_1F8001D4->unk4C = 0;
+        break;
+    }
+#else
     D_1F8001CF = 1;
     D_8009D6DD = 0; D_8009D6DE = 0; D_8009D6DF = 0;
     D_8009E3ED = 0; D_8009E3EE = 0; D_8009E3EF = 0;
     D_1F8001D4->unk4A = 3;
     D_1F8001D4->unk4C = 0;
+#endif
 }
 
 /* Run mode 1 and start sequence playback at the 60-frame mark. */
@@ -1441,6 +1874,32 @@ void func_8001D2F0(void) {
     s16 remaining;
 
     switch (D_1F8001D4->unk4C) {
+#ifdef VERSION_JP
+    case 0:
+        *(s16 *)((u8 *)D_1F8001D4 + 0x5C) = 600;
+        D_1F8001D4->unk4C++;
+        break;
+    case 1:
+        func_80023AA4(0x60, 0x60, 0, " GAME OVER ");
+        task = D_1F8001D4;
+        remaining = --*(s16 *)((u8 *)task + 0x5C);
+        if (remaining == -1) {
+            task->unk4C++;
+        } else if (remaining == 60) {
+            func_80020C00(1);
+        }
+        func_8001F6D4();
+        break;
+    case 2:
+        func_80020FAC();
+        D_1F8001D0 = 0;
+        *(s16 *)((u8 *)D_1F8001D4 + 0x48) = 0;
+        D_1F8001D4->unk4A = 0;
+        D_1F8001D4->unk4C = 0;
+        D_1F8001D4->unk4E = 0;
+        func_800172C4((int)func_80019844);
+        break;
+#else
     case 0:
         *(s16 *)((u8 *)D_1F8001D4 + 0x5C) = 240;
         D_1F8001D4->unk4E = 0;
@@ -1478,15 +1937,40 @@ void func_8001D2F0(void) {
         D_1F8001D4->unk4E = 0;
         func_800172C4((int)func_80019844);
         break;
+#endif
     }
 }
 
 /* Run mode 0 and allow input to end the countdown below 200 frames. */
 void func_8001D480(void) {
+#ifndef VERSION_JP
     STask *task;
     s16 remaining;
+#endif
 
     switch (D_1F8001D4->unk4C) {
+#ifdef VERSION_JP
+    case 0:
+        func_80020C00(0);
+        *(s16 *)((u8 *)D_1F8001D4 + 0x5C) = 90;
+        D_1F8001D4->unk4C++;
+        func_80020FAC();
+        break;
+    case 1:
+        func_80023AA4(0x60, 0x60, 0, " GAME OVER ");
+        if (--*(s16 *)((u8 *)D_1F8001D4 + 0x5C) <= 0) {
+            D_1F8001D4->unk4C++;
+        }
+        break;
+    case 2:
+        *(s16 *)((u8 *)D_1F8001D4 + 0x48) = 1;
+        D_1F8001D4->unk4A = 0;
+        D_1F8001D4->unk4C = 0;
+        D_1F8001D4->unk4E = 0;
+        D_1F8001D0 = 0;
+        func_800172C4((int)func_80019844);
+        break;
+#else
     case 0:
         func_80028CE4();
         func_80020C00(0);
@@ -1521,6 +2005,7 @@ void func_8001D480(void) {
         D_1F8001D0 = 0;
         func_800172C4((int)func_80019844);
         break;
+#endif
     }
 }
 
@@ -1540,6 +2025,7 @@ void func_8001D610(s32 mode) {
     D_1F8003BA = previous_step;
 }
 
+#ifndef VERSION_JP
 /* Set D_800A3952..56, switch context to state 3, and call func_80020058(10,10) (probably play a sound). */
 void func_8001D668(u16 a, u16 b, u16 c)
 {
@@ -1548,12 +2034,99 @@ void func_8001D668(u16 a, u16 b, u16 c)
     D_1F8001D4->unk4C = 3; D_1F8001D4->unk4E = 0;
     func_80020058(10, 10);
 }
+#endif
 
 extern u8 D_8009BCDD, D_800A5462, D_1F8001B8;
 void func_80021180(s32 unused);
 
 /* Handle pause menu input, submenu transitions and confirmation dialogs. */
 void func_8001D6C0(void) {
+#ifdef VERSION_JP
+    switch (D_1F8001C6) {
+    case 0:
+        if (!D_8009C10A && D_8009BCA2 && D_8009C618 == 1 && !D_8009BCA7 &&
+            (D_800A5462 == 1 || (D_800A539C == 1 && D_800A539D < 32))) {
+            if (D_1F8001FC & 0x800) {
+                D_1F8001C6 = 1;
+                D_8009C10B[0] = 0;
+                func_8001FFE8(41);
+            } else if (!D_1F8001B8 && (D_1F8001FC & D_1F8003CA)) {
+                D_1F8001C6 = 1;
+                D_8009C10B[0] = 4;
+                func_8001FFE8(41);
+            }
+        }
+        break;
+    case 1:
+        if ((D_1F8001FC & 0x800) || (D_1F8001FC & D_1F8003C6)) {
+            D_1F8001C6 = 0;
+            D_8009C10B[0] = 0;
+        } else if (D_1F8001FC & D_1F8003C8) {
+            func_80021180(0);
+            D_1F8003B8 = D_1F8001D4->unk4C;
+            D_1F8003BA = D_1F8001D4->unk4E;
+            switch (D_8009C10B[0]) {
+            case 0:
+                D_800A3952 = 1;
+                D_800A3956 = 4;
+                D_800A3954 = 0;
+                D_800A3940[0] = 0;
+                D_1F8001D4->unk4C = 3;
+                D_1F8001D4->unk4E = 0;
+                func_80020058(10, 10);
+                break;
+            case 1:
+                D_800A3952 = 2;
+                D_800A3956 = 5;
+                D_800A3954 = 0;
+                D_800A3940[0] = 0;
+                D_1F8001D4->unk4C = 3;
+                D_1F8001D4->unk4E = 0;
+                func_80020058(10, 10);
+                break;
+            case 2:
+                D_800A3956 = 6;
+                *(u16 *)&D_800A3952 = 0;
+                D_800A3954 = 0;
+                D_800A3940[0] = 0;
+                D_1F8001D4->unk4C = 3;
+                D_1F8001D4->unk4E = 0;
+                func_80020058(10, 10);
+                break;
+            case 3:
+                D_800A3952 = 3;
+                D_800A3954 = 0;
+                D_800A3956 = 7;
+                D_800A3940[0] = 0;
+                D_1F8001D4->unk4C = 3;
+                D_1F8001D4->unk4E = 0;
+                func_80020058(10, 10);
+                break;
+            case 4:
+                D_800A3952 = 7;
+                D_800A3956 = 4;
+                D_800A3954 = 0;
+                D_800A3940[0] = 0;
+                D_1F8001D4->unk4C = 3;
+                D_1F8001D4->unk4E = 0;
+                func_80020058(10, 10);
+                break;
+            }
+        } else if (D_8009C10B[0] < 4) {
+            if ((D_1F8001FC & 0x1000) && D_8009C10B[0] != 0) {
+                D_8009C10B[0]--;
+                func_8001FFE8(8);
+            }
+            if ((D_1F8001FC & 0x4000) && D_8009C10B[0] < 3) {
+                D_8009C10B[0]++;
+                func_8001FFE8(8);
+            }
+        }
+        break;
+    case 2:
+        break;
+    }
+#else
     s16 mask;
     STask *task;
     u16 mode, step;
@@ -1764,8 +2337,10 @@ void func_8001D6C0(void) {
     case 2:
         break;
     }
+#endif
 }
 
+#ifndef VERSION_JP
 extern u8 *D_8007716C[];
 extern u8 D_800771BC[], D_800771C4[], D_800771D0[];
 
@@ -1807,6 +2382,7 @@ s32 func_8001DE24(s32 force) {
     }
     return result;
 }
+#endif
 
 extern void (*D_800772BC[])(u8 *);
 extern void (*D_8007C6B0[])(u8 *);

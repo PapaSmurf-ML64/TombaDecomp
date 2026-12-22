@@ -1,4 +1,11 @@
+#ifdef VERSION_JP
+#define D_8009C62B D_8009C62B_us_decl
 #include "common.h"
+#undef D_8009C62B
+extern u8 D_8009C62B[];
+#else
+#include "common.h"
+#endif
 #include "agentC_script.h"
 
 extern s32 D_8007912C[];
@@ -14,7 +21,15 @@ extern void SsSeqSetVol(s16, s16, s16);
 extern u8 D_8007775C[];
 extern s16 D_1F8003A8[];
 extern s16 D_80078F80[];
+#ifdef VERSION_JP
+typedef struct {
+    u8 pos[4];
+    u32 size;
+} CdFileInfo;
+extern CdFileInfo D_800791A0[];
+#else
 extern u8 D_800791A0[][8];
+#endif
 extern s32 SpuReserveReverbWorkArea(s32);
 extern s32 SpuSetReverbDepth(void *);
 extern u32 SpuSetReverbVoice(s32, u32);
@@ -62,10 +77,19 @@ extern s32 D_8009C8B0;
 extern IntPair *D_1F800288;
 extern Resource *D_1F80028C;
 extern void *D_1F800290;
-extern u32 D_1F800294, D_80077D50[][2];
+#ifdef VERSION_JP
+extern volatile u32 D_1F800294;
+#else
+extern u32 D_1F800294;
+#endif
+extern u32 D_80077D50[][2];
 s32 CdSync(s32, void *);
 s32 CdRead(s32, void *, s32);
 s32 CdReadSync(s32, void *);
+#ifdef VERSION_JP
+s32 CdGetSector(void *, s32);
+void func_8001FD7C(u8 status, u8 *result);
+#endif
 void SsVabClose(s16);
 u32 SpuSetTransferStartAddr(u32);
 u32 SpuWrite(void *, u32);
@@ -81,19 +105,31 @@ void func_80021340(void) {
     TileRect rect;
     u8 mode;
     s32 status;
-    s32 start, i, headers, bodies;
+    s32 start, i, headers;
+#ifdef VERSION_JP
+    u32 *headerBase;
+#endif
+    s32 bodies;
+#ifdef VERSION_JP
+    s32 transferSize;
+#else
     /* Keep the resolved length in s2 across the SPU calls. */
     register s32 transferSize asm("s2");
+#endif
     u32 *block, *bodyBase, *bodyCursor;
     u32 *headerCursor;
+#ifndef VERSION_JP
     /* Keep the header base in s3 so the count is read through the cursor. */
     register u32 *headerBase asm("s3");
+#endif
     u32 offset;
     u32 addr;
     void *src;
     void *dest;
 
+#ifndef VERSION_JP
     D_1F8001CE = 0;
+#endif
     D_8009C8B0 = 0;
     mode = 0x80;
     LOADER_STATE = 0;
@@ -110,6 +146,63 @@ void func_80021340(void) {
         case 1:
             D_1F800288 = &D_8009E748[D_1F8002A0];
             D_1F80028C = (Resource *)D_1F800288->a;
+#ifdef VERSION_JP
+            if (CdControl(2, D_800791A0[D_1F80028C->id].pos, 0)) {
+                CdControlF(0x15, 0);
+                LOADER_STATE++;
+            }
+            break;
+        case 2:
+            status = CdSync(1, 0);
+            if (status == 2) {
+                D_1F800294 = (D_800791A0[D_1F80028C->id].size + 2047) >> 11;
+                switch (D_1F80028C->flags & 15) {
+                case 0:
+                case 3:
+                    if (D_1F80028C->flags & 16) {
+                        D_1F800290 = D_800B3188;
+                    } else {
+                        D_1F800290 = D_800A3348;
+                    }
+                    break;
+                case 1:
+                case 2:
+                case 4:
+                    D_1F800290 = (void *)D_1F800288->b;
+                    break;
+                }
+                CdReadyCallback(func_8001FD7C);
+                if (CdControlF(6, 0)) {
+                    LOADER_STATE++;
+                }
+            } else if (status == 5) {
+                s32 count = D_8009C8B0;
+                LOADER_STATE = 1;
+                D_8009C8B0 = count + 1;
+            }
+            break;
+        case 3:
+            if ((s32)D_1F800294 <= 0) {
+                status = CdSync(1, 0);
+                if (status == 2) {
+                    if (D_1F800294 == 0) {
+                        u16 next = LOADER_STATE + 1;
+                        D_8009C8B0 = 0;
+                        LOADER_STATE = next;
+                    } else {
+                        goto retry_cd;
+                    }
+                } else if (status == 5) {
+                retry_cd: {
+                    s32 count = D_8009C8B0;
+                    LOADER_STATE = 1;
+                    D_8009C8B0 = count + 1;
+                }
+                }
+            }
+            break;
+        case 4:
+#else
             CdControlF(2, D_800791A0[D_1F80028C->id]);
             LOADER_STATE++;
             break;
@@ -157,6 +250,7 @@ void func_80021340(void) {
             }
             break;
         case 5:
+#endif
             switch (D_1F8001D4->unk4A) {
             case 0:
                 switch (D_1F80028C->flags & 15) {
@@ -204,7 +298,9 @@ void func_80021340(void) {
                 D_1F8001D4->unk4A++;
                 break;
             case 3:
+#ifndef VERSION_JP
                 DrawSync(0);
+#endif
                 goto finish;
             case 4:
                 /* Fetch the destination before selecting the source buffer. */
@@ -222,6 +318,44 @@ void func_80021340(void) {
                 func_8003EF50(src, dest);
                 goto finish;
             case 5:
+#ifdef VERSION_JP
+                block = (u32 *)D_1F800288->b;
+                headerBase = (u32 *)((u8 *)block + block[0]);
+                bodyBase = (u32 *)((u8 *)block + block[1]);
+                headerCursor = headerBase;
+                bodyCursor = bodyBase;
+                start = D_1F80028C->tag & 15;
+                headers = *headerCursor / 4 - 1;
+                bodies = *bodyCursor / 4 - 1;
+                for (i = 0; i < headers; i++) {
+                    if (D_1F8003A8[start + i] != -1) {
+                        SsVabClose(D_1F8003A8[start + i]);
+                    }
+                }
+                for (i = 0; i < headers; i++) {
+                    D_8009C758[start + i] = (s32)headerBase + *headerCursor++;
+                }
+                for (i = 0; i < bodies; i++) {
+                    D_8009C658[start + i] = (s32)bodyBase + *bodyCursor++;
+                }
+                addr = D_80077D50[((s16 *)D_1F80028C)[7]][0];
+                for (i = 0; i < headers; i++) {
+                    s32 length;
+
+                    if (i == headers - 1) {
+                        length = (s32)bodyBase + *bodyCursor - D_8009C658[start + i];
+                    } else {
+                        length = D_8009C658[start + i + 1] - D_8009C658[start + i];
+                    }
+                    transferSize = length;
+                    SpuSetTransferStartAddr(addr);
+                    SpuWrite((void *)D_8009C658[start + i], transferSize);
+                    SpuIsTransferCompleted(1);
+                    D_1F8003A8[start + i] = SsVabFakeHead((void *)D_8009C758[start + i], -1, addr);
+                    SsVabFakeBody(D_1F8003A8[start + i]);
+                    addr += transferSize;
+                }
+#else
                 start = D_1F80028C->tag & 15;
                 if (start == 15) {
                     start = 0;
@@ -265,12 +399,24 @@ void func_80021340(void) {
                     SsVabFakeBody(D_1F8003A8[start + i]);
                     addr += transferSize;
                 }
+#endif
             finish:
                 D_1F8001D4->unk4A = 0;
                 LOADER_STATE++;
                 break;
             }
             break;
+#ifdef VERSION_JP
+        case 5:
+            D_1F8002A0 = (D_1F8002A0 + 1) & 127;
+            if (D_1F80029C == D_1F8002A0) {
+                D_1F8001CE = 1;
+                func_80017208();
+            } else {
+                LOADER_STATE = 1;
+            }
+            break;
+#else
         case 6:
             D_1F8002A0 = (D_1F8002A0 + 1) & 127;
             if (D_1F80029C == D_1F8002A0) {
@@ -281,6 +427,7 @@ void func_80021340(void) {
                 D_1F8001D4->unk4A = 0;
             }
             break;
+#endif
         }
         func_800171D4(1);
     }
@@ -288,15 +435,79 @@ void func_80021340(void) {
 
 #undef LOADER_STATE
 
+#ifdef VERSION_JP
+/* JP CD ready callback: read one sector into D_1F800290 and pause on completion or error. */
+void func_8001FD7C(u8 status, u8 *result) {
+    if (status == 1) {
+        CdGetSector(D_1F800290, 0x200);
+        D_1F800294 = D_1F800294 - 1;
+        D_1F800290 = (u8 *)D_1F800290 + 0x800;
+        if (D_1F800294 != 0) {
+            return;
+        }
+    } else {
+        D_1F800294 = -1;
+    }
+    CdReadyCallback(0);
+    CdControlF(9, 0);
+}
+#endif
+
 /* Stub returning 0. */
-s32 func_80021B7C(void) { return 0; }
+s32 func_80021B7C(void) {
+#ifdef VERSION_JP
+    D_1F8002A0 = 0;
+    D_1F80029C = 0;
+#endif
+    return 0;
+}
 
 /* Append (y,x) to the 128-entry ring buffer D_8009E748. */
 void func_80021B84(s32 x, s32 y) { s32 i = D_1F80029C; D_8009E748[i].a = y; D_8009E748[i].b = x; D_1F80029C = (i + 1) & 0x7F; }
 
-/* Load sound bank entry i. */
-void func_80021BC4(s32 a, s32 i) { func_80021D70(D_8007912C[i]); }
+#ifdef VERSION_JP
+extern u16 D_801FD8E0;
 
+/* JP synchronous CD file read with optional VRAM LoadImage upload. */
+s32 func_8001FE6C(void *dest, Resource *desc) {
+    TileRect rect;
+
+    if (D_801FD8E0 != 0) {
+        return -1;
+    }
+    D_1F800290 = dest;
+    if (CdControl(2, D_800791A0[desc->id].pos, 0)) {
+        D_1F800294 = (D_800791A0[desc->id].size + 2047) >> 11;
+        CdRead(D_1F800294, D_1F800290, 0x80);
+    }
+    if (CdReadSync(0, 0) == -1) {
+        return -1;
+    }
+    if ((desc->tag & 0xF0) == 0x10) {
+        rect.x = ((s16 *)desc)[4];
+        rect.y = ((s16 *)desc)[5];
+        rect.w = ((s16 *)desc)[6];
+        rect.h = ((s16 *)desc)[7];
+        LoadImage(&rect, dest);
+    }
+    return D_800791A0[desc->id].size;
+}
+#endif
+
+/* Load sound bank entry i. */
+void func_80021BC4(s32 a, s32 i) {
+#ifdef VERSION_JP
+    func_80021D70(((s32 **)D_8007912C)[a][i]);
+    D_1F8001CE = 0;
+    if (D_801FD8E0 == 0) {
+        func_80017154(2, func_80021340);
+    }
+#else
+    func_80021D70(D_8007912C[i]);
+#endif
+}
+
+#ifndef VERSION_JP
 /* Start the sound loader thread (slot 2, func_80021340). */
 void func_80021BF4(void) { D_1F8001CE = 0; func_80017154(2, func_80021340); }
 
@@ -317,6 +528,7 @@ void func_80021C24(s32 i)
         }
     }
 }
+#endif
 
 /* Sound bank table: per bank, [0] header entry, [1..] sub-bank entries. */
 extern s32 *D_80079150[];
@@ -324,6 +536,20 @@ extern s32 D_1F8002A4[], D_1F8002B0;
 /* Load sound bank a header (or key off all voices when c == 0) and its sub-bank b; remember load addresses. */
 void func_80021CC8(s32 a, s32 b, s32 c)
 {
+#ifdef VERSION_JP
+    if (c == 0) {
+        func_80021180(1);
+    } else {
+        func_80021D70((s32)D_80079150[a]);
+        D_1F8002A4[0] = D_1F800298;
+    }
+    func_80021D70(((s32 **)D_8007912C)[a][b]);
+    D_1F8001CE = 0;
+    D_1F8002B0 = D_1F800298;
+    if (D_801FD8E0 == 0) {
+        func_80017154(2, func_80021340);
+    }
+#else
     s32 *t;
     if (c == 0) {
         func_80021180(1);
@@ -335,6 +561,7 @@ void func_80021CC8(s32 a, s32 b, s32 c)
     t = D_80079150[a];
     func_80021D70(t[b + 1]);
     D_1F8002B0 = D_1F800298;
+#endif
 }
 
 extern u8 D_800E7388[], D_80097FA8[];
@@ -353,6 +580,36 @@ s32 func_80021D70(s32 address) {
 
     /* The first descriptor must supply a destination or restore a saved slot. */
     while (desc->id != -1) {
+#ifdef VERSION_JP
+        if ((desc->tag & 0xF0) == 0x90 || (desc->tag & 0xF0) == 0xB0) {
+            switch (((s16 *)desc)[6]) {
+            case 1:
+                if (D_8009C62B[0] & 2) {
+                    desc++;
+                    continue;
+                }
+                break;
+            case 2:
+                if (!(D_8009C62B[0] & 2)) {
+                    desc++;
+                    continue;
+                }
+                break;
+            case 3:
+                if (D_8009C62B[0] & 4) {
+                    desc++;
+                    continue;
+                }
+                break;
+            case 4:
+                if (!(D_8009C62B[0] & 4)) {
+                    desc++;
+                    continue;
+                }
+                break;
+            }
+        }
+#endif
         if ((desc->tag & 0xD0) != 0xD0 && desc->tag != 0x55 && redirected == 1) {
             dest = saved;
             redirected = 0;
@@ -368,14 +625,23 @@ s32 func_80021D70(s32 address) {
             }
         }
         if (desc->tag == 0xF0) {
+#ifdef VERSION_JP
+            redirected = 1;
+            saved = dest;
+            dest = (s32)D_800E7388;
+#else
             saved = dest;
             dest = (s32)D_800E7388;
             redirected = 1;
-        } else if (desc->tag == 0xF8) {
+#endif
+        }
+#ifndef VERSION_JP
+        else if (desc->tag == 0xF8) {
             redirected = 1;
             saved = dest;
             dest = (s32)D_80097FA8;
         }
+#endif
         D_8009E748[D_1F80029C].a = (s32)desc;
         D_8009E748[D_1F80029C].b = dest;
         D_1F80029C = (D_1F80029C + 1) & 127;
@@ -386,7 +652,7 @@ s32 func_80021D70(s32 address) {
             case 0: break;
             case 0x10: break;
             case 0x20: break;
-            case 0x30: D_1F8002C8[index] = dest; break;
+            case 0x30: (*(ResourceAddresses *)&D_1F8002C8)[index] = dest; break;
             case 0x40: (*(ResourcePointers *)&D_1F800310)[index] = (u8 *)dest; break;
             case 0x50: (*(ResourceAddresses *)&D_1F800330)[index] = dest; break;
             case 0x60: (*(ResourcePointers *)&D_1F800348)[index] = (u8 *)dest; break;
@@ -398,9 +664,17 @@ s32 func_80021D70(s32 address) {
             case 0xC0: (*(ScriptPointers *)&D_1F8002B8)[index] = (ScriptHeader *)dest; break;
             case 0xD0: D_1F800398[index] = dest; break;
             }
+#ifdef VERSION_JP
+            if ((desc->tag & 0xF0) == 0x90) {
+                dest += D_80077D50[((s16 *)desc)[7]][1];
+            } else if ((desc->tag & 0xF0) != 0x10) {
+                dest += desc->size;
+            }
+#else
             if ((desc->tag & 0xF0) != 0x10) {
                 dest += desc->size;
             }
+#endif
             desc++;
         } else {
             do {
@@ -409,7 +683,7 @@ s32 func_80021D70(s32 address) {
                 case 0: break;
                 case 0x10: break;
                 case 0x20: break;
-                case 0x30: D_1F8002C8[index] = dest; break;
+                case 0x30: (*(ResourceAddresses *)&D_1F8002C8)[index] = dest; break;
                 case 0x40: (*(ResourcePointers *)&D_1F800310)[index] = (u8 *)dest; break;
                 case 0x50: (*(ResourceAddresses *)&D_1F800330)[index] = dest; break;
                 case 0x60: (*(ResourcePointers *)&D_1F800348)[index] = (u8 *)dest; break;
@@ -421,9 +695,17 @@ s32 func_80021D70(s32 address) {
                 case 0xC0: (*(ScriptPointers *)&D_1F8002B8)[index] = (ScriptHeader *)dest; break;
                 case 0xD0: D_1F800398[index] = dest; break;
                 }
+#ifdef VERSION_JP
+                if ((desc->tag & 0xF0) == 0x90) {
+                    dest += D_80077D50[((s16 *)desc)[7]][1];
+                } else if ((desc->tag & 0xF0) != 0x10) {
+                    dest += desc->size;
+                }
+#else
                 if ((desc->tag & 0xF0) != 0x10) {
                     dest += desc->size;
                 }
+#endif
                 desc++;
             } while (desc->flags == -1);
         }
@@ -447,6 +729,13 @@ extern s32 D_80099C44[];
 
 /* Clear any cached group, queue an entry and optionally start the loader. */
 void func_800222B8(s32 i, s32 start) {
+#ifdef VERSION_JP
+    func_80021D70(D_80078EB0[i]);
+    D_1F8001CE = 0;
+    if (D_801FD8E0 == 0) {
+        func_80017154(2, func_80021340);
+    }
+#else
     if (D_1F8003D2) {
         D_1F8003D2 = 0;
         func_80021D70(D_800782F4);
@@ -464,8 +753,11 @@ void func_800222B8(s32 i, s32 start) {
         D_1F8001CE = 0;
         func_80017154(2, func_80021340);
     }
+#endif
 }
 
+#ifndef VERSION_JP
 /* Queue sound data entry i and save the resulting destination cursor. */
 void func_800223A0(s32 i) { func_80021D70(D_80078EB0[i]); D_1F8002AC = D_1F800298; }
+#endif
 

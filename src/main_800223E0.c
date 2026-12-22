@@ -46,9 +46,23 @@ void func_80020FAC(void);
 s32 func_800E9438(void);
 
 extern u16 D_1F8001FE;
+#ifdef VERSION_JP
+extern u16 D_8009C958;
+extern u16 D_8009EB52;
+#endif
 
 /* Save the button masks and record new presses and releases. */
 void func_800223E0(void) {
+#ifdef VERSION_JP
+    D_8009C9DC = D_8009C9D8[0];
+    D_8009C9DE = D_8009C9D8[1];
+    D_8009C9D8[0] = *(volatile u16 *)D_8009EB58;
+    D_8009C9D8[1] = ((volatile u16 *)D_8009EB58)[1];
+    D_1F8001FC = ~D_8009C9DC & D_8009C9D8[0];
+    D_8009C958 = ~(u16)D_8009C9DE & D_8009C9D8[1];
+    D_1F8001FE = ~D_8009C9D8[0] & D_8009C9DC;
+    D_8009EB52 = ~D_8009C9D8[1] & (u16)D_8009C9DE;
+#else
     volatile u16 *held = D_8009C9D8;
     s32 pressed;
     s32 current;
@@ -62,6 +76,7 @@ void func_800223E0(void) {
     D_1F8001FC = pressed;
     D_1F8001FE = ~current & D_8009C9DC;
     func_80028B34();
+#endif
 }
 
 /* Set actor unk2E according to the integer X threshold. */

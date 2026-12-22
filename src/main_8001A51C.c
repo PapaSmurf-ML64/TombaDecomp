@@ -6,6 +6,9 @@ extern u8 D_8009D6DD, D_8009D6DE, D_8009D6DF;
 extern u8 D_1F8001CF;
 void func_80018D7C(void);
 void func_80019244(void);
+#ifdef VERSION_JP
+void func_8002780C(void);
+#endif
 
 void func_8001A670(void);
 
@@ -31,8 +34,10 @@ void func_8001A51C(void) {
     D_8009EB4C = 0;
     D_1F8001CE = 0;
     D_8009EBA0 = 0;
+#ifndef VERSION_JP
     func_80024B3C((u8 *)&D_1F800118);
     D_1F8001FC = 0;
+#endif
     for (;;) {
         func_800223E0();
         switch (*(u16 *)((u8 *)D_1F8001D4 + 0x48)) {
@@ -53,7 +58,9 @@ void func_8001A51C(void) {
 
 /* Clear a VRAM strip, wait one update, then select the next task mode. */
 void func_8001A670(void) {
+#ifndef VERSION_JP
     TileRect rect;
+#endif
     STask *task = D_1F8001D4;
     s16 *delay = (s16 *)((u8 *)task + 0x5A);
 
@@ -61,12 +68,17 @@ void func_8001A670(void) {
     case 0:
         *delay = 1;
         task->unk4A++;
+#ifdef VERSION_JP
+        func_800177D8();
+        func_8002780C();
+#else
         rect.x = 0;
         rect.y = 0;
         rect.w = 64;
         rect.h = 256;
         ClearImage(&rect, 0, 0, 0);
         func_800177D8();
+#endif
         D_1F8001CF = 0;
         break;
     case 1:
