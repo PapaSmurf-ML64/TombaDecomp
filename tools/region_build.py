@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
+import eu_slots
 import update_readme
 
 CROSS = "mips64-linux-gnu-"
@@ -123,15 +124,50 @@ def yaml_sha1(yml_path):
     return m.group(1).lower()
 
 
+def fix_auto_label_collisions(asm_dir, sym_file, prefix):
+    """Detect duplicate auto-generated dlabel/glabel symbols in split asm and alias them."""
+    dup_addrs = set()
+    existing = set()
+    for l in sym_file.read_text().splitlines():
+        m = re.match(r"^(\S+)\s*=\s*0x([0-9A-Fa-f]+);", l.strip())
+        if m:
+            existing.add(m.group(1))
+    for sfile in sorted(asm_dir.rglob("*.s")):
+        txt = sfile.read_text()
+        seen = {}
+        for m in re.finditer(r"^(?:dlabel|glabel)\s+((?:D|func)_([0-9A-F]{8}))\n\s*/\*\s*[0-9A-F]+\s+([0-9A-F]{8})", txt, re.M):
+            name, hex_in_name, actual = m.group(1), m.group(2), m.group(3)
+            seen.setdefault(name, []).append((hex_in_name, actual))
+        for name, occs in seen.items():
+            if len(occs) > 1:
+                for hex_in_name, actual in occs:
+                    if actual == hex_in_name:
+                        alias = f"{prefix}_{actual}"
+                        if alias not in existing:
+                            dup_addrs.add((alias, actual, name.startswith("func_")))
+    if not dup_addrs:
+        return False
+    lines = [f"{alias} = 0x{addr};{' // type:func' if is_fn else ''}" for alias, addr, is_fn in sorted(dup_addrs)]
+    with open(sym_file, "a") as f:
+        f.write("\n// Auto-resolved splat label collisions\n" + "\n".join(lines) + "\n")
+    return True
+
+
 def build_main(reg, do_split=False, jobs=4):
     meta = region_meta(reg)
-    yml = ROOT / "regions" / reg / f"{meta['basename']}.yaml"
-    sym_file = ROOT / "regions" / reg / "symbol_addrs.txt"
+    m_eu = re.fullmatch(r"eu([1-8])", reg)
+    if m_eu:
+        yml, sym_file = eu_slots.generate_slot_main_cfg(int(m_eu.group(1)))
+    else:
+        yml = ROOT / "regions" / reg / f"{meta['basename']}.yaml"
+        sym_file = ROOT / "regions" / reg / "symbol_addrs.txt"
     build_prefix = f"build/regions/{reg}"
     build_dir = ROOT / build_prefix
     build_dir.mkdir(parents=True, exist_ok=True)
     if do_split or not (build_dir / f"{meta['basename']}.ld").exists():
         split_yaml(yml, ROOT / "src")
+        if m_eu and fix_auto_label_collisions(ROOT / "asm" / "regions" / reg, sym_file, f"D_{reg}"):
+            split_yaml(yml, ROOT / "src")
     ld_path = build_dir / f"{meta['basename']}.ld"
     objs = parse_ld_objs(ld_path)
     reorder_srcs = load_reorder_srcs()
@@ -176,6 +212,11 @@ def build_main(reg, do_split=False, jobs=4):
         if line.startswith("//") or not line.strip():
             continue
         base = re.sub(r"\s*//.*", "", line).strip()
+        am = re.search(r"=\s*0x([0-9A-Fa-f]+);", base)
+        if am:
+            addr = int(am.group(1), 16)
+            if meta["ovl_vram"] <= addr <= 0x801FFFFF:
+                continue
         attrs = "type:func absolute:True" if "type:func" in line else "absolute:True"
         abs_lines.append(f"{base} // {attrs}")
     (build_dir / "main_syms_abs.txt").write_text("\n".join(abs_lines) + "\n")
@@ -184,8 +225,6 @@ def build_main(reg, do_split=False, jobs=4):
 
 def build_overlay(reg, ovl, do_split=False, jobs=4):
     meta = region_meta(reg)
-    yml = ROOT / "regions" / reg / "overlays" / f"{ovl}.yaml"
-    sym_file = ROOT / "regions" / reg / "overlays" / f"{ovl}_syms.txt"
     build_prefix = f"build/regions/{reg}"
     build_dir = ROOT / build_prefix
     ovl_dir = build_dir / "overlays"
@@ -193,8 +232,17 @@ def build_overlay(reg, ovl, do_split=False, jobs=4):
     if not (build_dir / "main_syms.ld").exists():
         if not build_main(reg, do_split=True, jobs=jobs):
             return False
+    m_eu = re.fullmatch(r"eu([1-8])", reg)
+    if m_eu:
+        yml, sym_file, cb = eu_slots.generate_slot_overlay_cfg(int(m_eu.group(1)), ovl)
+    else:
+        yml = ROOT / "regions" / reg / "overlays" / f"{ovl}.yaml"
+        sym_file = ROOT / "regions" / reg / "overlays" / f"{ovl}_syms.txt"
+        cb = ROOT / "regions" / reg / "overlays" / "area_callbacks.ld"
     if do_split or not (ovl_dir / f"{ovl}.ld").exists():
         split_yaml(yml, ROOT / "src" / "overlays" / ovl)
+        if m_eu and fix_auto_label_collisions(ROOT / "asm" / "regions" / reg / "overlays" / ovl, sym_file, f"D_{reg}_{ovl}"):
+            split_yaml(yml, ROOT / "src" / "overlays" / ovl)
     ld_path = ovl_dir / f"{ovl}.ld"
     objs = parse_ld_objs(ld_path)
     reorder_srcs = load_reorder_srcs()
@@ -209,7 +257,6 @@ def build_overlay(reg, ovl, do_split=False, jobs=4):
         "-T", str(build_dir / "main_syms.ld"),
         "-T", str(scratchpad),
     ]
-    cb = ROOT / "regions" / reg / "overlays" / "area_callbacks.ld"
     if ovl.startswith("x") and cb.exists():
         ld_cmd.extend(["-T", str(cb)])
     ld_cmd.extend([
@@ -291,7 +338,8 @@ def main():
         ok = build_main(args.region, do_split=args.split, jobs=args.jobs) and ok
     ovls = list(args.overlay)
     if args.overlays or args.all:
-        ovls = sorted(p.stem for p in (ROOT / "regions" / args.region / "overlays").glob("*.yaml"))
+        ovl_src_reg = "eu0" if re.fullmatch(r"eu[1-8]", args.region) else args.region
+        ovls = sorted(p.stem for p in (ROOT / "regions" / ovl_src_reg / "overlays").glob("*.yaml"))
     for ovl in ovls:
         ok = build_overlay(args.region, ovl, do_split=args.split, jobs=args.jobs) and ok
     sys.exit(0 if ok else 1)

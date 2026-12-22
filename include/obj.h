@@ -119,6 +119,24 @@ typedef struct Obj {
     s16 unkF6;
 } Obj;
 
+/* In JP (SLPS_011.44), Obj omits the 16-byte block before unkE0 so unkE0..unkF6
+   sit 0x10 bytes earlier (sizeof == 0xE8), while enemy/icon unkD2 remains at 0xD2. */
+#ifdef VERSION_JP
+#define OBJ_UNK_E0(o) (*(s16 *)((u8 *)(o) + 0xD0))
+#define OBJ_UNK_E2(o) (*((u8 *)(o) + 0xD2))
+#define OBJ_UNK_E3(o) (*((s8 *)(o) + 0xD3))
+#define OBJ_PAD_E4(o) ((u8 *)(o) + 0xD4)
+#define OBJ_UNK_F6(o) (*(s16 *)((u8 *)(o) + 0xE6))
+#define OBJ_SIZE 0xE8
+#else
+#define OBJ_UNK_E0(o) ((o)->unkE0)
+#define OBJ_UNK_E2(o) ((o)->unkE2)
+#define OBJ_UNK_E3(o) ((o)->unkE3)
+#define OBJ_PAD_E4(o) ((o)->padE4)
+#define OBJ_UNK_F6(o) ((o)->unkF6)
+#define OBJ_SIZE 0xF8
+#endif
+
 /* 28-byte object list entry shared by x05 and x16. */
 typedef struct {
     s16 flags;
