@@ -308,6 +308,20 @@ void func_800233B8(void) {
 
 /* Return the selected bit mask for the current stage. */
 s32 func_80023608(s32 n) {
+#ifdef VERSION_JP
+    s32 word = n / 32;
+    s32 bit = n % 32;
+    /* Keep the base address in v0 after the division so the stage load follows it. */
+    register u8 *base asm("v0");
+    u32 stage;
+
+    do {
+        base = (u8 *)&D_8009BCC8;
+    } while (0);
+    stage = *(u16 *)base;
+    base += 0x34;
+    return ((u32 (*)[8])base)[stage][word] & (1U << bit);
+#else
     s32 word = n / 32;
     s32 bit = n % 32;
     /* Load the stage into v1 after computing the bit, keeping the row separate. */
@@ -324,10 +338,25 @@ s32 func_80023608(s32 n) {
         row = 12;
     }
     return D_8009BCFC[row][word] & (1U << bit);
+#endif
 }
 
 /* Set the selected flag for the current stage. */
 void func_8002367C(s32 n) {
+#ifdef VERSION_JP
+    s32 word = n / 32;
+    s32 bit = n % 32;
+    /* Keep the base address in v0 after the division so the stage load follows it. */
+    register u8 *base asm("v0");
+    u32 stage;
+
+    do {
+        base = (u8 *)&D_8009BCC8;
+    } while (0);
+    stage = *(u16 *)base;
+    base += 0x34;
+    ((u32 (*)[8])base)[stage][word] |= 1U << bit;
+#else
     s32 word = n / 32;
     s32 bit = n % 32;
     /* Load the stage into v1 after computing the bit, keeping the row separate. */
@@ -344,6 +373,7 @@ void func_8002367C(s32 n) {
         row = 12;
     }
     D_8009BCFC[row][word] |= 1U << bit;
+#endif
 }
 
 /* Test the current area flag after summing the area counts of earlier stages. */
@@ -355,10 +385,18 @@ s32 func_800236F4(s32 n) {
     u32 *flags;
 
     for (i = 0; i < D_8009BCC8; i++) {
+#ifdef VERSION_JP
+        index += (u16)D_8007B294[i] * 2;
+#else
         index += (u16)D_8007B294[i];
+#endif
     }
     base = (u8 *)&D_8009BCCA;
+#ifdef VERSION_JP
+    index += *(u16 *)base * 2;
+#else
     index += *(u16 *)base;
+#endif
     if (n >= 32) {
         index++;
     }
@@ -376,10 +414,18 @@ void func_80023794(s32 n) {
     u32 *flags;
 
     for (i = 0; i < D_8009BCC8; i++) {
+#ifdef VERSION_JP
+        index += (u16)D_8007B294[i] * 2;
+#else
         index += (u16)D_8007B294[i];
+#endif
     }
     base = (u8 *)&D_8009BCCA;
+#ifdef VERSION_JP
+    index += *(u16 *)base * 2;
+#else
     index += *(u16 *)base;
+#endif
     if (n >= 32) {
         index++;
     }
@@ -425,9 +471,17 @@ Obj *func_80023928(u8 *entry) {
     s32 bit;
 
     for (i = 0; i < D_8009BCC8; i++) {
+#ifdef VERSION_JP
+        index += (u16)D_8007B294[i] * 2;
+#else
         index += (u16)D_8007B294[i];
+#endif
     }
+#ifdef VERSION_JP
+    index += D_8009BCCA * 2;
+#else
     index += D_8009BCCA;
+#endif
     if (n >= 32) {
         index++;
     }
@@ -530,6 +584,7 @@ typedef struct {
     s16 w, h;
 } MenuSprite;
 
+#ifndef VERSION_JP
 extern void func_80024008(s16, s16, s16, s16, s16);
 void func_80023ED0(s16 x, s16 y, s16 index);
 
@@ -684,6 +739,7 @@ void func_80024008(s16 x, s16 y, s16 index, s16 page, s16 angle) {
     ot->tag = (u32)quad;
     D_8009C8A8 += sizeof(MenuQuad);
 }
+#endif
 
 /* Set the stage/area flag bit given by the current stage/area table. */
 void func_80024254(void)
@@ -703,6 +759,29 @@ void func_800242AC(u8 *data)
     /* Read the adjacent stage and area pair, then reload stage after the stores. */
     s16 *p = D_8007BF78[*(volatile u16 *)stage][stage[1]] + D_8009BCEA * 4;
 
+#ifdef VERSION_JP
+    *(s32 *)(data + 0xDC) = *p++ << 16;
+    *(s32 *)(data + 0xE0) = p[0] << 16;
+    *(s32 *)(data + 0xE4) = p[1] << 16;
+    switch (*stage) {
+    case 0:
+        if (!D_8009C617 && D_8009BCCA == 0) {
+            *(s16 *)(data + 0xDE) = 64;
+        } else if (D_8009BCCA == 3) {
+            *(s16 *)(data + 0xDE) = 210;
+        }
+        break;
+    case 2:
+        if (D_8009BCCA == 4) *(s16 *)(data + 0xDE) = 144;
+        break;
+    case 4:
+        if (D_8009BCCA == 15) *(s16 *)(data + 0xDE) = 144;
+        break;
+    case 10:
+        if (D_8009BCCA == 8) *(s16 *)(data + 0xDE) = 144;
+        break;
+    }
+#else
     *(s32 *)(data + 0xEC) = *p++ << 16;
     *(s32 *)(data + 0xF0) = p[0] << 16;
     *(s32 *)(data + 0xF4) = p[1] << 16;
@@ -724,6 +803,7 @@ void func_800242AC(u8 *data)
         if (D_8009BCCA == 8) *(s16 *)(data + 0xEE) = 144;
         break;
     }
+#endif
 }
 
 /* Set the player's entry position and facing axes, and flag the current area. */
@@ -766,7 +846,11 @@ void func_800243E8(void) {
     } while (0);
     if (D_8009C618 == 3 || !D_8009C617) {
         func_800242AC((u8 *)player);
+#ifdef VERSION_JP
+        player->x.h.i = *(s16 *)((u8 *)player + 0xDE);
+#else
         player->x.h.i = *(s16 *)((u8 *)player + 0xEE);
+#endif
         player->y.h.i -= 260;
     } else if (D_1F8001D4->pad50[0x18]) {
         D_1F8001D4->pad50[0x18] = 0;
@@ -820,6 +904,11 @@ void func_800246B0(void)
         D_800A38F0 = x;
         D_800A38EC = x + 2;
     }
+#ifdef VERSION_JP
+    D_1F8000E8 = -(544 << 16);
+    D_1F8000E0 = 0;
+    D_1F8000E4 = 0;
+#else
     D_1F8000E0 = 0;
     D_1F8000E4 = 0;
     stage = &D_8009BCC8;
@@ -828,6 +917,7 @@ void func_800246B0(void)
     } else {
         D_1F8000E8 = -(544 << 16);
     }
+#endif
     p = D_8007BF78[D_8009BCC8][D_8009BCCA];
     p += D_8009BCEA * 4;
     /* Other task states leave bias unset in the original. */
@@ -1032,6 +1122,1372 @@ typedef struct {
     u32 tag;
 } PrimTag;
 
+#ifdef VERSION_JP
+typedef struct {
+    u32 rgb0;
+    u32 uv0_clut;
+    u32 uv1_tpage;
+    u16 uv2;
+    u16 pad0E;
+    s16 v0[4];
+    s16 v1[4];
+    s16 v2[4];
+} JpMdlFT3;
+
+typedef struct {
+    u32 rgb0;
+    u16 uv0;
+    u16 clut;
+    u16 uv1;
+    u16 tpage;
+    u16 uv2;
+    u16 pad0E;
+    u16 uv3;
+    u16 pad12;
+    s16 v0[4];
+    s16 v1[4];
+    s16 v2[4];
+    s16 v3[4];
+} JpMdlFT4;
+
+typedef struct {
+    u32 rgb0;
+    u32 uv0_clut;
+    u32 rgb1;
+    u32 uv1_tpage;
+    u32 rgb2;
+    u16 uv2;
+    u16 pad16;
+    s16 v0[4];
+    s16 v1[4];
+    s16 v2[4];
+} JpMdlGT3;
+
+typedef struct {
+    u32 rgb0;
+    u32 uv0_clut;
+    u32 rgb1;
+    u32 uv1_tpage;
+    u32 rgb2;
+    u16 uv2;
+    u16 pad16;
+    u32 rgb3;
+    u16 uv3;
+    u16 pad1E;
+    s16 v0[4];
+    s16 v1[4];
+    s16 v2[4];
+    s16 v3[4];
+} JpMdlGT4;
+
+typedef struct {
+    u32 rgb0;
+    u32 rgb1;
+    u32 rgb2;
+    u8 pad0C[0x34];
+} JpMdlG3;
+
+typedef struct {
+    u32 rgb0;
+    u32 rgb1;
+    u32 rgb2;
+    u32 rgb3;
+    u8 pad10[0x44];
+} JpMdlG4;
+
+typedef struct {
+    u8 b[8];
+} Blk8;
+
+/* Subtract two bytes, clamping at zero. */
+u8 func_80022B00(u8 a, u8 b) {
+    s16 d = a - b;
+    if (d < 0) {
+        d = 0;
+    }
+    return d;
+}
+
+#define JP_CLAMP_SUB(a, b) ({ s16 _d = (a) - (b); if (_d < 0) _d = 0; (u8)_d; })
+
+/* Project, cull, and submit counted flat-textured triangles (POLY_FT3) to the ordering table. */
+void *func_80022B20(u8 *src, u32 *ot) {
+    s32 count;
+    u32 *ot_slot;
+
+    count = *(s32 *)src;
+    src += 4;
+    if (count != 0) {
+        u32 prim_len = 0x07000000;
+        JpMdlFT3 *m = (JpMdlFT3 *)src;
+        do {
+            gte_ldv3c(src + 0x10);
+            gte_rtpt();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 >= 0) {
+                gte_nclip();
+                gte_stopz(&D_1F800070);
+                if (D_1F800070 > 0) {
+                    u8 *p;
+                    gte_avsz3();
+                    gte_stotz(&ot_slot);
+                    p = D_1F800164;
+                    gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
+                    if (*(u16 *)(p + 0xA) < 241 || *(u16 *)(p + 0x12) < 241 || *(u16 *)(p + 0x1A) < 241) {
+                        if (*(u16 *)(p + 8) < 321 || *(u16 *)(p + 0x10) < 321 || *(u16 *)(p + 0x18) < 321) {
+                            *(u32 *)(p + 4) = m->rgb0;
+                            *(u32 *)(p + 0xC) = m->uv0_clut;
+                            *(u32 *)(p + 0x14) = m->uv1_tpage;
+                            *(u16 *)(p + 0x1C) = m->uv2;
+                            ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
+                            if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                u32 tag = *ot_slot;
+                                *ot_slot = (u32)p;
+                                ((PrimTag *)p)->tag = tag | prim_len;
+                                D_1F800164 += 0x20;
+                            }
+                        }
+                    }
+                }
+            }
+            src += 0x28;
+            m++;
+            count--;
+        } while (count != 0);
+    }
+    return src;
+}
+
+/* Project, cull, and submit counted flat-textured quads (POLY_FT4) to the ordering table. */
+void *func_80022CF0(u8 *src, u32 *ot) {
+    s32 count;
+    u32 *ot_slot;
+
+    count = *(s32 *)src;
+    src += 4;
+    if (count != 0) {
+        u32 prim_len = 0x09000000;
+        u8 *m = src;
+        do {
+            gte_ldv3c(src + 0x14);
+            gte_rtpt();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 >= 0) {
+                gte_nclip();
+                gte_stopz(&D_1F800070);
+                if (D_1F800070 > 0) {
+                    u8 *p = D_1F800164;
+                    gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
+                    gte_ldv0(src + 0x2C);
+                    gte_rtps();
+                    gte_stflg(&D_1F800070);
+                    if (D_1F800070 >= 0) {
+                        gte_avsz4();
+                        gte_stotz(&ot_slot);
+                        gte_stsxy(p + 0x20);
+                        if (*(u16 *)(p + 0xA) < 241 || *(u16 *)(p + 0x12) < 241 || *(u16 *)(p + 0x1A) < 241 || *(u16 *)(p + 0x22) < 241) {
+                            if (*(u16 *)(p + 8) < 321 || *(u16 *)(p + 0x10) < 321 || *(u16 *)(p + 0x18) < 321 || *(u16 *)(p + 0x20) < 321) {
+                                *(u32 *)(p + 4) = *(u32 *)m;
+                                *(u32 *)(p + 0xC) = *(u32 *)(m + 4);
+                                *(u32 *)(p + 0x14) = *(u32 *)(m + 8);
+                                *(u16 *)(p + 0x1C) = *(u16 *)(m + 0xC);
+                                *(u16 *)(p + 0x24) = *(u16 *)(m + 0x10);
+                                ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
+                                if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                    u32 tag = *ot_slot;
+                                    *ot_slot = (u32)p;
+                                    ((PrimTag *)p)->tag = tag | prim_len;
+                                    D_1F800164 += 0x28;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            src += 0x34;
+            m += 0x34;
+            count--;
+        } while (count != 0);
+    }
+    return src;
+}
+
+/* Project, cull, and submit counted Gouraud-textured triangles (POLY_GT3) to the ordering table. */
+void *func_80022F34(u8 *src, u32 *ot) {
+    s32 count;
+    u32 *ot_slot;
+
+    count = *(s32 *)src;
+    src += 4;
+    if (count != 0) {
+        u32 prim_len = 0x09000000;
+        JpMdlGT3 *m = (JpMdlGT3 *)src;
+        do {
+            gte_ldv3c(src + 0x18);
+            gte_rtpt();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 >= 0) {
+                gte_nclip();
+                gte_stopz(&D_1F800070);
+                if (D_1F800070 > 0) {
+                    u8 *p;
+                    gte_avsz3();
+                    gte_stotz(&ot_slot);
+                    p = D_1F800164;
+                    gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x14), *(u32 *)(p + 0x20));
+                    if (*(u16 *)(p + 0xA) < 241 || *(u16 *)(p + 0x16) < 241 || *(u16 *)(p + 0x22) < 241) {
+                        if (*(u16 *)(p + 8) < 321 || *(u16 *)(p + 0x14) < 321 || *(u16 *)(p + 0x20) < 321) {
+                            *(u32 *)(p + 4) = m->rgb0;
+                            *(u32 *)(p + 0x10) = m->rgb1;
+                            *(u32 *)(p + 0x1C) = m->rgb2;
+                            *(u32 *)(p + 0xC) = m->uv0_clut;
+                            *(u32 *)(p + 0x18) = m->uv1_tpage;
+                            *(u16 *)(p + 0x24) = m->uv2;
+                            ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
+                            if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                u32 tag = *ot_slot;
+                                *ot_slot = (u32)p;
+                                ((PrimTag *)p)->tag = tag | prim_len;
+                                D_1F800164 += 0x28;
+                            }
+                        }
+                    }
+                }
+            }
+            src += 0x30;
+            m++;
+            count--;
+        } while (count != 0);
+    }
+    return src;
+}
+
+/* Project, cull, and submit counted Gouraud-textured quads (POLY_GT4) to the ordering table. */
+void *func_8002311C(u8 *src, u32 *ot) {
+    s32 count;
+    u32 *ot_slot;
+
+    count = *(s32 *)src;
+    src += 4;
+    if (count != 0) {
+        u32 prim_len = 0x0C000000;
+        JpMdlGT4 *m = (JpMdlGT4 *)src;
+        do {
+            gte_ldv3c(src + 0x20);
+            gte_rtpt();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 >= 0) {
+                gte_nclip();
+                gte_stopz(&D_1F800070);
+                if (D_1F800070 > 0) {
+                    u8 *p = D_1F800164;
+                    gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x14), *(u32 *)(p + 0x20));
+                    gte_ldv0(src + 0x38);
+                    gte_rtps();
+                    gte_stflg(&D_1F800070);
+                    if (D_1F800070 >= 0) {
+                        gte_avsz4();
+                        gte_stotz(&ot_slot);
+                        gte_stsxy(p + 0x2C);
+                        if (*(u16 *)(p + 0xA) < 241 || *(u16 *)(p + 0x16) < 241 || *(u16 *)(p + 0x22) < 241 || *(u16 *)(p + 0x2E) < 241) {
+                            if (*(u16 *)(p + 8) < 321 || *(u16 *)(p + 0x14) < 321 || *(u16 *)(p + 0x20) < 321 || *(u16 *)(p + 0x2C) < 321) {
+                                *(u32 *)(p + 4) = m->rgb0;
+                                *(u32 *)(p + 0x10) = m->rgb1;
+                                *(u32 *)(p + 0x1C) = m->rgb2;
+                                *(u32 *)(p + 0x28) = m->rgb3;
+                                *(u32 *)(p + 0xC) = m->uv0_clut;
+                                *(u32 *)(p + 0x18) = m->uv1_tpage;
+                                *(u16 *)(p + 0x24) = m->uv2;
+                                *(u16 *)(p + 0x30) = m->uv3;
+                                ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
+                                if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                    u32 tag = *ot_slot;
+                                    *ot_slot = (u32)p;
+                                    ((PrimTag *)p)->tag = tag | prim_len;
+                                    D_1F800164 += 0x34;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            src += 0x40;
+            m++;
+            count--;
+        } while (count != 0);
+    }
+    return src;
+}
+
+/* Project, light, cull, and submit counted flat triangles (POLY_F3) to the ordering table. */
+void *func_80023384(u8 *src, u32 *ot) {
+    s32 count;
+    u32 *ot_slot;
+
+    count = *(s32 *)src;
+    src += 4;
+    if (count != 0) {
+        u32 prim_len = 0x04000000;
+        do {
+            u8 *p = D_1F800164;
+            gte_ldv3c(src + 4);
+            gte_rtpt();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 >= 0) {
+                gte_nclip();
+                gte_stopz(&D_1F800070);
+                if (D_1F800070 > 0) {
+                    gte_avsz3();
+                    gte_stotz(&ot_slot);
+                    gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0xC), *(u32 *)(p + 0x10));
+                    if (*(u16 *)(p + 0xA) < 241 || *(u16 *)(p + 0xE) < 241 || *(u16 *)(p + 0x12) < 241) {
+                        if (*(u16 *)(p + 8) < 321 || *(u16 *)(p + 0xC) < 321 || *(u16 *)(p + 0x10) < 321) {
+                            gte_ldrgb(src + 0x24);
+                            gte_ldv0(src + 0x1C);
+                            gte_nccs();
+                            gte_strgb(p + 4);
+                            ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
+                            if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                u32 tag = *ot_slot;
+                                *ot_slot = (u32)p;
+                                ((PrimTag *)p)->tag = tag | prim_len;
+                                D_1F800164 += 0x14;
+                            }
+                        }
+                    }
+                }
+            }
+            src += 0x28;
+            count--;
+        } while (count != 0);
+    }
+    return src;
+}
+
+/* Project, light, cull, and submit counted flat quads (POLY_F4) to the ordering table. */
+void *func_80023534(u8 *src, u32 *ot) {
+    s32 count;
+    u32 *ot_slot;
+
+    count = *(s32 *)src;
+    src += 4;
+    if (count != 0) {
+        u32 prim_len = 0x05000000;
+        do {
+            u8 *p = D_1F800164;
+            gte_ldv3c(src + 4);
+            gte_rtpt();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 >= 0) {
+                gte_nclip();
+                gte_stopz(&D_1F800070);
+                if (D_1F800070 > 0) {
+                    gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0xC), *(u32 *)(p + 0x10));
+                    gte_ldv0(src + 0x1C);
+                    gte_rtps();
+                    gte_stflg(&D_1F800070);
+                    if (D_1F800070 >= 0) {
+                        gte_avsz4();
+                        gte_stotz(&ot_slot);
+                        gte_stsxy(p + 0x14);
+                        if (*(u16 *)(p + 0xA) < 241 || *(u16 *)(p + 0xE) < 241 || *(u16 *)(p + 0x12) < 241 || *(u16 *)(p + 0x16) < 241) {
+                            if (*(u16 *)(p + 8) < 321 || *(u16 *)(p + 0xC) < 321 || *(u16 *)(p + 0x10) < 321 || *(u16 *)(p + 0x14) < 321) {
+                                gte_ldrgb(src + 0x2C);
+                                gte_ldv0(src + 0x24);
+                                gte_nccs();
+                                gte_strgb(p + 4);
+                                ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
+                                if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                    u32 tag = *ot_slot;
+                                    *ot_slot = (u32)p;
+                                    ((PrimTag *)p)->tag = tag | prim_len;
+                                    D_1F800164 += 0x18;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            src += 0x30;
+            count--;
+        } while (count != 0);
+    }
+    return src;
+}
+
+/* Project, light, cull, and submit counted Gouraud triangles (POLY_G3) to the ordering table. */
+void *func_8002374C(u8 *src, u32 *ot) {
+    s32 count;
+    u32 *ot_slot;
+
+    count = *(s32 *)src;
+    src += 4;
+    if (count != 0) {
+        u32 prim_len = 0x06000000;
+        do {
+            gte_ldv3c(src + 0xC);
+            gte_rtpt();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 >= 0) {
+                gte_nclip();
+                gte_stopz(&D_1F800070);
+                if (D_1F800070 > 0) {
+                    u8 *p;
+                    gte_avsz3();
+                    gte_stotz(&ot_slot);
+                    p = D_1F800164;
+                    gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
+                    if (*(u16 *)(p + 0xA) < 241 || *(u16 *)(p + 0x12) < 241 || *(u16 *)(p + 0x1A) < 241) {
+                        if (*(u16 *)(p + 8) < 321 || *(u16 *)(p + 0x10) < 321 || *(u16 *)(p + 0x18) < 321) {
+                            gte_ldrgb(src + 0x3C);
+                            gte_ldv3c(src + 0x24);
+                            gte_ncct();
+                            gte_strgb3_m(*(u32 *)(p + 4), *(u32 *)(p + 0xC), *(u32 *)(p + 0x14));
+                            ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
+                            if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                u32 tag = *ot_slot;
+                                *ot_slot = (u32)p;
+                                ((PrimTag *)p)->tag = tag | prim_len;
+                                D_1F800164 += 0x1C;
+                            }
+                        }
+                    }
+                }
+            }
+            src += 0x40;
+            count--;
+        } while (count != 0);
+    }
+    return src;
+}
+
+/* Project, light, cull, and submit counted Gouraud quads (POLY_G4) to the ordering table. */
+void *func_80023914(u8 *src, u32 *ot) {
+    s32 count;
+    u32 *ot_slot;
+
+    count = *(s32 *)src;
+    src += 4;
+    if (count != 0) {
+        u32 prim_len = 0x08000000;
+        do {
+            gte_ldv3c(src + 0x10);
+            gte_rtpt();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 >= 0) {
+                gte_nclip();
+                gte_stopz(&D_1F800070);
+                if (D_1F800070 > 0) {
+                    u8 *p = D_1F800164;
+                    gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
+                    gte_ldv0(src + 0x28);
+                    gte_rtps();
+                    gte_stflg(&D_1F800070);
+                    if (D_1F800070 >= 0) {
+                        gte_avsz4();
+                        gte_stotz(&ot_slot);
+                        gte_stsxy(p + 0x20);
+                        if (*(u16 *)(p + 0xA) < 241 || *(u16 *)(p + 0x12) < 241 || *(u16 *)(p + 0x1A) < 241 || *(u16 *)(p + 0x22) < 241) {
+                            if (*(u16 *)(p + 8) < 321 || *(u16 *)(p + 0x10) < 321 || *(u16 *)(p + 0x18) < 321 || *(u16 *)(p + 0x20) < 321) {
+                                gte_ldrgb(src + 0x50);
+                                gte_ldv0(src + 0x48);
+                                gte_nccs();
+                                gte_strgb(p + 0x1C);
+                                gte_ldv3c(src + 0x30);
+                                gte_ncct();
+                                gte_strgb3_m(*(u32 *)(p + 4), *(u32 *)(p + 0xC), *(u32 *)(p + 0x14));
+                                ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
+                                if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                    u32 tag = *ot_slot;
+                                    *ot_slot = (u32)p;
+                                    ((PrimTag *)p)->tag = tag | prim_len;
+                                    D_1F800164 += 0x24;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            src += 0x54;
+            count--;
+        } while (count != 0);
+    }
+    return src;
+}
+
+/* Project, cull, and submit counted unlit flat triangles (POLY_F3) to the ordering table. */
+void *func_80023B64(u8 *src, u32 *ot) {
+    s32 count;
+    u32 *ot_slot;
+
+    count = *(s32 *)src;
+    src += 4;
+    if (count != 0) {
+        u32 prim_len = 0x04000000;
+        u32 *rgb = (u32 *)src;
+        do {
+            u8 *p = D_1F800164;
+            gte_ldv3c(src + 4);
+            gte_rtpt();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 >= 0) {
+                gte_nclip();
+                gte_stopz(&D_1F800070);
+                if (D_1F800070 > 0) {
+                    gte_avsz3();
+                    gte_stotz(&ot_slot);
+                    gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0xC), *(u32 *)(p + 0x10));
+                    if (*(u16 *)(p + 0xA) < 241 || *(u16 *)(p + 0xE) < 241 || *(u16 *)(p + 0x12) < 241) {
+                        if (*(u16 *)(p + 8) < 321 || *(u16 *)(p + 0xC) < 321 || *(u16 *)(p + 0x10) < 321) {
+                            *(u32 *)(p + 4) = *rgb;
+                            ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
+                            if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                u32 tag = *ot_slot;
+                                *ot_slot = (u32)p;
+                                ((PrimTag *)p)->tag = tag | prim_len;
+                                D_1F800164 += 0x14;
+                            }
+                        }
+                    }
+                }
+            }
+            src += 0x28;
+            rgb = (u32 *)((u8 *)rgb + 0x28);
+            count--;
+        } while (count != 0);
+    }
+    return src;
+}
+
+/* Project, cull, and submit counted unlit flat quads (POLY_F4) to the ordering table. */
+void *func_80023D04(u8 *src, u32 *ot) {
+    s32 count;
+    u32 *ot_slot;
+
+    count = *(s32 *)src;
+    src += 4;
+    if (count != 0) {
+        u32 prim_len = 0x05000000;
+        u32 *rgb = (u32 *)src;
+        do {
+            u8 *p = D_1F800164;
+            gte_ldv3c(src + 4);
+            gte_rtpt();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 >= 0) {
+                gte_nclip();
+                gte_stopz(&D_1F800070);
+                if (D_1F800070 > 0) {
+                    gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0xC), *(u32 *)(p + 0x10));
+                    gte_ldv0(src + 0x1C);
+                    gte_rtps();
+                    gte_stflg(&D_1F800070);
+                    if (D_1F800070 >= 0) {
+                        gte_avsz4();
+                        gte_stotz(&ot_slot);
+                        gte_stsxy(p + 0x14);
+                        if (*(u16 *)(p + 0xA) < 241 || *(u16 *)(p + 0xE) < 241 || *(u16 *)(p + 0x12) < 241 || *(u16 *)(p + 0x16) < 241) {
+                            if (*(u16 *)(p + 8) < 321 || *(u16 *)(p + 0xC) < 321 || *(u16 *)(p + 0x10) < 321 || *(u16 *)(p + 0x14) < 321) {
+                                *(u32 *)(p + 4) = *rgb;
+                                ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
+                                if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                    u32 tag = *ot_slot;
+                                    *ot_slot = (u32)p;
+                                    ((PrimTag *)p)->tag = tag | prim_len;
+                                    D_1F800164 += 0x18;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            src += 0x30;
+            rgb = (u32 *)((u8 *)rgb + 0x30);
+            count--;
+        } while (count != 0);
+    }
+    return src;
+}
+
+/* Project, cull, and submit counted unlit Gouraud triangles (POLY_G3) to the ordering table. */
+void *func_80023F0C(u8 *src, u32 *ot) {
+    s32 count;
+    u32 *ot_slot;
+
+    count = *(s32 *)src;
+    src += 4;
+    if (count != 0) {
+        u32 prim_len = 0x06000000;
+        JpMdlG3 *m = (JpMdlG3 *)src;
+        do {
+            u8 *p = D_1F800164;
+            gte_ldv3c(src + 0xC);
+            gte_rtpt();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 >= 0) {
+                gte_nclip();
+                gte_stopz(&D_1F800070);
+                if (D_1F800070 > 0) {
+                    gte_avsz3();
+                    gte_stotz(&ot_slot);
+                    gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
+                    if (*(u16 *)(p + 0xA) < 241 || *(u16 *)(p + 0x12) < 241 || *(u16 *)(p + 0x1A) < 241) {
+                        if (*(u16 *)(p + 8) < 321 || *(u16 *)(p + 0x10) < 321 || *(u16 *)(p + 0x18) < 321) {
+                            *(u32 *)(p + 4) = m->rgb0;
+                            *(u32 *)(p + 0xC) = m->rgb1;
+                            *(u32 *)(p + 0x14) = m->rgb2;
+                            ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
+                            if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                u32 tag = *ot_slot;
+                                *ot_slot = (u32)p;
+                                ((PrimTag *)p)->tag = tag | prim_len;
+                                D_1F800164 += 0x1C;
+                            }
+                        }
+                    }
+                }
+            }
+            src += 0x40;
+            m++;
+            count--;
+        } while (count != 0);
+    }
+    return src;
+}
+
+/* Project, cull, and submit counted unlit Gouraud quads (POLY_G4) to the ordering table. */
+void *func_800240CC(u8 *src, u32 *ot) {
+    s32 count;
+    u32 *ot_slot;
+
+    count = *(s32 *)src;
+    src += 4;
+    if (count != 0) {
+        u32 prim_len = 0x08000000;
+        JpMdlG4 *m = (JpMdlG4 *)src;
+        do {
+            u8 *p = D_1F800164;
+            gte_ldv3c(src + 0x10);
+            gte_rtpt();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 >= 0) {
+                gte_nclip();
+                gte_stopz(&D_1F800070);
+                if (D_1F800070 > 0) {
+                    gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
+                    gte_ldv0(src + 0x28);
+                    gte_rtps();
+                    gte_stflg(&D_1F800070);
+                    if (D_1F800070 >= 0) {
+                        gte_avsz4();
+                        gte_stotz(&ot_slot);
+                        gte_stsxy(p + 0x20);
+                        if (*(u16 *)(p + 0xA) < 241 || *(u16 *)(p + 0x12) < 241 || *(u16 *)(p + 0x1A) < 241 || *(u16 *)(p + 0x22) < 241) {
+                            if (*(u16 *)(p + 8) < 321 || *(u16 *)(p + 0x10) < 321 || *(u16 *)(p + 0x18) < 321 || *(u16 *)(p + 0x20) < 321) {
+                                *(u32 *)(p + 4) = m->rgb0;
+                                *(u32 *)(p + 0xC) = m->rgb1;
+                                *(u32 *)(p + 0x14) = m->rgb2;
+                                *(u32 *)(p + 0x1C) = m->rgb3;
+                                ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
+                                if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                    u32 tag = *ot_slot;
+                                    *ot_slot = (u32)p;
+                                    ((PrimTag *)p)->tag = tag | prim_len;
+                                    D_1F800164 += 0x24;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            src += 0x54;
+            m++;
+            count--;
+        } while (count != 0);
+    }
+    return src;
+}
+
+/* Project, light with optional fade, cull, and submit counted flat triangles (POLY_F3). */
+void *func_80024300(u8 *obj, u8 *src, u32 *ot) {
+    s32 count;
+    u32 *ot_slot;
+    u32 col;
+
+    count = *(s32 *)src;
+    src += 4;
+    if (count != 0) {
+        u32 prim_len = 0x04000000;
+        u8 *dst = src;
+        do {
+            gte_ldv3c(src + 4);
+            gte_rtpt();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 >= 0) {
+                gte_nclip();
+                gte_stopz(&D_1F800070);
+                if (D_1F800070 > 0) {
+                    u8 *p;
+                    gte_avsz3();
+                    gte_stotz(&ot_slot);
+                    p = D_1F800164;
+                    gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0xC), *(u32 *)(p + 0x10));
+                    if (*(u16 *)(p + 0xA) < 241 || *(u16 *)(p + 0xE) < 241 || *(u16 *)(p + 0x12) < 241) {
+                        if (*(u16 *)(p + 8) < 321 || *(u16 *)(p + 0xC) < 321 || *(u16 *)(p + 0x10) < 321) {
+                            col = *(u32 *)(src + 0x24);
+                            if (obj[0xE] != 0) {
+                                col = 0x20000000;
+                                col |= (u32)JP_CLAMP_SUB(src[0x26], obj[0xD]) << 16;
+                                col |= (u32)JP_CLAMP_SUB(src[0x25], obj[0xD]) << 8;
+                                col |= (u32)JP_CLAMP_SUB(src[0x24], obj[0xD]);
+                            }
+                            gte_ldrgb(&col);
+                            gte_ldv0(src + 0x1C);
+                            gte_nccs();
+                            gte_strgb(p + 4);
+                            *(u32 *)dst = *(u32 *)(p + 4);
+                            dst[3] = 0x21;
+                            ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
+                            if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                u32 tag = *ot_slot;
+                                *ot_slot = (u32)p;
+                                ((PrimTag *)p)->tag = tag | prim_len;
+                                D_1F800164 += 0x14;
+                            }
+                        }
+                    }
+                }
+            }
+            src += 0x28;
+            dst += 0x28;
+            count--;
+        } while (count != 0);
+    }
+    return src;
+}
+
+/* Project, light with optional fade, cull, and submit counted flat quads (POLY_F4). */
+void *func_8002457C(u8 *obj, u8 *src, u32 *ot) {
+    s32 count;
+    u32 *ot_slot;
+    u32 col;
+
+    count = *(s32 *)src;
+    src += 4;
+    if (count != 0) {
+        u32 prim_len = 0x05000000;
+        u8 *dst = src;
+        do {
+            gte_ldv3c(src + 4);
+            gte_rtpt();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 >= 0) {
+                gte_nclip();
+                gte_stopz(&D_1F800070);
+                if (D_1F800070 > 0) {
+                    u8 *p = D_1F800164;
+                    gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0xC), *(u32 *)(p + 0x10));
+                    gte_ldv0(src + 0x1C);
+                    gte_rtps();
+                    gte_stflg(&D_1F800070);
+                    if (D_1F800070 >= 0) {
+                        gte_avsz4();
+                        gte_stotz(&ot_slot);
+                        gte_stsxy(p + 0x14);
+                        if (*(u16 *)(p + 0xA) < 241 || *(u16 *)(p + 0xE) < 241 || *(u16 *)(p + 0x12) < 241 || *(u16 *)(p + 0x16) < 241) {
+                            if (*(u16 *)(p + 8) < 321 || *(u16 *)(p + 0xC) < 321 || *(u16 *)(p + 0x10) < 321 || *(u16 *)(p + 0x14) < 321) {
+                                col = *(u32 *)(src + 0x2C);
+                                if (obj[0xE] != 0) {
+                                    col = 0x28000000;
+                                    col |= (u32)JP_CLAMP_SUB(src[0x2E], obj[0xD]) << 16;
+                                    col |= (u32)JP_CLAMP_SUB(src[0x2D], obj[0xD]) << 8;
+                                    col |= (u32)JP_CLAMP_SUB(src[0x2C], obj[0xD]);
+                                }
+                                gte_ldrgb(&col);
+                                gte_ldv0(src + 0x24);
+                                gte_nccs();
+                                gte_strgb(p + 4);
+                                *(u32 *)dst = *(u32 *)(p + 4);
+                                dst[3] = 0x29;
+                                ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
+                                if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                    u32 tag = *ot_slot;
+                                    *ot_slot = (u32)p;
+                                    ((PrimTag *)p)->tag = tag | prim_len;
+                                    D_1F800164 += 0x18;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            src += 0x30;
+            dst += 0x30;
+            count--;
+        } while (count != 0);
+    }
+    return src;
+}
+
+/* Render all eight polygon groups of a static model (lit when lit is nonzero, else unlit). */
+void func_80026694(u8 *model, u32 *ot, u8 *obj, u8 lit) {
+    model = func_80022B20(model, ot);
+    model = func_80022CF0(model, ot);
+    model = func_80022F34(model, ot);
+    model = func_8002311C(model, ot);
+    if (lit != 0) {
+        model = func_80024300(obj, model, ot);
+        model = func_8002457C(obj, model, ot);
+        model = func_8002374C(model, ot);
+        func_80023914(model, ot);
+    } else {
+        model = func_80023B64(model, ot);
+        model = func_80023D04(model, ot);
+        model = func_80023F0C(model, ot);
+        func_800240CC(model, ot);
+    }
+}
+
+/* Render all eight polygon groups of a lit static model with no object overrides. */
+void func_80027600(u8 *model, u32 *ot) {
+    model = func_80022B20(model, ot);
+    model = func_80022CF0(model, ot);
+    model = func_80022F34(model, ot);
+    model = func_8002311C(model, ot);
+    model = func_80023384(model, ot);
+    model = func_80023534(model, ot);
+    model = func_8002374C(model, ot);
+    func_80023914(model, ot);
+}
+
+/* Project and submit counted FT4 quads with object UVs, then submit trailing G4 quads. */
+void func_800279E8(u8 *src, s32 b, s32 c) {
+    u32 *ot = (u32 *)b;
+    u8 *obj = (u8 *)c;
+    s32 count;
+    u32 *ot_slot;
+
+    src += 4;
+    count = *(s32 *)src;
+    src += 4;
+    if (count != 0) {
+        u32 prim_len = 0x09000000;
+        JpMdlFT4 *m = (JpMdlFT4 *)src;
+        do {
+            gte_ldv3c(src + 0x14);
+            gte_rtpt();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 >= 0) {
+                gte_nclip();
+                gte_stopz(&D_1F800070);
+                if (D_1F800070 > 0) {
+                    u8 *p = D_1F800164;
+                    gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
+                    gte_ldv0(src + 0x2C);
+                    gte_rtps();
+                    gte_stflg(&D_1F800070);
+                    if (D_1F800070 >= 0) {
+                        u32 tag;
+                        gte_avsz4();
+                        gte_stotz(&ot_slot);
+                        gte_stsxy(p + 0x20);
+                        *(u32 *)(p + 4) = m->rgb0;
+                        *(u16 *)(p + 0xE) = m->clut;
+                        *(u16 *)(p + 0x16) = m->tpage;
+                        *(u16 *)(p + 0xC) = *(u16 *)(obj + 0x6C);
+                        *(u16 *)(p + 0x14) = *(u16 *)(obj + 0x6E);
+                        *(u16 *)(p + 0x1C) = *(u16 *)(obj + 0x70);
+                        *(u16 *)(p + 0x24) = *(u16 *)(obj + 0x72);
+                        ot_slot = (u32 *)(D_1F8001E0 + 0xC);
+                        tag = *ot_slot;
+                        *ot_slot = (u32)p;
+                        ((PrimTag *)p)->tag = tag | prim_len;
+                        D_1F800164 += 0x28;
+                    }
+                }
+            }
+            src += 0x34;
+            m++;
+            count--;
+        } while (count != 0);
+    }
+    func_80023914(src + 0x14, ot);
+}
+
+/* Render all eight polygon groups of an animated model using a separate vertex buffer. */
+void func_80026E48(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
+    s32 count;
+    u32 *ot_slot;
+    u32 col;
+    /* Keep primitive length tag in t6 so loop color/fade temporaries take t5. */
+    register u32 prim_len asm("t6");
+
+/* Match retail v0/v1 register assignment for the OT range check and chain link. */
+#define JP_ANIM_LINK(p, step) \
+    do { \
+        register u8 *_ot_base asm("v1"); \
+        register u32 _ot_off asm("v0"); \
+        ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot); \
+        _ot_base = D_1F8001E0; \
+        _ot_off = (u32)((u8 *)ot_slot - _ot_base); \
+        if (_ot_off < 0xCA0) { \
+            register u32 _ot_tag asm("v1") = *ot_slot; \
+            *ot_slot = (u32)(p); \
+            ((PrimTag *)(p))->tag = _ot_tag | prim_len; \
+            D_1F800164 += (step); \
+        } \
+    } while (0)
+
+    count = *(s32 *)model;
+    model += 4;
+    if (count != 0) {
+        JpMdlFT3 *m;
+        prim_len = 0x07000000;
+        m = (JpMdlFT3 *)model;
+        do {
+            u8 *p = D_1F800164;
+            gte_ldv3c(verts);
+            gte_rtpt();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 >= 0) {
+                gte_nclip();
+                gte_stopz(&D_1F800070);
+                if (D_1F800070 > 0) {
+                    gte_avsz3();
+                    gte_stotz(&ot_slot);
+                    gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
+                    *(u32 *)(p + 4) = m->rgb0;
+                    *(u32 *)(p + 0xC) = m->uv0_clut;
+                    *(u32 *)(p + 0x14) = m->uv1_tpage;
+                    *(u16 *)(p + 0x1C) = m->uv2;
+                    JP_ANIM_LINK(p, 0x20);
+                }
+            }
+            model += 0x28;
+            m++;
+            verts += 0x20;
+            count--;
+        } while (count != 0);
+    }
+
+    count = *(s32 *)model;
+    model += 4;
+    if (count != 0) {
+        u8 *m;
+        prim_len = 0x09000000;
+        m = model;
+        do {
+            u8 *p = D_1F800164;
+            gte_ldv3c(verts);
+            gte_rtpt();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 >= 0) {
+                gte_nclip();
+                gte_stopz(&D_1F800070);
+                if (D_1F800070 > 0) {
+                    gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
+                    gte_ldv0(verts + 0x18);
+                    gte_rtps();
+                    gte_stflg(&D_1F800070);
+                    if (D_1F800070 >= 0) {
+                        gte_avsz4();
+                        gte_stotz(&ot_slot);
+                        gte_stsxy(p + 0x20);
+                        *(u32 *)(p + 4) = *(u32 *)m;
+                        *(u32 *)(p + 0xC) = *(u32 *)(m + 4);
+                        *(u32 *)(p + 0x14) = *(u32 *)(m + 8);
+                        *(u16 *)(p + 0x1C) = *(u16 *)(m + 0xC);
+                        *(u16 *)(p + 0x24) = *(u16 *)(m + 0x10);
+                        JP_ANIM_LINK(p, 0x28);
+                    }
+                }
+            }
+            model += 0x34;
+            m += 0x34;
+            verts += 0x28;
+            count--;
+        } while (count != 0);
+    }
+
+    count = *(s32 *)model;
+    model += 4;
+    if (count != 0) {
+        JpMdlGT3 *m;
+        prim_len = 0x09000000;
+        m = (JpMdlGT3 *)model;
+        do {
+            u8 *p = D_1F800164;
+            gte_ldv3c(verts);
+            gte_rtpt();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 >= 0) {
+                gte_nclip();
+                gte_stopz(&D_1F800070);
+                if (D_1F800070 > 0) {
+                    gte_avsz3();
+                    gte_stotz(&ot_slot);
+                    gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x14), *(u32 *)(p + 0x20));
+                    *(u32 *)(p + 4) = m->rgb0;
+                    *(u32 *)(p + 0x10) = m->rgb1;
+                    *(u32 *)(p + 0x1C) = m->rgb2;
+                    *(u32 *)(p + 0xC) = m->uv0_clut;
+                    *(u32 *)(p + 0x18) = m->uv1_tpage;
+                    *(u16 *)(p + 0x24) = m->uv2;
+                    JP_ANIM_LINK(p, 0x28);
+                }
+            }
+            model += 0x30;
+            m++;
+            verts += 0x30;
+            count--;
+        } while (count != 0);
+    }
+
+    count = *(s32 *)model;
+    model += 4;
+    if (count != 0) {
+        JpMdlGT4 *m;
+        prim_len = 0x0C000000;
+        m = (JpMdlGT4 *)model;
+        do {
+            u8 *p = D_1F800164;
+            gte_ldv3c(verts);
+            gte_rtpt();
+            gte_stflg(&D_1F800070);
+            if (D_1F800070 >= 0) {
+                gte_nclip();
+                gte_stopz(&D_1F800070);
+                if (D_1F800070 > 0) {
+                    gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x14), *(u32 *)(p + 0x20));
+                    gte_ldv0(verts + 0x18);
+                    gte_rtps();
+                    gte_stflg(&D_1F800070);
+                    if (D_1F800070 >= 0) {
+                        gte_avsz4();
+                        gte_stotz(&ot_slot);
+                        gte_stsxy(p + 0x2C);
+                        *(u32 *)(p + 4) = m->rgb0;
+                        *(u32 *)(p + 0x10) = m->rgb1;
+                        *(u32 *)(p + 0x1C) = m->rgb2;
+                        *(u32 *)(p + 0x28) = m->rgb3;
+                        *(u32 *)(p + 0xC) = m->uv0_clut;
+                        *(u32 *)(p + 0x18) = m->uv1_tpage;
+                        *(u16 *)(p + 0x24) = m->uv2;
+                        *(u16 *)(p + 0x30) = m->uv3;
+                        JP_ANIM_LINK(p, 0x34);
+                    }
+                }
+            }
+            model += 0x40;
+            m++;
+            verts += 0x40;
+            count--;
+        } while (count != 0);
+    }
+
+    if (lit != 0) {
+        count = *(s32 *)model;
+        model += 4;
+        if (count != 0) {
+            prim_len = 0x04000000;
+            do {
+                /* Keep packet pointer in t2 so the model color pointer stays in t1. */
+                register u8 *p asm("t2") = D_1F800164;
+                gte_ldv3c(verts);
+                gte_rtpt();
+                gte_stflg(&D_1F800070);
+                if (D_1F800070 >= 0) {
+                    gte_nclip();
+                    gte_stopz(&D_1F800070);
+                    if (D_1F800070 > 0) {
+                        gte_avsz3();
+                        gte_stotz(&ot_slot);
+                        gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0xC), *(u32 *)(p + 0x10));
+                        if (obj[0xE] == 1) {
+                            col = 0x20000000;
+                            col |= (u32)JP_CLAMP_SUB(model[0x26], 0x20) << 16;
+                            col |= (u32)JP_CLAMP_SUB(model[0x25], 0x20) << 8;
+                            col |= (u32)JP_CLAMP_SUB(model[0x24], 0x20);
+                        } else {
+                            col = *(u32 *)(model + 0x24);
+                        }
+                        gte_ldrgb(&col);
+                        gte_ldv0(verts + 0x18);
+                        gte_nccs();
+                        gte_strgb(p + 4);
+                        JP_ANIM_LINK(p, 0x14);
+                    }
+                }
+                model += 0x28;
+                verts += 0x20;
+                count--;
+            } while (count != 0);
+        }
+
+        count = *(s32 *)model;
+        model += 4;
+        if (count != 0) {
+            prim_len = 0x05000000;
+            do {
+                u8 *p = D_1F800164;
+                gte_ldv3c(verts);
+                gte_rtpt();
+                gte_stflg(&D_1F800070);
+                if (D_1F800070 >= 0) {
+                    gte_nclip();
+                    gte_stopz(&D_1F800070);
+                    if (D_1F800070 > 0) {
+                        gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0xC), *(u32 *)(p + 0x10));
+                        gte_ldv0(verts + 0x18);
+                        gte_rtps();
+                        gte_stflg(&D_1F800070);
+                        if (D_1F800070 >= 0) {
+                            gte_avsz4();
+                            gte_stotz(&ot_slot);
+                            gte_stsxy(p + 0x14);
+                            if (obj[0xE] == 1) {
+                                col = 0x28000000;
+                                col |= (u32)JP_CLAMP_SUB(model[0x2E], 0x20) << 16;
+                                col |= (u32)JP_CLAMP_SUB(model[0x2D], 0x20) << 8;
+                                col |= (u32)JP_CLAMP_SUB(model[0x2C], 0x20);
+                            } else {
+                                col = *(u32 *)(model + 0x2C);
+                            }
+                            gte_ldrgb(&col);
+                            gte_ldv0(verts + 0x20);
+                            gte_nccs();
+                            gte_strgb(p + 4);
+                            JP_ANIM_LINK(p, 0x18);
+                        }
+                    }
+                }
+                model += 0x30;
+                verts += 0x28;
+                count--;
+            } while (count != 0);
+        }
+
+        count = *(s32 *)model;
+        model += 4;
+        if (count != 0) {
+            prim_len = 0x06000000;
+            do {
+                u8 *p = D_1F800164;
+                gte_ldv3c(verts);
+                gte_rtpt();
+                gte_stflg(&D_1F800070);
+                if (D_1F800070 >= 0) {
+                    gte_nclip();
+                    gte_stopz(&D_1F800070);
+                    if (D_1F800070 > 0) {
+                        gte_avsz3();
+                        gte_stotz(&ot_slot);
+                        gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
+                        col = *(u32 *)(model + 0x3C);
+                        gte_ldrgb(&col);
+                        gte_ldv3c(verts + 0x18);
+                        gte_ncct();
+                        gte_strgb3_m(*(u32 *)(p + 4), *(u32 *)(p + 0xC), *(u32 *)(p + 0x14));
+                        JP_ANIM_LINK(p, 0x1C);
+                    }
+                }
+                model += 0x40;
+                verts += 0x30;
+                count--;
+            } while (count != 0);
+        }
+
+        count = *(s32 *)model;
+        model += 4;
+        if (count != 0) {
+            prim_len = 0x08000000;
+            do {
+                u8 *p = D_1F800164;
+                gte_ldv3c(verts);
+                gte_rtpt();
+                gte_stflg(&D_1F800070);
+                if (D_1F800070 >= 0) {
+                    gte_nclip();
+                    gte_stopz(&D_1F800070);
+                    if (D_1F800070 > 0) {
+                        gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
+                        gte_ldv0(verts + 0x18);
+                        gte_rtps();
+                        gte_stflg(&D_1F800070);
+                        if (D_1F800070 >= 0) {
+                            gte_avsz4();
+                            gte_stotz(&ot_slot);
+                            gte_stsxy(p + 0x20);
+                            col = *(u32 *)(model + 0x50);
+                            gte_ldrgb(&col);
+                            gte_ldv0(verts + 0x38);
+                            gte_nccs();
+                            gte_strgb(p + 0x1C);
+                            gte_ldv3c(verts + 0x20);
+                            gte_ncct();
+                            gte_strgb3_m(*(u32 *)(p + 4), *(u32 *)(p + 0xC), *(u32 *)(p + 0x14));
+                            JP_ANIM_LINK(p, 0x24);
+                        }
+                    }
+                }
+                model += 0x54;
+                verts += 0x40;
+                count--;
+            } while (count != 0);
+        }
+    } else {
+        count = *(s32 *)model;
+        model += 4;
+        if (count != 0) {
+            u32 *rgb;
+            prim_len = 0x04000000;
+            rgb = (u32 *)model;
+            do {
+                u8 *p = D_1F800164;
+                gte_ldv3c(verts);
+                gte_rtpt();
+                gte_stflg(&D_1F800070);
+                if (D_1F800070 >= 0) {
+                    gte_nclip();
+                    gte_stopz(&D_1F800070);
+                    if (D_1F800070 > 0) {
+                        gte_avsz3();
+                        gte_stotz(&ot_slot);
+                        gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0xC), *(u32 *)(p + 0x10));
+                        if (*(u16 *)(p + 0xA) < 241 || *(u16 *)(p + 0xE) < 241 || *(u16 *)(p + 0x12) < 241) {
+                            if (*(u16 *)(p + 8) < 321 || *(u16 *)(p + 0xC) < 321 || *(u16 *)(p + 0x10) < 321) {
+                                *(u32 *)(p + 4) = *rgb;
+                                JP_ANIM_LINK(p, 0x14);
+                            }
+                        }
+                    }
+                }
+                model += 0x28;
+                verts += 0x20;
+                rgb = (u32 *)((u8 *)rgb + 0x28);
+                count--;
+            } while (count != 0);
+        }
+
+        count = *(s32 *)model;
+        model += 4;
+        if (count != 0) {
+            u32 *rgb;
+            prim_len = 0x05000000;
+            rgb = (u32 *)model;
+            do {
+                u8 *p = D_1F800164;
+                gte_ldv3c(verts);
+                gte_rtpt();
+                gte_stflg(&D_1F800070);
+                if (D_1F800070 >= 0) {
+                    gte_nclip();
+                    gte_stopz(&D_1F800070);
+                    if (D_1F800070 > 0) {
+                        gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0xC), *(u32 *)(p + 0x10));
+                        gte_ldv0(verts + 0x18);
+                        gte_rtps();
+                        gte_stflg(&D_1F800070);
+                        if (D_1F800070 >= 0) {
+                            gte_avsz4();
+                            gte_stotz(&ot_slot);
+                            gte_stsxy(p + 0x14);
+                            if (*(u16 *)(p + 0xA) < 241 || *(u16 *)(p + 0xE) < 241 || *(u16 *)(p + 0x12) < 241 || *(u16 *)(p + 0x16) < 241) {
+                                if (*(u16 *)(p + 8) < 321 || *(u16 *)(p + 0xC) < 321 || *(u16 *)(p + 0x10) < 321 || *(u16 *)(p + 0x14) < 321) {
+                                    *(u32 *)(p + 4) = *rgb;
+                                    JP_ANIM_LINK(p, 0x18);
+                                }
+                            }
+                        }
+                    }
+                }
+                model += 0x30;
+                verts += 0x28;
+                rgb = (u32 *)((u8 *)rgb + 0x30);
+                count--;
+            } while (count != 0);
+        }
+
+        count = *(s32 *)model;
+        model += 4;
+        if (count != 0) {
+            JpMdlG3 *m;
+            prim_len = 0x06000000;
+            m = (JpMdlG3 *)model;
+            do {
+                u8 *p = D_1F800164;
+                gte_ldv3c(verts);
+                gte_rtpt();
+                gte_stflg(&D_1F800070);
+                if (D_1F800070 >= 0) {
+                    gte_nclip();
+                    gte_stopz(&D_1F800070);
+                    if (D_1F800070 > 0) {
+                        gte_avsz3();
+                        gte_stotz(&ot_slot);
+                        gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
+                        if (*(u16 *)(p + 0xA) < 241 || *(u16 *)(p + 0x12) < 241 || *(u16 *)(p + 0x1A) < 241) {
+                            if (*(u16 *)(p + 8) < 321 || *(u16 *)(p + 0x10) < 321 || *(u16 *)(p + 0x18) < 321) {
+                                *(u32 *)(p + 4) = m->rgb0;
+                                *(u32 *)(p + 0xC) = m->rgb1;
+                                *(u32 *)(p + 0x14) = m->rgb2;
+                                JP_ANIM_LINK(p, 0x1C);
+                            }
+                        }
+                    }
+                }
+                model += 0x40;
+                verts += 0x30;
+                m++;
+                count--;
+            } while (count != 0);
+        }
+
+        count = *(s32 *)model;
+        model += 4;
+        if (count != 0) {
+            prim_len = 0x08000000;
+            do {
+                u8 *p = D_1F800164;
+                gte_ldv3c(verts);
+                gte_rtpt();
+                gte_stflg(&D_1F800070);
+                if (D_1F800070 >= 0) {
+                    gte_nclip();
+                    gte_stopz(&D_1F800070);
+                    if (D_1F800070 > 0) {
+                        gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
+                        gte_ldv0(verts + 0x28);
+                        gte_rtps();
+                        gte_stflg(&D_1F800070);
+                        if (D_1F800070 >= 0) {
+                            gte_avsz4();
+                            gte_stotz(&ot_slot);
+                            gte_stsxy(p + 0x20);
+                            if (*(u16 *)(p + 0xA) < 241 || *(u16 *)(p + 0x12) < 241 || *(u16 *)(p + 0x1A) < 241 || *(u16 *)(p + 0x22) < 241) {
+                                if (*(u16 *)(p + 8) < 321 || *(u16 *)(p + 0x10) < 321 || *(u16 *)(p + 0x18) < 321 || *(u16 *)(p + 0x20) < 321) {
+                                    *(u32 *)(p + 4) = ((JpMdlG4 *)model)->rgb0;
+                                    *(u32 *)(p + 0xC) = ((JpMdlG4 *)model)->rgb1;
+                                    *(u32 *)(p + 0x14) = ((JpMdlG4 *)model)->rgb2;
+                                    *(u32 *)(p + 0x1C) = ((JpMdlG4 *)model)->rgb3;
+                                    JP_ANIM_LINK(p, 0x24);
+                                }
+                            }
+                        }
+                    }
+                }
+                verts += 0x40;
+                model += 0x54;
+                count--;
+            } while (count != 0);
+        }
+    }
+#undef JP_ANIM_LINK
+}
+
+#undef JP_CLAMP_SUB
+
+#else
 #ifdef VERSION_EU
 #define MDL_CLIP_H 256
 #else
@@ -1787,6 +3243,7 @@ void func_800279E8(u8 *a, s32 b, s32 c)
     r = (u8 *)func_80024EEC(c, a, a + 4, b);
     func_80025C14(r + 0x14, r + 0x18, (void *)b);
 }
+#endif /* VERSION_JP */
 
 /* Subtract a scaled delta from each vertex in eight counted polygon groups. */
 void func_80027A30(u8 *dest, u8 *target, s32 amount)
@@ -1817,6 +3274,16 @@ void func_80027A30(u8 *dest, u8 *target, s32 amount)
         count--; \
     }
 
+#ifdef VERSION_JP
+    APPLY_GROUP(0, 0x20, 0x20, 3);
+    APPLY_GROUP(0, 0x28, 0x28, 4);
+    APPLY_GROUP(0, 0x30, 0x30, 3);
+    APPLY_GROUP(0, 0x40, 0x40, 4);
+    APPLY_GROUP(0, 0x20, 0x20, 3);
+    APPLY_GROUP(0, 0x28, 0x28, 4);
+    APPLY_GROUP(0, 0x30, 0x30, 3);
+    APPLY_GROUP(0, 0x40, 0x40, 4);
+#else
     APPLY_GROUP(8, 0x20, 0x20, 3);
     APPLY_GROUP(8, 0x28, 0x28, 4);
     APPLY_GROUP(0x10, 0x28, 0x30, 3);
@@ -1825,6 +3292,7 @@ void func_80027A30(u8 *dest, u8 *target, s32 amount)
     APPLY_GROUP(4, 0x30, 0x28, 4);
     APPLY_GROUP(0xC, 0x40, 0x30, 3);
     APPLY_GROUP(0x10, 0x54, 0x40, 4);
+#endif
 
 #undef APPLY_GROUP
 #undef APPLY_VERTEX
@@ -1833,6 +3301,110 @@ void func_80027A30(u8 *dest, u8 *target, s32 amount)
 
 /* Copy eight counted blocks using their respective record sizes. */
 void func_80028638(u8 *source, u8 *dest) {
+#ifdef VERSION_JP
+    s32 count;
+
+    count = *(s32 *)source;
+    source += 4;
+    while (count != 0) {
+        memcpy(dest + 0x00, source + 0x10, 8);
+        memcpy(dest + 0x08, source + 0x18, 8);
+        memcpy(dest + 0x10, source + 0x20, 8);
+        source += 0x28;
+        dest += 0x20;
+        count--;
+    }
+
+    count = *(s32 *)source;
+    source += 4;
+    while (count != 0) {
+        memcpy(dest + 0x00, source + 0x14, 8);
+        memcpy(dest + 0x08, source + 0x1C, 8);
+        memcpy(dest + 0x10, source + 0x24, 8);
+        memcpy(dest + 0x18, source + 0x2C, 8);
+        source += 0x34;
+        dest += 0x28;
+        count--;
+    }
+
+    count = *(s32 *)source;
+    source += 4;
+    while (count != 0) {
+        memcpy(dest + 0x00, source + 0x18, 8);
+        memcpy(dest + 0x08, source + 0x20, 8);
+        memcpy(dest + 0x10, source + 0x28, 8);
+        source += 0x30;
+        dest += 0x30;
+        count--;
+    }
+
+    count = *(s32 *)source;
+    source += 4;
+    while (count != 0) {
+        memcpy(dest + 0x00, source + 0x20, 8);
+        memcpy(dest + 0x08, source + 0x28, 8);
+        memcpy(dest + 0x10, source + 0x30, 8);
+        memcpy(dest + 0x18, source + 0x38, 8);
+        source += 0x40;
+        dest += 0x40;
+        count--;
+    }
+
+    count = *(s32 *)source;
+    source += 4;
+    while (count != 0) {
+        memcpy(dest + 0x00, source + 0x04, 8);
+        memcpy(dest + 0x08, source + 0x0C, 8);
+        memcpy(dest + 0x10, source + 0x14, 8);
+        memcpy(dest + 0x18, source + 0x1C, 8);
+        source += 0x28;
+        dest += 0x20;
+        count--;
+    }
+
+    count = *(s32 *)source;
+    source += 4;
+    while (count != 0) {
+        memcpy(dest + 0x00, source + 0x04, 8);
+        memcpy(dest + 0x08, source + 0x0C, 8);
+        memcpy(dest + 0x10, source + 0x14, 8);
+        memcpy(dest + 0x18, source + 0x1C, 8);
+        memcpy(dest + 0x20, source + 0x24, 8);
+        source += 0x30;
+        dest += 0x28;
+        count--;
+    }
+
+    count = *(s32 *)source;
+    source += 4;
+    while (count != 0) {
+        memcpy(dest + 0x00, source + 0x0C, 8);
+        memcpy(dest + 0x08, source + 0x14, 8);
+        memcpy(dest + 0x10, source + 0x1C, 8);
+        memcpy(dest + 0x18, source + 0x24, 8);
+        memcpy(dest + 0x20, source + 0x2C, 8);
+        memcpy(dest + 0x28, source + 0x34, 8);
+        source += 0x40;
+        dest += 0x30;
+        count--;
+    }
+
+    count = *(s32 *)source;
+    source += 4;
+    while (count != 0) {
+        memcpy(dest + 0x00, source + 0x10, 8);
+        memcpy(dest + 0x08, source + 0x18, 8);
+        memcpy(dest + 0x10, source + 0x20, 8);
+        memcpy(dest + 0x18, source + 0x28, 8);
+        memcpy(dest + 0x20, source + 0x30, 8);
+        memcpy(dest + 0x28, source + 0x38, 8);
+        memcpy(dest + 0x30, source + 0x40, 8);
+        memcpy(dest + 0x38, source + 0x48, 8);
+        source += 0x54;
+        dest += 0x40;
+        count--;
+    }
+#else
     u16 lengths[8];
     s16 i = 0;
 
@@ -1860,6 +3432,7 @@ void func_80028638(u8 *source, u8 *dest) {
         }
         i++;
     } while (i < 8);
+#endif
 }
 
 #ifdef VERSION_EU
@@ -1876,6 +3449,7 @@ void func_80025B4C(void)
 }
 #endif
 
+#ifndef VERSION_JP
 /* Reset some event flags and re-init. */
 void func_80028728(void)
 {
@@ -2175,6 +3749,7 @@ s16 func_80028D70(s16 port) {
     }
     return buttons;
 }
+#endif
 
 extern u8 D_8009C3E7;
 extern u8 D_800121A8[], D_800121C8[];
@@ -2222,7 +3797,11 @@ void func_80029008(void)
 {
     u8 *p = D_800B0770;
     if (*p) {
+#ifdef VERSION_JP
+        if (D_8009BCC8 == 6 && D_8009BCCA < 2) {
+#else
         if (*(s32 *)&D_8009BCC8 == 6) {
+#endif
             if (D_800B0778) D_800B0778--;
         } else {
             func_8002907C(p);
@@ -2230,7 +3809,9 @@ void func_80029008(void)
     }
 }
 
+#ifndef VERSION_JP
 INCLUDE_RODATA("asm/nonmatchings/main_80022C08", D_80010368);
+#endif
 
 extern s16 D_8007C280[], D_8007C288[];
 
@@ -2300,20 +3881,37 @@ void func_8002907C(u8 *p)
 #define CHARGE (D_800B07C8 + 4)
 #define FLASH_TIME (D_800B07C8 + 8)
 #define FLASH_FRAME (D_800B07C8 + 12)
+#ifdef VERSION_JP
+#define ITEM_COUNT (D_8009C104 - 4)
+#define ITEM_GAUGE D_8009C104
+#else
 #define ITEM_COUNT (&D_8009BCF8 + 0x408)
 #define ITEM_GAUGE (&D_8009BCF8 + 0x40C)
+#endif
         for (i = 0; i < 3; i++) {
+#ifndef VERSION_JP
             u8 *item = &D_8009BCF8;
+#endif
             u8 *mode = &D_800A5464;
 
+#ifdef VERSION_JP
+            if (D_8009C40C[D_8007C280[i]] && D_8009BCF8 == D_8007C288[i]) {
+#else
             if (D_8009C40C[D_8007C280[i]] && *item == D_8007C288[i]) {
+#endif
                 switch (*mode) {
                 case 0:
                     if (!--CHARGE[i]) {
                         CHARGE[i] = 3;
+#ifdef VERSION_JP
+                        if (++ITEM_GAUGE[i] >= 60) {
+                            *mode = 1;
+                            ITEM_GAUGE[i] = 60;
+#else
                         if (++(&D_8009BCF8)[0x40F] >= 60) {
                             *mode = 1;
                             (&D_8009BCF8)[0x40F] = 60;
+#endif
                             CHARGE[i] = 0;
                             FLASH_FRAME[i] = 1;
                             FLASH_TIME[i] = 6;
@@ -2326,7 +3924,11 @@ void func_8002907C(u8 *p)
                     CHARGE[i] = 120;
                     FLASH_TIME[i] = 0;
                     FLASH_FRAME[i] = 0;
+#ifdef VERSION_JP
+                    ITEM_GAUGE[i] = 0;
+#else
                     (&D_8009BCF8)[0x40F] = 0;
+#endif
                     break;
                 case 3:
                     FLASH_TIME[i] = 0;
@@ -2380,6 +3982,13 @@ void func_8002907C(u8 *p)
         break;
     }
 }
+
+#ifdef VERSION_JP
+/* Reset the score counter to zero. */
+void func_8002780C(void) {
+    D_8009BCD4 = 0;
+}
+#endif
 
 extern u32 D_8007C290[];
 
@@ -2511,6 +4120,18 @@ s32 func_80029944(s32 id, s32 amount)
 
 /* Increase health up to the current cap, save early overflow, and mirror the result. */
 u8 func_80029A84(void) {
+#ifdef VERSION_JP
+    if (D_8009C3E7 == 0) {
+        if (D_8009BCD9 < 8) {
+            D_8009BCD8 = D_800A5432 = D_800A5430 = ++D_8009BCD9;
+        } else {
+            D_8009C3E8++;
+        }
+    } else if (D_8009BCD9 < 16) {
+        D_8009BCD8 = D_800A5432 = D_800A5430 = ++D_8009BCD9;
+    }
+    return D_8009BCD9;
+#else
     u8 value;
 
     if (D_8009C3E7 == 0) {
@@ -2525,6 +4146,7 @@ u8 func_80029A84(void) {
     value = D_8009BCD9;
     D_8009BCD8 = D_800A5432 = D_800A5430 = value;
     return value;
+#endif
 }
 
 /* Add D_8009C3E8 to a counter (capped at 16), play sound 10 and mirror the value; returns D_8009BCD8. */
@@ -2630,10 +4252,20 @@ s32 func_80029CDC(Obj *obj) {
         break;
     case 1:
         if (turn->tick != 90) {
+#ifdef VERSION_JP
+            if (++turn->tick == 46) {
+                D_8009BCA4 = 0;
+                D_8009BCDD = 3;
+                if (D_8009BCC8 == 0 || D_8009BCC8 == 3 || D_8009BCC8 == 4) {
+                    func_80020C00(1);
+                }
+            }
+#else
             if (++turn->tick == 26) {
                 D_8009BCA4 = 0;
                 D_8009BCDD = 3;
             }
+#endif
             do {
                 /* Keep the X product in v1 to leave a0 for the quotient. */
                 register s32 product __asm__("v1") = turn->dx;
@@ -2689,7 +4321,11 @@ s32 func_80029CDC(Obj *obj) {
         }
         turn->yaw = turn->angle;
         turn->pitch = turn->tilt;
+#ifdef VERSION_JP
+        if (turn->done) {
+#else
         if (turn->done || D_8009BCDD == 1) {
+#endif
             turn->step++;
         }
         break;
@@ -2743,7 +4379,11 @@ void func_8002A240(u8 *o) {
 
     pl = &D_800A5398;
     c = pl->unk0;
+#ifdef VERSION_JP
+    if (c < 4) {
+#else
     if (c < 4 || c == 7) {
+#endif
         s16 v;
         s16 cx;
         s16 *q;
@@ -3423,7 +5063,11 @@ void func_8002B3E8(u8 *obj, s32 force) {
                 D_1F8000E6 = 0;
             }
         }
+#ifdef VERSION_JP
+    } else if (D_8009C9D8[0] & 0x1000) {
+#else
     } else if (D_8009C9D8[0] & 0x10) {
+#endif
         if (force || *(s32 *)(obj + 0x20) <= -0xA00) {
             func_8002B110(obj);
         } else {
@@ -3444,7 +5088,11 @@ void func_8002B3E8(u8 *obj, s32 force) {
                 }
             }
         }
+#ifdef VERSION_JP
+    } else if (D_8009C9D8[0] & 0x4000) {
+#else
     } else if (D_8009C9D8[0] & 0x40) {
+#endif
         if (force || *(s32 *)(obj + 0x20) >= 0xA00) {
             func_8002B278(obj);
         } else {

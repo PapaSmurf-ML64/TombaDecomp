@@ -67,7 +67,9 @@ u8 func_8001E118(s32 i, s32 alternate, s32 arg) {
             func_8001E3EC(i, 1, 1, arg);
             func_8001ECD8(i, 1);
             func_80020DDC(2);
+#ifndef VERSION_JP
             func_80021110();
+#endif
         }
     }
     return D_8009C10C[i];
@@ -109,7 +111,9 @@ u8 func_8001E31C(s32 i, s32 arg) {
             func_8001E3EC(i, 1, 1, arg);
             func_8001ECD8(i, 1);
             func_80020DDC(2);
+#ifndef VERSION_JP
             func_80021110();
+#endif
         }
     }
     return D_8009C10C[i];
@@ -146,10 +150,144 @@ extern s8 **D_80102000;
 extern s8 **D_80119334;
 extern s8 **D_801177F8;
 
+#ifdef VERSION_JP
+extern s8 *D_80071A20[];
+extern u8 D_80071A54[];
+#endif
+
 /* Create the objects listed for this index in the current stage and area. */
 void func_8001E3EC(s32 i, s32 mode, s32 duration, s32 arg) {
     s16 x, y;
     u16 *data;
+#ifdef VERSION_JP
+    u8 *slotEntry;
+    s32 count, first, special;
+    s8 *p;
+    Obj *o;
+    s32 type;
+
+    if (i == 1) {
+        x = D_800A53AA - D_800A38C2;
+        y = D_800A53AE - D_1F8000F2;
+        duration = 1;
+    }
+    data = (u16 *)D_1F80039C;
+    data = (u16 *)((u8 *)data + data[4]);
+    slotEntry = D_800776D0[D_8009BCC8];
+    slotEntry += i;
+    data = (u16 *)((u8 *)data + *(*slotEntry == 255 ? data + 1 : data + *slotEntry));
+    count = 0;
+    if (*slotEntry == 255) {
+        p = D_80071A20[7];
+    } else {
+        p = D_80071A20[D_80071A54[i]];
+    }
+    first = 0;
+    {
+        u8 *bc9b = &D_8009BC9B;
+        *bc9b = 1;
+        special = 0;
+        for (; *p != -1; p += 4) {
+            s16 *depth;
+            u8 *state;
+            SVec2 *pos;
+            s32 one;
+            u8 *flag;
+
+            o = (Obj *)func_80018594();
+            do {
+                one = 1;
+                pos = &D_800774F2;
+                flag = bc9b + 0xC;
+                depth = &D_800A53B2;
+                state = (u8 *)depth + 0x84;
+                break;
+            } while (1);
+            if (o) {
+                register s32 enabled asm("v0") = 1;
+                o->unk0 = enabled;
+                o->unk2 = enabled;
+                o->unk3 = mode;
+                o->unkD = enabled;
+                o->unk8 = 0x7D16;
+                o->unk1E = 0;
+                o->unkF = -90;
+                o->unk2E = one;
+                {
+                    register s32 flags asm("v1") = o->unk1C;
+                    flags |= 0x80;
+                    o->unk1C = flags;
+                }
+                o->unk20 = duration;
+                {
+                    register u8 *volatile *slot asm("v1") = D_1F80033C;
+                    register u8 *header asm("v0") = *slot;
+                    register u8 *base asm("v1") = *slot;
+                    *(u8 **)((u8 *)o + 0xA0) = base + *(s32 *)(header + 4);
+                }
+                if (i == one) {
+                    register s32 fy asm("a0");
+                    s32 z, fx;
+                    do {
+                        o->x.w = fx = (x - 160) << 16;
+                        o->y.w = fy = y << 16;
+                        o->z.w = (*depth + 10) << 16;
+                        o->unk30 = fx;
+                        o->unk34 = fy;
+                        break;
+                    } while (1);
+                    z = *depth + 10;
+                    o->unk38 = z << 16;
+                } else {
+                    o->x.w = pos->x << 16;
+                    o->y.w = pos->y << 16;
+                    o->z.w = 0;
+                    o->unk30 = pos->x << 16;
+                    o->unk34 = pos->y << 16;
+                    o->unk38 = 0;
+                }
+                o->unkC = count++;
+                {
+                    register s32 entry asm("v0") = *data++;
+                    register s32 t asm("a0") = p[3] & 15;
+                    *(u16 *)o->padBC = entry & 0xFFF;
+                    *(u16 *)((u8 *)o + 0xC0) = D_800774F8[t];
+                    o->unkC4 = p[1] * 12;
+                    *(u16 *)&o->unkC6 = p[2] * 12;
+                    *(u16 *)o->padC8 = D_80077508[t][0];
+                    *(u16 *)(o->padC8 + 2) = D_8007750A[t][0];
+                }
+                *(u16 *)&o->unkCC = (u8)p[3];
+                if (arg && !first) {
+                    /* Keep local 1 in v1 so loop-invariant one stays in t1. */
+                    register s32 oneFlag asm("v1") = 1;
+                    *(u16 *)(o->padCD + 3) = *flag;
+                    *flag = oneFlag;
+                    flag[3] = oneFlag;
+                    if (!state[0] || state[0xE] < 2) {
+                        ((Obj *)(state - 0x9E))->unk4 = 5;
+                        ((Obj *)(state - 0x9E))->unk5 = 0;
+                        ((Obj *)(state - 0x9E))->unk6 = 0;
+                        ((Obj *)(state - 0x9E))->unk7 = 0;
+                    } else if (!flag[1]) {
+                        flag[-1] = oneFlag;
+                    }
+                    *(u16 *)(o->padCD + 1) = arg;
+                    first = 1;
+                } else {
+                    *(u16 *)(o->padCD + 1) = 0;
+                }
+                if (i == 15 && mode == one && !special) {
+                    special = 1;
+                    o->unkD2 = 39;
+                    *(u16 *)(o->padCD + 1) = 2;
+                } else {
+                    o->unkD2 = 0;
+                }
+            }
+        }
+    }
+#else
     /* Keep the masked halfword in v0 while forming the type index. */
     register s32 entry asm("v0");
     s32 count, first, special;
@@ -480,6 +618,7 @@ void func_8001E3EC(s32 i, s32 mode, s32 duration, s32 arg) {
         }
     }
 #endif
+#endif
 }
 
 typedef struct { u32 addr : 24; u32 len : 8; } SpriteLoadTag;
@@ -519,6 +658,23 @@ s16 func_8001EA40(s32 item) {
     D_800AFF18[slot].h = height;
     D_800AFF18[slot].unk9 = attr;
 
+#ifdef VERSION_JP
+    for (strip = 0; strip < 5; strip++) {
+        packet = (SpriteLoadTag *)D_1F800164;
+        rect.x = D_800AFF18[slot].u;
+        rect.y = D_800AFF18[slot].v + (height / 5) * strip;
+        rect.w = width;
+        rect.h = height / 5;
+        SetDrawLoad(packet, &rect);
+        dest = (u16 *)(packet + 4);
+        for (i = 0; i < width * (height / 5); i++) {
+            *dest++ = *src++;
+        }
+        packet->addr = ((SpriteLoadTag *)D_1F8001E0)[1].addr;
+        ((SpriteLoadTag *)D_1F8001E0)[1].addr = (u32)packet;
+        D_1F800164 += 0x44;
+    }
+#else
     for (strip = 0; strip < 4; strip++) {
         packet = (SpriteLoadTag *)D_1F800164;
         rect.x = D_800AFF18[slot].u;
@@ -534,6 +690,7 @@ s16 func_8001EA40(s32 item) {
         ((SpriteLoadTag *)D_1F8001E0)[1].addr = (u32)packet;
         D_1F800164 += 0x44;
     }
+#endif
     return slot;
 }
 
@@ -601,6 +758,8 @@ void func_8001ECD8(s32 i, s32 mode) {
             obj->x.w = (count * 8 + 160 - j * 16) << 16;
 #ifdef VERSION_EU
             obj->y.w = 160 << 16;
+#elif defined(VERSION_JP)
+            obj->y.w = 112 << 16;
 #else
             obj->y.w = 144 << 16;
 #endif

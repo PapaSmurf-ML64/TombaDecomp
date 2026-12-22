@@ -41,10 +41,12 @@ extern u16 D_1F8003D8;
 /* Set startup defaults in scratchpad and game-state globals. */
 void func_80016A18(void)
 {
+#ifndef VERSION_JP
     D_8009EB5A = 0xFFFF;
     D_8009EB7C = 0xFFFF;
     D_1F8003D3 = 0xFF;
     D_1F8003D2 = 0xFF;
+#endif
 #ifdef VERSION_EU
     D_8009C864 = 4;
 #endif
@@ -63,6 +65,7 @@ void func_80016A18(void)
     D_1F8001C4 = 0;
     D_1F8001C5 = 0;
     D_1F8003CC = 0;
+#ifndef VERSION_JP
     D_8009C9DA = 0;
     D_8009C9DE = 0;
     D_8009C940 = 0;
@@ -73,6 +76,7 @@ void func_80016A18(void)
 #else
     D_8009C864 = 0;
     D_8009C866 = 8;
+#endif
 #endif
 }
 
@@ -142,6 +146,20 @@ void func_80016C4C(u8 r, u8 g, u8 b) {
     D_8009D6BE = 256;
     D_8009E3CC = 256;
     D_8009E3CE = 256;
+#elif defined(VERSION_JP)
+    SetDefDrawEnv(draw, 384, 256, 320, 224);
+    disp = draw - 0x14;
+    SetDefDispEnv(disp, 704, 256, 320, 224);
+    SetDefDrawEnv(draw + 0xD10, 704, 256, 320, 224);
+    SetDefDispEnv(draw + 0xCFC, 384, 256, 320, 224);
+    D_8009D6B8 = 0;
+    D_8009D6BA = 8;
+    D_8009D6BC = 256;
+    D_8009D6BE = 224;
+    D_8009E3C8 = 0;
+    D_8009E3CA = 8;
+    D_8009E3CC = 256;
+    D_8009E3CE = 224;
 #else
     SetDefDrawEnv(draw, 384, 256, 320, 224);
     disp = draw - 0x14;
@@ -166,10 +184,12 @@ void func_80016C4C(u8 r, u8 g, u8 b) {
     D_8009E3ED = r;
     D_8009E3EE = g;
     D_8009E3EF = b;
+#ifndef VERSION_JP
     D_8009D6B8 = D_8009C864;
     D_8009D6BA = D_8009C866;
     D_8009E3C8 = D_8009C864;
     D_8009E3CA = D_8009C866;
+#endif
     PutDispEnv(disp);
     PutDrawEnv(draw);
 }
@@ -372,8 +392,36 @@ void func_8001731C(int idx) { THREAD_SLOTS[idx].unk0 |= 0x10; }
 /* Clear flag 0x10 on thread slot idx. */
 void func_80017348(int idx) { THREAD_SLOTS[idx].unk0 &= ~0x10; }
 
-/* Advance both scratchpad tick counters. */
+#ifdef VERSION_JP
+extern u16 D_1F8001FA;
+extern volatile u32 D_800A1380;
+extern volatile u16 D_800A1382;
+extern volatile u16 D_800A1384;
+extern volatile u16 D_800A1386;
+extern u16 D_8009E4B6;
+u32 PadRead(s32);
+#endif
+
+/* Advance both scratchpad tick counters (and poll PadRead in JP). */
 void func_80017374(void) {
+#ifdef VERSION_JP
+    volatile u16 *pad = (volatile u16 *)&D_800A1380;
+    u16 old1, cur1, old2, cur2, tick;
+
+    D_800A1384 = *pad;
+    D_800A1386 = D_800A1382;
+    *(volatile u32 *)pad = PadRead(1);
+    old1 = D_800A1384;
+    cur1 = *pad;
+    old2 = D_800A1386;
+    cur2 = D_800A1382;
+    tick = D_1F8001F6 + 1;
+    D_1F8001E8 = D_1F8001E8 + 1;
+    (void)D_1F8001E8;
+    D_1F8001FA = cur1 & ~old1;
+    D_8009E4B6 = cur2 & ~old2;
+    D_1F8001F6 = tick;
+#else
     u16 tick;
 
     D_1F8001E8 = D_1F8001E8 + 1;
@@ -381,6 +429,7 @@ void func_80017374(void) {
     /* Keep the original discarded scratchpad read. */
     (void)D_1F8001E8;
     D_1F8001F6 = tick + 1;
+#endif
 }
 
 /* Tick sleeping threads: state 1 slots count down unk2 and become state 2 (runnable) at 0. */
@@ -400,6 +449,40 @@ void func_80017418(int *slot, int entry)
     slot[0] = entry;
     slot[1] = GetGp();
 }
+
+#ifdef VERSION_JP
+s32 OpenTIM(void *data);
+s32 ReadTIM(TimImage *image);
+
+/* Load both pixel and CLUT data from a TIM image into VRAM. */
+void func_80016ACC(void *data)
+{
+    TimImage image;
+
+    OpenTIM(data);
+    ReadTIM(&image);
+    DrawSync(0);
+    LoadImage(image.pixelRect, image.pixelData);
+    if (image.mode & 8) {
+        LoadImage(image.clutRect, image.clutData);
+    }
+    DrawSync(0);
+}
+
+/* Load only CLUT data from a TIM image into VRAM. */
+void func_80016B38(void *data)
+{
+    TimImage image;
+
+    OpenTIM(data);
+    ReadTIM(&image);
+    DrawSync(0);
+    if (image.mode & 8) {
+        LoadImage(image.clutRect, image.clutData);
+    }
+    DrawSync(0);
+}
+#endif
 
 /* LoadImage wrapper taking the RECT as four shorts. */
 void func_8001745C(void *p, short x, short y, short w, short h)
@@ -499,6 +582,7 @@ void func_80017614(void)
     D_1F800240 = 0;
 }
 
+#ifndef VERSION_JP
 extern int D_1F800200;
 extern unsigned char D_1F8003CE;
 /* Reset camera/scratchpad state (camera offsets, RNG seed 0x45, misc flags). */
@@ -523,6 +607,9 @@ void func_80017734(void)
     D_1F8003D3 = 0xFF;
     D_8009EBA0 = 0;
 }
+#else
+extern int D_1F800200;
+#endif
 
 extern u8 D_1F8001AB, D_1F8001B3;
 extern u8 D_8009C3F8, D_8009C411, D_8009C420, D_8009C421, D_8009C422, D_8009C423;
@@ -531,6 +618,91 @@ extern u8 D_8009C427, D_8009C42C, D_8009C42D, D_8009C42E;
 /* Initialize the camera, stage defaults and starting item list. */
 void func_800177D8(void) {
     u16 *stage = &D_8009BCC8;
+#ifdef VERSION_JP
+    /* Keep value in v0 and state in v1 so the camera stores and defaults schedule identically to JP. */
+    register s32 value __asm__("v0");
+    register u32 state __asm__("v1");
+    u32 skipList;
+    s32 enabled;
+
+    memset(stage, 0, 0x988);
+    memset(D_8009BC98, 0, 0x2C);
+    func_80024AEC(&D_1F8000C0.mat);
+    state = (u16)D_8009E744;
+    value = -544;
+    D_1F8000C0.h[5] = value;
+    value = 160;
+    D_1F8000C0.h[7] = value;
+    value = -120;
+    D_1F8000C0.h[9] = value;
+    value = 3;
+    D_1F8000C0.h[1] = 0;
+    D_1F8000C0.h[3] = 0;
+    D_1F8000C0.h[11] = 0;
+    *stage = 0;
+    do {
+        skipList = D_1F8001B3;
+        enabled = 1;
+    } while (0);
+    D_8009BCE8 = value;
+    D_8009BCDF = 0xFF;
+    D_8009BCDA = 9;
+    D_8009BCD9 = 4;
+    D_8009BCD8 = 4;
+    D_8009C338 = 0x5DA;
+    D_8009C33A = 0x639;
+    D_8009BCCA = 0;
+    D_8009C10B[0] = 0;
+    D_8009BCDB = enabled;
+    D_8009C217 = enabled;
+    D_8009C10C[0] = enabled;
+    D_8009C33C = 0x691;
+    D_8009C284 = state;
+
+    if (!skipList) {
+        if (D_1F8001AB) {
+            D_8009C50C[0] = 27;
+            D_8009C50C[1] = 33;
+            D_8009C50C[2] = 34;
+            D_8009C50C[3] = 21;
+            D_8009C50C[4] = 22;
+            D_8009C50C[5] = 23;
+            D_8009C50C[6] = 32;
+            D_8009C50C[7] = 29;
+            D_8009C50C[8] = 24;
+            D_8009C50C[9] = 28;
+            D_8009C50C[10] = 5;
+            D_8009C50C[11] = 6;
+            D_8009C50C[12] = 36;
+            D_8009C50C[13] = 20;
+            D_8009C60C = 14;
+            D_8009C427 = enabled;
+            D_8009C42D = enabled;
+            D_8009C42E = enabled;
+            D_8009C421 = enabled;
+            D_8009C422 = enabled;
+            D_8009C423 = enabled;
+            D_8009C424 = enabled;
+            D_8009C42C = enabled;
+            D_8009C429 = enabled;
+            D_8009C428 = enabled;
+            D_8009C411 = enabled;
+            D_8009C412 = enabled;
+            D_8009C430 = enabled;
+            D_8009C420 = enabled;
+            D_8009C60E = 0x8000;
+        } else {
+            D_8009C50C[0] = 27;
+            D_8009C50C[1] = 32;
+            D_8009C60C = 2;
+            D_8009C427 = enabled;
+            D_8009C42C = enabled;
+            D_8009C60E = 0x8000;
+        }
+    }
+    D_1F8001C8 = 0;
+    D_1F800200 = 0x45;
+#else
     /* Reuse the seed and sentinel registers for the two defaults loaded next.
        The separate blocks keep the scratchpad reads after the camera stores. */
     register s32 value __asm__("v0");
@@ -629,6 +801,7 @@ void func_800177D8(void) {
             D_8009C60E = 0x8000;
         }
     }
+#endif
 }
 
 extern u8 D_8009BC98[], D_1F8003D0, D_800B07AC[];
@@ -641,11 +814,15 @@ void func_80017AE0(void) {
 
     memset(D_8009BC98, 0, 0x2C);
     D_1F8001C6 = 0;
+#ifndef VERSION_JP
     D_8009BCA0.unk3D = 1;
     D_1F8003D0 = 0;
     D_8009C377 = 0;
+#endif
     func_80018F04();
+#ifndef VERSION_JP
     func_80020CB0();
+#endif
 
     value = D_8009BCA0.unk34;
     digits = D_800B07AC;
@@ -660,8 +837,12 @@ void func_80017AE0(void) {
     *digits++ = value % 10;
 }
 
-/* Clear work area D_800A5398 (0x178 bytes). */
+/* Clear work area D_800A5398 (0x168 bytes in JP, 0x178 in US/EU). */
+#ifdef VERSION_JP
+void func_80017CA0(void) { memset(&D_800A5398, 0, 0x168); }
+#else
 void func_80017CA0(void) { memset(&D_800A5398, 0, 0x178); }
+#endif
 
 /* Init pool 0x1F800210: 10 objects of 0x3C bytes at D_800A55C8. */
 void func_80017CCC(void)
@@ -785,8 +966,12 @@ void func_80018094(void)
 /* Clear D_800A38B8 (0x84 bytes). */
 void func_800180C4(void) { memset(D_800A38B8, 0, 0x84); }
 
-/* Clear D_800B00F8 (0x16C bytes). */
+/* Clear D_800B00F8 (0x10C bytes in JP, 0x16C in US/EU). */
+#ifdef VERSION_JP
+void func_800180F0(void) { memset(D_800B00F8, 0, 0x10C); }
+#else
 void func_800180F0(void) { memset(D_800B00F8, 0, 0x16C); }
+#endif
 
 extern u8 D_800A40D4[];
 
@@ -1306,25 +1491,42 @@ void func_80018D7C(void) {
     }
 }
 
-/* Build a 48-cell sprite UV table (15 cells of 4x24 per row starting at v=0x9E). */
+/* Build a 48-cell sprite UV table. */
 void func_80018E58(void)
 {
     int u = 0;
+#ifdef VERSION_JP
+    int v = 0xAA;
+#else
     int v = 0x9E;
+#endif
     int i;
     for (i = 0; i < 48; i++) {
         D_800AFF18[i].u = u;
+#ifdef VERSION_JP
+        u += 5;
+#else
         u += 4;
+#endif
         D_800AFF18[i].unk0 = -1;
         D_800AFF18[i].unk2 = 0;
         D_800AFF18[i].v = v;
+#ifdef VERSION_JP
+        D_800AFF18[i].w = 5;
+        D_800AFF18[i].h = 0x14;
+#else
         D_800AFF18[i].w = 4;
         D_800AFF18[i].h = 0x18;
+#endif
         D_800AFF18[i].unk8 = 0;
         D_800AFF18[i].unk9 = 0;
         if (u >= 0x3C) {
             u = 0;
+#ifdef VERSION_JP
+            v += 0x14;
+#else
             v += 0x18;
+#endif
         }
     }
 }
@@ -1399,7 +1601,11 @@ void func_80019020(void) {
     D_8009E460 = OpenEvent(0xF0000011, 0x8000, 0x2000, NULL);
     D_8009E464 = OpenEvent(0xF0000011, 0x100, 0x2000, NULL);
     D_8009E468 = OpenEvent(0xF0000011, 0x2000, 0x2000, NULL);
+#ifdef VERSION_JP
+    InitCARD(1);
+#else
     InitCARD(0);
+#endif
     ExitCriticalSection();
     StartCARD();
     _bu_init();
@@ -1432,6 +1638,10 @@ void func_8001964C(u8 color, s32 flag);
 extern void func_80025B4C(void);
 #endif
 
+#ifdef VERSION_JP
+void func_8002073C(s32);
+#endif
+
 /* Fade the startup sprites in and out, then hand off to the movie and menu task. */
 void func_800191E0(void) {
     STask *task;
@@ -1448,7 +1658,11 @@ void func_800191E0(void) {
     D_8009C9E4 = 1;
     D_8009E450 = 0;
     func_80023A3C();
+#ifdef VERSION_JP
+    STARTUP_STATE(D_1F8001D4) = 0;
+#else
     STARTUP_STATE(D_1F8001D4) = 9;
+#endif
     D_1F8001D4->unk4A = 0;
     D_1F8001D4->unk4C = 0;
     SetDispMask(0);
@@ -1456,9 +1670,13 @@ void func_800191E0(void) {
         switch (STARTUP_STATE(D_1F8001D4)) {
         case 0:
             D_1F8001CE = 0;
+#ifdef VERSION_JP
+            func_8002073C(0);
+#else
             func_800223A0(0);
             func_800223A0(1);
             func_800222B8(0, 1);
+#endif
             D_1F8001C4 = 0;
             D_1F8001C5 = 0;
             memset(D_1F8001A0, 0, 36);
@@ -1490,6 +1708,7 @@ void func_800191E0(void) {
             D_1F8001D4->unk4C = 0;
             func_800172C4((int)func_80019844);
             break;
+#ifndef VERSION_JP
         case 9:
             SetDispMask(0);
             D_1F8001CE = 0;
@@ -1547,11 +1766,13 @@ void func_800191E0(void) {
                 func_8001964C(D_1F8001D4->pad50[10], 1);
             }
             break;
+#endif
         }
         func_800171D4(1);
     }
 }
 
+#ifndef VERSION_JP
 extern OptPosition D_80076E40[];
 
 /* Submit startup sprites and draw-mode packets to ordering-table entry 1. */
@@ -1588,4 +1809,5 @@ void func_8001964C(u8 color, s32 flag) {
         p++;
     }
 }
+#endif
 

@@ -13,13 +13,20 @@ extern void SpuSetKey(s32, s32);
 extern void SsSeqSetVol(s16, s16, s16);
 extern u8 D_8007775C[];
 extern u8 D_80077758[];
+#ifdef VERSION_JP
+extern s16 *D_80071D70[];
+#endif
+#ifndef VERSION_JP
 void func_80021110(void);
+#endif
 extern s16 D_80078F80[];
 extern u8 D_800791A0[][8];
 extern s32 SpuReserveReverbWorkArea(s32);
 extern s32 SpuSetReverbDepth(void *);
 extern u32 SpuSetReverbVoice(s32, u32);
+#ifndef VERSION_JP
 extern s32 func_8001FF28(s32);
+#endif
 extern s16 D_800A3030[];
 extern s16 D_800A2790, D_8009B074, D_8009B078;
 extern u8 D_1F8001CF;
@@ -124,8 +131,13 @@ done:;
 /* Set the indexed movie location and issue CD command 0x15 on success. */
 void func_8001F158(s16 i)
 {
+#ifdef VERSION_JP
+    if (CdControl(2, D_800791A0[*D_80071D70[i]], 0))
+        CdControlF(0x15, 0);
+#else
     if (CdControl(2, D_800791A0[D_80078F80[D_8007775C[i]]], 0))
         CdControlF(0x15, 0);
+#endif
 }
 
 extern TileRect D_8009B028[], D_8009B03C;
@@ -259,7 +271,11 @@ upper:
 
 init:
         func_8001F5D0(&D_8009B010, 384, 256, 704, 256);
+#ifdef VERSION_JP
+        func_8001F634(D_800791A0[*D_80071D70[D_1F8001CD]]);
+#else
         func_8001F634(D_800791A0[D_80078F80[D_8007775C[D_1F8001CD]]]);
+#endif
         (*(u16 *)((u8 *)D_1F8001D4 + 0x48))++;
         while (!func_8001EFE8(&D_8009B010)) {}
         goto yield;
@@ -398,7 +414,9 @@ s32 func_8001FD20(u16 voice);
 s32 func_8001FD80(s32 command);
 s32 func_8001FDC4(s32 command);
 s32 func_8001FE60(s32 command);
+#ifndef VERSION_JP
 void func_80021148(void);
+#endif
 
 /* Refresh voice priorities, drain the sound queue and advance volume and pitch. */
 void func_8001F6D4(void) {
@@ -434,6 +452,27 @@ void func_8001F6D4(void) {
         D_8009C9F0--;
     }
 
+#ifdef VERSION_JP
+    if (D_8009B07C) {
+        if (--D_8009B080 == 0) {
+            D_8009B080 = D_8009B084;
+            if (D_8009B088 < 0) {
+                D_8009B08C += D_8009B088;
+                if (D_8009B08C <= 0) {
+                    if (D_800A2790 != -1) {
+                        SsSeqStop(D_800A2790);
+                        SsSeqClose(D_800A2790);
+                        D_800A2790 = -1;
+                    }
+                    D_8009B07C = 0;
+                }
+            } else if (D_8009B08C >= D_8009B090) {
+                D_8009B07C = 0;
+            }
+            SsSeqSetVol(D_800A2790, D_8009B08C, D_8009B08C);
+        }
+    }
+#else
     if (!D_8009B074 && D_8009B07C) {
         if (--D_8009B080 == 0) {
             D_8009B080 = D_8009B084;
@@ -454,6 +493,7 @@ void func_8001F6D4(void) {
         }
         SsSeqSetVol(D_800A2790, D_8009B08C, D_8009B08C);
     }
+#endif
     if (D_8009B094) {
         if (--D_8009B098 == 0) {
             D_8009B098 = D_8009B09C;
@@ -473,12 +513,14 @@ void func_8001F6D4(void) {
             D_8009B094 = 0;
         }
     }
+#ifndef VERSION_JP
     if (D_8009B074) {
         func_80021110();
         if (D_8009E430 != -1 && !SsIsEos(D_8009E430, 0)) {
             func_80021148();
         }
     }
+#endif
 }
 
 extern s16 D_800A306A[], D_1F8003A8[];
@@ -587,6 +629,7 @@ s32 func_8001FE60(s32 x)
     return 0;
 }
 
+#ifndef VERSION_JP
 /* Allocate an SPU voice 0x10..0x17: first free one, else one whose priority is >= the sound priority; -1 if none. */
 s32 func_8001FF28(s32 id)
 {
@@ -610,10 +653,24 @@ s32 func_8001FF28(s32 id)
     }
     return -1;
 }
+#endif
 
 /* Play the sound and return its allocated channel. */
 s32 func_8001FFE8(s32 id) {
+#ifdef VERSION_JP
+    s32 i, channel;
+
+    for (i = 0x17; i >= 0x10; i--) {
+        if (D_8009E438[i] == 0 && D_800A3050[i - 0x10] == -1) {
+            channel = i;
+            goto found;
+        }
+    }
+    channel = -1;
+found:
+#else
     s32 channel = func_8001FF28(id);
+#endif
 
     if (channel == -1) {
         return -1;
@@ -627,27 +684,100 @@ s32 func_8001FFE8(s32 id) {
 /* Play sound id with param a (command 0x8000|a, then 0x400|id); returns channel or -1. */
 s32 func_80020058(s32 id, s32 arg)
 {
+#ifdef VERSION_JP
+    /* Keep sound id in s1 and arg in a0 across the free-voice scan. */
+    register s32 sid __asm__("s1") = id;
+    register s32 arg0 __asm__("a0") = arg;
+    s32 i, ch;
+    for (i = 0x17; i >= 0x10; i--) {
+        if (D_8009E438[i] == 0 && D_800A3050[i - 0x10] == -1) {
+            ch = i;
+            goto found;
+        }
+    }
+    ch = -1;
+found:
+    if (ch == -1)
+        return -1;
+    if (func_80020EEC((arg0 & 0xFF) | 0x8000, ch) == -1)
+        return -1;
+    if (func_80020EEC((sid & 0x3FF) | 0x400, ch) != -1)
+        D_800A3030[ch] = sid;
+    return ch;
+#else
     s32 ch = func_8001FF28(id);
     if (ch == -1 || func_80020EEC((arg & 0xFF) | 0x8000, ch) == -1)
         return -1;
     if (func_80020EEC((id & 0x3FF) | 0x400, ch) != -1)
         D_800A3030[ch] = id;
     return ch;
+#endif
 }
 
 /* Like func_80020058 with commands 0x8100 / 0x800. */
 s32 func_800200EC(s32 id, s32 arg)
 {
+#ifdef VERSION_JP
+    /* Keep sound id in s1 and arg in a0 across the free-voice scan. */
+    register s32 sid __asm__("s1") = id;
+    register s32 arg0 __asm__("a0") = arg;
+    s32 i, ch;
+    for (i = 0x17; i >= 0x10; i--) {
+        if (D_8009E438[i] == 0 && D_800A3050[i - 0x10] == -1) {
+            ch = i;
+            goto found;
+        }
+    }
+    ch = -1;
+found:
+    if (ch == -1)
+        return -1;
+    if (func_80020EEC((arg0 & 0xFF) | 0x8100, ch) == -1)
+        return -1;
+    if (func_80020EEC((sid & 0x3FF) | 0x800, ch) != -1)
+        D_800A3030[ch] = sid;
+    return ch;
+#else
     s32 ch = func_8001FF28(id);
     if (ch == -1 || func_80020EEC((arg & 0xFF) | 0x8100, ch) == -1)
         return -1;
     if (func_80020EEC((id & 0x3FF) | 0x800, ch) != -1)
         D_800A3030[ch] = id;
     return ch;
+#endif
 }
 
 /* Set both sound parameters and start playback on the selected channel. */
 s32 func_80020180(s32 id, s32 first, s32 second) {
+#ifdef VERSION_JP
+    /* Keep sound id in s1, first in a0, and second in s3 across the free-voice scan. */
+    register s32 sid __asm__("s1") = id;
+    register s32 arg0 __asm__("a0") = first;
+    register s32 arg2 __asm__("s3") = second;
+    s32 i, channel;
+
+    for (i = 0x17; i >= 0x10; i--) {
+        if (D_8009E438[i] == 0 && D_800A3050[i - 0x10] == -1) {
+            channel = i;
+            goto found;
+        }
+    }
+    channel = -1;
+found:
+    if (channel == -1) {
+        return -1;
+    }
+    if (func_80020EEC((arg0 & 0xFF) | 0x8000, channel) == -1) {
+        return -1;
+    }
+    if (func_80020EEC((arg2 & 0xFF) | 0x8100, channel) == -1) {
+        return -1;
+    }
+    if (func_80020EEC((sid & 0x3FF) | 0xC00, channel) != -1) {
+        D_800A3030[channel] = sid;
+    }
+    return channel;
+#else
     u16 stage = D_8009BCC8;
     s32 channel;
 
@@ -664,10 +794,58 @@ s32 func_80020180(s32 id, s32 first, s32 second) {
         D_800A3030[channel] = id;
     }
     return channel;
+#endif
 }
 
 /* Stop the previous pitch change and queue a new timed effect on an allocated voice. */
 s32 func_80020264(s32 id, s32 interval, s32 step, s32 duration) {
+#ifdef VERSION_JP
+    u8 *entry;
+    s32 channel;
+    s32 i;
+
+    if (D_8009B094) {
+        u16 voice = D_8009B0A8;
+
+        if (D_8009E438[voice]) {
+            D_8009BC28[voice] = 15;
+            SsUtKeyOffV(voice);
+        }
+        D_8009B094 = 0;
+    }
+    entry = (u8 *)(D_80077AEC[D_800778E4[(u16)id * 2]] + D_800778E5[(u16)id * 2]);
+    D_8009B0AC = D_1F8003A8[entry[0]];
+    D_8009B0B0 = entry[1];
+    D_8009B0B4 = D_8009B0BC = entry[3];
+    D_8009B0B8 = D_8009B0C0 = 0;
+    for (i = 0x17; i >= 0x10; i--) {
+        if (D_8009E438[i] == 0 && D_800A3050[i - 0x10] == -1) {
+            channel = i;
+            goto found;
+        }
+    }
+    channel = -1;
+found:
+    if (channel == -1) {
+        return -1;
+    }
+    if (func_80020EEC(id & 0x3FF, channel) == -1) {
+        return -1;
+    }
+    if (func_80020EEC((interval & 0xFF) | 0xA000, channel) == -1) {
+        return -1;
+    }
+    if (func_80020EEC((step & 0xFF) | 0xA100, channel) == -1) {
+        return -1;
+    }
+    if (func_80020EEC((duration & 0xFF) | 0xA200, channel) == -1) {
+        return -1;
+    }
+    if (func_80020EEC(0xA300, channel) != -1) {
+        D_800A3030[channel] = id;
+    }
+    return channel;
+#else
     u16 sound;
     u8 *entry;
     s32 channel;
@@ -699,27 +877,64 @@ s32 func_80020264(s32 id, s32 interval, s32 step, s32 duration) {
         D_800A3030[channel] = sound;
     }
     return channel;
+#endif
 }
 
 extern s16 D_1F8003A8[];
 /* Key on the voice allocated for sound id using its table entry (pitch from D_1F8003A8). */
 s32 func_80020434(s32 id)
 {
+#ifdef VERSION_JP
+    /* Keep sound id in v1 across the free-voice scan. */
+    register s32 sid __asm__("v1") = id;
+    s32 i, ch;
+    u8 *e;
+    for (i = 0x17; i >= 0x10; i--) {
+        if (D_8009E438[i] == 0 && D_800A3050[i - 0x10] == -1) {
+            ch = i;
+            goto found;
+        }
+    }
+    ch = -1;
+found:
+    sid = (sid & 0x3FF) * 2;
+    e = (u8 *)(D_80077AEC[D_800778E4[sid]] + D_800778E5[sid]);
+    return SsUtKeyOnV((s16)ch, D_1F8003A8[e[0]], e[1], e[2], e[3], 0, e[4], e[4]);
+#else
     s32 ch = func_8001FF28(id);
     u8 *e;
     id = (id & 0x3FF) * 2;
     e = (u8 *)(D_80077AEC[D_800778E4[id]] + D_800778E5[id]);
     return SsUtKeyOnV((s16)ch, D_1F8003A8[e[0]], e[1], e[2], e[3], 0, e[4], e[4]);
+#endif
 }
 
 /* Like func_80020434 but with an explicit note. */
 s32 func_800204E0(s32 id, s16 note)
 {
+#ifdef VERSION_JP
+    /* Keep sound id in v1 across the free-voice scan. */
+    register s32 sid __asm__("v1") = id;
+    s32 i, ch;
+    u8 *e;
+    for (i = 0x17; i >= 0x10; i--) {
+        if (D_8009E438[i] == 0 && D_800A3050[i - 0x10] == -1) {
+            ch = i;
+            goto found;
+        }
+    }
+    ch = -1;
+found:
+    sid = (sid & 0x3FF) * 2;
+    e = (u8 *)(D_80077AEC[D_800778E4[sid]] + D_800778E5[sid]);
+    return SsUtKeyOnV((s16)ch, D_1F8003A8[e[0]], e[1], e[2], note, 0, e[4], e[4]);
+#else
     s32 ch = func_8001FF28(id);
     u8 *e;
     id = (id & 0x3FF) * 2;
     e = (u8 *)(D_80077AEC[D_800778E4[id]] + D_800778E5[id]);
     return SsUtKeyOnV((s16)ch, D_1F8003A8[e[0]], e[1], e[2], note, 0, e[4], e[4]);
+#endif
 }
 
 /* Send sound command 0x1000|x. */
@@ -798,7 +1013,9 @@ void func_800210A8(s32 mode, s16 depth);
 /* Start the stage sequence with adjusted volume and area-specific reverb. */
 s32 func_80020778(s16 depth) {
     /* Keep the fade target in v1 and copy a1 to s0 across SsSeqSetVol. */
+#ifndef VERSION_JP
     register s16 value __asm__("$16");
+#endif
     register s32 adjusted __asm__("$5");
     register s32 target __asm__("$3");
     u16 *stage;
@@ -808,7 +1025,9 @@ s32 func_80020778(s16 depth) {
         SsSeqClose(D_800A2790);
         D_800A2790 = -1;
     }
+#ifndef VERSION_JP
     D_8009B074 = 0;
+#endif
     D_8009BC58 = D_1F8003A8[D_80077CE8[0][1]];
     D_800A2790 = SsSeqOpen(D_8009C998[D_80077CE8[0][0]], D_8009BC58);
     SsSetMVol(100, 100);
@@ -891,10 +1110,15 @@ s32 func_80020778(s16 depth) {
             }
             break;
         }
+#ifdef VERSION_JP
+        SsSeqSetVol(D_800A2790, adjusted, adjusted);
+        D_8009B07C = 0;
+#else
         value = adjusted;
         SsSeqSetVol(D_800A2790, value, value);
         D_8009B078 = value;
         D_8009B07C = 0;
+#endif
     }
     if (depth < 0) {
         /* Keep the row and area separate from the shared stage index in a0. */
@@ -920,6 +1144,10 @@ s32 func_80020AF0(s32 i) {
     D_8009BC58 = D_1F8003A8[D_80077D40[i][1]];
     D_800A2790 = SsSeqOpen(D_8009C998[D_80077D40[i][0]], D_8009BC58);
     SsSetMVol(100, 100);
+#ifdef VERSION_JP
+    SsSeqSetVol(D_800A2790, D_80077B8C[i], D_80077B8C[i]);
+    D_8009B07C = 0;
+#else
     {
         /* Set up the table base before scaling the saved index. */
         register s16 *table __asm__("$2") = D_80077B8C;
@@ -936,6 +1164,7 @@ s32 func_80020AF0(s32 i) {
 #else
     D_8009B078 = *volume;
     D_8009B07C = 0;
+#endif
 #endif
     SsSeqPlay(D_800A2790, 1, 1);
     return 0;
@@ -965,6 +1194,7 @@ void func_80020C00(s32 start) {
     }
 }
 
+#ifndef VERSION_JP
 /* Restore the active sequence volume with the stage and area adjustments. */
 void func_80020CB0(void) {
     s32 value;
@@ -1012,6 +1242,7 @@ void func_80020CB0(void) {
     SsSeqSetVol(D_800A2790, value, value);
     D_8009B074 = 0;
 }
+#endif
 
 /* Play a secondary sequence, closing the primary sequence for entry 1. */
 s32 func_80020DDC(s32 i) {
@@ -1063,6 +1294,18 @@ s32 func_80020EEC(command, argument)
 
 /* Stop active sequences, reset voice bookkeeping, and key off all SPU voices. */
 void func_80020FAC(void) {
+#ifdef VERSION_JP
+    if (D_800A2790 != -1) {
+        SsSeqStop(D_800A2790);
+        SsSeqClose(D_800A2790);
+        D_800A2790 = -1;
+    }
+    D_8009B07C = 0;
+    D_8009B094 = 0;
+    D_8009C9F0 = 0;
+    D_800A32F8 = D_8009E638;
+    SpuSetKey(0, 0xFFFFFF);
+#else
     s32 voice;
     s16 *ids;
     s16 *levels;
@@ -1097,6 +1340,7 @@ void func_80020FAC(void) {
     D_800A32F8 = 0;
     D_8009C9F0 = 0;
     SpuSetKey(0, 0xFFFFFF);
+#endif
 }
 
 typedef struct { s32 mask; s32 mode; s16 l, r; s32 pad[3]; } RevAttr;
@@ -1116,11 +1360,13 @@ void func_800210A8(s32 mode, s16 depth)
     SpuSetReverbVoice(0, 0xFF0000);
 }
 
+#ifndef VERSION_JP
 /* Mute the current sequence (volume 0). */
 void func_80021110(void) { D_8009B074 = 1; SsSeqSetVol(D_800A2790, 0, 0); }
 
 /* Restore the current sequence volume. */
 void func_80021148(void) { D_8009B074 = 0; SsSeqSetVol(D_800A2790, D_8009B078, D_8009B078); }
+#endif
 
 /* Key off SPU voices 16 through 23. */
 void func_80021180(s32 unused) { SpuSetKey(0, 0xFF0000); }
@@ -1161,7 +1407,9 @@ void func_800211A4(void) {
     D_8009E638 = 0;
     D_800A32F8 = 0;
     D_8009C9F0 = 0;
+#ifndef VERSION_JP
     D_8009B078 = 0;
+#endif
     D_8009B07C = 0;
     D_8009B094 = 0;
     for (i = 0; i < 24; i++) {

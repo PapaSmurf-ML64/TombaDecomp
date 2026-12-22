@@ -55,7 +55,12 @@ void func_80019844(void) {
     for (;;) {
         D_1F8001F8++;
         func_800223E0();
-        if (STARTUP_STATE(D_1F8001D4) >= 3 && (D_1F8001FC & 0x4008) &&
+        if (STARTUP_STATE(D_1F8001D4) >= 3 &&
+#ifdef VERSION_JP
+            (D_1F8001FC & 0x800) &&
+#else
+            (D_1F8001FC & 0x4008) &&
+#endif
             STARTUP_STATE(D_1F8001D4) != 4) {
             STARTUP_STATE(D_1F8001D4) = 4;
             D_1F8001D4->unk4A = 0;
@@ -89,6 +94,9 @@ void func_80019844(void) {
 
 void func_800E7D5C(void);
 void func_800E7D74(void);
+#ifdef VERSION_JP
+void func_8002073C(s32);
+#endif
 
 /* Run the introductory movie, show the timed screen and prepare the next movie. */
 void func_800199B8(s32 *unused) {
@@ -98,8 +106,12 @@ void func_800199B8(s32 *unused) {
         case 0:
             SetDispMask(0);
             D_1F8001CE = 0;
+#ifdef VERSION_JP
+            func_8002073C(1);
+#else
             func_800223A0(1);
             func_800222B8(1, 1);
+#endif
             D_1F8001D4->unk4C++;
             break;
         case 1:
@@ -156,8 +168,12 @@ void func_800199B8(s32 *unused) {
             SetDispMask(0);
             func_80016C4C(0, 0, 0);
             D_1F8001CE = 0;
+#ifdef VERSION_JP
+            func_8002073C(2);
+#else
             func_800223A0(2);
             func_800222B8(2, 1);
+#endif
             D_1F8001D4->unk4A++;
         }
         break;
@@ -183,8 +199,12 @@ void func_80019CA4(void) {
     case 0:
         SetDispMask(0);
         D_1F8001CE = 0;
+#ifdef VERSION_JP
+        func_8002073C(2);
+#else
         func_800223A0(2);
         func_800222B8(2, 1);
+#endif
         D_1F8001D4->unk4A++;
         break;
     case 1:
@@ -262,9 +282,96 @@ void func_800E7DDC(s32 *paused);
 void func_800E889C(s16 x, s16 y, s32 idx);
 void func_800E8E78(s32 start, s32 mode);
 
+#ifdef VERSION_JP
+const char D_8001007C[] = "  OPTION  ";
+const char D_80010088[] = "LOAD START";
+const char D_80010094[] = "NEW  START";
+extern u8 *D_80071434[];
+extern u8 D_80071440[][2];
+#endif
+
 /* Update the title menu, animating the selection and timing out to the movie. */
 void func_80019E68(s32 *paused) {
     STask *task;
+#ifdef VERSION_JP
+    s32 i;
+
+    switch (D_1F8001D4->unk4A) {
+    case 0:
+        SetDispMask(0);
+        D_1F8001D4->unk4A++;
+        /* fall through */
+    case 1:
+        if (!D_1F8001CC) {
+            func_80016C4C(0, 0, 0);
+            D_1F8001D4->unk4A++;
+        }
+        break;
+    case 2:
+        func_800E7DA4();
+        SetDispMask(1);
+        func_80020AF0(0);
+        func_80023AA4(56, 192, 0, (u8 *)"@1997 WHOOPEE CAMP Co.,Ltd.");
+        TITLE_SELECTION = 0;
+        STARTUP_TIMER(D_1F8001D4) = 972;
+        D_1F8001D4->unk4A++;
+        break;
+    case 3:
+        task = D_1F8001D4;
+        D_1F800164 = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
+        if (--STARTUP_TIMER(task) <= 0) {
+            task->unk4A++;
+        }
+        func_800E7DDC(paused);
+        if (D_8009C9D8[0]) {
+            STARTUP_TIMER(D_1F8001D4) = 972;
+        }
+        if ((D_1F8001FC & 0x1000) && TITLE_SELECTION != 0) {
+            TITLE_SELECTION--;
+            func_8001FFE8(8);
+        }
+        if ((D_1F8001FC & 0x4000) && TITLE_SELECTION < 2) {
+            TITLE_SELECTION++;
+            func_8001FFE8(8);
+        }
+        if (D_1F8001FC & 0x800) {
+            func_80020C00(0);
+            switch (TITLE_SELECTION) {
+            case 0:
+                D_1F8001D4->pad50[0x18] = 0;
+                func_800204E0(10, 10);
+                func_800172C4((int)func_8001A51C);
+                break;
+            case 1:
+                D_1F8001D4->pad50[0x18] = 1;
+                func_800204E0(10, 10);
+                func_800172C4((int)func_8001A51C);
+                break;
+            case 2:
+                STARTUP_STATE(D_1F8001D4) = 2;
+                D_1F8001D4->unk4A = 0;
+                func_800204E0(10, 10);
+                break;
+            }
+        }
+        func_80023AA4(56, 192, 0, (u8 *)"@1997 WHOOPEE CAMP Co.,Ltd.");
+        for (i = 0; i < 3; i++) {
+            func_80023AA4(D_80071440[i][0] * 8, D_80071440[i][1] * 8,
+                          (i == TITLE_SELECTION) ? 3 : 0, D_80071434[i]);
+        }
+        if (D_1F8001F8 & 8) {
+            func_80023AA4(80, 144, 0, (u8 *)"PUSH [START] BUTTON");
+        }
+        func_8001F6D4();
+        break;
+    case 4:
+        func_80020C00(0);
+        *paused = 0;
+        STARTUP_STATE(D_1F8001D4) = 3;
+        D_1F8001D4->unk4A = 0;
+        break;
+    }
+#else
     s32 step;
 
     switch (D_1F8001D4->unk4A) {
@@ -381,6 +488,7 @@ void func_80019E68(s32 *paused) {
         D_1F8001D4->unk4A = 0;
         break;
     }
+#endif
 }
 
 void func_800E75C4(void);
@@ -396,8 +504,12 @@ void func_8001A328(void) {
         func_80020C00(0);
         SetDispMask(0);
         D_1F8001CE = 0;
+#ifdef VERSION_JP
+        func_8002073C(8);
+#else
         func_800223A0(3);
         func_800222B8(8, 1);
+#endif
         D_1F8001D4->unk4A++;
         break;
     case 1:
@@ -423,17 +535,23 @@ void func_8001A328(void) {
         case 2:
             func_800E7960();
             break;
+#ifndef VERSION_JP
         case 3:
             func_800E7A48();
             break;
+#endif
         }
         break;
     case 3:
         func_80020C00(0);
         SetDispMask(0);
         D_1F8001CE = 0;
+#ifdef VERSION_JP
+        func_8002073C(2);
+#else
         func_800223A0(2);
         func_800222B8(2, 1);
+#endif
         D_1F8001D4->unk4A++;
         break;
     case 4:
