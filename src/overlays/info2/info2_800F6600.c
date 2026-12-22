@@ -369,19 +369,29 @@ void func_800F70D8(Obj *obj) {
         D_800A539D = 2;
         D_800A539E = 0;
         D_8009BCA7 = 1;
+#ifndef VERSION_JP
         D_8009BCA6 = 1;
+#endif
         D_8009BCAA = 1;
         /* Store the timer before loading the progress flag. */
         *(volatile s16 *)&obj->unk8 = 60;
         obj->unk6++;
+#ifdef VERSION_JP
+        if (D_8009C13B == 0xFF) {
+#else
         if (D_8009C374 >= 2) {
+#endif
             pos = *(SPos *)&speaker->x;
             pos.x += 16;
             speaker->unk2E = speaker->unk69 - 1;
             speaker->unk90 = func_800307AC(2, 0x30, &pos);
             func_800EDBE8(speaker, 11, 0);
             obj->unk6 = 15;
+#ifdef VERSION_JP
+        } else if (D_8009C13B == 1) {
+#else
         } else if (D_8009C13B) {
+#endif
             speaker->unk2E = speaker->unk69 - 1;
             obj->unk6 = 5;
         } else if (D_8009C62B & 0x10) {
@@ -437,16 +447,28 @@ void func_800F70D8(Obj *obj) {
         func_80022A50(obj);
         if (speaker->unk90->unk4 == 2) {
             speaker->unk90->unk4 = 3;
+#ifdef VERSION_JP
+            func_8001E118(0x2F, 0, 0);
+            D_8009C13B = 1;
+            obj->unk6 = 9;
+#else
             func_8001E220(0x2F, 0, 0);
             obj->unk8 = 330;
             obj->unk6 = 10;
+#endif
         }
         break;
     case 5:
         pos = *(SPos *)&speaker->x;
         pos.x -= 80;
         pos.y += 160;
+#ifdef VERSION_JP
+        *(Obj *volatile *)&speaker->unk90 = func_800307AC(2, 0x2D, &pos);
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+#else
         speaker->unk90 = func_800307AC(2, 0x2D, &pos);
+#endif
         speaker->unk2E = speaker->unk69 - 1;
         func_800EDBE8(speaker, speaker->unk2E + 8, 0);
         obj->unk6++;
@@ -458,6 +480,17 @@ void func_800F70D8(Obj *obj) {
             pos = *(SPos *)&speaker->x;
             pos.x -= 80;
             pos.y += 160;
+#ifdef VERSION_JP
+            if (D_8009C443 < 10) {
+                obj->unk6 = 9;
+            } else if (D_8009C443 >= 15) {
+                speaker->unk90 = func_800307AC(2, 0x2F, &pos);
+                obj->unk6 = 8;
+            } else {
+                speaker->unk90 = func_800307AC(2, 0x2E, &pos);
+                obj->unk6 = 7;
+            }
+#else
             switch (D_8009C374) {
             case 0:
                 if (D_8009C443 < 10) {
@@ -486,11 +519,20 @@ void func_800F70D8(Obj *obj) {
                 obj->unk6 = 9;
                 break;
             }
+#endif
         }
         break;
     case 7:
         func_80022A50(obj);
         if (speaker->unk90->unk4 == 2) {
+#ifdef VERSION_JP
+            speaker->unk90->unk4 = 3;
+            func_80029788(0x1F, 1, 1);
+            func_80029788(0x1F, 1, 1);
+            func_80029944(0x37, D_8009C443);
+            func_8001E31C(0x2F, 0);
+            obj->unk6 = 9;
+#else
             u8 *progress = &D_8009C374;
 
             speaker->unk90->unk4 = 3;
@@ -504,11 +546,19 @@ void func_800F70D8(Obj *obj) {
             } else {
                 obj->unk6 = 9;
             }
+#endif
         }
         break;
     case 8:
         func_80022A50(obj);
         if (speaker->unk90->unk4 == 2) {
+#ifdef VERSION_JP
+            speaker->unk90->unk4 = 3;
+            func_80029788(0x5E, 1, 1);
+            func_80029944(0x37, D_8009C443);
+            func_8001E31C(0x2F, 0);
+            obj->unk6 = 9;
+#else
             u8 *progress = &D_8009C374;
 
             speaker->unk90->unk4 = 3;
@@ -521,6 +571,7 @@ void func_800F70D8(Obj *obj) {
             } else {
                 obj->unk6 = 9;
             }
+#endif
         }
         break;
     case 9:
@@ -539,11 +590,13 @@ void func_800F70D8(Obj *obj) {
         obj->unk5 = 0;
         obj->unk6 = 0;
         break;
+#ifndef VERSION_JP
     case 10:
         if (--obj->unk8 == -1) {
             obj->unk6 = 9;
         }
         break;
+#endif
     case 15:
         if (speaker->unk90->unk4 == 2) {
             speaker->unk90->unk4 = 3;
@@ -767,10 +820,17 @@ void func_800F7F30(Obj *obj) {
 
     switch (obj->unk6) {
     case 0:
+#ifdef VERSION_JP
+        func_800EDBE8(speaker, 9, 0);
+        speaker->unk5 = 2;
+        speaker->unk6 = 0;
+        *(volatile s16 *)&speaker->unk2E = speaker->unk69 - 1;
+#else
         speaker->unk5 = 2;
         speaker->unk6 = 0;
         speaker->unk2E = speaker->unk69 - 1;
         func_800EDC3C(speaker, 8, 0);
+#endif
         D_800A539D = 4;
         D_800A539E = 0;
         D_8009BCA7 = 1;
@@ -790,10 +850,13 @@ void func_800F7F30(Obj *obj) {
         helper = speaker->unk90;
         if (helper->unk4 == 2) {
             helper->unk4 = 3;
+#ifndef VERSION_JP
             if (D_800A53AE > speaker->y.h.i) {
                 func_800EDBE8(speaker, 6, 0);
                 obj->unk6++;
-            } else if (D_8009C258 == 1) {
+            } else
+#endif
+            if (D_8009C258 == 1) {
                 func_800EDBE8(speaker, 6, 0);
                 if (D_8009C13D == 0 || D_8009C13D == 0xFF) {
                     obj->unk6++;
@@ -823,8 +886,10 @@ void func_800F7F30(Obj *obj) {
         speaker->unk6A = 0;
         speaker->unk5 = 0;
         speaker->unk6 = 0;
+#ifndef VERSION_JP
         speaker->unk2E = 1;
         func_800EDC3C(speaker, 0, 0);
+#endif
         D_8009BCA7 = 0;
         D_8009BCA6 = 0;
         D_8009BCAA = 0;
@@ -851,10 +916,16 @@ void func_800F81D8(Obj *obj) {
 
     switch (obj->unk6) {
     case 0:
+#ifdef VERSION_JP
+        func_800EDBE8(speaker, 9, 0);
+        speaker->unk5 = 2;
+        speaker->unk6 = 0;
+#else
         speaker->unk5 = 2;
         speaker->unk6 = 0;
         speaker->unk2E = speaker->unk69 - 1;
         func_800EDC3C(speaker, 8, 0);
+#endif
         D_800A539D = 4;
         D_800A539E = 0;
         D_8009BCA7 = 1;
@@ -874,10 +945,13 @@ void func_800F81D8(Obj *obj) {
         helper = speaker->unk90;
         if (helper->unk4 == 2) {
             helper->unk4 = 3;
+#ifndef VERSION_JP
             if (D_800A53AE > speaker->y.h.i) {
                 func_800EDBE8(speaker, 6, 0);
                 obj->unk6++;
-            } else if (D_8009C258 == 1) {
+            } else
+#endif
+            if (D_8009C258 == 1) {
                 func_800EDBE8(speaker, 4, 0);
                 if (D_8009C13D == 0 || D_8009C13D == 0xFF) {
                     obj->unk6++;
@@ -907,8 +981,10 @@ void func_800F81D8(Obj *obj) {
         speaker->unk6A = 0;
         speaker->unk5 = 0;
         speaker->unk6 = 0;
+#ifndef VERSION_JP
         speaker->unk2E = 1;
         func_800EDC3C(speaker, 0, 0);
+#endif
         D_8009BCA7 = 0;
         D_8009BCA6 = 0;
         D_8009BCAA = 0;
@@ -937,6 +1013,35 @@ void func_800F8480(Obj *obj) {
         obj->unk6++;
         /* fall through */
     case 1:
+#ifdef VERSION_JP
+        func_800EDBE8(speaker, 11, 0);
+        speaker->unk5 = 2;
+        speaker->unk6 = 0;
+        D_800A539D = 4;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        D_800A539E = 0;
+        *(s16 *)((u8 *)speaker + 0x2E) = 3;
+        D_800A53C6 = 2;
+        obj->unk6++;
+        break;
+    case 2:
+        func_800EDBE8(speaker, 11, 0);
+        pos = *(SPos *)&speaker->x;
+        speaker->unk90 = func_800307AC(2, 0x1F, &pos);
+        obj->unk6++;
+        /* fall through */
+    case 3:
+        helper = speaker->unk90;
+        if (helper->unk4 == 2) {
+            helper->unk4 = 3;
+            func_8001E31C(0x2B, 1);
+            func_800EDBE8(speaker, 3, 0);
+            obj->unk8 = 200;
+            obj->unk6 = 8;
+        }
+        break;
+#else
         if (D_800A53AE < 0xC6) {
             if (D_800A53D8[1] < speaker->unk40->h.i) {
                 speaker->unk2E = 2;
@@ -971,6 +1076,7 @@ void func_800F8480(Obj *obj) {
             obj->unk6 = 8;
         }
         break;
+#endif
     case 8:
         if (--obj->unk8 <= 0) {
             obj->unk6 = 9;
@@ -1006,6 +1112,17 @@ void func_800F869C(Obj *obj) {
         obj->unk6++;
         /* fall through */
     case 1:
+#ifdef VERSION_JP
+        func_800EDBE8(speaker, 8, 0);
+        speaker->unk5 = 2;
+        speaker->unk6 = 0;
+        *(volatile s16 *)&speaker->unk2E = speaker->unk69 - 1;
+        D_800A539D = 4;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        D_800A539E = 0;
+        D_800A53C6 = 4;
+#else
         if (D_800A53AE < 0xC6) {
             if (D_800A53D8[1] < speaker->unk40->h.i) {
                 speaker->unk2E = 2;
@@ -1022,6 +1139,7 @@ void func_800F869C(Obj *obj) {
         D_800A539E = 0;
         D_8009BCA7 = 1;
         D_8009BCAA = 1;
+#endif
         obj->unk6++;
         break;
     case 2:
@@ -1035,8 +1153,12 @@ void func_800F869C(Obj *obj) {
             helper->unk4 = 3;
             func_8001E31C(0xA7, 1);
             func_80029788(0x68, 1, 1);
+#ifdef VERSION_JP
+            func_800EDBE8(speaker, 0, 0);
+#else
             speaker->unk2E = 3;
             func_800EDC3C(speaker, 0, 0);
+#endif
             obj->unk8 = 200;
             obj->unk6++;
         }
@@ -1044,16 +1166,24 @@ void func_800F869C(Obj *obj) {
     case 4:
         if (--obj->unk8 <= 0) {
             obj->unk8 = 0x20;
+#ifdef VERSION_JP
+            func_800EDBE8(speaker, 6, 0);
+#else
             speaker->unk2E = 2;
             func_800EDC3C(speaker, 4, 0);
+#endif
             obj->unk6++;
         }
         break;
     case 5:
         speaker->unk40->h.i--;
         if (--obj->unk8 <= 0) {
+#ifdef VERSION_JP
+            func_800EDBE8(speaker, 7, 0);
+#else
             speaker->unk2E = 3;
             func_800EDC3C(speaker, 4, 0);
+#endif
             obj->unk8 = 0xE6;
             obj->unk6++;
         }
@@ -1358,6 +1488,16 @@ void func_800F9278(Obj *obj) {
 
     switch (obj->unk6) {
     case 0:
+#ifdef VERSION_JP
+        func_800EDBE8(speaker, 8, 3);
+        speaker->unk5 = 2;
+        speaker->unk6 = 0;
+        D_800A539D = 4;
+        D_800A539E = 0;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        speaker->unk2E = speaker->unk69 - 1;
+#else
         speaker->unk5 = 2;
         speaker->unk6 = 0;
         D_800A539D = 4;
@@ -1366,6 +1506,7 @@ void func_800F9278(Obj *obj) {
         D_8009BCAA = 1;
         speaker->unk2E = speaker->unk69 - 1;
         func_800EDC3C(speaker, 8, 0);
+#endif
         pos = *(SPos *)&speaker->x;
         speaker->unk90 = func_800307AC(2, 53, &pos);
         obj->unk6++;
@@ -1385,8 +1526,10 @@ void func_800F9278(Obj *obj) {
         D_8009BCA6 = 0;
         D_8009BCAA = 0;
         D_800A5444 = 0;
+#ifndef VERSION_JP
         speaker->unk2E = 3;
         func_800EDC3C(speaker, 0, 0);
+#endif
         speaker->unk68 = 0;
         speaker->unk6A = 0;
         D_800A539C = 1;

@@ -645,7 +645,11 @@ void func_800F448C(Obj *obj) {
         break;
     case 1:
         func_80022E44(obj);
+#ifdef VERSION_JP
+        if (D_1F8001FC & 0x10) {
+#else
         if (D_1F8001FC & 0x1000) {
+#endif
             obj->unkB4 = (obj->unkB4 + 1) & 7;
             obj->unk24 = D_800FDFA0[obj->unk3].anims[obj->unkB4];
             func_800229FC(obj);

@@ -504,7 +504,11 @@ void func_800E8CF8(Obj *obj) {
     u8 *p;
     u8 unused[8]; /* Preserve the original stack frame. */
 
+#ifdef VERSION_JP
+    D_8009B698 = (u8 *)obj + 0xE8;
+#else
     D_8009B698 = (u8 *)obj + 0xF8;
+#endif
     if (obj->unk5 == 0) {
         obj->unk24 = D_800118F0;
         func_800229FC(obj);
@@ -535,9 +539,11 @@ void func_800E8CF8(Obj *obj) {
         if (D_8009C26E) {
             obj->unk3 = 1;
         }
+#ifndef VERSION_JP
         if (D_8009C36E) {
             obj->unk3 = 2;
         }
+#endif
         if (((GameStateView4A *)&D_8009BCA0)->unk4A != 0) {
             obj->unk2E = 4;
         }
@@ -593,6 +599,7 @@ void func_800E8CF8(Obj *obj) {
     }
 }
 
+#ifndef VERSION_JP
 s32 rand(void);
 extern void *D_80010850[];
 extern void *D_8001086C[];
@@ -677,6 +684,7 @@ void func_800E8FC4(Obj *obj) {
         break;
     }
 }
+#endif
 
 /* Set the state-block animation id from unk2E (plus 0x10 while the
    button in D_1F8003C4 is held) and, when it changed, start the matching
@@ -929,6 +937,7 @@ void func_800E9490(Obj *obj, s16 mode, u16 dir) {
 }
 
 
+#ifndef VERSION_JP
 /* Probably sets the 8-way direction code in unk2E from pad input (keeps
    bits 0-2 as the previous facing) while unkAC < 2. */
 void func_800E9794(Obj *obj) {
@@ -964,7 +973,11 @@ void func_800E9794(Obj *obj) {
         }
     }
 }
+#endif
 
+#ifdef VERSION_JP
+extern u16 D_1F8003C8;
+#endif
 void func_800E91CC(Obj *obj);
 s32 func_800ED18C(Obj *obj, s32 x, s32 y, s32 angle);
 
@@ -1012,10 +1025,19 @@ void func_800E9880(Obj *obj) {
             obj->unkAC = 0;
             obj->unk5 = 2;
             obj->unk6 = 0;
+#ifdef VERSION_JP
+        } else if (D_1F8001FC & D_1F8003C8) {
+            obj->unkAC = 1;
+            obj->unk2E |= 8;
+        } else {
+            obj->unkAC = 0;
+        }
+#else
         } else if (D_1F8001FC & D_1F8003C4) {
             obj->unkAC = 1;
             obj->unk2E |= 8;
         }
+#endif
     }
 }
 
@@ -1040,7 +1062,7 @@ void func_800E99E4(Obj *obj) {
         D_8009B698[8] = 0;
         *(s16 *)(D_8009B698 + 0x20) = 0;
         obj->unk8C = 0;
-        obj->unkE0 = 0;
+        OBJ_UNK_E0(obj) = 0;
         obj->unk22 = 0;
         obj->unk2E |= 8;
         func_800E91CC(obj);
@@ -1071,8 +1093,13 @@ void func_800E99E4(Obj *obj) {
         case 9: {
             s16 hit = 0;
 
+#ifdef VERSION_JP
+            if (D_8009C137 != 0xFF && D_8009BCC8 == 5 &&
+                (u16)(obj->unk40->h.i - 0x90) < 0x30) {
+#else
             if (D_8009C255 >= 2 && D_8009C137 != 0xFF && D_8009BCC8 == 5 &&
                 (u16)(obj->unk40->h.i - 0x90) < 0x30) {
+#endif
                 if ((u16)(obj->y.h.i - 0xB6) < 0x14) {
                     hit = 1;
                     D_8009C32E = 1;
@@ -1178,28 +1205,41 @@ void func_800E9DE8(Obj *obj) {
         obj->unk0 = 4;
         playerState = D_8009B698;
         *(s16 *)(playerState + 0x20) = 0;
+#ifndef VERSION_JP
         *(s16 *)(playerState + 0x2E) = 0xFF;
         func_800E91CC(obj);
+#endif
         /* Scalar accesses preserve the initialization store order. */
         *(s16 *)((u8 *)obj + 0x20) = 0x14;
         /* Retain all three rotation clears from the original. */
         *(volatile s32 *)&obj->unk8C = 0;
+#ifdef VERSION_JP
+        *(s16 *)((u8 *)obj + 0xD0) = 0;
+#else
         *(s16 *)((u8 *)obj + 0xE0) = 0;
+#endif
         *(s16 *)((u8 *)obj + 0x22) = 0;
         *(volatile s32 *)&obj->unk8C = 0;
         *(s16 *)((u8 *)obj + 0x7C) = 0;
         *(s16 *)((u8 *)obj + 0x7E) = 0;
         D_8009C618 = 3;
+#ifdef VERSION_JP
+        obj->unk8C = 0;
+        func_80020C00(1);
+#else
         *(volatile s32 *)&obj->unk8C = 0;
         if (*(u32 *)&D_8009BCC8 != *(u32 *)&D_8009C0FC) {
             func_80020C00(1);
         }
+#endif
         goto advance;
     }
     case 1:
+#ifndef VERSION_JP
         if (obj->unk7 && (D_1F8001F8 & 3) == 0) {
             func_8001FFE8(0x16);
         }
+#endif
         func_80022A50(obj);
         obj->y.w += obj->unk7E * 0x100;
         obj->unk7E -= 8;
@@ -1293,7 +1333,11 @@ void func_800E9FA8(Obj *obj) {
             obj->unk7E = 0x200;
         }
         func_80022924(obj);
+#ifdef VERSION_JP
+        target = *(s16 *)((u8 *)obj + 0xE2);
+#else
         target = *(s16 *)((u8 *)obj + 0xF2);
+#endif
         if (obj->y.h.i >= target) {
             obj->y.h.i = target;
             func_800200EC(0x1C, 0x7F);
@@ -1302,7 +1346,9 @@ void func_800E9FA8(Obj *obj) {
         break;
     case 2:
         obj->unk0 = 1;
+#ifndef VERSION_JP
         obj->unkF = -8;
+#endif
         obj->unk7C = 0;
         obj->unk7E = 0;
         obj->unk4 = 1;
@@ -1322,6 +1368,38 @@ typedef struct {
 
 extern ContactRect *D_800FDC9C[];
 
+#ifdef VERSION_JP
+#define INFO2_PAD_DIRECTION(obj)                                  \
+    {                                                              \
+        u16 facing = (obj)->unk2E & 7;                             \
+                                                                   \
+        (obj)->unk2E = facing;                                     \
+        if (D_8009C9D8[0] & 0x1000) {                              \
+            if (D_8009C9D8[0] & 0x2000) {                          \
+                (obj)->unk2E = 1;                                  \
+            } else if (D_8009C9D8[0] & 0x8000) {                   \
+                (obj)->unk2E = 3;                                  \
+            } else {                                               \
+                (obj)->unk2E = 2;                                  \
+            }                                                      \
+        } else if (D_8009C9D8[0] & 0x4000) {                       \
+            if (D_8009C9D8[0] & 0x2000) {                          \
+                (obj)->unk2E = 7;                                  \
+            } else if (D_8009C9D8[0] & 0x8000) {                   \
+                (obj)->unk2E = 5;                                  \
+            } else {                                               \
+                (obj)->unk2E = 6;                                  \
+            }                                                      \
+        } else if (D_8009C9D8[0] & 0x8000) {                       \
+            (obj)->unk2E = 4;                                      \
+        } else if (D_8009C9D8[0] & 0x2000) {                       \
+            (obj)->unk2E = 0;                                      \
+        } else {                                                   \
+            (obj)->unk2E = facing | 8;                             \
+        }                                                          \
+    }
+#endif
+
 /* Update player movement and select the first contact rectangle containing the player. */
 void func_800EA1F0(Obj *obj) {
     s32 area = 0;
@@ -1331,11 +1409,16 @@ void func_800EA1F0(Obj *obj) {
     u16 delta;
     s16 size;
 
-    obj->unkE2 = 0;
+    OBJ_UNK_E2(obj) = 0;
     switch (obj->unk5) {
     case 0:
+#ifdef VERSION_JP
+        D_8009BCA0.unk978 = 1;
+        INFO2_PAD_DIRECTION(obj);
+#else
         D_8009C618 = 1;
         func_800E9794(obj);
+#endif
         if (D_8009BCA2) {
             u8 step = obj->unk6;
 
@@ -1345,12 +1428,17 @@ void func_800EA1F0(Obj *obj) {
                 obj->unk6 = step + 1;
                 /* fall through */
             case 1:
+#ifdef VERSION_JP
+                func_800E91CC(obj);
+                func_80022A50(obj);
+#else
                 if (D_8009C377) {
                     func_800E8FC4(obj);
                 } else {
                     func_800E91CC(obj);
                     func_80022A50(obj);
                 }
+#endif
                 if (!(obj->unk2E & 8)) {
                     obj->unk5 = 1;
                     obj->unk6 = 0;
@@ -1361,15 +1449,24 @@ void func_800EA1F0(Obj *obj) {
                 obj->unkAC = 0;
                 obj->unk5 = 2;
                 obj->unk6 = 0;
+#ifdef VERSION_JP
+            } else if (D_1F8001FC & D_1F8003C8) {
+#else
             } else if (D_1F8001FC & D_1F8003C4) {
+#endif
                 obj->unkAC = 1;
                 obj->unk2E |= 8;
             }
         }
         break;
     case 1:
+#ifdef VERSION_JP
+        D_8009BCA0.unk978 = 1;
+        INFO2_PAD_DIRECTION(obj);
+#else
         D_8009C618 = 1;
         func_800E9794(obj);
+#endif
         func_800E9880(obj);
         break;
     case 2:
@@ -1379,6 +1476,7 @@ void func_800EA1F0(Obj *obj) {
             func_800E91CC(obj);
             obj->unk6++;
             break;
+#ifndef VERSION_JP
         case 1:
             if (D_8009C377) {
                 func_800E8FC4(obj);
@@ -1387,6 +1485,7 @@ void func_800EA1F0(Obj *obj) {
                 func_80022A50(obj);
             }
             break;
+#endif
         }
         break;
     case 0x30:
@@ -1399,6 +1498,7 @@ void func_800EA1F0(Obj *obj) {
             *(u16 *)(D_8009B698 + 0x2C) = obj->unk2E |= 8;
             func_800E91CC(obj);
             obj->unk6++;
+#ifndef VERSION_JP
             /* fall through */
         case 1:
             if (D_8009C377) {
@@ -1406,6 +1506,7 @@ void func_800EA1F0(Obj *obj) {
             } else {
                 func_800E91CC(obj);
             }
+#endif
             break;
         }
         if (!D_8009BCDD) {
@@ -1475,6 +1576,9 @@ void func_800227A4(Obj *obj, s32 angle, s32 speed);
 void func_800EA610(Obj *obj) {
     switch (obj->unk5) {
     case 0:
+#ifdef VERSION_JP
+        func_80022A50(obj);
+#else
         if (D_8009C377 != 0) {
             func_800E8FC4(obj);
             break;
@@ -1485,6 +1589,7 @@ void func_800EA610(Obj *obj) {
         }
         *(u16 *)(D_8009B698 + 0x2C) = obj->unk2E |= 8;
         func_800E91CC(obj);
+#endif
         break;
     case 1:
         switch (obj->unk6) {
@@ -1538,6 +1643,7 @@ void func_800EA610(Obj *obj) {
             *(u16 *)(D_8009B698 + 0x2C) = obj->unk2E |= 8;
             func_800E91CC(obj);
             obj->unk6++;
+#ifndef VERSION_JP
             /* fall through */
         case 1:
             if (D_8009C377 != 0) {
@@ -1545,6 +1651,7 @@ void func_800EA610(Obj *obj) {
             } else {
                 func_800E91CC(obj);
             }
+#endif
             break;
         }
         break;
@@ -1571,6 +1678,7 @@ extern u8 D_8009EB58[];
    1 = func_800EA1F0, 2 = to state 3, 4 = mode dispatcher), publish the
    camera target and restore the pad state. */
 void func_800EA898(Obj *obj) {
+#ifndef VERSION_JP
     u16 pad[4];
     u16 pressed, released;
 
@@ -1581,6 +1689,7 @@ void func_800EA898(Obj *obj) {
     }
     pressed = D_1F8001FC;
     released = D_1F8001FE;
+#endif
     if (obj->unk3 == 1) {
         D_800A5398.unk8 = D_8007D5BC[4][0];
         D_800A545C = D_8007D5BC[4][1];
@@ -1598,9 +1707,11 @@ void func_800EA898(Obj *obj) {
             *mode = 0;
         }
     }
+#ifndef VERSION_JP
     if (D_8009EB58[0] == 0 && D_8009C978 == 7) {
         func_800288C4();
     }
+#endif
     switch (obj->unk4) {
     case 0:
         func_800E8CF8(obj);
@@ -1621,12 +1732,14 @@ void func_800EA898(Obj *obj) {
     D_1F80016A = (*(s16 **)((u8 *)obj + 0x40))[1];
     D_1F80016E = *(s16 *)((u8 *)obj + 0x16);
     D_1F800172 = (*(s16 **)((u8 *)obj + 0x44))[1];
+#ifndef VERSION_JP
     {
         void *(*copy)(void *, const void *, u32) = memcpy;
         copy((u16 *)D_8009C9D8, pad, 8);
     }
     D_1F8001FC = pressed;
     D_1F8001FE = released;
+#endif
 }
 
 typedef struct {
