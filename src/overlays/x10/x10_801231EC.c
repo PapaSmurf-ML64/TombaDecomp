@@ -73,7 +73,11 @@ s32 func_801233D8(Obj *obj) {
         obj->unk69 = 0;
         return 1;
     }
+#ifdef VERSION_EU
+    if (obj->y.h.i > D_800A38EA + 128) {
+#else
     if (obj->y.h.i > D_800A38EA + 120) {
+#endif
         return 1;
     }
     if (!func_80043AB0((u8 *)obj, obj->unk40->h.i - 16, obj->y.h.i, 1)) {

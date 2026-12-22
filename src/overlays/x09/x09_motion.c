@@ -155,7 +155,9 @@ void func_8012477C(Obj *obj) {
         break;
     case 3:
         func_80022618(obj, obj->unk2E);
+#ifndef VERSION_EU
         obj->y.w += obj->unk82 << 8;
+#endif
         {
             u8 flags = obj->unk9D;
             u16 dir = obj->unk2E;
@@ -171,6 +173,9 @@ void func_8012477C(Obj *obj) {
                 func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 0x30, facing);
             }
         }
+#ifdef VERSION_EU
+        obj->y.w += obj->unk82 << 8;
+#endif
         func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 0x30);
         if (func_80022A50(obj)) {
             obj->unk6++;
@@ -555,14 +560,7 @@ void func_80125504(Obj *obj) {
     case 2:
         func_80022A50(obj);
         func_80022618(obj, obj->unk2E);
-        if (obj->unk74 == 0) {
-            obj->y.w -= obj->unk82 << 8;
-        } else {
-            obj->y.w += obj->unk82 << 8;
-        }
-        if (obj->unk82 >= -0x200) {
-            obj->unk82 += obj->unk7E;
-        }
+#ifdef VERSION_EU
         flags = obj->unk9D;
         dir = obj->unk2E;
         if (!(flags & 2) || dir != (flags & 1)) {
@@ -573,6 +571,27 @@ void func_80125504(Obj *obj) {
             }
             func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 0x30, facing);
         }
+#endif
+        if (obj->unk74 == 0) {
+            obj->y.w -= obj->unk82 << 8;
+        } else {
+            obj->y.w += obj->unk82 << 8;
+        }
+        if (obj->unk82 >= -0x200) {
+            obj->unk82 += obj->unk7E;
+        }
+#ifndef VERSION_EU
+        flags = obj->unk9D;
+        dir = obj->unk2E;
+        if (!(flags & 2) || dir != (flags & 1)) {
+            facing = dir;
+            offset = 16;
+            if (facing) {
+                offset = -16;
+            }
+            func_80043AB0((u8 *)obj, obj->unk40->h.i + offset, obj->y.h.i + 0x30, facing);
+        }
+#endif
         func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 0x30);
         if (--obj->unk20 == -1) {
             obj->unk6++;

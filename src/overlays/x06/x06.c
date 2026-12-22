@@ -15,7 +15,11 @@ void func_8011545C(Obj *obj) {
     register s32 offset __asm__("$4");
 
     above = 0;
+#ifdef VERSION_EU
+    shift = -(128 << 16);
+#else
     shift = -(120 << 16);
+#endif
     delta = D_1F800190;
     delta += shift;
     delta -= D_1F8000F0;
@@ -50,7 +54,11 @@ void func_8011545C(Obj *obj) {
                 goto accelerate;
             }
         } else {
+#ifdef VERSION_EU
+            D_1F8000F0 = D_1F800190 + offset - (128 << 16);
+#else
             D_1F8000F0 = D_1F800190 + offset - (120 << 16);
+#endif
             return;
         }
     } else if (delta < -0x40000) {
@@ -84,7 +92,11 @@ void func_801155A4(u8 *obj) {
     s32 *camera = (s32 *)&D_1F8000C0.h[8];
 
     *(s32 *)(obj + 8) = **(s32 **)(obj + 0x34) - (160 << 16);
+#ifdef VERSION_EU
+    *(s32 *)(obj + 12) = *camera + (128 << 16);
+#else
     *(s32 *)(obj + 12) = *camera + (120 << 16);
+#endif
     *(s32 *)(obj + 16) = **(s32 **)(obj + 0x38);
     func_80024AEC(&D_1F8000C0.mat);
     RotMatrixY(*(s32 *)(obj + 0x24) + (*(s32 *)(obj + 0x7C) << 4) / 360, &D_1F8000C0.mat);

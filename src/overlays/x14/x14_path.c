@@ -227,7 +227,11 @@ void func_80117D3C(Obj *obj) {
     }
     D_1F800164 += sizeof(*poly);
     mode = D_1F800164;
+#ifdef VERSION_EU
+    SetDrawMode(mode, 0, 0, 0x20, NULL);
+#else
     SetDrawMode(mode, 0, 0, (GetGraphType() == 1 || GetGraphType() == 2) ? 0x80 : 0x20, NULL);
+#endif
     if (obj->unkB != 0) {
         AddPrim(D_1F8001E0 + (obj->unkF * 4 + 0x10), mode);
     } else {
@@ -301,7 +305,11 @@ void func_8011812C(Obj *obj) {
     func_80045BA4(&poly->tag, D_1F8001E0 + 0x10, D_1F800070, obj->unkF, 0x08000000);
     D_1F800164 += sizeof(*poly);
     mode = D_1F800164;
+#ifdef VERSION_EU
+    SetDrawMode(mode, 0, 0, 0x20, NULL);
+#else
     SetDrawMode(mode, 0, 0, (GetGraphType() == 1 || GetGraphType() == 2) ? 0x80 : 0x20, NULL);
+#endif
     AddPrim(D_1F8001E0 + (D_1F800070 * 4 + 0x10) + obj->unkF * 4, mode);
     D_1F800164 += 0xC;
 }

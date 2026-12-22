@@ -839,7 +839,11 @@ void func_8011A38C(Obj *actor) {
     u32 model;
     s32 xpos;
     s32 ypos;
+#ifdef VERSION_EU
+    register u8 next __asm__("v0");
+#else
     u8 next;
+#endif
     register u8 state __asm__("a0") = obj->unk4;
     register Fix32 *x __asm__("a0");
     s16 cameraX;
@@ -849,6 +853,17 @@ void func_8011A38C(Obj *actor) {
 
     switch (state) {
     case 0:
+#ifdef VERSION_EU
+        obj->unkD = 0;
+        obj->unk1E = 13;
+        obj->y.h.i += 96;
+        obj->unk24 = D_801293C4[obj->unk3];
+        obj->unk3C = D_1F8002D4[0];
+        obj->unkF = 3;
+        obj->unk30 = obj->unk40->h.i;
+        obj->unk34 = obj->y.h.i;
+        obj->unk4++;
+#else
         type = obj->unk3;
         obj->unk1E = 13;
         obj->unkD = 0;
@@ -864,11 +879,16 @@ void func_8011A38C(Obj *actor) {
         obj->unk4 = next + 1;
         obj->unk30 = xpos;
         obj->unk34 = ypos;
+#endif
         break;
     case 1:
         draw = obj;
         cameraX = D_1F800176;
+#ifdef VERSION_EU
+        cameraY = D_1F80017A[6];
+#else
         cameraY = D_1F80017A[0];
+#endif
         draw->unk1 = 1;
         dx = draw->unk30 - cameraX;
         dy = draw->unk34 - cameraY;
@@ -1751,7 +1771,11 @@ s32 func_8011CAF4(Obj *obj) {
         obj->unk69 = 0;
         return 1;
     }
+#ifdef VERSION_EU
+    if (obj->y.h.i > D_800A38EA + 128) {
+#else
     if (obj->y.h.i > D_800A38EA + 120) {
+#endif
         return 1;
     }
     if (!func_80043AB0((u8 *)obj, obj->unk40->h.i - 16, obj->y.h.i, 1)) {

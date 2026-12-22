@@ -613,7 +613,11 @@ void func_80122DF0(Obj *obj) {
     } else if (obj->unk40->h.i > D_800A38E6 + 158) {
         outside = 1;
     } else {
+#ifdef VERSION_EU
+        outside = obj->y.h.i > D_800A38EA + 128;
+#else
         outside = obj->y.h.i > D_800A38EA + 120;
+#endif
     }
     if (outside) {
         obj->unk0 = 2;
@@ -712,7 +716,11 @@ void func_801230A8(Obj *obj) {
             obj->unk5 = 0;
             obj->unk6 = 0;
         } else {
+#ifdef VERSION_EU
+            if (obj->y.h.i > ((X14CameraBounds *)&D_800A38E4)->bottom + 160) {
+#else
             if (obj->y.h.i > ((X14CameraBounds *)&D_800A38E4)->bottom + 152) {
+#endif
                 goto remove;
             }
             if (obj->unk40->h.i < D_800A38E4 - 158) {
@@ -720,7 +728,11 @@ void func_801230A8(Obj *obj) {
             } else if (obj->unk40->h.i > D_800A38E6 + 158) {
                 outside = 1;
             } else {
+#ifdef VERSION_EU
+                outside = obj->y.h.i > D_800A38EA + 128;
+#else
                 outside = obj->y.h.i > D_800A38EA + 120;
+#endif
             }
             if (!outside) {
                 break;
@@ -923,11 +935,19 @@ void func_80123814(Obj *obj) {
                     outside = 1;
                 } else if (obj->unk40->h.i > D_800A38E6 + 160) {
                     outside = 1;
+#ifdef VERSION_EU
+                } else if (obj->y.h.i > D_800A38EA + 128) {
+                    outside = 1;
+                } else {
+                    outside = obj->y.h.i < D_800A38E8 - 128;
+                }
+#else
                 } else if (obj->y.h.i > D_800A38EA + 120) {
                     outside = 1;
                 } else {
                     outside = obj->y.h.i < D_800A38E8 - 120;
                 }
+#endif
                 if (outside) {
                     obj->unk0 = 2;
                     obj->unk4 = 3;

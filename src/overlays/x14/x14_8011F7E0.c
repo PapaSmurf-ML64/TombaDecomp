@@ -167,11 +167,19 @@ void func_8011FA04(Obj *obj) {
                 outside = 1;
             } else if (obj->unk40->h.i > D_800A38E6 + 160) {
                 outside = 1;
+#ifdef VERSION_EU
+            } else if (obj->y.h.i > D_800A38EA + 128) {
+                outside = 1;
+            } else {
+                outside = obj->y.h.i < D_800A38E8 - 128;
+            }
+#else
             } else if (obj->y.h.i > D_800A38EA + 120) {
                 outside = 1;
             } else {
                 outside = obj->y.h.i < D_800A38E8 - 120;
             }
+#endif
             if (outside) {
                 obj->unk0 = 2;
                 obj->unk4 = 3;
@@ -766,7 +774,11 @@ checked:
             } else if (obj->unk40->h.i > D_800A38E6 + 160) {
                 outside = 1;
             } else {
+#ifdef VERSION_EU
+                outside = obj->y.h.i > D_800A38EA + 128;
+#else
                 outside = obj->y.h.i > D_800A38EA + 120;
+#endif
             }
             if (outside) {
                 obj->unk0 = 2;

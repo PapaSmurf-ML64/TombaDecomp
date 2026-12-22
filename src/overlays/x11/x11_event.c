@@ -325,7 +325,11 @@ void func_80116F84(Obj *obj) {
     case 1:
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
+#ifdef VERSION_EU
+            pos = *(SPos *)&obj->x;
+#else
             /* The original passes the local position without initializing it here. */
+#endif
             obj->unk90 = func_800307AC(2, 1, &pos);
             obj->unk6++;
         }
@@ -340,7 +344,11 @@ void func_80116F84(Obj *obj) {
         break;
     case 3:
         if (!--obj->unk20) {
+#ifdef VERSION_EU
+            pos = *(SPos *)&obj->x;
+#else
             /* This update likewise passes the local position without initializing it. */
+#endif
             obj->unk90 = func_800307AC(2, 2, &pos);
             obj->unk6++;
         }
@@ -398,7 +406,11 @@ void func_801171EC(Obj *obj) {
     case 1:
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
+#ifdef VERSION_EU
+            pos = *(SPos *)&obj->x;
+#else
             /* The original passes the local position without initializing it here. */
+#endif
             obj->unk90 = func_800307AC(2, 2, &pos);
             obj->unk6++;
         }

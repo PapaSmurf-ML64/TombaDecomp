@@ -50,7 +50,9 @@ segments:
     start: 0x2DE3C
     vram: 0x80115964
     subsegments:
-      - [0x2DE3C, rodata, area_rodata]
-      - [0x2DF48, asm, area_text]
+      - [0x2DE3C, .rodata, x13]
+      - [0x2DED0, .rodata, x13_display]
+      - [0x2DF48, c, x13]
+      - [0x2EF74, c, x13_display]
       - [0x30070, data, tail]
   - [0x32CE8]

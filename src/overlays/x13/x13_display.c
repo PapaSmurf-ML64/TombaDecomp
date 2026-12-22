@@ -172,8 +172,13 @@ void func_80116330(Obj *obj) {
         case 17:
             switch (obj->unk5) {
             case 0:
+#ifdef VERSION_EU
+                D_80119C74 = D_8009BCD0 / 180000 % 1000;
+                D_80119C78 = D_8009BCD0 / 3000 % 60;
+#else
                 D_80119C74 = D_8009BCD0 / 216000 % 1000;
                 D_80119C78 = D_8009BCD0 / 3600 % 60;
+#endif
                 D_80119C7C = 0;
                 for (i = 0; i < 256; i++) {
                     if (i != 18 && D_8009C10C[i]) {
@@ -342,9 +347,11 @@ void func_80116D04(s32 first, s32 second, s32 third, s32 fourth) {
     func_80117164(first, second, 192, 92);
     func_80116F60(third, 192, 124);
     func_80116F60(fourth, 192, 156);
+#ifndef VERSION_EU
     if (GetGraphType() != 1) {
         GetGraphType();
     }
+#endif
     func_8004F24C(14, 5);
 }
 

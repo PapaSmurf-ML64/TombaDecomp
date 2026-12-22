@@ -2239,6 +2239,9 @@ void func_8011ABF4(Obj *obj) {
     case 0:
         obj->unkD = 0;
         obj->unk1E = 14;
+#ifdef VERSION_EU
+        obj->y.h.i += 96;
+#endif
         obj->unk24 = D_801221D4[obj->unk3];
         obj->unkF = 3;
         obj->unk3C = D_1F8002C8[3];
@@ -2248,7 +2251,11 @@ void func_8011ABF4(Obj *obj) {
         break;
     case 1:
         x = (s16)(obj->unk30 - D_1F800176 + ((D_800A38DC >> 8) * 4)) >> 3;
+#ifdef VERSION_EU
+        y = (s16)(obj->unk34 - D_1F80017A[6] - ((D_800A38D8 >> 8) * 8)) >> 2;
+#else
         y = (s16)(obj->unk34 - D_1F80017A[0] - ((D_800A38D8 >> 8) * 8)) >> 2;
+#endif
         /* The scalar Z store keeps both camera reads ahead of the position writes. */
         *(s16 *)((u8 *)obj + 0x1A) = 0;
         obj->x.h.i = x;
@@ -2364,9 +2371,15 @@ void func_8011AFF0(u8 *context) {
     *(u32 *)(context + 0x18) = D_1F8002D4[0];
     func_8011B084(context, 16, 16);
     func_8011B7F0(context, 16, 26);
+#ifdef VERSION_EU
+    func_8011BF5C(context, 0, 136, 240);
+    *(u32 *)(context + 0x18) = D_1F8002D8;
+    func_8011C0BC(context, 24, 240);
+#else
     func_8011BF5C(context, 0, 136, 208);
     *(u32 *)(context + 0x18) = D_1F8002D8;
     func_8011C0BC(context, 24, 208);
+#endif
 }
 
 /* Draw the live time label, separators and five digits. */

@@ -11,6 +11,9 @@ void func_8011A328(Obj *obj) {
     switch (state) {
     case 0:
         obj->unkD = 0;
+#ifdef VERSION_EU
+        obj->y.h.i += 32;
+#endif
         if (obj->unk3 == 99) {
             if (D_8009C62B & 0x40) {
                 obj->unk4 = 3;
@@ -35,7 +38,11 @@ void func_8011A328(Obj *obj) {
             func_80022A50(obj);
         }
         x = obj->unk30 - D_1F800176 + (D_800A38DC >> 8) * 4;
+#ifdef VERSION_EU
+        y = obj->unk34 - D_1F80017A[6] - (D_800A38D8 >> 8) * 8;
+#else
         y = obj->unk34 - D_1F80017A[0] - (D_800A38D8 >> 8) * 8;
+#endif
         switch (D_8009BCCA) {
         case 0:
         case 2:
@@ -71,15 +78,23 @@ extern void *D_8013100C;
 
 /* Draw a sprite at half its offset from the camera. */
 void func_8011A538(Obj *p) {
+#ifdef VERSION_EU
+    register Obj *obj __asm__("t0") = p;
+    register s32 state __asm__("a0") = obj->unk4;
+#else
     /* Keep the object separate from the state across the switch. */
     register Obj *obj __asm__("a3") = p;
     register s32 state __asm__("a0") = obj->unk4;
+#endif
     s16 x, y;
 
     switch ((u8)state) {
     case 0:
         obj->unkD = 0;
         obj->unk1E = 8;
+#ifdef VERSION_EU
+        obj->y.h.i += 32;
+#endif
         obj->unk24 = D_8013100C;
         obj->unk3C = D_1F8002D4[0];
         obj->unkF = 3;
@@ -89,11 +104,20 @@ void func_8011A538(Obj *p) {
         break;
     case 1: {
         u16 cameraX = D_1F800176;
+#ifdef VERSION_EU
+        u16 cameraY = D_1F80017A[6];
+        s32 shakeY = D_800A38D8;
+
+        obj->unk1 = 1;
+        x = obj->unk30 - cameraX;
+        y = obj->unk34 - cameraY - (shakeY >> 8) * 8;
+#else
         u16 cameraY = D_1F80017A[0];
 
         obj->unk1 = 1;
         x = obj->unk30 - cameraX;
         y = obj->unk34 - cameraY;
+#endif
         obj->x.h.i = x >> 1;
         obj->y.h.i = y >> 1;
         obj->z.h.i = 0;

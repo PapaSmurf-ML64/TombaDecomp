@@ -753,6 +753,9 @@ void func_8011C4CC(Obj *obj) {
     switch (obj->unk4) {
     case 0:
         obj->unk1E = 9;
+#ifdef VERSION_EU
+        obj->y.h.i += 384;
+#endif
         obj->unkD = 0;
         obj->unk24 = D_8012D3E8[obj->unkC];
         obj->unk3C = D_1F8002D4[0];
@@ -2846,7 +2849,11 @@ void func_80120D9C(Obj *obj) {
             func_800229FC(obj);
         }
         if (((D_1F8001F8 + D_1F800198) & 15) == 0 &&
+#ifdef VERSION_EU
+            D_800A38EA + 160 < obj->y.h.i) {
+#else
             D_800A38EA + 152 < obj->y.h.i) {
+#endif
             obj->unk4 = 3;
             obj->unk5 = 0;
             obj->unk6 = 0;

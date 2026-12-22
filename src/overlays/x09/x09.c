@@ -235,7 +235,11 @@ void func_80115F20(u8 *o) {
     }
     camera = (s32 *)&D_1F8000C0.h[8];
     *(s32 *)(o + 8) = **(s32 **)(o + 0x34) - (160 << 16);
+#ifdef VERSION_EU
+    *(s32 *)(o + 12) = *camera + (128 << 16);
+#else
     *(s32 *)(o + 12) = *camera + (120 << 16);
+#endif
     *(s32 *)(o + 16) = **(s32 **)(o + 0x38);
     func_80024AEC(&D_1F8000C0.mat);
     RotMatrixY(*(s32 *)(o + 0x24) + (*(s32 *)(o + 0x7C) << 4) / 360, &D_1F8000C0.mat);
