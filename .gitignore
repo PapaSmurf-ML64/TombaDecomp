@@ -15,6 +15,8 @@ tools/psyq/
 __pycache__/
 tools/maspsx/
 *.ld
+!overlays/area_callbacks.ld
+!regions/*/overlays/area_callbacks.ld
 undefined_*_auto.txt
 s.tmp
 *.d
@@ -23,6 +25,8 @@ tools/gcc/
 tools/gcc-dl/
 .verify*
 overlays/*.ld
+!overlays/area_callbacks.ld
+!regions/*/overlays/area_callbacks.ld
 overlays/*_auto.txt
 .claude/worktrees/
 # Links made in worktrees by tools/worker_setup.sh
