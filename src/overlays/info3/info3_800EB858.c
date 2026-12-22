@@ -482,6 +482,8 @@ void func_800EC608(Obj *obj) {
 
 extern u8 D_8009C1AD, D_8009C19D, D_8009C19E, D_8009C3DC;
 
+extern u8 D_8009C354;
+
 /* Spawn the dialogue object for event unkBA at the object's position,
    choosing the text from progress flags. Some texts also set substate 2
    and a cue in unkAC, or substate 4/5. Returns 1 when unkBA is known. */
@@ -574,7 +576,15 @@ s16 func_800EC838(Obj *obj) {
             obj->unk90 = func_800307AC(5, 0, &pos);
             obj->unk6 = 4;
         } else if ((u32)D_8009BCD4 > 500000) {
+#ifdef VERSION_JP
+            if (D_8009C354 == 0) {
+                obj->unk90 = func_800307AC(5, 2, &pos);
+            } else {
+                obj->unk90 = func_800307AC(5, 3, &pos);
+            }
+#else
             obj->unk90 = func_800307AC(5, 2, &pos);
+#endif
             obj->unk6 = 5;
         } else {
             obj->unk90 = func_800307AC(5, 1, &pos);
@@ -585,15 +595,15 @@ s16 func_800EC838(Obj *obj) {
     return count;
 }
 
-extern u8 D_8009C354;
-
 /* Talk sequence: take player control and start the facing animation,
    spawn the dialogue (func_800EC838), wait for it to close, play the
    follow-up cue or event, then restore player control and facing. */
 void func_800ECAF4(Obj *obj) {
+#ifndef VERSION_JP
     SPos pos;
 
     pos = *(SPos *)&obj->x;
+#endif
     switch (obj->unk6) {
     case 0: {
         u16 *playerFlags = &D_800A53C6;
@@ -681,9 +691,14 @@ void func_800ECAF4(Obj *obj) {
                 func_80031124(0x15, 3);
                 obj->unk20 = 0x3C;
             }
+#ifdef VERSION_JP
+            obj->unk6 = 3;
+#else
             obj->unk6++;
+#endif
         }
         break;
+#ifndef VERSION_JP
     case 6:
         if (--obj->unk20 <= 0) {
             obj->unk90 = func_800307AC(5, 3, &pos);
@@ -698,6 +713,7 @@ void func_800ECAF4(Obj *obj) {
             obj->unk6 = 3;
         }
         break;
+#endif
     }
 }
 
@@ -778,13 +794,22 @@ void func_800ED030(Obj *obj) {
     func_800229FC(obj);
     state = obj->unk4 + 1;
     obj->unk6B = 0x7F;
+#ifndef VERSION_JP
     obj->unkF = -4;
+#endif
     flags = obj->unk1C | 0x80;
     *(s32 *)((u8 *)obj + 0x8C) = 0;
     obj->unkD = 0;
     obj->unk1C = flags;
     obj->unk4 = state;
+#ifdef VERSION_JP
+    if (obj->unk3 == 0) {
+        obj->unkF = -4;
+    }
+    if (D_8009C19D) {
+#else
     if (D_8009C19C) {
+#endif
         s32 id = obj->unkBA;
 
         if (id < 6) {
@@ -805,7 +830,9 @@ void func_800ED1C4(Obj *obj) {
         func_800ED030(obj);
         break;
     case 1:
+#ifndef VERSION_JP
         *(s8 *)&obj->unkF = -4;
+#endif
         func_80022E44(obj);
         func_800ECE6C(obj);
         break;
