@@ -20,6 +20,9 @@ for p in expected tools/gcc tools/maspsx .venv; do
     [ -e "$MAIN/$p" ] || { echo "worker_setup: $MAIN/$p is missing; set up the main checkout first" >&2; exit 1; }
     [ -e "$p" ] || ln -s "$MAIN/$p" "$p"
 done
+if [ -e "$MAIN/disc" ] && [ ! -e disc ]; then
+    ln -s "$MAIN/disc" disc
+fi
 
 # splat's output depends on whether the C files exist: split with src/ aside.
 mv src src.keep

@@ -19,8 +19,22 @@ CROSS = 'mips64-linux-gnu-'
 ADDR_RE = re.compile(r'([0-9A-Fa-f]{8})$')
 
 
+SYM_MAP = {}
+
+
+def load_symfile(paths):
+    for path in paths:
+        with open(path) as f:
+            for line in f:
+                m = re.match(r'\s*(\w+)\s*=\s*(0x[0-9A-Fa-f]+|\d+)\s*;', line)
+                if m:
+                    SYM_MAP[m.group(1)] = int(m.group(2), 0)
+
+
 def sym_value(name, off=0):
     """Address for a splat-style symbol name, else the name itself."""
+    if name in SYM_MAP:
+        return (SYM_MAP[name] + off) & 0xFFFFFFFF
     m = ADDR_RE.search(name)
     return (int(m.group(1), 16) + off) & 0xFFFFFFFF if m else name
 
@@ -40,15 +54,26 @@ def orig_target(mnem, ops):
     return None
 
 
-def original(func, cfile=None):
+def original(func, cfile=None, asm_dir=None):
     """Return (words, reloc_masks, targets) for FUNC from the split asm."""
     words, masks, targets = [], [], []
     import glob
-    cands = glob.glob(os.path.join(ROOT, 'asm', '**', f'{func}.s'), recursive=True)
+    base = os.path.join(ROOT, asm_dir) if asm_dir else os.path.join(ROOT, 'asm')
+    cands = glob.glob(os.path.join(base, '**', f'{func}.s'), recursive=True)
+    if not asm_dir:
+        reg_prefix = os.path.join(ROOT, 'asm', 'regions') + os.sep
+        cands = [p for p in cands if not p.startswith(reg_prefix)]
     if cfile and len(cands) > 1:
         stem = os.path.splitext(os.path.basename(cfile))[0]
         cands.sort(key=lambda p: f'/{stem}/' not in p)
-    cands = cands[:1] or sorted(glob.glob(os.path.join(ROOT, 'asm', '**', '*.s'), recursive=True))
+    if not cands:
+        all_s = sorted(glob.glob(os.path.join(base, '**', '*.s'), recursive=True))
+        if not asm_dir:
+            reg_prefix = os.path.join(ROOT, 'asm', 'regions') + os.sep
+            all_s = [p for p in all_s if not p.startswith(reg_prefix)]
+        cands = all_s
+    else:
+        cands = cands[:1]
     for path in cands:
         inside = False
         with open(path) as source:
@@ -95,12 +120,16 @@ def is_reorder_src(cfile):
     return False
 
 
-def compile_c(cfile, func, gcc, aspsx, cflags, verbose, reorder=False):
+def compile_c(cfile, func, gcc, aspsx, cflags, verbose, reorder=False, defines=()):
     gdir = os.path.join(ROOT, 'tools', 'gcc', gcc)
     with tempfile.TemporaryDirectory() as td:
         i, s, ms, o = (os.path.join(td, n) for n in ('a.i', 'a.s', 'b.s', 'a.o'))
-        subprocess.run(['cpp', '-P', '-undef', '-nostdinc', '-I', os.path.join(ROOT, 'include'),
-                        '-D_LANGUAGE_C', '-Dmips', '-D__GNUC__=2', cfile, '-o', i], check=True)
+        cpp_cmd = ['cpp', '-P', '-undef', '-nostdinc', '-I', os.path.join(ROOT, 'include'),
+                   '-D_LANGUAGE_C', '-Dmips', '-D__GNUC__=2']
+        for d in defines:
+            cpp_cmd.append(f'-D{d}')
+        cpp_cmd.extend([cfile, '-o', i])
+        subprocess.run(cpp_cmd, check=True)
         subprocess.run([os.path.join(gdir, 'cc1'), '-quiet', *cflags.split(), i, '-o', s], check=True)
         with open(s) as fi, open(ms, 'w') as fo:
             if reorder:
@@ -194,13 +223,19 @@ def main():
     ap.add_argument('--aspsx', default='2.56')
     ap.add_argument('--cflags', default='-O2 -G0')
     ap.add_argument('--reorder', action='store_true')
+    ap.add_argument('--asm-dir', default=None)
+    ap.add_argument('--symfile', action='append', default=[])
+    ap.add_argument('-D', '--define', action='append', default=[])
     ap.add_argument('-v', action='store_true')
     a = ap.parse_args()
+    if a.symfile:
+        load_symfile(a.symfile)
     reorder = a.reorder or is_reorder_src(a.cfile)
-    ow, om, ot = original(a.func, a.cfile)
+    ow, om, ot = original(a.func, a.cfile, asm_dir=a.asm_dir)
     while ow and ow[-1] == 0 and len(ow) > 2 and ow[-2] != 0x03E00008:
         ow.pop(); om.pop(); ot.pop()
-    cw, cm, ct = parse_dump(compile_c(a.cfile, a.func, a.gcc, a.aspsx, a.cflags, a.v, reorder=reorder), a.func)
+    cw, cm, ct = parse_dump(compile_c(a.cfile, a.func, a.gcc, a.aspsx, a.cflags, a.v,
+                                      reorder=reorder, defines=a.define), a.func)
     n = max(len(ow), len(cw))
     bad = 0
     for k in range(n):

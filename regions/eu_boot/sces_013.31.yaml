@@ -1,0 +1,53 @@
+name: SCES_013.31
+sha1: f6c383514e5d8367d2eed06400315cf6dd57ef6b
+options:
+  basename: sces_013.31
+  target_path: disc/regions/SCES_013.31/SCES_013.31
+  elf_path: build/regions/eu_boot_31/sces_013.31.elf
+  base_path: ../..
+  platform: psx
+  compiler: PSYQ
+
+  asm_path: asm/regions/eu_boot_31
+  src_path: src/eu_boot
+  build_path: build/regions/eu_boot_31
+
+  ld_script_path: build/regions/eu_boot_31/sces_013.31.ld
+  ld_dependencies: False
+
+  find_file_boundaries: False
+  o_as_suffix: True
+  use_legacy_include_asm: False
+
+  section_order: [".rodata", ".text", ".data", ".bss"]
+
+  symbol_addrs_path:
+    - regions/eu_boot/symbol_addrs_31.txt
+
+  undefined_funcs_auto_path: build/regions/eu_boot_31/undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/regions/eu_boot_31/undefined_syms_auto.txt
+
+  subalign: 2
+  migrate_rodata_to_functions: True
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+segments:
+  - name: header
+    type: header
+    start: 0x0
+
+  - name: main
+    type: code
+    start: 0x800
+    vram: 0x80010000
+    subsegments:
+      - [0x800, rodata]
+      - [0x1348, c, eu_boot]
+      - [0x2BC4, asm, psyq_all]
+      - [0x19EC0, data]
+  - [0x9F000]

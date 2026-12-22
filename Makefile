@@ -17,7 +17,7 @@ REORDER_C := $(shell grep -v '^[[:space:]]*\(\#\|$$\)' config/reorder_srcs.txt 2
 REORDER_O := $(patsubst %.c,$(BUILD)/%.o,$(REORDER_C))
 
 # asm/nonmatchings/ is pulled in by INCLUDE_ASM, so it is not assembled directly.
-S_FILES  := $(shell find -L asm -name '*.s' -not -path 'asm/nonmatchings/*' -not -path 'asm/overlays/*')
+S_FILES  := $(shell find -L asm -name '*.s' -not -path 'asm/nonmatchings/*' -not -path 'asm/overlays/*' -not -path 'asm/regions/*')
 C_FILES  := $(wildcard src/*.c src/psyq/*/*.c)
 O_FILES  := $(patsubst %.s,$(BUILD)/%.o,$(S_FILES)) $(patsubst %.c,$(BUILD)/%.o,$(C_FILES))
 
@@ -110,3 +110,64 @@ overlays: $(foreach o,$(OVERLAYS),$(BUILD)/overlays/$(o).bin)
 	done; exit $${fail:-0}
 
 .PHONY: overlays
+
+# ---- EU Boot Launchers (SCES_013.30 and SCES_013.31) ----
+EU_BOOT_30_DIR := $(BUILD)/regions/eu_boot_30
+EU_BOOT_31_DIR := $(BUILD)/regions/eu_boot_31
+EU_BOOT_30_S := $(shell find -L asm/regions/eu_boot_30 -name '*.s' -not -path '*/nonmatchings/*' 2>/dev/null)
+EU_BOOT_31_S := $(shell find -L asm/regions/eu_boot_31 -name '*.s' -not -path '*/nonmatchings/*' 2>/dev/null)
+EU_BOOT_C := $(wildcard src/eu_boot/*.c)
+
+$(EU_BOOT_30_DIR)/%.o: %.s
+	@mkdir -p $(dir $@)
+	$(AS) $(ASFLAGS) -o $@ $<
+
+$(EU_BOOT_31_DIR)/%.o: %.s
+	@mkdir -p $(dir $@)
+	$(AS) $(ASFLAGS) -o $@ $<
+
+$(EU_BOOT_30_DIR)/src/eu_boot/%.o: src/eu_boot/%.c $(wildcard include/*.h) $(wildcard asm/regions/eu_boot_30/nonmatchings/eu_boot/*.s)
+	@mkdir -p $(dir $@)
+	cpp $(CPPFLAGS) -DVERSION_EU_30 $< | $(CC1) $(CFLAGS) | $(MASPSX) | $(AS) $(ASFLAGS) -o $@
+
+$(EU_BOOT_31_DIR)/src/eu_boot/%.o: src/eu_boot/%.c $(wildcard include/*.h) $(wildcard asm/regions/eu_boot_31/nonmatchings/eu_boot/*.s)
+	@mkdir -p $(dir $@)
+	cpp $(CPPFLAGS) -DVERSION_EU_31 $< | $(CC1) $(CFLAGS) | $(MASPSX) | $(AS) $(ASFLAGS) -o $@
+
+$(EU_BOOT_30_DIR)/sces_013.30.elf: $(patsubst %.s,$(EU_BOOT_30_DIR)/%.o,$(EU_BOOT_30_S)) $(patsubst %.c,$(EU_BOOT_30_DIR)/%.o,$(EU_BOOT_C)) $(EU_BOOT_30_DIR)/sces_013.30.ld
+	$(LD) -EL -m elf32ltsmip --no-check-sections -nostdlib -T $(EU_BOOT_30_DIR)/sces_013.30.ld \
+	      -T $(EU_BOOT_30_DIR)/undefined_funcs_auto.txt -T $(EU_BOOT_30_DIR)/undefined_syms_auto.txt \
+	      -Map $(EU_BOOT_30_DIR)/sces_013.30.map -o $@
+
+$(EU_BOOT_31_DIR)/bss_syms.txt: regions/eu_boot/symbol_addrs_31.txt
+	@mkdir -p $(dir $@)
+	@grep 'absolute:True' $< | sed 's/ *\/\/.*//' > $@
+
+$(EU_BOOT_31_DIR)/sces_013.31.elf: $(patsubst %.s,$(EU_BOOT_31_DIR)/%.o,$(EU_BOOT_31_S)) $(patsubst %.c,$(EU_BOOT_31_DIR)/%.o,$(EU_BOOT_C)) $(EU_BOOT_31_DIR)/sces_013.31.ld $(EU_BOOT_31_DIR)/bss_syms.txt
+	$(LD) -EL -m elf32ltsmip --no-check-sections -nostdlib -T $(EU_BOOT_31_DIR)/sces_013.31.ld \
+	      -T $(EU_BOOT_31_DIR)/undefined_funcs_auto.txt -T $(EU_BOOT_31_DIR)/undefined_syms_auto.txt -T $(EU_BOOT_31_DIR)/bss_syms.txt \
+	      -Map $(EU_BOOT_31_DIR)/sces_013.31.map -o $@
+
+$(EU_BOOT_30_DIR)/SCES_013.30: $(EU_BOOT_30_DIR)/sces_013.30.elf
+	$(OBJCOPY) -O binary $< $@
+
+$(EU_BOOT_31_DIR)/SCES_013.31: $(EU_BOOT_31_DIR)/sces_013.31.elf
+	$(OBJCOPY) -O binary $< $@
+
+eu-boot: $(EU_BOOT_30_DIR)/SCES_013.30 $(EU_BOOT_31_DIR)/SCES_013.31
+	@for pair in "30:SCES_013.30:regions/eu_boot/sces_013.30.yaml" "31:SCES_013.31:regions/eu_boot/sces_013.31.yaml"; do \
+	  n=$${pair%%:*}; rest=$${pair#*:}; bin=$${rest%%:*}; yml=$${rest#*:}; \
+	  exp=$$(sed -n 's/^sha1: //p' $$yml); \
+	  got=$$(sha1sum $(BUILD)/regions/eu_boot_$$n/$$bin | cut -d' ' -f1); \
+	  if [ "$$exp" = "$$got" ]; then echo "eu-boot $$bin: OK"; else echo "eu-boot $$bin: FAILED"; fail=1; fi; \
+	done; exit $${fail:-0}
+
+eu-boot-split:
+	@mkdir -p $(EU_BOOT_30_DIR) $(EU_BOOT_31_DIR)
+	@rm -rf asm/regions/eu_boot_30 asm/regions/eu_boot_31
+	@mv src/eu_boot src/eu_boot.keep && \
+	  (.venv/bin/python -m splat split regions/eu_boot/sces_013.30.yaml && \
+	   .venv/bin/python -m splat split regions/eu_boot/sces_013.31.yaml) ; \
+	  rc=$$?; rm -rf src/eu_boot; mv src/eu_boot.keep src/eu_boot; exit $$rc
+
+.PHONY: eu-boot eu-boot-split

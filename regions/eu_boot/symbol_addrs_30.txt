@@ -1,0 +1,1 @@
+// Symbol addresses for SCES_013.30 boot launcher
