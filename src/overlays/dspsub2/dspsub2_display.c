@@ -1,16 +1,39 @@
 #include "common.h"
 #include "agentS_obj.h"
+#ifdef VERSION_JP
+#define D_800F5DAC D_800F5DAC_arr
+#define D_800F5D6C D_800F5D6C_arr
+#define D_800F6088 D_800F6088_arr
+#endif
 #include "agentW1_dspsub2.h"
+#ifdef VERSION_JP
+#undef D_800F5DAC
+#undef D_800F5D6C
+#undef D_800F6088
+extern s16 D_800F5DAC;
+extern s16 D_800F5D6C[];
+extern CardSummary D_800F6088[];
+#endif
 
+#ifndef VERSION_JP
 void func_800EA448(s32 opt1, s32 opt2, s32 sel);
+#endif
 void func_800EA7A4(s32 kind, s32 depth, s32 palette, s32 bright);
 void func_800EAA50(s32 depth, s32 x, s32 y);
 void func_800EAC00(s32 row, s32 depth, s32 x, s32 y);
 void func_800EAD70(s32 index);
+#ifdef VERSION_JP
+void func_800EB0DC(s32 depth);
+#else
 void func_800EB0DC(s32 depth, s32 newline);
+#endif
 void func_800EB358(s32 value, s32 posX, s32 posY, s32 bright);
 void func_800EB87C(s32 frames, s32 posX, s32 posY, s32 bright);
+#ifdef VERSION_JP
+void func_800EBC44(s32 n, s32 x, s32 y);
+#else
 void func_800EBC44(s32 n, s32 x, s32 y, s32 leadingZero);
+#endif
 void func_800EBF1C(s32 table, s32 idx, s32 x, s32 y);
 void func_800EBFBC(s32 index, s32 x, s32 y);
 
@@ -54,8 +77,14 @@ void func_800E9CDC(CardMenu *menu, s32 unused) {
     s16 *p = base;
     u32 *prim;
     u32 *mode;
+#ifdef VERSION_JP
+    s32 i;
+
+    for (i = 0; i < 7; i++, p += 8) {
+#else
 
     do {
+#endif
         sprite->len = 4;
         sprite->code = 0x65;
         sprite->r = 128;
@@ -79,8 +108,12 @@ void func_800E9CDC(CardMenu *menu, s32 unused) {
         ((CardSprite *)mode)->tag = ((FrameBuffer *)D_1F8001E0)->ot[p[6] + 4];
         D_1F800164 += 12;
         ((CardSprite *)&((FrameBuffer *)D_1F8001E0)->ot[p[6] + 4])->tag = (u32)mode;
+#ifdef VERSION_JP
+    }
+#else
         p += 8;
     } while (*p != -1);
+#endif
 }
 
 extern s16 D_800F5700[];
@@ -127,6 +160,103 @@ void func_800E9EF8(void) {
     switch (((CardMenu *)D_800A3940)->phase) {
     case 0: /* keeps the signed range test before cases 2 to 4 */
         break;
+#ifdef VERSION_JP
+    case 1:
+    case 2:
+    case 3:
+        card = &D_800F5DD0[menu->slot];
+        switch (menu->message) {
+        case 0:
+            func_800EAD70(0);
+            break;
+        case 1:
+            func_800EAD70(1);
+            break;
+        case 2:
+            func_800EAD70(2);
+            break;
+        case 3:
+            if (menu->saving || card->saves) {
+                func_800EAD70(0xB);
+            } else {
+                func_800EAD70(0xE);
+            }
+            break;
+        case 4:
+            func_800EAD70(3);
+            break;
+        case 5:
+            func_800EAD70(4);
+            break;
+        case 6:
+            func_800EAD70(5);
+            break;
+        case 7:
+            func_800EAD70(0xD);
+            break;
+        case 8:
+            func_800EAD70(6);
+            break;
+        case 9:
+            func_800EAD70(7);
+            break;
+        case 10:
+            func_800EAD70(8);
+            break;
+        case 11:
+            func_800EAD70(9);
+            break;
+        case 12:
+            func_800EAD70(0xA);
+            break;
+        case 13:
+            func_800EAD70(0xC);
+            break;
+        case 14:
+            func_800EAD70(0x10);
+            break;
+        }
+        if (card->poll != -1 && card->poll >= 0 && card->poll == 0 && card->status == 2) {
+            if (D_800F5DAC != 0) {
+                top = D_800F5D68 - 0x60;
+                D_800F5D48.kind = 1;
+                func_800EAA50(2, D_800F55F4[menu->unk16][0], D_800F5D64 - top);
+            }
+            for (i = 0; i < D_800F5DAC; i++) {
+                entry = &D_800F6088[D_800F5D6C[i]];
+                if (entry->unk2 == -1) {
+                    if (menu->saving) {
+                        D_800F5D48.x = D_800F55F4[i][0];
+                        row = D_800F5D68 - 0x60;
+                        D_800F5D48.y = D_800F55F4[i][1] - row;
+                        D_800F5D48.kind = 1;
+                        D_800F5D48.unk8 = D_800ECD2C;
+                        func_800EA7A4(1, 3, entry->slot, i == menu->unk16);
+                    }
+                } else {
+                    D_800F5D48.x = D_800F55F4[i][0];
+                    row = D_800F5D68 - 0x60;
+                    D_800F5D48.y = D_800F55F4[i][1] - row;
+                    D_800F5D48.kind = 1;
+                    D_800F5D48.unk8 = D_800ECD2C;
+                    sel = i == menu->unk16;
+                    func_800EA7A4(0, 3, entry->slot, sel);
+                    func_800EB358(entry->unk8, D_800F5D48.x + 0x54, D_800F5D48.y + 4, sel);
+                    func_800EB87C(entry->unkC, D_800F5D48.x + 0x54, D_800F5D48.y + 0xC, sel);
+                    func_800EBC44(entry->unk6, D_800F5D48.x + 0x20, D_800F5D48.y + 2);
+                    func_800EBC44(entry->unk12, D_800F5D48.x + 0x84, D_800F5D48.y + 0x16);
+                    func_800EBF1C(entry->unk2, entry->unk4, D_800F5D48.x + 4, D_800F5D48.y + 0x18);
+                }
+            }
+            if (D_800F5D68 > 0) {
+                func_800EBFBC(0, 0x98, 0x51);
+            }
+            if (D_800F5D68 < (((D_800F5DAC - 1) >> 1) - 1) * 56) {
+                func_800EBFBC(1, 0x98, 0xC6);
+            }
+        }
+        break;
+#else
     case 1:
         if (D_800F5DC8 == 0) {
             msg = 1;
@@ -282,9 +412,11 @@ void func_800E9EF8(void) {
             }
         }
         break;
+#endif
     }
 }
 
+#ifndef VERSION_JP
 /* Probably a yes/no prompt: draws the two option labels (if enabled), the
    cursor on option `sel` (1 or 2) and the window frame. */
 void func_800EA448(s32 opt1, s32 opt2, s32 sel) {
@@ -423,6 +555,7 @@ void func_800EA6B8(s16 x, s16 y) {
         ot[1] = (ot[1] & 0xFF000000) | ((u32)prim & 0xFFFFFF);
     }
 }
+#endif
 
 extern s16 D_800F57C0[], D_800F5810[];
 extern void *D_800F566C;
@@ -451,7 +584,11 @@ void func_800EA7A4(s32 kind, s32 depth, s32 palette, s32 bright) {
         p = D_800F5810;
         D_800F5D48.font = D_800ECD90;
         D_800F5D48.data = D_800F566C;
+#ifdef VERSION_JP
+        func_800EB0DC(6);
+#else
         func_800EB0DC(6, 0);
+#endif
         *pos = x;
         D_800F5D48.y = y;
     }
@@ -475,7 +612,11 @@ void func_800EA7A4(s32 kind, s32 depth, s32 palette, s32 bright) {
         sprite->v = p[3];
         sprite->w = p[4];
         sprite->h = p[5];
+#ifdef VERSION_JP
+        if (p[0] == 0) {
+#else
         if ((u32)p >= (u32)D_800F5810) {
+#endif
             sprite->clut = GetClut(320, palette + 496);
         } else {
             sprite->clut = GetClut(p[6], p[7]);
@@ -498,6 +639,36 @@ extern s16 D_800F5850[];
 
 /* Draw the fixed menu sprite list at the requested depth. */
 void func_800EAA50(s32 depth, s32 posX, s32 posY) {
+#ifdef VERSION_JP
+    /* Keep the OT link address mask in a3. */
+    register u32 mask asm("a3");
+    u32 *prim;
+    u32 *ot;
+    CardSprite *sprite = CARD_SPRITE;
+
+    sprite->len = 4;
+    sprite->code = 0x64;
+    sprite->code |= 1;
+    sprite->r = 128;
+    sprite->g = 128;
+    sprite->b = 128;
+    sprite->code &= ~2;
+    sprite->x = posX - 4;
+    sprite->y = posY - 4;
+    sprite->u = 0;
+    sprite->v = 0x70;
+    sprite->w = 0xA0;
+    sprite->h = 0x30;
+    sprite->clut = GetClut(0x130, 0x1F2);
+    mask = 0xFFFFFF;
+    prim = (u32 *)D_1F800164;
+    *(CardSprite *)prim = *sprite;
+    ot = (u32 *)D_1F8001E0;
+    *prim = (*prim & 0xFF000000) | (ot[depth] & mask);
+    ot[depth] = (ot[depth] & 0xFF000000) | ((u32)prim & mask);
+    D_1F800164 += sizeof(CardSprite);
+    func_8004F24C(D_800F5D48.kind, depth);
+#else
     s16 x = posX;
     s16 y = posY;
     register u8 *cursor asm("v0");
@@ -532,6 +703,7 @@ void func_800EAA50(s32 depth, s32 posX, s32 posY) {
         D_1F800164 = cursor + sizeof(CardSprite);
     } while (next != -1);
     func_8004F24C(D_800F5D48.kind, depth);
+#endif
 }
 
 /* Draw either of the two texture rows at the requested depth. */
@@ -604,6 +776,15 @@ void func_800EAD70(s32 index) {
     D_800F5D48.clut = GetClut(336, 496);
     D_800F5D48.data = D_800F5630[index];
     D_800F5D48.font = D_800ECD90;
+#ifdef VERSION_JP
+    func_800EB0DC(1);
+    w.unk10 = -1;
+    w.x = x;
+    w.y = y;
+    w.w = rect[2];
+    w.h = rect[3];
+    func_8004C258(&w, 0, 20);
+#else
     func_800EB0DC(1, 1);
     if (index == 7 || index == 12 || index == 16) {
         tile->len = 3;
@@ -674,6 +855,7 @@ void func_800EAD70(s32 index) {
     D_800F5D48.font = D_800ECD90;
     func_800EB0DC(1, 1);
 #endif
+#endif
 }
 
 /* Font glyph record: texture position, size and a flag for glyphs drawn
@@ -685,7 +867,11 @@ typedef struct {
 /* Draw the text string in D_800F5D48 at the given depth. Codes -7 to -1
    are controls: -6 skips three halfwords, -3 starts a new line when
    newline is set; other codes index the font. */
+#ifdef VERSION_JP
+void func_800EB0DC(s32 depth) {
+#else
 void func_800EB0DC(s32 depth, s32 newline) {
+#endif
     DrawEnvBuf env;
     u8 glyph[5];
     CardSprite *sprite = CARD_SPRITE;
@@ -734,6 +920,10 @@ void func_800EB0DC(s32 depth, s32 newline) {
             s += 3;
             break;
         case -3:
+#ifdef VERSION_JP
+            y += 14;
+            x = D_800F5D48.x;
+#else
             if (newline) {
 #ifdef VERSION_EU
                 D_1F8003D6 += 8;
@@ -748,6 +938,7 @@ void func_800EB0DC(s32 depth, s32 newline) {
                 x = D_800F5D48.x;
 #endif
             }
+#endif
             break;
         default:
             glyph[0] = font[c].u;
@@ -813,6 +1004,106 @@ typedef struct {
 
 /* Draw a two-character label and up to eight decimal digits, suppressing leading zeros. */
 void func_800EB358(s32 value, s32 posX, s32 posY, s32 bright) {
+#ifdef VERSION_JP
+    s16 x, y;
+    s32 selected;
+    u8 digits[8];
+    u8 *digit;
+    s32 i;
+    s32 shown;
+    CardSprite *sprite = CARD_SPRITE;
+    u32 *prim;
+    u32 *ot;
+    FrameBuffer *page;
+    u32 *mode;
+    /* Reuse v0 for U/size so loop.c does not hoist 8; use a1 for the mode mask. */
+    register s32 sz asm("v0");
+    register u32 mask asm("a1");
+
+    selected = bright;
+    x = posX;
+    y = posY;
+    for (i = 0; i < 2; i++) {
+        sprite->len = 4;
+        sprite->code = 0x64;
+        if (selected) {
+            sprite->r = 128;
+            sprite->g = 128;
+            sprite->b = 128;
+        } else {
+            sprite->r = 80;
+            sprite->g = 80;
+            sprite->b = 80;
+        }
+        sprite->code &= 0xFD;
+        sprite->x = x + (i - 3) * 8;
+        sprite->y = y;
+        sz = *(u16 *)(D_800F5938 + (i << 2));
+        sprite->u = sz;
+        sprite->v = *(u16 *)(D_800F593A + (i << 2));
+        sz = 8;
+        sprite->w = sz;
+        sprite->h = sz;
+        sprite->clut = GetClut(368, 496);
+        prim = (u32 *)D_1F800164;
+        *(CardSprite *)prim = *sprite;
+        ot = (u32 *)D_1F8001E0;
+        ((CardSprite *)prim)->tag = ((CardSprite *)&ot[6])->tag;
+        D_1F800164 += sizeof(CardSprite);
+        ((CardSprite *)&ot[6])->tag = (u32)prim;
+    }
+
+    digit = digits;
+    *digit++ = value / 10000000 % 10;
+    *digit++ = value / 1000000 % 10;
+    *digit++ = value / 100000 % 10;
+    *digit++ = value / 10000 % 10;
+    *digit++ = value / 1000 % 10;
+    *digit++ = value / 100 % 10;
+    *digit++ = value / 10 % 10;
+    *digit++ = value % 10;
+
+    digit = digits;
+    shown = 0;
+    for (i = 0; i < 8; i++, digit++) {
+        if (i == 7 || *digit || shown) {
+            sprite->len = 4;
+            sprite->code = 0x64;
+            if (selected) {
+                sprite->r = 128;
+                sprite->g = 128;
+                sprite->b = 128;
+            } else {
+                sprite->r = 80;
+                sprite->g = 80;
+                sprite->b = 80;
+            }
+            sprite->code &= 0xFD;
+            sprite->x = x + i * 8;
+            sprite->y = y;
+            sprite->u = *digit * 8;
+            sprite->v = 24;
+            sprite->w = 8;
+            sprite->h = 8;
+            sprite->clut = GetClut(368, 496);
+            prim = (u32 *)D_1F800164;
+            *(CardSprite *)prim = *sprite;
+            ot = (u32 *)D_1F8001E0;
+            ((CardSprite *)prim)->tag = ((CardSprite *)&ot[6])->tag;
+            D_1F800164 += sizeof(CardSprite);
+            shown++;
+            ((CardSprite *)&ot[6])->tag = (u32)prim;
+        }
+    }
+
+    mode = (u32 *)D_1F800164;
+    SetDrawMode(mode, 0, 0, (u16)GetTPage(0, 0, 320, 256), NULL);
+    mask = 0xFFFFFF;
+    page = (FrameBuffer *)D_1F8001E0;
+    *mode = (*mode & 0xFF000000) | (page->ot[6] & mask);
+    D_1F800164 += 12;
+    page->ot[6] = (page->ot[6] & 0xFF000000) | ((u32)mode & mask);
+#else
     s16 x, y;
     s32 selected;
     u8 digits[8];
@@ -859,7 +1150,11 @@ void func_800EB358(s32 value, s32 posX, s32 posY, s32 bright) {
             sprite->b = dim1;
         }
         sprite->code &= 0xFD;
+#ifdef VERSION_JP
+        sprite->x = x + (i - 3) * 8;
+#else
         sprite->x = x + (i - 2) * 8;
+#endif
         sprite->y = y;
         sz = *(u16 *)(D_800F5938 + (i << 2));
         sprite->u = sz;
@@ -887,11 +1182,13 @@ void func_800EB358(s32 value, s32 posX, s32 posY, s32 bright) {
     *digit++ = value % 10;
 
     dp = digits;
+#ifndef VERSION_JP
     if (digits[0] || digits[1]) {
         column = 0;
     } else {
         column = 1;
     }
+#endif
     shown = 0;
     i = 0;
     lit2 = 128;
@@ -911,7 +1208,11 @@ void func_800EB358(s32 value, s32 posX, s32 posY, s32 bright) {
                 sprite->b = dim2;
             }
             sprite->code &= 0xFD;
+#ifdef VERSION_JP
+            sprite->x = x + i * 8;
+#else
             sprite->x = x + column++ * 8;
+#endif
             sprite->y = y;
             sprite->u = *dp * 8;
             sprite->v = 24;
@@ -935,10 +1236,111 @@ void func_800EB358(s32 value, s32 posX, s32 posY, s32 bright) {
     *mode = (*mode & 0xFF000000) | (page->ot[6] & mask);
     D_1F800164 += 12;
     page->ot[6] = (page->ot[6] & 0xFF000000) | ((u32)mode & mask);
+#endif
 }
+
+#ifdef VERSION_JP
+extern u8 D_800F2C74[], D_800F2C76[];
+#endif
 
 /* Draw the elapsed hours and minutes, skipping leading zeros. */
 void func_800EB87C(s32 frames, s32 posX, s32 posY, s32 bright) {
+#ifdef VERSION_JP
+    s16 x, y;
+    s32 selected;
+    u8 digits[5];
+    u8 *digit;
+    s32 i;
+    s32 totalHours, hours, minutes;
+    /* Reuse v0 for U/size so loop.c does not hoist 8 out of loop 1. */
+    register s32 sz asm("v0");
+    CardSprite *sprite = CARD_SPRITE;
+    u32 *prim;
+    u32 *ot;
+    FrameBuffer *page;
+    u32 *mode;
+
+    selected = bright;
+    x = posX;
+    y = posY;
+    for (i = 0; i < 4; i++) {
+        sprite->len = 4;
+        sprite->code = 0x64;
+        if (selected) {
+            sprite->r = 128;
+            sprite->g = 128;
+            sprite->b = 128;
+        } else {
+            sprite->r = 80;
+            sprite->g = 80;
+            sprite->b = 80;
+        }
+        sprite->code &= 0xFD;
+        sprite->x = x + (i - 3) * 8;
+        sprite->y = y;
+        sz = *(u16 *)(D_800F2C74 + (i << 2));
+        sprite->u = sz;
+        sprite->v = *(u16 *)(D_800F2C76 + (i << 2));
+        sz = 8;
+        sprite->w = sz;
+        sprite->h = sz;
+        sprite->clut = GetClut(368, 496);
+        prim = (u32 *)D_1F800164;
+        *(CardSprite *)prim = *sprite;
+        ot = (u32 *)D_1F8001E0;
+        ((CardSprite *)prim)->tag = ((CardSprite *)&ot[6])->tag;
+        D_1F800164 += sizeof(CardSprite);
+        ((CardSprite *)&ot[6])->tag = (u32)prim;
+    }
+
+    totalHours = frames / 216000;
+    hours = totalHours % 1000;
+    minutes = frames / 3600 - totalHours * 60;
+    digit = digits;
+    *digit++ = hours / 100 % 10;
+    *digit++ = hours / 10 % 10;
+    *digit++ = hours % 10;
+    *digit++ = minutes / 10 % 10;
+    *digit = minutes % 10;
+    for (i = 0, digit = digits; i < 6; i++) {
+        sprite->len = 4;
+        sprite->code = 0x64;
+        if (selected) {
+            sprite->r = 128;
+            sprite->g = 128;
+            sprite->b = 128;
+        } else {
+            sprite->r = 80;
+            sprite->g = 80;
+            sprite->b = 80;
+        }
+        sprite->code &= 0xFD;
+        sprite->x = x + (i + 2) * 8;
+        sprite->y = y;
+        if (i == 3) {
+            sprite->u = 80;
+            sprite->v = 24;
+        } else {
+            sprite->u = *digit++ * 8;
+            sprite->v = 24;
+        }
+        sprite->w = 8;
+        sprite->h = 8;
+        sprite->clut = GetClut(368, 496);
+        prim = (u32 *)D_1F800164;
+        *(CardSprite *)prim = *sprite;
+        ot = (u32 *)D_1F8001E0;
+        ((CardSprite *)prim)->tag = ((CardSprite *)&ot[6])->tag;
+        D_1F800164 += sizeof(CardSprite);
+        ((CardSprite *)&ot[6])->tag = (u32)prim;
+    }
+    mode = (u32 *)D_1F800164;
+    SetDrawMode(mode, 0, 0, (u16)GetTPage(0, 0, 320, 256), NULL);
+    page = (FrameBuffer *)D_1F8001E0;
+    ((CardSprite *)mode)->tag = ((CardSprite *)&page->ot[6])->tag;
+    D_1F800164 += 12;
+    ((CardSprite *)&page->ot[6])->tag = (u32)mode;
+#else
     s16 x, y;
     s32 selected;
     u8 digits[5];
@@ -1024,19 +1426,26 @@ void func_800EB87C(s32 frames, s32 posX, s32 posY, s32 bright) {
     *mode = (*mode & 0xFF000000) | (page->ot[6] & mask);
     D_1F800164 += 12;
     page->ot[6] = (page->ot[6] & 0xFF000000) | ((u32)mode & mask);
+#endif
 }
 
 extern u16 D_800F5954[], D_800F5956[], D_800F5958[], D_800F595A[];
 
 /* Draw two decimal digits, optionally suppressing the leading zero. */
+#ifdef VERSION_JP
+void func_800EBC44(s32 n, s32 posX, s32 posY) {
+#else
 void func_800EBC44(s32 n, s32 posX, s32 posY, s32 leadingZero) {
+#endif
     s16 x = posX;
     s16 y = posY;
     u8 digits[2];
     u8 *digit;
     s32 i;
+#ifndef VERSION_JP
     /* Keep the column separate from the sprite tag mask across the loop. */
     register s32 column __asm__("s4");
+#endif
     CardSprite *sprite = CARD_SPRITE;
     u32 *prim;
     u32 *ot;
@@ -1048,18 +1457,29 @@ void func_800EBC44(s32 n, s32 posX, s32 posY, s32 leadingZero) {
     digits[1] = n % 10;
     digits[0] = n / 10 % 10;
     digit = digits;
+#ifndef VERSION_JP
     column = 0;
+#endif
     for (i = 0; i < 2; i++, digit++) {
+#ifdef VERSION_JP
+        if (i || *digit) {
+#else
         if (i || *digit || leadingZero) {
+#endif
             s32 command = 0x65;
             sprite->len = 4;
             sprite->code = command;
             sprite->r = 128;
             sprite->g = 128;
             sprite->b = 128;
+#ifdef VERSION_JP
+            sprite->x = x + i * 8;
+            sprite->y = y;
+#else
             sprite->x = x + column * 8;
             sprite->y = y;
             column++;
+#endif
             sprite->u = D_800F5954[*digit * 8];
             sprite->v = D_800F5956[*digit * 8];
             sprite->w = D_800F5958[*digit * 8];
@@ -1090,7 +1510,11 @@ void func_800EBF1C(s32 table, s32 idx, s32 x, s32 y) {
     D_800F5D48.clut = GetClut(0x150, 0x1F0);
     D_800F5D48.data = D_800F5C10[table][idx];
     D_800F5D48.font = D_800ECD90;
+#ifdef VERSION_JP
+    func_800EB0DC(5);
+#else
     func_800EB0DC(5, 0);
+#endif
 }
 
 extern u16 D_800F5C60[], D_800F5C62[];

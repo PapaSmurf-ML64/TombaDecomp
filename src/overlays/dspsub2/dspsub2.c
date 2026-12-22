@@ -54,7 +54,9 @@ s32 func_800E7594(CardState *card, s32 slot) {
     _card_load(channel);
     switch (func_800E7C6C()) {
     case 0:
+#ifndef VERSION_JP
         card->lastPoll = -2;
+#endif
         card->status = 1;
         return 0;
     case 2:
@@ -65,7 +67,9 @@ s32 func_800E7594(CardState *card, s32 slot) {
         return 1;
     case 1:
     default:
+#ifndef VERSION_JP
         card->lastPoll = -2;
+#endif
         card->status = 0;
         return -2;
     }
@@ -79,7 +83,9 @@ typedef struct {
 
 extern char *D_800EC1D4[], *D_800EC194[];
 extern char D_800F5C68[], D_800E741C[], D_800E7420[];
-#ifdef VERSION_EU
+#ifdef VERSION_JP
+extern char D_800E9BA0[];
+#elif defined(VERSION_EU)
 extern s16 D_1F8003D8;
 extern char *D_800F6B4C[];
 #endif
@@ -109,14 +115,20 @@ s32 func_800E7714(CardState *card, s32 channel) {
     card->saves = 0;
     for (i = 0; i < 15; i++) {
         card->slots[i] = 255;
+#ifdef VERSION_JP
+        D_800F6088[0][i].slot = -1;
+#else
         D_800F6088[channel][i].slot = -1;
+#endif
         scan.used[i] = 0;
     }
     strcpy(D_800F5C68, D_800EC1D4[channel]);
     strcat(D_800F5C68, D_800E741C);
     if (func_8005B4CC(D_800F5C68, &scan.entry) == &scan.entry) {
         do {
-#ifdef VERSION_EU
+#ifdef VERSION_JP
+            if (strstr(scan.entry.name, D_800E7420) || strstr(scan.entry.name, D_800E9BA0)) {
+#elif defined(VERSION_EU)
             if (strstr(scan.entry.name, D_800F6B4C[D_1F8003D8])) {
 #else
             if (strstr(scan.entry.name, D_800E7420)) {
@@ -126,7 +138,11 @@ s32 func_800E7714(CardState *card, s32 channel) {
                 card->slots[block] = 1;
                 strncpy(card->names[block], scan.entry.name, 20);
                 func_800E7ACC(D_800F5C68, D_800F5C88, 512, 128);
+#ifdef VERSION_JP
+                summary = &D_800F6088[0][block];
+#else
                 summary = &D_800F6088[channel][block];
+#endif
                 /* Scalar stores keep the reads interleaved with the summary writes. */
                 *(s16 *)((u8 *)summary + 2) = D_800F5C88[0];
                 *(s16 *)((u8 *)summary + 4) = D_800F5C8A;
@@ -146,7 +162,11 @@ s32 func_800E7714(CardState *card, s32 channel) {
             } else {
                 for (i = 0; i < scan.entry.size / 8192; i++) {
                     card->slots[block + i] = 255;
+#ifdef VERSION_JP
+                    D_800F6088[0][block + i].slot = -2;
+#else
                     D_800F6088[channel][block + i].slot = -2;
+#endif
                 }
             }
             bytes += scan.entry.size;
@@ -157,7 +177,11 @@ s32 func_800E7714(CardState *card, s32 channel) {
     /* The outer check keeps the initial block count separate from the loop index. */
     if (card->blocks < 15) {
         for (i = card->blocks; i < 15; i++) {
+#ifdef VERSION_JP
+            summary = &D_800F6088[0][i];
+#else
             summary = &D_800F6088[channel][i];
+#endif
             summary->unk2 = -1;
             for (j = 0; j < 15; j++) {
                 if (!scan.used[j]) {

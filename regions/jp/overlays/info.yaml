@@ -35,6 +35,11 @@ segments:
     vram: 0x800E9AF8
     subsegments:
       - [0x0, rodata, header]
-      - [0x1B4, asm, info_text]
+      - [0x4, .rodata, info]
+      - [0x138, .rodata, info_800EA7A8]
+      - [0x14C, .rodata, info_800EBAA8]
+      - [0x1B4, c, info]
+      - [0x2F64, c, info_800EA7A8]
+      - [0x4254, c, info_800EBAA8]
       - [0x6264, data, tail]
   - [0xA9B4]

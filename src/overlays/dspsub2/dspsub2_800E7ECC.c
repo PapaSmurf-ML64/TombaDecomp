@@ -1,6 +1,13 @@
 #include "common.h"
 #include "agentS_obj.h"
+#ifdef VERSION_JP
+#define D_800F5DAC D_800F5DAC_arr
 #include "agentW1_dspsub2.h"
+#undef D_800F5DAC
+extern s16 D_800F5DAC;
+#else
+#include "agentW1_dspsub2.h"
+#endif
 
 char *strcpy(char *, const char *);
 char *strncat(char *, const char *, s32);
@@ -30,6 +37,271 @@ s32 erase(char *);
 
 /* Build the file list, handle selection and confirm save or load operations. */
 s32 func_800E7ECC(CardMenu *menu, CardState *card) {
+#ifdef VERSION_JP
+    s32 i, j, n;
+    s32 retries;
+
+    switch (menu->prompt) {
+    case 0:
+        if (card->status == 1) {
+            menu->message = 1;
+            menu->timer = 3;
+            menu->prompt++;
+        } else {
+            menu->prompt = 2;
+        }
+        break;
+    case 1:
+        if (--menu->timer == 0) {
+            card->blocks = func_800E7714(card, menu->slot);
+            card->status = 2;
+            n = 0;
+            if (menu->saving) {
+                for (i = 0; i < 15; i++) {
+                    if ((s8)card->slots[i] >= 0) {
+                        D_800F5D6C[0][n++] = i;
+                    }
+                }
+            } else {
+                for (i = 0; i < 15; i++) {
+                    if ((s8)card->slots[i] >= 0 && D_800F6088[0][i].unk2 != -1) {
+                        D_800F5D6C[0][n++] = i;
+                    }
+                }
+            }
+            D_800F5DAC = n;
+            for (i = 0; i < D_800F5DAC - 1; i++) {
+                for (j = i + 1; j < D_800F5DAC; j++) {
+                    if (card->slots[D_800F5D6C[0][i]] > card->slots[D_800F5D6C[0][j]]) {
+                        s32 temp = D_800F5D6C[0][i];
+                        D_800F5D6C[0][i] = D_800F5D6C[0][j];
+                        D_800F5D6C[0][j] = temp;
+                    }
+                }
+            }
+            {
+                struct { u8 x; } *last = (void *)&D_8009BCDF;
+
+                if (last->x == 255) {
+                    if (menu->saving) {
+                        menu->unk16 = 0;
+                        for (i = 0; i < D_800F5DAC; i++) {
+                            if (D_800F6088[0][D_800F5D6C[0][i]].unk2 == -1) {
+                                menu->unk16 = i;
+                                break;
+                            }
+                        }
+                    } else {
+                        menu->unk16 = 0;
+                    }
+                } else {
+                    menu->unk16 = 0;
+                    for (i = 0; i < D_800F5DAC; i++) {
+                        if (card->slots[D_800F5D6C[0][i]] == last->x) {
+                            menu->unk16 = i;
+                            break;
+                        }
+                    }
+                }
+            }
+            D_800F5D60 = (menu->unk16 >> 1) * 56;
+            D_800F5D64 = D_800F5D60;
+            D_800F5D68 = D_800F5D60 - 56;
+            if (D_800F5D68 < 0) {
+                D_800F5D68 = 0;
+            }
+            D_8009BCDF = card->slots[D_800F5D6C[0][menu->unk16]];
+            menu->prompt++;
+        }
+        break;
+    case 2:
+        if (card->blocks == 15) {
+            if (card->saves == 0) {
+                menu->message = 5;
+                if (D_1F8001FC & 0x40) {
+                    func_80020058(27, 28);
+                    return -1;
+                }
+                break;
+            }
+            if (menu->saving) {
+                menu->message = 7;
+            } else {
+                menu->message = 3;
+            }
+        } else {
+            menu->message = 3;
+            if (!menu->saving && card->saves == 0) {
+                if (D_1F8001FC & 0x40) {
+                    func_80020058(27, 28);
+                    return -1;
+                }
+                break;
+            }
+        }
+        if (D_1F8001FC & 0x1000) {
+            if (menu->unk16 >= 2) {
+                menu->unk16 -= 2;
+                D_800F5D60 -= 56;
+                func_8001FFE8(8);
+                menu->phase++;
+            }
+        } else if (D_1F8001FC & 0x4000) {
+            /* Match the register assignment for the lower-bound check. */
+            register s32 limit asm("v1") = D_800F5DAC - 2;
+            if (menu->unk16 < limit) {
+                menu->unk16 += 2;
+                D_800F5D60 += 56;
+                func_8001FFE8(8);
+                menu->phase++;
+            }
+        } else if (D_1F8001FC & 0x8000) {
+            if (menu->unk16 & 1) {
+                menu->unk16--;
+                func_8001FFE8(8);
+            }
+        } else if (D_1F8001FC & 0x2000) {
+            /* Match the register assignment for the right-column check. */
+            register s32 count asm("v0") = D_800F5DAC;
+            register s32 limit asm("v1") = count - 1;
+            if (!(menu->unk16 & 1) && menu->unk16 < limit) {
+                menu->unk16++;
+                func_8001FFE8(8);
+            }
+        } else {
+            D_8009BCDF = card->slots[D_800F5D6C[0][menu->unk16]];
+            if (D_1F8001FC & 0x40) {
+                func_80020058(27, 28);
+                return -1;
+            }
+            if (D_1F8001FC & 0x30) {
+                func_80020058(10, 10);
+                if (menu->saving) {
+                    if (D_800F6088[0][D_800F5D6C[0][menu->unk16]].unk2 >= 0) {
+                        menu->prompt = 4;
+                    } else {
+                        menu->prompt = 14;
+                    }
+                } else {
+                    menu->prompt = 12;
+                }
+            }
+        }
+        break;
+    case 4:
+        menu->message = 9;
+        menu->prompt++;
+        break;
+    case 5:
+        if (D_1F8001FC & 0x40) {
+            func_80020058(27, 28);
+            menu->prompt = 2;
+        } else if (D_1F8001FC & 0x10) {
+            func_80020058(10, 10);
+            menu->message = 6;
+            menu->prompt++;
+        }
+        break;
+    case 6:
+        strcpy(D_800F5D08, D_800F55EC[menu->slot]);
+        strncat(D_800F5D08, card->names[D_800F5D6C[0][menu->unk16]], 20);
+        strncpy(D_800F5D28, card->names[D_800F5D6C[0][menu->unk16]] + 12, 8);
+        if (erase(D_800F5D08)) {
+            menu->timer = 1;
+            menu->prompt++;
+        } else {
+            card->status = 0;
+            menu->prompt = 1;
+            menu->timer = 1;
+        }
+        break;
+    case 7:
+        if (--menu->timer == 0) {
+            menu->prompt++;
+        }
+        break;
+    case 8:
+        func_800E954C(card->slots[D_800F5D6C[0][menu->unk16]]);
+        strcpy(D_800F5D08, D_800F55EC[menu->slot]);
+        strncat(D_800F5D08, D_800E7468, 12);
+        strncat(D_800F5D08, D_800F5D28, 8);
+        if (func_800E7594(card, menu->slot) == 0 &&
+            func_800E7B98(D_800F5D08, D_800E1188, 0xC00, 1) != 0) {
+            menu->message = 0;
+            menu->prompt = 11;
+        } else {
+            card->status = 0;
+            menu->prompt = 0;
+            menu->pollTimer = 1;
+            menu->timer = 1;
+        }
+        break;
+    case 9:
+        if (--menu->timer == 0) {
+            menu->prompt++;
+        }
+        break;
+    case 10:
+        strcpy(D_800F5D08, D_800F55EC[menu->slot]);
+        strncat(D_800F5D08, card->names[D_800F5D6C[0][menu->unk16]], 20);
+        retries = 3;
+        do {
+            if (func_800E7ACC(D_800F5D08, D_800E1188, 0, 0xC00) == 0 &&
+                (u8)func_800E9C94(D_800E1188 + 0x200, 0xA00)) {
+                *(CardData *)&D_8009BCC8 = *(CardData *)(D_800E1188 + 0x200);
+                card->status = 0;
+                menu->prompt = 0;
+                menu->timer = 1;
+                return 1;
+            }
+        } while (--retries > 0);
+        menu->message = 0;
+        menu->prompt = 11;
+        break;
+    case 11:
+        if (D_1F8001FC & 0x50) {
+            func_80020058(27, 28);
+            card->status = 0;
+            menu->prompt = 1;
+            menu->timer = 1;
+        }
+        break;
+    case 12:
+        menu->message = 14;
+        menu->prompt++;
+        break;
+    case 13:
+        if (D_1F8001FC & 0x40) {
+            func_80020058(27, 28);
+            menu->prompt = 2;
+        } else if (D_1F8001FC & 0x10) {
+            menu->message = 10;
+            menu->timer = 4;
+            func_80020058(10, 10);
+            menu->prompt = 9;
+        }
+        break;
+    case 14:
+        menu->message = 14;
+        menu->prompt++;
+        break;
+    case 15:
+        if (D_1F8001FC & 0x40) {
+            func_80020058(27, 28);
+            menu->prompt = 2;
+        } else if (D_1F8001FC & 0x10) {
+            sprintf(D_800F5D28, D_800E7478, card->slots[D_800F5D6C[0][menu->unk16]]);
+            menu->message = 6;
+            menu->timer = 4;
+            func_80020058(10, 10);
+            menu->prompt = 7;
+        }
+        break;
+    case 3:
+        break;
+    }
+    return 0;
+#else
     s32 i, j, n;
     s32 retries;
 
@@ -385,6 +657,7 @@ s32 func_800E7ECC(CardMenu *menu, CardState *card) {
 #endif
     }
     return 0;
+#endif
 }
 
 #undef CARD_SELECTION
@@ -398,11 +671,25 @@ s32 func_800E8C84(CardMenu *menu, CardState *card) {
 
     switch (menu->prompt) {
     case 0:
+#ifndef VERSION_JP
         D_800F5DB8 = 1;
+#endif
         menu->message = 13;
         menu->prompt++;
         break;
     case 1:
+#ifdef VERSION_JP
+        if (D_1F8001FC & 0x40) {
+            func_80020058(27, 28);
+            return -1;
+        }
+        if (D_1F8001FC & 0x10) {
+            menu->message = 11;
+            menu->timer = 4;
+            func_80020058(10, 10);
+            menu->prompt++;
+        }
+#else
         if (D_800F5DB8 == 0) {
             if (D_1F8001FC & 0x20) {
                 D_800F5DB8 = 1;
@@ -425,6 +712,7 @@ s32 func_800E8C84(CardMenu *menu, CardState *card) {
                 return -1;
             }
         }
+#endif
         break;
     case 2:
         if (--menu->timer == 0) {
@@ -444,7 +732,11 @@ s32 func_800E8C84(CardMenu *menu, CardState *card) {
         } while (--retries > 0);
         break;
     case 4:
+#ifdef VERSION_JP
+        if (D_1F8001FC & 0x50) {
+#else
         if (D_1F8001FC & 0x6000) {
+#endif
             card->status = 0;
             menu->prompt = 0;
             menu->pollTimer = 1;
@@ -452,7 +744,11 @@ s32 func_800E8C84(CardMenu *menu, CardState *card) {
         }
         break;
     case 5:
+#ifdef VERSION_JP
+        if (D_1F8001FC & 0x50) {
+#else
         if (D_1F8001FC & 0x6000) {
+#endif
             return -1;
         }
         break;
@@ -462,6 +758,97 @@ s32 func_800E8C84(CardMenu *menu, CardState *card) {
 
 /* Poll both slots, select a card and run its file list or format prompt. */
 s32 func_800E8EB8(void) {
+#ifdef VERSION_JP
+    CardMenu *menu = (CardMenu *)D_800A3940;
+    CardState *card;
+    s32 ret;
+
+    switch (menu->phase) {
+    case 0:
+        D_800F5DD0[0].poll = -3;
+        D_800F5DD0[0].lastPoll = -3;
+        D_800F5DAC = 0;
+        D_800F5DD0[0].status = 0;
+        menu->slot = 0;
+        menu->message = 1;
+        menu->pollTimer = 4;
+        menu->timer = 1;
+        menu->prompt = 0;
+        menu->phase++;
+        break;
+    case 1:
+        card = &D_800F5DD0[menu->slot];
+        if (--menu->pollTimer == 0) {
+            menu->pollTimer = 90;
+            card->poll = func_800E7594(card, menu->slot);
+            if (card->poll != card->lastPoll) {
+                card->lastPoll = card->poll;
+                menu->prompt = 0;
+            }
+        }
+        switch (card->poll) {
+        case 0:
+            ret = func_800E7ECC(menu, card);
+            if (ret != 0) {
+                return ret;
+            }
+            break;
+        case 1:
+            if (menu->saving) {
+                if (func_800E8C84(menu, card) == -1) {
+                    return 1;
+                }
+            } else {
+                menu->message = 4;
+                if (D_1F8001FC & 0x40) {
+                    return -1;
+                }
+            }
+            break;
+        case -1:
+            menu->message = 2;
+            if (D_1F8001FC & 0x40) {
+                return -1;
+            }
+            break;
+        case -2:
+            menu->message = 0;
+            if (D_1F8001FC & 0x40) {
+                return -1;
+            }
+            break;
+        }
+        break;
+    case 2:
+        if (D_800F5D60 - D_800F5D68 > 56) {
+            menu->phase++;
+        } else if (D_800F5D60 - D_800F5D68 < 0) {
+            menu->phase++;
+        } else {
+            D_800F5D64 = D_800F5D60;
+            menu->phase--;
+        }
+        break;
+    case 3:
+        if (D_800F5D60 != D_800F5D64) {
+            if (D_800F5D60 - D_800F5D64 > 0) {
+                D_800F5D64 += 8;
+            } else {
+                D_800F5D64 -= 8;
+            }
+            if (D_800F5D64 - D_800F5D68 > 56) {
+                D_800F5D68 += 8;
+            }
+            if (D_800F5D64 - D_800F5D68 < 0) {
+                D_800F5D68 -= 8;
+            }
+        } else {
+            menu->phase = 1;
+        }
+        break;
+    }
+    return 0;
+#else
     CardMenu *menu = (CardMenu *)D_800A3940;
     CardState *card;
     s32 i;
@@ -611,9 +998,13 @@ s32 func_800E8EB8(void) {
         break;
     }
     return 0;
+#endif
 }
 
 extern s32 D_800F5DB0, D_800F5DB4;
+#ifdef VERSION_JP
+extern volatile u16 D_800A1380[];
+#endif
 
 /* Apply directional repeat and update the save or load menu. */
 s32 func_800E9438(void) {
@@ -629,7 +1020,11 @@ s32 func_800E9438(void) {
         menu->unk3 = 0;
         /* Fall through. */
     case 1:
+#ifdef VERSION_JP
+        held = D_800A1380[0] & 0xF000;
+#else
         held = D_8009C9D8[0] & 0xF0;
+#endif
         if (held != D_800F5DB0) {
             D_800F5DB0 = held;
             D_800F5DB4 = 32;
@@ -660,6 +1055,14 @@ typedef struct { s8 bytes[2]; } CardGlyph;
 typedef struct { u8 bytes[64]; } CardTitle;
 typedef struct { u8 bytes[32]; } CardPalette;
 typedef struct { u8 bytes[384]; } CardIcons;
+#ifdef VERSION_JP
+typedef struct { s8 bytes[22]; } CardStageName;
+extern CardStageName **D_800F5424[];
+extern CardGlyph *D_800F28B0[];
+extern CardTitle D_800E74F4;
+extern CardPalette D_800F55CC;
+extern CardIcons D_800F544C;
+#else
 extern CardGlyph *D_800F5424[];
 #ifdef VERSION_EU
 extern CardTitle *D_800F6538[];
@@ -670,10 +1073,66 @@ extern CardTitle D_800E74F4;
 extern CardPalette D_800F55CC;
 extern CardIcons D_800F544C;
 #endif
+#endif
 u8 func_800E9C54(u8 *p, s32 n);
 
 /* Prepare a card block with a title, icons and the checksummed save data. */
 void func_800E954C(s32 slot) {
+#ifdef VERSION_JP
+    /* Preserve the destination in s0 across both memset calls. */
+    register u8 *block asm("s0") = D_800E1188;
+    u8 digits[5];
+    u8 *digit, *base;
+    s32 i;
+    u32 totalHours;
+    s32 hours, minutes;
+
+    memset(block, 0, 8192);
+    D_8009C61C = *(PlayerPosition *)&D_800A5398.x;
+    D_8009BCEA = 0;
+    D_8009BCDA = 1;
+    *block = 'S';
+    D_800E1189 = 'C';
+    D_800E118A = 0x13;
+    D_800E118B = 1;
+    D_8009C64E = D_8009E744;
+    D_8009C64C = D_8009C9E4;
+    D_8009C64D = D_8009E450;
+    *(CardTitle *)(block + 4) = D_800E74F4;
+
+    totalHours = D_8009BCD0 / 216000;
+    hours = totalHours % 1000;
+    minutes = D_8009BCD0 / 3600 - totalHours * 60;
+    digit = (u8 *)D_800F5424[D_8009BCC8][D_8009BCCA];
+    *(CardStageName *)(block + 0x2E) = *(CardStageName *)digit;
+    digit = digits;
+    *digit++ = hours / 100 % 10;
+    *digit++ = hours / 10 % 10;
+    *digit++ = hours % 10;
+    *digit++ = minutes / 10 % 10;
+    *digit = minutes % 10;
+    digit = digits;
+    base = block;
+    for (i = 0; i < 6; i++) {
+        if (i != 3) {
+            *(CardGlyph *)(base + i * 2 + 0x20) = *D_800F28B0[*digit++];
+        }
+    }
+
+    digits[0] = slot / 10 % 10;
+    digits[1] = slot % 10;
+    digit = digits;
+    base = block;
+    for (i = 0; i < 2; i++) {
+        *(CardGlyph *)(base + i * 2 + 0x16) = *D_800F28B0[*digit++];
+    }
+
+    memset(block + 0x44, 0, 28);
+    *(CardPalette *)(block + 0x60) = D_800F55CC;
+    *(CardIcons *)(block + 0x80) = D_800F544C;
+    *(CardData *)D_800E1388 = *(CardData *)&D_8009BCC8;
+    func_800E9C54(D_800E1388, 0xA00);
+#else
     /* Preserve the destination in s0 across both memset calls. */
     register u8 *block asm("s0") = D_800E1188;
     u8 digits[5];
@@ -813,6 +1272,7 @@ void func_800E954C(s32 slot) {
 #endif
     *(CardData *)D_800E1388 = *(CardData *)&D_8009BCC8;
     func_800E9C54(D_800E1388, 0xA00);
+#endif
 }
 
 /* Stores the XOR checksum of the first n-1 bytes in the last byte. */

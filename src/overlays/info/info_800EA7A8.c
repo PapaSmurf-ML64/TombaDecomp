@@ -428,7 +428,10 @@ extern s16 D_800EDADC[][4];
 
 /* Refresh area bounds and test the player against qualifying active objects. */
 void func_800EB804(void) {
-    if (D_1F8001A5 == 0) {
+#ifndef VERSION_JP
+    if (D_1F8001A5 == 0)
+#endif
+    {
         s16 *bounds = D_800EDADC[D_800A53BC[1]];
         Obj *player = &D_800A5398;
 
