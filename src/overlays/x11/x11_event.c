@@ -657,7 +657,7 @@ void func_801175F4(Obj *obj) {
 }
 
 /* Run the interaction for message 15. */
-#ifdef VERSION_EU
+#if defined(VERSION_EU) || defined(VERSION_JP)
 void func_eu0_x11_801180A8(Obj *obj) {
 #else
 void func_801178B8(Obj *obj) {
@@ -1186,7 +1186,7 @@ void func_80118764(Obj *obj) {
             func_801175F4(obj);
             break;
         case 3:
-#ifdef VERSION_EU
+#if defined(VERSION_EU) || defined(VERSION_JP)
             func_eu0_x11_801180A8(obj);
 #else
             func_801178B8(obj);

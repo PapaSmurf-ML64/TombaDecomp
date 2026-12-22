@@ -9,7 +9,7 @@ extern s16 D_80117550[], D_80117552[];
 extern u16 D_8009C642;
 extern s32 D_80119C74, D_80119C78, D_80119C7C, D_80119C80;
 #ifdef VERSION_JP
-extern char D_jp_x13_800A3D68[];
+extern char D_800A1588[];
 extern int sprintf(char *, const char *, ...);
 #else
 void func_80116D04(s32, s32, s32, s32);
@@ -209,12 +209,12 @@ void func_80116330(Obj *obj) {
                 obj->unk5++;
                 /* Fall through. */
             case 1:
-                sprintf(D_jp_x13_800A3D68, "TIME  %3d:%2d", D_80119C74, D_80119C78);
-                func_80023AA4(0x20, 0x40, 0, D_jp_x13_800A3D68);
-                sprintf(D_jp_x13_800A3D68, "AP    %8ld", D_8009BCD4);
-                func_80023AA4(0x20, 0x58, 0, D_jp_x13_800A3D68);
-                sprintf(D_jp_x13_800A3D68, "EVENT %3d / %3d", D_80119C80, D_80119C7C);
-                func_80023AA4(0x20, 0x70, 0, D_jp_x13_800A3D68);
+                sprintf(D_800A1588, "TIME  %3d:%2d", D_80119C74, D_80119C78);
+                func_80023AA4(0x20, 0x40, 0, D_800A1588);
+                sprintf(D_800A1588, "AP    %8ld", D_8009BCD4);
+                func_80023AA4(0x20, 0x58, 0, D_800A1588);
+                sprintf(D_800A1588, "EVENT %3d / %3d", D_80119C80, D_80119C7C);
+                func_80023AA4(0x20, 0x70, 0, D_800A1588);
                 if (D_1F8001FC & 0x800) {
                     obj->unk5++;
                 }

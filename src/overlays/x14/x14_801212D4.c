@@ -131,7 +131,7 @@ extern void *D_80129374[][3];
 
 void RotMatrix(void *, void *);
 void func_80120C90(Obj *, s32);
-#ifdef VERSION_EU
+#if defined(VERSION_EU) || defined(VERSION_JP)
 void func_eu0_x14_801215B0(Obj *);
 #define func_80120E90 func_eu0_x14_801215B0
 #else

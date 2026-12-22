@@ -565,3 +565,6 @@ func_80121F7C = 0x80121F7C; // absolute:True
 func_80122040 = 0x80122040; // absolute:True
 func_80122404 = 0x80122404; // absolute:True
 func_801225EC = 0x801225EC; // absolute:True
+func_800EC5B8 = 0x800ED484; // type:func
+func_801112A8 = 0x801112B8; // type:func
+func_80111554 = 0x80111564; // type:func
