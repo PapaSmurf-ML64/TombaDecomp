@@ -72,7 +72,11 @@ s32 func_800ED18C(Obj *obj, s32 x, s32 y, s32 angle) {
         return flag;
     }
     row = (py - 0x28) >> 3;
+#ifdef VERSION_EU
+    width = (u16 *)((u8 *)&D_800A39D0 + 0xC);
+#else
     width = &D_800A39D0.w;
+#endif
     {
         s16 index = (((s16)x + 0x80) >> 3) + row * *width;
         initial = D_800FDCB0[index] & 0x7F;
@@ -162,7 +166,11 @@ s32 func_800ED18C(Obj *obj, s32 x, s32 y, s32 angle) {
    D_800A39D0.w cells per row). */
 void func_800ED440(Obj *obj, s16 x, s16 y) {
     if (!(obj->unk0 & 4)) {
+#ifdef VERSION_EU
+        s32 row = ((y - 0x30) >> 3) * *(u16 *)((u8 *)&D_800A39D0 + 0xC);
+#else
         s32 row = ((y - 0x30) >> 3) * D_800A39D0.w;
+#endif
         obj->unk68 = 0;
         if (D_800FDCB0[(s16)(((x + 0x80) >> 3) + row)] & 0x80) {
             obj->unk68 = 1;

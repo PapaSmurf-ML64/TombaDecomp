@@ -82,21 +82,70 @@ void func_800EBE5C(u8 layer, u32 *buf) {
         cell = 8;
         break;
     case 2:
+#ifdef VERSION_EU
+        full = 2;
+        rows = 0x20;
+#else
         full = 0;
         rows = 0x40;
+#endif
         cell = 0x60;
         break;
     case 3:
+#ifdef VERSION_EU
+        full = 3;
+        rows = 0x20;
+#else
         full = 0;
         rows = 0x40;
+#endif
         cell = 0x64;
         break;
     case 4:
+#ifdef VERSION_EU
+        full = 4;
+        rows = 0x20;
+#else
         full = 0;
         rows = 0x40;
+#endif
         cell = 0x68;
         break;
     }
+#ifdef VERSION_EU
+    {
+        u32 tile = ((u16 *)D_800B0680)[cell];
+        u32 w4 = D_800A39DC;
+        u32 q = tile / w4;
+        u32 r = tile % w4;
+
+        stride = w4 * 8;
+        src = D_800A39E4;
+        i = ((q << 5) - 24) * stride + r * 8;
+        i <<= 2;
+        src = (u32 *)((u8 *)src + i);
+    }
+    switch (full) {
+    case 0:
+    case 2:
+    case 3:
+    case 4:
+        stride = D_800A39DC * 8 - 0x20;
+        for (i = 0; i < rows; i++) {
+            COPY32(buf, src);
+            src += stride;
+        }
+        break;
+    case 1:
+        stride -= 0x40;
+        for (i = 0; i < rows; i++) {
+            COPY32(buf, src);
+            COPY32(buf, src);
+            src += stride;
+        }
+        break;
+    }
+#else
     cell = ((u16 *)D_800B0680)[cell];
     src = D_800A39E4;
     stride = D_800A39DC * 8;
@@ -117,7 +166,62 @@ void func_800EBE5C(u8 layer, u32 *buf) {
             src += stride;
         }
     }
+#endif
 }
+
+#ifdef VERSION_EU
+/* Copy one map layer into buf and upload it to its stage-dependent VRAM slot. */
+void func_800ECE54(u8 layer, u8 *buf) {
+    s32 x, y, w, h;
+    u16 *stage;
+
+    switch (layer) {
+    case 0:
+        x = 0;
+        y = 0;
+        w = 0x80;
+        h = 0x100;
+        break;
+    case 1:
+        x = 0x80;
+        y = 0;
+        w = 0x40;
+        h = 0x100;
+        break;
+    case 2:
+        x = 0x40;
+        y = 0;
+        w = 0x40;
+        h = 0x20;
+        break;
+    case 3:
+        x = 0x40;
+        y = 0x20;
+        w = 0x40;
+        h = 0x20;
+        break;
+    case 4:
+        x = 0x40;
+        y = 0x40;
+        w = 0x40;
+        h = 0x20;
+        break;
+    }
+    func_800EBE5C(layer, (u32 *)buf);
+    if (layer < 2) {
+        ((void (*)(void *, s32, s32, s32, s32))func_8001745C)(buf, x + 0x300, y, w, h);
+    } else {
+        stage = &D_8009BCC8;
+        if (*stage == 5) {
+            ((void (*)(void *, s32, s32, s32, s32))func_8001745C)(buf, 0x40, y + 0x180, w, h);
+        } else if (*(u32 *)stage == 0x20013) {
+            ((void (*)(void *, s32, s32, s32, s32))func_8001745C)(buf, 0x40, y, w, h);
+        } else {
+            ((void (*)(void *, s32, s32, s32, s32))func_8001745C)(buf, 0, y + 0x100, w, h);
+        }
+    }
+}
+#endif
 
 extern Obj **D_1F80021C;
 extern s16 D_1F800246;
@@ -247,7 +351,11 @@ void func_800EC8A4(Obj *obj) {
     out = 0;
     for (row = 0; row < 10; row++) {
         s16 *tiles;
+#ifdef VERSION_EU
+        cell = start + (y + row) * *(u16 *)((u8 *)&D_800A39D0 + 0x10);
+#else
         cell = start + (y + row) * D_800A39D0.w4;
+#endif
         tiles = (s16 *)D_800B0680;
         tiles[out++] = cell;
         tiles[out++] = cell + 1;
@@ -269,8 +377,10 @@ extern u8 *D_800FDCB4;
 /* Scroll the map, refresh both texture pages and select the brightness. */
 void func_800ECA4C(Obj *obj) {
     s16 *x = &D_1F800176;
+#ifndef VERSION_EU
     /* Keep the buffer live across each redraw and upload. */
     register u8 *buf __asm__("s0");
+#endif
 
     /* Commit the scroll values before reloading the offsets. Use the scratchpad
        address for the first Y read so GCC keeps the two reads separate. */
@@ -280,6 +390,14 @@ void func_800ECA4C(Obj *obj) {
     obj->y.h.i = 31 - ((D_1F80017A[0] - 240) & 31);
     func_800EC8A4(obj);
 
+#ifdef VERSION_EU
+    func_800ECE54(0, D_800FDCB4);
+    DrawSync(0);
+    func_800ECE54(1, D_800FDCB4);
+    func_800ECE54(2, D_800FDCB4);
+    func_800ECE54(3, D_800FDCB4);
+    func_800ECE54(4, D_800FDCB4);
+#else
     buf = D_800FDCB4;
     func_800EBE5C(0, (u32 *)buf);
     func_8001745C(buf, 768, 0, 128, 256);
@@ -287,6 +405,7 @@ void func_800ECA4C(Obj *obj) {
     buf = D_800FDCB4;
     func_800EBE5C(1, (u32 *)buf);
     func_8001745C(buf, 896, 0, 64, 256);
+#endif
     if (D_800A5403 == 0) {
         obj->unk6B = 128;
     } else {
@@ -304,11 +423,15 @@ void func_800ECB64(Obj *obj) {
     case 0:
         func_800EBD48();
         obj->unkA = 3;
+#ifdef VERSION_EU
+        v = 0x8C;
+#else
         if (GetGraphType() == 1 || GetGraphType() == 2) {
             v = 0x20C;
         } else {
             v = 0x8C;
         }
+#endif
         obj->unk1E = v;
         obj->unk8 = 0x7F88;
         obj->unk30 = 0x20;
@@ -321,7 +444,26 @@ void func_800ECB64(Obj *obj) {
         obj->unk4++;
         break;
     case 1:
+#ifdef VERSION_EU
+        *(volatile s32 *)&obj->unk30 = *(s16 *)((u8 *)SCR + 0x176) + 161;
+        *(volatile s32 *)&obj->unk34 = *(s16 *)((u8 *)SCR + 0x17A) - 239;
+        obj->unk40->h.i = 31 - (((u16)D_1F800176 + 160) & 31);
+        obj->y.h.i = 31 - ((D_1F80017A[0] - 240) & 31);
+        func_800EC8A4(obj);
+        func_800ECE54(0, D_800FDCB4);
+        DrawSync(0);
+        func_800ECE54(1, D_800FDCB4);
+        func_800ECE54(2, D_800FDCB4);
+        func_800ECE54(3, D_800FDCB4);
+        func_800ECE54(4, D_800FDCB4);
+        if (D_800A5403 == 0) {
+            obj->unk6B = 128;
+        } else {
+            obj->unk6B = 0;
+        }
+#else
         func_800ECA4C(obj);
+#endif
         obj->unk1 = 1;
         func_80018D40(obj);
         break;

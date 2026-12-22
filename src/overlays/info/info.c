@@ -174,8 +174,10 @@ void func_800E79A4(Obj *obj) {
         obj->unk24 = D_800118F0;
         func_800229FC(obj);
         state = D_8009B698;
+#ifndef VERSION_EU
         if (GetGraphType() == 1 || GetGraphType() == 2) {
         }
+#endif
         *(s16 *)(state + 0x14) = 0;
         *(s16 *)((u8 *)obj + 0x1E) = 0;
         ((ObjViewC2 *)&D_800A5398)->unkC2 = D_8009C61B;
@@ -1410,8 +1412,13 @@ void func_800E9EB8(Obj *obj) {
             break;
         }
 
+#ifdef VERSION_EU
+        if (((u16)poly->y0 <= 256 || (u16)poly->y1 <= 256 ||
+             (u16)poly->y2 <= 256 || (u16)poly->y3 <= 256) &&
+#else
         if (((u16)poly->y0 <= 240 || (u16)poly->y1 <= 240 ||
              (u16)poly->y2 <= 240 || (u16)poly->y3 <= 240) &&
+#endif
             ((u16)poly->x0 <= 320 || (u16)poly->x1 <= 320 ||
              (u16)poly->x2 <= 320 || (u16)poly->x3 <= 320)) {
             InfoPolyFT4 *dst = (InfoPolyFT4 *)D_1F800164;
@@ -1431,6 +1438,25 @@ void func_800E9EB8(Obj *obj) {
 }
 
 extern u16 D_800EDAEC[][6];
+
+#ifdef VERSION_EU
+/* EU0 map view adds a third texture page/CLUT pair for the extra PAL strips. */
+typedef struct {
+    u16 tpage0;
+    u16 clut0;
+    u16 tpage1;
+    u16 clut1;
+    u16 tpage2;
+    u16 clut2;
+    u16 w;
+    u16 h;
+    u16 w4;
+    u16 h4;
+    u8 *clutData;
+    u8 *img;
+} InfoMapViewEU;
+#define INFO_MAP_VIEW ((InfoMapViewEU *)&D_800A39D0)
+#endif
 
 /* Probably: draw the two-part map marker sprite at the object's position
    (shifted 32 up-left once positive), brightness unk6B, each half with its
@@ -1457,7 +1483,11 @@ void func_800EA3A4(Obj *obj) {
         mode->addr = ((OptTag *)D_1F8001E0)[obj->unkF + 0x324].addr;
         ((OptTag *)D_1F8001E0)[obj->unkF + 0x324].addr = (u32)mode;
         D_1F800164 += 12;
+#ifdef VERSION_EU
+        for (i = 0; i < 5; i++) {
+#else
         for (i = 0; i < 2; i++) {
+#endif
             sprite = (OptSprite *)D_1F800164;
             sprite->tag.len = 4;
             sprite->code = 0x65;
@@ -1470,6 +1500,24 @@ void func_800EA3A4(Obj *obj) {
             sprite->h = entry[5];
             D_1F800164 += sizeof(OptSprite);
             mode = (OptTag *)D_1F800164;
+#ifdef VERSION_EU
+            switch (i) {
+            case 0:
+                sprite->clut = INFO_MAP_VIEW->clut0;
+                SetDrawMode(mode, 0, 0, INFO_MAP_VIEW->tpage0, NULL);
+                break;
+            case 1:
+                sprite->clut = INFO_MAP_VIEW->clut1;
+                SetDrawMode(mode, 0, 0, INFO_MAP_VIEW->tpage1, NULL);
+                break;
+            case 2:
+            case 3:
+            case 4:
+                sprite->clut = INFO_MAP_VIEW->clut2;
+                SetDrawMode(mode, 0, 0, INFO_MAP_VIEW->tpage2, NULL);
+                break;
+            }
+#else
             if (i == 0) {
                 sprite->clut = D_800A39D0.clut0;
                 SetDrawMode(mode, 0, 0, D_800A39D0.tpage0, NULL);
@@ -1477,6 +1525,7 @@ void func_800EA3A4(Obj *obj) {
                 sprite->clut = D_800A39D0.clut1;
                 SetDrawMode(mode, 0, 0, D_800A39D0.tpage1, NULL);
             }
+#endif
             sprite->b = sprite->g = sprite->r = obj->unk6B << 7;
             sprite->tag.addr = ((OptTag *)D_1F8001E0)[obj->unkF + 0x324].addr;
             ((OptTag *)D_1F8001E0)[obj->unkF + 0x324].addr = (u32)sprite;
@@ -1499,6 +1548,25 @@ void func_800EA694(void) {
     u8 *src;
     s32 i;
 
+#ifdef VERSION_EU
+    INFO_MAP_VIEW->w = hdr[0];
+    INFO_MAP_VIEW->h = hdr[1];
+    INFO_MAP_VIEW->w4 = hdr[0] >> 2;
+    INFO_MAP_VIEW->h4 = hdr[1] >> 2;
+    src = (u8 *)(hdr + 2);
+    for (i = 0; i < 0x4000; i++) {
+        D_800EDAE4[i] = *src++;
+    }
+    clut = &INFO_MAP_VIEW->clutData;
+    *clut = D_1F800394;
+    INFO_MAP_VIEW->img = D_1F800394 + 0x220;
+    INFO_MAP_VIEW->tpage0 = GetTPage(1, 0, 0x300, 0);
+    INFO_MAP_VIEW->clut0 = LoadClut(*clut + 0x14, 0x80, 0x1FE);
+    INFO_MAP_VIEW->tpage1 = GetTPage(1, 0, 0x380, 0);
+    INFO_MAP_VIEW->clut1 = GetClut(0x80, 0x1FE);
+    INFO_MAP_VIEW->tpage2 = GetTPage(1, 0, 0x40, 0);
+    INFO_MAP_VIEW->clut2 = GetClut(0x80, 0x1FE);
+#else
     D_800A39D0.w = hdr[0];
     D_800A39D0.h = hdr[1];
     D_800A39D0.w4 = hdr[0] >> 2;
@@ -1514,4 +1582,5 @@ void func_800EA694(void) {
     D_800A39D0.clut0 = LoadClut(*clut + 0x14, 0x80, 0x1FE);
     D_800A39D0.tpage1 = GetTPage(1, 0, 0x380, 0);
     D_800A39D0.clut1 = GetClut(0x80, 0x1FE);
+#endif
 }

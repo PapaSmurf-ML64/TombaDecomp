@@ -1,6 +1,28 @@
 #include "common.h"
 #include "gte_macros.h"
+#ifdef VERSION_EU
+/* EU0 SMapView adds a third texture page/CLUT pair before w/h/clutData. */
+#define D_800A39D0 D_800A39D0_us_decl
 #include "agentS_obj.h"
+#undef D_800A39D0
+typedef struct {
+    u16 tpage0;
+    u16 clut0;
+    u16 tpage1;
+    u16 clut1;
+    u16 tpage2;
+    u16 clut2;
+    u16 w;
+    u16 h;
+    u16 w4;
+    u16 h4;
+    u8 *clutData;
+    u8 *img;
+} Info2MapViewEU;
+extern Info2MapViewEU D_800A39D0;
+#else
+#include "agentS_obj.h"
+#endif
 #include "agentW3_info.h"
 
 extern SAnimSet D_800FDBD8[];
@@ -487,8 +509,10 @@ void func_800E8CF8(Obj *obj) {
         obj->unk24 = D_800118F0;
         func_800229FC(obj);
         state = D_8009B698;
+#ifndef VERSION_EU
         if (GetGraphType() == 1 || GetGraphType() == 2) {
         }
+#endif
         *(s16 *)(state + 0x14) = 0;
         *(s16 *)((u8 *)obj + 0x1E) = 0;
         ((ObjViewC2 *)&D_800A5398)->unkC2 = D_8009C61B;
@@ -1849,8 +1873,13 @@ void func_800EB490(Obj *obj) {
             break;
         }
 
+#ifdef VERSION_EU
+        if (((u16)poly->y0 <= 256 || (u16)poly->y1 <= 256 ||
+             (u16)poly->y2 <= 256 || (u16)poly->y3 <= 256) &&
+#else
         if (((u16)poly->y0 <= 240 || (u16)poly->y1 <= 240 ||
              (u16)poly->y2 <= 240 || (u16)poly->y3 <= 240) &&
+#endif
             ((u16)poly->x0 <= 320 || (u16)poly->x1 <= 320 ||
              (u16)poly->x2 <= 320 || (u16)poly->x3 <= 320)) {
             u32 *ot;
@@ -1897,6 +1926,42 @@ void func_800EBA58(Obj *obj) {
         mode->addr = ((OptTag *)D_1F8001E0)[obj->unkF + 0x324].addr;
         ((OptTag *)D_1F8001E0)[obj->unkF + 0x324].addr = (u32)mode;
         D_1F800164 += 12;
+#ifdef VERSION_EU
+        for (i = 0; i < 5; i++) {
+            u8 vOff = 0;
+
+            if (i >= 2 && D_8009BCC8 == 5) {
+                vOff = 0x80;
+            }
+            sprite = (OptSprite *)D_1F800164;
+            sprite->tag.len = 4;
+            sprite->code = 0x65;
+            entry = D_800FDCB8[i];
+            sprite->x = entry[0] + x;
+            sprite->y = entry[1] + y;
+            sprite->u = entry[2];
+            sprite->v = vOff + *(u8 *)&entry[3];
+            sprite->w = entry[4];
+            sprite->h = entry[5];
+            D_1F800164 += sizeof(OptSprite);
+            mode = (OptTag *)D_1F800164;
+            switch (i) {
+            case 0:
+                sprite->clut = D_800A39D0.clut0;
+                SetDrawMode(mode, 0, 0, D_800A39D0.tpage0, NULL);
+                break;
+            case 1:
+                sprite->clut = D_800A39D0.clut1;
+                SetDrawMode(mode, 0, 0, D_800A39D0.tpage1, NULL);
+                break;
+            case 2:
+            case 3:
+            case 4:
+                sprite->clut = D_800A39D0.clut2;
+                SetDrawMode(mode, 0, 0, D_800A39D0.tpage2, NULL);
+                break;
+            }
+#else
         for (i = 0; i < 2; i++) {
             sprite = (OptSprite *)D_1F800164;
             sprite->tag.len = 4;
@@ -1917,6 +1982,7 @@ void func_800EBA58(Obj *obj) {
                 sprite->clut = D_800A39D0.clut1;
                 SetDrawMode(mode, 0, 0, D_800A39D0.tpage1, NULL);
             }
+#endif
             sprite->b = sprite->g = sprite->r = obj->unk6B << 7;
             sprite->tag.addr = ((OptTag *)D_1F8001E0)[obj->unkF + 0x324].addr;
             ((OptTag *)D_1F8001E0)[obj->unkF + 0x324].addr = (u32)sprite;
@@ -1955,4 +2021,20 @@ void func_800EBD48(void) {
     D_800A39D0.clut0 = LoadClut(*clut + 0x14, 0x80, 0x1FE);
     D_800A39D0.tpage1 = GetTPage(1, 0, 0x380, 0);
     D_800A39D0.clut1 = GetClut(0x80, 0x1FE);
+#ifdef VERSION_EU
+    {
+        u16 *stage = &D_8009BCC8;
+
+        if (*stage == 5) {
+            D_800A39D0.tpage2 = GetTPage(1, 0, 0x40, 0x100);
+            D_800A39D0.clut2 = GetClut(0x80, 0x1FE);
+        } else if (*(u32 *)stage == 0x20013) {
+            D_800A39D0.tpage2 = GetTPage(1, 0, 0x40, 0);
+            D_800A39D0.clut2 = GetClut(0x80, 0x1FE);
+        } else {
+            D_800A39D0.tpage2 = GetTPage(1, 0, 0, 0x100);
+            D_800A39D0.clut2 = GetClut(0x80, 0x1FE);
+        }
+    }
+#endif
 }

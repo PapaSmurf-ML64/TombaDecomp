@@ -15,6 +15,11 @@ void func_800E77DC(Obj *obj) {
     u32 offset;
     register u32 dy __asm__("a1");
 
+#ifdef VERSION_EU
+    if (D_8009BCA0.unk978 == 3) {
+        return;
+    }
+#endif
     if (D_8009C189 != 255 && obj->x.h.i >= 950 && obj->x.h.i <= 1000) {
         dy = (u16)obj->y.h.i + 422;
         offset = (u16)dy;
@@ -387,8 +392,10 @@ void func_800E8358(Obj *obj) {
         obj->unk24 = D_800118F0;
         func_800229FC(obj);
         state = D_8009B698;
+#ifndef VERSION_EU
         if (GetGraphType() == 1 || GetGraphType() == 2) {
         }
+#endif
         *(s16 *)(state + 0x14) = 0;
         *(s16 *)((u8 *)obj + 0x1E) = 0;
         ((ObjViewC2 *)&D_800A5398)->unkC2 = D_8009C61B;

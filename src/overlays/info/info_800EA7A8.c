@@ -25,8 +25,8 @@ extern u32 *D_800A39E4;
 /* Copy one map texture layer into buf, starting at the map cell
    D_800B0680[n] (n = 0, 8, 0x60, 0x64, 0x68 for layers 0 to 4): layer 0 is
    256 rows of 64 words, layer 1 is 256 rows of 32 words, layers 2 to 4 are
-   64 rows of 32 words. Cells are 8 words wide and 32 rows high in an image
-   that is w4 cells wide. */
+   64 rows of 32 words (32 rows on EU0). Cells are 8 words wide and 32 rows
+   high in an image that is w4 cells wide. */
 void func_800EA7A8(u8 layer, u32 *buf) {
     s32 full;
     s32 rows;
@@ -47,21 +47,70 @@ void func_800EA7A8(u8 layer, u32 *buf) {
         cell = 8;
         break;
     case 2:
+#ifdef VERSION_EU
+        full = 2;
+        rows = 0x20;
+#else
         full = 0;
         rows = 0x40;
+#endif
         cell = 0x60;
         break;
     case 3:
+#ifdef VERSION_EU
+        full = 3;
+        rows = 0x20;
+#else
         full = 0;
         rows = 0x40;
+#endif
         cell = 0x64;
         break;
     case 4:
+#ifdef VERSION_EU
+        full = 4;
+        rows = 0x20;
+#else
         full = 0;
         rows = 0x40;
+#endif
         cell = 0x68;
         break;
     }
+#ifdef VERSION_EU
+    {
+        u32 tile = ((u16 *)D_800B0680)[cell];
+        u32 w4 = D_800A39DC;
+        u32 q = tile / w4;
+        u32 r = tile % w4;
+
+        stride = w4 * 8;
+        src = D_800A39E4;
+        i = ((q << 5) - 24) * stride + r * 8;
+        i <<= 2;
+        src = (u32 *)((u8 *)src + i);
+    }
+    switch (full) {
+    case 0:
+    case 2:
+    case 3:
+    case 4:
+        stride = D_800A39DC * 8 - 0x20;
+        for (i = 0; i < rows; i++) {
+            COPY32(buf, src);
+            src += stride;
+        }
+        break;
+    case 1:
+        stride -= 0x40;
+        for (i = 0; i < rows; i++) {
+            COPY32(buf, src);
+            COPY32(buf, src);
+            src += stride;
+        }
+        break;
+    }
+#else
     cell = ((u16 *)D_800B0680)[cell];
     src = D_800A39E4;
     stride = D_800A39DC * 8;
@@ -82,6 +131,7 @@ void func_800EA7A8(u8 layer, u32 *buf) {
             src += stride;
         }
     }
+#endif
 }
 
 extern Obj **D_1F80021C;
@@ -192,7 +242,11 @@ void func_800EB180(Obj *obj) {
     out = 0;
     for (row = 0; row < 10; row++) {
         s16 *tiles;
+#ifdef VERSION_EU
+        cell = start + (y + row) * *(u16 *)((u8 *)&D_800A39D0 + 0x10);
+#else
         cell = start + (y + row) * D_800A39D0.w4;
+#endif
         tiles = (s16 *)D_800B0680;
         tiles[out++] = cell;
         tiles[out++] = cell + 1;
@@ -232,6 +286,17 @@ void func_800EB328(Obj *obj) {
     buf = D_800EDAE8;
     func_800EA7A8(1, (u32 *)buf);
     func_8001745C(buf, 896, 0, 64, 256);
+#ifdef VERSION_EU
+    buf = D_800EDAE8;
+    func_800EA7A8(2, (u32 *)buf);
+    func_8001745C(buf, 64, 0, 64, 32);
+    buf = D_800EDAE8;
+    func_800EA7A8(3, (u32 *)buf);
+    func_8001745C(buf, 64, 32, 64, 32);
+    buf = D_800EDAE8;
+    func_800EA7A8(4, (u32 *)buf);
+    func_8001745C(buf, 64, 64, 64, 32);
+#endif
     switch (D_800A5403) {
     case 0:
         obj->unk6B = 0;
@@ -254,11 +319,15 @@ void func_800EB450(Obj *obj) {
     case 0:
         func_800EA694();
         obj->unkA = 3;
+#ifdef VERSION_EU
+        v = 0x8C;
+#else
         if (GetGraphType() == 1 || GetGraphType() == 2) {
             v = 0x20C;
         } else {
             v = 0x8C;
         }
+#endif
         obj->unk1E = v;
         obj->unk8 = 0x7F88;
         obj->unk30 = 0x20;
