@@ -160,7 +160,11 @@ u8 *func_80031124(s32 id, s32 mode) {
     if (D_8009BCAB == 0xFF) {
         return NULL;
     }
+#ifdef VERSION_EU
+    if (mode == 1 || mode == 4) {
+#else
     if (mode == 1) {
+#endif
         func_8001FFE8(12);
     }
     if ((u32)(mode - 2) < 2) {
@@ -183,7 +187,11 @@ u8 *func_80031124(s32 id, s32 mode) {
         *(u16 *)((u8 *)t + 0x2C) = 0;
         t->obj.unkF = 0;
         *(s32 *)((u8 *)t + 0x10) = 160 << 16;
+#ifdef VERSION_EU
+        t->obj.y.w = (212 - (3 - D_8009BCAB) * 20) << 16;
+#else
         t->obj.y.w = (180 - (3 - D_8009BCAB) * 20) << 16;
+#endif
         t->obj.z.w = 0;
         t->text.delay = id;
         t->text.unkB6 = mode;
@@ -192,12 +200,21 @@ u8 *func_80031124(s32 id, s32 mode) {
             t->text.width = D_8007D05C[id] + 96;
             break;
         case 1:
+#ifdef VERSION_EU
+            t->text.width = D_8007D05C[id] + 88;
+#else
             t->text.width = D_8007D05C[id] + 120;
+#endif
             break;
         case 2:
         case 3:
             t->text.width = D_8007D1AC[id] + 16;
             break;
+#ifdef VERSION_EU
+        case 4:
+            t->text.width = D_8007D05C[id] + 120;
+            break;
+#endif
         }
 
         /* Center the text and set up the origin and cursor. Volatile reads
@@ -234,7 +251,11 @@ u8 *func_80031124(s32 id, s32 mode) {
                 t->text.index = value + *start;
             }
         }
+#ifdef VERSION_EU
+        if (mode == 1 || mode == 4) {
+#else
         if (mode == 1) {
+#endif
             s32 j;
             for (j = 0; ; j++) {
                 if (D_8007D2D8[j] == -1) {
@@ -293,7 +314,11 @@ u8 *func_80031124(s32 id, s32 mode) {
                 t->text.unkC6 = *commands++;
                 break;
             case -12:
+#ifdef VERSION_EU
+                if (mode != 1 && mode != 4) {
+#else
                 if (mode != 1) {
+#endif
                     skip ^= 1;
                 }
                 break;

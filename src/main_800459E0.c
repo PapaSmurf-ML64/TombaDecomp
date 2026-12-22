@@ -46,10 +46,15 @@ s32 func_800459E0(Obj *obj, s32 *screen, s32 *depth) {
     return 0;
 }
 
-/* Returns 1 if a 4-vertex primitive is (probably) on screen: some y < 224 and some x < 320. */
+/* Returns 1 if a 4-vertex primitive is (probably) on screen: some y < 224 (256 EU) and some x < 320. */
 s32 func_80045AF8(u8 *p) {
+#ifdef VERSION_EU
+    if (*(u16 *)(p + 0xA) < 0x100 || *(u16 *)(p + 0x12) < 0x100 ||
+        *(u16 *)(p + 0x1A) < 0x100 || *(u16 *)(p + 0x22) < 0x100) {
+#else
     if (*(u16 *)(p + 0xA) < 0xE0 || *(u16 *)(p + 0x12) < 0xE0 ||
         *(u16 *)(p + 0x1A) < 0xE0 || *(u16 *)(p + 0x22) < 0xE0) {
+#endif
         if (*(u16 *)(p + 0x8) < 0x140 || *(u16 *)(p + 0x10) < 0x140 ||
             *(u16 *)(p + 0x18) < 0x140 || *(u16 *)(p + 0x20) < 0x140) {
             return 1;

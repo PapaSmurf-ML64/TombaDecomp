@@ -1371,8 +1371,13 @@ void func_800487A4(Obj *obj) {
             q->x3 = q->x1;
             q->y3 = q->y2;
         } while (0);
+#ifdef VERSION_EU
+        if (*(volatile u16 *)&q->y0 < 256 || *(volatile u16 *)&q->y1 < 256 ||
+            *(volatile u16 *)&q->y2 < 256 || *(volatile u16 *)&q->y3 < 256) {
+#else
         if (*(volatile u16 *)&q->y0 < 224 || *(volatile u16 *)&q->y1 < 224 ||
             *(volatile u16 *)&q->y2 < 224 || *(volatile u16 *)&q->y3 < 224) {
+#endif
             if (*(volatile u16 *)&q->x0 < 320 || *(volatile u16 *)&q->x1 < 320 ||
                 *(volatile u16 *)&q->x2 < 320 || *(volatile u16 *)&q->x3 < 320) {
                 visible = 1;
@@ -1549,8 +1554,13 @@ void func_80048BF0(Obj *obj) {
                 q->y3 = q->y2;
             }
         }
+#ifdef VERSION_EU
+        if (*(volatile u16 *)&q->y0 < 256 || *(volatile u16 *)&q->y1 < 256 ||
+            *(volatile u16 *)&q->y2 < 256 || *(volatile u16 *)&q->y3 < 256) {
+#else
         if (*(volatile u16 *)&q->y0 < 224 || *(volatile u16 *)&q->y1 < 224 ||
             *(volatile u16 *)&q->y2 < 224 || *(volatile u16 *)&q->y3 < 224) {
+#endif
             if (*(volatile u16 *)&q->x0 < 320 || *(volatile u16 *)&q->x1 < 320 ||
                 *(volatile u16 *)&q->x2 < 320 || *(volatile u16 *)&q->x3 < 320) {
                 visible = 1;
@@ -1699,8 +1709,13 @@ void func_80049134(Obj *obj) {
             q->x2 = ROT_PROJECT(x, D_8007DB88, (width + dx), (height + dy), angle, 192);
             q->y2 = ROT_PROJECT(y, D_8007D988, (width + dx), (height + dy), angle, 192);
         }
+#ifdef VERSION_EU
+        if (*(volatile u16 *)&q->y0 < 256 || *(volatile u16 *)&q->y1 < 256 ||
+            *(volatile u16 *)&q->y2 < 256 || *(volatile u16 *)&q->y3 < 256) {
+#else
         if (*(volatile u16 *)&q->y0 < 224 || *(volatile u16 *)&q->y1 < 224 ||
             *(volatile u16 *)&q->y2 < 224 || *(volatile u16 *)&q->y3 < 224) {
+#endif
             if (*(volatile u16 *)&q->x0 < 320 || *(volatile u16 *)&q->x1 < 320 ||
                 *(volatile u16 *)&q->x2 < 320 || *(volatile u16 *)&q->x3 < 320) {
                 visible = 1;
@@ -1867,8 +1882,13 @@ void func_80049994(Obj *obj) {
             q->x2 = ROT_PROJECT(x, D_8007DB88, (x0 + (s16)width), (y0 + (s16)height), angle, 192);
             q->y2 = ROT_PROJECT(y, D_8007D988, (x0 + (s16)width), (y0 + (s16)height), angle, 192);
         }
+#ifdef VERSION_EU
+        if (*(volatile u16 *)&q->y0 < 256 || *(volatile u16 *)&q->y1 < 256 ||
+            *(volatile u16 *)&q->y2 < 256 || *(volatile u16 *)&q->y3 < 256) {
+#else
         if (*(volatile u16 *)&q->y0 < 224 || *(volatile u16 *)&q->y1 < 224 ||
             *(volatile u16 *)&q->y2 < 224 || *(volatile u16 *)&q->y3 < 224) {
+#endif
             if (*(volatile u16 *)&q->x0 < 320 || *(volatile u16 *)&q->x1 < 320 ||
                 *(volatile u16 *)&q->x2 < 320 || *(volatile u16 *)&q->x3 < 320) {
                 visible = 1;
@@ -1993,7 +2013,11 @@ void func_8004A300(Obj *obj) {
         xy = D_1F800070;
         p->x = (s8)f[0xE] + xy;
         p->y = (s8)f[0xF] + (xy >> 16);
+#ifdef VERSION_EU
+        if (((u16)p->y <= 256 || (u16)(p->y + p->h) <= 256) &&
+#else
         if (((u16)p->y <= 240 || (u16)(p->y + p->h) <= 240) &&
+#endif
             ((u16)p->x <= 320 || (u16)(p->x + p->w) <= 320)) {
             SetSprt(p);
             SetSemiTrans(p, obj->unkD >> 7);
@@ -2070,7 +2094,11 @@ void func_8004A6A0(Obj *obj) {
         xy = D_1F800070;
         p->x = (s8)f[0xE] + xy;
         p->y = (s8)f[0xF] + (xy >> 16);
+#ifdef VERSION_EU
+        if (((u16)p->y <= 256 || (u16)(p->y + p->h) <= 256) &&
+#else
         if (((u16)p->y <= 240 || (u16)(p->y + p->h) <= 240) &&
+#endif
             ((u16)p->x <= 320 || (u16)(p->x + p->w) <= 320)) {
             SetSprt(p);
             SetSemiTrans(p, obj->unkD >> 7);
@@ -2129,8 +2157,13 @@ void func_8004AA70(Obj *obj) {
     gte_avsz4();
     gte_stotz(&D_1F800070);
     gte_stsxy(&q->x3);
+#ifdef VERSION_EU
+    if (*(volatile u16 *)&q->y0 < 256 || *(volatile u16 *)&q->y1 < 256 ||
+        *(volatile u16 *)&q->y2 < 256 || *(volatile u16 *)&q->y3 < 256) {
+#else
     if (*(volatile u16 *)&q->y0 < 224 || *(volatile u16 *)&q->y1 < 224 ||
         *(volatile u16 *)&q->y2 < 224 || *(volatile u16 *)&q->y3 < 224) {
+#endif
         if (*(volatile u16 *)&q->x0 < 320 || *(volatile u16 *)&q->x1 < 320 ||
             *(volatile u16 *)&q->x2 < 320 || *(volatile u16 *)&q->x3 < 320) {
             visible = 1;
@@ -2716,8 +2749,13 @@ void func_8004BAF0(Obj *obj) {
             q->x3 = q->x1;
             q->y3 = q->y2;
         } while (0);
+#ifdef VERSION_EU
+        if (*(volatile u16 *)&q->y0 < 256 || *(volatile u16 *)&q->y1 < 256 ||
+            *(volatile u16 *)&q->y2 < 256 || *(volatile u16 *)&q->y3 < 256) {
+#else
         if (*(volatile u16 *)&q->y0 < 224 || *(volatile u16 *)&q->y1 < 224 ||
             *(volatile u16 *)&q->y2 < 224 || *(volatile u16 *)&q->y3 < 224) {
+#endif
             if (*(volatile u16 *)&q->x0 < 320 || *(volatile u16 *)&q->x1 < 320 ||
                 *(volatile u16 *)&q->x2 < 320 || *(volatile u16 *)&q->x3 < 320) {
                 visible = 1;
@@ -2829,9 +2867,11 @@ void func_8004BDE4(void *p) {
         D_1F800164 += sizeof(SprtPrim);
     }
 #undef TEXT_LIST
+#ifndef VERSION_EU
     if (GetGraphType() != 1) {
         GetGraphType();
     }
+#endif
     mode = D_1F800164;
     SetDrawMode(mode, 0, 0, 0, 0);
     AddPrim(D_1F8001E0 + 8, mode);
@@ -3521,7 +3561,11 @@ void func_8004D7E0(u8 *obj) {
     MulMatrix0(base, rotation, matrix);
     ApplyRotMatrix(position, matrix->t);
     matrix->t[0] -= 160;
+#ifdef VERSION_EU
+    D_1F800000.t[1] += 128;
+#else
     D_1F800000.t[1] += 120;
+#endif
     D_1F800000.t[2] += 544;
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
@@ -3714,7 +3758,11 @@ void func_8004DFA0(Obj *obj) {
         p->h = f[0xB];
         p->x = obj->x.h.i + (s8)f[0xE];
         p->y = obj->y.h.i + (s8)f[0xF];
+#ifdef VERSION_EU
+        if (((u16)p->y <= 256 || (u16)(p->y + p->h) <= 256) &&
+#else
         if (((u16)p->y <= 240 || (u16)(p->y + p->h) <= 240) &&
+#endif
             ((u16)p->x <= 320 || (u16)(p->x + p->w) <= 320)) {
             SetSprt(p);
             SetSemiTrans(p, obj->unkD >> 7);
@@ -3746,11 +3794,18 @@ typedef struct {
 
 extern SpritePart *D_8007EBEC[];
 
+#ifdef VERSION_EU
+void func_8004F510(TileRect *rect, u8 r, u8 g, u8 b);
+#endif
+
 /* Emit each sprite part and its draw mode at the object's ordering-table depth. */
 void func_8004E244(Obj *obj) {
     SpritePart *part = D_8007EBEC[obj->unk3];
     SprtPrim *p;
     u8 *mode;
+#ifdef VERSION_EU
+    TileRect rect;
+#endif
 
     while (part->tpage != 0x7FFF) {
         p = (SprtPrim *)D_1F800164;
@@ -3763,7 +3818,11 @@ void func_8004E244(Obj *obj) {
         p->w = part->w;
         p->h = part->h;
         p->x = obj->x.h.i + part->x;
+#ifdef VERSION_EU
+        p->y = obj->y.h.i + part->y + 24;
+#else
         p->y = obj->y.h.i + part->y;
+#endif
         p->u = part->u;
         p->v = part->v;
         p->clut = GetClut(part->clutX, part->clutY);
@@ -3775,6 +3834,15 @@ void func_8004E244(Obj *obj) {
         D_1F800164 += 12;
         part++;
     }
+#ifdef VERSION_EU
+    rect.x = 0;
+    rect.y = 0;
+    rect.w = 320;
+    rect.h = 16;
+    func_8004F510(&rect, 0, 0, 1);
+    rect.y = 240;
+    func_8004F510(&rect, 0, 0, 1);
+#endif
 }
 
 /* Probably a timer/trigger check: unless D_8009C618==3, arm D_800B0778 to 120 and call func_8004E468 when it reaches 0 and bit0 of D_800B0770 is set. */
@@ -3797,7 +3865,11 @@ void func_8004E468(u8 *p) {
     s32 i;
     GetDrawEnv(&env);
     func_8004F24C(env.tpage, 1);
+#ifdef VERSION_EU
+    func_8004E590(p, 0x18, 0xF0);
+#else
     func_8004E590(p, 0x18, 0xD0);
+#endif
     func_8004E714(p, 0x12C, 0x10);
     func_8004E900(p, 0x24, 0x1C, *(s16 *)(p + 0x52));
     func_8004ED80(p, 0x48, 0x10);
@@ -4182,13 +4254,56 @@ void func_8004F5A4(void) {
     MenuQuad *quad;
     u8 *mode, *text, *part;
     MenuLine *line;
-    s32 layout, page;
+    s32 layout;
+#ifndef VERSION_EU
+    s32 page;
+#endif
     s16 x, y, count;
     u8 glyph;
+#ifndef VERSION_EU
     /* Keep width in a0 through both X stores, freeing v0 for the coordinate loads. */
     register u8 width __asm__("$4");
+#endif
     SprFrameRef *frame;
 
+#ifdef VERSION_EU
+    /* Other values leave line and layout unset in the original. */
+    switch (D_1F8003CD) {
+    case 0:
+        line = D_8007ED70;
+        layout = 1;
+        break;
+    case 1:
+        line = D_8007ED10;
+        layout = 0;
+        break;
+    case 2:
+        line = D_8007ED30;
+        layout = 2;
+        break;
+    case 3:
+        layout = 2;
+        line = D_8007ED50;
+        break;
+    }
+    tile = (TilePrim *)D_1F800164;
+    tile->x = 0;
+    tile->y = 0;
+    tile->w = 320;
+    tile->h = 256;
+    tile->len = 3;
+    tile->code = 0x60;
+    SetSemiTrans(tile, 1);
+    tile->r = 32;
+    tile->g = 32;
+    tile->b = 32;
+    AddPrim(D_1F8001E0 + 16, tile);
+    D_1F800164 += sizeof(TilePrim);
+    mode = D_1F800164;
+    SetDrawMode(mode, 0, 0, 0, 0);
+    AddPrim(D_1F8001E0 + 16, mode);
+    D_1F800164 += 12;
+#else
     tile = (TilePrim *)D_1F800164;
     tile->x = 0;
     tile->y = 0;
@@ -4225,6 +4340,7 @@ void func_8004F5A4(void) {
         line = D_8007ED50;
         break;
     }
+#endif
     while (line->x != -1) {
         x = line->x;
         y = line->y;
@@ -4251,12 +4367,43 @@ void func_8004F5A4(void) {
         line++;
     }
     mode = D_1F800164;
+#ifdef VERSION_EU
+    SetDrawMode(mode, 0, 0, 20, 0);
+#else
     page = GetGraphType() == 1 || GetGraphType() == 2 ? 36 : 20;
     SetDrawMode(mode, 0, 0, page, 0);
+#endif
     AddPrim(D_1F8001E0 + 4, mode);
     D_1F800164 += 12;
     tile = (TilePrim *)D_1F800164;
     switch (layout) {
+#ifdef VERSION_EU
+    case 0:
+        tile->x = 116;
+        tile->y = 88 + D_8009C10B[0] * 16;
+        tile->w = 80;
+        tile->h = 16;
+        break;
+    case 1:
+        tile->x = 132;
+        tile->y = 88 + D_8009C10B[0] * 16;
+        tile->w = 56;
+        tile->h = 16;
+        break;
+    case 3:
+        tile->x = 116;
+        tile->y = 88 + D_8009C10B[0] * 16;
+        tile->w = 88;
+        tile->h = 16;
+        break;
+    case 2:
+    case 4:
+        tile->x = 116 + D_8009C10B[0] * 48;
+        tile->y = 120;
+        tile->w = 40;
+        tile->h = 16;
+        break;
+#else
     case 0:
         tile->x = 116;
         tile->y = 72 + D_8009C10B[0] * 16;
@@ -4275,6 +4422,7 @@ void func_8004F5A4(void) {
         tile->w = 24;
         tile->h = 16;
         break;
+#endif
     }
     tile->len = 3;
     tile->code = 0x60;
@@ -4294,6 +4442,20 @@ void func_8004F5A4(void) {
         SetSemiTrans(quad, 1);
         *(u32 *)&quad->uv0 = *(u32 *)part;
         *(u32 *)&quad->uv1 = *(u32 *)(part + 4);
+#ifdef VERSION_EU
+        *(u16 *)&quad->uv2 = *(u16 *)(part + 8);
+        *(u16 *)&quad->uv3 = *(u16 *)(part + 12);
+        quad->tpage = 20;
+        quad->x0 = D_8007ED98[layout].x + (s8)part[14];
+        quad->y0 = D_8007ED98[layout].y + (s8)part[15];
+        quad->x1 = quad->x0 + part[10];
+        quad->y1 = quad->y0;
+        quad->x2 = quad->x0;
+        quad->y2 = quad->y0 + part[11];
+        quad->x3 = quad->x1;
+        quad->y3 = quad->y2;
+        quad->clut = GetClut(352, 485);
+#else
         quad->uv2 = *(u32 *)(part + 8);
         quad->uv3 = *(u32 *)(part + 12);
         quad->tpage = 20;
@@ -4308,6 +4470,7 @@ void func_8004F5A4(void) {
         quad->y3 = quad->y2;
         quad->clut = GetClut(352, 485);
         quad->tpage = GetGraphType() == 1 || GetGraphType() == 2 ? 36 : 20;
+#endif
         AddPrim(D_1F8001E0 + 4, quad);
         D_1F800164 += sizeof(MenuQuad);
         part += 16;
@@ -4327,7 +4490,11 @@ void func_8004FB54(s32 shade) {
     tile->x = 0;
     tile->y = 0;
     tile->w = 320;
+#ifdef VERSION_EU
+    tile->h = 256;
+#else
     tile->h = 240;
+#endif
     tile->len = 3;
     tile->code = 0x60;
     SetSemiTrans(tile, 1);
@@ -4344,9 +4511,17 @@ void func_8004FB54(s32 shade) {
     D_1F800164 += sizeof(TilePrim);
     mode = D_1F800164;
     if (D_1F8003D1 == 1 || D_8009BCA4 == 1 || D_8009BCA4 == 2) {
+#ifdef VERSION_EU
+        tpage = 0x20;
+#else
         tpage = GetGraphType() == 1 || GetGraphType() == 2 ? 0x80 : 0x20;
+#endif
     } else {
+#ifdef VERSION_EU
+        tpage = 0x40;
+#else
         tpage = GetGraphType() == 1 || GetGraphType() == 2 ? 0x100 : 0x40;
+#endif
     }
     SetDrawMode(mode, 0, 0, tpage, 0);
     AddPrim(D_1F8001E0 + 16, mode);

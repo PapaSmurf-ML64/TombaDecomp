@@ -735,9 +735,15 @@ void func_8002FA24(Obj *obj) {
         if ((s16)t->text.x < 8) {
             t->text.x = 8;
         }
+#ifdef VERSION_EU
+        if ((s16)t->text.y < 24) {
+            t->text.y = 24;
+        }
+#else
         if ((s16)t->text.y < 8) {
             t->text.y = 8;
         }
+#endif
         {
             s16 margin;
 
@@ -745,7 +751,11 @@ void func_8002FA24(Obj *obj) {
             if (margin < 0) {
                 t->text.x += margin;
             }
+#ifdef VERSION_EU
+            margin = 232 - (t->text.y + t->text.height);
+#else
             margin = 216 - (t->text.y + t->text.height);
+#endif
             if (margin < 0) {
                 t->text.y += margin;
             }

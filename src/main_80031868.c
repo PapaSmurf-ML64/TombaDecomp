@@ -63,6 +63,59 @@ s32 GetGraphType(void);
 
 /* Initialize, animate, or release the rising sprite. */
 void func_80031908(Obj *obj) {
+#ifdef VERSION_EU
+    switch (obj->unk4) {
+    case 0: {
+        Fix32 *z;
+
+        obj->unk4++;
+        obj->unk1E = 0x35;
+        obj->unkF = -9;
+        obj->unkA = 0xE;
+        obj->unkD = 0x81;
+        /* Preserve the original store order across the texture and position setup. */
+        *(volatile s16 *)&obj->unk8 = GetClut(0x160, obj->unkC + 0x1F1);
+        *(volatile u16 *)&obj->unk2E = 0;
+        *(void **)((u8 *)obj + 0x24) = D_80012680;
+        *(u32 *)((u8 *)obj + 0x3C) = D_1F8002D8;
+        *(s32 *)((u8 *)obj + 0x30) = D_1F80016A * 0x10000;
+        z = obj->unk44;
+        *(s16 *)((u8 *)obj + 0x16) = D_1F80016E;
+        z->h.i = D_1F800172;
+        obj->unk82 = -0xC00;
+        obj->unk20 = 1;
+        obj->unkB4 = 0x80;
+        obj->unkB6 = 0;
+        obj->unkB8 = 0x64;
+        func_800229FC(obj);
+        break;
+    }
+    case 1: {
+        s16 offset;
+
+        obj->unk1 = 1;
+        func_80018C40(obj);
+        if (--obj->unk20 == 0) {
+            obj->unk20 = 1;
+            if (--obj->unkB4 == 0) {
+                obj->unk4++;
+            }
+        }
+        obj->unkB6 = (obj->unkB6 + 8) & 0xFF;
+        obj->unkB8 += 2;
+        offset = func_8002299C(obj->unkB6, 0x10);
+        obj->unk40->w = obj->unk30 + offset * 0x10000;
+        obj->y.w += obj->unk82 * 0x10;
+        break;
+    }
+    case 2:
+        obj->unk4++;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+#else
     u8 state = obj->unk4;
 
     switch (state) {
@@ -124,6 +177,7 @@ void func_80031908(Obj *obj) {
         func_80018780(obj);
         break;
     }
+#endif
 }
 
 /* Timed object: 0 init (anim D_800122B0[variant], timer = +0xB4), 1 wait the timer, then reload it from +0xB6 and run func_80018C40 each frame until it expires again; 2 advance, 3 free. */

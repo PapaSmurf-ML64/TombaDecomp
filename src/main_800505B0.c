@@ -1211,6 +1211,11 @@ void func_800522D4(u8 *a0, u8 *a1) {
 void func_80052350(u8 *a, u8 *b) {
     s16 hit;
 
+#ifdef VERSION_EU
+    if (b[2] == 11 && A16(b, 0xB4) == 1) {
+        return;
+    }
+#endif
     if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B ||
         (u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) + (A16(a, 0x6C) + A16(b, 0x6C))) > S16(a, 0x6E) + S16(b, 0x6E) ||
         (u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
@@ -3123,7 +3128,11 @@ void func_801257A8(Obj *, Obj *);
 void func_8012589C(Obj *, Obj *);
 void func_801259DC(Obj *, Obj *);
 void func_80125BB4(Obj *, Obj *);
+#ifdef VERSION_EU
+void func_8012652C(Obj *, Obj *);
+#else
 void func_80125DA8(Obj *, Obj *);
+#endif
 void func_80125EF4(Obj *, Obj *);
 
 /* Dispatch player contacts in the target queue at D_1F80021C when enabled. */
@@ -3243,7 +3252,11 @@ void func_8005548C(Obj *a) {
             func_8005368C((u8 *)a, (u8 *)b);
             break;
         case 15:
+#ifdef VERSION_EU
+            func_8012652C(a, b);
+#else
             func_80125DA8(a, b);
+#endif
             break;
         case 17:
             func_80125EF4(a, b);
@@ -3367,12 +3380,17 @@ void func_80055A44(u8 *obj) {
         D_1F80019E = D_1F800248;
         while (D_1F80019E != 0) {
             u8 *other = *entry++;
+#ifndef VERSION_EU
             s16 hit;
+#endif
 
             --D_1F80019E;
             if (!(other[0] & 3)) {
                 continue;
             }
+#ifdef VERSION_EU
+            func_80052350(obj, other);
+#else
             if ((u16)(A16(PTR(obj, 0x44), 2) - A16(PTR(other, 0x44), 2) + 0x2D) >= 0x5B ||
                 (u16)((A16(PTR(obj, 0x40), 2) - A16(PTR(other, 0x40), 2)) + (A16(obj, 0x6C) + A16(other, 0x6C))) > S16(obj, 0x6E) + S16(other, 0x6E) ||
                 (u16)((A16(obj, 0x16) - A16(other, 0x16)) + (A16(obj, 0x70) + A16(other, 0x70))) > S16(obj, 0x72) + S16(other, 0x72)) {
@@ -3387,6 +3405,7 @@ void func_80055A44(u8 *obj) {
                 other[5] = 0;
                 other[6] = 0;
             }
+#endif
         }
     }
 }
@@ -3399,6 +3418,24 @@ void func_80057188(void);
 void func_80125AB4(Obj *);
 void func_80053DA0(void);
 void func_800574BC(void);
+
+#ifdef VERSION_EU
+#define CHECK_ITEM_QUEUE(obj)                                           \
+    do {                                                                \
+        if (*(u8 *)&D_8009BCA0 == 0 && D_8009C618 != 3) {               \
+            void **entry = D_1F800228;                                  \
+            D_1F80019E = D_1F800248;                                    \
+            while (D_1F80019E != 0) {                                   \
+                u8 *other = *entry++;                                   \
+                --D_1F80019E;                                           \
+                if (!(other[0] & 3)) {                                  \
+                    continue;                                           \
+                }                                                       \
+                func_80052350((u8 *)(obj), other);                      \
+            }                                                           \
+        }                                                               \
+    } while (0)
+#endif
 
 /* Load the player's frame bounds and run the object contact passes. */
 void func_80055BA0(void) {
@@ -3435,11 +3472,19 @@ void func_80055BA0(void) {
             func_80054D60(player);
             break;
         }
+#ifdef VERSION_EU
+        CHECK_ITEM_QUEUE(player);
+#else
         func_80055A44((u8 *)player);
+#endif
         if (!(D_8009BCAA | D_8009BCA7)) {
             func_8005548C(player);
             if (!D_1F8001A4 && D_1F8001D4->unk4C == 1 && D_8009C618 != 3 &&
+#ifdef VERSION_EU
+                player->y.h.i > D_800A38EA + 160) {
+#else
                 player->y.h.i > D_800A38EA + 152) {
+#endif
                 player->unk0 = 5;
                 player->unk4 = 2;
                 player->unk5 = 3;
@@ -3449,10 +3494,18 @@ void func_80055BA0(void) {
         break;
     case 4:
     case 6:
+#ifdef VERSION_EU
+        CHECK_ITEM_QUEUE(player);
+#else
         func_80055A44((u8 *)player);
+#endif
         if (!(D_8009BCAA | D_8009BCA7)) {
             if (!D_1F8001A4 && D_1F8001D4->unk4C == 1 && D_8009C618 != 3 &&
+#ifdef VERSION_EU
+                player->y.h.i > D_800A38EA + 160) {
+#else
                 player->y.h.i > D_800A38EA + 152) {
+#endif
                 player->unk0 = 5;
                 player->unk4 = 2;
                 player->unk5 = 3;
@@ -3469,6 +3522,9 @@ void func_80055BA0(void) {
     func_80054618();
     func_800574BC();
 }
+#ifdef VERSION_EU
+#undef CHECK_ITEM_QUEUE
+#endif
 
 /* Bounding-box overlap test between two objects (Y within +-45 via 0x44->+2, X via 0x40->+2 and half-widths 0x6C/0x6E, Z via 0x16 and 0x70/0x72). Returns 1 on overlap. */
 s32 func_80055E0C(u8 *a, u8 *b) {

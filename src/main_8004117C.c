@@ -903,10 +903,17 @@ s32 func_80042F20(Obj *obj) {
     s16 limit = D_800A38E8;
     s16 hit;
 
+#ifdef VERSION_EU
+    if (y < limit - 144) {
+        obj->y.h.i = limit - 144;
+        return 1;
+    }
+#else
     if (y < limit - 136) {
         obj->y.h.i = limit - 136;
         return 1;
     }
+#endif
     hit = func_80043D2C((u8 *)obj, (s16)(obj->unk40->h.i + 4), (s16)(y - 21));
     if (hit) {
         return hit;
