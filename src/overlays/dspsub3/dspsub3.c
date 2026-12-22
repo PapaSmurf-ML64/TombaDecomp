@@ -95,8 +95,13 @@ void func_800E8D68(D3Ctx *ctx) {
 
     if (D_8009BCEC & 0x40) {
         D_800FFE68.x = 96;
+#ifdef VERSION_EU
+        D_800FFE68.y = 152;
+        D_800FFE68.page = ctx->unk10 + 1;
+#else
         D_800FFE68.y = 136;
         D_800FFE68.page = ctx->unk10;
+#endif
         D_800FFE68.clut = 0x7C15;
         D_800FFE68.entry = D_800FF000[1];
         D_800FFE68.font = D_800F5AA0;
@@ -105,8 +110,13 @@ void func_800E8D68(D3Ctx *ctx) {
     index = D_8009C119;
     if (index >= 2) {
         D_800FFE68.x = 96;
+#ifdef VERSION_EU
+        D_800FFE68.y = 168;
+        D_800FFE68.page = ctx->unk10 + 1;
+#else
         D_800FFE68.y = 152;
         D_800FFE68.page = ctx->unk10;
+#endif
         D_800FFE68.clut = 0x7C15;
         if (index == 255) {
             index = 5;
@@ -117,8 +127,13 @@ void func_800E8D68(D3Ctx *ctx) {
     }
     if (D_8009C114 == 255) {
         D_800FFE68.x = 240;
+#ifdef VERSION_EU
+        D_800FFE68.y = 152;
+        D_800FFE68.page = ctx->unk10 + 1;
+#else
         D_800FFE68.y = 136;
         D_800FFE68.page = ctx->unk10;
+#endif
         D_800FFE68.clut = 0x7C15;
         D_800FFE68.entry = D_800FF000[6];
         D_800FFE68.font = D_800F5AA0;
@@ -126,8 +141,13 @@ void func_800E8D68(D3Ctx *ctx) {
     }
     if (D_8009C1A5 == 255) {
         D_800FFE68.x = 240;
+#ifdef VERSION_EU
+        D_800FFE68.y = 168;
+        D_800FFE68.page = ctx->unk10 + 1;
+#else
         D_800FFE68.y = 152;
         D_800FFE68.page = ctx->unk10;
+#endif
         D_800FFE68.clut = 0x7C15;
         D_800FFE68.entry = D_800FF000[7];
         D_800FFE68.font = D_800F5AA0;
@@ -278,7 +298,11 @@ void func_800E9410(D3Ctx *ctx) {
         D_800FFE68.x = p->x;
         D_800FFE68.y = p->y;
         D_800FFE68.page = ctx->unk10 + p->page + 2;
+#ifdef VERSION_EU
+        index = D_800FE134[ctx->pad14 * 10 + p->index] - 1;
+#else
         index = D_800FE134[ctx->pad14 * 8 + p->index] - 1;
+#endif
         frame = index;
         if (index < 255) {
             switch (index) {
@@ -335,8 +359,13 @@ void func_800E9600(D3Ctx *ctx) {
     for (; p->x != -1; p++) {
         D_800FFE68.x = p->x + 20;
         D_800FFE68.y = p->y - 8;
+#ifdef VERSION_EU
+        D_800FFE68.page = ctx->unk10 + p->page;
+        index = D_800FE134[ctx->pad14 * 10 + p->index] - 1;
+#else
         D_800FFE68.page = ctx->unk10;
         index = D_800FE134[ctx->pad14 * 8 + p->index] - 1;
+#endif
         if (!D_8009C10C[index] || D_8009C10C[index] == 255) {
             D_800FFE68.clut = 0x7C15;
         } else {
@@ -346,7 +375,11 @@ void func_800E9600(D3Ctx *ctx) {
         D_800FFE78 = entry;
         D_800FFE68.font = D_800F5AA0;
         func_800EAEC8(5, 1);
+#ifdef VERSION_EU
+        if (ctx->unk1E == ctx->pad14 * 10 + p->index) {
+#else
         if (ctx->unk1E == ctx->pad14 * 8 + p->index) {
+#endif
             tile->len = 3;
             tile->code = 0x60;
             tile->r0 = 0;
@@ -452,7 +485,11 @@ void func_800E9B64(D3Ctx *ctx) {
         D_800FFE68.y = p->y;
         D_800FFE68.frame = D_80012370;
         D_800FFE68.page = ctx->unk10 + 2;
+#ifdef VERSION_EU
+        index = ctx->pad14 * 10 + p->index;
+#else
         index = ctx->pad14 * 8 + p->index;
+#endif
         if (index < D_8009C60C) {
             selected = index == ctx->unk1E;
             marked = 0;
@@ -564,8 +601,13 @@ void func_800E9F00(D3Ctx *ctx) {
     for (; p->x != -1; p++) {
         D_800FFE68.x = p->x + 24;
         D_800FFE68.y = p->y;
+#ifdef VERSION_EU
+        D_800FFE68.page = ctx->unk10 + 1;
+        index = ctx->pad14 * 10 + p->index;
+#else
         D_800FFE68.page = ctx->unk10;
         index = ctx->pad14 * 8 + p->index;
+#endif
         if (index < D_8009C60C) {
             D_800FFE68.entry = D_800FF5F8[D_800FF530[D_800FFC80[index]]];
             D_800FFE68.font = D_800F5AA0;
@@ -777,8 +819,18 @@ void func_800EA740(s32 layer) {
         }
         prim = (D3Quad *)D_1F800164;
         *prim = *q;
+#ifdef VERSION_EU
+        if (*remaining == 1) {
+            prim->addr = ((STile *)(D_1F8001E0 + layer * 4 + 12))->addr;
+            ((STile *)(D_1F8001E0 + layer * 4 + 12))->addr = (u32)prim;
+        } else {
+            prim->addr = ((STile *)(D_1F8001E0 + layer * 4 + 16))->addr;
+            ((STile *)(D_1F8001E0 + layer * 4 + 16))->addr = (u32)prim;
+        }
+#else
         prim->addr = ((STile *)(D_1F8001E0 + layer * 4 + 16))->addr;
         ((STile *)(D_1F8001E0 + layer * 4 + 16))->addr = (u32)prim;
+#endif
         D_1F800164 += sizeof(*prim);
         part += 16;
     } while (--*remaining);
@@ -995,7 +1047,11 @@ void func_800EB144(D3Ctx *ctx) {
 
     for (i = 0; i < D_800FFC14; i++) {
         y = i * 16 + 120;
+#ifdef VERSION_EU
+        D_800FFE68.x = 12;
+#else
         D_800FFE68.x = 28;
+#endif
         D_800FFE68.y = y - D_800FFC14 * 8 + 6;
         D_800FFE68.page = 2;
         D_800FFE68.clut = 0x7C15;
@@ -1009,8 +1065,13 @@ void func_800EB144(D3Ctx *ctx) {
     tile->g0 = 255;
     tile->b0 = 0;
     tile->code &= ~2;
+#ifdef VERSION_EU
+    tile->x0 = 12;
+    tile->w = 144;
+#else
     tile->x0 = 28;
     tile->w = 128;
+#endif
     tile->h = 16;
     y = D_800FFC10 * 16 + 120;
     tile->y0 = y - D_800FFC14 * 8 + 6;
@@ -1021,9 +1082,15 @@ void func_800EB144(D3Ctx *ctx) {
     D_1F800164 += sizeof(*prim);
     win = &w;
     w.unk10 = -1;
+#ifdef VERSION_EU
+    w.x = 8;
+    w.y = 120 - D_800FFC14 * 8;
+    w.w = 152;
+#else
     w.x = 24;
     w.y = 120 - D_800FFC14 * 8;
     w.w = 136;
+#endif
     w.h = D_800FFC14 * 16 + 12;
     func_8004C258(win, 0, 20);
 
@@ -1047,7 +1114,11 @@ void func_800EB144(D3Ctx *ctx) {
         tile->x0 = 164;
         y = D_800FFC18 * 16 + 120;
         tile->y0 = y - D_800FFC1C * 8 + 6;
+#ifdef VERSION_EU
+        tile->w = 144;
+#else
         tile->w = 128;
+#endif
         tile->h = 16;
         prim = (STile *)D_1F800164;
         *prim = *tile;
@@ -1057,7 +1128,11 @@ void func_800EB144(D3Ctx *ctx) {
         win->unk10 = -1;
         win->x = 160;
         win->y = 120 - D_800FFC1C * 8;
+#ifdef VERSION_EU
+        win->w = 152;
+#else
         win->w = 136;
+#endif
         win->h = D_800FFC1C * 16 + 12;
         func_8004C258(win, 0, 20);
     }
@@ -1165,8 +1240,47 @@ s32 func_800EB6A8(D3Ctx *c) {
 }
 
 
-/* Handle directional input in the global eight-entry paged list. */
+/* Handle directional input in the global paged list (8 entries US, 10 EU). */
 s32 func_800EB7DC(D3Ctx *c) {
+#ifdef VERSION_EU
+    u16 buttons = D_1F8001FC;
+
+    if (buttons & 0x10) {
+        if ((s16)(c->unk1E % 10) > 0) {
+            c->unk1E--;
+            func_8001FFE8(8);
+        }
+        return 1;
+    } else if (buttons & 0x40) {
+        if ((s16)(c->unk1E % 10) < 9 && c->unk1E < D_8009C60C - 1) {
+            c->unk1E++;
+            func_8001FFE8(8);
+        }
+        return 1;
+    } else if (buttons & 0x80) {
+        if (c->unk1E >= 10) {
+            func_8001FFE8(8);
+            c->unk1E -= 10;
+        }
+        if ((s16)(c->unk1E / 10) != c->pad14) {
+            c->pad14 = c->unk1E / 10;
+        }
+        return 1;
+    } else if (buttons & 0x20) {
+        /* The scalar store keeps the count load after this update. */
+        *(s16 *)((u8 *)c + 0x1E) += 10;
+        if (c->unk1E >= D_8009C60C) {
+            c->unk1E -= 10;
+        } else {
+            func_8001FFE8(8);
+        }
+        if ((s16)(c->unk1E / 10) != c->pad14) {
+            c->pad14 = c->unk1E / 10;
+        }
+        return 1;
+    }
+    return 0;
+#else
     /* Keep the signed index and the rounded quotient in separate registers. */
     register s32 index __asm__("$3");
     u16 buttons = D_1F8001FC;
@@ -1210,10 +1324,49 @@ s32 func_800EB7DC(D3Ctx *c) {
         }
     }
     return 1;
+#endif
 }
 
-/* Handle directional input within a list of eight-entry pages. */
+/* Handle directional input within a paged list (8 entries US, 10 EU). */
 s32 func_800EB964(D3Ctx *c, s32 count) {
+#ifdef VERSION_EU
+    u16 buttons = D_1F8001FC;
+
+    if (buttons & 0x10) {
+        if ((s16)(c->unk1E % 10) > 0) {
+            c->unk1E--;
+            func_8001FFE8(8);
+        }
+        return 1;
+    } else if (buttons & 0x40) {
+        if ((s16)(c->unk1E % 10) < 9 && c->unk1E < count - 1) {
+            c->unk1E++;
+            func_8001FFE8(8);
+        }
+        return 1;
+    } else if (buttons & 0x80) {
+        if (c->unk1E >= 10) {
+            func_8001FFE8(8);
+            c->unk1E -= 10;
+        }
+        if ((s16)(c->unk1E / 10) != c->pad14) {
+            c->pad14 = c->unk1E / 10;
+        }
+        return 1;
+    } else if (buttons & 0x20) {
+        c->unk1E += 10;
+        if (c->unk1E >= count) {
+            c->unk1E -= 10;
+        } else {
+            func_8001FFE8(8);
+        }
+        if ((s16)(c->unk1E / 10) != c->pad14) {
+            c->pad14 = c->unk1E / 10;
+        }
+        return 1;
+    }
+    return 0;
+#else
     /* Keep the signed index and the rounded quotient in separate registers. */
     register s32 index __asm__("$3");
     u16 buttons = D_1F8001FC;
@@ -1256,6 +1409,7 @@ s32 func_800EB964(D3Ctx *c, s32 count) {
         }
     }
     return 1;
+#endif
 }
 
 typedef union {
@@ -1310,7 +1464,11 @@ s32 func_800EBAD4(D3Ctx *ctx) {
         if (func_800EB6A8(ctx)) {
             return 0;
         }
+#ifdef VERSION_EU
+        pages = (D_8009BCA0.unk96C + 9) / 10;
+#else
         pages = (D_8009BCA0.unk96C + 7) / 8;
+#endif
         if (D_1F8001FC & 0x400) {
             if (ctx->pad14 > 0) {
                 ctx->pad14--;
@@ -1328,13 +1486,21 @@ s32 func_800EBAD4(D3Ctx *ctx) {
             switch (ctx->unk16) {
             case 0:
                 if (D_8009C60C) {
+#ifdef VERSION_EU
+                    ctx->unk1E = ctx->pad14 * 10;
+#else
                     ctx->unk1E = ctx->pad14 * 8;
+#endif
                     ctx->pad0[1]++;
                 }
                 break;
             case 1:
                 if (D_8009C60C) {
+#ifdef VERSION_EU
+                    ctx->unk1E = ctx->pad14 * 10;
+#else
                     ctx->unk1E = ctx->pad14 * 8;
+#endif
                     ctx->pad0[1] = 4;
                 }
                 break;
@@ -1359,17 +1525,29 @@ s32 func_800EBAD4(D3Ctx *ctx) {
         if (func_800EB7DC(ctx)) {
             return 0;
         }
+#ifdef VERSION_EU
+        pages = (D_8009BCA0.unk96C + 9) / 10;
+#else
         pages = (D_8009BCA0.unk96C + 7) / 8;
+#endif
         if (D_1F8001FC & 0x400) {
             if (ctx->pad14 > 0) {
                 ctx->pad14--;
+#ifdef VERSION_EU
+                ctx->unk1E -= 10;
+#else
                 ctx->unk1E -= 8;
+#endif
                 func_8001FFE8(8);
             }
         } else if (D_1F8001FC & 0x800) {
             if (ctx->pad14 < pages - 1) {
                 ctx->pad14++;
+#ifdef VERSION_EU
+                selection = ctx->unk1E + 10;
+#else
                 selection = ctx->unk1E + 8;
+#endif
                 /* The scalar store keeps the count reload after the move. */
                 *(s16 *)((u8 *)ctx + 0x1E) = selection;
                 pageCount = D_8009BCA0.unk96C;
@@ -1414,7 +1592,20 @@ s32 func_800EBAD4(D3Ctx *ctx) {
                     } else {
                         switch (func_800E7CB0(D_800FFE5C)) {
                         case 1:
+#ifdef VERSION_EU
+                            if (D_800FFE5C == 20 || D_800FFE5C == 21 ||
+                                D_800FFE5C == 22 || D_800FFE5C == 23 ||
+                                D_800FFE5C == 27 || D_800FFE5C == 33 ||
+                                D_800FFE5C == 34 || D_800FFE5C == 32 ||
+                                D_800FFE5C == 28 || D_800FFE5C == 29 ||
+                                D_800FFE5C == 24) {
+                                func_80031124(D_800FFE5C, 4);
+                            } else {
+                                func_80031124(D_800FFE5C, 1);
+                            }
+#else
                             func_80031124(D_800FFE5C, 1);
+#endif
                             return 1;
                         case 3:
                             func_80031124(30, 2);
@@ -1553,18 +1744,30 @@ showMessage:
         if (func_800EB964(ctx, *length)) {
             return 0;
         }
+#ifdef VERSION_EU
+        pages = (D_8009BCA0.unk96C + 9) / 10;
+#else
         pages = (D_8009BCA0.unk96C + 7) / 8;
+#endif
         if (D_1F8001FC & 0x400) {
             if (ctx->pad14 > 0) {
                 func_8001FFE8(8);
                 ctx->pad14--;
+#ifdef VERSION_EU
+                ctx->unk1E -= 10;
+#else
                 ctx->unk1E -= 8;
+#endif
             }
         } else if (D_1F8001FC & 0x800) {
             if (ctx->pad14 < pages - 1) {
                 func_8001FFE8(8);
                 ctx->pad14++;
+#ifdef VERSION_EU
+                selection = ctx->unk1E + 10;
+#else
                 selection = ctx->unk1E + 8;
+#endif
                 /* The scalar store keeps the count reload after the move. */
                 *(s16 *)((u8 *)ctx + 0x1E) = selection;
                 pageCount = D_8009BCA0.unk96C;
@@ -1902,7 +2105,11 @@ void func_800ED0B8(void) {
     if (D_800FFC10 >= 0) {
         func_800EB144(ctx);
     }
+#ifdef VERSION_EU
+    pages = (D_8009C60C + 9) / 10;
+#else
     pages = (D_8009C60C + 7) / 8;
+#endif
     func_800E9B64(ctx);
     func_800E9F00(ctx);
     if (pages >= 2) {
