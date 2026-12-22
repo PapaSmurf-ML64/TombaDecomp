@@ -182,6 +182,28 @@ extern s16 D_8009C96C;
    current window D_8009B6A0): texture mode by graph type, two CLUTs,
    window geometry (D_8009C968..C96C) and position above the player. */
 void func_80034AB8(u8 *o) {
+#ifdef VERSION_EU
+    D_8009B6A0 = o + 0xAC;
+    if (o[6] == 0) {
+        *(s16 *)(o + 0xB0) = 0;
+        *(s16 *)(o + 0xB4) = 0x20;
+        *(s16 *)(D_8009B6A0 + 6) = GetClut(0x80, 0x1EF);
+        *(s16 *)(D_8009B6A0 + 0xA) = GetClut(0x80, 0x1F0);
+        D_8009C968 = 0xF;
+        D_8009C96A = 8;
+        D_8009C96C = 0x5A;
+        *(s8 *)(o + 0xF) = -9;
+        o[0xA] = 0;
+        (*(S16Pair **)(o + 0x40))->unk2 = D_800A5398.unk40->h.i;
+        *(s16 *)(o + 0x16) = D_800A5398.y.h.i - 0x10;
+        (*(S16Pair **)(o + 0x44))->unk2 = D_800A5398.unk44->h.i;
+        *(s16 *)(o + 0x80) = 0;
+        *(s16 *)(o + 0x82) = 0;
+        *(s16 *)(o + 0x2E) = 0;
+        o[1] = 1;
+        o[6] = 0;
+    }
+#else
     u8 *p;
     s32 v;
     D_8009B6A0 = o + 0xAC;
@@ -212,6 +234,7 @@ void func_80034AB8(u8 *o) {
         o[1] = 1;
         o[6] = 0;
     }
+#endif
 }
 
 extern void func_800EA35C(s32, s32, s32, s32);
@@ -851,7 +874,30 @@ void func_80036494(u8 *o) {
     }
     switch (o[4]) {
     case 0:
+#ifdef VERSION_EU
+        D_8009B6A0 = o + 0xAC;
+        if (o[6] == 0) {
+            *(s16 *)(o + 0xB0) = 0;
+            *(s16 *)(o + 0xB4) = 0x20;
+            *(s16 *)(D_8009B6A0 + 6) = GetClut(0x80, 0x1EF);
+            *(s16 *)(D_8009B6A0 + 0xA) = GetClut(0x80, 0x1F0);
+            D_8009C968 = 0xF;
+            D_8009C96A = 8;
+            D_8009C96C = 0x5A;
+            *(s8 *)(o + 0xF) = -9;
+            o[0xA] = 0;
+            (*(S16Pair **)(o + 0x40))->unk2 = D_800A5398.unk40->h.i;
+            *(s16 *)(o + 0x16) = D_800A5398.y.h.i - 0x10;
+            (*(S16Pair **)(o + 0x44))->unk2 = D_800A5398.unk44->h.i;
+            *(s16 *)(o + 0x80) = 0;
+            *(s16 *)(o + 0x82) = 0;
+            *(s16 *)(o + 0x2E) = 0;
+            o[1] = 1;
+            o[6] = 0;
+        }
+#else
         func_80034AB8(o);
+#endif
         o[4]++;
         break;
     case 1:
@@ -1854,6 +1900,28 @@ s16 func_80038570(Obj *obj) {
 
 /* Identical copy of func_80034AB8 (window setup for another object type). */
 void func_800385EC(u8 *o) {
+#ifdef VERSION_EU
+    D_8009B6A0 = o + 0xAC;
+    if (o[6] == 0) {
+        *(s16 *)(o + 0xB0) = 0;
+        *(s16 *)(o + 0xB4) = 0x20;
+        *(s16 *)(D_8009B6A0 + 6) = GetClut(0x80, 0x1EF);
+        *(s16 *)(D_8009B6A0 + 0xA) = GetClut(0x80, 0x1F0);
+        D_8009C968 = 0xF;
+        D_8009C96A = 8;
+        D_8009C96C = 0x5A;
+        *(s8 *)(o + 0xF) = -9;
+        o[0xA] = 0;
+        (*(S16Pair **)(o + 0x40))->unk2 = D_800A5398.unk40->h.i;
+        *(s16 *)(o + 0x16) = D_800A5398.y.h.i - 0x10;
+        (*(S16Pair **)(o + 0x44))->unk2 = D_800A5398.unk44->h.i;
+        *(s16 *)(o + 0x80) = 0;
+        *(s16 *)(o + 0x82) = 0;
+        *(s16 *)(o + 0x2E) = 0;
+        o[1] = 1;
+        o[6] = 0;
+    }
+#else
     u8 *p;
     s32 v;
     D_8009B6A0 = o + 0xAC;
@@ -1884,6 +1952,7 @@ void func_800385EC(u8 *o) {
         o[1] = 1;
         o[6] = 0;
     }
+#endif
 }
 
 extern s32 D_800A53C8; /* player 0x30 */
@@ -2644,7 +2713,30 @@ void func_8003A4F8(u8 *o) {
     }
     switch (o[4]) {
     case 0:
+#ifdef VERSION_EU
+        D_8009B6A0 = o + 0xAC;
+        if (o[6] == 0) {
+            *(s16 *)(o + 0xB0) = 0;
+            *(s16 *)(o + 0xB4) = 0x20;
+            *(s16 *)(D_8009B6A0 + 6) = GetClut(0x80, 0x1EF);
+            *(s16 *)(D_8009B6A0 + 0xA) = GetClut(0x80, 0x1F0);
+            D_8009C968 = 0xF;
+            D_8009C96A = 8;
+            D_8009C96C = 0x5A;
+            *(s8 *)(o + 0xF) = -9;
+            o[0xA] = 0;
+            (*(S16Pair **)(o + 0x40))->unk2 = D_800A5398.unk40->h.i;
+            *(s16 *)(o + 0x16) = D_800A5398.y.h.i - 0x10;
+            (*(S16Pair **)(o + 0x44))->unk2 = D_800A5398.unk44->h.i;
+            *(s16 *)(o + 0x80) = 0;
+            *(s16 *)(o + 0x82) = 0;
+            *(s16 *)(o + 0x2E) = 0;
+            o[1] = 1;
+            o[6] = 0;
+        }
+#else
         func_800385EC(o);
+#endif
         o[4]++;
         break;
     case 1:

@@ -116,7 +116,11 @@ void func_80023020(Obj *obj) {
     u8 frame[1]; /* Preserve the retail leaf function's stack frame. */
 
     if (obj->unk0) {
+#ifdef VERSION_EU
+        s32 limit = D_800A38EA + 0xA0;
+#else
         s32 limit = D_800A38EA + 0x98;
+#endif
         s16 y = obj->y.h.i;
 
         if (y >= limit) {
@@ -139,7 +143,11 @@ void func_800230BC(Obj *obj, s16 margin) {
     u8 frame[1]; /* Preserve the retail leaf function's stack frame. */
 
     if (obj->unk0) {
+#ifdef VERSION_EU
+        s32 limit = D_800A38EA + 0xA0;
+#else
         s32 limit = D_800A38EA + 0x98;
+#endif
         s16 y = obj->y.h.i;
         s16 distance;
 
@@ -531,10 +539,14 @@ void func_80023CE0(s32 first, s16 angle)
     s32 row, col;
     MenuTag *mode, *ot;
 
+#ifdef VERSION_EU
+    func_80024008(192, 160, 0, 0, angle);
+#else
     if (GetGraphType() != 1) {
         GetGraphType();
     }
     func_80024008(192, 128, 0, 0, angle);
+#endif
     for (row = 0; row < 6; row++) {
         for (col = 0; col < 7; col++) {
             if ((col + row) & 1) {
@@ -555,11 +567,16 @@ void func_80023CE0(s32 first, s16 angle)
 /* Draw two items with a height depending on video mode (GetGraphType). */
 void func_80023E44(s16 v)
 {
+#ifdef VERSION_EU
+    func_80024008(0x68, 0x60, 1, 0x14, v);
+    func_80024008(0xA0, 0x60, 2, 0x14, v);
+#else
     s32 h;
     if (GetGraphType() == 1 || GetGraphType() == 2) h = 0x24;
     else h = 0x14;
     func_80024008(0x68, 0x60, 1, h, v);
     func_80024008(0xA0, 0x60, 2, h, v);
+#endif
 }
 
 extern u16 D_8007B2F4[], D_8007B2F6[], D_8007B2F8[], D_8007B2FA[];
@@ -1015,6 +1032,12 @@ typedef struct {
     u32 tag;
 } PrimTag;
 
+#ifdef VERSION_EU
+#define MDL_CLIP_H 256
+#else
+#define MDL_CLIP_H 224
+#endif
+
 /* Project, cull, and submit counted flat-textured triangles (POLY_FT3) to the ordering table. */
 void *func_80024CFC(u8 *src, u8 *verts, u32 *ot) {
     s32 count;
@@ -1034,7 +1057,7 @@ void *func_80024CFC(u8 *src, u8 *verts, u32 *ot) {
                 if (D_1F800070 > 0) {
                     u8 *p = D_1F800164;
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
-                    if (*(u16 *)(p + 0xA) < 224 || *(u16 *)(p + 0x12) < 224 || *(u16 *)(p + 0x1A) < 224) {
+                    if (*(u16 *)(p + 0xA) < MDL_CLIP_H || *(u16 *)(p + 0x12) < MDL_CLIP_H || *(u16 *)(p + 0x1A) < MDL_CLIP_H) {
                         if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0x10) < 320 || *(u16 *)(p + 0x18) < 320) {
                             gte_avsz3();
                             gte_stotz_m(ot_slot);
@@ -1088,7 +1111,7 @@ void *func_80024EEC(u8 *obj, u8 *src, u8 *verts, u32 *ot) {
                     gte_stflg(&D_1F800070);
                     if (D_1F800070 >= 0) {
                         gte_stsxy(p + 0x20);
-                        if (*(u16 *)(p + 0xA) < 224 || *(u16 *)(p + 0x12) < 224 || *(u16 *)(p + 0x1A) < 224 || *(u16 *)(p + 0x22) < 224) {
+                        if (*(u16 *)(p + 0xA) < MDL_CLIP_H || *(u16 *)(p + 0x12) < MDL_CLIP_H || *(u16 *)(p + 0x1A) < MDL_CLIP_H || *(u16 *)(p + 0x22) < MDL_CLIP_H) {
                             if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0x10) < 320 || *(u16 *)(p + 0x18) < 320 || *(u16 *)(p + 0x20) < 320) {
                                 u32 tag;
                                 gte_avsz4();
@@ -1181,7 +1204,7 @@ void *func_800251C0(u8 *src, u8 *verts, u32 *ot) {
                 if (D_1F800070 > 0) {
                     u8 *p = D_1F800164;
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x14), *(u32 *)(p + 0x20));
-                    if (*(u16 *)(p + 0xA) < 224 || *(u16 *)(p + 0x16) < 224 || *(u16 *)(p + 0x22) < 224) {
+                    if (*(u16 *)(p + 0xA) < MDL_CLIP_H || *(u16 *)(p + 0x16) < MDL_CLIP_H || *(u16 *)(p + 0x22) < MDL_CLIP_H) {
                         if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0x14) < 320 || *(u16 *)(p + 0x20) < 320) {
                             gte_avsz3();
                             gte_stotz_m(ot_slot);
@@ -1237,7 +1260,7 @@ void *func_800253C8(u8 *src, u8 *verts, u32 *ot) {
                     gte_stflg(&D_1F800070);
                     if (D_1F800070 >= 0) {
                         gte_stsxy(p + 0x2C);
-                        if (*(u16 *)(p + 0xA) < 224 || *(u16 *)(p + 0x16) < 224 || *(u16 *)(p + 0x22) < 224 || *(u16 *)(p + 0x2E) < 224) {
+                        if (*(u16 *)(p + 0xA) < MDL_CLIP_H || *(u16 *)(p + 0x16) < MDL_CLIP_H || *(u16 *)(p + 0x22) < MDL_CLIP_H || *(u16 *)(p + 0x2E) < MDL_CLIP_H) {
                             if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0x14) < 320 || *(u16 *)(p + 0x20) < 320 || *(u16 *)(p + 0x2C) < 320) {
                                 gte_avsz4();
                                 gte_stotz_m(ot_slot);
@@ -1291,7 +1314,7 @@ inline void *func_8002564C(u8 *src, u8 *verts, u32 *ot) {
                 gte_stopz(&D_1F800070);
                 if (D_1F800070 > 0) {
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0xC), *(u32 *)(p + 0x10));
-                    if (*(u16 *)(p + 0xA) < 224 || *(u16 *)(p + 0xE) < 224 || *(u16 *)(p + 0x12) < 224) {
+                    if (*(u16 *)(p + 0xA) < MDL_CLIP_H || *(u16 *)(p + 0xE) < MDL_CLIP_H || *(u16 *)(p + 0x12) < MDL_CLIP_H) {
                         if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0xC) < 320 || *(u16 *)(p + 0x10) < 320) {
                             gte_avsz3();
                             gte_stotz(&ot_slot);
@@ -1343,7 +1366,7 @@ void *func_80025810(u8 *src, u8 *verts, u32 *ot) {
                     gte_stflg(&D_1F800070);
                     if (D_1F800070 >= 0) {
                         gte_stsxy(p + 0x14);
-                        if (*(u16 *)(p + 0xA) < 224 || *(u16 *)(p + 0xE) < 224 || *(u16 *)(p + 0x12) < 224 || *(u16 *)(p + 0x16) < 224) {
+                        if (*(u16 *)(p + 0xA) < MDL_CLIP_H || *(u16 *)(p + 0xE) < MDL_CLIP_H || *(u16 *)(p + 0x12) < MDL_CLIP_H || *(u16 *)(p + 0x16) < MDL_CLIP_H) {
                             if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0xC) < 320 || *(u16 *)(p + 0x10) < 320 || *(u16 *)(p + 0x14) < 320) {
                                 gte_avsz4();
                                 gte_stotz_m(ot_slot);
@@ -1391,7 +1414,7 @@ inline void *func_80025A38(u8 *src, u8 *verts, u32 *ot) {
                 if (D_1F800070 > 0) {
                     u8 *p = D_1F800164;
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
-                    if (*(u16 *)(p + 0xA) < 224 || *(u16 *)(p + 0x12) < 224 || *(u16 *)(p + 0x1A) < 224) {
+                    if (*(u16 *)(p + 0xA) < MDL_CLIP_H || *(u16 *)(p + 0x12) < MDL_CLIP_H || *(u16 *)(p + 0x1A) < MDL_CLIP_H) {
                         if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0x10) < 320 || *(u16 *)(p + 0x18) < 320) {
                             gte_avsz3();
                             gte_stotz(&ot_slot);
@@ -1446,7 +1469,7 @@ void *func_80025C14(void *a0, void *a1, void *a2) {
                     gte_stflg(&D_1F800070);
                     if (D_1F800070 >= 0) {
                         gte_stsxy(p + 0x20);
-                        if (*(u16 *)(p + 0xA) < 224 || *(u16 *)(p + 0x12) < 224 || *(u16 *)(p + 0x1A) < 224 || *(u16 *)(p + 0x22) < 224) {
+                        if (*(u16 *)(p + 0xA) < MDL_CLIP_H || *(u16 *)(p + 0x12) < MDL_CLIP_H || *(u16 *)(p + 0x1A) < MDL_CLIP_H || *(u16 *)(p + 0x22) < MDL_CLIP_H) {
                             if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0x10) < 320 || *(u16 *)(p + 0x18) < 320 || *(u16 *)(p + 0x20) < 320) {
                                 gte_avsz4();
                                 gte_stotz_m(ot_slot);
@@ -1521,7 +1544,7 @@ inline void *func_80025E74(u8 *src, u8 *verts, u32 *ot) {
                 gte_stopz(&D_1F800070);
                 if (D_1F800070 > 0) {
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0xC), *(u32 *)(p + 0x10));
-                    if (*(u16 *)(p + 0xA) < 224 || *(u16 *)(p + 0xE) < 224 || *(u16 *)(p + 0x12) < 224) {
+                    if (*(u16 *)(p + 0xA) < MDL_CLIP_H || *(u16 *)(p + 0xE) < MDL_CLIP_H || *(u16 *)(p + 0x12) < MDL_CLIP_H) {
                         if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0xC) < 320 || *(u16 *)(p + 0x10) < 320) {
                             gte_avsz3();
                             gte_stotz(&ot_slot);
@@ -1570,7 +1593,7 @@ void *func_8002601C(u8 *src, u8 *verts, u32 *ot) {
                     gte_stflg(&D_1F800070);
                     if (D_1F800070 >= 0) {
                         gte_stsxy(p + 0x14);
-                        if (*(u16 *)(p + 0xA) < 224 || *(u16 *)(p + 0xE) < 224 || *(u16 *)(p + 0x12) < 224 || *(u16 *)(p + 0x16) < 224) {
+                        if (*(u16 *)(p + 0xA) < MDL_CLIP_H || *(u16 *)(p + 0xE) < MDL_CLIP_H || *(u16 *)(p + 0x12) < MDL_CLIP_H || *(u16 *)(p + 0x16) < MDL_CLIP_H) {
                             if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0xC) < 320 || *(u16 *)(p + 0x10) < 320 || *(u16 *)(p + 0x14) < 320) {
                                 gte_avsz4();
                                 gte_stotz_m(ot_slot);
@@ -1615,7 +1638,7 @@ inline void *func_80026228(u8 *src, u8 *verts, u32 *ot) {
                 gte_stopz(&D_1F800070);
                 if (D_1F800070 > 0) {
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
-                    if (*(u16 *)(p + 0xA) < 224 || *(u16 *)(p + 0x12) < 224 || *(u16 *)(p + 0x1A) < 224) {
+                    if (*(u16 *)(p + 0xA) < MDL_CLIP_H || *(u16 *)(p + 0x12) < MDL_CLIP_H || *(u16 *)(p + 0x1A) < MDL_CLIP_H) {
                         if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0x10) < 320 || *(u16 *)(p + 0x18) < 320) {
                             gte_avsz3();
                             gte_stotz(&ot_slot);
@@ -1666,7 +1689,7 @@ void *func_800263F0(u8 *obj, u8 *src, u8 *verts, u32 *ot) {
                     gte_stflg(&D_1F800070);
                     if (D_1F800070 >= 0) {
                         gte_stsxy(p + 0x20);
-                        if (*(u16 *)(p + 0xA) < 224 || *(u16 *)(p + 0x12) < 224 || *(u16 *)(p + 0x1A) < 224 || *(u16 *)(p + 0x22) < 224) {
+                        if (*(u16 *)(p + 0xA) < MDL_CLIP_H || *(u16 *)(p + 0x12) < MDL_CLIP_H || *(u16 *)(p + 0x1A) < MDL_CLIP_H || *(u16 *)(p + 0x22) < MDL_CLIP_H) {
                             if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0x10) < 320 || *(u16 *)(p + 0x18) < 320 || *(u16 *)(p + 0x20) < 320) {
                                 gte_avsz4();
                                 gte_stotz_m(ot_slot);
@@ -1702,6 +1725,8 @@ void *func_800263F0(u8 *obj, u8 *src, u8 *verts, u32 *ot) {
     D_1F80008C = verts;
     return src;
 }
+
+#undef MDL_CLIP_H
 
 /* Render all eight polygon groups of a static model (lit when lit is nonzero, else unlit). */
 void func_80026694(u8 *model, u32 *ot, u8 *obj, u8 lit) {
@@ -2085,6 +2110,10 @@ s16 func_80028D70(s16 port) {
         buttons = ~D_8009EB7C;
         type = pad->type = (D_8009EB7B >> 4) & 7;
         break;
+#ifdef VERSION_EU
+    default:
+        return 0;
+#endif
     }
     switch (type) {
     case 4:
@@ -2125,6 +2154,10 @@ s16 func_80028D70(s16 port) {
             }
         }
         break;
+#ifdef VERSION_EU
+    default:
+        return 0;
+#endif
     }
     return buttons;
 }
@@ -2506,6 +2539,11 @@ s32 func_80029BD8(u8 *o, u8 b, s32 c)
 {
     u8 *flag = &D_8009C10A;
     *flag = 0;
+#ifdef VERSION_EU
+    if (D_8009BCA0.unk0) {
+        return 0;
+    }
+#endif
     if (D_8009C618 != 3 && D_8009BCDD != 2) {
         D_8009C618 = 0;
         o[3] = b;
@@ -2663,7 +2701,11 @@ void func_8002A008(u8 *o)
 /* Set up the camera matrix and translation. */
 void func_8002A0A0(u8 *cam) {
     *(s32 *)(cam + 8) = **(s32 **)(cam + 0x34) - (160 << 16);
+#ifdef VERSION_EU
+    *(s32 *)(cam + 0xC) = *(s32 *)&D_1F8000C0.h[8] + (128 << 16);
+#else
     *(s32 *)(cam + 0xC) = *(s32 *)&D_1F8000C0.h[8] + (120 << 16);
+#endif
     *(s32 *)(cam + 0x10) = **(s32 **)(cam + 0x38);
     func_80024AEC(&D_1F8000C0);
     RotMatrixY((((*(s32 *)(cam + 0x24) >> 8) + (*(s32 *)(cam + 0x7C) >> 8)) << 12) / 360, &D_1F8000C0);
@@ -2703,13 +2745,25 @@ void func_8002A240(u8 *o) {
             }
         }
         if (*(s32 *)&D_8009BCC8 == 0x2000E) {
+#ifdef VERSION_EU
+            if (pl->y.h.i < *(s16 *)(o + 0x30) - 0x5C) {
+                pl->y.h.i = *(s16 *)(o + 0x30) - 0x5C;
+            }
+#else
             if (pl->y.h.i < *(s16 *)(o + 0x30) - 0x54) {
                 pl->y.h.i = *(s16 *)(o + 0x30) - 0x54;
             }
+#endif
         } else {
+#ifdef VERSION_EU
+            if (pl->y.h.i < *(s16 *)(o + 0x30) - 0x90) {
+                pl->y.h.i = *(s16 *)(o + 0x30) - 0x90;
+            }
+#else
             if (pl->y.h.i < *(s16 *)(o + 0x30) - 0x88) {
                 pl->y.h.i = *(s16 *)(o + 0x30) - 0x88;
             }
+#endif
         }
     }
 }
@@ -2766,7 +2820,11 @@ void func_8002A480(u8 *data) {
     }
     negative = 0;
     bias = 64 << 16;
+#ifdef VERSION_EU
+    delta = D_800A53AC - (128 << 16);
+#else
     delta = D_800A53AC - (120 << 16);
+#endif
     delta -= D_1F8000F0;
     delta += bias;
     height = 52 << 16;
@@ -2795,7 +2853,11 @@ void func_8002A480(u8 *data) {
             case 8:
             case 9:
                 do {
+#ifdef VERSION_EU
+                    D_1F8000F0 = player->y.w + bias - (128 << 16);
+#else
                     D_1F8000F0 = player->y.w + bias - (120 << 16);
+#endif
                 } while (0);
                 if (D_1F8000F2 > ((s16 *)&obj->unk30)[1]) {
                     D_1F8000F0 = ((s16 *)&obj->unk30)[1] << 16;
@@ -2834,7 +2896,11 @@ void func_8002A480(u8 *data) {
             }
         } else {
             do {
+#ifdef VERSION_EU
+                D_1F8000F0 = player->y.w + bias - (128 << 16);
+#else
                 D_1F8000F0 = player->y.w + bias - (120 << 16);
+#endif
             } while (0);
             if (D_1F8000F2 > ((s16 *)&obj->unk30)[1]) {
                 D_1F8000F0 = ((s16 *)&obj->unk30)[1] << 16;

@@ -948,13 +948,25 @@ void func_8002C7D8(u8 *o) {
             if (v < q[1]) q[1] = v;
         }
         if (*(s32 *)&D_8009BCC8 == 0x2000E) {
+#ifdef VERSION_EU
+            if (((s16 *)&pl->y)[1] < *(s16 *)(o + 0x30) - 0x5C) {
+                ((s16 *)&pl->y)[1] = *(s16 *)(o + 0x30) - 0x5C;
+            }
+#else
             if (((s16 *)&pl->y)[1] < *(s16 *)(o + 0x30) - 0x54) {
                 ((s16 *)&pl->y)[1] = *(s16 *)(o + 0x30) - 0x54;
             }
+#endif
         } else {
+#ifdef VERSION_EU
+            if (((s16 *)&pl->y)[1] < *(s16 *)(o + 0x30) - 0x90) {
+                ((s16 *)&pl->y)[1] = *(s16 *)(o + 0x30) - 0x90;
+            }
+#else
             if (((s16 *)&pl->y)[1] < *(s16 *)(o + 0x30) - 0x88) {
                 ((s16 *)&pl->y)[1] = *(s16 *)(o + 0x30) - 0x88;
             }
+#endif
         }
     }
 }
@@ -1114,13 +1126,25 @@ void func_8002CEF8(u8 *o) {
             if (v < q[1]) q[1] = v;
         }
         if (*(s32 *)&D_8009BCC8 == 0x2000E) {
+#ifdef VERSION_EU
+            if (((s16 *)&pl->y)[1] < *(s16 *)(o + 0x30) - 0x5C) {
+                ((s16 *)&pl->y)[1] = *(s16 *)(o + 0x30) - 0x5C;
+            }
+#else
             if (((s16 *)&pl->y)[1] < *(s16 *)(o + 0x30) - 0x54) {
                 ((s16 *)&pl->y)[1] = *(s16 *)(o + 0x30) - 0x54;
             }
+#endif
         } else {
+#ifdef VERSION_EU
+            if (((s16 *)&pl->y)[1] < *(s16 *)(o + 0x30) - 0x90) {
+                ((s16 *)&pl->y)[1] = *(s16 *)(o + 0x30) - 0x90;
+            }
+#else
             if (((s16 *)&pl->y)[1] < *(s16 *)(o + 0x30) - 0x88) {
                 ((s16 *)&pl->y)[1] = *(s16 *)(o + 0x30) - 0x88;
             }
+#endif
         }
     }
 }
@@ -1143,6 +1167,9 @@ void func_8002CFF4(Obj *obj)
     u16 *stage;
 
     if (D_8009BCA0.unk0) {
+#ifdef VERSION_EU
+        D_8009C10A = 0;
+#endif
         func_8002C7D8((u8 *)obj);
         return;
     }
@@ -1592,6 +1619,9 @@ void func_8002DBD8(SpriteObject *sprite) {
         sprite->obj.unkA = 20;
         sprite->obj.unkA4 = 1;
         sprite->res.secondSlot = func_8001EA40(sprite->res.secondId);
+#ifdef VERSION_EU
+        if (sprite->obj.unk0 == 1) {
+#endif
         slot = func_8001EA40(sprite->res.imageId);
         sprite->res.imageSlot = slot;
         u = D_800AFF18[slot].u << 2;
@@ -1602,6 +1632,9 @@ void func_8002DBD8(SpriteObject *sprite) {
         sprite->obj.unk72 = v | right;
         sprite->obj.unk6C = u | bottom;
         sprite->obj.unk70 = right | bottom;
+#ifdef VERSION_EU
+        }
+#endif
         sprite->obj.unk4++;
         break;
     }
@@ -1609,13 +1642,28 @@ void func_8002DBD8(SpriteObject *sprite) {
         if (D_8009C10A != 1) {
             func_8002DEC4(&sprite->obj);
         }
+#ifdef VERSION_EU
+        if (sprite->obj.unk0 & 1) {
+            sprite->obj.unk1 = 1;
+            func_80018CC8(sprite);
+        }
+#else
         sprite->obj.unk1 = 1;
         func_80018CC8(sprite);
+#endif
         break;
     case 2:
+#ifdef VERSION_EU
+        if (sprite->obj.unk0 == 1) {
+            if (--D_800AFF18[sprite->res.imageSlot].unk2 == 0) {
+                D_800AFF18[sprite->res.imageSlot].unk0 = -1;
+            }
+        }
+#else
         if (--D_800AFF18[sprite->res.imageSlot].unk2 == 0) {
             D_800AFF18[sprite->res.imageSlot].unk0 = -1;
         }
+#endif
         if (D_8009C618 != 3) {
             if (sprite->res.flags & 0x7FFF) {
                 if (sprite->res.sound) {
@@ -1666,6 +1714,26 @@ void func_8002DEC4(Obj *obj)
         break;
     case 1:
         if (--obj->unk20 == 0) {
+#ifdef VERSION_EU
+            if (obj->unk0 == 1) {
+                /* Keep pos/distance in v0/v1 so the two divisions keep EU0 schedule. */
+                register s32 pos __asm__("v0");
+                register s32 distance __asm__("v1");
+                pos = obj->x.h.i - 160;
+                distance = ((SpriteResources *)obj)->baseX;
+                distance -= pos;
+                distance <<= 8;
+                obj->unk80 = distance / 30;
+                pos = obj->y.h.i + 120;
+                distance = ((SpriteResources *)obj)->baseY;
+                distance -= pos;
+                distance <<= 8;
+                obj->unk82 = distance / 30;
+            } else {
+                obj->unk80 = 0;
+                obj->unk82 = 0;
+            }
+#else
             s32 pos;
             /* Without v1 GCC schedules the second distance before the first division. */
             register s32 distance __asm__("v1");
@@ -1678,6 +1746,7 @@ void func_8002DEC4(Obj *obj)
             distance = ((SpriteResources *)obj)->baseY - pos;
             scaled = distance << 8;
             obj->unk82 = scaled / 30;
+#endif
             obj->unk7E = -0x800;
             obj->unk20 = 30;
             obj->unk5++;
@@ -1729,8 +1798,13 @@ void func_8002DEC4(Obj *obj)
         }
         break;
     case 6:
+#ifdef VERSION_EU
+        obj->unk30 += ((((SpriteResources *)obj)->targetX << 16) - obj->unk30) >> 2;
+        obj->unk34 += ((((SpriteResources *)obj)->targetY << 16) - obj->unk34) >> 2;
+#else
         obj->unk30 += ((((SpriteResources *)obj)->targetX << 16) - obj->unk30) >> 3;
         obj->unk34 += ((((SpriteResources *)obj)->targetY << 16) - obj->unk34) >> 3;
+#endif
         obj->unk84 += 64;
         if (obj->unk84 >= 0x400) {
             if (((SpriteResources *)obj)->unkCC < 128) {
@@ -1747,6 +1821,9 @@ void func_8002DEC4(Obj *obj)
                 obj->unk70 = right | bottom;
                 obj->unk84 = 0xC00;
                 obj->unk5++;
+#ifdef VERSION_EU
+                obj->unk0 = 1;
+#endif
             }
         }
         break;

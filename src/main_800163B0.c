@@ -37,7 +37,11 @@ void func_800163B0(void) {
 
     __main();
     SetDispMask(0);
+#ifdef VERSION_EU
+    SetVideoMode(1);
+#else
     SetVideoMode(0);
+#endif
     ResetCallback();
     func_80016A18();
     ResetGraph(0);
@@ -54,7 +58,11 @@ void func_800163B0(void) {
     func_80016AF4();
     GsSetOrign(1, 1);
     func_800211A4();
+#ifdef VERSION_EU
+    SetDefDispEnv(D_8009AFE8, 0, 0, 512, 256);
+#else
     SetDefDispEnv(D_8009AFE8, 0, 0, 512, 240);
+#endif
     func_80019020();
     func_80028728();
     func_80016FD8();
