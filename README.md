@@ -11,8 +11,8 @@ The executable and all 25 overlays rebuild byte-for-byte. Coverage measures byte
 
 | Scope | C coverage | Bytes matched | Completed | Remaining |
 |---|---:|---:|---:|---:|
-| **Game total** | 100.00% | 1,590,156 / 1,590,156 | 3,060 / 3,060 functions | 0 |
-| Main executable | 100.00% | 282,564 / 282,564 | 737 / 737 functions | 0 |
+| **Game total** | 100.00% | 1,530,152 / 1,530,152 | 2,870 / 2,870 functions | 0 |
+| Main executable | 100.00% | 222,560 / 222,560 | 547 / 547 functions | 0 |
 | Overlays | 100.00% | 1,307,592 / 1,307,592 | 2,323 / 2,323 functions | 0 |
 | [PsyQ 3.7](docs/files/psyq.md) | 92.93% | 93,504 / 100,616 | 164 / 232 objects | 68 |
 | Other library code | 76.75% | 9,772 / 12,732 | 9 / 15 ranges | 6 |
@@ -39,11 +39,19 @@ European function counts apply to each of nine sets per disc. Each set has one m
 | Source file | C coverage | Functions matched | Bytes left |
 |---|---:|---:|---:|
 | `src/main_800163B0.c` | 100.00% | 2 / 2 | 0 |
-| `src/main_80016A18.c` | 100.00% | 78 / 78 | 0 |
-| `src/main_8001A774.c` | 100.00% | 120 / 120 | 0 |
+| `src/main_80016A18.c` | 100.00% | 70 / 70 | 0 |
+| `src/main_80019844.c` | 0.00% | 0 / 0 | 0 |
+| `src/main_8001A51C.c` | 0.00% | 0 / 0 | 0 |
+| `src/main_8001A774.c` | 100.00% | 32 / 32 | 0 |
+| `src/main_8001E118.c` | 0.00% | 0 / 0 | 0 |
+| `src/main_8001F158.c` | 0.00% | 0 / 0 | 0 |
+| `src/main_80021340.c` | 0.00% | 0 / 0 | 0 |
+| `src/main_800223E0.c` | 0.00% | 0 / 0 | 0 |
 | `src/main_80022C08.c` | 100.00% | 97 / 97 | 0 |
 | `src/main_8002B704.c` | 100.00% | 34 / 34 | 0 |
-| `src/main_8002EBC4.c` | 100.00% | 35 / 35 | 0 |
+| `src/main_8002EBC4.c` | 100.00% | 19 / 19 | 0 |
+| `src/main_80030EF8.c` | 0.00% | 0 / 0 | 0 |
+| `src/main_80031868.c` | 0.00% | 0 / 0 | 0 |
 | `src/main_80032934.c` | 100.00% | 10 / 10 | 0 |
 | `src/main_800338A8.c` | 100.00% | 1 / 1 | 0 |
 | `src/main_80033964.c` | 100.00% | 4 / 4 | 0 |
@@ -52,8 +60,10 @@ European function counts apply to each of nine sets per disc. Each set has one m
 | `src/main_8003B860.c` | 100.00% | 17 / 17 | 0 |
 | `src/main_8003CE18.c` | 100.00% | 54 / 54 | 0 |
 | `src/main_8003FC18.c` | 100.00% | 26 / 26 | 0 |
-| `src/main_8004117C.c` | 100.00% | 51 / 51 | 0 |
-| `src/main_80045D0C.c` | 100.00% | 126 / 126 | 0 |
+| `src/main_8004117C.c` | 100.00% | 46 / 46 | 0 |
+| `src/main_800459E0.c` | 0.00% | 0 / 0 | 0 |
+| `src/main_80045D0C.c` | 100.00% | 53 / 53 | 0 |
+| `src/main_800505B0.c` | 0.00% | 0 / 0 | 0 |
 | `src/main_8005788C.c` | 100.00% | 2 / 2 | 0 |
 | `src/main_80057C74.c` | 100.00% | 26 / 26 | 0 |
 
