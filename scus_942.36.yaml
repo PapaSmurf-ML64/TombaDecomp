@@ -257,6 +257,7 @@ segments:
       - [0x5AC00, asm, asm_8006A400]
       - [0x5AC0C, c, psyq/extra/range_8006A40C]
       - [0x5ADE4, asm, asm_8006A5E4]
+      - [0x5B1EC, c, psyq/extra/range_8006A9EC]
       - [0x5B34C, c, psyq/extra/range_8006AB4C]
       - [0x5B3B4, asm, asm_8006ABB4]
       - [0x5B4A8, c, psyq/extra/range_8006ACA8]

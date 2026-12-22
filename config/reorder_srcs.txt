@@ -12,6 +12,7 @@ src/psyq/extra/range_80069CD0.c
 src/psyq/extra/range_8006A0C0.c
 src/psyq/extra/range_8006A20C.c
 src/psyq/extra/range_8006A40C.c
+src/psyq/extra/range_8006A9EC.c
 src/psyq/extra/range_8006B04C.c
 src/psyq/extra/range_8006B3B8.c
 src/psyq/extra/range_8006B4CC.c
