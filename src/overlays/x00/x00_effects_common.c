@@ -2,6 +2,7 @@
 #include "agentS_obj.h"
 #include "gte_macros.h"
 
+#ifndef X00_EFFECTS_PART2
 extern s16 D_80113D98[];
 
 /* Select the variant's animation index and run its update until released. */
@@ -16,10 +17,14 @@ void func_800E9120(Obj *o) {
         }
         break;
     case 1:
+#ifdef VERSION_JP
+        func_80022C08(o, o->unk6C);
+#else
         if (!o->unkC)
             func_80022D3C(o, o->unk6C);
         else
             func_80022C08(o, o->unk6C);
+#endif
         break;
     case 2:
         break;
@@ -71,9 +76,11 @@ void func_800E91F8(ScoreDisplay *o) {
     case 12:
         func_80115274(o);
         break;
+#ifndef VERSION_JP
     case 17:
         func_801158DC(o);
         break;
+#endif
     }
 }
 
@@ -118,12 +125,16 @@ void func_800E92D4(s32 value, s32 x, s32 y, s32 z) {
     case 12:
         func_80115608(value, x, y, z, 1);
         break;
+#ifndef VERSION_JP
     case 17:
         func_80115C70(value, x, y, z, 1);
         break;
+#endif
     }
 }
+#endif
 
+#ifndef X00_EFFECTS_PART1
 void func_800E9580(Obj *);
 
 /* Initialize the actor, advance its animation and release it at state three. */
@@ -341,6 +352,7 @@ void func_800E99DC(Obj *o) {
                 break;
             }
             break;
+#ifndef VERSION_JP
         case 2:
             p = func_800183E4();
             if (p) {
@@ -372,6 +384,7 @@ void func_800E99DC(Obj *o) {
             o->unk82 = D_80113DF8[func_80022570() & 7];
             o->unk7E = 16;
             break;
+#endif
         }
         break;
     case 1:
@@ -420,6 +433,7 @@ void func_800E99DC(Obj *o) {
             o->unk40->w += o->unk80 * 256;
             o->unk8C -= 4;
             break;
+#ifndef VERSION_JP
         default:
             o->unk82 += o->unk7E;
             if (!o->unk82)
@@ -433,6 +447,7 @@ void func_800E99DC(Obj *o) {
                 o->unk8C = (o->unk8C + 2) & 255;
             }
             break;
+#endif
         }
     tick:
         if (!--o->unk20)
@@ -474,7 +489,11 @@ void func_800EA16C(s32 x, s32 y, s32 z, s32 suppress) {
                 p->unk22 = func_80022570() & 15;
             }
         }
+#ifdef VERSION_JP
+        if (!(u8)option && D_8009BCC8 == 1 && D_8009BCCA < 2) {
+#else
         if (!(u8)option && !D_8009BC9B && D_8009BCC8 == 1 && D_8009BCCA < 2) {
+#endif
             s32 left = D_8009C217;
             s32 right = D_8009C41C;
 
@@ -492,6 +511,7 @@ void func_800EA16C(s32 x, s32 y, s32 z, s32 suppress) {
 }
 
 
+#ifndef VERSION_JP
 /* Probably: in stage 1 areas 0-1 (unless flag D_8009C62B&1), spawn a type-0xC/2 object at (x, y, z) for 8 frames. */
 void func_800EA35C(s32 x, s32 y, s32 z) {
     Obj *p;
@@ -508,6 +528,7 @@ void func_800EA35C(s32 x, s32 y, s32 z) {
         }
     }
 }
+#endif
 
 extern u8 D_800771FC[];
 extern u8 D_80113E08[], D_80113E10[];
@@ -883,6 +904,7 @@ typedef struct OvlSpawnDef {
 } OvlSpawnDef;
 extern OvlSpawnDef D_80113F70[];
 
+#ifndef VERSION_JP
 /* Probably: init an object from its spawn definition (id 0x3): resource pointer, animation, face like the player, state 2. */
 void func_800EAFC4(Obj *o) {
     u16 f;
@@ -1479,6 +1501,7 @@ void func_800EC0E8(Obj *o) {
     AddPrim(D_1F8001E0 + 0x10 + D_1F800070 * 4 + o->unkF * 4, mode);
     D_1F800164 += 0xC;
 }
+#endif
 
 extern u32 D_8009BCE0, D_8009BCE4;
 extern void (*D_80113FA8[])(Obj *);
@@ -1487,7 +1510,9 @@ extern void (*D_80113FA8[])(Obj *);
 void func_800EC384(Obj *o) {
     switch (o->unk4) {
     case 0:
+#ifndef VERSION_JP
         o->unkA4 = 0;
+#endif
         o->unk6C = 21;
         o->unk6E = 42;
         o->unk68 = 0;
@@ -1581,8 +1606,10 @@ void func_800EC5B8(Obj *o) {
     register s32 *table asm("v0");
     register u8 *data asm("v1");
 
+#ifndef VERSION_JP
     if (D_8009BCA6)
         return;
+#endif
     model = (EffectModel *)&o->unkB4;
     switch (o->unk6) {
     case 0:
@@ -1830,3 +1857,4 @@ void func_800ECAB0(Obj *o) {
 /* Return immediately. */
 void func_800ECF6C(void) {
 }
+#endif

@@ -36,6 +36,7 @@ void func_8010E750(Obj *o) {
         tmp = 8;
     idx = tmp;
 
+#ifndef VERSION_JP
     if (D_8009C978 == 7) {
         mag = D_8009C980;
         switch (actor->unk2E) {
@@ -134,7 +135,9 @@ void func_8010E750(Obj *o) {
             actor->unkB2 = 0;
             break;
         }
-    } else {
+    } else
+#endif
+    {
         switch (actor->unk2E) {
         case 0:
         case 4:
@@ -885,6 +888,18 @@ extern u8 D_8009C980;
 
 /* Set horizontal speed from the direction buttons and the current speed level. */
 void func_8011068C(Obj *o) {
+#ifdef VERSION_JP
+    volatile u16 *pad = D_8009C9D8;
+    register Obj *idle asm("v1") = o;
+
+    if (*pad & 0x8000) {
+        o->unk7C = -0x200;
+    } else if (*pad & 0x2000) {
+        o->unk7C = 0x200;
+    } else {
+        idle->unk7C = 0;
+    }
+#else
     /* Keep distinct actor copies for the moving and idle stores and widen the speed only for the shift. */
     register Obj *actor asm("a1") = o;
     register s16 speed asm("a0") = 0x200;
@@ -903,12 +918,23 @@ void func_8011068C(Obj *o) {
         actor->unk7C = speed;
     else
         idle->unk7C = 0;
+#endif
 }
 
 extern u8 D_8009C981;
 
 /* Adjust vertical speed with the down button and clamp it to the movement range. */
 void func_8011070C(Obj *o) {
+#ifdef VERSION_JP
+    if (D_8009C9D8[0] & 0x4000)
+        o->unk7E += 0x20;
+    else
+        o->unk7E -= 0x20;
+    if (o->unk7E > 0x300)
+        o->unk7E = 0x300;
+    if (o->unk7E < 0xC0)
+        o->unk7E = 0xC0;
+#else
     /* The narrow acceleration and wide shift operand reuse the same argument register. */
     register Obj *actor asm("a1") = o;
     register s16 accel asm("a0") = 0x20;
@@ -925,6 +951,7 @@ void func_8011070C(Obj *o) {
         actor->unk7E = 0x300;
     if (actor->unk7E < 0xC0)
         actor->unk7E = 0xC0;
+#endif
 }
 
 extern u16 D_80114C74[][6];
@@ -1159,7 +1186,11 @@ void func_80110E90(Obj *o) {
             }
             break;
         case 1:
+#ifdef VERSION_JP
+            if (D_8009BCEC & 0x40)
+#else
             if (D_8009C1B2 == 255)
+#endif
                 func_80042104(D_8011508C[8], pos, 0, -1024, (u8 *)o);
             else
                 func_80042104(D_8011508C[7], pos, 0, -1024, (u8 *)o);
@@ -1286,7 +1317,11 @@ void func_801112A8(Obj *o) {
                 o->unk20 = 10;
                 o->unk0 = 2;
                 o->unk4 = 2;
+#ifdef VERSION_JP
+                o->unk5 = 5;
+#else
                 o->unk5 = 7;
+#endif
             }
             break;
         }
@@ -1361,7 +1396,11 @@ void func_80111554(Obj *o) {
         if (o->y.h.i >= -174) {
             o->unk20 = 10;
             o->unk0 = 2;
+#ifdef VERSION_JP
+            o->unk5 = 2;
+#else
             o->unk5 = 7;
+#endif
         }
         break;
     case 5:
