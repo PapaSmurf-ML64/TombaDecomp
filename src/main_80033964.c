@@ -75,12 +75,14 @@ void func_80033964(Obj *obj) {
         obj->unk8C = 0;
         if (obj->unk2E == 1) {
             obj->unk88 = -0x400;
+#ifndef VERSION_JP
         } else if (obj->unk2E == 2) {
             obj->unk88 = 0x800;
             obj->unk0 = 2;
         } else if (obj->unk2E == 3) {
             obj->unk88 = 0x400;
             obj->unk0 = 2;
+#endif
         }
         break;
     case 1:
@@ -102,6 +104,17 @@ void func_80033964(Obj *obj) {
                         break;
                     }
                     id = D_8007D454[obj->unk3][0];
+#ifdef VERSION_JP
+                    label = D_8007D456[obj->unk3][0];
+                    switch (obj->unk3) {
+                    case 2:
+                    case 3:
+                    case 4:
+                    case 6:
+                        label += D_8009E744;
+                        break;
+                    }
+#else
                     switch (obj->unk3) {
                     case 2:
                         label = D_8007D424[D_8009E744];
@@ -119,6 +132,7 @@ void func_80033964(Obj *obj) {
                         label = D_8007D456[obj->unk3][0];
                         break;
                     }
+#endif
                     obj->unk90 = func_80030734(id, label, 160, 140);
                     obj->unk5++;
                 }

@@ -44,6 +44,20 @@ void func_800341AC(Obj *obj) {
     switch (obj->unk4) {
     case 0:
         obj->unk4++;
+#ifdef VERSION_JP
+        if (obj->unkC == 0) {
+            obj->unk6C = 80;
+            obj->unk6E = 160;
+            obj->unk70 = 64;
+            obj->unk72 = 92;
+        } else if (obj->unkC == 1) {
+            obj->unk6C = 80;
+            obj->unk6E = 160;
+            obj->unk70 = 24;
+            obj->unk72 = 36;
+        }
+        *(s32 *)((u8 *)obj + 0xA0) = 0;
+#else
         *(s32 *)((u8 *)obj + 0xA0) = 0;
         switch (obj->unkC) {
         case 0:
@@ -84,8 +98,17 @@ void func_800341AC(Obj *obj) {
             }
             break;
         }
+#endif
         break;
     case 1:
+#ifdef VERSION_JP
+        if (obj->unkC == 0) {
+            obj->unk1 = 1;
+            func_80018C8C(obj);
+        } else {
+            func_80022E44(obj);
+        }
+#else
         switch (obj->unkC) {
         case 0:
             obj->unk1 = 1;
@@ -103,6 +126,7 @@ void func_800341AC(Obj *obj) {
             func_80022E44(obj);
             break;
         }
+#endif
         break;
     case 2:
         break;

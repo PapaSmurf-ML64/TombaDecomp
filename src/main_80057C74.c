@@ -14,6 +14,16 @@ extern void (*D_8007F988[])(u8 *);
 /* These sprites keep the animation table pointer at offset 0xA8. */
 #define AREA_ANIMS(obj) (*(void ***)&(obj)->padA8)
 
+#ifdef VERSION_JP
+#define PROBE_X(obj) (*(s16 *)((u8 *)(obj) + 0xD8))
+#define PROBE_Y(obj) (*(s16 *)((u8 *)(obj) + 0xDA))
+#define PLAYER_F2(obj) (*(s16 *)((u8 *)(obj) + 0xE2))
+#else
+#define PROBE_X(obj) (*(s16 *)&(obj)->padE4[4])
+#define PROBE_Y(obj) (*(s16 *)&(obj)->padE4[6])
+#define PLAYER_F2(obj) (*(s16 *)&(obj)->padE4[14])
+#endif
+
 extern u8 D_8009BCA4, D_8009BCDD;
 
 /* Walk the player to the sprite and raise both until the stage transition. */
@@ -26,7 +36,11 @@ void func_80057C74(Obj *obj) {
             player->unk0 = 5;
             player->unk1 = 1;
             player->unk4 = 5;
+#ifdef VERSION_JP
+            player->unk5 = 0;
+#else
             player->unk5 = 65;
+#endif
             player->unk6 = 0;
             obj->unk20 = 50;
             obj->unk6++;
@@ -35,14 +49,21 @@ void func_80057C74(Obj *obj) {
     case 1:
         func_80022A50(obj);
         if (!obj->unk20) {
+#ifdef VERSION_JP
+            if (player->unk6 != 2) {
+                break;
+            }
+#endif
             obj->unk6++;
             obj->unk20 = 16;
             player->unk1 = 1;
             player->unk4 = 5;
             player->unk5 = 65;
             player->unk6 = 0;
+#ifndef VERSION_JP
             player->unk8C = 0;
             player->unk2E = 0;
+#endif
             func_800EDDDC(player, 0, 0);
         } else {
             obj->unk20--;
@@ -50,9 +71,15 @@ void func_80057C74(Obj *obj) {
         break;
     case 2:
         obj->unk40->h.i++;
+#ifdef VERSION_JP
+        if (obj->unk40->h.i > D_1F800176 + 310) {
+            obj->unk40->h.i = D_1F800176 + 310;
+        }
+#else
         if (obj->unk40->h.i > D_1F800176 + 308) {
             obj->unk40->h.i = D_1F800176 + 308;
         }
+#endif
         func_80022A50(obj);
         if (--obj->unk20 == -1) {
             obj->unk20 = 40;
@@ -163,7 +190,7 @@ void func_800580BC(Obj *obj) {
         }
         obj->y.w += obj->unk82 << 8;
         player->y.w += obj->unk82 << 8;
-        if (obj->y.h.i >= *(s16 *)&player->padE4[14] - 30 &&
+        if (obj->y.h.i >= PLAYER_F2(player) - 30 &&
             func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16)) {
             obj->unk20 = 30;
             obj->unk6++;
@@ -373,7 +400,7 @@ void func_80058960(Obj *obj) {
     case 0:
         if ((*(u32 *)&player->unk4 & 0xFFFFFF) == 0x30504) {
             obj->unk40->h.i = player->unk40->h.i;
-            obj->unk34 = *(s16 *)&player->padE4[14];
+            obj->unk34 = PLAYER_F2(player);
             obj->y.h.i = player->y.h.i + 20;
             player->unk4 = 4;
             player->unk5 = 6;
@@ -552,7 +579,9 @@ void func_80058E14(Obj *obj) {
             case 2:
             case 3:
             case 5:
+#ifndef VERSION_JP
             case 6:
+#endif
                 obj->unk1E = 5;
                 break;
             }
@@ -780,14 +809,14 @@ void func_800593EC(Obj *a, Obj *b) {
     if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) > 90) {
         return;
     }
-    dx = *(s16 *)&a->padE4[4] - a->unk40->h.i;
+    dx = PROBE_X(a) - a->unk40->h.i;
     offsetX = D_8007EDA4[b->unkC][0];
     offsetY = D_8007EDA4[b->unkC][1];
     distance = dx;
     if (dx < 0) {
         distance = -dx;
     }
-    x = *(s16 *)&a->padE4[4] - (b->unk40->h.i + offsetX);
+    x = PROBE_X(a) - (b->unk40->h.i + offsetX);
     if (a->unk2E & 1) {
         x += b->unk6C + distance;
     } else {
@@ -796,7 +825,7 @@ void func_800593EC(Obj *a, Obj *b) {
     if ((u16)x > b->unk6E + distance) {
         return;
     }
-    y = *(s16 *)&a->padE4[6] - (b->y.h.i + offsetY);
+    y = PROBE_Y(a) - (b->y.h.i + offsetY);
     /* Reuse the displacement temporary for the vertical test to preserve register allocation. */
     distance = b->unk70 + y;
     if ((u16)distance > b->unk72) {
@@ -820,12 +849,12 @@ s32 func_80059514(u8 *point, u8 *box) {
     if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) > 90) {
         goto miss;
     }
-    dx = *(s16 *)&a->padE4[4] - a->unk40->h.i;
+    dx = PROBE_X(a) - a->unk40->h.i;
     distance = dx;
     if (dx < 0) {
         distance = -dx;
     }
-    x = *(s16 *)&a->padE4[4] - b->unk40->h.i;
+    x = PROBE_X(a) - b->unk40->h.i;
     if (a->unk2E & 1) {
         x += b->unk6C + distance;
     } else {
@@ -834,7 +863,7 @@ s32 func_80059514(u8 *point, u8 *box) {
     if ((u16)x > b->unk6E + distance) {
         goto miss;
     }
-    y = *(s16 *)&a->padE4[6] - b->y.h.i;
+    y = PROBE_Y(a) - b->y.h.i;
     /* Reuse the displacement temporary for the vertical test to preserve register allocation. */
     distance = b->unk70 + y;
     if ((u16)distance > b->unk72) {
@@ -858,12 +887,12 @@ s32 func_80059638(u8 *point, u8 *box) {
     if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) > 90) {
         goto miss;
     }
-    dx = *(s16 *)&a->padE4[4] - a->unk40->h.i;
+    dx = PROBE_X(a) - a->unk40->h.i;
     distance = dx;
     if (dx < 0) {
         distance = -dx;
     }
-    x = *(s16 *)&a->padE4[4] - b->unk40->h.i;
+    x = PROBE_X(a) - b->unk40->h.i;
     if (a->unk2E & 1) {
         x += b->unk6C + distance;
     } else {
@@ -872,7 +901,7 @@ s32 func_80059638(u8 *point, u8 *box) {
     if ((u16)x > b->unk6E + distance) {
         goto miss;
     }
-    y = *(s16 *)&a->padE4[6] - b->y.h.i;
+    y = PROBE_Y(a) - b->y.h.i;
     /* Reuse the displacement temporary for the vertical test to preserve register allocation. */
     distance = b->unk70 + y;
     if ((u16)distance > b->unk72) {
@@ -894,12 +923,12 @@ s32 func_8005975C(Obj *a, Obj *b) {
     if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) > 90) {
         return 0;
     }
-    dx = *(s16 *)&a->padE4[4] - a->unk40->h.i;
+    dx = PROBE_X(a) - a->unk40->h.i;
     distance = dx;
     if (dx < 0) {
         distance = -dx;
     }
-    x = *(s16 *)&a->padE4[4] - b->unk40->h.i;
+    x = PROBE_X(a) - b->unk40->h.i;
     if (a->unk2E & 1) {
         x += b->unk6C + distance;
     } else {
@@ -908,7 +937,7 @@ s32 func_8005975C(Obj *a, Obj *b) {
     if ((u16)x > b->unk6E + distance) {
         return 0;
     }
-    y = *(s16 *)&a->padE4[6] - b->y.h.i;
+    y = PROBE_Y(a) - b->y.h.i;
     /* Reuse the displacement temporary for the vertical test to preserve register allocation. */
     distance = b->unk70 + y;
     if ((u16)distance > b->unk72) {
@@ -990,6 +1019,9 @@ Obj *func_80059A40(Obj *obj, Obj *unused) {
         candidate = *list++;
         D_1F80019E--;
         if (candidate->unk0 & 1) {
+#ifdef VERSION_JP
+            func_8005975C(obj, candidate);
+#else
             switch (candidate->unk2) {
             case 0x10:
             case 0x11:
@@ -1001,6 +1033,7 @@ Obj *func_80059A40(Obj *obj, Obj *unused) {
                 func_8005975C(obj, candidate);
                 break;
             }
+#endif
         }
     }
     return D_1F8003C0;
@@ -1050,12 +1083,12 @@ s32 func_80059B58(Obj *obj, u8 low) {
     }
     D_1F8003C0 = NULL;
     if (low) {
-        *(s16 *)&obj->padE4[6] = obj->y.h.i - 2;
+        PROBE_Y(obj) = obj->y.h.i - 2;
     } else {
-        *(s16 *)&obj->padE4[6] = obj->y.h.i - 8;
+        PROBE_Y(obj) = obj->y.h.i - 8;
     }
     delta = (obj->unk2E & 1) ? -16 : 16;
-    hit = func_800450FC((u8 *)obj, obj->unk40->h.i + delta, *(s16 *)&obj->padE4[6]);
+    hit = func_800450FC((u8 *)obj, obj->unk40->h.i + delta, PROBE_Y(obj));
     if (hit) {
         obj->unk9E = hit == 2 ? 5 : 6;
         if (obj->unk2E & 1) {
@@ -1092,7 +1125,7 @@ s32 func_80059B58(Obj *obj, u8 low) {
     x = delta + obj->unk40->h.i;
     list = (Obj **)D_1F800268;
     D_1F80019E = D_1F800254;
-    *(s16 *)&obj->padE4[4] = x;
+    PROBE_X(obj) = x;
     while (D_1F80019E) {
         other = *list++;
         D_1F80019E--;
@@ -1644,9 +1677,11 @@ void func_8005AF70(Obj *obj) {
         D_8009BCA0.unk3D = 2;
         D_8009BCDE += 8;
         if (!D_8009BCDE) {
+#ifndef VERSION_JP
             if (D_1F8003D1 == 1) {
                 D_1F8003D1 = 0;
             }
+#endif
             D_8009BCA0.unk3D = 0;
             obj->unk4++;
         }

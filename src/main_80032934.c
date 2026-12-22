@@ -3,11 +3,29 @@ extern void func_800325C0(u8 *);
 void func_800327D8(u8 *);
 extern void func_80032374(u8 *);
 
+#ifdef VERSION_JP
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s32 *tbl;
+} EffectEntry;
+extern EffectEntry D_8007D2E8[];
+extern s32 D_1F8002C8[];
+#endif
+
 /* Each 12-byte record starts with the animation table pointer. */
 extern s32 *D_8007D2F0[][3];
 
 extern void func_8011BB54(void);
 extern void func_80119894(void);
+
+#ifdef VERSION_JP
+#define PLAYER_E0 (*(s16 *)((u8 *)&D_800A5398 + 0xD0))
+#else
+#define PLAYER_E0 (D_800A5398.unkE0)
+#endif
 
 /* Move six variants around the player and adjust brightness as the timer runs down. */
 void func_80032934(Obj *o) {
@@ -47,15 +65,17 @@ void func_80032934(Obj *o) {
         o->unk6++;
         /* fall through */
     case 1:
+#ifndef VERSION_JP
         if (o->unkC == 0 && !(D_1F8001F8 & 3)) {
             func_80028A74(0, 0, 0xFF, 2);
         }
+#endif
         o->unk20--;
         o->unk1 = D_800A5398.unk1;
         if (o->unk20 > 60) {
             o->unk6B = o->unk6B < 127 ? o->unk6B + 8 : o->unk6B;
         } else if (o->unk20 < 0) {
-            if (D_800A5398.unkE0 > 0) {
+            if (PLAYER_E0 > 0) {
                 D_800A5398.unk0 = 3;
             } else {
                 D_800A5398.unk0 = 1;
@@ -145,9 +165,11 @@ void func_80032DB4(Obj *o) {
         o->unk88 = 0;
         break;
     case 1:
+#ifndef VERSION_JP
         if (o->unkC == 0 && !(D_1F8001F8 & 3)) {
             func_80028A74(0, 0, 0xFF, 2);
         }
+#endif
         func_80022A50(o);
         o->unk1 = D_800A5398.unk1;
         o->unk40->h.i = D_800A5398.unk40->h.i + func_8002296C(o->unk84, o->unk88);
@@ -166,10 +188,24 @@ void func_80032DB4(Obj *o) {
             o->unk20 = 0;
         }
         if (--o->unk20 <= 0) {
+#ifdef VERSION_JP
+            if (PLAYER_E0 > 0) {
+                D_800A5398.unk0 = 3;
+            } else {
+                D_800A5398.unk0 = 1;
+            }
+            D_800A5398.unkCC = 3;
+            o->unk20 = 0;
+            o->unk6B = o->unk6B ? o->unk6B - 2 : 0;
+            if (o->unk6B == 0) {
+                o->unk4 = 2;
+            }
+#else
             o->unk20 = 0;
             D_800A5398.unkCC = 3;
             o->unk6B = 0;
             o->unk4 = 2;
+#endif
         } else {
             o->unk6B = o->unk6B < 127 ? o->unk6B + 8 : o->unk6B;
         }
@@ -189,13 +225,21 @@ void func_8003301C(u8 *o) {
     case 2:
         func_80032DB4((Obj *)o);
         break;
+#ifndef VERSION_JP
     case 9:
         func_800327D8(o);
         break;
+#endif
     }
+#ifdef VERSION_JP
+    if (!(D_1F8001F8 & 3)) {
+        func_80020058(3, 0xC);
+    }
+#else
     if (o[3] != 9 && !(D_1F8001F8 & 3)) {
         func_80020058(3, 0xC);
     }
+#endif
 }
 
 /* Run the actor handler in mode 0 or update the selected animation in mode 1. */
@@ -213,13 +257,21 @@ void func_800330EC(Obj *o) {
         case 2:
             func_80032DB4(o);
             break;
+#ifndef VERSION_JP
         case 9:
             func_800327D8((u8 *)o);
             break;
+#endif
         }
+#ifdef VERSION_JP
+        if (!(D_1F8001F8 & 3)) {
+            func_80020058(3, 0xC);
+        }
+#else
         if (o->unk3 != 9 && !(D_1F8001F8 & 3)) {
             func_80020058(3, 0xC);
         }
+#endif
         break;
     case 1:
         switch (o->unk6) {
@@ -255,7 +307,24 @@ void func_800330EC(Obj *o) {
 void func_800332CC(u8 *o) {
     switch (o[4]) {
     case 0:
+#ifdef VERSION_JP
+        {
+            Obj *obj = (Obj *)o;
+            obj->unk1E = D_8007D2E8[obj->unk3].unk0;
+            obj->unk3C = D_1F8002C8[D_8007D2E8[obj->unk3].unk4];
+            obj->unk24 = (void *)D_8007D2E8[obj->unk3].tbl[obj->unkC];
+            func_800229FC(obj);
+            obj->unkA = 0xD;
+            obj->unkD = 0x80;
+            obj->unkF = -7;
+            obj->unk8C = 0;
+            obj->unk6B = 0;
+            obj->unk1C |= 0x80;
+            obj->unk4++;
+        }
+#else
         func_80032374(o);
+#endif
         break;
     case 1:
         if (*(u8 *)&D_800A5398 != 5) {
@@ -302,160 +371,58 @@ void func_80033404(s32 id, s32 param) {
 }
 
 /* Spawn the selected group of type-0x4E actors at the player. */
-void func_80033488(s16 selector) {
-    u8 id = selector;
-    Obj *last;
-    /* Keep the next variant across allocation and share the final setup in cases 1 and 2. */
-    register s32 variant __asm__("s1");
+#define SPAWN_TYPE_4E(id, param, mode) do { \
+    s32 _p = (param); \
+    u8 *o = func_800183E4(); \
+    if (o != NULL) { \
+        o[0] = 1; \
+        o[2] = 0x4E; \
+        o[3] = (id); \
+        o[0xC] = _p; \
+        *(s32 *)(o + 0x10) = D_800A5398.x.w; \
+        *(s32 *)(o + 0x14) = D_800A5398.y.w; \
+        *(s32 *)(o + 0x18) = D_800A5398.z.w; \
+        o[5] = (mode); \
+    } \
+} while (0)
 
+void func_80033488(s16 selector) {
+#ifdef VERSION_JP
+    D_800A5398.unk0 = 7;
+#else
     if (selector != 2) {
         D_800A5398.unk0 = 7;
     }
-    variant = 2;
-    D_800A5398.unkCC = variant;
+#endif
+    D_800A5398.unkCC = 2;
     switch (selector) {
     case 0:
         func_80110DA0(0, 0, 0);
-        {
-            Obj *o = (Obj *)func_800183E4();
-            if (o != NULL) {
-                o->unk0 = 1;
-                o->unk2 = 0x4E;
-                o->unk3 = id;
-                o->unkC = 1;
-                o->x.w = D_800A5398.x.w;
-                o->y.w = D_800A5398.y.w;
-                o->z.w = D_800A5398.z.w;
-                o->unk5 = 0;
-            }
-        }
+        SPAWN_TYPE_4E(selector, 1, 0);
         break;
     case 1:
         func_80110DA0(1, 0, 0);
-        {
-            Obj *o;
-            variant = 5;
-            o = (Obj *)func_800183E4();
-            if (o != NULL) {
-                o->unk0 = 1;
-                o->unk2 = 0x4E;
-                o->unk3 = id;
-                o->unkC = variant;
-                o->x.w = D_800A5398.x.w;
-                o->y.w = D_800A5398.y.w;
-                o->z.w = D_800A5398.z.w;
-                o->unk5 = 0;
-            }
-        }
-        {
-            Obj *o;
-            variant = 6;
-            o = (Obj *)func_800183E4();
-            if (o != NULL) {
-                o->unk0 = 1;
-                o->unk2 = 0x4E;
-                o->unk3 = id;
-                o->unkC = variant;
-                o->x.w = D_800A5398.x.w;
-                o->y.w = D_800A5398.y.w;
-                o->z.w = D_800A5398.z.w;
-                o->unk5 = 0;
-            }
-        }
-        {
-            Obj *o;
-            variant = 7;
-            o = (Obj *)func_800183E4();
-            if (o != NULL) {
-                o->unk0 = 1;
-                o->unk2 = 0x4E;
-                o->unk3 = id;
-                o->unkC = variant;
-                o->x.w = D_800A5398.x.w;
-                o->y.w = D_800A5398.y.w;
-                o->z.w = D_800A5398.z.w;
-                o->unk5 = 0;
-            }
-        }
-        {
-            Obj *o;
-            variant = 8;
-            o = (Obj *)func_800183E4();
-            if (o != NULL) {
-                o->unk0 = 1;
-                o->unk2 = 0x4E;
-                o->unk3 = id;
-                o->unkC = variant;
-                o->x.w = D_800A5398.x.w;
-                o->y.w = D_800A5398.y.w;
-                o->z.w = D_800A5398.z.w;
-                o->unk5 = 0;
-            }
-        }
-        {
-            Obj *o;
-            variant = 9;
-            o = (Obj *)func_800183E4();
-            if (o != NULL) {
-                o->unk0 = 1;
-                o->unk2 = 0x4E;
-                o->unk3 = id;
-                o->unkC = variant;
-                o->x.w = D_800A5398.x.w;
-                o->y.w = D_800A5398.y.w;
-                o->z.w = D_800A5398.z.w;
-                o->unk5 = 0;
-            }
-        }
-        last = func_800183E4();
-        variant = 10;
-        goto finish;
+        SPAWN_TYPE_4E(selector, 5, 0);
+        SPAWN_TYPE_4E(selector, 6, 0);
+        SPAWN_TYPE_4E(selector, 7, 0);
+        SPAWN_TYPE_4E(selector, 8, 0);
+        SPAWN_TYPE_4E(selector, 9, 0);
+        SPAWN_TYPE_4E(selector, 10, 0);
+        break;
     case 2:
-        {
-            Obj *o = (Obj *)func_800183E4();
-            if (o != NULL) {
-                o->unk0 = 1;
-                o->unk2 = 0x4E;
-                o->unk3 = id;
-                o->unkC = 0;
-                o->x.w = D_800A5398.x.w;
-                o->y.w = D_800A5398.y.w;
-                o->z.w = D_800A5398.z.w;
-                o->unk5 = 0;
-            }
-        }
-        {
-            Obj *o = (Obj *)func_800183E4();
-            if (o != NULL) {
-                o->unk0 = 1;
-                o->unk2 = 0x4E;
-                o->unk3 = id;
-                o->unkC = 1;
-                o->x.w = D_800A5398.x.w;
-                o->y.w = D_800A5398.y.w;
-                o->z.w = D_800A5398.z.w;
-                o->unk5 = 0;
-            }
-        }
-        last = func_800183E4();
-finish:
-        if (last != NULL) {
-            last->unk0 = 1;
-            last->unk2 = 0x4E;
-            last->unk3 = id;
-            last->unkC = variant;
-            last->x.w = D_800A5398.x.w;
-            last->y.w = D_800A5398.y.w;
-            last->z.w = D_800A5398.z.w;
-            last->unk5 = 0;
-        }
+        SPAWN_TYPE_4E(selector, 0, 0);
+        SPAWN_TYPE_4E(selector, 1, 0);
+        SPAWN_TYPE_4E(selector, 2, 0);
         break;
     }
 }
+#undef SPAWN_TYPE_4E
 
+#ifndef VERSION_JP
 /* Empty stub. */
 void func_80033858(void) {
 }
+#endif
 
 /* Dispatch on D_8009BCC8 (probably stage): 0 -> func_8011BB54, 3 -> func_80119894. */
 void func_80033860(void) {

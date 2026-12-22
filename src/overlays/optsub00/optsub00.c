@@ -91,6 +91,69 @@ void func_800E7EB0(s32 index);
 
 /* Update the main options selection, skipping the optional row when unavailable. */
 s32 func_800E75CC(void) {
+#ifdef VERSION_JP
+    u16 step = D_1F8001D4->unk4E;
+
+    switch (step) {
+    case 0:
+        D_1F8001D4->unk4E = step + 1;
+        break;
+    case 1:
+        if (D_1F8001FC & 0x4000) {
+            func_8001FFE8(8);
+            D_1F8001D4->unk4E++;
+        } else if (D_1F8001FC & 0x40) {
+            func_800204E0(10, 10);
+            return 1;
+        } else if (D_1F8001FC & 0x20) {
+            func_80020434(8);
+            if (++D_8009C9E4 >= 3) {
+                D_8009C9E4 = 0;
+            }
+        }
+        func_8001F6D4();
+        break;
+    case 2:
+        if (D_1F8001FC & 0x1000) {
+            func_8001FFE8(8);
+            D_1F8001D4->unk4E--;
+        } else if (D_1F8001FC & 0x4000) {
+            func_8001FFE8(8);
+            D_1F8001D4->unk4E++;
+        } else if (D_1F8001FC & 0x40) {
+            func_800204E0(10, 10);
+            return 1;
+        } else if (D_1F8001FC & 0x20) {
+            func_8001FFE8(8);
+            if (++D_8009E450 >= 2) {
+                D_8009E450 = 0;
+            }
+            if (D_8009E450 == 0) {
+                SsSetStereo();
+            } else {
+                SsSetMono();
+            }
+        }
+        func_8001F6D4();
+        break;
+    case 3:
+        if (D_1F8001FC & 0x1000) {
+            func_8001FFE8(8);
+            D_1F8001D4->unk4E--;
+        } else if (D_1F8001FC & 0x40) {
+            func_800204E0(10, 10);
+            return 1;
+        } else if (D_1F8001FC & 0x20) {
+            func_8001FFE8(8);
+            D_1F8001D4->unk4E = 0;
+            D_1F8001D4->unk4C++;
+        }
+        func_8001F6D4();
+        break;
+    }
+    func_800E7EB0(D_1F8001D4->unk4E);
+    return 0;
+#else
     u8 *pad = (u8 *)&D_8009C978;
     s32 status;
 
@@ -199,6 +262,7 @@ s32 func_800E75CC(void) {
         func_800E7EB0(D_1F8001D4->unk4E);
     }
     return 0;
+#endif
 }
 
 /* Option page 1 task: 0x2000 exits, 0x4000 cycles D_8009E744 through
@@ -211,6 +275,19 @@ s32 func_800E7960(void) {
         D_1F8001D4->unk4E = step + 1;
         break;
     case 1:
+#ifdef VERSION_JP
+        if (D_1F8001FC & 0x40) {
+            func_800204E0(10, 10);
+            D_1F8001D4->unk4E = 0;
+            D_1F8001D4->unk4C--;
+        } else if (D_1F8001FC & 0x20) {
+            func_8001FFE8(8);
+            if (++D_8009E744 >= 6) {
+                D_8009E744 = 0;
+            }
+            func_80023A3C();
+        }
+#else
         if (D_1F8001FC & 0x2000) {
             func_800204E0(10, 10);
             D_1F8001D4->unk4E = 0;
@@ -222,6 +299,7 @@ s32 func_800E7960(void) {
             }
             func_80023A3C();
         }
+#endif
         func_8001F6D4();
         break;
     }
@@ -229,6 +307,7 @@ s32 func_800E7960(void) {
     return 0;
 }
 
+#ifndef VERSION_JP
 extern s32 D_800EA384, D_800EA388;
 extern s16 D_800EA38C, D_800EA390;
 void func_800E7F40(s32 direction);
@@ -331,6 +410,7 @@ s32 func_800E7A48(void) {
     func_800E7F40(direction);
     return 0;
 }
+#endif
 
 /* Installs D_800E9C64 as the current handler table (D_8009C998). */
 void func_800E7D5C(void) {
@@ -398,12 +478,14 @@ void func_800E7EFC(void) {
     func_800E8814();
 }
 
+#ifndef VERSION_JP
 /* Probably redraws option page 2. */
 void func_800E7F40(s32 direction) {
     D_1F8001CF = 1;
     func_800E8680(direction);
     func_800E8814();
 }
+#endif
 
 /* Submit a translucent sprite and its texture page to the same ordering-table entry. */
 void func_800E7F74(s16 *entry, s16 tpage, u8 layer) {
@@ -452,6 +534,12 @@ void func_800E8160(s32 index) {
     tile->g0 = 0xFF;
     tile->b0 = 0;
     tile->code = 0x62;
+#ifdef VERSION_JP
+    tile->x0 = D_800E9E74[index][0];
+    tile->y0 = D_800E9E74[index][1];
+    tile->w = D_800E9E74[index][2];
+    tile->h = D_800E9E74[index][3];
+#else
     if (index >= 4 && D_800EA380 == 0) {
         tile->x0 = D_800E9EA4[index - 4][0];
         tile->y0 = D_800E9EA4[index - 4][1];
@@ -463,6 +551,7 @@ void func_800E8160(s32 index) {
         tile->w = D_800E9E74[index][2];
         tile->h = D_800E9E74[index][3];
     }
+#endif
     prim = (STile *)D_1F800164;
     *prim = *tile;
     {
@@ -490,6 +579,11 @@ void func_800E82F4(void) {
     SCR->y0 = 0x4C;
     SCR->w = 0x40;
     SCR->h = 0x18;
+#elif defined(VERSION_JP)
+    SCR->x0 = 0x60;
+    SCR->y0 = 0x4C;
+    SCR->w = 0x30;
+    SCR->h = 0x18;
 #else
     SCR->x0 = 0x60;
     SCR->y0 = 0x3C;
@@ -506,6 +600,10 @@ void func_800E82F4(void) {
 }
 
 extern s16 D_800E9EB4[];
+#ifdef VERSION_JP
+extern s16 D_800EAA38[][8];
+extern s16 D_800EAA78[][8];
+#endif
 
 /* Draw the options menu, shifting its last rows up when the third option is hidden. */
 void func_800E83EC(s32 first, s32 second) {
@@ -517,7 +615,10 @@ void func_800E83EC(s32 first, s32 second) {
         p += 8;
         func_800E7F74(q, (s16)tpage, 0);
     }
-#ifdef VERSION_EU
+#ifdef VERSION_JP
+    func_800E7F74(D_800EAA38[first], (s16)tpage, 0);
+    func_800E7F74(D_800EAA78[second], (s16)tpage, 0);
+#elif defined(VERSION_EU)
     func_800E8908(136, 30, 0);
     func_800E8908(80, 60, 1);
     func_800E8908(176, 60, first + 6);
@@ -634,12 +735,15 @@ void func_800E8570(s32 page) {
         p += 8;
         func_800E7F74(q, (s16)tpage, 0);
     }
+#ifndef VERSION_JP
     func_800E8964(0x60, 0xB0, 0x14);
     func_800E8964(0x60, 0xC0, 0x16);
     func_800E8964(0x20, 0x48, 0x17);
 #endif
+#endif
 }
 
+#ifndef VERSION_JP
 extern s16 D_800EA2BC[];
 
 /* Draw the screen-position controls, selected direction and signed offsets. */
@@ -678,6 +782,7 @@ void func_800E8680(s32 direction) {
     func_800E8964(96, 192, 0x15);
 #endif
 }
+#endif
 
 /* Draw the shared sprite list at ordering-table entry 8. */
 void func_800E8814(void) {
@@ -691,6 +796,7 @@ void func_800E8814(void) {
     }
 }
 
+#ifndef VERSION_JP
 /* Draws text entry `idx` (kind 6) at (x, y). */
 void func_800E889C(s16 x, s16 y, s32 idx) {
     OptText t;
@@ -1010,3 +1116,4 @@ void func_800E90CC(s16 index, s16 coord, s16 step, u8 palette) {
     ((OptTag *)D_1F8001E0)->addr = (u32)q;
     D_1F800164 += sizeof(*q);
 }
+#endif

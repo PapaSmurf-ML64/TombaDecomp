@@ -75,7 +75,11 @@ void func_8003FDD4(Obj *o) {
     o->unk3C = D_1F8002C8[d->unk4];
     o->unk2E = 1;
     if (o->unk3 == 2) {
+#ifdef VERSION_JP
+        if (o->unkC >= 4) {
+#else
         if ((o->unkC & 0x7F) >= 4) {
+#endif
             o->unk64 = 0x2000;
             o->unk6C = d->unkC[0] * 2;
             o->unk6E = d->unkC[1] * 2;
@@ -95,6 +99,7 @@ void func_8003FDD4(Obj *o) {
     case 2:
         o->unk8 = GetClut(D_8007E86C[(o->unkC & 0x7F) * 4], D_8007E86E[(o->unkC & 0x7F) * 4]);
         break;
+#ifndef VERSION_JP
     case 3:
         if (D_8009C429 == 0) {
             row = 0;
@@ -105,6 +110,7 @@ void func_8003FDD4(Obj *o) {
         }
         o->unk8 = GetClut(d->clutX, d->clutY + row);
         break;
+#endif
     }
     switch (d->texMode) {
     case 0:
@@ -135,7 +141,11 @@ void func_800400E0(Obj *o) {
     }
     switch (o->unk3) {
     case 0x3C:
+#ifdef VERSION_JP
+        func_8001E31C(0x69, 1);
+#else
         func_8001E31C(0x69, 4);
+#endif
         break;
     case 0x40:
         D_8009C269 = 1;
@@ -165,7 +175,10 @@ void func_800400E0(Obj *o) {
 
 /* Apply the health pickup and mirror the capped health to the HUD. */
 void func_80040268(Obj *obj) {
-    if (D_8009BCA0.unk0 == 0) {
+#ifndef VERSION_JP
+    if (D_8009BCA0.unk0 == 0)
+#endif
+    {
         s16 *hp;
         u16 current;
         u8 limit;
@@ -228,7 +241,10 @@ void func_80040468(Obj *o) {
 
 /* Item handler: only when D_8009BCA0 == 0, probably awards something (0x15). */
 void func_800404E8(Obj *o) {
-    if (D_8009BCA0.unk0 == 0) {
+#ifndef VERSION_JP
+    if (D_8009BCA0.unk0 == 0)
+#endif
+    {
         func_80029A84();
         func_80031124(0x15, 3);
         func_8001FFE8(0xA);
@@ -272,7 +288,10 @@ extern u8 D_800121C8[];
    D_8009C3E8 (capped at 16) and refill hp, then set D_8009C3E7 = 1 and
    point D_800B078C at D_800121C8 (probably a message/HUD script). */
 void func_80040718(Obj *o) {
-    if (D_8009BCA0.unk0 == 0) {
+#ifndef VERSION_JP
+    if (D_8009BCA0.unk0 == 0)
+#endif
+    {
         u8 *p = &D_8009BCD9;
         u32 hp;
         if (*p < 16) {
@@ -300,6 +319,14 @@ extern u8 D_800A539F;
    lock the game (BCA7/BCAA = 1) and put the player in state 5 for 300
    frames, then unlock and return the player to state 1. */
 void func_8004080C(Obj *o) {
+#ifdef VERSION_JP
+    func_80029788(8, 1, 1);
+    func_8001E220(0xA9, 0, 0);
+    if (D_8009BCC8 == 0) {
+        D_8009C3E3 = 2;
+    }
+    ITEM_FINISH(o);
+#else
     switch (o->unk5) {
     case 0:
         func_80029788(8, 1, 1);
@@ -331,6 +358,7 @@ void func_8004080C(Obj *o) {
         }
         break;
     }
+#endif
 }
 
 /* Item handler: event 0x21, effect 0xB9. */
@@ -394,9 +422,11 @@ void func_80040C0C(Obj *o) {
     switch (o->unk5) {
     case 0:
         func_80029788(o->unk3, 1, 1);
+#ifndef VERSION_JP
         if (!(o->unkC & 0x80)) {
             func_8002367C(o->unk6B);
         }
+#endif
         switch (o->unk3) {
         case 0x25: snd = 0x1D; goto play1;
         case 0x26: snd = 0x35; goto play1;
@@ -424,7 +454,11 @@ void func_80040C0C(Obj *o) {
             play2:
                 func_8001E220(snd, 0, 3);
             }
+#ifdef VERSION_JP
+            ITEM_FINISH(o);
+#else
             o->unk4++;
+#endif
         }
         break;
     }
@@ -500,8 +534,10 @@ void func_80041048(Obj *o) {
     if (!(o->unkC & 0x80)) {
         func_8002367C(o->unk6B);
     }
+#ifndef VERSION_JP
     D_8009C375 = 1;
     D_8009C3FE = 1;
+#endif
     o->unk4++;
 }
 

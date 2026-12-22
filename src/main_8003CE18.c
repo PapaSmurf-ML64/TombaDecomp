@@ -594,9 +594,13 @@ void func_8003DCF0(void) {
                 }
                 if ((u8)a == 1) {
                     D_8009BCA0.unk7 = 0;
+#ifndef VERSION_JP
                     if (D_8009BCA0.unk28 != 0 || D_800A5398.unkE0 == 0) {
                         D_800A5398.unk0 = 1;
                     }
+#else
+                    D_800A5398.unk0 = 1;
+#endif
                 }
                 D_800A5398.unk5 = b;
                 D_800A5398.unk6 = 0;
@@ -1597,7 +1601,9 @@ void func_8003F9A4(u8 *obj) {
             F_PTR(obj, 0x24) = (u8 *)D_80134018;
         }
         func_800229FC((Obj *)obj);
+#ifndef VERSION_JP
         func_80022E44(obj);
+#endif
         break;
     }
     case 1:
