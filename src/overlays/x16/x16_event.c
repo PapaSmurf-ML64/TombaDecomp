@@ -116,7 +116,11 @@ void func_80116B00(Obj *obj) {
     if (D_8009BCA8 && D_8009BCA9 == 0x3E) {
         state = 2;
     } else {
+#ifdef VERSION_JP
+        if (!(D_8009C9D8[0] & 0x1000) || !(D_1F8001FC & 0x20)) {
+#else
         if (!(D_8009C9D8[0] & 0x10) || !(D_1F8001FC & 0x2000)) {
+#endif
             return;
         }
         D_8009BCA0.unk6 = 1;
@@ -139,7 +143,11 @@ void func_80116BC0(Obj *obj) {
             if (D_8009BCA8 && D_8009BCA9 == 0x3E) {
                 state = 2;
             } else {
+#ifdef VERSION_JP
+                if (!(D_8009C9D8[0] & 0x1000) || !(D_1F8001FC & 0x20)) {
+#else
                 if (!(D_8009C9D8[0] & 0x10) || !(D_1F8001FC & 0x2000)) {
+#endif
                     break;
                 }
                 D_8009BCA0.unk6 = 1;
@@ -185,7 +193,11 @@ void func_80116CF4(Obj *obj) {
                 if (D_8009BCA8 && D_8009BCA9 == 0x3E) {
                     state = 2;
                 } else {
+#ifdef VERSION_JP
+                    if (!(D_8009C9D8[0] & 0x1000) || !(D_1F8001FC & 0x20)) {
+#else
                     if (!(D_8009C9D8[0] & 0x10) || !(D_1F8001FC & 0x2000)) {
+#endif
                         break;
                     }
                     D_8009BCA0.unk6 = 1;

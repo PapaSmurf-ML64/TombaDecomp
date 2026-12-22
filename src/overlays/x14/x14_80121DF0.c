@@ -47,13 +47,19 @@ void func_80121DF0(Obj *obj) {
                 if (child) {
                     child->unk0 = 2;
                     child->unk2 = 0x25;
+#ifdef VERSION_JP
+                    child->unk2E = i;
+#else
                     child->unk2E = i & 1;
+#endif
                     child->x.w = obj->x.w;
                     child->y.w = obj->y.w;
                     child->z.w = obj->z.w;
                 }
             }
+#ifndef VERSION_JP
             func_80117664(obj->x.h.i, obj->y.h.i, obj->z.h.i);
+#endif
             if (D_8009BCCA == 7) {
                 func_8001FFE8(246);
             } else {

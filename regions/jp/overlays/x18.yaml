@@ -50,7 +50,9 @@ segments:
     start: 0x2B684
     vram: 0x8011517C
     subsegments:
-      - [0x2B684, rodata, area_rodata]
-      - [0x2BAAC, asm, area_text]
+      - [0x2B684, .rodata, x18]
+      - [0x2B698, .rodata, x18_event]
+      - [0x2BAAC, c, x18]
+      - [0x2C17C, c, x18_event]
       - [0x2F9B4, data, tail]
   - [0x2FDA4]

@@ -18,7 +18,9 @@ void func_801152D8(Obj *obj) {
             obj->unk5++;
         }
         func_8002A334(obj);
+#ifndef VERSION_JP
         ((s16 *)obj->unk38)[1] = 0;
+#endif
         break;
     case 1:
         D_8007C5D4[obj->unk3](obj);
@@ -37,7 +39,11 @@ void func_801152D8(Obj *obj) {
                 } else {
                     func_80029BD8((u8 *)obj, 1, 0);
                 }
+#ifdef VERSION_JP
+            } else if (D_1F800172 < -260) {
+#else
             } else if (D_1F800172 < -89) {
+#endif
                 func_80029BD8((u8 *)obj, 1, 1);
             }
             break;
@@ -281,7 +287,9 @@ void func_80115B00(Obj *obj) {
         if (timer == 0) {
             D_8009BCA0.unk3D = 3;
             D_8009BCA0.unk4 = 1;
+#ifndef VERSION_JP
             D_1F8003D1 = 1;
+#endif
             obj->unk6++;
         } else {
             obj->unk20 = timer - 1;
@@ -461,6 +469,37 @@ void func_801161A8(void) {
 
 /* Set the player mode or adjust the player coordinate by one. */
 void func_801161B0(Obj *obj) {
+#ifdef VERSION_JP
+    switch (obj->unk6) {
+    case 0:
+        if (D_8009BCEA) {
+            if (D_800A53DC[1] < 0x50) {
+                func_800EDEBC(&D_800A5398, 0x2C);
+                D_800A5398.unk4 = 5;
+                D_800A5398.unk5 = 0x65;
+                D_800A5398.unk6 = 0;
+                D_8009BCA2 = 1;
+                obj->unk6 = 1;
+            }
+        } else {
+            if (D_800A53DC[1] < 0x64) {
+                func_800EDEBC(&D_800A5398, 0x2B);
+                D_800A5398.unk4 = 5;
+                D_800A5398.unk5 = 0x65;
+                D_8009BCA2 = 1;
+                D_800A5398.unk6 = 0;
+                obj->unk6 = 2;
+            }
+        }
+        break;
+    case 1:
+        D_800A53DC[1]--;
+        break;
+    case 2:
+        D_800A53DC[1]++;
+        break;
+    }
+#else
     /* Preserve the retail leaf function's stack frame. */
     u8 frame[16];
 
@@ -475,6 +514,7 @@ void func_801161B0(Obj *obj) {
         D_800A53DC[1]++;
         break;
     }
+#endif
 }
 
 /* Set the object's state to 3. */

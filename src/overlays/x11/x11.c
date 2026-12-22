@@ -129,6 +129,24 @@ void func_80115724(Obj *obj) {
         }
         obj->unk4 = state + 1;
         D_8009C3EA = 0;
+#ifdef VERSION_JP
+        obj->unk84 = 0;
+        obj->unk88 = 1024;
+        obj->unk8C = 0;
+        obj->unk68 = 0;
+        if (!obj->unkC) {
+            *(u8 **)((u8 *)obj + 0xA0) = NULL;
+            obj->unk0 = 2;
+        } else if (obj->unkC == 1) {
+            obj->unkA4 = 0;
+            obj->unk6C = 8;
+            obj->unk6E = 16;
+            obj->unk70 = 4;
+            obj->unk72 = 8;
+        } else {
+            obj->unk0 = 2;
+        }
+#else
         obj->unk68 = 0;
         if (!obj->unkC) {
             *(u8 **)((u8 *)obj + 0xA0) = NULL;
@@ -148,6 +166,7 @@ void func_80115724(Obj *obj) {
             obj->unk8C = 0;
             obj->unk0 = 2;
         }
+#endif
         break;
     case 1:
         if (!func_80022E44(obj)) {
@@ -155,9 +174,14 @@ void func_80115724(Obj *obj) {
         }
         if (obj->unkC != 1) {
             if (D_8009C3EA == 4) {
+#ifdef VERSION_JP
+                obj->unk7C = -512;
+                obj->x.w -= 0x20000;
+#else
                 obj->unk7C = -384;
                 obj->x.w -= 0x18000;
                 obj->unk8C += 128;
+#endif
             }
             break;
         }
@@ -182,7 +206,11 @@ void func_80115724(Obj *obj) {
                 obj->unk5++;
             }
             if (*event == 4) {
+#ifdef VERSION_JP
+                obj->unk7C = -512;
+#else
                 obj->unk7C = -384;
+#endif
                 obj->unk20 = 60;
                 obj->unk5 = 5;
             }
@@ -416,7 +444,13 @@ void func_80116064(Obj *obj) {
         obj->unk4++;
         break;
     case 1:
+#ifdef VERSION_JP
+        if (func_80022E44(obj)) {
+            func_80022A50(obj);
+        }
+#else
         func_80022E44(obj);
+#endif
         break;
     case 2:
         if (!D_8009C468) {

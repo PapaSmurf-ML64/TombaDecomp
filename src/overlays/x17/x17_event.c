@@ -689,6 +689,61 @@ void func_80117934(Obj *obj) {
     s16 base;
     s16 *cameraX;
 
+#ifdef VERSION_JP
+    switch (obj->unk6) {
+    case 0:
+        if (D_8009BCEA) {
+            if (D_800A53DC[1] < 0x50) {
+                func_800EDEBC(&D_800A5398, 0x2C);
+                D_800A539C = 5;
+                D_800A539D = 0x65;
+                D_800A539E = 0;
+                obj->unk6 = 1;
+                if (D_8009C33E && !D_8009C36F) {
+                    *(s16 *)((u8 *)obj + 8) = 30;
+                    *(s32 *)((u8 *)obj + 0x10) = D_1F8000EE;
+                    obj->y.w = D_1F8000F2;
+                    D_8009BCA0.unk1 = 1;
+                    func_800200EC(0x28, 0x7F);
+                    obj->unk6 = 3;
+                    D_8009C36F = 1;
+                }
+                D_8009BCA2 = 1;
+            }
+        } else {
+            if (D_800A53DC[1] < 0x64) {
+                func_800EDEBC(&D_800A5398, 0x2B);
+                D_800A539C = 5;
+                D_800A539D = 0x65;
+                D_8009BCA2 = 1;
+                D_800A539E = 0;
+                obj->unk6 = 2;
+            }
+        }
+        break;
+    case 1:
+        D_800A53DC[1] -= 3;
+        break;
+    case 2:
+        D_800A53DC[1] += 3;
+        break;
+    case 3:
+        jitter = func_80022570();
+        base = obj->x.w - 4;
+        cameraX = &D_1F8000EE;
+        *cameraX = base + (jitter & 7);
+        jitter = func_80022570();
+        base = obj->y.w - 2;
+        D_1F8000F2 = base + (jitter & 3);
+        if (--*(s16 *)((u8 *)obj + 8) <= 0) {
+            *cameraX = *(s32 *)((u8 *)obj + 0x10);
+            D_1F8000F2 = obj->y.w;
+            D_8009BCA0.unk1 = 0;
+            obj->unk6 = 1;
+        }
+        break;
+    }
+#else
     switch (obj->unk6) {
     case 0:
         if (D_8009BCEA) {
@@ -754,6 +809,7 @@ void func_80117934(Obj *obj) {
         D_800A53DC[1] += 3;
         break;
     }
+#endif
 }
 
 /* Set the object's state to 3. */

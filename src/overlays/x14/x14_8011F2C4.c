@@ -25,7 +25,9 @@ void func_8011F2C4(Obj *obj) {
             func_80022474(obj);
             func_80120AB0(obj, (u8)work->variant);
             func_8011CC8C(obj);
+#ifndef VERSION_JP
             func_80115FEC(obj);
+#endif
             obj->unk7++;
             func_8011EBCC();
         }

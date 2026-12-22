@@ -297,7 +297,14 @@ void func_80117664(s16, s16, s16);
 /* Choose a nearby spawn point, then spawn a pair facing opposite directions. */
 void func_80121B90(Obj *obj) {
     X14SpawnPoint *point;
+#ifdef VERSION_JP
+    /* Keep obj in s2 so found stays in s1 and i stays in s0 without US func_80117664. */
+    register Obj *o asm("s2") = obj;
     s32 count, i, found, idx, x, y;
+#else
+    Obj *o = obj;
+    s32 count, i, found, idx, x, y;
+#endif
     Obj *child;
 
     if (D_8009BCAA == 1) {
@@ -307,7 +314,7 @@ void func_80121B90(Obj *obj) {
     if (D_8009BCCA == 7) {
         point = D_80125998;
     }
-    obj->unkB0 = 0;
+    o->unkB0 = 0;
     count = 0;
     idx = 0;
     /* A label keeps GCC from hoisting the scratchpad reads out of the loop. */
@@ -317,7 +324,7 @@ scan:
                 (u16)(point->y - D_1F8000F2 + 70) < 171;
         point++;
         count += found;
-        obj->unkB0 |= found << idx;
+        o->unkB0 |= found << idx;
         if (++idx < 16) {
             goto scan;
         }
@@ -326,34 +333,58 @@ scan:
     if (count) {
         for (i = 0; i < 8; i++) {
             idx = func_80022570() & 15;
-            if ((obj->unkB0 >> idx) & 1) {
-                *(s16 *)obj->padAE = idx;
+            if ((o->unkB0 >> idx) & 1) {
+                *(s16 *)o->padAE = idx;
                 found = 1;
                 break;
             }
         }
         if (!found) {
+#ifdef VERSION_JP
+            s32 mask = o->unkB0;
+
             for (i = 0; i < 16; i++) {
-                if ((obj->unkB0 >> i) & 1) {
-                    *(s16 *)obj->padAE = i;
+                if ((mask >> i) & 1) {
+                    *(s16 *)o->padAE = i;
                     break;
                 }
             }
+#else
+            for (i = 0; i < 16; i++) {
+                if ((o->unkB0 >> i) & 1) {
+                    *(s16 *)o->padAE = i;
+                    break;
+                }
+            }
+#endif
         }
     } else {
-        *(s16 *)obj->padAE = 0;
+        *(s16 *)o->padAE = 0;
     }
     point = D_80125918;
     if (D_8009BCCA == 7) {
         point = D_80125998;
     }
-    point += *(s16 *)obj->padAE;
-    obj->x.h.i = obj->unk7C = point->x;
-    obj->unk7E = point->y;
-    *(s16 *)&obj->unkAC = point->unk4;
-    obj->unk5++;
+    point += *(s16 *)o->padAE;
+    o->x.h.i = o->unk7C = point->x;
+    o->unk7E = point->y;
+    *(s16 *)&o->unkAC = point->unk4;
+    o->unk5++;
     x = point->x << 16;
     y = point->y << 16;
+#ifdef VERSION_JP
+    for (i = 0; i < 2; i++) {
+        child = func_800183E4();
+        if (child != NULL) {
+            child->unk0 = 2;
+            child->unk2 = 0x25;
+            child->unk2E = i;
+            child->x.w = x;
+            child->y.w = y;
+            child->z.w = 0;
+        }
+    }
+#else
     for (found = 0; found < 2; found++) {
         child = func_800183E4();
         if (child != NULL) {
@@ -366,5 +397,6 @@ scan:
         }
     }
     func_80117664(point->x, point->y, 0);
+#endif
     func_8001FFE8(D_8009BCCA == 7 ? 245 : 233);
 }

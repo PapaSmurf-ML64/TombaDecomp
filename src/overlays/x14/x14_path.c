@@ -1,6 +1,7 @@
 #include "common.h"
 #include "gte_macros.h"
 
+#ifndef VERSION_JP
 void func_80116DF8(Obj *);
 void func_801170E4(Obj *);
 void func_80117398(Obj *);
@@ -313,6 +314,7 @@ void func_8011812C(Obj *obj) {
     AddPrim(D_1F8001E0 + (D_1F800070 * 4 + 0x10) + obj->unkF * 4, mode);
     D_1F800164 += 0xC;
 }
+#endif
 
 extern s32 D_8009BCBC;
 

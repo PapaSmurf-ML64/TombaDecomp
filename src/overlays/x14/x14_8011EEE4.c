@@ -8,7 +8,11 @@ void func_8011EEE4(Obj *obj) {
 
     switch (obj->unk7) {
     case 0:
+#ifdef VERSION_JP
+        if (obj->unk38 < 128) {
+#else
         if (obj->unk38 < 128 && D_8009BCCA != 7) {
+#endif
             work->variant = D_80125454[func_80022570() & 15];
             if (work->variant == 0) {
                 work->repeats = 2;
@@ -39,7 +43,9 @@ void func_8011EEE4(Obj *obj) {
                 func_8011F97C(obj);
             }
             func_8011CC8C(obj);
+#ifndef VERSION_JP
             func_80115FEC(obj);
+#endif
             obj->unk7++;
             func_8011EBCC();
         }

@@ -135,11 +135,16 @@ void func_801162CC(Obj *obj) {
     obj->unk24 = D_80119800[obj->unk3].anims[obj->unkB4];
     func_800229FC(obj);
     state = obj->unk4 + 1;
+#ifndef VERSION_JP
     obj->unkF = -4;
+#endif
     flags = obj->unk1C | 0x80;
     obj->unk8C = 0;
     obj->unkD = 0;
     obj->unkA = 0;
+#ifdef VERSION_JP
+    obj->unkF = 0;
+#endif
     obj->unk5 = 0;
     obj->unk1C = flags;
     obj->unk4 = state;
@@ -1304,6 +1309,14 @@ void func_80118A8C(Obj *obj) {
                 break;
             }
         }
+#ifdef VERSION_JP
+        if (i == 6) {
+            obj->unk6 = 96;
+        } else {
+            obj->unk90 = func_800307AC(3, 15, &pos);
+            obj->unk6 = 97;
+        }
+#else
         if (i == 6) {
             if (D_8009BCA9 == 8) {
                 obj->unk20 = 300;
@@ -1320,6 +1333,7 @@ void func_80118A8C(Obj *obj) {
             obj->unk90 = func_800307AC(3, 15, &pos);
             obj->unk6 = 97;
         }
+#endif
         break;
     case 1:
         func_80022A50(obj);
@@ -1390,7 +1404,11 @@ void func_80118A8C(Obj *obj) {
     case 96:
         func_8001E31C(0x78, 0);
         func_80029788(0x73, 1, 1);
+#ifdef VERSION_JP
+        obj->unk20 = 200;
+#else
         obj->unk20 = 300;
+#endif
         obj->unk6 = 98;
         break;
     case 97:
@@ -1445,6 +1463,7 @@ void func_80118A8C(Obj *obj) {
         obj->unk5 = 0;
         obj->unk6 = 0;
         break;
+#ifndef VERSION_JP
     case 100:
         func_80022A50(obj);
         if (--obj->unk20 == -1) {
@@ -1459,6 +1478,7 @@ void func_80118A8C(Obj *obj) {
             obj->unk6 = 96;
         }
         break;
+#endif
     }
 }
 
@@ -1486,6 +1506,30 @@ void func_80119388(Obj *obj) {
             obj->unk5 = 4;
         }
         obj->unk6 = 0;
+#ifdef VERSION_JP
+    } else if (D_8009BCA8) {
+        switch (D_8009BCA9) {
+        case 0x99:
+            if (D_8009C180 == 0xFF && D_8009C342 && D_8009C190 != 0xFF) {
+                obj->unk5 = 8;
+                obj->unk6 = 0;
+            }
+            break;
+        case 8:
+        case 0x66:
+        case 0x67:
+        case 0x68:
+        case 0x69:
+        case 0x6A:
+            if (D_8009C173 && D_8009C184 != 0xFF) {
+                obj->unk5 = 10;
+                obj->unk6 = 0;
+            }
+            break;
+        }
+        D_8009BCA8 = 0;
+    }
+#else
     } else if (D_8009BCA0.unk8) {
         D_8009BCA0.unk8 = 0;
         switch (D_8009BCA0.unk9) {
@@ -1508,6 +1552,7 @@ void func_80119388(Obj *obj) {
             break;
         }
     }
+#endif
 }
 
 extern SBoxAttr D_801198AC[];

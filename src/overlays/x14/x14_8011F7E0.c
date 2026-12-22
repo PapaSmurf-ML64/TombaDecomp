@@ -9,7 +9,9 @@ void func_8011F7E0(Obj *obj) {
     switch (obj->unk7) {
     case 0:
         obj->unk0 = 2;
+#ifndef VERSION_JP
         D_8009C618 = 0;
+#endif
         D_8009BCA6 = 1;
         D_8009BCAA = 1;
         func_8011CBD0(obj, 20);
@@ -27,7 +29,9 @@ void func_8011F7E0(Obj *obj) {
             func_80116778(obj);
             D_8009BCC0 = 0;
             func_8011CC8C(obj);
+#ifndef VERSION_JP
             func_80115FEC(obj);
+#endif
             obj->unk7++;
             func_8011EBCC();
         }
@@ -324,7 +328,10 @@ s32 func_801200E4(Obj *obj) {
         side = 1;
         dx = 36;
     }
-    if (obj->unk38 != 192) {
+#ifndef VERSION_JP
+    if (obj->unk38 != 192)
+#endif
+    {
         collision = func_80044694(obj, obj->unk40->h.i + dx, obj->y.h.i);
         if (collision && side == collision && !*(s16 *)&D_1F800284) {
             obj->unk38 = (128 - obj->unk38) & 255;

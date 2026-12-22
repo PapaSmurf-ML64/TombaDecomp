@@ -43,7 +43,11 @@ void func_80115304(Obj *obj) {
         D_8007C59C[obj->unk3](obj);
         if (D_800A543A == 2) {
             func_80029C80(160);
+#ifdef VERSION_JP
+            if (D_1F800172 >= 90) {
+#else
             if (D_1F800172 >= 80) {
+#endif
                 D_800A5398.unk4 = 5;
                 D_800A5398.unk1 = 0;
                 D_800A5398.unk5 = 0x41;
@@ -166,7 +170,7 @@ void func_801156E8(Obj *obj) {
         }
         obj->y.w += obj->unk82 * 256;
         player->y.w += obj->unk82 * 256;
-        if (obj->y.h.i >= *(s16 *)((u8 *)player + 0xF2) - 30 &&
+        if (obj->y.h.i >= *(s16 *)(OBJ_PAD_E4(player) + 14) - 30 &&
             func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 16)) {
             obj->unk20 = 30;
             obj->unk6++;
@@ -531,9 +535,15 @@ void func_8011602C(Obj *obj) {
             }
             D_8009C100[slot] = 9;
             D_8009C104[slot] = 60;
+#ifdef VERSION_JP
+            D_800B07D4[slot] = 1;
+            D_800B07CC[slot] = 0;
+            D_800B07D0[slot] = 30;
+#else
             D_800B07CC[slot] = 60;
             D_800B07D4[slot] = 1;
             D_800B07D0[slot] = 30;
+#endif
             obj->unk4++;
         }
         /* Fall through. */

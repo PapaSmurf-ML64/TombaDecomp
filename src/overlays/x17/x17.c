@@ -20,7 +20,11 @@ void func_8011546C(Obj *obj) {
         D_8007C5D4[obj->unk3](obj);
         switch (D_8009BCCA) {
         case 1:
+#ifdef VERSION_JP
+            if (D_1F800172 > 400) {
+#else
             if (D_1F800172 > 180) {
+#endif
                 u8 *seen = &D_8009C369;
                 if (*seen) {
                     func_80029BD8((u8 *)obj, 1, 1);
@@ -32,7 +36,11 @@ void func_8011546C(Obj *obj) {
                     player->unk6 = 0;
                     obj->unk5 = 3;
                 }
+#ifdef VERSION_JP
+            } else if (D_1F800172 < -260) {
+#else
             } else if (D_1F800172 < -89) {
+#endif
                 func_80029BD8((u8 *)obj, 1, 0);
             }
             break;

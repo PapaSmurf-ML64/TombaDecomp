@@ -63,7 +63,11 @@ void func_80115524(u8 *obj) {
     }
     func_8002B704(obj);
     func_8002AFFC(obj);
+#ifdef VERSION_JP
+    if (!D_8009BCA7 && !player->unk9E && (D_8009C9D8[0] & 0xC)) {
+#else
     if (!D_8009BCA7 && !player->unk9E && (D_8009C9D8[0] & 0xC00)) {
+#endif
         func_8002B3E8(obj, 1);
     }
     func_8002A008(obj);
@@ -148,7 +152,9 @@ void func_8011570C(Obj *obj) {
     case 9:
         D_1F8001C6 = 0;
         if (D_8009BCCA == 7) {
+#ifndef VERSION_JP
             D_1F8003CE = 1;
+#endif
             obj->unk3 = 1;
             obj->unk5 = 3;
             D_8009BCEA = 0;
@@ -177,7 +183,9 @@ void func_8011570C(Obj *obj) {
             player->unk4 = 5;
             player->unk5 = 5;
             player->unk6 = 0;
+#ifndef VERSION_JP
             player->unk7 = 1;
+#endif
         }
         /* Fall through. */
     case 3:
@@ -192,7 +200,9 @@ update:
         *(volatile u8 *)&obj->unk5 = step + 1;
         *(volatile s16 *)obj->pad48 = 120;
         ((s16 *)obj->pad48)[6] = y;
+#ifndef VERSION_JP
         func_8011781C();
+#endif
         break;
     case 13:
         if (--*(s16 *)obj->pad48 == -1) {
@@ -294,10 +304,17 @@ extern s16 D_80124EA8[];
 typedef struct {
     u8 pad0[3];
     u8 count;        /* 0x03 */
+#ifdef VERSION_JP
+    u8 *parts[64];   /* 0x04 */
+    u8 initialized;  /* 0x104 */
+    u8 timer;        /* 0x105: palette index in area 3 */
+    u8 phase;        /* 0x106 */
+#else
     u8 *parts[88];   /* 0x04 */
     u8 initialized;  /* 0x164 */
     u8 timer;        /* 0x165: palette index in area 3 */
     u8 phase;        /* 0x166 */
+#endif
 } X14ModelList;
 
 /* Cycle the area palettes and select the first model part. */
@@ -355,6 +372,7 @@ void func_80115D60(X14ModelList *out, u8 *file) {
     out->count = 1;
 }
 
+#ifndef VERSION_JP
 /* Spawn a child carrying the parent state and position. */
 void func_80115F60(Obj *parent) {
     Obj *child = func_800183E4();
@@ -509,6 +527,7 @@ void func_80116210(Obj *obj) {
         break;
     }
 }
+#endif
 
 /* Spawn type 0x23 with the requested variant at the parent's position. */
 s32 func_801163EC(Obj *obj, s32 variant) {
@@ -602,10 +621,18 @@ void func_8011662C(Obj *obj) {
         obj->unkD = 128;
         obj->unk3C = D_1F8002C8[5];
         obj->unk20 = 40;
+#ifdef VERSION_JP
+        if (obj->unk2E) {
+            obj->unk80 = -256;
+        } else {
+            obj->unk80 = 256;
+        }
+#else
         obj->unk80 = 256;
         if (obj->unk2E) {
             obj->unk80 = -256;
         }
+#endif
         {
             void *animation = D_801293B8;
 
@@ -729,7 +756,11 @@ void func_801168F0(Obj *obj) {
                 break;
             }
             if (D_8009BCDD == 0) {
+#ifdef VERSION_JP
+                D_8009BCA4 = 2;
+#else
                 D_8009BCA0.unk4 = 2;
+#endif
                 obj->unk2E = 0x60;
                 func_8004FB54(0x60);
                 obj->unk5++;
@@ -738,7 +769,11 @@ void func_801168F0(Obj *obj) {
         active:
             func_8004FB54((s16)obj->unk2E);
             if (D_8009BCDD == 3) {
+#ifdef VERSION_JP
+                obj->unk5++;
+#else
                 obj->unk5--;
+#endif
             }
             break;
         }
@@ -824,6 +859,7 @@ void func_80116B14(Obj *obj) {
     }
 }
 
+#ifndef VERSION_JP
 typedef struct {
     s16 height[6];
 } X14EffectHeights;
@@ -874,3 +910,4 @@ void func_80116C1C(Obj *parent, s16 x, s16 y, s16 z) {
         }
     }
 }
+#endif

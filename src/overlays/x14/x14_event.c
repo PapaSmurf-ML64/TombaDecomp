@@ -395,7 +395,9 @@ void func_80118EA8(Obj *obj) {
             obj->unkA6 = 0;
             obj->unkA7 = 1;
             obj->unk6++;
+#ifndef VERSION_JP
             func_80116C1C(obj, 0, 0, 0);
+#endif
         }
         D_1F80018C = obj->unk40->w;
         D_1F800190 = obj->y.w;
@@ -536,7 +538,9 @@ void func_8011994C(Obj *obj) {
         break;
     case 1:
         func_80022E44(obj);
+#ifndef VERSION_JP
         if (D_8009BCA0.unk0) break;
+#endif
         switch (D_8009BCCA) {
         case 0:
             other = (Obj *)D_8009BCBC;
@@ -1029,6 +1033,14 @@ void func_8011A7C0(Obj *obj) {
     case 2:
         obj->unk40->w += D_8009BCA0.unkC << 8;
         obj->y.w += D_8009BCA0.unkE << 8;
+#ifdef VERSION_JP
+        if (D_8009C9D8[0] & 0x8000) {
+            obj->unk2E = 1;
+        }
+        if (D_8009C9D8[0] & 0x2000) {
+            obj->unk2E = 0;
+        }
+#else
         func_80042F20(obj);
         if (D_8009C9D8[0] & 0x80) {
             obj->unk2E = 1;
@@ -1036,6 +1048,7 @@ void func_8011A7C0(Obj *obj) {
         if (D_8009C9D8[0] & 0x20) {
             obj->unk2E = 0;
         }
+#endif
         linked = D_8009C650;
         linked->unk2E = obj->unk2E & 1;
         linked->unk40->h.i = obj->unk40->h.i;
@@ -1045,7 +1058,11 @@ void func_8011A7C0(Obj *obj) {
             obj->unkB2 = 0;
             obj->unk7C = 0;
             obj->unk7E = 0;
+#ifdef VERSION_JP
+            if (D_8009C9D8[0] & 0x4000) {
+#else
             if (D_8009C9D8[0] & 0x40) {
+#endif
                 ((Obj *)D_8009B698)->unk2C = 15;
             } else {
                 ((Obj *)D_8009B698)->unk2C = 14;
@@ -1078,7 +1095,11 @@ void func_8011A7C0(Obj *obj) {
         D_8009C650->unk6 = 0;
         linked = D_8009C650;
         linked->unk2E = obj->unk2E & 1;
+#ifdef VERSION_JP
+        if (D_8009C9D8[0] & 0x4000) {
+#else
         if (D_8009C9D8[0] & 0x40) {
+#endif
             linked->unk2E |= 2;
         }
         obj->unk9C = 0;
@@ -1321,8 +1342,12 @@ void func_8011B350(Obj *obj) {
 
 /* Start the hit reaction and orient the first object toward the second. */
 void func_8011BB50(Obj *obj, Obj *other) {
+#ifdef VERSION_JP
+    if (!(obj->unk0 & 2) && (s16)func_80050FE0((u8 *)obj, (u8 *)other)) {
+#else
     if (obj->unkAC != 2 && !(obj->unk0 & 2) &&
         (s16)func_80050FE0((u8 *)obj, (u8 *)other) && D_1F8001A4 == 0) {
+#endif
         s32 otherX, x;
 
         obj->unk0 = 2;
@@ -1339,8 +1364,12 @@ void func_8011BB50(Obj *obj, Obj *other) {
 
 /* Apply the hit reaction to the object selected by the second object’s subtype. */
 void func_8011BC04(Obj *obj, Obj *other) {
+#ifdef VERSION_JP
+    if (!(obj->unk0 & 2) && (s16)func_80050FE0((u8 *)obj, (u8 *)other)) {
+#else
     if (obj->unkAC != 2 && !(obj->unk0 & 2) &&
         (s16)func_80050FE0((u8 *)obj, (u8 *)other) && D_1F8001A4 == 0) {
+#endif
         if (other->unk3 == 1) {
             other->unk0 = 2;
             other->unk4 = 2;
@@ -1364,6 +1393,21 @@ void func_8011BC04(Obj *obj, Obj *other) {
 
 /* Gate the directional hit response on the game state flag. */
 void func_8011BCE0(Obj *obj, Obj *other) {
+#ifdef VERSION_JP
+    if (!(obj->unk0 & 2) && (s16)func_80050FE0((u8 *)obj, (u8 *)other)) {
+        s32 otherX, x;
+
+        obj->unk0 = 2;
+        otherX = other->unk40->h.i;
+        x = obj->unk40->h.i;
+        obj->unk4 = 2;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        obj->unk2E = x < otherX;
+        func_800505B0((u8 *)obj, 2);
+        D_1F80019E = 0;
+    }
+#else
     if (!D_8009BCA7) {
         if (obj->unkAC != 2 && !(obj->unk0 & 2) &&
             (s16)func_80050FE0((u8 *)obj, (u8 *)other) && D_1F8001A4 == 0) {
@@ -1380,12 +1424,17 @@ void func_8011BCE0(Obj *obj, Obj *other) {
             D_1F80019E = 0;
         }
     }
+#endif
 }
 
 /* Apply the area-specific contact reaction and reset the second object. */
 void func_8011BDA4(Obj *obj, Obj *other) {
+#ifdef VERSION_JP
+    if (!(obj->unk0 & 2) && (s16)func_80050FE0((u8 *)obj, (u8 *)other)) {
+#else
     if (obj->unkAC != 2 && !(obj->unk0 & 2) &&
         (s16)func_80050FE0((u8 *)obj, (u8 *)other) && D_1F8001A4 == 0) {
+#endif
         if (D_8009BCCA == 7) {
             s32 otherX, x;
 
@@ -1437,7 +1486,11 @@ s16 func_80044620(u8 *, s16, s16);
 
 /* Select the contact test by area and subtype, then apply the hit reaction. */
 void func_8011BF60(Obj *obj, Obj *other) {
+#ifdef VERSION_JP
+    if (!(obj->unk0 & 2)) {
+#else
     if (obj->unkAC != 2 && !(obj->unk0 & 2)) {
+#endif
         if (other->unk3 == 1 && D_8009BCCA != 7) {
             if (func_80044620((u8 *)obj, obj->unk40->h.i, obj->y.h.i + obj->unk70) &&
                 (s16)D_1F800284 == ((*(s16 *)&other->unkAC + 1) & 3)) {
@@ -1449,7 +1502,11 @@ void func_8011BF60(Obj *obj, Obj *other) {
                 func_800505B0((u8 *)obj, 1);
                 D_1F80019E = 0;
             }
+#ifdef VERSION_JP
+        } else if ((s16)func_80050FE0((u8 *)obj, (u8 *)other)) {
+#else
         } else if ((s16)func_80050FE0((u8 *)obj, (u8 *)other) && !D_1F8001A4) {
+#endif
             s32 otherX, x;
 
             obj->unk0 = 2;
@@ -1468,8 +1525,12 @@ void func_8011BF60(Obj *obj, Obj *other) {
 
 /* Choose the scripted or normal reaction after contact. */
 void func_8011C0B0(Obj *obj, Obj *other) {
+#ifdef VERSION_JP
+    if (!(obj->unk0 & 2) && (s16)func_80050FE0((u8 *)obj, (u8 *)other)) {
+#else
     if (D_1F8001A4 == 0 && obj->unkAC != 2 && !(obj->unk0 & 2) &&
         (s16)func_80050FE0((u8 *)obj, (u8 *)other)) {
+#endif
         if (obj->unkAC >= 2) {
             u8 active = 2;
 
@@ -1499,6 +1560,26 @@ void func_8011C1A8(u8 *a, u8 *b) {
     Obj *obj = (Obj *)a;
     Obj *other = (Obj *)b;
 
+#ifdef VERSION_JP
+    if (!(obj->unk0 & 2) && other->unk3 && (s16)func_80050FE0(a, b)) {
+        other->unk69 = 1;
+        other->unk0 = 2;
+        other->unk4 = 2;
+        other->unk5 = 0;
+        other->unk6 = 0;
+        obj->unk0 = 2;
+        obj->unk2E = 1;
+        obj->unk4 = 2;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        if (other->unk3 == 1) {
+            func_800505B0(a, 2);
+        } else {
+            func_800505B0(a, 1);
+        }
+        D_1F80019E = 0;
+    }
+#else
     if (obj->unkAC != 2 && !(obj->unk0 & 2) && other->unk3 && (s16)func_80050FE0(a, b)) {
         other->unk69 = 1;
         other->unk0 = 2;
@@ -1515,12 +1596,17 @@ void func_8011C1A8(u8 *a, u8 *b) {
             D_1F80019E = 0;
         }
     }
+#endif
 }
 
 /* Start the hit reaction and reset both objects’ substates. */
 void func_8011C270(Obj *obj, Obj *other) {
+#ifdef VERSION_JP
+    if (!(obj->unk0 & 2) && (s16)func_80050FE0((u8 *)obj, (u8 *)other)) {
+#else
     if (obj->unkAC != 2 && !(obj->unk0 & 2) &&
         (s16)func_80050FE0((u8 *)obj, (u8 *)other) && D_1F8001A4 == 0) {
+#endif
         s32 otherX, x;
 
         obj->unk0 = 2;
@@ -1549,8 +1635,12 @@ void func_8011C334(u8 *a, u8 *b) {
 
 /* Choose the contact reaction and clear the script state before dispatch. */
 void func_8011C384(Obj *obj, Obj *other) {
+#ifdef VERSION_JP
+    if (!(obj->unk0 & 2) && (s16)func_80050FE0((u8 *)obj, (u8 *)other)) {
+#else
     if (D_1F8001A4 == 0 && obj->unkAC != 2 && !(obj->unk0 & 2) &&
         (s16)func_80050FE0((u8 *)obj, (u8 *)other)) {
+#endif
         if (obj->unkAC >= 2) {
             u8 active = 2;
 
@@ -1589,7 +1679,7 @@ void func_8011C47C(Obj *obj, Obj *other) {
             other->unk6 = 0;
             other->unk69 = 0;
             other->unk2E = obj->unk2E & 1;
-            *(Obj **)((u8 *)obj + 0xE4) = other;
+            *(Obj **)OBJ_PAD_E4(obj) = other;
             obj->unkAC = active;
             func_800224FC(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
             break;
@@ -1597,7 +1687,11 @@ void func_8011C47C(Obj *obj, Obj *other) {
         /* Fall through. */
     case 0:
     case 3:
+#ifdef VERSION_JP
+        if (!(other->unk0 & 2) && !(obj->unk0 & 2)) {
+#else
         if (!(other->unk0 & 2) && !D_1F8001A4 && !(obj->unk0 & 2)) {
+#endif
             u8 active = 2;
             s32 x, otherX;
             obj->unk0 = active;
@@ -1667,11 +1761,11 @@ void func_8011C73C(Obj *obj, Obj *other) {
     if ((u16)(obj->unk44->h.i - other->unk44->h.i + 45) > 90) {
         return;
     }
-    extent = *(s16 *)&obj->padE4[4] - obj->unk40->h.i;
+    extent = *(s16 *)&OBJ_PAD_E4(obj)[4] - obj->unk40->h.i;
     if (extent < 0) {
         extent = -extent;
     }
-    x = *(s16 *)&obj->padE4[4] - other->unk40->h.i;
+    x = *(s16 *)&OBJ_PAD_E4(obj)[4] - other->unk40->h.i;
     if (obj->unk2E & 1) {
         distance = x + (other->unk6C + extent);
     } else {
@@ -1681,7 +1775,7 @@ void func_8011C73C(Obj *obj, Obj *other) {
         return;
     }
     /* Reuse the horizontal extent for the vertical range check. */
-    extent = other->unk70 + (*(s16 *)&obj->padE4[6] - other->y.h.i);
+    extent = other->unk70 + (*(s16 *)&OBJ_PAD_E4(obj)[6] - other->y.h.i);
     if ((u16)extent > other->unk72) {
         return;
     }
@@ -1987,7 +2081,9 @@ void func_8011CFA0(Obj *obj) {
         }
         obj->unkA7 = count;
         obj->unk6++;
+#ifndef VERSION_JP
         func_80116FA0(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+#endif
         break;
     case 1:
         {
@@ -2003,7 +2099,11 @@ void func_8011CFA0(Obj *obj) {
             func_800229FC(obj);
         }
         obj->unk0 = 2;
+#ifdef VERSION_JP
+        obj->unk20 = 10;
+#else
         obj->unk20 = 30;
+#endif
         obj->unk6++;
         if (work[7] == 1) {
             D_8009BCA6 = 0;
@@ -2068,8 +2168,12 @@ void func_8011CFA0(Obj *obj) {
                 obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[4];
                 func_800229FC(obj);
             }
+#ifdef VERSION_JP
+            obj->unk20 = 40;
+#else
             func_80116FA0(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
             obj->unk20 = 60;
+#endif
             func_80022474(obj);
         }
         break;
@@ -2162,7 +2266,9 @@ void func_8011D534(Obj *obj) {
         obj->unkB6 = D_8009BCCA;
         direction = ((((volatile Obj *)obj)->unk38 + 8) & 255) >> 4;
         obj->unkB8 = direction;
+#ifndef VERSION_JP
         obj->unk2E = ~((direction - 4) >> 3) & 1;
+#endif
         obj->unk6++;
         if (work[9] < 2) {
             if (work[8]) {
@@ -2182,7 +2288,9 @@ void func_8011D534(Obj *obj) {
         }
         /* Fall through. */
     case 1:
+#ifndef VERSION_JP
         if (D_8009C618 == 3) break;
+#endif
         D_8012501C[work[1]](obj);
         if (work[1] == 7 || *(s16 *)&obj->unkAC != 18) break;
         if (D_8009BCCA != 7) {
@@ -2228,11 +2336,13 @@ void func_8011D894(Obj *obj) {
     u8 *table;
     s32 direction;
 
+#ifndef VERSION_JP
     if (D_8009BCA0.unk0 || D_8009C618 == 3) {
         obj->unk5++;
         obj->unk6 = 0;
         return;
     }
+#endif
     if (D_8009BCCA == 7) {
         func_8011D534(obj);
         return;
@@ -2258,13 +2368,19 @@ void func_8011D894(Obj *obj) {
         obj->unkB6 = D_8009BCCA;
         direction = ((((volatile Obj *)obj)->unk38 + 8) & 255) >> 4;
         obj->unkB8 = direction;
+#ifndef VERSION_JP
         obj->unk2E = ~((direction - 4) >> 3) & 1;
+#endif
         obj->unk6++;
         /* fall through */
     case 1:
+#ifdef VERSION_JP
+        D_8012501C[D_8009BCCA](obj);
+#else
         if (D_8009C618 != 3) {
             D_8012501C[D_8009BCCA](obj);
         }
+#endif
         break;
     case 2:
         func_80022A50(obj);
@@ -2377,18 +2493,49 @@ void func_8011DAB0(Obj *obj) {
                     obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[13];
                     func_800229FC(obj);
                 }
+#ifndef VERSION_JP
                 func_80115F60(obj);
+#endif
             }
         }
         break;
     case 4:
         func_80022A50(obj);
         if (--obj->unk20 == -1) {
+#ifdef VERSION_JP
+            obj->unk6++;
+            {
+                u8 *bounds = (u8 *)obj->unk90;
+
+                bounds += 56;
+                obj->unk6C = *bounds++;
+                obj->unk6E = *bounds++;
+                obj->unk70 = *bounds++;
+                obj->unk72 = *bounds;
+                *(s16 *)&obj->unkAC = 14;
+                obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[14];
+                func_800229FC(obj);
+            }
+#else
             obj->unk5 = 2;
             obj->unk6 = 0;
             obj->unk7 = 0;
+#endif
         }
         break;
+#ifdef VERSION_JP
+    case 5:
+        if (func_80022A50(obj)) {
+            obj->unk68 = 0;
+            obj->unk0 = 1;
+            obj->unk4 = 1;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+            obj->unk7 = 0;
+            obj->unk8C = 0;
+        }
+        break;
+#endif
     }
 }
 
@@ -2626,7 +2773,9 @@ track:
         D_1F80018C = obj->unk40->w;
         D_1F800190 = obj->y.w;
         D_800A38BB = 6;
+#ifndef VERSION_JP
         func_80115F60(obj);
+#endif
         break;
     case 5:
         if (--obj->unk20 == -1) {
@@ -2660,7 +2809,9 @@ void func_8011E55C(Obj *obj) {
         if (D_8009C273[D_8009BCCA] == 2) {
             obj->unk6 = 4;
         } else {
+#ifndef VERSION_JP
             D_8009C377 = 2;
+#endif
             D_8009C273[D_8009BCCA] = 2;
             obj->unk6++;
         }
@@ -2680,7 +2831,9 @@ void func_8011E55C(Obj *obj) {
                 obj->unk24 = (*(void ***)((u8 *)obj + 0xA8))[19];
                 func_800229FC(obj);
             }
+#ifndef VERSION_JP
             D_8009C377 = 0;
+#endif
         }
         break;
     case 2:
@@ -2809,7 +2962,9 @@ void func_8011E824(Obj *obj) {
         case 2:
             switch (obj->unk6) {
             case 0:
+#ifndef VERSION_JP
                 func_80115F60(obj);
+#endif
                 obj->unk8C = 0;
                 obj->unk6++;
                 {

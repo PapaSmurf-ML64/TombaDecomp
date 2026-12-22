@@ -23,7 +23,9 @@ void func_8011F4A4(Obj *obj) {
         if (func_80022A50(obj)) {
             func_80123B8C(obj, 1, (u8)work->variant);
             func_8011CC8C(obj);
+#ifndef VERSION_JP
             func_80115FEC(obj);
+#endif
             obj->unk7++;
             func_8011EBCC();
         }

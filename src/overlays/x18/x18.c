@@ -104,6 +104,7 @@ void func_801158F8(Obj *obj) {
     }
 }
 
+#ifndef VERSION_JP
 extern void *D_8011BDFC[];
 extern volatile u32 D_1F8002D0;
 extern volatile u16 D_801197F0, D_801197F2, D_801197F4, D_801197F6;
@@ -173,6 +174,7 @@ void func_80115A40(Obj *obj) {
         break;
     }
 }
+#endif
 
 /* Rotate the object in range and reset its phase once the area is active. */
 void func_80115BF0(Obj *obj) {

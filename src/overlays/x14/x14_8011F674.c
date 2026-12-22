@@ -19,7 +19,9 @@ void func_8011F674(Obj *obj) {
     case 2:
         if (func_80022A50(obj)) {
             func_8011CC8C(obj);
+#ifndef VERSION_JP
             func_80115FEC(obj);
+#endif
             obj->unk20 = 20;
             obj->unk7++;
             func_8011EBCC();

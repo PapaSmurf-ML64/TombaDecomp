@@ -20,7 +20,9 @@ void func_8011EC04(Obj *obj) {
             func_8012225C(obj);
             D_8009BCC0 = 0;
             func_8011CC8C(obj);
+#ifndef VERSION_JP
             func_80115FEC(obj);
+#endif
             obj->unk20 = 20;
             obj->unk7++;
             func_8011EBCC();
