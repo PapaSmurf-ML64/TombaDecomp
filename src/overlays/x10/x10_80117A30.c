@@ -78,7 +78,9 @@ void func_80117A30(Obj *obj) {
                     D_8009BCA6 = 1;
                     D_8009BCC0[0]++;
                 }
+#ifndef VERSION_JP
                 obj->unk0 = 2;
+#endif
                 obj->unk5++;
             } else {
                 obj->unk40->w += obj->unk80 << 8;
@@ -89,15 +91,22 @@ void func_80117A30(Obj *obj) {
         obj->unk40->w += obj->unk80 << 8;
         obj->y.w += obj->unk82 << 8;
         if (func_80045310(obj, obj->unk40->h.i, (s16)(obj->y.h.i + 8))) {
+#ifndef VERSION_JP
             obj->unk0 = 2;
+#endif
             obj->unk5++;
         }
         break;
     case 3:
+#ifndef VERSION_JP
         if (obj->unkC == 8 && !obj->unk6A) {
             obj->unk0 = 2;
         }
+#endif
         if (!obj->unk1) {
+#ifdef VERSION_JP
+            obj->unk0 = 2;
+#endif
             obj->unk5++;
             obj->unk40->w = obj->unk30;
             obj->y.w = obj->unk34;

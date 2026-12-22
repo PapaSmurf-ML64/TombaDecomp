@@ -51,9 +51,11 @@ void func_8012668C(Obj *obj) {
         }
         break;
     case 2:
+#ifndef VERSION_JP
         if (*(u16 *)D_800A53BC == 61) {
             func_80028A74(0, 0, 255, 4);
         }
+#endif
         if (--obj->unk20 == -1) {
             s32 speed;
             s32 target;
@@ -461,6 +463,9 @@ void func_8012741C(Obj *obj) {
         /* fall through */
     case 1:
         if (D_1F80016E >= -233) {
+#ifdef VERSION_JP
+            D_8009BCA7 = 1;
+#endif
             D_8009BCAA = 1;
             D_800A5398.unk0 = 5;
             D_800A539C = 5;
@@ -469,7 +474,9 @@ void func_8012741C(Obj *obj) {
             func_800EDDDC(&D_800A5398, 30, 0);
             D_800A53AE = -210;
             obj->unk34 = -210 * 65536;
+#ifndef VERSION_JP
             obj->unkA7 = 0;
+#endif
             obj->unk20 = 60;
             obj->unk6++;
             D_8009C3E0 = 4;
@@ -504,8 +511,12 @@ void func_8012741C(Obj *obj) {
     case 5:
         func_801264F8(obj, 1);
         func_800EDDDC(&D_800A5398, 71, 0);
+#ifdef VERSION_JP
+        D_800A5398.y.h.i -= 18;
+#else
         obj->unkA7 = 0;
         D_800A5398.y.h.i = -226;
+#endif
         D_800A53C6 = 0;
         obj->unk34 = D_800A5398.y.w;
         obj->unk30 = D_800A5398.unk40->h.i;
@@ -513,7 +524,11 @@ void func_8012741C(Obj *obj) {
         obj->unk90 = func_800307AC(2, 26, &obj->x);
         break;
     case 6:
+#ifdef VERSION_JP
+        func_801264F8(obj, 2);
+#else
         func_801264F8(obj, 4);
+#endif
         {
             Obj *dialogue;
 
@@ -526,12 +541,20 @@ void func_8012741C(Obj *obj) {
         }
         break;
     case 7:
+#ifdef VERSION_JP
+        func_801264F8(obj, 4);
+#else
         func_801264F8(obj, 2);
+#endif
         obj->unk6++;
         obj->unk90 = func_800307AC(2, D_8012E6E8[D_8009C284], &obj->x);
         break;
     case 8:
+#ifdef VERSION_JP
+        func_801264F8(obj, 4);
+#else
         func_801264F8(obj, 2);
+#endif
         {
             Obj *dialogue;
 
@@ -601,7 +624,11 @@ void func_8012741C(Obj *obj) {
         }
         break;
     case 15:
+#ifdef VERSION_JP
+        func_801264F8(obj, 2);
+#else
         func_801264F8(obj, 4);
+#endif
         if (D_8009BCA0.unk3D == 1) {
             D_1F8001D4->unk4C = 7;
             D_1F8001D4->unk4E = 0;
@@ -649,7 +676,9 @@ void func_8012787C(Obj *obj) {
                 obj->unkF = -7;
             } else {
                 obj->unk5 = 3;
+#ifndef VERSION_JP
                 D_8009BCA7 = 1;
+#endif
             }
         }
         break;
@@ -2163,6 +2192,15 @@ void func_80129F68(Obj *obj) {
                 switch (obj->unk6) {
                 case 0:
                     if (!((D_1F8001F8 + D_1F800198) & 3)) {
+#ifdef VERSION_JP
+                        {
+                            if ((u16)(obj->x.h.i - D_1F800176 + 160) > 640) {
+                                visible = 0;
+                            } else {
+                                visible = (u16)(D_1F800186 - obj->y.h.i + 112) <= 448;
+                            }
+                        }
+#else
                         {
                             if ((u16)(obj->x.h.i - D_1F800176 + 224) > 768) {
                                 visible = 0;
@@ -2170,6 +2208,7 @@ void func_80129F68(Obj *obj) {
                                 visible = (u16)(D_1F800186 - obj->y.h.i + 120) <= 480;
                             }
                         }
+#endif
                         if (visible) {
                             obj->unk6++;
                         }
@@ -2261,6 +2300,15 @@ void func_80129F68(Obj *obj) {
                 func_80127A84(obj);
                 break;
             }
+#ifdef VERSION_JP
+            {
+                if ((u16)(obj->x.h.i - D_1F800176 + 160) > 640) {
+                    visible = 0;
+                } else {
+                    visible = (u16)(D_1F800186 - obj->y.h.i + 112) <= 448;
+                }
+            }
+#else
             {
                 if ((u16)(obj->x.h.i - D_1F800176 + 224) > 768) {
                     visible = 0;
@@ -2268,6 +2316,7 @@ void func_80129F68(Obj *obj) {
                     visible = (u16)(D_1F800186 - obj->y.h.i + 120) <= 480;
                 }
             }
+#endif
             if (!visible) {
                 obj->unk4 = 3;
             }
@@ -2408,6 +2457,15 @@ void func_80129F68(Obj *obj) {
         switch (obj->unk5) {
         case 0:
             func_80129984(obj);
+#ifdef VERSION_JP
+            {
+                if ((u16)(obj->x.h.i - D_1F800176 + 160) > 640) {
+                    visible = 0;
+                } else {
+                    visible = (u16)(D_1F800186 - obj->y.h.i + 112) <= 448;
+                }
+            }
+#else
             {
                 if ((u16)(obj->x.h.i - D_1F800176 + 224) > 768) {
                     visible = 0;
@@ -2415,6 +2473,7 @@ void func_80129F68(Obj *obj) {
                     visible = (u16)(D_1F800186 - obj->y.h.i + 120) <= 480;
                 }
             }
+#endif
             if (!visible) {
                 obj->unk4 = 3;
             }

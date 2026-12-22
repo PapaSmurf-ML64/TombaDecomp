@@ -453,7 +453,9 @@ void func_80119818(Obj *obj) {
         if (!obj->unk20) {
             D_8009BCA0.unk3D = 3;
             D_8009BCA0.unk4 = 1;
+#ifndef VERSION_JP
             D_1F8003D1 = 1;
+#endif
             obj->unk6++;
         } else {
             obj->unk20--;

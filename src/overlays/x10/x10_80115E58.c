@@ -21,13 +21,53 @@ extern u16 D_8012E3A8[][16];
 void func_80115E58(X10PartList *list, X10PartFile *file) {
     u8 count = file->count;
     s32 *offsets = file->offsets;
-    s16 start, end, lo, hi, i, j;
+    s16 start, end, lo, hi, i;
+#ifndef VERSION_JP
+    s16 j;
     s16 rect[4];
+#endif
 
     /* Keep the range clamps in each arm so GCC shares the comparison tails. */
     switch (D_8009BCCA) {
     case 0:
     case 4:
+#ifdef VERSION_JP
+        if (!D_800A38DC) {
+            start = (D_1F800176 + 80) / 80;
+            end = start + 10;
+            lo = start + 44;
+            hi = start + 54;
+            if (start < 0) {
+                start = 0;
+            }
+            if (end > 43) {
+                end = 43;
+            }
+            if (lo < 44) {
+                lo = 44;
+            }
+            if (hi >= count) {
+                hi = count - 1;
+            }
+        } else {
+            start = (D_1F800176 + func_8002D964() + 80) / 80;
+            end = start + 12;
+            lo = start + 44;
+            hi = start + 54;
+            if (start < 0) {
+                start = 0;
+            }
+            if (end > 43) {
+                end = 43;
+            }
+            if (lo < 44) {
+                lo = 44;
+            }
+            if (hi >= count) {
+                hi = count - 1;
+            }
+        }
+#else
         if (!D_800A38DC) {
             start = (D_1F800176 + 160) / 80;
             end = start + 5;
@@ -63,6 +103,7 @@ void func_80115E58(X10PartList *list, X10PartFile *file) {
                 hi = count - 1;
             }
         }
+#endif
         if (!D_8009BCA0.unk2C) {
             for (i = start; i <= end; i++) {
                 list->part[list->count] = (u8 *)file + offsets[i];
@@ -76,6 +117,12 @@ void func_80115E58(X10PartList *list, X10PartFile *file) {
         break;
     case 1:
     case 5:
+#ifdef VERSION_JP
+        for (i = 0; i < 64 && i < count; i++) {
+            list->part[list->count] = (u8 *)file + offsets[i];
+            list->count++;
+        }
+#else
         for (i = 0; i < 64; i++) {
             if (i >= count) {
                 break;
@@ -91,15 +138,24 @@ void func_80115E58(X10PartList *list, X10PartFile *file) {
             rect[3] = 1;
             LoadImage(rect, D_8012E3A8[list->frame]);
         }
+#endif
         break;
     case 2:
     case 6:
         if (!D_800A38DC) {
             start = (D_1F800176 - 260) / 80;
+#ifdef VERSION_JP
+            end = start + 10;
+#else
             end = start + 9;
+#endif
         } else {
             start = (D_1F800176 + func_8002D964() - 260) / 80;
+#ifdef VERSION_JP
+            end = start + 12;
+#else
             end = start + 10;
+#endif
         }
         if (start < 0) {
             start = 0;
@@ -112,6 +168,28 @@ void func_80115E58(X10PartList *list, X10PartFile *file) {
             list->count++;
         }
         break;
+#ifdef VERSION_JP
+    case 3:
+    case 7:
+        if (!D_800A38DC) {
+            start = (D_1F800176 + 80) / 80;
+            end = start + 10;
+        } else {
+            start = (D_1F800176 + func_8002D964() + 80) / 80;
+            end = start + 12;
+        }
+        if (start < 0) {
+            start = 0;
+        }
+        if (end >= count) {
+            end = count - 1;
+        }
+        for (i = start; i <= end; i++) {
+            list->part[list->count] = (u8 *)file + offsets[i];
+            list->count++;
+        }
+        break;
+#else
     case 3:
         if (D_1F800176 < 500) {
             start = (D_1F800176 - 37) / 160;
@@ -219,6 +297,7 @@ void func_80115E58(X10PartList *list, X10PartFile *file) {
             }
         }
         break;
+#endif
     }
 }
 
@@ -236,7 +315,9 @@ void func_801166B4(Obj *obj) {
         case 5:
             break;
         case 1:
+#ifndef VERSION_JP
             func_8001FFE8(177);
+#endif
             break;
         case 2:
             if (D_8009C62B & 0x40) {
@@ -265,12 +346,28 @@ void func_801166B4(Obj *obj) {
                 break;
             }
             /* fall through */
+#ifdef VERSION_JP
+        case 2:
+        case 5:
+            func_8011687C(obj);
+            break;
+        case 3:
+        case 4:
+            break;
+        case 1:
+            if (!(D_1F8001F8 & 0x1F)) {
+                func_8001FFE8(0xAF);
+            }
+            func_8011687C(obj);
+            break;
+#else
         case 1:
         case 2:
         case 4:
         case 5:
             func_8011687C(obj);
             break;
+#endif
         }
         break;
     case 2:
@@ -300,7 +397,11 @@ void func_8011687C(Obj *obj) {
     switch (state) {
     case 0:
         obj->unk6 = state + 1;
+#ifdef VERSION_JP
+        obj->unk20 = 10;
+#else
         obj->unk20 = 6;
+#endif
         obj->unk22 = 0;
         break;
     case 1:
@@ -311,6 +412,50 @@ void func_8011687C(Obj *obj) {
         obj->unk20 = 10;
         obj->unk22++;
 
+#ifdef VERSION_JP
+        count = *(s32 *)offset;
+        offset += 2;
+        while (count) {
+            offset += 20;
+            count--;
+        }
+        count = *(u16 *)offset;
+        offset += 2;
+        do {
+            u16 uv0, uv1, uv2, uv3;
+            u16 v0, v1, v2, v3;
+            s16 nextV3;
+
+            uv0 = offset[2];
+            uv1 = offset[4];
+            uv2 = offset[6];
+            uv3 = offset[8];
+            offset[2] = uv0 & 255;
+            offset[4] = uv1 & 255;
+            offset[6] = uv2 & 255;
+            offset[8] = uv3 & 255;
+            v0 = uv0 >> 8;
+            v1 = uv1 >> 8;
+            v2 = uv2 >> 8;
+            v3 = uv3 >> 8;
+            if (obj->unk22 & 1) {
+                nextV0 = v0 + 96;
+                nextV1 = v1 + 96;
+                nextV2 = v2 + 96;
+                nextV3 = v3 + 96;
+            } else {
+                nextV0 = v0 - 96;
+                nextV1 = v1 - 96;
+                nextV2 = v2 - 96;
+                nextV3 = v3 - 96;
+            }
+            offset[2] |= (u16)nextV0 << 8;
+            offset[4] |= (u16)nextV1 << 8;
+            offset[6] |= (u16)nextV2 << 8;
+            offset[8] |= (u16)nextV3 << 8;
+            offset += 26;
+        } while (--count);
+#else
         count = *(s32 *)offset;
         offset += 2;
         while (count) {
@@ -445,6 +590,7 @@ void func_8011687C(Obj *obj) {
             offset += 26;
             count--;
         }
+#endif
         break;
     }
 }

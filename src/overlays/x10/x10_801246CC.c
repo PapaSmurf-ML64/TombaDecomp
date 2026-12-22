@@ -6,6 +6,74 @@ void func_80125120(Obj *obj);
 extern SBoxAttr D_8012E6D0[];
 extern u8 D_8009C4AB;
 
+#ifdef VERSION_JP
+extern void func_8001F158(s16);
+extern void func_80020C00(s32);
+extern void func_8001F1C0(void);
+extern void func_80017154(s32, void *);
+extern void func_8002065C(void);
+
+/* JP-only transition sequence handler for stage exit/fade and event 22. */
+void func_jp_x10_80123744(Obj *obj, s32 arg) {
+    switch (obj->unk5) {
+    case 0:
+        obj->unk5++;
+        obj->unk6 = 0;
+        break;
+    case 1:
+        switch (obj->unk6) {
+        case 0:
+            func_8001F158((s16)arg);
+            D_800A539C = 5;
+            D_800A539D = 98;
+            D_8009BCA7 = 1;
+            D_8009BCA0.unk3D = 3;
+            obj->unk6++;
+            break;
+        case 1:
+            if (D_8009BCA0.unk3D == 1) {
+                *(u8 *)0x1F8001CC = 1;
+                *(u8 *)0x1F8001CD = arg;
+                *(s16 *)0x1F8001C6 = 2;
+                func_80020C00(0);
+                func_80017154(1, func_8001F1C0);
+                obj->unk5 = 10;
+                obj->unk6 = 0;
+            }
+            break;
+        }
+        break;
+    case 2:
+        switch (obj->unk6) {
+        case 0:
+            D_8009BCA0.unk3D = 4;
+            func_8002065C();
+            obj->unk6++;
+            /* fall through */
+        case 1:
+            if (!D_8009BCA0.unk3D) {
+                D_800A544A = 0;
+                D_800A539C = 1;
+                D_800A539D = 0;
+                D_800A539E = 0;
+                D_8009BCA7 = 0;
+                func_8001E31C(22, 0);
+                obj->unk5 = 0;
+            }
+            break;
+        }
+        /* fall through */
+    case 10:
+        D_8009C0FC = 10;
+        D_8009C0FE = 0;
+        D_8009C108 = 0;
+        D_1F8001D4->unk4C = 7;
+        D_1F8001D4->unk4E = 0;
+        break;
+    }
+}
+#endif
+
 /* This overlay stores its 16-bit continuation state across info3's unkC2 and padC3. */
 #define X10_NEXT_STATE(obj) (*(u16 *)((u8 *)(obj) + 0xC2))
 

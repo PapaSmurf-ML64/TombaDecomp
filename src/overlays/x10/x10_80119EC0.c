@@ -84,8 +84,13 @@ void func_8011A0A4(Obj *obj) {
         if (obj->unk3 == 0) {
             obj->unk0 = 2;
         } else if (obj->unk3 == 1) {
+#ifdef VERSION_JP
+            obj->unk6C = 30;
+            obj->unk6E = 38;
+#else
             obj->unk6C = 14;
             obj->unk6E = 22;
+#endif
             obj->unk70 = 4;
             obj->unk72 = 8;
         } else {
@@ -105,11 +110,13 @@ void func_8011A0A4(Obj *obj) {
         if (obj->unk98) {
             func_80119EC0(obj);
         }
+#ifndef VERSION_JP
         if (obj->unk3 == 1 && !obj->unk98 && D_1F80016A > 3200 && D_1F80016E >= -39) {
             obj->unk98 = 1;
             obj->unk6B = 1;
             func_80119EC0(obj);
         }
+#endif
         break;
     case 2:
         break;
@@ -137,7 +144,11 @@ void func_8011A270(Obj *obj) {
         break;
     }
     case 1:
+#ifdef VERSION_JP
+        func_80022E44(obj);
+#else
         func_80022C08(obj, 0x80);
+#endif
         break;
     case 2:
         break;

@@ -32,11 +32,15 @@ void func_80115930(Obj *obj) {
         func_8002BB9C((u8 *)obj);
         break;
     case 2:
+#ifndef VERSION_JP
         if (D_8009BCCA == 8) {
             func_8002A334(obj);
         } else {
             D_8007C59C[obj->unk3](obj);
         }
+#else
+        D_8007C59C[obj->unk3](obj);
+#endif
         switch (D_8009BCCA) {
         case 0:
         case 4:
@@ -56,11 +60,19 @@ void func_80115930(Obj *obj) {
         case 5:
             if (D_800A543A == 2) {
                 if (D_1F800172 < -70) {
+#ifdef VERSION_JP
+                    if (D_1F80016A < 500) {
+                        func_80029BD8((u8 *)obj, 1, 0);
+                    } else if (D_1F80016A >= 801) {
+                        func_80029BD8((u8 *)obj, 1, 1);
+                    }
+#else
                     if (D_1F80016A < 540) {
                         func_80029BD8((u8 *)obj, 1, 0);
                     } else if (D_1F80016A >= 781) {
                         func_80029BD8((u8 *)obj, 1, 1);
                     }
+#endif
                 }
             } else if (D_8009C62B & 0x40) {
                 if (D_1F80016A >= 1159 && D_1F80016E >= -369) {

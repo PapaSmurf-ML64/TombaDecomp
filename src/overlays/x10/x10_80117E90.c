@@ -74,10 +74,12 @@ void func_80118024(Obj *obj) {
     switch (state) {
     case 0:
         if (*(s16 *)0x1F800172 == 90 && *(s16 *)0x1F80016E >= -84) {
+#ifndef VERSION_JP
             busy = &D_8009BCA7;
             if (*busy) {
                 break;
             }
+#endif
             if (obj->unk3 == 0) {
                 if ((u32)(*(u16 *)0x1F80016A - 1675) > 68) {
                     break;
@@ -88,7 +90,11 @@ void func_80118024(Obj *obj) {
             obj->unk6 = state + 1;
             obj->unk20 = 16;
             D_8009C26E = 0;
+#ifdef VERSION_JP
+            D_8009BCA7 = 1;
+#else
             *busy = 1;
+#endif
             D_8009BCA0.unk0 = 1;
             D_8009BCA0.unk6 = 1;
         }

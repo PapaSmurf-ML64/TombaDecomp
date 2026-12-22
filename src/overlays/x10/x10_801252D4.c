@@ -19,6 +19,9 @@ void func_801252D4(Obj *obj) {
         obj->unk6++;
         break;
     case 1:
+#ifdef VERSION_JP
+        D_8009BCA6 = 1;
+#endif
         func_8001E31C(0x7E, 0);
         obj->unk20 = 300;
         obj->unk6++;
@@ -79,6 +82,16 @@ void func_801252D4(Obj *obj) {
         break;
     case 8:
         {
+#ifdef VERSION_JP
+            D_800A539C = 5;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            D_8009BCA7 = 1;
+            D_8009BCAA = 1;
+            pos = *(SPos *)&obj->x;
+            obj->unk90 = func_800307AC(5, 9, &pos);
+            subtype = obj->unk3;
+#else
             SPos *posPtr;
 
             D_800A539C = 5;
@@ -98,6 +111,7 @@ void func_801252D4(Obj *obj) {
                 obj->unk90 = func_800307AC(5, 9, posPtr);
             } while (0);
             subtype = obj->unk3;
+#endif
         }
     talkAnim:
         obj->unk24 = D_8012E6DC[subtype].anims[2];
@@ -106,6 +120,22 @@ void func_801252D4(Obj *obj) {
         break;
     case 9:
         if (obj->unk90->unk4 == 2) {
+#ifdef VERSION_JP
+            obj->unk90->unk4 = 3;
+            obj->unk24 = D_8012E6DC[obj->unk3].anims[0];
+            func_80022A24(obj, 0);
+            D_800A539C = 1;
+            D_8009BCA7 = 0;
+            D_8009BCAA = 0;
+            D_8009BCA6 = 0;
+            D_800A544A = 0;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            obj->unk2E = 1;
+            obj->unk68 = 0;
+            obj->unk5 = 0;
+            obj->unk6 = 0;
+#else
             u8 *hp = &D_8009BCD8;
             obj->unk90->unk4 = 3;
             if (*hp < D_8009BCD9) {
@@ -127,6 +157,7 @@ void func_801252D4(Obj *obj) {
             obj->unk68 = 0;
             obj->unk5 = 0;
             obj->unk6 = 0;
+#endif
         }
         break;
     }
@@ -137,6 +168,16 @@ void func_801257D4(Obj *obj) {
     SPos pos;
 
     switch (obj->unk6) {
+#ifdef VERSION_JP
+    case 0:
+        D_800A539C = 5;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        obj->unk6++;
+        break;
+#endif
     case 2:
         pos = *(SPos *)&obj->x;
         obj->unk90 = func_800307AC(5, 10, &pos);
@@ -166,6 +207,16 @@ void func_801257D4(Obj *obj) {
             obj->unk6 = 15;
         }
         break;
+#ifdef VERSION_JP
+    case 5:
+        D_800A539C = 5;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        obj->unk6++;
+        break;
+#endif
     case 7:
         pos = *(SPos *)&obj->x;
         obj->unk90 = func_800307AC(5, 12, &pos);
@@ -202,6 +253,22 @@ void func_801257D4(Obj *obj) {
             goto lastDialogue;
         }
         break;
+#ifdef VERSION_JP
+    case 11:
+        D_800A539C = 5;
+        D_800A539D = 0;
+        D_800A539E = 0;
+        D_8009BCA7 = 1;
+        D_8009BCAA = 1;
+        obj->unk6++;
+        break;
+    case 1:
+    case 6:
+    case 12:
+        D_8009BCA6 = 1;
+        obj->unk6++;
+        break;
+#else
     case 0:
     case 5:
     case 11:
@@ -217,6 +284,7 @@ void func_801257D4(Obj *obj) {
     case 12:
         obj->unk6++;
         break;
+#endif
     case 13:
     lastDialogue:
         pos = *(SPos *)&obj->x;
@@ -233,6 +301,9 @@ void func_801257D4(Obj *obj) {
             D_800A539C = 1;
             D_8009BCA7 = 0;
             D_8009BCAA = 0;
+#ifdef VERSION_JP
+            D_8009BCA6 = 0;
+#endif
             D_800A544A = 0;
             D_800A539D = 0;
             D_800A539E = 0;
@@ -261,6 +332,9 @@ void func_80125BF4(Obj *obj) {
         obj->unk6++;
         break;
     case 1:
+#ifdef VERSION_JP
+        D_8009BCA6 = 1;
+#endif
         if (D_8009C1A5 == 0xFF) {
             obj->unk6 = !D_8009C296[1] ? 15 : 18;
         } else {
@@ -348,12 +422,17 @@ void func_80125BF4(Obj *obj) {
             obj->unk90->unk4 = 3;
             obj->unk24 = D_8012E6DC[obj->unk3].anims[0];
             func_80022A24(obj, 0);
+#ifdef VERSION_JP
+            func_8001E220(0x74, 0, 0);
+            obj->unk20 = 300;
+#else
             if (!D_8009C180) {
                 func_8001E220(0x74, 0, 0);
                 obj->unk20 = 300;
             } else {
                 obj->unk20 = 1;
             }
+#endif
             obj->unk6++;
         }
         break;
@@ -384,6 +463,9 @@ void func_80125BF4(Obj *obj) {
         D_800A539C = 1;
         D_8009BCA7 = 0;
         D_8009BCAA = 0;
+#ifdef VERSION_JP
+        D_8009BCA6 = 0;
+#endif
         D_800A544A = 0;
         D_800A539D = 0;
         D_800A539E = 0;

@@ -88,7 +88,11 @@ void func_801186C4(Obj *obj) {
             obj->unk2E = 2;
         } else {
             obj->unk2E = 0;
+#ifdef VERSION_JP
+            if (obj->unk7C >= 0) {
+#else
             if (obj->unk7C <= 0) {
+#endif
                 obj->unk2E = 1;
             }
         }
@@ -96,15 +100,27 @@ void func_801186C4(Obj *obj) {
     switch (obj->unk2E) {
     case 0:
         obj->unk80 += obj->unk7C >> 1;
+#ifdef VERSION_JP
+        if (obj->unk80 > 0x600) {
+            obj->unk80 = 0x600;
+        }
+#else
         if (obj->unk80 > 0xC00) {
             obj->unk80 = 0xC00;
         }
+#endif
         break;
     case 1:
         obj->unk80 += obj->unk7C >> 1;
+#ifdef VERSION_JP
+        if (obj->unk80 < -0x600) {
+            obj->unk80 = -0x600;
+        }
+#else
         if (obj->unk80 < -0xC00) {
             obj->unk80 = -0xC00;
         }
+#endif
         break;
     case 2:
         if (obj->unk80) {

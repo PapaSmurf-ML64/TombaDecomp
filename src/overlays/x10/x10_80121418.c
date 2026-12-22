@@ -570,6 +570,7 @@ void func_801223F0(Obj *obj) {
     }
 }
 
+#ifndef VERSION_JP
 /* Start player event 13 and release the event flags after 250 ticks. */
 void func_80122650(Obj *obj) {
     switch (obj->unk6) {
@@ -607,6 +608,7 @@ void func_80122650(Obj *obj) {
         break;
     }
 }
+#endif
 
 /* Move upward between the parent's sides, then save the new relative position. */
 void func_801227E8(Obj *obj) {
@@ -885,13 +887,29 @@ void func_80123038(Obj *obj) {
         func_80022E44(obj);
         switch (obj->unk5) {
         case 0:
+#ifdef VERSION_JP
+            if (obj->unk6 == 0) {
+                obj->unkF = -7;
+                obj->unk24 = D_80131140[1];
+                func_800229FC(obj);
+                obj->unk8C = 0;
+                obj->unk6++;
+                obj->unk1C |= 0x80;
+            }
+#else
             func_80122650(obj);
+#endif
             break;
         case 1:
         case 2:
             if (obj->unk6 == 0) {
                 obj->unk24 = D_80131140[1];
                 func_800229FC(obj);
+#ifdef VERSION_JP
+                if (D_8009C217 == 1 && !D_8009C41C) {
+                    func_8001E220(178, 0, 0);
+                }
+#endif
                 D_8009BCC1--;
                 func_80029788(16, 1, 1);
                 if (D_8009BCC8 == 1) {
