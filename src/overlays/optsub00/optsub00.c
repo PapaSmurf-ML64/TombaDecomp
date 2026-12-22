@@ -986,12 +986,19 @@ void func_800E8E78(s32 start, s32 mode) {
     s16 coord = start;
     OptText t;
 
+#ifdef VERSION_EU_SLOT_1
+#define OPT_ARC_HALF 40
+#define OPT_ARC_SPAN 80
+#else
+#define OPT_ARC_HALF 32
+#define OPT_ARC_SPAN 64
+#endif
     while (*glyph != -3) {
-        if (((coord + 32) & 0xFF) < 64 && index == -1) {
+        if (((coord + OPT_ARC_HALF) & 0xFF) < OPT_ARC_SPAN && index == -1) {
             index = 0;
         }
         if (*glyph != 0) {
-            if (((coord + 32) & 0xFF) < 64) {
+            if (((coord + OPT_ARC_HALF) & 0xFF) < OPT_ARC_SPAN) {
                 func_800E90CC(*glyph, index, -1, *palette++);
             } else {
                 func_800E90CC(*glyph, coord, 4, *palette++);
@@ -1003,6 +1010,8 @@ void func_800E8E78(s32 start, s32 mode) {
         glyph++;
         coord += 4;
     }
+#undef OPT_ARC_HALF
+#undef OPT_ARC_SPAN
 #ifdef VERSION_EU
 #define OPT_PREVIEW_LABEL_Y 184
 #else

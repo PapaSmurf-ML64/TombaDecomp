@@ -322,14 +322,14 @@ def generate_slot_overlay_cfg(slot, ovl):
         if sym.startswith("D_eu0_"):
             continue
         addr0 = int(addr_hex, 16)
-        if sym in main_syms and addr0 < 0x800E7B28:
-            addr_s = main_syms[sym]
-        elif sym in votes:
+        if sym in votes:
             top = best_vote(votes[sym])
             if isinstance(top, tuple) and top[0] == "delta":
                 addr_s = (addr0 + top[1]) & 0xFFFFFFFF
             else:
                 addr_s = top
+        elif sym in main_syms and addr0 < 0x800E7B28:
+            addr_s = main_syms[sym]
         elif addr0 >= 0x800E7B28:
             addr_s = addr0 + ovl_delta
         else:

@@ -194,10 +194,8 @@ def build_main(reg, do_split=False, jobs=4):
     exp = yaml_sha1(yml)
     ok = (got == exp)
     print(f"[{reg}] {meta['bin']}: {'OK' if ok else 'FAILED'}")
-    if not ok:
-        return False
 
-    # Refresh main_syms.ld and main_syms_abs.txt
+    # Refresh main_syms.ld and main_syms_abs.txt whenever ELF linked cleanly
     nm_out = subprocess.check_output([CROSS + "nm", str(elf)], text=True, env={**os.environ, "LC_ALL": "C"})
     msyms = set()
     for line in nm_out.splitlines():
@@ -220,7 +218,7 @@ def build_main(reg, do_split=False, jobs=4):
         attrs = "type:func absolute:True" if "type:func" in line else "absolute:True"
         abs_lines.append(f"{base} // {attrs}")
     (build_dir / "main_syms_abs.txt").write_text("\n".join(abs_lines) + "\n")
-    return True
+    return ok
 
 
 def build_overlay(reg, ovl, do_split=False, jobs=4):
