@@ -1,0 +1,471 @@
+#include "common.h"
+#include "agentC_script.h"
+
+extern s32 D_8007912C[];
+extern u8 D_80077FA8;
+s32 func_80020778(s16);
+extern s32 func_80020EEC(s32, s32);
+s32 func_80021D70(s32);
+extern void func_80021340(void);
+extern void func_8006E048(void);
+extern void SsEnd(void);
+extern void SpuSetKey(s32, s32);
+extern void SsSeqSetVol(s16, s16, s16);
+extern u8 D_8007775C[];
+extern s16 D_1F8003A8[];
+extern s16 D_80078F80[];
+extern u8 D_800791A0[][8];
+extern s32 SpuReserveReverbWorkArea(s32);
+extern s32 SpuSetReverbDepth(void *);
+extern u32 SpuSetReverbVoice(s32, u32);
+extern s32 func_8001FF28(s32);
+extern s16 D_800A3030[];
+extern s16 D_800A2790, D_8009B074, D_8009B078;
+extern u8 D_1F8001CF;
+extern void func_8001758C(void);
+extern u8 D_800778E4[], D_800778E5[];
+extern Frame8 *D_80077AEC[];
+typedef struct { s32 a, b; } IntPair;
+extern IntPair D_8009E748[];
+extern s32 D_1F800298, D_1F8002AC, D_1F800200;
+extern s32 D_80078EB0[];
+extern u16 D_800A2818, D_8009C9F8;
+/* Keep the transition flag and mode stores ordered. */
+extern volatile u8 D_800A3941;
+extern volatile u16 D_800A3952, D_800A3956;
+extern u16 D_800A3954;
+extern u16 D_1F8003B8, D_1F8003BA;
+extern u8 D_8009E438[];
+extern s16 D_800A3050[], D_8009BC48[];
+extern s16 D_8009BC28[];
+extern u8 D_800B3188[], D_800C3188[], D_800D3188[], D_800D5188[];
+
+extern u8 D_8009BCDC, D_8009BCCF;
+void func_800223A0(s32);
+void func_800222B8(s32, s32);
+void func_80020FAC(void);
+s32 func_800E9438(void);
+
+extern s32 D_8009C658[], D_8009C758[];
+
+typedef struct {
+    s16 id;
+    u8 slot;
+    u8 tag;
+    s32 dest;
+    s32 size;
+    s32 offset;
+    s32 flags;
+} Resource;
+
+extern s32 D_8009C8B0;
+extern IntPair *D_1F800288;
+extern Resource *D_1F80028C;
+extern void *D_1F800290;
+extern u32 D_1F800294, D_80077D50[][2];
+s32 CdSync(s32, void *);
+s32 CdRead(s32, void *, s32);
+s32 CdReadSync(s32, void *);
+void SsVabClose(s16);
+u32 SpuSetTransferStartAddr(u32);
+u32 SpuWrite(void *, u32);
+s32 SpuIsTransferCompleted(s32);
+s16 SsVabFakeHead(void *, s16, u32);
+s16 SsVabFakeBody(s16);
+
+/* The loader keeps its primary state in the last halfword of STask.pad14. */
+#define LOADER_STATE (*(u16 *)((u8 *)D_1F8001D4 + 0x48))
+
+/* Read queued resources and dispatch decompression, image uploads and sound banks. */
+void func_80021340(void) {
+    TileRect rect;
+    u8 mode;
+    s32 status;
+    s32 start, i, headers, bodies;
+    /* Keep the resolved length in s2 across the SPU calls. */
+    register s32 transferSize asm("s2");
+    u32 *block, *bodyBase, *bodyCursor;
+    u32 *headerCursor;
+    /* Keep the header base in s3 so the count is read through the cursor. */
+    register u32 *headerBase asm("s3");
+    u32 offset;
+    u32 addr;
+    void *src;
+    void *dest;
+
+    D_1F8001CE = 0;
+    D_8009C8B0 = 0;
+    mode = 0x80;
+    LOADER_STATE = 0;
+    D_1F8001D4->unk4A = 0;
+    while (!CdControl(14, &mode, 0)) {
+    }
+    for (;;) {
+        switch (LOADER_STATE) {
+        case 0:
+            if (D_1F80029C != D_1F8002A0) {
+                LOADER_STATE++;
+            }
+            break;
+        case 1:
+            D_1F800288 = &D_8009E748[D_1F8002A0];
+            D_1F80028C = (Resource *)D_1F800288->a;
+            CdControlF(2, D_800791A0[D_1F80028C->id]);
+            LOADER_STATE++;
+            break;
+        case 2:
+            status = CdSync(1, 0);
+            if (status == 2) {
+                LOADER_STATE++;
+            } else if (status == 5) {
+                s32 count = D_8009C8B0;
+                LOADER_STATE = 1;
+                D_8009C8B0 = count + 1;
+            }
+            break;
+        case 3:
+            D_1F800294 = (*(u32 *)&D_800791A0[D_1F80028C->id][4] + 2047) >> 11;
+            switch (D_1F80028C->flags & 15) {
+            case 0:
+            case 3:
+                if (D_1F80028C->flags & 16) {
+                    D_1F800290 = D_800B3188;
+                } else {
+                    D_1F800290 = D_800A3348;
+                }
+                break;
+            case 1:
+            case 2:
+            case 4:
+                D_1F800290 = (void *)D_1F800288->b;
+                break;
+            }
+            if (!CdRead(D_1F800294, D_1F800290, 0x80)) {
+                D_8009C8B0++;
+            } else {
+                LOADER_STATE++;
+            }
+            break;
+        case 4:
+            status = CdReadSync(1, 0);
+            if (!status) {
+                LOADER_STATE++;
+            } else if (status == -1) {
+                s32 count = D_8009C8B0;
+                LOADER_STATE = 1;
+                D_8009C8B0 = count + 1;
+            }
+            break;
+        case 5:
+            switch (D_1F8001D4->unk4A) {
+            case 0:
+                switch (D_1F80028C->flags & 15) {
+                case 0:
+                    switch (D_1F80028C->tag & 0xF0) {
+                    case 0x10: D_1F8001D4->unk4A = 2; break;
+                    case 0x90: D_1F8001D4->unk4A = 5; break;
+                    }
+                    break;
+                case 1:
+                    D_1F8001D4->unk4A++;
+                    break;
+                case 2:
+                case 4:
+                    if ((D_1F80028C->tag & 0xF0) == 0x90) {
+                        D_1F8001D4->unk4A = 5;
+                    } else {
+                        goto finish;
+                    }
+                    break;
+                case 3:
+                    D_1F8001D4->unk4A = 4;
+                    break;
+                }
+                break;
+            case 1:
+                if (D_1F80028C->flags & 16) {
+                    func_8003EF50((void *)D_1F800288->b, D_800B3188);
+                } else {
+                    func_8003EF50((void *)D_1F800288->b, D_800A3348);
+                }
+                D_1F8001D4->unk4A++;
+                /* Fall through to upload the decompressed image. */
+            case 2:
+                /* Image descriptors pack the rectangle into the size and offset words. */
+                rect.x = ((s16 *)D_1F80028C)[4];
+                rect.y = ((s16 *)D_1F80028C)[5];
+                rect.w = ((s16 *)D_1F80028C)[6];
+                rect.h = ((s16 *)D_1F80028C)[7];
+                if (D_1F80028C->flags & 16) {
+                    LoadImage(&rect, D_800B3188);
+                } else {
+                    LoadImage(&rect, D_800A3348);
+                }
+                D_1F8001D4->unk4A++;
+                break;
+            case 3:
+                DrawSync(0);
+                goto finish;
+            case 4:
+                /* Fetch the destination before selecting the source buffer. */
+                if (D_1F80028C->flags & 16) {
+                    do {
+                        dest = (void *)D_1F800288->b;
+                    } while (0);
+                    src = D_800B3188;
+                } else {
+                    do {
+                        dest = (void *)D_1F800288->b;
+                    } while (0);
+                    src = D_800A3348;
+                }
+                func_8003EF50(src, dest);
+                goto finish;
+            case 5:
+                start = D_1F80028C->tag & 15;
+                if (start == 15) {
+                    start = 0;
+                }
+                block = (u32 *)D_1F800288->b;
+                offset = block[1];
+                headerBase = (u32 *)((u8 *)block + offset);
+                headerCursor = headerBase;
+                offset = block[0];
+                bodyBase = (u32 *)((u8 *)block + offset);
+                bodyCursor = bodyBase;
+                headers = *headerCursor / 4 - 1;
+                bodies = *bodyCursor / 4 - 1;
+                for (i = 0; i < headers; i++) {
+                    if (D_1F8003A8[start + i] != -1) {
+                        SsVabClose(D_1F8003A8[start + i]);
+                    }
+                }
+                for (i = 0; i < headers; i++) {
+                    /* Load the relative header offset into v0 before indexing the table. */
+                    register u32 value asm("v0") = *headerCursor++;
+                    D_8009C758[start + i] = (s32)headerBase + value;
+                }
+                for (i = 0; i < bodies; i++) {
+                    D_8009C658[start + i] = (s32)bodyBase + *bodyCursor++;
+                }
+                addr = D_80077D50[((s16 *)D_1F80028C)[7]][0];
+                for (i = 0; i < headers; i++) {
+                    s32 length;
+
+                    if (i == headers - 1) {
+                        length = (s32)bodyBase + *bodyCursor - D_8009C658[start + i];
+                    } else {
+                        length = D_8009C658[start + i + 1] - D_8009C658[start + i];
+                    }
+                    transferSize = length;
+                    SpuSetTransferStartAddr(addr);
+                    SpuWrite((void *)D_8009C658[start + i], transferSize);
+                    SpuIsTransferCompleted(1);
+                    D_1F8003A8[start + i] = SsVabFakeHead((void *)D_8009C758[start + i], -1, addr);
+                    SsVabFakeBody(D_1F8003A8[start + i]);
+                    addr += transferSize;
+                }
+            finish:
+                D_1F8001D4->unk4A = 0;
+                LOADER_STATE++;
+                break;
+            }
+            break;
+        case 6:
+            D_1F8002A0 = (D_1F8002A0 + 1) & 127;
+            if (D_1F80029C == D_1F8002A0) {
+                D_1F8001CE = 1;
+                func_80017208();
+            } else {
+                LOADER_STATE = 1;
+                D_1F8001D4->unk4A = 0;
+            }
+            break;
+        }
+        func_800171D4(1);
+    }
+}
+
+#undef LOADER_STATE
+
+/* Stub returning 0. */
+s32 func_80021B7C(void) { return 0; }
+
+/* Append (y,x) to the 128-entry ring buffer D_8009E748. */
+void func_80021B84(s32 x, s32 y) { s32 i = D_1F80029C; D_8009E748[i].a = y; D_8009E748[i].b = x; D_1F80029C = (i + 1) & 0x7F; }
+
+/* Load sound bank entry i. */
+void func_80021BC4(s32 a, s32 i) { func_80021D70(D_8007912C[i]); }
+
+/* Start the sound loader thread (slot 2, func_80021340). */
+void func_80021BF4(void) { D_1F8001CE = 0; func_80017154(2, func_80021340); }
+
+extern u8 D_1F8003D2;
+extern s32 D_800782F8[];
+extern u16 D_801FD8E0;
+/* Load sound bank i (if not already loaded) and wait for the loader thread. */
+void func_80021C24(s32 i)
+{
+    if (D_1F8003D2 != i + 1) {
+        D_1F8003D2 = i + 1;
+        func_80021D70(D_800782F8[i]);
+        D_1F8001CE = 0;
+        func_80017154(2, func_80021340);
+        while (D_1F8001CE == 0) {
+            if (D_801FD8E0 == 0) break;
+            func_800171D4(1);
+        }
+    }
+}
+
+/* Sound bank table: per bank, [0] header entry, [1..] sub-bank entries. */
+extern s32 *D_80079150[];
+extern s32 D_1F8002A4[], D_1F8002B0;
+/* Load sound bank a header (or key off all voices when c == 0) and its sub-bank b; remember load addresses. */
+void func_80021CC8(s32 a, s32 b, s32 c)
+{
+    s32 *t;
+    if (c == 0) {
+        func_80021180(1);
+    } else {
+        t = D_80079150[a];
+        func_80021D70(*t);
+        D_1F8002A4[0] = D_1F800298;
+    }
+    t = D_80079150[a];
+    func_80021D70(t[b + 1]);
+    D_1F8002B0 = D_1F800298;
+}
+
+extern u8 D_800E7388[], D_80097FA8[];
+
+/* Each scalar scratchpad symbol names the first slot in a table. */
+typedef u8 *ResourcePointers[];
+typedef s32 ResourceAddresses[];
+typedef ScriptHeader *ScriptPointers[];
+
+/* Queue individual and grouped resources and save the next aligned load address. */
+s32 func_80021D70(s32 address) {
+    Resource *desc = (Resource *)address;
+    s32 dest, saved;
+    s32 redirected = 0;
+    s32 index;
+
+    /* The first descriptor must supply a destination or restore a saved slot. */
+    while (desc->id != -1) {
+        if ((desc->tag & 0xD0) != 0xD0 && desc->tag != 0x55 && redirected == 1) {
+            dest = saved;
+            redirected = 0;
+        }
+        if (desc->dest) {
+            dest = desc->dest;
+        }
+        if (desc->slot != 255) {
+            if (desc->slot < 128) {
+                D_1F8002A4[desc->slot] = dest;
+            } else {
+                dest = D_1F8002A4[desc->slot & 127];
+            }
+        }
+        if (desc->tag == 0xF0) {
+            saved = dest;
+            dest = (s32)D_800E7388;
+            redirected = 1;
+        } else if (desc->tag == 0xF8) {
+            redirected = 1;
+            saved = dest;
+            dest = (s32)D_80097FA8;
+        }
+        D_8009E748[D_1F80029C].a = (s32)desc;
+        D_8009E748[D_1F80029C].b = dest;
+        D_1F80029C = (D_1F80029C + 1) & 127;
+        /* Separate ignored tags preserve the two switch layouts. */
+        if ((desc->flags & 15) < 3) {
+            index = desc->tag & 15;
+            switch (desc->tag & 0xF0) {
+            case 0: break;
+            case 0x10: break;
+            case 0x20: break;
+            case 0x30: D_1F8002C8[index] = dest; break;
+            case 0x40: (*(ResourcePointers *)&D_1F800310)[index] = (u8 *)dest; break;
+            case 0x50: (*(ResourceAddresses *)&D_1F800330)[index] = dest; break;
+            case 0x60: (*(ResourcePointers *)&D_1F800348)[index] = (u8 *)dest; break;
+            case 0x70: D_1F800308[index] = (u8 *)dest; break;
+            case 0x80: D_1F800358[index] = dest; break;
+            case 0x90: break;
+            case 0xA0: break;
+            case 0xB0: D_8009C998[index] = (void *)dest; break;
+            case 0xC0: (*(ScriptPointers *)&D_1F8002B8)[index] = (ScriptHeader *)dest; break;
+            case 0xD0: D_1F800398[index] = dest; break;
+            }
+            if ((desc->tag & 0xF0) != 0x10) {
+                dest += desc->size;
+            }
+            desc++;
+        } else {
+            do {
+                index = desc->tag & 15;
+                switch (desc->tag & 0xF0) {
+                case 0: break;
+                case 0x10: break;
+                case 0x20: break;
+                case 0x30: D_1F8002C8[index] = dest; break;
+                case 0x40: (*(ResourcePointers *)&D_1F800310)[index] = (u8 *)dest; break;
+                case 0x50: (*(ResourceAddresses *)&D_1F800330)[index] = dest; break;
+                case 0x60: (*(ResourcePointers *)&D_1F800348)[index] = (u8 *)dest; break;
+                case 0x70: D_1F800308[index] = (u8 *)dest; break;
+                case 0x80: D_1F800358[index] = dest; break;
+                case 0x90: D_8009C658[index] = dest; break;
+                case 0xA0: D_8009C758[index] = dest; break;
+                case 0xB0: D_8009C998[index] = (void *)dest; break;
+                case 0xC0: (*(ScriptPointers *)&D_1F8002B8)[index] = (ScriptHeader *)dest; break;
+                case 0xD0: D_1F800398[index] = dest; break;
+                }
+                if ((desc->tag & 0xF0) != 0x10) {
+                    dest += desc->size;
+                }
+                desc++;
+            } while (desc->flags == -1);
+        }
+        /* Fall through to round up to the next word. */
+        switch (dest & 3) {
+        case 1: dest++;
+        case 2: dest++;
+        case 3: dest++;
+        }
+    }
+    if (redirected == 1) {
+        D_1F800298 = saved;
+    } else {
+        D_1F800298 = dest;
+    }
+    return 0;
+}
+
+extern s32 D_800782F4;
+extern s32 D_80099C44[];
+
+/* Clear any cached group, queue an entry and optionally start the loader. */
+void func_800222B8(s32 i, s32 start) {
+    if (D_1F8003D2) {
+        D_1F8003D2 = 0;
+        func_80021D70(D_800782F4);
+        D_1F8001CE = 0;
+        func_80017154(2, func_80021340);
+        while (!D_1F8001CE) {
+            if (!D_801FD8E0) {
+                break;
+            }
+            func_800171D4(1);
+        }
+    }
+    func_80021D70(D_80099C44[i]);
+    if (start) {
+        D_1F8001CE = 0;
+        func_80017154(2, func_80021340);
+    }
+}
+
+/* Queue sound data entry i and save the resulting destination cursor. */
+void func_800223A0(s32 i) { func_80021D70(D_80078EB0[i]); D_1F8002AC = D_1F800298; }
+

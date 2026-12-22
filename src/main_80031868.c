@@ -1,0 +1,569 @@
+#include "common.h"
+#include "agentM4_list.h"
+#include "gte_macros.h"
+
+extern s16 D_800B0778;
+extern u8 D_1F8001BA;
+void func_8001D610(s32);
+extern s32 D_80012354[];
+extern u8 D_80014C94[], D_80014C8C[];
+/* Per-type sprite setup table (12-byte entries). */
+typedef struct {
+    u16 unk0;   /* -> obj +0x1E */
+    u8 pad2[2];
+    s16 unk4;   /* index into scratchpad D_1F8002C8[] (texture/model data) */
+    u8 pad6[2];
+    s32 *tbl;   /* per-variant anim data */
+} AnimSetA;
+extern AnimSetA D_8007D2E8[];
+typedef struct { s32 x, y, z; } Vec3A;
+extern u8 *D_8009B6A0;
+extern s32 D_1F8002CC;
+extern void func_800E7DF8(Obj *, s32, s32);
+extern void func_800E8A30(Obj *, s32, s32);
+extern void func_800E8758(Obj *, s32, s32);
+void func_800316EC(u8 *, s16);
+extern s32 D_80012368[];
+
+extern void (*D_8007C848[])(u8 *);
+
+/* Follow the parent at an eight-pixel offset selected by its direction. */
+
+void func_800EFC0C(Obj *);
+void func_800F026C(Obj *);
+void func_800F0A60(Obj *);
+void func_800F0590(Obj *);
+
+/* Dispatch the current stage to its info2 object handler. */
+void func_80031868(Obj *obj) {
+    switch (D_8009BCC8) {
+    case 5:
+        func_800EF7C0(obj);
+        break;
+    case 11:
+        func_800F5D5C(obj);
+        break;
+    case 16:
+        func_800EFC0C(obj);
+        break;
+    case 17:
+        func_800F026C(obj);
+        break;
+    case 8:
+        func_800F0A60(obj);
+        break;
+    case 19:
+        func_800F0590(obj);
+        break;
+    }
+}
+
+extern u8 D_80012680[];
+s32 GetGraphType(void);
+
+/* Initialize, animate, or release the rising sprite. */
+void func_80031908(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0: {
+        s16 depth;
+        u8 palette;
+        Fix32 *z;
+
+        obj->unk4 = state + 1;
+        if (GetGraphType() == 1 || GetGraphType() == 2) {
+            depth = 0xA5;
+        } else {
+            depth = 0x35;
+        }
+        palette = obj->unkC;
+        obj->unk1E = depth;
+        obj->unkF = -9;
+        obj->unkA = 0xE;
+        obj->unkD = 0x81;
+        /* Preserve the original store order across the texture and position setup. */
+        *(volatile s16 *)&obj->unk8 = GetClut(0x160, palette + 0x1F1);
+        *(volatile u16 *)&obj->unk2E = 0;
+        *(void **)((u8 *)obj + 0x24) = D_80012680;
+        *(u32 *)((u8 *)obj + 0x3C) = D_1F8002D8;
+        *(s32 *)((u8 *)obj + 0x30) = D_1F80016A * 0x10000;
+        z = obj->unk44;
+        *(s16 *)((u8 *)obj + 0x16) = D_1F80016E;
+        z->h.i = D_1F800172;
+        obj->unk82 = -0xC00;
+        obj->unk20 = 1;
+        obj->unkB4 = 0x80;
+        obj->unkB6 = 0;
+        obj->unkB8 = 0x64;
+        func_800229FC(obj);
+        break;
+    }
+    case 1: {
+        s16 offset;
+
+        obj->unk1 = 1;
+        func_80018C40(obj);
+        if (--obj->unk20 == 0) {
+            obj->unk20 = 1;
+            if (--obj->unkB4 == 0) {
+                obj->unk4++;
+            }
+        }
+        obj->unkB6 = (obj->unkB6 + 8) & 0xFF;
+        obj->unkB8 += 2;
+        offset = func_8002299C(obj->unkB6, 0x10);
+        obj->unk40->w = obj->unk30 + offset * 0x10000;
+        obj->y.w += obj->unk82 * 0x10;
+        break;
+    }
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
+
+/* Timed object: 0 init (anim D_800122B0[variant], timer = +0xB4), 1 wait the timer, then reload it from +0xB6 and run func_80018C40 each frame until it expires again; 2 advance, 3 free. */
+void func_80031B18(Obj *o) {
+    switch (o->unk4) {
+    case 0:
+        o->unkA = 7;
+        o->unkF = -0x14;
+        *(s16 *)((u8 *)o + 0x1E) = 0x14;
+        o->unkD = 0;
+        o->unk3C = D_1F8002D8;
+        o->unk24 = (void *)D_800122B0[o->unkC];
+        func_800229FC(o);
+        o->unk5 = 0;
+        o->unk20 = *(s16 *)((u8 *)o + 0xB4);
+        o->unk4++;
+        break;
+    case 1:
+        switch (o->unk5) {
+        case 0:
+            if (--o->unk20 == 0) {
+                o->unk20 = *(s16 *)((u8 *)o + 0xB6);
+                o->unk5++;
+            }
+            break;
+        case 1:
+            if (--o->unk20 == 0) {
+                o->unk4++;
+            }
+            o->unk1 = 1;
+            func_80018C40((u8 *)o);
+            break;
+        }
+        break;
+    case 2:
+        o->unk4++;
+        break;
+    case 3:
+        func_80018780((u8 *)o);
+        break;
+    }
+}
+
+extern void *D_80012364;
+
+/* Spawn sprites at random offsets on alternating frames, then animate or release them. */
+void func_80031C90(Obj *obj) {
+    Obj *child;
+    /* Both paths pass the selected sprite directly to the shared animation call. */
+    register Obj *sprite __asm__("$4");
+    u32 model;
+    void *anim;
+    u16 seed;
+    s32 radius, angle;
+
+    switch (obj->unk4) {
+    case 0:
+        switch (obj->unk3) {
+        case 0:
+            if ((D_1F8001F8 + D_1F800198) & 1) {
+                if (--obj->unk20 == -1) {
+                    obj->unk4 = 3;
+                } else {
+                    child = func_800183E4();
+                    if (child) {
+                        seed = func_80022570();
+                        radius = ((seed & 1) << 11) + 0x800;
+                        angle = seed & 0xF0;
+                        child->unk40->w = obj->unk40->w;
+                        child->y.w = obj->y.w;
+                        child->unk44->w = obj->unk44->w;
+                        child->unk40->w += (D_8007DB88[angle] * radius) >> 4;
+                        child->y.w += (D_8007D988[angle] * radius) >> 4;
+                        child->unk4 = 1;
+                        child->unk0 = 1;
+                        child->unk2 = 0x31;
+                        child->unk2E = 1;
+                        child->unkA = 0;
+                        child->unkB = 0;
+                        child->unkF = 0;
+                        child->unk1E = 0x14;
+                        child->unkD = 1;
+                        child->unk8 = ((child->unkC + 0x1FC) << 6) | 0x17;
+                        /* Group the model and animation loads after the position writes. */
+                        do {
+                            model = D_1F8002D8;
+                            anim = D_80012364;
+                            sprite = child;
+                        } while (0);
+                        goto init;
+                    }
+                }
+            }
+            break;
+        case 1:
+            obj->unk4 = 1;
+            obj->unk0 = 1;
+            obj->unk2 = 0x31;
+            obj->unk2E = 1;
+            obj->unkA = 0;
+            obj->unkB = 0;
+            obj->unkF = 0;
+            obj->unk1E = 0x14;
+            obj->unkD = 1;
+            obj->unk8 = ((obj->unkC + 0x1FC) << 6) | 0x17;
+            do {
+                model = D_1F8002D8;
+                anim = D_80012364;
+                sprite = obj;
+            } while (0);
+init:
+            sprite->unk24 = anim;
+            sprite->unk3C = model;
+            func_800229FC(sprite);
+            break;
+        }
+        break;
+    case 1:
+        func_80022E44(obj);
+        if (func_80022A50(obj)) {
+            obj->unk4 = 3;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
+
+/* Spawns an object of type 0x31 at (a0, a1, a2) (integer coords, stored as 16.16). */
+void func_80031F00(s32 x, s32 y, s32 z) {
+    u8 *o = func_800183E4();
+    if (o != NULL) {
+        o[0] = 1;
+        o[2] = 0x31;
+        o[3] = 0;
+        o[0xC] = 0;
+        **(s32 **)(o + 0x40) = x << 16;
+        *(s32 *)(o + 0x14) = y << 16;
+        **(s32 **)(o + 0x44) = z << 16;
+        *(s16 *)(o + 0x20) = 0x20;
+    }
+}
+
+void func_80032230(u8 *o);
+
+/* Emit type-0x32 sprites on alternate updates or animate a single sprite. */
+void func_80031F88(Obj *obj) {
+    Obj *child;
+    u16 random, seed;
+    s16 radius;
+    s32 bit;
+    s32 angle;
+
+    switch (obj->unk4) {
+    case 0:
+        switch (obj->unk3) {
+        case 0:
+            if ((D_1F8001F8 + D_1F800198) & 1) {
+                if (--obj->unk20 == -1) {
+                    obj->unk4 = 3;
+                } else {
+                    child = func_800183E4();
+                    if (child) {
+                        seed = func_80022570();
+                        bit = seed & 1;
+                        radius = bit;
+                        random = seed;
+                        switch (obj->unkC) {
+                        case 0:
+                            radius = (radius << 11) + 0x800;
+                            *(s16 *)&child->unkAC = 0;
+                            child->unkA = 0;
+                            break;
+                        case 1:
+                            radius = radius * 0xC00 + 0xC00;
+                            *(s16 *)&child->unkAC = func_80022570() & 1;
+                            if (*(s16 *)&child->unkAC) {
+                                child->unkA = 1;
+                                child->unk64 = 0x1800;
+                            } else {
+                                child->unkA = 0;
+                            }
+                            break;
+                        case 2:
+                            radius = (radius << 12) + 0x1000;
+                            *(s16 *)&child->unkAC = 1;
+                            child->unkA = 1;
+                            child->unk64 = 0x1800;
+                            break;
+                        }
+                        angle = random & 0xF0;
+                        child->unk40->w = obj->unk40->w;
+                        child->y.w = obj->y.w;
+                        child->unk44->w = obj->unk44->w;
+                        child->unk40->w += (D_8007DB88[angle] * (s32)radius) >> 4;
+                        child->y.w += (D_8007D988[angle] * (s32)radius) >> 4;
+                        child->unk4 = 1;
+                        func_80032230((u8 *)child);
+                    }
+                }
+            }
+            break;
+        case 1:
+            obj->unk4 = 1;
+            func_80032230((u8 *)obj);
+            break;
+        }
+        break;
+    case 1:
+        func_80022E44(obj);
+        if (*(s16 *)&obj->unkAC == 1) {
+            obj->unk64 += 0x200;
+        }
+        if (func_80022A50(obj)) {
+            obj->unk4 = 3;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
+
+/* Probably an object init: sets class/type 0x32, timers and flags, takes the model pointer from D_1F8002D8 and the per-variant data from D_80012368[+0xAC], then calls func_800229FC. */
+void func_80032230(u8 *o) {
+    o[0] = 1;
+    o[2] = 0x32;
+    *(s16 *)(o + 0x2E) = 1;
+    *(s8 *)(o + 0xF) = -0x1E;
+    *(s16 *)(o + 0x1E) = 0x14;
+    o[0xD] = 0x80;
+    o[0xB] = 0;
+    *(s32 *)(o + 0x3C) = D_1F8002D8;
+    *(s32 *)(o + 0x24) = D_80012368[*(s16 *)(o + 0xAC)];
+    func_800229FC((Obj *)o);
+}
+
+/* Spawns a type-0x32 object with variant a0 at (a1, a2, a3); +0x20 is set per variant (0x10/0x18/0x20). */
+void func_800322A4(u8 var, s32 x, s32 y, s32 z) {
+    u8 *o = func_800183E4();
+    if (o != NULL) {
+        o[0] = 1;
+        o[2] = 0x32;
+        o[3] = 0;
+        o[0xC] = var;
+        **(s32 **)(o + 0x40) = x << 16;
+        *(s32 *)(o + 0x14) = y << 16;
+        **(s32 **)(o + 0x44) = z << 16;
+        switch (o[0xC]) {
+        case 0:
+            *(s16 *)(o + 0x20) = 0x10;
+            break;
+        case 1:
+            *(s16 *)(o + 0x20) = 0x18;
+            break;
+        case 2:
+            *(s16 *)(o + 0x20) = 0x20;
+            break;
+        }
+    }
+}
+
+/* Object init from D_8007D2E8[type] (type 9 uses entry 0): sets +0x1E, the texture data and anim pointer, then common sprite flags; advances state +4. */
+void func_80032374(Obj *o) {
+    if (o->unk3 != 9) {
+        o->unk1E = D_8007D2E8[o->unk3].unk0;
+        o->unk3C = D_1F8002C8[D_8007D2E8[o->unk3].unk4];
+        o->unk24 = (void *)D_8007D2E8[o->unk3].tbl[o->unkC];
+    } else {
+        o->unk1E = D_8007D2E8[0].unk0;
+        o->unk3C = D_1F8002C8[D_8007D2E8[0].unk4];
+        o->unk24 = (void *)D_8007D2E8[0].tbl[0];
+    }
+    func_800229FC(o);
+    o->unkA = 0xD;
+    o->unkD = 0x80;
+    o->unkF = -7;
+    o->unk8C = 0;
+    o->unk6B = 0;
+    o->unk1C |= 0x80;
+    o->unk4++;
+}
+
+/* Object step on sub-state +6: 0 = init (anim data from D_8007D2F0[type][variant], copy player layer, priority 0x7F or 0x40 when D_8009BCF8 == 3), 1 = run func_80022A50 and switch to state 2 when it finishes or +1 clears. */
+void func_800324B4(Obj *o) {
+    switch (o->unk6) {
+    case 0:
+        o->unk24 = (void *)D_8007D2E8[o->unk3].tbl[o->unkC];
+        func_800229FC(o);
+        o->unk1 = D_800A5398.unk1;
+        o->unkF = D_800A5398.unkF - 1;
+        o->unk6B = 0x7F;
+        if (D_8009BCF8 == 3) {
+            o->unk6B = 0x40;
+        }
+        o->unk6++;
+        break;
+    case 1:
+        if (func_80022A50((u8 *)o)) {
+            o->unk4 = 2;
+            o->unk5 = 0;
+            o->unk6 = 0;
+        }
+        if (o->unk1 == 0) {
+            o->unk4 = 2;
+            o->unk5 = 0;
+            o->unk6 = 0;
+        }
+        break;
+    }
+}
+
+extern s16 D_800A5478;
+
+/* Follow the player and fade until the object timer expires. */
+void func_800325C0(Obj *obj) {
+    s16 timer;
+    u8 brightness;
+    u8 next_brightness;
+    s16 x;
+
+    switch (obj->unk6) {
+    case 0:
+        obj->unk24 = (void *)D_8007D2E8[obj->unk3].tbl[obj->unkC];
+        func_800229FC(obj);
+        obj->unk20 = 180;
+        obj->unk6++;
+        /* Fall through to the first update. */
+    case 1:
+        if (obj->unkC == 0 && (D_1F8001F8 & 3) == 0) {
+            func_80028A74(0, 0, 0xFF, 2);
+        }
+        func_80022A50((u8 *)obj);
+        obj->unk20--;
+        obj->unk1 = D_800A5398.unk1;
+        timer = obj->unk20;
+        if (timer > 60) {
+            brightness = obj->unk6B;
+            if (brightness < 0x7F) {
+                next_brightness = brightness + 8;
+            } else {
+                next_brightness = brightness;
+            }
+        } else if (timer < 0) {
+            if (D_800A5478 > 0) {
+                D_800A5398.unk0 = 3;
+            } else {
+                D_800A5398.unk0 = 1;
+            }
+            D_800A5464 = 3;
+            obj->unk6B = 0;
+            obj->unk4 = 2;
+            goto position;
+        } else if (obj->unk6B != 0) {
+            next_brightness = obj->unk6B - 2;
+        } else {
+            next_brightness = 0;
+        }
+        obj->unk6B = next_brightness;
+    position:
+        {
+            s32 player_x = ((s16 *)D_800A5398.unk40)[1];
+            s16 *out = (s16 *)obj->unk40;
+            if (D_800A5398.unk2E & 1) {
+                x = player_x + 4;
+            } else {
+                x = player_x - 4;
+            }
+            out[1] = x;
+        }
+        ((s16 *)&obj->y)[1] = ((s16 *)&D_800A5398.y)[1] - 8;
+        ((s16 *)obj->unk44)[1] = ((s16 *)D_800A5398.unk44)[1];
+        switch (obj->unkC) {
+        case 0:
+            obj->unkF = D_800A5398.unkF + 1;
+            break;
+        case 1:
+            obj->unkF = D_800A5398.unkF - 1;
+            break;
+        }
+        break;
+    }
+}
+
+/* Object that follows the player (state +6: 0 init with a 60-frame timer, 1 run): fades priority +0x6B in/out with the timer, then sticks to the player's position offset by facing. */
+void func_800327D8(Obj *o) {
+    s16 t;
+    u8 u;
+    u8 v;
+    s16 v2;
+    switch (o->unk6) {
+    case 0:
+        o->unk24 = (void *)D_8007D2E8[0].tbl[0];
+        func_800229FC(o);
+        o->unk20 = 0x3C;
+        o->unk6++;
+    case 1:
+        func_80022A50((u8 *)o);
+        o->unk20--;
+        o->unk1 = D_800A5398.unk1;
+        t = o->unk20;
+        if (t > 0x20) {
+            u = o->unk6B;
+            if (u < 0x7F) {
+                v = u + 8;
+            } else {
+                v = u;
+            }
+        } else if (t < 0) {
+            o->unk6B = 0;
+            o->unk4 = 2;
+            goto pos;
+        } else {
+            v = o->unk6B;
+            if (v != 0) {
+                v -= 8;
+            } else {
+                v = 0;
+            }
+        }
+        o->unk6B = v;
+    pos:
+        {
+            s32 b = ((s16 *)D_800A5398.unk40)[1];
+            s16 *q = (s16 *)o->unk40;
+            if (D_800A5398.unk2E & 1) {
+                v2 = b + 4;
+            } else {
+                v2 = b - 4;
+            }
+            q[1] = v2;
+        }
+        ((s16 *)&o->y)[1] = ((s16 *)&D_800A5398.y)[1] - 8;
+        ((s16 *)o->unk44)[1] = ((s16 *)D_800A5398.unk44)[1];
+        o->unkF = D_800A5398.unkF - 1;
+        break;
+    }
+}

@@ -1,0 +1,514 @@
+#include "common.h"
+#include "agentC_script.h"
+
+extern s32 D_8007912C[];
+extern u8 D_80077FA8;
+s32 func_80020778(s16);
+extern s32 func_80020EEC(s32, s32);
+s32 func_80021D70(s32);
+extern void func_80021340(void);
+extern void func_8006E048(void);
+extern void SsEnd(void);
+extern void SpuSetKey(s32, s32);
+extern void SsSeqSetVol(s16, s16, s16);
+extern u8 D_8007775C[];
+extern s16 D_80078F80[];
+extern u8 D_800791A0[][8];
+extern s32 SpuReserveReverbWorkArea(s32);
+extern s32 SpuSetReverbDepth(void *);
+extern u32 SpuSetReverbVoice(s32, u32);
+extern s32 func_8001FF28(s32);
+extern s16 D_800A3030[];
+extern s16 D_800A2790, D_8009B074, D_8009B078;
+extern u8 D_1F8001CF;
+extern void func_8001758C(void);
+extern u8 D_800778E4[], D_800778E5[];
+extern Frame8 *D_80077AEC[];
+typedef struct { s32 a, b; } IntPair;
+extern IntPair D_8009E748[];
+extern s32 D_1F800298, D_1F8002AC, D_1F800200;
+extern s32 D_80078EB0[];
+extern u16 D_800A2818, D_8009C9F8;
+/* Keep the transition flag and mode stores ordered. */
+extern volatile u8 D_800A3941;
+extern volatile u16 D_800A3952, D_800A3956;
+extern u16 D_800A3954;
+extern u16 D_1F8003B8, D_1F8003BA;
+extern u8 D_8009E438[];
+extern s16 D_800A3050[], D_8009BC48[];
+extern s16 D_8009BC28[];
+extern u8 D_800B3188[], D_800C3188[], D_800D3188[], D_800D5188[];
+
+extern u8 D_8009BCDC, D_8009BCCF;
+void func_800223A0(s32);
+void func_800222B8(s32, s32);
+void func_80020FAC(void);
+s32 func_800E9438(void);
+
+extern s32 D_80077520[];
+extern u8 D_80077540[], D_80077608[];
+void func_8001E3EC(s32 i, s32 mode, s32 duration, s32 arg);
+void func_8001ECD8(s32 i, s32 mode);
+void func_80021110(void);
+
+/* Select one of two audio tables and return the entry's cache status. */
+u8 func_8001E118(s32 i, s32 alternate, s32 arg) {
+    if (!alternate) {
+        func_80029548(D_80077520[D_80077540[i]]);
+        if (i != 10) {
+            func_8001E3EC(i, 0, 60, arg);
+            func_8001ECD8(i, 0);
+            func_8001FFE8(42);
+            func_8002E3B0(0);
+        }
+    } else {
+        func_80029548(D_80077520[D_80077608[i]]);
+        if (i != 10) {
+            func_8001E3EC(i, 1, 1, arg);
+            func_8001ECD8(i, 1);
+            func_80020DDC(2);
+            func_80021110();
+        }
+    }
+    return D_8009C10C[i];
+}
+
+/* Start an uncached audio entry and record its activation. */
+u8 func_8001E220(s32 i, s32 unused, s32 arg) {
+    if (D_8009C10C[i] == 0) {
+        if (i == 1) {
+            if (*(s32 *)&D_8009BCC8 == 0) {
+                D_8009C10D++;
+            }
+        } else {
+            D_8009C10C[i]++;
+        }
+        func_80029548(D_80077520[D_80077540[i]]);
+        if (i != 10) {
+            func_8001E3EC(i, 0, 60, arg);
+            func_8001ECD8(i, 0);
+            func_8001FFE8(42);
+            func_8002E3B0(0);
+        }
+    }
+    return D_8009C10C[i];
+}
+
+/* Invalidate an audio entry and restart eligible streams in alternate mode. */
+u8 func_8001E31C(s32 i, s32 arg) {
+    u8 index;
+
+    if (D_8009C10C[i] != 0xFF) {
+        /* Publish the invalidation before loading the selected audio entry. */
+        do {
+            index = D_80077608[i];
+            D_8009C10C[i] = 0xFF;
+        } while (0);
+        func_80029548(D_80077520[index]);
+        if (i != 10) {
+            func_8001E3EC(i, 1, 1, arg);
+            func_8001ECD8(i, 1);
+            func_80020DDC(2);
+            func_80021110();
+        }
+    }
+    return D_8009C10C[i];
+}
+
+/* Lookup byte table D_8009C10C[i]. */
+u8 func_8001E3D8(s32 i) { return D_8009C10C[i]; }
+
+extern s16 D_800A38C2;
+extern u8 *D_1F80039C;
+extern u8 *volatile D_1F80033C[];
+extern u8 *D_800776D0[];
+extern SVec2 D_800774F2;
+extern s16 D_800774F8[], D_80077508[][2], D_8007750A[][2];
+extern s8 **D_80139330;
+extern s8 **D_8013CC1C;
+extern s8 **D_80137998;
+extern s8 **D_80132CAC;
+extern s8 **D_80121BE0;
+extern s8 **D_80118018;
+extern s8 **D_8012CB9C;
+extern s8 **D_80130DD8;
+extern s8 **D_8011B4C8;
+extern s8 **D_80118C38;
+extern s8 **D_80119B44;
+extern s8 **D_80128018;
+extern s8 **D_8011A5CC;
+extern s8 **D_8011B2A8;
+extern s8 **D_8011BDC0;
+extern s8 **D_800F077C;
+extern s8 **D_800F00BC;
+extern s8 **D_8011E3A0;
+extern s8 **D_80102000;
+extern s8 **D_80119334;
+extern s8 **D_801177F8;
+
+/* Create the objects listed for this index in the current stage and area. */
+void func_8001E3EC(s32 i, s32 mode, s32 duration, s32 arg) {
+    s16 x, y;
+    u16 *data;
+    /* Keep the masked halfword in v0 while forming the type index. */
+    register s32 entry asm("v0");
+    s32 count, first, special;
+    s8 **table, *p;
+    Obj *o;
+    s32 type;
+
+    if (i == 1) {
+        x = D_800A53AA - D_800A38C2;
+        y = D_800A53AE - D_1F8000F2;
+        duration = 1;
+    }
+    data = (u16 *)D_1F80039C;
+    data = (u16 *)((u8 *)data + data[4]);
+    entry = D_800776D0[D_8009BCC8][i];
+    data = (u16 *)((u8 *)data + *(entry == 255 ? data + 1 : data + entry));
+    count = 0;
+    /* Only stage and area pairs with a table are valid here. */
+    switch (D_8009BCC8) {
+    case 0: table = D_80139330; break;
+    case 1: table = D_8013CC1C; break;
+    case 2:
+        switch (D_8009BCCA) {
+        case 0: table = D_800F00BC; break;
+        case 1: case 2: case 4: case 5: table = D_8011E3A0; break;
+        case 3: table = D_800F077C; break;
+        }
+        break;
+    case 3: table = D_80137998; break;
+    case 4: table = D_80132CAC; break;
+    case 5:
+        switch (D_8009BCCA) {
+        case 0: case 2: table = D_80102000; break;
+        case 1: case 3: table = D_80119334; break;
+        }
+        break;
+    case 6: table = D_80121BE0; break;
+    case 7: table = D_80118018; break;
+    case 8:
+        switch (D_8009BCCA) {
+        case 0: case 2: table = D_80102000; break;
+        case 1: case 3: table = D_801177F8; break;
+        }
+        break;
+    case 9: table = D_8012CB9C; break;
+    case 10: table = D_80130DD8; break;
+    case 11: table = D_8011B4C8; break;
+    case 12: table = D_80118C38; break;
+    case 13: table = D_80119B44; break;
+    case 14: table = D_80128018; break;
+    case 16: table = D_8011A5CC; break;
+    case 17: table = D_8011B2A8; break;
+    case 18: table = D_8011BDC0; break;
+    case 19:
+        switch (D_8009BCCA) {
+        case 0: table = D_800F00BC; break;
+        case 1: table = D_8011E3A0; break;
+        case 2: table = D_80102000; break;
+        }
+        break;
+    }
+    first = 0;
+    special = 0;
+    p = table[i];
+    D_8009BC9B = 1;
+    for (; *p != -1; p += 4) {
+        s16 *depth;
+        u8 *state;
+        SVec2 *pos;
+        s32 one;
+
+        o = (Obj *)func_80018594();
+        /* Group these loop invariants so GCC hoists them in this order.
+           Depth and state refer to player offsets 0x1A and 0x9E. */
+        do {
+            one = 1;
+            pos = &D_800774F2;
+            depth = &D_800A53B2;
+            state = (u8 *)depth + 0x84;
+            break;
+        } while (1);
+        if (o) {
+            /* Separate byte stores from the shared halfword and comparison constant. */
+            register s32 enabled asm("v0") = 1;
+            o->unk0 = enabled;
+            o->unk2 = enabled;
+            o->unk3 = mode;
+            o->unkD = enabled;
+            o->unk8 = 0x7D16;
+            o->unk1E = 0;
+            o->unkF = -90;
+            o->unk2E = one;
+            /* Reuse v1 for flags and the slot address. The volatile slot is
+               read twice, with v0 holding the first pointer across the reload. */
+            {
+                register s32 flags asm("v1") = o->unk1C;
+                flags |= 0x80;
+                o->unk1C = flags;
+            }
+            o->unk20 = duration;
+            {
+                register u8 *volatile *slot asm("v1") = D_1F80033C;
+                register u8 *header asm("v0") = *slot;
+                register u8 *base asm("v1") = *slot;
+                *(u8 **)((u8 *)o + 0xA0) = base + *(s32 *)(header + 4);
+            }
+            if (i == one) {
+                /* Keep Y in a0 across the saved stores. The single pass
+                   keeps GCC from combining the two player depth reads. */
+                register s32 fy asm("a0");
+                s32 z, fx;
+                do {
+                    o->x.w = fx = (x - 160) << 16;
+                    o->y.w = fy = y << 16;
+                    o->z.w = (*depth + 10) << 16;
+                    o->unk30 = fx;
+                    o->unk34 = fy;
+                    break;
+                } while (1);
+                z = *depth + 10;
+                o->unk38 = z << 16;
+            } else {
+                o->x.w = pos->x << 16;
+                o->y.w = pos->y << 16;
+                o->z.w = 0;
+                o->unk30 = pos->x << 16;
+                o->unk34 = pos->y << 16;
+                o->unk38 = 0;
+            }
+            o->unkC = count++;
+            entry = *data++;
+            type = p[3] & 15;
+            *(u16 *)o->padBC = entry & 0xFFF;
+            *(u16 *)((u8 *)o + 0xC0) = D_800774F8[type];
+            o->unkC4 = p[1] * 10;
+            *(u16 *)&o->unkC6 = p[2] * 14;
+            *(u16 *)o->padC8 = D_80077508[type][0];
+            *(u16 *)(o->padC8 + 2) = D_8007750A[type][0];
+            *(u16 *)&o->unkCC = (u8)p[3];
+            *(u16 *)(o->padCD + 1) = 0;
+            if (D_8009C618 != 3 && !first) {
+                if (arg) {
+                    u8 *flag = &D_8009BCA7;
+                    enabled = *flag;
+                    *(u16 *)(o->padCD + 3) = enabled;
+                    enabled = 1;
+                    *flag = enabled;
+                    D_8009BCAA = enabled;
+                    if (arg != 4 && (!state[0] || state[0xE] < 2)) {
+                        ((Obj *)(state - 0x9E))->unk4 = 5;
+                        ((Obj *)(state - 0x9E))->unk5 = 0;
+                        ((Obj *)(state - 0x9E))->unk6 = 0;
+                        ((Obj *)(state - 0x9E))->unk7 = 0;
+                    } else if (!D_8009BCA8) {
+                        enabled = 1;
+                        D_8009BCA6 = enabled;
+                    }
+                    *(u16 *)(o->padCD + 1) = arg;
+                }
+                *(u16 *)(o->padCD + 1) |= 0x8000;
+                first = 1;
+            }
+            if (i == 15 && mode == one && !special) {
+                special = 1;
+                o->unkD2 = 39;
+                *(u16 *)(o->padCD + 1) = 0x8002;
+            } else {
+                o->unkD2 = 0;
+            }
+        }
+    }
+}
+
+typedef struct { u32 addr : 24; u32 len : 8; } SpriteLoadTag;
+
+/* Reuse a cached sprite or upload four strips to the last free cell. */
+s16 func_8001EA40(s32 item) {
+    s16 slot = -1;
+    s32 i, strip;
+    u16 *src, *dest;
+    u16 width, height, advance, attr;
+    SpriteLoadTag *packet;
+    TileRect rect;
+
+    for (i = 0; i < 48; i++) {
+        if (D_800AFF18[i].unk0 == item) {
+            D_800AFF18[i].unk2++;
+            return (s16)i;
+        }
+        if (D_800AFF18[i].unk0 == -1) {
+            slot = i;
+        }
+    }
+    if (slot == -1) {
+        return -1;
+    }
+    D_800AFF18[slot].unk2 = 1;
+    src = (u16 *)D_1F800398[1];
+    dest = (u16 *)((item * 2) + (u32)src);
+    src = (u16 *)((u8 *)src + dest[0x48]);
+    width = *src++;
+    height = *src++;
+    advance = *src++;
+    attr = *src++;
+    D_800AFF18[slot].unk0 = item;
+    D_800AFF18[slot].unk8 = 0;
+    D_800AFF18[slot].w = advance;
+    D_800AFF18[slot].h = height;
+    D_800AFF18[slot].unk9 = attr;
+
+    for (strip = 0; strip < 4; strip++) {
+        packet = (SpriteLoadTag *)D_1F800164;
+        rect.x = D_800AFF18[slot].u;
+        rect.y = D_800AFF18[slot].v + strip * (height >> 2);
+        rect.w = width;
+        rect.h = height >> 2;
+        SetDrawLoad(packet, &rect);
+        dest = (u16 *)(packet + 4);
+        for (i = 0; i < width * (height >> 2); i++) {
+            *dest++ = *src++;
+        }
+        packet->addr = ((SpriteLoadTag *)D_1F8001E0)[1].addr;
+        ((SpriteLoadTag *)D_1F8001E0)[1].addr = (u32)packet;
+        D_1F800164 += 0x44;
+    }
+    return slot;
+}
+
+extern SVec2 D_80077720[];
+
+/* Create one object per decimal digit, starting with the units digit. */
+void func_8001ECD8(s32 i, s32 mode) {
+    s32 digits[8];
+    s32 value, count, j, n;
+    Obj *obj;
+
+    if (!mode) {
+        value = D_80077520[D_80077540[i]];
+    } else {
+        value = D_80077520[D_80077608[i]];
+    }
+    if (!value) {
+        return;
+    }
+    n = value;
+    digits[0] = n % 10;
+    n /= 10;
+    digits[1] = n % 10;
+    n /= 10;
+    digits[2] = n % 10;
+    n /= 10;
+    digits[3] = n % 10;
+    n /= 10;
+    digits[4] = n % 10;
+    n /= 10;
+    digits[5] = n % 10;
+    n /= 10;
+    digits[6] = n % 10;
+    n /= 10;
+    digits[7] = n % 10;
+
+    if (value < 10) {
+        count = 1;
+    } else if (value < 100) {
+        count = 2;
+    } else if (value < 1000) {
+        count = 3;
+    } else if (value < 10000) {
+        count = 4;
+    } else if (value < 100000) {
+        count = 5;
+    } else if (value < 1000000) {
+        count = 6;
+    } else if (value < 10000000) {
+        count = 7;
+    } else {
+        count = 8;
+    }
+    for (j = 0; j < count; j++) {
+        obj = func_800183E4();
+        if (obj) {
+            obj->unk0 = 1;
+            obj->unk2 = 0x22;
+            obj->unk3 = mode;
+            obj->unkC = digits[j];
+            obj->unkD = 1;
+            obj->unk8 = 0x7D16;
+            obj->unk2E = 1;
+            obj->unkF = 0;
+            obj->x.w = (count * 8 + 160 - j * 16) << 16;
+            obj->y.w = 144 << 16;
+            obj->z.w = 0;
+            obj->unk1C |= 0x80;
+            obj->unkB4 = D_80077720[mode].x;
+            obj->unkB6 = D_80077720[mode].y;
+        }
+    }
+}
+
+typedef struct {
+    u8 *input[2];
+    s32 inputIndex;
+    u8 *output[2];
+    s32 outputIndex;
+    TileRect display[2];
+    s32 displayIndex;
+    TileRect strip;
+    s32 complete;
+} MovieBuffer;
+
+typedef struct {
+    u8 pad0[8];
+    u32 frame;
+    u8 padC[4];
+    u16 width, height;
+} MovieFrameHeader;
+
+extern s16 D_80077728[];
+extern u8 D_80077758[];
+s32 StGetNext(u32 **data, MovieFrameHeader **header);
+s32 CdMix(void *mix);
+s32 DecDCTvlc(void *data, void *dest);
+s32 StFreeRing(void *data);
+
+/* Submit a streamed movie frame to the alternating decoder buffers. */
+s32 func_8001EFE8(MovieBuffer *buf) {
+    /* Keep the descriptor in s1 while s0 holds the ring pointer. */
+    register MovieBuffer *b __asm__("$17") = buf;
+    u32 *data;
+    MovieFrameHeader *header;
+    u32 *frame;
+
+    /* The single pass keeps the stream call in its own scheduling block. */
+    do {
+        if (StGetNext(&data, &header)) {
+            frame = 0;
+            break;
+        }
+        if (header->frame >= D_80077728[D_1F8001CD] - 3) {
+            *(s16 *)((u8 *)D_1F8001D4 + 0x48) = 3;
+            CdMix(D_80077758);
+        }
+        if (D_1F8001CD == 21 && !*((u8 *)D_1F8001D4 + 0x68) && header->frame >= 15) {
+            func_80020AF0(0);
+            *((u8 *)D_1F8001D4 + 0x68) = 1;
+        }
+        frame = data;
+        b->display[0].w = b->display[1].w = header->width;
+        b->display[0].h = b->display[1].h = header->height;
+        b->strip.h = header->height;
+    } while (0);
+
+    if (!frame) {
+        return 0;
+    }
+    b->inputIndex = 1 - b->inputIndex;
+    DecDCTvlc(frame, b->input[b->inputIndex]);
+    StFreeRing(frame);
+    D_1F8001D4->unk4E = 1;
+    return 1;
+}
+
