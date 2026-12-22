@@ -424,9 +424,11 @@ void func_801197F8(Obj *obj) {
         if (D_8009C20C[0x62]) {
             func_8001745C(D_8012A4D8[4], 144, 496, 16, 1);
             func_8001745C(D_8012A4EC[4], 144, 497, 16, 1);
+#ifndef VERSION_JP
         } else if (D_8009C36E) {
             func_8001745C(D_8012A4D8[4], 144, 496, 16, 1);
             func_8001745C(D_8012A4EC[4], 144, 497, 16, 1);
+#endif
         } else {
             func_8001745C(D_8012A4D8[D_8009BCF8], 144, 496, 16, 1);
             func_8001745C(D_8012A4EC[D_8009C61B], 144, 497, 16, 1);
@@ -511,7 +513,9 @@ void func_80119B30(Obj *obj) {
             func_80022A50(obj);
             if (--obj->unk20 == -1) {
                 obj->unk5++;
+#ifndef VERSION_JP
                 target->unk0 = 2;
+#endif
                 target->unk5 = 8;
                 target->unk6 = 0;
                 target->unk3 |= 0x80;
@@ -523,6 +527,9 @@ void func_80119B30(Obj *obj) {
             func_80022A50(obj);
             if (--obj->unk20 == -1) {
                 obj->unk5 = 0;
+#ifdef VERSION_JP
+                D_8009BCA6 = 0;
+#endif
                 D_8009BCAA = 0;
                 D_8009BCA7 = 0;
                 D_8009BCA8 = 0;

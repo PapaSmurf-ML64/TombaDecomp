@@ -161,10 +161,17 @@ void func_80116A00(Obj *obj) {
             }
             break;
         case 4:
+#ifdef VERSION_JP
+            if (D_1F8001FC & 0x20) {
+                obj->unk5 = 6;
+                func_80020058(10, 10);
+            } else if (D_1F8001FC & 0x40) {
+#else
             if (D_1F8001FC & 0x4000) {
                 obj->unk5 = 6;
                 func_80020058(10, 10);
             } else if (D_1F8001FC & 0x2000) {
+#endif
                 func_80020058(27, 28);
                 obj->unk5++;
                 D_8009C0FE = 4;
@@ -191,7 +198,11 @@ void func_80116A00(Obj *obj) {
                 /* Keep these writes ahead of the stage and area loads. */
                 do {
                     D_1F8001D4->unk4C = 0;
+#ifdef VERSION_JP
+                    D_1F8001D4->unk4E = 3;
+#else
                     D_1F8001D4->unk4E = 5;
+#endif
                 } while (0);
                 D_8009C610 = D_8009BCC8;
                 D_8009C612 = D_8009BCCA;
@@ -547,30 +558,42 @@ void func_80117B60(Obj *obj) {
     if (obj->unk9C) {
         mode = 0;
     }
+#ifdef VERSION_JP
+#define X06_PAD_UP 0x1000
+#define X06_PAD_RIGHT 0x2000
+#define X06_PAD_LEFT 0x8000
+#else
+#define X06_PAD_UP 0x10
+#define X06_PAD_RIGHT 0x20
+#define X06_PAD_LEFT 0x80
+#endif
+
     switch (mode) {
     case 0:
-        if (D_8009C9D8[0] & 0x20) {
+        if (D_8009C9D8[0] & X06_PAD_RIGHT) {
             path->speed += 8;
             if (path->speed > 1280) {
                 path->speed = 1280;
             }
-        } else if (D_8009C9D8[0] & 0x80) {
+        } else if (D_8009C9D8[0] & X06_PAD_LEFT) {
             path->speed -= 12;
         } else {
             path->speed -= 8;
         }
         break;
     case 1:
+#ifndef VERSION_JP
         if (path->speed != 0) {
             func_80028A74(0, 0, 96, 5);
         }
-        if (D_8009C9D8[0] & 0x20) {
+#endif
+        if (D_8009C9D8[0] & X06_PAD_RIGHT) {
             if (path->speed < 512) {
                 path->speed += 6;
             } else {
                 path->speed -= 16;
             }
-        } else if (D_8009C9D8[0] & 0x80) {
+        } else if (D_8009C9D8[0] & X06_PAD_LEFT) {
             if (path->speed < 512) {
                 path->speed -= 24;
             } else {
@@ -581,16 +604,18 @@ void func_80117B60(Obj *obj) {
         }
         break;
     case 2:
+#ifndef VERSION_JP
         if (path->speed != 0) {
             func_80028A74(0, 0, 72, 5);
         }
-        if (D_8009C9D8[0] & 0x20) {
+#endif
+        if (D_8009C9D8[0] & X06_PAD_RIGHT) {
             if (path->speed < 512) {
                 path->speed += 4;
             } else {
                 path->speed -= 20;
             }
-        } else if (D_8009C9D8[0] & 0x80) {
+        } else if (D_8009C9D8[0] & X06_PAD_LEFT) {
             if (path->speed < 512) {
                 path->speed -= 24;
             } else {
@@ -601,16 +626,18 @@ void func_80117B60(Obj *obj) {
         }
         break;
     case 3:
+#ifndef VERSION_JP
         if (path->speed != 0) {
             func_80028A74(0, 0, 112, 5);
         }
-        if (D_8009C9D8[0] & 0x20) {
+#endif
+        if (D_8009C9D8[0] & X06_PAD_RIGHT) {
             if (path->speed < 256) {
                 path->speed += 4;
             } else {
                 path->speed -= 24;
             }
-        } else if (D_8009C9D8[0] & 0x80) {
+        } else if (D_8009C9D8[0] & X06_PAD_LEFT) {
             if (path->speed < 256) {
                 path->speed -= 28;
             } else {
@@ -625,9 +652,9 @@ void func_80117B60(Obj *obj) {
         path->speed = 0;
     }
     if (obj->unk9C) {
-        if (D_8009C9D8[0] & 0x20) {
+        if (D_8009C9D8[0] & X06_PAD_RIGHT) {
             obj->unk8C += path->speed >> 8;
-        } else if (D_8009C9D8[0] & 0x80) {
+        } else if (D_8009C9D8[0] & X06_PAD_LEFT) {
             obj->unk8C -= path->speed >> 6;
         } else if (obj->unk9C == 1) {
             obj->unk8C -= path->speed >> 6;
@@ -654,7 +681,7 @@ void func_80117FBC(Obj *obj) {
         switch (path->unk14) {
         case 0:
             if (obj->unk2C < 64) {
-                if (obj->unk2C >= 62 && (D_8009C9D8[0] & 0x10)) {
+                if (obj->unk2C >= 62 && (D_8009C9D8[0] & X06_PAD_UP)) {
                     *(X06Point **)obj->padA8 = D_8011F1E4;
                     obj->unk2C -= 62;
                     path->unk14 = 2;
@@ -785,7 +812,9 @@ void func_80117FBC(Obj *obj) {
             onPath = landed;
         }
         if (onPath) {
+#ifndef VERSION_JP
             func_80028A74(0, 0, 128, 5);
+#endif
             linked->unk24 = D_80121D50[0];
             func_800229FC(linked);
             obj->unk5 = 1;
@@ -810,7 +839,7 @@ void func_80118470(Obj *obj) {
         switch (path->unk14) {
         case 0:
             if (obj->unk2C < 64) {
-                if (obj->unk2C >= 62 && (D_8009C9D8[0] & 0x10)) {
+                if (obj->unk2C >= 62 && (D_8009C9D8[0] & X06_PAD_UP)) {
                     *(X06Point **)obj->padA8 = D_8011F1E4;
                     obj->unk2C -= 62;
                     path->unk14 = 2;
@@ -859,7 +888,9 @@ void func_80118470(Obj *obj) {
     }
     switch (obj->unk6) {
     case 0:
+#ifndef VERSION_JP
         func_80028A74(0, 1, 80, 60);
+#endif
         obj->unk82 = -512;
         path->speed -= path->speed >> 2;
         if (path->speed < 0) {
@@ -947,7 +978,9 @@ void func_80118470(Obj *obj) {
             onPath = landed;
         }
         if (onPath) {
+#ifndef VERSION_JP
             func_80028A74(0, 0, 160, 5);
+#endif
             obj->unk6++;
             linked->unk24 = D_80121D80[0];
             func_800229FC(linked);
@@ -1079,7 +1112,7 @@ void func_80118C40(Obj *obj) {
             switch (path->unk14) {
             case 0:
                 if (obj->unk2C < 64) {
-                    if (obj->unk2C >= 62 && (D_8009C9D8[0] & 0x10)) {
+                    if (obj->unk2C >= 62 && (D_8009C9D8[0] & X06_PAD_UP)) {
                         *(X06Point **)obj->padA8 = D_8011F1E4;
                         obj->unk2C -= 62;
                         path->unk14 = 2;
@@ -1163,7 +1196,7 @@ void func_80118C40(Obj *obj) {
             switch (path->unk14) {
             case 0:
                 if (obj->unk2C < 64) {
-                    if (obj->unk2C >= 62 && (D_8009C9D8[0] & 0x10)) {
+                    if (obj->unk2C >= 62 && (D_8009C9D8[0] & X06_PAD_UP)) {
                         *(X06Point **)obj->padA8 = D_8011F1E4;
                         obj->unk2C -= 62;
                         path->unk14 = 2;
@@ -1238,7 +1271,7 @@ void func_80118C40(Obj *obj) {
             switch (path->unk14) {
             case 0:
                 if (obj->unk2C < 64) {
-                    if (obj->unk2C >= 62 && (D_8009C9D8[0] & 0x10)) {
+                    if (obj->unk2C >= 62 && (D_8009C9D8[0] & X06_PAD_UP)) {
                         *(X06Point **)obj->padA8 = D_8011F1E4;
                         obj->unk2C -= 62;
                         path->unk14 = 2;
@@ -1339,7 +1372,9 @@ void func_80118C40(Obj *obj) {
             onPath = landed;
         }
         if (onPath) {
+#ifndef VERSION_JP
             func_80028A74(0, 0, 224, 5);
+#endif
             linked->unk24 = D_80121D50[0];
             func_800229FC(linked);
             obj->unk9C = 0;
@@ -1709,6 +1744,10 @@ void func_80119BCC(Obj *obj) {
                 u8 sub = obj->unk5;
                 switch (sub) {
                 case 0:
+#ifdef VERSION_JP
+                    *(s16 *)&obj->unkAC = 1;
+                    obj->unk5++;
+#else
                     if (D_8009BCA0.unk2A == 1 && D_8009BCEA) {
                         *(s16 *)&obj->unkAC = 3;
                         func_8011A2D4(obj);
@@ -1717,6 +1756,7 @@ void func_80119BCC(Obj *obj) {
                         *(s16 *)&obj->unkAC = 1;
                         obj->unk5++;
                     }
+#endif
                     break;
                 case 1:
                     if (!*(s16 *)&root->unkB6) {
@@ -2292,7 +2332,11 @@ void func_8011AD80(Obj *obj) {
         break;
     }
     case 1:
+#ifdef VERSION_JP
+        if (func_80022E44(obj)) {
+#else
         if (func_8011DF14(obj)) {
+#endif
             func_80022A50(obj);
         }
         break;
@@ -2351,7 +2395,11 @@ void func_8011AF78(void) {
         if (D_8009BCA0.unk7 != 0) {
             D_800B0778 = 120;
         }
+#ifdef VERSION_JP
+        if (D_800B0778 == 0 && context[0]) {
+#else
         if (D_800B0778 == 0 && (context[0] & 1)) {
+#endif
             func_8011AFF0(context);
         }
     }
@@ -2830,7 +2878,12 @@ void func_8011BF5C(u8 *context, s32 unused, s16 x, s16 y) {
     func_8004F510(&rect, 32, 32, 32);
 }
 
+#ifdef VERSION_JP
+extern u16 *D_jp_80011DF8[];
+#define D_8001225C D_jp_80011DF8
+#else
 extern u16 *D_8001225C[];
+#endif
 
 /* Draw one or two counter digits and the accompanying icon. */
 void func_8011C0BC(u8 *context, s16 x, s16 y) {
@@ -3421,7 +3474,11 @@ void func_8011D6F8(Obj *obj, Obj *other) {
     }
     overlap = (u16)((obj->y.h.i - other->y.h.i) + (obj->unk70 + other->unk70)) <= obj->unk72 + other->unk72;
 checked:
+#ifdef VERSION_JP
+    if (overlap) {
+#else
     if (overlap && D_1F8001A4 == 0) {
+#endif
         Obj *task;
         Fix32 *otherX = other->unk40;
         Fix32 *x;

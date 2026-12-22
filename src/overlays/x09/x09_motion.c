@@ -1140,6 +1140,7 @@ void func_801265D8(Obj *obj) {
     }
 }
 
+#ifndef VERSION_JP
 extern u8 D_8009C131;
 
 /* Wait for the timed event or mirror the linked object's progress. */
@@ -1176,6 +1177,9 @@ s32 func_80126A14(Obj *obj) {
         return obj->unk7 == 3;
     }
 }
+#else
+extern u8 D_8009C131;
+#endif
 
 extern u8 D_8009C496, D_8009C3E6, D_8009C3EB;
 extern void *D_8012E254, *D_8012E258;
@@ -1259,6 +1263,20 @@ void func_80126B64(Obj *obj) {
             obj->unk24 = D_8012E258;
             func_800229FC(obj);
             if (obj->unk98 == 0) {
+#ifdef VERSION_JP
+                func_8001E31C(37, 0);
+                if (!(D_8009C62B & 1)) {
+                    if (obj->unk3 == 0) {
+                        func_80041820(0x8A, 0, (s32)&obj->x, 0, 0);
+                        D_8009C3EB = 1;
+                    }
+                } else {
+                    if (obj->unk3 == 0) {
+                        func_80041820(12, 0, (s32)&obj->x, 0, 0);
+                        D_8009C3EB = 2;
+                    }
+                }
+#endif
                 obj->unk6 = 10;
                 obj->unkB = 1;
                 obj->unkF = 100;
@@ -1459,6 +1477,9 @@ void func_80126B64(Obj *obj) {
         obj->unkB = 0;
         obj->unkF = 0;
         break;
+#ifdef VERSION_JP
+    case 10:
+#else
     case 10:
         if (func_80126A14(obj)) {
             if (obj->unk3 == 0) {
@@ -1474,6 +1495,7 @@ void func_80126B64(Obj *obj) {
         }
         break;
     case 11:
+#endif
         if (obj->unk1 == 0) {
             obj->unk4 = 3;
             break;
@@ -2080,6 +2102,27 @@ void func_801288A4(Obj *obj) {
             obj->unk4 = 3;
             break;
         }
+#ifdef VERSION_JP
+        {
+            register u32 model_jp asm("a1") = D_1F8002E8;
+            register void *anim_jp asm("v1") = D_8012D424;
+
+            obj->unk1E = 13;
+            obj->unkD = 1;
+            obj->unk8 = 0x7809;
+            obj->unkA = 2;
+            obj->unkF = 5;
+            obj->unk2E = 1;
+            obj->unk6C = 16;
+            obj->unk6E = 32;
+            obj->unk70 = 24;
+            obj->unk72 = 48;
+            obj->unk68 = 0;
+            obj->unk0 = 3;
+            obj->unk3C = model_jp;
+            obj->unk24 = anim_jp;
+        }
+#else
         model = D_1F8002E8;
         anim = D_8012D424;
         obj->unk1E = 13;
@@ -2095,6 +2138,7 @@ void func_801288A4(Obj *obj) {
         obj->unk0 = 3;
         obj->unk3C = model;
         obj->unk24 = anim;
+#endif
         func_800229FC(obj);
         obj->unk5 = 0;
         obj->unk4++;
@@ -2403,7 +2447,9 @@ void func_80129240(Obj *obj) {
         D_800A5398.unk4 = 5;
         D_800A5398.unk5 = 100;
         D_800A5398.unk6 = 0;
+#ifndef VERSION_JP
         func_800EDDDC(&D_800A5398, 0, 0);
+#endif
         obj->unk6++;
         if (D_8009C1BB == 1 && D_8009C619 == 1) {
             func_8001FFE8(0x20);
@@ -2436,7 +2482,11 @@ void func_80129240(Obj *obj) {
         /* Volatile keeps this store ahead of the flag test. */
         *(volatile s16 *)&obj->unk8 = 1;
         if (D_8009C1BB == 0) {
+#ifdef VERSION_JP
+            obj->unk8 = 200;
+#else
             obj->unk8 = 250;
+#endif
             func_8001E220(0xAF, 0, 0);
         }
         obj->unk6 = 20;
@@ -2464,7 +2514,11 @@ void func_80129240(Obj *obj) {
         }
         first->unk90->unk4 = 3;
         func_8001E31C(0xAF, 0);
+#ifdef VERSION_JP
+        obj->unk8 = 200;
+#else
         obj->unk8 = 300;
+#endif
         obj->unk6 = 20;
         func_80127E40(first, 0x14, 0);
         break;
@@ -2482,7 +2536,11 @@ void func_80129240(Obj *obj) {
         first->unk90->unk4 = 3;
         *(volatile s16 *)&obj->unk8 = 1;
         if (D_8009C1BC == 0) {
+#ifdef VERSION_JP
+            obj->unk8 = 200;
+#else
             obj->unk8 = 250;
+#endif
             func_8001E220(0xB0, 0, 0);
         }
         obj->unk6 = 20;
@@ -2557,16 +2615,20 @@ void func_80129240(Obj *obj) {
         if (--obj->unk8 > 0) {
             break;
         }
+#ifndef VERSION_JP
         func_800EDDDC(&D_800A5398, 0, 0);
         obj->unk8 = 100;
+#endif
         obj->unk6 = 4;
         break;
     case 19:
         if (--obj->unk8 > 0) {
             break;
         }
+#ifndef VERSION_JP
         func_800EDDDC(&D_800A5398, 0, 0);
         obj->unk8 = 100;
+#endif
         obj->unk6 = 8;
         break;
     case 20:

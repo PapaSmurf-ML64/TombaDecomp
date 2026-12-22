@@ -297,6 +297,7 @@ void func_8011B328(Obj *obj) {
 
 extern u8 D_8009C11C;
 
+#ifndef VERSION_JP
 /* Wait for the trigger, play or stop the event music by play time, then lock player control for a while. */
 void func_8011B65C(Obj *obj) {
     switch (obj->unk5) {
@@ -341,6 +342,7 @@ void func_8011B65C(Obj *obj) {
         break;
     }
 }
+#endif
 
 /* Rotate, rise or wait until the selected motion reaches its endpoint. */
 void func_8011B7E4(Obj *obj) {
@@ -408,7 +410,27 @@ void func_8011B91C(Obj *obj) {
         func_80022E44(obj);
         if (obj->unkC == 0) {
             func_8011B328(obj);
+#ifdef VERSION_JP
+            switch (obj->unk5) {
+            case 0:
+                if (obj->unk69 == 1 && D_800A543A == 1) {
+                    obj->unk5++;
+                }
+                break;
+            case 1:
+                if ((u32)D_8009BCD4 <= 0x249EF) {
+                    func_8001E220(0x10, 0, 1);
+                    obj->unk5--;
+                } else {
+                    func_8001E31C(0x10, 1);
+                    obj->unk4 = 2;
+                    obj->unk5 = 0;
+                }
+                break;
+            }
+#else
             func_8011B65C(obj);
+#endif
             obj->unk69 = 0;
         } else {
             obj->unk4 = obj->unk90->unk4;
@@ -567,7 +589,9 @@ void func_8011BE24(Obj *obj) {
         if (timer == 0) {
             D_8009BCA0.unk3D = 3;
             D_8009BCA0.unk4 = 1;
+#ifndef VERSION_JP
             D_1F8003D1 = 1;
+#endif
             obj->unk6++;
         } else {
             obj->unk20 = timer - 1;
@@ -810,7 +834,9 @@ void func_80033FF0(s32 kind, s16 x, s16 y, s16 z);
 void func_8011C678(Obj *obj) {
     u8 enabled = D_8009C360;
 
+#ifndef VERSION_JP
     D_8009C25F = 0;
+#endif
     if (enabled != 0) {
         func_80033FF0(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
     }
@@ -941,7 +967,22 @@ void func_8011C9C4(Obj *obj, s32 unused, s32 angle) {
     *(s16 *)(state + 14) = phase;
 }
 
+#ifdef VERSION_JP
+#define X09_PAD_UP     0x1000
+#define X09_PAD_DOWN   0x4000
+#define X09_PAD_UPDOWN 0x5000
+#else
+#define X09_PAD_UP     0x10
+#define X09_PAD_DOWN   0x40
+#define X09_PAD_UPDOWN 0x50
+#endif
+
+#ifdef VERSION_JP
+extern u8 D_jp_800111F4[];
+#define D_80011268 D_jp_800111F4
+#else
 extern u8 D_80011268[];
+#endif
 void func_800EE50C(Obj *obj);
 s16 func_80120884(void *, s32, s32, s32);
 
@@ -1031,7 +1072,7 @@ void func_8011CB24(Obj *obj) {
                 obj->unk5 = 0x27;
                 obj->unk6 = 0;
             }
-            if (*pad & 0x10) {
+            if (*pad & X09_PAD_UP) {
                 D_8009B698[9] = 0;
                 {
                     s16 x, y;
@@ -1056,7 +1097,7 @@ void func_8011CB24(Obj *obj) {
                 obj->unk5 = 0x27;
                 obj->unk6 = 0;
             }
-            if (D_8009C9D8[0] & 0x40) {
+            if (D_8009C9D8[0] & X09_PAD_DOWN) {
                 {
                     s16 x, y;
                     Fix32 *xp = obj->unk40;
@@ -1095,12 +1136,12 @@ void func_8011CB24(Obj *obj) {
             obj->unk5 = 0x27;
             obj->unk6 = 0;
         }
-        if (*pad & 0x10) {
+        if (*pad & X09_PAD_UP) {
             D_8009B698[9] = 0;
             obj->unk5 = 0x27;
             obj->unk6 = 0;
         }
-        if (*pad & 0x40) {
+        if (*pad & X09_PAD_DOWN) {
             obj->y.h.i += 9;
             {
                 s16 x, y;
@@ -1175,14 +1216,14 @@ void func_8011D1A8(Obj *obj) {
             obj->unk6 = 0;
             obj->y.h.i += 16;
         }
-        if (D_1F8001FC & 0x10) {
+        if (D_1F8001FC & X09_PAD_UP) {
             D_8009B698[9] = 0;
             obj->unk4 = 1;
             obj->unk5 = 0x27;
             obj->unk6 = 0;
             obj->y.h.i += 16;
         }
-        if (D_1F8001FC & 0x40) {
+        if (D_1F8001FC & X09_PAD_DOWN) {
             D_8009B698[9] = 0;
             obj->unk9E = 6;
             obj->unk5 = 0x25;
@@ -1237,7 +1278,11 @@ void func_8011D41C(Obj *obj) {
         /* fall through */
     case 1:
         func_80022A50(obj);
+#ifdef VERSION_JP
+        if (*(u16 *)obj->unk24 == 0x87) {
+#else
         if (*(u16 *)obj->unk24 == 0x61) {
+#endif
             obj->unk7C = obj->unk2E & 1 ? -448 : 448;
             obj->unk7E = -704;
             obj->unk88 = 256;
@@ -1366,7 +1411,14 @@ void func_8011D41C(Obj *obj) {
                 obj->unk8C = rotation;
             } else if (--obj->unk20 <= 0) {
                 obj->unkAC = 1;
+#ifdef VERSION_JP
+                obj->unk84 = 0;
+                obj->unk88 = (obj->unk2E & 1) ? 240 : 16;
+                obj->unk8C = 0;
+                obj->unk20 = 10;
+#else
                 func_800ED788(obj);
+#endif
                 obj->unk5 = 2;
                 obj->unk6 = 3;
             }
@@ -1412,9 +1464,9 @@ void func_8011D9CC(Obj *obj) {
         obj->unk6++;
     case 1:
         hits = 0;
-        if (!(D_8009C9D8[0] & 0x50)) {
+        if (!(D_8009C9D8[0] & X09_PAD_UPDOWN)) {
             func_800EDEBC(obj, 10);
-        } else if (D_8009C9D8[0] & 0x10) {
+        } else if (D_8009C9D8[0] & X09_PAD_UP) {
             func_800EDEBC(obj, 11);
             /* The two upward probes sample the same X and reload Y. */
             px = obj->unk40->h.i + (obj->unk2E & 1 ? -8 : 8);
@@ -1433,7 +1485,7 @@ void func_8011D9CC(Obj *obj) {
             }
             if (!hits) obj->y.w -= 0x18000;
             if (!(D_1F8001F8 & 15)) func_80020058(0x1D, 0);
-        } else if (D_8009C9D8[0] & 0x40) {
+        } else if (D_8009C9D8[0] & X09_PAD_DOWN) {
             func_800EDEBC(obj, 12);
             if (!(D_1F8001F8 & 15)) func_80020058(0x1D, 0);
             obj->y.w += 0x28000;
@@ -1475,7 +1527,14 @@ void func_8011D9CC(Obj *obj) {
                 obj->unk80 = 0;
                 obj->unk82 = 0;
                 obj->unkAC = 1;
+#ifdef VERSION_JP
+                obj->unk84 = 0;
+                obj->unk88 = (obj->unk2E & 1) ? 240 : 16;
+                obj->unk8C = 0;
+                obj->unk20 = 10;
+#else
                 func_800ED788(obj);
+#endif
                 obj->unk5 = 2;
                 obj->unk6 = 3;
                 obj->unkAA = 0;
@@ -1490,7 +1549,9 @@ void func_8011D9CC(Obj *obj) {
         break;
     }
     if (D_1F8001FC & D_1F8003C6) {
+#ifndef VERSION_JP
         D_8009C618 = 0;
+#endif
         obj->unk9C = 1;
         obj->unk9E = 0;
         obj->unkAA = 0;
@@ -1649,7 +1710,11 @@ extern void (*D_8007DE28[])(Obj *);
 void func_8011E46C(Obj *obj) {
     switch (obj->unk4) {
     case 0:
+#ifdef VERSION_JP
+        if (D_8009C481 != 0) {
+#else
         if (D_8009C481 != 0 || D_8009C26E != 0) {
+#endif
             obj->unk4 = 3;
         } else {
             func_8003FDD4(obj);
@@ -1815,12 +1880,22 @@ typedef struct {
     u16 uv;
 } X09Vert;
 
+#ifdef VERSION_JP
+typedef struct {
+    u32 rgb;
+    u32 uv0;
+    u32 uv1;
+    u16 uv2, pad;
+    X09Vert v0, v1, v2;
+} X09SrcFT3;
+#else
 typedef struct {
     u16 clut;
     u16 tpage;
     u32 rgb;
     X09Vert v0, v1, v2;
 } X09SrcFT3;
+#endif
 
 typedef struct {
     u32 tag;
@@ -1844,6 +1919,9 @@ u8 *func_8011ECB0(void *model, void *ot) {
     model = (u8 *)model + 4;
     if (count != 0) {
         u32 tagLen = 0x07000000;
+#ifdef VERSION_JP
+        u8 *rgbPtr = (u8 *)model;
+#endif
 
         do {
             X09PolyFT3 *poly;
@@ -1869,12 +1947,26 @@ u8 *func_8011ECB0(void *model, void *ot) {
             if (poly->x0 > 320 && poly->x1 > 320 && poly->x2 > 320) {
                 goto next;
             }
+#ifdef VERSION_JP
+            *(u32 *)&poly->r0 = *(u32 *)rgbPtr;
+            *(u32 *)&poly->u0 = ((X09SrcFT3 *)rgbPtr)->uv0;
+            *(u32 *)&poly->u1 = ((X09SrcFT3 *)rgbPtr)->uv1;
+            {
+                u16 uv2 = ((X09SrcFT3 *)rgbPtr)->uv2;
+                poly->code = 0x24;
+                *(u16 *)&poly->u2 = uv2;
+            }
+            poly->r0 = (poly->r0 > ((s32)otEntry >> 2)) ? poly->r0 - ((s32)otEntry >> 2) : 8;
+            poly->g0 = (poly->g0 > ((s32)otEntry >> 2)) ? poly->g0 - ((s32)otEntry >> 2) : 8;
+            poly->b0 = (poly->b0 > ((s32)otEntry >> 2)) ? poly->b0 - ((s32)otEntry >> 2) : 8;
+#else
             *(u32 *)&poly->r0 = ((X09SrcFT3 *)model)->rgb;
             poly->clut = ((X09SrcFT3 *)model)->clut;
             poly->tpage = ((X09SrcFT3 *)model)->tpage;
             *(u16 *)&poly->u0 = ((X09SrcFT3 *)model)->v0.uv;
             *(u16 *)&poly->u1 = ((X09SrcFT3 *)model)->v1.uv;
             *(u16 *)&poly->u2 = ((X09SrcFT3 *)model)->v2.uv;
+#endif
             otEntry = (u32 *)(((s32)otEntry << 2) + (u32)ot);
             if ((u32)((u8 *)otEntry - D_1F8001E0) < 0xCA0) {
                 u32 prev = *otEntry;
@@ -1885,17 +1977,31 @@ u8 *func_8011ECB0(void *model, void *ot) {
             }
         next:
             model = (u8 *)model + sizeof(X09SrcFT3);
+#ifdef VERSION_JP
+            rgbPtr += sizeof(X09SrcFT3);
+#endif
         } while (--count != 0);
     }
     return (u8 *)model;
 }
 
+#ifdef VERSION_JP
+typedef struct {
+    u32 rgb;
+    u32 uv0;
+    u32 uv1;
+    u16 uv2, pad2;
+    u16 uv3, pad3;
+    X09Vert v0, v1, v2, v3;
+} X09SrcFT4;
+#else
 typedef struct {
     u16 clut;
     u16 tpage;
     u32 rgb;
     X09Vert v0, v1, v2, v3;
 } X09SrcFT4;
+#endif
 
 typedef struct {
     u32 tag;
@@ -1914,6 +2020,17 @@ typedef struct {
     u16 pad3;
 } X09PolyFT4;
 
+#ifdef VERSION_JP
+typedef struct {
+    u32 rgb0;
+    u32 uv0;
+    u32 rgb1;
+    u32 uv1;
+    u32 rgb2;
+    u16 uv2, pad2;
+    X09Vert v0, v1, v2;
+} X09SrcGT3;
+#else
 typedef struct {
     u16 clut;
     u16 tpage;
@@ -1922,6 +2039,7 @@ typedef struct {
     u32 rgb2;
     X09Vert v0, v1, v2;
 } X09SrcGT3;
+#endif
 
 typedef struct {
     u32 tag;
@@ -1939,6 +2057,19 @@ typedef struct {
     u16 pad3;
 } X09PolyGT3;
 
+#ifdef VERSION_JP
+typedef struct {
+    u32 rgb0;
+    u32 uv0;
+    u32 rgb1;
+    u32 uv1;
+    u32 rgb2;
+    u16 uv2, pad2;
+    u32 rgb3;
+    u16 uv3, pad3;
+    X09Vert v0, v1, v2, v3;
+} X09SrcGT4;
+#else
 typedef struct {
     u16 clut;
     u16 tpage;
@@ -1948,6 +2079,7 @@ typedef struct {
     u32 rgb3;
     X09Vert v0, v1, v2, v3;
 } X09SrcGT4;
+#endif
 
 typedef struct {
     u32 tag;
@@ -1977,6 +2109,9 @@ u8 *func_8011EE90(void *model, void *ot) {
     model = (u8 *)model + 4;
     if (count != 0) {
         u32 tagLen = 0x09000000;
+#ifdef VERSION_JP
+        u8 *rgbPtr = (u8 *)model;
+#endif
 
         do {
             X09PolyFT4 *poly;
@@ -2011,6 +2146,20 @@ u8 *func_8011EE90(void *model, void *ot) {
             if (poly->x0 > 320 && poly->x1 > 320 && poly->x2 > 320 && poly->x3 > 320) {
                 goto next;
             }
+#ifdef VERSION_JP
+            *(u32 *)&poly->r0 = *(u32 *)rgbPtr;
+            *(u32 *)&poly->u0 = ((X09SrcFT4 *)rgbPtr)->uv0;
+            *(u32 *)&poly->u1 = ((X09SrcFT4 *)rgbPtr)->uv1;
+            *(u16 *)&poly->u2 = ((X09SrcFT4 *)rgbPtr)->uv2;
+            {
+                u16 uv3 = ((X09SrcFT4 *)rgbPtr)->uv3;
+                poly->code = 0x2C;
+                *(u16 *)&poly->u3 = uv3;
+            }
+            poly->r0 = (poly->r0 > ((s32)otEntry >> 2)) ? poly->r0 - ((s32)otEntry >> 2) : 8;
+            poly->g0 = (poly->g0 > ((s32)otEntry >> 2)) ? poly->g0 - ((s32)otEntry >> 2) : 8;
+            poly->b0 = (poly->b0 > ((s32)otEntry >> 2)) ? poly->b0 - ((s32)otEntry >> 2) : 8;
+#else
             *(u32 *)&poly->r0 = ((X09SrcFT4 *)model)->rgb;
             poly->clut = ((X09SrcFT4 *)model)->clut;
             poly->tpage = ((X09SrcFT4 *)model)->tpage;
@@ -2018,6 +2167,7 @@ u8 *func_8011EE90(void *model, void *ot) {
             *(u16 *)&poly->u1 = ((X09SrcFT4 *)model)->v1.uv;
             *(u16 *)&poly->u2 = ((X09SrcFT4 *)model)->v2.uv;
             *(u16 *)&poly->u3 = ((X09SrcFT4 *)model)->v3.uv;
+#endif
             otEntry = (u32 *)(((s32)otEntry << 2) + (u32)ot);
             fb = D_1F8001E0;
             diff = (u8 *)otEntry - fb;
@@ -2035,6 +2185,9 @@ u8 *func_8011EE90(void *model, void *ot) {
             }
         next:
             model = (u8 *)model + sizeof(X09SrcFT4);
+#ifdef VERSION_JP
+            rgbPtr += sizeof(X09SrcFT4);
+#endif
         } while (--count != 0);
     }
     return (u8 *)model;
@@ -2048,6 +2201,9 @@ u8 *func_8011F108(void *model, void *ot) {
     model = (u8 *)model + 4;
     if (count != 0) {
         u32 tagLen = 0x09000000;
+#ifdef VERSION_JP
+        u8 *rgbPtr = (u8 *)model;
+#endif
 
         do {
             X09PolyGT3 *poly;
@@ -2075,6 +2231,18 @@ u8 *func_8011F108(void *model, void *ot) {
             if (poly->x0 > 320 && poly->x1 > 320 && poly->x2 > 320) {
                 goto next;
             }
+#ifdef VERSION_JP
+            *(u32 *)&poly->r0 = *(u32 *)rgbPtr;
+            *(u32 *)&poly->r1 = ((X09SrcGT3 *)rgbPtr)->rgb1;
+            *(u32 *)&poly->r2 = ((X09SrcGT3 *)rgbPtr)->rgb2;
+            *(u32 *)&poly->u0 = ((X09SrcGT3 *)rgbPtr)->uv0;
+            *(u32 *)&poly->u1 = ((X09SrcGT3 *)rgbPtr)->uv1;
+            {
+                u16 uv2 = ((X09SrcGT3 *)rgbPtr)->uv2;
+                poly->code = 0x34;
+                *(u16 *)&poly->u2 = uv2;
+            }
+#else
             *(u32 *)&poly->r0 = ((X09SrcGT3 *)model)->rgb0;
             *(u32 *)&poly->r1 = ((X09SrcGT3 *)model)->rgb1;
             *(u32 *)&poly->r2 = ((X09SrcGT3 *)model)->rgb2;
@@ -2084,6 +2252,7 @@ u8 *func_8011F108(void *model, void *ot) {
             *(u16 *)&poly->u1 = ((X09SrcGT3 *)model)->v1.uv;
             *(u16 *)&poly->u2 = ((X09SrcGT3 *)model)->v2.uv;
             poly->code = 0x34;
+#endif
             otEntry = (u32 *)(((s32)otEntry << 2) + (u32)ot);
             fb = D_1F8001E0;
             diff = (u8 *)otEntry - fb;
@@ -2101,6 +2270,9 @@ u8 *func_8011F108(void *model, void *ot) {
             }
         next:
             model = (u8 *)model + sizeof(X09SrcGT3);
+#ifdef VERSION_JP
+            rgbPtr += sizeof(X09SrcGT3);
+#endif
         } while (--count != 0);
     }
     return (u8 *)model;
@@ -2114,6 +2286,9 @@ u8 *func_8011F324(void *model, void *ot) {
     model = (u8 *)model + 4;
     if (count != 0) {
         u32 tagLen = 0x0C000000;
+#ifdef VERSION_JP
+        u8 *rgbPtr = (u8 *)model;
+#endif
 
         do {
             X09PolyGT4 *poly;
@@ -2148,6 +2323,20 @@ u8 *func_8011F324(void *model, void *ot) {
             if (poly->x0 > 320 && poly->x1 > 320 && poly->x2 > 320 && poly->x3 > 320) {
                 goto next;
             }
+#ifdef VERSION_JP
+            *(u32 *)&poly->r0 = *(u32 *)rgbPtr;
+            *(u32 *)&poly->r1 = ((X09SrcGT4 *)rgbPtr)->rgb1;
+            *(u32 *)&poly->r2 = ((X09SrcGT4 *)rgbPtr)->rgb2;
+            *(u32 *)&poly->r3 = ((X09SrcGT4 *)rgbPtr)->rgb3;
+            *(u32 *)&poly->u0 = ((X09SrcGT4 *)rgbPtr)->uv0;
+            *(u32 *)&poly->u1 = ((X09SrcGT4 *)rgbPtr)->uv1;
+            *(u16 *)&poly->u2 = ((X09SrcGT4 *)rgbPtr)->uv2;
+            {
+                u16 uv3 = ((X09SrcGT4 *)rgbPtr)->uv3;
+                poly->code = 0x3C;
+                *(u16 *)&poly->u3 = uv3;
+            }
+#else
             *(u32 *)&poly->r0 = ((X09SrcGT4 *)model)->rgb0;
             *(u32 *)&poly->r1 = ((X09SrcGT4 *)model)->rgb1;
             *(u32 *)&poly->r2 = ((X09SrcGT4 *)model)->rgb2;
@@ -2159,6 +2348,7 @@ u8 *func_8011F324(void *model, void *ot) {
             *(u16 *)&poly->u2 = ((X09SrcGT4 *)model)->v2.uv;
             *(u16 *)&poly->u3 = ((X09SrcGT4 *)model)->v3.uv;
             poly->code = 0x3C;
+#endif
             otEntry = (u32 *)(((s32)otEntry << 2) + (u32)ot);
             fb = D_1F8001E0;
             diff = (u8 *)otEntry - fb;
@@ -2176,14 +2366,24 @@ u8 *func_8011F324(void *model, void *ot) {
             }
         next:
             model = (u8 *)model + sizeof(X09SrcGT4);
+#ifdef VERSION_JP
+            rgbPtr += sizeof(X09SrcGT4);
+#endif
         } while (--count != 0);
     }
     return (u8 *)model;
 }
 
+#ifdef VERSION_JP
+u8 *func_80023384(void *, void *);
+u8 *func_80023534(void *, void *);
+u8 *func_8002374C(void *, void *);
+u8 *func_80023914(void *, void *);
+#else
 u8 *func_8002564C(void *, void *, void *);
 u8 *func_80025810(void *, void *, void *);
 u8 *func_80025A38(void *, void *, void *);
+#endif
 
 /* Submit each primitive group from the model to the ordering table. */
 void func_8011F5C4(void *model, void *ot) {
@@ -2192,10 +2392,17 @@ void func_8011F5C4(void *model, void *ot) {
     group = func_8011EE90(group, ot);
     group = func_8011F108(group, ot);
     group = func_8011F324(group, ot);
+#ifdef VERSION_JP
+    group = func_80023384(group, ot);
+    group = func_80023534(group, ot);
+    group = func_8002374C(group, ot);
+    func_80023914(group, ot);
+#else
     group = func_8002564C(group, group + 4, ot);
     group = func_80025810(group, group + 4, ot);
     group = func_80025A38(group, group + 4, ot);
     func_80025C14(group, group + 4, ot);
+#endif
 }
 
 extern u8 D_8009C356;
@@ -2238,7 +2445,11 @@ void func_8011F710(Obj *obj, Obj *other) {
     other->unk6 = 0;
     other->unk69 = 0;
     other->unkF = obj->unkF + 1;
+#ifdef VERSION_JP
+    *(Obj **)((u8 *)obj + 0xD4) = other;
+#else
     *(Obj **)((u8 *)obj + 0xE4) = other;
+#endif
     obj->unkAC = 2;
     func_800224FC(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
 }
@@ -2285,6 +2496,20 @@ void func_8011F7C0(Obj *obj, Obj *other) {
     case 0:
         break;
     case 1:
+#ifdef VERSION_JP
+        if (func_80120904(obj, first, (s16)(y + obj->unk70), other->unk3)) {
+            func_80042FE4(obj);
+            obj->unk40->h.i += other->unk7C;
+            D_1F80019E = 0;
+            obj->unk7E = 0;
+        } else if (func_80120814(obj, first, (s16)(y - 12), other->unk3)) {
+            if (obj->unk7E < 0) obj->unk7E = 0;
+            D_1F80019E = 0;
+        }
+        if (check && func_80120778(obj, first, y + 8, 0, other->unk3)) {
+            obj->unkA6 = 2;
+        }
+#else
         if (check && func_80120778(obj, first, y + 8, 0, other->unk3)) {
             obj->unkA6 = 2;
         }
@@ -2297,8 +2522,23 @@ void func_8011F7C0(Obj *obj, Obj *other) {
             D_1F80019E = 0;
             obj->unk7E = 0;
         }
+#endif
         break;
     case 2:
+#ifdef VERSION_JP
+        if (func_80120904(obj, second, (s16)(y + obj->unk70), other->unk3)) {
+            func_80042FE4(obj);
+            obj->unk40->h.i += other->unk7C;
+            D_1F80019E = 0;
+            obj->unk7E = 0;
+        } else if (func_80120814(obj, second, (s16)(y - 12), other->unk3)) {
+            if (obj->unk7E < 0) obj->unk7E = 0;
+            D_1F80019E = 0;
+        }
+        if (check && func_80120778(obj, second, y + 8, 1, other->unk3)) {
+            obj->unkA6 = 3;
+        }
+#else
         if (check && func_80120778(obj, second, y + 8, 1, other->unk3)) {
             obj->unkA6 = 3;
         }
@@ -2311,8 +2551,29 @@ void func_8011F7C0(Obj *obj, Obj *other) {
             D_1F80019E = 0;
             obj->unk7E = 0;
         }
+#endif
         break;
     case 3:
+#ifdef VERSION_JP
+        if (func_80120904(obj, first, (s16)(y + obj->unk70), other->unk3) ||
+            func_80120904(obj, second, (s16)(y + obj->unk70), other->unk3)) {
+            func_80042FE4(obj);
+            obj->unk40->h.i += other->unk7C;
+            D_1F80019E = 0;
+            obj->unk7E = 0;
+        } else if (func_80120814(obj, first, (s16)(y - 12), other->unk3) ||
+                   func_80120814(obj, first, (s16)(y - 12), other->unk3)) {
+            if (obj->unk7E < 0) obj->unk7E = 0;
+            D_1F80019E = 0;
+        }
+        if (check) {
+            if (func_80120778(obj, first, y + 8, 0, other->unk3)) {
+                obj->unkA6 = 2;
+            } else if (func_80120778(obj, second, y + 8, 1, other->unk3)) {
+                obj->unkA6 = 3;
+            }
+        }
+#else
         if (check) {
             if (func_80120778(obj, first, y + 8, 0, other->unk3)) {
                 obj->unkA6 = 2;
@@ -2332,6 +2593,7 @@ void func_8011F7C0(Obj *obj, Obj *other) {
             D_1F80019E = 0;
             obj->unk7E = 0;
         }
+#endif
         break;
     }
 }
@@ -2443,9 +2705,11 @@ void func_8011FFAC(Obj *obj, Obj *other) {
             return;
         }
         other->unk69 = 0;
+#ifndef VERSION_JP
         if (D_1F8001A4) {
             return;
         }
+#endif
         if ((obj->unk0 & 2) || (other->unk0 & 2) || other->unk0 == 7) {
             if (hit == 1) {
                 if (obj->unk40->h.i > other->unk40->h.i) {
@@ -2483,7 +2747,11 @@ void func_8011FFAC(Obj *obj, Obj *other) {
                 other->unk5 = 1;
                 other->unk6 = 0;
                 other->unk2E = obj->unk2E & 1;
+#ifdef VERSION_JP
+                *(Obj **)((u8 *)obj + 0xD4) = other;
+#else
                 *(Obj **)obj->padE4 = other;
+#endif
                 obj->unkAC = 2;
                 func_800224FC(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
                 break;
@@ -2501,7 +2769,11 @@ void func_8011FFAC(Obj *obj, Obj *other) {
                         obj->unkB0 = -1;
                     }
                 }
+#ifdef VERSION_JP
+            } else if (!(obj->unk0 & 2)) {
+#else
             } else if (!D_1F8001A4 && !(obj->unk0 & 2)) {
+#endif
                 obj->unk0 = 2;
                 obj->unk2E = other->unk40->h.i > obj->unk40->h.i;
                 obj->unk4 = 2;
@@ -2547,7 +2819,11 @@ void func_80120278(Obj *obj, Obj *other) {
             other->unk5 = 1;
             other->unk6 = 0;
             other->unk6A = 0;
+#ifdef VERSION_JP
+            *(Obj **)((u8 *)obj + 0xD4) = other;
+#else
             *(Obj **)obj->padE4 = other;
+#endif
             obj->unkAC = 2;
             func_800224FC(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
             break;
@@ -2555,7 +2831,11 @@ void func_80120278(Obj *obj, Obj *other) {
         /* fall through */
     case 0:
     case 3:
+#ifdef VERSION_JP
+        if (!(other->unk0 & 2) && !(obj->unk0 & 2)) {
+#else
         if (!(other->unk0 & 2) && !D_1F8001A4 && !(obj->unk0 & 2)) {
+#endif
             if (hit == 2 && other->unk6A == 1) {
                 if (obj->unkAC == 1) {
                     obj->unkAC = 0;
@@ -2617,7 +2897,11 @@ void func_801204C4(Obj *obj, Obj *other) {
                 other->unk5 = 0;
                 other->unk6 = 0;
                 other->unk69 = 0;
+#ifdef VERSION_JP
+                *(Obj **)((u8 *)obj + 0xD4) = other;
+#else
                 *(Obj **)obj->padE4 = other;
+#endif
                 obj->unkAC = 2;
             }
         }
@@ -2646,7 +2930,11 @@ void func_80120608(Obj *obj, Obj *other) {
     x = (obj->unk2E & 1) ? -16 : 16;
     x += obj->unk40->h.i;
     if ((u16)(x - other->unk40->h.i + other->unk6C) >= other->unk6E) return;
+#ifdef VERSION_JP
+    y = *(s16 *)((u8 *)obj + 0xDA);
+#else
     y = *(s16 *)((u8 *)obj + 0xEA);
+#endif
     if ((u16)(y - other->y.h.i + other->unk70) > other->unk72) return;
     x -= other->unk40->h.i - other->unk6C;
     y -= other->y.h.i + (other->unk72 - other->unk70);
@@ -2814,9 +3102,13 @@ void func_80120D9C(Obj *obj) {
         obj->unk6++;
         obj->unk24 = D_8012DDE4[0];
         func_800229FC(obj);
+#ifdef VERSION_JP
+        func_800224CC((u8 *)obj, 152);
+#else
         if (func_80022F6C(obj)) {
             func_8001FFE8(152);
         }
+#endif
         if (!(obj->unk3 & 0x7F)) {
             parent = obj->unk90;
             obj->unk40->h.i = obj->unkB6 + parent->unk40->h.i;
@@ -3457,9 +3749,12 @@ void func_8012224C(Obj *obj) {
         func_80022A50(obj);
         if (!(D_800A5398.unk0 & 2)) {
             func_80022644(obj);
-        } else {
+        }
+#ifndef VERSION_JP
+        else {
             func_800226B0(obj);
         }
+#endif
         func_80120CA8(obj);
         facing = obj->unk2E;
         func_80022474(obj);
@@ -4015,7 +4310,9 @@ void func_80123168(Obj *obj) {
                 type = obj->unk6;
                 switch (type) {
                 case 0:
+#ifndef VERSION_JP
                     obj->unk0 = 2;
+#endif
                     obj->unkB4 = 3;
                     obj->unk6A = 1;
                     *(s16 *)&obj->unkAC = 18;
@@ -4033,7 +4330,9 @@ void func_80123168(Obj *obj) {
                     if (D_1F8001F8 & 3) obj->unkD = 1;
                     else obj->unkD = 0;
                     if (--obj->unk20 == 0) {
+#ifndef VERSION_JP
                         obj->unk0 = 1;
+#endif
                         obj->unkD = 1;
                         obj->unk5 = 3;
                         obj->unk6 = 0;
@@ -4178,6 +4477,18 @@ void func_801238A0(Obj *obj) {
     }
 }
 
+#ifdef VERSION_JP
+/* Advance the animation and hide the item during event 33 when substate 6 is zero. */
+void func_jp_x09_80123914(Obj *obj) {
+    if (obj->unk6 == 0) {
+        func_80022A50(obj);
+        if (D_8009BCA0.unk2C == 33 && D_8009BCA2 == 1) {
+            obj->unk1 = 0;
+        }
+    }
+}
+#endif
+
 extern u8 D_8009C485;
 
 /* Initialize an uncollected item, animate it, then spin and release it. */
@@ -4219,11 +4530,22 @@ void func_80123A14(Obj *obj) {
         }
         break;
     case 1:
+#ifdef VERSION_JP
+        if (func_80022E44(obj)) {
+            if (obj->unk6 == 0) {
+                func_80022A50(obj);
+                if (D_8009BCA0.unk2C == 33 && D_8009BCA2 == 1) {
+                    obj->unk1 = 0;
+                }
+            }
+        }
+#else
         if (D_8009BCA0.unk2C == 33 && D_8009BCA2 == 1) {
             break;
         }
         func_80022A50(obj);
         func_80022E44(obj);
+#endif
         break;
     case 2:
         func_80022E44(obj);

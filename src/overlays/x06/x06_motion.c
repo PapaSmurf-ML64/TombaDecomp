@@ -253,6 +253,7 @@ void func_8011D890(Obj *obj) {
     }
 }
 
+#ifndef VERSION_JP
 extern s16 D_1F80017E;
 
 /* Test camera-relative bounds and submit visible objects by draw type. */
@@ -296,6 +297,7 @@ s32 func_8011DF14(Obj *obj) {
     }
     return 1;
 }
+#endif
 
 extern void *D_80122360[];
 
@@ -322,11 +324,19 @@ void func_8011E068(Obj *obj) {
         func_800229FC(obj);
         break;
     case 1:
+#ifdef VERSION_JP
+        func_80022C08(obj, 160);
+#else
         func_8011DF14(obj);
+#endif
         func_80022A50(obj);
         break;
     case 2:
+#ifdef VERSION_JP
+        func_80022C08(obj, 160);
+#else
         func_8011DF14(obj);
+#endif
         switch (obj->unk5) {
         case 0:
             obj->unkB = 1;

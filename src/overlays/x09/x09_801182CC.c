@@ -333,7 +333,11 @@ void func_80118ABC(Obj *obj) {
         }
         break;
     case 1:
+#ifdef VERSION_JP
+        func_80022C08(obj, 200);
+#else
         func_80022D3C(obj, 200);
+#endif
         break;
     case 2:
         break;

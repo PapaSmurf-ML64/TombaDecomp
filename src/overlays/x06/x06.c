@@ -243,7 +243,11 @@ extern u8 D_8011E320[];
 typedef struct {
     u8 pad0[3];
     u8 count;
+#ifdef VERSION_JP
+    u8 *parts[64];
+#else
     u8 *parts[88];
+#endif
     u8 unk164;
     u8 done;
 } X06ModelList;
@@ -513,7 +517,11 @@ void func_80116498(Obj *obj) {
         obj->unk2E = 0;
         obj->unk24 = D_80121D50[0];
         func_800229FC(obj);
+#ifdef VERSION_JP
+        if (D_8009C26E) {
+#else
         if (D_8009C26E || D_8009C36E) {
+#endif
             func_8001745C(D_8011E610[4], 144, 496, 16, 1);
             func_8001745C(D_8011E624[4], 144, 497, 16, 1);
         } else {

@@ -28,11 +28,17 @@ void func_801179D4(Obj *obj) {
         }
         if (!D_8009C19C) {
             obj->unkB4 = 0;
+#ifdef VERSION_JP
+        } else {
+            obj->unkB4 = 1;
+        }
+#else
         } else if (D_8009BCA0.unk38 < D_8009BCA0.unk39) {
             obj->unkB4 = 2;
         } else {
             obj->unkB4 = 1;
         }
+#endif
         obj->unk0 = 2;
         obj->unkB6 = 0;
         obj->unk1E = 7;
@@ -113,8 +119,13 @@ void func_801179D4(Obj *obj) {
                     obj->unk2E = 1;
                 }
                 func_80022618(obj, obj->unk2E);
+#ifdef VERSION_JP
+                if (obj->unk40->h.i - player->unk40->h.i < 40 &&
+                    (D_1F8001FC & D_1F8003C8)) {
+#else
                 if (D_8009C618 != 3 && obj->unk40->h.i - player->unk40->h.i < 40 &&
                     (D_1F8001FC & D_1F8003C4)) {
+#endif
                     obj->unk5 = 0;
                     obj->unkB6++;
                 }
@@ -275,6 +286,17 @@ void func_801179D4(Obj *obj) {
             func_80029788(0x2D, 1, 1);
             obj->unkB6++;
             break;
+#ifdef VERSION_JP
+        case 21:
+            obj->unkB6++;
+            /* Reload the updated index when saving the loop point. */
+            obj->unkBA = *(volatile u16 *)&obj->unkB6;
+            obj->unk5 = 0;
+            break;
+        case 22:
+            obj->unkB6 = obj->unkBA;
+            break;
+#else
         case 21: {
             s32 health = D_8009BCA0.unk39;
             D_800A5430 = health;
@@ -293,6 +315,7 @@ void func_801179D4(Obj *obj) {
         case 23:
             obj->unkB6 = obj->unkBA;
             break;
+#endif
         }
         if (func_80022E44(obj)) {
             func_80022A50(obj);
@@ -411,6 +434,8 @@ void func_801184C8(Obj *obj) {
     }
 }
 
+#ifndef VERSION_JP
+/* In retail, func_80118680 is a separate TU (exposed in JP by 4-byte .rodata alignment). */
 extern void *D_8011EF08[];
 
 /* Set a subtype-specific delay and update motion until the object closes. */
@@ -468,3 +493,4 @@ void func_80118680(Obj *obj) {
         break;
     }
 }
+#endif

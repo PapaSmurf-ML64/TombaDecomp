@@ -158,9 +158,17 @@ void func_8011943C(Obj *obj) {
     case 4:
         {
             s16 x, y;
+#ifdef VERSION_JP
+            obj->x.w = (obj->x.w + 1) & 255;
+#else
             obj->x.w = (obj->x.w + 4) & 255;
+#endif
             x = func_8002296C(255 - obj->x.w, 64) + 160;
+#ifdef VERSION_JP
+            y = func_8002293C(255 - obj->x.w, 64) + 144;
+#else
             y = -(func_8002293C(255 - obj->x.w, 64) + 96);
+#endif
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
@@ -181,7 +189,11 @@ void func_8011943C(Obj *obj) {
                 }
             }
             x = func_8002296C(obj->x.w, 32) + 160;
+#ifdef VERSION_JP
+            y = func_8002293C(obj->x.w, 64) + 144;
+#else
             y = -(func_8002293C(obj->x.w, 64) + 96);
+#endif
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
@@ -202,7 +214,11 @@ void func_8011943C(Obj *obj) {
                 }
             }
             x = func_8002296C(obj->x.w, 64) + 160;
+#ifdef VERSION_JP
+            y = func_8002293C(obj->x.w, 32) + 144;
+#else
             y = -(func_8002293C(obj->x.w, 32) + 96);
+#endif
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
@@ -230,9 +246,17 @@ void func_8011943C(Obj *obj) {
     case 5:
         {
             s16 x, y;
+#ifdef VERSION_JP
+            obj->x.w = (obj->x.w + 1) & 255;
+#else
             obj->x.w = (obj->x.w + 4) & 255;
+#endif
             x = func_8002296C(255 - obj->x.w, 64) + 160;
+#ifdef VERSION_JP
+            y = func_8002293C(255 - obj->x.w, 64) + 144;
+#else
             y = -(func_8002293C(255 - obj->x.w, 64) + 96);
+#endif
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
@@ -253,7 +277,11 @@ void func_8011943C(Obj *obj) {
                 }
             }
             x = func_8002296C(obj->x.w, 32) + 160;
+#ifdef VERSION_JP
+            y = func_8002293C(obj->x.w, 64) + 144;
+#else
             y = -(func_8002293C(obj->x.w, 64) + 96);
+#endif
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
@@ -274,7 +302,11 @@ void func_8011943C(Obj *obj) {
                 }
             }
             x = func_8002296C(obj->x.w, 64) + 160;
+#ifdef VERSION_JP
+            y = func_8002293C(obj->x.w, 32) + 144;
+#else
             y = -(func_8002293C(obj->x.w, 32) + 96);
+#endif
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
@@ -305,9 +337,17 @@ void func_8011943C(Obj *obj) {
     case 6:
         {
             s16 x, y;
+#ifdef VERSION_JP
+            obj->x.w = (obj->x.w + 1) & 255;
+#else
             obj->x.w = (obj->x.w + 4) & 255;
+#endif
             x = func_8002296C(255 - obj->x.w, 64) + 160;
+#ifdef VERSION_JP
+            y = func_8002293C(255 - obj->x.w, 64) + 144;
+#else
             y = -(func_8002293C(255 - obj->x.w, 64) + 96);
+#endif
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
@@ -328,7 +368,11 @@ void func_8011943C(Obj *obj) {
                 }
             }
             x = func_8002296C(obj->x.w, 32) + 160;
+#ifdef VERSION_JP
+            y = func_8002293C(obj->x.w, 64) + 144;
+#else
             y = -(func_8002293C(obj->x.w, 64) + 96);
+#endif
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
@@ -349,7 +393,11 @@ void func_8011943C(Obj *obj) {
                 }
             }
             x = func_8002296C(obj->x.w, 64) + 160;
+#ifdef VERSION_JP
+            y = func_8002293C(obj->x.w, 32) + 144;
+#else
             y = -(func_8002293C(obj->x.w, 32) + 96);
+#endif
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
@@ -380,9 +428,17 @@ void func_8011943C(Obj *obj) {
     case 7:
         {
             s16 x, y;
+#ifdef VERSION_JP
+            obj->x.w = (obj->x.w + 1) & 255;
+#else
             obj->x.w = (obj->x.w + 4) & 255;
+#endif
             x = func_8002296C(255 - obj->x.w, 64) + 160;
+#ifdef VERSION_JP
+            y = func_8002293C(255 - obj->x.w, 64) + 144;
+#else
             y = -(func_8002293C(255 - obj->x.w, 64) + 96);
+#endif
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
@@ -403,7 +459,11 @@ void func_8011943C(Obj *obj) {
                 }
             }
             x = func_8002296C(obj->x.w, 32) + 160;
+#ifdef VERSION_JP
+            y = func_8002293C(obj->x.w, 64) + 144;
+#else
             y = -(func_8002293C(obj->x.w, 64) + 96);
+#endif
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
@@ -424,7 +484,11 @@ void func_8011943C(Obj *obj) {
                 }
             }
             x = func_8002296C(obj->x.w, 64) + 160;
+#ifdef VERSION_JP
+            y = func_8002293C(obj->x.w, 32) + 144;
+#else
             y = -(func_8002293C(obj->x.w, 32) + 96);
+#endif
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
@@ -706,8 +770,12 @@ void func_8011B0D0(Obj *obj) {
             func_8011703C(actor, 0, 0);
             func_80115C78(second, 3, 0);
             /* Keep the timer ahead of the progress flag. */
+#ifdef VERSION_JP
+            obj->unk8 = 60;
+#else
             *(volatile s16 *)&obj->unk8 = 60;
             D_8009C343 = 1;
+#endif
             obj->unk6++;
         }
         break;

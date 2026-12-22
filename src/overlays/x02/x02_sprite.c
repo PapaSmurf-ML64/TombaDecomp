@@ -551,7 +551,9 @@ void func_80116994(Obj *obj) {
         if (timer == 0) {
             D_8009BCDD = 3;
             D_8009BCA4 = 1;
+#ifndef VERSION_JP
             D_1F8003D1 = 1;
+#endif
             obj->unk6++;
         } else {
             obj->unk20 = timer - 1;

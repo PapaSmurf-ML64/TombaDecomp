@@ -284,7 +284,11 @@ extern u8 D_80129BA0[];
 typedef struct {
     u8 pad[3];
     u8 count;
+#ifdef VERSION_JP
+    void *parts[64];
+#else
     void *parts[88];
+#endif
     u8 loaded;
 } X09PartList;
 
@@ -364,13 +368,25 @@ void func_8011619C(X09PartList *list, X09PartFile *file) {
 
             if (!D_800A38DC) {
                 /* The unadjusted dividend shares v1 with the other path. */
+#ifdef VERSION_JP
+                register s32 cam asm("v1") = D_1F800176 - 1560;
+#else
                 register s32 cam asm("v1") = D_1F800176 - 1640;
+#endif
                 start = cam / 80;
             } else {
+#ifdef VERSION_JP
+                start = (D_1F800176 + func_8002D964() - 1560) / 80;
+#else
                 start = (D_1F800176 + func_8002D964() - 1640) / 80;
+#endif
             }
             first = start;
+#ifdef VERSION_JP
+            hi = start + 7;
+#else
             hi = start + 8;
+#endif
             if (first < 0) first = 0;
             if (hi > 28) hi = 28;
             for (i = first; i <= hi; i++) {
@@ -378,6 +394,20 @@ void func_8011619C(X09PartList *list, X09PartFile *file) {
                 list->count++;
             }
         }
+#ifdef VERSION_JP
+        if (!D_800A38DC) {
+            first = (D_1F800176 - 900) / 80;
+            if (first < 0) first = 0;
+            first += 28;
+            last = first + 8;
+        } else {
+            first = (D_1F800176 + func_8002D964() - 900) / 80;
+            if (first < 0) first = 0;
+            first += 27;
+            last = first + 8;
+        }
+        if (last >= count) last = count - 1;
+#else
         if (!D_800A38DC) {
             first = (D_1F800176 - 940) / 80;
             if (first < 0) first = 0;
@@ -390,6 +420,7 @@ void func_8011619C(X09PartList *list, X09PartFile *file) {
             last = first + 10;
         }
         if (last >= count) last = count - 1;
+#endif
         for (i = first; i <= last; i++) {
             list->parts[list->count] = (u8 *)file + offsets[i];
             list->count++;
@@ -470,7 +501,9 @@ void func_801168EC(Obj *obj) {
         obj->unk8C = 0;
         obj->unk6A = 0;
         obj->unk6B = 0;
+#ifndef VERSION_JP
         obj->unkA4 = 0;
+#endif
         obj->unk5C = obj->x.h.i;
         *(s32 *)((u8 *)obj + 0x60) = obj->y.h.i;
         obj->unk64 = obj->z.h.i;

@@ -54,7 +54,12 @@ Obj *func_8011A268(Obj *parent, s32 index) {
 }
 
 extern s8 D_80012014[];
+#ifdef VERSION_JP
+extern u8 D_jp_80011B68[][4];
+#define D_80011FBC D_jp_80011B68
+#else
 extern u8 D_80011FBC[][4];
+#endif
 extern void *D_8012D3D0;
 
 /* Attach to the player at the offset of its current animation frame; release on the listed events. */
@@ -71,7 +76,9 @@ void func_8011A36C(Obj *obj) {
             switch (D_8009BCA9) {
             case 5:
             case 7:
+#ifndef VERSION_JP
             case 0xE:
+#endif
             case 0x7C:
             case 0x97:
             case 0x98:

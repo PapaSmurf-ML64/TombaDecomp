@@ -83,6 +83,23 @@ extern u8 D_8009C34C;
 extern void func_80041754(s16, s16, s32);
 
 /* Spawn object 0x5F when the progress and event flags allow it. */
+#ifdef VERSION_JP
+void func_80118A60(Obj *obj) {
+    SPos pos;
+    s8 spawned = 0;
+
+    if ((u32)D_8009BCA0.unk34 >= D_8009BCF4 && D_8009C133 && !D_8009C34C) {
+        pos.x = 0xB0;
+        pos.y = -0x38;
+        pos.z = 0;
+        func_80041754(0x5F, 0, (s32)&pos);
+        spawned = 1;
+    }
+    if (!spawned) {
+        obj->unk4 = 2;
+    }
+}
+#else
 void func_80118A60(void) {
     SPos pos;
 
@@ -93,6 +110,7 @@ void func_80118A60(void) {
         func_80041754(0x5F, 0, (s32)&pos);
     }
 }
+#endif
 
 
 /* Lock player control for the progress event, then restore it after the timer. */
@@ -155,13 +173,27 @@ void func_80118C64(Obj *obj) {
     case 0:
         {
             SPos pos;
+#ifdef VERSION_JP
+            s8 spawned = 0;
 
             if ((u32)D_8009BCA0.unk34 >= D_8009BCF4 && D_8009C133 && !D_8009C34C) {
                 pos.x = 0xB0;
                 pos.y = -0x38;
                 pos.z = 0;
                 func_80041754(0x5F, 0, (s32)&pos);
+                spawned = 1;
             }
+            if (!spawned) {
+                obj->unk4 = 2;
+            }
+#else
+            if ((u32)D_8009BCA0.unk34 >= D_8009BCF4 && D_8009C133 && !D_8009C34C) {
+                pos.x = 0xB0;
+                pos.y = -0x38;
+                pos.z = 0;
+                func_80041754(0x5F, 0, (s32)&pos);
+            }
+#endif
         }
         obj->unk4++;
         break;
