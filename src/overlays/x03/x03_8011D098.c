@@ -3838,7 +3838,11 @@ void func_80123EC8(Obj *obj) {
                 }
                 break;
             }
+#ifdef VERSION_EU
+            if (!((D_1F8001F8 + D_1F800198) & 15) && D_800A38EA + 160 < obj->y.h.i) {
+#else
             if (!((D_1F8001F8 + D_1F800198) & 15) && D_800A38EA + 152 < obj->y.h.i) {
+#endif
                 obj->unk4 = 3;
             }
         } else {
@@ -3874,7 +3878,11 @@ void func_80123EC8(Obj *obj) {
                 obj->unk5 = 2;
                 obj->unk6 = 0;
             }
+#ifdef VERSION_EU
+            if (!((D_1F8001F8 + D_1F800198) & 15) && D_800A38EA + 160 < obj->y.h.i) {
+#else
             if (!((D_1F8001F8 + D_1F800198) & 15) && D_800A38EA + 152 < obj->y.h.i) {
+#endif
                 obj->unk4 = 3;
             }
             break;

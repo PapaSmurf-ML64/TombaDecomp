@@ -35,8 +35,15 @@ segments:
     start: 0x0
     vram: 0x800E7B28
     subsegments:
-      - [0x0, rodata, common_rodata]
-      - [0x1D98, asm, common_text]
+      - [0x0, rodata, header]
+      - [0x4, .rodata, x04_effects_common]
+      - [0x1C8, .rodata, x04_contact_common]
+      - [0x1EC, .rodata, x04_common]
+      - [0x1C98, .rodata, x04_movement_common]
+      - [0x1D98, c, x04_effects_common]
+      - [0x5BC0, c, x04_contact_common]
+      - [0x6138, c, x04_common]
+      - [0x27394, c, x04_movement_common]
   - name: x04_data
     type: code
     align: 4
@@ -50,7 +57,21 @@ segments:
     start: 0x2DE3C
     vram: 0x80115964
     subsegments:
-      - [0x2DE3C, rodata, area_rodata]
-      - [0x2E6F8, asm, area_text]
+      - [0x2DE3C, .rodata, x04]
+      - [0x2DEE0, .rodata, x04_80119B90]
+      - [0x2E02C, .rodata, x04_8011DCE0]
+      - [0x2E240, .rodata, x04_80124AC8]
+      - [0x2E2C4, .rodata, x04_801267AC]
+      - [0x2E380, .rodata, x04_80128E90]
+      - [0x2E414, .rodata, x04_8012A6E8]
+      - [0x2E480, .rodata, x04_8012B2B4]
+      - [0x2E6F8, c, x04]
+      - [0x327D4, c, x04_80119B90]
+      - [0x369C4, c, x04_8011DCE0]
+      - [0x3D7AC, c, x04_80124AC8]
+      - [0x3F490, c, x04_801267AC]
+      - [0x41B74, c, x04_80128E90]
+      - [0x433CC, c, x04_8012A6E8]
+      - [0x43F98, c, x04_8012B2B4]
       - [0x483B8, data, tail]
   - [0x4DAA0]

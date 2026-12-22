@@ -1471,7 +1471,11 @@ void func_800EC0E8(Obj *o) {
     func_80045BA4((u32 *)p, D_1F8001E0 + 0x10, D_1F800070, o->unkF, 0x08000000);
     D_1F800164 += sizeof(EffectPolyG4);
     mode = D_1F800164;
+#ifdef VERSION_EU
+    SetDrawMode(mode, 0, 0, 0x20, 0);
+#else
     SetDrawMode(mode, 0, 0, (GetGraphType() == 1 || GetGraphType() == 2) ? 0x80 : 0x20, 0);
+#endif
     AddPrim(D_1F8001E0 + 0x10 + D_1F800070 * 4 + o->unkF * 4, mode);
     D_1F800164 += 0xC;
 }

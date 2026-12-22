@@ -910,8 +910,31 @@ typedef struct {
 } CommonAnimations;
 
 /* The shared animation table precedes the area jump tables. */
-extern CommonAnimations D_800E7764;
-INCLUDE_RODATA("asm/overlays/x00/nonmatchings/x00_common", D_800E7764);
+const CommonAnimations D_800E7764 = {{
+    D_800108A8, D_800108A8 + 0xCC, D_800108A8 + 0x140, D_800108A8 + 0x1C4,
+    D_800108A8 + 0x3A0, D_800108A8 + 0x620, D_800108A8 + 0x4C4, D_800108A8 + 0x4A0,
+    D_800108A8 + 0x9E8, D_800108A8 + 0x508, D_800108A8 + 0x598, D_800108A8 + 0x5A0,
+    D_800108A8 + 0x608, D_800108A8 + 0x3C8, D_800108A8 + 0x3D8, D_800108A8 + 0x438,
+    D_800108A8 + 0x2BC, D_800108A8 + 0x99C, D_800108A8 + 0x9A8, D_800108A8,
+    D_800108A8 + 0x698, D_800108A8 + 0x6A0, D_800108A8 + 0x6A8, D_800108A8 + 0x6B0,
+    D_800108A8 + 0x6E4, D_800108A8 + 0x6EC, D_800108A8 + 0x248, D_800108A8 + 0x6A8,
+    D_800108A8 + 0x6A8, D_800108A8 + 0x430, D_800108A8 + 0x354, D_800108A8 + 0x558,
+    D_800108A8 + 0x950, D_800108A8 + 0xA98, D_800108A8 + 0x924, D_800108A8 + 0x498,
+    D_800108A8 + 0x8C, D_800108A8 + 0x714, D_800108A8 + 0xA00, D_800108A8 + 0xA34,
+    D_800108A8 + 0x93C, D_800108A8 + 0xADC, D_800108A8 + 0x258, D_800108A8 + 0xB10,
+    D_800108A8 + 0xB54, D_800108A8 + 0x5D4, D_800108A8 + 0x388, D_800108A8 + 0x2E4,
+    D_800108A8 + 0xA78, D_800108A8 + 0x858, D_800108A8 + 0x8D8, D_800108A8 + 0x8F0,
+    D_800108A8 + 0x900, D_800108A8 + 0xB98, D_800108A8 + 0xBBC, D_800108A8 + 0x30C,
+    D_800108A8 + 0xA58, D_800108A8 + 0xCC0, D_800108A8 + 0xCD0, D_800108A8 + 0xCE0,
+    D_800108A8 + 0xCE8, D_800108A8 + 0xCF8, D_800108A8, D_800108A8,
+    D_800108A8, D_800108A8 + 0xEB8, D_800108A8 + 0xEEC, D_800108A8 + 0xD70,
+    D_800108A8 + 0xE34, D_800108A8 + 0xE68, D_800108A8, D_800108A8 + 0xDD0,
+    D_800108A8 + 0x5C, D_800108A8 + 0x54, D_800108A8 + 0xF18, D_800108A8 + 0xF34,
+    D_800108A8 + 0xF4C, D_800108A8 + 0xD18, D_800108A8 + 0xC94, D_800108A8 + 0xD28,
+    D_800108A8 + 0xF5C, D_800108A8 + 0xF70, D_800108A8 + 0xFC8, D_800108A8 + 0xFE8,
+    D_800108A8 + 0xFF8, D_800108A8 + 0x1008, D_800108A8 + 0x1010, D_800108A8 + 0x1020,
+    D_800108A8 + 0x1028, D_800108A8 + 0x1028,
+}};
 
 /* Set the animation indexed by the current status entry. */
 void func_800EEF64(Obj *o) {
@@ -1228,9 +1251,11 @@ void func_800EF7F0(Obj *o) {
     switch (o->unk5) {
     case 0:
         hud = D_8009B698;
+#ifndef VERSION_EU
         if (GetGraphType() != 1) {
             GetGraphType();
         }
+#endif
         *(s16 *)(hud + 0x14) = 0;
         o->unk1E = 0;
         switch (D_8009BCA0.unk97A) {
@@ -8683,8 +8708,13 @@ void func_800FE970(Obj *o, s32 damage) {
                     *(s16 *)&o->padE4[10] = 716;
                     *(s16 *)&o->padE4[14] = -1056;
                 } else if (o->unk40->h.i < 1150) {
+#ifdef VERSION_EU
+                    *(s16 *)&o->padE4[10] = 1098;
+                    *(s16 *)&o->padE4[14] = -1044;
+#else
                     *(s16 *)&o->padE4[10] = 1112;
                     *(s16 *)&o->padE4[14] = -940;
+#endif
                 } else if (o->unk40->h.i < 1620) {
                     *(s16 *)&o->padE4[10] = 1425;
                     *(s16 *)&o->padE4[14] = -1076;
@@ -10310,7 +10340,13 @@ void func_80101574(Obj *o) {
                 o->unkE0--;
                 o->unk1 = o->unkE0 & 1;
                 if (o->unkE0 <= 0) {
+#ifdef VERSION_EU
+                    if (o->padC8[4] != 2) {
+                        o->unk0 = 1;
+                    }
+#else
                     o->unk0 = 1;
+#endif
                     o->unkE0 = 0;
                     o->unk1 = 1;
                 }

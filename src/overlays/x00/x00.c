@@ -1019,7 +1019,11 @@ void func_801182E0(Obj *obj) {
         obj->unkB6 = 128;
         obj->unkB8 = 0;
         obj->unkBA = 0;
+#ifdef VERSION_EU
+        obj->unk1E = 42;
+#else
         obj->unk1E = (GetGraphType() == 1 || GetGraphType() == 2) ? 138 : 42;
+#endif
         obj->unk8 = GetClut(224, 480);
         obj->unkD = 128;
         obj->unk3C = D_1F8002D4[0];

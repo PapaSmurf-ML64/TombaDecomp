@@ -664,7 +664,11 @@ void func_80126288(Obj *obj) {
         }
         break;
     }
+#ifdef VERSION_EU
+    if (!((D_1F8001F8 + D_1F800198) & 15) && obj->y.h.i > D_800A38EA + 160) {
+#else
     if (!((D_1F8001F8 + D_1F800198) & 15) && obj->y.h.i > D_800A38EA + 152) {
+#endif
         obj->unk4 = 3;
     }
 }
@@ -709,7 +713,11 @@ void func_8012659C(Obj *obj) {
         func_80022A50(obj);
         obj->y.h.i++;
         func_80043AB0((u8 *)obj, obj->unk40->h.i + 24, obj->y.h.i, 0);
+#ifdef VERSION_EU
+        if (obj->y.h.i > D_800A38EA + 160) {
+#else
         if (obj->y.h.i > D_800A38EA + 152) {
+#endif
             obj->unk4 = 3;
         }
         break;

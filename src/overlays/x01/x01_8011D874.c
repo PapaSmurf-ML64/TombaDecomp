@@ -1260,6 +1260,9 @@ void func_8012029C(Obj *obj) {
     case 0:
         obj->unk1E = 10;
         obj->unkD = 0;
+#ifdef VERSION_EU
+        obj->y.h.i += 0x180;
+#endif
         obj->unk24 = D_8013D90C[obj->unkC];
         obj->unk3C = D_1F8002D4[0];
         obj->unkF = 0;
@@ -1310,6 +1313,9 @@ void func_8012042C(Obj *obj) {
     case 0:
         obj->unk1E = 11;
         obj->unkD = 0;
+#ifdef VERSION_EU
+        obj->y.h.i += 0x180;
+#endif
         obj->unk24 = D_8013DA28[obj->unkC];
         obj->unk3C = D_1F8002D4[0];
         obj->unkF = 0;

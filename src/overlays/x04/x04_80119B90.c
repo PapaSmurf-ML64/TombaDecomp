@@ -1465,6 +1465,9 @@ void func_8011C894(Obj *obj) {
     case 0:
         obj->unk1E = 10;
         obj->unkD = 0;
+#ifdef VERSION_EU
+        obj->y.h.i += 64;
+#endif
         obj->unk24 = D_8013405C[obj->unkC];
         obj->unk3C = D_1F8002D4[0];
         obj->unk30 = obj->x.h.i;
@@ -1517,7 +1520,11 @@ void func_8011C894(Obj *obj) {
         if (x > 448) {
             x = -((~x + 1) & 255);
         }
+#ifdef VERSION_EU
+        y = (s16)(obj->unk34 - D_1F800186 - (D_800A38D8 >> 8) * 8) >> 2;
+#else
         y = (s16)(obj->unk34 - D_1F800186 - (D_800A38D8 >> 8) * 16) >> 2;
+#endif
         obj->x.h.i = x;
         /* Keep both camera reads ahead of the Z store. */
         *(s16 *)((u8 *)obj + 0x1A) = 0;
@@ -1850,6 +1857,9 @@ void func_8011D498(Obj *obj) {
             obj->unk1E = 8;
             obj->unk24 = D_801340D0;
             obj->unk3C = D_1F8002D4[0];
+#ifdef VERSION_EU
+            obj->unkB8 = 0;
+#endif
             break;
         }
         func_800229FC(obj);
@@ -1873,6 +1883,57 @@ void func_8011D498(Obj *obj) {
             }
             break;
         case 1:
+#ifdef VERSION_EU
+        {
+            X04OffsetFrame *table = D_801301C4;
+
+            frame = &table[(u16)obj->unkB8];
+            obj->unk40->h.i = child->unk40->h.i + frame->x;
+            obj->y.h.i = child->y.h.i + frame->y;
+            obj->unk44->h.i = child->unk44->h.i;
+            switch (obj->unk5) {
+            case 0:
+                frame = &table[(u16)obj->unkB8];
+                obj->unk22 = frame->duration;
+                obj->unk5++;
+                break;
+            case 1:
+                if (obj->unk94->unk5 == 1) {
+                    obj->unk5++;
+                    obj->unkB8 = 2;
+                    frame = &table[2];
+                    obj->unk22 = frame->duration;
+                }
+                break;
+            case 2:
+                if (--obj->unk22 == 0) {
+                    if (obj->unk94->unk5 == 2) {
+                        obj->unkB8 = 11;
+                        obj->unk5++;
+                        frame = &table[11];
+                        obj->unk22 = frame->duration;
+                    } else {
+                        obj->unkB8++;
+                        frame = &table[(u16)obj->unkB8];
+                        obj->unk22 = frame->duration;
+                        if (obj->unk22 < 0) {
+                            obj->unkB8 = 2;
+                            frame = &table[2];
+                            obj->unk22 = frame->duration;
+                        }
+                    }
+                }
+                break;
+            case 3:
+                if (--obj->unk22 == 0) {
+                    obj->unkB8++;
+                    frame = &table[(u16)obj->unkB8];
+                    obj->unk22 = frame->duration;
+                }
+                break;
+            }
+        }
+#else
             switch (obj->unk5) {
             case 0:
                 obj->unkB8 = D_801301BC[(u16)child->unkB8];
@@ -1898,6 +1959,7 @@ void func_8011D498(Obj *obj) {
                 obj->unk44->h.i = child->unk44->h.i;
                 break;
             }
+#endif
             if (D_8009C430) {
                 obj->unk4++;
             }
@@ -2032,7 +2094,11 @@ void func_8011DA28(Obj *obj) {
             } else {
                 sprite->y = obj->y.h.i + (s8)part[15];
             }
+#ifdef VERSION_EU
+            if ((u16)sprite->y <= 256 || (u16)(sprite->y + sprite->h) <= 256) {
+#else
             if ((u16)sprite->y <= 240 || (u16)(sprite->y + sprite->h) <= 240) {
+#endif
                 if ((u16)sprite->x <= 320 || (u16)(sprite->x + sprite->w) <= 320) {
                     sprite->tag.len = 4;
                     sprite->code = code;

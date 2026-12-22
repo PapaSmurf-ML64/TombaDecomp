@@ -35,8 +35,15 @@ segments:
     start: 0x0
     vram: 0x800E7B28
     subsegments:
-      - [0x0, rodata, common_rodata]
-      - [0x1D98, asm, common_text]
+      - [0x0, rodata, header]
+      - [0x4, .rodata, x02_effects_common]
+      - [0x1C8, .rodata, x02_contact_common]
+      - [0x1EC, .rodata, x02_common]
+      - [0x1C98, .rodata, x02_movement_common]
+      - [0x1D98, c, x02_effects_common]
+      - [0x5BC0, c, x02_contact_common]
+      - [0x6138, c, x02_common]
+      - [0x27394, c, x02_movement_common]
   - name: x02_data
     type: code
     align: 4
@@ -50,7 +57,18 @@ segments:
     start: 0x2DE3C
     vram: 0x80115964
     subsegments:
-      - [0x2DE3C, rodata, area_rodata]
-      - [0x2E2EC, asm, area_text]
+      - [0x2DE3C, .rodata, x02]
+      - [0x2DE50, .rodata, x02_sprite]
+      - [0x2DE8C, .rodata, x02_collision]
+      - [0x2DED8, .rodata, x02_motion]
+      - [0x2DF54, .rodata, x02_event]
+      - [0x2DF88, rodata, x02_offsets]
+      - [0x2DFCC, .rodata, x02_spawn]
+      - [0x2E2EC, c, x02]
+      - [0x2E750, c, x02_sprite]
+      - [0x30240, c, x02_collision]
+      - [0x30618, c, x02_motion]
+      - [0x31440, c, x02_event]
+      - [0x31ED4, c, x02_spawn]
       - [0x34664, data, tail]
   - [0x37C9C]

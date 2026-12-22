@@ -166,7 +166,11 @@ void func_801216BC(Obj *obj) {
     case 1:
         if (D_1F800176 < 1818) {
             s16 x = (s16)(obj->unk30 - D_1F800176) >> 3;
+#ifdef VERSION_EU
+            s16 y = (s16)(obj->unk34 - D_1F800186) >> 1;
+#else
             s16 y = (s16)(obj->unk34 - D_1F80017A[0]) >> 1;
+#endif
 
             /* Scalar stores keep the camera offset after both coordinates. */
             *(s16 *)((u8 *)obj + 0x12) = x;
@@ -212,7 +216,11 @@ void func_80121810(Obj *obj) {
         if (D_1F800176 >= 861) break;
         /* Scalar coordinate stores keep the subsequent camera offsets in order. */
         x = (s16)(obj->unk30 - D_1F800176) >> 1;
+#ifdef VERSION_EU
+        y = (s16)(obj->unk34 - D_1F800186) >> 1;
+#else
         y = (s16)(obj->unk34 - D_1F80017A[0]) >> 1;
+#endif
         *(s16 *)((u8 *)obj + 0x12) = x;
         *(s16 *)((u8 *)obj + 0x16) = y;
         *(s16 *)((u8 *)obj + 0x1A) = 0;
@@ -272,6 +280,9 @@ void func_80121A74(Obj *obj) {
     case 0:
         obj->unk1E = 12;
         obj->unkD = 0;
+#ifdef VERSION_EU
+        obj->y.h.i += 0x180;
+#endif
         obj->unk24 = D_8013A554[obj->unkC];
         obj->unk3C = D_1F8002D4[0];
         obj->unkF = 0;

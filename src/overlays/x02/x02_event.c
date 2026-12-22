@@ -270,7 +270,11 @@ void func_80118D6C(Obj *parent) {
                     break;
                 case 2:
                     if (!(D_8009C62B & 4)) {
+#ifdef VERSION_EU
+                        obj->y.h.i -= 320;
+#else
                         obj->y.h.i -= 300;
+#endif
                     }
                     break;
                 case 3:
@@ -280,7 +284,11 @@ void func_80118D6C(Obj *parent) {
                     break;
                 case 4:
                     if (!(D_8009C62B & 16)) {
+#ifdef VERSION_EU
+                        obj->y.h.i -= 320;
+#else
                         obj->y.h.i -= 300;
+#endif
                     }
                     break;
                 case 5:

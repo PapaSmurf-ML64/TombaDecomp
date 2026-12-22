@@ -868,7 +868,11 @@ void func_8011A24C(Obj *obj) {
 }
 
 /* Swing around the saved position and damp the motion each cycle. */
+#ifdef VERSION_EU
+void func_eu0_x01_8011AC20(Obj *obj) {
+#else
 void func_8011A4B4(Obj *obj) {
+#endif
     switch (obj->unk6) {
     case 0:
         obj->y.w = obj->unk34;

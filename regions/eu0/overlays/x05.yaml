@@ -35,8 +35,15 @@ segments:
     start: 0x0
     vram: 0x800E7B28
     subsegments:
-      - [0x0, rodata, common_rodata]
-      - [0x1D98, asm, common_text]
+      - [0x0, rodata, header]
+      - [0x4, .rodata, x05_effects_common]
+      - [0x1C8, .rodata, x05_contact_common]
+      - [0x1EC, .rodata, x05_common]
+      - [0x1C98, .rodata, x05_movement_common]
+      - [0x1D98, c, x05_effects_common]
+      - [0x5BC0, c, x05_contact_common]
+      - [0x6138, c, x05_common]
+      - [0x27394, c, x05_movement_common]
   - name: x05_data
     type: code
     align: 4
@@ -50,7 +57,7 @@ segments:
     start: 0x2DE3C
     vram: 0x80115964
     subsegments:
-      - [0x2DE3C, rodata, area_rodata]
-      - [0x2DE78, asm, area_text]
+      - [0x2DE3C, .rodata, x05]
+      - [0x2DE78, c, x05]
       - [0x2F658, data, tail]
   - [0x326D4]

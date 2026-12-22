@@ -1494,7 +1494,11 @@ void func_8012A60C(Obj *obj) {
                 break;
             }
             if (!((D_1F8001F8 + D_1F800198) & 7)) {
+#ifdef VERSION_EU
+                if (obj->y.h.i > D_800A38EA + 160 ||
+#else
                 if (obj->y.h.i > D_800A38EA + 152 ||
+#endif
                     (u16)(obj->unk40->h.i + 170 - D_800A38E4) > D_800A38E6 + 176) {
                     obj->unk4 = 3;
                     obj->unk0 = 2;

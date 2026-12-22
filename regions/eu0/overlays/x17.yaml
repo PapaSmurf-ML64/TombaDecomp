@@ -35,8 +35,15 @@ segments:
     start: 0x0
     vram: 0x800E7B28
     subsegments:
-      - [0x0, rodata, common_rodata]
-      - [0x1D98, asm, common_text]
+      - [0x0, rodata, header]
+      - [0x4, .rodata, x17_effects_common]
+      - [0x1C8, .rodata, x17_contact_common]
+      - [0x1EC, .rodata, x17_common]
+      - [0x1C98, .rodata, x17_movement_common]
+      - [0x1D98, c, x17_effects_common]
+      - [0x5BC0, c, x17_contact_common]
+      - [0x6138, c, x17_common]
+      - [0x27394, c, x17_movement_common]
   - name: x17_data
     type: code
     align: 4
@@ -50,7 +57,13 @@ segments:
     start: 0x2DE3C
     vram: 0x80115964
     subsegments:
-      - [0x2DE3C, rodata, area_rodata]
-      - [0x2E0B0, asm, area_text]
+      - [0x2DE3C, .rodata, x17]
+      - [0x2DE70, .rodata, x17_score]
+      - [0x2DE8C, .rodata, x17_event]
+      - [0x2DF20, .rodata, x17_spawn]
+      - [0x2E0B0, c, x17]
+      - [0x2E520, c, x17_score]
+      - [0x2ECAC, c, x17_event]
+      - [0x308A0, c, x17_spawn]
       - [0x317A0, data, tail]
   - [0x34634]
