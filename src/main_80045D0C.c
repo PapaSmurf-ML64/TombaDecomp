@@ -490,13 +490,15 @@ void func_80047FC8(Obj *obj_arg) {
     } else {
         D_1F800060.z = obj->z.h.i;
     }
-    /* Identical-arm branch collapses in jump2 after preventing CSE of &D_1F8000C0 across SetRotMatrix. */
-    if (obj) {
-        SetRotMatrix(&D_1F8000C0.mat);
-    } else {
-        SetRotMatrix(&D_1F8000C0.mat);
+    {
+        /* Keep matrix pointer in a0 so GCC does not CSE &D_1F8000C0 into a saved register. */
+        register GteMatrix *m1 asm("a0") = &D_1F8000C0.mat;
+        SetRotMatrix(m1);
     }
-    SetTransMatrix(&D_1F8000C0.mat);
+    {
+        register GteMatrix *m2 asm("a0") = &D_1F8000C0.mat;
+        SetTransMatrix(m2);
+    }
     gte_ldv0(&D_1F800060);
     gte_rtps();
     gte_stflg(&D_1F80008C);
@@ -626,13 +628,15 @@ void func_800487A4(Obj *obj) {
     } else {
         D_1F800060.z = obj->z.h.i;
     }
-    /* Identical-arm branch collapses in jump2 after preventing CSE of &D_1F8000C0 across SetRotMatrix. */
-    if (obj) {
-        SetRotMatrix(&D_1F8000C0.mat);
-    } else {
-        SetRotMatrix(&D_1F8000C0.mat);
+    {
+        /* Keep matrix pointer in a0 so GCC does not CSE &D_1F8000C0 into a saved register. */
+        register GteMatrix *m1 asm("a0") = &D_1F8000C0.mat;
+        SetRotMatrix(m1);
     }
-    SetTransMatrix(&D_1F8000C0.mat);
+    {
+        register GteMatrix *m2 asm("a0") = &D_1F8000C0.mat;
+        SetTransMatrix(m2);
+    }
     gte_ldv0(&D_1F800060);
     gte_rtps();
     gte_stflg(&D_1F80008C);
@@ -778,13 +782,15 @@ void func_80048BF0(Obj *obj) {
     } else {
         D_1F800060.z = obj->z.h.i;
     }
-    /* Identical-arm branch collapses in jump2 after preventing CSE of &D_1F8000C0 across SetRotMatrix. */
-    if (obj) {
-        SetRotMatrix(&D_1F8000C0.mat);
-    } else {
-        SetRotMatrix(&D_1F8000C0.mat);
+    {
+        /* Keep matrix pointer in a0 so GCC does not CSE &D_1F8000C0 into a saved register. */
+        register GteMatrix *m1 asm("a0") = &D_1F8000C0.mat;
+        SetRotMatrix(m1);
     }
-    SetTransMatrix(&D_1F8000C0.mat);
+    {
+        register GteMatrix *m2 asm("a0") = &D_1F8000C0.mat;
+        SetTransMatrix(m2);
+    }
     gte_ldv0(&D_1F800060);
     gte_rtps();
     gte_stflg(&D_1F80008C);
@@ -934,9 +940,323 @@ void func_80048BF0(Obj *obj) {
     } while (--count);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80049134);
+/* Project object origin with GTE and draw rotated billboard quads mirrored by facing. */
+void func_80049134(Obj *obj) {
+    s32 clipped;
+    s32 screen;
+    u16 x, y;
+    u16 back, angle;
+    s16 *frame;
+    ScreenPart *part;
+    ScreenQuad *q;
+    s32 visible, failed;
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_80049994);
+    if (!obj->unk24) {
+        return;
+    }
+    D_1F800060.x = obj->x.h.i;
+    D_1F800060.y = obj->y.h.i;
+    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+        D_1F800060.z = obj->z.h.i >> 2;
+    } else {
+        D_1F800060.z = obj->z.h.i;
+    }
+    {
+        /* Keep matrix pointer in a0 so GCC does not CSE &D_1F8000C0 into a saved register. */
+        register GteMatrix *m1 asm("a0") = &D_1F8000C0.mat;
+        SetRotMatrix(m1);
+    }
+    {
+        register GteMatrix *m2 asm("a0") = &D_1F8000C0.mat;
+        SetTransMatrix(m2);
+    }
+    gte_ldv0(&D_1F800060);
+    gte_rtps();
+    gte_stflg(&D_1F80008C);
+    if (D_1F80008C < 0) {
+        clipped = 1;
+    } else {
+        gte_stsxy(&D_1F800070);
+        gte_stszotz(&D_1F800074);
+        clipped = 0;
+    }
+    if (clipped) {
+        return;
+    }
+    screen = D_1F800070;
+    frame = (s16 *)obj->unk3C;
+    x = screen;
+    y = (u32)screen >> 16;
+    back = (obj->unk8C + 128) & 255;
+    angle = obj->unk8C & 255;
+    frame += *(u16 *)obj->unk24 * 2;
+    part = (ScreenPart *)(*(volatile s32 *)&obj->unk3C + frame[1]);
+    D_1F800078 = frame[0];
+    do {
+        s16 dx = (s8)part->x;
+        s16 dy = (s8)part->y;
+        s16 width, height;
+
+        q = (ScreenQuad *)D_1F800164;
+        width = part->width;
+        height = part->height;
+        if (obj->unk2E & 1) {
+            q->x0 = ROT_PROJECT(x, D_8007DB88, -dx, -dy, back, 192);
+            q->y0 = ROT_PROJECT(y, D_8007D988, -dx, -dy, back, 192);
+            q->x1 = ROT_PROJECT(x, D_8007DB88, (width + dx), -dy, angle, 64);
+            q->y1 = ROT_PROJECT(y, D_8007D988, (width + dx), -dy, angle, 64);
+            q->x2 = ROT_PROJECT(x, D_8007DB88, -dx, (height + dy), back, 64);
+            q->y2 = ROT_PROJECT(y, D_8007D988, -dx, (height + dy), back, 64);
+            q->x3 = ROT_PROJECT(x, D_8007DB88, (width + dx), (height + dy), angle, 192);
+            q->y3 = ROT_PROJECT(y, D_8007D988, (width + dx), (height + dy), angle, 192);
+        } else {
+            dx = -(dx + width);
+            q->x1 = ROT_PROJECT(x, D_8007DB88, -dx, -dy, back, 192);
+            q->y1 = ROT_PROJECT(y, D_8007D988, -dx, -dy, back, 192);
+            q->x0 = ROT_PROJECT(x, D_8007DB88, (width + dx), -dy, angle, 64);
+            q->y0 = ROT_PROJECT(y, D_8007D988, (width + dx), -dy, angle, 64);
+            q->x3 = ROT_PROJECT(x, D_8007DB88, -dx, (height + dy), back, 64);
+            q->y3 = ROT_PROJECT(y, D_8007D988, -dx, (height + dy), back, 64);
+            q->x2 = ROT_PROJECT(x, D_8007DB88, (width + dx), (height + dy), angle, 192);
+            q->y2 = ROT_PROJECT(y, D_8007D988, (width + dx), (height + dy), angle, 192);
+        }
+        if (*(volatile u16 *)&q->y0 < 224 || *(volatile u16 *)&q->y1 < 224 ||
+            *(volatile u16 *)&q->y2 < 224 || *(volatile u16 *)&q->y3 < 224) {
+            if (*(volatile u16 *)&q->x0 < 320 || *(volatile u16 *)&q->x1 < 320 ||
+                *(volatile u16 *)&q->x2 < 320 || *(volatile u16 *)&q->x3 < 320) {
+                visible = 1;
+            } else {
+                visible = 0;
+            }
+        } else {
+            visible = 0;
+        }
+        if (visible) {
+            q->code = 0x2D;
+            SetSemiTrans(q, obj->unkD >> 7);
+            q->uv0 = part->uv0;
+            q->uv1 = part->uv1;
+            q->uv2 = part->uv2;
+            q->uv3 = part->uv3;
+            ((u16 *)&q->uv1)[1] += obj->unk1E;
+            if (obj->unkD & 1) {
+                ((u16 *)&q->uv0)[1] = obj->unk8;
+            }
+            {
+                u32 flag = 0x09000000;
+                s32 offset;
+                register u32 start asm("v0");
+                u32 *entry;
+                u32 previous;
+
+                if (obj->unkB) {
+                    offset = obj->unkF * 4;
+                    start = (u32)(D_1F8001E0 + 16);
+                    if (offset < 0) {
+                        offset = 0;
+                    }
+                    entry = (u32 *)(offset + start);
+                    if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                        failed = 1;
+                    } else {
+                        previous = *entry;
+                        *entry = (u32)q;
+                        q->tag = previous | flag;
+                        failed = 0;
+                    }
+                } else {
+                    s32 z = D_1F800074;
+                    offset = (obj->unkF + z) * 4;
+                    start = (u32)(D_1F8001E0 + 16);
+                    if (offset < 0) {
+                        offset = 0;
+                    }
+                    entry = (u32 *)(offset + start);
+                    if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                        failed = 1;
+                    } else {
+                        previous = *entry;
+                        *entry = (u32)q;
+                        q->tag = previous | flag;
+                        failed = 0;
+                    }
+                }
+            }
+            if (!failed) {
+                D_1F800164 += sizeof(*q);
+            }
+        }
+        part++;
+    } while (--D_1F800078);
+}
+
+/* Project object origin with GTE and draw rotated scaled billboard quads mirrored by facing. */
+void func_80049994(Obj *obj) {
+    s32 clipped;
+    s32 screen;
+    u16 x, y;
+    s16 *frame;
+    ScreenPart *part;
+    s32 scale;
+    u16 back, angle;
+    ScreenQuad *q;
+    s32 visible, failed;
+
+    if (!obj->unk24) {
+        return;
+    }
+    D_1F800060.x = obj->x.h.i;
+    D_1F800060.y = obj->y.h.i;
+    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+        D_1F800060.z = obj->z.h.i >> 2;
+    } else {
+        D_1F800060.z = obj->z.h.i;
+    }
+    {
+        /* Keep matrix pointer in a0 so GCC does not CSE &D_1F8000C0 into a saved register. */
+        register GteMatrix *m1 asm("a0") = &D_1F8000C0.mat;
+        SetRotMatrix(m1);
+    }
+    {
+        register GteMatrix *m2 asm("a0") = &D_1F8000C0.mat;
+        SetTransMatrix(m2);
+    }
+    gte_ldv0(&D_1F800060);
+    gte_rtps();
+    gte_stflg(&D_1F80008C);
+    if (D_1F80008C < 0) {
+        clipped = 1;
+    } else {
+        gte_stsxy(&D_1F800070);
+        gte_stszotz(&D_1F800074);
+        clipped = 0;
+    }
+    if (clipped) {
+        return;
+    }
+    {
+        s16 *base = *(s16 * volatile *)&obj->unk3C;
+        u16 *anim = *(u16 * volatile *)&obj->unk24;
+        screen = D_1F800070;
+        frame = base + *anim * 2;
+    }
+    y = (u32)screen >> 16;
+    part = (ScreenPart *)(*(volatile s32 *)&obj->unk3C + frame[1]);
+    D_1F800078 = frame[0];
+    x = screen;
+    if (obj->unkA & 1) {
+        switch (D_1F8001C8 & 1) {
+        case 0:
+            scale = (obj->unk64 * ((D_1F8000F6 - obj->z.h.i) * 7 + 0x1000)) >> 12;
+            break;
+        case 1:
+            scale = (obj->unk64 * ((obj->x.h.i - D_1F8000EE) * 7 + 0x1000)) >> 12;
+            break;
+        }
+    } else {
+        scale = D_1F8002B4;
+    }
+    back = (obj->unk8C + 128) & 255;
+    angle = obj->unk8C & 255;
+    do {
+        s32 dx = (u32)((s8)part->x * scale - 0x1800) >> 12;
+        s32 dy = (u32)((s8)part->y * scale - 0x1800) >> 12;
+        s32 width = (u32)(part->width * scale + 0x1800) >> 12;
+        s32 height = (u32)(part->height * scale + 0x1800) >> 12;
+
+        q = (ScreenQuad *)D_1F800164;
+        if (obj->unk2E & 1) {
+            s16 x0 = dx;
+            s16 y0 = dy;
+            q->x0 = ROT_PROJECT(x, D_8007DB88, -x0, -y0, back, 192);
+            q->y0 = ROT_PROJECT(y, D_8007D988, -x0, -y0, back, 192);
+            q->x1 = ROT_PROJECT(x, D_8007DB88, (x0 + (s16)width), -y0, angle, 64);
+            q->y1 = ROT_PROJECT(y, D_8007D988, (x0 + (s16)width), -y0, angle, 64);
+            q->x2 = ROT_PROJECT(x, D_8007DB88, -x0, (y0 + (s16)height), back, 64);
+            q->y2 = ROT_PROJECT(y, D_8007D988, -x0, (y0 + (s16)height), back, 64);
+            q->x3 = ROT_PROJECT(x, D_8007DB88, (x0 + (s16)width), (y0 + (s16)height), angle, 192);
+            q->y3 = ROT_PROJECT(y, D_8007D988, (x0 + (s16)width), (y0 + (s16)height), angle, 192);
+        } else {
+            s16 x0 = -(dx + width);
+            s16 y0 = dy;
+            q->x1 = ROT_PROJECT(x, D_8007DB88, -x0, -y0, back, 192);
+            q->y1 = ROT_PROJECT(y, D_8007D988, -x0, -y0, back, 192);
+            q->x0 = ROT_PROJECT(x, D_8007DB88, (x0 + (s16)width), -y0, angle, 64);
+            q->y0 = ROT_PROJECT(y, D_8007D988, (x0 + (s16)width), -y0, angle, 64);
+            q->x3 = ROT_PROJECT(x, D_8007DB88, -x0, (y0 + (s16)height), back, 64);
+            q->y3 = ROT_PROJECT(y, D_8007D988, -x0, (y0 + (s16)height), back, 64);
+            q->x2 = ROT_PROJECT(x, D_8007DB88, (x0 + (s16)width), (y0 + (s16)height), angle, 192);
+            q->y2 = ROT_PROJECT(y, D_8007D988, (x0 + (s16)width), (y0 + (s16)height), angle, 192);
+        }
+        if (*(volatile u16 *)&q->y0 < 224 || *(volatile u16 *)&q->y1 < 224 ||
+            *(volatile u16 *)&q->y2 < 224 || *(volatile u16 *)&q->y3 < 224) {
+            if (*(volatile u16 *)&q->x0 < 320 || *(volatile u16 *)&q->x1 < 320 ||
+                *(volatile u16 *)&q->x2 < 320 || *(volatile u16 *)&q->x3 < 320) {
+                visible = 1;
+            } else {
+                visible = 0;
+            }
+        } else {
+            visible = 0;
+        }
+        if (visible) {
+            q->code = 0x2D;
+            SetSemiTrans(q, obj->unkD >> 7);
+            q->uv0 = part->uv0;
+            q->uv1 = part->uv1;
+            q->uv2 = part->uv2;
+            q->uv3 = part->uv3;
+            ((u16 *)&q->uv1)[1] += obj->unk1E;
+            if (obj->unkD & 1) {
+                ((u16 *)&q->uv0)[1] = obj->unk8;
+            }
+            {
+                u32 flag = 0x09000000;
+                s32 offset;
+                register u32 start asm("v0");
+                u32 *entry;
+                u32 previous;
+
+                if (obj->unkB) {
+                    offset = obj->unkF * 4;
+                    start = (u32)(D_1F8001E0 + 16);
+                    if (offset < 0) {
+                        offset = 0;
+                    }
+                    entry = (u32 *)(offset + start);
+                    if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                        failed = 1;
+                    } else {
+                        previous = *entry;
+                        *entry = (u32)q;
+                        q->tag = previous | flag;
+                        failed = 0;
+                    }
+                } else {
+                    s32 z = D_1F800074;
+                    offset = (obj->unkF + z) * 4;
+                    start = (u32)(D_1F8001E0 + 16);
+                    if (offset < 0) {
+                        offset = 0;
+                    }
+                    entry = (u32 *)(offset + start);
+                    if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                        failed = 1;
+                    } else {
+                        previous = *entry;
+                        *entry = (u32)q;
+                        q->tag = previous | flag;
+                        failed = 0;
+                    }
+                }
+            }
+            if (!failed) {
+                D_1F800164 += sizeof(*q);
+            }
+        }
+        part++;
+    } while (--D_1F800078);
+}
 
 /* Project object origin with GTE and draw visible multipart sprites with draw modes. */
 void func_8004A300(Obj *obj) {
@@ -956,13 +1276,15 @@ void func_8004A300(Obj *obj) {
     } else {
         D_1F800060.z = obj->z.h.i;
     }
-    /* Identical-arm branch collapses in jump2 after preventing CSE of &D_1F8000C0 across SetRotMatrix. */
-    if (obj) {
-        SetRotMatrix(&D_1F8000C0.mat);
-    } else {
-        SetRotMatrix(&D_1F8000C0.mat);
+    {
+        /* Keep matrix pointer in a0 so GCC does not CSE &D_1F8000C0 into a saved register. */
+        register GteMatrix *m1 asm("a0") = &D_1F8000C0.mat;
+        SetRotMatrix(m1);
     }
-    SetTransMatrix(&D_1F8000C0.mat);
+    {
+        register GteMatrix *m2 asm("a0") = &D_1F8000C0.mat;
+        SetTransMatrix(m2);
+    }
     gte_ldv0(&D_1F800060);
     gte_rtps();
     gte_stflg(&D_1F80008C);
@@ -1031,13 +1353,15 @@ void func_8004A6A0(Obj *obj) {
     } else {
         D_1F800060.z = obj->z.h.i;
     }
-    /* Identical-arm branch collapses in jump2 after preventing CSE of &D_1F8000C0 across SetRotMatrix. */
-    if (obj) {
-        SetRotMatrix(&D_1F8000C0.mat);
-    } else {
-        SetRotMatrix(&D_1F8000C0.mat);
+    {
+        /* Keep matrix pointer in a0 so GCC does not CSE &D_1F8000C0 into a saved register. */
+        register GteMatrix *m1 asm("a0") = &D_1F8000C0.mat;
+        SetRotMatrix(m1);
     }
-    SetTransMatrix(&D_1F8000C0.mat);
+    {
+        register GteMatrix *m2 asm("a0") = &D_1F8000C0.mat;
+        SetTransMatrix(m2);
+    }
     gte_ldv0(&D_1F800060);
     gte_rtps();
     gte_stflg(&D_1F80008C);
@@ -1436,7 +1760,233 @@ void func_8004AFAC(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main_80045D0C", func_8004B450);
+typedef struct {
+    s16 active;
+    s16 unk2;
+    u16 x0;
+    u16 y0;
+    u16 x1;
+    u16 y1;
+    u8 pad[8];
+} ScoreSlotEntry;
+
+typedef struct {
+    ScoreSlotEntry digits[6];
+    ScoreSlotEntry tail;
+} ScoreSlotBlock;
+
+typedef struct {
+    u16 x0;
+    u16 y0;
+    u16 x1;
+    u16 y1;
+    u8 pad[0x84];
+} ScoreSlotTail;
+
+extern ScoreSlotTail D_800A33C4[];
+
+/* Project object origin with GTE and draw the 6 active score digits plus trailing label. */
+void func_8004B450(Obj *obj) {
+    s32 clipped;
+    s16 sx;
+    s32 sy;
+    s32 i;
+    ScoreSlotBlock *slots;
+    WinPolyFT4 *q;
+    u8 *part;
+    s32 failed;
+
+    D_1F800060.x = obj->x.h.i;
+    D_1F800060.y = obj->y.h.i;
+    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+        D_1F800060.z = obj->z.h.i >> 2;
+    } else {
+        D_1F800060.z = obj->z.h.i;
+    }
+    {
+        /* Keep matrix pointer in a0 so GCC does not CSE &D_1F8000C0 into a saved register. */
+        register GteMatrix *m1 asm("a0") = &D_1F8000C0.mat;
+        SetRotMatrix(m1);
+    }
+    {
+        register GteMatrix *m2 asm("a0") = &D_1F8000C0.mat;
+        SetTransMatrix(m2);
+    }
+    gte_ldv0(&D_1F800060);
+    gte_rtps();
+    gte_stflg(&D_1F80008C);
+    if (D_1F80008C < 0) {
+        clipped = 1;
+    } else {
+        gte_stsxy(&D_1F800070);
+        gte_stszotz(&D_1F800074);
+        clipped = 0;
+    }
+    if (clipped) {
+        return;
+    }
+    slots = (ScoreSlotBlock *)D_800A3348;
+    sx = D_1F800070;
+    sy = (u32)D_1F800070 >> 16;
+    for (i = 0; i < 6; i++) {
+        if (((ScoreSlotEntry *)(i * sizeof(ScoreSlotEntry) + (u32)&slots[*(u16 *)&obj->unkC6]))->active > 0) {
+            s16 *frame = (s16 *)obj->unk3C;
+            s16 *anim = (*(s16 ***)D_800A37D0)[((u16 *)&obj->unkB4)[i]];
+
+            q = (WinPolyFT4 *)D_1F800164;
+            frame += anim[0] * 2;
+            part = (u8 *)(*(volatile s32 *)&obj->unk3C + frame[1]);
+            q->code = 0x2D;
+            SetSemiTrans(q, 0);
+            {
+                /* Keep UV loads in v0/a0/v1/a1 and results in v1/v0 to match retail order. */
+                register u32 u asm("v0") = *(volatile u8 *)(part + 0);
+                register u32 v asm("a0") = *(volatile u8 *)(part + 1);
+                register u32 w asm("v1") = *(volatile u8 *)(part + 0xA);
+                register u32 h asm("a1") = *(volatile u8 *)(part + 0xB);
+                register u32 u1 asm("v1");
+                register u32 v2 asm("v0");
+
+                *(volatile u8 *)&q->u0 = u;
+                /* Identical-arm branch collapses in jump2 after keeping u0 store before w + u. */
+                if (obj) {
+                    u1 = w + u;
+                    *(volatile u8 *)&q->u2 = u;
+                    v2 = v + h;
+                    *(volatile u8 *)&q->v0 = v;
+                    *(volatile u8 *)&q->u1 = u1;
+                    *(volatile u8 *)&q->v1 = v;
+                    *(volatile u8 *)&q->v2 = v2;
+                    *(volatile u8 *)&q->u3 = u1;
+                    *(volatile u8 *)&q->v3 = v2;
+                } else {
+                    u1 = w + u;
+                    *(volatile u8 *)&q->u2 = u;
+                    v2 = v + h;
+                    *(volatile u8 *)&q->v0 = v;
+                    *(volatile u8 *)&q->u1 = u1;
+                    *(volatile u8 *)&q->v1 = v;
+                    *(volatile u8 *)&q->v2 = v2;
+                    *(volatile u8 *)&q->u3 = u1;
+                    *(volatile u8 *)&q->v3 = v2;
+                }
+            }
+            q->x0 = sx + (s16)((ScoreSlotEntry *)(i * sizeof(ScoreSlotEntry) + (u32)&slots[*(u16 *)&obj->unkC6]))->x0 / 100;
+            q->y0 = sy + (s16)((ScoreSlotEntry *)(i * sizeof(ScoreSlotEntry) + (u32)&slots[*(u16 *)&obj->unkC6]))->y0 / 100;
+            q->x1 = sx + (s16)((ScoreSlotEntry *)(i * sizeof(ScoreSlotEntry) + (u32)&slots[*(u16 *)&obj->unkC6]))->x1 / 100;
+            {
+                register u16 x0 asm("a0") = *(volatile u16 *)&q->x0;
+                *(volatile u16 *)&q->x2 = x0;
+                q->y1 = *(volatile u16 *)&q->y0;
+            }
+            q->y2 = sy + (s16)((ScoreSlotEntry *)(i * sizeof(ScoreSlotEntry) + (u32)&slots[*(u16 *)&obj->unkC6]))->y1 / 100;
+            q->x3 = q->x1;
+            q->y3 = q->y2;
+            q->tpage = obj->unk1E;
+            q->clut = *(u16 *)(part + 2);
+            {
+                s32 z = obj->unkF * 4;
+                u8 *ot = D_1F8001E0;
+                u32 flag = 0x09000000;
+
+                if (z < 0) {
+                    z = 0;
+                }
+                z += (s32)ot;
+                if ((u32)((u8 *)z - D_1F8001E0) >= 0xCA0) {
+                    failed = 1;
+                } else {
+                    u32 previous = *(u32 *)z;
+                    *(u32 *)z = (u32)q;
+                    q->tag = previous | flag;
+                    failed = 0;
+                }
+            }
+            if (!failed) {
+                D_1F800164 += sizeof(*q);
+            }
+        }
+    }
+    {
+        /* Keep frame pointer in a2 and part base in v1 to match retail registers. */
+        register s16 *frame asm("a2") = (s16 *)obj->unk3C;
+        register s16 *anim asm("v0") = (s16 *)D_800AFF10;
+        register u8 *part_base asm("v1");
+
+        q = (WinPolyFT4 *)D_1F800164;
+        part_base = (u8 *)(*(volatile s32 *)&obj->unk3C);
+        frame += anim[0] * 2;
+        part = part_base + frame[1];
+        q->code = 0x2D;
+        SetSemiTrans(q, 0);
+        {
+            register u32 u asm("v0") = *(volatile u8 *)(part + 0);
+            register u32 v asm("a0") = *(volatile u8 *)(part + 1);
+            register u32 w asm("v1") = *(volatile u8 *)(part + 0xA);
+            register u32 h asm("a1") = *(volatile u8 *)(part + 0xB);
+            register u32 u1 asm("v1");
+            register u32 v2 asm("v0");
+
+            *(volatile u8 *)&q->u0 = u;
+            /* Identical-arm branch collapses in jump2 after keeping u0 store before w + u. */
+            if (obj) {
+                u1 = w + u;
+                *(volatile u8 *)&q->u2 = u;
+                v2 = v + h;
+                *(volatile u8 *)&q->v0 = v;
+                *(volatile u8 *)&q->u1 = u1;
+                *(volatile u8 *)&q->v1 = v;
+                *(volatile u8 *)&q->v2 = v2;
+                *(volatile u8 *)&q->u3 = u1;
+                *(volatile u8 *)&q->v3 = v2;
+            } else {
+                u1 = w + u;
+                *(volatile u8 *)&q->u2 = u;
+                v2 = v + h;
+                *(volatile u8 *)&q->v0 = v;
+                *(volatile u8 *)&q->u1 = u1;
+                *(volatile u8 *)&q->v1 = v;
+                *(volatile u8 *)&q->v2 = v2;
+                *(volatile u8 *)&q->u3 = u1;
+                *(volatile u8 *)&q->v3 = v2;
+            }
+        }
+        q->x0 = sx + (s16)D_800A33C4[*(u16 *)&obj->unkC6].x0 / 100;
+        q->y0 = sy + (s16)D_800A33C4[*(u16 *)&obj->unkC6].y0 / 100;
+        q->x1 = sx + (s16)D_800A33C4[*(u16 *)&obj->unkC6].x1 / 100;
+        {
+            register u16 x0 asm("a0") = *(volatile u16 *)&q->x0;
+            *(volatile u16 *)&q->x2 = x0;
+            q->y1 = *(volatile u16 *)&q->y0;
+        }
+        q->y2 = sy + (s16)D_800A33C4[*(u16 *)&obj->unkC6].y1 / 100;
+        q->x3 = q->x1;
+        q->y3 = q->y2;
+        q->tpage = obj->unk1E;
+        q->clut = *(u16 *)(part + 2);
+        {
+            s32 z = obj->unkF * 4;
+            u8 *ot = D_1F8001E0;
+            u32 flag = 0x09000000;
+
+            if (z < 0) {
+                z = 0;
+            }
+            z += (s32)ot;
+            if ((u32)((u8 *)z - D_1F8001E0) >= 0xCA0) {
+                failed = 1;
+            } else {
+                u32 previous = *(u32 *)z;
+                *(u32 *)z = (u32)q;
+                q->tag = previous | flag;
+                failed = 0;
+            }
+        }
+        if (!failed) {
+            D_1F800164 += sizeof(*q);
+        }
+    }
+}
 
 /* Draw visible animation parts as screen-space quads, mirroring by facing. */
 void func_8004BAF0(Obj *obj) {
@@ -1945,13 +2495,15 @@ void func_8004CC84(Obj *obj_arg) {
     } else {
         D_1F800060.z = obj->z.h.i;
     }
-    /* Identical-arm branch collapses in jump2 after preventing CSE of &D_1F8000C0 across SetRotMatrix. */
-    if (obj) {
-        SetRotMatrix(&D_1F8000C0.mat);
-    } else {
-        SetRotMatrix(&D_1F8000C0.mat);
+    {
+        /* Keep matrix pointer in a0 so GCC does not CSE &D_1F8000C0 into a saved register. */
+        register GteMatrix *m1 asm("a0") = &D_1F8000C0.mat;
+        SetRotMatrix(m1);
     }
-    SetTransMatrix(&D_1F8000C0.mat);
+    {
+        register GteMatrix *m2 asm("a0") = &D_1F8000C0.mat;
+        SetTransMatrix(m2);
+    }
     gte_ldv0(&D_1F800060);
     gte_rtps();
     gte_stflg(&D_1F80008C);
