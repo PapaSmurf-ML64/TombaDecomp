@@ -353,7 +353,17 @@ void func_80019E68(s32 *paused) {
 #ifdef VERSION_EU
         func_800E889C(48, 208, 1);
         if (D_1F8001F8 & 32) {
+#if defined(VERSION_EU_SLOT_1)
+            func_800E889C(8, 160, 0);
+#elif defined(VERSION_EU_SLOT_2) || defined(VERSION_EU_SLOT_7) || defined(VERSION_EU_SLOT_8)
+            func_800E889C(32, 160, 0);
+#elif defined(VERSION_EU_SLOT_3)
+            func_800E889C(24, 160, 0);
+#elif defined(VERSION_EU_SLOT_6)
+            func_800E889C(48, 160, 0);
+#else
             func_800E889C(56, 160, 0);
+#endif
         }
 #else
         func_800E889C(48, 192, 1);
