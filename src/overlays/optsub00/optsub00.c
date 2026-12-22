@@ -577,7 +577,19 @@ void func_800E82F4(void) {
 #ifdef VERSION_EU
     SCR->x0 = 0x1C;
     SCR->y0 = 0x4C;
+#if defined(VERSION_EU_SLOT_1) || defined(VERSION_EU_SLOT_2) || defined(VERSION_EU_SLOT_3) || defined(VERSION_EU_SLOT_8)
+    SCR->w = 72;
+#elif defined(VERSION_EU_SLOT_4)
+    SCR->w = 80;
+#elif defined(VERSION_EU_SLOT_5)
+    SCR->w = 120;
+#elif defined(VERSION_EU_SLOT_6)
+    SCR->w = 136;
+#elif defined(VERSION_EU_SLOT_7)
+    SCR->w = 88;
+#else
     SCR->w = 0x40;
+#endif
     SCR->h = 0x18;
 #elif defined(VERSION_JP)
     SCR->x0 = 0x60;
@@ -996,10 +1008,51 @@ void func_800E8E78(s32 start, s32 mode) {
 #else
 #define OPT_PREVIEW_LABEL_Y 166
 #endif
+#if defined(VERSION_EU_SLOT_1)
+#define OPT_LABEL0_X 214
+#define OPT_LABEL1A_X 92
+#define OPT_LABEL1B_X 224
+#define OPT_LABEL2_X 116
+#elif defined(VERSION_EU_SLOT_2)
+#define OPT_LABEL0_X 212
+#define OPT_LABEL1A_X 100
+#define OPT_LABEL1B_X 216
+#define OPT_LABEL2_X 112
+#elif defined(VERSION_EU_SLOT_3)
+#define OPT_LABEL0_X 180
+#define OPT_LABEL1A_X 80
+#define OPT_LABEL1B_X 212
+#define OPT_LABEL2_X 96
+#elif defined(VERSION_EU_SLOT_5)
+#define OPT_LABEL0_X 216
+#define OPT_LABEL1A_X 92
+#define OPT_LABEL1B_X 216
+#define OPT_LABEL2_X 112
+#elif defined(VERSION_EU_SLOT_6)
+#define OPT_LABEL0_X 204
+#define OPT_LABEL1A_X 84
+#define OPT_LABEL1B_X 216
+#define OPT_LABEL2_X 112
+#elif defined(VERSION_EU_SLOT_7)
+#define OPT_LABEL0_X 204
+#define OPT_LABEL1A_X 100
+#define OPT_LABEL1B_X 208
+#define OPT_LABEL2_X 100
+#elif defined(VERSION_EU_SLOT_8)
+#define OPT_LABEL0_X 200
+#define OPT_LABEL1A_X 92
+#define OPT_LABEL1B_X 208
+#define OPT_LABEL2_X 104
+#else
+#define OPT_LABEL0_X 204
+#define OPT_LABEL1A_X 100
+#define OPT_LABEL1B_X 208
+#define OPT_LABEL2_X 112
+#endif
     if (D_1F8001D4->unk4C == 0) {
         switch (mode) {
         case 0:
-            t.x = 204;
+            t.x = OPT_LABEL0_X;
             t.y = OPT_PREVIEW_LABEL_Y;
             t.kind = 6;
             t.data = D_800E9C90[4];
@@ -1008,14 +1061,14 @@ void func_800E8E78(s32 start, s32 mode) {
             func_800E8B6C(&t, 0, 1, 1);
             break;
         case 1:
-            t.x = 100;
+            t.x = OPT_LABEL1A_X;
             t.y = OPT_PREVIEW_LABEL_Y;
             t.kind = 6;
             t.data = D_800E9C90[3];
             t.font = D_800E9348;
             t.extra = D_800E9CF4[3];
             func_800E8B6C(&t, 0, 1, 1);
-            t.x = 208;
+            t.x = OPT_LABEL1B_X;
             t.y = OPT_PREVIEW_LABEL_Y;
             t.kind = 6;
             t.data = D_800E9C90[4];
@@ -1024,7 +1077,7 @@ void func_800E8E78(s32 start, s32 mode) {
             func_800E8B6C(&t, 0, 1, 1);
             break;
         case 2:
-            t.x = 112;
+            t.x = OPT_LABEL2_X;
             t.y = OPT_PREVIEW_LABEL_Y;
             t.kind = 6;
             t.data = D_800E9C90[3];
@@ -1034,6 +1087,10 @@ void func_800E8E78(s32 start, s32 mode) {
             break;
         }
     }
+#undef OPT_LABEL0_X
+#undef OPT_LABEL1A_X
+#undef OPT_LABEL1B_X
+#undef OPT_LABEL2_X
 #undef OPT_PREVIEW_LABEL_Y
 }
 
@@ -1066,7 +1123,11 @@ void func_800E90CC(s16 index, s16 coord, s16 step, u8 palette) {
     }
     font = D_800E9348;
     if (step == -1) {
+#ifdef VERSION_EU_SLOT_1
+        left = coord * font[index * 5 + 2] - func_8002299C(216, 90);
+#else
         left = coord * font[index * 5 + 2] - func_8002299C(224, 90);
+#endif
         right = font[index * 5 + 2] + left;
     } else {
         left = -func_8002299C(coord & 255, 90);

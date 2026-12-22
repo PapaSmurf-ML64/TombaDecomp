@@ -197,22 +197,53 @@ u8 *func_80031124(s32 id, s32 mode) {
         t->text.unkB6 = mode;
         switch (mode) {
         case 0:
+#if defined(VERSION_EU_SLOT_1)
+            t->text.width = D_8007D05C[id] + 72;
+#elif defined(VERSION_EU_SLOT_3)
+            t->text.width = D_8007D05C[id] + 64;
+#elif defined(VERSION_EU_SLOT_4) || defined(VERSION_EU_SLOT_8)
+            t->text.width = D_8007D05C[id] + 104;
+#elif defined(VERSION_EU_SLOT_5)
+            t->text.width = D_8007D05C[id] + 80;
+#elif defined(VERSION_EU_SLOT_6) || defined(VERSION_EU_SLOT_7)
+            t->text.width = D_8007D05C[id] + 56;
+#else
             t->text.width = D_8007D05C[id] + 96;
+#endif
             break;
+#if defined(VERSION_EU_SLOT_4) || defined(VERSION_EU_SLOT_5)
         case 1:
-#ifdef VERSION_EU
+        case 4:
+            t->text.width = D_8007D05C[id] + 88;
+            break;
+#else
+        case 1:
+#if defined(VERSION_EU_SLOT_1) || defined(VERSION_EU_SLOT_2) || defined(VERSION_EU_SLOT_7)
+            t->text.width = D_8007D05C[id] + 80;
+#elif defined(VERSION_EU_SLOT_3)
+            t->text.width = D_8007D05C[id] + 64;
+#elif defined(VERSION_EU_SLOT_6) || defined(VERSION_EU_SLOT_8)
+            t->text.width = D_8007D05C[id] + 72;
+#elif defined(VERSION_EU)
             t->text.width = D_8007D05C[id] + 88;
 #else
             t->text.width = D_8007D05C[id] + 120;
 #endif
             break;
+#endif
         case 2:
         case 3:
             t->text.width = D_8007D1AC[id] + 16;
             break;
-#ifdef VERSION_EU
+#if defined(VERSION_EU) && !defined(VERSION_EU_SLOT_4) && !defined(VERSION_EU_SLOT_5)
         case 4:
+#if defined(VERSION_EU_SLOT_1) || defined(VERSION_EU_SLOT_6) || defined(VERSION_EU_SLOT_7) || defined(VERSION_EU_SLOT_8)
+            t->text.width = D_8007D05C[id] + 96;
+#elif defined(VERSION_EU_SLOT_3)
+            t->text.width = D_8007D05C[id] + 80;
+#else
             t->text.width = D_8007D05C[id] + 120;
+#endif
             break;
 #endif
         }
