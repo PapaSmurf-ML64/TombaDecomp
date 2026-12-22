@@ -25,6 +25,23 @@ extern s16 D_8007E8F4[][2], D_8007E8F6[][2];
 
 /* Check item availability, move and bounce active items, then dispatch or release them. */
 /* Project an object position with the GTE and output its screen coordinates and depth. */
+#ifdef VERSION_JP
+s32 func_800459E0(Obj *obj, s32 *screen, s32 *depth) {
+    D_1F800060.x = obj->x.h.i;
+    D_1F800060.y = obj->y.h.i;
+    if (*(s32 *)&D_8009BCC8 == 0x10005) {
+        D_1F800060.z = obj->z.h.i >> 2;
+    } else {
+        D_1F800060.z = obj->z.h.i;
+    }
+    SetRotMatrix(&D_1F8000C0);
+    SetTransMatrix(&D_1F8000C0);
+    gte_ldv0(&D_1F800060);
+    gte_rtps();
+    gte_stsxy(screen);
+    gte_stszotz(depth);
+}
+#else
 s32 func_800459E0(Obj *obj, s32 *screen, s32 *depth) {
     D_1F800060.x = obj->x.h.i;
     D_1F800060.y = obj->y.h.i;
@@ -45,9 +62,21 @@ s32 func_800459E0(Obj *obj, s32 *screen, s32 *depth) {
     gte_stszotz(depth);
     return 0;
 }
+#endif
 
-/* Returns 1 if a 4-vertex primitive is (probably) on screen: some y < 224 (256 EU) and some x < 320. */
+/* Returns 1 if a 4-vertex primitive is (probably) on screen: some y < 224 (256 EU, <= 240 JP) and some x < 320 (<= 320 JP). */
 s32 func_80045AF8(u8 *p) {
+#ifdef VERSION_JP
+    if (*(u16 *)(p + 0xA) <= 240 || *(u16 *)(p + 0x12) <= 240 ||
+        *(u16 *)(p + 0x1A) <= 240 || *(u16 *)(p + 0x22) <= 240) {
+        if (*(u16 *)(p + 0x8) <= 320 || *(u16 *)(p + 0x10) <= 320 ||
+            *(u16 *)(p + 0x18) <= 320 || *(u16 *)(p + 0x20) <= 320) {
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+#else
 #ifdef VERSION_EU
     if (*(u16 *)(p + 0xA) < 0x100 || *(u16 *)(p + 0x12) < 0x100 ||
         *(u16 *)(p + 0x1A) < 0x100 || *(u16 *)(p + 0x22) < 0x100) {
@@ -62,6 +91,7 @@ s32 func_80045AF8(u8 *p) {
         return 0;
     }
     return 0;
+#endif
 }
 
 /* Insert prim into ordering table at depth a2+z (clamped >=0) if within OT bounds (0xCA0 bytes from D_1F8001E0). Returns 0 on success, 1 if out of range. */

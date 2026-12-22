@@ -1202,7 +1202,7 @@ void func_800522D4(u8 *a0, u8 *a1) {
         a1[5] = 0;
         a1[6] = 0;
         a1[0x69] = 0;
-        *(u8 **)(a0 + 0xE4) = a1;
+        *(u8 **)OBJ_PAD_E4((Obj *)a0) = a1;
         a0[0xAC] = 2;
     }
 }
@@ -1857,7 +1857,7 @@ void func_80053608(u8 *a0, u8 *a1) {
             a1[5] = 1;
             a1[6] = 0;
             a1[0x69] = 0;
-            *(u8 **)(a0 + 0xE4) = a1;
+            *(u8 **)OBJ_PAD_E4((Obj *)a0) = a1;
             a0[0xAC] = 2;
         }
         D_1F80019E = 0;
@@ -1888,7 +1888,7 @@ void func_8005368C(u8 *a, u8 *b) {
             b[0] = 6;
             b[4] = 2;
             b[5] = 0;
-            PTR(a, 0xE4) = b;
+            *(u8 **)OBJ_PAD_E4((Obj *)a) = b;
             a[0xAC] = 2;
             func_800224FC(2, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
             D_1F80019E = 0;
@@ -1925,7 +1925,7 @@ void func_80053808(u8 *a, u8 *b) {
                     b[5] = 0;
                     b[6] = 0;
                     b[0x69] = 0;
-                    PTR(a, 0xE4) = b;
+                    *(u8 **)OBJ_PAD_E4((Obj *)a) = b;
                     a[0xAC] = 2;
                     func_800224FC(2, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
                 }
@@ -2013,6 +2013,7 @@ void func_80053B94(void *a0, void *a1) {
     func_80051284(a0, a1);
 }
 
+#ifndef VERSION_JP
 /* Resolve vertical overlap, allowing up to eight units before a lower-edge correction. */
 s32 func_80053BB4(u8 *a, u8 *b) {
     s32 pad[1]; /* Preserve the collision handler's stack frame. */
@@ -2090,6 +2091,7 @@ void func_80053D14(u8 *a0, u8 *a1) {
         break;
     }
 }
+#endif
 
 /* Scan active source objects against targets selected by the source kind. */
 void func_80053DA0(void) {
@@ -2953,8 +2955,10 @@ void func_80054D60(Obj *a) {
             func_80124260(a, b);
             break;
         case 18:
+#ifndef VERSION_JP
             func_80123390((u8 *)a, (u8 *)b);
             break;
+#endif
         case 26:
             {
                 s16 hit;
@@ -3068,6 +3072,9 @@ void func_80054D60(Obj *a) {
             }
             break;
         case 69:
+#ifdef VERSION_JP
+            func_80051284((u8 *)a, (u8 *)b);
+#else
             {
                 switch (b->unkC) {
                 case 3:
@@ -3083,6 +3090,7 @@ void func_80054D60(Obj *a) {
                     break;
                 }
             }
+#endif
             break;
         case 30:
             func_8011E67C(a, b);
@@ -3130,6 +3138,8 @@ void func_801259DC(Obj *, Obj *);
 void func_80125BB4(Obj *, Obj *);
 #ifdef VERSION_EU
 void func_8012652C(Obj *, Obj *);
+#elif defined(VERSION_JP)
+void func_jp_801253F4(Obj *, Obj *);
 #else
 void func_80125DA8(Obj *, Obj *);
 #endif
@@ -3185,7 +3195,7 @@ void func_8005548C(Obj *a) {
                         b->unk5 = 1;
                         b->unk6 = 0;
                         b->unk69 = 0;
-                        *(Obj **)((u8 *)a + 0xE4) = b;
+                        *(Obj **)OBJ_PAD_E4(a) = b;
                         a->unkAC = 2;
                     }
                     D_1F80019E = 0;
@@ -3202,7 +3212,7 @@ void func_8005548C(Obj *a) {
                         b->unk5 = 1;
                         b->unk6 = 0;
                         b->unk69 = 0;
-                        *(Obj **)((u8 *)a + 0xE4) = b;
+                        *(Obj **)OBJ_PAD_E4(a) = b;
                         a->unkAC = 2;
                     }
                     D_1F80019E = 0;
@@ -3254,6 +3264,8 @@ void func_8005548C(Obj *a) {
         case 15:
 #ifdef VERSION_EU
             func_8012652C(a, b);
+#elif defined(VERSION_JP)
+            func_jp_801253F4(a, b);
 #else
             func_80125DA8(a, b);
 #endif
@@ -3374,7 +3386,11 @@ void func_8005548C(Obj *a) {
 
 /* Update queued objects that overlap the supplied object. */
 void func_80055A44(u8 *obj) {
+#ifdef VERSION_JP
+    if (*(u8 *)&D_8009BCA0 == 0) {
+#else
     if (*(u8 *)&D_8009BCA0 == 0 && D_8009C618 != 3) {
+#endif
         void **entry = D_1F800228;
 
         D_1F80019E = D_1F800248;
@@ -3442,9 +3458,11 @@ void func_80055BA0(void) {
     Obj *player;
     s16 *bounds;
 
+#ifndef VERSION_JP
     if (D_1F8001A5) {
         return;
     }
+#endif
     if (*(s32 *)&D_8009BCC8 == 6) {
         func_8011D858();
         return;
@@ -3479,11 +3497,16 @@ void func_80055BA0(void) {
 #endif
         if (!(D_8009BCAA | D_8009BCA7)) {
             func_8005548C(player);
+#ifdef VERSION_JP
+            if (D_1F8001D4->unk4C == 1 &&
+                player->y.h.i > D_800A38EA + 152) {
+#else
             if (!D_1F8001A4 && D_1F8001D4->unk4C == 1 && D_8009C618 != 3 &&
 #ifdef VERSION_EU
                 player->y.h.i > D_800A38EA + 160) {
 #else
                 player->y.h.i > D_800A38EA + 152) {
+#endif
 #endif
                 player->unk0 = 5;
                 player->unk4 = 2;
@@ -3500,11 +3523,16 @@ void func_80055BA0(void) {
         func_80055A44((u8 *)player);
 #endif
         if (!(D_8009BCAA | D_8009BCA7)) {
+#ifdef VERSION_JP
+            if (D_1F8001D4->unk4C == 1 &&
+                player->y.h.i > D_800A38EA + 152) {
+#else
             if (!D_1F8001A4 && D_1F8001D4->unk4C == 1 && D_8009C618 != 3 &&
 #ifdef VERSION_EU
                 player->y.h.i > D_800A38EA + 160) {
 #else
                 player->y.h.i > D_800A38EA + 152) {
+#endif
 #endif
                 player->unk0 = 5;
                 player->unk4 = 2;

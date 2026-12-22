@@ -18,6 +18,10 @@ extern u8 *D_8009B6A0;
 
 extern s16 D_80011040[], D_80011048[], D_80011050[];
 extern s16 D_800110D0[], D_800110D8[], D_800110E0[];
+#ifdef VERSION_JP
+extern s16 D_jp_800114C8[], D_jp_800114F4[];
+extern void func_jp_800EF1C8(s32, s32, s32, s32);
+#endif
 
 /* Choose the player's animation sequence by object mode and direction. */
 void func_8003473C(Obj *obj) {
@@ -59,6 +63,9 @@ void func_8003473C(Obj *obj) {
         }
         break;
     case 2:
+#ifdef VERSION_JP
+        D_800A53BC = D_jp_800114F4;
+#endif
         break;
     }
 }
@@ -106,6 +113,9 @@ void func_8003481C(Obj *obj) {
         }
         break;
     case 2:
+#ifdef VERSION_JP
+        D_800A53BC = D_jp_800114F4;
+#endif
         break;
     }
 }
@@ -153,6 +163,9 @@ void func_800348FC(Obj *obj) {
         }
         break;
     case 2:
+#ifdef VERSION_JP
+        D_800A53BC = D_jp_800114C8;
+#endif
         break;
     }
 }
@@ -509,11 +522,13 @@ void func_80034C14(u8 *raw) {
         func_80022874(obj);
         if (obj->unk0 == 1 && func_80044620((u8 *)obj, obj->unk40->h.i, obj->y.h.i)) {
             func_800224FC(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+#ifndef VERSION_JP
             terrain = D_1F800282;
             type = (terrain >> 5) & 15;
             if (!(terrain & 0x3000) && type < 4 && type != 0) {
                 func_800EA35C(obj->unk40->h.i, obj->y.h.i, obj->unk44->h.i, (u8)obj->unk2E);
             }
+#endif
             func_8001FFE8(5);
             THROW_SPEED(obj) = 0x4FF;
         }
@@ -670,7 +685,11 @@ void func_80034C14(u8 *raw) {
                 }
                 if (!(D_8009C9D8[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C ||
                     D_800A5444 >= 2 || D_8009BCA7) {
-                    u8 *end = D_8009B6A0;
+                    u8 *end;
+#ifdef VERSION_JP
+                    func_800EEDE0((u8 *)&D_800A5398);
+#endif
+                    end = D_8009B6A0;
                     D_800A5435 = 0;
                     end[12] = 0;
                     D_8009B698[0] = 0;
@@ -679,7 +698,9 @@ void func_80034C14(u8 *raw) {
                     obj->unk6 = 0;
                 } else {
                     u8 *end;
+#ifndef VERSION_JP
                     func_800EBA70(D_8009C61A, obj);
+#endif
                     end = D_8009B6A0;
                     D_800A5435 = 0;
                     TRAIL_ANGLE(end) = 0;
@@ -694,16 +715,20 @@ void func_80034C14(u8 *raw) {
                 }
                 if (!(D_8009C9D8[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C ||
                     D_800A5444 >= 2 || D_8009BCA7) {
+#ifndef VERSION_JP
                     u8 *end = D_8009B6A0;
                     D_800A5435 = 0;
                     end[12] = 0;
                     D_8009B698[0] = 0;
+#endif
                     obj->unk4 = 2;
                     obj->unk5 = 0;
                     obj->unk6 = 0;
                 } else {
                     u8 *end;
+#ifndef VERSION_JP
                     func_800EBA70(D_8009C61A, obj);
+#endif
                     end = D_8009B6A0;
                     D_800A5435 = 0;
                     TRAIL_ANGLE(end) = 0;
@@ -725,7 +750,9 @@ void func_80034C14(u8 *raw) {
         player = (Obj *)((u8 *)direction - 0x2E);
         func_80022A24(player, 0);
         if (!(D_1F8001F8 & 15)) {
+#ifndef VERSION_JP
             func_80028A74(0, 0, 192, 2);
+#endif
             func_8001FFE8(3);
         }
         func_80022A24(player, (THROW_TIME / 4U) & 3);
@@ -779,7 +806,9 @@ void func_80034C14(u8 *raw) {
         player = (Obj *)((u8 *)direction - 0x2E);
         func_80022A24(player, 0);
         if (!(D_1F8001F8 & 15)) {
+#ifndef VERSION_JP
             func_80028A74(0, 0, 255, 2);
+#endif
             func_80020058(3, 6);
         }
         func_80022A24(player, (THROW_TIME / 3U) & 3);
@@ -1096,11 +1125,13 @@ s32 func_80036A8C(Obj *obj) {
     func_80022874(obj);
     if (obj->unk0 == 1 && func_80044620((u8 *)obj, obj->unk40->h.i, obj->y.h.i)) {
         func_800224FC(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+#ifndef VERSION_JP
         terrain = D_1F800282;
         type = (terrain >> 5) & 15;
         if (!(terrain & 0x3000) && type < 4 && type != 0) {
             func_800EA35C(obj->unk40->h.i, obj->y.h.i, obj->unk44->h.i, (u8)obj->unk2E);
         }
+#endif
         func_8001FFE8(5);
         *(s16 *)obj->padA8 = 0x4FF;
     }
@@ -1430,7 +1461,11 @@ void func_80036F98(u8 *raw) {
         state = D_8009B698;
         THROW_ANGLE(obj) += 128;
         *(u16 *)(state + 0x2E) = 0xFFFF;
+#ifdef VERSION_JP
+        func_jp_800EF1C8(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+#else
         func_800EBA70(D_8009C61A, obj);
+#endif
         break;
     case 1:
         if (obj->unk2E & 1) {
@@ -1453,6 +1488,9 @@ void func_80036F98(u8 *raw) {
         } else if (THROW_ANGLE(obj) > D_8007D60A[index + 1] + 192) {
             func_80036C88(obj);
         }
+#ifdef VERSION_JP
+        func_jp_800EF1C8(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+#endif
         break;
     case 2:
         if (obj->unk7A > 0 && --obj->unk7A <= 0) {
@@ -1507,6 +1545,9 @@ void func_80036F98(u8 *raw) {
             obj->unk20 = 0;
             *(u16 *)(D_8009B698 + 0x2E) = 255;
         }
+#ifdef VERSION_JP
+        func_jp_800EF1C8(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+#endif
         break;
     case 3:
         if (obj->unk7A > 0 && --obj->unk7A <= 0) {
@@ -1561,6 +1602,9 @@ void func_80036F98(u8 *raw) {
             obj->unk20 = 0;
             *(u16 *)(D_8009B698 + 0x2E) = 255;
         }
+#ifdef VERSION_JP
+        func_jp_800EF1C8(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+#endif
         break;
     case 4:
         if (obj->unk2E & 1) {
@@ -1614,6 +1658,9 @@ void func_80036F98(u8 *raw) {
                 obj->unk6 = 6;
             }
         }
+#ifdef VERSION_JP
+        func_jp_800EF1C8(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+#endif
         break;
     case 6:
         work.origin.x = obj->unk40->h.i;
@@ -1642,6 +1689,9 @@ void func_80036F98(u8 *raw) {
                 hit = 1;
             }
             if (!hit) {
+#ifdef VERSION_JP
+                func_jp_800EF1C8(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+#endif
                 break;
             }
         }
@@ -1658,15 +1708,23 @@ void func_80036F98(u8 *raw) {
             obj->unk94->unk0 = obj->unk74;
             obj->unk6B = 0;
         }
+#ifdef VERSION_JP
+        if (!(D_8009C9D8[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C ||
+            D_800A5444 >= 2 || D_800A545E || D_8009BCA7 || (u32)type >= 4) {
+#else
         if (!(D_8009C9D8[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C ||
             D_800A5444 >= 2 || D_800A545E || D_8009BCA7 || (u32)type >= 4 ||
             (u32)(D_8009BCF8 - 1) < 2 || D_800A545F) {
+#endif
             obj->unk4 = 2;
             obj->unk5 = 0;
             obj->unk6 = 0;
         } else {
             func_80036DF8(obj);
         }
+#ifdef VERSION_JP
+        func_jp_800EF1C8(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+#endif
         break;
     case 7: {
         /* Reuse s0 for the player base once the direction field is read. */
@@ -1685,7 +1743,9 @@ void func_80036F98(u8 *raw) {
         player = (Obj *)((u8 *)direction - 0x2E);
         func_80022A24(player, 0);
         if (!(D_1F8001F8 & 15)) {
+#ifndef VERSION_JP
             func_80028A74(0, 0, 192, 2);
+#endif
             func_8001FFE8(3);
         }
         func_80022A24(player, (THROW_TIME / 4U) & 3);
@@ -1747,7 +1807,9 @@ void func_80036F98(u8 *raw) {
         player = (Obj *)((u8 *)direction - 0x2E);
         func_80022A24(player, 0);
         if (!(D_1F8001F8 & 15)) {
+#ifndef VERSION_JP
             func_80028A74(0, 0, 255, 2);
+#endif
             func_80020058(3, 6);
         }
         func_80022A24(player, (THROW_TIME / 3U) & 3);
@@ -2011,11 +2073,13 @@ s32 func_8003887C(Obj *obj) {
                 }
             }
         }
+#ifndef VERSION_JP
         terrain = D_1F800282;
         type = (terrain >> 5) & 15;
         if (!(terrain & 0x3000) && type < 4 && type != 0) {
             func_800EA35C(obj->unk40->h.i, obj->y.h.i, obj->unk44->h.i, (u8)obj->unk2E);
         }
+#endif
         func_800224FC(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
         func_8001FFE8(5);
         *(s16 *)obj->padA8 = 0x4FF;
@@ -2353,13 +2417,18 @@ void func_80038AC0(u8 *raw) {
         obj->unkA5 = 0;
         if (!(D_8009C9D8[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C ||
             D_800A5444 >= 2 || D_8009BCA7) {
+#ifdef VERSION_JP
+            func_800EEDE0((u8 *)&D_800A5398);
+#endif
             D_8009B698[0] = 0;
             obj->unk4 = 2;
             obj->unk5 = 0;
             obj->unk6 = 0;
             D_8009BC9C = 0;
         } else {
+#ifndef VERSION_JP
             func_800EBA70(D_8009C61A, obj);
+#endif
             THROW_ANGLE(obj) += (obj->unk2E & 1) ? -64 : 64;
             obj->unk6 = 6;
         }
@@ -2373,7 +2442,9 @@ void func_80038AC0(u8 *raw) {
         player = (Obj *)((u8 *)direction - 0x2E);
         func_80022A24(player, 0);
         if (!(D_1F8001F8 & 15)) {
+#ifndef VERSION_JP
             func_80028A74(0, 0, 192, 2);
+#endif
             func_8001FFE8(3);
         }
         func_80022A24(player, (THROW_TIME / 4U) & 3);
@@ -2400,11 +2471,13 @@ void func_80038AC0(u8 *raw) {
                 THROW_ANGLE(obj) += 256;
             }
         }
+#ifndef VERSION_JP
         if (obj->unk2E & 1) {
             obj->unk8C = (THROW_ANGLE(obj) + 128) & 0xFF;
         } else {
             obj->unk8C = obj->unkAA;
         }
+#endif
         SET_THROW_ORIGIN(obj, work, 0);
         func_800349DC(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
         obj->unk40->h.i = obj->unk7C + work.offset.x;
@@ -2432,7 +2505,9 @@ void func_80038AC0(u8 *raw) {
         player = (Obj *)((u8 *)direction - 0x2E);
         func_80022A24(player, 0);
         if (!(D_1F8001F8 & 15)) {
+#ifndef VERSION_JP
             func_80028A74(0, 0, 255, 2);
+#endif
             func_80020058(3, 6);
         }
         func_80022A24(player, (THROW_TIME / 3U) & 3);
@@ -2462,11 +2537,13 @@ void func_80038AC0(u8 *raw) {
                 THROW_ANGLE(obj) += 256;
             }
         }
+#ifndef VERSION_JP
         if (obj->unk2E & 1) {
             obj->unk8C = (THROW_ANGLE(obj) + 128) & 0xFF;
         } else {
             obj->unk8C = obj->unkAA;
         }
+#endif
         SET_THROW_ORIGIN(obj, work, 0);
         func_800349DC(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
         obj->unk40->h.i = obj->unk7C + work.offset.x;
@@ -2589,9 +2666,11 @@ void func_8003A10C(u8 *o) {
 
 /* Set rotation from the direction outside phases 6 and 7. */
 void func_8003A310(Obj *obj) {
+#ifndef VERSION_JP
     if ((u32)(obj->unk6 - 6) < 2) {
         return;
     }
+#endif
     switch (obj->unk2E) {
     case 0:
     case 1:
@@ -2619,9 +2698,11 @@ void func_8003A384(u8 *obj) {
     switch (obj[5]) {
     case 0:
         func_80038AC0(obj);
+#ifndef VERSION_JP
         if ((u32)(((Obj *)obj)->unk6 - 6) < 2) {
             break;
         }
+#endif
         switch (((Obj *)obj)->unk2E) {
         case 0:
         case 1:
@@ -2645,9 +2726,11 @@ void func_8003A384(u8 *obj) {
         break;
     case 1:
         func_80038AC0(obj);
+#ifndef VERSION_JP
         if ((u32)(((Obj *)obj)->unk6 - 6) < 2) {
             break;
         }
+#endif
         switch (((Obj *)obj)->unk2E) {
         case 0:
         case 1:
@@ -2671,9 +2754,11 @@ void func_8003A384(u8 *obj) {
         break;
     case 2:
         func_80038AC0(obj);
+#ifndef VERSION_JP
         if ((u32)(((Obj *)obj)->unk6 - 6) < 2) {
             break;
         }
+#endif
         switch (((Obj *)obj)->unk2E) {
         case 0:
         case 1:

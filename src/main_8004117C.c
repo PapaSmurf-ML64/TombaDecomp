@@ -25,7 +25,9 @@ extern s16 D_8007E8F4[][2], D_8007E8F6[][2];
 
 /* Check item availability, move and bounce active items, then dispatch or release them. */
 void func_8004117C(Obj *obj) {
+#ifndef VERSION_JP
     s32 offset;
+#endif
 
     switch (obj->unk4) {
     case 0:
@@ -83,10 +85,12 @@ void func_8004117C(Obj *obj) {
         obj->unk4++;
         break;
     case 1:
+#ifndef VERSION_JP
         offset = 8;
         if (obj->unk3 == 2 && obj->unkC >= 4) {
             offset = 28;
         }
+#endif
         switch (obj->unk2) {
         case 1:
         case 3:
@@ -118,7 +122,11 @@ void func_8004117C(Obj *obj) {
                 } else {
                     obj->unk82 = -obj->unk82 / 4;
                 }
+#ifdef VERSION_JP
+            } else if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 8)) {
+#else
             } else if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + offset)) {
+#endif
                 if (obj->unk82 <= 0x100) {
                     if (obj->unk2 == 4) {
                         obj->unk80 = 0;
@@ -387,7 +395,9 @@ extern s16 D_8007E90C[][2], D_8007E90E[][2];
 
 /* Move and bounce a launched object, then run its type callback or release it. */
 void func_80041DB4(Obj *obj) {
+#ifndef VERSION_JP
     s32 offset;
+#endif
 
     switch (obj->unk4) {
     case 0:
@@ -397,10 +407,12 @@ void func_80041DB4(Obj *obj) {
         obj->unk4++;
         break;
     case 1:
+#ifndef VERSION_JP
         offset = 8;
         if (obj->unk3 == 2 && obj->unkC >= 4) {
             offset = 28;
         }
+#endif
         if (!func_80022E44(obj)) {
             break;
         }
@@ -422,7 +434,11 @@ void func_80041DB4(Obj *obj) {
                 } else {
                     obj->unk82 = -obj->unk82 / 4;
                 }
+#ifdef VERSION_JP
+            } else if (func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + 8)) {
+#else
             } else if (obj->unk82 >= 0 && func_800436CC((u8 *)obj, obj->unk40->h.i, obj->y.h.i + offset)) {
+#endif
                 if (obj->unk82 <= 0x100) {
                     obj->unk0 = 2;
                     obj->unk5++;
@@ -451,10 +467,12 @@ void func_80041DB4(Obj *obj) {
         }
         break;
     case 2:
+#ifndef VERSION_JP
         if (obj->unkC & 0x80) {
             func_80023794(obj->unk6B);
             obj->unkC &= 0x7F;
         }
+#endif
         D_8007DE28[D_8007DD88[obj->unk3]](obj);
         break;
     case 3:
@@ -949,12 +967,19 @@ void func_80042FE4(Obj *obj) {
         slope = -slope;
     }
     obj->unk69 = 1;
+#ifdef VERSION_JP
+    flags = D_1F800282;
+    surface = D_1F800284;
+    obj->unkB0 = slope;
+    D_1F8001D2 = 1;
+#else
     surface = D_1F800284;
     D_1F8001D2 = 1;
     obj->pad9F[1] = 0;
     obj->unkBE = 0;
     flags = D_1F800282;
     obj->unkB0 = slope;
+#endif
     *(u16 *)obj->padAE = surface;
     high = flags >> 15;
     type = (flags >> 5) & 15;
@@ -1031,8 +1056,13 @@ s16 func_800431CC(Obj *obj, s32 yOffset, s32 keepY) {
     obj->unk72 = *bounds++;
     obj->unk69 = 0;
     obj->unkB0 = 0;
+#ifdef VERSION_JP
+    obj->unkBE = 0;
+    obj->pad9F[1] = 0;
+#else
     obj->pad9F[1] = 0;
     obj->unkBE = 0;
+#endif
     if (airborne) {
         if (obj->unk7C >= 0) {
             first = 8;
@@ -2423,4 +2453,42 @@ check:
 done:
     return result;
 }
+
+#ifdef VERSION_JP
+/* Probe column records below the object and flag special surface type 13. */
+s32 func_jp_80043154(Obj *obj) {
+    s32 unused;
+    s16 count;
+
+    D_1F800278 = (u16 *)func_80042654(obj->unk40->h.i, obj->unk44->h.i);
+    count = *D_1F800278++;
+    if (!count) {
+        return 0;
+    }
+    do {
+        /* Keep height in a0 so flags takes a1 inside the loop body. */
+        u16 flags;
+        s16 top;
+        register s16 height asm("a0");
+
+        count--;
+        flags = *D_1F800278++;
+        top = *D_1F800278++;
+        height = *D_1F800278++;
+        D_1F800278++;
+        if ((s16)(top + height - obj->y.h.i) <= 0) {
+            D_1F800284 = (flags & 0xE00) >> 9;
+            D_1F80027E = height;
+            D_1F800280 = top;
+            D_1F800282 = flags;
+            if (((flags >> 5) & 0xF) == 13) {
+                obj->pad9F[2] = 2;
+                return 1;
+            }
+            return 0;
+        }
+    } while (count);
+    return 0;
+}
+#endif
 

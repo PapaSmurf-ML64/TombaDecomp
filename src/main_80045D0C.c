@@ -172,11 +172,15 @@ s32 func_80045D0C(Obj *obj) {
             break;
         }
         if (delta && !(obj->unkA & 1)) {
+#ifdef VERSION_JP
+            D_1F8002B4 = 0x1000 + delta * 7;
+#else
             if (D_8009BCC8 == 4) {
                 D_1F8002B4 = 0x1000 + delta * 5;
             } else {
                 D_1F8002B4 = 0x1000 + delta * 7;
             }
+#endif
             return obj->unkA | 1;
         }
     }
@@ -362,7 +366,11 @@ void func_80046264(void) {
     func_8004DB3C();
     func_8004DC34();
     func_8004DD14();
+#ifdef VERSION_JP
+    if (D_1F8001C6 == 1 && D_8009C618 == 1) {
+#else
     if (D_1F8001C6 == 1) {
+#endif
         func_8004F5A4();
     }
     switch (D_8009BCA0.unk3D) {
@@ -378,7 +386,11 @@ void func_80046264(void) {
         func_8004FB54(D_8009BCDE);
         break;
     }
+#ifdef VERSION_JP
+    if (D_8009BCC8 == 6 && D_8009BCCA < 2) {
+#else
     if (*(s32 *)&D_8009BCC8 == 6) {
+#endif
         func_8011AF78();
     } else {
         func_8004E3EC();
@@ -429,7 +441,11 @@ void func_80046428(void *obj_arg) {
 
     D_1F800060.x = obj->x.h.i;
     D_1F800060.y = obj->y.h.i;
+#ifdef VERSION_JP
+    if (*(s32 *)&D_8009BCC8 == 0x10005) {
+#else
     if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+#endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
         D_1F800060.z = obj->z.h.i;
@@ -445,17 +461,21 @@ void func_80046428(void *obj_arg) {
     }
     gte_ldv0(&D_1F800060);
     gte_rtps();
+#ifndef VERSION_JP
     gte_stflg(&D_1F80008C);
     if (D_1F80008C < 0) {
         clipped = 1;
     } else {
+#endif
         gte_stsxy(&D_1F800070);
         gte_stszotz(&D_1F800074);
+#ifndef VERSION_JP
         clipped = 0;
     }
     if (clipped) {
         return;
     }
+#endif
     frame = (s16 *)obj->unk3C;
     frame_idx = *(s16 *)obj->unk24;
     frame += frame_idx * 2;
@@ -663,7 +683,11 @@ void func_80046EC0(Obj *obj) {
 
     D_1F800060.x = obj->x.h.i;
     D_1F800060.y = obj->y.h.i;
+#ifdef VERSION_JP
+    if (*(s32 *)&D_8009BCC8 == 0x10005) {
+#else
     if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+#endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
         D_1F800060.z = obj->z.h.i;
@@ -679,17 +703,21 @@ void func_80046EC0(Obj *obj) {
     }
     gte_ldv0(&D_1F800060);
     gte_rtps();
+#ifndef VERSION_JP
     gte_stflg(&D_1F80008C);
     if (D_1F80008C < 0) {
         clipped = 1;
     } else {
+#endif
         gte_stsxy(&D_1F800070);
         gte_stszotz(&D_1F800074);
+#ifndef VERSION_JP
         clipped = 0;
     }
     if (clipped) {
         return;
     }
+#endif
     idx = 0;
     {
         register s32 screen asm("v0") = D_1F800070;
@@ -717,6 +745,91 @@ void func_80046EC0(Obj *obj) {
             sw = sh >> 16;
         }
         switch (sw) {
+#ifdef VERSION_JP
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+        switch (*(u16 *)D_800A53BC) {
+        case 0xB4:
+        case 0xB5:
+        case 0xB6:
+            idx += 0;
+            break;
+        case 0xBD:
+            idx += 2;
+            break;
+        case 0xC0:
+            idx += 4;
+            break;
+        case 0xCC:
+        case 0xCD:
+        case 0xCE:
+            idx += 18;
+            break;
+        case 0xD5:
+            idx += 20;
+            break;
+        case 0xD8:
+            idx += 22;
+            break;
+        }
+        break;
+    case 4:
+    case 5:
+        switch (*(u16 *)D_800A53BC) {
+        case 0xB7:
+        case 0xB8:
+        case 0xB9:
+            idx += 6;
+            break;
+        case 0xBE:
+            idx += 8;
+            break;
+        case 0xC1:
+            idx += 10;
+            break;
+        case 0xCF:
+        case 0xD0:
+        case 0xD1:
+            idx += 24;
+            break;
+        case 0xD6:
+            idx += 26;
+            break;
+        case 0xD9:
+            idx += 28;
+            break;
+        }
+        break;
+    case 6:
+    case 7:
+        switch (*(u16 *)D_800A53BC) {
+        case 0xBA:
+        case 0xBB:
+        case 0xBC:
+            idx += 12;
+            break;
+        case 0xBF:
+            idx += 14;
+            break;
+        case 0xC2:
+            idx += 16;
+            break;
+        case 0xD2:
+        case 0xD3:
+        case 0xD4:
+            idx += 30;
+            break;
+        case 0xD7:
+            idx += 32;
+            break;
+        case 0xDA:
+            idx += 34;
+            break;
+        }
+        break;
+#else
     case 0:
     case 1:
     case 2:
@@ -800,6 +913,7 @@ void func_80046EC0(Obj *obj) {
             break;
         }
         break;
+#endif
         }
     }
     if (((TrailQuads *)D_8009B6A0)->mode != 0) {
@@ -954,7 +1068,11 @@ void func_80046EC0(Obj *obj) {
             q->v3 = 0x1F;
             p0.x = ((TrailQuads *)D_8009B6A0)->x;
             p0.y = ((TrailQuads *)D_8009B6A0)->y;
+#ifdef VERSION_JP
+            if (D_800A5460 && *(u16 *)D_800A53BC >= 0xDB) {
+#else
             if (D_800A5460 && *(u16 *)D_800A53BC >= 0xA9) {
+#endif
                 dx = func_800229CC((D_800A5424 + 0x40) & 0xFF, 0x18);
                 dy = func_8002299C((D_800A5424 + 0x40) & 0xFF, 0x18);
             } else {
@@ -1053,7 +1171,11 @@ void func_80046EC0(Obj *obj) {
         q->u3 = q->u1;
         q->v3 = q->v2;
     }
+#ifdef VERSION_JP
+    if (((struct { u8 f; } *)&D_800A5460)->f && *(u16 *)D_800A53BC >= 0xDB) {
+#else
     if (((struct { u8 f; } *)&D_800A5460)->f && *(u16 *)D_800A53BC >= 0xA9) {
+#endif
         s32 base = D_800A5424;
 
         angle = ((obj->unk2E & 1) ? base + 0xC0 : base + 0x40) & 0xFF;
@@ -1150,8 +1272,12 @@ void func_80046EC0(Obj *obj) {
 
 /* Project object origin with GTE and draw rotated tinted quads for each animation part. */
 void func_80047FC8(Obj *obj_arg) {
+#ifdef VERSION_JP
+    Obj *obj = obj_arg;
+#else
     /* Keep obj in s2 so part pointer takes s1 and stack slots match retail. */
     register Obj *obj asm("s2") = obj_arg;
+#endif
     s32 clipped;
     s32 screen;
     u16 x, y;
@@ -1164,7 +1290,11 @@ void func_80047FC8(Obj *obj_arg) {
 
     D_1F800060.x = obj->x.h.i;
     D_1F800060.y = obj->y.h.i;
+#ifdef VERSION_JP
+    if (*(s32 *)&D_8009BCC8 == 0x10005) {
+#else
     if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+#endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
         D_1F800060.z = obj->z.h.i;
@@ -1180,17 +1310,21 @@ void func_80047FC8(Obj *obj_arg) {
     }
     gte_ldv0(&D_1F800060);
     gte_rtps();
+#ifndef VERSION_JP
     gte_stflg(&D_1F80008C);
     if (D_1F80008C < 0) {
         clipped = 1;
     } else {
+#endif
         gte_stsxy(&D_1F800070);
         gte_stszotz(&D_1F800074);
+#ifndef VERSION_JP
         clipped = 0;
     }
     if (clipped) {
         return;
     }
+#endif
     screen = D_1F800070;
     frame = (s16 *)obj->unk3C;
     x = screen;
@@ -1302,7 +1436,11 @@ void func_800487A4(Obj *obj) {
     }
     D_1F800060.x = obj->x.h.i;
     D_1F800060.y = obj->y.h.i;
+#ifdef VERSION_JP
+    if (*(s32 *)&D_8009BCC8 == 0x10005) {
+#else
     if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+#endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
         D_1F800060.z = obj->z.h.i;
@@ -1318,17 +1456,21 @@ void func_800487A4(Obj *obj) {
     }
     gte_ldv0(&D_1F800060);
     gte_rtps();
+#ifndef VERSION_JP
     gte_stflg(&D_1F80008C);
     if (D_1F80008C < 0) {
         clipped = 1;
     } else {
+#endif
         gte_stsxy(&D_1F800070);
         gte_stszotz(&D_1F800074);
+#ifndef VERSION_JP
         clipped = 0;
     }
     if (clipped) {
         return;
     }
+#endif
     frame = (s16 *)obj->unk3C + *(s16 *)obj->unk24 * 2;
     part = (ScreenPart *)(*(volatile s32 *)&obj->unk3C + frame[1]);
     count = frame[0];
@@ -1374,12 +1516,20 @@ void func_800487A4(Obj *obj) {
 #ifdef VERSION_EU
         if (*(volatile u16 *)&q->y0 < 256 || *(volatile u16 *)&q->y1 < 256 ||
             *(volatile u16 *)&q->y2 < 256 || *(volatile u16 *)&q->y3 < 256) {
+#elif defined(VERSION_JP)
+        if (*(volatile u16 *)&q->y0 <= 240 || *(volatile u16 *)&q->y1 <= 240 ||
+            *(volatile u16 *)&q->y2 <= 240 || *(volatile u16 *)&q->y3 <= 240) {
 #else
         if (*(volatile u16 *)&q->y0 < 224 || *(volatile u16 *)&q->y1 < 224 ||
             *(volatile u16 *)&q->y2 < 224 || *(volatile u16 *)&q->y3 < 224) {
 #endif
+#ifdef VERSION_JP
+            if (*(volatile u16 *)&q->x0 <= 320 || *(volatile u16 *)&q->x1 <= 320 ||
+                *(volatile u16 *)&q->x2 <= 320 || *(volatile u16 *)&q->x3 <= 320) {
+#else
             if (*(volatile u16 *)&q->x0 < 320 || *(volatile u16 *)&q->x1 < 320 ||
                 *(volatile u16 *)&q->x2 < 320 || *(volatile u16 *)&q->x3 < 320) {
+#endif
                 visible = 1;
             } else {
                 visible = 0;
@@ -1461,7 +1611,11 @@ void func_80048BF0(Obj *obj) {
     }
     D_1F800060.x = obj->x.h.i;
     D_1F800060.y = obj->y.h.i;
+#ifdef VERSION_JP
+    if (*(s32 *)&D_8009BCC8 == 0x10005) {
+#else
     if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+#endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
         D_1F800060.z = obj->z.h.i;
@@ -1477,17 +1631,21 @@ void func_80048BF0(Obj *obj) {
     }
     gte_ldv0(&D_1F800060);
     gte_rtps();
+#ifndef VERSION_JP
     gte_stflg(&D_1F80008C);
     if (D_1F80008C < 0) {
         clipped = 1;
     } else {
+#endif
         gte_stsxy(&D_1F800070);
         gte_stszotz(&D_1F800074);
+#ifndef VERSION_JP
         clipped = 0;
     }
     if (clipped) {
         return;
     }
+#endif
     frame = (s16 *)obj->unk3C + *(s16 *)obj->unk24 * 2;
     part = (ScreenPart *)(*(volatile s32 *)&obj->unk3C + frame[1]);
     count = frame[0];
@@ -1557,12 +1715,20 @@ void func_80048BF0(Obj *obj) {
 #ifdef VERSION_EU
         if (*(volatile u16 *)&q->y0 < 256 || *(volatile u16 *)&q->y1 < 256 ||
             *(volatile u16 *)&q->y2 < 256 || *(volatile u16 *)&q->y3 < 256) {
+#elif defined(VERSION_JP)
+        if (*(volatile u16 *)&q->y0 <= 240 || *(volatile u16 *)&q->y1 <= 240 ||
+            *(volatile u16 *)&q->y2 <= 240 || *(volatile u16 *)&q->y3 <= 240) {
 #else
         if (*(volatile u16 *)&q->y0 < 224 || *(volatile u16 *)&q->y1 < 224 ||
             *(volatile u16 *)&q->y2 < 224 || *(volatile u16 *)&q->y3 < 224) {
 #endif
+#ifdef VERSION_JP
+            if (*(volatile u16 *)&q->x0 <= 320 || *(volatile u16 *)&q->x1 <= 320 ||
+                *(volatile u16 *)&q->x2 <= 320 || *(volatile u16 *)&q->x3 <= 320) {
+#else
             if (*(volatile u16 *)&q->x0 < 320 || *(volatile u16 *)&q->x1 < 320 ||
                 *(volatile u16 *)&q->x2 < 320 || *(volatile u16 *)&q->x3 < 320) {
+#endif
                 visible = 1;
             } else {
                 visible = 0;
@@ -1645,7 +1811,11 @@ void func_80049134(Obj *obj) {
     }
     D_1F800060.x = obj->x.h.i;
     D_1F800060.y = obj->y.h.i;
+#ifdef VERSION_JP
+    if (*(s32 *)&D_8009BCC8 == 0x10005) {
+#else
     if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+#endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
         D_1F800060.z = obj->z.h.i;
@@ -1661,17 +1831,21 @@ void func_80049134(Obj *obj) {
     }
     gte_ldv0(&D_1F800060);
     gte_rtps();
+#ifndef VERSION_JP
     gte_stflg(&D_1F80008C);
     if (D_1F80008C < 0) {
         clipped = 1;
     } else {
+#endif
         gte_stsxy(&D_1F800070);
         gte_stszotz(&D_1F800074);
+#ifndef VERSION_JP
         clipped = 0;
     }
     if (clipped) {
         return;
     }
+#endif
     screen = D_1F800070;
     frame = (s16 *)obj->unk3C;
     x = screen;
@@ -1712,12 +1886,20 @@ void func_80049134(Obj *obj) {
 #ifdef VERSION_EU
         if (*(volatile u16 *)&q->y0 < 256 || *(volatile u16 *)&q->y1 < 256 ||
             *(volatile u16 *)&q->y2 < 256 || *(volatile u16 *)&q->y3 < 256) {
+#elif defined(VERSION_JP)
+        if (*(volatile u16 *)&q->y0 <= 240 || *(volatile u16 *)&q->y1 <= 240 ||
+            *(volatile u16 *)&q->y2 <= 240 || *(volatile u16 *)&q->y3 <= 240) {
 #else
         if (*(volatile u16 *)&q->y0 < 224 || *(volatile u16 *)&q->y1 < 224 ||
             *(volatile u16 *)&q->y2 < 224 || *(volatile u16 *)&q->y3 < 224) {
 #endif
+#ifdef VERSION_JP
+            if (*(volatile u16 *)&q->x0 <= 320 || *(volatile u16 *)&q->x1 <= 320 ||
+                *(volatile u16 *)&q->x2 <= 320 || *(volatile u16 *)&q->x3 <= 320) {
+#else
             if (*(volatile u16 *)&q->x0 < 320 || *(volatile u16 *)&q->x1 < 320 ||
                 *(volatile u16 *)&q->x2 < 320 || *(volatile u16 *)&q->x3 < 320) {
+#endif
                 visible = 1;
             } else {
                 visible = 0;
@@ -1801,7 +1983,11 @@ void func_80049994(Obj *obj) {
     }
     D_1F800060.x = obj->x.h.i;
     D_1F800060.y = obj->y.h.i;
+#ifdef VERSION_JP
+    if (*(s32 *)&D_8009BCC8 == 0x10005) {
+#else
     if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+#endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
         D_1F800060.z = obj->z.h.i;
@@ -1817,17 +2003,21 @@ void func_80049994(Obj *obj) {
     }
     gte_ldv0(&D_1F800060);
     gte_rtps();
+#ifndef VERSION_JP
     gte_stflg(&D_1F80008C);
     if (D_1F80008C < 0) {
         clipped = 1;
     } else {
+#endif
         gte_stsxy(&D_1F800070);
         gte_stszotz(&D_1F800074);
+#ifndef VERSION_JP
         clipped = 0;
     }
     if (clipped) {
         return;
     }
+#endif
     {
         s16 *base = *(s16 * volatile *)&obj->unk3C;
         u16 *anim = *(u16 * volatile *)&obj->unk24;
@@ -1885,12 +2075,20 @@ void func_80049994(Obj *obj) {
 #ifdef VERSION_EU
         if (*(volatile u16 *)&q->y0 < 256 || *(volatile u16 *)&q->y1 < 256 ||
             *(volatile u16 *)&q->y2 < 256 || *(volatile u16 *)&q->y3 < 256) {
+#elif defined(VERSION_JP)
+        if (*(volatile u16 *)&q->y0 <= 240 || *(volatile u16 *)&q->y1 <= 240 ||
+            *(volatile u16 *)&q->y2 <= 240 || *(volatile u16 *)&q->y3 <= 240) {
 #else
         if (*(volatile u16 *)&q->y0 < 224 || *(volatile u16 *)&q->y1 < 224 ||
             *(volatile u16 *)&q->y2 < 224 || *(volatile u16 *)&q->y3 < 224) {
 #endif
+#ifdef VERSION_JP
+            if (*(volatile u16 *)&q->x0 <= 320 || *(volatile u16 *)&q->x1 <= 320 ||
+                *(volatile u16 *)&q->x2 <= 320 || *(volatile u16 *)&q->x3 <= 320) {
+#else
             if (*(volatile u16 *)&q->x0 < 320 || *(volatile u16 *)&q->x1 < 320 ||
                 *(volatile u16 *)&q->x2 < 320 || *(volatile u16 *)&q->x3 < 320) {
+#endif
                 visible = 1;
             } else {
                 visible = 0;
@@ -1970,7 +2168,11 @@ void func_8004A300(Obj *obj) {
 
     D_1F800060.x = obj->x.h.i;
     D_1F800060.y = obj->y.h.i;
+#ifdef VERSION_JP
+    if (*(s32 *)&D_8009BCC8 == 0x10005) {
+#else
     if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+#endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
         D_1F800060.z = obj->z.h.i;
@@ -1986,17 +2188,21 @@ void func_8004A300(Obj *obj) {
     }
     gte_ldv0(&D_1F800060);
     gte_rtps();
+#ifndef VERSION_JP
     gte_stflg(&D_1F80008C);
     if (D_1F80008C < 0) {
         clipped = 1;
     } else {
+#endif
         gte_stsxy(&D_1F800070);
         gte_stszotz(&D_1F800074);
+#ifndef VERSION_JP
         clipped = 0;
     }
     if (clipped) {
         return;
     }
+#endif
     t = (SprFrameRef *)obj->unk3C;
     t += *(u16 *)obj->unk24;
     mode = D_1F800164;
@@ -2051,7 +2257,11 @@ void func_8004A6A0(Obj *obj) {
 
     D_1F800060.x = obj->x.h.i;
     D_1F800060.y = obj->y.h.i;
+#ifdef VERSION_JP
+    if (*(s32 *)&D_8009BCC8 == 0x10005) {
+#else
     if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+#endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
         D_1F800060.z = obj->z.h.i;
@@ -2067,17 +2277,21 @@ void func_8004A6A0(Obj *obj) {
     }
     gte_ldv0(&D_1F800060);
     gte_rtps();
+#ifndef VERSION_JP
     gte_stflg(&D_1F80008C);
     if (D_1F80008C < 0) {
         clipped = 1;
     } else {
+#endif
         gte_stsxy(&D_1F800070);
         gte_stszotz(&D_1F800074);
+#ifndef VERSION_JP
         clipped = 0;
     }
     if (clipped) {
         return;
     }
+#endif
     t = (SprFrameRef *)obj->unk3C;
     t += *(u16 *)obj->unk24;
     mode = D_1F800164;
@@ -2160,12 +2374,20 @@ void func_8004AA70(Obj *obj) {
 #ifdef VERSION_EU
     if (*(volatile u16 *)&q->y0 < 256 || *(volatile u16 *)&q->y1 < 256 ||
         *(volatile u16 *)&q->y2 < 256 || *(volatile u16 *)&q->y3 < 256) {
+#elif defined(VERSION_JP)
+    if (*(volatile u16 *)&q->y0 <= 240 || *(volatile u16 *)&q->y1 <= 240 ||
+        *(volatile u16 *)&q->y2 <= 240 || *(volatile u16 *)&q->y3 <= 240) {
 #else
     if (*(volatile u16 *)&q->y0 < 224 || *(volatile u16 *)&q->y1 < 224 ||
         *(volatile u16 *)&q->y2 < 224 || *(volatile u16 *)&q->y3 < 224) {
 #endif
+#ifdef VERSION_JP
+        if (*(volatile u16 *)&q->x0 <= 320 || *(volatile u16 *)&q->x1 <= 320 ||
+            *(volatile u16 *)&q->x2 <= 320 || *(volatile u16 *)&q->x3 <= 320) {
+#else
         if (*(volatile u16 *)&q->x0 < 320 || *(volatile u16 *)&q->x1 < 320 ||
             *(volatile u16 *)&q->x2 < 320 || *(volatile u16 *)&q->x3 < 320) {
+#endif
             visible = 1;
         } else {
             visible = 0;
@@ -2369,6 +2591,7 @@ void func_8004AFAC(void) {
             case 18:
                 func_8011B350(obj);
                 break;
+#ifndef VERSION_JP
             case 19:
                 func_800EC0E8(obj);
                 break;
@@ -2381,6 +2604,7 @@ void func_8004AFAC(void) {
             case 22:
                 func_8004D2A8((u8 *)obj);
                 break;
+#endif
             }
         }
     } else {
@@ -2454,6 +2678,7 @@ void func_8004AFAC(void) {
                 case 18:
                     func_8011B350(obj);
                     break;
+#ifndef VERSION_JP
                 case 19:
                     func_800EC0E8(obj);
                     break;
@@ -2466,6 +2691,7 @@ void func_8004AFAC(void) {
                 case 22:
                     func_8004D2A8((u8 *)obj);
                     break;
+#endif
                 }
             }
         }
@@ -2510,7 +2736,11 @@ void func_8004B450(Obj *obj) {
 
     D_1F800060.x = obj->x.h.i;
     D_1F800060.y = obj->y.h.i;
+#ifdef VERSION_JP
+    if (*(s32 *)&D_8009BCC8 == 0x10005) {
+#else
     if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+#endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
         D_1F800060.z = obj->z.h.i;
@@ -2526,21 +2756,33 @@ void func_8004B450(Obj *obj) {
     }
     gte_ldv0(&D_1F800060);
     gte_rtps();
+#ifndef VERSION_JP
     gte_stflg(&D_1F80008C);
     if (D_1F80008C < 0) {
         clipped = 1;
     } else {
+#endif
         gte_stsxy(&D_1F800070);
         gte_stszotz(&D_1F800074);
+#ifndef VERSION_JP
         clipped = 0;
     }
     if (clipped) {
         return;
     }
+#endif
+#ifdef VERSION_JP
+    sx = D_1F800070;
+    sy = (u32)D_1F800070 >> 16;
+    i = 0;
+    slots = (ScoreSlotBlock *)D_800A3348;
+    for (; i < 6; i++) {
+#else
     slots = (ScoreSlotBlock *)D_800A3348;
     sx = D_1F800070;
     sy = (u32)D_1F800070 >> 16;
     for (i = 0; i < 6; i++) {
+#endif
         if (((ScoreSlotEntry *)(i * sizeof(ScoreSlotEntry) + (u32)&slots[*(u16 *)&obj->unkC6]))->active > 0) {
             s16 *frame = (s16 *)obj->unk3C;
             s16 *anim = (*(s16 ***)D_800A37D0)[((u16 *)&obj->unkB4)[i]];
@@ -2752,12 +2994,20 @@ void func_8004BAF0(Obj *obj) {
 #ifdef VERSION_EU
         if (*(volatile u16 *)&q->y0 < 256 || *(volatile u16 *)&q->y1 < 256 ||
             *(volatile u16 *)&q->y2 < 256 || *(volatile u16 *)&q->y3 < 256) {
+#elif defined(VERSION_JP)
+        if (*(volatile u16 *)&q->y0 <= 240 || *(volatile u16 *)&q->y1 <= 240 ||
+            *(volatile u16 *)&q->y2 <= 240 || *(volatile u16 *)&q->y3 <= 240) {
 #else
         if (*(volatile u16 *)&q->y0 < 224 || *(volatile u16 *)&q->y1 < 224 ||
             *(volatile u16 *)&q->y2 < 224 || *(volatile u16 *)&q->y3 < 224) {
 #endif
+#ifdef VERSION_JP
+            if (*(volatile u16 *)&q->x0 <= 320 || *(volatile u16 *)&q->x1 <= 320 ||
+                *(volatile u16 *)&q->x2 <= 320 || *(volatile u16 *)&q->x3 <= 320) {
+#else
             if (*(volatile u16 *)&q->x0 < 320 || *(volatile u16 *)&q->x1 < 320 ||
                 *(volatile u16 *)&q->x2 < 320 || *(volatile u16 *)&q->x3 < 320) {
+#endif
                 visible = 1;
             } else {
                 visible = 0;
@@ -2851,7 +3101,15 @@ void func_8004BDE4(void *p) {
         id &= 0xFFF;
         if (!D_800A5140[id].unk9) {
             spr->x = D_800A39B0[TEXT_LIST].x + D_800A4140[TEXT_LIST][i].x;
+#ifdef VERSION_JP
+            if (D_800A5140[id].advance > 10) {
+                spr->y = D_800A39B0[TEXT_LIST].y + D_800A4140[TEXT_LIST][i].y - 2;
+            } else {
+                spr->y = D_800A39B0[TEXT_LIST].y + D_800A4140[TEXT_LIST][i].y;
+            }
+#else
             spr->y = D_800A39B0[TEXT_LIST].y + D_800A4140[TEXT_LIST][i].y;
+#endif
         } else {
             spr->x = D_800A39B0[TEXT_LIST].x + D_800A4140[TEXT_LIST][i].x - 7;
             spr->y = D_800A39B0[TEXT_LIST].y + D_800A4140[TEXT_LIST][i].y - 9;
@@ -2888,7 +3146,35 @@ void func_8004BDE4(void *p) {
 void func_8004C1E4(u8 *a0) {
     u8 unused[0x60];
     LocalC258 s;
+#ifdef VERSION_JP
+    SprtPrim *p;
+    u8 *mode;
+    s32 page;
+#endif
     func_8004EFA8(*(u16 *)(a0 + 0xCA));
+#ifdef VERSION_JP
+    if (*(u16 *)(a0 + 0xB6) == 0 || *(u16 *)(a0 + 0xB6) == 3) {
+        p = (SprtPrim *)D_1F800164;
+        SetSprt(p);
+        p->r = 0x80;
+        p->g = 0x80;
+        p->b = 0x80;
+        p->x = *(u16 *)(a0 + 0xBE) + *(u16 *)(a0 + 0xC2) - 48;
+        p->y = *(u16 *)(a0 + 0xC0) + (*(u16 *)(a0 + 0xC4) >> 1) - 5;
+        p->u = 0x38;
+        p->v = 0x86;
+        p->w = 0x28;
+        p->h = 0x0A;
+        p->clut = GetClut(0x160, 0x1E4);
+        AddPrim(D_1F8001E0 + 8, p);
+        D_1F800164 += sizeof(SprtPrim);
+        mode = D_1F800164;
+        page = GetGraphType() == 1 || GetGraphType() == 2 ? 36 : 20;
+        SetDrawMode(mode, 0, 0, page, 0);
+        AddPrim(D_1F8001E0 + 8, mode);
+        D_1F800164 += 12;
+    }
+#endif
     s.m = -1;
     s.r[0] = *(u16 *)(a0 + 0xBE);
     s.r[1] = *(u16 *)(a0 + 0xC0);
@@ -2952,6 +3238,28 @@ s16 tpage;
     tile = (WinTile *)0x1F80003C;
 
     if ((ssel >> 16) != -1) {
+#ifdef VERSION_JP
+        s32 dir;
+        {
+            s16 px, py;
+            register s16 pw asm("t1");
+            s16 ph;
+            dir = ssel >> 28;
+            if (sel) {
+                ((u8 *)0x1F800014)[3] = 9;
+                ((WinPolyFT4 *)0x1F800014)->code = 0x2C;
+                ((WinPolyFT4 *)0x1F800014)->r = 0x80;
+                ((WinPolyFT4 *)0x1F800014)->g = 0x80;
+                ((WinPolyFT4 *)0x1F800014)->b = 0x80;
+            } else {
+                ((u8 *)0x1F800014)[3] = 9;
+                ((WinPolyFT4 *)0x1F800014)->code = 0x2C;
+                ((WinPolyFT4 *)0x1F800014)->r = 0x80;
+                ((WinPolyFT4 *)0x1F800014)->g = 0x80;
+                ((WinPolyFT4 *)0x1F800014)->b = 0x80;
+            }
+            switch (dir) {
+#else
         s32 dir = ssel >> 28;
         if ((u32)dir < 8) {
             /* Keep pointer width in a2 so pointer height stays in a3 across the UV block. */
@@ -2964,6 +3272,7 @@ s16 tpage;
             ((WinPolyFT4 *)0x1F800014)->g = 0x80;
             ((WinPolyFT4 *)0x1F800014)->b = 0x80;
             switch (dir) {
+#endif
             case 0:
                 pw = 8;
                 ph = 16;
@@ -3018,10 +3327,17 @@ s16 tpage;
                 register s16 x1 asm("v0") = px + pw;
                 ft4->x1 = x1;
                 ft4->x3 = x1;
+#ifdef VERSION_JP
+                ft4->x0 = px;
+                ft4->x2 = px;
+                ft4->y0 = py;
+                ft4->y1 = py;
+#else
                 ft4->y0 = py;
                 ft4->y1 = py;
                 ft4->x0 = px;
                 ft4->x2 = px;
+#endif
                 ft4->y2 = py + ph;
                 ft4->y3 = py + ph;
             }
@@ -3174,9 +3490,15 @@ s16 tpage;
         tile->g = 0x50;
         tile->b = 0;
     } else {
+#ifdef VERSION_JP
+        tile->r = 0xD8;
+        tile->g = 0xE0;
+        tile->b = 0xA0;
+#else
         tile->r = 0xF8;
         tile->g = 0xE8;
         tile->b = 0xD8;
+#endif
     }
     tile->x = p->r[0] + 8;
     tile->y = p->r[1] + 8;
@@ -3209,7 +3531,11 @@ void func_8004CC84(Obj *obj_arg) {
 
     D_1F800060.x = obj->x.h.i;
     D_1F800060.y = obj->y.h.i;
+#ifdef VERSION_JP
+    if (*(s32 *)&D_8009BCC8 == 0x10005) {
+#else
     if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+#endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
         D_1F800060.z = obj->z.h.i;
@@ -3225,17 +3551,43 @@ void func_8004CC84(Obj *obj_arg) {
     }
     gte_ldv0(&D_1F800060);
     gte_rtps();
+#ifndef VERSION_JP
     gte_stflg(&D_1F80008C);
     if (D_1F80008C < 0) {
         clipped = 1;
     } else {
+#endif
         gte_stsxy(&D_1F800070);
         gte_stszotz(&D_1F800074);
+#ifndef VERSION_JP
         clipped = 0;
     }
     if (clipped) {
         return;
     }
+#endif
+#ifdef VERSION_JP
+    {
+        register u16 *anim asm("v0") = *(u16 * volatile *)&obj->unk24;
+        register s16 *base asm("v1") = *(s16 * volatile *)&obj->unk3C;
+        u32 idx;
+        xy = D_1F800070;
+        if (base) {
+            part = (u8 *)(*(volatile s32 *)&obj->unk3C);
+        } else {
+            part = (u8 *)(*(volatile s32 *)&obj->unk3C);
+        }
+        idx = *anim;
+        q = (WinPolyFT4 *)D_1F800164;
+        base += idx * 2;
+        part += base[1];
+        q->code = 0x2C;
+        q->r = obj->unkB4;
+        q->g = obj->unkB4;
+        q->b = obj->unkB4;
+        SetSemiTrans(q, 1);
+    }
+#else
     {
         register u16 *anim asm("v0");
         register s16 *base asm("v1");
@@ -3277,6 +3629,7 @@ void func_8004CC84(Obj *obj_arg) {
         q->b = b;
         SetSemiTrans(q_arg, 1);
     }
+#endif
     q->tpage = obj->unk1E;
     {
         /* Keep u in v0 and v in v1 across the jump2 barrier. */
@@ -3852,7 +4205,11 @@ void func_8004E3EC(void) {
         if (D_8009BCA7 != 0) {
             D_800B0778 = 0x78;
         }
+#ifdef VERSION_JP
+        if (D_800B0778 == 0 && *p) {
+#else
         if (D_800B0778 == 0 && (*p & 1)) {
+#endif
             func_8004E468(p);
         }
     }
@@ -3871,7 +4228,11 @@ void func_8004E468(u8 *p) {
     func_8004E590(p, 0x18, 0xD0);
 #endif
     func_8004E714(p, 0x12C, 0x10);
+#ifdef VERSION_JP
+    ((void (*)(void *, s32, s32))func_8004E900)(p, 0x24, 0x1C);
+#else
     func_8004E900(p, 0x24, 0x1C, *(s16 *)(p + 0x52));
+#endif
     func_8004ED80(p, 0x48, 0x10);
     for (i = 0; i < 3; i++) {
         if (D_8009BCF8 == D_8007EC68[i]) {
@@ -3964,8 +4325,13 @@ void func_8004E714(void *obj, s32 px, s32 py) {
 extern u16 *D_80012208[];
 
 /* Draw the HUD segments with a palette selected by the current filled count. */
+#ifdef VERSION_JP
+void func_8004E900(void *obj, s32 px, s32 py, s32 unused) {
+    s16 x = px, y = py;
+#else
 void func_8004E900(void *obj, s32 px, s32 py, s32 amount) {
     s16 x = px, y = py, filled = amount;
+#endif
     s32 i;
     SprFrameRef *t;
     SprtPrim *p;
@@ -3985,6 +4351,21 @@ void func_8004E900(void *obj, s32 px, s32 py, s32 amount) {
         p->v = f[1];
         p->w = f[0xA];
         p->h = f[0xB];
+#ifdef VERSION_JP
+        if (i < S16(obj, 0x52)) {
+            if (S16(obj, 0x52) < 3) {
+                p->clut = GetClut(0x170, 0x1F7);
+            } else if (S16(obj, 0x52) < 5) {
+                p->clut = GetClut(0x170, 0x1F6);
+            } else if (S16(obj, 0x52) < 7) {
+                p->clut = GetClut(0x170, 0x1F5);
+            } else {
+                p->clut = GetClut(0x170, 0x1F4);
+            }
+        } else {
+            p->clut = GetClut(0x170, 0x1F8);
+        }
+#else
         if (i < filled) {
             if (filled < 3) {
                 p->clut = GetClut(0x170, 0x1F7);
@@ -3998,10 +4379,15 @@ void func_8004E900(void *obj, s32 px, s32 py, s32 amount) {
         } else {
             p->clut = GetClut(0x170, 0x1F8);
         }
+#endif
         AddPrim(D_1F8001E0 + 4, p);
         D_1F800164 += sizeof(SprtPrim);
     }
+#ifdef VERSION_JP
+    func_8004F3DC(obj, x, y, *D_80012208[S16(obj, 0x52)]);
+#else
     func_8004F3DC(obj, x, y, *D_80012208[filled]);
+#endif
     func_8004F24C(21, 1);
 }
 
@@ -4038,11 +4424,15 @@ void func_8004EB10(void *obj, s32 slot, s32 px, s32 py, s32 flag) {
 
     rect.x = x + 19;
     rect.y = y + 2;
+#ifdef VERSION_JP
+    rect.w = D_8009C104[slot];
+#else
     if (!showIcon && D_8009C40C[D_8007EC70[slot]] && D_8009BCF8 == D_8007EC78[slot]) {
         rect.w = D_8009C104[3];
     } else {
         rect.w = D_8009C104[slot];
     }
+#endif
     rect.h = 4;
     func_8004F510(&rect, 255, 255, 0);
     rect.x = x + 19;
@@ -4247,6 +4637,115 @@ extern u8 D_8007EC94[][2];
 extern s16 *D_800123E4[];
 extern Pos16 D_8007ED98[];
 
+#ifdef VERSION_JP
+extern s16 **D_jp_800783CC[], **D_jp_800783E8[];
+extern s16 D_jp_800783F0[], D_jp_800783F8[], D_jp_80078404[];
+
+/* Draw the JP shaded background, selection highlight and textured pause menu panels. */
+void func_8004F5A4(void) {
+    TilePrim *tile;
+    MenuQuad *quad;
+    u8 *mode, *part;
+    s32 i;
+    s16 count;
+    register u8 width __asm__("$4");
+    SprFrameRef *frame;
+
+    tile = (TilePrim *)D_1F800164;
+    tile->w = 320;
+    tile->h = 240;
+    tile->x = 0;
+    tile->y = 0;
+    tile->len = 3;
+    tile->code = 0x60;
+    SetSemiTrans(tile, 1);
+    tile->r = 32;
+    tile->g = 32;
+    tile->b = 32;
+    AddPrim(D_1F8001E0 + 16, tile);
+    D_1F800164 += sizeof(TilePrim);
+    mode = D_1F800164;
+    SetDrawMode(mode, 0, 0, 0, 0);
+    AddPrim(D_1F8001E0 + 16, mode);
+    D_1F800164 += 12;
+    if (D_8009C10B[0] < 4) {
+        tile = (TilePrim *)D_1F800164;
+        tile->w = 48;
+        tile->h = 12;
+        tile->x = 136;
+        tile->y = D_jp_800783F0[D_8009C10B[0]];
+        tile->len = 3;
+        tile->code = 0x60;
+        SetSemiTrans(tile, 1);
+        tile->r = 255;
+        tile->g = 255;
+        tile->b = 0;
+        AddPrim(D_1F8001E0 + 4, tile);
+        D_1F800164 += sizeof(TilePrim);
+        mode = D_1F800164;
+        SetDrawMode(mode, 0, 0, 0, 0);
+        AddPrim(D_1F8001E0 + 4, mode);
+        D_1F800164 += 12;
+    }
+    i = (D_8009C10B[0] < 4) ? 5 : 1;
+    for (; i >= 0; i--) {
+        s16 **ptr = (D_8009C10B[0] < 4) ? D_jp_800783CC[i] : D_jp_800783E8[i];
+        frame = &((SprFrameRef *)D_1F8002D8)[**ptr];
+        count = frame->unk0;
+        part = (u8 *)D_1F8002D8 + frame->off;
+        do {
+            quad = (MenuQuad *)D_1F800164;
+            quad->len = 9;
+            quad->code = 0x2D;
+            if (i == 0) {
+                SetSemiTrans(quad, 1);
+            } else {
+                SetSemiTrans(quad, 0);
+            }
+            *(u32 *)&quad->uv0 = *(u32 *)part;
+            *(u32 *)&quad->uv1 = *(u32 *)(part + 4);
+            quad->uv2 = *(u32 *)(part + 8);
+            quad->uv3 = *(u32 *)(part + 12);
+            if (i != 0) {
+                register u8 t0 asm("v0") = ((WinPolyFT4 *)quad)->u1;
+                register u8 t1 asm("v1") = ((WinPolyFT4 *)quad)->u3;
+                t0 += 1;
+                ((WinPolyFT4 *)quad)->u1 = t0;
+                t0 = ((WinPolyFT4 *)quad)->v2;
+                t1 += 1;
+                ((WinPolyFT4 *)quad)->u3 = t1;
+                t1 = ((WinPolyFT4 *)quad)->v3;
+                t0 += 1;
+                t1 += 1;
+                ((WinPolyFT4 *)quad)->v2 = t0;
+                ((WinPolyFT4 *)quad)->v3 = t1;
+            }
+            quad->tpage = 20;
+            {
+                s16 x = (s8)part[14] + 160;
+                quad->x0 = D_jp_80078404[i] + x;
+            }
+            quad->y0 = D_jp_800783F8[i] + (s8)part[15];
+            width = part[10];
+            quad->x2 = quad->x0;
+            quad->x1 = quad->x0 + width;
+            quad->y1 = quad->y0;
+            quad->y2 = quad->y0 + part[11];
+            quad->x3 = quad->x1;
+            quad->y3 = quad->y2;
+            if (i == 0) {
+                quad->clut = GetClut(352, 485);
+                AddPrim(D_1F8001E0 + 8, quad);
+            } else {
+                quad->clut = GetClut(352, 483);
+                AddPrim(D_1F8001E0, quad);
+            }
+            D_1F800164 += sizeof(MenuQuad);
+            part += 16;
+        } while (--count);
+    }
+}
+#else
 /* Draw the shaded background, menu labels, selection highlight and textured panels. */
 void func_8004F5A4(void) {
     TilePrim *tile;
@@ -4317,10 +4816,10 @@ void func_8004F5A4(void) {
     D_1F800164 += 12;
 #else
     tile = (TilePrim *)D_1F800164;
-    tile->x = 0;
-    tile->y = 0;
     tile->w = 320;
     tile->h = 240;
+    tile->x = 0;
+    tile->y = 0;
     tile->len = 3;
     tile->code = 0x60;
     SetSemiTrans(tile, 1);
@@ -4488,6 +4987,7 @@ void func_8004F5A4(void) {
         part += 16;
     } while (--count);
 }
+#endif
 
 /* Draw a full-screen fade tile in gray or blue between two draw-mode packets. */
 void func_8004FB54(s32 shade) {
@@ -4522,7 +5022,11 @@ void func_8004FB54(s32 shade) {
     AddPrim(D_1F8001E0 + 16, tile);
     D_1F800164 += sizeof(TilePrim);
     mode = D_1F800164;
+#ifdef VERSION_JP
+    if (D_8009BCA4 == 1 || D_8009BCA4 == 2) {
+#else
     if (D_1F8003D1 == 1 || D_8009BCA4 == 1 || D_8009BCA4 == 2) {
+#endif
 #ifdef VERSION_EU
         tpage = 0x20;
 #else
