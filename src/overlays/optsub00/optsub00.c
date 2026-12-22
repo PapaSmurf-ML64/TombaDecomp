@@ -268,12 +268,20 @@ s32 func_800E7A48(void) {
         }
 
         if (D_1F8001FC & 0x10) {
+#ifdef VERSION_EU
+            if (D_8009C866 > 4) {
+#else
             if (D_8009C866 > 0) {
+#endif
                 D_8009C866--;
                 func_8001FFE8(8);
             }
         } else if (D_1F8001FC & 0x40) {
+#ifdef VERSION_EU
+            if (D_8009C866 < 20) {
+#else
             if (D_8009C866 < 16) {
+#endif
                 D_8009C866++;
                 func_8001FFE8(8);
             }
@@ -283,7 +291,11 @@ s32 func_800E7A48(void) {
                 func_8001FFE8(8);
             }
         } else if (D_1F8001FC & 0x20) {
+#ifdef VERSION_EU
+            if (D_8009C864 < 24) {
+#else
             if (D_8009C864 < 8) {
+#endif
                 D_8009C864++;
                 func_8001FFE8(8);
             }
@@ -300,9 +312,15 @@ s32 func_800E7A48(void) {
         }
 
         D_8009D6BC = 256;
+#ifdef VERSION_EU
+        D_8009D6BE = 256;
+        D_8009E3CC = 256;
+        D_8009E3CE = 256;
+#else
         D_8009D6BE = 224;
         D_8009E3CC = 256;
         D_8009E3CE = 224;
+#endif
         D_8009D6B8 = D_8009C864;
         D_8009D6BA = D_8009C866;
         D_8009E3C8 = D_8009C864;
@@ -340,6 +358,9 @@ extern OptPosition D_800E9E44[];
    D_800EA378, which shrinks by 0x20 per frame), then draws the two title
    layers. */
 void func_800E7DDC(s32 *paused) {
+#ifdef VERSION_EU
+    TileRect r;
+#endif
     if (*paused == 0) {
         D_800EA370 = (s16)func_8002299C((u8)D_800EA37C, D_800EA378) >> 4;
         if (D_800EA370 < 0) {
@@ -350,6 +371,13 @@ void func_800E7DDC(s32 *paused) {
             D_800EA378 -= 0x20;
         }
     }
+#ifdef VERSION_EU
+    r.x = 0;
+    r.y = 0;
+    r.w = 320;
+    r.h = 8;
+    func_8004F510(&r, 0, 0, 1);
+#endif
     func_800E73C0(D_800E9E14, 0, (s16)-D_800EA370, 0);
     func_800E73C0(D_800E9E44, 0, 0, 0);
 }
@@ -457,10 +485,17 @@ void func_800E82F4(void) {
     SCR->g0 = 0xFF;
     SCR->b0 = 0;
     SCR->code = 0x62;
+#ifdef VERSION_EU
+    SCR->x0 = 0x1C;
+    SCR->y0 = 0x4C;
+    SCR->w = 0x40;
+    SCR->h = 0x18;
+#else
     SCR->x0 = 0x60;
     SCR->y0 = 0x3C;
     SCR->w = 0x38;
     SCR->h = 0x18;
+#endif
     *(STile *)prim = *SCR;
     {
         u32 *ot = (u32 *)D_1F8001E0;
@@ -482,6 +517,24 @@ void func_800E83EC(s32 first, s32 second) {
         p += 8;
         func_800E7F74(q, (s16)tpage, 0);
     }
+#ifdef VERSION_EU
+    func_800E8908(136, 30, 0);
+    func_800E8908(80, 60, 1);
+    func_800E8908(176, 60, first + 6);
+    func_800E8908(80, 84, 2);
+    func_800E8908(176, 84, second + 9);
+    func_800E8964(96, 192, 0x14);
+    func_800E8964(96, 208, 0x16);
+    if (D_800EA380) {
+        func_800E8908(80, 108, 3);
+        func_800E8908(176, 108, (u16)D_8009C97A + 11);
+        func_800E8908(80, 132, 4);
+        func_800E8908(80, 156, 5);
+    } else {
+        func_800E8908(80, 108, 4);
+        func_800E8908(80, 132, 5);
+    }
+#else
     func_800E8908(136, 14, 0);
     func_800E8908(80, 44, 1);
     func_800E8908(176, 44, first + 6);
@@ -498,6 +551,7 @@ void func_800E83EC(s32 first, s32 second) {
         func_800E8908(80, 92, 4);
         func_800E8908(80, 116, 5);
     }
+#endif
 }
 
 extern s16 *D_800EA2A4[];
@@ -506,6 +560,66 @@ extern s16 D_800E9EE4[];
 /* Draws option page 1: sprite list `page`, the shared list D_800E9EE4 and
    three text labels. */
 void func_800E8570(s32 page) {
+#ifdef VERSION_EU
+    s32 tpage;
+    s16 *p;
+
+    switch (page) {
+    case 0:
+        func_800E8964(0x20, 0x54, 0x18);
+        func_800E8964(0xE4, 0x3C, 0x19);
+        func_800E8964(0xF4, 0x5C, 0x1A);
+        func_800E8964(0xE4, 0x9C, 0x1B);
+        func_800E8964(0x54, 0x84, 0x1C);
+        break;
+    case 1:
+        func_800E8908(0x38, 0x50, 0x0F);
+        func_800E8964(0xE4, 0x3C, 0x1B);
+        func_800E8964(0xF4, 0x5C, 0x19);
+        func_800E8964(0xE4, 0x9C, 0x1C);
+        func_800E8964(0x54, 0x84, 0x1A);
+        break;
+    case 2:
+        func_800E8908(0x38, 0x50, 0x10);
+        func_800E8964(0xE4, 0x3C, 0x19);
+        func_800E8964(0xF4, 0x5C, 0x1C);
+        func_800E8964(0xE4, 0x9C, 0x1B);
+        func_800E8964(0x54, 0x84, 0x1A);
+        break;
+    case 3:
+        func_800E8908(0x38, 0x50, 0x11);
+        func_800E8964(0xE4, 0x3C, 0x19);
+        func_800E8964(0xF4, 0x5C, 0x1A);
+        func_800E8964(0xE4, 0x9C, 0x1C);
+        func_800E8964(0x54, 0x84, 0x1B);
+        break;
+    case 4:
+        func_800E8908(0x38, 0x50, 0x12);
+        func_800E8964(0xE4, 0x3C, 0x1B);
+        func_800E8964(0xF4, 0x5C, 0x1C);
+        func_800E8964(0xE4, 0x9C, 0x1A);
+        func_800E8964(0x54, 0x84, 0x19);
+        break;
+    case 5:
+        func_800E8908(0x38, 0x50, 0x13);
+        func_800E8964(0xE4, 0x3C, 0x1C);
+        func_800E8964(0xF4, 0x5C, 0x1B);
+        func_800E8964(0xE4, 0x9C, 0x1A);
+        func_800E8964(0x54, 0x84, 0x19);
+        break;
+    }
+    tpage = GetTPage(0, 0, 0x200, 0);
+    p = D_800E9EE4;
+    while (*p != -1) {
+        s16 *q = p;
+        p += 8;
+        func_800E7F74(q, (s16)tpage, 0);
+    }
+    func_800E8908(0x74, 0x28, 0x5);
+    func_800E8964(0x60, 0xC0, 0x14);
+    func_800E8964(0x60, 0xD0, 0x16);
+    func_800E8964(0x20, 0x40, 0x17);
+#else
     s32 tpage = GetTPage(0, 0, 0x200, 0);
     s16 *p = D_800EA2A4[page];
 
@@ -523,6 +637,7 @@ void func_800E8570(s32 page) {
     func_800E8964(0x60, 0xB0, 0x14);
     func_800E8964(0x60, 0xC0, 0x16);
     func_800E8964(0x20, 0x48, 0x17);
+#endif
 }
 
 extern s16 D_800EA2BC[];
@@ -537,6 +652,19 @@ void func_800E8680(s32 direction) {
         p += 8;
         func_800E7F74(q, (s16)tpage, 0);
     }
+#ifdef VERSION_EU
+    func_800E8908(104, 32, 4);
+    func_800E8908(160, 96, 0xD);
+    func_800E8908(160, 128, 0xE);
+    func_800E89CC(32, 112, 0x1D, direction == 3 ? 3 : 0);
+    func_800E89CC(96, 112, 0x1E, direction == 4 ? 3 : 0);
+    func_800E89CC(64, 80, 0x1F, direction == 1 ? 3 : 0);
+    func_800E89CC(64, 144, 0x20, direction == 2 ? 3 : 0);
+    func_800E8A24(256, 96, D_8009C864 - 4);
+    func_800E8A24(256, 128, D_8009C866 - 12);
+    func_800E8964(96, 192, 0x16);
+    func_800E8964(96, 208, 0x15);
+#else
     func_800E8908(104, 16, 4);
     func_800E8908(160, 80, 0xD);
     func_800E8908(160, 112, 0xE);
@@ -548,6 +676,7 @@ void func_800E8680(s32 direction) {
     func_800E8A24(256, 112, D_8009C866 - 8);
     func_800E8964(96, 176, 0x16);
     func_800E8964(96, 192, 0x15);
+#endif
 }
 
 /* Draw the shared sprite list at ordering-table entry 8. */
@@ -756,11 +885,16 @@ void func_800E8E78(s32 start, s32 mode) {
         glyph++;
         coord += 4;
     }
+#ifdef VERSION_EU
+#define OPT_PREVIEW_LABEL_Y 184
+#else
+#define OPT_PREVIEW_LABEL_Y 166
+#endif
     if (D_1F8001D4->unk4C == 0) {
         switch (mode) {
         case 0:
             t.x = 204;
-            t.y = 166;
+            t.y = OPT_PREVIEW_LABEL_Y;
             t.kind = 6;
             t.data = D_800E9C90[4];
             t.font = D_800E9348;
@@ -769,14 +903,14 @@ void func_800E8E78(s32 start, s32 mode) {
             break;
         case 1:
             t.x = 100;
-            t.y = 166;
+            t.y = OPT_PREVIEW_LABEL_Y;
             t.kind = 6;
             t.data = D_800E9C90[3];
             t.font = D_800E9348;
             t.extra = D_800E9CF4[3];
             func_800E8B6C(&t, 0, 1, 1);
             t.x = 208;
-            t.y = 166;
+            t.y = OPT_PREVIEW_LABEL_Y;
             t.kind = 6;
             t.data = D_800E9C90[4];
             t.font = D_800E9348;
@@ -785,7 +919,7 @@ void func_800E8E78(s32 start, s32 mode) {
             break;
         case 2:
             t.x = 112;
-            t.y = 166;
+            t.y = OPT_PREVIEW_LABEL_Y;
             t.kind = 6;
             t.data = D_800E9C90[3];
             t.font = D_800E9348;
@@ -794,6 +928,7 @@ void func_800E8E78(s32 start, s32 mode) {
             break;
         }
     }
+#undef OPT_PREVIEW_LABEL_Y
 }
 
 typedef struct {
@@ -840,12 +975,21 @@ void func_800E90CC(s16 index, s16 coord, s16 step, u8 palette) {
     q->g = 128;
     q->b = 128;
     q->code &= 0xFD;
+#ifdef VERSION_EU
+    q->x0 = left + 160;
+    q->y0 = 184;
+    q->x1 = right + 160;
+    q->y1 = 184;
+    q->x2 = q->x0;
+    q->y2 = 184 + font[index * 5 + 3];
+#else
     q->x0 = left + 160;
     q->y0 = 168;
     q->x1 = right + 160;
     q->y1 = 168;
     q->x2 = q->x0;
     q->y2 = 168 + font[index * 5 + 3];
+#endif
     q->x3 = q->x1;
     q->y3 = q->y2;
     q->u0 = font[index * 5];
@@ -857,7 +1001,11 @@ void func_800E90CC(s16 index, s16 coord, s16 step, u8 palette) {
     q->u3 = q->u1;
     q->v3 = q->v2;
     q->clut = ((palette + 480) << 6) | 0x15;
+#ifdef VERSION_EU
+    q->tpage = 0x26;
+#else
     q->tpage = (GetGraphType() == 1 || GetGraphType() == 2) ? 0x86 : 0x26;
+#endif
     q->tag.addr = ((OptTag *)D_1F8001E0)->addr;
     ((OptTag *)D_1F8001E0)->addr = (u32)q;
     D_1F800164 += sizeof(*q);
