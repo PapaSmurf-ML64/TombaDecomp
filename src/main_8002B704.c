@@ -230,9 +230,19 @@ void func_8002B704(u8 *o)
     }
 }
 
+#ifdef VERSION_JP
+#define CAM_PAD_UP   0x1000
+#define CAM_PAD_DOWN 0x4000
+#define CAM_PAD_LR   0x000C
+#else
+#define CAM_PAD_UP   0x0010
+#define CAM_PAD_DOWN 0x0040
+#define CAM_PAD_LR   0x0C00
+#endif
+
 /* Probably starts a left/right turn from the pad state (D_1F8001FC bits 0x10/0x40) via +0x6C..0x6F; returns 1 when nothing new was started. */
 s32 func_8002BAB8(TurnA *o) {
-    if ((D_1F8001FC & 0x10) && D_800A5438 != 4) {
+    if ((D_1F8001FC & CAM_PAD_UP) && D_800A5438 != 4) {
         if (o->unk6E == 1) return 1;
         if (o->unk6E == 0) {
             o->unk6C = 7;
@@ -246,7 +256,7 @@ s32 func_8002BAB8(TurnA *o) {
             o->unk6F = 0;
         }
         return 0;
-    } else if (D_1F8001FC & 0x40) {
+    } else if (D_1F8001FC & CAM_PAD_DOWN) {
         if (o->unk6E == 2) return 1;
         if (o->unk6E == 0) {
             o->unk6C = 7;
@@ -298,15 +308,15 @@ void func_8002BB9C(u8 *o) {
         switch (player[0x9E]) {
         case 0:
             if (player[0xA0] & 0x12) {
-                if (D_8009C9D8[0] & 0xC00) {
-                    if ((D_1F8001FC & 0x10) && D_800A5438 != 4) {
+                if (D_8009C9D8[0] & CAM_PAD_LR) {
+                    if ((D_1F8001FC & CAM_PAD_UP) && D_800A5438 != 4) {
                         if ((s8)o[0x6E] != 1) {
                             o[0x6C] = 7;
                             o[0x6E] = 1;
                             o[0x6D] = 0;
                             ((s8 *)o)[0x6F] = -10;
                         }
-                    } else if (D_1F8001FC & 0x40) {
+                    } else if (D_1F8001FC & CAM_PAD_DOWN) {
                         if ((s8)o[0x6E] != 2) {
                             o[0x6C] = 7;
                             o[0x6D] = 1;
@@ -336,7 +346,7 @@ void func_8002BB9C(u8 *o) {
                         s32 unchanged;
 
                         do {
-                            if ((D_1F8001FC & 0x10) && D_800A5438 != 4) {
+                            if ((D_1F8001FC & CAM_PAD_UP) && D_800A5438 != 4) {
                                 if (!((TurnA *)o)->unk6E) {
                                     unchanged = 1;
                                     break;
@@ -347,7 +357,7 @@ void func_8002BB9C(u8 *o) {
                                 ((TurnA *)o)->unk6F = 0;
                                 unchanged = 0;
                                 break;
-                            } else if (D_1F8001FC & 0x40) {
+                            } else if (D_1F8001FC & CAM_PAD_DOWN) {
                                 if (((TurnA *)o)->unk6E == 2) {
                                     unchanged = 1;
                                     break;
@@ -392,7 +402,7 @@ void func_8002BB9C(u8 *o) {
                         s32 unchanged;
 
                         do {
-                            if ((D_1F8001FC & 0x10) && D_800A5438 != 4) {
+                            if ((D_1F8001FC & CAM_PAD_UP) && D_800A5438 != 4) {
                                 if (((TurnA *)o)->unk6E == 1) {
                                     unchanged = 1;
                                     break;
@@ -410,7 +420,7 @@ void func_8002BB9C(u8 *o) {
                                 }
                                 unchanged = 0;
                                 break;
-                            } else if (D_1F8001FC & 0x40) {
+                            } else if (D_1F8001FC & CAM_PAD_DOWN) {
                                 if (!((TurnA *)o)->unk6E) {
                                     unchanged = 1;
                                     break;
@@ -441,7 +451,7 @@ void func_8002BB9C(u8 *o) {
                         }
                     }
                 }
-            } else if (D_8009C9D8[0] & 0xC00) {
+            } else if (D_8009C9D8[0] & CAM_PAD_LR) {
                 func_8002BAB8((TurnA *)o);
                 func_8002B3E8(o, 0);
             } else {
@@ -479,7 +489,7 @@ void func_8002BB9C(u8 *o) {
         case 12:
             break;
         default:
-            if ((player[0xA0] & 0x12) || (D_8009C9D8[0] & 0xC00)) {
+            if ((player[0xA0] & 0x12) || (D_8009C9D8[0] & CAM_PAD_LR)) {
                 func_8002B3E8(o, 1);
             } else {
                 if (D_1F8000E6 != 0) {
@@ -663,7 +673,7 @@ void func_8002BB9C(u8 *o) {
             }
         }
         if (!player[0xA3]) {
-            if (((player[0xA0] & 0x10) && (D_8009C9D8[0] & 0x40)) ||
+            if (((player[0xA0] & 0x10) && (D_8009C9D8[0] & CAM_PAD_DOWN)) ||
                 D_8009BCCC > D_8009BCCD) {
                 o[0x6C] = 0;
             } else {
@@ -798,7 +808,7 @@ void func_8002BB9C(u8 *o) {
         break;
     case 9:
         if (!player[0xA2]) {
-            if ((player[0xA0] & 2) && (D_8009C9D8[0] & 0x10)) {
+            if ((player[0xA0] & 2) && (D_8009C9D8[0] & CAM_PAD_UP)) {
                 if (!(player[0xA0] & 1)) {
                     o[0x6C] = 0;
                 }
@@ -934,7 +944,11 @@ void func_8002C7D8(u8 *o) {
     c = D_800A5398.unk0;
     /* As in func_8002CEF8, keep the player pointer separate from the class load. */
     pl = (Obj *)((u8 *)&D_800A53D8 - 0x40);
+#ifdef VERSION_JP
+    if (c < 4) {
+#else
     if (c < 4 || c == 7) {
+#endif
         s16 v;
         s16 cx;
         s16 *q;
@@ -1112,7 +1126,11 @@ void func_8002CEF8(u8 *o) {
     func_8002A480(o);
     c = D_800A5398.unk0;
     pl = (Obj *)((u8 *)&D_800A53D8 - 0x40); /* same as &D_800A5398; a different symbol stops GCC sharing the lui with the class load */
+#ifdef VERSION_JP
+    if (c < 4) {
+#else
     if (c < 4 || c == 7) {
+#endif
         s16 v;
         s16 cx;
         s16 *q;
@@ -1155,6 +1173,9 @@ typedef struct {
 } AreaTransition;
 
 extern AreaTransition **D_8007C54C[];
+#ifdef VERSION_JP
+extern u8 D_jp_80071694[];
+#endif
 extern s32 func_80029CDC(Obj *);
 
 /* Keep each access based on the object so GCC reloads the pointer after stores. */
@@ -1244,7 +1265,11 @@ void func_8002CFF4(Obj *obj)
         *stage = AREA_RECORD(obj)->stage;
         D_8009C0FE = AREA_RECORD(obj)->area;
         D_8009C108 = AREA_RECORD(obj)->entry;
+#ifdef VERSION_JP
+        if (D_jp_80071694[*stage] != 0) func_80020C00(1);
+#else
         if (*stage != D_8009BCC8) func_80020C00(1);
+#endif
         switch (D_8009BCC8) {
         case 1:
             switch (D_8009BCCA) {
@@ -1453,6 +1478,10 @@ void func_8002D714(void) {
 
 extern void (*D_8007C5F0[])(u8 *);
 extern s32 D_1F800174, D_1F800178, D_1F80017C, D_1F800180, D_1F800184, D_1F8000E4;
+#ifdef VERSION_JP
+extern u8 D_1F8001AE, D_1F8003CC;
+extern s32 D_1F800200;
+#endif
 
 /* Initialize the camera or run the stage callback and publish its coordinates. */
 void func_8002D784(u8 *obj) {
@@ -1510,6 +1539,61 @@ void func_8002D784(u8 *obj) {
         D_1F800184 = D_1F8000E4 + D_1F800178;
         D_1F800180 = *(s32 *)(obj + 8);
         break;
+#ifdef VERSION_JP
+    case 3:
+        switch (obj[5]) {
+        case 0:
+            D_800A5398.unk0 = 5;
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk1 = 0;
+            D_800A5398.unk5 = 0x40;
+            obj[5]++;
+            break;
+        case 1:
+            if (D_8009C9D8[0] & 0x10) {
+                obj[5]++;
+                D_1F8003CC = 2;
+            }
+            break;
+        case 2:
+            if (D_8009C9D8[1] & 0x20) {
+                obj[5]++;
+            }
+            break;
+        case 3:
+            if (D_1F8001F4 == 0) {
+                D_1F8003CC = 1;
+                D_1F8001F8 = 0;
+                D_1F800200 = 0x45;
+                obj[5]++;
+            }
+            break;
+        case 4:
+            if (D_1F8001F4 == 0) {
+                D_1F8003CC = 0;
+                obj[5]++;
+            }
+            break;
+        case 5:
+            if (D_8009C9D8[0] & 0x10) {
+                obj[5]++;
+            }
+            break;
+        case 6:
+            D_1F8003CC = 2;
+            break;
+        }
+        D_1F800174 = *(s32 *)(obj + 8);
+        D_1F800178 = *(s32 *)(obj + 12);
+        D_1F80017C = *(s32 *)(obj + 16);
+        D_1F800184 = D_1F8000E4 + D_1F800178;
+        D_1F800180 = *(s32 *)(obj + 8);
+        if (D_1F8001AE == 0) {
+            obj[4] = 1;
+            obj[5] = 0;
+        }
+        break;
+#endif
     }
 }
 
@@ -1653,7 +1737,12 @@ void func_8002DBD8(SpriteObject *sprite) {
 #endif
         break;
     case 2:
-#ifdef VERSION_EU
+#ifdef VERSION_JP
+        D_8009BC9B = 0;
+        if (--D_800AFF18[*(u16 *)((u8 *)sprite + 0xBE)].unk2 == 0) {
+            D_800AFF18[sprite->res.imageSlot].unk0 = -1;
+        }
+#elif defined(VERSION_EU)
         if (sprite->obj.unk0 == 1) {
             if (--D_800AFF18[sprite->res.imageSlot].unk2 == 0) {
                 D_800AFF18[sprite->res.imageSlot].unk0 = -1;
@@ -1664,6 +1753,28 @@ void func_8002DBD8(SpriteObject *sprite) {
             D_800AFF18[sprite->res.imageSlot].unk0 = -1;
         }
 #endif
+#ifdef VERSION_JP
+        if (sprite->res.flags) {
+            if (sprite->res.sound) {
+                func_8001E220(sprite->res.sound, 0, 3);
+            }
+            if (sprite->res.flags == 2) {
+                return;
+            }
+            if (!sprite->res.unkD0 || sprite->res.flags == 3) {
+                D_8009BCA7 = 0;
+                D_8009BCAA = 0;
+                if (!D_800A5398.unk9E || D_800A5398.unkAC < 2) {
+                    D_800A5398.unk4 = 1;
+                    D_800A5398.unk5 = 0;
+                    D_800A5398.unk6 = 0;
+                    D_800A5398.unk7 = 0;
+                } else {
+                    D_8009BCA6 = 0;
+                }
+            }
+        }
+#else
         if (D_8009C618 != 3) {
             if (sprite->res.flags & 0x7FFF) {
                 if (sprite->res.sound) {
@@ -1691,6 +1802,7 @@ void func_8002DBD8(SpriteObject *sprite) {
                 D_8009BC9B = 0;
             }
         }
+#endif
         sprite->obj.unk4++;
         break;
     case 3:
@@ -1798,12 +1910,14 @@ void func_8002DEC4(Obj *obj)
         }
         break;
     case 6:
+#ifndef VERSION_JP
 #ifdef VERSION_EU
         obj->unk30 += ((((SpriteResources *)obj)->targetX << 16) - obj->unk30) >> 2;
         obj->unk34 += ((((SpriteResources *)obj)->targetY << 16) - obj->unk34) >> 2;
 #else
         obj->unk30 += ((((SpriteResources *)obj)->targetX << 16) - obj->unk30) >> 3;
         obj->unk34 += ((((SpriteResources *)obj)->targetY << 16) - obj->unk34) >> 3;
+#endif
 #endif
         obj->unk84 += 64;
         if (obj->unk84 >= 0x400) {
@@ -1857,9 +1971,11 @@ void func_8002DEC4(Obj *obj)
     obj->z.h.i = (obj->unk38 >> 16);
 }
 
+#ifndef VERSION_JP
 /* Empty stub. */
 void func_8002E3A8(void) {
 }
+#endif
 
 /* If D_8009BCBC == 0, allocate an entry via func_800183E4 and init it as type 0xD with param a0 at +0xC. */
 void func_8002E3B0(u8 a0) {
@@ -1874,6 +1990,7 @@ void func_8002E3B0(u8 a0) {
     }
 }
 
+#ifndef VERSION_JP
 /* Spawns a type-0xD child object of `src` (one depth layer in front), copying its position and variant. */
 void func_8002E404(u8 *src) {
     u8 *o = func_800183E4();
@@ -1890,6 +2007,7 @@ void func_8002E404(u8 *src) {
         *(s16 *)(o + 0xAC) = *(s16 *)(src + 0xAC);
     }
 }
+#endif
 
 extern void *D_800123CC;
 extern void **D_8007C838[];
@@ -1904,6 +2022,7 @@ void func_8002E494(Obj *obj, s32 dx, s32 dy)
 
     switch (state) {
     case 0:
+#ifndef VERSION_JP
         if (obj->unk3 != 0) {
             *(s16 *)((u8 *)obj + 0x1E) = 20;
             obj->unkD = 1;
@@ -1915,6 +2034,7 @@ void func_8002E494(Obj *obj, s32 dx, s32 dy)
             *(s16 *)((u8 *)obj + 0x20) = 120;
             func_800229FC(obj);
         } else {
+#endif
             D_8009BCBC = 1;
             *(s16 *)((u8 *)obj + 0x1E) = 21;
             obj->unkF = -9;
@@ -1931,18 +2051,25 @@ void func_8002E494(Obj *obj, s32 dx, s32 dy)
             *(s16 *)((u8 *)obj + 0x1A) = D_1F800172;
             if (D_8009BCC8 == 2 && (D_8009BCCA == 0 || D_8009BCCA == 3)) {
                 obj->unk82 = -0x3E0;
+#ifndef VERSION_JP
                 obj->unkF = -18;
+#endif
             } else {
                 obj->unk82 = -0x380;
+#ifndef VERSION_JP
                 obj->unkF = -9;
+#endif
             }
             obj->unk20 = 120;
             obj->unk34 = 0;
             func_800229FC(obj);
             func_8001FFE8(26);
+#ifndef VERSION_JP
         }
+#endif
         break;
     case 1:
+#ifndef VERSION_JP
         if (obj->unk3 != 0) {
             parent = obj->unk90;
             if (*(u16 *)&parent->unk4 == 2) {
@@ -2009,6 +2136,7 @@ void func_8002E494(Obj *obj, s32 dx, s32 dy)
                 obj->unk4 = 3;
             }
         } else {
+#endif
             obj->unk1 = 1;
             func_80018C40(obj);
             switch (obj->unk5) {
@@ -2024,7 +2152,9 @@ void func_8002E494(Obj *obj, s32 dx, s32 dy)
             *(s16 *)((u8 *)obj + 0x12) = D_1F80016A;
             *(s32 *)((u8 *)obj + 0x14) = D_1F80016C + obj->unk34;
             *(s16 *)((u8 *)obj + 0x1A) = D_1F800172;
+#ifndef VERSION_JP
         }
+#endif
         break;
     case 2:
         D_8009BCBC = 0;
@@ -2059,10 +2189,14 @@ void func_8002E964(Obj *obj) {
         obj->unk4++;
         func_800229FC(obj);
         if (obj->unk3 == 2) {
+#ifdef VERSION_JP
+            func_8001FFE8(D_8007C840[2]);
+#else
             obj->unkD = 0x80;
             obj->unk1E = 19;
             obj->unk24 = D_800123C8;
             func_8001FFE8(D_8007C840[obj->unk3]);
+#endif
         }
         break;
     case 1:
@@ -2075,7 +2209,11 @@ void func_8002E964(Obj *obj) {
             }
             /* Keep the player Y read after this X update. */
             *(s16 *)((u8 *)obj->unk40 + 2) = D_800A53D8[1] + offset;
+#ifdef VERSION_JP
+            obj->y.h.i = D_800A53AE;
+#else
             obj->y.h.i = D_800A53AE - 14;
+#endif
             if (func_80022A50(obj)) {
                 obj->unk4++;
             }

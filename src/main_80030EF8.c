@@ -135,6 +135,191 @@ extern s8 D_8007D2D8[];
 void func_80031628(u8 *, s32);
 
 /* Reserve a message list and append the selected stage text and its decorations. */
+#ifdef VERSION_JP
+u8 *func_80031124(s32 id, s32 mode) {
+    s32 i;
+    /* Match JP saved-register allocation for the stage table pointers and command stream. */
+    u8 *pair;
+    register u8 *entry asm("s2");
+    TextObject *t;
+    s16 *commands;
+    s16 skip;
+    register s16 v asm("s2");
+    u16 orgX;
+    u16 *start;
+
+    D_8009BCAB = 0xFF;
+    for (i = 2; i >= 0; i--) {
+        if (D_800A39B0[i].count == -1) {
+            D_8009BCAB = i;
+            D_800A39B0[i].state = i;
+            break;
+        }
+    }
+    if (D_8009BCAB == 0xFF) {
+        return NULL;
+    }
+    if (mode == 1) {
+        func_8001FFE8(12);
+    }
+    if ((u32)(mode - 2) < 2) {
+        pair = D_8007CF6C[id];
+        pair += D_8009BCC8 * 2;
+        if (pair[0] == 0xFF) {
+            pair = D_8007CF44;
+            pair += D_8009BCC8 * 2;
+        }
+    } else {
+        entry = D_8007D288[D_8009BCC8];
+        entry += id;
+    }
+    skip = 0;
+    t = func_800183E4();
+    if (t) {
+        t->obj.unk0 = 1;
+        t->obj.unk2 = 0x1C;
+        t->obj.unkA = 12;
+        *(u16 *)((u8 *)t + 0x1E) = 20;
+        *(u16 *)((u8 *)t + 0x2C) = 0;
+        t->obj.unkF = 0;
+        *(s32 *)((u8 *)t + 0x10) = 160 << 16;
+        t->obj.z.w = 0;
+        t->text.delay = id;
+        t->text.unkB6 = mode;
+        t->obj.y.w = (180 - (2 - D_8009BCAB) * 20) << 16;
+        if ((u32)(mode - 2) < 2) {
+            t->text.width = D_8007D1AC[id] + 16;
+        } else if (mode == 0) {
+            t->text.width = D_8007D05C[id] + 64;
+        } else {
+            t->text.width = D_8007D05C[id] + 76;
+        }
+        *(u16 *)((u8 *)t + 0xC4) = 20;
+        *(u16 *)((u8 *)t + 0xC6) = 0xFFFF;
+        orgX = *(u16 *)((u8 *)t + 0x12);
+        *(u16 *)((u8 *)t + 0xBC) = 0;
+        *(u16 *)((u8 *)t + 0xBA) = -(*(u16 *)((u8 *)t + 0xC2) >> 1);
+        *(u16 *)((u8 *)t + 0xC0) = *(u16 *)((u8 *)t + 0x16) + *(volatile u16 *)((u8 *)t + 0xBC);
+        *(u16 *)((u8 *)t + 0xBE) = orgX + *(volatile u16 *)((u8 *)t + 0xBA);
+        *(u16 *)((u8 *)t + 0xCA) = D_8009BCAB;
+        *(u16 *)((u8 *)t + 0xCC) = 1;
+        *(u16 *)((u8 *)t + 0xCE) = 8;
+        *(u16 *)((u8 *)t + 0xD0) = 7;
+        *(u16 *)((u8 *)t + 0x20) = 1;
+        *(u16 *)((u8 *)t + 0x22) = 0;
+        D_800A39B0[((volatile TextObject *)t)->text.list].count = 0;
+
+        {
+            register u8 *base asm("a0") = (u8 *)D_1F800398[0];
+            if ((u32)(mode - 2) < 2) {
+                start = (u16 *)(pair[0] * 2 + (u32)base);
+                t->text.index = start[8] + pair[1];
+            } else {
+                u32 stage = D_8009BCC8;
+                u16 value = *entry;
+                start = (u16 *)(base + (D_8007D274[stage] * 2 + 16));
+                if ((u8)value == 0xFF) {
+                    commands = (s16 *)(D_8007CF44 + stage * 2);
+                    start = (u16 *)(((u8 *)commands)[0] * 2 + (u32)base);
+                    t->text.index = start[8] + ((u8 *)commands)[1];
+                } else {
+                    t->text.index = value + *start;
+                }
+            }
+        }
+
+        {
+            register u8 *base asm("a0") = (u8 *)D_1F800398[0];
+            base += *(s16 *)(base + 8);
+            start = (u16 *)(base + t->text.index * 2);
+            commands = (s16 *)(base + (s16)*start);
+        }
+        while (1) {
+            v = *commands++;
+            if ((u16)(v + 2) < 2) {
+                break;
+            }
+            if (skip && v != -12) {
+                continue;
+            }
+            switch (v) {
+            case -1:
+            case -2:
+            case -4:
+            case -7:
+                break;
+            case -3:
+                t->text.cursorX = t->text.x + 8;
+                t->text.cursorY += 13;
+                break;
+            case -5:
+                t->text.cursorX = t->text.x + 8;
+                t->text.cursorY = t->text.y + 8;
+                break;
+            case -6: {
+                u16 oldW = t->text.width;
+                u16 oldH = t->text.height;
+                u16 deltaX;
+                u16 x, y;
+
+                t->text.width = *commands++;
+                t->text.height = *commands++;
+                deltaX = *commands++;
+                t->text.dy = 0;
+                t->text.dx = -(*(volatile u16 *)&t->text.width >> 1);
+                t->text.cursorX = 8;
+                t->text.cursorY = 8;
+                x = t->text.x + (oldW >> 1);
+                t->text.x = deltaX + (u16)(x + ((volatile TextObject *)t)->text.dx);
+                y = t->text.y + oldH;
+                t->text.y = y + ((volatile TextObject *)t)->text.dy;
+                break;
+            }
+            case -8:
+                t->text.unkC6 = *commands++;
+                break;
+            case -12:
+                if (mode != 1) {
+                    skip ^= 1;
+                }
+                break;
+            default: {
+                s32 n;
+                register s32 shf asm("v0");
+                register u32 old asm("v1");
+                s16 glyph;
+                register s32 k asm("v1");
+
+                old = (u16)D_800A39B0[t->text.list].count++;
+                shf = old << 16;
+                n = shf >> 16;
+                glyph = func_80030A54(t->text.list, v & 0xFFF, 0);
+                if ((v & 0x7000) == 0x4000) {
+                    D_800A4140[t->text.list][n].id = glyph | 0x4000;
+                    D_800A4140[t->text.list][n].x = t->text.width - 16;
+                    D_800A4140[t->text.list][n].y = t->text.height - 16;
+                } else {
+                    D_800A4140[t->text.list][n].id = glyph;
+                    D_800A4140[t->text.list][n].x = t->text.cursorX;
+                    D_800A4140[t->text.list][n].y = t->text.cursorY;
+                }
+                k = v & 0x7000;
+                switch (k) {
+                case 0x5000:
+                default:
+                    t->text.cursorX += D_800A5140[glyph].advance;
+                    break;
+                case 0x6000:
+                    break;
+                }
+                break;
+            }
+            }
+        }
+    }
+    return (u8 *)t;
+}
+#else
 u8 *func_80031124(s32 id, s32 mode) {
     s32 i;
     /* Keep both stage lookups in saved registers across allocation and the
@@ -168,12 +353,15 @@ u8 *func_80031124(s32 id, s32 mode) {
         func_8001FFE8(12);
     }
     if ((u32)(mode - 2) < 2) {
-        pair = D_8007CF6C[id] + D_8009BCC8 * 2;
+        pair = D_8007CF6C[id];
+        pair += D_8009BCC8 * 2;
         if (pair[0] == 0xFF) {
-            pair = D_8007CF44 + D_8009BCC8 * 2;
+            pair = D_8007CF44;
+            pair += D_8009BCC8 * 2;
         }
     } else {
-        entry = D_8007D288[D_8009BCC8] + id;
+        entry = D_8007D288[D_8009BCC8];
+        entry += id;
     }
     skip = 0;
     t = func_800183E4();
@@ -410,6 +598,7 @@ void func_800316EC(u8 *o, s16 v) {
         break;
     }
 }
+#endif
 
 void func_800EF7C0(Obj *);
 void func_800F5D5C(Obj *);

@@ -93,7 +93,11 @@ void func_8002ED1C(u8 *o) {
     if (D_800A5398.unk5 == 2 && D_800A5398.unk7E >= -199 && D_800A5398.unk9C) {
         obj->unk24 = ((void **)D_80014C8C)[0];
         func_800229FC(obj);
+#ifdef VERSION_JP
+        if (D_800A5398.unk7E > 0 && *(u16 *)D_800A5398.unk24 == 0x55) {
+#else
         if (D_800A5398.unk7E > 0 && *(u16 *)D_800A5398.unk24 == 0x47) {
+#endif
             obj->unk8C = D_800A5398.unk8C;
         }
     } else if (D_800A5398.unk5 == 4 && D_800A5398.unk7E >= -199) {
@@ -237,7 +241,11 @@ void func_8002F220(Obj *obj) {
                 if (D_800A5398.y.h.i < -241 && D_800A5398.unk40->h.i >= 243) {
                     obj->y.h.i = -240;
                 } else {
+#ifdef VERSION_JP
+                    obj->y.h.i = -36;
+#else
                     obj->y.h.i = -40;
+#endif
                 }
             }
             obj->z.h.i = D_800A5398.z.h.i;
@@ -256,7 +264,11 @@ void func_8002F220(Obj *obj) {
             if (D_800A5398.y.h.i < -241 && D_800A5398.unk40->h.i >= 243) {
                 obj->y.h.i = -240;
             } else {
+#ifdef VERSION_JP
+                obj->y.h.i = -36;
+#else
                 obj->y.h.i = -40;
+#endif
             }
             obj->unk44->h.i = D_800A5398.unk44->h.i;
             obj->unk2E = D_800A5398.unk2E & 1;
@@ -442,6 +454,7 @@ void func_8002F804(Obj *src, s16 mode, s32 param) {
     }
 }
 
+#ifndef VERSION_JP
 /* Clears D_8009C377 and runs the player's per-type routine (overlay code) selected by player type +2. */
 void func_8002F948(void) {
     u8 *t = &D_800A5398.unk2;
@@ -463,6 +476,7 @@ void func_8002F948(void) {
         break;
     }
 }
+#endif
 
 typedef union {
     Obj obj;
@@ -476,6 +490,10 @@ typedef union {
     } text;
 } TextCmdObj;
 
+#ifdef VERSION_JP
+extern s16 D_jp_80075ACC[];
+#define TEXT_RESET_PLAYER() do {} while (0)
+#else
 #define TEXT_RESET_PLAYER() \
     { \
         s32 ptype = D_800A539A; \
@@ -497,6 +515,7 @@ typedef union {
             break; \
         } \
     }
+#endif
 
 /* Process the timed text command stream, pause inputs, world-anchor GTE projection, and expiry. */
 void func_8002FA24(Obj *obj) {
@@ -527,7 +546,11 @@ void func_8002FA24(Obj *obj) {
         }
         switch (t->obj.unk5) {
         case 0:
+#ifdef VERSION_JP
+            if (D_8009C9D8[0] & D_1F8003C8) {
+#else
             if (D_1F8001FC & D_1F8003C6) {
+#endif
                 t->obj.unk20 = 1;
             }
             while (1) {
@@ -554,14 +577,21 @@ void func_8002FA24(Obj *obj) {
                     t->obj.unk4 = 3;
                     break;
                 case -13:
+#ifdef VERSION_JP
+                    t->obj.unk20 = 2;
+                    *(s16 **)((u8 *)t + 0x94) -= 1;
+#else
                     *(s16 **)((u8 *)t + 0x94) -= 1;
                     TEXT_RESET_PLAYER();
                     t->obj.unk20 = 2;
+#endif
                     break;
+#ifndef VERSION_JP
                 case -14:
                     D_8009C377 = *t->text.commands++;
                     *(s16 *)((u8 *)t + 0x20) = 1;
                     break;
+#endif
                 case -3:
                     t->text.cursorX = 8;
                     t->text.cursorY += 13;
@@ -572,7 +602,11 @@ void func_8002FA24(Obj *obj) {
                     t->obj.unk20 = 1;
                     break;
                 case -4:
+#ifdef VERSION_JP
+                    if (t->text.delay == 1) {
+#else
                     if (t->text.delay == 2) {
+#endif
                         t->obj.unk20 = 180;
                     }
                     t->obj.unk5 = 1;
@@ -581,7 +615,11 @@ void func_8002FA24(Obj *obj) {
                     func_80030E30(t->text.list);
                     D_800A39B0[t->text.list].count = 0;
                     t->text.cursorX = 8;
+#ifdef VERSION_JP
+                    t->text.cursorY = 8;
+#else
                     t->text.cursorY = 6;
+#endif
                     t->obj.unk20 = 1;
                     break;
                 case -6: {
@@ -595,7 +633,11 @@ void func_8002FA24(Obj *obj) {
                     t->text.x = ox + t->text.dx;
                     t->text.y = oy + t->text.dy;
                     t->text.cursorX = 8;
+#ifdef VERSION_JP
+                    t->text.cursorY = 8;
+#else
                     t->text.cursorY = 6;
+#endif
                     t->obj.unk20 = 1;
                     break;
                 }
@@ -614,10 +656,12 @@ void func_8002FA24(Obj *obj) {
                 case -8:
                     t->text.unkC6 = *t->text.commands++;
                     t->text.unkB6 = *t->text.commands++;
+#ifndef VERSION_JP
                     if (t->text.unkB6 == 8) {
                         t->text.unkB6 = 0xFFFF;
                     }
                     D_8009C377 = 1;
+#endif
                     t->obj.unk20 = 1;
                     break;
                 case -9:
@@ -650,12 +694,18 @@ void func_8002FA24(Obj *obj) {
                         t->text.cursorX += D_800A5140[(s16)slot].advance;
                         break;
                     }
+#ifndef VERSION_JP
                     if (D_1F8001FC & D_1F8003C6) {
                         t->obj.unk20 = 1;
                     }
+#endif
                     if ((s16)t->text.unkC6 != -1) {
                         if (--t->text.unkCC == 0) {
+#ifdef VERSION_JP
+                            func_8001FFE8(D_jp_80075ACC[t->text.unkC6]);
+#else
                             func_80020058(11, t->text.unkC6);
+#endif
                             t->text.unkCC = 3;
                         }
                     }
@@ -667,6 +717,20 @@ void func_8002FA24(Obj *obj) {
         case 1:
             if (t->text.unkB8 == 0) {
                 switch (t->text.delay) {
+#ifdef VERSION_JP
+                case 6:
+                case 12:
+                    if (D_1F8001FC & D_1F8003C8) {
+                        t->obj.unk5 = 0;
+                    }
+                    break;
+                case 1:
+                    if (--t->obj.unk20 == 0 || (D_1F8001FC & D_1F8003C8)) {
+                        t->obj.unk20 = 1;
+                        t->obj.unk5 = 0;
+                    }
+                    break;
+#else
                 case 3:
                 case 6:
                     if (D_1F8001FC & D_1F8003C6) {
@@ -679,9 +743,14 @@ void func_8002FA24(Obj *obj) {
                         t->obj.unk5 = 0;
                     }
                     break;
+#endif
                 }
             } else {
+#ifdef VERSION_JP
+                if (D_1F8001BA == 0 && (D_1F8001FC & 0x10)) {
+#else
                 if (D_1F8001BA == 0 && (D_1F8001FC & 0x4000)) {
+#endif
                     func_80020058(10, 10);
                     func_8001D610(4);
                     t->text.delay = 0;
@@ -690,11 +759,18 @@ void func_8002FA24(Obj *obj) {
                     t->obj.unk4 = 2;
                     t->obj.unk5 = 0;
                 }
+#ifdef VERSION_JP
+                if (D_1F8001FC & 0x40) {
+                    func_80020058(27, 28);
+                    t->obj.unk5 = 0;
+                }
+#else
                 if (D_1F8001FC & 0x2000) {
                     func_80020058(27, 28);
                     t->obj.unk20 = 1;
                     t->obj.unk5 = 0;
                 }
+#endif
             }
             break;
         }
@@ -732,6 +808,14 @@ void func_8002FA24(Obj *obj) {
                 t->obj.y.h.i = sy;
             }
         }
+#ifdef VERSION_JP
+        if ((s16)t->text.x < 0) {
+            t->text.x = 0;
+        }
+        if ((s16)t->text.y < 0) {
+            t->text.y = 0;
+        }
+#else
         if ((s16)t->text.x < 8) {
             t->text.x = 8;
         }
@@ -744,14 +828,21 @@ void func_8002FA24(Obj *obj) {
             t->text.y = 8;
         }
 #endif
+#endif
         {
             s16 margin;
 
+#ifdef VERSION_JP
+            margin = 320 - (t->text.x + t->text.width);
+#else
             margin = 312 - (t->text.x + t->text.width);
+#endif
             if (margin < 0) {
                 t->text.x += margin;
             }
-#ifdef VERSION_EU
+#ifdef VERSION_JP
+            margin = 224 - (t->text.y + t->text.height);
+#elif defined(VERSION_EU)
             margin = 232 - (t->text.y + t->text.height);
 #else
             margin = 216 - (t->text.y + t->text.height);
@@ -856,13 +947,25 @@ void *func_80030800(s32 group, s32 message, void *pos, s32 mode, s32 arg) {
                 }
                 switch (D_8009C9E4) {
                 case 0:
+#ifdef VERSION_JP
+                    t->text.delay = 12;
+#else
                     t->text.delay = 6;
+#endif
                     break;
                 case 1:
+#ifdef VERSION_JP
+                    t->text.delay = 6;
+#else
                     t->text.delay = 3;
+#endif
                     break;
                 case 2:
+#ifdef VERSION_JP
+                    t->text.delay = 1;
+#else
                     t->text.delay = 2;
+#endif
                     break;
                 }
                 t->text.width = 256;
@@ -877,7 +980,11 @@ void *func_80030800(s32 group, s32 message, void *pos, s32 mode, s32 arg) {
                 t->text.list = i;
                 t->text.unkCC = 1;
                 t->text.cursorX = 8;
+#ifdef VERSION_JP
+                t->text.cursorY = 8;
+#else
                 t->text.cursorY = 6;
+#endif
                 t->text.unkD2 = param;
                 t->obj.unk20 = 1;
                 t->obj.unk22 = 0;

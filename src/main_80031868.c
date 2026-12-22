@@ -140,6 +140,24 @@ void func_80031908(Obj *obj) {
         *(volatile u16 *)&obj->unk2E = 0;
         *(void **)((u8 *)obj + 0x24) = D_80012680;
         *(u32 *)((u8 *)obj + 0x3C) = D_1F8002D8;
+#ifdef VERSION_JP
+        *(s32 *)((u8 *)obj + 0x30) = D_1F80016A * 0x10000;
+        {
+            s16 y = D_1F80016E;
+            s16 zval;
+            register Obj *a0_obj asm("a0") = obj;
+            *(s16 *)((u8 *)a0_obj + 0x16) = y;
+            zval = D_1F800172;
+            *(s16 *)((u8 *)a0_obj + 0x82) = -0xC00;
+            *(s16 *)((u8 *)a0_obj + 0x20) = 1;
+            *(s16 *)((u8 *)a0_obj + 0xB4) = 0x80;
+            *(s16 *)((u8 *)a0_obj + 0xB6) = 0;
+            *(s16 *)((u8 *)a0_obj + 0xB8) = 0x64;
+            *(s16 *)((u8 *)a0_obj + 0x1A) = zval;
+            func_800229FC(a0_obj);
+        }
+        break;
+#else
         *(s32 *)((u8 *)obj + 0x30) = D_1F80016A * 0x10000;
         z = obj->unk44;
         *(s16 *)((u8 *)obj + 0x16) = D_1F80016E;
@@ -151,6 +169,7 @@ void func_80031908(Obj *obj) {
         obj->unkB8 = 0x64;
         func_800229FC(obj);
         break;
+#endif
     }
     case 1: {
         s16 offset;
@@ -223,6 +242,173 @@ void func_80031B18(Obj *o) {
 
 extern void *D_80012364;
 
+#ifdef VERSION_JP
+void func_jp_8002FD60(Obj *);
+extern u16 D_jp_8009F180;
+extern char D_jp_800A3D68[];
+extern s32 sprintf(char *, const char *, ...);
+extern s16 func_800450FC(Obj *, s32, s32);
+
+/* Spawn sprites at random offsets on alternating frames, then animate or release them. */
+void func_80031C90(Obj *obj) {
+    Obj *child;
+    u16 seed;
+    s32 radius, angle;
+
+    switch (obj->unk4) {
+    case 0:
+        switch (obj->unk3) {
+        case 0:
+            if ((D_1F8001F8 + D_1F800198) & 1) {
+                if (--obj->unk20 == -1) {
+                    obj->unk4 = 3;
+                } else {
+                    child = func_800183E4();
+                    if (child) {
+                        seed = func_80022570();
+                        radius = ((seed & 1) << 11) + 0x800;
+                        angle = seed & 0xF0;
+                        child->unk40->w = obj->unk40->w;
+                        child->y.w = obj->y.w;
+                        child->unk44->w = obj->unk44->w;
+                        child->unk40->w += (D_8007DB88[angle] * radius) >> 4;
+                        child->y.w += (D_8007D988[angle] * radius) >> 4;
+                        child->unk4 = 1;
+                        func_jp_8002FD60(child);
+                    }
+                }
+            }
+            break;
+        case 1:
+            obj->unk4 = 1;
+            func_jp_8002FD60(obj);
+            break;
+        }
+        break;
+    case 1:
+        func_80022E44(obj);
+        if (func_80022A50(obj)) {
+            obj->unk4 = 3;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
+
+/* JP-only debug object: move sprite with D-pad, test collision via func_800450FC, and print coordinates. */
+void func_jp_8002F994(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0: {
+        u8 *o = (u8 *)obj;
+        o[4] = state + 1;
+        o[0] = 2;
+        o[2] = 0x15;
+        *(s8 *)(o + 0xF) = -0x12;
+        *(s16 *)(o + 0x1E) = 0x14;
+        *(s16 *)(o + 0x2E) = 0;
+        o[0xA] = 0;
+        o[0xB] = 0;
+        o[0xD] = 1;
+        *(s16 *)(o + 8) = ((o[0xC] + 0x1FC) << 6) | 0x17;
+        {
+            s32 m = D_1F8002D8;
+            void *a = D_80012364;
+            obj->unk24 = a;
+            obj->unk3C = m;
+        }
+        func_800229FC(obj);
+        break;
+    }
+    case 1:
+        func_80022E44(obj);
+        if (D_jp_8009F180 & 0x80) {
+            obj->unk5 = 1 - obj->unk5;
+        }
+        switch (obj->unk5) {
+        case 0:
+            break;
+        case 1:
+            if (D_1F8001FC & 0x80) {
+                obj->unk2E = 1 - obj->unk2E;
+            }
+            if (D_8009C9D8[0] & 0x2000) {
+                obj->unk40->h.i++;
+            } else if (D_8009C9D8[0] & 0x8000) {
+                obj->unk40->h.i--;
+            }
+            if (D_8009C9D8[0] & 0x1000) {
+                obj->y.h.i--;
+            } else if (D_8009C9D8[0] & 0x4000) {
+                obj->y.h.i++;
+            }
+            if (D_8009C9D8[0] & 0x20) {
+                s16 hit = func_800450FC(obj, obj->unk40->h.i, obj->y.h.i);
+                if (hit != 0) {
+                    sprintf(D_jp_800A3D68, "flag= %01d", hit);
+                    func_80023AA4(8, 0x80, 0, D_jp_800A3D68);
+                    sprintf(D_jp_800A3D68, "hit pos x= %04d", obj->unk40->h.i);
+                    func_80023AA4(8, 0x88, 0, D_jp_800A3D68);
+                    sprintf(D_jp_800A3D68, "hit pos y= %04d", obj->y.h.i);
+                    func_80023AA4(8, 0x90, 0, D_jp_800A3D68);
+                } else {
+                    func_80023AA4(8, 0x88, 0, "no hit          ");
+                }
+            }
+            if (D_8009C9D8[0] & 0x40) {
+                sprintf(D_jp_800A3D68, "pos x= %04d", obj->unk40->h.i);
+                func_80023AA4(8, 0xA0, 0, D_jp_800A3D68);
+                sprintf(D_jp_800A3D68, "pos y= %04d", obj->y.h.i);
+                func_80023AA4(8, 0xA8, 0, D_jp_800A3D68);
+                sprintf(D_jp_800A3D68, "dir = %01d", obj->unk2E);
+                func_80023AA4(8, 0xB0, 0, D_jp_800A3D68);
+            }
+            D_8009BCA7 = 1;
+            D_8009BCA6 = 1;
+            D_800A38BB = 3;
+            {
+                s32 x = (*(Fix32 *volatile *)&obj->unk40)->w;
+                s32 y = *(volatile s32 *)&obj->y.w;
+                D_1F800190 = y;
+                D_1F80018C = x;
+            }
+            break;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_80018780(obj);
+        break;
+    }
+}
+
+/* JP-only sprite initializer shared by both branches of func_80031C90. */
+void func_jp_8002FD60(Obj *obj) {
+    u8 *o = (u8 *)obj;
+    void *anim;
+    s32 model;
+    o[0] = 1;
+    o[2] = 0x31;
+    *(s16 *)(o + 0x2E) = 1;
+    o[0xA] = 0;
+    o[0xB] = 0;
+    o[0xF] = 0;
+    *(s16 *)(o + 0x1E) = 0x14;
+    o[0xD] = 1;
+    *(s16 *)(o + 8) = ((o[0xC] + 0x1FC) << 6) | 0x17;
+    anim = D_80012364;
+    model = D_1F8002D8;
+    obj->unk24 = anim;
+    obj->unk3C = model;
+    func_800229FC(obj);
+}
+#else
 /* Spawn sprites at random offsets on alternating frames, then animate or release them. */
 void func_80031C90(Obj *obj) {
     Obj *child;
@@ -308,6 +494,7 @@ init:
         break;
     }
 }
+#endif
 
 /* Spawns an object of type 0x31 at (a0, a1, a2) (integer coords, stored as 16.16). */
 void func_80031F00(s32 x, s32 y, s32 z) {
@@ -447,6 +634,11 @@ void func_800322A4(u8 var, s32 x, s32 y, s32 z) {
 
 /* Object init from D_8007D2E8[type] (type 9 uses entry 0): sets +0x1E, the texture data and anim pointer, then common sprite flags; advances state +4. */
 void func_80032374(Obj *o) {
+#ifdef VERSION_JP
+    o->unk1E = D_8007D2E8[o->unk3].unk0;
+    o->unk3C = D_1F8002C8[D_8007D2E8[o->unk3].unk4];
+    o->unk24 = (void *)D_8007D2E8[o->unk3].tbl[o->unkC];
+#else
     if (o->unk3 != 9) {
         o->unk1E = D_8007D2E8[o->unk3].unk0;
         o->unk3C = D_1F8002C8[D_8007D2E8[o->unk3].unk4];
@@ -456,6 +648,7 @@ void func_80032374(Obj *o) {
         o->unk3C = D_1F8002C8[D_8007D2E8[0].unk4];
         o->unk24 = (void *)D_8007D2E8[0].tbl[0];
     }
+#endif
     func_800229FC(o);
     o->unkA = 0xD;
     o->unkD = 0x80;
@@ -512,9 +705,11 @@ void func_800325C0(Obj *obj) {
         obj->unk6++;
         /* Fall through to the first update. */
     case 1:
+#ifndef VERSION_JP
         if (obj->unkC == 0 && (D_1F8001F8 & 3) == 0) {
             func_80028A74(0, 0, 0xFF, 2);
         }
+#endif
         func_80022A50((u8 *)obj);
         obj->unk20--;
         obj->unk1 = D_800A5398.unk1;
@@ -567,6 +762,7 @@ void func_800325C0(Obj *obj) {
     }
 }
 
+#ifndef VERSION_JP
 /* Object that follows the player (state +6: 0 init with a 60-frame timer, 1 run): fades priority +0x6B in/out with the timer, then sticks to the player's position offset by facing. */
 void func_800327D8(Obj *o) {
     s16 t;
@@ -621,3 +817,4 @@ void func_800327D8(Obj *o) {
         break;
     }
 }
+#endif
