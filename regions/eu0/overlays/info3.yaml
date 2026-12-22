@@ -1,0 +1,40 @@
+name: INFO3
+sha1: b279166c3f987f9bb27144412caeb63a6aba1488
+options:
+  basename: info3
+  target_path: disc/regions/SCES_013.30/SYSTEM/I0NFO3.BIN
+  elf_path: build/regions/eu0/overlays/info3.elf
+  base_path: ../../..
+  platform: psx
+  compiler: PSYQ
+  asm_path: asm/regions/eu0/overlays/info3
+  src_path: src/overlays/info3
+  build_path: build/regions/eu0
+  ld_script_path: build/regions/eu0/overlays/info3.ld
+  ld_dependencies: False
+  find_file_boundaries: False
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  generate_asm_macros_files: False
+  migrate_rodata_to_functions: True
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  symbol_addrs_path:
+    - build/regions/eu0/main_syms_abs.txt
+    - regions/eu0/overlays/info3_syms.txt
+  undefined_funcs_auto_path: build/regions/eu0/overlays/info3_undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/regions/eu0/overlays/info3_undefined_syms_auto.txt
+  subalign: 2
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+segments:
+  - name: info3
+    type: code
+    start: 0x0
+    vram: 0x800E7B28
+    subsegments:
+      - [0x0, rodata, header]
+      - [0x454, asm, info3_text]
+      - [0x6C78, data, tail]
+  - [0x9828]

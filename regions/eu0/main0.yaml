@@ -1,0 +1,54 @@
+name: MAIN0
+sha1: 118459cef9b3747f57b13a498c475ffb8ab512ec
+options:
+  basename: main0
+  target_path: disc/regions/SCES_013.30/EXE/MAIN0.EXE
+  elf_path: build/regions/eu0/main0.elf
+  base_path: ../..
+  platform: psx
+  compiler: PSYQ
+
+  asm_path: asm/regions/eu0
+  src_path: src
+  build_path: build/regions/eu0
+
+  ld_script_path: build/regions/eu0/main0.ld
+  ld_dependencies: False
+
+  find_file_boundaries: False
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  generate_asm_macros_files: False
+
+  section_order: [".rodata", ".text", ".data", ".bss"]
+
+  symbol_addrs_path:
+    - regions/eu0/symbol_addrs.txt
+
+  undefined_funcs_auto_path: build/regions/eu0/undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/regions/eu0/undefined_syms_auto.txt
+
+  subalign: 2
+  migrate_rodata_to_functions: True
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+segments:
+  - name: header
+    type: header
+    start: 0x0
+
+  - name: main
+    type: code
+    start: 0x800
+    vram: 0x80010000
+    subsegments:
+      - [0x800, rodata]
+      - [0x6BF4, asm, game_all]
+      - [0x4C130, asm, psyq_all]
+      - [0x67BDC, data]
+  - [0x89000]

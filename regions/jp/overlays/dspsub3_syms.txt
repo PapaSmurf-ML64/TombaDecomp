@@ -1,0 +1,16 @@
+// US-aliased overlay symbols for jp dspsub3
+func_800EA180 = 0x800EC4E0; // type:func
+func_800EA54C = 0x800EC920; // type:func
+func_800EB674 = 0x800ED7C0; // type:func
+D_800FFA6C = 0x800FF16C;
+D_800FFE68 = 0x800FF57C;
+func_jp_dspsub3_800492AC = 0x800492AC;
+func_jp_dspsub3_800498AC = 0x800498AC;
+D_jp_dspsub3_8009EBA0 = 0x8009EBA0;
+D_jp_dspsub3_800A1380 = 0x800A1380;
+D_jp_dspsub3_800A6194 = 0x800A6194;
+D_jp_dspsub3_800A6196 = 0x800A6196;
+D_jp_dspsub3_800A6924 = 0x800A6924;
+D_jp_dspsub3_800A6926 = 0x800A6926;
+D_jp_dspsub3_800A7926 = 0x800A7926;
+D_jp_dspsub3_800A7C44 = 0x800A7C44;

@@ -1,0 +1,56 @@
+name: X10
+sha1: e9280e20362a1be59df924bc4be2f769438d6ae7
+options:
+  basename: x10
+  target_path: disc/regions/SLPS_011.44/SYSTEM/X10.BIN
+  elf_path: build/regions/jp/overlays/x10.elf
+  base_path: ../../..
+  platform: psx
+  compiler: PSYQ
+  asm_path: asm/regions/jp/overlays/x10
+  src_path: src/overlays/x10
+  build_path: build/regions/jp
+  ld_script_path: build/regions/jp/overlays/x10.ld
+  ld_dependencies: False
+  find_file_boundaries: False
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  generate_asm_macros_files: False
+  migrate_rodata_to_functions: True
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  symbol_addrs_path:
+    - build/regions/jp/main_syms_abs.txt
+    - regions/jp/overlays/x10_syms.txt
+  undefined_funcs_auto_path: build/regions/jp/overlays/x10_undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/regions/jp/overlays/x10_undefined_syms_auto.txt
+  subalign: 2
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+segments:
+  - name: x10_common
+    type: code
+    align: 4
+    start: 0x0
+    vram: 0x800E9AF8
+    subsegments:
+      - [0x0, rodata, common_rodata]
+      - [0x1D04, asm, common_text]
+  - name: x10_data
+    type: code
+    align: 4
+    start: 0x2A2AC
+    vram: 0x80113DA4
+    subsegments:
+      - [0x2A2AC, data, common_data]
+  - name: x10
+    type: code
+    align: 4
+    start: 0x2B684
+    vram: 0x8011517C
+    subsegments:
+      - [0x2B684, rodata, area_rodata]
+      - [0x2BDBC, asm, area_text]
+      - [0x43B20, data, tail]
+  - [0x454DC]

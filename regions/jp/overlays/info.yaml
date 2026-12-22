@@ -1,0 +1,40 @@
+name: INFO
+sha1: 59adf89a7e9828da223ec4e019fee9e5303d96c1
+options:
+  basename: info
+  target_path: disc/regions/SLPS_011.44/SYSTEM/INFO.BIN
+  elf_path: build/regions/jp/overlays/info.elf
+  base_path: ../../..
+  platform: psx
+  compiler: PSYQ
+  asm_path: asm/regions/jp/overlays/info
+  src_path: src/overlays/info
+  build_path: build/regions/jp
+  ld_script_path: build/regions/jp/overlays/info.ld
+  ld_dependencies: False
+  find_file_boundaries: False
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  generate_asm_macros_files: False
+  migrate_rodata_to_functions: True
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  symbol_addrs_path:
+    - build/regions/jp/main_syms_abs.txt
+    - regions/jp/overlays/info_syms.txt
+  undefined_funcs_auto_path: build/regions/jp/overlays/info_undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/regions/jp/overlays/info_undefined_syms_auto.txt
+  subalign: 2
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+segments:
+  - name: info
+    type: code
+    start: 0x0
+    vram: 0x800E9AF8
+    subsegments:
+      - [0x0, rodata, header]
+      - [0x1B4, asm, info_text]
+      - [0x6264, data, tail]
+  - [0xA9B4]

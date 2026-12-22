@@ -1,0 +1,56 @@
+name: X03
+sha1: 3dc9bb3c227130067137411610a6240a4cb6ebfa
+options:
+  basename: x03
+  target_path: disc/regions/SLPS_011.44/SYSTEM/X03.BIN
+  elf_path: build/regions/jp/overlays/x03.elf
+  base_path: ../../..
+  platform: psx
+  compiler: PSYQ
+  asm_path: asm/regions/jp/overlays/x03
+  src_path: src/overlays/x03
+  build_path: build/regions/jp
+  ld_script_path: build/regions/jp/overlays/x03.ld
+  ld_dependencies: False
+  find_file_boundaries: False
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  generate_asm_macros_files: False
+  migrate_rodata_to_functions: True
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  symbol_addrs_path:
+    - build/regions/jp/main_syms_abs.txt
+    - regions/jp/overlays/x03_syms.txt
+  undefined_funcs_auto_path: build/regions/jp/overlays/x03_undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/regions/jp/overlays/x03_undefined_syms_auto.txt
+  subalign: 2
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+segments:
+  - name: x03_common
+    type: code
+    align: 4
+    start: 0x0
+    vram: 0x800E9AF8
+    subsegments:
+      - [0x0, rodata, common_rodata]
+      - [0x1D04, asm, common_text]
+  - name: x03_data
+    type: code
+    align: 4
+    start: 0x2A2AC
+    vram: 0x80113DA4
+    subsegments:
+      - [0x2A2AC, data, common_data]
+  - name: x03
+    type: code
+    align: 4
+    start: 0x2B684
+    vram: 0x8011517C
+    subsegments:
+      - [0x2B684, rodata, area_rodata]
+      - [0x2C730, asm, area_text]
+      - [0x4A66C, data, tail]
+  - [0x4DD54]

@@ -1,0 +1,56 @@
+name: X05
+sha1: 365b3f8563c3e9ebc6d15847895376b3ac5ae1eb
+options:
+  basename: x05
+  target_path: disc/regions/SLPS_011.44/SYSTEM/X05.BIN
+  elf_path: build/regions/jp/overlays/x05.elf
+  base_path: ../../..
+  platform: psx
+  compiler: PSYQ
+  asm_path: asm/regions/jp/overlays/x05
+  src_path: src/overlays/x05
+  build_path: build/regions/jp
+  ld_script_path: build/regions/jp/overlays/x05.ld
+  ld_dependencies: False
+  find_file_boundaries: False
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  generate_asm_macros_files: False
+  migrate_rodata_to_functions: True
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  symbol_addrs_path:
+    - build/regions/jp/main_syms_abs.txt
+    - regions/jp/overlays/x05_syms.txt
+  undefined_funcs_auto_path: build/regions/jp/overlays/x05_undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/regions/jp/overlays/x05_undefined_syms_auto.txt
+  subalign: 2
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+segments:
+  - name: x05_common
+    type: code
+    align: 4
+    start: 0x0
+    vram: 0x800E9AF8
+    subsegments:
+      - [0x0, rodata, common_rodata]
+      - [0x1D04, asm, common_text]
+  - name: x05_data
+    type: code
+    align: 4
+    start: 0x2A2AC
+    vram: 0x80113DA4
+    subsegments:
+      - [0x2A2AC, data, common_data]
+  - name: x05
+    type: code
+    align: 4
+    start: 0x2B684
+    vram: 0x8011517C
+    subsegments:
+      - [0x2B684, rodata, area_rodata]
+      - [0x2B6C0, asm, area_text]
+      - [0x2CEA0, data, tail]
+  - [0x2DA80]
