@@ -70,7 +70,7 @@ extern u8 D_8009C1C0;
 
 /* Run the area callback, check exits and manage the timed player transitions. */
 void func_80115CE0(Obj *obj) {
-    switch (obj->unk5) {
+    switch (obj->substate) {
     case 0: {
         u8 *flag = &D_8009C10A;
 
@@ -79,22 +79,22 @@ void func_80115CE0(Obj *obj) {
                 *flag = 0;
             }
         } else {
-            obj->unk3 = 0;
-            obj->unk5++;
+            obj->subtype = 0;
+            obj->substate++;
         }
         break;
     }
     case 1:
         if (D_8009BCA2) {
-            obj->unk5++;
+            obj->substate++;
         }
         func_8002A798((u8 *)obj);
-        *(u8 *)&obj->unk3C = 0;
+        *(u8 *)&obj->model = 0;
         func_8002A31C((u8 *)obj);
         func_8002BB9C((u8 *)obj);
         break;
     case 2:
-        D_8007C59C[obj->unk3](obj);
+        D_8007C59C[obj->subtype](obj);
         /* Separate transition pointers keep the address local to each area. */
         switch (D_8009BCCA) {
         case 0: {
@@ -168,14 +168,14 @@ void func_80115CE0(Obj *obj) {
                     func_80029C80(1343);
                 } else if (D_8009C159 == 255 && (u32)((u16)D_1F80016A - 1692) < 19 &&
                            D_1F80016E >= -669) {
-                    obj->unk5 = 4;
+                    obj->substate = 4;
                     D_8009BCA7 = 1;
                     D_8009BCAA = 1;
 #ifndef VERSION_JP
                     D_8009C25F = 0;
 #endif
                     D_8009C618 = 0;
-                    D_800A5398.unk0 = 5;
+                    D_800A5398.active = 5;
                     D_800A539C = 5;
                     D_800A539D = 0;
                     D_800A539E = 0;
@@ -214,7 +214,7 @@ void func_80115CE0(Obj *obj) {
                     if (D_1F800172 >= 2177) {
                         func_80029C80(2924);
                         if (D_1F800172 >= 2257) {
-                            obj->unk5 = 8;
+                            obj->substate = 8;
                             D_800A539C = 5;
                             D_800A5399 = 0;
                             D_800A539D = 65;
@@ -257,11 +257,11 @@ void func_80115CE0(Obj *obj) {
         break;
     case 3:
         if (!D_8009BCA7) {
-            D_8007C59C[obj->unk3](obj);
+            D_8007C59C[obj->subtype](obj);
         }
         break;
     case 4: {
-        u8 *step = &D_800A5398.unk6;
+        u8 *step = &D_800A5398.substate2;
 
         if (*step == 2) {
             func_800EDDDC(&D_800A5398, 1, 0);
@@ -270,10 +270,10 @@ void func_80115CE0(Obj *obj) {
             *step = 0;
             D_800A53C6 = 1;
             if (D_8009BCA0.unk484 == 255) {
-                obj->unk5 = 6;
+                obj->substate = 6;
                 *(s16 *)&obj->pad48[2] = 0;
             } else {
-                obj->unk5++;
+                obj->substate++;
             }
         }
         func_8002CEF8((u8 *)obj);
@@ -283,8 +283,8 @@ void func_80115CE0(Obj *obj) {
         func_80022A50(&D_800A5398);
         /* Using both views reloads player X after the step in cases 5 and 6. */
         D_800A53D8[1]--;
-        if (D_800A5398.unk40->h.i < 1710) {
-            obj->unk5++;
+        if (D_800A5398.xRef->h.i < 1710) {
+            obj->substate++;
             func_8001E31C(24, 0);
             *(s16 *)&obj->pad48[2] = 340;
         }
@@ -294,8 +294,8 @@ void func_80115CE0(Obj *obj) {
         if (*(s16 *)&obj->pad48[2] == 0) {
             func_80022A50(&D_800A5398);
             D_800A53D8[1]--;
-            if (D_800A5398.unk40->h.i < 1660) {
-                obj->unk5++;
+            if (D_800A5398.xRef->h.i < 1660) {
+                obj->substate++;
                 func_800EDDDC(&D_800A5398, 0, 0);
                 *(s16 *)&obj->pad48[2] = 60;
             }
@@ -308,13 +308,13 @@ void func_80115CE0(Obj *obj) {
         D_800A5399 = 0;
         if (--*(s16 *)&obj->pad48[2] == -1) {
             func_80029BD8((u8 *)obj, 1, 3);
-            obj->unk5 = 3;
+            obj->substate = 3;
             D_8009BCA7 = 0;
         }
         break;
     case 8:
         *(s16 *)obj->pad48 = 60;
-        obj->unk5++;
+        obj->substate++;
         break;
     case 9:
         if (--*(s16 *)obj->pad48 == -1) {
@@ -323,15 +323,15 @@ void func_80115CE0(Obj *obj) {
             D_8009C108 = 0;
             D_8009BCA0.unk4 = 0;
             D_8009BCA0.unk3D = 3;
-            obj->unk5++;
+            obj->substate++;
         }
         /* fall through */
     case 10: {
         s16 *cameraY;
 
         if (D_8009BCA0.unk3D == 1) {
-            D_1F8001D4->unk4C = 7;
-            D_1F8001D4->unk4E = 0;
+            D_1F8001D4->exitRequest = 7;
+            D_1F8001D4->step = 0;
         }
         cameraY = &D_1F8000F2;
         *cameraY -= 2;

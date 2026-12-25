@@ -302,8 +302,8 @@ void func_80016FD8(void)
     int i;
     for (i = 0; i < 3; i++) {
         tcb += 0xC0;
-        slot->unk0 = 0;
-        slot->unk8 = 0x801FE400 + i * 0x800;
+        slot->state = 0;
+        slot->stack = 0x801FE400 + i * 0x800;
         *(int *)(tcb + 0x94) = 0x40000404;
         slot++;
     }
@@ -313,14 +313,14 @@ void func_80016FD8(void)
 void func_80017024(void)
 {
     for (D_1F8001D4 = (STask *)THREAD_SLOTS; (u32)D_1F8001D4 < (u32)&THREAD_SLOTS[3]; D_1F8001D4++) {
-        switch ((u16)D_1F8001D4->unk0) {
+        switch ((u16)D_1F8001D4->state) {
         case 3:
             EnterCriticalSection();
-            D_1F8001D4->unk4 = OpenTh((void *)D_1F8001D4->unkC, D_1F8001D4->unk8, D_1F8001D4->unk10);
+            D_1F8001D4->thread = OpenTh((void *)D_1F8001D4->result, D_1F8001D4->stack, D_1F8001D4->gp);
             ExitCriticalSection();
         case 2:
-            D_1F8001D4->unk0 = 4;
-            ChangeTh(D_1F8001D4->unk4);
+            D_1F8001D4->state = 4;
+            ChangeTh(D_1F8001D4->thread);
             break;
         }
     }
@@ -329,16 +329,16 @@ void func_80017024(void)
 /* Save the entry point and GP for the thread slot, then open the thread. */
 void func_800170F8(int idx, void (*entry)(void))
 {
-    func_80017418(&THREAD_SLOTS[idx].unkC, (s32)entry);
-    func_80017154(idx, (void *)THREAD_SLOTS[idx].unkC);
+    func_80017418(&THREAD_SLOTS[idx].result, (s32)entry);
+    func_80017154(idx, (void *)THREAD_SLOTS[idx].result);
 }
 
 /* Open a BIOS thread for slot idx running func, with the slot stack (unk8) and gp (unk10); marks slot as state 2. */
 void func_80017154(int idx, void *func)
 {
-    THREAD_SLOTS[idx].unk0 = 2;
+    THREAD_SLOTS[idx].state = 2;
     EnterCriticalSection();
-    THREAD_SLOTS[idx].unk4 = OpenTh(func, THREAD_SLOTS[idx].unk8, THREAD_SLOTS[idx].unk10);
+    THREAD_SLOTS[idx].thread = OpenTh(func, THREAD_SLOTS[idx].stack, THREAD_SLOTS[idx].gp);
     ExitCriticalSection();
 }
 
@@ -346,17 +346,17 @@ void func_80017154(int idx, void *func)
 void func_800171D4(short arg0)
 {
     STask *p = D_1F8001D4;
-    p->unk2 = arg0;
-    p->unk0 = 1;
+    p->sleep = arg0;
+    p->state = 1;
     ChangeTh(0xFF000000);
 }
 
 /* Kill the current thread: mark slot free, CloseTh it and switch back to the main thread (0xFF000000). */
 void func_80017208(void)
 {
-    D_1F8001D4->unk0 = 0;
+    D_1F8001D4->state = 0;
     EnterCriticalSection();
-    CloseTh(D_1F8001D4->unk4);
+    CloseTh(D_1F8001D4->thread);
     ExitCriticalSection();
     ChangeTh(0xFF000000);
 }
@@ -366,10 +366,10 @@ void func_80017258(int idx)
 {
     STask *slot = &THREAD_SLOTS[idx];
 
-    if (slot->unk0 != 0) {
-        slot->unk0 = 0;
+    if (slot->state != 0) {
+        slot->state = 0;
         EnterCriticalSection();
-        CloseTh(THREAD_SLOTS[idx].unk4);
+        CloseTh(THREAD_SLOTS[idx].thread);
         ExitCriticalSection();
     }
 }
@@ -377,19 +377,19 @@ void func_80017258(int idx)
 /* Like func_80017208 but stores a result value in slot+0xC and marks state 3 before closing. */
 void func_800172C4(int arg)
 {
-    D_1F8001D4->unk0 = 3;
-    D_1F8001D4->unkC = arg;
+    D_1F8001D4->state = 3;
+    D_1F8001D4->result = arg;
     EnterCriticalSection();
-    CloseTh(D_1F8001D4->unk4);
+    CloseTh(D_1F8001D4->thread);
     ExitCriticalSection();
     ChangeTh(0xFF000000);
 }
 
 /* Set flag 0x10 (probably "paused") on thread slot idx. */
-void func_8001731C(int idx) { THREAD_SLOTS[idx].unk0 |= 0x10; }
+void func_8001731C(int idx) { THREAD_SLOTS[idx].state |= 0x10; }
 
 /* Clear flag 0x10 on thread slot idx. */
-void func_80017348(int idx) { THREAD_SLOTS[idx].unk0 &= ~0x10; }
+void func_80017348(int idx) { THREAD_SLOTS[idx].state &= ~0x10; }
 
 #ifdef VERSION_JP
 extern u16 D_1F8001FA;
@@ -436,8 +436,8 @@ void func_800173B0(void)
 {
     STask *s;
     for (s = THREAD_SLOTS; s < THREAD_SLOTS + 3; s++) {
-        if (s->unk0 == 1 && --s->unk2 == 0)
-            s->unk0 = 2;
+        if (s->state == 1 && --s->sleep == 0)
+            s->state = 2;
     }
 }
 
@@ -1662,8 +1662,8 @@ void func_800191E0(void) {
 #else
     STARTUP_STATE(D_1F8001D4) = 9;
 #endif
-    D_1F8001D4->unk4A = 0;
-    D_1F8001D4->unk4C = 0;
+    D_1F8001D4->mode = 0;
+    D_1F8001D4->exitRequest = 0;
     SetDispMask(0);
     for (;;) {
         switch (STARTUP_STATE(D_1F8001D4)) {
@@ -1703,8 +1703,8 @@ void func_800191E0(void) {
             break;
         case 4:
             STARTUP_STATE(D_1F8001D4) = 0;
-            D_1F8001D4->unk4A = 1;
-            D_1F8001D4->unk4C = 0;
+            D_1F8001D4->mode = 1;
+            D_1F8001D4->exitRequest = 0;
             func_800172C4((int)func_80019844);
             break;
 #ifndef VERSION_JP
@@ -1725,26 +1725,26 @@ void func_800191E0(void) {
                 SetDispMask(1);
                 STARTUP_TIMER(D_1F8001D4) = 240;
                 STARTUP_STATE(D_1F8001D4) = 11;
-                D_1F8001D4->unk4A = 0;
+                D_1F8001D4->mode = 0;
             }
             break;
         case 11:
             task = D_1F8001D4;
             D_1F800164 = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
-            switch (task->unk4A) {
+            switch (task->mode) {
             case 0:
                 STARTUP_BRIGHTNESS(task) = 1;
-                task->unk4A++;
+                task->mode++;
                 break;
             case 1:
                 if (++STARTUP_BRIGHTNESS(task) >= 128) {
                     STARTUP_TIMER(task) = 180;
-                    task->unk4A++;
+                    task->mode++;
                 }
                 break;
             case 2:
                 if (--STARTUP_TIMER(task) == -1) {
-                    task->unk4A++;
+                    task->mode++;
 #ifdef VERSION_EU
                     func_80025B4C();
 #endif
@@ -1757,7 +1757,7 @@ void func_800191E0(void) {
                     D_1F8001D1 = 0;
                     D_1F8001F6 = 0;
                     STARTUP_STATE(D_1F8001D4) = 0;
-                    D_1F8001D4->unk4A = 0;
+                    D_1F8001D4->mode = 0;
                 }
                 break;
             }

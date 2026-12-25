@@ -12,7 +12,7 @@ BEGIN, END = '<!-- STATUS-BEGIN -->', '<!-- STATUS-END -->'
 # this source. Accept nested callback parameters, K&R parameter declarations
 # and a macro that supplies the body (e.g. POOL208_ALLOC).
 DEFINITION = re.compile(
-    r'^\w[\w \t*]*?\b(func_[0-9A-F]{8})\s*\('
+    r'^\w[\w \t*]*?\b([A-Za-z_]\w*)\s*\('
     r'(?:[^(){};]|\([^(){};]*\))*\)\s*'
     r'(?:(?:[^;{}()]+;\s*)*\{|[A-Z_]\w*\([^;{}()]*\)\s*$)', re.M)
 

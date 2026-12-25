@@ -240,9 +240,9 @@ s32 func_8011C5B4(s32 index);
 void func_80116F24(Obj *obj) {
     s32 angle;
 
-    switch (obj->unk4) {
+    switch (obj->state) {
     case 0:
-        obj->unk4++;
+        obj->state++;
         obj->unk6C = 0;
         obj->unk70 = 0;
         obj->unk6E = 0;
@@ -250,11 +250,11 @@ void func_80116F24(Obj *obj) {
         break;
     case 1:
         if (func_80022D3C(obj, 0x50)) {
-            angle = (s16)func_8011C5B4(obj->unk3);
+            angle = (s16)func_8011C5B4(obj->subtype);
             if (angle < 0x800) {
-                obj->unk8C = angle * 3 / 4;
+                obj->rot = angle * 3 / 4;
             } else {
-                obj->unk8C = 0x1000 - (0x1000 - angle) * 3 / 4;
+                obj->rot = 0x1000 - (0x1000 - angle) * 3 / 4;
             }
         }
         break;
@@ -268,18 +268,18 @@ void func_80116F24(Obj *obj) {
 
 /* Reset vertical speed or apply upward acceleration up to the speed limit. */
 void func_8011702C(Obj *obj) {
-    switch (obj->unk5) {
+    switch (obj->substate) {
     case 0:
-        obj->unk7E = 0;
-        obj->unk5++;
+        obj->velY2 = 0;
+        obj->substate++;
         break;
     case 1:
         break;
     case 2:
-        obj->y.w += obj->unk7E * 256;
-        obj->unk7E -= 48;
-        if (obj->unk7E < -1920) {
-            obj->unk7E = -1920;
+        obj->y.w += obj->velY2 * 256;
+        obj->velY2 -= 48;
+        if (obj->velY2 < -1920) {
+            obj->velY2 = -1920;
         }
         break;
     }
@@ -287,11 +287,11 @@ void func_8011702C(Obj *obj) {
 
 /* Position the object relative to its parent. */
 void func_801170C0(Obj *obj) {
-    Obj *parent = obj->unk90;
+    Obj *parent = obj->parent;
 
-    obj->unk40->h.i = parent->unk40->h.i - 30;
+    obj->xRef->h.i = parent->xRef->h.i - 30;
     obj->y.h.i = parent->y.h.i - 10;
-    obj->unk44->h.i = parent->unk44->h.i - 50;
+    obj->xRef2->h.i = parent->xRef2->h.i - 50;
 }
 
 /* Set the object's two pairs of bounds. */
@@ -304,13 +304,13 @@ void func_8011710C(Obj *obj) {
 
 /* Initialize bounds, update motion by subtype and release the object when done. */
 void func_80117130(Obj *obj) {
-    switch (obj->unk4) {
+    switch (obj->state) {
     case 0:
         obj->unk6C = 0x33;
         obj->unk6E = 0x66;
         obj->unk70 = 0x1A;
         obj->unk72 = 0x34;
-        obj->unk4++;
+        obj->state++;
         break;
     case 1:
 #ifdef VERSION_JP
@@ -318,37 +318,37 @@ void func_80117130(Obj *obj) {
 #else
         func_80022C08(obj, 0x60);
 #endif
-        switch (obj->unk3) {
+        switch (obj->subtype) {
         case 0:
-            switch (obj->unk5) {
+            switch (obj->substate) {
             case 0:
-                obj->unk7E = 0;
-                obj->unk5++;
+                obj->velY2 = 0;
+                obj->substate++;
                 break;
             case 1:
                 break;
             case 2:
-                obj->y.w += obj->unk7E * 256;
-                obj->unk7E -= 48;
-                if (obj->unk7E < -1920) {
-                    obj->unk7E = -1920;
+                obj->y.w += obj->velY2 * 256;
+                obj->velY2 -= 48;
+                if (obj->velY2 < -1920) {
+                    obj->velY2 = -1920;
                 }
                 break;
             }
             break;
         case 1:
             {
-                Obj *parent = obj->unk90;
+                Obj *parent = obj->parent;
 
-                obj->unk40->h.i = parent->unk40->h.i - 30;
+                obj->xRef->h.i = parent->xRef->h.i - 30;
                 obj->y.h.i = parent->y.h.i - 10;
-                obj->unk44->h.i = parent->unk44->h.i - 50;
+                obj->xRef2->h.i = parent->xRef2->h.i - 50;
             }
             break;
         }
         break;
     case 2:
-        obj->unk4++;
+        obj->state++;
         break;
     case 3:
         func_80018828((PoolObj *)obj);

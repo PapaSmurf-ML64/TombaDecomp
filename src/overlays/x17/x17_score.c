@@ -9,15 +9,15 @@ void func_801158DC(ScoreDisplay *o) {
     ScoreDigit *digit;
     s16 *motion;
 
-    switch (o->obj.unk4) {
+    switch (o->obj.state) {
     case 0:
-        if (--o->obj.unk20 == 0) {
-            o->obj.unk4++;
+        if (--o->obj.timer == 0) {
+            o->obj.state++;
         }
         break;
     case 1:
         if (!func_80022E44(o)) {
-            o->obj.unk4++;
+            o->obj.state++;
         }
         for (i = 0; i < 6; i++) {
             s32 offset = o->display.slot * sizeof(Unk3348);
@@ -61,7 +61,7 @@ void func_801158DC(ScoreDisplay *o) {
             break;
         case 1:
             if (--digit->delay <= 0) {
-                o->display.motion = D_80118CC4[o->obj.unk3];
+                o->display.motion = D_80118CC4[o->obj.subtype];
                 digit->delay = 18;
                 digit->active++;
             }
@@ -80,14 +80,14 @@ void func_801158DC(ScoreDisplay *o) {
             break;
         case 3:
             if (--digit->delay <= 0) {
-                o->obj.unk4 = 2;
+                o->obj.state = 2;
             }
             break;
         }
         break;
     case 2:
         D_800A3348[o->display.slot].unk0 = -1;
-        o->obj.unk4++;
+        o->obj.state++;
         break;
     case 3:
         func_80018780(o);
@@ -115,18 +115,18 @@ void func_80115C70(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     if (!o) {
         return;
     }
-    o->obj.unk2 = 0;
-    o->obj.unk0 = 1;
+    o->obj.type = 0;
+    o->obj.active = 1;
     o->obj.unkA = 4;
-    o->obj.unk3C = D_1F8002D8;
+    o->obj.model = D_1F8002D8;
     o->obj.unk1E = 21;
-    o->obj.unkF = 5;
+    o->obj.depth = 5;
     o->obj.x.w = (u32)x << 16;
     o->obj.y.w = (u32)y << 16;
     o->obj.z.w = (u32)z << 16;
     /* Keep these stores after the three coordinates. */
     *(volatile u16 *)&o->obj.unk2C = 0;
-    *(volatile u16 *)&o->obj.unk20 = mode;
+    *(volatile u16 *)&o->obj.timer = mode;
     *(volatile u16 *)&o->display.slot = i;
     o->display.digits[0] = value / 100000 % 10;
     o->display.digits[1] = value / 10000 % 10;
@@ -140,18 +140,18 @@ void func_80115C70(s32 value, s16 x, s16 y, s16 z, s16 mode) {
         o->display.mode = 1;
     }
     if (value < 1000) {
-        o->obj.unk3 = 0;
+        o->obj.subtype = 0;
     } else if (value < 10000) {
-        o->obj.unk3 = 1;
+        o->obj.subtype = 1;
     } else if (value < 20000) {
-        o->obj.unk3 = 2;
+        o->obj.subtype = 2;
     } else if (value < 50000) {
-        o->obj.unk3 = 3;
+        o->obj.subtype = 3;
     } else {
-        o->obj.unk3 = 4;
+        o->obj.subtype = 4;
     }
     o->display.clut = GetClut(528, 481);
-    o->display.color = GetClut(528, 481 + o->obj.unk3);
+    o->display.color = GetClut(528, 481 + o->obj.subtype);
     count = 0;
     pos = 0;
     top = 0;

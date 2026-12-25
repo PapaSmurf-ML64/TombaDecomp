@@ -7,183 +7,183 @@ void func_8011ED30(Obj *obj) {
     Obj *child;
     s16 offset;
 
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
         obj->unk88 = 0;
-        obj->unk24 = D_8013A494;
-        obj->unk80 = obj->unk40->h.i - D_800A5398.unk40->h.i;
-        obj->unk82 = 0;
+        obj->anim = D_8013A494;
+        obj->velX = obj->xRef->h.i - D_800A5398.xRef->h.i;
+        obj->velY = 0;
         func_800229FC(obj);
-        obj->unk6++;
+        obj->substate2++;
         /* fall through */
     case 1:
-        obj->unk40->h.i++;
-        D_800A5398.unk40->h.i = obj->unk40->h.i;
-        child = obj->unk90;
-        child->unk40->h.i = D_800A5398.unk40->h.i - 6;
-        obj->y.h.i = obj->unk7C + func_8002293C((u8)(obj->unk88 += 4), 4);
+        obj->xRef->h.i++;
+        D_800A5398.xRef->h.i = obj->xRef->h.i;
+        child = obj->parent;
+        child->xRef->h.i = D_800A5398.xRef->h.i - 6;
+        obj->y.h.i = obj->velX2 + func_8002293C((u8)(obj->unk88 += 4), 4);
         func_80022A50(obj);
         func_80022A50(child);
-        if (obj->unk40->h.i > 566 && D_800A5398.unk5 != 4) {
-            child = obj->unk90;
-            child->unk24 = D_8013A498;
+        if (obj->xRef->h.i > 566 && D_800A5398.substate != 4) {
+            child = obj->parent;
+            child->anim = D_8013A498;
             func_800229FC(child);
-            obj->unk40->h.i = 566;
-            child->unk40->h.i = obj->unk40->h.i - 5;
+            obj->xRef->h.i = 566;
+            child->xRef->h.i = obj->xRef->h.i - 5;
             obj->unk69 = 0;
-            obj->unk20 = 32;
-            obj->unk6++;
-            D_800A5398.unk2E = 0;
+            obj->timer = 32;
+            obj->substate2++;
+            D_800A5398.dirFlags = 0;
             D_8009B698[9] = 20;
             D_800A5398.unk9C = 1;
-            D_800A5398.unk7C = 304;
-            D_800A5398.unk4 = 6;
+            D_800A5398.velX2 = 304;
+            D_800A5398.state = 6;
             D_800A5398.unk69 = 0;
             D_800A544A = 0;
-            D_800A5398.unk80 = 0;
-            D_800A5398.unk82 = 0;
-            D_800A5398.unk7E = 0;
-            D_800A5398.unk5 = 4;
-            D_800A5398.unk6 = 0;
+            D_800A5398.velX = 0;
+            D_800A5398.velY = 0;
+            D_800A5398.velY2 = 0;
+            D_800A5398.substate = 4;
+            D_800A5398.substate2 = 0;
         }
         break;
     case 2:
-        child = obj->unk90;
+        child = obj->parent;
         func_80022A50(obj);
         func_80022A50(child);
-        obj->y.h.i = obj->unk7C + func_8002293C((u8)(obj->unk88 += 4), 4);
+        obj->y.h.i = obj->velX2 + func_8002293C((u8)(obj->unk88 += 4), 4);
         if (D_800A5398.unk69) {
-            D_800A5398.unk4 = 5;
-            D_800A5398.unk5 = 0;
-            D_800A5398.unk6 = 0;
-            obj->unk20 = 60;
-            obj->unk6 = 3;
-            obj->unk7C = obj->y.h.i;
+            D_800A5398.state = 5;
+            D_800A5398.substate = 0;
+            D_800A5398.substate2 = 0;
+            obj->timer = 60;
+            obj->substate2 = 3;
+            obj->velX2 = obj->y.h.i;
         }
         break;
     case 3:
-        child = obj->unk90;
+        child = obj->parent;
         func_80022A50(obj);
         func_80022A50(child);
         offset = func_8002293C((u8)(obj->unk88 += 4), 4);
-        obj->y.h.i = obj->unk7C + offset;
-        obj->unk7C++;
-        if (--obj->unk20 > 0) {
-            if (obj->unk20 == 20) {
-                child = obj->unk90;
-                child->unk24 = D_8013A49C;
+        obj->y.h.i = obj->velX2 + offset;
+        obj->velX2++;
+        if (--obj->timer > 0) {
+            if (obj->timer == 20) {
+                child = obj->parent;
+                child->anim = D_8013A49C;
                 func_800229FC(child);
             }
         } else {
-            child = obj->unk90;
-            child->unkF = 30;
-            obj->unk6++;
+            child = obj->parent;
+            child->depth = 30;
+            obj->substate2++;
         }
         /* fall through */
     case 4:
-        child = obj->unk90;
+        child = obj->parent;
         func_80022A50(obj);
         func_80022A50(child);
-        obj->y.h.i = obj->unk7C + func_8002293C((u8)(obj->unk88 += 4), 4);
-        if (D_800A5398.unk5 == 3) {
-            obj->unk20 = 60;
-            obj->unk6++;
+        obj->y.h.i = obj->velX2 + func_8002293C((u8)(obj->unk88 += 4), 4);
+        if (D_800A5398.substate == 3) {
+            obj->timer = 60;
+            obj->substate2++;
         }
         break;
     case 5:
-        if (--obj->unk20 == 0) {
-            child = obj->unk90;
+        if (--obj->timer == 0) {
+            child = obj->parent;
             child->y.h.i += 4;
-            obj->unk20 = 58;
-            obj->unk6++;
+            obj->timer = 58;
+            obj->substate2++;
         }
         break;
     case 6:
-        func_80022A50(obj->unk90);
+        func_80022A50(obj->parent);
         func_80022A50(obj);
         offset = func_8002293C((u8)(obj->unk88 += 4), 4);
-        obj->y.h.i = obj->unk7C + offset;
-        obj->unk7C--;
-        if (--obj->unk20 > 0) {
-            if (obj->unk20 == 40) {
+        obj->y.h.i = obj->velX2 + offset;
+        obj->velX2--;
+        if (--obj->timer > 0) {
+            if (obj->timer == 40) {
                 func_8001E220(8, 0, 0);
-                D_800A5398.unk4 = 5;
-                D_800A5398.unk5 = 0;
-                D_800A5398.unk6 = 0;
+                D_800A5398.state = 5;
+                D_800A5398.substate = 0;
+                D_800A5398.substate2 = 0;
             }
-            if (obj->unk20 == 20) {
-                child = obj->unk90;
-                child->unk24 = D_8013A498;
+            if (obj->timer == 20) {
+                child = obj->parent;
+                child->anim = D_8013A498;
                 func_800229FC(child);
-                child->unkF = -10;
+                child->depth = -10;
             }
         } else {
-            D_800A547C->unk4 = 3;
-            obj->unk6++;
+            D_800A547C->state = 3;
+            obj->substate2++;
         }
         break;
     case 7:
-        func_80022A50(obj->unk90);
+        func_80022A50(obj->parent);
         func_80022A50(obj);
-        obj->y.h.i = obj->unk7C + func_8002293C((u8)(obj->unk88 += 4), 4);
+        obj->y.h.i = obj->velX2 + func_8002293C((u8)(obj->unk88 += 4), 4);
         if (D_8009C227 == 3) {
-            obj->unk20 = 60;
-            obj->unk6++;
+            obj->timer = 60;
+            obj->substate2++;
         }
         break;
     case 8:
-        func_80022A50(obj->unk90);
+        func_80022A50(obj->parent);
         func_80022A50(obj);
-        obj->y.h.i = obj->unk7C + func_8002293C((u8)(obj->unk88 += 4), 4);
-        if (--obj->unk20 == 0) {
-            D_800A5398.unk2E ^= 1;
-            child = obj->unk90;
-            child->unk2E ^= 1;
-            obj->unk6++;
+        obj->y.h.i = obj->velX2 + func_8002293C((u8)(obj->unk88 += 4), 4);
+        if (--obj->timer == 0) {
+            D_800A5398.dirFlags ^= 1;
+            child = obj->parent;
+            child->dirFlags ^= 1;
+            obj->substate2++;
         }
         break;
     case 9:
-        func_80022A50(obj->unk90);
+        func_80022A50(obj->parent);
         func_80022A50(obj);
-        obj->unk40->h.i--;
-        D_800A5398.unk40->h.i = obj->unk40->h.i;
-        child = obj->unk90;
-        child->unk40->h.i = D_800A5398.unk40->h.i + 6;
-        obj->y.h.i = obj->unk7C + func_8002293C((u8)(obj->unk88 += 4), 4);
-        if (obj->unk40->h.i <= 296) {
-            D_800A5398.unk2E = 1;
+        obj->xRef->h.i--;
+        D_800A5398.xRef->h.i = obj->xRef->h.i;
+        child = obj->parent;
+        child->xRef->h.i = D_800A5398.xRef->h.i + 6;
+        obj->y.h.i = obj->velX2 + func_8002293C((u8)(obj->unk88 += 4), 4);
+        if (obj->xRef->h.i <= 296) {
+            D_800A5398.dirFlags = 1;
             D_8009B698[9] = 14;
             D_800A5398.unk9C = 1;
-            D_800A5398.unk7C = -256;
-            D_800A5398.unk4 = 6;
+            D_800A5398.velX2 = -256;
+            D_800A5398.state = 6;
             D_800A5398.unk69 = 0;
-            D_800A5398.unk7E = 0;
-            D_800A5398.unk5 = 4;
-            D_800A5398.unk6 = 0;
-            obj->unk20 = 64;
-            obj->unk6++;
+            D_800A5398.velY2 = 0;
+            D_800A5398.substate = 4;
+            D_800A5398.substate2 = 0;
+            obj->timer = 64;
+            obj->substate2++;
         }
         break;
     case 10:
-        child = obj->unk90;
+        child = obj->parent;
         func_80022A50(obj);
         func_80022A50(child);
         offset = func_8002293C((u8)(obj->unk88 += 4), 4);
-        obj->y.h.i = obj->unk7C + offset;
-        obj->unk7C++;
-        if (--obj->unk20 > 0) {
-            if (obj->unk20 == 20) {
-                child = obj->unk90;
-                child->unk24 = D_8013A49C;
+        obj->y.h.i = obj->velX2 + offset;
+        obj->velX2++;
+        if (--obj->timer > 0) {
+            if (obj->timer == 20) {
+                child = obj->parent;
+                child->anim = D_8013A49C;
                 func_800229FC(child);
             }
         } else {
-            child = obj->unk90;
-            child->unk4 = 2;
-            obj->unk4 = 2;
-            D_800A5398.unk4 = 1;
-            D_800A5398.unk5 = 0;
-            D_800A5398.unk6 = 0;
+            child = obj->parent;
+            child->state = 2;
+            obj->state = 2;
+            D_800A5398.state = 1;
+            D_800A5398.substate = 0;
+            D_800A5398.substate2 = 0;
             D_8009BCA7 = 0;
         }
         break;
@@ -194,7 +194,7 @@ void func_8011EAEC(Obj *);
 
 /* Dispatch the paired event, then move left with a vertical oscillation. */
 void func_8011F4B4(Obj *obj) {
-    switch (obj->unk5) {
+    switch (obj->substate) {
     case 0:
         func_8011EAEC(obj);
         break;
@@ -202,23 +202,23 @@ void func_8011F4B4(Obj *obj) {
         func_8011ED30(obj);
         break;
     case 2:
-        switch (obj->unk6) {
+        switch (obj->substate2) {
         case 0:
             obj->unk69 = 0;
             obj->unk88 = 0;
-            obj->unk24 = D_8013A494;
-            obj->unk7E = obj->y.h.i;
+            obj->anim = D_8013A494;
+            obj->velY2 = obj->y.h.i;
             func_800229FC(obj);
-            obj->unk6++;
+            obj->substate2++;
             /* fall through */
         case 1:
-            obj->unk40->h.i--;
-            obj->y.h.i = obj->unk7C + func_8002293C(++obj->unk88 & 0xFF, 4);
+            obj->xRef->h.i--;
+            obj->y.h.i = obj->velX2 + func_8002293C(++obj->unk88 & 0xFF, 4);
             func_80022A50(obj);
-            if (obj->unk40->h.i < 296) {
-                obj->unk40->h.i = 296;
-                obj->unk5 = 0;
-                obj->unk6 = 0;
+            if (obj->xRef->h.i < 296) {
+                obj->xRef->h.i = 296;
+                obj->substate = 0;
+                obj->substate2 = 0;
             }
             break;
         }
@@ -229,58 +229,58 @@ void func_8011F4B4(Obj *obj) {
 /* Create the companion sprite and run the event while the object is visible. */
 void func_8011F5F4(Obj *obj) {
     Obj *child;
-    u8 state = obj->unk4;
+    u8 state = obj->state;
 
     switch (state) {
     case 0:
-        switch (obj->unk5) {
+        switch (obj->substate) {
         case 0:
             obj->unk6C = 20;
             obj->unk6E = 40;
             obj->unk70 = 12;
             obj->unk72 = 24;
-            obj->unk3C = D_1F8002D4[0];
+            obj->model = D_1F8002D4[0];
             obj->unk1E = 8;
             obj->unkD = 0;
             obj->unkA = 0;
             obj->unk69 = 0;
-            obj->unk68 = 0;
-            obj->unkF = 4;
+            obj->onFlaggedCell = 0;
+            obj->depth = 4;
             child = func_800183E4();
             if (child) {
-                child->unk0 = 1;
-                child->unk2 = 4;
+                child->active = 1;
+                child->type = 4;
                 child->x.w = obj->x.w;
                 child->y.w = obj->y.w + (16 << 16);
                 child->z.w = obj->z.w;
                 child->unk1E = obj->unk1E;
-                child->unkF = -10;
+                child->depth = -10;
                 child->unkD = 0;
                 child->unkA = 0;
-                child->unk2E = 1;
-                child->unk3C = D_1F8002D4[0];
+                child->dirFlags = 1;
+                child->model = D_1F8002D4[0];
                 child->unk1D = obj->unk1D;
-                child->unk24 = D_8013A498;
+                child->anim = D_8013A498;
                 func_800229FC(child);
-                obj->unk90 = child;
-                child->unk4 = 1;
+                obj->parent = child;
+                child->state = 1;
             }
-            obj->unk5++;
+            obj->substate++;
             break;
         case 1:
-            obj->unk4 = state + 1;
-            obj->unk5 = 0;
-            obj->unk6 = 0;
+            obj->state = state + 1;
+            obj->substate = 0;
+            obj->substate2 = 0;
             obj->unk7 = 0;
             break;
         }
         break;
     case 1:
         func_80022E44(obj);
-        if (obj->unk1) func_8011F4B4(obj);
+        if (obj->inView) func_8011F4B4(obj);
         break;
     case 2:
-        obj->unk4 = 3;
+        obj->state = 3;
         break;
     case 3:
         func_800187D4(obj);

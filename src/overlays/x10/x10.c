@@ -6,7 +6,7 @@ extern u8 D_8009C3E0, D_8009BCA6;
 /* Run the current area callback and select an exit from the camera and player state. */
 void func_80115930(Obj *obj) {
     Obj *player = &D_800A5398;
-    u8 state = obj->unk5;
+    u8 state = obj->substate;
 
     switch (state) {
     case 0: {
@@ -17,14 +17,14 @@ void func_80115930(Obj *obj) {
                 *flag = 0;
             }
         } else {
-            obj->unk3 = 0;
-            obj->unk5++;
+            obj->subtype = 0;
+            obj->substate++;
         }
         break;
     }
     case 1:
         if (D_8009BCA2) {
-            obj->unk5 = state + 1;
+            obj->substate = state + 1;
         }
         func_8002A798((u8 *)obj);
         func_8002A480((u8 *)obj);
@@ -36,10 +36,10 @@ void func_80115930(Obj *obj) {
         if (D_8009BCCA == 8) {
             func_8002A334(obj);
         } else {
-            D_8007C59C[obj->unk3](obj);
+            D_8007C59C[obj->subtype](obj);
         }
 #else
-        D_8007C59C[obj->unk3](obj);
+        D_8007C59C[obj->subtype](obj);
 #endif
         switch (D_8009BCCA) {
         case 0:

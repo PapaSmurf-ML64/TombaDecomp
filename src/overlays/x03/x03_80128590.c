@@ -5,54 +5,54 @@ extern SBoxAttr D_801350CC[];
 
 /* Move left and down to a fixed point, then wait twice and set the event flag. */
 void func_80128590(Obj *obj) {
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
-        obj->unk2E = 0;
-        obj->unk30 = obj->unk40->h.i;
+        obj->dirFlags = 0;
+        obj->unk30 = obj->xRef->h.i;
         obj->unk34 = obj->y.h.i;
-        obj->unk7C = -384;
-        obj->unk7E = 32;
+        obj->velX2 = -384;
+        obj->velY2 = 32;
         obj->unk1E = 1;
         obj->unk84 = 0;
-        obj->unk3 = 1;
-        obj->unk3C = D_1F8002C8[D_801350CC[obj->unk3].idx];
-        obj->unk6++;
+        obj->subtype = 1;
+        obj->model = D_1F8002C8[D_801350CC[obj->subtype].idx];
+        obj->substate2++;
         break;
     case 1:
         func_80022A50(obj);
-        obj->unk40->w += obj->unk7C * 256;
+        obj->xRef->w += obj->velX2 * 256;
         obj->unk84 = (obj->unk84 + 4) & 0xFFF;
-        obj->y.h.i = func_8002293C(obj->unk8C, 64) + obj->unk34;
-        if (obj->unk40->h.i < 4860) {
-            obj->unk40->h.i = 4860;
-            obj->unk7E = 64;
-            obj->unk6++;
+        obj->y.h.i = func_8002293C(obj->rot, 64) + obj->unk34;
+        if (obj->xRef->h.i < 4860) {
+            obj->xRef->h.i = 4860;
+            obj->velY2 = 64;
+            obj->substate2++;
         }
         break;
     case 2:
         func_80022A50(obj);
-        obj->y.w += obj->unk7E * 256;
-        obj->unk7E += 8;
-        if (obj->unk7E > 384) {
-            obj->unk7E = 384;
+        obj->y.w += obj->velY2 * 256;
+        obj->velY2 += 8;
+        if (obj->velY2 > 384) {
+            obj->velY2 = 384;
         }
         if (obj->y.h.i > -2402) {
             obj->y.h.i = -2402;
-            obj->unk7E = 0;
-            obj->unk20 = 30;
-            obj->unk6++;
+            obj->velY2 = 0;
+            obj->timer = 30;
+            obj->substate2++;
         }
         break;
     case 3:
-        if (--obj->unk20 <= 0) {
-            obj->unk20 = 60;
-            obj->unk6++;
+        if (--obj->timer <= 0) {
+            obj->timer = 60;
+            obj->substate2++;
         }
         break;
     case 4:
-        if (--obj->unk20 <= 0) {
-            obj->unk5 = 0;
-            obj->unk6 = 0;
+        if (--obj->timer <= 0) {
+            obj->substate = 0;
+            obj->substate2 = 0;
             D_8009C258 = 1;
         }
         break;
@@ -63,32 +63,32 @@ extern u8 D_8009C12F;
 
 /* Move upward with the player held 16 units above the actor. */
 void func_80128780(Obj *obj) {
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
-        obj->unk7C = 128;
-        obj->unk7E = -16;
-        obj->unk2E = 0;
+        obj->velX2 = 128;
+        obj->velY2 = -16;
+        obj->dirFlags = 0;
         obj->unk34 = obj->y.w;
         D_8009BCA0.unk1 = 1;
-        obj->unk24 = D_801350CC[obj->unk3].anims[5];
+        obj->anim = D_801350CC[obj->subtype].anims[5];
         func_800229FC(obj);
-        obj->unk6++;
+        obj->substate2++;
         /* fall through */
     case 1:
         func_80022A50(obj);
-        obj->unk40->w += obj->unk7C * 256;
+        obj->xRef->w += obj->velX2 * 256;
         obj->unk84 = (obj->unk84 + 4) & 0xFFF;
-        obj->y.w = obj->unk34 + ((u32)func_8002293C(obj->unk8C, 64) << 16);
-        obj->unk34 += obj->unk7E * 256;
-        obj->unk7E -= 16;
-        if (obj->unk7E < -384) {
-            obj->unk7E = -384;
+        obj->y.w = obj->unk34 + ((u32)func_8002293C(obj->rot, 64) << 16);
+        obj->unk34 += obj->velY2 * 256;
+        obj->velY2 -= 16;
+        if (obj->velY2 < -384) {
+            obj->velY2 = -384;
         }
-        D_800A53D8[1] = obj->unk40->h.i;
+        D_800A53D8[1] = obj->xRef->h.i;
         D_800A53AE = obj->y.h.i - 16;
-        if (obj->unk1 == 0) {
+        if (obj->inView == 0) {
             D_8009C12F = 2;
-            obj->unk4 = 3;
+            obj->state = 3;
         }
         break;
     }
@@ -96,7 +96,7 @@ void func_80128780(Obj *obj) {
 
 /* Select the update for the current substate. */
 void func_80128900(Obj *obj) {
-    switch (obj->unk5) {
+    switch (obj->substate) {
     case 0:
         func_80022A50(obj);
         break;
@@ -113,42 +113,42 @@ void func_80128900(Obj *obj) {
 void func_8012897C(Obj *obj) {
     SPos pos;
 
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
-        if (obj->unk68) {
+        if (obj->onFlaggedCell) {
             s32 facing;
 
             D_8009BCA7 = 1;
             D_8009BCAA = 1;
             pos = *(SPos *)&obj->x;
-            obj->unk90 = func_800307AC(2, 15, &pos);
-            obj->unk24 = D_801350CC[obj->unk3].anims[9];
+            obj->parent = func_800307AC(2, 15, &pos);
+            obj->anim = D_801350CC[obj->subtype].anims[9];
             func_80022A24(obj, 0);
 #ifdef VERSION_JP
             D_800A53C6 = 0;
-            D_800A5398.unk4 = 5;
-            D_800A5398.unk5 = 0;
-            D_800A5398.unk6 = 0;
-            obj->unk6++;
+            D_800A5398.state = 5;
+            D_800A5398.substate = 0;
+            D_800A5398.substate2 = 0;
+            obj->substate2++;
 #else
-            obj->unk2E = obj->unk68 & 1;
-            facing = obj->unk40->h.i < D_800A5398.unk40->h.i;
-            D_800A5398.unk4 = 5;
-            D_800A5398.unk5 = 0;
-            D_800A5398.unk6 = 0;
+            obj->dirFlags = obj->onFlaggedCell & 1;
+            facing = obj->xRef->h.i < D_800A5398.xRef->h.i;
+            D_800A5398.state = 5;
+            D_800A5398.substate = 0;
+            D_800A5398.substate2 = 0;
             D_800A53C6 = facing;
-            obj->unk6++;
+            obj->substate2++;
 #endif
         }
         break;
     case 1:
         func_80022A50(obj);
-        if (obj->unk90->unk4 == 2) {
-            obj->unk90->unk4 = 3;
+        if (obj->parent->state == 2) {
+            obj->parent->state = 3;
 #ifndef VERSION_JP
-            obj->unk2E = 1;
+            obj->dirFlags = 1;
 #endif
-            obj->unk24 = D_801350CC[obj->unk3].anims[0];
+            obj->anim = D_801350CC[obj->subtype].anims[0];
             func_80022A24(obj, 0);
             D_8009BCA7 = 0;
             D_8009BCAA = 0;
@@ -157,19 +157,19 @@ void func_8012897C(Obj *obj) {
             D_800A539C = 1;
             D_800A539D = 0;
             D_800A539E = 0;
-            obj->unk68 = 0;
-            obj->unk6 = 0;
+            obj->onFlaggedCell = 0;
+            obj->substate2 = 0;
         }
         break;
     }
-    if (!obj->unk1) {
-        obj->unk4 = 3;
+    if (!obj->inView) {
+        obj->state = 3;
     }
 }
 
 /* Animate or run the active substate. */
 void func_80128B68(Obj *obj) {
-    switch (obj->unk5) {
+    switch (obj->substate) {
     case 0:
         func_80022A50(obj);
         break;
@@ -188,7 +188,7 @@ void func_801282F0(Obj *obj);
 void func_80128BB8(Obj *obj) {
     switch (obj->unkBA) {
     case 0:
-        switch (obj->unk5) {
+        switch (obj->substate) {
         case 0:
             func_80127D6C(obj);
             break;
@@ -201,7 +201,7 @@ void func_80128BB8(Obj *obj) {
         }
         break;
     case 1:
-        switch (obj->unk5) {
+        switch (obj->substate) {
         case 0:
             func_80127F58(obj);
             break;
@@ -214,7 +214,7 @@ void func_80128BB8(Obj *obj) {
         }
         break;
     case 2:
-        switch (obj->unk5) {
+        switch (obj->substate) {
         case 0:
             func_80022A50(obj);
             break;
@@ -227,7 +227,7 @@ void func_80128BB8(Obj *obj) {
         }
         break;
     case 3:
-        switch (obj->unk5) {
+        switch (obj->substate) {
         case 0:
             func_80022A50(obj);
             break;
@@ -247,34 +247,34 @@ void func_80128BB8(Obj *obj) {
 
 /* Set subtype bounds, model and animation, then apply the area 2 override. */
 void func_80128D7C(Obj *obj) {
-    obj->unk6C = D_801350CC[obj->unk3].box[0];
-    obj->unk6E = D_801350CC[obj->unk3].box[1];
-    obj->unk70 = D_801350CC[obj->unk3].box[2];
-    obj->unk72 = D_801350CC[obj->unk3].box[3];
-    obj->unk1E = D_801350CC[obj->unk3].unk1E;
-    obj->unk3C = D_1F8002C8[D_801350CC[obj->unk3].idx];
-    obj->unk24 = D_801350CC[obj->unk3].anims[obj->unkB4];
+    obj->unk6C = D_801350CC[obj->subtype].box[0];
+    obj->unk6E = D_801350CC[obj->subtype].box[1];
+    obj->unk70 = D_801350CC[obj->subtype].box[2];
+    obj->unk72 = D_801350CC[obj->subtype].box[3];
+    obj->unk1E = D_801350CC[obj->subtype].unk1E;
+    obj->model = D_1F8002C8[D_801350CC[obj->subtype].idx];
+    obj->anim = D_801350CC[obj->subtype].anims[obj->animSelect];
     func_800229FC(obj);
     /* Reset rotation before the area check. */
-    *(volatile s32 *)&obj->unk8C = 0;
+    *(volatile s32 *)&obj->rot = 0;
     obj->unkD = 0;
     obj->unkA = 0;
     if (D_8009BCCA == 2) {
-        obj->unk24 = D_801350CC[obj->unk3].anims[0];
+        obj->anim = D_801350CC[obj->subtype].anims[0];
         func_800229FC(obj);
-        obj->unk0 = 10;
+        obj->active = 10;
         obj->unkD = 1;
         obj->unk8 = 0x784E;
     }
-    obj->unk68 = 0;
-    obj->unkF = 0;
-    obj->unk1C |= 0x80;
-    obj->unk4++;
+    obj->onFlaggedCell = 0;
+    obj->depth = 0;
+    obj->dispatchList |= 0x80;
+    obj->state++;
 }
 
 /* Update the actor and wait for variant 3 to finish animating before release. */
 void func_80128F34(Obj *obj) {
-    switch (obj->unk4) {
+    switch (obj->state) {
     case 0:
         func_80128D7C(obj);
         break;
@@ -286,11 +286,11 @@ void func_80128F34(Obj *obj) {
         if (obj->unkBA == 3) {
             func_80022E44(obj);
             func_80022A50(obj);
-            if (obj->unk1 == 0) {
-                obj->unk4 = 3;
+            if (obj->inView == 0) {
+                obj->state = 3;
             }
         } else {
-            obj->unk4++;
+            obj->state++;
         }
         break;
     case 3:

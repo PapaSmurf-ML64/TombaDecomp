@@ -41,13 +41,17 @@ def load_reorder_srcs():
 
 def ensure_scratchpad_syms():
     out = ROOT / "build" / "scratchpad_syms.txt"
-    if out.exists():
-        return out
+    named = ROOT / "config" / "scratchpad_syms.ld"
     out.parent.mkdir(parents=True, exist_ok=True)
     syms = set()
     for p in list((ROOT / "src").glob("*.c")) + list((ROOT / "src" / "overlays").glob("*/*.c")):
         syms.update(re.findall(r"D_1F80[0-9A-F]{4}", p.read_text()))
-    out.write_text("\n".join(f"{s} = 0x{s[2:]};" for s in sorted(syms)) + "\n")
+    prefix = named.read_text() if named.exists() else ""
+    if prefix and not prefix.endswith("\n"):
+        prefix += "\n"
+    content = prefix + "\n".join(f"{s} = 0x{s[2:]};" for s in sorted(syms)) + "\n"
+    if not out.exists() or out.read_text() != content:
+        out.write_text(content)
     return out
 
 

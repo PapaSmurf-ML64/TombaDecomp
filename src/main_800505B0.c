@@ -127,59 +127,59 @@ u32 func_800505E8(void *source, void *target) {
     s32 result; /* The source kind must be 0, 1 or 4 through 10. */
     s32 *contact;
 
-    switch (a->unk2) {
+    switch (a->type) {
     case 0:
         result = 1;
-        a->unk0 = 2;
+        a->active = 2;
         a->unkA5 = 0;
         S16(a, 0xA8) = 0x4FF;
         break;
     case 1:
         result = 0;
         a->unkA5 = 0;
-        a->unk0 = 2;
-        a->unk4 = 2;
-        a->unk5 = 0;
-        a->unk6 = 0;
+        a->active = 2;
+        a->state = 2;
+        a->substate = 0;
+        a->substate2 = 0;
         break;
     case 10:
         result = 7;
-        a->unk6A = 1;
-        a->unk0 = 2;
+        a->scriptControl = 1;
+        a->active = 2;
         break;
     case 4:
         result = 0;
-        a->unk0 = 2;
-        a->unk4 = 2;
+        a->active = 2;
+        a->state = 2;
         a->unkA5 = 0;
-        a->unk5 = 1;
-        a->unk6 = 0;
+        a->substate = 1;
+        a->substate2 = 0;
         break;
     case 5:
     case 6:
     case 7:
-        result = a->unk2 - 1;
-        a->unk6A = 1;
-        a->unk0 = 2;
-        if ((b->unk1C & 0x7F) == 4) {
+        result = a->type - 1;
+        a->scriptControl = 1;
+        a->active = 2;
+        if ((b->dispatchList & 0x7F) == 4) {
             S16(a, 0xA8) = 0x4FF;
         }
         break;
     case 8:
         result = 2;
         contact = &D_8009BC9C;
-        b->unk68 = 0;
+        b->onFlaggedCell = 0;
         *contact = 0;
         a->unkA5 = 0;
-        a->unk0 = 2;
+        a->active = 2;
         if (S16(a, 0xA8) > 0x500) {
             S16(a, 0xA8) = 0x4FF;
         }
-        if ((b->unk1C & 0x7F) == 4) {
-            switch (b->unk2) {
+        if ((b->dispatchList & 0x7F) == 4) {
+            switch (b->type) {
             case 0x24:
                 D_8009BC9C = (s32)b;
-                b->unk68 = 1;
+                b->onFlaggedCell = 1;
                 a->unk69 = 1;
                 a->x.h.i = b->x.h.i;
                 a->y.h.i = b->y.h.i + 18;
@@ -194,7 +194,7 @@ u32 func_800505E8(void *source, void *target) {
             case 6:
             case 11:
             case 0x39:
-                b->unk68 = 1;
+                b->onFlaggedCell = 1;
                 a->unk69 = 1;
                 if (a->y.h.i < b->y.h.i) {
                     a->y.h.i = b->y.h.i + 4;
@@ -204,10 +204,10 @@ u32 func_800505E8(void *source, void *target) {
                 a->unk69 = 0;
                 break;
             }
-        } else if ((b->unk1C & 0x7F) == 2) {
-            switch (b->unk2) {
+        } else if ((b->dispatchList & 0x7F) == 2) {
+            switch (b->type) {
             case 0x38:
-                if (!b->unk3) {
+                if (!b->subtype) {
                     a->unk69 = 0;
                     break;
                 }
@@ -216,7 +216,7 @@ u32 func_800505E8(void *source, void *target) {
                 a->y.h.i = b->y.h.i + 8;
                 /* fall through */
             case 0xE:
-                b->unk68 = 1;
+                b->onFlaggedCell = 1;
                 a->unk69 = 1;
                 break;
             default:
@@ -231,12 +231,12 @@ u32 func_800505E8(void *source, void *target) {
         result = 3;
         D_8009BC9C = 0;
         a->unkA5 = 0;
-        a->unk0 = 2;
+        a->active = 2;
         if (S16(a, 0xA8) > 0x500) {
             S16(a, 0xA8) = 0x4FF;
         }
-        if ((b->unk1C & 0x7F) == 4) {
-            switch (b->unk2) {
+        if ((b->dispatchList & 0x7F) == 4) {
+            switch (b->type) {
             case 0x24:
             case 2:
             case 4:
@@ -248,7 +248,7 @@ u32 func_800505E8(void *source, void *target) {
             case 6:
             case 11:
             case 0x39:
-                b->unk68 = 1;
+                b->onFlaggedCell = 1;
                 a->unk69 = 1;
                 if (a->y.h.i < b->y.h.i) {
                     a->y.h.i = b->y.h.i + 4;
@@ -258,10 +258,10 @@ u32 func_800505E8(void *source, void *target) {
                 a->unk69 = 0;
                 break;
             }
-        } else if ((b->unk1C & 0x7F) == 2) {
-            switch (b->unk2) {
+        } else if ((b->dispatchList & 0x7F) == 2) {
+            switch (b->type) {
             case 0xE:
-                b->unk68 = 1;
+                b->onFlaggedCell = 1;
                 a->unk69 = 1;
                 break;
             default:
@@ -273,7 +273,7 @@ u32 func_800505E8(void *source, void *target) {
         }
         break;
     }
-    if (a->unk2 != 1 && a->unk98 == 2) {
+    if (a->type != 1 && a->health == 2) {
         result += 6;
     }
     return result;
@@ -631,10 +631,10 @@ s16 func_80051090(void *source, void *target) {
     s16 bx, ax, bw, aw;
     s16 width, height, top;
 
-    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) >= 91) {
+    if ((u16)(a->xRef2->h.i - b->xRef2->h.i + 45) >= 91) {
         return 0;
     }
-    dx = a->unk40->h.i - b->unk40->h.i;
+    dx = a->xRef->h.i - b->xRef->h.i;
     bx = b->unk6C;
     ax = a->unk6C;
     width = bx + ax;
@@ -665,7 +665,7 @@ s16 func_80051090(void *source, void *target) {
         y = height;
     }
     if (x - dx < y - dy || height > 0) {
-        a->unk40->h.i = b->unk40->h.i + width;
+        a->xRef->h.i = b->xRef->h.i + width;
         a->unkA6 = width < 0 ? 2 : 3;
         return 2;
     }
@@ -676,7 +676,7 @@ s16 func_80051090(void *source, void *target) {
     top = b->y.h.i - (b->unk70 + a->unk70);
     a->y.h.frac = 0;
     a->unk69 = 1;
-    a->unk7E = 0;
+    a->velY2 = 0;
     a->y.h.i = top;
     b->unk69 = 1;
     return 1;
@@ -690,10 +690,10 @@ s16 func_80051284(void *source, void *target) {
     s16 bx, ax, bw, aw;
     s16 width, height;
 
-    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) >= 91) {
+    if ((u16)(a->xRef2->h.i - b->xRef2->h.i + 45) >= 91) {
         return 0;
     }
-    dx = a->unk40->h.i - b->unk40->h.i;
+    dx = a->xRef->h.i - b->xRef->h.i;
     bx = b->unk6C;
     ax = a->unk6C;
     width = bx + ax;
@@ -724,7 +724,7 @@ s16 func_80051284(void *source, void *target) {
         y = height;
     }
     if (x - dx < y - dy) {
-        a->unk40->h.i = b->unk40->h.i + width;
+        a->xRef->h.i = b->xRef->h.i + width;
         a->unkA6 = width < 0 ? 2 : 3;
         return 2;
     }
@@ -736,13 +736,13 @@ s16 func_80051284(void *source, void *target) {
         a->unkB0 = 0;
         a->y.h.frac = 0;
         a->unk69 = 1;
-        a->unk7E = 0;
+        a->velY2 = 0;
         b->unk69 = 1;
         return 1;
     }
     a->y.h.i = b->y.h.i + height;
-    if (a->unk7E < 0) {
-        a->unk7E = 0;
+    if (a->velY2 < 0) {
+        a->velY2 = 0;
     }
     return 3;
 }
@@ -753,10 +753,10 @@ s32 func_80051488(Obj *a, Obj *b) {
     s16 bx, ax, bw, aw;
     s16 width, height;
 
-    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) >= 91) {
+    if ((u16)(a->xRef2->h.i - b->xRef2->h.i + 45) >= 91) {
         return -1;
     }
-    dx = a->unk40->h.i - b->unk40->h.i;
+    dx = a->xRef->h.i - b->xRef->h.i;
     bx = b->unk6C;
     ax = a->unk6C;
     width = bx + ax;
@@ -797,18 +797,18 @@ s32 func_80051604(Obj *a, Obj *b) {
     s16 bx, bw, width, height;
     s16 margin, depth;
 
-    margin = a->unk44->h.i - b->unk44->h.i + 45;
+    margin = a->xRef2->h.i - b->xRef2->h.i + 45;
     if ((u16)margin >= 91) {
         return -1;
     }
-    if (b->unk2E & 1) {
+    if (b->dirFlags & 1) {
         bx = b->unk6E - b->unk6C;
     } else {
         bx = b->unk6C;
     }
     margin = a->unkAC == 1;
     width = margin + (bx + a->unk6C);
-    dx = a->unk40->h.i - b->unk40->h.i;
+    dx = a->xRef->h.i - b->xRef->h.i;
     bw = b->unk6E;
     if ((u16)(dx + width) > bw + a->unk6E + margin * 2) {
         return -1;
@@ -822,7 +822,7 @@ s32 func_80051604(Obj *a, Obj *b) {
     if (dx < 0) {
         dx = -dx;
     } else {
-        if (b->unk2E & 1) {
+        if (b->dirFlags & 1) {
             bx = b->unk6C;
         } else {
             bx = bw - b->unk6C;
@@ -856,10 +856,10 @@ s32 func_80051804(Obj *a, Obj *b) {
     s16 width, height;
     u16 test;
 
-    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) >= 91) {
+    if ((u16)(a->xRef2->h.i - b->xRef2->h.i + 45) >= 91) {
         return 0;
     }
-    dx = a->unk40->h.i - b->unk40->h.i;
+    dx = a->xRef->h.i - b->xRef->h.i;
     bx = b->unk6C;
     ax = a->unk6C;
     width = bx + ax;
@@ -891,7 +891,7 @@ s32 func_80051804(Obj *a, Obj *b) {
         x = width;
     }
     if ((u16)(x - dx) < 4) {
-        a->unk40->h.i = b->unk40->h.i + width;
+        a->xRef->h.i = b->xRef->h.i + width;
         a->unkA6 = width < 0 ? 2 : 3;
         return 2;
     }
@@ -910,7 +910,7 @@ upperEdge:
         }
         a->y.h.frac = 0;
         a->unk69 = 1;
-        a->unk7E = 0;
+        a->velY2 = 0;
         a->y.h.i = top;
         b->unk69 = 3;
         if (a->unk9C & 2) {
@@ -919,8 +919,8 @@ upperEdge:
         return 1;
     }
     a->y.h.i = b->y.h.i + ((b->unk72 - b->unk70) + (a->unk72 - a->unk70));
-    if (a->unk7E < 0) {
-        a->unk7E = 0;
+    if (a->velY2 < 0) {
+        a->velY2 = 0;
     }
     return 3;
 }
@@ -933,10 +933,10 @@ s32 func_80051A18(Obj *a, Obj *b) {
     s16 width, height;
     u16 test;
 
-    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) >= 91) {
+    if ((u16)(a->xRef2->h.i - b->xRef2->h.i + 45) >= 91) {
         return 0;
     }
-    dx = a->unk40->h.i - b->unk40->h.i;
+    dx = a->xRef->h.i - b->xRef->h.i;
     bx = b->unk6C;
     ax = a->unk6C;
     width = bx + ax;
@@ -960,13 +960,13 @@ s32 func_80051A18(Obj *a, Obj *b) {
         x = width;
     }
     if ((u16)(x - dx) < 4) {
-        a->unk40->h.i = b->unk40->h.i + width;
+        a->xRef->h.i = b->xRef->h.i + width;
         a->unkA6 = width < 0 ? 2 : 3;
         return 2;
     }
     if (dy <= 0) {
         if (a->unk9C & 1) {
-            a->unk40->h.i = b->unk40->h.i + width;
+            a->xRef->h.i = b->xRef->h.i + width;
             return 2;
         }
         top = b->y.h.i - (b->unk70 + a->unk70);
@@ -990,16 +990,16 @@ s32 func_80051A18(Obj *a, Obj *b) {
     if ((bh - by) + (ah - ay) - dy < 5) {
         height = (bh - by) + (ah - ay);
         a->y.h.i = b->y.h.i + height;
-        if (a->unk7E < 0) {
-            a->unk7E = 0;
+        if (a->velY2 < 0) {
+            a->velY2 = 0;
             b->unk69 = 1;
-            if (b->unk2 == 5) {
+            if (b->type == 5) {
                 b->unk69 = 4;
             }
         }
         return 3;
     }
-    a->unk40->h.i = b->unk40->h.i + width;
+    a->xRef->h.i = b->xRef->h.i + width;
     a->unkA6 = width < 0 ? 2 : 3;
     return 2;
 }
@@ -1091,13 +1091,13 @@ void func_80051EE0(Obj *a, Obj *b) {
     s16 width;
     u16 test;
 
-    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) >= 91) {
+    if ((u16)(a->xRef2->h.i - b->xRef2->h.i + 45) >= 91) {
         return;
     }
-    offset = D_8007EDD0[b->unkC];
+    offset = D_8007EDD0[b->variant];
     offX = *offset++;
     offY = *offset;
-    dx = a->unk40->h.i - (b->unk40->h.i + offX);
+    dx = a->xRef->h.i - (b->xRef->h.i + offX);
     bx = b->unk6C;
     ax = a->unk6C;
     width = bx + ax + 8;
@@ -1121,7 +1121,7 @@ void func_80051EE0(Obj *a, Obj *b) {
         x = width;
     }
     if ((u16)(x - dx) < 4) {
-        a->unk40->h.i = width + (b->unk40->h.i + offX);
+        a->xRef->h.i = width + (b->xRef->h.i + offX);
         return;
     }
     if (dy < 5) {
@@ -1143,8 +1143,8 @@ void func_80051EE0(Obj *a, Obj *b) {
         return;
     }
     a->y.h.i = b->y.h.i + offY + ((b->unk72 - b->unk70) + (a->unk72 - a->unk70));
-    if (a->unk7E < 0) {
-        a->unk7E = 0;
+    if (a->velY2 < 0) {
+        a->velY2 = 0;
     }
 }
 
@@ -1238,10 +1238,10 @@ s32 func_8005242C(u8 *first, u8 *second) {
     s16 dx, dy, x, width;
     u16 test;
 
-    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) >= 91) {
+    if ((u16)(a->xRef2->h.i - b->xRef2->h.i + 45) >= 91) {
         return -1;
     }
-    dx = a->unk40->h.i - b->unk40->h.i;
+    dx = a->xRef->h.i - b->xRef->h.i;
     width = b->unk6C + a->unk6C;
     if ((u16)(dx + width) > b->unk6E + a->unk6E) {
         return -1;
@@ -1480,21 +1480,21 @@ void func_80052B88(Obj *a, Obj *b) {
         return;
     }
     func_80050BBC((u8 *)a, (u8 *)b);
-    if (a->unk2 == 10) {
+    if (a->type == 10) {
         return;
     }
-    if ((u8)(a->unk2 - 5) < 3) {
+    if ((u8)(a->type - 5) < 3) {
         Obj *effect = func_800183E4();
 
         if (effect) {
-            effect->unk0 = 2;
-            effect->unk2 = 0x5B;
-            effect->unk90 = a;
-            effect->unk94 = b;
-            b->unk0 = 5;
-            b->unk40->h.i = a->unk40->h.i + ((D_1F80019E & 3) << 2);
+            effect->active = 2;
+            effect->type = 0x5B;
+            effect->parent = a;
+            effect->child = b;
+            b->active = 5;
+            b->xRef->h.i = a->xRef->h.i + ((D_1F80019E & 3) << 2);
             b->y.h.i = a->y.h.i;
-            b->unk44->h.i = a->unk44->h.i;
+            b->xRef2->h.i = a->xRef2->h.i;
             placed = 1;
         } else {
             placed = 0;
@@ -1504,13 +1504,13 @@ void func_80052B88(Obj *a, Obj *b) {
             return;
         }
     }
-    b->unk68 = 1;
-    if (a->unk2 == 1) {
-        b->unk2E = a->unk2E & 1;
-    } else if (a->unk2E < 6) {
-        b->unk2E = a->unk2E & 1;
+    b->onFlaggedCell = 1;
+    if (a->type == 1) {
+        b->dirFlags = a->dirFlags & 1;
+    } else if (a->dirFlags < 6) {
+        b->dirFlags = a->dirFlags & 1;
     } else {
-        b->unk2E = 2;
+        b->dirFlags = 2;
     }
     D_1F80019E = 0;
 }
@@ -2106,23 +2106,23 @@ void func_80053DA0(void) {
     while (count) {
         a = *outer++;
         count--;
-        if (!(a->unk0 & 1) || !a->unkA5) {
+        if (!(a->active & 1) || !a->unkA5) {
             continue;
         }
         inner = (Obj **)D_1F800228;
-        mode = a->unk2 >= 5 && a->unk2 <= 7;
+        mode = a->type >= 5 && a->type <= 7;
         D_1F80019E = D_1F800248;
         while (D_1F80019E) {
             b = *inner++;
             D_1F80019E--;
             switch (mode) {
             case 0:
-                if ((b->unk0 & 1) && (b->unk3 == 0 || b->unk3 == 2)) {
+                if ((b->active & 1) && (b->subtype == 0 || b->subtype == 2)) {
                     func_80052B88(a, b);
                 }
                 break;
             case 1:
-                if (b->unk0 != 5 && (b->unk0 & 3)) {
+                if (b->active != 5 && (b->active & 3)) {
                     func_80052B88(a, b);
                 }
                 break;
@@ -2163,7 +2163,7 @@ void func_80053F08(void) {
     while (count) {
         a = *outer++;
         count--;
-        if (!(a->unk0 & 1) || !a->unkA5) {
+        if (!(a->active & 1) || !a->unkA5) {
             continue;
         }
         inner = (Obj **)D_1F80021C;
@@ -2171,10 +2171,10 @@ void func_80053F08(void) {
         while (D_1F80019E) {
             b = *inner++;
             D_1F80019E--;
-            if (!(b->unk0 & 1)) {
+            if (!(b->active & 1)) {
                 continue;
             }
-            switch (b->unk2) {
+            switch (b->type) {
             case 0:
                 func_8012523C(a, b);
                 break;
@@ -2214,7 +2214,7 @@ void func_80053F08(void) {
                     if (side >= 0) {
                         s32 result = 1;
 
-                        b->unk68 = 1;
+                        b->onFlaggedCell = 1;
                         b->unk9E = 0;
                         switch (func_800505E8(a, b)) {
                         case 1:
@@ -2225,8 +2225,8 @@ void func_80053F08(void) {
                         case 5:
                         case 10:
                             result = 1;
-                            a->unk6A = 1;
-                            a->unk0 = 2;
+                            a->scriptControl = 1;
+                            a->active = 2;
                             S16(a, 0xA8) = 0x4FF;
                             break;
                         case 0:
@@ -2235,15 +2235,15 @@ void func_80053F08(void) {
                             result = 2;
                             break;
                         case 13:
-                            b->unk68 = 0;
+                            b->onFlaggedCell = 0;
                             result = -1;
                             break;
                         case 6:
                         case 11:
                         case 12:
                             result = 2;
-                            a->unk6A = 1;
-                            a->unk0 = 2;
+                            a->scriptControl = 1;
+                            a->active = 2;
                             S16(a, 0xA8) = 0x4FF;
                             break;
                         case 2:
@@ -2291,7 +2291,7 @@ void func_80053F08(void) {
                     if (side >= 0) {
                         s32 result = 1;
 
-                        b->unk68 = 1;
+                        b->onFlaggedCell = 1;
                         b->unk9E = 0;
                         switch (func_800505E8(a, b)) {
                         case 1:
@@ -2302,8 +2302,8 @@ void func_80053F08(void) {
                         case 5:
                         case 10:
                             result = 1;
-                            a->unk6A = 1;
-                            a->unk0 = 2;
+                            a->scriptControl = 1;
+                            a->active = 2;
                             S16(a, 0xA8) = 0x4FF;
                             break;
                         case 0:
@@ -2312,15 +2312,15 @@ void func_80053F08(void) {
                             result = 2;
                             break;
                         case 13:
-                            b->unk68 = 0;
+                            b->onFlaggedCell = 0;
                             result = -1;
                             break;
                         case 6:
                         case 11:
                         case 12:
                             result = 2;
-                            a->unk6A = 1;
-                            a->unk0 = 2;
+                            a->scriptControl = 1;
+                            a->active = 2;
                             S16(a, 0xA8) = 0x4FF;
                             break;
                         case 2:
@@ -2388,7 +2388,7 @@ void func_80053F08(void) {
                     if (side >= 0) {
                         s32 result = 1;
 
-                        b->unk68 = 1;
+                        b->onFlaggedCell = 1;
                         b->unk9E = 0;
                         switch (func_800505E8(a, b)) {
                         case 1:
@@ -2399,8 +2399,8 @@ void func_80053F08(void) {
                         case 5:
                         case 10:
                             result = 1;
-                            a->unk6A = 1;
-                            a->unk0 = 2;
+                            a->scriptControl = 1;
+                            a->active = 2;
                             S16(a, 0xA8) = 0x4FF;
                             break;
                         case 0:
@@ -2409,15 +2409,15 @@ void func_80053F08(void) {
                             result = 2;
                             break;
                         case 13:
-                            b->unk68 = 0;
+                            b->onFlaggedCell = 0;
                             result = -1;
                             break;
                         case 6:
                         case 11:
                         case 12:
                             result = 2;
-                            a->unk6A = 1;
-                            a->unk0 = 2;
+                            a->scriptControl = 1;
+                            a->active = 2;
                             S16(a, 0xA8) = 0x4FF;
                             break;
                         case 2:
@@ -2515,7 +2515,7 @@ void func_80054618(void) {
     while (count) {
         a = *outer++;
         count--;
-        if (!(a->unk0 & 1) || !a->unkA5) {
+        if (!(a->active & 1) || !a->unkA5) {
             continue;
         }
         inner = (Obj **)D_1F800224;
@@ -2523,10 +2523,10 @@ void func_80054618(void) {
         while (D_1F80019E) {
             b = *inner++;
             D_1F80019E--;
-            if (!(b->unk0 & 1)) {
+            if (!(b->active & 1)) {
                 continue;
             }
-            switch (b->unk2) {
+            switch (b->type) {
             case 0:
                 func_800529A8((u8 *)a, (u8 *)b);
                 break;
@@ -2582,7 +2582,7 @@ void func_80054618(void) {
                     if (side >= 0) {
                         s32 result = 1;
 
-                        b->unk68 = 1;
+                        b->onFlaggedCell = 1;
                         b->unk9E = 0;
                         switch (func_800505E8(a, b)) {
                         case 1:
@@ -2593,8 +2593,8 @@ void func_80054618(void) {
                         case 5:
                         case 10:
                             result = 1;
-                            a->unk6A = 1;
-                            a->unk0 = 2;
+                            a->scriptControl = 1;
+                            a->active = 2;
                             S16(a, 0xA8) = 0x4FF;
                             break;
                         case 0:
@@ -2603,15 +2603,15 @@ void func_80054618(void) {
                             result = 2;
                             break;
                         case 13:
-                            b->unk68 = 0;
+                            b->onFlaggedCell = 0;
                             result = -1;
                             break;
                         case 6:
                         case 11:
                         case 12:
                             result = 2;
-                            a->unk6A = 1;
-                            a->unk0 = 2;
+                            a->scriptControl = 1;
+                            a->active = 2;
                             S16(a, 0xA8) = 0x4FF;
                             break;
                         case 2:
@@ -2659,7 +2659,7 @@ void func_80054618(void) {
                     if (side >= 0) {
                         s32 result = 1;
 
-                        b->unk68 = 1;
+                        b->onFlaggedCell = 1;
                         b->unk9E = 0;
                         switch (func_800505E8(a, b)) {
                         case 1:
@@ -2670,8 +2670,8 @@ void func_80054618(void) {
                         case 5:
                         case 10:
                             result = 1;
-                            a->unk6A = 1;
-                            a->unk0 = 2;
+                            a->scriptControl = 1;
+                            a->active = 2;
                             S16(a, 0xA8) = 0x4FF;
                             break;
                         case 0:
@@ -2680,15 +2680,15 @@ void func_80054618(void) {
                             result = 2;
                             break;
                         case 13:
-                            b->unk68 = 0;
+                            b->onFlaggedCell = 0;
                             result = -1;
                             break;
                         case 6:
                         case 11:
                         case 12:
                             result = 2;
-                            a->unk6A = 1;
-                            a->unk0 = 2;
+                            a->scriptControl = 1;
+                            a->active = 2;
                             S16(a, 0xA8) = 0x4FF;
                             break;
                         case 2:
@@ -2742,7 +2742,7 @@ void func_80054618(void) {
                     if (side >= 0) {
                         s32 result = 1;
 
-                        b->unk68 = 1;
+                        b->onFlaggedCell = 1;
                         b->unk9E = 0;
                         switch (func_800505E8(a, b)) {
                         case 1:
@@ -2753,8 +2753,8 @@ void func_80054618(void) {
                         case 5:
                         case 10:
                             result = 1;
-                            a->unk6A = 1;
-                            a->unk0 = 2;
+                            a->scriptControl = 1;
+                            a->active = 2;
                             S16(a, 0xA8) = 0x4FF;
                             break;
                         case 0:
@@ -2763,15 +2763,15 @@ void func_80054618(void) {
                             result = 2;
                             break;
                         case 13:
-                            b->unk68 = 0;
+                            b->onFlaggedCell = 0;
                             result = -1;
                             break;
                         case 6:
                         case 11:
                         case 12:
                             result = 2;
-                            a->unk6A = 1;
-                            a->unk0 = 2;
+                            a->scriptControl = 1;
+                            a->active = 2;
                             S16(a, 0xA8) = 0x4FF;
                             break;
                         case 2:
@@ -2878,10 +2878,10 @@ void func_80054D60(Obj *a) {
     while (D_1F80019E) {
         b = *inner++;
         D_1F80019E--;
-        if (!(b->unk0 & 1)) {
+        if (!(b->active & 1)) {
             continue;
         }
-        switch (b->unk2) {
+        switch (b->type) {
         case 0:
             func_80051090(a, b);
             break;
@@ -2972,7 +2972,7 @@ void func_80054D60(Obj *a) {
                     hit = 1;
                 }
                 if (hit) {
-                    if (b->unk2 != 38) {
+                    if (b->type != 38) {
                         ((u8 *)a)[0xA0] = 4;
                     }
                     b->unk69 = 1;
@@ -3008,7 +3008,7 @@ void func_80054D60(Obj *a) {
                     hit = 1;
                 }
                 if (hit) {
-                    if (b->unk2 != 38) {
+                    if (b->type != 38) {
                         ((u8 *)a)[0xA0] = 4;
                     }
                     b->unk69 = 1;
@@ -3066,7 +3066,7 @@ void func_80054D60(Obj *a) {
             {
                 b->unk69 = 0;
                 if (func_80051284((u8 *)a, (u8 *)b) == 1) {
-                    a->unk40->w += b->unk80 << 8;
+                    a->xRef->w += b->velX << 8;
                 }
             }
             break;
@@ -3075,7 +3075,7 @@ void func_80054D60(Obj *a) {
             func_80051284((u8 *)a, (u8 *)b);
 #else
             {
-                switch (b->unkC) {
+                switch (b->variant) {
                 case 3:
                     if (D_8009BCC8 == 1 || (D_8009C62B & 0x40)) {
                         func_80053BB4((u8 *)a, (u8 *)b);
@@ -3157,10 +3157,10 @@ void func_8005548C(Obj *a) {
     while (D_1F80019E) {
         b = *inner++;
         D_1F80019E--;
-        if (!(b->unk0 & 1)) {
+        if (!(b->active & 1)) {
             continue;
         }
-        switch (b->unk2) {
+        switch (b->type) {
         case 0:
             func_80125630(a, b);
             break;
@@ -3189,10 +3189,10 @@ void func_8005548C(Obj *a) {
                 s16 r = func_80051090((u8 *)a, (u8 *)b);
                 if (r != 0) {
                     if (a->unkAC == 1 && r == 1) {
-                        b->unk0 = 2;
-                        b->unk4 = 2;
-                        b->unk5 = 1;
-                        b->unk6 = 0;
+                        b->active = 2;
+                        b->state = 2;
+                        b->substate = 1;
+                        b->substate2 = 0;
                         b->unk69 = 0;
                         *(Obj **)OBJ_PAD_E4(a) = b;
                         a->unkAC = 2;
@@ -3206,10 +3206,10 @@ void func_8005548C(Obj *a) {
                 s16 r = func_80051090((u8 *)a, (u8 *)b);
                 if (r != 0) {
                     if (a->unkAC == 1 && r == 1) {
-                        b->unk0 = 2;
-                        b->unk4 = 2;
-                        b->unk5 = 1;
-                        b->unk6 = 0;
+                        b->active = 2;
+                        b->state = 2;
+                        b->substate = 1;
+                        b->substate2 = 0;
                         b->unk69 = 0;
                         *(Obj **)OBJ_PAD_E4(a) = b;
                         a->unkAC = 2;
@@ -3475,7 +3475,7 @@ void func_80055BA0(void) {
     func_80056E00();
     func_80057188();
     player = &D_800A5398;
-    switch (player->unk0) {
+    switch (player->active) {
     case 0:
         break;
     case 1:
@@ -3497,20 +3497,20 @@ void func_80055BA0(void) {
         if (!(D_8009BCAA | D_8009BCA7)) {
             func_8005548C(player);
 #ifdef VERSION_JP
-            if (D_1F8001D4->unk4C == 1 &&
+            if (D_1F8001D4->exitRequest == 1 &&
                 player->y.h.i > D_800A38EA + 152) {
 #else
-            if (!D_1F8001A4 && D_1F8001D4->unk4C == 1 && D_8009C618 != 3 &&
+            if (!D_1F8001A4 && D_1F8001D4->exitRequest == 1 && D_8009C618 != 3 &&
 #ifdef VERSION_EU
                 player->y.h.i > D_800A38EA + 160) {
 #else
                 player->y.h.i > D_800A38EA + 152) {
 #endif
 #endif
-                player->unk0 = 5;
-                player->unk4 = 2;
-                player->unk5 = 3;
-                player->unk6 = 0;
+                player->active = 5;
+                player->state = 2;
+                player->substate = 3;
+                player->substate2 = 0;
             }
         }
         break;
@@ -3523,20 +3523,20 @@ void func_80055BA0(void) {
 #endif
         if (!(D_8009BCAA | D_8009BCA7)) {
 #ifdef VERSION_JP
-            if (D_1F8001D4->unk4C == 1 &&
+            if (D_1F8001D4->exitRequest == 1 &&
                 player->y.h.i > D_800A38EA + 152) {
 #else
-            if (!D_1F8001A4 && D_1F8001D4->unk4C == 1 && D_8009C618 != 3 &&
+            if (!D_1F8001A4 && D_1F8001D4->exitRequest == 1 && D_8009C618 != 3 &&
 #ifdef VERSION_EU
                 player->y.h.i > D_800A38EA + 160) {
 #else
                 player->y.h.i > D_800A38EA + 152) {
 #endif
 #endif
-                player->unk0 = 5;
-                player->unk4 = 2;
-                player->unk5 = 3;
-                player->unk6 = 0;
+                player->active = 5;
+                player->state = 2;
+                player->substate = 3;
+                player->substate2 = 0;
             }
         }
         break;
@@ -3573,10 +3573,10 @@ s32 func_80055ED4(Obj *a, Obj *b) {
     s16 bx, ax, bw, aw;
     s16 width, height, ah;
 
-    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) >= 91) {
+    if ((u16)(a->xRef2->h.i - b->xRef2->h.i + 45) >= 91) {
         return 0;
     }
-    dx = a->unk40->h.i - b->unk40->h.i;
+    dx = a->xRef->h.i - b->xRef->h.i;
     aw = a->unk6E;
     ax = a->unk6C;
     bx = b->unk6C;
@@ -3600,7 +3600,7 @@ s32 func_80055ED4(Obj *a, Obj *b) {
         x = width;
     }
     if ((u16)(x - dx) < 4) {
-        a->unk40->h.i = b->unk40->h.i + width;
+        a->xRef->h.i = b->xRef->h.i + width;
         a->unk9D = width < 0 ? 2 : 3;
         return 2;
     }
@@ -3621,10 +3621,10 @@ s32 func_8005606C(Obj *a, Obj *b) {
     s16 width, height, ah, sourceY, targetY;
     u16 test;
 
-    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) >= 91) {
+    if ((u16)(a->xRef2->h.i - b->xRef2->h.i + 45) >= 91) {
         return 0;
     }
-    dx = a->unk40->h.i - b->unk40->h.i;
+    dx = a->xRef->h.i - b->xRef->h.i;
     aw = a->unk6E;
     ax = a->unk6C;
     bx = b->unk6C;
@@ -3658,7 +3658,7 @@ s32 func_8005606C(Obj *a, Obj *b) {
         x = width;
     }
     if ((u16)(x - dx) < 4) {
-        a->unk40->h.i = b->unk40->h.i + width;
+        a->xRef->h.i = b->xRef->h.i + width;
         a->unk9D = width < 0 ? 2 : 3;
         return 2;
     }
@@ -3672,7 +3672,7 @@ s32 func_8005606C(Obj *a, Obj *b) {
         a->y.h.i = top;
         return 1;
     }
-    if (a->unk1C == 2 && *(u16 *)&a->unk4 == 0x102) {
+    if (a->dispatchList == 2 && *(u16 *)&a->state == 0x102) {
         return 0;
     }
     a->y.h.i = b->y.h.i + (a->unk70 + (b->unk72 - b->unk70));
@@ -3685,10 +3685,10 @@ s32 func_80056284(Obj *a, Obj *b) {
     s16 bx, ax, bw, aw;
     s16 width, height, ah;
 
-    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) >= 91) {
+    if ((u16)(a->xRef2->h.i - b->xRef2->h.i + 45) >= 91) {
         return 0;
     }
-    dx = a->unk40->h.i - b->unk40->h.i;
+    dx = a->xRef->h.i - b->xRef->h.i;
     aw = a->unk6E;
     ax = a->unk6C;
     bx = b->unk6C;
@@ -3720,7 +3720,7 @@ s32 func_80056284(Obj *a, Obj *b) {
         y = height;
     }
     if (x - dx < y - dy) {
-        a->unk40->h.i = b->unk40->h.i + width;
+        a->xRef->h.i = b->xRef->h.i + width;
         a->unk9D = width < 0 ? 2 : 3;
         return 2;
     }
@@ -3734,7 +3734,7 @@ s32 func_80056284(Obj *a, Obj *b) {
         a->y.h.i = top;
         return 1;
     }
-    if (a->unk1C == 2 && *(u16 *)&a->unk4 == 0x102) {
+    if (a->dispatchList == 2 && *(u16 *)&a->state == 0x102) {
         return 0;
     }
     a->y.h.i = b->y.h.i + height;
@@ -3747,10 +3747,10 @@ s32 func_80056498(Obj *a, Obj *b) {
     s16 bx, ax, bw, aw;
     s16 width, height, ah;
 
-    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) >= 91) {
+    if ((u16)(a->xRef2->h.i - b->xRef2->h.i + 45) >= 91) {
         return 0;
     }
-    dx = a->unk40->h.i - b->unk40->h.i;
+    dx = a->xRef->h.i - b->xRef->h.i;
     aw = a->unk6E;
     ax = a->unk6C;
     bx = b->unk6C;
@@ -3782,7 +3782,7 @@ s32 func_80056498(Obj *a, Obj *b) {
         y = height;
     }
     if (x - dx < y - dy) {
-        a->unk40->h.i = b->unk40->h.i + width;
+        a->xRef->h.i = b->xRef->h.i + width;
         a->unk9D = width < 0 ? 2 : 3;
         return 2;
     }
@@ -3791,9 +3791,9 @@ s32 func_80056498(Obj *a, Obj *b) {
             return 0;
         }
         if (width < 0) {
-            a->unk40->h.i--;
+            a->xRef->h.i--;
         } else {
-            a->unk40->h.i++;
+            a->xRef->h.i++;
         }
         top = b->y.h.i + height;
         a->y.h.frac = 0;
@@ -3801,7 +3801,7 @@ s32 func_80056498(Obj *a, Obj *b) {
         a->y.h.i = top;
         return 1;
     }
-    if (a->unk1C == 2 && *(u16 *)&a->unk4 == 0x102) {
+    if (a->dispatchList == 2 && *(u16 *)&a->state == 0x102) {
         return 0;
     }
     a->y.h.i = b->y.h.i + height;
@@ -3886,16 +3886,16 @@ void func_80056970(Obj *a, Obj *b) {
     s16 ax, aw, ah;
     s16 width, height;
 
-    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) >= 91) {
+    if ((u16)(a->xRef2->h.i - b->xRef2->h.i + 45) >= 91) {
         return;
     }
-    if (a->unk2E & 1) {
+    if (a->dirFlags & 1) {
         ax = a->unk6C;
     } else {
         ax = a->unk6E - a->unk6C;
     }
     width = b->unk6C + ax;
-    dx = a->unk40->h.i - b->unk40->h.i;
+    dx = a->xRef->h.i - b->xRef->h.i;
     aw = a->unk6E;
     if ((u16)(dx + width) > b->unk6E + aw) {
         return;
@@ -3911,7 +3911,7 @@ void func_80056970(Obj *a, Obj *b) {
         dx = -dx;
         width = -width;
     } else {
-        if (a->unk2E & 1) {
+        if (a->dirFlags & 1) {
             ax = aw - a->unk6C;
         } else {
             ax = a->unk6C;
@@ -3920,12 +3920,12 @@ void func_80056970(Obj *a, Obj *b) {
         x = width;
     }
     if ((u16)(x - dx) < 9) {
-        if (a->unk68) {
-            b->unk68 = a->unk68;
-            b->unk2E = a->unk2E & 1;
-            a->unk68 = 0;
+        if (a->onFlaggedCell) {
+            b->onFlaggedCell = a->onFlaggedCell;
+            b->dirFlags = a->dirFlags & 1;
+            a->onFlaggedCell = 0;
         }
-        a->unk40->h.i = b->unk40->h.i + width;
+        a->xRef->h.i = b->xRef->h.i + width;
         if (width < 0) {
             a->unk9D = 2;
         } else {
@@ -3941,14 +3941,14 @@ void func_80056970(Obj *a, Obj *b) {
     a->y.h.frac = 0;
     a->unk69 = 1;
     a->y.h.i = top;
-    if (a->unk1C == 2) {
-        switch (a->unk2) {
+    if (a->dispatchList == 2) {
+        switch (a->type) {
         case 2:
             b->unk69 = 2;
             break;
         case 0x22:
-            a->unk0 = 2;
-            a->unk5 = 5;
+            a->active = 2;
+            a->substate = 5;
             break;
         }
     }
@@ -4029,7 +4029,7 @@ void func_80056E00(void) {
     while (count != 0) {
         a = *outer++;
         count--;
-        if (a->unk0 == 2 || !D_8007EE64[a->unk2]) {
+        if (a->active == 2 || !D_8007EE64[a->type]) {
             continue;
         }
         inner = (Obj **)D_1F80021C;
@@ -4037,10 +4037,10 @@ void func_80056E00(void) {
         while (D_1F80019E != 0) {
             b = *inner++;
             D_1F80019E--;
-            if (b->unk0 == 2) {
+            if (b->active == 2) {
                 continue;
             }
-            switch (b->unk2) {
+            switch (b->type) {
             case 4:
                 if ((s16)func_80055ED4(a, b)) {
                     D_1F80019E = 0;
@@ -4150,7 +4150,7 @@ void func_80057188(void) {
     while (count) {
         a = *outer++;
         count--;
-        if (a->unk0 == 2 || !D_8007EDFC[a->unk2]) {
+        if (a->active == 2 || !D_8007EDFC[a->type]) {
             continue;
         }
         inner = (Obj **)D_1F800224;
@@ -4158,10 +4158,10 @@ void func_80057188(void) {
         while (D_1F80019E) {
             b = *inner++;
             D_1F80019E--;
-            if (!(b->unk0 & 1)) {
+            if (!(b->active & 1)) {
                 continue;
             }
-            switch (b->unk2) {
+            switch (b->type) {
             case 0:
                 func_80056970(a, b);
                 break;
@@ -4197,15 +4197,15 @@ void func_80057188(void) {
                 func_801209E4(a, b);
                 break;
             case 0x20:
-                if ((a->unk2 == 0x22 || a->unk2 == 0x2C) &&
-                    (u16)(a->unk44->h.i - b->unk44->h.i + 45) <= 90 &&
-                    (u16)(a->unk40->h.i - b->unk40->h.i + b->unk6C) <= b->unk6E &&
+                if ((a->type == 0x22 || a->type == 0x2C) &&
+                    (u16)(a->xRef2->h.i - b->xRef2->h.i + 45) <= 90 &&
+                    (u16)(a->xRef->h.i - b->xRef->h.i + b->unk6C) <= b->unk6E &&
                     (u16)(a->y.h.i - b->y.h.i + b->unk70) <= b->unk72) {
-                    a->unk0 = 2;
-                    a->unk4 = 2;
-                    a->unk5 = 0;
-                    a->unk6 = 0;
-                    b->unk6++;
+                    a->active = 2;
+                    a->state = 2;
+                    a->substate = 0;
+                    a->substate2 = 0;
+                    b->substate2++;
                 }
                 break;
             case 0x21:
@@ -4254,7 +4254,7 @@ void func_800574BC(void) {
     while (count) {
         a = *outer++;
         count--;
-        if (!(a->unk0 & 1)) {
+        if (!(a->active & 1)) {
             continue;
         }
         inner = (Obj **)D_1F800224;
@@ -4262,10 +4262,10 @@ void func_800574BC(void) {
         while (D_1F80019E) {
             b = *inner++;
             D_1F80019E--;
-            if (!(b->unk0 & 1)) {
+            if (!(b->active & 1)) {
                 continue;
             }
-            switch (b->unk2) {
+            switch (b->type) {
             case 0:
                 func_80056970(a, b);
                 break;
@@ -4320,7 +4320,7 @@ void func_800574BC(void) {
                     hit = 1;
                 }
                 if (hit) {
-                    b->unk68 = 1;
+                    b->onFlaggedCell = 1;
                 }
                 break;
             }

@@ -174,12 +174,12 @@ u8 *func_80031124(s32 id, s32 mode) {
     skip = 0;
     t = func_800183E4();
     if (t) {
-        t->obj.unk0 = 1;
-        t->obj.unk2 = 0x1C;
+        t->obj.active = 1;
+        t->obj.type = 0x1C;
         t->obj.unkA = 12;
         *(u16 *)((u8 *)t + 0x1E) = 20;
         *(u16 *)((u8 *)t + 0x2C) = 0;
-        t->obj.unkF = 0;
+        t->obj.depth = 0;
         *(s32 *)((u8 *)t + 0x10) = 160 << 16;
         t->obj.z.w = 0;
         t->text.delay = id;
@@ -364,14 +364,14 @@ u8 *func_80031124(s32 id, s32 mode) {
     skip = 0;
     t = func_800183E4();
     if (t) {
-        t->obj.unk0 = 1;
-        t->obj.unk2 = 0x1C;
+        t->obj.active = 1;
+        t->obj.type = 0x1C;
         t->obj.unkA = 12;
         /* Byte offsets keep GCC from reordering initialization around the
            list index load and folding the position reads below. */
         *(u16 *)((u8 *)t + 0x1E) = 20;
         *(u16 *)((u8 *)t + 0x2C) = 0;
-        t->obj.unkF = 0;
+        t->obj.depth = 0;
         *(s32 *)((u8 *)t + 0x10) = 160 << 16;
 #ifdef VERSION_EU
         t->obj.y.w = (212 - (3 - D_8009BCAB) * 20) << 16;

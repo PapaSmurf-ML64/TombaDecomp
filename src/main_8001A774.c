@@ -55,7 +55,7 @@ void func_800E9EF8(void);
 void func_8001A774(void) {
     s32 result;
 
-    switch (D_1F8001D4->unk4A) {
+    switch (D_1F8001D4->mode) {
     case 0:
         SetDispMask(0);
 #ifndef VERSION_JP
@@ -67,7 +67,7 @@ void func_8001A774(void) {
         D_1F8001CE = 0;
         func_800222B8(5);
 #endif
-        D_1F8001D4->unk4A++;
+        D_1F8001D4->mode++;
         break;
     case 1:
         if (D_1F8001CE) {
@@ -78,16 +78,16 @@ void func_8001A774(void) {
             } while (0);
             func_80020AF0(0);
             SetDispMask(1);
-            D_1F8001D4->unk4A++;
+            D_1F8001D4->mode++;
         }
         break;
     case 2:
         D_1F800164 = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
         result = func_800E9438();
         if (result == 1) {
-            D_1F8001D4->unk4A++;
+            D_1F8001D4->mode++;
         } else if (result == -1) {
-            D_1F8001D4->unk4A = 4;
+            D_1F8001D4->mode = 4;
         }
         func_800E9EF8();
         func_8001F6D4();
@@ -97,17 +97,17 @@ void func_8001A774(void) {
         D_8009BCCF = 0;
         func_80020C00(0);
         *(u16 *)((u8 *)D_1F8001D4 + 0x48) = 1;
-        D_1F8001D4->unk4A = 1;
-        D_1F8001D4->unk4C = 0;
-        D_1F8001D4->unk4E = 0;
+        D_1F8001D4->mode = 1;
+        D_1F8001D4->exitRequest = 0;
+        D_1F8001D4->step = 0;
         break;
     case 4:
         func_80020C00(0);
         D_1F8001D0 = 0;
         *(u16 *)((u8 *)D_1F8001D4 + 0x48) = 1;
-        D_1F8001D4->unk4A = 0;
-        D_1F8001D4->unk4C = 0;
-        D_1F8001D4->unk4E = 0;
+        D_1F8001D4->mode = 0;
+        D_1F8001D4->exitRequest = 0;
+        D_1F8001D4->step = 0;
         func_800172C4((int)func_80019844);
         break;
     }
@@ -117,7 +117,7 @@ extern void func_8001A9F0(void), func_8001AC00(void), func_8001D2F0(void), func_
 /* Dispatch on the current thread context mode (unk4A). */
 void func_8001A954(void)
 {
-    switch (D_1F8001D4->unk4A) {
+    switch (D_1F8001D4->mode) {
     case 0: func_8001A9F0(); break;
     case 1: func_8001AC00(); break;
     case 2: func_8001D2F0(); break;
@@ -134,88 +134,88 @@ void func_8001CA84(void);
 void func_8001A9F0(void) {
     u8 *flag;
 
-    switch (D_1F8001D4->unk4C) {
+    switch (D_1F8001D4->exitRequest) {
 #ifdef VERSION_JP
     case 0:
         if (D_1F8001B4) {
-            D_1F8001D4->unk4C = 5;
+            D_1F8001D4->exitRequest = 5;
         } else {
             D_8009EB4C = 0;
             D_1F8001CE = 0;
             func_8001CE80(1);
-            D_1F8001D4->unk4C++;
+            D_1F8001D4->exitRequest++;
         }
         break;
     case 1:
         func_8001CA84();
         if (D_1F8001CE) {
-            D_1F8001D4->unk4C++;
+            D_1F8001D4->exitRequest++;
         }
         break;
     case 2:
         D_1F8001CC = 1;
         D_1F8001CD = 1;
         func_80017154(1, func_8001F1C0);
-        D_1F8001D4->unk4C++;
+        D_1F8001D4->exitRequest++;
         break;
     case 3:
         if (!D_1F8001CC) {
-            D_1F8001D4->unk4C = 5;
+            D_1F8001D4->exitRequest = 5;
         } else if (D_1F8001FC & 0x800) {
             D_1F8001D3 = 1;
-            D_1F8001D4->unk4C = 4;
+            D_1F8001D4->exitRequest = 4;
         }
         break;
     case 4:
         if (!D_1F8001CC) {
-            D_1F8001D4->unk4C = 5;
+            D_1F8001D4->exitRequest = 5;
         }
         break;
     case 5:
 #else
     case 0:
         func_800222B8(9, 1);
-        D_1F8001D4->unk4C++;
+        D_1F8001D4->exitRequest++;
         break;
     case 1:
         if (D_1F8001CE) {
-            D_1F8001D4->unk4C++;
+            D_1F8001D4->exitRequest++;
         }
         break;
     case 2:
         if (D_1F8001B4) {
-            D_1F8001D4->unk4C = 7;
+            D_1F8001D4->exitRequest = 7;
         } else {
             D_8009EB4C = 0;
             D_1F8001CE = 0;
             func_8001CE80(1);
-            D_1F8001D4->unk4C++;
+            D_1F8001D4->exitRequest++;
         }
         break;
     case 3:
         func_8001CA84();
         if (D_1F8001CE) {
-            D_1F8001D4->unk4C++;
+            D_1F8001D4->exitRequest++;
         }
         break;
     case 4:
         D_1F8001CC = 1;
         D_1F8001CD = 1;
         func_80017154(1, func_8001F1C0);
-        D_1F8001D4->unk4C++;
+        D_1F8001D4->exitRequest++;
         break;
     case 5:
         if (!D_1F8001CC) {
-            D_1F8001D4->unk4C = 7;
+            D_1F8001D4->exitRequest = 7;
         } else if (D_1F8001FC & 0x4008) {
             D_1F8001D3 = 1;
             D_1F8001FC = 0;
-            D_1F8001D4->unk4C = 6;
+            D_1F8001D4->exitRequest = 6;
         }
         break;
     case 6:
         if (!D_1F8001CC) {
-            D_1F8001D4->unk4C = 7;
+            D_1F8001D4->exitRequest = 7;
         }
         break;
     case 7:
@@ -224,14 +224,14 @@ void func_8001A9F0(void) {
         *flag = 1;
         /* Keep the initial mode store ahead of the startup flag check. */
         do {
-            D_1F8001D4->unk4C = 1;
+            D_1F8001D4->exitRequest = 1;
         } while (0);
         if (D_1F8001B4) {
-            D_1F8001D4->unk4C = 0;
+            D_1F8001D4->exitRequest = 0;
             *flag = 0;
         }
-        D_1F8001D4->unk4A = 1;
-        D_1F8001D4->unk4E = 0;
+        D_1F8001D4->mode = 1;
+        D_1F8001D4->step = 0;
         do {
             D_8009C610 = D_8009BCC8;
             D_8009C612 = D_8009BCCA;
@@ -260,7 +260,7 @@ void func_8001D29C(void);
 void func_8001AC00(void) {
     s16 pending;
 
-    switch (D_1F8001D4->unk4C) {
+    switch (D_1F8001D4->exitRequest) {
     case 0: func_8001B0A4(); break;
     case 1: func_8001B2B4(); break;
     case 2: func_8001B780(); break;
@@ -273,14 +273,14 @@ void func_8001AC00(void) {
     }
     pending = D_1F8001DC;
     if (pending >= 0 && D_1F8001CE) {
-        D_1F8001D4->unk4C = pending;
-        D_1F8001D4->unk4E = D_1F8001DE;
+        D_1F8001D4->exitRequest = pending;
+        D_1F8001D4->step = D_1F8001DE;
         D_1F8001DC = -1;
     }
 }
 
 /* Advance context sub-state, reset all pools, clear D_1F8001CF. */
-void func_8001AD1C(void) { D_1F8001D4->unk4E++; func_8001758C(); D_1F8001CF = 0; }
+void func_8001AD1C(void) { D_1F8001D4->step++; func_8001758C(); D_1F8001CF = 0; }
 
 extern s8 D_8009B6A8;
 extern u16 D_8007B290;
@@ -408,7 +408,7 @@ void func_8001AD58(void) {
     }
     func_8001CE80(request);
     D_8009EB4C = 0;
-    D_1F8001D4->unk4E++;
+    D_1F8001D4->step++;
 }
 
 /* Run mode 0, including stage selection and the timed transition to a new area. */
@@ -416,10 +416,10 @@ void func_8001B0A4(void) {
     u8 *loaded;
     s16 request;
 
-    switch (D_1F8001D4->unk4E) {
+    switch (D_1F8001D4->step) {
 #ifdef VERSION_JP
     case 0:
-        D_1F8001D4->unk4E++;
+        D_1F8001D4->step++;
         func_8001758C();
         D_1F8001CF = 0;
         break;
@@ -428,7 +428,7 @@ void func_8001B0A4(void) {
         break;
     case 3:
         func_80020FAC();
-        D_1F8001D4->unk4E++;
+        D_1F8001D4->step++;
         func_8001758C();
         D_1F8001CF = 0;
         *(s16 *)&D_1F8001D4->pad50[0xE] = 120;
@@ -451,7 +451,7 @@ void func_8001B0A4(void) {
         }
         func_8001CE80(request);
         D_8009EB4C = 0;
-        D_1F8001D4->unk4E++;
+        D_1F8001D4->step++;
         break;
     case 2:
     case 5:
@@ -460,15 +460,15 @@ void func_8001B0A4(void) {
 #else
     case 0:
         func_800222B8(9, 1);
-        D_1F8001D4->unk4E++;
+        D_1F8001D4->step++;
         break;
     case 1:
         if (D_1F8001CE) {
-            D_1F8001D4->unk4E++;
+            D_1F8001D4->step++;
         }
         break;
     case 2:
-        D_1F8001D4->unk4E++;
+        D_1F8001D4->step++;
         func_8001758C();
         D_1F8001CF = 0;
         break;
@@ -477,7 +477,7 @@ void func_8001B0A4(void) {
         break;
     case 5:
         func_80020FAC();
-        D_1F8001D4->unk4E++;
+        D_1F8001D4->step++;
         func_8001758C();
         D_1F8001CF = 0;
         *(s16 *)&D_1F8001D4->pad50[0xE] = 120;
@@ -502,7 +502,7 @@ void func_8001B0A4(void) {
         }
         func_8001CE80(request);
         D_8009EB4C = 0;
-        D_1F8001D4->unk4E++;
+        D_1F8001D4->step++;
         break;
     case 4:
     case 7:
@@ -521,12 +521,12 @@ void func_8001B2B4(void) {
     u8 *remaining;
     STask *ctx = D_1F8001D4;
 
-    switch (D_1F8001D4->unk4E) {
+    switch (D_1F8001D4->step) {
     case 0:
         func_8001758C();
         func_80017AE0();
         D_1F8001CF = 1;
-        D_1F8001D4->unk4E++;
+        D_1F8001D4->step++;
         func_800243E8();
         func_800246B0();
 #ifdef VERSION_JP
@@ -556,7 +556,7 @@ void func_8001B2B4(void) {
         *counter = *counter + 1;
         func_8001B5A8();
         if (D_8009BCA0.unk0 == 2) {
-            D_1F8001D4->unk4E++;
+            D_1F8001D4->step++;
             func_80020C00(1);
         }
         if (D_1F8001C2) {
@@ -566,7 +566,7 @@ void func_8001B2B4(void) {
 #else
             if ((*held & 8) && (*held & 0x800)) {
 #endif
-                D_1F8001D4->unk4E = 3;
+                D_1F8001D4->step = 3;
             }
         }
         break;
@@ -574,17 +574,17 @@ void func_8001B2B4(void) {
         if (!D_1F8001BB) {
             remaining = &D_8009BCE8;
             if (!--*remaining) {
-                ctx->unk4E = 3;
+                ctx->step = 3;
                 goto save_stage;
             }
         }
         /* Finish both task stores before loading the replacement count. */
         do {
-            ctx->unk4C = 0;
+            ctx->exitRequest = 0;
 #ifdef VERSION_JP
-            ctx->unk4E = 3;
+            ctx->step = 3;
 #else
-            ctx->unk4E = 5;
+            ctx->step = 5;
 #endif
         } while (0);
         D_8009BCD8 = D_8009BCD9;
@@ -611,8 +611,8 @@ save_stage:
         D_8009E3ED = 0;
         D_8009E3EE = 0;
         D_8009E3EF = 0;
-        D_1F8001D4->unk4C = 8;
-        D_1F8001D4->unk4E = 0;
+        D_1F8001D4->exitRequest = 8;
+        D_1F8001D4->step = 0;
         break;
     }
 }
@@ -672,7 +672,7 @@ void func_8001B780(void) {
     u32 *counter;
     u8 unused[8]; /* Preserve the original frame size. */
 
-    switch (D_1F8001D4->unk4E) {
+    switch (D_1F8001D4->step) {
     case 0:
         func_8001758C();
         func_80017AE0();
@@ -686,7 +686,7 @@ void func_8001B780(void) {
         if (D_8009BCCF != 1 || *(s32 *)&D_8009BCC8 == 0x30000) {
             func_8002065C();
         }
-        D_1F8001D4->unk4E++;
+        D_1F8001D4->step++;
 #else
         D_800B0770[0] = 2;
         if (D_8009BCCF != 1 || *(s32 *)&D_8009BCC8 == 0x30000) {
@@ -694,7 +694,7 @@ void func_8001B780(void) {
         }
         /* Keep the step update ahead of the held-button reset. */
         do {
-            D_1F8001D4->unk4E++;
+            D_1F8001D4->step++;
             D_1F8001FC = 0;
         } while (0);
         D_8009C9DC = 0;
@@ -712,7 +712,7 @@ void func_8001B780(void) {
 #else
             if ((*held & 8) && (*held & 0x800)) {
 #endif
-                D_1F8001D4->unk4E = 2;
+                D_1F8001D4->step = 2;
             }
         }
         break;
@@ -723,8 +723,8 @@ void func_8001B780(void) {
         D_8009E3ED = 0;
         D_8009E3EE = 0;
         D_8009E3EF = 0;
-        D_1F8001D4->unk4C = 8;
-        D_1F8001D4->unk4E = 0;
+        D_1F8001D4->exitRequest = 8;
+        D_1F8001D4->step = 0;
         break;
     }
 }
@@ -741,17 +741,17 @@ void func_8001B944(void) {
         STask *ctx = D_1F8001D4;
 
         D_8009C10B[0] = 0;
-        mode = ctx->unk4C;
-        step = ctx->unk4E;
+        mode = ctx->exitRequest;
+        step = ctx->step;
         /* Keep both saved task reads ahead of the menu setup stores. */
         do {
             D_800A3952 = 6;
             D_800A3954 = 0;
             D_800A3956 = 0;
             D_800A3940[0] = 0;
-            ctx->unk4C = 3;
+            ctx->exitRequest = 3;
         } while (0);
-        ctx->unk4E = 0;
+        ctx->step = 0;
         D_1F8003B8 = mode;
         D_1F8003BA = step;
     }
@@ -801,7 +801,7 @@ void func_8001BB1C(void) {
     u16 mode;
     s32 file;
 
-    switch (D_1F8001D4->unk4E) {
+    switch (D_1F8001D4->step) {
     case 0: {
 #ifdef VERSION_JP
         D_1F8001CF = 1;
@@ -821,7 +821,7 @@ void func_8001BB1C(void) {
         D_8009B000 = env.unk16[3];
         D_8009B004 = env.unk16[4];
         D_8009B008 = env.unk16[5];
-        D_1F8001D4->unk4E++;
+        D_1F8001D4->step++;
 #else
         /* Pair the menu colors with the later task and blue values in the same registers. */
         register u8 r __asm__("a0");
@@ -863,11 +863,11 @@ void func_8001BB1C(void) {
         b = 192;
         D_8009D6DF = b;
         D_8009E3EF = b;
-        step = task->unk4E;
+        step = task->step;
         D_8009B000 = red;
         D_8009B004 = green;
         D_8009B008 = blue;
-        task->unk4E = step + 1;
+        task->step = step + 1;
 #endif
         break;
     }
@@ -901,7 +901,7 @@ void func_8001BB1C(void) {
         default:
             break;
         }
-        D_1F8001D4->unk4E++;
+        D_1F8001D4->step++;
         break;
     case 2:
         if (D_1F8001CE) {
@@ -914,7 +914,7 @@ void func_8001BB1C(void) {
             func_8001821C();
             *(u16 *)&D_800A3952 = mode;
             SetDispMask(1);
-            D_1F8001D4->unk4E++;
+            D_1F8001D4->step++;
         }
         break;
     case 3:
@@ -924,7 +924,7 @@ void func_8001BB1C(void) {
 #else
         if (D_1F8001C2 && (D_8009C9D8[0] & 8) && (D_8009C9D8[0] & 0x800)) {
 #endif
-            D_1F8001D4->unk4E = 6;
+            D_1F8001D4->step = 6;
         }
         break;
     case 4: {
@@ -1012,7 +1012,7 @@ load:
 #else
         func_800222B8(file, 1);
 #endif
-        D_1F8001D4->unk4E++;
+        D_1F8001D4->step++;
         break;
     case 5:
         if (D_1F8001CE) {
@@ -1023,13 +1023,13 @@ load:
 #endif
             SetDispMask(1);
             D_1F8001C6 = 0;
-            D_1F8001D4->unk4C = D_1F8003B8;
-            D_1F8001D4->unk4E = D_1F8003BA;
+            D_1F8001D4->exitRequest = D_1F8003B8;
+            D_1F8001D4->step = D_1F8003BA;
         }
         break;
     case 6:
-        D_1F8001D4->unk4C = 8;
-        D_1F8001D4->unk4E = 0;
+        D_1F8001D4->exitRequest = 8;
+        D_1F8001D4->step = 0;
         break;
 #ifndef VERSION_JP
     case 7:
@@ -1044,9 +1044,9 @@ load:
         D_8009E3EF = 0;
         ((u8 *)D_1F8001D4)[0x68] = 1;
         *(u16 *)((u8 *)D_1F8001D4 + 0x48) = 1;
-        D_1F8001D4->unk4A = 1;
-        D_1F8001D4->unk4C = 0;
-        D_1F8001D4->unk4E = 0;
+        D_1F8001D4->mode = 1;
+        D_1F8001D4->exitRequest = 0;
+        D_1F8001D4->step = 0;
         break;
 #endif
     }
@@ -1108,19 +1108,19 @@ void func_8001BF90(void) {
 #ifdef VERSION_JP
     if (result == 2) {
         SetDispMask(0);
-        D_1F8001D4->unk4E = 1;
+        D_1F8001D4->step = 1;
     } else if (result) {
-        D_1F8001D4->unk4E++;
+        D_1F8001D4->step++;
     }
 #else
     mode = *(s16 *)&D_800A3952;
     if (mode == 5 && result == 1) {
-        D_1F8001D4->unk4E = 7;
+        D_1F8001D4->step = 7;
     } else if (mode != 5 && result == 2) {
         SetDispMask(0);
-        D_1F8001D4->unk4E = 1;
+        D_1F8001D4->step = 1;
     } else if (result) {
-        D_1F8001D4->unk4E++;
+        D_1F8001D4->step++;
     }
 #endif
     func_8001F6D4();
@@ -1139,7 +1139,7 @@ void func_8001C104(void) {
     register u32 *counter __asm__("$2");
     volatile u16 *held;
 
-    switch (D_1F8001D4->unk4E) {
+    switch (D_1F8001D4->step) {
     case 0:
         func_8001758C();
         func_80017AE0();
@@ -1152,12 +1152,12 @@ void func_8001C104(void) {
         if (D_8009BCCF != 1) {
             func_8002065C();
         }
-        D_1F8001D4->unk4E++;
+        D_1F8001D4->step++;
         obj = (Obj *)func_80018614();
         if (obj) {
-            obj->unk0 = 1;
-            obj->unk2 = 5;
-            obj->unk3 = 0;
+            obj->active = 1;
+            obj->type = 5;
+            obj->subtype = 0;
             obj->x.h.i = 0;
             obj->y.h.i = 0;
             obj->z.h.i = 0;
@@ -1179,7 +1179,7 @@ void func_8001C104(void) {
 #else
             if ((*held & 8) && (*held & 0x800)) {
 #endif
-                D_1F8001D4->unk4E = 3;
+                D_1F8001D4->step = 3;
             }
         }
         break;
@@ -1191,8 +1191,8 @@ void func_8001C104(void) {
         D_8009E3ED = 0;
         D_8009E3EE = 0;
         D_8009E3EF = 0;
-        D_1F8001D4->unk4C = 8;
-        D_1F8001D4->unk4E = 0;
+        D_1F8001D4->exitRequest = 8;
+        D_1F8001D4->step = 0;
         break;
     }
 }
@@ -1245,7 +1245,7 @@ void func_8001C434(void) {
     register u32 *counter __asm__("$2");
     volatile u16 *held;
 
-    switch (D_1F8001D4->unk4E) {
+    switch (D_1F8001D4->step) {
     case 0:
         func_8001758C();
         func_80017AE0();
@@ -1258,12 +1258,12 @@ void func_8001C434(void) {
         if (D_8009BCCF != 1) {
             func_8002065C();
         }
-        D_1F8001D4->unk4E++;
+        D_1F8001D4->step++;
         obj = (Obj *)func_80018614();
         if (obj) {
-            obj->unk0 = 1;
-            obj->unk2 = 10;
-            obj->unk3 = 0;
+            obj->active = 1;
+            obj->type = 10;
+            obj->subtype = 0;
             obj->x.h.i = 0;
             obj->y.h.i = 0;
             obj->z.h.i = 0;
@@ -1285,7 +1285,7 @@ void func_8001C434(void) {
 #else
             if ((*held & 8) && (*held & 0x800)) {
 #endif
-                D_1F8001D4->unk4E = 3;
+                D_1F8001D4->step = 3;
             }
         }
         break;
@@ -1297,8 +1297,8 @@ void func_8001C434(void) {
         D_8009E3ED = 0;
         D_8009E3EE = 0;
         D_8009E3EF = 0;
-        D_1F8001D4->unk4C = 8;
-        D_1F8001D4->unk4E = 0;
+        D_1F8001D4->exitRequest = 8;
+        D_1F8001D4->step = 0;
         break;
     }
 }
@@ -1350,7 +1350,7 @@ void func_8001C75C(void) {
     register u32 *counter __asm__("$2");
     volatile u16 *held;
 
-    switch (D_1F8001D4->unk4E) {
+    switch (D_1F8001D4->step) {
     case 0:
         func_8001758C();
         func_80017AE0();
@@ -1363,12 +1363,12 @@ void func_8001C75C(void) {
         if (D_8009BCCF != 1) {
             func_8002065C();
         }
-        D_1F8001D4->unk4E++;
+        D_1F8001D4->step++;
         obj = (Obj *)func_80018614();
         if (obj) {
-            obj->unk0 = 1;
-            obj->unk2 = 13;
-            obj->unk3 = 0;
+            obj->active = 1;
+            obj->type = 13;
+            obj->subtype = 0;
             obj->x.h.i = 0;
             obj->y.h.i = 0;
             obj->z.h.i = 0;
@@ -1390,7 +1390,7 @@ void func_8001C75C(void) {
 #else
             if ((*held & 8) && (*held & 0x800)) {
 #endif
-                D_1F8001D4->unk4E = 3;
+                D_1F8001D4->step = 3;
             }
         }
         break;
@@ -1402,8 +1402,8 @@ void func_8001C75C(void) {
         D_8009E3ED = 0;
         D_8009E3EE = 0;
         D_8009E3EF = 0;
-        D_1F8001D4->unk4C = 8;
-        D_1F8001D4->unk4E = 0;
+        D_1F8001D4->exitRequest = 8;
+        D_1F8001D4->step = 0;
         break;
     }
 }
@@ -1699,8 +1699,8 @@ void func_8001CE80(s16 flags) {
 void func_8001CF7C(void) {
     u8 *t = D_80077084[D_8009BCC8 + D_8009EBA0];
     t += D_8009BCCA;
-    D_1F8001D4->unk4C = *t;
-    D_1F8001D4->unk4E = 0;
+    D_1F8001D4->exitRequest = *t;
+    D_1F8001D4->step = 0;
 }
 
 /* Load the requested stage and area, then run the transition for selected changes. */
@@ -1717,22 +1717,22 @@ void func_8001CFCC(void) {
     } *location;
     s32 changed, remapped;
 
-    switch (D_1F8001D4->unk4E) {
+    switch (D_1F8001D4->step) {
 #ifdef VERSION_JP
     case 0:
-        D_1F8001D4->unk4E++;
+        D_1F8001D4->step++;
         D_8009BCCF = 1;
         ((u8 *)&D_8009BCA0)[0x49] = 1;
         break;
     case 1:
         location = (struct StageTransition *)&D_8009BCC8;
         changed = location->stage != D_8009C0FC;
-        D_1F8001D4->unk4E = 2;
+        D_1F8001D4->step = 2;
         if (changed) {
             D_8009BCCF = 2;
             func_80020FAC();
             do {
-                D_1F8001D4->unk4E = 3;
+                D_1F8001D4->step = 3;
             } while (0);
             if (D_8009C0FC == 0) {
                 if (D_8009C0FE == 1 || D_8009C0FE == 2) {
@@ -1771,17 +1771,17 @@ void func_8001CFCC(void) {
 #else
     case 0:
         func_800222B8(9, 1);
-        D_1F8001D4->unk4E++;
+        D_1F8001D4->step++;
         break;
     case 1:
         if (D_1F8001CE) {
-            D_1F8001D4->unk4E++;
+            D_1F8001D4->step++;
         }
         break;
     case 2: {
         /* Keep the step in v1 and finish its update before setting the flags. */
         register STask *ctx __asm__("$2") = D_1F8001D4;
-        ctx->unk4E++;
+        ctx->step++;
         do {
             D_8009BCCF = 1;
             /* Byte at 8009BCE9 within the global state block. */
@@ -1792,13 +1792,13 @@ void func_8001CFCC(void) {
     case 3:
         location = (struct StageTransition *)&D_8009BCC8;
         changed = location->stage != D_8009C0FC;
-        D_1F8001D4->unk4E = 4;
+        D_1F8001D4->step = 4;
         if (changed) {
             D_8009BCCF = 2;
             func_80020FAC();
             /* Advance the step before reading the destination again. */
             do {
-                D_1F8001D4->unk4E = 5;
+                D_1F8001D4->step = 5;
             } while (0);
             if (D_8009C0FC == 0) {
                 if (D_8009C0FE == 1 || D_8009C0FE == 2) {
@@ -1812,7 +1812,7 @@ void func_8001CFCC(void) {
                 ((u8 *)&D_8009BCA0)[0x49] = 0;
             }
         } else if (location->stage == 2 && D_8009BCCA + D_8009C0FE == 1) {
-            D_1F8001D4->unk4E = 5;
+            D_1F8001D4->step = 5;
         }
         location->stage = location->nextStage;
         location->area = location->nextArea;
@@ -1843,28 +1843,28 @@ void func_8001CFCC(void) {
 void func_8001D29C(void)
 {
 #ifdef VERSION_JP
-    switch (D_1F8001D4->unk4E) {
+    switch (D_1F8001D4->step) {
     case 0:
         D_1F8001CF = 1;
         *(s16 *)((u8 *)D_1F8001D4 + 0x5E) = 1;
-        D_1F8001D4->unk4E++;
+        D_1F8001D4->step++;
         break;
     case 1:
         if (--*(s16 *)((u8 *)D_1F8001D4 + 0x5E) <= 0) {
-            D_1F8001D4->unk4E++;
+            D_1F8001D4->step++;
         }
         break;
     case 2:
-        D_1F8001D4->unk4A = 3;
-        D_1F8001D4->unk4C = 0;
+        D_1F8001D4->mode = 3;
+        D_1F8001D4->exitRequest = 0;
         break;
     }
 #else
     D_1F8001CF = 1;
     D_8009D6DD = 0; D_8009D6DE = 0; D_8009D6DF = 0;
     D_8009E3ED = 0; D_8009E3EE = 0; D_8009E3EF = 0;
-    D_1F8001D4->unk4A = 3;
-    D_1F8001D4->unk4C = 0;
+    D_1F8001D4->mode = 3;
+    D_1F8001D4->exitRequest = 0;
 #endif
 }
 
@@ -1873,18 +1873,18 @@ void func_8001D2F0(void) {
     STask *task;
     s16 remaining;
 
-    switch (D_1F8001D4->unk4C) {
+    switch (D_1F8001D4->exitRequest) {
 #ifdef VERSION_JP
     case 0:
         *(s16 *)((u8 *)D_1F8001D4 + 0x5C) = 600;
-        D_1F8001D4->unk4C++;
+        D_1F8001D4->exitRequest++;
         break;
     case 1:
         func_80023AA4(0x60, 0x60, 0, " GAME OVER ");
         task = D_1F8001D4;
         remaining = --*(s16 *)((u8 *)task + 0x5C);
         if (remaining == -1) {
-            task->unk4C++;
+            task->exitRequest++;
         } else if (remaining == 60) {
             func_80020C00(1);
         }
@@ -1894,22 +1894,22 @@ void func_8001D2F0(void) {
         func_80020FAC();
         D_1F8001D0 = 0;
         *(s16 *)((u8 *)D_1F8001D4 + 0x48) = 0;
-        D_1F8001D4->unk4A = 0;
-        D_1F8001D4->unk4C = 0;
-        D_1F8001D4->unk4E = 0;
+        D_1F8001D4->mode = 0;
+        D_1F8001D4->exitRequest = 0;
+        D_1F8001D4->step = 0;
         func_800172C4((int)func_80019844);
         break;
 #else
     case 0:
         *(s16 *)((u8 *)D_1F8001D4 + 0x5C) = 240;
-        D_1F8001D4->unk4E = 0;
-        D_1F8001D4->unk4C++;
+        D_1F8001D4->step = 0;
+        D_1F8001D4->exitRequest++;
         D_1F8001CE = 0;
         func_800222B8(0x5D, 1);
         break;
     case 1:
         if (D_1F8001CE) {
-            D_1F8001D4->unk4C++;
+            D_1F8001D4->exitRequest++;
         }
         break;
     case 2:
@@ -1917,7 +1917,7 @@ void func_8001D2F0(void) {
         task = D_1F8001D4;
         remaining = --*(s16 *)((u8 *)task + 0x5C);
         if (remaining == -1) {
-            task->unk4C++;
+            task->exitRequest++;
         } else {
             if (remaining > 60 && (D_1F8001FC & 0x6008)) {
                 *(s16 *)((u8 *)task + 0x5C) = 60;
@@ -1932,9 +1932,9 @@ void func_8001D2F0(void) {
         func_80020FAC();
         D_1F8001D0 = 0;
         *(s16 *)((u8 *)D_1F8001D4 + 0x48) = 1;
-        D_1F8001D4->unk4A = 0;
-        D_1F8001D4->unk4C = 0;
-        D_1F8001D4->unk4E = 0;
+        D_1F8001D4->mode = 0;
+        D_1F8001D4->exitRequest = 0;
+        D_1F8001D4->step = 0;
         func_800172C4((int)func_80019844);
         break;
 #endif
@@ -1948,25 +1948,25 @@ void func_8001D480(void) {
     s16 remaining;
 #endif
 
-    switch (D_1F8001D4->unk4C) {
+    switch (D_1F8001D4->exitRequest) {
 #ifdef VERSION_JP
     case 0:
         func_80020C00(0);
         *(s16 *)((u8 *)D_1F8001D4 + 0x5C) = 90;
-        D_1F8001D4->unk4C++;
+        D_1F8001D4->exitRequest++;
         func_80020FAC();
         break;
     case 1:
         func_80023AA4(0x60, 0x60, 0, " GAME OVER ");
         if (--*(s16 *)((u8 *)D_1F8001D4 + 0x5C) <= 0) {
-            D_1F8001D4->unk4C++;
+            D_1F8001D4->exitRequest++;
         }
         break;
     case 2:
         *(s16 *)((u8 *)D_1F8001D4 + 0x48) = 1;
-        D_1F8001D4->unk4A = 0;
-        D_1F8001D4->unk4C = 0;
-        D_1F8001D4->unk4E = 0;
+        D_1F8001D4->mode = 0;
+        D_1F8001D4->exitRequest = 0;
+        D_1F8001D4->step = 0;
         D_1F8001D0 = 0;
         func_800172C4((int)func_80019844);
         break;
@@ -1975,8 +1975,8 @@ void func_8001D480(void) {
         func_80028CE4();
         func_80020C00(0);
         *(s16 *)((u8 *)D_1F8001D4 + 0x5C) = 240;
-        D_1F8001D4->unk4E = 0;
-        D_1F8001D4->unk4C++;
+        D_1F8001D4->step = 0;
+        D_1F8001D4->exitRequest++;
         func_80020FAC();
         D_1F8001CE = 0;
         func_800222B8(0x5D, 1);
@@ -1984,7 +1984,7 @@ void func_8001D480(void) {
     case 1:
         if (D_1F8001CE) {
             SetDispMask(1);
-            D_1F8001D4->unk4C++;
+            D_1F8001D4->exitRequest++;
         }
         break;
     case 2:
@@ -1992,16 +1992,16 @@ void func_8001D480(void) {
         task = D_1F8001D4;
         remaining = --*(s16 *)((u8 *)task + 0x5C);
         if (remaining == -1) {
-            task->unk4C++;
+            task->exitRequest++;
         } else if (remaining < 200 && (D_1F8001FC & 0x6008)) {
             *(s16 *)((u8 *)task + 0x5C) = 0;
         }
         break;
     case 3:
         *(s16 *)((u8 *)D_1F8001D4 + 0x48) = 1;
-        D_1F8001D4->unk4A = 0;
-        D_1F8001D4->unk4C = 0;
-        D_1F8001D4->unk4E = 0;
+        D_1F8001D4->mode = 0;
+        D_1F8001D4->exitRequest = 0;
+        D_1F8001D4->step = 0;
         D_1F8001D0 = 0;
         func_800172C4((int)func_80019844);
         break;
@@ -2012,15 +2012,15 @@ void func_8001D480(void) {
 /* Save the current task substates and start the mode transition. */
 void func_8001D610(s32 mode) {
     volatile STask *ctx = D_1F8001D4;
-    u16 previous_state = ctx->unk4C;
-    u16 previous_step = ctx->unk4E;
+    u16 previous_state = ctx->exitRequest;
+    u16 previous_step = ctx->step;
 
     D_800A3940[0] = 0;
     D_800A3941 = 0;
     D_800A3952 = mode;
     D_800A3956 = 0;
-    ctx->unk4C = 3;
-    ctx->unk4E = 0;
+    ctx->exitRequest = 3;
+    ctx->step = 0;
     D_1F8003B8 = previous_state;
     D_1F8003BA = previous_step;
 }
@@ -2031,7 +2031,7 @@ void func_8001D668(u16 a, u16 b, u16 c)
 {
     D_800A3952 = a; D_800A3954 = b; D_800A3956 = c;
     D_800A3940[0] = 0;
-    D_1F8001D4->unk4C = 3; D_1F8001D4->unk4E = 0;
+    D_1F8001D4->exitRequest = 3; D_1F8001D4->step = 0;
     func_80020058(10, 10);
 }
 #endif
@@ -2063,16 +2063,16 @@ void func_8001D6C0(void) {
             D_8009C10B[0] = 0;
         } else if (D_1F8001FC & D_1F8003C8) {
             func_80021180(0);
-            D_1F8003B8 = D_1F8001D4->unk4C;
-            D_1F8003BA = D_1F8001D4->unk4E;
+            D_1F8003B8 = D_1F8001D4->exitRequest;
+            D_1F8003BA = D_1F8001D4->step;
             switch (D_8009C10B[0]) {
             case 0:
                 D_800A3952 = 1;
                 D_800A3956 = 4;
                 D_800A3954 = 0;
                 D_800A3940[0] = 0;
-                D_1F8001D4->unk4C = 3;
-                D_1F8001D4->unk4E = 0;
+                D_1F8001D4->exitRequest = 3;
+                D_1F8001D4->step = 0;
                 func_80020058(10, 10);
                 break;
             case 1:
@@ -2080,8 +2080,8 @@ void func_8001D6C0(void) {
                 D_800A3956 = 5;
                 D_800A3954 = 0;
                 D_800A3940[0] = 0;
-                D_1F8001D4->unk4C = 3;
-                D_1F8001D4->unk4E = 0;
+                D_1F8001D4->exitRequest = 3;
+                D_1F8001D4->step = 0;
                 func_80020058(10, 10);
                 break;
             case 2:
@@ -2089,8 +2089,8 @@ void func_8001D6C0(void) {
                 *(u16 *)&D_800A3952 = 0;
                 D_800A3954 = 0;
                 D_800A3940[0] = 0;
-                D_1F8001D4->unk4C = 3;
-                D_1F8001D4->unk4E = 0;
+                D_1F8001D4->exitRequest = 3;
+                D_1F8001D4->step = 0;
                 func_80020058(10, 10);
                 break;
             case 3:
@@ -2098,8 +2098,8 @@ void func_8001D6C0(void) {
                 D_800A3954 = 0;
                 D_800A3956 = 7;
                 D_800A3940[0] = 0;
-                D_1F8001D4->unk4C = 3;
-                D_1F8001D4->unk4E = 0;
+                D_1F8001D4->exitRequest = 3;
+                D_1F8001D4->step = 0;
                 func_80020058(10, 10);
                 break;
             case 4:
@@ -2107,8 +2107,8 @@ void func_8001D6C0(void) {
                 D_800A3956 = 4;
                 D_800A3954 = 0;
                 D_800A3940[0] = 0;
-                D_1F8001D4->unk4C = 3;
-                D_1F8001D4->unk4E = 0;
+                D_1F8001D4->exitRequest = 3;
+                D_1F8001D4->step = 0;
                 func_80020058(10, 10);
                 break;
             }
@@ -2167,15 +2167,15 @@ void func_8001D6C0(void) {
                 task = D_1F8001D4;
                 /* A halfword cursor and plain menu writes keep the mode and
                    step loads together and the second sound argument late. */
-                saved = &task->unk4C;
+                saved = &task->exitRequest;
                 mode = *saved++;
                 step = *saved;
                 *(u16 *)&D_800A3952 = 7;
                 *(u16 *)&D_800A3956 = 4;
                 D_800A3954 = 0;
                 D_800A3940[0] = 0;
-                task->unk4C = 3;
-                task->unk4E = 0;
+                task->exitRequest = 3;
+                task->step = 0;
                 D_1F8003B8 = mode;
                 D_1F8003BA = step;
                 func_80020058(10, 10);
@@ -2207,8 +2207,8 @@ void func_8001D6C0(void) {
                 D_1F8003CD = 1;
                 func_8001FFE8(41);
             } else if (D_1F8001FC & 0x4000) {
-                D_1F8003B8 = D_1F8001D4->unk4C;
-                D_1F8003BA = D_1F8001D4->unk4E;
+                D_1F8003B8 = D_1F8001D4->exitRequest;
+                D_1F8003BA = D_1F8001D4->step;
                 choice = D_8009C10B[0];
                 /* Plain writes to the menu ID in cases 0 and 2 let GCC
                    share the transition code across all four cases. */
@@ -2218,8 +2218,8 @@ void func_8001D6C0(void) {
                     *(u16 *)&D_800A3952 = one;
                     D_800A3954 = 0;
                     D_800A3940[0] = 0;
-                    D_1F8001D4->unk4C = 3;
-                    D_1F8001D4->unk4E = 0;
+                    D_1F8001D4->exitRequest = 3;
+                    D_1F8001D4->step = 0;
                     func_80020058(10, 10);
                     break;
                 case 1:
@@ -2227,8 +2227,8 @@ void func_8001D6C0(void) {
                     D_800A3956 = 5;
                     D_800A3954 = 0;
                     D_800A3940[0] = 0;
-                    D_1F8001D4->unk4C = 3;
-                    D_1F8001D4->unk4E = 0;
+                    D_1F8001D4->exitRequest = 3;
+                    D_1F8001D4->step = 0;
                     func_80020058(10, 10);
                     break;
                 case 2:
@@ -2236,8 +2236,8 @@ void func_8001D6C0(void) {
                     *(u16 *)&D_800A3952 = 0;
                     D_800A3954 = 0;
                     D_800A3940[0] = 0;
-                    D_1F8001D4->unk4C = 3;
-                    D_1F8001D4->unk4E = 0;
+                    D_1F8001D4->exitRequest = 3;
+                    D_1F8001D4->step = 0;
                     func_80020058(10, 10);
                     break;
                 case 3:
@@ -2245,8 +2245,8 @@ void func_8001D6C0(void) {
                     D_800A3952 = choice;
                     D_800A3954 = 0;
                     D_800A3940[0] = 0;
-                    D_1F8001D4->unk4C = 3;
-                    D_1F8001D4->unk4E = 0;
+                    D_1F8001D4->exitRequest = 3;
+                    D_1F8001D4->step = 0;
                     func_80020058(10, 10);
                     break;
                 }
@@ -2293,20 +2293,20 @@ void func_8001D6C0(void) {
                         SetDispMask(0);
                         func_80020FAC();
                         *(s16 *)((u8 *)D_1F8001D4 + 0x48) = 1;
-                        D_1F8001D4->unk4A = 3;
-                        D_1F8001D4->unk4C = 3;
+                        D_1F8001D4->mode = 3;
+                        D_1F8001D4->exitRequest = 3;
                     } else {
                         func_80020058(10, 10);
                         /* Keep both task reads ahead of the menu writes. */
                         ctx = D_1F8001D4;
-                        savedMode = ctx->unk4C;
-                        savedStep = ctx->unk4E;
+                        savedMode = ctx->exitRequest;
+                        savedStep = ctx->step;
                         D_800A3952 = 5;
                         D_800A3940[0] = 0;
                         D_800A3941 = 0;
                         D_800A3956 = 0;
-                        ctx->unk4C = 3;
-                        ctx->unk4E = 0;
+                        ctx->exitRequest = 3;
+                        ctx->step = 0;
                         D_1F8003B8 = savedMode;
                         D_1F8003BA = savedStep;
                     }

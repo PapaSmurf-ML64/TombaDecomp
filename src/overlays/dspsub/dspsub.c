@@ -466,7 +466,7 @@ s32 func_800E7D58(s32 item) {
         D_800A539C = 1;
         D_800A539D = 48;
         D_800A539E = 0;
-        D_800A5398.unk0 = 3;
+        D_800A5398.active = 3;
         D_8009BCA8 = 1;
         D_8009BCA9 = item;
         return 1;
@@ -478,7 +478,7 @@ s32 func_800E7D58(s32 item) {
         D_800A539C = 1;
         D_800A539D = 48;
         D_800A539E = 0;
-        D_800A5398.unk0 = 3;
+        D_800A5398.active = 3;
         D_8009BCA8 = 1;
         D_8009BCA9 = item;
         return 1;
@@ -490,7 +490,7 @@ s32 func_800E7D58(s32 item) {
         D_800A539C = 1;
         D_800A539D = 48;
         D_800A539E = 0;
-        D_800A5398.unk0 = 3;
+        D_800A5398.active = 3;
         D_8009BCA8 = 1;
         D_8009BCA9 = item;
         return 1;
@@ -502,7 +502,7 @@ s32 func_800E7D58(s32 item) {
         D_800A539C = 1;
         D_800A539D = 48;
         D_800A539E = 0;
-        D_800A5398.unk0 = 3;
+        D_800A5398.active = 3;
         D_8009BCA8 = 1;
         D_8009BCA9 = item;
         return 1;
@@ -515,16 +515,16 @@ s32 func_800E7D58(s32 item) {
             model = *modelPtr;
             base = *modelPtr;
             offset = *(s32 *)(model + 0x24);
-            obj->unk1C = 4;
-            obj->unk2 = 18;
-            obj->unk3 = 1;
+            obj->dispatchList = 4;
+            obj->type = 18;
+            obj->subtype = 1;
             obj->unkA4 = 0;
-            obj->unk6B = 0;
-            obj->unk0 = 2;
-            obj->unkC = 0;
-            obj->unk2E = 0;
+            obj->brightness = 0;
+            obj->active = 2;
+            obj->variant = 0;
+            obj->dirFlags = 0;
             obj->unkA = 17;
-            obj->unkF = 0;
+            obj->depth = 0;
             *(u8 **)&obj->pad9F[1] = base + offset;
             func_80029944(11, count);
             D_8009C122 = 2;
@@ -922,7 +922,7 @@ void func_800E91F0(D3Ctx *ctx) {
     DPosition *p;
     s16 frame;
 
-    switch (ctx->unk12) {
+    switch (ctx->cursorCol) {
     case 0:
     case 1:
     case 2:
@@ -941,18 +941,18 @@ void func_800E91F0(D3Ctx *ctx) {
         D_8011030C.y = p->y;
         D_8011030C.page = ctx->unk10 + p->page;
         D_8011030C.clut = 0x7C15;
-        frame = D_801084D4[ctx->unk12][p->index];
+        frame = D_801084D4[ctx->cursorCol][p->index];
         if (frame != -1) {
-            D_8011030C.frame = ((void **)ctx->unk48[4])[frame];
+            D_8011030C.frame = ((void **)ctx->handlers[4])[frame];
             func_800EA5F4(1);
-            if (p->index == ctx->unk16) {
+            if (p->index == ctx->cursorRow) {
                 D_8011030C.x = p->x - 10;
                 D_8011030C.y = p->y - 5;
                 D_8011030C.page = ctx->unk10;
                 D_8011030C.clut = 0x79D2;
-                D_8011030C.frame = ((void **)ctx->unk48[0])[5];
+                D_8011030C.frame = ((void **)ctx->handlers[0])[5];
                 func_800EA5F4(1);
-                if (ctx->unk12 == 3) {
+                if (ctx->cursorCol == 3) {
                     D_8011030C.x = p->x + 22;
                 } else {
                     D_8011030C.x = p->x + 30;
@@ -960,7 +960,7 @@ void func_800E91F0(D3Ctx *ctx) {
                 D_8011030C.y = p->y - 5;
                 D_8011030C.page = ctx->unk10;
                 D_8011030C.clut = 0x7A12;
-                D_8011030C.frame = ((void **)ctx->unk48[0])[6];
+                D_8011030C.frame = ((void **)ctx->handlers[0])[6];
                 func_800EA5F4(1);
             }
         }
@@ -968,24 +968,24 @@ void func_800E91F0(D3Ctx *ctx) {
         D_8011030C.x = p->x;
         D_8011030C.y = p->y;
         D_8011030C.page = ctx->unk10 + p->page;
-        frame = D_801084D4[ctx->unk12][p->index];
+        frame = D_801084D4[ctx->cursorCol][p->index];
         if (frame != -1) {
             if (p->index < 4) {
-                if (p->index == ctx->unk16) {
+                if (p->index == ctx->cursorRow) {
                     D_8011030C.clut = 0xF912;
-                    D_8011030C.frame = ((void **)ctx->unk48[0])[7];
+                    D_8011030C.frame = ((void **)ctx->handlers[0])[7];
                     func_800EA5F4(2);
                     D_8011030C.clut = 0x7BD2;
                 } else {
                     D_8011030C.clut = 0x7912;
                 }
-            } else if (p->index == ctx->unk16) {
+            } else if (p->index == ctx->cursorRow) {
                 D_8011030C.clut = 0x7F52;
-            } else if ((p->index == 4 && ctx->unk12 == 1) ||
-                       (p->index == 5 && ctx->unk12 == 2) ||
-                       (p->index == 6 && ctx->unk12 == 0) ||
-                       (p->index == 7 && ctx->unk12 == 3) ||
-                       (p->index == 4 && ctx->unk12 == 7)) {
+            } else if ((p->index == 4 && ctx->cursorCol == 1) ||
+                       (p->index == 5 && ctx->cursorCol == 2) ||
+                       (p->index == 6 && ctx->cursorCol == 0) ||
+                       (p->index == 7 && ctx->cursorCol == 3) ||
+                       (p->index == 4 && ctx->cursorCol == 7)) {
                 D_8011030C.clut = 0x7F92;
             } else {
                 D_8011030C.clut = 0x7852;
@@ -1004,7 +1004,7 @@ void func_800E91F0(D3Ctx *ctx) {
                 D_8011030C.frame = D_800FD97C[1];
                 func_800EA7E8(1);
             } else {
-                D_8011030C.frame = ((void **)ctx->unk48[0])[frame];
+                D_8011030C.frame = ((void **)ctx->handlers[0])[frame];
                 func_800EA5F4(1);
             }
         }
@@ -1053,7 +1053,7 @@ void func_800E94B8(D3Ctx *ctx) {
                 index = 0;
             }
             if (D_8009C10C[index] == 255) {
-                D_80110314 = ((void **)ctx->unk48[7])[index];
+                D_80110314 = ((void **)ctx->handlers[7])[index];
                 func_800EA5F4(1);
             }
         }
@@ -1173,7 +1173,7 @@ void func_800E9900(D3Ctx *ctx) {
             row->y = y;
             D_80110310 = ctx->unk10;
             row->clut = 0x7C15;
-            D_80110314 = ((void **)ctx->unk48[5])[*d++];
+            D_80110314 = ((void **)ctx->handlers[5])[*d++];
             func_800EA5F4(1);
         }
     }
@@ -1187,7 +1187,7 @@ void func_800E9900(D3Ctx *ctx) {
     /* Read the raw halfword after writing the separator position. */
     D_80110310 = *(u16 *)&ctx->unk10;
     D_80110312 = 0x7C15;
-    D_80110314 = (*(void ***)&ctx->unk48[4])[24];
+    D_80110314 = (*(void ***)&ctx->handlers[4])[24];
     func_800EA5F4(1);
 
     count = 0;
@@ -1223,7 +1223,7 @@ void func_800E9900(D3Ctx *ctx) {
             row->y = y;
             D_80110310 = ctx->unk10;
             row->clut = 0x7C15;
-            D_80110314 = ((void **)ctx->unk48[5])[*d++];
+            D_80110314 = ((void **)ctx->handlers[5])[*d++];
             func_800EA5F4(1);
         }
     }
@@ -1370,7 +1370,7 @@ void func_800E9C0C(D3Ctx *ctx) {
                 }
                 break;
             }
-            func_800EAA60(D_80109298[index], selected, marked, ctx->unk16);
+            func_800EAA60(D_80109298[index], selected, marked, ctx->cursorRow);
         }
     }
 }
@@ -1418,23 +1418,23 @@ void func_800E9FA8(D3Ctx *ctx) {
                 D_8011030C.y += 16;
 #endif
                 D_8011030C.page = ctx->unk10;
-                D_8011030C.frame = ((void **)ctx->unk48[5])[10];
+                D_8011030C.frame = ((void **)ctx->handlers[5])[10];
                 func_800EA5F4(1);
 #ifdef VERSION_JP
                 if (count >= 10) {
                     D_8011030C.x += 10;
-                    D_8011030C.frame = ((void **)ctx->unk48[5])[count / 10 % 10];
+                    D_8011030C.frame = ((void **)ctx->handlers[5])[count / 10 % 10];
                     func_800EA5F4(1);
                 }
 #else
                 D_8011030C.x += 10;
                 if (count >= 10) {
-                    D_8011030C.frame = ((void **)ctx->unk48[5])[count / 10 % 10];
+                    D_8011030C.frame = ((void **)ctx->handlers[5])[count / 10 % 10];
                     func_800EA5F4(1);
                 }
 #endif
                 D_8011030C.x += 10;
-                D_8011030C.frame = ((void **)ctx->unk48[5])[count % 10];
+                D_8011030C.frame = ((void **)ctx->handlers[5])[count % 10];
                 func_800EA5F4(1);
             }
         }
@@ -1459,12 +1459,12 @@ void func_800EA228(D3Ctx *ctx, s32 total) {
             if (digit == 0) {
                 continue;
             }
-            D_8011030C.frame = ((void **)ctx->unk48[5])[digit];
+            D_8011030C.frame = ((void **)ctx->handlers[5])[digit];
             func_800EA5F4(1);
             break;
         case -2:
             digit = (ctx->pad14 + 1) % 10;
-            D_8011030C.frame = ((void **)ctx->unk48[5])[digit];
+            D_8011030C.frame = ((void **)ctx->handlers[5])[digit];
             func_800EA5F4(1);
             break;
         case -3:
@@ -1472,16 +1472,16 @@ void func_800EA228(D3Ctx *ctx, s32 total) {
             if (digit == 0) {
                 continue;
             }
-            D_8011030C.frame = ((void **)ctx->unk48[5])[digit];
+            D_8011030C.frame = ((void **)ctx->handlers[5])[digit];
             func_800EA5F4(1);
             break;
         case -4:
             digit = total % 10;
-            D_8011030C.frame = ((void **)ctx->unk48[5])[digit];
+            D_8011030C.frame = ((void **)ctx->handlers[5])[digit];
             func_800EA5F4(1);
             break;
         default:
-            D_8011030C.frame = ((void **)ctx->unk48[4])[pos->index];
+            D_8011030C.frame = ((void **)ctx->handlers[4])[pos->index];
             func_800EA5F4(1);
             break;
         }
@@ -1498,7 +1498,7 @@ void func_800EA448(D3Ctx *ctx, s32 slot) {
     D_8011030C.y = pos->y;
     D_8011030C.page = ctx->unk10 + pos->page;
     D_8011030C.clut = 0x7C15;
-    D_8011030C.frame = ((void **)ctx->unk48[4])[pos->index];
+    D_8011030C.frame = ((void **)ctx->handlers[4])[pos->index];
     func_800EA5F4(1);
     percent = (60 - D_8009C104[slot]) * 100 / 60;
     offset = 0;
@@ -1509,7 +1509,7 @@ void func_800EA448(D3Ctx *ctx, s32 slot) {
         D_8011030C.x = pos->x + 38;
 #endif
         D_8011030C.y = pos->y;
-        D_8011030C.frame = ((void **)ctx->unk48[5])[1];
+        D_8011030C.frame = ((void **)ctx->handlers[5])[1];
         func_800EA5F4(1);
         offset = 8;
     }
@@ -1517,17 +1517,17 @@ void func_800EA448(D3Ctx *ctx, s32 slot) {
     if (percent >= 10) {
         D_8011030C.x = pos->x + (s16)(offset + 30);
         D_8011030C.y = pos->y;
-        D_8011030C.frame = ((void **)ctx->unk48[5])[percent / 10 % 10];
+        D_8011030C.frame = ((void **)ctx->handlers[5])[percent / 10 % 10];
         func_800EA5F4(1);
     }
     D_8011030C.x = pos->x + (s16)(offset + 40);
     D_8011030C.y = pos->y;
-    D_8011030C.frame = ((void **)ctx->unk48[5])[percent % 10];
+    D_8011030C.frame = ((void **)ctx->handlers[5])[percent % 10];
     func_800EA5F4(1);
 #else
     D_8011030C.x = pos->x + (s16)(offset + 38);
     D_8011030C.y = pos->y;
-    D_8011030C.frame = ((void **)ctx->unk48[5])[percent / 10 % 10];
+    D_8011030C.frame = ((void **)ctx->handlers[5])[percent / 10 % 10];
     func_800EA5F4(1);
 #endif
 }
@@ -2042,23 +2042,23 @@ void func_800EB648(D3Ctx *ctx) {
         D_1F8003A4 = D_800F6C48;
 #ifdef VERSION_JP
         *(void **)((u8 *)ctx + 0x20) = D_80103BD8;
-        ctx->unk48[0] = D_800FD950;
-        ctx->unk48[1] = D_800FD990;
-        ctx->unk48[2] = D_800FD984;
-        ctx->unk48[3] = D_80104314;
-        ctx->unk48[4] = D_80104330;
+        ctx->handlers[0] = D_800FD950;
+        ctx->handlers[1] = D_800FD990;
+        ctx->handlers[2] = D_800FD984;
+        ctx->handlers[3] = D_80104314;
+        ctx->handlers[4] = D_80104330;
 #else
-        ctx->unk48[0] = D_800FD950;
-        ctx->unk48[1] = D_800FD990;
-        ctx->unk48[2] = D_800FD984;
+        ctx->handlers[0] = D_800FD950;
+        ctx->handlers[1] = D_800FD990;
+        ctx->handlers[2] = D_800FD984;
         /* These views of the contiguous pointer tables repeat D_800FD984 and
            D_800FD990 without GCC reusing their earlier address loads. */
-        ctx->unk48[3] = &D_800FD97C[2];
-        ctx->unk48[4] = &D_800FD948[18];
+        ctx->handlers[3] = &D_800FD97C[2];
+        ctx->handlers[4] = &D_800FD948[18];
 #endif
-        ctx->unk48[5] = D_800FD9F4;
-        ctx->unk48[6] = D_800FDD20;
-        ctx->unk48[7] = D_800FDA20;
+        ctx->handlers[5] = D_800FD9F4;
+        ctx->handlers[6] = D_800FDD20;
+        ctx->handlers[7] = D_800FDA20;
         ctx->unk10 = 1;
         ctx->unk1E = -1;
     }
@@ -2066,27 +2066,27 @@ void func_800EB648(D3Ctx *ctx) {
 
 /* Move the cursor to the opposite row for the current column. */
 s32 func_800EB72C(D3Ctx *ctx) {
-    if (ctx->unk16 < 4) {
-        switch ((s32)ctx->unk12) {
+    if (ctx->cursorRow < 4) {
+        switch ((s32)ctx->cursorCol) {
         case 0:
-            ctx->unk16 += 4;
+            ctx->cursorRow += 4;
             return 1;
         case 1:
-            if (ctx->unk16 >= 3) {
-                ctx->unk16 = 2;
+            if (ctx->cursorRow >= 3) {
+                ctx->cursorRow = 2;
                 return 1;
             }
             break;
         /* Keep these cases separate so GCC emits the same switch in each caller. */
         case 2:
-            if (ctx->unk16 > 0) {
-                ctx->unk16 = 0;
+            if (ctx->cursorRow > 0) {
+                ctx->cursorRow = 0;
                 return 1;
             }
             break;
         case 3:
-            if (ctx->unk16 > 0) {
-                ctx->unk16 = 0;
+            if (ctx->cursorRow > 0) {
+                ctx->cursorRow = 0;
                 return 1;
             }
             break;
@@ -2103,27 +2103,27 @@ s32 func_800EB7BC(D3Ctx *ctx, s32 mode) {
     u16 buttons = D_1F8001FC;
 
     if (buttons & 0x8000) {
-        s32 limit = (ctx->unk12 == 0) ? 7 : 3;
-        if (ctx->unk16 > limit) {
-            ctx->unk16 -= 4;
-            if (ctx->unk16 < 4) {
-                switch ((s32)ctx->unk12) {
+        s32 limit = (ctx->cursorCol == 0) ? 7 : 3;
+        if (ctx->cursorRow > limit) {
+            ctx->cursorRow -= 4;
+            if (ctx->cursorRow < 4) {
+                switch ((s32)ctx->cursorCol) {
                 case 0:
-                    ctx->unk16 += 4;
+                    ctx->cursorRow += 4;
                     break;
                 case 1:
-                    if (ctx->unk16 >= 3) {
-                        ctx->unk16 = 2;
+                    if (ctx->cursorRow >= 3) {
+                        ctx->cursorRow = 2;
                     }
                     break;
                 case 2:
-                    if (ctx->unk16 > 0) {
-                        ctx->unk16 = 0;
+                    if (ctx->cursorRow > 0) {
+                        ctx->cursorRow = 0;
                     }
                     break;
                 case 3:
-                    if (ctx->unk16 > 0) {
-                        ctx->unk16 = 0;
+                    if (ctx->cursorRow > 0) {
+                        ctx->cursorRow = 0;
                     }
                     break;
                 }
@@ -2134,29 +2134,29 @@ s32 func_800EB7BC(D3Ctx *ctx, s32 mode) {
         }
         return 1;
     } else if (buttons & 0x2000) {
-        if (ctx->unk16 < 8) {
-            ctx->unk16 += 4;
-            if (ctx->unk16 >= 8) {
-                ctx->unk16 = 11;
+        if (ctx->cursorRow < 8) {
+            ctx->cursorRow += 4;
+            if (ctx->cursorRow >= 8) {
+                ctx->cursorRow = 11;
             }
-            if (ctx->unk16 < 4) {
-                switch ((s32)ctx->unk12) {
+            if (ctx->cursorRow < 4) {
+                switch ((s32)ctx->cursorCol) {
                 case 0:
-                    ctx->unk16 += 4;
+                    ctx->cursorRow += 4;
                     break;
                 case 1:
-                    if (ctx->unk16 >= 3) {
-                        ctx->unk16 = 2;
+                    if (ctx->cursorRow >= 3) {
+                        ctx->cursorRow = 2;
                     }
                     break;
                 case 2:
-                    if (ctx->unk16 > 0) {
-                        ctx->unk16 = 0;
+                    if (ctx->cursorRow > 0) {
+                        ctx->cursorRow = 0;
                     }
                     break;
                 case 3:
-                    if (ctx->unk16 > 0) {
-                        ctx->unk16 = 0;
+                    if (ctx->cursorRow > 0) {
+                        ctx->cursorRow = 0;
                     }
                     break;
                 }
@@ -2167,32 +2167,32 @@ s32 func_800EB7BC(D3Ctx *ctx, s32 mode) {
         }
         return 1;
     } else if (buttons & 0x1000) {
-        if ((u16)(ctx->unk16 - 1) < 3 || (u16)(ctx->unk16 - 5) < 3) {
+        if ((u16)(ctx->cursorRow - 1) < 3 || (u16)(ctx->cursorRow - 5) < 3) {
             s32 adjusted;
-            ctx->unk16--;
-            if (ctx->unk16 < 4) {
-                switch ((s32)ctx->unk12) {
+            ctx->cursorRow--;
+            if (ctx->cursorRow < 4) {
+                switch ((s32)ctx->cursorCol) {
                 case 0:
-                    ctx->unk16 += 4;
+                    ctx->cursorRow += 4;
                     adjusted = 1;
                     goto rowAdjusted1;
                 case 1:
-                    if (ctx->unk16 >= 3) {
-                        ctx->unk16 = 2;
+                    if (ctx->cursorRow >= 3) {
+                        ctx->cursorRow = 2;
                         adjusted = 1;
                         goto rowAdjusted1;
                     }
                     break;
                 case 2:
-                    if (ctx->unk16 > 0) {
-                        ctx->unk16 = 0;
+                    if (ctx->cursorRow > 0) {
+                        ctx->cursorRow = 0;
                         adjusted = 1;
                         goto rowAdjusted1;
                     }
                     break;
                 case 3:
-                    if (ctx->unk16 > 0) {
-                        ctx->unk16 = 0;
+                    if (ctx->cursorRow > 0) {
+                        ctx->cursorRow = 0;
                         adjusted = 1;
                         goto rowAdjusted1;
                     }
@@ -2207,32 +2207,32 @@ s32 func_800EB7BC(D3Ctx *ctx, s32 mode) {
         }
         return 1;
     } else if (buttons & 0x4000) {
-        if ((u16)ctx->unk16 < 3 || (u16)(ctx->unk16 - 4) < 3) {
+        if ((u16)ctx->cursorRow < 3 || (u16)(ctx->cursorRow - 4) < 3) {
             s32 adjusted;
-            ctx->unk16++;
-            if (ctx->unk16 < 4) {
-                switch ((s32)ctx->unk12) {
+            ctx->cursorRow++;
+            if (ctx->cursorRow < 4) {
+                switch ((s32)ctx->cursorCol) {
                 case 0:
-                    ctx->unk16 += 4;
+                    ctx->cursorRow += 4;
                     adjusted = 1;
                     goto rowAdjusted2;
                 case 1:
-                    if (ctx->unk16 >= 3) {
-                        ctx->unk16 = 2;
+                    if (ctx->cursorRow >= 3) {
+                        ctx->cursorRow = 2;
                         adjusted = 1;
                         goto rowAdjusted2;
                     }
                     break;
                 case 2:
-                    if (ctx->unk16 > 0) {
-                        ctx->unk16 = 0;
+                    if (ctx->cursorRow > 0) {
+                        ctx->cursorRow = 0;
                         adjusted = 1;
                         goto rowAdjusted2;
                     }
                     break;
                 case 3:
-                    if (ctx->unk16 > 0) {
-                        ctx->unk16 = 0;
+                    if (ctx->cursorRow > 0) {
+                        ctx->cursorRow = 0;
                         adjusted = 1;
                         goto rowAdjusted2;
                     }
@@ -2249,39 +2249,39 @@ s32 func_800EB7BC(D3Ctx *ctx, s32 mode) {
     }
     return 0;
 #else
-    if (ctx->unk16 < 4) {
+    if (ctx->cursorRow < 4) {
         if (D_1F8001FC & 0x10) {
             if (mode) {
                 func_8001FFE8(8);
             }
-            ctx->unk16--;
-            if (ctx->unk16 < 0) {
-                switch (ctx->unk12) {
-                case 0: ctx->unk16 = 6; break;
-                case 1: ctx->unk16 = 4; break;
-                case 2: ctx->unk16 = 5; break;
-                case 3: ctx->unk16 = 7; break;
+            ctx->cursorRow--;
+            if (ctx->cursorRow < 0) {
+                switch (ctx->cursorCol) {
+                case 0: ctx->cursorRow = 6; break;
+                case 1: ctx->cursorRow = 4; break;
+                case 2: ctx->cursorRow = 5; break;
+                case 3: ctx->cursorRow = 7; break;
                 }
             } else {
-                if (ctx->unk16 < 4) {
-                    switch ((s32)ctx->unk12) {
+                if (ctx->cursorRow < 4) {
+                    switch ((s32)ctx->cursorCol) {
                     case 0:
-                        ctx->unk16 += 4;
+                        ctx->cursorRow += 4;
                         break;
                     case 1:
-                        if (ctx->unk16 >= 3) {
-                            ctx->unk16 = 2;
+                        if (ctx->cursorRow >= 3) {
+                            ctx->cursorRow = 2;
                         }
                         break;
                     /* Keep these cases separate so GCC emits the same switch in each caller. */
                     case 2:
-                        if (ctx->unk16 > 0) {
-                            ctx->unk16 = 0;
+                        if (ctx->cursorRow > 0) {
+                            ctx->cursorRow = 0;
                         }
                         break;
                     case 3:
-                        if (ctx->unk16 > 0) {
-                            ctx->unk16 = 0;
+                        if (ctx->cursorRow > 0) {
+                            ctx->cursorRow = 0;
                         }
                         break;
                     }
@@ -2290,33 +2290,33 @@ s32 func_800EB7BC(D3Ctx *ctx, s32 mode) {
             return 1;
         }
         if (D_1F8001FC & 0x40) {
-            if ((u32)ctx->unk16 < 3 || (u16)(ctx->unk16 - 4) < 3) {
+            if ((u32)ctx->cursorRow < 3 || (u16)(ctx->cursorRow - 4) < 3) {
                 s32 changed;
-                ctx->unk16++;
-                if (ctx->unk16 < 4) {
-                    switch ((s32)ctx->unk12) {
+                ctx->cursorRow++;
+                if (ctx->cursorRow < 4) {
+                    switch ((s32)ctx->cursorCol) {
                     case 0:
-                        ctx->unk16 += 4;
+                        ctx->cursorRow += 4;
                         changed = 1;
                         goto rowAdjusted;
                     case 1:
-                        if (ctx->unk16 >= 3) {
-                            ctx->unk16 = 2;
+                        if (ctx->cursorRow >= 3) {
+                            ctx->cursorRow = 2;
                             changed = 1;
                             goto rowAdjusted;
                         }
                         break;
                     /* Keep these cases separate so GCC emits the same switch in each caller. */
                     case 2:
-                        if (ctx->unk16 > 0) {
-                            ctx->unk16 = 0;
+                        if (ctx->cursorRow > 0) {
+                            ctx->cursorRow = 0;
                             changed = 1;
                             goto rowAdjusted;
                         }
                         break;
                     case 3:
-                        if (ctx->unk16 > 0) {
-                            ctx->unk16 = 0;
+                        if (ctx->cursorRow > 0) {
+                            ctx->cursorRow = 0;
                             changed = 1;
                             goto rowAdjusted;
                         }
@@ -2332,80 +2332,80 @@ s32 func_800EB7BC(D3Ctx *ctx, s32 mode) {
             return 1;
         }
         if (D_1F8001FC & 0x80) {
-            switch (ctx->unk12) {
-            case 0: ctx->unk16 = 5; break;
+            switch (ctx->cursorCol) {
+            case 0: ctx->cursorRow = 5; break;
             case 1: break;
-            case 2: ctx->unk16 = 4; break;
-            case 3: ctx->unk16 = 6; break;
+            case 2: ctx->cursorRow = 4; break;
+            case 3: ctx->cursorRow = 6; break;
             }
-            if (ctx->unk16 < 4) {
-                switch ((s32)ctx->unk12) {
+            if (ctx->cursorRow < 4) {
+                switch ((s32)ctx->cursorCol) {
                 case 0:
-                    ctx->unk16 += 4;
+                    ctx->cursorRow += 4;
                     break;
                 case 1:
-                    if (ctx->unk16 >= 3) {
-                        ctx->unk16 = 2;
+                    if (ctx->cursorRow >= 3) {
+                        ctx->cursorRow = 2;
                     }
                     break;
                 /* Keep these cases separate so GCC emits the same switch in each caller. */
                 case 2:
-                    if (ctx->unk16 > 0) {
-                        ctx->unk16 = 0;
+                    if (ctx->cursorRow > 0) {
+                        ctx->cursorRow = 0;
                     }
                     break;
                 case 3:
-                    if (ctx->unk16 > 0) {
-                        ctx->unk16 = 0;
+                    if (ctx->cursorRow > 0) {
+                        ctx->cursorRow = 0;
                     }
                     break;
                 }
             }
-            if (ctx->unk12 == 1) {
+            if (ctx->cursorCol == 1) {
                 return 0;
             }
             func_8001FFE8(8);
             return 1;
         }
         if (D_1F8001FC & 0x20) {
-            switch (ctx->unk12) {
-            case 0: ctx->unk16 = 7; break;
-            case 1: ctx->unk16 = 5; break;
-            case 2: ctx->unk16 = 6; break;
+            switch (ctx->cursorCol) {
+            case 0: ctx->cursorRow = 7; break;
+            case 1: ctx->cursorRow = 5; break;
+            case 2: ctx->cursorRow = 6; break;
             }
-            if (ctx->unk16 < 4) {
-                switch ((s32)ctx->unk12) {
+            if (ctx->cursorRow < 4) {
+                switch ((s32)ctx->cursorCol) {
                 case 0:
-                    ctx->unk16 += 4;
+                    ctx->cursorRow += 4;
                     break;
                 case 1:
-                    if (ctx->unk16 >= 3) {
-                        ctx->unk16 = 2;
+                    if (ctx->cursorRow >= 3) {
+                        ctx->cursorRow = 2;
                     }
                     break;
                 /* Keep these cases separate so GCC emits the same switch in each caller. */
                 case 2:
-                    if (ctx->unk16 > 0) {
-                        ctx->unk16 = 0;
+                    if (ctx->cursorRow > 0) {
+                        ctx->cursorRow = 0;
                     }
                     break;
                 case 3:
-                    if (ctx->unk16 > 0) {
-                        ctx->unk16 = 0;
+                    if (ctx->cursorRow > 0) {
+                        ctx->cursorRow = 0;
                     }
                     break;
                 }
             }
-            if (ctx->unk12 == 3) {
+            if (ctx->cursorCol == 3) {
                 return 0;
             }
             func_8001FFE8(8);
             return 1;
         }
-    } else if (ctx->unk16 < 8) {
+    } else if (ctx->cursorRow < 8) {
         if (D_1F8001FC & 0x80) {
-            if ((u16)(ctx->unk16 - 5) < 3) {
-                ctx->unk16--;
+            if ((u16)(ctx->cursorRow - 5) < 3) {
+                ctx->cursorRow--;
                 if (mode) {
                     func_8001FFE8(8);
                 }
@@ -2413,8 +2413,8 @@ s32 func_800EB7BC(D3Ctx *ctx, s32 mode) {
             return 1;
         }
         if (D_1F8001FC & 0x20) {
-            if ((u16)(ctx->unk16 - 4) < 3) {
-                ctx->unk16++;
+            if ((u16)(ctx->cursorRow - 4) < 3) {
+                ctx->cursorRow++;
                 if (mode) {
                     func_8001FFE8(8);
                 }
@@ -2422,15 +2422,15 @@ s32 func_800EB7BC(D3Ctx *ctx, s32 mode) {
             return 1;
         }
         if (D_1F8001FC & 0x10) {
-            ctx->unk16 = 8;
+            ctx->cursorRow = 8;
             if (mode) {
                 func_8001FFE8(8);
             }
             return 1;
         }
         if (D_1F8001FC & 0x40) {
-            if (ctx->unk12 == 1 || ctx->unk12 == 2) {
-                ctx->unk16 = 0;
+            if (ctx->cursorCol == 1 || ctx->cursorCol == 2) {
+                ctx->cursorRow = 0;
                 if (mode) {
                     func_8001FFE8(8);
                 }
@@ -2438,11 +2438,11 @@ s32 func_800EB7BC(D3Ctx *ctx, s32 mode) {
             }
         }
     } else if (D_1F8001FC & 0x40) {
-        switch (ctx->unk12) {
-        case 0: ctx->unk16 = 6; break;
-        case 1: ctx->unk16 = 4; break;
-        case 2: ctx->unk16 = 5; break;
-        case 3: ctx->unk16 = 7; break;
+        switch (ctx->cursorCol) {
+        case 0: ctx->cursorRow = 6; break;
+        case 1: ctx->cursorRow = 4; break;
+        case 2: ctx->cursorRow = 5; break;
+        case 3: ctx->cursorRow = 7; break;
         }
         func_8001FFE8(8);
         return 1;
@@ -2793,7 +2793,7 @@ s32 func_800EBFC8(D3Ctx *c) {
 s32 func_800EC148(D3Ctx *ctx) {
     switch (ctx->pad0[1]) {
     case 0:
-        ctx->unk16 = 6;
+        ctx->cursorRow = 6;
         ctx->pad0[1]++;
         /* fall through */
     case 1:
@@ -2813,30 +2813,30 @@ s32 func_800EC148(D3Ctx *ctx) {
 #else
         if (D_1F8001FC & 0x4008) {
 #endif
-            switch (ctx->unk16) {
+            switch (ctx->cursorRow) {
             case 0:
             case 1:
             case 2:
             case 3:
                 break;
             case 4:
-                ctx->unk12 = 1;
-                ctx->unk16 = 0;
+                ctx->cursorCol = 1;
+                ctx->cursorRow = 0;
                 ctx->unk1E = -1;
                 ctx->pad0[1] = 0;
                 break;
             case 5:
-                ctx->unk12 = 2;
-                ctx->unk16 = 0;
+                ctx->cursorCol = 2;
+                ctx->cursorRow = 0;
                 ctx->unk1E = -1;
                 ctx->pad0[1] = 0;
                 break;
             case 6:
-                ctx->unk12 = 0;
+                ctx->cursorCol = 0;
                 ctx->pad0[1] = 0;
                 break;
             case 7:
-                ctx->unk12 = 3;
+                ctx->cursorCol = 3;
                 ctx->pad0[1] = 0;
 #ifndef VERSION_JP
                 func_800204E0(10, 10);
@@ -2897,7 +2897,7 @@ s32 func_800EC284(D3Ctx *ctx) {
 
     switch (ctx->pad0[1]) {
     case 0:
-        ctx->unk16 = 0;
+        ctx->cursorRow = 0;
         ctx->pad14 = 0;
         {
             s32 i;
@@ -2949,7 +2949,7 @@ s32 func_800EC284(D3Ctx *ctx) {
 #else
         } else if (D_1F8001FC & 0x4008) {
 #endif
-            switch (ctx->unk16) {
+            switch (ctx->cursorRow) {
             case 0:
                 if (D_8009C60C) {
 #ifdef VERSION_EU
@@ -2984,23 +2984,23 @@ s32 func_800EC284(D3Ctx *ctx) {
             case 3:
                 break;
             case 4:
-                ctx->unk12 = 1;
-                ctx->unk16 = 0;
+                ctx->cursorCol = 1;
+                ctx->cursorRow = 0;
                 ctx->unk1E = -1;
                 ctx->pad0[1] = 0;
                 break;
             case 5:
-                ctx->unk12 = 2;
-                ctx->unk16 = 0;
+                ctx->cursorCol = 2;
+                ctx->cursorRow = 0;
                 ctx->unk1E = -1;
                 ctx->pad0[1] = 0;
                 break;
             case 6:
-                ctx->unk12 = 0;
+                ctx->cursorCol = 0;
                 ctx->pad0[1] = 0;
                 break;
             case 7:
-                ctx->unk12 = 3;
+                ctx->cursorCol = 3;
                 ctx->pad0[1] = 0;
 #ifndef VERSION_JP
                 func_800204E0(10, 10);
@@ -3078,7 +3078,7 @@ s32 func_800EC284(D3Ctx *ctx) {
 #else
         } else if (D_1F8001FC & 0x4008) {
 #endif
-            if (ctx->unk16 == 0) {
+            if (ctx->cursorRow == 0) {
                 D_801102F8 = D_80109298[ctx->unk1E];
                 test = start = D_800FEBA4[D_800FDD94[D_801102F8]];
                 for (;;) {
@@ -3262,7 +3262,7 @@ showMessage:
                 D_800A539C = 1;
                 D_800A539D = 48;
                 D_800A539E = 0;
-                D_800A5398.unk0 = 3;
+                D_800A5398.active = 3;
                 D_8009BCA8 = 1;
                 D_8009BCA9 = D_801102F8;
 #else
@@ -3280,16 +3280,16 @@ showMessage:
                 D_800A539C = 1;
                 D_800A539D = 48;
                 D_800A539E = 0;
-                D_800A5398.unk0 = 3;
+                D_800A5398.active = 3;
                 D_8009BCA8 = 1;
                 D_8009BCA9 = D_801102F8;
 #endif
                 if (D_801102F8 == 14) {
                     obj = func_80018354();
                     if (obj) {
-                        obj->unk0 = 1;
-                        obj->unk2 = 84;
-                        obj->unk3 = 1;
+                        obj->active = 1;
+                        obj->type = 84;
+                        obj->subtype = 1;
                     }
                     func_80031124(14, 1);
                 } else {
@@ -3483,7 +3483,7 @@ s32 func_800ED160(D3Ctx *ctx) {
 
     switch (ctx->pad0[1]) {
     case 0:
-        ctx->unk16 = 0;
+        ctx->cursorRow = 0;
         ctx->pad14 = 0;
         ctx->pad0[1]++;
         /* fall through */
@@ -3551,7 +3551,7 @@ s32 func_800ED160(D3Ctx *ctx) {
 #else
         } else if (D_1F8001FC & 0x4008) {
 #endif
-            switch (ctx->unk16) {
+            switch (ctx->cursorRow) {
             case 0:
 #ifdef VERSION_EU
                 ctx->unk1E = ctx->pad14 * 10;
@@ -3567,23 +3567,23 @@ s32 func_800ED160(D3Ctx *ctx) {
             case 3:
                 break;
             case 4:
-                ctx->unk12 = 1;
-                ctx->unk16 = 0;
+                ctx->cursorCol = 1;
+                ctx->cursorRow = 0;
                 ctx->unk1E = -1;
                 ctx->pad0[1] = 0;
                 break;
             case 5:
-                ctx->unk12 = 2;
-                ctx->unk16 = 0;
+                ctx->cursorCol = 2;
+                ctx->cursorRow = 0;
                 ctx->unk1E = -1;
                 ctx->pad0[1] = 0;
                 break;
             case 6:
-                ctx->unk12 = 0;
+                ctx->cursorCol = 0;
                 ctx->pad0[1] = 0;
                 break;
             case 7:
-                ctx->unk12 = 3;
+                ctx->cursorCol = 3;
                 ctx->pad0[1] = 0;
 #ifndef VERSION_JP
                 func_800204E0(10, 10);
@@ -3749,16 +3749,16 @@ Obj *func_800ED494(void) {
     } while (0);
     do {
         marker->unk8 = 0x78D2;
-        marker->unkF = -30;
+        marker->depth = -30;
         area = D_8009BCCA;
         state = 1;
         marker->unk1E = enabled;
         marker->unkD = state;
         marker->unkA = state;
     } while (0);
-    marker->unk2E = enabled;
-    marker->unk24 = anim;
-    marker->unk3C = model;
+    marker->dirFlags = enabled;
+    marker->anim = anim;
+    marker->model = model;
     index = &D_800FD110[stage][area];
     link = &D_800FCB80[*index];
 #ifdef VERSION_JP
@@ -3781,7 +3781,7 @@ Obj *func_800ED494(void) {
     marker->z.w = ((z1 + z2) / 2) << 16;
     *(DspPosition *)&marker->unk30 = *(DspPosition *)&marker->x;
     D_801102F4.mode = *index;
-    marker->unkB4 = 0;
+    marker->animSelect = 0;
     marker->unkB6 = link->unk2;
     /* Keep the link field store before the final flag update. */
     ((volatile Obj *)marker)->unkB8 = link->unk3;
@@ -3811,11 +3811,11 @@ void func_800ED698(void) {
                 obj = (Obj *)D_80109720[count];
                 obj->unk1E = 5;
                 obj->unkD = 1;
-                obj->unk2E = 1;
+                obj->dirFlags = 1;
                 obj->unk8 = 0x7FC8;
-                obj->unk24 = D_800FDD64[entry->anim];
-                obj->unk3C = D_1F8002EC[0];
-                obj->unkF = 0;
+                obj->anim = D_800FDD64[entry->anim];
+                obj->model = D_1F8002EC[0];
+                obj->depth = 0;
                 obj->unkA = 1;
                 obj->x.w = entry->x << 16;
                 obj->y.w = entry->y << 16;
@@ -3978,11 +3978,11 @@ s32 func_800EDAC4(D3Ctx *ctx) {
         D_8010964C.unk1E = 1;
         D_8010964C.unkD = 1;
         D_8010964C.unkA = 1;
-        D_8010964C.unk2E = 1;
+        D_8010964C.dirFlags = 1;
         D_8010964C.unk8 = 0x7A52;
-        D_8010964C.unk24 = D_800FDD64[0];
-        D_8010964C.unk3C = D_1F8002EC[0];
-        D_8010964C.unkF = -10;
+        D_8010964C.anim = D_800FDD64[0];
+        D_8010964C.model = D_1F8002EC[0];
+        D_8010964C.depth = -10;
         point = &D_800FC494[D_8009BCC8][D_8009BCCA];
         D_8010964C.x.w = point->x << 16;
 #ifdef VERSION_JP
@@ -3995,13 +3995,13 @@ s32 func_800EDAC4(D3Ctx *ctx) {
         *(DspPosition *)&D_8010964C.unk30 = *(DspPosition *)&D_8010964C.x;
         func_800ED494();
         D_80109578.unk8 = 0x7D16;
-        D_80109578.unk0 = 1;
-        D_80109578.unk2 = 1;
-        D_80109578.unk3 = 0;
+        D_80109578.active = 1;
+        D_80109578.type = 1;
+        D_80109578.subtype = 0;
         D_80109578.unk1E = 0;
         D_80109578.unkD = 1;
-        D_80109578.unkF = 0;
-        D_80109578.unk2E = 1;
+        D_80109578.depth = 0;
+        D_80109578.dirFlags = 1;
         /* 0xA0: data pointer, the block at D_1F800344 plus its own offset at +4. */
         *(s32 *)((u8 *)&D_80109578 + 0xA0) = D_1F800344[0] + ((s32 *)D_1F800344[0])[1];
         D_80109578.unkA4 = 1;
@@ -4009,21 +4009,21 @@ s32 func_800EDAC4(D3Ctx *ctx) {
         D_80109578.y.w = 0;
         D_80109578.z.w = 0;
         *(DspPosition *)&D_80109578.unk30 = *(DspPosition *)&D_80109578.x;
-        D_80109578.unkC = 0;
-        D_80109578.unkB4 = 0;
+        D_80109578.variant = 0;
+        D_80109578.animSelect = 0;
         func_800ED698();
         for (i = 0, j = 0; j < 2; i++, j++) {
             obj = (Obj *)D_80110120[i];
             obj->unk1E = 1;
             obj->unkD = 1;
-            obj->unk2E = 1;
+            obj->dirFlags = 1;
             obj->unk8 = 0x7A92;
-            obj->unk24 = D_800FDD88[j];
+            obj->anim = D_800FDD88[j];
             /* Set before the model pointer so that 10 is hoisted out of the loop
                but the pointer address is not. */
             depth = 10;
-            obj->unk3C = D_1F8002EC[0];
-            obj->unkF = depth;
+            obj->model = D_1F8002EC[0];
+            obj->depth = depth;
             obj->unkA = 1;
             obj->x.w = D_80109220[i][0] << 16;
             obj->y.w = D_80109220[i][1] << 16;
@@ -4048,9 +4048,9 @@ s32 func_800EDAC4(D3Ctx *ctx) {
             D_1F8000C0 = D_80109398;
             return 1;
         }
-        ctx->unk16 = 11;
+        ctx->cursorRow = 11;
         /* Read the stage through the struct so the load stays after the ctx store. */
-        if (D_8009BCA0.unk28 == 14) {
+        if (D_8009BCA0.stage == 14) {
             break;
         }
         link = &D_800FCB80[D_801102F4.mode];
@@ -4059,7 +4059,7 @@ s32 func_800EDAC4(D3Ctx *ctx) {
             marker->unk30 = ((D_800FC4E4[link->from].x << 16) - marker->x.w) / 4;
             marker->unk34 = ((D_800FC4E4[link->from].y << 16) - marker->y.w) / 4;
             marker->unk38 = ((D_800FC4E4[link->from].z << 16) - marker->z.w) / 4;
-            marker->unkB4 = link->from;
+            marker->animSelect = link->from;
             marker->unkBA = 1;
             ((s16 *)ctx)[2] = 4;
             func_8001FFE8(8);
@@ -4068,7 +4068,7 @@ s32 func_800EDAC4(D3Ctx *ctx) {
             marker->unk30 = ((D_800FC4E4[link->to].x << 16) - marker->x.w) / 4;
             marker->unk34 = ((D_800FC4E4[link->to].y << 16) - marker->y.w) / 4;
             marker->unk38 = ((D_800FC4E4[link->to].z << 16) - marker->z.w) / 4;
-            marker->unkB4 = link->to;
+            marker->animSelect = link->to;
             marker->unkBA = 1;
             ((s16 *)ctx)[2] = 4;
             func_8001FFE8(8);
@@ -4093,7 +4093,7 @@ s32 func_800EDAC4(D3Ctx *ctx) {
         if (D_8009BCC8 == 14) {
             break;
         }
-        route = D_800FCF1C[marker->unkB4];
+        route = D_800FCF1C[marker->animSelect];
         dir = func_800ED7CC();
         while (route[0] != 0xFF) {
             link = &D_800FCB80[route[2]];
@@ -4122,7 +4122,7 @@ s32 func_800EDAC4(D3Ctx *ctx) {
         }
         break;
 #else
-        ctx->unk16 = 7;
+        ctx->cursorRow = 7;
         D_801102DC = 0;
         D_801102E0 = 0;
         D_801102E4 = 0;
@@ -4130,8 +4130,8 @@ s32 func_800EDAC4(D3Ctx *ctx) {
         D_801102D4 = 0x30E;
         D_801102D8 = 100;
         /* Read the stage through the struct so the load stays after the ctx store. */
-        D_801102C8 = D_800FBFA4[D_8009BCA0.unk28].x;
-        D_801102D0 = D_800FBFA4[D_8009BCA0.unk28].y;
+        D_801102C8 = D_800FBFA4[D_8009BCA0.stage].x;
+        D_801102D0 = D_800FBFA4[D_8009BCA0.stage].y;
         ctx->unk1E = 0;
         ctx->pad0[1]++;
         break;
@@ -4145,37 +4145,37 @@ s32 func_800EDAC4(D3Ctx *ctx) {
             return 1;
         }
         if (D_1F8001FC & 0x4008) {
-            switch (ctx->unk16) {
+            switch (ctx->cursorRow) {
             case 0:
             case 1:
             case 2:
             case 3:
                 break;
             case 4:
-                ctx->unk12 = 1;
-                ctx->unk16 = 0;
+                ctx->cursorCol = 1;
+                ctx->cursorRow = 0;
                 ctx->unk1E = -1;
                 ctx->pad0[1] = 0;
                 D_1F8000C0 = D_80109398;
                 func_800204E0(10, 10);
                 return 2;
             case 5:
-                ctx->unk12 = 2;
-                ctx->unk16 = 0;
+                ctx->cursorCol = 2;
+                ctx->cursorRow = 0;
                 ctx->unk1E = -1;
                 ctx->pad0[1] = 0;
                 D_1F8000C0 = D_80109398;
                 func_800204E0(10, 10);
                 return 2;
             case 6:
-                ctx->unk12 = 0;
+                ctx->cursorCol = 0;
                 ctx->pad0[1] = 0;
                 D_1F8000C0 = D_80109398;
                 func_800204E0(10, 10);
                 return 2;
             case 7:
-                ctx->unk12 = 3;
-                ctx->unk16 = 0;
+                ctx->cursorCol = 3;
+                ctx->cursorRow = 0;
                 if (ctx->unk1E == 0) {
                     marker->unkBA = 1;
                     ctx->pad0[1] = 2;
@@ -4209,7 +4209,7 @@ s32 func_800EDAC4(D3Ctx *ctx) {
             marker->unk30 = (((D_800FC4E4[link->from].x + 8) << 16) - marker->x.w) / 4;
             marker->unk34 = (((D_800FC4E4[link->from].y + 2) << 16) - marker->y.w) / 4;
             marker->unk38 = ((D_800FC4E4[link->from].z << 16) - marker->z.w) / 4;
-            marker->unkB4 = link->from;
+            marker->animSelect = link->from;
             marker->unkBA = 1;
             ((s16 *)ctx)[2] = 4;
             func_8001FFE8(8);
@@ -4218,7 +4218,7 @@ s32 func_800EDAC4(D3Ctx *ctx) {
             marker->unk30 = (((D_800FC4E4[link->to].x + 8) << 16) - marker->x.w) / 4;
             marker->unk34 = (((D_800FC4E4[link->to].y + 2) << 16) - marker->y.w) / 4;
             marker->unk38 = ((D_800FC4E4[link->to].z << 16) - marker->z.w) / 4;
-            marker->unkB4 = link->to;
+            marker->animSelect = link->to;
             marker->unkBA = 1;
             ((s16 *)ctx)[2] = 4;
             func_8001FFE8(8);
@@ -4239,14 +4239,14 @@ s32 func_800EDAC4(D3Ctx *ctx) {
         if (D_1F8001FC & 0x2000) {
         cancel:
             func_80020058(27, 28);
-            ctx->unk16 = 7;
+            ctx->cursorRow = 7;
             ctx->pad0[1] = 1;
             return 0;
         }
         if (D_8009BCC8 == 14) {
             break;
         }
-        route = D_800FCF1C[marker->unkB4];
+        route = D_800FCF1C[marker->animSelect];
         dir = func_800ED7CC();
         while (route[0] != 0xFF) {
             link = &D_800FCB80[route[2]];
@@ -4292,7 +4292,7 @@ s32 func_800F0324(D3Ctx *ctx) {
 
     switch (ctx->pad0[1]) {
     case 0:
-        ctx->unk16 = 0;
+        ctx->cursorRow = 0;
         ctx->pad14 = 0;
         ctx->unk1E = 0;
         {
@@ -4355,79 +4355,79 @@ void func_800EE650(DMenuText *o, s32 bank) {
     s16 slot;
     s16 n;
 
-    switch (o->obj.unk4) {
+    switch (o->obj.state) {
     case 0:
         o->text.color = 0;
-        o->obj.unk5 = 0;
-        o->obj.unk4++;
+        o->obj.substate = 0;
+        o->obj.state++;
         break;
     case 1:
         if (++o->obj.unk22 >= 60) {
             o->obj.unk22 = 0;
         }
-        switch (o->obj.unk5) {
+        switch (o->obj.substate) {
         case 0:
 #ifdef VERSION_JP
             if (D_8009C9D8[0] & 0x820) {
 #else
             if (D_8009C9D8[0] & 0x4008) {
 #endif
-                o->obj.unk20 = 1;
+                o->obj.timer = 1;
             }
             for (;;) {
-                if (--o->obj.unk20 != 0) {
+                if (--o->obj.timer != 0) {
                     goto draw;
                 }
-                o->obj.unk20 = o->text.delay;
+                o->obj.timer = o->text.delay;
                 cmd = *o->text.commands++;
                 switch (cmd) {
                 case -1:
                     o->text.delay = 0;
-                    o->obj.unk20 = 2;
+                    o->obj.timer = 2;
                     func_80030E30(o->text.list);
-                    o->obj.unk4 = 2;
+                    o->obj.state = 2;
                     break;
 #ifdef VERSION_JP
                 /* Placing -11 before -3 preserves the loop-invariant order of 1 before 8. */
                 case -11:
                     o->text.delay = 1;
-                    o->obj.unk20 = 2;
+                    o->obj.timer = 2;
                     func_80030E30(o->text.list);
-                    o->obj.unk4 = 3;
+                    o->obj.state = 3;
                     break;
                 case -3:
                     o->text.cursorX = 8;
                     o->text.cursorY += 13;
-                    o->obj.unk20 = 1;
+                    o->obj.timer = 1;
                     break;
                 case -2:
                     o->text.delay = 1;
-                    o->obj.unk20 = 2;
+                    o->obj.timer = 2;
                     func_80030E30(o->text.list);
-                    o->obj.unk4 = 3;
+                    o->obj.state = 3;
                     break;
 #else
                 case -3:
                     o->text.cursorX = 8;
                     o->text.cursorY += 13;
-                    o->obj.unk20 = 1;
+                    o->obj.timer = 1;
                     break;
                 /* Separate end cases let GCC keep the timer constant across calls. */
                 case -2:
                     o->text.delay = 1;
-                    o->obj.unk20 = 2;
+                    o->obj.timer = 2;
                     func_80030E30(o->text.list);
-                    o->obj.unk4 = 3;
+                    o->obj.state = 3;
                     break;
                 case -11:
                     o->text.delay = 1;
-                    o->obj.unk20 = 2;
+                    o->obj.timer = 2;
                     func_80030E30(o->text.list);
-                    o->obj.unk4 = 3;
+                    o->obj.state = 3;
                     break;
 #endif
                 case -4:
-                    o->obj.unk5 = 1;
+                    o->obj.substate = 1;
                     break;
                 case -5:
                     func_80030E30(o->text.list);
@@ -4438,7 +4438,7 @@ void func_800EE650(DMenuText *o, s32 bank) {
 #else
                     o->text.cursorY = 6;
 #endif
-                    o->obj.unk20 = 1;
+                    o->obj.timer = 1;
                     break;
                 case -6: {
                     s32 halfWidth = o->text.width >> 1;
@@ -4459,7 +4459,7 @@ void func_800EE650(DMenuText *o, s32 bank) {
 #else
                     o->text.cursorY = 6;
 #endif
-                    o->obj.unk20 = 1;
+                    o->obj.timer = 1;
                     break;
                 }
                 case -10: {
@@ -4468,20 +4468,20 @@ void func_800EE650(DMenuText *o, s32 bank) {
 
                     o->text.x += dx;
                     o->text.y += dy;
-                    o->obj.unk20 = 1;
+                    o->obj.timer = 1;
                     break;
                 }
                 case -7:
-                    o->obj.unk20 = *o->text.commands++;
+                    o->obj.timer = *o->text.commands++;
                     break;
                 case -8:
                     o->text.unkC6 = *o->text.commands++;
                     o->text.unkB6 = *o->text.commands++;
-                    o->obj.unk20 = 1;
+                    o->obj.timer = 1;
                     break;
                 case -9:
                     o->text.color = *o->text.commands++;
-                    o->obj.unk20 = 1;
+                    o->obj.timer = 1;
                     break;
                 default:
                     n = D_800A39B0[o->text.list].count;
@@ -4502,7 +4502,7 @@ void func_800EE650(DMenuText *o, s32 bank) {
                     switch (cmd & 0x7000) {
                     case 0x5000:
                         o->text.cursorX += D_800A5140[slot].advance;
-                        o->obj.unk20 = 1;
+                        o->obj.timer = 1;
                         break;
                     case 0x6000:
                         break;
@@ -4519,7 +4519,7 @@ void func_800EE650(DMenuText *o, s32 bank) {
 #else
             if (D_1F8001FC & 0x6008) {
 #endif
-                o->obj.unk5 = 0;
+                o->obj.substate = 0;
             }
             break;
         }
@@ -4561,23 +4561,23 @@ s32 func_800EEBBC(void) {
             D_1F8003A4 = D_800F6C48;
 #ifdef VERSION_JP
             *(void **)((u8 *)ctx + 0x20) = D_80103BD8;
-            ctx->unk48[0] = D_800FD950;
-            ctx->unk48[1] = D_800FD990;
-            ctx->unk48[2] = D_800FD984;
-            ctx->unk48[3] = D_80104314;
-            ctx->unk48[4] = D_80104330;
+            ctx->handlers[0] = D_800FD950;
+            ctx->handlers[1] = D_800FD990;
+            ctx->handlers[2] = D_800FD984;
+            ctx->handlers[3] = D_80104314;
+            ctx->handlers[4] = D_80104330;
 #else
-            ctx->unk48[0] = D_800FD950;
-            ctx->unk48[1] = D_800FD990;
-            ctx->unk48[2] = D_800FD984;
+            ctx->handlers[0] = D_800FD950;
+            ctx->handlers[1] = D_800FD990;
+            ctx->handlers[2] = D_800FD984;
             /* These views of the contiguous pointer tables repeat D_800FD984 and
                D_800FD990 without GCC reusing their earlier address loads. */
-            ctx->unk48[3] = &D_800FD97C[2];
-            ctx->unk48[4] = &D_800FD948[18];
+            ctx->handlers[3] = &D_800FD97C[2];
+            ctx->handlers[4] = &D_800FD948[18];
 #endif
-            ctx->unk48[5] = D_800FD9F4;
-            ctx->unk48[6] = D_800FDD20;
-            ctx->unk48[7] = D_800FDA20;
+            ctx->handlers[5] = D_800FD9F4;
+            ctx->handlers[6] = D_800FDD20;
+            ctx->handlers[7] = D_800FDA20;
             ctx->unk10 = 1;
             ctx->unk1E = -1;
         }
@@ -4602,7 +4602,7 @@ s32 func_800EEBBC(void) {
             D_80110300 = 4;
             D_1F8001FC |= direction;
         }
-        switch (((D3Ctx *)state)->unk12) {
+        switch (((D3Ctx *)state)->cursorCol) {
         case 0:
             result = func_800EC148((D3Ctx *)state);
             break;
@@ -4684,7 +4684,7 @@ void func_800EEE84(void) {
             /* Keep loop constants unhoisted and preserve the struct-alias store order. */
             register s32 neg1 asm("v0");
 
-            switch (ctx->unk12) {
+            switch (ctx->cursorCol) {
             case 1:
             case 2:
             case 3:
@@ -4712,7 +4712,7 @@ void func_800EEE84(void) {
                 if (hp->index == four) {
                     D_80110312 = clut;
                 }
-                D_80110314 = ((void **)ctx->unk48[0])[hp->index];
+                D_80110314 = ((void **)ctx->handlers[0])[hp->index];
                 func_800EA5F4(1);
             }
         }
@@ -4732,7 +4732,7 @@ void func_800EEE84(void) {
             D_8011030E = *(u16 *)&label->y;
             D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&label->page;
             D_80110312 = 0x7C15;
-            D_80110314 = ((void **)ctx->unk48[4])[(s16)*(u16 *)&label->index];
+            D_80110314 = ((void **)ctx->handlers[4])[(s16)*(u16 *)&label->index];
             func_800EA5F4(1);
         }
         D_8011030C.x = 80;
@@ -4742,14 +4742,14 @@ void func_800EEE84(void) {
             icon = &D_801083D8[idx];
             D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&icon->page;
             D_80110312 = 0x7892;
-            D_80110314 = ((void **)ctx->unk48[3])[D_801083F8[idx]];
+            D_80110314 = ((void **)ctx->handlers[3])[D_801083F8[idx]];
         }
         func_800EA5F4(1);
         D_801102F4.x = icon->x;
         D_8011030E = *(u16 *)&icon->y;
         D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&icon->page;
         D_80110312 = 0x7C15;
-        D_80110314 = ((void **)ctx->unk48[4])[(s16)*(u16 *)&icon->index];
+        D_80110314 = ((void **)ctx->handlers[4])[(s16)*(u16 *)&icon->index];
         func_800EA5F4(1);
         func_8004E714(D_800B0770, 152, 16);
         func_8004E590(D_800B0770, 24, 40);
@@ -4757,18 +4757,18 @@ void func_800EEE84(void) {
         D_80110310 = ctx->unk10;
         {
             void *frame;
-            if (ctx->unk12 >= 6) {
+            if (ctx->cursorCol >= 6) {
                 D_8011030C.x = 32;
                 D_8011030C.y = 16;
-                frame = ((void **)ctx->unk48[1])[1];
+                frame = ((void **)ctx->handlers[1])[1];
             } else {
                 D_8011030C.x = 32;
-                if (ctx->unk12 == 3) {
+                if (ctx->cursorCol == 3) {
                     D_8011030C.y = 24;
                 } else {
                     D_8011030C.y = 16;
                 }
-                frame = ((void **)ctx->unk48[1])[ctx->unk12];
+                frame = ((void **)ctx->handlers[1])[ctx->cursorCol];
             }
             D_80110314 = frame;
         }
@@ -4796,7 +4796,7 @@ void func_800EEE84(void) {
             D_8011030E = *(u16 *)&p->y;
             D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
             D_80110312 = 0x7A92;
-            D_80110314 = ((void **)ctx->unk48[0])[(s16)*(u16 *)&p->index];
+            D_80110314 = ((void **)ctx->handlers[0])[(s16)*(u16 *)&p->index];
             func_800EA5F4(1);
         }
         {
@@ -4806,7 +4806,7 @@ void func_800EEE84(void) {
                 D_8011030E = *(u16 *)&p2->y;
                 D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&p2->page;
                 D_80110312 = 0x7A92;
-                D_80110314 = ((void **)ctx->unk48[0])[(s16)*(u16 *)&p2->index];
+                D_80110314 = ((void **)ctx->handlers[0])[(s16)*(u16 *)&p2->index];
                 func_800EA5F4(1);
             }
         }
@@ -4817,7 +4817,7 @@ void func_800EEE84(void) {
             DPosition *hp;
             register s32 neg1 asm("v0");
 
-            switch (ctx->unk12) {
+            switch (ctx->cursorCol) {
             case 1:
             case 2:
             case 3:
@@ -4845,7 +4845,7 @@ void func_800EEE84(void) {
                 if (hp->index == four) {
                     D_80110312 = clut;
                 }
-                D_80110314 = ((void **)ctx->unk48[0])[hp->index];
+                D_80110314 = ((void **)ctx->handlers[0])[hp->index];
                 func_800EA5F4(1);
             }
         }
@@ -4869,7 +4869,7 @@ void func_800EEE84(void) {
                 D_8011030E = *(u16 *)&p->y;
                 D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
                 D_80110312 = 0x7C15;
-                D_80110314 = ((void **)ctx->unk48[4])[(s16)*(u16 *)&p->index];
+                D_80110314 = ((void **)ctx->handlers[4])[(s16)*(u16 *)&p->index];
                 func_800EA5F4(1);
                 p++;
             }
@@ -4878,18 +4878,18 @@ void func_800EEE84(void) {
         D_80110310 = ctx->unk10;
         {
             void *frame;
-            if (ctx->unk12 >= 6) {
+            if (ctx->cursorCol >= 6) {
                 D_8011030C.x = 32;
                 D_8011030E = 16;
-                frame = ((void **)ctx->unk48[1])[1];
+                frame = ((void **)ctx->handlers[1])[1];
             } else {
                 D_8011030C.x = 32;
-                if (ctx->unk12 == 3) {
+                if (ctx->cursorCol == 3) {
                     D_8011030E = 24;
                 } else {
                     D_8011030E = 16;
                 }
-                frame = ((void **)ctx->unk48[1])[ctx->unk12];
+                frame = ((void **)ctx->handlers[1])[ctx->cursorCol];
             }
             D_80110314 = frame;
         }
@@ -4901,7 +4901,7 @@ void func_800EEE84(void) {
                 D_8011030C.x = p->x;
                 D_8011030E = *(u16 *)&p->y;
                 D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
-                D_80110314 = ((void **)ctx->unk48[6])[(s16)*(u16 *)&p->index];
+                D_80110314 = ((void **)ctx->handlers[6])[(s16)*(u16 *)&p->index];
                 func_800EA5F4(3);
             }
         }
@@ -4912,7 +4912,7 @@ void func_800EEE84(void) {
             DPosition *hp;
             register s32 neg1 asm("v0");
 
-            switch (ctx->unk12) {
+            switch (ctx->cursorCol) {
             case 1:
             case 2:
             case 3:
@@ -4940,7 +4940,7 @@ void func_800EEE84(void) {
                 if (hp->index == four) {
                     D_80110312 = clut;
                 }
-                D_80110314 = ((void **)ctx->unk48[0])[hp->index];
+                D_80110314 = ((void **)ctx->handlers[0])[hp->index];
                 func_800EA5F4(1);
             }
         }
@@ -4968,7 +4968,7 @@ void func_800EEE84(void) {
                 D_8011030E = *(u16 *)&p->y;
                 D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
                 D_80110312 = 0x7C15;
-                D_80110314 = ((void **)ctx->unk48[4])[(s16)*(u16 *)&p->index];
+                D_80110314 = ((void **)ctx->handlers[4])[(s16)*(u16 *)&p->index];
                 func_800EA5F4(1);
                 p++;
             }
@@ -4977,18 +4977,18 @@ void func_800EEE84(void) {
         D_80110310 = ctx->unk10;
         {
             void *frame;
-            if (ctx->unk12 >= 6) {
+            if (ctx->cursorCol >= 6) {
                 D_8011030C.x = 32;
                 D_8011030E = 16;
-                frame = ((void **)ctx->unk48[1])[1];
+                frame = ((void **)ctx->handlers[1])[1];
             } else {
                 D_8011030C.x = 32;
-                if (ctx->unk12 == 3) {
+                if (ctx->cursorCol == 3) {
                     D_8011030E = 24;
                 } else {
                     D_8011030E = 16;
                 }
-                frame = ((void **)ctx->unk48[1])[ctx->unk12];
+                frame = ((void **)ctx->handlers[1])[ctx->cursorCol];
             }
             D_80110314 = frame;
         }
@@ -5000,7 +5000,7 @@ void func_800EEE84(void) {
                 D_8011030C.x = p->x;
                 D_8011030E = *(u16 *)&p->y;
                 D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
-                D_80110314 = ((void **)ctx->unk48[6])[(s16)*(u16 *)&p->index];
+                D_80110314 = ((void **)ctx->handlers[6])[(s16)*(u16 *)&p->index];
                 func_800EA5F4(3);
             }
         }
@@ -5011,18 +5011,18 @@ void func_800EEE84(void) {
         D_80110310 = ctx->unk10;
         {
             void *frame;
-            if (ctx->unk12 >= 6) {
+            if (ctx->cursorCol >= 6) {
                 D_8011030C.x = 32;
                 D_8011030E = 16;
-                frame = ((void **)ctx->unk48[1])[1];
+                frame = ((void **)ctx->handlers[1])[1];
             } else {
                 D_8011030C.x = 32;
-                if (ctx->unk12 == 3) {
+                if (ctx->cursorCol == 3) {
                     D_8011030E = 24;
                 } else {
                     D_8011030E = 16;
                 }
-                frame = ((void **)ctx->unk48[1])[ctx->unk12];
+                frame = ((void **)ctx->handlers[1])[ctx->cursorCol];
             }
             D_80110314 = frame;
         }
@@ -5086,7 +5086,7 @@ void func_800EEE84(void) {
                 D_8011030E = *(u16 *)&p->y;
                 D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
                 D_80110312 = 0x7C15;
-                D_80110314 = ((void **)ctx->unk48[4])[(s16)*(u16 *)&p->index];
+                D_80110314 = ((void **)ctx->handlers[4])[(s16)*(u16 *)&p->index];
                 func_800EA5F4(1);
                 p++;
             }
@@ -5095,18 +5095,18 @@ void func_800EEE84(void) {
         D_80110310 = ctx->unk10;
         {
             void *frame;
-            if (ctx->unk12 >= 6) {
+            if (ctx->cursorCol >= 6) {
                 D_8011030C.x = 32;
                 D_8011030E = 16;
-                frame = ((void **)ctx->unk48[1])[1];
+                frame = ((void **)ctx->handlers[1])[1];
             } else {
                 D_8011030C.x = 32;
-                if (ctx->unk12 == 3) {
+                if (ctx->cursorCol == 3) {
                     D_8011030E = 24;
                 } else {
                     D_8011030E = 16;
                 }
-                frame = ((void **)ctx->unk48[1])[ctx->unk12];
+                frame = ((void **)ctx->handlers[1])[ctx->cursorCol];
             }
             D_80110314 = frame;
         }
@@ -5118,7 +5118,7 @@ void func_800EEE84(void) {
                 D_8011030C.x = p->x;
                 D_8011030E = *(u16 *)&p->y;
                 D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
-                D_80110314 = ((void **)ctx->unk48[6])[(s16)*(u16 *)&p->index];
+                D_80110314 = ((void **)ctx->handlers[6])[(s16)*(u16 *)&p->index];
                 func_800EA5F4(3);
             }
         }
@@ -5186,14 +5186,14 @@ void func_800EEE84(void) {
         icon = &D_801083D8[D_8009C619];
         D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&icon->page;
         D_80110312 = 0x7892;
-        D_80110314 = ((void **)ctx->unk48[3])[D_801083F8[D_8009C619]];
+        D_80110314 = ((void **)ctx->handlers[3])[D_801083F8[D_8009C619]];
         func_800EA5F4(1);
         D_801102F4.x = icon->x;
         D_8011030E = *(u16 *)&icon->y;
         D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&icon->page;
         palette = 0x7C15;
         D_80110312 = palette;
-        D_80110314 = ((void **)ctx->unk48[4])[(s16)*(u16 *)&icon->index];
+        D_80110314 = ((void **)ctx->handlers[4])[(s16)*(u16 *)&icon->index];
         func_800EA5F4(1);
 #ifdef VERSION_EU
         func_800E9004(D_800B0770, 306, 80);
@@ -5250,7 +5250,7 @@ void func_800EEE84(void) {
             D_8011030E = *(u16 *)&p->y;
             D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
             D_80110312 = 0x79D2;
-            D_80110314 = ((void **)ctx->unk48[0])[(s16)*(u16 *)&p->index];
+            D_80110314 = ((void **)ctx->handlers[0])[(s16)*(u16 *)&p->index];
             func_800EA5F4(1);
         }
         {
@@ -5292,7 +5292,7 @@ void func_800EEE84(void) {
                     D_8011030E = *(u16 *)&p->y;
                     D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
                     D_80110312 = 0x7C15;
-                    D_80110314 = ((void **)ctx->unk48[4])[(s16)*(u16 *)&p->index];
+                    D_80110314 = ((void **)ctx->handlers[4])[(s16)*(u16 *)&p->index];
                     func_800EA5F4(1);
                     p++;
                 }
@@ -5342,7 +5342,7 @@ void func_800EEE84(void) {
                     D_8011030E = *(u16 *)&p->y;
                     D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
                     D_80110312 = 0x7C15;
-                    D_80110314 = ((void **)ctx->unk48[4])[(s16)*(u16 *)&p->index];
+                    D_80110314 = ((void **)ctx->handlers[4])[(s16)*(u16 *)&p->index];
                     func_800EA5F4(1);
                     p++;
                 }

@@ -43,7 +43,7 @@ void func_8005788C(Obj *obj) {
         switch (D_8009BCCA) {
         case 0:
         case 4:
-            if (obj->unkC == 40) {
+            if (obj->variant == 40) {
                 func_8012A7A4(obj);
             } else {
                 func_80128F34(obj);
@@ -51,7 +51,7 @@ void func_8005788C(Obj *obj) {
             break;
         case 1:
         case 5:
-            switch (obj->unkC) {
+            switch (obj->variant) {
             case 3:
                 func_801341B0(obj);
                 break;
@@ -107,7 +107,7 @@ void func_8005788C(Obj *obj) {
         switch (D_8009BCCA) {
         case 0:
         case 4:
-            switch (obj->unkC) {
+            switch (obj->variant) {
             case 0:
                 func_8012D330(obj);
                 break;

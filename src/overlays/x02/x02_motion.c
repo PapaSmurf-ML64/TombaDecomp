@@ -14,7 +14,7 @@ extern u8 D_800771FC[], D_8009C19C;
 
 /* Run the area command list for movement, dialogue, fades and health recovery. */
 void func_801179D4(Obj *obj) {
-    u8 state = obj->unk4;
+    u8 state = obj->state;
     X02Command *cmd;
     Obj *player;
     SPos pos;
@@ -22,110 +22,110 @@ void func_801179D4(Obj *obj) {
     switch (state) {
     case 0:
         if (D_8009C1A9) {
-            obj->unk4 = 3;
+            obj->state = 3;
             break;
         }
         if (!D_8009C19C) {
-            obj->unkB4 = 0;
+            obj->animSelect = 0;
 #ifdef VERSION_JP
         } else {
-            obj->unkB4 = 1;
+            obj->animSelect = 1;
         }
 #else
-        } else if (D_8009BCA0.unk38 < D_8009BCA0.unk39) {
-            obj->unkB4 = 2;
+        } else if (D_8009BCA0.unk38 < D_8009BCA0.healthMax) {
+            obj->animSelect = 2;
         } else {
-            obj->unkB4 = 1;
+            obj->animSelect = 1;
         }
 #endif
-        obj->unk0 = 2;
+        obj->active = 2;
         obj->unkB6 = 0;
         obj->unk1E = 7;
         obj->unkD = 0;
-        obj->unk3C = D_1F8002C8[3];
-        obj->unk24 = D_8011EBF4;
+        obj->model = D_1F8002C8[3];
+        obj->anim = D_8011EBF4;
         func_800229FC(obj);
         obj->unkA = 0;
-        obj->unkF = 0;
-        obj->unk2E = 0;
+        obj->depth = 0;
+        obj->dirFlags = 0;
         obj->unk28 = D_800771FC;
-        obj->unk20 = 0;
-        obj->unk5 = 0;
-        obj->unk4++;
+        obj->timer = 0;
+        obj->substate = 0;
+        obj->state++;
         break;
     case 1:
-        cmd = D_8011BC10[obj->unkB4];
+        cmd = D_8011BC10[obj->animSelect];
         cmd += obj->unkB6;
         player = &D_800A5398;
         switch (cmd->command) {
         case 0:
             break;
         case 1:
-            if (!obj->unk20) {
-                obj->unk20 = cmd->value;
-            } else if (--obj->unk20 == 0) {
+            if (!obj->timer) {
+                obj->timer = cmd->value;
+            } else if (--obj->timer == 0) {
                 obj->unkB6++;
             }
             break;
         case 2:
-            switch (obj->unk5) {
+            switch (obj->substate) {
             case 0:
-                obj->unk24 = D_8011EBF8[0];
+                obj->anim = D_8011EBF8[0];
                 func_800229FC(obj);
-                obj->unk2E = 1;
+                obj->dirFlags = 1;
                 D_8009BCA7 = 1;
-                player->unk4 = 5;
-                player->unk5 = 100;
-                player->unk6 = 0;
-                player->unk2E = 0;
-                player->unk7C = 256;
-                player->unk7E = 1024;
+                player->state = 5;
+                player->substate = 100;
+                player->substate2 = 0;
+                player->dirFlags = 0;
+                player->velX2 = 256;
+                player->velY2 = 1024;
                 func_800EDDDC(player, 1, 0);
-                obj->unk5++;
+                obj->substate++;
                 /* fall through */
             case 1:
-                if (obj->unk40->h.i < 200) {
-                    obj->unk2E = 0;
+                if (obj->xRef->h.i < 200) {
+                    obj->dirFlags = 0;
                 }
-                if (obj->unk40->h.i > 240) {
-                    obj->unk2E = 1;
+                if (obj->xRef->h.i > 240) {
+                    obj->dirFlags = 1;
                 }
-                func_80022618(obj, obj->unk2E);
-                player->x.w += player->unk7C * 256;
-                player->y.w += player->unk7C * 256;
+                func_80022618(obj, obj->dirFlags);
+                player->x.w += player->velX2 * 256;
+                player->y.w += player->velX2 * 256;
                 func_800431CC(player, 0, 0);
-                if (obj->unk40->h.i - D_800A53D8[1] < 40) {
+                if (obj->xRef->h.i - D_800A53D8[1] < 40) {
                     D_8009BCA0.unk2 = 1;
-                    obj->unk5 = 0;
+                    obj->substate = 0;
                     obj->unkB6++;
                 }
                 break;
             }
             break;
         case 3:
-            switch (obj->unk5) {
+            switch (obj->substate) {
             case 0:
-                obj->unk24 = D_8011EBF8[0];
+                obj->anim = D_8011EBF8[0];
                 func_800229FC(obj);
-                obj->unk2E = 1;
-                obj->unk5++;
+                obj->dirFlags = 1;
+                obj->substate++;
                 /* fall through */
             case 1:
-                if (obj->unk40->h.i < 200) {
-                    obj->unk2E = 0;
+                if (obj->xRef->h.i < 200) {
+                    obj->dirFlags = 0;
                 }
-                if (obj->unk40->h.i > 240) {
-                    obj->unk2E = 1;
+                if (obj->xRef->h.i > 240) {
+                    obj->dirFlags = 1;
                 }
-                func_80022618(obj, obj->unk2E);
+                func_80022618(obj, obj->dirFlags);
 #ifdef VERSION_JP
-                if (obj->unk40->h.i - player->unk40->h.i < 40 &&
+                if (obj->xRef->h.i - player->xRef->h.i < 40 &&
                     (D_1F8001FC & D_1F8003C8)) {
 #else
-                if (D_8009C618 != 3 && obj->unk40->h.i - player->unk40->h.i < 40 &&
+                if (D_8009C618 != 3 && obj->xRef->h.i - player->xRef->h.i < 40 &&
                     (D_1F8001FC & D_1F8003C4)) {
 #endif
-                    obj->unk5 = 0;
+                    obj->substate = 0;
                     obj->unkB6++;
                 }
                 break;
@@ -133,30 +133,30 @@ void func_801179D4(Obj *obj) {
             break;
         case 4:
             /* Both message cases store the animation before reading player X. */
-            *(void *volatile *)&obj->unk24 = D_8011EBFC;
+            *(void *volatile *)&obj->anim = D_8011EBFC;
             if (D_800A53AA < obj->x.h.i) {
-                obj->unk2E = 1;
+                obj->dirFlags = 1;
             } else {
-                obj->unk2E = 0;
+                obj->dirFlags = 0;
             }
             goto message;
         case 5:
-            *(void *volatile *)&obj->unk24 = D_8011EBF4;
+            *(void *volatile *)&obj->anim = D_8011EBF4;
             if (D_800A53AA < obj->x.h.i) {
-                obj->unk2E = 1;
+                obj->dirFlags = 1;
             } else {
-                obj->unk2E = 0;
+                obj->dirFlags = 0;
             }
         message:
             func_800229FC(obj);
-            obj->unk90 = func_80030734(7, cmd->value, 220, 156);
+            obj->parent = func_80030734(7, cmd->value, 220, 156);
             obj->unkB6++;
             break;
         case 6:
-            if (obj->unk90->unk4 >= 2) {
-                obj->unk24 = D_8011EBF4;
+            if (obj->parent->state >= 2) {
+                obj->anim = D_8011EBF4;
                 func_800229FC(obj);
-                obj->unk90->unk4++;
+                obj->parent->state++;
                 obj->unkB6++;
             }
             break;
@@ -220,62 +220,62 @@ void func_801179D4(Obj *obj) {
             }
             break;
         case 18:
-            switch (obj->unk5) {
+            switch (obj->substate) {
             case 0:
-                obj->unk2E = 0;
-                obj->unk24 = D_8011EBF8[0];
+                obj->dirFlags = 0;
+                obj->anim = D_8011EBF8[0];
                 func_800229FC(obj);
                 obj->unk28 = D_800771FC;
-                obj->unk5++;
+                obj->substate++;
                 /* fall through */
             case 1:
                 func_80022618(obj, 0);
                 if (obj->x.h.i > 260) {
-                    obj->unk24 = D_8011EBF4;
+                    obj->anim = D_8011EBF4;
                     D_8009BCA0.pad3 = 1;
                     func_800229FC(obj);
                     obj->unk22 = 60;
                     obj->unkB8 = 0;
-                    obj->unk5++;
+                    obj->substate++;
                 }
                 break;
             case 2:
                 if (--obj->unk22 == 0) {
-                    pos.x = obj->unk40->h.i;
+                    pos.x = obj->xRef->h.i;
                     pos.y = obj->y.h.i;
-                    pos.z = obj->unk44->h.i;
+                    pos.z = obj->xRef2->h.i;
                     func_80041D6C(obj, (s16 *)&pos, 1);
-                    obj->unk5 = 0;
-                    obj->unk2E = 1;
+                    obj->substate = 0;
+                    obj->dirFlags = 1;
                     obj->unkB6++;
                 }
                 break;
             }
             break;
         case 19:
-            switch (obj->unk5) {
+            switch (obj->substate) {
             case 0:
-                obj->unk2E = 1;
-                obj->unk24 = D_8011EBF8[0];
+                obj->dirFlags = 1;
+                obj->anim = D_8011EBF8[0];
                 func_800229FC(obj);
                 obj->unk28 = D_800771FC;
                 obj->unkB8 = 1;
-                obj->unk5++;
+                obj->substate++;
                 /* fall through */
             case 1:
                 func_80022618(obj, 1);
                 if (obj->x.h.i < 176) {
-                    obj->unk24 = D_8011EC00;
+                    obj->anim = D_8011EC00;
                     func_800229FC(obj);
                     obj->unk22 = 60;
                     obj->unkB8 = 2;
-                    obj->unk5++;
+                    obj->substate++;
                 }
                 break;
             case 2:
                 if (--obj->unk22 == 0) {
-                    obj->unk5 = 0;
-                    obj->unk2E = 1;
+                    obj->substate = 0;
+                    obj->dirFlags = 1;
                     obj->unkB6++;
                 }
                 break;
@@ -290,14 +290,14 @@ void func_801179D4(Obj *obj) {
             obj->unkB6++;
             /* Reload the updated index when saving the loop point. */
             obj->unkBA = *(volatile u16 *)&obj->unkB6;
-            obj->unk5 = 0;
+            obj->substate = 0;
             break;
         case 22:
             obj->unkB6 = obj->unkBA;
             break;
 #else
         case 21: {
-            s32 health = D_8009BCA0.unk39;
+            s32 health = D_8009BCA0.healthMax;
             D_800A5430 = health;
             D_800A5432 = health;
             D_8009BCA0.unk38 = health;
@@ -309,7 +309,7 @@ void func_801179D4(Obj *obj) {
             obj->unkB6++;
             /* Reload the updated index when saving the loop point. */
             obj->unkBA = *(volatile u16 *)&obj->unkB6;
-            obj->unk5 = 0;
+            obj->substate = 0;
             break;
         case 23:
             obj->unkB6 = obj->unkBA;
@@ -321,7 +321,7 @@ void func_801179D4(Obj *obj) {
         }
         break;
     case 2:
-        obj->unk4 = state + 1;
+        obj->state = state + 1;
         break;
     case 3:
         func_8001872C(obj);
@@ -331,16 +331,16 @@ void func_801179D4(Obj *obj) {
 
 /* Start the subtype animation, then wait for the event to advance the state. */
 void func_80118340(Obj *obj) {
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
-        obj->unk24 = D_8011EEEC[obj->unk3];
+        obj->anim = D_8011EEEC[obj->subtype];
         func_800229FC(obj);
-        obj->unk6++;
+        obj->substate2++;
         break;
     case 1:
         if (D_8009C352 == 2) {
-            obj->unk5 = 2;
-            obj->unk6 = 0;
+            obj->substate = 2;
+            obj->substate2 = 0;
         }
         break;
     }
@@ -350,27 +350,27 @@ extern Obj *D_8009E694[];
 
 /* Wait for the timer, then move vertically and signal the linked object. */
 void func_801183D8(Obj *obj) {
-    Obj *linked = D_8009E694[obj->unk3];
+    Obj *linked = D_8009E694[obj->subtype];
 
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
-        if (--obj->unk20 <= 0) {
-            obj->unk7E = 0;
-            obj->unk6++;
+        if (--obj->timer <= 0) {
+            obj->velY2 = 0;
+            obj->substate2++;
         }
         break;
     case 1: {
-        s16 velocity = obj->unk7E;
+        s16 velocity = obj->velY2;
 
         obj->y.w += velocity * 256;
-        if ((obj->unk7E -= 0x10) == -0x80) {
+        if ((obj->velY2 -= 0x10) == -0x80) {
             func_80115C78(linked, 1, 0);
         }
-        if (obj->unk7E < -0x600) {
-            obj->unk7E = -0x600;
+        if (obj->velY2 < -0x600) {
+            obj->velY2 = -0x600;
         }
-        if (obj->unk1 == 0) {
-            obj->unk4 = 3;
+        if (obj->inView == 0) {
+            obj->state = 3;
         }
         break;
     }
@@ -379,51 +379,51 @@ void func_801183D8(Obj *obj) {
 
 /* Advance the object through the event flags, animation, and vertical motion. */
 void func_801184C8(Obj *obj) {
-    switch (obj->unk5) {
+    switch (obj->substate) {
     case 0:
         if (D_8009C352 == 1) {
-            obj->unk5 = 1;
-            obj->unk6 = 0;
+            obj->substate = 1;
+            obj->substate2 = 0;
         }
         break;
     case 1:
-        switch (obj->unk6) {
+        switch (obj->substate2) {
         case 0:
-            obj->unk24 = D_8011EEEC[obj->unk3];
+            obj->anim = D_8011EEEC[obj->subtype];
             func_800229FC(obj);
-            obj->unk6++;
+            obj->substate2++;
             break;
         case 1:
             if (D_8009C352 == 2) {
-                obj->unk5 = 2;
-                obj->unk6 = 0;
+                obj->substate = 2;
+                obj->substate2 = 0;
             }
             break;
         }
         break;
     case 2:
         {
-            Obj *linked = D_8009E694[obj->unk3];
+            Obj *linked = D_8009E694[obj->subtype];
 
-            switch (obj->unk6) {
+            switch (obj->substate2) {
             case 0:
-                if (--obj->unk20 <= 0) {
-                    obj->unk7E = 0;
-                    obj->unk6++;
+                if (--obj->timer <= 0) {
+                    obj->velY2 = 0;
+                    obj->substate2++;
                 }
                 break;
             case 1: {
-                s16 velocity = obj->unk7E;
+                s16 velocity = obj->velY2;
 
                 obj->y.w += velocity * 256;
-                if ((obj->unk7E -= 0x10) == -0x80) {
+                if ((obj->velY2 -= 0x10) == -0x80) {
                     func_80115C78(linked, 1, 0);
                 }
-                if (obj->unk7E < -0x600) {
-                    obj->unk7E = -0x600;
+                if (obj->velY2 < -0x600) {
+                    obj->velY2 = -0x600;
                 }
-                if (obj->unk1 == 0) {
-                    obj->unk4 = 3;
+                if (obj->inView == 0) {
+                    obj->state = 3;
                 }
                 break;
             }
@@ -439,53 +439,53 @@ extern void *D_8011EF08[];
 
 /* Set a subtype-specific delay and update motion until the object closes. */
 void func_80118680(Obj *obj) {
-    u8 state = obj->unk4;
+    u8 state = obj->state;
 
     switch (state) {
     case 0:
         if (D_8009C1A9) {
-            obj->unk4 = 2;
+            obj->state = 2;
             break;
         }
         obj->unk1E = 7;
         obj->unkD = 0;
-        obj->unk3C = D_1F8002C8[2];
-        obj->unk24 = D_8011EF08[obj->unk3];
+        obj->model = D_1F8002C8[2];
+        obj->anim = D_8011EF08[obj->subtype];
         func_800229FC(obj);
-        if (obj->unk3 >= 4) {
-            obj->unk2E = 1;
+        if (obj->subtype >= 4) {
+            obj->dirFlags = 1;
         }
-        switch (obj->unk3) {
+        switch (obj->subtype) {
         case 0:
-            obj->unk20 = 120;
+            obj->timer = 120;
             break;
         case 1:
-            obj->unk20 = 180;
+            obj->timer = 180;
             break;
         case 2:
-            obj->unk20 = 60;
+            obj->timer = 60;
             break;
         case 3:
-            obj->unk20 = 240;
+            obj->timer = 240;
             break;
         case 4:
-            obj->unk20 = 30;
+            obj->timer = 30;
             break;
         case 5:
-            obj->unk20 = 0;
+            obj->timer = 0;
             break;
         case 6:
-            obj->unk20 = 150;
+            obj->timer = 150;
             break;
         }
-        obj->unk4++;
+        obj->state++;
         break;
     case 1:
         func_80022E44(obj);
         func_801184C8(obj);
         break;
     case 2:
-        obj->unk4 = state + 1;
+        obj->state = state + 1;
         break;
     case 3:
         func_8001872C(obj);

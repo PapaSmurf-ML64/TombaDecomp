@@ -12,15 +12,15 @@ extern X05ObjectConfig D_80116A14[];
 
 /* Dispatch the area update and advance the sequence at the camera threshold. */
 void func_80115234(Obj *obj) {
-    switch (obj->unk5) {
+    switch (obj->substate) {
     case 0:
         if (D_8009BCA2) {
-            obj->unk5++;
+            obj->substate++;
         }
         func_8002A334(obj);
         break;
     case 1:
-        D_8007C5D4[obj->unk3](obj);
+        D_8007C5D4[obj->subtype](obj);
         if (D_1F80016A < 20 && D_1F80016E >= -59) {
             func_80029BD8((u8 *)obj, 1, 0);
         }
@@ -35,42 +35,42 @@ extern void *D_801193B8[];
 
 /* Set up a subtype animation, then update it relative to the camera. */
 void func_80115330(Obj *obj) {
-    switch (obj->unk4) {
+    switch (obj->state) {
     case 0:
-        obj->unk4++;
-        obj->unk2E = 1;
+        obj->state++;
+        obj->dirFlags = 1;
         obj->unk8 = GetClut(128, 511);
         obj->unkA = 7;
         obj->unk30 = obj->x.h.i;
         obj->unk34 = obj->y.h.i;
-        switch (obj->unk3) {
+        switch (obj->subtype) {
         case 0:
             obj->unkD = 0x81;
             obj->z.h.i = 130;
-            obj->unkF = 0;
+            obj->depth = 0;
             obj->unk1E = 4;
-            obj->unk24 = D_801193B8[obj->unk3];
+            obj->anim = D_801193B8[obj->subtype];
             break;
         case 1:
             obj->unkD = 1;
             obj->z.h.i = 130;
-            obj->unkF = 0;
+            obj->depth = 0;
             obj->unk1E = 4;
-            obj->unk24 = D_801193B8[obj->unk3];
+            obj->anim = D_801193B8[obj->subtype];
             break;
         case 2:
             obj->unkD = 1;
-            obj->unkF = 1;
+            obj->depth = 1;
             obj->z.h.i = 0;
             obj->unk1E = 4;
-            obj->unk24 = D_801193B8[obj->unk3];
+            obj->anim = D_801193B8[obj->subtype];
             break;
         }
-        obj->unk3C = D_1F8002C8[3];
+        obj->model = D_1F8002C8[3];
         func_800229FC(obj);
         break;
     case 1:
-        obj->unk1 = 1;
+        obj->inView = 1;
         /* The scalar X store keeps the camera Y load after it. */
         *(s16 *)((u8 *)obj + 0x12) = obj->unk30 - D_1F800176;
         obj->y.h.i = obj->unk34 - D_1F800186;
@@ -78,7 +78,7 @@ void func_80115330(Obj *obj) {
         func_80022A50(obj);
         break;
     case 2:
-        obj->unk4++;
+        obj->state++;
         break;
     case 3:
         func_80018780(obj);
@@ -90,21 +90,21 @@ extern void *D_801197E0[];
 
 /* Initialize and animate the object when the progress counter reaches six. */
 void func_801154F8(Obj *obj) {
-    switch (obj->unk4) {
+    switch (obj->state) {
     case 0:
         if (D_8009C3E9 < 6) {
-            obj->unk4 = 3;
+            obj->state = 3;
             break;
         }
-        obj->unk4++;
+        obj->state++;
         obj->unk6C = 8;
         obj->unk6E = 16;
         obj->unk70 = 8;
         obj->unk72 = 16;
         obj->unk1E = 7;
         obj->unkD = 0;
-        obj->unk3C = D_1F8002C8[10];
-        obj->unk24 = D_801197E0[obj->unkC];
+        obj->model = D_1F8002C8[10];
+        obj->anim = D_801197E0[obj->variant];
         func_800229FC(obj);
         break;
     case 1:
@@ -127,118 +127,118 @@ void func_80115604(Obj *obj) {
     u16 facing;
     u16 flags;
 
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
-        if (obj->unk68) {
+        if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
             if (D_8009C13D == 2) {
                 if (D_8009C268 && D_8009C26C) {
-                    obj->unk90 = func_800307AC(2, 0x32, &pos);
-                    obj->unk6 = 5;
+                    obj->parent = func_800307AC(2, 0x32, &pos);
+                    obj->substate2 = 5;
                 }
             } else if (D_8009C13D == 1) {
-                obj->unk90 = func_800307AC(2, 0x29, &pos);
-                obj->unk6++;
+                obj->parent = func_800307AC(2, 0x29, &pos);
+                obj->substate2++;
             } else {
                 switch (D_8009C13A) {
                 case 0:
                 case 1:
-                    obj->unk90 = func_800307AC(2, 0x27, &pos);
-                    obj->unk6++;
+                    obj->parent = func_800307AC(2, 0x27, &pos);
+                    obj->substate2++;
                     break;
                 case 2:
-                    obj->unk90 = func_800307AC(2, 0x28, &pos);
-                    obj->unk6 = 2;
+                    obj->parent = func_800307AC(2, 0x28, &pos);
+                    obj->substate2 = 2;
                     break;
                 default:
-                    obj->unk90 = func_800307AC(2, 0x29, &pos);
-                    obj->unk6++;
+                    obj->parent = func_800307AC(2, 0x29, &pos);
+                    obj->substate2++;
                     break;
                 }
             }
-            D_8009BCA0.unkA = 1;
+            D_8009BCA0.eventLock = 1;
             D_8009C618 = 2;
-            D_800A5398.unk4 = 5;
-            D_800A5398.unk5 = 0;
-            D_800A5398.unk6 = 0;
-            facing = obj->unk68 & 1;
-            flags = obj->unk2E;
+            D_800A5398.state = 5;
+            D_800A5398.substate = 0;
+            D_800A5398.substate2 = 0;
+            facing = obj->onFlaggedCell & 1;
+            flags = obj->dirFlags;
             *(u16 *)obj->padBC = flags;
             goto set_facing;
         }
         break;
     case 1:
-        if (obj->unk90->unk4 == 2) {
-            obj->unk90->unk4 = 3;
+        if (obj->parent->state == 2) {
+            obj->parent->state = 3;
             D_1F8001C6 = 0;
-            D_8009BCA0.unkA = 0;
+            D_8009BCA0.eventLock = 0;
             D_800A5398.unkB2 = 0;
             if (!D_8009BCA0.unk7) {
-                D_800A5398.unk4 = 1;
-                D_800A5398.unk5 = 0;
-                D_800A5398.unk6 = 0;
+                D_800A5398.state = 1;
+                D_800A5398.substate = 0;
+                D_800A5398.substate2 = 0;
             }
             facing = *(u16 *)obj->padBC;
-            obj->unk68 = 0;
+            obj->onFlaggedCell = 0;
             goto clear_step;
         }
         break;
     case 2:
-        if (obj->unk90->unk4 == 2) {
-            obj->unk90->unk4 = 3;
-            obj->unk2E = 1;
-            obj->unk0 = 4;
-            obj->unk24 = D_80116A14[obj->unk3].animations[1];
+        if (obj->parent->state == 2) {
+            obj->parent->state = 3;
+            obj->dirFlags = 1;
+            obj->active = 4;
+            obj->anim = D_80116A14[obj->subtype].animations[1];
             func_800229FC(obj);
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 3:
         func_80022A50(obj);
-        obj->unk40->w -= 0x20000;
-        if (!obj->unk1) {
-            obj->unk6++;
+        obj->xRef->w -= 0x20000;
+        if (!obj->inView) {
+            obj->substate2++;
         }
         break;
     case 4:
         func_8001E31C(0x2E, 0);
         D_1F8001C6 = 0;
         D_8009C255 = 2;
-        D_8009BCA0.unkA = 0;
+        D_8009BCA0.eventLock = 0;
         D_800A5398.unkB2 = 0;
         if (!D_8009BCA0.unk7) {
-            D_800A5398.unk4 = 1;
-            D_800A5398.unk5 = 0;
-            D_800A5398.unk6 = 0;
+            D_800A5398.state = 1;
+            D_800A5398.substate = 0;
+            D_800A5398.substate2 = 0;
         }
         facing = *(u16 *)obj->padBC;
-        obj->unk68 = 0;
+        obj->onFlaggedCell = 0;
         goto clear_step;
         break;
     case 5:
-        if (obj->unk90->unk4 == 2) {
-            obj->unk90->unk4 = 3;
-            obj->unk24 = D_80116A14[obj->unk3].animations[0];
+        if (obj->parent->state == 2) {
+            obj->parent->state = 3;
+            obj->anim = D_80116A14[obj->subtype].animations[0];
             func_800229FC(obj);
             func_8001E31C(0x31, 0);
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 6:
-        D_8009BCA0.unkA = 0;
+        D_8009BCA0.eventLock = 0;
         D_800A5398.unkB2 = 0;
         D_8009BCA0.unk7 = 0;
-        D_800A5398.unk4 = 1;
-        D_800A5398.unk5 = 0;
-        D_800A5398.unk6 = 0;
+        D_800A5398.state = 1;
+        D_800A5398.substate = 0;
+        D_800A5398.substate2 = 0;
         facing = *(u16 *)obj->padBC;
         D_1F8001C6 = 0;
-        obj->unk68 = 0;
+        obj->onFlaggedCell = 0;
 clear_step:
-        obj->unk5 = 0;
-        obj->unk6 = 0;
+        obj->substate = 0;
+        obj->substate2 = 0;
 set_facing:
-        obj->unk2E = facing;
+        obj->dirFlags = facing;
         break;
     }
 }
@@ -247,49 +247,49 @@ set_facing:
 void func_801159E0(Obj *obj) {
     SPos pos;
 
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
-        if (obj->unk68) {
+        if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
-            obj->unk90 = func_800307AC(2, 0x33, &pos);
+            obj->parent = func_800307AC(2, 0x33, &pos);
             {
                 u16 facing;
                 u8 substate;
                 u16 flags;
 
-                D_8009BCA0.unkA = 1;
+                D_8009BCA0.eventLock = 1;
                 D_8009C618 = 2;
-                D_800A5398.unk4 = 5;
-                D_800A5398.unk5 = 0;
-                D_800A5398.unk6 = 0;
-                facing = obj->unk68 & 1;
-                substate = obj->unk6 + 1;
-                flags = obj->unk2E;
+                D_800A5398.state = 5;
+                D_800A5398.substate = 0;
+                D_800A5398.substate2 = 0;
+                facing = obj->onFlaggedCell & 1;
+                substate = obj->substate2 + 1;
+                flags = obj->dirFlags;
                 *(u16 *)obj->padBC = flags;
-                obj->unk2E = facing;
-                obj->unk6 = substate;
+                obj->dirFlags = facing;
+                obj->substate2 = substate;
             }
         }
         break;
     case 1:
-        if (obj->unk90->unk4 == 2) {
-            obj->unk90->unk4 = 3;
+        if (obj->parent->state == 2) {
+            obj->parent->state = 3;
             {
                 u16 flags;
 
                 D_1F8001C6 = 0;
-                D_8009BCA0.unkA = 0;
+                D_8009BCA0.eventLock = 0;
                 D_800A5398.unkB2 = 0;
                 if (!D_8009BCA0.unk7) {
-                    D_800A5398.unk4 = 1;
-                    D_800A5398.unk5 = 0;
-                    D_800A5398.unk6 = 0;
+                    D_800A5398.state = 1;
+                    D_800A5398.substate = 0;
+                    D_800A5398.substate2 = 0;
                 }
                 flags = *(u16 *)obj->padBC;
-                obj->unk68 = 0;
-                obj->unk5 = 0;
-                obj->unk6 = 0;
-                obj->unk2E = flags;
+                obj->onFlaggedCell = 0;
+                obj->substate = 0;
+                obj->substate2 = 0;
+                obj->dirFlags = flags;
             }
         }
         break;
@@ -300,55 +300,55 @@ void func_801159E0(Obj *obj) {
 void func_80115B40(Obj *obj) {
     SPos pos;
 
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
-        if (obj->unk68) {
+        if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
             if (D_8009C62B & 0x10) {
-                obj->unk90 = func_800307AC(2, 0x58, &pos);
+                obj->parent = func_800307AC(2, 0x58, &pos);
             } else if (D_8009C13D == 0xFF) {
-                obj->unk90 = func_800307AC(2, 0x4E, &pos);
+                obj->parent = func_800307AC(2, 0x4E, &pos);
             } else {
-                obj->unk90 = func_800307AC(2, 0x3C, &pos);
+                obj->parent = func_800307AC(2, 0x3C, &pos);
             }
             {
                 u16 facing;
                 u8 substate;
                 u16 flags;
 
-                D_8009BCA0.unkA = 1;
+                D_8009BCA0.eventLock = 1;
                 D_8009C618 = 2;
-                D_800A5398.unk4 = 5;
-                D_800A5398.unk5 = 0;
-                D_800A5398.unk6 = 0;
-                facing = obj->unk68 & 1;
-                substate = obj->unk6 + 1;
-                flags = obj->unk2E;
+                D_800A5398.state = 5;
+                D_800A5398.substate = 0;
+                D_800A5398.substate2 = 0;
+                facing = obj->onFlaggedCell & 1;
+                substate = obj->substate2 + 1;
+                flags = obj->dirFlags;
                 *(u16 *)obj->padBC = flags;
-                obj->unk2E = facing;
-                obj->unk6 = substate;
+                obj->dirFlags = facing;
+                obj->substate2 = substate;
             }
         }
         break;
     case 1:
-        if (obj->unk90->unk4 == 2) {
-            obj->unk90->unk4 = 3;
+        if (obj->parent->state == 2) {
+            obj->parent->state = 3;
             {
                 u16 flags;
 
                 D_1F8001C6 = 0;
-                D_8009BCA0.unkA = 0;
+                D_8009BCA0.eventLock = 0;
                 D_800A5398.unkB2 = 0;
                 if (!D_8009BCA0.unk7) {
-                    D_800A5398.unk4 = 1;
-                    D_800A5398.unk5 = 0;
-                    D_800A5398.unk6 = 0;
+                    D_800A5398.state = 1;
+                    D_800A5398.substate = 0;
+                    D_800A5398.substate2 = 0;
                 }
                 flags = *(u16 *)obj->padBC;
-                obj->unk68 = 0;
-                obj->unk5 = 0;
-                obj->unk6 = 0;
-                obj->unk2E = flags;
+                obj->onFlaggedCell = 0;
+                obj->substate = 0;
+                obj->substate2 = 0;
+                obj->dirFlags = flags;
             }
         }
         break;
@@ -361,57 +361,57 @@ extern u8 D_8009C145;
 void func_80115CDC(Obj *obj) {
     SPos pos;
 
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
-        if (obj->unk68) {
+        if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
             if (D_8009C62B & 0x10) {
-                obj->unk90 = func_800307AC(2, 0x59, &pos);
+                obj->parent = func_800307AC(2, 0x59, &pos);
             } else if (D_8009C145 == 0xFF) {
-                obj->unk90 = func_800307AC(2, 0x52, &pos);
+                obj->parent = func_800307AC(2, 0x52, &pos);
             } else if (D_8009C255 >= 2) {
-                obj->unk90 = func_800307AC(2, 0x43, &pos);
+                obj->parent = func_800307AC(2, 0x43, &pos);
             } else {
-                obj->unk90 = func_800307AC(2, 0x3D, &pos);
+                obj->parent = func_800307AC(2, 0x3D, &pos);
             }
             {
                 u16 facing;
                 u8 substate;
                 u16 flags;
 
-                D_8009BCA0.unkA = 1;
+                D_8009BCA0.eventLock = 1;
                 D_8009C618 = 2;
-                D_800A5398.unk4 = 5;
-                D_800A5398.unk5 = 0;
-                D_800A5398.unk6 = 0;
-                facing = obj->unk68 & 1;
-                substate = obj->unk6 + 1;
-                flags = obj->unk2E;
+                D_800A5398.state = 5;
+                D_800A5398.substate = 0;
+                D_800A5398.substate2 = 0;
+                facing = obj->onFlaggedCell & 1;
+                substate = obj->substate2 + 1;
+                flags = obj->dirFlags;
                 *(u16 *)obj->padBC = flags;
-                obj->unk2E = facing;
-                obj->unk6 = substate;
+                obj->dirFlags = facing;
+                obj->substate2 = substate;
             }
         }
         break;
     case 1:
-        if (obj->unk90->unk4 == 2) {
-            obj->unk90->unk4 = 3;
+        if (obj->parent->state == 2) {
+            obj->parent->state = 3;
             {
                 u16 flags;
 
                 D_1F8001C6 = 0;
-                D_8009BCA0.unkA = 0;
+                D_8009BCA0.eventLock = 0;
                 D_800A5398.unkB2 = 0;
                 if (!D_8009BCA0.unk7) {
-                    D_800A5398.unk4 = 1;
-                    D_800A5398.unk5 = 0;
-                    D_800A5398.unk6 = 0;
+                    D_800A5398.state = 1;
+                    D_800A5398.substate = 0;
+                    D_800A5398.substate2 = 0;
                 }
                 flags = *(u16 *)obj->padBC;
-                obj->unk68 = 0;
-                obj->unk5 = 0;
-                obj->unk6 = 0;
-                obj->unk2E = flags;
+                obj->onFlaggedCell = 0;
+                obj->substate = 0;
+                obj->substate2 = 0;
+                obj->dirFlags = flags;
             }
         }
         break;
@@ -422,39 +422,39 @@ void func_80115CDC(Obj *obj) {
 void func_80115E94(Obj *obj) {
     SPos pos;
 
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
-        if (obj->unk68) {
+        if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
             if (D_8009C370) {
-                obj->unk90 = func_800307AC(2, 0x66, &pos);
+                obj->parent = func_800307AC(2, 0x66, &pos);
             } else {
-                obj->unk90 = func_800307AC(2, 0x65, &pos);
+                obj->parent = func_800307AC(2, 0x65, &pos);
             }
             {
                 u16 facing;
                 u8 substate;
                 u16 flags;
 
-                D_8009BCA0.unkA = 1;
+                D_8009BCA0.eventLock = 1;
                 D_8009C618 = 2;
-                D_800A5398.unk4 = 5;
-                D_800A5398.unk5 = 0;
-                D_800A5398.unk6 = 0;
-                facing = obj->unk68 & 1;
-                substate = obj->unk6 + 1;
-                flags = obj->unk2E;
+                D_800A5398.state = 5;
+                D_800A5398.substate = 0;
+                D_800A5398.substate2 = 0;
+                facing = obj->onFlaggedCell & 1;
+                substate = obj->substate2 + 1;
+                flags = obj->dirFlags;
                 *(u16 *)obj->padBC = flags;
-                obj->unk2E = facing;
-                obj->unk6 = substate;
+                obj->dirFlags = facing;
+                obj->substate2 = substate;
             }
         }
         break;
     case 1:
-        if (obj->unk90->unk4 == 2) {
+        if (obj->parent->state == 2) {
             u8 *flag = &D_8009C370;
 
-            obj->unk90->unk4 = 3;
+            obj->parent->state = 3;
             if (!*flag) {
                 func_80029788(0x41, 1, 1);
                 *flag = 1;
@@ -463,18 +463,18 @@ void func_80115E94(Obj *obj) {
                 u16 flags;
 
                 D_1F8001C6 = 0;
-                D_8009BCA0.unkA = 0;
+                D_8009BCA0.eventLock = 0;
                 D_800A5398.unkB2 = 0;
                 if (!D_8009BCA0.unk7) {
-                    D_800A5398.unk4 = 1;
-                    D_800A5398.unk5 = 0;
-                    D_800A5398.unk6 = 0;
+                    D_800A5398.state = 1;
+                    D_800A5398.substate = 0;
+                    D_800A5398.substate2 = 0;
                 }
                 flags = *(u16 *)obj->padBC;
-                obj->unk68 = 0;
-                obj->unk5 = 0;
-                obj->unk6 = 0;
-                obj->unk2E = flags;
+                obj->onFlaggedCell = 0;
+                obj->substate = 0;
+                obj->substate2 = 0;
+                obj->dirFlags = flags;
             }
         }
         break;
@@ -487,33 +487,33 @@ extern u8 D_8009C17F;
 void func_80116048(Obj *obj) {
     SPos pos;
 
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
-        if (obj->unk68) {
+        if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
-            obj->unk90 = func_800307AC(2, 0x62, &pos);
+            obj->parent = func_800307AC(2, 0x62, &pos);
             {
                 u16 facing;
                 u8 substate;
                 u16 flags;
 
-                D_8009BCA0.unkA = 1;
+                D_8009BCA0.eventLock = 1;
                 D_8009C618 = 2;
-                D_800A5398.unk4 = 5;
-                D_800A5398.unk5 = 0;
-                D_800A5398.unk6 = 0;
-                facing = obj->unk68 & 1;
-                substate = obj->unk6 + 1;
-                flags = obj->unk2E;
+                D_800A5398.state = 5;
+                D_800A5398.substate = 0;
+                D_800A5398.substate2 = 0;
+                facing = obj->onFlaggedCell & 1;
+                substate = obj->substate2 + 1;
+                flags = obj->dirFlags;
                 *(u16 *)obj->padBC = flags;
-                obj->unk2E = facing;
-                obj->unk6 = substate;
+                obj->dirFlags = facing;
+                obj->substate2 = substate;
             }
         }
         break;
     case 1:
-        if (obj->unk90->unk4 == 2) {
-            obj->unk90->unk4 = 3;
+        if (obj->parent->state == 2) {
+            obj->parent->state = 3;
             if (!D_8009C17F) {
                 func_8001E220(0x73, 0, 0);
             }
@@ -521,18 +521,18 @@ void func_80116048(Obj *obj) {
                 u16 flags;
 
                 D_1F8001C6 = 0;
-                D_8009BCA0.unkA = 0;
+                D_8009BCA0.eventLock = 0;
                 D_800A5398.unkB2 = 0;
                 if (!D_8009BCA0.unk7) {
-                    D_800A5398.unk4 = 1;
-                    D_800A5398.unk5 = 0;
-                    D_800A5398.unk6 = 0;
+                    D_800A5398.state = 1;
+                    D_800A5398.substate = 0;
+                    D_800A5398.substate2 = 0;
                 }
                 flags = *(u16 *)obj->padBC;
-                obj->unk68 = 0;
-                obj->unk5 = 0;
-                obj->unk6 = 0;
-                obj->unk2E = flags;
+                obj->onFlaggedCell = 0;
+                obj->substate = 0;
+                obj->substate2 = 0;
+                obj->dirFlags = flags;
             }
         }
         break;
@@ -555,49 +555,49 @@ void func_801161C8(Obj *obj) {
         {
             SPos pos;
 
-            switch (obj->unk6) {
+            switch (obj->substate2) {
             case 0:
-                if (obj->unk68) {
+                if (obj->onFlaggedCell) {
                     pos = *(SPos *)&obj->x;
-                    obj->unk90 = func_800307AC(2, 0x33, &pos);
+                    obj->parent = func_800307AC(2, 0x33, &pos);
                     {
                         u16 facing;
                         u8 substate;
                         u16 flags;
 
-                        D_8009BCA0.unkA = 1;
+                        D_8009BCA0.eventLock = 1;
                         D_8009C618 = 2;
-                        D_800A5398.unk4 = 5;
-                        D_800A5398.unk5 = 0;
-                        D_800A5398.unk6 = 0;
-                        facing = obj->unk68 & 1;
-                        substate = obj->unk6 + 1;
-                        flags = obj->unk2E;
+                        D_800A5398.state = 5;
+                        D_800A5398.substate = 0;
+                        D_800A5398.substate2 = 0;
+                        facing = obj->onFlaggedCell & 1;
+                        substate = obj->substate2 + 1;
+                        flags = obj->dirFlags;
                         *(u16 *)obj->padBC = flags;
-                        obj->unk2E = facing;
-                        obj->unk6 = substate;
+                        obj->dirFlags = facing;
+                        obj->substate2 = substate;
                     }
                 }
                 break;
             case 1:
-                if (obj->unk90->unk4 == 2) {
-                    obj->unk90->unk4 = 3;
+                if (obj->parent->state == 2) {
+                    obj->parent->state = 3;
                     {
                         u16 flags;
 
                         D_1F8001C6 = 0;
-                        D_8009BCA0.unkA = 0;
+                        D_8009BCA0.eventLock = 0;
                         D_800A5398.unkB2 = 0;
                         if (!D_8009BCA0.unk7) {
-                            D_800A5398.unk4 = 1;
-                            D_800A5398.unk5 = 0;
-                            D_800A5398.unk6 = 0;
+                            D_800A5398.state = 1;
+                            D_800A5398.substate = 0;
+                            D_800A5398.substate2 = 0;
                         }
                         flags = *(u16 *)obj->padBC;
-                        obj->unk68 = 0;
-                        obj->unk5 = 0;
-                        obj->unk6 = 0;
-                        obj->unk2E = flags;
+                        obj->onFlaggedCell = 0;
+                        obj->substate = 0;
+                        obj->substate2 = 0;
+                        obj->dirFlags = flags;
                     }
                 }
                 break;
@@ -617,26 +617,26 @@ void func_801161C8(Obj *obj) {
 void func_801163A0(Obj *obj) {
     u8 state, flags;
 
-    obj->unk6C = D_80116A14[obj->unk3].unk0;
-    obj->unk6E = D_80116A14[obj->unk3].unk1;
-    obj->unk70 = D_80116A14[obj->unk3].unk2;
-    obj->unk72 = D_80116A14[obj->unk3].unk3;
-    obj->unk1E = D_80116A14[obj->unk3].unk4;
-    obj->unk3C = D_1F8002C8[D_80116A14[obj->unk3].unk6];
-    obj->unk24 = D_80116A14[obj->unk3].animations[obj->unkB4];
+    obj->unk6C = D_80116A14[obj->subtype].unk0;
+    obj->unk6E = D_80116A14[obj->subtype].unk1;
+    obj->unk70 = D_80116A14[obj->subtype].unk2;
+    obj->unk72 = D_80116A14[obj->subtype].unk3;
+    obj->unk1E = D_80116A14[obj->subtype].unk4;
+    obj->model = D_1F8002C8[D_80116A14[obj->subtype].unk6];
+    obj->anim = D_80116A14[obj->subtype].animations[obj->animSelect];
     func_800229FC(obj);
-    state = obj->unk4 + 1;
-    flags = obj->unk1C | 0x80;
-    obj->unk8C = 0;
+    state = obj->state + 1;
+    flags = obj->dispatchList | 0x80;
+    obj->rot = 0;
     obj->unkD = 0;
-    obj->unkF = 0;
-    obj->unk1C = flags;
-    obj->unk4 = state;
+    obj->depth = 0;
+    obj->dispatchList = flags;
+    obj->state = state;
 }
 
 /* Initialize, animate, advance or remove the object according to its state. */
 void func_801164F4(Obj *obj) {
-    u8 state = obj->unk4;
+    u8 state = obj->state;
 
     switch (state) {
     case 0:
@@ -647,7 +647,7 @@ void func_801164F4(Obj *obj) {
         func_801161C8(obj);
         break;
     case 2:
-        obj->unk4 = state + 1;
+        obj->state = state + 1;
         break;
     case 3:
         func_8001872C(obj);
@@ -677,12 +677,12 @@ void func_8011659C(Obj *obj) {
             if (!effect) {
                 continue;
             }
-            effect->unk0 = 1;
-            effect->unk2 = 0x1A;
+            effect->active = 1;
+            effect->type = 0x1A;
             effect->unkA = 0x10;
-            effect->unk2E = entry->facing;
-            effect->unk3 = entry->subtype;
-            effect->unkC = entry->unk1A;
+            effect->dirFlags = entry->facing;
+            effect->subtype = entry->subtype;
+            effect->variant = entry->unk1A;
             effect->x.h.i = entry->x;
             effect->y.h.i = entry->y;
             effect->z.h.i = entry->z;
@@ -691,39 +691,39 @@ void func_8011659C(Obj *obj) {
             if (!child) {
                 continue;
             }
-            child->unk0 = 3;
-            child->unk2 = 0x32;
+            child->active = 3;
+            child->type = 0x32;
             child->unkA = 0;
-            child->unk2E = entry->facing;
-            child->unk3 = entry->subtype;
-            child->unkC = entry->unk1A;
+            child->dirFlags = entry->facing;
+            child->subtype = entry->subtype;
+            child->variant = entry->unk1A;
             child->x.h.i = entry->x;
             child->y.h.i = entry->y;
             child->z.h.i = entry->z;
-            child->unkB4 = entry->variant;
+            child->animSelect = entry->variant;
             child->unkB8 = entry->unk10;
             child->unkBA = entry->unk0E;
-            child->unk74 = entry->unk06;
-            child->unk76 = entry->unk08;
+            child->animIndex = entry->unk06;
+            child->animStartFrame = entry->unk08;
             child->unk78 = entry->unk0A;
             /* Scalar stores keep the mode test after the final parameter and link. */
             *(s16 *)((u8 *)child + 0x7A) = entry->unk0C;
             *(Obj **)((u8 *)child + 0x90) = obj;
             if (D_8009C62B & 0x10) {
-                child->unk3 += 2;
+                child->subtype += 2;
                 child->y.h.i -= 12;
             }
         }
     }
     child = func_80018354();
     if (child) {
-        child->unk0 = 3;
-        child->unk2 = 0x32;
+        child->active = 3;
+        child->type = 0x32;
         child->unkA = 0;
         /* Scalar halfword stores preserve setup order before the mode check. */
         *(s16 *)((u8 *)child + 0x2E) = 1;
-        child->unk3 = 0;
-        child->unkC = 0;
+        child->subtype = 0;
+        child->variant = 0;
         *(s16 *)((u8 *)child + 0x12) = 256;
         *(s16 *)((u8 *)child + 0x16) = -48;
         *(s16 *)((u8 *)child + 0x1A) = 0;
@@ -736,22 +736,22 @@ void func_8011659C(Obj *obj) {
         *(s16 *)((u8 *)child + 0x7A) = 0;
         *(Obj **)((u8 *)child + 0x90) = obj;
         if (D_8009C62B & 0x10) {
-            child->unk3 += 2;
+            child->subtype += 2;
             child->y.h.i -= 12;
         }
         if (!D_8009C146) {
-            child->unk4 = 2;
+            child->state = 2;
         }
     }
     child = func_80018354();
     if (child) {
-        child->unk0 = 3;
-        child->unk2 = 0x32;
+        child->active = 3;
+        child->type = 0x32;
         child->unkA = 0;
         /* Scalar halfword stores preserve setup order before the mode check. */
         *(s16 *)((u8 *)child + 0x2E) = 1;
-        child->unk3 = 0;
-        child->unkC = 0;
+        child->subtype = 0;
+        child->variant = 0;
         *(s16 *)((u8 *)child + 0x12) = 242;
         *(s16 *)((u8 *)child + 0x16) = -144;
         *(s16 *)((u8 *)child + 0x1A) = 90;
@@ -765,14 +765,14 @@ void func_8011659C(Obj *obj) {
         *((u8 *)child + 0x68) = 0;
         *(Obj **)((u8 *)child + 0x90) = obj;
         if (D_8009C62B & 0x10) {
-            child->unk3 += 2;
+            child->subtype += 2;
             child->y.h.i -= 12;
         }
         if (!D_8009C174) {
-            child->unk4 = 2;
+            child->state = 2;
         }
         if (D_8009C370) {
-            child->unk4 = 2;
+            child->state = 2;
         }
     }
 }
@@ -783,20 +783,20 @@ void func_80116968(void) {
 
 /* Set the object's state to 3. */
 void func_80116970(Obj *obj) {
-    obj->unk4 = 3;
+    obj->state = 3;
 }
 
 /* Spawn the object's dependents, advance its state, or release it. */
 void func_8011697C(Obj *obj) {
-    switch (obj->unk4) {
+    switch (obj->state) {
     case 0:
         func_8011659C(obj);
-        obj->unk4++;
+        obj->state++;
         break;
     case 1:
         break;
     case 2:
-        obj->unk4 = 3;
+        obj->state = 3;
         break;
     case 3:
         func_8001891C((s32 *)obj);

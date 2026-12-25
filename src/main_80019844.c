@@ -62,8 +62,8 @@ void func_80019844(void) {
 #endif
             STARTUP_STATE(D_1F8001D4) != 4) {
             STARTUP_STATE(D_1F8001D4) = 4;
-            D_1F8001D4->unk4A = 0;
-            D_1F8001D4->unk4C = 0;
+            D_1F8001D4->mode = 0;
+            D_1F8001D4->exitRequest = 0;
             paused = 1;
             func_80020C00(0);
             if (D_1F8001CC) {
@@ -99,9 +99,9 @@ void func_8002073C(s32);
 
 /* Run the introductory movie, show the timed screen and prepare the next movie. */
 void func_800199B8(s32 *unused) {
-    switch (D_1F8001D4->unk4A) {
+    switch (D_1F8001D4->mode) {
     case 0:
-        switch (D_1F8001D4->unk4C) {
+        switch (D_1F8001D4->exitRequest) {
         case 0:
             SetDispMask(0);
             D_1F8001CE = 0;
@@ -111,12 +111,12 @@ void func_800199B8(s32 *unused) {
             func_800223A0(1);
             func_800222B8(1, 1);
 #endif
-            D_1F8001D4->unk4C++;
+            D_1F8001D4->exitRequest++;
             break;
         case 1:
             if (D_1F8001CE) {
-                D_1F8001D4->unk4A = 2;
-                D_1F8001D4->unk4C = 0;
+                D_1F8001D4->mode = 2;
+                D_1F8001D4->exitRequest = 0;
                 func_800E7D5C();
             }
             break;
@@ -125,11 +125,11 @@ void func_800199B8(s32 *unused) {
     case 1:
         SetDispMask(0);
         func_800E7D5C();
-        D_1F8001D4->unk4A++;
+        D_1F8001D4->mode++;
         break;
     case 2:
 #ifdef VERSION_EU
-        D_1F8001D4->unk4A++;
+        D_1F8001D4->mode++;
         func_80016C4C(255, 255, 255);
         D_1F8001CC = 1;
         D_1F8001CD = 21;
@@ -137,13 +137,13 @@ void func_800199B8(s32 *unused) {
 #else
         D_1F8001CC = 1;
         D_1F8001CD = 21;
-        D_1F8001D4->unk4A++;
+        D_1F8001D4->mode++;
         func_80017154(1, func_8001F1C0);
 #endif
         break;
     case 3:
         if (!D_1F8001CC) {
-            D_1F8001D4->unk4A++;
+            D_1F8001D4->mode++;
         }
         break;
     case 4:
@@ -157,7 +157,7 @@ void func_800199B8(s32 *unused) {
         D_1F800164 = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
         func_800E7D74();
         STARTUP_TIMER(D_1F8001D4) = 120;
-        D_1F8001D4->unk4A++;
+        D_1F8001D4->mode++;
         break;
     case 5:
         D_1F800164 = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
@@ -173,18 +173,18 @@ void func_800199B8(s32 *unused) {
             func_800223A0(2);
             func_800222B8(2, 1);
 #endif
-            D_1F8001D4->unk4A++;
+            D_1F8001D4->mode++;
         }
         break;
     case 6:
         if (D_1F8001CE) {
-            D_1F8001D4->unk4A++;
+            D_1F8001D4->mode++;
             func_8001F158(0);
         }
         break;
     case 7:
         STARTUP_STATE(D_1F8001D4) = 3;
-        D_1F8001D4->unk4A = 0;
+        D_1F8001D4->mode = 0;
         break;
     }
 }
@@ -192,7 +192,7 @@ void func_800199B8(s32 *unused) {
 /* Advance the display startup sequence and reset the task state. */
 void func_80019CA4(void) {
     STask *task = D_1F8001D4;
-    u16 state = task->unk4A;
+    u16 state = task->mode;
 
     switch (state) {
     case 0:
@@ -204,17 +204,17 @@ void func_80019CA4(void) {
         func_800223A0(2);
         func_800222B8(2, 1);
 #endif
-        D_1F8001D4->unk4A++;
+        D_1F8001D4->mode++;
         break;
     case 1:
         if (D_1F8001CE != 0) {
-            task->unk4A = state + 1;
+            task->mode = state + 1;
             func_8001F158(0);
         }
         break;
     case 2:
         *(u16 *)((u8 *)task + 0x48) = 4;
-        task->unk4A = 0;
+        task->mode = 0;
         break;
     }
 }
@@ -224,12 +224,12 @@ void func_80019D78(void) {
 #ifdef VERSION_EU
     TileRect r;
 #endif
-    switch (D_1F8001D4->unk4A) {
+    switch (D_1F8001D4->mode) {
     case 0:
 #ifdef VERSION_EU
         SetDispMask(0);
         func_80016C4C(0, 0, 0);
-        D_1F8001D4->unk4A++;
+        D_1F8001D4->mode++;
         r.x = 0x180;
         r.y = 0x100;
         r.w = 0x280;
@@ -240,35 +240,35 @@ void func_80019D78(void) {
         D_1F8001CC = 1;
         D_1F8001CD = 0;
         func_80017154(1, func_8001F1C0);
-        D_1F8001D4->unk4A++;
+        D_1F8001D4->mode++;
         break;
     case 2:
         if (D_1F8001CC == 0) {
-            D_1F8001D4->unk4A++;
+            D_1F8001D4->mode++;
         }
         break;
     case 3:
         func_80020C00(0);
         STARTUP_STATE(D_1F8001D4) = 4;
-        D_1F8001D4->unk4A = 0;
+        D_1F8001D4->mode = 0;
         break;
 #else
         SetDispMask(0);
         func_80016C4C(0, 0, 0);
         D_1F8001CC = 1;
         D_1F8001CD = 0;
-        D_1F8001D4->unk4A++;
+        D_1F8001D4->mode++;
         func_80017154(1, func_8001F1C0);
         break;
     case 1:
         if (D_1F8001CC == 0) {
-            D_1F8001D4->unk4A++;
+            D_1F8001D4->mode++;
         }
         break;
     case 2:
         func_80020C00(0);
         STARTUP_STATE(D_1F8001D4) = 4;
-        D_1F8001D4->unk4A = 0;
+        D_1F8001D4->mode = 0;
         break;
 #endif
     }
@@ -295,15 +295,15 @@ void func_80019E68(s32 *paused) {
 #ifdef VERSION_JP
     s32 i;
 
-    switch (D_1F8001D4->unk4A) {
+    switch (D_1F8001D4->mode) {
     case 0:
         SetDispMask(0);
-        D_1F8001D4->unk4A++;
+        D_1F8001D4->mode++;
         /* fall through */
     case 1:
         if (!D_1F8001CC) {
             func_80016C4C(0, 0, 0);
-            D_1F8001D4->unk4A++;
+            D_1F8001D4->mode++;
         }
         break;
     case 2:
@@ -313,13 +313,13 @@ void func_80019E68(s32 *paused) {
         func_80023AA4(56, 192, 0, (u8 *)"@1997 WHOOPEE CAMP Co.,Ltd.");
         TITLE_SELECTION = 0;
         STARTUP_TIMER(D_1F8001D4) = 972;
-        D_1F8001D4->unk4A++;
+        D_1F8001D4->mode++;
         break;
     case 3:
         task = D_1F8001D4;
         D_1F800164 = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
         if (--STARTUP_TIMER(task) <= 0) {
-            task->unk4A++;
+            task->mode++;
         }
         func_800E7DDC(paused);
         if (D_8009C9D8[0]) {
@@ -348,7 +348,7 @@ void func_80019E68(s32 *paused) {
                 break;
             case 2:
                 STARTUP_STATE(D_1F8001D4) = 2;
-                D_1F8001D4->unk4A = 0;
+                D_1F8001D4->mode = 0;
                 func_800204E0(10, 10);
                 break;
             }
@@ -367,22 +367,22 @@ void func_80019E68(s32 *paused) {
         func_80020C00(0);
         *paused = 0;
         STARTUP_STATE(D_1F8001D4) = 3;
-        D_1F8001D4->unk4A = 0;
+        D_1F8001D4->mode = 0;
         break;
     }
 #else
     s32 step;
 
-    switch (D_1F8001D4->unk4A) {
+    switch (D_1F8001D4->mode) {
     case 0:
         SetDispMask(0);
-        D_1F8001D4->unk4C = 0;
-        D_1F8001D4->unk4A++;
+        D_1F8001D4->exitRequest = 0;
+        D_1F8001D4->mode++;
         /* fall through */
     case 1:
         if (!D_1F8001CC) {
             func_80016C4C(0, 0, 0);
-            D_1F8001D4->unk4A++;
+            D_1F8001D4->mode++;
         }
         break;
     case 2:
@@ -399,30 +399,30 @@ void func_80019E68(s32 *paused) {
         TITLE_POSITION = D_80076E80[TITLE_SELECTION];
         TITLE_TARGET = D_80076E80[TITLE_SELECTION];
         STARTUP_TIMER(D_1F8001D4) = 972;
-        D_1F8001D4->unk4A++;
+        D_1F8001D4->mode++;
         break;
     case 3:
         task = D_1F8001D4;
         D_1F800164 = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
         if (--STARTUP_TIMER(task) <= 0) {
-            task->unk4A++;
+            task->mode++;
         }
         func_800E7DDC(paused);
         if (D_8009C9D8[0]) {
             STARTUP_TIMER(D_1F8001D4) = 972;
         }
-        switch (D_1F8001D4->unk4C) {
+        switch (D_1F8001D4->exitRequest) {
         case 0:
             if ((D_1F8001FC & 0x80) && TITLE_SELECTION != 0) {
                 TITLE_SELECTION--;
                 TITLE_TARGET = D_80076E80[TITLE_SELECTION];
-                D_1F8001D4->unk4C++;
+                D_1F8001D4->exitRequest++;
                 func_8001FFE8(8);
             }
             if ((D_1F8001FC & 0x20) && TITLE_SELECTION < 2) {
                 TITLE_SELECTION++;
                 TITLE_TARGET = D_80076E80[TITLE_SELECTION];
-                D_1F8001D4->unk4C++;
+                D_1F8001D4->exitRequest++;
                 func_8001FFE8(8);
             }
             if (D_1F8001FC & 0x4008) {
@@ -440,7 +440,7 @@ void func_80019E68(s32 *paused) {
                     break;
                 case 2:
                     STARTUP_STATE(D_1F8001D4) = 2;
-                    D_1F8001D4->unk4A = 0;
+                    D_1F8001D4->mode = 0;
                     func_800204E0(10, 10);
                     break;
                 }
@@ -451,7 +451,7 @@ void func_80019E68(s32 *paused) {
                 step = TITLE_POSITION < TITLE_TARGET ? 4 : -4;
                 TITLE_POSITION += step;
                 if (TITLE_TARGET == TITLE_POSITION) {
-                    D_1F8001D4->unk4C--;
+                    D_1F8001D4->exitRequest--;
                 }
             }
             break;
@@ -484,7 +484,7 @@ void func_80019E68(s32 *paused) {
         func_80020C00(0);
         *paused = 0;
         STARTUP_STATE(D_1F8001D4) = 3;
-        D_1F8001D4->unk4A = 0;
+        D_1F8001D4->mode = 0;
         break;
     }
 #endif
@@ -498,7 +498,7 @@ s32 func_800E7A48(void);
 /* Load the options overlay, run the menu and reload the startup resources. */
 void func_8001A328(void) {
     D_1F800164 = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
-    switch (D_1F8001D4->unk4A) {
+    switch (D_1F8001D4->mode) {
     case 0:
         func_80020C00(0);
         SetDispMask(0);
@@ -509,26 +509,26 @@ void func_8001A328(void) {
         func_800223A0(3);
         func_800222B8(8, 1);
 #endif
-        D_1F8001D4->unk4A++;
+        D_1F8001D4->mode++;
         break;
     case 1:
         if (D_1F8001CE) {
             SetDispMask(1);
             func_800E75C4();
             func_80020AF0(0);
-            D_1F8001D4->unk4C = 0;
-            D_1F8001D4->unk4A++;
+            D_1F8001D4->exitRequest = 0;
+            D_1F8001D4->mode++;
         }
         break;
     case 2:
-        switch (D_1F8001D4->unk4C) {
+        switch (D_1F8001D4->exitRequest) {
         case 0:
-            D_1F8001D4->unk4E = 0;
-            D_1F8001D4->unk4C++;
+            D_1F8001D4->step = 0;
+            D_1F8001D4->exitRequest++;
             /* fall through */
         case 1:
             if (func_800E75CC()) {
-                D_1F8001D4->unk4A++;
+                D_1F8001D4->mode++;
             }
             break;
         case 2:
@@ -551,12 +551,12 @@ void func_8001A328(void) {
         func_800223A0(2);
         func_800222B8(2, 1);
 #endif
-        D_1F8001D4->unk4A++;
+        D_1F8001D4->mode++;
         break;
     case 4:
         if (D_1F8001CE) {
             STARTUP_STATE(D_1F8001D4) = 4;
-            D_1F8001D4->unk4A = 0;
+            D_1F8001D4->mode = 0;
         }
         break;
     }

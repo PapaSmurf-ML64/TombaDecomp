@@ -24,9 +24,9 @@ extern void func_jp_800EF1C8(s32, s32, s32, s32);
 
 /* Choose the player's animation sequence by object mode and direction. */
 void func_8003473C(Obj *obj) {
-    switch (obj->unk5) {
+    switch (obj->substate) {
     case 0:
-        switch (obj->unk2E) {
+        switch (obj->dirFlags) {
         case 0:
         case 1:
         case 2:
@@ -44,7 +44,7 @@ void func_8003473C(Obj *obj) {
         }
         break;
     case 1:
-        switch (obj->unk2E) {
+        switch (obj->dirFlags) {
         case 0:
         case 1:
         case 2:
@@ -74,9 +74,9 @@ extern s16 D_800110E8[], D_800110F0[], D_800110F8[];
 
 /* Choose the player's animation sequence by object mode and direction. */
 void func_8003481C(Obj *obj) {
-    switch (obj->unk5) {
+    switch (obj->substate) {
     case 0:
-        switch (obj->unk2E) {
+        switch (obj->dirFlags) {
         case 0:
         case 1:
         case 2:
@@ -94,7 +94,7 @@ void func_8003481C(Obj *obj) {
         }
         break;
     case 1:
-        switch (obj->unk2E) {
+        switch (obj->dirFlags) {
         case 0:
         case 1:
         case 2:
@@ -124,9 +124,9 @@ extern s16 D_80011070[], D_80011090[], D_800110B0[];
 
 /* Choose the player's animation sequence by object mode and direction. */
 void func_800348FC(Obj *obj) {
-    switch (obj->unk5) {
+    switch (obj->substate) {
     case 0:
-        switch (obj->unk2E) {
+        switch (obj->dirFlags) {
         case 0:
         case 1:
         case 2:
@@ -144,7 +144,7 @@ void func_800348FC(Obj *obj) {
         }
         break;
     case 1:
-        switch (obj->unk2E) {
+        switch (obj->dirFlags) {
         case 0:
         case 1:
         case 2:
@@ -206,9 +206,9 @@ void func_80034AB8(u8 *o) {
         D_8009C96C = 0x5A;
         *(s8 *)(o + 0xF) = -9;
         o[0xA] = 0;
-        (*(S16Pair **)(o + 0x40))->unk2 = D_800A5398.unk40->h.i;
+        (*(S16Pair **)(o + 0x40))->unk2 = D_800A5398.xRef->h.i;
         *(s16 *)(o + 0x16) = D_800A5398.y.h.i - 0x10;
-        (*(S16Pair **)(o + 0x44))->unk2 = D_800A5398.unk44->h.i;
+        (*(S16Pair **)(o + 0x44))->unk2 = D_800A5398.xRef2->h.i;
         *(s16 *)(o + 0x80) = 0;
         *(s16 *)(o + 0x82) = 0;
         *(s16 *)(o + 0x2E) = 0;
@@ -237,9 +237,9 @@ void func_80034AB8(u8 *o) {
         D_8009C96C = 0x5A;
         *(s8 *)(o + 0xF) = -9;
         o[0xA] = 0;
-        (*(S16Pair **)(o + 0x40))->unk2 = D_800A5398.unk40->h.i;
+        (*(S16Pair **)(o + 0x40))->unk2 = D_800A5398.xRef->h.i;
         *(s16 *)(o + 0x16) = D_800A5398.y.h.i - 0x10;
-        (*(S16Pair **)(o + 0x44))->unk2 = D_800A5398.unk44->h.i;
+        (*(S16Pair **)(o + 0x44))->unk2 = D_800A5398.xRef2->h.i;
         *(s16 *)(o + 0x80) = 0;
         *(s16 *)(o + 0x82) = 0;
         *(s16 *)(o + 0x2E) = 0;
@@ -278,8 +278,8 @@ typedef struct {
 #define SET_THROW_ORIGIN(obj, work, shift) { \
     s16 index, result; \
     s32 angle, distance; \
-    index = obj->unk5 * 6; \
-    switch (obj->unk2E) { \
+    index = obj->substate * 6; \
+    switch (obj->dirFlags) { \
     case 0: \
     case 1: \
     case 2: \
@@ -294,7 +294,7 @@ typedef struct {
         index += 4; \
         break; \
     } \
-    if (obj->unk2E & 1) { \
+    if (obj->dirFlags & 1) { \
         work.offset.x = 128 + (shift) - D_8007D5E4[index]; \
     } else { \
         work.offset.x = D_8007D5E4[index] - (shift); \
@@ -303,8 +303,8 @@ typedef struct {
     result = func_8002296C((u8)work.offset.x, work.offset.y) + D_800A53D8[1]; \
     angle = (u8)work.offset.x; \
     distance = work.offset.y; \
-    obj->unk7C = result; \
-    obj->unk7E = func_8002293C(angle, distance) + D_800A53AE; \
+    obj->velX2 = result; \
+    obj->velY2 = func_8002293C(angle, distance) + D_800A53AE; \
 }
 
 extern u8 D_800A543D;
@@ -329,8 +329,8 @@ typedef struct {
     s32 angle, distance; \
     u16 facing; \
     s16 length; \
-    index = obj->unk5 * 6; \
-    switch (obj->unk2E) { \
+    index = obj->substate * 6; \
+    switch (obj->dirFlags) { \
     case 0: \
     case 1: \
     case 2: \
@@ -345,27 +345,27 @@ typedef struct {
         index += 4; \
         break; \
     } \
-    if (obj->unk2E & 1) { \
+    if (obj->dirFlags & 1) { \
         work.offset.x = 160 - D_8007D5E4[index]; \
     } else { \
         work.offset.x = D_8007D5E4[index] - 32; \
     } \
     length = D_8007D5E6[index]; \
-    facing = obj->unk2E; \
+    facing = obj->dirFlags; \
     work.offset.y = length; \
     if (facing >= 6) { \
         register s32 origin __asm__("$4") = D_800A53D8[1] + func_8002296C((u8)work.offset.x, work.offset.y); \
-        register s32 adjusted __asm__("$2") = (obj->unk2E & 1) ? origin - 4 : origin + 4; \
+        register s32 adjusted __asm__("$2") = (obj->dirFlags & 1) ? origin - 4 : origin + 4; \
         angle = (u8)work.offset.x; \
         distance = work.offset.y; \
-        obj->unk7C = adjusted; \
+        obj->velX2 = adjusted; \
     } else { \
         result = func_8002296C((u8)work.offset.x, work.offset.y) + D_800A53D8[1]; \
         angle = (u8)work.offset.x; \
         distance = work.offset.y; \
-        obj->unk7C = result; \
+        obj->velX2 = result; \
     } \
-    obj->unk7E = func_8002293C(angle, distance) + D_800A53AE; \
+    obj->velY2 = func_8002293C(angle, distance) + D_800A53AE; \
 }
 
 /* Swing the object, apply terrain effects on impact and finish the arc back at the player. */
@@ -383,21 +383,21 @@ void func_80034C14(u8 *raw) {
     s32 type;
 
     *(u16 *)(D_8009B698 + 0x2E) = 0xFFFF;
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
         {
             /* Reuse v0 for the flag, then reload the direction for the state byte. */
             register u16 value __asm__("$2") = D_800A53C6;
             u8 *start = D_8009B698;
-            obj->unk2E = value;
+            obj->dirFlags = value;
             value = 1;
             D_800A5435 = value;
-            start[7] = *(volatile u16 *)&obj->unk2E;
+            start[7] = *(volatile u16 *)&obj->dirFlags;
         }
-        index = (obj->unk2E << 1) + obj->unk2E;
+        index = (obj->dirFlags << 1) + obj->dirFlags;
         result = D_8007D60C[index];
         obj->unkA = 0;
-        obj->unk0 = 2;
+        obj->active = 2;
         {
             u8 *start = D_8009B6A0;
             THROW_ANGLE(obj) = result;
@@ -415,15 +415,15 @@ void func_80034C14(u8 *raw) {
         }
         THROW_SPEED(obj) = 0;
         if (D_800A5436 == 4 || D_800A5436 == 7) {
-            obj->unk94 = D_8009E454;
-            obj->unk94->unk0 = 2;
+            obj->child = D_8009E454;
+            obj->child->active = 2;
         }
         SET_SWING_ORIGIN(obj, work);
         do {
-            obj->unk40->h.i = obj->unk7C + func_8002296C((THROW_ANGLE(obj) + 128) & 0xFF, 16);
+            obj->xRef->h.i = obj->velX2 + func_8002296C((THROW_ANGLE(obj) + 128) & 0xFF, 16);
         } while (0);
-        *(volatile s16 *)&obj->y.h.i = obj->unk7E + func_8002293C((THROW_ANGLE(obj) + 128) & 0xFF, 16);
-        obj->unk44->h.i = D_800A53DC[1];
+        *(volatile s16 *)&obj->y.h.i = obj->velY2 + func_8002293C((THROW_ANGLE(obj) + 128) & 0xFF, 16);
+        obj->xRef2->h.i = D_800A53DC[1];
         obj->unkA5 = 1;
         obj->unk6C = 6;
         obj->unk70 = 6;
@@ -434,16 +434,16 @@ void func_80034C14(u8 *raw) {
         case 2:
             THROW_SPEED(obj) = 0x1400;
             func_80020058(3, 2);
-            obj->unk98 = 1;
+            obj->health = 1;
             break;
         case 1:
             THROW_SPEED(obj) = 0x1900;
             func_80020058(3, 8);
-            obj->unk98 = 2;
+            obj->health = 2;
             break;
         }
-        obj->unk80 = func_8002296C(THROW_ANGLE(obj), THROW_SPEED(obj));
-        obj->unk82 = func_8002293C(THROW_ANGLE(obj), THROW_SPEED(obj));
+        obj->velX = func_8002296C(THROW_ANGLE(obj), THROW_SPEED(obj));
+        obj->velY = func_8002293C(THROW_ANGLE(obj), THROW_SPEED(obj));
         {
             u8 *flight = D_8009B698;
             *(u16 *)(flight + 0x28) = 0xFFFF;
@@ -452,18 +452,18 @@ void func_80034C14(u8 *raw) {
         func_800348FC(obj);
         func_80022A24(&D_800A5398, 0);
         THROW_ANGLE(obj) += 128;
-        obj->unk6++;
+        obj->substate2++;
         break;
     case 1:
         func_80022A50(&D_800A5398);
         SET_SWING_ORIGIN(obj, work);
         do {
-            obj->unk40->h.i = obj->unk7C + func_8002296C(obj->unkAA, 16);
+            obj->xRef->h.i = obj->velX2 + func_8002296C(obj->unkAA, 16);
         } while (0);
-        obj->y.h.i = obj->unk7E + func_8002293C(obj->unkAA, 16);
-        index = (obj->unk2E << 1) + obj->unk2E;
+        obj->y.h.i = obj->velY2 + func_8002293C(obj->unkAA, 16);
+        index = (obj->dirFlags << 1) + obj->dirFlags;
         THROW_ANGLE(obj) += D_8007D60A[index];
-        if (obj->unk2E & 1) {
+        if (obj->dirFlags & 1) {
             if (THROW_ANGLE(obj) < D_8007D60A[index + 1] + 64) {
                 func_8003473C(obj);
                 {
@@ -473,8 +473,8 @@ void func_80034C14(u8 *raw) {
                     status[12] = 1;
                 }
                 D_800A5424 = 0;
-                obj->unk20 = 1;
-                obj->unk6++;
+                obj->timer = 1;
+                obj->substate2++;
             }
         } else {
             if (THROW_ANGLE(obj) > D_8007D60A[index + 1] + 192) {
@@ -486,16 +486,16 @@ void func_80034C14(u8 *raw) {
                     status[12] = 1;
                 }
                 D_800A5424 = 0;
-                obj->unk20 = 1;
-                obj->unk6++;
+                obj->timer = 1;
+                obj->substate2++;
             }
         }
         break;
     case 2:
-        if (obj->unk20 && --obj->unk20 <= 0) {
-            obj->unk20 = 0;
-            obj->unk0 = 1;
-            obj->unk6++;
+        if (obj->timer && --obj->timer <= 0) {
+            obj->timer = 0;
+            obj->active = 1;
+            obj->substate2++;
         }
         /* fall through */
     case 3: {
@@ -516,16 +516,16 @@ void func_80034C14(u8 *raw) {
             TRAIL_GAP(trail) = 0;
         }
         THROW_SPEED(obj) -= 0x200;
-        obj->unk80 = func_8002296C(THROW_ANGLE(obj), THROW_SPEED(obj));
-        obj->unk82 = func_8002293C(THROW_ANGLE(obj), THROW_SPEED(obj));
+        obj->velX = func_8002296C(THROW_ANGLE(obj), THROW_SPEED(obj));
+        obj->velY = func_8002293C(THROW_ANGLE(obj), THROW_SPEED(obj));
         func_80022874(obj);
-        if (obj->unk0 == 1 && func_80044620((u8 *)obj, obj->unk40->h.i, obj->y.h.i)) {
+        if (obj->active == 1 && func_80044620((u8 *)obj, obj->xRef->h.i, obj->y.h.i)) {
             func_800224FC(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
 #ifndef VERSION_JP
             terrain = D_1F800282;
             type = (terrain >> 5) & 15;
             if (!(terrain & 0x3000) && type < 4 && type != 0) {
-                func_800EA35C(obj->unk40->h.i, obj->y.h.i, obj->unk44->h.i, (u8)obj->unk2E);
+                func_800EA35C(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, (u8)obj->dirFlags);
             }
 #endif
             func_8001FFE8(5);
@@ -535,10 +535,10 @@ void func_80034C14(u8 *raw) {
         if (THROW_SPEED(obj) >= 0x500) {
             break;
         }
-        index = (obj->unk2E << 1) + obj->unk2E;
+        index = (obj->dirFlags << 1) + obj->dirFlags;
         THROW_ANGLE(obj) = D_8007D60C[index];
-        obj->unk7C = obj->unk40->h.i + func_8002296C((THROW_ANGLE(obj) + 128) & 0xFF, 24);
-        obj->unk7E = obj->y.h.i + func_8002293C((THROW_ANGLE(obj) + 128) & 0xFF, 24);
+        obj->velX2 = obj->xRef->h.i + func_8002296C((THROW_ANGLE(obj) + 128) & 0xFF, 24);
+        obj->velY2 = obj->y.h.i + func_8002293C((THROW_ANGLE(obj) + 128) & 0xFF, 24);
         {
             u8 *where = D_8009B6A0;
             where[12] = 2;
@@ -546,16 +546,16 @@ void func_80034C14(u8 *raw) {
             TRAIL_GAP(where) = 0;
         }
         TRAIL_ANGLE(state) = 0;
-        if (obj->unk1) {
+        if (obj->inView) {
             /* Sign-extend the adjusted halfword from v0 into the X argument. */
             register s16 pos __asm__("$2");
             register s32 xpos __asm__("$5");
             x = obj->x.h.i;
-            pos = x + ((obj->unk2E & 1) ? -16 : 16);
+            pos = x + ((obj->dirFlags & 1) ? -16 : 16);
             xpos = pos;
             func_8002F05C(obj, xpos, obj->y.h.i, obj->z.h.i);
         }
-        obj->unk6++;
+        obj->substate2++;
         break;
     }
     case 4:
@@ -564,14 +564,14 @@ void func_80034C14(u8 *raw) {
         if (TRAIL_SIZE(trail) < 0) {
             TRAIL_SIZE(trail) = 0;
         }
-        obj->unk40->h.i = obj->unk7C + func_8002296C((THROW_ANGLE(obj) + TRAIL_ANGLE(D_8009B6A0)) & 255, 24);
-        obj->y.h.i = obj->unk7E + func_8002293C((THROW_ANGLE(obj) + TRAIL_ANGLE(D_8009B6A0)) & 255, 24);
-        index = (obj->unk2E << 1) + obj->unk2E;
+        obj->xRef->h.i = obj->velX2 + func_8002296C((THROW_ANGLE(obj) + TRAIL_ANGLE(D_8009B6A0)) & 255, 24);
+        obj->y.h.i = obj->velY2 + func_8002293C((THROW_ANGLE(obj) + TRAIL_ANGLE(D_8009B6A0)) & 255, 24);
+        index = (obj->dirFlags << 1) + obj->dirFlags;
         trail = D_8009B6A0;
         TRAIL_ANGLE(trail) += D_8007D60A[index] >> 1;
         playerAngle = &D_800A5424;
         *playerAngle = 0;
-        if (obj->unk2E & 1) {
+        if (obj->dirFlags & 1) {
             trail[13] = (TRAIL_ANGLE(trail) < -32) ? 2 : 1;
             turn = D_8009B6A0;
             if (TRAIL_ANGLE(turn) < -64) {
@@ -579,11 +579,11 @@ void func_80034C14(u8 *raw) {
                 turn[12] = 3;
                 func_8003481C(obj);
                 func_80022A24((Obj *)((u8 *)playerAngle - 0x8C), 0);
-                index = (obj->unk2E << 1) + obj->unk2E;
+                index = (obj->dirFlags << 1) + obj->dirFlags;
                 TRAIL_ANGLE(D_8009B6A0) = (D_8007D60A[index + 1] - 64) & 255;
-                obj->unk6++;
+                obj->substate2++;
                 obj->unkA5 = 0;
-                obj->unk0 = 2;
+                obj->active = 2;
             }
         } else {
             trail[13] = (TRAIL_ANGLE(trail) > 32) ? 2 : 1;
@@ -593,11 +593,11 @@ void func_80034C14(u8 *raw) {
                 turn[12] = 3;
                 func_8003481C(obj);
                 func_80022A24((Obj *)((u8 *)playerAngle - 0x8C), 0);
-                index = (obj->unk2E << 1) + obj->unk2E;
+                index = (obj->dirFlags << 1) + obj->dirFlags;
                 TRAIL_ANGLE(D_8009B6A0) = (D_8007D60A[index + 1] + 64) & 255;
-                obj->unk6++;
+                obj->substate2++;
                 obj->unkA5 = 0;
-                obj->unk0 = 2;
+                obj->active = 2;
             }
         }
         break;
@@ -619,68 +619,68 @@ void func_80034C14(u8 *raw) {
         if (TRAIL_GAP(trail) < 0) {
             TRAIL_GAP(trail) = 0;
         }
-        if (obj->unk2E & 1) {
-            obj->unk7C = D_800A53D8[1] + 16;
+        if (obj->dirFlags & 1) {
+            obj->velX2 = D_800A53D8[1] + 16;
         } else {
-            obj->unk7C = D_800A53D8[1] - 16;
+            obj->velX2 = D_800A53D8[1] - 16;
         }
-        obj->unk7E = D_800A53AE - 16;
-        work.target.x = obj->unk7C + func_8002296C(TRAIL_ANGLE(D_8009B6A0), 12);
-        work.target.y = obj->unk7E + func_8002293C(TRAIL_ANGLE(D_8009B6A0), 12);
-        work.origin.x = obj->unk40->h.i;
+        obj->velY2 = D_800A53AE - 16;
+        work.target.x = obj->velX2 + func_8002296C(TRAIL_ANGLE(D_8009B6A0), 12);
+        work.target.y = obj->velY2 + func_8002293C(TRAIL_ANGLE(D_8009B6A0), 12);
+        work.origin.x = obj->xRef->h.i;
         work.origin.y = obj->y.h.i;
         THROW_ANGLE(obj) = func_8002331C(work.origin, work.target);
-        obj->unk80 = func_8002296C(THROW_ANGLE(obj), THROW_SPEED(obj));
-        obj->unk82 = func_8002293C(THROW_ANGLE(obj), THROW_SPEED(obj));
+        obj->velX = func_8002296C(THROW_ANGLE(obj), THROW_SPEED(obj));
+        obj->velY = func_8002293C(THROW_ANGLE(obj), THROW_SPEED(obj));
         func_80022874(obj);
         work.offset.x = work.target.x - work.origin.x + 16;
         work.offset.y = work.target.y - work.origin.y + 16;
         if ((u16)work.offset.x >= 32 || (u16)work.offset.y >= 32) {
             break;
         }
-        index = (obj->unk2E << 1) + obj->unk2E;
+        index = (obj->dirFlags << 1) + obj->dirFlags;
         THROW_ANGLE(obj) = D_8007D60C[index] + 128;
-        if (obj->unk2E & 1) {
+        if (obj->dirFlags & 1) {
             s16 base;
             u16 facing = *(volatile u16 *)&obj->unkAA;
             base = D_800A53D8[1];
             THROW_ANGLE(obj) = (facing + 64) & 255;
-            obj->unk7C = base + 16;
+            obj->velX2 = base + 16;
         } else {
             s16 base;
             u16 facing = *(volatile u16 *)&obj->unkAA;
             base = D_800A53D8[1];
             THROW_ANGLE(obj) = (facing - 64) & 255;
-            obj->unk7C = base - 16;
+            obj->velX2 = base - 16;
         }
-        obj->unk7E = D_800A53AE - 16;
-        obj->unk40->h.i = obj->unk7C + func_8002296C(THROW_ANGLE(obj), 12);
-        obj->y.h.i = obj->unk7E + func_8002293C(THROW_ANGLE(obj), 12);
+        obj->velY2 = D_800A53AE - 16;
+        obj->xRef->h.i = obj->velX2 + func_8002296C(THROW_ANGLE(obj), 12);
+        obj->y.h.i = obj->velY2 + func_8002293C(THROW_ANGLE(obj), 12);
         trail = D_8009B6A0;
         TRAIL_GAP(trail) = 0;
         TRAIL_ANGLE(trail) = 0;
         trail[12] = 0;
         D_800A5435 = 0;
         obj->unkA5 = 0;
-        obj->unk6++;
+        obj->substate2++;
         break;
     case 6: {
         s16 *playerY;
-        if (obj->unk2E & 1) {
-            obj->unk7C = D_800A53D8[1] + 16;
+        if (obj->dirFlags & 1) {
+            obj->velX2 = D_800A53D8[1] + 16;
         } else {
-            obj->unk7C = D_800A53D8[1] - 16;
+            obj->velX2 = D_800A53D8[1] - 16;
         }
         playerY = &D_800A53AE; /* D_800A5398.y.h.i */
-        obj->unk7E = *playerY - 16;
+        obj->velY2 = *playerY - 16;
         func_80022A50((Obj *)((u8 *)playerY - 0x16));
-        index = (obj->unk2E << 1) + obj->unk2E;
+        index = (obj->dirFlags << 1) + obj->dirFlags;
         trail = D_8009B6A0;
         TRAIL_ANGLE(trail) += D_8007D60A[index];
-        if (obj->unk2E & 1) {
+        if (obj->dirFlags & 1) {
             if (TRAIL_ANGLE(trail) < -64) {
                 if (D_800A5436 == 4 || D_800A5436 == 7) {
-                    obj->unk94->unk0 = D_8009B698[6];
+                    obj->child->active = D_8009B698[6];
                 }
                 if (!(D_8009C9D8[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C ||
                     D_800A5444 >= 2 || D_8009BCA7) {
@@ -692,9 +692,9 @@ void func_80034C14(u8 *raw) {
                     D_800A5435 = 0;
                     end[12] = 0;
                     D_8009B698[0] = 0;
-                    obj->unk4 = 2;
-                    obj->unk5 = 0;
-                    obj->unk6 = 0;
+                    obj->state = 2;
+                    obj->substate = 0;
+                    obj->substate2 = 0;
                 } else {
                     u8 *end;
 #ifndef VERSION_JP
@@ -704,13 +704,13 @@ void func_80034C14(u8 *raw) {
                     D_800A5435 = 0;
                     TRAIL_ANGLE(end) = 0;
                     THROW_ANGLE(obj) -= 64;
-                    obj->unk6++;
+                    obj->substate2++;
                 }
             }
         } else {
             if (TRAIL_ANGLE(trail) > 64) {
                 if (D_800A5436 == 4 || D_800A5436 == 7) {
-                    obj->unk94->unk0 = D_8009B698[6];
+                    obj->child->active = D_8009B698[6];
                 }
                 if (!(D_8009C9D8[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C ||
                     D_800A5444 >= 2 || D_8009BCA7) {
@@ -720,9 +720,9 @@ void func_80034C14(u8 *raw) {
                     end[12] = 0;
                     D_8009B698[0] = 0;
 #endif
-                    obj->unk4 = 2;
-                    obj->unk5 = 0;
-                    obj->unk6 = 0;
+                    obj->state = 2;
+                    obj->substate = 0;
+                    obj->substate2 = 0;
                 } else {
                     u8 *end;
 #ifndef VERSION_JP
@@ -732,19 +732,19 @@ void func_80034C14(u8 *raw) {
                     D_800A5435 = 0;
                     TRAIL_ANGLE(end) = 0;
                     THROW_ANGLE(obj) += 64;
-                    obj->unk6++;
+                    obj->substate2++;
                 }
             }
         }
-        obj->unk40->h.i = obj->unk7C + func_8002296C((THROW_ANGLE(obj) + TRAIL_ANGLE(D_8009B6A0)) & 255, 12);
-        obj->y.h.i = obj->unk7E + func_8002293C((THROW_ANGLE(obj) + TRAIL_ANGLE(D_8009B6A0)) & 255, 12);
+        obj->xRef->h.i = obj->velX2 + func_8002296C((THROW_ANGLE(obj) + TRAIL_ANGLE(D_8009B6A0)) & 255, 12);
+        obj->y.h.i = obj->velY2 + func_8002293C((THROW_ANGLE(obj) + TRAIL_ANGLE(D_8009B6A0)) & 255, 12);
         break;
     }
     case 7: {
         Obj *player;
         u16 *direction;
         direction = &D_800A53C6; /* D_800A5398.unk2E */
-        obj->unk2E = *direction;
+        obj->dirFlags = *direction;
         func_800348FC(obj);
         player = (Obj *)((u8 *)direction - 0x2E);
         func_80022A24(player, 0);
@@ -756,7 +756,7 @@ void func_80034C14(u8 *raw) {
         }
         func_80022A24(player, (THROW_TIME / 4U) & 3);
         {
-            u16 flags = obj->unk2E;
+            u16 flags = obj->dirFlags;
             s16 index;
             /* Reuse v1 for both charge parameters and the doubled direction. */
             {
@@ -780,19 +780,19 @@ void func_80034C14(u8 *raw) {
         }
         SET_THROW_ORIGIN(obj, work, 0);
         func_800349DC(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
-        obj->unk40->h.i = obj->unk7C + work.offset.x;
-        obj->y.h.i = obj->unk7E + work.offset.y;
+        obj->xRef->h.i = obj->velX2 + work.offset.x;
+        obj->y.h.i = obj->velY2 + work.offset.y;
         if (!(D_8009C9D8[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C || D_8009BCA7) {
             D_800A5435 = 1;
             D_8009B698[0] = 2;
             THROW_TIME = 0;
-            obj->unk6 = 0;
+            obj->substate2 = 0;
         } else {
             THROW_TIME++;
         }
         if (THROW_TIME > 60) {
             THROW_TIME = 0;
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     }
@@ -800,7 +800,7 @@ void func_80034C14(u8 *raw) {
         Obj *player;
         u16 *direction;
         direction = &D_800A53C6; /* D_800A5398.unk2E */
-        obj->unk2E = *direction;
+        obj->dirFlags = *direction;
         func_800348FC(obj);
         player = (Obj *)((u8 *)direction - 0x2E);
         func_80022A24(player, 0);
@@ -813,7 +813,7 @@ void func_80034C14(u8 *raw) {
         func_80022A24(player, (THROW_TIME / 3U) & 3);
         playerFlags = *direction;
         /* Write the refreshed direction before setting the charge parameters. */
-        *(volatile u16 *)&obj->unk2E = playerFlags;
+        *(volatile u16 *)&obj->dirFlags = playerFlags;
         {
             u16 flags = playerFlags;
             s16 index;
@@ -839,13 +839,13 @@ void func_80034C14(u8 *raw) {
         }
         SET_THROW_ORIGIN(obj, work, 0);
         func_800349DC(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
-        obj->unk40->h.i = obj->unk7C + work.offset.x;
-        obj->y.h.i = obj->unk7E + work.offset.y;
+        obj->xRef->h.i = obj->velX2 + work.offset.x;
+        obj->y.h.i = obj->velY2 + work.offset.y;
         if (!(D_8009C9D8[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C || D_8009BCA7) {
             D_8009B698[0] = 1;
             THROW_TIME = 0;
             D_800A5435 = 1;
-            obj->unk6 = 0;
+            obj->substate2 = 0;
         }
         THROW_TIME++;
         break;
@@ -873,9 +873,9 @@ void func_80034C14(u8 *raw) {
         D_800A5435 = 0;
         trail[12] = 0;
         D_8009B698[0] = 0;
-        obj->unk4 = 2;
-        obj->unk5 = 0;
-        obj->unk6 = 0;
+        obj->state = 2;
+        obj->substate = 0;
+        obj->substate2 = 0;
     }
 }
 
@@ -914,9 +914,9 @@ void func_80036494(u8 *o) {
             D_8009C96C = 0x5A;
             *(s8 *)(o + 0xF) = -9;
             o[0xA] = 0;
-            (*(S16Pair **)(o + 0x40))->unk2 = D_800A5398.unk40->h.i;
+            (*(S16Pair **)(o + 0x40))->unk2 = D_800A5398.xRef->h.i;
             *(s16 *)(o + 0x16) = D_800A5398.y.h.i - 0x10;
-            (*(S16Pair **)(o + 0x44))->unk2 = D_800A5398.unk44->h.i;
+            (*(S16Pair **)(o + 0x44))->unk2 = D_800A5398.xRef2->h.i;
             *(s16 *)(o + 0x80) = 0;
             *(s16 *)(o + 0x82) = 0;
             *(s16 *)(o + 0x2E) = 0;
@@ -1003,17 +1003,17 @@ s16 func_80036618(u8 *arg) {
         s32 limitY = 0x90;
         cand = *queue++;
         D_1F80019E--;
-        if (cand->unk0 & 1) {
-            if (D_8007D638[cand->unk2] != 0) {
+        if (cand->active & 1) {
+            if (D_8007D638[cand->type] != 0) {
                 hits = 0;
-                v = obj->unk44->h.i - cand->unk44->h.i + 0x2D;
+                v = obj->xRef2->h.i - cand->xRef2->h.i + 0x2D;
                 if ((u16)v < 0x5A) {
                     hits++;
                 }
-                if (obj->unk2E & 1) {
-                    v = obj->unk40->h.i - cand->unk40->h.i;
+                if (obj->dirFlags & 1) {
+                    v = obj->xRef->h.i - cand->xRef->h.i;
                 } else {
-                    v = cand->unk40->h.i - obj->unk40->h.i;
+                    v = cand->xRef->h.i - obj->xRef->h.i;
                 }
                 if ((u16)v < limitX) {
                     hits++;
@@ -1070,10 +1070,10 @@ s16 func_80036618(u8 *arg) {
         }
     }
 
-    work.origin.x = obj->unk40->h.i;
+    work.origin.x = obj->xRef->h.i;
     work.origin.y = obj->y.h.i;
     for (i = 0; work.list[i] != NULL; i++) {
-        work.target.x = work.list[i]->unk40->h.i;
+        work.target.x = work.list[i]->xRef->h.i;
         work.target.y = work.list[i]->y.h.i;
         y = func_8002331C(work.origin, work.target);
         if (((u16)(v + (y - *(u16 *)&obj->unkAA)) & 0xFF) < (v << 1)) {
@@ -1089,7 +1089,7 @@ s16 func_80036618(u8 *arg) {
 
 /* Check whether the player is within both coordinate bounds of the object. */
 s32 func_800369BC(Obj *obj, s16 rx, s16 ry) {
-    if ((u16)(rx + (D_800A53D8[1] - obj->unk40->h.i)) <= rx * 2) {
+    if ((u16)(rx + (D_800A53D8[1] - obj->xRef->h.i)) <= rx * 2) {
         return (u16)(ry + (D_800A53AE - obj->y.h.i)) <= ry * 2;
     }
     return 0;
@@ -1100,9 +1100,9 @@ s32 func_800369BC(Obj *obj, s16 rx, s16 ry) {
 s16 func_80036A28(Obj *obj) {
     SVec2 b;
     SVec2 a;
-    a.x = obj->unk40->h.i;
+    a.x = obj->xRef->h.i;
     a.y = obj->y.h.i;
-    b.x = D_800A5398.unk40->h.i;
+    b.x = D_800A5398.xRef->h.i;
     b.y = D_800A5398.y.h.i;
     return func_8002331C(a, b);
 }
@@ -1119,16 +1119,16 @@ s32 func_80036A8C(Obj *obj) {
     obj->unk84 = 0x200;
     obj->unk88 = (obj->unk88 + 0x100) & 0xFFF;
     *(s16 *)obj->padA8 -= 0x200;
-    obj->unk80 = func_8002296C(obj->unkAA, *(s16 *)obj->padA8);
-    obj->unk82 = func_8002293C(obj->unkAA, *(s16 *)obj->padA8);
+    obj->velX = func_8002296C(obj->unkAA, *(s16 *)obj->padA8);
+    obj->velY = func_8002293C(obj->unkAA, *(s16 *)obj->padA8);
     func_80022874(obj);
-    if (obj->unk0 == 1 && func_80044620((u8 *)obj, obj->unk40->h.i, obj->y.h.i)) {
+    if (obj->active == 1 && func_80044620((u8 *)obj, obj->xRef->h.i, obj->y.h.i)) {
         func_800224FC(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
 #ifndef VERSION_JP
         terrain = D_1F800282;
         type = (terrain >> 5) & 15;
         if (!(terrain & 0x3000) && type < 4 && type != 0) {
-            func_800EA35C(obj->unk40->h.i, obj->y.h.i, obj->unk44->h.i, (u8)obj->unk2E);
+            func_800EA35C(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, (u8)obj->dirFlags);
         }
 #endif
         func_8001FFE8(5);
@@ -1136,7 +1136,7 @@ s32 func_80036A8C(Obj *obj) {
     }
     D_800A5424 = 0;
     if (*(s16 *)obj->padA8 < 0x500) {
-        u16 flags = obj->unk2E;
+        u16 flags = obj->dirFlags;
         s16 index;
         u16 angle;
         u8 *state;
@@ -1172,7 +1172,7 @@ s32 func_80036C14(u8 *obj) {
 
 /* Select a direction and start phase 3 for a target with greater Y, otherwise phase 2. */
 void func_80036C88(Obj *obj) {
-    u16 flags = obj->unk2E;
+    u16 flags = obj->dirFlags;
     s16 index;
     s16 result;
 
@@ -1180,7 +1180,7 @@ void func_80036C88(Obj *obj) {
     func_8003473C(obj);
     func_80022A24(&D_800A5398, 0);
     *(u16 *)&obj->unkAC = D_8007D60C[index];
-    switch (obj->unk2E & 7) {
+    switch (obj->dirFlags & 7) {
     case 0:
     case 2:
         *(s16 *)&obj->unkAA = 0;
@@ -1207,19 +1207,19 @@ void func_80036C88(Obj *obj) {
         switch (func_80036618((u8 *)obj)) {
         case 0:
         case 1:
-            obj->unk20 = 5;
+            obj->timer = 5;
             break;
         case 2:
-            obj->unk20 = 5;
+            obj->timer = 5;
             r = 1;
             break;
         }
         result = r;
     }
     if (!result) {
-        obj->unk6 = 2;
+        obj->substate2 = 2;
     } else {
-        obj->unk6 = 3;
+        obj->substate2 = 3;
     }
 }
 
@@ -1282,7 +1282,7 @@ void func_80036DF8(Obj *obj) {
         if (!state[4]) {
             D_800A545E = 1;
             state[0] = 2;
-            obj->unk5 = 1;
+            obj->substate = 1;
             D_800A539D = 24;
             D_800A539E = 1;
             return;
@@ -1336,7 +1336,7 @@ void func_80036DF8(Obj *obj) {
             break;
         }
         if (!result) {
-            obj->unk5 = 0;
+            obj->substate = 0;
             D_800A545E = 1;
             D_8009B698[0] = 2;
             switch (D_800A5434) {
@@ -1362,9 +1362,9 @@ void func_80036DF8(Obj *obj) {
             return;
         }
     }
-    obj->unk4 = 2;
-    obj->unk5 = 0;
-    obj->unk6 = 0;
+    obj->state = 2;
+    obj->substate = 0;
+    obj->substate2 = 0;
 }
 
 /* Advance the throw, flight, return and charge phases. */
@@ -1378,20 +1378,20 @@ void func_80036F98(u8 *raw) {
     u8 *state;
     s32 type;
 
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
         {
             /* Reuse v0 for the flag, then reload the direction for the state byte. */
             register u16 value __asm__("$2") = D_800A53C6;
             u8 *start = D_8009B698;
-            obj->unk2E = value;
+            obj->dirFlags = value;
             value = 1;
             D_800A5435 = value;
-            start[7] = *(volatile u16 *)&obj->unk2E;
+            start[7] = *(volatile u16 *)&obj->dirFlags;
         }
-        index = (obj->unk2E << 1) + obj->unk2E;
+        index = (obj->dirFlags << 1) + obj->dirFlags;
         result = D_8007D60C[index];
-        obj->unk0 = 2;
+        obj->active = 2;
         {
             u8 *target = D_8009B698;
             THROW_ANGLE(obj) = result;
@@ -1400,31 +1400,31 @@ void func_80036F98(u8 *raw) {
         D_8009C96A = 0;
         THROW_SPEED(obj) = 0;
         /* Clear the saved object state before reading the mode. */
-        *(volatile s16 *)&obj->unk74 = 0;
-        obj->unk6B = 0;
-        obj->unk6B = D_800A5436;
-        switch (obj->unk6B) {
+        *(volatile s16 *)&obj->animIndex = 0;
+        obj->brightness = 0;
+        obj->brightness = D_800A5436;
+        switch (obj->brightness) {
         case 4:
             {
                 /* Keep the held object in v0 for mode 4 and v1 for mode 7. */
                 register Obj *first __asm__("$2") = D_8009E454;
-                obj->unk74 = first->unk0;
-                first->unk0 = 2;
+                obj->animIndex = first->active;
+                first->active = 2;
             }
-            obj->unk94 = D_8009E454;
+            obj->child = D_8009E454;
             break;
         case 7:
             held = D_8009E454;
-            obj->unk74 = held->unk0;
-            held->unk0 = 5;
-            obj->unk94 = D_8009E454;
+            obj->animIndex = held->active;
+            held->active = 5;
+            obj->child = D_8009E454;
             break;
         }
         SET_THROW_ORIGIN(obj, work, 32);
-        obj->unk40->h.i = obj->unk7C + func_8002296C((THROW_ANGLE(obj) + 128) & 0xFF, 16);
+        obj->xRef->h.i = obj->velX2 + func_8002296C((THROW_ANGLE(obj) + 128) & 0xFF, 16);
         /* Store Y before fetching the player's other coordinate. */
-        *(volatile s16 *)&obj->y.h.i = obj->unk7E + func_8002293C((THROW_ANGLE(obj) + 128) & 0xFF, 16);
-        obj->unk44->h.i = D_800A53DC[1];
+        *(volatile s16 *)&obj->y.h.i = obj->velY2 + func_8002293C((THROW_ANGLE(obj) + 128) & 0xFF, 16);
+        obj->xRef2->h.i = D_800A53DC[1];
         obj->unkA5 = 1;
         obj->unk6C = 6;
         obj->unk70 = 6;
@@ -1436,19 +1436,19 @@ void func_80036F98(u8 *raw) {
             THROW_SPEED(obj) = 0x1600;
             func_80020058(3, 2);
             /* Preserve the initial write before checking the override. */
-            *(volatile s16 *)&obj->unk98 = 1;
+            *(volatile s16 *)&obj->health = 1;
             if (D_8009C61A - 5 == 2) {
-                obj->unk98 = 2;
+                obj->health = 2;
             }
             break;
         case 1:
             THROW_SPEED(obj) = 0x1A00;
             func_80020058(3, 8);
-            obj->unk98 = 2;
+            obj->health = 2;
             break;
         }
-        obj->unk80 = func_8002296C(obj->unkAA, THROW_SPEED(obj));
-        obj->unk82 = func_8002293C(obj->unkAA, THROW_SPEED(obj));
+        obj->velX = func_8002296C(obj->unkAA, THROW_SPEED(obj));
+        obj->velY = func_8002293C(obj->unkAA, THROW_SPEED(obj));
         {
             u8 *flight = D_8009B698;
             *(u16 *)(flight + 0x28) = 0xFFFF;
@@ -1456,7 +1456,7 @@ void func_80036F98(u8 *raw) {
         }
         func_800348FC(obj);
         func_80022A24(&D_800A5398, 0);
-        obj->unk6++;
+        obj->substate2++;
         state = D_8009B698;
         THROW_ANGLE(obj) += 128;
         *(u16 *)(state + 0x2E) = 0xFFFF;
@@ -1467,20 +1467,20 @@ void func_80036F98(u8 *raw) {
 #endif
         break;
     case 1:
-        if (obj->unk2E & 1) {
+        if (obj->dirFlags & 1) {
             obj->unk88 = (obj->unk88 + 0x300) & 0xFFF;
         } else {
             obj->unk88 = (obj->unk88 - 0x300) & 0xFFF;
         }
         obj->unk84 = 0x100;
-        obj->unk8C = 0;
+        obj->rot = 0;
         func_80022A50(&D_800A5398);
         SET_THROW_ORIGIN(obj, work, 32);
-        obj->unk40->h.i = obj->unk7C + func_8002296C(obj->unkAA, 16);
-        obj->y.h.i = obj->unk7E + func_8002293C(obj->unkAA, 16);
-        index = (obj->unk2E << 1) + obj->unk2E;
+        obj->xRef->h.i = obj->velX2 + func_8002296C(obj->unkAA, 16);
+        obj->y.h.i = obj->velY2 + func_8002293C(obj->unkAA, 16);
+        index = (obj->dirFlags << 1) + obj->dirFlags;
         THROW_ANGLE(obj) += D_8007D60A[index];
-        if (obj->unk2E & 1) {
+        if (obj->dirFlags & 1) {
             if (THROW_ANGLE(obj) < D_8007D60A[index + 1] + 64) {
                 func_80036C88(obj);
             }
@@ -1493,15 +1493,15 @@ void func_80036F98(u8 *raw) {
         break;
     case 2:
         if (obj->unk7A > 0 && --obj->unk7A <= 0) {
-            obj->unk0 = 1;
+            obj->active = 1;
         }
-        if (obj->unk2E & 1) {
+        if (obj->dirFlags & 1) {
             obj->unk88 = (obj->unk88 + 0x300) & 0xFFF;
         } else {
             obj->unk88 = (obj->unk88 - 0x300) & 0xFFF;
         }
         obj->unk84 = (obj->unk84 - 0x80) & 0xFFF;
-        if (obj->unk2E & 1) {
+        if (obj->dirFlags & 1) {
             THROW_ANGLE(obj) = (THROW_ANGLE(obj) - 2) & 0xFF;
             if (THROW_ANGLE(obj) < THROW_GOAL(obj)) {
                 THROW_ANGLE(obj) = (u8)THROW_GOAL(obj);
@@ -1512,36 +1512,36 @@ void func_80036F98(u8 *raw) {
                 THROW_ANGLE(obj) = (u8)THROW_GOAL(obj);
             }
         }
-        if (--obj->unk20 <= 0) {
-            obj->unk20 = 5;
+        if (--obj->timer <= 0) {
+            obj->timer = 5;
             {
                 s32 r = 0;
                 switch (func_80036618((u8 *)obj)) {
                 case 0:
                 case 1:
-                    obj->unk20 = 5;
+                    obj->timer = 5;
                     break;
                 case 2:
-                    obj->unk20 = 5;
+                    obj->timer = 5;
                     r = 1;
                     break;
                 }
                 result = r;
             }
             if (!result) {
-                obj->unk6 = 2;
+                obj->substate2 = 2;
             } else {
-                obj->unk6 = 3;
+                obj->substate2 = 3;
             }
         }
         if ((s16)func_80036A8C(obj)) {
-            if (obj->unk2E & 1) {
+            if (obj->dirFlags & 1) {
                 THROW_ANGLE(obj) = (THROW_ANGLE(obj) - 64) & 0xFF;
             } else {
                 THROW_ANGLE(obj) = (THROW_ANGLE(obj) + 64) & 0xFF;
             }
-            obj->unk6 = 4;
-            obj->unk20 = 0;
+            obj->substate2 = 4;
+            obj->timer = 0;
             *(u16 *)(D_8009B698 + 0x2E) = 255;
         }
 #ifdef VERSION_JP
@@ -1550,15 +1550,15 @@ void func_80036F98(u8 *raw) {
         break;
     case 3:
         if (obj->unk7A > 0 && --obj->unk7A <= 0) {
-            obj->unk0 = 1;
+            obj->active = 1;
         }
-        if (obj->unk2E & 1) {
+        if (obj->dirFlags & 1) {
             obj->unk88 = (obj->unk88 + 0x300) & 0xFFF;
         } else {
             obj->unk88 = (obj->unk88 - 0x300) & 0xFFF;
         }
         obj->unk84 = (obj->unk84 - 0x80) & 0xFFF;
-        if (obj->unk2E & 1) {
+        if (obj->dirFlags & 1) {
             THROW_ANGLE(obj) = (THROW_ANGLE(obj) + 2) & 0xFF;
             if (THROW_ANGLE(obj) > THROW_GOAL(obj)) {
                 THROW_ANGLE(obj) = (u8)THROW_GOAL(obj);
@@ -1569,36 +1569,36 @@ void func_80036F98(u8 *raw) {
                 THROW_ANGLE(obj) = (u8)THROW_GOAL(obj);
             }
         }
-        if (--obj->unk20 <= 0) {
-            obj->unk20 = 5;
+        if (--obj->timer <= 0) {
+            obj->timer = 5;
             {
                 s32 r = 0;
                 switch (func_80036618((u8 *)obj)) {
                 case 0:
                 case 1:
-                    obj->unk20 = 5;
+                    obj->timer = 5;
                     break;
                 case 2:
-                    obj->unk20 = 5;
+                    obj->timer = 5;
                     r = 1;
                     break;
                 }
                 result = r;
             }
             if (!result) {
-                obj->unk6 = 2;
+                obj->substate2 = 2;
             } else {
-                obj->unk6 = 3;
+                obj->substate2 = 3;
             }
         }
         if ((s16)func_80036A8C(obj)) {
-            if (obj->unk2E & 1) {
+            if (obj->dirFlags & 1) {
                 THROW_ANGLE(obj) = (THROW_ANGLE(obj) + 64) & 0xFF;
             } else {
                 THROW_ANGLE(obj) = (THROW_ANGLE(obj) - 64) & 0xFF;
             }
-            obj->unk6 = 4;
-            obj->unk20 = 0;
+            obj->substate2 = 4;
+            obj->timer = 0;
             *(u16 *)(D_8009B698 + 0x2E) = 255;
         }
 #ifdef VERSION_JP
@@ -1606,24 +1606,24 @@ void func_80036F98(u8 *raw) {
 #endif
         break;
     case 4:
-        if (obj->unk2E & 1) {
+        if (obj->dirFlags & 1) {
             obj->unk88 = (obj->unk88 + 0x300) & 0xFFF;
         } else {
             obj->unk88 = (obj->unk88 - 0x300) & 0xFFF;
         }
         obj->unk84 = (obj->unk84 - 0x80) & 0xFFF;
-        if (--obj->unk20 <= 0) {
+        if (--obj->timer <= 0) {
             /* Sign-extend the new direction in v0 while v1 goes from the
                timer value to the old angle. */
             register s32 aim __asm__("$2");
-            work.origin.x = obj->unk40->h.i;
+            work.origin.x = obj->xRef->h.i;
             work.origin.y = obj->y.h.i;
             work.target.x = D_800A53D8[1];
             work.target.y = D_800A53AE;
             result = func_8002331C(work.origin, work.target);
             {
                 register s32 value __asm__("$3") = 2;
-                obj->unk20 = value;
+                obj->timer = value;
                 aim = result;
                 value = (u16)THROW_ANGLE(obj);
                 THROW_GOAL(obj) = (aim - value) & 255;
@@ -1638,15 +1638,15 @@ void func_80036F98(u8 *raw) {
         if (THROW_SPEED(obj) > 0x1A00) {
             THROW_SPEED(obj) = 0x1A00;
         }
-        obj->unk80 = func_8002296C(THROW_ANGLE(obj), THROW_SPEED(obj));
-        obj->unk82 = func_8002293C(THROW_ANGLE(obj), THROW_SPEED(obj));
+        obj->velX = func_8002296C(THROW_ANGLE(obj), THROW_SPEED(obj));
+        obj->velY = func_8002293C(THROW_ANGLE(obj), THROW_SPEED(obj));
         func_80022874(obj);
         {
             s16 hit;
             /* Keep the shared range limit in a0 and the second test in v0. */
             register s32 outside __asm__("v0");
             register s32 limit __asm__("a0") = 32 * 2;
-            if ((u16)(D_800A53D8[1] - obj->unk40->h.i + 32) > limit ||
+            if ((u16)(D_800A53D8[1] - obj->xRef->h.i + 32) > limit ||
                 (outside = (u16)(D_800A53AE - obj->y.h.i + 32) > limit)) {
                 hit = 0;
             } else {
@@ -1654,7 +1654,7 @@ void func_80036F98(u8 *raw) {
             }
             if (hit) {
                 THROW_SPEED(obj) = 0x1A00;
-                obj->unk6 = 6;
+                obj->substate2 = 6;
             }
         }
 #ifdef VERSION_JP
@@ -1662,26 +1662,26 @@ void func_80036F98(u8 *raw) {
 #endif
         break;
     case 6:
-        work.origin.x = obj->unk40->h.i;
+        work.origin.x = obj->xRef->h.i;
         work.origin.y = obj->y.h.i;
         work.target.x = D_800A53D8[1];
         work.target.y = D_800A53AE;
         THROW_ANGLE(obj) = func_8002331C(work.origin, work.target);
-        if (obj->unk2E & 1) {
+        if (obj->dirFlags & 1) {
             obj->unk88 = (obj->unk88 + 0x300) & 0xFFF;
         } else {
             obj->unk88 = (obj->unk88 - 0x300) & 0xFFF;
         }
         obj->unk84 = (obj->unk84 - 0x80) & 0xFFF;
-        obj->unk80 = func_8002296C(obj->unkAA, THROW_SPEED(obj));
-        obj->unk82 = func_8002293C(obj->unkAA, THROW_SPEED(obj));
+        obj->velX = func_8002296C(obj->unkAA, THROW_SPEED(obj));
+        obj->velY = func_8002293C(obj->unkAA, THROW_SPEED(obj));
         func_80022874(obj);
         {
             s16 hit;
             /* Keep the shared range limit in a0 and the second test in v0. */
             register s32 outside __asm__("v0");
             register s32 limit __asm__("a0") = 16 * 2;
-            if ((u16)(D_800A53D8[1] - obj->unk40->h.i + 16) > limit ||
+            if ((u16)(D_800A53D8[1] - obj->xRef->h.i + 16) > limit ||
                 (outside = (u16)(D_800A53AE - obj->y.h.i + 16) > limit)) {
                 hit = 0;
             } else {
@@ -1697,15 +1697,15 @@ void func_80036F98(u8 *raw) {
         obj->unkA5 = 0;
         D_800A5435 = 0;
         THROW_ANGLE(obj) = (THROW_ANGLE(obj) - 64) & 0xFF;
-        obj->unk6++;
+        obj->substate2++;
         type = D_8009C61A - 5;
-        if (obj->unk6B == 7) {
-            obj->unk94->unk0 = obj->unk74;
-            obj->unk6B = 0;
+        if (obj->brightness == 7) {
+            obj->child->active = obj->animIndex;
+            obj->brightness = 0;
         }
-        if (obj->unk6B == 4 && obj->unk94->unk2 == 29) {
-            obj->unk94->unk0 = obj->unk74;
-            obj->unk6B = 0;
+        if (obj->brightness == 4 && obj->child->type == 29) {
+            obj->child->active = obj->animIndex;
+            obj->brightness = 0;
         }
 #ifdef VERSION_JP
         if (!(D_8009C9D8[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C ||
@@ -1715,9 +1715,9 @@ void func_80036F98(u8 *raw) {
             D_800A5444 >= 2 || D_800A545E || D_8009BCA7 || (u32)type >= 4 ||
             (u32)(D_8009BCF8 - 1) < 2 || D_800A545F) {
 #endif
-            obj->unk4 = 2;
-            obj->unk5 = 0;
-            obj->unk6 = 0;
+            obj->state = 2;
+            obj->substate = 0;
+            obj->substate2 = 0;
         } else {
             func_80036DF8(obj);
         }
@@ -1729,15 +1729,15 @@ void func_80036F98(u8 *raw) {
         /* Reuse s0 for the player base once the direction field is read. */
         register Obj *player __asm__("$16");
         u16 *direction;
-        if (obj->unk2E & 1) {
+        if (obj->dirFlags & 1) {
             obj->unk88 = (obj->unk88 + 0x300) & 0xFFF;
         } else {
             obj->unk88 = (obj->unk88 - 0x300) & 0xFFF;
         }
-        obj->unk8C = 0;
+        obj->rot = 0;
         obj->unk84 = 0x200;
         direction = &D_800A53C6; /* D_800A5398.unk2E */
-        obj->unk2E = *direction;
+        obj->dirFlags = *direction;
         func_800348FC(obj);
         player = (Obj *)((u8 *)direction - 0x2E);
         func_80022A24(player, 0);
@@ -1749,7 +1749,7 @@ void func_80036F98(u8 *raw) {
         }
         func_80022A24(player, (THROW_TIME / 4U) & 3);
         {
-            u16 flags = obj->unk2E;
+            u16 flags = obj->dirFlags;
             s16 index;
             /* Reuse v1 for both charge parameters and the doubled direction. */
             {
@@ -1773,19 +1773,19 @@ void func_80036F98(u8 *raw) {
         }
         SET_THROW_ORIGIN(obj, work, 0);
         func_800349DC(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
-        obj->unk40->h.i = obj->unk7C + work.offset.x;
-        obj->y.h.i = obj->unk7E + work.offset.y;
+        obj->xRef->h.i = obj->velX2 + work.offset.x;
+        obj->y.h.i = obj->velY2 + work.offset.y;
         if (!(D_8009C9D8[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C || D_8009BCA7) {
             D_800A545E = 0;
             D_8009B698[0] = 2;
             THROW_TIME = 0;
-            obj->unk6 = 0;
+            obj->substate2 = 0;
         } else {
             THROW_TIME++;
         }
         if (THROW_TIME > 60) {
             THROW_TIME = 0;
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     }
@@ -1793,15 +1793,15 @@ void func_80036F98(u8 *raw) {
         /* Keep the player in s2 because the direction in s0 is needed again. */
         register Obj *player __asm__("$18");
         u16 *direction;
-        if (obj->unk2E & 1) {
+        if (obj->dirFlags & 1) {
             obj->unk88 = (obj->unk88 + 0x300) & 0xFFF;
         } else {
             obj->unk88 = (obj->unk88 - 0x300) & 0xFFF;
         }
-        obj->unk8C = 0;
+        obj->rot = 0;
         obj->unk84 = 0x200;
         direction = &D_800A53C6; /* D_800A5398.unk2E */
-        obj->unk2E = *direction;
+        obj->dirFlags = *direction;
         func_800348FC(obj);
         player = (Obj *)((u8 *)direction - 0x2E);
         func_80022A24(player, 0);
@@ -1814,7 +1814,7 @@ void func_80036F98(u8 *raw) {
         func_80022A24(player, (THROW_TIME / 3U) & 3);
         playerFlags = *direction;
         /* Write the refreshed direction before setting the charge parameters. */
-        *(volatile u16 *)&obj->unk2E = playerFlags;
+        *(volatile u16 *)&obj->dirFlags = playerFlags;
         {
             u16 flags = playerFlags;
             s16 index;
@@ -1840,23 +1840,23 @@ void func_80036F98(u8 *raw) {
         }
         SET_THROW_ORIGIN(obj, work, 0);
         func_800349DC(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
-        obj->unk40->h.i = obj->unk7C + work.offset.x;
-        obj->y.h.i = obj->unk7E + work.offset.y;
+        obj->xRef->h.i = obj->velX2 + work.offset.x;
+        obj->y.h.i = obj->velY2 + work.offset.y;
         if (!(D_8009C9D8[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C || D_8009BCA7) {
             D_800A545E = 0;
             D_8009B698[0] = 1;
             THROW_TIME = 0;
-            obj->unk6 = 0;
+            obj->substate2 = 0;
         }
         THROW_TIME++;
         break;
     }
     }
     if (obj->unk22 && --obj->unk22 <= 0) {
-        obj->unk0 = 1;
+        obj->active = 1;
     }
-    if (obj->unk6A) {
-        obj->unk6A = 0;
+    if (obj->scriptControl) {
+        obj->scriptControl = 0;
         obj->unk22 = 5;
     }
 }
@@ -1948,7 +1948,7 @@ extern s32 abs(s32);
 
 /* Calculate the distance to the player in the horizontal and vertical plane. */
 s16 func_80038570(Obj *obj) {
-    s32 dx = obj->unk40->h.i - D_800A53D8[1];
+    s32 dx = obj->xRef->h.i - D_800A53D8[1];
     s32 dy;
     s32 horizontal;
 
@@ -1973,9 +1973,9 @@ void func_800385EC(u8 *o) {
         D_8009C96C = 0x5A;
         *(s8 *)(o + 0xF) = -9;
         o[0xA] = 0;
-        (*(S16Pair **)(o + 0x40))->unk2 = D_800A5398.unk40->h.i;
+        (*(S16Pair **)(o + 0x40))->unk2 = D_800A5398.xRef->h.i;
         *(s16 *)(o + 0x16) = D_800A5398.y.h.i - 0x10;
-        (*(S16Pair **)(o + 0x44))->unk2 = D_800A5398.unk44->h.i;
+        (*(S16Pair **)(o + 0x44))->unk2 = D_800A5398.xRef2->h.i;
         *(s16 *)(o + 0x80) = 0;
         *(s16 *)(o + 0x82) = 0;
         *(s16 *)(o + 0x2E) = 0;
@@ -2004,9 +2004,9 @@ void func_800385EC(u8 *o) {
         D_8009C96C = 0x5A;
         *(s8 *)(o + 0xF) = -9;
         o[0xA] = 0;
-        (*(S16Pair **)(o + 0x40))->unk2 = D_800A5398.unk40->h.i;
+        (*(S16Pair **)(o + 0x40))->unk2 = D_800A5398.xRef->h.i;
         *(s16 *)(o + 0x16) = D_800A5398.y.h.i - 0x10;
-        (*(S16Pair **)(o + 0x44))->unk2 = D_800A5398.unk44->h.i;
+        (*(S16Pair **)(o + 0x44))->unk2 = D_800A5398.xRef2->h.i;
         *(s16 *)(o + 0x80) = 0;
         *(s16 *)(o + 0x82) = 0;
         *(s16 *)(o + 0x2E) = 0;
@@ -2026,10 +2026,10 @@ void func_80038748(Obj *obj) {
     D_8009B6A0[0xD] = 0;
     func_8001FFE8(0x26);
     D_800A5398.padC8[0] = 1; /* D_800A5460 */
-    D_800A5398.unk30 = obj->unk40->h.i;
+    D_800A5398.unk30 = obj->xRef->h.i;
     D_800A5398.unk34 = obj->y.h.i + 4;
     {
-        s32 dx = obj->unk40->h.i - D_800A53D8[1];
+        s32 dx = obj->xRef->h.i - D_800A53D8[1];
         s32 dy;
         s32 horizontal;
 
@@ -2046,9 +2046,9 @@ void func_80038748(Obj *obj) {
         D_800A544C = 40;
     }
     D_800A5412 = func_80036A28(obj);
-    obj->unk90 = (Obj *)D_8009BC9C;
-    obj->unk5 = 3;
-    obj->unk6 = 0;
+    obj->parent = (Obj *)D_8009BC9C;
+    obj->substate = 3;
+    obj->substate2 = 0;
 }
 
 extern s16 func_80045310(Obj *, s32, s32);
@@ -2060,8 +2060,8 @@ s32 func_8003887C(Obj *obj) {
     u16 terrain;
     s32 type;
 
-    if (obj->unk0 == 1 && func_80044620((u8 *)obj, obj->unk40->h.i, obj->y.h.i)) {
-        obj->unk0 = 2;
+    if (obj->active == 1 && func_80044620((u8 *)obj, obj->xRef->h.i, obj->y.h.i)) {
+        obj->active = 2;
         obj->unkA5 = 0;
         obj->unk69 = 0;
         if (!D_800A5436) {
@@ -2076,7 +2076,7 @@ s32 func_8003887C(Obj *obj) {
         terrain = D_1F800282;
         type = (terrain >> 5) & 15;
         if (!(terrain & 0x3000) && type < 4 && type != 0) {
-            func_800EA35C(obj->unk40->h.i, obj->y.h.i, obj->unk44->h.i, (u8)obj->unk2E);
+            func_800EA35C(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, (u8)obj->dirFlags);
         }
 #endif
         func_800224FC(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
@@ -2124,20 +2124,20 @@ void func_80038AC0(u8 *raw) {
     s16 x;
 
     *(u16 *)(D_8009B698 + 0x2E) = 0xFFFF;
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
         {
             /* Reuse v0 for the flag, then reload the direction for the state byte. */
             register u16 value __asm__("$2") = D_800A53C6;
             u8 *start = D_8009B698;
-            obj->unk2E = value;
+            obj->dirFlags = value;
             value = 1;
             D_800A5435 = value;
-            start[7] = *(volatile u16 *)&obj->unk2E;
+            start[7] = *(volatile u16 *)&obj->dirFlags;
         }
-        index = (obj->unk2E << 1) + obj->unk2E;
+        index = (obj->dirFlags << 1) + obj->dirFlags;
         result = D_8007D60C[index];
-        obj->unk0 = 2;
+        obj->active = 2;
         obj->unkA = 0;
         {
             u8 *start = D_8009B6A0;
@@ -2156,15 +2156,15 @@ void func_80038AC0(u8 *raw) {
         }
         THROW_SPEED(obj) = 0;
         if (D_800A5436 == 4 || D_800A5436 == 7) {
-            obj->unk94 = D_8009E454;
-            obj->unk94->unk0 = 2;
+            obj->child = D_8009E454;
+            obj->child->active = 2;
         }
         SET_SWING_ORIGIN(obj, work);
         do {
-            obj->unk40->h.i = obj->unk7C + func_8002296C((THROW_ANGLE(obj) + 128) & 0xFF, 16);
+            obj->xRef->h.i = obj->velX2 + func_8002296C((THROW_ANGLE(obj) + 128) & 0xFF, 16);
         } while (0);
-        *(volatile s16 *)&obj->y.h.i = obj->unk7E + func_8002293C((THROW_ANGLE(obj) + 128) & 0xFF, 16);
-        obj->unk44->h.i = D_800A53DC[1];
+        *(volatile s16 *)&obj->y.h.i = obj->velY2 + func_8002293C((THROW_ANGLE(obj) + 128) & 0xFF, 16);
+        obj->xRef2->h.i = D_800A53DC[1];
         obj->unkA5 = 1;
         obj->unk6C = 6;
         obj->unk70 = 6;
@@ -2175,24 +2175,24 @@ void func_80038AC0(u8 *raw) {
         case 2:
             THROW_SPEED(obj) = 0x1C00;
             func_80020058(3, 2);
-            obj->unk98 = 0;
-            if (obj->unk2 == 9) {
+            obj->health = 0;
+            if (obj->type == 9) {
                 THROW_SPEED(obj) = 0x1E00;
-                obj->unk98 = 2;
+                obj->health = 2;
             }
             break;
         case 1:
             THROW_SPEED(obj) = 0x2000;
             func_80020058(3, 8);
-            obj->unk98 = 0;
-            if (obj->unk2 == 9) {
+            obj->health = 0;
+            if (obj->type == 9) {
                 THROW_SPEED(obj) = 0x2200;
-                obj->unk98 = 2;
+                obj->health = 2;
             }
             break;
         }
-        obj->unk80 = func_8002296C(THROW_ANGLE(obj), THROW_SPEED(obj));
-        obj->unk82 = func_8002293C(THROW_ANGLE(obj), THROW_SPEED(obj));
+        obj->velX = func_8002296C(THROW_ANGLE(obj), THROW_SPEED(obj));
+        obj->velY = func_8002293C(THROW_ANGLE(obj), THROW_SPEED(obj));
         {
             u8 *flight = D_8009B698;
             *(u16 *)(flight + 0x28) = 0xFFFF;
@@ -2201,23 +2201,23 @@ void func_80038AC0(u8 *raw) {
         func_800348FC(obj);
         func_80022A24(&D_800A5398, 0);
         THROW_ANGLE(obj) += 128;
-        if (obj->unk2E & 1) {
+        if (obj->dirFlags & 1) {
             THROW_ANGLE(obj) -= 64;
         } else {
             THROW_ANGLE(obj) += 64;
         }
-        obj->unk6++;
+        obj->substate2++;
         break;
     case 1:
         func_80022A50(&D_800A5398);
         SET_SWING_ORIGIN(obj, work);
         do {
-            obj->unk40->h.i = obj->unk7C + func_8002296C(obj->unkAA, 16);
+            obj->xRef->h.i = obj->velX2 + func_8002296C(obj->unkAA, 16);
         } while (0);
-        obj->y.h.i = obj->unk7E + func_8002293C(obj->unkAA, 16);
-        index = (obj->unk2E << 1) + obj->unk2E;
+        obj->y.h.i = obj->velY2 + func_8002293C(obj->unkAA, 16);
+        index = (obj->dirFlags << 1) + obj->dirFlags;
         THROW_ANGLE(obj) += D_8007D60A[index];
-        if (obj->unk2E & 1) {
+        if (obj->dirFlags & 1) {
             if (THROW_ANGLE(obj) < D_8007D60A[index + 1] + 64) {
                 func_8003473C(obj);
                 func_80022A24(&D_800A5398, 0);
@@ -2229,8 +2229,8 @@ void func_80038AC0(u8 *raw) {
                 }
                 D_800A5424 = 0;
                 obj->unk69 = 0;
-                obj->unk20 = 1;
-                obj->unk6++;
+                obj->timer = 1;
+                obj->substate2++;
             }
         } else {
             if (THROW_ANGLE(obj) > D_8007D60A[index + 1] + 192) {
@@ -2244,16 +2244,16 @@ void func_80038AC0(u8 *raw) {
                 }
                 D_800A5424 = 0;
                 obj->unk69 = 0;
-                obj->unk20 = 1;
-                obj->unk6++;
+                obj->timer = 1;
+                obj->substate2++;
             }
         }
         break;
     case 2:
-        if (obj->unk20 && --obj->unk20 <= 0) {
-            obj->unk20 = 0;
-            obj->unk0 = 1;
-            obj->unk6++;
+        if (obj->timer && --obj->timer <= 0) {
+            obj->timer = 0;
+            obj->active = 1;
+            obj->substate2++;
         }
         /* fall through */
     case 3: {
@@ -2274,8 +2274,8 @@ void func_80038AC0(u8 *raw) {
             TRAIL_GAP(trail) = 0;
         }
         THROW_SPEED(obj) -= 0x280;
-        obj->unk80 = func_8002296C(THROW_ANGLE(obj), THROW_SPEED(obj));
-        obj->unk82 = func_8002293C(THROW_ANGLE(obj), THROW_SPEED(obj));
+        obj->velX = func_8002296C(THROW_ANGLE(obj), THROW_SPEED(obj));
+        obj->velY = func_8002293C(THROW_ANGLE(obj), THROW_SPEED(obj));
         func_80022874(obj);
         if ((s16)func_8003887C(obj)) {
             break;
@@ -2284,10 +2284,10 @@ void func_80038AC0(u8 *raw) {
         if (THROW_SPEED(obj) >= 0x500) {
             break;
         }
-        index = (obj->unk2E << 1) + obj->unk2E;
+        index = (obj->dirFlags << 1) + obj->dirFlags;
         THROW_ANGLE(obj) = D_8007D60C[index];
-        obj->unk7C = obj->unk40->h.i + func_8002296C((THROW_ANGLE(obj) + 128) & 0xFF, 24);
-        obj->unk7E = obj->y.h.i + func_8002293C((THROW_ANGLE(obj) + 128) & 0xFF, 24);
+        obj->velX2 = obj->xRef->h.i + func_8002296C((THROW_ANGLE(obj) + 128) & 0xFF, 24);
+        obj->velY2 = obj->y.h.i + func_8002293C((THROW_ANGLE(obj) + 128) & 0xFF, 24);
         {
             u8 *where = D_8009B6A0;
             where[12] = 2;
@@ -2295,16 +2295,16 @@ void func_80038AC0(u8 *raw) {
             TRAIL_GAP(where) = 0;
         }
         TRAIL_ANGLE(state) = 0;
-        if (obj->unk1) {
+        if (obj->inView) {
             /* Sign-extend the adjusted halfword from v0 into the X argument. */
             register s16 pos __asm__("$2");
             register s32 xpos __asm__("$5");
             x = obj->x.h.i;
-            pos = x + ((obj->unk2E & 1) ? -16 : 16);
+            pos = x + ((obj->dirFlags & 1) ? -16 : 16);
             xpos = pos;
             func_8002F05C(obj, xpos, obj->y.h.i, obj->z.h.i);
         }
-        obj->unk6 = 4;
+        obj->substate2 = 4;
         break;
     }
     case 4:
@@ -2313,14 +2313,14 @@ void func_80038AC0(u8 *raw) {
         if (TRAIL_SIZE(trail) < 0) {
             TRAIL_SIZE(trail) = 0;
         }
-        obj->unk40->h.i = obj->unk7C + func_8002296C((THROW_ANGLE(obj) + TRAIL_ANGLE(D_8009B6A0)) & 255, 24);
-        obj->y.h.i = obj->unk7E + func_8002293C((THROW_ANGLE(obj) + TRAIL_ANGLE(D_8009B6A0)) & 255, 24);
-        index = (obj->unk2E << 1) + obj->unk2E;
+        obj->xRef->h.i = obj->velX2 + func_8002296C((THROW_ANGLE(obj) + TRAIL_ANGLE(D_8009B6A0)) & 255, 24);
+        obj->y.h.i = obj->velY2 + func_8002293C((THROW_ANGLE(obj) + TRAIL_ANGLE(D_8009B6A0)) & 255, 24);
+        index = (obj->dirFlags << 1) + obj->dirFlags;
         trail = D_8009B6A0;
         TRAIL_ANGLE(trail) += D_8007D60A[index] >> 1;
         playerAngle = &D_800A5424;
         *playerAngle = 0;
-        if (obj->unk2E & 1) {
+        if (obj->dirFlags & 1) {
             trail[13] = (TRAIL_ANGLE(trail) < -32) ? 2 : 1;
             turn = D_8009B6A0;
             if (TRAIL_ANGLE(turn) < -64) {
@@ -2328,9 +2328,9 @@ void func_80038AC0(u8 *raw) {
                 turn[12] = 3;
                 func_8003481C(obj);
                 func_80022A24((Obj *)((u8 *)playerAngle - 0x8C), 0);
-                index = (obj->unk2E << 1) + obj->unk2E;
+                index = (obj->dirFlags << 1) + obj->dirFlags;
                 TRAIL_ANGLE(D_8009B6A0) = (D_8007D60A[index + 1] - 64) & 255;
-                obj->unk6++;
+                obj->substate2++;
             }
         } else {
             trail[13] = (TRAIL_ANGLE(trail) > 32) ? 2 : 1;
@@ -2340,9 +2340,9 @@ void func_80038AC0(u8 *raw) {
                 turn[12] = 3;
                 func_8003481C(obj);
                 func_80022A24((Obj *)((u8 *)playerAngle - 0x8C), 0);
-                index = (obj->unk2E << 1) + obj->unk2E;
+                index = (obj->dirFlags << 1) + obj->dirFlags;
                 TRAIL_ANGLE(D_8009B6A0) = (D_8007D60A[index + 1] + 64) & 255;
-                obj->unk6++;
+                obj->substate2++;
             }
         }
         func_8003887C(obj);
@@ -2368,19 +2368,19 @@ void func_80038AC0(u8 *raw) {
         if (TRAIL_GAP(trail) < 0) {
             TRAIL_GAP(trail) = 0;
         }
-        if (obj->unk2E & 1) {
-            obj->unk7C = D_800A53D8[1] + 16;
+        if (obj->dirFlags & 1) {
+            obj->velX2 = D_800A53D8[1] + 16;
         } else {
-            obj->unk7C = D_800A53D8[1] - 16;
+            obj->velX2 = D_800A53D8[1] - 16;
         }
-        obj->unk7E = D_800A53AE - 16;
-        work.target.x = obj->unk7C + func_8002296C(TRAIL_ANGLE(D_8009B6A0), 12);
-        work.target.y = obj->unk7E + func_8002293C(TRAIL_ANGLE(D_8009B6A0), 12);
-        work.origin.x = obj->unk40->h.i;
+        obj->velY2 = D_800A53AE - 16;
+        work.target.x = obj->velX2 + func_8002296C(TRAIL_ANGLE(D_8009B6A0), 12);
+        work.target.y = obj->velY2 + func_8002293C(TRAIL_ANGLE(D_8009B6A0), 12);
+        work.origin.x = obj->xRef->h.i;
         work.origin.y = obj->y.h.i;
         THROW_ANGLE(obj) = func_8002331C(work.origin, work.target);
-        obj->unk80 = func_8002296C(THROW_ANGLE(obj), THROW_SPEED(obj));
-        obj->unk82 = func_8002293C(THROW_ANGLE(obj), THROW_SPEED(obj));
+        obj->velX = func_8002296C(THROW_ANGLE(obj), THROW_SPEED(obj));
+        obj->velY = func_8002293C(THROW_ANGLE(obj), THROW_SPEED(obj));
         func_80022874(obj);
         work.offset.x = work.target.x - work.origin.x + 16;
         work.offset.y = work.target.y - work.origin.y + 16;
@@ -2388,26 +2388,26 @@ void func_80038AC0(u8 *raw) {
             break;
         }
         if (D_800A5436 == 4 || D_800A5436 == 7) {
-            obj->unk94->unk0 = D_8009B698[6];
+            obj->child->active = D_8009B698[6];
         }
-        index = (obj->unk2E << 1) + obj->unk2E;
+        index = (obj->dirFlags << 1) + obj->dirFlags;
         THROW_ANGLE(obj) = D_8007D60C[index] + 128;
-        if (obj->unk2E & 1) {
+        if (obj->dirFlags & 1) {
             s16 base;
             u16 facing = *(volatile u16 *)&obj->unkAA;
             base = D_800A53D8[1];
             THROW_ANGLE(obj) = (facing + 64) & 255;
-            obj->unk7C = base + 16;
+            obj->velX2 = base + 16;
         } else {
             s16 base;
             u16 facing = *(volatile u16 *)&obj->unkAA;
             base = D_800A53D8[1];
             THROW_ANGLE(obj) = (facing - 64) & 255;
-            obj->unk7C = base - 16;
+            obj->velX2 = base - 16;
         }
-        obj->unk7E = D_800A53AE - 16;
-        obj->unk40->h.i = obj->unk7C + func_8002296C(THROW_ANGLE(obj), 12);
-        obj->y.h.i = obj->unk7E + func_8002293C(THROW_ANGLE(obj), 12);
+        obj->velY2 = D_800A53AE - 16;
+        obj->xRef->h.i = obj->velX2 + func_8002296C(THROW_ANGLE(obj), 12);
+        obj->y.h.i = obj->velY2 + func_8002293C(THROW_ANGLE(obj), 12);
         trail = D_8009B6A0;
         TRAIL_GAP(trail) = 0;
         TRAIL_ANGLE(trail) = 0;
@@ -2420,23 +2420,23 @@ void func_80038AC0(u8 *raw) {
             func_800EEDE0((u8 *)&D_800A5398);
 #endif
             D_8009B698[0] = 0;
-            obj->unk4 = 2;
-            obj->unk5 = 0;
-            obj->unk6 = 0;
+            obj->state = 2;
+            obj->substate = 0;
+            obj->substate2 = 0;
             D_8009BC9C = 0;
         } else {
 #ifndef VERSION_JP
             func_800EBA70(D_8009C61A, obj);
 #endif
-            THROW_ANGLE(obj) += (obj->unk2E & 1) ? -64 : 64;
-            obj->unk6 = 6;
+            THROW_ANGLE(obj) += (obj->dirFlags & 1) ? -64 : 64;
+            obj->substate2 = 6;
         }
         break;
     case 6: {
         Obj *player;
         u16 *direction;
         direction = &D_800A53C6; /* D_800A5398.unk2E */
-        obj->unk2E = *direction;
+        obj->dirFlags = *direction;
         func_800348FC(obj);
         player = (Obj *)((u8 *)direction - 0x2E);
         func_80022A24(player, 0);
@@ -2448,7 +2448,7 @@ void func_80038AC0(u8 *raw) {
         }
         func_80022A24(player, (THROW_TIME / 4U) & 3);
         {
-            u16 flags = obj->unk2E;
+            u16 flags = obj->dirFlags;
             s16 index;
             /* Reuse v1 for both charge parameters and the doubled direction. */
             {
@@ -2471,27 +2471,27 @@ void func_80038AC0(u8 *raw) {
             }
         }
 #ifndef VERSION_JP
-        if (obj->unk2E & 1) {
-            obj->unk8C = (THROW_ANGLE(obj) + 128) & 0xFF;
+        if (obj->dirFlags & 1) {
+            obj->rot = (THROW_ANGLE(obj) + 128) & 0xFF;
         } else {
-            obj->unk8C = obj->unkAA;
+            obj->rot = obj->unkAA;
         }
 #endif
         SET_THROW_ORIGIN(obj, work, 0);
         func_800349DC(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
-        obj->unk40->h.i = obj->unk7C + work.offset.x;
-        obj->y.h.i = obj->unk7E + work.offset.y;
+        obj->xRef->h.i = obj->velX2 + work.offset.x;
+        obj->y.h.i = obj->velY2 + work.offset.y;
         if (!(D_8009C9D8[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C || D_8009BCA7) {
             D_800A5435 = 1;
             D_8009B698[0] = 2;
             THROW_TIME = 0;
-            obj->unk6 = 0;
+            obj->substate2 = 0;
         } else {
             THROW_TIME++;
         }
         if (THROW_TIME > 60) {
             THROW_TIME = 0;
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     }
@@ -2499,7 +2499,7 @@ void func_80038AC0(u8 *raw) {
         Obj *player;
         u16 *direction;
         direction = &D_800A53C6; /* D_800A5398.unk2E */
-        obj->unk2E = *direction;
+        obj->dirFlags = *direction;
         func_800348FC(obj);
         player = (Obj *)((u8 *)direction - 0x2E);
         func_80022A24(player, 0);
@@ -2512,7 +2512,7 @@ void func_80038AC0(u8 *raw) {
         func_80022A24(player, (THROW_TIME / 3U) & 3);
         playerFlags = *direction;
         /* Write the refreshed direction before setting the charge parameters. */
-        *(volatile u16 *)&obj->unk2E = playerFlags;
+        *(volatile u16 *)&obj->dirFlags = playerFlags;
         {
             u16 flags = playerFlags;
             s16 index;
@@ -2537,21 +2537,21 @@ void func_80038AC0(u8 *raw) {
             }
         }
 #ifndef VERSION_JP
-        if (obj->unk2E & 1) {
-            obj->unk8C = (THROW_ANGLE(obj) + 128) & 0xFF;
+        if (obj->dirFlags & 1) {
+            obj->rot = (THROW_ANGLE(obj) + 128) & 0xFF;
         } else {
-            obj->unk8C = obj->unkAA;
+            obj->rot = obj->unkAA;
         }
 #endif
         SET_THROW_ORIGIN(obj, work, 0);
         func_800349DC(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
-        obj->unk40->h.i = obj->unk7C + work.offset.x;
-        obj->y.h.i = obj->unk7E + work.offset.y;
+        obj->xRef->h.i = obj->velX2 + work.offset.x;
+        obj->y.h.i = obj->velY2 + work.offset.y;
         if (!(D_8009C9D8[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C || D_8009BCA7) {
             D_8009B698[0] = 1;
             THROW_TIME = 0;
             D_800A5435 = 1;
-            obj->unk6 = 0;
+            obj->substate2 = 0;
         }
         THROW_TIME++;
         break;
@@ -2580,9 +2580,9 @@ void func_80038AC0(u8 *raw) {
         D_800A5435 = 0;
         trail[12] = 0;
         D_8009B698[0] = 0;
-        obj->unk4 = 2;
-        obj->unk5 = 0;
-        obj->unk6 = 0;
+        obj->state = 2;
+        obj->substate = 0;
+        obj->substate2 = 0;
     }
 }
 
@@ -2666,28 +2666,28 @@ void func_8003A10C(u8 *o) {
 /* Set rotation from the direction outside phases 6 and 7. */
 void func_8003A310(Obj *obj) {
 #ifndef VERSION_JP
-    if ((u32)(obj->unk6 - 6) < 2) {
+    if ((u32)(obj->substate2 - 6) < 2) {
         return;
     }
 #endif
-    switch (obj->unk2E) {
+    switch (obj->dirFlags) {
     case 0:
     case 1:
     case 2:
     case 3:
-        obj->unk8C = 0;
+        obj->rot = 0;
         break;
     case 4:
-        obj->unk8C = 0x20;
+        obj->rot = 0x20;
         break;
     case 5:
-        obj->unk8C = 0xE0;
+        obj->rot = 0xE0;
         break;
     case 6:
-        obj->unk8C = 0x40;
+        obj->rot = 0x40;
         break;
     case 7:
-        obj->unk8C = 0xC0;
+        obj->rot = 0xC0;
         break;
     }
 }
@@ -2698,84 +2698,84 @@ void func_8003A384(u8 *obj) {
     case 0:
         func_80038AC0(obj);
 #ifndef VERSION_JP
-        if ((u32)(((Obj *)obj)->unk6 - 6) < 2) {
+        if ((u32)(((Obj *)obj)->substate2 - 6) < 2) {
             break;
         }
 #endif
-        switch (((Obj *)obj)->unk2E) {
+        switch (((Obj *)obj)->dirFlags) {
         case 0:
         case 1:
         case 2:
         case 3:
-            ((Obj *)obj)->unk8C = 0;
+            ((Obj *)obj)->rot = 0;
             break;
         case 4:
-            ((Obj *)obj)->unk8C = 0x20;
+            ((Obj *)obj)->rot = 0x20;
             break;
         case 5:
-            ((Obj *)obj)->unk8C = 0xE0;
+            ((Obj *)obj)->rot = 0xE0;
             break;
         case 6:
-            ((Obj *)obj)->unk8C = 0x40;
+            ((Obj *)obj)->rot = 0x40;
             break;
         case 7:
-            ((Obj *)obj)->unk8C = 0xC0;
+            ((Obj *)obj)->rot = 0xC0;
             break;
         }
         break;
     case 1:
         func_80038AC0(obj);
 #ifndef VERSION_JP
-        if ((u32)(((Obj *)obj)->unk6 - 6) < 2) {
+        if ((u32)(((Obj *)obj)->substate2 - 6) < 2) {
             break;
         }
 #endif
-        switch (((Obj *)obj)->unk2E) {
+        switch (((Obj *)obj)->dirFlags) {
         case 0:
         case 1:
         case 2:
         case 3:
-            ((Obj *)obj)->unk8C = 0;
+            ((Obj *)obj)->rot = 0;
             break;
         case 4:
-            ((Obj *)obj)->unk8C = 0x20;
+            ((Obj *)obj)->rot = 0x20;
             break;
         case 5:
-            ((Obj *)obj)->unk8C = 0xE0;
+            ((Obj *)obj)->rot = 0xE0;
             break;
         case 6:
-            ((Obj *)obj)->unk8C = 0x40;
+            ((Obj *)obj)->rot = 0x40;
             break;
         case 7:
-            ((Obj *)obj)->unk8C = 0xC0;
+            ((Obj *)obj)->rot = 0xC0;
             break;
         }
         break;
     case 2:
         func_80038AC0(obj);
 #ifndef VERSION_JP
-        if ((u32)(((Obj *)obj)->unk6 - 6) < 2) {
+        if ((u32)(((Obj *)obj)->substate2 - 6) < 2) {
             break;
         }
 #endif
-        switch (((Obj *)obj)->unk2E) {
+        switch (((Obj *)obj)->dirFlags) {
         case 0:
         case 1:
         case 2:
         case 3:
-            ((Obj *)obj)->unk8C = 0;
+            ((Obj *)obj)->rot = 0;
             break;
         case 4:
-            ((Obj *)obj)->unk8C = 0x20;
+            ((Obj *)obj)->rot = 0x20;
             break;
         case 5:
-            ((Obj *)obj)->unk8C = 0xE0;
+            ((Obj *)obj)->rot = 0xE0;
             break;
         case 6:
-            ((Obj *)obj)->unk8C = 0x40;
+            ((Obj *)obj)->rot = 0x40;
             break;
         case 7:
-            ((Obj *)obj)->unk8C = 0xC0;
+            ((Obj *)obj)->rot = 0xC0;
             break;
         }
         break;
@@ -2809,9 +2809,9 @@ void func_8003A4F8(u8 *o) {
             D_8009C96C = 0x5A;
             *(s8 *)(o + 0xF) = -9;
             o[0xA] = 0;
-            (*(S16Pair **)(o + 0x40))->unk2 = D_800A5398.unk40->h.i;
+            (*(S16Pair **)(o + 0x40))->unk2 = D_800A5398.xRef->h.i;
             *(s16 *)(o + 0x16) = D_800A5398.y.h.i - 0x10;
-            (*(S16Pair **)(o + 0x44))->unk2 = D_800A5398.unk44->h.i;
+            (*(S16Pair **)(o + 0x44))->unk2 = D_800A5398.xRef2->h.i;
             *(s16 *)(o + 0x80) = 0;
             *(s16 *)(o + 0x82) = 0;
             *(s16 *)(o + 0x2E) = 0;
@@ -3086,7 +3086,7 @@ s32 func_8003B2C8(ScriptHeader *file, ScriptCtx *ctx) {
     }
     *(ScriptHeader **)((u8 *)ctx + 0x80) = file;
     *(u8 **)((u8 *)ctx + 0x84) = (u8 *)file + 0x88;
-    ctx->unk88 = 0;
+    ctx->waitState = 0;
     return 0;
 }
 
@@ -3094,13 +3094,13 @@ s32 func_8003B2C8(ScriptHeader *file, ScriptCtx *ctx) {
    resets stack/vars, sets pc and returns 0. */
 s32 func_8003B410(ScriptCtx *ctx, s32 label) {
     s32 i;
-    if (ctx->unk88 != 0) {
+    if (ctx->waitState != 0) {
         return 1;
     }
     if (ctx->labels[label] == 0) {
         return 2;
     }
-    ctx->unk88 = 1;
+    ctx->waitState = 1;
     ctx->pc = ctx->labels[label] - 1;
     ctx->sp = 0;
     for (i = 0x4F; i >= 0; i--) {
@@ -3115,7 +3115,7 @@ void func_8003B478(ScriptCtx *ctx) {
     for (i = 0x3F; i >= 0; i--) {
         D_8009E640[i] = NULL;
     }
-    ctx->unk88 = 0;
+    ctx->waitState = 0;
     ctx->pc = 0;
 }
 
@@ -3157,19 +3157,19 @@ s32 func_8003B510(u8 *p, u8 imm) {
 void func_8003B574(s32 a0) {
     ScriptCtx *ctx = D_8009E458;
     if (a0 == 0) {
-        ctx->unk89 = 0;
+        ctx->cmpResult = 0;
     } else if (a0 < 0) {
-        ctx->unk89 = 1;
+        ctx->cmpResult = 1;
     } else {
-        ctx->unk89 = 2;
+        ctx->cmpResult = 2;
     }
 }
 
 /* Script wait tick: increment counter, set unk88 (done) once it reaches the target. */
 void func_8003B5A4(void) {
     ScriptCtx *ctx = D_8009E458;
-    if (++ctx->unk11D0 >= ctx->unk11D4) {
-        ctx->unk88 = 1;
+    if (++ctx->waitCount >= ctx->waitTarget) {
+        ctx->waitState = 1;
     }
 }
 
@@ -3267,7 +3267,7 @@ void func_8003B750(void) {
         }
     }
     for (i = 0; i < n; i++) {
-        (&ctx->unk1190)[i] = pv[i];
+        (&ctx->arg0)[i] = pv[i];
     }
     ctx->pc += off;
 }

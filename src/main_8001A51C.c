@@ -18,9 +18,9 @@ void func_8001A51C(void) {
     D_1F8001D1 = 0;
     D_1F8001D0 = 1;
     *(u16 *)((u8 *)task + 0x48) = 0;
-    task->unk4A = 0;
-    task->unk4C = 0;
-    task->unk4E = 0;
+    task->mode = 0;
+    task->exitRequest = 0;
+    task->step = 0;
     *((u8 *)task + 0x6A) = 0;
     D_8009D6DD = 0;
     D_8009D6DE = 0;
@@ -63,10 +63,10 @@ void func_8001A670(void) {
     STask *task = D_1F8001D4;
     s16 *delay = (s16 *)((u8 *)task + 0x5A);
 
-    switch (task->unk4A) {
+    switch (task->mode) {
     case 0:
         *delay = 1;
-        task->unk4A++;
+        task->mode++;
 #ifdef VERSION_JP
         func_800177D8();
         func_8002780C();
@@ -82,18 +82,18 @@ void func_8001A670(void) {
         break;
     case 1:
         if (--*delay <= 0) {
-            task->unk4A++;
+            task->mode++;
         }
         break;
     case 2:
-        task->unk4C = 0;
-        task->unk4E = 0;
+        task->exitRequest = 0;
+        task->step = 0;
         if (*((u8 *)task + 0x68)) {
             *(u16 *)((u8 *)task + 0x48) = 2;
         } else {
             *(u16 *)((u8 *)task + 0x48) = 1;
         }
-        task->unk4A = 0;
+        task->mode = 0;
         break;
     }
 }

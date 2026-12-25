@@ -40,16 +40,16 @@ void func_800340FC(Obj *obj) {
 
 /* Set bounds by subtype and dispatch active entries, retiring subtype 2 on its flag. */
 void func_800341AC(Obj *obj) {
-    switch (obj->unk4) {
+    switch (obj->state) {
     case 0:
-        obj->unk4++;
+        obj->state++;
 #ifdef VERSION_JP
-        if (obj->unkC == 0) {
+        if (obj->variant == 0) {
             obj->unk6C = 80;
             obj->unk6E = 160;
             obj->unk70 = 64;
             obj->unk72 = 92;
-        } else if (obj->unkC == 1) {
+        } else if (obj->variant == 1) {
             obj->unk6C = 80;
             obj->unk6E = 160;
             obj->unk70 = 24;
@@ -58,7 +58,7 @@ void func_800341AC(Obj *obj) {
         *(s32 *)((u8 *)obj + 0xA0) = 0;
 #else
         *(s32 *)((u8 *)obj + 0xA0) = 0;
-        switch (obj->unkC) {
+        switch (obj->variant) {
         case 0:
             obj->unk6C = 80;
             obj->unk6E = 160;
@@ -84,7 +84,7 @@ void func_800341AC(Obj *obj) {
             obj->unk72 = 16;
             break;
         case 4:
-            if (!obj->unk3) {
+            if (!obj->subtype) {
                 obj->unk6C = 36;
                 obj->unk6E = 54;
                 obj->unk70 = 8;
@@ -101,21 +101,21 @@ void func_800341AC(Obj *obj) {
         break;
     case 1:
 #ifdef VERSION_JP
-        if (obj->unkC == 0) {
-            obj->unk1 = 1;
+        if (obj->variant == 0) {
+            obj->inView = 1;
             func_80018C8C(obj);
         } else {
             func_80022E44(obj);
         }
 #else
-        switch (obj->unkC) {
+        switch (obj->variant) {
         case 0:
-            obj->unk1 = 1;
+            obj->inView = 1;
             func_80018C8C(obj);
             break;
         case 2:
             if (D_8009C1C0) {
-                obj->unk4 = 3;
+                obj->state = 3;
                 break;
             }
             /* fall through */
@@ -205,7 +205,7 @@ void func_80034524(void) {
         switch (D_8009BCCA) {
         case 0:
         case 2:
-            pl->unk2 = 2;
+            pl->type = 2;
             break;
         }
         break;
@@ -226,7 +226,7 @@ void func_80034524(void) {
     if (D_8009BCC8 == 9 && D_8009BCCA >= 6) {
         return;
     }
-    if (pl->unk0 != 0) {
+    if (pl->active != 0) {
         func_800346A8((u8 *)pl);
     }
     if (D_8009BCCA == 7 && D_8009BCA6 != 0) {

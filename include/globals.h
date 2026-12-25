@@ -316,16 +316,16 @@ extern u8 *D_1F8001E0; /* frame buffer being built (FrameBuffer *); its ordering
 
 /* Thread/task slot (0x70 bytes); D_1F8001D4 points to the current one. */
 typedef struct STask {
-    u16 unk0;       /* 0x00: state; 0x10 = paused flag */
-    s16 unk2;
-    s32 unk4;       /* 0x04: thread handle */
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
+    u16 state;      /* 0x00: state; 0x10 = paused flag */
+    s16 sleep;      /* 0x02: sleep countdown */
+    s32 thread;     /* 0x04: BIOS thread handle */
+    s32 stack;      /* 0x08: thread stack pointer */
+    s32 result;     /* 0x0C: exit result */
+    s32 gp;         /* 0x10: thread GP */
     u8 pad14[0x36];
-    u16 unk4A;
-    u16 unk4C;      /* 0x4C: probably "exit requested" */
-    u16 unk4E;      /* 0x4E: step */
+    u16 mode;       /* 0x4A: dispatch mode */
+    u16 exitRequest;/* 0x4C: probably exit requested */
+    u16 step;       /* 0x4E: step */
     u8 pad50[0x20];
 } STask;
 extern STask *D_1F8001D4;
@@ -375,21 +375,21 @@ typedef struct SGameState {
     u8 unk7;        /* 8009BCA7 */
     u8 unk8;        /* 8009BCA8 */
     u8 unk9;        /* 8009BCA9 */
-    u8 unkA;        /* 8009BCAA: probably pause / event lock */
+    u8 eventLock;   /* 0x0A / 8009BCAA: probably pause / event lock */
     u8 padB;
-    s16 unkC;       /* 8009BCAC: probably wind/scroll x */
-    s16 unkE;       /* 8009BCAE: probably wind/scroll y */
+    s16 windX;      /* 0x0C / 8009BCAC: probably wind/scroll x */
+    s16 windY;      /* 0x0E / 8009BCAE: probably wind/scroll y */
     u8 pad10[0x20 - 0x10];
     u8 unk20;
-    u8 unk21;       /* 8009BCC1: spawned-object counter */
+    u8 spawnCount;  /* 0x21 / 8009BCC1: spawned-object counter */
     u8 pad22[0x28 - 0x22];
-    u16 unk28;      /* 8009BCC8: stage number */
-    u16 unk2A;      /* 8009BCCA: area within the stage */
+    u16 stage;      /* 0x28 / 8009BCC8: stage number */
+    u16 area;       /* 0x2A / 8009BCCA: area within the stage */
     u8 unk2C;       /* 8009BCCC */
     u8 pad2D[0x34 - 0x2D];
     s32 unk34;      /* 8009BCD4 */
     u8 unk38;       /* 8009BCD8 */
-    u8 unk39;       /* 8009BCD9 */
+    u8 healthMax;   /* 0x39 / 8009BCD9: max health */
     u8 pad3A[3];
     u8 unk3D;       /* 8009BCDD */
     u8 unk3E;       /* 8009BCDE */
@@ -423,7 +423,7 @@ typedef struct SGameState {
     u8 unk86C[0x100];
     u16 unk96C, unk96E;
     u8 pad970[0x978 - 0x970];
-    s8 unk978;      /* 8009C618: 3 = probably vertical-lock mode */
+    s8 lockMode;    /* 0x978 / 8009C618: 3 = probably vertical-lock mode */
     u8 unk979;
     u8 unk97A;
     u8 unk97B;

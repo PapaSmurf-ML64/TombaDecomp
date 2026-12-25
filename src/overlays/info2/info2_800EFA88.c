@@ -73,17 +73,17 @@ void func_800EFA88(Obj *obj) {
     case 4:
         break;
     case 2:
-        if (obj->unkB4 != 0xB) {
+        if (obj->animSelect != 0xB) {
             obj->unkE = 2;
-            obj->unkB4 = 0xB;
+            obj->animSelect = 0xB;
             obj->x.h.i = -4;
             obj->y.h.i = 0x193;
         }
         break;
     case 3:
-        if (obj->unkB4 != 0xC) {
+        if (obj->animSelect != 0xC) {
             obj->unkE = 2;
-            obj->unkB4 = 0xC;
+            obj->animSelect = 0xC;
             obj->x.h.i = -3;
             obj->y.h.i = 0x193;
         }
@@ -103,17 +103,17 @@ void func_800EFB10(Obj *obj) {
         case 4:
             break;
         case 2:
-            if (obj->unkB4 != 0xB) {
+            if (obj->animSelect != 0xB) {
                 obj->unkE = 2;
-                obj->unkB4 = 0xB;
+                obj->animSelect = 0xB;
                 obj->x.h.i = -4;
                 obj->y.h.i = 0x193;
             }
             break;
         case 3:
-            if (obj->unkB4 != 0xC) {
+            if (obj->animSelect != 0xC) {
                 obj->unkE = 2;
-                obj->unkB4 = 0xC;
+                obj->animSelect = 0xC;
                 obj->x.h.i = -3;
                 obj->y.h.i = 0x193;
             }
@@ -122,16 +122,16 @@ void func_800EFB10(Obj *obj) {
     }
     if (D_800A5403 != 0) {
         if (D_800A5403 == *(u8 *)&obj->unkB6) {
-            obj->unk6B = 0x80;
+            obj->brightness = 0x80;
         } else {
-            obj->unk6B = 0;
+            obj->brightness = 0;
         }
     } else if (obj->unkB6 != 0) {
-        obj->unk6B = 0;
+        obj->brightness = 0;
     } else {
-        obj->unk6B = 0x80;
+        obj->brightness = 0x80;
     }
-    obj->unk1 = 1;
+    obj->inView = 1;
     func_80018C40(obj);
 }
 
@@ -139,32 +139,32 @@ void func_800EFB10(Obj *obj);
 
 /* Initialize the character, run its update and release it. */
 void func_800EFC0C(Obj *obj) {
-    u8 state = obj->unk4;
+    u8 state = obj->state;
 
     switch (state) {
     case 0:
-        obj->unk1E = D_800FDDD0[obj->unk3].unk1E;
-        *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDDD0[obj->unk3].idx];
+        obj->unk1E = D_800FDDD0[obj->subtype].unk1E;
+        *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDDD0[obj->subtype].idx];
         obj->unkD = 1;
-        obj->unk24 = D_800FDDD0[obj->unk3].anims[obj->unkB4];
+        obj->anim = D_800FDDD0[obj->subtype].anims[obj->animSelect];
         func_800229FC(obj);
-        obj->unk8C = 0;
+        obj->rot = 0;
         if (obj->unkB6 != 0) {
-            obj->unk6B = 0;
+            obj->brightness = 0;
             obj->unk8 = 0x7FC8;
         } else {
-            obj->unk6B = 0x80;
+            obj->brightness = 0x80;
             obj->unk8 = 0x7FC8;
         }
-        *(s8 *)&obj->unkF = -0xC;
-        obj->unk1C |= 0x80;
-        obj->unk4++;
+        *(s8 *)&obj->depth = -0xC;
+        obj->dispatchList |= 0x80;
+        obj->state++;
         break;
     case 1:
         func_800EFB10(obj);
         break;
     case 2:
-        obj->unk4 = state + 1;
+        obj->state = state + 1;
         break;
     case 3:
         func_80018780(obj);
@@ -176,20 +176,20 @@ extern STypeAttr D_800FDE04[];
 
 /* Initialize the character from D_800FDE04. */
 void func_800EFD80(Obj *obj) {
-    obj->unk1E = D_800FDE04[obj->unk3].unk1E;
-    *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDE04[obj->unk3].idx];
+    obj->unk1E = D_800FDE04[obj->subtype].unk1E;
+    *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDE04[obj->subtype].idx];
     obj->unkD = 1;
-    obj->unk24 = D_800FDE04[obj->unk3].anims[obj->unkB4];
+    obj->anim = D_800FDE04[obj->subtype].anims[obj->animSelect];
     func_800229FC(obj);
-    obj->unk8C = 0;
+    obj->rot = 0;
     if (obj->unkB6 != 0) {
-        obj->unk6B = 0;
+        obj->brightness = 0;
         obj->unk8 = 0x7FC8;
     } else {
-        obj->unk6B = 0x80;
+        obj->brightness = 0x80;
         obj->unk8 = 0x7FC8;
     }
-    *(s8 *)&obj->unkF = -0xC;
-    obj->unk1C |= 0x80;
-    obj->unk4++;
+    *(s8 *)&obj->depth = -0xC;
+    obj->dispatchList |= 0x80;
+    obj->state++;
 }

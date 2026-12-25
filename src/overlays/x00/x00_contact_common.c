@@ -8,7 +8,7 @@ void func_800ECF74(Obj *o) {
     s32 length;
     register s32 angle asm("s0");
 
-    switch (o->unk6) {
+    switch (o->substate2) {
     case 0:
         {
             register Fix32 *p asm("v0");
@@ -16,70 +16,70 @@ void func_800ECF74(Obj *o) {
             register s32 y asm("v1");
             register s32 dy asm("a0");
 
-            p = o->unk40;
+            p = o->xRef;
             x = (u16)p->h.i;
             y = (u16)o->y.h.i;
             dy = o->unk88;
-            o->unk7E = y;
+            o->velY2 = y;
             y = o->unk84;
-            o->unk80 = 1;
-            o->unk76 = dy;
+            o->velX = 1;
+            o->animStartFrame = dy;
             o->unk84 = 0;
             o->unk88 = 0;
-            o->unk74 = y;
+            o->animIndex = y;
             do {
-                o->unk7C = x;
+                o->velX2 = x;
             } while (0);
         }
         if (D_800A53C6 & 1)
-            o->unk6 = 2;
+            o->substate2 = 2;
         else
-            o->unk6 = 1;
+            o->substate2 = 1;
         break;
     case 1:
         angle = D_800A544E >> 4;
-        length = o->unk80;
+        length = o->velX;
         goto project;
     case 2:
         angle = 256;
         angle -= (s16)D_800A544E >> 4;
-        length = o->unk80;
+        length = o->velX;
     project:
         angle &= 255;
         o->unk84 = func_8002296C(angle, length) << 4;
         /* Store the projected offset before the optional reset. */
-        *(volatile s32 *)&o->unk88 = func_8002293C(angle, o->unk80) << 4;
+        *(volatile s32 *)&o->unk88 = func_8002293C(angle, o->velX) << 4;
         if (!D_800A5436) {
-            o->unk0 = 2;
-            o->unk20 = 10;
+            o->active = 2;
+            o->timer = 10;
             o->unk69 = 0;
-            o->unk6 = 3;
-            o->unk84 = o->unk74;
-            o->unk88 = o->unk76;
+            o->substate2 = 3;
+            o->unk84 = o->animIndex;
+            o->unk88 = o->animStartFrame;
         }
         break;
     case 3:
-        if (--o->unk20 <= 0) {
-            o->unk0 = 1;
-            o->unk20 = 0;
+        if (--o->timer <= 0) {
+            o->active = 1;
+            o->timer = 0;
             o->unk69 = 0;
-            o->unk5 = 0;
-            o->unk6 = 0;
+            o->substate = 0;
+            o->substate2 = 0;
         }
         break;
     }
     switch ((s16)D_800A544A) {
     case 0:
-        o->unk80 = 1;
+        o->velX = 1;
         break;
     case 1:
-        o->unk80 = 2;
+        o->velX = 2;
         break;
     case 2:
-        o->unk80 = 3;
+        o->velX = 3;
         break;
     default:
-        o->unk80 = 4;
+        o->velX = 4;
         break;
     }
 }
@@ -90,32 +90,32 @@ void func_800ED15C(Obj *obj) {
     register Obj *o asm("s0") = obj;
     register Obj *child asm("s1");
 
-    switch (o->unk5) {
+    switch (o->substate) {
     case 0:
-        child = o->unk94;
+        child = o->child;
         func_80022E44(child);
-        o->unk1 = child->unk1;
-        if (!o->unk6)
-            o->unk6++;
+        o->inView = child->inView;
+        if (!o->substate2)
+            o->substate2++;
         if (o->unk69 & 2) {
-            child = o->unk94;
-            child->unk5 = 1;
-            child->unk6 = 0;
-            o->unk5 = 1;
-            o->unk6 = 0;
+            child = o->child;
+            child->substate = 1;
+            child->substate2 = 0;
+            o->substate = 1;
+            o->substate2 = 0;
         }
         break;
     case 1:
-        child = o->unk94;
+        child = o->child;
         func_80022E44(child);
-        o->unk1 = child->unk1;
-        switch (o->unk6) {
+        o->inView = child->inView;
+        switch (o->substate2) {
         case 0:
-            o->unk7C = o->unk40->h.i;
-            o->unk7E = o->y.h.i;
-            o->unk80 = 0;
-            o->unk8C = 4096;
-            o->unk6++;
+            o->velX2 = o->xRef->h.i;
+            o->velY2 = o->y.h.i;
+            o->velX = 0;
+            o->rot = 4096;
+            o->substate2++;
             /* fall through */
         case 1:
             {
@@ -131,17 +131,17 @@ void func_800ED15C(Obj *obj) {
                     o->unk7A = flags;
                 } while (0);
             }
-            o->unk6++;
+            o->substate2++;
             /* fall through */
         case 2:
-            child = o->unk94;
+            child = o->child;
             /* Write the rotation even if the reset below clears it. */
-            *(volatile s32 *)&o->unk8C = ((child->unk84 >> 3) + 4096) & 4095;
+            *(volatile s32 *)&o->rot = ((child->unk84 >> 3) + 4096) & 4095;
             if (!D_800A5436) {
-                o->unk8C = 0;
+                o->rot = 0;
                 o->unk69 = 0;
-                o->unk5 = 0;
-                o->unk6 = 0;
+                o->substate = 0;
+                o->substate2 = 0;
             }
             break;
         }
@@ -151,16 +151,16 @@ void func_800ED15C(Obj *obj) {
 
 /* Set bounds by subtype and start the contact response when the second flag is set. */
 void func_800ED2F4(Obj *o) {
-    switch (o->unk4) {
+    switch (o->state) {
     case 0:
-        switch (o->unkC) {
+        switch (o->variant) {
         case 1:
             o->unkA = 17;
             o->unk6C = 0;
             o->unk6E = 0;
             o->unk70 = 0;
             o->unk72 = 0;
-            o->unk0 = 2;
+            o->active = 2;
             break;
         case 2:
             if (!D_8009BCC8)
@@ -185,26 +185,26 @@ void func_800ED2F4(Obj *o) {
         do {
             o->unk84 = 0;
             o->unk88 = 0;
-            o->unk8C = 0;
+            o->rot = 0;
         } while (0);
-        o->unk4++;
+        o->state++;
         break;
     case 1:
         func_80022E44(o);
-        switch (o->unkC) {
+        switch (o->variant) {
         case 1:
             func_800ED15C(o);
             break;
         case 0:
         case 2 ... 8:
-            if (o->unk1) {
-                switch (o->unk5) {
+            if (o->inView) {
+                switch (o->substate) {
                 case 0:
-                    if (!o->unk6)
-                        o->unk6++;
+                    if (!o->substate2)
+                        o->substate2++;
                     if (o->unk69 & 2) {
-                        o->unk5 = 1;
-                        o->unk6 = 0;
+                        o->substate = 1;
+                        o->substate2 = 0;
                     }
                     break;
                 case 1:
@@ -216,7 +216,7 @@ void func_800ED2F4(Obj *o) {
         }
         break;
     case 2:
-        o->unk4++;
+        o->state++;
         break;
     case 3:
         func_800187D4(o);

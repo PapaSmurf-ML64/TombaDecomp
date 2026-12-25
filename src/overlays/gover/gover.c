@@ -81,19 +81,19 @@ extern s16 D_800E8004[];
    integrates position with gravity. */
 void func_800E7658(Obj *o)
 {
-    switch (o->unk6) {
+    switch (o->substate2) {
     case 0:
-        o->unk30 = ((D_800E7FF4[o->unk2] - o->x.h.i) << 16) / 24;
-        o->unk34 = ((D_800E8004[o->unk2] - o->y.h.i) << 16) / 24;
-        o->unk7E = 0x200;
-        o->unk82 = -0x1600;
-        o->unk6++;
+        o->unk30 = ((D_800E7FF4[o->type] - o->x.h.i) << 16) / 24;
+        o->unk34 = ((D_800E8004[o->type] - o->y.h.i) << 16) / 24;
+        o->velY2 = 0x200;
+        o->velY = -0x1600;
+        o->substate2++;
         break;
     case 1:
         o->x.w += o->unk30;
         o->y.w += o->unk34;
-        o->y.w += o->unk82 << 8;
-        o->unk82 += o->unk7E;
+        o->y.w += o->velY << 8;
+        o->velY += o->velY2;
         break;
     case 2:
         break;
@@ -107,54 +107,54 @@ extern s16 D_800E8014[], D_800E8024[];
 void func_800E7764(Obj *o, s32 mode) {
     u8 *red;
 
-    switch (o->unk4) {
+    switch (o->state) {
     case 0:
-        o->unk4++;
-        o->x.h.i = D_800E8014[o->unk2];
-        o->y.h.i = D_800E8024[o->unk2];
+        o->state++;
+        o->x.h.i = D_800E8014[o->type];
+        o->y.h.i = D_800E8024[o->type];
         o->z.h.i = 0;
         o->unk84 = 0;
         o->unk88 = 0;
-        o->unk8C = 0;
-        o->unk20 = 24;
-        o->unk3 = o->unk2 % 3;
+        o->rot = 0;
+        o->timer = 24;
+        o->subtype = o->type % 3;
         break;
     case 1:
-        switch (o->unk5) {
+        switch (o->substate) {
         case 0:
-            if (--o->unk20 == -1) {
-                o->unk20 = 8;
-                o->unk5++;
+            if (--o->timer == -1) {
+                o->timer = 8;
+                o->substate++;
             } else {
                 func_800E7658(o);
                 o->z.h.i += 40;
             }
             break;
         case 1:
-            if (--o->unk20 == -1) {
-                o->unk20 = 12;
-                o->unk5++;
+            if (--o->timer == -1) {
+                o->timer = 12;
+                o->substate++;
             }
             break;
         case 2:
-            if (--o->unk20 == -1) {
-                o->unk20 = 120;
-                o->unk5++;
+            if (--o->timer == -1) {
+                o->timer = 120;
+                o->substate++;
             } else {
                 o->z.h.i -= 80;
             }
             break;
         case 3:
             if (!mode) {
-                if (--o->unk20 == -1) {
-                    o->unk5++;
+                if (--o->timer == -1) {
+                    o->substate++;
                 }
             } else if (*(s16 *)((u8 *)D_1F8001D4 + 0x5C) < 61) {
-                o->unk5 += 2;
+                o->substate += 2;
             }
             break;
         case 4:
-            switch (o->unk3) {
+            switch (o->subtype) {
             case 0:
                 o->y.w += 0x50000;
                 o->unk84 += 40;
@@ -173,7 +173,7 @@ void func_800E7764(Obj *o, s32 mode) {
             }
             break;
         case 5:
-            if (o->unk2 == 0) {
+            if (o->type == 0) {
                 red = &D_1F800118.back[0];
                 if (*red) {
                     *red -= 2;
@@ -221,7 +221,7 @@ void func_800E7B00(void)
         func_80024AEC(&D_1F800020);
         D_1F800060.x = a->unk84;
         D_1F800060.y = a->unk88;
-        D_1F800060.z = a->unk8C;
+        D_1F800060.z = a->rot;
         RotMatrix(&D_1F800060, &D_1F800020);
         D_1F800068.x = a->x.h.i;
         D_1F800068.y = a->y.h.i;
@@ -250,7 +250,7 @@ void func_800E7CDC(void) {
     s32 *offsets;
     Obj *obj;
 
-    switch (D_1F8001D4->unk4E) {
+    switch (D_1F8001D4->step) {
     case 0: {
         s16 letter;
 
@@ -260,11 +260,11 @@ void func_800E7CDC(void) {
         offsets++; /* Skip the count separately to keep the table in one register. */
         for (letter = 0; letter < 8; letter++) {
             obj = (Obj *)D_800A5970[letter];
-            obj->unk2 = letter;
+            obj->type = letter;
             *(s32 *)((u8 *)obj + 4) = 0;
             *(u8 **)((u8 *)obj + 0xA0) = D_1F800334 + offsets[letter];
         }
-        D_1F8001D4->unk4E++;
+        D_1F8001D4->step++;
         break;
     }
     case 1:
@@ -283,7 +283,7 @@ void func_800E7E68(void) {
     s32 *offsets;
     Obj *obj;
 
-    switch (D_1F8001D4->unk4E) {
+    switch (D_1F8001D4->step) {
     case 0: {
         s16 letter;
 
@@ -293,11 +293,11 @@ void func_800E7E68(void) {
         offsets++; /* Skip the count separately to keep the table in one register. */
         for (letter = 0; letter < 8; letter++) {
             obj = (Obj *)D_800A5970[letter];
-            obj->unk2 = letter;
+            obj->type = letter;
             *(s32 *)((u8 *)obj + 4) = 0;
             *(u8 **)((u8 *)obj + 0xA0) = D_1F800334 + offsets[letter];
         }
-        D_1F8001D4->unk4E++;
+        D_1F8001D4->step++;
         break;
     }
     case 1:

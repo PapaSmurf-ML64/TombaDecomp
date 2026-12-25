@@ -8,54 +8,54 @@ extern void *D_80134024[];
 void func_80119B90(Obj *obj) {
     s16 speed;
 
-    switch (obj->unk5) {
+    switch (obj->substate) {
     case 0:
         obj->unk28 = D_800771FC;
-        obj->unk82 = 256;
-        obj->unk7E = 4;
-        obj->unk64 = 0x1000;
-        obj->unk20 = 32;
-        obj->unk5++;
+        obj->velY = 256;
+        obj->velY2 = 4;
+        obj->scale = 0x1000;
+        obj->timer = 32;
+        obj->substate++;
         /* fall through */
     case 1:
-        func_80022618(obj, obj->unk2E);
-        obj->y.w -= obj->unk82 * 256;
-        obj->unk64 += 32;
-        if (--obj->unk20 == -1) {
-            obj->unk5++;
+        func_80022618(obj, obj->dirFlags);
+        obj->y.w -= obj->velY * 256;
+        obj->scale += 32;
+        if (--obj->timer == -1) {
+            obj->substate++;
         }
         break;
     case 2:
-        obj->unk5++;
-        obj->unk24 = D_80134024[1];
-        obj->unk64 = 0x1000;
-        obj->unk20 = 64;
+        obj->substate++;
+        obj->anim = D_80134024[1];
+        obj->scale = 0x1000;
+        obj->timer = 64;
         /* fall through */
     case 3:
-        func_80022618(obj, obj->unk2E);
-        obj->y.w -= obj->unk82 * 256;
-        speed = obj->unk82;
+        func_80022618(obj, obj->dirFlags);
+        obj->y.w -= obj->velY * 256;
+        speed = obj->velY;
         if (speed > 0x4000) {
-            obj->unk82 = speed - obj->unk7E;
+            obj->velY = speed - obj->velY2;
         }
-        obj->unk64 += 32;
-        if (--obj->unk20 == -1) {
-            obj->unk5++;
+        obj->scale += 32;
+        if (--obj->timer == -1) {
+            obj->substate++;
         }
         break;
     case 4:
         obj->unk28 = D_80077214;
-        obj->unk5++;
-        obj->unk24 = D_80134024[2];
-        obj->unk64 = 0x1000;
-        obj->unk20 = 160;
+        obj->substate++;
+        obj->anim = D_80134024[2];
+        obj->scale = 0x1000;
+        obj->timer = 160;
         /* fall through */
     case 5:
-        func_80022618(obj, obj->unk2E);
+        func_80022618(obj, obj->dirFlags);
         obj->y.w -= 0x4000;
-        obj->unk64 += 32;
-        if (--obj->unk20 == -1) {
-            obj->unk4 = 3;
+        obj->scale += 32;
+        if (--obj->timer == -1) {
+            obj->state = 3;
         }
         break;
     }
@@ -69,34 +69,34 @@ void func_80119D8C(Obj *obj) {
     u32 model;
     void *animation;
 
-    switch (obj->unk4) {
+    switch (obj->state) {
     case 0:
-        switch (obj->unk3) {
+        switch (obj->subtype) {
         case 0:
             if (!(D_1F8001F8 & 63)) {
                 effect = func_800183E4();
                 if (effect != NULL) {
-                    effect->unk0 = 1;
-                    effect->unk2 = 0x2A;
-                    effect->unk3 = 1;
-                    effect->unkC = 0;
-                    effect->unk2E = 1;
+                    effect->active = 1;
+                    effect->type = 0x2A;
+                    effect->subtype = 1;
+                    effect->variant = 0;
+                    effect->dirFlags = 1;
                     effect->unk1E = 8;
                     effect->unkD = 0x80;
                     model = D_1F8002D4[0];
                     animation = D_80134024[0];
                     effect->unkA = 1;
-                    effect->unk3C = model;
-                    effect->unk24 = animation;
-                    effect->unk40->w = obj->unk40->w;
+                    effect->model = model;
+                    effect->anim = animation;
+                    effect->xRef->w = obj->xRef->w;
                     effect->y.w = obj->y.w + 0x100000;
-                    effect->unk44->w = obj->unk44->w;
+                    effect->xRef2->w = obj->xRef2->w;
                 }
             }
             break;
         case 1:
-            obj->unk4++;
-            obj->unk5 = 0;
+            obj->state++;
+            obj->substate = 0;
             break;
         }
         break;
@@ -116,18 +116,18 @@ extern void *D_80134030[];
 
 /* Set up the effect, optionally play the area sound and delay its animation. */
 void func_80119EF0(Obj *obj) {
-    switch (obj->unk4) {
+    switch (obj->state) {
     case 0:
-        switch (obj->unk5) {
+        switch (obj->substate) {
         case 0:
-            obj->unk5++;
+            obj->substate++;
             obj->unk1E = 9;
             obj->unkD = 0x80;
-            obj->unk3C = D_1F8002D4[0];
-            obj->unk24 = D_80134030[obj->unk3];
+            obj->model = D_1F8002D4[0];
+            obj->anim = D_80134030[obj->subtype];
             func_800229FC(obj);
-            obj->unk20 = func_80022570() & 3;
-            if ((obj->unk2E >> 1) & 1) {
+            obj->timer = func_80022570() & 3;
+            if ((obj->dirFlags >> 1) & 1) {
                 if (D_8009BCCA < 4) {
                     func_8001FFE8(0x7D);
                 } else {
@@ -136,9 +136,9 @@ void func_80119EF0(Obj *obj) {
             }
             break;
         case 1:
-            if (--obj->unk20 == -1) {
-                obj->unk4++;
-                obj->unk5 = 0;
+            if (--obj->timer == -1) {
+                obj->state++;
+                obj->substate = 0;
             }
             break;
         }
@@ -160,33 +160,33 @@ extern void *D_801340D4;
 
 /* Wait for progress or shrink the sprite until its timer expires. */
 void func_8011A074(Obj *obj) {
-    switch (obj->unk4) {
+    switch (obj->state) {
     case 0:
-        obj->unk4++;
-        if (obj->unk3 == 0) {
+        obj->state++;
+        if (obj->subtype == 0) {
             obj->unk1E = 1;
-            obj->unkF = 2;
+            obj->depth = 2;
         } else {
             obj->unk1E = 17;
             obj->unkA = 1;
-            obj->unk64 = 0x1400;
-            obj->unkF = -12;
+            obj->scale = 0x1400;
+            obj->depth = -12;
         }
-        obj->unk20 = 2;
+        obj->timer = 2;
         obj->unkD = 0x80;
-        obj->unk3C = D_1F8002D4[0];
-        obj->unk24 = D_801340D4;
+        obj->model = D_1F8002D4[0];
+        obj->anim = D_801340D4;
         func_800229FC(obj);
         break;
     case 1:
-        if (obj->unk3 == 0) {
+        if (obj->subtype == 0) {
             if (D_8009C263 >= 23) {
-                obj->unk4++;
+                obj->state++;
             }
         } else {
-            obj->unk64 -= 24;
+            obj->scale -= 24;
             if (--obj->unk22 == -1) {
-                obj->unk4 = 3;
+                obj->state = 3;
             }
         }
         if (func_80022E44(obj)) {
@@ -194,7 +194,7 @@ void func_8011A074(Obj *obj) {
         }
         break;
     case 2:
-        obj->unk4++;
+        obj->state++;
         break;
     case 3:
         func_80018780(obj);
@@ -206,33 +206,33 @@ extern void *D_8013406C[];
 
 /* Set the animation and refresh the timer for nonzero subtypes. */
 void func_8011A1EC(Obj *obj) {
-    u8 state = obj->unk4;
+    u8 state = obj->state;
 
     switch (state) {
     case 0: {
         s32 model;
         s32 subtype;
 
-        obj->unk4 = state + 1;
+        obj->state = state + 1;
         obj->unk1E = 9;
         obj->unkD = 0;
         model = D_1F8002C8[3];
-        subtype = obj->unk3;
-        obj->unk3C = model;
+        subtype = obj->subtype;
+        obj->model = model;
         if (subtype == 0) {
-            obj->unk24 = D_8013406C[0];
+            obj->anim = D_8013406C[0];
         } else {
-            obj->unk24 = D_8013406C[subtype];
+            obj->anim = D_8013406C[subtype];
         }
         break;
     }
     case 1:
         func_80022E44(obj);
-        if (obj->unk3 != 0) {
-            s32 substate = obj->unk5;
+        if (obj->subtype != 0) {
+            s32 substate = obj->substate;
 
             if (substate != state && substate < 2 && substate == 0) {
-                obj->unk20 = 26;
+                obj->timer = 26;
             }
         }
         break;
@@ -246,25 +246,25 @@ void func_8011A1EC(Obj *obj) {
 
 /* Test the camera range, choose a rotation phase and update the angle. */
 s32 func_8011A2F8(Obj *obj) {
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
 #ifdef VERSION_JP
-        if ((u16)(obj->unk40->h.i - D_1F80016A + 32) < 65 &&
+        if ((u16)(obj->xRef->h.i - D_1F80016A + 32) < 65 &&
 #else
-        if ((u16)(obj->unk40->h.i - D_1F80016A + 48) < 73 &&
+        if ((u16)(obj->xRef->h.i - D_1F80016A + 48) < 73 &&
 #endif
             (u16)(obj->y.h.i - D_1F80016E + 32) < 65) {
             if (D_800A543A == 1) {
                 return 1;
             }
             if (D_800A543A == 2) {
-                obj->unk7E = 0;
-                obj->unk6++;
+                obj->velY2 = 0;
+                obj->substate2++;
                 return 2;
             }
             if (!D_8009BCA2 && D_8009C618 < 3) {
-                obj->unk6 = 3;
-                obj->unk7E = 0xA00;
+                obj->substate2 = 3;
+                obj->velY2 = 0xA00;
                 obj->unk88 += 0xA00;
                 return 2;
             }
@@ -272,23 +272,23 @@ s32 func_8011A2F8(Obj *obj) {
         break;
     case 1:
         obj->unk88 = (obj->unk88 - 32) & 0xFFF;
-        obj->unk7E = (obj->unk7E - 32) & 0xFFF;
-        if (obj->unk7E <= 0xA00) {
-            obj->unk6++;
+        obj->velY2 = (obj->velY2 - 32) & 0xFFF;
+        if (obj->velY2 <= 0xA00) {
+            obj->substate2++;
         }
         break;
     case 2:
         break;
     case 3:
         obj->unk88 = (obj->unk88 + 32) & 0xFFF;
-        obj->unk7E = (obj->unk7E + 32) & 0xFFF;
-        if (obj->unk7E == 0) {
-            obj->unk6++;
+        obj->velY2 = (obj->velY2 + 32) & 0xFFF;
+        if (obj->velY2 == 0) {
+            obj->substate2++;
         }
         break;
     case 4:
         if (D_8009BCA2) {
-            obj->unk6 = 0;
+            obj->substate2 = 0;
         }
         break;
     }
@@ -297,53 +297,53 @@ s32 func_8011A2F8(Obj *obj) {
 
 /* Follow the parent state and rotate forward or back in 32-unit steps. */
 void func_8011A488(Obj *obj) {
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
-        obj->unk6 = obj->unk90->unk6;
-        if (obj->unk6 == 3) {
-            obj->unk7E = 0x600;
+        obj->substate2 = obj->parent->substate2;
+        if (obj->substate2 == 3) {
+            obj->velY2 = 0x600;
             obj->unk88 += 0x600;
         }
         break;
     case 1:
         obj->unk88 = (obj->unk88 + 32) & 0xFFF;
-        obj->unk7E = (obj->unk7E + 32) & 0xFFF;
-        if (obj->unk7E >= 0x600) {
-            obj->unk6++;
+        obj->velY2 = (obj->velY2 + 32) & 0xFFF;
+        if (obj->velY2 >= 0x600) {
+            obj->substate2++;
         }
         break;
     case 2:
         break;
     case 3:
         obj->unk88 = (obj->unk88 - 32) & 0xFFF;
-        obj->unk7E = (obj->unk7E - 32) & 0xFFF;
-        if (obj->unk7E == 0) {
-            obj->unk6++;
+        obj->velY2 = (obj->velY2 - 32) & 0xFFF;
+        if (obj->velY2 == 0) {
+            obj->substate2++;
         }
         break;
     case 4:
-        obj->unk6 = obj->unk90->unk6;
+        obj->substate2 = obj->parent->substate2;
         break;
     }
 }
 
 /* Use the subtype-specific trigger range and slide 32 units in either direction. */
 s32 func_8011A568(Obj *obj) {
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
-        if (obj->unk3 == 12) {
+        if (obj->subtype == 12) {
 #ifdef VERSION_JP
-            if ((u16)(obj->unk40->h.i - D_1F80016A + 64) >= 129 ||
+            if ((u16)(obj->xRef->h.i - D_1F80016A + 64) >= 129 ||
 #else
-            if ((u16)(obj->unk40->h.i - D_1F80016A + 64) >= 97 ||
+            if ((u16)(obj->xRef->h.i - D_1F80016A + 64) >= 97 ||
 #endif
                 (u16)(obj->y.h.i - D_1F80016E + 48) >= 97) {
                 return 0;
             }
 #ifdef VERSION_JP
-        } else if ((u16)(obj->unk40->h.i - D_1F80016A + 32) >= 65 ||
+        } else if ((u16)(obj->xRef->h.i - D_1F80016A + 32) >= 65 ||
 #else
-        } else if ((u16)(obj->unk40->h.i - D_1F80016A + 48) >= 73 ||
+        } else if ((u16)(obj->xRef->h.i - D_1F80016A + 48) >= 73 ||
 #endif
                    (u16)(obj->y.h.i - D_1F80016E + 32) >= 65) {
             return 0;
@@ -353,35 +353,35 @@ s32 func_8011A568(Obj *obj) {
         }
         if (D_800A543A == 2) {
             obj->unk30 = 0;
-            obj->unk6++;
+            obj->substate2++;
             return 2;
         }
         if (!D_8009BCA2 && D_8009C618 < 3) {
-            obj->unk6 = 3;
+            obj->substate2 = 3;
             obj->unk30 = 0;
-            obj->unk40->h.i -= 32;
+            obj->xRef->h.i -= 32;
             return 2;
         }
         break;
     case 1:
-        obj->unk40->w -= 0x18000;
+        obj->xRef->w -= 0x18000;
         obj->unk30 -= 0x18000;
         if ((obj->unk30 >> 16) <= -32) {
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 2:
         break;
     case 3:
-        obj->unk40->w += 0x18000;
+        obj->xRef->w += 0x18000;
         obj->unk30 += 0x18000;
         if ((obj->unk30 >> 16) >= 32) {
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 4:
         if (D_8009BCA2) {
-            obj->unk6 = 0;
+            obj->substate2 = 0;
         }
         break;
     }
@@ -392,60 +392,60 @@ extern u8 D_800A38BD;
 
 /* Move along the second axis, wait and return when the subtype trigger is active. */
 void func_8011A788(Obj *obj) {
-    switch (obj->unk5) {
+    switch (obj->substate) {
     case 0:
-        if (obj->unk3 == 23) {
+        if (obj->subtype == 23) {
             if (D_800A38BD == 6 || D_800A38BD == 13) {
                 obj->unk38 = 0;
-                obj->unk5++;
+                obj->substate++;
             }
         } else if (D_800A38BD == 9 || D_800A38BD == 10) {
             obj->unk38 = 0;
-            obj->unk5++;
+            obj->substate++;
         }
         break;
     case 1:
-        switch (obj->unkC) {
+        switch (obj->variant) {
         case 0:
-            obj->unk44->h.i--;
+            obj->xRef2->h.i--;
             if (++obj->unk38 >= 30) {
-                obj->unk20 = 30;
-                obj->unk5++;
+                obj->timer = 30;
+                obj->substate++;
             }
             break;
         case 1:
-            obj->unk44->h.i--;
+            obj->xRef2->h.i--;
             if (++obj->unk38 >= 20) {
-                obj->unk20 = 40;
-                obj->unk5++;
+                obj->timer = 40;
+                obj->substate++;
             }
             break;
         case 2:
-            obj->unk44->h.i--;
+            obj->xRef2->h.i--;
             if (++obj->unk38 >= 10) {
-                obj->unk20 = 50;
-                obj->unk5++;
+                obj->timer = 50;
+                obj->substate++;
             }
             break;
         case 6:
-            obj->unk44->h.i++;
+            obj->xRef2->h.i++;
             if (++obj->unk38 >= 10) {
-                obj->unk20 = 50;
-                obj->unk5++;
+                obj->timer = 50;
+                obj->substate++;
             }
             break;
         case 5:
-            obj->unk44->h.i++;
+            obj->xRef2->h.i++;
             if (++obj->unk38 >= 20) {
-                obj->unk20 = 40;
-                obj->unk5++;
+                obj->timer = 40;
+                obj->substate++;
             }
             break;
         case 4:
-            obj->unk44->h.i++;
+            obj->xRef2->h.i++;
             if (++obj->unk38 >= 30) {
-                obj->unk20 = 30;
-                obj->unk5++;
+                obj->timer = 30;
+                obj->substate++;
             }
             break;
         case 3:
@@ -454,71 +454,71 @@ void func_8011A788(Obj *obj) {
         }
         break;
     case 2:
-        if (--obj->unk20 == -1) {
+        if (--obj->timer == -1) {
 #ifdef VERSION_JP
             obj->unk38 = 0;
 #endif
-            obj->unk5++;
+            obj->substate++;
         }
         break;
     case 3:
-        switch (obj->unkC) {
+        switch (obj->variant) {
         case 2:
-            obj->unk44->h.i++;
+            obj->xRef2->h.i++;
 #ifdef VERSION_JP
             if (++obj->unk38 >= 10) {
 #else
             if (--obj->unk38 <= 0) {
 #endif
-                obj->unk5++;
+                obj->substate++;
             }
             break;
         case 1:
-            obj->unk44->h.i++;
+            obj->xRef2->h.i++;
 #ifdef VERSION_JP
             if (++obj->unk38 >= 20) {
 #else
             if (--obj->unk38 <= 0) {
 #endif
-                obj->unk5++;
+                obj->substate++;
             }
             break;
         case 0:
-            obj->unk44->h.i++;
+            obj->xRef2->h.i++;
 #ifdef VERSION_JP
             if (++obj->unk38 >= 30) {
 #else
             if (--obj->unk38 <= 0) {
 #endif
-                obj->unk5++;
+                obj->substate++;
             }
             break;
 #ifdef VERSION_JP
         case 4:
-            obj->unk44->h.i--;
+            obj->xRef2->h.i--;
             if (++obj->unk38 >= 30) {
-                obj->unk5++;
+                obj->substate++;
             }
             break;
         case 5:
-            obj->unk44->h.i--;
+            obj->xRef2->h.i--;
             if (++obj->unk38 >= 20) {
-                obj->unk5++;
+                obj->substate++;
             }
             break;
         case 6:
-            obj->unk44->h.i--;
+            obj->xRef2->h.i--;
             if (++obj->unk38 >= 10) {
-                obj->unk5++;
+                obj->substate++;
             }
             break;
 #else
         case 4:
         case 5:
         case 6:
-            obj->unk44->h.i--;
+            obj->xRef2->h.i--;
             if (--obj->unk38 <= 0) {
-                obj->unk5++;
+                obj->substate++;
             }
             break;
 #endif
@@ -529,21 +529,21 @@ void func_8011A788(Obj *obj) {
         break;
     case 4:
 #ifdef VERSION_JP
-        obj->unk20 = 120;
-        obj->unk5++;
+        obj->timer = 120;
+        obj->substate++;
 #else
-        if (obj->unk3 == 23) {
+        if (obj->subtype == 23) {
             if (D_800A38BD != 6 && D_800A38BD != 13) {
-                obj->unk5 = 0;
+                obj->substate = 0;
             }
         } else if (D_800A38BD != 9 && D_800A38BD != 10) {
-            obj->unk5 = 0;
+            obj->substate = 0;
         }
 #endif
         break;
     case 5:
-        if (--obj->unk20 == -1) {
-            obj->unk5 = 0;
+        if (--obj->timer == -1) {
+            obj->substate = 0;
         }
         break;
     }
@@ -553,16 +553,16 @@ extern u8 D_8009C136;
 
 /* Update paired objects, play contact sounds and hold control during timed events. */
 void func_8011AB14(Obj *obj) {
-    u8 state = obj->unk4;
+    u8 state = obj->state;
     s32 contact;
     s16 *z;
 
     switch (state) {
     case 0:
-        obj->unk4 = state + 1;
+        obj->state = state + 1;
         obj->unk84 = 0;
-        obj->unk8C = 0;
-        switch (obj->unk2E) {
+        obj->rot = 0;
+        switch (obj->dirFlags) {
         case 0:
             obj->unk88 = 0;
             break;
@@ -574,20 +574,20 @@ void func_8011AB14(Obj *obj) {
             break;
         }
 #ifdef VERSION_JP
-        if ((u32)(obj->unk3 - 22) < 2) {
-            obj->unkF = -2;
+        if ((u32)(obj->subtype - 22) < 2) {
+            obj->depth = -2;
         } else {
-            obj->unkF = 4;
+            obj->depth = 4;
         }
         break;
     case 1:
-        if (obj->unk3 < 22) {
+        if (obj->subtype < 22) {
             func_8011DCE0(obj);
         } else {
-            obj->unk1 = 1;
+            obj->inView = 1;
             func_80018C8C(obj);
         }
-        switch (obj->unk3) {
+        switch (obj->subtype) {
         case 4:
             if (!(D_1F8001C8 & 1)) {
                 contact = func_8011A2F8(obj);
@@ -596,7 +596,7 @@ void func_8011AB14(Obj *obj) {
                         func_8001E31C(51, 0);
                     } else {
                         func_8001E220(51, 0, 0);
-                        obj->unk6 = 0;
+                        obj->substate2 = 0;
                     }
                 } else if (contact == 2) {
                     func_8001FFE8(126);
@@ -630,7 +630,7 @@ void func_8011AB14(Obj *obj) {
                         func_8001E31C(41, 0);
                     } else {
                         func_8001E220(41, 0, 0);
-                        obj->unk6 = 0;
+                        obj->substate2 = 0;
                     }
                 } else if (contact == 2) {
                     func_8001FFE8(128);
@@ -645,7 +645,7 @@ void func_8011AB14(Obj *obj) {
                         func_8001E31C(42, 0);
                     } else {
                         func_8001E220(42, 0, 0);
-                        obj->unk6 = 0;
+                        obj->substate2 = 0;
                     }
                 } else if (contact == 2) {
                     func_8001FFE8(129);
@@ -660,7 +660,7 @@ void func_8011AB14(Obj *obj) {
                         func_8001E31C(55, 0);
                     } else {
                         func_8001E220(55, 0, 0);
-                        obj->unk6 = 0;
+                        obj->substate2 = 0;
                     }
                 } else if (contact == 2) {
                     func_8001FFE8(127);
@@ -676,33 +676,33 @@ void func_8011AB14(Obj *obj) {
         case 9:
         case 11:
         case 13:
-            switch (obj->unk6) {
+            switch (obj->substate2) {
             case 0:
-                obj->unk6 = obj->unk90->unk6;
+                obj->substate2 = obj->parent->substate2;
                 obj->unk30 = 0;
-                if (obj->unk6 == 3) {
+                if (obj->substate2 == 3) {
                     obj->unk30 = 0;
-                    obj->unk40->h.i += 32;
+                    obj->xRef->h.i += 32;
                 }
                 break;
             case 1:
-                obj->unk40->w += 0x18000;
+                obj->xRef->w += 0x18000;
                 obj->unk30 += 0x18000;
                 if ((obj->unk30 >> 16) >= 32) {
-                    obj->unk6++;
+                    obj->substate2++;
                 }
                 break;
             case 2:
                 break;
             case 3:
-                obj->unk40->w -= 0x18000;
+                obj->xRef->w -= 0x18000;
                 obj->unk30 -= 0x18000;
                 if ((obj->unk30 >> 16) <= -32) {
-                    obj->unk6++;
+                    obj->substate2++;
                 }
                 break;
             case 4:
-                obj->unk6 = obj->unk90->unk6;
+                obj->substate2 = obj->parent->substate2;
                 break;
             }
             break;
@@ -713,17 +713,17 @@ void func_8011AB14(Obj *obj) {
         }
         break;
 #else
-        if ((u32)(obj->unk3 - 22) < 2) {
-            obj->unkF = -2;
+        if ((u32)(obj->subtype - 22) < 2) {
+            obj->depth = -2;
         } else {
-            obj->unkF = 4;
+            obj->depth = 4;
         }
-        obj->unk6B = 0;
+        obj->brightness = 0;
         break;
     case 1:
-        obj->unk1 = 1;
+        obj->inView = 1;
         func_80018C8C(obj);
-        switch (obj->unk3) {
+        switch (obj->subtype) {
         case 4:
             if (!(D_1F8001C8 & 1)) {
                 contact = func_8011A2F8(obj);
@@ -733,20 +733,20 @@ void func_8011AB14(Obj *obj) {
                     }
                     if (D_1F800172 == 900) {
                         if (D_8009C13F == 255) {
-                            obj->unk6B = 1;
+                            obj->brightness = 1;
                         } else {
                             obj->unk7 = 4;
                             *(s16 *)((u8 *)obj + 0xAC) = 51;
                         }
                     }
                 } else if (contact == 1 && D_1F800172 == 900) {
-                    obj->unk6 = 0;
+                    obj->substate2 = 0;
                     if (!D_8009C13F) {
                         obj->unk7 = 1;
                         *(s16 *)((u8 *)obj + 0xAC) = 51;
                     }
                 }
-                if (contact == 2 && obj->unk6B == 1) {
+                if (contact == 2 && obj->brightness == 1) {
                     func_8001FFE8(126);
                 }
             }
@@ -784,7 +784,7 @@ void func_8011AB14(Obj *obj) {
                             *(s16 *)((u8 *)obj + 0xAC) = 41;
                         }
                     } else {
-                        obj->unk6 = 0;
+                        obj->substate2 = 0;
                         if (!D_8009C135) {
                             obj->unk7 = 1;
                             *(s16 *)((u8 *)obj + 0xAC) = 41;
@@ -805,7 +805,7 @@ void func_8011AB14(Obj *obj) {
                             *(s16 *)((u8 *)obj + 0xAC) = 42;
                         }
                     } else {
-                        obj->unk6 = 0;
+                        obj->substate2 = 0;
                         if (!D_8009C136) {
                             obj->unk7 = 1;
                             *(s16 *)((u8 *)obj + 0xAC) = 42;
@@ -825,20 +825,20 @@ void func_8011AB14(Obj *obj) {
                     }
                     if (D_1F800172 == 450) {
                         if (D_8009C143 == 255) {
-                            obj->unk6B = 1;
+                            obj->brightness = 1;
                         } else {
                             obj->unk7 = 4;
                             *(s16 *)((u8 *)obj + 0xAC) = 55;
                         }
                     }
                 } else if (contact == 1 && D_1F800172 == 450) {
-                    obj->unk6 = 0;
+                    obj->substate2 = 0;
                     if (!D_8009C143) {
                         obj->unk7 = 1;
                         *(s16 *)((u8 *)obj + 0xAC) = 55;
                     }
                 }
-                if (contact == 2 && obj->unk6B == 1) {
+                if (contact == 2 && obj->brightness == 1) {
                     func_8001FFE8(127);
                 }
             }
@@ -852,33 +852,33 @@ void func_8011AB14(Obj *obj) {
         case 9:
         case 11:
         case 13:
-            switch (obj->unk6) {
+            switch (obj->substate2) {
             case 0:
-                obj->unk6 = obj->unk90->unk6;
+                obj->substate2 = obj->parent->substate2;
                 obj->unk30 = 0;
-                if (obj->unk6 == 3) {
+                if (obj->substate2 == 3) {
                     obj->unk30 = 0;
-                    obj->unk40->h.i += 32;
+                    obj->xRef->h.i += 32;
                 }
                 break;
             case 1:
-                obj->unk40->w += 0x18000;
+                obj->xRef->w += 0x18000;
                 obj->unk30 += 0x18000;
                 if ((obj->unk30 >> 16) >= 32) {
-                    obj->unk6++;
+                    obj->substate2++;
                 }
                 break;
             case 2:
                 break;
             case 3:
-                obj->unk40->w -= 0x18000;
+                obj->xRef->w -= 0x18000;
                 obj->unk30 -= 0x18000;
                 if ((obj->unk30 >> 16) <= -32) {
-                    obj->unk6++;
+                    obj->substate2++;
                 }
                 break;
             case 4:
-                obj->unk6 = obj->unk90->unk6;
+                obj->substate2 = obj->parent->substate2;
                 break;
             }
             break;
@@ -894,7 +894,7 @@ void func_8011AB14(Obj *obj) {
             D_8009BCA7 = 1;
             D_8009BCAA = 1;
             D_8009BCA6 = 1;
-            obj->unk20 = 300;
+            obj->timer = 300;
             obj->unk7++;
             func_8001E220(*(s16 *)((u8 *)obj + 0xAC), 0, 0);
             break;
@@ -908,13 +908,13 @@ void func_8011AB14(Obj *obj) {
             D_8009BCA7 = 1;
             D_8009BCAA = 1;
             D_8009BCA6 = 1;
-            obj->unk20 = 300;
+            obj->timer = 300;
             obj->unk7++;
             func_8001E31C(*(s16 *)((u8 *)obj + 0xAC), 0);
             break;
         case 2:
         case 5:
-            if (--obj->unk20 == -1) {
+            if (--obj->timer == -1) {
                 obj->unk7++;
             }
             break;
@@ -923,7 +923,7 @@ void func_8011AB14(Obj *obj) {
             D_8009BCAA = 0;
             D_8009BCA6 = 0;
             obj->unk7 = 0;
-            obj->unk6B = 1;
+            obj->brightness = 1;
             break;
         }
         break;
@@ -940,7 +940,7 @@ extern u8 D_8009C3F9;
 
 /* Spawn a type 0x3C child and advance D_800A38E6 by 320, or shrink the active child. */
 void func_8011B260(Obj *obj) {
-    u8 state = obj->unk4;
+    u8 state = obj->state;
     /* Separate pointers keep the two updates in their original branches. */
     s16 *limit, *nextLimit;
     Obj *child;
@@ -948,18 +948,18 @@ void func_8011B260(Obj *obj) {
     switch (state) {
     case 0:
         if (D_8009C3F9) {
-            if (obj->unk3 == 1) {
-                obj->unk4 = 3;
+            if (obj->subtype == 1) {
+                obj->state = 3;
             } else {
                 limit = &D_800A38E6;
                 *limit += 320;
-                obj->unk4 = 3;
+                obj->state = 3;
             }
             break;
         }
-        obj->unk4++;
-        if (obj->unk3 == 1) {
-            obj->unk0 = 2;
+        obj->state++;
+        if (obj->subtype == 1) {
+            obj->active = 2;
         } else {
             obj->unk6C = 2;
             obj->unk6E = 32;
@@ -970,52 +970,52 @@ void func_8011B260(Obj *obj) {
         break;
     case 1:
         func_80022E44(obj);
-        if (obj->unk3 == 1) {
-            switch (obj->unk5) {
+        if (obj->subtype == 1) {
+            switch (obj->substate) {
             case 0:
                 if (D_8009C3F9 == 1) {
-                    obj->unk5++;
+                    obj->substate++;
                 }
                 break;
             case 1:
-                if (obj->unkC == 1) {
-                    obj->unk4 = 3;
+                if (obj->variant == 1) {
+                    obj->state = 3;
                 } else {
-                    obj->unk5++;
+                    obj->substate++;
                     obj->unkA = 19;
-                    obj->unk74 = 4096;
-                    obj->unk76 = 4096;
+                    obj->animIndex = 4096;
+                    obj->animStartFrame = 4096;
                     obj->unk78 = 4096;
-                    obj->unk20 = 120;
+                    obj->timer = 120;
                 }
                 break;
             case 2:
-                obj->unk74 -= 16;
-                obj->unk76 -= 16;
+                obj->animIndex -= 16;
+                obj->animStartFrame -= 16;
                 obj->unk78 -= 16;
-                if (--obj->unk20 == -1) {
-                    obj->unk4 = 3;
+                if (--obj->timer == -1) {
+                    obj->state = 3;
                 }
                 break;
             }
         }
         break;
     case 2:
-        if (!obj->unk3) {
+        if (!obj->subtype) {
             child = func_800183E4();
             if (child != NULL) {
-                child->unk0 = 1;
-                child->unk2 = 0x3C;
-                child->unk3 = 1;
-                child->unk40->w = (obj->unk40->h.i - 8) * 65536;
+                child->active = 1;
+                child->type = 0x3C;
+                child->subtype = 1;
+                child->xRef->w = (obj->xRef->h.i - 8) * 65536;
                 child->y.w = (obj->y.h.i + 16) * 65536;
-                child->unk44->w = obj->unk44->h.i * 65536;
+                child->xRef2->w = obj->xRef2->h.i * 65536;
                 child->unk22 = 140;
             }
             nextLimit = &D_800A38E6;
             *nextLimit += 320;
             D_8009C3F9 = 1;
-            obj->unk4 = 3;
+            obj->state = 3;
         }
         break;
     case 3:
@@ -1028,72 +1028,72 @@ extern Pair16 D_8012FF7C[];
 
 /* Move between two endpoints on contact and restart after the camera passes. */
 void func_8011B508(Obj *obj) {
-    u8 state = obj->unk4;
+    u8 state = obj->state;
 
     switch (state) {
     case 0:
         /* Keep the camera comparison after all initialization stores. */
         do {
-            obj->unk0 = 1;
+            obj->active = 1;
             obj->unk6C = 39;
             obj->unk6E = 78;
             obj->unk70 = 8;
             obj->unk84 = 0;
             obj->unk88 = 0;
-            obj->unk8C = 0;
-            obj->unk80 = 0;
-            obj->unk82 = 0;
+            obj->rot = 0;
+            obj->velX = 0;
+            obj->velY = 0;
             obj->unk72 = 16;
             obj->unk69 = 0;
-            obj->unk6A = 0;
+            obj->scriptControl = 0;
         } while (0);
         if (D_1F80016A > obj->x.h.i) {
-            obj->unk2E = 1;
+            obj->dirFlags = 1;
             obj->x.w = D_8012FF7C[1].unk0 * 65536;
-            obj->y.w = D_8012FF7C[obj->unk2E].unk2 * 65536;
+            obj->y.w = D_8012FF7C[obj->dirFlags].unk2 * 65536;
         } else {
-            obj->unk2E = 0;
+            obj->dirFlags = 0;
         }
-        obj->unk4++;
+        obj->state++;
         break;
     case 1:
         func_80022E44(obj);
-        switch (obj->unk5) {
+        switch (obj->substate) {
         case 0:
             if (obj->unk69) {
-                obj->unk20 = 8;
-                obj->unk6A = 0;
-                obj->unk5++;
+                obj->timer = 8;
+                obj->scriptControl = 0;
+                obj->substate++;
                 obj->unkA7 = func_8001FFE8(0x83);
             }
             break;
         case 1:
-            if (--obj->unk20 == -1) {
-                if (!obj->unk2E) {
-                    obj->unk82 = 128;
-                    obj->unk80 = 128;
-                    obj->unk5 = 2;
+            if (--obj->timer == -1) {
+                if (!obj->dirFlags) {
+                    obj->velY = 128;
+                    obj->velX = 128;
+                    obj->substate = 2;
                 } else {
-                    obj->unk82 = -128;
-                    obj->unk80 = -128;
-                    obj->unk5 = 3;
+                    obj->velY = -128;
+                    obj->velX = -128;
+                    obj->substate = 3;
                 }
-                obj->unk6 = 0;
+                obj->substate2 = 0;
                 func_80022874(obj);
             }
             break;
         case 2:
-            switch (obj->unk6) {
+            switch (obj->substate2) {
             case 0:
                 if (obj->x.h.i >= D_8012FF7C[1].unk0) {
-                    obj->unk82 = 0;
-                    obj->unk80 = 0;
-                    obj->unk2E = 1;
+                    obj->velY = 0;
+                    obj->velX = 0;
+                    obj->dirFlags = 1;
                     obj->x.w = D_8012FF7C[1].unk0 * 65536;
                     /* Byte offsets keep the endpoint base first in both Y lookups. */
-                    obj->y.w = *(s16 *)((u32)D_8012FF7C + obj->unk2E * 4 + 2) * 65536;
-                    obj->unk6++;
-                    obj->unk6A = 1;
+                    obj->y.w = *(s16 *)((u32)D_8012FF7C + obj->dirFlags * 4 + 2) * 65536;
+                    obj->substate2++;
+                    obj->scriptControl = 1;
                     func_8002059C(obj->unkA7);
                     func_8001FFE8(0x84);
                 }
@@ -1101,22 +1101,22 @@ void func_8011B508(Obj *obj) {
                 break;
             case 1:
                 if (obj->x.h.i + obj->unk6C + 16 < D_1F80016A) {
-                    obj->unk5 = 0;
+                    obj->substate = 0;
                 }
                 break;
             }
             break;
         case 3:
-            switch (obj->unk6) {
+            switch (obj->substate2) {
             case 0:
                 if (obj->x.h.i <= D_8012FF7C[0].unk0) {
-                    obj->unk2E = 0;
-                    obj->unk82 = 0;
-                    obj->unk80 = 0;
+                    obj->dirFlags = 0;
+                    obj->velY = 0;
+                    obj->velX = 0;
                     obj->x.h.i = D_8012FF7C[0].unk0;
-                    obj->y.h.i = *(s16 *)((u32)D_8012FF7C + obj->unk2E * 4 + 2);
-                    obj->unk6++;
-                    obj->unk6A = 1;
+                    obj->y.h.i = *(s16 *)((u32)D_8012FF7C + obj->dirFlags * 4 + 2);
+                    obj->substate2++;
+                    obj->scriptControl = 1;
                     func_8002059C(obj->unkA7);
                     func_8001FFE8(0x84);
                 }
@@ -1124,7 +1124,7 @@ void func_8011B508(Obj *obj) {
                 break;
             case 1:
                 if (D_1F80016A < obj->x.h.i - (obj->unk6C + 16)) {
-                    obj->unk5 = 0;
+                    obj->substate = 0;
                 }
                 break;
             }
@@ -1141,12 +1141,12 @@ void func_8011B508(Obj *obj) {
 
 /* Set subtype bounds and restore one health point every 60 ticks of contact. */
 void func_8011B890(Obj *obj) {
-    u8 state = obj->unk4;
+    u8 state = obj->state;
 
     switch (state) {
     case 0:
-        obj->unk4++;
-        if (!obj->unk3) {
+        obj->state++;
+        if (!obj->subtype) {
             obj->unk6C = 48;
             obj->unk6E = 92;
             obj->unk70 = 32;
@@ -1162,20 +1162,20 @@ void func_8011B890(Obj *obj) {
         break;
     case 1:
         func_80022E44(obj);
-        if (!obj->unk3) {
-            switch (obj->unk5) {
+        if (!obj->subtype) {
+            switch (obj->substate) {
             case 0:
                 if (obj->unk69) {
-                    obj->unk5++;
+                    obj->substate++;
                     obj->unk69 = 0;
-                    obj->unk20 = 0;
+                    obj->timer = 0;
                 }
                 break;
             case 1:
                 if (!obj->unk69) {
-                    obj->unk5 = 0;
+                    obj->substate = 0;
                 }
-                if (++obj->unk20 >= 60) {
+                if (++obj->timer >= 60) {
                     s16 *health = &D_800A5430;
                     /* Reset the timer before reading health. */
                     *(s16 *)((u8 *)obj + 0x20) = 0;
@@ -1200,26 +1200,26 @@ void func_8011B890(Obj *obj) {
 
 /* Set the initial rotation and gate drawing by subtype, area and camera position. */
 void func_8011BA58(Obj *obj) {
-    switch (obj->unk4) {
+    switch (obj->state) {
     case 0:
-        obj->unk4++;
-        switch (obj->unk3) {
+        obj->state++;
+        switch (obj->subtype) {
         case 0:
             break;
         case 1:
             obj->unk84 = 0;
             obj->unk88 = 0xC00;
-            obj->unk8C = 0;
+            obj->rot = 0;
             break;
         case 2:
             obj->unk84 = 0;
             obj->unk88 = 0x800;
-            obj->unk8C = 0;
+            obj->rot = 0;
             break;
         }
         break;
     case 1:
-        switch (obj->unk3) {
+        switch (obj->subtype) {
         case 0:
 #ifndef VERSION_JP
             if (!D_8009C10A && D_8009BCCA == 1) {
@@ -1237,7 +1237,7 @@ void func_8011BA58(Obj *obj) {
             /* fall through */
         case 2:
         draw:
-            obj->unk1 = 1;
+            obj->inView = 1;
             func_80018C8C(obj);
             break;
         }
@@ -1254,7 +1254,7 @@ extern void *D_8013408C;
 
 /* Initialize the object, run its update, advance its state, or release it. */
 void func_8011BBE0(Obj *obj) {
-    u8 state = obj->unk4;
+    u8 state = obj->state;
 
     switch (state) {
     case 0: {
@@ -1263,18 +1263,18 @@ void func_8011BBE0(Obj *obj) {
         void *animation;
         s32 model;
 
-        init->unk4 = state + 1;
+        init->state = state + 1;
         init->unkD = 0;
         animation = D_8013408C;
         init->unk1E = inset;
-        init->unk2E = 1;
-        init->unk24 = animation;
+        init->dirFlags = 1;
+        init->anim = animation;
         model = D_1F8002C8[3];
         init->unk6C = 4;
         init->unk70 = 0xA0;
         init->unk6E = inset;
         init->unk72 = 0xC4;
-        obj->unk3C = model;
+        obj->model = model;
         func_800229FC(obj);
         break;
     }
@@ -1282,7 +1282,7 @@ void func_8011BBE0(Obj *obj) {
         func_80022C08(obj, 0x60);
         break;
     case 2:
-        obj->unk4 = state + 1;
+        obj->state = state + 1;
         break;
     case 3:
         func_800187D4(obj);
@@ -1298,13 +1298,13 @@ s32 func_8011BCBC(Obj *obj) {
     if (D_8009BCA7 | D_8009BCA8) {
         return 0;
     }
-    if (D_800A5398.unk0 == 2) {
+    if (D_800A5398.active == 2) {
         return 0;
     }
-    if ((u16)(D_800A53DC[1] - obj->unk44->h.i + 45) > 90) {
+    if ((u16)(D_800A53DC[1] - obj->xRef2->h.i + 45) > 90) {
         return 0;
     }
-    if ((u16)(D_800A53D8[1] - obj->unk40->h.i + (obj->unk6C + D_800A5404)) >
+    if ((u16)(D_800A53D8[1] - obj->xRef->h.i + (obj->unk6C + D_800A5404)) >
         obj->unk6E + D_800A5406) {
     miss:
         return 0;
@@ -1319,7 +1319,7 @@ void func_8011BDD0(Obj *obj) {
     Obj *child;
     s32 x, y;
 
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
         D_8009BCA7 = 1;
         D_8009BCA6 = 1;
@@ -1327,37 +1327,37 @@ void func_8011BDD0(Obj *obj) {
         D_800A38BB = 3;
         D_800A38D0 = 0;
         /* Keep both position reads after the transition flag writes. */
-        x = (*(Fix32 *volatile *)&obj->unk40)->w;
+        x = (*(Fix32 *volatile *)&obj->xRef)->w;
         y = *(volatile s32 *)&obj->y.w;
         D_1F800190 = y;
         D_1F80018C = x;
-        obj->unk20 = 60;
-        obj->unk6++;
+        obj->timer = 60;
+        obj->substate2++;
         break;
     case 1:
-        if (--obj->unk20 == -1) {
-            obj->unk6++;
+        if (--obj->timer == -1) {
+            obj->substate2++;
         }
         break;
     case 2:
-        obj->unk74 += 128;
-        if (obj->unk74 > 4096) {
-            child = obj->unk94;
-            obj->unk74 = 4096;
-            obj->unk20 = 30;
-            obj->unk0 = 1;
-            obj->unk6++;
-            child->unk6A = 1;
-            child = child->unk94;
-            child->unk6A = 1;
+        obj->animIndex += 128;
+        if (obj->animIndex > 4096) {
+            child = obj->child;
+            obj->animIndex = 4096;
+            obj->timer = 30;
+            obj->active = 1;
+            obj->substate2++;
+            child->scriptControl = 1;
+            child = child->child;
+            child->scriptControl = 1;
         }
-        obj->unk76 = obj->unk74;
-        obj->unk78 = obj->unk74;
+        obj->animStartFrame = obj->animIndex;
+        obj->unk78 = obj->animIndex;
         break;
     case 3:
-        if (--obj->unk20 == -1) {
-            obj->unk5++;
-            obj->unk6 = 0;
+        if (--obj->timer == -1) {
+            obj->substate++;
+            obj->substate2 = 0;
             D_800A38BB = 6;
             D_8009C279 = 1;
         }
@@ -1371,68 +1371,68 @@ void func_8011BF60(Obj *obj) {
     /* Write the task state before the color bytes. */
     volatile STask *task;
 
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
-        if (obj->unk1 && func_8011BCBC(obj)) {
-            obj->unk6++;
-            D_800A5398.unk0 = 2;
+        if (obj->inView && func_8011BCBC(obj)) {
+            obj->substate2++;
+            D_800A5398.active = 2;
             D_8009BCA7 = 1;
             D_8009BCA6 = 1;
             D_8009BCAA = 1;
             D_800A38BB = 3;
             D_800A38D0 = 0;
             /* Read positions after the flags, as in func_8011BDD0. */
-            x = (*(Fix32 *volatile *)&obj->unk40)->w;
+            x = (*(Fix32 *volatile *)&obj->xRef)->w;
             y = *(volatile s32 *)&obj->y.w;
             D_1F800190 = y;
             D_1F80018C = x;
-            obj->unk20 = 10;
+            obj->timer = 10;
         }
         break;
     case 1:
-        if (--obj->unk20 == -1) {
-            D_800A5398.unk0 = 5;
+        if (--obj->timer == -1) {
+            D_800A5398.active = 5;
             D_800A539C = 5;
             D_8009BCA6 = 0;
             D_800A5399 = 0;
             D_800A539D = 64;
-            obj->unk20 = 20;
-            obj->unk6++;
+            obj->timer = 20;
+            obj->substate2++;
             D_8009C0FC = 14;
             D_8009C0FE = 3;
             D_8009C108 = 0;
         }
         break;
     case 2:
-        if (!obj->unk20) {
+        if (!obj->timer) {
             D_8009BCA0.unk3D = 3;
             D_8009BCA0.unk4 = 1;
 #ifndef VERSION_JP
             D_1F8003D1 = 1;
 #endif
-            obj->unk6++;
+            obj->substate2++;
         } else {
-            obj->unk20--;
+            obj->timer--;
         }
-        obj->unk74 += 128;
-        if (obj->unk74 > 0x4000) {
-            obj->unk74 = 0x4000;
-            obj->unk6++;
+        obj->animIndex += 128;
+        if (obj->animIndex > 0x4000) {
+            obj->animIndex = 0x4000;
+            obj->substate2++;
         }
-        obj->unk76 = obj->unk74;
-        obj->unk78 = obj->unk74;
+        obj->animStartFrame = obj->animIndex;
+        obj->unk78 = obj->animIndex;
         break;
     case 3:
-        obj->unk74 += 128;
-        if (obj->unk74 > 0x4000) {
-            obj->unk74 = 0x4000;
+        obj->animIndex += 128;
+        if (obj->animIndex > 0x4000) {
+            obj->animIndex = 0x4000;
         }
-        obj->unk76 = obj->unk74;
-        obj->unk78 = obj->unk74;
+        obj->animStartFrame = obj->animIndex;
+        obj->unk78 = obj->animIndex;
         if (D_8009BCA0.unk3D == 1) {
             task = D_1F8001D4;
-            task->unk4C = 7;
-            task->unk4E = 0;
+            task->exitRequest = 7;
+            task->step = 0;
             D_8009D6DD = 255;
             D_8009D6DE = 255;
             D_8009D6DF = 255;
@@ -1456,19 +1456,19 @@ void func_8011C210(Obj *obj) {
     X04ImageRect rect;
     Obj *parent;
     s32 dx, dy;
-    u8 state = obj->unk4;
+    u8 state = obj->state;
 
     switch (state) {
     case 0:
         if (!D_8009C434 || (D_8009C62B & 4)) {
-            obj->unk4 = 3;
+            obj->state = 3;
             break;
         }
-        obj->unk4++;
+        obj->state++;
         obj->unkA = 19;
-        obj->unk6A = 0;
-        obj->unk0 = 2;
-        if (!obj->unkC) {
+        obj->scriptControl = 0;
+        obj->active = 2;
+        if (!obj->variant) {
             rect.x = 128;
             rect.y = 510;
             rect.width = 16;
@@ -1487,78 +1487,78 @@ void func_8011C210(Obj *obj) {
         /* Finish setting the initial rotation before reading progress. */
         do {
             obj->unk84 = 0;
-            obj->unk88 = D_8012FFC4[obj->unkC];
-            obj->unk8C = 0;
+            obj->unk88 = D_8012FFC4[obj->variant];
+            obj->rot = 0;
         } while (0);
         if (!D_8009C279) {
-            obj->unk5 = 0;
-            obj->unk78 = obj->unk76 = obj->unk74 = 2048;
+            obj->substate = 0;
+            obj->unk78 = obj->animStartFrame = obj->animIndex = 2048;
         } else {
-            if (!obj->unkC) {
-                obj->unk5 = 2;
-                obj->unk0 = 1;
+            if (!obj->variant) {
+                obj->substate = 2;
+                obj->active = 1;
             } else {
-                obj->unk5 = 1;
-                obj->unk0 = 2;
+                obj->substate = 1;
+                obj->active = 2;
             }
-            obj->unk78 = obj->unk76 = obj->unk74 = 4096;
+            obj->unk78 = obj->animStartFrame = obj->animIndex = 4096;
         }
         break;
     case 1:
-        if (obj->unkC) {
-            parent = obj->unk90;
-            if (!parent->unk1) {
+        if (obj->variant) {
+            parent = obj->parent;
+            if (!parent->inView) {
                 break;
             }
-            obj->unk74 = parent->unk74;
-            obj->unk76 = parent->unk76;
+            obj->animIndex = parent->animIndex;
+            obj->animStartFrame = parent->animStartFrame;
             obj->unk78 = parent->unk78;
-            dx = (obj->unk30 >> 16) * obj->unk74 * 16;
-            dy = (obj->unk34 >> 16) * obj->unk74 * 16;
-            obj->unk40->w = parent->unk40->w + dx;
+            dx = (obj->unk30 >> 16) * obj->animIndex * 16;
+            dy = (obj->unk34 >> 16) * obj->animIndex * 16;
+            obj->xRef->w = parent->xRef->w + dx;
             obj->y.w = parent->y.w + dy;
-            obj->unk1 = 1;
+            obj->inView = 1;
             func_80018C8C(obj);
-            switch (obj->unk5) {
+            switch (obj->substate) {
             case 0:
-                if (obj->unk6A) {
-                    obj->unk5++;
+                if (obj->scriptControl) {
+                    obj->substate++;
                 }
                 break;
             case 1:
-                if (obj->unkC == 2) {
+                if (obj->variant == 2) {
                     obj->unk88 -= 32;
                     if (obj->unk88 < -1592) {
                         obj->unk88 = -1592;
-                        obj->unk5++;
+                        obj->substate++;
                     }
                 } else {
                     obj->unk88 += 32;
                     if (obj->unk88 > 1592) {
                         obj->unk88 = 1592;
-                        obj->unk5++;
+                        obj->substate++;
                     }
                 }
                 break;
             case 2:
-                obj->unk0 = 1;
+                obj->active = 1;
                 break;
             }
         } else {
             func_80022E44(obj);
-            switch (obj->unk5) {
+            switch (obj->substate) {
             case 0: {
                 s32 near;
 
                 if (!D_8009BCA2) {
                     near = 0;
-                } else if ((u16)(obj->unk40->h.i - D_1F800176) > 300) {
+                } else if ((u16)(obj->xRef->h.i - D_1F800176) > 300) {
                     near = 0;
                 } else {
                     near = (u16)(D_1F800186 - (obj->y.h.i + 16)) <= 200;
                 }
                 if (near) {
-                    obj->unk5++;
+                    obj->substate++;
                 }
                 break;
             }
@@ -1582,25 +1582,25 @@ void func_8011C210(Obj *obj) {
 /* Clamp the player near the object until contact, then slide right and delay release. */
 void func_8011C608(Obj *obj) {
     Obj *player = &D_800A5398;
-    u8 state = obj->unk4;
+    u8 state = obj->state;
 
     switch (state) {
     case 0:
         /* Group the stores before reading the game state. */
         do {
-            obj->unk4++;
+            obj->state++;
             obj->unk6C = 24;
             obj->unk6E = 48;
             obj->unk70 = 8;
             obj->unk84 = 0;
             obj->unk88 = 0;
-            obj->unk8C = 0;
+            obj->rot = 0;
             obj->unk72 = 16;
             obj->unk69 = 0;
-            obj->unk80 = 0;
+            obj->velX = 0;
         } while (0);
         if (D_8009BCEA != 11) {
-            obj->unk4 = 3;
+            obj->state = 3;
         }
 #ifndef VERSION_JP
         else {
@@ -1610,38 +1610,38 @@ void func_8011C608(Obj *obj) {
         break;
     case 1:
         func_80022E44(obj);
-        switch (obj->unk5) {
+        switch (obj->substate) {
         case 0:
             if (obj->unk69 && D_8009BCA2 == 1) {
-                obj->unk5++;
-                obj->unk80 = 512;
+                obj->substate++;
+                obj->velX = 512;
 #ifdef VERSION_JP
                 D_8009BCA7 = 1;
 #endif
             }
-            if (player->unk40->h.i < obj->unk40->h.i - 8) {
-                player->unk40->h.i = obj->unk40->h.i - 8;
+            if (player->xRef->h.i < obj->xRef->h.i - 8) {
+                player->xRef->h.i = obj->xRef->h.i - 8;
             }
             if (player->y.h.i > obj->y.h.i - 4) {
                 player->y.h.i = obj->y.h.i - 4;
             }
             break;
         case 1:
-            obj->unk80 -= 8;
-            if (obj->unk80 < 128) {
-                obj->unk80 = 128;
+            obj->velX -= 8;
+            if (obj->velX < 128) {
+                obj->velX = 128;
             }
-            obj->unk40->w += obj->unk80 * 256;
-            if (obj->unk40->h.i > 176) {
+            obj->xRef->w += obj->velX * 256;
+            if (obj->xRef->h.i > 176) {
 #ifdef VERSION_JP
-                obj->unk5++;
+                obj->substate++;
                 D_800A539C = 1;
                 D_8009BCA7 = 0;
                 D_800A539D = 18;
                 D_800A539E = 0;
 #else
-                obj->unk20 = 90;
-                obj->unk5++;
+                obj->timer = 90;
+                obj->substate++;
                 D_800A539C = 1;
                 D_800A539D = 18;
                 D_800A539E = 0;
@@ -1650,8 +1650,8 @@ void func_8011C608(Obj *obj) {
             break;
         case 2:
 #ifndef VERSION_JP
-            if (--obj->unk20 == -1) {
-                obj->unk5++;
+            if (--obj->timer == -1) {
+                obj->substate++;
                 D_8009BCA7 = 0;
             }
 #endif
@@ -1671,7 +1671,7 @@ void func_8011CB48(Obj *obj);
 
 /* Cycle the sprite's image and draw it at a wrapped, camera-relative position. */
 void func_8011C894(Obj *obj) {
-    u8 state = obj->unk4;
+    u8 state = obj->state;
     s16 x, y;
 
     switch (state) {
@@ -1681,47 +1681,47 @@ void func_8011C894(Obj *obj) {
 #ifdef VERSION_EU
         obj->y.h.i += 64;
 #endif
-        obj->unk24 = D_8013405C[obj->unkC];
-        obj->unk3C = D_1F8002D4[0];
+        obj->anim = D_8013405C[obj->variant];
+        obj->model = D_1F8002D4[0];
         obj->unk30 = obj->x.h.i;
         obj->unk34 = obj->y.h.i;
-        obj->unk6B = 0;
-        obj->unk2E = 0;
-        obj->unk20 = 232;
+        obj->brightness = 0;
+        obj->dirFlags = 0;
+        obj->timer = 232;
         obj->unk22 = 60;
-        obj->unk4++;
+        obj->state++;
         break;
     case 1:
-        if (!(D_8009C62B & 8) && obj->unk3) {
+        if (!(D_8009C62B & 8) && obj->subtype) {
             func_8011CB48(obj);
-            switch (obj->unk5) {
+            switch (obj->substate) {
             case 0:
                 if (!D_8009BCA0.unk3D) {
                     D_8009BCA0.unk4 = 1;
                     obj->unk2C = 380;
-                    obj->unk2E = 128;
-                    obj->unk5++;
+                    obj->dirFlags = 128;
+                    obj->substate++;
                 }
                 break;
             case 1:
-                func_8004FB54((s16)obj->unk2E);
-                obj->unk2E = (obj->unk2E - 16) & 255;
-                if (!obj->unk2E) {
+                func_8004FB54((s16)obj->dirFlags);
+                obj->dirFlags = (obj->dirFlags - 16) & 255;
+                if (!obj->dirFlags) {
                     func_8001FFE8(0x82);
                     obj->unk2C = 380;
-                    obj->unk5++;
+                    obj->substate++;
                 }
                 if (D_8009BCA0.unk3D == 3) {
-                    obj->unk5 = 3;
+                    obj->substate = 3;
                 }
                 break;
             case 2:
                 if (!obj->unk2C--) {
-                    obj->unk2E = 128;
-                    obj->unk5--;
+                    obj->dirFlags = 128;
+                    obj->substate--;
                 }
                 if (D_8009BCA0.unk3D == 3) {
-                    obj->unk5 = 3;
+                    obj->substate = 3;
                 }
                 break;
             }
@@ -1742,11 +1742,11 @@ void func_8011C894(Obj *obj) {
         /* Keep both camera reads ahead of the Z store. */
         *(s16 *)((u8 *)obj + 0x1A) = 0;
         obj->y.h.i = y;
-        obj->unk1 = 1;
+        obj->inView = 1;
         func_80018D40(obj);
         break;
     case 2:
-        obj->unk4 = state + 1;
+        obj->state = state + 1;
         break;
     case 3:
         func_800188D0(obj);
@@ -1764,10 +1764,10 @@ void func_8011CB48(Obj *obj) {
     if (--obj->unk22 != -1) {
         return;
     }
-    if (++obj->unk6B >= 7) {
-        obj->unk6B = 0;
+    if (++obj->brightness >= 7) {
+        obj->brightness = 0;
     }
-    frame = obj->unk6B;
+    frame = obj->brightness;
     obj->unk22 = D_801301AC[frame];
     rect.x = 208;
     rect.y = 480;
@@ -1782,15 +1782,15 @@ void func_8012A638(Obj *parent);
 
 /* Set the starting state and spawn an effect when progress permits. */
 void func_8011CC08(Obj *obj) {
-    s32 area = D_8009BCA0.unk2A;
+    s32 area = D_8009BCA0.area;
     u8 *progress;
     s32 ready;
     u8 current;
 
     D_8009E454 = NULL;
     if (area == 2 && D_8009BCEA == area) {
-        obj->unk4 = 5;
-        obj->unk5 = 9;
+        obj->state = 5;
+        obj->substate = 9;
     }
     progress = &D_8009C13E;
     current = *progress;
@@ -1805,7 +1805,7 @@ void func_8011CC08(Obj *obj) {
 
 /* Hold the event flag during animation 0x41. */
 void func_8011CCE8(Obj *obj) {
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
         D_8009BCA7 = 1;
         obj->unkB2 = 0;
@@ -1813,28 +1813,28 @@ void func_8011CCE8(Obj *obj) {
         func_800EDEBC(obj, 0x41);
         func_80020058(0x25, 40);
         obj->unkAB = 2;
-        obj->unk20 = 120;
-        obj->unk6++;
+        obj->timer = 120;
+        obj->substate2++;
         break;
     case 1:
         func_80022A50(obj);
-        if (--obj->unk20 <= 0) {
-            obj->unk20 = 60;
-            obj->unk6++;
+        if (--obj->timer <= 0) {
+            obj->timer = 60;
+            obj->substate2++;
         }
         break;
     case 2:
         func_800EDD9C(obj);
         func_80022A50(obj);
-        if (--obj->unk20 <= 0) {
+        if (--obj->timer <= 0) {
             D_8009BCA0.unk7 = 0;
-            obj->unk8C = D_80114638[obj->unkB0];
+            obj->rot = D_80114638[obj->unkB0];
             obj->unkB2 = 0;
             obj->unkAC = 0;
             obj->unkAB = 0;
-            obj->unk4 = 1;
-            obj->unk5 = 0x20;
-            obj->unk6 = 0;
+            obj->state = 1;
+            obj->substate = 0x20;
+            obj->substate2 = 0;
         }
         break;
     }
@@ -1842,34 +1842,34 @@ void func_8011CCE8(Obj *obj) {
 
 /* Run animation 0x42 without changing the event flag. */
 void func_8011CE24(Obj *obj) {
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
         obj->unkB2 = 0;
         obj->unkA2 = 1;
         func_800EDEBC(obj, 0x42);
         func_8001FFE8(0x20);
         obj->unkAB = 1;
-        obj->unk20 = 120;
-        obj->unk6++;
+        obj->timer = 120;
+        obj->substate2++;
         break;
     case 1:
         func_80022A50(obj);
-        if (--obj->unk20 <= 0) {
-            obj->unk20 = 60;
-            obj->unk6++;
+        if (--obj->timer <= 0) {
+            obj->timer = 60;
+            obj->substate2++;
         }
         break;
     case 2:
         func_800EDD9C(obj);
         func_80022A50(obj);
-        if (--obj->unk20 <= 0) {
+        if (--obj->timer <= 0) {
             obj->unkB2 = 0;
             obj->unkAC = 0;
             obj->unkAB = 0;
-            obj->unk8C = D_80114638[obj->unkB0];
-            obj->unk4 = 1;
-            obj->unk5 = 0x20;
-            obj->unk6 = 0;
+            obj->rot = D_80114638[obj->unkB0];
+            obj->state = 1;
+            obj->substate = 0x20;
+            obj->substate2 = 0;
         }
         break;
     }
@@ -1881,67 +1881,67 @@ void func_8011CF50(Obj *obj) {
     /* Keep the state constant separate from the flag read. */
     register s32 state asm("v1");
 
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
-        D_8009B698[6] = obj->unk0;
+        D_8009B698[6] = obj->active;
         D_8009B698[9] = 0;
-        obj->unk7C = 90;
-        obj->unk7E = 90;
-        obj->unkF = -8;
-        obj->unk74 = 6;
-        obj->unk8C = 0;
-        obj->unk7E = 0;
+        obj->velX2 = 90;
+        obj->velY2 = 90;
+        obj->depth = -8;
+        obj->animIndex = 6;
+        obj->rot = 0;
+        obj->velY2 = 0;
         obj->unk9C = 0;
         obj->unk9D = 0;
         obj->unk9E = 0;
         obj->pad9F[0] = 0;
         obj->unkAD = 0;
         obj->unk69 = 0;
-        obj->unk76 = 0;
-        obj->unk2E &= 1;
+        obj->animStartFrame = 0;
+        obj->dirFlags &= 1;
         state = 2;
-        obj->unk0 = state;
+        obj->active = state;
         obj->unkA3 = state;
-        obj->unk82 = 486;
+        obj->velY = 486;
         func_800EDE44(obj, 25, 1);
-        obj->unk6++;
+        obj->substate2++;
         /* fall through */
     case 1:
         if (D_1F8001C8 & 1) {
-            obj->unk44->h.i += 3;
+            obj->xRef2->h.i += 3;
         } else {
-            obj->unk44->h.i -= 3;
+            obj->xRef2->h.i -= 3;
         }
-        obj->unk7C -= 3;
-        obj->y.w += obj->unk82 * 256;
-        obj->unk7E -= 3;
-        if (obj->unk7C <= 0) {
-            obj->unk6 = 9;
+        obj->velX2 -= 3;
+        obj->y.w += obj->velY * 256;
+        obj->velY2 -= 3;
+        if (obj->velX2 <= 0) {
+            obj->substate2 = 9;
             func_800EDDDC(obj, 25, 2);
-            if (func_800431CC(obj, obj->unk74, obj->unk76) && (obj->pad9F[1] >> 4) == 4) {
-                obj->unk7C = 90;
-                obj->unk7E = 90;
-                obj->unk6 = 1;
+            if (func_800431CC(obj, obj->animIndex, obj->animStartFrame) && (obj->pad9F[1] >> 4) == 4) {
+                obj->velX2 = 90;
+                obj->velY2 = 90;
+                obj->substate2 = 1;
                 func_800EDDDC(obj, 25, 1);
             }
         }
         break;
     case 9:
         if (func_80022A50(obj)) {
-            obj->unkF = -8;
+            obj->depth = -8;
             saved = D_8009B698[6];
             obj->unk9C = 0;
             obj->unkA5 = 0;
             obj->unkAC = 0;
-            obj->unk0 = saved;
+            obj->active = saved;
             obj->unkB2 = 0;
-            obj->unk7C = 0;
-            obj->unk7E = 0;
+            obj->velX2 = 0;
+            obj->velY2 = 0;
             *(s16 *)(D_8009B698 + 32) = 0;
-            obj->unk8C = D_80114638[obj->unkB0];
-            obj->unk4 = 1;
-            obj->unk5 = 0;
-            obj->unk6 = 0;
+            obj->rot = D_80114638[obj->unkB0];
+            obj->state = 1;
+            obj->substate = 0;
+            obj->substate2 = 0;
         }
         break;
     }
@@ -1952,41 +1952,41 @@ s16 func_80044620(u8 *, s16, s16);
 
 /* Spin and accelerate a dropped object until ground contact. */
 void func_8011D1A4(Obj *obj) {
-    switch (obj->unk5) {
+    switch (obj->substate) {
     case 0:
-        if (obj->unk2E & 2) {
-            obj->unk7E = 512;
+        if (obj->dirFlags & 2) {
+            obj->velY2 = 512;
         } else {
-            obj->unk7E = -512;
+            obj->velY2 = -512;
         }
         *(u8 **)((u8 *)obj + 0x28) = D_80077274;
-        obj->unk24 = D_8013A44C;
+        obj->anim = D_8013A44C;
         func_800229FC(obj);
-        obj->unk5++;
+        obj->substate++;
         /* fall through */
     case 1:
-        if (obj->unk2E & 1) {
-            obj->unk8C = (u8)(obj->unk8C - 20);
+        if (obj->dirFlags & 1) {
+            obj->rot = (u8)(obj->rot - 20);
         } else {
-            obj->unk8C = (u8)(obj->unk8C + 20);
+            obj->rot = (u8)(obj->rot + 20);
         }
-        obj->y.w += obj->unk7E * 256;
-        obj->unk7E += 80;
-        if (obj->unk7E > 0) {
-            obj->unk5++;
+        obj->y.w += obj->velY2 * 256;
+        obj->velY2 += 80;
+        if (obj->velY2 > 0) {
+            obj->substate++;
         }
         break;
     case 2:
-        if (obj->unk2E & 1) {
-            obj->unk8C = (u8)(obj->unk8C - 20);
+        if (obj->dirFlags & 1) {
+            obj->rot = (u8)(obj->rot - 20);
         } else {
-            obj->unk8C = (u8)(obj->unk8C + 20);
+            obj->rot = (u8)(obj->rot + 20);
         }
-        obj->y.w += obj->unk7E * 256;
-        obj->unk7E += 32;
-        if (func_80044620((u8 *)obj, obj->unk40->h.i, obj->y.h.i)) {
-            obj->unk4 = 2;
-            obj->unk5 = 0;
+        obj->y.w += obj->velY2 * 256;
+        obj->velY2 += 32;
+        if (func_80044620((u8 *)obj, obj->xRef->h.i, obj->y.h.i)) {
+            obj->state = 2;
+            obj->substate = 0;
         }
         break;
     }
@@ -1999,22 +1999,22 @@ void func_8011D33C(Obj *obj) {
     u8 *flags;
     s32 value;
 
-    switch (obj->unk4) {
+    switch (obj->state) {
     case 0:
-        obj->unk4++;
+        obj->state++;
         obj->unk6C = 10;
         obj->unk6E = 20;
         obj->unk70 = 16;
         obj->unk72 = 32;
         value = D_1F8002D4[0];
         obj->unkA = 2;
-        obj->unk0 = 2;
+        obj->active = 2;
         *(s16 *)((u8 *)obj + 0x1E) = 10;
         obj->unkD = 0;
         *(s32 *)((u8 *)obj + 0x8C) = 0;
         obj->unkA5 = 1;
         *(s32 *)((u8 *)obj + 0x3C) = value;
-        obj->unk24 = D_8013A44C;
+        obj->anim = D_8013A44C;
         func_800229FC(obj);
         break;
     case 1:
@@ -2027,8 +2027,8 @@ void func_8011D33C(Obj *obj) {
             func_8001FFE8(0x34);
             func_800E98A4((u8 *)obj, obj->x.h.i, obj->y.h.i, obj->z.h.i);
             do { flags = &D_8009C616; } while (0);
-            *flags |= 1 << obj->unk3;
-            obj->unk4 = 3;
+            *flags |= 1 << obj->subtype;
+            obj->state = 3;
         }
         break;
     case 3:
@@ -2050,49 +2050,49 @@ void func_8011D498(Obj *obj) {
     Obj *child;
     X04OffsetFrame *frame;
 
-    switch (obj->unk4) {
+    switch (obj->state) {
     case 0:
         obj->unk6C = 8;
         obj->unk6E = 16;
         obj->unk70 = 8;
         obj->unk72 = 16;
         obj->unkA = 0;
-        switch (obj->unk3) {
+        switch (obj->subtype) {
         case 0:
             obj->unk1E = 11;
             obj->unkD = 1;
-            obj->unk24 = D_8013A428;
+            obj->anim = D_8013A428;
             obj->unk8 = 0x79CF;
-            obj->unk3C = D_1F8002D4[0];
+            obj->model = D_1F8002D4[0];
             break;
         case 1:
             obj->unkD = 0;
             obj->unk1E = 8;
-            obj->unk24 = D_801340D0;
-            obj->unk3C = D_1F8002D4[0];
+            obj->anim = D_801340D0;
+            obj->model = D_1F8002D4[0];
 #ifdef VERSION_EU
             obj->unkB8 = 0;
 #endif
             break;
         }
         func_800229FC(obj);
-        obj->unk4++;
+        obj->state++;
         break;
     case 1:
         if (!func_80022E44(obj)) {
             break;
         }
-        child = obj->unk94;
-        switch (obj->unk3) {
+        child = obj->child;
+        switch (obj->subtype) {
         case 0:
             /* Finish all three position updates before checking the flag. */
             do {
-                obj->unk40->h.i = child->unk40->h.i + 12;
+                obj->xRef->h.i = child->xRef->h.i + 12;
                 obj->y.h.i = child->y.h.i;
-                obj->unk44->h.i = child->unk44->h.i;
+                obj->xRef2->h.i = child->xRef2->h.i;
             } while (0);
             if (D_8009C412) {
-                obj->unk4++;
+                obj->state++;
             }
             break;
         case 1:
@@ -2101,18 +2101,18 @@ void func_8011D498(Obj *obj) {
             X04OffsetFrame *table = D_801301C4;
 
             frame = &table[(u16)obj->unkB8];
-            obj->unk40->h.i = child->unk40->h.i + frame->x;
+            obj->xRef->h.i = child->xRef->h.i + frame->x;
             obj->y.h.i = child->y.h.i + frame->y;
-            obj->unk44->h.i = child->unk44->h.i;
-            switch (obj->unk5) {
+            obj->xRef2->h.i = child->xRef2->h.i;
+            switch (obj->substate) {
             case 0:
                 frame = &table[(u16)obj->unkB8];
                 obj->unk22 = frame->duration;
-                obj->unk5++;
+                obj->substate++;
                 break;
             case 1:
-                if (obj->unk94->unk5 == 1) {
-                    obj->unk5++;
+                if (obj->child->substate == 1) {
+                    obj->substate++;
                     obj->unkB8 = 2;
                     frame = &table[2];
                     obj->unk22 = frame->duration;
@@ -2120,9 +2120,9 @@ void func_8011D498(Obj *obj) {
                 break;
             case 2:
                 if (--obj->unk22 == 0) {
-                    if (obj->unk94->unk5 == 2) {
+                    if (obj->child->substate == 2) {
                         obj->unkB8 = 11;
-                        obj->unk5++;
+                        obj->substate++;
                         frame = &table[11];
                         obj->unk22 = frame->duration;
                     } else {
@@ -2147,11 +2147,11 @@ void func_8011D498(Obj *obj) {
             }
         }
 #else
-            switch (obj->unk5) {
+            switch (obj->substate) {
             case 0:
                 obj->unkB8 = D_801301BC[(u16)child->unkB8];
                 obj->unk22 = D_801301C4[(u16)obj->unkB8].duration;
-                obj->unk5++;
+                obj->substate++;
                 /* fall through */
             case 1:
                 frame = &D_801301C4[(u16)obj->unkB8];
@@ -2167,21 +2167,21 @@ void func_8011D498(Obj *obj) {
                     obj->unkB8++;
                     obj->unk22 = frame->duration;
                 }
-                obj->unk40->h.i = child->unk40->h.i + frame->x;
+                obj->xRef->h.i = child->xRef->h.i + frame->x;
                 obj->y.h.i = child->y.h.i + frame->y;
-                obj->unk44->h.i = child->unk44->h.i;
+                obj->xRef2->h.i = child->xRef2->h.i;
                 break;
             }
 #endif
             if (D_8009C430) {
-                obj->unk4++;
+                obj->state++;
             }
             break;
         }
         break;
     case 2:
         func_8001FFE8(9);
-        obj->unk4++;
+        obj->state++;
         break;
     case 3:
         func_8001887C(obj);
@@ -2194,17 +2194,17 @@ void func_8011D79C(Obj *parent, s16 *position, s32 variant) {
     Obj *child = (Obj *)func_80018504();
 
     if (child != NULL) {
-        child->unk0 = 4;
-        child->unk2 = 7;
-        child->unk3 = variant;
-        child->unkC = 0;
-        child->unkF = -10;
-        child->unk2E = 0;
+        child->active = 4;
+        child->type = 7;
+        child->subtype = variant;
+        child->variant = 0;
+        child->depth = -10;
+        child->dirFlags = 0;
         child->x.w = (u32)position[1] << 16;
         child->y.w = (u32)position[3] << 16;
         child->z.w = (u32)position[5] << 16;
-        child->unk94 = parent;
-        child->unkB4 = parent->unkB6;
+        child->child = parent;
+        child->animSelect = parent->unkB6;
     }
 }
 
@@ -2217,7 +2217,7 @@ s32 rcos(s32 angle);
 void func_8011D844(Obj *obj) {
     u8 *active;
 
-    switch (obj->unk4) {
+    switch (obj->state) {
     case 0:
         active = &D_8009BCA8;
         if (*active) {
@@ -2229,7 +2229,7 @@ void func_8011D844(Obj *obj) {
                 obj->unk6C = value;
                 obj->unk70 = value;
                 value = 1;
-                obj->unk0 = value;
+                obj->active = value;
                 obj->unk69 = 0;
                 obj->unkA = 0;
                 obj->unkD = value;
@@ -2237,15 +2237,15 @@ void func_8011D844(Obj *obj) {
                 obj->unk72 = 16;
                 obj->unk1E = 9;
                 obj->unk8 = 0x7A0E;
-                obj->unk24 = D_80134090;
-                obj->unk3C = D_1F8002D4[0];
+                obj->anim = D_80134090;
+                obj->model = D_1F8002D4[0];
                 obj->unk30 = obj->x.h.i;
                 obj->unk22 = 0;
                 func_800229FC(obj);
-                obj->unk4++;
+                obj->state++;
             }
         } else {
-            obj->unk0 = 2;
+            obj->active = 2;
         }
         break;
     case 1:
@@ -2254,9 +2254,9 @@ void func_8011D844(Obj *obj) {
         }
         obj->x.h.i = obj->unk30 + (rcos(obj->unk22 & 0xFFF) >> 7);
         if ((obj->unk22 & 0xFFF) > 2048) {
-            obj->unk2E = 0;
+            obj->dirFlags = 0;
         } else {
-            obj->unk2E = 1;
+            obj->dirFlags = 1;
         }
         obj->unk22 += 16;
         break;
@@ -2274,7 +2274,7 @@ void func_8011D844(Obj *obj) {
         D_800B07D5 = 1;
         D_800B07D1 = 30;
 #endif
-        obj->unk4++;
+        obj->state++;
         break;
     case 3:
         func_8001887C(obj);
@@ -2298,10 +2298,10 @@ void func_8011DA28(Obj *obj) {
     OptTag *mode;
 
     for (i = 0, code = 0x64; i < 2; i++) {
-        frame = (X04Frame *)obj->unk3C + ((u16 *)obj->unk24)[i];
+        frame = (X04Frame *)obj->model + ((u16 *)obj->anim)[i];
         count = frame->count;
         /* Reload the model base after reading the frame. */
-        part = (u8 *)((volatile Obj *)obj)->unk3C + frame->offset;
+        part = (u8 *)((volatile Obj *)obj)->model + frame->offset;
         page = *(s16 *)(part + 6);
         do {
             sprite = (OptSprite *)D_1F800164;
@@ -2309,7 +2309,7 @@ void func_8011DA28(Obj *obj) {
             sprite->h = part[11];
             sprite->x = obj->x.h.i + (s8)part[14];
             if (i) {
-                sprite->y = obj->y.h.i + (s8)part[15] - obj->unk20;
+                sprite->y = obj->y.h.i + (s8)part[15] - obj->timer;
             } else {
                 sprite->y = obj->y.h.i + (s8)part[15];
             }
@@ -2329,8 +2329,8 @@ void func_8011DA28(Obj *obj) {
                     if (obj->unkD & 1) {
                         sprite->clut = obj->unk8;
                     }
-                    sprite->tag.addr = ((OptTag *)D_1F8001E0)[804 + obj->unkF].addr;
-                    ((OptTag *)D_1F8001E0)[804 + obj->unkF].addr = (u32)sprite;
+                    sprite->tag.addr = ((OptTag *)D_1F8001E0)[804 + obj->depth].addr;
+                    ((OptTag *)D_1F8001E0)[804 + obj->depth].addr = (u32)sprite;
                     D_1F800164 += sizeof(*sprite);
                 }
             }
@@ -2339,7 +2339,7 @@ void func_8011DA28(Obj *obj) {
     }
     mode = (OptTag *)D_1F800164;
     SetDrawMode(mode, 0, 0, obj->unk1E + page, NULL);
-    mode->addr = ((OptTag *)D_1F8001E0)[804 + obj->unkF].addr;
-    ((OptTag *)D_1F8001E0)[804 + obj->unkF].addr = (u32)mode;
+    mode->addr = ((OptTag *)D_1F8001E0)[804 + obj->depth].addr;
+    ((OptTag *)D_1F8001E0)[804 + obj->depth].addr = (u32)mode;
     D_1F800164 += 12;
 }

@@ -161,7 +161,7 @@ void func_800EAED4(void) {
     while (left) {
         obj = *slot++;
         left--;
-        if (obj->unk2 != 0x19 && obj->unk2 != 0x25 && obj->unk2 != 0x26) {
+        if (obj->type != 0x19 && obj->type != 0x25 && obj->type != 0x26) {
             count--;
         } else if (obj->unkE) {
             count--;
@@ -175,7 +175,7 @@ void func_800EAED4(void) {
     while (left) {
         obj = *slot++;
         left--;
-        if (obj->unk2 != 0x2E && obj->unk2 != 0x1D) {
+        if (obj->type != 0x2E && obj->type != 0x1D) {
             count--;
         } else if (obj->unkE) {
             count--;
@@ -207,13 +207,13 @@ void func_800EAED4(void) {
     for (i = 0; ORDER_ENTRY(i); i++) {
         Obj *item = ORDER_ENTRY(i);
 
-        item->unkF = i - 10;
-        if (item->unk94) {
-            item->unk94->unkF = i - 9;
+        item->depth = i - 10;
+        if (item->child) {
+            item->child->depth = i - 9;
         }
     }
     if (D_8009C618 == 3) {
-        D_800A5398.unkF = -12;
+        D_800A5398.depth = -12;
     }
 }
 
@@ -274,7 +274,7 @@ void func_800EB328(Obj *obj) {
        address for the first Y read so GCC keeps the two reads separate. */
     *(volatile s32 *)&obj->unk30 = *x + 161;
     *(volatile s32 *)&obj->unk34 = *(s16 *)((u8 *)SCR + 0x17A) - 239;
-    obj->unk40->h.i = 31 - ((*(volatile u16 *)x + 160) & 31);
+    obj->xRef->h.i = 31 - ((*(volatile u16 *)x + 160) & 31);
     obj->y.h.i = 31 - ((D_1F80017A[0] - 240) & 31);
     func_800EB180(obj);
 
@@ -298,20 +298,20 @@ void func_800EB328(Obj *obj) {
 #endif
     switch (D_800A5403) {
     case 0:
-        obj->unk6B = 0;
+        obj->brightness = 0;
         break;
     case 1:
-        obj->unk6B = 128;
+        obj->brightness = 128;
         break;
     default:
-        obj->unk6B = 255;
+        obj->brightness = 255;
         break;
     }
 }
 
 /* Map screen task (same as info2 func_800ECB64). */
 void func_800EB450(Obj *obj) {
-    u8 state = obj->unk4;
+    u8 state = obj->state;
     s16 v;
 
     switch (state) {
@@ -331,20 +331,20 @@ void func_800EB450(Obj *obj) {
         obj->unk8 = 0x7F88;
         obj->unk30 = 0x20;
         obj->unk34 = 0x20;
-        obj->unkF = 0;
-        obj->unk40->h.i = 0;
+        obj->depth = 0;
+        obj->xRef->h.i = 0;
         ((s16 *)&obj->y)[1] = 0;
         func_800EB180(obj);
-        obj->unk6B = 0x80;
-        obj->unk4++;
+        obj->brightness = 0x80;
+        obj->state++;
         break;
     case 1:
         func_800EB328(obj);
-        obj->unk1 = 1;
+        obj->inView = 1;
         func_80018D40(obj);
         break;
     case 2:
-        obj->unk4 = state + 1;
+        obj->state = state + 1;
         break;
     case 3:
         func_800188D0(obj);
@@ -411,12 +411,12 @@ void func_800EB574(Obj *player, Obj *obj) {
         player->unk69 = 2;
         obj->unk69 = 4;
     }
-    if (!(obj->unk0 & 2) && player->unkAC == 1 &&
-        (obj->unk2 != 0x25 || !D_8009C3CC[obj->unkC]) &&
-        player->unk69 == ((player->unk2E & 7) >> 1) + 1) {
+    if (!(obj->active & 2) && player->unkAC == 1 &&
+        (obj->type != 0x25 || !D_8009C3CC[obj->variant]) &&
+        player->unk69 == ((player->dirFlags & 7) >> 1) + 1) {
         player->unkAC = 2;
-        obj->unk68 = 1;
-        player->unk90 = obj;
+        obj->onFlaggedCell = 1;
+        player->parent = obj;
         D_1F80019E = 0;
     }
 }
@@ -439,7 +439,7 @@ void func_800EB804(void) {
         D_800A5408 = *bounds++;
         D_800A540A = *bounds;
         if (D_8009BCAA == 0) {
-            s32 state = player->unk0;
+            s32 state = player->active;
             Obj **slot;
 
             if (state >= 4 || state == 0 || D_8009BCA2 == 0) {
@@ -454,8 +454,8 @@ void func_800EB804(void) {
 
                 D_1F80019E--;
                 slot++;
-                if (obj->unk0 & 1) {
-                    switch (obj->unk2) {
+                if (obj->active & 1) {
+                    switch (obj->type) {
                     case 0x19:
                     case 0x25:
                     case 0x26:

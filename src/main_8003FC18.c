@@ -7,8 +7,8 @@ extern u8 D_8009C375;
 
 /* Common tail of the collect handlers: release the linked object and advance state. */
 #define ITEM_FINISH(o) \
-    if (!((o)->unkC & 0x80)) { func_8002367C((o)->unk6B); } \
-    (o)->unk4++;
+    if (!((o)->variant & 0x80)) { func_8002367C((o)->brightness); } \
+    (o)->state++;
 
 /* Spawn descriptor read by func_8003FC18. */
 typedef struct SpawnDesc {
@@ -56,36 +56,36 @@ void func_8003FDD4(Obj *o) {
     ItemDesc *d;
     s32 row;
 
-    if (o->unk3 == 0x64 && D_8009C1C3 == 0) {
-        o->unk4 = 2;
+    if (o->subtype == 0x64 && D_8009C1C3 == 0) {
+        o->state = 2;
         return;
     }
-    o->unk68 = 0;
+    o->onFlaggedCell = 0;
     o->unk69 = 0;
-    d = (ItemDesc *)D_8007E6E4[D_8007E61C[o->unk3]];
+    d = (ItemDesc *)D_8007E6E4[D_8007E61C[o->subtype]];
     o->unkA = d->unk0;
     o->unk1E = d->unk2;
-    o->unkF = -9;
+    o->depth = -9;
     o->unkD = d->unk5;
-    o->unk6C = d->unkC[0];
-    o->unk6E = d->unkC[1];
-    o->unk70 = d->unkC[2];
-    o->unk72 = d->unkC[3];
-    o->unk3C = D_1F8002C8[d->unk4];
-    o->unk2E = 1;
-    if (o->unk3 == 2) {
+    o->unk6C = d->box[0];
+    o->unk6E = d->box[1];
+    o->unk70 = d->box[2];
+    o->unk72 = d->box[3];
+    o->model = D_1F8002C8[d->texSlot];
+    o->dirFlags = 1;
+    if (o->subtype == 2) {
 #ifdef VERSION_JP
-        if (o->unkC >= 4) {
+        if (o->variant >= 4) {
 #else
-        if ((o->unkC & 0x7F) >= 4) {
+        if ((o->variant & 0x7F) >= 4) {
 #endif
-            o->unk64 = 0x2000;
-            o->unk6C = d->unkC[0] * 2;
-            o->unk6E = d->unkC[1] * 2;
-            o->unk70 = d->unkC[2] * 2;
-            o->unk72 = d->unkC[3] * 2;
+            o->scale = 0x2000;
+            o->unk6C = d->box[0] * 2;
+            o->unk6E = d->box[1] * 2;
+            o->unk70 = d->box[2] * 2;
+            o->unk72 = d->box[3] * 2;
         } else {
-            o->unk64 = 0x1000;
+            o->scale = 0x1000;
         }
     }
     switch (d->clutMode) {
@@ -93,10 +93,10 @@ void func_8003FDD4(Obj *o) {
         o->unk8 = GetClut(d->clutX, d->clutY);
         break;
     case 1:
-        o->unk8 = GetClut(d->clutX, d->clutY + (o->unkC & 0x7F));
+        o->unk8 = GetClut(d->clutX, d->clutY + (o->variant & 0x7F));
         break;
     case 2:
-        o->unk8 = GetClut(D_8007E86C[(o->unkC & 0x7F) * 4], D_8007E86E[(o->unkC & 0x7F) * 4]);
+        o->unk8 = GetClut(D_8007E86C[(o->variant & 0x7F) * 4], D_8007E86E[(o->variant & 0x7F) * 4]);
         break;
 #ifndef VERSION_JP
     case 3:
@@ -113,10 +113,10 @@ void func_8003FDD4(Obj *o) {
     }
     switch (d->texMode) {
     case 0:
-        o->unk24 = *d->tex;
+        o->anim = *d->tex;
         break;
     case 1:
-        o->unk24 = d->tex[o->unkC & 0x7F];
+        o->anim = d->tex[o->variant & 0x7F];
         break;
     }
     func_800229FC(o);
@@ -134,11 +134,11 @@ extern u8 D_8009C34C;
    effect/sound (0x91 also calls func_80029548(100000), probably a score
    bonus). */
 void func_800400E0(Obj *o) {
-    func_80029788(o->unk3, 1, 1);
-    if (!(o->unkC & 0x80)) {
-        func_8002367C(o->unk6B);
+    func_80029788(o->subtype, 1, 1);
+    if (!(o->variant & 0x80)) {
+        func_8002367C(o->brightness);
     }
-    switch (o->unk3) {
+    switch (o->subtype) {
     case 0x3C:
 #ifdef VERSION_JP
         func_8001E31C(0x69, 1);
@@ -169,7 +169,7 @@ void func_800400E0(Obj *o) {
         func_8001E220(0x70, 0, 0);
         break;
     }
-    o->unk4++;
+    o->state++;
 }
 
 /* Apply the health pickup and mirror the capped health to the HUD. */
@@ -185,11 +185,11 @@ void func_80040268(Obj *obj) {
 
         func_800E92D4(100, obj->x.h.i, obj->y.h.i, obj->z.h.i);
         func_8001FFE8(9);
-        if (!(obj->unkC & 0x80)) {
-            func_8002367C(obj->unk6B);
+        if (!(obj->variant & 0x80)) {
+            func_8002367C(obj->brightness);
         }
         /* Reuse the byte temporary for the pickup subtype and health cap. */
-        limit = obj->unkC & 0x7F;
+        limit = obj->variant & 0x7F;
         if (limit == 0) {
             hp = &D_800A5430;
             current = *hp + 1;
@@ -205,18 +205,18 @@ void func_80040268(Obj *obj) {
         mirrored = (u16)D_800A5430;
         D_800A5432 = mirrored;
         D_8009BCD8 = mirrored;
-        obj->unk4++;
+        obj->state++;
     }
 }
 
 /* Item handler: spawn effect at the object position using model table D_8007E868. */
 void func_8004035C(Obj *o) {
-    func_800E92D4(D_8007E868[(o->unkC & 0x7F) * 2], o->x.h.i, o->y.h.i, o->z.h.i);
-    if (!(o->unkC & 0x80)) {
-        func_8002367C(o->unk6B);
+    func_800E92D4(D_8007E868[(o->variant & 0x7F) * 2], o->x.h.i, o->y.h.i, o->z.h.i);
+    if (!(o->variant & 0x80)) {
+        func_8002367C(o->brightness);
     }
     func_8001FFE8(9);
-    o->unk4++;
+    o->state++;
 }
 
 /* Item handler: event 0xF, increments D_8009C1BD only when it equals 3 (odd; probably a stage-progress flag). */
@@ -326,15 +326,15 @@ void func_8004080C(Obj *o) {
     }
     ITEM_FINISH(o);
 #else
-    switch (o->unk5) {
+    switch (o->substate) {
     case 0:
         func_80029788(8, 1, 1);
         func_8001E220(0xA9, 0, 0);
         if (D_8009BCC8 == 0) {
             D_8009C3E3 = 2;
         }
-        if (!(o->unkC & 0x80)) {
-            func_8002367C(o->unk6B);
+        if (!(o->variant & 0x80)) {
+            func_8002367C(o->brightness);
         }
         *(s16 *)((u8 *)o + 0x22) = 300; /* cast keeps it before the global stores */
         D_8009BCA7 = 1;
@@ -343,7 +343,7 @@ void func_8004080C(Obj *o) {
         D_800A539D = 0;
         D_800A539E = 0;
         D_800A539F = 0;
-        o->unk5++;
+        o->substate++;
         break;
     case 1:
         if (--o->unk22 == 0) {
@@ -353,7 +353,7 @@ void func_8004080C(Obj *o) {
             D_800A539D = 0;
             D_800A539E = 0;
             D_800A539F = 0;
-            o->unk4++;
+            o->state++;
         }
         break;
     }
@@ -400,33 +400,33 @@ void func_80040A30(Obj *o) {
 /* Item handler: effect 0xBB, then the object's own event id. */
 void func_80040B28(Obj *o) {
     func_8001E31C(0xBB, 0);
-    func_80029788(o->unk3, 1, 1);
+    func_80029788(o->subtype, 1, 1);
     ITEM_FINISH(o);
 }
 
 /* Item handler: sound 0xF, release, then the object's own event id. */
 void func_80040B98(Obj *o) {
     func_8001E220(0xF, 0, 0);
-    if (!(o->unkC & 0x80)) {
-        func_8002367C(o->unk6B);
+    if (!(o->variant & 0x80)) {
+        func_8002367C(o->brightness);
     }
-    func_80029788(o->unk3, 1, 1);
-    o->unk4++;
+    func_80029788(o->subtype, 1, 1);
+    o->state++;
 }
 
 /* Item handler for ids 0x25..0x2B: collect (event + jingle), then after a
    360-frame timer play a per-item follow-up sound and finish. */
 void func_80040C0C(Obj *o) {
     s32 snd;
-    switch (o->unk5) {
+    switch (o->substate) {
     case 0:
-        func_80029788(o->unk3, 1, 1);
+        func_80029788(o->subtype, 1, 1);
 #ifndef VERSION_JP
-        if (!(o->unkC & 0x80)) {
-            func_8002367C(o->unk6B);
+        if (!(o->variant & 0x80)) {
+            func_8002367C(o->brightness);
         }
 #endif
-        switch (o->unk3) {
+        switch (o->subtype) {
         case 0x25: snd = 0x1D; goto play1;
         case 0x26: snd = 0x35; goto play1;
         case 0x27: snd = 0x7B; goto play1;
@@ -438,11 +438,11 @@ void func_80040C0C(Obj *o) {
             func_8001E31C(snd, 2);
         }
         o->unk22 = 360;
-        o->unk5++;
+        o->substate++;
         break;
     case 1:
         if (--o->unk22 == 0) {
-            switch (o->unk3) {
+            switch (o->subtype) {
             case 0x25: snd = 0x1E; goto play2;
             case 0x26: snd = 0x6F; goto play2;
             case 0x27: snd = 0x7C; goto play2;
@@ -456,7 +456,7 @@ void func_80040C0C(Obj *o) {
 #ifdef VERSION_JP
             ITEM_FINISH(o);
 #else
-            o->unk4++;
+            o->state++;
 #endif
         }
         break;
@@ -465,8 +465,8 @@ void func_80040C0C(Obj *o) {
 
 /* Item handler: own event id only on stage 10 or when unkC == 1. */
 void func_80040DA0(Obj *o) {
-    if (D_8009BCC8 == 10 || o->unkC == 1) {
-        func_80029788(o->unk3, 1, 1);
+    if (D_8009BCC8 == 10 || o->variant == 1) {
+        func_80029788(o->subtype, 1, 1);
     }
     ITEM_FINISH(o);
 }
@@ -479,11 +479,11 @@ extern u8 D_8009C102;
    set the own event and finish; otherwise play a refusal sound, show
    message 0x26 (every 120 frames) and step the state back. */
 void func_80040E24(Obj *o) {
-    switch (o->unk3) {
+    switch (o->subtype) {
     case 0x62:
         if (D_8009C100[0] == 9) {
             func_8001E31C(0x3A, 1);
-            func_80029788(o->unk3, 1, 1);
+            func_80029788(o->subtype, 1, 1);
             ITEM_FINISH(o);
             return;
         }
@@ -491,7 +491,7 @@ void func_80040E24(Obj *o) {
     case 0x63:
         if (D_8009C102 == 9) {
             func_8001E31C(0x5A, 0);
-            func_80029788(o->unk3, 1, 1);
+            func_80029788(o->subtype, 1, 1);
             ITEM_FINISH(o);
             return;
         }
@@ -500,7 +500,7 @@ void func_80040E24(Obj *o) {
     case 0x64:
         if (D_8009C101 == 9) {
             func_8001E31C(0x81, 1);
-            func_80029788(o->unk3, 1, 1);
+            func_80029788(o->subtype, 1, 1);
             ITEM_FINISH(o);
             return;
         }
@@ -513,13 +513,13 @@ void func_80040E24(Obj *o) {
         func_80031124(0x26, 2);
         o->unk22 = 120;
     }
-    o->unk4--;
+    o->state--;
 }
 
 /* Item handler: effect 0x73, then the object's own event id. */
 void func_80040FD8(Obj *o) {
     func_8001E31C(0x73, 0);
-    func_80029788(o->unk3, 1, 1);
+    func_80029788(o->subtype, 1, 1);
     ITEM_FINISH(o);
 }
 
@@ -530,14 +530,14 @@ void func_80041048(Obj *o) {
     flags = &D_8009BCEC;
     *flags |= 0x40;
     func_8001FFE8(0xA);
-    if (!(o->unkC & 0x80)) {
-        func_8002367C(o->unk6B);
+    if (!(o->variant & 0x80)) {
+        func_8002367C(o->brightness);
     }
 #ifndef VERSION_JP
     D_8009C375 = 1;
     D_8009C3FE = 1;
 #endif
-    o->unk4++;
+    o->state++;
 }
 
 /* Item handler: picks event 0x1D/0x18/0x1C depending on three flags. */

@@ -2,13 +2,13 @@
 
 /* Set rotation and subtype bounds, update the object, or release it. */
 void func_80117E90(Obj *obj) {
-    switch (obj->unk4) {
+    switch (obj->state) {
     case 0:
-        obj->unk4++;
+        obj->state++;
         obj->unk84 = 24;
         obj->unk88 = 0;
-        obj->unk8C = obj->unk2E << 4;
-        switch (obj->unk3) {
+        obj->rot = obj->dirFlags << 4;
+        switch (obj->subtype) {
         case 0:
         case 3:
         case 4:
@@ -67,7 +67,7 @@ void func_80117E90(Obj *obj) {
 
 /* Move down in the subtype's camera range, then play a sound. */
 void func_80118024(Obj *obj) {
-    u8 state = obj->unk6;
+    u8 state = obj->substate2;
     u8 *busy;
 
     switch (state) {
@@ -79,15 +79,15 @@ void func_80118024(Obj *obj) {
                 break;
             }
 #endif
-            if (obj->unk3 == 0) {
+            if (obj->subtype == 0) {
                 if ((u32)(*(u16 *)0x1F80016A - 1675) > 68) {
                     break;
                 }
             } else if ((u32)(*(u16 *)0x1F80016A - 2739) > 68) {
                 break;
             }
-            obj->unk6 = state + 1;
-            obj->unk20 = 16;
+            obj->substate2 = state + 1;
+            obj->timer = 16;
             D_8009C26E = 0;
 #ifdef VERSION_JP
             D_8009BCA7 = 1;
@@ -100,12 +100,12 @@ void func_80118024(Obj *obj) {
         break;
     case 1:
         obj->y.h.i += 3;
-        if (--obj->unk20 == -1) {
-            obj->unk6++;
+        if (--obj->timer == -1) {
+            obj->substate2++;
         }
         break;
     case 2:
-        obj->unk6 = state + 1;
+        obj->substate2 = state + 1;
         func_8001FFE8(0xA3);
         break;
     }
@@ -115,38 +115,38 @@ extern u8 D_8009BCC0;
 
 /* Update the moving object and run the delayed sound for subtype 1. */
 void func_8011817C(Obj *obj) {
-    switch (obj->unk4) {
+    switch (obj->state) {
     case 0:
-        obj->unk4++;
+        obj->state++;
         obj->unk84 = 0;
         obj->unk88 = 0x400;
-        obj->unk8C = 0;
-        obj->unk0 = 2;
+        obj->rot = 0;
+        obj->active = 2;
         break;
     case 1:
         func_80022C08(obj, 0x80);
-        if (!(D_8009C62B & 0x20) && obj->unkC) {
-            switch (obj->unk3) {
+        if (!(D_8009C62B & 0x20) && obj->variant) {
+            switch (obj->subtype) {
             case 1:
-                switch (obj->unk5) {
+                switch (obj->substate) {
                 case 0:
                     if (D_8009BCC0 == 1) {
-                        obj->unk5++;
-                        obj->unk20 = 16;
+                        obj->substate++;
+                        obj->timer = 16;
                     }
                     break;
                 case 1:
                     obj->y.h.i += 3;
-                    if (--obj->unk20 == -1) {
-                        obj->unk5++;
+                    if (--obj->timer == -1) {
+                        obj->substate++;
                     }
                     break;
                 case 2:
-                    obj->unk5++;
+                    obj->substate++;
                     func_8001FFE8(0xA3);
                     break;
                 }
-                if (obj->unk5) {
+                if (obj->substate) {
                     break;
                 }
                 /* fall through */
@@ -167,13 +167,13 @@ void func_8011817C(Obj *obj) {
 
 /* Initialize the object bounds by variant, then update or release it. */
 void func_80118334(Obj *obj) {
-    u8 state = obj->unk4;
+    u8 state = obj->state;
 
     switch (state) {
     case 0: {
-        u8 variant = obj->unkC;
+        u8 variant = obj->variant;
 
-        obj->unk4 = state + 1;
+        obj->state = state + 1;
         if (variant == 0) {
             s16 *height = &obj->y.h.i;
             s32 y = *height;
@@ -184,14 +184,14 @@ void func_80118334(Obj *obj) {
             bounds->unk70 = 432;
             bounds->unk72 = 432;
             bounds->unk38 = 400;
-            bounds->unk68 = 0;
+            bounds->onFlaggedCell = 0;
             obj->unk34 = y - 24;
         } else {
-            obj->unk0 = 2;
+            obj->active = 2;
         }
         obj->unk84 = 0;
         obj->unk88 = 0;
-        obj->unk8C = 0;
+        obj->rot = 0;
         break;
     }
     case 1:

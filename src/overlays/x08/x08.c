@@ -4,17 +4,17 @@ extern void (*D_8007C5B8[])(Obj *);
 
 /* Run the current callback and request a transition below the height limit. */
 void func_801151F8(Obj *obj) {
-    u8 state = obj->unk5;
+    u8 state = obj->substate;
 
     switch (state) {
     case 0:
         if (D_8009BCA2 != 0) {
-            obj->unk5 = state + 1;
+            obj->substate = state + 1;
         }
         func_8002CEF8((u8 *)obj);
         break;
     case 1:
-        D_8007C5B8[obj->unk3](obj);
+        D_8007C5B8[obj->subtype](obj);
         if (D_1F800172 < -89) {
             func_80029BD8((u8 *)obj, 1, 0);
         }

@@ -7,16 +7,16 @@ void func_8011546C(Obj *obj) {
     Obj *player = &D_800A5398;
     s16 *y;
 
-    switch (obj->unk5) {
+    switch (obj->substate) {
     case 0:
         if (D_8009BCA2) {
-            obj->unk5++;
+            obj->substate++;
         }
         func_8002A334(obj);
         ((Fix32 *)obj->unk38)->h.i = 0;
         break;
     case 1:
-        D_8007C5D4[obj->unk3](obj);
+        D_8007C5D4[obj->subtype](obj);
         switch (D_8009BCCA) {
         case 1:
 #ifdef VERSION_JP
@@ -29,11 +29,11 @@ void func_8011546C(Obj *obj) {
                     func_80029BD8((u8 *)obj, 1, 1);
                 } else {
                     *seen = 1;
-                    player->unk4 = 5;
-                    player->unk5 = 0x41;
-                    player->unk1 = 0;
-                    player->unk6 = 0;
-                    obj->unk5 = 3;
+                    player->state = 5;
+                    player->substate = 0x41;
+                    player->inView = 0;
+                    player->substate2 = 0;
+                    obj->substate = 3;
                 }
 #ifdef VERSION_JP
             } else if (D_1F800172 < -260) {
@@ -105,13 +105,13 @@ void func_8011546C(Obj *obj) {
         if (--*y < ((s16 *)&obj->unk30)[0]) {
             D_1F8000F0 = (u32)((s16 *)&obj->unk30)[0] << 16;
             *(s16 *)obj->pad48 = 30;
-            obj->unk5++;
+            obj->substate++;
         }
         break;
     case 4:
         if (--*(s16 *)obj->pad48 == -1) {
             *(s16 *)obj->pad48 = 60;
-            obj->unk5++;
+            obj->substate++;
         }
         break;
     case 5:
@@ -121,13 +121,13 @@ void func_8011546C(Obj *obj) {
             D_8009C108 = 0;
             D_8009BCA0.unk4 = 0;
             D_8009BCA0.unk3D = 3;
-            obj->unk5++;
+            obj->substate++;
         }
         /* fall through */
     case 6:
         if (D_8009BCA0.unk3D == 1) {
-            D_1F8001D4->unk4C = 7;
-            D_1F8001D4->unk4E = 0;
+            D_1F8001D4->exitRequest = 7;
+            D_1F8001D4->step = 0;
         }
         y = &D_1F8000F2;
         if (++*y > ((s16 *)&obj->unk30)[1]) {

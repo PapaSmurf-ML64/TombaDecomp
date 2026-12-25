@@ -15,11 +15,11 @@ void func_8011B1CC(Obj *obj) {
     register Obj *link __asm__("$6");
     u8 *state;
 
-    D_8009B698[7] = obj->unk2E;
-    switch (obj->unk6) {
+    D_8009B698[7] = obj->dirFlags;
+    switch (obj->substate2) {
     case 0:
         func_800200EC(4, 127);
-        obj->unk6++;
+        obj->substate2++;
         /* fall through */
     case 1:
         state = D_8009B698;
@@ -28,8 +28,8 @@ void func_8011B1CC(Obj *obj) {
         *(s16 *)(state + 0xE) = 0;
         *(s16 *)(state + 2) = 16;
         obj->unkB2 = source->unk6E;
-        obj->unk2E &= 1;
-        state[6] = source->unk0;
+        obj->dirFlags &= 1;
+        state[6] = source->active;
         D_8009B698[9] = 0;
         *(u16 *)(D_8009B698 + 0x2E) = 0xFFFF;
         *(u16 *)(D_8009B698 + 0x28) = 0xFFFF;
@@ -37,35 +37,35 @@ void func_8011B1CC(Obj *obj) {
         *(s16 *)(D_8009B698 + 0xC) = 0;
         obj->padA8[1] = 1;
         other = D_8009E454;
-        obj->unk40->h.i = obj->unkB8 + (other->unk40->h.i + other->unk30);
+        obj->xRef->h.i = obj->unkB8 + (other->xRef->h.i + other->unk30);
         obj->y.h.i = other->y.h.i + obj->unkBA;
-        obj->unk80 = other->unk40->h.i - obj->unk40->h.i;
-        obj->unk82 = other->y.h.i - obj->y.h.i;
-        obj->unk7C = obj->unkB8;
+        obj->velX = other->xRef->h.i - obj->xRef->h.i;
+        obj->velY = other->y.h.i - obj->y.h.i;
+        obj->velX2 = obj->unkB8;
         obj->unkB0 = 0;
         obj->unk84 = 0;
         obj->unk88 = 0;
-        obj->unk8C = 0;
-        *(s16 *)(D_8009B698 + 0x10) = other->unk40->h.i + obj->unkB8;
+        obj->rot = 0;
+        *(s16 *)(D_8009B698 + 0x10) = other->xRef->h.i + obj->unkB8;
         *(s16 *)(D_8009B698 + 0x12) = other->y.h.i + obj->unkBA;
-        obj->unk24 = D_80010EC8;
+        obj->anim = D_80010EC8;
         func_80022A24(obj, 0);
-        obj->unk20 = 10;
-        obj->unk6++;
+        obj->timer = 10;
+        obj->substate2++;
         /* fall through */
     case 2:
         {
-            s32 angle = ((u32)D_8009E454->unk8C + 1024) & 4095;
+            s32 angle = ((u32)D_8009E454->rot + 1024) & 4095;
             s32 x = (rcos(angle) * (s16)obj->unkBA) >> 12;
             s32 sine = rsin(angle);
             s32 y = sine * (s16)obj->unkBA;
             Obj *reference = D_8009E454;
 
-            obj->unk40->h.i = (u16)reference->unk40->h.i + x + (u16)obj->unkB8 + reference->unk30;
+            obj->xRef->h.i = (u16)reference->xRef->h.i + x + (u16)obj->unkB8 + reference->unk30;
             obj->y.h.i = (u16)reference->y.h.i + (y >> 12);
         }
-        if (--obj->unk20 == 0) {
-            obj->unk6++;
+        if (--obj->timer == 0) {
+            obj->substate2++;
         }
         func_8011B07C(obj);
         break;
@@ -73,26 +73,26 @@ void func_8011B1CC(Obj *obj) {
         func_80022A50(obj);
 #ifdef VERSION_JP
         if (!(D_8009C9D8[0] & 0x5000)) {
-            obj->unk24 = D_80010EC8;
+            obj->anim = D_80010EC8;
             func_80022A24(obj, 0);
             *(u16 *)(D_8009B698 + 0x2E) = 0xFFFF;
             *(u16 *)(D_8009B698 + 0x28) = 0xFFFF;
             *(u16 *)(D_8009B698 + 0x2A) = 0xFFFF;
-            obj->unk7E = 0;
-            if (obj->unk2E & 1) {
+            obj->velY2 = 0;
+            if (obj->dirFlags & 1) {
                 if (D_1F8001FC & 0x8000) {
                     D_8009B698[4] = 1;
                     D_8009E454->unk69 = 4;
                     func_80020058(30, 8);
                     *(s16 *)(D_8009B698 + 0x10) = -((D_8009E454->unk6E << 8) / 24);
-                    obj->unk6++;
+                    obj->substate2++;
                 }
             } else if (D_1F8001FC & 0x2000) {
                 D_8009B698[4] = 1;
                 D_8009E454->unk69 = 4;
                 func_80020058(30, 8);
                 *(s16 *)(D_8009B698 + 0x10) = (D_8009E454->unk6E << 8) / 24;
-                obj->unk6++;
+                obj->substate2++;
             }
         } else {
             if (!(D_1F8001F8 & 15)) {
@@ -109,41 +109,41 @@ void func_8011B1CC(Obj *obj) {
         }
 #else
         if (!(D_8009C9D8[0] & 0x50)) {
-            switch (*(u16 *)obj->unk24) {
+            switch (*(u16 *)obj->anim) {
             case 0x75:
             case 0x149:
             case 0x14A:
             case 0x14B:
                 break;
             default:
-                obj->unk24 = D_80010EC8;
+                obj->anim = D_80010EC8;
                 func_80022A24(obj, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = 0xFFFF;
                 *(u16 *)(D_8009B698 + 0x28) = 0xFFFF;
                 *(u16 *)(D_8009B698 + 0x2A) = 0xFFFF;
                 break;
             }
-            obj->unk7E = 0;
-            if (obj->unk2E & 1) {
+            obj->velY2 = 0;
+            if (obj->dirFlags & 1) {
                 if (D_1F8001FC & 0x80) {
-                    obj->unk20 = 0;
-                    obj->unk24 = D_80010F0C;
+                    obj->timer = 0;
+                    obj->anim = D_80010F0C;
                     func_80022A24(obj, 0);
                     D_8009B698[4] = 1;
                     D_8009E454->unk69 = 4;
                     func_80020058(30, 8);
                     *(s16 *)(D_8009B698 + 0x10) = -((D_8009E454->unk6E << 8) / 24);
-                    obj->unk6++;
+                    obj->substate2++;
                 }
             } else if (D_1F8001FC & 0x20) {
-                obj->unk20 = 0;
-                obj->unk24 = D_80010F0C;
+                obj->timer = 0;
+                obj->anim = D_80010F0C;
                 func_80022A24(obj, 0);
                 D_8009B698[4] = 1;
                 D_8009E454->unk69 = 4;
                 func_80020058(30, 8);
                 *(s16 *)(D_8009B698 + 0x10) = (D_8009E454->unk6E << 8) / 24;
-                obj->unk6++;
+                obj->substate2++;
             }
         } else {
             if (!(D_1F8001F8 & 15)) {
@@ -169,43 +169,43 @@ void func_8011B1CC(Obj *obj) {
             register Obj *probe __asm__("$4") = (Obj *)func_80059B58(obj, 0);
             if (!probe) {
                 obj->padA8[1] = 0;
-                first = D_8009E454->unk94;
+                first = D_8009E454->child;
                 if (first) {
                     child = first;
                     goto checkChild;
 nextChild:
-                    child->unk0 = 3;
-                    child = child->unk94;
+                    child->active = 3;
+                    child = child->child;
 checkChild:
-                    if (child->unk94) {
+                    if (child->child) {
                         goto nextChild;
                     }
-                    child->unk0 = 1;
+                    child->active = 1;
                 }
                 D_8009E454 = probe;
                 D_8009B698[4] = 0;
                 obj->unk9C = 2;
-                obj->unk80 = 0;
-                obj->unk82 = 0;
-                obj->unk7C = 0;
-                obj->unk7E = 0;
+                obj->velX = 0;
+                obj->velY = 0;
+                obj->velX2 = 0;
+                obj->velY2 = 0;
                 obj->unk84 = 0;
-                obj->unk88 = obj->unk2E & 1 ? 240 : 16;
-                obj->unk20 = 10;
-                obj->unk8C = 0;
-                obj->unk5 = 2;
-                obj->unk6 = 3;
+                obj->unk88 = obj->dirFlags & 1 ? 240 : 16;
+                obj->timer = 10;
+                obj->rot = 0;
+                obj->substate = 2;
+                obj->substate2 = 3;
                 break;
             }
             D_8009E454 = probe;
             {
-                s32 angle = ((u32)probe->unk8C + 1024) & 4095;
+                s32 angle = ((u32)probe->rot + 1024) & 4095;
                 s32 x = (rcos(angle) * (s16)obj->unkBA) >> 12;
                 s32 sine = rsin(angle);
                 s32 y = sine * (s16)obj->unkBA;
                 Obj *reference = D_8009E454;
 
-                obj->unk40->h.i = (u16)reference->unk40->h.i + x + (u16)obj->unkB8 + reference->unk30;
+                obj->xRef->h.i = (u16)reference->xRef->h.i + x + (u16)obj->unkB8 + reference->unk30;
                 obj->y.h.i = (u16)reference->y.h.i + (y >> 12);
             }
         }
@@ -213,42 +213,42 @@ checkChild:
         other = (Obj *)func_80059B58(obj, 0);
         if (!other) {
             obj->padA8[1] = 0;
-            first = D_8009E454->unk94;
+            first = D_8009E454->child;
             if (first) {
                 child = first;
                 /* A shared test avoids duplicating the first link check. */
                 goto checkChild;
 nextChild:
-                child->unk0 = 3;
-                child = child->unk94;
+                child->active = 3;
+                child = child->child;
 checkChild:
-                if (child->unk94) {
+                if (child->child) {
                     goto nextChild;
                 }
-                child->unk0 = 1;
+                child->active = 1;
             }
             D_8009E454 = other;
-            obj->unk20 = 0;
+            obj->timer = 0;
             D_8009B698[4] = 0;
             obj->unk9C = 2;
-            obj->unk80 = 0;
-            obj->unk82 = 0;
-            obj->unk7C = 0;
-            obj->unk7E = 0;
+            obj->velX = 0;
+            obj->velY = 0;
+            obj->velX2 = 0;
+            obj->velY2 = 0;
             func_800ED788(obj);
-            obj->unk5 = 2;
-            obj->unk6 = 3;
+            obj->substate = 2;
+            obj->substate2 = 3;
             break;
         }
         D_8009E454 = other;
         {
-            s32 angle = ((u32)D_8009E454->unk8C + 1024) & 4095;
+            s32 angle = ((u32)D_8009E454->rot + 1024) & 4095;
             s32 x = (rcos(angle) * (s16)obj->unkBA) >> 12;
             s32 sine = rsin(angle);
             s32 y = sine * (s16)obj->unkBA;
             Obj *reference = D_8009E454;
 
-            obj->unk40->h.i = (u16)reference->unk40->h.i + x + (u16)obj->unkB8 + reference->unk30;
+            obj->xRef->h.i = (u16)reference->xRef->h.i + x + (u16)obj->unkB8 + reference->unk30;
             obj->y.h.i = (u16)reference->y.h.i + (y >> 12);
         }
 #endif
@@ -259,47 +259,47 @@ checkChild:
     case 4:
         func_80022A50(obj);
         {
-            s32 angle = ((u32)D_8009E454->unk8C + 1024) & 4095;
+            s32 angle = ((u32)D_8009E454->rot + 1024) & 4095;
             s32 x = (rcos(angle) * (s16)obj->unkBA) >> 12;
             s32 sine = rsin(angle);
             s32 y = sine * (s16)obj->unkBA;
             Obj *reference = D_8009E454;
 
-            obj->unk40->h.i = (u16)reference->unk40->h.i + x + (u16)obj->unkB8 + reference->unk30;
+            obj->xRef->h.i = (u16)reference->xRef->h.i + x + (u16)obj->unkB8 + reference->unk30;
             obj->y.h.i = (u16)reference->y.h.i + (y >> 12);
             link = reference;
         }
         obj->unkB8 += (*(s16 *)(D_8009B698 + 0x10) * steps.value[obj->unk88 % 12]) >> 8;
         if (++obj->unk88 >= 12) {
-            obj->unk2E ^= 1;
-            if (obj->unk2E & 1) {
-                obj->unkB8 = obj->unk7C + obj->unkB2;
+            obj->dirFlags ^= 1;
+            if (obj->dirFlags & 1) {
+                obj->unkB8 = obj->velX2 + obj->unkB2;
             } else {
-                obj->unkB8 = obj->unk7C - obj->unkB2;
+                obj->unkB8 = obj->velX2 - obj->unkB2;
             }
             /* Finish the position stores before setting up the animation. */
             do {
-                s32 angle = ((u32)link->unk8C + 1024) & 4095;
+                s32 angle = ((u32)link->rot + 1024) & 4095;
                 s32 x = (rcos(angle) * (s16)obj->unkBA) >> 12;
                 s32 sine = rsin(angle);
                 s32 y = sine * (s16)obj->unkBA;
                 Obj *reference = D_8009E454;
 
-                obj->unk40->h.i = (u16)reference->unk40->h.i + x + (u16)obj->unkB8 + reference->unk30;
+                obj->xRef->h.i = (u16)reference->xRef->h.i + x + (u16)obj->unkB8 + reference->unk30;
                 obj->y.h.i = (u16)reference->y.h.i + (y >> 12);
             } while (0);
             {
                 /* Set both arguments before loading the animation address. */
                 register Obj *target __asm__("$4") = obj;
                 register s32 index __asm__("$5") = 0;
-                obj->unk24 = D_80010EC8;
+                obj->anim = D_80010EC8;
                 func_80022A24(target, index);
             }
-            obj->unk7E = 0;
+            obj->velY2 = 0;
             obj->unk84 = 0;
             obj->unk88 = 0;
             D_8009B698[4] = 0;
-            obj->unk6 = 1;
+            obj->substate2 = 1;
         }
         break;
     }
@@ -312,17 +312,17 @@ void func_8010300C(Obj *obj);
 void func_8011BA78(Obj *obj) {
     s16 aligned;
 
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 1:
-        obj->unk20++;
+        obj->timer++;
         func_8010DE48(obj);
-        obj->unk40->w += obj->unk7C * 256;
-        obj->unk7E += 8;
-        if (obj->unk7E > 0x680) {
-            obj->unk7E = 0x680;
+        obj->xRef->w += obj->velX2 * 256;
+        obj->velY2 += 8;
+        if (obj->velY2 > 0x680) {
+            obj->velY2 = 0x680;
         }
-        if (obj->unk7E < -0x680) {
-            obj->unk7E = -0x680;
+        if (obj->velY2 < -0x680) {
+            obj->velY2 = -0x680;
         }
         func_80022924(obj);
         aligned = 0;
@@ -331,45 +331,45 @@ void func_8011BA78(Obj *obj) {
             obj->y.h.i = D_8009C650->y.h.i - D_8009C650->unk70;
             aligned = 1;
         }
-        if (obj->unk7C < 0) {
-            obj->unk40->h.i -= 8;
-            if (obj->unk40->h.i <= D_8009C650->unk40->h.i) {
-                obj->unk40->h.i = D_8009C650->unk40->h.i;
+        if (obj->velX2 < 0) {
+            obj->xRef->h.i -= 8;
+            if (obj->xRef->h.i <= D_8009C650->xRef->h.i) {
+                obj->xRef->h.i = D_8009C650->xRef->h.i;
                 if (aligned) {
                     func_800EDEBC(obj, 13);
                 }
             }
         } else {
-            obj->unk40->h.i += 8;
-            if (obj->unk40->h.i >= D_8009C650->unk40->h.i) {
-                obj->unk40->h.i = D_8009C650->unk40->h.i;
+            obj->xRef->h.i += 8;
+            if (obj->xRef->h.i >= D_8009C650->xRef->h.i) {
+                obj->xRef->h.i = D_8009C650->xRef->h.i;
                 if (aligned) {
                     func_800EDEBC(obj, 13);
                 }
             }
         }
         if (obj->unk69 || func_800431CC(obj, (s16)(D_8009C650->y.h.i - obj->y.h.i - obj->unk70), 1)
-            || obj->unk20 > 10) {
+            || obj->timer > 10) {
             func_8010300C(obj);
         }
         break;
     case 2:
 #ifdef VERSION_JP
         if (D_8009C9D8[0] & 0x8000) {
-            obj->unk2E = 1;
+            obj->dirFlags = 1;
         }
         if (D_8009C9D8[0] & 0x2000) {
-            obj->unk2E = 0;
+            obj->dirFlags = 0;
         }
 #else
         if (D_8009C9D8[0] & 0x80) {
-            obj->unk2E = 1;
+            obj->dirFlags = 1;
         }
         if (D_8009C9D8[0] & 0x20) {
-            obj->unk2E = 0;
+            obj->dirFlags = 0;
         }
 #endif
-        obj->unk40->h.i = D_8009C650->unk40->h.i;
+        obj->xRef->h.i = D_8009C650->xRef->h.i;
         obj->y.h.i = D_8009C650->y.h.i - D_8009C650->unk70;
         if (D_1F8001FC & D_1F8003C6) {
 #ifdef VERSION_JP
@@ -380,9 +380,9 @@ void func_8011BA78(Obj *obj) {
             obj->unk69 = 0;
             obj->unkAC = 0;
             obj->unkB2 = 0;
-            D_8009C650->unk5 = 1;
-            obj->unk5 = 62;
-            obj->unk6 = 0;
+            D_8009C650->substate = 1;
+            obj->substate = 62;
+            obj->substate2 = 0;
         }
         break;
     }
@@ -403,7 +403,7 @@ s16 func_8011BD20(Obj *obj) {
     check = opposite;
     switch (D_8009E454->unk7A) {
     case 0:
-        if (obj->unk2E & 1) {
+        if (obj->dirFlags & 1) {
             angle &= 4095;
             obj->unkB8 = (rcos(angle) * (D_8009E454->unk6C - 12)) >> 12;
             obj->unkBA = -(rsin(angle) * (D_8009E454->unk6C - 12)) >> 12;
@@ -431,11 +431,11 @@ s16 func_8011BD20(Obj *obj) {
         obj->unkBA = -(rsin(angle) * (D_8009E454->unk6C - 12)) >> 12;
         break;
     case 2:
-        selected = D_8009E454->unk3 == 3 ? angle & 4095 : (angle + 1024) & 4095;
+        selected = D_8009E454->subtype == 3 ? angle & 4095 : (angle + 1024) & 4095;
         angle = selected;
         obj->unkB8 = (rcos(angle) * (D_8009E454->unk6C - 12)) >> 12;
         obj->unkBA = -(rsin(angle) * (D_8009E454->unk6C - 12)) >> 12;
-        if (D_8009E454->unk3 == 3) {
+        if (D_8009E454->subtype == 3) {
             selected = check <= 2560;
         } else {
             selected = check <= 3584;
@@ -474,21 +474,21 @@ void func_8011BFF8(Obj *player) {
     s32 cosine;
     s32 center;
 
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
         func_800EDEBC(obj, 10);
-        obj->unk8C = 0;
+        obj->rot = 0;
         obj->unkB6 = 0;
         *(s16 *)(D_8009B698 + 2) = 0;
         obj->unkAA = 1;
         obj->unkB2 = 0;
-        obj->unk80 = 0;
-        obj->unk82 = 0;
-        center = D_8009E454->unk40->h.i + obj->unkB8;
-        obj->unk40->h.i = (obj->unk2E & 1) ? center + 8 : center - 8;
+        obj->velX = 0;
+        obj->velY = 0;
+        center = D_8009E454->xRef->h.i + obj->unkB8;
+        obj->xRef->h.i = (obj->dirFlags & 1) ? center + 8 : center - 8;
         obj->y.h.i = D_8009E454->y.h.i + obj->unkBA + 8;
         func_800200EC(4, 127);
-        obj->unk6++;
+        obj->substate2++;
         /* fall through */
     case 1:
         func_80022A50(obj);
@@ -514,7 +514,7 @@ void func_8011BFF8(Obj *player) {
             }
             break;
         case 2:
-            if (D_8009E454->unk3 == 3) {
+            if (D_8009E454->subtype == 3) {
                 base = D_8009E454->unk30 & 4095;
             } else {
                 base = (D_8009E454->unk30 + 1024) & 4095;
@@ -538,7 +538,7 @@ void func_8011BFF8(Obj *player) {
         } else if (D_8009C9D8[0] & 0x1000) {
             func_800EDEBC(obj, 45);
             obj->y.w -= 0x18000;
-            func_80043D2C((u8 *)obj, (s16)(obj->unk40->h.i + ((obj->unk2E & 1) ? -4 : 4)),
+            func_80043D2C((u8 *)obj, (s16)(obj->xRef->h.i + ((obj->dirFlags & 1) ? -4 : 4)),
                           (s16)(obj->y.h.i - 21));
             if (!(D_1F8001F8 & 15)) {
                 func_80020058(29, 0);
@@ -556,7 +556,7 @@ void func_8011BFF8(Obj *player) {
         } else if (D_8009C9D8[0] & 0x10) {
             func_800EDEBC(obj, 45);
             obj->y.w -= 0x18000;
-            func_80043D2C((u8 *)obj, (s16)(obj->unk40->h.i + ((obj->unk2E & 1) ? -4 : 4)),
+            func_80043D2C((u8 *)obj, (s16)(obj->xRef->h.i + ((obj->dirFlags & 1) ? -4 : 4)),
                           (s16)(obj->y.h.i - 21));
             if (!(D_1F8001F8 & 15)) {
                 func_80020058(29, 0);
@@ -569,7 +569,7 @@ void func_8011BFF8(Obj *player) {
             obj->y.w += 0x18000;
         }
 #endif
-        if (D_8009E454->unk3 != 3) {
+        if (D_8009E454->subtype != 3) {
             switch (D_8009E454->unk7A) {
             case 1:
                 func_8011D320(obj, D_8009E454, 2, (D_8009E454->unk30 + 1024) & 4095);
@@ -579,14 +579,14 @@ void func_8011BFF8(Obj *player) {
                 break;
             }
         }
-        if (obj->unk69 || func_800436CC((u8 *)obj, obj->unk40->h.i + ((obj->unk2E & 1) ? 9 : -9),
+        if (obj->unk69 || func_800436CC((u8 *)obj, obj->xRef->h.i + ((obj->dirFlags & 1) ? 9 : -9),
                                        obj->y.h.i + 16)) {
-            obj->unk8C = D_80114638[obj->unkB0];
+            obj->rot = D_80114638[obj->unkB0];
             *(s16 *)(D_8009B698 + 2) = 0;
             obj->unkAA = 0;
             obj->unk9E = 0;
-            obj->unk5 = 0;
-            obj->unk6 = 0;
+            obj->substate = 0;
+            obj->substate2 = 0;
             break;
         }
         limit = D_8009E454->y.h.i - angle;
@@ -599,18 +599,18 @@ void func_8011BFF8(Obj *player) {
         case 0:
         case 1:
             base = D_8009E454->unk30;
-            if (obj->unk2E & 1) {
+            if (obj->dirFlags & 1) {
                 {
                     /* Keep the shifted angle separate from the sign-extended offset. */
                     register s32 turn asm("v0");
-                    turn = (u16)obj->unk40->h.i;
+                    turn = (u16)obj->xRef->h.i;
                     turn -= 4;
-                    obj->unk40->h.i = turn;
+                    obj->xRef->h.i = turn;
                     turn = (u32)base << 16;
                     raw = turn >> 16;
                 }
                 if (raw >= 2048) {
-                    obj->unk8C = ((raw + 1024) >> 4) & 255;
+                    obj->rot = ((raw + 1024) >> 4) & 255;
                     angle = raw + 3072;
                     angle &= 4095;
                     angle = 4096 - angle;
@@ -630,7 +630,7 @@ void func_8011BFF8(Obj *player) {
                     angle = offset + ((rsin(secondAngle) * -8) >> 12);
                     break;
                 }
-                obj->unk8C = ((raw + 3072) >> 4) & 255;
+                obj->rot = ((raw + 3072) >> 4) & 255;
                 angle = raw + 1024;
                 angle &= 4095;
                 secondAngle = 4096;
@@ -639,9 +639,9 @@ void func_8011BFF8(Obj *player) {
             }
             {
                 register s32 turn asm("v0");
-                turn = (u16)obj->unk40->h.i;
+                turn = (u16)obj->xRef->h.i;
                 turn += 4;
-                obj->unk40->h.i = turn;
+                obj->xRef->h.i = turn;
                 turn = (u32)base << 16;
                 raw = turn >> 16;
             }
@@ -649,7 +649,7 @@ void func_8011BFF8(Obj *player) {
                 goto leftSide;
             }
             angle = raw + 1024;
-            obj->unk8C = (angle >> 4) & 255;
+            obj->rot = (angle >> 4) & 255;
             angle = 4096 - (angle & 4095);
             cosine = rcos(angle);
             phase = angle;
@@ -664,31 +664,31 @@ void func_8011BFF8(Obj *player) {
             angle = offset + ((rsin(secondAngle) * -8) >> 12);
             break;
         case 2:
-            if (D_8009E454->unk3 == 3) {
+            if (D_8009E454->subtype == 3) {
                 base = D_8009E454->unk30 & 4095;
             } else {
                 base = (D_8009E454->unk30 + 1024) & 4095;
             }
             raw = base;
-            if (obj->unk2E & 1) {
-                obj->unk40->h.i -= 4;
+            if (obj->dirFlags & 1) {
+                obj->xRef->h.i -= 4;
                 if (raw >= 2048) {
-                    obj->unk8C = ((raw + 1024) >> 4) & 255;
+                    obj->rot = ((raw + 1024) >> 4) & 255;
                     angle = raw + 3072;
                     goto projectUpper;
                 }
-                obj->unk8C = ((raw + 3072) >> 4) & 255;
+                obj->rot = ((raw + 3072) >> 4) & 255;
                 angle = raw + 1024;
                 angle &= 4095;
                 secondAngle = 4096;
                 angle = secondAngle - angle;
                 goto projectLower;
             }
-            obj->unk40->h.i += 4;
+            obj->xRef->h.i += 4;
             if (raw <= 2048) {
 leftSide:
                 angle = raw + 3072;
-                obj->unk8C = (angle >> 4) & 255;
+                obj->rot = (angle >> 4) & 255;
                 angle &= 4095;
                 secondAngle = 4096;
                 angle = secondAngle - angle;
@@ -711,7 +711,7 @@ projectLower:
                 break;
             }
             angle = raw + 1024;
-            obj->unk8C = (angle >> 4) & 255;
+            obj->rot = (angle >> 4) & 255;
 projectUpper:
             angle = 4096 - (angle & 4095);
             cosine = rcos(angle);
@@ -730,7 +730,7 @@ projectUpper:
         {
             Obj *actor = obj;
             Obj *segment = D_8009E454;
-            register s32 ox asm("v0") = (u16)obj->unk40->h.i + raw;
+            register s32 ox asm("v0") = (u16)obj->xRef->h.i + raw;
             s32 oy = (u16)obj->y.h.i + angle;
 #ifdef VERSION_JP
             *(s16 *)((u8 *)obj + 0xD8) = ox;
@@ -742,28 +742,28 @@ projectUpper:
             base = func_8011E2B8(actor, segment);
         }
         if (!base) {
-            obj->unk40->h.i = obj->unk40->h.i + ((obj->unk2E & 1) ? 4 : -4);
+            obj->xRef->h.i = obj->xRef->h.i + ((obj->dirFlags & 1) ? 4 : -4);
             obj->unk9E = 0;
-            obj->unk7C = 0;
-            obj->unk7E = 0;
+            obj->velX2 = 0;
+            obj->velY2 = 0;
             obj->unkB2 = 0;
-            obj->unk80 = 0;
-            obj->unk82 = 0;
+            obj->velX = 0;
+            obj->velY = 0;
             *(s16 *)(D_8009B698 + 2) = 0;
             obj->unkAA = 0;
             obj->unkAC = 1;
 #ifdef VERSION_JP
             obj->unk84 = 0;
-            obj->unk88 = obj->unk2E & 1 ? 240 : 16;
-            obj->unk20 = 10;
-            obj->unk8C = 0;
+            obj->unk88 = obj->dirFlags & 1 ? 240 : 16;
+            obj->timer = 10;
+            obj->rot = 0;
 #else
             func_800ED788(obj);
 #endif
-            obj->unk5 = 2;
-            obj->unk6 = 3;
+            obj->substate = 2;
+            obj->substate2 = 3;
         } else {
-            obj->unk40->h.i = D_8009E454->unk40->h.i + obj->unkB8 - raw;
+            obj->xRef->h.i = D_8009E454->xRef->h.i + obj->unkB8 - raw;
             obj->y.h.i = D_8009E454->y.h.i + obj->unkBA - angle;
         }
         break;
@@ -777,9 +777,9 @@ projectUpper:
         obj->unk9E = 0;
         *(s16 *)(D_8009B698 + 2) = 0;
         {
-            register Fix32 *p asm("a0") = obj->unk40;
+            register Fix32 *p asm("a0") = obj->xRef;
             s32 x = p->h.i;
-            s32 dest = x + ((obj->unk2E & 1) ? 16 : -16);
+            s32 dest = x + ((obj->dirFlags & 1) ? 16 : -16);
             /* Store the release position before testing the other buttons. */
             do {
                 p->h.i = dest;
@@ -790,8 +790,8 @@ projectUpper:
                 obj->unkA7 = 1;
             }
         }
-        obj->unk5 = 2;
-        obj->unk6 = 0;
+        obj->substate = 2;
+        obj->substate2 = 0;
     }
 }
 
@@ -800,67 +800,67 @@ void func_8011C914(Obj *obj) {
     s16 aligned;
     Obj *child;
 
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 1:
-        obj->unk20++;
+        obj->timer++;
         obj->y.h.i += 8;
         aligned = 0;
         if (obj->y.h.i + D_8009C650->unk70 > D_8009C650->y.h.i) {
             obj->y.h.i = D_8009C650->y.h.i - D_8009C650->unk70;
             aligned = 1;
         }
-        if (obj->unk7C < 0) {
-            obj->unk40->h.i -= 8;
-            if (obj->unk40->h.i <= D_8009C650->unk40->h.i) {
-                obj->unk40->h.i = D_8009C650->unk40->h.i;
+        if (obj->velX2 < 0) {
+            obj->xRef->h.i -= 8;
+            if (obj->xRef->h.i <= D_8009C650->xRef->h.i) {
+                obj->xRef->h.i = D_8009C650->xRef->h.i;
                 if (aligned) {
                     func_80102978(obj);
                     func_80102AC4(obj);
                 }
             }
         } else {
-            obj->unk40->h.i += 8;
-            if (obj->unk40->h.i >= D_8009C650->unk40->h.i) {
-                obj->unk40->h.i = D_8009C650->unk40->h.i;
+            obj->xRef->h.i += 8;
+            if (obj->xRef->h.i >= D_8009C650->xRef->h.i) {
+                obj->xRef->h.i = D_8009C650->xRef->h.i;
                 if (aligned) {
                     func_80102978(obj);
                     func_80102AC4(obj);
                 }
             }
         }
-        if (obj->unk20 > 10) {
+        if (obj->timer > 10) {
             func_80102978(obj);
             func_80102AC4(obj);
         }
         break;
     case 2:
         /* Read the vertical camera offset after changing X. */
-        *(s32 *)obj->unk40 += D_8009BCAC * 256;
+        *(s32 *)obj->xRef += D_8009BCAC * 256;
         obj->y.w += D_8009BCAE * 256;
 #ifdef VERSION_JP
         if (D_8009C9D8[0] & 0x8000) {
-            obj->unk2E = 1;
+            obj->dirFlags = 1;
         }
         if (D_8009C9D8[0] & 0x2000) {
-            obj->unk2E = 0;
+            obj->dirFlags = 0;
         }
 #else
         func_80042F20(obj);
         if (D_8009C9D8[0] & 0x80) {
-            obj->unk2E = 1;
+            obj->dirFlags = 1;
         }
         if (D_8009C9D8[0] & 0x20) {
-            obj->unk2E = 0;
+            obj->dirFlags = 0;
         }
 #endif
-        D_8009C650->unk2E = obj->unk2E & 1;
-        D_8009C650->unk40->h.i = obj->unk40->h.i;
+        D_8009C650->dirFlags = obj->dirFlags & 1;
+        D_8009C650->xRef->h.i = obj->xRef->h.i;
         D_8009C650->y.h.i = obj->y.h.i + D_8009C650->unk70;
         if (D_1F8001FC & D_1F8003C6) {
             obj->unk69 = 0;
             obj->unkB2 = 0;
-            obj->unk7C = 0;
-            obj->unk7E = 0;
+            obj->velX2 = 0;
+            obj->velY2 = 0;
 #ifdef VERSION_JP
             if (D_8009C9D8[0] & 0x4000) {
 #else
@@ -876,8 +876,8 @@ void func_8011C914(Obj *obj) {
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
             }
             obj->unk9C = 0;
-            obj->unk7E = 0;
-            obj->unk6 = 3;
+            obj->velY2 = 0;
+            obj->substate2 = 3;
         }
         if (obj->y.h.i < obj->unk56 + 16) {
             obj->y.h.i = obj->unk56 + 16;
@@ -887,47 +887,47 @@ void func_8011C914(Obj *obj) {
         if (func_80022A50(obj)) {
             child = func_80018248();
             if (child) {
-                child->unk0 = 1;
-                child->unk2 = 1;
-                child->unk3 = 13;
-                child->unkC = D_8009C650->unk3;
-                child->unk2E = obj->unk2E & 1;
+                child->active = 1;
+                child->type = 1;
+                child->subtype = 13;
+                child->variant = D_8009C650->subtype;
+                child->dirFlags = obj->dirFlags & 1;
 #ifdef VERSION_JP
                 if (D_8009C9D8[0] & 0x4000) {
 #else
                 if (D_8009C9D8[0] & 0x40) {
 #endif
-                    child->unk2E |= 2;
+                    child->dirFlags |= 2;
                 }
                 child->x.h.i = obj->x.h.i;
                 child->y.h.i = obj->y.h.i;
                 child->z.h.i = obj->z.h.i;
-                child->unk40->h.i += obj->unk2E & 1 ? -16 : 16;
+                child->xRef->h.i += obj->dirFlags & 1 ? -16 : 16;
             }
-            obj->unk7E = 0;
+            obj->velY2 = 0;
             func_80020058(34, 35);
-            obj->unk7E = 0;
+            obj->velY2 = 0;
             func_800EDEBC(obj, 29);
-            obj->unk8C = 512;
-            obj->unk6 = 4;
+            obj->rot = 512;
+            obj->substate2 = 4;
         } else {
             func_80104028(obj);
         }
         break;
     case 4:
-        D_8009C650->unk4 = 3;
-        D_8009C650->unk2E = obj->unk2E & 1;
+        D_8009C650->state = 3;
+        D_8009C650->dirFlags = obj->dirFlags & 1;
 #ifdef VERSION_JP
         if (D_8009C9D8[0] & 0x4000) {
 #else
         if (D_8009C9D8[0] & 0x40) {
 #endif
-            D_8009C650->unk2E |= 2;
+            D_8009C650->dirFlags |= 2;
         }
         obj->unk9C = 0;
         obj->unkAC = 0;
-        obj->unk5 = 62;
-        obj->unk6 = 0;
+        obj->substate = 62;
+        obj->substate2 = 0;
         break;
     }
 }
@@ -939,7 +939,7 @@ extern u8 D_800B07D6, D_800B07D2; /* Slot 2 of D_800B07D4 and D_800B07D0. */
 void func_8011CD70(Obj *obj) {
     u8 *trigger;
 
-    switch (obj->unk4) {
+    switch (obj->state) {
     case 0:
         trigger = &D_8009BCA8;
         if (*trigger) {
@@ -954,7 +954,7 @@ void func_8011CD70(Obj *obj) {
                 obj->unk6C = value;
                 obj->unk70 = value;
                 value = 1;
-                obj->unk0 = value;
+                obj->active = value;
                 obj->unk69 = 0;
                 obj->unkA = 0;
                 obj->unkD = value;
@@ -965,17 +965,17 @@ void func_8011CD70(Obj *obj) {
                 obj->unk1E = depth;
                 depth = 0x7ACC;
                 obj->unk8 = depth;
-                obj->unk24 = D_80131064;
+                obj->anim = D_80131064;
                 depth = obj->z.h.i;
                 value = D_1F8002D4[0];
                 obj->unk38 = depth;
-                obj->unk3C = value;
+                obj->model = value;
                 obj->unk22 = 0;
                 func_800229FC(obj);
-                obj->unk4++;
+                obj->state++;
             }
         } else {
-            obj->unk0 = 2;
+            obj->active = 2;
         }
         break;
     case 1:
@@ -984,9 +984,9 @@ void func_8011CD70(Obj *obj) {
         }
         obj->z.h.i = obj->unk38 + (rcos(obj->unk22 & 4095) >> 7);
         if ((obj->unk22 & 4095) > 2048) {
-            obj->unk2E = 0;
+            obj->dirFlags = 0;
         } else {
-            obj->unk2E = 1;
+            obj->dirFlags = 1;
         }
         obj->unk22 += 16;
         break;
@@ -1003,7 +1003,7 @@ void func_8011CD70(Obj *obj) {
         D_800B07D6 = 1;
 #endif
         D_800B07D2 = 30;
-        obj->unk4++;
+        obj->state++;
         break;
     case 3:
         func_8001887C(obj);
@@ -1022,12 +1022,12 @@ void func_8011CF54(Obj *obj, Obj *other) {
     switch (obj->unkAC) {
     case 1:
         if (hit < 3) {
-            other->unk0 = 4;
-            other->unk4 = 2;
-            other->unk5 = 1;
-            other->unk6 = 0;
+            other->active = 4;
+            other->state = 2;
+            other->substate = 1;
+            other->substate2 = 0;
             other->unk69 = 0;
-            other->unk2E = obj->unk2E & 1;
+            other->dirFlags = obj->dirFlags & 1;
 #ifdef VERSION_JP
             *(Obj **)((u8 *)obj + 0xD4) = other;
 #else
@@ -1040,25 +1040,25 @@ void func_8011CF54(Obj *obj, Obj *other) {
     case 0:
     case 3:
 #ifdef VERSION_JP
-        if (!(other->unk0 & 2) && !(obj->unk0 & 2)) {
+        if (!(other->active & 2) && !(obj->active & 2)) {
 #else
-        if (!(other->unk0 & 2) && !D_1F8001A4 && !(obj->unk0 & 2)) {
+        if (!(other->active & 2) && !D_1F8001A4 && !(obj->active & 2)) {
 #endif
-            obj->unk2E = other->unk40->h.i > obj->unk40->h.i;
-            obj->unk0 = 2;
-            obj->unk4 = 2;
-            obj->unk5 = 0;
-            obj->unk6 = 0;
+            obj->dirFlags = other->xRef->h.i > obj->xRef->h.i;
+            obj->active = 2;
+            obj->state = 2;
+            obj->substate = 0;
+            obj->substate2 = 0;
             func_800505B0((u8 *)obj, 1);
         }
         break;
     case 2:
-        if (other->unk0 != 3) {
-            other->unk2E = obj->unk40->h.i > other->unk40->h.i;
-            other->unk0 = 3;
-            other->unk4 = 2;
-            other->unk5 = 0;
-            other->unk6 = 0;
+        if (other->active != 3) {
+            other->dirFlags = obj->xRef->h.i > other->xRef->h.i;
+            other->active = 3;
+            other->state = 2;
+            other->substate = 0;
+            other->substate2 = 0;
             other->unk69 = 0;
         }
         break;
@@ -1072,12 +1072,12 @@ void func_8011D0E0(Obj *obj, Obj *other) {
             u16 facing;
 
             func_800E92D4(0x1F4, other->x.h.i, other->y.h.i, other->z.h.i);
-            other->unk0 = 2;
-            facing = obj->unk2E;
-            other->unk4 = 2;
-            other->unk5 = 2;
-            other->unk6 = 0;
-            other->unk2E = ~facing & 1;
+            other->active = 2;
+            facing = obj->dirFlags;
+            other->state = 2;
+            other->substate = 2;
+            other->substate2 = 0;
+            other->dirFlags = ~facing & 1;
         }
         D_1F80019E = 0;
     }
@@ -1088,10 +1088,10 @@ void func_8011D178(Obj *obj, Obj *other) {
     s32 hit = (s16)func_80051604(obj, other);
 
     if (hit != -1 && hit < 3 && obj->unkAC == 1) {
-        other->unk0 = 2;
-        other->unk4 = 2;
-        other->unk5 = 0;
-        other->unk6 = 0;
+        other->active = 2;
+        other->state = 2;
+        other->substate = 0;
+        other->substate2 = 0;
         other->unk69 = 0;
 #ifdef VERSION_JP
         *(Obj **)((u8 *)obj + 0xD4) = other;
@@ -1130,15 +1130,15 @@ void func_8011D25C(u8 *a, u8 *b) {
 
 /* Record the collision offset and mark the second object on contact. */
 void func_8011D2AC(Obj *obj, Obj *other) {
-    other->unk6A = 0;
+    other->scriptControl = 0;
     if ((s16)func_80059514((u8 *)obj, (u8 *)other)) {
         u16 offset;
         obj->unk9E = 4;
         offset = D_1F8003BC;
         obj->unkBA = 0;
-        obj->unk7E = 0;
+        obj->velY2 = 0;
         obj->unkB8 = offset;
-        other->unk6A = 1;
+        other->scriptControl = 1;
         D_1F80019E = 0;
         D_1F8003C0 = other;
     }
@@ -1182,10 +1182,10 @@ s32 func_8011D320(Obj *obj, Obj *segment, u8 mode, s32 angle) {
     /* A local keeps the padding grouped with the projected height. */
     s32 pad;
 
-    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 45) > 90) {
+    if ((u16)(obj->xRef2->h.i - other->xRef2->h.i + 45) > 90) {
         return 0;
     }
-    rx = obj->unk40->h.i - other->unk40->h.i;
+    rx = obj->xRef->h.i - other->xRef->h.i;
     ay = other->unk6C;
     ax = ay + rx;
     dx = rx;
@@ -1298,13 +1298,13 @@ s32 func_8011D320(Obj *obj, Obj *segment, u8 mode, s32 angle) {
             if (D_8009C62B & 0x40) {
                 if (D_1F8001D2) {
                     if (dx > 0) {
-                        obj->unk40->h.i = other->unk40->h.i + vx;
+                        obj->xRef->h.i = other->xRef->h.i + vx;
 #ifndef VERSION_JP
-                    } else if (other->unk3 == 3) {
-                        obj->unk40->h.i = other->unk40->h.i + vx;
+                    } else if (other->subtype == 3) {
+                        obj->xRef->h.i = other->xRef->h.i + vx;
 #endif
                     } else {
-                        obj->unk40->h.i = other->unk40->h.i - vx;
+                        obj->xRef->h.i = other->xRef->h.i - vx;
                     }
                     return 3;
                 }
@@ -1315,11 +1315,11 @@ s32 func_8011D320(Obj *obj, Obj *segment, u8 mode, s32 angle) {
 #endif
                 obj->y.h.frac = 0;
                 obj->unk69 = 1;
-                obj->unk7E = 0;
+                obj->velY2 = 0;
                 if (obj->unk9E) {
                     return 3;
                 }
-                other->unk7C = dx;
+                other->velX2 = dx;
                 other->unk69 = 1;
                 if ((angle > 1024 && angle <= 2048) || angle > 3072) {
                     step = ((~angle + 1) & 1023U) >> 6;
@@ -1351,7 +1351,7 @@ s32 func_8011D320(Obj *obj, Obj *segment, u8 mode, s32 angle) {
             }
         } else {
 #ifndef VERSION_JP
-            if (obj->unk4 == 1 && obj->unk5 < 2 && (D_8009C62B & 0x40)) {
+            if (obj->state == 1 && obj->substate < 2 && (D_8009C62B & 0x40)) {
                 if (dy < 0) {
                     distance = -dy;
                 } else {
@@ -1363,12 +1363,12 @@ s32 func_8011D320(Obj *obj, Obj *segment, u8 mode, s32 angle) {
                         return 3;
                     }
                     other->unk69 = 1;
-                    other->unk7C = dx;
+                    other->velX2 = dx;
                     obj->y.h.i = other->y.h.i - (y - pad) + (obj->unk72 - obj->unk70);
                     if (dx < 0) {
-                        obj->unk40->h.i -= y;
+                        obj->xRef->h.i -= y;
                     } else {
-                        obj->unk40->h.i += y;
+                        obj->xRef->h.i += y;
                     }
                     return 3;
                 }
@@ -1391,24 +1391,24 @@ s32 func_8011D320(Obj *obj, Obj *segment, u8 mode, s32 angle) {
                     gap = obj->y.h.i - (other->y.h.i - (y - pad) + (obj->unk72 - obj->unk70));
 #endif
                     if (dx > 0) {
-                        base = *(u16 *)&other->unk40->h.i;
+                        base = *(u16 *)&other->xRef->h.i;
                         edge = base + vx;
-                        current = obj->unk40->h.i;
+                        current = obj->xRef->h.i;
                         ay = edge - current + 2;
                         if ((u16)ay >= 8) {
-                            obj->unk40->h.i = current + gap;
+                            obj->xRef->h.i = current + gap;
                         } else {
-                            obj->unk40->h.i = edge;
+                            obj->xRef->h.i = edge;
                         }
                     } else {
-                        base = *(u16 *)&other->unk40->h.i;
+                        base = *(u16 *)&other->xRef->h.i;
                         edge = base - vx;
-                        current = obj->unk40->h.i;
+                        current = obj->xRef->h.i;
                         ay = current - edge + 2;
                         if ((u16)ay >= 8) {
-                            obj->unk40->h.i = current - gap;
+                            obj->xRef->h.i = current - gap;
                         } else {
-                            obj->unk40->h.i = edge;
+                            obj->xRef->h.i = edge;
                         }
                     }
                     return 3;
@@ -1417,11 +1417,11 @@ s32 func_8011D320(Obj *obj, Obj *segment, u8 mode, s32 angle) {
                 obj->y.h.i = other->y.h.i - (v0 = y - pad) + (obj->unk72 - obj->unk70);
 #else
                 obj->y.h.i = other->y.h.i - (y - pad) + (obj->unk72 - obj->unk70);
-                other->unk7C = dx;
+                other->velX2 = dx;
                 other->unk69 = 1;
 #endif
-                if (obj->unk7E < 0) {
-                    obj->unk7E = 0;
+                if (obj->velY2 < 0) {
+                    obj->velY2 = 0;
                 }
             } else {
 #ifdef VERSION_JP
@@ -1440,18 +1440,18 @@ s32 func_8011D320(Obj *obj, Obj *segment, u8 mode, s32 angle) {
     } else {
 #ifdef VERSION_JP
         pad = 12;
-        otherX = other->unk40->h.i;
-        if (otherX + x < obj->unk40->h.i) {
-            if (otherX + (x + pad) < obj->unk40->h.i - (obj->unk6E - obj->unk6C)) {
+        otherX = other->xRef->h.i;
+        if (otherX + x < obj->xRef->h.i) {
+            if (otherX + (x + pad) < obj->xRef->h.i - (obj->unk6E - obj->unk6C)) {
                 return 3;
             }
             if (D_8009C62B & 0x40) {
-                obj->unk40->h.i = otherX + (x + pad) + (obj->unk6E - obj->unk6C);
-                if (obj->unk7E > 0x300) {
-                    obj->unk7E = 0x300;
+                obj->xRef->h.i = otherX + (x + pad) + (obj->unk6E - obj->unk6C);
+                if (obj->velY2 > 0x300) {
+                    obj->velY2 = 0x300;
                 }
             } else {
-                obj->unk40->h.i = otherX + (x + pad) + (obj->unk6E - obj->unk6C);
+                obj->xRef->h.i = otherX + (x + pad) + (obj->unk6E - obj->unk6C);
                 other->unk69 = 1;
                 if ((u16)angle > 2048) {
                     v0 = dy << 16;
@@ -1470,18 +1470,18 @@ s32 func_8011D320(Obj *obj, Obj *segment, u8 mode, s32 angle) {
                 }
             }
         } else if (D_8009C62B & 0x40) {
-            if (otherX + (x - pad) > obj->unk40->h.i + obj->unk6C) {
+            if (otherX + (x - pad) > obj->xRef->h.i + obj->unk6C) {
                 return 3;
             }
-            obj->unk40->h.i = otherX + (x - pad) - obj->unk6C;
-            if (obj->unk7E > 0x300) {
-                obj->unk7E = 0x300;
+            obj->xRef->h.i = otherX + (x - pad) - obj->unk6C;
+            if (obj->velY2 > 0x300) {
+                obj->velY2 = 0x300;
             }
         } else {
-            if (otherX + (x - pad) > obj->unk40->h.i + obj->unk6C) {
+            if (otherX + (x - pad) > obj->xRef->h.i + obj->unk6C) {
                 return 3;
             }
-            obj->unk40->h.i = otherX + (x - pad) - obj->unk6C;
+            obj->xRef->h.i = otherX + (x - pad) - obj->unk6C;
             other->unk69 = 1;
             if ((u16)angle > 2048) {
                 v0 = dy << 16;
@@ -1511,20 +1511,20 @@ s32 func_8011D320(Obj *obj, Obj *segment, u8 mode, s32 angle) {
                 y = 4;
             }
         }
-        otherX = other->unk40->h.i;
-        if (otherX + x < obj->unk40->h.i) {
-            if (otherX + y + x < obj->unk40->h.i - (obj->unk6E - obj->unk6C)) {
+        otherX = other->xRef->h.i;
+        if (otherX + x < obj->xRef->h.i) {
+            if (otherX + y + x < obj->xRef->h.i - (obj->unk6E - obj->unk6C)) {
                 return 3;
             }
             if (D_8009C62B & 0x40) {
-                other->unk7C = dx;
+                other->velX2 = dx;
                 other->unk69 = 1;
-                obj->unk40->h.i = x + (other->unk40->h.i + y) + (obj->unk6E - obj->unk6C);
-                if (obj->unk7E > 0x300) {
-                    obj->unk7E = 0x300;
+                obj->xRef->h.i = x + (other->xRef->h.i + y) + (obj->unk6E - obj->unk6C);
+                if (obj->velY2 > 0x300) {
+                    obj->velY2 = 0x300;
                 }
             } else {
-                obj->unk40->h.i = x + (otherX + y) + (obj->unk6E - obj->unk6C);
+                obj->xRef->h.i = x + (otherX + y) + (obj->unk6E - obj->unk6C);
                 other->unk69 = 1;
                 if ((u16)angle > 2048) {
                     if (dy < 0) {
@@ -1539,18 +1539,18 @@ s32 func_8011D320(Obj *obj, Obj *segment, u8 mode, s32 angle) {
                 }
             }
         } else {
-            if (otherX - y + x > obj->unk40->h.i + obj->unk6C) {
+            if (otherX - y + x > obj->xRef->h.i + obj->unk6C) {
                 return 3;
             }
             if (D_8009C62B & 0x40) {
-                obj->unk40->h.i = x + (otherX - y) - obj->unk6C;
-                other->unk7C = dx;
+                obj->xRef->h.i = x + (otherX - y) - obj->unk6C;
+                other->velX2 = dx;
                 other->unk69 = 1;
-                if (obj->unk7E > 0x300) {
-                    obj->unk7E = 0x300;
+                if (obj->velY2 > 0x300) {
+                    obj->velY2 = 0x300;
                 }
             } else {
-                obj->unk40->h.i = x + (otherX - y) - obj->unk6C;
+                obj->xRef->h.i = x + (otherX - y) - obj->unk6C;
                 other->unk69 = 1;
                 if ((u16)angle > 2048) {
                     if (dy > 0) {
@@ -1579,7 +1579,7 @@ void func_8011DC04(Obj *first, Obj *second) {
         return;
     case 1:
     case 2:
-        func_8011D320(first, second, second->unk3, second->unk30);
+        func_8011D320(first, second, second->subtype, second->unk30);
         func_8011D320(first, second, 2, (second->unk30 + 0x400) & 0xFFF);
         return;
     }
@@ -1609,10 +1609,10 @@ s32 func_8011DCB0(Obj *obj, Obj *other, u8 mode, s32 angle) {
     s16 vx, vy, ax, distance, y;
     s16 axis;
 
-    if ((u16)(obj->unk44->h.i - other->unk44->h.i + 45) > 90) {
+    if ((u16)(obj->xRef2->h.i - other->xRef2->h.i + 45) > 90) {
         return 0;
     }
-    rx = OBJ_PADE4_4(obj) - other->unk40->h.i;
+    rx = OBJ_PADE4_4(obj) - other->xRef->h.i;
     ay = other->unk6C;
     ax = ay + rx;
     dx = rx;
@@ -1723,20 +1723,20 @@ s32 func_8011DCB0(Obj *obj, Obj *other, u8 mode, s32 angle) {
         switch (mode) {
         case 0:
             if (dx < 0) {
-                if (obj->unk2E & 1) {
+                if (obj->dirFlags & 1) {
                     return 0;
                 }
-            } else if (!(obj->unk2E & 1)) {
+            } else if (!(obj->dirFlags & 1)) {
                 return 0;
             }
             break;
         case 1:
         case 2:
             if (vx < 0) {
-                if (obj->unk2E & 1) {
+                if (obj->dirFlags & 1) {
                     return 0;
                 }
-            } else if (!(obj->unk2E & 1)) {
+            } else if (!(obj->dirFlags & 1)) {
                 return 0;
             }
             break;
@@ -1748,18 +1748,18 @@ s32 func_8011DCB0(Obj *obj, Obj *other, u8 mode, s32 angle) {
             obj->unkB8 = vx;
         }
         obj->unkBA = -y + 16;
-        obj->unk7E = 0;
-        other->unk7C = dx;
+        obj->velY2 = 0;
+        other->velX2 = dx;
         other->unk69 = 1;
         other->unk7A = mode;
         D_1F80019E = 0;
         D_1F8003C0 = other;
         return 1;
     }
-    ax = (obj->unk2E & 1) ? 8 : -8;
-    if (obj->unk40->h.i + ax > other->unk40->h.i + point) {
+    ax = (obj->dirFlags & 1) ? 8 : -8;
+    if (obj->xRef->h.i + ax > other->xRef->h.i + point) {
         if (obj->unk9E == 8) {
-            ax = OBJ_PADE4_4(obj) - (other->unk40->h.i + point) + 19;
+            ax = OBJ_PADE4_4(obj) - (other->xRef->h.i + point) + 19;
             if ((u16)ax >= 36) {
                 return 0;
             }
@@ -1768,7 +1768,7 @@ s32 func_8011DCB0(Obj *obj, Obj *other, u8 mode, s32 angle) {
                 return 0;
             }
         } else {
-            ax = OBJ_PADE4_4(obj) - (other->unk40->h.i + point) + 11;
+            ax = OBJ_PADE4_4(obj) - (other->xRef->h.i + point) + 11;
             if ((u16)ax >= 20) {
                 return 0;
             }
@@ -1780,12 +1780,12 @@ s32 func_8011DCB0(Obj *obj, Obj *other, u8 mode, s32 angle) {
         offset = point + 8;
     } else {
         if (obj->unk9E == 8) {
-            ax = OBJ_PADE4_4(obj) - (other->unk40->h.i + point) + 16;
+            ax = OBJ_PADE4_4(obj) - (other->xRef->h.i + point) + 16;
             if ((u16)ax >= 36) {
                 return 0;
             }
         } else {
-            ax = OBJ_PADE4_4(obj) - (other->unk40->h.i + point) + 8;
+            ax = OBJ_PADE4_4(obj) - (other->xRef->h.i + point) + 8;
             if ((u16)ax >= 20) {
                 return 0;
             }
@@ -1807,9 +1807,9 @@ s32 func_8011DCB0(Obj *obj, Obj *other, u8 mode, s32 angle) {
     } else if (dx < 0) {
         dx -= 10;
     }
-    other->unk7C = dx;
+    other->velX2 = dx;
     other->unk7A = mode;
-    obj->unk7E = 0;
+    obj->velY2 = 0;
     obj->unk9E = 8;
     D_1F80019E = 0;
     D_1F8003C0 = other;
@@ -1821,7 +1821,7 @@ s32 func_8011E2B8(Obj *first, Obj *second) {
     if (!(D_8009C62B & 0x40)) {
         return 0;
     }
-    switch (second->unk3) {
+    switch (second->subtype) {
     case 0:
         return func_8011DCB0(first, second, 0, second->unk30);
     case 1:
@@ -1852,10 +1852,10 @@ s32 func_8011E37C(Obj *a, Obj *b, s32 subtype, s32 angle) {
     s32 result;
     u16 direction;
 
-    if ((u16)(a->unk44->h.i - b->unk44->h.i + 45) > 90) {
+    if ((u16)(a->xRef2->h.i - b->xRef2->h.i + 45) > 90) {
         return 0;
     }
-    dx = a->unk40->h.i - b->unk40->h.i;
+    dx = a->xRef->h.i - b->xRef->h.i;
     width = b->unk6C + dx;
     if ((u16)width > b->unk6E) {
         return 0;
@@ -1925,8 +1925,8 @@ s32 func_8011E37C(Obj *a, Obj *b, s32 subtype, s32 angle) {
         if (distance > height) {
             return 0;
         }
-        offset = b->unk40->h.i - dy * x / y;
-        offset = a->unk40->h.i - offset + 6;
+        offset = b->xRef->h.i - dy * x / y;
+        offset = a->xRef->h.i - offset + 6;
         width = a->unk6C + offset;
         if ((u16)width > a->unk6E + 12) {
             return 0;
@@ -1940,7 +1940,7 @@ s32 func_8011E37C(Obj *a, Obj *b, s32 subtype, s32 angle) {
         }
         break;
     case 3:
-        offset = a->unk40->h.i - b->unk40->h.i + 6;
+        offset = a->xRef->h.i - b->xRef->h.i + 6;
         width = a->unk6C + offset;
         if ((u16)width > a->unk6E + 12) {
             return 0;
@@ -1969,24 +1969,24 @@ s32 func_8011E37C(Obj *a, Obj *b, s32 subtype, s32 angle) {
             }
         }
     }
-    if ((u8)(D_8012E610[a->unk2E & 7] - direction) < 128) {
-        b->unk80 = 1536;
+    if ((u8)(D_8012E610[a->dirFlags & 7] - direction) < 128) {
+        b->velX = 1536;
     } else {
-        b->unk80 = -1536;
+        b->velX = -1536;
     }
     result = func_800509F4((u8 *)a, (u8 *)b);
     if (result) {
         if (result >= 4) {
-            if (b->unk80 > 0) {
-                b->unk80 += 1024;
+            if (b->velX > 0) {
+                b->velX += 1024;
             } else {
-                b->unk80 -= 1024;
+                b->velX -= 1024;
             }
         } else if (result >= 2) {
-            if (b->unk80 > 0) {
-                b->unk80 += 512;
+            if (b->velX > 0) {
+                b->velX += 512;
             } else {
-                b->unk80 -= 512;
+                b->velX -= 512;
             }
         }
         func_8001FFE8(5);
@@ -1998,13 +1998,13 @@ s32 func_8011E37C(Obj *a, Obj *b, s32 subtype, s32 angle) {
 
 /* Try the quarter-turn check only when the first check returns zero. */
 void func_8011E838(Obj *first, Obj *second) {
-    switch (second->unk3) {
+    switch (second->subtype) {
     case 0:
         func_8011E37C(first, second, 0, second->unk30);
         break;
     case 1:
     case 2:
-        if (!func_8011E37C(first, second, second->unk3, second->unk30)) {
+        if (!func_8011E37C(first, second, second->subtype, second->unk30)) {
             func_8011E37C(first, second, 2, (second->unk30 + 0x400) & 0xFFF);
         }
         break;
@@ -2025,17 +2025,17 @@ void func_8011E8D4(u8 *a, u8 *b) {
 
 /* Choose the next substate and reset the secondary substate for state 10. */
 void func_8011E91C(Obj *obj) {
-    u8 state = obj->unk5;
+    u8 state = obj->substate;
     u8 next;
 
     if (state == 4 || state == 0x41) {
         next = 0x41;
     } else if (state == 10) {
-        obj->unk5 = 4;
-        obj->unk6 = 3;
+        obj->substate = 4;
+        obj->substate2 = 3;
         return;
     } else {
         next = 0x3F;
     }
-    obj->unk5 = next;
+    obj->substate = next;
 }

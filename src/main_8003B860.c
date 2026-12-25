@@ -15,12 +15,12 @@ void func_8003B860(u8 op) {
 
     switch (op) {
     case 8: take = 1; break;
-    case 9: case 11: take = ctx->unk89 == 0; break;
-    case 10: case 12: take = ctx->unk89 != 0; break;
-    case 14: take = ctx->unk89 == 2; break;
-    case 16: take = ctx->unk89 != 1; break;
-    case 13: take = ctx->unk89 == 1; break;
-    case 15: take = ctx->unk89 != 2; break;
+    case 9: case 11: take = ctx->cmpResult == 0; break;
+    case 10: case 12: take = ctx->cmpResult != 0; break;
+    case 14: take = ctx->cmpResult == 2; break;
+    case 16: take = ctx->cmpResult != 1; break;
+    case 13: take = ctx->cmpResult == 1; break;
+    case 15: take = ctx->cmpResult != 2; break;
     }
     if (take) {
         dst = buf;
@@ -132,11 +132,11 @@ void func_8003BB48(u8 immediate) {
         rhs = value;
     }
     if (lhs == rhs) {
-        ctx->unk89 = 0;
+        ctx->cmpResult = 0;
     } else if (lhs < rhs) {
-        ctx->unk89 = 1;
+        ctx->cmpResult = 1;
     } else {
-        ctx->unk89 = 2;
+        ctx->cmpResult = 2;
     }
     if (!immediate) {
         ctx->pc += 3;
@@ -170,11 +170,11 @@ void func_8003BC34(u8 op) {
     {
         ScriptCtx *c = D_8009E458;
         if (v == 0) {
-            c->unk89 = 0;
+            c->cmpResult = 0;
         } else if (v < 0) {
-            c->unk89 = 1;
+            c->cmpResult = 1;
         } else {
-            c->unk89 = 2;
+            c->cmpResult = 2;
         }
     }
     ctx->pc += 2;
@@ -240,11 +240,11 @@ void func_8003BD28(u8 op) {
     ctx->vars[index] = result;
     current = D_8009E458;
     if (result == 0) {
-        current->unk89 = 0;
+        current->cmpResult = 0;
     } else if (result < 0) {
-        current->unk89 = 1;
+        current->cmpResult = 1;
     } else {
-        current->unk89 = 2;
+        current->cmpResult = 2;
     }
     /* Reuse the operand local to keep the PC load before the immediate test. */
     rhs = ctx->pc;
@@ -257,10 +257,10 @@ void func_8003BD28(u8 op) {
 void func_8003BF18(void) {
     ScriptCtx *ctx = D_8009E458;
     u8 n = D_8009C974[ctx->pc + 1];
-    ctx->unk11D0 = 0;
-    ctx->unk88 = 2;
+    ctx->waitCount = 0;
+    ctx->waitState = 2;
     ctx->pc += 2;
-    ctx->unk11D4 = n;
+    ctx->waitTarget = n;
 }
 
 extern char D_80013798[]; /* "Not Script File" */
@@ -288,7 +288,7 @@ void func_8003BF58(void) {
         D_8009E640[i] = NULL;
     }
     file = *(ScriptHeader **)((u8 *)ctx + 0x80);
-    ctx->unk88 = 0;
+    ctx->waitState = 0;
     ctx->pc = 0;
     h = &hdr;
     *h = *file;
@@ -302,7 +302,7 @@ void func_8003BF58(void) {
     }
     *(ScriptHeader **)((u8 *)ctx + 0x80) = file;
     *(u8 **)((u8 *)ctx + 0x84) = (u8 *)file + 0x88;
-    ctx->unk88 = 0;
+    ctx->waitState = 0;
 }
 
 void func_8003B750(void);
@@ -320,7 +320,7 @@ s32 func_8003C124(u8 op) {
         for (i = 63; i >= 0; i--) {
             D_8009E640[i] = NULL;
         }
-        ctx->unk88 = 0;
+        ctx->waitState = 0;
         ctx->pc = 0;
         result = 0;
         break;
@@ -488,10 +488,10 @@ s32 func_8003C124(u8 op) {
         {
             ScriptCtx *ctx = D_8009E458;
             u8 n = D_8009C974[ctx->pc + 1];
-            ctx->unk11D0 = 0;
-            ctx->unk88 = 2;
+            ctx->waitCount = 0;
+            ctx->waitState = 2;
             ctx->pc += 2;
-            ctx->unk11D4 = n;
+            ctx->waitTarget = n;
         }
         result = 0;
         break;
@@ -501,7 +501,7 @@ s32 func_8003C124(u8 op) {
         for (i = 63; i >= 0; i--) {
             D_8009E640[i] = NULL;
         }
-        ctx->unk88 = 0;
+        ctx->waitState = 0;
         ctx->pc = 0;
         result = 0;
         break;
@@ -527,12 +527,12 @@ void func_8003C5A4(void) {
    until an op returns 0. Returns unk88. */
 u8 func_8003C604(void) {
     ScriptCtx *ctx = D_8009E458;
-    if (ctx->unk88 == 2) {
-        if (++ctx->unk11D0 >= ctx->unk11D4) {
-            ctx->unk88 = 1;
+    if (ctx->waitState == 2) {
+        if (++ctx->waitCount >= ctx->waitTarget) {
+            ctx->waitState = 1;
         }
     }
-    if (ctx->unk88 == 1) {
+    if (ctx->waitState == 1) {
         s32 r;
         do {
             ScriptCtx *c = D_8009E458;
@@ -544,9 +544,9 @@ u8 func_8003C604(void) {
                 r = func_8003E408(op);
             }
         } while (r != 0);
-        return ctx->unk88;
+        return ctx->waitState;
     }
-    return ctx->unk88;
+    return ctx->waitState;
 }
 
 /* Like func_8003C604, but first makes ctx current (code pointer at 0x84). */
@@ -556,12 +556,12 @@ u8 func_8003C6C0(ScriptCtx *arg) {
     D_8009E458 = arg;
     D_8009C974 = code;
     ctx = arg;
-    if (ctx->unk88 == 2) {
-        if (++ctx->unk11D0 >= ctx->unk11D4) {
-            ctx->unk88 = 1;
+    if (ctx->waitState == 2) {
+        if (++ctx->waitCount >= ctx->waitTarget) {
+            ctx->waitState = 1;
         }
     }
-    if (ctx->unk88 == 1) {
+    if (ctx->waitState == 1) {
         s32 r;
         do {
             ScriptCtx *c = D_8009E458;
@@ -573,9 +573,9 @@ u8 func_8003C6C0(ScriptCtx *arg) {
                 r = func_8003E408(op);
             }
         } while (r != 0);
-        return ctx->unk88;
+        return ctx->waitState;
     }
-    return ctx->unk88;
+    return ctx->waitState;
 }
 
 extern u8 D_8009C121;
@@ -691,11 +691,11 @@ void func_8003C9D4(void) {
                 D_8009E458 = &D_8009EBA8;
                 D_8009C974 = *(u8 **)((u8 *)&D_8009EBA8 + 0x84);
                 ctx = &D_8009EBA8;
-                if (ctx->unk88 == 2 && ++ctx->unk11D0 >= ctx->unk11D4) {
-                    ctx->unk88 = 1;
+                if (ctx->waitState == 2 && ++ctx->waitCount >= ctx->waitTarget) {
+                    ctx->waitState = 1;
                 }
-                if (ctx->unk88 != 1) {
-                    status = ctx->unk88;
+                if (ctx->waitState != 1) {
+                    status = ctx->waitState;
                 } else {
                     s32 result;
 
@@ -710,7 +710,7 @@ void func_8003C9D4(void) {
                             result = func_8003E408(op);
                         }
                     } while (result != 0);
-                    status = ctx->unk88;
+                    status = ctx->waitState;
                 }
                 D_8009C858 = status;
             }
@@ -731,11 +731,11 @@ void func_8003C9D4(void) {
                 D_8009E458 = &D_8009EBA8;
                 D_8009C974 = *(u8 **)((u8 *)&D_8009EBA8 + 0x84);
                 ctx = &D_8009EBA8;
-                if (ctx->unk88 == 2 && ++ctx->unk11D0 >= ctx->unk11D4) {
-                    ctx->unk88 = 1;
+                if (ctx->waitState == 2 && ++ctx->waitCount >= ctx->waitTarget) {
+                    ctx->waitState = 1;
                 }
-                if (ctx->unk88 != 1) {
-                    status = ctx->unk88;
+                if (ctx->waitState != 1) {
+                    status = ctx->waitState;
                 } else {
                     s32 result;
 
@@ -750,7 +750,7 @@ void func_8003C9D4(void) {
                             result = func_8003E408(op);
                         }
                     } while (result != 0);
-                    status = ctx->unk88;
+                    status = ctx->waitState;
                 }
                 D_8009C858 = status;
             }
@@ -769,11 +769,11 @@ void func_8003C9D4(void) {
                 D_8009E458 = &D_8009EBA8;
                 D_8009C974 = *(u8 **)((u8 *)&D_8009EBA8 + 0x84);
                 ctx = &D_8009EBA8;
-                if (ctx->unk88 == 2 && ++ctx->unk11D0 >= ctx->unk11D4) {
-                    ctx->unk88 = 1;
+                if (ctx->waitState == 2 && ++ctx->waitCount >= ctx->waitTarget) {
+                    ctx->waitState = 1;
                 }
-                if (ctx->unk88 != 1) {
-                    status = ctx->unk88;
+                if (ctx->waitState != 1) {
+                    status = ctx->waitState;
                 } else {
                     s32 result;
 
@@ -788,7 +788,7 @@ void func_8003C9D4(void) {
                             result = func_8003E408(op);
                         }
                     } while (result != 0);
-                    status = ctx->unk88;
+                    status = ctx->waitState;
                 }
                 D_8009C858 = status;
             }
@@ -806,11 +806,11 @@ void func_8003C9D4(void) {
                 D_8009E458 = &D_8009EBA8;
                 D_8009C974 = *(u8 **)((u8 *)&D_8009EBA8 + 0x84);
                 ctx = &D_8009EBA8;
-                if (ctx->unk88 == 2 && ++ctx->unk11D0 >= ctx->unk11D4) {
-                    ctx->unk88 = 1;
+                if (ctx->waitState == 2 && ++ctx->waitCount >= ctx->waitTarget) {
+                    ctx->waitState = 1;
                 }
-                if (ctx->unk88 != 1) {
-                    status = ctx->unk88;
+                if (ctx->waitState != 1) {
+                    status = ctx->waitState;
                 } else {
                     s32 result;
 
@@ -825,7 +825,7 @@ void func_8003C9D4(void) {
                             result = func_8003E408(op);
                         }
                     } while (result != 0);
-                    status = ctx->unk88;
+                    status = ctx->waitState;
                 }
                 D_8009C858 = status;
             }

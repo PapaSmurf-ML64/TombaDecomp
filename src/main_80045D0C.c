@@ -216,18 +216,18 @@ void func_8004A6A0(Obj *);
 void func_80045EFC(void *p) {
     Obj *obj = p;
 
-    if (!obj->unk1) {
+    if (!obj->inView) {
         return;
     }
     if ((obj->unkA & 0x10) && !PTR(obj, 0xA0)) {
         return;
     }
     if (*(s32 *)&D_8009BCC8 == 9 && D_8009BCA0.unk2C != 32 &&
-        D_8009BCA2 == 1 && obj->z.h.i < 2925 && (obj->unk1C & 0x7F) != 8) {
+        D_8009BCA2 == 1 && obj->z.h.i < 2925 && (obj->dispatchList & 0x7F) != 8) {
         return;
     }
     if (D_8009BCC8 == 10 && (!D_8009BCCA || D_8009BCCA == 4) &&
-        D_8009BCA0.unk2C && (u16)(obj->z.h.i + 9) < 19 && (obj->unk1C & 0x7F) != 8) {
+        D_8009BCA0.unk2C && (u16)(obj->z.h.i + 9) < 19 && (obj->dispatchList & 0x7F) != 8) {
         return;
     }
     if (*(s32 *)&D_8009BCC8 == 6) {
@@ -443,7 +443,7 @@ void func_80046428(void *obj_arg) {
 #ifdef VERSION_JP
     if (*(s32 *)&D_8009BCC8 == 0x10005) {
 #else
-    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->exitRequest != 3) {
 #endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
@@ -475,11 +475,11 @@ void func_80046428(void *obj_arg) {
         return;
     }
 #endif
-    frame = (s16 *)obj->unk3C;
-    frame_idx = *(s16 *)obj->unk24;
+    frame = (s16 *)obj->model;
+    frame_idx = *(s16 *)obj->anim;
     frame += frame_idx * 2;
     screen = D_1F800070;
-    part = (ScreenPart *)(*(volatile s32 *)&obj->unk3C + frame[1]);
+    part = (ScreenPart *)(*(volatile s32 *)&obj->model + frame[1]);
     count = frame[0];
     x = screen;
     y = (u32)screen >> 16;
@@ -496,8 +496,8 @@ void func_80046428(void *obj_arg) {
         }
         func_8003B0D4(obj);
     }
-    back = (obj->unk8C + 128) & 255;
-    angle = obj->unk8C & 255;
+    back = (obj->rot + 128) & 255;
+    angle = obj->rot & 255;
     *(s16 *)(D_8009B698 + 0x18) = x;
     *(s16 *)(D_8009B698 + 0x1A) = y;
     do {
@@ -525,7 +525,7 @@ void func_80046428(void *obj_arg) {
         if (obj->unk9D) {
             facing = (s8)D_8009B698[7];
         } else {
-            facing = obj->unk2E;
+            facing = obj->dirFlags;
         }
         if (facing & 1) {
             dx = -(dx + part->width);
@@ -560,7 +560,7 @@ void func_80046428(void *obj_arg) {
             } else {
                 z = D_1F800074;
             }
-            offset = (obj->unkF + z) * 4;
+            offset = (obj->depth + z) * 4;
             start = (u32)(D_1F8001E0 + 16);
             flag = 0x09000000;
             if (offset < 0) {
@@ -618,7 +618,7 @@ void func_80046CDC(void) {
         while (D_1F800244) {
             obj = *D_1F800218++;
             D_1F800244--;
-            if (obj->unk1) {
+            if (obj->inView) {
                 switch (obj->unkA) {
                 case 0:
                     func_80046EC0(obj);
@@ -685,7 +685,7 @@ void func_80046EC0(Obj *obj) {
 #ifdef VERSION_JP
     if (*(s32 *)&D_8009BCC8 == 0x10005) {
 #else
-    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->exitRequest != 3) {
 #endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
@@ -726,8 +726,8 @@ void func_80046EC0(Obj *obj) {
         trail->x = sx;
         trail->y = sy;
     }
-    angle = obj->unk8C & 0xFF;
-    back = (obj->unk8C + 0x80) & 0xFF;
+    angle = obj->rot & 0xFF;
+    back = (obj->rot + 0x80) & 0xFF;
     {
         /* Keep sel in a0 and tmp/shift in v0 to match retail switch-input allocation. */
         register s16 sel asm("a0");
@@ -1080,7 +1080,7 @@ void func_80046EC0(Obj *obj) {
                 /* Keep ang in s0 across all 3 arms so jump2 cross-jumps at & 0xFF. */
                 register s32 ang asm("s0");
 
-                if (obj->unk2E & 1) {
+                if (obj->dirFlags & 1) {
                     if (D_800A5448 <= 0) {
                         ang = (s16)((D_800A5424 + 0x180) - ta) & 0xFF;
                         dx = func_800229CC(ang, tr);
@@ -1177,10 +1177,10 @@ void func_80046EC0(Obj *obj) {
 #endif
         s32 base = D_800A5424;
 
-        angle = ((obj->unk2E & 1) ? base + 0xC0 : base + 0x40) & 0xFF;
+        angle = ((obj->dirFlags & 1) ? base + 0xC0 : base + 0x40) & 0xFF;
         back = (angle + 0x80) & 0xFF;
     }
-    if (obj->unk2E & 1) {
+    if (obj->dirFlags & 1) {
         s16 dx = -(D_8007EB80 + D_8007EB7C);
         s16 dy = D_8007EB82;
         s32 x1, y1;
@@ -1292,7 +1292,7 @@ void func_80047FC8(Obj *obj_arg) {
 #ifdef VERSION_JP
     if (*(s32 *)&D_8009BCC8 == 0x10005) {
 #else
-    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->exitRequest != 3) {
 #endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
@@ -1325,14 +1325,14 @@ void func_80047FC8(Obj *obj_arg) {
     }
 #endif
     screen = D_1F800070;
-    frame = (s16 *)obj->unk3C;
+    frame = (s16 *)obj->model;
     x = screen;
     y = (u32)screen >> 16;
-    back = (obj->unk8C + 128) & 255;
-    angle = obj->unk8C & 255;
-    frame += *(u16 *)obj->unk24 * 2;
+    back = (obj->rot + 128) & 255;
+    angle = obj->rot & 255;
+    frame += *(u16 *)obj->anim * 2;
     count = frame[0];
-    part = (ScreenPart *)(*(volatile s32 *)&obj->unk3C + frame[1]);
+    part = (ScreenPart *)(*(volatile s32 *)&obj->model + frame[1]);
     do {
         s16 dx = (s8)part->x;
         s16 dy = (s8)part->y;
@@ -1341,7 +1341,7 @@ void func_80047FC8(Obj *obj_arg) {
         q = (ScreenQuad *)D_1F800164;
         width = part->width;
         height = part->height;
-        if (!(obj->unk2E & 1)) {
+        if (!(obj->dirFlags & 1)) {
             q->x0 = ROT_PROJECT(x, D_8007DB88, -dx, -dy, back, 192);
             q->y0 = ROT_PROJECT(y, D_8007D988, -dx, -dy, back, 192);
             q->x1 = ROT_PROJECT(x, D_8007DB88, (width + dx), -dy, angle, 64);
@@ -1362,14 +1362,14 @@ void func_80047FC8(Obj *obj_arg) {
             q->y2 = ROT_PROJECT(y, D_8007D988, (width + dx), (height + dy), angle, 192);
         }
         q->code = 0x2C;
-        if (obj->unk3 == 0) {
+        if (obj->subtype == 0) {
             SetSemiTrans(q, 1);
         } else {
             SetSemiTrans(q, 0);
         }
         ((u16 *)&q->uv1)[1] = obj->unk1E;
         ((u16 *)&q->uv0)[1] = obj->unk8;
-        if (obj->unk3 == 0) {
+        if (obj->subtype == 0) {
             if (obj->unkD & 0x40) {
                 q->r = 0x20;
                 q->g = 0x20;
@@ -1399,7 +1399,7 @@ void func_80047FC8(Obj *obj_arg) {
 
             flag = 0x09000000;
             z = D_1F800074;
-            offset = (obj->unkF + z) * 4;
+            offset = (obj->depth + z) * 4;
             start = (u32)(D_1F8001E0 + 16);
             if (offset < 0) {
                 offset = 0;
@@ -1430,7 +1430,7 @@ void func_800487A4(Obj *obj) {
     ScreenQuad *q;
     s32 visible, failed;
 
-    if (!obj->unk24) {
+    if (!obj->anim) {
         return;
     }
     D_1F800060.x = obj->x.h.i;
@@ -1438,7 +1438,7 @@ void func_800487A4(Obj *obj) {
 #ifdef VERSION_JP
     if (*(s32 *)&D_8009BCC8 == 0x10005) {
 #else
-    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->exitRequest != 3) {
 #endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
@@ -1470,12 +1470,12 @@ void func_800487A4(Obj *obj) {
         return;
     }
 #endif
-    frame = (s16 *)obj->unk3C + *(s16 *)obj->unk24 * 2;
-    part = (ScreenPart *)(*(volatile s32 *)&obj->unk3C + frame[1]);
+    frame = (s16 *)obj->model + *(s16 *)obj->anim * 2;
+    part = (ScreenPart *)(*(volatile s32 *)&obj->model + frame[1]);
     count = frame[0];
     do {
         q = (ScreenQuad *)D_1F800164;
-        if (obj->unk2E & 1) {
+        if (obj->dirFlags & 1) {
             s32 xy = D_1F800070;
             q->x0 = (s8)part->x + xy;
             q->y0 = (s8)part->y + (xy >> 16);
@@ -1555,7 +1555,7 @@ void func_800487A4(Obj *obj) {
                 u32 previous;
 
                 if (obj->unkB) {
-                    offset = obj->unkF * 4;
+                    offset = obj->depth * 4;
                     start = (u32)(D_1F8001E0 + 16);
                     if (offset < 0) {
                         offset = 0;
@@ -1571,7 +1571,7 @@ void func_800487A4(Obj *obj) {
                     }
                 } else {
                     s32 z = D_1F800074;
-                    offset = (obj->unkF + z) * 4;
+                    offset = (obj->depth + z) * 4;
                     start = (u32)(D_1F8001E0 + 16);
                     if (offset < 0) {
                         offset = 0;
@@ -1605,7 +1605,7 @@ void func_80048BF0(Obj *obj) {
     ScreenQuad *q;
     s32 visible, failed;
 
-    if (!obj->unk24) {
+    if (!obj->anim) {
         return;
     }
     D_1F800060.x = obj->x.h.i;
@@ -1613,7 +1613,7 @@ void func_80048BF0(Obj *obj) {
 #ifdef VERSION_JP
     if (*(s32 *)&D_8009BCC8 == 0x10005) {
 #else
-    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->exitRequest != 3) {
 #endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
@@ -1645,16 +1645,16 @@ void func_80048BF0(Obj *obj) {
         return;
     }
 #endif
-    frame = (s16 *)obj->unk3C + *(s16 *)obj->unk24 * 2;
-    part = (ScreenPart *)(*(volatile s32 *)&obj->unk3C + frame[1]);
+    frame = (s16 *)obj->model + *(s16 *)obj->anim * 2;
+    part = (ScreenPart *)(*(volatile s32 *)&obj->model + frame[1]);
     count = frame[0];
     if (obj->unkA == 1) {
         switch (D_1F8001C8 & 1) {
         case 0:
-            scale = (obj->unk64 * ((D_1F8000F6 - obj->z.h.i) * 7 + 0x1000)) >> 12;
+            scale = (obj->scale * ((D_1F8000F6 - obj->z.h.i) * 7 + 0x1000)) >> 12;
             break;
         case 1:
-            scale = (obj->unk64 * ((obj->x.h.i - D_1F8000EE) * 7 + 0x1000)) >> 12;
+            scale = (obj->scale * ((obj->x.h.i - D_1F8000EE) * 7 + 0x1000)) >> 12;
             break;
         }
     } else {
@@ -1662,7 +1662,7 @@ void func_80048BF0(Obj *obj) {
     }
     do {
         q = (ScreenQuad *)D_1F800164;
-        if (obj->unk2E & 1) {
+        if (obj->dirFlags & 1) {
             s32 xy;
             s32 px = *(s8 *)&part->x * scale;
             xy = D_1F800070;
@@ -1754,7 +1754,7 @@ void func_80048BF0(Obj *obj) {
                 u32 previous;
 
                 if (obj->unkB) {
-                    offset = obj->unkF * 4;
+                    offset = obj->depth * 4;
                     start = (u32)(D_1F8001E0 + 16);
                     if (offset < 0) {
                         offset = 0;
@@ -1770,7 +1770,7 @@ void func_80048BF0(Obj *obj) {
                     }
                 } else {
                     s32 z = D_1F800074;
-                    offset = (obj->unkF + z) * 4;
+                    offset = (obj->depth + z) * 4;
                     start = (u32)(D_1F8001E0 + 16);
                     if (offset < 0) {
                         offset = 0;
@@ -1805,7 +1805,7 @@ void func_80049134(Obj *obj) {
     ScreenQuad *q;
     s32 visible, failed;
 
-    if (!obj->unk24) {
+    if (!obj->anim) {
         return;
     }
     D_1F800060.x = obj->x.h.i;
@@ -1813,7 +1813,7 @@ void func_80049134(Obj *obj) {
 #ifdef VERSION_JP
     if (*(s32 *)&D_8009BCC8 == 0x10005) {
 #else
-    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->exitRequest != 3) {
 #endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
@@ -1846,13 +1846,13 @@ void func_80049134(Obj *obj) {
     }
 #endif
     screen = D_1F800070;
-    frame = (s16 *)obj->unk3C;
+    frame = (s16 *)obj->model;
     x = screen;
     y = (u32)screen >> 16;
-    back = (obj->unk8C + 128) & 255;
-    angle = obj->unk8C & 255;
-    frame += *(u16 *)obj->unk24 * 2;
-    part = (ScreenPart *)(*(volatile s32 *)&obj->unk3C + frame[1]);
+    back = (obj->rot + 128) & 255;
+    angle = obj->rot & 255;
+    frame += *(u16 *)obj->anim * 2;
+    part = (ScreenPart *)(*(volatile s32 *)&obj->model + frame[1]);
     D_1F800078 = frame[0];
     do {
         s16 dx = (s8)part->x;
@@ -1862,7 +1862,7 @@ void func_80049134(Obj *obj) {
         q = (ScreenQuad *)D_1F800164;
         width = part->width;
         height = part->height;
-        if (obj->unk2E & 1) {
+        if (obj->dirFlags & 1) {
             q->x0 = ROT_PROJECT(x, D_8007DB88, -dx, -dy, back, 192);
             q->y0 = ROT_PROJECT(y, D_8007D988, -dx, -dy, back, 192);
             q->x1 = ROT_PROJECT(x, D_8007DB88, (width + dx), -dy, angle, 64);
@@ -1925,7 +1925,7 @@ void func_80049134(Obj *obj) {
                 u32 previous;
 
                 if (obj->unkB) {
-                    offset = obj->unkF * 4;
+                    offset = obj->depth * 4;
                     start = (u32)(D_1F8001E0 + 16);
                     if (offset < 0) {
                         offset = 0;
@@ -1941,7 +1941,7 @@ void func_80049134(Obj *obj) {
                     }
                 } else {
                     s32 z = D_1F800074;
-                    offset = (obj->unkF + z) * 4;
+                    offset = (obj->depth + z) * 4;
                     start = (u32)(D_1F8001E0 + 16);
                     if (offset < 0) {
                         offset = 0;
@@ -1977,7 +1977,7 @@ void func_80049994(Obj *obj) {
     ScreenQuad *q;
     s32 visible, failed;
 
-    if (!obj->unk24) {
+    if (!obj->anim) {
         return;
     }
     D_1F800060.x = obj->x.h.i;
@@ -1985,7 +1985,7 @@ void func_80049994(Obj *obj) {
 #ifdef VERSION_JP
     if (*(s32 *)&D_8009BCC8 == 0x10005) {
 #else
-    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->exitRequest != 3) {
 #endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
@@ -2018,29 +2018,29 @@ void func_80049994(Obj *obj) {
     }
 #endif
     {
-        s16 *base = *(s16 * volatile *)&obj->unk3C;
-        u16 *anim = *(u16 * volatile *)&obj->unk24;
+        s16 *base = *(s16 * volatile *)&obj->model;
+        u16 *anim = *(u16 * volatile *)&obj->anim;
         screen = D_1F800070;
         frame = base + *anim * 2;
     }
     y = (u32)screen >> 16;
-    part = (ScreenPart *)(*(volatile s32 *)&obj->unk3C + frame[1]);
+    part = (ScreenPart *)(*(volatile s32 *)&obj->model + frame[1]);
     D_1F800078 = frame[0];
     x = screen;
     if (obj->unkA & 1) {
         switch (D_1F8001C8 & 1) {
         case 0:
-            scale = (obj->unk64 * ((D_1F8000F6 - obj->z.h.i) * 7 + 0x1000)) >> 12;
+            scale = (obj->scale * ((D_1F8000F6 - obj->z.h.i) * 7 + 0x1000)) >> 12;
             break;
         case 1:
-            scale = (obj->unk64 * ((obj->x.h.i - D_1F8000EE) * 7 + 0x1000)) >> 12;
+            scale = (obj->scale * ((obj->x.h.i - D_1F8000EE) * 7 + 0x1000)) >> 12;
             break;
         }
     } else {
         scale = D_1F8002B4;
     }
-    back = (obj->unk8C + 128) & 255;
-    angle = obj->unk8C & 255;
+    back = (obj->rot + 128) & 255;
+    angle = obj->rot & 255;
     do {
         s32 dx = (u32)((s8)part->x * scale - 0x1800) >> 12;
         s32 dy = (u32)((s8)part->y * scale - 0x1800) >> 12;
@@ -2048,7 +2048,7 @@ void func_80049994(Obj *obj) {
         s32 height = (u32)(part->height * scale + 0x1800) >> 12;
 
         q = (ScreenQuad *)D_1F800164;
-        if (obj->unk2E & 1) {
+        if (obj->dirFlags & 1) {
             s16 x0 = dx;
             s16 y0 = dy;
             q->x0 = ROT_PROJECT(x, D_8007DB88, -x0, -y0, back, 192);
@@ -2114,7 +2114,7 @@ void func_80049994(Obj *obj) {
                 u32 previous;
 
                 if (obj->unkB) {
-                    offset = obj->unkF * 4;
+                    offset = obj->depth * 4;
                     start = (u32)(D_1F8001E0 + 16);
                     if (offset < 0) {
                         offset = 0;
@@ -2130,7 +2130,7 @@ void func_80049994(Obj *obj) {
                     }
                 } else {
                     s32 z = D_1F800074;
-                    offset = (obj->unkF + z) * 4;
+                    offset = (obj->depth + z) * 4;
                     start = (u32)(D_1F8001E0 + 16);
                     if (offset < 0) {
                         offset = 0;
@@ -2170,7 +2170,7 @@ void func_8004A300(Obj *obj) {
 #ifdef VERSION_JP
     if (*(s32 *)&D_8009BCC8 == 0x10005) {
 #else
-    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->exitRequest != 3) {
 #endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
@@ -2202,14 +2202,14 @@ void func_8004A300(Obj *obj) {
         return;
     }
 #endif
-    t = (SprFrameRef *)obj->unk3C;
-    t += *(u16 *)obj->unk24;
+    t = (SprFrameRef *)obj->model;
+    t += *(u16 *)obj->anim;
     mode = D_1F800164;
     f = PTR(obj, 0x3C) + t->off;
     n = t->unk0;
     tpage = A16(f, 6);
     SetDrawMode(mode, 0, 0, 0, 0);
-    AddPrim(D_1F8001E0 + D_1F800074 * 4 + (obj->unkF * 4 + 0x10), mode);
+    AddPrim(D_1F8001E0 + D_1F800074 * 4 + (obj->depth * 4 + 0x10), mode);
     D_1F800164 += 12;
     do {
         p = (SprtPrim *)D_1F800164;
@@ -2231,7 +2231,7 @@ void func_8004A300(Obj *obj) {
             if (obj->unkD & 1) {
                 p->clut = obj->unk8;
             }
-            AddPrim(D_1F8001E0 + D_1F800074 * 4 + (obj->unkF * 4 + 0x10), p);
+            AddPrim(D_1F8001E0 + D_1F800074 * 4 + (obj->depth * 4 + 0x10), p);
             D_1F800164 += sizeof(SprtPrim);
         }
         f += 16;
@@ -2239,7 +2239,7 @@ void func_8004A300(Obj *obj) {
     } while (n);
     mode = D_1F800164;
     SetDrawMode(mode, 0, 0, obj->unk1E + tpage, 0);
-    AddPrim(D_1F8001E0 + D_1F800074 * 4 + (obj->unkF * 4 + 0x10), mode);
+    AddPrim(D_1F8001E0 + D_1F800074 * 4 + (obj->depth * 4 + 0x10), mode);
     D_1F800164 += 12;
 }
 
@@ -2259,7 +2259,7 @@ void func_8004A6A0(Obj *obj) {
 #ifdef VERSION_JP
     if (*(s32 *)&D_8009BCC8 == 0x10005) {
 #else
-    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->exitRequest != 3) {
 #endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
@@ -2291,14 +2291,14 @@ void func_8004A6A0(Obj *obj) {
         return;
     }
 #endif
-    t = (SprFrameRef *)obj->unk3C;
-    t += *(u16 *)obj->unk24;
+    t = (SprFrameRef *)obj->model;
+    t += *(u16 *)obj->anim;
     mode = D_1F800164;
     f = PTR(obj, 0x3C) + t->off;
     n = t->unk0;
     tpage = A16(f, 6);
     SetDrawMode(mode, 0, 0, 0, 0);
-    AddPrim(D_1F8001E0 + D_1F800074 * 4 + (obj->unkF * 4 + 0x10), mode);
+    AddPrim(D_1F8001E0 + D_1F800074 * 4 + (obj->depth * 4 + 0x10), mode);
     D_1F800164 += 12;
     do {
         p = (SprtPrim *)D_1F800164;
@@ -2321,10 +2321,10 @@ void func_8004A6A0(Obj *obj) {
                 p->clut = obj->unk8;
             }
             SetShadeTex(p, 0);
-            p->r = obj->unk6B;
-            p->g = obj->unk6B;
-            p->b = obj->unk6B;
-            AddPrim(D_1F8001E0 + D_1F800074 * 4 + (obj->unkF * 4 + 0x10), p);
+            p->r = obj->brightness;
+            p->g = obj->brightness;
+            p->b = obj->brightness;
+            AddPrim(D_1F8001E0 + D_1F800074 * 4 + (obj->depth * 4 + 0x10), p);
             D_1F800164 += sizeof(SprtPrim);
         }
         f += 16;
@@ -2332,7 +2332,7 @@ void func_8004A6A0(Obj *obj) {
     } while (n);
     mode = D_1F800164;
     SetDrawMode(mode, 0, 0, obj->unk1E + tpage, 0);
-    AddPrim(D_1F8001E0 + D_1F800074 * 4 + (obj->unkF * 4 + 0x10), mode);
+    AddPrim(D_1F8001E0 + D_1F800074 * 4 + (obj->depth * 4 + 0x10), mode);
     D_1F800164 += 12;
 }
 
@@ -2395,8 +2395,8 @@ void func_8004AA70(Obj *obj) {
         visible = 0;
     }
     if (visible) {
-        s16 *frame = (s16 *)obj->unk3C + *(u16 *)obj->unk24 * 2;
-        ScreenPart *part = (ScreenPart *)(*(volatile s32 *)&obj->unk3C + frame[1]);
+        s16 *frame = (s16 *)obj->model + *(u16 *)obj->anim * 2;
+        ScreenPart *part = (ScreenPart *)(*(volatile s32 *)&obj->model + frame[1]);
 
         q->code = 0x2D;
         SetSemiTrans(q, obj->unkD >> 7);
@@ -2420,7 +2420,7 @@ void func_8004AA70(Obj *obj) {
                 z = D_1F800070;
             } while (0);
             flag = 0x09000000;
-            offset = (obj->unkF + z) * 4;
+            offset = (obj->depth + z) * 4;
             start = (u32)(D_1F8001E0 + 16);
             if (offset < 0) {
                 offset = 0;
@@ -2478,7 +2478,7 @@ void func_8004AD8C(void) {
         while (D_1F800246) {
             obj = *D_1F80021C++;
             D_1F800246--;
-            if (obj->unk1) {
+            if (obj->inView) {
                 if (obj->unkA == 13) {
                     switch (D_800A539A) {
                     case 0:
@@ -2612,7 +2612,7 @@ void func_8004AFAC(void) {
         while (D_1F80024A) {
             obj = *D_1F800220++;
             D_1F80024A--;
-            if (obj->unk1) {
+            if (obj->inView) {
                 switch (func_80045D0C(obj)) {
                 case 0:
                     func_800487A4(obj);
@@ -2738,7 +2738,7 @@ void func_8004B450(Obj *obj) {
 #ifdef VERSION_JP
     if (*(s32 *)&D_8009BCC8 == 0x10005) {
 #else
-    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->exitRequest != 3) {
 #endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
@@ -2783,12 +2783,12 @@ void func_8004B450(Obj *obj) {
     for (i = 0; i < 6; i++) {
 #endif
         if (((ScoreSlotEntry *)(i * sizeof(ScoreSlotEntry) + (u32)&slots[*(u16 *)&obj->unkC6]))->active > 0) {
-            s16 *frame = (s16 *)obj->unk3C;
-            s16 *anim = (*(s16 ***)D_800A37D0)[((u16 *)&obj->unkB4)[i]];
+            s16 *frame = (s16 *)obj->model;
+            s16 *anim = (*(s16 ***)D_800A37D0)[((u16 *)&obj->animSelect)[i]];
 
             q = (WinPolyFT4 *)D_1F800164;
             frame += anim[0] * 2;
-            part = (u8 *)(*(volatile s32 *)&obj->unk3C + frame[1]);
+            part = (u8 *)(*(volatile s32 *)&obj->model + frame[1]);
             q->code = 0x2D;
             SetSemiTrans(q, 0);
             {
@@ -2838,7 +2838,7 @@ void func_8004B450(Obj *obj) {
             q->tpage = obj->unk1E;
             q->clut = *(u16 *)(part + 2);
             {
-                s32 z = obj->unkF * 4;
+                s32 z = obj->depth * 4;
                 u8 *ot = D_1F8001E0;
                 u32 flag = 0x09000000;
 
@@ -2862,12 +2862,12 @@ void func_8004B450(Obj *obj) {
     }
     {
         /* Keep frame pointer in a2 and part base in v1 to match retail registers. */
-        register s16 *frame asm("a2") = (s16 *)obj->unk3C;
+        register s16 *frame asm("a2") = (s16 *)obj->model;
         register s16 *anim asm("v0") = (s16 *)D_800AFF10;
         register u8 *part_base asm("v1");
 
         q = (WinPolyFT4 *)D_1F800164;
-        part_base = (u8 *)(*(volatile s32 *)&obj->unk3C);
+        part_base = (u8 *)(*(volatile s32 *)&obj->model);
         frame += anim[0] * 2;
         part = part_base + frame[1];
         q->code = 0x2D;
@@ -2918,7 +2918,7 @@ void func_8004B450(Obj *obj) {
         q->tpage = obj->unk1E;
         q->clut = *(u16 *)(part + 2);
         {
-            s32 z = obj->unkF * 4;
+            s32 z = obj->depth * 4;
             u8 *ot = D_1F8001E0;
             u32 flag = 0x09000000;
 
@@ -2943,9 +2943,9 @@ void func_8004B450(Obj *obj) {
 
 /* Draw visible animation parts as screen-space quads, mirroring by facing. */
 void func_8004BAF0(Obj *obj) {
-    s16 *frame = (s16 *)obj->unk3C + *(u16 *)obj->unk24 * 2;
+    s16 *frame = (s16 *)obj->model + *(u16 *)obj->anim * 2;
     /* Reload the frame base before adding the part offset. */
-    ScreenPart *part = (ScreenPart *)(*(volatile s32 *)&obj->unk3C + frame[1]);
+    ScreenPart *part = (ScreenPart *)(*(volatile s32 *)&obj->model + frame[1]);
     s32 count = frame[0];
     ScreenQuad *q;
     s32 visible, failed;
@@ -2954,7 +2954,7 @@ void func_8004BAF0(Obj *obj) {
         q = (ScreenQuad *)D_1F800164;
         /* Both orientations reload the first vertex around the width read.
            Reusing v0 for X keeps the second read after the X2 store. */
-        if (obj->unk2E & 1) {
+        if (obj->dirFlags & 1) {
             q->x0 = obj->x.h.i + (s8)part->x;
             q->y0 = obj->y.h.i + (s8)part->y;
             {
@@ -3040,7 +3040,7 @@ void func_8004BAF0(Obj *obj) {
                     z = obj->z.h.i;
                 } while (0);
                 flag = 0x09000000;
-                offset = (obj->unkF + z) * 4;
+                offset = (obj->depth + z) * 4;
                 start = (u32)(D_1F8001E0 + 16);
                 if (offset < 0) {
                     offset = 0;
@@ -3533,7 +3533,7 @@ void func_8004CC84(Obj *obj_arg) {
 #ifdef VERSION_JP
     if (*(s32 *)&D_8009BCC8 == 0x10005) {
 #else
-    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->exitRequest != 3) {
 #endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
@@ -3567,23 +3567,23 @@ void func_8004CC84(Obj *obj_arg) {
 #endif
 #ifdef VERSION_JP
     {
-        register u16 *anim asm("v0") = *(u16 * volatile *)&obj->unk24;
-        register s16 *base asm("v1") = *(s16 * volatile *)&obj->unk3C;
+        register u16 *anim asm("v0") = *(u16 * volatile *)&obj->anim;
+        register s16 *base asm("v1") = *(s16 * volatile *)&obj->model;
         u32 idx;
         xy = D_1F800070;
         if (base) {
-            part = (u8 *)(*(volatile s32 *)&obj->unk3C);
+            part = (u8 *)(*(volatile s32 *)&obj->model);
         } else {
-            part = (u8 *)(*(volatile s32 *)&obj->unk3C);
+            part = (u8 *)(*(volatile s32 *)&obj->model);
         }
         idx = *anim;
         q = (WinPolyFT4 *)D_1F800164;
         base += idx * 2;
         part += base[1];
         q->code = 0x2C;
-        q->r = obj->unkB4;
-        q->g = obj->unkB4;
-        q->b = obj->unkB4;
+        q->r = obj->animSelect;
+        q->g = obj->animSelect;
+        q->b = obj->animSelect;
         SetSemiTrans(q, 1);
     }
 #else
@@ -3594,15 +3594,15 @@ void func_8004CC84(Obj *obj_arg) {
         register WinPolyFT4 *q_arg asm("a0");
         register u16 b asm("v0");
 
-        anim = *(u16 * volatile *)&obj->unk24;
-        base = *(s16 * volatile *)&obj->unk3C;
+        anim = *(u16 * volatile *)&obj->anim;
+        base = *(s16 * volatile *)&obj->model;
         xy = D_1F800070;
         /* Identical-arm branch collapses in jump2 after keeping base and xy loads before part and q. */
         if (base) {
-            part = (u8 *)(*(volatile s32 *)&obj->unk3C);
+            part = (u8 *)(*(volatile s32 *)&obj->model);
             q = (WinPolyFT4 *)D_1F800164;
         } else {
-            part = (u8 *)(*(volatile s32 *)&obj->unk3C);
+            part = (u8 *)(*(volatile s32 *)&obj->model);
             q = (WinPolyFT4 *)D_1F800164;
         }
         {
@@ -3615,14 +3615,14 @@ void func_8004CC84(Obj *obj_arg) {
            and loading b before part += part_off. */
         if (xy) {
             q->code = 0x2C;
-            q->r = obj->unkB4;
-            q->g = obj->unkB4;
-            b = obj->unkB4;
+            q->r = obj->animSelect;
+            q->g = obj->animSelect;
+            b = obj->animSelect;
         } else {
             q->code = 0x2C;
-            q->r = obj->unkB4;
-            q->g = obj->unkB4;
-            b = obj->unkB4;
+            q->r = obj->animSelect;
+            q->g = obj->animSelect;
+            b = obj->animSelect;
         }
         part += part_off;
         q->b = b;
@@ -3693,7 +3693,7 @@ void func_8004CC84(Obj *obj_arg) {
             flag = 0x09000000;
             *(u16 *)((u8 *)q + 0xE) = clut;
         }
-        offset = (obj->unkF + z) * 4;
+        offset = (obj->depth + z) * 4;
         start = (u32)(D_1F8001E0 + 16);
         if (offset < 0) {
             offset = 0;
@@ -4037,10 +4037,10 @@ void func_8004DD14(void) {
                 }
                 break;
             case 4:
-                if (D_8009BCA0.unk28 == 4) {
+                if (D_8009BCA0.stage == 4) {
                     func_8011DA28(obj);
                 }
-                if (D_8009BCA0.unk28 == 12) {
+                if (D_8009BCA0.stage == 12) {
                     func_80116308(obj);
                 }
                 break;
@@ -4070,10 +4070,10 @@ void func_8004DD14(void) {
                 }
                 break;
             case 4:
-                if (D_8009BCA0.unk28 == 4) {
+                if (D_8009BCA0.stage == 4) {
                     func_8011DA28(obj);
                 }
-                if (D_8009BCA0.unk28 == 12) {
+                if (D_8009BCA0.stage == 12) {
                     func_80116308(obj);
                 }
                 break;
@@ -4099,8 +4099,8 @@ void func_8004DFA0(Obj *obj) {
     SetDrawMode(mode, 0, 0, 0, 0);
     AddPrim(D_1F8001E0 + (depth * 4 + 0xC90), mode);
     D_1F800164 += 12;
-    t = (SprFrameRef *)obj->unk3C;
-    t += *(u16 *)obj->unk24;
+    t = (SprFrameRef *)obj->model;
+    t += *(u16 *)obj->anim;
     f = PTR(obj, 0x3C) + t->off;
     n = t->unk0;
     tpage = A16(f, 6);
@@ -4152,7 +4152,7 @@ void func_8004F510(TileRect *rect, u8 r, u8 g, u8 b);
 
 /* Emit each sprite part and its draw mode at the object's ordering-table depth. */
 void func_8004E244(Obj *obj) {
-    SpritePart *part = D_8007EBEC[obj->unk3];
+    SpritePart *part = D_8007EBEC[obj->subtype];
     SprtPrim *p;
     u8 *mode;
 #ifdef VERSION_EU
@@ -4178,11 +4178,11 @@ void func_8004E244(Obj *obj) {
         p->u = part->u;
         p->v = part->v;
         p->clut = GetClut(part->clutX, part->clutY);
-        AddPrim(D_1F8001E0 + (obj->unkF * 4 + 0xC90), p);
+        AddPrim(D_1F8001E0 + (obj->depth * 4 + 0xC90), p);
         D_1F800164 += sizeof(SprtPrim);
         mode = D_1F800164;
         SetDrawMode(mode, 0, 0, part->tpage, 0);
-        AddPrim(D_1F8001E0 + (obj->unkF * 4 + 0xC90), mode);
+        AddPrim(D_1F8001E0 + (obj->depth * 4 + 0xC90), mode);
         D_1F800164 += 12;
         part++;
     }

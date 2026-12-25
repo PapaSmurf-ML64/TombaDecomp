@@ -133,7 +133,7 @@ void func_80021340(void) {
     D_8009C8B0 = 0;
     mode = 0x80;
     LOADER_STATE = 0;
-    D_1F8001D4->unk4A = 0;
+    D_1F8001D4->mode = 0;
     while (!CdControl(14, &mode, 0)) {
     }
     for (;;) {
@@ -251,28 +251,28 @@ void func_80021340(void) {
             break;
         case 5:
 #endif
-            switch (D_1F8001D4->unk4A) {
+            switch (D_1F8001D4->mode) {
             case 0:
                 switch (D_1F80028C->flags & 15) {
                 case 0:
                     switch (D_1F80028C->tag & 0xF0) {
-                    case 0x10: D_1F8001D4->unk4A = 2; break;
-                    case 0x90: D_1F8001D4->unk4A = 5; break;
+                    case 0x10: D_1F8001D4->mode = 2; break;
+                    case 0x90: D_1F8001D4->mode = 5; break;
                     }
                     break;
                 case 1:
-                    D_1F8001D4->unk4A++;
+                    D_1F8001D4->mode++;
                     break;
                 case 2:
                 case 4:
                     if ((D_1F80028C->tag & 0xF0) == 0x90) {
-                        D_1F8001D4->unk4A = 5;
+                        D_1F8001D4->mode = 5;
                     } else {
                         goto finish;
                     }
                     break;
                 case 3:
-                    D_1F8001D4->unk4A = 4;
+                    D_1F8001D4->mode = 4;
                     break;
                 }
                 break;
@@ -282,7 +282,7 @@ void func_80021340(void) {
                 } else {
                     func_8003EF50((void *)D_1F800288->b, D_800A3348);
                 }
-                D_1F8001D4->unk4A++;
+                D_1F8001D4->mode++;
                 /* Fall through to upload the decompressed image. */
             case 2:
                 /* Image descriptors pack the rectangle into the size and offset words. */
@@ -295,7 +295,7 @@ void func_80021340(void) {
                 } else {
                     LoadImage(&rect, D_800A3348);
                 }
-                D_1F8001D4->unk4A++;
+                D_1F8001D4->mode++;
                 break;
             case 3:
 #ifndef VERSION_JP
@@ -401,7 +401,7 @@ void func_80021340(void) {
                 }
 #endif
             finish:
-                D_1F8001D4->unk4A = 0;
+                D_1F8001D4->mode = 0;
                 LOADER_STATE++;
                 break;
             }
@@ -424,7 +424,7 @@ void func_80021340(void) {
                 func_80017208();
             } else {
                 LOADER_STATE = 1;
-                D_1F8001D4->unk4A = 0;
+                D_1F8001D4->mode = 0;
             }
             break;
 #endif

@@ -45,7 +45,7 @@ s32 func_800459E0(Obj *obj, s32 *screen, s32 *depth) {
 s32 func_800459E0(Obj *obj, s32 *screen, s32 *depth) {
     D_1F800060.x = obj->x.h.i;
     D_1F800060.y = obj->y.h.i;
-    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->unk4C != 3) {
+    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->exitRequest != 3) {
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
         D_1F800060.z = obj->z.h.i;

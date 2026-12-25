@@ -10,16 +10,16 @@ void func_80117894(Obj *);
 
 /* Dispatch the effect variant and emit paired or periodic children. */
 void func_80117AB0(Obj *obj) {
-    u8 state = obj->unk4;
+    u8 state = obj->state;
     Obj *child;
     s32 i;
 
     switch (state) {
     case 0:
-        obj->unk4 = state + 1;
+        obj->state = state + 1;
         break;
     case 1:
-        switch (obj->unk3) {
+        switch (obj->subtype) {
         case 0:
             func_80116DF8(obj);
             break;
@@ -30,20 +30,20 @@ void func_80117AB0(Obj *obj) {
             func_80117398(obj);
             break;
         case 3:
-            if (--obj->unk20 == -1) {
-                obj->unk4 = 3;
+            if (--obj->timer == -1) {
+                obj->state = 3;
             }
             for (i = 0; i < 2; i++) {
                 child = func_800183E4();
                 if (child != NULL) {
-                    child->unk0 = 1;
-                    child->unk2 = 0x61;
-                    child->unk3 = 4;
-                    child->unkC = obj->unk20;
+                    child->active = 1;
+                    child->type = 0x61;
+                    child->subtype = 4;
+                    child->variant = obj->timer;
                     child->unkA = 20;
-                    child->unk40->h.i = obj->unk40->h.i;
+                    child->xRef->h.i = obj->xRef->h.i;
                     child->y.h.i = obj->y.h.i;
-                    child->unk44->h.i = obj->unk44->h.i;
+                    child->xRef2->h.i = obj->xRef2->h.i;
                 }
             }
             break;
@@ -51,25 +51,25 @@ void func_80117AB0(Obj *obj) {
             func_801176E0(obj);
             break;
         case 5: {
-            u8 substate = obj->unk5;
+            u8 substate = obj->substate;
             switch (substate) {
             case 0:
-                obj->unk5 = substate + 1;
-                obj->unk20 = 0;
+                obj->substate = substate + 1;
+                obj->timer = 0;
                 break;
             case 1:
                 if (!(D_1F8001F8 & 3)) {
                     child = func_800183E4();
                     if (child != NULL) {
-                        child->unk0 = 1;
-                        child->unk2 = 0x61;
-                        child->unk3 = 6;
+                        child->active = 1;
+                        child->type = 0x61;
+                        child->subtype = 6;
                         child->unkA = 22;
-                        child->unkC = obj->unk20;
-                        child->unk40->h.i = obj->unk40->h.i;
+                        child->variant = obj->timer;
+                        child->xRef->h.i = obj->xRef->h.i;
                         child->y.h.i = obj->y.h.i;
-                        child->unk44->h.i = obj->unk44->h.i;
-                        obj->unk20++;
+                        child->xRef2->h.i = obj->xRef2->h.i;
+                        obj->timer++;
                     }
                 }
                 break;
@@ -121,7 +121,7 @@ void func_80117D3C(Obj *obj) {
 
     rotMat = &D_1F800020;
     func_80024AEC(rotMat);
-    RotMatrixZ(obj->unk8C, rotMat);
+    RotMatrixZ(obj->rot, rotMat);
     RotMatrixX(obj->unk84, rotMat);
     RotMatrixY(obj->unk88, rotMat);
     pos = &D_1F800068;
@@ -139,7 +139,7 @@ void func_80117D3C(Obj *obj) {
 
     poly = (X14PolyG3 *)D_1F800164;
     poly->code = 0x33;
-    if (obj->unk3 == 0) {
+    if (obj->subtype == 0) {
         u8 c;
 
         poly->b0 = 0;
@@ -152,10 +152,10 @@ void func_80117D3C(Obj *obj) {
         poly->b2 = c;
         poly->g2 = c;
         poly->r2 = c;
-    } else if (obj->unk3 == 4) {
+    } else if (obj->subtype == 4) {
         switch (*(s16 *)&obj->unkAC) {
         case 0: {
-            u16 c0 = obj->unk74;
+            u16 c0 = obj->animIndex;
             u16 c1;
             u16 c2;
             u8 q;
@@ -164,7 +164,7 @@ void func_80117D3C(Obj *obj) {
             q = (u8)c0 / 3U;
             poly->g0 = q;
             poly->r0 = q;
-            c1 = obj->unk76;
+            c1 = obj->animStartFrame;
             poly->b1 = c1;
             q = (u8)c1 / 3U;
             poly->g1 = q;
@@ -177,14 +177,14 @@ void func_80117D3C(Obj *obj) {
             break;
         }
         case 1: {
-            u16 c0 = obj->unk74;
+            u16 c0 = obj->animIndex;
             u16 c1;
             u16 c2;
 
             poly->b0 = c0;
             poly->g0 = c0;
             poly->r0 = c0;
-            c1 = obj->unk76;
+            c1 = obj->animStartFrame;
             poly->b1 = c1;
             poly->g1 = c1;
             poly->r1 = c1;
@@ -195,14 +195,14 @@ void func_80117D3C(Obj *obj) {
             break;
         }
         case 2: {
-            u8 c0 = *(u8 *)&obj->unk74;
+            u8 c0 = *(u8 *)&obj->animIndex;
             u8 c1;
             u8 c2;
 
             poly->b0 = 0;
             poly->g0 = c0;
             poly->r0 = c0;
-            c1 = *(u8 *)&obj->unk76;
+            c1 = *(u8 *)&obj->animStartFrame;
             poly->b1 = 0;
             poly->g1 = c1;
             poly->r1 = c1;
@@ -215,16 +215,16 @@ void func_80117D3C(Obj *obj) {
         }
     }
 
-    gte_ldv3(&obj->unkB4, obj->padBC, &obj->unkC4);
+    gte_ldv3(&obj->animSelect, obj->padBC, &obj->unkC4);
     gte_rtpt();
     gte_stsxy3_m(*(u32 *)&poly->x0, *(u32 *)&poly->x1, *(u32 *)&poly->x2);
     gte_avsz3();
     gte_stotz(&D_1F800070);
 
     if (obj->unkB != 0) {
-        func_80045C00(&poly->tag, D_1F8001E0 + 0x10, D_1F800070, obj->unkF, 0x06000000);
+        func_80045C00(&poly->tag, D_1F8001E0 + 0x10, D_1F800070, obj->depth, 0x06000000);
     } else {
-        func_80045BA4(&poly->tag, D_1F8001E0 + 0x10, D_1F800070, obj->unkF, 0x06000000);
+        func_80045BA4(&poly->tag, D_1F8001E0 + 0x10, D_1F800070, obj->depth, 0x06000000);
     }
     D_1F800164 += sizeof(*poly);
     mode = D_1F800164;
@@ -234,9 +234,9 @@ void func_80117D3C(Obj *obj) {
     SetDrawMode(mode, 0, 0, (GetGraphType() == 1 || GetGraphType() == 2) ? 0x80 : 0x20, NULL);
 #endif
     if (obj->unkB != 0) {
-        AddPrim(D_1F8001E0 + (obj->unkF * 4 + 0x10), mode);
+        AddPrim(D_1F8001E0 + (obj->depth * 4 + 0x10), mode);
     } else {
-        AddPrim(D_1F8001E0 + (D_1F800070 * 4 + 0x10) + obj->unkF * 4, mode);
+        AddPrim(D_1F8001E0 + (D_1F800070 * 4 + 0x10) + obj->depth * 4, mode);
     }
     D_1F800164 += 0xC;
 }
@@ -254,7 +254,7 @@ void func_8011812C(Obj *obj) {
 
     rotMat = &D_1F800020;
     func_80024AEC(rotMat);
-    RotMatrixZ(obj->unk8C, rotMat);
+    RotMatrixZ(obj->rot, rotMat);
     RotMatrixX(obj->unk84, rotMat);
     RotMatrixY(obj->unk88, rotMat);
     pos = &D_1F800068;
@@ -272,12 +272,12 @@ void func_8011812C(Obj *obj) {
 
     poly = (X14PolyG4 *)D_1F800164;
     poly->code = 0x3B;
-    c0 = obj->unk74;
+    c0 = obj->animIndex;
     poly->b0 = c0;
     q = (u8)c0 / 3U;
     poly->g0 = q;
     poly->r0 = q;
-    c1 = obj->unk76;
+    c1 = obj->animStartFrame;
     poly->b1 = c1;
     q = (u8)c1 / 3U;
     poly->g1 = q;
@@ -294,7 +294,7 @@ void func_8011812C(Obj *obj) {
     poly->r3 = q;
 
     v3 = &obj->unkCC;
-    gte_ldv3(&obj->unkB4, obj->padBC, &obj->unkC4);
+    gte_ldv3(&obj->animSelect, obj->padBC, &obj->unkC4);
     gte_rtpt();
     gte_stsxy3_m(*(u32 *)&poly->x0, *(u32 *)&poly->x1, *(u32 *)&poly->x2);
     gte_ldv0(v3);
@@ -303,7 +303,7 @@ void func_8011812C(Obj *obj) {
     gte_stotz(&D_1F800070);
     gte_stsxy(&poly->x3);
 
-    func_80045BA4(&poly->tag, D_1F8001E0 + 0x10, D_1F800070, obj->unkF, 0x08000000);
+    func_80045BA4(&poly->tag, D_1F8001E0 + 0x10, D_1F800070, obj->depth, 0x08000000);
     D_1F800164 += sizeof(*poly);
     mode = D_1F800164;
 #ifdef VERSION_EU
@@ -311,7 +311,7 @@ void func_8011812C(Obj *obj) {
 #else
     SetDrawMode(mode, 0, 0, (GetGraphType() == 1 || GetGraphType() == 2) ? 0x80 : 0x20, NULL);
 #endif
-    AddPrim(D_1F8001E0 + (D_1F800070 * 4 + 0x10) + obj->unkF * 4, mode);
+    AddPrim(D_1F8001E0 + (D_1F800070 * 4 + 0x10) + obj->depth * 4, mode);
     D_1F800164 += 0xC;
 }
 #endif
@@ -320,34 +320,34 @@ extern s32 D_8009BCBC;
 
 /* Spin at constant speed, then reverse direction over a timed cycle. */
 void func_80118420(Obj *obj) {
-    u8 state = obj->unk6;
+    u8 state = obj->substate2;
 
     switch (state) {
     case 0:
-        obj->unk6 = state + 1;
-        obj->unk20 = 600;
-        obj->unk80 = 0x1800;
+        obj->substate2 = state + 1;
+        obj->timer = 600;
+        obj->velX = 0x1800;
         obj->unk84 = 0;
         obj->unk88 = 0;
-        obj->unk8C = 0;
-        obj->unk7C = -64;
-        obj->unk2E = 0;
+        obj->rot = 0;
+        obj->velX2 = -64;
+        obj->dirFlags = 0;
         D_8009BCBC = (s32)obj;
         break;
     case 1:
-        obj->unk8C = (obj->unk8C - (obj->unk80 >> 8)) & 0xFFF;
-        if (--obj->unk20 == -1) {
-            obj->unk6++;
-            obj->unk2E = 1 - obj->unk2E;
+        obj->rot = (obj->rot - (obj->velX >> 8)) & 0xFFF;
+        if (--obj->timer == -1) {
+            obj->substate2++;
+            obj->dirFlags = 1 - obj->dirFlags;
         }
         break;
     case 2:
-        obj->unk8C = (obj->unk8C - (obj->unk80 >> 8)) & 0xFFF;
-        obj->unk80 += obj->unk7C;
-        if (obj->unk80 <= -0x1800 || obj->unk80 >= 0x1800) {
-            obj->unk20 = 600;
-            obj->unk6--;
-            obj->unk7C *= -1;
+        obj->rot = (obj->rot - (obj->velX >> 8)) & 0xFFF;
+        obj->velX += obj->velX2;
+        if (obj->velX <= -0x1800 || obj->velX >= 0x1800) {
+            obj->timer = 600;
+            obj->substate2--;
+            obj->velX2 *= -1;
         }
         break;
     }
@@ -357,41 +357,41 @@ extern s16 D_80124F74[];
 
 /* Rotate through half a turn when the parent changes direction. */
 void func_8011855C(Obj *obj) {
-    u8 state = obj->unk6;
+    u8 state = obj->substate2;
 
     switch (state) {
     case 0:
-        obj->unk6 = state + 1;
-        obj->unk8C = D_80124F74[obj->unkC];
+        obj->substate2 = state + 1;
+        obj->rot = D_80124F74[obj->variant];
         break;
     case 1:
-        if (obj->unk90->unk80 == 0) {
-            obj->unk2E = obj->unk90->unk2E;
-            if (obj->unk2E) {
-                obj->unk6 = 2;
-                obj->unk82 = 0;
-                obj->unk7E = 64;
+        if (obj->parent->velX == 0) {
+            obj->dirFlags = obj->parent->dirFlags;
+            if (obj->dirFlags) {
+                obj->substate2 = 2;
+                obj->velY = 0;
+                obj->velY2 = 64;
             } else {
-                obj->unk6 = 3;
-                obj->unk82 = 0;
-                obj->unk7E = -64;
+                obj->substate2 = 3;
+                obj->velY = 0;
+                obj->velY2 = -64;
             }
         }
         break;
     case 2:
-        obj->unk82 += obj->unk7E;
-        obj->unk84 += obj->unk82 >> 8;
+        obj->velY += obj->velY2;
+        obj->unk84 += obj->velY >> 8;
         if (obj->unk84 >= 0x800) {
             obj->unk84 = 0x800;
-            obj->unk6 = 1;
+            obj->substate2 = 1;
         }
         break;
     case 3:
-        obj->unk82 += obj->unk7E;
-        obj->unk84 += obj->unk82 >> 8;
+        obj->velY += obj->velY2;
+        obj->unk84 += obj->velY >> 8;
         if (obj->unk84 <= 0) {
             obj->unk84 = 0;
-            obj->unk6 = 1;
+            obj->substate2 = 1;
         }
         break;
     }
@@ -401,7 +401,7 @@ extern s8 D_80124F7C[], D_80124F7D[];
 
 /* Spawn four linked parts, then rotate the parent and transform each part. */
 void func_80118694(Obj *obj) {
-    u8 state = obj->unk4;
+    u8 state = obj->state;
     s16 i;
     Obj *child, *parent;
     GteSVec vector;
@@ -414,50 +414,50 @@ void func_80118694(Obj *obj) {
 
     switch (state) {
     case 0:
-        obj->unk4 = state + 1;
-        obj->unk0 = 2;
-        if (obj->unk3) break;
+        obj->state = state + 1;
+        obj->active = 2;
+        if (obj->subtype) break;
         i = 0;
         models = &D_1F800334;
         for (; i < 4; i++) {
             child = func_80018474();
             if (child != NULL) {
-                child->unk0 = 2;
-                child->unk2 = 0x2A;
-                child->unk3 = 1;
-                child->unkC = i;
+                child->active = 2;
+                child->type = 0x2A;
+                child->subtype = 1;
+                child->variant = i;
                 child->unkA = 21;
                 child->unk30 = D_80124F7C[i * 2] * 65536;
                 child->unk34 = D_80124F7D[i * 2] * 65536;
                 child->unk38 = 0;
-                child->unk40->w = obj->unk40->w + child->unk30;
+                child->xRef->w = obj->xRef->w + child->unk30;
                 child->y.w = obj->y.w + child->unk34;
-                child->unk44->w = obj->unk44->w + child->unk38;
+                child->xRef2->w = obj->xRef2->w + child->unk38;
                 *(u8 **)((u8 *)child + 0xA0) = *(u32 *)(*models + 48) + *models;
                 child->unkA4 = 0;
-                child->unk90 = obj;
-                child->unk94 = NULL;
+                child->parent = obj;
+                child->child = NULL;
             }
         }
         break;
     case 1:
         func_80022E44(obj);
-        if (obj->unk3 == 0) {
+        if (obj->subtype == 0) {
             func_80118420(obj);
             func_80024AEC(obj->pad48);
             vector.x = obj->unk84;
             vector.y = obj->unk88;
-            vector.z = obj->unk8C;
+            vector.z = obj->rot;
             RotMatrix(&vector, obj->pad48);
         } else {
             func_8011855C(obj);
-            parent = obj->unk90;
+            parent = obj->parent;
             init = &D_1F800000;
             func_80024AEC(init);
             matrix = &D_1F800000;
             RotMatrixX(obj->unk84, matrix);
             matrix = &D_1F800000;
-            RotMatrixZ(obj->unk8C, matrix);
+            RotMatrixZ(obj->rot, matrix);
             vector.x = obj->unk30 >> 16;
             vector.y = obj->unk34 >> 16;
             vector.z = obj->unk38 >> 16;
@@ -484,15 +484,15 @@ void func_80118694(Obj *obj) {
 
 /* Initialize, update, or release the object according to its state. */
 void func_80118960(Obj *obj) {
-    u8 state = obj->unk4;
+    u8 state = obj->state;
 
     switch (state) {
     case 0:
-        obj->unk4 = state + 1;
+        obj->state = state + 1;
         obj->unk84 = 0;
         obj->unk88 = 0;
-        obj->unk8C = 0;
-        obj->unk0 = 2;
+        obj->rot = 0;
+        obj->active = 2;
         break;
     case 1:
         func_80022E44(obj);

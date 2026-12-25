@@ -5,72 +5,72 @@ s16 func_80045310(Obj *, s32, s32);
 
 /* Accelerate from the saved position and reset after reaching the end of the path. */
 void func_80117A30(Obj *obj) {
-    switch (obj->unk5) {
+    switch (obj->substate) {
     case 0:
-        if (!obj->unk6A) {
+        if (!obj->scriptControl) {
             break;
         }
-        switch (obj->unkC) {
+        switch (obj->variant) {
         case 5:
         case 7:
-            obj->unk74 = 0x300;
-            obj->unk76 = 0x300;
-            obj->unk7C = 24;
-            obj->unk7E = 24;
-            obj->unk80 = 0;
-            obj->unk82 = 0;
-            obj->unk5++;
+            obj->animIndex = 0x300;
+            obj->animStartFrame = 0x300;
+            obj->velX2 = 24;
+            obj->velY2 = 24;
+            obj->velX = 0;
+            obj->velY = 0;
+            obj->substate++;
             func_8001FFE8(0xA2);
             break;
         case 6:
-            obj->unk74 = 0x300;
-            obj->unk76 = 0x260;
-            obj->unk7C = 24;
-            obj->unk7E = 19;
-            obj->unk80 = 0;
-            obj->unk82 = 0;
-            obj->unk5++;
+            obj->animIndex = 0x300;
+            obj->animStartFrame = 0x260;
+            obj->velX2 = 24;
+            obj->velY2 = 19;
+            obj->velX = 0;
+            obj->velY = 0;
+            obj->substate++;
             func_8001FFE8(0xA2);
             break;
         case 8:
-            obj->unk74 = 0x400;
-            obj->unk76 = 0x180;
-            obj->unk7C = 32;
-            obj->unk7E = 11;
-            obj->unk80 = 0;
-            obj->unk82 = 0;
-            obj->unk5++;
+            obj->animIndex = 0x400;
+            obj->animStartFrame = 0x180;
+            obj->velX2 = 32;
+            obj->velY2 = 11;
+            obj->velX = 0;
+            obj->velY = 0;
+            obj->substate++;
             func_8001FFE8(0xA2);
             break;
         }
         break;
     case 1:
-        obj->unk80 += obj->unk7C;
-        obj->unk82 += obj->unk7E;
-        if (obj->unk80 >= obj->unk74) {
-            obj->unk80 = obj->unk74;
-            obj->unk5++;
+        obj->velX += obj->velX2;
+        obj->velY += obj->velY2;
+        if (obj->velX >= obj->animIndex) {
+            obj->velX = obj->animIndex;
+            obj->substate++;
         }
-        obj->unk40->w += obj->unk80 << 8;
-        obj->y.w += obj->unk82 << 8;
+        obj->xRef->w += obj->velX << 8;
+        obj->y.w += obj->velY << 8;
         break;
     case 2:
         if (D_8009C62B & 0x20) {
-            if (obj->unkC == 8) {
+            if (obj->variant == 8) {
                 if (obj->x.h.i > 2670) {
-                    obj->y.w += obj->unk82 << 8;
-                    if (func_80045310(obj, obj->unk40->h.i, (s16)(obj->y.h.i + 8))) {
-                        obj->unk5++;
+                    obj->y.w += obj->velY << 8;
+                    if (func_80045310(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 8))) {
+                        obj->substate++;
                     }
                 } else {
-                    obj->unk40->w += obj->unk80 << 8;
-                    obj->y.w += obj->unk82 << 8;
+                    obj->xRef->w += obj->velX << 8;
+                    obj->y.w += obj->velY << 8;
                 }
                 break;
             }
-        } else if (obj->unkC == 8) {
+        } else if (obj->variant == 8) {
             if (obj->x.h.i > 2760) {
-                if (obj->unk6A) {
+                if (obj->scriptControl) {
                     D_8009C26E = 0;
                     D_8009BCA7 = 1;
                     D_8009BCA0.unk0 = 1;
@@ -78,48 +78,48 @@ void func_80117A30(Obj *obj) {
                     D_8009BCC0[0]++;
                 }
 #ifndef VERSION_JP
-                obj->unk0 = 2;
+                obj->active = 2;
 #endif
-                obj->unk5++;
+                obj->substate++;
             } else {
-                obj->unk40->w += obj->unk80 << 8;
-                obj->y.w += obj->unk82 << 8;
+                obj->xRef->w += obj->velX << 8;
+                obj->y.w += obj->velY << 8;
             }
             break;
         }
-        obj->unk40->w += obj->unk80 << 8;
-        obj->y.w += obj->unk82 << 8;
-        if (func_80045310(obj, obj->unk40->h.i, (s16)(obj->y.h.i + 8))) {
+        obj->xRef->w += obj->velX << 8;
+        obj->y.w += obj->velY << 8;
+        if (func_80045310(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 8))) {
 #ifndef VERSION_JP
-            obj->unk0 = 2;
+            obj->active = 2;
 #endif
-            obj->unk5++;
+            obj->substate++;
         }
         break;
     case 3:
 #ifndef VERSION_JP
-        if (obj->unkC == 8 && !obj->unk6A) {
-            obj->unk0 = 2;
+        if (obj->variant == 8 && !obj->scriptControl) {
+            obj->active = 2;
         }
 #endif
-        if (!obj->unk1) {
+        if (!obj->inView) {
 #ifdef VERSION_JP
-            obj->unk0 = 2;
+            obj->active = 2;
 #endif
-            obj->unk5++;
-            obj->unk40->w = obj->unk30;
+            obj->substate++;
+            obj->xRef->w = obj->unk30;
             obj->y.w = obj->unk34;
-            if (obj->unkC == 8) {
+            if (obj->variant == 8) {
                 D_8009BCC0[0] = 0;
             }
         }
         break;
     case 4:
-        if (!obj->unk1) {
-            obj->unk5 = 0;
-            obj->unk0 = 1;
+        if (!obj->inView) {
+            obj->substate = 0;
+            obj->active = 1;
         } else {
-            obj->unk1 = 0;
+            obj->inView = 0;
         }
         break;
     }
@@ -127,16 +127,16 @@ void func_80117A30(Obj *obj) {
 
 /* Set the bounds and save the starting coordinates, then animate and update. */
 void func_80117DC8(Obj *obj) {
-    switch (obj->unk4) {
+    switch (obj->state) {
     case 0:
-        obj->unk4++;
+        obj->state++;
         obj->unk6C = 16;
         obj->unk6E = 32;
         obj->unk70 = 16;
         obj->unk72 = 32;
         obj->unk69 = 0;
-        obj->unk6A = 0;
-        obj->unk30 = obj->unk40->w;
+        obj->scriptControl = 0;
+        obj->unk30 = obj->xRef->w;
         obj->unk34 = obj->y.w;
         break;
     case 1:

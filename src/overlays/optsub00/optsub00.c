@@ -91,16 +91,16 @@ void func_800E7EB0(s32 index);
 /* Update the main options selection, skipping the optional row when unavailable. */
 s32 func_800E75CC(void) {
 #ifdef VERSION_JP
-    u16 step = D_1F8001D4->unk4E;
+    u16 step = D_1F8001D4->step;
 
     switch (step) {
     case 0:
-        D_1F8001D4->unk4E = step + 1;
+        D_1F8001D4->step = step + 1;
         break;
     case 1:
         if (D_1F8001FC & 0x4000) {
             func_8001FFE8(8);
-            D_1F8001D4->unk4E++;
+            D_1F8001D4->step++;
         } else if (D_1F8001FC & 0x40) {
             func_800204E0(10, 10);
             return 1;
@@ -115,10 +115,10 @@ s32 func_800E75CC(void) {
     case 2:
         if (D_1F8001FC & 0x1000) {
             func_8001FFE8(8);
-            D_1F8001D4->unk4E--;
+            D_1F8001D4->step--;
         } else if (D_1F8001FC & 0x4000) {
             func_8001FFE8(8);
-            D_1F8001D4->unk4E++;
+            D_1F8001D4->step++;
         } else if (D_1F8001FC & 0x40) {
             func_800204E0(10, 10);
             return 1;
@@ -138,37 +138,37 @@ s32 func_800E75CC(void) {
     case 3:
         if (D_1F8001FC & 0x1000) {
             func_8001FFE8(8);
-            D_1F8001D4->unk4E--;
+            D_1F8001D4->step--;
         } else if (D_1F8001FC & 0x40) {
             func_800204E0(10, 10);
             return 1;
         } else if (D_1F8001FC & 0x20) {
             func_8001FFE8(8);
-            D_1F8001D4->unk4E = 0;
-            D_1F8001D4->unk4C++;
+            D_1F8001D4->step = 0;
+            D_1F8001D4->exitRequest++;
         }
         func_8001F6D4();
         break;
     }
-    func_800E7EB0(D_1F8001D4->unk4E);
+    func_800E7EB0(D_1F8001D4->step);
     return 0;
 #else
     u8 *pad = (u8 *)&D_8009C978;
     s32 status;
 
-    switch (D_1F8001D4->unk4E) {
+    switch (D_1F8001D4->step) {
     case 0:
         status = func_80068AA8(0);
         if (status == 6 || status == 2) {
             pad[10] = func_80068C60(0, -1, 0);
             D_800EA380 = pad[10] != 0;
-            D_1F8001D4->unk4E++;
+            D_1F8001D4->step++;
         }
         break;
     case 1:
         if (D_1F8001FC & 0x40) {
             func_8001FFE8(8);
-            D_1F8001D4->unk4E++;
+            D_1F8001D4->step++;
         } else if (D_1F8001FC & 0x2000) {
             func_800204E0(10, 10);
             return 1;
@@ -182,13 +182,13 @@ s32 func_800E75CC(void) {
     case 2:
         if (D_1F8001FC & 0x10) {
             func_8001FFE8(8);
-            D_1F8001D4->unk4E--;
+            D_1F8001D4->step--;
         } else if (D_1F8001FC & 0x40) {
             func_8001FFE8(8);
             if (D_800EA380) {
-                D_1F8001D4->unk4E++;
+                D_1F8001D4->step++;
             } else {
-                D_1F8001D4->unk4E = 4;
+                D_1F8001D4->step = 4;
             }
         } else if (D_1F8001FC & 0x2000) {
             func_800204E0(10, 10);
@@ -208,10 +208,10 @@ s32 func_800E75CC(void) {
     case 3:
         if (D_1F8001FC & 0x10) {
             func_8001FFE8(8);
-            D_1F8001D4->unk4E--;
+            D_1F8001D4->step--;
         } else if (D_1F8001FC & 0x40) {
             func_8001FFE8(8);
-            D_1F8001D4->unk4E++;
+            D_1F8001D4->step++;
         } else if (D_1F8001FC & 0x2000) {
             func_800204E0(10, 10);
             return 1;
@@ -226,39 +226,39 @@ s32 func_800E75CC(void) {
         if (D_1F8001FC & 0x10) {
             func_8001FFE8(8);
             if (D_800EA380) {
-                D_1F8001D4->unk4E--;
+                D_1F8001D4->step--;
             } else {
-                D_1F8001D4->unk4E = 2;
+                D_1F8001D4->step = 2;
             }
         } else if (D_1F8001FC & 0x40) {
             func_8001FFE8(8);
-            D_1F8001D4->unk4E++;
+            D_1F8001D4->step++;
         } else if (D_1F8001FC & 0x2000) {
             func_800204E0(10, 10);
             return 1;
         } else if (D_1F8001FC & 0x4000) {
             func_8001FFE8(8);
-            D_1F8001D4->unk4E = 0;
-            D_1F8001D4->unk4C = 3;
+            D_1F8001D4->step = 0;
+            D_1F8001D4->exitRequest = 3;
         }
         break;
     case 5:
         if (D_1F8001FC & 0x10) {
             func_8001FFE8(8);
-            D_1F8001D4->unk4E--;
+            D_1F8001D4->step--;
         } else if (D_1F8001FC & 0x2000) {
             func_800204E0(10, 10);
             return 1;
         } else if (D_1F8001FC & 0x4000) {
             func_8001FFE8(8);
-            D_1F8001D4->unk4E = 0;
-            D_1F8001D4->unk4C = 2;
+            D_1F8001D4->step = 0;
+            D_1F8001D4->exitRequest = 2;
         }
         break;
     }
     func_8001F6D4();
-    if (D_1F8001D4->unk4E) {
-        func_800E7EB0(D_1F8001D4->unk4E);
+    if (D_1F8001D4->step) {
+        func_800E7EB0(D_1F8001D4->step);
     }
     return 0;
 #endif
@@ -267,18 +267,18 @@ s32 func_800E75CC(void) {
 /* Option page 1 task: 0x2000 exits, 0x4000 cycles D_8009E744 through
    0..5; redraws the page every frame. */
 s32 func_800E7960(void) {
-    u16 step = D_1F8001D4->unk4E;
+    u16 step = D_1F8001D4->step;
 
     switch (step) {
     case 0:
-        D_1F8001D4->unk4E = step + 1;
+        D_1F8001D4->step = step + 1;
         break;
     case 1:
 #ifdef VERSION_JP
         if (D_1F8001FC & 0x40) {
             func_800204E0(10, 10);
-            D_1F8001D4->unk4E = 0;
-            D_1F8001D4->unk4C--;
+            D_1F8001D4->step = 0;
+            D_1F8001D4->exitRequest--;
         } else if (D_1F8001FC & 0x20) {
             func_8001FFE8(8);
             if (++D_8009E744 >= 6) {
@@ -289,8 +289,8 @@ s32 func_800E7960(void) {
 #else
         if (D_1F8001FC & 0x2000) {
             func_800204E0(10, 10);
-            D_1F8001D4->unk4E = 0;
-            D_1F8001D4->unk4C = 1;
+            D_1F8001D4->step = 0;
+            D_1F8001D4->exitRequest = 1;
         } else if (D_1F8001FC & 0x4000) {
             func_8001FFE8(8);
             if (++D_8009E744 >= 6) {
@@ -316,13 +316,13 @@ s32 func_800E7A48(void) {
     s32 direction; /* The original sets the highlight only during step 1. */
     s32 held;
 
-    switch (D_1F8001D4->unk4E) {
+    switch (D_1F8001D4->step) {
     case 0:
         D_800EA384 = 0;
         D_800EA388 = 0;
         D_800EA38C = D_8009C864;
         D_800EA390 = D_8009C866;
-        D_1F8001D4->unk4E++;
+        D_1F8001D4->step++;
         break;
     case 1:
         direction = 0;
@@ -379,14 +379,14 @@ s32 func_800E7A48(void) {
             }
         } else if (D_1F8001FC & 0x4000) {
             func_800204E0(10, 10);
-            D_1F8001D4->unk4E = 0;
-            D_1F8001D4->unk4C = 1;
+            D_1F8001D4->step = 0;
+            D_1F8001D4->exitRequest = 1;
         } else if (D_1F8001FC & 0x2000) {
             D_8009C864 = D_800EA38C;
             D_8009C866 = D_800EA390;
             func_800204E0(27, 28);
-            D_1F8001D4->unk4E = 0;
-            D_1F8001D4->unk4C = 1;
+            D_1F8001D4->step = 0;
+            D_1F8001D4->exitRequest = 1;
         }
 
         D_8009D6BC = 256;
@@ -1057,7 +1057,7 @@ void func_800E8E78(s32 start, s32 mode) {
 #define OPT_LABEL1B_X 208
 #define OPT_LABEL2_X 112
 #endif
-    if (D_1F8001D4->unk4C == 0) {
+    if (D_1F8001D4->exitRequest == 0) {
         switch (mode) {
         case 0:
             t.x = OPT_LABEL0_X;

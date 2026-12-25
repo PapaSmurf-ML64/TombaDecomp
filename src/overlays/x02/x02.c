@@ -2,19 +2,19 @@
 
 /* Run the current area callback and select an exit from player or camera coordinates. */
 void func_801156A8(Obj *obj) {
-    u8 state = obj->unk5;
+    u8 state = obj->substate;
 
     switch (state) {
     case 0:
         if (D_8009BCA2) {
-            obj->unk5 = state + 1;
-            obj->unk3 = 0;
+            obj->substate = state + 1;
+            obj->subtype = 0;
         }
         ((Fix32 *)obj->unk38)->h.i = 0;
         func_8002A334(obj);
         break;
     case 1:
-        D_8007C5D4[obj->unk3](obj);
+        D_8007C5D4[obj->subtype](obj);
         switch (D_8009BCCA) {
         case 1:
             if (D_1F800172 == 0) {
@@ -54,52 +54,52 @@ extern void *D_8011E5EC[], *D_8011E510;
 
 /* Set the sprite palette and animation, then animate subtypes other than 4. */
 void func_8011592C(Obj *obj) {
-    u8 state = obj->unk4;
+    u8 state = obj->state;
 
     switch (state) {
     case 0:
-        obj->unk4 = state + 1;
+        obj->state = state + 1;
         obj->unkD = 1;
-        obj->unk2E = 1;
+        obj->dirFlags = 1;
         obj->unkA = 0;
-        switch (obj->unk3) {
+        switch (obj->subtype) {
         case 0:
             obj->unk1E = 4;
             obj->unk8 = GetClut(128, 511);
-            obj->unk24 = D_8011E5EC[obj->unk3];
-            obj->unkF = -10;
+            obj->anim = D_8011E5EC[obj->subtype];
+            obj->depth = -10;
             break;
         case 1:
             obj->unk1E = 4;
             obj->unk8 = GetClut(128, 511);
-            obj->unk24 = D_8011E5EC[obj->unk3];
-            obj->unkF = 0;
+            obj->anim = D_8011E5EC[obj->subtype];
+            obj->depth = 0;
             obj->unkD = 0x81;
             break;
         case 2:
         case 3:
             obj->unk1E = 4;
             obj->unk8 = GetClut(128, 511);
-            obj->unk24 = D_8011E5EC[obj->unk3];
-            obj->unkF = 0;
+            obj->anim = D_8011E5EC[obj->subtype];
+            obj->depth = 0;
             break;
         case 4:
             obj->unk1E = 10;
             obj->unk8 = GetClut(128, 510);
-            obj->unkF = 0;
-            obj->unk24 = D_8011E510;
+            obj->depth = 0;
+            obj->anim = D_8011E510;
             break;
         }
-        obj->unk3C = D_1F8002C8[3];
+        obj->model = D_1F8002C8[3];
         func_800229FC(obj);
         break;
     case 1:
-        if (obj->unk3 != 4 && func_80022E44(obj)) {
+        if (obj->subtype != 4 && func_80022E44(obj)) {
             func_80022A50(obj);
         }
         break;
     case 2:
-        obj->unk4 = state + 1;
+        obj->state = state + 1;
         break;
     case 3:
         func_80018780(obj);

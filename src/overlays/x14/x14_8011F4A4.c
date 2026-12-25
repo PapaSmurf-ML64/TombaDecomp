@@ -3,7 +3,7 @@
 
 /* Repeat the animation once, advancing the random index modulo four. */
 void func_8011F4A4(Obj *obj) {
-    X14EventWork *work = (X14EventWork *)&obj->unkB4;
+    X14EventWork *work = (X14EventWork *)&obj->animSelect;
 
     switch (obj->unk7) {
     case 0:
@@ -38,21 +38,21 @@ void func_8011F4A4(Obj *obj) {
                 obj->unk7 = 2;
                 func_8011CBD0(obj, 21);
             } else {
-                X14Timing *timing = (X14Timing *)obj->unk94;
+                X14Timing *timing = (X14Timing *)obj->child;
                 s32 index = *(s16 *)obj->padAE;
 
                 obj->unk7++;
                 timing += index;
-                obj->unk20 = timing->delay;
+                obj->timer = timing->delay;
                 func_8011CBD0(obj, 18);
             }
         }
         break;
     case 4:
         func_80022A50(obj);
-        if (--obj->unk20 == -1) {
-            obj->unk5++;
-            obj->unk6 = 0;
+        if (--obj->timer == -1) {
+            obj->substate++;
+            obj->substate2 = 0;
             obj->unk7 = 0;
         }
         break;

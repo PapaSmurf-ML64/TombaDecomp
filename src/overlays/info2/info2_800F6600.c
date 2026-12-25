@@ -106,37 +106,37 @@ void func_800F6600(Obj *obj) {
     Obj *second = D_8009E640[1];
     SPos pos;
 
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0: {
         u8 *progress = &D_8009C132;
 
-        first->unk5 = 2;
-        first->unk6 = 0;
-        second->unk5 = 2;
-        second->unk6 = 0;
+        first->substate = 2;
+        first->substate2 = 0;
+        second->substate = 2;
+        second->substate2 = 0;
         D_800A539D = 2;
         D_800A539E = 0;
         D_8009BCA7 = 1;
         D_8009BCAA = 1;
         obj->unk8 = 60;
-        obj->unk6++;
+        obj->substate2++;
         func_800EDBE8(first, 3, 0);
         func_800EDBE8(second, 3, 0);
         if (*progress == 255) {
             pos = *(SPos *)&second->x;
-            second->unk90 = func_800307AC(2, 18, &pos);
+            second->parent = func_800307AC(2, 18, &pos);
             func_800EDBE8(first, 3, 0);
             func_800EDBE8(second, 11, 0);
-            obj->unk6 = 19;
+            obj->substate2 = 19;
         }
         if (*progress == 1) {
             if (D_8009C25E[0] >= 5) {
                 func_8001E31C(0x26, 0);
                 obj->unk8 = 200;
-                obj->unk6 = 13;
+                obj->substate2 = 13;
             } else {
                 obj->unk8 = 4;
-                obj->unk6 = 10;
+                obj->substate2 = 10;
             }
         }
         break;
@@ -144,201 +144,201 @@ void func_800F6600(Obj *obj) {
     case 1:
         if (--obj->unk8 <= 0) {
             pos = *(SPos *)&first->x;
-            first->unk2E = 3;
-            first->unk90 = func_800307AC(2, 4, &pos);
+            first->dirFlags = 3;
+            first->parent = func_800307AC(2, 4, &pos);
             func_800EDBE8(first, 11, 0);
             func_800EDBE8(second, 3, 0);
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 2:
-        if (first->unk90->unk4 == 2) {
-            first->unk90->unk4 = 3;
+        if (first->parent->state == 2) {
+            first->parent->state = 3;
             pos = *(SPos *)&second->x;
-            second->unk2E = 3;
-            second->unk90 = func_800307AC(2, 5, &pos);
+            second->dirFlags = 3;
+            second->parent = func_800307AC(2, 5, &pos);
             func_800EDBE8(first, 3, 0);
             func_800EDBE8(second, 11, 0);
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 3:
-        if (second->unk90->unk4 == 2) {
-            second->unk90->unk4 = 3;
+        if (second->parent->state == 2) {
+            second->parent->state = 3;
             pos = *(SPos *)&first->x;
-            first->unk90 = func_800307AC(2, 6, &pos);
+            first->parent = func_800307AC(2, 6, &pos);
             func_800EDBE8(first, 11, 0);
             func_800EDBE8(second, 3, 0);
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 4:
-        if (first->unk90->unk4 == 2) {
-            first->unk90->unk4 = 3;
+        if (first->parent->state == 2) {
+            first->parent->state = 3;
             pos = *(SPos *)&second->x;
-            second->unk2E = 3;
-            second->unk90 = func_800307AC(2, 7, &pos);
+            second->dirFlags = 3;
+            second->parent = func_800307AC(2, 7, &pos);
             func_800EDBE8(first, 3, 0);
             func_800EDBE8(second, 11, 0);
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 5:
-        if (second->unk90->unk4 == 2) {
-            second->unk90->unk4 = 3;
+        if (second->parent->state == 2) {
+            second->parent->state = 3;
             pos = *(SPos *)&first->x;
-            first->unk90 = func_800307AC(2, 8, &pos);
+            first->parent = func_800307AC(2, 8, &pos);
             func_800EDBE8(first, 11, 0);
             func_800EDBE8(second, 3, 0);
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 6:
-        if (first->unk90->unk4 == 2) {
-            first->unk90->unk4 = 3;
+        if (first->parent->state == 2) {
+            first->parent->state = 3;
             pos = *(SPos *)&second->x;
-            second->unk2E = 3;
-            second->unk90 = func_800307AC(2, 9, &pos);
+            second->dirFlags = 3;
+            second->parent = func_800307AC(2, 9, &pos);
             func_800EDBE8(first, 3, 0);
             func_800EDBE8(second, 11, 0);
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 7:
-        if (second->unk90->unk4 == 2) {
-            second->unk90->unk4 = 3;
+        if (second->parent->state == 2) {
+            second->parent->state = 3;
             func_8001E220(0x26, 0, 0);
             func_800EDBE8(first, 3, 0);
             func_800EDBE8(second, 3, 0);
             obj->unk8 = 200;
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 8:
         if (--obj->unk8 <= 0) {
             pos = *(SPos *)&first->x;
-            first->unk90 = func_800307AC(2, 10, &pos);
+            first->parent = func_800307AC(2, 10, &pos);
             func_800EDBE8(first, 11, 0);
             func_800EDBE8(second, 3, 0);
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 9:
-        if (first->unk90->unk4 == 2) {
-            first->unk90->unk4 = 3;
+        if (first->parent->state == 2) {
+            first->parent->state = 3;
             func_800EDBE8(first, 3, 0);
             func_800EDBE8(second, 3, 0);
             func_80029788(0x79, 1, 1);
             obj->unk8 = 60;
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 10:
         if (--obj->unk8 <= 0) {
             pos = *(SPos *)&second->x;
-            second->unk90 = func_800307AC(2, 11, &pos);
+            second->parent = func_800307AC(2, 11, &pos);
             func_800EDBE8(first, 3, 0);
             func_800EDBE8(second, 11, 0);
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 11:
-        if (second->unk90->unk4 == 2) {
-            second->unk90->unk4 = 3;
+        if (second->parent->state == 2) {
+            second->parent->state = 3;
             pos = *(SPos *)&first->x;
-            first->unk90 = func_800307AC(2, 12, &pos);
+            first->parent = func_800307AC(2, 12, &pos);
             func_800EDBE8(first, 11, 0);
             func_800EDBE8(second, 3, 0);
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 12:
-        if (first->unk90->unk4 == 2) {
-            first->unk90->unk4 = 3;
+        if (first->parent->state == 2) {
+            first->parent->state = 3;
             func_800EDBE8(first, 3, 0);
             func_800EDBE8(second, 3, 0);
-            obj->unk6 = 20;
+            obj->substate2 = 20;
         }
         break;
     case 13:
         if (--obj->unk8 <= 0) {
             pos = *(SPos *)&first->x;
-            first->unk2E = 3;
-            first->unk90 = func_800307AC(2, 13, &pos);
+            first->dirFlags = 3;
+            first->parent = func_800307AC(2, 13, &pos);
             func_800EDBE8(first, 11, 0);
             func_800EDBE8(second, 3, 0);
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 14:
-        if (first->unk90->unk4 == 2) {
-            first->unk90->unk4 = 3;
+        if (first->parent->state == 2) {
+            first->parent->state = 3;
             pos = *(SPos *)&first->x;
-            second->unk90 = func_800307AC(2, 14, &pos);
+            second->parent = func_800307AC(2, 14, &pos);
             func_800EDBE8(first, 3, 0);
             func_800EDBE8(second, 11, 0);
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 15:
-        if (second->unk90->unk4 == 2) {
-            second->unk90->unk4 = 3;
+        if (second->parent->state == 2) {
+            second->parent->state = 3;
             pos = *(SPos *)&first->x;
-            first->unk90 = func_800307AC(2, 15, &pos);
+            first->parent = func_800307AC(2, 15, &pos);
             func_800EDBE8(first, 11, 0);
             func_800EDBE8(second, 3, 0);
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 16:
-        if (first->unk90->unk4 == 2) {
-            first->unk90->unk4 = 3;
+        if (first->parent->state == 2) {
+            first->parent->state = 3;
             pos = *(SPos *)&second->x;
-            second->unk90 = func_800307AC(2, 16, &pos);
+            second->parent = func_800307AC(2, 16, &pos);
             func_800EDBE8(first, 3, 0);
             func_800EDBE8(second, 11, 0);
             func_80029788(7, 1, 1);
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 17:
-        if (second->unk90->unk4 == 2) {
-            second->unk90->unk4 = 3;
+        if (second->parent->state == 2) {
+            second->parent->state = 3;
             pos = *(SPos *)&first->x;
-            first->unk90 = func_800307AC(2, 17, &pos);
+            first->parent = func_800307AC(2, 17, &pos);
             func_800EDBE8(first, 11, 0);
             func_800EDBE8(second, 3, 0);
             func_80029A84();
             func_80031124(0x15, 3);
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 18:
-        if (first->unk90->unk4 == 2) {
-            first->unk90->unk4 = 3;
+        if (first->parent->state == 2) {
+            first->parent->state = 3;
             pos = *(SPos *)&second->x;
-            second->unk90 = func_800307AC(2, 18, &pos);
+            second->parent = func_800307AC(2, 18, &pos);
             func_800EDBE8(first, 3, 0);
             func_800EDBE8(second, 11, 0);
             D_8009C292 = 1;
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 19:
-        if (second->unk90->unk4 == 2) {
-            second->unk90->unk4 = 3;
+        if (second->parent->state == 2) {
+            second->parent->state = 3;
             func_800EDBE8(first, 3, 0);
             func_800EDBE8(second, 3, 0);
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 20:
-        first->unk68 = 0;
-        second->unk68 = 0;
-        first->unk5 = 0;
-        first->unk6 = 0;
-        second->unk5 = 0;
-        second->unk6 = 0;
+        first->onFlaggedCell = 0;
+        second->onFlaggedCell = 0;
+        first->substate = 0;
+        first->substate2 = 0;
+        second->substate = 0;
+        second->substate2 = 0;
         D_8009C24F = 0;
         D_8009BCA7 = 0;
         D_8009BCA6 = 0;
@@ -347,8 +347,8 @@ void func_800F6600(Obj *obj) {
         D_800A539C = 1;
         D_800A539D = 0;
         D_800A539E = 0;
-        obj->unk5 = 0;
-        obj->unk6 = 0;
+        obj->substate = 0;
+        obj->substate2 = 0;
         break;
     }
 }
@@ -361,10 +361,10 @@ void func_800F70D8(Obj *obj) {
     Obj *speaker = D_8009E640[2];
     SPos pos;
 
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
-        speaker->unk5 = 2;
-        speaker->unk6 = 0;
+        speaker->substate = 2;
+        speaker->substate2 = 0;
         D_800A539D = 2;
         D_800A539E = 0;
         D_8009BCA7 = 1;
@@ -374,7 +374,7 @@ void func_800F70D8(Obj *obj) {
         D_8009BCAA = 1;
         /* Store the timer before loading the progress flag. */
         *(volatile s16 *)&obj->unk8 = 60;
-        obj->unk6++;
+        obj->substate2++;
 #ifdef VERSION_JP
         if (D_8009C13B == 0xFF) {
 #else
@@ -382,25 +382,25 @@ void func_800F70D8(Obj *obj) {
 #endif
             pos = *(SPos *)&speaker->x;
             pos.x += 16;
-            speaker->unk2E = speaker->unk69 - 1;
-            speaker->unk90 = func_800307AC(2, 0x30, &pos);
+            speaker->dirFlags = speaker->unk69 - 1;
+            speaker->parent = func_800307AC(2, 0x30, &pos);
             func_800EDBE8(speaker, 11, 0);
-            obj->unk6 = 15;
+            obj->substate2 = 15;
 #ifdef VERSION_JP
         } else if (D_8009C13B == 1) {
 #else
         } else if (D_8009C13B) {
 #endif
-            speaker->unk2E = speaker->unk69 - 1;
-            obj->unk6 = 5;
+            speaker->dirFlags = speaker->unk69 - 1;
+            obj->substate2 = 5;
         } else if (D_8009C62B & 0x10) {
             pos = *(SPos *)&speaker->x;
             pos.x -= 80;
             pos.y += 160;
-            speaker->unk2E = 3;
-            speaker->unk90 = func_800307AC(2, 0x2C, &pos);
+            speaker->dirFlags = 3;
+            speaker->parent = func_800307AC(2, 0x2C, &pos);
             func_800EDBE8(speaker, 11, 0);
-            obj->unk6 = 4;
+            obj->substate2 = 4;
         } else {
             func_800EDBE8(speaker, 16, 0);
         }
@@ -411,49 +411,49 @@ void func_800F70D8(Obj *obj) {
             pos = *(SPos *)&speaker->x;
             pos.x -= 80;
             pos.y += 160;
-            speaker->unk90 = func_800307AC(2, 0x2A, &pos);
+            speaker->parent = func_800307AC(2, 0x2A, &pos);
             func_800EDBE8(speaker, 11, 0);
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 2:
         func_80022A50(obj);
-        if (speaker->unk90->unk4 == 2) {
-            speaker->unk90->unk4 = 3;
+        if (speaker->parent->state == 2) {
+            speaker->parent->state = 3;
             pos = *(SPos *)&speaker->x;
             pos.x -= 80;
             pos.y += 160;
-            speaker->unk2E = 3;
-            speaker->unk90 = func_800307AC(2, 0x2B, &pos);
+            speaker->dirFlags = 3;
+            speaker->parent = func_800307AC(2, 0x2B, &pos);
             func_800EDBE8(speaker, 11, 0);
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 3:
         func_80022A50(obj);
-        if (speaker->unk90->unk4 == 2) {
-            speaker->unk90->unk4 = 3;
+        if (speaker->parent->state == 2) {
+            speaker->parent->state = 3;
             pos = *(SPos *)&speaker->x;
             pos.x -= 80;
             pos.y += 160;
-            speaker->unk90 = func_800307AC(2, 0x2C, &pos);
-            speaker->unk2E = 3;
+            speaker->parent = func_800307AC(2, 0x2C, &pos);
+            speaker->dirFlags = 3;
             func_800EDBE8(speaker, 11, 0);
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 4:
         func_80022A50(obj);
-        if (speaker->unk90->unk4 == 2) {
-            speaker->unk90->unk4 = 3;
+        if (speaker->parent->state == 2) {
+            speaker->parent->state = 3;
 #ifdef VERSION_JP
             func_8001E118(0x2F, 0, 0);
             D_8009C13B = 1;
-            obj->unk6 = 9;
+            obj->substate2 = 9;
 #else
             func_8001E220(0x2F, 0, 0);
             obj->unk8 = 330;
-            obj->unk6 = 10;
+            obj->substate2 = 10;
 #endif
         }
         break;
@@ -462,60 +462,60 @@ void func_800F70D8(Obj *obj) {
         pos.x -= 80;
         pos.y += 160;
 #ifdef VERSION_JP
-        *(Obj *volatile *)&speaker->unk90 = func_800307AC(2, 0x2D, &pos);
+        *(Obj *volatile *)&speaker->parent = func_800307AC(2, 0x2D, &pos);
         D_8009BCA7 = 1;
         D_8009BCAA = 1;
 #else
-        speaker->unk90 = func_800307AC(2, 0x2D, &pos);
+        speaker->parent = func_800307AC(2, 0x2D, &pos);
 #endif
-        speaker->unk2E = speaker->unk69 - 1;
-        func_800EDBE8(speaker, speaker->unk2E + 8, 0);
-        obj->unk6++;
+        speaker->dirFlags = speaker->unk69 - 1;
+        func_800EDBE8(speaker, speaker->dirFlags + 8, 0);
+        obj->substate2++;
         break;
     case 6:
         func_80022A50(obj);
-        if (speaker->unk90->unk4 == 2) {
-            speaker->unk90->unk4 = 3;
+        if (speaker->parent->state == 2) {
+            speaker->parent->state = 3;
             pos = *(SPos *)&speaker->x;
             pos.x -= 80;
             pos.y += 160;
 #ifdef VERSION_JP
             if (D_8009C443 < 10) {
-                obj->unk6 = 9;
+                obj->substate2 = 9;
             } else if (D_8009C443 >= 15) {
-                speaker->unk90 = func_800307AC(2, 0x2F, &pos);
-                obj->unk6 = 8;
+                speaker->parent = func_800307AC(2, 0x2F, &pos);
+                obj->substate2 = 8;
             } else {
-                speaker->unk90 = func_800307AC(2, 0x2E, &pos);
-                obj->unk6 = 7;
+                speaker->parent = func_800307AC(2, 0x2E, &pos);
+                obj->substate2 = 7;
             }
 #else
             switch (D_8009C374) {
             case 0:
                 if (D_8009C443 < 10) {
-                    obj->unk6 = 9;
+                    obj->substate2 = 9;
                 } else if (D_8009C443 >= 15) {
                     func_80029944(0x37, 15);
-                    speaker->unk90 = func_800307AC(2, 0x2F, &pos);
-                    obj->unk6 = 8;
+                    speaker->parent = func_800307AC(2, 0x2F, &pos);
+                    obj->substate2 = 8;
                 } else {
                     func_80029944(0x37, 10);
-                    speaker->unk90 = func_800307AC(2, 0x2E, &pos);
-                    obj->unk6 = 7;
+                    speaker->parent = func_800307AC(2, 0x2E, &pos);
+                    obj->substate2 = 7;
                 }
                 break;
             case 1:
                 if (D_8009C443 >= 5) {
                     func_80029944(0x37, 5);
-                    speaker->unk90 = func_800307AC(2, 0x2F, &pos);
-                    obj->unk6 = 8;
+                    speaker->parent = func_800307AC(2, 0x2F, &pos);
+                    obj->substate2 = 8;
                 } else {
-                    obj->unk6 = 9;
+                    obj->substate2 = 9;
                 }
                 break;
             case 2:
             case 3:
-                obj->unk6 = 9;
+                obj->substate2 = 9;
                 break;
             }
 #endif
@@ -523,61 +523,61 @@ void func_800F70D8(Obj *obj) {
         break;
     case 7:
         func_80022A50(obj);
-        if (speaker->unk90->unk4 == 2) {
+        if (speaker->parent->state == 2) {
 #ifdef VERSION_JP
-            speaker->unk90->unk4 = 3;
+            speaker->parent->state = 3;
             func_80029788(0x1F, 1, 1);
             func_80029788(0x1F, 1, 1);
             func_80029944(0x37, D_8009C443);
             func_8001E31C(0x2F, 0);
-            obj->unk6 = 9;
+            obj->substate2 = 9;
 #else
             u8 *progress = &D_8009C374;
 
-            speaker->unk90->unk4 = 3;
+            speaker->parent->state = 3;
             func_80029788(0x1F, 1, 1);
             func_80029788(0x1F, 1, 1);
             *progress |= 1;
             if (D_8009C13B != 255) {
                 func_8001E31C(0x2F, 0);
                 obj->unk8 = 330;
-                obj->unk6 = 10;
+                obj->substate2 = 10;
             } else {
-                obj->unk6 = 9;
+                obj->substate2 = 9;
             }
 #endif
         }
         break;
     case 8:
         func_80022A50(obj);
-        if (speaker->unk90->unk4 == 2) {
+        if (speaker->parent->state == 2) {
 #ifdef VERSION_JP
-            speaker->unk90->unk4 = 3;
+            speaker->parent->state = 3;
             func_80029788(0x5E, 1, 1);
             func_80029944(0x37, D_8009C443);
             func_8001E31C(0x2F, 0);
-            obj->unk6 = 9;
+            obj->substate2 = 9;
 #else
             u8 *progress = &D_8009C374;
 
-            speaker->unk90->unk4 = 3;
+            speaker->parent->state = 3;
             func_80029788(0x5E, 1, 1);
             *progress |= 2;
             if (D_8009C13B != 255) {
                 func_8001E31C(0x2F, 0);
                 obj->unk8 = 330;
-                obj->unk6 = 10;
+                obj->substate2 = 10;
             } else {
-                obj->unk6 = 9;
+                obj->substate2 = 9;
             }
 #endif
         }
         break;
     case 9:
-        speaker->unk68 = 0;
+        speaker->onFlaggedCell = 0;
         func_800EDBE8(speaker, 3, 0);
-        speaker->unk5 = 0;
-        speaker->unk6 = 0;
+        speaker->substate = 0;
+        speaker->substate2 = 0;
         D_8009BCA7 = 0;
         D_8009BCA6 = 0;
         D_8009BCAA = 0;
@@ -586,20 +586,20 @@ void func_800F70D8(Obj *obj) {
         D_800A539C = 1;
         D_800A539D = 0;
         D_800A539E = 0;
-        obj->unk5 = 0;
-        obj->unk6 = 0;
+        obj->substate = 0;
+        obj->substate2 = 0;
         break;
 #ifndef VERSION_JP
     case 10:
         if (--obj->unk8 == -1) {
-            obj->unk6 = 9;
+            obj->substate2 = 9;
         }
         break;
 #endif
     case 15:
-        if (speaker->unk90->unk4 == 2) {
-            speaker->unk90->unk4 = 3;
-            obj->unk6 = 9;
+        if (speaker->parent->state == 2) {
+            speaker->parent->state = 3;
+            obj->substate2 = 9;
         }
         break;
     }
@@ -613,33 +613,33 @@ void func_800F78A0(Obj *obj) {
     Obj *speaker = D_8009E66C;
     SPos pos;
 
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
         func_800EDBE8(speaker, 8, 0);
-        speaker->unk5 = 2;
-        speaker->unk6 = 0;
+        speaker->substate = 2;
+        speaker->substate2 = 0;
         D_800A539D = 4;
         D_800A539E = 0;
         D_8009BCA7 = 1;
         D_8009BCAA = 1;
-        speaker->unk2E = speaker->unk69 - 1;
-        obj->unk6++;
+        speaker->dirFlags = speaker->unk69 - 1;
+        obj->substate2++;
         if (D_8009C13E == 1 && D_8009C13D == 1) {
-            obj->unk6 = 10;
+            obj->substate2 = 10;
         }
         break;
     case 1:
         pos = *(SPos *)&speaker->x;
-        speaker->unk90 = func_800307AC(2, 0x5D, &pos);
+        speaker->parent = func_800307AC(2, 0x5D, &pos);
         func_800EDBE8(speaker, 8, 0);
-        obj->unk6++;
+        obj->substate2++;
         break;
     case 2:
-        if (speaker->unk90->unk4 == 2) {
+        if (speaker->parent->state == 2) {
             u8 *progress = &D_8009C13E;
 
-            speaker->unk90->unk4 = 3;
-            speaker->unk68 = 0;
+            speaker->parent->state = 3;
+            speaker->onFlaggedCell = 0;
             func_800EDBE8(speaker, 0, 0);
             if (!*progress) {
                 func_8001E118(0x32, 0, 0);
@@ -648,68 +648,68 @@ void func_800F78A0(Obj *obj) {
             } else {
                 obj->unk8 = 2;
             }
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 3:
         if (--obj->unk8 <= 0) {
-            obj->unk6 = 9;
+            obj->substate2 = 9;
         }
         break;
     case 9:
-        speaker->unk68 = 0;
-        speaker->unk6A = 0;
-        speaker->unk5 = 0;
-        speaker->unk6 = 0;
+        speaker->onFlaggedCell = 0;
+        speaker->scriptControl = 0;
+        speaker->substate = 0;
+        speaker->substate2 = 0;
         D_8009BCA7 = 0;
         D_8009BCA6 = 0;
         D_8009BCAA = 0;
         D_800A539C = 1;
         D_800A539D = 0;
-        obj->unk5 = 0;
-        obj->unk6 = 0;
+        obj->substate = 0;
+        obj->substate2 = 0;
         break;
     case 10:
         pos = *(SPos *)&speaker->x;
         func_800EDBE8(speaker, 8, 0);
-        speaker->unk90 = func_800307AC(2, 0x5E, &pos);
-        obj->unk6++;
+        speaker->parent = func_800307AC(2, 0x5E, &pos);
+        obj->substate2++;
         break;
     case 11:
-        if (speaker->unk90->unk4 == 2) {
-            speaker->unk90->unk4 = 3;
-            speaker->unk2E = 1;
+        if (speaker->parent->state == 2) {
+            speaker->parent->state = 3;
+            speaker->dirFlags = 1;
             func_800EDBE8(speaker, 5, 0);
             obj->unk8 = 8;
-            obj->unk6++;
+            obj->substate2++;
             D_8009C25C = 1;
         }
         break;
     case 12:
         speaker->y.w -= 0x18000;
         if (--obj->unk8 <= 0) {
-            speaker->unk2E = 0;
+            speaker->dirFlags = 0;
             func_800EDBE8(speaker, 4, 0);
             obj->unk8 = 24;
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 13:
-        speaker->unk40->w += 0x18000;
+        speaker->xRef->w += 0x18000;
         if (--obj->unk8 <= 0) {
-            speaker->unk2E = 0;
+            speaker->dirFlags = 0;
             func_800EDBE8(speaker, 4, 0);
             obj->unk8 = 8;
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 14:
         speaker->y.w += 0x18000;
         if (--obj->unk8 <= 0) {
-            speaker->unk2E = 2;
+            speaker->dirFlags = 2;
             func_800EDBE8(speaker, 2, 0);
             obj->unk8 = 16;
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 15:
@@ -718,11 +718,11 @@ void func_800F78A0(Obj *obj) {
 
             /* Keep the player X load before the speaker coordinate pointer. */
             do {
-                speaker->unk40->h.i = x + 8;
+                speaker->xRef->h.i = x + 8;
             } while (0);
             speaker->y.h.i = D_800A53AE - 8;
             obj->unk8 = 16;
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 16:
@@ -732,12 +732,12 @@ void func_800F78A0(Obj *obj) {
 
             *anim = D_80010844;
             func_800229FC((Obj *)((u8 *)anim - 0x24));
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 17:
         *(s32 *)D_800A53D8 -= 0x28000;
-        speaker->unk40->h.i = D_800A53D8[1] + 8;
+        speaker->xRef->h.i = D_800A53D8[1] + 8;
         func_80022A50(&D_800A5398);
         break;
     }
@@ -754,50 +754,50 @@ void func_800F7D5C(Obj *obj) {
     SPos pos;
     Obj *helper;
 
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
-        D_800A53D8[1] = speaker->unk40->h.i + 0x20;
+        D_800A53D8[1] = speaker->xRef->h.i + 0x20;
         D_800A53AE = speaker->y.h.i;
-        obj->unk6++;
+        obj->substate2++;
         /* fall through */
     case 1:
         if (D_8009BCA2 != 0) {
             func_800EDBE8(speaker, 8, 0);
-            speaker->unk5 = 2;
-            speaker->unk6 = 0;
+            speaker->substate = 2;
+            speaker->substate2 = 0;
             D_800A539D = 4;
             D_8009BCA7 = 1;
             D_8009BCAA = 1;
             D_800A53C6 = 4;
             D_800A539E = 0;
-            obj->unk6 = 0x12;
+            obj->substate2 = 0x12;
         }
         break;
     case 9:
-        speaker->unk68 = 0;
-        speaker->unk6A = 0;
-        speaker->unk5 = 0;
-        speaker->unk6 = 0;
+        speaker->onFlaggedCell = 0;
+        speaker->scriptControl = 0;
+        speaker->substate = 0;
+        speaker->substate2 = 0;
         D_8009BCA7 = 0;
         D_8009BCA6 = 0;
         D_8009BCAA = 0;
         D_800A539C = 1;
         D_800A539D = 0;
-        obj->unk5 = 0;
-        obj->unk6 = 0;
+        obj->substate = 0;
+        obj->substate2 = 0;
         break;
     case 18:
         pos = *(SPos *)&speaker->x;
-        speaker->unk90 = func_800307AC(2, 0x60, &pos);
-        obj->unk6++;
+        speaker->parent = func_800307AC(2, 0x60, &pos);
+        obj->substate2++;
         break;
     case 19:
-        helper = speaker->unk90;
-        if (helper->unk4 == 2) {
-            helper->unk4 = 3;
+        helper = speaker->parent;
+        if (helper->state == 2) {
+            helper->state = 3;
             func_800EDBE8(speaker, 0, 0);
             D_8009C13D = 2;
-            obj->unk6 = 9;
+            obj->substate2 = 9;
         }
         break;
     }
@@ -817,76 +817,76 @@ void func_800F7F30(Obj *obj) {
     SPos pos;
     Obj *helper;
 
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
 #ifdef VERSION_JP
         func_800EDBE8(speaker, 9, 0);
-        speaker->unk5 = 2;
-        speaker->unk6 = 0;
-        *(volatile s16 *)&speaker->unk2E = speaker->unk69 - 1;
+        speaker->substate = 2;
+        speaker->substate2 = 0;
+        *(volatile s16 *)&speaker->dirFlags = speaker->unk69 - 1;
 #else
-        speaker->unk5 = 2;
-        speaker->unk6 = 0;
-        speaker->unk2E = speaker->unk69 - 1;
+        speaker->substate = 2;
+        speaker->substate2 = 0;
+        speaker->dirFlags = speaker->unk69 - 1;
         func_800EDC3C(speaker, 8, 0);
 #endif
         D_800A539D = 4;
         D_800A539E = 0;
         D_8009BCA7 = 1;
         D_8009BCAA = 1;
-        obj->unk6++;
+        obj->substate2++;
         break;
     case 1:
         pos = *(SPos *)&speaker->x;
         if (D_8009C13D == 0xFF) {
-            speaker->unk90 = func_800307AC(2, 0x48, &pos);
+            speaker->parent = func_800307AC(2, 0x48, &pos);
         } else {
-            speaker->unk90 = func_800307AC(2, 0x36, &pos);
+            speaker->parent = func_800307AC(2, 0x36, &pos);
         }
-        obj->unk6++;
+        obj->substate2++;
         break;
     case 2:
-        helper = speaker->unk90;
-        if (helper->unk4 == 2) {
-            helper->unk4 = 3;
+        helper = speaker->parent;
+        if (helper->state == 2) {
+            helper->state = 3;
 #ifndef VERSION_JP
             if (D_800A53AE > speaker->y.h.i) {
                 func_800EDBE8(speaker, 6, 0);
-                obj->unk6++;
+                obj->substate2++;
             } else
 #endif
             if (D_8009C258 == 1) {
                 func_800EDBE8(speaker, 6, 0);
                 if (D_8009C13D == 0 || D_8009C13D == 0xFF) {
-                    obj->unk6++;
+                    obj->substate2++;
                 } else {
                     func_800EDBE8(speaker, 1, 0);
-                    obj->unk6 = 9;
+                    obj->substate2 = 9;
                 }
             } else {
                 func_800EDBE8(speaker, 1, 0);
-                obj->unk6 = 9;
+                obj->substate2 = 9;
             }
         }
         break;
     case 3:
-        speaker->unk40->w -= 0x10000;
-        if (speaker->unk40->h.i < 0x10E) {
+        speaker->xRef->w -= 0x10000;
+        if (speaker->xRef->h.i < 0x10E) {
             /* D_8009C258, stored through the game state so unk40 is reloaded. */
             ((u8 *)&D_8009BCA0)[0x5B8] = 2;
-            speaker->unk40->h.i = 0x10E;
+            speaker->xRef->h.i = 0x10E;
             func_800EDBE8(speaker, 1, 0);
-            speaker->unk2E = 1;
-            obj->unk6 = 9;
+            speaker->dirFlags = 1;
+            obj->substate2 = 9;
         }
         break;
     case 9:
-        speaker->unk68 = 0;
-        speaker->unk6A = 0;
-        speaker->unk5 = 0;
-        speaker->unk6 = 0;
+        speaker->onFlaggedCell = 0;
+        speaker->scriptControl = 0;
+        speaker->substate = 0;
+        speaker->substate2 = 0;
 #ifndef VERSION_JP
-        speaker->unk2E = 1;
+        speaker->dirFlags = 1;
         func_800EDC3C(speaker, 0, 0);
 #endif
         D_8009BCA7 = 0;
@@ -894,8 +894,8 @@ void func_800F7F30(Obj *obj) {
         D_8009BCAA = 0;
         D_800A539C = 1;
         D_800A539D = 0;
-        obj->unk5 = 0;
-        obj->unk6 = 0;
+        obj->substate = 0;
+        obj->substate2 = 0;
         break;
     }
 }
@@ -913,75 +913,75 @@ void func_800F81D8(Obj *obj) {
     SPos pos;
     Obj *helper;
 
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
 #ifdef VERSION_JP
         func_800EDBE8(speaker, 9, 0);
-        speaker->unk5 = 2;
-        speaker->unk6 = 0;
+        speaker->substate = 2;
+        speaker->substate2 = 0;
 #else
-        speaker->unk5 = 2;
-        speaker->unk6 = 0;
-        speaker->unk2E = speaker->unk69 - 1;
+        speaker->substate = 2;
+        speaker->substate2 = 0;
+        speaker->dirFlags = speaker->unk69 - 1;
         func_800EDC3C(speaker, 8, 0);
 #endif
         D_800A539D = 4;
         D_800A539E = 0;
         D_8009BCA7 = 1;
         D_8009BCAA = 1;
-        obj->unk6++;
+        obj->substate2++;
         break;
     case 1:
         pos = *(SPos *)&speaker->x;
         if (D_8009C13D == 0xFF) {
-            speaker->unk90 = func_800307AC(2, 0x49, &pos);
+            speaker->parent = func_800307AC(2, 0x49, &pos);
         } else {
-            speaker->unk90 = func_800307AC(2, 0x37, &pos);
+            speaker->parent = func_800307AC(2, 0x37, &pos);
         }
-        obj->unk6++;
+        obj->substate2++;
         break;
     case 2:
-        helper = speaker->unk90;
-        if (helper->unk4 == 2) {
-            helper->unk4 = 3;
+        helper = speaker->parent;
+        if (helper->state == 2) {
+            helper->state = 3;
 #ifndef VERSION_JP
             if (D_800A53AE > speaker->y.h.i) {
                 func_800EDBE8(speaker, 6, 0);
-                obj->unk6++;
+                obj->substate2++;
             } else
 #endif
             if (D_8009C258 == 1) {
                 func_800EDBE8(speaker, 4, 0);
                 if (D_8009C13D == 0 || D_8009C13D == 0xFF) {
-                    obj->unk6++;
+                    obj->substate2++;
                 } else {
                     func_800EDBE8(speaker, 1, 0);
-                    obj->unk6 = 9;
+                    obj->substate2 = 9;
                 }
             } else {
                 func_800EDBE8(speaker, 1, 0);
-                obj->unk6 = 9;
+                obj->substate2 = 9;
             }
         }
         break;
     case 3:
-        speaker->unk40->w += 0x10000;
-        if (speaker->unk40->h.i >= 0x147) {
+        speaker->xRef->w += 0x10000;
+        if (speaker->xRef->h.i >= 0x147) {
             /* D_8009C258, stored through the game state so unk40 is reloaded. */
             ((u8 *)&D_8009BCA0)[0x5B8] = 2;
-            speaker->unk40->h.i = 0x146;
+            speaker->xRef->h.i = 0x146;
             func_800EDBE8(speaker, 1, 0);
-            speaker->unk2E = 1;
-            obj->unk6 = 9;
+            speaker->dirFlags = 1;
+            obj->substate2 = 9;
         }
         break;
     case 9:
-        speaker->unk68 = 0;
-        speaker->unk6A = 0;
-        speaker->unk5 = 0;
-        speaker->unk6 = 0;
+        speaker->onFlaggedCell = 0;
+        speaker->scriptControl = 0;
+        speaker->substate = 0;
+        speaker->substate2 = 0;
 #ifndef VERSION_JP
-        speaker->unk2E = 1;
+        speaker->dirFlags = 1;
         func_800EDC3C(speaker, 0, 0);
 #endif
         D_8009BCA7 = 0;
@@ -989,8 +989,8 @@ void func_800F81D8(Obj *obj) {
         D_8009BCAA = 0;
         D_800A539C = 1;
         D_800A539D = 0;
-        obj->unk5 = 0;
-        obj->unk6 = 0;
+        obj->substate = 0;
+        obj->substate2 = 0;
         break;
     }
 }
@@ -1007,92 +1007,92 @@ void func_800F8480(Obj *obj) {
     SPos pos;
     Obj *helper;
 
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
-        obj->unk6++;
+        obj->substate2++;
         /* fall through */
     case 1:
 #ifdef VERSION_JP
         func_800EDBE8(speaker, 11, 0);
-        speaker->unk5 = 2;
-        speaker->unk6 = 0;
+        speaker->substate = 2;
+        speaker->substate2 = 0;
         D_800A539D = 4;
         D_8009BCA7 = 1;
         D_8009BCAA = 1;
         D_800A539E = 0;
         *(s16 *)((u8 *)speaker + 0x2E) = 3;
         D_800A53C6 = 2;
-        obj->unk6++;
+        obj->substate2++;
         break;
     case 2:
         func_800EDBE8(speaker, 11, 0);
         pos = *(SPos *)&speaker->x;
-        speaker->unk90 = func_800307AC(2, 0x1F, &pos);
-        obj->unk6++;
+        speaker->parent = func_800307AC(2, 0x1F, &pos);
+        obj->substate2++;
         /* fall through */
     case 3:
-        helper = speaker->unk90;
-        if (helper->unk4 == 2) {
-            helper->unk4 = 3;
+        helper = speaker->parent;
+        if (helper->state == 2) {
+            helper->state = 3;
             func_8001E31C(0x2B, 1);
             func_800EDBE8(speaker, 3, 0);
             obj->unk8 = 200;
-            obj->unk6 = 8;
+            obj->substate2 = 8;
         }
         break;
 #else
         if (D_800A53AE < 0xC6) {
-            if (D_800A53D8[1] < speaker->unk40->h.i) {
-                speaker->unk2E = 2;
+            if (D_800A53D8[1] < speaker->xRef->h.i) {
+                speaker->dirFlags = 2;
             } else {
-                speaker->unk2E = 0;
+                speaker->dirFlags = 0;
             }
         } else {
-            speaker->unk2E = 3;
+            speaker->dirFlags = 3;
         }
         func_800EDC3C(speaker, 8, 0);
-        speaker->unk5 = 2;
-        speaker->unk6 = 0;
+        speaker->substate = 2;
+        speaker->substate2 = 0;
         D_800A539D = 4;
         D_800A539E = 0;
         D_8009BCA7 = 1;
         D_8009BCAA = 1;
-        obj->unk6++;
+        obj->substate2++;
         break;
     case 2:
         pos = *(SPos *)&speaker->x;
-        speaker->unk90 = func_800307AC(2, 0x1F, &pos);
-        obj->unk6++;
+        speaker->parent = func_800307AC(2, 0x1F, &pos);
+        obj->substate2++;
         /* fall through */
     case 3:
-        helper = speaker->unk90;
-        if (helper->unk4 == 2) {
-            helper->unk4 = 3;
+        helper = speaker->parent;
+        if (helper->state == 2) {
+            helper->state = 3;
             func_8001E31C(0x2B, 0);
-            speaker->unk2E = 3;
+            speaker->dirFlags = 3;
             func_800EDC3C(speaker, 0, 0);
             obj->unk8 = 200;
-            obj->unk6 = 8;
+            obj->substate2 = 8;
         }
         break;
 #endif
     case 8:
         if (--obj->unk8 <= 0) {
-            obj->unk6 = 9;
+            obj->substate2 = 9;
         }
         break;
     case 9:
-        speaker->unk68 = 0;
-        speaker->unk6A = 0;
-        speaker->unk5 = 0;
-        speaker->unk6 = 0;
+        speaker->onFlaggedCell = 0;
+        speaker->scriptControl = 0;
+        speaker->substate = 0;
+        speaker->substate2 = 0;
         D_8009BCA7 = 0;
         D_8009BCA6 = 0;
         D_8009BCAA = 0;
         D_800A539C = 1;
         D_800A539D = 0;
-        obj->unk5 = 0;
-        obj->unk6 = 0;
+        obj->substate = 0;
+        obj->substate2 = 0;
         break;
     }
 }
@@ -1106,16 +1106,16 @@ void func_800F869C(Obj *obj) {
     SPos pos;
     Obj *helper;
 
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
-        obj->unk6++;
+        obj->substate2++;
         /* fall through */
     case 1:
 #ifdef VERSION_JP
         func_800EDBE8(speaker, 8, 0);
-        speaker->unk5 = 2;
-        speaker->unk6 = 0;
-        *(volatile s16 *)&speaker->unk2E = speaker->unk69 - 1;
+        speaker->substate = 2;
+        speaker->substate2 = 0;
+        *(volatile s16 *)&speaker->dirFlags = speaker->unk69 - 1;
         D_800A539D = 4;
         D_8009BCA7 = 1;
         D_8009BCAA = 1;
@@ -1123,43 +1123,43 @@ void func_800F869C(Obj *obj) {
         D_800A53C6 = 4;
 #else
         if (D_800A53AE < 0xC6) {
-            if (D_800A53D8[1] < speaker->unk40->h.i) {
-                speaker->unk2E = 2;
+            if (D_800A53D8[1] < speaker->xRef->h.i) {
+                speaker->dirFlags = 2;
             } else {
-                speaker->unk2E = 0;
+                speaker->dirFlags = 0;
             }
         } else {
-            speaker->unk2E = 3;
+            speaker->dirFlags = 3;
         }
         func_800EDC3C(speaker, 8, 0);
-        speaker->unk5 = 2;
-        speaker->unk6 = 0;
+        speaker->substate = 2;
+        speaker->substate2 = 0;
         D_800A539D = 4;
         D_800A539E = 0;
         D_8009BCA7 = 1;
         D_8009BCAA = 1;
 #endif
-        obj->unk6++;
+        obj->substate2++;
         break;
     case 2:
         pos = *(SPos *)&speaker->x;
-        speaker->unk90 = func_800307AC(2, 0x21, &pos);
-        obj->unk6++;
+        speaker->parent = func_800307AC(2, 0x21, &pos);
+        obj->substate2++;
         /* fall through */
     case 3:
-        helper = speaker->unk90;
-        if (helper->unk4 == 2) {
-            helper->unk4 = 3;
+        helper = speaker->parent;
+        if (helper->state == 2) {
+            helper->state = 3;
             func_8001E31C(0xA7, 1);
             func_80029788(0x68, 1, 1);
 #ifdef VERSION_JP
             func_800EDBE8(speaker, 0, 0);
 #else
-            speaker->unk2E = 3;
+            speaker->dirFlags = 3;
             func_800EDC3C(speaker, 0, 0);
 #endif
             obj->unk8 = 200;
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 4:
@@ -1168,44 +1168,44 @@ void func_800F869C(Obj *obj) {
 #ifdef VERSION_JP
             func_800EDBE8(speaker, 6, 0);
 #else
-            speaker->unk2E = 2;
+            speaker->dirFlags = 2;
             func_800EDC3C(speaker, 4, 0);
 #endif
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 5:
-        speaker->unk40->h.i--;
+        speaker->xRef->h.i--;
         if (--obj->unk8 <= 0) {
 #ifdef VERSION_JP
             func_800EDBE8(speaker, 7, 0);
 #else
-            speaker->unk2E = 3;
+            speaker->dirFlags = 3;
             func_800EDC3C(speaker, 4, 0);
 #endif
             obj->unk8 = 0xE6;
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 6:
         speaker->y.h.i++;
         if (--obj->unk8 <= 0) {
-            speaker->unk4 = 3;
-            obj->unk6 = 9;
+            speaker->state = 3;
+            obj->substate2 = 9;
         }
         break;
     case 9:
-        speaker->unk68 = 0;
-        speaker->unk6A = 0;
-        speaker->unk5 = 0;
-        speaker->unk6 = 0;
+        speaker->onFlaggedCell = 0;
+        speaker->scriptControl = 0;
+        speaker->substate = 0;
+        speaker->substate2 = 0;
         D_8009BCA7 = 0;
         D_8009BCA6 = 0;
         D_8009BCAA = 0;
         D_800A539C = 1;
         D_800A539D = 0;
-        obj->unk5 = 0;
-        obj->unk6 = 0;
+        obj->substate = 0;
+        obj->substate2 = 0;
         break;
     }
 }
@@ -1219,31 +1219,31 @@ extern u8 D_8009C293, D_8009C305, D_8009C25B, D_8009C32F;
    0x5B1, 0x5B4, 0x5BA, 0x66C, 0x68E) so their address is loaded once. */
 void func_800F8974(Obj *obj) {
     if (D_8009C141 == 0) {
-        obj->unk5 = 9;
-        obj->unk6 = 0;
+        obj->substate = 9;
+        obj->substate2 = 0;
     }
     if (D_800A5403 == 1) {
         if (D_8009C24F != 0) {
             D_8009C24F = 0;
-            obj->unk5 = 1;
-            obj->unk6 = 0;
+            obj->substate = 1;
+            obj->substate2 = 0;
         }
         if (D_8009C293 != 0) {
             D_8009C293 = 0;
-            obj->unk5 = 8;
-            obj->unk6 = 0;
+            obj->substate = 8;
+            obj->substate2 = 0;
         }
     }
     if (D_800A5403 == 3) {
         if (((u8 *)&D_8009BCA0)[0x5B1] == 0) {
             ((u8 *)&D_8009BCA0)[0x5B1] = 1;
-            obj->unk5 = 2;
-            obj->unk6 = 0;
+            obj->substate = 2;
+            obj->substate2 = 0;
         }
         if (D_8009C253 != 0) {
             D_8009C253 = 0;
-            obj->unk5 = 2;
-            obj->unk6 = 0;
+            obj->substate = 2;
+            obj->substate2 = 0;
         }
     }
     if (((u8 *)&D_8009BCA0)[0x66C] != 0) {
@@ -1252,43 +1252,43 @@ void func_800F8974(Obj *obj) {
             D_8009C305++;
             D_8009C141 = 2;
         }
-        obj->unk5 = 10;
-        obj->unk6 = 0;
+        obj->substate = 10;
+        obj->substate2 = 0;
     }
     if (D_800A5403 == 0) {
         if (((u8 *)&D_8009BCA0)[0x5B4] != 0) {
             ((u8 *)&D_8009BCA0)[0x5B4] = 0;
             if (D_8009C13D == 2) {
-                obj->unk5 = 6;
-                obj->unk6 = 1;
+                obj->substate = 6;
+                obj->substate2 = 1;
             } else {
-                obj->unk5 = 3;
-                obj->unk6 = 0;
+                obj->substate = 3;
+                obj->substate2 = 0;
             }
         }
         if (((u8 *)&D_8009BCA0)[0x5BA] != 0) {
             ((u8 *)&D_8009BCA0)[0x5BA] = 0;
-            obj->unk5 = 5;
-            obj->unk6 = 0;
+            obj->substate = 5;
+            obj->substate2 = 0;
         }
         if (D_8009C25B != 0) {
             D_8009C25B = 0;
-            obj->unk5 = 4;
-            obj->unk6 = 0;
+            obj->substate = 4;
+            obj->substate2 = 0;
         }
         if (D_8009C13D == 1 && D_8009C268 != 0 && D_8009C26C != 0) {
-            obj->unk5 = 6;
-            obj->unk6 = 0;
+            obj->substate = 6;
+            obj->substate2 = 0;
         }
         if (((u8 *)&D_8009BCA0)[0x68E] != 0) {
             ((u8 *)&D_8009BCA0)[0x68E] = 0;
-            obj->unk5 = 0xB;
-            obj->unk6 = 0;
+            obj->substate = 0xB;
+            obj->substate2 = 0;
         }
         if (D_8009C32F != 0) {
             D_8009C32F = 0;
-            obj->unk5 = 0xC;
-            obj->unk6 = 0;
+            obj->substate = 0xC;
+            obj->substate2 = 0;
         }
     }
 }
@@ -1301,152 +1301,152 @@ void func_800F8BDC(Obj *obj) {
     Obj *second = D_8009E640[1];
     SPos pos;
 
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
-        first->unk5 = 2;
-        first->unk6 = 0;
-        second->unk5 = 2;
-        second->unk6 = 0;
+        first->substate = 2;
+        first->substate2 = 0;
+        second->substate = 2;
+        second->substate2 = 0;
         D_800A539D = 2;
         D_800A539E = 0;
         D_8009BCA7 = 1;
         D_8009BCAA = 1;
-        obj->unk6++;
+        obj->substate2++;
         break;
     case 1: {
         u8 *seen = &D_8009C294;
 
         D_8009BCA6 = 1;
-        obj->unk6++;
+        obj->substate2++;
         if (!*seen) {
             *seen = 1;
         } else {
-            obj->unk6 = 11;
+            obj->substate2 = 11;
         }
         break;
     }
     case 2:
         pos = *(SPos *)&first->x;
-        first->unk2E = 3;
-        first->unk90 = func_800307AC(2, 19, &pos);
+        first->dirFlags = 3;
+        first->parent = func_800307AC(2, 19, &pos);
         func_800EDBE8(first, 11, 0);
         func_800EDBE8(second, 3, 0);
-        obj->unk6++;
+        obj->substate2++;
         break;
     case 3:
-        if (first->unk90->unk4 == 2) {
-            first->unk90->unk4 = 3;
+        if (first->parent->state == 2) {
+            first->parent->state = 3;
             pos = *(SPos *)&second->x;
-            second->unk2E = 3;
-            second->unk90 = func_800307AC(2, 20, &pos);
+            second->dirFlags = 3;
+            second->parent = func_800307AC(2, 20, &pos);
             func_800EDBE8(first, 3, 0);
             func_800EDBE8(second, 11, 0);
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 4:
-        if (second->unk90->unk4 == 2) {
-            second->unk90->unk4 = 3;
+        if (second->parent->state == 2) {
+            second->parent->state = 3;
             pos = *(SPos *)&first->x;
-            first->unk90 = func_800307AC(2, 21, &pos);
+            first->parent = func_800307AC(2, 21, &pos);
             func_800EDBE8(first, 11, 0);
             func_800EDBE8(second, 3, 0);
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 5:
-        if (first->unk90->unk4 == 2) {
-            first->unk90->unk4 = 3;
+        if (first->parent->state == 2) {
+            first->parent->state = 3;
             pos = *(SPos *)&second->x;
-            second->unk2E = 3;
-            second->unk90 = func_800307AC(2, 22, &pos);
+            second->dirFlags = 3;
+            second->parent = func_800307AC(2, 22, &pos);
             func_800EDBE8(first, 3, 0);
             func_800EDBE8(second, 11, 0);
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 6:
-        if (second->unk90->unk4 == 2) {
-            second->unk90->unk4 = 3;
+        if (second->parent->state == 2) {
+            second->parent->state = 3;
             pos = *(SPos *)&first->x;
-            first->unk90 = func_800307AC(2, 23, &pos);
+            first->parent = func_800307AC(2, 23, &pos);
             func_800EDBE8(first, 11, 0);
             func_800EDBE8(second, 3, 0);
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 7:
-        if (first->unk90->unk4 == 2) {
-            first->unk90->unk4 = 3;
+        if (first->parent->state == 2) {
+            first->parent->state = 3;
             pos = *(SPos *)&second->x;
-            second->unk2E = 3;
-            second->unk90 = func_800307AC(2, 24, &pos);
+            second->dirFlags = 3;
+            second->parent = func_800307AC(2, 24, &pos);
             func_800EDBE8(first, 3, 0);
             func_800EDBE8(second, 11, 0);
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 8:
-        if (second->unk90->unk4 == 2) {
-            second->unk90->unk4 = 3;
+        if (second->parent->state == 2) {
+            second->parent->state = 3;
             pos = *(SPos *)&first->x;
-            first->unk90 = func_800307AC(2, 25, &pos);
+            first->parent = func_800307AC(2, 25, &pos);
             func_800EDBE8(first, 11, 0);
             func_800EDBE8(second, 3, 0);
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 9:
-        if (first->unk90->unk4 == 2) {
-            first->unk90->unk4 = 3;
+        if (first->parent->state == 2) {
+            first->parent->state = 3;
             func_800EDBE8(first, 3, 0);
-            obj->unk6++;
+            obj->substate2++;
             if (D_8009C1B7 != 255) {
                 obj->unk8 = 200;
                 func_8001E220(0xAB, 0, 0);
             } else {
-                obj->unk6 = 11;
+                obj->substate2 = 11;
             }
         }
         break;
     case 10:
         if (--obj->unk8 == 0) {
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 11:
         pos = *(SPos *)&second->x;
-        second->unk2E = 3;
-        second->unk90 = func_800307AC(2, 26, &pos);
+        second->dirFlags = 3;
+        second->parent = func_800307AC(2, 26, &pos);
         func_800EDBE8(first, 3, 0);
         func_800EDBE8(second, 11, 0);
-        obj->unk6++;
+        obj->substate2++;
         break;
     case 12:
-        if (second->unk90->unk4 == 2) {
-            second->unk90->unk4 = 3;
+        if (second->parent->state == 2) {
+            second->parent->state = 3;
             pos = *(SPos *)&first->x;
-            first->unk90 = func_800307AC(2, 27, &pos);
+            first->parent = func_800307AC(2, 27, &pos);
             func_800EDBE8(first, 11, 0);
             func_800EDBE8(second, 3, 0);
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 13:
-        if (first->unk90->unk4 == 2) {
-            first->unk90->unk4 = 3;
+        if (first->parent->state == 2) {
+            first->parent->state = 3;
             func_800EDBE8(first, 3, 0);
             func_800EDBE8(second, 3, 0);
-            obj->unk6 = 20;
+            obj->substate2 = 20;
         }
         break;
     case 20:
-        first->unk68 = 0;
-        second->unk68 = 0;
-        first->unk5 = 0;
-        first->unk6 = 0;
-        second->unk5 = 0;
-        second->unk6 = 0;
+        first->onFlaggedCell = 0;
+        second->onFlaggedCell = 0;
+        first->substate = 0;
+        first->substate2 = 0;
+        second->substate = 0;
+        second->substate2 = 0;
         D_8009C293 = 0;
         D_8009BCA7 = 0;
         D_8009BCA6 = 0;
@@ -1455,8 +1455,8 @@ void func_800F8BDC(Obj *obj) {
         D_800A539C = 1;
         D_800A539D = 0;
         D_800A539E = 0;
-        obj->unk5 = 0;
-        obj->unk6 = 0;
+        obj->substate = 0;
+        obj->substate2 = 0;
         break;
     }
 }
@@ -1464,16 +1464,16 @@ void func_800F8BDC(Obj *obj) {
 /* Waits until D_8009C141 is clear and game-state byte 2 is set, then calls
    func_8001E220(0x35, 0, 0) (probably plays a sound); then resets. */
 void func_800F91E4(Obj *obj) {
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
         if (D_8009C141 == 0 && D_8009BCA0.unk2 != 0) {
             func_8001E220(0x35, 0, 0);
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 1:
-        obj->unk5 = 0;
-        obj->unk6 = 0;
+        obj->substate = 0;
+        obj->substate2 = 0;
         break;
     }
 }
@@ -1485,57 +1485,57 @@ void func_800F9278(Obj *obj) {
     SPos pos;
     Obj *helper;
 
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
 #ifdef VERSION_JP
         func_800EDBE8(speaker, 8, 3);
-        speaker->unk5 = 2;
-        speaker->unk6 = 0;
+        speaker->substate = 2;
+        speaker->substate2 = 0;
         D_800A539D = 4;
         D_800A539E = 0;
         D_8009BCA7 = 1;
         D_8009BCAA = 1;
-        speaker->unk2E = speaker->unk69 - 1;
+        speaker->dirFlags = speaker->unk69 - 1;
 #else
-        speaker->unk5 = 2;
-        speaker->unk6 = 0;
+        speaker->substate = 2;
+        speaker->substate2 = 0;
         D_800A539D = 4;
         D_800A539E = 0;
         D_8009BCA7 = 1;
         D_8009BCAA = 1;
-        speaker->unk2E = speaker->unk69 - 1;
+        speaker->dirFlags = speaker->unk69 - 1;
         func_800EDC3C(speaker, 8, 0);
 #endif
         pos = *(SPos *)&speaker->x;
-        speaker->unk90 = func_800307AC(2, 53, &pos);
-        obj->unk6++;
+        speaker->parent = func_800307AC(2, 53, &pos);
+        obj->substate2++;
         break;
     case 1:
-        helper = speaker->unk90;
-        if (helper->unk4 == 2) {
-            helper->unk4 = 3;
+        helper = speaker->parent;
+        if (helper->state == 2) {
+            helper->state = 3;
             func_800EDBE8(speaker, 3, 0);
-            obj->unk6++;
+            obj->substate2++;
         }
         break;
     case 2:
-        obj->unk6 = 0;
-        obj->unk5 = 0;
+        obj->substate2 = 0;
+        obj->substate = 0;
         D_8009BCA7 = 0;
         D_8009BCA6 = 0;
         D_8009BCAA = 0;
         D_800A5444 = 0;
 #ifndef VERSION_JP
-        speaker->unk2E = 3;
+        speaker->dirFlags = 3;
         func_800EDC3C(speaker, 0, 0);
 #endif
-        speaker->unk68 = 0;
-        speaker->unk6A = 0;
+        speaker->onFlaggedCell = 0;
+        speaker->scriptControl = 0;
         D_800A539C = 1;
         D_800A539D = 0;
         D_800A539E = 0;
-        speaker->unk5 = 0;
-        speaker->unk6 = 0;
+        speaker->substate = 0;
+        speaker->substate2 = 0;
         break;
     }
 }
@@ -1547,7 +1547,7 @@ void func_800F9424(Obj *obj) {
     if (D_800A5403 != 1 && ((u8 *)&D_8009BCA0)[0x5F2] == 1) {
         ((u8 *)&D_8009BCA0)[0x5F2] = 2;
     }
-    switch (obj->unk5) {
+    switch (obj->substate) {
     case 0:
         func_800F8974(obj);
         break;
@@ -1575,16 +1575,16 @@ void func_800F9424(Obj *obj) {
         func_800F8BDC(obj);
         break;
     case 9:
-        switch (obj->unk6) {
+        switch (obj->substate2) {
         case 0:
             if (D_8009C141 == 0 && D_8009BCA0.unk2 != 0) {
                 func_8001E220(0x35, 0, 0);
-                obj->unk6++;
+                obj->substate2++;
             }
             break;
         case 1:
-            obj->unk5 = 0;
-            obj->unk6 = 0;
+            obj->substate = 0;
+            obj->substate2 = 0;
             break;
         }
         break;
@@ -1608,16 +1608,16 @@ void func_800F95BC(u8 *task) {
 /* Menu task: 0 = init (func_800F5F20), 1 = update, 2 = close, 3 = free
    (func_8001891C). */
 void func_800F95C8(Obj *obj) {
-    switch (obj->unk4) {
+    switch (obj->state) {
     case 0:
         func_800F5F20(obj);
-        obj->unk4++;
+        obj->state++;
         break;
     case 1:
         func_800F9424(obj);
         break;
     case 2:
-        obj->unk4 = 3;
+        obj->state = 3;
         break;
     case 3:
         func_8001891C((s32 *)obj);
@@ -1644,9 +1644,9 @@ void func_800F9670(Obj *owner) {
     s16 i;
     register s32 active __asm__("s6");
 
-    parent->unk4 = 1;
+    parent->state = 1;
     if (D_8009C331) {
-        parent->unk4 = 3;
+        parent->state = 3;
         return;
     }
     i = 0;
@@ -1670,29 +1670,29 @@ void func_800F9670(Obj *owner) {
         }
         /* Write the active flag before setting the kind. */
         do {
-            obj->unk0 = active;
+            obj->active = active;
         } while (0);
-        obj->unk2 = 0x30;
+        obj->type = 0x30;
         obj->unkA = 13;
-        obj->unk2E = p->base;
-        obj->unk3 = p->subtype;
-        obj->unkC = p->variant;
+        obj->dirFlags = p->base;
+        obj->subtype = p->subtype;
+        obj->variant = p->variant;
         obj->unkE = p->id;
         obj->x.h.i = p->x;
         obj->y.h.i = p->y;
         obj->z.h.i = 0;
-        obj->unkB4 = p->animation;
+        obj->animSelect = p->animation;
         obj->unkB6 = p->character;
         obj->unkB8 = p->field12;
         obj->unkBA = p->field10;
-        obj->unk74 = p->param[0];
-        obj->unk76 = p->param[1];
+        obj->animIndex = p->param[0];
+        obj->animStartFrame = p->param[1];
         obj->unk78 = p->param[2];
         obj->unk7A = p->param[3];
         saved = obj;
         slots[i] = saved;
-        saved->unk90 = parent;
+        saved->parent = parent;
     }
 done:
-    parent->unk5 = 1;
+    parent->substate = 1;
 }

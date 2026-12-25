@@ -251,7 +251,7 @@ yield:
 
     D_1F8001CC = 1;
     *(u16 *)((u8 *)task + 0x48) = 0;
-    task->unk4E = 0;
+    task->step = 0;
     *((u8 *)task + 0x68) = 0;
     for (;;) {
         if (D_1F8001D3 == play) {
@@ -285,7 +285,7 @@ begin:
         *(u16 *)((u8 *)D_1F8001D4 + 0x48) = run;
 
 decode:
-        while (!D_1F8001D4->unk4E) {
+        while (!D_1F8001D4->step) {
             func_8001EFE8(&D_8009B010);
         }
         DecDCTin(b->input[D_8009B018], 2);
@@ -296,7 +296,7 @@ decode:
         /* Index from the descriptor first to preserve the address addition order. */
         DecDCTout(((MovieBuffer *)((u32)b + (D_8009B024 << 2)))->output[0],
                   b->strip.w * b->strip.h / 2);
-        D_1F8001D4->unk4E = 0;
+        D_1F8001D4->step = 0;
         while (!func_8001EFE8(b) && D_8009B044 != play) {}
         if (!D_8009B044) {
             do {} while (!b->complete);
@@ -1203,7 +1203,7 @@ void func_80020CB0(void) {
         return;
     }
     /* The table lookup and adjustment read the stage independently. */
-    value = (s16)D_80077B5C[D_8009BCA0.unk28];
+    value = (s16)D_80077B5C[D_8009BCA0.stage];
     switch (D_8009BCC8) {
     case 0:
     case 2:

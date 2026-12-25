@@ -39,9 +39,9 @@ $(BUILD)/src/%.o: src/%.c $(wildcard include/*.h)
 # Scratchpad globals (D_1F800xxx) referenced from C are defined automatically.
 # Scratchpad globals (D_1F800xxx) referenced from any C file, main or overlay.
 ALL_C    := $(C_FILES) $(wildcard src/overlays/*/*.c)
-$(BUILD)/scratchpad_syms.txt: $(ALL_C)
+$(BUILD)/scratchpad_syms.txt: $(ALL_C) config/scratchpad_syms.ld
 	@mkdir -p $(BUILD)
-	@grep -oh 'D_1F80[0-9A-F]\{4\}' $(ALL_C) | sort -u | sed 's/D_\(.*\)/D_\1 = 0x\1;/' > $@
+	@{ cat config/scratchpad_syms.ld; grep -oh 'D_1F80[0-9A-F]\{4\}' $(ALL_C) | sort -u | sed 's/D_\(.*\)/D_\1 = 0x\1;/'; } > $@
 
 $(BUILD)/$(TARGET).elf: $(O_FILES) $(TARGET).ld $(BUILD)/scratchpad_syms.txt
 	$(LD) $(LDFLAGS) -o $@

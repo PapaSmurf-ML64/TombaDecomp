@@ -31,109 +31,109 @@ extern void func_80119894(void);
 void func_80032934(Obj *o) {
     s16 y, z;
 
-    switch (o->unk6) {
+    switch (o->substate2) {
     case 0:
-        switch (o->unkC) {
+        switch (o->variant) {
         case 5:
             o->unk84 = 0;
-            o->unk24 = (void *)D_8007D2F0[o->unk3][0][5];
+            o->anim = (void *)D_8007D2F0[o->subtype][0][5];
             break;
         case 6:
             o->unk84 = 86;
-            o->unk24 = (void *)D_8007D2F0[o->unk3][0][6];
+            o->anim = (void *)D_8007D2F0[o->subtype][0][6];
             break;
         case 7:
             o->unk84 = 171;
-            o->unk24 = (void *)D_8007D2F0[o->unk3][0][7];
+            o->anim = (void *)D_8007D2F0[o->subtype][0][7];
             break;
         case 8:
             o->unk84 = 44;
-            o->unk24 = (void *)D_8007D2F0[o->unk3][0][5];
+            o->anim = (void *)D_8007D2F0[o->subtype][0][5];
             break;
         case 9:
             o->unk84 = 127;
-            o->unk24 = (void *)D_8007D2F0[o->unk3][0][6];
+            o->anim = (void *)D_8007D2F0[o->subtype][0][6];
             break;
         case 10:
             o->unk84 = 212;
-            o->unk24 = (void *)D_8007D2F0[o->unk3][0][7];
+            o->anim = (void *)D_8007D2F0[o->subtype][0][7];
             break;
         }
         func_800229FC(o);
         o->unk88 = 0;
-        o->unk20 = 180;
-        o->unk6++;
+        o->timer = 180;
+        o->substate2++;
         /* fall through */
     case 1:
 #ifndef VERSION_JP
-        if (o->unkC == 0 && !(D_1F8001F8 & 3)) {
+        if (o->variant == 0 && !(D_1F8001F8 & 3)) {
             func_80028A74(0, 0, 0xFF, 2);
         }
 #endif
-        o->unk20--;
-        o->unk1 = D_800A5398.unk1;
-        if (o->unk20 > 60) {
-            o->unk6B = o->unk6B < 127 ? o->unk6B + 8 : o->unk6B;
-        } else if (o->unk20 < 0) {
+        o->timer--;
+        o->inView = D_800A5398.inView;
+        if (o->timer > 60) {
+            o->brightness = o->brightness < 127 ? o->brightness + 8 : o->brightness;
+        } else if (o->timer < 0) {
             if (PLAYER_E0 > 0) {
-                D_800A5398.unk0 = 3;
+                D_800A5398.active = 3;
             } else {
-                D_800A5398.unk0 = 1;
+                D_800A5398.active = 1;
             }
             D_800A5398.unkCC = 3;
-            o->unk6B = 0;
-            o->unk4 = 2;
+            o->brightness = 0;
+            o->state = 2;
         } else {
-            o->unk6B = o->unk6B ? o->unk6B - 2 : 0;
+            o->brightness = o->brightness ? o->brightness - 2 : 0;
         }
         func_80022A50(o);
-        switch (o->unkC) {
+        switch (o->variant) {
         case 0:
-            o->unk40->h.i = D_800A5398.unk40->h.i;
+            o->xRef->h.i = D_800A5398.xRef->h.i;
             o->y.h.i = D_800A5398.y.h.i - 8;
-            o->unk44->h.i = D_800A5398.unk44->h.i;
+            o->xRef2->h.i = D_800A5398.xRef2->h.i;
             break;
         case 5:
-            o->unk40->h.i = D_800A5398.unk40->h.i + func_8002296C(o->unk84, 8);
+            o->xRef->h.i = D_800A5398.xRef->h.i + func_8002296C(o->unk84, 8);
             y = func_8002293C(o->unk84, 28) - 8;
             o->y.h.i = D_800A5398.y.h.i + y;
             z = func_8002293C(o->unk84, 4) - 4;
-            o->unk44->h.i = D_800A5398.unk44->h.i + z;
+            o->xRef2->h.i = D_800A5398.xRef2->h.i + z;
             break;
         case 6:
-            o->unk40->h.i = D_800A5398.unk40->h.i + func_8002296C(o->unk84, 16);
+            o->xRef->h.i = D_800A5398.xRef->h.i + func_8002296C(o->unk84, 16);
             y = func_8002293C(o->unk84, 16) - 8;
             o->y.h.i = D_800A5398.y.h.i + y;
             z = func_8002293C(o->unk84, 4) - 4;
-            o->unk44->h.i = D_800A5398.unk44->h.i + z;
+            o->xRef2->h.i = D_800A5398.xRef2->h.i + z;
             break;
         case 7:
-            o->unk40->h.i = D_800A5398.unk40->h.i + func_8002296C(o->unk84, 24);
+            o->xRef->h.i = D_800A5398.xRef->h.i + func_8002296C(o->unk84, 24);
             y = func_8002293C(o->unk84, 8) - 8;
             o->y.h.i = D_800A5398.y.h.i + y;
             z = func_8002293C(o->unk84, 4) - 4;
-            o->unk44->h.i = D_800A5398.unk44->h.i + z;
+            o->xRef2->h.i = D_800A5398.xRef2->h.i + z;
             break;
         case 8:
-            o->unk40->h.i = D_800A5398.unk40->h.i + func_8002296C(o->unk84, 4);
+            o->xRef->h.i = D_800A5398.xRef->h.i + func_8002296C(o->unk84, 4);
             y = func_8002293C(o->unk84, 24) - 8;
             o->y.h.i = D_800A5398.y.h.i + y;
             z = func_8002293C(o->unk84, 4) - 4;
-            o->unk44->h.i = D_800A5398.unk44->h.i + z;
+            o->xRef2->h.i = D_800A5398.xRef2->h.i + z;
             break;
         case 9:
-            o->unk40->h.i = D_800A5398.unk40->h.i + func_8002296C(o->unk84, 20);
+            o->xRef->h.i = D_800A5398.xRef->h.i + func_8002296C(o->unk84, 20);
             y = func_8002293C(o->unk84, 20) - 8;
             o->y.h.i = D_800A5398.y.h.i + y;
             z = func_8002293C(o->unk84, 4) - 4;
-            o->unk44->h.i = D_800A5398.unk44->h.i + z;
+            o->xRef2->h.i = D_800A5398.xRef2->h.i + z;
             break;
         case 10:
-            o->unk40->h.i = D_800A5398.unk40->h.i + func_8002296C(o->unk84, 28);
+            o->xRef->h.i = D_800A5398.xRef->h.i + func_8002296C(o->unk84, 28);
             y = func_8002293C(o->unk84, 12) - 8;
             o->y.h.i = D_800A5398.y.h.i + y;
             z = func_8002293C(o->unk84, 4) - 4;
-            o->unk44->h.i = D_800A5398.unk44->h.i + z;
+            o->xRef2->h.i = D_800A5398.xRef2->h.i + z;
             break;
         }
         o->unk84 = (o->unk84 + 16) & 0xFF;
@@ -145,12 +145,12 @@ void func_80032934(Obj *o) {
 void func_80032DB4(Obj *o) {
     s16 y;
 
-    switch (o->unk6) {
+    switch (o->substate2) {
     case 0:
-        o->unk24 = (void *)D_8007D2F0[o->unk3][0][0];
+        o->anim = (void *)D_8007D2F0[o->subtype][0][0];
         func_800229FC(o);
-        o->unk6++;
-        switch (o->unkC) {
+        o->substate2++;
+        switch (o->variant) {
         case 0:
             o->unk84 = 0;
             break;
@@ -161,53 +161,53 @@ void func_80032DB4(Obj *o) {
             o->unk84 = 171;
             break;
         }
-        o->unk20 = 49;
+        o->timer = 49;
         o->unk88 = 0;
         break;
     case 1:
 #ifndef VERSION_JP
-        if (o->unkC == 0 && !(D_1F8001F8 & 3)) {
+        if (o->variant == 0 && !(D_1F8001F8 & 3)) {
             func_80028A74(0, 0, 0xFF, 2);
         }
 #endif
         func_80022A50(o);
-        o->unk1 = D_800A5398.unk1;
-        o->unk40->h.i = D_800A5398.unk40->h.i + func_8002296C(o->unk84, o->unk88);
-        if (o->unkC != 0) {
+        o->inView = D_800A5398.inView;
+        o->xRef->h.i = D_800A5398.xRef->h.i + func_8002296C(o->unk84, o->unk88);
+        if (o->variant != 0) {
             y = func_8002293C(o->unk84, 8) + 8;
             o->y.h.i = D_800A5398.y.h.i + y;
         } else {
             y = func_8002293C(o->unk84, 8) + 24;
             o->y.h.i = D_800A5398.y.h.i + y;
         }
-        o->unk44->h.i = D_800A5398.unk44->h.i + func_8002293C(o->unk84, o->unk88);
+        o->xRef2->h.i = D_800A5398.xRef2->h.i + func_8002293C(o->unk84, o->unk88);
         o->unk84 = (o->unk84 + 16) & 0xFF;
         o->unk88 += o->unk88 < 12;
-        o->unkF = D_800A5398.unkF;
+        o->depth = D_800A5398.depth;
         if (D_800A5398.unk69) {
-            o->unk20 = 0;
+            o->timer = 0;
         }
-        if (--o->unk20 <= 0) {
+        if (--o->timer <= 0) {
 #ifdef VERSION_JP
             if (PLAYER_E0 > 0) {
-                D_800A5398.unk0 = 3;
+                D_800A5398.active = 3;
             } else {
-                D_800A5398.unk0 = 1;
+                D_800A5398.active = 1;
             }
             D_800A5398.unkCC = 3;
-            o->unk20 = 0;
-            o->unk6B = o->unk6B ? o->unk6B - 2 : 0;
-            if (o->unk6B == 0) {
-                o->unk4 = 2;
+            o->timer = 0;
+            o->brightness = o->brightness ? o->brightness - 2 : 0;
+            if (o->brightness == 0) {
+                o->state = 2;
             }
 #else
-            o->unk20 = 0;
+            o->timer = 0;
             D_800A5398.unkCC = 3;
-            o->unk6B = 0;
-            o->unk4 = 2;
+            o->brightness = 0;
+            o->state = 2;
 #endif
         } else {
-            o->unk6B = o->unk6B < 127 ? o->unk6B + 8 : o->unk6B;
+            o->brightness = o->brightness < 127 ? o->brightness + 8 : o->brightness;
         }
         break;
     }
@@ -245,9 +245,9 @@ void func_8003301C(u8 *o) {
 /* Run the actor handler in mode 0 or update the selected animation in mode 1. */
 void func_800330EC(Obj *o) {
     func_80022E44(o);
-    switch (o->unk5) {
+    switch (o->substate) {
     case 0:
-        switch (o->unk3) {
+        switch (o->subtype) {
         case 0:
             func_800325C0((u8 *)o);
             break;
@@ -268,34 +268,34 @@ void func_800330EC(Obj *o) {
             func_80020058(3, 0xC);
         }
 #else
-        if (o->unk3 != 9 && !(D_1F8001F8 & 3)) {
+        if (o->subtype != 9 && !(D_1F8001F8 & 3)) {
             func_80020058(3, 0xC);
         }
 #endif
         break;
     case 1:
-        switch (o->unk6) {
+        switch (o->substate2) {
         case 0:
-            o->unk24 = (void *)D_8007D2F0[o->unk3][0][o->unkC];
+            o->anim = (void *)D_8007D2F0[o->subtype][0][o->variant];
             func_800229FC(o);
-            o->unk1 = D_800A5398.unk1;
-            o->unkF = D_800A5398.unkF - 1;
-            o->unk6B = 0x7F;
+            o->inView = D_800A5398.inView;
+            o->depth = D_800A5398.depth - 1;
+            o->brightness = 0x7F;
             if (D_8009BCA0.unk58 == 3) {
-                o->unk6B = 0x40;
+                o->brightness = 0x40;
             }
-            o->unk6++;
+            o->substate2++;
             break;
         case 1:
             if (func_80022A50(o)) {
-                o->unk4 = 2;
-                o->unk5 = 0;
-                o->unk6 = 0;
+                o->state = 2;
+                o->substate = 0;
+                o->substate2 = 0;
             }
-            if (o->unk1 == 0) {
-                o->unk4 = 2;
-                o->unk5 = 0;
-                o->unk6 = 0;
+            if (o->inView == 0) {
+                o->state = 2;
+                o->substate = 0;
+                o->substate2 = 0;
             }
             break;
         }
@@ -310,17 +310,17 @@ void func_800332CC(u8 *o) {
 #ifdef VERSION_JP
         {
             Obj *obj = (Obj *)o;
-            obj->unk1E = D_8007D2E8[obj->unk3].unk0;
-            obj->unk3C = D_1F8002C8[D_8007D2E8[obj->unk3].unk4];
-            obj->unk24 = (void *)D_8007D2E8[obj->unk3].tbl[obj->unkC];
+            obj->unk1E = D_8007D2E8[obj->subtype].unk0;
+            obj->model = D_1F8002C8[D_8007D2E8[obj->subtype].unk4];
+            obj->anim = (void *)D_8007D2E8[obj->subtype].tbl[obj->variant];
             func_800229FC(obj);
             obj->unkA = 0xD;
             obj->unkD = 0x80;
-            obj->unkF = -7;
-            obj->unk8C = 0;
-            obj->unk6B = 0;
-            obj->unk1C |= 0x80;
-            obj->unk4++;
+            obj->depth = -7;
+            obj->rot = 0;
+            obj->brightness = 0;
+            obj->dispatchList |= 0x80;
+            obj->state++;
         }
 #else
         func_80032374(o);
@@ -388,10 +388,10 @@ void func_80033404(s32 id, s32 param) {
 
 void func_80033488(s16 selector) {
 #ifdef VERSION_JP
-    D_800A5398.unk0 = 7;
+    D_800A5398.active = 7;
 #else
     if (selector != 2) {
-        D_800A5398.unk0 = 7;
+        D_800A5398.active = 7;
     }
 #endif
     D_800A5398.unkCC = 2;

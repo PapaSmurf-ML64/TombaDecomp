@@ -47,7 +47,7 @@ void func_8002B704(u8 *o)
     case 0:
         if (player->unkA4) {
             o[0x70] = 5;
-            if (!(player->unk2E & 1)) {
+            if (!(player->dirFlags & 1)) {
                 o[0x71] = 1;
                 o[0x73] = 10;
             } else {
@@ -63,7 +63,7 @@ void func_8002B704(u8 *o)
             case 8:
             case 9:
                 o[0x70] = 1;
-                if (player->unk2E & 1) {
+                if (player->dirFlags & 1) {
                     o[0x71] = 1;
                     o[0x73] = 10;
                 } else {
@@ -75,8 +75,8 @@ void func_8002B704(u8 *o)
         }
         break;
     case 1:
-        if ((player->unk2E & 1) != (s8)o[0x71]) {
-            o[0x71] = player->unk2E & 1;
+        if ((player->dirFlags & 1) != (s8)o[0x71]) {
+            o[0x71] = player->dirFlags & 1;
             o[0x73] = -o[0x73];
         }
         {
@@ -124,9 +124,9 @@ void func_8002B704(u8 *o)
         case 6:
         case 8:
         case 9:
-            if ((player->unk2E & 1) != (s8)o[0x71]) {
+            if ((player->dirFlags & 1) != (s8)o[0x71]) {
                 o[0x70] = 1;
-                o[0x71] = player->unk2E & 1;
+                o[0x71] = player->dirFlags & 1;
                 o[0x73] = -o[0x73];
             }
             break;
@@ -908,8 +908,8 @@ void func_8002C7D8(u8 *o) {
                 func_8002A480(o);
                 o[0x3C] = o[0x3D] = 0;
             } else {
-                if ((player->unk2E & 1) != *(u16 *)(o + 0x58)) {
-                    *(u16 *)(o + 0x58) = player->unk2E & 1;
+                if ((player->dirFlags & 1) != *(u16 *)(o + 0x58)) {
+                    *(u16 *)(o + 0x58) = player->dirFlags & 1;
                     o[0x3C] = o[0x3D] = 0;
                 }
                 if (!o[0x3C]) func_8002A798(o);
@@ -918,8 +918,8 @@ void func_8002C7D8(u8 *o) {
             }
             break;
         case 3:
-            if ((player->unk2E & 1) != *(u16 *)(o + 0x58)) {
-                *(u16 *)(o + 0x58) = player->unk2E & 1;
+            if ((player->dirFlags & 1) != *(u16 *)(o + 0x58)) {
+                *(u16 *)(o + 0x58) = player->dirFlags & 1;
                 o[0x3D] = 0;
             }
             func_8002A798(o);
@@ -928,8 +928,8 @@ void func_8002C7D8(u8 *o) {
         case 1:
         case 2:
         case 5:
-            if ((player->unk2E & 1) != *(u16 *)(o + 0x58)) {
-                *(u16 *)(o + 0x58) = player->unk2E & 1;
+            if ((player->dirFlags & 1) != *(u16 *)(o + 0x58)) {
+                *(u16 *)(o + 0x58) = player->dirFlags & 1;
                 o[0x3C] = o[0x3D] = 0;
             }
             if (!o[0x3C]) func_8002A798(o);
@@ -941,7 +941,7 @@ void func_8002C7D8(u8 *o) {
     func_8002B704(o);
     func_8002BB9C(o);
     D_1F800286 = -*(s32 *)(o + 0x24) >> 6;
-    c = D_800A5398.unk0;
+    c = D_800A5398.active;
     /* As in func_8002CEF8, keep the player pointer separate from the class load. */
     pl = (Obj *)((u8 *)&D_800A53D8 - 0x40);
 #ifdef VERSION_JP
@@ -1124,7 +1124,7 @@ void func_8002CEF8(u8 *o) {
     Obj *pl;
     func_8002A798(o);
     func_8002A480(o);
-    c = D_800A5398.unk0;
+    c = D_800A5398.active;
     pl = (Obj *)((u8 *)&D_800A53D8 - 0x40); /* same as &D_800A5398; a different symbol stops GCC sharing the lui with the class load */
 #ifdef VERSION_JP
     if (c < 4) {
@@ -1194,7 +1194,7 @@ void func_8002CFF4(Obj *obj)
         func_8002C7D8((u8 *)obj);
         return;
     }
-    switch (obj->unk6) {
+    switch (obj->substate2) {
     case 0:
         {
             s32 v = *(s32 *)((u8 *)obj + 0x24);
@@ -1241,25 +1241,25 @@ void func_8002CFF4(Obj *obj)
                 ((u8 *)obj)[0x6F] = 0;
                 idle = 1;
             }
-            if (stopped & idle) obj->unk6++;
+            if (stopped & idle) obj->substate2++;
         }
         break;
     case 1:
         AREA_RECORD(obj) = &D_8007C54C[D_8009BCC8][D_8009BCCA][D_8009BCEA];
         obj->unk7 = 0;
-        obj->unk6++;
+        obj->substate2++;
         *(u16 *)((u8 *)obj + 0x4C) = AREA_RECORD(obj)->x;
         *(u16 *)((u8 *)obj + 0x50) = AREA_RECORD(obj)->y;
         D_8009C10A = 1;
         ((u8 *)obj)[0x3F] = AREA_RECORD(obj)->mode;
         if (((u8 *)obj)[0x3F] == 2) {
             D_8009C10A = 0;
-            obj->unk6 = 3;
+            obj->substate2 = 3;
             D_8009BCA0.unk4 = 0;
             D_8009BCA0.unk3D = 3;
         } else if (((u8 *)obj)[0x3F] == 3) {
             D_8009C10A = 0;
-            obj->unk6 = 4;
+            obj->substate2 = 4;
         }
         stage = &D_8009C0FC;
         *stage = AREA_RECORD(obj)->stage;
@@ -1275,101 +1275,101 @@ void func_8002CFF4(Obj *obj)
             switch (D_8009BCCA) {
             case 2:
                 if (D_8009C0FE == 4) {
-                    player->unk1 = 1;
-                    player->unk4 = 5;
-                    player->unk5 = 10;
-                    player->unk6 = 0;
-                    player->unk20 = 30;
-                    player->unk2E = 0;
+                    player->inView = 1;
+                    player->state = 5;
+                    player->substate = 10;
+                    player->substate2 = 0;
+                    player->timer = 30;
+                    player->dirFlags = 0;
                 } else {
-                    player->unk4 = 5;
-                    player->unk1 = 0;
-                    player->unk5 = 0x40;
-                    player->unk6 = 0;
+                    player->state = 5;
+                    player->inView = 0;
+                    player->substate = 0x40;
+                    player->substate2 = 0;
                 }
                 break;
             case 4:
                 if (D_8009C0FE != 2) {
-                    player->unk4 = 5;
-                    player->unk1 = 0;
-                    player->unk5 = 0x40;
-                    player->unk6 = 0;
+                    player->state = 5;
+                    player->inView = 0;
+                    player->substate = 0x40;
+                    player->substate2 = 0;
                 }
                 break;
             default:
-                player->unk4 = 5;
-                player->unk1 = 0;
-                player->unk5 = 0x40;
-                player->unk6 = 0;
+                player->state = 5;
+                player->inView = 0;
+                player->substate = 0x40;
+                player->substate2 = 0;
                 break;
             }
             break;
         case 9:
             if (D_8009BCCA == 0) {
                 if (*stage != 1) {
-                    player->unk4 = 5;
-                    player->unk1 = 0;
-                    player->unk5 = 0x40;
-                    player->unk6 = 0;
+                    player->state = 5;
+                    player->inView = 0;
+                    player->substate = 0x40;
+                    player->substate2 = 0;
                 }
             } else {
-                player->unk4 = 5;
-                player->unk1 = 0;
-                player->unk5 = 0x40;
-                player->unk6 = 0;
+                player->state = 5;
+                player->inView = 0;
+                player->substate = 0x40;
+                player->substate2 = 0;
             }
             break;
         case 3:
             if (D_8009BCCA == 0 || D_8009BCCA == 4) {
                 if (*stage != 9) {
-                    player->unk4 = 5;
-                    player->unk1 = 0;
-                    player->unk5 = 0x40;
-                    player->unk6 = 0;
+                    player->state = 5;
+                    player->inView = 0;
+                    player->substate = 0x40;
+                    player->substate2 = 0;
                 }
             } else {
-                player->unk4 = 5;
-                player->unk1 = 0;
-                player->unk5 = 0x40;
-                player->unk6 = 0;
+                player->state = 5;
+                player->inView = 0;
+                player->substate = 0x40;
+                player->substate2 = 0;
             }
             break;
         case 4:
             if (!player->unkA2) {
-                player->unk4 = 5;
-                player->unk5 = 0x41;
-                player->unk6 = 0;
+                player->state = 5;
+                player->substate = 0x41;
+                player->substate2 = 0;
             }
             break;
         default:
-            switch (D_1F8001D4->unk4C) {
+            switch (D_1F8001D4->exitRequest) {
             case 1:
             case 2:
-                player->unk4 = 5;
-                player->unk1 = 0;
-                player->unk5 = 0x41;
-                player->unk6 = 0;
+                player->state = 5;
+                player->inView = 0;
+                player->substate = 0x41;
+                player->substate2 = 0;
                 break;
             case 4:
             case 5:
             case 6:
-                player->unk4 = 4;
-                player->unk1 = 0;
-                player->unk5 = 7;
+                player->state = 4;
+                player->inView = 0;
+                player->substate = 7;
                 break;
             }
             break;
         }
         break;
     case 2:
-        if (func_80029CDC(obj)) obj->unk6++;
+        if (func_80029CDC(obj)) obj->substate2++;
         break;
     case 3:
         if (D_8009BCA0.unk3D != 1) break;
         /* fall through */
     case 4:
-        D_1F8001D4->unk4C = 7;
-        D_1F8001D4->unk4E = 0;
+        D_1F8001D4->exitRequest = 7;
+        D_1F8001D4->step = 0;
         break;
     }
 }
@@ -1543,10 +1543,10 @@ void func_8002D784(u8 *obj) {
     case 3:
         switch (obj[5]) {
         case 0:
-            D_800A5398.unk0 = 5;
-            D_800A5398.unk4 = 5;
-            D_800A5398.unk1 = 0;
-            D_800A5398.unk5 = 0x40;
+            D_800A5398.active = 5;
+            D_800A5398.state = 5;
+            D_800A5398.inView = 0;
+            D_800A5398.substate = 0x40;
             obj[5]++;
             break;
         case 1:

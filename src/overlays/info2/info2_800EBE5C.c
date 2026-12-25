@@ -252,15 +252,15 @@ void func_800EC588(void) {
         Obj *item = *first++;
 
         left--;
-        if (item->unk2 != 0x30 && item->unk2 != 0x2D && item->unk2 != 0x2E) {
+        if (item->type != 0x30 && item->type != 0x2D && item->type != 0x2E) {
             count--;
         } else if (item->unkE) {
             switch (item->unkE) {
             case 1:
-                item->unkF = -12;
+                item->depth = -12;
                 break;
             case 2:
-                item->unkF = 12;
+                item->depth = 12;
                 break;
             }
             count--;
@@ -274,7 +274,7 @@ void func_800EC588(void) {
     while (left) {
         obj = *slot++;
         left--;
-        if (obj->unk2 != 0x1D) {
+        if (obj->type != 0x1D) {
             count--;
         } else if (obj->unkE) {
             switch (obj->unkE) {
@@ -282,10 +282,10 @@ void func_800EC588(void) {
             case 0:
                 break;
             case 1:
-                obj->unkF = -12;
+                obj->depth = -12;
                 break;
             case 2:
-                obj->unkF = 12;
+                obj->depth = 12;
                 break;
             }
             count--;
@@ -317,13 +317,13 @@ void func_800EC588(void) {
     for (i = 0; ORDER_ENTRY(i); i++) {
         Obj *item = ORDER_ENTRY(i);
 
-        item->unkF = i - 10;
-        if (item->unk94) {
-            item->unk94->unkF = i - 9;
+        item->depth = i - 10;
+        if (item->child) {
+            item->child->depth = i - 9;
         }
     }
     if (D_8009C618 == 3) {
-        D_800A5398.unkF = -12;
+        D_800A5398.depth = -12;
     }
 }
 
@@ -386,7 +386,7 @@ void func_800ECA4C(Obj *obj) {
        address for the first Y read so GCC keeps the two reads separate. */
     *(volatile s32 *)&obj->unk30 = *x + 161;
     *(volatile s32 *)&obj->unk34 = *(s16 *)((u8 *)SCR + 0x17A) - 239;
-    obj->unk40->h.i = 31 - ((*(volatile u16 *)x + 160) & 31);
+    obj->xRef->h.i = 31 - ((*(volatile u16 *)x + 160) & 31);
     obj->y.h.i = 31 - ((D_1F80017A[0] - 240) & 31);
     func_800EC8A4(obj);
 
@@ -407,16 +407,16 @@ void func_800ECA4C(Obj *obj) {
     func_8001745C(buf, 896, 0, 64, 256);
 #endif
     if (D_800A5403 == 0) {
-        obj->unk6B = 128;
+        obj->brightness = 128;
     } else {
-        obj->unk6B = 0;
+        obj->brightness = 0;
     }
 }
 
 /* Map screen task: 0 = load the map (func_800EBD48) and init the view,
    1 = scroll/update and draw, 2 = advance, 3 = free. */
 void func_800ECB64(Obj *obj) {
-    u8 state = obj->unk4;
+    u8 state = obj->state;
     s16 v;
 
     switch (state) {
@@ -436,18 +436,18 @@ void func_800ECB64(Obj *obj) {
         obj->unk8 = 0x7F88;
         obj->unk30 = 0x20;
         obj->unk34 = 0x20;
-        obj->unkF = 0;
-        obj->unk40->h.i = 0;
+        obj->depth = 0;
+        obj->xRef->h.i = 0;
         ((s16 *)&obj->y)[1] = 0;
         func_800EC8A4(obj);
-        obj->unk6B = 0x80;
-        obj->unk4++;
+        obj->brightness = 0x80;
+        obj->state++;
         break;
     case 1:
 #ifdef VERSION_EU
         *(volatile s32 *)&obj->unk30 = *(s16 *)((u8 *)SCR + 0x176) + 161;
         *(volatile s32 *)&obj->unk34 = *(s16 *)((u8 *)SCR + 0x17A) - 239;
-        obj->unk40->h.i = 31 - (((u16)D_1F800176 + 160) & 31);
+        obj->xRef->h.i = 31 - (((u16)D_1F800176 + 160) & 31);
         obj->y.h.i = 31 - ((D_1F80017A[0] - 240) & 31);
         func_800EC8A4(obj);
         func_800ECE54(0, D_800FDCB4);
@@ -457,18 +457,18 @@ void func_800ECB64(Obj *obj) {
         func_800ECE54(3, D_800FDCB4);
         func_800ECE54(4, D_800FDCB4);
         if (D_800A5403 == 0) {
-            obj->unk6B = 128;
+            obj->brightness = 128;
         } else {
-            obj->unk6B = 0;
+            obj->brightness = 0;
         }
 #else
         func_800ECA4C(obj);
 #endif
-        obj->unk1 = 1;
+        obj->inView = 1;
         func_80018D40(obj);
         break;
     case 2:
-        obj->unk4 = state + 1;
+        obj->state = state + 1;
         break;
     case 3:
         func_800188D0(obj);
@@ -535,11 +535,11 @@ void func_800ECC88(Obj *player, Obj *obj) {
         player->unk69 = 2;
         obj->unk69 = 4;
     }
-    if (!(obj->unk0 & 2) && player->unkAC == 1 &&
-        player->unk69 == ((player->unk2E & 7) >> 1) + 1) {
+    if (!(obj->active & 2) && player->unkAC == 1 &&
+        player->unk69 == ((player->dirFlags & 7) >> 1) + 1) {
         player->unkAC = 2;
-        obj->unk68 = 1;
-        player->unk90 = obj;
+        obj->onFlaggedCell = 1;
+        player->parent = obj;
         D_1F80019E = 0;
     }
 }
@@ -562,7 +562,7 @@ void func_800ECEEC(void) {
         D_800A5408 = *bounds++;
         D_800A540A = *bounds;
         if (D_8009BCAA == 0) {
-            s32 state = player->unk0;
+            s32 state = player->active;
             Obj **slot;
 
             if (state >= 4 || state == 0 || D_8009BCA2 == 0) {
@@ -577,8 +577,8 @@ void func_800ECEEC(void) {
 
                 D_1F80019E--;
                 slot++;
-                if (obj->unk0 & 1) {
-                    switch (obj->unk2) {
+                if (obj->active & 1) {
+                    switch (obj->type) {
                     case 0x2D:
                     case 0x2E:
                     case 0x30:

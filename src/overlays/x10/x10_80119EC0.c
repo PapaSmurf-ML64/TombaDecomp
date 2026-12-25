@@ -2,58 +2,58 @@
 
 /* Rotate the first subtype or drop the others and signal their linked objects. */
 void func_80119EC0(Obj *obj) {
-    if (obj->unk3 == 0) {
-        if (obj->unk5 == 0) {
-            obj->unk8C += 32;
-            if (obj->unk8C >= 0x400) {
-                obj->unk5++;
+    if (obj->subtype == 0) {
+        if (obj->substate == 0) {
+            obj->rot += 32;
+            if (obj->rot >= 0x400) {
+                obj->substate++;
             }
         }
     } else {
-        switch (obj->unk5) {
+        switch (obj->substate) {
         case 0:
-            obj->unk5++;
-            if (obj->unk6B == 1) {
-                obj->unk20 = 4;
+            obj->substate++;
+            if (obj->brightness == 1) {
+                obj->timer = 4;
             } else {
-                obj->unk5 = 2;
+                obj->substate = 2;
             }
             break;
         case 1:
-            if (--obj->unk20 == -1) {
-                obj->unk5++;
+            if (--obj->timer == -1) {
+                obj->substate++;
             }
             break;
         case 2:
-            obj->unk5++;
+            obj->substate++;
             if (func_80022570() & 1) {
-                obj->unk7C = 16;
+                obj->velX2 = 16;
             } else {
-                obj->unk7C = -16;
+                obj->velX2 = -16;
             }
             /* fall through */
         case 3:
             obj->y.h.i += 3;
-            obj->unk84 = (obj->unk84 + obj->unk7C) & 0xFFF;
+            obj->unk84 = (obj->unk84 + obj->velX2) & 0xFFF;
             if (obj->y.h.i - obj->unk34 >= 10) {
-                switch (obj->unk98) {
+                switch (obj->health) {
                 case 1:
-                    obj->unk90->unk98 = 2;
-                    obj->unk94->unk98 = 3;
+                    obj->parent->health = 2;
+                    obj->child->health = 3;
                     break;
                 case 2:
-                    obj->unk90->unk98 = 2;
+                    obj->parent->health = 2;
                     break;
                 case 3:
-                    obj->unk94->unk98 = 3;
+                    obj->child->health = 3;
                     break;
                 }
-                obj->unk5++;
+                obj->substate++;
             }
             break;
         case 4:
-            if (obj->unk1 == 0) {
-                obj->unk4 = 3;
+            if (obj->inView == 0) {
+                obj->state = 3;
             } else {
                 obj->y.h.i += 2;
             }
@@ -66,23 +66,23 @@ extern u8 D_8009C3E0;
 
 /* Initialize subtype bounds and start the action on contact or a camera trigger. */
 void func_8011A0A4(Obj *obj) {
-    switch (obj->unk4) {
+    switch (obj->state) {
     case 0:
         if (D_8009C3E0) {
-            obj->unk4 = 3;
+            obj->state = 3;
             break;
         }
-        obj->unk4++;
+        obj->state++;
         obj->unk69 = 0;
-        obj->unk6B = 0;
-        obj->unk98 = 0;
+        obj->brightness = 0;
+        obj->health = 0;
         obj->unk84 = 0;
         obj->unk88 = 0;
         obj->unk34 = obj->y.h.i;
-        obj->unk8C = obj->unk2E << 5;
-        if (obj->unk3 == 0) {
-            obj->unk0 = 2;
-        } else if (obj->unk3 == 1) {
+        obj->rot = obj->dirFlags << 5;
+        if (obj->subtype == 0) {
+            obj->active = 2;
+        } else if (obj->subtype == 1) {
 #ifdef VERSION_JP
             obj->unk6C = 30;
             obj->unk6E = 38;
@@ -102,17 +102,17 @@ void func_8011A0A4(Obj *obj) {
     case 1:
         func_80022E44(obj);
         if (obj->unk69 == 1) {
-            obj->unk98 = 1;
-            obj->unk6B = 1;
+            obj->health = 1;
+            obj->brightness = 1;
         }
         obj->unk69 = 0;
-        if (obj->unk98) {
+        if (obj->health) {
             func_80119EC0(obj);
         }
 #ifndef VERSION_JP
-        if (obj->unk3 == 1 && !obj->unk98 && D_1F80016A > 3200 && D_1F80016E >= -39) {
-            obj->unk98 = 1;
-            obj->unk6B = 1;
+        if (obj->subtype == 1 && !obj->health && D_1F80016A > 3200 && D_1F80016E >= -39) {
+            obj->health = 1;
+            obj->brightness = 1;
             func_80119EC0(obj);
         }
 #endif
@@ -128,18 +128,18 @@ void func_8011A0A4(Obj *obj) {
 
 /* Initialize the object’s position and rotation, update it, or release it. */
 void func_8011A270(Obj *obj) {
-    switch (obj->unk4) {
+    switch (obj->state) {
     case 0: {
         u8 next;
 
         if (D_8009C62B & 0x40) {
             obj->y.h.i += 160;
         }
-        next = obj->unk4;
+        next = obj->state;
         obj->unk84 = 0;
         obj->unk88 = 0;
-        obj->unk8C = 0;
-        obj->unk4 = next + 1;
+        obj->rot = 0;
+        obj->state = next + 1;
         break;
     }
     case 1:

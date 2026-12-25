@@ -4,7 +4,7 @@ Obj *func_8011A268(Obj *parent, s32 index);
 
 /* Map the object's subtype to a child offset entry. */
 void func_8011A1E4(Obj *obj) {
-    switch (obj->unk3) {
+    switch (obj->subtype) {
     case 1: func_8011A268(obj, 0); break;
     case 2: func_8011A268(obj, 1); break;
     case 5: func_8011A268(obj, 2); break;
@@ -32,23 +32,23 @@ Obj *func_8011A268(Obj *parent, s32 index) {
     if (child == NULL) {
         return NULL;
     }
-    child->unk0 = 1;
+    child->active = 1;
     child->unk1D = 0;
-    child->unk2 = 10;
+    child->type = 10;
     subtype = D_8012A560[index].subtype;
-    child->unkC = 0;
+    child->variant = 0;
     child->unkA = 0;
-    child->unk2E = 1;
-    child->unkF = 0;
-    child->unk3 = subtype;
+    child->dirFlags = 1;
+    child->depth = 0;
+    child->subtype = subtype;
     child->unk30 = D_8012A560[index].x;
     child->unk34 = D_8012A560[index].y;
     child->unk38 = D_8012A560[index].z;
     child->x.w = child->unk30 * 65536 + parent->x.w;
     child->y.w = child->unk34 * 65536 + parent->y.w;
     child->z.w = child->unk38 * 65536 + parent->z.w;
-    child->unk90 = parent;
-    child->unk94 = NULL;
+    child->parent = parent;
+    child->child = NULL;
     return child;
 }
 
@@ -67,8 +67,8 @@ void func_8011A36C(Obj *obj) {
     s16 angle; /* Also counts the matching events in substate 0. */
     s16 dx;
 
-    obj->unk1 = D_800A5398.unk1;
-    switch (obj->unk6) {
+    obj->inView = D_800A5398.inView;
+    switch (obj->substate2) {
     case 0:
         angle = 0;
         if (D_8009BCA8) {
@@ -86,59 +86,59 @@ void func_8011A36C(Obj *obj) {
             }
         }
         if (angle) {
-            obj->unk4 = 3;
-            obj->unk5 = 0;
-            obj->unk6 = 0;
+            obj->state = 3;
+            obj->substate = 0;
+            obj->substate2 = 0;
         }
-        entry = D_80011FBC[D_80012014[*(u16 *)D_800A5398.unk24]];
+        entry = D_80011FBC[D_80012014[*(u16 *)D_800A5398.anim]];
         if (D_8009C360 == 0) {
-            obj->unk4 = 3;
+            obj->state = 3;
             break;
         }
-        obj->unk24 = D_8012D3D0;
-        if (obj->unk2E & 1) {
-            s16 back = (u32)D_800A5398.unk8C + 128 - (s8)entry[2];
+        obj->anim = D_8012D3D0;
+        if (obj->dirFlags & 1) {
+            s16 back = (u32)D_800A5398.rot + 128 - (s8)entry[2];
 
             angle = (u8)back;
         } else {
-            s16 forward = (s8)entry[2] + (u32)D_800A5398.unk8C;
+            s16 forward = (s8)entry[2] + (u32)D_800A5398.rot;
 
             angle = (u8)forward;
         }
         dx = func_8002296C(angle, (s8)entry[3]);
         angle = func_8002293C(angle, (s8)entry[3]);
-        obj->unk1 = D_800A5398.unk1;
-        obj->unk2E = D_800A5398.unk2E & 1;
-        obj->unk40->h.i = D_800A5398.unk40->h.i + dx;
+        obj->inView = D_800A5398.inView;
+        obj->dirFlags = D_800A5398.dirFlags & 1;
+        obj->xRef->h.i = D_800A5398.xRef->h.i + dx;
         obj->y.h.i = D_800A5398.y.h.i + angle;
-        obj->unk44->h.i = D_800A5398.unk44->h.i;
-        obj->unk8C = D_800A5398.unk8C;
-        obj->unkF = D_800A5398.unkF + entry[1];
-        obj->unk1C |= 0x80;
+        obj->xRef2->h.i = D_800A5398.xRef2->h.i;
+        obj->rot = D_800A5398.rot;
+        obj->depth = D_800A5398.depth + entry[1];
+        obj->dispatchList |= 0x80;
         func_800229FC(obj);
         break;
     case 1:
-        entry = D_80011FBC[D_80012014[*(u16 *)D_800A5398.unk24]];
-        if (obj->unk2E & 1) {
-            s16 back = (u32)D_800A5398.unk8C + 128 - (s8)entry[2];
+        entry = D_80011FBC[D_80012014[*(u16 *)D_800A5398.anim]];
+        if (obj->dirFlags & 1) {
+            s16 back = (u32)D_800A5398.rot + 128 - (s8)entry[2];
 
             angle = (u8)back;
         } else {
-            s16 forward = (s8)entry[2] + (u32)D_800A5398.unk8C;
+            s16 forward = (s8)entry[2] + (u32)D_800A5398.rot;
 
             angle = (u8)forward;
         }
-        obj->unk40->h.i = D_800A5398.unk40->h.i + func_8002296C(angle, (s8)entry[3]);
+        obj->xRef->h.i = D_800A5398.xRef->h.i + func_8002296C(angle, (s8)entry[3]);
         obj->y.h.i = D_800A5398.y.h.i + func_8002293C(angle, (s8)entry[3]);
-        obj->unk44->h.i = D_800A5398.unk44->h.i;
-        obj->unk8C = D_800A5398.unk8C;
-        obj->unkF = D_800A5398.unkF + entry[1];
+        obj->xRef2->h.i = D_800A5398.xRef2->h.i;
+        obj->rot = D_800A5398.rot;
+        obj->depth = D_800A5398.depth + entry[1];
         func_8001FFE8(9);
-        obj->unk4 = 3;
+        obj->state = 3;
         func_80029944(12, 1);
         func_80029788(13, 1, 1);
         func_8001E31C(0x28, 1);
-        obj->unk6 = 3;
+        obj->substate2 = 3;
         break;
     }
 }
@@ -149,34 +149,34 @@ void func_8011A6F8(Obj *obj) {
     s32 dx, dy;
     s32 ticks; /* Keep the second division in a register. */
 
-    if (obj->unk6 == 0) {
-        obj->unk1 = D_800A5398.unk1;
-        obj->unk2E = D_800A5398.unk2E & 1;
-        obj->unk24 = D_8012D3D0;
-        obj->unk40->h.i = D_800A5398.unk40->h.i;
+    if (obj->substate2 == 0) {
+        obj->inView = D_800A5398.inView;
+        obj->dirFlags = D_800A5398.dirFlags & 1;
+        obj->anim = D_8012D3D0;
+        obj->xRef->h.i = D_800A5398.xRef->h.i;
         obj->y.h.i = D_800A5398.y.h.i;
-        obj->unk44->h.i = D_800A5398.unk44->h.i;
+        obj->xRef2->h.i = D_800A5398.xRef2->h.i;
         /* The original reloads the timer for the first division. */
-        *(volatile s16 *)&obj->unk20 = 20;
-        dy = (-0x6C00 - (obj->y.h.i * 256)) / obj->unk20;
-        obj->unk8C = 0;
+        *(volatile s16 *)&obj->timer = 20;
+        dy = (-0x6C00 - (obj->y.h.i * 256)) / obj->timer;
+        obj->rot = 0;
         obj->unk30 = 32;
         obj->unk34 = -960;
-        dx = 0x79B00 - (obj->unk40->h.i * 256);
+        dx = 0x79B00 - (obj->xRef->h.i * 256);
         ticks = 20;
         dx /= ticks;
-        obj->unk1C |= 0x80;
-        obj->unk7E = dy;
-        obj->unk7C = dx;
-        obj->unkF = D_800A5398.unkF - 1;
-        obj->unk6++;
+        obj->dispatchList |= 0x80;
+        obj->velY2 = dy;
+        obj->velX2 = dx;
+        obj->depth = D_800A5398.depth - 1;
+        obj->substate2++;
     }
 }
 
 /* Follow the player or start moving away while active. */
 void func_8011A858(Obj *obj) {
-    if (obj->unk1) {
-        switch (obj->unk5) {
+    if (obj->inView) {
+        switch (obj->substate) {
         case 0:
             break;
         case 1:
@@ -188,27 +188,27 @@ void func_8011A858(Obj *obj) {
                 s32 dx, dy;
                 s32 ticks; /* Keep the second division in a register. */
 
-                if (obj->unk6 == 0) {
-                    obj->unk1 = D_800A5398.unk1;
-                    obj->unk2E = D_800A5398.unk2E & 1;
-                    obj->unk24 = D_8012D3D0;
-                    obj->unk40->h.i = D_800A5398.unk40->h.i;
+                if (obj->substate2 == 0) {
+                    obj->inView = D_800A5398.inView;
+                    obj->dirFlags = D_800A5398.dirFlags & 1;
+                    obj->anim = D_8012D3D0;
+                    obj->xRef->h.i = D_800A5398.xRef->h.i;
                     obj->y.h.i = D_800A5398.y.h.i;
-                    obj->unk44->h.i = D_800A5398.unk44->h.i;
+                    obj->xRef2->h.i = D_800A5398.xRef2->h.i;
                     /* The original reloads the timer for the first division. */
-                    *(volatile s16 *)&obj->unk20 = 20;
-                    dy = (-0x6C00 - (obj->y.h.i * 256)) / obj->unk20;
-                    obj->unk8C = 0;
+                    *(volatile s16 *)&obj->timer = 20;
+                    dy = (-0x6C00 - (obj->y.h.i * 256)) / obj->timer;
+                    obj->rot = 0;
                     obj->unk30 = 32;
                     obj->unk34 = -960;
-                    dx = 0x79B00 - (obj->unk40->h.i * 256);
+                    dx = 0x79B00 - (obj->xRef->h.i * 256);
                     ticks = 20;
                     dx /= ticks;
-                    obj->unk1C |= 0x80;
-                    obj->unk7E = dy;
-                    obj->unk7C = dx;
-                    obj->unkF = D_800A5398.unkF - 1;
-                    obj->unk6++;
+                    obj->dispatchList |= 0x80;
+                    obj->velY2 = dy;
+                    obj->velX2 = dx;
+                    obj->depth = D_800A5398.depth - 1;
+                    obj->substate2++;
                 }
             }
             break;
@@ -222,23 +222,23 @@ extern void **D_8012A590[];
 
 /* Initialize a subtype sprite and run its active and release states. */
 void func_8011AA0C(Obj *obj) {
-    s32 state = obj->unk4;
+    s32 state = obj->state;
 
     switch (state) {
     case 0:
-        obj->unk6C = D_8012A584[obj->unk3 * 8];
-        obj->unk6E = D_8012A586[obj->unk3 * 8];
-        obj->unk70 = D_8012A588[obj->unk3 * 8];
-        obj->unk72 = D_8012A58A[obj->unk3 * 8];
-        obj->unk1E = D_8012A58C[obj->unk3 * 8];
-        obj->unk3C = D_1F8002C8[D_8012A58E[obj->unk3 * 8]];
-        obj->unk24 = *D_8012A590[obj->unk3 * 4];
-        obj->unk8C = 0;
+        obj->unk6C = D_8012A584[obj->subtype * 8];
+        obj->unk6E = D_8012A586[obj->subtype * 8];
+        obj->unk70 = D_8012A588[obj->subtype * 8];
+        obj->unk72 = D_8012A58A[obj->subtype * 8];
+        obj->unk1E = D_8012A58C[obj->subtype * 8];
+        obj->model = D_1F8002C8[D_8012A58E[obj->subtype * 8]];
+        obj->anim = *D_8012A590[obj->subtype * 4];
+        obj->rot = 0;
         obj->unkD = 0;
-        obj->unk1C |= 0x80;
+        obj->dispatchList |= 0x80;
         obj->unkA = 2;
         func_800229FC(obj);
-        obj->unk4 = 1;
+        obj->state = 1;
         break;
     case 1:
         func_80022E44(obj);
@@ -246,19 +246,19 @@ void func_8011AA0C(Obj *obj) {
         break;
     case 2:
         func_80022E44(obj);
-        switch (obj->unk5) {
+        switch (obj->substate) {
         case 0:
-            obj->unk5 = 1;
+            obj->substate = 1;
             break;
         case 1:
             func_80022A50(obj);
             break;
         case 2:
-            obj->unk5 = 5;
-            obj->unk6 = 0;
+            obj->substate = 5;
+            obj->substate2 = 0;
             break;
         case 3:
-            obj->unk4 = 3;
+            obj->state = 3;
             break;
         }
         break;
@@ -274,57 +274,57 @@ extern void *D_8012CF18[], *D_8012CF20[];
 /* Animate a rotating sprite or place it on a circle around its parent. */
 void func_8011AC30(Obj *obj) {
     Obj *parent;
-    u8 state = obj->unk4;
+    u8 state = obj->state;
 
     switch (state) {
     case 0:
-        obj->unk4++;
-        obj->unk5 = 0;
-        obj->unk6 = 0;
+        obj->state++;
+        obj->substate = 0;
+        obj->substate2 = 0;
         obj->unk84 = 0;
         obj->unk88 = 0;
-        obj->unk8C = 0;
+        obj->rot = 0;
         obj->unk1E = 6;
         obj->unkA = 2;
         obj->unkD = 1;
         obj->unk69 = 0;
         obj->unk8 = GetClut(128, 511);
-        switch (obj->unk3 & 1) {
+        switch (obj->subtype & 1) {
         case 0:
-            obj->unk24 = D_8012CF18[obj->unkC];
-            obj->unk0 = 2;
+            obj->anim = D_8012CF18[obj->variant];
+            obj->active = 2;
             break;
         case 1:
-            obj->unk24 = D_8012CF20[obj->unkC];
+            obj->anim = D_8012CF20[obj->variant];
             obj->unk6C = 32;
             obj->unk6E = 64;
             obj->unk70 = 0;
             obj->unk72 = 32;
-            obj->unk0 = 1;
+            obj->active = 1;
             break;
         }
-        obj->unk3C = D_1F8002C8[3];
+        obj->model = D_1F8002C8[3];
         func_800229FC(obj);
         break;
     case 1:
-        switch (obj->unk3 & 1) {
+        switch (obj->subtype & 1) {
         case 0:
-            obj->unk7C += 2;
-            obj->unk80 = func_8002299C((u8)obj->unk7C, 4096);
-            obj->unk8C = (obj->unk80 >> 8) & 0xFFF;
+            obj->velX2 += 2;
+            obj->velX = func_8002299C((u8)obj->velX2, 4096);
+            obj->rot = (obj->velX >> 8) & 0xFFF;
             break;
         case 1:
-            parent = obj->unk90;
-            obj->unk40->h.i = parent->unk40->h.i - func_8002299C((u8)parent->unk8C, 76);
-            obj->y.h.i = parent->y.h.i + func_800229CC((u8)parent->unk8C, 76);
-            obj->unk8C = parent->unk8C;
+            parent = obj->parent;
+            obj->xRef->h.i = parent->xRef->h.i - func_8002299C((u8)parent->rot, 76);
+            obj->y.h.i = parent->y.h.i + func_800229CC((u8)parent->rot, 76);
+            obj->rot = parent->rot;
             break;
         }
         func_80022A50(obj);
         func_80022E44(obj);
         break;
     case 2:
-        obj->unk4++;
+        obj->state++;
         break;
     case 3:
         func_800187D4(obj);

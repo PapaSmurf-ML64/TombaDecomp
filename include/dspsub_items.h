@@ -109,7 +109,7 @@
         } else {
             D_800A545C = D_8007D5BE[2][0];
             D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
-            D_800A5398.unk3 = 0;
+            D_800A5398.subtype = 0;
         }
         func_8001FFE8(25);
         return 1;
@@ -126,7 +126,7 @@
         } else {
             D_800A545C = D_8007D5BE[3][0];
             D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
-            D_800A5398.unk3 = 0;
+            D_800A5398.subtype = 0;
         }
         func_8001FFE8(25);
         return 1;
@@ -150,7 +150,7 @@
         } else {
             D_800A545C = D_8007D5BE[1][0];
             D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
-            D_800A5398.unk3 = 0;
+            D_800A5398.subtype = 0;
         }
         func_8001FFE8(25);
         return 1;
@@ -167,7 +167,7 @@
         } else {
             D_800A545C = D_8007D5BE[0][0];
             D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
-            D_800A5398.unk3 = 0;
+            D_800A5398.subtype = 0;
         }
         func_8001FFE8(25);
         return 1;
@@ -437,7 +437,7 @@
         D_800A539C = 1;
         D_800A539D = 48;
         D_800A539E = 0;
-        D_800A5398.unk0 = 3;
+        D_800A5398.active = 3;
         D_8009BCA8 = 1;
         D_8009BCA9 = item;
         return 1;
@@ -450,7 +450,7 @@
         D_800A539C = 1;
         D_800A539D = 48;
         D_800A539E = 0;
-        D_800A5398.unk0 = 3;
+        D_800A5398.active = 3;
         D_8009BCA8 = 1;
         D_8009BCA9 = item;
         return 1;
@@ -463,7 +463,7 @@
         D_800A539C = 1;
         D_800A539D = 48;
         D_800A539E = 0;
-        D_800A5398.unk0 = 3;
+        D_800A5398.active = 3;
         D_8009BCA8 = 1;
         D_8009BCA9 = item;
         return 1;
@@ -476,7 +476,7 @@
         D_800A539C = 1;
         D_800A539D = 48;
         D_800A539E = 0;
-        D_800A5398.unk0 = 3;
+        D_800A5398.active = 3;
         D_8009BCA8 = 1;
         D_8009BCA9 = item;
         return 1;
@@ -489,16 +489,16 @@
             model = *modelPtr;
             base = *modelPtr;
             offset = *(s32 *)(model + 0x24);
-            obj->unk1C = 4;
-            obj->unk2 = 18;
-            obj->unk3 = 1;
+            obj->dispatchList = 4;
+            obj->type = 18;
+            obj->subtype = 1;
             obj->unkA4 = 0;
-            obj->unk6B = 0;
-            obj->unk0 = 2;
-            obj->unkC = 0;
-            obj->unk2E = 0;
+            obj->brightness = 0;
+            obj->active = 2;
+            obj->variant = 0;
+            obj->dirFlags = 0;
             obj->unkA = 17;
-            obj->unkF = 0;
+            obj->depth = 0;
             *(u8 **)&obj->pad9F[1] = base + offset;
             func_80029944(11, count);
             D_8009C122 = 2;

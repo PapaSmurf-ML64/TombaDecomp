@@ -104,13 +104,15 @@ void func_80000004(int i, void (*callback)(void)) { callback(); }
 void func_80000008(i) int i; { func_80000000(); }
 int *func_8000000C(int i) MAKE_BODY(i)
 int *func_80000010(void) { return 0; }
+void NamedFunc(void) {}
 INCLUDE_ASM("sample", func_80000014);
 /* void func_80000018(void) {} */
 """)
             for offset in range(0, 28, 4):
                 name = f'func_{0x80000000 + offset:08X}'
                 (root / (name + '.s')).write_text(f'nonmatching {name}, 0x4\n')
-            self.assertEqual(count(source, root), (4, 5, 16, 20))
+            (root / 'NamedFunc.s').write_text('nonmatching NamedFunc, 0x8\n')
+            self.assertEqual(count(source, root), (5, 6, 24, 28))
 
     def test_regional_builds(self):
         with tempfile.TemporaryDirectory() as tmp:
