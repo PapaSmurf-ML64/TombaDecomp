@@ -6,8 +6,8 @@ camera (scratch 0x1F8000C0) and GTE light setup (scratch 0x1F800118).
 
 ## Header
 `0x800E7388`: id word 0x35, immediately followed by the jump table
-`jtbl_800E738C` of func_800E7764 (6 entries). Entry functions are
-func_800E7CDC (mode 0) and func_800E7E68 (mode 1).
+`jtbl_800E738C` of gover_LetterUpdate (6 entries). Entry functions are
+gover_Mode0 (mode 0) and gover_Mode1 (mode 1).
 
 ## Structures
 - `GoverCam` at 0x1F8000C0: MATRIX (0x20) + 16.16 halves at 0xE0..0xF7
@@ -22,13 +22,13 @@ func_800E7CDC (mode 0) and func_800E7E68 (mode 1).
 ## Functions
 | func | status | notes |
 |---|---|---|
-| func_800E73A4 | matched | camera setup. Proposed name: `gover_InitCamera`. |
-| func_800E74F4 | matched | lighting setup. Proposed name: `gover_InitLighting`. |
-| func_800E7658 | matched | letter hop toward slot. Proposed name: `gover_LetterHop`. |
-| func_800E7764 | matched | Initialize a letter, then run the six movement and lighting phases. Proposed name: `gover_LetterUpdate`. |
-| func_800E7B00 | matched | draw 8 letters. Proposed name: `gover_DrawLetters`. |
-| func_800E7CDC | matched | initialize and update letters in mode 0. Proposed name: `gover_Mode0`. |
-| func_800E7E68 | matched | initialize and update letters in mode 1. Proposed name: `gover_Mode1`. |
+| gover_InitCamera | matched | camera setup. Proposed name: `gover_InitCamera`. |
+| gover_InitLighting | matched | lighting setup. Proposed name: `gover_InitLighting`. |
+| gover_LetterHop | matched | letter hop toward slot. Proposed name: `gover_LetterHop`. |
+| gover_LetterUpdate | matched | Initialize a letter, then run the six movement and lighting phases. Proposed name: `gover_LetterUpdate`. |
+| gover_DrawLetters | matched | draw 8 letters. Proposed name: `gover_DrawLetters`. |
+| gover_Mode0 | matched | initialize and update letters in mode 0. Proposed name: `gover_Mode0`. |
+| gover_Mode1 | matched | initialize and update letters in mode 1. Proposed name: `gover_Mode1`. |
 
 ## Matching notes
 - In both entries, loading the model table pointer and then incrementing it to skip the count keeps it in one register. Separate loop counters keep the setup counter out of a saved register.
@@ -39,12 +39,12 @@ func_800E7CDC (mode 0) and func_800E7E68 (mode 1).
 
 ## Camera and lighting
 
-`func_800E73A4` sets the camera position to (0, 0, −544) and
+`gover_InitCamera` sets the camera position to (0, 0, −544) and
 the offset to (160, −120, 0). It resets the rotation matrix,
 then adds the rotated negative offset to the negative position
 to obtain the translation.
 
-`func_800E74F4` sets the GTE far color to black and the
+`gover_InitLighting` sets the GTE far color to black and the
 background color to RGB (128, 128, 128). The color matrix's
 first column gives the single light equal intensity in all
 three channels. The routine rotates the positive Y direction
@@ -54,7 +54,7 @@ row and zeros the other rows.
 
 ## Letter motion and drawing
 
-`func_800E7658` uses the actor's index to read the target X from
+`gover_LetterHop` uses the actor's index to read the target X from
 `D_800E7FF4` and Y from `D_800E8004`. Substate 0 subtracts each integer position
 component from its target, converts the displacement to 16.16,
 and divides by 24 to get the base velocity. Substate 1 adds
@@ -64,7 +64,7 @@ field `unk7E`. Substate 0 initializes gravity to `0x200` and
 hop velocity to `-0x1600`. The function leaves substate 2
 idle.
 
-`func_800E7B00` visits the first eight actor slots in order. It
+`gover_DrawLetters` visits the first eight actor slots in order. It
 combines each letter's rotation with the scene camera and adds the
 camera translation to the rotated position. Each model goes through
 four primitive passes using the same ordering-table address at
@@ -73,11 +73,11 @@ used by the next one.
 
 ## Letter state dispatch
 
-`func_800E7764` uses byte 4 to select initialization or update.
+`gover_LetterUpdate` uses byte 4 to select initialization or update.
 Initialization advances the state to 1, selects the initial X and Y
 from tables indexed by the letter, and clears Z and rotation. State 1
 dispatches through `jtbl_800E738C` using byte 5. Values 6 and above
-return without running a substate. The inner switch in `func_800E7764`
+return without running a substate. The inner switch in `gover_LetterUpdate`
 emits all six targets. Initialization also sets
 the timer at `0x20` to 24 and stores the letter index modulo
 3 in byte 3.
@@ -102,11 +102,11 @@ pointed to by `sp_CurThread`.
   plus the actor's model offset. The offset table begins four
   bytes into that block. The entry increments the task step and
   returns.
-- Step 1 calls `func_800E7764` once per actor. `func_800E7CDC`
-  passes mode 0 and `func_800E7E68` passes mode 1. Both select
+- Step 1 calls `gover_LetterUpdate` once per actor. `gover_Mode0`
+  passes mode 0 and `gover_Mode1` passes mode 1. Both select
   the primitive buffer at `D_800B3188` plus the frame-buffer
   index times `0xC000`, store its low 24 address bits at
-  `0x1F800164`, and call `func_800E7B00` to draw.
+  `0x1F800164`, and call `gover_DrawLetters` to draw.
 - Other steps return.
 
 ## Main-executable callers
@@ -117,10 +117,10 @@ completes, each caller invokes its overlay entry at main task
 step 2 (`0x4C`) before decrementing the signed countdown at `0x5C`.
 
 - [`Game_RunMode0Countdown`](main_8001A774.md#game-mode-dispatch-and-deferred-transition)
-  calls the mode 0 entry, `func_800E7CDC`. A qualifying input
+  calls the mode 0 entry, `gover_Mode0`. A qualifying input
   after the countdown falls below 200 clears the countdown.
   The letters use their own timers to leave state 3 in this mode.
 - [`Game_RunMode1Countdown`](main_8001A774.md#post-title-substate-2-countdown)
-  calls the mode 1 entry, `func_800E7E68`. A qualifying input
+  calls the mode 1 entry, `gover_Mode1`. A qualifying input
   can shorten the countdown to 60. A letter in state 3 checks
   that value on the next overlay update and advances to state 5.

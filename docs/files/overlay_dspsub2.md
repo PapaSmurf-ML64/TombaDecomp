@@ -11,42 +11,42 @@ remains separate. Run `python3 tools/sync_overlay_src.py dspsub2` to refresh.
 - Card event handles: software D_8009E45C..D_8009E468, hardware
   D_8009E474..D_8009E480 (4 each: done / error / timeout / new card).
 - `DspText` at 0x800F5D48: text draw request {x, y, kind, clut, ..., data
-  (+0x10), font (+0x14)} consumed by func_800EB0DC; message tables
+  (+0x10), font (+0x14)} consumed by dspsub2_DrawString; message tables
   D_800F5C10[table][idx].
 - `STile` (include/obj.h): TILE staged at scratchpad 0x1F800000.
 
 ## Functions
 | func | status | notes |
 |---|---|---|
-| func_800E9CDC | matched | Draw the background sprite list, one ordering table layer and texture page per entry. Proposed name: `dspsub2_DrawBackground`. |
-| func_800E9EF8 | matched | Draw the save/load screen: background, mode label, message prompt and the visible file list. Proposed name: `dspsub2_DrawSaveScreen`. |
-| func_800E7594 | matched | Poll card status and load the selected card when needed. Proposed name: `dspsub2_CardPoll`. |
-| func_800E7714 | matched | Scan card files and assign unused save numbers. Proposed name: `dspsub2_CardScanFiles`. |
-| func_800E7ACC | matched | read file, 3 retries |
-| func_800E7B98 | matched | Create or write a card file in up to three attempts. Proposed name: `dspsub2_CardWriteFile`. |
-| func_800E7C6C / 7CF0 | matched | wait for card event |
-| func_800E7D74 | matched | clear hw events |
-| func_800E7DCC | matched | Clear the four software events. |
-| func_800E7E24 | matched | Close hardware and software events inside a critical section. |
-| func_800E7ECC | matched | Sort and select files, confirm the operation and save or load a card block. Proposed name: `dspsub2_SaveLoadConfirm`. |
-| func_800E8C84 | matched | Confirm formatting, retry the operation and display its result. |
-| func_800E8EB8 | matched | Poll the card slots and dispatch the file list or formatting prompt. Proposed name: `dspsub2_CardSlotDispatch`. |
-| func_800E9438 | matched | Apply directional repeat and return the save or load menu result. Proposed name: `dspsub2_SaveLoadInput`. |
-| func_800E954C | matched | Build the card block with a title, palette, icon frames and save data. Proposed name: `dspsub2_BuildSaveBlock`. |
-| func_800E9C54 | matched | write XOR checksum |
-| func_800E9C94 | matched | verify XOR checksum |
-| func_800EA524 | matched | Draw a menu option from an eight-halfword sprite list. |
-| func_800EA6B8 | matched | green cursor tile |
-| func_800EA7A4 | matched | Select one of two sprite lists and optionally draw an inset message. |
-| func_800EAA50 | matched | Draw a fixed sprite list at the requested depth. |
-| func_800EAC00 | matched | Stage a sprite from one of two texture rows. |
-| func_800EAD70 | matched | Draw a prompt window with an optional marker and footer. Proposed name: `dspsub2_DrawPromptWindow`. |
-| func_800EB0DC | matched | Draw the text string in `D_800F5D48`; codes -7 to -1 are controls (-6 skips three halfwords, -3 is a line break when enabled). Proposed name: `dspsub2_DrawString`. |
-| func_800EB358 | matched | Draw a two-character label and up to eight decimal digits, suppressing leading zeros. |
-| func_800EB87C | matched | Draw the elapsed hours and minutes, suppressing leading zeroes in the hour field. Proposed name: `dspsub2_DrawPlayTime`. |
-| func_800EBC44 | matched | Draw two digits with an optional leading zero. Proposed name: `dspsub2_DrawTwoDigits`. |
-| func_800EBF1C | matched | draw message |
-| func_800EBFBC | matched | Submit a 16 by 16 sprite and set its texture page. |
+| dspsub2_DrawBackground | matched | Draw the background sprite list, one ordering table layer and texture page per entry. Proposed name: `dspsub2_DrawBackground`. |
+| dspsub2_DrawSaveScreen | matched | Draw the save/load screen: background, mode label, message prompt and the visible file list. Proposed name: `dspsub2_DrawSaveScreen`. |
+| dspsub2_CardPoll | matched | Poll card status and load the selected card when needed. Proposed name: `dspsub2_CardPoll`. |
+| dspsub2_CardScanFiles | matched | Scan card files and assign unused save numbers. Proposed name: `dspsub2_CardScanFiles`. |
+| dspsub2_CardReadFile | matched | read file, 3 retries |
+| dspsub2_CardWriteFile | matched | Create or write a card file in up to three attempts. Proposed name: `dspsub2_CardWriteFile`. |
+| dspsub2_CardOpenEvents / 7CF0 | matched | wait for card event |
+| dspsub2_CardClearEvents | matched | clear hw events |
+| dspsub2_CardClearSwEvents | matched | Clear the four software events. |
+| dspsub2_CardCloseEvents | matched | Close hardware and software events inside a critical section. |
+| dspsub2_SaveLoadConfirm | matched | Sort and select files, confirm the operation and save or load a card block. Proposed name: `dspsub2_SaveLoadConfirm`. |
+| dspsub2_CardFormatConfirm | matched | Confirm formatting, retry the operation and display its result. |
+| dspsub2_CardSlotDispatch | matched | Poll the card slots and dispatch the file list or formatting prompt. Proposed name: `dspsub2_CardSlotDispatch`. |
+| dspsub2_SaveLoadInput | matched | Apply directional repeat and return the save or load menu result. Proposed name: `dspsub2_SaveLoadInput`. |
+| dspsub2_BuildSaveBlock | matched | Build the card block with a title, palette, icon frames and save data. Proposed name: `dspsub2_BuildSaveBlock`. |
+| dspsub2_WriteChecksum | matched | write XOR checksum |
+| dspsub2_VerifyChecksum | matched | verify XOR checksum |
+| dspsub2_DrawOptionSprites | matched | Draw a menu option from an eight-halfword sprite list. |
+| dspsub2_DrawCursorTile | matched | green cursor tile |
+| dspsub2_DrawMenuList | matched | Select one of two sprite lists and optionally draw an inset message. |
+| dspsub2_DrawFixedSprites | matched | Draw a fixed sprite list at the requested depth. |
+| dspsub2_DrawTexRow | matched | Stage a sprite from one of two texture rows. |
+| dspsub2_DrawPromptWindow | matched | Draw a prompt window with an optional marker and footer. Proposed name: `dspsub2_DrawPromptWindow`. |
+| dspsub2_DrawString | matched | Draw the text string in `D_800F5D48`; codes -7 to -1 are controls (-6 skips three halfwords, -3 is a line break when enabled). Proposed name: `dspsub2_DrawString`. |
+| dspsub2_DrawLabeledDigits | matched | Draw a two-character label and up to eight decimal digits, suppressing leading zeros. |
+| dspsub2_DrawPlayTime | matched | Draw the elapsed hours and minutes, suppressing leading zeroes in the hour field. Proposed name: `dspsub2_DrawPlayTime`. |
+| dspsub2_DrawTwoDigits | matched | Draw two digits with an optional leading zero. Proposed name: `dspsub2_DrawTwoDigits`. |
+| dspsub2_DrawMessage | matched | draw message |
+| dspsub2_DrawSprite16 | matched | Submit a 16 by 16 sprite and set its texture page. |
 | others | asm | not attempted |
 
 ## Matching notes
@@ -71,20 +71,20 @@ From the source comments; not yet described in the sections above.
 
 | Function | What it does |
 |---|---|
-| `func_800E7CF0` | Waits for one of the four card events; returns 0 = done, 1 = error, 2 = timeout, 3 = new card (probably). |
-| `func_800EA448` | Probably a yes/no prompt: draws the two option labels (if enabled), the cursor on option `sel` (1 or 2) and the window frame. |
+| `dspsub2_CardWaitEvent` | Waits for one of the four card events; returns 0 = done, 1 = error, 2 = timeout, 3 = new card (probably). |
+| `dspsub2_DrawYesNoPrompt` | Probably a yes/no prompt: draws the two option labels (if enabled), the cursor on option `sel` (1 or 2) and the window frame. |
 
 ## Save/load screen drawing
 
-`func_800E9EF8` draws the background list (`func_800E9CDC`) and the mode
+`dspsub2_DrawSaveScreen` draws the background list (`dspsub2_DrawBackground`) and the mode
 label, then either the slot prompt (phase 1) or, in phases 2 to 4, the
 message for `menu->message` and the selected card's file list. Free
 entries are drawn only when saving. Each used entry shows its icon row,
-two numbers (`func_800EB358`, `func_800EB87C`), three digit fields and its
+two numbers (`dspsub2_DrawLabeledDigits`, `dspsub2_DrawPlayTime`), three digit fields and its
 label. Arrows appear when the list scrolls.
 
 Matching notes (2026-12-15, W1):
-- The original passes the menu pointer to `func_800E9CDC` before setting
+- The original passes the menu pointer to `dspsub2_DrawBackground` before setting
   it, so the first instruction copies `s6` into `a0` before the prologue
   saves it. The C reproduces this with an uninitialized local.
 - The later drawing helpers are called without prototypes (they are
@@ -92,7 +92,7 @@ Matching notes (2026-12-15, W1):
   sign-extended at the call.
 - An empty `case 0` keeps the signed range test before the case 2 to 4
   group on the unsigned phase byte.
-- The message switch calls `func_800EAD70` in every case; GCC merges the
+- The message switch calls `dspsub2_DrawPromptWindow` in every case; GCC merges the
   calls. Assigning a message number and calling once turns case 0 into a
   branchless select.
 - `x - (D_800F5D68 - 0x48)` is folded to `(x + 0x48) - D_800F5D68`; a
@@ -102,23 +102,23 @@ Matching notes (2026-12-15, W1):
 
 ## Card selection and formatting
 
-`func_800E9438` initializes the selection state on entry and repeats a
+`dspsub2_SaveLoadInput` initializes the selection state on entry and repeats a
 held direction after 32 updates, then every four updates. It assigns
 a return value only in states 0 and 1 with mode 4 (save) or 5 (load).
 
-`func_800E8EB8` checks both slots after four updates and every 30
+`dspsub2_CardSlotDispatch` checks both slots after four updates and every 30
 updates thereafter. It checks a selected card every 90 updates.
 A change from the last poll resets the prompt. Only save mode offers
 to format an unformatted card.
 
-`func_800E8C84` starts with the cancel option selected. After confirmation
+`dspsub2_CardFormatConfirm` starts with the cancel option selected. After confirmation
 it waits four updates, then attempts formatting up to three times.
 Acknowledging a successful format clears the cached card status and
 makes the menu poll again on the next update.
 
 ## Save block construction
 
-`func_800E954C` clears one 8192-byte card block. It fills a 64-byte title
+`dspsub2_BuildSaveBlock` clears one 8192-byte card block. It fills a 64-byte title
 template with two digits for the slot, three hours digits, two minutes
 digits and two more two-digit fields. Each digit uses a two-byte glyph.
 The palette at offset 96 and three icon frames at offset 128 precede
@@ -134,7 +134,7 @@ constant. The template supplies the colon between the hours and minutes.
 
 ## File selection and confirmation
 
-`func_800E7ECC` builds the visible list in `D_800F5D6C` and sorts it by
+`dspsub2_SaveLoadConfirm` builds the visible list in `D_800F5D6C` and sorts it by
 save number. Loading skips empty entries. Saving includes them and can
 select the first empty entry when `D_8009BCDF` is 255. The menu moves
 the cursor in 40-pixel steps. Separate prompts confirm an overwrite, a
@@ -148,12 +148,12 @@ copying it to a local pointer keeps that reload outside the loop.
 
 ## Card polling and directory scan
 
-`func_800E7594` uses channel 0 for the first slot and 16 for any
+`dspsub2_CardPoll` uses channel 0 for the first slot and 16 for any
 nonzero slot. It checks the existing status at offset `0x146` before
 loading the card. A successful load sets this status to 1 and returns
 zero. A timeout clears it and returns −1. Other errors return −2.
 
-`func_800E7714` fills the 15 summaries for one card in `D_800F6088`.
+`dspsub2_CardScanFiles` fills the 15 summaries for one card in `D_800F6088`.
 For each matching name it reads 128 bytes at file offset 512 and
 copies six fields into the summary. Scalar stores keep GCC from
 grouping the six reads ahead of their writes. A file outside the
@@ -163,7 +163,7 @@ value counts occupied blocks in units of 8192 bytes.
 
 ## Menu sprites
 
-`func_800EB87C` displays the frame count as hours and minutes at 60 frames
+`dspsub2_DrawPlayTime` displays the frame count as hours and minutes at 60 frames
 per second. It suppresses the first two hour digits while they are zero.
 The colon occupies a sprite position without consuming a digit.
 
@@ -173,7 +173,7 @@ width, height and two palette coordinates. A first halfword of −1 marks
 the next entry as the end of the list. The loops read it before advancing
 the primitive buffer. Binding the cursor to `v0` preserves that order.
 
-`func_800EB0DC` copies each 5-byte font record (U, V, width, height,
+`dspsub2_DrawString` copies each 5-byte font record (U, V, width, height,
 overlay flag) byte by byte into a local array. Glyphs with the flag set
 are drawn 11 pixels left and 10 up without advancing the pen; others
 advance it by their width and sit 2 pixels higher when wider than 10.
@@ -181,11 +181,11 @@ Matching notes (2026-12-15, W1): load the pen Y before the pen X into
 locals (register order), write the line break as `y += 9` before the
 X reset, and test `w >= 11` for the raised case.
 
-In `func_800E9CDC`, binding only the initial list address to `s5` lets
+In `dspsub2_DrawBackground`, binding only the initial list address to `s5` lets
 GCC derive a separate pointer for the layer while retaining the mask in
 `s4`. Binding the moving cursor prevents this optimization.
 
-In `func_800EB358`, keep `value` unbound so the units remainder stays in `v0`,
+In `dspsub2_DrawLabeledDigits`, keep `value` unbound so the units remainder stays in `v0`,
 and bind the loop-1 and loop-2 invariants, counters and ordering-table masks
 (`s2`–`s7`) with a struct-aliased tag word (`TagWord`) to preserve the original
 bitfield scheduling. Binding the label U load and 8x8 size to `v0` prevents
@@ -193,7 +193,7 @@ bitfield scheduling. Binding the label U load and 8x8 size to `v0` prevents
 and byte offsets `i << 2` for the label loop, write all eight digits with `*digit++`
 and `% 10`, and set the starting column with `if (digits[0] || digits[1])`.
 
-In `func_800EB87C`, write the first four digits with `*digit++` and the
+In `dspsub2_DrawPlayTime`, write the first four digits with `*digit++` and the
 last with `*digit`. This keeps the divisions in order. Binding the visible
 count to `s4` and the two intensities to `s6` and `s5` leaves `s3` free for
 the ordering table mask.

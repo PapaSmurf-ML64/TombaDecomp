@@ -1,1 +1,19 @@
 // Symbol addresses for SCES_013.30 boot launcher
+
+// Named functions
+euBoot_ExecLanguageMain = 0x80010B48; // type:func
+euBoot_InitGfxAndPad = 0x80010C2C; // type:func
+euBoot_SetupDisplayEnvs = 0x80010CCC; // type:func
+euBoot_Main = 0x80010E50; // type:func
+euBoot_DrawMenu = 0x800114A0; // type:func
+euBoot_SubmitSprite = 0x80011668; // type:func
+euBoot_DrawFlagBanner = 0x80011804; // type:func
+euBoot_ShowSplashScreen = 0x80011C5C; // type:func
+euBoot_PadInit = 0x80011E54; // type:func
+euBoot_AnalogAxisToDir = 0x80011EC0; // type:func
+euBoot_PadReadButtons = 0x80011F24; // type:func
+euBoot_PadUpdate = 0x80012040; // type:func
+euBoot_LoadTim = 0x80012098; // type:func
+euBoot_PlaySfx = 0x80012104; // type:func
+euBoot_SoundStopAll = 0x8001217C; // type:func
+euBoot_SoundInit = 0x800121D8; // type:func

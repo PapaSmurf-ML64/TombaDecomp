@@ -3,13 +3,13 @@
 
 /* Second source file of the info overlay: its rodata is the single jump
  * table at 0x800E74F8, alone in its object. The text boundary is provisional:
- * the file starts after func_800E92C0, at or before func_800EA7A8. */
+ * the file starts after info_PlayerTask, at or before info_MapCopyLayer. */
 
-void func_800ED1D4(Obj *obj, u8 type);
-void func_800ED298(Obj *obj);
-void func_800E80C0(Obj *obj);
+void info_SpawnChild19(Obj *obj, u8 type);
+void info_SpawnChild19Sub3(Obj *obj);
+void info_UpdateDirAnim(Obj *obj);
 void Obj_SetVelocityFromAngle2(Obj *obj, s32 angle, s32 speed);
-void func_800E8BD0(Obj *obj);
+void info_PlayerRectTriggerCheck(Obj *obj);
 extern u16 LoadClut(void *clut, s32 x, s32 y);
 
 #define COPY4(d, s) *d++ = *s++; *d++ = *s++; *d++ = *s++; *d++ = *s++
@@ -26,7 +26,7 @@ extern u32 *D_800A39E4;
    256 rows of 64 words, layer 1 is 256 rows of 32 words, layers 2 to 4 are
    64 rows of 32 words (32 rows on EU0). Cells are 8 words wide and 32 rows
    high in an image that is w4 cells wide. */
-void func_800EA7A8(u8 layer, u32 *buf) {
+void info_MapCopyLayer(u8 layer, u32 *buf) {
     s32 full;
     s32 rows;
     u32 cell;
@@ -140,7 +140,7 @@ extern Obj **D_1F80021C;
 #define ORDER_ENTRY(n) (*(Obj **)((u32)list + ((n) << 2)))
 
 /* Sort eligible actors by descending Y and place each child one layer above its parent. */
-void func_800EAED4(void) {
+void info_SortActorsByY(void) {
     /* The final pass relies on a null slot after the actors. */
     Obj *list[64];
     Obj **slot;
@@ -220,7 +220,7 @@ void func_800EAED4(void) {
 #undef ORDER_ENTRY
 
 /* Build ten rows of twelve map indices from the current scroll position. */
-void func_800EB180(Obj *obj) {
+void info_MapBuildGrid(Obj *obj) {
     /* Read Y first, then reuse the signed coordinate for both axes. */
     u32 rawY = *(volatile u32 *)&obj->unk34 >> 5;
     s32 coord = (s16)(*(volatile u32 *)&obj->unk30 >> 5);
@@ -265,7 +265,7 @@ void func_800EB180(Obj *obj) {
 extern u8 *D_800EDAE8;
 
 /* Scroll the map, refresh both texture pages and select the brightness. */
-void func_800EB328(Obj *obj) {
+void info_MapScroll(Obj *obj) {
     s16 *x = &D_1F800176;
     /* Keep the buffer live across each redraw and upload. */
     register u8 *buf __asm__("s0");
@@ -276,24 +276,24 @@ void func_800EB328(Obj *obj) {
     *(volatile s32 *)&obj->unk34 = *(s16 *)((u8 *)SCR + 0x17A) - 239;
     obj->xRef->h.i = 31 - ((*(volatile u16 *)x + 160) & 31);
     obj->y.h.i = 31 - ((D_1F80017A[0] - 240) & 31);
-    func_800EB180(obj);
+    info_MapBuildGrid(obj);
 
     buf = D_800EDAE8;
-    func_800EA7A8(0, (u32 *)buf);
+    info_MapCopyLayer(0, (u32 *)buf);
     Gfx_LoadImageXYWH(buf, 768, 0, 128, 256);
     DrawSync(0);
     buf = D_800EDAE8;
-    func_800EA7A8(1, (u32 *)buf);
+    info_MapCopyLayer(1, (u32 *)buf);
     Gfx_LoadImageXYWH(buf, 896, 0, 64, 256);
 #ifdef VERSION_EU
     buf = D_800EDAE8;
-    func_800EA7A8(2, (u32 *)buf);
+    info_MapCopyLayer(2, (u32 *)buf);
     Gfx_LoadImageXYWH(buf, 64, 0, 64, 32);
     buf = D_800EDAE8;
-    func_800EA7A8(3, (u32 *)buf);
+    info_MapCopyLayer(3, (u32 *)buf);
     Gfx_LoadImageXYWH(buf, 64, 32, 64, 32);
     buf = D_800EDAE8;
-    func_800EA7A8(4, (u32 *)buf);
+    info_MapCopyLayer(4, (u32 *)buf);
     Gfx_LoadImageXYWH(buf, 64, 64, 64, 32);
 #endif
     switch (D_800A5403) {
@@ -310,13 +310,13 @@ void func_800EB328(Obj *obj) {
 }
 
 /* Map screen task (same as info2 func_800ECB64). */
-void func_800EB450(Obj *obj) {
+void info_MapTask(Obj *obj) {
     u8 state = obj->state;
     s16 v;
 
     switch (state) {
     case 0:
-        func_800EA694();
+        info_MapLoad();
         obj->unkA = 3;
 #ifdef VERSION_EU
         v = 0x8C;
@@ -334,12 +334,12 @@ void func_800EB450(Obj *obj) {
         obj->depth = 0;
         obj->xRef->h.i = 0;
         ((s16 *)&obj->y)[1] = 0;
-        func_800EB180(obj);
+        info_MapBuildGrid(obj);
         obj->brightness = 0x80;
         obj->state++;
         break;
     case 1:
-        func_800EB328(obj);
+        info_MapScroll(obj);
         obj->inView = 1;
         ObjList6_Push(obj);
         break;
@@ -353,7 +353,7 @@ void func_800EB450(Obj *obj) {
 }
 
 /* Separate overlapping objects and stop the search on a facing contact. */
-void func_800EB574(Obj *player, Obj *obj) {
+void info_SeparateOverlappingObjs(Obj *player, Obj *obj) {
     u16 offset;
     s16 dx, dy, x, y, width, height;
 
@@ -426,7 +426,7 @@ extern s16 *D_800A53BC;
 extern s16 D_800EDADC[][4];
 
 /* Refresh area bounds and test the player against qualifying active objects. */
-void func_800EB804(void) {
+void info_CheckPlayerContacts(void) {
 #ifndef VERSION_JP
     if (D_1F8001A5 == 0)
 #endif
@@ -459,7 +459,7 @@ void func_800EB804(void) {
                     case 0x19:
                     case 0x25:
                     case 0x26:
-                        func_800EB574(player, obj);
+                        info_SeparateOverlappingObjs(player, obj);
                         break;
                     }
                 }
@@ -469,7 +469,7 @@ void func_800EB804(void) {
 }
 
 /* Push the object outside its eight-pixel cell along the selected axis. */
-void func_800EB978(Obj *obj, s16 x, s16 y, s16 flags) {
+void info_PushOutOfCell(Obj *obj, s16 x, s16 y, s16 flags) {
     s16 nextX = x;
     s16 nextY = y;
     s16 dx = x & 7;

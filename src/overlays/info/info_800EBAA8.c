@@ -3,21 +3,21 @@
 
 /* Third source file of the info overlay: its rodata starts a new object at
  * 0x800E750C (jtbl_800E750C). The text boundary is provisional: the file
- * starts after func_800EA7A8, at or before func_800EBAA8. */
+ * starts after info_MapCopyLayer, at or before info_MapResolveSlope. */
 
 extern SAnimSet D_800EDB30[];
 extern u8 *D_800EDAE4;
-void func_800ED1D4(Obj *obj, u8 type);
-void func_800ED298(Obj *obj);
-void func_800E80C0(Obj *obj);
-void func_800EB978(Obj *obj, s16 x, s16 y, s16 flags);
+void info_SpawnChild19(Obj *obj, u8 type);
+void info_SpawnChild19Sub3(Obj *obj);
+void info_UpdateDirAnim(Obj *obj);
+void info_PushOutOfCell(Obj *obj, s16 x, s16 y, s16 flags);
 void Obj_SetVelocityFromAngle2(Obj *obj, s32 angle, s32 speed);
-void func_800E8BD0(Obj *obj);
+void info_PlayerRectTriggerCheck(Obj *obj);
 extern u16 LoadClut(void *clut, s32 x, s32 y);
 extern Obj **D_1F80021C;
 
 /* Resolve a map cell, retrying type 9 at the neighboring sample. */
-s32 func_800EBAA8(Obj *obj, s32 x, s32 y, s32 angle) {
+s32 info_MapResolveSlope(Obj *obj, s32 x, s32 y, s32 angle) {
     s16 px = x, py = y;
     s16 flags = angle;
     s32 flag;
@@ -50,7 +50,7 @@ s32 func_800EBAA8(Obj *obj, s32 x, s32 y, s32 angle) {
         /* Keep the second coordinate and lookup in v0, apart from the saved low bits. */
         register s32 sample __asm__("v0");
 
-        func_800EB978(obj, x, y, angle);
+        info_PushOutOfCell(obj, x, y, angle);
         py = D_1F800074;
         sample = D_1F800070;
         px = sample;
@@ -123,7 +123,7 @@ s32 func_800EBAA8(Obj *obj, s32 x, s32 y, s32 angle) {
 }
 
 /* Sets unk68 if the map cell at (x, y) has flag 0x80. */
-void func_800EBD5C(Obj *obj, s16 x, s16 y) {
+void info_MapCellFlag(Obj *obj, s16 x, s16 y) {
     if (!(obj->active & 4)) {
 #ifdef VERSION_EU
         s32 row = ((y - 0x30) >> 3) * *(u16 *)((u8 *)&g_MapView + 0xC);
@@ -138,25 +138,25 @@ void func_800EBD5C(Obj *obj, s16 x, s16 y) {
 }
 
 /* Starts the object's stored animation (unk74, frame unk76) from its set. */
-void func_800EBDD8(Obj *obj) {
+void info_ObjStartStoredAnim(Obj *obj) {
     obj->anim = D_800EDB30[obj->subtype].anims[obj->animIndex];
     Anim_Step(obj, obj->animStartFrame);
 }
 
 /* Thin wrapper around Anim_Tick. */
-void func_800EBE28(Obj *obj) {
+void info_AnimTickWrap(Obj *obj) {
     Anim_Tick(obj);
 }
 
-/* Animates, then calls func_800EBAA8 with the object's x, y and 2*unk2E. */
-void func_800EBE48(Obj *obj) {
+/* Animates, then calls info_MapResolveSlope with the object's x, y and 2*unk2E. */
+void info_AnimAndResolveSlope(Obj *obj) {
     Anim_Tick(obj);
-    func_800EBAA8(obj, obj->xRef->h.i, ((s16 *)&obj->y)[1], obj->dirFlags * 2);
+    info_MapResolveSlope(obj, obj->xRef->h.i, ((s16 *)&obj->y)[1], obj->dirFlags * 2);
 }
 
 /* Sub-state: clear velocities once, then animate (unless paused) and count
    down the timer, resetting the sub-state when it expires. */
-void func_800EBE8C(Obj *obj) {
+void info_SubstateClearVelTimer(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->velX2 = 0;
@@ -181,7 +181,7 @@ void func_800EBE8C(Obj *obj) {
 /* Sub-state: move along direction unk2E (in 1/1024 turns, speed unk7C)
    unless the target direction byte unk69 says to stop, track the map cell,
    and count down the timer.  */
-void func_800EBF30(Obj *obj) {
+void info_SubstateAnimTimerA(Obj *obj) {
     u8 s = obj->substate2;
     u16 a;
 
@@ -195,7 +195,7 @@ void func_800EBF30(Obj *obj) {
             if (obj->unk69 != a + 1) {
                 *(s32 *)obj->xRef += Math_CosScale2((s16)(a << 6), obj->velX2) << 8;
                 obj->y.w += Math_SinTableScale((s16)(a << 6), obj->velX2) << 8;
-                func_800EBAA8(obj, obj->xRef->h.i, ((s16 *)&obj->y)[1], obj->dirFlags * 2);
+                info_MapResolveSlope(obj, obj->xRef->h.i, ((s16 *)&obj->y)[1], obj->dirFlags * 2);
             } else {
                 obj->unk69 = 0;
             }
@@ -212,7 +212,7 @@ void func_800EBF30(Obj *obj) {
 
 /* Sub-state 0: spawn an effect (Text_CreateWithArg) 0x40 above the object; then
    animate until the timer runs out and reset. */
-void func_800EC050(Obj *obj) {
+void info_SubstateSpawnTextTimer(Obj *obj) {
     SPos pos;
 
     switch (obj->substate2) {
@@ -237,7 +237,7 @@ void func_800EC050(Obj *obj) {
 
 /* Waits for the parent (unk90) to reach state 2, then closes it and clears
    the pause/event flags. */
-void func_800EC134(Obj *obj) {
+void info_WaitParentClose(Obj *obj) {
     Obj *p;
     u8 s = obj->substate2;
     u8 unused[16];
@@ -268,8 +268,8 @@ void func_800EC134(Obj *obj) {
 
 /* Sub-state: move along direction unk2E (in 1/1024 turns, speed unk7C)
    unless the target direction byte unk69 says to stop, track the map cell,
-   and count down the timer. (Identical to func_800EBF30.) */
-void func_800EC1F4(Obj *obj) {
+   and count down the timer. (Identical to info_SubstateAnimTimerA.) */
+void info_SubstateAnimTimerB(Obj *obj) {
     u8 s = obj->substate2;
     u16 a;
 
@@ -283,7 +283,7 @@ void func_800EC1F4(Obj *obj) {
             if (obj->unk69 != a + 1) {
                 *(s32 *)obj->xRef += Math_CosScale2((s16)(a << 6), obj->velX2) << 8;
                 obj->y.w += Math_SinTableScale((s16)(a << 6), obj->velX2) << 8;
-                func_800EBAA8(obj, obj->xRef->h.i, ((s16 *)&obj->y)[1], obj->dirFlags * 2);
+                info_MapResolveSlope(obj, obj->xRef->h.i, ((s16 *)&obj->y)[1], obj->dirFlags * 2);
             } else {
                 obj->unk69 = 0;
             }
@@ -298,12 +298,12 @@ void func_800EC1F4(Obj *obj) {
 }
 
 /* Clears byte 1. */
-void func_800EC314(Obj *obj) {
+void info_ClearInView(Obj *obj) {
     obj->inView = 0;
 }
 
 /* Move along the current direction and stop at the selected axis limit. */
-void func_800EC31C(Obj *obj) {
+void info_MoveUntilAxisLimit(Obj *obj) {
     u16 direction;
 
     switch (obj->substate2) {
@@ -318,7 +318,7 @@ void func_800EC31C(Obj *obj) {
             if (obj->unk69 != direction + 1) {
                 obj->xRef->w += Math_CosScale2((s16)(direction << 6), obj->velX2) << 8;
                 obj->y.w += Math_SinTableScale((s16)(direction << 6), obj->velX2) << 8;
-                func_800EBAA8(obj, obj->xRef->h.i, obj->y.h.i, obj->dirFlags * 2);
+                info_MapResolveSlope(obj, obj->xRef->h.i, obj->y.h.i, obj->dirFlags * 2);
             } else {
                 obj->unk69 = 0;
             }
@@ -375,10 +375,10 @@ void func_800EC31C(Obj *obj) {
     }
 
 /* NPC task by mode unk5: 0 animate, 1 timed animation, 2 walk
-   (func_800EBF30), 3 spawn an effect and wait, 4 wait for the dialogue
-   object to close, 5 walk (func_800EC1F4), 6 hide, 9 animate and track
+   (info_SubstateAnimTimerA), 3 spawn an effect and wait, 4 wait for the dialogue
+   object to close, 5 walk (info_SubstateAnimTimerB), 6 hide, 9 animate and track
    the map cell. Modes 1, 3 and 4 return to mode 0 when done. */
-void func_800EC4EC(Obj *obj) {
+void info_ObjModeUpdate(Obj *obj) {
     SPos pos;
 
     switch (obj->substate) {
@@ -414,7 +414,7 @@ void func_800EC4EC(Obj *obj) {
     case 2:
         INFO_UPDATE(obj);
         if (obj->inView != 0) {
-            func_800EBF30(obj);
+            info_SubstateAnimTimerA(obj);
         }
         break;
     case 3:
@@ -476,7 +476,7 @@ void func_800EC4EC(Obj *obj) {
             ObjList2_Push(obj);
             obj->inView = 1;
         }
-        func_800EC1F4(obj);
+        info_SubstateAnimTimerB(obj);
         break;
     case 6:
         obj->inView = 0;
@@ -489,7 +489,7 @@ void func_800EC4EC(Obj *obj) {
         INFO_UPDATE(obj);
         if (obj->inView != 0) {
             Anim_Tick(obj);
-            func_800EBAA8(obj, obj->xRef->h.i, obj->y.h.i, obj->dirFlags * 2);
+            info_MapResolveSlope(obj, obj->xRef->h.i, obj->y.h.i, obj->dirFlags * 2);
         }
         break;
     }
@@ -498,7 +498,7 @@ void func_800EC4EC(Obj *obj) {
 extern SBoxAttr D_800EDB28[];
 
 /* Load the subtype attributes, start its animation and update the object. */
-void func_800EC9CC(Obj *obj) {
+void info_ObjInitAndUpdate(Obj *obj) {
     s32 frame = obj->animStartFrame;
     u8 state, flags;
 
@@ -521,7 +521,7 @@ void func_800EC9CC(Obj *obj) {
 }
 
 /* Object init from box/type table D_800EDB28 with its first animation. */
-void func_800ECB2C(Obj *obj) {
+void info_ObjInitFromTable(Obj *obj) {
     obj->unk6C = D_800EDB28[obj->subtype].box[0];
     obj->unk6E = D_800EDB28[obj->subtype].box[1];
     obj->unk70 = D_800EDB28[obj->subtype].box[2];
@@ -535,7 +535,7 @@ void func_800ECB2C(Obj *obj) {
 
 
 /* Follow the parent for a single update. */
-void func_800ECC64(Obj *obj) {
+void info_FollowParentOnce(Obj *obj) {
     Obj *p;
 
     Obj_DispatchIfVisible(obj);
@@ -560,7 +560,7 @@ extern u8 D_8009C213, D_8009C243;
    facing 0 or 2, offset 4 left or right), one layer in front of the player
    or two behind; release it (state 3) while D_8009C618 is 3 or the first
    time D_8009C243 is 1. */
-void func_800ECCF0(Obj *obj) {
+void info_ObjProgressUpdate(Obj *obj) {
     Obj_DispatchIfVisible(obj);
     if (D_8009C213 == 5) {
         return;
@@ -642,17 +642,17 @@ void func_800ECCF0(Obj *obj) {
     }
 }
 
-void func_800EC4EC(Obj *obj);
-void func_800ECCF0(Obj *obj);
+void info_ObjModeUpdate(Obj *obj);
+void info_ObjProgressUpdate(Obj *obj);
 
 /* Dispatch initialization and updates by subtype and release in state 3. */
-void func_800ED068(Obj *obj) {
+void info_ObjDispatchSubtype(Obj *obj) {
     switch (obj->state) {
     case 0:
         if (obj->subtype == 1 || obj->subtype == 3) {
-            func_800ECB2C(obj);
+            info_ObjInitFromTable(obj);
         } else {
-            func_800EC9CC(obj);
+            info_ObjInitAndUpdate(obj);
         }
         break;
     case 1:
@@ -677,10 +677,10 @@ void func_800ED068(Obj *obj) {
             }
             break;
         case 3:
-            func_800ECCF0(obj);
+            info_ObjProgressUpdate(obj);
             break;
         default:
-            func_800EC4EC(obj);
+            info_ObjModeUpdate(obj);
             break;
         }
         break;
@@ -696,7 +696,7 @@ void func_800ED068(Obj *obj) {
 
 /* Spawns a type-0x19 child of sub-type `type` linked both ways
    (child->unk90 = obj, obj->unk94 = child). */
-void func_800ED1D4(Obj *obj, u8 type) {
+void info_SpawnChild19(Obj *obj, u8 type) {
     Obj *c = Actor_AllocType2();
 
     if (c != NULL) {
@@ -724,7 +724,7 @@ void func_800ED1D4(Obj *obj, u8 type) {
 }
 
 /* Spawns a type-0x19 (sub-type 3) object at this object's position. */
-void func_800ED298(Obj *obj) {
+void info_SpawnChild19Sub3(Obj *obj) {
     Obj *c = Actor_AllocType2();
 
     if (c != NULL) {
@@ -744,7 +744,7 @@ extern void *D_800F4640[];
 extern s16 D_800EDBB0[];
 
 /* Start the animation and process the object's progress trigger. */
-void func_800ED30C(Obj *obj) {
+void info_NpcProgressTrigger(Obj *obj) {
     s32 ready;
 
     switch (obj->substate2) {
@@ -797,7 +797,7 @@ extern InfoRegion D_800EDB58[];
 extern void *D_800F4650;
 
 /* Update the interaction flags from the player position and record contact. */
-void func_800ED488(Obj *obj) {
+void info_NpcCheckPlayerContact(Obj *obj) {
     InfoRegion *region;
 
     Obj_DispatchIfVisible(obj);
@@ -823,7 +823,7 @@ void func_800ED488(Obj *obj) {
 
     switch (obj->substate) {
     case 0:
-        func_800ED30C(obj);
+        info_NpcProgressTrigger(obj);
         break;
     case 1: {
         u8 step = obj->substate2;
@@ -870,7 +870,7 @@ void func_800ED488(Obj *obj) {
 
 
 /* Initialize the interaction from saved progress and update its animation. */
-void func_800ED6DC(Obj *obj) {
+void info_NpcInitFromProgress(Obj *obj) {
     switch (obj->state) {
     case 0: {
         u32 model;
@@ -894,7 +894,7 @@ void func_800ED6DC(Obj *obj) {
         break;
     }
     case 1:
-        func_800ED488(obj);
+        info_NpcCheckPlayerContact(obj);
         break;
     case 2:
         if (obj->substate2 == 0) {
@@ -911,7 +911,7 @@ void func_800ED6DC(Obj *obj) {
 
 
 /* Open the dialogue on contact, wait for it to finish, and restore player control. */
-void func_800ED800(Obj *obj) {
+void info_NpcDialogueUpdate(Obj *obj) {
     s32 state = obj->substate2;
 
     obj->inView = D_800A5403 != 0;
@@ -971,7 +971,7 @@ void func_800ED800(Obj *obj) {
 extern void *D_800122FC[];
 
 /* Initialize the object animation and dispatch the timed interaction. */
-void func_800ED9B8(Obj *obj) {
+void info_NpcTask(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -1004,7 +1004,7 @@ void func_800ED9B8(Obj *obj) {
     }
     case 1:
         Obj_DispatchIfVisible(obj);
-        func_800ED800(obj);
+        info_NpcDialogueUpdate(obj);
         break;
     case 2:
         obj->state = state + 1;

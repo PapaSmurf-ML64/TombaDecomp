@@ -177,16 +177,16 @@ extern void func_80013304(s32);
 extern void func_80018150(void);
 extern void func_800182A8(void);
 
-extern void func_80010CCC(u8, u8, u8);
-extern void func_800114A0(void);
-extern void func_80011668(SpriteDesc *, u8, s16);
-extern void func_80011804(SpriteDesc *, s32, s32, u8, s16);
-extern void func_80011C5C(void);
-extern void func_80011E54(void);
-extern void func_80012040(void);
-extern void func_80012098(void *);
-extern void func_80012104(s32);
-extern void func_800121D8(void);
+extern void euBoot_SetupDisplayEnvs(u8, u8, u8);
+extern void euBoot_DrawMenu(void);
+extern void euBoot_SubmitSprite(SpriteDesc *, u8, s16);
+extern void euBoot_DrawFlagBanner(SpriteDesc *, s32, s32, u8, s16);
+extern void euBoot_ShowSplashScreen(void);
+extern void euBoot_PadInit(void);
+extern void euBoot_PadUpdate(void);
+extern void euBoot_LoadTim(void *);
+extern void euBoot_PlaySfx(s32);
+extern void euBoot_SoundInit(void);
 
 typedef struct {
     u32 mode;
@@ -281,7 +281,7 @@ extern void func_80022764(s32, s32, s32);
 extern void func_80020BB0(s32, s32, s32);
 
 /* Copy the selected language executable path, shut down subsystems, and chain-boot it. */
-inline void func_80010B48(s32 lang) {
+inline void euBoot_ExecLanguageMain(s32 lang) {
     u8 unused[0x40];
 
     *(Str7 *)D_800AE9D8 = D_8001006C;
@@ -301,12 +301,12 @@ inline void func_80010B48(s32 lang) {
 }
 
 /* Reset pad buffers, configure display/draw environments, clear VRAM, and reset ordering tables. */
-inline void func_80010C2C(void) {
+inline void euBoot_InitGfxAndPad(void) {
     Rect rect;
 
     D_800B14D2 = 0xFFFF;
     D_800B14F4 = 0xFFFF;
-    func_80010CCC(0, 0, 0);
+    euBoot_SetupDisplayEnvs(0, 0, 0);
     rect.x = 0;
     rect.y = 0;
     rect.w = 0xC0;
@@ -319,7 +319,7 @@ inline void func_80010C2C(void) {
 }
 
 /* Configure double-buffered draw/display environments with the given background color. */
-void func_80010CCC(u8 r, u8 g, u8 b) {
+void euBoot_SetupDisplayEnvs(u8 r, u8 g, u8 b) {
     func_80012674(&D_800B11F0[0].draw, 0x180, 0x100, 0x140, 0x100);
     func_80012744(&D_800B11F0[0].disp, 0x2C0, 0x100, 0x140, 0x100);
     func_80012674(&D_800B11F0[1].draw, 0x2C0, 0x100, 0x140, 0x100);
@@ -349,7 +349,7 @@ void func_80010CCC(u8 r, u8 g, u8 b) {
 }
 
 /* Main EU language-selector boot launcher entry point and menu loop. */
-void func_80010E50(void) {
+void euBoot_Main(void) {
     s32 input_delay;
     s32 moved;
 
@@ -361,13 +361,13 @@ void func_80010E50(void) {
     func_80013304(0);
     func_80018150();
     func_800182A8();
-    func_80011E54();
-    func_80010C2C();
-    func_80012098(D_800296BC);
-    func_80012098(D_800796D0);
-    func_80012098(D_8008D8F0);
-    func_80011C5C();
-    func_800121D8();
+    euBoot_PadInit();
+    euBoot_InitGfxAndPad();
+    euBoot_LoadTim(D_800296BC);
+    euBoot_LoadTim(D_800796D0);
+    euBoot_LoadTim(D_8008D8F0);
+    euBoot_ShowSplashScreen();
+    euBoot_SoundInit();
     func_80013490(1);
 #ifdef VERSION_EU_31
     *(s16 *)0x1F8003D8 = 1;
@@ -382,7 +382,7 @@ void func_80010E50(void) {
     while (1) {
         func_80013A34(D_800B1514, 8);
         if (input_delay == 0) {
-            func_80012040();
+            euBoot_PadUpdate();
         } else {
             input_delay--;
             D_800B10D0 = 0;
@@ -452,19 +452,19 @@ void func_80010E50(void) {
                 break;
             }
         } else if (D_800B10D0 & 0x4000) {
-            func_80012104(1);
-            func_80010B48(D_800B2FE4);
+            euBoot_PlaySfx(1);
+            euBoot_ExecLanguageMain(D_800B2FE4);
         }
         if (moved != 0) {
-            func_80012104(0);
+            euBoot_PlaySfx(0);
             D_800B11EC = 0;
         }
         if (--D_800AF064 == -1) {
-            func_80012104(1);
-            func_80010B48(D_800B2FE4);
+            euBoot_PlaySfx(1);
+            euBoot_ExecLanguageMain(D_800B2FE4);
         }
         D_800AF060 = (u8 *)((u32)(D_800AF0D0 + (D_800AF0A0 << 12)) & 0x00FFFFFF);
-        func_800114A0();
+        euBoot_DrawMenu();
         func_8001A858(0);
         D_800AF0A0 ^= 1;
         D_800B151C = D_800B1514;
@@ -476,36 +476,36 @@ void func_80010E50(void) {
 }
 
 /* Draw the background sprites, five language flags, and foreground prompt sprites. */
-void func_800114A0(void) {
+void euBoot_DrawMenu(void) {
     SpriteDesc *p = D_800959AC;
 
     while (p->x != -1) {
-        func_80011668(p++, 1, 0);
+        euBoot_SubmitSprite(p++, 1, 0);
     }
-    func_80011804(&D_800959E8, 4, 0x38, D_800B2FE4 == 0, D_800959A0);
-    func_80011804(&D_800959FC, 0x68, 0x38, D_800B2FE4 == 1, D_800959A2);
-    func_80011804(&D_80095A10, 0xD0, 0x38, D_800B2FE4 == 2, D_800959A4);
-    func_80011804(&D_80095A24, 0x30, 0x98, D_800B2FE4 == 3, D_800959A6);
-    func_80011804(&D_80095A38, 0xA0, 0x98, D_800B2FE4 == 4, D_800959A8);
+    euBoot_DrawFlagBanner(&D_800959E8, 4, 0x38, D_800B2FE4 == 0, D_800959A0);
+    euBoot_DrawFlagBanner(&D_800959FC, 0x68, 0x38, D_800B2FE4 == 1, D_800959A2);
+    euBoot_DrawFlagBanner(&D_80095A10, 0xD0, 0x38, D_800B2FE4 == 2, D_800959A4);
+    euBoot_DrawFlagBanner(&D_80095A24, 0x30, 0x98, D_800B2FE4 == 3, D_800959A6);
+    euBoot_DrawFlagBanner(&D_80095A38, 0xA0, 0x98, D_800B2FE4 == 4, D_800959A8);
 #ifdef VERSION_EU_31
-    func_80011668(&D_80095A4C, 0, 4);
-    func_80011668(&D_80095A60, 0, 4);
-    func_80011668(&D_80095A74, 0, 4);
-    func_80011668(&D_80095A88, 0, 4);
-    func_80011668(&D_80095A9C, 0, 4);
-    func_80011668(&D_80095AB0, 0, 4);
+    euBoot_SubmitSprite(&D_80095A4C, 0, 4);
+    euBoot_SubmitSprite(&D_80095A60, 0, 4);
+    euBoot_SubmitSprite(&D_80095A74, 0, 4);
+    euBoot_SubmitSprite(&D_80095A88, 0, 4);
+    euBoot_SubmitSprite(&D_80095A9C, 0, 4);
+    euBoot_SubmitSprite(&D_80095AB0, 0, 4);
 #else
-    func_80011668(&D_80095A4C, 0, 2);
-    func_80011668(&D_80095A60, 0, 2);
-    func_80011668(&D_80095A74, 0, 2);
-    func_80011668(&D_80095A88, 0, 2);
-    func_80011668(&D_80095A9C, 0, 2);
-    func_80011668(&D_80095AB0, 0, 2);
+    euBoot_SubmitSprite(&D_80095A4C, 0, 2);
+    euBoot_SubmitSprite(&D_80095A60, 0, 2);
+    euBoot_SubmitSprite(&D_80095A74, 0, 2);
+    euBoot_SubmitSprite(&D_80095A88, 0, 2);
+    euBoot_SubmitSprite(&D_80095A9C, 0, 2);
+    euBoot_SubmitSprite(&D_80095AB0, 0, 2);
 #endif
 }
 
 /* Build and submit a SPRT and accompanying DR_TPAGE primitive to the current ordering table. */
-void func_80011668(SpriteDesc *desc, u8 ot_idx, s16 clut_dy) {
+void euBoot_SubmitSprite(SpriteDesc *desc, u8 ot_idx, s16 clut_dy) {
     Sprt *sp = (Sprt *)D_800AF060;
     DrTPage *tp;
 
@@ -530,7 +530,7 @@ void func_80011668(SpriteDesc *desc, u8 ot_idx, s16 clut_dy) {
 }
 
 /* Draw a language flag: darkened flat quad when unselected, or 12-strip waving Gouraud banner when selected. */
-void func_80011804(SpriteDesc *desc, s32 x, s32 y, u8 selected, s16 clut_dy) {
+void euBoot_DrawFlagBanner(SpriteDesc *desc, s32 x, s32 y, u8 selected, s16 clut_dy) {
     if (!selected) {
         PolyFT4 *p = (PolyFT4 *)D_800AF060;
 
@@ -638,7 +638,7 @@ void func_80011804(SpriteDesc *desc, s32 x, s32 y, u8 selected, s16 clut_dy) {
 }
 
 /* Display the wide splash screen for 150 frames, then restore the menu display environment. */
-void func_80011C5C(void) {
+void euBoot_ShowSplashScreen(void) {
     s32 state = 0;
     s32 timer;
 
@@ -679,7 +679,7 @@ void func_80011C5C(void) {
         case 1:
             if (--timer == 0) {
                 func_80013490(0);
-                func_80010CCC(0, 0, 0);
+                euBoot_SetupDisplayEnvs(0, 0, 0);
                 state = 2;
             }
             break;
@@ -689,7 +689,7 @@ void func_80011C5C(void) {
 }
 
 /* Initialize controller state flags and start pad polling. */
-void func_80011E54(void) {
+void euBoot_PadInit(void) {
     D_800B11C2 = 1;
     D_800B11C4 = 0;
     D_800B11C5 = 0;
@@ -702,7 +702,7 @@ void func_80011E54(void) {
 }
 
 /* Return a directional button bit for an extreme analog axis byte (mode 0: X, mode 1: Y). */
-inline s16 func_80011EC0(u8 *p, s16 mode) {
+inline s16 euBoot_AnalogAxisToDir(u8 *p, s16 mode) {
     s16 v = 0;
     s16 lo, hi;
     u8 c = *p;
@@ -717,7 +717,7 @@ inline s16 func_80011EC0(u8 *p, s16 mode) {
 }
 
 /* Read controller port 0 buttons and map extreme analog positions when no d-pad directions are held. */
-s16 func_80011F24(s32 unused) {
+s16 euBoot_PadReadButtons(s32 unused) {
     u16 type, buttons;
 
     if (*(volatile u8 *)D_800B14D0 != 0) {
@@ -736,8 +736,8 @@ s16 func_80011F24(s32 unused) {
         D_800B11C9 = D_800B14D7;
         if (!(buttons & 0xF0)) {
             buttons &= 0xFF0F;
-            buttons |= func_80011EC0(&D_800B11C8, 0);
-            buttons |= func_80011EC0(&D_800B11C9, 1);
+            buttons |= euBoot_AnalogAxisToDir(&D_800B11C8, 0);
+            buttons |= euBoot_AnalogAxisToDir(&D_800B11C9, 1);
         }
         break;
     default:
@@ -747,17 +747,17 @@ s16 func_80011F24(s32 unused) {
 }
 
 /* Poll controller buttons and compute newly pressed button edges. */
-void func_80012040(void) {
+void euBoot_PadUpdate(void) {
     u16 cur;
 
     D_800B11D4[0] = D_800B11D0;
-    cur = func_80011F24(0);
+    cur = euBoot_PadReadButtons(0);
     D_800B11D0 = cur;
     D_800B10D0 = cur & ~D_800B11D4[0];
 }
 
 /* Upload a TIM image (pixel data and optional CLUT) to VRAM. */
-void func_80012098(void *tim_data) {
+void euBoot_LoadTim(void *tim_data) {
     TimImage tim;
 
     func_8001697C(tim_data);
@@ -771,7 +771,7 @@ void func_80012098(void *tim_data) {
 }
 
 /* Trigger a menu sound effect from the D_800AC2E4 parameter table. */
-void func_80012104(s32 id) {
+void euBoot_PlaySfx(s32 id) {
     SfxParam *sfx;
 
     func_80028F78(0, 0x800000);
@@ -780,7 +780,7 @@ void func_80012104(s32 id) {
 }
 
 /* Stop and close the active sequence and key off all SPU voices. */
-void func_8001217C(void) {
+void euBoot_SoundStopAll(void) {
     if (D_800B2FE8 != -1) {
         func_8002238C(D_800B2FE8);
         func_8001E500(D_800B2FE8);
@@ -790,7 +790,7 @@ void func_8001217C(void) {
 }
 
 /* Initialize the sound system, load both VAB banks, configure reverb, and start menu BGM. */
-void func_800121D8(void) {
+void euBoot_SoundInit(void) {
     SpuRevAttr rev;
     s16 vab;
 

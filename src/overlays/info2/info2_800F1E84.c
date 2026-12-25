@@ -30,11 +30,11 @@ s32 rand(void);
 extern void *D_80010850[];
 extern void *D_8001086C[];
 extern void *D_80010860[];
-void func_800E91CC(Obj *obj);
+void info2_UpdateDirAnim(Obj *obj);
 extern u8 D_8009BCDD;
 void Obj_SetVelocityFromAngle2(Obj *obj, s32 angle, s32 speed);
 void Pad_AnalogToButtons(void);
-void func_800EA1F0(Obj *obj);
+void info2_PlayerRectTriggerCheck(Obj *obj);
 extern u16 D_1F8001FE;
 extern u8 D_8009EB58[];
 extern u16 D_800FDCB8[][6];
@@ -42,7 +42,7 @@ extern u8 *D_800FDCB0;
 extern u16 *D_1F800390;
 extern u8 *D_1F800394;
 extern u16 LoadClut(void *clut, s32 x, s32 y);
-extern void func_800EBE5C(s32 layer, u8 *buf);
+extern void info2_MapCopyLayer(s32 layer, u8 *buf);
 extern u8 *D_800FDCB4;
 extern u8 D_1F8001A5, D_800A5401;
 extern s16 *D_800A53BC;
@@ -57,9 +57,9 @@ extern void *D_800122FC[];
 extern SBoxAttr D_800FDD7C[];
 extern STypeAttr D_800FDDC4[];
 extern STypeAttr D_800FDDD0[];
-void func_800EFB10(Obj *obj);
+void info2_CharDrawActive(Obj *obj);
 extern STypeAttr D_800FDE04[];
-void func_800EFE84(Obj *obj);
+void info2_CharMoveThreeStops(Obj *obj);
 extern STypeAttr D_800FDE34[];
 extern SBoxAttr D_800FDE58[];
 extern volatile u8 D_8009C269;
@@ -73,14 +73,14 @@ extern u8 D_8009C14A;
 extern u8 D_8009C312;
 
 /* Source file of the info2 overlay whose rodata starts at 0x800E7988 (jtbl_800E7988).
- * The text boundary is provisional: the file starts after func_800F1994, at or
- * before func_800F1E84. */
+ * The text boundary is provisional: the file starts after info2_CharUpdateB, at or
+ * before info2_SelectEvent9Or10Helper. */
 
 extern u8 D_8009C2C8;
 extern u8 D_800FDF24[][4];
 
 /* Select the event helper or set the progress flag for events 9 and 10. */
-s16 func_800F1E84(Obj *obj) {
+s16 info2_SelectEvent9Or10Helper(Obj *obj) {
     SPos pos;
     s16 count;
 
@@ -152,7 +152,7 @@ bump:
 }
 
 /* Face the player, wait for the helper to finish and restore the saved direction. */
-void func_800F2058(Obj *obj) {
+void info2_TalkFaceAndRestoreB(Obj *obj) {
     switch (obj->substate2) {
     case 0: {
         u16 *flags = &D_800A53C6;
@@ -168,7 +168,7 @@ void func_800F2058(Obj *obj) {
         Anim_Step(obj, 0);
         obj->onFlaggedCell = 2;
         obj->substate2++;
-        if (!func_800F1E84(obj)) {
+        if (!info2_SelectEvent9Or10Helper(obj)) {
             obj->state = 1;
             obj->substate = 0;
             obj->substate2 = 0;
@@ -211,7 +211,7 @@ void func_800F2058(Obj *obj) {
 }
 
 /* Move vertically and reverse direction on leaving the movement bounds. */
-void func_800F228C(Obj *obj) {
+void info2_PatrolVertC(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->dirFlags |= 1;
@@ -249,7 +249,7 @@ void func_800F228C(Obj *obj) {
 }
 
 /* Move horizontally and reverse direction on leaving the movement bounds. */
-void func_800F2468(Obj *obj) {
+void info2_PatrolHorizC(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->dirFlags &= 0xE;
@@ -287,7 +287,7 @@ void func_800F2468(Obj *obj) {
 }
 
 /* Move diagonally with matching X and Y signs. */
-void func_800F2640(Obj *obj) {
+void info2_PatrolDiagSameC(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->dirFlags |= 1;
@@ -328,7 +328,7 @@ void func_800F2640(Obj *obj) {
 }
 
 /* Move diagonally with opposite X and Y signs. */
-void func_800F2858(Obj *obj) {
+void info2_PatrolDiagOppC(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->dirFlags |= 1;
@@ -369,10 +369,10 @@ void func_800F2858(Obj *obj) {
 }
 
 /* Probably: character task by unk5. 0 = act by mode unkB8 (0 = play the
-   animation for unk2E, 1 to 4 = func_800F228C to func_800F2858) and switch to 1 on contact
-   (unk68); 1 = func_800F2058; 2 = animate. Then show or hide it by D_800A5403
+   animation for unk2E, 1 to 4 = info2_PatrolVertC to info2_PatrolDiagOppC) and switch to 1 on contact
+   (unk68); 1 = info2_TalkFaceAndRestoreB; 2 = animate. Then show or hide it by D_800A5403
    and unkB6. */
-void func_800F2A6C(Obj *obj) {
+void info2_CharUpdateC(Obj *obj) {
     switch (obj->substate) {
     case 0:
         switch ((u16)obj->unkB8) {
@@ -389,16 +389,16 @@ void func_800F2A6C(Obj *obj) {
             }
             break;
         case 1:
-            func_800F228C(obj);
+            info2_PatrolVertC(obj);
             break;
         case 2:
-            func_800F2468(obj);
+            info2_PatrolHorizC(obj);
             break;
         case 3:
-            func_800F2640(obj);
+            info2_PatrolDiagSameC(obj);
             break;
         case 4:
-            func_800F2858(obj);
+            info2_PatrolDiagOppC(obj);
             break;
         case 5:
         case 6:
@@ -410,7 +410,7 @@ void func_800F2A6C(Obj *obj) {
         }
         break;
     case 1:
-        func_800F2058(obj);
+        info2_TalkFaceAndRestoreB(obj);
         break;
     case 2:
         Anim_Tick(obj);
@@ -433,7 +433,7 @@ extern SBoxAttr D_800FDEF4[];
 
 /* Object init from box/type table D_800FDEF4; animation by unk2E, started
    at frame 0. */
-void func_800F2C28(Obj *obj) {
+void info2_CharInitTableFDEF4(Obj *obj) {
     obj->unk6C = D_800FDEF4[obj->subtype].box[0];
     obj->unk6E = D_800FDEF4[obj->subtype].box[1];
     obj->unk70 = D_800FDEF4[obj->subtype].box[2];
@@ -449,18 +449,18 @@ void func_800F2C28(Obj *obj) {
     obj->state++;
 }
 
-/* Object task: 0 = init (func_800F2C28), 1 = animate + update (func_800F2A6C),
+/* Object task: 0 = init (info2_CharInitTableFDEF4), 1 = animate + update (info2_CharUpdateC),
    2 = advance, 3 = free (Actor_FreeType2). */
-void func_800F2D84(Obj *obj) {
+void info2_CharTaskG(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
     case 0:
-        func_800F2C28(obj);
+        info2_CharInitTableFDEF4(obj);
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
-        func_800F2A6C(obj);
+        info2_CharUpdateC(obj);
         break;
     case 2:
         obj->state = state + 1;
@@ -472,7 +472,7 @@ void func_800F2D84(Obj *obj) {
 }
 
 /* Sets animation unk2E + anim from the object's set and remembers it. */
-void func_800F2E2C(Obj *obj, s16 anim, s16 frame) {
+void info2_SetDirAnimRememberB(Obj *obj, s16 anim, s16 frame) {
     u16 i = obj->dirFlags + anim;
     obj->anim = D_800FDF6C[obj->subtype].anims[(s16)i];
     Anim_Step(obj, frame);
@@ -482,7 +482,7 @@ void func_800F2E2C(Obj *obj, s16 anim, s16 frame) {
 extern u8 D_8009C16F;
 
 /* Spawns the helper object; its kind depends on progress flags C16D-C16F. */
-s32 func_800F2EA0(Obj *obj) {
+s32 info2_SpawnHelperC16D(Obj *obj) {
     SPos pos;
 
     pos = *(SPos *)&obj->x;
@@ -507,7 +507,7 @@ s32 func_800F2EA0(Obj *obj) {
 extern u8 D_8009C158, D_8009C482;
 
 /* Spawn the type 3 helper or advance the progress flags without starting a message. */
-s16 func_800F2F80(Obj *obj) {
+s16 info2_SpawnType3OrAdvance(Obj *obj) {
     SPos pos;
     u8 progress;
     s16 result;

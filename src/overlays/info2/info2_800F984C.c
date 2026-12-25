@@ -30,11 +30,11 @@ s32 rand(void);
 extern void *D_80010850[];
 extern void *D_8001086C[];
 extern void *D_80010860[];
-void func_800E91CC(Obj *obj);
+void info2_UpdateDirAnim(Obj *obj);
 extern u8 D_8009BCDD;
 void Obj_SetVelocityFromAngle2(Obj *obj, s32 angle, s32 speed);
 void Pad_AnalogToButtons(void);
-void func_800EA1F0(Obj *obj);
+void info2_PlayerRectTriggerCheck(Obj *obj);
 extern u16 D_1F8001FE;
 extern u8 D_8009EB58[];
 extern u16 D_800FDCB8[][6];
@@ -42,7 +42,7 @@ extern u8 *D_800FDCB0;
 extern u16 *D_1F800390;
 extern u8 *D_1F800394;
 extern u16 LoadClut(void *clut, s32 x, s32 y);
-extern void func_800EBE5C(s32 layer, u8 *buf);
+extern void info2_MapCopyLayer(s32 layer, u8 *buf);
 extern u8 *D_800FDCB4;
 extern u8 D_1F8001A5, D_800A5401;
 extern s16 *D_800A53BC;
@@ -70,9 +70,9 @@ typedef enum {
 extern SBoxAttr D_800FDD7C[];
 extern STypeAttr D_800FDDC4[];
 extern STypeAttr D_800FDDD0[];
-void func_800EFB10(Obj *obj);
+void info2_CharDrawActive(Obj *obj);
 extern STypeAttr D_800FDE04[];
-void func_800EFE84(Obj *obj);
+void info2_CharMoveThreeStops(Obj *obj);
 extern STypeAttr D_800FDE34[];
 extern SBoxAttr D_800FDE58[];
 extern volatile u8 D_8009C269;
@@ -88,7 +88,7 @@ extern SBoxAttr D_800FDEF4[];
 extern u8 D_8009C16F;
 extern SBoxAttr D_800FDF64[];
 extern SBoxAttr D_800FDFA0[];
-void func_800F4334(Obj *obj);
+void info2_CharInitTableFDFA0(Obj *obj);
 extern SBoxAttr D_800FDFF4[];
 extern u8 D_8009C1BE;
 extern STypeAttr D_800FE054[];
@@ -97,13 +97,13 @@ extern Obj *D_8009E66C;
 extern u8 D_8009BCA6;
 
 /* Source file of the info2 overlay whose rodata starts at 0x800E7D10 (jtbl_800E7D10).
- * The text boundary is provisional: the file starts after func_800F9424, at or
- * before func_800F984C. */
+ * The text boundary is provisional: the file starts after info2_SceneDispatchC292, at or
+ * before info2_DialogueThreeSpeakers. */
 
 extern u8 D_8009C26A, D_8009C331;
 
 /* Handle three speakers and move the first with the player after both flags are set. */
-void func_800F984C(Obj *obj) {
+void info2_DialogueThreeSpeakers(Obj *obj) {
     Obj *first = g_ScriptObjSlots[0];
     Obj *second = g_ScriptObjSlots[2];
     Obj *third = g_ScriptObjSlots[3];
@@ -321,35 +321,35 @@ void func_800F984C(Obj *obj) {
     }
 }
 
-/* Calls func_800F984C when sub-state byte 5 is 1. */
-void func_800F9F68(u8 *task) {
+/* Calls info2_DialogueThreeSpeakers when sub-state byte 5 is 1. */
+void info2_RunThreeSpeakersSub1(u8 *task) {
     switch (task[5]) {
     case 0:
         break;
     case 1:
-        func_800F984C((Obj *)task);
+        info2_DialogueThreeSpeakers((Obj *)task);
         break;
     }
 }
 
 /* Probably a menu-task step: set the task state byte to 3. */
-void func_800F9FA0(u8 *task) {
+void info2_TaskCloseB(u8 *task) {
     task[4] = 3;
 }
 
-/* Menu task: 0 = init (func_800F9670), 1 = run sub-state 1, 2 = close,
+/* Menu task: 0 = init (info2_PopulateAreaActorsB), 1 = run sub-state 1, 2 = close,
    3 = free. */
-void func_800F9FAC(Obj *obj) {
+void info2_AreaTaskB(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_800F9670(obj);
+        info2_PopulateAreaActorsB(obj);
         break;
     case 1:
         switch (obj->substate) {
         case 0:
             break;
         case 1:
-            func_800F984C(obj);
+            info2_DialogueThreeSpeakers(obj);
             break;
         }
         break;
@@ -379,7 +379,7 @@ extern Info2Prop D_800FEE24[];
 extern Info2Prop *D_800FF1D4, *D_800FF1D8;
 
 /* Set the stage variant, spawn the actors and move slot 1 offscreen before the props. */
-void func_800FA054(Obj *parent) {
+void info2_PopulateAreaActorsC(Obj *parent) {
     /* Keep the parent in s1 across allocations so the index stays in s2. */
     register Obj *owner __asm__("s1") = parent;
     u8 stage;
@@ -471,24 +471,24 @@ void func_800FA054(Obj *parent) {
 }
 
 /* Return immediately. */
-void func_800FA310(void) {
+void info2_Nop9(void) {
 }
 
 /* Return immediately. */
-void func_800FA318(void) {
+void info2_Nop10(void) {
 }
 
 /* Probably a menu-task step: set the task state byte to 3. */
-void func_800FA320(u8 *task) {
+void info2_TaskCloseC(u8 *task) {
     task[4] = 3;
 }
 
-/* Menu task: 0 = init (func_800FA054), 1 = update, 2 = close, 3 = free
+/* Menu task: 0 = init (info2_PopulateAreaActorsC), 1 = update, 2 = close, 3 = free
    (ObjPool10_Free). */
-void func_800FA32C(Obj *obj) {
+void info2_AreaTaskC(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_800FA054(obj);
+        info2_PopulateAreaActorsC(obj);
         obj->state++;
         break;
     case 1:
@@ -505,7 +505,7 @@ void func_800FA32C(Obj *obj) {
 extern Info2Spawn *D_800FF364;
 
 /* Filter actor variants by progress and choose the prop list for the current step. */
-void func_800FA3C4(Obj *parent) {
+void info2_PopulateAreaActorsD(Obj *parent) {
     /* Keep the parent in s1 across allocations so the index stays in s2. */
     register Obj *owner __asm__("s1") = parent;
     Info2Spawn *list;

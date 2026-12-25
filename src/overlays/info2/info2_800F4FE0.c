@@ -30,11 +30,11 @@ s32 rand(void);
 extern void *D_80010850[];
 extern void *D_8001086C[];
 extern void *D_80010860[];
-void func_800E91CC(Obj *obj);
+void info2_UpdateDirAnim(Obj *obj);
 extern u8 D_8009BCDD;
 void Obj_SetVelocityFromAngle2(Obj *obj, s32 angle, s32 speed);
 void Pad_AnalogToButtons(void);
-void func_800EA1F0(Obj *obj);
+void info2_PlayerRectTriggerCheck(Obj *obj);
 extern u16 D_1F8001FE;
 extern u8 D_8009EB58[];
 extern u16 D_800FDCB8[][6];
@@ -42,7 +42,7 @@ extern u8 *D_800FDCB0;
 extern u16 *D_1F800390;
 extern u8 *D_1F800394;
 extern u16 LoadClut(void *clut, s32 x, s32 y);
-extern void func_800EBE5C(s32 layer, u8 *buf);
+extern void info2_MapCopyLayer(s32 layer, u8 *buf);
 extern u8 *D_800FDCB4;
 extern u8 D_1F8001A5, D_800A5401;
 extern s16 *D_800A53BC;
@@ -71,9 +71,9 @@ typedef enum {
 extern SBoxAttr D_800FDD7C[];
 extern STypeAttr D_800FDDC4[];
 extern STypeAttr D_800FDDD0[];
-void func_800EFB10(Obj *obj);
+void info2_CharDrawActive(Obj *obj);
 extern STypeAttr D_800FDE04[];
-void func_800EFE84(Obj *obj);
+void info2_CharMoveThreeStops(Obj *obj);
 extern STypeAttr D_800FDE34[];
 extern SBoxAttr D_800FDE58[];
 extern volatile u8 D_8009C269;
@@ -89,18 +89,18 @@ extern SBoxAttr D_800FDEF4[];
 extern u8 D_8009C16F;
 extern SBoxAttr D_800FDF64[];
 extern SBoxAttr D_800FDFA0[];
-void func_800F4334(Obj *obj);
+void info2_CharInitTableFDFA0(Obj *obj);
 
 /* Source file of the info2 overlay whose rodata starts at 0x800E7A40 (jtbl_800E7A40).
- * The text boundary is provisional: the file starts after func_800F3F70, at or
- * before func_800F4FE0. */
+ * The text boundary is provisional: the file starts after info2_CharUpdateD, at or
+ * before info2_SpawnHelperGroupC. */
 
 extern u8 D_8009C332, D_8009C1A3, D_8009C367, D_8009C15E, D_8009C113;
 
 /* Probably: spawn the helper object (kind 3/n) for variant unkBA, with n
-   and the follow-up step chosen by progress flags; as func_800F0C88.
+   and the follow-up step chosen by progress flags; as info2_SpawnHelperGroupA.
    Returns the number spawned. */
-s16 func_800F4FE0(Obj *obj) {
+s16 info2_SpawnHelperGroupC(Obj *obj) {
     SPos pos;
     s16 count;
 
@@ -162,7 +162,7 @@ s16 func_800F4FE0(Obj *obj) {
 }
 
 /* Face the player, run the selected interaction and restore control after its last step. */
-void func_800F51D4(Obj *obj) {
+void info2_TalkFaceAndRestoreD(Obj *obj) {
     SPos pos;
 
     switch (obj->substate2) {
@@ -200,7 +200,7 @@ void func_800F51D4(Obj *obj) {
         pos = *(SPos *)&obj->x;
         obj->onFlaggedCell = 2;
         obj->substate2++;
-        if (!func_800F4FE0(obj)) {
+        if (!info2_SpawnHelperGroupC(obj)) {
             D_8009BCAA = 0;
             D_8009BCA7 = 0;
             D_800A5444 = 0;
@@ -334,9 +334,9 @@ void func_800F51D4(Obj *obj) {
     }
 }
 
-/* Probably: character task by unk5, as func_800F3F70: in mode 0 the
+/* Probably: character task by unk5, as info2_CharUpdateD: in mode 0 the
    animation for unk2E is only restarted when it differs from unkD2. */
-void func_800F57B4(Obj *obj) {
+void info2_CharUpdateE(Obj *obj) {
     switch (obj->substate) {
     case 0:
         switch ((u16)obj->unkB8) {
@@ -359,16 +359,16 @@ void func_800F57B4(Obj *obj) {
             }
             break;
         case 1:
-            func_800F46CC(obj);
+            info2_PatrolVertE(obj);
             break;
         case 2:
-            func_800F48F4(obj);
+            info2_PatrolHorizE(obj);
             break;
         case 3:
-            func_800F4B14(obj);
+            info2_PatrolDiagYE(obj);
             break;
         case 4:
-            func_800F4D74(obj);
+            info2_PatrolDiagXE(obj);
             break;
         case 5:
         case 6:
@@ -380,7 +380,7 @@ void func_800F57B4(Obj *obj) {
         }
         break;
     case 1:
-        func_800F51D4(obj);
+        info2_TalkFaceAndRestoreD(obj);
         break;
     case 2:
         Anim_Tick(obj);
@@ -403,7 +403,7 @@ extern SBoxAttr D_800FDFF4[];
 extern u8 D_8009C1BE;
 
 /* Initialize the character object and choose its palette from its mode and progress. */
-void func_800F598C(Obj *obj) {
+void info2_CharInitPalette(Obj *obj) {
     u8 state, flags;
 
     obj->unk6C = D_800FDFF4[obj->subtype].box[0];
@@ -442,18 +442,18 @@ void func_800F598C(Obj *obj) {
     obj->state = state;
 }
 
-/* Object task: 0 = init (func_800F598C), 1 = animate + update (func_800F57B4),
+/* Object task: 0 = init (info2_CharInitPalette), 1 = animate + update (info2_CharUpdateE),
    2 = advance, 3 = free (Actor_FreeType2). */
-void func_800F5B4C(Obj *obj) {
+void info2_CharTaskI(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
     case 0:
-        func_800F598C(obj);
+        info2_CharInitPalette(obj);
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
-        func_800F57B4(obj);
+        info2_CharUpdateE(obj);
         break;
     case 2:
         obj->state = state + 1;
@@ -466,8 +466,8 @@ void func_800F5B4C(Obj *obj) {
 
 extern STypeAttr D_800FE054[];
 
-/* Object init from type table D_800FE054 (see func_800EF658). */
-void func_800F5BF4(Obj *obj) {
+/* Object init from type table D_800FE054 (see info2_CharInitTableFDDC4). */
+void info2_CharInitTableFE054(Obj *obj) {
     obj->unk1E = D_800FE054[obj->subtype].unk1E;
     *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FE054[obj->subtype].idx];
     obj->unkD = 1;
@@ -488,7 +488,7 @@ void func_800F5BF4(Obj *obj) {
 
 /* Probably sets full brightness if the object matches the selected
    character (D_800A5403), otherwise darkens it; then finishes the task. */
-void func_800F5CF8(Obj *obj) {
+void info2_CharSetSelectHighlightB(Obj *obj) {
     if (D_800A5403 != 0) {
         if (D_800A5403 == (u8)obj->unkB6) {
             obj->brightness = 0x80;
@@ -505,7 +505,7 @@ void func_800F5CF8(Obj *obj) {
 }
 
 /* Initialize the character, update its selection highlight, or release it. */
-void func_800F5D5C(Obj *obj) {
+void info2_CharTaskSelectB(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -566,7 +566,7 @@ extern Info2Spawn *D_800FED7C[];
 extern Info2Prop D_800FE06C[];
 
 /* Populate the area from its actor and prop lists, adjusting individual slots for progress. */
-void func_800F5F20(Obj *parent) {
+void info2_PopulateAreaActorsA(Obj *parent) {
     Info2Spawn *list, *p;
     Info2Prop *prop;
     Obj *obj;

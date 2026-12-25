@@ -3,7 +3,7 @@
 
 /* Probably sets up the game-over camera: reset base matrix, set offsets and
    translation = -(position) + R * -(offset). */
-void func_800E73A4(void)
+void gover_InitCamera(void)
 {
     s16 *p = &sp_ViewCam.h[1];
     *p = 0;
@@ -34,7 +34,7 @@ extern void ApplyMatrix(void *, void *, void *);
 
 /* Sets up GTE lighting for the game-over scene: white light colour matrix,
    grey back colour, and a single light direction from angles (0x638, 0x800). */
-void func_800E74F4(void)
+void gover_InitLighting(void)
 {
     GteSVec v;
     GoverVec out;
@@ -79,7 +79,7 @@ extern s16 D_800E8004[];
 /* Probably moves a letter object toward its target slot: state 0 computes a
    velocity covering the distance in 24 frames and starts a hop, state 1
    integrates position with gravity. */
-void func_800E7658(Obj *o)
+void gover_LetterHop(Obj *o)
 {
     switch (o->substate2) {
     case 0:
@@ -104,7 +104,7 @@ void func_800E7658(Obj *o)
 extern s16 D_800E8014[], D_800E8024[];
 
 /* Move one game-over letter through its hop, pause and fall or lighting fade. */
-void func_800E7764(Obj *o, s32 mode) {
+void gover_LetterUpdate(Obj *o, s32 mode) {
     u8 *red;
 
     switch (o->state) {
@@ -126,7 +126,7 @@ void func_800E7764(Obj *o, s32 mode) {
                 o->timer = 8;
                 o->substate++;
             } else {
-                func_800E7658(o);
+                gover_LetterHop(o);
                 o->z.h.i += 40;
             }
             break;
@@ -209,7 +209,7 @@ extern u8 *Gte_SubmitLitPolyG3(void *, void *, void *);
 /* Draws the 8 game-over letter actors: builds each one's rotation/translation
    relative to the camera and renders its model through the four primitive
    passes. */
-void func_800E7B00(void)
+void gover_DrawLetters(void)
 {
     s16 i;
     Obj *a;
@@ -245,7 +245,7 @@ void func_800E7B00(void)
 extern u8 D_800B3188[][0xC000];
 
 /* Set up the letter actors, then animate and draw them in mode 0. */
-void func_800E7CDC(void) {
+void gover_Mode0(void) {
     s16 i;
     s32 *offsets;
     Obj *obj;
@@ -254,8 +254,8 @@ void func_800E7CDC(void) {
     case 0: {
         s16 letter;
 
-        func_800E73A4();
-        func_800E74F4();
+        gover_InitCamera();
+        gover_InitLighting();
         offsets = (s32 *)sp_ModelFile;
         offsets++; /* Skip the count separately to keep the table in one register. */
         for (letter = 0; letter < 8; letter++) {
@@ -269,16 +269,16 @@ void func_800E7CDC(void) {
     }
     case 1:
         for (i = 0; i < 8; i++) {
-            func_800E7764((Obj *)g_ActorPool[i], 0);
+            gover_LetterUpdate((Obj *)g_ActorPool[i], 0);
         }
         sp_NextPrim = (u8 *)((u32)D_800B3188[D_1F8001F4] & 0xFFFFFF);
-        func_800E7B00();
+        gover_DrawLetters();
         break;
     }
 }
 
 /* Set up the letter actors, then animate and draw them in mode 1. */
-void func_800E7E68(void) {
+void gover_Mode1(void) {
     s16 i;
     s32 *offsets;
     Obj *obj;
@@ -287,8 +287,8 @@ void func_800E7E68(void) {
     case 0: {
         s16 letter;
 
-        func_800E73A4();
-        func_800E74F4();
+        gover_InitCamera();
+        gover_InitLighting();
         offsets = (s32 *)sp_ModelFile;
         offsets++; /* Skip the count separately to keep the table in one register. */
         for (letter = 0; letter < 8; letter++) {
@@ -302,10 +302,10 @@ void func_800E7E68(void) {
     }
     case 1:
         for (i = 0; i < 8; i++) {
-            func_800E7764((Obj *)g_ActorPool[i], 1);
+            gover_LetterUpdate((Obj *)g_ActorPool[i], 1);
         }
         sp_NextPrim = (u8 *)((u32)D_800B3188[D_1F8001F4] & 0xFFFFFF);
-        func_800E7B00();
+        gover_DrawLetters();
         break;
     }
 }

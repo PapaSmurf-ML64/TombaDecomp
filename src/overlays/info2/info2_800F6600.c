@@ -30,11 +30,11 @@ s32 rand(void);
 extern void *D_80010850[];
 extern void *D_8001086C[];
 extern void *D_80010860[];
-void func_800E91CC(Obj *obj);
+void info2_UpdateDirAnim(Obj *obj);
 extern u8 D_8009BCDD;
 void Obj_SetVelocityFromAngle2(Obj *obj, s32 angle, s32 speed);
 void Pad_AnalogToButtons(void);
-void func_800EA1F0(Obj *obj);
+void info2_PlayerRectTriggerCheck(Obj *obj);
 extern u16 D_1F8001FE;
 extern u8 D_8009EB58[];
 extern u16 D_800FDCB8[][6];
@@ -42,7 +42,7 @@ extern u8 *D_800FDCB0;
 extern u16 *D_1F800390;
 extern u8 *D_1F800394;
 extern u16 LoadClut(void *clut, s32 x, s32 y);
-extern void func_800EBE5C(s32 layer, u8 *buf);
+extern void info2_MapCopyLayer(s32 layer, u8 *buf);
 extern u8 *D_800FDCB4;
 extern u8 D_1F8001A5, D_800A5401;
 extern s16 *D_800A53BC;
@@ -71,9 +71,9 @@ typedef enum {
 extern SBoxAttr D_800FDD7C[];
 extern STypeAttr D_800FDDC4[];
 extern STypeAttr D_800FDDD0[];
-void func_800EFB10(Obj *obj);
+void info2_CharDrawActive(Obj *obj);
 extern STypeAttr D_800FDE04[];
-void func_800EFE84(Obj *obj);
+void info2_CharMoveThreeStops(Obj *obj);
 extern STypeAttr D_800FDE34[];
 extern SBoxAttr D_800FDE58[];
 extern volatile u8 D_8009C269;
@@ -89,19 +89,19 @@ extern SBoxAttr D_800FDEF4[];
 extern u8 D_8009C16F;
 extern SBoxAttr D_800FDF64[];
 extern SBoxAttr D_800FDFA0[];
-void func_800F4334(Obj *obj);
+void info2_CharInitTableFDFA0(Obj *obj);
 extern SBoxAttr D_800FDFF4[];
 extern u8 D_8009C1BE;
 extern STypeAttr D_800FE054[];
 
 /* Source file of the info2 overlay whose rodata starts at 0x800E7AB4 (jtbl_800E7AB4).
- * The text boundary is provisional: the file starts after func_800F57B4, at or
- * before func_800F6600. */
+ * The text boundary is provisional: the file starts after info2_CharUpdateE, at or
+ * before info2_DialogueTwoSpeakersA. */
 
 extern u8 D_8009C292, D_8009C24F, D_8009BCA6;
 
 /* Run the two-speaker conversation from the progress-dependent starting line. */
-void func_800F6600(Obj *obj) {
+void info2_DialogueTwoSpeakersA(Obj *obj) {
     Obj *first = g_ScriptObjSlots[0];
     Obj *second = g_ScriptObjSlots[1];
     SPos pos;
@@ -120,13 +120,13 @@ void func_800F6600(Obj *obj) {
         D_8009BCAA = 1;
         obj->unk8 = 60;
         obj->substate2++;
-        func_800EDBE8(first, 3, 0);
-        func_800EDBE8(second, 3, 0);
+        info2_SetOwnAnim(first, 3, 0);
+        info2_SetOwnAnim(second, 3, 0);
         if (*progress == 255) {
             pos = *(SPos *)&second->x;
             second->parent = Text_CreateDefault(2, 18, &pos);
-            func_800EDBE8(first, 3, 0);
-            func_800EDBE8(second, 11, 0);
+            info2_SetOwnAnim(first, 3, 0);
+            info2_SetOwnAnim(second, 11, 0);
             obj->substate2 = 19;
         }
         if (*progress == 1) {
@@ -146,8 +146,8 @@ void func_800F6600(Obj *obj) {
             pos = *(SPos *)&first->x;
             first->dirFlags = 3;
             first->parent = Text_CreateDefault(2, 4, &pos);
-            func_800EDBE8(first, 11, 0);
-            func_800EDBE8(second, 3, 0);
+            info2_SetOwnAnim(first, 11, 0);
+            info2_SetOwnAnim(second, 3, 0);
             obj->substate2++;
         }
         break;
@@ -157,8 +157,8 @@ void func_800F6600(Obj *obj) {
             pos = *(SPos *)&second->x;
             second->dirFlags = 3;
             second->parent = Text_CreateDefault(2, 5, &pos);
-            func_800EDBE8(first, 3, 0);
-            func_800EDBE8(second, 11, 0);
+            info2_SetOwnAnim(first, 3, 0);
+            info2_SetOwnAnim(second, 11, 0);
             obj->substate2++;
         }
         break;
@@ -167,8 +167,8 @@ void func_800F6600(Obj *obj) {
             second->parent->state = 3;
             pos = *(SPos *)&first->x;
             first->parent = Text_CreateDefault(2, 6, &pos);
-            func_800EDBE8(first, 11, 0);
-            func_800EDBE8(second, 3, 0);
+            info2_SetOwnAnim(first, 11, 0);
+            info2_SetOwnAnim(second, 3, 0);
             obj->substate2++;
         }
         break;
@@ -178,8 +178,8 @@ void func_800F6600(Obj *obj) {
             pos = *(SPos *)&second->x;
             second->dirFlags = 3;
             second->parent = Text_CreateDefault(2, 7, &pos);
-            func_800EDBE8(first, 3, 0);
-            func_800EDBE8(second, 11, 0);
+            info2_SetOwnAnim(first, 3, 0);
+            info2_SetOwnAnim(second, 11, 0);
             obj->substate2++;
         }
         break;
@@ -188,8 +188,8 @@ void func_800F6600(Obj *obj) {
             second->parent->state = 3;
             pos = *(SPos *)&first->x;
             first->parent = Text_CreateDefault(2, 8, &pos);
-            func_800EDBE8(first, 11, 0);
-            func_800EDBE8(second, 3, 0);
+            info2_SetOwnAnim(first, 11, 0);
+            info2_SetOwnAnim(second, 3, 0);
             obj->substate2++;
         }
         break;
@@ -199,8 +199,8 @@ void func_800F6600(Obj *obj) {
             pos = *(SPos *)&second->x;
             second->dirFlags = 3;
             second->parent = Text_CreateDefault(2, 9, &pos);
-            func_800EDBE8(first, 3, 0);
-            func_800EDBE8(second, 11, 0);
+            info2_SetOwnAnim(first, 3, 0);
+            info2_SetOwnAnim(second, 11, 0);
             obj->substate2++;
         }
         break;
@@ -208,8 +208,8 @@ void func_800F6600(Obj *obj) {
         if (second->parent->state == 2) {
             second->parent->state = 3;
             Audio_StartUncachedEntry(0x26, 0, 0);
-            func_800EDBE8(first, 3, 0);
-            func_800EDBE8(second, 3, 0);
+            info2_SetOwnAnim(first, 3, 0);
+            info2_SetOwnAnim(second, 3, 0);
             obj->unk8 = 200;
             obj->substate2++;
         }
@@ -218,16 +218,16 @@ void func_800F6600(Obj *obj) {
         if (--obj->unk8 <= 0) {
             pos = *(SPos *)&first->x;
             first->parent = Text_CreateDefault(2, 10, &pos);
-            func_800EDBE8(first, 11, 0);
-            func_800EDBE8(second, 3, 0);
+            info2_SetOwnAnim(first, 11, 0);
+            info2_SetOwnAnim(second, 3, 0);
             obj->substate2++;
         }
         break;
     case 9:
         if (first->parent->state == 2) {
             first->parent->state = 3;
-            func_800EDBE8(first, 3, 0);
-            func_800EDBE8(second, 3, 0);
+            info2_SetOwnAnim(first, 3, 0);
+            info2_SetOwnAnim(second, 3, 0);
             Inventory_Add(0x79, 1, 1);
             obj->unk8 = 60;
             obj->substate2++;
@@ -237,8 +237,8 @@ void func_800F6600(Obj *obj) {
         if (--obj->unk8 <= 0) {
             pos = *(SPos *)&second->x;
             second->parent = Text_CreateDefault(2, 11, &pos);
-            func_800EDBE8(first, 3, 0);
-            func_800EDBE8(second, 11, 0);
+            info2_SetOwnAnim(first, 3, 0);
+            info2_SetOwnAnim(second, 11, 0);
             obj->substate2++;
         }
         break;
@@ -247,16 +247,16 @@ void func_800F6600(Obj *obj) {
             second->parent->state = 3;
             pos = *(SPos *)&first->x;
             first->parent = Text_CreateDefault(2, 12, &pos);
-            func_800EDBE8(first, 11, 0);
-            func_800EDBE8(second, 3, 0);
+            info2_SetOwnAnim(first, 11, 0);
+            info2_SetOwnAnim(second, 3, 0);
             obj->substate2++;
         }
         break;
     case 12:
         if (first->parent->state == 2) {
             first->parent->state = 3;
-            func_800EDBE8(first, 3, 0);
-            func_800EDBE8(second, 3, 0);
+            info2_SetOwnAnim(first, 3, 0);
+            info2_SetOwnAnim(second, 3, 0);
             obj->substate2 = 20;
         }
         break;
@@ -265,8 +265,8 @@ void func_800F6600(Obj *obj) {
             pos = *(SPos *)&first->x;
             first->dirFlags = 3;
             first->parent = Text_CreateDefault(2, 13, &pos);
-            func_800EDBE8(first, 11, 0);
-            func_800EDBE8(second, 3, 0);
+            info2_SetOwnAnim(first, 11, 0);
+            info2_SetOwnAnim(second, 3, 0);
             obj->substate2++;
         }
         break;
@@ -275,8 +275,8 @@ void func_800F6600(Obj *obj) {
             first->parent->state = 3;
             pos = *(SPos *)&first->x;
             second->parent = Text_CreateDefault(2, 14, &pos);
-            func_800EDBE8(first, 3, 0);
-            func_800EDBE8(second, 11, 0);
+            info2_SetOwnAnim(first, 3, 0);
+            info2_SetOwnAnim(second, 11, 0);
             obj->substate2++;
         }
         break;
@@ -285,8 +285,8 @@ void func_800F6600(Obj *obj) {
             second->parent->state = 3;
             pos = *(SPos *)&first->x;
             first->parent = Text_CreateDefault(2, 15, &pos);
-            func_800EDBE8(first, 11, 0);
-            func_800EDBE8(second, 3, 0);
+            info2_SetOwnAnim(first, 11, 0);
+            info2_SetOwnAnim(second, 3, 0);
             obj->substate2++;
         }
         break;
@@ -295,8 +295,8 @@ void func_800F6600(Obj *obj) {
             first->parent->state = 3;
             pos = *(SPos *)&second->x;
             second->parent = Text_CreateDefault(2, 16, &pos);
-            func_800EDBE8(first, 3, 0);
-            func_800EDBE8(second, 11, 0);
+            info2_SetOwnAnim(first, 3, 0);
+            info2_SetOwnAnim(second, 11, 0);
             Inventory_Add(7, 1, 1);
             obj->substate2++;
         }
@@ -306,8 +306,8 @@ void func_800F6600(Obj *obj) {
             second->parent->state = 3;
             pos = *(SPos *)&first->x;
             first->parent = Text_CreateDefault(2, 17, &pos);
-            func_800EDBE8(first, 11, 0);
-            func_800EDBE8(second, 3, 0);
+            info2_SetOwnAnim(first, 11, 0);
+            info2_SetOwnAnim(second, 3, 0);
             Health_Refill();
             Text_AllocObject(0x15, 3);
             obj->substate2++;
@@ -318,8 +318,8 @@ void func_800F6600(Obj *obj) {
             first->parent->state = 3;
             pos = *(SPos *)&second->x;
             second->parent = Text_CreateDefault(2, 18, &pos);
-            func_800EDBE8(first, 3, 0);
-            func_800EDBE8(second, 11, 0);
+            info2_SetOwnAnim(first, 3, 0);
+            info2_SetOwnAnim(second, 11, 0);
             D_8009C292 = 1;
             obj->substate2++;
         }
@@ -327,8 +327,8 @@ void func_800F6600(Obj *obj) {
     case 19:
         if (second->parent->state == 2) {
             second->parent->state = 3;
-            func_800EDBE8(first, 3, 0);
-            func_800EDBE8(second, 3, 0);
+            info2_SetOwnAnim(first, 3, 0);
+            info2_SetOwnAnim(second, 3, 0);
             obj->substate2++;
         }
         break;
@@ -357,7 +357,7 @@ extern u8 D_8009C13B, D_8009C374, D_8009C443;
 extern u8 D_8009C253;
 
 /* Select the conversation by progress, exchange items and release the player after a delay. */
-void func_800F70D8(Obj *obj) {
+void info2_DialogueItemExchange(Obj *obj) {
     Obj *speaker = g_ScriptObjSlots[2];
     SPos pos;
 
@@ -384,7 +384,7 @@ void func_800F70D8(Obj *obj) {
             pos.x += 16;
             speaker->dirFlags = speaker->unk69 - 1;
             speaker->parent = Text_CreateDefault(2, 0x30, &pos);
-            func_800EDBE8(speaker, 11, 0);
+            info2_SetOwnAnim(speaker, 11, 0);
             obj->substate2 = 15;
 #ifdef VERSION_JP
         } else if (D_8009C13B == 1) {
@@ -399,10 +399,10 @@ void func_800F70D8(Obj *obj) {
             pos.y += 160;
             speaker->dirFlags = 3;
             speaker->parent = Text_CreateDefault(2, 0x2C, &pos);
-            func_800EDBE8(speaker, 11, 0);
+            info2_SetOwnAnim(speaker, 11, 0);
             obj->substate2 = 4;
         } else {
-            func_800EDBE8(speaker, 16, 0);
+            info2_SetOwnAnim(speaker, 16, 0);
         }
         break;
     case 1:
@@ -412,7 +412,7 @@ void func_800F70D8(Obj *obj) {
             pos.x -= 80;
             pos.y += 160;
             speaker->parent = Text_CreateDefault(2, 0x2A, &pos);
-            func_800EDBE8(speaker, 11, 0);
+            info2_SetOwnAnim(speaker, 11, 0);
             obj->substate2++;
         }
         break;
@@ -425,7 +425,7 @@ void func_800F70D8(Obj *obj) {
             pos.y += 160;
             speaker->dirFlags = 3;
             speaker->parent = Text_CreateDefault(2, 0x2B, &pos);
-            func_800EDBE8(speaker, 11, 0);
+            info2_SetOwnAnim(speaker, 11, 0);
             obj->substate2++;
         }
         break;
@@ -438,7 +438,7 @@ void func_800F70D8(Obj *obj) {
             pos.y += 160;
             speaker->parent = Text_CreateDefault(2, 0x2C, &pos);
             speaker->dirFlags = 3;
-            func_800EDBE8(speaker, 11, 0);
+            info2_SetOwnAnim(speaker, 11, 0);
             obj->substate2++;
         }
         break;
@@ -469,7 +469,7 @@ void func_800F70D8(Obj *obj) {
         speaker->parent = Text_CreateDefault(2, 0x2D, &pos);
 #endif
         speaker->dirFlags = speaker->unk69 - 1;
-        func_800EDBE8(speaker, speaker->dirFlags + 8, 0);
+        info2_SetOwnAnim(speaker, speaker->dirFlags + 8, 0);
         obj->substate2++;
         break;
     case 6:
@@ -575,7 +575,7 @@ void func_800F70D8(Obj *obj) {
         break;
     case 9:
         speaker->onFlaggedCell = 0;
-        func_800EDBE8(speaker, 3, 0);
+        info2_SetOwnAnim(speaker, 3, 0);
         speaker->substate = 0;
         speaker->substate2 = 0;
         D_8009BCA7 = 0;
@@ -609,13 +609,13 @@ extern Obj *D_8009E66C;
 extern u8 D_8009C25C;
 
 /* Run the dialogue or walk the speaker around the player and move both left. */
-void func_800F78A0(Obj *obj) {
+void info2_DialogueWalkLeft(Obj *obj) {
     Obj *speaker = D_8009E66C;
     SPos pos;
 
     switch (obj->substate2) {
     case 0:
-        func_800EDBE8(speaker, 8, 0);
+        info2_SetOwnAnim(speaker, 8, 0);
         speaker->substate = 2;
         speaker->substate2 = 0;
         D_800A539D = 4;
@@ -631,7 +631,7 @@ void func_800F78A0(Obj *obj) {
     case 1:
         pos = *(SPos *)&speaker->x;
         speaker->parent = Text_CreateDefault(2, 0x5D, &pos);
-        func_800EDBE8(speaker, 8, 0);
+        info2_SetOwnAnim(speaker, 8, 0);
         obj->substate2++;
         break;
     case 2:
@@ -640,7 +640,7 @@ void func_800F78A0(Obj *obj) {
 
             speaker->parent->state = 3;
             speaker->onFlaggedCell = 0;
-            func_800EDBE8(speaker, 0, 0);
+            info2_SetOwnAnim(speaker, 0, 0);
             if (!*progress) {
                 Audio_CheckCacheStatus(0x32, 0, 0);
                 *progress = 1;
@@ -671,7 +671,7 @@ void func_800F78A0(Obj *obj) {
         break;
     case 10:
         pos = *(SPos *)&speaker->x;
-        func_800EDBE8(speaker, 8, 0);
+        info2_SetOwnAnim(speaker, 8, 0);
         speaker->parent = Text_CreateDefault(2, 0x5E, &pos);
         obj->substate2++;
         break;
@@ -679,7 +679,7 @@ void func_800F78A0(Obj *obj) {
         if (speaker->parent->state == 2) {
             speaker->parent->state = 3;
             speaker->dirFlags = 1;
-            func_800EDBE8(speaker, 5, 0);
+            info2_SetOwnAnim(speaker, 5, 0);
             obj->unk8 = 8;
             obj->substate2++;
             D_8009C25C = 1;
@@ -689,7 +689,7 @@ void func_800F78A0(Obj *obj) {
         speaker->y.w -= 0x18000;
         if (--obj->unk8 <= 0) {
             speaker->dirFlags = 0;
-            func_800EDBE8(speaker, 4, 0);
+            info2_SetOwnAnim(speaker, 4, 0);
             obj->unk8 = 24;
             obj->substate2++;
         }
@@ -698,7 +698,7 @@ void func_800F78A0(Obj *obj) {
         speaker->xRef->w += 0x18000;
         if (--obj->unk8 <= 0) {
             speaker->dirFlags = 0;
-            func_800EDBE8(speaker, 4, 0);
+            info2_SetOwnAnim(speaker, 4, 0);
             obj->unk8 = 8;
             obj->substate2++;
         }
@@ -707,7 +707,7 @@ void func_800F78A0(Obj *obj) {
         speaker->y.w += 0x18000;
         if (--obj->unk8 <= 0) {
             speaker->dirFlags = 2;
-            func_800EDBE8(speaker, 2, 0);
+            info2_SetOwnAnim(speaker, 2, 0);
             obj->unk8 = 16;
             obj->substate2++;
         }
@@ -749,7 +749,7 @@ void func_800F78A0(Obj *obj) {
    2 is set, start the talk (player state 4) and go to 18; 18 = spawn the
    helper (kind 2/0x60); 19 = when the helper reaches state 2, advance it,
    set C13D to 2 and go to 9; 9 = restore player control and finish. */
-void func_800F7D5C(Obj *obj) {
+void info2_SceneStepC13D(Obj *obj) {
     Obj *speaker = D_8009E66C;
     SPos pos;
     Obj *helper;
@@ -762,7 +762,7 @@ void func_800F7D5C(Obj *obj) {
         /* fall through */
     case 1:
         if (D_8009BCA2 != 0) {
-            func_800EDBE8(speaker, 8, 0);
+            info2_SetOwnAnim(speaker, 8, 0);
             speaker->substate = 2;
             speaker->substate2 = 0;
             D_800A539D = 4;
@@ -795,7 +795,7 @@ void func_800F7D5C(Obj *obj) {
         helper = speaker->parent;
         if (helper->state == 2) {
             helper->state = 3;
-            func_800EDBE8(speaker, 0, 0);
+            info2_SetOwnAnim(speaker, 0, 0);
             D_8009C13D = 2;
             obj->substate2 = 9;
         }
@@ -812,7 +812,7 @@ extern u8 D_8009C258;
    pick the speaker's next move by the player's height and C258/C13D;
    3 = walk the speaker up to y 0x10E, then set C258 to 2; 9 = restore
    player control and finish. */
-void func_800F7F30(Obj *obj) {
+void info2_SceneStepA(Obj *obj) {
     Obj *speaker = D_8009E64C;
     SPos pos;
     Obj *helper;
@@ -820,7 +820,7 @@ void func_800F7F30(Obj *obj) {
     switch (obj->substate2) {
     case 0:
 #ifdef VERSION_JP
-        func_800EDBE8(speaker, 9, 0);
+        info2_SetOwnAnim(speaker, 9, 0);
         speaker->substate = 2;
         speaker->substate2 = 0;
         *(volatile s16 *)&speaker->dirFlags = speaker->unk69 - 1;
@@ -828,7 +828,7 @@ void func_800F7F30(Obj *obj) {
         speaker->substate = 2;
         speaker->substate2 = 0;
         speaker->dirFlags = speaker->unk69 - 1;
-        func_800EDC3C(speaker, 8, 0);
+        info2_SetDirAnimIfChangedA(speaker, 8, 0);
 #endif
         D_800A539D = 4;
         D_800A539E = 0;
@@ -851,20 +851,20 @@ void func_800F7F30(Obj *obj) {
             helper->state = 3;
 #ifndef VERSION_JP
             if (g_PlayerY > speaker->y.h.i) {
-                func_800EDBE8(speaker, 6, 0);
+                info2_SetOwnAnim(speaker, 6, 0);
                 obj->substate2++;
             } else
 #endif
             if (D_8009C258 == 1) {
-                func_800EDBE8(speaker, 6, 0);
+                info2_SetOwnAnim(speaker, 6, 0);
                 if (D_8009C13D == 0 || D_8009C13D == 0xFF) {
                     obj->substate2++;
                 } else {
-                    func_800EDBE8(speaker, 1, 0);
+                    info2_SetOwnAnim(speaker, 1, 0);
                     obj->substate2 = 9;
                 }
             } else {
-                func_800EDBE8(speaker, 1, 0);
+                info2_SetOwnAnim(speaker, 1, 0);
                 obj->substate2 = 9;
             }
         }
@@ -875,7 +875,7 @@ void func_800F7F30(Obj *obj) {
             /* D_8009C258, stored through the game state so unk40 is reloaded. */
             ((u8 *)&g_GameState)[0x5B8] = 2;
             speaker->xRef->h.i = 0x10E;
-            func_800EDBE8(speaker, 1, 0);
+            info2_SetOwnAnim(speaker, 1, 0);
             speaker->dirFlags = 1;
             obj->substate2 = 9;
         }
@@ -887,7 +887,7 @@ void func_800F7F30(Obj *obj) {
         speaker->substate2 = 0;
 #ifndef VERSION_JP
         speaker->dirFlags = 1;
-        func_800EDC3C(speaker, 0, 0);
+        info2_SetDirAnimIfChangedA(speaker, 0, 0);
 #endif
         D_8009BCA7 = 0;
         D_8009BCA6 = 0;
@@ -902,13 +902,13 @@ void func_800F7F30(Obj *obj) {
 
 extern Obj *D_8009E650;
 
-/* Probably: as func_800F7F30, with the speaker D_8009E650, by step unk6:
+/* Probably: as info2_SceneStepA, with the speaker D_8009E650, by step unk6:
    0 = start the talk facing unk69 - 1; 1 = spawn the helper (kind 2/0x49
    once C13D is 0xFF, else 2/0x37); 2 = when the helper reaches state 2,
    pick the speaker's next move by the player's height and C258/C13D;
    3 = walk the speaker down to y 0x146, then set C258 to 2; 9 = restore
    player control and finish. */
-void func_800F81D8(Obj *obj) {
+void info2_SceneStepB(Obj *obj) {
     Obj *speaker = D_8009E650;
     SPos pos;
     Obj *helper;
@@ -916,14 +916,14 @@ void func_800F81D8(Obj *obj) {
     switch (obj->substate2) {
     case 0:
 #ifdef VERSION_JP
-        func_800EDBE8(speaker, 9, 0);
+        info2_SetOwnAnim(speaker, 9, 0);
         speaker->substate = 2;
         speaker->substate2 = 0;
 #else
         speaker->substate = 2;
         speaker->substate2 = 0;
         speaker->dirFlags = speaker->unk69 - 1;
-        func_800EDC3C(speaker, 8, 0);
+        info2_SetDirAnimIfChangedA(speaker, 8, 0);
 #endif
         D_800A539D = 4;
         D_800A539E = 0;
@@ -946,20 +946,20 @@ void func_800F81D8(Obj *obj) {
             helper->state = 3;
 #ifndef VERSION_JP
             if (g_PlayerY > speaker->y.h.i) {
-                func_800EDBE8(speaker, 6, 0);
+                info2_SetOwnAnim(speaker, 6, 0);
                 obj->substate2++;
             } else
 #endif
             if (D_8009C258 == 1) {
-                func_800EDBE8(speaker, 4, 0);
+                info2_SetOwnAnim(speaker, 4, 0);
                 if (D_8009C13D == 0 || D_8009C13D == 0xFF) {
                     obj->substate2++;
                 } else {
-                    func_800EDBE8(speaker, 1, 0);
+                    info2_SetOwnAnim(speaker, 1, 0);
                     obj->substate2 = 9;
                 }
             } else {
-                func_800EDBE8(speaker, 1, 0);
+                info2_SetOwnAnim(speaker, 1, 0);
                 obj->substate2 = 9;
             }
         }
@@ -970,7 +970,7 @@ void func_800F81D8(Obj *obj) {
             /* D_8009C258, stored through the game state so unk40 is reloaded. */
             ((u8 *)&g_GameState)[0x5B8] = 2;
             speaker->xRef->h.i = 0x146;
-            func_800EDBE8(speaker, 1, 0);
+            info2_SetOwnAnim(speaker, 1, 0);
             speaker->dirFlags = 1;
             obj->substate2 = 9;
         }
@@ -982,7 +982,7 @@ void func_800F81D8(Obj *obj) {
         speaker->substate2 = 0;
 #ifndef VERSION_JP
         speaker->dirFlags = 1;
-        func_800EDC3C(speaker, 0, 0);
+        info2_SetDirAnimIfChangedA(speaker, 0, 0);
 #endif
         D_8009BCA7 = 0;
         D_8009BCA6 = 0;
@@ -1002,7 +1002,7 @@ extern Obj *D_8009E670;
    2 when left of it, else 0) and start the talk; 2 = spawn the helper
    (kind 2/0x1F); 3 = when the helper reaches state 2, play cue 0x2B and
    wait 200 updates (step 8); 9 = restore player control and finish. */
-void func_800F8480(Obj *obj) {
+void info2_SceneStepWait200(Obj *obj) {
     Obj *speaker = D_8009E670;
     SPos pos;
     Obj *helper;
@@ -1013,7 +1013,7 @@ void func_800F8480(Obj *obj) {
         /* fall through */
     case 1:
 #ifdef VERSION_JP
-        func_800EDBE8(speaker, 11, 0);
+        info2_SetOwnAnim(speaker, 11, 0);
         speaker->substate = 2;
         speaker->substate2 = 0;
         D_800A539D = 4;
@@ -1025,7 +1025,7 @@ void func_800F8480(Obj *obj) {
         obj->substate2++;
         break;
     case 2:
-        func_800EDBE8(speaker, 11, 0);
+        info2_SetOwnAnim(speaker, 11, 0);
         pos = *(SPos *)&speaker->x;
         speaker->parent = Text_CreateDefault(2, 0x1F, &pos);
         obj->substate2++;
@@ -1035,7 +1035,7 @@ void func_800F8480(Obj *obj) {
         if (helper->state == 2) {
             helper->state = 3;
             Audio_InvalidateAndRestart(0x2B, 1);
-            func_800EDBE8(speaker, 3, 0);
+            info2_SetOwnAnim(speaker, 3, 0);
             obj->unk8 = 200;
             obj->substate2 = 8;
         }
@@ -1050,7 +1050,7 @@ void func_800F8480(Obj *obj) {
         } else {
             speaker->dirFlags = 3;
         }
-        func_800EDC3C(speaker, 8, 0);
+        info2_SetDirAnimIfChangedA(speaker, 8, 0);
         speaker->substate = 2;
         speaker->substate2 = 0;
         D_800A539D = 4;
@@ -1070,7 +1070,7 @@ void func_800F8480(Obj *obj) {
             helper->state = 3;
             Audio_InvalidateAndRestart(0x2B, 0);
             speaker->dirFlags = 3;
-            func_800EDC3C(speaker, 0, 0);
+            info2_SetDirAnimIfChangedA(speaker, 0, 0);
             obj->unk8 = 200;
             obj->substate2 = 8;
         }
@@ -1097,11 +1097,11 @@ void func_800F8480(Obj *obj) {
     }
 }
 
-/* Probably: as func_800F8480 with the same speaker: 3 = when the helper
+/* Probably: as info2_SceneStepWait200 with the same speaker: 3 = when the helper
    reaches state 2, play cue 0xA7 and event 0x68, then wait 200 updates;
    4 = face 2 for 0x20 updates while 5 walks the speaker left; then face
    3 for 0xE6 updates while 6 walks it down, and remove it (state 3). */
-void func_800F869C(Obj *obj) {
+void info2_SceneStepWalkDown(Obj *obj) {
     Obj *speaker = D_8009E670;
     SPos pos;
     Obj *helper;
@@ -1112,7 +1112,7 @@ void func_800F869C(Obj *obj) {
         /* fall through */
     case 1:
 #ifdef VERSION_JP
-        func_800EDBE8(speaker, 8, 0);
+        info2_SetOwnAnim(speaker, 8, 0);
         speaker->substate = 2;
         speaker->substate2 = 0;
         *(volatile s16 *)&speaker->dirFlags = speaker->unk69 - 1;
@@ -1131,7 +1131,7 @@ void func_800F869C(Obj *obj) {
         } else {
             speaker->dirFlags = 3;
         }
-        func_800EDC3C(speaker, 8, 0);
+        info2_SetDirAnimIfChangedA(speaker, 8, 0);
         speaker->substate = 2;
         speaker->substate2 = 0;
         D_800A539D = 4;
@@ -1153,10 +1153,10 @@ void func_800F869C(Obj *obj) {
             Audio_InvalidateAndRestart(0xA7, 1);
             Inventory_Add(0x68, 1, 1);
 #ifdef VERSION_JP
-            func_800EDBE8(speaker, 0, 0);
+            info2_SetOwnAnim(speaker, 0, 0);
 #else
             speaker->dirFlags = 3;
-            func_800EDC3C(speaker, 0, 0);
+            info2_SetDirAnimIfChangedA(speaker, 0, 0);
 #endif
             obj->unk8 = 200;
             obj->substate2++;
@@ -1166,10 +1166,10 @@ void func_800F869C(Obj *obj) {
         if (--obj->unk8 <= 0) {
             obj->unk8 = 0x20;
 #ifdef VERSION_JP
-            func_800EDBE8(speaker, 6, 0);
+            info2_SetOwnAnim(speaker, 6, 0);
 #else
             speaker->dirFlags = 2;
-            func_800EDC3C(speaker, 4, 0);
+            info2_SetDirAnimIfChangedA(speaker, 4, 0);
 #endif
             obj->substate2++;
         }
@@ -1178,10 +1178,10 @@ void func_800F869C(Obj *obj) {
         speaker->xRef->h.i--;
         if (--obj->unk8 <= 0) {
 #ifdef VERSION_JP
-            func_800EDBE8(speaker, 7, 0);
+            info2_SetOwnAnim(speaker, 7, 0);
 #else
             speaker->dirFlags = 3;
-            func_800EDC3C(speaker, 4, 0);
+            info2_SetDirAnimIfChangedA(speaker, 4, 0);
 #endif
             obj->unk8 = 0xE6;
             obj->substate2++;
@@ -1217,7 +1217,7 @@ extern u8 D_8009C293, D_8009C305, D_8009C25B, D_8009C32F;
    pending event flags, clearing each one it takes; later flags override
    earlier ones. Some flags are read through the game state (offsets
    0x5B1, 0x5B4, 0x5BA, 0x66C, 0x68E) so their address is loaded once. */
-void func_800F8974(Obj *obj) {
+void info2_SceneStepMultiFlag(Obj *obj) {
     if (D_8009C141 == 0) {
         obj->substate = 9;
         obj->substate2 = 0;
@@ -1296,7 +1296,7 @@ void func_800F8974(Obj *obj) {
 extern u8 D_8009C294;
 
 /* Alternate two speakers, skipping the opening exchange on repeat visits. */
-void func_800F8BDC(Obj *obj) {
+void info2_DialogueTwoSpeakersB(Obj *obj) {
     Obj *first = g_ScriptObjSlots[0];
     Obj *second = g_ScriptObjSlots[1];
     SPos pos;
@@ -1329,8 +1329,8 @@ void func_800F8BDC(Obj *obj) {
         pos = *(SPos *)&first->x;
         first->dirFlags = 3;
         first->parent = Text_CreateDefault(2, 19, &pos);
-        func_800EDBE8(first, 11, 0);
-        func_800EDBE8(second, 3, 0);
+        info2_SetOwnAnim(first, 11, 0);
+        info2_SetOwnAnim(second, 3, 0);
         obj->substate2++;
         break;
     case 3:
@@ -1339,8 +1339,8 @@ void func_800F8BDC(Obj *obj) {
             pos = *(SPos *)&second->x;
             second->dirFlags = 3;
             second->parent = Text_CreateDefault(2, 20, &pos);
-            func_800EDBE8(first, 3, 0);
-            func_800EDBE8(second, 11, 0);
+            info2_SetOwnAnim(first, 3, 0);
+            info2_SetOwnAnim(second, 11, 0);
             obj->substate2++;
         }
         break;
@@ -1349,8 +1349,8 @@ void func_800F8BDC(Obj *obj) {
             second->parent->state = 3;
             pos = *(SPos *)&first->x;
             first->parent = Text_CreateDefault(2, 21, &pos);
-            func_800EDBE8(first, 11, 0);
-            func_800EDBE8(second, 3, 0);
+            info2_SetOwnAnim(first, 11, 0);
+            info2_SetOwnAnim(second, 3, 0);
             obj->substate2++;
         }
         break;
@@ -1360,8 +1360,8 @@ void func_800F8BDC(Obj *obj) {
             pos = *(SPos *)&second->x;
             second->dirFlags = 3;
             second->parent = Text_CreateDefault(2, 22, &pos);
-            func_800EDBE8(first, 3, 0);
-            func_800EDBE8(second, 11, 0);
+            info2_SetOwnAnim(first, 3, 0);
+            info2_SetOwnAnim(second, 11, 0);
             obj->substate2++;
         }
         break;
@@ -1370,8 +1370,8 @@ void func_800F8BDC(Obj *obj) {
             second->parent->state = 3;
             pos = *(SPos *)&first->x;
             first->parent = Text_CreateDefault(2, 23, &pos);
-            func_800EDBE8(first, 11, 0);
-            func_800EDBE8(second, 3, 0);
+            info2_SetOwnAnim(first, 11, 0);
+            info2_SetOwnAnim(second, 3, 0);
             obj->substate2++;
         }
         break;
@@ -1381,8 +1381,8 @@ void func_800F8BDC(Obj *obj) {
             pos = *(SPos *)&second->x;
             second->dirFlags = 3;
             second->parent = Text_CreateDefault(2, 24, &pos);
-            func_800EDBE8(first, 3, 0);
-            func_800EDBE8(second, 11, 0);
+            info2_SetOwnAnim(first, 3, 0);
+            info2_SetOwnAnim(second, 11, 0);
             obj->substate2++;
         }
         break;
@@ -1391,15 +1391,15 @@ void func_800F8BDC(Obj *obj) {
             second->parent->state = 3;
             pos = *(SPos *)&first->x;
             first->parent = Text_CreateDefault(2, 25, &pos);
-            func_800EDBE8(first, 11, 0);
-            func_800EDBE8(second, 3, 0);
+            info2_SetOwnAnim(first, 11, 0);
+            info2_SetOwnAnim(second, 3, 0);
             obj->substate2++;
         }
         break;
     case 9:
         if (first->parent->state == 2) {
             first->parent->state = 3;
-            func_800EDBE8(first, 3, 0);
+            info2_SetOwnAnim(first, 3, 0);
             obj->substate2++;
             if (D_8009C1B7 != 255) {
                 obj->unk8 = 200;
@@ -1418,8 +1418,8 @@ void func_800F8BDC(Obj *obj) {
         pos = *(SPos *)&second->x;
         second->dirFlags = 3;
         second->parent = Text_CreateDefault(2, 26, &pos);
-        func_800EDBE8(first, 3, 0);
-        func_800EDBE8(second, 11, 0);
+        info2_SetOwnAnim(first, 3, 0);
+        info2_SetOwnAnim(second, 11, 0);
         obj->substate2++;
         break;
     case 12:
@@ -1427,16 +1427,16 @@ void func_800F8BDC(Obj *obj) {
             second->parent->state = 3;
             pos = *(SPos *)&first->x;
             first->parent = Text_CreateDefault(2, 27, &pos);
-            func_800EDBE8(first, 11, 0);
-            func_800EDBE8(second, 3, 0);
+            info2_SetOwnAnim(first, 11, 0);
+            info2_SetOwnAnim(second, 3, 0);
             obj->substate2++;
         }
         break;
     case 13:
         if (first->parent->state == 2) {
             first->parent->state = 3;
-            func_800EDBE8(first, 3, 0);
-            func_800EDBE8(second, 3, 0);
+            info2_SetOwnAnim(first, 3, 0);
+            info2_SetOwnAnim(second, 3, 0);
             obj->substate2 = 20;
         }
         break;
@@ -1463,7 +1463,7 @@ void func_800F8BDC(Obj *obj) {
 
 /* Waits until D_8009C141 is clear and game-state byte 2 is set, then calls
    Audio_StartUncachedEntry(0x35, 0, 0) (probably plays a sound); then resets. */
-void func_800F91E4(Obj *obj) {
+void info2_WaitFlagStartAudio(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         if (D_8009C141 == 0 && g_GameState.unk2 != 0) {
@@ -1480,7 +1480,7 @@ void func_800F91E4(Obj *obj) {
 
 
 /* Start an interaction, wait for the helper and restore player control. */
-void func_800F9278(Obj *obj) {
+void info2_RunHelperInteraction(Obj *obj) {
     Obj *speaker = D_8009E66C;
     SPos pos;
     Obj *helper;
@@ -1488,7 +1488,7 @@ void func_800F9278(Obj *obj) {
     switch (obj->substate2) {
     case 0:
 #ifdef VERSION_JP
-        func_800EDBE8(speaker, 8, 3);
+        info2_SetOwnAnim(speaker, 8, 3);
         speaker->substate = 2;
         speaker->substate2 = 0;
         D_800A539D = 4;
@@ -1504,7 +1504,7 @@ void func_800F9278(Obj *obj) {
         D_8009BCA7 = 1;
         D_8009BCAA = 1;
         speaker->dirFlags = speaker->unk69 - 1;
-        func_800EDC3C(speaker, 8, 0);
+        info2_SetDirAnimIfChangedA(speaker, 8, 0);
 #endif
         pos = *(SPos *)&speaker->x;
         speaker->parent = Text_CreateDefault(2, 53, &pos);
@@ -1514,7 +1514,7 @@ void func_800F9278(Obj *obj) {
         helper = speaker->parent;
         if (helper->state == 2) {
             helper->state = 3;
-            func_800EDBE8(speaker, 3, 0);
+            info2_SetOwnAnim(speaker, 3, 0);
             obj->substate2++;
         }
         break;
@@ -1527,7 +1527,7 @@ void func_800F9278(Obj *obj) {
         D_800A5444 = 0;
 #ifndef VERSION_JP
         speaker->dirFlags = 3;
-        func_800EDC3C(speaker, 0, 0);
+        info2_SetDirAnimIfChangedA(speaker, 0, 0);
 #endif
         speaker->onFlaggedCell = 0;
         speaker->scriptControl = 0;
@@ -1541,38 +1541,38 @@ void func_800F9278(Obj *obj) {
 }
 
 /* Step dispatcher by unk5; first moves flag D_8009C292 from 1 to 2 unless
-   the map selection D_800A5403 is 1. Step 9 is func_800F91E4 inlined. */
-void func_800F9424(Obj *obj) {
+   the map selection D_800A5403 is 1. Step 9 is info2_WaitFlagStartAudio inlined. */
+void info2_SceneDispatchC292(Obj *obj) {
     /* D_8009C292, read through the game state so its address is loaded once. */
     if (D_800A5403 != 1 && ((u8 *)&g_GameState)[0x5F2] == 1) {
         ((u8 *)&g_GameState)[0x5F2] = 2;
     }
     switch (obj->substate) {
     case 0:
-        func_800F8974(obj);
+        info2_SceneStepMultiFlag(obj);
         break;
     case 1:
-        func_800F6600(obj);
+        info2_DialogueTwoSpeakersA(obj);
         break;
     case 2:
-        func_800F70D8(obj);
+        info2_DialogueItemExchange(obj);
         break;
     case 3:
-        func_800F78A0(obj);
+        info2_DialogueWalkLeft(obj);
         break;
     case 4:
-        func_800F7F30(obj);
+        info2_SceneStepA(obj);
         break;
     case 5:
-        func_800F81D8(obj);
+        info2_SceneStepB(obj);
         break;
     case 6:
-        func_800F7D5C(obj);
+        info2_SceneStepC13D(obj);
         break;
     case 7:
         break;
     case 8:
-        func_800F8BDC(obj);
+        info2_DialogueTwoSpeakersB(obj);
         break;
     case 9:
         switch (obj->substate2) {
@@ -1589,32 +1589,32 @@ void func_800F9424(Obj *obj) {
         }
         break;
     case 10:
-        func_800F9278(obj);
+        info2_RunHelperInteraction(obj);
         break;
     case 11:
-        func_800F8480(obj);
+        info2_SceneStepWait200(obj);
         break;
     case 12:
-        func_800F869C(obj);
+        info2_SceneStepWalkDown(obj);
         break;
     }
 }
 
 /* Probably a menu-task step: set the task state byte to 3. */
-void func_800F95BC(u8 *task) {
+void info2_TaskCloseA(u8 *task) {
     task[4] = 3;
 }
 
-/* Menu task: 0 = init (func_800F5F20), 1 = update, 2 = close, 3 = free
+/* Menu task: 0 = init (info2_PopulateAreaActorsA), 1 = update, 2 = close, 3 = free
    (ObjPool10_Free). */
-void func_800F95C8(Obj *obj) {
+void info2_AreaTaskA(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_800F5F20(obj);
+        info2_PopulateAreaActorsA(obj);
         obj->state++;
         break;
     case 1:
-        func_800F9424(obj);
+        info2_SceneDispatchC292(obj);
         break;
     case 2:
         obj->state = 3;
@@ -1635,7 +1635,7 @@ extern Info2Spawn *D_800FEE20;
 extern u8 D_8009C331;
 
 /* Spawn the actor list unless disabled, skipping slot one when its flag is set. */
-void func_800F9670(Obj *owner) {
+void info2_PopulateAreaActorsB(Obj *owner) {
     /* Keep the parent and the active flag in saved registers across allocations. */
     register Obj *parent __asm__("s2") = owner;
     Info2Spawn *list = D_800FEE20;

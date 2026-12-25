@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* Text/sprite draw request passed to func_800E8B6C. */
+/* Text/sprite draw request passed to optsub00_DrawGlyphs. */
 typedef struct OptText {
     s16 x;
     s16 y;
@@ -11,18 +11,18 @@ typedef struct OptText {
     u8 *extra; /* 0x10 */
 } OptText;
 
-extern void func_800E8814(void);
-extern void func_800E7EFC(void);
-void func_800E8160(s32 index);
-void func_800E8680(s32 direction);
-void func_800E89CC(s16 x, s16 y, s32 idx, s32 mode);
-void func_800E8A24(s16 x, s16 y, s32 value);
-void func_800E83EC(s32 first, s32 second);
-void func_800E8908(s16 x, s16 y, s32 idx);
-extern void func_800E82F4(void);
-extern void func_800E8570(s32 page);
-extern void func_800E8964(s16 x, s16 y, s32 idx);
-extern void func_800E8B6C(OptText *t, s32 a, s32 b, s32 c);
+extern void optsub00_DrawSharedSprites(void);
+extern void optsub00_RedrawPage1(void);
+void optsub00_DrawRowHighlight(s32 index);
+void optsub00_DrawScreenPosControls(s32 direction);
+void optsub00_DrawTextKind9Mode(s16 x, s16 y, s32 idx, s32 mode);
+void optsub00_DrawSignedOffset(s16 x, s16 y, s32 value);
+void optsub00_DrawOptionRows(s32 first, s32 second);
+void optsub00_DrawTextKind9(s16 x, s16 y, s32 idx);
+extern void optsub00_DrawPage1Highlight(void);
+extern void optsub00_DrawPage1(s32 page);
+extern void optsub00_DrawTextKind2(s16 x, s16 y, s32 idx);
+extern void optsub00_DrawGlyphs(OptText *t, s32 a, s32 b, s32 c);
 extern u8 D_800E9C64[];
 extern s16 D_800EA36C;
 extern s16 D_800EA370;
@@ -41,7 +41,7 @@ extern u8 D_800E9DBC[];
 extern OptPosition D_800E9DD4[];
 
 /* Place a sprite list at the supplied offset on ordering-table entry 1. */
-void func_800E73C0(OptPosition *p, s32 x, s32 y, s32 flag) {
+void optsub00_DrawSpriteListAtOffset(OptPosition *p, s32 x, s32 y, s32 flag) {
     OptSprite *prim;
     OptTag *mode;
     s16 dx = x;
@@ -82,14 +82,14 @@ void func_800E73C0(OptPosition *p, s32 x, s32 y, s32 flag) {
 }
 
 /* Return immediately. */
-void func_800E75C4(void) {
+void optsub00_Nop(void) {
 }
 
 extern s16 D_800EA380;
-void func_800E7EB0(s32 index);
+void optsub00_RedrawPage0(s32 index);
 
 /* Update the main options selection, skipping the optional row when unavailable. */
-s32 func_800E75CC(void) {
+s32 optsub00_MainMenu(void) {
 #ifdef VERSION_JP
     u16 step = sp_CurThread->step;
 
@@ -150,7 +150,7 @@ s32 func_800E75CC(void) {
         Sound_Update();
         break;
     }
-    func_800E7EB0(sp_CurThread->step);
+    optsub00_RedrawPage0(sp_CurThread->step);
     return 0;
 #else
     u8 *pad = (u8 *)&D_8009C978;
@@ -258,7 +258,7 @@ s32 func_800E75CC(void) {
     }
     Sound_Update();
     if (sp_CurThread->step) {
-        func_800E7EB0(sp_CurThread->step);
+        optsub00_RedrawPage0(sp_CurThread->step);
     }
     return 0;
 #endif
@@ -266,7 +266,7 @@ s32 func_800E75CC(void) {
 
 /* Option page 1 task: 0x2000 exits, 0x4000 cycles D_8009E744 through
    0..5; redraws the page every frame. */
-s32 func_800E7960(void) {
+s32 optsub00_SoundPageTask(void) {
     u16 step = sp_CurThread->step;
 
     switch (step) {
@@ -302,17 +302,17 @@ s32 func_800E7960(void) {
         Sound_Update();
         break;
     }
-    func_800E7EFC();
+    optsub00_RedrawPage1();
     return 0;
 }
 
 #ifndef VERSION_JP
 extern s32 D_800EA384, D_800EA388;
 extern s16 D_800EA38C, D_800EA390;
-void func_800E7F40(s32 direction);
+void optsub00_RedrawPage2(s32 direction);
 
 /* Adjust both display rectangles, restoring the saved position on cancel. */
-s32 func_800E7A48(void) {
+s32 optsub00_ScreenPosTask(void) {
     s32 direction; /* The original sets the highlight only during step 1. */
     s32 held;
 
@@ -406,23 +406,23 @@ s32 func_800E7A48(void) {
         Sound_Update();
         break;
     }
-    func_800E7F40(direction);
+    optsub00_RedrawPage2(direction);
     return 0;
 }
 #endif
 
 /* Installs D_800E9C64 as the current handler table (D_8009C998). */
-void func_800E7D5C(void) {
+void optsub00_InstallHandlers(void) {
     D_8009C998[0] = D_800E9C64;
 }
 
 /* Draw the fixed sprite list at its original coordinates. */
-void func_800E7D74(void) {
-    func_800E73C0(D_800E9DD4, 0, 0, 1);
+void optsub00_DrawFixedSprites(void) {
+    optsub00_DrawSpriteListAtOffset(D_800E9DD4, 0, 0, 1);
 }
 
 /* Resets the option-screen view parameters. */
-void func_800E7DA4(void) {
+void optsub00_ResetTitleBounce(void) {
     D_800EA378 = 0x1000;
     D_800EA36C = 0;
     D_800EA370 = 0;
@@ -436,7 +436,7 @@ extern OptPosition D_800E9E44[];
 /* Probably animates the option title: a decaying bounce (|sin| scaled by
    D_800EA378, which shrinks by 0x20 per frame), then draws the two title
    layers. */
-void func_800E7DDC(s32 *paused) {
+void optsub00_DrawTitle(s32 *paused) {
 #ifdef VERSION_EU
     TileRect r;
 #endif
@@ -457,37 +457,37 @@ void func_800E7DDC(s32 *paused) {
     r.h = 8;
     Gfx_AddTileFront(&r, 0, 0, 1);
 #endif
-    func_800E73C0(D_800E9E14, 0, (s16)-D_800EA370, 0);
-    func_800E73C0(D_800E9E44, 0, 0, 0);
+    optsub00_DrawSpriteListAtOffset(D_800E9E14, 0, (s16)-D_800EA370, 0);
+    optsub00_DrawSpriteListAtOffset(D_800E9E44, 0, 0, 0);
 }
 
 /* Probably redraws option page 0. */
-void func_800E7EB0(s32 index) {
+void optsub00_RedrawPage0(s32 index) {
     D_1F8001CF = 1;
-    func_800E8160(index);
-    func_800E83EC(D_8009C9E4, D_8009E450);
-    func_800E8814();
+    optsub00_DrawRowHighlight(index);
+    optsub00_DrawOptionRows(D_8009C9E4, D_8009E450);
+    optsub00_DrawSharedSprites();
 }
 
 /* Probably redraws option page 1. */
-void func_800E7EFC(void) {
+void optsub00_RedrawPage1(void) {
     D_1F8001CF = 1;
-    func_800E82F4();
-    func_800E8570(D_8009E744);
-    func_800E8814();
+    optsub00_DrawPage1Highlight();
+    optsub00_DrawPage1(D_8009E744);
+    optsub00_DrawSharedSprites();
 }
 
 #ifndef VERSION_JP
 /* Probably redraws option page 2. */
-void func_800E7F40(s32 direction) {
+void optsub00_RedrawPage2(s32 direction) {
     D_1F8001CF = 1;
-    func_800E8680(direction);
-    func_800E8814();
+    optsub00_DrawScreenPosControls(direction);
+    optsub00_DrawSharedSprites();
 }
 #endif
 
 /* Submit a translucent sprite and its texture page to the same ordering-table entry. */
-void func_800E7F74(s16 *entry, s16 tpage, u8 layer) {
+void optsub00_SubmitTransSprite(s16 *entry, s16 tpage, u8 layer) {
     OptSprite *sprite = (OptSprite *)SCR;
     OptSprite *prim;
     OptTag *mode;
@@ -523,7 +523,7 @@ extern s16 D_800E9EA4[][4];
 extern s16 D_800E9E74[][4];
 
 /* Highlight the selected row, accounting for the optional menu entry. */
-void func_800E8160(s32 index) {
+void optsub00_DrawRowHighlight(s32 index) {
     STile *tile = SCR;
     STile *prim;
 
@@ -563,7 +563,7 @@ void func_800E8160(s32 index) {
 
 /* Draws a semi-transparent green 0x38 x 0x18 tile at (0x60, 0x3C)
    (probably the page-1 selection highlight). */
-void func_800E82F4(void) {
+void optsub00_DrawPage1Highlight(void) {
     u32 *prim;
 
     prim = (u32 *)sp_NextPrim;
@@ -617,51 +617,51 @@ extern s16 D_800EAA78[][8];
 #endif
 
 /* Draw the options menu, shifting its last rows up when the third option is hidden. */
-void func_800E83EC(s32 first, s32 second) {
+void optsub00_DrawOptionRows(s32 first, s32 second) {
     s32 tpage = GetTPage(0, 0, 512, 0);
     s16 *p = D_800E9EB4;
 
     while (*p != -1) {
         s16 *q = p;
         p += 8;
-        func_800E7F74(q, (s16)tpage, 0);
+        optsub00_SubmitTransSprite(q, (s16)tpage, 0);
     }
 #ifdef VERSION_JP
-    func_800E7F74(D_800EAA38[first], (s16)tpage, 0);
-    func_800E7F74(D_800EAA78[second], (s16)tpage, 0);
+    optsub00_SubmitTransSprite(D_800EAA38[first], (s16)tpage, 0);
+    optsub00_SubmitTransSprite(D_800EAA78[second], (s16)tpage, 0);
 #elif defined(VERSION_EU)
-    func_800E8908(136, 30, 0);
-    func_800E8908(80, 60, 1);
-    func_800E8908(176, 60, first + 6);
-    func_800E8908(80, 84, 2);
-    func_800E8908(176, 84, second + 9);
-    func_800E8964(96, 192, 0x14);
-    func_800E8964(96, 208, 0x16);
+    optsub00_DrawTextKind9(136, 30, 0);
+    optsub00_DrawTextKind9(80, 60, 1);
+    optsub00_DrawTextKind9(176, 60, first + 6);
+    optsub00_DrawTextKind9(80, 84, 2);
+    optsub00_DrawTextKind9(176, 84, second + 9);
+    optsub00_DrawTextKind2(96, 192, 0x14);
+    optsub00_DrawTextKind2(96, 208, 0x16);
     if (D_800EA380) {
-        func_800E8908(80, 108, 3);
-        func_800E8908(176, 108, (u16)D_8009C97A + 11);
-        func_800E8908(80, 132, 4);
-        func_800E8908(80, 156, 5);
+        optsub00_DrawTextKind9(80, 108, 3);
+        optsub00_DrawTextKind9(176, 108, (u16)D_8009C97A + 11);
+        optsub00_DrawTextKind9(80, 132, 4);
+        optsub00_DrawTextKind9(80, 156, 5);
     } else {
-        func_800E8908(80, 108, 4);
-        func_800E8908(80, 132, 5);
+        optsub00_DrawTextKind9(80, 108, 4);
+        optsub00_DrawTextKind9(80, 132, 5);
     }
 #else
-    func_800E8908(136, 14, 0);
-    func_800E8908(80, 44, 1);
-    func_800E8908(176, 44, first + 6);
-    func_800E8908(80, 68, 2);
-    func_800E8908(176, 68, second + 9);
-    func_800E8964(96, 176, 0x14);
-    func_800E8964(96, 192, 0x16);
+    optsub00_DrawTextKind9(136, 14, 0);
+    optsub00_DrawTextKind9(80, 44, 1);
+    optsub00_DrawTextKind9(176, 44, first + 6);
+    optsub00_DrawTextKind9(80, 68, 2);
+    optsub00_DrawTextKind9(176, 68, second + 9);
+    optsub00_DrawTextKind2(96, 176, 0x14);
+    optsub00_DrawTextKind2(96, 192, 0x16);
     if (D_800EA380) {
-        func_800E8908(80, 92, 3);
-        func_800E8908(176, 92, (u16)D_8009C97A + 11);
-        func_800E8908(80, 116, 4);
-        func_800E8908(80, 140, 5);
+        optsub00_DrawTextKind9(80, 92, 3);
+        optsub00_DrawTextKind9(176, 92, (u16)D_8009C97A + 11);
+        optsub00_DrawTextKind9(80, 116, 4);
+        optsub00_DrawTextKind9(80, 140, 5);
     } else {
-        func_800E8908(80, 92, 4);
-        func_800E8908(80, 116, 5);
+        optsub00_DrawTextKind9(80, 92, 4);
+        optsub00_DrawTextKind9(80, 116, 5);
     }
 #endif
 }
@@ -671,53 +671,53 @@ extern s16 D_800E9EE4[];
 
 /* Draws option page 1: sprite list `page`, the shared list D_800E9EE4 and
    three text labels. */
-void func_800E8570(s32 page) {
+void optsub00_DrawPage1(s32 page) {
 #ifdef VERSION_EU
     s32 tpage;
     s16 *p;
 
     switch (page) {
     case 0:
-        func_800E8964(0x20, 0x54, 0x18);
-        func_800E8964(0xE4, 0x3C, 0x19);
-        func_800E8964(0xF4, 0x5C, 0x1A);
-        func_800E8964(0xE4, 0x9C, 0x1B);
-        func_800E8964(0x54, 0x84, 0x1C);
+        optsub00_DrawTextKind2(0x20, 0x54, 0x18);
+        optsub00_DrawTextKind2(0xE4, 0x3C, 0x19);
+        optsub00_DrawTextKind2(0xF4, 0x5C, 0x1A);
+        optsub00_DrawTextKind2(0xE4, 0x9C, 0x1B);
+        optsub00_DrawTextKind2(0x54, 0x84, 0x1C);
         break;
     case 1:
-        func_800E8908(0x38, 0x50, 0x0F);
-        func_800E8964(0xE4, 0x3C, 0x1B);
-        func_800E8964(0xF4, 0x5C, 0x19);
-        func_800E8964(0xE4, 0x9C, 0x1C);
-        func_800E8964(0x54, 0x84, 0x1A);
+        optsub00_DrawTextKind9(0x38, 0x50, 0x0F);
+        optsub00_DrawTextKind2(0xE4, 0x3C, 0x1B);
+        optsub00_DrawTextKind2(0xF4, 0x5C, 0x19);
+        optsub00_DrawTextKind2(0xE4, 0x9C, 0x1C);
+        optsub00_DrawTextKind2(0x54, 0x84, 0x1A);
         break;
     case 2:
-        func_800E8908(0x38, 0x50, 0x10);
-        func_800E8964(0xE4, 0x3C, 0x19);
-        func_800E8964(0xF4, 0x5C, 0x1C);
-        func_800E8964(0xE4, 0x9C, 0x1B);
-        func_800E8964(0x54, 0x84, 0x1A);
+        optsub00_DrawTextKind9(0x38, 0x50, 0x10);
+        optsub00_DrawTextKind2(0xE4, 0x3C, 0x19);
+        optsub00_DrawTextKind2(0xF4, 0x5C, 0x1C);
+        optsub00_DrawTextKind2(0xE4, 0x9C, 0x1B);
+        optsub00_DrawTextKind2(0x54, 0x84, 0x1A);
         break;
     case 3:
-        func_800E8908(0x38, 0x50, 0x11);
-        func_800E8964(0xE4, 0x3C, 0x19);
-        func_800E8964(0xF4, 0x5C, 0x1A);
-        func_800E8964(0xE4, 0x9C, 0x1C);
-        func_800E8964(0x54, 0x84, 0x1B);
+        optsub00_DrawTextKind9(0x38, 0x50, 0x11);
+        optsub00_DrawTextKind2(0xE4, 0x3C, 0x19);
+        optsub00_DrawTextKind2(0xF4, 0x5C, 0x1A);
+        optsub00_DrawTextKind2(0xE4, 0x9C, 0x1C);
+        optsub00_DrawTextKind2(0x54, 0x84, 0x1B);
         break;
     case 4:
-        func_800E8908(0x38, 0x50, 0x12);
-        func_800E8964(0xE4, 0x3C, 0x1B);
-        func_800E8964(0xF4, 0x5C, 0x1C);
-        func_800E8964(0xE4, 0x9C, 0x1A);
-        func_800E8964(0x54, 0x84, 0x19);
+        optsub00_DrawTextKind9(0x38, 0x50, 0x12);
+        optsub00_DrawTextKind2(0xE4, 0x3C, 0x1B);
+        optsub00_DrawTextKind2(0xF4, 0x5C, 0x1C);
+        optsub00_DrawTextKind2(0xE4, 0x9C, 0x1A);
+        optsub00_DrawTextKind2(0x54, 0x84, 0x19);
         break;
     case 5:
-        func_800E8908(0x38, 0x50, 0x13);
-        func_800E8964(0xE4, 0x3C, 0x1C);
-        func_800E8964(0xF4, 0x5C, 0x1B);
-        func_800E8964(0xE4, 0x9C, 0x1A);
-        func_800E8964(0x54, 0x84, 0x19);
+        optsub00_DrawTextKind9(0x38, 0x50, 0x13);
+        optsub00_DrawTextKind2(0xE4, 0x3C, 0x1C);
+        optsub00_DrawTextKind2(0xF4, 0x5C, 0x1B);
+        optsub00_DrawTextKind2(0xE4, 0x9C, 0x1A);
+        optsub00_DrawTextKind2(0x54, 0x84, 0x19);
         break;
     }
     tpage = GetTPage(0, 0, 0x200, 0);
@@ -725,12 +725,12 @@ void func_800E8570(s32 page) {
     while (*p != -1) {
         s16 *q = p;
         p += 8;
-        func_800E7F74(q, (s16)tpage, 0);
+        optsub00_SubmitTransSprite(q, (s16)tpage, 0);
     }
-    func_800E8908(0x74, 0x28, 0x5);
-    func_800E8964(0x60, 0xC0, 0x14);
-    func_800E8964(0x60, 0xD0, 0x16);
-    func_800E8964(0x20, 0x40, 0x17);
+    optsub00_DrawTextKind9(0x74, 0x28, 0x5);
+    optsub00_DrawTextKind2(0x60, 0xC0, 0x14);
+    optsub00_DrawTextKind2(0x60, 0xD0, 0x16);
+    optsub00_DrawTextKind2(0x20, 0x40, 0x17);
 #else
     s32 tpage = GetTPage(0, 0, 0x200, 0);
     s16 *p = D_800EA2A4[page];
@@ -738,18 +738,18 @@ void func_800E8570(s32 page) {
     while (*p != -1) {
         s16 *q = p;
         p += 8;
-        func_800E7F74(q, (s16)tpage, 0);
+        optsub00_SubmitTransSprite(q, (s16)tpage, 0);
     }
     p = D_800E9EE4;
     while (*p != -1) {
         s16 *q = p;
         p += 8;
-        func_800E7F74(q, (s16)tpage, 0);
+        optsub00_SubmitTransSprite(q, (s16)tpage, 0);
     }
 #ifndef VERSION_JP
-    func_800E8964(0x60, 0xB0, 0x14);
-    func_800E8964(0x60, 0xC0, 0x16);
-    func_800E8964(0x20, 0x48, 0x17);
+    optsub00_DrawTextKind2(0x60, 0xB0, 0x14);
+    optsub00_DrawTextKind2(0x60, 0xC0, 0x16);
+    optsub00_DrawTextKind2(0x20, 0x48, 0x17);
 #endif
 #endif
 }
@@ -758,58 +758,58 @@ void func_800E8570(s32 page) {
 extern s16 D_800EA2BC[];
 
 /* Draw the screen-position controls, selected direction and signed offsets. */
-void func_800E8680(s32 direction) {
+void optsub00_DrawScreenPosControls(s32 direction) {
     s32 tpage = GetTPage(0, 0, 512, 0);
     s16 *p = D_800EA2BC;
 
     while (*p != -1) {
         s16 *q = p;
         p += 8;
-        func_800E7F74(q, (s16)tpage, 0);
+        optsub00_SubmitTransSprite(q, (s16)tpage, 0);
     }
 #ifdef VERSION_EU
-    func_800E8908(104, 32, 4);
-    func_800E8908(160, 96, 0xD);
-    func_800E8908(160, 128, 0xE);
-    func_800E89CC(32, 112, 0x1D, direction == 3 ? 3 : 0);
-    func_800E89CC(96, 112, 0x1E, direction == 4 ? 3 : 0);
-    func_800E89CC(64, 80, 0x1F, direction == 1 ? 3 : 0);
-    func_800E89CC(64, 144, 0x20, direction == 2 ? 3 : 0);
-    func_800E8A24(256, 96, D_8009C864 - 4);
-    func_800E8A24(256, 128, D_8009C866 - 12);
-    func_800E8964(96, 192, 0x16);
-    func_800E8964(96, 208, 0x15);
+    optsub00_DrawTextKind9(104, 32, 4);
+    optsub00_DrawTextKind9(160, 96, 0xD);
+    optsub00_DrawTextKind9(160, 128, 0xE);
+    optsub00_DrawTextKind9Mode(32, 112, 0x1D, direction == 3 ? 3 : 0);
+    optsub00_DrawTextKind9Mode(96, 112, 0x1E, direction == 4 ? 3 : 0);
+    optsub00_DrawTextKind9Mode(64, 80, 0x1F, direction == 1 ? 3 : 0);
+    optsub00_DrawTextKind9Mode(64, 144, 0x20, direction == 2 ? 3 : 0);
+    optsub00_DrawSignedOffset(256, 96, D_8009C864 - 4);
+    optsub00_DrawSignedOffset(256, 128, D_8009C866 - 12);
+    optsub00_DrawTextKind2(96, 192, 0x16);
+    optsub00_DrawTextKind2(96, 208, 0x15);
 #else
-    func_800E8908(104, 16, 4);
-    func_800E8908(160, 80, 0xD);
-    func_800E8908(160, 112, 0xE);
-    func_800E89CC(32, 96, 0x1D, direction == 3 ? 3 : 0);
-    func_800E89CC(96, 96, 0x1E, direction == 4 ? 3 : 0);
-    func_800E89CC(64, 64, 0x1F, direction == 1 ? 3 : 0);
-    func_800E89CC(64, 128, 0x20, direction == 2 ? 3 : 0);
-    func_800E8A24(256, 80, D_8009C864);
-    func_800E8A24(256, 112, D_8009C866 - 8);
-    func_800E8964(96, 176, 0x16);
-    func_800E8964(96, 192, 0x15);
+    optsub00_DrawTextKind9(104, 16, 4);
+    optsub00_DrawTextKind9(160, 80, 0xD);
+    optsub00_DrawTextKind9(160, 112, 0xE);
+    optsub00_DrawTextKind9Mode(32, 96, 0x1D, direction == 3 ? 3 : 0);
+    optsub00_DrawTextKind9Mode(96, 96, 0x1E, direction == 4 ? 3 : 0);
+    optsub00_DrawTextKind9Mode(64, 64, 0x1F, direction == 1 ? 3 : 0);
+    optsub00_DrawTextKind9Mode(64, 128, 0x20, direction == 2 ? 3 : 0);
+    optsub00_DrawSignedOffset(256, 80, D_8009C864);
+    optsub00_DrawSignedOffset(256, 112, D_8009C866 - 8);
+    optsub00_DrawTextKind2(96, 176, 0x16);
+    optsub00_DrawTextKind2(96, 192, 0x15);
 #endif
 }
 #endif
 
 /* Draw the shared sprite list at ordering-table entry 8. */
-void func_800E8814(void) {
+void optsub00_DrawSharedSprites(void) {
     s32 tpage = GetTPage(1, 0, 384, 0);
     s16 *p = D_800EA2EC;
 
     while (*p != -1) {
         s16 *q = p;
         p += 8;
-        func_800E7F74(q, (s16)tpage, 4);
+        optsub00_SubmitTransSprite(q, (s16)tpage, 4);
     }
 }
 
 #ifndef VERSION_JP
 /* Draws text entry `idx` (kind 6) at (x, y). */
-void func_800E889C(s16 x, s16 y, s32 idx) {
+void optsub00_DrawTextKind6(s16 x, s16 y, s32 idx) {
     OptText t;
 
     t.x = x;
@@ -818,11 +818,11 @@ void func_800E889C(s16 x, s16 y, s32 idx) {
     t.data = D_800E9C90[idx];
     t.font = D_800E9348;
     t.extra = D_800E9CF4[idx];
-    func_800E8B6C(&t, 0, 1, 1);
+    optsub00_DrawGlyphs(&t, 0, 1, 1);
 }
 
 /* Draws text entry `idx` (kind 9). */
-void func_800E8908(s16 x, s16 y, s32 idx) {
+void optsub00_DrawTextKind9(s16 x, s16 y, s32 idx) {
     OptText t;
 
     t.x = x;
@@ -830,11 +830,11 @@ void func_800E8908(s16 x, s16 y, s32 idx) {
     t.kind = 9;
     t.data = D_800E9D08[idx];
     t.font = D_800E9648;
-    func_800E8B6C(&t, 0, 1, 0);
+    optsub00_DrawGlyphs(&t, 0, 1, 0);
 }
 
 /* Draws text entry `idx` (kind 2) with extra data D_800E9DBC. */
-void func_800E8964(s16 x, s16 y, s32 idx) {
+void optsub00_DrawTextKind2(s16 x, s16 y, s32 idx) {
     OptText t;
 
     t.x = x;
@@ -843,11 +843,11 @@ void func_800E8964(s16 x, s16 y, s32 idx) {
     t.data = D_800E9D08[idx];
     t.font = D_800E9648;
     t.extra = D_800E9DBC;
-    func_800E8B6C(&t, 0, 1, 2);
+    optsub00_DrawGlyphs(&t, 0, 1, 2);
 }
 
 /* Draws text entry `idx` (kind 9) with caller-chosen mode. */
-void func_800E89CC(s16 x, s16 y, s32 idx, s32 mode) {
+void optsub00_DrawTextKind9Mode(s16 x, s16 y, s32 idx, s32 mode) {
     OptText t;
 
     t.x = x;
@@ -855,7 +855,7 @@ void func_800E89CC(s16 x, s16 y, s32 idx, s32 mode) {
     t.kind = 9;
     t.data = D_800E9D08[idx];
     t.font = D_800E9648;
-    func_800E8B6C(&t, 0, 1, mode);
+    optsub00_DrawGlyphs(&t, 0, 1, mode);
 }
 
 extern void *D_800E9D8C[];
@@ -863,7 +863,7 @@ extern void *D_800E9DB4;
 extern void *D_800E9DB8;
 
 /* Draw the offset sign followed by one or two digits. */
-void func_800E8A24(s16 x, s16 y, s32 value) {
+void optsub00_DrawSignedOffset(s16 x, s16 y, s32 value) {
     OptText t;
 
     t.x = x;
@@ -872,23 +872,23 @@ void func_800E8A24(s16 x, s16 y, s32 value) {
     t.font = D_800E9648;
     if (value > 0) {
         t.data = D_800E9DB4;
-        func_800E8B6C(&t, 0, 1, 0);
+        optsub00_DrawGlyphs(&t, 0, 1, 0);
     } else if (value < 0) {
         value = -value;
         t.data = D_800E9DB8;
-        func_800E8B6C(&t, 0, 1, 0);
+        optsub00_DrawGlyphs(&t, 0, 1, 0);
     }
     t.x += 8;
     if (value >= 10) {
         t.data = D_800E9D8C[value / 10];
         t.font = D_800E9648;
-        func_800E8B6C(&t, 0, 1, 0);
+        optsub00_DrawGlyphs(&t, 0, 1, 0);
         value %= 10;
         t.x += 8;
     }
     t.data = D_800E9D8C[value];
     t.font = D_800E9648;
-    func_800E8B6C(&t, 0, 1, 0);
+    optsub00_DrawGlyphs(&t, 0, 1, 0);
 }
 
 typedef struct {
@@ -896,7 +896,7 @@ typedef struct {
 } OptGlyph;
 
 /* Draw a command stream of glyphs and add its texture page to the same layer. */
-void func_800E8B6C(OptText *t, s32 layer, s32 lines, s32 palette) {
+void optsub00_DrawGlyphs(OptText *t, s32 layer, s32 lines, s32 palette) {
     u8 unused[0x60];  /* Preserve the stack location of the five-byte glyph. */
     OptGlyph glyph;
     OptSprite *sprite = (OptSprite *)SCR;
@@ -975,10 +975,10 @@ void func_800E8B6C(OptText *t, s32 layer, s32 lines, s32 palette) {
 }
 
 extern s16 D_800E95E4[];
-void func_800E90CC(s16 index, s16 coord, s16 step, u8 palette);
+void optsub00_DrawPaletteQuad(s16 index, s16 coord, s16 step, u8 palette);
 
 /* Draw the palette preview and the labels for the selected mode. */
-void func_800E8E78(s32 start, s32 mode) {
+void optsub00_DrawPalettePreview(s32 start, s32 mode) {
     s16 *glyph = D_800E95E4;
     u8 *palette = D_800E9CF4[2];
     s16 index = -1;
@@ -998,9 +998,9 @@ void func_800E8E78(s32 start, s32 mode) {
         }
         if (*glyph != 0) {
             if (((coord + OPT_ARC_HALF) & 0xFF) < OPT_ARC_SPAN) {
-                func_800E90CC(*glyph, index, -1, *palette++);
+                optsub00_DrawPaletteQuad(*glyph, index, -1, *palette++);
             } else {
-                func_800E90CC(*glyph, coord, 4, *palette++);
+                optsub00_DrawPaletteQuad(*glyph, coord, 4, *palette++);
             }
         }
         if (index >= 0) {
@@ -1066,7 +1066,7 @@ void func_800E8E78(s32 start, s32 mode) {
             t.data = D_800E9C90[4];
             t.font = D_800E9348;
             t.extra = D_800E9CF4[4];
-            func_800E8B6C(&t, 0, 1, 1);
+            optsub00_DrawGlyphs(&t, 0, 1, 1);
             break;
         case 1:
             t.x = OPT_LABEL1A_X;
@@ -1075,14 +1075,14 @@ void func_800E8E78(s32 start, s32 mode) {
             t.data = D_800E9C90[3];
             t.font = D_800E9348;
             t.extra = D_800E9CF4[3];
-            func_800E8B6C(&t, 0, 1, 1);
+            optsub00_DrawGlyphs(&t, 0, 1, 1);
             t.x = OPT_LABEL1B_X;
             t.y = OPT_PREVIEW_LABEL_Y;
             t.kind = 6;
             t.data = D_800E9C90[4];
             t.font = D_800E9348;
             t.extra = D_800E9CF4[4];
-            func_800E8B6C(&t, 0, 1, 1);
+            optsub00_DrawGlyphs(&t, 0, 1, 1);
             break;
         case 2:
             t.x = OPT_LABEL2_X;
@@ -1091,7 +1091,7 @@ void func_800E8E78(s32 start, s32 mode) {
             t.data = D_800E9C90[3];
             t.font = D_800E9348;
             t.extra = D_800E9CF4[3];
-            func_800E8B6C(&t, 0, 1, 1);
+            optsub00_DrawGlyphs(&t, 0, 1, 1);
             break;
         }
     }
@@ -1120,7 +1120,7 @@ typedef struct {
 } OptQuad;
 
 /* Draw one palette preview glyph with straight or curved horizontal spacing. */
-void func_800E90CC(s16 index, s16 coord, s16 step, u8 palette) {
+void optsub00_DrawPaletteQuad(s16 index, s16 coord, s16 step, u8 palette) {
     s16 next = (coord + step) & 255;
     s16 left, right;
     u8 *font;

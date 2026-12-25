@@ -4,7 +4,7 @@
 
 #ifndef VERSION_JP
 /* Apply the requested player preset. */
-void func_800E7A74(void) {
+void dspsub3_ApplyPlayerPreset(void) {
     s32 padding[4]; /* Preserve the original stack frame. */
 
     if (D_8009C36E == 1) {
@@ -28,7 +28,7 @@ void func_800E7A74(void) {
 }
 
 /* Restore the saved counters and player settings. */
-void func_800E7B8C(void) {
+void dspsub3_RestoreSettings(void) {
     s32 padding[2]; /* Preserve the original stack frame. */
 
     if (D_8009C363 == 1) {
@@ -59,11 +59,11 @@ extern u8 D_800F5A8C[][5];
 #define MENU_CATEGORIES D_800F596C
 #define MENU_ITEM_IDS D_800F596D
 #define MENU_LIST D_800FFC80
-#define MENU_APPLY_PRESET func_800E7A74
-#define MENU_RESTORE_SETTINGS func_800E7B8C
+#define MENU_APPLY_PRESET dspsub3_ApplyPlayerPreset
+#define MENU_RESTORE_SETTINGS dspsub3_RestoreSettings
 
 /* Apply the selected item's effect and return the menu transition. */
-s32 func_800E7CB0(s32 item) {
+s32 dspsub3_ApplyItemEffect(s32 item) {
 #ifdef VERSION_JP
     /* Preserve the 0x30 stack frame of the JP version. */
     u8 pad[0x18];
@@ -640,7 +640,7 @@ extern u8 *D_800FA960[];
 extern u8 D_800FFE60, D_800FFE64;
 
 /* Resolve the warp destination stage and area, accounting for cleared curses. */
-void func_800EB298(s32 column, s32 row) {
+void dspsub3_ResolveWarpDest(s32 column, s32 row) {
     u8 *table = D_800FA938[column];
 
     switch (column) {
@@ -708,17 +708,17 @@ extern void *D_800FFE70;
 extern void *D_800FF000[];
 extern u8 D_800F5AA0[];
 #ifdef VERSION_JP
-void func_800EAEC8(s32);
+void dspsub3_DrawGlyphStream(s32);
 #else
-void func_800EAEC8(s32, s32);
+void dspsub3_DrawGlyphStream(s32, s32);
 #endif
-void func_800EA54C(s32 layer);
+void dspsub3_DrawFrameSprites(s32 layer);
 #ifndef VERSION_JP
-void func_800EA740(s32 layer);
+void dspsub3_DrawFrameQuads(s32 layer);
 #endif
 
 /* Draw the enabled menu entries in two columns. */
-void func_800E8D68(D3Ctx *ctx) {
+void dspsub3_DrawMenuEntries(D3Ctx *ctx) {
     s32 index;
 
     if (D_8009BCEC & 0x40) {
@@ -729,7 +729,7 @@ void func_800E8D68(D3Ctx *ctx) {
         D_800FFE68.clut = 0x7C15;
         D_800FFE68.entry = D_800FF000[1];
         D_800FFE68.font = D_800F5AA0;
-        func_800EAEC8(5);
+        dspsub3_DrawGlyphStream(5);
 #else
 #ifdef VERSION_EU_SLOT_2
         D_800FFE68.x = 80;
@@ -751,7 +751,7 @@ void func_800E8D68(D3Ctx *ctx) {
         D_800FFE68.clut = 0x7C15;
         D_800FFE68.entry = D_800FF000[1];
         D_800FFE68.font = D_800F5AA0;
-        func_800EAEC8(5, 1);
+        dspsub3_DrawGlyphStream(5, 1);
 #endif
     }
     index = D_8009C119;
@@ -766,7 +766,7 @@ void func_800E8D68(D3Ctx *ctx) {
         }
         D_800FFE68.entry = D_800FF000[index];
         D_800FFE68.font = D_800F5AA0;
-        func_800EAEC8(5);
+        dspsub3_DrawGlyphStream(5);
 #else
 #ifdef VERSION_EU_SLOT_2
         D_800FFE68.x = 112;
@@ -791,7 +791,7 @@ void func_800E8D68(D3Ctx *ctx) {
         }
         D_800FFE68.entry = D_800FF000[index];
         D_800FFE68.font = D_800F5AA0;
-        func_800EAEC8(5, 1);
+        dspsub3_DrawGlyphStream(5, 1);
 #endif
     }
     if (D_8009C114 == 255) {
@@ -802,7 +802,7 @@ void func_800E8D68(D3Ctx *ctx) {
         D_800FFE68.clut = 0x7C15;
         D_800FFE68.entry = D_800FF000[6];
         D_800FFE68.font = D_800F5AA0;
-        func_800EAEC8(5);
+        dspsub3_DrawGlyphStream(5);
 #else
 #ifdef VERSION_EU_SLOT_2
         D_800FFE68.x = 232;
@@ -820,7 +820,7 @@ void func_800E8D68(D3Ctx *ctx) {
         D_800FFE68.clut = 0x7C15;
         D_800FFE68.entry = D_800FF000[6];
         D_800FFE68.font = D_800F5AA0;
-        func_800EAEC8(5, 1);
+        dspsub3_DrawGlyphStream(5, 1);
 #endif
     }
     if (D_8009C1A5 == 255) {
@@ -831,7 +831,7 @@ void func_800E8D68(D3Ctx *ctx) {
         D_800FFE68.clut = 0x7C15;
         D_800FFE68.entry = D_800FF000[7];
         D_800FFE68.font = D_800F5AA0;
-        func_800EAEC8(5);
+        dspsub3_DrawGlyphStream(5);
 #else
 #ifdef VERSION_EU_SLOT_2
         D_800FFE68.x = 232;
@@ -849,7 +849,7 @@ void func_800E8D68(D3Ctx *ctx) {
         D_800FFE68.clut = 0x7C15;
         D_800FFE68.entry = D_800FF000[7];
         D_800FFE68.font = D_800F5AA0;
-        func_800EAEC8(5, 1);
+        dspsub3_DrawGlyphStream(5, 1);
 #endif
     }
 }
@@ -866,7 +866,7 @@ typedef struct {
 
 #ifndef VERSION_JP
 /* Draw up to eight digits and the translucent sprite parts at their origin. */
-void func_800E8F5C(u8 *ctx, s16 x, s16 y) {
+void dspsub3_DrawDigits(u8 *ctx, s16 x, s16 y) {
     s32 count = 0;
     u8 *digit = ctx + 0x3C;
     s32 offset = ctx[0x3C] == 0 ? 8 : 0;
@@ -921,7 +921,7 @@ extern s16 D_800FF160[][12];
 
 /* Draw menu frames. The caller must supply mode 0 through 3 or 7.
    The main dispatcher selects this overlay for mode 7. */
-void func_800E9148(D3Ctx *ctx) {
+void dspsub3_DrawMenuFrames(D3Ctx *ctx) {
     D3Position *p;
     s16 frame;
 
@@ -947,14 +947,14 @@ void func_800E9148(D3Ctx *ctx) {
         frame = D_800FF160[ctx->cursorCol][p->index];
         if (frame != -1) {
             D_800FFE68.frame = ((void **)ctx->handlers[4])[frame];
-            func_800EA54C(1);
+            dspsub3_DrawFrameSprites(1);
             if (p->index == ctx->cursorRow) {
                 D_800FFE68.x = p->x - 10;
                 D_800FFE68.y = p->y - 5;
                 D_800FFE68.page = ctx->unk10;
                 D_800FFE68.clut = 0x79D2;
                 D_800FFE68.frame = ((void **)ctx->handlers[0])[5];
-                func_800EA54C(1);
+                dspsub3_DrawFrameSprites(1);
                 if (ctx->cursorCol == 3) {
                     D_800FFE68.x = p->x + 22;
                 } else {
@@ -964,7 +964,7 @@ void func_800E9148(D3Ctx *ctx) {
                 D_800FFE68.page = ctx->unk10;
                 D_800FFE68.clut = 0x7A12;
                 D_800FFE68.frame = ((void **)ctx->handlers[0])[6];
-                func_800EA54C(1);
+                dspsub3_DrawFrameSprites(1);
             }
         }
 #else
@@ -977,7 +977,7 @@ void func_800E9148(D3Ctx *ctx) {
                 if (p->index == ctx->cursorRow) {
                     D_800FFE68.clut = 0xF912;
                     D_800FFE68.frame = ((void **)ctx->handlers[0])[7];
-                    func_800EA54C(2);
+                    dspsub3_DrawFrameSprites(2);
                     D_800FFE68.clut = 0x7BD2;
                 } else {
                     D_800FFE68.clut = 0x7912;
@@ -999,16 +999,16 @@ void func_800E9148(D3Ctx *ctx) {
                 D_800FFE68.y = p->y;
                 D_800FFE68.page = ctx->unk10 + p->page;
                 D_800FFE68.frame = D_800F45D8[0];
-                func_800EA740(1);
+                dspsub3_DrawFrameQuads(1);
                 p++;
                 D_800FFE68.x = p->x;
                 D_800FFE68.y = p->y;
                 D_800FFE68.page = ctx->unk10 + p->page;
                 D_800FFE68.frame = D_800F45D8[1];
-                func_800EA740(1);
+                dspsub3_DrawFrameQuads(1);
             } else {
                 D_800FFE68.frame = ((void **)ctx->handlers[0])[frame];
-                func_800EA54C(1);
+                dspsub3_DrawFrameSprites(1);
             }
         }
 #endif
@@ -1020,7 +1020,7 @@ extern D3Position D_800FE234[];
 extern u8 D_800FE134[];
 
 /* Draw icons for completed entries with their individual palettes. */
-void func_800E9410(D3Ctx *ctx) {
+void dspsub3_DrawCompletedIcons(D3Ctx *ctx) {
     D3Position *p = D_800FE234;
     s32 index;
     s16 frame;
@@ -1072,7 +1072,7 @@ void func_800E9410(D3Ctx *ctx) {
             }
             if (g_EventFlags[frame] == 255) {
                 D_800FFE70 = ((void **)ctx->handlers[7])[frame];
-                func_800EA54C(1);
+                dspsub3_DrawFrameSprites(1);
             }
         }
     }
@@ -1082,7 +1082,7 @@ extern void *D_800FFE78; /* D_800FFE68.entry, stored independently of the font. 
 extern void *D_800FF220[], *D_800FF52C;
 
 /* Draw a page of entries and highlight the selected row with a green tile. */
-void func_800E9600(D3Ctx *ctx) {
+void dspsub3_DrawEntryPage(D3Ctx *ctx) {
     D3Position *p = D_800FE234;
     STile *tile = SCR;
     STile *prim;
@@ -1113,7 +1113,7 @@ void func_800E9600(D3Ctx *ctx) {
         D_800FFE78 = entry;
         D_800FFE68.font = D_800F5AA0;
 #ifdef VERSION_JP
-        func_800EAEC8(5);
+        dspsub3_DrawGlyphStream(5);
         if (ctx->unk1E == ctx->pad14 * 16 + p->index) {
             tile->len = 3;
             tile->code = 0x60;
@@ -1132,7 +1132,7 @@ void func_800E9600(D3Ctx *ctx) {
             sp_NextPrim += sizeof(*prim);
         }
 #else
-        func_800EAEC8(5, 1);
+        dspsub3_DrawGlyphStream(5, 1);
 #ifdef VERSION_EU
         if (ctx->unk1E == ctx->pad14 * 10 + p->index) {
 #else
@@ -1159,7 +1159,7 @@ void func_800E9600(D3Ctx *ctx) {
 }
 
 /* Count full and nonempty entries, excluding index 18. */
-void func_800E9858(D3Ctx *ctx) {
+void dspsub3_CountEntries(D3Ctx *ctx) {
     u8 digits[3];
     s32 i, count;
 
@@ -1192,7 +1192,7 @@ void func_800E9858(D3Ctx *ctx) {
             D_800FFE6C = ctx->unk10;
             row->clut = 0x7C15;
             D_800FFE70 = ((void **)ctx->handlers[5])[*d++];
-            func_800EA54C(1);
+            dspsub3_DrawFrameSprites(1);
         }
     }
 #ifdef VERSION_JP
@@ -1206,7 +1206,7 @@ void func_800E9858(D3Ctx *ctx) {
     D_800FFE6C = *(u16 *)&ctx->unk10;
     D_800FFE6E = 0x7C15;
     D_800FFE70 = (*(void ***)&ctx->handlers[4])[24];
-    func_800EA54C(1);
+    dspsub3_DrawFrameSprites(1);
 
     count = 0;
     for (i = 0; i < 256; i++) {
@@ -1241,17 +1241,17 @@ void func_800E9858(D3Ctx *ctx) {
             D_800FFE6C = ctx->unk10;
             row->clut = 0x7C15;
             D_800FFE70 = ((void **)ctx->handlers[5])[*d++];
-            func_800EA54C(1);
+            dspsub3_DrawFrameSprites(1);
         }
     }
 }
 
 extern D3Position D_800FE27C[];
 extern u8 D_800FF530[], D_800FF954[];
-void func_800EA9B8(s32 item, s32 selected, s32 marked, s32 row);
+void dspsub3_DrawItemIcon(s32 item, s32 selected, s32 marked, s32 row);
 
 /* Draw the current page of item icons and mark active items. */
-void func_800E9B64(D3Ctx *ctx) {
+void dspsub3_DrawItemIconPage(D3Ctx *ctx) {
     D3Position *p = D_800FE27C;
     s16 index;
     s32 selected, marked;
@@ -1379,7 +1379,7 @@ void func_800E9B64(D3Ctx *ctx) {
                 }
                 break;
             }
-            func_800EA9B8(D_800FFC80[index], selected, marked, ctx->cursorRow);
+            dspsub3_DrawItemIcon(D_800FFC80[index], selected, marked, ctx->cursorRow);
         }
     }
 }
@@ -1387,7 +1387,7 @@ void func_800E9B64(D3Ctx *ctx) {
 extern void *D_800FF5F8[];
 
 /* Draw item names and append counts for entries whose high flag is set. */
-void func_800E9F00(D3Ctx *ctx) {
+void dspsub3_DrawItemNames(D3Ctx *ctx) {
     /* Keep a single record pointer for the sentinel, position and index. */
     register D3Position *p __asm__("s3") = D_800FE27C;
     s32 index, count;
@@ -1416,13 +1416,13 @@ void func_800E9F00(D3Ctx *ctx) {
                 D_800FFE68.clut = (((D_800FF954[D_800FFC80[index]] & 0x7F) + 496) << 6) | 0x15;
             }
 #ifdef VERSION_JP
-            func_800EAEC8(5);
+            dspsub3_DrawGlyphStream(5);
             count = D_8009C40C[D_800FFC80[index]];
             if (D_800FF954[D_800FFC80[index]] & 0x80) {
                 D_800FFE68.x += 88;
                 D_800FFE68.y += 10;
 #else
-            func_800EAEC8(5, 1);
+            dspsub3_DrawGlyphStream(5, 1);
             count = D_8009C40C[D_800FFC80[index]];
             if (D_800FF954[D_800FFC80[index]] & 0x80) {
                 D_800FFE68.x += 176;
@@ -1430,23 +1430,23 @@ void func_800E9F00(D3Ctx *ctx) {
 #endif
                 D_800FFE68.page = ctx->unk10;
                 D_800FFE68.frame = ((void **)ctx->handlers[5])[10];
-                func_800EA54C(1);
+                dspsub3_DrawFrameSprites(1);
 #ifdef VERSION_JP
                 if (count >= 10) {
                     D_800FFE68.x += 10;
                     D_800FFE68.frame = ((void **)ctx->handlers[5])[count / 10 % 10];
-                    func_800EA54C(1);
+                    dspsub3_DrawFrameSprites(1);
                 }
 #else
                 D_800FFE68.x += 10;
                 if (count >= 10) {
                     D_800FFE68.frame = ((void **)ctx->handlers[5])[count / 10 % 10];
-                    func_800EA54C(1);
+                    dspsub3_DrawFrameSprites(1);
                 }
 #endif
                 D_800FFE68.x += 10;
                 D_800FFE68.frame = ((void **)ctx->handlers[5])[count % 10];
-                func_800EA54C(1);
+                dspsub3_DrawFrameSprites(1);
             }
         }
     }
@@ -1455,7 +1455,7 @@ void func_800E9F00(D3Ctx *ctx) {
 extern D3Position D_800FFA6C[], D_800FFA9C[];
 
 /* Draw the current and total page numbers among the fixed menu icons. */
-void func_800EA180(D3Ctx *ctx, s32 total) {
+void dspsub3_DrawPageNumbers(D3Ctx *ctx, s32 total) {
     D3Position *pos;
     s32 digit;
 
@@ -1471,12 +1471,12 @@ void func_800EA180(D3Ctx *ctx, s32 total) {
                 continue;
             }
             D_800FFE68.frame = ((void **)ctx->handlers[5])[digit];
-            func_800EA54C(1);
+            dspsub3_DrawFrameSprites(1);
             break;
         case -2:
             digit = (ctx->pad14 + 1) % 10;
             D_800FFE68.frame = ((void **)ctx->handlers[5])[digit];
-            func_800EA54C(1);
+            dspsub3_DrawFrameSprites(1);
             break;
         case -3:
             digit = total / 10;
@@ -1484,23 +1484,23 @@ void func_800EA180(D3Ctx *ctx, s32 total) {
                 continue;
             }
             D_800FFE68.frame = ((void **)ctx->handlers[5])[digit];
-            func_800EA54C(1);
+            dspsub3_DrawFrameSprites(1);
             break;
         case -4:
             digit = total % 10;
             D_800FFE68.frame = ((void **)ctx->handlers[5])[digit];
-            func_800EA54C(1);
+            dspsub3_DrawFrameSprites(1);
             break;
         default:
             D_800FFE68.frame = ((void **)ctx->handlers[4])[pos->index];
-            func_800EA54C(1);
+            dspsub3_DrawFrameSprites(1);
             break;
         }
     }
 }
 
 /* Draw the slot icon and its completion percentage through the tens place. */
-void func_800EA3A0(D3Ctx *ctx, s32 slot) {
+void dspsub3_DrawSlotPercent(D3Ctx *ctx, s32 slot) {
     D3Position *pos = &D_800FFA9C[slot];
     s32 percent;
     s16 offset;
@@ -1510,7 +1510,7 @@ void func_800EA3A0(D3Ctx *ctx, s32 slot) {
     D_800FFE68.page = ctx->unk10 + pos->page;
     D_800FFE68.clut = 0x7C15;
     D_800FFE68.frame = ((void **)ctx->handlers[4])[pos->index];
-    func_800EA54C(1);
+    dspsub3_DrawFrameSprites(1);
     percent = (60 - D_8009C104[slot]) * 100 / 60;
     offset = 0;
     if (percent == 100) {
@@ -1521,7 +1521,7 @@ void func_800EA3A0(D3Ctx *ctx, s32 slot) {
 #endif
         D_800FFE68.y = pos->y;
         D_800FFE68.frame = ((void **)ctx->handlers[5])[1];
-        func_800EA54C(1);
+        dspsub3_DrawFrameSprites(1);
         offset = 8;
     }
 #ifdef VERSION_JP
@@ -1529,22 +1529,22 @@ void func_800EA3A0(D3Ctx *ctx, s32 slot) {
         D_800FFE68.x = pos->x + (s16)(offset + 30);
         D_800FFE68.y = pos->y;
         D_800FFE68.frame = ((void **)ctx->handlers[5])[percent / 10 % 10];
-        func_800EA54C(1);
+        dspsub3_DrawFrameSprites(1);
     }
     D_800FFE68.x = pos->x + (s16)(offset + 40);
     D_800FFE68.y = pos->y;
     D_800FFE68.frame = ((void **)ctx->handlers[5])[percent % 10];
-    func_800EA54C(1);
+    dspsub3_DrawFrameSprites(1);
 #else
     D_800FFE68.x = pos->x + (s16)(offset + 38);
     D_800FFE68.y = pos->y;
     D_800FFE68.frame = ((void **)ctx->handlers[5])[percent / 10 % 10];
-    func_800EA54C(1);
+    dspsub3_DrawFrameSprites(1);
 #endif
 }
 
 /* Draw the frame parts as sprites, applying the requested palette. */
-void func_800EA54C(s32 layer) {
+void dspsub3_DrawFrameSprites(s32 layer) {
     D3Sprite *q = (D3Sprite *)SCR;
     D3Sprite *prim;
     s32 *remaining = (s32 *)(q + 1);
@@ -1614,7 +1614,7 @@ typedef struct {
 } D3Quad;
 
 /* Draw the frame parts as textured quads, applying the requested palette. */
-void func_800EA740(s32 layer) {
+void dspsub3_DrawFrameQuads(s32 layer) {
     D3Quad *q = (D3Quad *)SCR;
     D3Quad *prim;
     s32 *remaining = (s32 *)(q + 1);
@@ -1689,7 +1689,7 @@ extern D3ItemTest *D_800F5800[];
 extern s32 (*D_800F58B8[])(s32, s32, s32);
 
 /* Draw an item icon, optional marker and the selection highlight. */
-void func_800EA9B8(s32 item, s32 selected, s32 marked, s32 row) {
+void dspsub3_DrawItemIcon(s32 item, s32 selected, s32 marked, s32 row) {
     D3Sprite *sprite = (D3Sprite *)SCR;
     STile *tile = (STile *)(sprite + 1);
     u16 *index = (u16 *)(tile + 1);
@@ -1798,9 +1798,9 @@ typedef struct {
 
 /* Draw a glyph stream, optionally advancing to a new line on command. */
 #ifdef VERSION_JP
-void func_800EAEC8(s32 layer) {
+void dspsub3_DrawGlyphStream(s32 layer) {
 #else
-void func_800EAEC8(s32 layer, s32 lines) {
+void dspsub3_DrawGlyphStream(s32 layer, s32 lines) {
 #endif
     DrawEnvBuf env;
     D3Glyph glyph;
@@ -1890,7 +1890,7 @@ typedef struct {
 } D3Window;
 
 /* Draw the active columns with a green tile behind each selected row. */
-void func_800EB144(D3Ctx *ctx) {
+void dspsub3_DrawColumns(D3Ctx *ctx) {
     /* Preserve the unused stack space before the window. */
     u8 unused[0x60];
     D3Window w;
@@ -1917,9 +1917,9 @@ void func_800EB144(D3Ctx *ctx) {
         D_800FFE68.entry = D_800FE534[D_800FFC20[i]];
         D_800FFE68.font = D_800F5AA0;
 #ifdef VERSION_JP
-        func_800EAEC8(1);
+        dspsub3_DrawGlyphStream(1);
 #else
-        func_800EAEC8(1, 1);
+        dspsub3_DrawGlyphStream(1, 1);
 #endif
     }
     tile->len = 3;
@@ -1978,9 +1978,9 @@ void func_800EB144(D3Ctx *ctx) {
             D_800FFE68.entry = D_800FEFC4[D_800FFC20[D_800FFC10]][D_800FFC40[i]];
             D_800FFE68.font = D_800F5AA0;
 #ifdef VERSION_JP
-            func_800EAEC8(1);
+            dspsub3_DrawGlyphStream(1);
 #else
-            func_800EAEC8(1, 1);
+            dspsub3_DrawGlyphStream(1, 1);
 #endif
         }
         tile->len = 3;
@@ -2037,7 +2037,7 @@ extern u8 D_800F497C[];
 extern u8 D_800F467C[];
 
 /* Load the menu image, install the data tables and reset the cursor context. */
-void func_800EB5A0(D3Ctx *ctx) {
+void dspsub3_MenuInit(D3Ctx *ctx) {
     D3Rect r;
 
     r.x = 0x120;
@@ -2071,7 +2071,7 @@ void func_800EB5A0(D3Ctx *ctx) {
 
 
 /* Cursor up from the bottom row (3) to row 2; returns 1 if it moved. */
-s32 func_800EB674(D3Ctx *c) {
+s32 dspsub3_CursorUpFromBottom(D3Ctx *c) {
     s16 row = c->cursorRow;
 
     if (row < 4) {
@@ -2085,7 +2085,7 @@ s32 func_800EB674(D3Ctx *c) {
 }
 
 /* Move the cursor between rows and return whether the input changed it. */
-s32 func_800EB6A8(D3Ctx *c) {
+s32 dspsub3_CursorInput(D3Ctx *c) {
 #ifdef VERSION_JP
     /* Preserve the 0x28 stack frame of the JP version. */
     u8 pad[1];
@@ -2198,7 +2198,7 @@ play:
 
 
 /* Handle directional input in the global paged list (8 entries US, 10 EU). */
-s32 func_800EB7DC(D3Ctx *c) {
+s32 dspsub3_GlobalListNavigate(D3Ctx *c) {
 #ifdef VERSION_EU
     u16 buttons = sp_PadPressed;
 
@@ -2308,7 +2308,7 @@ s32 func_800EB7DC(D3Ctx *c) {
 }
 
 /* Handle directional input within a paged list (8 entries US, 10 EU). */
-s32 func_800EB964(D3Ctx *c, s32 count) {
+s32 dspsub3_PagedListNavigate(D3Ctx *c, s32 count) {
 #ifdef VERSION_EU
     u16 buttons = sp_PadPressed;
 
@@ -2428,7 +2428,7 @@ typedef union {
 } D3Text;
 
 extern u8 D_800FFD8C; /* obj.unk4 */
-void func_800EC96C(D3Text *o, s32 bank);
+void dspsub3_TextUpdate(D3Text *o, s32 bank);
 
 /* Separate symbols preserve independent stores into the menu text object. */
 extern u8 D_800FFD88; /* obj.unk0 */
@@ -2436,10 +2436,10 @@ extern u8 (*D_800F5944[])[2];
 extern s16 D_800FFBE4[], D_800FFBF4[], D_800FFC0C[];
 extern s32 D_800FFE5C;
 extern u8 D_800FFE60, D_800FFE64;
-void *func_800EC7AC(s32 group, s32 message, s32 bank);
+void *dspsub3_ReserveMenuTextList(s32 group, s32 message, s32 bank);
 
 /* Navigate the item menu, use an item or display its description. */
-s32 func_800EBAD4(D3Ctx *ctx) {
+s32 dspsub3_InventoryUpdate(D3Ctx *ctx) {
     s32 pages, i, count, active, message;
     s32 pageCount;
     s16 selection;
@@ -2464,7 +2464,7 @@ s32 func_800EBAD4(D3Ctx *ctx) {
         ctx->pad0[1]++;
         /* fall through */
     case 1:
-        if (func_800EB6A8(ctx)) {
+        if (dspsub3_CursorInput(ctx)) {
             return 0;
         }
 #ifdef VERSION_EU
@@ -2547,7 +2547,7 @@ s32 func_800EBAD4(D3Ctx *ctx) {
         }
         break;
     case 2: {
-        if (func_800EB7DC(ctx)) {
+        if (dspsub3_GlobalListNavigate(ctx)) {
             return 0;
         }
 #ifdef VERSION_EU
@@ -2637,7 +2637,7 @@ s32 func_800EBAD4(D3Ctx *ctx) {
                         ctx->pad0[2] = 0;
                         ctx->pad0[1]++;
                     } else {
-                        switch (func_800E7CB0(D_800FFE5C)) {
+                        switch (dspsub3_ApplyItemEffect(D_800FFE5C)) {
                         case 1:
 #ifdef VERSION_EU
                             if (D_800FFE5C == 20 || D_800FFE5C == 21 ||
@@ -2694,7 +2694,7 @@ s32 func_800EBAD4(D3Ctx *ctx) {
 #endif
                     message = 2;
 showMessage:
-                    func_800EC7AC(0, message, 2);
+                    dspsub3_ReserveMenuTextList(0, message, 2);
                     D_800FFD8C = 0;
                     Sound_Play(10, 10);
                     ctx->pad0[1] = 6;
@@ -2783,7 +2783,7 @@ showMessage:
                 ctx->pad0[2]--;
 #ifdef VERSION_JP
             } else if (sp_PadPressed & 0x830) {
-                func_800EB298(D_800FFC20[D_800FFC10], D_800FFC40[D_800FFC18]);
+                dspsub3_ResolveWarpDest(D_800FFC20[D_800FFC10], D_800FFC40[D_800FFC18]);
                 D_8009C0FC = D_800FFE60;
                 D_8009C0FE = D_800FFE64;
                 D_8009C108 = 0;
@@ -2831,7 +2831,7 @@ showMessage:
         break;
     case 4:
         length = &g_GameState.unk96C;
-        if (func_800EB964(ctx, *length)) {
+        if (dspsub3_PagedListNavigate(ctx, *length)) {
             return 0;
         }
 #ifdef VERSION_EU
@@ -2892,20 +2892,20 @@ showMessage:
 #else
         } else if (sp_PadPressed & 0x5008) {
 #endif
-            func_800EC7AC(1, D_800FFC80[ctx->unk1E], 2);
+            dspsub3_ReserveMenuTextList(1, D_800FFC80[ctx->unk1E], 2);
             D_800FFD8C = 0;
             Sound_Play(10, 10);
             ctx->pad0[1]++;
         }
         break;
     case 5:
-        func_800EC96C((D3Text *)&D_800FFD88, 2);
+        dspsub3_TextUpdate((D3Text *)&D_800FFD88, 2);
         if (D_800FFD8C == 2) {
             ctx->pad0[1] = 4;
         }
         break;
     case 6:
-        func_800EC96C((D3Text *)&D_800FFD88, 2);
+        dspsub3_TextUpdate((D3Text *)&D_800FFD88, 2);
         if (D_800FFD8C == 2) {
             ctx->pad0[1] = 2;
         }
@@ -2945,7 +2945,7 @@ extern u16 D_800FFE58; /* text.cursorY */
 extern u16 D_800FFE5A; /* text.unkD2 */
 
 /* Reserve a menu text list and resolve the first command in the selected bank. */
-void *func_800EC7AC(s32 group, s32 message, s32 bank) {
+void *dspsub3_ReserveMenuTextList(s32 group, s32 message, s32 bank) {
     s32 i, available;
     /* Keep the command offset and its lookup in one register. */
     register u32 offset __asm__("v0");
@@ -3007,7 +3007,7 @@ void *func_800EC7AC(s32 group, s32 message, s32 bank) {
 }
 
 /* Process timed menu text commands and draw the active list. */
-void func_800EC96C(D3Text *o, s32 bank) {
+void dspsub3_TextUpdate(D3Text *o, s32 bank) {
     s16 cmd;
     s16 slot;
     s16 n;
@@ -3197,7 +3197,7 @@ extern s32 D_800FFD80, D_800FFD84;
 
 /* Initialize menu graphics, handle held directions and update the menu.
    Other states pass the incoming result through unchanged. */
-s32 func_800ECED8(s32 result) {
+s32 dspsub3_MenuUpdate(s32 result) {
     u8 *state = D_800A3940;
     D3Ctx *ctx = (D3Ctx *)D_800A3940;
     D3Rect r;
@@ -3222,7 +3222,7 @@ s32 func_800ECED8(s32 result) {
         ctx->handlers[0] = D_800F45AC;
         ctx->handlers[1] = D_800F45EC;
         ctx->handlers[2] = D_800F45E0;
-        /* Use the same overlapping table views as func_800EB5A0. */
+        /* Use the same overlapping table views as dspsub3_MenuInit. */
         ctx->handlers[3] = &D_800F45D8[2];
         ctx->handlers[4] = &D_800F45A4[18];
 #endif
@@ -3253,7 +3253,7 @@ s32 func_800ECED8(s32 result) {
             D_800FFD84 = 4;
             sp_PadPressed |= direction;
         }
-        result = func_800EBAD4((D3Ctx *)state);
+        result = dspsub3_InventoryUpdate((D3Ctx *)state);
         break;
     }
     return result;
@@ -3265,12 +3265,12 @@ extern D3Position D_800FE6CC[], D_800FE6E4[];
 #endif
 
 /* Draw the menu, available page arrows and fixed background icons. */
-void func_800ED0B8(void) {
+void dspsub3_DrawScreen(void) {
     D3Ctx *ctx = (D3Ctx *)D_800A3940;
     D3Position *p;
     s32 pages;
 
-    func_800E9148(ctx);
+    dspsub3_DrawMenuFrames(ctx);
 #ifdef VERSION_JP
     switch (*(s16 *)&D_800A3952) {
     case 1:
@@ -3305,12 +3305,12 @@ void func_800ED0B8(void) {
                 D_800FFE6E = clut;
             }
             D_800FFE70 = ((void **)ctx->handlers[0])[p->index];
-            func_800EA54C(1);
+            dspsub3_DrawFrameSprites(1);
         }
     }
 #endif
     if (D_800FFC10 >= 0) {
-        func_800EB144(ctx);
+        dspsub3_DrawColumns(ctx);
     }
 #ifdef VERSION_EU
     pages = (D_8009C60C + 9) / 10;
@@ -3319,10 +3319,10 @@ void func_800ED0B8(void) {
 #else
     pages = (D_8009C60C + 7) / 8;
 #endif
-    func_800E9B64(ctx);
-    func_800E9F00(ctx);
+    dspsub3_DrawItemIconPage(ctx);
+    dspsub3_DrawItemNames(ctx);
     if (pages >= 2) {
-        func_800EA180(ctx, pages);
+        dspsub3_DrawPageNumbers(ctx, pages);
         p = D_800FFA54;
         while (p->x != -1) {
             if ((p->index == 22 && ctx->pad14 == 0) ||
@@ -3335,7 +3335,7 @@ void func_800ED0B8(void) {
             D_800FFE6C = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
             D_800FFE6E = 0x7C15;
             D_800FFE70 = ((void **)ctx->handlers[4])[(s16)*(u16 *)&p->index];
-            func_800EA54C(1);
+            dspsub3_DrawFrameSprites(1);
             p++;
         }
     }
@@ -3360,14 +3360,14 @@ void func_800ED0B8(void) {
         }
         D_800FFE70 = frame;
     }
-    func_800EA54C(1);
+    dspsub3_DrawFrameSprites(1);
     D_800FFE6E = 0x7BD3;
     for (p = D_800FFAB4; p->x != -1; p++) {
         D_800FFE68.x = p->x;
         D_800FFE6A = *(u16 *)&p->y;
         D_800FFE6C = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
         D_800FFE70 = ((void **)ctx->handlers[6])[(s16)*(u16 *)&p->index];
-        func_800EA54C(3);
+        dspsub3_DrawFrameSprites(3);
     }
 #else
     D_800FFE6E = 0x7812;
@@ -3376,7 +3376,7 @@ void func_800ED0B8(void) {
         D_800FFE6A = *(u16 *)&p->y;
         D_800FFE6C = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
         D_800FFE70 = D_800F45A4[(s16)*(u16 *)&p->index];
-        func_800EA54C(3);
+        dspsub3_DrawFrameSprites(3);
     }
 #endif
 }

@@ -1,13 +1,13 @@
 # Overlay `optsub00` (options screen)
 
 Loads at 0x800E7388 (id word 0x34). Options menu pages: sprite lists drawn
-with func_800E7F74, text via func_800E8B6C, title bounce animation.
+with optsub00_SubmitTransSprite, text via optsub00_DrawGlyphs, title bounce animation.
 
 ## Structures
 - Sprite lists: arrays of 16-byte entries (`s16` x first), terminated by
   x == -1 (D_800EA2EC, D_800E9EE4, per-page table D_800EA2A4[]).
 - `OptText` (local in optsub00.c): draw request {x, y, kind, pad, data,
-  font, extra} passed to func_800E8B6C(t, 0, 1, mode).
+  font, extra} passed to optsub00_DrawGlyphs(t, 0, 1, mode).
 - Title bounce state: D_800EA36C..D_800EA37C (s16 every 4 bytes; 0x370 =
   current offset, 0x378 = amplitude, 0x37C = phase).
 - Task context `STask` (*0x1F8001D4) step at +0x4E, exit flag +0x4C; pad
@@ -16,53 +16,53 @@ with func_800E7F74, text via func_800E8B6C, title bounce animation.
 ## Functions
 | func | status | notes |
 |---|---|---|
-| func_800E73C0 | matched | Draw positioned sprites at ordering-table entry 1. |
-| func_800E75CC | matched | Handle the main menu, skip the unavailable row and redraw the selected step. Proposed name: `optsub00_MainMenu`. |
-| func_800E7960 | matched | page 1 task |
-| func_800E7A48 | matched | Screen-position task. |
-| func_800E7D5C | matched | install handler table. Proposed name: `optsub00_InstallHandlers`. |
-| func_800E7D74 | matched | |
-| func_800E7DA4 | matched | reset title bounce. Proposed name: `optsub00_ResetTitleBounce`. |
-| func_800E7DDC | matched | title bounce + draw. Proposed name: `optsub00_DrawTitle`. |
-| func_800E7EB0/7EFC/7F40 | matched | redraw pages 0/1/2. Proposed name for page 0: `optsub00_RedrawPage0`. |
-| func_800E7F74 | matched | Submit a sprite and draw mode. |
-| func_800E8160 | matched | Draw the current row highlight. Proposed name: `optsub00_DrawRowHighlight`. |
-| func_800E82F4 | matched | Draw the page 1 highlight. |
-| func_800E83EC | matched | Draw the option rows and values. Proposed name: `optsub00_DrawOptionRows`. |
-| func_800E8570 | matched | draw page 1 |
-| func_800E8680 | matched | Draw the position controls and offsets. |
-| func_800E8814 | matched | Draw the shared sprite list. |
-| func_800E889C/8908/8964/89CC | matched | text helpers |
-| func_800E8A24 | matched | Draw a signed offset. Proposed name: `optsub00_DrawSignedOffset`. |
-| func_800E8B6C | matched | Place glyph sprites and their draw mode on the requested layer. Proposed name: `optsub00_DrawGlyphs`. |
-| func_800E8E78 | matched | Scan the palette preview and draw labels. |
-| func_800E90CC | matched | Draw a palette preview quad. Proposed name: `optsub00_DrawPaletteQuad`. |
+| optsub00_DrawSpriteListAtOffset | matched | Draw positioned sprites at ordering-table entry 1. |
+| optsub00_MainMenu | matched | Handle the main menu, skip the unavailable row and redraw the selected step. Proposed name: `optsub00_MainMenu`. |
+| optsub00_SoundPageTask | matched | page 1 task |
+| optsub00_ScreenPosTask | matched | Screen-position task. |
+| optsub00_InstallHandlers | matched | install handler table. Proposed name: `optsub00_InstallHandlers`. |
+| optsub00_DrawFixedSprites | matched | |
+| optsub00_ResetTitleBounce | matched | reset title bounce. Proposed name: `optsub00_ResetTitleBounce`. |
+| optsub00_DrawTitle | matched | title bounce + draw. Proposed name: `optsub00_DrawTitle`. |
+| optsub00_RedrawPage0/7EFC/7F40 | matched | redraw pages 0/1/2. Proposed name for page 0: `optsub00_RedrawPage0`. |
+| optsub00_SubmitTransSprite | matched | Submit a sprite and draw mode. |
+| optsub00_DrawRowHighlight | matched | Draw the current row highlight. Proposed name: `optsub00_DrawRowHighlight`. |
+| optsub00_DrawPage1Highlight | matched | Draw the page 1 highlight. |
+| optsub00_DrawOptionRows | matched | Draw the option rows and values. Proposed name: `optsub00_DrawOptionRows`. |
+| optsub00_DrawPage1 | matched | draw page 1 |
+| optsub00_DrawScreenPosControls | matched | Draw the position controls and offsets. |
+| optsub00_DrawSharedSprites | matched | Draw the shared sprite list. |
+| optsub00_DrawTextKind6/8908/8964/89CC | matched | text helpers |
+| optsub00_DrawSignedOffset | matched | Draw a signed offset. Proposed name: `optsub00_DrawSignedOffset`. |
+| optsub00_DrawGlyphs | matched | Place glyph sprites and their draw mode on the requested layer. Proposed name: `optsub00_DrawGlyphs`. |
+| optsub00_DrawPalettePreview | matched | Scan the palette preview and draw labels. |
+| optsub00_DrawPaletteQuad | matched | Draw a palette preview quad. Proposed name: `optsub00_DrawPaletteQuad`. |
 
 ## Page 1 input and title update
 
-`func_800E7960` advances task step 0 to 1. In step 1, back takes
+`optsub00_SoundPageTask` advances task step 0 to 1. In step 1, back takes
 precedence over select when both are pressed. Back resets the step
 and sets the task exit flag. Select advances `D_8009E744` through
 0–5, wraps to 0, and calls `Camera_CopyStageParamsToScratch` to copy the selected
 parameters into scratchpad. Every call redraws page 1 and returns 0,
 including the call that sets the exit flag.
 
-`func_800E7DA4` resets the title amplitude to `0x1000` and phase to
-`0x40`. On an unpaused update, `func_800E7DDC` calculates the
+`optsub00_ResetTitleBounce` resets the title amplitude to `0x1000` and phase to
+`0x40`. On an unpaused update, `optsub00_DrawTitle` calculates the
 absolute vertical offset, advances the phase by 2, and subtracts
 `0x20` from a positive amplitude. On paused updates it reuses the
 last offset. Both paths draw the offset title layer and the fixed
 layer.
 
 ## Matching notes
-- In `func_800E73C0`, a single-pass `do` block around the sprite code
+- In `optsub00_DrawSpriteListAtOffset`, a single-pass `do` block around the sprite code
   assignment keeps GCC from delaying the constant load until after the
   packet length store. The compiler then assigns both constants to the
   expected registers without fixed register declarations.
-- In `func_800E90CC`, multiplying the coordinate by the glyph width
+- In `optsub00_DrawPaletteQuad`, multiplying the coordinate by the glyph width
   in that order and writing each top vertex's X and Y together
   reproduces the register allocation and store order.
-- In `func_800E8E78`, initialize the signed halfword coordinate from
+- In `optsub00_DrawPalettePreview`, initialize the signed halfword coordinate from
   the word argument after initializing the index. This reproduces
   the order of the prologue while keeping the coordinate signed.
 - GetTPage results passed to a s16 parameter: keep the result in an `s32`
@@ -78,22 +78,22 @@ From the source comments; not yet described in the sections above.
 
 | Function | What it does |
 |---|---|
-| `func_800E75C4` | Return immediately. |
-| `func_800E7EFC` | Probably redraws option page 1. Proposed name: `optsub00_RedrawPage1`. |
-| `func_800E7F40` | Probably redraws option page 2. Proposed name: `optsub00_RedrawPage2`. |
-| `func_800E8908` | Draws text entry `idx` (kind 9). |
-| `func_800E8964` | Draws text entry `idx` (kind 2) with extra data D_800E9DBC. |
-| `func_800E89CC` | Draws text entry `idx` (kind 9) with caller-chosen mode. |
+| `optsub00_Nop` | Return immediately. |
+| `optsub00_RedrawPage1` | Probably redraws option page 1. Proposed name: `optsub00_RedrawPage1`. |
+| `optsub00_RedrawPage2` | Probably redraws option page 2. Proposed name: `optsub00_RedrawPage2`. |
+| `optsub00_DrawTextKind9` | Draws text entry `idx` (kind 9). |
+| `optsub00_DrawTextKind2` | Draws text entry `idx` (kind 2) with extra data D_800E9DBC. |
+| `optsub00_DrawTextKind9Mode` | Draws text entry `idx` (kind 9) with caller-chosen mode. |
 
 ## Page 1 drawing primitives
 
-`func_800E82F4` copies a semi-transparent green tile to the current
+`optsub00_DrawPage1Highlight` copies a semi-transparent green tile to the current
 primitive allocation pointer at `sp_NextPrim`. The tile is 56 by 24
 at (96, 60). It links the tile to ordering-table entry 6 using
 the low 24 bits of each link word, preserves the high byte, and
 advances the primitive pointer by 16 bytes.
 
-`func_800E8570` draws the selected page's sprite list first,
+`optsub00_DrawPage1` draws the selected page's sprite list first,
 then the shared list at `D_800E9EE4`. Both lists use the same
 texture page and terminate when the first halfword of an entry
 is −1. The routine draws text entries `0x14`, `0x16`, and
@@ -101,7 +101,7 @@ is −1. The routine draws text entries `0x14`, `0x16`, and
 
 ## Page 2 display position
 
-`func_800E7A48` saves the current display offsets in
+`optsub00_ScreenPosTask` saves the current display offsets in
 `D_800EA38C` and `D_800EA390` at task step 0, clears the
 repeat state, and advances to step 1. In step 1 it derives the
 repeat mask from the inverted pad halfword at `D_8009EB5A`.
@@ -120,7 +120,7 @@ Either exit clears task step `0x4E` and sets halfword `0x4C` to 1.
 
 Step 1 writes the resulting position and size (256 × 224) to
 both display rectangles before calling `Sound_Update`. Every
-step redraws page 2 with `func_800E7F40` and returns zero.
+step redraws page 2 with `optsub00_RedrawPage2` and returns zero.
 Only step 1 sets the direction passed to the redraw. It uses
 the held buttons in `g_PadHeld[0]` before processing repeats.
 On other steps the original passes through an incoming saved
@@ -128,7 +128,7 @@ register, so the highlight is unspecified.
 
 ### Page 2 drawing
 
-`func_800E8680` draws the sprite list at `D_800EA2BC` with
+`optsub00_DrawScreenPosControls` draws the sprite list at `D_800EA2BC` with
 the texture page from `GetTPage(0, 0, 512, 0)`. It advances by
 16 bytes per entry and stops when the first halfword is −1.
 
@@ -136,9 +136,9 @@ The routine then draws labels `0x1D`, `0x1E`, `0x1F`, and
 `0x20` using mode 3 when its selector equals 3, 4, 1, and 2
 respectively. The other labels use mode 0. It draws numeric
 values at (256, 80) and (256, 112), passing the signed X offset
-and the signed Y offset minus 8 to `func_800E8A24`.
+and the signed Y offset minus 8 to `optsub00_DrawSignedOffset`.
 
-`func_800E8A24` reserves the supplied X position for the sign.
+`optsub00_DrawSignedOffset` reserves the supplied X position for the sign.
 It draws the positive entry at `D_800E9DB4` or the negative
 entry at `D_800E9DB8`, leaving that position blank for zero.
 Digits start eight pixels to the right. If the magnitude is
@@ -149,7 +149,7 @@ draws only the units digit. Both digits use the table at
 
 ### Shared sprite primitive helper
 
-`func_800E7F74` consumes a 16-byte entry with X, Y, U, V,
+`optsub00_SubmitTransSprite` consumes a 16-byte entry with X, Y, U, V,
 width, height, CLUT X, and CLUT Y in successive halfwords.
 It keeps the low bytes of U and V and passes the signed CLUT
 coordinates to `GetClut`. The sprite uses RGB values of 128.
@@ -163,7 +163,7 @@ use the low 24 address bits and preserve the upper tag byte.
 
 ### Highlight tile selection
 
-`func_800E8160` draws a translucent green tile. It takes the
+`optsub00_DrawRowHighlight` draws a translucent green tile. It takes the
 rectangle's X, Y, width, and height from four consecutive
 halfwords in `D_800E9E74[index]`. When the index is at least
 4 and `D_800EA380` is zero, it instead uses rectangle
@@ -175,7 +175,7 @@ the primitive cursor by 16 bytes.
 
 ### Positioned sprite lists
 
-`func_800E73C0` walks 16-byte sprite records until the first
+`optsub00_DrawSpriteListAtOffset` walks 16-byte sprite records until the first
 halfword is −1. It adds the second and third arguments to each
 record's X and Y. The record supplies U and V as adjacent bytes,
 width and height at offsets 6 and 8, texture page at offset 10,
@@ -185,21 +185,21 @@ Each record consumes 32 bytes of primitive space. It inserts
 a 20-byte sprite and then a 12-byte draw-mode packet into
 ordering-table entry 1, so the draw mode is traversed first.
 The fourth argument supplies the draw-to-display flag.
-`func_800E7D74` draws the list at `D_800E9DD4` with zero
+`optsub00_DrawFixedSprites` draws the list at `D_800E9DD4` with zero
 coordinate offsets and the flag set.
 
 ### Separate sprite list at ordering-table entry 8
 
-`func_800E8814` obtains a texture page with
+`optsub00_DrawSharedSprites` obtains a texture page with
 `GetTPage(1, 0, 384, 0)` and walks the 16-byte sprite records
 at `D_800EA2EC` until a record begins with signed halfword −1.
 It passes each record and the same texture page to
-`func_800E7F74` with third argument 4. This places both packets
+`optsub00_SubmitTransSprite` with third argument 4. This places both packets
 for each sprite at ordering-table entry 8.
 
 ### Main options menu drawing
 
-`func_800E83EC` draws the sprite list at `D_800E9EB4` using
+`optsub00_DrawOptionRows` draws the sprite list at `D_800E9EB4` using
 `GetTPage(0, 0, 512, 0)`. The list uses 16-byte records
 terminated by an X halfword of −1. Text entries 1 and 2
 label the rows at Y 44 and 68. Their right-hand values use
@@ -213,7 +213,7 @@ and entries 4 and 5 move up to Y 92 and 116.
 
 ### Main options task entry and redraw
 
-`func_800E75CC` reads the task step at `0x4E` and dispatches
+`optsub00_MainMenu` reads the task step at `0x4E` and dispatches
 steps 0–5 through `jtbl_800E738C`. Step 0 polls
 `func_80068AA8(0)`. On result 2 or 6, it calls
 `func_80068C60(0, -1, 0)`, stores the low byte at
@@ -221,14 +221,14 @@ steps 0–5 through `jtbl_800E738C`. Step 0 polls
 whether that byte is nonzero. It then advances the task step.
 
 The common tail calls `Sound_Update`, rereads the task step,
-and redraws through `func_800E7EB0(step)` when the step is
+and redraws through `optsub00_RedrawPage0(step)` when the step is
 nonzero. That tail returns zero and also handles steps 6 and
 above. The input branch shared by several menu steps calls
 `Sound_KeyOnNote(10, 10)` and returns 1 before the redraw tail.
 
 ### Main options input priority
 
-Steps 1–5 of `func_800E75CC` test pressed inputs in the order
+Steps 1–5 of `optsub00_MainMenu` test pressed inputs in the order
 shown below. The input halfword is at `0x1F8001FC`. In every
 row, bit `0x2000` invokes the early return described above.
 
@@ -242,7 +242,7 @@ row, bit `0x2000` invokes the early return described above.
 
 ### Text glyph placement
 
-`func_800E8B6C` reads the initial X and Y from its descriptor,
+`optsub00_DrawGlyphs` reads the initial X and Y from its descriptor,
 the command pointer at offset 8, and the glyph table pointer
 at offset 12. It reads halfword commands until −1. Command −6
 skips the next three halfwords. Command −3 resets X to its initial
@@ -271,11 +271,11 @@ the glyph sprites, and it runs even for an empty stream.
 
 ### Palette preview scan
 
-`func_800E8E78` walks signed halfwords at `D_800E95E4`
+`optsub00_DrawPalettePreview` walks signed halfwords at `D_800E95E4`
 until −3. It advances the first argument's running coordinate
 by four per entry. Every nonzero entry consumes one palette
 byte through the pointer stored at `D_800E9CFC` and calls
-`func_800E90CC`. Zero entries consume no palette byte.
+`optsub00_DrawPaletteQuad`. Zero entries consume no palette byte.
 
 When the low byte of the running coordinate plus 32 is below
 64, the preview uses a separate index, started at zero the
@@ -284,7 +284,7 @@ the index and −1 as the middle arguments to the drawing helper.
 Outside the range it passes the signed running coordinate and 4.
 Once started, the index advances on each entry, including zeros.
 
-After the scan, `func_800E8E78` draws text only when the current
+After the scan, `optsub00_DrawPalettePreview` draws text only when the current
 task's halfword at `0x4C` is zero. The second argument selects
 which command streams to draw. The labels share Y 166, texture
 page 6, and the glyph table at `D_800E9348`. The renderer uses
@@ -299,7 +299,7 @@ per-glyph palette mode 1.
 
 ### Palette preview quads
 
-`func_800E90CC` skips drawing when the low byte of the second
+`optsub00_DrawPaletteQuad` skips drawing when the low byte of the second
 and third arguments' sum is in 65–191. It reads the glyph's
 width and height from its five-byte record in `D_800E9348`.
 

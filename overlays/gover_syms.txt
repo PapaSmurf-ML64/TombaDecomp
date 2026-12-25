@@ -4,3 +4,12 @@ func_800E78B0 = 0x800E78B0; // type:label
 func_800E78F0 = 0x800E78F0; // type:label
 func_800E7960 = 0x800E7960; // type:label
 func_800E7A10 = 0x800E7A10; // type:label
+
+// Named functions
+gover_InitCamera = 0x800E73A4; // type:func
+gover_InitLighting = 0x800E74F4; // type:func
+gover_LetterHop = 0x800E7658; // type:func
+gover_LetterUpdate = 0x800E7764; // type:func
+gover_DrawLetters = 0x800E7B00; // type:func
+gover_Mode0 = 0x800E7CDC; // type:func
+gover_Mode1 = 0x800E7E68; // type:func

@@ -31,12 +31,12 @@ s32 rand(void);
 extern void *D_80010850[];
 extern void *D_8001086C[];
 extern void *D_80010860[];
-void func_800E91CC(Obj *obj);
-void func_800ED05C(Obj *obj, s16 x, s16 y, s16 flags);
+void info2_UpdateDirAnim(Obj *obj);
+void info2_PushOutOfCell(Obj *obj, s16 x, s16 y, s16 flags);
 extern u8 D_8009BCDD;
 void Obj_SetVelocityFromAngle2(Obj *obj, s32 angle, s32 speed);
 void Pad_AnalogToButtons(void);
-void func_800EA1F0(Obj *obj);
+void info2_PlayerRectTriggerCheck(Obj *obj);
 extern u16 D_1F8001FE;
 extern u8 D_8009EB58[];
 extern u16 D_800FDCB8[][6];
@@ -44,7 +44,7 @@ extern u8 *D_800FDCB0;
 extern u16 *D_1F800390;
 extern u8 *D_1F800394;
 extern u16 LoadClut(void *clut, s32 x, s32 y);
-extern void func_800EBE5C(s32 layer, u8 *buf);
+extern void info2_MapCopyLayer(s32 layer, u8 *buf);
 extern u8 *D_800FDCB4;
 extern s16 *D_800A53BC;
 extern s16 D_800FDBDC[][4];
@@ -52,11 +52,11 @@ extern Obj **D_1F80021C;
 
 /* Third source file of the info2 overlay: its rodata starts a new object at
  * 0x800E782C (jtbl_800E782C). The text boundary is provisional: the file
- * starts after func_800EBE5C, at or before func_800ED18C. Later jump tables
+ * starts after info2_MapCopyLayer, at or before info2_MapResolveSlope. Later jump tables
  * suggest more objects further on. */
 
 /* Resolve a map cell, retrying type 9 at the neighboring sample. */
-s32 func_800ED18C(Obj *obj, s32 x, s32 y, s32 angle) {
+s32 info2_MapResolveSlope(Obj *obj, s32 x, s32 y, s32 angle) {
     s16 px = x, py = y;
     s16 flags = angle;
     s32 flag;
@@ -89,7 +89,7 @@ s32 func_800ED18C(Obj *obj, s32 x, s32 y, s32 angle) {
         /* Keep the second coordinate and lookup in v0, apart from the saved low bits. */
         register s32 sample __asm__("v0");
 
-        func_800ED05C(obj, x, y, angle);
+        info2_PushOutOfCell(obj, x, y, angle);
         py = D_1F800074;
         sample = D_1F800070;
         px = sample;
@@ -164,7 +164,7 @@ s32 func_800ED18C(Obj *obj, s32 x, s32 y, s32 angle) {
 
 /* Sets unk68 if the map cell at (x, y) has flag 0x80 (8-pixel cells,
    g_MapView.w cells per row). */
-void func_800ED440(Obj *obj, s16 x, s16 y) {
+void info2_MapCellFlag(Obj *obj, s16 x, s16 y) {
     if (!(obj->active & 4)) {
 #ifdef VERSION_EU
         s32 row = ((y - 0x30) >> 3) * *(u16 *)((u8 *)&g_MapView + 0xC);
@@ -182,7 +182,7 @@ extern s16 D_800FDCF4[][4], D_800FDD44[];
 extern void *D_80106448[];
 
 /* Start the animation and process the object’s progress trigger. */
-void func_800ED4BC(Obj *obj) {
+void info2_NpcProgressTrigger(Obj *obj) {
     s32 ready;
 
     switch (obj->substate2) {
@@ -226,17 +226,17 @@ void func_800ED4BC(Obj *obj) {
 
 extern SAnimSet32 D_80106458[];
 
-/* Object update: animate, run sub-state 0 (func_800ED4BC) or 2 (switch to
+/* Object update: animate, run sub-state 0 (info2_NpcProgressTrigger) or 2 (switch to
    the type's animation once), then show it (unk6B = 0x80) only when it
    matches the player's current selector D_800A5403. */
-void func_800ED654(Obj *obj) {
+void info2_NpcCheckSelector(Obj *obj) {
     s32 c;
 
     Obj_DispatchIfVisible(obj);
     c = obj->variant * 2;
     switch (obj->substate) {
     case 0:
-        func_800ED4BC(obj);
+        info2_NpcProgressTrigger(obj);
         break;
     case 2:
         if (obj->substate2 == 0) {
@@ -260,7 +260,7 @@ show:
 }
 
 /* Initialize the interaction from saved progress and update its animation. */
-void func_800ED748(Obj *obj) {
+void info2_NpcInitFromProgress(Obj *obj) {
     switch (obj->state) {
     case 0: {
         u32 model;
@@ -284,7 +284,7 @@ void func_800ED748(Obj *obj) {
         break;
     }
     case 1:
-        func_800ED654(obj);
+        info2_NpcCheckSelector(obj);
         break;
     case 2:
         if (obj->substate2 == 0) {
@@ -302,7 +302,7 @@ void func_800ED748(Obj *obj) {
 extern s16 D_800FDD54[][4], D_800FDD56[][4];
 
 /* Open the dialogue on contact, wait for it to finish, and restore player control. */
-void func_800ED8B0(Obj *obj) {
+void info2_NpcDialogueUpdate(Obj *obj) {
     s16 unused[4];  /* Retain the eight bytes of local stack space. */
     s32 state = obj->substate2;
 
@@ -377,9 +377,9 @@ extern s16 D_800FDD58[][4];
 extern void *D_800122FC[];
 
 /* Object task: 0 = init (collision box 4/8/8/32, animation from the global
-   table via D_800FDD58), 1 = animate + update (func_800ED8B0), 2 = advance,
+   table via D_800FDD58), 1 = animate + update (info2_NpcDialogueUpdate), 2 = advance,
    3 = free. */
-void func_800EDAC8(Obj *obj) {
+void info2_ObjTask(Obj *obj) {
     u8 state = obj->state;
     u32 t;
 
@@ -404,7 +404,7 @@ void func_800EDAC8(Obj *obj) {
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
-        func_800ED8B0(obj);
+        info2_NpcDialogueUpdate(obj);
         break;
     case 2:
         obj->state = state + 1;
@@ -416,13 +416,13 @@ void func_800EDAC8(Obj *obj) {
 }
 
 /* Sets the animation from the object's own set (by unk3), entry `anim`. */
-void func_800EDBE8(Obj *obj, u16 anim, s16 frame) {
+void info2_SetOwnAnim(Obj *obj, u16 anim, s16 frame) {
     obj->anim = D_800FDD84[obj->subtype].anims[anim];
     Anim_Step(obj, frame);
 }
 
 /* Changes animation to unk2E + anim unless it is already playing. */
-void func_800EDC3C(Obj *obj, s16 anim, s16 frame) {
+void info2_SetDirAnimIfChangedA(Obj *obj, s16 anim, s16 frame) {
     u16 i = obj->dirFlags + anim;
 
     if ((s16)i != obj->lastAnimIndex) {
@@ -434,7 +434,7 @@ void func_800EDC3C(Obj *obj, s16 anim, s16 frame) {
 
 /* Animation sub-state: on entry switch to animation unk2E of set unk3 if it
    changed, then keep animating. */
-void func_800EDCC4(Obj *obj) {
+void info2_AnimSubState(Obj *obj) {
     s16 anim;
 
     switch (obj->substate2) {
@@ -455,7 +455,7 @@ void func_800EDCC4(Obj *obj) {
 
 
 /* Move vertically and reverse at the Y limits. */
-void func_800EDD78(Obj *obj) {
+void info2_PatrolVertA(Obj *obj) {
     s16 anim;
 
     switch (obj->substate2) {
@@ -503,7 +503,7 @@ void func_800EDD78(Obj *obj) {
 }
 
 /* Move horizontally and reverse at the X limits. */
-void func_800EDFA0(Obj *obj) {
+void info2_PatrolHorizA(Obj *obj) {
     s16 anim;
 
     switch (obj->substate2) {
@@ -551,7 +551,7 @@ void func_800EDFA0(Obj *obj) {
 }
 
 /* Move diagonally and reverse at the Y limits. */
-void func_800EE1C0(Obj *obj) {
+void info2_PatrolDiagYA(Obj *obj) {
     s16 anim;
 
     switch (obj->substate2) {
@@ -602,7 +602,7 @@ void func_800EE1C0(Obj *obj) {
 }
 
 /* Move diagonally and reverse at the X limits. */
-void func_800EE420(Obj *obj) {
+void info2_PatrolDiagXA(Obj *obj) {
     s16 anim;
 
     switch (obj->substate2) {
@@ -653,11 +653,11 @@ void func_800EE420(Obj *obj) {
 }
 
 /* Return immediately. */
-void func_800EE67C(void) {
+void info2_Nop1(void) {
 }
 
 /* Return immediately. */
-void func_800EE684(void) {
+void info2_Nop2(void) {
 }
 
 extern u8 D_8009C24D, D_8009C24E, D_8009C254, D_8009C256, D_8009C25A;
@@ -688,7 +688,7 @@ extern u8 D_8009C30C, D_8009C32D;
 }
 
 /* Select the interaction by variant and progress. Return whether the caller should continue. */
-s16 func_800EE68C(Obj *obj) {
+s16 info2_SelectVariantInteraction(Obj *obj) {
     SPos pos;
     s16 count;
 
@@ -901,7 +901,7 @@ s16 func_800EE68C(Obj *obj) {
 extern u8 D_8009C138, D_8009C346;
 
 /* Face the player, handle follow-up messages and restore the saved direction. */
-void func_800EED68(Obj *obj) {
+void info2_TalkFaceAndRestoreA(Obj *obj) {
     SPos pos;
 
     switch (obj->substate2) {
@@ -929,7 +929,7 @@ void func_800EED68(Obj *obj) {
         }
         obj->onFlaggedCell = state;
         obj->substate2++;
-        if (!func_800EE68C(obj)) {
+        if (!info2_SelectVariantInteraction(obj)) {
             D_8009BCAA = 0;
             *lock = 0;
             D_800A5444 = 0;
@@ -1053,9 +1053,9 @@ void func_800EED68(Obj *obj) {
     }
 }
 
-/* Probably: character task by unk5, as func_800F3F70: in mode 0 the
+/* Probably: character task by unk5, as info2_CharUpdateD: in mode 0 the
    animation for unk2E is only restarted when it differs from unkD2. */
-void func_800EF270(Obj *obj) {
+void info2_CharUpdateA(Obj *obj) {
     switch (obj->substate) {
     case 0:
         switch ((u16)obj->unkB8) {
@@ -1078,16 +1078,16 @@ void func_800EF270(Obj *obj) {
             }
             break;
         case 1:
-            func_800EDD78(obj);
+            info2_PatrolVertA(obj);
             break;
         case 2:
-            func_800EDFA0(obj);
+            info2_PatrolHorizA(obj);
             break;
         case 3:
-            func_800EE1C0(obj);
+            info2_PatrolDiagYA(obj);
             break;
         case 4:
-            func_800EE420(obj);
+            info2_PatrolDiagXA(obj);
             break;
         case 5:
         case 6:
@@ -1099,7 +1099,7 @@ void func_800EF270(Obj *obj) {
         }
         break;
     case 1:
-        func_800EED68(obj);
+        info2_TalkFaceAndRestoreA(obj);
         break;
     case 2:
         Anim_Tick(obj);
@@ -1121,7 +1121,7 @@ void func_800EF270(Obj *obj) {
 extern SBoxAttr D_800FDD7C[];
 
 /* Object init from box/type table D_800FDD7C; hidden while unkB6 is set. */
-void func_800EF448(Obj *obj) {
+void info2_CharInitTableFDD7C(Obj *obj) {
     obj->unk6C = D_800FDD7C[obj->subtype].box[0];
     obj->unk6E = D_800FDD7C[obj->subtype].box[1];
     obj->unk70 = D_800FDD7C[obj->subtype].box[2];
@@ -1141,18 +1141,18 @@ void func_800EF448(Obj *obj) {
     obj->state++;
 }
 
-/* Object task: 0 = init (func_800EF448), 1 = animate + update (func_800EF270),
+/* Object task: 0 = init (info2_CharInitTableFDD7C), 1 = animate + update (info2_CharUpdateA),
    2 = advance, 3 = free (Actor_FreeType2). */
-void func_800EF5B0(Obj *obj) {
+void info2_CharTaskA(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
     case 0:
-        func_800EF448(obj);
+        info2_CharInitTableFDD7C(obj);
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
-        func_800EF270(obj);
+        info2_CharUpdateA(obj);
         break;
     case 2:
         obj->state = state + 1;
@@ -1167,7 +1167,7 @@ extern STypeAttr D_800FDDC4[];
 
 /* Object init from type table D_800FDDC4: animation by unkB4; hidden (unk6B = 0)
    when unkB6 is set. */
-void func_800EF658(Obj *obj) {
+void info2_CharInitTableFDDC4(Obj *obj) {
     obj->unk1E = D_800FDDC4[obj->subtype].unk1E;
     *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDDC4[obj->subtype].idx];
     obj->unkD = 1;
@@ -1188,7 +1188,7 @@ void func_800EF658(Obj *obj) {
 
 /* Probably sets full brightness if the object matches the selected
    character (D_800A5403), otherwise darkens it; then finishes the task. */
-void func_800EF75C(Obj *obj) {
+void info2_CharSetSelectHighlightA(Obj *obj) {
     if (D_800A5403 != 0) {
         if (D_800A5403 == (u8)obj->unkB6) {
             obj->brightness = 0x80;
@@ -1205,7 +1205,7 @@ void func_800EF75C(Obj *obj) {
 }
 
 /* Initialize the character, update its selection highlight, or release it. */
-void func_800EF7C0(Obj *obj) {
+void info2_CharTaskSelectA(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -1254,7 +1254,7 @@ void func_800EF7C0(Obj *obj) {
 extern STypeAttr D_800FDDD0[];
 
 /* Initialize the character from D_800FDDD0. */
-void func_800EF984(Obj *obj) {
+void info2_CharInitTableFDDD0(Obj *obj) {
     obj->unk1E = D_800FDDD0[obj->subtype].unk1E;
     *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDDD0[obj->subtype].idx];
     obj->unkD = 1;

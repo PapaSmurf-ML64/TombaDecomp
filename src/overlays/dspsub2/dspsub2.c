@@ -14,17 +14,17 @@ extern s32 close(s32 fd);
 s32 _card_info(s32 channel);
 s32 _card_clear(s32 channel);
 s32 _card_load(s32 channel);
-s32 func_800E7C6C(void);
-s32 func_800E7CF0(void);
-void func_800E7D74(void);
-void func_800E7DCC(void);
+s32 dspsub2_CardOpenEvents(void);
+s32 dspsub2_CardWaitEvent(void);
+void dspsub2_CardClearEvents(void);
+void dspsub2_CardClearSwEvents(void);
 
 /* Poll the selected card and load it if the saved status needs refreshing. */
-s32 func_800E7594(CardState *card, s32 slot) {
+s32 dspsub2_CardPoll(CardState *card, s32 slot) {
     s32 channel = slot ? 16 : 0;
 
     _card_info(channel);
-    switch (func_800E7C6C()) {
+    switch (dspsub2_CardOpenEvents()) {
     case 0:
         if (card->status > 0) {
             return 0;
@@ -37,9 +37,9 @@ s32 func_800E7594(CardState *card, s32 slot) {
         if (card->status == -1) {
             return 1;
         }
-        func_800E7DCC();
+        dspsub2_CardClearSwEvents();
         _card_clear(channel);
-        func_800E7CF0();
+        dspsub2_CardWaitEvent();
         break;
     case 2:
         card->status = 0;
@@ -49,9 +49,9 @@ s32 func_800E7594(CardState *card, s32 slot) {
         card->status = 0;
         return -2;
     }
-    func_800E7D74();
+    dspsub2_CardClearEvents();
     _card_load(channel);
-    switch (func_800E7C6C()) {
+    switch (dspsub2_CardOpenEvents()) {
     case 0:
 #ifndef VERSION_JP
         card->lastPoll = -2;
@@ -98,10 +98,10 @@ char *strncpy(char *, const char *, s32);
 char *strstr(const char *, const char *);
 CardEntry *func_8005B4CC(char *, CardEntry *);
 CardEntry *nextfile(CardEntry *);
-s32 func_800E7ACC(char *, void *, s32, s32);
+s32 dspsub2_CardReadFile(char *, void *, s32, s32);
 
 /* Scan card files, collect save summaries and assign unused save numbers. */
-s32 func_800E7714(CardState *card, s32 channel) {
+s32 dspsub2_CardScanFiles(CardState *card, s32 channel) {
     struct {
         CardEntry entry;
         s16 used[15];
@@ -136,7 +136,7 @@ s32 func_800E7714(CardState *card, s32 channel) {
                 strncat(D_800F5C68, scan.entry.name, 20);
                 card->slots[block] = 1;
                 strncpy(card->names[block], scan.entry.name, 20);
-                func_800E7ACC(D_800F5C68, D_800F5C88, 512, 128);
+                dspsub2_CardReadFile(D_800F5C68, D_800F5C88, 512, 128);
 #ifdef VERSION_JP
                 summary = &D_800F6088[0][block];
 #else
@@ -197,7 +197,7 @@ s32 func_800E7714(CardState *card, s32 channel) {
 
 /* Reads `size` bytes at `offset` of a memory card file, 3 attempts.
    Returns 0 on success, -1 on failure. */
-s32 func_800E7ACC(char *name, void *buf, s32 offset, s32 size) {
+s32 dspsub2_CardReadFile(char *name, void *buf, s32 offset, s32 size) {
     s32 tries;
     s32 fd;
 
@@ -215,7 +215,7 @@ s32 func_800E7ACC(char *name, void *buf, s32 offset, s32 size) {
 }
 
 /* Try creating or writing a memory card file up to three times. */
-s32 func_800E7B98(char *name, void *buf, s32 size, s32 blocks) {
+s32 dspsub2_CardWriteFile(char *name, void *buf, s32 size, s32 blocks) {
     /* Keep the block count intact so GCC builds the mode on each retry. */
     register s32 count asm("s6") = blocks;
     s32 tries;
@@ -246,7 +246,7 @@ s32 func_800E7B98(char *name, void *buf, s32 size, s32 blocks) {
 
 /* Waits for one of the four card events; returns 0 = done, 1 = error,
    2 = timeout, 3 = new card (probably). */
-s32 func_800E7C6C(void) {
+s32 dspsub2_CardOpenEvents(void) {
     while (1) {
         if (TestEvent(D_8009E474) == 1) {
             return 0;
@@ -265,7 +265,7 @@ s32 func_800E7C6C(void) {
 
 /* Waits for one of the four card events; returns 0 = done, 1 = error,
    2 = timeout, 3 = new card (probably). */
-s32 func_800E7CF0(void) {
+s32 dspsub2_CardWaitEvent(void) {
     while (1) {
         if (TestEvent(D_8009E45C) == 1) {
             return 0;
@@ -283,7 +283,7 @@ s32 func_800E7CF0(void) {
 }
 
 /* Clears the four hardware card events. */
-void func_800E7D74(void) {
+void dspsub2_CardClearEvents(void) {
     TestEvent(D_8009E474);
     TestEvent(D_8009E478);
     TestEvent(D_8009E47C);
@@ -291,7 +291,7 @@ void func_800E7D74(void) {
 }
 
 /* Clear the four software card events. */
-void func_800E7DCC(void) {
+void dspsub2_CardClearSwEvents(void) {
     TestEvent(D_8009E45C);
     TestEvent(D_8009E460);
     TestEvent(D_8009E464);
@@ -301,7 +301,7 @@ void func_800E7DCC(void) {
 extern s32 CloseEvent(s32 ev);
 
 /* Close both card event sets in a single critical section. */
-void func_800E7E24(void) {
+void dspsub2_CardCloseEvents(void) {
     EnterCriticalSection();
     CloseEvent(D_8009E474);
     CloseEvent(D_8009E478);

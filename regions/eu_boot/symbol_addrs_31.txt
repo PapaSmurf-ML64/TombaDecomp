@@ -1,16 +1,16 @@
 // Symbol addresses for SCES_013.31 boot launcher (aliased to SCES_013.30 names)
-func_800114A0 = 0x800114A4; // type:func
-func_80011668 = 0x8001166C; // type:func
-func_80011804 = 0x80011808; // type:func
-func_80011C5C = 0x80011C60; // type:func
-func_80011E54 = 0x80011E58; // type:func
-func_80011EC0 = 0x80011EC4; // type:func
-func_80011F24 = 0x80011F28; // type:func
-func_80012040 = 0x80012044; // type:func
-func_80012098 = 0x8001209C; // type:func
-func_80012104 = 0x80012108; // type:func
-func_8001217C = 0x80012180; // type:func
-func_800121D8 = 0x800121DC; // type:func
+euBoot_DrawMenu = 0x800114A4; // type:func
+euBoot_SubmitSprite = 0x8001166C; // type:func
+euBoot_DrawFlagBanner = 0x80011808; // type:func
+euBoot_ShowSplashScreen = 0x80011C60; // type:func
+euBoot_PadInit = 0x80011E58; // type:func
+euBoot_AnalogAxisToDir = 0x80011EC4; // type:func
+euBoot_PadReadButtons = 0x80011F28; // type:func
+euBoot_PadUpdate = 0x80012044; // type:func
+euBoot_LoadTim = 0x8001209C; // type:func
+euBoot_PlaySfx = 0x80012108; // type:func
+euBoot_SoundStopAll = 0x80012180; // type:func
+euBoot_SoundInit = 0x800121DC; // type:func
 func_800123C0 = 0x800123C4; // type:func
 func_800123D0 = 0x800123D4; // type:func
 func_800123E0 = 0x800123E4; // type:func
@@ -166,3 +166,9 @@ D_31_800AF0BA = 0x800AF0BA; // absolute:True
 D_31_800AF0C0 = 0x800AF0C0; // absolute:True
 D_31_800B1218 = 0x800B1218; // absolute:True
 D_31_800B1224 = 0x800B1224; // absolute:True
+
+// Named functions
+euBoot_ExecLanguageMain = 0x80010B48; // type:func
+euBoot_InitGfxAndPad = 0x80010C2C; // type:func
+euBoot_SetupDisplayEnvs = 0x80010CCC; // type:func
+euBoot_Main = 0x80010E50; // type:func

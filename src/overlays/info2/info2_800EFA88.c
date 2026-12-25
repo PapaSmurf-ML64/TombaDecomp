@@ -30,11 +30,11 @@ s32 rand(void);
 extern void *D_80010850[];
 extern void *D_8001086C[];
 extern void *D_80010860[];
-void func_800E91CC(Obj *obj);
+void info2_UpdateDirAnim(Obj *obj);
 extern u8 D_8009BCDD;
 void Obj_SetVelocityFromAngle2(Obj *obj, s32 angle, s32 speed);
 void Pad_AnalogToButtons(void);
-void func_800EA1F0(Obj *obj);
+void info2_PlayerRectTriggerCheck(Obj *obj);
 extern u16 D_1F8001FE;
 extern u8 D_8009EB58[];
 extern u16 D_800FDCB8[][6];
@@ -42,7 +42,7 @@ extern u8 *D_800FDCB0;
 extern u16 *D_1F800390;
 extern u8 *D_1F800394;
 extern u16 LoadClut(void *clut, s32 x, s32 y);
-extern void func_800EBE5C(s32 layer, u8 *buf);
+extern void info2_MapCopyLayer(s32 layer, u8 *buf);
 extern u8 *D_800FDCB4;
 extern u8 D_1F8001A5, D_800A5401;
 extern s16 *D_800A53BC;
@@ -60,13 +60,13 @@ extern STypeAttr D_800FDDC4[];
 extern STypeAttr D_800FDDD0[];
 
 /* Source file of the info2 overlay whose rodata starts at 0x800E78F0 (jtbl_800E78F0).
- * The text boundary is provisional: the file starts after func_800EF270, at or
- * before func_800EFA88. */
+ * The text boundary is provisional: the file starts after info2_CharUpdateA, at or
+ * before info2_CharSetVariantE2. */
 
 /* Probably: place the object by progress counter D_8009C310: at 2 it
    becomes variant 0xB at (-4, 0x193), at 3 variant 0xC at (-3, 0x193),
    each time with unkE = 2. Nothing changes if the variant is already set. */
-void func_800EFA88(Obj *obj) {
+void info2_CharSetVariantE2(Obj *obj) {
     switch (D_8009C310) {
     case 0:
     case 1:
@@ -91,11 +91,11 @@ void func_800EFA88(Obj *obj) {
     }
 }
 
-/* Probably: in mode 5 (unkB8) place the object as func_800EFA88 does, then
+/* Probably: in mode 5 (unkB8) place the object as info2_CharSetVariantE2 does, then
    show it (unk6B = 0x80) when the map selection D_800A5403 is 0 and unkB6
    is 0, or when D_800A5403 equals unkB6's low byte; else hide it. Then
    mark it active and draw it. */
-void func_800EFB10(Obj *obj) {
+void info2_CharDrawActive(Obj *obj) {
     if ((u16)obj->unkB8 == 5) {
         switch (D_8009C310) {
         case 0:
@@ -135,10 +135,10 @@ void func_800EFB10(Obj *obj) {
     ObjList3_Push(obj);
 }
 
-void func_800EFB10(Obj *obj);
+void info2_CharDrawActive(Obj *obj);
 
 /* Initialize the character, run its update and release it. */
-void func_800EFC0C(Obj *obj) {
+void info2_CharTaskB(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -161,7 +161,7 @@ void func_800EFC0C(Obj *obj) {
         obj->state++;
         break;
     case 1:
-        func_800EFB10(obj);
+        info2_CharDrawActive(obj);
         break;
     case 2:
         obj->state = state + 1;
@@ -175,7 +175,7 @@ void func_800EFC0C(Obj *obj) {
 extern STypeAttr D_800FDE04[];
 
 /* Initialize the character from D_800FDE04. */
-void func_800EFD80(Obj *obj) {
+void info2_CharInitTableFDE04(Obj *obj) {
     obj->unk1E = D_800FDE04[obj->subtype].unk1E;
     *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDE04[obj->subtype].idx];
     obj->unkD = 1;

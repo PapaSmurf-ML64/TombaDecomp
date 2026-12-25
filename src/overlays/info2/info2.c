@@ -52,7 +52,7 @@ typedef struct STypeAttr {
 extern void (*D_8007C5D4[])(Obj *obj);
 
 /* Dispatch the next update and test the three player trigger windows. */
-void func_800E7E70(Obj *obj) {
+void info2_AreaTrigger0(Obj *obj) {
     u8 state = obj->substate;
     s16 x, y;
 
@@ -92,7 +92,7 @@ void func_800E7E70(Obj *obj) {
 
 /* Object sub-state machine: 0 = wait for the game-state flag, 1 = track the
    player's height (Event_TryStart) and run the per-type handler, 2 = done. */
-void func_800E7FE0(Obj *obj) {
+void info2_AreaTrigger1(Obj *obj) {
     u8 state = obj->substate;
     s16 y;
 
@@ -118,8 +118,8 @@ void func_800E7FE0(Obj *obj) {
     }
 }
 
-/* Like func_800E8388 with different player x/y trigger windows. */
-void func_800E80E0(Obj *obj) {
+/* Like info2_AreaTrigger4 with different player x/y trigger windows. */
+void info2_AreaTrigger2(Obj *obj) {
     u8 state = obj->substate;
     s16 x;
 
@@ -150,7 +150,7 @@ void func_800E80E0(Obj *obj) {
 }
 
 /* Run the event when the player enters one of the three trigger windows. */
-void func_800E821C(Obj *obj) {
+void info2_AreaTrigger3(Obj *obj) {
     u8 state = obj->substate;
     s16 x;
 
@@ -185,9 +185,9 @@ void func_800E821C(Obj *obj) {
 }
 
 
-/* Like func_800E7FE0, but the player-height triggers also need the player
+/* Like info2_AreaTrigger1, but the player-height triggers also need the player
    x inside a window. */
-void func_800E8388(Obj *obj) {
+void info2_AreaTrigger4(Obj *obj) {
     u8 state = obj->substate;
     s16 y;
 
@@ -218,7 +218,7 @@ void func_800E8388(Obj *obj) {
 }
 
 /* Select dialogue by area and player position, then run the NPC update. */
-void func_800E84BC(Obj *obj) {
+void info2_AreaNpcSelect(Obj *obj) {
     u8 state = obj->substate;
 
     switch (state) {
@@ -261,14 +261,14 @@ void func_800E84BC(Obj *obj) {
 
 /* Sets an object's animation from animation set `set`, entry `anim`, then
    starts it at frame `frame`. */
-void func_800E8648(Obj *obj, s16 set, s16 anim, s16 frame) {
+void info2_SetObjAnimFromSet(Obj *obj, s16 set, s16 anim, s16 frame) {
     obj->anim = D_800FDBD8[set].anims[anim];
     Anim_Step(obj, frame);
 }
 
 /* Probably an object init step: copies per-type attributes (unk1E, a
    scratchpad table entry, animation 0x20 of its set) and advances state. */
-void func_800E86A0(Obj *obj) {
+void info2_InitObjFromTypeTable(Obj *obj) {
     obj->unk1E = D_800FDBD4[obj->subtype].unk0;
     *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDBD6[obj->subtype].unk0];
     obj->anim = D_800FDBD8[obj->subtype].anims[0x20];
@@ -279,7 +279,7 @@ void func_800E86A0(Obj *obj) {
 /* Child-object update: animate and follow the parent (unk90) position,
    keeping its own y while D_8009C618 == 3; inherit byte 1 from the parent
    or the player. */
-void func_800E8758(Obj *obj) {
+void info2_ChildSyncState(Obj *obj) {
     Obj *p;
 
     Obj_DispatchIfVisible(obj);
@@ -299,7 +299,7 @@ void func_800E8758(Obj *obj) {
 
 
 /* Initialize the subtype-zero child and follow its parent while active. */
-void func_800E87F4(Obj *obj) {
+void info2_ChildFollowParent(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -341,7 +341,7 @@ void func_800E87F4(Obj *obj) {
 }
 
 /* Spawn a type-0x3A child at the parent position and one layer above it. */
-void func_800E8994(Obj *obj) {
+void info2_SpawnChild3A(Obj *obj) {
     Obj *child = Actor_AllocType3();
     u8 layer;
 
@@ -372,7 +372,7 @@ extern void *D_80010818, *D_8001081C, *D_80010820, *D_80010824, *D_80010828,
 
 /* Set the animation for mode (0 to 2, others like 0) and the facing
    direction dir & 7, then start it. */
-void func_800E8A30(Obj *obj, s16 mode, u16 dir) {
+void info2_SetModeDirAnim(Obj *obj, s16 mode, u16 dir) {
     switch (mode) {
     case 0:
         switch (dir & 7) {
@@ -498,7 +498,7 @@ extern u8 D_8009BCD8;
    5, 8 and 0x13 by D_8009BCEA is overwritten by facing 6; the player then
    enters state 1, substate 0x63 (state 4, substate 5 when D_8009C618 is
    3). */
-void func_800E8CF8(Obj *obj) {
+void info2_PlayerInitFromMode(Obj *obj) {
     u8 *state;
     u8 *p;
     u8 unused[8]; /* Preserve the original stack frame. */
@@ -552,7 +552,7 @@ void func_800E8CF8(Obj *obj) {
         obj->model = D_1F8002F0[0];
         obj->anim = D_80010814;
         Anim_ReloadCountdown(obj);
-        func_800E8994(obj);
+        info2_SpawnChild3A(obj);
         D_800A5403 = 0;
         switch (g_Stage) {
         case 5:
@@ -607,7 +607,7 @@ extern void *D_80010860[];
 /* Idle animation by D_8009C377: pick a facing column from unk2E, then start
    animation 0x5A (randomly), 0x5B or 0x5C when it is not already playing,
    and advance the animation. */
-void func_800E8FC4(Obj *obj) {
+void info2_PlayerIdleAnimStep(Obj *obj) {
     s16 column;
 
     /* One assignment per case: the extra references give column the
@@ -688,7 +688,7 @@ void func_800E8FC4(Obj *obj) {
 /* Set the state-block animation id from unk2E (plus 0x10 while the
    button in D_1F8003C4 is held) and, when it changed, start the matching
    animation for direction unk2E. */
-void func_800E91CC(Obj *obj) {
+void info2_UpdateDirAnim(Obj *obj) {
     if (g_PadHeld[0] & D_1F8003C4) {
         u16 id;
 
@@ -810,10 +810,10 @@ void func_800E91CC(Obj *obj) {
     *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
 }
 
-/* As func_800E8A30, but only when the state-block animation id (0x2C)
+/* As info2_SetModeDirAnim, but only when the state-block animation id (0x2C)
    differs from the current one (0x2E): store dir + (mode << 3) as the new id,
    set and start the animation, then make it current. */
-void func_800E9490(Obj *obj, s16 mode, u16 dir) {
+void info2_SetAnimAndActivate(Obj *obj, s16 mode, u16 dir) {
     if (*(u16 *)(D_8009B698 + 0x2C) != *(u16 *)(D_8009B698 + 0x2E)) {
         *(u16 *)(D_8009B698 + 0x2C) = dir + (mode << 3);
         switch (mode) {
@@ -939,7 +939,7 @@ void func_800E9490(Obj *obj, s16 mode, u16 dir) {
 #ifndef VERSION_JP
 /* Probably sets the 8-way direction code in unk2E from pad input (keeps
    bits 0-2 as the previous facing) while unkAC < 2. */
-void func_800E9794(Obj *obj) {
+void info2_DirFromPad(Obj *obj) {
     volatile u16 *pad;
     u16 f;
 
@@ -977,11 +977,11 @@ void func_800E9794(Obj *obj) {
 #ifdef VERSION_JP
 extern u16 D_1F8003C8;
 #endif
-void func_800E91CC(Obj *obj);
-s32 func_800ED18C(Obj *obj, s32 x, s32 y, s32 angle);
+void info2_UpdateDirAnim(Obj *obj);
+s32 info2_MapResolveSlope(Obj *obj, s32 x, s32 y, s32 angle);
 
 /* Update controller-driven movement and consume the contact state. */
-void func_800E9880(Obj *obj) {
+void info2_PadMove(Obj *obj) {
     if (D_8009BCA2 != 0) {
         u8 phase = obj->substate2;
 
@@ -994,7 +994,7 @@ void func_800E9880(Obj *obj) {
             u16 direction;
             s32 speed;
 
-            func_800E91CC(obj);
+            info2_UpdateDirAnim(obj);
             Anim_Tick(obj);
             direction = obj->dirFlags;
             if (direction & 8) {
@@ -1012,7 +1012,7 @@ void func_800E9880(Obj *obj) {
             }
             Obj_SetVelocityFromAngle(obj, (s16)obj->unkB6, obj->unkB2);
             Obj_ApplyVelocity(obj);
-            func_800ED18C(obj, obj->xRef->h.i, obj->y.h.i, (s16)obj->dirFlags);
+            info2_MapResolveSlope(obj, obj->xRef->h.i, obj->y.h.i, (s16)obj->dirFlags);
             if (obj->dirFlags & 8) {
                 obj->substate = 0;
                 obj->substate2 = 0;
@@ -1048,7 +1048,7 @@ extern u8 D_8009C32E, D_8009C32F, D_8009C33F;
    current direction, 1 = idle; while D_8009BCA8 is set, run the action for
    event D_8009BCA9. Events 9, 30, 31 and 35 here also check where the
    player stands (stage 5, or stage 0x13 area 2) and set progress flags. */
-void func_800E99E4(Obj *obj) {
+void info2_PlayerCheckStageFlags(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->unkA4 = 0;
@@ -1064,7 +1064,7 @@ void func_800E99E4(Obj *obj) {
         OBJ_UNK_E0(obj) = 0;
         obj->unk22 = 0;
         obj->dirFlags |= 8;
-        func_800E91CC(obj);
+        info2_UpdateDirAnim(obj);
         obj->substate2++;
         /* fall through */
     case 1:
@@ -1196,7 +1196,7 @@ void func_800E99E4(Obj *obj) {
 extern u8 D_8009BCDD;
 
 /* Advance the timed scene and request the task transition. */
-void func_800E9DE8(Obj *obj) {
+void info2_PlayerAscendTransition(Obj *obj) {
     switch (obj->substate2) {
     case 0: {
         u8 *playerState;
@@ -1206,7 +1206,7 @@ void func_800E9DE8(Obj *obj) {
         *(s16 *)(playerState + 0x20) = 0;
 #ifndef VERSION_JP
         *(s16 *)(playerState + 0x2E) = 0xFF;
-        func_800E91CC(obj);
+        info2_UpdateDirAnim(obj);
 #endif
         /* Scalar accesses preserve the initialization store order. */
         *(s16 *)((u8 *)obj + 0x20) = 0x14;
@@ -1262,7 +1262,7 @@ void func_800E9DE8(Obj *obj) {
 }
 
 /* Initialize movement, descend to the target Y and restore control on landing. */
-void func_800E9FA8(Obj *obj) {
+void info2_PlayerDescendLanding(Obj *obj) {
     u8 *state;
     Obj *effect;
     s16 target;
@@ -1307,7 +1307,7 @@ void func_800E9FA8(Obj *obj) {
             obj->unk22 = 0;
             *(u16 *)(state + 0x2C) = animation;
         }
-        func_800E91CC(obj);
+        info2_UpdateDirAnim(obj);
         D_8009BCAA = 1;
         D_8009BCA7 = 1;
         obj->substate2++;
@@ -1400,7 +1400,7 @@ extern ContactRect *D_800FDC9C[];
 #endif
 
 /* Update player movement and select the first contact rectangle containing the player. */
-void func_800EA1F0(Obj *obj) {
+void info2_PlayerRectTriggerCheck(Obj *obj) {
     s32 area = 0;
     ContactRect *base, *rect;
     s16 i;
@@ -1416,7 +1416,7 @@ void func_800EA1F0(Obj *obj) {
         INFO2_PAD_DIRECTION(obj);
 #else
         D_8009C618 = 1;
-        func_800E9794(obj);
+        info2_DirFromPad(obj);
 #endif
         if (D_8009BCA2) {
             u8 step = obj->substate2;
@@ -1428,13 +1428,13 @@ void func_800EA1F0(Obj *obj) {
                 /* fall through */
             case 1:
 #ifdef VERSION_JP
-                func_800E91CC(obj);
+                info2_UpdateDirAnim(obj);
                 Anim_Tick(obj);
 #else
                 if (D_8009C377) {
-                    func_800E8FC4(obj);
+                    info2_PlayerIdleAnimStep(obj);
                 } else {
-                    func_800E91CC(obj);
+                    info2_UpdateDirAnim(obj);
                     Anim_Tick(obj);
                 }
 #endif
@@ -1464,23 +1464,23 @@ void func_800EA1F0(Obj *obj) {
         INFO2_PAD_DIRECTION(obj);
 #else
         D_8009C618 = 1;
-        func_800E9794(obj);
+        info2_DirFromPad(obj);
 #endif
-        func_800E9880(obj);
+        info2_PadMove(obj);
         break;
     case 2:
         switch (obj->substate2) {
         case 0:
             obj->dirFlags |= 8;
-            func_800E91CC(obj);
+            info2_UpdateDirAnim(obj);
             obj->substate2++;
             break;
 #ifndef VERSION_JP
         case 1:
             if (D_8009C377) {
-                func_800E8FC4(obj);
+                info2_PlayerIdleAnimStep(obj);
             } else {
-                func_800E91CC(obj);
+                info2_UpdateDirAnim(obj);
                 Anim_Tick(obj);
             }
             break;
@@ -1488,22 +1488,22 @@ void func_800EA1F0(Obj *obj) {
         }
         break;
     case 0x30:
-        func_800E99E4(obj);
+        info2_PlayerCheckStageFlags(obj);
         break;
     case 99:
         obj->unkAC = 0;
         switch (obj->substate2) {
         case 0:
             *(u16 *)(D_8009B698 + 0x2C) = obj->dirFlags |= 8;
-            func_800E91CC(obj);
+            info2_UpdateDirAnim(obj);
             obj->substate2++;
 #ifndef VERSION_JP
             /* fall through */
         case 1:
             if (D_8009C377) {
-                func_800E8FC4(obj);
+                info2_PlayerIdleAnimStep(obj);
             } else {
-                func_800E91CC(obj);
+                info2_UpdateDirAnim(obj);
             }
 #endif
             break;
@@ -1517,7 +1517,7 @@ void func_800EA1F0(Obj *obj) {
         }
         break;
     }
-    func_800ED440(obj, obj->xRef->h.i, obj->y.h.i);
+    info2_MapCellFlag(obj, obj->xRef->h.i, obj->y.h.i);
     if (obj->onFlaggedCell) {
         switch (g_Stage) {
         case 5:
@@ -1571,15 +1571,15 @@ void Obj_SetVelocityFromAngle2(Obj *obj, s32 angle, s32 speed);
 
 /* Player mode dispatcher by unk5: 0 = idle animation, 1 = timed pose,
    2 = timed walk in direction unk2E, 3 = stand facing, 4 and 5 = the
-   scripted sequences func_800E9DE8 / func_800E9FA8, 6 = set unk1. */
-void func_800EA610(Obj *obj) {
+   scripted sequences info2_PlayerAscendTransition / info2_PlayerDescendLanding, 6 = set unk1. */
+void info2_PlayerDispatchMode(Obj *obj) {
     switch (obj->substate) {
     case 0:
 #ifdef VERSION_JP
         Anim_Tick(obj);
 #else
         if (D_8009C377 != 0) {
-            func_800E8FC4(obj);
+            info2_PlayerIdleAnimStep(obj);
             break;
         }
         if (obj->active == 5) {
@@ -1587,14 +1587,14 @@ void func_800EA610(Obj *obj) {
             break;
         }
         *(u16 *)(D_8009B698 + 0x2C) = obj->dirFlags |= 8;
-        func_800E91CC(obj);
+        info2_UpdateDirAnim(obj);
 #endif
         break;
     case 1:
         switch (obj->substate2) {
         case 0:
             *(u16 *)(D_8009B698 + 0x2C) = obj->dirFlags |= 8;
-            func_800E91CC(obj);
+            info2_UpdateDirAnim(obj);
             obj->unk9E = 1;
             obj->substate2++;
             /* fall through */
@@ -1613,7 +1613,7 @@ void func_800EA610(Obj *obj) {
         switch (obj->substate2) {
         case 0:
             *(u16 *)(D_8009B698 + 0x2C) = obj->dirFlags &= 7;
-            func_800E91CC(obj);
+            info2_UpdateDirAnim(obj);
             obj->unk9E = 1;
             obj->substate2++;
             /* fall through */
@@ -1626,7 +1626,7 @@ void func_800EA610(Obj *obj) {
                 Obj_SetVelocityFromAngle2(obj, (dir & 7) << 5, obj->unkB2);
             }
             Obj_ApplyVelocity(obj);
-            func_800ED18C(obj, obj->xRef->h.i, obj->y.h.i, (s16)obj->dirFlags);
+            info2_MapResolveSlope(obj, obj->xRef->h.i, obj->y.h.i, (s16)obj->dirFlags);
             if (--obj->timer <= 0) {
                 obj->unk9E = 0;
                 obj->substate = 0;
@@ -1640,25 +1640,25 @@ void func_800EA610(Obj *obj) {
         switch (obj->substate2) {
         case 0:
             *(u16 *)(D_8009B698 + 0x2C) = obj->dirFlags |= 8;
-            func_800E91CC(obj);
+            info2_UpdateDirAnim(obj);
             obj->substate2++;
 #ifndef VERSION_JP
             /* fall through */
         case 1:
             if (D_8009C377 != 0) {
-                func_800E8FC4(obj);
+                info2_PlayerIdleAnimStep(obj);
             } else {
-                func_800E91CC(obj);
+                info2_UpdateDirAnim(obj);
             }
 #endif
             break;
         }
         break;
     case 4:
-        func_800E9DE8(obj);
+        info2_PlayerAscendTransition(obj);
         break;
     case 5:
-        func_800E9FA8(obj);
+        info2_PlayerDescendLanding(obj);
         break;
     case 6:
         obj->inView = 1;
@@ -1674,9 +1674,9 @@ extern u8 D_8009EB58[];
 
 /* Player task: save the pad state, apply the fallback preset for variants
    1 and 2, reset an out-of-range D_8009C618, run the state (0 = setup,
-   1 = func_800EA1F0, 2 = to state 3, 4 = mode dispatcher), publish the
+   1 = info2_PlayerRectTriggerCheck, 2 = to state 3, 4 = mode dispatcher), publish the
    camera target and restore the pad state. */
-void func_800EA898(Obj *obj) {
+void info2_PlayerTask(Obj *obj) {
 #ifndef VERSION_JP
     u16 pad[4];
     u16 pressed, released;
@@ -1713,16 +1713,16 @@ void func_800EA898(Obj *obj) {
 #endif
     switch (obj->state) {
     case 0:
-        func_800E8CF8(obj);
+        info2_PlayerInitFromMode(obj);
         break;
     case 1:
-        func_800EA1F0(obj);
+        info2_PlayerRectTriggerCheck(obj);
         break;
     case 2:
         obj->state = 3;
         break;
     case 4:
-        func_800EA610(obj);
+        info2_PlayerDispatchMode(obj);
         break;
     case 3:
         break;
@@ -1774,7 +1774,7 @@ typedef struct {
      (((dy) * (table)[((angle) + (turn)) & 255]) >> 12))
 
 /* Project the rotated sprite parts via GTE, refresh VRAM portrait if needed, and emit POLY_FT4 primitives. */
-void func_800EAA5C(Obj *obj) {
+void info2_DrawRotatedPortraitParts(Obj *obj) {
     /* Scratchpad staging addresses match the original local layout. */
     GteSVec *sv = (GteSVec *)0x1F800028;
     s32 *sxy = (s32 *)0x1F800030;
@@ -1877,7 +1877,7 @@ typedef struct {
 } Info2Stage;
 
 /* Project the object's sprite parts via GTE and emit POLY_FT4 primitives. */
-void func_800EB490(Obj *obj) {
+void info2_DrawSpriteParts(Obj *obj) {
     /* Scratchpad staging addresses match the original local layout. */
     GteSVec *sv = (GteSVec *)0x1F800048;
     Info2PolyFT4 *poly = (Info2PolyFT4 *)0x1F800050;
@@ -2016,7 +2016,7 @@ extern u16 D_800FDCB8[][6];
 /* Probably: draw the two-part map marker sprite at the object's position
    (shifted 32 up-left once positive), brightness unk6B, each half with its
    own texture page and CLUT from g_MapView. */
-void func_800EBA58(Obj *obj) {
+void info2_MapMarker(Obj *obj) {
     s16 x;
     s16 y;
     s16 i;
@@ -2112,7 +2112,7 @@ extern u16 LoadClut(void *clut, s32 x, s32 y);
 
 /* Map screen setup: reads the map header (width, height) and 16 KB of cell
    flags from the loaded file, then sets up texture pages and the CLUT. */
-void func_800EBD48(void) {
+void info2_MapLoad(void) {
     u16 *hdr = D_1F800390;
     u8 **clut;
     u8 *src;

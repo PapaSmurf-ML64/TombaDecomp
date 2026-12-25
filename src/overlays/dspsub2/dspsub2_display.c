@@ -15,28 +15,28 @@ extern CardSummary D_800F6088[];
 #endif
 
 #ifndef VERSION_JP
-void func_800EA448(s32 opt1, s32 opt2, s32 sel);
+void dspsub2_DrawYesNoPrompt(s32 opt1, s32 opt2, s32 sel);
 #endif
-void func_800EA7A4(s32 kind, s32 depth, s32 palette, s32 bright);
-void func_800EAA50(s32 depth, s32 x, s32 y);
-void func_800EAC00(s32 row, s32 depth, s32 x, s32 y);
-void func_800EAD70(s32 index);
+void dspsub2_DrawMenuList(s32 kind, s32 depth, s32 palette, s32 bright);
+void dspsub2_DrawFixedSprites(s32 depth, s32 x, s32 y);
+void dspsub2_DrawTexRow(s32 row, s32 depth, s32 x, s32 y);
+void dspsub2_DrawPromptWindow(s32 index);
 #ifdef VERSION_JP
-void func_800EB0DC(s32 depth);
+void dspsub2_DrawString(s32 depth);
 #else
-void func_800EB0DC(s32 depth, s32 newline);
+void dspsub2_DrawString(s32 depth, s32 newline);
 #endif
-void func_800EB358(s32 value, s32 posX, s32 posY, s32 bright);
-void func_800EB87C(s32 frames, s32 posX, s32 posY, s32 bright);
+void dspsub2_DrawLabeledDigits(s32 value, s32 posX, s32 posY, s32 bright);
+void dspsub2_DrawPlayTime(s32 frames, s32 posX, s32 posY, s32 bright);
 #ifdef VERSION_JP
-void func_800EBC44(s32 n, s32 x, s32 y);
+void dspsub2_DrawTwoDigits(s32 n, s32 x, s32 y);
 #else
-void func_800EBC44(s32 n, s32 x, s32 y, s32 leadingZero);
+void dspsub2_DrawTwoDigits(s32 n, s32 x, s32 y, s32 leadingZero);
 #endif
-void func_800EBF1C(s32 table, s32 idx, s32 x, s32 y);
-void func_800EBFBC(s32 index, s32 x, s32 y);
+void dspsub2_DrawMessage(s32 table, s32 idx, s32 x, s32 y);
+void dspsub2_DrawSprite16(s32 index, s32 x, s32 y);
 
-/* Text draw request at 0x800F5D48 used by func_800EB0DC. */
+/* Text draw request at 0x800F5D48 used by dspsub2_DrawString. */
 typedef struct DspText {
     s16 x;
     s16 y;
@@ -68,7 +68,7 @@ typedef struct {
 extern s16 D_800F5680[];
 
 /* Draw each background sprite and its texture page at the listed depth. */
-void func_800E9CDC(CardMenu *menu, s32 unused) {
+void dspsub2_DrawBackground(CardMenu *menu, s32 unused) {
     CardSprite *sprite = CARD_SPRITE;
     /* Bind only the initial list address. This keeps the cursor in s5
        and the link mask in s4 while GCC derives a second layer pointer. */
@@ -122,8 +122,8 @@ extern s16 D_800F665C[];
 extern s16 D_1F8003D4;
 extern s16 D_1F8003D6;
 #endif
-extern void func_800EA524(s16 *text, s16 x, s16 y);
-extern void func_800EA6B8(s16 x, s16 y);
+extern void dspsub2_DrawOptionSprites(s16 *text, s16 x, s16 y);
+extern void dspsub2_DrawCursorTile(s16 x, s16 y);
 
 /* Window rectangle passed to Gfx_DrawWindow. */
 typedef struct DspWin {
@@ -137,7 +137,7 @@ extern void *D_800ECD2C;
 
 /* Draw the save/load screen: background, mode label, the prompt for the
    current message and the visible part of the selected card's file list. */
-void func_800E9EF8(void) {
+void dspsub2_DrawSaveScreen(void) {
     CardMenu *menu;
     CardState *card;
     CardSummary *entry;
@@ -148,12 +148,12 @@ void func_800E9EF8(void) {
     s16 row;
 
     /* The original passes this pointer before it is set. */
-    func_800E9CDC(menu, 0);
+    dspsub2_DrawBackground(menu, 0);
     D_800F5D48.kind = 1;
 #ifdef VERSION_EU
-    func_800EAC00(((CardMenu *)D_800A3940)->saving, 2, 16, 32);
+    dspsub2_DrawTexRow(((CardMenu *)D_800A3940)->saving, 2, 16, 32);
 #else
-    func_800EAC00(((CardMenu *)D_800A3940)->saving, 2, 16, 16);
+    dspsub2_DrawTexRow(((CardMenu *)D_800A3940)->saving, 2, 16, 16);
 #endif
     menu = (CardMenu *)D_800A3940;
     switch (((CardMenu *)D_800A3940)->phase) {
@@ -166,60 +166,60 @@ void func_800E9EF8(void) {
         card = &D_800F5DD0[menu->slot];
         switch (menu->message) {
         case 0:
-            func_800EAD70(0);
+            dspsub2_DrawPromptWindow(0);
             break;
         case 1:
-            func_800EAD70(1);
+            dspsub2_DrawPromptWindow(1);
             break;
         case 2:
-            func_800EAD70(2);
+            dspsub2_DrawPromptWindow(2);
             break;
         case 3:
             if (menu->saving || card->saves) {
-                func_800EAD70(0xB);
+                dspsub2_DrawPromptWindow(0xB);
             } else {
-                func_800EAD70(0xE);
+                dspsub2_DrawPromptWindow(0xE);
             }
             break;
         case 4:
-            func_800EAD70(3);
+            dspsub2_DrawPromptWindow(3);
             break;
         case 5:
-            func_800EAD70(4);
+            dspsub2_DrawPromptWindow(4);
             break;
         case 6:
-            func_800EAD70(5);
+            dspsub2_DrawPromptWindow(5);
             break;
         case 7:
-            func_800EAD70(0xD);
+            dspsub2_DrawPromptWindow(0xD);
             break;
         case 8:
-            func_800EAD70(6);
+            dspsub2_DrawPromptWindow(6);
             break;
         case 9:
-            func_800EAD70(7);
+            dspsub2_DrawPromptWindow(7);
             break;
         case 10:
-            func_800EAD70(8);
+            dspsub2_DrawPromptWindow(8);
             break;
         case 11:
-            func_800EAD70(9);
+            dspsub2_DrawPromptWindow(9);
             break;
         case 12:
-            func_800EAD70(0xA);
+            dspsub2_DrawPromptWindow(0xA);
             break;
         case 13:
-            func_800EAD70(0xC);
+            dspsub2_DrawPromptWindow(0xC);
             break;
         case 14:
-            func_800EAD70(0x10);
+            dspsub2_DrawPromptWindow(0x10);
             break;
         }
         if (card->poll != -1 && card->poll >= 0 && card->poll == 0 && card->status == 2) {
             if (D_800F5DAC != 0) {
                 top = D_800F5D68 - 0x60;
                 D_800F5D48.kind = 1;
-                func_800EAA50(2, D_800F55F4[menu->unk16][0], D_800F5D64 - top);
+                dspsub2_DrawFixedSprites(2, D_800F55F4[menu->unk16][0], D_800F5D64 - top);
             }
             for (i = 0; i < D_800F5DAC; i++) {
                 entry = &D_800F6088[D_800F5D6C[i]];
@@ -230,7 +230,7 @@ void func_800E9EF8(void) {
                         D_800F5D48.y = D_800F55F4[i][1] - row;
                         D_800F5D48.kind = 1;
                         D_800F5D48.unk8 = D_800ECD2C;
-                        func_800EA7A4(1, 3, entry->slot, i == menu->unk16);
+                        dspsub2_DrawMenuList(1, 3, entry->slot, i == menu->unk16);
                     }
                 } else {
                     D_800F5D48.x = D_800F55F4[i][0];
@@ -239,19 +239,19 @@ void func_800E9EF8(void) {
                     D_800F5D48.kind = 1;
                     D_800F5D48.unk8 = D_800ECD2C;
                     sel = i == menu->unk16;
-                    func_800EA7A4(0, 3, entry->slot, sel);
-                    func_800EB358(entry->unk8, D_800F5D48.x + 0x54, D_800F5D48.y + 4, sel);
-                    func_800EB87C(entry->unkC, D_800F5D48.x + 0x54, D_800F5D48.y + 0xC, sel);
-                    func_800EBC44(entry->unk6, D_800F5D48.x + 0x20, D_800F5D48.y + 2);
-                    func_800EBC44(entry->unk12, D_800F5D48.x + 0x84, D_800F5D48.y + 0x16);
-                    func_800EBF1C(entry->unk2, entry->unk4, D_800F5D48.x + 4, D_800F5D48.y + 0x18);
+                    dspsub2_DrawMenuList(0, 3, entry->slot, sel);
+                    dspsub2_DrawLabeledDigits(entry->unk8, D_800F5D48.x + 0x54, D_800F5D48.y + 4, sel);
+                    dspsub2_DrawPlayTime(entry->unkC, D_800F5D48.x + 0x54, D_800F5D48.y + 0xC, sel);
+                    dspsub2_DrawTwoDigits(entry->unk6, D_800F5D48.x + 0x20, D_800F5D48.y + 2);
+                    dspsub2_DrawTwoDigits(entry->unk12, D_800F5D48.x + 0x84, D_800F5D48.y + 0x16);
+                    dspsub2_DrawMessage(entry->unk2, entry->unk4, D_800F5D48.x + 4, D_800F5D48.y + 0x18);
                 }
             }
             if (D_800F5D68 > 0) {
-                func_800EBFBC(0, 0x98, 0x51);
+                dspsub2_DrawSprite16(0, 0x98, 0x51);
             }
             if (D_800F5D68 < (((D_800F5DAC - 1) >> 1) - 1) * 56) {
-                func_800EBFBC(1, 0x98, 0xC6);
+                dspsub2_DrawSprite16(1, 0x98, 0xC6);
             }
         }
         break;
@@ -264,8 +264,8 @@ void func_800E9EF8(void) {
         } else {
             msg = 0x11;
         }
-        func_800EAD70(msg);
-        func_800EA448(D_800F5DBC[0], D_800F5DBC[1], D_800F5DC4);
+        dspsub2_DrawPromptWindow(msg);
+        dspsub2_DrawYesNoPrompt(D_800F5DBC[0], D_800F5DBC[1], D_800F5DC4);
         break;
     case 2:
     case 3:
@@ -274,67 +274,67 @@ void func_800E9EF8(void) {
         switch (menu->message) {
         case 0:
             if (!menu->saving) {
-                func_800EAD70(0);
+                dspsub2_DrawPromptWindow(0);
             } else {
-                func_800EAD70(0x13);
+                dspsub2_DrawPromptWindow(0x13);
             }
             break;
         case 1:
-            func_800EAD70(1);
+            dspsub2_DrawPromptWindow(1);
             break;
         case 2:
-            func_800EAD70(2);
+            dspsub2_DrawPromptWindow(2);
             break;
         case 3:
             if (menu->saving || card->saves) {
-                func_800EAD70(0xB);
+                dspsub2_DrawPromptWindow(0xB);
             } else {
-                func_800EAD70(0xE);
+                dspsub2_DrawPromptWindow(0xE);
             }
             break;
         case 4:
-            func_800EAD70(3);
+            dspsub2_DrawPromptWindow(3);
             break;
         case 5:
             if (menu->saving) {
-                func_800EAD70(4);
+                dspsub2_DrawPromptWindow(4);
             } else {
-                func_800EAD70(0xE);
+                dspsub2_DrawPromptWindow(0xE);
             }
             break;
         case 6:
-            func_800EAD70(5);
+            dspsub2_DrawPromptWindow(5);
             break;
         case 7:
-            func_800EAD70(0xD);
+            dspsub2_DrawPromptWindow(0xD);
             break;
         case 8:
-            func_800EAD70(6);
+            dspsub2_DrawPromptWindow(6);
             break;
         case 9:
-            func_800EAD70(7);
+            dspsub2_DrawPromptWindow(7);
             break;
         case 10:
-            func_800EAD70(8);
+            dspsub2_DrawPromptWindow(8);
             break;
         case 11:
-            func_800EAD70(9);
+            dspsub2_DrawPromptWindow(9);
             break;
         case 12:
-            func_800EAD70(0xA);
+            dspsub2_DrawPromptWindow(0xA);
             break;
         case 13:
-            func_800EAD70(0xC);
+            dspsub2_DrawPromptWindow(0xC);
             break;
         case 14:
-            func_800EAD70(0x10);
+            dspsub2_DrawPromptWindow(0x10);
             break;
 #ifdef VERSION_EU
         case 15:
             if (!menu->saving) {
-                func_800EAD70(0x15);
+                dspsub2_DrawPromptWindow(0x15);
             } else {
-                func_800EAD70(0x14);
+                dspsub2_DrawPromptWindow(0x14);
             }
             break;
 #endif
@@ -344,11 +344,11 @@ void func_800E9EF8(void) {
             if (D_800F5DAC[menu->slot] != 0) {
 #ifdef VERSION_EU
                 D_800F5D48.kind = 1;
-                func_800EAA50(2, D_800F55F4[menu->unk16][0], (s16)(D_800F5D64 - (s16)(D_800F5D68 - 0x58)));
+                dspsub2_DrawFixedSprites(2, D_800F55F4[menu->unk16][0], (s16)(D_800F5D64 - (s16)(D_800F5D68 - 0x58)));
 #else
                 top = D_800F5D68 - 0x48;
                 D_800F5D48.kind = 1;
-                func_800EAA50(2, D_800F55F4[menu->unk16][0], D_800F5D64 - top);
+                dspsub2_DrawFixedSprites(2, D_800F55F4[menu->unk16][0], D_800F5D64 - top);
 #endif
             }
             for (i = 0; i < D_800F5DAC[menu->slot]; i++) {
@@ -364,7 +364,7 @@ void func_800E9EF8(void) {
                         D_800F5D48.y = D_800F55F4[i][1] - row;
                         D_800F5D48.kind = 1;
                         D_800F5D48.unk8 = D_800ECD2C;
-                        func_800EA7A4(1, 3, entry->slot, i == menu->unk16);
+                        dspsub2_DrawMenuList(1, 3, entry->slot, i == menu->unk16);
                     }
                 } else {
                     D_800F5D48.x = D_800F55F4[i][0];
@@ -377,36 +377,36 @@ void func_800E9EF8(void) {
                     D_800F5D48.kind = 1;
                     D_800F5D48.unk8 = D_800ECD2C;
                     sel = i == menu->unk16;
-                    func_800EA7A4(0, 3, entry->slot, sel);
+                    dspsub2_DrawMenuList(0, 3, entry->slot, sel);
 #ifdef VERSION_EU
-                    func_800EB358(entry->unk8, (s16)(D_800F5D48.x + 0xC0), (s16)(D_800F5D48.y + 3), sel);
-                    func_800EB87C(entry->unkC, (s16)(D_800F5D48.x + 0x7C), (s16)(D_800F5D48.y + 3), sel);
-                    func_800EBC44(entry->unk6, (s16)(D_800F5D48.x + 0x38), (s16)(D_800F5D48.y + 2), 0);
-                    func_800EBC44(entry->slot + 1, (s16)(D_800F5D48.x + 10), (s16)(D_800F5D48.y + 6), 1);
-                    func_800EBC44(entry->unk12, (s16)(D_800F5D48.x + 0x68), (s16)(D_800F5D48.y + 2), 0);
-                    func_800EBF1C(entry->unk2, entry->unk4, (s16)(D_800F5D48.x + 0x20), (s16)(D_800F5D48.y + 0x14));
+                    dspsub2_DrawLabeledDigits(entry->unk8, (s16)(D_800F5D48.x + 0xC0), (s16)(D_800F5D48.y + 3), sel);
+                    dspsub2_DrawPlayTime(entry->unkC, (s16)(D_800F5D48.x + 0x7C), (s16)(D_800F5D48.y + 3), sel);
+                    dspsub2_DrawTwoDigits(entry->unk6, (s16)(D_800F5D48.x + 0x38), (s16)(D_800F5D48.y + 2), 0);
+                    dspsub2_DrawTwoDigits(entry->slot + 1, (s16)(D_800F5D48.x + 10), (s16)(D_800F5D48.y + 6), 1);
+                    dspsub2_DrawTwoDigits(entry->unk12, (s16)(D_800F5D48.x + 0x68), (s16)(D_800F5D48.y + 2), 0);
+                    dspsub2_DrawMessage(entry->unk2, entry->unk4, (s16)(D_800F5D48.x + 0x20), (s16)(D_800F5D48.y + 0x14));
 #else
-                    func_800EB358(entry->unk8, D_800F5D48.x + 0xC0, D_800F5D48.y + 3, sel);
-                    func_800EB87C(entry->unkC, D_800F5D48.x + 0x7C, D_800F5D48.y + 3, sel);
-                    func_800EBC44(entry->unk6, D_800F5D48.x + 0x38, D_800F5D48.y + 2, 0);
-                    func_800EBC44(entry->slot + 1, D_800F5D48.x + 10, D_800F5D48.y + 6, 1);
-                    func_800EBC44(entry->unk12, D_800F5D48.x + 0x68, D_800F5D48.y + 2, 0);
-                    func_800EBF1C(entry->unk2, entry->unk4, D_800F5D48.x + 0x20, D_800F5D48.y + 0x14);
+                    dspsub2_DrawLabeledDigits(entry->unk8, D_800F5D48.x + 0xC0, D_800F5D48.y + 3, sel);
+                    dspsub2_DrawPlayTime(entry->unkC, D_800F5D48.x + 0x7C, D_800F5D48.y + 3, sel);
+                    dspsub2_DrawTwoDigits(entry->unk6, D_800F5D48.x + 0x38, D_800F5D48.y + 2, 0);
+                    dspsub2_DrawTwoDigits(entry->slot + 1, D_800F5D48.x + 10, D_800F5D48.y + 6, 1);
+                    dspsub2_DrawTwoDigits(entry->unk12, D_800F5D48.x + 0x68, D_800F5D48.y + 2, 0);
+                    dspsub2_DrawMessage(entry->unk2, entry->unk4, D_800F5D48.x + 0x20, D_800F5D48.y + 0x14);
 #endif
                 }
             }
             if (D_800F5D68 > 0) {
 #ifdef VERSION_EU
-                func_800EBFBC(0, 8, 0x48);
+                dspsub2_DrawSprite16(0, 8, 0x48);
 #else
-                func_800EBFBC(0, 8, 0x38);
+                dspsub2_DrawSprite16(0, 8, 0x38);
 #endif
             }
             if (D_800F5D68 < (D_800F5DAC[menu->slot] - 3) * 40) {
 #ifdef VERSION_EU
-                func_800EBFBC(1, 8, 0xC8);
+                dspsub2_DrawSprite16(1, 8, 0xC8);
 #else
-                func_800EBFBC(1, 8, 0xB8);
+                dspsub2_DrawSprite16(1, 8, 0xB8);
 #endif
             }
         }
@@ -418,22 +418,22 @@ void func_800E9EF8(void) {
 #ifndef VERSION_JP
 /* Probably a yes/no prompt: draws the two option labels (if enabled), the
    cursor on option `sel` (1 or 2) and the window frame. */
-void func_800EA448(s32 opt1, s32 opt2, s32 sel) {
+void dspsub2_DrawYesNoPrompt(s32 opt1, s32 opt2, s32 sel) {
     DspWin w;
 
     if (sel != 0) {
 #ifdef VERSION_EU
-        func_800EA524(D_800F665C, 0x74, 0x70);
+        dspsub2_DrawOptionSprites(D_800F665C, 0x74, 0x70);
         if (opt1 != 0) {
-            func_800EA524(D_800F5700, 0x68, 0x88);
+            dspsub2_DrawOptionSprites(D_800F5700, 0x68, 0x88);
         }
         if (opt2 != 0) {
-            func_800EA524(D_800F5760, 0xA8, 0x88);
+            dspsub2_DrawOptionSprites(D_800F5760, 0xA8, 0x88);
         }
         if (sel == 1) {
-            func_800EA6B8(0x68, 0x80);
+            dspsub2_DrawCursorTile(0x68, 0x80);
         } else if (sel == 2) {
-            func_800EA6B8(0xA8, 0x80);
+            dspsub2_DrawCursorTile(0xA8, 0x80);
         }
         D_800F5D48.kind = 1;
         Gfx_AddDrawMode(1, 1);
@@ -444,15 +444,15 @@ void func_800EA448(s32 opt1, s32 opt2, s32 sel) {
         w.h = 0x38;
 #else
         if (opt1 != 0) {
-            func_800EA524(D_800F5700, 0x68, 0x78);
+            dspsub2_DrawOptionSprites(D_800F5700, 0x68, 0x78);
         }
         if (opt2 != 0) {
-            func_800EA524(D_800F5760, 0xA8, 0x78);
+            dspsub2_DrawOptionSprites(D_800F5760, 0xA8, 0x78);
         }
         if (sel == 1) {
-            func_800EA6B8(0x68, 0x70);
+            dspsub2_DrawCursorTile(0x68, 0x70);
         } else if (sel == 2) {
-            func_800EA6B8(0xA8, 0x70);
+            dspsub2_DrawCursorTile(0xA8, 0x70);
         }
         D_800F5D48.kind = 1;
         Gfx_AddDrawMode(1, 1);
@@ -467,7 +467,7 @@ void func_800EA448(s32 opt1, s32 opt2, s32 sel) {
 }
 
 /* Draw the sprite list for a menu option. */
-void func_800EA524(s16 *p, s16 x, s16 y) {
+void dspsub2_DrawOptionSprites(s16 *p, s16 x, s16 y) {
 #ifdef VERSION_EU
     register u8 *cursor asm("v0");
     s32 next;
@@ -532,7 +532,7 @@ void func_800EA524(s16 *p, s16 x, s16 y) {
 }
 
 /* Draws a 0x30 x 0x10 green tile at (x, y) (probably a cursor). */
-void func_800EA6B8(s16 x, s16 y) {
+void dspsub2_DrawCursorTile(s16 x, s16 y) {
     u32 *prim;
 
     SCR->x0 = x;
@@ -560,7 +560,7 @@ extern s16 D_800F57C0[], D_800F5810[];
 extern void *D_800F566C;
 
 /* Draw either menu list, with an inset message for the second list. */
-void func_800EA7A4(s32 kind, s32 depth, s32 palette, s32 bright) {
+void dspsub2_DrawMenuList(s32 kind, s32 depth, s32 palette, s32 bright) {
     register u8 *cursor asm("v0");
     s32 next;
     u32 *prim;
@@ -584,9 +584,9 @@ void func_800EA7A4(s32 kind, s32 depth, s32 palette, s32 bright) {
         D_800F5D48.font = D_800ECD90;
         D_800F5D48.data = D_800F566C;
 #ifdef VERSION_JP
-        func_800EB0DC(6);
+        dspsub2_DrawString(6);
 #else
-        func_800EB0DC(6, 0);
+        dspsub2_DrawString(6, 0);
 #endif
         *pos = x;
         D_800F5D48.y = y;
@@ -637,7 +637,7 @@ void func_800EA7A4(s32 kind, s32 depth, s32 palette, s32 bright) {
 extern s16 D_800F5850[];
 
 /* Draw the fixed menu sprite list at the requested depth. */
-void func_800EAA50(s32 depth, s32 posX, s32 posY) {
+void dspsub2_DrawFixedSprites(s32 depth, s32 posX, s32 posY) {
 #ifdef VERSION_JP
     /* Keep the OT link address mask in a3. */
     register u32 mask asm("a3");
@@ -706,7 +706,7 @@ void func_800EAA50(s32 depth, s32 posX, s32 posY) {
 }
 
 /* Draw either of the two texture rows at the requested depth. */
-void func_800EAC00(s32 row, s32 depth, s32 x, s32 y) {
+void dspsub2_DrawTexRow(s32 row, s32 depth, s32 x, s32 y) {
     /* Reuse v0 for both command writes and a3 for the low 24 bits of each link. */
     register s32 value asm("v0");
     register u32 mask asm("a3");
@@ -755,7 +755,7 @@ extern s16 D_800F5920[][2], D_800F5928[][2], D_800F5930[][2];
 extern void *D_800F5630[], *D_800F5678;
 
 /* Draw the card prompt, its optional selection marker and the footer. */
-void func_800EAD70(s32 index) {
+void dspsub2_DrawPromptWindow(s32 index) {
     DspWin w;
     s16 *rect = D_800F5880[index];
 #ifdef VERSION_EU
@@ -776,7 +776,7 @@ void func_800EAD70(s32 index) {
     D_800F5D48.data = D_800F5630[index];
     D_800F5D48.font = D_800ECD90;
 #ifdef VERSION_JP
-    func_800EB0DC(1);
+    dspsub2_DrawString(1);
     w.unk10 = -1;
     w.x = x;
     w.y = y;
@@ -784,7 +784,7 @@ void func_800EAD70(s32 index) {
     w.h = rect[3];
     Gfx_DrawWindow(&w, 0, 20);
 #else
-    func_800EB0DC(1, 1);
+    dspsub2_DrawString(1, 1);
     if (index == 7 || index == 12 || index == 16) {
         tile->len = 3;
         tile->code = 0x60;
@@ -841,7 +841,7 @@ void func_800EAD70(s32 index) {
     D_800F5D48.clut = GetClut(336, 496);
     D_800F5D48.data = D_800F5678;
     D_800F5D48.font = D_800ECD90;
-    func_800EB0DC(1, 2);
+    dspsub2_DrawString(1, 2);
 #else
     w.w = rect[2];
     w.h = rect[3];
@@ -852,7 +852,7 @@ void func_800EAD70(s32 index) {
     D_800F5D48.clut = GetClut(336, 496);
     D_800F5D48.data = D_800F5678;
     D_800F5D48.font = D_800ECD90;
-    func_800EB0DC(1, 1);
+    dspsub2_DrawString(1, 1);
 #endif
 #endif
 }
@@ -867,9 +867,9 @@ typedef struct {
    are controls: -6 skips three halfwords, -3 starts a new line when
    newline is set; other codes index the font. */
 #ifdef VERSION_JP
-void func_800EB0DC(s32 depth) {
+void dspsub2_DrawString(s32 depth) {
 #else
-void func_800EB0DC(s32 depth, s32 newline) {
+void dspsub2_DrawString(s32 depth, s32 newline) {
 #endif
     DrawEnvBuf env;
     u8 glyph[5];
@@ -1002,7 +1002,7 @@ typedef struct {
 } TagWord;
 
 /* Draw a two-character label and up to eight decimal digits, suppressing leading zeros. */
-void func_800EB358(s32 value, s32 posX, s32 posY, s32 bright) {
+void dspsub2_DrawLabeledDigits(s32 value, s32 posX, s32 posY, s32 bright) {
 #ifdef VERSION_JP
     s16 x, y;
     s32 selected;
@@ -1243,7 +1243,7 @@ extern u8 D_800F2C74[], D_800F2C76[];
 #endif
 
 /* Draw the elapsed hours and minutes, skipping leading zeros. */
-void func_800EB87C(s32 frames, s32 posX, s32 posY, s32 bright) {
+void dspsub2_DrawPlayTime(s32 frames, s32 posX, s32 posY, s32 bright) {
 #ifdef VERSION_JP
     s16 x, y;
     s32 selected;
@@ -1432,9 +1432,9 @@ extern u16 D_800F5954[], D_800F5956[], D_800F5958[], D_800F595A[];
 
 /* Draw two decimal digits, optionally suppressing the leading zero. */
 #ifdef VERSION_JP
-void func_800EBC44(s32 n, s32 posX, s32 posY) {
+void dspsub2_DrawTwoDigits(s32 n, s32 posX, s32 posY) {
 #else
-void func_800EBC44(s32 n, s32 posX, s32 posY, s32 leadingZero) {
+void dspsub2_DrawTwoDigits(s32 n, s32 posX, s32 posY, s32 leadingZero) {
 #endif
     s16 x = posX;
     s16 y = posY;
@@ -1502,7 +1502,7 @@ void func_800EBC44(s32 n, s32 posX, s32 posY, s32 leadingZero) {
 }
 
 /* Draws text `idx` of message table `table` at (x, y). */
-void func_800EBF1C(s32 table, s32 idx, s32 x, s32 y) {
+void dspsub2_DrawMessage(s32 table, s32 idx, s32 x, s32 y) {
     D_800F5D48.x = x;
     D_800F5D48.y = y;
     D_800F5D48.kind = 4;
@@ -1510,16 +1510,16 @@ void func_800EBF1C(s32 table, s32 idx, s32 x, s32 y) {
     D_800F5D48.data = D_800F5C10[table][idx];
     D_800F5D48.font = D_800ECD90;
 #ifdef VERSION_JP
-    func_800EB0DC(5);
+    dspsub2_DrawString(5);
 #else
-    func_800EB0DC(5, 0);
+    dspsub2_DrawString(5, 0);
 #endif
 }
 
 extern u16 D_800F5C60[], D_800F5C62[];
 
 /* Submit a 16 by 16 sprite and set its texture page in ordering table entry 2. */
-void func_800EBFBC(s32 index, s32 x, s32 y) {
+void dspsub2_DrawSprite16(s32 index, s32 x, s32 y) {
     /* A separate command temporary keeps the X store before the packet header. */
     s32 value;
     CardSprite *sprite = CARD_SPRITE;

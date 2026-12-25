@@ -31,11 +31,11 @@ s32 rand(void);
 extern void *D_80010850[];
 extern void *D_8001086C[];
 extern void *D_80010860[];
-void func_800E91CC(Obj *obj);
+void info2_UpdateDirAnim(Obj *obj);
 extern u8 D_8009BCDD;
 void Obj_SetVelocityFromAngle2(Obj *obj, s32 angle, s32 speed);
 void Pad_AnalogToButtons(void);
-void func_800EA1F0(Obj *obj);
+void info2_PlayerRectTriggerCheck(Obj *obj);
 extern u16 D_1F8001FE;
 extern u8 D_8009EB58[];
 extern u16 D_800FDCB8[][6];
@@ -46,7 +46,7 @@ extern u16 LoadClut(void *clut, s32 x, s32 y);
 
 /* Second source file of the info2 overlay: its rodata is the single jump
  * table at 0x800E7818, alone in its object. The text boundary is provisional:
- * the file starts after func_800EA898, at or before func_800EBE5C. */
+ * the file starts after info2_PlayerTask, at or before info2_MapCopyLayer. */
 
 #define COPY4(d, s) *d++ = *s++; *d++ = *s++; *d++ = *s++; *d++ = *s++
 #define COPY16(d, s) COPY4(d, s); COPY4(d, s); COPY4(d, s); COPY4(d, s)
@@ -62,7 +62,7 @@ extern u32 *D_800A39E4;
    256 rows of 64 words, layer 1 is 256 rows of 32 words, layers 2 to 4 are
    64 rows of 32 words. Cells are 8 words wide and 32 rows high in an image
    that is w4 cells wide. */
-void func_800EBE5C(u8 layer, u32 *buf) {
+void info2_MapCopyLayer(u8 layer, u32 *buf) {
     s32 full;
     s32 rows;
     u32 cell;
@@ -171,7 +171,7 @@ void func_800EBE5C(u8 layer, u32 *buf) {
 
 #ifdef VERSION_EU
 /* Copy one map layer into buf and upload it to its stage-dependent VRAM slot. */
-void func_800ECE54(u8 layer, u8 *buf) {
+void info2_MapUploadLayerEu(u8 layer, u8 *buf) {
     s32 x, y, w, h;
     u16 *stage;
 
@@ -207,7 +207,7 @@ void func_800ECE54(u8 layer, u8 *buf) {
         h = 0x20;
         break;
     }
-    func_800EBE5C(layer, (u32 *)buf);
+    info2_MapCopyLayer(layer, (u32 *)buf);
     if (layer < 2) {
         ((void (*)(void *, s32, s32, s32, s32))Gfx_LoadImageXYWH)(buf, x + 0x300, y, w, h);
     } else {
@@ -231,7 +231,7 @@ extern s16 D_1F800246;
 #define ORDER_ENTRY(n) (*(Obj **)((u32)list + ((n) << 2)))
 
 /* Sort eligible actors by descending Y and place each child one layer above its parent. */
-void func_800EC588(void) {
+void info2_SortActorsByY(void) {
     /* The final pass relies on a null slot after the actors. */
     Obj *list[64];
     Obj **slot, **first;
@@ -330,7 +330,7 @@ void func_800EC588(void) {
 #undef ORDER_ENTRY
 
 /* Build ten rows of twelve map indices from the current scroll position. */
-void func_800EC8A4(Obj *obj) {
+void info2_MapBuildGrid(Obj *obj) {
     /* Read Y first, then reuse the signed coordinate for both axes. */
     u32 rawY = *(volatile u32 *)&obj->unk34 >> 5;
     s32 coord = (s16)(*(volatile u32 *)&obj->unk30 >> 5);
@@ -375,7 +375,7 @@ void func_800EC8A4(Obj *obj) {
 extern u8 *D_800FDCB4;
 
 /* Scroll the map, refresh both texture pages and select the brightness. */
-void func_800ECA4C(Obj *obj) {
+void info2_MapScroll(Obj *obj) {
     s16 *x = &D_1F800176;
 #ifndef VERSION_EU
     /* Keep the buffer live across each redraw and upload. */
@@ -388,22 +388,22 @@ void func_800ECA4C(Obj *obj) {
     *(volatile s32 *)&obj->unk34 = *(s16 *)((u8 *)SCR + 0x17A) - 239;
     obj->xRef->h.i = 31 - ((*(volatile u16 *)x + 160) & 31);
     obj->y.h.i = 31 - ((D_1F80017A[0] - 240) & 31);
-    func_800EC8A4(obj);
+    info2_MapBuildGrid(obj);
 
 #ifdef VERSION_EU
-    func_800ECE54(0, D_800FDCB4);
+    info2_MapUploadLayerEu(0, D_800FDCB4);
     DrawSync(0);
-    func_800ECE54(1, D_800FDCB4);
-    func_800ECE54(2, D_800FDCB4);
-    func_800ECE54(3, D_800FDCB4);
-    func_800ECE54(4, D_800FDCB4);
+    info2_MapUploadLayerEu(1, D_800FDCB4);
+    info2_MapUploadLayerEu(2, D_800FDCB4);
+    info2_MapUploadLayerEu(3, D_800FDCB4);
+    info2_MapUploadLayerEu(4, D_800FDCB4);
 #else
     buf = D_800FDCB4;
-    func_800EBE5C(0, (u32 *)buf);
+    info2_MapCopyLayer(0, (u32 *)buf);
     Gfx_LoadImageXYWH(buf, 768, 0, 128, 256);
     DrawSync(0);
     buf = D_800FDCB4;
-    func_800EBE5C(1, (u32 *)buf);
+    info2_MapCopyLayer(1, (u32 *)buf);
     Gfx_LoadImageXYWH(buf, 896, 0, 64, 256);
 #endif
     if (D_800A5403 == 0) {
@@ -413,15 +413,15 @@ void func_800ECA4C(Obj *obj) {
     }
 }
 
-/* Map screen task: 0 = load the map (func_800EBD48) and init the view,
+/* Map screen task: 0 = load the map (info2_MapLoad) and init the view,
    1 = scroll/update and draw, 2 = advance, 3 = free. */
-void func_800ECB64(Obj *obj) {
+void info2_MapTask(Obj *obj) {
     u8 state = obj->state;
     s16 v;
 
     switch (state) {
     case 0:
-        func_800EBD48();
+        info2_MapLoad();
         obj->unkA = 3;
 #ifdef VERSION_EU
         v = 0x8C;
@@ -439,7 +439,7 @@ void func_800ECB64(Obj *obj) {
         obj->depth = 0;
         obj->xRef->h.i = 0;
         ((s16 *)&obj->y)[1] = 0;
-        func_800EC8A4(obj);
+        info2_MapBuildGrid(obj);
         obj->brightness = 0x80;
         obj->state++;
         break;
@@ -449,20 +449,20 @@ void func_800ECB64(Obj *obj) {
         *(volatile s32 *)&obj->unk34 = *(s16 *)((u8 *)SCR + 0x17A) - 239;
         obj->xRef->h.i = 31 - (((u16)D_1F800176 + 160) & 31);
         obj->y.h.i = 31 - ((D_1F80017A[0] - 240) & 31);
-        func_800EC8A4(obj);
-        func_800ECE54(0, D_800FDCB4);
+        info2_MapBuildGrid(obj);
+        info2_MapUploadLayerEu(0, D_800FDCB4);
         DrawSync(0);
-        func_800ECE54(1, D_800FDCB4);
-        func_800ECE54(2, D_800FDCB4);
-        func_800ECE54(3, D_800FDCB4);
-        func_800ECE54(4, D_800FDCB4);
+        info2_MapUploadLayerEu(1, D_800FDCB4);
+        info2_MapUploadLayerEu(2, D_800FDCB4);
+        info2_MapUploadLayerEu(3, D_800FDCB4);
+        info2_MapUploadLayerEu(4, D_800FDCB4);
         if (D_800A5403 == 0) {
             obj->brightness = 128;
         } else {
             obj->brightness = 0;
         }
 #else
-        func_800ECA4C(obj);
+        info2_MapScroll(obj);
 #endif
         obj->inView = 1;
         ObjList6_Push(obj);
@@ -477,7 +477,7 @@ void func_800ECB64(Obj *obj) {
 }
 
 /* Separate overlapping objects and stop the search on a facing contact. */
-void func_800ECC88(Obj *player, Obj *obj) {
+void info2_SeparateOverlappingObjs(Obj *player, Obj *obj) {
     u16 offset;
     s16 dx, dy, x, y, width, height;
 
@@ -549,7 +549,7 @@ extern s16 *D_800A53BC;
 extern s16 D_800FDBDC[][4];
 
 /* Refresh area bounds and test the player against qualifying active objects. */
-void func_800ECEEC(void) {
+void info2_CheckPlayerContacts(void) {
 #ifndef VERSION_JP
     if (D_1F8001A5 == 0)
 #endif
@@ -582,7 +582,7 @@ void func_800ECEEC(void) {
                     case 0x2D:
                     case 0x2E:
                     case 0x30:
-                        func_800ECC88(player, obj);
+                        info2_SeparateOverlappingObjs(player, obj);
                         break;
                     }
                 }
@@ -592,7 +592,7 @@ void func_800ECEEC(void) {
 }
 
 /* Push the object outside its eight-pixel cell along the selected axis. */
-void func_800ED05C(Obj *obj, s16 x, s16 y, s16 flags) {
+void info2_PushOutOfCell(Obj *obj, s16 x, s16 y, s16 flags) {
     s16 nextX = x;
     s16 nextY = y;
     s16 dx = x & 7;

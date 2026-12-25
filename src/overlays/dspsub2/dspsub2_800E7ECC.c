@@ -12,15 +12,15 @@ char *strcpy(char *, const char *);
 char *strncat(char *, const char *, s32);
 char *strncpy(char *, const char *, s32);
 
-s32 func_800E7594(CardState *card, s32 slot);
-s32 func_800E7714(CardState *card, s32 channel);
-s32 func_800E7ACC(char *, void *, s32, s32);
-s32 func_800E7B98(char *name, void *buf, s32 size, s32 blocks);
+s32 dspsub2_CardPoll(CardState *card, s32 slot);
+s32 dspsub2_CardScanFiles(CardState *card, s32 channel);
+s32 dspsub2_CardReadFile(char *, void *, s32, s32);
+s32 dspsub2_CardWriteFile(char *name, void *buf, s32 size, s32 blocks);
 
 typedef struct { u8 bytes[0x988]; } CardData;
 extern u8 D_800E1188[];
-void func_800E954C(s32 slot);
-s32 func_800E9C94(u8 *p, s32 n);
+void dspsub2_BuildSaveBlock(s32 slot);
+s32 dspsub2_VerifyChecksum(u8 *p, s32 n);
 
 extern char *D_800F55EC[];
 extern char D_800F5D08[], D_800F5D28[], D_800E7468[], D_800E7478[];
@@ -35,7 +35,7 @@ s32 erase(char *);
 #define CARD_SELECTION CARD_INDEX(menu->unk16)
 
 /* Build the file list, handle selection and confirm save or load operations. */
-s32 func_800E7ECC(CardMenu *menu, CardState *card) {
+s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
 #ifdef VERSION_JP
     s32 i, j, n;
     s32 retries;
@@ -52,7 +52,7 @@ s32 func_800E7ECC(CardMenu *menu, CardState *card) {
         break;
     case 1:
         if (--menu->timer == 0) {
-            card->blocks = func_800E7714(card, menu->slot);
+            card->blocks = dspsub2_CardScanFiles(card, menu->slot);
             card->status = 2;
             n = 0;
             if (menu->saving) {
@@ -220,12 +220,12 @@ s32 func_800E7ECC(CardMenu *menu, CardState *card) {
         }
         break;
     case 8:
-        func_800E954C(card->slots[D_800F5D6C[0][menu->unk16]]);
+        dspsub2_BuildSaveBlock(card->slots[D_800F5D6C[0][menu->unk16]]);
         strcpy(D_800F5D08, D_800F55EC[menu->slot]);
         strncat(D_800F5D08, D_800E7468, 12);
         strncat(D_800F5D08, D_800F5D28, 8);
-        if (func_800E7594(card, menu->slot) == 0 &&
-            func_800E7B98(D_800F5D08, D_800E1188, 0xC00, 1) != 0) {
+        if (dspsub2_CardPoll(card, menu->slot) == 0 &&
+            dspsub2_CardWriteFile(D_800F5D08, D_800E1188, 0xC00, 1) != 0) {
             menu->message = 0;
             menu->prompt = 11;
         } else {
@@ -245,8 +245,8 @@ s32 func_800E7ECC(CardMenu *menu, CardState *card) {
         strncat(D_800F5D08, card->names[D_800F5D6C[0][menu->unk16]], 20);
         retries = 3;
         do {
-            if (func_800E7ACC(D_800F5D08, D_800E1188, 0, 0xC00) == 0 &&
-                (u8)func_800E9C94(D_800E1188 + 0x200, 0xA00)) {
+            if (dspsub2_CardReadFile(D_800F5D08, D_800E1188, 0, 0xC00) == 0 &&
+                (u8)dspsub2_VerifyChecksum(D_800E1188 + 0x200, 0xA00)) {
                 *(CardData *)&g_Stage = *(CardData *)(D_800E1188 + 0x200);
                 card->status = 0;
                 menu->prompt = 0;
@@ -326,7 +326,7 @@ s32 func_800E7ECC(CardMenu *menu, CardState *card) {
         break;
     case 1:
         if (--menu->timer == 0) {
-            card->blocks = func_800E7714(card, menu->slot);
+            card->blocks = dspsub2_CardScanFiles(card, menu->slot);
             card->status = 2;
             n = 0;
             if (menu->saving) {
@@ -507,7 +507,7 @@ s32 func_800E7ECC(CardMenu *menu, CardState *card) {
         }
         break;
     case 8:
-        func_800E954C(card->slots[CARD_SELECTION]);
+        dspsub2_BuildSaveBlock(card->slots[CARD_SELECTION]);
         strcpy(D_800F5D08, D_800F55EC[menu->slot]);
 #ifdef VERSION_EU
         strncat(D_800F5D08, D_800F6520[D_1F8003D8], 12);
@@ -515,8 +515,8 @@ s32 func_800E7ECC(CardMenu *menu, CardState *card) {
         strncat(D_800F5D08, D_800E7468, 12);
 #endif
         strncat(D_800F5D08, D_800F5D28, 8);
-        if (!func_800E7594(card, menu->slot)) {
-            if (func_800E7B98(D_800F5D08, D_800E1188, 0xC00, 1)) {
+        if (!dspsub2_CardPoll(card, menu->slot)) {
+            if (dspsub2_CardWriteFile(D_800F5D08, D_800E1188, 0xC00, 1)) {
                 menu->message = 0;
                 menu->prompt = 11;
                 break;
@@ -544,8 +544,8 @@ s32 func_800E7ECC(CardMenu *menu, CardState *card) {
         strncat(D_800F5D08, card->names[CARD_SELECTION], 20);
         retries = 3;
         do {
-            if (!func_800E7ACC(D_800F5D08, D_800E1188, 0, 0xC00) &&
-                (u8)func_800E9C94(D_800E1188 + 0x200, 0xA00)) {
+            if (!dspsub2_CardReadFile(D_800F5D08, D_800E1188, 0, 0xC00) &&
+                (u8)dspsub2_VerifyChecksum(D_800E1188 + 0x200, 0xA00)) {
                 *(CardData *)&g_Stage = *(CardData *)(D_800E1188 + 0x200);
                 {
                     u8 *state;
@@ -665,7 +665,7 @@ s32 func_800E7ECC(CardMenu *menu, CardState *card) {
 s32 format(char *device);
 
 /* Confirm card formatting, retry up to three times and show the result. */
-s32 func_800E8C84(CardMenu *menu, CardState *card) {
+s32 dspsub2_CardFormatConfirm(CardMenu *menu, CardState *card) {
     s32 retries;
 
     switch (menu->prompt) {
@@ -756,7 +756,7 @@ s32 func_800E8C84(CardMenu *menu, CardState *card) {
 }
 
 /* Poll both slots, select a card and run its file list or format prompt. */
-s32 func_800E8EB8(void) {
+s32 dspsub2_CardSlotDispatch(void) {
 #ifdef VERSION_JP
     CardMenu *menu = (CardMenu *)D_800A3940;
     CardState *card;
@@ -779,7 +779,7 @@ s32 func_800E8EB8(void) {
         card = &D_800F5DD0[menu->slot];
         if (--menu->pollTimer == 0) {
             menu->pollTimer = 90;
-            card->poll = func_800E7594(card, menu->slot);
+            card->poll = dspsub2_CardPoll(card, menu->slot);
             if (card->poll != card->lastPoll) {
                 card->lastPoll = card->poll;
                 menu->prompt = 0;
@@ -787,14 +787,14 @@ s32 func_800E8EB8(void) {
         }
         switch (card->poll) {
         case 0:
-            ret = func_800E7ECC(menu, card);
+            ret = dspsub2_SaveLoadConfirm(menu, card);
             if (ret != 0) {
                 return ret;
             }
             break;
         case 1:
             if (menu->saving) {
-                if (func_800E8C84(menu, card) == -1) {
+                if (dspsub2_CardFormatConfirm(menu, card) == -1) {
                     return 1;
                 }
             } else {
@@ -876,7 +876,7 @@ s32 func_800E8EB8(void) {
             menu->pollTimer = 30;
             for (i = 1; i >= 0; i--) {
                 card = &D_800F5DD0[i];
-                card->poll = func_800E7594(card, i);
+                card->poll = dspsub2_CardPoll(card, i);
                 if (card->poll != card->lastPoll) {
                     card->lastPoll = card->poll;
                     if (card->status == 1 || card->status == -1) {
@@ -921,7 +921,7 @@ s32 func_800E8EB8(void) {
         card = &D_800F5DD0[menu->slot];
         if (--menu->pollTimer == 0) {
             menu->pollTimer = 90;
-            card->poll = func_800E7594(card, menu->slot);
+            card->poll = dspsub2_CardPoll(card, menu->slot);
             if (card->poll != card->lastPoll) {
                 card->lastPoll = card->poll;
                 menu->prompt = 0;
@@ -929,7 +929,7 @@ s32 func_800E8EB8(void) {
         }
         switch (card->poll) {
         case 0:
-            switch (func_800E7ECC(menu, card)) {
+            switch (dspsub2_SaveLoadConfirm(menu, card)) {
             case -1:
                 menu->phase--;
                 break;
@@ -939,7 +939,7 @@ s32 func_800E8EB8(void) {
             break;
         case 1:
             if (menu->saving) {
-                if (func_800E8C84(menu, card) == -1) {
+                if (dspsub2_CardFormatConfirm(menu, card) == -1) {
                     menu->phase--;
                 }
             } else {
@@ -1006,7 +1006,7 @@ extern volatile u16 D_800A1380[];
 #endif
 
 /* Apply directional repeat and update the save or load menu. */
-s32 func_800E9438(void) {
+s32 dspsub2_SaveLoadInput(void) {
     CardMenu *menu = (CardMenu *)D_800A3940;
     s32 held;
     s32 result;
@@ -1034,11 +1034,11 @@ s32 func_800E9438(void) {
         switch (menu->mode) {
         case 4:
             menu->saving = 1;
-            result = func_800E8EB8();
+            result = dspsub2_CardSlotDispatch();
             break;
         case 5:
             menu->saving = 0;
-            result = func_800E8EB8();
+            result = dspsub2_CardSlotDispatch();
             break;
         }
         break;
@@ -1073,10 +1073,10 @@ extern CardPalette D_800F55CC;
 extern CardIcons D_800F544C;
 #endif
 #endif
-u8 func_800E9C54(u8 *p, s32 n);
+u8 dspsub2_WriteChecksum(u8 *p, s32 n);
 
 /* Prepare a card block with a title, icons and the checksummed save data. */
-void func_800E954C(s32 slot) {
+void dspsub2_BuildSaveBlock(s32 slot) {
 #ifdef VERSION_JP
     /* Preserve the destination in s0 across both memset calls. */
     register u8 *block asm("s0") = D_800E1188;
@@ -1130,7 +1130,7 @@ void func_800E954C(s32 slot) {
     *(CardPalette *)(block + 0x60) = D_800F55CC;
     *(CardIcons *)(block + 0x80) = D_800F544C;
     *(CardData *)D_800E1388 = *(CardData *)&g_Stage;
-    func_800E9C54(D_800E1388, 0xA00);
+    dspsub2_WriteChecksum(D_800E1388, 0xA00);
 #else
     /* Preserve the destination in s0 across both memset calls. */
     register u8 *block asm("s0") = D_800E1188;
@@ -1270,12 +1270,12 @@ void func_800E954C(s32 slot) {
     *(CardIcons *)(block + 0x80) = D_800F544C;
 #endif
     *(CardData *)D_800E1388 = *(CardData *)&g_Stage;
-    func_800E9C54(D_800E1388, 0xA00);
+    dspsub2_WriteChecksum(D_800E1388, 0xA00);
 #endif
 }
 
 /* Stores the XOR checksum of the first n-1 bytes in the last byte. */
-u8 func_800E9C54(u8 *p, s32 n) {
+u8 dspsub2_WriteChecksum(u8 *p, s32 n) {
     s32 unused;
     u8 sum = 0;
     s32 i;
@@ -1288,7 +1288,7 @@ u8 func_800E9C54(u8 *p, s32 n) {
 }
 
 /* Returns 1 if the last byte is the XOR checksum of the first n-1. */
-s32 func_800E9C94(u8 *p, s32 n) {
+s32 dspsub2_VerifyChecksum(u8 *p, s32 n) {
     s32 unused;
     u8 sum = 0;
     s32 i;

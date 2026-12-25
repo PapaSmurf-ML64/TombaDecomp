@@ -1,3 +1,33 @@
-func_800E7E24 = 0x800E7E24; // type:func
-func_800E9438 = 0x800E9438; // type:func
-func_800E9EF8 = 0x800E9EF8; // type:func
+dspsub2_CardCloseEvents = 0x800E7E24; // type:func
+dspsub2_SaveLoadInput = 0x800E9438; // type:func
+dspsub2_DrawSaveScreen = 0x800E9EF8; // type:func
+
+// Named functions
+dspsub2_CardPoll = 0x800E7594; // type:func
+dspsub2_CardScanFiles = 0x800E7714; // type:func
+dspsub2_CardReadFile = 0x800E7ACC; // type:func
+dspsub2_CardWriteFile = 0x800E7B98; // type:func
+dspsub2_CardOpenEvents = 0x800E7C6C; // type:func
+dspsub2_CardWaitEvent = 0x800E7CF0; // type:func
+dspsub2_CardClearEvents = 0x800E7D74; // type:func
+dspsub2_CardClearSwEvents = 0x800E7DCC; // type:func
+dspsub2_SaveLoadConfirm = 0x800E7ECC; // type:func
+dspsub2_CardFormatConfirm = 0x800E8C84; // type:func
+dspsub2_CardSlotDispatch = 0x800E8EB8; // type:func
+dspsub2_BuildSaveBlock = 0x800E954C; // type:func
+dspsub2_WriteChecksum = 0x800E9C54; // type:func
+dspsub2_VerifyChecksum = 0x800E9C94; // type:func
+dspsub2_DrawBackground = 0x800E9CDC; // type:func
+dspsub2_DrawYesNoPrompt = 0x800EA448; // type:func
+dspsub2_DrawOptionSprites = 0x800EA524; // type:func
+dspsub2_DrawCursorTile = 0x800EA6B8; // type:func
+dspsub2_DrawMenuList = 0x800EA7A4; // type:func
+dspsub2_DrawFixedSprites = 0x800EAA50; // type:func
+dspsub2_DrawTexRow = 0x800EAC00; // type:func
+dspsub2_DrawPromptWindow = 0x800EAD70; // type:func
+dspsub2_DrawString = 0x800EB0DC; // type:func
+dspsub2_DrawLabeledDigits = 0x800EB358; // type:func
+dspsub2_DrawPlayTime = 0x800EB87C; // type:func
+dspsub2_DrawTwoDigits = 0x800EBC44; // type:func
+dspsub2_DrawMessage = 0x800EBF1C; // type:func
+dspsub2_DrawSprite16 = 0x800EBFBC; // type:func

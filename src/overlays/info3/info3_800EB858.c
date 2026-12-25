@@ -3,18 +3,18 @@
 
 /* Second source file of the info3 overlay: its jump tables start a new
  * rodata object at 0x800E7758. The text boundary is provisional: the
- * file starts somewhere after func_800E9ED0, at or before func_800EB858. */
+ * file starts somewhere after info3_PlayerTask, at or before info3_MapResolveSlope. */
 
 extern SAnimSet D_800EE0B0[];
 extern u8 *D_800EE044;
 extern u8 D_8009C189, D_8009C19C;
-void func_800EB728(Obj *obj, s16 x, s16 y, s16 flags);
+void info3_PushOutOfCell(Obj *obj, s16 x, s16 y, s16 flags);
 void Obj_SetVelocityFromAngle2(Obj *obj, s32 angle, s32 speed);
-void func_800E9990(Obj *obj);
+void info3_PlayerRectTriggerCheck(Obj *obj);
 extern Obj **D_1F80021C;
 
 /* Resolve a map cell, retrying type 9 at the neighboring sample. */
-s32 func_800EB858(Obj *obj, s32 x, s32 y, s32 angle) {
+s32 info3_MapResolveSlope(Obj *obj, s32 x, s32 y, s32 angle) {
     s16 px = x, py = y;
     s16 flags = angle;
     s32 flag;
@@ -46,7 +46,7 @@ s32 func_800EB858(Obj *obj, s32 x, s32 y, s32 angle) {
         register u16 index __asm__("v1");
         register s32 sample __asm__("v0");
 
-        func_800EB728(obj, x, y, angle);
+        info3_PushOutOfCell(obj, x, y, angle);
         py = D_1F800074;
         sample = D_1F800070;
         px = sample;
@@ -121,7 +121,7 @@ s32 func_800EB858(Obj *obj, s32 x, s32 y, s32 angle) {
 }
 
 /* Sets unk68 if the map cell at (x, y + 0x540) has flag 0x80. */
-void func_800EBAF8(Obj *obj, s16 x, s16 y) {
+void info3_MapCellFlag(Obj *obj, s16 x, s16 y) {
     if (!(obj->active & 4)) {
         s32 row = ((y + 0x540) >> 3) * g_MapView.w;
         u8 cell = D_800EE044[(s16)((x >> 3) + row)];
@@ -136,7 +136,7 @@ extern void *D_800F0780[][8];
 extern u8 D_800EE048[][2];
 
 /* Set the animation and activate the event when its required flag is set. */
-void func_800EBB6C(Obj *obj) {
+void info3_EventFlagTrigger(Obj *obj) {
     u8 phase = obj->substate2;
 
     switch (phase) {
@@ -196,7 +196,7 @@ void func_800EBB6C(Obj *obj) {
 
 
 /* Set up the event sprite and update its animation and visibility. */
-void func_800EBD20(Obj *obj) {
+void info3_EventSpriteUpdate(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -223,7 +223,7 @@ void func_800EBD20(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         switch (obj->substate) {
         case 0:
-            func_800EBB6C(obj);
+            info3_EventFlagTrigger(obj);
             break;
         case 2: {
             u8 phase = obj->substate2;
@@ -258,7 +258,7 @@ void func_800EBD20(Obj *obj) {
 }
 
 /* Sets animation unk2E + anim from the object's set and remembers it. */
-void func_800EBED4(Obj *obj, s16 anim, s16 frame) {
+void info3_SetDirAnimRemember(Obj *obj, s16 anim, s16 frame) {
     u16 i = obj->dirFlags + anim;
     obj->anim = D_800EE0B0[obj->subtype].anims[(s16)i];
     Anim_Step(obj, frame);
@@ -266,7 +266,7 @@ void func_800EBED4(Obj *obj, s16 anim, s16 frame) {
 }
 
 /* Sub-state 0: start animation unk2E; then keep animating. */
-void func_800EBF48(Obj *obj) {
+void info3_AnimSubState(Obj *obj) {
     switch (obj->substate2) {
     case 0: {
         s16 i = obj->dirFlags;
@@ -282,7 +282,7 @@ void func_800EBF48(Obj *obj) {
 }
 
 /* Move vertically and reverse direction on leaving the Y range. */
-void func_800EBFE8(Obj *obj) {
+void info3_PatrolVertical(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->dirFlags |= 1;
@@ -330,7 +330,7 @@ void func_800EBFE8(Obj *obj) {
 }
 
 /* Move horizontally and reverse direction on leaving the X range. */
-void func_800EC1E0(Obj *obj) {
+void info3_PatrolHorizontal(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->dirFlags &= 0xE;
@@ -378,7 +378,7 @@ void func_800EC1E0(Obj *obj) {
 }
 
 /* Move diagonally and reverse direction on leaving the Y range. */
-void func_800EC3D4(Obj *obj) {
+void info3_PatrolDiagY(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->dirFlags |= 1;
@@ -429,7 +429,7 @@ void func_800EC3D4(Obj *obj) {
 }
 
 /* Move diagonally and reverse direction on leaving the X range. */
-void func_800EC608(Obj *obj) {
+void info3_PatrolDiagX(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->dirFlags |= 1;
@@ -486,7 +486,7 @@ extern u8 D_8009C354;
 /* Spawn the dialogue object for event unkBA at the object's position,
    choosing the text from progress flags. Some texts also set substate 2
    and a cue in unkAC, or substate 4/5. Returns 1 when unkBA is known. */
-s16 func_800EC838(Obj *obj) {
+s16 info3_SelectCueOrSubstate(Obj *obj) {
     SPos pos;
     s16 count;
 
@@ -595,9 +595,9 @@ s16 func_800EC838(Obj *obj) {
 }
 
 /* Talk sequence: take player control and start the facing animation,
-   spawn the dialogue (func_800EC838), wait for it to close, play the
+   spawn the dialogue (info3_SelectCueOrSubstate), wait for it to close, play the
    follow-up cue or event, then restore player control and facing. */
-void func_800ECAF4(Obj *obj) {
+void info3_TalkSequence(Obj *obj) {
 #ifndef VERSION_JP
     SPos pos;
 
@@ -621,7 +621,7 @@ void func_800ECAF4(Obj *obj) {
         obj->lastAnimIndex = anim;
         obj->onFlaggedCell = 2;
         obj->substate2++;
-        if (func_800EC838(obj) == 0) {
+        if (info3_SelectCueOrSubstate(obj) == 0) {
             obj->state = 1;
             obj->substate = 0;
             obj->substate2 = 0;
@@ -717,9 +717,9 @@ void func_800ECAF4(Obj *obj) {
 }
 
 /* Moving platform task: mode 0 = animate (unkB8 0) or move along the path
-   unkB8 selects, until the map cell contact sets mode 1 (func_800ECAF4);
+   unkB8 selects, until the map cell contact sets mode 1 (info3_TalkSequence);
    mode 2 = animate. Bright (0x80) only for the selected character. */
-void func_800ECE6C(Obj *obj) {
+void info3_PlatformTask(Obj *obj) {
     switch (obj->substate) {
     case 0:
         switch ((u16)obj->unkB8) {
@@ -740,16 +740,16 @@ void func_800ECE6C(Obj *obj) {
             }
             break;
         case 1:
-            func_800EBFE8(obj);
+            info3_PatrolVertical(obj);
             break;
         case 2:
-            func_800EC1E0(obj);
+            info3_PatrolHorizontal(obj);
             break;
         case 3:
-            func_800EC3D4(obj);
+            info3_PatrolDiagY(obj);
             break;
         case 4:
-            func_800EC608(obj);
+            info3_PatrolDiagX(obj);
             break;
         }
         if (obj->onFlaggedCell != 0) {
@@ -758,7 +758,7 @@ void func_800ECE6C(Obj *obj) {
         }
         break;
     case 1:
-        func_800ECAF4(obj);
+        info3_TalkSequence(obj);
         break;
     case 2:
         Anim_Tick(obj);
@@ -780,7 +780,7 @@ void func_800ECE6C(Obj *obj) {
 extern SBoxAttr D_800EE0A8[];
 
 /* Load subtype attributes and start the selected animation. */
-void func_800ED030(Obj *obj) {
+void info3_CharInitFromSubtype(Obj *obj) {
     u8 state, flags;
 
     obj->unk6C = D_800EE0A8[obj->subtype].box[0];
@@ -819,21 +819,21 @@ void func_800ED030(Obj *obj) {
     }
 }
 
-/* Object task: 0 = init (func_800ED030), 1 = layer -4, animate, update
-   (func_800ECE6C), 2 = advance, 3 = free. */
-void func_800ED1C4(Obj *obj) {
+/* Object task: 0 = init (info3_CharInitFromSubtype), 1 = layer -4, animate, update
+   (info3_PlatformTask), 2 = advance, 3 = free. */
+void info3_CharTask(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
     case 0:
-        func_800ED030(obj);
+        info3_CharInitFromSubtype(obj);
         break;
     case 1:
 #ifndef VERSION_JP
         *(s8 *)&obj->depth = -4;
 #endif
         Obj_DispatchIfVisible(obj);
-        func_800ECE6C(obj);
+        info3_PlatformTask(obj);
         break;
     case 2:
         obj->state = state + 1;
@@ -847,7 +847,7 @@ void func_800ED1C4(Obj *obj) {
 extern s16 D_800EE0CC[][4], D_800EE0CE[][4];
 
 /* Open the dialogue on contact, wait for it to finish, and restore player control. */
-void func_800ED274(Obj *obj) {
+void info3_NpcDialogueUpdate(Obj *obj) {
     s16 unused[4];  /* Retain the eight bytes of local stack space. */
     s32 state = obj->substate2;
 
@@ -921,8 +921,8 @@ void func_800ED274(Obj *obj) {
 extern s16 D_800EE0D0[][4];
 extern void *D_800122FC[];
 
-/* Object task (same as info2 func_800EDAC8, update func_800ED274). */
-void func_800ED48C(Obj *obj) {
+/* Object task (same as info2 func_800EDAC8, update info3_NpcDialogueUpdate). */
+void info3_ObjTask(Obj *obj) {
     u8 state = obj->state;
     u32 t;
 
@@ -947,7 +947,7 @@ void func_800ED48C(Obj *obj) {
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
-        func_800ED274(obj);
+        info3_NpcDialogueUpdate(obj);
         break;
     case 2:
         obj->state = state + 1;
@@ -967,7 +967,7 @@ typedef struct {
 extern Info3Spawn *D_800EE27C;
 
 /* Populate the object slots from the spawn list, retaining each entry's index. */
-void func_800ED5AC(Obj *parent) {
+void info3_PopulateIndexedSlots(Obj *parent) {
     /* Keep the list across allocation calls and read the next ID before advancing i. */
     register Info3Spawn *list __asm__("s3") = D_800EE27C;
     Info3Spawn *p;
@@ -1024,7 +1024,7 @@ advance:
 }
 
 /* Handle interaction 0x95 and wait 200 frames before restoring control. */
-void func_800ED760(Obj *obj) {
+void info3_Interaction95Wait200(Obj *obj) {
     SPos pos;
     u8 *pending;
     s16 active;
@@ -1083,7 +1083,7 @@ void func_800ED760(Obj *obj) {
 /* Event sub-state: once game-state byte 2 is set, lock the game for 200
    frames (probably a cutscene) with Audio_InvalidateAndRestart(0x4F, 0); then unlock and
    restore the player. */
-void func_800ED8F0(Obj *obj) {
+void info3_RestorePlayerControl(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         if (g_GameState.unk2 != 0) {
@@ -1116,7 +1116,7 @@ extern s16 D_800A5486;
 extern s16 D_800A548A;
 
 /* Move the player to the target point and restore control after both axes clamp. */
-void func_800ED9E8(Obj *obj) {
+void info3_WalkPlayerToTarget(Obj *obj) {
     s16 reached;
 
     switch (obj->substate2) {
@@ -1186,7 +1186,7 @@ typedef struct SArea {
 extern SArea D_800EE0FC[];
 
 /* Select the player's trigger area and set the target coordinates and directions. */
-s32 func_800EDC18(void) {
+s32 info3_SelectTriggerTarget(void) {
     s16 px, py, targetY;
     s32 coord, index;
     SArea *area;
@@ -1247,11 +1247,11 @@ s32 func_800EDC18(void) {
     return inside;
 }
 
-/* Picks the next sub-state from func_800EDC18 and two progress flags. */
-void func_800EDD58(Obj *obj) {
+/* Picks the next sub-state from info3_SelectTriggerTarget and two progress flags. */
+void info3_PickNextSubstate(Obj *obj) {
     u8 next;
 
-    if ((s16)func_800EDC18() != 0) {
+    if ((s16)info3_SelectTriggerTarget() != 0) {
         next = 3;
     } else if (D_8009C15B != 0xFF) {
         next = 2;
@@ -1265,14 +1265,14 @@ void func_800EDD58(Obj *obj) {
 }
 
 /* Select the menu update, including the timed event that locks player control. */
-void func_800EDDBC(Obj *obj) {
+void info3_AreaStepDispatch(Obj *obj) {
     s32 enabled = 1;
 
     switch (obj->substate) {
     case 0: {
         u8 next;
 
-        if ((s16)func_800EDC18() != 0) {
+        if ((s16)info3_SelectTriggerTarget() != 0) {
             next = 3;
         } else if (D_8009C15B != 0xFF) {
             next = 2;
@@ -1286,7 +1286,7 @@ void func_800EDDBC(Obj *obj) {
         break;
     }
     case 1:
-        func_800ED760(obj);
+        info3_Interaction95Wait200(obj);
         break;
     case 2:
         switch (obj->substate2) {
@@ -1316,21 +1316,21 @@ void func_800EDDBC(Obj *obj) {
         }
         break;
     case 3:
-        func_800ED9E8(obj);
+        info3_WalkPlayerToTarget(obj);
         break;
     }
 }
 
-/* Menu task: 0 = init (func_800ED5AC), 1 = update (func_800EDDBC),
+/* Menu task: 0 = init (info3_PopulateIndexedSlots), 1 = update (info3_AreaStepDispatch),
    2 = close, 3 = free. */
-void func_800EDF64(Obj *obj) {
+void info3_AreaTask(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_800ED5AC(obj);
+        info3_PopulateIndexedSlots(obj);
         obj->state++;
         break;
     case 1:
-        func_800EDDBC(obj);
+        info3_AreaStepDispatch(obj);
         break;
     case 2:
         obj->state = 3;
